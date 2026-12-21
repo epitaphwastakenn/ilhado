@@ -1,3 +1,14 @@
 # 0.5.0
-- O jogo se atualiza sozinho: ao abrir, ele baixa a versão nova e volta pronto para jogar.
-- Seus mundos da 0.4.0 e da 0.3 aparecem na lista e continuam de onde pararam.
+- Atualização automática: o jogo baixa a versão nova ao abrir. Os mundos da 0.3 e da 0.4 aparecem na lista e continuam de onde pararam.
+- Cidades com polícia: os policiais patrulham e protegem. Só atacam quem ataca um deles ou outra pessoa na frente deles, e deixam armas policiais ao morrer.
+- Inimigos mais espertos: só veem e ouvem você de verdade (deitado 5 m, agachado 10, andando 15, correndo 30, nunca através de parede), contornam prédios e não atiram mais na parede.
+- 12 inimigos novos, quatro por mapa. A cada noite entram tipos diferentes na ronda.
+- Chefes sorteados, com um recado às 17:00 no estilo de cada um.
+- Armas: AWP policial com ferrolho animado, todas as snipers acertam na hora, bala elétrica, bala incendiária e o Megabuster. Facas, machados, picaretas e tacos foram refeitos, com golpes novos.
+- Fogo e explosões refeitos: o fogo pula de árvore em árvore, queima o chão e derrete a neve. O comerciante vende um ataque aéreo.
+- Água nova, com ondas nas praias e mergulho.
+- Deslizar no plano dá um impulso de cerca de 2,5 segundos.
+- Inventário e fabricação em tela cheia, com os itens do chão ao lado. Dá para trocar de roupa com itens dentro.
+- Personagem: muito mais opções de rosto, cabelo, barba, corpo, tatuagens e acessórios.
+- Armários e cofres, caixas redesenhadas e nada mais de abrir caixa através da parede.
+- Cenários refeitos por dentro e por fora, com ferramentas de verdade nas paredes.
