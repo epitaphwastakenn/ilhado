@@ -27,7 +27,8 @@ namespace Ilhado
         public const string itemId = "radio_aereo";
         public const float callSeconds = 1.3f;
 
-        public float bombRadius = 6.4f;
+        public float bombRadius = 6.2f;
+        public float leaderRadius = 6.8f;
         public float bombDamage = 220f;
         public float bombStructureDamage = 190f;
         public float centerStructureDamage = 650f;
@@ -173,7 +174,7 @@ namespace Ilhado
             bombing = run;
             try
             {
-                DamageSystem.Explode(point, bombRadius, bombDamage, bomb.heavy ? centerStructureDamage : bombStructureDamage, template);
+                DamageSystem.Explode(point, bomb.plane == 0 ? leaderRadius : bombRadius, bombDamage, bomb.heavy ? centerStructureDamage : bombStructureDamage, template);
             }
             finally
             {

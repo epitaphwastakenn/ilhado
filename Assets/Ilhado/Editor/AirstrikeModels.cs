@@ -141,8 +141,8 @@ namespace Ilhado.EditorTools
             kit.Box(new Vector3(-0.051f, 0.12f, 0f), new Vector3(0.014f, 0.052f, 0.028f), Swatch.Red);
             kit.Box(new Vector3(-0.0485f, 0.12f, 0f), new Vector3(0.01f, 0.064f, 0.036f), Swatch.ClothBlack);
             kit.Prism(new Vector3(0.028f, 0.207f, 0.004f), 0.011f, 0.011f, 0.03f, 6, Swatch.ClothBlack);
-            kit.Prism(new Vector3(0.028f, 0.237f, 0.004f), 0.0072f, 0.0048f, 0.19f, 6, Swatch.ClothBlack);
-            kit.Prism(new Vector3(0.028f, 0.427f, 0.004f), 0.0085f, 0.0085f, 0.012f, 6, Swatch.Red);
+            kit.Prism(new Vector3(0.028f, 0.237f, 0.004f), 0.0085f, 0.006f, 0.1f, 6, Swatch.ClothBlack);
+            kit.Prism(new Vector3(0.028f, 0.337f, 0.004f), 0.0085f, 0.0085f, 0.012f, 6, Swatch.Red);
             kit.Prism(new Vector3(-0.024f, 0.207f, 0.002f), 0.013f, 0.011f, 0.018f, 8, Swatch.MetalPlateDark);
             kit.Prism(new Vector3(0.001f, 0.207f, 0.002f), 0.01f, 0.0085f, 0.014f, 8, Swatch.Hazard);
             kit.Box(new Vector3(0f, 0.12f, 0.031f), new Vector3(0.03f, 0.1f, 0.012f), Swatch.MetalDark);

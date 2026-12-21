@@ -22,6 +22,7 @@ namespace Ilhado.EditorTools
         public static Texture2D wall => Load("FxWall");
         public static Texture2D ramp => Load("FxRamp");
         public static Texture2D dot => Load("FxSoftDot");
+        public static Texture2D flare => Load("FxFlare");
         public static Texture2D spark => Load("FxSpark");
         public static Texture2D scorch => Load("FxScorch");
 
@@ -57,6 +58,7 @@ namespace Ilhado.EditorTools
             }
             if (!Fresh("FxRamp")) Save("FxRamp", Ramp(), false);
             if (!Fresh("FxSoftDot")) Save("FxSoftDot", Shape(64, Dot), true);
+            if (!Fresh("FxFlare")) Save("FxFlare", Shape(256, Flare), true);
             if (!Fresh("FxSpark")) Save("FxSpark", Shape(64, Spark), true);
             if (!Fresh("FxScorch")) Save("FxScorch", Scorch(), true);
             Debug.Log($"[Builder] FxTextures: {baked} simulações em {watch.ElapsedMilliseconds} ms");
@@ -130,6 +132,17 @@ namespace Ilhado.EditorTools
         {
             float r = Mathf.Sqrt(x * x + y * y);
             return Mathf.Clamp01((Mathf.Exp(-r * r * 4.2f) - 0.015f) / 0.985f) * Mathf.Clamp01((1f - r) * 5f);
+        }
+
+        static float Flare(float x, float y)
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            float angle = Mathf.Atan2(y, x);
+            float rays = 0.5f + 0.5f * Mathf.Sin(angle * 5f + 0.7f) * Mathf.Sin(angle * 11f + 2.1f) + 0.25f * Mathf.Sin(angle * 23f);
+            float core = 1f / (1f + r * r * 46f);
+            float star = Mathf.Clamp01(rays) * Mathf.Exp(-r * 6.5f) * 0.55f;
+            float window = Mathf.Clamp01(1f - r * r);
+            return Mathf.Clamp01((core + star) * window * window * window);
         }
 
         static float Spark(float x, float y)

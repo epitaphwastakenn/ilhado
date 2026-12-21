@@ -8,13 +8,13 @@ namespace Ilhado.EditorTools
         static GameObject StrikeCircle()
         {
             GameObject root = BuildKit.NewObject("CirculoDeAtaque");
-            var kit = new MeshKit();
-            kit.Box(Vector3.zero, Vector3.one, Swatch.White);
-            MeshRenderer renderer = BuildKit.AddMesh(root, BuildKit.SaveMesh(kit, meshFolder + "/Cubo.asset"), FireMaterials.circle, false);
+            MeshRenderer renderer = BuildKit.AddMesh(root, null, FireMaterials.circle, false);
             renderer.receiveShadows = false;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            root.AddComponent<GroundCircle>().body = renderer;
+            var circle = root.AddComponent<GroundCircle>();
+            circle.body = renderer;
+            circle.filter = root.GetComponent<MeshFilter>();
             return BuildKit.SavePrefab(root, prefabFolder + "/CirculoDeAtaque.prefab");
         }
 
@@ -61,6 +61,9 @@ namespace Ilhado.EditorTools
                 plane.stores[i] = store;
             }
             plane.trails = new[] { Vapor(root.transform, -7.4f), Vapor(root.transform, 7.4f) };
+            Beacon(root.transform, "LuzVermelha", new Vector3(-7.4f, 0.25f, 0.4f), new Color(1f, 0.07f, 0.04f, 0.3f), 1f, 1.7f);
+            Beacon(root.transform, "LuzVerde", new Vector3(7.4f, 0.25f, 0.4f), new Color(0.08f, 1f, 0.25f, 0.26f), 1f, 1.7f);
+            Beacon(root.transform, "LuzBranca", new Vector3(0f, 2.8f, -6.5f), new Color(1f, 0.95f, 0.85f, 0.45f), 0.09f, 2.4f);
             AudioSource engine = Voice(root, 34f, 620f);
             engine.dopplerLevel = 1.1f;
             engine.priority = 20;
@@ -69,6 +72,11 @@ namespace Ilhado.EditorTools
             engine.SetCustomCurve(AudioSourceCurveType.CustomRolloff, FxParticles.Curve((0f, 1f), (0.08f, 0.9f), (0.2f, 0.5f), (0.45f, 0.18f), (0.75f, 0.05f), (1f, 0f)));
             plane.engine = engine;
             return BuildKit.SavePrefab(root, prefabFolder + "/AviaoDeAtaque.prefab");
+        }
+
+        static void Beacon(Transform parent, string name, Vector3 position, Color color, float seconds, float size)
+        {
+            FxParticles.Add(parent, new FxSpec { name = name, kind = FxKind.Glow, material = FireMaterials.flash, loop = true, play = true, world = false, prewarm = seconds > 0.5f, rate = 1f, limit = 3, life = new Vector2(seconds, seconds), size = new Vector2(size, size), radius = 0.001f, position = position, colorA = color, colorB = color, fade = FxParticles.Alpha((0f, 1f), (1f, 1f)) });
         }
 
         static TrailRenderer Vapor(Transform parent, float x)

@@ -27,10 +27,11 @@ namespace Ilhado
 
         public void Begin(int index)
         {
+            bool day = Game.world == null || !Game.world.isNight;
             for (int i = 0; i < trails.Length; i++)
             {
                 trails[i].Clear();
-                trails[i].emitting = true;
+                trails[i].emitting = day;
             }
             if (engine == null || index > 1) return;
             engine.clip = StrikeAudio.Engine();

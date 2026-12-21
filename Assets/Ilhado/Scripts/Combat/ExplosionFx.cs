@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
@@ -17,14 +18,19 @@ namespace Ilhado
         public Color chunkDark;
     }
 
+    [NoAutoStaticsCleanup]
     public class ExplosionFx : MonoBehaviour, IPoolable
     {
+        static readonly int planeId = Shader.PropertyToID("_GroundPlane");
+        static readonly int softId = Shader.PropertyToID("_GroundSoft");
+
         public ParticleSystem[] systems = new ParticleSystem[0];
         public ParticleSystem[] trailing = new ParticleSystem[0];
         public ParticleSystem[] grounded = new ParticleSystem[0];
         public ParticleSystem[] dust = new ParticleSystem[0];
         public ParticleSystem[] chunks = new ParticleSystem[0];
         public ParticleSystem[] drifting = new ParticleSystem[0];
+        public Renderer[] volumes = new Renderer[0];
         public Light flash;
         public AnimationCurve flashCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
         public float flashPeak = 40f;
@@ -37,6 +43,7 @@ namespace Ilhado
         float size = 1f;
         bool playing;
         bool waiting;
+        MaterialPropertyBlock block;
 
         void Awake()
         {
@@ -78,6 +85,7 @@ namespace Ilhado
                 drift.x = new ParticleSystem.MinMaxCurve(wind.x * 0.35f, wind.x * 0.75f);
                 drift.z = new ParticleSystem.MinMaxCurve(wind.z * 0.35f, wind.z * 0.75f);
             }
+            Settle(ground, scale);
             for (int i = 0; i < systems.Length; i++)
             {
                 systems[i].Clear(false);
@@ -87,6 +95,16 @@ namespace Ilhado
             if (flash != null) flash.enabled = true;
             Shine();
             Pools.DespawnAfter(gameObject, lifetime);
+        }
+
+        void Settle(BlastGround ground, float scale)
+        {
+            if (block == null) block = new MaterialPropertyBlock();
+            bool solid = ground.near && !ground.water;
+            Vector3 normal = solid ? ground.normal : Vector3.up;
+            block.SetVector(planeId, new Vector4(normal.x, normal.y, normal.z, Vector3.Dot(normal, ground.point)));
+            block.SetFloat(softId, ground.near ? 0.85f * Mathf.Clamp(scale, 0.5f, 2f) : 0f);
+            for (int i = 0; i < volumes.Length; i++) volumes[i].SetPropertyBlock(block);
         }
 
         static void Tint(ParticleSystem system, Color light, Color dark, float alpha)

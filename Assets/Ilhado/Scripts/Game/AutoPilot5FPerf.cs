@@ -33,6 +33,8 @@ namespace Ilhado
         static IEnumerator Perf()
         {
             SetClock(false, 0.4f);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
             ResourceNode tree = Grove(0, out int _);
             Vector3 center = tree.transform.position;
             Vector3 near = OpenSide(center, 18f, 0f);

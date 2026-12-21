@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -7,26 +8,57 @@ namespace Ilhado
     public class GroundCircle : MonoBehaviour, IPoolable
     {
         static readonly int colorId = Shader.PropertyToID("_Color");
+        static readonly int circleId = Shader.PropertyToID("_Circle");
         static readonly int growId = Shader.PropertyToID("_Grow");
         static readonly int fillId = Shader.PropertyToID("_Fill");
         static readonly int edgeId = Shader.PropertyToID("_Edge");
         static readonly int marksId = Shader.PropertyToID("_Marks");
 
+        static readonly List<Vector3> points = new List<Vector3>(1200);
+        static readonly List<Vector2> coordinates = new List<Vector2>(1200);
+        static readonly List<int> indices = new List<int>(1200);
+
+        public MeshFilter filter;
         public Renderer body;
-        public float reach = 16f;
+        public float curtain = 1.4f;
 
         MaterialPropertyBlock block;
+        Mesh mesh;
+        Vector4 circle;
 
-        public void OnSpawned() => Paint(Color.clear, 0f, 0f, 0f, 0f);
+        public void OnSpawned()
+        {
+            circle = Vector4.zero;
+            Paint(Color.clear, 0f, 0f, 0f, 0f);
+        }
 
         public void OnDespawned()
         {
         }
 
+        void OnDestroy()
+        {
+            if (mesh != null) Destroy(mesh);
+        }
+
         public void Place(Vector3 center, float radius)
         {
-            transform.SetPositionAndRotation(center, Quaternion.identity);
-            transform.localScale = new Vector3(radius * 2f, reach * 2f, radius * 2f);
+            transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            transform.localScale = Vector3.one;
+            var next = new Vector4(center.x, center.y, center.z, radius);
+            if ((next - circle).sqrMagnitude < 0.0004f || Game.terrain == null) return;
+            circle = next;
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "CirculoNoChao" };
+                mesh.MarkDynamic();
+                filter.sharedMesh = mesh;
+            }
+            Game.terrain.FillCircle(center, radius, curtain, points, coordinates, indices);
+            mesh.Clear();
+            mesh.SetVertices(points);
+            mesh.SetUVs(0, coordinates);
+            mesh.SetTriangles(indices, 0, true);
         }
 
         public void Paint(Color color, float grow, float fill, float edge, float marks)
@@ -34,6 +66,7 @@ namespace Ilhado
             if (body == null) return;
             if (block == null) block = new MaterialPropertyBlock();
             block.SetColor(colorId, color);
+            block.SetVector(circleId, circle);
             block.SetFloat(growId, grow);
             block.SetFloat(fillId, fill);
             block.SetFloat(edgeId, edge);

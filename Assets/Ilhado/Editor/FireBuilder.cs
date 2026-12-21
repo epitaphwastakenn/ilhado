@@ -116,7 +116,7 @@ namespace Ilhado.EditorTools
             effect.flashPeak = peak;
             effect.flashRange = range;
             effect.flashSeconds = seconds;
-            effect.flashCurve = FxParticles.Curve((0f, 1f), (0.08f, 0.9f), (0.22f, 0.42f), (0.5f, 0.16f), (1f, 0f));
+            effect.flashCurve = FxParticles.Curve((0f, 1f), (0.06f, 0.85f), (0.16f, 0.4f), (0.4f, 0.2f), (0.7f, 0.08f), (1f, 0f));
             effect.lifetime = lifetime;
             effect.systems = parts.systems.ToArray();
             effect.trailing = parts.trailing.ToArray();
@@ -124,18 +124,32 @@ namespace Ilhado.EditorTools
             effect.dust = parts.dust.ToArray();
             effect.chunks = parts.chunks.ToArray();
             effect.drifting = parts.drifting.ToArray();
+            effect.volumes = Volumes(parts.root);
             return BuildKit.SavePrefab(parts.root, prefabFolder + "/" + parts.root.name + ".prefab");
+        }
+
+        static Renderer[] Volumes(GameObject root)
+        {
+            var list = new List<Renderer>();
+            foreach (ParticleSystemRenderer renderer in root.GetComponentsInChildren<ParticleSystemRenderer>(true))
+            {
+                if (renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name == "Ilhado/FxVolume") list.Add(renderer);
+            }
+            return list.ToArray();
         }
 
         static Gradient SparkFade() => FxParticles.Fade((0f, new Color(1f, 0.93f, 0.7f), 1f), (0.25f, new Color(1f, 0.66f, 0.25f), 1f), (0.7f, new Color(1f, 0.34f, 0.08f), 0.8f), (1f, new Color(0.7f, 0.1f, 0.02f), 0f));
 
         static Gradient EmberFade() => FxParticles.Fade((0f, new Color(1f, 0.75f, 0.35f), 0f), (0.06f, new Color(1f, 0.62f, 0.22f), 1f), (0.5f, new Color(1f, 0.4f, 0.1f), 0.9f), (0.8f, new Color(0.9f, 0.2f, 0.04f), 0.55f), (1f, new Color(0.5f, 0.06f, 0.01f), 0f));
 
-        static Gradient BlastFade(float hold) => FxParticles.Fade((0f, new Color(0.42f, 0.42f, 0.42f), 1f), (0.35f, new Color(0.5f, 0.5f, 0.5f), 1f), (hold, new Color(0.75f, 0.75f, 0.75f), 0.86f), (1f, Color.white, 0f));
+        static Gradient BlastFade(float hold) => FxParticles.Fade((0f, new Color(0.4f, 0.4f, 0.4f), 1f), (0.35f, new Color(0.46f, 0.46f, 0.46f), 1f), (hold, new Color(0.66f, 0.66f, 0.66f), 0.8f), (1f, new Color(0.9f, 0.9f, 0.9f), 0f));
+
+        static Gradient TailFade() => FxParticles.Fade((0f, new Color(1f, 0.9f, 0.62f), 1f), (0.25f, new Color(1f, 0.6f, 0.2f), 0.85f), (0.6f, new Color(1f, 0.28f, 0.06f), 0.45f), (1f, new Color(0.5f, 0.06f, 0.01f), 0f));
 
         static FxSpec Flash(float size, float seconds, float alpha)
         {
-            return new FxSpec { name = "Flash", kind = FxKind.Glow, material = FireMaterials.flash, count = 1, life = new Vector2(seconds, seconds), size = new Vector2(size, size), radius = 0.001f, position = new Vector3(0f, 0.8f, 0f), colorA = new Color(1f, 0.86f, 0.62f, alpha), colorB = new Color(1f, 0.86f, 0.62f, alpha), fade = FxParticles.Alpha((0f, 1f), (0.4f, 0.75f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.6f), (0.3f, 1f), (1f, 0.9f)), fudge = -6f };
+            var tint = new Color(1f, 0.74f, 0.42f, alpha);
+            return new FxSpec { name = "Flash", kind = FxKind.Glow, material = FireMaterials.flash, count = 1, life = new Vector2(seconds, seconds), size = new Vector2(size, size), turn = new Vector2(0f, 360f), radius = 0.001f, position = new Vector3(0f, 0.8f, 0f), colorA = tint, colorB = tint, fade = FxParticles.Alpha((0f, 1f), (0.35f, 0.6f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.7f), (0.3f, 1f), (1f, 0.85f)), fudge = -6f, maxSize = 4f };
         }
 
         static FxSpec Shock(float size, float seconds)
@@ -148,14 +162,14 @@ namespace Ilhado.EditorTools
             return new FxSpec { name = name, kind = FxKind.Volume, material = FireMaterials.blast, count = count, life = life, speed = speed, size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-14f, 14f), framePower = blastPower, fade = BlastFade(0.62f), grow = FxParticles.Curve((0f, 0.8f), (0.15f, 1f), (1f, 1.3f)), fireLight = 0.5f };
         }
 
-        static FxSpec Streamer(int count, Vector2 speed, Vector2 size)
+        static FxSpec Streamer(int count, Vector2 speed, Vector2 size, float width)
         {
-            return new FxSpec { name = "Estilhacos", kind = FxKind.Chunk, material = FireMaterials.chunk, mesh = shard, count = count, life = new Vector2(0.9f, 1.7f), speed = speed, size = size, shape = ParticleSystemShapeType.Cone, angle = 58f, radius = 0.35f, shapeTurn = new Vector3(-90f, 0f, 0f), gravity = 1.7f, colorA = new Color(0.2f, 0.17f, 0.15f, 1f), colorB = new Color(0.1f, 0.09f, 0.08f, 0.8f), fade = FxParticles.Alpha((0f, 1f), (0.5f, 0.7f), (1f, 0.1f)), spin = new Vector2(-700f, 700f), collide = true, bounce = 0.25f };
+            return new FxSpec { name = "Estilhacos", kind = FxKind.Chunk, material = FireMaterials.chunk, mesh = shard, count = count, life = new Vector2(0.9f, 1.8f), speed = speed, size = size, shape = ParticleSystemShapeType.Cone, angle = 52f, radius = 0.35f, shapeTurn = new Vector3(-90f, 0f, 0f), gravity = 1.7f, colorA = new Color(0.2f, 0.17f, 0.15f, 1f), colorB = new Color(0.1f, 0.09f, 0.08f, 0.8f), fade = FxParticles.Alpha((0f, 1f), (0.5f, 0.7f), (1f, 0.1f)), spin = new Vector2(-700f, 700f), collide = true, bounce = 0.25f, tail = 0.13f, tailWidth = width, tailMaterial = FireMaterials.spark, tailFade = TailFade() };
         }
 
         static void Trail(BlastParts parts, ParticleSystem owner, float size, float rate)
         {
-            var spec = new FxSpec { name = "Rastro", kind = FxKind.Volume, material = FireMaterials.blast, loop = false, duration = 2f, rate = rate, limit = 420, life = new Vector2(0.45f, 1f), speed = new Vector2(0f, 0.4f), size = new Vector2(size * 0.7f, size * 1.2f), turn = new Vector2(0f, 360f), mirror = true, radius = 0.05f, framePower = blastPower, startFrame = new Vector2(0.16f, 0.24f), fade = FxParticles.Fade((0f, new Color(0.5f, 0.5f, 0.5f), 0.95f), (0.4f, new Color(0.6f, 0.6f, 0.6f), 0.6f), (1f, Color.white, 0f)), grow = FxParticles.Curve((0f, 0.5f), (1f, 1.6f)), glow = FxParticles.Curve((0f, 1f), (0.5f, 0.3f), (1f, 0f)) };
+            var spec = new FxSpec { name = "Rastro", kind = FxKind.Volume, material = FireMaterials.blast, duration = 2f, rate = rate, limit = 480, life = new Vector2(0.7f, 1.5f), speed = new Vector2(0f, 0.35f), size = new Vector2(size * 0.5f, size * 0.85f), turn = new Vector2(0f, 360f), mirror = true, radius = 0.04f, framePower = blastPower, startFrame = new Vector2(0.27f, 0.36f), rise = new Vector2(0.1f, 0.6f), fade = FxParticles.Fade((0f, new Color(0.42f, 0.42f, 0.42f), 0.85f), (0.3f, new Color(0.52f, 0.52f, 0.52f), 0.55f), (1f, new Color(0.8f, 0.8f, 0.8f), 0f)), grow = FxParticles.Curve((0f, 0.42f), (0.4f, 1f), (1f, 1.9f)), glow = FxParticles.Curve((0f, 1f), (0.18f, 0.4f), (0.45f, 0f), (1f, 0f)) };
             ParticleSystem trail = FxParticles.Add(owner.transform, spec);
             parts.trailing.Add(trail);
             ParticleSystem.SubEmittersModule sub = owner.subEmitters;
@@ -175,7 +189,7 @@ namespace Ilhado.EditorTools
 
         static FxSpec DustRing(int count, Vector2 speed, Vector2 size, Vector2 life)
         {
-            return new FxSpec { name = "PoeiraAnel", kind = FxKind.Volume, material = FireMaterials.dust, count = count, life = life, speed = speed, size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-25f, 25f), shape = ParticleSystemShapeType.Circle, radius = 0.6f, thickness = 0f, shapeTurn = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, 0.25f, 0f), drag = 0.14f, dragSpeed = 0.6f, framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.05f, 0.8f), (0.35f, 0.62f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.35f), (0.2f, 0.85f), (1f, 1.6f)), rise = new Vector2(0.15f, 0.7f), fudge = 3f, fireLight = 1f };
+            return new FxSpec { name = "PoeiraAnel", kind = FxKind.Volume, material = FireMaterials.dust, count = count, life = life, speed = speed, size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-25f, 25f), shape = ParticleSystemShapeType.Circle, radius = 0.6f, thickness = 0f, shapeTurn = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, size.y * 0.24f, 0f), drag = 0.14f, dragSpeed = 0.6f, framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.06f, 0.62f), (0.35f, 0.42f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.35f), (0.2f, 0.85f), (1f, 1.7f)), rise = new Vector2(0.25f, 0.9f), fudge = 3f, fireLight = 1f };
         }
 
         static FxSpec Plume(int count, Vector2 speed, Vector2 size, float angle)
@@ -190,87 +204,88 @@ namespace Ilhado.EditorTools
 
         static FxSpec Column(int count, int waves, float gap, Vector2 size, Vector2 life, Vector2 rise)
         {
-            return new FxSpec { name = "Coluna", kind = FxKind.Volume, material = FireMaterials.smoke, count = count, waves = waves, waveGap = gap, duration = waves * gap + 0.1f, delay = 0.1f, life = life, speed = new Vector2(0.2f, 0.9f), size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-9f, 9f), radius = 0.9f, position = new Vector3(0f, 1.1f, 0f), colorA = new Color(0.33f, 0.32f, 0.31f, 1f), colorB = new Color(0.46f, 0.445f, 0.43f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.07f, 0.72f), (0.4f, 0.55f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (0.25f, 0.95f), (1f, 1.9f)), rise = rise, fudge = 2f, fireLight = 1.2f };
+            return new FxSpec { name = "Coluna", kind = FxKind.Volume, material = FireMaterials.smoke, count = count, waves = waves, waveGap = gap, duration = waves * gap + 0.1f, delay = 0.16f, life = life, speed = new Vector2(0.2f, 0.9f), size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-9f, 9f), radius = 0.9f, position = new Vector3(0f, 1.3f, 0f), colorA = new Color(0.22f, 0.21f, 0.2f, 1f), colorB = new Color(0.36f, 0.345f, 0.33f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.08f, 0.85f), (0.4f, 0.66f), (0.72f, 0.3f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (0.25f, 0.95f), (1f, 2f)), rise = rise, noise = 0.25f, noiseScale = 0.2f, noiseSpeed = 0.25f, fudge = 2f, fireLight = 1.2f };
         }
 
         static GameObject BlastSmall()
         {
             BlastParts parts = Begin("ExplosaoPequena");
-            parts.Add(Flash(4.2f, 0.07f, 0.9f));
-            parts.Add(Fireball("Bola", 3, new Vector2(1.9f, 2.7f), new Vector2(0.55f, 0.95f), new Vector2(0.6f, 2.4f)));
-            parts.Add(Sparks(10, new Vector2(6f, 15f), new Vector2(0.035f, 0.06f)));
-            FxSpec puff = Column(3, 1, 0.1f, new Vector2(0.9f, 1.4f), new Vector2(0.9f, 1.6f), new Vector2(0.5f, 1.1f));
+            parts.Add(Flash(6.5f, 0.07f, 0.6f));
+            FxSpec ball = Fireball("Bola", 4, new Vector2(1.7f, 2.6f), new Vector2(0.7f, 1.15f), new Vector2(0.8f, 3f));
+            ball.framePower = 0.8f;
+            ball.drag = 0.12f;
+            parts.Add(ball);
+            parts.Add(Sparks(12, new Vector2(6f, 15f), new Vector2(0.035f, 0.06f)));
+            FxSpec puff = Column(3, 1, 0.1f, new Vector2(1f, 1.6f), new Vector2(1.1f, 2f), new Vector2(0.5f, 1.2f));
             puff.radius = 0.3f;
-            puff.delay = 0.03f;
+            puff.delay = 0.08f;
             puff.position = Vector3.zero;
             parts.Add(puff, parts.drifting);
             parts.Add(Shock(4.6f, 0.17f));
-            return End(parts, 2f, 16f, 12f, 0.3f);
+            return End(parts, 2.4f, 16f, 12f, 0.45f);
         }
 
         static GameObject BlastLarge()
         {
             BlastParts parts = Begin("ExplosaoGrande");
-            parts.Add(Flash(11f, 0.1f, 1f));
-            parts.Add(Flash(24f, 0.17f, 0.16f));
-            FxSpec core = Fireball("Nucleo", 4, new Vector2(4.6f, 5.8f), new Vector2(1.6f, 2.2f), new Vector2(0.3f, 1.2f));
+            parts.Add(Flash(17f, 0.1f, 1f));
+            FxSpec core = Fireball("Nucleo", 5, new Vector2(4.6f, 6f), new Vector2(2f, 2.8f), new Vector2(0.3f, 1.2f));
             core.radius = 0.5f;
-            core.position = new Vector3(0f, 1f, 0f);
-            core.rise = new Vector2(0.7f, 1.5f);
+            core.position = new Vector3(0f, 1.1f, 0f);
+            core.rise = new Vector2(0.8f, 1.8f);
             parts.Add(core);
-            FxSpec lobes = Fireball("Lobulos", 11, new Vector2(3f, 4.5f), new Vector2(0.95f, 1.75f), new Vector2(7f, 13f));
+            FxSpec lobes = Fireball("Lobulos", 12, new Vector2(3f, 4.6f), new Vector2(1.3f, 2.3f), new Vector2(7f, 13.5f));
             lobes.shape = ParticleSystemShapeType.Hemisphere;
             lobes.shapeTurn = new Vector3(-90f, 0f, 0f);
             lobes.radius = 0.4f;
-            lobes.position = new Vector3(0f, 0.4f, 0f);
+            lobes.position = new Vector3(0f, 0.6f, 0f);
             lobes.drag = 0.17f;
             lobes.dragSpeed = 0.5f;
-            lobes.rise = new Vector2(0.4f, 1.6f);
+            lobes.rise = new Vector2(0.4f, 1.8f);
             parts.Add(lobes);
-            parts.Add(Column(2, 6, 0.12f, new Vector2(2.6f, 3.8f), new Vector2(3.4f, 5.8f), new Vector2(1.2f, 2.6f)), parts.drifting);
-            parts.Add(DustRing(20, new Vector2(9f, 15f), new Vector2(1.7f, 2.7f), new Vector2(1.2f, 2.4f)), parts.grounded, parts.dust);
-            parts.Add(Plume(9, new Vector2(8f, 15f), new Vector2(1.4f, 2.3f), 24f), parts.grounded, parts.dust);
-            parts.Add(Clods(24, new Vector2(7f, 16f), new Vector2(0.07f, 0.24f)), parts.grounded, parts.chunks);
-            ParticleSystem streamers = parts.Add(Streamer(7, new Vector2(10f, 18f), new Vector2(0.12f, 0.26f)));
-            Trail(parts, streamers, 1f, 26f);
-            parts.Add(Sparks(46, new Vector2(9f, 27f), new Vector2(0.045f, 0.085f)));
-            parts.Add(Embers(28, new Vector2(2f, 8f), 0.8f));
+            parts.Add(Column(3, 7, 0.14f, new Vector2(2.9f, 4.4f), new Vector2(4.5f, 7.5f), new Vector2(1.1f, 2.7f)), parts.drifting);
+            parts.Add(DustRing(24, new Vector2(9f, 16f), new Vector2(1.7f, 2.9f), new Vector2(1.2f, 2.6f)), parts.grounded, parts.dust);
+            parts.Add(Plume(10, new Vector2(8f, 16f), new Vector2(1.4f, 2.4f), 24f), parts.grounded, parts.dust);
+            parts.Add(Clods(26, new Vector2(7f, 16f), new Vector2(0.07f, 0.24f)), parts.grounded, parts.chunks);
+            ParticleSystem streamers = parts.Add(Streamer(7, new Vector2(10f, 19f), new Vector2(0.12f, 0.26f), 0.26f));
+            Trail(parts, streamers, 1.1f, 32f);
+            parts.Add(Sparks(50, new Vector2(9f, 27f), new Vector2(0.045f, 0.085f)));
+            parts.Add(Embers(30, new Vector2(2f, 8f), 0.8f));
             parts.Add(Shock(14f, 0.26f));
-            return End(parts, 7.2f, 46f, 26f, 1f);
+            return End(parts, 9.2f, 46f, 26f, 1.5f);
         }
 
         static GameObject BlastHeavy()
         {
             BlastParts parts = Begin("ExplosaoPesada");
-            parts.Add(Flash(19f, 0.13f, 1f));
-            parts.Add(Flash(46f, 0.24f, 0.2f));
-            FxSpec core = Fireball("Nucleo", 6, new Vector2(7f, 9.5f), new Vector2(2.1f, 3f), new Vector2(0.6f, 2.4f));
+            parts.Add(Flash(32f, 0.13f, 1f));
+            FxSpec core = Fireball("Nucleo", 7, new Vector2(7f, 9.5f), new Vector2(2.6f, 3.7f), new Vector2(0.6f, 2.4f));
             core.radius = 0.9f;
-            core.position = new Vector3(0f, 1.8f, 0f);
-            core.rise = new Vector2(1.4f, 2.8f);
+            core.position = new Vector3(0f, 2f, 0f);
+            core.rise = new Vector2(1.5f, 3.2f);
             parts.Add(core);
-            FxSpec lobes = Fireball("Lobulos", 15, new Vector2(4.6f, 7f), new Vector2(1.3f, 2.4f), new Vector2(11f, 20f));
+            FxSpec lobes = Fireball("Lobulos", 16, new Vector2(4.6f, 7f), new Vector2(1.7f, 3f), new Vector2(11f, 21f));
             lobes.shape = ParticleSystemShapeType.Hemisphere;
             lobes.shapeTurn = new Vector3(-90f, 0f, 0f);
             lobes.radius = 0.6f;
-            lobes.position = new Vector3(0f, 0.6f, 0f);
+            lobes.position = new Vector3(0f, 0.9f, 0f);
             lobes.drag = 0.15f;
             lobes.dragSpeed = 0.7f;
-            lobes.rise = new Vector2(0.8f, 2.6f);
+            lobes.rise = new Vector2(0.8f, 3f);
             parts.Add(lobes);
-            FxSpec column = Column(3, 9, 0.15f, new Vector2(4f, 6.2f), new Vector2(5f, 9f), new Vector2(1.8f, 4f));
+            FxSpec column = Column(3, 12, 0.17f, new Vector2(4.4f, 6.8f), new Vector2(7f, 12f), new Vector2(1.7f, 4.4f));
             column.radius = 1.5f;
-            column.position = new Vector3(0f, 2f, 0f);
+            column.position = new Vector3(0f, 2.4f, 0f);
             parts.Add(column, parts.drifting);
-            parts.Add(DustRing(32, new Vector2(15f, 25f), new Vector2(2.6f, 4.4f), new Vector2(1.8f, 3.6f)), parts.grounded, parts.dust);
-            parts.Add(Plume(15, new Vector2(12f, 23f), new Vector2(2.1f, 3.6f), 20f), parts.grounded, parts.dust);
-            parts.Add(Clods(46, new Vector2(10f, 24f), new Vector2(0.09f, 0.4f)), parts.grounded, parts.chunks);
-            ParticleSystem streamers = parts.Add(Streamer(13, new Vector2(14f, 27f), new Vector2(0.16f, 0.4f)));
-            Trail(parts, streamers, 1.5f, 24f);
-            parts.Add(Sparks(80, new Vector2(13f, 38f), new Vector2(0.06f, 0.11f)));
-            parts.Add(Embers(56, new Vector2(3f, 13f), 1.4f));
+            parts.Add(DustRing(36, new Vector2(15f, 26f), new Vector2(2.6f, 4.6f), new Vector2(1.8f, 3.8f)), parts.grounded, parts.dust);
+            parts.Add(Plume(16, new Vector2(12f, 24f), new Vector2(2.1f, 3.7f), 20f), parts.grounded, parts.dust);
+            parts.Add(Clods(48, new Vector2(10f, 24f), new Vector2(0.09f, 0.4f)), parts.grounded, parts.chunks);
+            ParticleSystem streamers = parts.Add(Streamer(13, new Vector2(14f, 28f), new Vector2(0.16f, 0.4f), 0.42f));
+            Trail(parts, streamers, 1.7f, 28f);
+            parts.Add(Sparks(84, new Vector2(13f, 38f), new Vector2(0.06f, 0.11f)));
+            parts.Add(Embers(60, new Vector2(3f, 13f), 1.4f));
             parts.Add(Shock(26f, 0.36f));
-            return End(parts, 11f, 95f, 44f, 1.5f);
+            return End(parts, 15f, 95f, 44f, 2.2f);
         }
 
         static GameObject BlastWater()
@@ -278,7 +293,7 @@ namespace Ilhado.EditorTools
             BlastParts parts = Begin("ExplosaoNaAgua");
             var foam = new Color(0.93f, 0.97f, 1f, 1f);
             var spray = new Color(0.78f, 0.89f, 0.96f, 1f);
-            parts.Add(Flash(8f, 0.09f, 0.8f));
+            parts.Add(Flash(13f, 0.09f, 0.8f));
             FxSpec tower = Plume(16, new Vector2(12f, 23f), new Vector2(1.5f, 2.6f), 11f);
             tower.name = "Torre";
             tower.gravity = 1.5f;

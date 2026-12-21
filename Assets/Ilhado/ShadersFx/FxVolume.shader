@@ -15,6 +15,8 @@ Shader "Ilhado/FxVolume"
         _NearFrom ("Some perto de", Float) = 0.3
         _NearTo ("Inteiro a partir de", Float) = 1.4
         _Contrast ("Contraste", Float) = 1.15
+        _GroundPlane ("Plano do chao", Vector) = (0, 1, 0, 0)
+        _GroundSoft ("Suavidade na altura", Float) = 0
     }
     SubShader
     {
@@ -56,6 +58,8 @@ Shader "Ilhado/FxVolume"
                 float _NearFrom;
                 float _NearTo;
                 float _Contrast;
+                float4 _GroundPlane;
+                float _GroundSoft;
             CBUFFER_END
 
             struct Attributes
@@ -82,6 +86,7 @@ Shader "Ilhado/FxVolume"
                 half3 down : TEXCOORD5;
                 half3 front : TEXCOORD6;
                 half3 back : TEXCOORD7;
+                float height : TEXCOORD8;
             };
 
             void AddLight(inout Varyings o, half3 side, half3 light)
@@ -101,6 +106,7 @@ Shader "Ilhado/FxVolume"
                 float3 positionWS = TransformObjectToWorld(v.positionOS.xyz);
                 float3 center = TransformObjectToWorld(v.center);
                 o.positionCS = TransformWorldToHClip(positionWS);
+                o.height = _GroundSoft > 0.001 ? (dot(_GroundPlane.xyz, positionWS) - _GroundPlane.w) / _GroundSoft : 1.0;
                 o.color = v.color;
                 o.uv = v.uv;
                 o.custom = half4(v.custom);
@@ -147,12 +153,14 @@ Shader "Ilhado/FxVolume"
                 half blend = i.right.a;
                 half4 a = lerp(SAMPLE_TEXTURE2D(_MapA, sampler_MapA, i.uv.xy), SAMPLE_TEXTURE2D(_MapA, sampler_MapA, i.uv.zw), blend);
                 half4 b = lerp(SAMPLE_TEXTURE2D(_MapB, sampler_MapB, i.uv.xy), SAMPLE_TEXTURE2D(_MapB, sampler_MapB, i.uv.zw), blend);
-                half fade = FxSoft(i.positionCS, _Softness) * FxNear(i.positionCS.w, _NearFrom, _NearTo);
+                half low = half(smoothstep(-0.12, 1.0, i.height));
+                half fade = FxSoft(i.positionCS, _Softness) * FxNear(i.positionCS.w, _NearFrom, _NearTo) * low;
                 half density = saturate((a.a - i.custom.y) / max(0.05, 1.0 - i.custom.y));
                 half alpha = density * i.color.a * fade;
                 half3 light = i.right.rgb * a.r + i.left * b.r + i.up * a.g + i.down * b.g + i.back * a.b + i.front * b.b;
                 light = pow(max(light, 0.0001), half(_Contrast));
-                half glow = b.a * b.a * half(1.6 * _GlowGain) * i.custom.x;
+                half glow = b.a * b.a * half(1.6 * _GlowGain) * i.custom.x * i.color.a;
+                glow *= glow / (glow + 0.13);
                 half4 ramp = SAMPLE_TEXTURE2D(_Ramp, sampler_Ramp, float2(saturate(glow * 0.625) * 0.99 + 0.005, 0.5));
                 half3 fire = ramp.rgb * (ramp.a * 12.0) * fade;
                 half cover = saturate(glow * half(_GlowCover)) * fade;

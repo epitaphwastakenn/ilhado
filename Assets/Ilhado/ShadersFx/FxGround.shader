@@ -82,19 +82,24 @@ Shader "Ilhado/FxGround"
                 soil *= 0.86 + 0.28 * half(fine);
                 half3 base = lerp(_Singe.rgb * (0.8 + 0.4 * half(grain)), soil, half(_Snow));
                 half cold = 1.0 - saturate(burn.g * 2.0);
-                half speck = step(0.86, half(fine)) * cold + smoothstep(0.62, 0.9, half(grain * broad * 1.7)) * 0.35 * cold;
-                half3 coal = lerp(_Char.rgb * (0.75 + 0.6 * half(grain)), _Ash.rgb, speck * 0.7);
+                half speck = step(0.94, half(fine)) * 0.5 * cold + smoothstep(0.5, 0.85, half(grain * broad * 1.7)) * 0.5 * cold;
+                half3 coal = lerp(_Char.rgb * (0.7 + 0.7 * half(grain)), _Ash.rgb, speck * 0.55);
                 half3 albedo = lerp(base, coal, charred);
                 half cover = lerp(singed * 0.82, max(melted, wet * 0.35), half(_Snow));
                 cover = max(cover, charred * 0.97);
                 half3 color = FxLit(i.positionWS, normalize(i.normalWS), albedo, i.positionCS) * cover;
                 float drift = _Time.y * 0.35;
-                float crack = abs(FxNoise(p * 3.7 + float2(drift * 0.2, 0.0)) - 0.5) * 2.0;
-                float vein = 1.0 - smoothstep(0.0, 0.34, crack);
-                float pulse = 0.55 + 0.45 * FxNoise(p * 1.9 + float2(drift, -drift * 1.4));
-                half rim = charred * (1.0 - smoothstep(0.42, 0.62, burn.r + rough * 0.5)) * 1.6;
-                half ember = saturate(burn.g * half((vein * 0.95 + grain * 0.25) * pulse) * charred + burn.g * rim * half(pulse) + burn.g * burn.g * half(grain) * charred * 0.5);
-                half3 glow = FxEmber(ember);
+                float footprint = saturate((fwidth(p.x) + fwidth(p.y)) * 6.0);
+                float2 bend = float2(FxNoise(p * 2.1 + 3.0), FxNoise(p * 2.1 + 41.0)) * 0.55;
+                float crack = abs(FxNoise((p + bend) * 5.7) - 0.5) * 2.0;
+                float vein = lerp(1.0 - smoothstep(0.0, 0.15, crack), 0.14, footprint);
+                float patch = smoothstep(0.38, 0.72, FxNoise(p * 1.25 + float2(drift, -drift * 1.4) * 0.6));
+                float pulse = 0.6 + 0.4 * FxNoise(p * 2.6 + float2(drift, -drift * 1.4) * 2.0);
+                float spark = lerp(step(0.955, FxHash(floor(p * 9.0) + floor(_Time.y * 3.0 + FxHash(floor(p * 9.0)) * 7.0) * 0.13)), 0.045, footprint);
+                half rim = charred * (1.0 - smoothstep(0.455, 0.53, burn.r + rough * 0.5));
+                half ember = burn.g * charred * half((vein * 0.62 + spark * 0.7) * (0.25 + 0.75 * patch) * pulse);
+                ember = max(ember, burn.g * rim * half(pulse * (0.45 + 0.4 * grain)));
+                half3 glow = FxEmber(min(ember, 0.78));
                 return FxFog(color, cover, glow, i.positionCS.w);
             }
             ENDHLSL

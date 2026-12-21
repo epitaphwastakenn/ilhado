@@ -18,7 +18,7 @@ Shader "Ilhado/TreeBurn"
         {
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
-            Cull Back
+            Cull Off
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -41,7 +41,7 @@ Shader "Ilhado/TreeBurn"
             ZWrite On
             ZTest LEqual
             ColorMask 0
-            Cull Back
+            Cull Off
 
             HLSLPROGRAM
             #pragma target 3.5
@@ -59,7 +59,7 @@ Shader "Ilhado/TreeBurn"
             Tags { "LightMode" = "DepthOnly" }
             ZWrite On
             ColorMask R
-            Cull Back
+            Cull Off
 
             HLSLPROGRAM
             #pragma target 3.5

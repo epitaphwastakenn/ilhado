@@ -51,18 +51,18 @@ half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
 {
     #if defined(FLORA_TREE)
     float rise = saturate((positionWS.y - _Root.y) / max(0.1, _Root.w));
-    float noise = FxNoise3(positionWS * 1.1) * 0.62 + FxNoise3(positionWS * 3.7 + 5.0) * 0.38;
-    float front = _Burn * 1.72 - rise * 0.34 - noise * 0.78;
-    blaze = half(smoothstep(0.3, 0.6, front) * _Blaze);
+    float noise = FxNoise3(positionWS * 1.7) * 0.55 + FxNoise3(positionWS * 5.3 + 5.0) * 0.45;
+    float front = _Burn * 1.75 - rise * 0.3 - noise * 0.85;
+    blaze = half(smoothstep(0.42, 0.6, front) * _Blaze);
     clip(0.6 - front);
-    return half(smoothstep(-0.12, 0.42, front) * _Blaze);
+    return half(smoothstep(-0.2, 0.32, front) * _Blaze);
     #else
     blaze = 0.0;
     if (max(burn.r, max(burn.a, burn.g)) < 0.004) return 0.0;
     float noise = FxNoise3(positionWS * 5.3);
     float gone = burn.a * 1.25 - noise * 0.8;
     clip(0.22 - gone * (1.0 - _Keep));
-    blaze = burn.g * half(smoothstep(-0.25, 0.22, gone));
+    blaze = burn.g * half(smoothstep(-0.02, 0.21, gone));
     return max(burn.r, half(smoothstep(-0.4, 0.0, gone)));
     #endif
 }
@@ -81,7 +81,7 @@ FloraVaryings FloraVert(FloraInput v)
     return o;
 }
 
-half4 FloraFrag(FloraVaryings i) : SV_Target
+half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
 {
     half blaze;
     half burnt = FloraBurnt(i.positionWS, i.burn, blaze);
@@ -90,11 +90,14 @@ half4 FloraFrag(FloraVaryings i) : SV_Target
     half3 toasted = dot(albedo, half3(0.35, 0.5, 0.15)) * half3(1.25, 0.72, 0.28);
     albedo = lerp(albedo, toasted, dry * 0.85);
     albedo = lerp(albedo, _Char.rgb, saturate(burnt * 1.7 - 0.7));
-    half3 color = FxLit(i.positionWS, normalize(i.normalWS), albedo, i.positionCS);
+    #if defined(FLORA_TREE)
+    if (!outside) albedo = lerp(albedo * 0.4, _Char.rgb, saturate(burnt * 2.0));
+    #endif
+    half3 color = FxLit(i.positionWS, normalize(outside ? i.normalWS : -i.normalWS), albedo, i.positionCS);
     if (blaze > 0.01)
     {
-        half flicker = half(0.7 + 0.5 * FxNoise(float2(i.positionWS.x * 2.0 + i.positionWS.z * 2.7, i.positionWS.y * 2.0 - _Time.y * 5.0)));
-        color += FxEmber(blaze * flicker);
+        half flicker = half(0.62 + 0.5 * FxNoise(float2(i.positionWS.x * 3.0 + i.positionWS.z * 3.7, i.positionWS.y * 3.0 - _Time.y * 4.0)));
+        color += FxEmber(blaze * flicker * 0.72);
     }
     return half4(FxOpaqueFog(color, i.positionCS), 1.0);
 }

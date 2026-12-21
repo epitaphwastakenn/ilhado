@@ -47,6 +47,17 @@ namespace Ilhado
             return renderers[0].bounds;
         }
 
+        public bool TrySurface(out Mesh mesh, out Matrix4x4 place)
+        {
+            Initialize();
+            mesh = null;
+            place = Matrix4x4.identity;
+            if (renderers == null || renderers.Length == 0 || renderers[0] == null || !renderers[0].TryGetComponent(out MeshFilter filter)) return false;
+            mesh = filter.sharedMesh;
+            place = renderers[0].transform.localToWorldMatrix;
+            return mesh != null;
+        }
+
         void RememberGreen()
         {
             if (greenMaterials != null) return;

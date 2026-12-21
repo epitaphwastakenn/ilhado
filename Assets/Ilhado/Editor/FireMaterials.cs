@@ -44,7 +44,8 @@ namespace Ilhado.EditorTools
             dust.SetFloat("_Contrast", 1f);
             flame = Flame("FxFlameTall", FxTextures.flame);
             wall = Flame("FxFlameWide", FxTextures.wall);
-            flash = Glow("FxFlash", FxTextures.dot, 9f, 0.35f, 1.2f);
+            flash = Glow("FxFlash", FxTextures.flare, 13f, 0.3f, 1.6f);
+            flash.SetFloat("_FogShare", 0.3f);
             spark = Glow("FxSparkHot", FxTextures.spark, 7f, 0f, 0f);
             ember = Glow("FxEmberHot", FxTextures.dot, 6f, 0.2f, 0f);
             shock = Create("Ilhado/FxShock", "FxShockRing");

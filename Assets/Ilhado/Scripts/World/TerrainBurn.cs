@@ -75,6 +75,66 @@ namespace Ilhado
             return true;
         }
 
+        Vector3 CircleVertex(int i, int j)
+        {
+            int index = j * verts + i;
+            float height = surfaceHeights != null ? Mathf.Max(surfaceHeights[index], heights[index]) : heights[index];
+            return new Vector3(origin + i * step, Mathf.Max(height, seaLevel + 0.05f), origin + j * step);
+        }
+
+        public void FillCircle(Vector3 center, float radius, float curtain, List<Vector3> points, List<Vector2> coordinates, List<int> indices)
+        {
+            points.Clear();
+            coordinates.Clear();
+            indices.Clear();
+            int minI = Mathf.Clamp(Mathf.FloorToInt((center.x - radius - origin) / step), 0, cells - 1);
+            int maxI = Mathf.Clamp(Mathf.FloorToInt((center.x + radius - origin) / step), 0, cells - 1);
+            int minJ = Mathf.Clamp(Mathf.FloorToInt((center.z - radius - origin) / step), 0, cells - 1);
+            int maxJ = Mathf.Clamp(Mathf.FloorToInt((center.z + radius - origin) / step), 0, cells - 1);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++)
+                {
+                    Vector3 a = CircleVertex(i, j);
+                    Vector3 c = CircleVertex(i + 1, j + 1);
+                    AddFlat(a, c, CircleVertex(i + 1, j), points, coordinates, indices);
+                    AddFlat(a, CircleVertex(i, j + 1), c, points, coordinates, indices);
+                }
+            }
+            const int segments = 72;
+            int first = points.Count;
+            for (int k = 0; k <= segments; k++)
+            {
+                float angle = k * Mathf.PI * 2f / segments;
+                var rim = new Vector3(center.x + Mathf.Cos(angle) * radius, 0f, center.z + Mathf.Sin(angle) * radius);
+                rim.y = Mathf.Max(SurfaceHeight(rim.x, rim.z), seaLevel + 0.05f);
+                points.Add(rim);
+                points.Add(rim + Vector3.up * curtain);
+                coordinates.Add(new Vector2(1f, 0f));
+                coordinates.Add(new Vector2(1f, 1f));
+                if (k == segments) break;
+                int at = first + k * 2;
+                indices.Add(at);
+                indices.Add(at + 1);
+                indices.Add(at + 3);
+                indices.Add(at);
+                indices.Add(at + 3);
+                indices.Add(at + 2);
+            }
+        }
+
+        static void AddFlat(Vector3 a, Vector3 b, Vector3 c, List<Vector3> points, List<Vector2> coordinates, List<int> indices)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                indices.Add(points.Count + k);
+                coordinates.Add(Vector2.zero);
+            }
+            points.Add(a);
+            points.Add(b);
+            points.Add(c);
+        }
+
         void AddBurnTriangle(
             int i0,
             int j0,

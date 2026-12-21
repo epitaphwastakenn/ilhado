@@ -55,9 +55,7 @@ namespace Ilhado
         {
             Vector3 feet = player.transform.position;
             Transform view = player.cameraRig != null && player.cameraRig.worldCamera != null ? player.cameraRig.worldCamera.transform : player.transform;
-            Vector3 spot;
-            if (Physics.Raycast(view.position, view.forward, out RaycastHit hit, sight, Layers.groundMask, QueryTriggerInteraction.Ignore)) spot = hit.point;
-            else
+            if (!Sight(view.position, view.forward, out Vector3 spot))
             {
                 Vector3 ahead = view.forward;
                 ahead.y = 0f;
@@ -69,6 +67,24 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain != null && terrain.isGenerated) spot.y = Mathf.Max(terrain.SurfaceHeight(spot.x, spot.z), terrain.seaLevel);
             return spot;
+        }
+
+        static bool Sight(Vector3 from, Vector3 direction, out Vector3 spot)
+        {
+            float left = sight;
+            for (int i = 0; i < 16 && left > 0.5f; i++)
+            {
+                if (!Physics.Raycast(from, direction, out RaycastHit hit, left, Layers.groundMask, QueryTriggerInteraction.Ignore)) break;
+                if (hit.collider.GetComponentInParent<ResourceNode>() == null)
+                {
+                    spot = hit.point;
+                    return true;
+                }
+                from = hit.point + direction * 0.6f;
+                left -= hit.distance + 0.6f;
+            }
+            spot = from;
+            return false;
         }
 
         static void Describe(PlayerAgent player)

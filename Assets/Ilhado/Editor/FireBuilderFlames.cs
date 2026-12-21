@@ -76,17 +76,17 @@ namespace Ilhado.EditorTools
 
         public static ParticleSystem PoolFire(Transform parent, float radius, int layer)
         {
-            FxSpec low = FlameSpec("Fogo", true, new Vector2(1.05f, 1.75f), new Vector2(0.9f, 1.5f), 5.5f * radius);
+            FxSpec low = FlameSpec("Fogo", true, new Vector2(1.3f, 2.2f), new Vector2(0.9f, 1.5f), 5.5f * radius);
             low.radius = radius;
             low.layer = layer;
             low.play = false;
             ParticleSystem fire = FxParticles.Add(parent, low);
-            FxSpec tall = FlameSpec("Linguas", false, new Vector2(0.8f, 1.5f), new Vector2(0.8f, 1.4f), 5f * radius);
-            tall.radius = radius * 0.82f;
+            FxSpec tall = FlameSpec("Linguas", false, new Vector2(1.1f, 2.1f), new Vector2(0.8f, 1.4f), 5f * radius);
+            tall.radius = radius * 0.72f;
             tall.layer = layer;
             tall.play = false;
             FxParticles.Add(fire.transform, tall);
-            FxParticles.Add(fire.transform, new FxSpec { name = "Fumaca", kind = FxKind.Volume, material = FireMaterials.smoke, loop = true, rate = 2.6f, life = new Vector2(2.6f, 4.6f), speed = new Vector2(0f, 0.3f), size = new Vector2(1.6f, 2.6f), turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-14f, 14f), shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), radius = radius * 0.7f, position = new Vector3(0f, 1.3f, 0f), rise = new Vector2(1f, 2f), colorA = new Color(0.25f, 0.24f, 0.23f, 1f), colorB = new Color(0.38f, 0.37f, 0.36f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.14f, 0.55f), (0.5f, 0.35f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (1f, 2f)), fireLight = 1.3f, fudge = 2f, layer = layer });
+            FxParticles.Add(fire.transform, new FxSpec { name = "Fumaca", kind = FxKind.Volume, material = FireMaterials.smoke, loop = true, rate = 4.2f, life = new Vector2(3f, 5.5f), speed = new Vector2(0f, 0.3f), size = new Vector2(1.9f, 3.1f), turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-14f, 14f), shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), radius = radius * 0.6f, position = new Vector3(0f, 2f, 0f), rise = new Vector2(1.1f, 2.3f), colorA = new Color(0.25f, 0.24f, 0.23f, 1f), colorB = new Color(0.38f, 0.37f, 0.36f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.14f, 0.55f), (0.5f, 0.35f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (1f, 2f)), fireLight = 1.3f, fudge = 2f, layer = layer });
             FxParticles.Add(fire.transform, new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, rate = 14f, life = new Vector2(0.9f, 2.4f), speed = new Vector2(0.2f, 0.9f), size = new Vector2(0.035f, 0.08f), shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), radius = radius * 0.8f, position = new Vector3(0f, 0.3f, 0f), rise = new Vector2(0.8f, 2.2f), noise = 0.8f, noiseScale = 0.7f, noiseSpeed = 0.7f, fade = EmberFade(), layer = layer });
             return fire;
         }
@@ -96,12 +96,12 @@ namespace Ilhado.EditorTools
             GameObject root = BuildKit.NewObject("FogoDoMundo");
             var view = root.AddComponent<FireView>();
             FxSpec tall = FlameSpec("ChamaAlta", false, Vector2.one, Vector2.one, 0f);
-            tall.limit = 760;
+            tall.limit = 900;
             view.tall = FxParticles.Add(root.transform, tall);
             FxSpec wide = FlameSpec("ChamaLarga", true, Vector2.one, Vector2.one, 0f);
-            wide.limit = 520;
+            wide.limit = 560;
             view.wide = FxParticles.Add(root.transform, wide);
-            view.smoke = FxParticles.Add(root.transform, new FxSpec { name = "Fumaca", kind = FxKind.Volume, material = FireMaterials.smoke, loop = true, play = true, limit = 420, mirror = true, spin = new Vector2(-12f, 12f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.12f, 0.66f), (0.5f, 0.44f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.45f), (0.3f, 1f), (1f, 2.2f)), noise = 0.3f, noiseScale = 0.18f, noiseSpeed = 0.3f, fireLight = 1.3f, fudge = 4f });
+            view.smoke = FxParticles.Add(root.transform, new FxSpec { name = "Fumaca", kind = FxKind.Volume, material = FireMaterials.smoke, loop = true, play = true, limit = 640, mirror = true, spin = new Vector2(-12f, 12f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.1f, 0.74f), (0.45f, 0.5f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.45f), (0.3f, 1f), (1f, 2.3f)), noise = 0.3f, noiseScale = 0.18f, noiseSpeed = 0.3f, fireLight = 1.3f, fudge = 4f });
             view.embers = FxParticles.Add(root.transform, new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, play = true, limit = 700, noise = 1f, noiseScale = 0.5f, noiseSpeed = 0.6f, fade = EmberFade(), fudge = -3f });
             view.ash = FxParticles.Add(root.transform, new FxSpec { name = "FolhasEmBrasa", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, play = true, limit = 240, gravity = 0.16f, noise = 1.3f, noiseScale = 0.8f, noiseSpeed = 0.9f, fade = FxParticles.Fade((0f, new Color(1f, 0.7f, 0.3f), 1f), (0.4f, new Color(1f, 0.42f, 0.12f), 0.9f), (0.75f, new Color(0.7f, 0.12f, 0.03f), 0.6f), (1f, new Color(0.2f, 0.03f, 0.01f), 0f)), fudge = -2f });
             view.haze = FxParticles.Add(root.transform, new FxSpec { name = "Calor", kind = FxKind.Glow, material = FireMaterials.haze, loop = true, play = true, limit = 60, fade = FxParticles.Alpha((0f, 0f), (0.3f, 0.8f), (1f, 0f)) });

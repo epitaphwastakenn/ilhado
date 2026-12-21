@@ -73,6 +73,10 @@ namespace Ilhado.EditorTools
         public bool upright;
         public bool rooted;
         public bool flat;
+        public float tail;
+        public float tailWidth = 0.2f;
+        public Material tailMaterial;
+        public Gradient tailFade;
         public float fudge;
         public float maxSize = 3f;
         public int layer;
@@ -126,7 +130,30 @@ namespace Ilhado.EditorTools
             Frames(system, spec);
             Forces(system, spec);
             Draw(system, spec);
+            if (spec.tail > 0f) Tail(system, spec);
             return system;
+        }
+
+        static void Tail(ParticleSystem system, FxSpec spec)
+        {
+            ParticleSystem.TrailModule trails = system.trails;
+            trails.enabled = true;
+            trails.mode = ParticleSystemTrailMode.PerParticle;
+            trails.ratio = 1f;
+            trails.lifetime = spec.tail;
+            trails.minVertexDistance = 0.2f;
+            trails.worldSpace = true;
+            trails.dieWithParticles = true;
+            trails.sizeAffectsWidth = false;
+            trails.sizeAffectsLifetime = false;
+            trails.inheritParticleColor = false;
+            trails.textureMode = ParticleSystemTrailTextureMode.Stretch;
+            trails.widthOverTrail = new ParticleSystem.MinMaxCurve(spec.tailWidth, Curve((0f, 1f), (0.35f, 0.62f), (1f, 0.05f)));
+            if (spec.tailFade != null) trails.colorOverTrail = spec.tailFade;
+            trails.colorOverLifetime = Alpha((0f, 1f), (0.6f, 0.8f), (1f, 0f));
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            renderer.trailMaterial = spec.tailMaterial;
+            renderer.SetActiveTrailVertexStreams(glowStreams);
         }
 
         static ParticleSystem.MinMaxCurve Between(Vector2 range) => Mathf.Approximately(range.x, range.y) ? new ParticleSystem.MinMaxCurve(range.x) : new ParticleSystem.MinMaxCurve(range.x, range.y);
