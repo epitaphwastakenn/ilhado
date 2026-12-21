@@ -42,20 +42,31 @@ namespace Ilhado
 
         class MenuWatch : MonoBehaviour
         {
-            float since;
-            bool ready;
+            float opened;
+            float ready;
             string times = string.Empty;
 
             void Update()
             {
+                if (Game.ui == null || Game.ui.creator == null) return;
                 AutoPilot pilot = FindAnyObjectByType<AutoPilot>();
-                if (pilot == null || Game.ui == null || Game.ui.creator == null || !Game.ui.creator.isOpen) return;
-                if (since <= 0f) since = Time.realtimeSinceStartup;
-                float open = Time.realtimeSinceStartup - since;
-                times += $" {Time.unscaledDeltaTime * 1000f:0}";
-                if (ready || Game.ui.creator.isBusy && open < 2f) return;
-                ready = true;
-                pilot.Note($"tela de personagem pronta em {open * 1000f:0} ms, quadros em ms:{times}");
+                if (Time.timeSinceLevelLoad > 2f && opened <= 0f && !Game.ui.creator.isOpen)
+                {
+                    float before = Time.realtimeSinceStartup;
+                    Game.ui.OpenCreator();
+                    pilot.Note($"abrir a tela no menu: {(Time.realtimeSinceStartup - before) * 1000f:0} ms");
+                }
+                bool open = Game.ui.creator.isOpen;
+                float now = Time.realtimeSinceStartup;
+                if (!open)
+                {
+                    if (opened > 0f && pilot != null && pilot.Once("x2Menu")) pilot.Note($"tela de personagem: miniaturas prontas em {ready * 1000f:0} ms, primeiros quadros em ms:{times}");
+                    return;
+                }
+                if (opened <= 0f) opened = now;
+                if (times.Length < 200) times += $" {Time.unscaledDeltaTime * 1000f:0}";
+                if (ready > 0f || Game.ui.creator.isBusy || now - opened < 0.3f) return;
+                ready = now - opened;
                 pilot.Shot("x2_personagem");
             }
         }
@@ -145,6 +156,7 @@ namespace Ilhado
                     bool deep = pose == "nadando no fundo" && FindDepth(6f, out Vector3 far);
                     Vector3 place = spot;
                     if (deep) FindDepth(6f, out place);
+                    if (pose == "agachado") FindDepth(1.52f, out place);
                     player.motor.Teleport(place + Vector3.up * 0.05f, 0f);
                     yield return new WaitForSeconds(0.6f);
                     if (pose == "agachado" || deep) crouch = true;
