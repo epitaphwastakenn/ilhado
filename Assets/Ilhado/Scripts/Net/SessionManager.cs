@@ -684,12 +684,34 @@ namespace Ilhado
                 response.Approved = true;
                 approvedPending.Add(request.ClientNetworkId);
                 requestedNames[request.ClientNetworkId] = requestedName;
+                DropLostConnection(request.ClientNetworkId, requestedName);
                 return;
             }
             response.Approved = false;
             response.CreatePlayerObject = false;
             response.Reason = NetText.reasonMarker + rejection;
             Debug.Log("[Sessão] Conexão recusada (cliente " + request.ClientNetworkId + "): " + rejection);
+        }
+
+        void DropLostConnection(ulong newcomer, string playerName)
+        {
+            string address = AddressOf(newcomer);
+            if (address.Length == 0) return;
+            for (int i = Game.players.Count - 1; i >= 0; i--)
+            {
+                PlayerAgent player = Game.players[i];
+                if (player == null || player.OwnerClientId == NetworkManager.ServerClientId || player.OwnerClientId == newcomer) continue;
+                if (!string.Equals(player.displayName, playerName, System.StringComparison.OrdinalIgnoreCase) || AddressOf(player.OwnerClientId) != address) continue;
+                Debug.Log("[Sessão] " + playerName + " voltou depois de uma queda; a conexão antiga foi encerrada.");
+                manager.DisconnectClient(player.OwnerClientId);
+            }
+        }
+
+        string AddressOf(ulong clientId)
+        {
+            string endpoint = transport.GetEndpoint(clientId).ToString();
+            int colon = endpoint.LastIndexOf(':');
+            return colon > 0 ? endpoint.Substring(0, colon) : string.Empty;
         }
 
         string Rejection(byte[] payload, out string requestedName)
