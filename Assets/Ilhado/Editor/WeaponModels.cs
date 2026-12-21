@@ -8,6 +8,9 @@ namespace Ilhado.EditorTools
         public Vector3 muzzle;
         public float sightHeight;
         public float sightDistance = 0.22f;
+        public MeshKit bolt;
+        public Vector3 boltPivot;
+        public float boltTravel;
     }
 
     public static partial class WeaponModels
@@ -310,6 +313,19 @@ namespace Ilhado.EditorTools
                     kit.Blob(V(0f, 0.032f, 0.004f), V(0.02f, 0.016f, 0.02f), 1, 0f, 7, Swatch.SlimeLight);
                     kit.Prism(V(0f, 0.042f, 0.004f), 0.011f, 0f, 0.018f, 6, Swatch.SlimeLight);
                     kit.Box(V(0f, 0.021f, 0.004f), V(0.052f, 0.003f, 0.046f), Swatch.SlimeDark);
+                    break;
+                case "mod_bala_eletrica":
+                    Bar(kit, V(0.012f, y, 0.032f), V(-0.008f, y, 0.006f), new Vector2(0.012f, 0.01f), Swatch.Electric);
+                    Bar(kit, V(-0.01f, y, 0.005f), V(0.012f, y, 0.001f), new Vector2(0.012f, 0.01f), Swatch.Electric);
+                    Bar(kit, V(0.01f, y, 0f), V(-0.01f, y, -0.03f), new Vector2(0.012f, 0.01f), Swatch.Electric);
+                    for (int i = -1; i <= 1; i += 2) kit.Prism(V(i * 0.026f, 0.02f, 0.004f), 0.006f, 0.004f, 0.016f, 6, Swatch.WaterShallow);
+                    break;
+                case "mod_bala_fogo":
+                    kit.Prism(V(0f, 0.021f, -0.014f), 0.017f, 0.017f, 0.012f, 8, Swatch.Gold);
+                    kit.Blob(V(0f, 0.04f, -0.002f), V(0.018f, 0.018f, 0.018f), 1, 0f, 15, Swatch.Ember);
+                    kit.Prism(V(0f, 0.045f, 0.004f), 0.015f, 0f, 0.03f, 6, Swatch.Fire);
+                    kit.Prism(V(0.011f, 0.036f, -0.006f), 0.008f, 0f, 0.022f, 5, Swatch.Fire);
+                    kit.Prism(V(-0.011f, 0.036f, 0.008f), 0.008f, 0f, 0.02f, 5, Swatch.Flash);
                     break;
                 case "mod_bala_saltitante":
                     kit.Blob(V(0.01f, 0.042f, 0.012f), V(0.013f, 0.013f, 0.013f), 1, 0f, 8, Swatch.ClothPink);

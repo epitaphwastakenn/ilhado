@@ -12,7 +12,7 @@ namespace Ilhado.EditorTools
 
         static readonly string[] civilian = { "revolver", "pistola_22", "carabina_22", "pistola_45", "escopeta_simples" };
         static readonly string[] hunter = { "escopeta_dupla", "rifle_caca", "rifle_alavanca", "carabina_sks", "besta" };
-        static readonly string[] police = { "pistola", "smg", "escopeta_pump", "carabina_9mm", "rifle_patrulha" };
+        static readonly string[] police = { "pistola", "smg", "escopeta_pump", "carabina_9mm", "rifle_patrulha", "awp" };
         static readonly string[] military = { "fuzil_ak", "fuzil_m4", "fuzil_dmr", "metralhadora", "sniper_50", "smg_militar" };
 
         [MenuItem("Ilhado/Verificar armas")]

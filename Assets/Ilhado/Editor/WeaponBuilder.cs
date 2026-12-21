@@ -47,6 +47,7 @@ namespace Ilhado.EditorTools
             BuildGuns(ammo);
             BuildMelee();
             CombatLibrary library = BuildLibrary(particle, BuildFists());
+            SpecialShotBuilder.Run();
             BuildExplosives(lit, particle, library);
             BuildMods(glow);
             BuildViewModelRig(lit);
@@ -105,7 +106,7 @@ namespace Ilhado.EditorTools
             Ammo(ammo, new ItemInfo("municao_9mm", "Munição 9mm", "Munição para pistola, submetralhadora e carabina da polícia.", Rarity.Common, Vector2Int.one, 1) { stack = 60 }, WeaponModels.AmmoBox(Swatch.ClothYellow, Swatch.Gold, Swatch.MetalLight, 0.012f));
             Ammo(ammo, new ItemInfo("municao_44", "Munição .44", "Munição para revólver e rifle de alavanca.", Rarity.Common, Vector2Int.one, 2) { stack = 30 }, WeaponModels.AmmoBox(Swatch.ClothRed, Swatch.Gold, Swatch.MetalDark, 0.014f));
             Ammo(ammo, new ItemInfo("municao_762", "Munição 7.62", "Munição militar para fuzil AK, metralhadora e carabina SKS.", Rarity.Common, Vector2Int.one, 2) { stack = 60 }, WeaponModels.AmmoBox(Swatch.ClothOlive, Swatch.Gold, Swatch.Rust, 0.022f));
-            Ammo(ammo, new ItemInfo("municao_308", "Munição .308", "Munição de precisão para o rifle de caça e o fuzil DMR.", Rarity.Common, Vector2Int.one, 3) { stack = 20 }, WeaponModels.AmmoBox(Swatch.ClothKhaki, Swatch.Gold, Swatch.Rust, 0.026f));
+            Ammo(ammo, new ItemInfo("municao_308", "Munição .308", "Munição de precisão para o rifle de caça, a AWP e o fuzil DMR.", Rarity.Common, Vector2Int.one, 3) { stack = 20 }, WeaponModels.AmmoBox(Swatch.ClothKhaki, Swatch.Gold, Swatch.Rust, 0.026f));
             Ammo(ammo, new ItemInfo("municao_50", "Munição .50", "Munição pesada para a sniper .50. Cada uma vale ouro.", Rarity.Common, Vector2Int.one, 5) { stack = 10 }, WeaponModels.AmmoCan());
             Ammo(ammo, new ItemInfo("municao_22", "Munição .22", "Munição fininha para pistola e carabina .22. Barata e silenciosa.", Rarity.Common, Vector2Int.one, 1) { stack = 80 }, WeaponModels.AmmoBox(Swatch.ClothGreen, Swatch.Gold, Swatch.MetalLight, 0.009f));
             Ammo(ammo, new ItemInfo("municao_45", "Munição .45", "Munição para pistola .45 e submetralhadora militar.", Rarity.Common, Vector2Int.one, 2) { stack = 50 }, WeaponModels.AmmoBox(Swatch.ClothBlue, Swatch.Gold, Swatch.Rust, 0.013f));
@@ -243,10 +244,36 @@ namespace Ilhado.EditorTools
 
         static WeaponDefinition Arm(string id, WeaponOrigin origin, WeaponClass weaponClass, FireMode fireMode, ItemDefinition ammo, WeaponModel model)
         {
-            WeaponDefinition weapon = NewGun(weaponClass, fireMode, ammo, model, SaveMesh(model.kit, id));
+            WeaponDefinition weapon = NewGun(weaponClass, fireMode, ammo, model, SaveMesh(model.kit, model.bolt != null ? id + "_corpo" : id));
             weapon.origin = origin;
+            if (model.bolt != null) FitBolt(weapon, model, id);
             return weapon;
         }
+
+        static void FitBolt(WeaponDefinition weapon, WeaponModel model, string id)
+        {
+            weapon.boltMesh = SaveMesh(model.bolt, id + "_ferrolho");
+            weapon.boltPivot = model.boltPivot;
+            weapon.boltTravel = model.boltTravel;
+            Vector3[] points = weapon.boltMesh.vertices;
+            float reach = 0f;
+            foreach (Vector3 point in points) reach = Mathf.Max(reach, Lever(point, model.boltPivot));
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (Vector3 point in points)
+            {
+                if (Lever(point, model.boltPivot) < reach - 0.016f) continue;
+                sum += point;
+                count++;
+            }
+            weapon.boltGrip = sum / Mathf.Max(1, count);
+            var whole = new Mesh();
+            whole.CombineMeshes(new[] { new CombineInstance { mesh = weapon.viewMesh, transform = Matrix4x4.identity }, new CombineInstance { mesh = weapon.boltMesh, transform = Matrix4x4.identity } }, true, true);
+            whole.RecalculateBounds();
+            BuildKit.SaveMesh(whole, meshFolder + "/" + id + ".asset");
+        }
+
+        static float Lever(Vector3 point, Vector3 pivot) => new Vector2(point.x - pivot.x, point.y - pivot.y).magnitude;
 
         static void BuildGuns(Dictionary<string, ItemDefinition> ammo)
         {
@@ -254,6 +281,7 @@ namespace Ilhado.EditorTools
             BuildHunter(ammo);
             BuildPolice(ammo);
             BuildMilitary(ammo);
+            BuildMegabuster();
         }
 
         static void BuildCivilian(Dictionary<string, ItemDefinition> ammo)
@@ -337,7 +365,7 @@ namespace Ilhado.EditorTools
             Recoil(weapon, Kicks(0.4f, 8f, -0.5f, 7.6f), 0.8f, new Vector2(0.75f, 5.5f), 0.8f, 0.8f);
             Voice(weapon, GunVoice.Hunting, 1f, 1f);
             Pvp(weapon, 62f);
-            Gun(new ItemInfo("rifle_caca", "Rifle de Caça", "Ferrolho com luneta 4x. O tiro é instantâneo e sempre reto: não cai com a distância e ignora balas magnéticas, bumerangue, ricochete e tudo mais que muda a trajetória.", Rarity.Rare, new Vector2Int(5, 2), 1200), weapon);
+            Gun(new ItemInfo("rifle_caca", "Rifle de Caça", "Ferrolho com luneta 4x. O tiro é instantâneo e sempre reto: ignora a distância, balas magnéticas e tudo mais que muda a trajetória.", Rarity.Rare, new Vector2Int(5, 2), 1200), weapon);
 
             weapon = Arm("rifle_alavanca", WeaponOrigin.Hunter, WeaponClass.Rifle, FireMode.Pump, ammo["municao_44"], WeaponModels.LeverAction());
             Feed(weapon, 8, 3f, 1.6f);
@@ -426,6 +454,22 @@ namespace Ilhado.EditorTools
             Voice(weapon, GunVoice.Rifle, 1.1f, 0.95f);
             Pvp(weapon, 15.5f);
             Gun(new ItemInfo("rifle_patrulha", "Rifle de Patrulha", "O rifle que fica no porta-malas da viatura. Um tiro por clique, limpo e reto.", Rarity.Rare, new Vector2Int(4, 2), 1200), weapon);
+
+            weapon = Arm("awp", WeaponOrigin.Police, WeaponClass.Sniper, FireMode.Bolt, ammo["municao_308"], WeaponModels.Awp());
+            Feed(weapon, 5, 3.2f, 0.66f);
+            weapon.hitscan = true;
+            Ballistics(weapon, 125f, 820f, 900f, new Vector3(250f, 700f, 0.85f));
+            weapon.projectileGravity = 0f;
+            Handling(weapon, new Vector4(6.5f, 0.012f, 3f, 7f), Vector3.zero, new Vector3(18f, 0.32f, 0.42f));
+            weapon.bloomRecovery = 10f;
+            weapon.scoped = true;
+            weapon.boltTime = 0.98f;
+            Presentation(weapon, SfxId.ShootSniper, new Color(0.9f, 1f, 0.78f, 1f), 2.5f, 0.14f);
+            Recoil(weapon, Kicks(0.5f, 10.2f, -0.6f, 9.8f), 0.95f, new Vector2(0.72f, 4.8f), 0.82f, 0.8f);
+            Voice(weapon, GunVoice.Hunting, 0.88f, 1.12f);
+            Layer(weapon, GunVoice.Fifty, 1.2f, 0.35f);
+            Pvp(weapon, 88f);
+            Gun(new ItemInfo("awp", "AWP", "O rifle de precisão da tropa de elite da polícia, com ferrolho e luneta 5x. Tiro instantâneo e reto. Na cabeça derruba na hora, no corpo deixa por um fio.", Rarity.Legendary, new Vector2Int(5, 2), 1700), weapon);
         }
 
         static void BuildMilitary(Dictionary<string, ItemDefinition> ammo)
@@ -454,7 +498,8 @@ namespace Ilhado.EditorTools
             weapon = Arm("fuzil_dmr", WeaponOrigin.Military, WeaponClass.Rifle, FireMode.Semi, ammo["municao_308"], WeaponModels.Dmr());
             Feed(weapon, 10, 2.7f, 2.6f);
             Ballistics(weapon, 56f, 560f, 600f, new Vector3(120f, 380f, 0.75f));
-            weapon.projectileGravity = 0.8f;
+            weapon.hitscan = true;
+            weapon.projectileGravity = 0f;
             Handling(weapon, new Vector4(4f, 0.05f, 2f, 5f), new Vector3(0.45f, 1.8f, 5f), new Vector3(30f, 0.24f, 0.52f));
             weapon.scoped = true;
             Presentation(weapon, SfxId.ShootSniper, new Color(1f, 0.92f, 0.6f, 1f), 2.2f, 0.07f);
@@ -462,7 +507,7 @@ namespace Ilhado.EditorTools
             Voice(weapon, GunVoice.Hunting, 1.14f, 0.95f);
             Layer(weapon, GunVoice.Rifle, 0.9f, 0.35f);
             Pvp(weapon, 18f);
-            Gun(new ItemInfo("fuzil_dmr", "Fuzil DMR", "Semiautomático de atirador designado, com luneta 3x. Dez tiros para quem não quer puxar ferrolho.", Rarity.Epic, new Vector2Int(5, 2), 1600), weapon);
+            Gun(new ItemInfo("fuzil_dmr", "Fuzil DMR", "Semiautomático de atirador designado, com luneta 3x. Dez tiros instantâneos e retos para quem não quer puxar ferrolho.", Rarity.Epic, new Vector2Int(5, 2), 1600), weapon);
 
             weapon = Arm("metralhadora", WeaponOrigin.Military, WeaponClass.Lmg, FireMode.Auto, ammo["municao_762"], WeaponModels.Lmg());
             Feed(weapon, 100, 5f, 10.5f);
@@ -477,7 +522,9 @@ namespace Ilhado.EditorTools
             weapon = Arm("sniper_50", WeaponOrigin.Military, WeaponClass.Sniper, FireMode.Bolt, ammo["municao_50"], WeaponModels.Sniper50());
             Feed(weapon, 5, 4f, 0.5f);
             Ballistics(weapon, 190f, 950f, 1200f, new Vector3(400f, 900f, 0.85f));
-            weapon.projectileGravity = 0.25f;
+            weapon.hitscan = true;
+            weapon.projectileGravity = 0f;
+            weapon.boltTime = 1.15f;
             Handling(weapon, new Vector4(9f, 0.01f, 4f, 9f), Vector3.zero, new Vector3(13f, 0.42f, 0.35f));
             weapon.bloomRecovery = 10f;
             weapon.scoped = true;
@@ -486,7 +533,7 @@ namespace Ilhado.EditorTools
             Voice(weapon, GunVoice.Fifty, 1f, 1.3f);
             Layer(weapon, GunVoice.Hunting, 0.75f, 0.45f);
             Pvp(weapon, 112f);
-            Gun(new ItemInfo("sniper_50", "Sniper .50", "Sniper antimaterial do exército, com ferrolho e luneta 7x. Um acerto resolve quase tudo, e a ilha inteira escuta.", Rarity.Legendary, new Vector2Int(6, 2), 2000), weapon);
+            Gun(new ItemInfo("sniper_50", "Sniper .50", "Sniper antimaterial do exército, com ferrolho e luneta 7x. Tiro instantâneo e reto: um acerto resolve quase tudo, e a ilha inteira escuta.", Rarity.Legendary, new Vector2Int(6, 2), 2000), weapon);
 
             weapon = Arm("smg_militar", WeaponOrigin.Military, WeaponClass.Smg, FireMode.Auto, ammo["municao_45"], WeaponModels.MilitarySmg());
             Feed(weapon, 25, 2.1f, 10f);
@@ -500,14 +547,32 @@ namespace Ilhado.EditorTools
             Gun(new ItemInfo("smg_militar", "Submetralhadora Militar", "Compacta, calibre .45. Feita para limpar sala por sala sem perder o controle.", Rarity.Epic, new Vector2Int(3, 2), 1200), weapon);
         }
 
-        static void Gun(ItemInfo info, WeaponDefinition weapon)
+        static void BuildMegabuster()
+        {
+            WeaponModel model = WeaponModels.MegaBuster();
+            WeaponDefinition weapon = NewGun(WeaponClass.Cannon, FireMode.Semi, null, model, SaveMesh(model.kit, "megabuster"));
+            weapon.hipPosition = new Vector3(0.18f, -0.17f, 0.31f);
+            weapon.adsPosition = new Vector3(0.115f, -0.125f, 0.33f);
+            Feed(weapon, 0, 0f, 5f);
+            Ballistics(weapon, 20f, 125f, 130f, new Vector3(50f, 120f, 0.7f));
+            weapon.projectileGravity = 0f;
+            Handling(weapon, new Vector4(0.9f, 0.2f, 0.7f, 1.6f), Vector3.zero, new Vector3(60f, 0.14f, 0.75f));
+            Presentation(weapon, SfxId.PlasmaShot, new Color(1f, 0.85f, 0.35f, 1f), 1.6f, 0.05f);
+            Recoil(weapon, Kicks(0f, 0.5f), 0.1f, new Vector2(0.85f, 10f), 0.9f, 0.85f);
+            Pvp(weapon, 9f);
+            ItemDefinition item = Gun(new ItemInfo("megabuster", "Megabuster", "Canhão de plasma que veste o braço direito e nunca fica sem munição. Toque para tiros rápidos ou segure para carregar um tiro que atravessa todo mundo. Se exagerar, ele superaquece.", Rarity.Epic, new Vector2Int(3, 2), 1250), weapon);
+            item.material = SpecialShotBuilder.BusterMaterial();
+            EditorUtility.SetDirty(item);
+        }
+
+        static ItemDefinition Gun(ItemInfo info, WeaponDefinition weapon)
         {
             WeaponDefinition saved = SaveWeapon(weapon, info.id);
             ItemDefinition item = NewItem(info, ItemCategory.Weapon);
-            item.mesh = weapon.viewMesh;
+            item.mesh = weapon.boltMesh != null ? BuildKit.Load<Mesh>(meshFolder + "/" + info.id + ".asset") : weapon.viewMesh;
             item.weapon = saved;
             item.iconEuler = gunIconEuler;
-            SaveItem(item);
+            return SaveItem(item);
         }
 
         static WeaponDefinition NewMelee(WeaponClass weaponClass, float damage, float range, float rate, float structure)
@@ -658,6 +723,8 @@ namespace Ilhado.EditorTools
             Mod("mod_bala_semente", "Bala-Semente", "Tiros no chão plantam arbustos de frutinhas.", Rarity.Uncommon, glow, new ModEffect(StatId.SeedBulletChance, 25f));
             Mod("mod_recuo_foguete", "Recuo-Foguete", "Atirar no ar te empurra pra trás. Voe!", Rarity.Rare, glow, new ModEffect(StatId.RecoilRocket, 6f));
             Mod("mod_bala_gosma", "Bala de Gosma", "Deixa os alvos lentos.", Rarity.Rare, glow, new ModEffect(StatId.GooSlowPercent, 40f));
+            Mod("mod_bala_eletrica", "Bala Elétrica", "Dá choque, deixa o alvo 25% mais lento por meio segundo e salta para até 3 inimigos por perto, perdendo 20% do dano a cada salto.", Rarity.Epic, glow, new ModEffect(StatId.ElectricBullets, 3f));
+            Mod("mod_bala_fogo", "Bala Incendiária", "Põe fogo em quem for atingido: 5 de dano por segundo durante 4 segundos. Também queima construções de madeira. Água apaga.", Rarity.Rare, glow, new ModEffect(StatId.FireBullets, 5f));
             Mod("mod_bala_saltitante", "Bala Saltitante", "As balas quicam em paredes e no chão até 2 vezes.", Rarity.Uncommon, glow, new ModEffect(StatId.BouncyBullets, 2f));
             Mod("mod_tiro_duplo", "Tiro Duplo", "A cada 3 disparos, sai um tiro duplo de graça.", Rarity.Epic, glow, new ModEffect(StatId.DoubleShotEvery, 3f));
             Mod("mod_pente_sortudo", "Pente Sortudo", "25% de chance de não gastar munição no disparo.", Rarity.Rare, glow, new ModEffect(StatId.FreeAmmoChance, 25f));

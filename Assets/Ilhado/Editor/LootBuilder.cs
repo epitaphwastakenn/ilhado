@@ -11,8 +11,8 @@ namespace Ilhado.EditorTools
     {
         static readonly string[] kinds = { "town", "cabin", "military", "camp", "trader", "bossarena", "landmark", "church", "village", "farm", "fishing", "survivor", "outpost", "gasstation", "crate_pharmacy", "crate_market", "crate_clothing", "crate_police", "crate_tools" };
         static readonly string[] uncommonMods = { "mod_bala_semente", "mod_bala_saltitante", "mod_gatilho_leve", "mod_calibre", "mod_mira_firme", "mod_botas_mola", "mod_pes_ligeiros", "mod_estomago" };
-        static readonly string[] rareMods = { "mod_ricochete", "mod_perfurante", "mod_chumbo_grosso", "mod_recuo_foguete", "mod_bala_gosma", "mod_pente_sortudo", "mod_vampiro", "mod_sorte", "mod_espinhos", "mod_coracao" };
-        static readonly string[] epicMods = { "mod_balas_magneticas", "mod_bala_explosiva", "mod_bumerangue", "mod_tiro_duplo", "mod_pulo_duplo" };
+        static readonly string[] rareMods = { "mod_ricochete", "mod_perfurante", "mod_chumbo_grosso", "mod_recuo_foguete", "mod_bala_gosma", "mod_bala_fogo", "mod_pente_sortudo", "mod_vampiro", "mod_sorte", "mod_espinhos", "mod_coracao" };
+        static readonly string[] epicMods = { "mod_balas_magneticas", "mod_bala_explosiva", "mod_bala_eletrica", "mod_bumerangue", "mod_tiro_duplo", "mod_pulo_duplo" };
 
         class MapLoot
         {
@@ -32,7 +32,7 @@ namespace Ilhado.EditorTools
 
         static readonly GunPool civilian = new GunPool { ids = new[] { "pistola_22", "revolver", "carabina_22", "pistola_45", "escopeta_simples" }, weights = new[] { 3f, 1.8f, 2.4f, 1.8f, 1.5f } };
         static readonly GunPool hunter = new GunPool { ids = new[] { "escopeta_dupla", "besta", "rifle_alavanca", "rifle_caca", "carabina_sks" }, weights = new[] { 2.4f, 2.6f, 2f, 1.5f, 1.1f } };
-        static readonly GunPool police = new GunPool { ids = new[] { "pistola", "carabina_9mm", "escopeta_pump", "smg", "rifle_patrulha" }, weights = new[] { 4f, 1.6f, 1.6f, 1.1f, 0.8f } };
+        static readonly GunPool police = new GunPool { ids = new[] { "pistola", "carabina_9mm", "escopeta_pump", "smg", "rifle_patrulha", "awp" }, weights = new[] { 4f, 1.6f, 1.6f, 1.1f, 0.8f, 0.3f } };
         static readonly GunPool military = new GunPool { ids = new[] { "smg_militar", "fuzil_ak", "fuzil_m4", "fuzil_dmr", "metralhadora", "sniper_50" }, weights = new[] { 2.4f, 2f, 2f, 1f, 0.7f, 0.45f } };
 
         class Context
