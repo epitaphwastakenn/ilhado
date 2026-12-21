@@ -76,7 +76,7 @@ namespace Ilhado
             if (!hinted && agent.isAlive && agent.motor.isSwimming && WaterRules.Deep(transform.position, 2.4f))
             {
                 hinted = true;
-                GameEvents.Notify("Segure " + GameInput.CrouchLabel() + " para mergulhar e " + GameInput.KeyLabel(GameButton.Jump) + " para subir", UiTheme.info);
+                GameEvents.Notify("Segure " + GameInput.CrouchLabel() + " para mergulhar e " + GameInput.RiseLabel() + " para subir", UiTheme.info);
             }
             if (shown > 0.4f) warned = false;
             if (warned || shown > 0.25f || !isSubmerged) return;

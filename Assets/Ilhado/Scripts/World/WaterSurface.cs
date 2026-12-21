@@ -111,10 +111,17 @@ namespace Ilhado
             float last = Mathf.Floor(head + travel * (Mathf.Sqrt(farthest + 1.5f) - edgeOffset) - phase);
             if (last < first) return false;
             float number = first + Mathf.Floor(roll * (last - first + 0.999f));
-            float root = (number + phase - head) / travel + edgeOffset;
-            crest = near + seaward * (root * root - 1.5f - here.shore);
-            WaterPoint there = map.Sample(crest.x, crest.z);
-            if (there.shore < 1.5f) return false;
+            WaterPoint there = here;
+            crest = near;
+            for (int step = 0; step < 4; step++)
+            {
+                float root = Mathf.Max(edgeOffset, (number + phase - surfClock - Wobble(crest.x, crest.z)) / travel + edgeOffset);
+                float shift = root * root - 1.5f - there.shore;
+                crest += seaward * shift;
+                there = map.Sample(crest.x, crest.z);
+                if (Mathf.Abs(shift) < 0.12f) break;
+            }
+            if (there.shore < 1.5f || there.shore > farthest + 4f) return false;
             float limit = 12f + 3.4f * Mathf.Sin(crest.x * 0.071f - (number + 1f) * 2.3f + 1.7f * Mathf.Sin(crest.z * 0.052f)) + 2.4f * Mathf.Sin(crest.z * 0.093f + (number + 1f) * 1.3f + 1.2f * Mathf.Sin(crest.x * 0.064f));
             strength = (1f - Smooth(limit - 2.5f, limit + 2.5f, there.shore)) * there.open * there.beach * Size(number + 1f, crest.x, crest.z) * Mathf.Lerp(0.35f, 1f, Smooth(2f, 9f, there.shore));
             crest.y = HeightAt(crest.x, crest.z);

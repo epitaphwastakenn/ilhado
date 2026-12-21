@@ -104,6 +104,9 @@ namespace Ilhado
             float gap = player.transform.position.y - Ground(player.transform.position);
             crouch = false;
             Check("agachar desce ate o fundo", gap < 0.15f, $"pes a {gap:F2} m do fundo, olho a {motor.eyeDepth:F1} m da superficie");
+            var ear = player.cameraRig.worldCamera.GetComponent<UnderwaterView>();
+            bool hears = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null && ear != null;
+            float cutoff = hears && ear.filter.enabled ? ear.filter.cutoffFrequency : 22000f;
             Look(yaw + 90f, 0f);
             move = Vector2.up;
             Vector3 from = player.transform.position;
@@ -114,6 +117,7 @@ namespace Ilhado
             yield return Surface();
             float climb = Time.time - start;
             yield return new WaitForSeconds(1.2f);
+            if (hears) Check("som abafado debaixo d'agua", cutoff < 1000f && !ear.filter.enabled, $"corte {cutoff:F0} Hz no fundo, filtro ligado na superficie={ear.filter.enabled}");
             Check("pular sobe a superficie", !motor.isDiving && motor.isSwimming && motor.eyeDepth < 0f, $"{below:F1} m em {climb:F1} s, olho {-motor.eyeDepth:F2} m fora d'agua");
         }
 

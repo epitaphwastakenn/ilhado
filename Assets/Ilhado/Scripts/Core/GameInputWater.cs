@@ -13,5 +13,11 @@ namespace Ilhado
             Ensure();
             return crouchAction.GetBindingDisplayString(0);
         }
+
+        public static string RiseLabel()
+        {
+            string label = KeyLabel(GameButton.Jump);
+            return label == "Space" ? "Espaço" : label;
+        }
     }
 }
