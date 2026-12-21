@@ -236,18 +236,29 @@ namespace Ilhado
 
         void TintDust(GameObject dust)
         {
-            TerrainGenerator terrain = Game.terrain;
-            Vector3 position = transform.position;
-            if (dust == null || terrain == null || Mathf.Abs(terrain.GetHeight(position.x, position.z) - position.y) > 0.6f || !terrain.TryGroundColorAt(position.x, position.z, out Color ground)) return;
+            if (dust == null || !GroundColor(out Color ground)) return;
             for (int i = -1; i < dust.transform.childCount; i++)
             {
                 Transform part = i < 0 ? dust.transform : dust.transform.GetChild(i);
                 if (!part.TryGetComponent(out ParticleSystem system)) continue;
-                ParticleSystem.MainModule main = system.main;
-                main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(ground, Color.white, i < 0 ? 0.4f : 0.12f), Color.Lerp(ground, Color.black, i < 0 ? 0.05f : 0.28f));
+                Tint(system, ground, i < 0 ? 0.55f : 0.2f, i < 0 ? 0.16f : 0.42f);
                 system.Clear(false);
                 system.Play(false);
             }
+        }
+
+        bool GroundColor(out Color ground)
+        {
+            ground = Color.white;
+            TerrainGenerator terrain = Game.terrain;
+            Vector3 position = transform.position;
+            return terrain != null && Mathf.Abs(terrain.GetHeight(position.x, position.z) - position.y) <= 0.6f && terrain.TryGroundColorAt(position.x, position.z, out ground);
+        }
+
+        static void Tint(ParticleSystem system, Color ground, float light, float dark)
+        {
+            ParticleSystem.MainModule main = system.main;
+            main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(ground, Color.white, light), Color.Lerp(ground, Color.black, dark));
         }
 
         void BlowWind(bool blowing)
@@ -258,7 +269,15 @@ namespace Ilhado
                 if (!blowing || slideWind == null || rig == null || rig.worldCamera == null || !CombatLibrary.canRender) return;
                 wind = Instantiate(slideWind, rig.worldCamera.transform).GetComponent<ParticleSystem>();
             }
-            if (blowing && !wind.isEmitting) wind.Play();
+            if (blowing && !wind.isEmitting)
+            {
+                if (wind.transform.childCount > 0 && wind.transform.GetChild(0).TryGetComponent(out ParticleSystem grains))
+                {
+                    grains.gameObject.SetActive(!agent.cameraRig.isThirdPerson);
+                    if (GroundColor(out Color ground)) Tint(grains, ground, 0.35f, 0.4f);
+                }
+                wind.Play();
+            }
             else if (!blowing && wind.isEmitting) wind.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 

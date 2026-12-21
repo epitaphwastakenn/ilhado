@@ -38,8 +38,9 @@ namespace Ilhado.EditorTools
             fx.splashBig = SplashBig(drop, mist);
             fx.bubblePuff = BubblePuff(bubble);
             fx.bubbleStream = BubbleStream(bubble);
-            fx.motes = Motes(drop);
+            fx.motes = Motes(Spray("PlanctonMar", 0f, 0.42f));
             fx.boatLid = BoatLid();
+            water.AddComponent<SurfSpray>().template = SurfTemplate(drop, mist);
         }
 
         public static void ConfigurePlayer(GameObject player)
@@ -77,12 +78,13 @@ namespace Ilhado.EditorTools
 
         public static Material SprayMaterial(string name, float shape) => Spray(name, shape);
 
-        static Material Spray(string name, float shape)
+        static Material Spray(string name, float shape, float glow = 0f)
         {
             Shader shader = Shader.Find("Ilhado/WaterSpray");
             if (shader == null) throw new System.InvalidOperationException("[Builder] Shader \"Ilhado/WaterSpray\" não encontrado.");
             var material = new Material(shader) { name = name };
             material.SetFloat("_Shape", shape);
+            material.SetFloat("_Glow", glow);
             return BuildKit.SaveAsset(material, AssetPaths.materials + "/" + name + ".mat");
         }
 
@@ -131,6 +133,33 @@ namespace Ilhado.EditorTools
             Add(root.transform, drop, new Jet { name = "Coroa", count = 46, lifetime = new Vector2(0.45f, 0.8f), speed = new Vector2(2.6f, 4.8f), size = new Vector2(0.05f, 0.14f), gravity = 1.5f, shape = ParticleSystemShapeType.Cone, angle = 48f, radius = 0.4f, rotation = new Vector3(-90f, 0f, 0f), grow = 0.25f, stretch = true });
             Add(root.transform, mist, new Jet { name = "Nevoa", count = 9, lifetime = new Vector2(0.5f, 0.95f), speed = new Vector2(0.7f, 1.8f), size = new Vector2(0.9f, 1.6f), gravity = 0.1f, shape = ParticleSystemShapeType.Cone, angle = 50f, radius = 0.35f, rotation = new Vector3(-90f, 0f, 0f), grow = 1.5f });
             return Save(root, 1.3f);
+        }
+
+        static GameObject SurfTemplate(Material drop, Material mist)
+        {
+            GameObject root = BuildKit.NewObject("Arrebentacao");
+            Loose(Add(root.transform, drop, new Jet { name = "Gotas", count = 1, lifetime = new Vector2(0.5f, 0.5f), speed = Vector2.zero, size = new Vector2(0.05f, 0.05f), gravity = 1f, shape = ParticleSystemShapeType.Sphere, radius = 0.01f, grow = 0.35f, stretch = true }), 420, 0.03f);
+            ParticleSystem haze = Add(root.transform, mist, new Jet { name = "Nevoa", count = 1, lifetime = new Vector2(1f, 1f), speed = Vector2.zero, size = new Vector2(0.8f, 0.8f), gravity = 0.03f, shape = ParticleSystemShapeType.Sphere, radius = 0.01f, grow = 1.6f });
+            Loose(haze, 130, 0.45f);
+            ParticleSystem.MainModule look = haze.main;
+            look.startSize3D = true;
+            look.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 1f, 1f, 0.34f), new Color(0.88f, 0.96f, 1f, 0.2f));
+            ParticleSystem.ColorOverLifetimeModule fade = haze.colorOverLifetime;
+            fade.color = Fade(0.22f, 0.4f);
+            return BuildKit.SavePrefab(root, folder + "/Arrebentacao.prefab");
+        }
+
+        static void Loose(ParticleSystem system, int most, float widest)
+        {
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.maxParticles = most;
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.SetBursts(new ParticleSystem.Burst[0]);
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.enabled = false;
+            system.GetComponent<ParticleSystemRenderer>().maxParticleSize = widest;
         }
 
         static GameObject BubblePuff(Material bubble)

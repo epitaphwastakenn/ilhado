@@ -10,7 +10,7 @@ namespace Ilhado
     {
         const float chunkSize = 14f;
         const int cells = 14;
-        const int ring = 4;
+        const int ring = 3;
         const int batch = 500;
         const int chunksPerFrame = 3;
         const float inland = 62f;
@@ -20,17 +20,19 @@ namespace Ilhado
         static readonly int reachId = Shader.PropertyToID("_SeaLifeReach");
 
         public SeaLifeSet[] sets = new SeaLifeSet[0];
-        public float fadeStart = 36f;
-        public float fadeEnd = 48f;
+        public float fadeStart = 29f;
+        public float fadeEnd = 40f;
         public float reefShare = 0.57f;
         public float meadowShare = 0.52f;
         public float sandDensity = 0.028f;
+        public bool cullByView = true;
 
         sealed class Chunk
         {
             public int x;
             public int z;
             public int count;
+            public Bounds bounds;
             public readonly byte[] kinds = new byte[cells * cells];
             public readonly Matrix4x4[] poses = new Matrix4x4[cells * cells];
         }
@@ -43,12 +45,13 @@ namespace Ilhado
         Matrix4x4[][] lists = new Matrix4x4[0][];
         RenderParams[] looks = new RenderParams[0];
         int[] counts = new int[0];
+        readonly Plane[] viewPlanes = new Plane[6];
         int centerX;
         int centerZ;
-        bool dirty;
         bool complete;
 
         public int plantCount { get; private set; }
+        public int drawnCount { get; private set; }
         public int fishCount { get; private set; }
         public bool isSettled => complete;
 
@@ -69,7 +72,7 @@ namespace Ilhado
             }
             Shader.SetGlobalVector(reachId, new Vector4(fadeStart, fadeEnd, 0f, 0f));
             Gather(eye);
-            if (dirty) Pack();
+            Pack(cullByView && player.cameraRig != null ? player.cameraRig.worldCamera : null);
             Draw();
             Swim(eye, Time.deltaTime);
         }
@@ -95,7 +98,6 @@ namespace Ilhado
                 looks[i] = Style(active.plants[i].material);
             }
             RestartSchools();
-            dirty = true;
             complete = false;
         }
 
@@ -134,7 +136,6 @@ namespace Ilhado
                         chunk.z = z + dz;
                         Fill(chunk);
                         chunks[key] = chunk;
-                        dirty = true;
                     }
                 }
             }
@@ -152,13 +153,13 @@ namespace Ilhado
             {
                 spare.Push(chunks[stale[i]]);
                 chunks.Remove(stale[i]);
-                dirty = true;
             }
         }
 
         void Fill(Chunk chunk)
         {
             chunk.count = 0;
+            float bottom = float.MaxValue;
             TerrainGenerator terrain = Game.terrain;
             WaterMap map = WaterSurface.map;
             const float cell = chunkSize / cells;
@@ -199,8 +200,11 @@ namespace Ilhado
                     int kind = Choose(habitat, depth, fresh, x, z, Unit(gx, gz, 4));
                     if (kind < 0) continue;
                     Plant(chunk, kind, new Vector3(x, ground, z), depth, middle, gx, gz);
+                    bottom = Mathf.Min(bottom, ground);
                 }
             }
+            float top = terrain.seaLevel;
+            if (chunk.count > 0) chunk.bounds = new Bounds(new Vector3((chunk.x + 0.5f) * chunkSize, (bottom + top) * 0.5f, (chunk.z + 0.5f) * chunkSize), new Vector3(chunkSize + 3f, top - bottom + 1f, chunkSize + 3f));
         }
 
         int Choose(SeaHabitat habitat, float depth, bool fresh, float x, float z, float roll)
@@ -250,13 +254,18 @@ namespace Ilhado
             return new Vector3(-dx, probe * 2f, -dz).normalized;
         }
 
-        void Pack()
+        void Pack(Camera view)
         {
-            dirty = false;
+            if (view != null) GeometryUtility.CalculateFrustumPlanes(view, viewPlanes);
             for (int i = 0; i < counts.Length; i++) counts[i] = 0;
+            int around = 0;
+            int drawn = 0;
             foreach (KeyValuePair<long, Chunk> pair in chunks)
             {
                 Chunk chunk = pair.Value;
+                around += chunk.count;
+                if (chunk.count == 0 || view != null && !GeometryUtility.TestPlanesAABB(viewPlanes, chunk.bounds)) continue;
+                drawn += chunk.count;
                 for (int i = 0; i < chunk.count; i++)
                 {
                     int kind = chunk.kinds[i];
@@ -265,9 +274,8 @@ namespace Ilhado
                     lists[kind][slot] = chunk.poses[i];
                 }
             }
-            int total = 0;
-            for (int i = 0; i < counts.Length; i++) total += counts[i];
-            plantCount = total;
+            plantCount = around;
+            drawnCount = drawn;
         }
 
         void Draw()

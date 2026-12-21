@@ -145,7 +145,7 @@ namespace Ilhado
             Shader.SetGlobalVectorArray(swellId, WaterSurface.swellVectors);
             Shader.SetGlobalVector(surfId, WaterSurface.surfVector);
             Shader.SetGlobalVector(surfShapeId, new Vector4(WaterSurface.travelPerPeriod, Game.terrain != null ? Game.terrain.boundaryRadius + 60f : 5000f, 0f, 0f));
-            Shader.SetGlobalVector(clockId, new Vector4(time, time, 0f, 0f));
+            Shader.SetGlobalVector(clockId, new Vector4(time, time, night, 0f));
             Shader.SetGlobalVector(windId, new Vector4(time * 0.9f, time * 0.4f, time * -0.5f, time * 0.85f));
             Shader.SetGlobalVector(shallowId, look.shallow);
             Shader.SetGlobalVector(deepId, look.deep);

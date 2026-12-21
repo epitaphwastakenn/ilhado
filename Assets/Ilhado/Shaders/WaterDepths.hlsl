@@ -77,7 +77,9 @@ float3 SeaSubmerged(float2 uv, float3 origin, float3 ray, float noise)
     }
     float path = ray.y > 0.001 ? min(dist, (depth + 0.4) / ray.y) : dist;
     color = SeaVeil(color, ray, path, depth);
-    return color + SeaBeams(origin, ray, path, noise);
+    float3 beams = 0.0;
+    [branch] if (ray.y <= 0.06 || (depth + 0.9) / max(ray.y, 0.001) >= dist) beams = SeaBeams(origin, ray, path, noise);
+    return color + beams;
 }
 
 float3 SeaCeiling(SeaSurfaceInput i, float noise)
@@ -115,10 +117,12 @@ float3 SeaCeiling(SeaSurfaceInput i, float noise)
     float fall = drop / max(-bounce.y, 0.05);
     float eye;
     float2 spot = EnvProject(i.position + bounce * fall, eye);
-    float2 rim = smoothstep(0.0, 0.16, spot) * smoothstep(0.0, 0.16, 1.0 - spot);
+    float2 rim = smoothstep(0.0, 0.3, spot) * smoothstep(0.0, 0.3, 1.0 - spot);
     float seen = eye > 0.0 ? rim.x * rim.y * exp(-fall * 0.09) : 0.0;
-    float3 floorColor = EnvColor(saturate(spot)) * exp(-_SeaAbsorb.rgb * min(fall, 12.0) * 0.8) * SeaDaylight(depth) + inner * 0.45;
-    inner = lerp(inner, floorColor, seen * 0.75);
+    float3 kept = exp(-_SeaAbsorb.rgb * min(fall, 12.0) * 0.8) * SeaDaylight(depth);
+    float3 bed = float3(0.33, 0.31, 0.24) * (_SeaAmbient.rgb + _SeaSun.rgb * saturate(_SeaSunDirection.y + 0.1) * 0.6) * kept + inner * 0.45;
+    inner = lerp(inner, bed, exp(-fall * 0.12) * 0.75);
+    inner = lerp(inner, EnvColor(saturate(spot)) * kept + SeaGloom(bounce, depth * 0.4) * 0.47, seen * 0.75);
     float3 color = lerp(above, inner, mirror);
     float glow = saturate(0.35 + dot(ripple + slope, float2(1.3, 1.1)) * 2.4);
     color += _SeaMurk.rgb * _SeaSun.rgb * glow * 0.22 * saturate(_SeaSunDirection.y * 2.0) * mirror;

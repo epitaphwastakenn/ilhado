@@ -69,6 +69,8 @@ namespace Ilhado
             Check("cliente se afoga no servidor", health < 93f && health > 40f, $"vida minima {health:F0}");
             if (wood != null) wood.ServerDespawn();
             if (metal != null) metal.ServerDespawn();
+            float patience = Time.time + 25f;
+            while (Other(player) != null && Time.time < patience) yield return null;
         }
 
         IEnumerator SyncClient()
@@ -185,20 +187,23 @@ namespace Ilhado
                 yield return new WaitForSeconds(1.6f);
                 crouch = false;
                 yield return new WaitUntil(() => life == null || life.isSettled);
-                pilot.Note($"{names[k]}: {(life != null ? life.plantCount : 0)} plantas e corais, {(life != null ? life.fishCount : 0)} peixes por perto");
+                pilot.Note($"{names[k]}: {(life != null ? life.plantCount : 0)} plantas e corais por perto, {(life != null ? life.drawnCount : 0)} na vista, {(life != null ? life.fishCount : 0)} peixes");
                 for (int i = 0; i < 4; i++)
                 {
                     Look(yaw + i * 90f, 6f);
                     yield return new WaitForSeconds(0.35f);
-                    pilot.Shot($"l{k}{i}_{names[k]}");
+                    yield return Shot($"l{k}{i}_{names[k]}");
                 }
+                if (life != null) life.cullByView = false;
+                yield return null;
                 Vector3 floor = spots[k];
                 floor.y = Ground(floor);
-                pilot.DroneShot($"l{k}4_{names[k]}_perto", floor + new Vector3(1.6f, 0.8f, 1.2f), floor + Vector3.up * 0.25f, 70f, 900f);
-                pilot.DroneShot($"l{k}5_{names[k]}_alto", floor + new Vector3(7f, 2.6f, 5f), floor, 75f, 900f);
+                yield return Drone($"l{k}4_{names[k]}_perto", floor + new Vector3(1.6f, 0.8f, 1.2f), floor + Vector3.up * 0.25f, 70f, 900f);
+                yield return Drone($"l{k}5_{names[k]}_alto", floor + new Vector3(7f, 2.6f, 5f), floor, 75f, 900f);
                 floor.y = Game.terrain.seaLevel;
-                pilot.DroneShot($"l{k}6_{names[k]}_de_fora", floor + new Vector3(6f, 2.4f, 5f), floor, 75f, 900f);
+                yield return Drone($"l{k}6_{names[k]}_de_fora", floor + new Vector3(6f, 2.4f, 5f), floor, 75f, 900f);
                 yield return null;
+                if (life != null) life.cullByView = true;
             }
             Vector3 lake = Vector3.zero;
             float deepest = 0f;
@@ -222,7 +227,7 @@ namespace Ilhado
             {
                 Look(i * 120f, 4f);
                 yield return new WaitForSeconds(0.35f);
-                pilot.Shot($"l2{i}_agua_doce");
+                yield return Shot($"l2{i}_agua_doce");
             }
         }
     }
