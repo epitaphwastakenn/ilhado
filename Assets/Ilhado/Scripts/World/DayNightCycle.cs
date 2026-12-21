@@ -36,7 +36,6 @@ namespace Ilhado
         public float indoorNightAmbient = 0.5f;
         public float nightEyeGlow = 0.55f;
         public float nightHaze = 0.1f;
-        public float nightWater = 0.6f;
 
         readonly DayNightColors fallbackColors = new DayNightColors();
         Material skyInstance;
@@ -263,7 +262,6 @@ namespace Ilhado
         {
             if (Mathf.Abs(dark - appliedTint) < 0.004f) return;
             appliedTint = dark;
-            if (Game.terrain != null) Game.terrain.ShadeWater(Mathf.Lerp(1f, nightWater, dark));
             if (eyeMaterial != null) eyeMaterial.SetColor(emissionId, Color.white * (nightEyeGlow * dark));
             float shade = Mathf.Lerp(1f, nightHaze, dark);
             for (int i = 0; i < hazeColors.Length; i++)

@@ -28,24 +28,9 @@ namespace Ilhado
         public float proneSpread = 0.65f;
         public float slideHeight = 1f;
         public float slideEyeHeight = 0.7f;
-        public float slideFriction = 5.6f;
-        public float slideSteer = 75f;
-        public float slideStartSpeed = 4.6f;
-        public float slideEndSpeed = 3.3f;
-        public float slideLandSpeed = 7f;
-        public float slideBoost = 1.12f;
-        public float slideBoostCap = 9.4f;
-        public float slideMaxSpeed = 13.5f;
-        public float slideJumpCap = 10.5f;
-        public float slideRest = 1.4f;
-        public float slideChainLoss = 0.82f;
-        public float slideStaminaCost = 4f;
-        public float slideDescent = 0.2f;
         public float limpSpeed = 0.72f;
 
         public NetworkVariable<sbyte> leanTarget = new NetworkVariable<sbyte>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-
-        public event System.Action slid;
 
         public bool isProne => simulating ? stance == PlayerStance.Prone : (moveFlags.Value & flagProne) != 0;
         public bool isSliding => simulating ? stance == PlayerStance.Sliding : (moveFlags.Value & flagSliding) != 0;
@@ -67,7 +52,6 @@ namespace Ilhado
         bool crouchWasHeld;
         bool jumpRequested;
         bool limpStep;
-        float lastSlideTime = -10f;
         float nextStanceNotice;
         float fallPeak;
         float lastDownSpeed;
@@ -88,7 +72,7 @@ namespace Ilhado
             leanAmount = 0f;
             leanVelocity = 0f;
             proneBlend = 0f;
-            slideBlend = 0f;
+            ResetSlide();
             groundNormal = Vector3.up;
             eyeOffset = Vector3.zero;
             fallPeak = transform.position.y;
@@ -108,7 +92,7 @@ namespace Ilhado
             bool building = tool != null && tool.isActive;
             if (localSwimming)
             {
-                if (stance != PlayerStance.Standing && Fits(standHeight)) stance = PlayerStance.Standing;
+                if (stance != PlayerStance.Standing && (diving || Fits(standHeight))) stance = PlayerStance.Standing;
             }
             else if (stance == PlayerStance.Prone)
             {
@@ -123,7 +107,7 @@ namespace Ilhado
             }
             else if (stance == PlayerStance.Sliding)
             {
-                if (!crouchHeld || airTime > 0.4f) EndSlide();
+                if (!crouchHeld || airTime > 0.4f || isInWater) EndSlide();
             }
             else if (crouchHeld && localGrounded && ShouldSlide(crouchPressed))
             {
@@ -137,7 +121,7 @@ namespace Ilhado
             {
                 stance = PlayerStance.Standing;
             }
-            float target = HeightOf(stance);
+            float target = diving ? diveHeight : HeightOf(stance);
             float speed = stance == PlayerStance.Prone || currentHeight < crouchHeight - 0.01f ? proneTransitionSpeed : crouchTransitionSpeed;
             if (stance == PlayerStance.Sliding) speed = crouchTransitionSpeed;
             if (Mathf.Abs(currentHeight - target) > 0.0001f) SetHeight(Mathf.MoveTowards(currentHeight, target, speed * dt));
@@ -199,64 +183,6 @@ namespace Ilhado
             return !Physics.CheckCapsule(bottom, top, standRadius * 0.86f, Layers.groundMask, QueryTriggerInteraction.Ignore);
         }
 
-        bool ShouldSlide(bool crouchPressed)
-        {
-            if (!CanSlide()) return false;
-            float speed = horizontalVelocity.magnitude;
-            if (speed < slideStartSpeed * 0.92f) return false;
-            if (crouchPressed && localSprinting) return true;
-            if (stance == PlayerStance.Crouching && speed <= crouchSpeed * 1.2f) return false;
-            SenseGround();
-            return Descent(horizontalVelocity / speed) > slideDescent;
-        }
-
-        bool CanSlide()
-        {
-            if (localSwimming || isInWater || isLimping || slowMultiplier < 0.55f) return false;
-            if (agent != null && agent.vitals != null && agent.vitals.currentStamina <= slideStaminaCost) return false;
-            return agent == null || agent.buildTool == null || !agent.buildTool.isActive;
-        }
-
-        float Descent(Vector3 direction) => direction.x * groundNormal.x + direction.z * groundNormal.z;
-
-        void StartSlide(bool landing)
-        {
-            float speed = horizontalVelocity.magnitude;
-            if (speed < 0.01f) return;
-            float cap = slideBoostCap * SlideScale();
-            bool rested = Time.time - lastSlideTime > slideRest;
-            float target = rested ? Mathf.Max(speed, Mathf.Min(speed * slideBoost, cap)) : speed * slideChainLoss;
-            if (rested && landing) target = Mathf.Max(target, slideLandSpeed);
-            horizontalVelocity *= target / speed;
-            stance = PlayerStance.Sliding;
-            lastSlideTime = Time.time;
-            localSprinting = false;
-            if (agent != null && agent.vitals != null) agent.vitals.OwnerSpendStamina(slideStaminaCost);
-            Sfx.Play(SfxId.Slide, 0.8f, Random.Range(0.95f, 1.05f));
-            slid?.Invoke();
-        }
-
-        void EndSlide()
-        {
-            if (stance != PlayerStance.Sliding) return;
-            lastSlideTime = Time.time;
-            if (!crouchWasHeld && Fits(standHeight)) stance = PlayerStance.Standing;
-            else stance = Fits(crouchHeight) ? PlayerStance.Crouching : PlayerStance.Prone;
-        }
-
-        void SlideStep(float dt, Vector3 wishDirection)
-        {
-            SenseGround();
-            lastSlideTime = Time.time;
-            Vector3 pull = new Vector3(groundNormal.x, 0f, groundNormal.z) * (Mathf.Abs(gravity) * groundNormal.y);
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity + pull * dt, Vector3.zero, slideFriction * dt);
-            if (wishDirection.sqrMagnitude > 0.01f) horizontalVelocity = Vector3.RotateTowards(horizontalVelocity, wishDirection * horizontalVelocity.magnitude, slideSteer * Mathf.Deg2Rad * dt, 0f);
-            horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, slideMaxSpeed * SlideScale());
-            if (horizontalVelocity.magnitude < slideEndSpeed) EndSlide();
-        }
-
-        float SlideScale() => agent != null && agent.stats != null ? Mathf.Max(1f, agent.stats.Multiplier(StatId.MoveSpeedPercent)) : 1f;
-
         void SenseGround()
         {
             Vector3 origin = transform.position + Vector3.up * 0.5f;
@@ -306,6 +232,7 @@ namespace Ilhado
             bool sliding = isSliding;
             proneBlend = Mathf.MoveTowards(proneBlend, prone ? 1f : 0f, dt * 3.2f);
             slideBlend = Mathf.MoveTowards(slideBlend, sliding ? 1f : 0f, dt * 6f);
+            TrackRush(dt, sliding, new Vector2(velocity.x, velocity.z).magnitude);
             Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
             Vector3 offset = turn * new Vector3(leanAmount * leanDistance, -leanAmount * leanAmount * leanDrop, 0f);
             if (prone || sliding) SenseGround();
@@ -340,6 +267,12 @@ namespace Ilhado
                 to = new Vector3(0f, 0.4f, 0.24f);
                 radius = 0.21f;
             }
+            else if (isDiving)
+            {
+                from = new Vector3(0f, Mathf.Lerp(0.05f, 0.46f, swimEffort), Mathf.Lerp(-0.7f, -1.15f, swimEffort));
+                to = new Vector3(0f, 0.6f, 0.1f);
+                radius = 0.24f;
+            }
             else if (sliding)
             {
                 from = new Vector3(0f, 0.2f, 0.62f);
@@ -363,6 +296,7 @@ namespace Ilhado
         public bool IsHeadPoint(Vector3 point)
         {
             Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * (point - transform.position);
+            if (isDiving) return (point - HeadCenter()).sqrMagnitude <= 0.32f * 0.32f;
             if (isProne) return local.z >= 0.06f && (point - ProneHead()).sqrMagnitude <= 0.36f * 0.36f;
             if (isSliding) return local.y >= 0.66f;
             if (Mathf.Abs(leanAmount) > 0.12f)

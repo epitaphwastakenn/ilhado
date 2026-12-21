@@ -15,6 +15,13 @@ namespace Ilhado
             return new SfxRecipe { layers = new[] { scrape, grit, body }, peak = 0.7f };
         }
 
+        public static SfxRecipe SlideWind()
+        {
+            var gust = new SfxLayer { wave = SfxWave.Noise, frequency = white, attack = 0.16f, sustain = 1.1f, decay = 1.35f, decayPower = 2, lowPass = 900f, lowPassSweep = -0.35f, resonance = 0.45f, highPass = 180f, gain = 0.8f, seed = 971 };
+            var whistle = new SfxLayer { wave = SfxWave.Noise, frequency = white, attack = 0.3f, sustain = 0.9f, decay = 1.2f, decayPower = 2, lowPass = 2400f, lowPassSweep = -0.4f, resonance = 0.7f, highPass = 1500f, gain = 0.18f, seed = 977 };
+            return new SfxRecipe { layers = new[] { gust, whistle }, peak = 0.6f };
+        }
+
         public static SfxRecipe BoneBreak()
         {
             var snap = new SfxLayer { wave = SfxWave.Noise, frequency = white, sustain = 0.004f, decay = 0.05f, decayPower = 3, punch = 1.2f, lowPass = 5200f, highPass = 700f, gain = 1f, seed = 951 };

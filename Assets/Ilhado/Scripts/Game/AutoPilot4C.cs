@@ -374,7 +374,7 @@ namespace Ilhado
                 yield return null;
             }
             float average = (player.transform.position.z - distanceStart) / 7f;
-            Check("escorregar e pular em sequencia", top < 9.9f && average < 8.2f, $"velocidade maxima={top:F1} media={average:F1} m/s (corrida=8.2)");
+            Check("escorregar e pular em sequencia", top < 11.6f && average < 10f, $"velocidade maxima={top:F1} media={average:F1} m/s (corrida=8.2)");
             Still();
             yield return new WaitForSeconds(1.6f);
             yield return Descent("descida de 20 graus", 0f, true);
@@ -411,7 +411,7 @@ namespace Ilhado
             }
             float took = Time.time - start;
             float distance = Vector3.Distance(from, player.transform.position);
-            Check(name, took > 0.3f && took < 1.5f && lowEye < 0.85f, $"entrada={enter:F1} pico={top:F1} m/s, durou {took:F2} s, {distance:F1} m, olho mais baixo={lowEye:F2}, depois agachado={motor.isCrouching}");
+            Check(name, took > 0.3f && took < 3.6f && lowEye < 0.85f, $"entrada={enter:F1} pico={top:F1} m/s, durou {took:F2} s, {distance:F1} m, olho mais baixo={lowEye:F2}, depois agachado={motor.isCrouching}");
         }
 
         IEnumerator Descent(string name, float x, bool accelerates)

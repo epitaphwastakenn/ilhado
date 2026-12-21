@@ -426,6 +426,7 @@ namespace Ilhado
             airBlend = Approach(airBlend, inAir ? 1f : 0f, inAir ? 9f : 16f, dt);
             swimBlend = Approach(swimBlend, swimming ? 1f : 0f, 6f, dt);
             UpdateStanceBlends(dt);
+            UpdateSwimBlends(dt);
             pitchSmoothed = Mathf.Lerp(pitchSmoothed, Mathf.Clamp(inputPitch - tiltPitch, -80f, 80f), 1f - Mathf.Exp(-20f * dt));
             UpdateLanding(inputGrounded || swimming, dt);
             gaitAmount = Approach(gaitAmount, Mathf.Clamp01(speed / 1.1f) * (1f - slideBlend), 10f, dt);
@@ -436,13 +437,13 @@ namespace Ilhado
             float bobHeight = Mathf.Lerp(0.035f, 0.06f, sprintBlend) * Mathf.Lerp(1f, 0.5f, crouchBlend) * (1f - airBlend);
             float bob = (Mathf.Abs(sway) - 1f) * bobHeight * gaitAmount + 0.008f * Mathf.Sin(clock * 2.1f);
             float hipDrop = crouchDrop * crouchBlend + landDip;
-            hips.localPosition = hipsRest + new Vector3(sway * 0.018f * gaitAmount, bob - hipDrop + swimBlend * 0.05f, 0f);
+            hips.localPosition = hipsRest + new Vector3(sway * 0.018f * gaitAmount, bob - hipDrop, 0f);
             if (holdStyle == HoldStyle.Melee) SampleSwing();
             float pelvisTwist = sway * 7f * gaitAmount * (1f - crouchBlend * 0.5f);
             hips.localRotation = Quaternion.Euler(0f, pelvisTwist, 0f);
 
             float forward01 = Mathf.Clamp(smoothedVelocity.z / 7f, -0.5f, 1.2f);
-            float lean = forward01 * Mathf.Lerp(5f, 14f, sprintBlend) + crouchBlend * 16f + swimBlend * 32f;
+            float lean = forward01 * Mathf.Lerp(5f, 14f, sprintBlend) + crouchBlend * 16f;
             bool holding = holdStyle != HoldStyle.None;
             float pitchShare = (holding ? 0.32f : 0.24f) * (1f - sprintBlend) * (1f - swimBlend);
             float torsoPitch = lean + pitchSmoothed * pitchShare + Mathf.Sin(clock * 2.1f) * 0.8f - hurtFlinch * 12f + PunchLean();
@@ -451,6 +452,7 @@ namespace Ilhado
             float torsoRoll = -smoothedVelocity.x * 1.2f + hurtFlinch * hurtSide * 7f;
             torso.SetLocalPositionAndRotation(torsoRest, Quaternion.Euler(torsoPitch, torsoYaw, torsoRoll));
             PoseStanceBody(sway);
+            PoseSwimBody();
 
             if (head != null)
             {
@@ -459,6 +461,7 @@ namespace Ilhado
                 float headRoll = aimBlend * (holdStyle == HoldStyle.Rifle ? 7f : 0f) - hurtFlinch * hurtSide * 6f;
                 head.SetLocalPositionAndRotation(headRest, Quaternion.Euler(headPitch, idleLook - styleTwist * 0.9f, headRoll));
                 PoseStanceHead();
+                PoseSwimHead();
             }
 
             PoseArms(dt);
@@ -553,6 +556,7 @@ namespace Ilhado
             if (holdStyle == HoldStyle.Carry && actionActive && Punching()) ApplyPunch(t, currentAction == AvatarAction.PunchLeft);
 
             PoseStanceArms();
+            PoseSwimArms(shoulderLeft, shoulderRight);
             if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon))
             {
                 float kick = fireKick * fireKick;
@@ -608,12 +612,6 @@ namespace Ilhado
             float bendReach = reach * Mathf.Lerp(1f, 0.78f, Mathf.Max(sprintBlend, crouchBlend * 0.6f));
             float radians = swing * Mathf.Deg2Rad;
             var hand = new Vector3(side * (armSpread + 0.16f * airBlend), -Mathf.Cos(radians) * bendReach + airBlend * 0.18f, Mathf.Sin(radians) * bendReach + crouchBlend * 0.1f + sprintBlend * 0.06f);
-            if (swimBlend > 0.01f)
-            {
-                float stroke = clock * 3.2f;
-                var paddle = new Vector3(side * (0.18f + 0.16f * Mathf.Cos(stroke)), -0.12f + 0.08f * Mathf.Sin(stroke), 0.34f + 0.16f * Mathf.Cos(stroke));
-                hand = Vector3.Lerp(hand, paddle, swimBlend);
-            }
             return shoulder + hand;
         }
 
@@ -826,15 +824,10 @@ namespace Ilhado
                 target = Vector3.Lerp(target, new Vector3(rest.x, ankleHeight, 0f) + tuck, airBlend);
                 toe = Mathf.Lerp(toe, 18f, airBlend);
             }
-            if (swimBlend > 0.001f)
-            {
-                float flutter = Mathf.Sin(clock * 7f + (side < 0f ? 0f : Mathf.PI)) * 0.1f;
-                target = Vector3.Lerp(target, new Vector3(rest.x, hipsRest.y - 0.62f + flutter, -0.42f), swimBlend);
-                toe = Mathf.Lerp(toe, 55f, swimBlend);
-            }
             var bendHint = new Vector3(side * 0.12f, 0f, 1f);
             float footPitch = toe;
             PoseStanceLeg(side, phase, ref target, ref bendHint, ref footPitch);
+            PoseSwimLeg(side, rest, ref target, ref bendHint, ref footPitch);
             Vector3 bend = transform.TransformDirection(bendHint);
             SolveTwoBone(thigh, shin, transform.TransformPoint(target), bend, legLengths, true);
             if (foot != null) foot.rotation = transform.rotation * Quaternion.Euler(footPitch, 0f, 0f);

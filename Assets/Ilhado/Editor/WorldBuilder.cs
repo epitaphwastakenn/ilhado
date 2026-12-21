@@ -13,13 +13,12 @@ namespace Ilhado.EditorTools
         {
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             Material glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
-            Material water = BuildKit.Load<Material>(AssetPaths.waterMaterial);
             Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);
             BuildKit.EnsureFolder(WorldPropBuilder.meshFolder);
             BuildKit.EnsureFolder(WorldPropBuilder.propFolder);
             BuildKit.EnsureFolder(WorldPropBuilder.vfxFolder);
             BuildKit.EnsureFolder(AssetPaths.mapsFolder);
-            WorldProps props = WorldPropBuilder.Build(lit, glow, water, particle);
+            WorldProps props = WorldPropBuilder.Build(lit, glow, particle);
             WorldMapBuilder.Build(props);
             AssetDatabase.SaveAssets();
         }

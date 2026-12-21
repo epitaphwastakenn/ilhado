@@ -110,10 +110,10 @@ namespace Ilhado.EditorTools
         public const string dustAmbiencePath = vfxFolder + "/PoeiraAmbiente.prefab";
         public const string fireflyAmbiencePath = vfxFolder + "/Vagalumes.prefab";
 
-        public static WorldProps Build(Material litMaterial, Material glowMaterial, Material waterMaterial, Material particleMaterial)
+        public static WorldProps Build(Material litMaterial, Material glowMaterial, Material particleMaterial)
         {
             var factory = new WorldPropFactory(litMaterial, glowMaterial, particleMaterial);
-            return factory.Build(waterMaterial);
+            return factory.Build();
         }
     }
 
@@ -173,7 +173,7 @@ namespace Ilhado.EditorTools
             particle = particleMaterial;
         }
 
-        public WorldProps Build(Material waterMaterial)
+        public WorldProps Build()
         {
             BuildEffects();
             var props = new WorldProps();
@@ -189,7 +189,7 @@ namespace Ilhado.EditorTools
             props.sandPebbles = Pebbles("Pedrinhas do Deserto", Swatch.SandstoneDark, Swatch.Clay);
             props.iceChunk = IceChunk();
             props.snowMound = SnowMound();
-            BuildWater(waterMaterial);
+            WaterBuilder.BuildPrefab();
             BuildPlantedBush();
             BuildLights();
             BuildAmbience();
@@ -373,29 +373,6 @@ namespace Ilhado.EditorTools
             kit.Blob(new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.35f, 0.9f), 1, 0.12f, 95, direction => direction.y > 0.1f ? Swatch.Snow : Swatch.SnowShadow);
             GameObject root = Repaint(SaveProp("Monte de Neve", kit, false), FireMaterials.flora);
             return Save(root);
-        }
-
-        void BuildWater(Material water)
-        {
-            const float extent = 1200f;
-            const int cellCount = 40;
-            float cell = extent / cellCount;
-            float start = -extent * 0.5f;
-            var kit = new MeshKit();
-            for (int z = 0; z < cellCount; z++)
-            {
-                for (int x = 0; x < cellCount; x++)
-                {
-                    float x0 = start + x * cell;
-                    float z0 = start + z * cell;
-                    kit.QuadFacing(new Vector3(x0, 0f, z0), new Vector3(x0 + cell, 0f, z0), new Vector3(x0 + cell, 0f, z0 + cell), new Vector3(x0, 0f, z0 + cell), Vector3.up, Swatch.WaterShallow);
-                }
-            }
-            Mesh mesh = BuildKit.SaveMesh(kit, meshFolder + "/Agua.asset");
-            GameObject root = BuildKit.NewObject("Agua");
-            MeshRenderer waterRenderer = BuildKit.AddMesh(root, mesh, water, false);
-            waterRenderer.receiveShadows = true;
-            BuildKit.SavePrefab(root, WorldPropBuilder.waterPrefabPath);
         }
 
         void BuildPlantedBush()

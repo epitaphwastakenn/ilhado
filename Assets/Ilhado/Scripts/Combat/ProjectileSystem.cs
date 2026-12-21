@@ -344,12 +344,16 @@ namespace Ilhado
             {
                 float length = Mathf.Min(instantSegment, range - projectile.traveled);
                 if (length <= 0.01f) break;
+                bool wet = CrossesWater(projectile.position, projectile.position + direction * length, out Vector3 surface);
+                if (wet) length = Vector3.Distance(projectile.position, surface);
                 if (Cast(ref projectile, direction, length, server)) continue;
                 Vector3 next = projectile.position + direction * length;
-                if (CrossesWater(projectile.position, next, out Vector3 surface))
+                if (wet)
                 {
                     if (!server) Splash(surface);
                     projectile.position = surface;
+                    projectile.damage *= WaterRules.bulletKeep;
+                    if (!Cast(ref projectile, direction, WaterRules.bulletReach, server)) projectile.position = surface + direction * (WaterRules.bulletReach * 0.4f);
                     break;
                 }
                 projectile.position = next;
@@ -706,17 +710,23 @@ namespace Ilhado
             float length = delta.magnitude;
             if (length < 0.00001f) return;
             Vector3 direction = delta / length;
+            bool wet = CrossesWater(projectile.position, projectile.position + delta, out Vector3 surface);
+            if (wet) length = Vector3.Distance(projectile.position, surface);
             if (Cast(ref projectile, direction, length, server))
             {
                 if (!server && projectile.alive && projectile.tracer != null) projectile.tracer.Corner(RenderPosition(projectile));
                 return;
             }
             Vector3 next = projectile.position + delta;
-            if (CrossesWater(projectile.position, next, out Vector3 surface))
+            if (wet)
             {
                 if (!server) Splash(surface);
-                projectile.position = surface;
-                projectile.alive = false;
+                projectile.position = surface + direction * 0.05f;
+                projectile.alive = projectile.spec.boomerang == 0;
+                projectile.velocity *= WaterRules.bulletSlow;
+                projectile.damage *= WaterRules.bulletKeep;
+                projectile.traveled = Mathf.Max(projectile.traveled, projectile.spec.range - WaterRules.bulletReach);
+                projectile.whizzed = true;
                 return;
             }
             projectile.position = next;
@@ -1131,7 +1141,8 @@ namespace Ilhado
         void Splash(Vector3 point)
         {
             CombatLibrary lib = Library();
-            if (lib != null) SpawnEffect(lib.splash, point, Vector3.up, 1f);
+            if (WaterFx.instance != null) WaterFx.Splash(point, 0.3f);
+            else if (lib != null) SpawnEffect(lib.splash, point, Vector3.up, 1f);
             float time = Time.time;
             if (time < nextImpactSound) return;
             nextImpactSound = time + effectInterval;

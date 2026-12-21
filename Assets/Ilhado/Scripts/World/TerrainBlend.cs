@@ -21,7 +21,7 @@ namespace Ilhado
             BuildGroundNormals();
             groundColors = new Vector3[cells * cells];
             var kinds = new byte[cells * cells];
-            Color seabed = Palette.ColorOf(Swatch.SandWet);
+            Color seabed = Palette.ColorOf(biome == Biome.Tundra ? Swatch.Gravel : Swatch.SandWet);
             var outside = new Vector3(seabed.r, seabed.g, seabed.b);
             Parallel.For(0, cells, j =>
             {

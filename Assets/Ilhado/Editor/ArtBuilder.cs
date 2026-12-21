@@ -20,7 +20,7 @@ namespace Ilhado.EditorTools
             BuildKit.SaveAsset(CreatePaletteGlass(palette), AssetPaths.paletteGlassMaterial);
             BuildKit.SaveAsset(CreatePaletteUnlit(palette), AssetPaths.paletteUnlitMaterial);
             BuildKit.SaveAsset(CreateFlash(), AssetPaths.flashMaterial);
-            BuildKit.SaveAsset(CreateWater(), AssetPaths.waterMaterial);
+            BuildKit.SaveAsset(WaterBuilder.CreateSurface(), AssetPaths.waterMaterial);
             BuildKit.SaveAsset(CreateParticle(), AssetPaths.particleMaterial);
             Material haze = NewMaterial(particleShader, "Haze");
             SetTransparent(haze, Color.white);
@@ -146,20 +146,6 @@ namespace Ilhado.EditorTools
         {
             Material material = NewMaterial(unlitShader, "Flash");
             SetBaseColor(material, Color.white);
-            return material;
-        }
-
-        static Material CreateWater()
-        {
-            Material material = NewMaterial(litShader, "Water");
-            SetBaseColor(material, new Color(0.32f, 0.76f, 0.88f, 1f));
-            material.SetFloat("_Smoothness", 0.55f);
-            material.SetFloat("_Metallic", 0f);
-            material.SetFloat("_SpecularHighlights", 1f);
-            material.DisableKeyword("_SPECULARHIGHLIGHTS_OFF");
-            material.SetFloat("_EnvironmentReflections", 0f);
-            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-            DisableEmission(material);
             return material;
         }
 

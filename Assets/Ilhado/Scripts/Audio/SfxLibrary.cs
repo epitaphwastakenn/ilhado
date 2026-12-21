@@ -182,6 +182,14 @@ namespace Ilhado
                 case SfxId.JarBreak:
                 case SfxId.FoxYelp:
                 case SfxId.NightOmen: return SfxCreatures.SettingsOf(id);
+                case SfxId.SplashBig: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.12f, maxVoices = 3, priority = 4, variants = 2, maxDistance = 55f };
+                case SfxId.SwimStroke: return new SfxSettings { volume = 0.5f, pitchVariance = 0.07f, minInterval = 0.12f, maxVoices = 4, priority = 2, variants = 3, maxDistance = 26f };
+                case SfxId.DiveStroke: return new SfxSettings { volume = 0.55f, pitchVariance = 0.07f, minInterval = 0.12f, maxVoices = 4, priority = 2, variants = 3, maxDistance = 16f };
+                case SfxId.DiveIn: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 2, priority = 3, maxDistance = 28f };
+                case SfxId.WaterExit: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 2, priority = 3, maxDistance = 28f };
+                case SfxId.Bubbles: return new SfxSettings { volume = 0.42f, pitchVariance = 0.08f, minInterval = 0.3f, maxVoices = 3, priority = 2, variants = 3, maxDistance = 14f };
+                case SfxId.WaveBreak: return new SfxSettings { volume = 0.5f, pitchVariance = 0.05f, minInterval = 0.8f, maxVoices = 3, priority = 1, variants = 3, maxDistance = 70f };
+                case SfxId.SlideWind: return new SfxSettings { volume = 0.5f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 2, priority = 3, maxDistance = 20f };
                 default: return new SfxSettings();
             }
         }
@@ -200,6 +208,14 @@ namespace Ilhado
             {
                 case SfxId.Slide: return SfxMovement.Slide(variant);
                 case SfxId.BoneBreak: return SfxMovement.BoneBreak();
+                case SfxId.SplashBig: return SfxWater.SplashBig(variant);
+                case SfxId.SwimStroke: return SfxWater.Stroke(variant);
+                case SfxId.DiveStroke: return SfxWater.DiveStroke(variant);
+                case SfxId.DiveIn: return SfxWater.DiveIn();
+                case SfxId.WaterExit: return SfxWater.WaterExit();
+                case SfxId.Bubbles: return SfxWater.Bubbles(variant);
+                case SfxId.WaveBreak: return SfxWater.WaveBreak(variant);
+                case SfxId.SlideWind: return SfxMovement.SlideWind();
                 case SfxId.Shoot: return Shoot(variant);
                 case SfxId.Kill: return Kill(variant);
                 case SfxId.Ricochet: return Ricochet();

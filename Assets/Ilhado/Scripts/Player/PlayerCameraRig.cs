@@ -31,6 +31,9 @@ namespace Ilhado
         public float shoulderSharpness = 11f;
         public float proneLift = 0.4f;
         public float slideRoll = 4.5f;
+        public float slideRushRoll = 3f;
+        public float slideFovKick = 9f;
+        public float slideTremble = 0.16f;
         public float limpDip = 0.075f;
         public float limpRoll = 1.6f;
         public float deathRoll = 70f;
@@ -216,14 +219,14 @@ namespace Ilhado
                     collisionFraction = target < collisionFraction ? target : Mathf.MoveTowards(collisionFraction, target, collisionReturnSpeed * dt / Mathf.Max(0.5f, fullDistance));
                     position = ThirdPersonPosition(pivot, view, collisionFraction);
                     rotation = view;
-                    hideBody = collisionFraction * fullDistance < minimumThirdPersonDistance;
+                    hideBody = collisionFraction * fullDistance < minimumThirdPersonDistance + (agent.motor.isDiving ? 0.6f : 0f);
                     showViewModel = false;
                 }
                 else
                 {
                     position = eye;
                     rotation = view;
-                    roll = -agent.motor.lean * leanRoll + agent.motor.slideBlend * slideRoll + agent.motor.limpWave * limpRoll;
+                    roll = -agent.motor.lean * leanRoll + agent.motor.slideBlend * slideRoll + agent.motor.slideRush * slideRushRoll + agent.motor.limpWave * limpRoll;
                     hideBody = true;
                     showViewModel = true;
                 }
@@ -321,7 +324,7 @@ namespace Ilhado
 
         Vector3 EyePosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f)) + (agent != null && agent.motor != null ? agent.motor.eyeOffset : Vector3.zero);
 
-        Vector3 PivotPosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift : 0f));
+        Vector3 PivotPosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift + agent.motor.swimLift : 0f));
 
         float DipHeight() => dipOffset - (agent != null && agent.motor != null ? agent.motor.limpWave * limpDip : 0f);
 
@@ -352,7 +355,8 @@ namespace Ilhado
             if (isThirdPerson) multiplier = Mathf.Lerp(1f, multiplier, thirdPersonAdsShare);
             currentFov = Mathf.Lerp(currentFov, baseFov * multiplier, 1f - Mathf.Exp(-fovSharpness * dt));
             bool sprinting = alive && (agent.motor.isSprinting || agent.motor.isSliding);
-            sprintKick = Mathf.Lerp(sprintKick, sprinting ? sprintFovKick : 0f, 1f - Mathf.Exp(-sprintFovSharpness * dt));
+            sprintKick = Mathf.Lerp(sprintKick, sprinting ? sprintFovKick + agent.motor.slideRush * slideFovKick : 0f, 1f - Mathf.Exp(-sprintFovSharpness * dt));
+            if (alive && agent.motor.isSliding && agent.motor.slideRush > 0.2f) ShakeAtLeast(slideTremble * agent.motor.slideRush);
             worldCamera.fieldOfView = Mathf.Clamp(currentFov + sprintKick, 10f, 150f);
         }
 

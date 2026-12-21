@@ -8,11 +8,7 @@ namespace Ilhado
     public partial class TerrainGenerator : MonoBehaviour, IWorldHeights
     {
         const float obstacleCellSize = 8f;
-        const float waterPrefabSize = 1200f;
-        const float waterMargin = 2400f;
         const float chunkSize = 60f;
-
-        static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
 
         public Material terrainMaterial;
         public Transform propsRoot;
@@ -30,8 +26,6 @@ namespace Ilhado
         readonly List<TerrainPatch> patches = new List<TerrainPatch>();
         readonly List<RoadSegment> roads = new List<RoadSegment>();
         readonly List<Object> ownedAssets = new List<Object>();
-        MaterialPropertyBlock waterBlock;
-        float waterShade = 1f;
         TerrainShape terrainShape;
         WorldNoise paintNoise;
         float[] heights;
@@ -148,8 +142,7 @@ namespace Ilhado
                     Debug.LogException(exception);
                 }
             }
-            EnsureWater();
-            ApplyWaterTint();
+            BuildWater();
             if (Application.isPlaying) Physics.SyncTransforms();
             isGenerated = true;
             if (prewarmMapResolution > 0 && Game.world != null && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) BuildMapTexture(prewarmMapResolution);
@@ -319,32 +312,13 @@ namespace Ilhado
 
         void EnsureWater()
         {
-            if (water != null || waterPrefab == null) return;
-            GameObject instance = Instantiate(waterPrefab, transform);
-            instance.name = waterPrefab.name;
-            water = instance.GetComponentInChildren<Renderer>();
-        }
-
-        public void ShadeWater(float shade)
-        {
-            waterShade = shade;
-            if (water == null || waterBlock == null || map == null || map.colors == null) return;
-            waterBlock.SetColor(baseColorId, map.colors.water * shade);
-            water.SetPropertyBlock(waterBlock);
-        }
-
-        void ApplyWaterTint()
-        {
-            if (water == null || map == null || map.colors == null) return;
-            if (waterBlock == null) waterBlock = new MaterialPropertyBlock();
-            water.GetPropertyBlock(waterBlock);
-            waterBlock.SetColor(baseColorId, map.colors.water * waterShade);
-            water.SetPropertyBlock(waterBlock);
-            Vector3 position = water.transform.position;
-            position.y = seaLevel;
-            water.transform.position = position;
-            float scale = Mathf.Max(1f, (extent + waterMargin * 2f) / waterPrefabSize);
-            water.transform.localScale = new Vector3(scale, 1f, scale);
+            if (water == null && waterPrefab != null)
+            {
+                GameObject instance = Instantiate(waterPrefab, transform);
+                instance.name = waterPrefab.name;
+                water = instance.GetComponentInChildren<Renderer>();
+            }
+            if (waterSystem == null && water != null) waterSystem = water.GetComponentInParent<WaterSystem>();
         }
 
         PoiGenerator ResolvePois()

@@ -76,8 +76,7 @@ namespace Ilhado
             int chunksPerSide = (cells + chunkCells - 1) / chunkCells;
             var chunks = new ChunkData[chunksPerSide * chunksPerSide];
             float colliderRadius = boundaryRadius + 60f;
-            float deepLimit = seaLevel - 2.5f;
-            Parallel.For(0, chunks.Length, index => chunks[index] = BuildChunk(index % chunksPerSide, index / chunksPerSide, colliderRadius, deepLimit));
+            Parallel.For(0, chunks.Length, index => chunks[index] = BuildChunk(index % chunksPerSide, index / chunksPerSide, colliderRadius));
             terrainObject = new GameObject("Terreno");
             terrainObject.layer = Layers.world;
             terrainObject.transform.SetParent(transform, false);
@@ -201,7 +200,7 @@ namespace Ilhado
             };
         }
 
-        ChunkData BuildChunk(int chunkX, int chunkZ, float colliderRadius, float deepLimit)
+        ChunkData BuildChunk(int chunkX, int chunkZ, float colliderRadius)
         {
             int minI = chunkX * chunkCells;
             int minJ = chunkZ * chunkCells;
@@ -220,7 +219,7 @@ namespace Ilhado
                         CollectLid(i, j, lidPoints);
                         continue;
                     }
-                    if (RenderCell(i, j, deepLimit)) visible++;
+                    if (RenderCell(i, j)) visible++;
                 }
             }
             int lidCount = lidPoints != null ? lidPoints.Count : 0;
@@ -238,7 +237,7 @@ namespace Ilhado
                 {
                     for (int i = minI; i < maxI; i++)
                     {
-                        if (IsCaveCell(i, j) || !RenderCell(i, j, deepLimit)) continue;
+                        if (IsCaveCell(i, j) || !RenderCell(i, j)) continue;
                         Vector3 a = Vertex(i, j);
                         Vector3 b = Vertex(i + 1, j);
                         Vector3 c = Vertex(i + 1, j + 1);
@@ -308,12 +307,9 @@ namespace Ilhado
             return data.vertices != null || data.colliderVertices != null ? data : null;
         }
 
-        bool RenderCell(int i, int j, float deepLimit)
+        bool RenderCell(int i, int j)
         {
-            int cell = j * cells + i;
-            if (triangleSwatches[cell * 2] == byte.MaxValue) return false;
-            int ia = j * verts + i;
-            return heights[ia] > deepLimit || heights[ia + 1] > deepLimit || heights[ia + verts] > deepLimit || heights[ia + verts + 1] > deepLimit;
+            return triangleSwatches[(j * cells + i) * 2] != byte.MaxValue || SeabedCell(i, j);
         }
 
         void AddTriangle(ChunkData data, ref int v, Vector3 a, Vector3 b, Vector3 c)

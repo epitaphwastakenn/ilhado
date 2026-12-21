@@ -144,7 +144,15 @@ namespace Ilhado
         BugChitter,
         JarBreak,
         FoxYelp,
-        NightOmen
+        NightOmen,
+        SplashBig,
+        SwimStroke,
+        DiveStroke,
+        DiveIn,
+        WaterExit,
+        Bubbles,
+        WaveBreak,
+        SlideWind
     }
 
     public static class Sfx

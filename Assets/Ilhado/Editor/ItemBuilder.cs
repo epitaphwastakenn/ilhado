@@ -138,6 +138,7 @@ namespace Ilhado.EditorTools
             bag.openRange = 4f;
             bag.keepOpenRange = 6f;
             bag.lifetimeMinutes = 20f;
+            bag.visual = meshObject.transform;
             BuildKit.SavePrefab(root, AssetPaths.deathBagPrefab);
         }
     }

@@ -491,6 +491,7 @@ namespace Ilhado
                 case DamageSource.Thirst:
                 case DamageSource.Fall:
                 case DamageSource.Debug:
+                case DamageSource.Drown:
                     return false;
                 default:
                     return true;

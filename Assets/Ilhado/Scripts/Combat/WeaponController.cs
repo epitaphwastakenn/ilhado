@@ -522,6 +522,18 @@ namespace Ilhado
                 nextFireTime = Mathf.Max(nextFireTime, time);
                 return;
             }
+            if (WaterRules.BlocksShot(player))
+            {
+                nextFireTime = Mathf.Max(nextFireTime, time);
+                pressBufferUntil = -1f;
+                burstLeft = 0;
+                if (dryFired) return;
+                dryFired = true;
+                Sfx.Play(SfxId.DryFire, 0.8f, 0.8f);
+                kicked?.Invoke(0.12f);
+                WaterRules.NotifyBlocked();
+                return;
+            }
             if (ammoInMagazine <= 0)
             {
                 if (!dryFired && time >= nextFireTime)
@@ -1255,6 +1267,7 @@ namespace Ilhado
             WeaponDefinition weapon = item != null ? item.weapon : null;
             if (weapon == null || !weapon.usesAmmo) return fireRejected;
             if (Time.time < serverReloadUntil && SameLocation(inventory.heldLocation, serverReloadLocation)) return fireRejected;
+            if (WaterRules.BlocksShot(player)) return fireRejected;
             if (!IsFinite(data.origin) || !IsFinite(data.direction) || data.direction.sqrMagnitude < 0.0001f) return fireRejected;
             double now = NetworkManager.ServerTime.Time;
             double shotTime = ShotTime(data.time, now);
