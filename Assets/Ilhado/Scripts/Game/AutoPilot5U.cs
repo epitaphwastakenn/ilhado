@@ -59,13 +59,14 @@ namespace Ilhado
             IEnumerator Start()
             {
                 while (Game.ui == null || Game.session == null || FindAnyObjectByType<AutoPilot>() == null) yield return null;
-                yield return new WaitForSecondsRealtime(3f);
+                yield return new WaitForSecondsRealtime(2.5f);
                 var pilot = FindAnyObjectByType<AutoPilot>();
+                pilot.enabled = false;
                 UpdateManager updates = UpdateManager.instance;
                 if (updates != null)
                 {
-                    float limit = Time.realtimeSinceStartup + 3f;
-                    while (updates.state == UpdateState.Checking && Time.realtimeSinceStartup < limit) yield return null;
+                    float limit = Time.realtimeSinceStartup + 25f;
+                    while ((updates.state == UpdateState.Idle || updates.state == UpdateState.Checking || updates.state == UpdateState.Available) && Time.realtimeSinceStartup < limit) yield return null;
                     yield return new WaitForSecondsRealtime(1.2f);
                     pilot.Shot("u_tela_" + updates.state);
                     if (updates.state != UpdateState.Offline)
@@ -76,12 +77,15 @@ namespace Ilhado
                         UpdateManager.OfferFor("1-99.0.0");
                         yield return new WaitForSecondsRealtime(0.5f);
                         pilot.Shot("u_oferta");
-                        yield break;
+                        Game.ui.dialog.Close();
+                        yield return new WaitForSecondsRealtime(0.3f);
                     }
                 }
                 Click(Game.ui.mainMenu, "Host");
                 yield return new WaitForSecondsRealtime(0.9f);
                 pilot.Shot("u_mundos");
+                yield return new WaitForSecondsRealtime(0.3f);
+                Application.Quit();
             }
         }
 
