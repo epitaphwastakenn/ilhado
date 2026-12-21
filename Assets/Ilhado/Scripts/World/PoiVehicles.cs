@@ -316,6 +316,7 @@ namespace Ilhado
                 for (int side = -1; side <= 1; side += 2) b.Rod(o + r * new Vector3(side * 0.42f, top + 0.03f, -1.2f), o + r * new Vector3(side * 0.25f, top - 0.02f, 1.3f), 0.03f, 0.03f, 5, Swatch.WoodLight, 0f);
                 b.CollideRotated(o + r * new Vector3(0f, top * 0.5f, 0.1f), r, new Vector3(1.4f, top, 3.3f));
             }
+            if (afloat && WaterFx.instance != null && WaterFx.instance.boatLid != null) b.Place(WaterFx.instance.boatLid, o + Vector3.up * (top - 0.03f), yaw);
             b.Obstacle(position, 1.4f);
         }
     }
