@@ -221,7 +221,7 @@ namespace Ilhado
             if (ore != null)
             {
                 Stand(player, ore.transform.position + Vector3.back * 1.6f, ore.transform.position);
-                WeaponDefinition pickaxe = Game.items.Find("picareta").weapon;
+                WeaponDefinition pickaxe = Game.items.Find("picareta_pedra").weapon;
                 int hits = 0;
                 while (hits < 12 && Game.resources.ServerHit(ore.nodeId, pickaxe, player)) hits++;
                 Check(pilot, Count(player, "metal") > 0, $"minério com a picareta: {hits} golpes, {Count(player, "metal")} metal");
@@ -411,7 +411,7 @@ namespace Ilhado
 
         static IEnumerator ClickCraft(AutoPilot pilot, PlayerAgent player)
         {
-            int before = Count(player, "picareta");
+            int before = Count(player, "picareta_pedra");
             Button button = null;
             foreach (Button candidate in Object.FindObjectsByType<Button>())
             {
@@ -420,7 +420,7 @@ namespace Ilhado
             }
             if (button != null) button.onClick.Invoke();
             yield return new WaitForSeconds(0.4f);
-            Check(pilot, button != null && Count(player, "picareta") == before + 1, $"botão Fabricar na bancada: picareta {before} para {Count(player, "picareta")} | \"{Notice()}\"");
+            Check(pilot, button != null && Count(player, "picareta_pedra") == before + 1, $"botão Fabricar na bancada: picareta {before} para {Count(player, "picareta_pedra")} | \"{Notice()}\"");
         }
 
         static void Scroll(float position)

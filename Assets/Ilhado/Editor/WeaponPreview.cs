@@ -16,13 +16,14 @@ namespace Ilhado.EditorTools
         const int width = 1280;
         const int height = 720;
 
-        static void SaveIcon(string path, Mesh mesh, WeaponClass type)
+        static void SaveIcon(string path, Mesh mesh, WeaponClass type, bool melee = false)
         {
             var cells = new Vector2Int(4, 2);
             if (type == WeaponClass.Pistol) cells = new Vector2Int(2, 1);
             if (type == WeaponClass.Smg) cells = new Vector2Int(3, 2);
             if (type == WeaponClass.Lmg) cells = new Vector2Int(5, 3);
             if (type == WeaponClass.Sniper || mesh.name == nameof(Dmr)) cells = new Vector2Int(mesh.name == nameof(Sniper50) ? 6 : 5, 2);
+            if (melee) cells = mesh.name.Contains("Axe") || mesh.name.Contains("Pickaxe") ? new Vector2Int(2, 3) : new Vector2Int(1, mesh.name == nameof(Knife) || mesh.name == nameof(Hammer) ? 2 : 3);
             Vector2Int size = IconBuilder.PixelSize(cells);
             var request = new IconRequest { viewEuler = new Vector3(6, -90, 0), width = size.x, height = size.y, supersample = IconBuilder.supersample, padding = .07f, lit = true };
             var triangles = mesh.triangles;
@@ -34,6 +35,21 @@ namespace Ilhado.EditorTools
             icon.Apply();
             File.WriteAllBytes(path + "icon.png", icon.EncodeToPNG());
             Object.DestroyImmediate(icon);
+        }
+
+        public static void Tools()
+        {
+            var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../shots/tools"));
+            Directory.CreateDirectory(folder);
+            foreach (Func<MeshKit> make in new Func<MeshKit>[] { Knife, Machete, Axe, StoneAxe, Pickaxe, StonePickaxe, Hammer, Bat })
+            {
+                string name = make.Method.Name;
+                var kit = make();
+                var mesh = kit.ToMesh(name);
+                Debug.Log($"[Tools] {name} {kit.triangleCount} tri {mesh.bounds.size}");
+                SaveIcon(Path.Combine(folder, name + "_"), mesh, WeaponClass.Melee, true);
+                Object.DestroyImmediate(mesh);
+            }
         }
 
         public static void Render()
