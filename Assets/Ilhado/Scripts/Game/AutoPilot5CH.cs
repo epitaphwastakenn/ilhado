@@ -499,6 +499,11 @@ namespace Ilhado
         static void RunLine(AutoPilot pilot, PlayerAgent player, float t)
         {
             if (t > 1.5f && pilot.Once("lineUp")) LineUp(player);
+            if (t > 7f && pilot.Once("lineFree"))
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            }
             if (t > 8f && t <= 13f) busyFrames.Add(Time.unscaledDeltaTime);
             if (t > 13f && pilot.Once("lineHide"))
             {
@@ -576,12 +581,13 @@ namespace Ilhado
             bool settled = player.model.lookReady && !player.model.lookBusy;
             sceneFrames = settled ? sceneFrames + 1 : 0;
             sceneTime = settled ? sceneTime + Time.unscaledDeltaTime : 0f;
-            if (sceneFrames < 12 || sceneTime < 1.7f) return;
+            if (sceneTime > 0.5f && pilot.Once("playHold" + scene)) Hold(player, sceneItems[scene]);
+            if (sceneFrames < 12 || sceneTime < 2.2f) return;
             string name = scenes[scene];
             if (name == "soco" && pilot.Once("playPunch"))
             {
                 GameInput.simulatedFireFrame = Time.frameCount;
-                sceneTime = 1.7f - 0.19f;
+                sceneTime = 2.2f - 0.19f;
                 return;
             }
             string held = player.weapon.heldItem != null ? player.weapon.heldItem.id : string.Empty;
@@ -593,6 +599,18 @@ namespace Ilhado
             pilot.DroneShot($"jogo_{scene}_{name}_costas", body.position - body.forward * 2.5f + body.right * 1.2f + Vector3.up * 1.7f, body.position + Vector3.up * 0.95f, 46f, 900f);
             player.model.SetFirstPersonMode(!player.cameraRig.isThirdPerson);
             BeginScene(pilot, player);
+        }
+
+        static void Hold(PlayerAgent player, string id)
+        {
+            if (string.IsNullOrEmpty(id) || player.weapon.heldItem != null && player.weapon.heldItem.id == id) return;
+            ushort wanted = Game.items.IndexOf(Game.items.Find(id));
+            for (int i = 0; i < InventoryModel.hotbarSize; i++)
+            {
+                if (player.inventory.model.hotbar[i] != wanted) continue;
+                GameInput.SimulatePress(GameButton.Hotbar1 + i);
+                return;
+            }
         }
 
         static void BeginScene(AutoPilot pilot, PlayerAgent player)
@@ -618,22 +636,9 @@ namespace Ilhado
                     DebugCheats.Give(player, "pistola", 1);
                     DebugCheats.Give(player, "machado", 1);
                     DebugCheats.Give(player, "bandagem", 3);
-                    player.inventory.RequestBindHotbarRpc(3, Game.items.IndexOf(Game.items.Find("machado")));
-                    player.inventory.RequestBindHotbarRpc(4, Game.items.IndexOf(Game.items.Find("bandagem")));
-                    GameInput.SimulatePress(GameButton.Hotbar1);
-                    break;
-                case "pistola":
-                    GameInput.SimulatePress(GameButton.Hotbar2);
-                    break;
-                case "machado":
-                    GameInput.SimulatePress(GameButton.Hotbar1 + 3);
-                    break;
-                case "bandagem":
-                    GameInput.SimulatePress(GameButton.Hotbar1 + 4);
                     break;
                 case "camiseta":
                     DebugCheats.Give(player, "camiseta", 1);
-                    GameInput.SimulatePress(GameButton.Hotbar1);
                     break;
                 case "jaqueta":
                     player.inventory.RequestUseRpc(ItemLocation.AtEquip(EquipSlot.Shirt));
