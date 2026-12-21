@@ -14,7 +14,7 @@ namespace Ilhado.EditorTools
         static readonly Color mint = new Color(0.45f, 1f, 0.55f, 1f);
         static readonly Color flameHot = new Color(1f, 0.74f, 0.28f, 1f);
         static readonly Color flameDeep = new Color(1f, 0.26f, 0.05f, 1f);
-        static readonly Swatch[] lamps = { Swatch.Electric, Swatch.Neon, Swatch.LichGlow, Swatch.Crystal, Swatch.Flash, Swatch.Fire, Swatch.HotSpark };
+        static readonly Swatch[] lamps = { Swatch.Electric, Swatch.Neon, Swatch.LichGlow, Swatch.Crystal, Swatch.Flash, Swatch.Fire, Swatch.Gold };
 
         public static void Run()
         {

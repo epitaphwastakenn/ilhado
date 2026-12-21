@@ -107,7 +107,13 @@ namespace Ilhado
 
         void OnActionPlayed(AvatarAction action)
         {
-            if (model != null) model.PlayAction(action);
+            if (model == null) return;
+            if (action == AvatarAction.Swing)
+            {
+                model.meleeStep = subscribedWeapon.meleeStep;
+                model.axeInWood = false;
+            }
+            model.PlayAction(action);
         }
 
         void ApplyAppearance()

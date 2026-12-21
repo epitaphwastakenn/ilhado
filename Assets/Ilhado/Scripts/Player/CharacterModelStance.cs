@@ -122,10 +122,9 @@ namespace Ilhado
                 poseGrip = Vector3.Lerp(poseGrip, grip, proneBlend);
                 if (!reloading) poseRotation = Quaternion.Slerp(poseRotation, poseAim, proneBlend);
             }
-            else if (!actionActive)
+            else if (!actionActive && holdStyle != HoldStyle.Melee)
             {
                 poseGrip = Vector3.Lerp(poseGrip, poseChest + new Vector3(0.14f, -0.02f, 0.34f + Mathf.Cos(gaitPhase * tau) * gaitAmount * 0.12f), proneBlend);
-                if (holdStyle == HoldStyle.Melee) poseRotation = Quaternion.Slerp(poseRotation, Quaternion.Euler(-12f, -28f, 70f), proneBlend);
             }
             poseGrip.y = Mathf.Max(poseGrip.y, 0.08f * proneBlend);
             poseLeft.y = Mathf.Max(poseLeft.y, 0.08f * proneBlend);

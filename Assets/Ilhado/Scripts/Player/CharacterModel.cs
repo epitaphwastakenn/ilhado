@@ -437,6 +437,7 @@ namespace Ilhado
             float bob = (Mathf.Abs(sway) - 1f) * bobHeight * gaitAmount + 0.008f * Mathf.Sin(clock * 2.1f);
             float hipDrop = crouchDrop * crouchBlend + landDip;
             hips.localPosition = hipsRest + new Vector3(sway * 0.018f * gaitAmount, bob - hipDrop + swimBlend * 0.05f, 0f);
+            if (holdStyle == HoldStyle.Melee) SampleSwing();
             float pelvisTwist = sway * 7f * gaitAmount * (1f - crouchBlend * 0.5f);
             hips.localRotation = Quaternion.Euler(0f, pelvisTwist, 0f);
 
@@ -529,10 +530,7 @@ namespace Ilhado
                     PoseCannon();
                     break;
                 case HoldStyle.Melee:
-                    poseGrip = poseChest + Vector3.Lerp(new Vector3(0.22f, -0.3f, 0.12f), new Vector3(0.21f, -0.25f, 0.05f), sprintBlend);
-                    poseRotation = Quaternion.Slerp(Quaternion.Euler(-55f, 0f, -8f), Quaternion.Euler(-80f, 0f, -10f), sprintBlend);
-                    poseRightBend = new Vector3(0.6f, -0.5f, -0.6f);
-                    if (actionActive && currentAction == AvatarAction.Swing) ApplySwing(t);
+                    ApplySwing();
                     break;
                 case HoldStyle.Throwable:
                     poseGrip = poseChest + new Vector3(0.19f, -0.25f, 0.17f);
@@ -565,12 +563,13 @@ namespace Ilhado
 
             float sharpness = actionActive ? handSharpness * 2.2f : handSharpness;
             float blend = targetsReady ? 1f - Mathf.Exp(-sharpness * dt) : 1f;
+            if (holdStyle == HoldStyle.Melee && actionActive) blend = 1f;
             rightTarget = Vector3.Lerp(rightTarget, poseGrip, blend);
             itemRotation = Quaternion.Slerp(itemRotation, poseRotation, blend);
             rightBend = Vector3.Lerp(rightBend, poseRightBend, blend);
             leftBend = Vector3.Lerp(leftBend, poseLeftBend, blend);
             leftFree = Vector3.Lerp(leftFree, poseLeft, blend);
-            leftAttach = targetsReady ? Approach(leftAttach, poseLeftOnItem ? 1f : 0f, 16f, dt) : poseLeftOnItem ? 1f : 0f;
+            leftAttach = targetsReady && holdStyle != HoldStyle.Melee ? Approach(leftAttach, poseLeftOnItem ? 1f : 0f, 16f, dt) : poseLeftOnItem ? 1f : 0f;
 
             Vector3 rightWorld = transform.TransformPoint(rightTarget);
             SolveTwoBone(armRight, forearmRight, WristTarget(armRight, rightWorld), transform.TransformDirection(rightBend), armLengths, false);
@@ -655,42 +654,6 @@ namespace Ilhado
                 return;
             }
             poseLeftItem = Vector3.Lerp(magazine, poseLeftItem, Smooth(Mathf.InverseLerp(0.68f, 0.85f, t)));
-        }
-
-        void ApplySwing(float t)
-        {
-            Quaternion pitchFrame = Quaternion.Euler(pitchSmoothed * 0.6f, 0f, 0f);
-            Vector3 windupPosition = poseChest + pitchFrame * new Vector3(.21f, .24f, -0.2f);
-            Vector3 strikePosition = poseChest + pitchFrame * new Vector3(-0.12f, -0.22f, 0.48f);
-            Quaternion windupRotation = pitchFrame * Quaternion.Euler(-130f, 18f, -18f);
-            Quaternion strikeRotation = pitchFrame * Quaternion.Euler(45f, -22f, 0f);
-            if (heldItem != null && heldItem.id == "faca")
-            {
-                windupPosition = poseChest + pitchFrame * new Vector3(.27f, .03f, -.07f);
-                strikePosition = poseChest + pitchFrame * new Vector3(.05f, .12f, .63f);
-                windupRotation = pitchFrame * Quaternion.Euler(-50, 12, 20);
-                strikeRotation = pitchFrame * Quaternion.Euler(64, -7, 8);
-            }
-            if (t < .24f)
-            {
-                float k = Smooth(t / .24f);
-                poseGrip = Vector3.Lerp(poseGrip, windupPosition, k);
-                poseRotation = Quaternion.Slerp(poseRotation, windupRotation, k);
-            }
-            else if (t < WeaponController.swingContact)
-            {
-                float k = EaseIn((t - .24f) / .21f);
-                poseGrip = Vector3.Lerp(windupPosition, strikePosition, k);
-                poseRotation = Quaternion.Slerp(windupRotation, strikeRotation, k);
-            }
-            else
-            {
-                float k = Smooth((t - WeaponController.swingContact) / .55f);
-                poseGrip = Vector3.Lerp(strikePosition, poseGrip, k);
-                poseRotation = Quaternion.Slerp(strikeRotation, poseRotation, k);
-            }
-            float guard = Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI);
-            poseLeft = Vector3.Lerp(poseLeft, poseChest + new Vector3(-0.36f, -0.02f, 0.22f), guard * 0.8f);
         }
 
         void ApplyThrow(float t)
@@ -792,9 +755,7 @@ namespace Ilhado
                     return PunchTwist(t, currentAction == AvatarAction.PunchLeft ? 1f : -1f);
                 case AvatarAction.Swing:
                     if (holdStyle == HoldStyle.None) return PunchTwist(t, -1f);
-                    if (t < .24f) return Smooth(t / .24f) * 22f;
-                    if (t < WeaponController.swingContact) return Mathf.Lerp(22f, -28f, EaseIn((t - .24f) / .21f));
-                    return Mathf.Lerp(-28f, 0f, Smooth((t - WeaponController.swingContact) / .55f));
+                    return holdStyle == HoldStyle.Melee ? swingFrame.turn : 0f;
                 case AvatarAction.Throw:
                     if (t < 0.42f) return Smooth(t / 0.42f) * 30f;
                     if (t < 0.6f) return Mathf.Lerp(30f, -25f, Smooth((t - 0.42f) / 0.18f));

@@ -122,6 +122,8 @@ namespace Ilhado
         float useElapsed;
         float useDuration = 1f;
         float nextUseTime;
+        internal byte meleeStep { get; private set; }
+        internal bool axeInWood { get; private set; }
         float swingStart = -10f;
         double swingServerTime;
         float nextMeleeTime;
@@ -943,6 +945,12 @@ namespace Ilhado
             punchSide = hand;
             nextMeleeTime = time + SwingDuration(melee);
             swingPending = true;
+            if (!fists)
+            {
+                int count = heldItem.id == "faca" ? 3 : 2;
+                meleeStep = (byte)(time - swingStart > SwingDuration(melee) + .45f ? 0 : (meleeStep + 1) % count);
+                axeInWood = false;
+            }
             swingStart = time;
             swingServerTime = NetworkManager != null ? NetworkManager.ServerTime.Time : 0.0;
             Sfx.Play(blade ? SfxId.BladeSwing : SfxId.Swing, .7f, fists ? (hand == 0 ? 1.16f : 1.08f) : melee.meleeRate > 1.8f ? 1.12f : .93f);
@@ -1137,7 +1145,7 @@ namespace Ilhado
         void PlayAction(AvatarAction action)
         {
             actionPlayed?.Invoke(action);
-            if (IsSpawned) ActionRpc(action);
+            if (IsSpawned) ActionRpc(action, meleeStep);
         }
 
         void ApplyMotorModifiers()
@@ -1400,6 +1408,11 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void MeleeFxRpc(Vector3 point, Vector3 normal, MeleeSurface surface, SfxId sound, bool ownEffect)
         {
+            if (surface == MeleeSurface.Wood)
+            {
+                axeInWood = true;
+                if (player != null && player.model != null) player.model.axeInWood = true;
+            }
             if (!ownEffect) PlayMeleeImpact(point, normal, surface, IsOwner, sound);
             if (!IsOwner) return;
             impacted?.Invoke(surface == MeleeSurface.Flesh ? .8f : 1f);
@@ -1426,7 +1439,7 @@ namespace Ilhado
             if (velocity.magnitude > maxSpeed) velocity = velocity.normalized * maxSpeed;
             if (!inventory.ServerConsume(held.item, 1)) return;
             SpawnExplosive(item, weapon, held.item, origin, velocity);
-            ActionFxRpc(AvatarAction.Throw);
+            ActionFxRpc(AvatarAction.Throw, 0);
         }
 
         void SpawnExplosive(ItemDefinition item, WeaponDefinition weapon, ushort itemIndex, Vector3 origin, Vector3 velocity)
@@ -1445,18 +1458,19 @@ namespace Ilhado
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void ActionRpc(AvatarAction action, RpcParams rpcParams = default)
+        void ActionRpc(AvatarAction action, byte step, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId || action == AvatarAction.Fire) return;
             float now = Time.time;
             if (now < serverNextAction) return;
             serverNextAction = now + 0.08f;
-            ActionFxRpc(action);
+            ActionFxRpc(action, step);
         }
 
         [Rpc(SendTo.NotOwner, InvokePermission = RpcInvokePermission.Server)]
-        void ActionFxRpc(AvatarAction action)
+        void ActionFxRpc(AvatarAction action, byte step)
         {
+            if (action == AvatarAction.Swing) meleeStep = (byte)(step % 3);
             actionPlayed?.Invoke(action);
             Vector3 position = transform.position + Vector3.up * 1.3f;
             switch (action)
