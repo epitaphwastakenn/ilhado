@@ -43,6 +43,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("aiCarga", (pilot, player, t) => Drive(pilot, player, t, Load));
             AutoPilot.RegisterMode("aiPolicia", (pilot, player, t) => Drive(pilot, player, t, Police));
             AutoPilot.RegisterMode("aiRonda", (pilot, player, t) => Drive(pilot, player, t, Beat));
+            AutoPilot.RegisterMode("aiNoite", (pilot, player, t) => Drive(pilot, player, t, Night));
             AutoPilot.RegisterMode("aiFotos", (pilot, player, t) => Drive(pilot, player, t, Portraits));
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-aiPolicia") < 0 || System.Array.IndexOf(args, "client") < 0) return;
@@ -156,9 +157,11 @@ namespace Ilhado
             return enemy;
         }
 
-        static StructurePiece Wall(PlayerAgent player, Vector3 position, float yaw)
+        static StructurePiece Wall(PlayerAgent player, Vector3 position, float yaw) => Build(player, "parede_pedra", position, yaw);
+
+        static StructurePiece Build(PlayerAgent player, string id, Vector3 position, float yaw)
         {
-            BuildPiece piece = Game.building.catalog.Find("parede_pedra");
+            BuildPiece piece = Game.building.catalog.Find(id);
             var state = new StructureSave { pieceId = piece.id, position = position, rotation = Quaternion.Euler(0f, yaw, 0f), health = piece.maxHealth, ownerName = player.displayName, groupId = player.groupId.Value };
             return Game.building.ServerSpawn(piece, state, true);
         }
@@ -255,11 +258,55 @@ namespace Ilhado
             Close(pilot);
         }
 
-        static StructurePiece Roof(PlayerAgent player, Vector3 position)
+        static StructurePiece Roof(PlayerAgent player, Vector3 position) => Build(player, "piso_pedra", position, YawTo(ahead));
+
+        static IEnumerator Night(AutoPilot pilot, PlayerAgent player)
         {
-            BuildPiece piece = Game.building.catalog.Find("piso_pedra");
-            var state = new StructureSave { pieceId = piece.id, position = position, rotation = Quaternion.Euler(0f, YawTo(ahead), 0f), health = piece.maxHealth, ownerName = player.displayName, groupId = player.groupId.Value };
-            return Game.building.ServerSpawn(piece, state, true);
+            yield return new WaitForSeconds(1f);
+            yield return OpenGround(pilot, 24f);
+            Vector3 side = Vector3.Cross(Vector3.up, ahead);
+            float yaw = YawTo(ahead);
+            Vector3 floor = site + ahead * 8f;
+            floor.y += 0.45f;
+            const float half = BuildingSystem.halfCell;
+            StructurePiece[] hut = { Build(player, "fundacao_madeira", floor, yaw), Build(player, "parede_madeira", floor + ahead * half, yaw), Build(player, "parede_madeira", floor - ahead * half, yaw), Build(player, "parede_madeira", floor + side * half, yaw + 90f), Build(player, "parede_madeira", floor - side * half, yaw + 90f), Build(player, "piso_madeira", floor + Vector3.up * BuildingSystem.storeyHeight, yaw) };
+            Place(player, floor, ahead);
+            yield return new WaitForSeconds(0.5f);
+            Game.enemies.ServerKillAll(site, 200f);
+            Game.world.SkipToNight();
+            float before = 0f;
+            foreach (StructurePiece piece in hut) before += piece.health.Value;
+            int most = 0;
+            int hostile = 0;
+            float nearest = float.MaxValue;
+            float end = Time.time + 80f;
+            while (Time.time < end)
+            {
+                yield return new WaitForSeconds(0.25f);
+                most = Mathf.Max(most, Game.enemies.roamerCount);
+                foreach (Enemy enemy in Game.enemies.active)
+                {
+                    if (!enemy.isRoamer || !enemy.isAlive) continue;
+                    nearest = Mathf.Min(nearest, Vector3.Distance(enemy.transform.position, player.transform.position));
+                    if (enemy.target != null) hostile++;
+                }
+            }
+            float after = 0f;
+            foreach (StructurePiece piece in hut) if (piece != null) after += piece.health.Value;
+            Expect(pilot, most > 0 && hostile == 0 && Mathf.Approximately(before, after), $"80 s parado numa cabana de madeira fechada, de noite: criaturas rondando={most}, mais perto={nearest:0} m, amostras com alvo={hostile}, vida da cabana {before:0} -> {after:0}");
+            Place(player, Ground(site), ahead);
+            yield return new WaitForSeconds(0.5f);
+            if (!player.flashlight.Value) GameInput.SimulatePress(GameButton.Flashlight);
+            float started = Time.time;
+            float found = -1f;
+            yield return Wander(player, site + ahead * 10f, 18f, 60f, () =>
+            {
+                if (found >= 0f) return;
+                foreach (Enemy enemy in Game.enemies.active) if (enemy.isRoamer && enemy.isAlive && enemy.target == player) found = Time.time - started;
+            });
+            Expect(pilot, found >= 0f, $"andando com lanterna do lado de fora: primeira criatura percebeu o jogador em {found:0} s");
+            pilot.Note(NavReport());
+            Close(pilot);
         }
 
         struct View

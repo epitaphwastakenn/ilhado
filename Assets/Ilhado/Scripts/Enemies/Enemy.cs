@@ -541,7 +541,8 @@ namespace Ilhado
                 return;
             }
             Vector3 back = Flat(-direction);
-            if (back.sqrMagnitude < 0.01f) back = Flat(attacker.transform.position - transform.position);
+            Vector3 truth = Flat(attacker.transform.position - transform.position);
+            if (back.sqrMagnitude < 0.01f || Vector3.Angle(back, truth) > 75f) back = truth;
             back.Normalize();
             Vector2 error = Random.insideUnitCircle * (1f + distance * 0.1f);
             Investigate(transform.position + back * Mathf.Min(distance, 45f) + new Vector3(error.x, 0f, error.y), true);
