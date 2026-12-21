@@ -47,6 +47,8 @@ namespace Ilhado
                 opened += Time.unscaledDeltaTime;
                 if (opened < 1f) return;
                 Debug.Log("[Teste] Aceitando a oferta de atualizar.");
+                var pilot = FindAnyObjectByType<AutoPilot>();
+                if (pilot != null) pilot.enabled = false;
                 Click(Game.ui.dialog, "Confirm");
                 Destroy(gameObject);
             }
