@@ -39,7 +39,15 @@ namespace Ilhado
 
         public Vector4 rect => new Vector4(origin - step * 0.5f, origin - step * 0.5f, 1f / (step * side), side);
 
-        public static WaterMap Build(float[] heights, int side, float step, float origin, float level, TerrainShape shape, IReadOnlyList<Vector3> harbours)
+        public static WaterMap Build(
+            float[] heights,
+            int side,
+            float step,
+            float origin,
+            float level,
+            TerrainShape shape,
+            IReadOnlyList<Vector3> harbours
+        )
         {
             var map = new WaterMap(side, step, origin);
             Parallel.For(0, heights.Length, k => map.ground[k] = heights[k] - level);

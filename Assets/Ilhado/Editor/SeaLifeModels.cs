@@ -16,7 +16,18 @@ namespace Ilhado.EditorTools
 
         static Vector3 Around(float angle, float radius, float height) => new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
 
-        static void Blade(MeshKit kit, Vector3 root, float angle, float height, float width, float lean, int steps, Swatch low, Swatch mid, Swatch high)
+        static void Blade(
+            MeshKit kit,
+            Vector3 root,
+            float angle,
+            float height,
+            float width,
+            float lean,
+            int steps,
+            Swatch low,
+            Swatch mid,
+            Swatch high
+        )
         {
             Vector3 outward = Around(angle, 1f, 0f);
             Vector3 side = Around(angle + turn * 0.25f, width * 0.5f, 0f);
@@ -39,7 +50,15 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void Limb(MeshKit kit, Vector3 from, Vector3 to, float bottom, float top, int sides, Swatch swatch)
+        static void Limb(
+            MeshKit kit,
+            Vector3 from,
+            Vector3 to,
+            float bottom,
+            float top,
+            int sides,
+            Swatch swatch
+        )
         {
             Vector3 along = (to - from).normalized;
             Vector3 u = Vector3.Cross(along, Mathf.Abs(along.y) < 0.92f ? Vector3.up : Vector3.right).normalized;
@@ -56,7 +75,16 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void Finger(MeshKit kit, Vector3 from, Vector3 to, float bottom, float top, int sides, Swatch body, Swatch tip)
+        static void Finger(
+            MeshKit kit,
+            Vector3 from,
+            Vector3 to,
+            float bottom,
+            float top,
+            int sides,
+            Swatch body,
+            Swatch tip
+        )
         {
             Limb(kit, from, to, bottom, top, sides, body);
             Vector3 along = (to - from).normalized;
@@ -66,7 +94,15 @@ namespace Ilhado.EditorTools
 
         public static MeshKit Seagrass(int seed, int blades, float height, Swatch low, Swatch mid, Swatch high) => Meadow(seed, 1, blades, height, low, mid, high);
 
-        public static MeshKit Meadow(int seed, int tufts, int blades, float height, Swatch low, Swatch mid, Swatch high)
+        public static MeshKit Meadow(
+            int seed,
+            int tufts,
+            int blades,
+            float height,
+            Swatch low,
+            Swatch mid,
+            Swatch high
+        )
         {
             var kit = new MeshKit();
             for (int k = 0; k < tufts; k++)
@@ -85,7 +121,15 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        public static MeshKit Kelp(int seed, float height, int nodes, float leaf, Swatch stem, Swatch low, Swatch high)
+        public static MeshKit Kelp(
+            int seed,
+            float height,
+            int nodes,
+            float leaf,
+            Swatch stem,
+            Swatch low,
+            Swatch high
+        )
         {
             var kit = new MeshKit();
             Vector3 last = Vector3.zero;
@@ -139,7 +183,17 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        static void Branch(MeshKit kit, Vector3 from, Vector3 along, float length, float radius, int depth, int seed, Swatch body, Swatch tip)
+        static void Branch(
+            MeshKit kit,
+            Vector3 from,
+            Vector3 along,
+            float length,
+            float radius,
+            int depth,
+            int seed,
+            Swatch body,
+            Swatch tip
+        )
         {
             Vector3 to = from + along * length;
             if (depth == 0)
@@ -209,14 +263,31 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        static void Shelf(MeshKit kit, Vector3 root, Vector3 head, float radius, int seed, Swatch top, Swatch rim, Swatch under)
+        static void Shelf(
+            MeshKit kit,
+            Vector3 root,
+            Vector3 head,
+            float radius,
+            int seed,
+            Swatch top,
+            Swatch rim,
+            Swatch under
+        )
         {
             Limb(kit, root, head, radius * 0.2f, radius * 0.13f, 6, under);
             Limb(kit, head + Vector3.down * (radius * 0.16f), head, radius * 0.13f, radius * 0.42f, 6, under);
             Plate(kit, head, radius, seed, top, rim, under);
         }
 
-        static void Plate(MeshKit kit, Vector3 center, float radius, int seed, Swatch top, Swatch rim, Swatch under)
+        static void Plate(
+            MeshKit kit,
+            Vector3 center,
+            float radius,
+            int seed,
+            Swatch top,
+            Swatch rim,
+            Swatch under
+        )
         {
             const int sides = 13;
             const int buds = 15;
@@ -249,7 +320,18 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void Twig(MeshKit kit, Vector3 from, float angle, float length, float radius, int depth, int seed, Swatch inner, Swatch outer, Swatch rib)
+        static void Twig(
+            MeshKit kit,
+            Vector3 from,
+            float angle,
+            float length,
+            float radius,
+            int depth,
+            int seed,
+            Swatch inner,
+            Swatch outer,
+            Swatch rib
+        )
         {
             Vector3 along = new Vector3(Mathf.Sin(angle), Mathf.Cos(angle), (Roll(seed, 2) - 0.5f) * 0.34f).normalized;
             Vector3 to = from + along * length;
