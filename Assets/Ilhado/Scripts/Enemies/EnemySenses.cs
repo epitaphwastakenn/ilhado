@@ -218,7 +218,7 @@ namespace Ilhado
             bool fresh = mood == EnemyMood.Patrol;
             mood = EnemyMood.Suspicious;
             sleeping = false;
-            interest = isRanged ? Spread(point) : point;
+            interest = point;
             rushing = urgent || rushing && !fresh;
             searchLeft = 1;
             lookTimer = 0f;
