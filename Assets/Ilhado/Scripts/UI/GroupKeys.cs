@@ -26,7 +26,8 @@ namespace Ilhado
                 simulated &= ~bit;
                 return true;
             }
-            return (bit == 1 ? accept : decline).WasPressedThisFrame();
+            InputAction action = bit == 1 ? accept : decline;
+            return action.WasPressedThisFrame() && !(UiFocus.isActive && action.activeControl != null && action.activeControl.device is Gamepad);
         }
 
         static void Ensure()
