@@ -140,8 +140,8 @@ namespace Ilhado
                 using (b.Group("Radome", PartRole.Structure))
                 {
                     Vector3 dome = PoiLayouts.Local(b, spot.x, spot.z);
-                    using (b.Role(PartRole.Embedded)) b.Frustum(dome + Vector3.down * 0.2f, 1.8f, 1.7f, 1.4f, 12, Swatch.ConcreteDark);
-                    b.Blob(dome + Vector3.up * 1.2f, new Vector3(1.85f, 1.75f, 1.85f), 2, 0f, Swatch.ClothWhite);
+                    b.Skip(1);
+                    PoiRelics.Radome(new ItemFrame(b, dome, 200f));
                     b.Collide(dome + Vector3.up * 1.6f, new Vector3(3.2f, 3.2f, 3.2f));
                 }
                 b.Obstacle(spot, 2f);
@@ -159,9 +159,7 @@ namespace Ilhado
                 using (b.Group("Canhao", PartRole.Prop))
                 {
                     Vector3 gun = PoiLayouts.Local(b, spot.x, spot.z);
-                    using (b.Role(PartRole.Embedded)) b.Frustum(gun + Vector3.down * 0.1f, 0.4f, 0.32f, 0.9f, 8, Swatch.MetalDark);
-                    b.Rod(gun + Vector3.up * 0.95f, gun + new Vector3(0f, 1.4f, 2.0f), 0.09f, 0.07f, 8, Swatch.MetalDark, 0f);
-                    b.Box(gun + Vector3.up * 0.95f, new Vector3(0.8f, 0.5f, 0.7f), Swatch.ClothKhaki);
+                    PoiRelics.Cannon(new ItemFrame(b, gun, 0f));
                 }
                 b.Obstacle(spot, 1.5f);
                 return;
@@ -176,12 +174,11 @@ namespace Ilhado
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Vector3 pillar = PoiLayouts.Local(b, side * 3.6f, half);
-                    using (b.Role(PartRole.Embedded)) b.Box(pillar + Vector3.up * (height * 0.5f + 0.15f), new Vector3(0.9f, height + 0.9f, 0.9f), top);
-                    b.Box(pillar + Vector3.up * (height + 0.66f), new Vector3(1.1f, 0.12f, 1.1f), wall);
+                    PoiRelics.GatePillar(new ItemFrame(b, pillar, 0f), height, wall, top);
                     b.Collide(pillar + Vector3.up * (height * 0.5f + 0.3f), new Vector3(0.9f, height + 0.6f, 0.9f));
                     Quaternion leaf = Quaternion.Euler(0f, side > 0 ? 80f : -80f, 0f);
                     Vector3 hinge = PoiLayouts.Local(b, side * 3.14f, half + 0.42f);
-                    b.Box(hinge + leaf * new Vector3(-side * 1.5f, 1.3f, 0f), leaf, new Vector3(3.0f, 2.4f, 0.1f), b.biome == Biome.Desert ? Swatch.PlankDark : Swatch.MetalPlate);
+                    PoiRelics.GateLeaf(new ItemFrame(b, hinge, 0f), leaf, leaf * new Vector3(-side * 1.5f, 1.3f, 0f), side);
                     b.CollideRotated(hinge + leaf * new Vector3(-side * 1.5f, 1.3f, 0f), leaf, new Vector3(3.0f, 2.4f, 0.1f));
                 }
             }

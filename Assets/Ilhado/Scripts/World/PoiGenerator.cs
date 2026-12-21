@@ -150,6 +150,7 @@ namespace Ilhado
                 Mesh lit = FinishMesh(poiRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
                 FinishGlass(poiRoot.transform);
                 FinishDoors(poiRoot.transform);
+                build.FinishFine();
                 for (int d = 0; d < build.details.Count; d++) FinishDetail(poiRoot.transform, build.details[d], material != null ? material : terrain.terrainMaterial);
                 if (record == null) continue;
                 record.opaque = opaque;
@@ -519,6 +520,7 @@ namespace Ilhado
         {
             if (kit.vertexCount == 0) return null;
             Mesh mesh = kit.ToMesh(meshName);
+            mesh.UploadMeshData(!PoiBuild.recordAll);
             ownedMeshes.Add(mesh);
             var meshObject = new GameObject(meshName);
             meshObject.layer = Layers.world;
@@ -559,6 +561,7 @@ namespace Ilhado
         void FinishDetail(Transform parent, PoiBuild.Detail detail, Material meshMaterial)
         {
             Mesh mesh = detail.kit.ToMesh("Interior");
+            mesh.UploadMeshData(!PoiBuild.recordAll);
             ownedMeshes.Add(mesh);
             var holder = new GameObject("Interior");
             holder.layer = Layers.world;

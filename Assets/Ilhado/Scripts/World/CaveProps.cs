@@ -93,6 +93,10 @@ namespace Ilhado
 
             public MeshKit KitAt(Vector3 point) => Kit(layout.Depth(point.x, point.z), 0.5f);
 
+            public ItemFrame Easel(Vector3 foot, Quaternion rotation) => new ItemFrame(PoiBuild.Sketch(KitAt(foot), context.terrain.biome), foot, rotation);
+
+            public ItemFrame Easel(MeshKit kit, Vector3 foot, Quaternion rotation) => new ItemFrame(PoiBuild.Sketch(kit, context.terrain.biome), foot, rotation);
+
             public float Range(float min, float max) => min + (float)random.NextDouble() * (max - min);
 
             public bool Chance(float probability) => random.NextDouble() < probability;
@@ -405,8 +409,7 @@ namespace Ilhado
         void Mushroom(CaveBuild build, Vector3 foot, float height, float capRadius, Swatch cap, bool solid)
         {
             float stem = Mathf.Max(0.04f, capRadius * 0.22f);
-            build.KitAt(foot).Prism(foot - Vector3.up * 0.1f, stem * 1.15f, stem * 0.8f, height + 0.1f, 6, Swatch.Paper);
-            build.glow.Blob(foot + Vector3.up * height, new Vector3(capRadius, capRadius * 0.42f, capRadius), 1, 0.07f, build.random.Next(), cap);
+            CaveShapes.Mushroom(build.Easel(foot, Quaternion.identity), build.Easel(build.glow, foot, Quaternion.identity), height, stem, capRadius, cap, build.random.Next());
             if (!solid) return;
             AddCapsule(build, foot, stem * 1.2f, height);
             AddSphere(build, foot + Vector3.up * height, capRadius * 0.55f);
@@ -426,12 +429,12 @@ namespace Ilhado
         void Stalagmite(CaveBuild build, Vector3 foot, float height, float radius)
         {
             Swatch swatch = SpireSwatch(build.layout.rock, build.random);
-            build.KitAt(foot).Prism(foot - Vector3.up * 0.3f, radius, radius * 0.12f, height + 0.3f, 6, swatch);
+            CaveShapes.Spire(build.Easel(foot, Quaternion.identity), height, radius, swatch, PoiGoods.Seed(foot));
             if (height > 1.1f && build.Chance(0.6f))
             {
                 Vector3 side = foot + new Vector3(build.Range(-1f, 1f), 0f, build.Range(-1f, 1f)).normalized * radius * 1.1f;
                 side.y = GetHeight(side.x, side.z);
-                build.KitAt(side).Prism(side - Vector3.up * 0.3f, radius * 0.55f, radius * 0.08f, height * build.Range(0.35f, 0.6f) + 0.3f, 5, swatch);
+                CaveShapes.Spire(build.Easel(side, Quaternion.identity), height * build.Range(0.35f, 0.6f), radius * 0.55f, swatch, PoiGoods.Seed(side));
             }
             AddCapsule(build, foot, radius * 0.75f, height * 0.85f);
             Claim(build, foot, radius + 0.2f);
@@ -456,7 +459,7 @@ namespace Ilhado
             Swatch swatch = build.layout.rock == CaveRock.Glacier || (build.layout.rock == CaveRock.Slate && build.Chance(0.4f)) ? (build.Chance(0.5f) ? Swatch.Ice : Swatch.GlacierIce) : SpireSwatch(build.layout.rock, build.random);
             float embed = 0.45f + radius * 0.9f;
             var tip = new Vector3(floorPoint.x, ceiling - length, floorPoint.z);
-            build.KitAt(tip).Prism(tip, 0.02f, radius, length + embed, 6, swatch);
+            CaveShapes.Icicle(build.Easel(tip, Quaternion.identity), length + embed, radius, swatch, PoiGoods.Seed(tip));
         }
 
         static Swatch SpireSwatch(CaveRock rock, System.Random random)
@@ -506,13 +509,15 @@ namespace Ilhado
             for (int k = 0; k < 9; k++)
             {
                 float angle = k * Mathf.PI * 2f / 9f;
-                Vector3 stone = spot + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.62f;
-                kit.Blob(stone + Vector3.up * 0.06f, new Vector3(0.17f, 0.13f, 0.15f), 0, 0.25f, build.random.Next(), k % 3 == 0 ? Swatch.StoneBlockDark : Swatch.Gravel);
+                int roll = build.random.Next();
+                ItemFrame stone = build.Easel(kit, spot + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.62f, Quaternion.Euler(0f, k * 53f, 0f));
+                stone.Mottled(Vector3.up * 0.06f, Quaternion.Euler(0f, 0f, k * 17f), new Vector3(0.18f, 0.14f, 0.16f), 1, 0.14f, roll & 1023, k % 3 == 0 ? Swatch.StoneBlockDark : Swatch.Gravel, Swatch.StoneBlock, Swatch.Soot);
             }
+            ItemFrame hearth = build.Easel(kit, spot, Quaternion.identity);
             for (int k = 0; k < 3; k++)
             {
-                float yaw = k * 60f + build.Range(-10f, 10f);
-                kit.Box(spot + Vector3.up * 0.09f, Quaternion.Euler(0f, yaw, 0f), new Vector3(0.12f, 0.12f, 0.75f), Swatch.BarkDark);
+                Quaternion turn = Quaternion.Euler(0f, k * 60f + build.Range(-10f, 10f), 0f);
+                hearth.Timber(turn * new Vector3(0f, 0.08f, -0.4f), turn * new Vector3(0f, 0.17f, 0.36f), 0.06f, 0.05f, 6, k == 1 ? Swatch.Soot : Swatch.BarkDark, k + 3);
             }
             if (build.context.campfirePrefab != null)
             {
@@ -523,23 +528,24 @@ namespace Ilhado
             Vector3 bed = spot + away * -1.9f + tangent * 0.4f;
             bed.y = GetHeight(bed.x, bed.z);
             float bedYaw = Mathf.Atan2(tangent.x, tangent.z) * Mathf.Rad2Deg;
-            kit.Box(bed + Vector3.up * 0.07f, Quaternion.Euler(0f, bedYaw, 0f), new Vector3(0.82f, 0.14f, 1.85f), build.Chance(0.5f) ? Swatch.ClothRed : Swatch.ClothOlive);
-            kit.Box(bed + Vector3.up * 0.17f + Quaternion.Euler(0f, bedYaw, 0f) * new Vector3(0f, 0f, 0.7f), Quaternion.Euler(0f, bedYaw, 0f), new Vector3(0.55f, 0.12f, 0.32f), Swatch.ClothWhite);
+            Swatch quilt = build.Chance(0.5f) ? Swatch.ClothRed : Swatch.ClothOlive;
+            ItemFrame rest = build.Easel(kit, bed, Quaternion.Euler(0f, bedYaw, 0f));
+            rest.Cushion(new Vector3(0f, 0.05f, 0f), new Vector3(0.94f, 0.12f, 1.98f), 0.05f, Swatch.HayDark, Swatch.Hay, Swatch.BrassDark);
+            PoiProps.SleepingBag(rest, new Vector3(0f, 0.1f, 0f), 180f, 1.78f, quilt);
+            PoiProps.Lantern(rest, new Vector3(0.66f, 0f, 0.7f));
+            CaveShapes.Backpack(rest.Sub(new Vector3(-0.72f, 0f, 0.62f), PoiShapes.Yaw(28f)), quilt);
             for (int s = -1; s <= 1; s += 2)
             {
                 Vector3 seat = spot + tangent * (s * 1.55f) + away * 0.4f;
                 seat.y = GetHeight(seat.x, seat.z);
                 float seatYaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
-                kit.matrix = Matrix4x4.TRS(seat + Vector3.up * 0.2f, Quaternion.Euler(0f, seatYaw, 90f), Vector3.one);
-                kit.Prism(Vector3.down * 0.55f, 0.2f, 0.19f, 1.1f, 7, Swatch.BarkLight);
-                kit.matrix = Matrix4x4.identity;
+                ItemFrame log = build.Easel(kit, seat, Quaternion.Euler(0f, seatYaw, 0f));
+                log.Timber(new Vector3(-0.55f, 0.18f, 0f), new Vector3(0.55f, 0.19f, 0f), 0.2f, 0.185f, 9, Swatch.BarkLight, s + 5);
                 AddSphere(build, seat + Vector3.up * 0.2f, 0.22f);
             }
             Vector3 barrel = spot + away * 1.6f - tangent * 1.3f;
             barrel.y = GetHeight(barrel.x, barrel.z);
-            kit.Prism(barrel - Vector3.up * 0.05f, 0.3f, 0.3f, 0.95f, 10, Swatch.WoodDark);
-            kit.Prism(barrel + Vector3.up * 0.2f, 0.315f, 0.315f, 0.08f, 10, Swatch.Rust);
-            kit.Prism(barrel + Vector3.up * 0.65f, 0.315f, 0.315f, 0.08f, 10, Swatch.Rust);
+            PoiFurniture.Cask(build.Easel(kit, barrel - Vector3.up * 0.03f, Quaternion.identity), Swatch.WoodLight, Swatch.PlankDark);
             AddCapsule(build, barrel, 0.32f, 0.95f);
             Claim(build, spot, 2.4f);
             AddObstacle(spot, 1.2f);
@@ -565,14 +571,17 @@ namespace Ilhado
             Vector3 tangent = new Vector3(-away.z, 0f, away.x);
             float yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
-            kit.Box(spot + Vector3.up * 0.32f, rotation, new Vector3(0.9f, 0.64f, 0.7f), Swatch.PlankDark);
-            kit.Box(spot + Vector3.up * 0.32f + tangent * 0.95f, Quaternion.Euler(0f, yaw + 8f, 0f), new Vector3(0.8f, 0.6f, 0.65f), Swatch.PlankLight);
-            kit.Box(spot + Vector3.up * 0.93f + tangent * 0.4f, Quaternion.Euler(0f, yaw - 12f, 0f), new Vector3(0.75f, 0.56f, 0.6f), Swatch.PlankLight);
+            ItemFrame yard = build.Easel(kit, spot, rotation);
+            yard.Crate(new Vector3(0f, 0.32f, 0f), Quaternion.identity, new Vector3(0.9f, 0.64f, 0.7f), Swatch.PlankDark);
+            Vector3 along = Quaternion.Inverse(rotation) * tangent;
+            yard.Crate(along * 0.95f + Vector3.up * 0.31f, PoiShapes.Yaw(8f), new Vector3(0.8f, 0.62f, 0.65f), Swatch.PlankLight);
+            yard.Crate(along * 0.4f + Vector3.up * 0.93f, PoiShapes.Yaw(-12f), new Vector3(0.75f, 0.58f, 0.6f), Swatch.PlankLight);
+            CaveShapes.MinerTools(yard, along);
             for (int k = 0; k < 5; k++)
             {
                 Vector3 nugget = spot + tangent * build.Range(-0.3f, 1.2f) + away * build.Range(0.6f, 1.1f);
                 nugget.y = GetHeight(nugget.x, nugget.z);
-                kit.Blob(nugget + Vector3.up * 0.08f, new Vector3(0.18f, 0.13f, 0.16f), 0, 0.3f, build.random.Next(), k % 2 == 0 ? Swatch.MetalDark : Swatch.Rust);
+                CaveShapes.Ore(build.Easel(kit, nugget, Quaternion.Euler(0f, k * 70f, 0f)), k % 2 == 0, build.random.Next() & 1023);
             }
             AddSphere(build, spot + Vector3.up * 0.5f + tangent * 0.45f, 0.75f);
             Claim(build, spot + tangent * 0.45f, 1.5f);
@@ -598,13 +607,10 @@ namespace Ilhado
             float yaw = Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg;
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             MeshKit kit = build.KitAt(center);
-            kit.Box(new Vector3(rightFoot.x, (rightFoot.y - 0.2f + top) * 0.5f, rightFoot.z), rotation, new Vector3(0.3f, top - rightFoot.y + 0.2f, 0.3f), Swatch.WoodDark);
-            kit.Box(new Vector3(leftFoot.x, (leftFoot.y - 0.2f + top) * 0.5f, leftFoot.z), rotation, new Vector3(0.3f, top - leftFoot.y + 0.2f, 0.3f), Swatch.WoodDark);
             Vector3 middle = (rightFoot + leftFoot) * 0.5f;
-            kit.Box(new Vector3(middle.x, top + 0.14f, middle.z), rotation, new Vector3(0.32f, 0.32f, right + left + 0.5f), Swatch.WoodLight);
-            Quaternion brace = Quaternion.LookRotation(side, Vector3.up);
-            kit.Box(rightFoot + Vector3.up * (top - rightFoot.y - 0.45f) - side * 0.35f, brace * Quaternion.Euler(45f, 0f, 0f), new Vector3(0.16f, 0.16f, 0.95f), Swatch.WoodDark);
-            kit.Box(leftFoot + Vector3.up * (top - leftFoot.y - 0.45f) + side * 0.35f, brace * Quaternion.Euler(-45f, 0f, 0f), new Vector3(0.16f, 0.16f, 0.95f), Swatch.WoodDark);
+            CaveShapes.Prop(build.Easel(kit, rightFoot, rotation), top - rightFoot.y, -1f);
+            CaveShapes.Prop(build.Easel(kit, leftFoot, rotation), top - leftFoot.y, 1f);
+            CaveShapes.Lintel(build.Easel(kit, new Vector3(middle.x, top, middle.z), rotation), right + left);
             AddCapsule(build, rightFoot, 0.2f, top - rightFoot.y);
             AddCapsule(build, leftFoot, 0.2f, top - leftFoot.y);
             Claim(build, rightFoot, 0.3f);
@@ -814,8 +820,7 @@ namespace Ilhado
         {
             const float height = 1.45f;
             MeshKit kit = build.KitAt(foot);
-            kit.Prism(foot - Vector3.up * 0.25f, 0.075f, 0.055f, height + 0.25f, 6, Swatch.WoodDark);
-            kit.Prism(foot + Vector3.up * (height - 0.08f), 0.06f, 0.11f, 0.16f, 6, Swatch.MetalDark);
+            CaveShapes.TorchPole(build.Easel(kit, foot, Quaternion.identity), height, PoiGoods.Seed(foot));
             AddCapsule(build, foot, 0.12f, height);
             Claim(build, foot, 0.3f);
             if (build.context.torchPrefab == null) return;

@@ -136,14 +136,12 @@ namespace Ilhado
                 using (b.Group("Buraco no gelo", PartRole.Ground))
                 {
                     Vector3 hole = PoiProps.Settle(b, spot);
-                    b.Cylinder(hole + Vector3.down * 0.02f, 0.62f, 0.07f, 10, Swatch.SnowShadow);
-                    b.Cylinder(hole + Vector3.up * 0.07f, 0.42f, 0.02f, 10, Swatch.WaterDeep);
+                    PoiRelics.IceHole(new ItemFrame(b, hole, 0f), PoiGoods.Seed(b, spot));
                 }
                 using (b.Group("Vara", PartRole.Prop))
                 {
                     Vector3 foot = PoiProps.Settle(b, spot + new Vector3(0.9f, 0f, 0.2f));
-                    using (b.Role(PartRole.Embedded)) b.Box(foot + Vector3.up * 0.15f, new Vector3(0.3f, 0.4f, 0.3f), Swatch.WoodDark);
-                    b.Rod(foot + Vector3.up * 0.35f, foot + new Vector3(-0.7f, 1.1f, -0.1f), 0.015f, 0.01f, 4, Swatch.WoodLight, 0f);
+                    PoiRelics.IceSeat(new ItemFrame(b, foot, 0f));
                 }
             }
         }
@@ -263,10 +261,8 @@ namespace Ilhado
                 Vector3 foot = PoiProps.Settle(b, torch);
                 using (b.Group("Tocha", PartRole.Prop))
                 {
-                    using (b.Role(PartRole.Embedded)) b.Frustum(foot + Vector3.down * 0.2f, 0.07f, 0.06f, 2.2f, 6, Swatch.BarkDark);
-                    b.Frustum(foot + Vector3.up * 2f, 0.12f, 0.16f, 0.22f, 6, Swatch.MetalDark);
+                    PoiRelics.TorchPost(new ItemFrame(b, foot, 0f), PoiGoods.Seed(b, torch));
                     b.GlowCylinder(foot + Vector3.up * 2.22f, 0.12f, 0.08f, 6, Swatch.Ember);
-                    b.Collide(foot + Vector3.up * 1.1f, new Vector3(0.2f, 2.2f, 0.2f));
                 }
                 if (owner.torchPrefab != null) b.Place(owner.torchPrefab, foot + Vector3.up * 2.35f, 0f);
             }
@@ -312,12 +308,16 @@ namespace Ilhado
                 for (int i = 0; i < 7; i++)
                 {
                     if (!RingSpot(b, 3.5f, 13f, 1.3f, out Vector3 spot)) continue;
-                    using (b.Group("Gosma", PartRole.Ground)) b.Blob(spot + Vector3.down * 0.06f, new Vector3(b.Range(0.9f, 1.4f), 0.16f, b.Range(0.8f, 1.2f)), 0.08f, goo);
+                    float reach = b.Range(0.9f, 1.4f);
+                    float wide = b.Range(0.8f, 1.2f);
+                    b.Skip(1);
+                    using (b.Group("Gosma", PartRole.Ground)) PoiRelics.Goo(new ItemFrame(b, spot, 0f), reach, wide, goo, PoiGoods.Seed(b, spot));
                 }
                 for (int i = 0; i < 7; i++)
                 {
                     if (!RingSpot(b, 4f, 12f, 0.45f, out Vector3 spot)) continue;
-                    using (b.Group("Ovo", PartRole.Prop)) b.Blob(spot + Vector3.up * 0.32f, new Vector3(0.38f, 0.45f, 0.38f), 0.08f, egg);
+                    b.Skip(1);
+                    using (b.Group("Ovo", PartRole.Prop)) PoiRelics.Egg(new ItemFrame(b, spot, 0f), egg, PoiGoods.Seed(b, spot));
                 }
                 return;
             }
@@ -327,11 +327,8 @@ namespace Ilhado
                 for (int i = 0; i < 6; i++)
                 {
                     if (!RingSpot(b, 4f, 13f, 1.4f, out Vector3 mound)) continue;
-                    using (b.Group("Toca", PartRole.Embedded))
-                    {
-                        b.Blob(mound + Vector3.down * 0.15f, new Vector3(1.3f, 0.62f, 1.3f), 0.12f, dirt);
-                        b.Blob(mound + new Vector3(0.35f, 0.38f, 0.35f), new Vector3(0.36f, 0.2f, 0.36f), 0f, Swatch.Black);
-                    }
+                    b.Skip(2);
+                    using (b.Group("Toca", PartRole.Embedded)) PoiRelics.Burrow(new ItemFrame(b, mound, 0f), dirt, PoiGoods.Seed(b, mound));
                     b.Obstacle(mound, 1.1f);
                 }
                 return;
@@ -344,12 +341,7 @@ namespace Ilhado
                     Vector3 foot = PoiProps.Settle(b, tomb);
                     using (b.Group("Tumba", PartRole.Structure))
                     {
-                        for (int side = -1; side <= 1; side += 2)
-                        {
-                            using (b.Role(PartRole.Embedded)) b.Box(foot + new Vector3(side * 1.3f, 1.3f, 0f), new Vector3(0.7f, 3.0f, 0.7f), Swatch.Sandstone);
-                        }
-                        b.Box(foot + new Vector3(0f, 3.05f, 0f), new Vector3(3.4f, 0.5f, 0.9f), Swatch.SandstoneDark);
-                        b.Box(foot + new Vector3(0f, 1.25f, -0.2f), new Vector3(1.9f, 2.7f, 0.1f), Swatch.Black);
+                        PoiRelics.Tomb(new ItemFrame(b, foot, 0f), PoiGoods.Seed(b, tomb));
                         b.Collide(foot + Vector3.up * 1.5f, new Vector3(3.4f, 3f, 0.9f));
                     }
                     b.Obstacle(tomb, 1.8f);
@@ -359,23 +351,24 @@ namespace Ilhado
                     if (!RingSpot(b, 4f, 11f, 1.1f, out Vector3 coffin)) continue;
                     using (b.Group("Sarcofago", PartRole.Prop))
                     {
-                        b.Box(coffin + Vector3.up * 0.33f, new Vector3(0.8f, 0.7f, 1.9f), Swatch.MummyCloth);
-                        b.Box(coffin + Vector3.up * 0.72f, new Vector3(0.86f, 0.08f, 1.96f), Swatch.Gold);
+                        PoiRelics.Sarcophagus(new ItemFrame(b, coffin, 0f), 0.86f, 0.76f, 1.96f);
                         b.Collide(coffin + Vector3.up * 0.38f, new Vector3(0.86f, 0.76f, 1.96f));
                     }
                 }
                 return;
             }
-            Swatch rock = b.biome == Biome.Tundra ? Swatch.TundraRock : b.biome == Biome.Desert ? Swatch.SandstoneDark : Swatch.RockMid;
             for (int i = 0; i < 8; i++)
             {
                 if (!RingSpot(b, 3f, 13f, 0.6f, out Vector3 bone)) continue;
-                using (b.Group("Osso", PartRole.Ground)) b.Box(bone + Vector3.up * 0.04f, Quaternion.Euler(0f, b.Range(0f, 180f), 0f), new Vector3(0.14f, 0.14f, b.Range(0.6f, 1.0f)), Swatch.Bone);
+                float turn = b.Range(0f, 180f);
+                float length = b.Range(0.6f, 1.0f);
+                using (b.Group("Osso", PartRole.Ground)) PoiRelics.Remains(new ItemFrame(b, bone, turn), length, PoiGoods.Seed(b, bone));
             }
             for (int i = 0; i < 3; i++)
             {
                 if (!RingSpot(b, 4f, 12f, 0.5f, out Vector3 skull)) continue;
-                using (b.Group("Cranio", PartRole.Prop)) b.Blob(skull + Vector3.up * 0.24f, new Vector3(0.4f, 0.32f, 0.45f), 0.12f, Swatch.Bone);
+                b.Skip(1);
+                using (b.Group("Cranio", PartRole.Prop)) PoiRelics.BeastSkull(new ItemFrame(b, skull, PoiGoods.Pick(PoiGoods.Seed(b, skull), 1) * 360f), 1f);
             }
             if (enemy.Contains("lobo") || enemy.Contains("yeti") || enemy.Contains("brutamonte"))
             {
@@ -384,9 +377,8 @@ namespace Ilhado
                 Vector3 foot = PoiProps.Settle(b, den);
                 using (b.Group("Covil", PartRole.Embedded))
                 {
-                    b.Blob(foot + new Vector3(-1.7f, 0.8f, 0f), new Vector3(1.6f, 1.6f, 1.5f), 0.15f, rock);
-                    b.Blob(foot + new Vector3(1.7f, 0.8f, 0f), new Vector3(1.6f, 1.6f, 1.5f), 0.15f, rock);
-                    b.Blob(foot + new Vector3(0f, 2.3f, 0f), new Vector3(2.6f, 0.9f, 1.4f), 0.15f, rock);
+                    b.Skip(3);
+                    PoiRelics.Den(new ItemFrame(b, foot, 0f), PoiGoods.Seed(b, den));
                     b.Collide(foot + new Vector3(-1.8f, 1f, 0f), new Vector3(2.2f, 2f, 2.2f));
                     b.Collide(foot + new Vector3(1.8f, 1f, 0f), new Vector3(2.2f, 2f, 2.2f));
                 }

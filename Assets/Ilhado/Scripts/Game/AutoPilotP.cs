@@ -196,7 +196,7 @@ namespace Ilhado
             for (int i = 0; i < records.Count; i++)
             {
                 parts += records[i].parts.Count;
-                if (records[i].opaque != null) triangles += records[i].opaque.vertexCount / 3;
+                if (records[i].opaque != null) triangles += (int)records[i].opaque.GetIndexCount(0) / 3;
             }
             string header = $"mapa={run.x} semente={run.y} pois={Game.pois.pois.Count} geracao={Game.terrain.lastGenerationMilliseconds}ms validacao={watch.ElapsedMilliseconds}ms pecas={parts} triangulos={triangles}";
             pilot.Note(header + " " + summary);

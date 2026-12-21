@@ -174,35 +174,38 @@ namespace Ilhado
                         float z = -depth * 0.5f + (k + 0.5f) * piece;
                         Vector3 spot = center + turn * new Vector3(x, 0f, z);
                         float ground = b.GroundAt(spot.x, spot.z);
-                        using (b.Role(PartRole.Ground)) b.Faces(new Vector3(spot.x, ground + 0.02f, spot.z), turn, new Vector3(0.62f, 0.24f, piece + 0.01f), Swatch.Soil, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                        PoiCrops.Ridge(b, spot, turn, piece, k == 0, k == pieces - 1);
                         float top = ground + 0.14f;
                         float wave = Mathf.Sin(r * 1.7f + k * 0.9f) * 0.08f;
-                        switch (crop)
+                        int seed = PoiGoods.Seed(b, spot);
+                        using (b.Piece(PartShape.Box, new Vector3(spot.x, top, spot.z), turn, Swatch.CropGreen))
                         {
-                            case CropKind.Corn:
-                            case CropKind.Cane:
+                            if (crop == CropKind.Wheat)
+                            {
+                                Vector3 lift = turn * new Vector3(0f, 0f, piece * 0.5f);
+                                float slope = Mathf.Atan2(b.GroundAt(spot.x + lift.x, spot.z + lift.z) - b.GroundAt(spot.x - lift.x, spot.z - lift.z), piece) * Mathf.Rad2Deg;
+                                PoiCrops.WheatRow(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn * Quaternion.Euler(-slope, 0f, 0f)), piece, 0.76f + wave, seed, b.biome == Biome.Tundra);
+                            }
+                            else if (crop == CropKind.Pumpkin)
+                            {
+                                bool fruit = (r + k) % 2 == 0;
+                                PoiCrops.PumpkinVine(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn), piece, seed, fruit);
+                                if (fruit) b.Skip(1);
+                            }
+                            else
+                            {
                                 for (int p = 0; p < 4; p++)
                                 {
-                                    Vector3 plant = spot + turn * new Vector3(Mathf.Sin(p * 2.3f + r) * 0.06f, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
+                                    float sway = crop == CropKind.Cabbage ? 0f : Mathf.Sin(p * 2.3f + r) * 0.06f;
+                                    Vector3 plant = spot + turn * new Vector3(sway, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
+                                    plant.y = b.GroundAt(plant.x, plant.z) + 0.13f;
+                                    var f = new ItemFrame(b, plant, (p * 137 + r * 61 + k * 29) % 360);
                                     float height = (crop == CropKind.Cane ? 1.9f : 1.5f) + Mathf.Sin(p * 1.9f + r * 0.7f + k) * 0.18f;
-                                    b.Frustum(new Vector3(plant.x, top, plant.z), crop == CropKind.Cane ? 0.17f : 0.24f, 0.02f, height, 4, (p + r) % 3 == 0 ? Swatch.LeafLight : crop == CropKind.Cane ? Swatch.LeafMid : Swatch.CropGreen);
-                                    if (crop == CropKind.Corn && p % 2 == 0) b.Frustum(new Vector3(plant.x, top + height * 0.62f, plant.z), 0.05f, 0.03f, 0.22f, 4, Swatch.Hay);
+                                    if (crop == CropKind.Cabbage) PoiCrops.Cabbage(f, 0.95f + Mathf.Sin(p * 2.1f + r) * 0.12f, seed + p, b.biome == Biome.Tundra);
+                                    else if (crop == CropKind.Cane) PoiCrops.Cane(f, height * 1.12f, seed + p);
+                                    else PoiCrops.Corn(f, height * 1.08f, seed + p);
                                 }
-                                break;
-                            case CropKind.Wheat:
-                                b.Box(new Vector3(spot.x, top + 0.38f + wave * 0.5f, spot.z), turn, new Vector3(0.5f, 0.76f + wave, piece - 0.08f), b.biome == Biome.Tundra ? Swatch.HayDark : Swatch.Hay);
-                                break;
-                            case CropKind.Cabbage:
-                                for (int p = 0; p < 4; p++)
-                                {
-                                    Vector3 plant = spot + turn * new Vector3(0f, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
-                                    b.Frustum(new Vector3(plant.x, top, plant.z), 0.22f, 0.04f, 0.3f, 5, (p + r) % 3 == 0 ? Swatch.LeafLight : b.biome == Biome.Tundra ? Swatch.FrozenGrass : Swatch.CropGreen);
-                                }
-                                break;
-                            default:
-                                b.Box(new Vector3(spot.x, top + 0.08f, spot.z), turn, new Vector3(0.5f, 0.16f, piece - 0.2f), Swatch.LeafMid);
-                                if ((r + k) % 2 == 0) b.Blob(new Vector3(spot.x, top + 0.34f, spot.z), new Vector3(0.24f, 0.18f, 0.24f), 0, 0.08f, Swatch.ClothOrange);
-                                break;
+                            }
                         }
                     }
                 }
@@ -222,36 +225,74 @@ namespace Ilhado
                 {
                     for (int sz = -1; sz <= 1; sz += 2)
                     {
-                        using (b.Role(PartRole.Embedded)) b.Rod(f.At(new Vector3(sx * 1.2f, -0.2f, sz * 1.2f)), f.At(new Vector3(sx * 0.25f, height, sz * 0.25f)), 0.06f, 0.05f, 5, Swatch.MetalDark, 0f);
+                        using (b.Role(PartRole.Embedded)) f.Leg(new Vector3(sx * 1.2f, -0.2f, sz * 1.2f), new Vector3(sx * 0.25f, height, sz * 0.25f), 0.11f, 0.08f, Swatch.MetalPlateDark);
+                        using (b.Role(PartRole.Embedded)) f.Block(new Vector3(sx * 1.19f, 0.04f, sz * 1.19f), new Vector3(0.44f, 0.34f, 0.44f), 0.03f, Swatch.ConcreteDark);
                     }
                 }
-                for (int level = 1; level <= 3; level++)
-                {
-                    float y = level * height / 4f;
-                    float half = Mathf.Lerp(1.2f, 0.25f, y / height);
-                    for (int face = 0; face < 4; face++)
-                    {
-                        Quaternion turn = Quaternion.Euler(0f, face * 90f, 0f);
-                        b.Beam(f.At(turn * new Vector3(-half, y, half)), f.At(turn * new Vector3(half, y, half)), 0.04f, 0.04f, Swatch.MetalDark);
-                    }
-                }
-                f.Box(new Vector3(0f, height + 0.375f, 0f), new Vector3(0.5f, 0.75f, 0.5f), Swatch.MetalDark);
-                Vector3 hub = new Vector3(0f, height + 0.55f, 0.5f);
-                b.Rod(f.At(hub + new Vector3(0f, 0f, -0.35f)), f.At(hub + new Vector3(0f, 0f, 0.12f)), 0.16f, 0.16f, 8, Swatch.MetalLight, 0f);
-                for (int blade = 0; blade < 12; blade++)
-                {
-                    float angle = blade * 30f;
-                    Quaternion spin = Quaternion.Euler(0f, 0f, angle);
-                    f.Box(hub + spin * new Vector3(0f, 0.78f, 0f), spin * Quaternion.Euler(0f, 20f, 0f), new Vector3(0.24f, 1.3f, 0.03f), blade % 2 == 0 ? Swatch.MetalLight : Swatch.ClothRed);
-                }
-                f.Box(new Vector3(0f, height + 0.55f, -0.575f), new Vector3(0.06f, 0.06f, 1.15f), Swatch.MetalDark);
-                f.Box(new Vector3(0f, height + 0.6f, -1.45f), new Vector3(0.04f, 0.6f, 0.6f), Swatch.MetalLight);
-                using (b.Role(PartRole.Embedded)) f.Cylinder(new Vector3(1.9f, -0.15f, 0f), 0.9f, 1.05f, 10, Swatch.ConcreteDark);
-                f.Cylinder(new Vector3(1.9f, 0.9f, 0f), 0.82f, 0.04f, 10, Swatch.WaterShallow);
+                WindpumpHead(f, height);
+                using (b.Role(PartRole.Embedded)) WindpumpTank(f, new Vector3(1.9f, 0f, 0f));
                 f.Solid(new Vector3(0f, height * 0.5f, 0f), new Vector3(1.6f, height, 1.6f));
                 f.Solid(new Vector3(1.9f, 0.45f, 0f), new Vector3(1.8f, 0.9f, 1.8f));
             }
             b.Obstacle(f.origin, 1.6f);
+        }
+
+        static void WindpumpHead(ItemFrame f, float height)
+        {
+            for (int level = 1; level <= 4; level++)
+            {
+                float y = level * height / 5f;
+                float below = (level - 1) * height / 5f + 0.15f;
+                float half = Mathf.Lerp(1.2f, 0.25f, y / height);
+                float wide = Mathf.Lerp(1.2f, 0.25f, below / height);
+                for (int face = 0; face < 4; face++)
+                {
+                    Quaternion turn = Quaternion.Euler(0f, face * 90f, 0f);
+                    f.Leg(turn * new Vector3(-half, y, half), turn * new Vector3(half, y, half), 0.055f, 0.055f, Swatch.MetalPlateDark);
+                    f.Leg(turn * new Vector3(-wide, below, wide), turn * new Vector3(half, y, half), 0.034f, 0.034f, Swatch.MetalPlate);
+                    f.Leg(turn * new Vector3(wide, below, wide), turn * new Vector3(-half, y, half), 0.034f, 0.034f, Swatch.MetalPlate);
+                }
+            }
+            for (int side = -1; side <= 1; side += 2) f.Leg(new Vector3(side * 0.17f, 0f, 1.32f), new Vector3(side * 0.15f, height * 0.96f, 0.32f), 0.036f, 0.036f, Swatch.MetalDark);
+            for (float y = 0.4f; y < height * 0.94f; y += 0.36f) f.Box(new Vector3(0f, y, Mathf.Lerp(1.32f, 0.32f, y / (height * 0.96f))), new Vector3(0.34f, 0.03f, 0.03f), Swatch.MetalPlate);
+            f.Pipe(0.024f, 5, Swatch.MetalLight, false, stackalloc Vector3[] { new Vector3(0f, 0f, 0f), new Vector3(0f, height + 0.3f, 0f) });
+            f.Block(new Vector3(0f, height + 0.05f, 0f), new Vector3(1.0f, 0.1f, 1.0f), 0.02f, Swatch.WoodDark);
+            using (f.Piece(Swatch.MetalDark))
+            {
+                f.Loft(new Vector3(0f, height + 0.55f, -0.42f), PoiShapes.toFront, Swatch.MetalPlateDark, Swatch.MetalPlateDark, PoiShapes.capBoth, stackalloc Hoop[] { new Hoop(0f, 0.12f, 0.12f, 0.03f, Swatch.MetalPlateDark), new Hoop(0.12f, 0.2f, 0.22f, 0.05f, Swatch.ClothRed), new Hoop(0.6f, 0.22f, 0.24f, 0.05f, Swatch.ClothRed), new Hoop(0.72f, 0.14f, 0.14f, 0.03f, Swatch.TimberRed) });
+                f.Lathe(new Vector3(0f, height + 0.1f, 0f), 8, stackalloc Spin[] { new Spin(0.16f, 0f, Swatch.MetalDark), new Spin(0.14f, 0.1f, Swatch.MetalPlateDark), new Spin(0.1f, 0.26f, Swatch.MetalDark) });
+                f.Pipe(0.035f, 5, Swatch.MetalDark, true, stackalloc Vector3[] { new Vector3(0f, height + 0.55f, -0.3f), new Vector3(0f, height + 0.6f, -1.7f) });
+                f.Leg(new Vector3(0f, height + 0.32f, -0.12f), new Vector3(0f, height + 0.57f, -0.95f), 0.03f, 0.03f, Swatch.MetalDark);
+                f.Shape(new Vector3(0f, height + 0.62f, 0f), Quaternion.Euler(0f, 90f, 0f), 0.03f, 0.006f, Swatch.ClothRed, stackalloc Vector2[] { new Vector2(1.16f, -0.05f), new Vector2(1.86f, -0.36f), new Vector2(1.76f, 0f), new Vector2(1.86f, 0.36f), new Vector2(1.16f, 0.05f) });
+                f.Shape(new Vector3(0f, height + 0.62f, 0f), Quaternion.Euler(0f, 90f, 0f), 0.038f, 0f, Swatch.White, stackalloc Vector2[] { new Vector2(1.42f, -0.13f), new Vector2(1.56f, -0.19f), new Vector2(1.52f, 0f), new Vector2(1.56f, 0.19f), new Vector2(1.42f, 0.13f) });
+            }
+            ItemFrame g = f.Sub(new Vector3(0f, height + 0.55f, 0.42f));
+            using (g.Piece(Swatch.MetalLight))
+            {
+                g.Lathe(new Vector3(0f, 0f, -0.14f), PoiShapes.toFront, 10, stackalloc Spin[] { new Spin(0.08f, 0f, Swatch.MetalDark), new Spin(0.2f, 0.06f, Swatch.MetalPlateDark), new Spin(0.2f, 0.18f, Swatch.MetalPlate), new Spin(0.12f, 0.24f, Swatch.ClothRed), new Spin(0f, 0.32f, Swatch.ClothRed) });
+                const int blades = 14;
+                for (int i = 0; i < blades; i++)
+                {
+                    Quaternion spin = Quaternion.Euler(0f, 0f, i * 360f / blades);
+                    Quaternion twist = spin * Quaternion.Euler(0f, 24f, 0f);
+                    g.Shape(spin * new Vector3(0f, 0f, 0f), twist, 0.024f, 0f, i % 2 == 0 ? Swatch.MetalLight : Swatch.ClothRed, stackalloc Vector2[] { new Vector2(-0.075f, 0.52f), new Vector2(0.075f, 0.52f), new Vector2(0.17f, 1.4f), new Vector2(-0.17f, 1.4f) });
+                    g.Leg(spin * new Vector3(0f, 0.12f, 0f), spin * new Vector3(0f, 1.36f, -0.02f), 0.026f, 0.02f, Swatch.MetalDark);
+                }
+                System.Span<Vector3> rim = stackalloc Vector3[blades + 1];
+                for (int k = 0; k < 2; k++)
+                {
+                    float radius = k == 0 ? 0.66f : 1.22f;
+                    for (int i = 0; i <= blades; i++) rim[i] = new Vector3(Mathf.Sin(i * Mathf.PI * 2f / blades) * radius, Mathf.Cos(i * Mathf.PI * 2f / blades) * radius, -0.05f);
+                    g.Pipe(0.016f, 4, Swatch.MetalDark, false, rim);
+                }
+            }
+        }
+
+        static void WindpumpTank(ItemFrame f, Vector3 foot)
+        {
+            f.Staves(foot, Quaternion.identity, 18, Swatch.MetalPlate, Swatch.MetalLight, stackalloc Spin[] { new Spin(0.92f, -0.15f, Swatch.MetalDark), new Spin(0.92f, 0.06f, Swatch.MetalPlateDark), new Spin(0.9f, 0.08f, Swatch.MetalPlate), new Spin(0.9f, 0.4f, Swatch.MetalPlate), new Spin(0.935f, 0.43f, Swatch.MetalPlateDark), new Spin(0.9f, 0.46f, Swatch.MetalPlateDark), new Spin(0.9f, 0.82f, Swatch.MetalPlate), new Spin(0.94f, 0.84f, Swatch.MetalPlateDark), new Spin(0.94f, 0.9f, Swatch.MetalPlateDark), new Spin(0.86f, 0.9f, Swatch.MetalPlateDark), new Spin(0.85f, 0.8f, Swatch.MetalDark), new Spin(0.7f, 0.8f, Swatch.WaterDeep), new Spin(0.62f, 0.805f, Swatch.IceDark), new Spin(0.54f, 0.8f, Swatch.WaterShallow), new Spin(0f, 0.8f, Swatch.WaterShallow) });
+            f.Pipe(0.04f, 6, Swatch.MetalPlateDark, true, stackalloc Vector3[] { new Vector3(0f, 0.5f, 0f), new Vector3(0.7f, 1.12f, 0f), new Vector3(1.2f, 1.16f, 0f), new Vector3(1.42f, 1.1f, 0f), new Vector3(1.44f, 0.98f, 0f) });
+            f.Pipe(0.022f, 5, Swatch.Ice, false, stackalloc Vector3[] { new Vector3(1.44f, 1.0f, 0f), new Vector3(1.46f, 0.8f, 0f) });
         }
     }
 }

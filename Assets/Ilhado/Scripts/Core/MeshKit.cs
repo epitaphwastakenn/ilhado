@@ -40,6 +40,41 @@ namespace Ilhado
             AddWorldTriangle(matrix.MultiplyPoint3x4(a), matrix.MultiplyPoint3x4(b), matrix.MultiplyPoint3x4(c), swatch);
         }
 
+        public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Swatch swatch)
+        {
+            a = matrix.MultiplyPoint3x4(a);
+            b = matrix.MultiplyPoint3x4(b);
+            c = matrix.MultiplyPoint3x4(c);
+            d = matrix.MultiplyPoint3x4(d);
+            bool first = Vector3.Cross(b - a, c - a).sqrMagnitude > 1e-14f;
+            bool second = Vector3.Cross(c - a, d - a).sqrMagnitude > 1e-14f;
+            if (!first && !second) return;
+            if (!first || !second)
+            {
+                if (first) AddWorldTriangle(a, b, c, swatch);
+                else AddWorldTriangle(a, c, d, swatch);
+                return;
+            }
+            Vector3 normal = Vector3.Cross(c - a, d - b).normalized;
+            Vector2 uv = Palette.Uv(swatch);
+            int start = vertices.Count;
+            vertices.Add(a);
+            vertices.Add(b);
+            vertices.Add(c);
+            vertices.Add(d);
+            for (int i = 0; i < 4; i++)
+            {
+                normals.Add(normal);
+                uvs.Add(uv);
+            }
+            indices.Add(start);
+            indices.Add(start + 1);
+            indices.Add(start + 2);
+            indices.Add(start);
+            indices.Add(start + 2);
+            indices.Add(start + 3);
+        }
+
         public void TriangleAround(Vector3 a, Vector3 b, Vector3 c, Vector3 interior, Swatch swatch)
         {
             Vector3 wa = matrix.MultiplyPoint3x4(a);
@@ -154,6 +189,46 @@ namespace Ilhado
                 uvs.Add(other.uvs[i]);
             }
             for (int i = 0; i < other.indices.Count; i++) indices.Add(start + other.indices[i]);
+        }
+
+        public Bounds Range(int fromTriangle, Matrix4x4 frame)
+        {
+            var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            var max = -min;
+            for (int i = fromTriangle * 3; i < indices.Count; i++)
+            {
+                Vector3 point = frame.MultiplyPoint3x4(vertices[indices[i]]);
+                min = Vector3.Min(min, point);
+                max = Vector3.Max(max, point);
+            }
+            var bounds = new Bounds();
+            bounds.SetMinMax(min, max);
+            return bounds;
+        }
+
+        public void Append(
+            Vector3[] points,
+            Vector3[] directions,
+            Vector2[] paints,
+            int[] order,
+            Matrix4x4 pose,
+            Vector3 hidden,
+            Vector3 covered)
+        {
+            for (int i = 0; i < order.Length; i += 3)
+            {
+                Vector3 facing = pose.MultiplyVector(directions[order[i]]).normalized;
+                if (Vector3.Dot(facing, hidden) > 0.55f || Vector3.Dot(facing, covered) > 0.55f) continue;
+                Vector3 normal = matrix.MultiplyVector(facing);
+                for (int k = 0; k < 3; k++)
+                {
+                    int source = order[i + k];
+                    indices.Add(vertices.Count);
+                    vertices.Add(matrix.MultiplyPoint3x4(pose.MultiplyPoint3x4(points[source])));
+                    normals.Add(normal);
+                    uvs.Add(paints[source]);
+                }
+            }
         }
 
         public Mesh ToMesh(string name)

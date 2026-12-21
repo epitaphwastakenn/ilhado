@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public static class PoiLandmarks
+    public static partial class PoiLandmarks
     {
         public static void Arena(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
@@ -33,21 +33,17 @@ namespace Ilhado
                 switch (biome)
                 {
                     case Biome.Tundra:
-                        b.Frustum(position, 1.05f, 0.18f, height, 6, Swatch.Ice);
-                        b.Frustum(position + new Vector3(0.7f, 0f, 0.3f), 0.55f, 0.08f, height * 0.55f, 5, Swatch.IceDark);
-                        b.Blob(position + Vector3.up * 0.1f, new Vector3(1.5f, 0.45f, 1.5f), 0.1f, Swatch.Snow);
+                        b.Skip(1);
+                        PoiRelics.IceSpire(new ItemFrame(b, position, 0f), height, PoiGoods.Seed(b, position));
                         b.Collide(position + Vector3.up * height * 0.4f, new Vector3(1.4f, height * 0.8f, 1.4f));
                         break;
                     case Biome.Desert:
-                        b.Box(position + Vector3.up * 0.25f, new Vector3(1.9f, 0.5f, 1.9f), stoneDark);
-                        b.Frustum(position + Vector3.up * 0.5f, 0.9f, 0.55f, height, 4, stone);
-                        if (!broken) b.Frustum(position + Vector3.up * (height + 0.5f), 0.55f, 0f, 1f, 4, Swatch.Gold);
+                        PoiRelics.Obelisk(new ItemFrame(b, position, 0f), height, broken, PoiGoods.Seed(b, position));
                         b.Collide(position + Vector3.up * (height * 0.5f + 0.25f), new Vector3(1.4f, height + 0.5f, 1.4f));
                         break;
                     default:
-                        b.Box(position + Vector3.up * 0.25f, new Vector3(1.8f, 0.5f, 1.8f), stoneDark);
-                        b.Solid(position + Vector3.up * (height * 0.5f + 0.25f), new Vector3(1.3f, height, 1.3f), stone);
-                        if (!broken) b.Box(position + Vector3.up * (height + 0.33f), new Vector3(1.44f, 0.16f, 1.44f), Swatch.TreantMoss);
+                        PoiRelics.MossStone(new ItemFrame(b, position, 0f), height, broken, PoiGoods.Seed(b, position));
+                        b.Collide(position + Vector3.up * (height * 0.5f + 0.25f), new Vector3(1.3f, height, 1.3f));
                         break;
                 }
                 if (broken)
@@ -69,7 +65,7 @@ namespace Ilhado
                     {
                         using (b.Group("Ruina", PartRole.Embedded))
                         {
-                            b.Box(chunk, lying, new Vector3(1.1f, length, 1.1f), biome == Biome.Tundra ? Swatch.IceDark : stone);
+                            PoiRelics.Fallen(new ItemFrame(b, chunk, lying), length, biome == Biome.Tundra ? Swatch.IceDark : stone, PoiGoods.Seed(b, chunk));
                             b.CollideRotated(chunk, lying, new Vector3(1.1f, length, 1.1f));
                         }
                         b.Obstacle(chunk, 1f);
@@ -89,29 +85,27 @@ namespace Ilhado
             }
             if (biome == Biome.Island && previousStanding && firstStanding && Mathf.Abs(previousTop.y - firstTop.y) < 0.01f) Lintel(b, previousTop, firstTop, stone);
             circle.Dispose();
-            b.Frustum(Vector3.zero, 7.4f, 6.8f, 0.4f, 8, stoneDark);
-            b.Frustum(Vector3.up * 0.4f, 4.4f, 4f, 0.4f, 8, stone);
             b.Collide(new Vector3(0f, 0.2f, 0f), new Vector3(10.2f, 0.4f, 10.2f));
             b.Collide(new Vector3(0f, 0.6f, 0f), new Vector3(6f, 0.4f, 6f));
-            b.Solid(new Vector3(0f, 1.3f, 0f), new Vector3(2.4f, 1f, 1.4f), stoneDark);
+            b.Collide(new Vector3(0f, 1.3f, 0f), new Vector3(2.4f, 1f, 1.4f));
             Swatch rune = biome == Biome.Tundra ? Swatch.Frost : biome == Biome.Desert ? Swatch.Gold : Swatch.Magic;
+            PoiRelics.Dais(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
+            PoiRelics.Shrine(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
             b.Glow(new Vector3(0f, 1.82f, 0f), new Vector3(1.6f, 0.04f, 0.4f), rune);
-            b.Glow(new Vector3(0f, 1.3f, 0.72f), new Vector3(1.8f, 0.12f, 0.04f), rune);
-            b.Glow(new Vector3(0f, 1.3f, -0.72f), new Vector3(1.8f, 0.12f, 0.04f), rune);
+            b.Glow(new Vector3(0f, 1.08f, 0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
+            b.Glow(new Vector3(0f, 1.08f, -0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
             b.Obstacle(Vector3.zero, 1.4f);
             b.MarkRound(Vector3.zero, 7f, stoneDark);
             for (int k = 0; k < 4; k++)
             {
                 float angle = (45f + k * 90f) * Mathf.Deg2Rad;
                 var brazier = new Vector3(Mathf.Sin(angle) * 17f, 0f, Mathf.Cos(angle) * 17f);
-                b.Cylinder(brazier, 0.45f, 1.1f, 8, stoneDark);
-                b.Frustum(brazier + Vector3.up * 1.1f, 0.35f, 0.75f, 0.4f, 8, Swatch.MetalDark);
+                PoiRelics.Brazier(new ItemFrame(b, brazier, 0f), stoneDark, k * 17 + 3);
                 b.GlowCylinder(brazier + Vector3.up * 1.32f, 0.62f, 0.06f, 8, Swatch.Ember);
                 b.Collide(brazier + Vector3.up * 0.75f, new Vector3(1f, 1.5f, 1f));
                 b.Obstacle(brazier, 0.8f);
                 if (owner.torchPrefab != null) b.Place(owner.torchPrefab, brazier + Vector3.up * 1.5f, 0f);
             }
-            Swatch rock = biome == Biome.Tundra ? Swatch.TundraRock : biome == Biome.Desert ? Swatch.SandstoneDark : Swatch.RockMid;
             for (int k = 0; k < 9; k++)
             {
                 float angle = (k * 40f + b.Range(-10f, 10f)) * Mathf.Deg2Rad;
@@ -121,7 +115,8 @@ namespace Ilhado
                 float size = b.Range(1.4f, 2.3f);
                 if (!b.TryReserve(new Vector3(x, 0f, z), new Vector2(size, size), 0f, 0.2f)) continue;
                 var boulder = new Vector3(x, b.GroundAt(x, z) + size * 0.3f, z);
-                using (b.Group("Rochedo", PartRole.Embedded)) b.Blob(boulder, new Vector3(size, size * 0.8f, size), 0.2f, rock);
+                b.Skip(1);
+                using (b.Group("Rochedo", PartRole.Embedded)) Boulder(new ItemFrame(b, boulder, 0f), size, PoiGoods.Seed(b, boulder));
                 b.Collide(boulder, new Vector3(size * 1.4f, size * 1.2f, size * 1.4f));
                 b.Obstacle(boulder, size);
             }
@@ -136,7 +131,12 @@ namespace Ilhado
             float y = Mathf.Min(from.y, to.y);
             Vector3 middle = (from + to) * 0.5f;
             middle.y = y + 0.36f;
-            using (b.Group("Verga", PartRole.Structure, true)) b.Box(middle, Quaternion.LookRotation(delta / length), new Vector3(1.1f, 0.7f, length + 1.1f), swatch);
+            var f = new ItemFrame(b, middle, Quaternion.LookRotation(delta / length));
+            using (b.Group("Verga", PartRole.Structure, true))
+            {
+                f.Block(Vector3.zero, new Vector3(1.16f, 0.7f, length + 1.1f), 0.06f, swatch);
+                using (b.Role(PartRole.Vegetation)) f.Cushion(new Vector3(0f, 0.36f, length * 0.12f), new Vector3(1.02f, 0.14f, length * 0.62f), 0.06f, Swatch.TreantMoss, Swatch.MossGreen, Swatch.LeafDark);
+            }
         }
 
         public static void Landmark(PoiBuild b, PoiSite site, PoiGenerator owner)
@@ -163,38 +163,14 @@ namespace Ilhado
             b.AddSurface(new Vector3(0f, 0f, -1.5f), new Vector2(4f, 4f), 0f, 0.2f);
             const int segments = 6;
             const float segment = 2.6f;
-            for (int i = 0; i < segments; i++)
-            {
-                float bottom = Mathf.Lerp(2.6f, 1.7f, i / (float)segments);
-                float top = Mathf.Lerp(2.6f, 1.7f, (i + 1) / (float)segments);
-                b.Frustum(axis + Vector3.up * (i * segment), bottom, top, segment, 12, i % 2 == 0 ? Swatch.ClothWhite : Swatch.ClothRed);
-            }
             b.Collide(axis + Vector3.up * (segments * segment * 0.5f), new Vector3(4.4f, segments * segment, 4.4f));
-            b.Box(axis + new Vector3(0f, 1.15f, 2.55f), new Vector3(1.1f, 2.1f, 0.14f), Swatch.WoodDark);
-            b.Box(axis + new Vector3(0f, 2.3f, 2.56f), new Vector3(1.4f, 0.16f, 0.16f), Swatch.ClothWhite);
-            for (int i = 1; i < 5; i++)
-            {
-                float height = i * 3.2f + 1.2f;
-                float radius = Mathf.Lerp(2.6f, 1.7f, height / (segments * segment));
-                b.Box(axis + new Vector3(0f, height, radius - 0.02f), new Vector3(0.45f, 0.7f, 0.12f), Swatch.Glass);
-            }
-            b.Frustum(axis + Vector3.up * (segments * segment), 2.5f, 2.5f, 0.25f, 12, Swatch.MetalDark);
-            for (int i = 0; i < 12; i++)
-            {
-                float angle = i * Mathf.PI * 2f / 12f;
-                b.Box(axis + new Vector3(Mathf.Sin(angle) * 2.35f, segments * segment + 0.75f, Mathf.Cos(angle) * 2.35f), new Vector3(0.07f, 1f, 0.07f), Swatch.MetalDark);
-                float next = (i + 1) * Mathf.PI * 2f / 12f;
-                b.Beam(axis + new Vector3(Mathf.Sin(angle) * 2.35f, segments * segment + 1.2f, Mathf.Cos(angle) * 2.35f), axis + new Vector3(Mathf.Sin(next) * 2.35f, segments * segment + 1.2f, Mathf.Cos(next) * 2.35f), 0.06f, 0.06f, Swatch.MetalDark);
-            }
+            LighthouseTower(new ItemFrame(b, axis, 0f), segments * segment);
             for (int i = 0; i < 12; i++)
             {
                 Quaternion turn = Quaternion.Euler(0f, i * 30f, 0f);
                 b.Glass(axis + turn * new Vector3(0f, 0f, 1.207f) + Vector3.up * (segments * segment + 1.25f), turn, new Vector3(0.647f, 2f, 0.03f), Swatch.Glass);
             }
-            b.Cylinder(axis + Vector3.up * (segments * segment + 0.24f), 0.2f, 0.6f, 8, Swatch.MetalDark);
             b.Glow(axis + Vector3.up * (segments * segment + 1.2f), new Vector3(0.8f, 0.8f, 0.8f), Swatch.Flash);
-            b.Frustum(axis + Vector3.up * (segments * segment + 2.25f), 1.6f, 0f, 1.5f, 12, Swatch.RoofRed);
-            b.Box(axis + Vector3.up * (segments * segment + 3.9f), new Vector3(0.15f, 0.5f, 0.15f), Swatch.Gold);
             if (owner.beaconPrefab != null) b.Place(owner.beaconPrefab, axis + Vector3.up * (segments * segment + 1.2f), 0f);
             b.Obstacle(axis, 2.8f);
             b.MarkRound(axis, 2.6f, Swatch.ClothRed);
@@ -220,7 +196,9 @@ namespace Ilhado
                 float z = Mathf.Cos(angle) * b.Range(9f, 12f);
                 float size = b.Range(0.8f, 1.5f);
                 if (!b.TryReserve(new Vector3(x, 0f, z), new Vector2(size, size), 0f, 0.3f)) continue;
-                using (b.Group("Pedra", PartRole.Embedded)) b.Blob(new Vector3(x, b.GroundAt(x, z) + size * 0.25f, z), new Vector3(size, size * 0.7f, size), 0.2f, Swatch.RockMid);
+                b.Skip(1);
+                var stone = new Vector3(x, b.GroundAt(x, z) + size * 0.25f, z);
+                using (b.Group("Pedra", PartRole.Embedded)) Boulder(new ItemFrame(b, stone, 0f), size * 0.94f, PoiGoods.Seed(b, stone));
             }
         }
 
@@ -284,14 +262,13 @@ namespace Ilhado
             b.Frame(site.info.position, site.yaw);
             b.Reserve(new Vector3(6.4f, 0f, 4.6f), new Vector2(3.4f, 4.4f), 0f);
             var dish = new Vector3(-6f, 0f, 4f);
-            b.Cylinder(dish, 0.16f, 2.2f, 6, Swatch.MetalDark);
-            b.Blob(dish + Vector3.up * 2.5f, new Vector3(1.5f, 0.35f, 1.5f), 0f, Swatch.ClothWhite);
-            b.Beam(dish + Vector3.up * 2.7f, dish + new Vector3(0f, 3.6f, 0.6f), 0.06f, 0.06f, Swatch.MetalDark);
+            b.Skip(1);
+            Antenna(new ItemFrame(b, dish, -35f));
             b.Collide(dish + Vector3.up * 1.1f, new Vector3(0.35f, 2.2f, 0.35f));
             b.Obstacle(dish, 0.5f);
             var generator = new Vector3(-5.5f, 0f, -6.5f);
-            b.Solid(generator + Vector3.up * 0.6f, new Vector3(2f, 1.2f, 1.2f), Swatch.ClothYellow);
-            b.Box(generator + new Vector3(0.6f, 1.5f, 0f), new Vector3(0.18f, 0.6f, 0.18f), Swatch.MetalDark);
+            b.Collide(generator + Vector3.up * 0.6f, new Vector3(2f, 1.2f, 1.2f));
+            PoiStructures.GeneratorBody(new ItemFrame(b, generator, 0f));
             b.Obstacle(generator, 1.1f);
             PoiProps.Barrels(b, generator + new Vector3(2.4f, 0f, 0.4f), 2);
             b.Reserve(generator + new Vector3(0.8f, 0f, 0.2f), new Vector2(2.6f, 1.4f), 0f);
@@ -311,7 +288,11 @@ namespace Ilhado
                 float z = b.Range(-9f, 9f);
                 if (Mathf.Abs(x) < 3.5f && z < 1.5f && z > -6.5f) continue;
                 if (!b.TryReserve(new Vector3(x, 0f, z), new Vector2(0.8f, 0.7f), 0f, 0.2f)) continue;
-                b.Blob(new Vector3(x, b.GroundAt(x, z) + 0.1f, z), new Vector3(b.Range(0.7f, 1.4f), 0.4f, b.Range(0.7f, 1.2f)), 0.15f, Swatch.Snow);
+                float rx = b.Range(0.7f, 1.4f);
+                float rz = b.Range(0.7f, 1.2f);
+                b.Skip(1);
+                var drift = new ItemFrame(b, new Vector3(x, b.GroundAt(x, z), z), 0f);
+                drift.Mottled(new Vector3(0f, 0.04f, 0f), Quaternion.identity, new Vector3(rx, 0.42f, rz), 2, 0.07f, i + 7, Swatch.Snow, Swatch.White, Swatch.SnowShadow);
             }
         }
 
@@ -329,19 +310,20 @@ namespace Ilhado
                 PyramidLevel(b, half, k, Swatch.Sandstone, k <= 3, k <= 2);
             }
             float topHalf = baseHalf - (levels - 1) * inset;
-            SquarePyramid(b, new Vector3(0f, levels, 0f), topHalf, 1.8f, Swatch.Gold);
+            Capstone(new ItemFrame(b, new Vector3(0f, levels, 0f), 0f), topHalf, 1.8f);
             b.Collide(new Vector3(0f, levels + 0.5f, 0f), new Vector3(topHalf * 1.2f, 1f, topHalf * 1.2f));
             using (b.Role(PartRole.Foundation))
             {
                 b.Box(new Vector3(0f, -0.1f, 0f), new Vector3(5.9f, 0.4f, 5.9f), Swatch.SandstoneDark);
                 b.Box(new Vector3(8f, -0.1f, 0f), new Vector3(10f, 0.4f, 2.1f), Swatch.SandstoneDark);
             }
-            for (int side = -1; side <= 1; side += 2) b.Solid(new Vector3(baseHalf + 0.35f, 1.5f, side * 1.55f), new Vector3(0.8f, 3f, 0.7f), Swatch.SandstoneDark);
-            b.Solid(new Vector3(baseHalf + 0.35f, 3.25f, 0f), new Vector3(0.9f, 0.5f, 3.9f), Swatch.SandstoneDark);
+            Portal(b, baseHalf);
             b.Glow(new Vector3(baseHalf + 0.82f, 3.25f, 0f), new Vector3(0.04f, 0.18f, 2.4f), Swatch.Gold);
-            b.Solid(new Vector3(0f, 0.6f, -1.7f), new Vector3(2.2f, 1f, 1f), Swatch.MummyCloth);
-            b.Box(new Vector3(0f, 1.14f, -1.7f), new Vector3(2.3f, 0.08f, 1.08f), Swatch.Gold);
-            for (int i = 0; i < 3; i++) b.Blob(new Vector3(-2.2f + i * 0.5f, 0.25f, -2.4f), new Vector3(0.35f, 0.22f, 0.3f), 0.15f, Swatch.Gold);
+            b.Collide(new Vector3(0f, 0.6f, -1.7f), new Vector3(2.2f, 1f, 1f));
+            PoiRelics.Sarcophagus(new ItemFrame(b, new Vector3(0f, 0.1f, -1.7f), 90f), 1.06f, 1.04f, 2.3f);
+            b.Skip(3);
+            for (int i = 0; i < 3; i++) PoiRelics.GoldHeap(new ItemFrame(b, new Vector3(-2.2f + i * 0.5f, 0.1f, -2.4f), 0f), Vector3.zero, i == 1 ? 1.05f : 0.8f, i * 7 + 2);
+            Chamber(b);
             b.Crate(new Vector3(-2f, 0.1f, 1.9f), 0f, false);
             b.Crate(new Vector3(2f, 0.1f, 1.9f), 0f, false);
             if (owner.torchPrefab != null) b.Place(owner.torchPrefab, new Vector3(-2.75f, 1.8f, 0f), 90f);
@@ -357,14 +339,15 @@ namespace Ilhado
                 float sz = i < 2 ? -1f : 1f;
                 var corner = new Vector3(sx * (baseHalf + 1.5f), 0f, sz * (baseHalf + 1.5f));
                 corner.y = b.GroundAt(corner.x, corner.z);
-                using (b.Role(PartRole.Embedded)) b.Blob(corner, new Vector3(2.6f, 0.8f, 2.4f), 0.12f, Swatch.DesertSand);
+                b.Skip(1);
+                var drift = new ItemFrame(b, corner, 0f);
+                using (b.Role(PartRole.Embedded)) drift.Mottled(Vector3.zero, Quaternion.identity, new Vector3(2.6f, 0.8f, 2.4f), 2, 0.06f, i + 3, Swatch.DesertSand, Swatch.DuneLight, Swatch.DuneShadow);
             }
             var statue = new Vector3(-6f, 0f, baseHalf + 4f);
             statue.y = b.GroundAt(statue.x, statue.z);
-            b.Solid(statue + Vector3.up * 0.5f, new Vector3(1.4f, 1f, 1.4f), Swatch.SandstoneDark);
-            b.Solid(statue + Vector3.up * 2.1f, new Vector3(0.9f, 2.2f, 0.7f), Swatch.Sandstone);
-            b.Box(statue + Vector3.up * 3.55f, new Vector3(0.7f, 0.7f, 0.7f), Swatch.Sandstone);
-            b.Box(statue + new Vector3(0f, 3.83f, 0f), new Vector3(1.1f, 0.25f, 0.9f), Swatch.Gold);
+            b.Collide(statue + Vector3.up * 0.5f, new Vector3(1.4f, 1f, 1.4f));
+            b.Collide(statue + Vector3.up * 2.1f, new Vector3(0.9f, 2.2f, 0.7f));
+            PoiRelics.Colossus(new ItemFrame(b, statue, 0f));
             b.Obstacle(statue, 0.9f);
         }
 
@@ -376,7 +359,8 @@ namespace Ilhado
             for (int i = 0; i < steps; i++)
             {
                 float height = stepRise * (i + 1);
-                using (b.Role(i == 0 ? PartRole.Foundation : PartRole.Structure)) b.Box(new Vector3(0f, height * 0.5f, stepRun * (i + 0.5f)), new Vector3(width, height, stepRun), swatch);
+                var step = new ItemFrame(b, new Vector3(0f, 0f, stepRun * (i + 0.5f)), 0f);
+                using (b.Role(i == 0 ? PartRole.Foundation : PartRole.Structure)) step.Stand(Vector3.zero, Quaternion.identity, new Vector3(width, height, stepRun), 0.03f, i % 3 == 1 ? Swatch.SandstoneDark : swatch, PoiTones.Light(swatch));
             }
             float angle = Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
             float length = Mathf.Sqrt(run * run + rise * rise);
@@ -386,53 +370,50 @@ namespace Ilhado
             for (int side = -1; side <= 1; side += 2)
             {
                 Vector3 rail = new Vector3(side * (width * 0.5f + 0.17f), rise * 0.5f + 0.32f, run * 0.5f);
-                b.Box(rail, rotation, new Vector3(0.34f, 0.62f, length + 0.3f), Swatch.SandstoneDark);
+                Balustrade(new ItemFrame(b, rail, rotation), length + 0.3f);
                 b.CollideRotated(rail, rotation, new Vector3(0.34f, 0.62f, length + 0.3f));
             }
         }
 
         static void PyramidLevel(PoiBuild b, float half, int level, Swatch swatch, bool chamber, bool corridor)
         {
-            float y = level;
-            if (!chamber)
+            var f = new ItemFrame(b, new Vector3(0f, level, 0f), 0f);
+            using (f.Piece(swatch))
             {
-                b.Solid(new Vector3(0f, y + 0.5f, 0f), new Vector3(half * 2f, 1f, half * 2f), swatch);
-                return;
-            }
-            const float hole = 3f;
-            const float passage = 1.1f;
-            Rect(b, new Vector4(-half, half, -half, -hole), y, swatch);
-            Rect(b, new Vector4(-half, half, hole, half), y, swatch);
-            Rect(b, new Vector4(-half, -hole, -hole, hole), y, swatch);
-            if (corridor)
-            {
-                Rect(b, new Vector4(hole, half, -hole, -passage), y, swatch);
-                Rect(b, new Vector4(hole, half, passage, hole), y, swatch);
-            }
-            else
-            {
-                Rect(b, new Vector4(hole, half, -hole, hole), y, swatch);
+                Courses(f, half, level, swatch, corridor);
+                if (!chamber)
+                {
+                    f.Faces(new Vector3(0f, 0.485f, 0f), new Vector3(half * 2f - 0.3f, 0.97f, half * 2f - 0.3f), PoiTones.Dark(swatch), PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                    b.Collide(new Vector3(0f, level + 0.5f, 0f), new Vector3(half * 2f, 1f, half * 2f));
+                    return;
+                }
+                const float hole = 3f;
+                const float passage = 1.1f;
+                Rect(f, new Vector4(-half, half, -half, -hole), half, swatch);
+                Rect(f, new Vector4(-half, half, hole, half), half, swatch);
+                Rect(f, new Vector4(-half, -hole, -hole, hole), half, swatch);
+                if (corridor)
+                {
+                    Rect(f, new Vector4(hole, half, -hole, -passage), half, swatch);
+                    Rect(f, new Vector4(hole, half, passage, hole), half, swatch);
+                }
+                else
+                {
+                    Rect(f, new Vector4(hole, half, -hole, hole), half, swatch);
+                }
             }
         }
 
-        static void Rect(PoiBuild b, Vector4 area, float y, Swatch swatch)
+        static void Rect(ItemFrame f, Vector4 area, float half, Swatch swatch)
         {
             if (area.y - area.x < 0.05f || area.w - area.z < 0.05f) return;
-            b.Solid(new Vector3((area.x + area.y) * 0.5f, y + 0.5f, (area.z + area.w) * 0.5f), new Vector3(area.y - area.x, 1f, area.w - area.z), swatch);
-        }
-
-        static void SquarePyramid(PoiBuild b, Vector3 bottom, float half, float height, Swatch swatch)
-        {
-            Vector3 apex = bottom + Vector3.up * height;
-            Vector3 a = bottom + new Vector3(-half, 0f, -half);
-            Vector3 c = bottom + new Vector3(half, 0f, -half);
-            Vector3 d = bottom + new Vector3(half, 0f, half);
-            Vector3 e = bottom + new Vector3(-half, 0f, half);
-            Vector3 inside = bottom + Vector3.up * (height * 0.3f);
-            b.kit.TriangleAround(a, c, apex, inside, swatch);
-            b.kit.TriangleAround(c, d, apex, inside, swatch);
-            b.kit.TriangleAround(d, e, apex, inside, swatch);
-            b.kit.TriangleAround(e, a, apex, inside, swatch);
+            f.Solid(new Vector3((area.x + area.y) * 0.5f, 0.5f, (area.z + area.w) * 0.5f), new Vector3(area.y - area.x, 1f, area.w - area.z));
+            float rim = half - 0.15f;
+            float x0 = Mathf.Max(area.x, -rim);
+            float x1 = Mathf.Min(area.y, rim);
+            float z0 = Mathf.Max(area.z, -rim);
+            float z1 = Mathf.Min(area.w, rim);
+            f.Faces(new Vector3((x0 + x1) * 0.5f, 0.485f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 0.97f, z1 - z0), swatch, PoiBuild.faceAll);
         }
     }
 }
