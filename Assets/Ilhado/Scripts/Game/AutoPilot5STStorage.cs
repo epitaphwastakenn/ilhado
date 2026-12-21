@@ -14,7 +14,8 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            AutoPilot.RegisterMode("stStorage", (pilot, player, t) => AutoPilot5ST.Begin(pilot, t, () => Storage(pilot, player)));
+            AutoPilot.RegisterMode("stStorage", (pilot, player, t) => AutoPilot5ST.Begin(pilot, t, () => Storage(pilot, player, false)));
+            AutoPilot.RegisterMode("stStorageKeep", (pilot, player, t) => AutoPilot5ST.Begin(pilot, t, () => Storage(pilot, player, true)));
             AutoPilot.RegisterMode("stStorageSaved", (pilot, player, t) => AutoPilot5ST.Begin(pilot, t, () => Saved(pilot)));
             AutoPilot.RegisterMode("stMp", (pilot, player, t) => AutoPilot5ST.Begin(pilot, t, () => Together(pilot, player)));
         }
@@ -36,6 +37,7 @@ namespace Ilhado
             float next = 1f;
             bool counted;
             string last = string.Empty;
+            ContainerBase aimed;
 
             void Update()
             {
@@ -58,7 +60,13 @@ namespace Ilhado
                     if (box.IsSpawned && Vector3.Distance(box.transform.position, player.transform.position) < 3.2f && (nearest == null || Vector3.Distance(box.transform.position, player.transform.position) < Vector3.Distance(nearest.transform.position, player.transform.position))) nearest = box;
                 }
                 if (nearest == null) return;
-                AutoPilot5ST.Aim(player, nearest.transform.TransformPoint(nearest.sightBox.center));
+                if (!nearest.isOpenLocally) Game.ui.CloseAll();
+                if (nearest != aimed)
+                {
+                    aimed = nearest;
+                    AutoPilot5ST.Aim(player, nearest.transform.TransformPoint(nearest.sightBox.center));
+                    return;
+                }
                 if (!nearest.isOpenLocally) nearest.RequestOpenRpc();
                 string state = $"{nearest.displayTitle}: aviso={ReferenceEquals(player.interactor.current, nearest)} \"{player.interactor.currentPrompt}\" aberta={nearest.isOpenLocally} porta={nearest.visual != null && nearest.visual.isOpen} grade={nearest.width}x{nearest.height} itens={nearest.grid.items.Count}";
                 if (state == last) return;
@@ -118,7 +126,7 @@ namespace Ilhado
 
         static string SaveFile() => Path.Combine(Game.save.savesFolder, SaveSystem.FileStem(Game.save.currentWorldName) + "-armazem.txt");
 
-        static IEnumerator Storage(AutoPilot pilot, PlayerAgent player)
+        static IEnumerator Storage(AutoPilot pilot, PlayerAgent player, bool keep)
         {
             player.vitals.godMode = true;
             Vector3 site = Ground(AutoPilot4G.TestSite());
@@ -173,14 +181,20 @@ namespace Ilhado
                 Check(pilot, piece.pieceId + " mira, abre, anima e guarda itens", prompt && viewer && moved && opened, $"aviso={prompt} \"{text}\" aberto={viewer} porta={opened} guardou={moved} {Describe(box)}");
                 Vector3 eye = piece.center + piece.transform.forward * (1.3f + piece.boundsSize.y * 0.6f) + piece.transform.right * 1.1f + Vector3.up * 0.5f;
                 pilot.DroneShot("s" + i + "_aberto_" + piece.pieceId, eye, piece.center, 58f, 400f);
+                pilot.Shot("s" + i + "_tela_" + piece.pieceId);
                 Game.ui.CloseAll();
                 yield return Wait(1.4f);
                 Check(pilot, piece.pieceId + " fecha", !box.IsViewer(player.OwnerClientId) && !box.inUse.Value && box.visual.openness < 0.01f && box.visual.contents.All(content => !content.activeInHierarchy));
             }
-            yield return Walls(pilot, player, placed[4]);
+            if (!keep) yield return Walls(pilot, player, placed[4]);
             File.WriteAllText(SaveFile(), Report());
             Game.save.SaveWorld();
             pilot.Note("SALVO\n" + Report());
+            if (keep)
+            {
+                AutoPilot5ST.Finish(pilot);
+                yield break;
+            }
             yield return Owners(pilot, player, site);
             yield return Breaking(pilot, player, placed);
             AutoPilot5ST.Finish(pilot);
@@ -300,7 +314,7 @@ namespace Ilhado
                 limit -= 0.5f;
                 yield return Wait(0.5f);
             }
-            yield return Wait(4f);
+            yield return Wait(14f);
             PlayerAgent guest = Game.players.FirstOrDefault(other => other != player);
             Check(pilot, "cliente conectado", guest != null);
             if (guest == null)

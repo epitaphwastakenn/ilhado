@@ -639,7 +639,7 @@ namespace Ilhado
                 case HoleStyle.Tall:
                 case HoleStyle.Small:
                     Pane(b, wall, style, facing, hole, left + fw, right - fw, clearBottom, clearTop);
-                    b.Barrier(Point(wall, hole.center, (clearBottom + clearTop) * 0.5f, 0f), facing, new Vector3(clearWidth, clearTop - clearBottom, 0.08f));
+                    b.Barrier(Point(wall, hole.center, (hole.bottom + hole.top) * 0.5f, 0f), facing, new Vector3(hole.width + 0.04f, hole.top - hole.bottom + 0.04f, 0.08f));
                     if (!wall.interior && style.shutters && hole.style == HoleStyle.Window) Shutters(b, wall, style, facing, hole, index);
                     if (!wall.interior && style.flowerBoxes && hole.style == HoleStyle.Window) FlowerBox(b, wall, facing, hole);
                     if (!wall.interior && style.snow && hole.style != HoleStyle.Display) SnowSill(b, wall, facing, hole);

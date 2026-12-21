@@ -62,7 +62,7 @@ namespace Ilhado.EditorTools
                 debris = "pequeno",
                 puff = "poeira_pequena",
                 item = item,
-                iconEuler = new Vector3(20f, 150f, 0f),
+                iconEuler = (Quaternion.Euler(-22f, 0f, 0f) * Quaternion.Euler(0f, 146f, 0f)).eulerAngles,
                 visual = (parts, ctx) =>
                 {
                     CrateBuilder.Assemble(model, parts.visual, parts.movers, parts.contents, (parent, name, kit, glowing) => AddPart(parts, parent, name, CachedMesh(ctx, id + "_" + name, () => kit), glowing ? ctx.glow : ctx.lit));
