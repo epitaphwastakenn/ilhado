@@ -8,13 +8,14 @@ namespace Ilhado
     {
         const float inland = 45f;
         const float slamGap = 1.9f;
-        const int slamMemory = 6;
+        const int slamMemory = 8;
+        const float slamHeight = 0.06f;
 
         public GameObject template;
         public float reach = 40f;
         public float dropRate = 190f;
-        public float mistRate = 17f;
-        public float slamRate = 14f;
+        public float mistRate = 75f;
+        public float slamRate = 24f;
 
         readonly Vector4[] slams = new Vector4[slamMemory];
         ParticleSystem drops;
@@ -78,10 +79,10 @@ namespace Ilhado
             Vector3 along = new Vector3(shoreward.z, 0f, -shoreward.x) * Random.Range(-0.7f, 0.7f);
             if (cloud)
             {
-                particle.position = crest + Vector3.up * Random.Range(0.05f, 0.25f);
-                particle.velocity = shoreward * Random.Range(1.1f, 2.1f) + Vector3.up * Random.Range(0.15f, 0.6f) + along;
-                particle.startLifetime = Random.Range(0.6f, 1.2f);
-                particle.startSize = Random.Range(0.55f, 1.15f) * Mathf.Lerp(0.7f, 1.15f, strength);
+                particle.position = crest + Vector3.up * Random.Range(-0.06f, 0.1f);
+                particle.velocity = shoreward * Random.Range(1.6f, 2.8f) + Vector3.up * Random.Range(0.05f, 0.42f) + along;
+                particle.startLifetime = Random.Range(0.45f, 0.95f);
+                particle.startSize3D = new Vector3(Random.Range(0.9f, 1.9f), Random.Range(0.26f, 0.55f), 1f) * Mathf.Lerp(0.7f, 1.15f, strength);
                 mist.Emit(particle, 1);
             }
             else
@@ -102,7 +103,7 @@ namespace Ilhado
             if (point.open < 0.45f || point.beach > 0.4f || Mathf.Abs(point.shore) > 14f || !WaterSurface.Seaward(near, out Vector3 seaward)) return;
             Vector3 spot = near + seaward * (0.7f - point.shore);
             float height = WaterSurface.HeightAt(spot) - WaterSurface.level;
-            if (height < 0.1f) return;
+            if (height < slamHeight) return;
             for (int i = 0; i < slamMemory; i++)
             {
                 if (Time.time - slams[i].w < slamGap && new Vector2(slams[i].x - spot.x, slams[i].z - spot.z).sqrMagnitude < 20f) return;
@@ -110,7 +111,7 @@ namespace Ilhado
             slams[slamSlot] = new Vector4(spot.x, 0f, spot.z, Time.time);
             slamSlot = (slamSlot + 1) % slamMemory;
             slammed++;
-            float power = Mathf.InverseLerp(0.1f, 0.42f, height) * point.open;
+            float power = Mathf.InverseLerp(slamHeight, 0.2f, height) * point.open;
             spot.y = WaterSurface.level + height;
             var along = new Vector3(seaward.z, 0f, -seaward.x);
             int count = Mathf.RoundToInt(Mathf.Lerp(12f, 34f, power));
@@ -125,7 +126,7 @@ namespace Ilhado
             {
                 var puff = new ParticleSystem.EmitParams { position = spot + along * Random.Range(-1f, 1f) + Vector3.up * 0.2f, velocity = Vector3.up * Random.Range(0.5f, 1.5f) + seaward * Random.Range(0.1f, 0.7f) };
                 puff.startLifetime = Random.Range(0.7f, 1.3f);
-                puff.startSize = Random.Range(0.6f, 1.2f) * Mathf.Lerp(0.8f, 1.3f, power);
+                puff.startSize3D = new Vector3(Random.Range(0.8f, 1.5f), Random.Range(0.5f, 0.95f), 1f) * Mathf.Lerp(0.8f, 1.3f, power);
                 mist.Emit(puff, 1);
             }
         }

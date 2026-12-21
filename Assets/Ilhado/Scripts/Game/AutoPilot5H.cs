@@ -109,9 +109,17 @@ namespace Ilhado
             GameInput.simulatedRise = rise;
         }
 
-        void Shot(string name) => shutter.Take(() => pilot.Shot(name));
+        IEnumerator Shot(string name)
+        {
+            shutter.Take(() => pilot.Shot(name));
+            yield return null;
+        }
 
-        void Drone(string name, Vector3 position, Vector3 target, float fieldOfView, float farClip) => shutter.Take(() => pilot.DroneShot(name, position, target, fieldOfView, farClip));
+        IEnumerator Drone(string name, Vector3 position, Vector3 target, float fieldOfView, float farClip)
+        {
+            shutter.Take(() => pilot.DroneShot(name, position, target, fieldOfView, farClip));
+            yield return null;
+        }
 
         void Still()
         {
@@ -267,13 +275,13 @@ namespace Ilhado
             {
                 Clock(10f);
                 yield return Stand(beach.edge - beach.seaward * 9f, sea + 35f, 8f, 2.5f);
-                Shot("w01_praia_manha");
+                yield return Shot("w01_praia_manha");
                 yield return new WaitForSeconds(1.2f);
-                Shot("w02_praia_manha_b");
+                yield return Shot("w02_praia_manha_b");
                 yield return Stand(beach.edge - beach.seaward * 3f, sea + 75f, 14f, 1.5f);
-                Shot("w03_beira");
+                yield return Shot("w03_beira");
                 yield return Stand(beach.edge - beach.seaward * 22f, sea, 10f, 1f);
-                Shot("w04_praia_frente");
+                yield return Shot("w04_praia_frente");
             }
             if (Wants("ondas")) yield return SurfStrip(beach, cliff, sea);
             if (Wants("aereo"))
@@ -281,15 +289,15 @@ namespace Ilhado
                 Clock(11f);
                 yield return new WaitForSeconds(1f);
                 Vector3 along = Vector3.Cross(Vector3.up, beach.seaward);
-                Drone("w05_drone_praia", beach.edge + along * 40f + beach.seaward * 6f + Vector3.up * 14f, beach.edge - along * 20f, 60f, 900f);
-                Drone("w06_drone_alto", beach.edge + beach.seaward * 60f + Vector3.up * 70f, beach.edge, 60f, 900f);
+                yield return Drone("w05_drone_praia", beach.edge + along * 40f + beach.seaward * 6f + Vector3.up * 14f, beach.edge - along * 20f, 60f, 900f);
+                yield return Drone("w06_drone_alto", beach.edge + beach.seaward * 60f + Vector3.up * 70f, beach.edge, 60f, 900f);
             }
             if (Wants("costao") && cliff.found)
             {
                 Clock(14f);
                 yield return new WaitForSeconds(0.8f);
                 Vector3 along = Vector3.Cross(Vector3.up, cliff.seaward);
-                Drone("w07_costao", cliff.edge + cliff.seaward * 16f + along * 16f + Vector3.up * 5f, cliff.edge, 65f, 900f);
+                yield return Drone("w07_costao", cliff.edge + cliff.seaward * 16f + along * 16f + Vector3.up * 5f, cliff.edge, 65f, 900f);
             }
             if (Wants("lago")) yield return LakeShots();
             if (Wants("pier")) yield return PierShots();
@@ -299,10 +307,10 @@ namespace Ilhado
                 Clock(17.3f);
                 Shore dusk = FacingShore(west);
                 yield return Stand(dusk.edge - dusk.seaward * 6f, west, 3f, 2.5f);
-                Shot("w12_por_do_sol");
+                yield return Shot("w12_por_do_sol");
                 Clock(16f);
                 yield return Stand(dusk.edge - dusk.seaward * 4f, west, 8f, 2.5f);
-                Shot("w13_tarde");
+                yield return Shot("w13_tarde");
             }
             if (Wants("noite"))
             {
@@ -311,11 +319,11 @@ namespace Ilhado
                 float moon = Game.dayNight.sun.transform.eulerAngles.y + 180f;
                 Shore bright = FacingShore(moon);
                 yield return Stand(bright.edge - bright.seaward * 6f, moon, 5f, 2.5f);
-                Shot("w14_noite");
+                yield return Shot("w14_noite");
                 player.flashlight.Value = true;
                 Look(moon + 20f, 14f);
                 yield return new WaitForSeconds(0.8f);
-                Shot("w15_noite_lanterna");
+                yield return Shot("w15_noite_lanterna");
                 yield return null;
                 player.flashlight.Value = false;
             }
@@ -328,7 +336,7 @@ namespace Ilhado
             yield return Stand(beach.edge - beach.seaward * 1.5f, sea + 48f, 9f, 3f);
             for (int i = 0; i < 12; i++)
             {
-                Shot($"x1{i:00}_onda");
+                yield return Shot($"x1{i:00}_onda");
                 yield return new WaitForSeconds(0.38f);
             }
             yield return Drop(beach.edge + beach.seaward * 19f, -1f, sea + 180f);
@@ -336,7 +344,7 @@ namespace Ilhado
             yield return new WaitForSeconds(2f);
             for (int i = 0; i < 8; i++)
             {
-                Shot($"x2{i:00}_onda_de_dentro");
+                yield return Shot($"x2{i:00}_onda_de_dentro");
                 yield return new WaitForSeconds(0.38f);
             }
             pilot.Note($"      respingos da arrebentacao: {(spray != null ? spray.emitted : -1)}");
@@ -347,7 +355,7 @@ namespace Ilhado
             yield return new WaitForSeconds(2f);
             for (int i = 0; i < 8; i++)
             {
-                Shot($"x3{i:00}_costao");
+                yield return Shot($"x3{i:00}_costao");
                 yield return new WaitForSeconds(0.45f);
             }
             pilot.Note($"      batidas no costao: {(spray != null ? spray.slammed : -1)}");
@@ -387,7 +395,7 @@ namespace Ilhado
                 Vector3 side = new Vector3(0.7f, 0f, 0.7f) * (pond.radius * 1.15f);
                 Vector3 eye = center + side;
                 eye.y = Mathf.Max(Game.terrain.SurfaceHeight(eye.x, eye.z), Game.terrain.seaLevel) + 2.2f;
-                Drone("w08_lago" + i, eye, center, 65f, 900f);
+                yield return Drone("w08_lago" + i, eye, center, 65f, 900f);
             }
         }
 
@@ -408,7 +416,7 @@ namespace Ilhado
                 if (water.sqrMagnitude < 0.01f) continue;
                 water.Normalize();
                 Vector3 side = Vector3.Cross(Vector3.up, water);
-                Drone("w10_pier" + shown, info.position + water * 26f + side * 12f + Vector3.up * 4.5f, info.position + water * 8f, 65f, 900f);
+                yield return Drone("w10_pier" + shown, info.position + water * 26f + side * 12f + Vector3.up * 4.5f, info.position + water * 8f, 65f, 900f);
                 shown++;
             }
         }

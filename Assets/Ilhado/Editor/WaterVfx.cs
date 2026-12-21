@@ -139,7 +139,13 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject("Arrebentacao");
             Loose(Add(root.transform, drop, new Jet { name = "Gotas", count = 1, lifetime = new Vector2(0.5f, 0.5f), speed = Vector2.zero, size = new Vector2(0.05f, 0.05f), gravity = 1f, shape = ParticleSystemShapeType.Sphere, radius = 0.01f, grow = 0.35f, stretch = true }), 420, 0.03f);
-            Loose(Add(root.transform, mist, new Jet { name = "Nevoa", count = 1, lifetime = new Vector2(1f, 1f), speed = Vector2.zero, size = new Vector2(0.8f, 0.8f), gravity = 0.05f, shape = ParticleSystemShapeType.Sphere, radius = 0.01f, grow = 1.7f }), 70, 0.35f);
+            ParticleSystem haze = Add(root.transform, mist, new Jet { name = "Nevoa", count = 1, lifetime = new Vector2(1f, 1f), speed = Vector2.zero, size = new Vector2(0.8f, 0.8f), gravity = 0.03f, shape = ParticleSystemShapeType.Sphere, radius = 0.01f, grow = 1.6f });
+            Loose(haze, 130, 0.45f);
+            ParticleSystem.MainModule look = haze.main;
+            look.startSize3D = true;
+            look.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 1f, 1f, 0.34f), new Color(0.88f, 0.96f, 1f, 0.2f));
+            ParticleSystem.ColorOverLifetimeModule fade = haze.colorOverLifetime;
+            fade.color = Fade(0.22f, 0.4f);
             return BuildKit.SavePrefab(root, folder + "/Arrebentacao.prefab");
         }
 

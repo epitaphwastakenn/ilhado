@@ -191,8 +191,8 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.35f);
                 for (int i = 0; i < 4; i++)
                 {
-                    Shot($"s{view}{i}_deslize");
-                    if (view == 1) SideShot($"s2{i}_deslize_lado", 3.4f, 1.1f);
+                    yield return Shot($"s{view}{i}_deslize");
+                    if (view == 1) yield return SideShot($"s2{i}_deslize_lado", 3.4f, 1.1f);
                     yield return new WaitForSeconds(0.45f);
                 }
                 Still();
@@ -202,11 +202,11 @@ namespace Ilhado
             yield return null;
         }
 
-        void SideShot(string name, float distance, float height)
+        IEnumerator SideShot(string name, float distance, float height)
         {
             Vector3 center = player.transform.position + Vector3.up * height;
             Vector3 side = Quaternion.Euler(0f, motor.yaw + 78f, 0f) * Vector3.forward;
-            Drone(name, center + side * distance + Vector3.up * 0.25f, center, 55f, 900f);
+            yield return Drone(name, center + side * distance + Vector3.up * 0.25f, center, 55f, 900f);
         }
 
         IEnumerator SwimShots()
@@ -222,25 +222,25 @@ namespace Ilhado
                 yield return new WaitForSeconds(2.4f);
                 Look(yaw, 6f);
                 yield return new WaitForSeconds(0.2f);
-                Shot($"n{view}0_boiando");
-                if (side) SideShot("n20_boiando_lado", 2.8f, 1.2f);
+                yield return Shot($"n{view}0_boiando");
+                if (side) yield return SideShot("n20_boiando_lado", 2.8f, 1.2f);
                 move = Vector2.up;
                 yield return new WaitForSeconds(1.2f);
                 yield return Strip($"n{view}1_nado", side ? "n21_nado_lado" : null, 6, 1.25f);
                 Look(yaw, 42f);
                 yield return new WaitForSeconds(1.5f);
-                Shot($"n{view}2_descendo");
-                if (side) SideShot("n22_descendo_lado", 2.8f, 0.4f);
+                yield return Shot($"n{view}2_descendo");
+                if (side) yield return SideShot("n22_descendo_lado", 2.8f, 0.4f);
                 Look(yaw, 4f);
                 yield return new WaitForSeconds(0.9f);
                 yield return Strip($"n{view}3_mergulho", side ? "n23_mergulho_lado" : null, 6, 0.4f);
                 Still();
                 yield return new WaitForSeconds(1.4f);
-                Shot($"n{view}4_parado_no_fundo");
-                if (side) SideShot("n24_parado_lado", 2.8f, 0.4f);
+                yield return Shot($"n{view}4_parado_no_fundo");
+                if (side) yield return SideShot("n24_parado_lado", 2.8f, 0.4f);
                 Look(yaw, -48f);
                 yield return new WaitForSeconds(0.6f);
-                Shot($"n{view}5_olhando_para_cima");
+                yield return Shot($"n{view}5_olhando_para_cima");
                 if (!side) GameInput.SimulatePress(GameButton.Perspective);
                 yield return null;
             }
@@ -255,10 +255,10 @@ namespace Ilhado
             crouch = true;
             yield return new WaitForSeconds(1.2f);
             Still();
-            SideShot("n31_ferramenta_lado", 2.8f, 0.4f);
+            yield return SideShot("n31_ferramenta_lado", 2.8f, 0.4f);
             GameInput.SimulatePress(GameButton.Perspective);
             yield return new WaitForSeconds(0.4f);
-            Shot("n30_ferramenta_na_mao");
+            yield return Shot("n30_ferramenta_na_mao");
             yield return new WaitForSeconds(0.2f);
         }
 
@@ -266,8 +266,8 @@ namespace Ilhado
         {
             for (int i = 0; i < count; i++)
             {
-                Shot($"{name}_{i}");
-                if (side != null) SideShot($"{side}_{i}", 2.8f, height);
+                yield return Shot($"{name}_{i}");
+                if (side != null) yield return SideShot($"{side}_{i}", 2.8f, height);
                 yield return new WaitForSeconds(0.16f);
             }
         }

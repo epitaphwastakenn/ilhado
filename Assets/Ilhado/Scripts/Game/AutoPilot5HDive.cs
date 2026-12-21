@@ -144,7 +144,7 @@ namespace Ilhado
             float lost = health - player.vitals.health.Value;
             string cause = DamageSystem.Describe(new DamageInfo(1f, Vector3.zero, Vector3.zero, DamageSource.Drown));
             Check("sem ar perde vida", lost >= 15.9f && lost <= 32.1f, $"perdeu {lost:F0} de vida em ~3,4 s sem ar, causa=\"{cause}\"");
-            Shot("m10_afogando");
+            yield return Shot("m10_afogando");
             breath.holdSeconds = hold;
             player.vitals.godMode = true;
             yield return Surface();
@@ -173,7 +173,7 @@ namespace Ilhado
             Look(yaw, 0f);
             fire = true;
             yield return new WaitForSeconds(0.8f);
-            Shot("m20_arma_molhada");
+            yield return Shot("m20_arma_molhada");
             fire = false;
             int under = player.weapon.ammoInMagazine;
             yield return Surface();
@@ -337,15 +337,15 @@ namespace Ilhado
                     crouch = false;
                     Look(yaw + 60f, 8f);
                     yield return new WaitForSeconds(0.7f);
-                    Shot($"f{k}{i}a_{names[k]}_fundo");
+                    yield return Shot($"f{k}{i}a_{names[k]}_fundo");
                     Look(yaw + 200f, -28f);
                     yield return new WaitForSeconds(0.3f);
-                    Shot($"f{k}{i}b_{names[k]}_acima");
+                    yield return Shot($"f{k}{i}b_{names[k]}_acima");
                     if (k != 2 || i != 1) continue;
                     player.flashlight.Value = true;
                     Look(yaw + 60f, 14f);
                     yield return new WaitForSeconds(0.6f);
-                    Shot("f29_noite_lanterna");
+                    yield return Shot("f29_noite_lanterna");
                     yield return null;
                     player.flashlight.Value = false;
                 }
@@ -357,7 +357,7 @@ namespace Ilhado
             Look(along, 4f);
             for (int i = 0; i < 6; i++)
             {
-                Shot($"f3{i}_linha_dagua");
+                yield return Shot($"f3{i}_linha_dagua");
                 yield return new WaitForSeconds(0.3f);
             }
         }

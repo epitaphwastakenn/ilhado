@@ -129,7 +129,8 @@ float4 SeaFroth(float2 p, float cover, float grain, float3 light, float3 sun)
     float bump = dot(skin - lit, float2(0.5, 0.8));
     float body = smoothstep(0.0, 0.36, cover * 1.5 - (1.0 - skin.x) * 0.84);
     float mound = saturate(0.3 + skin.y * 0.55 + grain * 0.34);
-    float3 color = _SeaFoamTint.rgb * (light * lerp(0.72, 1.06, mound) + sun * saturate(lerp(0.56, 0.98, mound) + bump)) + _SeaAmbient.rgb * (_SeaClock.z * mound * 1.4);
+    float3 color = _SeaFoamTint.rgb * (light * lerp(0.66, 1.1, mound) + sun * saturate(lerp(0.44, 1.04, mound) + bump * 1.3)) + _SeaAmbient.rgb * (_SeaClock.z * mound * 1.4);
+    color = color * 1.3 / (1.0 + color * 0.62);
     return float4(color, body);
 }
 
