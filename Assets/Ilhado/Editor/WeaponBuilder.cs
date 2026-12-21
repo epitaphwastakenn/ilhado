@@ -546,13 +546,13 @@ namespace Ilhado.EditorTools
             weapon.gatherWood = 3f;
             weapon.gatherStone = 0.5f;
             var axe = Melee(new ItemInfo("machado", "Machado", "Derruba árvores rapidinho. Também serve pra se defender.", Rarity.Common, new Vector2Int(2, 3), 120), ItemCategory.Tool, WeaponModels.Axe(), weapon);
-            Melee(new ItemInfo("machado_pedra", "Machado de Pedra", "Derruba árvores rapidinho. Também serve pra se defender.", Rarity.Common, new Vector2Int(2, 3), 120), ItemCategory.Tool, WeaponModels.StoneAxe(), axe);
+            Melee(new ItemInfo("machado_pedra", "Machado de Pedra", "Pedra lascada amarrada num cabo. Derruba árvores e ainda serve pra se defender.", Rarity.Common, new Vector2Int(2, 3), 120), ItemCategory.Tool, WeaponModels.StoneAxe(), axe);
 
             weapon = NewMelee(WeaponClass.Tool, 30f, 2.3f, 1.2f, 0.15f);
             weapon.gatherStone = 3f;
             weapon.gatherMetal = 1.5f;
             var pickaxe = Melee(new ItemInfo("picareta", "Picareta", "Quebra pedra e arranca sucata de metal das rochas.", Rarity.Common, new Vector2Int(2, 3), 140), ItemCategory.Tool, WeaponModels.Pickaxe(), weapon);
-            Melee(new ItemInfo("picareta_pedra", "Picareta de Pedra", "Quebra pedra e arranca sucata de metal das rochas.", Rarity.Common, new Vector2Int(2, 3), 140), ItemCategory.Tool, WeaponModels.StonePickaxe(), pickaxe);
+            Melee(new ItemInfo("picareta_pedra", "Picareta de Pedra", "Pedra lascada amarrada num cabo. Quebra pedra e arranca sucata de metal das rochas.", Rarity.Common, new Vector2Int(2, 3), 140), ItemCategory.Tool, WeaponModels.StonePickaxe(), pickaxe);
 
             weapon = NewMelee(WeaponClass.Tool, 20f, 2.2f, 1.6f, 0.06f);
             weapon.repairsStructures = true;
