@@ -426,6 +426,7 @@ namespace Ilhado
             pitchSmoothed = Mathf.Lerp(pitchSmoothed, Mathf.Clamp(inputPitch - tiltPitch, -80f, 80f), 1f - Mathf.Exp(-20f * dt));
             UpdateLanding(inputGrounded || swimming, dt);
             gaitAmount = Approach(gaitAmount, Mathf.Clamp01(speed / 1.1f) * (1f - slideBlend), 10f, dt);
+            UpdateIdle(dt);
             if (speed > 0.15f) moveDirection = Vector3.Slerp(moveDirection, planar / speed, 1f - Mathf.Exp(-12f * dt));
             gaitPhase = Mathf.Repeat(gaitPhase + speed * dt / Mathf.Max(0.2f, CurrentStride()), 1f);
 
@@ -447,6 +448,7 @@ namespace Ilhado
             float torsoRoll = -smoothedVelocity.x * 1.2f + hurtFlinch * hurtSide * 7f;
             torso.SetLocalPositionAndRotation(torsoRest, Quaternion.Euler(torsoPitch, torsoYaw, torsoRoll));
             PoseStanceBody(sway);
+            PoseIdleBody();
 
             if (head != null)
             {
@@ -455,6 +457,7 @@ namespace Ilhado
                 float headRoll = aimBlend * (holdStyle == HoldStyle.Rifle ? 7f : 0f) - hurtFlinch * hurtSide * 6f;
                 head.SetLocalPositionAndRotation(headRest, Quaternion.Euler(headPitch, idleLook - styleTwist * 0.9f, headRoll));
                 PoseStanceHead();
+                PoseIdleHead();
             }
 
             PoseArms(dt);
@@ -547,6 +550,7 @@ namespace Ilhado
             }
             if (holdStyle == HoldStyle.Carry && actionActive && Punching()) ApplyPunch(t, currentAction == AvatarAction.PunchLeft);
 
+            PoseIdleArms();
             PoseStanceArms();
             if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol))
             {
@@ -865,6 +869,7 @@ namespace Ilhado
             var bendHint = new Vector3(side * 0.12f, 0f, 1f);
             float footPitch = toe;
             PoseStanceLeg(side, phase, ref target, ref bendHint, ref footPitch);
+            PoseIdleLeg(side, ref target, ref footPitch);
             Vector3 bend = transform.TransformDirection(bendHint);
             SolveTwoBone(thigh, shin, transform.TransformPoint(target), bend, legLengths, true);
             if (foot != null) foot.rotation = transform.rotation * Quaternion.Euler(footPitch, 0f, 0f);
