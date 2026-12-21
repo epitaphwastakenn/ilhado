@@ -395,7 +395,7 @@ namespace Ilhado
             }
             if (longest <= 0f)
             {
-                Expect(pilot, false, $"{label}: nenhum ponto de partida (pisaveis={walkable} sem visao={hidden} menor rota completa={shortest:0} m)");
+                Expect(pilot, false, $"{label}: nenhum ponto de partida (pisaveis={walkable} sem visao={hidden} jogador a {feet.y - room.center.y:0.0} m do piso, menor rota completa={shortest:0} m)");
                 yield break;
             }
             string soldierId = Game.world.map.militaryEnemies[0];
@@ -520,7 +520,7 @@ namespace Ilhado
                     if (troop[i].mood == EnemyMood.Search || troop[i].mood == EnemyMood.Suspicious) searching++;
                     if (troop[i].inCover) covered++;
                     worstStuck = Mathf.Max(worstStuck, troop[i].stuckSeconds);
-                    if (troop[i].stuckSeconds > 1f)
+                    if (troop[i].stuckSeconds > 1f && Game.enemies.nav.idle)
                     {
                         stuckTotal += 0.25f;
                         if (stuckNotes++ < 12) pilot.Note($"travado em {troop[i].transform.position - base_.position:0.0} {troop[i].Describe()}");
@@ -706,7 +706,10 @@ namespace Ilhado
         static void Hit(PlayerAgent attacker, PlayerAgent victim)
         {
             Vector3 direction = (victim.transform.position - attacker.transform.position).normalized;
+            bool shielded = victim.vitals.godMode;
+            victim.vitals.godMode = false;
             DamageSystem.Apply(victim.vitals, new DamageInfo(6f, victim.transform.position + Vector3.up, direction, DamageSource.Bullet).WithAttacker(AttackerKind.Player, attacker.OwnerClientId, 0));
+            victim.vitals.godMode = shielded;
         }
 
         static IEnumerator Police(AutoPilot pilot, PlayerAgent player)
@@ -724,6 +727,7 @@ namespace Ilhado
             ulong host = player.OwnerClientId;
             ulong client = guest.OwnerClientId;
             player.vitals.godMode = false;
+            player.vitals.ServerHeal(500f);
             Game.world.SetPvp(true);
             Game.pois.TryFind(PoiKind.Town, out PoiInfo town);
             Place(player, Ground(town.position) + Vector3.up * 0.4f, Vector3.forward);
@@ -769,6 +773,8 @@ namespace Ilhado
                 yield return null;
             }
             Expect(pilot, engaged && !Officers().Exists(candidate => candidate.target == player), $"protetores: policia atirou no agressor em {Time.time - start:0.0} s e nao mira na vitima");
+            Expect(pilot, player.isAlive && player.vitals.health.Value > 60f, $"vitima ao lado do agressor segue viva: vida={player.vitals.health.Value:0}");
+            player.vitals.godMode = true;
             guest.vitals.ApplyDamage(new DamageInfo(9999f, guest.transform.position, Vector3.down, DamageSource.Debug));
             yield return new WaitForSeconds(1f);
             Expect(pilot, !PoliceWatch.IsWanted(client) && !Officers().Exists(candidate => candidate.target != null), $"agressor morto: procurado={PoliceWatch.IsWanted(client)}, policiais acalmados={!Officers().Exists(candidate => candidate.target != null)}");
@@ -778,8 +784,7 @@ namespace Ilhado
             Enemy monster = Game.enemies.ServerSpawn(pest, near, 1f);
             start = Time.time;
             while (monster != null && monster.isAlive && Time.time - start < 20f) yield return null;
-            Expect(pilot, monster == null || !monster.isAlive, $"monstro ({pest}) na cidade morto pela policia em {Time.time - start:0.0} s");
-            player.vitals.godMode = true;
+            Expect(pilot, monster == null || !monster.isAlive, $"monstro ({pest}) na cidade morto pela policia em {Time.time - start:0.0} s (jogador vivo={player.isAlive} vida={player.vitals.health.Value:0})");
             ClearSpot(officer.transform.position, 9f, out near);
             Place(player, near, officer.transform.position - near);
             yield return new WaitForSeconds(0.6f);

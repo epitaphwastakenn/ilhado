@@ -284,14 +284,17 @@ namespace Ilhado
         {
             Vector3 eye = position + Vector3.up * Mathf.Min(1.2f, muzzleOffset.y);
             Vector3 toward = PreyChest() - eye;
-            int count = Physics.RaycastNonAlloc(eye, toward.normalized, lineHits, Mathf.Min(distance, toward.magnitude), Layers.enemyMask, QueryTriggerInteraction.Ignore);
+            int count = Physics.RaycastNonAlloc(eye, toward.normalized, lineHits, Mathf.Min(distance, toward.magnitude), isPolice ? Layers.enemyMask | Layers.playerMask : Layers.enemyMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
+                if (isPolice && Innocent(lineHits[i].collider.GetComponentInParent<PlayerAgent>())) return true;
                 Enemy other = lineHits[i].collider.GetComponentInParent<Enemy>();
                 if (other != null && other != this && other != foe && other.isAlive && other.isPolice == isPolice) return true;
             }
             return false;
         }
+
+        bool Innocent(PlayerAgent player) => player != null && player != target && player.isAlive && !PoliceWatch.IsWanted(player.OwnerClientId);
 
         Vector3 MuzzleAt(Vector3 position, Vector3 direction) => position + Quaternion.LookRotation(direction) * muzzleOffset;
 
@@ -317,7 +320,7 @@ namespace Ilhado
         bool FireShot(Vector3 position, Vector3 direction)
         {
             ProjectileSystem projectiles = Game.projectiles;
-            if (projectiles == null || !engaged || !FindAim(position, direction, out Vector3 aim)) return false;
+            if (projectiles == null || !engaged || !FindAim(position, direction, out Vector3 aim) || isPolice && AllyInLine(position, 60f)) return false;
             Vector3 muzzle = MuzzleAt(position, direction);
             float flight = Vector3.Distance(muzzle, aim) / Mathf.Max(20f, projectileSpeed);
             Vector3 forward = (aim + Vector3.up * (0.5f * bulletGravity * flight * flight) - muzzle).normalized;

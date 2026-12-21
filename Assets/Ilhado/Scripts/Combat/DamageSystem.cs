@@ -133,7 +133,7 @@ namespace Ilhado
             switch (kind)
             {
                 case DamageTargetKind.Player:
-                    if (!fromPlayer) return true;
+                    if (!fromPlayer) return info.attackerKind != AttackerKind.Enemy || !PoliceWatch.Spares(info, victim);
                     if (attacker == null) return false;
                     if (attacker == victim) return area;
                     return PlayersHostile(attacker, victim);

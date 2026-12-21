@@ -47,6 +47,13 @@ namespace Ilhado
             return false;
         }
 
+        public static bool Spares(DamageInfo info, PlayerAgent victim)
+        {
+            if (victim == null || IsWanted(victim.OwnerClientId)) return false;
+            Enemy officer = Enemy.FromAttacker(info);
+            return officer != null && officer.isPolice;
+        }
+
         public static void MarkSeen(ulong clientId)
         {
             for (int i = 0; i < wanted.Count; i++)

@@ -168,7 +168,7 @@ namespace Ilhado
             body.settings.agentHeight = height;
             body.settings.agentClimb = climb;
             body.settings.agentSlope = 48f;
-            body.settings.minRegionArea = 1f;
+            body.settings.minRegionArea = 2.6f;
             body.settings.overrideVoxelSize = true;
             body.settings.voxelSize = voxel;
             body.settings.overrideTileSize = true;
@@ -522,7 +522,8 @@ namespace Ilhado
             worstQuery = Mathf.Max(worstQuery, (float)watch.Elapsed.TotalMilliseconds);
             if (count == 0 || path.status == NavMeshPathStatus.PathInvalid) return NavRoute.None;
             if (path.status == NavMeshPathStatus.PathPartial) return NavRoute.Partial;
-            return Vector3.Distance(end.position, to) < 2.6f ? NavRoute.Complete : NavRoute.Partial;
+            Vector3 miss = end.position - to;
+            return Mathf.Abs(miss.y) < 2.2f && miss.x * miss.x + miss.z * miss.z < 1.2f * 1.2f ? NavRoute.Complete : NavRoute.Partial;
         }
     }
 }
