@@ -204,18 +204,13 @@ namespace Ilhado
             IgnitePieces(position, radius, attacker, small ? 0.25f : 0.6f);
         }
 
+        static bool Sheltered(Vector3 position) => Game.pois != null && Game.pois.IsSafeZone(position);
+
         static float Flat(Vector3 offset) => Mathf.Sqrt(offset.x * offset.x + offset.z * offset.z);
 
-        bool TryGround(
-            Vector3 position,
-            float radius,
-            int generation,
-            Outbreak outbreak,
-            float now,
-            bool forced
-        )
+        bool TryGround(Vector3 position, float radius, int generation, Outbreak outbreak, float now, bool forced)
         {
-            if (outbreak.grounds >= outbreakGrounds || grounds.Count >= maxGrounds || FlamingGrounds(now) >= maxFlamingGrounds) return false;
+            if (outbreak.grounds >= outbreakGrounds || grounds.Count >= maxGrounds || Sheltered(position) || FlamingGrounds(now) >= maxFlamingGrounds) return false;
             TerrainGenerator terrain = Game.terrain;
             FuelKind fuel = terrain.FuelAt(position.x, position.z);
             if (fuel == FuelKind.None) return false;
@@ -251,7 +246,7 @@ namespace Ilhado
 
         bool TryTree(BurnPlant plant, int generation, Outbreak outbreak, float now)
         {
-            if (plant.node == null || outbreak.trees >= outbreakTrees || trees.Count >= maxTrees || BurningTrees(now) >= maxBurningTrees) return false;
+            if (plant.node == null || outbreak.trees >= outbreakTrees || trees.Count >= maxTrees || Sheltered(plant.position) || BurningTrees(now) >= maxBurningTrees) return false;
             int id = plant.node.nodeId;
             for (int i = 0; i < trees.Count; i++)
             {

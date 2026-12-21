@@ -36,6 +36,7 @@ namespace Ilhado
         public AudioSource[] voices = new AudioSource[0];
         public float flameReach = 130f;
         public float smokeReach = 420f;
+        public float hazeReach = 34f;
         public Color lightColor = new Color(1f, 0.56f, 0.22f, 1f);
 
         readonly List<Glow> glows = new List<Glow>(64);
@@ -47,6 +48,7 @@ namespace Ilhado
         Vector3 eye;
         Vector3 wind;
         float lampTimer;
+        float ease = 1f;
 
         public int flameCount => tall != null && wide != null ? tall.particleCount + wide.particleCount : 0;
         public int smokeCount => smoke != null ? smoke.particleCount : 0;
@@ -108,6 +110,8 @@ namespace Ilhado
             float now = system.clock;
             wind = FireWind.At(now);
             eye = EyePosition();
+            float frame = Time.smoothDeltaTime;
+            ease = Mathf.MoveTowards(ease, frame > 0.022f ? 0.45f : frame < 0.0165f ? 1f : ease, dt * 0.35f);
             glows.Clear();
             UpdateGround(now);
             EmitGrounds(now, dt);
@@ -136,7 +140,7 @@ namespace Ilhado
             return Random.value < expected - whole ? whole + 1 : whole;
         }
 
-        static float Detail(float distance, float reach) => distance > reach ? 0f : Mathf.Clamp01(1.15f - distance / (reach * 0.75f)) * 0.8f + 0.2f;
+        float Detail(float distance, float reach) => distance > reach ? 0f : (Mathf.Clamp01(1.15f - distance / (reach * 0.75f)) * 0.8f + 0.2f) * ease;
 
         void Flame(Vector3 position, float width, float life, bool low, float push)
         {
@@ -153,6 +157,13 @@ namespace Ilhado
             emit.rotation = Random.Range(0f, 360f);
             emit.startColor = new Color(shade, shade * 0.97f, shade * 0.94f, 1f);
             smoke.Emit(emit, 1);
+        }
+
+        void Haze(Vector3 position, float size)
+        {
+            var emit = new ParticleSystem.EmitParams { position = position, startLifetime = Random.Range(1.1f, 1.7f), startSize = size, applyShapeToPosition = false };
+            emit.velocity = new Vector3(wind.x * 0.3f, Random.Range(0.6f, 1.2f), wind.z * 0.3f);
+            haze.Emit(emit, 1);
         }
 
         void Ember(Vector3 position, float rise)
@@ -188,14 +199,7 @@ namespace Ilhado
             }
         }
 
-        void EmitGroundFire(
-            Vector3 center,
-            float radius,
-            float strength,
-            float distance,
-            float progress,
-            float dt
-        )
+        void EmitGroundFire(Vector3 center, float radius, float strength, float distance, float progress, float dt)
         {
             TerrainGenerator terrain = Game.terrain;
             float detail = Detail(distance, flameReach);
@@ -215,10 +219,11 @@ namespace Ilhado
                     float width = (low ? Random.Range(0.95f, 1.65f) : Random.Range(0.7f, 1.3f)) * (0.5f + strength * 0.5f) * (0.75f + radius * 0.2f) * grow;
                     Flame(new Vector3(x, y - 0.06f, z), width, Random.Range(0.8f, 1.5f), low, Random.Range(0.05f, 0.35f));
                 }
+                if (distance < hazeReach && Count(0.5f * strength * dt) > 0) Haze(center + Vector3.up * (1.4f + radius * 0.3f), 1.6f + radius);
                 int sparks = Count(1.5f * strength * detail * dt);
                 for (int k = 0; k < sparks; k++) Ember(center + Random.insideUnitSphere * radius * 0.7f + Vector3.up * 0.5f, Random.Range(0.8f, 2.2f));
             }
-            int puffs = Count(0.6f * strength * Mathf.Lerp(1f, 0.5f, distance / smokeReach) * dt);
+            int puffs = Count(0.6f * strength * ease * Mathf.Lerp(1f, 0.5f, distance / smokeReach) * dt);
             for (int k = 0; k < puffs; k++) Smoke(center + new Vector3(Random.Range(-0.5f, 0.5f) * radius, 1.5f, Random.Range(-0.5f, 0.5f) * radius), Random.Range(1.6f, 2.8f), Random.Range(4f, 7f), Random.Range(0.9f, 1.8f), Random.Range(0.3f, 0.46f));
         }
 
@@ -296,13 +301,14 @@ namespace Ilhado
                     float width = crown ? Mathf.Lerp(0.9f, 2.7f, big) * (Random.value < 0.4f ? Random.Range(0.4f, 0.65f) : Random.Range(0.75f, 1.25f)) : Mathf.Lerp(0.55f, 1.25f, big) * Random.Range(0.75f, 1.2f);
                     Flame(spot - Vector3.up * (width * 0.22f), width * (0.55f + 0.45f * strength) * grow, Random.Range(0.75f, 1.4f), crown && Random.value < 0.3f, Random.Range(0.3f, 1.3f));
                 }
+                if (distance < hazeReach && Count(1.1f * strength * dt) > 0) Haze(Spot(plant, 0.3f, 1f) + Vector3.up * (1f + big * 2f), 2f + big * 3f);
                 int sparks = Count((5f + body * 2.2f) * strength * detail * dt);
                 for (int k = 0; k < sparks; k++) Ember(Spot(plant, 0.1f, 1f), Random.Range(1.2f, 3.8f));
                 int leaves = bush ? 0 : Count(2.4f * crownShare * strength * detail * body * dt);
                 for (int k = 0; k < leaves; k++) Falling(Spot(plant, 0.2f, 1f));
             }
             float size = Mathf.Lerp(1.5f, 4.6f, big);
-            int puffs = Count((bush ? 1f : 2.4f + big * 1.3f) * strength * Mathf.Lerp(1f, 0.55f, distance / smokeReach) * dt);
+            int puffs = Count((bush ? 1f : 2.4f + big * 1.3f) * strength * ease * Mathf.Lerp(1f, 0.55f, distance / smokeReach) * dt);
             for (int k = 0; k < puffs; k++)
             {
                 Vector3 spot = Spot(plant, bush ? 0.4f : Mathf.Lerp(0.05f, 0.45f, crownShare), 1f) + Vector3.up * (size * 0.35f);

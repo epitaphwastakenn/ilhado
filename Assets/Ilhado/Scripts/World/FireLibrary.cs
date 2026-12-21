@@ -17,7 +17,6 @@ namespace Ilhado
         public GameObject blastWater;
         public GameObject scorch;
         public GameObject emitters;
-        public GameObject fireLight;
         public GameObject charredTree;
         public GameObject groundTile;
         public Material treeBurn;

@@ -241,7 +241,16 @@ namespace Ilhado.EditorTools
             return a + (c - a) * fz;
         }
 
-        void Trace(int x, int y, int z, int i, float dt, out float px, out float py, out float pz)
+        void Trace(
+            int x,
+            int y,
+            int z,
+            int i,
+            float dt,
+            out float px,
+            out float py,
+            out float pz
+        )
         {
             float half = dt * 0.5f;
             float mx = x - velocityX[i] * half;
@@ -253,7 +262,15 @@ namespace Ilhado.EditorTools
             pz = z - Mix(velocityZ, cell, fx, fy, fz) * dt;
         }
 
-        void Locate(float x, float y, float z, out int cell, out float fx, out float fy, out float fz)
+        void Locate(
+            float x,
+            float y,
+            float z,
+            out int cell,
+            out float fx,
+            out float fy,
+            out float fz
+        )
         {
             x = x < 0f ? 0f : x > nx - 1.001f ? nx - 1.001f : x;
             y = y < 0f ? 0f : y > ny - 1.001f ? ny - 1.001f : y;
