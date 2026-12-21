@@ -241,6 +241,7 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.3f);
                 Enemy listener = Sentry("mumia", site, -ahead);
                 yield return new WaitForSeconds(0.6f);
+                Place(player, Ground(site + ahead * 38f), side);
                 Vector3 shot = Ground(site + ahead * distance) + Vector3.up * 1.4f;
                 Game.enemies.ReportShot(shot, AttackerKind.Player, 9999);
                 yield return new WaitForSeconds(0.4f);
@@ -327,7 +328,7 @@ namespace Ilhado
 
         static IEnumerator WaitNav(Vector3 position)
         {
-            float limit = Time.time + 12f;
+            float limit = Time.time + 25f;
             while (Time.time < limit && !(Game.enemies.nav.Ready(position, false) && Game.enemies.nav.idle)) yield return null;
         }
 
@@ -368,12 +369,17 @@ namespace Ilhado
             Vector3 feet = player.transform.position;
             Vector3 outside = Vector3.zero;
             float longest = 0f;
+            int walkable = 0;
+            int hidden = 0;
+            float shortest = 999f;
             for (int i = 0; i < 24; i++)
             {
                 Vector3 candidate = feet + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (i % 2 == 0 ? 11f : 14f);
                 if (!nav.Sample(Ground(candidate), 1.2f, false, out candidate)) continue;
                 if (Mathf.Abs(candidate.y - Game.terrain.GetHeight(candidate.x, candidate.z)) > 0.5f) continue;
+                walkable++;
                 if (!Physics.Linecast(candidate + Vector3.up * 1.4f, feet + Vector3.up * 1.2f, sightMask, QueryTriggerInteraction.Ignore)) continue;
+                hidden++;
                 NavRoute route = nav.FindRoute(candidate, feet, false, corners, out int count);
                 while (route == NavRoute.Busy)
                 {
@@ -382,13 +388,14 @@ namespace Ilhado
                 }
                 float length = 0f;
                 for (int c = 1; c < count; c++) length += Vector3.Distance(corners[c - 1], corners[c]);
+                if (route == NavRoute.Complete) shortest = Mathf.Min(shortest, length);
                 if (route != NavRoute.Complete || length <= longest || length > 48f) continue;
                 longest = length;
                 outside = candidate;
             }
             if (longest <= 0f)
             {
-                Expect(pilot, false, label + ": nenhuma rota completa ate a sala");
+                Expect(pilot, false, $"{label}: nenhum ponto de partida (pisaveis={walkable} sem visao={hidden} menor rota completa={shortest:0} m)");
                 yield break;
             }
             string soldierId = Game.world.map.militaryEnemies[0];
@@ -502,6 +509,7 @@ namespace Ilhado
             int covered = 0;
             float worstStuck = 0f;
             float stuckTotal = 0f;
+            int stuckNotes = 0;
             yield return Wander(player, base_.position, 24f, 60f, () =>
             {
                 for (int i = 0; i < troop.Count; i++)
@@ -512,7 +520,11 @@ namespace Ilhado
                     if (troop[i].mood == EnemyMood.Search || troop[i].mood == EnemyMood.Suspicious) searching++;
                     if (troop[i].inCover) covered++;
                     worstStuck = Mathf.Max(worstStuck, troop[i].stuckSeconds);
-                    if (troop[i].stuckSeconds > 1f) stuckTotal += 0.25f;
+                    if (troop[i].stuckSeconds > 1f)
+                    {
+                        stuckTotal += 0.25f;
+                        if (stuckNotes++ < 12) pilot.Note($"travado em {troop[i].transform.position - base_.position:0.0} {troop[i].Describe()}");
+                    }
                     for (int k = i + 1; k < troop.Count; k++)
                     {
                         if (troop[k] != null && troop[k].isAlive && (troop[k].transform.position - troop[i].transform.position).sqrMagnitude < 1f) stacked++;
@@ -535,8 +547,9 @@ namespace Ilhado
             yield return WaitNav(base_.position);
             string[] pool = { Game.world.map.militaryEnemies[0], Game.world.map.campEnemies[0], Game.world.map.campEnemies[1], Game.world.map.campEnemies[2] };
             int guard = 0;
-            while (Awake() < 45 && guard++ < 90)
+            while (Awake() < 45 && guard++ < 400)
             {
+                yield return null;
                 Vector2 offset = Random.insideUnitCircle * 34f;
                 if (Game.enemies.nav.Sample(Ground(base_.position + new Vector3(offset.x, 0f, offset.y)), 3f, false, out Vector3 point)) Game.enemies.ServerSpawn(pool[guard % pool.Length], point, 40f);
             }

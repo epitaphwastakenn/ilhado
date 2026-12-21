@@ -86,6 +86,12 @@ namespace Ilhado
             return height < 1.9f && offset.sqrMagnitude < reach * reach;
         }
 
+        public string Describe()
+        {
+            string corner = cornerIndex < cornerCount && corners != null ? (corners[cornerIndex] - transform.position).ToString("0.0") : "fim";
+            return $"humor={mood} posto={spotKind} rota={route} navegando={navigating} canto={corner} pausa={routePause:0.0} parede={wallAhead} porta={doorAhead} vel={planarVelocity.magnitude:0.0}";
+        }
+
         static Vector3 Grounded(Vector3 point)
         {
             if (Game.terrain != null) point.y = Game.terrain.GetHeight(point.x, point.z);

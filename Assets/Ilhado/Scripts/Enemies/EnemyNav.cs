@@ -448,8 +448,7 @@ namespace Ilhado
                 List<NavMeshBuildSource> sources = active[i].sources;
                 for (int k = 0; k < sources.Count; k++)
                 {
-                    Component component = sources[k].component;
-                    if (component is null || seen.Add(component)) merged.Add(sources[k]);
+                    if (sources[k].shape != NavMeshBuildSourceShape.Mesh || seen.Add(sources[k].component)) merged.Add(sources[k]);
                 }
             }
         }

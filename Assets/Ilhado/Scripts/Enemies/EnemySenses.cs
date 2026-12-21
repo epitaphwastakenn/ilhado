@@ -56,7 +56,7 @@ namespace Ilhado
         {
             Vector3 position = transform.position;
             float now = Time.time;
-            float elapsed = Mathf.Clamp(now - lastThink, 0f, 1f);
+            float elapsed = lastThink > 0f ? Mathf.Clamp(now - lastThink, 0f, 0.6f) : thinkInterval;
             lastThink = now;
             if (hunted != null && (!hunted.IsSpawned || !hunted.isAlive)) hunted = null;
             if (target != null && (!target.IsSpawned || !target.isAlive || IsSafe(target.transform.position))) LoseTarget();
