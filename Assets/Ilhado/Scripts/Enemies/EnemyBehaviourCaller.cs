@@ -79,7 +79,7 @@ namespace Ilhado
                 side = Random.value < 0.5f ? -1f : 1f;
             }
             enemy.Face(toward);
-            if (!sees && distance > keepRange) return false;
+            if (!sees && distance > 5f) return false;
             Vector3 keep = distance < keepRange ? -toward : distance > keepRange * 1.5f ? toward : Vector3.zero;
             Vector3 across = new Vector3(toward.z, 0f, -toward.x) * side;
             desired = (keep + across * 0.5f).normalized * enemy.moveSpeed * (distance < keepRange ? 1f : 0.55f);

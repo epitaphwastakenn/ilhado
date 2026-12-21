@@ -16,7 +16,7 @@ namespace Ilhado
         public float climbSpeed = 7f;
         public float screechTime = 0.75f;
         public float dazeTime = 1.6f;
-        public float hitRange = 1.25f;
+        public float hitRange = 1.6f;
         public Vector2 divePause = new Vector2(2.6f, 5f);
 
         Vector3 velocity;
@@ -81,7 +81,7 @@ namespace Ilhado
                     agility = 24f;
                     enemy.Face(diveDirection);
                     TryStrike(position);
-                    if (phaseClock > 1.6f || position.y < SurfaceAt(position) + 0.7f) Enter(climbing);
+                    if (phaseClock > 1.6f || position.y < SurfaceAt(position) + 0.45f) Enter(climbing);
                     break;
                 case climbing:
                     wanted = Flat(diveDirection) * (climbSpeed * 0.9f) + Vector3.up * climbSpeed;
@@ -185,7 +185,7 @@ namespace Ilhado
                 Enter(circling);
                 return;
             }
-            Vector3 aim = target.transform.position + Vector3.up * 1f + Vector3.ClampMagnitude(PlayerVelocity(target) * 0.3f, 2.2f);
+            Vector3 aim = target.transform.position + Vector3.up * 0.6f + Vector3.ClampMagnitude(PlayerVelocity(target) * 0.3f, 2.2f);
             diveDirection = (aim - position).normalized;
             struck = false;
             Enter(diving);

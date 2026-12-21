@@ -96,11 +96,14 @@ namespace Ilhado
                 }
                 if (score >= bestScore) continue;
                 if (Physics.CheckSphere(spot + Vector3.up * (clear * 0.6f + 0.8f), clear * 0.6f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) continue;
+                if (Hidden(spot, 0.5f) || Hidden(spot, 1.3f)) continue;
                 bestScore = score;
                 best = spot;
             }
             return best;
         }
+
+        static bool Hidden(Vector3 spot, float height) => Physics.Linecast(spot + Vector3.up * height, Ground(spot + Vector3.forward * 17f) + Vector3.up * height, Layers.worldMask | Layers.structureMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
 
         static void SetClock(bool night, float phase, int day)
         {
@@ -196,7 +199,7 @@ namespace Ilhado
         {
             if (enemy == null) return;
             if (enemy.special is EnemyBehaviourMimic mimic) mimic.phase.Value = 2;
-            if (enemy.special is EnemyBehaviourSpectre spectre) spectre.solidRange = 200f;
+            if (enemy.special is EnemyBehaviourSpectre spectre) spectre.fadeRange = 2f * (spectre.solidRange = 200f);
         }
 
         static IEnumerator Until(System.Func<bool> done, float limit)

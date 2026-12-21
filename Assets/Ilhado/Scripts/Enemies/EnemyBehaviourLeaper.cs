@@ -249,7 +249,7 @@ namespace Ilhado
                     break;
                 case dazed:
                     tilt = Quaternion.Euler(0f, 0f, 178f * Mathf.Clamp01(1f - (phaseAge - dazeTime * 0.45f) / 0.35f));
-                    offset = Vector3.up * (0.3f * Mathf.Clamp01(1f - (phaseAge - dazeTime * 0.45f) / 0.35f));
+                    offset = Vector3.up * (0.75f * Mathf.Clamp01(1f - (phaseAge - dazeTime * 0.45f) / 0.35f));
                     break;
             }
             if (!pinned)
