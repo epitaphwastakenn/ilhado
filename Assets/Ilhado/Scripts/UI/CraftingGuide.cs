@@ -1,0 +1,335 @@
+using System.Collections.Generic;
+using System.Text;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public enum CraftingCategory
+    {
+        All,
+        Weapons,
+        Tools,
+        Building,
+        Storage,
+        Medicine,
+        Clothing,
+        Food,
+        Explosives,
+        Materials
+    }
+
+    [NoAutoStaticsCleanup]
+    public static class CraftingGuide
+    {
+        public const int categoryCount = 10;
+        const float worthyShare = 0.05f;
+
+        static Sprite cachedArrow;
+
+        public static Sprite arrowSprite
+        {
+            get
+            {
+                if (cachedArrow == null) cachedArrow = CreateArrow();
+                return cachedArrow;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            cachedArrow = null;
+        }
+
+        public static string NameOf(CraftingCategory category)
+        {
+            switch (category)
+            {
+                case CraftingCategory.Weapons: return "Armas e munição";
+                case CraftingCategory.Tools: return "Ferramentas";
+                case CraftingCategory.Building: return "Construção";
+                case CraftingCategory.Storage: return "Armazenamento";
+                case CraftingCategory.Medicine: return "Medicina";
+                case CraftingCategory.Clothing: return "Roupas e mochilas";
+                case CraftingCategory.Food: return "Comida";
+                case CraftingCategory.Explosives: return "Explosivos";
+                case CraftingCategory.Materials: return "Materiais";
+                default: return "Tudo";
+            }
+        }
+
+        public static string IconItemOf(CraftingCategory category)
+        {
+            switch (category)
+            {
+                case CraftingCategory.Weapons: return "municao_9mm";
+                case CraftingCategory.Tools: return "picareta";
+                case CraftingCategory.Building: return "bancada";
+                case CraftingCategory.Storage: return "caixa_madeira";
+                case CraftingCategory.Medicine: return "bandagem";
+                case CraftingCategory.Clothing: return "mochila_pequena";
+                case CraftingCategory.Food: return "carne_assada";
+                case CraftingCategory.Explosives: return "granada";
+                case CraftingCategory.Materials: return "corda";
+                default: return "martelo";
+            }
+        }
+
+        public static CraftingCategory CategoryOf(CraftingRecipe recipe)
+        {
+            if (StorageOf(recipe.result) != null) return CraftingCategory.Storage;
+            switch (recipe.category)
+            {
+                case "Armas":
+                case "Munição": return CraftingCategory.Weapons;
+                case "Ferramentas": return CraftingCategory.Tools;
+                case "Construção": return CraftingCategory.Building;
+                case "Armazenamento": return CraftingCategory.Storage;
+                case "Médico":
+                case "Medicina": return CraftingCategory.Medicine;
+                case "Roupas": return CraftingCategory.Clothing;
+                case "Comida": return CraftingCategory.Food;
+                case "Explosivos": return CraftingCategory.Explosives;
+                case "Materiais": return CraftingCategory.Materials;
+            }
+            switch (recipe.result.category)
+            {
+                case ItemCategory.Weapon:
+                case ItemCategory.Ammo:
+                case ItemCategory.Melee:
+                case ItemCategory.Mod: return CraftingCategory.Weapons;
+                case ItemCategory.Tool: return CraftingCategory.Tools;
+                case ItemCategory.Placeable: return CraftingCategory.Building;
+                case ItemCategory.Medical: return CraftingCategory.Medicine;
+                case ItemCategory.Clothing: return CraftingCategory.Clothing;
+                case ItemCategory.Food:
+                case ItemCategory.Drink: return CraftingCategory.Food;
+                case ItemCategory.Explosive: return CraftingCategory.Explosives;
+                default: return CraftingCategory.Materials;
+            }
+        }
+
+        public static BuildPiece PieceOf(ItemDefinition item)
+        {
+            BuildCatalog catalog = Game.data != null ? Game.data.buildCatalog : null;
+            return catalog != null && item != null ? catalog.Get(catalog.IndexOfItem(item)) : null;
+        }
+
+        public static StorageBox StorageOf(ItemDefinition item)
+        {
+            BuildPiece piece = PieceOf(item);
+            return piece != null && piece.prefab != null ? piece.prefab.GetComponent<StorageBox>() : null;
+        }
+
+        public static Material MaterialOf(ItemDefinition item)
+        {
+            if (item == null || item.material != null || Game.items == null) return item != null ? item.material : null;
+            ItemDefinition plain = Game.items.Find("madeira");
+            return plain != null ? plain.material : null;
+        }
+
+        public static void Tilt(RectTransform picture, ItemDefinition item, float grow)
+        {
+            if (picture == null || item == null || item.weapon == null || item.icon == null || item.icon.rect.width > item.icon.rect.height * 0.7f) return;
+            picture.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            picture.localScale = Vector3.one * grow;
+        }
+
+        public static string StationShort(CraftingStationKind station)
+        {
+            switch (station)
+            {
+                case CraftingStationKind.Bench: return "Bancada";
+                case CraftingStationKind.WeaponBench: return "B. de Armas";
+                case CraftingStationKind.Anvil: return "Bigorna";
+                case CraftingStationKind.Campfire: return "Fogueira";
+                default: return "À mão";
+            }
+        }
+
+        public static string OnStation(CraftingStationKind station) => station == CraftingStationKind.Hand ? "à mão" : "na " + CraftingStation.NameOf(station);
+
+        public static ItemDefinition StationItem(CraftingStationKind station)
+        {
+            string id = CraftingStation.ItemIdOf(station);
+            return id != null && Game.items != null ? Game.items.Find(id) : null;
+        }
+
+        public static string Normalize(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            var builder = new StringBuilder(text.Length);
+            foreach (char c in text.Trim().ToLowerInvariant()) builder.Append(Plain(c));
+            return builder.ToString();
+        }
+
+        static char Plain(char c)
+        {
+            switch (c)
+            {
+                case 'á':
+                case 'à':
+                case 'â':
+                case 'ã':
+                case 'ä': return 'a';
+                case 'é':
+                case 'è':
+                case 'ê':
+                case 'ë': return 'e';
+                case 'í':
+                case 'ì':
+                case 'î':
+                case 'ï': return 'i';
+                case 'ó':
+                case 'ò':
+                case 'ô':
+                case 'õ':
+                case 'ö': return 'o';
+                case 'ú':
+                case 'ù':
+                case 'û':
+                case 'ü': return 'u';
+                case 'ç': return 'c';
+                case 'ñ': return 'n';
+                default: return c;
+            }
+        }
+
+        public static int RecipeFor(ItemDefinition item)
+        {
+            CraftingDatabase crafting = Game.data != null ? Game.data.crafting : null;
+            if (crafting == null || item == null) return -1;
+            for (int i = 0; i < crafting.count; i++)
+            {
+                CraftingRecipe recipe = crafting.Get(i);
+                if (recipe != null && recipe.result == item) return i;
+            }
+            return -1;
+        }
+
+        public static string Sources(ItemDefinition item)
+        {
+            if (item == null) return "";
+            var parts = new List<string>();
+            string gathered = Gathered(item.id);
+            if (gathered != null) parts.Add(gathered);
+            int recipe = RecipeFor(item);
+            if (recipe >= 0) parts.Add("Fabrique " + OnStation(Game.data.crafting.Get(recipe).station));
+            string places = LootPlaces(item);
+            if (places != null) parts.Add(places);
+            if (SoldHere(item)) parts.Add("Comerciante");
+            return parts.Count > 0 ? string.Join(" · ", parts) : "Saque pelo mapa";
+        }
+
+        static string Gathered(string id)
+        {
+            switch (id)
+            {
+                case "madeira": return "Derrube árvores";
+                case "pedra": return "Quebre pedras";
+                case "metal": return "Minério, com picareta";
+                default: return null;
+            }
+        }
+
+        static bool SoldHere(ItemDefinition item)
+        {
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            ShopCatalog shop = map != null && Game.data != null ? Game.data.FindShop(map.shopId) : null;
+            return shop != null && shop.Buys(item);
+        }
+
+        static string LootPlaces(ItemDefinition item)
+        {
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            if (map == null || Game.data == null) return null;
+            LootTag first = LootTag.General;
+            LootTag second = LootTag.General;
+            float firstShare = 0f;
+            float secondShare = 0f;
+            for (LootTag tag = LootTag.Kitchen; tag <= LootTag.Outdoor; tag++)
+            {
+                if (tag == LootTag.Church || tag == LootTag.Outdoor) continue;
+                float share = ShareIn(Game.data.FindLoot(GroundLoot.TableId(map.id, tag)), item);
+                if (share > firstShare)
+                {
+                    second = first;
+                    secondShare = firstShare;
+                    first = tag;
+                    firstShare = share;
+                }
+                else if (share > secondShare)
+                {
+                    second = tag;
+                    secondShare = share;
+                }
+            }
+            if (firstShare <= 0f) return null;
+            string text = secondShare >= worthyShare ? PlaceName(first) + " e " + PlaceName(second) : PlaceName(first);
+            return char.ToUpperInvariant(text[0]) + text.Substring(1);
+        }
+
+        static float ShareIn(LootTable table, ItemDefinition item)
+        {
+            if (table == null || table.entries == null) return 0f;
+            float total = 0f;
+            float found = 0f;
+            foreach (LootEntry entry in table.entries)
+            {
+                if (entry == null) continue;
+                total += entry.weight;
+                if (entry.item == item) found += entry.weight;
+            }
+            return total > 0f ? found / total : 0f;
+        }
+
+        static string PlaceName(LootTag tag)
+        {
+            switch (tag)
+            {
+                case LootTag.Kitchen: return "cozinhas";
+                case LootTag.Bedroom: return "quartos";
+                case LootTag.Living: return "salas";
+                case LootTag.Bathroom: return "banheiros";
+                case LootTag.Pharmacy: return "farmácias";
+                case LootTag.Market: return "mercados";
+                case LootTag.Clothing: return "lojas de roupa";
+                case LootTag.Police: return "delegacias";
+                case LootTag.Military: return "bases militares";
+                case LootTag.Hunting: return "cabanas de caça";
+                case LootTag.Tools: return "galpões";
+                case LootTag.Garage: return "garagens";
+                case LootTag.Office: return "escritórios";
+                case LootTag.Farm: return "fazendas";
+                case LootTag.Fishing: return "vilas de pesca";
+                case LootTag.Bar: return "bares";
+                case LootTag.Camp: return "acampamentos";
+                default: return "casas";
+            }
+        }
+
+        static Sprite CreateArrow()
+        {
+            const int width = 64;
+            const int height = 48;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.name = "CraftingArrow";
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float off = Mathf.Abs(y + 0.5f - height * 0.5f);
+                    float shaft = Mathf.Min(7f - off, Mathf.Min(x - 2f, 40f - x));
+                    float head = Mathf.Min((62f - x) * 0.72f - off, x - 34f);
+                    pixels[y * width + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(Mathf.Max(shaft, head) + 0.5f) * 255f));
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+        }
+    }
+}
