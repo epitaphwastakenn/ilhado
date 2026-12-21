@@ -1,0 +1,201 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [NoAutoStaticsCleanup]
+    public static class AutoPilot5U
+    {
+        static int passed;
+        static int failed;
+        static readonly Collider[] overlaps = new Collider[64];
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            passed = 0;
+            failed = 0;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register()
+        {
+            AutoPilot.RegisterMode("mundoAntigo", (pilot, player, t) => Begin(pilot, t, () => RunOldWorld(pilot, player)));
+        }
+
+        static void Begin(AutoPilot pilot, float t, System.Func<IEnumerator> routine)
+        {
+            if (t > 2f && pilot.Once("uStart")) pilot.StartCoroutine(routine());
+        }
+
+        static void Check(AutoPilot pilot, bool ok, string text)
+        {
+            if (ok) passed++;
+            else failed++;
+            pilot.Note((ok ? "OK    " : "FALHA ") + text);
+        }
+
+        static IEnumerator RunOldWorld(AutoPilot pilot, PlayerAgent player)
+        {
+            if (player.vitals != null) player.vitals.godMode = true;
+            string folder = Game.save.savesFolder;
+            string stem = SaveFolders.Argument("-loadWorld");
+            WorldSummary[] list = Game.save.ListWorlds();
+            foreach (WorldSummary world in list) pilot.Note($"lista: \"{world.name}\" versão {world.gameVersion} importado de \"{world.importedFrom}\" dia {world.day} {world.lastPlayedText} mapa {world.mapName}");
+            string copy = Directory.Exists(Path.Combine(folder, SaveMigration.copiesFolder)) ? Directory.GetFiles(Path.Combine(folder, SaveMigration.copiesFolder), stem + ".formato*.json").FirstOrDefault() : null;
+            bool again = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-segundaVez") >= 0;
+            Check(pilot, copy != null, "cópia do save original guardada antes de converter");
+            if (copy != null) Compare(pilot, JsonUtility.FromJson<WorldSave>(File.ReadAllText(copy)), again);
+            pilot.Note($"relocação: ajustadas={SaveRelocator.lastAdjusted} bases movidas={SaveRelocator.lastMoved} sem lugar={SaveRelocator.lastStuck}");
+            Inspect(pilot);
+            yield return Photograph(pilot);
+            pilot.Note($"jogador {player.displayName} em {player.transform.position}, chão {Game.terrain.GroundHeight(player.transform.position.x, player.transform.position.z, player.transform.position.y):0.00}, preso={Stuck(player.transform.position)}");
+            Check(pilot, !Stuck(player.transform.position), "jogador fora de paredes");
+            Game.save.SaveWorld();
+            yield return new WaitForSecondsRealtime(0.5f);
+            WorldSave written = JsonUtility.FromJson<WorldSave>(File.ReadAllText(Path.Combine(folder, stem + ".json")));
+            Check(pilot, written.saveFormat == SaveMigration.currentFormat && written.worldGeneration == SaveMigration.currentGeneration && written.gameVersion == Application.version, $"salvo no formato {written.saveFormat}, geração {written.worldGeneration}, versão {written.gameVersion}, importado de {written.importedFrom}");
+            if (copy != null)
+            {
+                WorldSave source = JsonUtility.FromJson<WorldSave>(File.ReadAllText(copy));
+                Check(pilot, written.players.Count >= source.players.Count && written.structures.Count == source.structures.Count, $"jogadores {source.players.Count}->{written.players.Count}, construções {source.structures.Count}->{written.structures.Count}");
+                foreach (PlayerSave old in source.players)
+                {
+                    PlayerSave now = written.players.Find(other => other.name == old.name);
+                    string before = Items(old.inventory);
+                    string after = now != null ? Items(now.inventory) : "ausente";
+                    Check(pilot, now != null && before == after, $"mochila de {old.name}: {(before == after ? Total(old.inventory) + " itens iguais" : before + " => " + after)}");
+                }
+                Check(pilot, written.day >= source.day && written.bossCycle >= source.bossCycle, $"progresso: dia {source.day}->{written.day}, chefes {source.bossCycle}->{written.bossCycle}");
+            }
+            pilot.Note($"resultado mundoAntigo: {passed} OK, {failed} falhas");
+            pilot.Shot("fim");
+            pilot.Leave();
+        }
+
+        static void Compare(AutoPilot pilot, WorldSave source, bool again)
+        {
+            source.Normalize();
+            List<StructureSave> live = Game.building.CaptureStructures();
+            Check(pilot, Pieces(source.structures) == Pieces(live), $"peças {source.structures.Count} no arquivo, {live.Count} no mundo");
+            Check(pilot, Storages(source.structures) == Storages(live), "conteúdo das caixas idêntico: " + source.structures.Sum(piece => Total(piece.storage)) + " itens");
+            Check(pilot, Mathf.Abs(source.structures.Sum(piece => piece.health) - live.Sum(piece => piece.health)) < 1f, $"vida somada {source.structures.Sum(piece => piece.health):0} / {live.Sum(piece => piece.health):0}");
+            if (again) Check(pilot, SaveRelocator.lastAdjusted == 0 && SaveRelocator.lastMoved == 0, "segunda abertura não mexe mais nas bases");
+            int blocked = 0;
+            int buried = 0;
+            foreach (StructureSave piece in source.structures)
+            {
+                if (Blocked(piece)) blocked++;
+                if (Buried(piece)) buried++;
+            }
+            pilot.Note($"sem adaptação: {blocked} peças dentro de prédios e {buried} enterradas, de {source.structures.Count}");
+            var moves = new Dictionary<string, int>();
+            foreach (StructureSave piece in source.structures)
+            {
+                StructureSave now = live.OrderBy(other => other.pieceId == piece.pieceId && Mathf.Abs(other.health - piece.health) < 0.1f ? (other.position - piece.position).sqrMagnitude : float.MaxValue).FirstOrDefault();
+                if (now == null) continue;
+                Vector3 delta = now.position - piece.position;
+                string key = $"({delta.x:0.0}, {delta.y:0.00}, {delta.z:0.0})";
+                moves[key] = moves.TryGetValue(key, out int count) ? count + 1 : 1;
+            }
+            pilot.Note("deslocamentos: " + string.Join("  ", moves.Select(pair => pair.Key + " x" + pair.Value)));
+        }
+
+        static void Inspect(AutoPilot pilot)
+        {
+            List<StructureSave> live = Game.building.CaptureStructures();
+            int blocked = 0;
+            int buried = 0;
+            int floating = 0;
+            foreach (StructureSave piece in live)
+            {
+                if (Blocked(piece))
+                {
+                    blocked++;
+                    pilot.Note("ainda bloqueada: " + piece.pieceId + " " + piece.position);
+                }
+                if (Buried(piece))
+                {
+                    buried++;
+                    pilot.Note("ainda enterrada: " + piece.pieceId + " " + piece.position);
+                }
+                BuildPiece definition = Game.data.buildCatalog.Find(piece.pieceId);
+                if (definition.kind == PieceKind.Placeable && !Physics.Raycast(piece.position + Vector3.up * 0.15f, Vector3.down, 0.45f, Layers.groundMask, QueryTriggerInteraction.Ignore))
+                {
+                    floating++;
+                    pilot.Note("no ar: " + piece.pieceId + " " + piece.position);
+                }
+            }
+            Check(pilot, blocked == 0 && buried == 0 && floating == 0, $"depois de abrir: {blocked} dentro de prédios, {buried} enterradas, {floating} no ar, de {live.Count}");
+        }
+
+        static bool Blocked(StructureSave piece)
+        {
+            BuildPiece definition = Game.data.buildCatalog.Find(piece.pieceId);
+            if (definition == null) return false;
+            var template = definition.prefab.GetComponent<StructurePiece>();
+            bool placeable = definition.kind == PieceKind.Placeable;
+            Vector3 half = Vector3.Max(template.boundsSize * 0.5f - Vector3.one * 0.15f, Vector3.one * 0.05f);
+            if (placeable) half.y = Mathf.Max(0.05f, half.y - 0.06f);
+            int count = Physics.OverlapBoxNonAlloc(piece.position + piece.rotation * template.boundsCenter + Vector3.up * (placeable ? 0.06f : 0f), half, overlaps, piece.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (overlaps[i].transform.IsChildOf(Game.pois.transform)) return true;
+            }
+            return false;
+        }
+
+        static bool Buried(StructureSave piece)
+        {
+            BuildPiece definition = Game.data.buildCatalog.Find(piece.pieceId);
+            if (definition == null) return false;
+            float ground = Game.terrain.GroundHeight(piece.position.x, piece.position.z, piece.position.y);
+            return ground > piece.position.y + (definition.kind == PieceKind.Placeable ? 0.12f : 0.25f);
+        }
+
+        static bool Stuck(Vector3 feet)
+        {
+            int count = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * 0.6f, feet + Vector3.up * 1.5f, 0.25f, overlaps, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
+            return count > 0;
+        }
+
+        static IEnumerator Photograph(AutoPilot pilot)
+        {
+            var left = new List<StructureSave>(Game.building.CaptureStructures());
+            int index = 0;
+            while (left.Count > 0 && index < 8)
+            {
+                Vector3 seed = left[0].position;
+                List<StructureSave> near = left.Where(piece => (piece.position - seed).magnitude < 14f).ToList();
+                left.RemoveAll(piece => near.Contains(piece));
+                Vector3 middle = Vector3.zero;
+                foreach (StructureSave piece in near) middle += piece.position / near.Count;
+                Vector3 target = middle + Vector3.up;
+                Game.localPlayer.motor.Teleport(middle + new Vector3(5f, 6f, 5f), 0f);
+                yield return new WaitForSecondsRealtime(1.2f);
+                pilot.DroneShot("base" + index + "_perto", target + new Vector3(9f, 6f, -9f), target, 60f, 600f);
+                pilot.DroneShot("base" + index + "_longe", target + new Vector3(-28f, 24f, 28f), target, 60f, 900f);
+                index++;
+            }
+        }
+
+        static string Pieces(List<StructureSave> list) => string.Join(",", list.GroupBy(piece => piece.pieceId).OrderBy(group => group.Key, System.StringComparer.Ordinal).Select(group => group.Key + "x" + group.Count()));
+
+        static string Storages(List<StructureSave> list) => string.Join("|", list.Select(piece => Items(piece.storage)).Where(text => text.Length > 0).OrderBy(text => text, System.StringComparer.Ordinal));
+
+        static int Total(InventorySave save) => save == null || save.items == null ? 0 : save.items.Sum(item => item.amount);
+
+        static string Items(InventorySave save)
+        {
+            if (save == null || save.items == null) return string.Empty;
+            var builder = new StringBuilder();
+            foreach (IGrouping<string, InventorySaveItem> group in save.items.GroupBy(item => item.id + ":" + item.data).OrderBy(group => group.Key, System.StringComparer.Ordinal)) builder.Append(group.Key).Append('x').Append(group.Sum(item => item.amount)).Append(' ');
+            return builder.ToString();
+        }
+    }
+}

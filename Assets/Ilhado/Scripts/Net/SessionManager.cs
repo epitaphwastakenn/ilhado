@@ -136,7 +136,7 @@ namespace Ilhado
             }
             if (!Game.save.LoadInto(worldName, out WorldConfig loadedConfig))
             {
-                Status("Falha ao carregar \"" + worldName + "\": arquivo ausente ou corrompido.");
+                Status("Falha ao carregar \"" + worldName + "\": " + (string.IsNullOrEmpty(Game.save.lastError) ? "arquivo ausente ou corrompido." : Game.save.lastError));
                 return false;
             }
             isLoadedWorld = true;

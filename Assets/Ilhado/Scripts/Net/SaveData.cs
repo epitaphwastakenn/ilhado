@@ -33,6 +33,10 @@ namespace Ilhado
         public int doorCount;
         public List<int> doors = new List<int>();
         public List<CrateSave> crates = new List<CrateSave>();
+        public int saveFormat;
+        public string gameVersion;
+        public int worldGeneration;
+        public string importedFrom;
 
         public void Normalize()
         {
@@ -47,6 +51,8 @@ namespace Ilhado
             if (crates == null) crates = new List<CrateSave>();
             crates.RemoveAll(crate => crate == null);
             if (bossState == null) bossState = string.Empty;
+            if (gameVersion == null) gameVersion = string.Empty;
+            if (importedFrom == null) importedFrom = string.Empty;
         }
     }
 
@@ -64,6 +70,7 @@ namespace Ilhado
         public InventorySave inventory;
         public long lastSeenTicks;
         public float brokenLeg;
+        public string pendingNotice;
     }
 
     [Serializable]
@@ -98,6 +105,9 @@ namespace Ilhado
         public int playerCount;
         public int structureCount;
         public bool fromBackup;
+        public string gameVersion;
+        public string importedFrom;
+        public bool isNewer;
 
         public string map => mapName;
     }
