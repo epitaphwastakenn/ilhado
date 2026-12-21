@@ -17,6 +17,9 @@ namespace Ilhado
         const float searchStep = 4f;
         const float looseRadius = 48f;
         const float stiltCost = 6f;
+        const float placeCost = 45f;
+        const float placeMargin = 8f;
+        const float hostileMargin = 12f;
 
         sealed class Part
         {
@@ -210,7 +213,9 @@ namespace Ilhado
         Vector3 Settle(Cluster cluster)
         {
             Vector3 offset = Vector3.zero;
-            bool stays = FitsHere(cluster, out float lift) && IsFree(cluster, new Vector3(0f, lift, 0f));
+            bool fits = FitsHere(cluster, out float lift);
+            bool hostile = IsHostile(cluster.bounds.center, 0f);
+            bool stays = fits && !hostile && IsFree(cluster, new Vector3(0f, lift, 0f));
             if (stays) offset.y = lift;
             else if (Search(cluster, out Vector3 found))
             {
@@ -232,6 +237,7 @@ namespace Ilhado
                 }
                 part.save.position.y = SurfaceBelow(part.save.position, part.save.position.y);
             }
+            if (offset != Vector3.zero) Debug.Log("[Save] Base de " + cluster.parts.Count + " peças em " + cluster.bounds.center + ": " + (hostile ? "virou território inimigo" : !fits ? "o terreno mudou" : !stays ? "tem um prédio no lugar" : "acertada na altura") + ", deslocada " + offset + ".");
             cluster.bounds.center += offset;
             if (new Vector2(offset.x, offset.z).sqrMagnitude > 1f)
             {
@@ -283,6 +289,8 @@ namespace Ilhado
                     var offset = new Vector3(Mathf.Sin(angle) * radius, 0f, Mathf.Cos(angle) * radius);
                     if (!FitsAt(cluster, ref offset, out float stilts)) continue;
                     float cost = radius + stilts * stiltCost;
+                    if (cost >= bestCost) continue;
+                    if (pois != null && pois.IsInsidePoi(cluster.bounds.center + offset, placeMargin + Mathf.Max(cluster.bounds.extents.x, cluster.bounds.extents.z))) cost += placeCost;
                     if (cost >= bestCost || !IsFree(cluster, offset) || !IsAllowed(cluster, offset)) continue;
                     bestCost = cost;
                     best = offset;
@@ -318,11 +326,7 @@ namespace Ilhado
                 Vector3 inside = terrain.ClampToBounds(position);
                 if (Flat(inside, position) > 0.5f || terrain.IsInsideCave(position)) return false;
                 if (pois == null) continue;
-                if (pois.IsSafeZone(position)) return false;
-                foreach (PoiInfo place in pois.pois)
-                {
-                    if (place.kind == PoiKind.BossArena && Flat(place.position, position) < place.radius + building.bossArenaMargin) return false;
-                }
+                if (pois.IsSafeZone(position) || IsHostile(position, hostileMargin)) return false;
             }
             Bounds area = cluster.bounds;
             area.center += offset;
@@ -332,6 +336,17 @@ namespace Ilhado
                 if (other != cluster && other.bounds.Intersects(area)) return false;
             }
             return true;
+        }
+
+        bool IsHostile(Vector3 position, float margin)
+        {
+            if (pois == null) return false;
+            foreach (PoiInfo place in pois.pois)
+            {
+                bool hostile = place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena;
+                if (hostile && Flat(place.position, position) < place.radius + margin) return true;
+            }
+            return false;
         }
 
         bool IsFree(Cluster cluster, Vector3 offset)
@@ -363,6 +378,11 @@ namespace Ilhado
             half = Vector3.Max(half, Vector3.one * 0.05f);
             half.y = Mathf.Max(0.05f, half.y - raise * 0.5f);
             Vector3 middle = position + part.save.rotation * part.center + Vector3.up * (raise * 0.5f);
+            if (part.kind == PieceKind.Foundation)
+            {
+                half = new Vector3(BuildingSystem.halfCell - 0.1f, 1f, BuildingSystem.halfCell - 0.1f);
+                middle = position + Vector3.up * 1.15f;
+            }
             int count = Physics.OverlapBoxNonAlloc(middle, half, overlaps, part.save.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {

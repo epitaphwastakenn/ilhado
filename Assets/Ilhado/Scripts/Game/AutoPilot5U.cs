@@ -26,6 +26,7 @@ namespace Ilhado
         static void Register()
         {
             AutoPilot.RegisterMode("mundoAntigo", (pilot, player, t) => Begin(pilot, t, () => RunOldWorld(pilot, player)));
+            AutoPilot.RegisterMode("regrasAtualizacao", (pilot, player, t) => Begin(pilot, t, () => RunRules(pilot)));
         }
 
         static void Begin(AutoPilot pilot, float t, System.Func<IEnumerator> routine)
@@ -78,13 +79,78 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static IEnumerator RunRules(AutoPilot pilot)
+        {
+            string[,] order = { { "0.5.1", "0.5.0" }, { "0.10.0", "0.9.9" }, { "1.0", "0.99.99" }, { "0.5.0.1", "0.5.0" } };
+            for (int i = 0; i < order.GetLength(0); i++) Check(pilot, GameVersion.IsNewer(order[i, 0], order[i, 1]) && !GameVersion.IsNewer(order[i, 1], order[i, 0]), order[i, 0] + " é mais nova que " + order[i, 1]);
+            Check(pilot, !GameVersion.IsNewer("0.5.0", "0.5.0") && !GameVersion.IsNewer("0.5.0", "0.5") && !GameVersion.IsNewer("abc", "0.5.0") && !GameVersion.IsNewer("", "0.5.0"), "versões iguais ou inválidas não contam como novas");
+            string root = Path.Combine(pilot.shotFolder, "regras");
+            string[] attacks = { "../fora.txt", "a/../../fora.txt", "C:/fora.txt", "/fora.txt", "\\\\pc\\fora.txt", "a\\..\\..\\fora.txt", "NUL", "a/con.txt", "a/b.txt:dados", "a//b", "a/ ", "a.", "", "." };
+            foreach (string attack in attacks) Check(pilot, Throws(() => UpdateFiles.SafePath(root, attack)), "caminho recusado: " + attack);
+            Check(pilot, UpdateFiles.SafePath(root, "Ilhado_Data/Managed/a.dll") == Path.GetFullPath(Path.Combine(root, "Ilhado_Data", "Managed", "a.dll")), "caminho comum aceito");
+            Directory.CreateDirectory(root);
+            string zip = Path.Combine(root, "ataque.zip");
+            string outside = Path.Combine(pilot.shotFolder, "fora.txt");
+            using (var archive = new System.IO.Compression.ZipArchive(File.Create(zip), System.IO.Compression.ZipArchiveMode.Create))
+            {
+                using (var writer = new StreamWriter(archive.CreateEntry("../../fora.txt").Open())) writer.Write("invadiu");
+            }
+            Check(pilot, Throws(() => UpdateFiles.Extract(zip, Path.Combine(root, "saida", "dentro"), null, default)) && !File.Exists(outside), "zip com caminho para fora é recusado e nada vaza");
+            string sample = new string('a', 64);
+            Check(pilot, new UpdateInfo { version = "0.5.1", file = "Ilhado-0.5.1-Windows.zip", size = 5, sha256 = sample }.Problem() == null, "version.json correto aceito");
+            string[] names = { "../a.zip", "a/b.zip", "a.exe", "http://x/a.zip", "", null, "a.zip?x=1", ".zip" };
+            foreach (string name in names) Check(pilot, new UpdateInfo { version = "0.5.1", file = name, size = 5, sha256 = sample }.Problem() != null, "nome de arquivo recusado: " + name);
+            Check(pilot, new UpdateInfo { version = "0.5.1", file = "a.zip", size = 0, sha256 = sample }.Problem() != null && new UpdateInfo { version = "0.5.1", file = "a.zip", size = 5, sha256 = "abc" }.Problem() != null, "tamanho e assinatura inválidos recusados");
+            Check(pilot, UpdateFiles.Quote("C:\\Meus Jogos\\Ilha ção\\") == "\"C:\\Meus Jogos\\Ilha ção\\\\\"" && UpdateFiles.Quote("a\"b") == "\"a\\\"b\"", "argumentos com espaço, acento e aspas");
+            Check(pilot, UpdateFiles.FreeSpace(pilot.shotFolder) > 0 && UpdateFiles.FreeSpace(pilot.shotFolder) < long.MaxValue, "espaço livre lido: " + UpdateManager.Megabytes(UpdateFiles.FreeSpace(pilot.shotFolder)) + " MB");
+            Check(pilot, UpdateFiles.IsWritable(pilot.shotFolder, out string _), "pasta gravável reconhecida");
+            Check(pilot, UpdateManager.CleanVersion("1-0.5.1") == "0.5.1" && !UpdateManager.IsNewerHost("1-" + Application.version) && UpdateManager.IsNewerHost("1-99.0"), "versão do host lida da recusa");
+            RunSaveRules(pilot);
+            pilot.Note($"resultado regrasAtualizacao: {passed} OK, {failed} falhas");
+            yield return null;
+            pilot.Leave();
+        }
+
+        static void RunSaveRules(AutoPilot pilot)
+        {
+            SaveSystem save = Game.save;
+            string folder = save.savesFolder;
+            var newer = new WorldSave { worldName = "Teste Futuro U", saveFormat = SaveMigration.currentFormat + 1, gameVersion = "9.0.0", worldGeneration = 1 };
+            string path = Path.Combine(folder, "Teste Futuro U.json");
+            string text = JsonUtility.ToJson(newer);
+            File.WriteAllText(path, text);
+            WorldSummary listed = save.ListWorlds().FirstOrDefault(world => world.name == "Teste Futuro U");
+            Check(pilot, listed.isNewer && listed.gameVersion == "9.0.0", "mundo de versão mais nova aparece marcado na lista");
+            var probe = pilot.gameObject.AddComponent<SaveSystem>();
+            Game.save = save;
+            bool opened = probe.LoadInto("Teste Futuro U", out WorldConfig _);
+            Check(pilot, !opened && File.ReadAllText(path) == text, "formato mais novo recusado sem mexer no arquivo: " + probe.lastError);
+            Object.DestroyImmediate(probe);
+            Game.save = save;
+            File.Delete(path);
+        }
+
+        static bool Throws(System.Action action)
+        {
+            try
+            {
+                action();
+                return false;
+            }
+            catch (System.Exception)
+            {
+                return true;
+            }
+        }
+
         static void Compare(AutoPilot pilot, WorldSave source, bool again)
         {
             source.Normalize();
             List<StructureSave> live = Game.building.CaptureStructures();
             Check(pilot, Pieces(source.structures) == Pieces(live), $"peças {source.structures.Count} no arquivo, {live.Count} no mundo");
             Check(pilot, Storages(source.structures) == Storages(live), "conteúdo das caixas idêntico: " + source.structures.Sum(piece => Total(piece.storage)) + " itens");
-            Check(pilot, Mathf.Abs(source.structures.Sum(piece => piece.health) - live.Sum(piece => piece.health)) < 1f, $"vida somada {source.structures.Sum(piece => piece.health):0} / {live.Sum(piece => piece.health):0}");
+            float expected = source.structures.Sum(piece => Mathf.Min(piece.health, Game.data.buildCatalog.Find(piece.pieceId).maxHealth));
+            Check(pilot, Mathf.Abs(expected - live.Sum(piece => piece.health)) < 1f, $"vida somada {expected:0} (limitada ao máximo de hoje) / {live.Sum(piece => piece.health):0}");
             if (again) Check(pilot, SaveRelocator.lastAdjusted == 0 && SaveRelocator.lastMoved == 0, "segunda abertura não mexe mais nas bases");
             int blocked = 0;
             int buried = 0;
@@ -95,11 +161,9 @@ namespace Ilhado
             }
             pilot.Note($"sem adaptação: {blocked} peças dentro de prédios e {buried} enterradas, de {source.structures.Count}");
             var moves = new Dictionary<string, int>();
-            foreach (StructureSave piece in source.structures)
+            for (int i = 0; i < source.structures.Count; i++)
             {
-                StructureSave now = live.OrderBy(other => other.pieceId == piece.pieceId && Mathf.Abs(other.health - piece.health) < 0.1f ? (other.position - piece.position).sqrMagnitude : float.MaxValue).FirstOrDefault();
-                if (now == null) continue;
-                Vector3 delta = now.position - piece.position;
+                Vector3 delta = Game.save.current.structures[i].position - source.structures[i].position;
                 string key = $"({delta.x:0.0}, {delta.y:0.00}, {delta.z:0.0})";
                 moves[key] = moves.TryGetValue(key, out int count) ? count + 1 : 1;
             }
@@ -131,6 +195,8 @@ namespace Ilhado
                     pilot.Note("no ar: " + piece.pieceId + " " + piece.position);
                 }
             }
+            int hostile = live.Count(piece => Game.pois.pois.Any(place => (place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena) && new Vector2(place.position.x - piece.position.x, place.position.z - piece.position.z).magnitude < place.radius));
+            if (SaveRelocator.lastAdjusted > 0) Check(pilot, hostile == 0, hostile + " peças em território inimigo");
             Check(pilot, blocked == 0 && buried == 0 && floating == 0, $"depois de abrir: {blocked} dentro de prédios, {buried} enterradas, {floating} no ar, de {live.Count}");
         }
 
@@ -142,7 +208,13 @@ namespace Ilhado
             bool placeable = definition.kind == PieceKind.Placeable;
             Vector3 half = Vector3.Max(template.boundsSize * 0.5f - Vector3.one * 0.15f, Vector3.one * 0.05f);
             if (placeable) half.y = Mathf.Max(0.05f, half.y - 0.06f);
-            int count = Physics.OverlapBoxNonAlloc(piece.position + piece.rotation * template.boundsCenter + Vector3.up * (placeable ? 0.06f : 0f), half, overlaps, piece.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
+            Vector3 middle = piece.position + piece.rotation * template.boundsCenter + Vector3.up * (placeable ? 0.06f : 0f);
+            if (definition.kind == PieceKind.Foundation)
+            {
+                half = new Vector3(1.4f, 1f, 1.4f);
+                middle = piece.position + Vector3.up * 1.15f;
+            }
+            int count = Physics.OverlapBoxNonAlloc(middle, half, overlaps, piece.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 if (overlaps[i].transform.IsChildOf(Game.pois.transform)) return true;
