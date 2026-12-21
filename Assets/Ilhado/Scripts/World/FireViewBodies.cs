@@ -137,6 +137,7 @@ namespace Ilhado
 
         void BeginVoices()
         {
+            StrikeAudio.Prepare();
             for (int i = 0; i < voices.Length; i++)
             {
                 AudioClip clip = i == 0 ? FireAudio.Roar() : FireAudio.Crackle();

@@ -11,6 +11,7 @@ namespace Ilhado
         public float height;
         public float appetite;
         public PlantSkin skin;
+        public PlantSkin bones;
         public Matrix4x4 place;
     }
 
@@ -44,7 +45,11 @@ namespace Ilhado
                 Bounds bounds = node.Shape();
                 plant.height = Mathf.Max(0.8f, bounds.max.y - plant.position.y);
                 plant.crown = Mathf.Max(0.5f, (bounds.extents.x + bounds.extents.z) * 0.42f);
-                if (CombatLibrary.canRender && node.TrySurface(out Mesh surface, out plant.place)) plant.skin = SkinOf(surface);
+                if (CombatLibrary.canRender && node.TrySurface(out Mesh surface, out plant.place))
+                {
+                    plant.skin = SkinOf(surface);
+                    if (node.burntMesh != null) plant.bones = SkinOf(node.burntMesh);
+                }
                 byId[node.nodeId] = plant;
                 long key = Key(plant.position.x, plant.position.z);
                 if (!cells.TryGetValue(key, out List<BurnPlant> cell))

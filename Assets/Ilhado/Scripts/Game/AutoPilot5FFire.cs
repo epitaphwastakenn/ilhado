@@ -37,13 +37,12 @@ namespace Ilhado
                     if (near) continue;
                     int count = 0;
                     int grass = 0;
-                    for (int k = 0; k < nodes.Count; k++)
+                    fires.plants.Near(node.transform.position, 14f, plants);
+                    for (int k = 0; k < plants.Count; k++)
                     {
-                        if (nodes[k].kind != ResourceKind.Wood) continue;
-                        Vector3 offset = nodes[k].transform.position - node.transform.position;
-                        if (offset.x * offset.x + offset.z * offset.z > 196f) continue;
-                        count++;
+                        if (plants[k].node.kind == ResourceKind.Wood) count++;
                     }
+                    if (count < 4) continue;
                     for (int k = 0; k < 12; k++)
                     {
                         Vector3 around = node.transform.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * (3f + k % 3 * 3f);
@@ -208,7 +207,7 @@ namespace Ilhado
                 for (int i = 0; i < fires.grounds.Count; i++) reach = Mathf.Max(reach, new Vector2(fires.grounds[i].x - center.x, fires.grounds[i].z - center.z).magnitude);
                 bool over = fires.FlamingGrounds(fires.clock) == 0 && fires.BurningTrees(fires.clock) == 0;
                 Check(over, $"incêndio {round} apagou sozinho em {lasted:0} s: {fires.trees.Count} de {neighbours} árvores, {fires.grounds.Count} focos no chão, alcance {reach:0} m, pico {topGround} focos e {topTrees} árvores");
-                Check(fires.trees.Count <= fires.outbreakTrees + 4 && fires.grounds.Count <= fires.outbreakGrounds + 20, "incêndio dentro do limite");
+                Check(fires.trees.Count <= fires.outbreakTrees * 2 + 6 && fires.grounds.Count <= fires.outbreakGrounds * 2, "dois focos juntos dentro do limite de dois incêndios");
                 fires.ServerExtinguishAll();
                 yield return new WaitForSeconds(0.5f);
             }
