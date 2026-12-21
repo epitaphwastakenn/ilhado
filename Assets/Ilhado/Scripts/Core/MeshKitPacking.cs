@@ -80,12 +80,7 @@ namespace Ilhado
             }
         }
 
-        static List<int> Sort(
-            float cell,
-            int count,
-            int[] sources,
-            Packed[] raw,
-            int[] order)
+        static List<int> Sort(float cell, int count, int[] sources, Packed[] raw, int[] order)
         {
             var ends = new List<int>();
             if (cell <= 0f)

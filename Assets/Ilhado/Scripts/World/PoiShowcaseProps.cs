@@ -316,6 +316,21 @@ namespace Ilhado
             Outdoor(list, "pneus", b => PoiProps.TireStack(new ItemFrame(b, zero, 0f), 3));
             Outdoor(list, "marco", b => PoiProps.Pennant(new ItemFrame(b, new Vector3(0f, -0.15f, 0f), 0f), 1));
             Outdoor(list, "serragem", b => PoiProps.Sawdust(new ItemFrame(b, zero, 0f), 0.9f, 0.3f, 0.7f, 5));
+            Outdoor(list, "portas", b =>
+            {
+                var paints = new[] { Swatch.ClothBlue, Swatch.WoodDark, Swatch.MetalPlateDark, Swatch.TimberRed };
+                for (int i = 0; i < paints.Length; i++)
+                {
+                    ItemFrame f = new ItemFrame(b, new Vector3((i - 1.5f) * 1.2f, 1.06f, 0f), i % 2 == 0 ? 0f : 180f);
+                    Matrix4x4 frame = b.kit.matrix;
+                    using (f.Piece(paints[i]))
+                    {
+                        b.kit.matrix = frame * Matrix4x4.TRS(f.origin, f.rotation, Vector3.one);
+                        PoiDoorMeshes.Build(b.kit, new PoiDoorLeaf { width = 0.95f, height = 2.12f, swatch = paints[i], metal = i == 2 });
+                        b.kit.matrix = frame;
+                    }
+                }
+            });
             Outdoor(list, "caverna_tralha", b =>
             {
                 var f = new ItemFrame(b, zero, 0f);

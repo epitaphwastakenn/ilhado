@@ -39,7 +39,7 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces") || Has("-qSolids") || Has("-qWeights")) PoiBuild.recordAll = true;
+            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces") || Has("-qSolids") || Has("-qWeights") || Has("-qAlbum")) PoiBuild.recordAll = true;
             AutoPilot.RegisterMode("qCatalog", (pilot, player, t) => Drive(pilot, player, t, Catalog));
             AutoPilot.RegisterMode("qRooms", (pilot, player, t) => Drive(pilot, player, t, Rooms));
             AutoPilot.RegisterMode("qPlaces", (pilot, player, t) => Drive(pilot, player, t, Places));
@@ -47,6 +47,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("qSolids", (pilot, player, t) => Drive(pilot, player, t, Worlds));
             AutoPilot.RegisterMode("qWeights", (pilot, player, t) => Drive(pilot, player, t, Weights));
             AutoPilot.RegisterMode("qPerf", (pilot, player, t) => Drive(pilot, player, t, Perf));
+            AutoPilot.RegisterMode("qAlbum", (pilot, player, t) => Drive(pilot, player, t, Album));
         }
 
         static bool Has(string key) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), key) >= 0;
@@ -604,6 +605,17 @@ namespace Ilhado
             return best;
         }
 
+        static IEnumerator<float> Album(AutoPilot pilot, PlayerAgent player)
+        {
+            var parts = new System.Func<AutoPilot, PlayerAgent, IEnumerator<float>>[] { Rooms, Places, Catalog };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                IEnumerator<float> part = parts[i](pilot, player);
+                while (part.MoveNext()) yield return part.Current;
+                pilot.Note($"album parte {i + 1} pronta");
+            }
+        }
+
         static IEnumerator<float> Perf(AutoPilot pilot, PlayerAgent player)
         {
             SetClock(0.34f);
@@ -642,6 +654,8 @@ namespace Ilhado
                 for (int k = 0; k < recorders.Length; k++) line.Append(' ').Append(counters[k]).Append('=').Append(recorders[k].Valid ? recorders[k].LastValue : -1L);
                 pilot.Note(line.ToString());
             }
+            IEnumerator<float> budget = Budget(pilot, player);
+            while (budget.MoveNext()) yield return budget.Current;
             pilot.Note($"memoria grafica={UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576} MB geracao={Game.terrain.lastGenerationMilliseconds}ms placa={SystemInfo.graphicsDeviceName}");
             for (int i = 0; i < recorders.Length; i++) recorders[i].Dispose();
         }

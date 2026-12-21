@@ -79,41 +79,12 @@ namespace Ilhado
             var key = new Vector4(Mathf.Round(leaf.width * 1000f), Mathf.Round(leaf.height * 1000f), (float)leaf.swatch, (leaf.metal ? 1f : 0f) + (leaf.strip ? 3f + Side(leaf) : 0f));
             if (meshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
             var kit = new MeshKit();
-            if (leaf.metal) Metal(kit, leaf.width, leaf.height, leaf.swatch);
-            else Wood(kit, leaf.width, leaf.height, leaf.swatch);
+            PoiDoorMeshes.Build(kit, leaf);
             if (leaf.strip) kit.Box(new Vector3(leaf.width * 0.5f + gap * 0.75f, 0f, -Side(leaf) * (thickness * 0.5f + 0.009f)), new Vector3(0.036f, leaf.height, 0.018f), leaf.swatch);
             mesh = kit.ToMesh("Folha");
             meshes[key] = mesh;
             owned.Add(mesh);
             return mesh;
-        }
-
-        static void Wood(MeshKit kit, float width, float height, Swatch swatch)
-        {
-            Swatch panel = swatch == Swatch.WoodDark ? Swatch.WoodLight : PoiStyles.Darker(swatch);
-            if (panel == swatch) panel = Swatch.WoodDark;
-            kit.Box(Vector3.zero, new Vector3(width, height, thickness), swatch);
-            float inset = width * 0.64f;
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float z = side * (thickness * 0.5f + 0.009f);
-                kit.Box(new Vector3(0f, height * 0.23f, z), new Vector3(inset, height * 0.36f, 0.018f), panel);
-                kit.Box(new Vector3(0f, -height * 0.24f, z), new Vector3(inset, height * 0.3f, 0.018f), panel);
-                kit.Box(new Vector3(width * 0.41f, -height * 0.02f, side * (thickness * 0.5f + 0.004f)), new Vector3(0.07f, 0.17f, 0.008f), Swatch.MetalDark);
-                kit.Box(new Vector3(width * 0.41f, -height * 0.02f, side * (thickness * 0.5f + 0.024f)), new Vector3(0.045f, 0.045f, 0.032f), Swatch.Gold);
-            }
-        }
-
-        static void Metal(MeshKit kit, float width, float height, Swatch swatch)
-        {
-            Swatch rib = PoiStyles.Darker(swatch) == swatch ? Swatch.MetalDark : PoiStyles.Darker(swatch);
-            kit.Box(Vector3.zero, new Vector3(width, height, thickness), swatch);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float z = side * (thickness * 0.5f + 0.009f);
-                for (int k = -1; k <= 1; k++) kit.Box(new Vector3(0f, k * height * 0.36f, z), new Vector3(width - 0.12f, 0.12f, 0.018f), rib);
-                kit.Box(new Vector3(width * 0.4f, -height * 0.06f, side * (thickness * 0.5f + 0.02f)), new Vector3(0.06f, 0.24f, 0.04f), Swatch.ClothYellow);
-            }
         }
     }
 }
