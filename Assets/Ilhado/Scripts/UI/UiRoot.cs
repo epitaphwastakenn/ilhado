@@ -486,7 +486,7 @@ namespace Ilhado
         {
             if (inventory == null || station == null || !CanShowGameScreen()) return;
             PrepareGameScreen(inventory);
-            inventory.OpenAtStation(station.kind);
+            inventory.OpenAtStation(station);
         }
 
         public void OpenContainer(ContainerBase container)

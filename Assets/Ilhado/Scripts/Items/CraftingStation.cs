@@ -71,6 +71,21 @@ namespace Ilhado
             return false;
         }
 
+        public static bool TryNearest(CraftingStationKind kind, Vector3 from, float limit, out float distance)
+        {
+            distance = limit;
+            bool found = false;
+            for (int i = 0; i < active.Count; i++)
+            {
+                if (active[i].kind != kind || !active[i].isUsable) continue;
+                float away = Vector3.Distance(active[i].workPosition, from + Vector3.up * bodyHeight);
+                if (away > distance) continue;
+                distance = away;
+                found = true;
+            }
+            return found;
+        }
+
         public bool CanReach(PlayerAgent player, float tolerance)
         {
             if (!isUsable) return false;

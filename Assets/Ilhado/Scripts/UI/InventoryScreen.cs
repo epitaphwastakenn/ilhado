@@ -33,6 +33,8 @@ namespace Ilhado
         EquipmentView equipmentView;
         ContainerView containerView;
         CraftingPanel craftingPanel;
+        CraftingScreen craftingScreen;
+        RectTransform craftingPage;
         ItemTooltip tooltip;
         ContextMenu contextMenu;
         DragController drag;
@@ -61,11 +63,12 @@ namespace Ilhado
         InventoryRef heldRef;
         InventoryRef menuRef;
         ushort menuItem;
-        CraftingStationKind stationFilter;
+        CraftingStation openingStation;
         float containerTabWidth = 160f;
         ushort coinItem;
 
         public ContainerBase container => attached;
+        public CraftingScreen crafting => craftingScreen;
         public bool isDragging => drag != null && drag.isDragging;
         public Camera uiCamera => eventCamera;
         public GameObject groundTarget => background != null ? background.gameObject : null;
@@ -84,6 +87,7 @@ namespace Ilhado
             BuildCenter(InventoryUi.Column(window, "Inventario", leftWidth + gap, centerWidth, columnHeight));
             BuildRight(InventoryUi.Column(window, "Lateral", leftWidth + centerWidth + gap * 2f, rightWidth, columnHeight));
             BuildFooter();
+            BuildCraftingPage();
             tooltip = ItemTooltip.Create(host);
             contextMenu = ContextMenu.Create(host);
             RectTransform dragLayer = UiKit.CreateRect("Arraste", host);
@@ -148,13 +152,42 @@ namespace Ilhado
             barRect.anchoredPosition = Vector2.zero;
             barRect.sizeDelta = new Vector2(0f, InventoryUi.headerHeight);
             containerTab = InventoryUi.Tab(barRect, "Recipiente", () => SelectRight(true), UiTheme.bodySize);
-            craftingTab = InventoryUi.Tab(barRect, "Fabricação", () => SelectRight(false), UiTheme.bodySize);
+            craftingTab = InventoryUi.Tab(barRect, "Fabricação", () => ShowCrafting(true, null), UiTheme.bodySize);
             RectTransform body = UiKit.CreateRect("Conteudo", column);
             UiKit.Stretch(body, 0f, 0f, InventoryUi.headerHeight, 0f);
             containerView = ContainerView.Create(body, this, containerData);
             craftingPanel = CraftingPanel.Create(body, this);
             LayoutTabs();
             containerView.gameObject.SetActive(false);
+        }
+
+        void BuildCraftingPage()
+        {
+            Image page = UiKit.Panel(host, "PaginaFabricacao", new Color(0.03f, 0.036f, 0.045f, 0.9f));
+            craftingPage = page.rectTransform;
+            UiKit.Stretch(craftingPage);
+            Image bar = UiKit.Panel(craftingPage, "Abas", UiTheme.panelHeader, false);
+            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(4096f, 54f));
+            InventoryUi.TabButton back = InventoryUi.Tab(craftingPage, "Inventário", () => ShowCrafting(false, null), UiTheme.bodySize);
+            UiKit.Place(back.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -2f), new Vector2(160f, 50f));
+            InventoryUi.TabButton here = InventoryUi.Tab(craftingPage, "Fabricação", null, UiTheme.bodySize);
+            UiKit.Place(here.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(186f, -2f), new Vector2(160f, 50f));
+            here.SetSelected(true);
+            RectTransform body = UiKit.CreateRect("Corpo", craftingPage);
+            UiKit.Stretch(body, 0f, 0f, 54f, 0f);
+            craftingScreen = body.gameObject.AddComponent<CraftingScreen>();
+            craftingScreen.Build(body);
+            craftingPage.gameObject.SetActive(false);
+        }
+
+        public void ShowCrafting(bool visible, CraftingStation station)
+        {
+            craftingPage.gameObject.SetActive(visible);
+            window.gameObject.SetActive(!visible);
+            footerHint.enabled = !visible;
+            if (tooltip != null) tooltip.Hide();
+            if (visible) craftingScreen.Show(station);
+            else craftingScreen.Hide();
         }
 
         void BuildFooter()
@@ -219,9 +252,9 @@ namespace Ilhado
             Refresh();
         }
 
-        public void OpenAtStation(CraftingStationKind kind)
+        public void OpenAtStation(CraftingStation station)
         {
-            stationFilter = kind;
+            openingStation = station;
             Open();
         }
 
@@ -254,10 +287,10 @@ namespace Ilhado
             feedbackUntil = 0f;
             feedbackLabel.enabled = false;
             ReadData();
-            craftingPanel.SelectStation(stationFilter);
-            stationFilter = CraftingStationKind.Hand;
             SelectRight(!ReferenceEquals(attached, null));
             RenderAll();
+            ShowCrafting(openingStation != null, openingStation);
+            openingStation = null;
             Sfx.Play(ReferenceEquals(attached, null) ? SfxId.UiOpen : SfxId.ChestOpen, 0.5f);
         }
 
@@ -269,6 +302,7 @@ namespace Ilhado
             if (equipmentView != null) equipmentView.ClearDropStates();
             hovered = null;
             pending = false;
+            ShowCrafting(false, null);
             Detach(true);
             Sfx.Play(SfxId.UiClose, 0.45f);
         }

@@ -221,6 +221,14 @@ namespace Ilhado
             return sb.ToString().TrimEnd('\n');
         }
 
+        public static string Stats(ItemDefinition definition)
+        {
+            StringBuilder sb = builder;
+            sb.Clear();
+            if (definition != null) AppendStats(sb, definition, ItemStack.empty, TooltipContext.Plain);
+            return sb.ToString().TrimEnd('\n');
+        }
+
         static string Subtitle(ItemDefinition definition)
         {
             if (definition.weapon != null && definition.weapon.origin != WeaponOrigin.None) return WeaponOriginName(definition.weapon.origin) + " · " + WeaponClassName(definition.weapon.weaponClass);
