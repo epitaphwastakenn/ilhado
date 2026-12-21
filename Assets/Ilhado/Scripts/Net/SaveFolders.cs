@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
@@ -19,6 +20,7 @@ namespace Ilhado
         public List<ImportedWorld> worlds = new List<ImportedWorld>();
     }
 
+    [NoAutoStaticsCleanup]
     public static class SaveFolders
     {
         const string worldsName = "Mundos";
@@ -29,6 +31,11 @@ namespace Ilhado
 
         static readonly string[] oldFolders = { "SavesV4", "SavesV3" };
 
+        static string cachedRoot;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => cachedRoot = overrideFolder ?? Application.persistentDataPath;
+
         public static string overrideFolder
         {
             get
@@ -38,7 +45,9 @@ namespace Ilhado
             }
         }
 
-        public static string root => overrideFolder ?? Application.persistentDataPath;
+        public static string root => cachedRoot ??= overrideFolder ?? Application.persistentDataPath;
+
+        public static bool isAutopilot => Array.IndexOf(Environment.GetCommandLineArgs(), "-autopilot") >= 0;
 
         public static string Worlds(bool autopilot) => Path.Combine(root, autopilot ? autopilotName : worldsName);
 

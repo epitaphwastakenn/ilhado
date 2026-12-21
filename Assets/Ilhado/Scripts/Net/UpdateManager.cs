@@ -72,8 +72,7 @@ namespace Ilhado
         {
             if (instance != null || Application.isEditor || SaveFolders.Argument("-applyUpdate") != null) return;
             string url = TestUrl();
-            bool autopilot = Array.IndexOf(Environment.GetCommandLineArgs(), "-autopilot") >= 0;
-            if (url == null && (autopilot || Debug.isDebugBuild || Application.isBatchMode)) return;
+            if (url == null && (SaveFolders.isAutopilot || Debug.isDebugBuild || Application.isBatchMode)) return;
             var holder = new GameObject("[Atualização]");
             DontDestroyOnLoad(holder);
             instance = holder.AddComponent<UpdateManager>();

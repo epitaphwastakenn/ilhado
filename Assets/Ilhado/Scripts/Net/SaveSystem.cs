@@ -59,7 +59,7 @@ namespace Ilhado
         void Awake()
         {
             Game.save = this;
-            bool autopilot = Array.IndexOf(Environment.GetCommandLineArgs(), "-autopilot") >= 0;
+            bool autopilot = SaveFolders.isAutopilot;
             savesFolder = SaveFolders.Worlds(autopilot);
             if (!autopilot || SaveFolders.overrideFolder != null) importedCount = SaveFolders.ImportOldWorlds(savesFolder);
         }
