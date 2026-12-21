@@ -27,6 +27,62 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("mundoAntigo", (pilot, player, t) => Begin(pilot, t, () => RunOldWorld(pilot, player)));
             AutoPilot.RegisterMode("regrasAtualizacao", (pilot, player, t) => Begin(pilot, t, () => RunRules(pilot)));
+            string[] args = System.Environment.GetCommandLineArgs();
+            bool shots = System.Array.IndexOf(args, "-fotosAtualizacao") >= 0;
+            bool accept = System.Array.IndexOf(args, "-aceitaOferta") >= 0;
+            if (!shots && !accept) return;
+            var watcher = new GameObject("[Vigia U]");
+            Object.DontDestroyOnLoad(watcher);
+            if (shots) watcher.AddComponent<MenuShots>();
+            else watcher.AddComponent<OfferClick>();
+        }
+
+        class OfferClick : MonoBehaviour
+        {
+            float opened;
+
+            void Update()
+            {
+                if (Game.ui == null || Game.ui.dialog == null || !Game.ui.dialog.isOpen) return;
+                opened += Time.unscaledDeltaTime;
+                if (opened < 1f) return;
+                Debug.Log("[Teste] Aceitando a oferta de atualizar.");
+                Click(Game.ui.dialog, "Confirm");
+                Destroy(gameObject);
+            }
+        }
+
+        class MenuShots : MonoBehaviour
+        {
+            IEnumerator Start()
+            {
+                while (Time.realtimeSinceStartup < 6f || Game.ui == null || Game.session == null) yield return null;
+                var pilot = FindAnyObjectByType<AutoPilot>();
+                Click(Game.ui.mainMenu, "Host");
+                yield return new WaitForSecondsRealtime(1f);
+                pilot.Shot("u_mundos");
+                Click(Game.ui.mainMenu, "Host");
+                yield return new WaitForSecondsRealtime(0.7f);
+                if (UpdateManager.instance == null) yield break;
+                pilot.Shot("u_tela_" + UpdateManager.instance.state);
+                UpdateManager.instance.Postpone();
+                yield return new WaitForSecondsRealtime(0.8f);
+                pilot.Shot("u_depois_" + UpdateManager.instance.state);
+                UpdateManager.OfferFor("1-99.0.0");
+                yield return new WaitForSecondsRealtime(0.5f);
+                pilot.Shot("u_oferta");
+                Game.ui.dialog.Close();
+            }
+        }
+
+        static void Click(Component parent, string name)
+        {
+            foreach (UnityEngine.UI.Button button in parent.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            {
+                if (button.name != name || !button.gameObject.activeInHierarchy) continue;
+                button.onClick.Invoke();
+                return;
+            }
         }
 
         static void Begin(AutoPilot pilot, float t, System.Func<IEnumerator> routine)

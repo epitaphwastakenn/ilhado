@@ -157,6 +157,7 @@ namespace Ilhado
         public static void OfferFor(string hostVersion)
         {
             if (instance == null || Game.ui == null || !IsNewerHost(hostVersion)) return;
+            Debug.Log("[Atualização] O host usa a " + CleanVersion(hostVersion) + "; oferecendo atualizar.");
             Game.ui.Confirm("Versões diferentes", "Quem está hospedando usa a versão " + CleanVersion(hostVersion) + " e você tem a " + Application.version + ". Quer atualizar agora para entrar?", "Atualizar agora", instance.Begin);
         }
 

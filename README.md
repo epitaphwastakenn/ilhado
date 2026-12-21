@@ -12,6 +12,14 @@ Co-op e PvP no mesmo mundo: dá pra fazer grupo com os amigos e raidar a base do
 
 Para gerar um executável, use **Ilhado → Build Windows (Distribuição)**. A versão 0.4.0 fica em `Builds/Ilhado-0.4.0/Ilhado.exe`. O menu **Build Windows (Dev)** grava em `Builds/Expansao/`. O ZIP distribuível é `Builds/Ilhado-0.4.0-Windows.zip`. Extraia tudo antes de executar. Para regenerar os modelos e efeitos antes de compilar, use `Ilhado.EditorTools.BuildTools.RebuildDistribution` no modo batch do Unity.
 
+### Publicar uma versão
+
+1. Escreva as novidades em `NOTAS.txt`, em uma seção `# <versão>` com linhas que começam com `- `.
+2. Rode `Ilhado.EditorTools.BuildTools.RebuildDistribution` e depois `Ilhado.EditorTools.BuildTools.PackRelease` no modo batch (ou os itens do menu **Ilhado**).
+3. Suba os dois arquivos de `Builds/Release` (`Ilhado-<versão>-Windows.zip` e `version.json`) como anexos da release mais recente no GitHub.
+
+Quem já tem o jogo recebe a versão nova ao abrir: ele baixa o ZIP, confere o SHA-256, troca os arquivos e abre de novo. Se algo der errado, a versão anterior volta. Os mundos ficam em `Mundos`, na pasta de dados do jogo, e servem para todas as versões seguintes; os da 0.3 e da 0.4.0 são copiados para lá na primeira vez.
+
 ## Alfa 0.4.0
 
 - Todos os jogadores precisam usar a mesma versão. Os mundos novos ficam em `SavesV4`; os da 0.3.x continuam em `SavesV3` e não aparecem nesta versão.

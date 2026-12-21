@@ -39,6 +39,7 @@ namespace Ilhado
             public readonly List<Part> feet = new List<Part>();
             public Bounds bounds;
             public bool hasFoundation;
+            public bool inCave;
         }
 
         readonly WorldSave world;
@@ -50,6 +51,7 @@ namespace Ilhado
         readonly Dictionary<string, Vector3> movedOwners = new Dictionary<string, Vector3>(StringComparer.OrdinalIgnoreCase);
         readonly Collider[] overlaps = new Collider[64];
         readonly RaycastHit[] hits = new RaycastHit[32];
+        string obstacle = string.Empty;
 
         public static int lastMoved { get; private set; }
         public static int lastAdjusted { get; private set; }
@@ -191,6 +193,7 @@ namespace Ilhado
             {
                 if (cluster.hasFoundation ? part.kind == PieceKind.Foundation : part.kind != PieceKind.Placeable && part.original.y < lowest + 0.5f) cluster.feet.Add(part);
             }
+            cluster.inCave = cluster.feet.Exists(foot => terrain.IsInsideCave(foot.original + Vector3.up * 0.5f));
         }
 
         Part FindBelow(Part part)
@@ -214,8 +217,10 @@ namespace Ilhado
         {
             Vector3 offset = Vector3.zero;
             bool fits = FitsHere(cluster, out float lift);
+            obstacle = "telhado";
             bool hostile = IsHostile(cluster.bounds.center, 0f);
             bool stays = fits && !hostile && IsFree(cluster, new Vector3(0f, lift, 0f));
+            string blocker = obstacle;
             if (stays) offset.y = lift;
             else if (Search(cluster, out Vector3 found))
             {
@@ -237,7 +242,7 @@ namespace Ilhado
                 }
                 part.save.position.y = SurfaceBelow(part.save.position, part.save.position.y);
             }
-            if (offset != Vector3.zero) Debug.Log("[Save] Base de " + cluster.parts.Count + " peças em " + cluster.bounds.center + ": " + (hostile ? "virou território inimigo" : !fits ? "o terreno mudou" : !stays ? "tem um prédio no lugar" : "acertada na altura") + ", deslocada " + offset + ".");
+            if (offset != Vector3.zero) Debug.Log("[Save] Base de " + cluster.parts.Count + " peças em " + cluster.bounds.center + ": " + (hostile ? "virou território inimigo" : !fits ? "o terreno mudou" : !stays ? "tem uma construção no lugar (" + blocker + ")" : "acertada na altura") + ", deslocada " + offset + ".");
             cluster.bounds.center += offset;
             if (new Vector2(offset.x, offset.z).sqrMagnitude > 1f)
             {
@@ -307,8 +312,8 @@ namespace Ilhado
             foreach (Part foot in cluster.feet)
             {
                 Vector3 position = foot.original + offset;
-                Sample(position, foot.save.rotation, float.MaxValue, out float lowest, out float highest);
-                if (lowest < terrain.seaLevel + 0.3f) return false;
+                Sample(position, foot.save.rotation, cluster.inCave ? foot.original.y : float.MaxValue, out float lowest, out float highest);
+                if (!cluster.inCave && lowest < terrain.seaLevel + 0.3f) return false;
                 wanted = Mathf.Max(wanted, highest + 0.12f - foot.original.y);
                 floor = Mathf.Min(floor, lowest - foot.original.y);
             }
@@ -324,7 +329,7 @@ namespace Ilhado
             {
                 Vector3 position = foot.original + offset;
                 Vector3 inside = terrain.ClampToBounds(position);
-                if (Flat(inside, position) > 0.5f || terrain.IsInsideCave(position)) return false;
+                if (Flat(inside, position) > 0.5f || terrain.IsInsideCave(position + Vector3.up * 0.5f) != cluster.inCave) return false;
                 if (pois == null) continue;
                 if (pois.IsSafeZone(position) || IsHostile(position, hostileMargin)) return false;
             }
@@ -357,7 +362,7 @@ namespace Ilhado
             }
             foreach (Part part in cluster.parts)
             {
-                if (!Grounded(part) && Blocked(part, part.original + offset, 0f)) return false;
+                if (!Grounded(part) && Blocked(part, part.original + offset, 0f, false)) return false;
             }
             return true;
         }
@@ -372,7 +377,7 @@ namespace Ilhado
             return false;
         }
 
-        bool Blocked(Part part, Vector3 position, float raise)
+        bool Blocked(Part part, Vector3 position, float raise, bool crates)
         {
             Vector3 half = part.half - Vector3.one * boxMargin;
             half = Vector3.Max(half, Vector3.one * 0.05f);
@@ -386,17 +391,14 @@ namespace Ilhado
             int count = Physics.OverlapBoxNonAlloc(middle, half, overlaps, part.save.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (IsPlaceCollider(overlaps[i])) return true;
+                if (!IsPlaceCollider(overlaps[i]) && !(crates && overlaps[i].GetComponentInParent<LootCrate>() != null)) continue;
+                obstacle = overlaps[i].name;
+                return true;
             }
             return false;
         }
 
-        bool IsPlaceCollider(Collider collider)
-        {
-            if (collider == null) return false;
-            if (pois != null && collider.transform.IsChildOf(pois.transform)) return true;
-            return collider.GetComponentInParent<LootCrate>() != null;
-        }
+        bool IsPlaceCollider(Collider collider) => collider != null && pois != null && collider.transform.IsChildOf(pois.transform);
 
         void SettleLoose(Part part)
         {
@@ -409,7 +411,7 @@ namespace Ilhado
             }
             Vector3 position = part.save.position;
             position.y = SurfaceBelow(position, position.y);
-            if (Blocked(part, position, 0.12f) || Occupied(part, position))
+            if (Blocked(part, position, 0.12f, true) || Occupied(part, position))
             {
                 if (SearchLoose(part, position, out Vector3 found)) position = found;
                 else lastStuck++;
@@ -431,7 +433,7 @@ namespace Ilhado
                     Sample(found, part.save.rotation, from.y, out float lowest, out float highest);
                     if (highest - lowest > 0.9f || lowest < terrain.seaLevel + 0.1f) continue;
                     found.y = SurfaceBelow(found, terrain.GroundHeight(found.x, found.z, from.y));
-                    if (!Covered(found) && !Blocked(part, found, 0.12f) && !Occupied(part, found)) return true;
+                    if (!Covered(found) && !Blocked(part, found, 0.12f, true) && !Occupied(part, found)) return true;
                 }
             }
             found = from;
