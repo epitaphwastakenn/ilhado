@@ -265,7 +265,7 @@ namespace Ilhado
                 {
                     using (b.Role(PartRole.Embedded)) b.Frustum(foot + Vector3.down * 0.2f, 0.07f, 0.06f, 2.2f, 6, Swatch.BarkDark);
                     b.Frustum(foot + Vector3.up * 2f, 0.12f, 0.16f, 0.22f, 6, Swatch.MetalDark);
-                    b.GlowCylinder(foot + Vector3.up * 2.22f, 0.12f, 0.08f, 6, Swatch.Fire);
+                    b.GlowCylinder(foot + Vector3.up * 2.22f, 0.12f, 0.08f, 6, Swatch.Ember);
                     b.Collide(foot + Vector3.up * 1.1f, new Vector3(0.2f, 2.2f, 0.2f));
                 }
                 if (owner.torchPrefab != null) b.Place(owner.torchPrefab, foot + Vector3.up * 2.35f, 0f);

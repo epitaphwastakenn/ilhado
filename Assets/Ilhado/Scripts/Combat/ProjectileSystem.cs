@@ -503,33 +503,30 @@ namespace Ilhado
             else GunAudio.Shot(GunVoice.Lmg, spec.origin, 0.8f, emitter, 1.2f);
         }
 
-        public void PlayExplosion(Vector3 position, float radius, bool large)
+        public void PlayExplosion(Vector3 position, float radius, bool large, bool heavy = false)
         {
             if (!CombatLibrary.canRender) return;
-            CombatLibrary lib = Library();
-            GameObject prefab = lib == null ? null : large ? lib.explosionLarge : lib.explosionSmall;
-            float scale = large ? Mathf.Max(0.45f, radius / 4f) : Mathf.Max(0.5f, radius * 0.9f);
-            if (prefab != null) Vfx.Spawn(prefab, position, Quaternion.identity, scale);
+            Explosions.Show(position, radius, large, heavy);
             float time = Time.time;
             if (large || time >= nextExplosionSound)
             {
                 nextExplosionSound = time + effectInterval;
                 GunAudio.Blast(position, radius, large);
             }
-            LocalReaction(position, radius, large);
+            LocalReaction(position, radius, large, heavy);
         }
 
-        void LocalReaction(Vector3 position, float radius, bool large)
+        void LocalReaction(Vector3 position, float radius, bool large, bool heavy)
         {
             PlayerAgent local = Game.localPlayer;
             if (local == null || !local.isAlive) return;
             Vector3 chest = local.transform.position + Vector3.up;
             Vector3 offset = chest - position;
             float distance = offset.magnitude;
-            float reach = radius * (large ? 3.5f : 2.5f) + 4f;
+            float reach = radius * (heavy ? 9f : large ? 5f : 2.5f) + 4f;
             if (distance > reach) return;
             float proximity = 1f - distance / reach;
-            if (local.cameraRig != null) local.cameraRig.AddShake((large ? 0.85f : 0.25f) * proximity);
+            if (local.cameraRig != null) local.cameraRig.AddShake((heavy ? 1.1f : large ? 0.95f : 0.25f) * proximity * Mathf.Lerp(0.55f, 1f, proximity));
             float blast = radius * 1.4f;
             if (!large || local.motor == null || distance > blast) return;
             if (Physics.Linecast(position, chest, DamageSystem.coverMask, QueryTriggerInteraction.Ignore)) return;

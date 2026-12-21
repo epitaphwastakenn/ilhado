@@ -356,7 +356,7 @@ namespace Ilhado
             if (gain <= 0.003f) return;
             double delay = Delay(distance);
             float cutoff = Cutoff(distance);
-            float pitch = Random.Range(0.94f, 1.06f) * (large ? 1f : 1.3f);
+            float pitch = Random.Range(0.94f, 1.06f) * (large ? Mathf.Lerp(1.08f, 0.8f, Mathf.InverseLerp(3f, 7f, radius)) : 1.3f);
             int emitter = Mathf.RoundToInt(position.x * 0.5f) * 73856093 ^ Mathf.RoundToInt(position.z * 0.5f) * 19349663;
             float blend = large ? Smooth(70f, 320f, distance) : 0f;
             float nearWeight = Mathf.Cos(blend * Mathf.PI * 0.5f);

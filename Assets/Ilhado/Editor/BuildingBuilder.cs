@@ -1398,10 +1398,6 @@ namespace Ilhado.EditorTools
         static void CampfireVisual(Parts parts, Context context)
         {
             AddPart(parts, parts.visual, "Corpo", CachedMesh(context, "fogueira", () => SingleKit(CampfireKit)), context.lit);
-            GameObject flames = AddPart(parts, parts.visual, "Chamas", CachedMesh(context, "fogueira_chamas", () => SingleKit(FlameKit)), context.glow);
-            flames.transform.localPosition = new Vector3(0f, 0.1f, 0f);
-            flames.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            parts.flames = flames.transform;
         }
 
         static void CampfireKit(MeshKit kit)
@@ -1457,7 +1453,6 @@ namespace Ilhado.EditorTools
         static void CampfireComponents(GameObject root, Parts parts, Context context)
         {
             var campfire = root.AddComponent<Campfire>();
-            campfire.flames = parts.flames;
             GameObject lightObject = BuildKit.NewObject("Luz", parts.visual, Layers.structure);
             lightObject.transform.localPosition = new Vector3(0f, 0.75f, 0f);
             var fireLight = lightObject.AddComponent<Light>();
@@ -1481,30 +1476,7 @@ namespace Ilhado.EditorTools
             source.maxDistance = 18f;
             source.dopplerLevel = 0f;
             campfire.crackleSource = source;
-            GameObject fire = BuildKit.NewObject("Fogo", parts.visual, Layers.structure);
-            fire.transform.localPosition = new Vector3(0f, 0.12f, 0f);
-            ParticleSystem flames = LoopParticles(fire, context.particle, 16f, 0.75f, 1.1f, 0.3f);
-            ParticleSystem.MainModule flameMain = flames.main;
-            flameMain.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Flash), Palette.ColorOf(Swatch.Fire));
-            ColorFade(flames, Palette.ColorOf(Swatch.Fire), Palette.ColorOf(Swatch.Ember));
-            Shrink(flames, 1f);
-            GameObject embers = BuildKit.NewObject("Brasas", parts.visual, Layers.structure);
-            embers.transform.localPosition = new Vector3(0f, 0.2f, 0f);
-            ParticleSystem sparks = LoopParticles(embers, context.particle, 5f, 1.6f, 1.6f, 0.05f);
-            ParticleSystem.MainModule sparkMain = sparks.main;
-            sparkMain.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Fire), Palette.ColorOf(Swatch.Ember));
-            sparkMain.gravityModifier = -0.15f;
-            ParticleSystem.ShapeModule sparkShape = sparks.shape;
-            sparkShape.angle = 25f;
-            Shrink(sparks, 1f);
-            GameObject smoke = BuildKit.NewObject("Fumaca", parts.visual, Layers.structure);
-            smoke.transform.localPosition = new Vector3(0f, 0.75f, 0f);
-            ParticleSystem plume = LoopParticles(smoke, context.particle, 3f, 2.8f, 0.7f, 0.32f);
-            ParticleSystem.MainModule plumeMain = plume.main;
-            plumeMain.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Smoke), Palette.ColorOf(Swatch.ConcreteDark));
-            ParticleSystem.SizeOverLifetimeModule plumeSize = plume.sizeOverLifetime;
-            plumeSize.enabled = true;
-            plumeSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.7f, 1.4f), new Keyframe(1f, 0f)));
+            FireBuilder.FlameLoop(parts.visual, new Vector3(0f, 0.06f, 0f), 0.86f, 1f, Layers.structure);
         }
 
         static ParticleSystem LoopParticles(GameObject target, Material material, float rate, float lifetime, float speed, float size)

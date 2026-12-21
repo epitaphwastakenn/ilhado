@@ -449,37 +449,11 @@ namespace Ilhado.EditorTools
             return Save(root, "Splash");
         }
 
-        public static GameObject ExplosionSmall(Material particle)
+        public static GameObject RocketPuff()
         {
-            GameObject root = Root("ExplosionSmall", 0.7f, 0);
-            Burst(root.transform, particle, new WeaponBurst { name = "Flash", count = 1, lifetime = new Vector2(0.06f, 0.08f), speed = Vector2.zero, size = new Vector2(0.6f, 0.7f), colorA = Swatch.White, colorB = Swatch.Flash, shapeRadius = 0.01f });
-            Burst(root.transform, particle, new WeaponBurst { name = "Fireball", count = 14, lifetime = new Vector2(0.22f, 0.38f), speed = new Vector2(1.2f, 3.2f), size = new Vector2(0.25f, 0.5f), colorA = Swatch.Flash, colorB = Swatch.Fire, gravity = -0.2f, shapeRadius = 0.3f, spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Embers", count = 12, lifetime = new Vector2(0.3f, 0.55f), speed = new Vector2(3f, 6.5f), size = new Vector2(0.07f, 0.14f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = 1.4f, shapeRadius = 0.25f });
-            Burst(root.transform, particle, new WeaponBurst { name = "Smoke", count = 4, lifetime = new Vector2(0.3f, 0.5f), speed = new Vector2(0.5f, 1.4f), size = new Vector2(0.18f, 0.32f), colorA = Swatch.Smoke, colorB = Swatch.RockMid, gravity = -0.35f, shapeRadius = 0.45f });
-            Burst(root.transform, particle, new WeaponBurst { name = "Ring", count = 18, lifetime = new Vector2(0.14f, 0.2f), speed = new Vector2(5f, 7f), size = new Vector2(0.06f, 0.1f), colorA = Swatch.Flash, colorB = Swatch.Gold, shape = ParticleSystemShapeType.Circle, shapeRadius = 0.15f, shapeRotation = new Vector3(90f, 0f, 0f), position = new Vector3(0f, 0.1f, 0f) });
-            FlashLight(root.transform, 10f, 5f, new Color(1f, 0.6f, 0.25f, 1f), 0.2f);
-            return Save(root, "ExplosionSmall");
-        }
-
-        public static GameObject ExplosionLarge(Material particle)
-        {
-            GameObject root = Root("ExplosionLarge", 2.2f, 0);
-            Burst(root.transform, particle, new WeaponBurst { name = "Flash", count = 1, lifetime = new Vector2(0.08f, 0.1f), speed = Vector2.zero, size = new Vector2(2.6f, 3f), colorA = Swatch.White, colorB = Swatch.Flash, shapeRadius = 0.01f, position = new Vector3(0f, 0.5f, 0f) });
-            Burst(root.transform, particle, new WeaponBurst { name = "Fireball", count = 22, lifetime = new Vector2(0.3f, 0.6f), speed = new Vector2(2.5f, 6.5f), size = new Vector2(0.8f, 1.5f), colorA = Swatch.Flash, colorB = Swatch.Fire, gravity = -0.3f, shapeRadius = 0.7f, position = new Vector3(0f, 0.6f, 0f), spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Core", count = 10, lifetime = new Vector2(0.35f, 0.7f), speed = new Vector2(1f, 3f), size = new Vector2(0.9f, 1.6f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = -0.5f, shapeRadius = 0.5f, position = new Vector3(0f, 0.8f, 0f), spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Embers", count = 28, lifetime = new Vector2(0.5f, 1f), speed = new Vector2(6f, 12f), size = new Vector2(0.08f, 0.16f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = 1.6f, shapeRadius = 0.5f, position = new Vector3(0f, 0.4f, 0f) });
-            Burst(root.transform, particle, new WeaponBurst { name = "Debris", count = 16, lifetime = new Vector2(0.7f, 1.2f), speed = new Vector2(6f, 11f), size = new Vector2(0.1f, 0.22f), colorA = Swatch.RockMid, colorB = Swatch.Dirt, gravity = 2.2f, shape = ParticleSystemShapeType.Cone, shapeAngle = 55f, shapeRadius = 0.4f, shapeRotation = new Vector3(-90f, 0f, 0f), spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Smoke", count = 12, lifetime = new Vector2(1.2f, 2f), speed = new Vector2(0.8f, 2.4f), size = new Vector2(1.2f, 2.2f), colorA = Swatch.Smoke, colorB = Swatch.RockDark, gravity = -0.12f, shapeRadius = 1f, position = new Vector3(0f, 1f, 0f), spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Ring", count = 28, lifetime = new Vector2(0.2f, 0.3f), speed = new Vector2(10f, 14f), size = new Vector2(0.18f, 0.3f), colorA = Swatch.Flash, colorB = Swatch.Smoke, shape = ParticleSystemShapeType.Circle, shapeRadius = 0.4f, shapeRotation = new Vector3(90f, 0f, 0f), position = new Vector3(0f, 0.2f, 0f) });
-            FlashLight(root.transform, 20f, 9f, new Color(1f, 0.58f, 0.24f, 1f), 0.4f).transform.localPosition = new Vector3(0f, 1f, 0f);
-            return Save(root, "ExplosionLarge");
-        }
-
-        public static GameObject RocketPuff(Material particle)
-        {
-            GameObject root = Root("RocketPuff", 0.8f, 0);
-            Burst(root.transform, particle, new WeaponBurst { name = "Blast", count = 8, lifetime = new Vector2(0.08f, 0.15f), speed = new Vector2(3f, 6f), size = new Vector2(0.12f, 0.22f), colorA = Swatch.Flash, colorB = Swatch.Fire, shape = ParticleSystemShapeType.Cone, shapeAngle = 18f, shapeRadius = 0.05f, spin = true });
-            Burst(root.transform, particle, new WeaponBurst { name = "Smoke", count = 9, lifetime = new Vector2(0.4f, 0.7f), speed = new Vector2(0.8f, 2.2f), size = new Vector2(0.2f, 0.4f), colorA = Swatch.Smoke, colorB = Swatch.White, gravity = -0.1f, shape = ParticleSystemShapeType.Cone, shapeAngle = 50f, shapeRadius = 0.08f, spin = true });
+            GameObject root = Root("RocketPuff", 1.4f, 0);
+            FireBuilder.Backblast(root.transform);
+            FlashLight(root.transform, 6f, 6f, new Color(1f, 0.6f, 0.25f, 1f), 0.12f);
             return Save(root, "RocketPuff");
         }
 
@@ -566,22 +540,19 @@ namespace Ilhado.EditorTools
             explosive.burnDuration = 6f;
             explosive.burnDps = 12f;
             explosive.burnStructureDps = 40f;
-            ParticleSystem rag = Burst(root.transform, particle, new WeaponBurst { name = "Rag", layer = Layers.item, loop = true, rate = 30f, lifetime = new Vector2(0.16f, 0.28f), speed = new Vector2(0.2f, 0.6f), size = new Vector2(0.03f, 0.065f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = -0.4f, shapeRadius = 0.012f, position = new Vector3(0f, 0.16f, 0f), spin = true });
-            explosive.trail = rag;
-            ParticleSystem fire = Burst(root.transform, particle, new WeaponBurst { name = "Fire", layer = Layers.item, loop = true, rate = 55f, lifetime = new Vector2(0.45f, 0.9f), speed = new Vector2(0.4f, 1.5f), size = new Vector2(0.25f, 0.6f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = -0.5f, shape = ParticleSystemShapeType.Circle, shapeRadius = 2.6f, shapeRotation = new Vector3(-90f, 0f, 0f), spin = true });
-            Burst(fire.transform, particle, new WeaponBurst { name = "Smoke", layer = Layers.item, loop = true, rate = 9f, lifetime = new Vector2(1.2f, 1.9f), speed = new Vector2(0.6f, 1.3f), size = new Vector2(0.5f, 1.1f), colorA = Swatch.Smoke, colorB = Swatch.RockDark, gravity = -0.2f, shape = ParticleSystemShapeType.Circle, shapeRadius = 2.2f, shapeRotation = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, 0.4f, 0f), spin = true });
-            explosive.fireLoop = fire;
+            explosive.trail = FireBuilder.TorchLoop(root.transform, new Vector3(0f, 0.13f, 0f), 0.2f, Layers.item);
+            explosive.fireLoop = FireBuilder.PoolFire(root.transform, 2.9f, Layers.item);
             GameObject glowObject = BuildKit.NewObject("Glow", root.transform, Layers.item);
-            glowObject.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            glowObject.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             var glow = glowObject.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(1f, 0.55f, 0.2f, 1f);
-            glow.range = 8f;
-            glow.intensity = 2.5f;
+            glow.range = 14f;
+            glow.intensity = 9f;
             glow.shadows = LightShadows.None;
             glow.enabled = false;
             explosive.glow = glow;
-            explosive.glowIntensity = 2.5f;
+            explosive.glowIntensity = 9f;
             BuildKit.SetLayerRecursively(root, Layers.item);
             return BuildKit.SavePrefab(root, explosiveFolder + "/Molotov.prefab");
         }

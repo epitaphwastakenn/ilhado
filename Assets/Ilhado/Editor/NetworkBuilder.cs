@@ -32,6 +32,8 @@ namespace Ilhado.EditorTools
             root.AddComponent<ProjectileSystem>();
             BossBuilder.Configure(root.AddComponent<BossDirector>());
             LootBuilder.Configure(root.AddComponent<GroundLoot>());
+            root.AddComponent<FireSystem>();
+            root.AddComponent<AirstrikeSystem>();
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);
             AssetDatabase.SaveAssets();
         }

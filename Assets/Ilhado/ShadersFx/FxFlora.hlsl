@@ -1,0 +1,135 @@
+#ifndef ILHADO_FX_FLORA
+#define ILHADO_FX_FLORA
+
+#include "FxLit.hlsl"
+#include "BurnMap.hlsl"
+
+TEXTURE2D(_BaseMap);
+SAMPLER(sampler_BaseMap);
+
+CBUFFER_START(UnityPerMaterial)
+    float4 _BaseMap_ST;
+    half4 _BaseColor;
+    half4 _Char;
+    float _Sink;
+    float _Burn;
+    float _Blaze;
+    float _Keep;
+    float4 _Root;
+CBUFFER_END
+
+struct FloraInput
+{
+    float4 positionOS : POSITION;
+    float3 normalOS : NORMAL;
+    float2 uv : TEXCOORD0;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+
+struct FloraVaryings
+{
+    float4 positionCS : SV_POSITION;
+    float2 uv : TEXCOORD0;
+    float3 positionWS : TEXCOORD1;
+    half3 normalWS : TEXCOORD2;
+    half4 burn : TEXCOORD3;
+};
+
+float3 FloraPosition(float3 positionOS, out half4 burn)
+{
+    float3 positionWS = TransformObjectToWorld(positionOS);
+    #if defined(FLORA_TREE)
+    burn = 0.0;
+    #else
+    burn = SampleBurn(positionWS.xz);
+    positionWS.y -= burn.a * _Sink;
+    #endif
+    return positionWS;
+}
+
+half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
+{
+    #if defined(FLORA_TREE)
+    float rise = saturate((positionWS.y - _Root.y) / max(0.1, _Root.w));
+    float noise = FxNoise3(positionWS * 1.7) * 0.55 + FxNoise3(positionWS * 5.3 + 5.0) * 0.45;
+    float front = _Burn * 1.75 - rise * 0.52 - noise * 0.63;
+    blaze = half(smoothstep(0.51, 0.6, front) * _Blaze);
+    clip(0.6 - front);
+    return half(smoothstep(-0.22, 0.24, front) * _Blaze);
+    #else
+    blaze = 0.0;
+    if (max(burn.r, max(burn.a, burn.g)) < 0.004) return 0.0;
+    float noise = FxNoise3(positionWS * 5.3);
+    float gone = burn.a * 1.25 - noise * 0.8;
+    clip(0.22 - gone * (1.0 - _Keep));
+    blaze = burn.g * half(smoothstep(-0.02, 0.21, gone));
+    return max(burn.r, half(smoothstep(-0.4, 0.0, gone)));
+    #endif
+}
+
+float3 _LightDirection;
+float3 _LightPosition;
+
+FloraVaryings FloraVert(FloraInput v)
+{
+    FloraVaryings o;
+    UNITY_SETUP_INSTANCE_ID(v);
+    o.positionWS = FloraPosition(v.positionOS.xyz, o.burn);
+    o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
+    o.positionCS = TransformWorldToHClip(o.positionWS);
+    o.uv = v.uv;
+    return o;
+}
+
+half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
+{
+    half blaze;
+    half burnt = FloraBurnt(i.positionWS, i.burn, blaze);
+    half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+    half dry = saturate(burnt * 2.2);
+    half3 toasted = dot(albedo, half3(0.35, 0.5, 0.15)) * half3(1.25, 0.72, 0.28);
+    albedo = lerp(albedo, toasted, dry * 0.85);
+    albedo = lerp(albedo, _Char.rgb, saturate(burnt * 1.7 - 0.7));
+    #if defined(FLORA_TREE)
+    if (!outside) albedo = lerp(albedo * 0.4, _Char.rgb, saturate(burnt * 2.0));
+    #endif
+    half3 color = FxLit(i.positionWS, normalize(outside ? i.normalWS : -i.normalWS), albedo, i.positionCS);
+    if (blaze > 0.01)
+    {
+        half flicker = half(0.62 + 0.5 * FxNoise(float2(i.positionWS.x * 3.0 + i.positionWS.z * 3.7, i.positionWS.y * 3.0 - _Time.y * 4.0)));
+        color += FxEmber(blaze * flicker * 0.66);
+    }
+    return half4(FxOpaqueFog(color, i.positionCS), 1.0);
+}
+
+FloraVaryings FloraShadowVert(FloraInput v)
+{
+    FloraVaryings o;
+    UNITY_SETUP_INSTANCE_ID(v);
+    o.positionWS = FloraPosition(v.positionOS.xyz, o.burn);
+    o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
+    #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+    float3 direction = normalize(_LightPosition - o.positionWS);
+    #else
+    float3 direction = _LightDirection;
+    #endif
+    o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.positionWS, o.normalWS, direction)));
+    o.uv = v.uv;
+    return o;
+}
+
+half4 FloraShadowFrag(FloraVaryings i) : SV_Target
+{
+    half blaze;
+    FloraBurnt(i.positionWS, i.burn, blaze);
+    return 0.0;
+}
+
+half4 FloraDepthFrag(FloraVaryings i) : SV_Target
+{
+    half blaze;
+    FloraBurnt(i.positionWS, i.burn, blaze);
+    return i.positionCS.z;
+}
+
+#endif

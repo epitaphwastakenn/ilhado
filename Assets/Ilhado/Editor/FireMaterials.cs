@@ -1,0 +1,141 @@
+using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ilhado.EditorTools
+{
+    [NoAutoStaticsCleanup]
+    public static class FireMaterials
+    {
+        const string folder = AssetPaths.materials + "/Fx";
+
+        public static Material blast;
+        public static Material smoke;
+        public static Material dust;
+        public static Material flame;
+        public static Material wall;
+        public static Material flash;
+        public static Material spark;
+        public static Material ember;
+        public static Material shock;
+        public static Material haze;
+        public static Material chunk;
+        public static Material scorch;
+        public static Material ground;
+        public static Material flora;
+        public static Material floraWood;
+        public static Material treeBurn;
+        public static Material circle;
+        public static Material vapor;
+        public static Material closeFlame;
+
+        public static void Run()
+        {
+            blast = Volume("FxBlast", FxTextures.blastA, FxTextures.blastB, new Color(0.3f, 0.28f, 0.27f));
+            blast.SetFloat("_GlowGain", 1.15f);
+            blast.SetFloat("_Softness", 1.1f);
+            smoke = Volume("FxSmokeLit", FxTextures.puffA, FxTextures.puffB, Color.white);
+            smoke.SetFloat("_GlowGain", 0f);
+            smoke.SetFloat("_FireGain", 1.4f);
+            smoke.SetFloat("_Softness", 1.4f);
+            dust = Volume("FxDustLit", FxTextures.puffA, FxTextures.puffB, Color.white);
+            dust.SetFloat("_GlowGain", 0f);
+            dust.SetFloat("_Softness", 0.5f);
+            dust.SetFloat("_Contrast", 1f);
+            flame = Flame("FxFlameTall", FxTextures.flame);
+            wall = Flame("FxFlameWide", FxTextures.wall);
+            flash = Glow("FxFlash", FxTextures.flare, 13f, 0.3f, 1.6f);
+            flash.SetFloat("_FogShare", 0.3f);
+            flash.SetFloat("_Fine", 1f);
+            spark = Glow("FxSparkHot", FxTextures.spark, 7f, 0.7f, 0f);
+            ember = Glow("FxEmberHot", FxTextures.dot, 6f, 0.6f, 0f);
+            shock = Create("Ilhado/FxShock", "FxShockRing");
+            shock.SetFloat("_Strength", 0.055f);
+            shock.SetFloat("_Ring", 1f);
+            haze = Create("Ilhado/FxShock", "FxHeatHaze");
+            haze.SetFloat("_Strength", 0.022f);
+            haze.SetFloat("_Ring", 0f);
+            haze.SetFloat("_Tint", 0f);
+            chunk = Create("Ilhado/FxChunk", "FxChunk");
+            scorch = Create("Ilhado/FxDecal", "FxScorch");
+            scorch.SetTexture("_Map", FxTextures.scorch);
+            ground = Create("Ilhado/FxGround", "FxGroundBurn");
+            Texture2D palette = BuildKit.Load<Texture2D>(AssetPaths.paletteTexture);
+            flora = Create("Ilhado/Flora", "Flora");
+            flora.SetTexture("_BaseMap", palette);
+            flora.enableInstancing = true;
+            floraWood = Create("Ilhado/Flora", "FloraWood");
+            floraWood.SetTexture("_BaseMap", palette);
+            floraWood.SetFloat("_Sink", 0f);
+            floraWood.SetFloat("_Keep", 1f);
+            floraWood.enableInstancing = true;
+            treeBurn = Create("Ilhado/TreeBurn", "TreeBurn");
+            treeBurn.SetTexture("_BaseMap", palette);
+            treeBurn.enableInstancing = true;
+            circle = Create("Ilhado/FxCircle", "FxStrikeCircle");
+            vapor = Glow("FxVapor", FxTextures.dot, 0.55f, 0.6f, 0f);
+            closeFlame = Flame("FxFlameClose", FxTextures.wall);
+            closeFlame.SetFloat("_NearFrom", 0f);
+            closeFlame.SetFloat("_NearTo", 0.01f);
+            closeFlame.SetFloat("_Softness", 0.02f);
+            blast = Save(blast);
+            smoke = Save(smoke);
+            dust = Save(dust);
+            flame = Save(flame);
+            wall = Save(wall);
+            flash = Save(flash);
+            spark = Save(spark);
+            ember = Save(ember);
+            shock = Save(shock);
+            haze = Save(haze);
+            chunk = Save(chunk);
+            scorch = Save(scorch);
+            ground = Save(ground);
+            flora = Save(flora);
+            circle = Save(circle);
+            vapor = Save(vapor);
+            closeFlame = Save(closeFlame);
+            floraWood = Save(floraWood);
+            treeBurn = Save(treeBurn);
+            AssetDatabase.SaveAssets();
+        }
+
+        static Material Save(Material material) => BuildKit.SaveAsset(material, folder + "/" + material.name + ".mat");
+
+        static Material Create(string shaderName, string name)
+        {
+            Shader shader = Shader.Find(shaderName);
+            if (shader == null) throw new System.InvalidOperationException($"[Builder] Shader \"{shaderName}\" não encontrado para {name}.mat");
+            return new Material(shader) { name = name };
+        }
+
+        static Material Volume(string name, Texture2D a, Texture2D b, Color albedo)
+        {
+            Material material = Create("Ilhado/FxVolume", name);
+            material.SetTexture("_MapA", a);
+            material.SetTexture("_MapB", b);
+            material.SetTexture("_Ramp", FxTextures.ramp);
+            material.SetColor("_Albedo", albedo);
+            return material;
+        }
+
+        static Material Flame(string name, Texture2D map)
+        {
+            Material material = Create("Ilhado/FxFlame", name);
+            material.SetTexture("_Map", map);
+            material.SetTexture("_Ramp", FxTextures.ramp);
+            material.SetFloat("_GlowCover", 5f);
+            return material;
+        }
+
+        static Material Glow(string name, Texture2D map, float intensity, float cover, float softness)
+        {
+            Material material = Create("Ilhado/FxGlow", name);
+            material.SetTexture("_Map", map);
+            material.SetFloat("_Intensity", intensity);
+            material.SetFloat("_Cover", cover);
+            material.SetFloat("_Softness", softness);
+            return material;
+        }
+    }
+}

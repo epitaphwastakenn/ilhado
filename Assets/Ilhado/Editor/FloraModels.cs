@@ -207,6 +207,10 @@ namespace Ilhado.EditorTools
                 if (shape.split > 0f) center.y = y;
                 clumps.Add((center, shape.clump * Range(random, 0.72f, 0.92f), random.Next()));
             }
+            if (s.charred)
+            {
+                for (int i = 0; i < clumps.Count - shape.fillers; i++) s.Twigs(clumps[i].center - Vector3.up * (clumps[i].size * 0.26f), clumps[i].size, clumps[i].seed);
+            }
             foreach (var clump in clumps) s.Clump(clump.center, new Vector3(clump.size, clump.size * shape.flatness, clump.size), shape.leaves, clump.seed);
         }
 
@@ -426,6 +430,10 @@ namespace Ilhado.EditorTools
             Vector3 crownTop = Bend(trunkTop, shape.height, shape.lean, leanDirection, wiggleDirection);
             clumps.Add((crownTop - Vector3.up * (shape.clump * 0.15f), shape.clump * 1.05f, random.Next()));
             clumps.Add((Bend(shape.height * 0.66f, shape.height, shape.lean, leanDirection, wiggleDirection), shape.clump * 0.9f, random.Next()));
+            if (s.charred)
+            {
+                for (int i = 0; i <= shape.branches; i++) s.Twigs(clumps[i].center - Vector3.up * (clumps[i].size * 0.1f), clumps[i].size * 0.8f, clumps[i].seed);
+            }
             foreach (var clump in clumps) s.Clump(clump.center, new Vector3(clump.size, clump.size * 1.3f, clump.size), shape.leaves, clump.seed);
         }
 
@@ -582,6 +590,7 @@ namespace Ilhado.EditorTools
                 Vector3 middle = Vector3.Lerp(start, end, 0.5f) + Flat(angle) * (reach * 0.12f);
                 s.Tube(new[] { start, middle, end }, new[] { radius * 0.7f, radius * 0.5f, radius * 0.3f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, paint = bark });
                 centers.Add(end + Vector3.up * 0.25f);
+                if (s.charred) s.Twigs(end, spread * 0.34f, seed + l * 5);
             }
             centers.Add(Vector3.up * (crownY + 0.35f));
             for (int k = 0; k < 3; k++) centers.Add(Flat(yaw + 1f + k * 2.1f) * (spread * Range(random, 0.55f, 0.75f)) + Vector3.up * (crownY + Range(random, 0f, 0.2f)));

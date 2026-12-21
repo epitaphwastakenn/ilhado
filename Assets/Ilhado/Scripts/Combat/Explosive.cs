@@ -122,8 +122,7 @@ namespace Ilhado
             if (glow != null) glow.enabled = true;
             if (!live || !CombatLibrary.canRender) return;
             Vector3 position = transform.position;
-            CombatLibrary lib = Library();
-            if (lib != null) ProjectileSystem.SpawnEffect(lib.explosionSmall, position, Vector3.up, 1.2f);
+            Explosions.Show(position + Vector3.up * 0.3f, 2.6f, false, false);
             Sfx.PlayAt(SfxId.Explosion, position, 0.5f, 1.6f);
         }
 
@@ -151,7 +150,10 @@ namespace Ilhado
             if (kind == ExplosiveKind.Fire && state.Value == burning && glow != null)
             {
                 float time = Time.time;
-                glow.intensity = glowIntensity * (0.75f + 0.5f * Mathf.PerlinNoise(time * 7f, 0.37f));
+                float left = Mathf.Clamp01((float)(detonateTime.Value - now) / 1.2f);
+                glow.intensity = glowIntensity * left * (0.75f + 0.5f * Mathf.PerlinNoise(time * 7f, 0.37f));
+                FxLights.Submit(glow.transform.position, glow.range, glow.color, glow.intensity * 1.2f);
+                if (left < 0.6f && fireLoop != null && fireLoop.isPlaying) fireLoop.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
         }
 
@@ -247,6 +249,7 @@ namespace Ilhado
             detonateTime.Value = NetworkManager.ServerTime.Time + burnDuration;
             nextTick = Time.time + 0.1f;
             state.Value = burning;
+            Fire.ServerIgniteArea(ground, explosionRadius * 0.85f, throwerClientId);
         }
 
         void Burn()
@@ -286,6 +289,7 @@ namespace Ilhado
                 info.point = closest;
                 info.direction = Vector3.up;
                 DamageSystem.Apply(target, info);
+                if (targetKind != DamageTargetKind.Structure && target.isAlive) Fire.ServerIgniteTarget(component, 5f, 3f, throwerClientId);
             }
             burned.Clear();
         }

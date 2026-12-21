@@ -654,9 +654,9 @@ namespace Ilhado.EditorTools
             library.impactGoo = WeaponVfx.ImpactGoo(particle);
             library.seedSprout = WeaponVfx.SeedSprout(particle);
             library.splash = WeaponVfx.Splash(particle);
-            library.explosionSmall = WeaponVfx.ExplosionSmall(particle);
-            library.explosionLarge = WeaponVfx.ExplosionLarge(particle);
-            library.rocketPuff = WeaponVfx.RocketPuff(particle);
+            library.explosionSmall = BuildKit.Load<GameObject>(FireBuilder.smallBlastPath);
+            library.explosionLarge = BuildKit.Load<GameObject>(FireBuilder.largeBlastPath);
+            library.rocketPuff = WeaponVfx.RocketPuff();
             library.lifeSteal = WeaponVfx.LifeSteal(particle);
             library.sparks = WeaponVfx.Sparks(particle);
             GameObject tracer = WeaponVfx.Tracer(particle);

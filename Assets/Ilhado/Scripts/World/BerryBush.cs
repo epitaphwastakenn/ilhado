@@ -14,12 +14,13 @@ namespace Ilhado
         public string GetPrompt(PlayerAgent viewer)
         {
             if (node == null) return null;
+            if (node.isBurning || node.isBurnt) return "Arbusto queimado (vai brotar de novo)";
             return node.isDepleted ? "Sem frutinhas (crescendo...)" : "[E] Colher frutinhas";
         }
 
         public bool CanInteract(PlayerAgent viewer)
         {
-            return node != null && !node.isDepleted && viewer != null && viewer.isAlive && Game.resources != null && Game.resources.IsSpawned;
+            return node != null && !node.isDepleted && !node.isBurning && !node.isBurnt && viewer != null && viewer.isAlive && Game.resources != null && Game.resources.IsSpawned;
         }
 
         public void Interact(PlayerAgent viewer)

@@ -263,7 +263,7 @@ namespace Ilhado
             }
             else if (definition.category == ItemCategory.Explosive)
             {
-                Line(sb, "Uso", "Arremesse com o botão esquerdo");
+                Line(sb, "Uso", AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
             }
             if (definition.isClothing) AppendClothing(sb, definition);
             if (definition.isConsumable || definition.food != 0f || definition.water != 0f || definition.health != 0f || definition.stamina != 0f) AppendConsumable(sb, definition);

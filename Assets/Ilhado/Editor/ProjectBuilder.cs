@@ -25,6 +25,7 @@ namespace Ilhado.EditorTools
                 Step("BrandingBuilder", BrandingBuilder.Run);
                 Step("ArtBuilder", ArtBuilder.Run);
                 Step("ItemBuilder", ItemBuilder.Run);
+                Step("FireBuilder", FireBuilder.Run);
                 Step("WeaponBuilder", WeaponBuilder.Run);
                 Step("BuildingBuilder", BuildingBuilder.Run);
                 Step("BossBuilder", BossBuilder.Run);

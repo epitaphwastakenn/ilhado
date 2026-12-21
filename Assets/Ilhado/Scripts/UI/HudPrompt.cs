@@ -73,6 +73,7 @@ namespace Ilhado
         {
             PlayerInteractor interactor = player != null ? player.interactor : null;
             string text = interactor != null ? interactor.currentPrompt : null;
+            if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt;
             bool show = !string.IsNullOrEmpty(text);
             if (show && text != shownPrompt)
             {

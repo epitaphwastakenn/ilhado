@@ -200,7 +200,7 @@ namespace Ilhado
             }
             if (item.isConsumable) return (usingNow ? "Usando..." : "Clique para usar") + amount;
             if (item.category == ItemCategory.Placeable || !string.IsNullOrEmpty(item.placeKey)) return "Clique para posicionar" + amount;
-            return item.displayName + amount;
+            return (AirstrikeRadio.Holds(item) ? "Clique para chamar" : item.displayName) + amount;
         }
 
         static string ModeName(FireMode mode)
