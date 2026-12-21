@@ -4,10 +4,12 @@ namespace Ilhado
 {
     public partial class SeaLife
     {
-        const float schoolCell = 26f;
+        const float schoolCell = 17f;
         const int schoolRing = 2;
         const int maxSchools = (schoolRing * 2 + 1) * (schoolRing * 2 + 1);
-        const float schoolShare = 0.62f;
+        const float openShare = 0.5f;
+        const float reefSchools = 0.96f;
+        const float schoolReach = 40f;
         const float scareReach = 5.5f;
 
         struct School
@@ -31,6 +33,7 @@ namespace Ilhado
         int schoolX = int.MinValue;
         int schoolZ;
         float swimClock;
+        Vector3 watcher;
         Matrix4x4[][] shoals = new Matrix4x4[0][];
         RenderParams[] shoalLooks = new RenderParams[0];
         int[] shoalCounts = new int[0];
@@ -53,6 +56,7 @@ namespace Ilhado
         {
             if (active.fish.Length == 0) return;
             swimClock += dt;
+            watcher = eye;
             int x = Mathf.FloorToInt(eye.x / schoolCell);
             int z = Mathf.FloorToInt(eye.z / schoolCell);
             if (x != schoolX || z != schoolZ) Recruit(x, z);
@@ -93,9 +97,9 @@ namespace Ilhado
         bool Hatch(int x, int z, long key, out School school)
         {
             school = default;
-            if (Unit(x, z, 101) > schoolShare) return false;
             float px = (x + 0.2f + Unit(x, z, 102) * 0.6f) * schoolCell;
             float pz = (z + 0.2f + Unit(x, z, 103) * 0.6f) * schoolCell;
+            if (Unit(x, z, 101) > (Noise(px * 0.075f, pz * 0.075f, 31) > reefShare - 0.05f ? reefSchools : openShare)) return false;
             TerrainGenerator terrain = Game.terrain;
             float ground = terrain.GetHeight(px, pz);
             float depth = terrain.seaLevel - ground;
@@ -134,6 +138,7 @@ namespace Ilhado
         {
             SeaFishKind fish = active.fish[school.kind];
             Vector3 center = Track(school, swimClock, out Vector3 course) + school.shove;
+            if ((center - watcher).sqrMagnitude > schoolReach * schoolReach) return;
             Vector3 away = Vector3.zero;
             float nearest = scareReach;
             foreach (PlayerAgent player in Game.players)

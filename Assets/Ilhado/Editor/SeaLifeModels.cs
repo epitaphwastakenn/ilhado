@@ -164,10 +164,39 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        public static MeshKit Brain(int seed, Swatch light, Swatch dark)
+        public static MeshKit Brain(int seed, Swatch ridge, Swatch groove)
         {
+            const int sectors = 13;
+            const int bands = 15;
             var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.1f, 0f), new Vector3(0.34f, 0.27f, 0.31f), 2, 0.035f, seed, d => Mathf.Sin(d.x * 8f + Mathf.Sin(d.z * 7f + seed) * 2.2f + d.y * 5f) > 0.15f ? light : dark);
+            var radii = new Vector3(0.35f, 0.28f, 0.31f);
+            var center = new Vector3(0f, 0.07f, 0f);
+            Vector3 pole = (Vector3.up + Around(seed * 0.82f, 0.78f, 0f)).normalized;
+            Vector3 across = Vector3.Cross(pole, Vector3.forward).normalized;
+            Vector3 beside = Vector3.Cross(pole, across);
+            var points = new Vector3[bands + 1, sectors + 1];
+            for (int b = 0; b <= bands; b++)
+            {
+                for (int k = 0; k <= sectors; k++)
+                {
+                    float around = k % sectors * turn / sectors;
+                    float share = b / (float)bands;
+                    float drift = Mathf.Sin(share * Mathf.PI) * (0.13f * Mathf.Sin(around * 3f + seed) + 0.08f * Mathf.Sin(around * 5f + seed * 2f));
+                    float fall = Mathf.Clamp01(share + drift) * 2.75f;
+                    Vector3 way = pole * Mathf.Cos(fall) + (across * Mathf.Cos(around) + beside * Mathf.Sin(around)) * Mathf.Sin(fall);
+                    float swell = b % 2 == 0 ? 0.93f : 1.05f;
+                    points[b, k] = center + Vector3.Scale(way, radii) * (b == 0 || b == bands ? 0.97f : swell);
+                }
+            }
+            for (int b = 0; b < bands; b++)
+            {
+                for (int k = 0; k < sectors; k++)
+                {
+                    Vector3 middle = (points[b, k] + points[b + 1, k + 1]) * 0.5f;
+                    if (middle.y < -0.08f) continue;
+                    kit.QuadAround(points[b, k], points[b, k + 1], points[b + 1, k + 1], points[b + 1, k], center, (b + 1) / 2 % 2 == 0 ? groove : ridge);
+                }
+            }
             return kit;
         }
 
@@ -189,60 +218,60 @@ namespace Ilhado.EditorTools
 
         static void Plate(MeshKit kit, Vector3 center, float radius, int seed, Swatch top, Swatch rim, Swatch under)
         {
-            const int sides = 11;
+            const int sides = 13;
+            const int buds = 15;
             for (int i = 0; i < sides; i++)
             {
-                float ra = radius * Mathf.Lerp(0.7f, 1.1f, Roll(seed, i));
-                float rb = radius * Mathf.Lerp(0.7f, 1.1f, Roll(seed, (i + 1) % sides));
+                float ra = radius * Mathf.Lerp(0.78f, 1.1f, Roll(seed, i));
+                float rb = radius * Mathf.Lerp(0.78f, 1.1f, Roll(seed, (i + 1) % sides));
                 Vector3 a = Around(i * turn / sides, 1f, 0f);
                 Vector3 b = Around((i + 1) * turn / sides, 1f, 0f);
-                Vector3 ia = center + a * (ra * 0.84f) + Vector3.up * 0.035f;
-                Vector3 ib = center + b * (rb * 0.84f) + Vector3.up * 0.035f;
-                Vector3 oa = center + a * ra + Vector3.up * 0.075f;
-                Vector3 ob = center + b * rb + Vector3.up * 0.075f;
-                Vector3 thick = Vector3.down * 0.028f;
-                kit.TriangleFacing(center + Vector3.up * 0.02f, ia, ib, Vector3.up, top);
-                kit.QuadFacing(ia, ib, ob, oa, Vector3.up, rim);
-                kit.TriangleFacing(center + Vector3.down * 0.045f, oa + thick, ob + thick, Vector3.down, under);
-                kit.QuadFacing(oa, ob, ob + thick, oa + thick, a + b, rim);
+                Vector3 ia = center + a * (ra * 0.55f) + Vector3.up * 0.012f;
+                Vector3 ib = center + b * (rb * 0.55f) + Vector3.up * 0.012f;
+                Vector3 oa = center + a * ra + Vector3.up * (0.045f + 0.03f * Roll(seed, i + 40));
+                Vector3 ob = center + b * rb + Vector3.up * (0.045f + 0.03f * Roll(seed, (i + 1) % sides + 40));
+                Vector3 ea = center + a * (ra * 0.9f) + Vector3.up * (0.036f + 0.024f * Roll(seed, i + 40));
+                Vector3 eb = center + b * (rb * 0.9f) + Vector3.up * (0.036f + 0.024f * Roll(seed, (i + 1) % sides + 40));
+                Vector3 la = center + a * (ra * 0.94f) + Vector3.up * 0.018f;
+                Vector3 lb = center + b * (rb * 0.94f) + Vector3.up * 0.018f;
+                kit.TriangleFacing(center + Vector3.up * 0.006f, ia, ib, Vector3.up, top);
+                kit.QuadFacing(ia, ib, eb, ea, Vector3.up, top);
+                kit.QuadFacing(ea, eb, ob, oa, Vector3.up, rim);
+                kit.QuadFacing(oa, ob, lb, la, a + b, rim);
+                kit.TriangleFacing(center + Vector3.down * 0.04f, la, lb, Vector3.down, under);
             }
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < buds; i++)
             {
-                Vector3 bud = center + Around(i * golden, radius * 0.68f * Mathf.Sqrt((i + 0.6f) / 9f), 0.02f);
-                Limb(kit, bud, bud + new Vector3(0f, radius * 0.16f, 0f), radius * 0.07f, radius * 0.02f, 4, rim);
+                float reach = radius * 0.86f * Mathf.Sqrt((i + 0.4f) / buds);
+                Vector3 bud = center + Around(i * golden + seed, reach, 0.004f);
+                float tall = radius * Mathf.Lerp(0.09f, 0.2f, Roll(seed, i + 60));
+                Limb(kit, bud, bud + Around(i * golden + seed, tall * 0.4f, tall), radius * 0.05f, radius * 0.03f, 3, rim);
+            }
+        }
+
+        static void Twig(MeshKit kit, Vector3 from, float angle, float length, float radius, int depth, int seed, Swatch inner, Swatch outer, Swatch rib)
+        {
+            Vector3 along = new Vector3(Mathf.Sin(angle), Mathf.Cos(angle), (Roll(seed, 2) - 0.5f) * 0.34f).normalized;
+            Vector3 to = from + along * length;
+            Limb(kit, from, to, radius, radius * 0.76f, depth > 1 ? 4 : 3, depth == 3 ? rib : depth == 2 ? inner : outer);
+            if (depth == 0)
+            {
+                Limb(kit, to, to + along * (radius * 1.3f), radius * 0.76f, 0f, 3, outer);
+                return;
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float open = Mathf.Lerp(0.2f, 0.42f, Roll(seed, side + 5));
+                Twig(kit, to - along * (radius * 0.4f), angle + side * open, length * Mathf.Lerp(0.68f, 0.92f, Roll(seed, side + 9)), radius * 0.74f, depth - 1, seed * 3 + side + 7, inner, outer, rib);
             }
         }
 
         public static MeshKit Fan(int seed, Swatch inner, Swatch outer, Swatch rib)
         {
-            const int slices = 9;
             var kit = new MeshKit();
-            float[] rings = { 0.1f, 0.42f, 0.74f, 1f };
-            var points = new Vector3[slices + 1, rings.Length];
-            for (int i = 0; i <= slices; i++)
-            {
-                float angle = Mathf.Lerp(-1.22f, 1.22f, i / (float)slices);
-                float reach = 0.62f * Mathf.Lerp(0.86f, 1.08f, Roll(seed, i)) * (1f - 0.14f * Mathf.Abs(angle));
-                for (int r = 0; r < rings.Length; r++) points[i, r] = new Vector3(Mathf.Sin(angle) * reach * rings[r], Mathf.Cos(angle) * reach * rings[r] + 0.03f, Mathf.Sin(angle * 2.2f + seed) * 0.07f * rings[r]);
-            }
-            for (int i = 0; i < slices; i++)
-            {
-                for (int r = 0; r + 1 < rings.Length; r++)
-                {
-                    if (r == 2 && Roll(seed, i * 7 + 3) < 0.3f) continue;
-                    kit.QuadFacing(points[i, r], points[i + 1, r], points[i + 1, r + 1], points[i, r + 1], Vector3.forward, r == 0 ? rib : r == 1 ? inner : outer);
-                }
-            }
-            for (int i = 1; i < slices; i += 2)
-            {
-                Vector3 wide = new Vector3(points[i, 3].y, -points[i, 3].x, 0f).normalized * 0.014f;
-                for (int face = -1; face <= 1; face += 2)
-                {
-                    Vector3 lift = Vector3.forward * (0.012f * face);
-                    kit.QuadFacing(points[i, 0] + lift - wide, points[i, 0] + lift + wide, points[i, 3] + lift + wide * 0.4f, points[i, 3] + lift - wide * 0.4f, Vector3.forward * face, rib);
-                }
-            }
-            Limb(kit, new Vector3(0f, -0.05f, 0f), new Vector3(0f, 0.1f, 0f), 0.04f, 0.028f, 5, rib);
+            var foot = new Vector3(0f, 0.05f, 0f);
+            Limb(kit, new Vector3(0f, -0.06f, 0f), foot + Vector3.up * 0.02f, 0.055f, 0.034f, 5, rib);
+            for (int i = -1; i <= 1; i++) Twig(kit, foot, i * 0.72f + (Roll(seed, i + 3) - 0.5f) * 0.18f, i == 0 ? 0.2f : 0.165f, 0.026f, 3, seed * 5 + i, inner, outer, rib);
             return kit;
         }
 
