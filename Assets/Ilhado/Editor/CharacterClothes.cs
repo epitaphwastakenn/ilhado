@@ -295,7 +295,7 @@ namespace Ilhado.EditorTools
             for (int s = 0; s < 2; s++)
             {
                 float side = s == 0 ? -1f : 1f;
-                ShoulderStrap(sculpt, side, thickness, style == 0 ? 0.034f : 0.028f);
+                ShoulderStrap(sculpt, side, thickness, style == 0 ? 0.034f : 0.028f, CharacterLook.vestTrim);
             }
             if (style == 0)
             {
@@ -321,7 +321,7 @@ namespace Ilhado.EditorTools
             return a < 90f ? front : back;
         }
 
-        static void ShoulderStrap(Sculpt sculpt, float side, float thickness, float width)
+        static void ShoulderStrap(Sculpt sculpt, float side, float thickness, float width, int slot)
         {
             var path = new List<Vector3>();
             float[] thetas = { 0.32f, 0.36f, 0.5f, 1.1f, 2.4f, 2.75f, 2.8f };
@@ -343,7 +343,7 @@ namespace Ilhado.EditorTools
                 Vector3 up = (path[i] - new Vector3(0f, 1.15f, 0f)).normalized;
                 var spec = new RingSpec(path[i], forward.normalized, width, thickness * 0.55f, 3f);
                 int[] ring = CharacterBody.Ring(sculpt, spec, 8, torso, up);
-                if (previous != null) ring = sculpt.Bridge(previous, ring, CharacterLook.vestTrim);
+                if (previous != null) ring = sculpt.Bridge(previous, ring, slot);
                 previous = ring;
             }
         }
@@ -386,7 +386,7 @@ namespace Ilhado.EditorTools
             for (int s = 0; s < 2; s++)
             {
                 float side = s == 0 ? -1f : 1f;
-                ShoulderStrap(sculpt, side, 0.012f, 0.026f);
+                ShoulderStrap(sculpt, side, 0.012f, 0.026f, CharacterLook.strap);
                 Strap(sculpt, side, backZ);
             }
         }

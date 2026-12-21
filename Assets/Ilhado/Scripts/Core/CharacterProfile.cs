@@ -81,7 +81,7 @@ namespace Ilhado
             profile = Default();
             if (string.IsNullOrEmpty(text) || text.Length > 128) return false;
             var bytes = new byte[96];
-            if (!Convert.TryFromBase64String(text, bytes, out int written) || written < 1 || bytes[0] < formatVersion) return false;
+            if (!Convert.TryFromBase64String(text, bytes, out int written) || written < 1 || bytes[0] != formatVersion) return false;
             profile = default;
             for (int i = 0; i + 1 < written && i < CharacterTraits.count; i++) profile.Write(i, bytes[i + 1]);
             profile = profile.Sanitized();

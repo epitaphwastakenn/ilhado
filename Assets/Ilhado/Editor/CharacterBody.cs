@@ -287,7 +287,7 @@ namespace Ilhado.EditorTools
         {
             switch (ring)
             {
-                case 0: return Influence.Blend(torso, Arm(side), 0.42f);
+                case 0: return Influence.Blend(torso, Arm(side), 0.4f);
                 case 1: return Influence.Blend(torso, Arm(side), 0.7f);
                 case 2: return Influence.Blend(torso, Arm(side), 0.92f);
                 case 5: return Influence.Blend(Arm(side), Forearm(side), 0.14f);
@@ -489,6 +489,7 @@ namespace Ilhado.EditorTools
         {
             int slot = CharacterLook.mapped + ArmGroup(side);
             MapArm(sculpt, side, hole, new Vector3(side, 0f, 0f), ArmAlong(0) + 0.026f);
+            foreach (int index in hole) sculpt.Reweight(index, Influence.Blend(torso, Arm(side), 0.15f));
             int[] previous = hole;
             for (int r = 0; r < armRings.Length; r++)
             {
