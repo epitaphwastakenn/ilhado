@@ -28,11 +28,20 @@ namespace Ilhado.EditorTools
                 Block(trim, 0, y + radius + 5, mid - 14, 3, 6, 2);
             }
 
-            public void Bolt(float z, float y, float half)
+            public void Bolt(float z, float y, float half, float travel)
             {
-                Rod(steel, V(half - 6, y, z), V(half + 13, y - 4, z), 7);
-                Rod(S.MetalLight, V(half + 11, y - 3, z), V(half + 35, y - 29, z - 15), 6);
-                kit.Blob(V(half + 35, y - 29, z - 15), V(13, 14, 13), 0, 0, 0, blued);
+                var slide = new Gun(0, 0, 0);
+                slide.Band(steel, y, z - 17, z + travel, 16);
+                slide.Band(polymer, y, z - 23, z - 9, 18);
+                if (half >= 25) slide.Inlay(steel, half + 1, (z - 3, y - 8), (z + travel, y - 8), (z + travel, y + 9), (z - 3, y + 9));
+                slide.Rod(steel, V(0, y, z), V(half + 13, y - 4, z), 7);
+                slide.Rod(S.MetalLight, V(half + 11, y - 3, z), V(half + 35, y - 29, z - 15), 6);
+                var knob = V(half + 35, y - 29, z - 15);
+                slide.kit.Blob(knob, V(15, 16, 15), 1, 0, 0, blued);
+                slide.Rod(steel, knob + Vector3.right * 12, knob + Vector3.right * 16, 7);
+                bolt = slide.Finish().kit;
+                boltPivot = V(0, y, z) * .001f;
+                boltTravel = travel * .001f;
             }
         }
 
@@ -46,11 +55,12 @@ namespace Ilhado.EditorTools
             g.Shell(blued, 4, (78, -6, 5, 19), (148, -7, 7, 19), (167, -1, 8, 18));
             g.Shell(S.Leather, 8, (-372, 16, 58, 27), (-344, 13, 64, 29), (-228, 20, 64, 27), (-197, 34, 53, 24));
             g.Pin(-337, 31, 30, 5, S.DesertSandDark);
-            g.Band(steel, 52, -63, 180, 23, 0, 12);
+            g.Band(ink, 52, -63, 180, 15, 0, 12);
+            g.Shell(blued, 4, (8, 32, 49, 20), (119, 32, 49, 20));
             g.Band(polymer, 52, -72, -43, 20);
             g.Band(blued, 52, -45, 15, 24);
             g.Band(blued, 52, 107, 170, 24);
-            g.Bolt(-29, 53, 20);
+            g.Bolt(-29, 53, 20, 91);
             g.Barrel(52, 155, 780, 16, 11, 6, blued);
             g.Band(steel, 52, 177, 221, 17);
             g.Optic(119, -122, 250, 68, 18, brass);

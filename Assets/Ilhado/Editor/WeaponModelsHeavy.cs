@@ -63,8 +63,8 @@ namespace Ilhado.EditorTools
             g.Shell(olive, 6, (-86, 1, 39, 35), (185, -13, 39, 35), (255, 11, 39, 35));
             g.Down(polymer, blued, 6, (-17, 83, 197, 25), (105, 86, 202, 25), (111, 94, 196, 23));
             for (int i = 0; i < 3; i++) g.Block(blued, 0, -60, 107 + 32 * i, 53, 70, 11);
-            g.Port(-43, 48, 34.5f, 173, 30);
-            g.Bolt(-25, 68, 33);
+            g.Port(-43, 48, 34.5f, 173, 30, ink);
+            g.Bolt(-25, 68, 34, 137);
             g.Rail(-76, 389, 94, 17);
             g.Optic(154, -121, 316, 95, 24, olive);
             for (int i = 0; i < 6; i++)

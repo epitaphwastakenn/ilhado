@@ -1,3 +1,4 @@
+using S = Ilhado.Swatch;
 using UnityEngine;
 
 namespace Ilhado.EditorTools
@@ -5,6 +6,9 @@ namespace Ilhado.EditorTools
     public class WeaponModel
     {
         public readonly MeshKit kit = new MeshKit();
+        public MeshKit bolt;
+        public Vector3 boltPivot;
+        public float boltTravel;
         public Vector3 muzzle;
         public float sightHeight;
         public float sightDistance = 0.22f;
@@ -41,92 +45,220 @@ namespace Ilhado.EditorTools
             kit.Box((from + to) * 0.5f, Quaternion.LookRotation(axis / length, up), new Vector3(thickness.x, thickness.y, length), swatch);
         }
 
+        static void Blade(Gun g, params (float y, float back, float edge, float half)[] slices)
+        {
+            Vector3[] previous = null;
+            foreach (var (y, back, edge, half) in slices)
+            {
+                float width = edge - back;
+                var ring = new Vector3[8];
+                for (int s = 0; s < 2; s++)
+                {
+                    float x = s == 0 ? half : -half;
+                    int i = s * 7;
+                    int d = s == 0 ? 1 : -1;
+                    ring[i] = V(x * .65f, y, back);
+                    ring[i + d] = V(x, y, back + width * .15f);
+                    ring[i + 2 * d] = V(x, y, edge - width * .33f);
+                    ring[i + 3 * d] = V(x * .15f, y, edge);
+                }
+                if (previous == null)
+                {
+                    for (int i = 2; i < 8; i++) g.kit.TriangleFacing(ring[0], ring[i - 1], ring[i], Vector3.down, steel);
+                }
+                else
+                {
+                    for (int i = 0; i < 8; i++)
+                    {
+                        int j = (i + 1) % 8;
+                        var normal = Vector3.Cross(Vector3.up, ring[j] - ring[i]);
+                        var color = i == 7 ? blued : i == 0 || i == 6 ? steel : i == 1 || i == 5 ? nickel : i == 3 ? S.White : S.SnowShadow;
+                        g.kit.QuadFacing(previous[i], previous[j], ring[j], ring[i], normal, color);
+                    }
+                }
+                previous = ring;
+            }
+            for (int i = 2; i < 8; i++) g.kit.TriangleFacing(previous[0], previous[i - 1], previous[i], Vector3.up, S.MetalLight);
+        }
+
+        static void Binding(Gun g, float y, float z, float radius, float height, S color, float angle = 0)
+        {
+            var matrix = g.kit.matrix;
+            g.kit.matrix *= Matrix4x4.TRS(V(0, y, z), R(0, 0, angle) * R(-90, 0, 0), V(1, 1.08f, 1));
+            g.Turn(0, 0, 8, (-height / 2, radius - 6, color), (1 - height / 2, radius, color), (height / 2 - 1, radius, color), (height / 2, radius - 6, color));
+            g.kit.matrix = matrix;
+        }
+
         public static MeshKit Knife()
         {
-            var kit = new MeshKit();
-            kit.Box(V(0f, 0f, 0f), V(0.028f, 0.1f, 0.034f), Swatch.Rubber);
-            kit.Box(V(0f, -0.056f, 0f), V(0.032f, 0.012f, 0.038f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.056f, 0.004f), V(0.036f, 0.01f, 0.054f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.13f, 0f), V(0.007f, 0.14f, 0.032f), Swatch.MetalLight);
-            kit.Box(V(0f, 0.2f, -0.004f), R(45f, 0f, 0f), V(0.007f, 0.024f, 0.024f), Swatch.MetalLight);
-            kit.Box(V(0.0037f, 0.12f, -0.006f), V(0.001f, 0.1f, 0.004f), Swatch.MetalDark);
-            kit.Box(V(-0.0037f, 0.12f, -0.006f), V(0.001f, 0.1f, 0.004f), Swatch.MetalDark);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.MetalLight : Swatch.Leather);
-            return kit;
+            var g = new Gun(0, 0, 0);
+            g.Down(polymer, blued, 6, (-55, -14, 15, 12), (-35, -15, 14, 13), (23, -15, 15, 13), (52, -15, 16, 13));
+            for (int i = 0; i < 6; i++) Binding(g, i * 16 - 41, 0, 18, 13, i % 5 == 0 ? walnut : S.Leather, -5);
+            g.Down(blued, steel, 6, (49, -20, 19, 16), (57, -21, 21, 17), (64, -18, 18, 14));
+            g.Down(blued, nickel, 4, (-65, -29, 36, 9), (-56, -27, 32, 12), (-51, -18, 20, 15));
+            g.Pin(27, 60, 11, 3, brass);
+            Blade(g, (64, -19, 15, 4), (80, -19, 15, 4), (85, -19, 21, 4), (152, -19, 21, 4), (173, -17, 18, 4), (198, -7, 10, 2.6f), (224, -6, -5, .6f));
+            g.Inlay(blued, 4.3f, (-10, 89), (-5, 94), (-5, 150), (-10, 165));
+            return g.Finish().kit;
         }
 
         public static MeshKit Machete()
         {
-            var kit = new MeshKit();
-            kit.Box(V(0f, 0f, 0f), V(0.03f, 0.12f, 0.036f), Swatch.WoodDark);
-            kit.Box(V(0.016f, -0.025f, 0f), V(0.003f, 0.009f, 0.009f), Swatch.Gold);
-            kit.Box(V(0.016f, 0.025f, 0f), V(0.003f, 0.009f, 0.009f), Swatch.Gold);
-            kit.Box(V(-0.016f, -0.025f, 0f), V(0.003f, 0.009f, 0.009f), Swatch.Gold);
-            kit.Box(V(-0.016f, 0.025f, 0f), V(0.003f, 0.009f, 0.009f), Swatch.Gold);
-            kit.Box(V(0f, 0.066f, 0.002f), V(0.012f, 0.012f, 0.054f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.27f, 0.008f), V(0.006f, 0.4f, 0.05f), Swatch.MetalLight);
-            kit.Box(V(0f, 0.27f, -0.017f), V(0.007f, 0.4f, 0.006f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.45f, 0.018f), R(-12f, 0f, 0f), V(0.006f, 0.07f, 0.066f), Swatch.MetalLight);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.Red : Swatch.Leather);
-            return kit;
+            var g = new Gun(0, 0, 0);
+            g.Down(walnut, S.Leather, 7, (-67, -20, 24, 16), (-49, -21, 16, 17), (-20, -22, 20, 17), (31, -19, 18, 17), (55, -16, 27, 17), (66, -14, 30, 12));
+            foreach (int y in new[] { -47, -6, 41 })
+            {
+                g.Pin(1, y, 18, 6, polymer);
+                g.Pin(1, y, 19, 4, brass);
+            }
+            g.Down(blued, steel, 5, (-74, -24, 40, 11), (-66, -23, 34, 17), (-58, -20, 23, 18));
+            Binding(g, 53, 4, 20, 9, S.Red);
+            Blade(g, (72, -19, 24, 5), (102, -18, 24, 5), (116, -18, 32, 5), (254, -21, 31, 5), (374, -28, 38, 5), (430, -33, 44, 5), (456, -35, 39, 4), (475, -34, 19, 3), (493, -32, -30, 1));
+            g.Inlay(steel, 5.2f, (-10, 116), (-4, 125), (-7, 330), (-15, 392));
+            return g.Finish().kit;
+        }
+
+        static Gun Haft(bool stone, bool pick)
+        {
+            var g = new Gun(0, 0, 0);
+            g.Down(stone ? S.BarkLight : honey, stone ? S.BarkDark : S.PlankDark, 9, (-429, -19, 19, 15), (-311, -21, 21, 18), (-238, -22, 17, 16), (-120, -17, 22, 16), (45, -21, 18, 16), (127, -27, 12, 17), (163, -34, 13, 20), (176, -32, 11, 18));
+            Binding(g, 46, 0, 21, 13, stone ? sand : pick ? S.ClothBlue : S.ClothOrange);
+            for (int i = 0; i < 6; i++) Binding(g, 27 - 22 * i, -i, 21, 22, i % 3 == 0 ? walnut : S.Leather, -8);
+            Binding(g, -101, -6, 21, 11, stone ? sand : polymer);
+            if (stone) return g;
+            g.Pin(-10, -151, 21, 7, walnut);
+            g.Pin(-10, -151, 22, 4, brass);
+            g.Down(polymer, steel, 7, (-358, -25, 25, 23), (-308, -25, 25, 22), (-294, -22, 21, 19));
+            Binding(g, 298, 0, 24, 10, pick ? S.ClothBlue : S.ClothOrange);
+            g.Block(blued, 0, 429, 0, 6, 4, 31);
+            return g;
         }
 
         public static MeshKit Axe()
         {
-            var kit = new MeshKit();
-            kit.Box(V(0f, 0.12f, 0f), V(0.034f, 0.6f, 0.034f), Swatch.WoodLight);
-            kit.Box(V(0f, 0f, 0f), V(0.038f, 0.12f, 0.038f), Swatch.Leather);
-            kit.Box(V(0f, 0.39f, 0.035f), V(0.032f, 0.09f, 0.11f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.39f, 0.1f), V(0.022f, 0.13f, 0.032f), Swatch.MetalLight);
-            kit.Box(V(0f, 0.39f, -0.035f), V(0.036f, 0.06f, 0.032f), Swatch.MetalDark);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.ClothOrange : Swatch.Leather);
-            return kit;
+            var g = Haft(false, false);
+            g.Loft(blued, steel, 8, (-52, 360, 414, 19), (-46, 355, 420, 23), (-30, 351, 419, 22), (-20, 336, 424, 27), (21, 336, 424, 27), (39, 348, 418, 20), (67, 340, 420, 15), (94, 307, 435, 10));
+            g.Shell(nickel, 3, (94, 307, 435, 10), (115, 306, 441, 6));
+            g.Shell(S.SnowShadow, 1, (115, 306, 441, 6), (124, 317, 433, 3), (130, 347, 409, 1.3f), (132, 368, 388, .8f));
+            g.Inlay(steel, 27.5f, (-16, 353), (16, 353), (13, 410), (-13, 410));
+            g.Pin(0, 381, 29, 8, blued);
+            return g.Finish().kit;
         }
 
         public static MeshKit Pickaxe()
         {
-            var kit = new MeshKit();
-            kit.Box(V(0f, 0.12f, 0f), V(0.034f, 0.6f, 0.034f), Swatch.WoodLight);
-            kit.Box(V(0f, 0f, 0f), V(0.038f, 0.12f, 0.038f), Swatch.Leather);
-            kit.Box(V(0f, 0.4f, 0f), V(0.032f, 0.044f, 0.08f), Swatch.MetalDark);
-            Bar(kit, V(0f, 0.4f, 0.035f), V(0f, 0.36f, 0.2f), new Vector2(0.026f, 0.03f), Swatch.MetalDark);
-            Bar(kit, V(0f, 0.36f, 0.195f), V(0f, 0.33f, 0.245f), new Vector2(0.016f, 0.016f), Swatch.MetalLight);
-            Bar(kit, V(0f, 0.4f, -0.035f), V(0f, 0.37f, -0.18f), new Vector2(0.026f, 0.03f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.366f, -0.19f), V(0.042f, 0.022f, 0.022f), Swatch.MetalLight);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.ClothBlue : Swatch.Leather);
-            return kit;
+            var g = Haft(false, true);
+            g.Loft(blued, steel, 7, (-177, 345, 362, 24), (-124, 366, 389, 17), (-63, 379, 409, 16), (0, 375, 420, 21), (80, 375, 407, 16), (151, 357, 384, 13), (198, 339, 360, 10));
+            g.Shell(nickel, 4, (198, 339, 360, 10), (223, 327, 340, 7), (249, 311, 313, 1));
+            g.Loft(steel, S.MetalLight, 4, (-205, 340, 343, 30), (-177, 345, 362, 24));
+            g.Loft(steel, nickel, 8, (-43, 371, 418, 22), (-29, 362, 425, 29), (29, 362, 425, 29), (43, 371, 418, 22));
+            g.Pin(0, 393, 30, 11, blued);
+            g.Pin(0, 393, 31, 6, nickel);
+            return g.Finish().kit;
         }
+
+        static MeshKit StoneTool(bool pick)
+        {
+            var g = Haft(true, pick);
+            (int z, int low, int high, int width)[] sections = pick
+                ? new[] { (-183, 336, 345, 6), (-150, 348, 379, 19), (-102, 365, 400, 18), (-57, 367, 420, 24), (4, 354, 428, 34), (69, 361, 414, 23), (121, 355, 397, 21), (171, 330, 362, 14), (218, 311, 315, 2) }
+                : new[] { (-68, 369, 402, 10), (-42, 349, 414, 23), (-14, 344, 428, 31), (34, 338, 422, 34), (68, 327, 430, 27), (95, 302, 436, 16), (117, 320, 424, 6), (131, 354, 391, 2) };
+            var rings = new Vector3[sections.Length][];
+            for (int n = 0; n < rings.Length; n++)
+            {
+                var (z, low, high, w) = sections[n];
+                float mid = Mathf.Lerp(low, high, n % 2 == 0 ? .62f : .39f);
+                rings[n] = new[] { V(-w * .52f, low, z), V(w * .44f, low + 1, z), V(w, mid, z), V(w * .37f, high, z), V(-w * .49f, high - 2, z), V(-w, mid, z) };
+            }
+            for (int n = 1; n < rings.Length; n++)
+            {
+                var last = rings[n - 1];
+                var ring = rings[n];
+                for (int j = 0; j < 6; j++)
+                {
+                    int k = (j + 1) % 6;
+                    var normal = Vector3.Cross(ring[k] - ring[j], Vector3.forward);
+                    g.kit.TriangleFacing(last[j], last[k], ring[j], normal, (j + n) % 3 == 0 ? S.RockLight : S.SlateRock);
+                    g.kit.TriangleFacing(last[k], ring[k], ring[j], normal, j == 0 || (j + n) % 4 == 0 ? S.SlateDark : S.RockMid);
+                }
+            }
+            for (int j = 2; j < 6; j++)
+            {
+                g.kit.TriangleFacing(rings[0][0], rings[0][j - 1], rings[0][j], Vector3.back, S.RockLight);
+                g.kit.TriangleFacing(rings[^1][0], rings[^1][j - 1], rings[^1][j], Vector3.forward, S.RockLight);
+            }
+            for (int i = 0; i < 2; i++) Binding(g, 308 + 16 * i, 0, 24, 17, i == 1 ? S.PlankDark : sand, 5);
+            Vector3 Skin(int j, float z, float lift)
+            {
+                int n = 0;
+                while (n < sections.Length - 2 && z > sections[n + 1].z) n++;
+                float f = Mathf.InverseLerp(sections[n].z, sections[n + 1].z, z);
+                var point = Vector3.Lerp(rings[n][j], rings[n + 1][j], f);
+                float center = Mathf.Lerp(sections[n].low + sections[n].high, sections[n + 1].low + sections[n + 1].high, f) * .5f;
+                var away = V(point.x, point.y - center, 0).normalized;
+                return point + away * lift;
+            }
+            float[] rise = { 0, 0, .5f, 1, 1, .5f };
+            for (int strand = 0; strand < 6; strand++)
+            {
+                int cross = strand % 2 == 0 ? 1 : -1;
+                float shift = (strand / 2 - 1) * 9.5f;
+                float lift = cross > 0 ? 2.2f : 5.4f;
+                S rope = strand / 2 == 1 ? S.PlankDark : sand;
+                for (int j = 0; j < 6; j++)
+                {
+                    int k = (j + 1) % 6;
+                    var from = Skin(j, shift + cross * Mathf.Lerp(-23, 23, rise[j]), lift);
+                    var to = Skin(k, shift + cross * Mathf.Lerp(-23, 23, rise[k]), lift);
+                    var along = (to - from).normalized * 2.4f;
+                    g.Rod(rope, from - along, to + along, 3.4f, 5);
+                }
+            }
+            return g.Finish().kit;
+        }
+
+        public static MeshKit StoneAxe() => StoneTool(false);
+
+        public static MeshKit StonePickaxe() => StoneTool(true);
 
         public static MeshKit Hammer()
         {
-            var kit = new MeshKit();
-            kit.Box(V(0f, 0.06f, 0f), V(0.03f, 0.3f, 0.03f), Swatch.WoodDark);
-            kit.Box(V(0f, -0.02f, 0f), V(0.034f, 0.12f, 0.034f), Swatch.Rubber);
-            kit.Box(V(0f, 0.22f, 0.01f), V(0.034f, 0.042f, 0.12f), Swatch.MetalDark);
-            kit.Box(V(0f, 0.22f, 0.075f), V(0.038f, 0.038f, 0.014f), Swatch.MetalLight);
-            kit.Box(V(0.007f, 0.206f, -0.07f), R(-30f, 0f, 0f), V(0.011f, 0.013f, 0.05f), Swatch.MetalDark);
-            kit.Box(V(-0.007f, 0.206f, -0.07f), R(-30f, 0f, 0f), V(0.011f, 0.013f, 0.05f), Swatch.MetalDark);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.Gold : Swatch.Leather);
-            return kit;
+            var g = new Gun(0, 0, 0);
+            g.Down(walnut, honey, 7, (-242, -15, 19, 13), (-174, -17, 18, 15), (-90, -13, 16, 13), (-49, -15, 16, 15), (74, -17, 17, 15));
+            g.Down(polymer, blued, 9, (-62, -19, 20, 18), (-40, -17, 19, 17), (55, -19, 18, 17), (78, -24, 21, 20), (86, -22, 19, 18));
+            Binding(g, 60, 0, 20, 11, S.MechaYellow);
+            Binding(g, -63, -1, 21, 9, S.MechaYellow);
+            for (int i = 0; i < 5; i++) Binding(g, i * 20 - 42, 0, 19, 7, blued, 11);
+            g.Loft(steel, nickel, 6, (-47, 216, 240, 19), (-25, 203, 245, 21), (-15, 194, 245, 22), (22, 194, 245, 22), (37, 206, 236, 15));
+            g.Turn(0, 221, 10, (32, 14, steel), (52, 14, blued), (62, 23, steel), (76, 23, nickel), (80, 20, S.MetalLight), (80, 0, nickel));
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var matrix = g.kit.matrix;
+                g.kit.matrix *= Matrix4x4.TRS(V(s * 8, 0, -35), R(0, -s * 4, 0), Vector3.one);
+                g.Loft(steel, nickel, 3, (-64, 179, 183, 6), (-49, 196, 206, 7), (-28, 211, 226, 8), (-9, 218, 240, 9), (2, 215, 240, 10));
+                g.kit.matrix = matrix;
+            }
+            g.Pin(0, 221, 23, 9, blued);
+            return g.Finish().kit;
         }
 
         public static MeshKit Bat()
         {
-            var kit = new MeshKit();
-            kit.Prism(V(0f, -0.115f, 0f), 0.026f, 0.024f, 0.022f, 8, Swatch.WoodDark);
-            kit.Prism(V(0f, -0.093f, 0f), 0.017f, 0.021f, 0.26f, 8, Swatch.WoodLight);
-            kit.Prism(V(0f, -0.09f, 0f), 0.019f, 0.02f, 0.15f, 8, Swatch.ClothBlack);
-            kit.Prism(V(0f, 0.167f, 0f), 0.021f, 0.038f, 0.42f, 8, Swatch.WoodLight);
-            kit.Prism(V(0f, 0.587f, 0f), 0.038f, 0.03f, 0.03f, 8, Swatch.WoodLight);
-            kit.Prism(V(0f, 0.3f, 0f), 0.0285f, 0.031f, 0.03f, 8, Swatch.Red);
-            for (int i = 0; i < 5; i++)
-                kit.Box(V(0, -.047f + .021f * i, 0), R(0, 0, -8), V(.041f, .01f, .041f), i == 4 ? Swatch.ClothWhite : Swatch.Leather);
-            return kit;
+            var g = new Gun(0, 0, 0);
+            g.kit.matrix *= Matrix4x4.Rotate(R(-90, 0, 0));
+            g.Turn(0, 0, 12, (-115, 0, walnut), (-115, 23, walnut), (-110, 29, honey), (-97, 29, walnut), (-89, 18, honey), (146, 19, honey), (230, 22, honey), (355, 33, honey), (435, 37, honey), (581, 39, honey), (606, 36, honey), (616, 25, S.PlankLight), (616, 20, honey), (610, 17, walnut), (610, 0, S.PlankDark));
+            g.Turn(0, 0, 12, (320, 29, walnut), (321, 31, S.Red), (346, 34, S.Red), (352, 34, S.ClothWhite), (357, 34, walnut), (357, 31, walnut));
+            for (int i = 0; i < 8; i++)
+            {
+                g.kit.matrix *= Matrix4x4.Rotate(R(0, 0, 45));
+                int z = 406 + i * 41 % 138;
+                float r = 36 + (z - 406) * .014f;
+                g.kit.TriangleFacing(V(-6, r, z), V(3, r, z + 8), V(6, r + .7f, z + 54), Vector3.up, i % 2 == 0 ? S.PlankLight : walnut);
+            }
+            g.kit.matrix = Matrix4x4.Scale(Vector3.one * .001f);
+            for (int i = 0; i < 11; i++) Binding(g, -78 + i * 21, 0, 21, 23, i % 4 == 0 ? S.ClothGray : S.ClothWhite, 10);
+            Binding(g, 147, 0, 22, 14, polymer);
+            return g.Finish().kit;
         }
 
         public static MeshKit Grenade()

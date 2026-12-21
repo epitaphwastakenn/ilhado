@@ -82,7 +82,7 @@ namespace Ilhado.EditorTools
             bool grew = true;
             while (grew)
             {
-                grew = known.Contains("picareta") && known.Add("metal");
+                grew = (known.Contains("picareta_pedra") || known.Contains("picareta")) && known.Add("metal");
                 if (grew) log?.Append(" > metal (minério com picareta)");
                 foreach (RecipeDraft draft in drafts)
                 {
@@ -113,8 +113,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(hand, "bancada", 1, "Construção", ("madeira", 25), ("pedra", 5));
             yield return Recipe(hand, "fogueira", 1, "Construção", ("madeira", 8), ("pedra", 3));
             yield return Recipe(hand, "taco", 1, "Armas", ("madeira", 10));
-            yield return Recipe(bench, "picareta", 1, "Ferramentas", ("madeira", 12), ("pedra", 15)).Named("picareta_pedra");
-            yield return Recipe(bench, "machado", 1, "Ferramentas", ("madeira", 12), ("pedra", 12)).Named("machado_pedra");
+            yield return Recipe(bench, "picareta_pedra", 1, "Ferramentas", ("madeira", 12), ("pedra", 15));
+            yield return Recipe(bench, "machado_pedra", 1, "Ferramentas", ("madeira", 12), ("pedra", 12));
             yield return Recipe(bench, "bigorna", 1, "Construção", ("metal", 15), ("madeira", 15), ("pedra", 10));
             yield return Recipe(bench, "bancada_armas", 1, "Construção", ("madeira", 25), ("metal", 15));
             yield return Recipe(bench, "caixa_madeira", 1, "Construção", ("madeira", 20));
@@ -142,12 +142,6 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "faca", 1, "Armas", ("metal", 2));
             yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
             yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
-        }
-
-        static RecipeDraft Named(this RecipeDraft draft, string id)
-        {
-            draft.id = id;
-            return draft;
         }
 
         static RecipeDraft Recipe(CraftingStationKind station, string result, int amount, string category, params (string id, int amount)[] ingredients)
