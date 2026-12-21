@@ -110,7 +110,7 @@ namespace Ilhado
                 Set(UpdateState.Failed, last.ok ? "A versão " + info.version + " foi instalada, mas o jogo continua na " + Application.version + "." : "Não deu para instalar a versão " + info.version + ": " + last.message + ".\n\nO jogo continua como estava, na versão " + Application.version + ".");
                 yield break;
             }
-            Begin();
+            Begin(false);
         }
 
         void OnDestroy()
@@ -128,11 +128,13 @@ namespace Ilhado
             Debug.Log("[Atualização] " + next + (message.Length > 0 ? ": " + message : string.Empty));
         }
 
-        public void Begin()
+        public void Begin() => Begin(true);
+
+        void Begin(bool refresh)
         {
             if (work != null || isBusy) return;
             cancelled = false;
-            work = StartCoroutine(Work());
+            work = StartCoroutine(Work(refresh));
         }
 
         public void Postpone()
@@ -160,9 +162,9 @@ namespace Ilhado
             Game.ui.Confirm("Versões diferentes", "Quem está hospedando usa a versão " + CleanVersion(hostVersion) + " e você tem a " + Application.version + ". Quer atualizar agora para entrar?", "Atualizar agora", instance.Begin);
         }
 
-        IEnumerator Work()
+        IEnumerator Work(bool refresh)
         {
-            if (!hasUpdate) yield return Check();
+            if (refresh || !hasUpdate) yield return Check();
             while (hasUpdate && !cancelled && Game.session != null && Game.session.state != SessionState.Menu) yield return null;
             if (!hasUpdate)
             {

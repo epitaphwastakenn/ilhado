@@ -17,6 +17,7 @@ namespace Ilhado
             public float started;
             public int trees;
             public int grounds;
+            public bool wild;
         }
 
         sealed class GroundState
@@ -324,7 +325,7 @@ namespace Ilhado
                 if (Random.value < treeChance * fade * plant.appetite) TryTree(plant, state.generation + 1, state.outbreak, now);
             }
             var at = new Vector3(burn.x, Game.terrain.SurfaceHeight(burn.x, burn.z), burn.z);
-            IgnitePieces(at, burn.radius, state.outbreak.attacker, 0.22f);
+            if (!state.outbreak.wild) IgnitePieces(at, burn.radius, state.outbreak.attacker, 0.22f);
         }
 
         void SpreadTree(TreeState state, Vector3 wind, float now)
@@ -347,7 +348,7 @@ namespace Ilhado
                     TryGround(landing, Random.Range(0.8f, 1.3f), state.generation + 2, state.outbreak, now, false);
                 }
             }
-            IgnitePieces(plant.position + Vector3.up, Mathf.Min(plant.crown, 3.2f), state.outbreak.attacker, 0.2f);
+            if (!state.outbreak.wild) IgnitePieces(plant.position + Vector3.up, Mathf.Min(plant.crown, 3.2f), state.outbreak.attacker, 0.2f);
         }
 
         void SpreadCrown(TreeState state, Vector3 wind, float now, float fade)
@@ -427,7 +428,7 @@ namespace Ilhado
             float height = center.y - ground;
             if (height > radius * 0.6f || height < -1.5f || ground < terrain.seaLevel + 0.1f) return;
             float now = clock;
-            var outbreak = new Outbreak { attacker = attacker, origin = center, started = now, trees = outbreakTrees / 2, grounds = outbreakGrounds / 2 };
+            var outbreak = new Outbreak { attacker = attacker, origin = center, started = now, trees = outbreakTrees / 2, grounds = outbreakGrounds / 2, wild = attacker == DamageInfo.noClient };
             if (grounds.Count < maxGrounds && Exposed(terrain, center) && terrain.FuelAt(center.x, center.z) != FuelKind.None)
             {
                 Forget(center, radius * 0.3f);

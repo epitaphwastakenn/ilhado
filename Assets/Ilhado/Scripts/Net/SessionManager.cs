@@ -22,7 +22,7 @@ namespace Ilhado
         public int maxPlayers = 8;
         public int connectTimeoutMs = 1000;
         public int maxConnectAttempts = 12;
-        public int disconnectTimeoutMs = 20000;
+        [NonSerialized] public int disconnectTimeoutMs = 60000;
         public float startTimeout = 90f;
         public float placementTimeout = 8f;
         public bool orbitMenuCamera = true;
@@ -449,8 +449,8 @@ namespace Ilhado
             }
             if (ready)
             {
-                if (readySince < 0f) readySince = now;
-                else if (now - readySince > placementTimeout)
+                if (readySince < 0f) readySince = Time.realtimeSinceStartup;
+                else if (Time.realtimeSinceStartup - readySince > placementTimeout)
                 {
                     Debug.LogWarning("[Sessão] O servidor não confirmou o posicionamento do jogador; entrando assim mesmo.");
                     EnterGame();
