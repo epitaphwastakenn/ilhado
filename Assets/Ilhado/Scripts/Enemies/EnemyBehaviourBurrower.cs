@@ -22,6 +22,9 @@ namespace Ilhado
         public float triggerRange = 1.3f;
         public Vector2 surfaceTime = new Vector2(4.5f, 7f);
         public float maxTunnel = 9f;
+        public float backOffTime = 1.5f;
+        public float backOffRange = 1.1f;
+        public float backOffSpeed = 2.6f;
         public GameObject burstVfxPrefab;
         public Color dangerColor = new Color(1f, 0.62f, 0.2f, 1f);
         public ParticleSystem trail;
@@ -101,8 +104,16 @@ namespace Ilhado
                     return true;
             }
             if (surfaceTimer > 0f) surfaceTimer -= dt;
-            if (surfaceTimer > 0f || enemy.isStaggered) return false;
             Vector3 aim = target != null ? target.transform.position : position;
+            if (target != null && phaseClock < backOffTime && !enemy.isStaggered && Planar(aim, position) < backOffRange)
+            {
+                Vector3 away = Flat(position - aim);
+                away = away.sqrMagnitude > 0.01f ? away.normalized : -enemy.facing;
+                enemy.Face(-away);
+                desired = away * backOffSpeed;
+                return true;
+            }
+            if (surfaceTimer > 0f || enemy.isStaggered) return false;
             bool wants = target != null ? Planar(aim, position) > 2.2f && SoftGround(aim) : enemy.isRoamer && enemy.quarry != null;
             if (!wants || !SoftGround(position)) return false;
             Enter(sinking);

@@ -718,6 +718,8 @@ namespace Ilhado
 
         static IEnumerator Perf(AutoPilot pilot, PlayerAgent player)
         {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
             player.vitals.godMode = true;
             StopCamps();
             ClearEnemies();

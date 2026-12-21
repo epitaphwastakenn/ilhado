@@ -334,11 +334,13 @@ namespace Ilhado.EditorTools
                 kit.Box(new Vector3(side * 0.055f, 0.7f, 0.655f), new Vector3(0.025f, 0.025f, 0.02f), Swatch.EyeBlack);
                 kit.Blob(new Vector3(side * 0.53f, 0.36f, -0.26f), new Vector3(0.18f, 0.24f, 0.34f), 1, 0.04f, 235 + side, d => d.y > 0.2f ? Swatch.JungleLeafDark : Swatch.JungleLeafLight);
                 MeshKit hind = Joint(new Vector3(side * 0.6f, 0.26f, -0.3f), side, false);
-                Tapered(hind, new Vector3(side * 0.62f, 0.28f, -0.48f), new Vector3(side * 0.7f, 0.07f, -0.14f), 0.1f, 0.075f, 6, Swatch.JungleLeafLight);
+                Tapered(hind, new Vector3(side * 0.62f, 0.28f, -0.48f), new Vector3(side * 0.73f, 0.06f, -0.06f), 0.1f, 0.065f, 6, Swatch.JungleLeafLight);
+                hind.Blob(new Vector3(side * 0.735f, 0.055f, -0.05f), new Vector3(0.08f, 0.055f, 0.085f), 1, 0.02f, 243, Swatch.JungleLeafLight);
                 FrogFoot(hind, new Vector3(side * 0.74f, 0.035f, -0.04f), side, 0.3f);
                 MeshKit front = Joint(new Vector3(side * 0.42f, 0.38f, 0.34f), -side, false);
                 Tapered(front, new Vector3(side * 0.42f, 0.42f, 0.32f), new Vector3(side * 0.55f, 0.22f, 0.38f), 0.1f, 0.075f, 6, Swatch.JungleLeafLight);
-                Tapered(front, new Vector3(side * 0.55f, 0.22f, 0.38f), new Vector3(side * 0.5f, 0.05f, 0.5f), 0.075f, 0.06f, 6, Swatch.JungleLeafLight);
+                Tapered(front, new Vector3(side * 0.55f, 0.22f, 0.38f), new Vector3(side * 0.5f, 0.05f, 0.54f), 0.075f, 0.06f, 6, Swatch.JungleLeafLight);
+                front.Blob(new Vector3(side * 0.5f, 0.05f, 0.54f), new Vector3(0.07f, 0.05f, 0.075f), 1, 0.02f, 244, Swatch.JungleLeafLight);
                 FrogFoot(front, new Vector3(side * 0.5f, 0.035f, 0.55f), side, 0.2f);
             }
             LimbKit jaw = AddLimb("boca", new Vector3(0f, 0.55f, 0.28f));
