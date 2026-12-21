@@ -110,14 +110,71 @@ float SeaPlates(float2 p, float4 map, float shift, out float rim)
     return plate;
 }
 
-float3 SeaGlint(float3 view, float2 tilt, float dist)
+float SeaRagged(float broad, float fine)
+{
+    return saturate(1.05 - broad * 1.1 - fine * 0.35) * 0.07;
+}
+
+float2 SeaSkin(float2 p)
+{
+    float2 broad = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, p * 0.53).rg;
+    float2 beads = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, float2(p.y * 0.8 + p.x * 0.6, p.y * 0.6 - p.x * 0.8) * 1.37 + 0.37).rg;
+    return broad * 0.58 + beads * 0.42;
+}
+
+float4 SeaFroth(float2 p, float cover, float grain, float3 light, float3 sun)
+{
+    float2 skin = SeaSkin(p);
+    float2 lit = SeaSkin(p + _SeaSunDirection.xz * 0.07);
+    float bump = dot(skin - lit, float2(0.5, 0.8));
+    float body = smoothstep(0.0, 0.36, cover * 1.5 - (1.0 - skin.x) * 0.84);
+    float mound = saturate(0.3 + skin.y * 0.55 + grain * 0.34);
+    float3 color = _SeaFoamTint.rgb * (light * lerp(0.72, 1.06, mound) + sun * saturate(lerp(0.56, 0.98, mound) + bump)) + _SeaAmbient.rgb * (_SeaClock.z * mound * 1.4);
+    return float4(color, body);
+}
+
+static const float2 clingRing[6] = { float2(1.0, 0.0), float2(0.5, 0.866), float2(-0.5, 0.866), float2(-1.0, 0.0), float2(-0.5, -0.866), float2(0.5, -0.866) };
+
+float SeaCling(float3 position, float dist)
+{
+    float best = 0.0;
+    [loop] for (uint i = 0; i < 12; i++)
+    {
+        float2 side = clingRing[i % 6u] * (i < 6 ? 0.24 : 0.52);
+        float eye;
+        float2 uv = EnvProject(position + float3(side.x, 0.1, side.y), eye);
+        if (eye <= 0.0 || any(uv < 0.0) || any(uv > 1.0)) continue;
+        float3 gap = EnvPosition(uv, EnvRawDepth(uv)) - position;
+        if (gap.y < 0.015 || gap.y > 0.9) continue;
+        best = max(best, 1.0 - length(gap.xz) / 0.78);
+    }
+    return saturate(best) * (1.0 - smoothstep(26.0, 42.0, dist));
+}
+
+float SeaFacets(float2 p)
+{
+    float2 facet = SAMPLE_TEXTURE2D_LOD(_SeaRipple, sampler_LinearRepeat, p * 0.83 + _SeaWind.xy * 0.11, 0).xy + SAMPLE_TEXTURE2D_LOD(_SeaRipple, sampler_LinearRepeat, float2(p.y, -p.x) * 0.57 - _SeaWind.zw * 0.13, 0).xy;
+    return smoothstep(1.3, 1.62, facet.x + facet.y * 0.35 - 0.17);
+}
+
+float SeaStars(float2 p, float dist)
+{
+    float octave = log2(max(dist * 0.14, 1.0));
+    float low = floor(octave);
+    float2 q = p * exp2(-low);
+    return lerp(SeaFacets(q), SeaFacets(q * 0.5), octave - low);
+}
+
+float3 SeaGlint(float3 view, float2 tilt, float dist, float2 p)
 {
     float3 halfway = normalize(_SeaSunDirection.xyz + view);
     float2 gap = halfway.xz / max(halfway.y, 0.02) - tilt;
     float spread = lerp(0.0012, 0.017, smoothstep(4.0, 190.0, dist));
     float density = exp(-dot(gap, gap) / (2.0 * spread)) / (6.2832 * spread);
+    float wide = exp(-dot(gap, gap) / (9.0 * spread + 0.03)) / (6.2832 * (4.5 * spread + 0.015));
+    float star = SeaStars(p, dist);
     float mirror = 0.02 + 0.98 * pow(1.0 - saturate(dot(view, halfway)), 5.0);
-    return _SeaSun.rgb * min(density * mirror * 0.62, 9.0) * saturate(_SeaSunDirection.y * 12.0);
+    return _SeaSun.rgb * min((density * 0.62 + wide * star * 3.4) * mirror, 9.0) * saturate(_SeaSunDirection.y * 12.0);
 }
 
 float3 SeaAbove(SeaSurfaceInput i, float noise)
@@ -190,11 +247,10 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     mirrored = lerp(mirrored, hit.rgb, hit.a);
     float3 color = lerp(water, mirrored, fresnel);
 
-    color += SeaGlint(view, -slope - ripple * 1.6, dist) * (shadow * _SeaLook.w * saturate(edgeBelow * 5.0));
+    color += SeaGlint(view, -slope - ripple * 1.6, dist, p) * (shadow * _SeaLook.w * saturate(edgeBelow * 5.0));
 
     color += lampSpark * 1.4;
 
-    float3 foamLight = _SeaFoamTint.rgb * (_SeaAmbient.rgb * 1.05 + lampSoft * 0.6 + _SeaSun.rgb * shadow * saturate(dot(normal, _SeaSunDirection.xyz) * 0.75 + 0.2));
     float2 drift = _SeaWind.xy * 0.012;
     float4 lace = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, p * 0.19 + drift);
     float4 broadLace = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, float2(-p.y, p.x) * 0.077 - drift);
@@ -202,12 +258,19 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float grain = lace.g * 0.55 + broadLace.g * 0.45;
 
     float far = smoothstep(60.0, 160.0, dist);
-    float shore = lerp(edgeBelow / lerp(0.16, 0.34, map.z), abs(map.x + 0.4) / 2.2, far);
+    float ragged = SeaRagged(broadLace.g, lace.g) * map.z;
+    float brim = max(edgeBelow - ragged, 0.0);
+    float shore = lerp(brim / lerp(0.16, 0.34, map.z), abs(map.x + 0.4) / 2.2, far);
     float edge = 1.0 - saturate(max(shore, lerp(edgePath / 1.7, 0.0, far)));
     float pulse = 0.5 + 0.5 * sin(edge * 9.0 - _SeaClock.y * 1.7 + grain * 5.0);
     float rush = lerp(1.0, saturate(1.25 - sea.swash * 1.1), sea.energy);
-    float rim = smoothstep(0.5, 0.74, edge * lerp(0.62, 0.95, rush) * (0.76 + 0.3 * pulse) + (grain - 0.5) * 0.42 + 0.1);
+    float fringe = smoothstep(0.055 + 0.05 * grain, 0.0, brim) * lerp(0.5, 0.95, rush);
+    float sheet = edge * lerp(0.56, 0.98, rush) * (0.8 + 0.24 * pulse) + (grain - 0.5) * 0.46 + (web - 0.6) * lerp(0.95, 0.5, rush);
+    float rim = max(smoothstep(0.4, 0.86, sheet), fringe);
     rim *= lerp(0.3, 1.0, map.z);
+    float cling = SeaCling(i.position, dist);
+    float collar = smoothstep(0.34, 0.8, cling * (0.92 + 0.22 * sin(cling * 7.0 - _SeaClock.y * 2.1 + broadLace.g * 6.0)) + (web - 0.55) * 0.55 + (grain - 0.5) * 0.3);
+    rim = max(rim, collar * step(0.01, cling) * lerp(0.45, 1.0, map.z));
     float jag = sea.phase + (grain - 0.5) * 0.07;
     float roll = jag > 0.5 ? smoothstep(0.9, 0.965, jag) : exp(-max(jag, 0.0) * 13.0);
     float crest = smoothstep(0.35, 0.6, roll * (0.72 + grain * 0.62) * sea.broken);
@@ -217,7 +280,11 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float cap = smoothstep(0.66, 0.98, (sea.height - SEA_LEVEL) * 2.0 * map.z + grain * 0.42 - 0.12) * web * 0.5 * fade;
     float wake = smoothstep(0.42, 0.72, churn * 0.75 + grain * 0.36);
     float foam = saturate(max(max(max(rim, crest), wake * 0.85), max(max(trail * 0.9, lip), cap)));
-    color = lerp(color, foamLight * lerp(0.86, 1.0, web), foam * _SeaFoamTint.a);
+    float3 foamSun = _SeaSun.rgb * (shadow * saturate(dot(normal, _SeaSunDirection.xyz) * 0.75 + 0.2));
+    float4 froth = SeaFroth(p + drift * 3.0, foam, grain, _SeaAmbient.rgb * 1.05 + lampSoft * 0.6, foamSun);
+    float milk = smoothstep(0.0, 0.7, foam) * 0.5;
+    color = lerp(color, (_SeaShallow.rgb * 1.6 + 0.16) * light, milk * saturate(1.0 - froth.a));
+    color = lerp(color, froth.rgb, froth.a * _SeaFoamTint.a);
 
     if (_SeaIce.x > 0.0)
     {
@@ -232,7 +299,7 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
         edgeBelow += top;
     }
 
-    float film = smoothstep(0.0, 0.05, edgeBelow + foam * 0.03);
+    float film = smoothstep(0.0, 0.016, edgeBelow - ragged + (1.0 - map.z) * 0.002);
     return lerp(EnvColor(i.uv), color, film);
 }
 
@@ -257,9 +324,14 @@ float4 SeaSand(float3 position, float3 view, float dist)
     float3 mirrored = SkyLook(ray, _SeaSunDirection.xyz);
     float glint = pow(saturate(dot(normal, normalize(_SeaSunDirection.xyz + view))), 260.0);
     float3 color = mirrored * fresnel + _SeaSun.rgb * glint * sheen * 1.6 * EnvShadow(position);
-    float mark = exp(-pow((g - reach + (grain - 0.5) * 0.02) / 0.012, 2.0)) * smoothstep(0.28, 0.42, f) * (1.0 - smoothstep(0.6, 0.98, f));
-    float foam = saturate(mark * smoothstep(0.32, 0.6, lace.r * 0.5 + lace.g * 0.55) * map.z * map.w * 1.3);
-    float3 foamLight = _SeaFoamTint.rgb * (_SeaAmbient.rgb + _SeaSun.rgb * EnvShadow(position) * 0.6);
+    float2 drift = _SeaWind.xy * 0.012;
+    float2 fine = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, p * 0.19 + drift).rg;
+    float broad = SAMPLE_TEXTURE2D(_SeaFoam, sampler_LinearRepeat, float2(-p.y, p.x) * 0.077 - drift).g;
+    float ridge = g - reach + SeaRagged(broad, fine.y) * map.z;
+    float mark = exp(-pow(ridge / (ridge > 0.0 ? 0.006 : 0.015), 2.0)) * smoothstep(0.26, 0.4, f) * (1.0 - smoothstep(0.52, 0.98, f));
+    float4 froth = SeaFroth(p + drift * 3.0, mark * lerp(0.95, 0.55, smoothstep(0.4, 0.9, f)), broad, _SeaAmbient.rgb, _SeaSun.rgb * (EnvShadow(position) * 0.62));
+    float foam = saturate(froth.a * map.z * map.w * 1.2);
+    float3 foamLight = froth.rgb;
     wet *= smoothstep(-0.95, -0.1, g);
     float keep = lerp(1.0, 0.58, wet) * (1.0 - fresnel);
     return float4(lerp(color, foamLight, foam * 0.85), keep * (1.0 - foam * 0.85));

@@ -301,7 +301,8 @@ namespace Ilhado
 
         Vector3 ThirdPersonPosition(Vector3 eye, Quaternion view, float fraction)
         {
-            return eye + view * CurrentOffset() * Mathf.Clamp01(fraction);
+            Vector3 position = eye + view * CurrentOffset() * Mathf.Clamp01(fraction);
+            return agent != null && agent.motor != null ? agent.motor.DryView(position) : position;
         }
 
         Vector3 CurrentOffset()

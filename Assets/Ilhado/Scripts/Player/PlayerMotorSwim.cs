@@ -19,7 +19,8 @@ namespace Ilhado
         public float plungeDrag = 0.85f;
         public float strokeLength = 2.3f;
         public float surfaceEyeDepth = 0.1f;
-        public float floatEyeHeight = 0.15f;
+        public float floatEyeHeight = 0.2f;
+        public float cameraClearance = 0.34f;
 
         public bool isDiving => simulating ? diving : (moveFlags.Value & flagDiving) != 0;
         public float strokePhase { get; private set; }
@@ -35,7 +36,7 @@ namespace Ilhado
         bool plunging;
         float emergeUntil;
         Vector3 swimVelocity;
-        bool wasWet;
+        float dryView;
 
         float WaterHeight(Vector3 position) => WaterSurface.isReady ? WaterSurface.HeightAt(position) : Game.terrain != null ? Game.terrain.seaLevel : 0f;
 
@@ -67,12 +68,24 @@ namespace Ilhado
                 float column = level - FloorBelow(position);
                 localSwimming = column > diveStandDepth && depth > 0f;
             }
-            else if (localSwimming) localSwimming = depth > swimExitDepth || (!localGrounded && depth > swimExitDepth * 0.8f);
+            else if (localSwimming)
+            {
+                float leave = swimExitDepth * 0.8f;
+                localSwimming = Mathf.Max(depth, WaterHeight(position) - position.y) > leave && level - FloorBelow(position) > leave;
+            }
             else localSwimming = depth > swimDepth;
             if (localSwimming && !swam) EnterWater();
             if (!localSwimming && swam) LeaveWater();
             eyeDepth = WaterHeight(position) - (position.y + currentEyeHeight);
             if (localSwimming) TrackDive();
+            dryView = Mathf.MoveTowards(dryView, localSwimming && !diving ? 1f : 0f, Time.deltaTime * 3f);
+        }
+
+        public Vector3 DryView(Vector3 position)
+        {
+            if (dryView <= 0f || !WaterSurface.isReady) return position;
+            position.y = Mathf.Lerp(position.y, Mathf.Max(position.y, WaterSurface.HeightAt(position) + cameraClearance), Smooth01(dryView));
+            return position;
         }
 
         void EnterWater()

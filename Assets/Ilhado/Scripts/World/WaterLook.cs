@@ -33,7 +33,7 @@ namespace Ilhado
         public Vector4 foam;
         public Vector4 shine;
         public float ice;
-        public float moonShine = 9f;
+        public float moonShine = 14f;
         public float surfPeriod = 4.7f;
         public float surfHeight = 0.72f;
         public float runUp = 0.3f;

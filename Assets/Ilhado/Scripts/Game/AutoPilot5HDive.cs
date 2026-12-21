@@ -60,18 +60,20 @@ namespace Ilhado
             yield return Drop(deep, -1.2f, yaw);
             yield return new WaitForSeconds(2.5f);
             float eye = player.eyePosition.y - WaterSurface.HeightAt(player.transform.position);
-            Check("boia na superficie", motor.isSwimming && !motor.isDiving && Mathf.Abs(eye - 0.15f) < 0.12f, $"olho {eye:F2} m acima da onda, nadando={motor.isSwimming}");
+            Check("boia na superficie", motor.isSwimming && !motor.isDiving && Mathf.Abs(eye - motor.floatEyeHeight) < 0.12f, $"olho {eye:F2} m acima da onda, nadando={motor.isSwimming}");
             float swing = 0f;
             float low = 99f;
             float high = -99f;
-            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            bool steady = true;
+            for (float t = 0f; t < 8f; t += Time.deltaTime)
             {
+                steady &= motor.isSwimming && !motor.isDiving;
                 low = Mathf.Min(low, player.eyePosition.y);
                 high = Mathf.Max(high, player.eyePosition.y);
-                swing = Mathf.Max(swing, Mathf.Abs(player.eyePosition.y - WaterSurface.HeightAt(player.transform.position) - 0.15f));
+                swing = Mathf.Max(swing, Mathf.Abs(player.eyePosition.y - WaterSurface.HeightAt(player.transform.position) - motor.floatEyeHeight));
                 yield return null;
             }
-            Check("acompanha a ondulacao", swing < 0.16f && high - low > 0.05f, $"sobe e desce {high - low:F2} m com a onda, erro maximo {swing:F2} m");
+            Check("acompanha a ondulacao", steady && swing < 0.16f && high - low > 0.05f, $"sobe e desce {high - low:F2} m com a onda em 8 s, erro maximo {swing:F2} m, sempre boiando={steady}");
             yield return MoveTest(yaw);
             yield return BreathTest(breath, yaw);
             yield return DrownTest(breath);
@@ -138,7 +140,7 @@ namespace Ilhado
             float lost = health - player.vitals.health.Value;
             string cause = DamageSystem.Describe(new DamageInfo(1f, Vector3.zero, Vector3.zero, DamageSource.Drown));
             Check("sem ar perde vida", lost >= 15.9f && lost <= 32.1f, $"perdeu {lost:F0} de vida em ~3,4 s sem ar, causa=\"{cause}\"");
-            pilot.Shot("m10_afogando");
+            Shot("m10_afogando");
             breath.holdSeconds = hold;
             player.vitals.godMode = true;
             yield return Surface();
@@ -167,7 +169,7 @@ namespace Ilhado
             Look(yaw, 0f);
             fire = true;
             yield return new WaitForSeconds(0.8f);
-            pilot.Shot("m20_arma_molhada");
+            Shot("m20_arma_molhada");
             fire = false;
             int under = player.weapon.ammoInMagazine;
             yield return Surface();
@@ -331,15 +333,16 @@ namespace Ilhado
                     crouch = false;
                     Look(yaw + 60f, 8f);
                     yield return new WaitForSeconds(0.7f);
-                    pilot.Shot($"f{k}{i}a_{names[k]}_fundo");
+                    Shot($"f{k}{i}a_{names[k]}_fundo");
                     Look(yaw + 200f, -28f);
                     yield return new WaitForSeconds(0.3f);
-                    pilot.Shot($"f{k}{i}b_{names[k]}_acima");
+                    Shot($"f{k}{i}b_{names[k]}_acima");
                     if (k != 2 || i != 1) continue;
                     player.flashlight.Value = true;
                     Look(yaw + 60f, 14f);
                     yield return new WaitForSeconds(0.6f);
-                    pilot.Shot("f29_noite_lanterna");
+                    Shot("f29_noite_lanterna");
+                    yield return null;
                     player.flashlight.Value = false;
                 }
             }
@@ -350,7 +353,7 @@ namespace Ilhado
             Look(along, 4f);
             for (int i = 0; i < 6; i++)
             {
-                pilot.Shot($"f3{i}_linha_dagua");
+                Shot($"f3{i}_linha_dagua");
                 yield return new WaitForSeconds(0.3f);
             }
         }

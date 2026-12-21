@@ -190,14 +190,14 @@ namespace Ilhado
                 {
                     Look(yaw + i * 90f, 6f);
                     yield return new WaitForSeconds(0.35f);
-                    pilot.Shot($"l{k}{i}_{names[k]}");
+                    Shot($"l{k}{i}_{names[k]}");
                 }
                 Vector3 floor = spots[k];
                 floor.y = Ground(floor);
-                pilot.DroneShot($"l{k}4_{names[k]}_perto", floor + new Vector3(1.6f, 0.8f, 1.2f), floor + Vector3.up * 0.25f, 70f, 900f);
-                pilot.DroneShot($"l{k}5_{names[k]}_alto", floor + new Vector3(7f, 2.6f, 5f), floor, 75f, 900f);
+                Drone($"l{k}4_{names[k]}_perto", floor + new Vector3(1.6f, 0.8f, 1.2f), floor + Vector3.up * 0.25f, 70f, 900f);
+                Drone($"l{k}5_{names[k]}_alto", floor + new Vector3(7f, 2.6f, 5f), floor, 75f, 900f);
                 floor.y = Game.terrain.seaLevel;
-                pilot.DroneShot($"l{k}6_{names[k]}_de_fora", floor + new Vector3(6f, 2.4f, 5f), floor, 75f, 900f);
+                Drone($"l{k}6_{names[k]}_de_fora", floor + new Vector3(6f, 2.4f, 5f), floor, 75f, 900f);
                 yield return null;
             }
             Vector3 lake = Vector3.zero;
@@ -222,7 +222,7 @@ namespace Ilhado
             {
                 Look(i * 120f, 4f);
                 yield return new WaitForSeconds(0.35f);
-                pilot.Shot($"l2{i}_agua_doce");
+                Shot($"l2{i}_agua_doce");
             }
         }
     }

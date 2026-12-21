@@ -4,6 +4,7 @@ Shader "Ilhado/WaterSpray"
     {
         _Shape("Shape", Float) = 0
         _Tint("Tint", Color) = (1, 1, 1, 1)
+        _Glow("Night Glow", Float) = 0
         _Cull("Cull", Float) = 0
     }
 
@@ -32,6 +33,7 @@ Shader "Ilhado/WaterSpray"
                 float4 _Tint;
                 float _Shape;
                 float _Cull;
+                float _Glow;
             CBUFFER_END
 
             struct Attributes
@@ -68,7 +70,11 @@ Shader "Ilhado/WaterSpray"
                 float depth = SEA_LEVEL - input.positionWS.y;
                 float3 color = input.color.rgb * light;
                 float alpha = input.color.a;
-                if (_Shape < 0.5) alpha *= smoothstep(1.0, 0.72, reach);
+                if (_Shape < 0.5)
+                {
+                    alpha *= smoothstep(1.0, 0.72, reach);
+                    color += float3(0.06, 0.5, 0.46) * (_Glow * _SeaClock.z * smoothstep(-0.05, 0.3, depth));
+                }
                 else if (_Shape < 1.5)
                 {
                     float shell = smoothstep(1.0, 0.86, reach) * lerp(0.2, 1.0, smoothstep(0.35, 0.92, reach));
