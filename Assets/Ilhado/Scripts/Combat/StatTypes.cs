@@ -49,7 +49,9 @@ namespace Ilhado
         XRayRange,
         ThornsPercent,
         NoFallDamage,
-        GatherPercent
+        GatherPercent,
+        ElectricBullets,
+        FireBullets
     }
 
     [Serializable]
