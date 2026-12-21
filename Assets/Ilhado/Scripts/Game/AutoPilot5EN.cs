@@ -676,7 +676,7 @@ namespace Ilhado
                 float nearest = float.MaxValue;
                 float first = -1f;
                 float started = Time.time;
-                while (Time.time - started < 50f && hunting.Count < group.Count)
+                while (Time.time - started < 50f && (hunting.Count < group.Count || nearest > 9f))
                 {
                     if (Time.time - started > 20f) Stand(player, flat, flat + Quaternion.Euler(0f, (Time.time - started) * 40f, 0f) * Vector3.forward);
                     foreach (Enemy enemy in group)
@@ -688,7 +688,7 @@ namespace Ilhado
                     }
                     yield return new WaitForSeconds(0.1f);
                 }
-                Check(pilot, nearest < 16f && hunting.Count * 2 >= group.Count, $"ronda de {id}: {hunting.Count} de {group.Count} acharam o jogador saindo de 45 m, primeira em {first:0} s, mais perto {nearest:0.0} m");
+                Check(pilot, nearest < 9f && hunting.Count * 2 >= group.Count, $"ronda de {id}: {hunting.Count} de {group.Count} acharam o jogador saindo de 45 m, primeira em {first:0} s, mais perto {nearest:0.0} m");
             }
             Game.enemies.ServerKillAll(flat, 300f);
             ClearEnemies();
