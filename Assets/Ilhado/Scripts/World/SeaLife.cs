@@ -229,7 +229,15 @@ namespace Ilhado
 
         static bool Suits(SeaPlantKind plant, SeaHabitat habitat, float depth, bool fresh) => plant.habitat == habitat && plant.fresh == fresh && depth >= plant.depth.x && depth <= plant.depth.y;
 
-        void Plant(Chunk chunk, int index, Vector3 position, float depth, float middle, int gx, int gz)
+        void Plant(
+            Chunk chunk,
+            int index,
+            Vector3 position,
+            float depth,
+            float middle,
+            int gx,
+            int gz
+        )
         {
             SeaPlantKind plant = active.plants[index];
             float roll = Unit(gx, gz, 5);

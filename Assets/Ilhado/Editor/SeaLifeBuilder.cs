@@ -40,7 +40,16 @@ namespace Ilhado.EditorTools
 
         static Mesh Keep(string name, MeshKit kit) => BuildKit.SaveMesh(kit, meshFolder + "/" + name + ".asset");
 
-        static SeaPlantKind Plant(string name, MeshKit kit, Material material, SeaHabitat habitat, float share, Vector2 depth, float small, float big)
+        static SeaPlantKind Plant(
+            string name,
+            MeshKit kit,
+            Material material,
+            SeaHabitat habitat,
+            float share,
+            Vector2 depth,
+            float small,
+            float big
+        )
         {
             Mesh mesh = Keep(name, kit);
             return new SeaPlantKind { name = name, mesh = mesh, material = material, habitat = habitat, share = share, depth = depth, scale = new Vector2(small, big), tall = mesh.bounds.max.y, tilt = material.GetFloat("_Sway") > 0f ? 0.25f : 0.8f };
@@ -52,7 +61,18 @@ namespace Ilhado.EditorTools
             return kind;
         }
 
-        static SeaFishKind Shoal(string name, MeshKit kit, Material material, float share, int few, int many, Vector2 size, float spread, float speed, float shallow)
+        static SeaFishKind Shoal(
+            string name,
+            MeshKit kit,
+            Material material,
+            float share,
+            int few,
+            int many,
+            Vector2 size,
+            float spread,
+            float speed,
+            float shallow
+        )
         {
             return new SeaFishKind { name = name, mesh = Keep(name, kit), material = material, share = share, count = new Vector2Int(few, many), size = size, spread = spread, speed = speed, depth = new Vector2(shallow, 14f) };
         }
