@@ -177,9 +177,9 @@ namespace Ilhado
             if (lastHealth >= 0f && alive && health < lastHealth - 1.5f)
             {
                 if (model != null) model.PlayAction(AvatarAction.Hurt);
-                if (!agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerHurt, transform.position + Vector3.up * 1.2f, 0.7f, Random.Range(0.94f, 1.08f));
+                if (!agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerHurt, transform.position + Vector3.up * 1.2f, 0.7f, Random.Range(0.94f, 1.08f) * agent.profile.Value.voicePitch);
             }
-            if (lastHealth > 0f && !alive && !agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerDeath, transform.position + Vector3.up, 0.9f, Random.Range(0.95f, 1.05f));
+            if (lastHealth > 0f && !alive && !agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerDeath, transform.position + Vector3.up, 0.9f, Random.Range(0.95f, 1.05f) * agent.profile.Value.voicePitch);
             lastHealth = alive ? health : 0f;
         }
 

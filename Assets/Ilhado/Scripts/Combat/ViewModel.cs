@@ -103,7 +103,7 @@ namespace Ilhado
         PlayerMotor motor;
         PlayerMotor subscribedMotor;
         WeaponController subscribedWeapon;
-        Material appliedMaterial;
+        bool armsReady;
         HoldMode mode;
         Vector3 offsetPosition;
         Vector3 offsetPositionVelocity;
@@ -118,7 +118,6 @@ namespace Ilhado
         bool hasReference;
         bool hasMesh;
         bool leftVisible;
-        bool sleevesOn;
         bool punchingLeft;
         bool punchingRight;
         float sprintWeight;
@@ -571,20 +570,7 @@ namespace Ilhado
         {
             PlayerAgent player = weapon.owner;
             CharacterModel model = player != null ? player.model : null;
-            if (model == null) return;
-            sleevesOn = model.shirtStyle > 0;
-            Material material = model.lookMaterial;
-            if (material == null || material == appliedMaterial) return;
-            appliedMaterial = material;
-            SetMaterial(rightArmRenderer, material);
-            SetMaterial(rightSleeveRenderer, material);
-            SetMaterial(leftArmRenderer, material);
-            SetMaterial(leftSleeveRenderer, material);
-        }
-
-        static void SetMaterial(Renderer target, Material material)
-        {
-            if (target != null) target.sharedMaterial = material;
+            armsReady = model != null && model.DressViewArms(this);
         }
 
         void UpdateVisibility()
@@ -597,10 +583,8 @@ namespace Ilhado
             bool right = !hide && (!fists || punchingRight);
             bool left = !hide && (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft);
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
-            SetVisible(rightArmRenderer, right);
-            SetVisible(rightSleeveRenderer, right && sleevesOn);
-            SetVisible(leftArmRenderer, left);
-            SetVisible(leftSleeveRenderer, left && sleevesOn);
+            SetVisible(rightArmRenderer, right && armsReady);
+            SetVisible(leftArmRenderer, left && armsReady);
         }
 
         static void SetVisible(Renderer target, bool visible)

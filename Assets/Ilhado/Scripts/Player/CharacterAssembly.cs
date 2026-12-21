@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public sealed partial class CharacterAssembly
+    {
+        public Vector3[] positions = new Vector3[0];
+        public Vector3[] normals = new Vector3[0];
+        public Vector2[] uvs = new Vector2[0];
+        public byte[] bones = new byte[0];
+        public float[] weights = new float[0];
+        public int[] indices = new int[0];
+        public int vertexCount;
+        public int indexCount;
+
+        static readonly float[] packTops = { 1.33f, 1.38f, 1.63f };
+
+        public void Clear()
+        {
+            vertexCount = 0;
+            indexCount = 0;
+        }
+
+        public static bool HasFeet(in CharacterWear wear) => wear.pants < 0 || wear.pants == 1;
+
+        public void Build(in CharacterProfile profile, in CharacterWear wear, List<CharacterPiece> extras)
+        {
+            Clear();
+            bool hat = wear.hat >= 0;
+            bool flaps = wear.hat == 4;
+            bool mask = wear.mask >= 0;
+            bool gas = wear.mask == 1;
+            bool shades = wear.glasses >= 0;
+            int gear = profile[Trait.FaceGear];
+            bool patch = gear == 1 && !shades && !gas;
+            bool redNose = gear == 5 && !mask;
+            int eyes = profile[Trait.Eyes];
+            if (shades && eyes == 12) eyes = 1;
+            Add(CharacterPartGroup.Body, 0);
+            if (!gas)
+            {
+                Add(CharacterPartGroup.EyeRight, eyes);
+                if (!patch) Add(CharacterPartGroup.EyeLeft, eyes);
+            }
+            Add(CharacterPartGroup.Brows, profile[Trait.Brows]);
+            int nose = profile[Trait.Nose];
+            if (!mask)
+            {
+                if (!redNose) Add(CharacterPartGroup.Nose, nose);
+                Add(CharacterPartGroup.Mouth, profile[Trait.Mouth]);
+            }
+            int ears = profile[Trait.Ears];
+            if (!flaps) Add(hat ? CharacterPartGroup.EarsUnderHat : CharacterPartGroup.Ears, ears);
+            int first = vertexCount;
+            Add(!hat ? CharacterPartGroup.Hair : flaps ? CharacterPartGroup.HairUnderFlaps : CharacterPartGroup.HairUnderHat, profile[Trait.Hair]);
+            if (wear.backpack >= 0) Tuck(first, packTops[Mathf.Clamp(wear.backpack, 0, packTops.Length - 1)]);
+            Add(!mask ? CharacterPartGroup.Beard : gas ? CharacterPartGroup.BeardUnderGas : CharacterPartGroup.BeardUnderCloth, profile[Trait.Beard]);
+            if (HasFeet(wear))
+            {
+                int sock = profile[Trait.Socks];
+                Add(CharacterPaint.HasSock(sock, true) ? CharacterPartGroup.SockRight : CharacterPartGroup.FootRight, 0);
+                Add(CharacterPaint.HasSock(sock, false) ? CharacterPartGroup.SockLeft : CharacterPartGroup.FootLeft, 0);
+            }
+            if (wear.pants < 0) Add(CharacterPartGroup.Underwear, profile[Trait.Underwear]);
+            if (!flaps) AddMirrored(CharacterPartGroup.Earrings, profile[Trait.Earrings], CharacterLibrary.LobeOffset(ears));
+            AddPiercing(profile[Trait.Piercing], nose, mask, gas, shades);
+            bool gearFits = gear == 2 || gear == 5 ? !mask : gear == 6 || gear == 7 ? !hat : !shades && !gas;
+            if (gearFits) Add(CharacterPartGroup.FaceGear, gear);
+            AddNecklace(profile[Trait.Necklace], wear);
+            if (wear.shirt <= 0)
+            {
+                Add(CharacterPartGroup.WristRight, profile[Trait.WristRight]);
+                Add(CharacterPartGroup.WristLeft, profile[Trait.WristLeft]);
+            }
+            Add(CharacterPartGroup.Ring, profile[Trait.Ring]);
+            Add(CharacterPartGroup.Shirt, wear.shirt);
+            Add(CharacterPartGroup.Pants, wear.pants);
+            Add(CharacterPartGroup.Vest, wear.vest);
+            Add(CharacterPartGroup.Backpack, wear.backpack);
+            Add(CharacterPartGroup.Hat, wear.hat);
+            Add(CharacterPartGroup.Glasses, wear.glasses);
+            Add(CharacterPartGroup.Mask, wear.mask);
+            for (int i = 0; extras != null && i < extras.Count; i++) Append(extras[i], Vector3.zero);
+            Reshape(CharacterMorph.For(profile));
+        }
+
+        void AddPiercing(int piercing, int nose, bool mask, bool gas, bool shades)
+        {
+            if (piercing == 0 || piercing == 6 && (shades || gas) || piercing != 3 && piercing != 6 && mask) return;
+            int first = vertexCount;
+            Vector3 offset = piercing == 2 ? CharacterLibrary.SeptumOffset(nose) : piercing == 1 || piercing == 7 ? CharacterLibrary.NostrilOffset(nose) : Vector3.zero;
+            Add(CharacterPartGroup.Piercing, piercing);
+            if (offset == Vector3.zero) return;
+            for (int i = first; i < vertexCount; i++)
+            {
+                float hold = piercing == 7 ? 1f - Mathf.Clamp01((positions[i].x - 0.034f) / 0.06f) : 1f;
+                positions[i] += offset * hold;
+            }
+        }
+
+        void AddNecklace(int necklace, in CharacterWear wear)
+        {
+            const int choker = 6;
+            if (necklace != choker && (wear.shirt > 0 || wear.vest >= 0)) return;
+            int first = vertexCount;
+            Add(CharacterPartGroup.Necklace, necklace);
+            if (wear.shirt != 0 || necklace == choker) return;
+            for (int i = first; i < vertexCount; i++)
+            {
+                Vector3 p = positions[i];
+                var away = new Vector3(p.x * 0.35f, Mathf.Clamp01((p.y - 1.27f) * 9f) * 0.2f, p.z);
+                positions[i] = p + away.normalized * 0.014f;
+            }
+        }
+
+        void AddMirrored(CharacterPartGroup group, int variant, Vector3 offset)
+        {
+            int first = vertexCount;
+            Add(group, variant);
+            for (int i = first; i < vertexCount; i++) positions[i] += new Vector3(positions[i].x < 0f ? -offset.x : offset.x, offset.y, offset.z);
+        }
+
+        void Tuck(int first, float top)
+        {
+            for (int i = first; i < vertexCount; i++)
+            {
+                Vector3 p = positions[i];
+                if (p.y > top || p.z > -0.08f) continue;
+                float limit = p.y > 1.43f ? -0.236f : Mathf.Lerp(-0.166f, -0.236f, Mathf.InverseLerp(1.36f, 1.43f, p.y));
+                if (p.z >= limit) continue;
+                p.z = limit;
+                positions[i] = p;
+            }
+        }
+
+        public void Add(CharacterPartGroup group, int variant)
+        {
+            if (variant < 0) return;
+            CharacterPiece piece = CharacterLibrary.Find(group, variant);
+            if (piece != null) Append(piece, Vector3.zero);
+        }
+
+        public void Append(CharacterPiece piece, Vector3 offset)
+        {
+            int count = piece.vertexCount;
+            Reserve(vertexCount + count, indexCount + piece.indices.Length);
+            System.Array.Copy(piece.positions, 0, positions, vertexCount, count);
+            System.Array.Copy(piece.normals, 0, normals, vertexCount, count);
+            System.Array.Copy(piece.uvs, 0, uvs, vertexCount, count);
+            System.Array.Copy(piece.bones, 0, bones, vertexCount * 4, count * 4);
+            System.Array.Copy(piece.weights, 0, weights, vertexCount * 4, count * 4);
+            if (offset != Vector3.zero)
+            {
+                for (int i = vertexCount; i < vertexCount + count; i++) positions[i] += offset;
+            }
+            for (int i = 0; i < piece.indices.Length; i++) indices[indexCount + i] = piece.indices[i] + vertexCount;
+            vertexCount += count;
+            indexCount += piece.indices.Length;
+        }
+
+        void Reserve(int vertices, int triangles)
+        {
+            if (positions.Length < vertices)
+            {
+                int size = Mathf.Max(vertices, positions.Length * 2, 8192);
+                System.Array.Resize(ref positions, size);
+                System.Array.Resize(ref normals, size);
+                System.Array.Resize(ref uvs, size);
+                System.Array.Resize(ref bones, size * 4);
+                System.Array.Resize(ref weights, size * 4);
+            }
+            if (indices.Length < triangles) System.Array.Resize(ref indices, Mathf.Max(triangles, indices.Length * 2, 32768));
+        }
+
+        public void BuildView(in CharacterProfile profile, in CharacterWear wear, bool right)
+        {
+            Clear();
+            Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, 0);
+            if (wear.shirt > 0) Add(right ? CharacterPartGroup.ViewCuffRight : CharacterPartGroup.ViewCuffLeft, 0);
+            else Add(right ? CharacterPartGroup.ViewWristRight : CharacterPartGroup.ViewWristLeft, profile[right ? Trait.WristRight : Trait.WristLeft]);
+            if (right) Add(CharacterPartGroup.ViewRing, profile[Trait.Ring]);
+            float thickness = CharacterMorph.Body(profile[Trait.Body]).lowerArm;
+            if (thickness == 1f) return;
+            Vector3 elbow = CharacterLook.viewElbow.normalized;
+            Vector3 wrist = CharacterLook.viewWrist;
+            if (!right)
+            {
+                elbow.x = -elbow.x;
+                wrist.x = -wrist.x;
+            }
+            for (int i = 0; i < vertexCount; i++)
+            {
+                Vector3 away = positions[i] - wrist;
+                float along = Vector3.Dot(away, elbow);
+                if (along <= 0f) continue;
+                positions[i] += (away - elbow * along) * ((thickness - 1f) * Mathf.Clamp01(along / 0.09f));
+            }
+        }
+
+        void Reshape(CharacterMorph morph)
+        {
+            if (!morph.active) return;
+            for (int i = 0; i < vertexCount; i++)
+            {
+                PieceSkin skin = default;
+                for (int k = i * 4; k < i * 4 + 4; k++)
+                {
+                    if (weights[k] > 0f) skin.Add(bones[k], weights[k]);
+                }
+                morph.Apply(ref positions[i], ref normals[i], skin);
+            }
+        }
+    }
+}

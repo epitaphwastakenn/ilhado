@@ -13,15 +13,7 @@ namespace Ilhado
         public string starterShirt = "camiseta";
         public string starterPants = "calca_jeans";
 
-        enum Trait
-        {
-            Skin,
-            HairStyle,
-            HairColor,
-            Eyes,
-            Beard,
-            Face
-        }
+        static readonly Trait[] steps = { Trait.Skin, Trait.Hair, Trait.HairColor, Trait.Eyes, Trait.Beard, Trait.Mouth };
 
         RectTransform window;
         UiCoreTween tween;
@@ -43,13 +35,12 @@ namespace Ilhado
             nameField.characterLimit = 20;
             nameField.onValidateInput = ValidateNameCharacter;
             UiCoreStyle.Section(body, "LookSection", "Aparência", 62f, columnWidth);
-            selectors = new MenuSelector[6];
-            selectors[(int)Trait.Skin] = MenuWidgets.Selector(body, "Tom de pele", new Vector2(0f, 96f), columnWidth, step => Step(Trait.Skin, step));
-            selectors[(int)Trait.HairStyle] = MenuWidgets.Selector(body, "Cabelo", new Vector2(0f, 96f + rowSpacing), columnWidth, step => Step(Trait.HairStyle, step));
-            selectors[(int)Trait.HairColor] = MenuWidgets.Selector(body, "Cor do cabelo", new Vector2(0f, 96f + rowSpacing * 2f), columnWidth, step => Step(Trait.HairColor, step));
-            selectors[(int)Trait.Eyes] = MenuWidgets.Selector(body, "Cor dos olhos", new Vector2(0f, 96f + rowSpacing * 3f), columnWidth, step => Step(Trait.Eyes, step));
-            selectors[(int)Trait.Beard] = MenuWidgets.Selector(body, "Barba", new Vector2(0f, 96f + rowSpacing * 4f), columnWidth, step => Step(Trait.Beard, step));
-            selectors[(int)Trait.Face] = MenuWidgets.Selector(body, "Rosto", new Vector2(0f, 96f + rowSpacing * 5f), columnWidth, step => Step(Trait.Face, step));
+            selectors = new MenuSelector[steps.Length];
+            for (int i = 0; i < steps.Length; i++)
+            {
+                Trait trait = steps[i];
+                selectors[i] = MenuWidgets.Selector(body, CharacterTraits.Of(trait).title, new Vector2(0f, 96f + rowSpacing * i), columnWidth, step => Step(trait, step));
+            }
             TextMeshProUGUI tip = UiKit.Label(body, "Tip", "Seu nome aparece para os outros jogadores. Você começa a partida sem roupas: a prévia mostra uma roupa inicial só para você ver o visual.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
             UiCoreStyle.TopLeft(tip.rectTransform, 0f, 96f + rowSpacing * 6f + 8f, columnWidth, 70f);
             Button randomButton = UiCoreStyle.Button(body, "Random", "Aleatório", Randomize);
@@ -148,27 +139,7 @@ namespace Ilhado
 
         void Step(Trait trait, int step)
         {
-            switch (trait)
-            {
-                case Trait.Skin:
-                    profile.skinTone = Wrap(profile.skinTone, step, CharacterProfile.skinTones.Length);
-                    break;
-                case Trait.HairStyle:
-                    profile.hairStyle = Wrap(profile.hairStyle, step, CharacterProfile.hairStyleNames.Length);
-                    break;
-                case Trait.HairColor:
-                    profile.hairColor = Wrap(profile.hairColor, step, CharacterProfile.hairColors.Length);
-                    break;
-                case Trait.Eyes:
-                    profile.eyeColor = Wrap(profile.eyeColor, step, CharacterProfile.eyeColors.Length);
-                    break;
-                case Trait.Beard:
-                    profile.beard = Wrap(profile.beard, step, CharacterProfile.beardNames.Length);
-                    break;
-                default:
-                    profile.face = Wrap(profile.face, step, CharacterProfile.faceNames.Length);
-                    break;
-            }
+            profile[trait] = Wrap(profile[trait], step, CharacterTraits.CountOf(trait));
             RefreshAll();
         }
 
@@ -180,19 +151,14 @@ namespace Ilhado
 
         void Randomize()
         {
-            profile = CharacterProfile.Random(new System.Random());
+            profile = CharacterProfile.RandomStyle(new System.Random());
             RefreshAll();
         }
 
         void RefreshAll()
         {
             profile = profile.Sanitized();
-            selectors[(int)Trait.Skin].SetValue(CharacterProfile.skinToneNames[profile.skinTone], profile.skin);
-            selectors[(int)Trait.HairStyle].SetValue(CharacterProfile.hairStyleNames[profile.hairStyle]);
-            selectors[(int)Trait.HairColor].SetValue(CharacterProfile.hairColorNames[profile.hairColor], profile.hair);
-            selectors[(int)Trait.Eyes].SetValue(CharacterProfile.eyeColorNames[profile.eyeColor], profile.eyes);
-            selectors[(int)Trait.Beard].SetValue(CharacterProfile.beardNames[profile.beard]);
-            selectors[(int)Trait.Face].SetValue(CharacterProfile.faceNames[profile.face]);
+            for (int i = 0; i < steps.Length; i++) selectors[i].SetValue(CharacterTraits.Of(steps[i]).names[profile[steps[i]]]);
             if (preview != null) preview.Apply(profile);
         }
 

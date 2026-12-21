@@ -31,7 +31,36 @@ namespace Ilhado
         Backpack,
         Pants,
         Relic,
-        Gear
+        Gear,
+        EyeRight,
+        EyeLeft,
+        Brows,
+        Nose,
+        Mouth,
+        Ears,
+        EarsUnderHat,
+        HairUnderFlaps,
+        BeardUnderCloth,
+        BeardUnderGas,
+        FootRight,
+        FootLeft,
+        SockRight,
+        SockLeft,
+        Underwear,
+        Earrings,
+        Piercing,
+        FaceGear,
+        Necklace,
+        WristRight,
+        WristLeft,
+        Ring,
+        ViewArmRight,
+        ViewArmLeft,
+        ViewWristRight,
+        ViewWristLeft,
+        ViewRing,
+        ViewCuffRight,
+        ViewCuffLeft
     }
 
     [Serializable]
@@ -63,8 +92,6 @@ namespace Ilhado
         const float tau = Mathf.PI * 2f;
 
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
-        static readonly Color underwearColor = Palette.ColorOf(Swatch.CharUnderwear);
-        static readonly Color underwearBandColor = Palette.ColorOf(Swatch.CharUnderwearBand);
         static readonly Quaternion boneFix = Quaternion.Euler(-90f, 0f, 0f);
 
         public Transform rig;
@@ -111,13 +138,11 @@ namespace Ilhado
         public int shirtStyle => groupVariants != null ? groupVariants[(int)CharacterPartGroup.Shirt] : -1;
 
         Texture2D lookTexture;
-        Color32[] lookColors;
         int[] groupVariants;
         Color[] groupTints;
         bool initialized;
         bool renderingEnabled;
         bool externallyDriven;
-        bool hatOn;
         bool flashlightOn;
         HoldStyle holdStyle;
         float supportReach = 0.3f;
@@ -237,32 +262,6 @@ namespace Ilhado
             RefreshLook();
         }
 
-        void CreateLook()
-        {
-            if (!renderingEnabled) return;
-            Material source = heldMaterial;
-            for (int i = 0; source == null && i < parts.Length; i++)
-            {
-                if (parts[i].look && parts[i].renderer != null) source = parts[i].renderer.sharedMaterial;
-            }
-            if (source == null) return;
-            lookColors = new Color32[CharacterLook.slotCount];
-            CharacterLook.FillFixed(lookColors);
-            lookTexture = new Texture2D(CharacterLook.size, CharacterLook.size, TextureFormat.RGBA32, false) { name = "CharacterLook", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            lookMaterial = new Material(source) { name = "CharacterLook", mainTexture = lookTexture };
-            lookMaterial.SetColor(baseColorId, Color.white);
-            for (int i = 0; i < parts.Length; i++)
-            {
-                if (parts[i].look && parts[i].renderer != null) parts[i].renderer.sharedMaterial = lookMaterial;
-            }
-        }
-
-        void OnDestroy()
-        {
-            if (lookMaterial != null) Destroy(lookMaterial);
-            if (lookTexture != null) Destroy(lookTexture);
-        }
-
         public void ApplyProfile(CharacterProfile value)
         {
             EnsureInitialized();
@@ -281,7 +280,6 @@ namespace Ilhado
             if (groupVariants[index] == variant && groupTints[index] == tint) return;
             groupVariants[index] = variant;
             groupTints[index] = tint;
-            if (group == CharacterPartGroup.Hat) hatOn = variant >= 0;
             RefreshVisibility();
             RefreshLook();
         }
@@ -320,6 +318,7 @@ namespace Ilhado
                 Renderer part = parts[i].renderer;
                 if (part != null) part.shadowCastingMode = mode;
             }
+            if (skin != null) skin.shadowCastingMode = mode;
             if (heldRenderer != null) heldRenderer.shadowCastingMode = mode;
         }
 
@@ -973,91 +972,6 @@ namespace Ilhado
         void Pose(Transform bone, int index, Quaternion target, float amount)
         {
             if (bone != null) bone.localRotation = Quaternion.Slerp(deathFrom[index], target, amount);
-        }
-
-        void RefreshVisibility()
-        {
-            if (parts == null || groupVariants == null) return;
-            for (int i = 0; i < parts.Length; i++)
-            {
-                CharacterPart part = parts[i];
-                if (part.renderer == null) continue;
-                bool visible;
-                switch (part.group)
-                {
-                    case CharacterPartGroup.Body:
-                    case CharacterPartGroup.Gear:
-                        visible = true;
-                        break;
-                    case CharacterPartGroup.Face:
-                        visible = part.variant == profile.face;
-                        break;
-                    case CharacterPartGroup.Hair:
-                        visible = part.variant == profile.hairStyle && !hatOn;
-                        break;
-                    case CharacterPartGroup.HairUnderHat:
-                        visible = part.variant == profile.hairStyle && hatOn;
-                        break;
-                    case CharacterPartGroup.Beard:
-                        visible = part.variant == profile.beard;
-                        break;
-                    default:
-                        visible = groupVariants[(int)part.group] == part.variant;
-                        break;
-                }
-                if (part.renderer.enabled != visible) part.renderer.enabled = visible;
-            }
-        }
-
-        void RefreshLook()
-        {
-            if (lookTexture == null || lookColors == null || groupVariants == null) return;
-            Color skin = profile.skin;
-            Color hair = profile.hair;
-            int shirt = groupVariants[(int)CharacterPartGroup.Shirt];
-            int pants = groupVariants[(int)CharacterPartGroup.Pants];
-            Color shirtColor = groupTints[(int)CharacterPartGroup.Shirt];
-            Color pantsColor = groupTints[(int)CharacterPartGroup.Pants];
-            bool sleeves = shirt > 0;
-            bool longPants = pants >= 0 && pants != 1;
-            Set(CharacterLook.skin, skin);
-            Set(CharacterLook.skinShade, CharacterLook.Shade(skin, 0.84f));
-            Set(CharacterLook.lip, CharacterLook.Shade(skin, 0.78f));
-            Set(CharacterLook.iris, profile.eyes);
-            Set(CharacterLook.hair, hair);
-            Set(CharacterLook.hairShade, CharacterLook.Shade(hair, 0.74f));
-            Set(CharacterLook.brow, CharacterLook.Shade(hair, 0.82f));
-            Set(CharacterLook.torso, shirt >= 0 ? shirtColor : skin);
-            Set(CharacterLook.upperArmTop, shirt >= 0 ? shirtColor : skin);
-            Set(CharacterLook.upperArmLow, sleeves ? shirtColor : skin);
-            Set(CharacterLook.forearm, sleeves ? shirtColor : skin);
-            Set(CharacterLook.waistBand, pants >= 0 ? pantsColor : underwearBandColor);
-            Set(CharacterLook.pelvis, pants >= 0 ? pantsColor : underwearColor);
-            Set(CharacterLook.thighTop, pants >= 0 ? pantsColor : underwearColor);
-            Set(CharacterLook.thighMid, pants >= 0 ? pantsColor : skin);
-            Set(CharacterLook.legLow, longPants ? pantsColor : skin);
-            Set(CharacterLook.shin, longPants ? pantsColor : skin);
-            Tinted(CharacterLook.shirt, CharacterLook.shirtTrim, CharacterLook.shirtDark, shirtColor);
-            Tinted(CharacterLook.pants, CharacterLook.pantsTrim, CharacterLook.pantsDark, pantsColor);
-            Tinted(CharacterLook.vest, CharacterLook.vestTrim, -1, groupTints[(int)CharacterPartGroup.Vest]);
-            Tinted(CharacterLook.backpack, CharacterLook.backpackTrim, -1, groupTints[(int)CharacterPartGroup.Backpack]);
-            Tinted(CharacterLook.hat, CharacterLook.hatTrim, -1, groupTints[(int)CharacterPartGroup.Hat]);
-            Tinted(CharacterLook.glasses, CharacterLook.glassesTrim, -1, groupTints[(int)CharacterPartGroup.Glasses]);
-            Tinted(CharacterLook.mask, CharacterLook.maskTrim, -1, groupTints[(int)CharacterPartGroup.Mask]);
-            lookTexture.SetPixels32(lookColors);
-            lookTexture.Apply(false, false);
-        }
-
-        void Set(int slot, Color color)
-        {
-            lookColors[slot] = color;
-        }
-
-        void Tinted(int main, int trim, int dark, Color color)
-        {
-            Set(main, color);
-            Set(trim, CharacterLook.Shade(color, 0.76f));
-            if (dark >= 0) Set(dark, CharacterLook.Shade(color, 0.58f));
         }
 
         float DurationOf(AvatarAction action)

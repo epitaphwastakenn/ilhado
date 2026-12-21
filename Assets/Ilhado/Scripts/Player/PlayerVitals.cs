@@ -269,18 +269,20 @@ namespace Ilhado
             return true;
         }
 
+        float VoicePitch() => agent != null ? agent.profile.Value.voicePitch : 1f;
+
         [Rpc(SendTo.Owner)]
         void DamagedRpc(DamageInfo info)
         {
             GameEvents.RaiseLocalDamaged(info);
-            Sfx.Play(SfxId.PlayerHurt, Mathf.Clamp(0.55f + info.amount * 0.02f, 0.55f, 1f), Random.Range(0.94f, 1.06f));
+            Sfx.Play(SfxId.PlayerHurt, Mathf.Clamp(0.55f + info.amount * 0.02f, 0.55f, 1f), Random.Range(0.94f, 1.06f) * VoicePitch());
             if (agent != null && agent.cameraRig != null) agent.cameraRig.AddShake(Mathf.Clamp(0.2f + info.amount * 0.015f, 0.2f, 0.65f));
         }
 
         [Rpc(SendTo.Owner)]
         void DiedRpc(FixedString64Bytes killer)
         {
-            Sfx.Play(SfxId.PlayerDeath);
+            Sfx.Play(SfxId.PlayerDeath, 1f, VoicePitch());
             if (agent != null && agent.cameraRig != null) agent.cameraRig.AddShake(0.8f);
             GameEvents.RaiseLocalDied(killer.ToString());
         }
