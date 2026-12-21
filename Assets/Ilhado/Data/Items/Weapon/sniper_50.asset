@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: sniper_50
   displayName: Sniper .50
-  description: "Sniper antimaterial do ex\xE9rcito, com ferrolho e luneta 7x. Um acerto resolve quase tudo, e a ilha inteira escuta."
+  description: "Sniper antimaterial do ex\xE9rcito, com ferrolho e luneta 7x. Tiro instant\xE2neo e reto: um acerto resolve quase tudo, e a ilha inteira escuta."
   category: 1
   rarity: 4
   width: 6

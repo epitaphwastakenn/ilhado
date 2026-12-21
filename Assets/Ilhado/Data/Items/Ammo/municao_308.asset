@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: municao_308
   displayName: "Muni\xE7\xE3o .308"
-  description: "Muni\xE7\xE3o de precis\xE3o para o rifle de ca\xE7a e o fuzil DMR."
+  description: "Muni\xE7\xE3o de precis\xE3o para o rifle de ca\xE7a, a AWP e o fuzil DMR."
   category: 2
   rarity: 0
   width: 1

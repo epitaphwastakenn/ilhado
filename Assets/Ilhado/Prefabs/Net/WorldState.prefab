@@ -18,6 +18,8 @@ GameObject:
   - component: {fileID: 5400989125464734117}
   - component: {fileID: 4676864940957348942}
   - component: {fileID: 7228605325973168451}
+  - component: {fileID: 5272411479498884897}
+  - component: {fileID: 5977406254148760871}
   m_Layer: 0
   m_Name: WorldState
   m_TagString: Untagged
@@ -337,6 +339,16 @@ MonoBehaviour:
   maxRewind: 0.4
   rewindEnabled: 1
   chainColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  arcRange: 10
+  arcKeep: 0.8
+  arcDelay: 0.05
+  arcStep: 0.06
+  shockSlow: 25
+  shockSeconds: 0.5
+  burnSeconds: 4
+  foliageFireRadius: 0.7
+  foliageFireInterval: 0.8
+  arcColor: {r: 0.12, g: 0.58, b: 1, a: 1}
 --- !u!114 &4676864940957348942
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -362,7 +374,7 @@ MonoBehaviour:
   - {fileID: 9085072302629033874, guid: 42ac2bf262e83d94e9f3f813255ab92d, type: 3}
   - {fileID: 2974999278778921916, guid: 9ebbb5957f694d74386c6e5531228472, type: 3}
   chestPrefab: {fileID: 4045373332786663226, guid: 71abab6d620e49341b1393096212baad, type: 3}
-  announceLead: 45
+  announceHour: 17
   lateSpawnDelay: 12
   relicCheckInterval: 0.5
   relicRevealInterval: 120
@@ -376,6 +388,11 @@ MonoBehaviour:
   healthPerPlayer: 0.3
   damagePerCycle: 0.12
   cycle:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  omen:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
@@ -409,3 +426,47 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
+--- !u!114 &5272411479498884897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2975e151f7df4a6180414b0d04c190a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.FireSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  maxGrounds: 480
+  maxFlamingGrounds: 110
+  maxTrees: 150
+  maxBurningTrees: 24
+  outbreakGrounds: 70
+  outbreakTrees: 15
+  maxGeneration: 9
+  groundChance: 0.6
+  treeChance: 0.34
+  generationLoss: 0.86
+  maxBodies: 40
+--- !u!114 &5977406254148760871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f186a92f3a94a67949531303a03ef1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.AirstrikeSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  bombRadius: 6.2
+  leaderRadius: 6.8
+  bombDamage: 220
+  bombStructureDamage: 190
+  centerStructureDamage: 650
+  bossShare: 0.15
+  maxStrikes: 4

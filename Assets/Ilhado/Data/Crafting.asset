@@ -66,7 +66,7 @@ MonoBehaviour:
     category: Armas
     station: 0
   - id: picareta_pedra
-    result: {fileID: 11400000, guid: 62c316053ca6e5644b375aacdf9787cb, type: 2}
+    result: {fileID: 11400000, guid: 19aafe03cc4bd0540a9df85f105a5854, type: 2}
     amount: 1
     ingredients:
     - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
@@ -76,7 +76,7 @@ MonoBehaviour:
     category: Ferramentas
     station: 1
   - id: machado_pedra
-    result: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
+    result: {fileID: 11400000, guid: 113d4c6ee28b53347b8656896f164d51, type: 2}
     amount: 1
     ingredients:
     - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
@@ -170,6 +170,22 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
       amount: 2
     category: Roupas
+    station: 1
+  - id: armario_madeira
+    result: {fileID: 11400000, guid: c7f8ee7afd2d167449e96af38c2a841a, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 40
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: armario_metal
+    result: {fileID: 11400000, guid: ab49102f0b0697b43bc2204951685169, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 45
+    category: "Constru\xE7\xE3o"
     station: 1
   - id: municao_22
     result: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
@@ -340,6 +356,26 @@ MonoBehaviour:
     - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
       amount: 1
     category: Armas
+    station: 3
+  - id: cofre_metal
+    result: {fileID: 11400000, guid: 82c361df26f674c44982a5bf303bbfed, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 70
+    - item: {fileID: 11400000, guid: 332ff58216ffacd41a774701a1056002, type: 2}
+      amount: 1
+    category: "Constru\xE7\xE3o"
+    station: 3
+  - id: cofre_reforcado
+    result: {fileID: 11400000, guid: 8108122de9087c243994ab46b6a113fe, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 120
+    - item: {fileID: 11400000, guid: be321619b4ef73b4390c07be23c71c10, type: 2}
+      amount: 1
+    category: "Constru\xE7\xE3o"
     station: 3
   - id: carne_assada
     result: {fileID: 11400000, guid: 475cbdb68a701df429420a227a62cb95, type: 2}

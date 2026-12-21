@@ -161,6 +161,8 @@ MonoBehaviour:
   hitVfx: {fileID: 6307455919963914089, guid: 68c54668e14d5a04bbf94c1a56ca5015, type: 3}
   depleteVfx: {fileID: 6535325613931215832, guid: e2df3080c857b634b97b9d057f1797a0, type: 3}
   vfxHeight: 0.6
+  burntMesh: {fileID: 0}
+  burntFarMesh: {fileID: 0}
 --- !u!1 &6920073921037912727
 GameObject:
   m_ObjectHideFlags: 0

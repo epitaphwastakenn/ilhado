@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponClass: 4
   fireMode: 4
   origin: 4
-  hitscan: 0
+  hitscan: 1
   ammoItem: {fileID: 11400000, guid: 245b5e9bbb8b61c40a3acff07b79573f, type: 2}
   magazineSize: 5
   reloadTime: 4
@@ -27,7 +27,7 @@ MonoBehaviour:
   headshotMultiplier: 2.5
   structureDamage: 0.25
   projectileSpeed: 950
-  projectileGravity: 0.25
+  projectileGravity: 0
   range: 1200
   falloffStart: 400
   falloffEnd: 900
@@ -51,6 +51,16 @@ MonoBehaviour:
   adsTime: 0.42
   adsMoveMultiplier: 0.35
   scoped: 1
+  boltTime: 1.15
+  boltMesh: {fileID: 4300000, guid: cb648ef9426033246802e8610e0a0c87, type: 2}
+  boltPivot: {x: 0, y: 0.068, z: -0.025}
+  boltGrip: {x: 0.07862787, y: 0.036944397, z: -0.03982968}
+  boltTravel: 0.13700001
+  chargeTimes: {x: 0.55, y: 1.3}
+  chargeDamage: {x: 2, y: 4}
+  heatPerShot: {x: 0.11, y: 0.2, z: 0.34}
+  heatCooling: 0.55
+  ventTime: 1.5
   meleeDamage: 25
   meleeRange: 2.2
   meleeRate: 1.6
@@ -63,7 +73,7 @@ MonoBehaviour:
   explosionRadius: 0
   explosionDamage: 0
   explosionStructureDamage: 0
-  viewMesh: {fileID: 4300000, guid: db12e847def37d44980f8e6a55da812b, type: 2}
+  viewMesh: {fileID: 4300000, guid: b881f85393e8966428c0dd91f0dab1ae, type: 2}
   hipPosition: {x: 0.17, y: -0.19, z: 0.28}
   adsPosition: {x: 0, y: -0.15400001, z: 0.26500002}
   muzzleLocal: {x: 0, y: 0.062000003, z: 0.99000007}

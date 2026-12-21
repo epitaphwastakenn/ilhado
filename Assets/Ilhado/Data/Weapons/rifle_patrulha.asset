@@ -53,6 +53,16 @@ MonoBehaviour:
   adsTime: 0.17
   adsMoveMultiplier: 0.62
   scoped: 0
+  boltTime: 0.85
+  boltMesh: {fileID: 0}
+  boltPivot: {x: 0, y: 0, z: 0}
+  boltGrip: {x: 0, y: 0, z: 0}
+  boltTravel: 0
+  chargeTimes: {x: 0.55, y: 1.3}
+  chargeDamage: {x: 2, y: 4}
+  heatPerShot: {x: 0.11, y: 0.2, z: 0.34}
+  heatCooling: 0.55
+  ventTime: 1.5
   meleeDamage: 25
   meleeRange: 2.2
   meleeRate: 1.6

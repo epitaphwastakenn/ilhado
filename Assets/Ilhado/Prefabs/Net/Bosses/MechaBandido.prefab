@@ -1219,12 +1219,12 @@ MonoBehaviour:
   rig: {fileID: 7456433009812519770}
   visual: {fileID: 4996743371178921256}
   fx:
-  - {fileID: 8011802777678885904, guid: f55ce5fba62fd0a4682b5612b7e3754d, type: 3}
-  - {fileID: 932599348678728574, guid: cbb1185859b2321488b1f503cd255b0f, type: 3}
+  - {fileID: 4213348121837726409, guid: c57b042f1fe02f849a8e0a3e0981dfd5, type: 3}
+  - {fileID: 3551961778357099897, guid: 19f53e5ac6c637546afa25cda84482a1, type: 3}
   - {fileID: 5431682560107007685, guid: 5a7b5e768d8eb144d8456464a5156d03, type: 3}
   - {fileID: 4967024057788097840, guid: ded0e40c3e76a304a85bc3e77ef606d9, type: 3}
-  - {fileID: 5734933924213710408, guid: ee9075a62701b084fbc48fdf8c1f6824, type: 3}
-  - {fileID: 6080737428804006538, guid: 10aacad9ffc3b8d4f8d8234d6180c9f6, type: 3}
+  - {fileID: 8425076452752775170, guid: 5150a91e8dc57c94f943871a47696278, type: 3}
+  - {fileID: 7102407092394086396, guid: d8e7adb5c2fbe744faf48b2a7b853378, type: 3}
   deathFxIndex: 5
   roarSound: 53
   roarPitch: 1

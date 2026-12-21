@@ -22,8 +22,8 @@ MonoBehaviour:
   impactGoo: {fileID: 2092923412390725335, guid: 50b2f3ce1d98e0143bdfa65957e92665, type: 3}
   seedSprout: {fileID: 5889133247214699188, guid: f1badb27e541fb74ea62254c691796e8, type: 3}
   splash: {fileID: 4084139378881452124, guid: b72027353ec75dd4995ab44badd6517a, type: 3}
-  explosionSmall: {fileID: 6077823068102680871, guid: 5d5f96e0061ee9441b4654116a1b6b3f, type: 3}
-  explosionLarge: {fileID: 8090597753507708980, guid: 9d378e3507e1cb9459fb3a3fb9700e5c, type: 3}
+  explosionSmall: {fileID: 6314428978162105106, guid: 5c4456eae97a2db4a9d8690cc01716be, type: 3}
+  explosionLarge: {fileID: 4151007192359728423, guid: 1cd5a62d1eedf0e43853daef954bfb4b, type: 3}
   rocketPuff: {fileID: 1718052744729501648, guid: 660851bdb28146c4eaed6110dccb84fb, type: 3}
   lifeSteal: {fileID: 7574992715507987306, guid: 4f74dbe9eb9f4534ba2d67c28b36e85e, type: 3}
   sparks: {fileID: 7488410490739623461, guid: 06bd93419f61f1145842d46d6c3fd124, type: 3}

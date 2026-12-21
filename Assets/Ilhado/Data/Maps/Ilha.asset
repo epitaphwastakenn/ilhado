@@ -1297,6 +1297,53 @@ MonoBehaviour:
   roamerEnemies:
   - gosma
   - pulga
+  campGuests:
+  - sapo_cuspidor
+  - coco_bomba
+  - caranguejo_escudeiro
+  nightEnemies:
+  - enemyId: gosma
+    firstDay: 1
+    weight: 1
+    groupMin: 2
+    groupMax: 4
+    limit: 10
+  - enemyId: pulga
+    firstDay: 1
+    weight: 1
+    groupMin: 2
+    groupMax: 4
+    limit: 10
+  - enemyId: sapo_cuspidor
+    firstDay: 1
+    weight: 0.8
+    groupMin: 1
+    groupMax: 2
+    limit: 4
+  - enemyId: coco_bomba
+    firstDay: 2
+    weight: 1
+    groupMin: 2
+    groupMax: 3
+    limit: 6
+  - enemyId: morcegao
+    firstDay: 3
+    weight: 1
+    groupMin: 2
+    groupMax: 3
+    limit: 6
+  - enemyId: caranguejo_escudeiro
+    firstDay: 4
+    weight: 0.9
+    groupMin: 1
+    groupMax: 2
+    limit: 4
+  - enemyId: brutamonte
+    firstDay: 6
+    weight: 0.6
+    groupMin: 1
+    groupMax: 1
+    limit: 2
   bosses:
   - rei_gosma
   - caranguejo_colossal

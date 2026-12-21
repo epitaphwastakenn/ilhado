@@ -491,6 +491,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  isPolice: 0
 --- !u!114 &4816717186706360813
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -508,18 +509,25 @@ MonoBehaviour:
     pivot: {x: -0.55, y: 0.56, z: 0.5}
     phase: -1
     arm: 0
+    sweep: 0
   - bone: {fileID: 3155172508700570405}
     pivot: {x: -0.55, y: 0.56, z: -0.6}
     phase: 1
     arm: 0
+    sweep: 0
   - bone: {fileID: 2453672108704613201}
     pivot: {x: 0.55, y: 0.56, z: 0.5}
     phase: 1
     arm: 0
+    sweep: 0
   - bone: {fileID: 4444387520563921789}
     pivot: {x: 0.55, y: 0.56, z: -0.6}
     phase: -1
     arm: 0
+    sweep: 0
+  parts: []
+  windupLean: -14
+  strikeLean: 24
   visual: {fileID: 4314173691486394666}
   renderers:
   - {fileID: 2685512746376560278}

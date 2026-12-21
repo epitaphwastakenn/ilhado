@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0016f8acf88491a892f40f7c8596e5c, type: 3}
+  m_Name: SpecialShots
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SpecialShotLibrary
+  arc: {fileID: 1804751729868529762, guid: 8f41a2f223887b64d8a3e69f9775e37a, type: 3}
+  electricHit: {fileID: 3936705345916481324, guid: 4107d3a1b148d85498f5d0f3f6cf775c, type: 3}
+  sparkTrail: {fileID: 1818723486732549956, guid: 214509cab136bd14a912d1208f35a961, type: 3}
+  fireHit: {fileID: 7066788131025653349, guid: f56af0ee728646b4398660df845488c1, type: 3}
+  emberTrail: {fileID: 6080230875580587649, guid: d16ee30512b57ef4586825a15df63124, type: 3}
+  plasma:
+  - {fileID: 2696016720705599388, guid: 06ada972c0b50a2479f3b40c912f21a6, type: 3}
+  - {fileID: 2227067019407558773, guid: b34d9031f7f2d4b48aead9a16eb45c27, type: 3}
+  - {fileID: 3340707586071830090, guid: 9de6225434714d244bee4ffa25a2a3ed, type: 3}
+  plasmaHit: {fileID: 6164638451769145386, guid: 614a9e3b836bea2448659427a7c285af, type: 3}
+  plasmaBurst: {fileID: 1758556935749148821, guid: 25086dfa223a59748b83b00d218f233c, type: 3}
+  plasmaFlashView:
+  - {fileID: 2818085062919347177, guid: 70ce73a8145daa34794c238f07c66383, type: 3}
+  - {fileID: 8321616044239179359, guid: 81c164f02bb7a324594b79d1367ac2c8, type: 3}
+  - {fileID: 1849668520857757771, guid: c643e2c8c31f1d740acc7c3fb232a877, type: 3}
+  plasmaFlashWorld:
+  - {fileID: 7958860686301437803, guid: 0544b89d8d296164f882c6180727fa4d, type: 3}
+  - {fileID: 2206106710905754998, guid: e2589500e72c3604790f0eaf03176963, type: 3}
+  - {fileID: 233299429171399915, guid: 203562f20a4edaa438c657857f1faeb8, type: 3}
+  chargeView: {fileID: 8076496502354243727, guid: b3797e65f52b97e41b00b8af32b34f72, type: 3}
+  chargeWorld: {fileID: 3675596868024159371, guid: 55ee3186d6a64dd45877a7d78793d7a4, type: 3}
+  ventView: {fileID: 709809428228221344, guid: 9f5345310ae1d4b4b861b8d273fbf37a, type: 3}
+  ventWorld: {fileID: 8153205168163219732, guid: 2b2eb18b03a7b5242a1c0d4dd384d053, type: 3}

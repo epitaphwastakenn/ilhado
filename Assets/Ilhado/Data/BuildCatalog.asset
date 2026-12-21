@@ -390,6 +390,58 @@ MonoBehaviour:
     ghostPrefab: {fileID: 1517450331504381734, guid: 32b98a332215272439feb336dd468e41, type: 3}
     item: {fileID: 11400000, guid: 5053474acbdc80d49bfb016dcef66d94, type: 2}
     description: Bigorna de ferro em cima de um toco. Fique perto dela para forjar ferramentas e armas brancas.
+  - id: armario_madeira
+    displayName: "Arm\xE1rio de Madeira"
+    kind: 7
+    tier: 0
+    prefab: {fileID: 6421450861066341362, guid: 70833dee19805f04bad4860ff3d95df5, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c7f8ee7afd2d167449e96af38c2a841a, type: 2}
+      amount: 1
+    maxHealth: 200
+    icon: {fileID: 21300000, guid: 8b2e0dcacd196f846be992f4bc973bfa, type: 3}
+    ghostPrefab: {fileID: 366074077733445298, guid: e032251c39f52804bb4b24ac6fa8c212, type: 3}
+    item: {fileID: 11400000, guid: c7f8ee7afd2d167449e96af38c2a841a, type: 2}
+    description: "Arm\xE1rio alto com 36 espa\xE7os: cabe mais que na caixa de madeira, mas as portas s\xE3o fr\xE1geis."
+  - id: armario_metal
+    displayName: "Arm\xE1rio de Metal"
+    kind: 7
+    tier: 2
+    prefab: {fileID: 5243729071767928561, guid: 38ae4ad618c28184f9a7034c198a78ea, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: ab49102f0b0697b43bc2204951685169, type: 2}
+      amount: 1
+    maxHealth: 600
+    icon: {fileID: 21300000, guid: 9ea8e9dd6248cf844a9883b1dd7c0a01, type: 3}
+    ghostPrefab: {fileID: 2633043494265678852, guid: 835755b2fe4bfac4eab3e66687057d5d, type: 3}
+    item: {fileID: 11400000, guid: ab49102f0b0697b43bc2204951685169, type: 2}
+    description: "Arm\xE1rio industrial com 72 espa\xE7os, o maior de todos. A chapa \xE9 fina: aguenta menos que a caixa de metal."
+  - id: cofre_metal
+    displayName: Cofre de Metal
+    kind: 7
+    tier: 2
+    prefab: {fileID: 2857844562564421962, guid: 90cf4608523691c40b49858bd718789c, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 82c361df26f674c44982a5bf303bbfed, type: 2}
+      amount: 1
+    maxHealth: 3200
+    icon: {fileID: 21300000, guid: 96a3e412c16f22a41886aa929850e9be, type: 3}
+    ghostPrefab: {fileID: 8869141457258470320, guid: adad5b750e2f6bd4d820be33dc7bb68f, type: 3}
+    item: {fileID: 11400000, guid: 82c361df26f674c44982a5bf303bbfed, type: 2}
+    description: "Cofre pesado com 40 espa\xE7os. S\xF3 voc\xEA e seu grupo sabem o segredo, e precisa de muito explosivo para arrombar."
+  - id: cofre_reforcado
+    displayName: "Cofre Refor\xE7ado"
+    kind: 7
+    tier: 2
+    prefab: {fileID: 3413898929360924105, guid: 4c1e0878909ba37448861e4f963969b1, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 8108122de9087c243994ab46b6a113fe, type: 2}
+      amount: 1
+    maxHealth: 7800
+    icon: {fileID: 21300000, guid: 85cc2ede80facad48826d32309c53d0b, type: 3}
+    ghostPrefab: {fileID: 8001173802676745612, guid: 508b4c85d700cb24fa55b49f97c0f38b, type: 3}
+    item: {fileID: 11400000, guid: 8108122de9087c243994ab46b6a113fe, type: 2}
+    description: "Cofre blindado com s\xF3 20 espa\xE7os e a porta mais grossa da ilha. Para o que voc\xEA n\xE3o pode perder."
   - id: cadeado
     displayName: Cadeado
     kind: 8

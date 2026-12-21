@@ -1059,6 +1059,53 @@ MonoBehaviour:
   roamerEnemies:
   - escorpiao
   - lagarto
+  campGuests:
+  - formiga_leao
+  - feneco_ladrao
+  - jarro_maldito
+  nightEnemies:
+  - enemyId: escorpiao
+    firstDay: 1
+    weight: 1
+    groupMin: 2
+    groupMax: 3
+    limit: 9
+  - enemyId: lagarto
+    firstDay: 1
+    weight: 1
+    groupMin: 2
+    groupMax: 4
+    limit: 10
+  - enemyId: escaravelho
+    firstDay: 1
+    weight: 0.9
+    groupMin: 4
+    groupMax: 6
+    limit: 12
+  - enemyId: feneco_ladrao
+    firstDay: 2
+    weight: 0.8
+    groupMin: 1
+    groupMax: 2
+    limit: 3
+  - enemyId: jarro_maldito
+    firstDay: 3
+    weight: 0.9
+    groupMin: 1
+    groupMax: 2
+    limit: 4
+  - enemyId: formiga_leao
+    firstDay: 4
+    weight: 0.9
+    groupMin: 1
+    groupMax: 2
+    limit: 4
+  - enemyId: mumia
+    firstDay: 6
+    weight: 0.6
+    groupMin: 1
+    groupMax: 1
+    limit: 2
   bosses:
   - escorpiao_imperador
   - verme_areia

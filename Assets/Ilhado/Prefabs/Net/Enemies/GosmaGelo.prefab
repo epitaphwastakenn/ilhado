@@ -307,6 +307,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  isPolice: 0
 --- !u!114 &1067410219546600654
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,6 +321,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.EnemyAnimator
   joints: []
+  parts: []
+  windupLean: -14
+  strikeLean: 24
   visual: {fileID: 4350986893107874000}
   renderers:
   - {fileID: 9136520856369820558}

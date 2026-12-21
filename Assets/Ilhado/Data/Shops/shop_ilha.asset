@@ -124,13 +124,26 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 245b5e9bbb8b61c40a3acff07b79573f, type: 2}
     amount: 5
     price: 40
+  - item: {fileID: 11400000, guid: bd19458af09208c4693200fed891e4b2, type: 2}
+    amount: 1
+    price: 800
+  - item: {fileID: 11400000, guid: a28ebd3a1a106764399b1b978b5e6baf, type: 2}
+    amount: 1
+    price: 350
+  - item: {fileID: 11400000, guid: e8d58fe35798d664498682c0b4d283c0, type: 2}
+    amount: 1
+    price: 2500
+  - item: {fileID: 11400000, guid: 2849e51b338b01a44a4927beec8cc612, type: 2}
+    amount: 1
+    price: 3500
   traderProfile:
-    skinTone: 3
-    hairStyle: 1
-    hairColor: 0
-    eyeColor: 0
-    beard: 1
-    face: 1
+    block0: 72339069064971267
+    block1: 72058693549555712
+    block2: 3298551660544
+    block3: 0
+    block4: 0
+    block5: 12885164032
+    block6: 0
   traderOutfit:
   - {fileID: 11400000, guid: dc05911ef31f10843b5d73461b54ed66, type: 2}
   - {fileID: 11400000, guid: 33e1a214e32e9ea4ab8e1d207a2a4745, type: 2}

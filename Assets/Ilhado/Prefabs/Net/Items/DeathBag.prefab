@@ -191,6 +191,8 @@ MonoBehaviour:
   title: Mochila
   openRange: 4
   keepOpenRange: 6
+  masculine: 0
+  visual: {fileID: 0}
   networkTitle:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -266,3 +268,4 @@ MonoBehaviour:
   lifetimeMinutes: 20
   maxRows: 40
   ownerName: 
+  bagModel: {fileID: 4204842683382121664}

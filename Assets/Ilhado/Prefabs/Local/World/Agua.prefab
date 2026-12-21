@@ -1,5 +1,95 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7799561376627661367
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4284233100290398681}
+  - component: {fileID: 5559433968425391628}
+  - component: {fileID: 2804837200952591559}
+  m_Layer: 0
+  m_Name: Submerso
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4284233100290398681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7799561376627661367}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4117722985344761730}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &5559433968425391628
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7799561376627661367}
+  m_Mesh: {fileID: 4300000, guid: 277c4373fc3dc7c4a979122cc987e049, type: 2}
+--- !u!23 &2804837200952591559
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7799561376627661367}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 2
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: dd9f498f61a8d90459977bc8b640fdbf, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &9040244125764898876
 GameObject:
   m_ObjectHideFlags: 0
@@ -9,8 +99,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4117722985344761730}
+  - component: {fileID: 8380708877851157587}
   - component: {fileID: 5115332489016406424}
   - component: {fileID: 8852686122936138902}
+  - component: {fileID: 334289445722705040}
+  - component: {fileID: 6209434874914823156}
+  - component: {fileID: 4472511053542315013}
   m_Layer: 0
   m_Name: Agua
   m_TagString: Untagged
@@ -30,9 +124,115 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4284233100290398681}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8380708877851157587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040244125764898876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f2ae71e01b40638a59bdb9f128b3fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WaterSystem
+  looks:
+  - biome: 0
+    shallow: {x: 0.02, y: 0.33, z: 0.35, w: 0.34}
+    deep: {x: 0.004, y: 0.066, z: 0.15, w: 0}
+    absorb: {x: 0.62, y: 0.1, z: 0.055, w: 0.21}
+    murk: {x: 0.014, y: 0.205, z: 0.345, w: 0}
+    murkShape: {x: 0.066, y: 0.05, z: 0.6, w: 2.6}
+    freshShallow: {x: 0.024, y: 0.215, z: 0.19, w: 0}
+    freshDeep: {x: 0.008, y: 0.07, z: 0.085, w: 0}
+    freshMurk: {x: 0.022, y: 0.165, z: 0.165, w: 0}
+    foam: {x: 0.93, y: 0.97, z: 1, w: 0.95}
+    shine: {x: 1.6, y: 0.55, z: 0.66, w: 1}
+    ice: 0
+    moonShine: 14
+    surfPeriod: 4.7
+    surfHeight: 0.72
+    runUp: 0.3
+    swell:
+    - length: 27
+      heading: 45
+      height: 0.17
+    - length: 16
+      heading: 0
+      height: 0.1
+    - length: 9.5
+      heading: 87
+      height: 0.055
+    - length: 6.1
+      heading: -43
+      height: 0.032
+  - biome: 1
+    shallow: {x: 0.035, y: 0.17, z: 0.215, w: 0.32}
+    deep: {x: 0.006, y: 0.034, z: 0.064, w: 0}
+    absorb: {x: 0.55, y: 0.17, z: 0.11, w: 0.26}
+    murk: {x: 0.026, y: 0.135, z: 0.205, w: 0}
+    murkShape: {x: 0.078, y: 0.06, z: 0.55, w: 2.2}
+    freshShallow: {x: 0.035, y: 0.15, z: 0.185, w: 0}
+    freshDeep: {x: 0.006, y: 0.032, z: 0.055, w: 0}
+    freshMurk: {x: 0.026, y: 0.12, z: 0.175, w: 0}
+    foam: {x: 0.94, y: 0.97, z: 1, w: 0.94}
+    shine: {x: 1.3, y: 0.45, z: 0.68, w: 1}
+    ice: 1
+    moonShine: 14
+    surfPeriod: 5
+    surfHeight: 0.5
+    runUp: 0.22
+    swell:
+    - length: 27
+      heading: -20
+      height: 0.1445
+    - length: 16
+      heading: -65
+      height: 0.085
+    - length: 9.5
+      heading: 22
+      height: 0.04675
+    - length: 6.1
+      heading: -108
+      height: 0.027200002
+  - biome: 2
+    shallow: {x: 0.022, y: 0.33, z: 0.285, w: 0.3}
+    deep: {x: 0.004, y: 0.088, z: 0.13, w: 0}
+    absorb: {x: 0.5, y: 0.085, z: 0.066, w: 0.18}
+    murk: {x: 0.016, y: 0.24, z: 0.27, w: 0}
+    murkShape: {x: 0.066, y: 0.05, z: 0.6, w: 2.6}
+    freshShallow: {x: 0.024, y: 0.29, z: 0.235, w: 0}
+    freshDeep: {x: 0.006, y: 0.095, z: 0.1, w: 0}
+    freshMurk: {x: 0.02, y: 0.21, z: 0.19, w: 0}
+    foam: {x: 0.97, y: 0.97, z: 0.95, w: 0.94}
+    shine: {x: 1.6, y: 0.55, z: 0.64, w: 1}
+    ice: 0
+    moonShine: 14
+    surfPeriod: 4.7
+    surfHeight: 0.62
+    runUp: 0.28
+    swell:
+    - length: 27
+      heading: 90
+      height: 0.136
+    - length: 16
+      heading: 45
+      height: 0.080000006
+    - length: 9.5
+      heading: 132
+      height: 0.044
+    - length: 6.1
+      heading: 2
+      height: 0.025600001
+  foamTexture: {fileID: 2800000, guid: 8aff646bd4486934c82b6cd310f7c2c4, type: 3}
+  rippleTexture: {fileID: 2800000, guid: 9f5c0777b04102c4083367b680fb8ca0, type: 3}
+  sandMaterial: {fileID: 2100000, guid: a2b89a9810dae734a9224554944c9a7a, type: 2}
+  surface: {fileID: 8852686122936138902}
+  murk: {fileID: 2804837200952591559}
 --- !u!33 &5115332489016406424
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -50,12 +250,12 @@ MeshRenderer:
   m_GameObject: {fileID: 9040244125764898876}
   m_Enabled: 1
   m_CastShadows: 0
-  m_ReceiveShadows: 1
+  m_ReceiveShadows: 0
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_MotionVectors: 2
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
@@ -90,3 +290,705 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &334289445722705040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040244125764898876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fb278bf4cab4a71a5c78612509e7427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WaterFx
+  splashSmall: {fileID: 6417274119571806492, guid: e0f8dbf3332b47b4fbf789e98a0834d2, type: 3}
+  splashBig: {fileID: 5315663223283965588, guid: 6667e9a1dbf65364a880f0b7d743270f, type: 3}
+  bubblePuff: {fileID: 1284222256016394224, guid: ba280872a1179c1429ea109a47e17e0e, type: 3}
+  bubbleStream: {fileID: 6850262917643579443, guid: 5d5a8e69dace8bd4e920f241de6c3176, type: 3}
+  motes: {fileID: 7558508904546355618, guid: 7e744fe636a62514da8b2546d8699b97, type: 3}
+  boatLid: {fileID: 698559037026055054, guid: 07314eef5abde094190f0096da09bfa2, type: 3}
+--- !u!114 &6209434874914823156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040244125764898876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4a08b1869c8475da30e2877ae8caa79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SurfSpray
+  template: {fileID: 6782656619561844998, guid: 20bca88568ce56c4aa1992b991a815c7, type: 3}
+  reach: 40
+  dropRate: 190
+  mistRate: 75
+  slamRate: 24
+--- !u!114 &4472511053542315013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9040244125764898876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c914e8213db4404aa7c15c701811a15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SeaLife
+  sets:
+  - biome: 0
+    plants:
+    - name: CapimMarA
+      mesh: {fileID: 4300000, guid: a0314accd292d4f46987063b34682b50, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.75, y: 1.35}
+      share: 3
+      tall: 0.5706991
+      tilt: 0.25
+      bury: 0.03
+    - name: CapimMarB
+      mesh: {fileID: 4300000, guid: 41673ee097b39204ab235cc8e13a48e2, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.8, y: 1.3}
+      share: 1.6
+      tall: 0.8782112
+      tilt: 0.25
+      bury: 0.03
+    - name: AlgaLonga
+      mesh: {fileID: 4300000, guid: 5d20fbfbf9f3a3149b5e8bc3ecc75898, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 2.6, y: 14}
+      scale: {x: 0.7, y: 1.35}
+      share: 0.7
+      tall: 2.0176342
+      tilt: 0.25
+      bury: 0.03
+    - name: CoralChifreRosa
+      mesh: {fileID: 4300000, guid: 9c246eaf4ca64b249b4a45118e82079c, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.7}
+      share: 1.5
+      tall: 0.28974998
+      tilt: 0.8
+      bury: 0.03
+    - name: CoralChifreLaranja
+      mesh: {fileID: 4300000, guid: e01922c953a99b04298fd25c9a4b9647, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.6}
+      share: 1.2
+      tall: 0.29760757
+      tilt: 0.8
+      bury: 0.03
+    - name: CoralMesa
+      mesh: {fileID: 4300000, guid: df4ec5d84e2e3e5488e2f10d004868e0, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.8, y: 1.5}
+      share: 0.8
+      tall: 0.43245265
+      tilt: 0.8
+      bury: 0.03
+    - name: CoralCerebro
+      mesh: {fileID: 4300000, guid: 9e3fe2d082b486c4a89fc2d7e936fa2c, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.6, y: 1.5}
+      share: 0.9
+      tall: 0.363335
+      tilt: 0.8
+      bury: 0.03
+    - name: LequeRoxo
+      mesh: {fileID: 4300000, guid: b00488522d938394d9608054eb27ee8e, type: 2}
+      material: {fileID: 2100000, guid: 51fc16c4ee07e1943959741316ee8758, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.8, y: 1.6}
+      share: 0.9
+      tall: 0.6271521
+      tilt: 0.25
+      bury: 0.03
+    - name: EsponjaTubo
+      mesh: {fileID: 4300000, guid: 0c13b1d5edfcd794f870cbfdd4abd655, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.5}
+      share: 0.8
+      tall: 0.44106942
+      tilt: 0.8
+      bury: 0.03
+    - name: AnemonaMar
+      mesh: {fileID: 4300000, guid: 42a6dcfe7a6c64546bda5395b6b3ae42, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.9, y: 1.4}
+      share: 0.6
+      tall: 0.37853253
+      tilt: 0.25
+      bury: 0.03
+    - name: PedraMar
+      mesh: {fileID: 4300000, guid: cadbe0ba5b90cce4eb6485c14330492d, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.6}
+      share: 0.7
+      tall: 0.26098946
+      tilt: 0.8
+      bury: 0.03
+    - name: EstrelaMar
+      mesh: {fileID: 4300000, guid: 2c2dbae0d4fdd5248a32a325bf30ac25, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.4}
+      share: 1
+      tall: 0.05
+      tilt: 0.8
+      bury: 0.03
+    - name: Vieira
+      mesh: {fileID: 4300000, guid: d755e71e1e96462479cc981d69569f52, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.3}
+      share: 1
+      tall: 0.055
+      tilt: 0.8
+      bury: 0.03
+    - name: Concha
+      mesh: {fileID: 4300000, guid: 4b80496322d15d940879e397464d97dc, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.9, y: 1.6}
+      share: 0.8
+      tall: 0.120448075
+      tilt: 0.8
+      bury: 0.03
+    - name: TufoSolto
+      mesh: {fileID: 4300000, guid: 1855d54fb7579df4e9bd642df1f26068, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.2}
+      share: 1.3
+      tall: 0.31232488
+      tilt: 0.25
+      bury: 0.03
+    - name: ErvaLago
+      mesh: {fileID: 4300000, guid: f9ab88e0925717844ba9599d170266ea, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.4}
+      share: 1.4
+      tall: 0.81987846
+      tilt: 0.25
+      bury: 0.03
+    - name: FitaLago
+      mesh: {fileID: 4300000, guid: 12a0b2be2c1b9e74e853be88dbc475f4, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.6, y: 1.2}
+      share: 1.2
+      tall: 0.91303086
+      tilt: 0.25
+      bury: 0.03
+    - name: PedraLago
+      mesh: {fileID: 4300000, guid: a213d2ad857671047a39cb4153857433, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.6, y: 1.4}
+      share: 1
+      tall: 0.27143562
+      tilt: 0.8
+      bury: 0.03
+    - name: ErvaLagoBaixa
+      mesh: {fileID: 4300000, guid: fb95dc3a3ac48de43b29920c7e91ddc1, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.3}
+      share: 1
+      tall: 0.44049916
+      tilt: 0.25
+      bury: 0.03
+    - name: SeixosLago
+      mesh: {fileID: 4300000, guid: 799629e74b46a3d44838ef93a92aa380, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 1
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.5}
+      share: 1.6
+      tall: 0.097144045
+      tilt: 0.8
+      bury: 0.03
+    fish:
+    - name: PeixeAmarelo
+      mesh: {fileID: 4300000, guid: 5ab012c94f2476f43953aa40e99f8280, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 2, y: 14}
+      count: {x: 7, y: 13}
+      size: {x: 0.24, y: 0.34}
+      spread: 1.1
+      speed: 0.85
+      share: 1.2
+    - name: PeixeAzul
+      mesh: {fileID: 4300000, guid: cfdafd26ea33d1c45bff68b5dac88d97, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 1.8, y: 14}
+      count: {x: 12, y: 22}
+      size: {x: 0.17, y: 0.24}
+      spread: 1.3
+      speed: 1
+      share: 1.3
+    - name: PeixeListrado
+      mesh: {fileID: 4300000, guid: 817ac4f5bf4cf924d9e3c445ef1038db, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 1.8, y: 14}
+      count: {x: 5, y: 9}
+      size: {x: 0.18, y: 0.26}
+      spread: 0.8
+      speed: 0.7
+      share: 0.8
+    - name: Lambari
+      mesh: {fileID: 4300000, guid: c46ef07f84719ae4986e5a0c899b89fc, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 1
+      depth: {x: 1.5, y: 14}
+      count: {x: 10, y: 18}
+      size: {x: 0.13, y: 0.18}
+      spread: 1
+      speed: 0.8
+      share: 1.4
+    - name: Carpa
+      mesh: {fileID: 4300000, guid: 922465f8232cf0a4887f77efe14799e3, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 1
+      depth: {x: 1.7, y: 14}
+      count: {x: 3, y: 5}
+      size: {x: 0.38, y: 0.52}
+      spread: 1.2
+      speed: 0.5
+      share: 0.7
+  - biome: 1
+    plants:
+    - name: LaminariaAlta
+      mesh: {fileID: 4300000, guid: a00a13c4801acd04c9c7e9ba39b4bf99, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 2.4, y: 14}
+      scale: {x: 0.7, y: 1.4}
+      share: 1.5
+      tall: 2.9901175
+      tilt: 0.25
+      bury: 0.03
+    - name: LaminariaBaixa
+      mesh: {fileID: 4300000, guid: 2c9a5b9719f34c44cada26227617bd36, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.4}
+      share: 1.6
+      tall: 0.647845
+      tilt: 0.25
+      bury: 0.03
+    - name: AlgaVermelha
+      mesh: {fileID: 4300000, guid: bb2b09c0b70becb4aae6128ddee82db3, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.3}
+      share: 0.7
+      tall: 0.5084441
+      tilt: 0.25
+      bury: 0.03
+    - name: AnemonaBranca
+      mesh: {fileID: 4300000, guid: 7bc0ebe9f0191474da383f0e9ad1c344, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 1, y: 1.9}
+      share: 1.4
+      tall: 0.37603348
+      tilt: 0.25
+      bury: 0.03
+    - name: AnemonaRubra
+      mesh: {fileID: 4300000, guid: 5808d00729420334e9aaf31c335cb85c, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.9, y: 1.6}
+      share: 0.9
+      tall: 0.3536663
+      tilt: 0.25
+      bury: 0.03
+    - name: CoralMole
+      mesh: {fileID: 4300000, guid: 364f55539d99a9c458fff8a36a420474, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.7}
+      share: 1.2
+      tall: 0.32774258
+      tilt: 0.8
+      bury: 0.03
+    - name: OuricoRoxo
+      mesh: {fileID: 4300000, guid: 890625e1c95a6c348a8284799eebc495, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.9, y: 1.5}
+      share: 1.1
+      tall: 0.2160578
+      tilt: 0.8
+      bury: 0.03
+    - name: PedraFria
+      mesh: {fileID: 4300000, guid: 44ff5f59976a20849b84c6556aefdee9, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.8}
+      share: 1.3
+      tall: 0.30863017
+      tilt: 0.8
+      bury: 0.03
+    - name: EstrelaRoxa
+      mesh: {fileID: 4300000, guid: 06a03e331cbd4f547b41f45fe007a884, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.9, y: 1.6}
+      share: 1
+      tall: 0.05
+      tilt: 0.8
+      bury: 0.03
+    - name: SeixosMar
+      mesh: {fileID: 4300000, guid: 19f0231a66fd2574f8856f9f51b0b31c, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.9, y: 1.7}
+      share: 1.6
+      tall: 0.083759874
+      tilt: 0.8
+      bury: 0.03
+    - name: VieiraFria
+      mesh: {fileID: 4300000, guid: 42d7720261495944f91352b3ffef8edc, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.3}
+      share: 0.7
+      tall: 0.055
+      tilt: 0.8
+      bury: 0.03
+    - name: MusgoLago
+      mesh: {fileID: 4300000, guid: d7a925c93eda96841a36296fdf748642, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.3}
+      share: 1
+      tall: 0.39935032
+      tilt: 0.25
+      bury: 0.03
+    - name: SeixosFrios
+      mesh: {fileID: 4300000, guid: 35eba2a871e7c4949aedd78390d2ef4e, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 1
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.9, y: 1.6}
+      share: 1
+      tall: 0.07246768
+      tilt: 0.8
+      bury: 0.03
+    fish:
+    - name: Arenque
+      mesh: {fileID: 4300000, guid: 4ea4fa3c92415054d8edca6a738b82fc, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 2, y: 14}
+      count: {x: 16, y: 28}
+      size: {x: 0.22, y: 0.3}
+      spread: 1.5
+      speed: 1.3
+      share: 1.7
+    - name: Bacalhau
+      mesh: {fileID: 4300000, guid: 24b047d9725dd12429002d06da2042ca, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 2.4, y: 14}
+      count: {x: 3, y: 6}
+      size: {x: 0.5, y: 0.72}
+      spread: 1.5
+      speed: 0.6
+      share: 0.8
+  - biome: 2
+    plants:
+    - name: CapimSeco
+      mesh: {fileID: 4300000, guid: c1068bff71e82294685a8a859fc7b1a2, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.25}
+      share: 2.2
+      tall: 0.44744724
+      tilt: 0.25
+      bury: 0.03
+    - name: AlgaDourada
+      mesh: {fileID: 4300000, guid: 7276dcea6e26be049ab2ee528aea2045, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 0
+      depth: {x: 2.2, y: 14}
+      scale: {x: 0.7, y: 1.3}
+      share: 0.9
+      tall: 1.6173882
+      tilt: 0.25
+      bury: 0.03
+    - name: CoralFogo
+      mesh: {fileID: 4300000, guid: f10495c31aa58f14b935e69da86320aa, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.8}
+      share: 1.8
+      tall: 0.28282604
+      tilt: 0.8
+      bury: 0.03
+    - name: CoralMesaOcre
+      mesh: {fileID: 4300000, guid: 66e7f24f03eff284bbc5c5d6bf1bdbf2, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.7}
+      share: 1.2
+      tall: 0.42814362
+      tilt: 0.8
+      bury: 0.03
+    - name: LequeVermelho
+      mesh: {fileID: 4300000, guid: b8763a062d5c5d74790d0ec5774158ff, type: 2}
+      material: {fileID: 2100000, guid: 51fc16c4ee07e1943959741316ee8758, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.8}
+      share: 1.2
+      tall: 0.6178207
+      tilt: 0.25
+      bury: 0.03
+    - name: CoralCerebroRosa
+      mesh: {fileID: 4300000, guid: b4c08fb8c50435345a57346489ece646, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.6, y: 1.4}
+      share: 0.8
+      tall: 0.3599724
+      tilt: 0.8
+      bury: 0.03
+    - name: EsponjaAzul
+      mesh: {fileID: 4300000, guid: ae51884f85b85574b836a9108fa923fd, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.7, y: 14}
+      scale: {x: 0.9, y: 1.5}
+      share: 0.8
+      tall: 0.38501483
+      tilt: 0.8
+      bury: 0.03
+    - name: AnemonaSol
+      mesh: {fileID: 4300000, guid: b1866fdc97289364abf0ec5a3940e720, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.9, y: 1.4}
+      share: 0.6
+      tall: 0.37166998
+      tilt: 0.25
+      bury: 0.03
+    - name: PedraVermelha
+      mesh: {fileID: 4300000, guid: d307428eb5026ac479836ced3e7977bb, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 2
+      fresh: 0
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.7}
+      share: 0.8
+      tall: 0.27498987
+      tilt: 0.8
+      bury: 0.03
+    - name: EstrelaAzul
+      mesh: {fileID: 4300000, guid: e4fefb0da558e6c4aa383e5c31750301, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.4}
+      share: 1
+      tall: 0.05
+      tilt: 0.8
+      bury: 0.03
+    - name: ConchaClara
+      mesh: {fileID: 4300000, guid: a2fa25e9ddc975c46a9a8266cddbd22f, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.9, y: 1.8}
+      share: 1.1
+      tall: 0.120448075
+      tilt: 0.8
+      bury: 0.03
+    - name: VieiraOcre
+      mesh: {fileID: 4300000, guid: b514cb0faf0a7b244ac5498da8538a52, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 0
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.3}
+      share: 0.9
+      tall: 0.055
+      tilt: 0.8
+      bury: 0.03
+    - name: ErvaOasis
+      mesh: {fileID: 4300000, guid: 1f2828b209d2aef4a862c1b63a81cb71, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.4}
+      share: 1.3
+      tall: 0.70769715
+      tilt: 0.25
+      bury: 0.03
+    - name: FitaOasis
+      mesh: {fileID: 4300000, guid: 7a0071fa2b0b3584ea897d4d05e90cdd, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 1
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.6, y: 1.2}
+      share: 1.2
+      tall: 0.7979016
+      tilt: 0.25
+      bury: 0.03
+    - name: ErvaOasisBaixa
+      mesh: {fileID: 4300000, guid: 0878aef42cdc26b48a6b1d36ae21f248, type: 2}
+      material: {fileID: 2100000, guid: 721dfec641d3e7a40a03d99927a0e581, type: 2}
+      habitat: 2
+      fresh: 1
+      depth: {x: 1.2, y: 14}
+      scale: {x: 0.7, y: 1.3}
+      share: 1
+      tall: 0.39917684
+      tilt: 0.25
+      bury: 0.03
+    - name: SeixosOasis
+      mesh: {fileID: 4300000, guid: 59dc092b190067d4684727bfb8a36942, type: 2}
+      material: {fileID: 2100000, guid: 8f4c7e169ad760940a979d26df941f38, type: 2}
+      habitat: 0
+      fresh: 1
+      depth: {x: 0.7, y: 14}
+      scale: {x: 0.8, y: 1.5}
+      share: 1.4
+      tall: 0.0944641
+      tilt: 0.8
+      bury: 0.03
+    fish:
+    - name: PeixeCoral
+      mesh: {fileID: 4300000, guid: 08621aad7d2cdca4ab7b304f62f58de3, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 1.8, y: 14}
+      count: {x: 12, y: 22}
+      size: {x: 0.17, y: 0.25}
+      spread: 1.3
+      speed: 0.95
+      share: 1.4
+    - name: PeixePapagaio
+      mesh: {fileID: 4300000, guid: 26276717c2e0445479d8583431e6d8e6, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 0
+      depth: {x: 2.2, y: 14}
+      count: {x: 3, y: 7}
+      size: {x: 0.4, y: 0.55}
+      spread: 1.4
+      speed: 0.65
+      share: 0.9
+    - name: LambariOasis
+      mesh: {fileID: 4300000, guid: 56fdcfc91915e184ea31655deb2997ad, type: 2}
+      material: {fileID: 2100000, guid: 143f9b932ae67ed4991a11ccf9615de1, type: 2}
+      fresh: 1
+      depth: {x: 1.5, y: 14}
+      count: {x: 9, y: 16}
+      size: {x: 0.13, y: 0.18}
+      spread: 1
+      speed: 0.8
+      share: 1
+  fadeStart: 29
+  fadeEnd: 40
+  reefShare: 0.57
+  meadowShare: 0.52
+  sandDensity: 0.028
+  cullByView: 1

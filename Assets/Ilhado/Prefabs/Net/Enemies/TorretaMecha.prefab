@@ -411,6 +411,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  isPolice: 0
 --- !u!114 &3859595396252125386
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -424,6 +425,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.EnemyAnimator
   joints: []
+  parts: []
+  windupLean: -14
+  strikeLean: 24
   visual: {fileID: 669463355282121124}
   renderers:
   - {fileID: 4641612220750282320}
@@ -434,11 +438,11 @@ MonoBehaviour:
   optionalOutfit: []
   optionalChance: 0.5
   hitVfxPrefab: {fileID: 4279998475007421536, guid: 1f537da06031c9a49a6bab2a6339943e, type: 3}
-  deathVfxPrefab: {fileID: 4242723283139783928, guid: caab9a779f460cd4d85b308f59c1c944, type: 3}
+  deathVfxPrefab: {fileID: 5843459683600924679, guid: 8a3846de769627243970cea45f3f200f, type: 3}
   aimVfxPrefab: {fileID: 8751315233660881238, guid: 55202495052425d40b67ba3265033655, type: 3}
   poisonVfxPrefab: {fileID: 0}
   frostVfxPrefab: {fileID: 0}
-  vanishVfxPrefab: {fileID: 798941524079436810, guid: 6c12738a7eed3734c9bdfda4c6f40083, type: 3}
+  vanishVfxPrefab: {fileID: 8933228657318287123, guid: 4d80eb7e6157e634dbe58ab09fd5311c, type: 3}
   stepVfxPrefab: {fileID: 0}
   hopHeight: 0
   strideLength: 1

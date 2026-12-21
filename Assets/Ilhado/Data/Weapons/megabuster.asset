@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: megabuster
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 10
+  fireMode: 0
+  origin: 0
+  hitscan: 0
+  ammoItem: {fileID: 0}
+  magazineSize: 0
+  reloadTime: 0
+  fireRate: 5
+  burstCount: 3
+  pellets: 1
+  damage: 20
+  pvpScale: 0.9
+  headshotMultiplier: 1.6
+  structureDamage: 0.05
+  projectileSpeed: 125
+  projectileGravity: 0
+  range: 130
+  falloffStart: 50
+  falloffEnd: 120
+  falloffMinimum: 0.7
+  hipSpread: 0.9
+  adsSpread: 0.2
+  moveSpread: 0.7
+  airSpread: 1.6
+  bloomPerShot: 0
+  maxBloom: 0
+  bloomRecovery: 0
+  recoilPattern:
+  - {x: 0, y: 0.5}
+  recoilJitter: 0.1
+  adsRecoilMultiplier: 0.9
+  crouchRecoilMultiplier: 0.85
+  recoilRecovery: 0.85
+  recoilRecoverySpeed: 10
+  adsFov: 60
+  adsTime: 0.14
+  adsMoveMultiplier: 0.75
+  scoped: 0
+  boltTime: 0.85
+  boltMesh: {fileID: 0}
+  boltPivot: {x: 0, y: 0, z: 0}
+  boltGrip: {x: 0, y: 0, z: 0}
+  boltTravel: 0
+  chargeTimes: {x: 0.55, y: 1.3}
+  chargeDamage: {x: 2, y: 4}
+  heatPerShot: {x: 0.11, y: 0.2, z: 0.34}
+  heatCooling: 0.55
+  ventTime: 1.5
+  meleeDamage: 25
+  meleeRange: 2.2
+  meleeRate: 1.6
+  gatherWood: 0
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 0
+  explosionDamage: 0
+  explosionStructureDamage: 0
+  viewMesh: {fileID: 4300000, guid: a7b87946136874446b30e936b6f76e7c, type: 2}
+  hipPosition: {x: 0.2, y: -0.205, z: 0.4}
+  adsPosition: {x: 0.16, y: -0.175, z: 0.42}
+  muzzleLocal: {x: 0, y: 0, z: 0.259}
+  fireSound: 127
+  voice: 3
+  voicePitch: 1
+  voiceVolume: 1
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 1, g: 0.85, b: 0.35, a: 1}

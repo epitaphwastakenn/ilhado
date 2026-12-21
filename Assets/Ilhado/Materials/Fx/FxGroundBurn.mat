@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FxGroundBurn
+  m_Shader: {fileID: 4800000, guid: 0a975aa30f8f4f3da01b7350f123ba69, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Snow: 0
+    m_Colors:
+    - _Ash: {r: 0.31999996, g: 0.30999997, b: 0.29999998, a: 1}
+    - _Char: {r: 0.028, g: 0.024, b: 0.022, a: 1}
+    - _RevealA: {r: 0.29999998, g: 0.31999996, b: 0.17999998, a: 1}
+    - _RevealB: {r: 0.27999997, g: 0.19999996, b: 0.12999997, a: 1}
+    - _Singe: {r: 0.29999998, g: 0.19999996, b: 0.079999976, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

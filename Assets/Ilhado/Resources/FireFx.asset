@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a87520e16a14c2986c0daee76c0c23a, type: 3}
+  m_Name: FireFx
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.FireLibrary
+  blastSmall: {fileID: 6314428978162105106, guid: 5c4456eae97a2db4a9d8690cc01716be, type: 3}
+  blastLarge: {fileID: 4151007192359728423, guid: 1cd5a62d1eedf0e43853daef954bfb4b, type: 3}
+  blastHeavy: {fileID: 1430710546055086480, guid: 56ad1639d0806e5478849f0da44293de, type: 3}
+  blastWater: {fileID: 6789764848040704170, guid: 39848ca04503d0e46a75562aef02bcd9, type: 3}
+  scorch: {fileID: 4832984011828831295, guid: f39ca310bb333f941a46af3056c60be2, type: 3}
+  emitters: {fileID: 5301496621588405331, guid: 3cfd43333183b96468a0a7fbdd94ceba, type: 3}
+  charredTree: {fileID: 8010850085460812252, guid: 75bc0fafde4de9546bdc88708144a1bf, type: 3}
+  groundTile: {fileID: 6659893030839113750, guid: 181e1137890ba9644aa652b8017d4aa9, type: 3}
+  treeBurn: {fileID: 2100000, guid: d098b67af48938d48a4208558570e1a0, type: 2}
+  plane: {fileID: 7365238532211932461, guid: 5395996e3611d284fbe7c0b7b80c5b4a, type: 3}
+  bomb: {fileID: 6610307124751962762, guid: 2e0db16e3832cb945afa43273315b402, type: 3}
+  strikeCircle: {fileID: 6012900864238254581, guid: fb5138a1304c20d48b7499d3a7ca27fb, type: 3}
+  speaker: {fileID: 1998132873627824553, guid: e49cd086b4063984ea2d47595f62262c, type: 3}
+  closeFire: {fileID: 106945318082077363, guid: 527635994d0b438458bd37a037929dfd, type: 3}
