@@ -180,7 +180,7 @@ namespace Ilhado
                     {
                         Vector3 stone = At(front, yaw, doorX + Mathf.Sin(z * 1.7f) * 0.06f, z - 0.3f);
                         float ground = b.GroundAt(stone.x, stone.z);
-                        b.Box(new Vector3(stone.x, ground + 0.02f, stone.z), turn, new Vector3(1.05f, 0.1f, 0.6f), path);
+                        PoiFacade.PathStone(new ItemFrame(b, new Vector3(stone.x, ground + 0.02f, stone.z), turn), new Vector3(1.05f, 0.1f, 0.6f), path, PoiGoods.Seed(b, stone));
                     }
                 }
             }
@@ -239,7 +239,7 @@ namespace Ilhado
                         for (float z = -0.6f; z > houseFront - 3.5f; z -= 2.2f)
                         {
                             Vector3 slab = At(front, yaw, x + strip * 0.55f, z - 1.0f);
-                            b.Box(new Vector3(slab.x, b.GroundAt(slab.x, slab.z) + 0.02f, slab.z), turn, new Vector3(0.6f, 0.1f, 2.0f), Swatch.Concrete);
+                            PoiFacade.PathStone(new ItemFrame(b, new Vector3(slab.x, b.GroundAt(slab.x, slab.z) + 0.02f, slab.z), turn), new Vector3(0.6f, 0.1f, 2.0f), Swatch.Concrete, PoiGoods.Seed(b, slab));
                         }
                     }
                 }

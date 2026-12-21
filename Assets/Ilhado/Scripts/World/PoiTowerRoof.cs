@@ -156,7 +156,7 @@ namespace Ilhado
                 for (int i = 0; i < 2; i++) f.Box(new Vector3(-0.12f, 0.46f, 0.436f), PoiShapes.Roll(i * 90f), new Vector3(0.58f, 0.014f, 0.01f), Swatch.MetalPlate);
                 f.Louvres(new Vector3(0.38f, 0.5f, 0.402f), Quaternion.identity, new Vector2(0.24f, 0.36f), 6, 0.02f, Swatch.PlasterWhite, Swatch.MetalDark);
                 for (int side = -1; side <= 1; side += 2) f.Louvres(new Vector3(side * 0.552f, 0.48f, 0f), PoiShapes.Yaw(side * 90f), new Vector2(0.6f, 0.4f), 6, 0.02f, Swatch.PlasterWhite, Swatch.MetalDark);
-                f.Pipe(0.026f, 5, Swatch.ClothBlack, false, stackalloc Vector3[] { new Vector3(0.44f, 0.26f, -0.38f), new Vector3(0.46f, 0.18f, -0.52f), new Vector3(0.46f, -0.05f, -0.54f) });
+                f.Pipe(0.026f, 5, Swatch.ClothBlack, false, stackalloc Vector3[] { new Vector3(0.44f, 0.26f, -0.38f), new Vector3(0.46f, 0.18f, -0.46f), new Vector3(0.46f, 0.005f, -0.47f) });
             }
         }
 
@@ -166,16 +166,19 @@ namespace Ilhado
             {
                 f.Block(new Vector3(0f, 0.05f, 0f), new Vector3(0.42f, 0.1f, 0.42f), 0.014f, Swatch.ConcreteDark);
                 f.Lathe(Vector3.zero, 7, stackalloc Spin[] { new Spin(0.09f, 0.1f, Swatch.MetalDark), new Spin(0.07f, 0.18f, Swatch.MetalPlateDark), new Spin(0.04f, 0.2f, Swatch.MetalPlate), new Spin(0.036f, 1.86f, Swatch.MetalPlate), new Spin(0.05f, 1.88f, Swatch.MetalDark), new Spin(0.05f, 1.96f, Swatch.MetalDark), new Spin(0.026f, 1.98f, Swatch.MetalPlate), new Spin(0.022f, 3.4f, Swatch.MetalPlate), new Spin(0f, 3.42f, Swatch.ClothRed) });
-                f.Pipe(0.022f, 5, Swatch.MetalPlate, true, stackalloc Vector3[] { new Vector3(0f, 2.36f, -0.52f), new Vector3(0f, 2.42f, 0.78f) });
+                for (int i = 0; i < 3; i++) f.Pipe(0.006f, 3, Swatch.MetalPlate, false, stackalloc Vector3[] { new Vector3(0f, 1.9f, 0f), PoiShapes.Yaw(i * 120f + 40f) * new Vector3(0f, 0f, 0.58f) });
+            }
+            using (f.Sub(new Vector3(0f, 2.4f, 0f)).Piece(Swatch.MetalPlate))
+            {
+                f.Pipe(0.022f, 5, Swatch.MetalPlate, true, stackalloc Vector3[] { new Vector3(0f, 2.36f, -0.62f), new Vector3(0f, 2.42f, 0.6f) });
                 for (int k = 0; k < 7; k++)
                 {
-                    float z = -0.46f + k * 0.2f;
+                    float z = -0.56f + k * 0.18f;
                     float half = 0.52f - k * 0.05f;
                     f.Pipe(0.011f, 4, Swatch.MetalLight, true, stackalloc Vector3[] { new Vector3(-half, 2.37f + k * 0.009f, z), new Vector3(half, 2.37f + k * 0.009f, z) });
                 }
                 f.Staves(new Vector3(0.05f, 1.6f, 0.08f), Quaternion.Euler(52f, 30f, 0f), 12, Swatch.White, Swatch.PlasterWhite, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.MetalPlateDark), new Spin(0.2f, 0.05f, Swatch.MetalPlate), new Spin(0.32f, 0.13f, Swatch.MetalPlate), new Spin(0.33f, 0.15f, Swatch.White), new Spin(0.3f, 0.145f, Swatch.White), new Spin(0.18f, 0.07f, Swatch.White), new Spin(0f, 0.04f, Swatch.White) });
                 f.Pipe(0.01f, 4, Swatch.MetalDark, true, stackalloc Vector3[] { new Vector3(0.05f, 1.62f, 0.1f), new Vector3(0.2f, 1.86f, 0.36f) });
-                for (int i = 0; i < 3; i++) f.Pipe(0.006f, 3, Swatch.MetalPlate, false, stackalloc Vector3[] { new Vector3(0f, 1.9f, 0f), PoiShapes.Yaw(i * 120f + 40f) * new Vector3(0f, 0f, 0.7f) });
             }
         }
 
