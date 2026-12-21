@@ -61,8 +61,8 @@ namespace Ilhado
             var data = cameraObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderShadows = false;
             data.renderPostProcessing = false;
-            lights[0] = AddLight(new Vector3(2.2f, 3f, -3.2f), new Color(1f, 0.95f, 0.88f, 1f), 9f);
-            lights[1] = AddLight(new Vector3(-3f, 0.8f, -2.4f), new Color(0.65f, 0.76f, 1f, 1f), 5f);
+            lights[0] = AddLight(new Vector3(2.2f, 3f, -3.2f), new Color(1f, 0.95f, 0.88f, 1f), 6.5f);
+            lights[1] = AddLight(new Vector3(-3f, 0.8f, -2.4f), new Color(0.65f, 0.76f, 1f, 1f), 4f);
             lights[2] = AddLight(new Vector3(0.4f, 2.6f, 3f), new Color(1f, 0.85f, 0.6f, 1f), 5f);
             SetVisible(false);
         }

@@ -465,7 +465,7 @@ namespace Ilhado
             CraftingStation[] stations = PlaceStations(player);
             Stand(player, site);
             GiveKit(player);
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(11f);
             Camera screen = Game.pixels.screenCamera;
             RenderTexture original = screen.targetTexture;
             OpenByKey();
