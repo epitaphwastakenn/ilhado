@@ -135,6 +135,8 @@ namespace Ilhado
         {
             int size = 0;
             int written = 0;
+            var low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            var high = -low;
             for (int i = from; i < to; i++)
             {
                 int first = order[i] * 3;
@@ -156,16 +158,26 @@ namespace Ilhado
                         {
                             target = size++;
                             points[target] = point;
+                            low = Vector3.Min(low, point.position);
+                            high = Vector3.Max(high, point.position);
                         }
                         remap[source] = target;
                     }
                     corners[written++] = target;
                 }
             }
+            for (int i = from; i < to; i++)
+            {
+                int first = order[i] * 3;
+                for (int k = 0; k < 3; k++) remap[sources[first + k]] = -1;
+            }
             var mesh = new Mesh { name = name, indexFormat = size > shortIndexLimit ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertexBufferParams(size, packing);
             mesh.SetVertexBufferData(points, 0, 0, size);
-            mesh.SetTriangles(corners, 0, written, 0, true);
+            mesh.SetTriangles(corners, 0, written, 0, false);
+            var bounds = new Bounds((low + high) * 0.5f, high - low);
+            mesh.SetSubMesh(0, new SubMeshDescriptor(0, written) { bounds = bounds, firstVertex = 0, vertexCount = size }, MeshUpdateFlags.DontRecalculateBounds);
+            mesh.bounds = bounds;
             return mesh;
         }
     }

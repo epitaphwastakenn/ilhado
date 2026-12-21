@@ -1,3 +1,6 @@
+# 0.5.1
+- Corrigido: casas e lugares sumiam e apareciam conforme a direção do olhar.
+
 # 0.5.0
 - O jogo se atualiza sozinho, e os mundos da 0.3 e da 0.4 continuam de onde pararam.
 - Policiais patrulham as cidades e só atacam quem ataca alguém na frente deles.

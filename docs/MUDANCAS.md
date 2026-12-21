@@ -1,5 +1,9 @@
 # Mudanças por versão
 
+## 0.5.1
+
+- **Corrigido:** casas e lugares sumiam e apareciam conforme a direção do olhar.
+
 ## 0.5.0
 
 - **Atualização automática:** o jogo baixa a versão nova ao abrir. Os mundos da 0.3 e da 0.4 aparecem na lista e continuam de onde pararam.
