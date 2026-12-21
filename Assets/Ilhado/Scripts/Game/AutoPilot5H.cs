@@ -41,7 +41,7 @@ namespace Ilhado
     [DefaultExecutionOrder(-60)]
     public partial class WaterRunner : MonoBehaviour
     {
-        public static readonly string[] flags = { "h5Water" };
+        public static readonly string[] flags = { "h5Water", "h5Dive", "h5DiveShots", "h5Slide", "h5Swim", "h5Perf" };
 
         struct Shore
         {
@@ -88,12 +88,13 @@ namespace Ilhado
             GameInput.simulatedCrouch = crouch;
             GameInput.simulatedFire = fire;
             GameInput.simulatedAim = aim;
+            GameInput.simulatedRise = rise;
         }
 
         void Still()
         {
             move = Vector2.zero;
-            sprint = crouch = fire = aim = false;
+            sprint = crouch = fire = aim = rise = false;
         }
 
         void Check(string name, bool ok, string detail)
@@ -112,6 +113,11 @@ namespace Ilhado
             switch (mode)
             {
                 case "h5Water": yield return WaterShots(); break;
+                case "h5Dive": yield return DiveTest(); break;
+                case "h5DiveShots": yield return DiveShots(); break;
+                case "h5Slide": yield return SlideTest(); break;
+                case "h5Swim": yield return SwimShots(); break;
+                case "h5Perf": yield return PerfTest(); break;
             }
             Still();
             driving = false;

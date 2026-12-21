@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class ViewModel : MonoBehaviour
+    public partial class ViewModel : MonoBehaviour
     {
         enum HoldMode
         {
@@ -253,6 +253,7 @@ namespace Ilhado
             useWeight = Mathf.MoveTowards(useWeight, weapon.useProgress01 > 0f ? 1f : 0f, dt * 6f);
 
             MeasureAngularVelocity(dt);
+            TrackSwim(dt);
 
             float sprintPose = Smooth(sprintWeight) * (1f - adsEase);
             float reloadPose = ReloadWeight();
@@ -267,6 +268,8 @@ namespace Ilhado
                 targetPosition.y += chew;
                 targetRotation.x += chew * 120f;
             }
+
+            SwimPose(1f - adsEase, ref targetPosition, ref targetRotation);
 
             Vector3 swayOffset = Vector3.ClampMagnitude(new Vector3(-angularVelocity.x, angularVelocity.y, 0f) * swaySensitivity, maxSwayPosition);
             float swayPitch = Mathf.Clamp(-angularVelocity.y * swayRotation, -maxSwayRotation, maxSwayRotation);
@@ -320,6 +323,7 @@ namespace Ilhado
                 rightArm.localRotation = Quaternion.Inverse(wrist) * Quaternion.Euler(elbow);
             }
             PunchArms();
+            SwimArms();
             UpdateVisibility();
         }
 
@@ -594,8 +598,8 @@ namespace Ilhado
             float sinceThrow = Time.time - throwStart;
             bool thrown = sinceThrow >= weapon.throwWindupTime && sinceThrow < weapon.throwWindupTime + throwHideTime;
             bool fists = mode == HoldMode.Fists;
-            bool right = !hide && (!fists || punchingRight);
-            bool left = !hide && (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft);
+            bool right = !hide && (!fists || punchingRight || swimArms);
+            bool left = !hide && (swimArms || (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft));
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
             SetVisible(rightArmRenderer, right);
             SetVisible(rightSleeveRenderer, right && sleevesOn);
