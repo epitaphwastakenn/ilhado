@@ -25,7 +25,7 @@ namespace Ilhado
 
         public float breath01 => shown;
         public float serverAir => air;
-        public bool isSubmerged => agent != null && agent.isAlive && agent.motor != null && agent.motor.isSwimming && agent.motor.eyeDepth > mouthDrop;
+        public bool isSubmerged => agent != null && agent.isAlive && agent.motor != null && agent.motor.eyeDepth > mouthDrop && WaterRules.Covered(agent);
 
         void Awake()
         {
