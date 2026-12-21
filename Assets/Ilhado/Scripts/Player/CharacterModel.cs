@@ -60,7 +60,8 @@ namespace Ilhado
         ViewWristLeft,
         ViewRing,
         ViewCuffRight,
-        ViewCuffLeft
+        ViewCuffLeft,
+        Straps
     }
 
     [Serializable]
@@ -136,6 +137,7 @@ namespace Ilhado
         public CharacterProfile profile { get; private set; }
         public Transform heldItemTransform => heldFilter != null ? heldFilter.transform : holdPoint;
         public Material lookMaterial { get; private set; }
+        public bool eyesOpen => eyes == null || eyes.localScale.y > 0.95f;
         public int shirtStyle => groupVariants != null ? groupVariants[(int)CharacterPartGroup.Shirt] : -1;
 
         Texture2D lookTexture;
@@ -513,7 +515,7 @@ namespace Ilhado
             Vector3 shoulderRight = transform.InverseTransformPoint(armRight.position);
             poseChest = (shoulderLeft + shoulderRight) * 0.5f + new Vector3(0.09f, -0.04f, 0.05f);
             poseAim = Quaternion.Euler(pitchSmoothed, 0f, 0f);
-            float reach = (armLengths.x + armLengths.y) * 0.97f;
+            float reach = (armLengths.x + armLengths.y) * 0.965f + handLength;
             poseGrip = FreeHand(shoulderRight, 1f, reach);
             poseRotation = Quaternion.Euler(-10f, 0f, 0f);
             poseLeft = FreeHand(shoulderLeft, -1f, reach);

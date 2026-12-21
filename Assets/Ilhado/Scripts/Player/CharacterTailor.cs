@@ -88,7 +88,9 @@ namespace Ilhado
             public bool wantsView;
             public bool urgent;
             public int width;
-            public Action<Order> finished;
+            public Func<Order, bool> deliver;
+            public Texture2D paint;
+            public Texture2D viewPaint;
             public CharacterAssembly body;
             public CharacterAssembly viewRight;
             public CharacterAssembly viewLeft;
@@ -108,6 +110,7 @@ namespace Ilhado
         static readonly Dictionary<int, Stack<Color32[]>> sheets = new Dictionary<int, Stack<Color32[]>>();
         static readonly List<CharacterModel> changed = new List<CharacterModel>();
         static CharacterTailor instance;
+        static Order delivering;
         static int workers;
         static int session;
 
@@ -137,6 +140,7 @@ namespace Ilhado
             }
             changed.Clear();
             instance = null;
+            delivering = null;
             ResetTimers();
         }
 
@@ -310,6 +314,10 @@ namespace Ilhado
 
         public static void Recycle(Order order)
         {
+            if (order.paint != null) Destroy(order.paint);
+            if (order.viewPaint != null) Destroy(order.viewPaint);
+            order.paint = null;
+            order.viewPaint = null;
             lock (gate)
             {
                 Return(ref order.body);
@@ -351,20 +359,27 @@ namespace Ilhado
             float started = Time.realtimeSinceStartup;
             while (true)
             {
-                Order order;
-                lock (gate)
+                if (delivering == null)
                 {
-                    if (done.Count == 0) return;
-                    order = done.Dequeue();
+                    lock (gate)
+                    {
+                        if (done.Count == 0) return;
+                        delivering = done.Dequeue();
+                    }
                 }
+                Order order = delivering;
                 float before = Time.realtimeSinceStartup;
                 if (order.error != null) Debug.LogError("Visual do personagem: " + order.error);
-                else if (!order.cancelled) order.finished?.Invoke(order);
-                Recycle(order);
-                finishedCount++;
-                slowestWork = Mathf.Max(slowestWork, order.workTime);
+                bool complete = order.error != null || order.cancelled || order.deliver == null || order.deliver(order);
                 float now = Time.realtimeSinceStartup;
                 slowestUpload = Mathf.Max(slowestUpload, now - before);
+                if (complete)
+                {
+                    delivering = null;
+                    Recycle(order);
+                    finishedCount++;
+                    slowestWork = Mathf.Max(slowestWork, order.workTime);
+                }
                 if (now - started > frameBudget) return;
             }
         }
