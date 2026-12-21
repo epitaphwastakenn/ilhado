@@ -112,6 +112,7 @@ namespace Ilhado
             if (player.vitals != null) player.vitals.godMode = true;
             string folder = Game.save.savesFolder;
             string stem = SaveFolders.Argument("-loadWorld");
+            pilot.Shot("aviso");
             WorldSummary[] list = Game.save.ListWorlds();
             foreach (WorldSummary world in list) pilot.Note($"lista: \"{world.name}\" versão {world.gameVersion} importado de \"{world.importedFrom}\" dia {world.day} {world.lastPlayedText} mapa {world.mapName}");
             string copy = Directory.Exists(Path.Combine(folder, SaveMigration.copiesFolder)) ? Directory.GetFiles(Path.Combine(folder, SaveMigration.copiesFolder), stem + ".formato*.json").FirstOrDefault() : null;
@@ -127,6 +128,7 @@ namespace Ilhado
             yield return new WaitForSecondsRealtime(0.5f);
             WorldSave written = JsonUtility.FromJson<WorldSave>(File.ReadAllText(Path.Combine(folder, stem + ".json")));
             Check(pilot, written.saveFormat == SaveMigration.currentFormat && written.worldGeneration == SaveMigration.currentGeneration && written.gameVersion == Application.version, $"salvo no formato {written.saveFormat}, geração {written.worldGeneration}, versão {written.gameVersion}, importado de {written.importedFrom}");
+            foreach (PlayerSave waiting in written.players.Where(other => !string.IsNullOrEmpty(other.pendingNotice))) pilot.Note($"recado guardado para {waiting.name}: {waiting.pendingNotice}");
             if (copy != null)
             {
                 WorldSave source = JsonUtility.FromJson<WorldSave>(File.ReadAllText(copy));
