@@ -121,11 +121,12 @@ namespace Ilhado
                 width = Mathf.Clamp(boss.radius * 0.5f, 0.9f, 2.4f);
             }
             float skin = Mathf.Clamp(height * radius * 5f, 1f, 14f);
-            int flames = Count((9f + skin * 3.5f) * strength * detail * dt * (own ? 0.55f : 1f));
+            float front = Mathf.Atan2(eye.z - feet.z, eye.x - feet.x);
+            int flames = Count((12f + skin * 4.5f) * strength * detail * dt * (own ? 0.45f : 1f));
             for (int k = 0; k < flames; k++)
             {
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float y = Random.Range(0.02f, own ? 0.5f : 0.82f) * height;
+                float angle = own || Random.value < 0.3f ? Random.Range(0f, Mathf.PI * 2f) : front + Random.Range(-1.4f, 1.4f);
+                float y = Random.Range(0.02f, own ? 0.5f : 0.8f) * height;
                 Vector3 spot = feet + new Vector3(Mathf.Cos(angle) * radius, y, Mathf.Sin(angle) * radius) + along * Random.Range(0f, 1.3f);
                 Flame(spot, width * Random.Range(0.75f, 1.35f) * (0.6f + 0.4f * strength), Random.Range(0.4f, 0.8f), false, Random.Range(0.5f, 1.4f));
             }

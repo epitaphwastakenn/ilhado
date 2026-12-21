@@ -90,7 +90,7 @@ Shader "Ilhado/FxFlame"
                 half2 b = SAMPLE_TEXTURE2D(_Map, sampler_Map, uv.zw).rg;
                 half2 body = lerp(a, b, i.custom.x);
                 half fade = FxSoftAhead(i.positionCS, _Softness, _Ahead) * FxNear(i.positionCS.w, _NearFrom, _NearTo);
-                half root = lerp(half(smoothstep(0.02, 0.36, frac(i.uv.y * 8.0))), 1.0, i.color.b);
+                half root = lerp(half(smoothstep(0.02, 0.14, frac(i.uv.y * 8.0))), 1.0, i.color.b);
                 half glow = max(0.0, body.x * body.x * half(1.6 * _GlowGain) - i.custom.z) * i.custom.y * root;
                 glow *= glow / (glow + 0.09);
                 half presence = i.color.a * fade;
