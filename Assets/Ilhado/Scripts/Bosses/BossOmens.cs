@@ -1,0 +1,43 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    public static class BossOmens
+    {
+        public const int lineCount = 3;
+        const int stride = 8;
+
+        static readonly string[] bossIds = { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "yeti_tita", "lobo_alfa", "golem_gelo", "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich" };
+
+        static readonly string[][] lines =
+        {
+            new[] { "Hoje vai ser uma péssima noite... para quem não gosta de reverências.", "Ajoelhem-se. O chão já está ficando escorregadio.", "Limpem o salão. Esta noite eu vou me esparramar nele." },
+            new[] { "A maré trouxe vocês até mim. Hoje ela não leva ninguém de volta.", "Esta noite eu só ando para um lado: por cima de vocês.", "Escutem o estalo na areia... é a noite se fechando." },
+            new[] { "Cada machadada ficou gravada nos meus anéis. Hoje eu cobro a conta.", "As raízes já sabem onde vocês dormem.", "Vocês gostam de lenha? A noite também gosta." },
+            new[] { "Acendam o fogo que quiserem. Esta noite eu sopro mais forte.", "A montanha acordou com fome, e vocês cheiram a jantar.", "O que vai cair do céu hoje não é neve..." },
+            new[] { "Corram agora. É mais divertido quando a presa já começa cansada.", "Quando a lua subir, contem as sombras à sua volta. Vai sobrar uma.", "A matilha já escolheu quem fica para trás." },
+            new[] { "Mil anos parado. Esta noite, eu me mexo.", "O gelo não tem pressa. Mas hoje ele chega.", "Vocês vão ficar lindos... congelados." },
+            new[] { "Olhem onde pisam. Hoje a noite tem ferrão.", "Uma picada basta. Eu trouxe várias.", "Esta noite o meu império cresce, um túmulo de cada vez." },
+            new[] { "Não façam barulho. Não que vá adiantar.", "Sinto cada passo de vocês daqui de baixo.", "Hoje à noite, o chão vai abrir a boca." },
+            new[] { "Motor quente, munição cheia. Hoje a noite é minha, bando de sucata!", "Podem guardar as moedas. Depois eu pego dos bolsos.", "Testando, testando... alvo de hoje: todo mundo." },
+            new[] { "Dormi três mil anos. Quem me acordou não vai dormir hoje.", "Preparem as faixas. Esta noite tem vaga na pirâmide.", "O sol se põe, e a sorte de vocês vai junto." }
+        };
+
+        public static int bossCount => bossIds.Length;
+
+        public static string BossAt(int index) => bossIds[index];
+
+        public static int Encode(string bossId, int line)
+        {
+            int index = System.Array.IndexOf(bossIds, bossId);
+            return index < 0 ? 0 : (index + 1) * stride + Mathf.Clamp(line, 0, lineCount - 1);
+        }
+
+        public static string TextOf(int code)
+        {
+            int index = code / stride - 1;
+            int line = code % stride;
+            return index < 0 || index >= lines.Length || line >= lines[index].Length ? null : lines[index][line];
+        }
+    }
+}

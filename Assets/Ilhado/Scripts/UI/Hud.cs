@@ -21,6 +21,7 @@ namespace Ilhado
         public HudPrompt prompt { get; private set; }
         public HudCompass compass { get; private set; }
         public HudBanner banner { get; private set; }
+        public HudOmen omen { get; private set; }
         public KillFeed killFeed { get; private set; }
         public ChatBox chat { get; private set; }
         public HudBars bars { get; private set; }
@@ -50,6 +51,7 @@ namespace Ilhado
             prompt = Add<HudPrompt>("Prompt", rect);
             compass = Add<HudCompass>("Compass", rect);
             banner = Add<HudBanner>("Banner", rect);
+            omen = Add<HudOmen>("Omen", rect);
             killFeed = Add<KillFeed>("KillFeed", rect);
             chat = Add<ChatBox>("Chat", rect);
             bars = Add<HudBars>("Vitals", rect);
