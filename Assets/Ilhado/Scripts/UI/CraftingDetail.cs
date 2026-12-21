@@ -168,7 +168,14 @@ namespace Ilhado
             return line;
         }
 
-        static TextMeshProUGUI Line(RectTransform parent, string name, float size, float left, float right, float top, float bottomEdge)
+        static TextMeshProUGUI Line(
+            RectTransform parent,
+            string name,
+            float size,
+            float left,
+            float right,
+            float top,
+            float bottomEdge)
         {
             TextMeshProUGUI label = UiCoreStyle.Line(UiKit.Label(parent, name, "", size, UiTheme.text));
             UiKit.Stretch(label.rectTransform, left, right, top, bottomEdge);
