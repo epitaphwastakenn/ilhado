@@ -157,6 +157,9 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
         below = max(i.position.y - floorPoint.y, 0.0);
     }
     else bentUv = i.uv;
+    float ebb = smoothstep(_SeaSurfShape.y - 54.0, _SeaSurfShape.y - 8.0, length(p));
+    path += ebb * 60.0;
+    below += ebb * 30.0;
 
     float shadow = EnvShadow(i.position);
     float3 lampSoft, lampSpark;

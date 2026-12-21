@@ -76,6 +76,7 @@ namespace Ilhado
             yield return BreathTest(breath, yaw);
             yield return DrownTest(breath);
             yield return GunTest(yaw);
+            yield return MeleeTest(yaw);
             yield return FallTest(deep, yaw);
             yield return ItemTest(deep);
             yield return BulletTest(deep);
@@ -179,6 +180,40 @@ namespace Ilhado
             Check("arma de fogo nao dispara submersa", before > 0 && under == before && above < before, $"pente {before} -> submerso {under} -> na superficie {above} ({player.weapon.heldItem?.id})");
             GameInput.SimulatePress(GameButton.Hotbar9);
             yield return new WaitForSeconds(0.4f);
+        }
+
+        IEnumerator MeleeTest(float yaw)
+        {
+            DebugCheats.Give(player, "machado", 1);
+            yield return new WaitForSeconds(0.6f);
+            pilot.EquipAll(player);
+            yield return new WaitForSeconds(0.5f);
+            for (int i = 0; i < 9 && player.weapon.heldItem?.id != "machado"; i++)
+            {
+                GameInput.SimulatePress((GameButton)((int)GameButton.Hotbar1 + i));
+                yield return new WaitForSeconds(0.35f);
+            }
+            Look(yaw, 50f);
+            move = Vector2.up;
+            yield return new WaitUntil(() => motor.isDiving && motor.eyeDepth > 1.2f);
+            Still();
+            Look(yaw, 0f);
+            yield return new WaitForSeconds(1f);
+            Enemy target = Game.enemies.ServerSpawn("mumia", player.transform.position, 1f);
+            if (target == null) yield break;
+            target.enabled = false;
+            target.transform.position = player.eyePosition + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 1.3f + Vector3.down * target.height * 0.55f;
+            Physics.SyncTransforms();
+            yield return null;
+            float health = target.health.Value;
+            fire = true;
+            yield return new WaitForSeconds(1.4f);
+            fire = false;
+            float lost = target != null ? health - target.health.Value : health;
+            Check("golpe corpo a corpo funciona submerso", motor.isDiving && lost > 1f, $"{player.weapon.heldItem?.id} tirou {lost:F0} de vida a {motor.eyeDepth:F1} m de fundo");
+            if (target != null && target.IsSpawned) target.NetworkObject.Despawn(true);
+            GameInput.SimulatePress(GameButton.Hotbar9);
+            yield return Surface();
         }
 
         IEnumerator FallTest(Vector3 deep, float yaw)

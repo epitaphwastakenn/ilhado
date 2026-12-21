@@ -79,7 +79,8 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 | --- | --- | --- |
 | Mover / olhar | WASD / mouse | Analógicos |
 | Correr / pular / agachar | Shift / Espaço / C ou Ctrl | L3 / A / B |
-| Deslizar | Segure agachar correndo, ao cair de um pulo ou numa descida | B |
+| Deslizar (dá um impulso de uns 2,5 s) | Segure agachar correndo, ao cair de um pulo ou numa descida | B |
+| Mergulhar / subir | Olhe para baixo e nade para a frente, ou segure agachar / segure Espaço | B / A |
 | Deitar / levantar | Z | Direcional ← |
 | Inclinar para os lados (em 3ª pessoa troca o ombro) | Segure Q / E | |
 | Atirar / mirar | Botão esquerdo / direito | RT / LT |

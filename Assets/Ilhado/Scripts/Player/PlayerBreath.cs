@@ -21,6 +21,7 @@ namespace Ilhado
         float shown = 1f;
         float drownClock;
         bool warned;
+        bool hinted;
 
         public float breath01 => shown;
         public float serverAir => air;
@@ -72,6 +73,11 @@ namespace Ilhado
 
         void Warn()
         {
+            if (!hinted && agent.isAlive && agent.motor.isSwimming && WaterRules.Deep(transform.position, 2.4f))
+            {
+                hinted = true;
+                GameEvents.Notify("Segure " + GameInput.CrouchLabel() + " para mergulhar e " + GameInput.KeyLabel(GameButton.Jump) + " para subir", UiTheme.info);
+            }
             if (shown > 0.4f) warned = false;
             if (warned || shown > 0.25f || !isSubmerged) return;
             warned = true;

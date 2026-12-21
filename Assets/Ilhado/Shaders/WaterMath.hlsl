@@ -113,7 +113,7 @@ SeaPoint SeaAt(float2 p, float4 map, float swellFade)
     float limit = f > 0.5 ? SurfBreak(n + 1.0, p) : SurfBreak(n, p);
     o.broken = smoothstep(limit + 2.5, limit - 2.5, d) * rough;
     o.phase = f;
-    o.face = front * sizeFront * shoal * bore * rough;
+    o.face = front * smoothstep(1.0, 0.95, f) * sizeFront * shoal * bore * rough;
     o.energy = rough;
     return o;
 }
