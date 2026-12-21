@@ -23,6 +23,8 @@ namespace Ilhado
         public float spawnCampDistance = 45f;
         const float detailCull = 0.09f;
         const float stainedAlpha = 0.5f;
+        const float pieceSize = 48f;
+        const int pieceAbove = 30000;
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
 
         readonly List<PoiInfo> poiList = new List<PoiInfo>();
@@ -40,6 +42,7 @@ namespace Ilhado
         readonly Dictionary<Vector4, Mesh> doorMeshes = new Dictionary<Vector4, Mesh>();
         readonly List<Vector3> spawnCandidates = new List<Vector3>();
         readonly List<GameObject> staticObjects = new List<GameObject>();
+        readonly List<Mesh> pieces = new List<Mesh>();
         readonly List<Object> ownedMeshes = new List<Object>();
         readonly List<NetworkObject> spawnedContent = new List<NetworkObject>();
         readonly List<EnemyCamp> camps = new List<EnemyCamp>();
@@ -505,7 +508,15 @@ namespace Ilhado
         Mesh FinishMesh(Transform parent, MeshKit kit, Material meshMaterial, string meshName, bool shadows)
         {
             if (kit.vertexCount == 0) return null;
-            Mesh mesh = kit.ToMesh(meshName);
+            pieces.Clear();
+            if (PoiBuild.recordAll) pieces.Add(kit.ToMesh(meshName));
+            else kit.Pack(meshName, shadows && kit.triangleCount > pieceAbove ? pieceSize : 0f, pieces);
+            for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows);
+            return pieces.Count > 0 ? pieces[0] : null;
+        }
+
+        void Show(Transform parent, Mesh mesh, Material meshMaterial, string meshName, bool shadows)
+        {
             mesh.UploadMeshData(!PoiBuild.recordAll);
             ownedMeshes.Add(mesh);
             var meshObject = new GameObject(meshName);
@@ -517,7 +528,6 @@ namespace Ilhado
             meshRenderer.sharedMaterial = meshMaterial;
             meshRenderer.shadowCastingMode = shadows ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
             meshRenderer.receiveShadows = true;
-            return mesh;
         }
 
         void FinishGlass(Transform parent)
@@ -546,7 +556,11 @@ namespace Ilhado
 
         void FinishDetail(Transform parent, PoiBuild.Detail detail, Material meshMaterial)
         {
-            Mesh mesh = detail.kit.ToMesh("Interior");
+            pieces.Clear();
+            if (PoiBuild.recordAll) pieces.Add(detail.kit.ToMesh("Interior"));
+            else detail.kit.Pack("Interior", 0f, pieces);
+            if (pieces.Count == 0) return;
+            Mesh mesh = pieces[0];
             mesh.UploadMeshData(!PoiBuild.recordAll);
             ownedMeshes.Add(mesh);
             var holder = new GameObject("Interior");
