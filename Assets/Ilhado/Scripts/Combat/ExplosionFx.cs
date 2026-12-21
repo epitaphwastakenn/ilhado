@@ -36,6 +36,7 @@ namespace Ilhado
         float age;
         float size = 1f;
         bool playing;
+        bool waiting;
 
         void Awake()
         {
@@ -45,6 +46,7 @@ namespace Ilhado
         public void OnSpawned()
         {
             playing = false;
+            waiting = true;
             age = 0f;
         }
 
@@ -66,6 +68,7 @@ namespace Ilhado
             size = scale;
             age = 0f;
             playing = true;
+            waiting = false;
             for (int i = 0; i < dust.Length; i++) Tint(dust[i], ground.dustLight, ground.dustDark, 1f);
             for (int i = 0; i < chunks.Length; i++) Tint(chunks[i], ground.chunkLight, ground.chunkDark, 0f);
             Vector3 wind = FireWind.now;
@@ -96,6 +99,7 @@ namespace Ilhado
 
         void Update()
         {
+            if (waiting) Play(Explosions.Probe(transform.position), transform.localScale.x);
             if (!playing) return;
             age += Time.deltaTime;
             Shine();
