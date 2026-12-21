@@ -41,6 +41,7 @@ namespace Ilhado.EditorTools
             g.Barrel(61, 798, 866, 22, 22, 9, blued);
             for (int i = 0; i < 3; i++) g.Pin(810 + 19 * i, 61, 22, 6, ink);
             g.Pin(415, 16, 47, 13, blued);
+            g.Pin(415, 16, 48, 6, nickel);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = 38 * side;
@@ -48,7 +49,7 @@ namespace Ilhado.EditorTools
                 g.Rod(steel, V(x, -8, 584), V(x, -14, 668), 7);
                 g.Band(blued, -9, 578, 601, 13, x);
                 g.Band(ink, -14, 655, 677, 16, x);
-                g.Block(nickel, x, 15, 416, 23, 7, 13);
+                for (int i = 0; i < 3; i++) g.Band(polymer, -8 - i * 2, 611 + 15 * i, 615 + 15 * i, 8, x);
             }
             return g.Finish();
         }
@@ -90,8 +91,17 @@ namespace Ilhado.EditorTools
             g.Loft(navy, S.Glass, 310, (2350, 670, 867, 522), (3180, 663, 1324, 713), (4310, 575, 1290, 692), (5110, 416, 597, 642));
             g.Shell(olive, 68, (3060, 1204, 1341, 475), (4320, 1180, 1300, 476));
             g.Loft(navy, S.Glass, 225, (6410, -528, 214, 578), (6720, -444, 127, 475), (6970, -281, -36, 219));
-            g.Shell(olive, 50, (-6950, 224, 1470, 70), (-6740, 193, 2230, 97), (-6100, 135, 2260, 118), (-4770, 246, 462, 94));
-            g.Inlay(sand, 122, (-6770, 1650), (-6770, 1920), (-5830, 1920), (-5620, 1650));
+            g.Down(olive, S.MossGreen, 47, (-2260, -6630, -6130, 76), (-2140, -6750, -6020, 83), (-1900, -6810, -5850, 90));
+            g.Down(sand, sand, 47, (-1900, -6810, -5850, 90), (-1660, -6860, -5670, 98));
+            g.Down(olive, S.MossGreen, 47, (-1660, -6860, -5670, 98), (-1400, -6920, -5470, 105), (-318, -6950, -4570, 122));
+            g.Beam(olive, V(0, 1306, 4300), V(0, 594, 5120), 85, 66);
+            g.Beam(olive, V(0, 208, 6430), V(0, -31, 6980), 74, 62);
+            foreach (int z in new[] { -840, -348, 144, 636 })
+            {
+                float x = 862 + (z + 1320) * .0117f;
+                g.Inlay(blued, x + 4, (z, 92), (z + 283, 92), (z + 283, 351), (z, 351));
+                g.Inlay(navy, x + 6, (z + 25, 116), (z + 255, 116), (z + 255, 325), (z + 25, 325));
+            }
             foreach (var hub in PlaneHubs())
             {
                 int sign = hub.x < 0 ? -1 : 1;
@@ -109,8 +119,11 @@ namespace Ilhado.EditorTools
                 g.Turn(0, 0, 12, (-1240, 602, olive), (-990, 706, olive), (-585, 702, olive), (-550, 704, S.ClothYellow), (-373, 704, S.ClothYellow), (-268, 621, olive), (-268, 512, steel), (-414, 493, ink), (-414, 0, blued));
                 g.Band(steel, 0, -430, 0, 205);
                 g.kit.matrix = matrix;
-                g.Beam(olive, V(sign * 705, 765, 3020), V(sign * 573, 1260, 3330), 83, 80);
-                g.Beam(olive, V(sign * 703, 649, 4660), V(sign * 552, 1260, 4280), 85, 83);
+                g.Beam(olive, V(sign * 695, 916, 3210), V(sign * 397, 1325, 3210), 81, 87);
+                g.Beam(olive, V(sign * 696, 930, 4300), V(sign * 397, 1290, 4300), 75, 82);
+                g.Beam(olive, V(sign * 403, 1290, 4300), V(sign * 539, 603, 5090), 70, 65);
+                g.Beam(olive, V(sign * 690, 919, 4300), V(sign * 604, 522, 5050), 67, 60);
+                g.Beam(olive, V(sign * 694, 875, 3250), V(sign * 683, 861, 4310), 74, 80);
                 g.Block(blued, sign * 249, -901, 422, 471, 47, 3091);
             }
             return g.Finish().kit;
@@ -163,6 +176,10 @@ namespace Ilhado.EditorTools
             g.Block(polymer, 46, 53, 0, 10, 64, 27);
             g.Block(S.Red, 52, 60, 0, 4, 35, 19);
             g.Block(S.Electric, 0, 126, -11, 10, 6, 10);
+            g.Block(steel, 0, 83, 38, 32, 15, 12);
+            g.Down(polymer, steel, 3, (-88, 42, 50, 16), (-20, 41, 48, 16), (-6, 34, 43, 16));
+            g.Block(ink, 0, -41, 35, 67, 31, 4);
+            for (int i = 0; i < 3; i++) g.Block(i == 0 ? olive : steel, (i - 1) * 21, -41, 38, 16, 21, 4);
             return g.Finish().kit;
         }
     }

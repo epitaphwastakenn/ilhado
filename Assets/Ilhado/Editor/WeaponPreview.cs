@@ -26,14 +26,19 @@ namespace Ilhado.EditorTools
             if (melee) cells = mesh.name.Contains("Axe") || mesh.name.Contains("Pickaxe") ? new Vector2Int(2, 3) : new Vector2Int(1, mesh.name == nameof(Knife) || mesh.name == nameof(Hammer) ? 2 : 3);
             Vector2Int size = IconBuilder.PixelSize(cells);
             var request = new IconRequest { viewEuler = new Vector3(6, -90, 0), width = size.x, height = size.y, supersample = IconBuilder.supersample, padding = .07f, lit = true };
+            Raster(path + "icon.png", mesh, request);
+        }
+
+        static void Raster(string path, Mesh mesh, IconRequest request)
+        {
             var triangles = mesh.triangles;
             var uv = mesh.uv;
             var colors = new Color[triangles.Length / 3];
             for (int i = 0; i < colors.Length; i++) colors[i] = IconRaster.PaletteColor(uv[triangles[i * 3]]);
-            var icon = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false);
+            var icon = new Texture2D(request.width, request.height, TextureFormat.RGBA32, false);
             icon.SetPixels32(IconRaster.Render(mesh.vertices, triangles, colors, request));
             icon.Apply();
-            File.WriteAllBytes(path + "icon.png", icon.EncodeToPNG());
+            File.WriteAllBytes(path, icon.EncodeToPNG());
             Object.DestroyImmediate(icon);
         }
 
@@ -52,6 +57,68 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static Mesh Assemble(string name, MeshKit body, params (MeshKit kit, Matrix4x4 pose)[] parts)
+        {
+            var pieces = new CombineInstance[1 + parts.Length];
+            pieces[0] = new CombineInstance { mesh = body.ToMesh(name), transform = Matrix4x4.identity };
+            for (int i = 0; i < parts.Length; i++) pieces[i + 1] = new CombineInstance { mesh = parts[i].kit.ToMesh(name), transform = parts[i].pose };
+            var mesh = new Mesh { name = name };
+            mesh.CombineMeshes(pieces);
+            foreach (var piece in pieces) Object.DestroyImmediate(piece.mesh);
+            return mesh;
+        }
+
+        static Mesh Rifle(string name, WeaponModel model, float cycle)
+        {
+            if (model.bolt == null) return model.kit.ToMesh(name);
+            var pivot = model.boltPivot;
+            var lift = Quaternion.AngleAxis(Mathf.Clamp01(cycle * 2) * 55, Vector3.forward);
+            var travel = Vector3.back * (Mathf.Clamp01(cycle * 2 - 1) * model.boltTravel);
+            return Assemble(name, model.kit, (model.bolt, Matrix4x4.TRS(pivot + travel - lift * pivot, lift, Vector3.one)));
+        }
+
+        public static void Special()
+        {
+            Tools();
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../shots/special"));
+            Directory.CreateDirectory(folder);
+            void Still(Mesh mesh, string view, float pitch, float yaw)
+            {
+                var request = new IconRequest { width = 960, height = 540, supersample = 2, padding = .05f, lit = true, viewEuler = new Vector3(pitch, yaw, 0) };
+                Raster(Path.Combine(folder, mesh.name + "_" + view + ".png"), mesh, request);
+            }
+
+            void Inspect(Mesh mesh)
+            {
+                Debug.Log($"[Special] {mesh.name} {mesh.triangles.Length / 3} tri {mesh.bounds.size}");
+                Still(mesh, "side", 4, -90);
+                Still(mesh, "front", 18, -143);
+                Still(mesh, "rear", 24, -36);
+                Still(mesh, "under", -53, 148);
+                Object.DestroyImmediate(mesh);
+            }
+
+            foreach (Func<WeaponModel> make in new Func<WeaponModel>[] { Awp, HuntingRifle, Sniper50 })
+            {
+                var model = make();
+                string name = make.Method.Name;
+                if (model.bolt == null || model.bolt.triangleCount == 0 || model.boltTravel <= 0) throw new InvalidOperationException(name);
+                Inspect(Rifle(name, model, 0));
+                for (int i = 1; i <= 2; i++)
+                {
+                    var mesh = Rifle(name, model, i * .5f);
+                    Still(mesh, "bolt" + i, 12, -71);
+                    Object.DestroyImmediate(mesh);
+                }
+            }
+            var hubs = PlaneHubs();
+            var prop = PlanePropeller();
+            Inspect(Assemble(nameof(BomberPlane), BomberPlane(), (prop, Matrix4x4.Translate(hubs[0])), (prop, Matrix4x4.Translate(hubs[1]))));
+            Inspect(FieldRadio().ToMesh(nameof(FieldRadio)));
+            Inspect(AerialBomb().ToMesh(nameof(AerialBomb)));
+            Inspect(MegaBuster().kit.ToMesh(nameof(MegaBuster)));
+        }
+
         public static void Render()
         {
             var guns = new (Func<WeaponModel> make, WeaponClass type)[]
@@ -59,7 +126,7 @@ namespace Ilhado.EditorTools
                 (Revolver, WeaponClass.Pistol), (Pistol22, WeaponClass.Pistol), (Colt45, WeaponClass.Pistol), (Carbine22, WeaponClass.Rifle), (SingleShotgun, WeaponClass.Shotgun),
                 (DoubleBarrel, WeaponClass.Shotgun), (LeverAction, WeaponClass.Rifle), (HuntingRifle, WeaponClass.Sniper), (Sks, WeaponClass.Rifle), (Crossbow, WeaponClass.Bow),
                 (Pistol, WeaponClass.Pistol), (Smg, WeaponClass.Smg), (PumpShotgun, WeaponClass.Shotgun), (Carbine9, WeaponClass.Rifle), (PatrolRifle, WeaponClass.Rifle),
-                (Ak, WeaponClass.Rifle), (MilitarySmg, WeaponClass.Smg), (M4, WeaponClass.Rifle), (Dmr, WeaponClass.Rifle), (Lmg, WeaponClass.Lmg), (Sniper50, WeaponClass.Sniper)
+                (Ak, WeaponClass.Rifle), (MilitarySmg, WeaponClass.Smg), (M4, WeaponClass.Rifle), (Dmr, WeaponClass.Rifle), (Lmg, WeaponClass.Lmg), (Sniper50, WeaponClass.Sniper), (Awp, WeaponClass.Sniper), (MegaBuster, WeaponClass.Pistol)
             };
             var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../shots/preview"));
             Directory.CreateDirectory(folder);
@@ -107,18 +174,18 @@ namespace Ilhado.EditorTools
                     string name = make.Method.Name;
                     string path = Path.Combine(folder, name + "_");
                     var model = make();
-                    var mesh = model.kit.ToMesh(name);
+                    var mesh = Rifle(name, model, 0);
                     rig.weaponFilter.sharedMesh = mesh;
                     rig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                     rig.rightArm.gameObject.SetActive(false);
                     rig.leftArm.gameObject.SetActive(false);
                     SaveIcon(path, mesh, type);
                     var vertices = mesh.vertices;
-                    bool scope = name == nameof(HuntingRifle) || name == nameof(Sniper50) || name == nameof(Dmr);
+                    bool scope = name == nameof(Awp) || name == nameof(HuntingRifle) || name == nameof(Sniper50) || name == nameof(Dmr);
                     bool front = Array.Exists(vertices, p => p.z > .1f && Mathf.Abs(p.x - .003f) < .0001f && Mathf.Abs(p.y - model.sightHeight) < .0001f);
                     bool rear = Array.Exists(vertices, p => Mathf.Abs(p.x + .006f) < .0001f && Mathf.Abs(p.y - model.sightHeight) < .0001f);
-                    string alignment = scope ? "scope" : front && rear ? "aligned" : "failed";
-                    counts.AppendLine($"{name},{model.kit.triangleCount},{Mathf.RoundToInt(mesh.bounds.size.z * 1000)},{alignment}");
+                    string alignment = name == nameof(MegaBuster) ? "cannon" : scope ? "scope" : front && rear ? "aligned" : "failed";
+                    counts.AppendLine($"{name},{mesh.triangles.Length / 3},{Mathf.RoundToInt(mesh.bounds.size.z * 1000)},{alignment}");
                     sun.transform.rotation = Quaternion.Euler(48, -52, 0);
                     Framed("side", Quaternion.LookRotation(Vector3.left));
                     Framed("top", Quaternion.LookRotation(Vector3.down, Vector3.right));
@@ -128,7 +195,7 @@ namespace Ilhado.EditorTools
                     camera.orthographic = false;
                     camera.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                     rig.rightArm.gameObject.SetActive(true);
-                    rig.leftArm.gameObject.SetActive(true);
+                    rig.leftArm.gameObject.SetActive(name != nameof(MegaBuster));
                     rig.rightArm.localRotation = Quaternion.Euler(rig.gripEuler);
                     float reach = Mathf.Clamp(model.muzzle.z * .5f, rig.supportRange.x, rig.supportRange.y);
                     bool pistol = type == WeaponClass.Pistol;
