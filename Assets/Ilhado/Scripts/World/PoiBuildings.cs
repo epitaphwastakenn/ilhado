@@ -177,6 +177,7 @@ namespace Ilhado
             b.guarded = Guarded(b, spec);
             BuildingStyle style = spec.style;
             BuildingPlan plan = Plan(b, spec, style);
+            style = PoiLinings.Choose(b, style, spec.kind, spec.military, plan.floorY);
             var result = new BuildingResult { position = position, yaw = yaw, width = plan.width, depth = plan.depth };
             using (b.Group(Name(spec.kind), PartRole.Structure))
             {
@@ -736,7 +737,7 @@ namespace Ilhado
             {
                 float sx = plan.chimneySide == 2 ? -1f : 1f;
                 var foot = new Vector3(sx * (plan.width * 0.5f), plan.bottomY + 0.3f, plan.chimneyAt);
-                PoiRoofs.Chimney(b, foot, new Vector3(sx, 0f, 0f), plan.eaveY + plan.roof.rise * 0.3f, top, stone, cap);
+                PoiRoofs.Chimney(b, foot, new Vector3(sx, 0f, 0f), plan.eaveY + plan.roof.rise * 0.3f, top, plan.floorY + 0.14f - foot.y, stone, cap);
                 return;
             }
         }
@@ -809,7 +810,7 @@ namespace Ilhado
                     float ground = Mathf.Min(b.GroundAt(point.x, point.z), lowest) - 0.12f;
                     float height = stepTop - ground;
                     Vector3 center = new Vector3(point.x, ground + height * 0.5f, point.z);
-                    b.Faces(center, facing, new Vector3(width, height, run), swatch, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                    new ItemFrame(b, new Vector3(point.x, ground, point.z), facing).Stand(Vector3.zero, Quaternion.identity, new Vector3(width, height, run), 0.02f, k % 2 == 0 ? swatch : PoiTones.Dark(swatch), PoiTones.Light(swatch));
                     b.CollideRotated(center, facing, new Vector3(width, height, run));
                 }
             }
@@ -848,10 +849,14 @@ namespace Ilhado
                 {
                     float x = Mathf.Lerp(-width * 0.5f + 0.12f, width * 0.5f - 0.12f, i / (float)(posts - 1));
                     float height = roofLow - deck;
-                    b.Box(new Vector3(x, deck + height * 0.5f, z1 - 0.12f), new Vector3(0.14f, height, 0.14f), post);
+                    var column = new ItemFrame(b, new Vector3(x, deck, z1 - 0.12f), 0f);
+                    PoiFacade.PorchPost(column, height, post);
+                    ItemFrame eave = column.Sub(new Vector3(0f, height - 0.05f, 0f));
+                    if (i > 0) PoiFacade.Bracket(eave, -1f, post);
+                    if (i < posts - 1) PoiFacade.Bracket(eave, 1f, post);
                     b.Collide(new Vector3(x, deck + height * 0.5f, z1 - 0.12f), new Vector3(0.14f, height, 0.14f));
                 }
-                b.Box(new Vector3(0f, roofLow - 0.09f, z1 - 0.12f), new Vector3(width, 0.18f, 0.16f), post);
+                new ItemFrame(b, new Vector3(0f, roofLow - 0.09f, z1 - 0.12f), 0f).Block(Vector3.zero, new Vector3(width, 0.18f, 0.16f), 0.02f, post);
                 if (plan.flat)
                 {
                     for (int i = 0; i < Mathf.RoundToInt(width / 0.7f); i++)
@@ -870,9 +875,10 @@ namespace Ilhado
                     Vector3 middle = new Vector3(0f, (roofHigh + roofLow) * 0.5f + 0.06f, (z0 + z1) * 0.5f + 0.12f);
                     using (b.Role(PartRole.Roof))
                     {
-                        b.Box(middle, tilt, new Vector3(width + 0.3f, 0.12f, length), style.roof);
+                        var slab = new ItemFrame(b, middle, tilt);
+                        PoiFacade.ShingleSlab(slab, width + 0.3f, length, 0.12f, style.roof);
                         b.CollideRotated(middle, tilt, new Vector3(width + 0.3f, 0.12f, length));
-                        if (style.snow) b.Box(middle + tilt * new Vector3(0f, 0.14f, -0.05f), tilt, new Vector3(width + 0.1f, 0.16f, length - 0.2f), Swatch.Snow);
+                        if (style.snow) slab.Cushion(new Vector3(0f, 0.14f, -0.05f), new Vector3(width + 0.1f, 0.18f, length - 0.16f), 0.07f, Swatch.Snow);
                     }
                 }
                 Railing(b, -width * 0.5f + 0.07f, z0, z1 - 0.12f, deck, true, post);
@@ -898,9 +904,7 @@ namespace Ilhado
         {
             float length = z1 - z0;
             if (length < 0.3f) return;
-            b.Box(new Vector3(x, floor + 0.9f, (z0 + z1) * 0.5f), new Vector3(0.08f, 0.08f, length), swatch);
-            int balusters = Mathf.Max(2, Mathf.RoundToInt(length / 0.28f));
-            for (int i = 1; i < balusters; i++) b.Box(new Vector3(x, floor + 0.43f, z0 + length * i / balusters), new Vector3(0.05f, 0.86f, 0.05f), swatch);
+            PoiFacade.Railing(new ItemFrame(b, new Vector3(x, floor, (z0 + z1) * 0.5f), 0f), length, swatch);
             b.Collide(new Vector3(x, floor + 0.47f, (z0 + z1) * 0.5f), new Vector3(0.1f, 0.94f, length));
         }
 
@@ -933,20 +937,11 @@ namespace Ilhado
             if (y > plan.eaveY - 0.25f) y = plan.eaveY - 0.25f;
             const float depth = 1.3f;
             float z = plan.depth * 0.5f + 0.03f;
-            Quaternion tilt = Quaternion.Euler(22f, 0f, 0f);
             Swatch first = b.Pick(Swatch.ClothRed, Swatch.ClothGreen, Swatch.ClothBlue, Swatch.ClothOrange);
             int stripes = Mathf.Max(4, Mathf.RoundToInt(width / 0.42f));
-            float stripe = width / stripes;
             using (b.Group("Toldo", PartRole.Structure, true))
             {
-                for (int i = 0; i < stripes; i++)
-                {
-                    float x = -width * 0.5f + (i + 0.5f) * stripe;
-                    Swatch cloth = i % 2 == 0 ? first : Swatch.White;
-                    b.Box(new Vector3(x, y - Mathf.Sin(22f * Mathf.Deg2Rad) * depth * 0.5f, z + Mathf.Cos(22f * Mathf.Deg2Rad) * depth * 0.5f), tilt, new Vector3(stripe, 0.04f, depth), cloth);
-                    b.Box(new Vector3(x, y - Mathf.Sin(22f * Mathf.Deg2Rad) * depth - 0.13f, z + Mathf.Cos(22f * Mathf.Deg2Rad) * depth + 0.01f), new Vector3(stripe, 0.26f, 0.03f), cloth);
-                }
-                for (int side = -1; side <= 1; side += 2) b.Beam(new Vector3(side * width * 0.45f, y - 0.75f, z), new Vector3(side * width * 0.45f, y - Mathf.Sin(22f * Mathf.Deg2Rad) * depth * 0.85f, z + Mathf.Cos(22f * Mathf.Deg2Rad) * depth * 0.85f), 0.04f, 0.04f, Swatch.MetalDark);
+                PoiFacade.Awning(new ItemFrame(b, new Vector3(0f, y, z), 0f), width, depth, 22f, stripes, first);
             }
         }
 
@@ -972,19 +967,14 @@ namespace Ilhado
                 {
                     float x = side * (1.6f + leaf * 0.5f + 0.1f);
                     if (Mathf.Abs(x) + leaf * 0.5f > plan.width * 0.5f - 0.15f) x = side * (plan.width * 0.5f - 0.15f - leaf * 0.5f);
-                    b.Box(new Vector3(x, plan.floorY + 1.6f, z + 0.02f), new Vector3(leaf, 3.08f, 0.06f), style.wall);
-                    for (int k = 0; k < 2; k++) b.Beam(new Vector3(x - leaf * 0.45f, plan.floorY + 0.25f + k * 1.5f, z + 0.07f), new Vector3(x + leaf * 0.45f, plan.floorY + 1.65f + k * 1.4f, z + 0.07f), 0.1f, 0.04f, Swatch.White);
-                    b.Box(new Vector3(x, plan.floorY + 0.12f, z + 0.07f), new Vector3(leaf, 0.12f, 0.04f), Swatch.White);
-                    b.Box(new Vector3(x, plan.floorY + 2.98f, z + 0.07f), new Vector3(leaf, 0.12f, 0.04f), Swatch.White);
+                    PoiFacade.BarnLeaf(new ItemFrame(b, new Vector3(x, plan.floorY + 1.6f, z + 0.02f), 0f), leaf, 3.08f, style.wall);
                 }
                 b.Box(new Vector3(0f, top + 0.09f, z + 0.03f), new Vector3(plan.width - 0.5f, 0.08f, 0.08f), Swatch.MetalDark);
             }
             float loftY = plan.eaveY + 0.35f;
             using (b.Group("Palheiro", PartRole.Structure, true))
             {
-                b.Box(new Vector3(0f, loftY + 0.65f, plan.depth * 0.5f + 0.03f), new Vector3(1.5f, 1.3f, 0.06f), style.wallAlt);
-                b.Box(new Vector3(0f, loftY + 0.65f, plan.depth * 0.5f + 0.07f), new Vector3(1.7f, 0.1f, 0.04f), Swatch.White);
-                b.Box(new Vector3(0f, loftY + 1.36f, plan.depth * 0.5f + 0.25f), new Vector3(0.14f, 0.14f, 0.6f), Swatch.WoodDark);
+                PoiFacade.HayDoor(new ItemFrame(b, new Vector3(0f, loftY + 0.65f, plan.depth * 0.5f), 0f), style.wall);
             }
         }
 
@@ -1022,8 +1012,9 @@ namespace Ilhado
                 using (b.Group("PortaRolo", PartRole.Door, true))
                 {
                     int slats = 5;
-                    for (int k = 0; k < slats; k++) b.Box(new Vector3(hole.center, top - 0.1f - k * 0.18f, plan.depth * 0.5f - plan.thickness * 0.5f), new Vector3(clear - 0.02f, 0.16f, 0.06f), k % 2 == 0 ? Swatch.MetalLight : Swatch.MetalPlate);
-                    b.Box(new Vector3(hole.center, top + 0.16f, plan.depth * 0.5f + 0.16f), new Vector3(clear + 0.2f, 0.32f, 0.22f), Swatch.MetalPlateDark);
+                    var roller = new ItemFrame(b, new Vector3(hole.center, top, plan.depth * 0.5f), 0f);
+                    for (int k = 0; k < slats; k++) roller.Block(new Vector3(0f, -0.1f - k * 0.18f, -plan.thickness * 0.5f), new Vector3(clear - 0.02f, 0.172f, 0.06f), 0.022f, k % 2 == 0 ? Swatch.MetalLight : Swatch.MetalPlate);
+                    roller.Block(new Vector3(0f, 0.16f, 0.16f), new Vector3(clear + 0.2f, 0.32f, 0.22f), 0.05f, Swatch.MetalPlateDark);
                 }
             }
         }

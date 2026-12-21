@@ -74,6 +74,13 @@ namespace Ilhado
             public Vector2 half;
         }
 
+        public struct Sill
+        {
+            public Vector2 low;
+            public Vector2 high;
+            public float top;
+        }
+
         struct ColliderHost
         {
             public Quaternion rotation;
@@ -130,7 +137,10 @@ namespace Ilhado
         public PoiRecord record;
         public PoiSite site;
         public bool guarded;
+        public bool lootless;
+        public int host = -1;
 
+        public readonly List<Sill> sills = new List<Sill>();
         readonly List<Footprint> reserved = new List<Footprint>();
         readonly List<ColliderHost> hosts = new List<ColliderHost>();
         readonly List<Surface> surfaces = new List<Surface>();
@@ -173,6 +183,9 @@ namespace Ilhado
             record = null;
             site = null;
             guarded = false;
+            lootless = false;
+            host = -1;
+            sills.Clear();
             currentGroup = -1;
             currentRole = PartRole.Structure;
             frame = Matrix4x4.identity;
@@ -234,6 +247,15 @@ namespace Ilhado
             Vector3 world = World(local);
             float angle = (frameYaw + localYaw) * Mathf.Deg2Rad;
             surfaces.Add(new Surface { center = new Vector2(world.x, world.z), axis = new Vector2(Mathf.Cos(angle), -Mathf.Sin(angle)), half = half, top = frameOrigin.y + localTop });
+        }
+
+        public bool Fits(Vector3 top, float radius)
+        {
+            for (int i = 0; i < sills.Count; i++)
+            {
+                if (top.y > sills[i].top && top.x + radius > sills[i].low.x && top.x - radius < sills[i].high.x && top.z + radius > sills[i].low.y && top.z - radius < sills[i].high.y) return false;
+            }
+            return true;
         }
 
         public Vector3 OnGround(float localX, float localZ) => new Vector3(localX, GroundAt(localX, localZ), localZ);

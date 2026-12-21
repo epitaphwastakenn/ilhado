@@ -34,6 +34,8 @@ namespace Ilhado
 
         public PoiBuild.FineScope Fine() => b.Fine(origin);
 
+        public bool Fits(Vector3 top, float radius) => b.Fits(At(top), radius);
+
         public void Box(Vector3 center, Vector3 size, Swatch swatch) => b.Box(At(center), rotation, size, swatch);
 
         public void Box(Vector3 center, Quaternion turn, Vector3 size, Swatch swatch) => b.Box(At(center), rotation * turn, size, swatch);

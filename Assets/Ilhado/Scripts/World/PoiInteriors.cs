@@ -113,6 +113,7 @@ namespace Ilhado
             public readonly List<Vector3> doorsAlong = new List<Vector3>();
             public readonly List<Rect> leaves = new List<Rect>();
             public readonly List<Rect> swings = new List<Rect>();
+            public readonly List<Taken> frames = new List<Taken>();
             public bool baseReady;
             public int openFailures;
             public int lastSide = -1;
@@ -135,6 +136,8 @@ namespace Ilhado
             {
                 case RoomKind.Nave:
                     Nave(l, spec, ref crates);
+                    NaveDress(l);
+                    if (last) Rafters(l, spec);
                     return;
                 case RoomKind.Vestibule:
                     return;
@@ -152,7 +155,9 @@ namespace Ilhado
             }
             crates -= placedCrates;
             Pictures(l);
+            if (room.kind == RoomKind.Barracks) Bunkhouse(l);
             Dress(l, spec);
+            if (last) Rafters(l, spec);
         }
 
         static Layout Prepare(PoiBuild b, BuildingPlan plan, RoomPlan room, BuildingStyle style)
@@ -171,6 +176,7 @@ namespace Ilhado
             l.doorsAlong.Clear();
             l.leaves.Clear();
             l.swings.Clear();
+            l.frames.Clear();
             l.baseReady = false;
             l.openFailures = 0;
             l.lastSide = -1;
@@ -202,6 +208,9 @@ namespace Ilhado
                     for (int i = 0; i < partition.holes.Count; i++) AddHole(l, side, partition.holes[i], side == 0 || side == 3);
                 }
             }
+            b.host = plan.group;
+            b.sills.Clear();
+            for (int i = 0; i < l.windows.Count; i++) b.sills.Add(new PoiBuild.Sill { low = new Vector2(l.windows[i].rect.x0, l.windows[i].rect.z0), high = new Vector2(l.windows[i].rect.x1, l.windows[i].rect.z1), top = l.floor + l.windows[i].maxHeight });
             return l;
         }
 
@@ -1033,7 +1042,11 @@ namespace Ilhado
                 for (int k = 0; k < l.placed.Count && !clash; k++) clash = l.placedHeights[k] > 1.2f && spot.rect.Overlaps(l.placed[k], 0.15f);
                 if (clash) continue;
                 Commit(l, spot, 0.02f);
-                PoiFurniture.Picture(l.b, Floor(l, spot.center) + Vector3.up * l.b.Range(1.5f, 1.75f) + Quaternion.Euler(0f, spot.yaw, 0f) * Vector3.back * 0.03f, spot.yaw, width, width * l.b.Range(0.65f, 1.1f));
+                float middle = l.b.Range(1.5f, 1.75f);
+                float height = width * l.b.Range(0.65f, 1.1f);
+                float along = spot.side <= 1 ? spot.center.x : spot.center.z;
+                l.frames.Add(new Taken { side = spot.side, from = along - width * 0.5f - 0.06f, to = along + width * 0.5f + 0.06f, bottom = middle - height * 0.5f - 0.08f, top = middle + height * 0.5f + 0.08f });
+                PoiFurniture.Picture(l.b, Floor(l, spot.center) + Vector3.up * middle + Quaternion.Euler(0f, spot.yaw, 0f) * Vector3.back * 0.03f, spot.yaw, width, height);
             }
         }
 
@@ -1101,8 +1114,8 @@ namespace Ilhado
                 {
                     for (int i = 0; i < columns; i++) f.Faces(new Vector3(((i + 0.5f) - columns * 0.5f) * cx, 0.15f, (j + 0.5f) * cz), new Vector3(cx, 0.1f, cz), (i + j) % 2 == 0 ? Swatch.Marble : Swatch.FloorTile, PoiBuild.faceTop);
                 }
-                f.Box(new Vector3(0f, 0.202f, depth * 0.5f), new Vector3(1.0f, 0.012f, depth - 0.12f), Swatch.Velvet);
-                for (int side = -1; side <= 1; side += 2) f.Box(new Vector3(side * 0.46f, 0.206f, depth * 0.5f), new Vector3(0.04f, 0.012f, depth - 0.12f), Swatch.Gold);
+                f.Faces(new Vector3(0f, 0.202f, depth * 0.5f), new Vector3(1.0f, 0.012f, depth - 0.12f), Swatch.Velvet, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                for (int side = -1; side <= 1; side += 2) f.Faces(new Vector3(side * 0.46f, 0.206f, depth * 0.5f), new Vector3(0.04f, 0.012f, depth - 0.12f), Swatch.Gold, PoiBuild.faceAll & ~PoiBuild.faceBottom);
             }
         }
 
@@ -1122,6 +1135,7 @@ namespace Ilhado
                 {
                     float cellX0 = side < 0 ? room.x0 : room.x0 + half;
                     PoiFurniture.Cot(b, new Vector3(cellX0 + 1.07f, l.floor, room.z0 + 0.45f), 90f, true);
+                    Commode(b, new Vector3(cellX0 + half - 0.42f, l.floor, room.z0), 0f);
                 }
             }
             l.placed.Add(new Rect(room.x0, room.x1, room.z0, z + 0.1f));
