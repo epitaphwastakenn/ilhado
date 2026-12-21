@@ -71,6 +71,9 @@ namespace Ilhado
                 unreachable++;
                 pilot.Note("sem lugar de pé para alcançar " + Describe(crate));
             }
+            var styles = new SortedDictionary<string, int>();
+            foreach (LootCrate crate in crates) styles[crate.style.ToString()] = styles.TryGetValue(crate.style.ToString(), out int count) ? count + 1 : 1;
+            pilot.Note("MODELOS " + string.Join(" ", styles));
             int open = 0;
             int openWrong = 0;
             int behind = 0;
@@ -104,6 +107,14 @@ namespace Ilhado
                 {
                     behind++;
                     if (!ok) behindWrong++;
+                }
+                if (!ok)
+                {
+                    Vector3 eye = player.eyePosition;
+                    bool visible = ContainerSight.TryFindVisible(eye, stand.crate, out Vector3 point);
+                    pilot.Note($"   olho={eye:0.00} previsto={stand.feet + Vector3.up * 1.6f:0.00} ponto={(visible ? point.ToString("0.00") : "nenhum")} ida={Free(eye, point, stand.crate.transform)} volta={Free(point, eye, stand.crate.transform)}");
+                    pilot.DroneShot("erro_" + behindWrong + "_" + openWrong + "_olho", eye, point, 80f, 300f);
+                    pilot.DroneShot("erro_" + behindWrong + "_" + openWrong + "_alto", eye + (eye - point).normalized * 1.2f + Vector3.up * 0.8f, point, 80f, 300f);
                 }
                 if (!ok) pilot.Note($"{(stand.inside ? "DEVIA ABRIR" : "ATRAVES DA PAREDE")} {Describe(stand.crate)} a {stand.distance:0.0} m de {stand.feet:0.0}: aviso={seen} servidor={served}");
             }
@@ -160,6 +171,13 @@ namespace Ilhado
             {
                 if (piece.prefab != null && piece.prefab.GetComponent<StorageBox>() != null) shown.Add(piece.prefab);
             }
+            GameObject chestPrefab = Object.FindAnyObjectByType<BossDirector>().chestPrefab;
+            foreach (bool open in new[] { false, true })
+            {
+                GameObject chest = Object.Instantiate(chestPrefab, origin + new Vector3(open ? 34f : 30.5f, 0f, 1f), Quaternion.identity);
+                if (open) chest.GetComponent<BossChest>().lid.localRotation = Quaternion.Euler(-110f, 0f, 0f);
+                if (open) chest.GetComponent<BossChest>().enabled = false;
+            }
             var visuals = new List<ContainerVisual>();
             for (int i = 0; i < shown.Count; i++)
             {
@@ -180,6 +198,7 @@ namespace Ilhado
                     pilot.DroneShot($"g{i:00}_{step}_{shown[i].name}", center + new Vector3(reach * 0.62f, 0.45f + height * 0.25f, reach * 0.9f), center, 52f, 300f);
                 }
             }
+            for (int i = 0; i < 2; i++) pilot.DroneShot("g90_" + i + "_chefe", origin + new Vector3(i * 3.5f + 32.2f, 2.1f, 4.2f), origin + new Vector3(i * 3.5f + 30.5f, 0.7f, 1f), 52f, 300f);
             foreach (ContainerVisual visual in visuals)
             {
                 int triangles = 0;

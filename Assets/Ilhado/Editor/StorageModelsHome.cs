@@ -197,7 +197,7 @@ namespace Ilhado.EditorTools
                 float low = top ? 1.28f : 0.12f;
                 float high = top ? 1.755f : 1.265f;
                 float height = high - low;
-                StorageModel.Part door = model.Hinge(top ? "Congelador" : "Porta", V(0.395f, (low + high) * 0.5f, 0.252f), V(0f, top ? 72f : 122f, 0f), top ? 0.25f : 0f, 1f);
+                StorageModel.Part door = model.Hinge(top ? "Congelador" : "Porta", V(0.395f, (low + high) * 0.5f, 0.252f), V(0f, top ? 104f : 122f, 0f), top ? 0.25f : 0f, 1f);
                 door.kit.Block(V(-0.395f, 0f, 0.036f), V(0.79f, height, 0.07f), 0.03f, S.PlasterMint);
                 door.kit.Box(V(-0.395f, 0f, 0f), V(0.68f, height - 0.09f, 0.008f), S.ClothWhite);
                 float grip = top ? -0.04f : height * 0.24f;

@@ -41,8 +41,9 @@ namespace Ilhado.EditorTools
             }
             if (!kept)
             {
-                float tilt = Mathf.Atan2(body - 0.16f, width - 0.3f) * Mathf.Rad2Deg;
-                kit.Block(V(0f, body * 0.5f + 0.01f, z + 0.004f), Quaternion.Euler(0f, 0f, tilt), V(Mathf.Sqrt((width - 0.28f) * (width - 0.28f) + (body - 0.16f) * (body - 0.16f)), 0.075f, 0.03f), 0.009f, S.WoodDark);
+                float run = width - 0.24f;
+                float rise = body - skid - 0.09f;
+                kit.Block(V(0f, (body + skid) * 0.5f, z - 0.002f), Quaternion.Euler(0f, 0f, Mathf.Atan2(rise, run) * Mathf.Rad2Deg), V(Mathf.Sqrt(run * run + rise * rise) + 0.03f, 0.08f, 0.024f), 0.007f, S.WoodDark);
             }
             else
             {
@@ -117,13 +118,16 @@ namespace Ilhado.EditorTools
             for (int s = -1; s <= 1; s += 2)
             {
                 kit.Block(V(s * 0.36f, 0.02f, 0f), V(0.12f, 0.04f, 0.5f), 0.01f, S.MetalDark);
-                for (int i = 0; i < 4; i++) kit.Block(V(-0.345f + i * 0.23f, 0.19f, s * 0.272f), V(0.05f, 0.26f, 0.024f), 0.01f, S.PaintGreen);
-                kit.Block(V(s * 0.503f, 0.19f, 0f), V(0.022f, 0.26f, 0.34f), 0.01f, S.PaintGreen);
+                for (int i = 0; i < 4; i++) kit.Block(V(-0.345f + i * 0.23f, 0.19f, s * 0.272f), V(0.05f, 0.26f, 0.024f), 0.01f, S.MossRock);
+                kit.Block(V(s * 0.503f, 0.19f, 0f), V(0.022f, 0.26f, 0.34f), 0.01f, S.MossRock);
                 kit.Pull(V(s * 0.512f, 0.25f, 0f), Vector3.forward, Vector3.right * s, 0.22f, 0.014f, S.MetalDark);
                 for (int t = -1; t <= 1; t += 2) kit.Block(V(s * 0.485f, 0.19f, t * 0.255f), V(0.055f, 0.33f, 0.055f), 0.014f, S.MetalDark);
             }
-            kit.Block(V(0f, body - 0.012f, 0f), V(1.02f, 0.028f, 0.565f), 0.008f, S.MetalDark);
-            kit.Liner(V(0f, 0.3f, 0f), V(0.93f, 0.2f, 0.47f), Vector3.up, S.Rubber);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                kit.Block(V(0f, body - 0.012f, s * 0.26f), V(1.02f, 0.028f, 0.05f), 0.008f, S.MetalDark);
+                kit.Block(V(s * 0.488f, body - 0.013f, 0f), V(0.05f, 0.028f, 0.5f), 0.008f, S.MetalDark);
+            }
             kit.Block(V(0f, 0.2f, 0.287f), V(0.3f, 0.11f, 0.008f), 0.002f, S.Hazard);
             for (int i = 0; i < 4; i++) kit.Box(V(-0.1f + i * 0.068f, 0.2f, 0.293f), Quaternion.Euler(0f, 0f, -32f), V(0.026f, 0.1f, 0.004f), S.Black);
             StorageModel.Part lid = model.Hinge("Tampa", V(0f, body, -0.27f), V(-108f, 0f, 0f));
@@ -131,13 +135,13 @@ namespace Ilhado.EditorTools
             lid.kit.Box(V(0f, 0.001f, 0.27f), V(0.92f, 0.004f, 0.46f), S.Rubber);
             for (int s = -1; s <= 1; s += 2)
             {
-                lid.kit.Block(V(s * 0.36f, 0.1f, 0.27f), V(0.1f, 0.022f, 0.46f), 0.009f, S.PaintGreen);
+                lid.kit.Block(V(s * 0.36f, 0.1f, 0.27f), V(0.1f, 0.022f, 0.46f), 0.009f, S.MossRock);
                 lid.kit.Block(V(s * 0.3f, 0.03f, 0.556f), V(0.1f, 0.07f, 0.03f), 0.01f, S.MetalPlate);
-                kit.Block(V(s * 0.3f, body - 0.06f, 0.288f), V(0.075f, 0.075f, 0.026f), 0.008f, S.MetalPlateDark);
+                kit.Block(V(s * 0.3f, body - 0.045f, 0.288f), V(0.075f, 0.085f, 0.026f), 0.008f, S.MetalPlateDark);
             }
             Stencil(lid.kit, V(-0.13f, 0.0985f, 0.27f), 0.085f);
             for (int i = 0; i < 3; i++) lid.kit.Box(V(0.12f, 0.099f, 0.2f + i * 0.06f), V(0.2f - i * 0.045f, 0.005f, 0.026f), S.ClothWhite);
-            model.fill.Block(V(0f, 0.27f, 0f), V(0.9f, 0.06f, 0.44f), 0.01f, S.ClothBlack);
+            model.fill.Block(V(0f, 0.2f, 0f), V(0.9f, 0.1f, 0.44f), 0.01f, S.ClothBlack);
             for (int i = 0; i < 3; i++)
             {
                 model.fill.Block(V(-0.36f + i * 0.09f, 0.33f, 0.09f), Quaternion.Euler(0f, 0f, 0f), V(0.055f, 0.09f, 0.2f), 0.01f, S.MetalPlateDark);
@@ -192,8 +196,6 @@ namespace Ilhado.EditorTools
             Barrel(lid.kit, V(0f, 0.012f, 0.27f), 0.88f, 0.275f, 0.23f, 7, S.WoodDark, S.RoofShingleDark, S.RootDark);
             for (int t = -1; t <= 1; t++) Band(lid.kit, V(t * 0.385f, 0.012f, 0.27f), 0.075f, 0.292f, 0.246f, 7, S.MetalPlateDark, S.BrassDark);
             lid.kit.Block(V(0f, 0.045f, 0.572f), V(0.11f, 0.13f, 0.024f), 0.01f, S.Brass);
-            lid.kit.Blob(V(-0.27f, 0.16f, 0.13f), V(0.12f, 0.03f, 0.09f), 0, 0.2f, 5, S.MossGreen);
-            kit.Blob(V(0.32f, 0.03f, 0.25f), V(0.13f, 0.035f, 0.06f), 0, 0.2f, 6, S.MossGreen);
             model.fill.Block(V(0f, 0.2f, 0f), V(0.76f, 0.1f, 0.42f), 0.03f, S.Velvet);
             model.fill.Blob(V(-0.17f, 0.25f, 0f), V(0.2f, 0.09f, 0.17f), 1, 0.12f, 31, S.Coin);
             for (int i = 0; i < 12; i++) model.fill.Rod(V(-0.32f + i * 0.055f, 0.27f + i * 5 % 3 * 0.018f, -0.13f + i * 7 % 6 * 0.05f), V(-0.315f + i * 0.055f, 0.28f + i * 5 % 3 * 0.018f, -0.126f + i * 7 % 6 * 0.05f), 0.03f, 8, i % 3 == 0 ? S.Gold : S.Coin);

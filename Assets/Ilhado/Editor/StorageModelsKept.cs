@@ -35,7 +35,7 @@ namespace Ilhado.EditorTools
             {
                 lid.kit.Block(V(s * 0.6f, 0.09f, 0.36f), V(0.09f, 0.19f, 0.8f), 0.04f, S.MetalLight);
                 lid.kit.Block(V(s * 0.36f, 0.02f, 0.755f), V(0.11f, 0.12f, 0.03f), 0.01f, S.MetalLight);
-                kit.Block(V(s * 0.36f, body - 0.1f, 0.383f), V(0.08f, 0.08f, 0.03f), 0.009f, S.MetalDark);
+                kit.Block(V(s * 0.36f, body - 0.085f, 0.383f), V(0.08f, 0.1f, 0.03f), 0.009f, S.MetalDark);
                 kit.Rod(V(s * 0.36f - 0.09f, body, -0.385f), V(s * 0.36f + 0.09f, body, -0.385f), 0.02f, 7, S.MetalDark);
             }
             kit.Block(V(0f, body - 0.11f, 0.384f), V(0.16f, 0.17f, 0.035f), 0.012f, S.Brass);
@@ -63,7 +63,6 @@ namespace Ilhado.EditorTools
                 for (int i = 0; i < 3; i++) kit.Block(V(s * 0.624f, 0.42f + i * 0.58f, -0.02f), V(0.03f, 0.07f, 0.46f), 0.009f, S.WoodDark);
             }
             for (int i = 0; i < 4; i++) kit.Block(V(-0.4875f + i * 0.325f, 1.945f, -0.01f), V(0.315f, 0.05f, 0.64f), 0.012f, woods[i + 1]);
-            kit.Block(V(0f, 1.982f, 0.26f), V(1.3f, 0.03f, 0.05f), 0.008f, S.WoodDark);
             kit.Block(V(0f, 0.1f, 0.25f), V(1.2f, 0.07f, 0.05f), 0.012f, S.WoodDark);
             for (int i = 0; i < 3; i++) kit.Block(V(0f, 0.58f + i * 0.42f, -0.03f), V(1.15f, 0.035f, 0.48f), 0.006f, S.WoodLight);
             for (int s = -1; s <= 1; s += 2)
@@ -112,17 +111,17 @@ namespace Ilhado.EditorTools
             for (int i = 0; i < 3; i++) kit.Block(V(0f, 0.6f + i * 0.45f, -0.03f), V(1.27f, 0.03f, 0.5f), 0.005f, S.MetalPlate);
             for (int s = -1; s <= 1; s += 2)
             {
-                StorageModel.Part door = model.Hinge(s < 0 ? "PortaEsquerda" : "PortaDireita", V(s * 0.63f, 1.05f, 0.272f), V(0f, s * 114f, 0f), s < 0 ? 0.12f : 0.25f, s < 0 ? 0.9f : 1f);
-                float x = -s * 0.314f;
-                door.kit.Block(V(x, 0f, 0.018f), V(0.62f, 1.82f, 0.04f), 0.014f, S.MetalPlate);
+                StorageModel.Part door = model.Hinge(s < 0 ? "PortaEsquerda" : "PortaDireita", V(s * 0.66f, 1.05f, 0.268f), V(0f, s * 114f, 0f), s < 0 ? 0.12f : 0.25f, s < 0 ? 0.9f : 1f);
+                float x = -s * 0.329f;
+                door.kit.Block(V(x, 0f, 0.018f), V(0.65f, 1.86f, 0.04f), 0.014f, S.MetalPlate);
                 door.kit.Block(V(x, -0.32f, 0.036f), V(0.48f, 0.96f, 0.018f), 0.008f, S.MetalPlateDark);
                 door.kit.Block(V(x, 0.5f, 0.036f), V(0.48f, 0.5f, 0.018f), 0.008f, S.MetalPlateDark);
                 for (int i = 0; i < 5; i++) door.kit.Block(V(x, 0.66f - i * 0.075f, 0.048f), Quaternion.Euler(30f, 0f, 0f), V(0.36f, 0.036f, 0.014f), 0.004f, S.MetalLight);
                 for (int i = 0; i < 6; i++) door.kit.Box(V(x - 0.2f + i * 0.08f, -0.86f, 0.0395f), Quaternion.Euler(0f, 0f, -35f), V(0.036f, 0.07f, 0.004f), i % 2 == 0 ? S.Hazard : S.Black);
-                for (int i = -1; i <= 1; i++) kit.Rod(V(s * 0.638f, 1.05f + i * 0.68f - 0.07f, 0.3f), V(s * 0.638f, 1.05f + i * 0.68f + 0.07f, 0.3f), 0.02f, 7, S.MetalDark);
+                for (int i = -1; i <= 1; i++) kit.Rod(V(s * 0.672f, 1.05f + i * 0.68f - 0.07f, 0.3f), V(s * 0.672f, 1.05f + i * 0.68f + 0.07f, 0.3f), 0.02f, 7, S.MetalDark);
                 if (s > 0) continue;
-                door.kit.Block(V(0.57f, -0.02f, 0.05f), V(0.09f, 0.3f, 0.03f), 0.01f, S.MetalDark);
-                StorageModel.Part lever = model.Hinge("Alavanca", V(0.57f, 0f, 0.068f), V(0f, 0f, 80f), 0f, 0.22f, door);
+                door.kit.Block(V(0.6f, -0.02f, 0.05f), V(0.09f, 0.3f, 0.03f), 0.01f, S.MetalDark);
+                StorageModel.Part lever = model.Hinge("Alavanca", V(0.6f, 0f, 0.068f), V(0f, 0f, 80f), 0f, 0.22f, door);
                 lever.kit.Rod(V(0f, 0f, -0.01f), V(0f, 0f, 0.035f), 0.028f, 8, S.MetalLight);
                 lever.kit.Block(V(0f, -0.085f, 0.03f), V(0.036f, 0.2f, 0.026f), 0.01f, S.Hazard);
             }
@@ -155,13 +154,13 @@ namespace Ilhado.EditorTools
             {
                 kit.Block(V(s * 0.412f, 0.57f, 0.302f), V(0.075f, 0.99f, 0.03f), 0.01f, S.MetalPlate);
                 kit.Block(V(0f, 0.57f + s * 0.462f, 0.302f), V(0.76f, 0.075f, 0.028f), 0.01f, S.MetalPlate);
-                kit.Block(V(s * 0.462f, 0.57f, -0.05f), V(0.018f, 0.7f, 0.44f), 0.008f, S.LeafDark);
+                kit.Block(V(s * 0.462f, 0.57f, -0.05f), V(0.018f, 0.7f, 0.44f), 0.008f, S.JungleLeafDark);
             }
             kit.Block(V(0f, 0.6f, -0.06f), V(0.74f, 0.025f, 0.54f), 0.004f, S.MetalPlate);
             StorageModel.Part door = model.Hinge("Porta", V(0.37f, 0.57f, 0.31f), V(0f, 118f, 0f), 0.35f, 1f);
             door.kit.Block(V(-0.37f, 0f, 0.022f), V(0.735f, 0.845f, 0.085f), 0.026f, S.PaintGreen);
             door.kit.Block(V(-0.37f, 0f, -0.045f), V(0.66f, 0.77f, 0.06f), 0.012f, S.MetalPlate);
-            door.kit.Block(V(-0.37f, 0f, 0.058f), V(0.61f, 0.72f, 0.024f), 0.01f, S.LeafDark);
+            door.kit.Block(V(-0.37f, 0f, 0.058f), V(0.61f, 0.72f, 0.024f), 0.01f, S.JungleLeafDark);
             for (int i = 0; i < 3; i++) door.kit.Rod(V(-0.69f, -0.26f + i * 0.26f, -0.045f), V(-0.735f, -0.26f + i * 0.26f, -0.045f), 0.026f, 8, S.MetalLight);
             for (int i = -1; i <= 1; i += 2) kit.Rod(V(0.395f, 0.57f + i * 0.28f - 0.08f, 0.352f), V(0.395f, 0.57f + i * 0.28f + 0.08f, 0.352f), 0.03f, 8, S.MetalLight);
             door.kit.Rod(V(-0.37f, 0.17f, 0.064f), V(-0.37f, 0.17f, 0.088f), 0.12f, 14, S.MetalPlateDark);

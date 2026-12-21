@@ -31,14 +31,18 @@ namespace Ilhado
             return Sees(player.eyePosition, container) || !player.isLocal && Sees(player.transform.position + Vector3.up * 1.6f, container);
         }
 
-        public static bool Sees(Vector3 eye, ContainerBase container)
+        public static bool Sees(Vector3 eye, ContainerBase container) => TryFindVisible(eye, container, out _);
+
+        public static bool TryFindVisible(Vector3 eye, ContainerBase container, out Vector3 point)
         {
             Bounds box = container.sightBox;
             Transform self = container.transform;
             for (int i = 0; i < probes.Length; i++)
             {
-                if (Clear(self.TransformPoint(box.center + Vector3.Scale(box.extents, probes[i])), eye, self)) return true;
+                point = self.TransformPoint(box.center + Vector3.Scale(box.extents, probes[i]));
+                if (Clear(point, eye, self)) return true;
             }
+            point = eye;
             return false;
         }
 
