@@ -863,7 +863,7 @@ namespace Ilhado
                 }
                 Vector2 offset = Random.insideUnitCircle * patrolRadius;
                 patrolPoint = home + new Vector3(offset.x, 0f, offset.y);
-                if (Game.enemies.nav.Sample(patrolPoint, 2.5f, bigBody, out Vector3 snapped)) patrolPoint = snapped;
+                if (Game.enemies.nav.Sample(patrolPoint, 2.5f, bodySize, out Vector3 snapped)) patrolPoint = snapped;
                 hasPatrolPoint = true;
                 patrolLimit = Time.time + 14f;
             }

@@ -16,8 +16,10 @@ namespace Ilhado
     public sealed class EnemyNav
     {
         public const float cellSize = 32f;
-        public const float bigRadius = 0.5f;
-        const float voxel = 0.13f;
+        const float slimRadius = 0.42f;
+        const float mediumRadius = 0.5f;
+        const float slimVoxel = 0.1f;
+        const float wideVoxel = 0.13f;
         const int tileVoxels = 256;
         const int convertPerFrame = 300;
         const float wantInterval = 0.4f;
@@ -30,6 +32,7 @@ namespace Ilhado
         const float ceiling = 140f;
         const int notWalkable = 1;
         const int queriesPerFrame = 5;
+        const float queryBudget = 1.5f;
         const int solidMask = Layers.worldMask | Layers.structureMask | Layers.defaultMask | 1 << Layers.pane;
 
         sealed class Cell
@@ -40,7 +43,7 @@ namespace Ilhado
             public bool stale;
             public float wanted;
             public ulong signature;
-            public readonly bool[] ready = new bool[2];
+            public readonly bool[] ready = new bool[3];
         }
 
         sealed class Body
@@ -70,7 +73,7 @@ namespace Ilhado
         readonly HashSet<Component> seen = new HashSet<Component>();
         readonly HashSet<Component> doorLeaves = new HashSet<Component>();
         readonly Dictionary<Vector2Int, ulong> signatures = new Dictionary<Vector2Int, ulong>(64);
-        readonly Body[] bodies = { new Body(), new Body() };
+        readonly Body[] bodies = { new Body(), new Body(), new Body() };
         readonly Stopwatch watch = new Stopwatch();
         NavMeshPath path;
         Bounds bounds;
@@ -84,6 +87,7 @@ namespace Ilhado
         float gatherTimer;
         int queryFrame = -1;
         int queries;
+        float querySpent;
 
         public int version { get; private set; }
         public int cellCount => active.Count;
@@ -96,7 +100,7 @@ namespace Ilhado
         public float worstMerge { get; private set; }
         public int slowSteps { get; private set; }
         public float averageQuery => queryCount > 0 ? (float)(queryTotal / queryCount) : 0f;
-        public bool idle => pending.Count == 0 && converting == null && !Working(bodies[0]) && !Working(bodies[1]);
+        public bool idle => pending.Count == 0 && converting == null && !Working(bodies[0]) && !Working(bodies[1]) && !Working(bodies[2]);
 
         static bool Working(Body body) => body.used && (body.stale || body.job != null);
 
@@ -151,8 +155,9 @@ namespace Ilhado
             worldMap = terrain.map;
             float side = (Mathf.Max(terrain.islandRadius, terrain.boundaryRadius) + 8f) * 2f;
             bounds = new Bounds(new Vector3(0f, (floorDepth + ceiling) * 0.5f, 0f), new Vector3(side, ceiling - floorDepth, side));
-            Setup(bodies[0], 0.4f, 1.7f, 0.42f);
-            Setup(bodies[1], 0.62f, 1.9f, 0.45f);
+            Setup(bodies[0], 0.29f, 1.7f, 0.42f, slimVoxel);
+            Setup(bodies[1], 0.39f, 1.2f, 0.42f, slimVoxel);
+            Setup(bodies[2], 0.62f, 1.9f, 0.45f, wideVoxel);
             bodies[0].used = true;
             CollectDoors();
             CollectZones();
@@ -161,7 +166,9 @@ namespace Ilhado
             wantTimer = 0f;
         }
 
-        static void Setup(Body body, float radius, float height, float climb)
+        public static int SizeFor(float radius) => radius <= slimRadius ? 0 : radius <= mediumRadius ? 1 : 2;
+
+        static void Setup(Body body, float radius, float height, float climb, float voxel)
         {
             body.settings = NavMesh.CreateSettings();
             body.settings.agentRadius = radius;
@@ -481,24 +488,27 @@ namespace Ilhado
             worstStart = Mathf.Max(worstStart, (float)watch.Elapsed.TotalMilliseconds);
         }
 
-        public bool Ready(Vector3 position, bool big)
+        public bool Ready(Vector3 position, int size)
         {
             if (!alive) return false;
             var index = new Vector2Int(Mathf.FloorToInt(position.x / cellSize), Mathf.FloorToInt(position.z / cellSize));
-            int slot = big ? 1 : 0;
-            bodies[slot].used = true;
-            return cells.TryGetValue(index, out Cell cell) && cell.ready[slot];
+            if (!bodies[size].used)
+            {
+                bodies[size].used = true;
+                bodies[size].stale = true;
+            }
+            return cells.TryGetValue(index, out Cell cell) && cell.ready[size];
         }
 
-        public bool Sample(Vector3 position, float reach, bool big, out Vector3 point)
+        public bool Sample(Vector3 position, float reach, int size, out Vector3 point)
         {
             point = position;
-            if (!alive || !NavMesh.SamplePosition(position, out NavMeshHit hit, reach, bodies[big ? 1 : 0].filter)) return false;
+            if (!alive || !NavMesh.SamplePosition(position, out NavMeshHit hit, reach, bodies[size].filter)) return false;
             point = hit.position;
             return true;
         }
 
-        public NavRoute FindRoute(Vector3 from, Vector3 to, bool big, Vector3[] corners, out int count)
+        public NavRoute FindRoute(Vector3 from, Vector3 to, int size, Vector3[] corners, out int count)
         {
             count = 0;
             if (!alive) return NavRoute.None;
@@ -507,19 +517,22 @@ namespace Ilhado
             {
                 queryFrame = frame;
                 queries = 0;
+                querySpent = 0f;
             }
-            if (queries >= queriesPerFrame) return NavRoute.Busy;
+            if (queries >= queriesPerFrame || querySpent > queryBudget) return NavRoute.Busy;
             queries++;
             watch.Restart();
-            NavMeshQueryFilter filter = bodies[big ? 1 : 0].filter;
+            NavMeshQueryFilter filter = bodies[size].filter;
             if (path == null) path = new NavMeshPath();
             if (!NavMesh.SamplePosition(from, out NavMeshHit start, 1.6f, filter) || !NavMesh.SamplePosition(to, out NavMeshHit end, 2.6f, filter) && !NavMesh.SamplePosition(to, out end, 6f, filter)) return NavRoute.None;
             if (!NavMesh.CalculatePath(start.position, end.position, filter, path)) return NavRoute.None;
             count = path.GetCornersNonAlloc(corners);
+            float spent = (float)watch.Elapsed.TotalMilliseconds;
+            querySpent += spent;
             queryCount++;
-            queryTotal += watch.Elapsed.TotalMilliseconds;
-            Slow((float)watch.Elapsed.TotalMilliseconds);
-            worstQuery = Mathf.Max(worstQuery, (float)watch.Elapsed.TotalMilliseconds);
+            queryTotal += spent;
+            Slow(spent);
+            worstQuery = Mathf.Max(worstQuery, spent);
             if (count == 0 || path.status == NavMeshPathStatus.PathInvalid) return NavRoute.None;
             if (path.status == NavMeshPathStatus.PathPartial) return NavRoute.Partial;
             Vector3 miss = end.position - to;
