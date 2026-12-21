@@ -1,0 +1,134 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public partial class Door : NetworkBehaviour, IInteractable
+    {
+        public Transform hinge;
+        public float openAngle = 100f;
+        public float swingSpeed = 6f;
+        public float interactRange = 3.5f;
+
+        public NetworkVariable<bool> open = new NetworkVariable<bool>(false);
+
+        StructurePiece piece;
+        float angle;
+        float targetAngle;
+        float nextRequestTime;
+        float nextLockedFeedback;
+        bool animating;
+
+        public bool isOpen => open.Value;
+
+        void Awake()
+        {
+            piece = GetComponent<StructurePiece>();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            open.OnValueChanged += OnOpenChanged;
+            SpawnLock();
+            targetAngle = open.Value ? openAngle : 0f;
+            angle = targetAngle;
+            ApplyAngle();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            open.OnValueChanged -= OnOpenChanged;
+            DespawnLock();
+        }
+
+        void Update()
+        {
+            TickHold();
+            if (!animating) return;
+            angle = Mathf.MoveTowards(angle, targetAngle, openAngle * swingSpeed * Time.deltaTime * (0.35f + 0.65f * Mathf.Abs(targetAngle - angle) / Mathf.Max(1f, openAngle)));
+            if (Mathf.Abs(angle - targetAngle) < 0.05f)
+            {
+                angle = targetAngle;
+                animating = false;
+            }
+            ApplyAngle();
+        }
+
+        public string GetPrompt(PlayerAgent viewer)
+        {
+            if (viewer == null || (piece != null && !piece.isAlive)) return null;
+            if (!IsAllowed(viewer)) return LockedPrompt();
+            if (IsLockOwner(viewer)) return open.Value ? "[E] Fechar porta · segure para a tranca" : "[E] Abrir porta · segure para a tranca";
+            return open.Value ? "[E] Fechar porta" : "[E] Abrir porta";
+        }
+
+        public bool CanInteract(PlayerAgent viewer)
+        {
+            return viewer != null && viewer.isAlive && (piece == null || piece.isAlive);
+        }
+
+        public void Interact(PlayerAgent viewer)
+        {
+            if (!CanInteract(viewer)) return;
+            if (!IsAllowed(viewer))
+            {
+                if (lockKind.Value == DoorLockKind.Keypad && lockHasCode.Value) OpenLockScreen();
+                else LockedFeedback();
+                return;
+            }
+            if (IsLockOwner(viewer))
+            {
+                holding = true;
+                holdStart = Time.time;
+                return;
+            }
+            ToggleRpc();
+        }
+
+        [Rpc(SendTo.Server)]
+        void ToggleRpc(RpcParams rpcParams = default)
+        {
+            ulong sender = rpcParams.Receive.SenderClientId;
+            PlayerAgent player = Game.FindPlayer(sender);
+            if (player == null || !player.isAlive || (piece != null && !piece.isAlive)) return;
+            if (Time.time < nextRequestTime) return;
+            nextRequestTime = Time.time + 0.25f;
+            Vector3 middle = transform.position + Vector3.up * (BuildingSystem.doorHeight * 0.5f);
+            if (Vector3.Distance(player.eyePosition, middle) > interactRange + 1.5f) return;
+            if (!IsAllowed(player))
+            {
+                LockedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));
+                return;
+            }
+            open.Value = !open.Value;
+        }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void LockedRpc(RpcParams rpcParams)
+        {
+            LockedFeedback();
+        }
+
+        void LockedFeedback()
+        {
+            if (Time.time < nextLockedFeedback) return;
+            nextLockedFeedback = Time.time + 0.6f;
+            Sfx.PlayAt(SfxId.DoorLocked, transform.position + Vector3.up * 1.1f);
+            GameEvents.Notify("Porta trancada", UiTheme.bad);
+        }
+
+        void OnOpenChanged(bool previous, bool current)
+        {
+            targetAngle = current ? openAngle : 0f;
+            animating = true;
+            Sfx.PlayAt(current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
+            if (Game.building != null) Game.building.MarkPhysicsDirty();
+        }
+
+        void ApplyAngle()
+        {
+            if (hinge != null) hinge.localRotation = Quaternion.Euler(0f, angle, 0f);
+            if (Game.building != null) Game.building.MarkPhysicsDirty();
+        }
+    }
+}

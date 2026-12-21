@@ -1,0 +1,264 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    [DefaultExecutionOrder(60)]
+    public class PlayerAvatar : MonoBehaviour
+    {
+        public Transform nameAnchor;
+        public float nameHeight = 2.2f;
+        public float crouchNameHeight = 1.7f;
+        public float deadNameHeight = 0.9f;
+        public float proneNameHeight = 1.05f;
+        public float footstepRange = 45f;
+        public GameObject slideDust;
+        public float dustInterval = 0.09f;
+        public float walkStride = 2.1f;
+        public float sprintStride = 2.8f;
+        public float crouchStride = 1.4f;
+
+        public CharacterModel model { get; private set; }
+
+        PlayerAgent agent;
+        WeaponController subscribedWeapon;
+        CharacterProfile appliedProfile;
+        EquipmentVisuals appliedVisuals;
+        ItemDefinition appliedHeld;
+        bool profileApplied;
+        bool visualsApplied;
+        bool deadApplied;
+        bool flashlightApplied;
+        bool flashlightKnown;
+        float lastHealth = -1f;
+        float stepDistance;
+        bool wasGrounded = true;
+        float airTime;
+        Vector3 lastPosition;
+        bool positionKnown;
+        bool wasSliding;
+        float dustTimer;
+
+        void Awake()
+        {
+            agent = GetComponent<PlayerAgent>();
+            model = GetComponentInChildren<CharacterModel>(true);
+            if (nameAnchor == null)
+            {
+                var anchor = new GameObject("NameAnchor");
+                anchor.layer = gameObject.layer;
+                anchor.transform.SetParent(transform, false);
+                anchor.transform.localPosition = Vector3.up * nameHeight;
+                nameAnchor = anchor.transform;
+            }
+        }
+
+        void OnEnable()
+        {
+            Subscribe();
+        }
+
+        void Start()
+        {
+            Subscribe();
+        }
+
+        void OnDisable()
+        {
+            Unsubscribe();
+        }
+
+        void LateUpdate()
+        {
+            if (agent == null || !agent.IsSpawned) return;
+            Subscribe();
+            float dt = Time.deltaTime;
+            bool alive = agent.isAlive;
+            ApplyAppearance();
+            if (model != null)
+            {
+                if (deadApplied != !alive)
+                {
+                    deadApplied = !alive;
+                    model.SetDead(!alive);
+                }
+                AnimateModel(dt, alive);
+            }
+            DetectHurt(alive);
+            UpdateFlashlight(alive);
+            UpdateNameAnchor(alive, dt);
+            UpdateSlide(dt, alive);
+            if (!agent.IsOwner) RemoteSounds(dt, alive);
+        }
+
+        void Subscribe()
+        {
+            if (agent == null || agent.weapon == null || subscribedWeapon == agent.weapon) return;
+            Unsubscribe();
+            subscribedWeapon = agent.weapon;
+            subscribedWeapon.actionPlayed += OnActionPlayed;
+        }
+
+        void Unsubscribe()
+        {
+            if (subscribedWeapon == null) return;
+            subscribedWeapon.actionPlayed -= OnActionPlayed;
+            subscribedWeapon = null;
+        }
+
+        void OnActionPlayed(AvatarAction action)
+        {
+            if (model != null) model.PlayAction(action);
+        }
+
+        void ApplyAppearance()
+        {
+            if (model == null) return;
+            CharacterProfile profile = agent.profile.Value;
+            if (!profileApplied || !profile.Equals(appliedProfile))
+            {
+                profileApplied = true;
+                appliedProfile = profile;
+                model.ApplyProfile(profile);
+            }
+            PlayerInventory inventory = agent.inventory;
+            if (inventory != null)
+            {
+                EquipmentVisuals visuals = inventory.visuals.Value;
+                if (!visualsApplied || !visuals.Equals(appliedVisuals))
+                {
+                    visualsApplied = true;
+                    appliedVisuals = visuals;
+                    model.SetClothing(EquipSlot.Hat, Item(visuals.hat));
+                    model.SetClothing(EquipSlot.Glasses, Item(visuals.glasses));
+                    model.SetClothing(EquipSlot.Mask, Item(visuals.mask));
+                    model.SetClothing(EquipSlot.Shirt, Item(visuals.shirt));
+                    model.SetClothing(EquipSlot.Vest, Item(visuals.vest));
+                    model.SetClothing(EquipSlot.Backpack, Item(visuals.backpack));
+                    model.SetClothing(EquipSlot.Pants, Item(visuals.pants));
+                    model.SetClothing(EquipSlot.Relic, Item(visuals.relic));
+                }
+            }
+            ItemDefinition held = HeldItem(inventory);
+            if (held != appliedHeld)
+            {
+                appliedHeld = held;
+                model.SetHeldItem(held);
+            }
+        }
+
+        ItemDefinition HeldItem(PlayerInventory inventory)
+        {
+            if (!agent.isAlive) return null;
+            if (agent.IsOwner && agent.weapon != null) return agent.weapon.heldItem;
+            return inventory != null ? Item(inventory.visuals.Value.held) : null;
+        }
+
+        static ItemDefinition Item(ushort index) => index != 0 && Game.items != null ? Game.items.Get(index) : null;
+
+        void AnimateModel(float dt, bool alive)
+        {
+            PlayerMotor motor = agent.motor;
+            if (motor == null) return;
+            bool owner = agent.IsOwner;
+            bool aiming = owner ? agent.weapon != null && agent.weapon.isAiming : motor.isAiming;
+            model.swimming = alive && motor.isSwimming;
+            model.prone = alive && motor.isProne;
+            model.sliding = alive && motor.isSliding;
+            model.limping = alive && motor.isLimping;
+            model.lean = alive ? motor.lean : 0f;
+            model.groundNormal = motor.groundNormal;
+            model.groundGap = motor.groundGap;
+            model.Animate(motor.velocity, motor.isGrounded, motor.isCrouching, motor.isSprinting, aiming, motor.pitch, dt);
+        }
+
+        void DetectHurt(bool alive)
+        {
+            float health = agent.vitals != null ? agent.vitals.health.Value : 0f;
+            if (lastHealth >= 0f && alive && health < lastHealth - 1.5f)
+            {
+                if (model != null) model.PlayAction(AvatarAction.Hurt);
+                if (!agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerHurt, transform.position + Vector3.up * 1.2f, 0.7f, Random.Range(0.94f, 1.08f));
+            }
+            if (lastHealth > 0f && !alive && !agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.PlayerDeath, transform.position + Vector3.up, 0.9f, Random.Range(0.95f, 1.05f));
+            lastHealth = alive ? health : 0f;
+        }
+
+        void UpdateFlashlight(bool alive)
+        {
+            bool on = alive && agent.flashlight.Value;
+            PlayerCameraRig rig = agent.cameraRig;
+            bool localView = agent.IsOwner && rig != null && rig.isActive && !rig.isThirdPerson;
+            if (flashlightKnown && flashlightApplied == on && !agent.IsOwner) return;
+            flashlightKnown = true;
+            flashlightApplied = on;
+            if (model != null) model.SetFlashlight(on && !localView);
+            if (agent.IsOwner && rig != null) rig.SetFlashlight(on && localView);
+        }
+
+        void UpdateNameAnchor(bool alive, float dt)
+        {
+            if (nameAnchor == null) return;
+            float target = !alive ? deadNameHeight : agent.motor == null ? nameHeight : agent.motor.isProne ? proneNameHeight : agent.motor.isCrouching || agent.motor.isSliding ? crouchNameHeight : nameHeight;
+            Vector3 local = nameAnchor.localPosition;
+            local.y = Mathf.Lerp(local.y, target, 1f - Mathf.Exp(-10f * dt));
+            nameAnchor.localPosition = local;
+        }
+
+        void UpdateSlide(float dt, bool alive)
+        {
+            PlayerMotor motor = agent.motor;
+            bool sliding = alive && motor != null && motor.isSliding && motor.isGrounded;
+            if (sliding && !wasSliding && !agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.Slide, transform.position, 0.7f, Random.Range(0.95f, 1.05f));
+            wasSliding = sliding;
+            dustTimer -= dt;
+            if (!sliding || dustTimer > 0f || slideDust == null || !CombatLibrary.canRender || motor.isInWater) return;
+            dustTimer = dustInterval;
+            Vector3 velocity = motor.velocity;
+            velocity.y = 0f;
+            if (velocity.sqrMagnitude < 4f) return;
+            Vfx.Spawn(slideDust, transform.position + velocity.normalized * 0.45f + Vector3.up * 0.06f, Quaternion.LookRotation(-velocity), Mathf.Clamp(velocity.magnitude / 8f, 0.6f, 1.4f));
+        }
+
+        void RemoteSounds(float dt, bool alive)
+        {
+            Vector3 position = transform.position;
+            if (!positionKnown)
+            {
+                positionKnown = true;
+                lastPosition = position;
+            }
+            Vector3 delta = position - lastPosition;
+            lastPosition = position;
+            PlayerMotor motor = agent.motor;
+            if (!alive || motor == null || delta.sqrMagnitude > 25f)
+            {
+                stepDistance = 0f;
+                return;
+            }
+            bool grounded = motor.isGrounded;
+            bool swimming = motor.isSwimming;
+            if (!grounded && !swimming) airTime += dt;
+            if (grounded && !wasGrounded && airTime > 0.35f && Audible()) Sfx.PlayAt(SfxId.Land, position, Mathf.Clamp(airTime * 0.8f, 0.25f, 0.8f), Random.Range(0.92f, 1.06f));
+            if (!grounded && wasGrounded && motor.velocity.y > 2f && Audible()) Sfx.PlayAt(SfxId.Jump, position + Vector3.up, 0.35f, Random.Range(0.95f, 1.05f));
+            if (grounded || swimming) airTime = 0f;
+            wasGrounded = grounded;
+            if ((!grounded && !swimming) || motor.isSliding || motor.isProne) return;
+            stepDistance += new Vector2(delta.x, delta.z).magnitude;
+            bool crouching = motor.isCrouching;
+            bool sprinting = motor.isSprinting;
+            float stride = swimming ? 2.4f : crouching ? crouchStride : sprinting ? sprintStride : walkStride;
+            if (stepDistance < stride) return;
+            stepDistance -= stride;
+            if (!Audible()) return;
+            float volume = crouching ? .19f : sprinting ? .66f : .48f;
+            Sfx.PlayAt(swimming ? SfxId.Splash : Sfx.Footing(position), position, volume, sprinting ? 1.04f : 1f);
+        }
+
+        bool Audible()
+        {
+            PlayerAgent local = Game.localPlayer;
+            if (local == null) return true;
+            return (local.transform.position - transform.position).sqrMagnitude < footstepRange * footstepRange;
+        }
+    }
+}

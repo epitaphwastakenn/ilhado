@@ -1,0 +1,53 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    [CreateAssetMenu(menuName = "Ilhado/Item")]
+    public class ItemDefinition : ScriptableObject
+    {
+        public string id;
+        public string displayName;
+        [TextArea] public string description;
+        public ItemCategory category;
+        public Rarity rarity;
+        public int width = 1;
+        public int height = 1;
+        public int maxStack = 1;
+        public int price;
+        public Sprite icon;
+        public Mesh mesh;
+        public Material material;
+        public Vector3 iconEuler = new Vector3(20f, -35f, 0f);
+        public Vector3 holdOffset;
+        public Vector3 holdEuler;
+
+        public ClothingSlot clothingSlot;
+        public int storageWidth;
+        public int storageHeight;
+        public float armor;
+        public Color32 tint = new Color32(255, 255, 255, 255);
+        public int wornStyle;
+
+        public WeaponDefinition weapon;
+
+        public float food;
+        public float water;
+        public float health;
+        public float stamina;
+        public float useTime = 1f;
+
+        public GameObject spawnPrefab;
+        public string placeKey;
+
+        public ModEffect[] effects = new ModEffect[0];
+
+        public bool isStackable => maxStack > 1;
+        public bool isClothing => category == ItemCategory.Clothing && clothingSlot != ClothingSlot.None;
+        public bool isWeapon => weapon != null;
+        public bool isConsumable => category == ItemCategory.Food || category == ItemCategory.Drink || category == ItemCategory.Medical;
+        public bool isUpgrade => category == ItemCategory.Mod || category == ItemCategory.Relic;
+        public bool hasStorage => isClothing && storageWidth > 0 && storageHeight > 0;
+
+        public Vector2Int Size(bool rotated) => rotated ? new Vector2Int(height, width) : new Vector2Int(width, height);
+    }
+}

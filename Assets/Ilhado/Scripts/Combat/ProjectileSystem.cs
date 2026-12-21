@@ -1,0 +1,1123 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public struct ProjectileSpec : INetworkSerializable
+    {
+        public Vector3 origin;
+        public Vector3 velocity;
+        public float gravity;
+        public float range;
+        public float damage;
+        public float headshotMultiplier;
+        public float structureMultiplier;
+        public ulong ownerClientId;
+        public AttackerKind attackerKind;
+        public ushort weaponItem;
+        public Color tracerColor;
+        public byte pierce;
+        public byte ricochet;
+        public byte bounces;
+        public byte boomerang;
+        public float homingStrength;
+        public float homingRange;
+        public float explosionRadius;
+        public float explosionDamage;
+        public float slowPercent;
+        public float poisonDps;
+        public float frostPercent;
+        public byte chain;
+        public bool seed;
+        public float lifeOnHit;
+        public bool hitscan;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref origin);
+            serializer.SerializeValue(ref velocity);
+            serializer.SerializeValue(ref gravity);
+            serializer.SerializeValue(ref range);
+            serializer.SerializeValue(ref damage);
+            serializer.SerializeValue(ref headshotMultiplier);
+            serializer.SerializeValue(ref structureMultiplier);
+            serializer.SerializeValue(ref ownerClientId);
+            serializer.SerializeValue(ref attackerKind);
+            serializer.SerializeValue(ref weaponItem);
+            serializer.SerializeValue(ref tracerColor);
+            serializer.SerializeValue(ref pierce);
+            serializer.SerializeValue(ref ricochet);
+            serializer.SerializeValue(ref bounces);
+            serializer.SerializeValue(ref boomerang);
+            serializer.SerializeValue(ref homingStrength);
+            serializer.SerializeValue(ref homingRange);
+            serializer.SerializeValue(ref explosionRadius);
+            serializer.SerializeValue(ref explosionDamage);
+            serializer.SerializeValue(ref slowPercent);
+            serializer.SerializeValue(ref poisonDps);
+            serializer.SerializeValue(ref frostPercent);
+            serializer.SerializeValue(ref chain);
+            serializer.SerializeValue(ref seed);
+            serializer.SerializeValue(ref lifeOnHit);
+            serializer.SerializeValue(ref hitscan);
+        }
+    }
+
+    public struct ShotPattern : INetworkSerializable
+    {
+        public int seed;
+        public byte pellets;
+        public byte perSet;
+        public byte basePellets;
+        public byte seedChance;
+        public float spread;
+        public float fan;
+        public byte split;
+
+        public const float splitDegrees = 2.2f;
+        public const float splitBonus = 0.5f;
+        public const int maxSplit = 4;
+
+        public static ShotPattern single => new ShotPattern { pellets = 1, perSet = 1, basePellets = 1 };
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref seed);
+            serializer.SerializeValue(ref pellets);
+            serializer.SerializeValue(ref perSet);
+            serializer.SerializeValue(ref basePellets);
+            serializer.SerializeValue(ref seedChance);
+            serializer.SerializeValue(ref spread);
+            serializer.SerializeValue(ref fan);
+            serializer.SerializeValue(ref split);
+        }
+
+        public int count => Mathf.Clamp(pellets, 1, 64);
+
+        public int splitCount => Mathf.Clamp(split, 1, maxSplit);
+
+        public float splitDamage => SplitDamage(splitCount);
+
+        public static float SplitDamage(int branches) => branches <= 1 ? 1f : (1f + splitBonus * (branches - 1)) / branches;
+
+        public bool IsExtra(int index) => index / splitCount % Mathf.Max(1, (int)perSet) >= Mathf.Max(1, (int)basePellets);
+
+        public bool IsSeed(int index) => seedChance > 0 && Hash01(seed, 7919 + index) * 100f < seedChance;
+
+        public Vector3 Direction(Vector3 forward, int index)
+        {
+            if (forward.sqrMagnitude < 0.000001f) return Vector3.forward;
+            forward.Normalize();
+            Basis(forward, out Vector3 right, out Vector3 up);
+            int branches = splitCount;
+            int source = index / branches;
+            int setSize = Mathf.Max(1, (int)perSet);
+            int set = source / setSize;
+            int slot = source % setSize;
+            float fanDegrees = 0f;
+            if (basePellets <= 1 && slot > 0)
+            {
+                float side = Hash01(seed, 99991) < 0.5f ? -1f : 1f;
+                fanDegrees = (slot + 1) / 2 * (slot % 2 == 1 ? side : -side) * fan;
+            }
+            float sideDegrees = set * 0.35f;
+            float liftDegrees = set * 0.15f;
+            float radius = Mathf.Sqrt(Hash01(seed, source * 2)) * Mathf.Tan(Mathf.Clamp(spread, 0f, 45f) * Mathf.Deg2Rad);
+            float angle = Hash01(seed, source * 2 + 1) * Mathf.PI * 2f;
+            float x = Mathf.Tan((fanDegrees + sideDegrees) * Mathf.Deg2Rad) + Mathf.Cos(angle) * radius;
+            float y = Mathf.Tan(liftDegrees * Mathf.Deg2Rad) + Mathf.Sin(angle) * radius;
+            Vector3 direction = (forward + right * x + up * y).normalized;
+            if (branches <= 1) return direction;
+            float offset = (index % branches - (branches - 1) * 0.5f) * splitDegrees;
+            return Quaternion.AngleAxis(offset, up) * direction;
+        }
+
+        public static void Basis(Vector3 forward, out Vector3 right, out Vector3 up)
+        {
+            right = Vector3.Cross(Vector3.up, forward);
+            if (right.sqrMagnitude < 0.0001f) right = Vector3.Cross(Vector3.forward, forward);
+            right.Normalize();
+            up = Vector3.Cross(forward, right);
+        }
+
+        public static float Hash01(int seed, int index)
+        {
+            unchecked
+            {
+                uint h = (uint)seed * 2654435761u ^ (uint)index * 2246822519u;
+                h ^= h >> 15;
+                h *= 2246822519u;
+                h ^= h >> 13;
+                h *= 3266489917u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFFu) / 16777216f;
+            }
+        }
+    }
+
+    public class ProjectileSystem : NetworkBehaviour
+    {
+        struct Projectile
+        {
+            public ProjectileSpec spec;
+            public Vector3 position;
+            public Vector3 velocity;
+            public Vector3 renderOffset;
+            public float traveled;
+            public float age;
+            public float damage;
+            public float turnDistance;
+            public float nextSearch;
+            public int pierceLeft;
+            public int ricochetLeft;
+            public int bouncesLeft;
+            public bool returning;
+            public bool passedOwner;
+            public bool curved;
+            public bool whizzed;
+            public bool alive;
+            public Component lastTarget;
+            public Collider homingTarget;
+            public Transform ignoreRoot;
+            public Tracer tracer;
+        }
+
+        struct Affliction
+        {
+            public BossBase boss;
+            public float dps;
+            public float until;
+            public float tick;
+            public ulong ownerClientId;
+        }
+
+        struct Contact
+        {
+            public Collider collider;
+            public Component target;
+            public IDamageable damageable;
+            public DamageTargetKind kind;
+            public StructurePiece piece;
+            public Vector3 point;
+            public Vector3 normal;
+            public Vector3 direction;
+        }
+
+        const int enemyShotMask = Layers.shootMask & ~(Layers.enemyMask | Layers.bossMask);
+        const float instantSegment = 40f;
+        const int targetMask = Layers.enemyMask | Layers.bossMask | Layers.playerMask;
+
+        public CombatLibrary library;
+        public float gravityAcceleration = 9.81f;
+        public float maxStepLength = 6f;
+        public float curveStepLength = 1.25f;
+        public float maxLifetime = 7f;
+        public float pierceFalloff = 0.8f;
+        public float ricochetRange = 16f;
+        public float ricochetFalloff = 0.75f;
+        public float bounceKeep = 0.82f;
+        public float boomerangTurnDistance = 36f;
+        public float boomerangTurnRate = 620f;
+        public float homingTurnRate = 150f;
+        public float homingCone = 35f;
+        public float homingInterval = 0.05f;
+        public float chainRange = 9f;
+        public float chainFalloff = 0.45f;
+        public float bossPoisonSeconds = 4f;
+        public float poisonTickInterval = 0.5f;
+        public int maxAfflictions = 16;
+        public float explosiveStructureShare = 0.3f;
+        public float renderBlendDistance = 7f;
+        public float trailSeconds = 0.042f;
+        public float minTrail = 3f;
+        public float maxTrail = 36f;
+        public float curvedTrailMultiplier = 2.2f;
+        public float whizDistance = 3.5f;
+        public float crackDistance = 6f;
+        public float supersonicSpeed = 340f;
+        public float effectInterval = 0.045f;
+        public int maxProjectiles = 512;
+        public float beamLifetime = 0.24f;
+        public float beamEmphasis = 1.25f;
+        public float maxRewind = 0.4f;
+        public bool rewindEnabled = true;
+        public Color chainColor = new Color(0.55f, 0.85f, 1f, 1f);
+
+        readonly List<Projectile> serverProjectiles = new List<Projectile>(128);
+        readonly List<Projectile> visualProjectiles = new List<Projectile>(128);
+        readonly List<Affliction> afflictions = new List<Affliction>(16);
+        readonly RaycastHit[] hits = new RaycastHit[24];
+        readonly Collider[] nearby = new Collider[48];
+        readonly Component[] chained = new Component[8];
+        readonly HitRewind rewind = new HitRewind();
+        float nextRicochetSound;
+        float nextImpactSound;
+        float nextExplosionSound;
+        float nextWhizSound;
+        Vector3 lastImpactPoint;
+        float lastGenericFire = -10f;
+        Vector3 lastGenericOrigin;
+
+        public int activeServer => serverProjectiles.Count;
+        public int activeVisual => visualProjectiles.Count;
+
+        public override void OnNetworkSpawn()
+        {
+            Game.projectiles = this;
+            DamageSystem.ResetSession();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            Release();
+        }
+
+        public override void OnDestroy()
+        {
+            Release();
+            base.OnDestroy();
+        }
+
+        void Release()
+        {
+            if (Game.projectiles == this) Game.projectiles = null;
+            serverProjectiles.Clear();
+            afflictions.Clear();
+            rewind.Clear();
+            for (int i = 0; i < visualProjectiles.Count; i++)
+            {
+                Tracer tracer = visualProjectiles[i].tracer;
+                if (tracer != null) Pools.Despawn(tracer.gameObject);
+            }
+            visualProjectiles.Clear();
+        }
+
+        CombatLibrary Library() => CombatLibrary.Resolve(library);
+
+        public void SpawnServer(ProjectileSpec spec)
+        {
+            if (!IsServer || !IsValid(spec)) return;
+            if (spec.hitscan)
+            {
+                Projectile instant = Create(spec, spec.origin, false);
+                ResolveInstant(ref instant, true);
+                return;
+            }
+            if (serverProjectiles.Count >= maxProjectiles) return;
+            serverProjectiles.Add(Create(spec, spec.origin, false));
+        }
+
+        public void BeginRewind(double shotTime, Transform shooter)
+        {
+            if (!IsServer || !rewindEnabled || NetworkManager == null) return;
+            double now = NetworkManager.ServerTime.Time;
+            rewind.Rewind(System.Math.Clamp(shotTime, now - maxRewind, now), shooter, NetworkManager.ServerTime.FixedDeltaTimeAsDouble);
+        }
+
+        public void EndRewind() => rewind.Restore();
+
+        void ResolveInstant(ref Projectile projectile, bool server)
+        {
+            float range = projectile.spec.range;
+            Vector3 direction = projectile.velocity.normalized;
+            for (int i = 0; i < 64 && projectile.alive; i++)
+            {
+                float length = Mathf.Min(instantSegment, range - projectile.traveled);
+                if (length <= 0.01f) break;
+                if (Cast(ref projectile, direction, length, server)) continue;
+                Vector3 next = projectile.position + direction * length;
+                if (CrossesWater(projectile.position, next, out Vector3 surface))
+                {
+                    if (!server) Splash(surface);
+                    projectile.position = surface;
+                    break;
+                }
+                projectile.position = next;
+                projectile.traveled += length;
+            }
+            projectile.alive = false;
+        }
+
+        void ShowInstant(ProjectileSpec spec, Vector3 renderOrigin, float strength)
+        {
+            DamageSystem.SyncPhysics();
+            Projectile projectile = Create(spec, spec.origin, false);
+            ResolveInstant(ref projectile, false);
+            CombatLibrary lib = Library();
+            Tracer beam = lib != null && lib.tracer != null ? Pools.Spawn(lib.tracer, renderOrigin, Quaternion.identity) : null;
+            if (beam != null) beam.Beam(renderOrigin, projectile.position, spec.tracerColor, Thickness(spec) * beamEmphasis, strength, beamLifetime);
+            if (!projectile.whizzed) CrackAlong(spec.origin, projectile.position);
+        }
+
+        void CrackAlong(Vector3 from, Vector3 to)
+        {
+            PlayerAgent local = Game.localPlayer;
+            Vector3 line = to - from;
+            float length = line.magnitude;
+            if (local == null || length < 1f || Time.time < nextWhizSound) return;
+            Vector3 heading = line / length;
+            Vector3 eye = local.eyePosition;
+            Vector3 closest = from + heading * Mathf.Clamp(Vector3.Dot(eye - from, heading), 0f, length);
+            float distance = Vector3.Distance(eye, closest);
+            if (distance > crackDistance) return;
+            nextWhizSound = Time.time + 0.06f;
+            Sfx.PlayAt(SfxId.BulletCrack, closest, Mathf.Lerp(0.45f, 1f, 1f - distance / crackDistance), Random.Range(0.92f, 1.1f));
+        }
+
+        public void SpawnVisual(ProjectileSpec spec)
+        {
+            SpawnVisual(spec, spec.origin);
+        }
+
+        public void SpawnVisual(ProjectileSpec spec, Vector3 renderOrigin)
+        {
+            SpawnVisual(spec, renderOrigin, 1f, true);
+        }
+
+        void SpawnVisual(ProjectileSpec spec, Vector3 renderOrigin, float strength, bool flare)
+        {
+            if (!CombatLibrary.canRender || !IsValid(spec)) return;
+            if (spec.hitscan)
+            {
+                ShowInstant(spec, renderOrigin, strength);
+                return;
+            }
+            if (visualProjectiles.Count >= maxProjectiles) return;
+            visualProjectiles.Add(Create(spec, renderOrigin, true, strength, flare));
+        }
+
+        public void SpawnVisualPattern(ProjectileSpec spec, ShotPattern pattern, Vector3 renderOrigin)
+        {
+            if (!CombatLibrary.canRender) return;
+            float speed = spec.velocity.magnitude;
+            if (speed < 0.01f) return;
+            Vector3 forward = spec.velocity / speed;
+            int count = pattern.count;
+            for (int i = 0; i < count; i++)
+            {
+                ProjectileSpec pellet = spec;
+                pellet.velocity = pattern.Direction(forward, i) * speed;
+                pellet.seed = spec.seed || pattern.IsSeed(i);
+                bool lead = count <= 2 || i % 3 == 0;
+                SpawnVisual(pellet, renderOrigin, lead ? 1f : 0.38f, lead);
+            }
+        }
+
+        public void BroadcastShot(ProjectileSpec spec, ulong excludeClientId)
+        {
+            BroadcastPattern(spec, ShotPattern.single, excludeClientId);
+        }
+
+        public void BroadcastPattern(ProjectileSpec spec, ShotPattern pattern, ulong excludeClientId)
+        {
+            if (!IsServer || !IsSpawned) return;
+            ShotFxRpc(spec, pattern, RpcTarget.Not(excludeClientId, RpcTargetUse.Temp));
+        }
+
+        public void BroadcastExplosion(Vector3 position, float radius)
+        {
+            if (!IsServer || !IsSpawned) return;
+            ExplosionFxRpc(position, radius);
+        }
+
+        public void BroadcastImpact(Vector3 position, Vector3 normal)
+        {
+            if (!IsServer || !IsSpawned) return;
+            ImpactFxRpc(position, normal);
+        }
+
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
+        void ShotFxRpc(ProjectileSpec spec, ShotPattern pattern, RpcParams rpcParams)
+        {
+            PlayShotFx(spec, pattern);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        void ExplosionFxRpc(Vector3 position, float radius)
+        {
+            PlayExplosion(position, radius, true);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
+        void ImpactFxRpc(Vector3 position, Vector3 normal)
+        {
+            CombatLibrary lib = Library();
+            if (lib != null) SpawnEffect(lib.impactDirt, position, normal, 1f);
+        }
+
+        void PlayShotFx(ProjectileSpec spec, ShotPattern pattern)
+        {
+            if (!CombatLibrary.canRender) return;
+            Vector3 renderOrigin = spec.origin;
+            PlayerAgent shooter = spec.attackerKind == AttackerKind.Player ? Game.FindPlayer(spec.ownerClientId) : null;
+            if (shooter != null && shooter.weapon != null)
+            {
+                if (shooter.weapon.TryGetWorldMuzzle(out Vector3 muzzle) && (muzzle - spec.origin).sqrMagnitude < 9f) renderOrigin = muzzle;
+                shooter.weapon.PlayRemoteFire(spec, renderOrigin);
+            }
+            else
+            {
+                PlayGenericFire(spec);
+            }
+            SpawnVisualPattern(spec, pattern, renderOrigin);
+        }
+
+        void PlayGenericFire(ProjectileSpec spec)
+        {
+            float time = Time.time;
+            if (time - lastGenericFire < 0.03f && (spec.origin - lastGenericOrigin).sqrMagnitude < 1f) return;
+            lastGenericFire = time;
+            lastGenericOrigin = spec.origin;
+            Vector3 forward = spec.velocity.sqrMagnitude > 0.0001f ? spec.velocity.normalized : Vector3.forward;
+            ItemDefinition item = Game.items != null ? Game.items.Get(spec.weaponItem) : null;
+            WeaponDefinition weapon = item != null ? item.weapon : null;
+            int emitter = GunAudio.EmitterOfObject(spec.ownerClientId);
+            GameObject flash = ShotFx.FlashPrefab(weapon, false);
+            float scale = weapon != null ? WeaponController.FlashScale(weapon) : 1.25f;
+            if (flash != null && scale > 0f) Vfx.Spawn(flash, spec.origin, Quaternion.LookRotation(forward) * Quaternion.Euler(0f, 0f, ShotFx.FlashRoll(weapon)), scale);
+            if (weapon != null) GunAudio.Remote(weapon, spec.origin, emitter);
+            else GunAudio.Shot(GunVoice.Lmg, spec.origin, 0.8f, emitter, 1.2f);
+        }
+
+        public void PlayExplosion(Vector3 position, float radius, bool large)
+        {
+            if (!CombatLibrary.canRender) return;
+            CombatLibrary lib = Library();
+            GameObject prefab = lib == null ? null : large ? lib.explosionLarge : lib.explosionSmall;
+            float scale = large ? Mathf.Max(0.45f, radius / 4f) : Mathf.Max(0.5f, radius * 0.9f);
+            if (prefab != null) Vfx.Spawn(prefab, position, Quaternion.identity, scale);
+            float time = Time.time;
+            if (large || time >= nextExplosionSound)
+            {
+                nextExplosionSound = time + effectInterval;
+                GunAudio.Blast(position, radius, large);
+            }
+            LocalReaction(position, radius, large);
+        }
+
+        void LocalReaction(Vector3 position, float radius, bool large)
+        {
+            PlayerAgent local = Game.localPlayer;
+            if (local == null || !local.isAlive) return;
+            Vector3 chest = local.transform.position + Vector3.up;
+            Vector3 offset = chest - position;
+            float distance = offset.magnitude;
+            float reach = radius * (large ? 3.5f : 2.5f) + 4f;
+            if (distance > reach) return;
+            float proximity = 1f - distance / reach;
+            if (local.cameraRig != null) local.cameraRig.AddShake((large ? 0.85f : 0.25f) * proximity);
+            float blast = radius * 1.4f;
+            if (!large || local.motor == null || distance > blast) return;
+            if (Physics.Linecast(position, chest, DamageSystem.coverMask, QueryTriggerInteraction.Ignore)) return;
+            Vector3 away = distance > 0.01f ? offset / distance : Vector3.up;
+            float push = Mathf.Lerp(3f, 12f, 1f - distance / blast);
+            local.motor.AddImpulse((away + Vector3.up * 0.6f).normalized * push);
+        }
+
+        static bool IsValid(ProjectileSpec spec)
+        {
+            float speed = spec.velocity.sqrMagnitude;
+            if (float.IsNaN(speed) || float.IsInfinity(speed) || speed < 1f) return false;
+            if (float.IsNaN(spec.origin.x) || float.IsNaN(spec.origin.y) || float.IsNaN(spec.origin.z)) return false;
+            return spec.range > 0f;
+        }
+
+        Projectile Create(ProjectileSpec spec, Vector3 renderOrigin, bool visual) => Create(spec, renderOrigin, visual, 1f, true);
+
+        Projectile Create(ProjectileSpec spec, Vector3 renderOrigin, bool visual, float strength, bool flare)
+        {
+            var projectile = new Projectile { spec = spec, position = spec.origin, velocity = spec.velocity, damage = spec.damage, alive = true };
+            projectile.pierceLeft = spec.pierce;
+            projectile.ricochetLeft = spec.ricochet;
+            projectile.bouncesLeft = spec.bounces;
+            projectile.curved = spec.homingStrength > 0f || spec.boomerang > 0;
+            projectile.turnDistance = spec.boomerang > 0 ? Mathf.Clamp(spec.range * 0.5f, 6f, boomerangTurnDistance) : 0f;
+            projectile.ignoreRoot = ShooterRoot(spec);
+            projectile.whizzed = spec.attackerKind == AttackerKind.Player && spec.ownerClientId == Game.localClientId;
+            if (!visual) return projectile;
+            projectile.renderOffset = renderOrigin - spec.origin;
+            if (projectile.renderOffset.sqrMagnitude > 16f) projectile.renderOffset = Vector3.zero;
+            CombatLibrary lib = Library();
+            if (lib == null || lib.tracer == null) return projectile;
+            Vector3 start = spec.origin + projectile.renderOffset;
+            projectile.tracer = Pools.Spawn(lib.tracer, start, Quaternion.identity);
+            if (projectile.tracer == null) return projectile;
+            TracerStyle(spec, ref strength, ref flare);
+            projectile.tracer.Begin(start, spec.tracerColor, TrailLength(spec, projectile.curved), Thickness(spec), strength, flare);
+            if (projectile.whizzed && spec.attackerKind == AttackerKind.Player) projectile.tracer.Emphasize(1.3f);
+            return projectile;
+        }
+
+        float TrailLength(ProjectileSpec spec, bool curved)
+        {
+            float length = Mathf.Clamp(spec.velocity.magnitude * trailSeconds, minTrail, maxTrail);
+            if (curved || spec.bounces > 0 || spec.ricochet > 0) length *= curvedTrailMultiplier;
+            return length;
+        }
+
+        static float Thickness(ProjectileSpec spec) => Mathf.Clamp(0.75f + spec.damage / 90f, 0.75f, 1.9f);
+
+        static void TracerStyle(ProjectileSpec spec, ref float strength, ref bool flare)
+        {
+            ItemDefinition item = Game.items != null ? Game.items.Get(spec.weaponItem) : null;
+            WeaponDefinition weapon = item != null ? item.weapon : null;
+            if (weapon == null) return;
+            if (weapon.weaponClass == WeaponClass.Bow)
+            {
+                strength *= 0.3f;
+                flare = false;
+                return;
+            }
+            if (weapon.weaponClass == WeaponClass.Shotgun && spec.attackerKind == AttackerKind.Enemy) strength *= 0.6f;
+        }
+
+        static Transform ShooterRoot(ProjectileSpec spec)
+        {
+            if (spec.attackerKind != AttackerKind.Player) return null;
+            PlayerAgent player = Game.FindPlayer(spec.ownerClientId);
+            return player != null ? player.transform : null;
+        }
+
+        Vector3 RenderPosition(Projectile projectile)
+        {
+            float blend = Mathf.Clamp01(1f - projectile.traveled / Mathf.Max(0.1f, renderBlendDistance));
+            return projectile.position + projectile.renderOffset * blend;
+        }
+
+        void Update()
+        {
+            if (IsServer && Game.players.Count > 1 && NetworkManager != null) rewind.Record(NetworkManager.ServerTime.Time);
+            if (afflictions.Count > 0) TickAfflictions(Mathf.Min(Time.deltaTime, 0.1f));
+            if (serverProjectiles.Count == 0 && visualProjectiles.Count == 0) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            if (dt <= 0f) return;
+            DamageSystem.SyncPhysics();
+            Simulate(serverProjectiles, dt, true);
+            Simulate(visualProjectiles, dt, false);
+        }
+
+        void Simulate(List<Projectile> list, float dt, bool server)
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (i >= list.Count) continue;
+                Projectile projectile = list[i];
+                Advance(ref projectile, dt, server);
+                if (i >= list.Count) continue;
+                if (projectile.alive)
+                {
+                    list[i] = projectile;
+                    continue;
+                }
+                if (projectile.tracer != null) projectile.tracer.End(RenderPosition(projectile));
+                int last = list.Count - 1;
+                list[i] = list[last];
+                list.RemoveAt(last);
+            }
+        }
+
+        void Advance(ref Projectile projectile, float dt, bool server)
+        {
+            projectile.age += dt;
+            if (projectile.age > maxLifetime)
+            {
+                projectile.alive = false;
+                return;
+            }
+            float limit = projectile.curved ? curveStepLength : maxStepLength;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(projectile.velocity.magnitude * dt / limit), 1, 16);
+            float step = dt / steps;
+            for (int s = 0; s < steps && projectile.alive; s++) Step(ref projectile, step, server);
+            if (server || !projectile.alive) return;
+            if (projectile.tracer != null) projectile.tracer.Advance(RenderPosition(projectile));
+            if (!projectile.whizzed) CheckWhiz(ref projectile);
+        }
+
+        void Step(ref Projectile projectile, float dt, bool server)
+        {
+            Steer(ref projectile, dt);
+            if (!projectile.returning) projectile.velocity.y -= gravityAcceleration * projectile.spec.gravity * dt;
+            Vector3 delta = projectile.velocity * dt;
+            float length = delta.magnitude;
+            if (length < 0.00001f) return;
+            Vector3 direction = delta / length;
+            if (Cast(ref projectile, direction, length, server))
+            {
+                if (!server && projectile.alive && projectile.tracer != null) projectile.tracer.Corner(RenderPosition(projectile));
+                return;
+            }
+            Vector3 next = projectile.position + delta;
+            if (CrossesWater(projectile.position, next, out Vector3 surface))
+            {
+                if (!server) Splash(surface);
+                projectile.position = surface;
+                projectile.alive = false;
+                return;
+            }
+            projectile.position = next;
+            projectile.traveled += length;
+            if (!server && projectile.curved && projectile.tracer != null) projectile.tracer.Advance(RenderPosition(projectile));
+            if (projectile.spec.boomerang > 0 && !projectile.returning && projectile.traveled >= projectile.turnDistance) projectile.returning = true;
+            float limit = projectile.spec.boomerang > 0 ? projectile.turnDistance * 2.8f + 10f : projectile.spec.range;
+            if (projectile.traveled >= limit) projectile.alive = false;
+        }
+
+        void Steer(ref Projectile projectile, float dt)
+        {
+            if (projectile.returning)
+            {
+                if (projectile.passedOwner || projectile.ignoreRoot == null) return;
+                Vector3 to = projectile.ignoreRoot.position + Vector3.up * 1.2f - projectile.position;
+                float distance = to.magnitude;
+                if (distance < 2f || (distance < 8f && Vector3.Dot(projectile.velocity, to) < 0f))
+                {
+                    projectile.passedOwner = true;
+                    return;
+                }
+                projectile.velocity = Vector3.RotateTowards(projectile.velocity, to / distance * projectile.velocity.magnitude, boomerangTurnRate * Mathf.Deg2Rad * dt, 0f);
+                return;
+            }
+            if (projectile.spec.homingStrength <= 0f || projectile.spec.homingRange <= 0f) return;
+            if (projectile.age >= projectile.nextSearch)
+            {
+                projectile.nextSearch = projectile.age + homingInterval;
+                projectile.homingTarget = FindTarget(projectile, projectile.position, projectile.spec.homingRange, homingCone, projectile.lastTarget);
+            }
+            Collider target = projectile.homingTarget;
+            if (target == null || !target.enabled) return;
+            Vector3 aim = target.bounds.center - projectile.position;
+            if (aim.sqrMagnitude < 0.0001f) return;
+            float turn = homingTurnRate * projectile.spec.homingStrength * Mathf.Deg2Rad * dt;
+            projectile.velocity = Vector3.RotateTowards(projectile.velocity, aim.normalized * projectile.velocity.magnitude, turn, 0f);
+        }
+
+        Collider FindTarget(in Projectile projectile, Vector3 position, float range, float cone, Component exclude)
+        {
+            ProjectileSpec spec = projectile.spec;
+            Transform ignoreRoot = projectile.ignoreRoot;
+            Vector3 velocity = projectile.velocity;
+            if (spec.attackerKind != AttackerKind.Player || range <= 0f) return null;
+            int count = Physics.OverlapSphereNonAlloc(position, range, nearby, targetMask, QueryTriggerInteraction.Ignore);
+            Vector3 forward = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : Vector3.forward;
+            float minDot = cone >= 180f ? -2f : Mathf.Cos(cone * Mathf.Deg2Rad);
+            PlayerAgent shooter = Game.FindPlayer(spec.ownerClientId);
+            Collider best = null;
+            float bestScore = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                Collider candidate = nearby[i];
+                if (candidate == null || !candidate.enabled) continue;
+                if (ignoreRoot != null && candidate.transform.IsChildOf(ignoreRoot)) continue;
+                Vector3 to = candidate.bounds.center - position;
+                float distance = to.magnitude;
+                if (distance < 0.05f) continue;
+                float dot = Vector3.Dot(forward, to / distance);
+                if (dot < minDot) continue;
+                float score = distance * (2f - dot);
+                if (score >= bestScore || !IsTarget(candidate, spec, shooter, exclude)) continue;
+                bestScore = score;
+                best = candidate;
+            }
+            return best;
+        }
+
+        static bool IsTarget(Collider candidate, ProjectileSpec spec, PlayerAgent shooter, Component exclude)
+        {
+            IDamageable damageable = candidate.GetComponentInParent<IDamageable>();
+            Component component = damageable as Component;
+            if (component == null || !damageable.isAlive) return false;
+            if (exclude != null && component == exclude) return false;
+            if (component is WorldDoor || component.GetComponentInParent<StructurePiece>() != null) return false;
+            PlayerAgent victim = component.GetComponentInParent<PlayerAgent>();
+            if (victim == null) return true;
+            if (victim.OwnerClientId == spec.ownerClientId) return false;
+            return DamageSystem.PlayersHostile(shooter, victim);
+        }
+
+        bool Cast(ref Projectile projectile, Vector3 direction, float length, bool server)
+        {
+            int mask = projectile.spec.attackerKind == AttackerKind.Enemy ? enemyShotMask : Layers.shootMask;
+            int count = Physics.RaycastNonAlloc(projectile.position, direction, hits, length, mask, QueryTriggerInteraction.Ignore);
+            if (count == 0) return false;
+            SortHits(count);
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit hit = hits[i];
+                Collider collider = hit.collider;
+                if (collider == null) continue;
+                if (projectile.ignoreRoot != null && collider.transform.IsChildOf(projectile.ignoreRoot)) continue;
+                bool inside = hit.distance <= 0f;
+                var contact = new Contact { collider = collider, point = inside ? projectile.position : hit.point, normal = inside ? -direction : hit.normal, direction = direction };
+                contact.damageable = collider.GetComponentInParent<IDamageable>();
+                contact.target = contact.damageable as Component;
+                if (contact.target != null)
+                {
+                    contact.kind = DamageSystem.Classify(contact.target, out contact.piece);
+                    if (contact.kind != DamageTargetKind.Structure)
+                    {
+                        if (contact.target == projectile.lastTarget || !contact.damageable.isAlive) continue;
+                        projectile.traveled += hit.distance;
+                        HitCreature(ref projectile, contact, server);
+                        return true;
+                    }
+                }
+                else
+                {
+                    contact.damageable = null;
+                }
+                projectile.traveled += hit.distance;
+                HitSurface(ref projectile, contact, server);
+                return true;
+            }
+            return false;
+        }
+
+        void HitCreature(ref Projectile projectile, Contact contact, bool server)
+        {
+            Component target = contact.target;
+            Vector3 point = contact.point;
+            Vector3 direction = contact.direction;
+            projectile.lastTarget = target;
+            bool headshot = DamageSystem.IsHeadshot(target, point);
+            float falloff = Falloff(projectile.spec.weaponItem, projectile.traveled);
+            float amount = projectile.damage * falloff * (headshot ? Mathf.Max(1f, projectile.spec.headshotMultiplier) : 1f);
+            PlayerAgent shooter = projectile.spec.attackerKind == AttackerKind.Player ? Game.FindPlayer(projectile.spec.ownerClientId) : null;
+            bool blocked = DamageSystem.IsImmune(target, shooter);
+            if (server)
+            {
+                DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet, headshot).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
+                bool landed = DamageSystem.Apply(contact.damageable, info, projectile.spec.lifeOnHit);
+                blocked |= !landed && contact.kind == DamageTargetKind.Creature;
+                if (landed) ApplyStatuses(target, projectile.spec);
+            }
+            else
+            {
+                ShotFx.Impact(ShotFx.CreatureOf(target), point, -direction, projectile.damage, null, ImpactSoundReady(point));
+                CombatLibrary lib = Library();
+                if (lib != null && projectile.spec.slowPercent > 0f) SpawnEffect(lib.impactGoo, point, -direction, 1f);
+            }
+            if (projectile.spec.explosionRadius > 0f) Burst(projectile, point, server);
+            if (projectile.spec.chain > 0 && !blocked) Chain(projectile.spec, target, point, amount, server);
+            if (projectile.pierceLeft > 0)
+            {
+                projectile.pierceLeft--;
+                projectile.damage *= pierceFalloff;
+                projectile.position = point + direction * 0.05f;
+                return;
+            }
+            if (projectile.ricochetLeft > 0 && Ricochet(ref projectile, point, target, server)) return;
+            projectile.position = point;
+            projectile.alive = false;
+        }
+
+        void HitSurface(ref Projectile projectile, Contact contact, bool server)
+        {
+            StructurePiece piece = contact.piece;
+            Vector3 point = contact.point;
+            Vector3 normal = contact.normal;
+            Vector3 direction = contact.direction;
+            if (server && contact.damageable != null)
+            {
+                float amount = projectile.damage * Falloff(projectile.spec.weaponItem, projectile.traveled) * (piece != null ? projectile.spec.structureMultiplier : 1f);
+                DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
+                DamageSystem.Apply(contact.damageable, info);
+            }
+            if (!server) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
+            if (projectile.bouncesLeft > 0)
+            {
+                projectile.bouncesLeft--;
+                projectile.velocity = Vector3.Reflect(projectile.velocity, normal) * bounceKeep;
+                projectile.position = point + normal * 0.03f;
+                projectile.lastTarget = null;
+                if (!server) PlayRicochet(point);
+                return;
+            }
+            if (projectile.spec.explosionRadius > 0f) Burst(projectile, point + normal * 0.1f, server);
+            if (projectile.spec.seed && IsTerrain(point, normal))
+            {
+                if (server)
+                {
+                    if (Game.resources != null) Game.resources.ServerPlantBush(point);
+                }
+                else
+                {
+                    CombatLibrary lib = Library();
+                    if (lib != null) SpawnEffect(lib.seedSprout, point, Vector3.up, 1f);
+                }
+            }
+            projectile.position = point;
+            projectile.alive = false;
+        }
+
+        void SurfaceEffect(Collider collider, StructurePiece piece, Vector3 point, Vector3 normal, ProjectileSpec spec)
+        {
+            CombatLibrary lib = Library();
+            if (lib == null) return;
+            ShotSurface surface = ShotFx.Classify(collider, piece, point);
+            ShotFx.Impact(surface, point, normal, spec.damage, collider, ImpactSoundReady(point));
+            if (spec.slowPercent > 0f) SpawnEffect(lib.impactGoo, point, normal, 0.8f);
+        }
+
+        bool ImpactSoundReady(Vector3 point)
+        {
+            float time = Time.time;
+            if (time < nextImpactSound && (point - lastImpactPoint).sqrMagnitude < 9f) return false;
+            nextImpactSound = time + 0.03f;
+            lastImpactPoint = point;
+            return true;
+        }
+
+        bool Ricochet(ref Projectile projectile, Vector3 from, Component exclude, bool server)
+        {
+            Collider next = FindTarget(projectile, from, ricochetRange, 180f, exclude);
+            if (next == null) return false;
+            Vector3 center = next.bounds.center;
+            Vector3 to = center - from;
+            if (to.sqrMagnitude < 0.01f) return false;
+            if (Physics.Linecast(from, center, DamageSystem.coverMask, QueryTriggerInteraction.Ignore)) return false;
+            float speed = Mathf.Max(projectile.velocity.magnitude, 80f);
+            projectile.velocity = to.normalized * speed;
+            projectile.position = from + projectile.velocity / speed * 0.05f;
+            projectile.ricochetLeft--;
+            projectile.damage *= ricochetFalloff;
+            if (!server) PlayRicochet(from);
+            return true;
+        }
+
+        void Burst(Projectile projectile, Vector3 point, bool server)
+        {
+            float radius = projectile.spec.explosionRadius;
+            if (!server)
+            {
+                PlayExplosion(point, radius, false);
+                return;
+            }
+            float amount = projectile.spec.explosionDamage * Falloff(projectile.spec.weaponItem, projectile.traveled);
+            if (amount <= 0f) return;
+            DamageInfo template = new DamageInfo(0f, point, Vector3.up, DamageSource.Explosion).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
+            DamageSystem.Explode(point, radius, amount, amount * explosiveStructureShare, template, false);
+        }
+
+        void Chain(ProjectileSpec spec, Component first, Vector3 point, float amount, bool server)
+        {
+            int links = Mathf.Min(spec.chain, chained.Length - 1);
+            int visited = 1;
+            chained[0] = first;
+            Vector3 from = point;
+            float damage = amount;
+            PlayerAgent shooter = Game.FindPlayer(spec.ownerClientId);
+            CombatLibrary lib = server ? null : Library();
+            for (int link = 0; link < links; link++)
+            {
+                int count = Physics.OverlapSphereNonAlloc(from, chainRange, nearby, Layers.enemyMask | Layers.bossMask, QueryTriggerInteraction.Ignore);
+                Component best = null;
+                IDamageable bestTarget = null;
+                Vector3 bestCenter = from;
+                float bestDistance = float.MaxValue;
+                for (int i = 0; i < count; i++)
+                {
+                    Collider candidate = nearby[i];
+                    if (candidate == null || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
+                    IDamageable damageable = candidate.GetComponentInParent<IDamageable>();
+                    Component component = damageable as Component;
+                    if (component == null || Contains(component, visited)) continue;
+                    Vector3 center = candidate.bounds.center;
+                    float distance = (center - from).sqrMagnitude;
+                    if (distance >= bestDistance) continue;
+                    bestDistance = distance;
+                    best = component;
+                    bestTarget = damageable;
+                    bestCenter = center;
+                }
+                if (best == null) break;
+                chained[visited++] = best;
+                damage *= chainFalloff;
+                if (server)
+                {
+                    Vector3 direction = (bestCenter - from).normalized;
+                    DamageInfo info = new DamageInfo(damage, bestCenter, direction, DamageSource.Bullet).WithAttacker(spec.attackerKind, spec.ownerClientId, spec.weaponItem);
+                    DamageSystem.Apply(bestTarget, info, spec.lifeOnHit);
+                }
+                else if (lib != null && lib.tracer != null)
+                {
+                    Tracer zap = Pools.Spawn(lib.tracer, from, Quaternion.identity);
+                    if (zap != null) zap.Show(from, bestCenter, chainColor);
+                    SpawnEffect(lib.sparks, bestCenter, from - bestCenter, 0.8f);
+                }
+                from = bestCenter;
+            }
+            for (int i = 0; i < chained.Length; i++) chained[i] = null;
+        }
+
+        bool Contains(Component component, int visited)
+        {
+            for (int i = 0; i < visited; i++)
+            {
+                if (chained[i] == component) return true;
+            }
+            return false;
+        }
+
+        void ApplyStatuses(Component target, ProjectileSpec spec)
+        {
+            if (spec.slowPercent <= 0f && spec.poisonDps <= 0f && spec.frostPercent <= 0f) return;
+            Enemy enemy = target.GetComponentInParent<Enemy>();
+            if (enemy == null)
+            {
+                if (spec.poisonDps > 0f && spec.attackerKind == AttackerKind.Player) PoisonBoss(target, spec);
+                return;
+            }
+            if (!enemy.isAlive) return;
+            if (spec.slowPercent > 0f) enemy.ApplySlow(spec.slowPercent, 2.5f);
+            if (spec.poisonDps > 0f) enemy.ApplyPoison(spec.poisonDps, 4f);
+            if (spec.frostPercent > 0f) enemy.ApplyFrost(spec.frostPercent, 3f);
+        }
+
+        void PoisonBoss(Component target, ProjectileSpec spec)
+        {
+            BossBase boss = target as BossBase;
+            if (boss == null) boss = target.GetComponentInParent<BossBase>();
+            if (boss == null || !boss.isAlive) return;
+            float until = Time.time + bossPoisonSeconds;
+            for (int i = 0; i < afflictions.Count; i++)
+            {
+                Affliction existing = afflictions[i];
+                if (existing.boss != boss) continue;
+                existing.dps = Mathf.Max(existing.until > Time.time ? existing.dps : 0f, spec.poisonDps);
+                existing.until = until;
+                existing.ownerClientId = spec.ownerClientId;
+                afflictions[i] = existing;
+                return;
+            }
+            if (afflictions.Count >= maxAfflictions) return;
+            afflictions.Add(new Affliction { boss = boss, dps = spec.poisonDps, until = until, tick = poisonTickInterval, ownerClientId = spec.ownerClientId });
+        }
+
+        void TickAfflictions(float dt)
+        {
+            if (!IsServer)
+            {
+                afflictions.Clear();
+                return;
+            }
+            float now = Time.time;
+            for (int i = afflictions.Count - 1; i >= 0; i--)
+            {
+                Affliction affliction = afflictions[i];
+                if (affliction.boss == null || !affliction.boss.IsSpawned || !affliction.boss.isAlive || now > affliction.until)
+                {
+                    afflictions.RemoveAt(i);
+                    continue;
+                }
+                affliction.tick -= dt;
+                if (affliction.tick <= 0f)
+                {
+                    affliction.tick += poisonTickInterval;
+                    Vector3 point = affliction.boss.center;
+                    DamageInfo info = new DamageInfo(affliction.dps * poisonTickInterval, point, Vector3.zero, DamageSource.Poison).WithAttacker(AttackerKind.Player, affliction.ownerClientId, 0);
+                    PlayerAgent poisoner = Game.FindPlayer(affliction.ownerClientId);
+                    if (poisoner == null) info = new DamageInfo(info.amount, point, Vector3.zero, DamageSource.Poison);
+                    if (!DamageSystem.IsImmune(affliction.boss, poisoner)) DamageSystem.Apply(affliction.boss, info, 0f);
+                }
+                if (i < afflictions.Count) afflictions[i] = affliction;
+            }
+        }
+
+        static float Falloff(ushort weaponItem, float traveled)
+        {
+            ItemDefinition item = Game.items != null ? Game.items.Get(weaponItem) : null;
+            WeaponDefinition weapon = item != null ? item.weapon : null;
+            if (weapon == null || weapon.falloffEnd <= weapon.falloffStart) return 1f;
+            return Mathf.Lerp(1f, Mathf.Clamp01(weapon.falloffMinimum), Mathf.InverseLerp(weapon.falloffStart, weapon.falloffEnd, traveled));
+        }
+
+        static bool CrossesWater(Vector3 from, Vector3 to, out Vector3 surface)
+        {
+            surface = to;
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated) return false;
+            float sea = terrain.seaLevel;
+            if (from.y < sea || to.y >= sea) return false;
+            float t = (from.y - sea) / Mathf.Max(0.0001f, from.y - to.y);
+            surface = Vector3.Lerp(from, to, t);
+            return terrain.GetHeight(surface.x, surface.z) < sea - 0.05f;
+        }
+
+        static bool IsTerrain(Vector3 point, Vector3 normal)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated || normal.y < 0.5f) return false;
+            float ground = terrain.GetHeight(point.x, point.z);
+            return Mathf.Abs(point.y - ground) < 0.4f && ground > terrain.seaLevel;
+        }
+
+        void Splash(Vector3 point)
+        {
+            CombatLibrary lib = Library();
+            if (lib != null) SpawnEffect(lib.splash, point, Vector3.up, 1f);
+            float time = Time.time;
+            if (time < nextImpactSound) return;
+            nextImpactSound = time + effectInterval;
+            Sfx.PlayAt(SfxId.Splash, point, 0.35f, Random.Range(1.2f, 1.5f));
+        }
+
+        void PlayRicochet(Vector3 point)
+        {
+            CombatLibrary lib = Library();
+            if (lib != null) SpawnEffect(lib.sparks, point, Vector3.up, 0.7f);
+            float time = Time.time;
+            if (time < nextRicochetSound) return;
+            nextRicochetSound = time + effectInterval;
+            Sfx.PlayAt(SfxId.Ricochet, point, 0.8f, Random.Range(0.9f, 1.3f));
+        }
+
+        void CheckWhiz(ref Projectile projectile)
+        {
+            PlayerAgent local = Game.localPlayer;
+            float speed = projectile.velocity.magnitude;
+            if (local == null || speed < 1f) return;
+            Vector3 heading = projectile.velocity / speed;
+            Vector3 offset = local.eyePosition - projectile.position;
+            float along = Vector3.Dot(offset, heading);
+            if (along > 0f) return;
+            projectile.whizzed = true;
+            bool supersonic = speed >= supersonicSpeed;
+            float reach = supersonic ? crackDistance : whizDistance;
+            float lateral = Mathf.Sqrt(Mathf.Max(0f, offset.sqrMagnitude - along * along));
+            if (along < -40f || lateral > reach) return;
+            float time = Time.time;
+            if (time < nextWhizSound) return;
+            nextWhizSound = time + 0.06f;
+            float closeness = 1f - lateral / reach;
+            Vector3 point = projectile.position + heading * along;
+            if (supersonic) Sfx.PlayAt(SfxId.BulletCrack, point, Mathf.Lerp(0.45f, 1f, closeness), Random.Range(0.92f, 1.1f));
+            else Sfx.PlayAt(SfxId.BulletWhiz, point, Mathf.Lerp(0.4f, 1f, closeness), Random.Range(0.85f, 1.15f) * Mathf.Lerp(0.85f, 1.2f, Mathf.InverseLerp(150f, 340f, speed)));
+        }
+
+        public static void SpawnEffect(GameObject prefab, Vector3 point, Vector3 normal, float scale)
+        {
+            if (prefab == null || !CombatLibrary.canRender) return;
+            if (normal.sqrMagnitude < 0.0001f) normal = Vector3.up;
+            normal.Normalize();
+            Vector3 hint = Mathf.Abs(normal.y) > 0.95f ? Vector3.forward : Vector3.up;
+            Vfx.Spawn(prefab, point + normal * 0.02f, Quaternion.LookRotation(normal, hint), scale);
+        }
+
+        void SortHits(int count)
+        {
+            for (int i = 1; i < count; i++)
+            {
+                RaycastHit key = hits[i];
+                float distance = key.distance;
+                int j = i - 1;
+                while (j >= 0 && hits[j].distance > distance)
+                {
+                    hits[j + 1] = hits[j];
+                    j--;
+                }
+                hits[j + 1] = key;
+            }
+        }
+    }
+}

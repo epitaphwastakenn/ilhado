@@ -1,0 +1,449 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public interface IHeadshotTarget
+    {
+        bool IsHeadshot(Vector3 point);
+    }
+
+    public enum DamageTargetKind : byte
+    {
+        None,
+        Player,
+        Creature,
+        Structure
+    }
+
+    [NoAutoStaticsCleanup]
+    public static class DamageSystem
+    {
+        struct KnownAttacker
+        {
+            public NetworkObject source;
+            public string name;
+        }
+
+        struct PendingHeal
+        {
+            public PlayerVitals vitals;
+            public float amount;
+        }
+
+        struct Blast
+        {
+            public Vector3 center;
+            public float radius;
+            public float damage;
+            public float structureDamage;
+            public DamageInfo template;
+        }
+
+        public const float headHeight = 1.42f;
+        public const float crouchHeadHeight = 0.99f;
+        public const int explosionMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.structureMask;
+        public const int coverMask = Layers.worldMask | Layers.structureMask;
+
+        static readonly Collider[] overlap = new Collider[128];
+        static readonly HashSet<Object> visited = new HashSet<Object>();
+        static int syncedFrame = -1;
+        static int explodeDepth;
+        static readonly Dictionary<ulong, KnownAttacker> knownAttackers = new Dictionary<ulong, KnownAttacker>();
+        const int maxKnownAttackers = 128;
+        static readonly List<PendingHeal> pendingHeals = new List<PendingHeal>();
+        static int applyDepth;
+
+        public static bool pvpEnabled => Game.world != null && Game.world.pvp.Value;
+
+        public static void SyncPhysics()
+        {
+            int frame = Time.frameCount;
+            if (frame == syncedFrame) return;
+            syncedFrame = frame;
+            Physics.SyncTransforms();
+        }
+
+        public static DamageTargetKind Classify(Component target, out PlayerAgent player, out StructurePiece piece)
+        {
+            player = null;
+            DamageTargetKind kind = Classify(target, out piece);
+            if (kind == DamageTargetKind.Player) player = target.GetComponentInParent<PlayerAgent>();
+            return kind;
+        }
+
+        public static DamageTargetKind Classify(Component target, out StructurePiece piece)
+        {
+            piece = null;
+            if (target == null) return DamageTargetKind.None;
+            if (target is WorldDoor) return DamageTargetKind.Structure;
+            piece = target as StructurePiece;
+            if (piece == null) piece = target.GetComponentInParent<StructurePiece>();
+            if (piece != null) return DamageTargetKind.Structure;
+            return target.GetComponentInParent<PlayerAgent>() != null ? DamageTargetKind.Player : DamageTargetKind.Creature;
+        }
+
+        public static bool IsStructure(Component target) => target != null && ((target as StructurePiece) != null || target is WorldDoor || target.GetComponentInParent<StructurePiece>() != null);
+
+        public static PlayerAgent Attacker(DamageInfo info) => info.fromPlayer ? Game.FindPlayer(info.attackerClientId) : null;
+
+        public static bool PlayersHostile(PlayerAgent attacker, PlayerAgent victim)
+        {
+            if (attacker == null || victim == null || attacker == victim) return false;
+            if (!pvpEnabled) return false;
+            if (Game.groups != null)
+            {
+                if (Game.groups.AreAllies(attacker, victim)) return false;
+            }
+            else if (attacker.groupId.Value != 0 && attacker.groupId.Value == victim.groupId.Value)
+            {
+                return false;
+            }
+            if (Game.pois != null && (Game.pois.IsSafeZone(victim.transform.position) || Game.pois.IsSafeZone(attacker.transform.position))) return false;
+            return true;
+        }
+
+        public static bool IsAlliedStructure(StructurePiece piece, PlayerAgent player)
+        {
+            if (piece == null || player == null) return false;
+            if (piece.ownerName.Value.Length == 0) return true;
+            string owner = piece.ownerName.Value.ToString();
+            if (Game.groups != null) return Game.groups.IsAllyOf(owner, piece.groupId.Value, player);
+            if (owner == player.displayName) return true;
+            return piece.groupId.Value != 0 && piece.groupId.Value == player.groupId.Value;
+        }
+
+        public static bool CanDamage(DamageInfo info, Component target)
+        {
+            if (target == null) return false;
+            IDamageable damageable = target as IDamageable;
+            if (damageable == null) damageable = target.GetComponentInParent<IDamageable>();
+            if (damageable == null || !damageable.isAlive) return false;
+            DamageTargetKind kind = Classify(target, out PlayerAgent victim, out StructurePiece piece);
+            return CanDamage(info, kind, victim, piece);
+        }
+
+        static bool CanDamage(DamageInfo info, DamageTargetKind kind, PlayerAgent victim, StructurePiece piece)
+        {
+            bool fromPlayer = info.attackerKind == AttackerKind.Player;
+            PlayerAgent attacker = fromPlayer ? Game.FindPlayer(info.attackerClientId) : null;
+            bool area = info.source == DamageSource.Explosion || info.source == DamageSource.Fire;
+            switch (kind)
+            {
+                case DamageTargetKind.Player:
+                    if (!fromPlayer) return true;
+                    if (attacker == null) return false;
+                    if (attacker == victim) return area;
+                    return PlayersHostile(attacker, victim);
+                case DamageTargetKind.Structure:
+                    if (!fromPlayer) return true;
+                    if (attacker == null) return false;
+                    if (piece == null) return true;
+                    if (IsAlliedStructure(piece, attacker)) return area || (info.source == DamageSource.Melee && BuildingSystem.SameName(piece.ownerDisplayName, attacker.displayName));
+                    if (!pvpEnabled) return false;
+                    return Game.pois == null || !Game.pois.IsSafeZone(piece.transform.position);
+                case DamageTargetKind.Creature:
+                    return info.attackerKind != AttackerKind.Enemy;
+                default:
+                    return false;
+            }
+        }
+
+        public static bool Apply(IDamageable target, DamageInfo info) => Apply(target, info, -1f);
+
+        public static bool Apply(IDamageable target, DamageInfo info, float lifeOnHit)
+        {
+            if (!Game.isServer || target == null || info.amount <= 0f) return false;
+            Component component = target as Component;
+            if (component == null || !target.isAlive) return false;
+            DamageTargetKind kind = Classify(component, out PlayerAgent victim, out StructurePiece piece);
+            if (!CanDamage(info, kind, victim, piece)) return false;
+            if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
+            if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
+            bool nested = applyDepth > 0;
+            bool tracked = TryReadHealth(target, out float before);
+            applyDepth++;
+            try
+            {
+                target.ApplyDamage(info);
+            }
+            finally
+            {
+                applyDepth--;
+            }
+            bool killed = !target.isAlive;
+            float dealt = info.amount;
+            if (tracked && !killed && TryReadHealth(target, out float after)) dealt = Mathf.Max(0f, before - after);
+            if (!nested) FlushHeals();
+            bool landed = killed || dealt > 0.001f;
+            PlayerAgent attacker = Attacker(info);
+            if (attacker == null || attacker == victim) return landed;
+            bool periodic = info.source == DamageSource.Poison || info.source == DamageSource.Fire;
+            bool structure = kind == DamageTargetKind.Structure;
+            if (attacker.weapon != null && (landed || (!periodic && !structure)))
+            {
+                var hit = new HitConfirm { melee = info.source == DamageSource.Melee, point = info.point, amount = landed ? dealt : 0f, critical = landed && info.critical, killed = killed, structure = structure, player = kind == DamageTargetKind.Player };
+                attacker.weapon.ServerSendHitConfirm(hit);
+            }
+            if (!landed || structure || attacker.stats == null || attacker.vitals == null || !attacker.isAlive) return landed;
+            float heal = 0f;
+            if (!nested && (info.source == DamageSource.Bullet || info.source == DamageSource.Melee)) heal += lifeOnHit >= 0f ? lifeOnHit : attacker.stats.Get(StatId.LifeOnHit);
+            if (killed) heal += attacker.stats.Get(StatId.LifeOnKill);
+            if (heal <= 0f) return landed;
+            if (nested) pendingHeals.Add(new PendingHeal { vitals = attacker.vitals, amount = heal });
+            else attacker.vitals.ServerHeal(heal);
+            return landed;
+        }
+
+        static void FlushHeals()
+        {
+            for (int i = 0; i < pendingHeals.Count; i++)
+            {
+                PendingHeal pending = pendingHeals[i];
+                if (pending.vitals != null) pending.vitals.ServerHeal(pending.amount);
+            }
+            pendingHeals.Clear();
+        }
+
+        public static bool IsShielded(Component target)
+        {
+            BossBase boss = AliveBoss(target);
+            return boss != null && boss.invulnerable.Value;
+        }
+
+        public static bool IsImmune(Component target, PlayerAgent shooter)
+        {
+            BossBase boss = AliveBoss(target);
+            if (boss == null) return false;
+            if (boss.invulnerable.Value || boss.introProgress < 0.7f) return true;
+            return shooter != null && Game.pois != null && Game.pois.IsSafeZone(shooter.transform.position);
+        }
+
+        static BossBase AliveBoss(Component target)
+        {
+            if (target == null) return null;
+            BossBase boss = target as BossBase;
+            if (boss == null) boss = target.GetComponentInParent<BossBase>();
+            return boss != null && boss.IsSpawned && boss.isAlive ? boss : null;
+        }
+
+        static bool TryReadHealth(IDamageable target, out float health)
+        {
+            health = 0f;
+            switch (target)
+            {
+                case PlayerVitals vitals:
+                    health = vitals.health.Value;
+                    return true;
+                case Enemy enemy:
+                    health = enemy.health.Value;
+                    return true;
+                case BossBase boss:
+                    health = boss.health.Value;
+                    return true;
+                case GolemCrystal crystal:
+                    health = crystal.health.Value;
+                    return true;
+                case StructurePiece piece:
+                    health = piece.health.Value;
+                    return true;
+                case WorldDoor door:
+                    health = WorldDoors.instance != null ? WorldDoors.instance.Health(door.id) : 0f;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public static void Explode(Vector3 center, float radius, float damage, float structureDamage, DamageInfo template)
+        {
+            Explode(center, radius, damage, structureDamage, template, true);
+        }
+
+        public static void Explode(Vector3 center, float radius, float damage, float structureDamage, DamageInfo template, bool broadcast)
+        {
+            if (!Game.isServer || radius <= 0f) return;
+            if (broadcast && Game.projectiles != null) Game.projectiles.BroadcastExplosion(center, radius);
+            Physics.SyncTransforms();
+            bool nested = explodeDepth > 0;
+            Collider[] buffer = nested ? new Collider[overlap.Length] : overlap;
+            HashSet<Object> seen = nested ? new HashSet<Object>() : visited;
+            explodeDepth++;
+            try
+            {
+                var blast = new Blast { center = center, radius = radius, damage = damage, structureDamage = structureDamage, template = template };
+                Detonate(blast, buffer, seen);
+            }
+            finally
+            {
+                explodeDepth--;
+                seen.Clear();
+            }
+        }
+
+        static void Detonate(Blast blast, Collider[] buffer, HashSet<Object> seen)
+        {
+            Vector3 center = blast.center;
+            float radius = blast.radius;
+            int count = Physics.OverlapSphereNonAlloc(center, radius, buffer, explosionMask, QueryTriggerInteraction.Ignore);
+            seen.Clear();
+            for (int i = 0; i < count; i++)
+            {
+                Collider collider = buffer[i];
+                if (collider == null) continue;
+                IDamageable target = collider.GetComponentInParent<IDamageable>();
+                Component component = target as Component;
+                if (component == null || !seen.Add(component) || !target.isAlive) continue;
+                bool structure = IsStructure(component);
+                Bounds bounds = collider.bounds;
+                Vector3 closest = bounds.ClosestPoint(center);
+                float falloff = Mathf.Clamp01(1f - Vector3.Distance(center, closest) / radius);
+                if (falloff <= 0f) continue;
+                if (!structure && Covered(center, bounds)) continue;
+                float amount = (structure ? blast.structureDamage : blast.damage) * falloff;
+                if (amount < 0.5f) continue;
+                Vector3 push = closest - center;
+                DamageInfo info = blast.template;
+                info.amount = amount;
+                info.point = closest;
+                info.direction = push.sqrMagnitude > 0.0001f ? push.normalized : Vector3.up;
+                Apply(target, info);
+            }
+            if (WorldDoors.instance != null) WorldDoors.instance.ServerBlast(center, radius, blast.structureDamage, blast.template);
+        }
+
+        static bool Covered(Vector3 center, Bounds bounds)
+        {
+            Vector3 middle = bounds.center;
+            if (!Physics.Linecast(center, middle, coverMask, QueryTriggerInteraction.Ignore)) return false;
+            Vector3 top = new Vector3(middle.x, bounds.max.y - 0.1f, middle.z);
+            return Physics.Linecast(center, top, coverMask, QueryTriggerInteraction.Ignore);
+        }
+
+        public static bool IsHeadshot(Component target, Vector3 point)
+        {
+            if (target == null) return false;
+            PlayerAgent player = target.GetComponentInParent<PlayerAgent>();
+            if (player != null)
+            {
+                return player.motor != null ? player.motor.IsHeadPoint(point) : point.y >= player.transform.position.y + headHeight;
+            }
+            Enemy enemy = target.GetComponentInParent<Enemy>();
+            if (enemy != null) return enemy.IsHeadshot(point);
+            IHeadshotTarget custom = target.GetComponentInParent<IHeadshotTarget>();
+            return custom != null && custom.IsHeadshot(point);
+        }
+
+        public static string Describe(DamageInfo info)
+        {
+            switch (info.source)
+            {
+                case DamageSource.Hunger: return "fome";
+                case DamageSource.Thirst: return "sede";
+                case DamageSource.Fall: return "queda";
+                case DamageSource.Debug: return "comando";
+            }
+            if (info.attackerKind == AttackerKind.Player)
+            {
+                PlayerAgent attacker = Game.FindPlayer(info.attackerClientId);
+                string name = attacker != null ? attacker.displayName : "Alguém";
+                ItemDefinition weapon = Game.items != null ? Game.items.Get(info.weaponItem) : null;
+                if (weapon != null) return name + " com " + weapon.displayName;
+                if (info.source == DamageSource.Melee) return name + " na porrada";
+                return name;
+            }
+            if (info.attackerKind == AttackerKind.Enemy)
+            {
+                string enemyName = AttackerName(info.attackerClientId);
+                if (!string.IsNullOrEmpty(enemyName)) return enemyName;
+                return info.source == DamageSource.Boss ? "um chefe" : "uma criatura";
+            }
+            switch (info.source)
+            {
+                case DamageSource.Explosion: return "uma explosão";
+                case DamageSource.Fire: return "fogo";
+                case DamageSource.Poison: return "veneno";
+                case DamageSource.Frost: return "congelamento";
+                case DamageSource.Boss: return "um chefe";
+                default: return "o ambiente";
+            }
+        }
+
+        public static string AttackerName(ulong objectId)
+        {
+            NetworkObject spawned = Spawned(objectId);
+            if (knownAttackers.TryGetValue(objectId, out KnownAttacker known) && (spawned == null || known.source == null || known.source == spawned)) return known.name;
+            if (spawned == null) return null;
+            return RememberAttacker(objectId, spawned);
+        }
+
+        public static void ResetSession()
+        {
+            knownAttackers.Clear();
+            pendingHeals.Clear();
+            applyDepth = 0;
+        }
+
+        static void RememberAttacker(ulong objectId)
+        {
+            NetworkObject spawned = Spawned(objectId);
+            if (spawned != null) RememberAttacker(objectId, spawned);
+        }
+
+        static string RememberAttacker(ulong objectId, NetworkObject spawned)
+        {
+            if (knownAttackers.TryGetValue(objectId, out KnownAttacker known) && known.source == spawned) return known.name;
+            string name = ResolveAttackerName(spawned);
+            if (string.IsNullOrEmpty(name)) return null;
+            if (knownAttackers.Count >= maxKnownAttackers) knownAttackers.Clear();
+            knownAttackers[objectId] = new KnownAttacker { source = spawned, name = name };
+            return name;
+        }
+
+        static NetworkObject Spawned(ulong objectId)
+        {
+            NetworkManager network = NetworkManager.Singleton;
+            if (network == null || network.SpawnManager == null) return null;
+            return network.SpawnManager.SpawnedObjects.TryGetValue(objectId, out NetworkObject spawned) ? spawned : null;
+        }
+
+        static string ResolveAttackerName(NetworkObject spawned)
+        {
+            if (spawned == null) return null;
+            BossBase boss = spawned.GetComponent<BossBase>();
+            if (boss == null) boss = spawned.GetComponentInChildren<BossBase>();
+            if (boss != null) return string.IsNullOrEmpty(boss.displayName) ? null : boss.displayName;
+            Enemy enemy = spawned.GetComponent<Enemy>();
+            string name = enemy != null && !string.IsNullOrEmpty(enemy.displayName) ? enemy.displayName : null;
+            BossBase master = SummonerOf(spawned);
+            if (master == null || string.IsNullOrEmpty(master.displayName)) return name;
+            if (name == null || name == master.displayName) return master.displayName;
+            return name + " (" + master.displayName + ")";
+        }
+
+        static BossBase SummonerOf(NetworkObject spawned)
+        {
+            IReadOnlyList<BossBase> bosses = BossBase.all;
+            if (bosses == null) return null;
+            for (int i = 0; i < bosses.Count; i++)
+            {
+                BossBase boss = bosses[i];
+                if (boss != null && boss.OwnsSummon(spawned)) return boss;
+            }
+            return null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            syncedFrame = -1;
+            explodeDepth = 0;
+            visited.Clear();
+            knownAttackers.Clear();
+            pendingHeals.Clear();
+            applyDepth = 0;
+        }
+    }
+}

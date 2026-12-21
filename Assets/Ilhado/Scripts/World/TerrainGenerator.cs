@@ -1,0 +1,617 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ilhado
+{
+    [DefaultExecutionOrder(-150)]
+    public partial class TerrainGenerator : MonoBehaviour, IWorldHeights
+    {
+        const float obstacleCellSize = 8f;
+        const float waterPrefabSize = 1200f;
+        const float waterMargin = 2400f;
+        const float chunkSize = 60f;
+
+        static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
+
+        public Material terrainMaterial;
+        public Transform propsRoot;
+        public GameObject waterPrefab;
+        public Renderer water;
+        public GameObject plantedBushPrefab;
+        public float cellSize = 2.5f;
+        public int prewarmMapResolution = mapResolution;
+
+        readonly List<Obstacle> queryBuffer = new List<Obstacle>();
+        readonly Dictionary<int, ResourceNode> nodes = new Dictionary<int, ResourceNode>();
+        readonly List<ResourceNode> nodeList = new List<ResourceNode>();
+        readonly List<Vector2> clearings = new List<Vector2>();
+        public IReadOnlyList<Vector2> buildingSites => clearings;
+        readonly List<TerrainPatch> patches = new List<TerrainPatch>();
+        readonly List<RoadSegment> roads = new List<RoadSegment>();
+        readonly List<Object> ownedAssets = new List<Object>();
+        MaterialPropertyBlock waterBlock;
+        float waterShade = 1f;
+        TerrainShape terrainShape;
+        WorldNoise paintNoise;
+        float[] heights;
+        byte[] triangleSwatches;
+        byte[] paint;
+        byte[] paintOwner;
+        int cells;
+        int verts;
+        int chunkCount;
+        float step = 2.5f;
+        float origin = -160f;
+        float extent = 320f;
+        List<Obstacle>[] obstacleCells;
+        int obstacleGridSize;
+        float obstacleOrigin;
+        float maxObstacleRadius;
+        GameObject terrainObject;
+        Texture2D mapTexture;
+        int mapTextureResolution;
+        int mapTextureGeneration = -1;
+
+        public bool isGenerated { get; private set; }
+        public MapDefinition map { get; private set; }
+        public int seed { get; private set; }
+        public int generation { get; private set; }
+        public Biome biome { get; private set; }
+        public float seaLevel { get; private set; }
+        public float boundaryRadius { get; private set; } = 145f;
+        public float islandRadius { get; private set; } = 135f;
+        public float beachHeight { get; private set; } = 1.4f;
+        public float maxHeight { get; private set; } = 22f;
+        public int obstacleCount { get; private set; }
+        public long lastGenerationMilliseconds { get; private set; }
+        public float mapWorldSize => extent;
+        public TerrainShape shape => terrainShape;
+        public IReadOnlyList<ResourceNode> resourceNodes => nodeList;
+        public IReadOnlyList<RoadSegment> roadSegments => roads;
+
+        void Awake()
+        {
+            Game.terrain = this;
+            transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            transform.localScale = Vector3.one;
+            EnsureWater();
+        }
+
+        void OnDestroy()
+        {
+            if (Game.terrain == this) Game.terrain = null;
+            for (int i = 0; i < ownedAssets.Count; i++) DestroyAsset(ownedAssets[i]);
+            ownedAssets.Clear();
+            if (mapTexture != null) DestroyAsset(mapTexture);
+            mapTexture = null;
+        }
+
+        public void GenerateWorld(MapDefinition map, int seed)
+        {
+            if (map == null)
+            {
+                Debug.LogWarning("[Mundo] GenerateWorld chamado sem mapa.");
+                return;
+            }
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            ClearGenerated();
+            this.map = map;
+            this.seed = seed;
+            generation++;
+            biome = map.biome;
+            seaLevel = map.seaLevel;
+            islandRadius = Mathf.Max(20f, map.islandRadius);
+            boundaryRadius = Mathf.Max(islandRadius + 4f, map.boundaryRadius);
+            maxHeight = Mathf.Max(4f, map.maxHeight);
+            int worldSeed = WorldNoise.Combine(seed, WorldNoise.StableHash(map.id));
+            var shapeSettings = new TerrainShapeSettings { biome = map.biome, islandRadius = islandRadius, boundaryRadius = boundaryRadius, maxHeight = maxHeight, seaLevel = seaLevel };
+            terrainShape = new TerrainShape(shapeSettings, worldSeed);
+            beachHeight = terrainShape.beachHeight;
+            paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
+            ConfigureGrid(map.size);
+            BuildHeights(worldSeed);
+            PoiGenerator pois = ResolvePois();
+            if (pois != null)
+            {
+                try
+                {
+                    pois.Plan(map, seed, this);
+                }
+                catch (System.Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+            PlanClearings(worldSeed, pois);
+            ApplyPatches();
+            PlanCaves(worldSeed, pois);
+            BuildTerrain(worldSeed);
+            ResetObstacles();
+            BuildCaves();
+            try
+            {
+                Scatter(worldSeed, pois);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+            if (pois != null)
+            {
+                try
+                {
+                    pois.BuildStatic();
+                }
+                catch (System.Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+            EnsureWater();
+            ApplyWaterTint();
+            if (Application.isPlaying) Physics.SyncTransforms();
+            isGenerated = true;
+            if (prewarmMapResolution > 0 && Game.world != null && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) BuildMapTexture(prewarmMapResolution);
+            lastGenerationMilliseconds = watch.ElapsedMilliseconds;
+            Debug.Log($"[Mundo] {map.displayName} (semente {seed}) gerado em {lastGenerationMilliseconds} ms: {nodeList.Count} recursos, {obstacleCount} obstáculos, {terrainChunkCount} blocos de terreno, {terrainTriangleCount} triângulos, {caveLayouts.Count} cavernas ({caveTriangleCount} triângulos, {caveNodeCount} minérios, {caveCrateCount} caixas, {caveLightCount} luzes).");
+            GameEvents.RaiseWorldReady();
+        }
+
+        public float GetHeight(float x, float z)
+        {
+            if (heights == null) return seaLevel;
+            Locate(x, z, out int index, out float fx, out float fz);
+            float h00 = heights[index];
+            float h10 = heights[index + 1];
+            float h01 = heights[index + verts];
+            float h11 = heights[index + verts + 1];
+            if (fx >= fz) return h00 + fx * (h10 - h00) + fz * (h11 - h10);
+            return h00 + fz * (h01 - h00) + fx * (h11 - h01);
+        }
+
+        public Vector3 GetNormal(float x, float z)
+        {
+            if (heights == null) return Vector3.up;
+            Locate(x, z, out int index, out float fx, out float fz);
+            float h00 = heights[index];
+            float h10 = heights[index + 1];
+            float h01 = heights[index + verts];
+            float h11 = heights[index + verts + 1];
+            float riseX = fx >= fz ? h10 - h00 : h11 - h01;
+            float riseZ = fx >= fz ? h11 - h10 : h01 - h00;
+            return new Vector3(-riseX / step, 1f, -riseZ / step).normalized;
+        }
+
+        public bool IsLand(float x, float z) => GetHeight(x, z) > seaLevel + 0.25f;
+
+        public Vector3 ClampToBounds(Vector3 position)
+        {
+            float distanceSquared = position.x * position.x + position.z * position.z;
+            if (distanceSquared <= boundaryRadius * boundaryRadius) return position;
+            float factor = boundaryRadius / Mathf.Sqrt(distanceSquared);
+            position.x *= factor;
+            position.z *= factor;
+            return position;
+        }
+
+        public bool TrySpawnPoint(Vector3 around, float minDistance, float maxDistance, out Vector3 point)
+        {
+            point = around;
+            if (heights == null) return false;
+            float inner = Mathf.Max(0f, Mathf.Min(minDistance, maxDistance));
+            float outer = Mathf.Max(inner, Mathf.Max(minDistance, maxDistance));
+            float limit = Mathf.Max(1f, boundaryRadius - 4f);
+            float limitSquared = limit * limit;
+            float minimumUp = Mathf.Cos(38f * Mathf.Deg2Rad);
+            for (int attempt = 0; attempt < 40; attempt++)
+            {
+                float angle = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                float distance = Mathf.Sqrt(Mathf.Lerp(inner * inner, outer * outer, UnityEngine.Random.value));
+                float x = around.x + Mathf.Cos(angle) * distance;
+                float z = around.z + Mathf.Sin(angle) * distance;
+                if (x * x + z * z > limitSquared) continue;
+                if (!IsLand(x, z) || IsCaveFootprint(x, z)) continue;
+                if (GetNormal(x, z).y < minimumUp) continue;
+                QueryObstacles(new Vector3(x, 0f, z), 0.9f, queryBuffer);
+                if (queryBuffer.Count > 0) continue;
+                point = new Vector3(x, GetHeight(x, z), z);
+                queryBuffer.Clear();
+                return true;
+            }
+            queryBuffer.Clear();
+            return false;
+        }
+
+        public void QueryObstacles(Vector3 position, float radius, List<Obstacle> results)
+        {
+            if (results == null) return;
+            results.Clear();
+            if (obstacleCells == null) return;
+            radius = Mathf.Max(0f, radius);
+            float reach = radius + maxObstacleRadius;
+            int minX = ObstacleCell(position.x - reach);
+            int maxX = ObstacleCell(position.x + reach);
+            int minZ = ObstacleCell(position.z - reach);
+            int maxZ = ObstacleCell(position.z + reach);
+            for (int cz = minZ; cz <= maxZ; cz++)
+            {
+                for (int cx = minX; cx <= maxX; cx++)
+                {
+                    List<Obstacle> cell = obstacleCells[cz * obstacleGridSize + cx];
+                    if (cell == null) continue;
+                    for (int k = 0; k < cell.Count; k++)
+                    {
+                        Obstacle obstacle = cell[k];
+                        float dx = obstacle.position.x - position.x;
+                        float dz = obstacle.position.z - position.z;
+                        float limit = radius + obstacle.radius;
+                        if (dx * dx + dz * dz < limit * limit) results.Add(obstacle);
+                    }
+                }
+            }
+        }
+
+        public void AddObstacle(Vector3 position, float radius)
+        {
+            if (obstacleCells == null || radius <= 0f) return;
+            radius = Mathf.Min(radius, 4f);
+            int index = ObstacleCell(position.z) * obstacleGridSize + ObstacleCell(position.x);
+            if (obstacleCells[index] == null) obstacleCells[index] = new List<Obstacle>(4);
+            obstacleCells[index].Add(new Obstacle { position = position, radius = radius });
+            if (radius > maxObstacleRadius) maxObstacleRadius = radius;
+            obstacleCount++;
+        }
+
+        public void AddPatch(TerrainPatch patch) => patches.Add(patch);
+
+        public void AddRoad(RoadSegment road) => roads.Add(road);
+
+        public ResourceNode GetNode(int nodeId)
+        {
+            return nodes.TryGetValue(nodeId, out ResourceNode node) && node != null ? node : null;
+        }
+
+        public GroundStyle PaintAt(float x, float z)
+        {
+            if (paint == null) return GroundStyle.None;
+            if (IsCaveFootprint(x, z) || InCaveApproach(x, z)) return caveGround;
+            int i = Mathf.FloorToInt((x - origin) / step);
+            int j = Mathf.FloorToInt((z - origin) / step);
+            if (i < 0 || j < 0 || i >= cells || j >= cells) return GroundStyle.None;
+            return (GroundStyle)paint[j * cells + i];
+        }
+
+        public bool TrySwatchAt(float x, float z, out Swatch swatch)
+        {
+            swatch = Swatch.WaterDeep;
+            if (triangleSwatches == null) return false;
+            float gx = (x - origin) / step;
+            float gz = (z - origin) / step;
+            if (!(gx >= 0f) || !(gz >= 0f) || gx >= cells || gz >= cells) return false;
+            int i = (int)gx;
+            int j = (int)gz;
+            byte value = triangleSwatches[(j * cells + i) * 2 + (gx - i >= gz - j ? 0 : 1)];
+            if (value == byte.MaxValue) return false;
+            swatch = (Swatch)value;
+            return true;
+        }
+
+        public Texture2D BuildMapTexture(int resolution)
+        {
+            resolution = Mathf.Clamp(resolution, 64, 2048);
+            if (mapTexture != null && mapTextureGeneration == generation && mapTextureResolution == resolution) return mapTexture;
+            if (mapTexture != null) DestroyAsset(mapTexture);
+            mapTexture = WorldMapPainter.Paint(this, resolution);
+            mapTextureGeneration = generation;
+            mapTextureResolution = resolution;
+            return mapTexture;
+        }
+
+        public Vector2 WorldToMap01(Vector3 world) => new Vector2((world.x - origin) / extent, (world.z - origin) / extent);
+
+        public Vector3 Map01ToWorld(Vector2 map01)
+        {
+            float x = origin + map01.x * extent;
+            float z = origin + map01.y * extent;
+            return new Vector3(x, GetHeight(x, z), z);
+        }
+
+        void EnsureWater()
+        {
+            if (water != null || waterPrefab == null) return;
+            GameObject instance = Instantiate(waterPrefab, transform);
+            instance.name = waterPrefab.name;
+            water = instance.GetComponentInChildren<Renderer>();
+        }
+
+        public void ShadeWater(float shade)
+        {
+            waterShade = shade;
+            if (water == null || waterBlock == null || map == null || map.colors == null) return;
+            waterBlock.SetColor(baseColorId, map.colors.water * shade);
+            water.SetPropertyBlock(waterBlock);
+        }
+
+        void ApplyWaterTint()
+        {
+            if (water == null || map == null || map.colors == null) return;
+            if (waterBlock == null) waterBlock = new MaterialPropertyBlock();
+            water.GetPropertyBlock(waterBlock);
+            waterBlock.SetColor(baseColorId, map.colors.water * waterShade);
+            water.SetPropertyBlock(waterBlock);
+            Vector3 position = water.transform.position;
+            position.y = seaLevel;
+            water.transform.position = position;
+            float scale = Mathf.Max(1f, (extent + waterMargin * 2f) / waterPrefabSize);
+            water.transform.localScale = new Vector3(scale, 1f, scale);
+        }
+
+        PoiGenerator ResolvePois()
+        {
+            if (Game.pois != null) return Game.pois;
+            return GetComponent<PoiGenerator>();
+        }
+
+        void Locate(float x, float z, out int index, out float fx, out float fz)
+        {
+            float gx = (x - origin) / step;
+            float gz = (z - origin) / step;
+            if (!(gx > 0f)) gx = 0f;
+            if (!(gz > 0f)) gz = 0f;
+            if (gx > cells) gx = cells;
+            if (gz > cells) gz = cells;
+            int i = Mathf.Min((int)gx, cells - 1);
+            int j = Mathf.Min((int)gz, cells - 1);
+            fx = gx - i;
+            fz = gz - j;
+            index = j * verts + i;
+        }
+
+        void ClearGenerated()
+        {
+            isGenerated = false;
+            nodes.Clear();
+            nodeList.Clear();
+            patches.Clear();
+            roads.Clear();
+            buckets.Clear();
+            if (terrainObject != null) Discard(terrainObject);
+            terrainObject = null;
+            ClearCaves();
+            EnsurePropsRoot();
+            for (int i = propsRoot.childCount - 1; i >= 0; i--) Discard(propsRoot.GetChild(i).gameObject);
+            for (int i = 0; i < ownedAssets.Count; i++) DestroyAsset(ownedAssets[i]);
+            ownedAssets.Clear();
+            if (mapTexture != null) DestroyAsset(mapTexture);
+            mapTexture = null;
+            mapTextureGeneration = -1;
+            obstacleCells = null;
+            maxObstacleRadius = 0f;
+            obstacleCount = 0;
+        }
+
+        static void Discard(GameObject target)
+        {
+            if (target == null) return;
+            if (Application.isPlaying)
+            {
+                target.SetActive(false);
+                Destroy(target);
+            }
+            else
+            {
+                DestroyImmediate(target);
+            }
+        }
+
+        static void DestroyAsset(Object asset)
+        {
+            if (asset == null) return;
+            if (Application.isPlaying) Destroy(asset);
+            else DestroyImmediate(asset);
+        }
+
+        void EnsurePropsRoot()
+        {
+            if (propsRoot != null && propsRoot != transform) return;
+            Transform existing = transform.Find("Props");
+            if (existing == null)
+            {
+                existing = new GameObject("Props").transform;
+                existing.SetParent(transform, false);
+            }
+            propsRoot = existing;
+        }
+
+        void ConfigureGrid(float size)
+        {
+            extent = Mathf.Max(40f, size);
+            cells = Mathf.Max(8, Mathf.RoundToInt(extent / Mathf.Max(1f, cellSize)));
+            verts = cells + 1;
+            step = extent / cells;
+            origin = -extent * 0.5f;
+            heights = new float[verts * verts];
+            paint = new byte[cells * cells];
+            paintOwner = new byte[cells * cells];
+            triangleSwatches = new byte[cells * cells * 2];
+            chunkCount = Mathf.Max(1, Mathf.CeilToInt(extent / chunkSize));
+        }
+
+        void ApplyPatches()
+        {
+            for (int r = 0; r < roads.Count; r++)
+            {
+                if (!roads[r].street) RasterRoad(roads[r]);
+            }
+            for (int p = 0; p < patches.Count; p++)
+            {
+                TerrainPatch patch = patches[p];
+                if (patch.flatten) Flatten(patch);
+                if (patch.style != GroundStyle.None && patch.paintRadius > 0f) RasterPatch(patch, (byte)Mathf.Min(255, p + 1));
+            }
+            for (int r = 0; r < roads.Count; r++)
+            {
+                if (roads[r].street) RasterRoad(roads[r]);
+            }
+        }
+
+        void PlanClearings(int worldSeed, PoiGenerator pois)
+        {
+            clearings.Clear();
+            var rng = new System.Random(WorldNoise.Combine(worldSeed, 812));
+            for (int i = 0; i < 600 && clearings.Count < 16; i++)
+            {
+                float x = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
+                float z = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
+                var center = new Vector2(x, z);
+                if (center.magnitude > islandRadius * .81f || InClearing(center, 62) || terrainShape.InPond(x, z, 34)) continue;
+                float y = GetHeight(x, z);
+                if (y < seaLevel + 2f || (pois != null && pois.IsInsidePoi(new Vector3(x, y, z), 38))) continue;
+                bool dry = true;
+                for (int j = 0; j < 12; j++)
+                {
+                    float a = j * Mathf.PI / 6;
+                    float edge = GetHeight(x + Mathf.Sin(a) * 30, z + Mathf.Cos(a) * 30);
+                    if (edge < seaLevel + 1 || Mathf.Abs(edge - y) > 6) { dry = false; break; }
+                }
+                if (!dry) continue;
+                clearings.Add(center);
+                AddPatch(new TerrainPatch { center = center, height = y, flatRadius = 15, blend = 16, flatten = true });
+            }
+        }
+
+        bool InClearing(Vector2 point, float distance)
+        {
+            foreach (var center in clearings)
+                if ((center - point).sqrMagnitude < distance * distance) return true;
+            return false;
+        }
+
+        void Flatten(TerrainPatch patch)
+        {
+            float reach = patch.flatRadius + Mathf.Max(0.01f, patch.blend);
+            int minI = Mathf.Clamp(Mathf.FloorToInt((patch.center.x - reach - origin) / step), 0, verts - 1);
+            int maxI = Mathf.Clamp(Mathf.CeilToInt((patch.center.x + reach - origin) / step), 0, verts - 1);
+            int minJ = Mathf.Clamp(Mathf.FloorToInt((patch.center.y - reach - origin) / step), 0, verts - 1);
+            int maxJ = Mathf.Clamp(Mathf.CeilToInt((patch.center.y + reach - origin) / step), 0, verts - 1);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++)
+                {
+                    float dx = origin + i * step - patch.center.x;
+                    float dz = origin + j * step - patch.center.y;
+                    float distance = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (distance >= reach) continue;
+                    float weight = distance <= patch.flatRadius ? 1f : TerrainShape.SmoothStep01(1f - (distance - patch.flatRadius) / Mathf.Max(0.01f, patch.blend));
+                    int index = j * verts + i;
+                    heights[index] = Mathf.Lerp(heights[index], patch.height, weight);
+                }
+            }
+        }
+
+        void RasterPatch(TerrainPatch patch, byte owner)
+        {
+            float reach = patch.paintRadius * 1.15f;
+            int minI = Mathf.Clamp(Mathf.FloorToInt((patch.center.x - reach - origin) / step), 0, cells - 1);
+            int maxI = Mathf.Clamp(Mathf.FloorToInt((patch.center.x + reach - origin) / step), 0, cells - 1);
+            int minJ = Mathf.Clamp(Mathf.FloorToInt((patch.center.y - reach - origin) / step), 0, cells - 1);
+            int maxJ = Mathf.Clamp(Mathf.FloorToInt((patch.center.y + reach - origin) / step), 0, cells - 1);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++)
+                {
+                    float dx = origin + (i + 0.5f) * step - patch.center.x;
+                    float dz = origin + (j + 0.5f) * step - patch.center.y;
+                    float limit = patch.paintRadius * (0.88f + 0.24f * WorldNoise.Hash01(i, j, seed));
+                    if (dx * dx + dz * dz > limit * limit) continue;
+                    paint[j * cells + i] = (byte)patch.style;
+                    paintOwner[j * cells + i] = owner;
+                }
+            }
+        }
+
+        void RasterRoad(RoadSegment road)
+        {
+            float half = road.width * 0.5f + step * 0.25f;
+            float minX = Mathf.Min(road.start.x, road.end.x) - half - step;
+            float maxX = Mathf.Max(road.start.x, road.end.x) + half + step;
+            float minZ = Mathf.Min(road.start.y, road.end.y) - half - step;
+            float maxZ = Mathf.Max(road.start.y, road.end.y) + half + step;
+            int minI = Mathf.Clamp(Mathf.FloorToInt((minX - origin) / step), 0, cells - 1);
+            int maxI = Mathf.Clamp(Mathf.FloorToInt((maxX - origin) / step), 0, cells - 1);
+            int minJ = Mathf.Clamp(Mathf.FloorToInt((minZ - origin) / step), 0, cells - 1);
+            int maxJ = Mathf.Clamp(Mathf.FloorToInt((maxZ - origin) / step), 0, cells - 1);
+            Vector2 segment = road.end - road.start;
+            float lengthSquared = Mathf.Max(0.0001f, segment.sqrMagnitude);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++)
+                {
+                    var point = new Vector2(origin + (i + 0.5f) * step, origin + (j + 0.5f) * step);
+                    float t = Mathf.Clamp01(Vector2.Dot(point - road.start, segment) / lengthSquared);
+                    float limit = half + (WorldNoise.Hash01(i, j, seed + 17) - 0.5f) * 0.9f;
+                    if ((point - (road.start + segment * t)).sqrMagnitude > limit * limit) continue;
+                    int cell = j * cells + i;
+                    if (!road.street && paint[cell] != (byte)GroundStyle.None) continue;
+                    paint[cell] = (byte)GroundStyle.Road;
+                    paintOwner[cell] = 0;
+                }
+            }
+        }
+
+        Swatch StyleSwatch(GroundStyle style, int cell, float cx, float cz, float roll)
+        {
+            switch (style)
+            {
+                case GroundStyle.Road:
+                    if (biome == Biome.Tundra) return roll < 0.5f ? Swatch.Dirt : roll < 0.8f ? Swatch.SnowShadow : Swatch.TundraRock;
+                    if (biome == Biome.Desert) return roll < 0.55f ? Swatch.Clay : Swatch.DesertSandDark;
+                    return roll < 0.82f ? Swatch.Dirt : Swatch.SandWet;
+                case GroundStyle.Plaza:
+                    if (biome == Biome.Tundra) return roll < 0.5f ? Swatch.SnowShadow : roll < 0.8f ? Swatch.Dirt : Swatch.Snow;
+                    if (biome == Biome.Desert) return roll < 0.5f ? Swatch.DesertSandDark : roll < 0.8f ? Swatch.Clay : Swatch.DesertSand;
+                    return roll < 0.55f ? Swatch.Dirt : roll < 0.8f ? Swatch.GrassDark : Swatch.SandWet;
+                case GroundStyle.Concrete:
+                    {
+                        int i = cell % cells;
+                        int j = cell / cells;
+                        bool light = ((i + j) & 1) == 0;
+                        if (roll < 0.1f) light = !light;
+                        if (biome == Biome.Desert) return light ? Swatch.Sandstone : Swatch.SandstoneDark;
+                        return light ? Swatch.Concrete : Swatch.ConcreteDark;
+                    }
+                case GroundStyle.Camp:
+                    if (biome == Biome.Tundra) return roll < 0.4f ? Swatch.SnowShadow : roll < 0.7f ? Swatch.TundraRock : Swatch.Dirt;
+                    if (biome == Biome.Desert) return roll < 0.4f ? Swatch.Clay : roll < 0.8f ? Swatch.DesertSandDark : Swatch.SandstoneDark;
+                    return roll < 0.5f ? Swatch.Dirt : roll < 0.8f ? Swatch.GrassDark : Swatch.RockDark;
+                case GroundStyle.Arena:
+                    {
+                        int owner = paintOwner[cell] - 1;
+                        float distance = 0f;
+                        if (owner >= 0 && owner < patches.Count) distance = Vector2.Distance(patches[owner].center, new Vector2(cx, cz));
+                        bool even = ((int)(distance / 3.2f) & 1) == 0;
+                        if (biome == Biome.Tundra) return roll < 0.1f ? Swatch.Ice : even ? Swatch.StoneBlock : Swatch.SnowShadow;
+                        if (biome == Biome.Desert) return roll < 0.08f ? Swatch.Clay : even ? Swatch.Sandstone : Swatch.SandstoneDark;
+                        return roll < 0.1f ? Swatch.TreantMoss : even ? Swatch.StoneBlock : Swatch.StoneBlockDark;
+                    }
+                default:
+                    if (biome == Biome.Tundra) return roll < 0.6f ? Swatch.SnowShadow : roll < 0.8f ? Swatch.Dirt : Swatch.Snow;
+                    if (biome == Biome.Desert) return roll < 0.6f ? Swatch.DesertSandDark : Swatch.Clay;
+                    return roll < 0.45f ? Swatch.Dirt : roll < 0.8f ? Swatch.GrassDark : Swatch.GrassMid;
+            }
+        }
+
+        void ResetObstacles()
+        {
+            float reach = Mathf.Max(islandRadius, boundaryRadius) + obstacleCellSize;
+            obstacleOrigin = -reach;
+            obstacleGridSize = Mathf.Max(1, Mathf.CeilToInt(reach * 2f / obstacleCellSize));
+            obstacleCells = new List<Obstacle>[obstacleGridSize * obstacleGridSize];
+            maxObstacleRadius = 0f;
+            obstacleCount = 0;
+        }
+
+        int ObstacleCell(float value) => Mathf.Clamp(Mathf.FloorToInt((value - obstacleOrigin) / obstacleCellSize), 0, obstacleGridSize - 1);
+    }
+}

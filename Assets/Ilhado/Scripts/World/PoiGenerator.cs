@@ -1,0 +1,612 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ilhado
+{
+    [DefaultExecutionOrder(-150)]
+    public class PoiGenerator : MonoBehaviour
+    {
+        public GameObject lootCratePrefab;
+        public GameObject militaryCratePrefab;
+        public GameObject traderPrefab;
+        public Material material;
+        public Material glowMaterial;
+        public Material glassMaterial;
+        public GameObject campfirePrefab;
+        public GameObject lampPrefab;
+        public GameObject beaconPrefab;
+        public GameObject blinkPrefab;
+        public GameObject torchPrefab;
+        public float safeZoneRadius = 25f;
+        public float spawnCampDistance = 45f;
+        const float detailCull = 0.09f;
+        const float stainedAlpha = 0.5f;
+        static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
+
+        readonly List<PoiInfo> poiList = new List<PoiInfo>();
+        readonly List<PoiSite> sites = new List<PoiSite>();
+        readonly List<PoiCrateSpot> crates = new List<PoiCrateSpot>();
+        readonly List<PoiMapMark> marks = new List<PoiMapMark>();
+        readonly List<PoiLootRoom> loot = new List<PoiLootRoom>();
+        readonly List<PoiDoorway> openings = new List<PoiDoorway>();
+        readonly List<PoiLootTop> tops = new List<PoiLootTop>();
+        readonly List<Vector3> lootDoorList = new List<Vector3>();
+        readonly List<PoiCrateSpot> thinned = new List<PoiCrateSpot>();
+        readonly List<PoiDoorLeaf> doorLeaves = new List<PoiDoorLeaf>();
+        readonly List<PoiDoorLeaf> leafScratch = new List<PoiDoorLeaf>(2);
+        readonly List<WorldDoor> doors = new List<WorldDoor>();
+        readonly Dictionary<Vector4, Mesh> doorMeshes = new Dictionary<Vector4, Mesh>();
+        readonly List<Vector3> spawnCandidates = new List<Vector3>();
+        readonly List<GameObject> staticObjects = new List<GameObject>();
+        readonly List<Object> ownedMeshes = new List<Object>();
+        readonly List<NetworkObject> spawnedContent = new List<NetworkObject>();
+        readonly List<EnemyCamp> camps = new List<EnemyCamp>();
+        readonly List<Obstacle> obstacleBuffer = new List<Obstacle>();
+        readonly List<PoiRecord> records = new List<PoiRecord>();
+        readonly PoiBuild build = new PoiBuild();
+        readonly PoiPlanner planner = new PoiPlanner();
+        MapDefinition map;
+        TerrainGenerator terrain;
+        bool contentSpawned;
+        bool hasTraderSpot;
+        Vector3 traderSpot;
+        float traderYaw;
+
+        public IReadOnlyList<PoiInfo> pois => poiList;
+        public IReadOnlyList<PoiSite> siteList => sites;
+        public IReadOnlyList<PoiCrateSpot> crateSpots => crates;
+        public IReadOnlyList<PoiMapMark> mapMarks => marks;
+        public IReadOnlyList<PoiLootRoom> lootRooms => loot;
+        public IReadOnlyList<PoiDoorway> doorways => openings;
+        public IReadOnlyList<PoiLootTop> lootTops => tops;
+        public IReadOnlyList<Vector3> lootDoors => lootDoorList;
+        public IReadOnlyList<PoiCrateSpot> removedCrates => thinned;
+        public IReadOnlyList<PoiDoorLeaf> leaves => doorLeaves;
+        public IReadOnlyList<Vector3> spawnPoints => spawnCandidates;
+        public MapDefinition plannedMap => map;
+        public IReadOnlyList<PoiRecord> buildRecords => records;
+
+        public Vector3 bossArena
+        {
+            get
+            {
+                if (TryFind(PoiKind.BossArena, out PoiInfo arena)) return arena.position;
+                float ground = terrain != null ? terrain.GetHeight(0f, 0f) : 0f;
+                return new Vector3(0f, ground, 0f);
+            }
+        }
+
+        void Awake()
+        {
+            Game.pois = this;
+            transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            transform.localScale = Vector3.one;
+        }
+
+        void OnEnable()
+        {
+            GameEvents.sessionEnded += OnSessionEnded;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.sessionEnded -= OnSessionEnded;
+        }
+
+        void OnDestroy()
+        {
+            if (Game.pois == this) Game.pois = null;
+            for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
+            ownedMeshes.Clear();
+        }
+
+        public void Plan(MapDefinition map, int seed, TerrainGenerator terrain)
+        {
+            ClearAll();
+            this.map = map;
+            this.terrain = terrain;
+            if (map == null || terrain == null || map.pois == null) return;
+            var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0 };
+            planner.Plan(map.pois, settings, terrain);
+            for (int i = 0; i < planner.warnings.Count; i++) Debug.LogWarning("[Mundo] " + planner.warnings[i] + " em " + map.id + ".");
+            for (int i = 0; i < planner.sites.Count; i++)
+            {
+                sites.Add(planner.sites[i]);
+                poiList.Add(planner.sites[i].info);
+            }
+            for (int i = 0; i < planner.roads.Count; i++) terrain.AddRoad(planner.roads[i]);
+            for (int i = 0; i < planner.patches.Count; i++) terrain.AddPatch(planner.patches[i]);
+        }
+
+        public void BuildStatic()
+        {
+            if (map == null || terrain == null) return;
+            for (int i = 0; i < sites.Count; i++)
+            {
+                PoiSite site = sites[i];
+                var poiRoot = new GameObject(site.info.name);
+                poiRoot.layer = Layers.world;
+                poiRoot.transform.SetParent(transform, false);
+                staticObjects.Add(poiRoot);
+                build.Begin(this, terrain, i, map.biome, site.seed, poiRoot.transform);
+                build.site = site;
+                PoiRecord record = PoiBuild.recordAll ? new PoiRecord { poiIndex = i, name = site.info.name, kind = site.info.kind } : null;
+                build.record = record;
+                try
+                {
+                    PoiLayouts.Build(build, site, this);
+                    PoiLoot.Outdoor(build, site, this);
+                }
+                catch (System.Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+                Mesh opaque = FinishMesh(poiRoot.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Malha", true);
+                Mesh lit = FinishMesh(poiRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+                FinishGlass(poiRoot.transform);
+                FinishDoors(poiRoot.transform);
+                for (int d = 0; d < build.details.Count; d++) FinishDetail(poiRoot.transform, build.details[d], material != null ? material : terrain.terrainMaterial);
+                if (record == null) continue;
+                record.opaque = opaque;
+                record.glow = lit;
+                records.Add(record);
+            }
+            PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
+            BuildSpawnCandidates();
+        }
+
+        public PoiRecord BuildExtra(string name, Vector3 position, int seed, System.Action<PoiBuild> layout)
+        {
+            if (terrain == null || layout == null) return null;
+            var extraRoot = new GameObject(name);
+            extraRoot.layer = Layers.world;
+            extraRoot.transform.SetParent(transform, false);
+            staticObjects.Add(extraRoot);
+            build.Begin(this, terrain, -1, terrain.biome, seed, extraRoot.transform);
+            var record = new PoiRecord { poiIndex = -1, name = name, kind = PoiKind.Landmark };
+            build.record = PoiBuild.recordAll ? record : null;
+            build.Frame(position, 0f);
+            try
+            {
+                layout(build);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+            record.opaque = FinishMesh(extraRoot.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Malha", true);
+            record.glow = FinishMesh(extraRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+            FinishGlass(extraRoot.transform);
+            FinishDoors(extraRoot.transform);
+            if (PoiBuild.recordAll) records.Add(record);
+            Physics.SyncTransforms();
+            return record;
+        }
+
+        public void SpawnServerContent()
+        {
+            if (!Game.isServer || map == null || terrain == null) return;
+            if (contentSpawned) DespawnServerContent();
+            contentSpawned = true;
+            for (int i = 0; i < crates.Count; i++) SpawnCrate(crates[i]);
+            if (hasTraderSpot) SpawnTrader();
+            for (int i = 0; i < sites.Count; i++)
+            {
+                PoiSite site = sites[i];
+                if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
+                else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
+            }
+        }
+
+        public PoiInfo Nearest(Vector3 position)
+        {
+            var best = new PoiInfo { index = -1, name = string.Empty, position = position };
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < poiList.Count; i++)
+            {
+                float distance = FlatDistanceSquared(poiList[i].position, position);
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                best = poiList[i];
+            }
+            return best;
+        }
+
+        public bool TryFind(PoiKind kind, out PoiInfo poi)
+        {
+            for (int i = 0; i < poiList.Count; i++)
+            {
+                if (poiList[i].kind != kind) continue;
+                poi = poiList[i];
+                return true;
+            }
+            poi = new PoiInfo { index = -1, name = string.Empty };
+            return false;
+        }
+
+        public bool IsSafeZone(Vector3 position)
+        {
+            if (!TryFind(PoiKind.Trader, out PoiInfo trader)) return false;
+            return FlatDistanceSquared(trader.position, position) <= safeZoneRadius * safeZoneRadius;
+        }
+
+        public bool IsInsidePoi(Vector3 position, float margin)
+        {
+            for (int i = 0; i < poiList.Count; i++)
+            {
+                float limit = poiList[i].radius + margin;
+                if (FlatDistanceSquared(poiList[i].position, position) < limit * limit) return true;
+            }
+            return false;
+        }
+
+        public Vector3 RandomSpawnPoint()
+        {
+            if (terrain != null && spawnCandidates.Count > 0)
+            {
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    Vector3 candidate = spawnCandidates[UnityEngine.Random.Range(0, spawnCandidates.Count)];
+                    float x = candidate.x + UnityEngine.Random.Range(-1.5f, 1.5f);
+                    float z = candidate.z + UnityEngine.Random.Range(-1.5f, 1.5f);
+                    if (!terrain.IsLand(x, z)) continue;
+                    terrain.QueryObstacles(new Vector3(x, 0f, z), 0.7f, obstacleBuffer);
+                    bool blocked = obstacleBuffer.Count > 0;
+                    obstacleBuffer.Clear();
+                    if (blocked) continue;
+                    return new Vector3(x, terrain.GetHeight(x, z) + 0.1f, z);
+                }
+                return spawnCandidates[UnityEngine.Random.Range(0, spawnCandidates.Count)] + Vector3.up * 0.1f;
+            }
+            if (terrain != null && terrain.TrySpawnPoint(Vector3.zero, 0f, terrain.islandRadius * 0.7f, out Vector3 point)) return point + Vector3.up * 0.1f;
+            float ground = terrain != null ? terrain.GetHeight(0f, 0f) : 0f;
+            return new Vector3(0f, ground + 1f, 0f);
+        }
+
+        public void AddCrateSpot(int poiIndex, Vector3 position, float yaw, bool military) => AddCrateSpot(poiIndex, position, yaw, military, null);
+
+        public void AddCrateSpot(int poiIndex, Vector3 position, float yaw, bool military, string table)
+        {
+            crates.Add(new PoiCrateSpot { poiIndex = poiIndex, position = position, yaw = yaw, military = military, table = table });
+        }
+
+        public void AddMark(PoiMapMark mark) => marks.Add(mark);
+
+        public void AddLootRoom(PoiLootRoom room) => loot.Add(room);
+
+        public void AddLootTop(PoiLootTop top) => tops.Add(top);
+
+        public void AddLootDoor(Vector3 position) => lootDoorList.Add(position);
+
+        public int AddDoorway(PoiDoorway doorway)
+        {
+            doorway.id = openings.Count;
+            openings.Add(doorway);
+            return doorway.id;
+        }
+
+        public void AddDoorLeaf(PoiDoorLeaf leaf) => doorLeaves.Add(leaf);
+
+        public WorldDoor DoorAt(int doorwayId) => doorwayId >= 0 && doorwayId < doors.Count ? doors[doorwayId] : null;
+
+        public void SetTraderSpot(Vector3 position, float yaw)
+        {
+            hasTraderSpot = true;
+            traderSpot = position;
+            traderYaw = yaw;
+        }
+
+        void BuildSpawnCandidates()
+        {
+            spawnCandidates.Clear();
+            float sea = terrain.seaLevel;
+            float minimumUp = Mathf.Cos(30f * Mathf.Deg2Rad);
+            TerrainShape shape = terrain.shape;
+            const int rays = 180;
+            for (int k = 0; k < rays; k++)
+            {
+                float angle = k * Mathf.PI * 2f / rays;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                for (float distance = terrain.boundaryRadius; distance > 12f; distance -= 1.5f)
+                {
+                    float x = direction.x * distance;
+                    float z = direction.y * distance;
+                    if (terrain.GetHeight(x, z) <= sea + 0.45f) continue;
+                    float inX = x - direction.x * 2.5f;
+                    float inZ = z - direction.y * 2.5f;
+                    var candidate = new Vector3(inX, terrain.GetHeight(inX, inZ), inZ);
+                    if (SpawnValid(candidate, minimumUp, shape)) spawnCandidates.Add(candidate);
+                    break;
+                }
+            }
+        }
+
+        bool SpawnValid(Vector3 candidate, float minimumUp, TerrainShape shape)
+        {
+            if (!terrain.IsLand(candidate.x, candidate.z)) return false;
+            if (terrain.GetNormal(candidate.x, candidate.z).y < minimumUp) return false;
+            if (shape != null && shape.pondCount > 0 && shape.InPond(candidate.x, candidate.z, 1f)) return false;
+            if (IsInsidePoi(candidate, 3f)) return false;
+            for (int i = 0; i < poiList.Count; i++)
+            {
+                if (!PoiPlanner.Hostile(poiList[i].kind)) continue;
+                float limit = spawnCampDistance + poiList[i].radius * 0.5f;
+                if (FlatDistanceSquared(poiList[i].position, candidate) < limit * limit) return false;
+            }
+            terrain.QueryObstacles(candidate, 0.8f, obstacleBuffer);
+            bool blocked = obstacleBuffer.Count > 0;
+            obstacleBuffer.Clear();
+            return !blocked;
+        }
+
+        public string CrateTableId(PoiCrateSpot spot)
+        {
+            if (!string.IsNullOrEmpty(spot.table)) return map.id + "_" + spot.table;
+            PoiKind kind = sites[spot.poiIndex].info.kind;
+            string general = map.LootTableFor(kind);
+            if (spot.military || kind == PoiKind.Military || kind == PoiKind.BossArena || PoiLoot.IsCave(spot, sites)) return general;
+            string theme = CrateTheme(PoiLootSpots.CrateTag(this, spot, out _), kind);
+            if (theme == null || Game.data == null) return general;
+            string themed = map.id + "_" + theme;
+            return Game.data.FindLoot(themed) != null ? themed : general;
+        }
+
+        public static string CrateTheme(LootTag tag, PoiKind kind)
+        {
+            switch (tag)
+            {
+                case LootTag.Pharmacy:
+                case LootTag.Bathroom: return "crate_pharmacy";
+                case LootTag.Market:
+                case LootTag.Kitchen:
+                case LootTag.Bar: return "crate_market";
+                case LootTag.Clothing: return "crate_clothing";
+                case LootTag.Police: return "crate_police";
+                case LootTag.Tools:
+                case LootTag.Garage: return kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Outpost ? "crate_tools" : null;
+                default: return null;
+            }
+        }
+
+        public List<CrateSave> CaptureCrates()
+        {
+            if (!contentSpawned) return null;
+            var result = new List<CrateSave>();
+            for (int i = 0; i < spawnedContent.Count; i++)
+            {
+                if (spawnedContent[i] == null || !spawnedContent[i].TryGetComponent(out LootCrate crate)) continue;
+                CrateSave save = crate.ServerCaptureCrate();
+                if (save != null) result.Add(save);
+            }
+            return result;
+        }
+
+        public void RestoreCrates(List<CrateSave> saved)
+        {
+            const float reach = 0.25f;
+            for (int i = 0; i < spawnedContent.Count; i++)
+            {
+                if (spawnedContent[i] == null || !spawnedContent[i].TryGetComponent(out LootCrate crate)) continue;
+                CrateSave match = saved.Find(save => (save.position - crate.transform.position).sqrMagnitude < reach * reach);
+                if (match != null) crate.ServerRestoreCrate(match);
+            }
+        }
+
+        void SpawnCrate(PoiCrateSpot spot)
+        {
+            if (spot.poiIndex < 0 || spot.poiIndex >= sites.Count) return;
+            PoiSite site = sites[spot.poiIndex];
+            bool military = spot.military || site.info.kind == PoiKind.Military;
+            GameObject prefab = military && militaryCratePrefab != null ? militaryCratePrefab : lootCratePrefab;
+            if (prefab == null) return;
+            GameObject instance = Instantiate(prefab, spot.position, Quaternion.Euler(0f, spot.yaw, 0f));
+            AlignBottom(instance, spot.position.y);
+            var crate = instance.GetComponent<LootCrate>();
+            if (crate != null) crate.lootTableId = CrateTableId(spot);
+            SpawnNetwork(instance);
+        }
+
+        void SpawnTrader()
+        {
+            if (traderPrefab == null) return;
+            GameObject instance = Instantiate(traderPrefab, traderSpot, Quaternion.Euler(0f, traderYaw, 0f));
+            AlignBottom(instance, traderSpot.y);
+            var trader = instance.GetComponent<Trader>();
+            if (trader != null) trader.shopId = map.shopId;
+            SpawnNetwork(instance);
+        }
+
+        void SpawnNetwork(GameObject instance)
+        {
+            var networkObject = instance.GetComponent<NetworkObject>();
+            if (networkObject == null)
+            {
+                Debug.LogWarning($"[Mundo] Prefab sem NetworkObject: {instance.name}");
+                Destroy(instance);
+                return;
+            }
+            networkObject.Spawn(true);
+            spawnedContent.Add(networkObject);
+        }
+
+        void CreateCamp(Vector3 center, float radius, string[] enemies, int count)
+        {
+            if (enemies == null || enemies.Length == 0 || count <= 0) return;
+            EnemyCamp camp = EnemyCamp.Create(center, radius, enemies, count);
+            if (camp != null) camps.Add(camp);
+        }
+
+        string[] CampEnemies(PoiSite site)
+        {
+            string[] pool = map.campEnemies;
+            if (pool == null || pool.Length == 0) return pool;
+            string main = pool[site.theme % pool.Length];
+            string second = pool[(site.theme + 1) % pool.Length];
+            return site.theme == 2 ? new[] { main, second, second } : new[] { main, main, second };
+        }
+
+        void DespawnServerContent()
+        {
+            for (int i = 0; i < spawnedContent.Count; i++)
+            {
+                NetworkObject networkObject = spawnedContent[i];
+                if (networkObject != null && networkObject.IsSpawned && Game.isServer) networkObject.Despawn(true);
+            }
+            spawnedContent.Clear();
+            for (int i = 0; i < camps.Count; i++) DestroyCamp(camps[i]);
+            camps.Clear();
+            contentSpawned = false;
+        }
+
+        static void DestroyCamp(EnemyCamp camp)
+        {
+            if (camp == null) return;
+            GameObject owner = camp.gameObject;
+            bool alone = owner.GetComponents<Component>().Length <= 2 && owner.transform.childCount == 0;
+            if (alone) Destroy(owner);
+            else Destroy(camp);
+        }
+
+        void OnSessionEnded()
+        {
+            spawnedContent.Clear();
+            for (int i = 0; i < camps.Count; i++) DestroyCamp(camps[i]);
+            camps.Clear();
+            contentSpawned = false;
+        }
+
+        void ClearAll()
+        {
+            DespawnServerContent();
+            for (int i = 0; i < staticObjects.Count; i++) Discard(staticObjects[i]);
+            staticObjects.Clear();
+            for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
+            ownedMeshes.Clear();
+            poiList.Clear();
+            sites.Clear();
+            crates.Clear();
+            marks.Clear();
+            loot.Clear();
+            tops.Clear();
+            lootDoorList.Clear();
+            thinned.Clear();
+            openings.Clear();
+            doorLeaves.Clear();
+            doors.Clear();
+            doorMeshes.Clear();
+            spawnCandidates.Clear();
+            records.Clear();
+            hasTraderSpot = false;
+        }
+
+        Mesh FinishMesh(Transform parent, MeshKit kit, Material meshMaterial, string meshName, bool shadows)
+        {
+            if (kit.vertexCount == 0) return null;
+            Mesh mesh = kit.ToMesh(meshName);
+            ownedMeshes.Add(mesh);
+            var meshObject = new GameObject(meshName);
+            meshObject.layer = Layers.world;
+            meshObject.transform.SetParent(parent, false);
+            meshObject.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var meshRenderer = meshObject.AddComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = meshMaterial;
+            meshRenderer.shadowCastingMode = shadows ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = true;
+            return mesh;
+        }
+
+        void FinishGlass(Transform parent)
+        {
+            Material pane = glassMaterial != null ? glassMaterial : material;
+            FinishMesh(parent, build.panes, pane, "Vidro", false);
+            Mesh mesh = FinishMesh(parent, build.stained, pane, "Vitral", false);
+            if (mesh == null) return;
+            var block = new MaterialPropertyBlock();
+            block.SetColor(baseColorId, new Color(1f, 1f, 1f, stainedAlpha));
+            parent.GetChild(parent.childCount - 1).GetComponent<MeshRenderer>().SetPropertyBlock(block);
+        }
+
+        void FinishDoors(Transform parent)
+        {
+            for (int id = doors.Count; id < openings.Count; id++)
+            {
+                leafScratch.Clear();
+                for (int i = 0; i < doorLeaves.Count; i++)
+                {
+                    if (doorLeaves[i].doorway == id) leafScratch.Add(doorLeaves[i]);
+                }
+                doors.Add(leafScratch.Count > 0 ? PoiDoors.Build(openings[id], leafScratch, parent, material != null ? material : terrain.terrainMaterial, doorMeshes, ownedMeshes) : null);
+            }
+        }
+
+        void FinishDetail(Transform parent, PoiBuild.Detail detail, Material meshMaterial)
+        {
+            Mesh mesh = detail.kit.ToMesh("Interior");
+            ownedMeshes.Add(mesh);
+            var holder = new GameObject("Interior");
+            holder.layer = Layers.world;
+            holder.transform.SetParent(parent, false);
+            holder.transform.SetPositionAndRotation(detail.center, Quaternion.identity);
+            var meshObject = new GameObject("Moveis");
+            meshObject.layer = Layers.world;
+            meshObject.transform.SetParent(holder.transform, false);
+            meshObject.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var meshRenderer = meshObject.AddComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = meshMaterial;
+            meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = true;
+            var group = holder.AddComponent<LODGroup>();
+            group.localReferencePoint = Vector3.zero;
+            group.size = detail.size;
+            group.SetLODs(new[] { new LOD(detailCull, new Renderer[] { meshRenderer }) });
+        }
+
+        static void AlignBottom(GameObject instance, float floor)
+        {
+            Renderer[] renderers = instance.GetComponentsInChildren<Renderer>();
+            bool any = false;
+            float bottom = float.MaxValue;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] is ParticleSystemRenderer) continue;
+                bottom = Mathf.Min(bottom, renderers[i].bounds.min.y);
+                any = true;
+            }
+            if (!any) return;
+            float delta = floor - bottom + 0.01f;
+            if (Mathf.Abs(delta) < 1.5f) instance.transform.position += Vector3.up * delta;
+        }
+
+        static float FlatDistanceSquared(Vector3 a, Vector3 b)
+        {
+            float dx = a.x - b.x;
+            float dz = a.z - b.z;
+            return dx * dx + dz * dz;
+        }
+
+        static void Discard(GameObject target)
+        {
+            if (target == null) return;
+            if (Application.isPlaying)
+            {
+                target.SetActive(false);
+                Destroy(target);
+            }
+            else
+            {
+                DestroyImmediate(target);
+            }
+        }
+
+        static void DestroyAsset(Object asset)
+        {
+            if (asset == null) return;
+            if (Application.isPlaying) Destroy(asset);
+            else DestroyImmediate(asset);
+        }
+    }
+}

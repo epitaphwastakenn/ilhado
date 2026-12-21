@@ -1,0 +1,194 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    public static class PoiMilitary
+    {
+        public const float half = 26f;
+        const float height = 3.2f;
+
+        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        {
+            PoiLayouts.Home(b, site);
+            bool desert = b.biome == Biome.Desert;
+            bool tundra = b.biome == Biome.Tundra;
+            Swatch wall = desert ? Swatch.Sandstone : Swatch.Concrete;
+            Swatch top = desert ? Swatch.SandstoneDark : Swatch.ConcreteDark;
+            Swatch wood = desert ? Swatch.WoodDark : tundra ? Swatch.MetalPlateDark : Swatch.WoodDark;
+            Swatch roof = desert ? Swatch.ClothKhaki : tundra ? Swatch.MetalPlateDark : Swatch.ClothOlive;
+            Swatch cloth = desert ? Swatch.ClothKhaki : tundra ? Swatch.ClothWhite : Swatch.ClothOlive;
+            using (b.Group("Muralha", PartRole.Structure))
+            {
+                PoiStructures.PerimeterWall(b, new Vector3(-half, 0f, half), new Vector3(-4.05f, 0f, half), height, wall, top, desert);
+                PoiStructures.PerimeterWall(b, new Vector3(4.05f, 0f, half), new Vector3(half, 0f, half), height, wall, top, desert);
+                PoiStructures.PerimeterWall(b, new Vector3(-half, 0f, -half), new Vector3(half, 0f, -half), height, wall, top, desert);
+                PoiStructures.PerimeterWall(b, new Vector3(-half, 0f, -half), new Vector3(-half, 0f, half), height, wall, top, desert);
+                PoiStructures.PerimeterWall(b, new Vector3(half, 0f, -half), new Vector3(half, 0f, half), height, wall, top, desert);
+                Gate(b, wall, top);
+            }
+            b.Mark(new Vector3(0f, 0f, half), half * 2f, 0.9f, top);
+            b.Mark(new Vector3(0f, 0f, -half), half * 2f, 0.9f, top);
+            b.Mark(new Vector3(-half, 0f, 0f), 0.9f, half * 2f, top);
+            b.Mark(new Vector3(half, 0f, 0f), 0.9f, half * 2f, top);
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float sx = corner % 2 == 0 ? -1f : 1f;
+                float sz = corner < 2 ? 1f : -1f;
+                var tower = new Vector3(sx * (half - 2.4f), 0f, sz * (half - 2.4f));
+                float stair = sx < 0 ? 0f : 180f;
+                PoiStructures.MilitaryTower(b, tower, 0f, wood, roof, corner == 0 || corner == 3, stair);
+                b.Reserve(tower + new Vector3(-sx * 4.2f, 0f, sx * 0.84f), new Vector2(2.8f, 0.7f), 0f);
+                b.Reserve(tower, new Vector2(1.9f, 1.9f), 0f);
+            }
+            var headquarters = new BuildingSpec { kind = BuildingKind.Office, width = 11f, depth = 8.4f, crates = 3, military = true };
+            headquarters.style = PoiStyles.Civic(b, desert ? Swatch.Sandstone : tundra ? Swatch.PlasterCream : Swatch.PlasterWhite, desert ? Swatch.SandstoneDark : Swatch.ClothNavy, desert ? Swatch.SandstoneDark : Swatch.RoofSlate);
+            if (desert)
+            {
+                headquarters.style.finish = WallFinish.Adobe;
+                headquarters.style.roofKind = RoofKind.Flat;
+            }
+            headquarters.style.snow = tundra;
+            PoiLayouts.Place(b, site, new Vector3(0f, 0f, -17f), 0f, headquarters);
+            var bunker = new BuildingSpec { kind = BuildingKind.Bunker, width = 8.4f, depth = 6.6f, crates = 2, military = true };
+            bunker.style = PoiStyles.Civic(b, desert ? Swatch.SandstoneDark : Swatch.Concrete, Swatch.MetalDark, Swatch.ConcreteDark);
+            bunker.style.finish = WallFinish.Concrete;
+            bunker.style.roofKind = RoofKind.Flat;
+            bunker.style.vigas = false;
+            bunker.style.floor = Swatch.ConcreteDark;
+            bunker.style.floorAlt = Swatch.Concrete;
+            bunker.style.inner = Swatch.Concrete;
+            bunker.style.foundation = Swatch.ConcreteDark;
+            PoiLayouts.Place(b, site, new Vector3(-15.4f, 0f, -15.6f), 0f, bunker);
+            b.Reserve(new Vector3(-15.4f, 0f, -15.6f), new Vector2(6.4f, 5.4f), 0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var barracks = new BuildingSpec { kind = BuildingKind.Barracks, width = 12f, depth = 6.8f, crates = 2, military = true };
+                barracks.style = PoiStyles.Civic(b, desert ? Swatch.Sandstone : tundra ? Swatch.TimberRed : Swatch.MetalPlate, Swatch.White, desert ? Swatch.SandstoneDark : Swatch.MetalPlateDark);
+                barracks.style.finish = desert ? WallFinish.Adobe : tundra ? WallFinish.Siding : WallFinish.Metal;
+                barracks.style.roofKind = desert ? RoofKind.Flat : RoofKind.Gable;
+                barracks.style.pitch = 24f;
+                barracks.style.snow = tundra;
+                barracks.style.floor = Swatch.PlankDark;
+                barracks.style.floorAlt = Swatch.WoodDark;
+                PoiLayouts.Place(b, site, new Vector3(side * 16.4f, 0f, 0.6f), side < 0 ? 90f : -90f, barracks);
+            }
+            var garage = new BuildingSpec { kind = BuildingKind.Warehouse, width = 12.4f, depth = 9.6f, crates = 2, military = true };
+            garage.style = PoiStyles.Civic(b, desert ? Swatch.SandstoneDark : Swatch.Concrete, Swatch.MetalPlateDark, desert ? Swatch.Sandstone : Swatch.MetalPlateDark);
+            garage.style.finish = desert ? WallFinish.Adobe : WallFinish.Concrete;
+            garage.style.roofAlt = garage.style.roof;
+            garage.style.roofKind = desert ? RoofKind.Flat : RoofKind.Gable;
+            garage.style.snow = tundra;
+            garage.style.floor = Swatch.Concrete;
+            garage.style.floorAlt = Swatch.ConcreteDark;
+            PoiLayouts.Place(b, site, new Vector3(14.4f, 0f, -15.6f), 0f, garage);
+            PoiLayouts.Home(b, site);
+            PoiStructures.Helipad(b, new Vector3(-13.4f, 0f, 13.8f), 0f, 9f);
+            b.Reserve(new Vector3(-13.4f, 0f, 13.8f), new Vector2(4.8f, 4.8f), 0f);
+            for (int k = 0; k < 2; k++)
+            {
+                var truck = new Vector3(10.2f + k * 4.2f, 0f, 13.2f);
+                if (b.TryReserve(truck, new Vector2(1.3f, 3.4f), 0f, 0.3f)) PoiVehicles.Truck(b, truck, k == 0 ? 0f : 180f, cloth, true);
+            }
+            b.Crate(PoiLayouts.Local(b, 17.6f, 9.4f), 90f, true);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                PoiProps.Sandbags(b, new Vector3(side * 6.2f, 0f, half - 2.4f), new Vector3(side * 6.2f, 0f, half - 6.4f), 3, cloth);
+                b.Reserve(new Vector3(side * 6.2f, 0f, half - 4.4f), new Vector2(0.4f, 2.1f), 0f);
+                PoiProps.LampPost(b, new Vector3(side * 5.2f, 0f, half - 8.6f), side * -90f, owner.lampPrefab);
+                b.ReserveRound(new Vector3(side * 5.2f, 0f, half - 8.6f), 0.5f);
+            }
+            PoiProps.Flag(b, new Vector3(0f, 0f, 2f), 9f, desert ? Swatch.ClothGreen : tundra ? Swatch.ClothRed : Swatch.ClothBlue);
+            b.ReserveRound(new Vector3(0f, 0f, 2f), 0.6f);
+            for (int k = 0; k < 6; k++)
+            {
+                float a0 = (k * 60f) * Mathf.Deg2Rad;
+                float a1 = (k * 60f + 45f) * Mathf.Deg2Rad;
+                if (k == 1) continue;
+                PoiProps.Sandbags(b, new Vector3(Mathf.Sin(a0), 0f, Mathf.Cos(a0)) * 3.2f + new Vector3(0f, 0f, 2f), new Vector3(Mathf.Sin(a1), 0f, Mathf.Cos(a1)) * 3.2f + new Vector3(0f, 0f, 2f), 2, cloth);
+            }
+            b.ReserveRound(new Vector3(0f, 0f, 2f), 3.6f);
+            Vector3 generator = new Vector3(-6.8f, 0f, -11.4f);
+            if (b.TryReserve(generator, new Vector2(1.2f, 0.8f), 90f, 0.3f)) PoiStructures.Generator(b, generator, 90f);
+            Vector3 barrels = new Vector3(21.6f, 0f, -8.4f);
+            if (b.TryReserve(barrels, new Vector2(1.2f, 1.2f), 0f, 0.3f)) PoiProps.Barrels(b, barrels, 4);
+            Vector3 stack = new Vector3(-21.4f, 0f, -8.6f);
+            if (b.TryReserve(stack, new Vector2(1.1f, 0.6f), 90f, 0.3f)) PoiProps.CrateStack(b, stack, 90f, cloth, 2);
+            Vector3 tank = new Vector3(-21.4f, 0f, 9.2f);
+            if (b.TryReserve(tank, new Vector2(0.9f, 2.1f), 0f, 0.3f)) PoiStructures.FuelTank(b, tank, 0f, cloth);
+            Vector3 tank2 = new Vector3(-21.4f, 0f, 3.6f);
+            if (b.TryReserve(tank2, new Vector2(0.9f, 2.1f), 0f, 0.3f)) PoiStructures.FuelTank(b, tank2, 0f, cloth);
+            Vector3 tent = new Vector3(0f, 0f, 12.6f);
+            if (b.TryReserve(tent, new Vector2(2.3f, 3f), 90f, 0.3f)) PoiProps.BigTent(b, tent, 90f, cloth);
+            Special(b, desert, tundra, cloth);
+            for (int k = 0; k < 3; k++)
+            {
+                Vector3 lamp = new Vector3(-8f + k * 8f, 0f, -6.4f);
+                if (b.TryReserve(lamp, new Vector2(0.4f, 0.4f), 0f, 0.3f)) PoiProps.LampPost(b, lamp, 0f, owner.lampPrefab);
+            }
+        }
+
+        static void Special(PoiBuild b, bool desert, bool tundra, Swatch cloth)
+        {
+            Vector3 spot = new Vector3(21.2f, 0f, 17.4f);
+            if (!b.TryReserve(spot, new Vector2(2.2f, 2.2f), 0f, 0.2f))
+            {
+                spot = new Vector3(4.6f, 0f, -6.6f);
+                if (!b.TryReserve(spot, new Vector2(2.2f, 2.2f), 0f, 0.2f)) return;
+            }
+            if (tundra)
+            {
+                using (b.Group("Radome", PartRole.Structure))
+                {
+                    Vector3 dome = PoiLayouts.Local(b, spot.x, spot.z);
+                    using (b.Role(PartRole.Embedded)) b.Frustum(dome + Vector3.down * 0.2f, 1.8f, 1.7f, 1.4f, 12, Swatch.ConcreteDark);
+                    b.Blob(dome + Vector3.up * 1.2f, new Vector3(1.85f, 1.75f, 1.85f), 2, 0f, Swatch.ClothWhite);
+                    b.Collide(dome + Vector3.up * 1.6f, new Vector3(3.2f, 3.2f, 3.2f));
+                }
+                b.Obstacle(spot, 2f);
+                return;
+            }
+            if (desert)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float a0 = (i * 60f - 30f) * Mathf.Deg2Rad;
+                    float a1 = (i * 60f + 20f) * Mathf.Deg2Rad;
+                    if (i == 3) continue;
+                    PoiProps.Sandbags(b, spot + new Vector3(Mathf.Sin(a0), 0f, Mathf.Cos(a0)) * 2.0f, spot + new Vector3(Mathf.Sin(a1), 0f, Mathf.Cos(a1)) * 2.0f, 3, Swatch.ClothKhaki);
+                }
+                using (b.Group("Canhao", PartRole.Prop))
+                {
+                    Vector3 gun = PoiLayouts.Local(b, spot.x, spot.z);
+                    using (b.Role(PartRole.Embedded)) b.Frustum(gun + Vector3.down * 0.1f, 0.4f, 0.32f, 0.9f, 8, Swatch.MetalDark);
+                    b.Rod(gun + Vector3.up * 0.95f, gun + new Vector3(0f, 1.4f, 2.0f), 0.09f, 0.07f, 8, Swatch.MetalDark, 0f);
+                    b.Box(gun + Vector3.up * 0.95f, new Vector3(0.8f, 0.5f, 0.7f), Swatch.ClothKhaki);
+                }
+                b.Obstacle(spot, 1.5f);
+                return;
+            }
+            PoiStructures.RadarDish(b, spot, 200f);
+        }
+
+        static void Gate(PoiBuild b, Swatch wall, Swatch top)
+        {
+            using (b.Group("Portao", PartRole.Structure, true))
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector3 pillar = PoiLayouts.Local(b, side * 3.6f, half);
+                    using (b.Role(PartRole.Embedded)) b.Box(pillar + Vector3.up * (height * 0.5f + 0.15f), new Vector3(0.9f, height + 0.9f, 0.9f), top);
+                    b.Box(pillar + Vector3.up * (height + 0.66f), new Vector3(1.1f, 0.12f, 1.1f), wall);
+                    b.Collide(pillar + Vector3.up * (height * 0.5f + 0.3f), new Vector3(0.9f, height + 0.6f, 0.9f));
+                    Quaternion leaf = Quaternion.Euler(0f, side > 0 ? 80f : -80f, 0f);
+                    Vector3 hinge = PoiLayouts.Local(b, side * 3.14f, half + 0.42f);
+                    b.Box(hinge + leaf * new Vector3(-side * 1.5f, 1.3f, 0f), leaf, new Vector3(3.0f, 2.4f, 0.1f), b.biome == Biome.Desert ? Swatch.PlankDark : Swatch.MetalPlate);
+                    b.CollideRotated(hinge + leaf * new Vector3(-side * 1.5f, 1.3f, 0f), leaf, new Vector3(3.0f, 2.4f, 0.1f));
+                }
+            }
+            PoiStructures.GuardBooth(b, new Vector3(6.6f, 0f, half + 2.6f), 180f, b.biome == Biome.Desert ? Swatch.Sandstone : Swatch.Concrete, Swatch.MetalPlateDark);
+            PoiStructures.Barrier(b, new Vector3(-3.0f, 0f, half + 4.4f), 0f, 5.6f);
+            b.Reserve(new Vector3(6.6f, 0f, half + 2.6f), new Vector2(1.3f, 1.3f), 0f);
+            b.Reserve(new Vector3(0f, 0f, half + 2.4f), new Vector2(4.2f, 2.6f), 0f);
+        }
+    }
+}

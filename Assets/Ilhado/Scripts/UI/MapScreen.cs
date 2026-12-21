@@ -1,0 +1,830 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+
+namespace Ilhado
+{
+    public class MapScreen : UiScreen, IPointerMoveHandler, IScrollHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        const float windowWidth = 1460f;
+        const float windowHeight = 1000f;
+        const float viewSize = 900f;
+        const float minZoom = 1f;
+        const float maxZoom = 8f;
+        const int gridDivisions = 8;
+
+        class Marker
+        {
+            public RectTransform rect;
+            public Image icon;
+            public Image halo;
+            public TextMeshProUGUI glyph;
+            public TextMeshProUGUI label;
+            public Image labelBack;
+            public Vector3 world;
+            public float labelZoom;
+            public bool hasLabel;
+            public bool clamp;
+            public bool visible;
+        }
+
+        readonly List<Marker> poiMarkers = new List<Marker>();
+        readonly List<Marker> allyMarkers = new List<Marker>();
+        readonly List<Marker> relicMarkers = new List<Marker>();
+        readonly List<Marker> flagMarkers = new List<Marker>();
+        readonly List<Marker> allyBedMarkers = new List<Marker>();
+        readonly List<Marker> bagMarkers = new List<Marker>();
+        readonly List<Vector3> relicPositions = new List<Vector3>();
+        readonly List<Image> verticalLines = new List<Image>();
+        readonly List<Image> horizontalLines = new List<Image>();
+        readonly List<TextMeshProUGUI> columnLabels = new List<TextMeshProUGUI>();
+        readonly List<TextMeshProUGUI> rowLabels = new List<TextMeshProUGUI>();
+        readonly List<InventoryHover> poiRows = new List<InventoryHover>();
+        readonly List<TextMeshProUGUI> poiDistanceLabels = new List<TextMeshProUGUI>();
+        readonly List<int> poiDistances = new List<int>();
+        RectTransform host;
+        RectTransform window;
+        RectTransform viewport;
+        RectTransform poiLayer;
+        RectTransform dynamicLayer;
+        RectTransform gridLayer;
+        RawImage mapImage;
+        TextMeshProUGUI titleLabel;
+        TextMeshProUGUI clockLabel;
+        TextMeshProUGUI cursorLabel;
+        TextMeshProUGUI unavailableLabel;
+        TextMeshProUGUI zoomLabel;
+        RectTransform listContent;
+        ScrollRect listScroll;
+        Marker playerMarker;
+        Marker bedMarker;
+        Marker bossMarker;
+        Camera eventCamera;
+        Texture2D mapTexture;
+        MapDefinition builtMap;
+        int builtSeed = int.MinValue;
+        Vector2 center = new Vector2(0.5f, 0.5f);
+        Vector2 targetCenter = new Vector2(0.5f, 0.5f);
+        float zoom = 1f;
+        float targetZoom = 1f;
+        float nextSlowUpdate;
+        float nextRelicUpdate;
+        string shownBossName;
+        Marker focusMarker;
+        float focusUntil;
+        Vector3 bedPosition;
+        bool hasBed;
+        bool panning;
+        bool refreshNames;
+        bool subscribed;
+        int cursorColumn = -1;
+        int cursorRow = -1;
+        int cursorDistance = -1;
+
+        protected override void Build()
+        {
+            host = InventoryUi.PrepareHost(this);
+            Image background = UiKit.Panel(host, "Fundo", new Color(0f, 0f, 0f, 0.72f));
+            UiKit.Stretch(background.rectTransform);
+            window = InventoryUi.Window(host, "Mapa", new Vector2(windowWidth, windowHeight));
+            titleLabel = InventoryUi.Header(window, "Mapa", 50f);
+            titleLabel.fontSize = UiTheme.headerSize;
+            clockLabel = InventoryUi.HeaderNote((RectTransform)titleLabel.transform.parent, "", UiTheme.text);
+            clockLabel.fontSize = UiTheme.bodySize;
+            BuildViewport();
+            BuildSidebar();
+            TextMeshProUGUI hint = UiKit.Label(window, "Dica", "<b>Roda do mouse</b> zoom  ·  <b>Arrastar</b> move  ·  <b>Clique num local</b> centraliza  ·  <b>Esc</b> fecha", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            UiKit.Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 10f), new Vector2(1000f, 26f));
+            if (!subscribed)
+            {
+                subscribed = true;
+                GameEvents.worldReady += HandleWorldReady;
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            if (subscribed)
+            {
+                subscribed = false;
+                GameEvents.worldReady -= HandleWorldReady;
+            }
+            base.OnDestroy();
+        }
+
+        void HandleWorldReady()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            WorldState world = Game.world;
+            TerrainGenerator terrain = Game.terrain;
+            if (world == null || terrain == null || !terrain.isGenerated) return;
+            terrain.BuildMapTexture(TerrainGenerator.mapResolution);
+        }
+
+        void BuildViewport()
+        {
+            Image frame = UiKit.Panel(window, "Visor", new Color(0.04f, 0.1f, 0.16f, 1f));
+            viewport = frame.rectTransform;
+            UiKit.Place(viewport, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -62f), new Vector2(viewSize, viewSize));
+            viewport.gameObject.AddComponent<RectMask2D>();
+            RectTransform imageRect = UiKit.CreateRect("Imagem", viewport);
+            UiKit.Stretch(imageRect);
+            mapImage = imageRect.gameObject.AddComponent<RawImage>();
+            mapImage.raycastTarget = true;
+            mapImage.color = Color.white;
+            gridLayer = UiKit.CreateRect("Grade", viewport);
+            UiKit.Stretch(gridLayer);
+            var middle = new Vector2(0.5f, 0.5f);
+            for (int i = 1; i < gridDivisions; i++)
+            {
+                Image vertical = UiKit.Panel(gridLayer, "LinhaV", new Color(1f, 1f, 1f, 0.13f), false);
+                UiKit.Place(vertical.rectTransform, middle, middle, Vector2.zero, new Vector2(1f, viewSize));
+                verticalLines.Add(vertical);
+                Image horizontal = UiKit.Panel(gridLayer, "LinhaH", new Color(1f, 1f, 1f, 0.13f), false);
+                UiKit.Place(horizontal.rectTransform, middle, middle, Vector2.zero, new Vector2(viewSize, 1f));
+                horizontalLines.Add(horizontal);
+            }
+            for (int i = 0; i < gridDivisions; i++)
+            {
+                TextMeshProUGUI column = UiKit.Label(gridLayer, "Coluna", ((char)('A' + i)).ToString(), UiTheme.smallSize, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Center);
+                column.fontStyle = FontStyles.Bold;
+                UiKit.Place(column.rectTransform, middle, middle, Vector2.zero, new Vector2(30f, 22f));
+                columnLabels.Add(column);
+                TextMeshProUGUI row = UiKit.Label(gridLayer, "Linha", (i + 1).ToString(), UiTheme.smallSize, new Color(1f, 1f, 1f, 0.7f), TextAlignmentOptions.Center);
+                row.fontStyle = FontStyles.Bold;
+                UiKit.Place(row.rectTransform, middle, middle, Vector2.zero, new Vector2(30f, 22f));
+                rowLabels.Add(row);
+            }
+            poiLayer = UiKit.CreateRect("Locais", viewport);
+            UiKit.Stretch(poiLayer);
+            dynamicLayer = UiKit.CreateRect("Marcadores", viewport);
+            UiKit.Stretch(dynamicLayer);
+            bedMarker = CreateMarker(dynamicLayer, MapIcons.diamondSprite, 22f, HudMinimap.bedColor, "⌂", "Sua cama");
+            bossMarker = CreateMarker(dynamicLayer, MapIcons.circleSprite, 34f, new Color(0.9f, 0.12f, 0.16f, 1f), "!", "Chefe");
+            bossMarker.clamp = true;
+            bossMarker.halo = CreateHalo(bossMarker, new Color(1f, 0.2f, 0.2f, 1f));
+            playerMarker = CreateMarker(dynamicLayer, MapIcons.arrowSprite, 30f, UiTheme.accent, "", "");
+            playerMarker.clamp = true;
+            playerMarker.halo = CreateHalo(playerMarker, UiTheme.accent);
+            Image frameBorder = InventoryUi.Frame(viewport, new Color(1f, 1f, 1f, 0.25f), 2f);
+            frameBorder.transform.SetAsLastSibling();
+            unavailableLabel = UiKit.Label(viewport, "Indisponivel", "O mapa aparece quando você estiver em um mundo.", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
+            UiKit.Stretch(unavailableLabel.rectTransform, 40f, 40f, 40f, 40f);
+            Image cursorBack = UiKit.Panel(viewport, "Cursor", new Color(0f, 0f, 0f, 0.6f), false);
+            UiKit.Place(cursorBack.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(8f, 8f), new Vector2(260f, 30f));
+            cursorLabel = UiKit.Label(cursorBack.rectTransform, "Texto", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Left);
+            cursorLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UiKit.Stretch(cursorLabel.rectTransform, 10f, 6f, 0f, 0f);
+            Button zoomIn = UiKit.Button(viewport, "Mais", "+", () => ZoomBy(1.6f, Vector2.zero), UiTheme.headerSize);
+            UiKit.Place((RectTransform)zoomIn.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-10f, 106f), new Vector2(44f, 44f));
+            Button zoomOut = UiKit.Button(viewport, "Menos", "−", () => ZoomBy(1f / 1.6f, Vector2.zero), UiTheme.headerSize);
+            UiKit.Place((RectTransform)zoomOut.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-10f, 58f), new Vector2(44f, 44f));
+            Button recenter = UiKit.Button(viewport, "Centralizar", "Centralizar em mim", CenterOnPlayer, UiTheme.smallSize);
+            UiKit.Place((RectTransform)recenter.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-10f, 10f), new Vector2(190f, 42f));
+            zoomLabel = UiKit.Label(viewport, "Zoom", "", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Right);
+            UiKit.Place(zoomLabel.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-62f, 116f), new Vector2(100f, 22f));
+        }
+
+        void BuildSidebar()
+        {
+            RectTransform side = UiKit.CreateRect("Lateral", window);
+            UiKit.Place(side, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(viewSize + 36f, -62f), new Vector2(windowWidth - viewSize - 54f, viewSize));
+            InventoryUi.SectionLabel(side, "Legenda", new Vector2(0f, 0f), 400f);
+            float y = -26f;
+            Legend(side, MapIcons.arrowSprite, UiTheme.accent, "", "Você", ref y);
+            Legend(side, MapIcons.circleSprite, UiTheme.good, "", "Aliados do seu grupo", ref y);
+            Legend(side, MapIcons.diamondSprite, HudMinimap.bedColor, "⌂", "Sua cama (e as do grupo, mais apagadas)", ref y);
+            Legend(side, MapIcons.diamondSprite, HudMinimap.flagColor, "▲", "Território seu ou do grupo", ref y);
+            Legend(side, MapIcons.circleSprite, HudMinimap.bagColor, "×", "Sua mochila caída", ref y);
+            Legend(side, MapIcons.circleSprite, new Color(0.9f, 0.12f, 0.16f, 1f), "!", "Chefe ativo", ref y);
+            Legend(side, MapIcons.ringSprite, new Color(1f, 0.25f, 0.25f, 1f), "", "Portador de relíquia", ref y);
+            Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Camp), MapIntel.KindGlyph(PoiKind.Camp), "Acampamento inimigo", ref y);
+            Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Military), MapIntel.KindGlyph(PoiKind.Military), "Base militar (saque bom)", ref y);
+            Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Village), MapIntel.KindGlyph(PoiKind.Village), "Igreja do vilarejo (melhoria épica)", ref y);
+            y -= 10f;
+            InventoryUi.SectionLabel(side, "Locais", new Vector2(0f, y), 400f);
+            listScroll = InventoryUi.ScrollArea(side, "Lista", out listContent);
+            RectTransform listRect = (RectTransform)listScroll.transform;
+            listRect.anchorMin = new Vector2(0f, 0f);
+            listRect.anchorMax = new Vector2(1f, 1f);
+            listRect.pivot = new Vector2(0.5f, 0.5f);
+            listRect.offsetMin = new Vector2(0f, 0f);
+            listRect.offsetMax = new Vector2(0f, y - 26f);
+        }
+
+        void Legend(RectTransform parent, Sprite sprite, Color color, string glyph, string text, ref float y)
+        {
+            Image icon = UiKit.Panel(parent, "Icone", color, false);
+            icon.sprite = sprite;
+            UiKit.Place(icon.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(4f, y - 3f), new Vector2(20f, 20f));
+            if (glyph.Length > 0)
+            {
+                TextMeshProUGUI mark = UiKit.Label(icon.rectTransform, "Simbolo", glyph, UiTheme.tinySize - 2f, new Color(0.08f, 0.08f, 0.1f, 1f), TextAlignmentOptions.Midline);
+                mark.fontStyle = FontStyles.Bold;
+                UiKit.Stretch(mark.rectTransform);
+            }
+            TextMeshProUGUI label = InventoryUi.Text(parent, text, UiTheme.smallSize, UiTheme.text, new Vector2(34f, y), new Vector2(420f, 26f));
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            y -= 30f;
+        }
+
+        Marker CreateMarker(RectTransform parent, Sprite sprite, float size, Color color, string glyph, string label)
+        {
+            var marker = new Marker();
+            marker.rect = UiKit.CreateRect("Marcador", parent);
+            var middle = new Vector2(0.5f, 0.5f);
+            UiKit.Place(marker.rect, middle, middle, Vector2.zero, new Vector2(size, size));
+            marker.icon = UiKit.Panel(marker.rect, "Icone", color, false);
+            marker.icon.sprite = sprite;
+            UiKit.Stretch(marker.icon.rectTransform);
+            if (glyph.Length > 0)
+            {
+                marker.glyph = UiKit.Label(marker.rect, "Simbolo", glyph, Mathf.Max(11f, size * 0.55f), new Color(0.07f, 0.07f, 0.09f, 1f), TextAlignmentOptions.Midline);
+                marker.glyph.fontStyle = FontStyles.Bold;
+                marker.glyph.textWrappingMode = TextWrappingModes.NoWrap;
+                UiKit.Stretch(marker.glyph.rectTransform);
+            }
+            marker.labelBack = UiKit.Panel(marker.rect, "FundoNome", new Color(0f, 0f, 0f, 0.62f), false);
+            UiKit.Place(marker.labelBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(40f, 20f));
+            var layout = marker.labelBack.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(6, 6, 1, 1);
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            var fitter = marker.labelBack.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            marker.label = UiKit.Label(marker.labelBack.rectTransform, "Nome", label, UiTheme.tinySize + 1f, UiTheme.text, TextAlignmentOptions.Center);
+            marker.label.fontStyle = FontStyles.Bold;
+            marker.label.textWrappingMode = TextWrappingModes.NoWrap;
+            SetMarkerLabel(marker, label);
+            marker.rect.gameObject.SetActive(false);
+            return marker;
+        }
+
+        Image CreateHalo(Marker marker, Color color)
+        {
+            Image halo = UiKit.Panel(marker.rect, "Halo", color, false);
+            halo.sprite = MapIcons.ringSprite;
+            var middle = new Vector2(0.5f, 0.5f);
+            UiKit.Place(halo.rectTransform, middle, middle, Vector2.zero, marker.rect.sizeDelta * 1.6f);
+            halo.transform.SetAsFirstSibling();
+            return halo;
+        }
+
+        static void SetMarkerLabel(Marker marker, string text)
+        {
+            bool show = !string.IsNullOrEmpty(text);
+            marker.hasLabel = show;
+            if (marker.labelBack.gameObject.activeSelf != show) marker.labelBack.gameObject.SetActive(show);
+            if (show && marker.label.text != text) marker.label.text = text;
+        }
+
+        protected override void OnOpened()
+        {
+            eventCamera = InventoryUi.EventCamera(this);
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 30f);
+            EnsureWorld();
+            nextSlowUpdate = 0f;
+            nextRelicUpdate = 0f;
+            refreshNames = true;
+            Sfx.Play(SfxId.UiOpen, 0.5f);
+        }
+
+        protected override void OnClosed()
+        {
+            panning = false;
+            if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
+            focusMarker = null;
+            Sfx.Play(SfxId.UiClose, 0.45f);
+        }
+
+        void EnsureWorld()
+        {
+            TerrainGenerator terrain = Game.terrain;
+            bool available = terrain != null && terrain.isGenerated;
+            unavailableLabel.enabled = !available;
+            mapImage.enabled = available;
+            gridLayer.gameObject.SetActive(available);
+            if (!available) return;
+            MapDefinition map = terrain.map;
+            if (map != builtMap || terrain.seed != builtSeed || mapTexture == null)
+            {
+                builtMap = map;
+                builtSeed = terrain.seed;
+                mapTexture = terrain.BuildMapTexture(TerrainGenerator.mapResolution);
+                center = new Vector2(0.5f, 0.5f);
+                targetCenter = center;
+                zoom = 1f;
+                targetZoom = 1f;
+                BuildPoiMarkers();
+            }
+            mapImage.texture = mapTexture;
+            mapImage.enabled = mapTexture != null;
+            titleLabel.text = map != null && !string.IsNullOrEmpty(map.displayName) ? "Mapa — " + map.displayName : "Mapa";
+            UpdatePoiList();
+        }
+
+        void BuildPoiMarkers()
+        {
+            for (int i = 0; i < poiMarkers.Count; i++) Destroy(poiMarkers[i].rect.gameObject);
+            poiMarkers.Clear();
+            for (int i = 0; i < poiRows.Count; i++) Destroy(poiRows[i].gameObject);
+            poiRows.Clear();
+            poiDistanceLabels.Clear();
+            poiDistances.Clear();
+            PoiGenerator pois = Game.pois;
+            if (pois == null || pois.pois == null) return;
+            IReadOnlyList<PoiInfo> list = pois.pois;
+            for (int i = 0; i < list.Count; i++)
+            {
+                PoiInfo poi = list[i];
+                string name = string.IsNullOrEmpty(poi.name) ? MapIntel.KindName(poi.kind) : poi.name;
+                float size = MarkerSize(poi.kind);
+                Marker marker = CreateMarker(poiLayer, MapIcons.circleSprite, size, MapIntel.KindColor(poi.kind), MapIntel.KindGlyph(poi.kind), name);
+                marker.world = poi.position;
+                marker.labelZoom = MapIntel.KindLabelZoom(poi.kind);
+                marker.rect.gameObject.SetActive(true);
+                poiMarkers.Add(marker);
+                poiRows.Add(CreatePoiRow(i, poi, name));
+            }
+            listContent.sizeDelta = new Vector2(0f, poiRows.Count * 52f + 6f);
+        }
+
+        static float MarkerSize(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Town: return 28f;
+                case PoiKind.Cabin:
+                case PoiKind.SurvivorCamp:
+                case PoiKind.FishingCamp:
+                case PoiKind.Outpost:
+                case PoiKind.GasStation: return 18f;
+                default: return 24f;
+            }
+        }
+
+        InventoryHover CreatePoiRow(int index, PoiInfo poi, string name)
+        {
+            Image row = UiKit.Panel(listContent, "Local", UiTheme.panelLight);
+            RectTransform rect = row.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(-8f, 48f);
+            rect.anchoredPosition = new Vector2(0f, -4f - index * 52f);
+            Image icon = UiKit.Panel(rect, "Icone", MapIntel.KindColor(poi.kind), false);
+            icon.sprite = MapIcons.circleSprite;
+            UiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(26f, 26f));
+            TextMeshProUGUI mark = UiKit.Label(icon.rectTransform, "Simbolo", MapIntel.KindGlyph(poi.kind), UiTheme.tinySize, new Color(0.08f, 0.08f, 0.1f, 1f), TextAlignmentOptions.Midline);
+            mark.fontStyle = FontStyles.Bold;
+            UiKit.Stretch(mark.rectTransform);
+            TextMeshProUGUI title = InventoryUi.Text(rect, name, UiTheme.smallSize, UiTheme.text, new Vector2(46f, -4f), new Vector2(300f, 22f));
+            title.fontStyle = FontStyles.Bold;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.overflowMode = TextOverflowModes.Ellipsis;
+            TextMeshProUGUI kind = InventoryUi.Text(rect, MapIntel.KindName(poi.kind), UiTheme.tinySize, UiTheme.textDim, new Vector2(46f, -26f), new Vector2(300f, 20f));
+            kind.textWrappingMode = TextWrappingModes.NoWrap;
+            TextMeshProUGUI distance = UiKit.Label(rect, "Distancia", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
+            distance.textWrappingMode = TextWrappingModes.NoWrap;
+            UiKit.Stretch(distance.rectTransform, 300f, 12f, 0f, 0f);
+            poiDistanceLabels.Add(distance);
+            poiDistances.Add(-1);
+            InventoryHover hover = InventoryHover.Attach(row.gameObject, index);
+            hover.clicked = (h, eventData) => FocusPoi(h.index);
+            hover.entered = (h, eventData) => HighlightRow(h, true);
+            hover.exited = h => HighlightRow(h, false);
+            return hover;
+        }
+
+        void HighlightRow(InventoryHover row, bool highlighted)
+        {
+            var image = row.GetComponent<Image>();
+            if (image != null) image.color = highlighted ? UiTheme.slotHover : UiTheme.panelLight;
+        }
+
+        void UpdatePoiList()
+        {
+            PlayerAgent player = Game.localPlayer;
+            int count = Mathf.Min(poiDistanceLabels.Count, poiMarkers.Count);
+            for (int i = 0; i < count; i++)
+            {
+                int meters = -1;
+                if (player != null)
+                {
+                    Vector3 delta = poiMarkers[i].world - player.transform.position;
+                    delta.y = 0f;
+                    meters = Mathf.RoundToInt(delta.magnitude / 5f) * 5;
+                }
+                if (poiDistances[i] == meters) continue;
+                poiDistances[i] = meters;
+                poiDistanceLabels[i].text = meters >= 0 ? meters + " m" : "";
+            }
+        }
+
+        void FocusPoi(int index)
+        {
+            if (index < 0 || index >= poiMarkers.Count || Game.terrain == null) return;
+            targetCenter = Game.terrain.WorldToMap01(poiMarkers[index].world);
+            targetZoom = Mathf.Max(targetZoom, 2.6f);
+            targetCenter = ClampCenter(targetCenter, targetZoom);
+            if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
+            focusMarker = poiMarkers[index];
+            focusUntil = Time.unscaledTime + 2.2f;
+            Sfx.Play(SfxId.UiMove, 0.45f);
+        }
+
+        void CenterOnPlayer()
+        {
+            PlayerAgent player = Game.localPlayer;
+            if (player == null || Game.terrain == null) return;
+            targetZoom = Mathf.Max(targetZoom, 2.4f);
+            targetCenter = ClampCenter(Game.terrain.WorldToMap01(player.transform.position), targetZoom);
+            Sfx.Play(SfxId.UiMove, 0.45f);
+        }
+
+        void ZoomBy(float factor, Vector2 local)
+        {
+            Vector2 focus = targetCenter + local / (viewSize * targetZoom);
+            targetZoom = Mathf.Clamp(targetZoom * factor, minZoom, maxZoom);
+            targetCenter = ClampCenter(focus - local / (viewSize * targetZoom), targetZoom);
+        }
+
+        static Vector2 ClampCenter(Vector2 value, float scale)
+        {
+            float half = 0.5f / Mathf.Max(minZoom, scale);
+            return new Vector2(Mathf.Clamp(value.x, half, 1f - half), Mathf.Clamp(value.y, half, 1f - half));
+        }
+
+        public void OnScroll(PointerEventData eventData)
+        {
+            if (!TryViewportLocal(eventData.position, out Vector2 local)) return;
+            float amount = eventData.scrollDelta.y;
+            if (Mathf.Approximately(amount, 0f)) return;
+            ZoomBy(amount > 0f ? 1.3f : 1f / 1.3f, local);
+        }
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            panning = eventData.button == PointerEventData.InputButton.Left && TryViewportLocal(eventData.pressPosition, out Vector2 pressLocal);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (!panning) return;
+            if (!InventoryUi.ScreenToLocal(viewport, eventData.position, eventCamera, out Vector2 now)) return;
+            if (!InventoryUi.ScreenToLocal(viewport, eventData.position - eventData.delta, eventCamera, out Vector2 before)) return;
+            Vector2 delta = (now - before) / (viewSize * zoom);
+            targetCenter = ClampCenter(targetCenter - delta, targetZoom);
+            center = ClampCenter(center - delta, zoom);
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            panning = false;
+        }
+
+        public void OnPointerMove(PointerEventData eventData)
+        {
+            UpdateCursor(eventData.position);
+        }
+
+        bool TryViewportLocal(Vector2 screenPosition, out Vector2 local)
+        {
+            if (!InventoryUi.ScreenToLocal(viewport, screenPosition, eventCamera, out local)) return false;
+            float half = viewSize * 0.5f;
+            return Mathf.Abs(local.x) <= half && Mathf.Abs(local.y) <= half;
+        }
+
+        void UpdateCursor(Vector2 screenPosition)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated || !TryViewportLocal(screenPosition, out Vector2 local))
+            {
+                if (cursorColumn != -1)
+                {
+                    cursorColumn = -1;
+                    cursorLabel.text = "";
+                }
+                return;
+            }
+            Vector2 map01 = center + local / (viewSize * zoom);
+            int column = Mathf.Clamp(Mathf.FloorToInt(map01.x * gridDivisions), 0, gridDivisions - 1);
+            int row = Mathf.Clamp(Mathf.FloorToInt((1f - map01.y) * gridDivisions), 0, gridDivisions - 1);
+            int distance = -1;
+            PlayerAgent player = Game.localPlayer;
+            if (player != null)
+            {
+                Vector3 world = terrain.Map01ToWorld(map01);
+                Vector3 delta = world - player.transform.position;
+                delta.y = 0f;
+                distance = Mathf.RoundToInt(delta.magnitude / 5f) * 5;
+            }
+            if (column == cursorColumn && row == cursorRow && distance == cursorDistance) return;
+            cursorColumn = column;
+            cursorRow = row;
+            cursorDistance = distance;
+            string cell = (char)('A' + column) + (row + 1).ToString();
+            cursorLabel.text = distance >= 0 ? cell + "  ·  " + distance + " m de você" : cell;
+        }
+
+        void Update()
+        {
+            if (!isOpen) return;
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 30f);
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated)
+            {
+                if (mapImage.enabled) EnsureWorld();
+                return;
+            }
+            if (terrain.map != builtMap || terrain.seed != builtSeed) EnsureWorld();
+            float blend = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+            zoom = Mathf.Lerp(zoom, targetZoom, blend);
+            if (Mathf.Abs(zoom - targetZoom) < 0.001f) zoom = targetZoom;
+            center = ClampCenter(Vector2.Lerp(center, targetCenter, panning ? 1f : blend), zoom);
+            float half = 0.5f / zoom;
+            mapImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
+            UpdateGrid();
+            UpdateMarkers(terrain);
+            if (Time.unscaledTime >= nextSlowUpdate)
+            {
+                nextSlowUpdate = Time.unscaledTime + 0.5f;
+                UpdateHeader();
+                UpdatePoiList();
+                RefreshBed();
+                refreshNames = true;
+                zoomLabel.text = "×" + InventoryUi.Number(zoom);
+            }
+        }
+
+        void UpdateGrid()
+        {
+            float half = viewSize * 0.5f;
+            float scale = viewSize * zoom;
+            for (int i = 0; i < verticalLines.Count; i++)
+            {
+                float u = (i + 1f) / gridDivisions;
+                float x = (u - center.x) * scale;
+                bool show = Mathf.Abs(x) < half;
+                if (verticalLines[i].enabled != show) verticalLines[i].enabled = show;
+                if (show) verticalLines[i].rectTransform.anchoredPosition = new Vector2(x, 0f);
+                float y = (u - center.y) * scale;
+                bool showRow = Mathf.Abs(y) < half;
+                if (horizontalLines[i].enabled != showRow) horizontalLines[i].enabled = showRow;
+                if (showRow) horizontalLines[i].rectTransform.anchoredPosition = new Vector2(0f, y);
+            }
+            for (int i = 0; i < gridDivisions; i++)
+            {
+                float u = (i + 0.5f) / gridDivisions;
+                float x = (u - center.x) * scale;
+                bool showColumn = Mathf.Abs(x) < half - 14f;
+                if (columnLabels[i].enabled != showColumn) columnLabels[i].enabled = showColumn;
+                if (showColumn) columnLabels[i].rectTransform.anchoredPosition = new Vector2(x, half - 14f);
+                float v = 1f - (i + 0.5f) / gridDivisions;
+                float y = (v - center.y) * scale;
+                bool showRow = Mathf.Abs(y) < half - 14f;
+                if (rowLabels[i].enabled != showRow) rowLabels[i].enabled = showRow;
+                if (showRow) rowLabels[i].rectTransform.anchoredPosition = new Vector2(-half + 16f, y);
+            }
+        }
+
+        void UpdateMarkers(TerrainGenerator terrain)
+        {
+            float time = Time.unscaledTime;
+            for (int i = 0; i < poiMarkers.Count; i++)
+            {
+                Marker marker = poiMarkers[i];
+                Place(marker, terrain);
+                if (!marker.visible) continue;
+                bool showLabel = marker.hasLabel && zoom >= marker.labelZoom;
+                if (marker.labelBack.gameObject.activeSelf != showLabel) marker.labelBack.gameObject.SetActive(showLabel);
+            }
+            PlayerAgent local = Game.localPlayer;
+            if (local != null)
+            {
+                playerMarker.world = local.transform.position;
+                Place(playerMarker, terrain);
+                playerMarker.icon.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -local.transform.eulerAngles.y);
+                Pulse(playerMarker, time, 1.8f);
+            }
+            else
+            {
+                Hide(playerMarker);
+            }
+            UpdateHomes(terrain, local);
+            UpdateBed(terrain);
+            UpdateAllies(terrain, local);
+            if (MapIntel.TryGetBoss(out Vector3 bossPosition, out string bossName))
+            {
+                if (shownBossName != bossName)
+                {
+                    shownBossName = bossName;
+                    SetMarkerLabel(bossMarker, string.IsNullOrEmpty(bossName) ? "Chefe" : "Chefe: " + bossName);
+                }
+                bossMarker.world = bossPosition;
+                Place(bossMarker, terrain);
+                Pulse(bossMarker, time, 3f);
+            }
+            else
+            {
+                Hide(bossMarker);
+            }
+            UpdateRelics(terrain, time);
+            refreshNames = false;
+            if (focusMarker == null) return;
+            float left = focusUntil - time;
+            if (left <= 0f)
+            {
+                focusMarker.rect.localScale = Vector3.one;
+                focusMarker = null;
+                return;
+            }
+            focusMarker.rect.localScale = Vector3.one * (1f + 0.45f * Mathf.Abs(Mathf.Sin(time * 7f)) * Mathf.Clamp01(left));
+        }
+
+        void UpdateAllies(TerrainGenerator terrain, PlayerAgent local)
+        {
+            int used = 0;
+            GroupManager groups = Game.groups;
+            if (local != null && groups != null)
+            {
+                for (int i = 0; i < Game.players.Count; i++)
+                {
+                    PlayerAgent other = Game.players[i];
+                    if (other == null || other == local || !other.IsSpawned || !groups.AreAllies(local, other)) continue;
+                    if (used >= allyMarkers.Count) allyMarkers.Add(CreateMarker(dynamicLayer, MapIcons.circleSprite, 22f, UiTheme.good, "?", ""));
+                    Marker marker = allyMarkers[used];
+                    used++;
+                    if (refreshNames || !marker.visible)
+                    {
+                        string name = other.displayName;
+                        SetMarkerLabel(marker, name);
+                        marker.icon.color = other.isAlive ? groups.ColorOf(other) : UiTheme.textDim;
+                        marker.glyph.text = !other.isAlive ? "†" : string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant();
+                    }
+                    marker.world = other.transform.position;
+                    marker.clamp = true;
+                    Place(marker, terrain);
+                }
+            }
+            for (int i = used; i < allyMarkers.Count; i++) Hide(allyMarkers[i]);
+        }
+
+        void UpdateHomes(TerrainGenerator terrain, PlayerAgent local)
+        {
+            int flagCount = 0;
+            int bedCount = 0;
+            int bagCount = 0;
+            BuildingSystem building = Game.building;
+            if (local != null && building != null)
+            {
+                for (int i = 0; i < building.claimFlags.Count; i++)
+                {
+                    ClaimFlag flag = building.claimFlags[i];
+                    if (flag == null || !flag.isActiveClaim || !BuildingSystem.IsAlly(flag.structure, local)) continue;
+                    string owner = NetText.SameName(flag.ownerName, local.displayName) ? "Seu território" : flag.ownerName;
+                    PlaceHome(flagMarkers, flagCount++, MapIcons.diamondSprite, HudMinimap.flagColor, "▲", owner, flag.transform.position, terrain, 2f);
+                }
+                for (int i = 0; i < building.allBeds.Count; i++)
+                {
+                    Bed bed = building.allBeds[i];
+                    if (bed == null || !bed.isUsable || NetText.SameName(bed.assignedName, local.displayName)) continue;
+                    var piece = bed.GetComponent<StructurePiece>();
+                    if (piece == null || !BuildingSystem.IsAlly(piece, local)) continue;
+                    PlaceHome(allyBedMarkers, bedCount++, MapIcons.diamondSprite, HudMinimap.allyBedColor, "⌂", string.IsNullOrEmpty(bed.assignedName) ? "Cama livre" : "Cama: " + bed.assignedName, bed.transform.position, terrain, 2f);
+                }
+            }
+            for (int i = 0; i < DeathBag.all.Count; i++)
+            {
+                DeathBag bag = DeathBag.all[i];
+                if (bag != null && bag.BelongsTo(local)) PlaceHome(bagMarkers, bagCount++, MapIcons.circleSprite, HudMinimap.bagColor, "×", "Sua mochila", bag.transform.position, terrain, 1f);
+            }
+            for (int i = flagCount; i < flagMarkers.Count; i++) Hide(flagMarkers[i]);
+            for (int i = bedCount; i < allyBedMarkers.Count; i++) Hide(allyBedMarkers[i]);
+            for (int i = bagCount; i < bagMarkers.Count; i++) Hide(bagMarkers[i]);
+        }
+
+        void PlaceHome(
+            List<Marker> markers,
+            int index,
+            Sprite sprite,
+            Color color,
+            string glyph,
+            string label,
+            Vector3 position,
+            TerrainGenerator terrain,
+            float labelZoom
+        )
+        {
+            if (index >= markers.Count) markers.Add(CreateMarker(dynamicLayer, sprite, 20f, color, glyph, label));
+            Marker marker = markers[index];
+            if (refreshNames || !marker.visible) SetMarkerLabel(marker, zoom >= labelZoom ? label : string.Empty);
+            marker.world = position;
+            Place(marker, terrain);
+        }
+
+        void RefreshBed()
+        {
+            PlayerAgent local = Game.localPlayer;
+            BuildingSystem building = Game.building;
+            Vector3? bed = local != null && building != null ? building.FindBed(local.displayName) : null;
+            hasBed = bed.HasValue;
+            if (hasBed) bedPosition = bed.Value;
+        }
+
+        void UpdateBed(TerrainGenerator terrain)
+        {
+            if (!hasBed)
+            {
+                Hide(bedMarker);
+                return;
+            }
+            bedMarker.world = bedPosition;
+            Place(bedMarker, terrain);
+        }
+
+        void UpdateRelics(TerrainGenerator terrain, float time)
+        {
+            if (time >= nextRelicUpdate)
+            {
+                nextRelicUpdate = time + 0.066f;
+                MapIntel.CopyRelicCarriers(relicPositions);
+            }
+            int count = relicPositions.Count;
+            for (int i = 0; i < count; i++)
+            {
+                if (i >= relicMarkers.Count)
+                {
+                    Marker created = CreateMarker(dynamicLayer, MapIcons.ringSprite, 30f, new Color(1f, 0.25f, 0.25f, 1f), "", "Relíquia");
+                    created.clamp = true;
+                    relicMarkers.Add(created);
+                }
+                Marker marker = relicMarkers[i];
+                marker.world = relicPositions[i];
+                Place(marker, terrain);
+                float wave = 0.5f + 0.5f * Mathf.Sin(time * 5f + i);
+                marker.icon.rectTransform.localScale = Vector3.one * (0.8f + wave * 0.6f);
+                marker.icon.color = new Color(1f, 0.25f, 0.25f, 0.55f + wave * 0.45f);
+            }
+            for (int i = count; i < relicMarkers.Count; i++) Hide(relicMarkers[i]);
+        }
+
+        void Place(Marker marker, TerrainGenerator terrain)
+        {
+            Vector2 map01 = terrain.WorldToMap01(marker.world);
+            Vector2 local = (map01 - center) * (viewSize * zoom);
+            float half = viewSize * 0.5f - 10f;
+            bool inside = Mathf.Abs(local.x) <= half && Mathf.Abs(local.y) <= half;
+            if (!inside && !marker.clamp)
+            {
+                Hide(marker);
+                return;
+            }
+            if (!inside)
+            {
+                float scale = Mathf.Min(half / Mathf.Max(0.001f, Mathf.Abs(local.x)), half / Mathf.Max(0.001f, Mathf.Abs(local.y)));
+                local *= scale;
+            }
+            marker.visible = true;
+            if (!marker.rect.gameObject.activeSelf) marker.rect.gameObject.SetActive(true);
+            marker.rect.anchoredPosition = local;
+        }
+
+        static void Pulse(Marker marker, float time, float speed)
+        {
+            if (marker.halo == null || !marker.visible) return;
+            float t = time * speed % 1f;
+            marker.halo.rectTransform.localScale = Vector3.one * (0.7f + t * 0.9f);
+            Color color = marker.halo.color;
+            color.a = (1f - t) * 0.8f;
+            marker.halo.color = color;
+        }
+
+        static void Hide(Marker marker)
+        {
+            marker.visible = false;
+            if (marker.rect.gameObject.activeSelf) marker.rect.gameObject.SetActive(false);
+        }
+
+        void UpdateHeader()
+        {
+            WorldState world = Game.world;
+            if (world == null || !world.IsSpawned)
+            {
+                clockLabel.text = "";
+                return;
+            }
+            string phase = world.isNight ? "<color=#8FB4FF>Noite</color>" : "<color=#FFD36B>Dia</color>";
+            int days = world.daysUntilBoss;
+            string boss = days <= 0 ? "  ·  <color=#FF6B5E>Chefe hoje!</color>" : days == 1 ? "  ·  Chefe amanhã" : "  ·  Chefe em " + days + " dias";
+            clockLabel.text = "Dia " + world.day.Value + "  ·  " + world.clockText + "  ·  " + phase + boss;
+        }
+    }
+}

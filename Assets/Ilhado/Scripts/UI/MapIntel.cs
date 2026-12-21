@@ -1,0 +1,107 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public static class MapIntel
+    {
+        public static bool TryGetBoss(out Vector3 position, out string name)
+        {
+            position = Vector3.zero;
+            name = null;
+            BossDirector director = Game.bosses;
+            if (director == null) return false;
+            var boss = director.activeBoss;
+            if (boss == null) return false;
+            position = boss.transform.position;
+            name = boss.displayName;
+            return true;
+        }
+
+        public static int CopyRelicCarriers(List<Vector3> results)
+        {
+            results.Clear();
+            BossDirector director = Game.bosses;
+            if (director == null) return 0;
+            var positions = director.relicCarrierPositions;
+            if (positions == null) return 0;
+            foreach (var position in positions) results.Add(position);
+            return results.Count;
+        }
+
+        public static string KindName(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Town: return "Cidade";
+                case PoiKind.Village: return "Vilarejo com igreja";
+                case PoiKind.Farm: return "Fazenda";
+                case PoiKind.FishingCamp: return "Acampamento de pesca";
+                case PoiKind.SurvivorCamp: return "Acampamento de sobreviventes";
+                case PoiKind.Outpost: return "Posto avançado";
+                case PoiKind.GasStation: return "Posto de gasolina";
+                case PoiKind.Cabin: return "Cabana";
+                case PoiKind.Military: return "Base militar";
+                case PoiKind.Camp: return "Acampamento inimigo";
+                case PoiKind.Trader: return "Comerciante";
+                case PoiKind.BossArena: return "Arena do chefe";
+                default: return "Marco";
+            }
+        }
+
+        public static string KindGlyph(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Town: return "⌂";
+                case PoiKind.Village: return "†";
+                case PoiKind.Farm: return "♣";
+                case PoiKind.FishingCamp: return "≈";
+                case PoiKind.SurvivorCamp: return "∆";
+                case PoiKind.Outpost: return "◘";
+                case PoiKind.GasStation: return "≡";
+                case PoiKind.Cabin: return "⌂";
+                case PoiKind.Military: return "■";
+                case PoiKind.Camp: return "▲";
+                case PoiKind.Trader: return "$";
+                case PoiKind.BossArena: return "!";
+                default: return "♦";
+            }
+        }
+
+        public static Color KindColor(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Town: return new Color(0.96f, 0.86f, 0.58f, 1f);
+                case PoiKind.Village: return new Color(1f, 0.74f, 0.46f, 1f);
+                case PoiKind.Farm: return new Color(0.74f, 0.86f, 0.36f, 1f);
+                case PoiKind.FishingCamp: return new Color(0.32f, 0.88f, 0.84f, 1f);
+                case PoiKind.SurvivorCamp: return new Color(0.56f, 0.84f, 0.48f, 1f);
+                case PoiKind.Outpost: return new Color(0.84f, 0.72f, 0.96f, 1f);
+                case PoiKind.GasStation: return new Color(1f, 0.48f, 0.6f, 1f);
+                case PoiKind.Cabin: return new Color(0.78f, 0.64f, 0.46f, 1f);
+                case PoiKind.Military: return new Color(0.92f, 0.36f, 0.3f, 1f);
+                case PoiKind.Camp: return new Color(1f, 0.56f, 0.2f, 1f);
+                case PoiKind.Trader: return InventoryUi.coinColor;
+                case PoiKind.BossArena: return new Color(0.86f, 0.2f, 0.28f, 1f);
+                default: return new Color(0.46f, 0.82f, 1f, 1f);
+            }
+        }
+
+        public static float KindLabelZoom(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Cabin: return 2.2f;
+                case PoiKind.Camp: return 1.6f;
+                case PoiKind.SurvivorCamp: return 1.6f;
+                case PoiKind.FishingCamp: return 1.4f;
+                case PoiKind.Outpost: return 1.4f;
+                case PoiKind.GasStation: return 1.4f;
+                case PoiKind.Farm: return 1.2f;
+                default: return 0f;
+            }
+        }
+    }
+}

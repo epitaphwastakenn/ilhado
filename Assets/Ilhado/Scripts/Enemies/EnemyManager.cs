@@ -1,0 +1,361 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [DefaultExecutionOrder(-50)]
+    public class EnemyManager : MonoBehaviour
+    {
+        public float cellSize = 4f;
+        public float roamerInterval = 35f;
+        public float roamerFirstDelay = 12f;
+        public int roamerCap = 20;
+        public int roamerGroupMin = 2;
+        public int roamerGroupMax = 4;
+        public float roamerMinDistance = 55f;
+        public float roamerMaxDistance = 75f;
+        public float roamerHealthMultiplier = 1.25f;
+
+        readonly List<Enemy> enemies = new List<Enemy>(128);
+        readonly HashSet<Enemy> registered = new HashSet<Enemy>();
+        readonly Dictionary<long, List<Enemy>> cells = new Dictionary<long, List<Enemy>>(512);
+        readonly List<long> usedCells = new List<long>(128);
+        readonly List<Enemy> nearestBuffer = new List<Enemy>(64);
+        readonly List<Enemy> killBuffer = new List<Enemy>(64);
+        readonly List<Enemy> roamers = new List<Enemy>(32);
+        readonly List<PlayerAgent> preyBuffer = new List<PlayerAgent>(8);
+        readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
+        GameDatabase prefabSource;
+        int cellFrame = -1;
+        float inverseCell = 0.25f;
+        float roamerTimer;
+        bool wasNight;
+
+        public IReadOnlyList<Enemy> active => enemies;
+        public int aliveCount { get; private set; }
+        public int roamerCount => roamers.Count;
+
+        void Awake()
+        {
+            Game.enemies = this;
+        }
+
+        void OnEnable()
+        {
+            GameEvents.sessionEnded += OnSessionEnded;
+        }
+
+        void OnDisable()
+        {
+            GameEvents.sessionEnded -= OnSessionEnded;
+        }
+
+        void OnDestroy()
+        {
+            if (Game.enemies == this) Game.enemies = null;
+        }
+
+        void OnSessionEnded()
+        {
+            roamers.Clear();
+            killBuffer.Clear();
+            roamerTimer = 0f;
+            wasNight = false;
+        }
+
+        void Update()
+        {
+            EnsureCells();
+            if (Game.isServer) TickRoamers(Time.deltaTime);
+        }
+
+        public void Register(Enemy enemy)
+        {
+            if (enemy == null || !registered.Add(enemy)) return;
+            enemies.Add(enemy);
+            cellFrame = -1;
+        }
+
+        public void Unregister(Enemy enemy)
+        {
+            if (enemy == null || !registered.Remove(enemy)) return;
+            enemies.Remove(enemy);
+            roamers.Remove(enemy);
+            cellFrame = -1;
+        }
+
+        public Enemy Find(ulong networkObjectId)
+        {
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy enemy = enemies[i];
+                if (enemy != null && enemy.IsSpawned && enemy.NetworkObjectId == networkObjectId) return enemy;
+            }
+            return null;
+        }
+
+        public void QueryRadius(Vector3 center, float radius, List<Enemy> results)
+        {
+            if (results == null) return;
+            results.Clear();
+            if (radius <= 0f) return;
+            EnsureCells();
+            float sqr = radius * radius;
+            int minX = Mathf.FloorToInt((center.x - radius) * inverseCell);
+            int maxX = Mathf.FloorToInt((center.x + radius) * inverseCell);
+            int minZ = Mathf.FloorToInt((center.z - radius) * inverseCell);
+            int maxZ = Mathf.FloorToInt((center.z + radius) * inverseCell);
+            long cellCount = (long)(maxX - minX + 1) * (maxZ - minZ + 1);
+            if (cellCount > enemies.Count + 16)
+            {
+                for (int i = 0; i < enemies.Count; i++) TryAdd(enemies[i], center, sqr, results);
+                return;
+            }
+            for (int x = minX; x <= maxX; x++)
+            {
+                for (int z = minZ; z <= maxZ; z++)
+                {
+                    if (!cells.TryGetValue(Key(x, z), out List<Enemy> cell)) continue;
+                    for (int i = 0; i < cell.Count; i++) TryAdd(cell[i], center, sqr, results);
+                }
+            }
+        }
+
+        public Enemy FindNearest(Vector3 position, float maxDistance, ICollection<Enemy> exclude)
+        {
+            if (maxDistance <= 0f) return null;
+            QueryRadius(position, maxDistance, nearestBuffer);
+            Enemy best = null;
+            float bestSqr = maxDistance * maxDistance;
+            for (int i = 0; i < nearestBuffer.Count; i++)
+            {
+                Enemy enemy = nearestBuffer[i];
+                if (exclude != null && exclude.Contains(enemy)) continue;
+                float sqr = (enemy.center - position).sqrMagnitude;
+                if (sqr > bestSqr) continue;
+                bestSqr = sqr;
+                best = enemy;
+            }
+            nearestBuffer.Clear();
+            return best;
+        }
+
+        public GameObject PrefabFor(string enemyId)
+        {
+            if (string.IsNullOrEmpty(enemyId)) return null;
+            GameDatabase data = Game.data;
+            if (data != prefabSource || prefabs.Count == 0) BuildPrefabMap(data);
+            return prefabs.TryGetValue(enemyId, out GameObject prefab) ? prefab : null;
+        }
+
+        public Enemy ServerSpawn(string enemyId, Vector3 position, float healthMultiplier)
+        {
+            if (!Game.isServer) return null;
+            GameObject prefab = PrefabFor(enemyId);
+            if (prefab == null)
+            {
+                Debug.LogWarning("[Inimigos] Prefab de inimigo não encontrado: " + enemyId);
+                return null;
+            }
+            Vector3 spot = GroundAt(position);
+            GameObject instance = Instantiate(prefab, spot, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            Enemy enemy = instance.GetComponent<Enemy>();
+            NetworkObject networkObject = instance.GetComponent<NetworkObject>();
+            if (enemy == null || networkObject == null)
+            {
+                Destroy(instance);
+                return null;
+            }
+            enemy.ServerPrepare(healthMultiplier, spot);
+            networkObject.Spawn(true);
+            return enemy;
+        }
+
+        public void ServerKillAll(Vector3 center, float radius)
+        {
+            if (!Game.isServer) return;
+            killBuffer.Clear();
+            float sqr = radius * radius;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy enemy = enemies[i];
+                if (enemy != null && enemy.isAlive && (enemy.transform.position - center).sqrMagnitude <= sqr) killBuffer.Add(enemy);
+            }
+            for (int i = 0; i < killBuffer.Count; i++)
+            {
+                if (killBuffer[i] != null) killBuffer[i].ServerKill();
+            }
+            killBuffer.Clear();
+            cellFrame = -1;
+            EnsureCells();
+        }
+
+        public static Vector3 GroundAt(Vector3 position)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            float ground = position.y;
+            if (terrain != null && terrain.isGenerated) ground = Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.seaLevel - 0.6f);
+            var top = new Vector3(position.x, ground + 2.5f, position.z);
+            if (Physics.Raycast(top, Vector3.down, out RaycastHit hit, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) ground = hit.point.y;
+            return new Vector3(position.x, ground + 0.05f, position.z);
+        }
+
+        void TickRoamers(float dt)
+        {
+            WorldState world = Game.world;
+            for (int i = roamers.Count - 1; i >= 0; i--)
+            {
+                Enemy roamer = roamers[i];
+                if (roamer == null || !roamer.IsSpawned || !roamer.isAlive) roamers.RemoveAt(i);
+            }
+            if (world == null || !world.IsSpawned || !Game.worldReady)
+            {
+                wasNight = false;
+                return;
+            }
+            bool night = world.isNight;
+            if (night != wasNight)
+            {
+                wasNight = night;
+                if (night) roamerTimer = roamerFirstDelay;
+                else DismissRoamers();
+            }
+            if (!night) return;
+            roamerTimer -= dt;
+            if (roamerTimer > 0f) return;
+            roamerTimer = roamerInterval;
+            SpawnRoamerGroup(world.map);
+        }
+
+        void DismissRoamers()
+        {
+            for (int i = 0; i < roamers.Count; i++)
+            {
+                if (roamers[i] != null) roamers[i].ServerDismiss();
+            }
+        }
+
+        void SpawnRoamerGroup(MapDefinition map)
+        {
+            if (map == null || map.roamerEnemies == null || map.roamerEnemies.Length == 0) return;
+            int room = roamerCap - roamers.Count;
+            if (room <= 0) return;
+            PlayerAgent prey = PickPrey();
+            if (prey == null || !FindRoamerSpot(prey.transform.position, out Vector3 spot)) return;
+            string enemyId = map.roamerEnemies[Random.Range(0, map.roamerEnemies.Length)];
+            int size = Mathf.Min(room, Random.Range(roamerGroupMin, roamerGroupMax + 1));
+            for (int i = 0; i < size; i++)
+            {
+                Vector2 offset = Random.insideUnitCircle * 3.5f;
+                Enemy enemy = ServerSpawn(enemyId, spot + new Vector3(offset.x, 0f, offset.y), roamerHealthMultiplier);
+                if (enemy == null) continue;
+                enemy.ServerMakeRoamer(prey);
+                roamers.Add(enemy);
+            }
+        }
+
+        PlayerAgent PickPrey()
+        {
+            preyBuffer.Clear();
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player == null || !player.IsSpawned || !player.isAlive) continue;
+                if (Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
+                if (BossBase.IsFighting(player)) continue;
+                preyBuffer.Add(player);
+            }
+            PlayerAgent prey = preyBuffer.Count > 0 ? preyBuffer[Random.Range(0, preyBuffer.Count)] : null;
+            preyBuffer.Clear();
+            return prey;
+        }
+
+        bool FindRoamerSpot(Vector3 around, out Vector3 spot)
+        {
+            spot = around;
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated) return false;
+            float keepAway = roamerMinDistance * 0.7f;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                if (!terrain.TrySpawnPoint(around, roamerMinDistance, roamerMaxDistance, out Vector3 point)) continue;
+                if (!terrain.IsLand(point.x, point.z)) continue;
+                if (Game.pois != null && Game.pois.IsSafeZone(point)) continue;
+                if (NearAnyPlayer(point, keepAway)) continue;
+                spot = point;
+                return true;
+            }
+            return false;
+        }
+
+        static bool NearAnyPlayer(Vector3 point, float range)
+        {
+            float sqr = range * range;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player != null && player.isAlive && (player.transform.position - point).sqrMagnitude < sqr) return true;
+            }
+            return false;
+        }
+
+        void BuildPrefabMap(GameDatabase data)
+        {
+            prefabs.Clear();
+            prefabSource = data;
+            if (data == null || data.enemyPrefabs == null) return;
+            foreach (GameObject prefab in data.enemyPrefabs)
+            {
+                if (prefab == null) continue;
+                Enemy enemy = prefab.GetComponent<Enemy>();
+                if (enemy == null || string.IsNullOrEmpty(enemy.enemyId) || prefabs.ContainsKey(enemy.enemyId)) continue;
+                prefabs.Add(enemy.enemyId, prefab);
+            }
+        }
+
+        void EnsureCells()
+        {
+            int frame = Time.frameCount;
+            if (cellFrame == frame) return;
+            cellFrame = frame;
+            for (int i = 0; i < usedCells.Count; i++) cells[usedCells[i]].Clear();
+            usedCells.Clear();
+            inverseCell = 1f / Mathf.Max(0.5f, cellSize);
+            int alive = 0;
+            for (int i = enemies.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = enemies[i];
+                if (enemy == null)
+                {
+                    enemies.RemoveAt(i);
+                    registered.Remove(enemy);
+                    continue;
+                }
+                if (!enemy.isAlive) continue;
+                alive++;
+                Vector3 position = enemy.transform.position;
+                long key = Key(Mathf.FloorToInt(position.x * inverseCell), Mathf.FloorToInt(position.z * inverseCell));
+                if (!cells.TryGetValue(key, out List<Enemy> cell))
+                {
+                    cell = new List<Enemy>(8);
+                    cells[key] = cell;
+                }
+                if (cell.Count == 0) usedCells.Add(key);
+                cell.Add(enemy);
+            }
+            aliveCount = alive;
+        }
+
+        static void TryAdd(Enemy enemy, Vector3 center, float sqr, List<Enemy> results)
+        {
+            if (enemy == null || !enemy.isAlive) return;
+            Vector3 offset = enemy.transform.position - center;
+            if (offset.x * offset.x + offset.z * offset.z <= sqr) results.Add(enemy);
+        }
+
+        static long Key(int x, int z) => ((long)x << 32) | (uint)z;
+    }
+}

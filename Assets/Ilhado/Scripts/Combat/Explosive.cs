@@ -1,0 +1,322 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public enum ExplosiveKind : byte
+    {
+        Grenade,
+        Sticky,
+        Fire
+    }
+
+    public class Explosive : NetworkBehaviour
+    {
+        const byte flying = 0;
+        const byte stuck = 1;
+        const byte burning = 2;
+        const int burnMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.structureMask;
+
+        public ExplosiveKind kind;
+        public CombatLibrary library;
+        public Rigidbody body;
+        public GameObject visual;
+        public ParticleSystem trail;
+        public ParticleSystem fireLoop;
+        public Light glow;
+        public LightFlash blink;
+        public float fuseTime = 3f;
+        public float explosionRadius = 5f;
+        public float explosionDamage = 90f;
+        public float explosionStructureDamage = 120f;
+        public float burnDuration = 6f;
+        public float burnDps = 12f;
+        public float burnStructureDps = 40f;
+        public float burnTick = 0.5f;
+        public float burnHeight = 2.5f;
+        public float igniteTimeout = 8f;
+        public float stickOffset = 0.035f;
+        public float glowIntensity = 2.5f;
+        public float spinSpeed = 14f;
+        public float bounceSoundInterval = 0.15f;
+
+        public NetworkVariable<byte> state = new NetworkVariable<byte>(flying);
+        public NetworkVariable<double> detonateTime = new NetworkVariable<double>(0.0);
+
+        readonly Collider[] burnBuffer = new Collider[48];
+        readonly HashSet<Object> burned = new HashSet<Object>();
+        ulong throwerClientId = DamageInfo.noClient;
+        ushort weaponItem;
+        Vector3 launchVelocity;
+        bool exploded;
+        double nextBeep;
+        float nextTick;
+        float nextBounceSound;
+        bool burningShown;
+
+        public ulong thrower => throwerClientId;
+        public bool isArmed => state.Value == stuck;
+        public bool isBurning => state.Value == burning;
+
+        CombatLibrary Library() => CombatLibrary.Resolve(library);
+
+        void Awake()
+        {
+            if (body == null) body = GetComponent<Rigidbody>();
+        }
+
+        public void Arm(WeaponDefinition weapon, ushort item, ulong throwerId, Vector3 velocity)
+        {
+            if (weapon != null)
+            {
+                if (weapon.fuseTime > 0f) fuseTime = weapon.fuseTime;
+                if (weapon.explosionRadius > 0f) explosionRadius = weapon.explosionRadius;
+                if (weapon.explosionDamage > 0f) explosionDamage = weapon.explosionDamage;
+                if (weapon.explosionStructureDamage > 0f) explosionStructureDamage = weapon.explosionStructureDamage;
+            }
+            weaponItem = item;
+            throwerClientId = throwerId;
+            launchVelocity = velocity;
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            if (body != null) body.isKinematic = !IsServer;
+            if (IsServer)
+            {
+                double now = NetworkManager.ServerTime.Time;
+                detonateTime.Value = now + (kind == ExplosiveKind.Fire ? igniteTimeout : fuseTime);
+                if (body != null)
+                {
+                    body.linearVelocity = launchVelocity;
+                    body.angularVelocity = Random.onUnitSphere * spinSpeed;
+                }
+            }
+            nextBeep = 0.0;
+            state.OnValueChanged += OnStateChanged;
+            ApplyState(state.Value, false);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            state.OnValueChanged -= OnStateChanged;
+        }
+
+        void OnStateChanged(byte previous, byte current)
+        {
+            ApplyState(current, true);
+        }
+
+        void ApplyState(byte current, bool live)
+        {
+            if (trail != null)
+            {
+                if (current == flying && !trail.isPlaying) trail.Play();
+                else if (current != flying && trail.isPlaying) trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+            if (current != burning || burningShown) return;
+            burningShown = true;
+            if (visual != null) visual.SetActive(false);
+            if (fireLoop != null) fireLoop.Play();
+            if (glow != null) glow.enabled = true;
+            if (!live || !CombatLibrary.canRender) return;
+            Vector3 position = transform.position;
+            CombatLibrary lib = Library();
+            if (lib != null) ProjectileSystem.SpawnEffect(lib.explosionSmall, position, Vector3.up, 1.2f);
+            Sfx.PlayAt(SfxId.Explosion, position, 0.5f, 1.6f);
+        }
+
+        void Update()
+        {
+            if (!IsSpawned) return;
+            double now = NetworkManager.ServerTime.Time;
+            UpdateEffects(now);
+            if (IsServer) ServerUpdate(now);
+        }
+
+        void UpdateEffects(double now)
+        {
+            if (kind == ExplosiveKind.Sticky && !exploded)
+            {
+                double left = detonateTime.Value - now;
+                if (left > 0.0 && now >= nextBeep)
+                {
+                    float urgency = 1f - Mathf.Clamp01((float)(left / Mathf.Max(0.1f, fuseTime)));
+                    nextBeep = now + Mathf.Lerp(1f, 0.11f, urgency * urgency);
+                    Sfx.PlayAt(SfxId.C4Beep, transform.position, 0.8f, 1f + urgency * 0.35f);
+                    if (blink != null) blink.Play();
+                }
+            }
+            if (kind == ExplosiveKind.Fire && state.Value == burning && glow != null)
+            {
+                float time = Time.time;
+                glow.intensity = glowIntensity * (0.75f + 0.5f * Mathf.PerlinNoise(time * 7f, 0.37f));
+            }
+        }
+
+        void ServerUpdate(double now)
+        {
+            if (exploded) return;
+            if (kind == ExplosiveKind.Fire)
+            {
+                if (state.Value == burning)
+                {
+                    if (Time.time >= nextTick)
+                    {
+                        nextTick = Time.time + burnTick;
+                        Burn();
+                    }
+                    if (now >= detonateTime.Value) Finish();
+                    return;
+                }
+                if (BelowWater()) Finish();
+                else if (now >= detonateTime.Value) Ignite(transform.position, Vector3.up);
+                return;
+            }
+            if (BelowWater())
+            {
+                Finish();
+                return;
+            }
+            if (now >= detonateTime.Value) Detonate();
+        }
+
+        bool BelowWater()
+        {
+            TerrainGenerator terrain = Game.terrain;
+            return terrain != null && terrain.isGenerated && transform.position.y < terrain.seaLevel - 1.5f;
+        }
+
+        void OnCollisionEnter(Collision collision)
+        {
+            if (!IsServer || !IsSpawned || exploded || state.Value != flying) return;
+            Vector3 point = transform.position;
+            Vector3 normal = Vector3.up;
+            if (collision.contactCount > 0)
+            {
+                ContactPoint contact = collision.GetContact(0);
+                point = contact.point;
+                normal = contact.normal;
+            }
+            switch (kind)
+            {
+                case ExplosiveKind.Sticky:
+                    Stick(point, normal);
+                    break;
+                case ExplosiveKind.Fire:
+                    Ignite(point, normal);
+                    break;
+                default:
+                    if (Time.time >= nextBounceSound && collision.relativeVelocity.sqrMagnitude > 4f)
+                    {
+                        nextBounceSound = Time.time + bounceSoundInterval;
+                        BounceFxRpc(point, Mathf.Clamp01(collision.relativeVelocity.magnitude / 12f));
+                    }
+                    break;
+            }
+        }
+
+        void Stick(Vector3 point, Vector3 normal)
+        {
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
+            if (normal.sqrMagnitude < 0.0001f) normal = Vector3.up;
+            Vector3 hint = Mathf.Abs(normal.y) > 0.95f ? Vector3.forward : Vector3.up;
+            transform.SetPositionAndRotation(point + normal * stickOffset, Quaternion.LookRotation(hint, normal));
+            state.Value = stuck;
+            BounceFxRpc(point, 0.4f);
+        }
+
+        void Ignite(Vector3 point, Vector3 normal)
+        {
+            if (state.Value == burning) return;
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
+            Vector3 ground = point + normal * 0.05f;
+            if (Physics.Raycast(point + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) ground = hit.point + Vector3.up * 0.05f;
+            transform.SetPositionAndRotation(ground, Quaternion.identity);
+            detonateTime.Value = NetworkManager.ServerTime.Time + burnDuration;
+            nextTick = Time.time + 0.1f;
+            state.Value = burning;
+        }
+
+        void Burn()
+        {
+            float tick = burnTick;
+            Vector3 center = transform.position;
+            DamageSystem.SyncPhysics();
+            int count = Physics.OverlapSphereNonAlloc(center + Vector3.up * 0.5f, explosionRadius, burnBuffer, burnMask, QueryTriggerInteraction.Ignore);
+            burned.Clear();
+            DamageInfo template = Template(DamageSource.Fire);
+            for (int i = 0; i < count; i++)
+            {
+                Collider collider = burnBuffer[i];
+                if (collider == null) continue;
+                IDamageable target = collider.GetComponentInParent<IDamageable>();
+                Component component = target as Component;
+                if (component == null || !burned.Add(component) || !target.isAlive) continue;
+                Bounds bounds = collider.bounds;
+                if (bounds.min.y > center.y + burnHeight) continue;
+                Vector3 closest = bounds.ClosestPoint(center);
+                Vector3 flat = closest - center;
+                flat.y = 0f;
+                if (flat.sqrMagnitude > explosionRadius * explosionRadius) continue;
+                DamageTargetKind targetKind = DamageSystem.Classify(component, out StructurePiece piece);
+                float amount;
+                if (targetKind == DamageTargetKind.Structure)
+                {
+                    if (piece == null || piece.tier != BuildTier.Wood) continue;
+                    amount = burnStructureDps * tick;
+                }
+                else
+                {
+                    amount = burnDps * tick;
+                }
+                DamageInfo info = template;
+                info.amount = amount;
+                info.point = closest;
+                info.direction = Vector3.up;
+                DamageSystem.Apply(target, info);
+            }
+            burned.Clear();
+        }
+
+        void Detonate()
+        {
+            if (exploded) return;
+            exploded = true;
+            Vector3 center = transform.position + transform.up * 0.15f;
+            if (kind != ExplosiveKind.Sticky) center = transform.position + Vector3.up * 0.2f;
+            DamageSystem.Explode(center, explosionRadius, explosionDamage, explosionStructureDamage, Template(DamageSource.Explosion));
+            Finish();
+        }
+
+        void Finish()
+        {
+            exploded = true;
+            if (IsSpawned && NetworkObject != null) NetworkObject.Despawn(true);
+        }
+
+        DamageInfo Template(DamageSource source)
+        {
+            AttackerKind attacker = throwerClientId != DamageInfo.noClient ? AttackerKind.Player : AttackerKind.World;
+            return new DamageInfo(0f, transform.position, Vector3.up, source).WithAttacker(attacker, throwerClientId, weaponItem);
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
+        void BounceFxRpc(Vector3 point, float strength)
+        {
+            if (!CombatLibrary.canRender) return;
+            Sfx.PlayAt(SfxId.MeleeHit, point, 0.25f + strength * 0.35f, Random.Range(1.6f, 1.9f));
+        }
+    }
+}

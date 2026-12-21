@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public interface IHudElement
+    {
+        void Build(Hud hud);
+    }
+
+    [DisallowMultipleComponent]
+    public class Hud : MonoBehaviour
+    {
+        public UiRoot root { get; private set; }
+        public RectTransform rect { get; private set; }
+        public HudVignette vignette { get; private set; }
+        public HudXRay xray { get; private set; }
+        public Nameplates nameplates { get; private set; }
+        public DamageNumbers damageNumbers { get; private set; }
+        public Crosshair crosshair { get; private set; }
+        public HudPrompt prompt { get; private set; }
+        public HudCompass compass { get; private set; }
+        public HudBanner banner { get; private set; }
+        public KillFeed killFeed { get; private set; }
+        public ChatBox chat { get; private set; }
+        public HudBars bars { get; private set; }
+        public Hotbar hotbar { get; private set; }
+        public HudWeapon weaponPanel { get; private set; }
+        public Notifications notifications { get; private set; }
+        public HudStatus status { get; private set; }
+        public HudMinimap minimap { get; private set; }
+        public HudGroup groupHints { get; private set; }
+
+        readonly List<Canvas> statusCanvases = new List<Canvas>();
+        bool statusHidden;
+
+        public bool headless => root != null && root.headless;
+        public bool isVisible => root != null && root.inGame && !root.headless;
+        public bool showGameplay => isVisible && !UiFocus.isActive;
+
+        public void Build(UiRoot owner)
+        {
+            root = owner;
+            rect = (RectTransform)transform;
+            vignette = Add<HudVignette>("Vignette", rect);
+            xray = Add<HudXRay>("XRay", rect);
+            nameplates = Add<Nameplates>("Nameplates", rect);
+            damageNumbers = Add<DamageNumbers>("DamageNumbers", rect);
+            crosshair = Add<Crosshair>("Crosshair", rect);
+            prompt = Add<HudPrompt>("Prompt", rect);
+            compass = Add<HudCompass>("Compass", rect);
+            banner = Add<HudBanner>("Banner", rect);
+            killFeed = Add<KillFeed>("KillFeed", rect);
+            chat = Add<ChatBox>("Chat", rect);
+            bars = Add<HudBars>("Vitals", rect);
+            hotbar = Add<Hotbar>("Hotbar", rect);
+            weaponPanel = Add<HudWeapon>("Weapon", rect);
+            status = Add<HudStatus>("Status", rect);
+            minimap = Add<HudMinimap>("Minimap", rect);
+            groupHints = Add<HudGroup>("GroupHints", owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect);
+            Transform noticeLayer = owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect;
+            notifications = Add<Notifications>("Notifications", noticeLayer);
+            statusCanvases.Clear();
+            AddStatusCanvas(bars);
+            AddStatusCanvas(hotbar);
+            AddStatusCanvas(weaponPanel);
+            AddStatusCanvas(status);
+            AddStatusCanvas(compass);
+            AddStatusCanvas(minimap);
+        }
+
+        void AddStatusCanvas(MonoBehaviour element)
+        {
+            if (element != null && element.TryGetComponent(out Canvas canvas)) statusCanvases.Add(canvas);
+        }
+
+        void LateUpdate()
+        {
+            bool hide = root != null && root.anyScreenOpen && (root.death == null || !root.death.isOpen);
+            if (hide == statusHidden) return;
+            statusHidden = hide;
+            for (int i = 0; i < statusCanvases.Count; i++)
+            {
+                if (statusCanvases[i] != null) statusCanvases[i].enabled = !hide;
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
+        }
+
+        public void Notify(string text, Color color)
+        {
+            if (notifications != null) notifications.Show(text, color);
+        }
+
+        public void ResetTransient()
+        {
+            if (damageNumbers != null) damageNumbers.Clear();
+            if (vignette != null) vignette.Clear();
+            if (crosshair != null) crosshair.Clear();
+            if (xray != null) xray.Clear();
+        }
+
+        T Add<T>(string name, Transform parent) where T : MonoBehaviour, IHudElement
+        {
+            RectTransform child = UiKit.CreateRect(name, parent);
+            UiKit.Stretch(child);
+            child.gameObject.AddComponent<Canvas>();
+            T element = child.gameObject.AddComponent<T>();
+            element.Build(this);
+            return element;
+        }
+    }
+}

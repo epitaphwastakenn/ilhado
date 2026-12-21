@@ -1,0 +1,44 @@
+namespace Ilhado
+{
+    public static class Layers
+    {
+        public const int pane = 2;
+        public const int ui = 5;
+        public const int world = 8;
+        public const int enemy = 9;
+        public const int viewModel = 10;
+        public const int player = 11;
+        public const int structure = 12;
+        public const int item = 13;
+        public const int boss = 14;
+
+        public const int defaultMask = 1;
+        public const int worldMask = 1 << world;
+        public const int enemyMask = 1 << enemy;
+        public const int viewModelMask = 1 << viewModel;
+        public const int playerMask = 1 << player;
+        public const int structureMask = 1 << structure;
+        public const int itemMask = 1 << item;
+        public const int bossMask = 1 << boss;
+        public const int groundMask = defaultMask | worldMask | structureMask;
+        public const int shootMask = defaultMask | worldMask | enemyMask | playerMask | structureMask | bossMask;
+        public const int interactMask = defaultMask | worldMask | structureMask | itemMask | enemyMask;
+        public const int buildBlockMask = defaultMask | worldMask | structureMask | playerMask | enemyMask | bossMask;
+        public const int cameraBlockMask = defaultMask | worldMask | structureMask;
+
+        public static string NameOf(int layer)
+        {
+            switch (layer)
+            {
+                case world: return "World";
+                case enemy: return "Enemy";
+                case viewModel: return "ViewModel";
+                case player: return "Player";
+                case structure: return "Structure";
+                case item: return "Item";
+                case boss: return "Boss";
+                default: return null;
+            }
+        }
+    }
+}

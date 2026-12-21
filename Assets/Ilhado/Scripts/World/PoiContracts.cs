@@ -1,0 +1,51 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    public enum LootTag : byte
+    {
+        General,
+        Kitchen,
+        Bedroom,
+        Living,
+        Bathroom,
+        Pharmacy,
+        Market,
+        Clothing,
+        Police,
+        Military,
+        Hunting,
+        Tools,
+        Garage,
+        Office,
+        Farm,
+        Fishing,
+        Bar,
+        Church,
+        Camp,
+        Outdoor
+    }
+
+    public struct PoiLootRoom
+    {
+        public int poiIndex;
+        public LootTag tag;
+        public Vector3 center;
+        public float yaw;
+        public Vector2 half;
+        public int spots;
+        public bool outdoor;
+    }
+
+    public struct PoiDoorway
+    {
+        public int id;
+        public int poiIndex;
+        public Vector3 position;
+        public Quaternion rotation;
+        public float width;
+        public float height;
+        public bool military;
+        public bool interior;
+    }
+}

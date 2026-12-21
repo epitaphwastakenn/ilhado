@@ -1,0 +1,237 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Ilhado
+{
+    public class MeshKit
+    {
+        static readonly Vector3[] icosahedronPoints = BuildIcosahedronPoints();
+
+        static readonly int[] icosahedronFaces =
+        {
+            0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11,
+            1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+            3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9,
+            4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+        };
+
+        readonly List<Vector3> vertices = new List<Vector3>();
+        readonly List<Vector3> normals = new List<Vector3>();
+        readonly List<Vector2> uvs = new List<Vector2>();
+        readonly List<int> indices = new List<int>();
+
+        public Matrix4x4 matrix = Matrix4x4.identity;
+
+        public int vertexCount => vertices.Count;
+        public int triangleCount => indices.Count / 3;
+
+        public void Clear()
+        {
+            vertices.Clear();
+            normals.Clear();
+            uvs.Clear();
+            indices.Clear();
+            matrix = Matrix4x4.identity;
+        }
+
+        public void Triangle(Vector3 a, Vector3 b, Vector3 c, Swatch swatch)
+        {
+            AddWorldTriangle(matrix.MultiplyPoint3x4(a), matrix.MultiplyPoint3x4(b), matrix.MultiplyPoint3x4(c), swatch);
+        }
+
+        public void TriangleAround(Vector3 a, Vector3 b, Vector3 c, Vector3 interior, Swatch swatch)
+        {
+            Vector3 wa = matrix.MultiplyPoint3x4(a);
+            Vector3 wb = matrix.MultiplyPoint3x4(b);
+            Vector3 wc = matrix.MultiplyPoint3x4(c);
+            Vector3 wi = matrix.MultiplyPoint3x4(interior);
+            Vector3 centroid = (wa + wb + wc) / 3f;
+            if (Vector3.Dot(Vector3.Cross(wb - wa, wc - wa), centroid - wi) < 0f) AddWorldTriangle(wa, wc, wb, swatch);
+            else AddWorldTriangle(wa, wb, wc, swatch);
+        }
+
+        public void TriangleFacing(Vector3 a, Vector3 b, Vector3 c, Vector3 direction, Swatch swatch)
+        {
+            Vector3 wa = matrix.MultiplyPoint3x4(a);
+            Vector3 wb = matrix.MultiplyPoint3x4(b);
+            Vector3 wc = matrix.MultiplyPoint3x4(c);
+            Vector3 wd = matrix.MultiplyVector(direction);
+            if (Vector3.Dot(Vector3.Cross(wb - wa, wc - wa), wd) < 0f) AddWorldTriangle(wa, wc, wb, swatch);
+            else AddWorldTriangle(wa, wb, wc, swatch);
+        }
+
+        public void QuadAround(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 interior, Swatch swatch)
+        {
+            TriangleAround(a, b, c, interior, swatch);
+            TriangleAround(a, c, d, interior, swatch);
+        }
+
+        public void QuadFacing(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 direction, Swatch swatch)
+        {
+            TriangleFacing(a, b, c, direction, swatch);
+            TriangleFacing(a, c, d, direction, swatch);
+        }
+
+        public void Box(Vector3 center, Vector3 size, Swatch swatch) => Box(center, Quaternion.identity, size, swatch);
+
+        public void Box(Vector3 center, Quaternion rotation, Vector3 size, Swatch swatch)
+        {
+            var corners = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+            {
+                var local = new Vector3((i & 1) == 0 ? -0.5f : 0.5f, (i & 2) == 0 ? -0.5f : 0.5f, (i & 4) == 0 ? -0.5f : 0.5f);
+                corners[i] = center + rotation * Vector3.Scale(local, size);
+            }
+            QuadAround(corners[0], corners[2], corners[6], corners[4], center, swatch);
+            QuadAround(corners[1], corners[3], corners[7], corners[5], center, swatch);
+            QuadAround(corners[0], corners[1], corners[5], corners[4], center, swatch);
+            QuadAround(corners[2], corners[3], corners[7], corners[6], center, swatch);
+            QuadAround(corners[0], corners[1], corners[3], corners[2], center, swatch);
+            QuadAround(corners[4], corners[5], corners[7], corners[6], center, swatch);
+        }
+
+        public void Prism(Vector3 baseCenter, float bottomRadius, float topRadius, float height, int sides, Swatch swatch)
+        {
+            sides = Mathf.Max(3, sides);
+            Vector3 top = baseCenter + Vector3.up * height;
+            Vector3 interior = baseCenter + Vector3.up * (height * 0.5f);
+            for (int i = 0; i < sides; i++)
+            {
+                float angle0 = i * Mathf.PI * 2f / sides;
+                float angle1 = (i + 1) * Mathf.PI * 2f / sides;
+                var direction0 = new Vector3(Mathf.Cos(angle0), 0f, Mathf.Sin(angle0));
+                var direction1 = new Vector3(Mathf.Cos(angle1), 0f, Mathf.Sin(angle1));
+                Vector3 bottom0 = baseCenter + direction0 * bottomRadius;
+                Vector3 bottom1 = baseCenter + direction1 * bottomRadius;
+                if (topRadius <= 0.0001f)
+                {
+                    TriangleAround(bottom0, bottom1, top, interior, swatch);
+                }
+                else
+                {
+                    Vector3 top0 = top + direction0 * topRadius;
+                    Vector3 top1 = top + direction1 * topRadius;
+                    QuadAround(bottom0, bottom1, top1, top0, interior, swatch);
+                    TriangleAround(top, top0, top1, interior, swatch);
+                }
+                if (bottomRadius > 0.0001f) TriangleAround(baseCenter, bottom1, bottom0, interior, swatch);
+            }
+        }
+
+        public void Blob(Vector3 center, Vector3 radii, int detail, float jitter, int seed, Swatch swatch)
+        {
+            Blob(center, radii, detail, jitter, seed, direction => swatch);
+        }
+
+        public void Blob(Vector3 center, Vector3 radii, int detail, float jitter, int seed, System.Func<Vector3, Swatch> paint)
+        {
+            var points = new List<Vector3>(icosahedronPoints);
+            var faces = new List<int>(icosahedronFaces);
+            for (int level = 0; level < detail; level++) Subdivide(points, faces);
+            var random = new System.Random(seed);
+            var shaped = new Vector3[points.Count];
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector3 direction = points[i].normalized;
+                float scale = 1f + ((float)random.NextDouble() * 2f - 1f) * jitter;
+                shaped[i] = center + Vector3.Scale(direction * scale, radii);
+            }
+            for (int f = 0; f < faces.Count; f += 3)
+            {
+                Vector3 direction = (points[faces[f]] + points[faces[f + 1]] + points[faces[f + 2]]).normalized;
+                TriangleAround(shaped[faces[f]], shaped[faces[f + 1]], shaped[faces[f + 2]], center, paint(direction));
+            }
+        }
+
+        public Mesh ToMesh(string name)
+        {
+            var mesh = new Mesh { name = name };
+            ApplyTo(mesh);
+            return mesh;
+        }
+
+        public void ApplyTo(Mesh mesh)
+        {
+            mesh.Clear();
+            mesh.indexFormat = vertices.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(indices, 0);
+            mesh.RecalculateBounds();
+        }
+
+        void AddWorldTriangle(Vector3 a, Vector3 b, Vector3 c, Swatch swatch)
+        {
+            Vector3 normal = Vector3.Cross(b - a, c - a);
+            float lengthSquared = normal.sqrMagnitude;
+            if (lengthSquared < 1e-14f) return;
+            normal /= Mathf.Sqrt(lengthSquared);
+            Vector2 uv = Palette.Uv(swatch);
+            int start = vertices.Count;
+            vertices.Add(a);
+            vertices.Add(b);
+            vertices.Add(c);
+            normals.Add(normal);
+            normals.Add(normal);
+            normals.Add(normal);
+            uvs.Add(uv);
+            uvs.Add(uv);
+            uvs.Add(uv);
+            indices.Add(start);
+            indices.Add(start + 1);
+            indices.Add(start + 2);
+        }
+
+        static void Subdivide(List<Vector3> points, List<int> faces)
+        {
+            var cache = new Dictionary<long, int>();
+            var result = new List<int>(faces.Count * 4);
+            for (int f = 0; f < faces.Count; f += 3)
+            {
+                int a = faces[f];
+                int b = faces[f + 1];
+                int c = faces[f + 2];
+                int ab = Midpoint(points, cache, a, b);
+                int bc = Midpoint(points, cache, b, c);
+                int ca = Midpoint(points, cache, c, a);
+                result.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+            }
+            faces.Clear();
+            faces.AddRange(result);
+        }
+
+        static int Midpoint(List<Vector3> points, Dictionary<long, int> cache, int a, int b)
+        {
+            long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+            if (cache.TryGetValue(key, out int index)) return index;
+            index = points.Count;
+            points.Add(((points[a] + points[b]) * 0.5f).normalized);
+            cache[key] = index;
+            return index;
+        }
+
+        static Vector3[] BuildIcosahedronPoints()
+        {
+            float t = (1f + Mathf.Sqrt(5f)) * 0.5f;
+            var points = new[]
+            {
+                new Vector3(-1f, t, 0f),
+                new Vector3(1f, t, 0f),
+                new Vector3(-1f, -t, 0f),
+                new Vector3(1f, -t, 0f),
+                new Vector3(0f, -1f, t),
+                new Vector3(0f, 1f, t),
+                new Vector3(0f, -1f, -t),
+                new Vector3(0f, 1f, -t),
+                new Vector3(t, 0f, -1f),
+                new Vector3(t, 0f, 1f),
+                new Vector3(-t, 0f, -1f),
+                new Vector3(-t, 0f, 1f),
+            };
+            for (int i = 0; i < points.Length; i++) points[i] = points[i].normalized;
+            return points;
+        }
+    }
+}
