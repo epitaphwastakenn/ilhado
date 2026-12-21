@@ -208,6 +208,19 @@ namespace Ilhado.EditorTools
             return new FxSpec { name = "Coluna", kind = FxKind.Volume, material = FireMaterials.smoke, count = count, waves = waves, waveGap = gap, duration = waves * gap + 0.1f, delay = 0.16f, life = life, speed = new Vector2(0.2f, 0.9f), size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-9f, 9f), radius = 0.9f, position = new Vector3(0f, 1.3f, 0f), colorA = new Color(0.22f, 0.21f, 0.2f, 1f), colorB = new Color(0.36f, 0.345f, 0.33f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.08f, 0.85f), (0.4f, 0.66f), (0.72f, 0.3f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (0.25f, 0.95f), (1f, 2f)), rise = rise, noise = 0.25f, noiseScale = 0.2f, noiseSpeed = 0.25f, fudge = 2f, fireLight = 1.2f };
         }
 
+        static FxSpec Crater(int waves, float gap, Vector2 size, Vector2 life)
+        {
+            FxSpec smoke = Column(1, waves, gap, size, life, new Vector2(1f, 2f));
+            smoke.name = "Cratera";
+            smoke.delay = 0.9f;
+            smoke.radius = 0.6f;
+            smoke.position = new Vector3(0f, size.x * 0.4f, 0f);
+            smoke.startFrame = new Vector2(0.24f, 0.38f);
+            smoke.frameSpan = 0.6f;
+            smoke.fade = FxParticles.Alpha((0f, 0f), (0.12f, 0.62f), (0.45f, 0.42f), (1f, 0f));
+            return smoke;
+        }
+
         static GameObject BlastSmall()
         {
             BlastParts parts = Begin("ExplosaoPequena");
@@ -251,6 +264,7 @@ namespace Ilhado.EditorTools
             lobes.rise = new Vector2(0.4f, 1.8f);
             parts.Add(lobes);
             parts.Add(Column(3, 7, 0.14f, new Vector2(2.9f, 4.4f), new Vector2(4.5f, 7.5f), new Vector2(1.1f, 2.7f)), parts.drifting);
+            parts.Add(Crater(13, 0.3f, new Vector2(1.5f, 2.6f), new Vector2(2.8f, 4.4f)), parts.grounded, parts.drifting);
             parts.Add(DustRing(24, new Vector2(9f, 16f), new Vector2(1.7f, 2.9f), new Vector2(1.2f, 2.6f)), parts.grounded, parts.dust);
             parts.Add(Plume(10, new Vector2(8f, 16f), new Vector2(1.4f, 2.4f), 24f), parts.grounded, parts.dust);
             parts.Add(Clods(26, new Vector2(7f, 16f), new Vector2(0.07f, 0.24f)), parts.grounded, parts.chunks);
@@ -289,6 +303,7 @@ namespace Ilhado.EditorTools
             column.radius = 1.5f;
             column.position = new Vector3(0f, 2.4f, 0f);
             parts.Add(column, parts.drifting);
+            parts.Add(Crater(26, 0.3f, new Vector2(2.4f, 4f), new Vector2(3.6f, 6f)), parts.grounded, parts.drifting);
             parts.Add(DustRing(36, new Vector2(15f, 26f), new Vector2(2.6f, 4.6f), new Vector2(1.8f, 3.8f)), parts.grounded, parts.dust);
             parts.Add(Plume(16, new Vector2(12f, 24f), new Vector2(2.1f, 3.7f), 20f), parts.grounded, parts.dust);
             parts.Add(Clods(48, new Vector2(10f, 24f), new Vector2(0.09f, 0.4f)), parts.grounded, parts.chunks);

@@ -98,6 +98,7 @@ namespace Ilhado
             BeginVoices();
             system.grounds.OnListChanged += OnGrounds;
             groundsDirty = true;
+            StartCoroutine(Warm());
         }
 
         void Unbind()

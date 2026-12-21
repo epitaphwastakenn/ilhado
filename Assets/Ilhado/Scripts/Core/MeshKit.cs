@@ -26,12 +26,6 @@ namespace Ilhado
         public int vertexCount => vertices.Count;
         public int triangleCount => indices.Count / 3;
 
-        public MeshKit Shift(Vector3 offset)
-        {
-            for (int i = 0; i < vertices.Count; i++) vertices[i] += offset;
-            return this;
-        }
-
         public void Clear()
         {
             vertices.Clear();
@@ -148,6 +142,12 @@ namespace Ilhado
                 Vector3 direction = (points[faces[f]] + points[faces[f + 1]] + points[faces[f + 2]]).normalized;
                 TriangleAround(shaped[faces[f]], shaped[faces[f + 1]], shaped[faces[f + 2]], center, paint(direction));
             }
+        }
+
+        public MeshKit Shift(Vector3 offset)
+        {
+            for (int i = 0; i < vertices.Count; i++) vertices[i] += offset;
+            return this;
         }
 
         public Mesh ToMesh(string name)

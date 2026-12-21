@@ -65,6 +65,15 @@ namespace Ilhado
             Silence(trailing);
         }
 
+        public void Sample()
+        {
+            waiting = false;
+            playing = false;
+            if (flash != null) flash.enabled = false;
+            for (int i = 0; i < systems.Length; i++) systems[i].Emit(1);
+            for (int i = 0; i < trailing.Length; i++) trailing[i].Emit(1);
+        }
+
         static void Silence(ParticleSystem[] list)
         {
             for (int i = 0; i < list.Length; i++) list[i].Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);

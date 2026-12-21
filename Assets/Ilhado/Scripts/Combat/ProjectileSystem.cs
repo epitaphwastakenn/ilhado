@@ -436,7 +436,7 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void ExplosionFxRpc(Vector3 position, float radius)
         {
-            PlayExplosion(position, radius, true);
+            PlayExplosion(position, Mathf.Abs(radius), true, radius < 0f);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
