@@ -20,8 +20,13 @@ namespace Ilhado
 
         static readonly List<Sheet> sheets = new List<Sheet>();
         static readonly List<CharacterModel> dolls = new List<CharacterModel>();
+        static readonly List<float> busyFrames = new List<float>();
+        static readonly List<float> freeFrames = new List<float>();
         static CharacterPortraits studio;
         static int sheetIndex;
+        static int scene = -1;
+        static int sceneFrames;
+        static float sceneTime;
         static int passed;
         static int failed;
 
@@ -30,8 +35,13 @@ namespace Ilhado
         {
             sheets.Clear();
             dolls.Clear();
+            busyFrames.Clear();
+            freeFrames.Clear();
             studio = null;
             sheetIndex = 0;
+            scene = -1;
+            sceneFrames = 0;
+            sceneTime = 0f;
             passed = 0;
             failed = 0;
         }
@@ -489,7 +499,15 @@ namespace Ilhado
         static void RunLine(AutoPilot pilot, PlayerAgent player, float t)
         {
             if (t > 1.5f && pilot.Once("lineUp")) LineUp(player);
-            if (t > 6f && pilot.Once("lineShots"))
+            if (t > 8f && t <= 13f) busyFrames.Add(Time.unscaledDeltaTime);
+            if (t > 13f && pilot.Once("lineHide"))
+            {
+                foreach (CharacterModel doll in dolls) doll.gameObject.SetActive(false);
+            }
+            if (t > 13.5f && t <= 18.5f) freeFrames.Add(Time.unscaledDeltaTime);
+            bool dressed = dolls.Count > 0;
+            foreach (CharacterModel doll in dolls) dressed &= doll != null && doll.lookReady && !doll.lookBusy;
+            if (t > 4f && dressed && pilot.Once("lineShots"))
             {
                 Transform center = player.transform;
                 Vector3 middle = center.position + center.forward * 7f;
@@ -498,10 +516,22 @@ namespace Ilhado
                 pilot.DroneShot("fila_costas", middle + center.forward * 5f + Vector3.up * 1.9f + center.right, middle + Vector3.up, 58f, 900f);
                 pilot.DroneShot("fila_rosto", middle - center.forward * 1.35f + center.right * 1.1f + Vector3.up * 1.62f, middle + center.right * 1.1f + Vector3.up * 1.52f, 40f, 900f);
             }
-            if (t < 8f || !pilot.Once("lineDone")) return;
+            if (t < 18.6f || !pilot.Once("lineDone")) return;
+            float with = Middle(busyFrames);
+            float without = Middle(freeFrames);
+            int vertices = 0;
+            foreach (CharacterModel doll in dolls) vertices += doll.skin != null && doll.skin.sharedMesh != null ? doll.skin.sharedMesh.vertexCount : 0;
+            pilot.Note($"{dolls.Count} personagens na tela ({vertices} vértices): {with * 1000f:0.00} ms por quadro, sem eles {without * 1000f:0.00} ms, cada um custa {(with - without) * 1000f / Mathf.Max(1, dolls.Count):0.000} ms");
             foreach (CharacterModel doll in dolls) UnityEngine.Object.Destroy(doll.gameObject);
             dolls.Clear();
             pilot.Leave();
+        }
+
+        static float Middle(List<float> values)
+        {
+            if (values.Count == 0) return 0f;
+            values.Sort();
+            return values[values.Count / 2];
         }
 
         static void LineUp(PlayerAgent player)
@@ -523,44 +553,96 @@ namespace Ilhado
             }
         }
 
+        static readonly string[] sceneItems = { string.Empty, "fuzil_ak", "fuzil_ak", "pistola", "machado", "bandagem", "fuzil_ak", "fuzil_ak", "fuzil_ak" };
+        static readonly string[] scenes = { "soco", "fuzil", "mira", "pistola", "machado", "bandagem", "camiseta", "jaqueta", "equipado" };
+
         static void RunPlay(AutoPilot pilot, PlayerAgent player, float t)
         {
-            string[] guns = { null, "ak47", "pistola", "faca", null, "machado" };
-            const float length = 5.5f;
-            int step = Mathf.FloorToInt((t - 2f) / length);
-            if (t < 2f) return;
-            if (step >= guns.Length)
+            GameInput.simulatedAim = scene >= 0 && scene < scenes.Length && scenes[scene] == "mira";
+            if (t < 1.5f || player.model == null) return;
+            if (scene < 0)
             {
-                if (pilot.Once("playDone"))
-                {
-                    Total(pilot);
-                    pilot.Leave();
-                }
+                if (player.vitals != null) player.vitals.godMode = true;
+                BeginScene(pilot, player);
                 return;
             }
-            float local = (t - 2f) - step * length;
-            if (pilot.Once("playKit" + step))
+            if (scene >= scenes.Length)
             {
-                var random = new System.Random(500 + step);
-                CharacterProfile profile = CharacterProfile.RandomStyle(random);
-                profile[Trait.TattooArmRight] = (byte)(1 + step * 2);
-                profile[Trait.TattooArmLeft] = (byte)(2 + step * 2);
-                profile[Trait.WristRight] = (byte)(1 + step);
-                profile[Trait.WristLeft] = (byte)(3 + step);
-                profile[Trait.Ring] = (byte)(1 + step % 5);
-                profile[Trait.Body] = (byte)step;
-                player.profile.Value = profile;
-                if (step == 1) pilot.GiveKit(player);
-                if (step == 3) pilot.EquipAll(player);
+                if (!pilot.Once("playDone")) return;
+                Total(pilot);
+                pilot.Leave();
+                return;
             }
-            if (local > 2.2f && pilot.Once("playFirst" + step)) pilot.Shot($"jogo_{step}_primeira");
-            if (local > 2.6f && pilot.Once("playPunch" + step) && step == 0) player.model.PlayAction(AvatarAction.PunchRight);
-            if (local < 3f || !pilot.Once("playThird" + step)) return;
+            bool settled = player.model.lookReady && !player.model.lookBusy;
+            sceneFrames = settled ? sceneFrames + 1 : 0;
+            sceneTime = settled ? sceneTime + Time.unscaledDeltaTime : 0f;
+            if (sceneFrames < 12 || sceneTime < 1.7f) return;
+            string name = scenes[scene];
+            if (name == "soco" && pilot.Once("playPunch"))
+            {
+                GameInput.simulatedFireFrame = Time.frameCount;
+                sceneTime = 1.7f - 0.19f;
+                return;
+            }
+            string held = player.weapon.heldItem != null ? player.weapon.heldItem.id : string.Empty;
+            Check(pilot, held == sceneItems[scene] && player.model.viewMaterial != null, $"cena {name}: na mão '{held}', braços com a pele do perfil");
+            pilot.Shot($"jogo_{scene}_{name}_primeira");
             Transform body = player.transform;
             player.model.SetFirstPersonMode(false);
-            pilot.DroneShot($"jogo_{step}_frente", body.position + body.forward * 2.6f + body.right * 0.9f + Vector3.up * 1.5f, body.position + Vector3.up * 1f, 50f, 900f);
-            pilot.DroneShot($"jogo_{step}_costas", body.position - body.forward * 2.6f + body.right * 1.2f + Vector3.up * 1.7f, body.position + Vector3.up * 1f, 50f, 900f);
+            pilot.DroneShot($"jogo_{scene}_{name}_frente", body.position + body.forward * 2.5f + body.right * 1f + Vector3.up * 1.5f, body.position + Vector3.up * 0.95f, 46f, 900f);
+            pilot.DroneShot($"jogo_{scene}_{name}_costas", body.position - body.forward * 2.5f + body.right * 1.2f + Vector3.up * 1.7f, body.position + Vector3.up * 0.95f, 46f, 900f);
             player.model.SetFirstPersonMode(!player.cameraRig.isThirdPerson);
+            BeginScene(pilot, player);
+        }
+
+        static void BeginScene(AutoPilot pilot, PlayerAgent player)
+        {
+            scene++;
+            sceneFrames = 0;
+            sceneTime = 0f;
+            if (scene >= scenes.Length) return;
+            var random = new System.Random(500 + scene);
+            CharacterProfile profile = CharacterProfile.RandomStyle(random);
+            profile[Trait.TattooArmRight] = (byte)(1 + scene * 2 % 15);
+            profile[Trait.TattooArmLeft] = (byte)(1 + (scene * 2 + 5) % 15);
+            profile[Trait.WristRight] = (byte)(1 + scene % 9);
+            profile[Trait.WristLeft] = (byte)(1 + (scene + 2) % 9);
+            profile[Trait.Ring] = (byte)(1 + scene % 5);
+            profile[Trait.Body] = (byte)(scene % 7);
+            profile[Trait.Skin] = (byte)(new[] { 2, 0, 5, 3, 1, 6, 4, 2, 9 }[scene]);
+            player.profile.Value = profile;
+            switch (scenes[scene])
+            {
+                case "fuzil":
+                    DebugCheats.Give(player, "fuzil_ak", 1);
+                    DebugCheats.Give(player, "pistola", 1);
+                    DebugCheats.Give(player, "machado", 1);
+                    DebugCheats.Give(player, "bandagem", 3);
+                    player.inventory.RequestBindHotbarRpc(3, Game.items.IndexOf(Game.items.Find("machado")));
+                    player.inventory.RequestBindHotbarRpc(4, Game.items.IndexOf(Game.items.Find("bandagem")));
+                    GameInput.SimulatePress(GameButton.Hotbar1);
+                    break;
+                case "pistola":
+                    GameInput.SimulatePress(GameButton.Hotbar2);
+                    break;
+                case "machado":
+                    GameInput.SimulatePress(GameButton.Hotbar1 + 3);
+                    break;
+                case "bandagem":
+                    GameInput.SimulatePress(GameButton.Hotbar1 + 4);
+                    break;
+                case "camiseta":
+                    DebugCheats.Give(player, "camiseta", 1);
+                    GameInput.SimulatePress(GameButton.Hotbar1);
+                    break;
+                case "jaqueta":
+                    player.inventory.RequestUseRpc(ItemLocation.AtEquip(EquipSlot.Shirt));
+                    DebugCheats.Give(player, "jaqueta", 1);
+                    break;
+                case "equipado":
+                    pilot.GiveKit(player);
+                    break;
+            }
         }
 
         static string Print(CharacterProfile profile) => $"{profile.GetHashCode():x8} cabelo={CharacterTraits.Of(Trait.Hair).names[profile[Trait.Hair]]} pele={CharacterTraits.Of(Trait.Skin).names[profile[Trait.Skin]]} altura={profile.heightScale:0.000}";
