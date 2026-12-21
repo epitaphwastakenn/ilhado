@@ -7,6 +7,9 @@ namespace Ilhado
     [DefaultExecutionOrder(-50)]
     public class EnemyManager : MonoBehaviour
     {
+        public const float shotRange = 45f;
+        public const float shotRangeMuffled = 15f;
+
         public float cellSize = 4f;
         public float roamerInterval = 35f;
         public float roamerFirstDelay = 12f;
@@ -26,6 +29,7 @@ namespace Ilhado
         readonly List<Enemy> roamers = new List<Enemy>(32);
         readonly List<PlayerAgent> preyBuffer = new List<PlayerAgent>(8);
         readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
+        readonly List<PlayerTrace> traces = new List<PlayerTrace>(8);
         GameDatabase prefabSource;
         int cellFrame = -1;
         float inverseCell = 0.25f;
@@ -35,6 +39,8 @@ namespace Ilhado
         public IReadOnlyList<Enemy> active => enemies;
         public int aliveCount { get; private set; }
         public int roamerCount => roamers.Count;
+        public EnemyNav nav { get; } = new EnemyNav();
+        public event System.Action<Enemy, Vector3, Vector3> enemyShot;
 
         void Awake()
         {
@@ -54,6 +60,7 @@ namespace Ilhado
         void OnDestroy()
         {
             if (Game.enemies == this) Game.enemies = null;
+            nav.Clear();
         }
 
         void OnSessionEnded()
@@ -62,13 +69,67 @@ namespace Ilhado
             killBuffer.Clear();
             roamerTimer = 0f;
             wasNight = false;
+            traces.Clear();
+            nav.Clear();
+            PoliceWatch.ResetSession();
         }
 
         void Update()
         {
             EnsureCells();
-            if (Game.isServer) TickRoamers(Time.deltaTime);
+            if (!Game.isServer) return;
+            TickTraces(Time.deltaTime);
+            nav.Tick(Time.deltaTime);
+            PoliceWatch.Tick();
+            TickRoamers(Time.deltaTime);
         }
+
+        void TickTraces(float dt)
+        {
+            for (int i = traces.Count - 1; i >= 0; i--)
+            {
+                if (traces[i].player == null || !traces[i].player.IsSpawned) traces.RemoveAt(i);
+            }
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++) TraceOf(players[i])?.Tick(dt);
+        }
+
+        public PlayerTrace TraceOf(PlayerAgent player)
+        {
+            if (player == null) return null;
+            for (int i = 0; i < traces.Count; i++)
+            {
+                if (traces[i].player == player) return traces[i];
+            }
+            if (!player.IsSpawned) return null;
+            var trace = new PlayerTrace(player);
+            traces.Add(trace);
+            return trace;
+        }
+
+        public void ReportShot(Vector3 origin, AttackerKind kind, ulong shooterId)
+        {
+            if (!Game.isServer) return;
+            bool fromPlayer = kind == AttackerKind.Player;
+            if (fromPlayer) TraceOf(Game.FindPlayer(shooterId))?.MarkShot();
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy enemy = enemies[i];
+                if (enemy == null || !enemy.isAlive || !enemy.isAwake || kind == AttackerKind.Enemy && !enemy.isPolice) continue;
+                if (!fromPlayer && enemy.NetworkObjectId == shooterId) continue;
+                if ((enemy.transform.position - origin).sqrMagnitude > shotRange * shotRange) continue;
+                enemy.HearShot(origin, Muffled(enemy.center, origin));
+            }
+        }
+
+        public static bool Muffled(Vector3 ear, Vector3 origin)
+        {
+            const int mask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
+            if (!Physics.Linecast(ear, origin, mask, QueryTriggerInteraction.Ignore)) return false;
+            return Physics.Linecast(ear + Vector3.up * 3f, origin + Vector3.up * 3f, mask, QueryTriggerInteraction.Ignore) || Physics.Linecast(origin, origin + Vector3.up * 3f, mask, QueryTriggerInteraction.Ignore) || Physics.Linecast(ear, ear + Vector3.up * 3f, mask, QueryTriggerInteraction.Ignore);
+        }
+
+        public void ReportEnemyShot(Enemy shooter, Vector3 muzzle, Vector3 aim) => enemyShot?.Invoke(shooter, muzzle, aim);
 
         public void Register(Enemy enemy)
         {
@@ -131,7 +192,7 @@ namespace Ilhado
             for (int i = 0; i < nearestBuffer.Count; i++)
             {
                 Enemy enemy = nearestBuffer[i];
-                if (exclude != null && exclude.Contains(enemy)) continue;
+                if (enemy.isBystander || exclude != null && exclude.Contains(enemy)) continue;
                 float sqr = (enemy.center - position).sqrMagnitude;
                 if (sqr > bestSqr) continue;
                 bestSqr = sqr;

@@ -24,16 +24,22 @@ namespace Ilhado
 
         public static EnemyCamp Create(Vector3 center, float radius, string[] enemyIds, int count)
         {
-            var go = new GameObject("Acampamento Inimigo");
+            EnemyCamp camp = Make<EnemyCamp>("Acampamento Inimigo", center, radius, enemyIds, count);
+            camp.Fill();
+            return camp;
+        }
+
+        protected static T Make<T>(string label, Vector3 center, float radius, string[] enemyIds, int count) where T : EnemyCamp
+        {
+            var go = new GameObject(label);
             if (Game.enemies != null) go.transform.SetParent(Game.enemies.transform, false);
             go.transform.position = center;
-            EnemyCamp camp = go.AddComponent<EnemyCamp>();
+            T camp = go.AddComponent<T>();
             camp.center = center;
             camp.radius = Mathf.Max(3f, radius);
             camp.enemyIds = enemyIds ?? new string[0];
             camp.count = Mathf.Max(0, count);
             camp.respawnTimer = Random.Range(camp.respawnMin, camp.respawnMax);
-            camp.Fill();
             return camp;
         }
 
@@ -102,12 +108,27 @@ namespace Ilhado
             }
         }
 
+        public void Alarm(Enemy source, Vector3 point)
+        {
+            float sqr = alertRadius * alertRadius;
+            for (int i = 0; i < members.Count; i++)
+            {
+                Enemy member = members[i];
+                if (member == null || member == source || !member.isAlive || member.mood != EnemyMood.Patrol) continue;
+                if ((member.transform.position - source.transform.position).sqrMagnitude > sqr) continue;
+                Vector2 blur = Random.insideUnitCircle * 5f;
+                member.Investigate(point + new Vector3(blur.x, 0f, blur.y), true);
+            }
+        }
+
+        protected void Enlist(Enemy enemy) => members.Add(enemy);
+
         public void Forget(Enemy enemy)
         {
             members.Remove(enemy);
         }
 
-        void Fill()
+        protected void Fill()
         {
             if (enemyIds.Length == 0) return;
             Physics.SyncTransforms();
@@ -115,7 +136,7 @@ namespace Ilhado
             for (int i = members.Count; i < count; i++) SpawnOne(enemyIds[(i + offset) % enemyIds.Length]);
         }
 
-        void SpawnOne(string enemyId)
+        protected virtual void SpawnOne(string enemyId)
         {
             EnemyManager manager = Game.enemies;
             if (manager == null || string.IsNullOrEmpty(enemyId)) return;
@@ -156,7 +177,7 @@ namespace Ilhado
             return false;
         }
 
-        float HealthMultiplier()
+        protected static float HealthMultiplier()
         {
             WorldState world = Game.world;
             int day = world != null && world.IsSpawned ? world.day.Value : 1;
