@@ -10,6 +10,9 @@ namespace Ilhado
         const byte tunnelling = 2;
         const byte warning = 3;
         const byte erupting = 4;
+        const float backOffSpeed = 3f;
+        const float backOffRange = 1.5f;
+        const float backOffTime = 1.6f;
 
         public float sinkTime = 0.7f;
         public float tunnelSpeed = 6.2f;
@@ -22,9 +25,6 @@ namespace Ilhado
         public float triggerRange = 1.3f;
         public Vector2 surfaceTime = new Vector2(4.5f, 7f);
         public float maxTunnel = 9f;
-        public float backOffTime = 1.5f;
-        public float backOffRange = 1.1f;
-        public float backOffSpeed = 2.6f;
         public GameObject burstVfxPrefab;
         public Color dangerColor = new Color(1f, 0.62f, 0.2f, 1f);
         public ParticleSystem trail;
