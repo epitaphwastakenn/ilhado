@@ -188,7 +188,7 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.4f);
                 for (int i = 0; i < 6; i++)
                 {
-                    player.motor.AddRecoil(0f, -14f);
+                    player.motor.AddRecoil(0f, -28.8f);
                     float until = Time.time + 0.14f;
                     while (Time.time < until)
                     {

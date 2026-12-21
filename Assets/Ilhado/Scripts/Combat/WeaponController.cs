@@ -760,7 +760,7 @@ namespace Ilhado
             bool hull = weapon.weaponClass == WeaponClass.Shotgun;
             ShotFxLibrary fx = ShotFxLibrary.instance;
             GameObject shell = hull && fx != null && fx.shellViewHull != null ? fx.shellViewHull : lib.shellEject;
-            if (shell != null && !isScoped) Vfx.Spawn(shell, viewModel.ejector.position, viewModel.ejector.rotation, hull ? 1f : ShotFx.ShellScale(weapon), viewModel.ejector.parent);
+            if (shell != null && !isScoped) Vfx.Spawn(shell, viewModel.ejector.position, viewModel.ejector.rotation, hull ? 1f : Mathf.Min(1.2f, ShotFx.ShellScale(weapon)), viewModel.ejector.parent);
             ShellSound(hull, player != null ? player.transform.position + transform.right * 0.45f : transform.position);
         }
 

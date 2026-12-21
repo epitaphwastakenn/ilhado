@@ -9,6 +9,7 @@ namespace Ilhado
         public Vector2 speed = new Vector2(0.2f, 1.2f);
         public float spread = 0.03f;
         public float farthest = 70f;
+        public float nearest = 2f;
         public int maxPerSegment = 34;
 
         public void Trace(Vector3 from, Vector3 to)
@@ -31,7 +32,9 @@ namespace Ilhado
                 int count = Mathf.Min(maxPerSegment, Mathf.FloorToInt(wanted) + (Random.value < wanted - Mathf.Floor(wanted) ? 1 : 0));
                 for (int i = 0; i < count; i++)
                 {
-                    var emit = new ParticleSystem.EmitParams { position = from + direction * Random.Range(begin, end) + Random.insideUnitSphere * spread };
+                    Vector3 point = from + direction * Random.Range(begin, end) + Random.insideUnitSphere * spread;
+                    if ((point - eye).sqrMagnitude < nearest * nearest) continue;
+                    var emit = new ParticleSystem.EmitParams { position = point };
                     emit.velocity = Random.onUnitSphere * Random.Range(speed.x, speed.y) + direction * 0.6f;
                     systems[s].Emit(emit, 1);
                 }

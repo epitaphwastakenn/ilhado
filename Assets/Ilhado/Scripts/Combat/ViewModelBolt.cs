@@ -7,11 +7,11 @@ namespace Ilhado
         public Transform bolt;
         public MeshFilter boltFilter;
         public MeshRenderer boltRenderer;
-        public Vector3 boltOffset = new Vector3(-0.045f, 0.035f, 0.03f);
-        public Vector3 boltTilt = new Vector3(-7f, -10f, 21f);
+        public Vector3 boltOffset = new Vector3(-0.17f, 0.005f, 0.2f);
+        public Vector3 boltTilt = new Vector3(-9f, -12f, 50f);
         public Vector3 boltJolt = new Vector3(0f, 0.004f, -0.016f);
-        public Vector3 boltHand = new Vector3(0.012f, -0.012f, -0.014f);
-        public Vector3 boltHandEuler = new Vector3(6f, -12f, 38f);
+        public Vector3 boltHand = new Vector3(-0.002f, -0.008f, -0.016f);
+        public Vector3 boltHandEuler = new Vector3(-12f, -18f, 35f);
 
         public Vector3 cannonHipEuler = new Vector3(-2f, -8f, 0f);
         public Vector3 cannonAimEuler = new Vector3(-1.5f, -6f, 0f);
@@ -88,7 +88,7 @@ namespace Ilhado
             if (rightArm == null) return;
             float hand = BoltMotion.Hand(t);
             rightArm.localPosition = Vector3.Lerp(Vector3.zero, BoltMotion.Knob(held, t) + boltHand, hand);
-            rightArm.localRotation = Quaternion.Slerp(Quaternion.Euler(gripEuler), Quaternion.Euler(boltHandEuler), hand);
+            rightArm.localRotation = Quaternion.Slerp(Quaternion.Euler(gripEuler), Quaternion.Inverse(transform.localRotation) * Quaternion.Euler(boltHandEuler), hand);
         }
     }
 }

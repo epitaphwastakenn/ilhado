@@ -142,6 +142,7 @@ namespace Ilhado.EditorTools
             trail.systems = new[] { streaks, motes };
             trail.density = new[] { 3.2f, 1.8f };
             trail.maxPerSegment = 60;
+            trail.nearest = 3f;
             trail.speed = new Vector2(0.4f, 2.6f);
             trail.spread = 0.05f;
             return BuildKit.SavePrefab(root, prefabs + "/SparkTrail.prefab").GetComponent<ShotTrail>();
@@ -157,6 +158,7 @@ namespace Ilhado.EditorTools
             trail.systems = new[] { smoke, flames, embers };
             trail.density = new[] { 0.7f, 4.5f, 2f };
             trail.maxPerSegment = 70;
+            trail.nearest = 1.6f;
             trail.speed = new Vector2(0.05f, 0.6f);
             trail.spread = 0.035f;
             return BuildKit.SavePrefab(root, prefabs + "/EmberTrail.prefab").GetComponent<ShotTrail>();
@@ -274,10 +276,14 @@ namespace Ilhado.EditorTools
             GameObject ball = BuildKit.NewObject("Ball", root.transform, layer);
             charge.ballRenderer = BuildKit.AddMesh(ball, CoreMesh(), CoreMaterial("ChargeCore", sky), false);
             charge.ball = ball.transform;
+            GameObject heart = BuildKit.NewObject("Heart", ball.transform, layer);
+            BuildKit.AddMesh(heart, CoreMesh(), Blended("ChargeHeart", WeaponFxMaterials.Additive(), Color.white), false);
+            charge.heart = heart.transform;
             ParticleSystem halo = WeaponVfx.Burst(ball.transform, glow, new WeaponBurst { name = "Halo", layer = layer, material = glow, loop = true, rate = 26f, local = true, lifetime = new Vector2(0.1f, 0.14f), speed = Vector2.zero, size = new Vector2(3.4f, 4.1f), shapeRadius = 0.001f, spin = true, maxSize = 0.5f });
             ParticleSystem.MainModule haloMain = halo.main;
             haloMain.scalingMode = ParticleSystemScalingMode.Hierarchy;
             haloMain.startColor = new Color(1f, 1f, 1f, 0.5f);
+            charge.halo = halo;
             charge.haloRenderer = halo.GetComponent<ParticleSystemRenderer>();
             charge.inflow = WeaponVfx.Burst(root.transform, add, new WeaponBurst { name = "Inflow", layer = layer, material = add, loop = true, rate = 40f, local = true, lifetime = new Vector2(0.2f, 0.32f), speed = new Vector2(-0.62f, -0.42f) * s, size = new Vector2(0.005f, 0.009f) * s, shapeRadius = 0.16f * s, stretch = true, lengthScale = 3f, velocityScale = 0.05f, maxSize = 0.2f });
             ParticleSystem.ShapeModule shell = charge.inflow.shape;

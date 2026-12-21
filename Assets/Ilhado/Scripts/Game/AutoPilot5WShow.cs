@@ -97,13 +97,14 @@ namespace Ilhado
                 {
                     foreach (string gun in new[] { "fuzil_ak", "awp" })
                     {
-                        yield return Cast("pirata", cast);
+                        yield return Cast("mumia", cast);
                         if (cast.Count == 0) yield break;
                         yield return Equip(player, gun, mod);
-                        wantAim = gun != "awp";
+                        Handling saved = Steady(player.weapon.heldWeapon);
                         yield return Face(player, cast[0].transform.position + Vector3.up * 1.1f, 0.7f);
                         yield return Trigger(player);
-                        yield return Strip($"{prefix}_{(mod == "mod_bala_fogo" ? "fogo" : "choque")}_{gun}", 4, 0.012f, 0.06f, OnStage(9f, 2.6f, 5f), OnStage(0f, 1.2f, 11f));
+                        yield return Strip($"{prefix}_{(mod == "mod_bala_fogo" ? "fogo" : "choque")}_{gun}", 6, 0.012f, 0.05f, OnStage(7.5f, 2.6f, 5f), OnStage(1f, 1f, 13f));
+                        Restore(player.weapon.heldWeapon, saved);
                     }
                 }
                 Game.enemies.ServerKillAll(stagePosition, 90f);

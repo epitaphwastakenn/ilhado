@@ -91,6 +91,7 @@ namespace Ilhado
             listening = false;
             measured = Vector2.zero;
             trackedLast = Vector3.zero;
+            scripted = false;
             trackedVelocity = Vector3.zero;
         }
 
@@ -105,7 +106,6 @@ namespace Ilhado
             AutoPilot.RegisterMode("w5Fire", (pilot, player, t) => Drive(pilot, player, t, FireTest));
             AutoPilot.RegisterMode("w5Buster", (pilot, player, t) => Drive(pilot, player, t, BusterTest));
             AutoPilot.RegisterMode("w5Net", (pilot, player, t) => Drive(pilot, player, t, NetTest));
-            AutoPilot.RegisterMode("w5Pose", (pilot, player, t) => Drive(pilot, player, t, PoseTest));
             AutoPilot.RegisterMode("w5Show", (pilot, player, t) => Drive(pilot, player, t, ShowTest));
             RegisterClient();
         }

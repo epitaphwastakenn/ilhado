@@ -9,12 +9,14 @@ namespace Ilhado
         public ParticleSystem pulse;
         public Transform ball;
         public Renderer ballRenderer;
+        public Transform heart;
+        public ParticleSystem halo;
         public Renderer haloRenderer;
         public Light glow;
         public AudioSource hum;
         public Color[] colors = { new Color(1f, 0.62f, 0.08f, 1f), new Color(0.1f, 0.92f, 0.32f, 1f), new Color(0.1f, 0.55f, 1f, 1f) };
         public float ballSize = 0.05f;
-        public float lightIntensity = 2.4f;
+        public float lightIntensity = 1.5f;
         public float inflowRate = 46f;
         public float sparkRate = 26f;
         public float humVolume = 0.34f;
@@ -30,7 +32,11 @@ namespace Ilhado
             float dt = Time.deltaTime;
             strength = Mathf.MoveTowards(strength, charging ? Mathf.Clamp01(charge) : 0f, dt * (charging ? 6f : 14f));
             bool visible = strength > 0.001f;
-            if (gameObject.activeSelf != visible) gameObject.SetActive(visible);
+            if (gameObject.activeSelf != visible)
+            {
+                gameObject.SetActive(visible);
+                if (visible) Begin();
+            }
             if (!visible)
             {
                 level = -1;
@@ -47,6 +53,7 @@ namespace Ilhado
             float size = ballSize * (0.35f + 0.4f * strength + 0.3f * Mathf.Max(0, level)) * tremble;
             ball.localScale = Vector3.one * size;
             ball.localRotation = Quaternion.Euler(Time.time * 210f, Time.time * 330f, 0f);
+            heart.localScale = Vector3.one * (0.62f + 0.08f * Mathf.Sin(Time.time * 47f));
             glow.intensity = lightIntensity * strength * tremble;
             ParticleSystem.EmissionModule flow = inflow.emission;
             flow.rateOverTime = inflowRate * strength;
@@ -55,12 +62,21 @@ namespace Ilhado
             UpdateHum();
         }
 
+        void Begin()
+        {
+            halo.Play(false);
+            inflow.Play(false);
+            sparks.Play(false);
+        }
+
         void Recolor(Color color)
         {
             if (block == null) block = new MaterialPropertyBlock();
             block.SetColor(baseColorId, color);
             haloRenderer.SetPropertyBlock(block);
-            block.SetColor(baseColorId, Color.Lerp(color, Color.white, 0.6f));
+            Color shell = Color.Lerp(color, Color.white, 0.25f);
+            shell.a = 0.62f;
+            block.SetColor(baseColorId, shell);
             ballRenderer.SetPropertyBlock(block);
             glow.color = color;
             Paint(inflow, color);

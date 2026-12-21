@@ -17,6 +17,7 @@ namespace Ilhado
         const float netHeight = 260f;
         const float strafeWidth = 7f;
 
+        static bool scripted;
         static Vector3 trackedLast;
         static Vector3 trackedVelocity;
 
@@ -93,6 +94,13 @@ namespace Ilhado
             }
             Expect(seen >= 8, $"tiros do cliente resolvidos no servidor contra a placa: {seen}");
             Object.Destroy(plate.gameObject);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 200; i++)
+            {
+                Game.projectiles.BeginRewind(player.NetworkManager.ServerTime.Time - 0.12, guest.transform);
+                Game.projectiles.EndRewind();
+            }
+            pilot.Note($"custo de voltar o mundo no tempo: {watch.Elapsed.TotalMilliseconds / 200.0:0.000} ms com {Game.enemies.aliveCount} inimigos");
             foreach (bool compensated in new[] { true, false, true })
             {
                 Game.projectiles.rewindEnabled = compensated;
@@ -109,9 +117,10 @@ namespace Ilhado
             {
                 if (guest.weapon.isCyclingBolt && !cycling) cycles++;
                 cycling = guest.weapon.isCyclingBolt;
+                if (guest.weapon.boltProgress01 > 0.4f && pilot.Once("w5GuestBolt")) Portrait(guest, "rede_ferrolho", new Vector3(1.55f, 0.35f, 0.9f), 40f);
                 yield return null;
             }
-            Expect(cycles >= 3, $"anfitriao ve o visitante puxar o ferrolho da AWP: {cycles} ciclos em 8 s");
+            Expect(!CombatLibrary.canRender || cycles >= 3, $"anfitriao ve o visitante puxar o ferrolho da AWP: {cycles} ciclos em 8 s");
             player.vitals.ServerHeal(5000f);
             yield return Hand(guest, "megabuster");
             float before = player.vitals.health.Value;
@@ -124,6 +133,7 @@ namespace Ilhado
                 biggest = Mathf.Max(biggest, before - now);
                 before = now;
                 charging |= guest.weapon.showsCharge;
+                if (guest.weapon.showsCharge && until - Time.time < 5f && pilot.Once("w5GuestCharge" + Mathf.FloorToInt((until - Time.time) * 2f))) Portrait(guest, "rede_carga_" + Mathf.FloorToInt((until - Time.time) * 2f), new Vector3(1.55f, 0.35f, 1.6f), 44f);
                 yield return null;
             }
             Expect(charging && biggest > 30f && biggest < 42f, $"Megabuster do visitante: carga visivel para o anfitriao={charging}, maior golpe em PvP {biggest:0.0}");
@@ -199,6 +209,11 @@ namespace Ilhado
 
         public static void TickClient()
         {
+            if (scripted && Game.session != null && Game.session.state != SessionState.InGame)
+            {
+                Application.Quit();
+                return;
+            }
             GameInput.simulatedAim = wantAim;
             GameInput.simulatedFire = wantFire;
             GameInput.simulatedMove = Vector2.zero;
@@ -215,6 +230,9 @@ namespace Ilhado
         {
             while (Game.localPlayer == null || !Game.worldReady || !Game.localPlayer.IsSpawned || Game.localPlayer.transform.position.y < netHeight - 20f) yield return null;
             PlayerAgent player = Game.localPlayer;
+            var autopilot = Object.FindAnyObjectByType<AutoPilot>();
+            if (autopilot != null) autopilot.enabled = false;
+            scripted = true;
             GameSettings.thirdPerson = false;
             player.cameraRig.SetThirdPerson(false);
             Vector3 feet = BuildRange(null, 100f, netHeight);

@@ -29,12 +29,25 @@ namespace Ilhado
         float nextShape;
         int count;
         bool active;
+        bool beam;
 
         public void OnSpawned() => SetVisible(false);
 
         public void OnDespawned() => SetVisible(false);
 
+        public void Beam(Vector3 from, Vector3 to, Color color, float seconds)
+        {
+            beam = true;
+            Begin(from, to, color, 0.75f, seconds);
+        }
+
         public void Strike(Vector3 from, Vector3 to, Color color, float scale, float seconds)
+        {
+            beam = false;
+            Begin(from, to, color, scale, seconds);
+        }
+
+        void Begin(Vector3 from, Vector3 to, Color color, float scale, float seconds)
         {
             start = from;
             finish = to;
@@ -91,14 +104,14 @@ namespace Ilhado
             if (length < 0.01f) return;
             ShotPattern.Basis(along / length, out Vector3 right, out Vector3 up);
             count = Mathf.Clamp(Mathf.RoundToInt(length * 2.2f) + 3, 6, capacity);
-            float reach = Mathf.Min(maxOffset, length * roughness);
+            float reach = Mathf.Min(maxOffset, length * roughness) * (beam ? 0.3f : 1f);
             Vector2 drift = Random.insideUnitCircle * (reach * 0.7f);
             for (int i = 0; i < count; i++)
             {
                 float t = i / (count - 1f);
-                float swell = Mathf.Sin(t * Mathf.PI);
+                float swell = i == 0 || i == count - 1 ? 0f : Mathf.Sin(t * Mathf.PI);
                 Vector2 kink = Random.insideUnitCircle * (reach * 0.6f);
-                points[i] = start + along * t + (right * (drift.x + kink.x) + up * (drift.y + kink.y)) * Mathf.Sqrt(swell);
+                points[i] = start + along * t + (right * (drift.x + kink.x) + up * (drift.y + kink.y)) * (beam ? swell * Mathf.Min(1f, t * length * 0.14f) : Mathf.Sqrt(swell));
             }
             glow.positionCount = count;
             core.positionCount = count;
@@ -114,7 +127,7 @@ namespace Ilhado
 
         void Width(LineRenderer line, float size, float pixels, float strength, Vector3 tail, Vector3 head)
         {
-            line.startWidth = Mathf.Max(size, Pixel(tail) * pixels) * strength;
+            line.startWidth = Mathf.Max(beam ? size * 0.12f : size, Pixel(tail) * pixels) * strength;
             line.endWidth = Mathf.Max(size, Pixel(head) * pixels) * strength;
         }
 

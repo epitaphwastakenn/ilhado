@@ -227,7 +227,7 @@ namespace Ilhado
                 Sfx.PlayAt(SfxId.ElectricArc, point, 0.55f, Random.Range(1.1f, 1.3f));
             }
             if (spec.burnDps <= 0f) return;
-            SpawnEffect(fx.fireHit, point, normal, 1f);
+            SpawnEffect(fx.fireHit, point, normal, 1.35f);
             Sfx.PlayAt(SfxId.FireHit, point, 0.8f, Random.Range(0.95f, 1.1f));
         }
 
@@ -243,7 +243,7 @@ namespace Ilhado
                 if (spec.hitscan)
                 {
                     ElectricArc arc = Pools.Spawn(fx.arc, from, Quaternion.identity);
-                    if (arc != null) arc.Strike(from, to, arcColor, 0.8f, 0.2f);
+                    if (arc != null) arc.Beam(from, to, arcColor, 0.2f);
                 }
             }
             if (spec.burnDps <= 0f) return;
