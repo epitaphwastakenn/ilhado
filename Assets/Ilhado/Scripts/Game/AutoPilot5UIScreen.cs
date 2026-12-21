@@ -287,9 +287,9 @@ namespace Ilhado
             bool sent = small != null && Game.ui.inventory.RequestMove(small.location, InventoryRef.AtEquip(EquipSlot.Backpack), false, 1);
             yield return new WaitForSeconds(1.2f);
             Check(pilot, sent && model.Equipped(EquipSlot.Backpack).item == Id("mochila_pequena"), $"cliente trocou a mochila: {before} para {Shape(player)}");
-            ItemView large = Item("mochila_viagem", InventoryArea.Ground);
+            ItemView large = Item("mochila_viagem", InventoryArea.Page);
             if (large == null) NoteGround(pilot, player);
-            Check(pilot, large != null, "a mochila grande apareceu em Por perto para o cliente");
+            Check(pilot, large != null && large.location.page == InventoryPage.Backpack, "a mochila grande, vazia, entrou na pequena e aparece nos bolsos do cliente");
             sent = large != null && Game.ui.inventory.RequestMove(large.location, InventoryRef.AtEquip(EquipSlot.Backpack), false, 1);
             yield return new WaitForSeconds(1.2f);
             Check(pilot, sent && model.Equipped(EquipSlot.Backpack).item == Id("mochila_viagem") && model.Count(Id("mochila_pequena")) == 1, $"cliente vestiu a grande de volta: {Shape(player)}");
