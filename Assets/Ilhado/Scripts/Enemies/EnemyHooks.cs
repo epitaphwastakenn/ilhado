@@ -10,7 +10,6 @@ namespace Ilhado
         public bool isStaggered => staggerTimer > 0f;
         public bool isLeaving => returning || dismissed;
         public bool isGrounded => controller != null && controller.enabled && controller.isGrounded;
-        public PlayerAgent quarry => target != null ? target : hunted;
         public Vector3 facing => Forward();
 
         public void Face(Vector3 direction) => faceDirection = Flat(direction).normalized;
@@ -55,6 +54,8 @@ namespace Ilhado
             if (controller == null || !controller.enabled) return CollisionFlags.None;
             return controller.Move(velocity * dt);
         }
+
+        public Vector3 Guide(Vector3 position, Vector3 goal, float dt) => Travel(position, goal, dt);
 
         public Vector3 StayOnLand(Vector3 position, Vector3 step) => KeepOnLand(position, step);
 

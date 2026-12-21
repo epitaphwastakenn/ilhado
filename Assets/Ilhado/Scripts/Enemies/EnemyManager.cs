@@ -99,7 +99,11 @@ namespace Ilhado
         {
             Enemy enemy = ServerSpawn(enemyId, position, 1f);
             if (enemy == null) return null;
-            if (prey != null) enemy.ServerMakeRoamer(prey);
+            if (prey != null)
+            {
+                enemy.ServerMakeRoamer(prey);
+                enemy.ServerAlert(prey);
+            }
             guests.Add(new Guest { enemy = enemy, until = Time.time + seconds });
             return enemy;
         }
