@@ -202,7 +202,7 @@ namespace Ilhado
             builder.Clear();
             for (int i = 0; i < notes.Length && i < 12; i++)
             {
-                string note = notes[i] != null ? notes[i].Trim() : string.Empty;
+                string note = notes[i] != null ? notes[i].Replace("**", string.Empty).Replace("`", string.Empty).Trim() : string.Empty;
                 if (note.Length == 0) continue;
                 if (note.Length > 160) note = note.Substring(0, 160) + "...";
                 if (builder.Length > 0) builder.Append('\n');
