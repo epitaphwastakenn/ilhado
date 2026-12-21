@@ -275,6 +275,7 @@ namespace Ilhado
             var areas = new List<Vector3>();
             System.Action<Component, float, float, ulong> onTarget = (target, dps, seconds, owner) => burns.Add(new Burning { target = target, dps = dps, seconds = seconds, owner = owner });
             System.Action<Vector3, float, ulong> onArea = (position, radius, owner) => areas.Add(position);
+            bool alive = Fire.igniteTarget != null;
             pilot.Note($"sistema de fogo ligado: alvo={Fire.igniteTarget != null} area={Fire.igniteArea != null}");
             Fire.igniteTarget += onTarget;
             Fire.igniteArea += onArea;
@@ -339,6 +340,38 @@ namespace Ilhado
             }
             Fire.igniteTarget -= onTarget;
             Fire.igniteArea -= onArea;
+            if (alive) yield return BurnCreature(player);
+        }
+
+        static IEnumerator BurnCreature(PlayerAgent player)
+        {
+            yield return Stage(player);
+            foreach (int count in new[] { 1, 3 })
+            {
+                Enemy enemy = Game.enemies.ServerSpawn("mumia", OnStage(0f, 0f, 14f), 60f);
+                yield return Equip(player, "awp", "mod_bala_fogo");
+                Handling saved = Steady(player.weapon.heldWeapon);
+                float burned = 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    yield return Face(player, enemy.transform.position + Vector3.up * 1.1f, 0.5f);
+                    yield return Trigger(player);
+                    yield return new WaitForSeconds(0.25f);
+                    float last = enemy.health.Value;
+                    float until = Time.time + (i == count - 1 ? 6f : 0.8f);
+                    while (Time.time < until && enemy.isAlive)
+                    {
+                        burned += Mathf.Max(0f, last - enemy.health.Value);
+                        last = enemy.health.Value;
+                        if (i == 0 && pilot.Once("w5Burning" + count)) pilot.DroneShot("f_criatura_queimando_" + count, OnStage(4f, 2f, 9f), enemy.transform.position + Vector3.up, 50f, 300f);
+                        yield return null;
+                    }
+                }
+                Restore(player.weapon.heldWeapon, saved);
+                Expect(count == 1 ? burned > 15f && burned < 25f : burned > 20f && burned < 40f, $"criatura real com {count} tiros incendiarios: {burned:0.0} de dano de fogo (sem acumular)");
+                Game.enemies.ServerKillAll(stagePosition, 80f);
+                yield return new WaitForSeconds(0.4f);
+            }
         }
 
         static IEnumerator BusterTest(AutoPilot pilot, PlayerAgent player)

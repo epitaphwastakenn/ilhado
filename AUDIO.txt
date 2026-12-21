@@ -142,3 +142,8 @@ Sintetizados sem gravação: BulletCrack (onda N supersônica), BulletWhiz, Shel
 Os loops antigos Wind (AntumDeluge) e Forest (TinyWorlds) saíram do jogo.
 Ambience/Loops (66 a 90 s, emenda contínua por construção): VentoLeve, ArDaNoite, VentoGelado, VentoSeco, Mar, Folhas, Interior, Caverna
 Ambience/OneShots (sons avulsos, raros e posicionados): Passaro, Rola, Gaivota, Coruja, Grilo, Sapo, Rajada, Gelo, Areia, Rangido, Estalo, Gota, Sopro
+
+0.5.0 — Armas novas, montadas offline (numpy/scipy).
+BoltOpen, BoltClose: cortes dos sons de BoltCycle (50 RPG sound effects — Kenney e 100 CC0 SFX — rubberduck, CC0) com raspagem e ressonância sintetizadas.
+PlasmaVent: vapor sintetizado sobre o clique de DryFire (Kenney, CC0).
+Sintetizados sem gravação: ElectricArc, FireHit, PlasmaShot, PlasmaBlast, PlasmaHit, PlasmaHum.

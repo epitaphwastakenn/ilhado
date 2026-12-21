@@ -142,7 +142,11 @@ namespace Ilhado
             DamageSystem.SyncPhysics();
             for (int jump = 0; jump < jumps; jump++)
             {
-                if (!FindArcTarget(from, spec, shooter, count + 1, out IDamageable target, out Component component, out Vector3 center)) break;
+                Collider next = FindArcTarget(from, spec, shooter, count + 1);
+                if (next == null) break;
+                IDamageable target = next.GetComponentInParent<IDamageable>();
+                var component = target as Component;
+                Vector3 center = next.bounds.center;
                 damage *= arcKeep;
                 shocked[count + 1] = component;
                 count++;
@@ -157,29 +161,24 @@ namespace Ilhado
             if (count > 0) ElectricArcRpc(discharge.point, first, second, third, (byte)count);
         }
 
-        bool FindArcTarget(Vector3 from, ProjectileSpec spec, PlayerAgent shooter, int visited, out IDamageable target, out Component component, out Vector3 center)
+        Collider FindArcTarget(Vector3 from, ProjectileSpec spec, PlayerAgent shooter, int visited)
         {
-            target = null;
-            component = null;
-            center = from;
+            Collider nearest = null;
             float best = arcRange * arcRange;
             int count = Physics.OverlapSphereNonAlloc(from, arcRange, nearby, targetMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 Collider candidate = nearby[i];
                 if (candidate == null || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
-                IDamageable damageable = candidate.GetComponentInParent<IDamageable>();
-                var owner = damageable as Component;
+                var owner = candidate.GetComponentInParent<IDamageable>() as Component;
                 if (owner == null || System.Array.IndexOf(shocked, owner, 0, visited) >= 0) continue;
                 Bounds bounds = candidate.bounds;
                 float distance = (bounds.center - from).sqrMagnitude;
                 if (distance >= best || !ArcReaches(from, bounds)) continue;
                 best = distance;
-                target = damageable;
-                component = owner;
-                center = bounds.center;
+                nearest = candidate;
             }
-            return target != null;
+            return nearest;
         }
 
         static bool ArcReaches(Vector3 from, Bounds bounds)
