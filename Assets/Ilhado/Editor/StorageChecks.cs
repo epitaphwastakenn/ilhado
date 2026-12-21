@@ -17,6 +17,11 @@ namespace Ilhado.EditorTools
         [MenuItem("Ilhado/Verificar caixas e armários")]
         public static void Run()
         {
+            if (!Check()) throw new InvalidOperationException("Faces coplanares em caixas e armários");
+        }
+
+        public static bool Check()
+        {
             int total = 0;
             foreach ((string name, StorageModel model) in Models())
             {
@@ -39,8 +44,9 @@ namespace Ilhado.EditorTools
                     foreach (string sample in overlap.samples) Debug.Log("[Check]    " + sample);
                 }
             }
-            if (total > 0) throw new InvalidOperationException("Faces coplanares em caixas e armários: " + total);
-            Debug.Log("[Check] Caixas e armários OK");
+            if (total > 0) Debug.LogError("[Check] FALHA: faces coplanares em caixas e armários: " + total);
+            else Debug.Log("[Check] Caixas e armários OK");
+            return total == 0;
         }
 
         static Matrix4x4 Pose(StorageModel.Part part, bool open) => Matrix4x4.TRS(part.pivot + (open ? part.openOffset : Vector3.zero), open ? Quaternion.Euler(part.openEuler) : Quaternion.identity, Vector3.one);
