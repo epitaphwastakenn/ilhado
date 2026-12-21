@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace Ilhado
     {
         public string source;
         public string stem;
+        public string stamp;
     }
 
     [Serializable]
@@ -64,6 +66,7 @@ namespace Ilhado
             ImportedWorlds record = ReadRecord(recordPath);
             int imported = 0;
             bool changed = false;
+            DateTime recorded = File.Exists(recordPath) ? File.GetLastWriteTimeUtc(recordPath) : DateTime.MinValue;
             foreach (string folder in oldFolders)
             {
                 string source = Path.Combine(root, folder);
@@ -71,12 +74,22 @@ namespace Ilhado
                 foreach (string stem in Stems(source))
                 {
                     string key = folder + "/" + stem;
-                    if (record.worlds.Exists(world => string.Equals(world.source, key, StringComparison.OrdinalIgnoreCase))) continue;
+                    ImportedWorld known = record.worlds.Find(world => string.Equals(world.source, key, StringComparison.OrdinalIgnoreCase));
                     try
                     {
+                        string stamp = Stamp(Path.Combine(source, stem), out DateTime written);
+                        if (known != null && known.stamp == stamp) continue;
+                        if (known != null && string.IsNullOrEmpty(known.stamp) && written <= recorded)
+                        {
+                            known.stamp = stamp;
+                            changed = true;
+                            continue;
+                        }
                         Directory.CreateDirectory(target);
                         string name = Import(Path.Combine(source, stem), target, stem, out bool copied);
-                        record.worlds.Add(new ImportedWorld { source = key, stem = name });
+                        if (known == null) record.worlds.Add(known = new ImportedWorld { source = key });
+                        known.stem = name;
+                        known.stamp = stamp;
                         changed = true;
                         if (copied) imported++;
                         Debug.Log("[Save] Mundo antigo " + key + (copied ? " copiado como " : " já estava em ") + name);
@@ -89,6 +102,16 @@ namespace Ilhado
             }
             if (changed) WriteRecord(recordPath, record);
             return imported;
+        }
+
+        static string Stamp(string source, out DateTime written)
+        {
+            string path = source + (File.Exists(source + worldExtension) ? worldExtension : backupExtension);
+            written = File.GetLastWriteTimeUtc(path);
+            using (SHA256 hash = SHA256.Create())
+            {
+                return BitConverter.ToString(hash.ComputeHash(File.ReadAllBytes(path))).Replace("-", string.Empty);
+            }
         }
 
         static string Import(string source, string target, string stem, out bool copied)
