@@ -576,48 +576,6 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        public static MeshKit ChestBody()
-        {
-            var kit = new MeshKit();
-            kit.Box(new Vector3(0f, 0.4f, 0f), new Vector3(1.8f, 0.8f, 1.1f), Swatch.Gold);
-            kit.Box(new Vector3(0f, 0.04f, 0f), new Vector3(1.86f, 0.08f, 1.16f), Swatch.ScorpionAmber);
-            kit.Box(new Vector3(0f, 0.76f, 0f), new Vector3(1.84f, 0.07f, 1.14f), Swatch.ScorpionAmber);
-            float[] bands = { -0.85f, -0.3f, 0.3f, 0.85f };
-            for (int i = 0; i < bands.Length; i++) kit.Box(new Vector3(bands[i], 0.4f, 0f), new Vector3(0.1f, 0.82f, 1.14f), Swatch.Coin);
-            kit.Box(new Vector3(0f, 0.55f, 0.57f), new Vector3(0.34f, 0.42f, 0.06f), Swatch.Coin);
-            kit.Box(new Vector3(0f, 0.5f, 0.6f), new Vector3(0.07f, 0.14f, 0.02f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0f, 0.4f, 0f), new Vector3(1.7f, 0.7f, 1.0f), Swatch.ClothRed);
-            return kit;
-        }
-
-        public static MeshKit ChestLid()
-        {
-            var kit = new MeshKit();
-            HalfCylinderX(kit, new Vector3(0f, 0f, 0.55f), 0.55f, 1.8f, Swatch.Gold);
-            float[] bands = { -0.85f, -0.3f, 0.3f, 0.85f };
-            for (int i = 0; i < bands.Length; i++) HalfCylinderX(kit, new Vector3(bands[i], 0f, 0.55f), 0.58f, 0.1f, Swatch.Coin);
-            kit.Box(new Vector3(0f, 0.05f, 1.1f), new Vector3(0.3f, 0.2f, 0.06f), Swatch.Coin);
-            return kit;
-        }
-
-        public static MeshKit ChestGems()
-        {
-            var kit = new MeshKit();
-            kit.Box(new Vector3(0f, 0.62f, 0.62f), Quaternion.Euler(0f, 0f, 45f), new Vector3(0.14f, 0.14f, 0.05f), Swatch.Red);
-            kit.Box(new Vector3(-0.92f, 0.45f, 0f), Quaternion.Euler(45f, 0f, 0f), new Vector3(0.05f, 0.16f, 0.16f), Swatch.Magic);
-            kit.Box(new Vector3(0.92f, 0.45f, 0f), Quaternion.Euler(45f, 0f, 0f), new Vector3(0.05f, 0.16f, 0.16f), Swatch.Magic);
-            return kit;
-        }
-
-        public static MeshKit ChestLidGems()
-        {
-            var kit = new MeshKit();
-            kit.Box(new Vector3(0f, 0.56f, 0.55f), Quaternion.Euler(0f, 45f, 0f), new Vector3(0.22f, 0.12f, 0.22f), Swatch.Xp);
-            kit.Box(new Vector3(-0.6f, 0.48f, 0.8f), Quaternion.Euler(0f, 45f, 0f), new Vector3(0.12f, 0.08f, 0.12f), Swatch.Red);
-            kit.Box(new Vector3(0.6f, 0.48f, 0.8f), Quaternion.Euler(0f, 45f, 0f), new Vector3(0.12f, 0.08f, 0.12f), Swatch.Red);
-            return kit;
-        }
-
         public static MeshKit Beam()
         {
             var kit = new MeshKit();

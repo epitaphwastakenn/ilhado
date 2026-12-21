@@ -589,68 +589,6 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        public static MeshKit CrateBody(bool military)
-        {
-            var kit = new MeshKit();
-            if (military)
-            {
-                kit.Box(new Vector3(0f, 0.23f, 0f), new Vector3(1f, 0.46f, 0.54f), Swatch.ClothOlive);
-                foreach (float x in new[] { -0.48f, 0.48f })
-                {
-                    kit.Box(new Vector3(x, 0.23f, -0.25f), new Vector3(0.06f, 0.47f, 0.06f), Swatch.MetalDark);
-                    kit.Box(new Vector3(x, 0.23f, 0.25f), new Vector3(0.06f, 0.47f, 0.06f), Swatch.MetalDark);
-                    kit.Box(new Vector3(x * 1.04f, 0.27f, 0f), new Vector3(0.04f, 0.05f, 0.2f), Swatch.MetalDark);
-                }
-                kit.Box(new Vector3(0f, 0.02f, 0f), new Vector3(1.02f, 0.04f, 0.56f), Swatch.MetalDark);
-                kit.Box(new Vector3(0f, 0.3f, -0.272f), new Vector3(0.5f, 0.06f, 0.006f), Swatch.Hazard);
-                kit.Box(new Vector3(-0.08f, 0.3f, -0.276f), new Vector3(0.05f, 0.06f, 0.004f), Swatch.ClothBlack);
-                kit.Box(new Vector3(0.08f, 0.3f, -0.276f), new Vector3(0.05f, 0.06f, 0.004f), Swatch.ClothBlack);
-                kit.Box(new Vector3(-0.3f, 0.42f, -0.275f), new Vector3(0.08f, 0.06f, 0.02f), Swatch.MetalLight);
-                kit.Box(new Vector3(0.3f, 0.42f, -0.275f), new Vector3(0.08f, 0.06f, 0.02f), Swatch.MetalLight);
-                kit.Box(new Vector3(0f, 0.461f, 0f), new Vector3(0.9f, 0.004f, 0.44f), Swatch.MetalPlateDark);
-                kit.Box(new Vector3(-0.2f, 0.463f, 0.02f), Quaternion.Euler(0f, 20f, 0f), new Vector3(0.3f, 0.004f, 0.16f), Swatch.DryBush);
-                return kit;
-            }
-            kit.Box(new Vector3(0f, 0.25f, 0f), new Vector3(0.9f, 0.5f, 0.6f), Swatch.PlankLight);
-            kit.Box(new Vector3(0f, 0.501f, 0f), new Vector3(0.8f, 0.004f, 0.5f), Swatch.WoodDark);
-            kit.Blob(new Vector3(-0.22f, 0.5f, 0.08f), new Vector3(0.16f, 0.025f, 0.12f), 0, 0.3f, 5, Swatch.DryBush);
-            kit.Blob(new Vector3(0.2f, 0.5f, -0.1f), new Vector3(0.14f, 0.022f, 0.1f), 0, 0.3f, 6, Swatch.DryBush);
-            for (int i = 1; i < 4; i++)
-            {
-                float y = i * 0.125f;
-                kit.Box(new Vector3(0f, y, 0f), new Vector3(0.904f, 0.012f, 0.604f), Swatch.PlankDark);
-            }
-            foreach (float x in new[] { -0.43f, 0.43f })
-            {
-                foreach (float z in new[] { -0.28f, 0.28f }) kit.Box(new Vector3(x, 0.25f, z), new Vector3(0.07f, 0.505f, 0.07f), Swatch.WoodDark);
-            }
-            kit.Box(new Vector3(0f, 0.25f, -0.302f), Quaternion.Euler(0f, 0f, 29f), new Vector3(0.92f, 0.06f, 0.012f), Swatch.WoodDark);
-            kit.Box(new Vector3(0f, 0.25f, 0.302f), Quaternion.Euler(0f, 0f, -29f), new Vector3(0.92f, 0.06f, 0.012f), Swatch.WoodDark);
-            Rod(kit, new Vector3(-0.47f, 0.33f, -0.1f), new Vector3(-0.47f, 0.33f, 0.1f), new Vector2(0.025f, 0.025f), Swatch.ClothKhaki);
-            Rod(kit, new Vector3(0.47f, 0.33f, -0.1f), new Vector3(0.47f, 0.33f, 0.1f), new Vector2(0.025f, 0.025f), Swatch.ClothKhaki);
-            return kit;
-        }
-
-        public static MeshKit CrateLid(bool military)
-        {
-            var kit = new MeshKit();
-            if (military)
-            {
-                kit.Box(new Vector3(0f, 0.03f, -0.275f), new Vector3(1.02f, 0.06f, 0.56f), Swatch.ClothOlive);
-                kit.Box(new Vector3(0f, 0.064f, -0.275f), new Vector3(0.86f, 0.012f, 0.42f), Swatch.ClothOlive);
-                kit.Box(new Vector3(-0.28f, 0.072f, -0.275f), Quaternion.Euler(0f, 45f, 0f), new Vector3(0.07f, 0.004f, 0.07f), Swatch.ClothWhite);
-                for (int i = 0; i < 3; i++) kit.Box(new Vector3(0.05f + i * 0.09f, 0.072f, -0.275f), new Vector3(0.06f, 0.004f, 0.022f), Swatch.ClothBlack);
-                kit.Box(new Vector3(0f, 0.035f, -0.553f), new Vector3(0.1f, 0.04f, 0.012f), Swatch.MetalLight);
-                kit.Box(new Vector3(-0.3f, 0.02f, -0.556f), new Vector3(0.08f, 0.05f, 0.02f), Swatch.MetalLight);
-                kit.Box(new Vector3(0.3f, 0.02f, -0.556f), new Vector3(0.08f, 0.05f, 0.02f), Swatch.MetalLight);
-                return kit;
-            }
-            kit.Box(new Vector3(0f, 0.035f, -0.31f), new Vector3(0.94f, 0.07f, 0.62f), Swatch.PlankDark);
-            for (int i = 0; i < 4; i++) kit.Box(new Vector3(0f, 0.071f, -0.08f - i * 0.155f), new Vector3(0.9f, 0.004f, 0.012f), Swatch.WoodDark);
-            kit.Box(new Vector3(0f, 0.04f, -0.623f), new Vector3(0.12f, 0.05f, 0.012f), Swatch.MetalDark);
-            return kit;
-        }
-
         public static MeshKit DuffelBag()
         {
             var kit = new MeshKit();

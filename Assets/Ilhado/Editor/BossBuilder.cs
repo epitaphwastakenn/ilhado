@@ -344,10 +344,12 @@ namespace Ilhado.EditorTools
 
         static void BuildChest()
         {
-            Mesh body = SaveMesh(BossModels.ChestBody(), "Bau/Corpo");
-            Mesh lid = SaveMesh(BossModels.ChestLid(), "Bau/Tampa");
-            Mesh gems = SaveMesh(BossModels.ChestGems(), "Bau/Joias");
-            Mesh lidGems = SaveMesh(BossModels.ChestLidGems(), "Bau/TampaJoias");
+            StorageModel model = StorageModels.BossChest();
+            Mesh body = SaveMesh(model.body, "Bau/Corpo");
+            Mesh lid = SaveMesh(model.parts[0].kit, "Bau/Tampa");
+            Mesh treasure = SaveMesh(model.fill, "Bau/Tesouro");
+            Mesh gems = SaveMesh(StorageModels.BossGems(false), "Bau/Joias");
+            Mesh lidGems = SaveMesh(StorageModels.BossGems(true), "Bau/TampaJoias");
             Mesh beamMesh = SaveMesh(BossModels.Beam(), "Bau/Feixe");
             GameObject root = BuildKit.NewObject("BossChest", null, Layers.item);
             root.AddComponent<NetworkObject>();
@@ -357,7 +359,8 @@ namespace Ilhado.EditorTools
             trigger.size = new Vector3(2.0f, 1.4f, 1.4f);
             Part("Corpo", root.transform, body, lit, Vector3.zero);
             Part("Joias", root.transform, gems, glow, Vector3.zero);
-            GameObject hinge = Part("Tampa", root.transform, null, null, new Vector3(0f, 0.8f, -0.55f));
+            GameObject pile = Part("Tesouro", root.transform, treasure, lit, Vector3.zero);
+            GameObject hinge = Part("Tampa", root.transform, null, null, model.parts[0].pivot);
             Part("TampaMalha", hinge.transform, lid, lit, Vector3.zero);
             Part("TampaJoias", hinge.transform, lidGems, glow, Vector3.zero);
             GameObject shaft = Part("Feixe", root.transform, beamMesh, beam, new Vector3(0f, 0.3f, 0f));
@@ -383,6 +386,11 @@ namespace Ilhado.EditorTools
             chest.title = "Baú do Chefe";
             chest.openRange = 4.5f;
             chest.keepOpenRange = 6.5f;
+            chest.masculine = true;
+            chest.treasure = pile;
+            chest.visual = root.AddComponent<ContainerVisual>();
+            chest.visual.renderers = System.Array.FindAll(root.GetComponentsInChildren<MeshRenderer>(), renderer => renderer.sharedMaterial == lit);
+            chest.visual.pitch = 0.75f;
             chest.lid = hinge.transform;
             chest.lidOpenEuler = new Vector3(-110f, 0f, 0f);
             chest.beam = shaft.transform;

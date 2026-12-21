@@ -124,6 +124,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "cadeado", 1, "Construção", ("metal", 6));
             yield return Recipe(bench, "teclado", 1, "Construção", ("metal", 12));
             yield return Recipe(bench, "mochila_pequena", 1, "Roupas", ("pano", 12), ("corda", 2));
+            yield return Recipe(bench, "armario_madeira", 1, "Construção", ("madeira", 40));
+            yield return Recipe(bench, "armario_metal", 1, "Construção", ("metal", 45));
             yield return Recipe(weapons, "municao_22", 15, "Munição", ("metal", 1), ("polvora", 1));
             yield return Recipe(weapons, "municao_9mm", 10, "Munição", ("metal", 2), ("polvora", 1));
             yield return Recipe(weapons, "municao_45", 10, "Munição", ("metal", 3), ("polvora", 1));
@@ -141,6 +143,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "picareta", 1, "Ferramentas", ("madeira", 3), ("metal", 3));
             yield return Recipe(anvil, "faca", 1, "Armas", ("metal", 2));
             yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
+            yield return Recipe(anvil, "cofre_metal", 1, "Construção", ("metal", 70), ("cadeado", 1));
+            yield return Recipe(anvil, "cofre_reforcado", 1, "Construção", ("metal", 120), ("teclado", 1));
             yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
         }
 

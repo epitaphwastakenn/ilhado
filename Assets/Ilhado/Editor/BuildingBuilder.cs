@@ -61,6 +61,8 @@ namespace Ilhado.EditorTools
             public readonly List<Transform> stilts = new List<Transform>();
             public readonly List<Transform> cloth = new List<Transform>();
             public readonly List<Renderer> clothRenderers = new List<Renderer>();
+            public readonly List<ContainerMover> movers = new List<ContainerMover>();
+            public readonly List<GameObject> contents = new List<GameObject>();
         }
 
         class ItemInfo
@@ -113,7 +115,7 @@ namespace Ilhado.EditorTools
                 if (tier == BuildTier.Wood)
                 {
                     specs.Add(DoorSpec(BuildTier.Wood, context));
-                    specs.Add(CrateSpec(false, context));
+                    specs.Add(StorageSpec("caixa_madeira", context));
                     specs.Add(BedSpec(context));
                     specs.Add(FlagSpec(context));
                     specs.Add(CampfireSpec(context));
@@ -122,10 +124,11 @@ namespace Ilhado.EditorTools
                 if (tier == BuildTier.Metal)
                 {
                     specs.Add(DoorSpec(BuildTier.Metal, context));
-                    specs.Add(CrateSpec(true, context));
+                    specs.Add(StorageSpec("caixa_metal", context));
                 }
             }
             AddStations(specs, context);
+            foreach (string id in newStorages) specs.Add(StorageSpec(id, context));
             var pieces = new List<BuildPiece>(specs.Count);
             foreach (Spec spec in specs) pieces.Add(CreatePiece(spec, context));
             pieces.Add(LockPiece(context, false));
@@ -522,49 +525,6 @@ namespace Ilhado.EditorTools
                 EditorUtility.SetDirty(item);
             }
             return new BuildPiece { id = id, displayName = name, description = description, kind = PieceKind.Lock, tier = BuildTier.Metal, ghostPrefab = saved, cost = Cost(item, 1), icon = icon, item = item };
-        }
-
-        static Spec CrateSpec(bool metal, Context context)
-        {
-            string id = metal ? "caixa_metal" : "caixa_madeira";
-            string name = metal ? "Caixa de Metal" : "Caixa de Madeira";
-            Vector3 size = metal ? new Vector3(1.4f, 0.9f, 0.8f) : new Vector3(1.2f, 0.75f, 0.75f);
-            string description = metal ? "Baú reforçado com 48 espaços. Bem mais difícil de arrombar." : "Baú de madeira com 24 espaços. Só você e seu grupo podem abrir.";
-            var info = new ItemInfo
-            {
-                id = id,
-                name = name,
-                description = description,
-                size = metal ? new Vector2Int(3, 2) : new Vector2Int(2, 2),
-                price = metal ? 350 : 120,
-                scale = metal ? 0.38f : 0.42f,
-                build = kit => CrateKit(kit, metal)
-            };
-            ItemDefinition item = PlaceableItem(context, info);
-            return new Spec
-            {
-                id = id,
-                displayName = name,
-                description = description,
-                kind = PieceKind.Placeable,
-                tier = metal ? BuildTier.Metal : BuildTier.Wood,
-                maxHealth = metal ? 1200f : 300f,
-                cost = Cost(item, 1),
-                boundsCenter = new Vector3(0f, size.y * 0.5f, 0f),
-                boundsSize = size,
-                debris = "pequeno",
-                puff = "poeira_pequena",
-                item = item,
-                visual = (parts, ctx) => AddPart(parts, parts.visual, "Corpo", CachedMesh(ctx, id, () => SingleKit(kit => CrateKit(kit, metal))), ctx.lit),
-                colliders = (root, parts) => AddBox(root, new Vector3(0f, size.y * 0.5f, 0f), size),
-                components = (root, parts, ctx) =>
-                {
-                    var box = root.AddComponent<StorageBox>();
-                    box.width = metal ? 8 : 6;
-                    box.height = metal ? 6 : 4;
-                    box.title = name;
-                }
-            };
         }
 
         static Spec BedSpec(Context context)
@@ -1349,56 +1309,6 @@ namespace Ilhado.EditorTools
                 kit.Box(new Vector3(center, 1.83f, face * 0.055f), new Vector3(width - 0.04f, 0.1f, 0.024f), Swatch.MetalPlateDark);
                 kit.Box(new Vector3(x0 + width - 0.14f, 1.02f, face * 0.075f), new Vector3(0.06f, 0.2f, 0.06f), Swatch.MetalDark);
             }
-        }
-
-        static void CrateKit(MeshKit kit, bool metal)
-        {
-            var random = new System.Random(metal ? 1212 : 1111);
-            if (metal)
-            {
-                var size = new Vector3(1.4f, 0.9f, 0.8f);
-                kit.Box(new Vector3(0f, size.y * 0.5f, 0f), size - new Vector3(0.04f, 0.04f, 0.04f), Swatch.MetalPlateDark);
-                kit.Box(new Vector3(0f, 0.36f, 0f), new Vector3(size.x - 0.1f, 0.62f, size.z), Swatch.MetalPlate);
-                kit.Box(new Vector3(0f, 0.36f, 0f), new Vector3(size.x, 0.62f, size.z - 0.1f), Swatch.MetalPlate);
-                kit.Box(new Vector3(0f, 0.8f, 0f), new Vector3(size.x - 0.02f, 0.16f, size.z - 0.02f), Swatch.MetalLight);
-                kit.Box(new Vector3(0f, 0.705f, 0f), new Vector3(size.x + 0.01f, 0.03f, size.z + 0.01f), Swatch.MetalPlateDark);
-                kit.Box(new Vector3(0f, 0.12f, size.z * 0.5f + 0.003f), new Vector3(size.x - 0.12f, 0.1f, 0.01f), Swatch.Hazard);
-                for (int i = 0; i < 5; i++) kit.Box(new Vector3(-0.5f + i * 0.25f, 0.12f, size.z * 0.5f + 0.007f), Quaternion.Euler(0f, 0f, 40f), new Vector3(0.05f, 0.13f, 0.008f), Swatch.Black);
-                kit.Box(new Vector3(0f, 0.6f, size.z * 0.5f + 0.02f), new Vector3(0.14f, 0.16f, 0.04f), Swatch.Gold);
-                kit.Box(new Vector3(0f, 0.68f, size.z * 0.5f + 0.02f), new Vector3(0.08f, 0.06f, 0.02f), Swatch.MetalDark);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    kit.Box(new Vector3(side * (size.x * 0.5f + 0.03f), 0.55f, 0f), new Vector3(0.04f, 0.05f, 0.36f), Swatch.MetalDark);
-                    for (int corner = 0; corner < 2; corner++) kit.Box(new Vector3(side * (size.x * 0.5f - 0.08f), corner == 0 ? 0.1f : 0.62f, size.z * 0.5f + 0.006f), new Vector3(0.04f, 0.04f, 0.012f), Swatch.MetalDark);
-                    kit.Box(new Vector3(side * Range(random, 0.2f, 0.5f), Range(random, 0.25f, 0.55f), -size.z * 0.5f - 0.003f), new Vector3(Range(random, 0.15f, 0.3f), Range(random, 0.08f, 0.2f), 0.008f), Swatch.Rust);
-                }
-                return;
-            }
-            var crate = new Vector3(1.2f, 0.75f, 0.75f);
-            kit.Box(new Vector3(0f, crate.y * 0.5f, 0f), crate - new Vector3(0.05f, 0.05f, 0.05f), Swatch.PlankDark);
-            for (int row = 0; row < 3; row++)
-            {
-                float y = 0.06f + row * 0.215f + 0.1f;
-                kit.Box(new Vector3(Range(random, -0.01f, 0.01f), y, 0f), new Vector3(crate.x - 0.08f, 0.19f, crate.z - 0.01f), Pick(random, Swatch.PlankLight, Swatch.WoodLight));
-                kit.Box(new Vector3(0f, y, Range(random, -0.01f, 0.01f)), new Vector3(crate.x - 0.01f, 0.19f, crate.z - 0.08f), Pick(random, Swatch.PlankLight, Swatch.WoodLight));
-            }
-            for (int i = 0; i < 3; i++) kit.Box(new Vector3(-0.38f + i * 0.38f, crate.y - 0.02f, 0f), new Vector3(0.35f, 0.04f, crate.z - 0.06f), Pick(random, Swatch.PlankLight, Swatch.WoodLight));
-            const float beam = 0.07f;
-            float edgeX = crate.x * 0.5f - beam * 0.5f;
-            float edgeZ = crate.z * 0.5f - beam * 0.5f;
-            for (int i = 0; i < 4; i++)
-            {
-                float sx = i % 2 == 0 ? -1f : 1f;
-                float sz = i < 2 ? -1f : 1f;
-                float y = i < 2 ? beam * 0.5f : crate.y - beam * 0.5f;
-                float side = i % 2 == 0 ? -1f : 1f;
-                kit.Box(new Vector3(sx * edgeX, crate.y * 0.5f, sz * edgeZ), new Vector3(beam + 0.01f, crate.y, beam + 0.01f), Swatch.WoodDark);
-                kit.Box(new Vector3(0f, y, side * edgeZ), new Vector3(crate.x, beam, beam + 0.012f), Swatch.WoodDark);
-                kit.Box(new Vector3(side * edgeX, y - 0.002f, 0f), new Vector3(beam + 0.012f, beam, crate.z), Swatch.WoodDark);
-                kit.Box(new Vector3(sx * (crate.x * 0.5f - 0.05f), crate.y + 0.005f, sz * (crate.z * 0.5f - 0.05f)), new Vector3(0.12f, 0.02f, 0.12f), Swatch.MetalPlateDark);
-            }
-            kit.Box(new Vector3(0f, crate.y - 0.12f, crate.z * 0.5f + 0.012f), new Vector3(0.1f, 0.12f, 0.025f), Swatch.MetalDark);
-            for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(side * (crate.x * 0.5f + 0.02f), 0.48f, 0f), new Vector3(0.03f, 0.05f, 0.28f), Swatch.Leather);
         }
 
         static void BedKit(MeshKit kit)
