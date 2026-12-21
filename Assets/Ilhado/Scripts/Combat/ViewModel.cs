@@ -33,10 +33,6 @@ namespace Ilhado
         public float supportHeight = -0.012f;
         public float supportSide = -0.036f;
         public Vector2 supportRange = new Vector2(0.12f, 0.38f);
-        public Vector3 meleePosition = new Vector3(0.21f, -0.215f, 0.41f);
-        public Vector3 meleeEuler = new Vector3(2f, -12f, 0f);
-        public Vector3 meleeArmEuler = new Vector3(10f, 0f, 0f);
-        public Vector3 meleeItemEuler = new Vector3(38f, -6f, -10f);
         public Vector3 itemPosition = new Vector3(0.19f, -0.18f, 0.4f);
         public Vector3 itemEuler = new Vector3(0f, -10f, 0f);
         public Vector3 itemHandOffset = new Vector3(0f, 0.03f, 0.035f);
@@ -254,7 +250,7 @@ namespace Ilhado
 
             MeasureAngularVelocity(dt);
 
-            float sprintPose = Smooth(sprintWeight) * (1f - adsEase);
+            float sprintPose = mode == HoldMode.Melee ? 0f : Smooth(sprintWeight) * (1f - adsEase);
             float reloadPose = ReloadWeight();
             float crouchPose = Smooth(crouchWeight) * (1f - adsEase) * (1f - sprintPose);
             float usePose = Smooth(useWeight);
@@ -311,13 +307,11 @@ namespace Ilhado
             Vector3 kick = new Vector3(kickPosition.x * kickSpan, kickPosition.y * kickSpan, kickPosition.z);
             transform.localPosition = basePosition + (offsetPosition + actionPosition) * motion + kick + bobOffset + breathOffset;
             transform.localRotation = Quaternion.Euler(baseRotation + (offsetRotation + actionRotation) * motion + kickRotation + bobRotation + breathRotation);
-            if (mode == HoldMode.Melee && rightArm != null)
+            if (mode == HoldMode.Melee)
             {
-                // Keep the elbow below the wrist while the blade rotates through contact.
-                Quaternion wrist = Quaternion.Euler(actionRotation * motion);
-                float reach = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(actionPosition.z / .095f));
-                Vector3 elbow = Vector3.Lerp(meleeArmEuler, new Vector3(-9f, -16f, 0f), reach);
-                rightArm.localRotation = Quaternion.Inverse(wrist) * Quaternion.Euler(elbow);
+                float low = motor == null ? 0 : motor.isSwimming ? 1 : motor.proneBlend;
+                var frame = MeleeMoves.Sample(weapon.heldItem.id, weapon.swingProgress01, weapon.meleeStep, Smooth(sprintWeight), low, weapon.axeInWood);
+                leftVisible = MeleeMoves.View(this, frame);
             }
             PunchArms();
             UpdateVisibility();
@@ -403,10 +397,6 @@ namespace Ilhado
                     position = held != null ? Vector3.Lerp(held.hipPosition, held.adsPosition, adsEase) : itemPosition;
                     rotation = Vector3.Lerp(hipRotation, Vector3.zero, adsEase);
                     return;
-                case HoldMode.Melee:
-                    position = meleePosition;
-                    rotation = meleeEuler;
-                    return;
                 case HoldMode.Item:
                     position = itemPosition;
                     rotation = itemEuler;
@@ -428,30 +418,6 @@ namespace Ilhado
                 float reach = PunchReach(weapon.swingProgress01);
                 position = itemJab * reach;
                 rotation = itemJabRotation * reach;
-                return;
-            }
-            if (mode == HoldMode.Melee)
-            {
-                float swing = weapon.swingProgress01;
-                if (swing <= 0f) return;
-                if (weapon.heldItem.id == "faca")
-                {
-                    // Draw the wrist back, then drive the point along the sight line.
-                    position = Keyframes(swing, .21f, WeaponController.swingContact,
-                        new Vector3(.035f, -.018f, -.075f), new Vector3(-.155f, .154f, .22f));
-                    rotation = Keyframes(swing, .21f, WeaponController.swingContact,
-                        new Vector3(-13f, 9f, 16f), new Vector3(26f, -14f, 12f));
-                }
-                else
-                {
-                    position = Keyframes(swing, .24f, WeaponController.swingContact,
-                        new Vector3(.07f, .095f, -.055f), new Vector3(-.115f, .092f, .105f));
-                    rotation = Keyframes(swing, .24f, WeaponController.swingContact,
-                        new Vector3(-38f, 23f, 24f), new Vector3(33f, -15f, -16f));
-                    float follow = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(WeaponController.swingContact, .79f, swing));
-                    position += new Vector3(-.128f, -.105f, 0) * follow;
-                    rotation += new Vector3(19f, -12f, -8f) * follow;
-                }
                 return;
             }
             float elapsed = Time.time - throwStart;
@@ -522,11 +488,6 @@ namespace Ilhado
                 ejector.localPosition = new Vector3(0.04f, height, 0.05f);
                 ejector.localRotation = Quaternion.Euler(-20f, 75f, 0f);
             }
-            if (mode == HoldMode.Melee)
-            {
-                weaponPivot.localRotation = Quaternion.Euler(meleeItemEuler);
-                return;
-            }
             if (mode != HoldMode.Item || mesh == null) return;
             Bounds bounds = mesh.bounds;
             float size = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
@@ -543,7 +504,7 @@ namespace Ilhado
             if (rightArm != null && mode != HoldMode.Fists)
             {
                 rightArm.localPosition = Vector3.zero;
-                rightArm.localRotation = Quaternion.Euler(mode == HoldMode.Gun || mode == HoldMode.Pistol ? gripEuler : mode == HoldMode.Melee ? meleeArmEuler : fistEuler);
+                rightArm.localRotation = Quaternion.Euler(mode == HoldMode.Gun || mode == HoldMode.Pistol ? gripEuler : fistEuler);
             }
             leftVisible = mode == HoldMode.Gun || mode == HoldMode.Pistol;
             if (leftArm == null) return;
