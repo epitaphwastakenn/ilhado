@@ -176,7 +176,7 @@ namespace Ilhado
             InventoryUi.ItemIcon icon = InventoryUi.ItemIcon.Create(resultRect, "Icone", resultIcon);
             UiKit.Place(icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(resultIcon, resultIcon));
             icon.Set(recipe.result);
-            CraftingGuide.Tilt((RectTransform)icon.rect.Find("Imagem"), recipe.result.icon, 1.24f);
+            CraftingGuide.Tilt((RectTransform)icon.rect.Find("Imagem"), recipe.result, 1.24f);
             if (recipe.amount > 1)
             {
                 TextMeshProUGUI badge = UiCoreStyle.OutlinedText(icon.rect, "Rende", "×" + recipe.amount, 23f, UiTheme.text, TextAlignmentOptions.BottomRight);

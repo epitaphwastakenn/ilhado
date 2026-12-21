@@ -129,9 +129,9 @@ namespace Ilhado
             return plain != null ? plain.material : null;
         }
 
-        public static void Tilt(RectTransform picture, Sprite sprite, float grow)
+        public static void Tilt(RectTransform picture, ItemDefinition item, float grow)
         {
-            if (picture == null || sprite == null || sprite.rect.width > sprite.rect.height * 0.55f) return;
+            if (picture == null || item == null || item.weapon == null || item.icon == null || item.icon.rect.width > item.icon.rect.height * 0.7f) return;
             picture.localRotation = Quaternion.Euler(0f, 0f, -45f);
             picture.localScale = Vector3.one * grow;
         }

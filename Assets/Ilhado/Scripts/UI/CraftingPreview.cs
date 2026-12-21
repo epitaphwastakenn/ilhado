@@ -61,9 +61,9 @@ namespace Ilhado
             var data = cameraObject.AddComponent<UniversalAdditionalCameraData>();
             data.renderShadows = false;
             data.renderPostProcessing = false;
-            lights[0] = AddLight(new Vector3(2.2f, 3f, -3.2f), new Color(1f, 0.95f, 0.88f, 1f), 17f);
-            lights[1] = AddLight(new Vector3(-3f, 0.8f, -2.4f), new Color(0.65f, 0.76f, 1f, 1f), 9f);
-            lights[2] = AddLight(new Vector3(0.4f, 2.6f, 3f), new Color(1f, 0.85f, 0.6f, 1f), 9f);
+            lights[0] = AddLight(new Vector3(2.2f, 3f, -3.2f), new Color(1f, 0.95f, 0.88f, 1f), 9f);
+            lights[1] = AddLight(new Vector3(-3f, 0.8f, -2.4f), new Color(0.65f, 0.76f, 1f, 1f), 5f);
+            lights[2] = AddLight(new Vector3(0.4f, 2.6f, 3f), new Color(1f, 0.85f, 0.6f, 1f), 5f);
             SetVisible(false);
         }
 
@@ -101,19 +101,24 @@ namespace Ilhado
             Bounds bounds = item.mesh.bounds;
             float scale = 1f / Mathf.Max(0.001f, bounds.extents.magnitude);
             model.localScale = Vector3.one * scale;
-            model.localPosition = -bounds.center * scale;
-            Frame(bounds.extents * scale, Mathf.Clamp(item.iconEuler.x, 10f, 38f));
+            Vector3 extents = bounds.extents * scale;
+            float wide = new Vector2(extents.x, extents.z).magnitude;
+            float lean = item.weapon != null && extents.y > wide * 1.6f ? 58f : 0f;
+            model.localRotation = Quaternion.Euler(0f, 0f, -lean);
+            model.localPosition = model.localRotation * -bounds.center * scale;
+            float cos = Mathf.Cos(lean * Mathf.Deg2Rad);
+            float sin = Mathf.Sin(lean * Mathf.Deg2Rad);
+            Frame(wide * cos + extents.y * sin, extents.y * cos + wide * sin, Mathf.Clamp(item.iconEuler.x, 10f, 38f));
             view.targetTexture = texture;
             view.enabled = true;
             SetVisible(true);
             return true;
         }
 
-        void Frame(Vector3 extents, float pitch)
+        void Frame(float wide, float high, float pitch)
         {
-            float wide = new Vector2(extents.x, extents.z).magnitude;
             float tilt = pitch * Mathf.Deg2Rad;
-            float tall = extents.y * Mathf.Cos(tilt) + wide * Mathf.Sin(tilt);
+            float tall = high * Mathf.Cos(tilt) + wide * Mathf.Sin(tilt);
             float slope = Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Max(tall / slope, wide / (slope * textureWidth / textureHeight)) * 1.12f + wide * 0.6f;
             Quaternion angle = Quaternion.Euler(pitch, 0f, 0f);

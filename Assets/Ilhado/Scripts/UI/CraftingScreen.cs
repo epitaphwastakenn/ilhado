@@ -212,7 +212,7 @@ namespace Ilhado
             filter.stripe.rectTransform.sizeDelta = new Vector2(4f, 0f);
             Image icon = UiKit.Icon(filter.rect, "Icone", item != null ? item.icon : null);
             icon.enabled = item != null && item.icon != null;
-            CraftingGuide.Tilt(icon.rectTransform, item != null ? item.icon : null, 1.25f);
+            CraftingGuide.Tilt(icon.rectTransform, item, 1.25f);
             UiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(29f, 0f), new Vector2(34f, 34f));
             filter.note = UiCoreStyle.Line(UiKit.Label(filter.rect, "Nota", "", 18f, UiTheme.textDim, TextAlignmentOptions.Right));
             UiKit.Stretch(filter.note.rectTransform, 100f, 12f, 0f, 0f);

@@ -155,14 +155,14 @@ namespace Ilhado
             line.rect = panel.rectTransform;
             line.icon = InventoryUi.ItemIcon.Create(line.rect, "Icone", 52f);
             UiKit.Place(line.icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(52f, 52f));
-            line.title = Line(line.rect, "Nome", 20f, 70f, 118f, 5f, 34f);
+            line.title = Line(line.rect, "Nome", 20f, 70f, 118f, 4f, 29f);
             line.title.fontStyle = FontStyles.Bold;
-            line.where = Line(line.rect, "Onde", 17f, 70f, 10f, 33f, 5f);
+            line.where = Line(line.rect, "Onde", 17f, 70f, 8f, 32f, 4f);
             line.where.color = UiTheme.textDim;
             line.where.enableAutoSizing = true;
-            line.where.fontSizeMin = 13f;
+            line.where.fontSizeMin = 12f;
             line.where.fontSizeMax = 17f;
-            line.amount = Line(line.rect, "Quantidade", 21f, 10f, 12f, 5f, 34f);
+            line.amount = Line(line.rect, "Quantidade", 21f, 10f, 12f, 4f, 29f);
             line.amount.alignment = TextAlignmentOptions.Right;
             line.amount.fontStyle = FontStyles.Bold;
             line.open = LinkButton(line.rect, () => Request(line.recipe));
