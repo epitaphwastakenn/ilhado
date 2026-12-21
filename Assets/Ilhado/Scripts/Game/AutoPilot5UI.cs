@@ -39,6 +39,7 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("uiSwap", (pilot, player, t) => Begin(pilot, t, () => RunSwap(pilot, player)));
             AutoPilot.RegisterMode("uiScreen", (pilot, player, t) => Begin(pilot, t, () => RunScreen(pilot, player)));
+            AutoPilot.RegisterMode("uiBoth", (pilot, player, t) => Begin(pilot, t, () => RunBoth(pilot, player)));
             AutoPilot.RegisterMode("uiLook", (pilot, player, t) => Begin(pilot, t, () => RunLook(pilot, player)));
             AutoPilot.RegisterMode("uiNet", (pilot, player, t) => Begin(pilot, t, () => RunHost(pilot, player)));
             string[] args = System.Environment.GetCommandLineArgs();

@@ -44,7 +44,7 @@ namespace Ilhado
         TextMeshProUGUI footerHint;
         EquipmentView equipmentView;
         ContainerView containerView;
-        CraftingPanel craftingPanel;
+        CraftingScreen craftingScreen;
         ItemTooltip tooltip;
         ContextMenu contextMenu;
         DragController drag;
@@ -76,6 +76,7 @@ namespace Ilhado
         Vector2 fittedSize;
 
         public ContainerBase container => attached;
+        public CraftingScreen crafting => craftingScreen;
         public ScreenTab selectedTab => tab;
         public NearbyItems nearbyItems => nearby;
         public bool isDragging => drag != null && drag.isDragging;
@@ -132,13 +133,8 @@ namespace Ilhado
 
         void BuildCrafting()
         {
-            RectTransform column = ColumnPanel(craftingBody, "Receitas");
-            column.anchorMin = new Vector2(0.5f, 0f);
-            column.anchorMax = new Vector2(0.5f, 1f);
-            column.pivot = new Vector2(0.5f, 0.5f);
-            column.anchoredPosition = Vector2.zero;
-            column.sizeDelta = new Vector2(860f, -28f);
-            craftingPanel = CraftingPanel.Create(column, this);
+            craftingScreen = craftingBody.gameObject.AddComponent<CraftingScreen>();
+            craftingScreen.Build(craftingBody);
             craftingBody.gameObject.SetActive(false);
         }
 
@@ -146,12 +142,6 @@ namespace Ilhado
         {
             station = target;
             SelectTab(visible ? ScreenTab.Crafting : ScreenTab.Inventory);
-        }
-
-        void EnterCrafting()
-        {
-            craftingPanel.SelectStation(station != null ? station.kind : CraftingStationKind.Hand);
-            craftingPanel.Refresh(InventoryBridge.LocalInventory());
         }
 
         void Fit()
@@ -294,15 +284,16 @@ namespace Ilhado
         public void SelectTab(ScreenTab wanted)
         {
             tab = wanted == ScreenTab.Crafting ? ScreenTab.Crafting : ScreenTab.Inventory;
-            bool crafting = tab == ScreenTab.Crafting;
+            bool selectedCrafting = tab == ScreenTab.Crafting;
             if (drag != null) drag.Cancel();
             contextMenu.Close();
             tooltip.Hide();
             tabs.Select(tab);
-            if (inventoryBody.gameObject.activeSelf == crafting) inventoryBody.gameObject.SetActive(!crafting);
-            if (craftingBody.gameObject.activeSelf != crafting) craftingBody.gameObject.SetActive(crafting);
-            if (footerHint.enabled == crafting) footerHint.enabled = !crafting;
-            if (crafting) EnterCrafting();
+            if (inventoryBody.gameObject.activeSelf == selectedCrafting) inventoryBody.gameObject.SetActive(!selectedCrafting);
+            if (craftingBody.gameObject.activeSelf != selectedCrafting) craftingBody.gameObject.SetActive(selectedCrafting);
+            if (footerHint.enabled == selectedCrafting) footerHint.enabled = !selectedCrafting;
+            if (selectedCrafting) craftingScreen.Show(station);
+            else craftingScreen.Hide();
             Refresh();
         }
 
@@ -346,6 +337,7 @@ namespace Ilhado
             if (equipmentView != null) equipmentView.ClearDropStates();
             hovered = null;
             pending = false;
+            craftingScreen.Hide();
             Detach(true);
             station = null;
             tab = ScreenTab.Inventory;
@@ -539,11 +531,7 @@ namespace Ilhado
             if (batching) return;
             PlayerInventory inventory = InventoryBridge.LocalInventory();
             tabs.RefreshCoins();
-            if (tab == ScreenTab.Crafting)
-            {
-                craftingPanel.Refresh(inventory);
-                return;
-            }
+            if (tab == ScreenTab.Crafting) return;
             LayoutPages();
             equipmentView.Render(equipment, bindings, inventory);
             if (!ReferenceEquals(attached, null)) containerView.Render(ContainerTitle());

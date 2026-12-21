@@ -36,6 +36,7 @@ namespace Ilhado
         readonly List<Entry> entries = new List<Entry>();
         readonly Stack<Entry> pool = new Stack<Entry>();
 
+        public bool raised { get; set; }
         public int count => entries.Count;
 
         public void Build(Hud owner)
@@ -146,6 +147,8 @@ namespace Ilhado
                 entry.group.alpha = Mathf.Min(enter, exit);
                 y += entry.height + spacing;
             }
+            float height = ((RectTransform)transform).rect.height;
+            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - 8f - y : bottom);
         }
     }
 }

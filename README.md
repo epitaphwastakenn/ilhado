@@ -114,6 +114,8 @@ O inventário ocupa a tela toda e tem as abas **Inventário**, **Fabricação**,
 
 Roupa com itens dentro pode ser trocada ou tirada direto: os itens se reorganizam na peça nova e nos bolsos livres, e só o que não couber cai no chão. Se sobrar espaço, a peça antiga vai para dentro da nova.
 
+Tela de fabricação (aba **Fabricação** do inventário, ou **F** numa estação): cada linha mostra os materiais, a estação e o resultado; o que dá para fazer vem primeiro. Dá para filtrar por categoria, estação, "só o que posso fazer" e "só estações por perto", ou buscar pelo nome do item ou do material. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade (1, 5, máx.), **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
+
 Fabricação: bandagem, pano, corda, taco, fogueira e a própria **Bancada de Trabalho** são feitos em qualquer lugar. Perto da **Bancada de Trabalho** (até 4 m): baús, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra e as outras estações. **Bancada de Armas**: munição e explosivos. **Bigorna**: ferramentas e armas brancas. **Fogueira**: comida.
 
 ## Como funciona
