@@ -143,7 +143,7 @@ namespace Ilhado.EditorTools
 
         public static void Liner(this MeshKit kit, Vector3 center, Vector3 size, Vector3 open, Swatch swatch)
         {
-            Vector3 half = size * 0.5f - Vector3.one * 0.003f;
+            Vector3 half = size * 0.5f - Vector3.one * 0.006f;
             Vector3[] normals = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
             foreach (Vector3 normal in normals)
             {
@@ -191,7 +191,7 @@ namespace Ilhado.EditorTools
         public static void Can(this MeshKit kit, Vector3 floor, float radius, float height, Swatch label)
         {
             kit.Prism(floor, radius, radius, height * 0.16f, 9, Swatch.MetalPlate);
-            kit.Prism(floor + Vector3.up * (height * 0.16f), radius * 1.03f, radius * 1.03f, height * 0.68f, 9, label);
+            kit.Prism(floor + Vector3.up * (height * 0.16f), radius + 0.005f, radius + 0.005f, height * 0.68f, 9, label);
             kit.Prism(floor + Vector3.up * (height * 0.84f), radius, radius * 0.96f, height * 0.16f, 9, Swatch.MetalPlate);
         }
 
@@ -201,7 +201,7 @@ namespace Ilhado.EditorTools
             kit.Prism(floor + Vector3.up * (height * 0.6f), radius, radius * 0.38f, height * 0.18f, 8, glass);
             kit.Prism(floor + Vector3.up * (height * 0.78f), radius * 0.38f, radius * 0.36f, height * 0.12f, 8, glass);
             kit.Prism(floor + Vector3.up * (height * 0.9f), radius * 0.48f, radius * 0.48f, height * 0.1f, 8, cap);
-            kit.Prism(floor + Vector3.up * (height * 0.2f), radius * 1.04f, radius * 1.04f, height * 0.26f, 8, Swatch.Paper);
+            kit.Prism(floor + Vector3.up * (height * 0.2f), radius + 0.005f, radius + 0.005f, height * 0.26f, 8, Swatch.Paper);
         }
 
         public static void Carton(this MeshKit kit, Vector3 floor, Vector3 size, float yaw, Swatch swatch, Swatch band)
@@ -209,7 +209,7 @@ namespace Ilhado.EditorTools
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             Vector3 center = floor + Vector3.up * (size.y * 0.5f);
             kit.Block(center, rotation, size, 0.006f, swatch);
-            kit.Box(center + Vector3.up * (size.y * 0.12f), rotation, new Vector3(size.x + 0.004f, size.y * 0.3f, size.z + 0.004f), band);
+            kit.Box(center + Vector3.up * (size.y * 0.12f), rotation, new Vector3(size.x + 0.01f, size.y * 0.3f, size.z + 0.01f), band);
         }
 
         public static void Fold(this MeshKit kit, Vector3 floor, Vector3 size, params Swatch[] cloths)

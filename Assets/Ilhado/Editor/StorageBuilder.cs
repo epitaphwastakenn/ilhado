@@ -26,6 +26,13 @@ namespace Ilhado.EditorTools
 
         static readonly string[] newStorages = { "armario_madeira", "armario_metal", "cofre_metal", "cofre_reforcado" };
 
+        public static IEnumerable<(string name, StorageModel model)> StorageModelsForChecks()
+        {
+            yield return ("caixa_madeira", DesignOf("caixa_madeira").model());
+            yield return ("caixa_metal", DesignOf("caixa_metal").model());
+            foreach (string id in newStorages) yield return (id, DesignOf(id).model());
+        }
+
         static StorageDesign DesignOf(string id)
         {
             switch (id)

@@ -332,7 +332,7 @@ namespace Ilhado
             Vector3 middle = site + Vector3.forward * 1f + Vector3.down * 0.15f;
             StructurePiece wall = Spawn("parede_pedra", middle, 0f, player.displayName);
             yield return Wait(2f);
-            Check(pilot, "parede no meio fecha para o cliente e ele não reabre", !safe.storage.IsViewer(guest.OwnerClientId) && !safe.storage.inUse.Value);
+            Check(pilot, "parede no meio fecha para o cliente e ele não reabre", !safe.storage.IsViewer(guest.OwnerClientId) && !safe.storage.inUse.Value, AutoPilot5ST.Explain(guest, safe.storage));
             wall.ServerDestroy(true);
             yield return Wait(1.5f);
             Check(pilot, "sem a parede o cliente volta a abrir", safe.storage.IsViewer(guest.OwnerClientId));

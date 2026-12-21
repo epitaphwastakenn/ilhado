@@ -148,6 +148,7 @@ namespace Ilhado
                 {
                     behind++;
                     if (!served) behindOk++;
+                    else pilot.Note("   " + Describe(stand.crate) + " " + Explain(guest, stand.crate) + $" planejado={stand.feet:0.00}");
                 }
             }
             Check(pilot, "cliente abre caixas de dentro do cômodo", insideOk == inside && inside > 0, $"{insideOk}/{inside}");
@@ -229,6 +230,13 @@ namespace Ilhado
                 pilot.DroneShot($"c{i:00}_b_aberta", eye, box.center, 60f, 300f);
             }
             Finish(pilot);
+        }
+
+        public static string Explain(PlayerAgent player, ContainerBase container)
+        {
+            bool eye = ContainerSight.TryFindVisible(player.eyePosition, container, out Vector3 fromEye);
+            bool standing = ContainerSight.TryFindVisible(player.transform.position + Vector3.up * 1.6f, container, out Vector3 fromStanding);
+            return $"recipiente={container.transform.position:0.00} jogador={player.transform.position:0.00} olho={player.eyePosition:0.00} vê={eye} {fromEye:0.00} em pé={standing} {fromStanding:0.00} aberto={container.IsViewer(player.OwnerClientId)}";
         }
 
         static string Describe(LootCrate crate)

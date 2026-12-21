@@ -87,7 +87,7 @@ namespace Ilhado.EditorTools
                     door.kit.Block(V(x, -0.56f - i * 0.05f, 0.035f), Quaternion.Euler(28f, 0f, 0f), V(0.24f, 0.026f, 0.012f), 0.003f, S.ClothNavy);
                 }
                 door.kit.Block(V(x, 0.38f, 0.037f), V(0.16f, 0.07f, 0.01f), 0.003f, S.Paper);
-                for (int i = 0; i < 2; i++) door.kit.Box(V(x - 0.03f + i * 0.045f, 0.38f, 0.043f), V(i == 0 ? 0.03f : 0.014f, 0.045f, 0.004f), S.Black);
+                for (int i = 0; i < 2; i++) door.kit.Box(V(x - 0.03f + i * 0.045f, 0.38f, 0.045f), V(i == 0 ? 0.03f : 0.014f, 0.045f, 0.006f), S.Black);
                 Badge(door.kit, V(x, 0.18f, 0.036f), 0.085f);
                 door.kit.Block(V(-s * 0.37f, -0.05f, 0.036f), V(0.05f, 0.2f, 0.016f), 0.006f, S.MetalPlate);
                 door.kit.Block(V(-s * 0.37f, -0.02f, 0.056f), V(0.026f, 0.12f, 0.028f), 0.007f, S.MetalDark);
@@ -133,8 +133,8 @@ namespace Ilhado.EditorTools
             Vector3 center = hook + V(0f, -0.06f - length * 0.5f, 0f);
             kit.Block(center, V(0.085f, length, width * 0.7f), 0.024f, cloth);
             for (int s = -1; s <= 1; s += 2) kit.Block(center + V(0f, length * 0.12f, s * width * 0.4f), Quaternion.Euler(s * -9f, 0f, 0f), V(0.07f, length * 0.72f, 0.07f), 0.02f, cloth);
-            kit.Block(center + V(0f, length * 0.46f, 0f), V(0.092f, 0.05f, width * 0.3f), 0.012f, trim);
-            kit.Block(center + V(0f, -length * 0.47f, 0f), V(0.09f, 0.03f, width * 0.71f), 0.008f, trim);
+            kit.Block(center + V(0f, length * 0.5f - 0.018f, 0f), V(0.1f, 0.05f, width * 0.3f), 0.012f, trim);
+            kit.Block(center + V(0f, -length * 0.5f + 0.01f, 0f), V(0.1f, 0.03f, width * 0.75f), 0.008f, trim);
         }
 
         public static StorageModel Tools()
@@ -166,7 +166,7 @@ namespace Ilhado.EditorTools
             }
             StorageModel.Part lid = model.Hinge("Tampa", V(0f, 0.7f, -0.235f), V(-104f, 0f, 0f));
             lid.kit.Block(V(0f, 0.036f, 0.226f), V(0.88f, 0.07f, 0.475f), 0.022f, S.HullRed);
-            lid.kit.Box(V(0f, 0f, 0.226f), V(0.8f, 0.004f, 0.4f), S.MetalDark);
+            lid.kit.Box(V(0f, -0.003f, 0.226f), V(0.8f, 0.004f, 0.4f), S.MetalDark);
             for (int i = 0; i < 3; i++) lid.kit.Block(V(-0.25f + i * 0.25f, 0.072f, 0.226f), V(0.15f, 0.012f, 0.36f), 0.005f, S.TimberRed);
             for (int s = -1; s <= 1; s += 2) lid.kit.Block(V(s * 0.24f, 0.005f, 0.47f), V(0.08f, 0.08f, 0.022f), 0.007f, S.MetalPlate);
             Wrench(model.fill, V(-0.2f, 0.665f, 0.02f), 72f, 0.3f);
@@ -217,7 +217,7 @@ namespace Ilhado.EditorTools
                     continue;
                 }
                 door.kit.Block(V(-0.5f, 0.1f, 0.074f), Quaternion.Euler(0f, 0f, 6f), V(0.13f, 0.17f, 0.006f), 0.001f, S.Paper);
-                door.kit.Block(V(-0.5f, 0.17f, 0.079f), V(0.03f, 0.03f, 0.012f), 0.004f, S.Red);
+                door.kit.Block(V(-0.5f, 0.17f, 0.082f), V(0.03f, 0.03f, 0.012f), 0.004f, S.Red);
                 door.kit.Block(V(-0.3f, 0.2f, 0.075f), V(0.05f, 0.05f, 0.012f), 0.005f, S.Hazard);
                 door.kit.Block(V(-0.24f, 0.05f, 0.075f), V(0.045f, 0.045f, 0.012f), 0.005f, S.ClothBlue);
                 for (int k = 0; k < 2; k++)
@@ -229,7 +229,7 @@ namespace Ilhado.EditorTools
             model.fill.Block(V(-0.18f, 0.96f, -0.05f), V(0.24f, 0.08f, 0.2f), 0.02f, S.Meat);
             model.fill.Block(V(-0.18f, 0.915f, -0.05f), V(0.28f, 0.02f, 0.24f), 0.005f, S.ClothWhite);
             model.fill.Block(V(0.14f, 0.98f, -0.04f), V(0.1f, 0.18f, 0.1f), 0.006f, S.ClothWhite);
-            model.fill.Block(V(0.14f, 1.085f, -0.04f), Quaternion.Euler(0f, 0f, 45f), V(0.07f, 0.07f, 0.098f), 0.004f, S.ClothBlue);
+            model.fill.Block(V(0.14f, 1.085f, -0.04f), Quaternion.Euler(0f, 0f, 45f), V(0.07f, 0.07f, 0.09f), 0.004f, S.ClothBlue);
             model.fill.Bottle(V(0.27f, 0.9f, -0.02f), 0.04f, 0.27f, S.PlasterSky, S.ClothBlue);
             for (int i = 0; i < 4; i++) model.fill.Can(V(-0.27f + i * 0.095f, 0.56f, i % 2 * -0.09f), 0.036f, 0.13f, i % 2 == 0 ? S.Red : S.LeafMid);
             model.fill.Blob(V(0.2f, 0.63f, -0.04f), V(0.09f, 0.075f, 0.09f), 1, 0.08f, 8, S.CropGreen);
@@ -274,7 +274,7 @@ namespace Ilhado.EditorTools
             kit.Cabinet(V(0f, 0.08f, -0.02f), V(0.9f, 1.82f, 0.5f), 0.036f, 0.008f, S.WoodLight, S.PlankDark);
             kit.Block(V(0f, 1.925f, -0.005f), V(0.94f, 0.05f, 0.57f), 0.016f, S.WoodDark);
             kit.Block(V(0f, 1.962f, -0.015f), V(0.88f, 0.034f, 0.52f), 0.012f, S.WoodLight);
-            kit.Block(V(0f, 0.095f, 0f), V(0.93f, 0.045f, 0.55f), 0.012f, S.WoodDark);
+            kit.Block(V(0f, 0.085f, 0f), V(0.93f, 0.045f, 0.55f), 0.012f, S.WoodDark);
             kit.Block(V(0f, 0.41f, -0.02f), V(0.84f, 0.03f, 0.46f), 0.004f, S.WoodLight);
             for (int s = -1; s <= 1; s += 2)
             {

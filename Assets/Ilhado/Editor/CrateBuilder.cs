@@ -47,6 +47,11 @@ namespace Ilhado.EditorTools
             foreach (Design design in Designs()) Build(design, lit, glow);
         }
 
+        public static IEnumerable<(string name, StorageModel model)> Models()
+        {
+            foreach (Design design in Designs()) yield return (design.file, design.model());
+        }
+
         public static GameObject[] LoadPrefabs()
         {
             var prefabs = new GameObject[Enum.GetValues(typeof(CrateStyle)).Length];
