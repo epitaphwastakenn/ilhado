@@ -92,7 +92,10 @@ Shader "Ilhado/FxCircle"
                 float dots = step(abs(radius - 0.5), max(0.12, eye * 0.0022) / size) * step(0.45, frac(angle * 9.0));
                 float alpha = max(edge * _Edge, max(grown * _Fill, front * _Edge * 0.8));
                 alpha = max(alpha, _Marks * max(max(ticks, mark), dots * 0.6));
-                half3 color = _Color.rgb * half(1.0 + 0.6 * max(edge, front));
+                half day = saturate(dot(SampleSH(half3(0.0, 1.0, 0.0)), half3(1.0, 1.0, 1.0)) * 0.9);
+                float outline = max(edge, front);
+                alpha *= lerp(lerp(0.42, 0.85, outline), 1.0, day);
+                half3 color = _Color.rgb * half(1.0 + 0.6 * outline) * lerp(0.7, 1.0, day);
                 return half4(color, saturate(alpha) * clear * _Color.a);
             }
             ENDHLSL

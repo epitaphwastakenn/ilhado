@@ -18,7 +18,7 @@ namespace Ilhado
             FireLibrary library = FireLibrary.instance;
             if (library == null) return;
             BlastGround ground = Probe(position);
-            float scale = heavy ? Mathf.Clamp(radius / 5f, 0.85f, 2.2f) : large ? Mathf.Clamp(radius / 4.4f, 0.55f, 2f) : Mathf.Clamp(radius * 0.5f, 0.45f, 1.6f);
+            float scale = heavy ? Mathf.Clamp(radius / 4f, 1f, 2.4f) : large ? Mathf.Clamp(radius / 4.4f, 0.55f, 2f) : Mathf.Clamp(radius * 0.5f, 0.45f, 1.6f);
             GameObject prefab = heavy ? library.blastHeavy : large ? library.blastLarge : library.blastSmall;
             if (ground.water && library.blastWater != null && large) prefab = library.blastWater;
             Vector3 origin = ground.near ? Vector3.Lerp(position, ground.point + ground.normal * 0.15f, large ? 0.7f : 0f) : position;

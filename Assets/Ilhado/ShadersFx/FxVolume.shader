@@ -4,7 +4,6 @@ Shader "Ilhado/FxVolume"
     {
         _MapA ("Direita, Cima, Tras, Alfa", 2D) = "white" {}
         _MapB ("Esquerda, Baixo, Frente, Brilho", 2D) = "white" {}
-        _Ramp ("Rampa de fogo", 2D) = "white" {}
         _Albedo ("Cor da fumaca", Color) = (0.2, 0.19, 0.18, 1)
         _GlowGain ("Brilho", Float) = 1
         _GlowCover ("Cobertura do brilho", Float) = 1.6
@@ -42,13 +41,10 @@ Shader "Ilhado/FxVolume"
             SAMPLER(sampler_MapA);
             TEXTURE2D(_MapB);
             SAMPLER(sampler_MapB);
-            TEXTURE2D(_Ramp);
-            SAMPLER(sampler_Ramp);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _MapA_ST;
                 float4 _MapB_ST;
-                float4 _Ramp_ST;
                 half4 _Albedo;
                 float _GlowGain;
                 float _GlowCover;
@@ -165,8 +161,7 @@ Shader "Ilhado/FxVolume"
                 light = pow(max(light, 0.0001), half(_Contrast));
                 half glow = b.a * b.a * half(1.6 * _GlowGain) * i.custom.x * i.color.a;
                 glow *= glow / (glow + 0.13);
-                half4 ramp = SAMPLE_TEXTURE2D(_Ramp, sampler_Ramp, float2(saturate(glow * 0.625) * 0.99 + 0.005, 0.5));
-                half3 fire = ramp.rgb * (ramp.a * 12.0) * fade;
+                half3 fire = FxHeat(glow) * fade;
                 half cover = saturate(glow * half(_GlowCover)) * fade;
                 half total = 1.0 - (1.0 - alpha) * (1.0 - cover);
                 half3 smoke = _Albedo.rgb * i.color.rgb * light * (alpha * (1.0 - cover * 0.6));

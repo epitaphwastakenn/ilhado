@@ -29,6 +29,8 @@ namespace Ilhado.EditorTools
         public static Material circle;
         public static Material vapor;
         public static Material closeFlame;
+        public static Material hearth;
+        public static Material hearthBed;
         public static Material blades;
 
         public static void Run()
@@ -42,7 +44,7 @@ namespace Ilhado.EditorTools
             smoke.SetFloat("_Softness", 1.4f);
             drift = Volume("FxSmokeDrift", FxTextures.puffA, FxTextures.puffB, Color.white);
             drift.SetFloat("_GlowGain", 0f);
-            drift.SetFloat("_FireGain", 1.6f);
+            drift.SetFloat("_FireGain", 4f);
             drift.SetFloat("_Softness", 2.4f);
             drift.SetFloat("_Flat", 0.45f);
             dust = Volume("FxDustLit", FxTextures.puffA, FxTextures.puffB, Color.white);
@@ -81,11 +83,14 @@ namespace Ilhado.EditorTools
             treeBurn.enableInstancing = true;
             circle = Create("Ilhado/FxCircle", "FxStrikeCircle");
             vapor = Glow("FxVapor", FxTextures.dot, 0.55f, 0.6f, 0f);
-            blades = Glow("FxBlades", null, 0.05f, 0.17f, 0f);
+            blades = Glow("FxBlades", null, 0f, 0.16f, 0f);
+            hearth = Hearth("FxFlameHearth", FxTextures.flame);
+            hearthBed = Hearth("FxFlameHearthBed", FxTextures.wall);
             closeFlame = Flame("FxFlameClose", FxTextures.wall);
             closeFlame.SetFloat("_NearFrom", 0f);
             closeFlame.SetFloat("_NearTo", 0.01f);
             closeFlame.SetFloat("_Softness", 0.02f);
+            closeFlame.SetFloat("_Ahead", 0f);
             blast = Save(blast);
             smoke = Save(smoke);
             drift = Save(drift);
@@ -104,6 +109,8 @@ namespace Ilhado.EditorTools
             circle = Save(circle);
             vapor = Save(vapor);
             closeFlame = Save(closeFlame);
+            hearth = Save(hearth);
+            hearthBed = Save(hearthBed);
             blades = Save(blades);
             floraWood = Save(floraWood);
             treeBurn = Save(treeBurn);
@@ -124,7 +131,6 @@ namespace Ilhado.EditorTools
             Material material = Create("Ilhado/FxVolume", name);
             material.SetTexture("_MapA", a);
             material.SetTexture("_MapB", b);
-            material.SetTexture("_Ramp", FxTextures.ramp);
             material.SetColor("_Albedo", albedo);
             return material;
         }
@@ -133,8 +139,16 @@ namespace Ilhado.EditorTools
         {
             Material material = Create("Ilhado/FxFlame", name);
             material.SetTexture("_Map", map);
-            material.SetTexture("_Ramp", FxTextures.ramp);
             material.SetFloat("_GlowCover", 5f);
+            return material;
+        }
+
+        static Material Hearth(string name, Texture2D map)
+        {
+            Material material = Flame(name, map);
+            material.SetFloat("_Ahead", 0.4f);
+            material.SetFloat("_Softness", 0.25f);
+            material.SetFloat("_GlowGain", 1.35f);
             return material;
         }
 

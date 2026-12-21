@@ -91,8 +91,8 @@ namespace Ilhado.EditorTools
 
         static void EngineGlow(Transform parent, Vector3 position)
         {
-            var hot = new Color(1f, 0.42f, 0.12f, 0.2f);
-            FxParticles.Add(parent, new FxSpec { name = "Escape", kind = FxKind.Glow, material = FireMaterials.flash, loop = true, play = true, world = false, prewarm = true, rate = 26f, limit = 8, life = new Vector2(0.08f, 0.16f), size = new Vector2(0.5f, 0.95f), radius = 0.02f, position = position, speed = new Vector2(3f, 6f), shape = ParticleSystemShapeType.Cone, shapeTurn = new Vector3(0f, 180f, 0f), angle = 6f, colorA = hot, colorB = hot, fade = FxParticles.Alpha((0f, 1f), (1f, 0f)) });
+            var hot = new Color(1f, 0.42f, 0.12f, 0.55f);
+            FxParticles.Add(parent, new FxSpec { name = "Escape", kind = FxKind.Glow, material = FireMaterials.flash, loop = true, play = true, world = false, prewarm = true, rate = 26f, limit = 8, life = new Vector2(0.08f, 0.16f), size = new Vector2(0.8f, 1.5f), radius = 0.02f, position = position, speed = new Vector2(3f, 6f), shape = ParticleSystemShapeType.Cone, shapeTurn = new Vector3(0f, 180f, 0f), angle = 6f, colorA = hot, colorB = hot, fade = FxParticles.Alpha((0f, 1f), (1f, 0f)) });
         }
 
         static void Beacon(Transform parent, string name, Vector3 position, Color color, float seconds, float size)

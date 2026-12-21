@@ -87,7 +87,7 @@ Shader "Ilhado/FxGround"
                 half3 coal = lerp(_Char.rgb * (0.7 + 0.7 * half(grain)), _Ash.rgb, ash * 0.6);
                 half3 albedo = lerp(base, coal, charred);
                 half cover = lerp(singed * 0.82, max(melted, wet * 0.35), half(_Snow));
-                cover = max(cover, charred * 0.97);
+                cover = max(cover, charred * 0.995);
                 half3 color = FxLit(i.positionWS, normalize(i.normalWS), albedo, i.positionCS) * cover;
                 float drift = _Time.y * 0.35;
                 float footprint = saturate((fwidth(p.x) + fwidth(p.y)) * 6.0);

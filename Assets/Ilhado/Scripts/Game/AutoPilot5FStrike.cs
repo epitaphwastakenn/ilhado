@@ -80,7 +80,8 @@ namespace Ilhado
             StructurePiece metal = Put(PieceKind.Foundation, BuildTier.Metal, site + new Vector3(0f, 0f, 9f));
             float stoneBefore = stone != null ? stone.health.Value : 0f;
             float metalBefore = metal != null ? metal.health.Value : 0f;
-            Enemy enemy = Game.enemies.ServerSpawn("slime", site + new Vector3(4f, 0.4f, 3f), 1f);
+            Enemy enemy = Game.enemies.ServerSpawn("gosma", site + new Vector3(4f, 0.4f, 3f), 1f);
+            bool spawned = enemy != null;
             BossBase boss = Game.bosses != null ? Game.bosses.ServerSpawnDebug(string.Empty, site + new Vector3(-5f, 0.5f, -3f)) : null;
             yield return new WaitForSeconds(1.5f);
             float bossBefore = boss != null ? boss.health.Value : 0f;
@@ -112,7 +113,7 @@ namespace Ilhado
             }
             Check(firstBlast > 4.5f && firstBlast < 7.5f, $"primeira bomba {firstBlast:0.0} s depois da chamada");
             pilot.Note($"marcas e focos no chão {blasts}, pior quadro do bombardeio {slowest:0} fps");
-            Check(enemy == null || !enemy.isAlive, "criatura no meio do círculo morreu");
+            Check(spawned && (enemy == null || !enemy.isAlive), "criatura no meio do círculo morreu");
             if (stone != null || stoneBefore > 0f) Check(stone == null || !stone.isAlive || stoneBefore - stone.health.Value > 380f, $"pedra no centro: {stoneBefore:0} -> {(stone != null && stone.isAlive ? stone.health.Value : 0f):0}");
             if (metal != null || metalBefore > 0f) pilot.Note($"metal a 9 m do centro: {metalBefore:0} -> {(metal != null && metal.isAlive ? metal.health.Value : 0f):0}");
             if (boss != null)
@@ -177,6 +178,7 @@ namespace Ilhado
                     Snap($"{period}_longe_{stamp:0000}", wide, aim, 62f);
                     if (i == 3 || i == 5) Snap($"{period}_aviao_{stamp:0000}", plane - forward * 24f + side * 20f + Vector3.up * 5f, plane + side * 4f, 48f);
                 }
+                Develop();
                 player.model.gameObject.SetActive(true);
                 fires.ServerExtinguishAll();
                 yield return new WaitForSeconds(2f);

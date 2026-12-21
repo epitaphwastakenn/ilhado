@@ -74,11 +74,12 @@ namespace Ilhado
         {
             Vector3 half = piece.boundsSize * 0.5f;
             float face = Mathf.Max(1f, piece.boundsSize.x * piece.boundsSize.y + piece.boundsSize.x * piece.boundsSize.z);
-            int flames = Count(Mathf.Clamp(face * 1.5f, 4f, 17f) * strength * detail * dt);
+            float facing = Vector3.Dot(piece.transform.forward, eye - piece.center) >= 0f ? 1f : -1f;
+            int flames = Count(Mathf.Clamp(face * 1.7f, 5f, 20f) * strength * detail * dt);
             for (int k = 0; k < flames; k++)
             {
-                float side = Random.value < 0.5f ? -1f : 1f;
-                var local = new Vector3(Random.Range(-half.x, half.x), Random.Range(-half.y, half.y * 0.55f), side * (half.z + 0.06f));
+                float side = Random.value < 0.8f ? facing : -facing;
+                var local = new Vector3(Random.Range(-half.x, half.x), Random.Range(-half.y, half.y * 0.55f), side * (half.z + 0.1f));
                 if (half.y < 0.4f) local = new Vector3(Random.Range(-half.x, half.x), half.y, Random.Range(-half.z, half.z));
                 Vector3 spot = piece.transform.TransformPoint(piece.boundsCenter + local);
                 Flame(spot, Random.Range(0.5f, 0.95f) * (0.6f + 0.4f * strength), Random.Range(0.7f, 1.3f), Random.value < 0.4f, Random.Range(0.2f, 0.8f));
