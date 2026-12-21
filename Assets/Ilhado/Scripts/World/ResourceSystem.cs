@@ -15,7 +15,7 @@ namespace Ilhado
         }
 
         const double structureRetryDelay = 60.0;
-        const float charredYield = 0.6f;
+        const float charredYield = 0.85f;
 
         public NetworkList<int> depletedNodes = new NetworkList<int>();
         public GameObject plantedBushPrefab;
@@ -77,7 +77,7 @@ namespace Ilhado
             float power = GatherPower(tool, node.kind);
             bool charred = FireSystem.Charred(nodeId);
             float current = health.TryGetValue(nodeId, out float stored) ? stored : Mathf.Max(1f, node.maxHealth);
-            current -= power * damagePerPower * (charred ? 1.35f : 1f);
+            current -= power * damagePerPower * (charred ? 1.2f : 1f);
             float exact = node.yieldPerHit * power / 3f * GatherMultiplier(player) * (charred ? charredYield : 1f);
             int amount = Mathf.FloorToInt(exact);
             if (Random.value < exact - amount) amount++;

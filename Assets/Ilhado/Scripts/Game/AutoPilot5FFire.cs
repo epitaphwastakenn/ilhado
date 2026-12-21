@@ -12,6 +12,7 @@ namespace Ilhado
             Mode("f5Burn", Burn);
             Mode("f5Fire", FireRules);
             Mode("f5Body", Bodies);
+            Mode("f5Piece", Pieces);
         }
 
         static FireSystem fires => FireSystem.instance;
@@ -156,6 +157,12 @@ namespace Ilhado
             yield return new WaitForSeconds(6f);
             Check(lit > 0 && fires.grounds.Count - before <= lit + trees * 2, $"areia, estrada e pedra queimam só o combustível jogado: {lit} -> {fires.grounds.Count - before}");
             fires.ServerExtinguishAll();
+            if (Game.pois.TryFind(PoiKind.Trader, out PoiInfo trader))
+            {
+                fires.ServerIgniteArea(Grounded(trader.position + new Vector3(12f, 0f, 0f)) + Vector3.up * 0.1f, 3f, DamageInfo.noClient);
+                Check(fires.grounds.Count == 0 && fires.trees.Count == 0, "zona segura do comerciante não pega fogo");
+                fires.ServerExtinguishAll();
+            }
             for (int round = 0; round < 3; round++)
             {
                 ResourceNode tree = Grove(round, out int neighbours);
@@ -182,7 +189,42 @@ namespace Ilhado
                 fires.ServerExtinguishAll();
                 yield return new WaitForSeconds(0.5f);
             }
+            yield return Chop();
             yield return Stress();
+        }
+
+        static IEnumerator Chop()
+        {
+            ResourceNode green = Grove(0, out int _);
+            ResourceNode burnt = null;
+            foreach (ResourceNode node in Game.terrain.resourceNodes)
+            {
+                if (node == green || node.name != green.name || node.maxHealth != green.maxHealth || Game.pois.IsInsidePoi(node.transform.position, 20f)) continue;
+                burnt = node;
+                break;
+            }
+            if (burnt == null) yield break;
+            WeaponDefinition axe = Game.items.Find("machado").weapon;
+            ushort wood = Game.items.IndexOf("madeira");
+            yield return MovePlayer(green.transform.position + new Vector3(0f, 0f, -1.6f));
+            int start = player.inventory.ServerCount(wood);
+            int greenHits = 0;
+            while (greenHits < 60 && Game.resources.ServerHit(green.nodeId, axe, player)) greenHits++;
+            int greenWood = player.inventory.ServerCount(wood) - start;
+            yield return MovePlayer(burnt.transform.position + new Vector3(0f, 0f, -9f));
+            Check(fires.ServerIgniteNode(burnt), "árvore acesa: " + burnt.name);
+            yield return new WaitForSeconds(FireSystem.BurnSeconds(burnt) + 1.5f);
+            Check(FireSystem.Charred(burnt.nodeId) && !Game.resources.IsDepleted(burnt.nodeId), "árvore queimou e continua de pé");
+            if (CombatLibrary.canRender) Check(burnt.isBurnt, "árvore virou tronco preto sem folhas");
+            yield return MovePlayer(burnt.transform.position + new Vector3(0f, 0f, -1.6f));
+            start = player.inventory.ServerCount(wood);
+            int burntHits = 0;
+            while (burntHits < 60 && Game.resources.ServerHit(burnt.nodeId, axe, player)) burntHits++;
+            int burntWood = player.inventory.ServerCount(wood) - start;
+            Check(burntHits > 0 && burntWood > 0 && burntWood < greenWood && burntWood > greenWood / 2, $"madeira: verde {greenWood} em {greenHits} golpes, queimada {burntWood} em {burntHits} golpes");
+            yield return new WaitForSeconds(2.5f);
+            Check(!FireSystem.Charred(burnt.nodeId), "árvore queimada derrubada sai da lista e renasce verde");
+            fires.ServerExtinguishAll();
         }
 
         static IEnumerator Stress()
@@ -246,6 +288,39 @@ namespace Ilhado
                 }
             }
             return Grounded(Vector3.zero);
+        }
+
+        static IEnumerator Pieces()
+        {
+            Vector3 site = Clearing(1);
+            yield return MovePlayer(site + new Vector3(0f, 0f, -12f));
+            SetClock(false, 0.4f);
+            StructurePiece wood = Put(PieceKind.Foundation, BuildTier.Wood, site);
+            StructurePiece stone = Put(PieceKind.Foundation, BuildTier.Stone, site + new Vector3(3f, 0f, 0f));
+            StructurePiece metal = Put(PieceKind.Foundation, BuildTier.Metal, site + new Vector3(-3f, 0f, 0f));
+            yield return new WaitForSeconds(0.5f);
+            Check(wood != null && stone != null && metal != null, "peças de madeira, pedra e metal no lugar");
+            if (wood == null || stone == null || metal == null) yield break;
+            float woodFull = wood.health.Value;
+            float stoneFull = stone.health.Value;
+            float metalFull = metal.health.Value;
+            Vector3 edge = Grounded(site + new Vector3(0f, 0f, -2.4f)) + Vector3.up * 0.1f;
+            Fire.ServerIgniteTarget(wood, 5f, 4f, 987654UL);
+            Check(fires.bodies.Count == 0, "incendiário que não está no jogo não queima base");
+            Fire.ServerIgniteTarget(stone, 5f, 4f, player.OwnerClientId);
+            Fire.ServerIgniteTarget(metal, 5f, 4f, player.OwnerClientId);
+            Check(fires.bodies.Count == 0, "pedra e metal não pegam fogo");
+            Fire.ServerIgniteTarget(wood, 5f, 4f, player.OwnerClientId);
+            Check(fires.bodies.Count == 1, "madeira pega fogo");
+            fires.ServerIgniteArea(edge, 3f, player.OwnerClientId);
+            yield return new WaitForSeconds(3f);
+            Snap("base_em_chamas", OpenSide(site, 9f, 2.6f), site + Vector3.up * 0.6f, 60f);
+            float begin = Time.time;
+            while (Time.time - begin < 40f && (fires.bodies.Count > 0 || fires.FlamingGrounds(fires.clock) > 0)) yield return null;
+            float woodLost = woodFull - (wood != null && wood.isAlive ? wood.health.Value : 0f);
+            Check(woodLost > 10f && woodLost < 260f, $"madeira perdeu {woodLost:0} de {woodFull:0} em {Time.time - begin + 3f:0} s de fogo ao lado");
+            Check(Mathf.Approximately(stone.health.Value, stoneFull) && Mathf.Approximately(metal.health.Value, metalFull), "pedra e metal intactos");
+            fires.ServerExtinguishAll();
         }
 
         static IEnumerator Bodies()
