@@ -72,6 +72,9 @@ namespace Ilhado
         Section section;
         int mapIndex;
         string lastStatus = string.Empty;
+        TextMeshProUGUI updateNotice;
+        Button updateButton;
+        int shownUpdate = -1;
 
         public override bool closeOnEscape => false;
 
@@ -166,6 +169,11 @@ namespace Ilhado
         {
             TextMeshProUGUI version = UiCoreStyle.Line(UiKit.Label(rect, "Version", "Ilhado · versão alfa " + Application.version, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Place(version.rectTransform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 26f), new Vector2(600f, 24f));
+            updateNotice = UiCoreStyle.Line(UiKit.Label(rect, "UpdateNotice", string.Empty, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            UiKit.Place(updateNotice.rectTransform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 50f), new Vector2(600f, 24f));
+            updateButton = UiCoreStyle.AccentButton(rect, "UpdateNow", string.Empty, StartUpdate, UiTheme.smallSize + 1f);
+            UiKit.Place((RectTransform)updateButton.transform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 58f), new Vector2(320f, 44f));
+            updateButton.gameObject.SetActive(false);
             TextMeshProUGUI hint = UiCoreStyle.Line(UiKit.Label(rect, "Hint", "Jogue com os amigos pelo Radmin VPN ou na mesma rede · porta " + GameSettings.defaultPort, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomRight));
             UiKit.Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 26f), new Vector2(800f, 24f));
         }
@@ -268,6 +276,7 @@ namespace Ilhado
         {
             if (GameInput.TakeRepairNotice()) GameEvents.Notify("Os controles padrão mudaram e algumas teclas suas entravam em conflito. Elas voltaram ao padrão: confira em Configurações.", UiTheme.accent);
             if (shownBindings != GameInput.bindingsVersion) ShowRules(false);
+            ShowUpdate();
             LanDiscovery discovery = ServerListView.discovery;
             int found = discovery != null ? discovery.servers.Count : 0;
             bool show = section == Section.None && found > 0;
@@ -276,6 +285,21 @@ namespace Ilhado
             quickShown = show;
             if (show) quickTween.In(new Vector2(50f, 0f));
             else quickTween.Out(new Vector2(30f, 0f), true);
+        }
+
+        void ShowUpdate()
+        {
+            UpdateManager updates = UpdateManager.instance;
+            if (updates == null || shownUpdate == updates.changes) return;
+            shownUpdate = updates.changes;
+            updateButton.gameObject.SetActive(updates.state == UpdateState.Postponed && updates.hasUpdate);
+            if (updates.hasUpdate) UiCoreStyle.SetCaption(updateButton, "Atualizar para a " + updates.info.version);
+            updateNotice.text = updates.state == UpdateState.Checking ? "Procurando atualizações..." : updates.state == UpdateState.Current ? "Você está na versão mais recente" : updates.state == UpdateState.Offline ? "Sem conexão para procurar atualizações: dá para jogar normalmente" : string.Empty;
+        }
+
+        void StartUpdate()
+        {
+            if (UpdateManager.instance != null) UpdateManager.instance.Begin();
         }
 
         void LayoutQuickPanel(int found)
@@ -431,6 +455,8 @@ namespace Ilhado
             builder.Append(string.IsNullOrEmpty(summary.mapName) ? "Mapa ?" : summary.mapName).Append("  ·  Dia ").Append(summary.day);
             if (!string.IsNullOrEmpty(summary.lastPlayedText)) builder.Append("  ·  ").Append(summary.lastPlayedText);
             if (summary.playerCount > 0) builder.Append("  ·  ").Append(summary.playerCount).Append(summary.playerCount == 1 ? " jogador" : " jogadores");
+            if (!string.IsNullOrEmpty(summary.gameVersion)) builder.Append("  ·  ").Append(summary.isNewer ? UiKit.Colored("v" + summary.gameVersion, UiTheme.bad) : "v" + summary.gameVersion);
+            if (!string.IsNullOrEmpty(summary.importedFrom)) builder.Append("  ·  ").Append(UiKit.Colored("importado", UiTheme.info));
             if (summary.fromBackup) builder.Append("  ·  ").Append(UiKit.Colored("backup", UiTheme.accent));
             TextMeshProUGUI infoLabel = UiCoreStyle.Line(UiKit.Label(rowRect, "Info", builder.ToString(), UiTheme.smallSize - 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Stretch(infoLabel.rectTransform, 14f, 290f, 30f, 7f);
