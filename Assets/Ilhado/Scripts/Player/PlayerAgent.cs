@@ -64,7 +64,11 @@ namespace Ilhado
         bool profileSubmitted;
         bool serverIdentified;
         float spawnTime;
+        const float profileGap = 0.5f;
+
         float lastProfileUpdate = -100f;
+        CharacterProfile waitingLook;
+        bool lookWaiting;
 
         void Awake()
         {
@@ -128,7 +132,9 @@ namespace Ilhado
 
         void Update()
         {
-            if (!IsSpawned || !IsOwner) return;
+            if (!IsSpawned) return;
+            if (lookWaiting && Time.time - lastProfileUpdate >= profileGap) ApplyLook(waitingLook);
+            if (!IsOwner) return;
             if (!profileSubmitted && (PlayerMotor.SessionWorldReady() || Time.time - spawnTime > profileFallbackDelay)) SubmitProfile();
             if (motor != null)
             {
@@ -193,9 +199,13 @@ namespace Ilhado
         void SubmitProfileRpc(FixedString32Bytes requestedName, CharacterProfile requestedLook, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
-            if (Time.time - lastProfileUpdate < 0.5f) return;
-            lastProfileUpdate = Time.time;
-            profile.Value = requestedLook.Sanitized();
+            if (Time.time - lastProfileUpdate < profileGap)
+            {
+                waitingLook = requestedLook;
+                lookWaiting = true;
+                return;
+            }
+            ApplyLook(requestedLook);
             if (serverIdentified) return;
             serverIdentified = true;
             var unique = new FixedString32Bytes();
@@ -203,6 +213,13 @@ namespace Ilhado
             playerName.Value = unique;
             if (Game.session != null) Game.session.OnPlayerIdentified(this);
             else ServerTeleport(FallbackSpawn(false), 0f);
+        }
+
+        void ApplyLook(CharacterProfile look)
+        {
+            lookWaiting = false;
+            lastProfileUpdate = Time.time;
+            profile.Value = look.Sanitized();
         }
 
         Vector3 FallbackSpawn(bool atBed)

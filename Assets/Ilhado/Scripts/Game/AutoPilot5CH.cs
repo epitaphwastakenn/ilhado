@@ -27,6 +27,7 @@ namespace Ilhado
         static int scene = -1;
         static int sceneFrames;
         static float sceneTime;
+        static float netSent;
         static int passed;
         static int failed;
 
@@ -42,6 +43,7 @@ namespace Ilhado
             scene = -1;
             sceneFrames = 0;
             sceneTime = 0f;
+            netSent = 0f;
             passed = 0;
             failed = 0;
         }
@@ -54,6 +56,11 @@ namespace Ilhado
             AutoPilot.RegisterMode("lookLine", RunLine);
             AutoPilot.RegisterMode("lookPlay", RunPlay);
             AutoPilot.RegisterMode("lookNet", RunNet);
+            string[] args = System.Environment.GetCommandLineArgs();
+            if (System.Array.IndexOf(args, "-lookNet") < 0 || System.Array.IndexOf(args, "client") < 0) return;
+            var watcher = new GameObject("[Cliente do visual]");
+            UnityEngine.Object.DontDestroyOnLoad(watcher);
+            watcher.AddComponent<NetClient>();
         }
 
         static void Check(AutoPilot pilot, bool ok, string text)
@@ -184,6 +191,7 @@ namespace Ilhado
                 }
             }
 
+            CharacterLibrary.Load(Game.localPlayer.model.library);
             Need(CharacterPartGroup.EyeRight, Trait.Eyes, 0);
             Need(CharacterPartGroup.EyeLeft, Trait.Eyes, 0);
             Need(CharacterPartGroup.Nose, Trait.Nose, 0);
@@ -652,6 +660,19 @@ namespace Ilhado
 
         static string Print(CharacterProfile profile) => $"{profile.GetHashCode():x8} cabelo={CharacterTraits.Of(Trait.Hair).names[profile[Trait.Hair]]} pele={CharacterTraits.Of(Trait.Skin).names[profile[Trait.Skin]]} altura={profile.heightScale:0.000}";
 
+        class NetClient : MonoBehaviour
+        {
+            float clock;
+
+            void Update()
+            {
+                PlayerAgent player = Game.localPlayer;
+                if (player == null || !Game.worldReady || Game.isServer || !player.motor.isPlaced) return;
+                clock += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                RunNet(FindAnyObjectByType<AutoPilot>(), player, clock);
+            }
+        }
+
         static void RunNet(AutoPilot pilot, PlayerAgent player, float t)
         {
             bool host = Game.isServer;
@@ -660,9 +681,10 @@ namespace Ilhado
                 CharacterProfile profile = CharacterProfile.RandomStyle(new System.Random(host ? 901 : 902 + (int)player.OwnerClientId));
                 GameSettings.profile = profile;
                 player.SubmitProfile();
+                netSent = Time.unscaledTime;
                 pilot.Note("meu perfil " + Print(profile));
             }
-            if (t > 6f && pilot.Once("netOwn")) Check(pilot, player.profile.Value.Equals(GameSettings.profile), "servidor aceitou meu perfil");
+            if (netSent > 0f && Time.unscaledTime - netSent > 4f && pilot.Once("netOwn")) Check(pilot, player.profile.Value.Equals(GameSettings.profile), "servidor aceitou meu perfil");
             foreach (float moment in new[] { 12f, 24f, 40f })
             {
                 if (t < moment || !pilot.Once("netList" + moment)) continue;

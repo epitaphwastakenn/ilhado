@@ -357,7 +357,8 @@ namespace Ilhado
                 if (!string.IsNullOrEmpty(model.lastError)) ServerFeedback(model.lastError, 2, (byte)SfxId.UiError);
                 return;
             }
-            int rest = kept + Mathf.Min(groundGrid.Count(moving.item), stack.amount - kept);
+            int left = groundGrid.Count(moving.item);
+            int rest = left <= 0 ? kept : kept + Mathf.Max(0, stack.amount - kept - (moving.amount - left));
             if (from.isLoot) loot.ServerLeave(from.index, rest);
             else dropped.ServerLeave(rest);
             if (toContainer != null) toContainer.ServerMarkChanged();

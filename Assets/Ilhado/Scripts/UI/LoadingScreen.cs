@@ -13,7 +13,7 @@ namespace Ilhado
         {
             "Segure {LeanLeft} ou {LeanRight} para espiar pelas quinas. Em terceira pessoa a câmera troca de ombro.",
             "Segure agachar correndo, ao cair de um pulo ou numa descida para deslizar.",
-            "Aperte {Prone} para deitar: você não faz barulho e os inimigos quase não te notam.",
+            "Aperte {Prone} para deitar: rastejando, os inimigos só te ouvem a uns 5 metros e te enxergam de bem mais perto.",
             "Uma queda muito alta quebra a perna por 30 segundos. O kit médico conserta na hora.",
             "Aperte {Perspective} para alternar entre primeira e terceira pessoa.",
             "Roupas aumentam o espaço do inventário. Você começa só com as mãos!",

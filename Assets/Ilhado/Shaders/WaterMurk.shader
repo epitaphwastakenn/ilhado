@@ -31,7 +31,8 @@ Shader "Ilhado/WaterMurk"
                 Varyings output;
                 output.plane = SeaPlaneAt(_WorldSpaceCameraPos.xz);
                 float2 corner = positionOS.xy * 2.0 - 1.0;
-                output.positionCS = _WorldSpaceCameraPos.y > output.plane.x + 0.35 ? float4(2.0, 2.0, 2.0, 1.0) : float4(corner, UNITY_NEAR_CLIP_VALUE, 1.0);
+                float above = _WorldSpaceCameraPos.y - output.plane.x;
+                output.positionCS = above > 0.35 || above < -300.0 ? float4(2.0, 2.0, 2.0, 1.0) : float4(corner, UNITY_NEAR_CLIP_VALUE, 1.0);
                 return output;
             }
 

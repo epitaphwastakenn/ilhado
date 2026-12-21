@@ -656,6 +656,7 @@ namespace Ilhado
 
         static IEnumerator RunClient(AutoPilot pilot, PlayerAgent player)
         {
+            yield return new WaitUntil(() => player.motor.isPlaced);
             float limit = Time.time + 40f;
             while (Time.time < limit && Count(player, "pano") < 13) yield return new WaitForSeconds(0.25f);
             pilot.enabled = false;
@@ -686,7 +687,7 @@ namespace Ilhado
                     float took = Time.realtimeSinceStartup - sent;
                     yield return new WaitForSeconds(0.5f);
                     int gained = Count(player, "municao_9mm") - before;
-                    Check(pilot, waited && gained == (i == 0 ? 10 : 50) && !crafting.details.waiting, $"cliente: clique duplo fabrica uma vez só, ganhou {gained} em {took * 1000f:0} ms");
+                    Check(pilot, waited && gained == (i == 0 ? 10 : 50) && !crafting.details.waiting, $"cliente: clique duplo fabrica uma vez só, ganhou {gained} em {took * 1000f:0} ms, a {Vector3.Distance(player.transform.position, bench.transform.position):0.0} m da bancada, alcança={bench.CanReach(player, 0f)}");
                 }
             }
             Summary(pilot, "ui2Net cliente");

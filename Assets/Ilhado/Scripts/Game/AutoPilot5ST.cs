@@ -301,6 +301,14 @@ namespace Ilhado
             return found;
         }
 
+        public static bool TryStand(LootCrate crate, out Vector3 feet)
+        {
+            var stands = new List<Stand>();
+            bool found = Plan(crate, stands);
+            feet = found ? stands[0].feet : crate.transform.position;
+            return found;
+        }
+
         static bool Floor(Vector3 point, float level, out Vector3 feet)
         {
             feet = point;

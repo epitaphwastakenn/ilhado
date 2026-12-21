@@ -22,8 +22,10 @@ namespace Ilhado
         public static bool BlocksShot(PlayerAgent player)
         {
             PlayerMotor motor = player != null ? player.motor : null;
-            return motor != null && motor.isSwimming && (motor.isDiving || motor.eyeDepth > 0.05f);
+            return motor != null && (motor.isDiving || motor.eyeDepth > 0.05f && Covered(player));
         }
+
+        public static bool Covered(PlayerAgent player) => player.motor.isSwimming || Deep(player.transform.position, 0.3f);
 
         public static void NotifyBlocked()
         {

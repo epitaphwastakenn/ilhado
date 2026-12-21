@@ -274,7 +274,7 @@ namespace Ilhado
             foreach (LootCrate crate in Object.FindObjectsByType<LootCrate>())
             {
                 float distance = (crate.transform.position - player.transform.position).sqrMagnitude;
-                if (!crate.IsSpawned || distance >= best) continue;
+                if (!crate.IsSpawned || distance >= best || !AutoPilot5ST.TryStand(crate, out _)) continue;
                 best = distance;
                 found = crate;
             }
@@ -283,7 +283,8 @@ namespace Ilhado
 
         static void StandBy(PlayerAgent player, ContainerBase crate)
         {
-            player.motor.Teleport(crate.transform.position + crate.transform.forward * 1.5f + Vector3.up * 0.1f, crate.transform.eulerAngles.y + 180f);
+            AutoPilot5ST.TryStand((LootCrate)crate, out Vector3 feet);
+            player.motor.Teleport(feet + Vector3.up * 0.05f, AutoPilot5ST.Yaw(crate.transform.position - feet));
             Physics.SyncTransforms();
         }
 
