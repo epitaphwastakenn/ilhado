@@ -312,12 +312,7 @@ namespace Ilhado
 
         public bool ServerPickup(PlayerAgent player, int index, ushort item)
         {
-            if (!IsServer || !populated || index < 0 || index >= entries.Count) return false;
-            if (player == null || !player.isAlive || player.inventory == null) return false;
-            GroundLootEntry entry = entries[index];
-            if (entry.isEmpty || entry.item != item) return false;
-            float range = pickupRange + 1f;
-            if ((player.transform.position - entry.position).sqrMagnitude > range * range || Blocked(player, entry.position)) return false;
+            if (!ServerReach(player, index, item, out GroundLootEntry entry)) return false;
             ItemStack stack = Lucky(player, entry.stack);
             int leftover = player.inventory.ServerAdd(stack);
             int picked = stack.amount - leftover;
@@ -327,13 +322,30 @@ namespace Ilhado
                 return false;
             }
             player.inventory.ServerPickupFeedback(stack.WithAmount(picked));
-            SetStack(index, leftover > 0 ? entry.stack.WithAmount(Mathf.Min(leftover, entry.amount)) : ItemStack.empty);
-            if (leftover <= 0 && index < spots.Count) dueTimes[index] = Time.timeAsDouble + Random.Range(respawnMinMinutes, respawnMaxMinutes) * 60f;
-            if (leftover <= 0 && index >= spots.Count) parents[index] = -1;
+            ServerLeave(index, Mathf.Min(leftover, entry.amount));
             return true;
         }
 
-        static ItemStack Lucky(PlayerAgent player, ItemStack stack)
+        public bool ServerReach(PlayerAgent player, int index, ushort item, out GroundLootEntry entry)
+        {
+            entry = default;
+            if (!IsServer || !populated || index < 0 || index >= entries.Count) return false;
+            if (player == null || !player.isAlive || player.inventory == null) return false;
+            entry = entries[index];
+            if (entry.isEmpty || entry.item != item) return false;
+            float range = pickupRange + 1f;
+            return (player.transform.position - entry.position).sqrMagnitude <= range * range && !Blocked(player, entry.position);
+        }
+
+        public void ServerLeave(int index, int amount)
+        {
+            SetStack(index, amount > 0 ? entries[index].stack.WithAmount(amount) : ItemStack.empty);
+            if (amount > 0) return;
+            if (index < spots.Count) dueTimes[index] = Time.timeAsDouble + Random.Range(respawnMinMinutes, respawnMaxMinutes) * 60f;
+            else parents[index] = -1;
+        }
+
+        public static ItemStack Lucky(PlayerAgent player, ItemStack stack)
         {
             ItemDefinition item = stack.definition;
             if (item == null || item.maxStack <= 1 || player.stats == null) return stack;

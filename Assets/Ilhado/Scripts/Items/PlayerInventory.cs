@@ -19,6 +19,7 @@ namespace Ilhado
         public NetworkVariable<byte> heldSlot = new NetworkVariable<byte>();
 
         readonly List<ItemStack> leftovers = new List<ItemStack>();
+        readonly InventoryModel.Grid groundGrid = new InventoryModel.Grid(32, 32);
         ItemStack cachedHeldStack;
         ItemLocation cachedHeldLocation = ItemLocation.none;
         ItemLocation useLocation = ItemLocation.none;
@@ -284,6 +285,7 @@ namespace Ilhado
             }
             if (fromContainer != null && to.isAuto && to.kind == LocationKind.Page)
                 ServerFeedback("", 1, (byte)SfxId.Pickup);
+            ServerSpill();
             if (fromContainer != null) fromContainer.ServerMarkChanged();
             if (toContainer != null && toContainer != fromContainer) toContainer.ServerMarkChanged();
         }
@@ -315,7 +317,8 @@ namespace Ilhado
             else
             {
                 structureDirty = true;
-                if (!model.Take(from, amount, out taken))
+                bool worn = from.kind == LocationKind.Equipment;
+                if (worn ? !model.TakeOff(from.slot, out taken) : !model.Take(from, amount, out taken))
                 {
                     ServerFeedback(model.lastError, 2, (byte)SfxId.UiError);
                     return;
@@ -323,6 +326,43 @@ namespace Ilhado
             }
             WorldItem.ServerSpawn(taken, DropPoint());
             ServerFeedback(null, 0, (byte)SfxId.InventoryMove);
+            if (from.kind == LocationKind.Equipment) ServerSpill();
+        }
+
+        [Rpc(SendTo.Server)]
+        public void RequestTakeGroundRpc(GroundItemRef from, ItemLocation to, ushort amount, RpcParams rpcParams = default)
+        {
+            if (!ValidateSender(rpcParams)) return;
+            ContainerBase toContainer = null;
+            if (to.kind == LocationKind.Container && !TryAccess(to, out toContainer)) return;
+            GroundLoot loot = GroundLoot.instance;
+            WorldItem dropped = from.isLoot ? null : from.ResolveItem();
+            GroundLootEntry entry = default;
+            bool reached = from.isLoot ? loot != null && loot.ServerReach(player, from.index, from.item, out entry) : dropped != null && dropped.ServerReach(player, from.item);
+            if (!reached)
+            {
+                ServerFeedback("Esse item não está mais ao seu alcance.", 2, (byte)SfxId.UiError);
+                return;
+            }
+            ItemStack stack = from.isLoot ? entry.stack : dropped.stack.Value;
+            bool whole = amount == 0 || amount >= stack.amount;
+            ItemStack moving = whole ? stack : stack.WithAmount(amount);
+            int kept = stack.amount - moving.amount;
+            if (whole && from.isLoot) moving = GroundLoot.Lucky(player, stack);
+            groundGrid.items.Clear();
+            groundGrid.items.Add(new GridItem(0, 0, false, moving));
+            structureDirty = true;
+            if (!model.Move(ItemLocation.AtContainer(null, 0, 0), to, 0, groundGrid, toContainer != null ? toContainer.EnsureGrid() : null, true))
+            {
+                if (!string.IsNullOrEmpty(model.lastError)) ServerFeedback(model.lastError, 2, (byte)SfxId.UiError);
+                return;
+            }
+            int rest = kept + Mathf.Min(groundGrid.Count(moving.item), stack.amount - kept);
+            if (from.isLoot) loot.ServerLeave(from.index, rest);
+            else dropped.ServerLeave(rest);
+            if (toContainer != null) toContainer.ServerMarkChanged();
+            ServerFeedback(null, 0, (byte)SfxId.Pickup);
+            ServerSpill();
         }
 
         [Rpc(SendTo.Server)]
@@ -347,6 +387,7 @@ namespace Ilhado
                 structureDirty = true;
                 if (model.ToggleEquip(at)) ServerFeedback(null, 0, (byte)SfxId.InventoryMove);
                 else ServerFeedback(model.lastError, 2, (byte)SfxId.UiError);
+                ServerSpill();
                 return;
             }
             ServerFeedback("Não dá para usar " + ItemText.NameOf(definition) + ".", 2, (byte)SfxId.UiError);
@@ -498,16 +539,28 @@ namespace Ilhado
             return false;
         }
 
-        Vector3 DropPoint()
+        void ServerSpill()
+        {
+            List<ItemStack> spilled = model.spilled;
+            int count = spilled.Count;
+            if (count == 0) return;
+            for (int i = 0; i < count; i++) WorldItem.ServerSpawn(spilled[i], DropPoint((i + 0.5f) / count * 120f - 60f, dropForward + (i % 3 - 1) * 0.3f));
+            ServerFeedback(count == 1 ? "Sem espaço: " + ItemText.NameOf(spilled[0].item) + " caiu no chão." : "Sem espaço: " + count + " itens caíram no chão.", 2, (byte)SfxId.InventoryMove);
+            spilled.Clear();
+        }
+
+        Vector3 DropPoint() => DropPoint(0f, dropForward);
+
+        Vector3 DropPoint(float angle, float reach)
         {
             Vector3 feet = transform.position;
             Vector3 eye = player != null ? player.eyePosition : feet + Vector3.up * 1.6f;
             Vector3 forward = transform.forward;
             forward.y = 0f;
             if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
-            forward.Normalize();
+            forward = Quaternion.Euler(0f, angle, 0f) * forward.normalized;
             Vector2 jitter = UnityEngine.Random.insideUnitCircle * 0.25f;
-            Vector3 target = feet + forward * dropForward + new Vector3(jitter.x, 0.6f, jitter.y);
+            Vector3 target = feet + forward * reach + new Vector3(jitter.x, 0.6f, jitter.y);
             Vector3 delta = target - eye;
             float distance = delta.magnitude;
             if (distance > 0.01f && Physics.Raycast(eye, delta / distance, out RaycastHit hit, distance + 0.35f, Layers.groundMask, QueryTriggerInteraction.Ignore)) target = hit.point - delta / distance * 0.35f;

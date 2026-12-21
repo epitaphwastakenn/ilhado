@@ -36,7 +36,7 @@ namespace Ilhado
         public override int GetHashCode() => (x | y << 8 | (rotated ? 1 << 16 : 0)) ^ stack.GetHashCode();
     }
 
-    public class InventoryModel
+    public partial class InventoryModel
     {
         public const int pageCount = 5;
         public const int equipmentCount = 13;
@@ -637,9 +637,10 @@ namespace Ilhado
 
         public bool Move(ItemLocation from, ItemLocation to, int amount) => Move(from, to, amount, null, null);
 
-        public bool Move(ItemLocation from, ItemLocation to, int amount, Grid fromContainer, Grid toContainer)
+        public bool Move(ItemLocation from, ItemLocation to, int amount, Grid fromContainer, Grid toContainer, bool fromGround = false)
         {
             lastError = null;
+            spilled.Clear();
             Grid fromGrid = from.kind == LocationKind.Container ? fromContainer : null;
             Grid toGrid = to.kind == LocationKind.Container ? toContainer : null;
             if ((from.kind == LocationKind.Container && fromGrid == null) || (to.kind == LocationKind.Container && toGrid == null)) return Fail("Esse contêiner não está aberto.");
@@ -648,8 +649,9 @@ namespace Ilhado
             int moveAmount = whole ? source.amount : amount;
             if (IsNoOp(from, to, fromGrid, toGrid, whole)) return false;
             SaveState(fromGrid, toGrid);
-            if (MoveInternal(from, to, moveAmount, whole, fromGrid, toGrid)) return true;
+            if (MoveInternal(from, to, moveAmount, whole, fromGrid, toGrid, fromGround)) return true;
             string error = lastError;
+            spilled.Clear();
             RestoreState(fromGrid, toGrid);
             lastError = string.IsNullOrEmpty(error) ? "Não deu para mover isso." : error;
             return false;
@@ -1146,8 +1148,10 @@ namespace Ilhado
             }
         }
 
-        bool MoveInternal(ItemLocation from, ItemLocation to, int amount, bool whole, Grid fromGrid, Grid toGrid)
+        bool MoveInternal(ItemLocation from, ItemLocation to, int amount, bool whole, Grid fromGrid, Grid toGrid, bool fromGround)
         {
+            lifted.Clear();
+            if (from.kind == LocationKind.Equipment) LiftContents(from.slot);
             if (!TakeAt(from, fromGrid, amount, out ItemStack moving, out Origin origin)) return false;
             if (from.kind == LocationKind.Container && to.kind == LocationKind.Page && !to.isAuto)
             {
@@ -1155,15 +1159,26 @@ namespace Ilhado
                 if ((item.isClothing || item.category == ItemCategory.Mod) && TryAutoSlot(item, out EquipSlot slot))
                     to = ItemLocation.AtEquip(slot);
             }
+            if (from.kind == LocationKind.Equipment && to.kind == LocationKind.Page && to.isAuto && from.index <= (int)EquipSlot.Pants)
+            {
+                StowLifted();
+                StowOrSpill(moving, -1);
+                return true;
+            }
             if (to.isAuto)
             {
                 int rest = to.kind == LocationKind.Container ? toGrid.Insert(moving) : Add(moving, from.kind == LocationKind.Container);
                 if (rest >= moving.amount) return Fail(to.kind == LocationKind.Container ? "Não tem espaço no contêiner." : "Não tem espaço no inventário.");
-                return rest <= 0 || PutBack(origin, fromGrid, moving.WithAmount(rest)) || Fail("Não tem espaço.");
+                if (rest > 0 && !PutBack(origin, fromGrid, moving.WithAmount(rest))) return Fail("Não tem espaço.");
+                StowLifted();
+                return true;
             }
+            if (to.kind == LocationKind.Equipment && to.index <= (int)EquipSlot.Pants && whole && !equipment[to.index].isEmpty) return SwapClothing(to.slot, moving, origin, fromGrid);
             if (!PutAt(to, toGrid, moving, whole, out int leftover, out ItemStack displaced)) return false;
+            StowLifted();
             if (leftover > 0 && !PutBack(origin, fromGrid, moving.WithAmount(leftover))) return Fail("Não tem espaço.");
-            if (!displaced.isEmpty && !PlaceDisplaced(displaced, origin, fromGrid)) return Fail("Não tem espaço para trocar.");
+            if (displaced.isEmpty) return true;
+            if (fromGround || !PlaceDisplaced(displaced, origin, fromGrid)) StowOrSpill(displaced, -1);
             return true;
         }
 
