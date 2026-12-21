@@ -377,7 +377,7 @@ namespace Ilhado
 
         static IEnumerator WaitNav(Vector3 position)
         {
-            float limit = Time.time + 25f;
+            float limit = Time.time + 90f;
             while (Time.time < limit && !(Game.enemies.nav.Ready(position, 0) && Game.enemies.nav.idle)) yield return null;
         }
 
@@ -893,6 +893,17 @@ namespace Ilhado
             float health = player.vitals.health.Value;
             yield return new WaitForSeconds(7f);
             Expect(pilot, officer.target == null && PoliceWatch.wantedCount == 0 && player.vitals.health.Value >= health - 0.5f, $"neutro: 7 s a {Vector3.Distance(officer.transform.position, player.transform.position):0} m do policial sem ser atacado (alvo={(officer.target != null)})");
+            Game.enemies.ReportShot(player.eyePosition, AttackerKind.Player, host);
+            yield return new WaitForSeconds(0.5f);
+            int curious = Officers().FindAll(candidate => candidate.mood == EnemyMood.Suspicious).Count;
+            Expect(pilot, curious > 0 && Officers().TrueForAll(candidate => candidate.isBystander), $"tiro do jogador na cidade: {curious} policiais foram olhar e nenhum virou alvo automatico");
+            for (int i = 0; i < 4; i++)
+            {
+                DamageSystem.Apply(officer, new DamageInfo(3f, officer.center, Vector3.up, DamageSource.Fire).WithAttacker(AttackerKind.Player, host, 0));
+                DamageSystem.Apply(officer, new DamageInfo(3f, officer.center, Vector3.up, DamageSource.Explosion) { indirect = true }.WithAttacker(AttackerKind.Player, host, 0));
+                yield return new WaitForSeconds(0.4f);
+            }
+            Expect(pilot, officer.health.Value < officer.healthMax.Value - 20f && !PoliceWatch.IsWanted(host) && officer.target == null, $"policial pisou no fogo do jogador: vida={officer.health.Value:0} procurado={PoliceWatch.IsWanted(host)} alvo={officer.target != null}");
             Place(player, Ground(town.position + new Vector3(170f, 0f, 0f) * Mathf.Sign(-town.position.x)), Vector3.forward);
             Vector3 far = player.transform.position;
             yield return new WaitForSeconds(0.5f);
@@ -933,7 +944,13 @@ namespace Ilhado
             string pest = Game.world.map.campEnemies[0];
             Enemy monster = Game.enemies.ServerSpawn(pest, near, 1f);
             start = Time.time;
-            while (monster != null && monster.isAlive && Time.time - start < 20f) yield return null;
+            bool exposed = false;
+            while (monster != null && monster.isAlive && Time.time - start < 20f)
+            {
+                exposed |= Officers().Exists(candidate => candidate.rival != null && !candidate.isBystander);
+                yield return null;
+            }
+            Expect(pilot, !exposed, $"policial lutando com monstro continua fora da mira automatica: {!exposed}");
             Expect(pilot, monster == null || !monster.isAlive, $"monstro ({pest}) na cidade morto pela policia em {Time.time - start:0.0} s (jogador vivo={player.isAlive} vida={player.vitals.health.Value:0})");
             ClearSpot(officer.transform.position, 9f, out near);
             Place(player, near, officer.transform.position - near);

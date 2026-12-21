@@ -178,7 +178,7 @@ namespace Ilhado
             if (tracked && !killed && TryReadHealth(target, out float after)) dealt = Mathf.Max(0f, before - after);
             if (!nested) FlushHeals();
             bool landed = killed || dealt > 0.001f;
-            if (landed && info.fromPlayer && kind != DamageTargetKind.Structure) PoliceWatch.ReportHurt(info, victim, component);
+            if (landed && info.fromPlayer && !info.accidental && kind != DamageTargetKind.Structure) PoliceWatch.ReportHurt(info, victim, component);
             PlayerAgent attacker = Attacker(info);
             if (attacker == null || attacker == victim) return landed;
             bool periodic = info.source == DamageSource.Poison || info.source == DamageSource.Fire;

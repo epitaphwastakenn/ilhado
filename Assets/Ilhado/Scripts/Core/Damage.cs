@@ -39,6 +39,7 @@ namespace Ilhado
         public AttackerKind attackerKind;
         public ulong attackerClientId;
         public ushort weaponItem;
+        public bool indirect;
 
         public DamageInfo(float amount, Vector3 point, Vector3 direction, DamageSource source, bool critical = false)
         {
@@ -50,8 +51,10 @@ namespace Ilhado
             attackerKind = AttackerKind.World;
             attackerClientId = noClient;
             weaponItem = 0;
+            indirect = false;
         }
 
+        public bool accidental => indirect || source == DamageSource.Fire;
         public bool fromPlayer => attackerKind == AttackerKind.Player && attackerClientId != noClient;
 
         public DamageInfo WithAttacker(AttackerKind kind, ulong clientId, ushort weapon)

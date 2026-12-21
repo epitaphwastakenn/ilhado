@@ -13,6 +13,7 @@ namespace Ilhado
         const float backOffSpeed = 3f;
         const float backOffRange = 1.5f;
         const float backOffTime = 1.6f;
+        const float prowlRange = 8f;
 
         public float sinkTime = 0.7f;
         public float tunnelSpeed = 6.2f;
@@ -114,7 +115,7 @@ namespace Ilhado
                 return true;
             }
             if (surfaceTimer > 0f || enemy.isStaggered) return false;
-            bool wants = target != null ? Planar(aim, position) > 2.2f && SoftGround(aim) : enemy.isRoamer && enemy.quarry != null;
+            bool wants = target != null ? Planar(aim, position) > 2.2f && SoftGround(aim) : enemy.isRoamer && !enemy.isAlerted && enemy.Trail(position, out Vector3 goal) && Planar(goal, position) > prowlRange;
             if (!wants || !SoftGround(position)) return false;
             Enter(sinking);
             CryRpc(SfxId.Burrow, 0.8f, 1.35f);
@@ -124,14 +125,13 @@ namespace Ilhado
 
         void Tunnel(PlayerAgent target, Vector3 position, float dt)
         {
-            PlayerAgent quarry = target != null ? target : enemy.quarry;
-            bool lost = quarry == null || !quarry.isAlive || IsSheltered(quarry) || phaseClock > maxTunnel && Planar(quarry.transform.position, position) < 30f || phaseClock > 40f;
+            bool lost = !enemy.Trail(position, out Vector3 goal) || phaseClock > maxTunnel && Planar(goal, position) < 30f || phaseClock > 40f;
             if (lost)
             {
                 Rise(position);
                 return;
             }
-            Vector3 offset = Flat(quarry.transform.position + PlayerVelocity(quarry) * 0.25f - position);
+            Vector3 offset = Flat(goal + (target != null && enemy.knowsPrey ? PlayerVelocity(target) * 0.25f : Vector3.zero) - position);
             float distance = offset.magnitude;
             enemy.Face(offset);
             if (distance <= triggerRange && SoftGround(position))

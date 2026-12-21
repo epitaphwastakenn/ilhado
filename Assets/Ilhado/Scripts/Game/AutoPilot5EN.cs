@@ -30,6 +30,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("enAct", (pilot, player, t) => Begin(pilot, t, () => Act(pilot, player)));
             AutoPilot.RegisterMode("enProveA", (pilot, player, t) => Begin(pilot, t, () => Prove(pilot, player, 0)));
             AutoPilot.RegisterMode("enProveB", (pilot, player, t) => Begin(pilot, t, () => Prove(pilot, player, 1)));
+            AutoPilot.RegisterMode("enRoam", (pilot, player, t) => Begin(pilot, t, () => Roam(pilot, player)));
             AutoPilot.RegisterMode("enNight", (pilot, player, t) => Begin(pilot, t, () => Night(pilot, player)));
             AutoPilot.RegisterMode("enBoss", (pilot, player, t) => Begin(pilot, t, () => Boss(pilot, player)));
             AutoPilot.RegisterMode("enNet", (pilot, player, t) => Begin(pilot, t, () => Host(pilot, player)));
@@ -130,7 +131,14 @@ namespace Ilhado
             Game.enemies.enabled = true;
         }
 
-        static Enemy Spawn(string id, Vector3 spot) => Game.enemies.ServerSpawn(id, Ground(spot), 1f);
+        static Enemy Spawn(string id, Vector3 spot)
+        {
+            Enemy enemy = Game.enemies.ServerSpawn(id, Ground(spot), 1f);
+            PlayerAgent closest = null;
+            foreach (PlayerAgent player in Game.players) if (closest == null || Planar(player.transform.position, spot) < Planar(closest.transform.position, spot)) closest = player;
+            if (enemy != null && closest != null) enemy.ServerFace(closest.transform.position - spot);
+            return enemy;
+        }
 
         static Enemy Statue(string id, Vector3 spot, float yaw)
         {
@@ -638,6 +646,66 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.4f);
                 ClearEnemies();
             }
+            pilot.Leave();
+        }
+
+        static IEnumerator Roam(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            StopCamps();
+            ClearEnemies();
+            SetClock(true, 0.1f, 3);
+            Vector3 flat = FlatSpot(16f, 3);
+            Stand(player, flat, flat + Vector3.forward);
+            yield return new WaitForSeconds(6.5f);
+            foreach (string id in Roster())
+            {
+                ClearEnemies();
+                player.flashlight.Value = true;
+                yield return new WaitForSeconds(0.4f);
+                var group = new List<Enemy>();
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 spot = flat + Quaternion.Euler(0f, 45f + i * 90f, 0f) * Vector3.forward * 45f;
+                    if (!Game.terrain.IsLand(spot.x, spot.z) || Game.pois.IsSafeZone(spot)) continue;
+                    Enemy enemy = Game.enemies.ServerSpawn(id, Ground(spot), 20f);
+                    enemy.ServerMakeRoamer(player);
+                    group.Add(enemy);
+                }
+                var hunting = new HashSet<Enemy>();
+                float nearest = float.MaxValue;
+                float first = -1f;
+                float started = Time.time;
+                while (Time.time - started < 50f && (hunting.Count < group.Count || nearest > 9f))
+                {
+                    if (Time.time - started > 20f) Stand(player, flat, flat + Quaternion.Euler(0f, (Time.time - started) * 40f, 0f) * Vector3.forward);
+                    foreach (Enemy enemy in group)
+                    {
+                        if (enemy == null || !enemy.isAlive) continue;
+                        nearest = Mathf.Min(nearest, Planar(enemy.transform.position, player.transform.position));
+                        if (enemy.target == null || !hunting.Add(enemy)) continue;
+                        if (first < 0f) first = Time.time - started;
+                    }
+                    yield return new WaitForSeconds(0.1f);
+                }
+                Check(pilot, nearest < 9f && hunting.Count * 2 >= group.Count, $"ronda de {id}: {hunting.Count} de {group.Count} acharam o jogador saindo de 45 m, primeira em {first:0} s, mais perto {nearest:0.0} m");
+            }
+            Game.enemies.ServerKillAll(flat, 300f);
+            ClearEnemies();
+            player.flashlight.Value = false;
+            yield return new WaitForSeconds(0.5f);
+            int sent = Game.enemies.ServerSpawnPack(Game.world.map.roamerEnemies[0], player, flat + Vector3.forward * 12f, 20f, 3);
+            float limit = Time.time + 25f;
+            int found = 0;
+            while (Time.time < limit && found < sent)
+            {
+                found = 0;
+                IReadOnlyList<Enemy> all = Game.enemies.active;
+                for (int i = 0; i < all.Count; i++) if (all[i] != null && all[i].isAlive && all[i].target == player) found++;
+                yield return new WaitForSeconds(0.1f);
+            }
+            Check(pilot, sent > 0 && found == sent, $"bando chamado: {found} de {sent} acham quem a corneta apontou, em {25f - (limit - Time.time):0} s");
+            Summary(pilot, "enRoam");
             pilot.Leave();
         }
 

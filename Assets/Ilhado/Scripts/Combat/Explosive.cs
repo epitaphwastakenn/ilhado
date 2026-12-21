@@ -16,6 +16,7 @@ namespace Ilhado
         const byte flying = 0;
         const byte stuck = 1;
         const byte burning = 2;
+        const float deliberateSeconds = 1f;
         const int burnMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.structureMask;
 
         public ExplosiveKind kind;
@@ -52,6 +53,7 @@ namespace Ilhado
         bool exploded;
         double nextBeep;
         float nextTick;
+        float ignitedAt;
         float nextBounceSound;
         bool burningShown;
 
@@ -248,6 +250,7 @@ namespace Ilhado
             transform.SetPositionAndRotation(ground, Quaternion.identity);
             detonateTime.Value = NetworkManager.ServerTime.Time + burnDuration;
             nextTick = Time.time + 0.1f;
+            ignitedAt = Time.time;
             state.Value = burning;
             Fire.ServerIgniteArea(ground, explosionRadius * 0.85f, throwerClientId);
         }
@@ -273,7 +276,7 @@ namespace Ilhado
                 Vector3 flat = closest - center;
                 flat.y = 0f;
                 if (flat.sqrMagnitude > explosionRadius * explosionRadius) continue;
-                DamageTargetKind targetKind = DamageSystem.Classify(component, out StructurePiece piece);
+                DamageTargetKind targetKind = DamageSystem.Classify(component, out PlayerAgent victim, out StructurePiece piece);
                 float amount;
                 if (targetKind == DamageTargetKind.Structure)
                 {
@@ -288,7 +291,8 @@ namespace Ilhado
                 info.amount = amount;
                 info.point = closest;
                 info.direction = Vector3.up;
-                DamageSystem.Apply(target, info);
+                bool landed = DamageSystem.Apply(target, info);
+                if (landed && targetKind != DamageTargetKind.Structure && Time.time - ignitedAt < deliberateSeconds) PoliceWatch.ReportHurt(info, victim, component);
                 if (targetKind != DamageTargetKind.Structure && target.isAlive) Fire.ServerIgniteTarget(component, 5f, 3f, throwerClientId);
             }
             burned.Clear();

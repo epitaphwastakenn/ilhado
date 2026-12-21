@@ -69,6 +69,7 @@ namespace Ilhado
         const int blockMask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
         const float giveUpSeconds = 24f;
         const float weakSpotRange = 9f;
+        const float fighterSpacing = 1.7f;
 
         static readonly List<Enemy> neighbours = new List<Enemy>(32);
         static readonly List<Obstacle> obstacles = new List<Obstacle>(16);
@@ -164,6 +165,7 @@ namespace Ilhado
         float stuckTime;
         float progressTimer;
         Vector3 progressAnchor;
+        Vector3 intended;
         float frustration;
         float bestApproach = float.MaxValue;
         StructurePiece bashTarget;
@@ -181,6 +183,9 @@ namespace Ilhado
         bool ledgeAhead;
         bool doorAhead;
         Vector3 doorPoint;
+        Vector3 doorSlide;
+        float dodgeTimer;
+        Vector3 dodgeDirection;
         Vector3 wallNormal;
         float slowTimer;
         float slowFraction;
@@ -375,7 +380,7 @@ namespace Ilhado
             if (amount <= 0f) return;
             sleeping = false;
             lastHurtTime = Time.time;
-            if (info.fromPlayer) ProvokeBy(info);
+            if (info.fromPlayer && !(isPolice && info.accidental)) ProvokeBy(info);
             else if (info.attackerKind == AttackerKind.Enemy) ProvokeByCreature(FromAttacker(info));
             if (behaviour != null && info.source != DamageSource.Debug)
             {
@@ -485,6 +490,11 @@ namespace Ilhado
                 if (desired.sqrMagnitude > 0.0001f) desired = AvoidWalls(position, desired, dt);
                 desired += Separation(position) * (moveSpeed * (navigating ? 0.6f : 1f));
                 if (!navigating) desired = AvoidObstacles(position, desired);
+                if (dodgeTimer > 0f)
+                {
+                    dodgeTimer -= dt;
+                    if (!special && desired.sqrMagnitude > 0.25f) desired = dodgeDirection * moveSpeed;
+                }
                 Locomote(position, desired, dt);
                 Turn(dt);
                 if (!special) TrackProgress(dt, desired);
@@ -903,11 +913,12 @@ namespace Ilhado
                 Vector3 low = position + Vector3.up * (castRadius + Mathf.Max(0.12f, stepHeight + 0.04f));
                 wallAhead = Physics.SphereCast(low, castRadius, direction, out RaycastHit hit, probe, blockMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.6f && hit.point.y - position.y > stepHeight;
                 ledgeAhead = false;
-                doorAhead = wallAhead && (engaged || navigating) && FindDoor(hit.collider, position, direction);
+                doorAhead = false;
                 if (wallAhead)
                 {
                     wallNormal = Flat(hit.normal).normalized;
                     if (wallNormal.sqrMagnitude < 0.01f) wallNormal = -direction;
+                    doorAhead = (engaged || navigating) && FindDoor(hit.collider, position, direction);
                     if (jumpSpeed > 0f)
                     {
                         float jumpHeight = jumpSpeed * jumpSpeed / (-2f * gravity);
@@ -925,6 +936,7 @@ namespace Ilhado
             if (!wallAhead) return desired;
             if (doorAhead)
             {
+                if (doorSlide.sqrMagnitude > 0.01f) return doorSlide * speed;
                 Vector3 toDoor = Flat(doorPoint - position);
                 return toDoor.sqrMagnitude > 0.04f ? toDoor.normalized * speed : desired;
             }
@@ -943,20 +955,43 @@ namespace Ilhado
             WorldDoors doors = WorldDoors.instance;
             if (doors == null || hit.gameObject.layer != Layers.world) return false;
             WorldDoor door = hit.GetComponentInParent<WorldDoor>();
+            bool leaf = door != null;
             if (door == null && !navigating) door = doors.Ahead(position, direction, 1.9f);
             if (door == null) return false;
             Vector3 through = door.doorway.rotation * Vector3.forward;
+            doorSlide = Vector3.zero;
+            if (door.isOpen && leaf)
+            {
+                doorSlide = AroundLeaf(door, position, through);
+                return true;
+            }
             if (Vector3.Dot(position - door.doorway.position, through) > 0f) through = -through;
             doorPoint = door.doorway.position + through * 0.7f;
             if (door.state == WorldDoors.closed) doors.ServerPush(door, this);
             return true;
         }
 
+        Vector3 AroundLeaf(WorldDoor door, Vector3 position, Vector3 through)
+        {
+            Vector3 offset = Flat(position - door.doorway.position);
+            if (Mathf.Abs(Vector3.Dot(wallNormal, through)) < 0.7f) return Vector3.Dot(offset, through) >= 0f ? through : -through;
+            Vector3 side = door.doorway.rotation * Vector3.right;
+            return Vector3.Dot(offset, side) >= 0f ? -side : side;
+        }
+
+        void Dodge(Vector3 desired)
+        {
+            followSide = -followSide;
+            dodgeDirection = Quaternion.Euler(0f, followSide * Random.Range(55f, 125f), 0f) * desired.normalized;
+            dodgeTimer = 0.45f;
+            if (jumpSpeed > 0f) wantsJump = true;
+        }
+
         Vector3 Separation(Vector3 position)
         {
             EnemyManager manager = Game.enemies;
             if (manager == null) return Vector3.zero;
-            float range = radius * 2.2f;
+            float range = isRanged && engaged && !navigating ? Mathf.Max(fighterSpacing, radius * 2.2f) : radius * 2.2f;
             manager.QueryRadius(position, range + 1.2f, neighbours);
             Vector3 steer = Vector3.zero;
             for (int i = 0; i < neighbours.Count; i++)
@@ -1083,10 +1118,13 @@ namespace Ilhado
         void TrackProgress(float dt, Vector3 desired)
         {
             progressTimer += dt;
+            intended += Flat(desired) * (SpeedMultiplier() * dt);
             if (progressTimer < 0.75f) return;
             Vector3 position = transform.position;
             float moved = Flat(position - progressAnchor).magnitude;
-            if (desired.sqrMagnitude > 0.25f && moved < 0.35f) stuckTime += progressTimer;
+            float expected = intended.magnitude;
+            intended = Vector3.zero;
+            if (expected > 0.4f && moved < Mathf.Min(0.35f, expected * 0.45f)) stuckTime += progressTimer;
             else stuckTime = Mathf.Max(0f, stuckTime - progressTimer);
             progressTimer = 0f;
             progressAnchor = position;
@@ -1094,6 +1132,7 @@ namespace Ilhado
             if (navigating && stuckTime < 3f)
             {
                 routeTimer = 0f;
+                Dodge(desired);
                 return;
             }
             if (stuckTime < 3f) return;
@@ -1215,7 +1254,7 @@ namespace Ilhado
             if (slowTimer > 0f) flags |= 1;
             if (poisonTimer > 0f) flags |= 2;
             if (frostTimer > 0f) flags |= 4;
-            if (isPolice && (engaged || mood == EnemyMood.Suspicious)) flags |= alertFlag;
+            if (isPolice && target != null) flags |= alertFlag;
             if (statusFlags.Value != flags) statusFlags.Value = flags;
         }
 

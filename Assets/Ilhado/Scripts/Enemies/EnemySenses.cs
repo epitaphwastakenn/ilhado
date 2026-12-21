@@ -50,6 +50,7 @@ namespace Ilhado
         public bool knowsPrey => target == null || Time.time - lastSensed < 0.7f;
         public Vector3 believedPosition => target == null ? transform.position : knowsPrey ? target.transform.position : lastKnown;
         public Vector3 interestPoint => interest;
+        public bool isAlerted => mood == EnemyMood.Suspicious || mood == EnemyMood.Search;
         bool engaged => target != null || foe != null;
 
         void Think()
@@ -231,13 +232,20 @@ namespace Ilhado
             Vector3 goal = lastKnown + Vector3.ClampMagnitude(Flat(lastKnownVelocity) * 0.7f, 5f);
             LoseTarget();
             mood = EnemyMood.Search;
-            interest = goal;
+            interest = isRanged ? Spread(goal) : goal;
             rushing = true;
             searchLeft = 3;
             lookTimer = 0f;
             reactTimer = 0f;
             interestUntil = Time.time + 20f;
             suspicion = 0.5f;
+        }
+
+        Vector3 Spread(Vector3 goal)
+        {
+            Vector3 aside = goal + Quaternion.Euler(0f, NetworkObjectId * 137f % 360f, 0f) * Vector3.forward * (1.2f + NetworkObjectId * 7 % 10 * 0.2f);
+            if (!Game.enemies.nav.Sample(aside, 0.8f, bodySize, out Vector3 snapped)) return goal;
+            return Physics.Linecast(goal + Vector3.up, snapped + Vector3.up, blockMask, QueryTriggerInteraction.Ignore) ? goal : snapped;
         }
 
         void EndInterest()
@@ -307,6 +315,13 @@ namespace Ilhado
 
         Vector3 Prowl(float dt, Vector3 position)
         {
+            Vector3 direction = Travel(position, NextProwl(position), dt);
+            faceDirection = direction;
+            return direction * (moveSpeed * 0.7f);
+        }
+
+        Vector3 NextProwl(Vector3 position)
+        {
             float now = Time.time;
             if (now > prowlUntil || Flat(prowlPoint - position).sqrMagnitude < 9f || navigating && navEnded)
             {
@@ -316,9 +331,24 @@ namespace Ilhado
                 prowlPoint = around + new Vector3(blur.x, 0f, blur.y);
                 home = position;
             }
-            Vector3 direction = Travel(position, prowlPoint, dt);
-            faceDirection = direction;
-            return direction * (moveSpeed * 0.7f);
+            return prowlPoint;
+        }
+
+        public bool Trail(Vector3 position, out Vector3 goal)
+        {
+            goal = position;
+            if (dismissed) return false;
+            if (returning) goal = home;
+            else if (target != null) goal = believedPosition;
+            else if (hunted != null) goal = hunted.transform.position;
+            else if (isAlerted && Time.time < interestUntil && Flat(interest - position).sqrMagnitude > 4f) goal = interest;
+            else
+            {
+                if (isAlerted) EndInterest();
+                if (!isRoamer || Time.time < ignoreUntil) return false;
+                goal = NextProwl(position);
+            }
+            return !IsSafe(goal);
         }
 
         void LookAround(float dt)

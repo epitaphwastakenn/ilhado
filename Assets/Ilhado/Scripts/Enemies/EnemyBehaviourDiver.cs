@@ -92,7 +92,7 @@ namespace Ilhado
                     if (phaseClock >= dazeTime) Enter(climbing);
                     break;
                 default:
-                    wanted = target != null ? Circle(target.transform.position, position, dt) : Roam(position);
+                    wanted = target != null ? Circle(enemy.believedPosition, position, dt) : Roam(position);
                     if (target != null) TryScreech(target, position, dt);
                     break;
             }
@@ -138,14 +138,13 @@ namespace Ilhado
 
         Vector3 Roam(Vector3 position)
         {
-            PlayerAgent prey = enemy.quarry;
             if (enemy.isLeaving)
             {
                 PlayerAgent near = NearestPlayer(position, 80f);
                 Vector3 away = near != null && enemy.isDismissed ? Flat(position - near.transform.position) : Flat(enemy.home - position);
                 return away.normalized * enemy.moveSpeed + Vector3.up * (enemy.isDismissed ? 2f : Lift(position, SurfaceAt(position), 0f));
             }
-            if (prey != null && !IsSheltered(prey)) return Flat(prey.transform.position - position).normalized * (enemy.moveSpeed * 0.9f) + Vector3.up * Lift(position, SurfaceAt(position), 0f);
+            if (enemy.Trail(position, out Vector3 goal)) return Flat(goal - position).normalized * (enemy.moveSpeed * 0.9f) + Vector3.up * Lift(position, SurfaceAt(position), 0f);
             Vector3 offset = Flat(position - enemy.home);
             Vector3 outward = offset.magnitude > 0.1f ? offset.normalized : enemy.facing;
             Vector3 around = new Vector3(-outward.z, 0f, outward.x) * orbitSign;

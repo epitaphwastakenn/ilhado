@@ -112,13 +112,11 @@ namespace Ilhado
                 enemy.Halt();
                 return;
             }
-            PlayerAgent quarry = enemy.quarry;
-            if (quarry == null || !quarry.isAlive || InSafeZone(quarry.transform.position)) return;
-            Vector3 offset = Flat(quarry.transform.position - position);
-            float distance = offset.magnitude;
+            if (!enemy.Trail(position, out Vector3 goal)) return;
+            Vector3 offset = Flat(goal - position);
             enemy.Face(offset);
-            if (distance < creepStop || distance > 90f) return;
-            desired = offset / distance * creepSpeed;
+            if (offset.magnitude < (enemy.target != null ? creepStop : 0.5f)) return;
+            desired = enemy.Guide(position, goal, dt) * creepSpeed;
         }
 
         bool Watched()
