@@ -108,7 +108,7 @@ namespace Ilhado
             bool building = tool != null && tool.isActive;
             if (localSwimming)
             {
-                if (stance != PlayerStance.Standing && Fits(standHeight)) stance = PlayerStance.Standing;
+                if (stance != PlayerStance.Standing && (diving || Fits(standHeight))) stance = PlayerStance.Standing;
             }
             else if (stance == PlayerStance.Prone)
             {
@@ -137,7 +137,7 @@ namespace Ilhado
             {
                 stance = PlayerStance.Standing;
             }
-            float target = HeightOf(stance);
+            float target = diving ? diveHeight : HeightOf(stance);
             float speed = stance == PlayerStance.Prone || currentHeight < crouchHeight - 0.01f ? proneTransitionSpeed : crouchTransitionSpeed;
             if (stance == PlayerStance.Sliding) speed = crouchTransitionSpeed;
             if (Mathf.Abs(currentHeight - target) > 0.0001f) SetHeight(Mathf.MoveTowards(currentHeight, target, speed * dt));

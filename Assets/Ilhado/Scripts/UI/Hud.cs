@@ -30,6 +30,7 @@ namespace Ilhado
         public HudStatus status { get; private set; }
         public HudMinimap minimap { get; private set; }
         public HudGroup groupHints { get; private set; }
+        public HudBreath breath { get; private set; }
 
         readonly List<Canvas> statusCanvases = new List<Canvas>();
         bool statusHidden;
@@ -57,6 +58,7 @@ namespace Ilhado
             weaponPanel = Add<HudWeapon>("Weapon", rect);
             status = Add<HudStatus>("Status", rect);
             minimap = Add<HudMinimap>("Minimap", rect);
+            breath = Add<HudBreath>("Breath", rect);
             groupHints = Add<HudGroup>("GroupHints", owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect);
             Transform noticeLayer = owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect;
             notifications = Add<Notifications>("Notifications", noticeLayer);
@@ -67,6 +69,7 @@ namespace Ilhado
             AddStatusCanvas(status);
             AddStatusCanvas(compass);
             AddStatusCanvas(minimap);
+            AddStatusCanvas(breath);
         }
 
         void AddStatusCanvas(MonoBehaviour element)

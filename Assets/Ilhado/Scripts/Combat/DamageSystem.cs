@@ -343,6 +343,7 @@ namespace Ilhado
                 case DamageSource.Hunger: return "fome";
                 case DamageSource.Thirst: return "sede";
                 case DamageSource.Fall: return "queda";
+                case DamageSource.Drown: return "afogamento";
                 case DamageSource.Debug: return "comando";
             }
             if (info.attackerKind == AttackerKind.Player)

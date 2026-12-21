@@ -15,7 +15,8 @@ namespace Ilhado
         Fire,
         Poison,
         Frost,
-        Debug
+        Debug,
+        Drown
     }
 
     public enum AttackerKind : byte

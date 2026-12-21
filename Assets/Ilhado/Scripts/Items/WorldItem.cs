@@ -38,7 +38,7 @@ namespace Ilhado
         public static WorldItem ServerSpawn(ItemStack value, Vector3 position)
         {
             if (value.isEmpty || !Game.isServer) return null;
-            Vector3 ground = ItemPrefabs.GroundPoint(position);
+            Vector3 ground = WaterRules.Rest(value.definition, ItemPrefabs.GroundPoint(position));
             WorldItem merged = TryMerge(value, ground);
             if (merged != null) return merged;
             GameObject prefab = ItemPrefabs.worldItem;
@@ -61,6 +61,7 @@ namespace Ilhado
             stack.OnValueChanged += OnStackChanged;
             age = 0f;
             ApplyVisual(stack.Value);
+            if (!IsHeadless()) WaterDrift.Attach(gameObject, visual, WaterRules.Floats(definition));
             if (!IsServer) return;
             spawnTime = Time.timeAsDouble;
             EnforceCap();
@@ -85,7 +86,7 @@ namespace Ilhado
             float pop = Mathf.Clamp01(age / 0.35f);
             float t = pop - 1f;
             float scale = 1f + 2.70158f * t * t * t + 1.70158f * t * t;
-            visual.localPosition = new Vector3(0f, (1f - pop) * 0.35f, 0f);
+            if (!TryGetComponent(out WaterDrift _)) visual.localPosition = new Vector3(0f, (1f - pop) * 0.35f, 0f);
             visual.localScale = Vector3.one * Mathf.Max(0.05f, scale);
         }
 

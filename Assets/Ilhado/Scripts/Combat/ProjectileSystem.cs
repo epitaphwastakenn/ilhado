@@ -331,6 +331,8 @@ namespace Ilhado
                 {
                     if (!server) Splash(surface);
                     projectile.position = surface;
+                    projectile.damage *= WaterRules.bulletKeep;
+                    if (!Cast(ref projectile, direction, WaterRules.bulletReach, server)) projectile.position = surface + direction * (WaterRules.bulletReach * 0.4f);
                     break;
                 }
                 projectile.position = next;
@@ -652,7 +654,11 @@ namespace Ilhado
             {
                 if (!server) Splash(surface);
                 projectile.position = surface;
-                projectile.alive = false;
+                projectile.alive = projectile.spec.boomerang == 0;
+                projectile.velocity *= WaterRules.bulletSlow;
+                projectile.damage *= WaterRules.bulletKeep;
+                projectile.traveled = Mathf.Max(projectile.traveled, projectile.spec.range - WaterRules.bulletReach);
+                projectile.whizzed = true;
                 return;
             }
             projectile.position = next;

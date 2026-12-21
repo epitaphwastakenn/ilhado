@@ -22,7 +22,6 @@ namespace Ilhado
         public float groundAcceleration = 70f;
         public float groundFriction = 55f;
         public float airAcceleration = 20f;
-        public float waterAcceleration = 14f;
         public float jumpHeight = 1.25f;
         public float gravity = -26f;
         public float maxFallSpeed = 50f;
@@ -169,8 +168,10 @@ namespace Ilhado
             Simulate(dt, control);
             UpdateLean(dt, control);
             transform.rotation = Quaternion.Euler(0f, localYaw, 0f);
-            float targetEye = !alive ? deadEyeHeight : localSwimming ? swimFloatDepth + 0.15f : EyeHeightOf(stance);
+            float targetEye = !alive ? deadEyeHeight : diving ? diveEyeHeight : localSwimming ? swimFloatDepth + 0.15f : EyeHeightOf(stance);
+            float eyeBefore = currentEyeHeight;
             currentEyeHeight = Mathf.Lerp(currentEyeHeight, Mathf.Min(targetEye, currentHeight - 0.12f), 1f - Mathf.Exp(-eyeSharpness * dt));
+            HoldEye(eyeBefore);
             UpdateBody(dt);
             if (transform.position.y < killPlaneHeight) Rescue();
             else KeepAboveTerrain();
@@ -251,6 +252,9 @@ namespace Ilhado
             speed01 = 0f;
             localGrounded = false;
             localSwimming = false;
+            diving = false;
+            diveIntent = false;
+            swimVelocity = Vector3.zero;
             coyoteTimer = 0f;
             jumpBufferTimer = 0f;
             airTime = 0f;
@@ -430,11 +434,7 @@ namespace Ilhado
 
             if (localSwimming)
             {
-                horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDirection * wishSpeed, waterAcceleration * dt);
-                float seaLevel = Game.terrain != null ? Game.terrain.seaLevel : 0f;
-                float floatY = seaLevel - swimFloatDepth + Mathf.Sin(Time.time * 2.2f) * 0.04f;
-                float bob = (floatY - transform.position.y) * 4f;
-                verticalVelocity = Mathf.MoveTowards(verticalVelocity, Mathf.Clamp(bob, -3f, 2.5f), 12f * dt);
+                SwimStep(dt, input, wishDirection, wishSpeed, wantsSprint, control);
                 if (vitals != null && inputAmount > 0.01f) vitals.OwnerDrainStamina((wantsSprint ? swimStaminaPerSecond * 2f : swimStaminaPerSecond) * dt);
             }
             else if (localGrounded && !jumped && !launched)
@@ -493,22 +493,8 @@ namespace Ilhado
             speed01 = Mathf.Clamp01(flatSpeed / Mathf.Max(0.01f, sprintSpeed));
             localSprinting = wantsSprint && flatSpeed > walkSpeed * 0.5f;
             if (localSprinting && !localSwimming && vitals != null) vitals.OwnerDrainStamina(sprintStaminaPerSecond * dt);
-            Footsteps(flatSpeed * dt);
-        }
-
-        void UpdateWater()
-        {
-            TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated)
-            {
-                isInWater = false;
-                localSwimming = false;
-                return;
-            }
-            float depth = terrain.seaLevel - transform.position.y;
-            isInWater = depth > wadeDepth;
-            if (localSwimming) localSwimming = depth > swimExitDepth || (!localGrounded && depth > swimExitDepth * 0.8f);
-            else localSwimming = depth > swimDepth;
+            AdvanceStroke(displacement.magnitude, dt, localSwimming);
+            if (!localSwimming) Footsteps(flatSpeed * dt);
         }
 
         float SpeedMultiplier(PlayerStats stats)
@@ -566,27 +552,28 @@ namespace Ilhado
             if (fallSpeed > 12f && agent != null && agent.cameraRig != null) agent.cameraRig.AddShake((fallSpeed - 12f) * 0.05f);
             stepDistance = 0f;
             bool immune = stats != null && stats.Has(StatId.NoFallDamage);
-            if (!immune && !isInWater && agent != null && agent.vitals != null && PlayerVitals.FallDamage(height) > 0f) agent.vitals.ReportFallRpc(height);
+            height = WetFallHeight(height);
+            if (!immune && agent != null && agent.vitals != null && PlayerVitals.FallDamage(height) > 0f) agent.vitals.ReportFallRpc(height);
         }
 
         void Footsteps(float distance)
         {
             limpWave = 0f;
-            if (stance == PlayerStance.Sliding || stance == PlayerStance.Prone && !localSwimming)
+            if (stance == PlayerStance.Sliding || stance == PlayerStance.Prone)
             {
                 stepDistance = 0f;
                 return;
             }
-            if ((!localGrounded && !localSwimming) || distance <= 0f) return;
+            if (!localGrounded || distance <= 0f) return;
             bool crouching = stance == PlayerStance.Crouching;
             stepDistance += distance;
-            float stride = localSwimming ? 2.4f : crouching ? crouchStride : localSprinting ? sprintStride : walkStride;
+            float stride = crouching ? crouchStride : localSprinting ? sprintStride : walkStride;
             if (isLimping && limpStep) limpWave = Mathf.Sin(Mathf.Clamp01(stepDistance / stride) * Mathf.PI);
             if (stepDistance < stride) return;
             stepDistance -= stride;
             limpStep = !limpStep;
             float volume = crouching ? .32f : localSprinting ? .86f : .64f;
-            SfxId step = localSwimming ? SfxId.Splash : isInWater ? SfxId.StepWater : Sfx.Footing(transform.position);
+            SfxId step = isInWater ? SfxId.StepWater : Sfx.Footing(transform.position);
             Sfx.Play(step, volume, localSprinting ? 1.04f : 1f);
         }
 
@@ -623,6 +610,7 @@ namespace Ilhado
             if (localSprinting) flags |= flagSprinting;
             if (agent != null && agent.weapon != null && agent.weapon.isAiming) flags |= flagAiming;
             if (localSwimming) flags |= flagSwimming;
+            if (diving) flags |= flagDiving;
             if (moveFlags.Value != flags) moveFlags.Value = flags;
         }
 
@@ -643,12 +631,14 @@ namespace Ilhado
             speed01 = Mathf.Clamp01(flatSpeed / Mathf.Max(0.01f, sprintSpeed));
             bool alive = agent == null || agent.vitals == null || agent.vitals.isAlive;
             PlayerStance remote = RemoteStance();
-            currentEyeHeight = !alive ? deadEyeHeight : EyeHeightOf(remote);
+            currentEyeHeight = !alive ? deadEyeHeight : isDiving ? diveEyeHeight : EyeHeightOf(remote);
+            eyeDepth = WaterHeight(position) - (position.y + currentEyeHeight);
+            AdvanceStroke(raw.magnitude * dt, dt, isSwimming);
             TrackRemoteStance(dt);
             UpdateBody(dt);
             if (body == null) return;
             if (body.enabled != alive) body.enabled = alive;
-            float target = HeightOf(remote);
+            float target = isDiving ? diveHeight : HeightOf(remote);
             if (Mathf.Abs(remoteHeight - target) < 0.0001f) return;
             remoteHeight = Mathf.MoveTowards(remoteHeight, target, crouchTransitionSpeed * dt);
             ShapeBody(remoteHeight);

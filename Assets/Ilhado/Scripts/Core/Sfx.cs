@@ -126,7 +126,15 @@ namespace Ilhado
         ShellHull,
         ExplosionFar,
         Slide,
-        BoneBreak
+        BoneBreak,
+        SplashBig,
+        SwimStroke,
+        DiveStroke,
+        DiveIn,
+        WaterExit,
+        Bubbles,
+        WaveBreak,
+        SlideWind
     }
 
     public static class Sfx

@@ -134,6 +134,7 @@ namespace Ilhado
             simulatedSprint = false;
             simulatedCrouch = false;
             simulatedLean = 0f;
+            simulatedRise = false;
             simulatedPresses = 0;
         }
 
