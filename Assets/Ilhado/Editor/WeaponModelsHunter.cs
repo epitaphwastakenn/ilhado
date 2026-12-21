@@ -36,7 +36,9 @@ namespace Ilhado.EditorTools
                 if (half >= 25) slide.Inlay(steel, half + 1, (z - 3, y - 8), (z + travel, y - 8), (z + travel, y + 9), (z - 3, y + 9));
                 slide.Rod(steel, V(0, y, z), V(half + 13, y - 4, z), 7);
                 slide.Rod(S.MetalLight, V(half + 11, y - 3, z), V(half + 35, y - 29, z - 15), 6);
-                slide.kit.Blob(V(half + 35, y - 29, z - 15), V(13, 14, 13), 0, 0, 0, blued);
+                var knob = V(half + 35, y - 29, z - 15);
+                slide.kit.Blob(knob, V(15, 16, 15), 1, 0, 0, blued);
+                slide.Rod(steel, knob + Vector3.right * 12, knob + Vector3.right * 16, 7);
                 bolt = slide.Finish().kit;
                 boltPivot = V(0, y, z) * .001f;
                 boltTravel = travel * .001f;
@@ -54,6 +56,7 @@ namespace Ilhado.EditorTools
             g.Shell(S.Leather, 8, (-372, 16, 58, 27), (-344, 13, 64, 29), (-228, 20, 64, 27), (-197, 34, 53, 24));
             g.Pin(-337, 31, 30, 5, S.DesertSandDark);
             g.Band(ink, 52, -63, 180, 15, 0, 12);
+            g.Shell(blued, 4, (8, 32, 49, 20), (119, 32, 49, 20));
             g.Band(polymer, 52, -72, -43, 20);
             g.Band(blued, 52, -45, 15, 24);
             g.Band(blued, 52, 107, 170, 24);

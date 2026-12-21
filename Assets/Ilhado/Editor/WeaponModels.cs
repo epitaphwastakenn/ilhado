@@ -92,8 +92,8 @@ namespace Ilhado.EditorTools
         public static MeshKit Knife()
         {
             var g = new Gun(0, 0, 0);
-            g.Down(polymer, blued, 7, (-55, -16, 18, 14), (-35, -17, 16, 15), (23, -18, 17, 16), (52, -18, 19, 15));
-            for (int i = 0; i < 6; i++) Binding(g, i * 16 - 41, 0, 18, 13, S.Leather, -6);
+            g.Down(polymer, blued, 6, (-55, -14, 15, 12), (-35, -15, 14, 13), (23, -15, 15, 13), (52, -15, 16, 13));
+            for (int i = 0; i < 6; i++) Binding(g, i * 16 - 41, 0, 18, 13, i % 5 == 0 ? walnut : S.Leather, -5);
             g.Down(blued, steel, 6, (49, -20, 19, 16), (57, -21, 21, 17), (64, -18, 18, 14));
             g.Down(blued, nickel, 4, (-65, -29, 36, 9), (-56, -27, 32, 12), (-51, -18, 20, 15));
             g.Pin(27, 60, 11, 3, brass);
@@ -123,7 +123,7 @@ namespace Ilhado.EditorTools
             var g = new Gun(0, 0, 0);
             g.Down(stone ? S.BarkLight : honey, stone ? S.BarkDark : S.PlankDark, 9, (-429, -19, 19, 15), (-311, -21, 21, 18), (-238, -22, 17, 16), (-120, -17, 22, 16), (45, -21, 18, 16), (127, -27, 12, 17), (163, -34, 13, 20), (176, -32, 11, 18));
             Binding(g, 46, 0, 21, 13, stone ? sand : pick ? S.ClothBlue : S.ClothOrange);
-            for (int i = 0; i < 6; i++) Binding(g, 27 - 22 * i, -i, 20, 22, i % 3 == 0 ? walnut : S.Leather, -8);
+            for (int i = 0; i < 6; i++) Binding(g, 27 - 22 * i, -i, 21, 22, i % 3 == 0 ? walnut : S.Leather, -8);
             Binding(g, -101, -6, 21, 11, stone ? sand : polymer);
             if (stone) return g;
             g.Pin(-10, -151, 21, 7, walnut);
@@ -137,7 +137,7 @@ namespace Ilhado.EditorTools
         public static MeshKit Axe()
         {
             var g = Haft(false, false);
-            g.Loft(blued, steel, 8, (-68, 359, 415, 19), (-61, 354, 421, 23), (-33, 350, 419, 21), (-20, 336, 424, 27), (21, 336, 424, 27), (39, 348, 418, 20), (67, 340, 420, 15), (94, 307, 435, 10));
+            g.Loft(blued, steel, 8, (-52, 360, 414, 19), (-46, 355, 420, 23), (-30, 351, 419, 22), (-20, 336, 424, 27), (21, 336, 424, 27), (39, 348, 418, 20), (67, 340, 420, 15), (94, 307, 435, 10));
             g.Shell(nickel, 3, (94, 307, 435, 10), (115, 306, 441, 6));
             g.Shell(S.SnowShadow, 1, (115, 306, 441, 6), (124, 317, 433, 3), (130, 347, 409, 1.3f), (132, 368, 388, .8f));
             g.Inlay(steel, 27.5f, (-16, 353), (16, 353), (13, 410), (-13, 410));
@@ -163,45 +163,55 @@ namespace Ilhado.EditorTools
             (int z, int low, int high, int width)[] sections = pick
                 ? new[] { (-183, 336, 345, 6), (-150, 348, 379, 19), (-102, 365, 400, 18), (-57, 367, 420, 24), (4, 354, 428, 34), (69, 361, 414, 23), (121, 355, 397, 21), (171, 330, 362, 14), (218, 311, 315, 2) }
                 : new[] { (-68, 369, 402, 10), (-42, 349, 414, 23), (-14, 344, 428, 31), (34, 338, 422, 34), (68, 327, 430, 27), (95, 302, 436, 16), (117, 320, 424, 6), (131, 354, 391, 2) };
-            Vector3[] last = null;
-            int n = 0;
-            foreach (var (z, low, high, w) in sections)
+            var rings = new Vector3[sections.Length][];
+            for (int n = 0; n < rings.Length; n++)
             {
+                var (z, low, high, w) = sections[n];
                 float mid = Mathf.Lerp(low, high, n % 2 == 0 ? .62f : .39f);
-                Vector3[] ring = { V(-w * .52f, low, z), V(w * .44f, low + 1, z), V(w, mid, z), V(w * .37f, high, z), V(-w * .49f, high - 2, z), V(-w, mid, z) };
-                if (last != null)
+                rings[n] = new[] { V(-w * .52f, low, z), V(w * .44f, low + 1, z), V(w, mid, z), V(w * .37f, high, z), V(-w * .49f, high - 2, z), V(-w, mid, z) };
+            }
+            for (int n = 1; n < rings.Length; n++)
+            {
+                var last = rings[n - 1];
+                var ring = rings[n];
+                for (int j = 0; j < 6; j++)
                 {
-                    for (int j = 0; j < 6; j++)
-                    {
-                        int k = (j + 1) % 6;
-                        var normal = Vector3.Cross(ring[k] - ring[j], Vector3.forward);
-                        g.kit.TriangleFacing(last[j], last[k], ring[j], normal, (j + n) % 3 == 0 ? S.RockLight : S.SlateRock);
-                        g.kit.TriangleFacing(last[k], ring[k], ring[j], normal, j == 0 || (j + n) % 4 == 0 ? S.SlateDark : S.RockMid);
-                    }
+                    int k = (j + 1) % 6;
+                    var normal = Vector3.Cross(ring[k] - ring[j], Vector3.forward);
+                    g.kit.TriangleFacing(last[j], last[k], ring[j], normal, (j + n) % 3 == 0 ? S.RockLight : S.SlateRock);
+                    g.kit.TriangleFacing(last[k], ring[k], ring[j], normal, j == 0 || (j + n) % 4 == 0 ? S.SlateDark : S.RockMid);
                 }
-                if (n == 0 || n == sections.Length - 1)
-                    for (int j = 2; j < 6; j++) g.kit.TriangleFacing(ring[0], ring[j - 1], ring[j], n == 0 ? Vector3.back : Vector3.forward, S.RockLight);
-                last = ring;
-                n++;
+            }
+            for (int j = 2; j < 6; j++)
+            {
+                g.kit.TriangleFacing(rings[0][0], rings[0][j - 1], rings[0][j], Vector3.back, S.RockLight);
+                g.kit.TriangleFacing(rings[^1][0], rings[^1][j - 1], rings[^1][j], Vector3.forward, S.RockLight);
             }
             for (int i = 0; i < 2; i++) Binding(g, 308 + 16 * i, 0, 24, 17, i == 1 ? S.PlankDark : sand, 5);
-            foreach (int s in new[] { -1, 1 })
+            Vector3 Skin(int j, float z, float lift)
             {
-                for (int i = -1; i <= 1; i += 2)
+                int n = 0;
+                while (n < sections.Length - 2 && z > sections[n + 1].z) n++;
+                float f = Mathf.InverseLerp(sections[n].z, sections[n + 1].z, z);
+                var point = Vector3.Lerp(rings[n][j], rings[n + 1][j], f);
+                float center = Mathf.Lerp(sections[n].low + sections[n].high, sections[n + 1].low + sections[n + 1].high, f) * .5f;
+                var away = V(point.x, point.y - center, 0).normalized;
+                return point + away * lift;
+            }
+            float[] rise = { 0, 0, .5f, 1, 1, .5f };
+            for (int strand = 0; strand < 6; strand++)
+            {
+                int cross = strand % 2 == 0 ? 1 : -1;
+                float shift = (strand / 2 - 1) * 9.5f;
+                float lift = cross > 0 ? 2.2f : 5.4f;
+                S rope = strand / 2 == 1 ? S.PlankDark : sand;
+                for (int j = 0; j < 6; j++)
                 {
-                    var a = V(23, 326, -s * 12 + 10 * i);
-                    var b = V(24, 431, s * 17 + 11 * i);
-                    var c = V(34 + s * 3, 382, 11 * i);
-                    S rope = i < 0 ? S.PlankDark : sand;
-                    var mirror = V(-1, 1, 1);
-                    var left = Vector3.Scale(a, mirror);
-                    var right = Vector3.Scale(b, mirror);
-                    g.Rod(rope, a, c, 7, 5);
-                    g.Rod(rope, c, b, 7, 5);
-                    g.Rod(rope, b, right, 7, 5);
-                    g.Rod(rope, right, Vector3.Scale(c, mirror), 7, 5);
-                    g.Rod(rope, Vector3.Scale(c, mirror), left, 7, 5);
-                    g.Rod(rope, left, a, 7, 5);
+                    int k = (j + 1) % 6;
+                    var from = Skin(j, shift + cross * Mathf.Lerp(-23, 23, rise[j]), lift);
+                    var to = Skin(k, shift + cross * Mathf.Lerp(-23, 23, rise[k]), lift);
+                    var along = (to - from).normalized * 2.4f;
+                    g.Rod(rope, from - along, to + along, 3.4f, 5);
                 }
             }
             return g.Finish().kit;

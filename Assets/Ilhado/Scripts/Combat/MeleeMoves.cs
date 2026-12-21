@@ -2,14 +2,15 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    internal static class MeleeMoves
+    public static class MeleeMoves
     {
-        internal struct Frame
+        public struct Frame
         {
             public Vector3 grip;
             public Quaternion rotation;
             public float turn;
             public float support;
+            public float slide;
             public float weight;
         }
 
@@ -59,7 +60,7 @@ namespace Ilhado
             return Mix(follow, rest, Mathf.SmoothStep(0, 1, (t - .69f) / .31f));
         }
 
-        internal static Frame Sample(string id, float t, int step, float sprint, float low, bool wood)
+        public static Frame Sample(string id, float t, int step, float sprint, float low, bool wood)
         {
             bool knife = id == "faca";
             bool axe = id == "machado" || id == "machado_pedra";
@@ -67,15 +68,16 @@ namespace Ilhado
             bool hammer = id == "martelo";
             bool bat = id == "taco";
             float side = step == 1 ? -1 : 1;
-            float support = bat ? .107f : pick || axe ? .145f : 0;
+            float support = bat ? .107f : pick || axe ? .137f : 0;
+            float slide = pick || axe ? .14f : bat ? .06f : hammer ? .045f : 0;
             Frame rest, draw, strike, follow;
             float wind = .21f;
             float stop = .045f;
             if (pick || axe)
             {
                 rest = pick ? Pose(.148f, -.24f, .429f, 43, -2, -29) : Pose(.16f, -.247f, .427f, 42, 1, -36);
-                draw = pick ? Pose(.083f * side, .025f, .36f, 99, 13 * side, 0, 13 * side) : Pose(.165f * side, -.004f, .35f, 82, 42 * side, -16 * side, 24 * side);
-                strike = pick ? Hit(.315f, .235f, .485f, 48, -6 * side, -4 * side, -8 * side) : Hit(.38f, .128f, .48f, 33, -15 * side, -18 * side, -19 * side);
+                draw = pick ? Pose(.155f * side, .002f, .393f, 95, 13 * side, 0, 13 * side) : Pose(.164f * side, -.029f, .393f, 77, 42 * side, -16 * side, 24 * side);
+                strike = pick ? Hit(.455f, .235f, .485f, 48, -6 * side, -4 * side, -8 * side) : Hit(.52f, .128f, .48f, 33, -15 * side, -18 * side, -19 * side);
                 follow = pick ? Pose(-.042f * side, -.185f, .48f, 22, -9 * side, 0, -12 * side) : Pose(-.105f * side, -.2f, .45f, wood ? 24 : 8, -36 * side, -22 * side, -29 * side);
                 wind = .235f;
                 stop = wood && axe ? .135f : .065f;
@@ -83,8 +85,8 @@ namespace Ilhado
             else if (bat)
             {
                 rest = Pose(.152f, -.234f, .414f, 43, 6, -33);
-                draw = Pose(.218f * side, -.095f, .344f, 34, 101 * side, -62 * side, 45 * side);
-                strike = Hit(.518f, 0, .47f, 11, -5 * side, -76 * side, -13 * side);
+                draw = Pose(.168f * side, -.088f, .39f, 32, 98 * side, -62 * side, 45 * side);
+                strike = Hit(.578f, 0, .47f, 11, -5 * side, -76 * side, -13 * side);
                 follow = Pose(-.22f * side, -.118f, .36f, 6, -91 * side, -76 * side, -49 * side);
                 wind = .218f;
             }
@@ -92,7 +94,7 @@ namespace Ilhado
             {
                 rest = Pose(.204f, -.178f, .385f, 53, -6, -26);
                 draw = Pose(.172f, -.101f, .372f, 76, 17 * side, -12, 5 * side);
-                strike = Hit(.22f, .08f, .51f, 39, -20, -12, -6);
+                strike = Hit(.265f, .08f, .51f, 39, -20, -12, -6);
                 follow = Pose(.088f, -.14f, .488f, 25, -23, -12, -7);
                 wind = .25f;
                 stop = .055f;
@@ -100,7 +102,7 @@ namespace Ilhado
             else
             {
                 rest = knife ? Pose(.184f, -.153f, .342f, 43, -13, -35) : Pose(.202f, -.212f, .397f, 40, -5, -38);
-                draw = Pose((knife ? .224f : .245f) * side, knife ? -.084f : -.036f, .335f, knife ? 23 : 48, (knife ? 48 : 62) * side, -52 * side, (knife ? 18 : 33) * side);
+                draw = Pose((knife ? .187f : .207f) * side, knife ? -.084f : -.036f, .369f, knife ? 23 : 48, (knife ? 48 : 62) * side, -52 * side, (knife ? 18 : 33) * side);
                 strike = knife ? Hit(.198f, .011f, .527f, 19, -24 * side, -64 * side, -14 * side) : Hit(.403f, .036f, .51f, 19, -15 * side, -42 * side, -22 * side);
                 follow = Pose(-.172f * side, knife ? -.13f : -.182f, .393f, knife ? -3 : -14, -59 * side, -59 * side, -31 * side);
                 wind = knife ? .167f : .202f;
@@ -113,21 +115,23 @@ namespace Ilhado
                 bool thrust = knife && step == 2;
                 Frame guard = Mix(rest, Pose(.172f, -.184f, .38f, 16, -18, -54), low);
                 var jab = Arc(t, guard, Pose(.19f, -.138f, .305f, 15, -13, -39, 9),
-                    Hit(knife ? .224f : .36f, 0, support > 0 ? .48f : .549f, 12, -12, -40, -13),
+                    Hit((knife ? .224f : .36f) + slide, 0, support > 0 ? .48f : .549f, 12, -12, -40, -13),
                     Pose(.06f, -.079f, .487f, 8, -15, -33, -9), .05f, .197f);
                 swing = Mix(swing, jab, thrust ? 1 : low);
             }
             swing.support = support;
+            swing.slide = slide;
             return swing;
         }
 
-        internal static bool View(ViewModel view, Frame frame)
+        public static bool View(ViewModel view, Frame frame)
         {
             var root = view.transform;
             float sway = 1 - frame.weight;
             root.localPosition = frame.grip + root.localPosition * sway;
             root.localRotation = Quaternion.Slerp(Quaternion.identity, root.localRotation, sway) * frame.rotation;
             view.weaponPivot.localRotation = Quaternion.Euler(90, 0, 0);
+            view.weaponPivot.localPosition = Vector3.forward * frame.slide;
             Arm(view.rightArm, root, Vector3.zero, 1);
             if (frame.support <= 0) return false;
             Arm(view.leftArm, root, Vector3.forward * frame.support, -1);
@@ -156,6 +160,29 @@ namespace Ilhado
             swingFrame = MeleeMoves.Sample(heldItem.id, t, meleeStep, sprintBlend, Mathf.Max(proneBlend, swimBlend), axeInWood);
         }
 
+        void AlignHands(ref Vector3 rightWorld)
+        {
+            float reach = (armLengths.x + armLengths.y + handLength) * .998f;
+            Vector3 right = armRight.position;
+            Vector3 left = armLeft.position - transform.rotation * itemRotation * poseLeftItem;
+            rightWorld = right + Vector3.ClampMagnitude(rightWorld - right, reach);
+            if (!poseLeftOnItem) return;
+            rightWorld = left + Vector3.ClampMagnitude(rightWorld - left, reach);
+            if ((rightWorld - right).sqrMagnitude <= reach * reach) return;
+            Vector3 center = (right + left) * .5f;
+            Vector3 axis = right - center;
+            float radius = Mathf.Sqrt(Mathf.Max(0, reach * reach - axis.sqrMagnitude));
+            rightWorld = center + Vector3.ClampMagnitude(Vector3.ProjectOnPlane(rightWorld - center, axis), radius);
+        }
+
+        void SolveArm(Transform upper, Transform lower, Vector3 palm, Vector3 bend)
+        {
+            Vector2 lengths = armLengths;
+            if (holdStyle == HoldStyle.Melee) lengths.y += handLength;
+            else palm = WristTarget(upper, palm);
+            SolveTwoBone(upper, lower, palm, transform.TransformDirection(bend), lengths, false);
+        }
+
         void ApplySwing()
         {
             var grip = swingFrame.grip;
@@ -163,6 +190,8 @@ namespace Ilhado
             float weight = swingFrame.weight;
             float low = Mathf.Max(proneBlend, swimBlend);
             grip.x = grip.x * (both ? .72f : 1) - .085f;
+            float overhead = Mathf.Clamp01((swingFrame.rotation * Vector3.forward).y * 3 - 2);
+            grip.y += overhead * weight * .164f * (1 - low) + swimBlend * .186f;
             grip.y += Mathf.Lerp(-.045f, .142f, weight) + .135f * low * (1 - weight);
             grip.z = grip.z * (both ? .65f : .84f) + .025f;
             grip.y += .024f * gaitAmount * Mathf.Sin(gaitPhase * tau) * (1 - weight);
@@ -170,6 +199,7 @@ namespace Ilhado
             poseGrip = poseChest + aim * grip;
             poseRotation = aim * swingFrame.rotation;
             poseRightBend = new Vector3(.63f, -.6f, -.55f);
+            if (heldFilter != null) heldFilter.transform.localPosition = Vector3.forward * swingFrame.slide;
             if (!both) return;
             poseLeftOnItem = true;
             poseLeftItem = Vector3.forward * swingFrame.support;
