@@ -22,7 +22,7 @@ namespace Ilhado
 
         public static ItemTooltip Create(RectTransform layer)
         {
-            Image background = UiKit.Panel(layer, "Dica", new Color(0.05f, 0.055f, 0.065f, 0.97f), false);
+            Image background = UiKit.Panel(layer, "Dica", new Color(0.05f, 0.055f, 0.065f, 1f), false);
             var tooltip = background.gameObject.AddComponent<ItemTooltip>();
             tooltip.Setup(layer, background);
             return tooltip;

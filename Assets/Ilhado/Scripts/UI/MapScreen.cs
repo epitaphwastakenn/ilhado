@@ -58,6 +58,7 @@ namespace Ilhado
         TextMeshProUGUI unavailableLabel;
         TextMeshProUGUI zoomLabel;
         RectTransform listContent;
+        ScreenTabs tabs;
         ScrollRect listScroll;
         Marker playerMarker;
         Marker bedMarker;
@@ -87,9 +88,11 @@ namespace Ilhado
         protected override void Build()
         {
             host = InventoryUi.PrepareHost(this);
-            Image background = UiKit.Panel(host, "Fundo", new Color(0f, 0f, 0f, 0.72f));
+            Image background = UiKit.Panel(host, "Fundo", ScreenTabs.backdrop);
             UiKit.Stretch(background.rectTransform);
             window = InventoryUi.Window(host, "Mapa", new Vector2(windowWidth, windowHeight));
+            window.anchoredPosition = new Vector2(0f, -ScreenTabs.height * 0.5f);
+            tabs = ScreenTabs.Create(host, root, ScreenTab.Map);
             titleLabel = InventoryUi.Header(window, "Mapa", 50f);
             titleLabel.fontSize = UiTheme.headerSize;
             clockLabel = InventoryUi.HeaderNote((RectTransform)titleLabel.transform.parent, "", UiTheme.text);
@@ -288,12 +291,13 @@ namespace Ilhado
         protected override void OnOpened()
         {
             eventCamera = InventoryUi.EventCamera(this);
-            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 30f);
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 18f + ScreenTabs.height);
             EnsureWorld();
             nextSlowUpdate = 0f;
             nextRelicUpdate = 0f;
             refreshNames = true;
-            Sfx.Play(SfxId.UiOpen, 0.5f);
+            tabs.Refresh();
+            if (!root.switchingTab) Sfx.Play(SfxId.UiOpen, 0.5f);
         }
 
         protected override void OnClosed()
@@ -301,7 +305,7 @@ namespace Ilhado
             panning = false;
             if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
             focusMarker = null;
-            Sfx.Play(SfxId.UiClose, 0.45f);
+            if (!root.switchingTab) Sfx.Play(SfxId.UiClose, 0.45f);
         }
 
         void EnsureWorld()
@@ -537,7 +541,7 @@ namespace Ilhado
         void Update()
         {
             if (!isOpen) return;
-            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 30f);
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 18f + ScreenTabs.height);
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated)
             {

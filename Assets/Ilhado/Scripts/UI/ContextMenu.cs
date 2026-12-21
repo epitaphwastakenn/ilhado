@@ -39,7 +39,7 @@ namespace Ilhado
         void Setup(RectTransform parent, RectTransform root)
         {
             layer = parent;
-            Image background = UiKit.Panel(root, "Painel", new Color(0.06f, 0.065f, 0.075f, 0.98f));
+            Image background = UiKit.Panel(root, "Painel", new Color(0.06f, 0.065f, 0.075f, 1f));
             panel = background.rectTransform;
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);

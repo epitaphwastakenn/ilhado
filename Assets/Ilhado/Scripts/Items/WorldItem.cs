@@ -132,6 +132,20 @@ namespace Ilhado
             else stack.Value = value.WithAmount(leftover);
         }
 
+        public bool ServerReach(PlayerAgent player, ushort item)
+        {
+            if (!IsSpawned || !IsServer || player == null || !player.isAlive || player.inventory == null) return false;
+            if (stack.Value.isEmpty || stack.Value.item != item) return false;
+            float range = pickupRange + 1f;
+            return (player.transform.position - transform.position).sqrMagnitude <= range * range && !GroundLoot.Blocked(player, transform.position);
+        }
+
+        public void ServerLeave(int amount)
+        {
+            if (amount <= 0) ServerDespawn();
+            else stack.Value = stack.Value.WithAmount(amount);
+        }
+
         public void ServerDespawn()
         {
             if (IsSpawned && IsServer) NetworkObject.Despawn(true);

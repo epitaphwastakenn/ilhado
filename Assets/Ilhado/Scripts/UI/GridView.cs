@@ -57,7 +57,7 @@ namespace Ilhado
             return layer;
         }
 
-        public InventoryRef Ref(int x, int y) => area == InventoryArea.Page ? InventoryRef.AtPage(page, x, y) : InventoryRef.AtContainer(x, y);
+        public InventoryRef Ref(int x, int y) => area == InventoryArea.Page ? InventoryRef.AtPage(page, x, y) : area == InventoryArea.Ground ? InventoryRef.AtGround(x, y) : InventoryRef.AtContainer(x, y);
 
         public void Render()
         {
@@ -139,7 +139,7 @@ namespace Ilhado
             var topLeft = new Vector2(0f, 1f);
             while (cells.Count < count)
             {
-                Image cell = UiKit.Panel(cellLayer, "Casa", UiTheme.slot);
+                Image cell = UiKit.Panel(cellLayer, "Casa", InventoryUi.cellColor);
                 cell.rectTransform.anchorMin = topLeft;
                 cell.rectTransform.anchorMax = topLeft;
                 cell.rectTransform.pivot = topLeft;

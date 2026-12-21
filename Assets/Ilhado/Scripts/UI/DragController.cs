@@ -166,7 +166,7 @@ namespace Ilhado
             if (hit == screen.groundTarget)
             {
                 result.kind = DropKind.Ground;
-                result.valid = source.area != InventoryArea.Container && screen.CanRemove(source);
+                result.valid = source.area != InventoryArea.Ground;
                 return result;
             }
             InventorySlot slot = hit.GetComponentInParent<InventorySlot>();
@@ -176,7 +176,7 @@ namespace Ilhado
                 if (slot.isHotbar)
                 {
                     result.kind = DropKind.Hotbar;
-                    result.valid = !stack.isEmpty && source.area != InventoryArea.Container && InventoryModel.CanUseKey(stack.definition, slot.hotkey, out string refusal);
+                    result.valid = !stack.isEmpty && source.area != InventoryArea.Container && source.area != InventoryArea.Ground && InventoryModel.CanUseKey(stack.definition, slot.hotkey, out string refusal);
                     return result;
                 }
                 result.kind = DropKind.Equipment;
@@ -184,6 +184,12 @@ namespace Ilhado
                 return result;
             }
             GridView grid = hit.GetComponentInParent<GridView>();
+            if (grid == null && hit.GetComponentInParent<NearbyView>() != null)
+            {
+                result.kind = DropKind.Ground;
+                result.valid = source.area != InventoryArea.Ground;
+                return result;
+            }
             if (grid == null || !grid.data.exists) return result;
             InventoryGridData data = grid.data;
             result.kind = DropKind.Grid;
@@ -192,7 +198,7 @@ namespace Ilhado
             if (grid.TryGetCell(pointer, screen.uiCamera, out Vector2Int cell))
             {
                 int under = data.EntryAt(cell.x, cell.y);
-                if (under >= 0 && under != ignore && data.TryGet(under, out InventoryEntry entry) && InventoryRules.CanMerge(entry.stack, stack))
+                if (under >= 0 && under != ignore && !(grid.area == InventoryArea.Ground && source.area == InventoryArea.Ground) && data.TryGet(under, out InventoryEntry entry) && InventoryRules.CanMerge(entry.stack, stack))
                 {
                     result.merge = true;
                     result.x = entry.x;
@@ -211,12 +217,18 @@ namespace Ilhado
             result.width = size.x;
             result.height = size.y;
             result.valid = data.CanPlace(topLeft.x, topLeft.y, size.x, size.y, ignore) && screen.CanPlaceInto(source, grid);
+            if (!result.valid && grid.area == InventoryArea.Ground && source.area != InventoryArea.Ground) result.kind = DropKind.Ground;
+            if (result.kind == DropKind.Ground)
+            {
+                result.valid = true;
+                result.grid = null;
+            }
             return result;
         }
 
         bool SameGrid(GridView grid)
         {
-            if (grid.area == InventoryArea.Container) return source.area == InventoryArea.Container;
+            if (grid.area != InventoryArea.Page) return source.area == grid.area;
             return source.area == InventoryArea.Page && source.page == grid.page;
         }
 
@@ -244,11 +256,16 @@ namespace Ilhado
                         text = "Juntar";
                         color = UiTheme.good;
                     }
+                    else if (plan.grid.area == InventoryArea.Ground && source.area != InventoryArea.Ground)
+                    {
+                        text = "Largar no chão";
+                        color = UiTheme.accent;
+                    }
                     break;
                 case DropKind.Equipment:
                     previewSlot = plan.slot;
                     plan.slot.SetDropState(plan.valid ? 1 : 2);
-                    text = plan.valid ? "Equipar" : "Não serve aqui";
+                    text = plan.valid ? plan.slot.stack.isEmpty ? "Equipar" : "Trocar" : "Não serve aqui";
                     color = plan.valid ? UiTheme.good : UiTheme.bad;
                     break;
                 case DropKind.Hotbar:
@@ -258,7 +275,7 @@ namespace Ilhado
                     color = plan.valid ? UiTheme.accent : UiTheme.bad;
                     break;
                 case DropKind.Ground:
-                    text = plan.valid ? "Largar no chão" : "Não dá para largar daqui";
+                    text = plan.valid ? "Largar no chão" : "Já está no chão";
                     color = plan.valid ? UiTheme.accent : UiTheme.bad;
                     break;
             }
@@ -292,11 +309,10 @@ namespace Ilhado
                     return;
                 case DropKind.Hotbar:
                     if (target.valid) screen.RequestBind(target.slot.hotkey, stack.item);
-                    else screen.Feedback(source.area == InventoryArea.Container || InventoryModel.CanUseKey(stack.definition, target.slot.hotkey, out string reason) ? "Pegue o item antes de criar o atalho" : reason, true);
+                    else screen.Feedback(source.area == InventoryArea.Container || source.area == InventoryArea.Ground || InventoryModel.CanUseKey(stack.definition, target.slot.hotkey, out string reason) ? "Pegue o item antes de criar o atalho" : reason, true);
                     return;
                 case DropKind.Ground:
                     if (target.valid) screen.RequestDrop(source, amount);
-                    else screen.Feedback("Pegue o item antes de largar", true);
                     return;
             }
         }

@@ -6,8 +6,12 @@ namespace Ilhado
 {
     public class EquipmentView : MonoBehaviour
     {
-        const float slotSize = 80f;
-        const float hotbarSize = 48f;
+        public const float width = 560f;
+
+        const float slotSize = 88f;
+        const float slotStep = 119f;
+        const float hotbarSize = 68f;
+        const float edge = 16f;
 
         readonly InventorySlot[] slots = new InventorySlot[13];
         readonly InventorySlot[] hotbar = new InventorySlot[10];
@@ -29,46 +33,47 @@ namespace Ilhado
 
         void Build(RectTransform column)
         {
-            TextMeshProUGUI header = InventoryUi.Header(column, "Equipamento");
+            TextMeshProUGUI header = InventoryUi.Header(column, "Personagem");
             nameLabel = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", UiTheme.textDim);
             body = UiKit.CreateRect("Corpo", column);
             UiKit.Stretch(body, 0f, 0f, InventoryUi.headerHeight, 0f);
             BuildPortrait();
-            float left = 14f;
-            float right = 400f - 14f - slotSize;
-            AddEquip(EquipSlot.Hat, left, 14f);
-            AddEquip(EquipSlot.Shirt, left, 116f);
-            AddEquip(EquipSlot.Vest, left, 218f);
-            AddEquip(EquipSlot.Pants, left, 320f);
+            float right = width - edge - slotSize;
+            AddEquip(EquipSlot.Hat, edge, 14f);
+            AddEquip(EquipSlot.Shirt, edge, 14f + slotStep);
+            AddEquip(EquipSlot.Vest, edge, 14f + slotStep * 2f);
+            AddEquip(EquipSlot.Pants, edge, 14f + slotStep * 3f);
             AddEquip(EquipSlot.Glasses, right, 14f);
-            AddEquip(EquipSlot.Mask, right, 116f);
-            AddEquip(EquipSlot.Backpack, right, 218f);
+            AddEquip(EquipSlot.Mask, right, 14f + slotStep);
+            AddEquip(EquipSlot.Backpack, right, 14f + slotStep * 2f);
             Image armorBox = UiKit.Panel(body, "Protecao", new Color(0f, 0f, 0f, 0.25f), false);
-            UiKit.Place(armorBox.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(right, -320f), new Vector2(slotSize, slotSize));
+            UiKit.Place(armorBox.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(right, -14f - slotStep * 3f), new Vector2(slotSize, slotSize));
             InventoryUi.Frame(armorBox.rectTransform, UiTheme.border, 1f);
-            TextMeshProUGUI armorTitle = UiKit.Label(armorBox.rectTransform, "Titulo", "Proteção", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Top);
-            UiKit.Stretch(armorTitle.rectTransform, 2f, 2f, 6f, 0f);
+            TextMeshProUGUI armorTitle = UiKit.Label(armorBox.rectTransform, "Titulo", "Proteção", UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Top);
+            UiKit.Stretch(armorTitle.rectTransform, 2f, 2f, 7f, 0f);
             armorValue = UiKit.Label(armorBox.rectTransform, "Valor", "0%", UiTheme.headerSize, UiTheme.armor, TextAlignmentOptions.Center);
             armorValue.fontStyle = FontStyles.Bold;
             UiKit.Stretch(armorValue.rectTransform, 2f, 2f, 10f, 4f);
-            armorDetail = UiKit.Label(armorBox.rectTransform, "Detalhe", "", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Bottom);
+            armorDetail = UiKit.Label(armorBox.rectTransform, "Detalhe", "", UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Bottom);
             UiKit.Stretch(armorDetail.rectTransform, 2f, 2f, 0f, 5f);
-            InventoryUi.SectionLabel(body, "Armas", new Vector2(left, -424f), 360f);
-            AddEquip(EquipSlot.Primary, left, 446f, new Vector2(176f, slotSize));
-            AddEquip(EquipSlot.Secondary, left + 196f, 446f, new Vector2(176f, slotSize));
-            InventoryUi.SectionLabel(body, "Melhorias", new Vector2(left, -556f), 360f);
-            AddEquip(EquipSlot.Mod1, left, 578f);
-            AddEquip(EquipSlot.Mod2, left + 96f, 578f);
-            AddEquip(EquipSlot.Mod3, left + 192f, 578f);
-            AddEquip(EquipSlot.Relic, right, 578f);
-            InventoryUi.SectionLabel(body, "Atalhos", new Vector2(left, -688f), 360f);
+            float inner = width - edge * 2f;
+            float weaponWidth = (inner - 14f) * 0.5f;
+            InventoryUi.SectionLabel(body, "Armas", new Vector2(edge, -492f), inner);
+            AddEquip(EquipSlot.Primary, edge, 514f, new Vector2(weaponWidth, 104f));
+            AddEquip(EquipSlot.Secondary, edge + weaponWidth + 14f, 514f, new Vector2(weaponWidth, 104f));
+            InventoryUi.SectionLabel(body, "Melhorias e relíquia", new Vector2(edge, -650f), inner);
+            float modStep = (inner - slotSize) / 3f;
+            AddEquip(EquipSlot.Mod1, edge, 672f);
+            AddEquip(EquipSlot.Mod2, edge + modStep, 672f);
+            AddEquip(EquipSlot.Mod3, edge + modStep * 2f, 672f);
+            AddEquip(EquipSlot.Relic, right, 672f);
+            InventoryUi.SectionLabel(body, "Atalhos", new Vector2(edge, -793f), inner);
+            float keyStep = (inner - hotbarSize) / (InventoryRules.lastBindableKey - InventoryRules.firstBindableKey);
             for (int key = InventoryRules.firstBindableKey; key <= InventoryRules.lastBindableKey; key++)
             {
-                float x = left + (key - InventoryRules.firstBindableKey) * (hotbarSize + 6f);
-                hotbar[key] = InventorySlot.CreateHotbar(body, screen, key, new Vector2(x, -710f), new Vector2(hotbarSize, hotbarSize));
+                float x = edge + (key - InventoryRules.firstBindableKey) * keyStep;
+                hotbar[key] = InventorySlot.CreateHotbar(body, screen, key, new Vector2(x, -815f), new Vector2(hotbarSize, hotbarSize));
             }
-            TextMeshProUGUI hotbarHint = UiKit.Label(body, "DicaAtalhos", "Botão direito num item e aperte o número, ou arraste até aqui. Clique direito remove.", UiTheme.tinySize, UiTheme.textDim);
-            UiKit.Place(hotbarHint.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(left, -766f), new Vector2(372f, 40f));
         }
 
         void AddEquip(EquipSlot slot, float x, float y)
@@ -84,7 +89,7 @@ namespace Ilhado
         void BuildPortrait()
         {
             var frame = UiKit.Panel(body, "Personagem", new Color(.185f, .219f, .254f, .72f), false).rectTransform;
-            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(188, 390));
+            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, 445f));
             InventoryUi.Frame(frame, UiTheme.border, 1f);
             var image = UiKit.CreateRect("Modelo", frame);
             UiKit.Stretch(image, 0, 0, 0, 22);
@@ -97,7 +102,13 @@ namespace Ilhado
         void ShowModel(ItemStack[] equipment)
         {
             if (!isActiveAndEnabled || screen.root.headless || screen.root.previewPrefab == null) return;
-            if (preview == null) preview = MenuPreview.Create(screen.root.previewPrefab, null, true);
+            if (preview == null)
+            {
+                preview = MenuPreview.Create(screen.root.previewPrefab, null, true);
+                Rect frame = portrait.rectTransform.rect;
+                preview.textureHeight = 804;
+                preview.textureWidth = Mathf.RoundToInt(804f * frame.width / Mathf.Max(1f, frame.height));
+            }
             if (preview.target == null) preview.Activate();
             portrait.texture = preview.target;
             preview.Apply(InventoryBridge.LocalProfile());
@@ -126,6 +137,8 @@ namespace Ilhado
             {
                 if (slots[i] != null) slots[i].Bind(i < equipment.Length ? equipment[i] : ItemStack.empty);
             }
+            CaptionWeapon(EquipSlot.Primary, 1, inventory);
+            CaptionWeapon(EquipSlot.Secondary, 2, inventory);
             int heldKey = InventoryBridge.HeldKey(inventory);
             for (int key = InventoryRules.firstBindableKey; key <= InventoryRules.lastBindableKey; key++)
             {
@@ -136,6 +149,24 @@ namespace Ilhado
             InventoryUi.SetText(nameLabel, player != null ? player.displayName : "");
             PaintArmor(equipment);
             ShowModel(equipment);
+        }
+
+        void CaptionWeapon(EquipSlot slot, int key, PlayerInventory inventory)
+        {
+            InventorySlot target = slots[(int)slot];
+            ItemDefinition definition = target.stack.definition;
+            if (definition == null)
+            {
+                target.SetCaption(target.caption + " (tecla " + key + ")", UiTheme.textDim);
+                return;
+            }
+            string text = definition.displayName;
+            if (InventoryRules.IsGun(definition) && definition.weapon.ammoItem != null)
+            {
+                int reserve = InventoryBridge.Count(inventory, InventoryBridge.ItemIndex(definition.weapon.ammoItem));
+                text += "  <color=" + InventoryUi.Hex(reserve > 0 ? UiTheme.accent : UiTheme.bad) + ">" + reserve + " na reserva</color>";
+            }
+            target.SetCaption(text, UiTheme.text);
         }
 
         public void Decorate()

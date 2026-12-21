@@ -64,6 +64,7 @@ namespace Ilhado
         public UiMode mode { get; private set; } = UiMode.Menu;
         public bool headless { get; private set; }
         public bool inGame => mode == UiMode.Game;
+        public bool switchingTab { get; private set; }
         public bool isTyping => hud != null && hud.chat != null && hud.chat.isOpen;
 
         public bool anyScreenOpen
@@ -486,7 +487,24 @@ namespace Ilhado
         {
             if (inventory == null || station == null || !CanShowGameScreen()) return;
             PrepareGameScreen(inventory);
-            inventory.OpenAtStation(station);
+            inventory.OpenCrafting(station);
+        }
+
+        public void ShowTab(ScreenTab tab)
+        {
+            if (!CanShowGameScreen()) return;
+            switchingTab = true;
+            if (tab == ScreenTab.Map) OpenMap();
+            else if (tab == ScreenTab.Group) OpenGroup();
+            else if (inventory != null)
+            {
+                PrepareGameScreen(inventory);
+                if (tab == ScreenTab.Crafting) inventory.OpenCrafting(null);
+                else if (inventory.isOpen) inventory.SelectTab(tab);
+                else Open(inventory);
+            }
+            switchingTab = false;
+            Sfx.Play(SfxId.UiMove, 0.5f);
         }
 
         public void OpenContainer(ContainerBase container)

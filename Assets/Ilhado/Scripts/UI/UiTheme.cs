@@ -39,7 +39,7 @@ namespace Ilhado
         public const float smallSize = 17f;
         public const float tinySize = 14f;
         public const float padding = 12f;
-        public const float slotSize = 56f;
+        public const float slotSize = 60f;
         public const float slotSpacing = 2f;
     }
 }
