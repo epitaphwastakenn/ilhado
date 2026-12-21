@@ -1,0 +1,166 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using Object = UnityEngine.Object;
+using static Ilhado.EditorTools.WeaponModels;
+
+namespace Ilhado.EditorTools
+{
+    public static class WeaponPreview
+    {
+        const int width = 1280;
+        const int height = 720;
+
+        static void SaveIcon(string path, Mesh mesh, WeaponClass type)
+        {
+            var cells = new Vector2Int(4, 2);
+            if (type == WeaponClass.Pistol) cells = new Vector2Int(2, 1);
+            if (type == WeaponClass.Smg) cells = new Vector2Int(3, 2);
+            if (type == WeaponClass.Lmg) cells = new Vector2Int(5, 3);
+            if (type == WeaponClass.Sniper || mesh.name == nameof(Dmr)) cells = new Vector2Int(mesh.name == nameof(Sniper50) ? 6 : 5, 2);
+            Vector2Int size = IconBuilder.PixelSize(cells);
+            var request = new IconRequest { viewEuler = new Vector3(6, -90, 0), width = size.x, height = size.y, supersample = IconBuilder.supersample, padding = .07f, lit = true };
+            var triangles = mesh.triangles;
+            var uv = mesh.uv;
+            var colors = new Color[triangles.Length / 3];
+            for (int i = 0; i < colors.Length; i++) colors[i] = IconRaster.PaletteColor(uv[triangles[i * 3]]);
+            var icon = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false);
+            icon.SetPixels32(IconRaster.Render(mesh.vertices, triangles, colors, request));
+            icon.Apply();
+            File.WriteAllBytes(path + "icon.png", icon.EncodeToPNG());
+            Object.DestroyImmediate(icon);
+        }
+
+        public static void Render()
+        {
+            var guns = new (Func<WeaponModel> make, WeaponClass type)[]
+            {
+                (Revolver, WeaponClass.Pistol), (Pistol22, WeaponClass.Pistol), (Colt45, WeaponClass.Pistol), (Carbine22, WeaponClass.Rifle), (SingleShotgun, WeaponClass.Shotgun),
+                (DoubleBarrel, WeaponClass.Shotgun), (LeverAction, WeaponClass.Rifle), (HuntingRifle, WeaponClass.Sniper), (Sks, WeaponClass.Rifle), (Crossbow, WeaponClass.Bow),
+                (Pistol, WeaponClass.Pistol), (Smg, WeaponClass.Smg), (PumpShotgun, WeaponClass.Shotgun), (Carbine9, WeaponClass.Rifle), (PatrolRifle, WeaponClass.Rifle),
+                (Ak, WeaponClass.Rifle), (MilitarySmg, WeaponClass.Smg), (M4, WeaponClass.Rifle), (Dmr, WeaponClass.Rifle), (Lmg, WeaponClass.Lmg), (Sniper50, WeaponClass.Sniper)
+            };
+            var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../shots/preview"));
+            Directory.CreateDirectory(folder);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.fog = false;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.82f, .87f, 1);
+            RenderSettings.ambientEquatorColor = new Color(.69f, .72f, .78f);
+            RenderSettings.ambientGroundColor = new Color(.55f, .49f, .43f);
+            var sun = new GameObject("Key").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.35f;
+            sun.color = new Color(1, .95f, .88f);
+            RenderSettings.sun = sun;
+            var camera = new GameObject("Preview").AddComponent<Camera>();
+            camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            camera.enabled = false;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(.69f, .73f, .76f);
+            camera.nearClipPlane = .01f;
+            camera.farClipPlane = 10;
+            camera.fieldOfView = 52;
+            camera.aspect = (float)width / height;
+            var rig = Object.Instantiate(BuildKit.Load<GameObject>(PlayerBuilder.viewModelRigPath)).GetComponent<ViewModel>();
+            var colors = new Color32[CharacterLook.slotCount];
+            CharacterLook.FillFixed(colors);
+            colors[CharacterLook.skin] = Palette.ColorOf(Swatch.Skin);
+            colors[CharacterLook.forearm] = Palette.ColorOf(Swatch.Skin);
+            colors[CharacterLook.shirtTrim] = Palette.ColorOf(Swatch.ClothGreen);
+            var look = new Texture2D(CharacterLook.size, CharacterLook.size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            look.SetPixels32(colors);
+            look.Apply();
+            var arms = new Material(rig.defaultMaterial) { mainTexture = look };
+            rig.rightArmRenderer.sharedMaterial = rig.leftArmRenderer.sharedMaterial = arms;
+            rig.rightSleeveRenderer.sharedMaterial = rig.leftSleeveRenderer.sharedMaterial = arms;
+            var hip = typeof(WeaponBuilder).GetMethod("HipPosition", BindingFlags.Static | BindingFlags.NonPublic);
+            var counts = new StringBuilder("model,triangles,lengthMm,ironSight\n");
+            var texture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            camera.targetTexture = texture;
+            try
+            {
+                foreach (var (make, type) in guns)
+                {
+                    string name = make.Method.Name;
+                    string path = Path.Combine(folder, name + "_");
+                    var model = make();
+                    var mesh = model.kit.ToMesh(name);
+                    rig.weaponFilter.sharedMesh = mesh;
+                    rig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    rig.rightArm.gameObject.SetActive(false);
+                    rig.leftArm.gameObject.SetActive(false);
+                    SaveIcon(path, mesh, type);
+                    var vertices = mesh.vertices;
+                    bool scope = name == nameof(HuntingRifle) || name == nameof(Sniper50) || name == nameof(Dmr);
+                    bool front = Array.Exists(vertices, p => p.z > .1f && Mathf.Abs(p.x - .003f) < .0001f && Mathf.Abs(p.y - model.sightHeight) < .0001f);
+                    bool rear = Array.Exists(vertices, p => Mathf.Abs(p.x + .006f) < .0001f && Mathf.Abs(p.y - model.sightHeight) < .0001f);
+                    string alignment = scope ? "scope" : front && rear ? "aligned" : "failed";
+                    counts.AppendLine($"{name},{model.kit.triangleCount},{Mathf.RoundToInt(mesh.bounds.size.z * 1000)},{alignment}");
+                    sun.transform.rotation = Quaternion.Euler(48, -52, 0);
+                    Framed("side", Quaternion.LookRotation(Vector3.left));
+                    Framed("top", Quaternion.LookRotation(Vector3.down, Vector3.right));
+                    sun.transform.rotation = Quaternion.Euler(45, 125, 0);
+                    Framed("quarter", Quaternion.LookRotation(new Vector3(1, -.46f, -.83f)));
+                    sun.transform.rotation = Quaternion.Euler(42, 48, 0);
+                    camera.orthographic = false;
+                    camera.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    rig.rightArm.gameObject.SetActive(true);
+                    rig.leftArm.gameObject.SetActive(true);
+                    rig.rightArm.localRotation = Quaternion.Euler(rig.gripEuler);
+                    float reach = Mathf.Clamp(model.muzzle.z * .5f, rig.supportRange.x, rig.supportRange.y);
+                    bool pistol = type == WeaponClass.Pistol;
+                    rig.leftArm.localPosition = pistol ? rig.pistolSupport : new Vector3(rig.supportSide, rig.supportHeight, reach);
+                    rig.leftArm.localRotation = Quaternion.Euler(pistol ? rig.pistolSupportEuler : rig.supportEuler);
+                    rig.transform.SetPositionAndRotation((Vector3)hip.Invoke(null, new object[] { type }), Quaternion.Euler(rig.hipRotation));
+                    Shoot("hip");
+                    rig.transform.SetPositionAndRotation(new Vector3(0, -model.sightHeight, model.sightDistance), Quaternion.identity);
+                    Shoot("aim");
+                    Object.DestroyImmediate(mesh);
+
+                    void Framed(string view, Quaternion rotation)
+                    {
+                        var inverse = Quaternion.Inverse(rotation);
+                        var bounds = new Bounds(inverse * vertices[0], Vector3.zero);
+                        foreach (var p in vertices) bounds.Encapsulate(inverse * p);
+                        camera.orthographic = true;
+                        camera.orthographicSize = Mathf.Max(bounds.extents.x / camera.aspect, bounds.extents.y) * 1.1f;
+                        camera.transform.SetPositionAndRotation(rotation * (bounds.center + Vector3.back * 2), rotation);
+                        Shoot(view);
+                    }
+
+                    void Shoot(string view)
+                    {
+                        camera.Render();
+                        var previous = RenderTexture.active;
+                        RenderTexture.active = texture;
+                        image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                        image.Apply();
+                        RenderTexture.active = previous;
+                        File.WriteAllBytes(path + view + ".png", image.EncodeToPNG());
+                    }
+                }
+                File.WriteAllText(Path.Combine(folder, "models.csv"), counts.ToString());
+                Debug.Log(counts.ToString());
+            }
+            finally
+            {
+                camera.targetTexture = null;
+                texture.Release();
+                Object.DestroyImmediate(texture);
+                Object.DestroyImmediate(image);
+                Object.DestroyImmediate(rig.gameObject);
+                Object.DestroyImmediate(arms);
+                Object.DestroyImmediate(look);
+                Object.DestroyImmediate(camera.gameObject);
+                Object.DestroyImmediate(sun.gameObject);
+            }
+        }
+    }
+}

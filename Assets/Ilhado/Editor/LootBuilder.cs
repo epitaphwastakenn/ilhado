@@ -1,0 +1,637 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ilhado.EditorTools
+{
+    [NoAutoStaticsCleanup]
+    public static class LootBuilder
+    {
+        static readonly string[] kinds = { "town", "cabin", "military", "camp", "trader", "bossarena", "landmark", "church", "village", "farm", "fishing", "survivor", "outpost", "gasstation", "crate_pharmacy", "crate_market", "crate_clothing", "crate_police", "crate_tools" };
+        static readonly string[] uncommonMods = { "mod_bala_semente", "mod_bala_saltitante", "mod_gatilho_leve", "mod_calibre", "mod_mira_firme", "mod_botas_mola", "mod_pes_ligeiros", "mod_estomago" };
+        static readonly string[] rareMods = { "mod_ricochete", "mod_perfurante", "mod_chumbo_grosso", "mod_recuo_foguete", "mod_bala_gosma", "mod_pente_sortudo", "mod_vampiro", "mod_sorte", "mod_espinhos", "mod_coracao" };
+        static readonly string[] epicMods = { "mod_balas_magneticas", "mod_bala_explosiva", "mod_bumerangue", "mod_tiro_duplo", "mod_pulo_duplo" };
+
+        class MapLoot
+        {
+            public string id;
+            public string[] favorites;
+            public string[] pantry;
+            public string[] drinks;
+            public string[] clothing;
+            public string[] rareClothing;
+        }
+
+        class GunPool
+        {
+            public string[] ids;
+            public float[] weights;
+        }
+
+        static readonly GunPool civilian = new GunPool { ids = new[] { "pistola_22", "revolver", "carabina_22", "pistola_45", "escopeta_simples" }, weights = new[] { 3f, 1.8f, 2.4f, 1.8f, 1.5f } };
+        static readonly GunPool hunter = new GunPool { ids = new[] { "escopeta_dupla", "besta", "rifle_alavanca", "rifle_caca", "carabina_sks" }, weights = new[] { 2.4f, 2.6f, 2f, 1.5f, 1.1f } };
+        static readonly GunPool police = new GunPool { ids = new[] { "pistola", "carabina_9mm", "escopeta_pump", "smg", "rifle_patrulha" }, weights = new[] { 4f, 1.6f, 1.6f, 1.1f, 0.8f } };
+        static readonly GunPool military = new GunPool { ids = new[] { "smg_militar", "fuzil_ak", "fuzil_m4", "fuzil_dmr", "metralhadora", "sniper_50" }, weights = new[] { 2.4f, 2f, 2f, 1f, 0.7f, 0.45f } };
+
+        class Context
+        {
+            public Dictionary<string, ItemDefinition> index;
+            public readonly HashSet<string> missing = new HashSet<string>();
+        }
+
+        class Draft
+        {
+            public string id;
+            public Vector2Int rolls;
+            public Context context;
+            public readonly List<LootEntry> entries = new List<LootEntry>();
+        }
+
+        public static void Run()
+        {
+            var context = new Context { index = IndexItems() };
+            foreach (MapLoot map in Maps())
+            {
+                foreach (LootTag tag in System.Enum.GetValues(typeof(LootTag))) Save(Themed(map, tag, context));
+                foreach (string kind in kinds) Save(Crate(map, kind, context));
+                Save(Enemy(map, context));
+            }
+            if (context.missing.Count > 0) Debug.LogWarning("[Builder] Loot: itens ausentes ignorados: " + string.Join(", ", context.missing.OrderBy(id => id)));
+            AssetDatabase.SaveAssets();
+        }
+
+        public static void Configure(GroundLoot loot)
+        {
+            loot.viewPrefab = BuildKit.Load<GameObject>(AssetPaths.groundLootPrefab);
+        }
+
+        public static LootTable[] AllTables()
+        {
+            if (!AssetDatabase.IsValidFolder(AssetPaths.lootFolder)) return new LootTable[0];
+            return AssetDatabase.FindAssets("t:LootTable", new[] { AssetPaths.lootFolder }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<LootTable>).Where(table => table != null).OrderBy(table => table.id, System.StringComparer.Ordinal).ToArray();
+        }
+
+        public static Dictionary<string, ItemDefinition> IndexItems()
+        {
+            var result = new Dictionary<string, ItemDefinition>();
+            if (!AssetDatabase.IsValidFolder(AssetPaths.itemsFolder)) return result;
+            foreach (string guid in AssetDatabase.FindAssets("t:ItemDefinition", new[] { AssetPaths.itemsFolder }))
+            {
+                var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (item != null && !string.IsNullOrEmpty(item.id) && !result.ContainsKey(item.id)) result.Add(item.id, item);
+            }
+            return result;
+        }
+
+        static IEnumerable<MapLoot> Maps()
+        {
+            yield return new MapLoot
+            {
+                id = "ilha",
+                favorites = new[] { "revolver", "escopeta_dupla", "smg", "fuzil_ak" },
+                pantry = new[] { "enlatado", "barra_cereal", "frutinhas" },
+                drinks = new[] { "agua", "refrigerante" },
+                clothing = new[] { "camiseta", "bermuda", "bone", "oculos_sol", "bandana", "calca_jeans", "moletom" },
+                rareClothing = new[] { "calca_cargo", "jaqueta" }
+            };
+            yield return new MapLoot
+            {
+                id = "tundra",
+                favorites = new[] { "carabina_22", "rifle_caca", "besta", "carabina_sks", "carabina_9mm", "fuzil_dmr" },
+                pantry = new[] { "enlatado", "barra_cereal", "carne_assada" },
+                drinks = new[] { "agua", "refrigerante" },
+                clothing = new[] { "moletom", "gorro", "calca_jeans", "ushanka", "camiseta" },
+                rareClothing = new[] { "jaqueta", "calca_cargo" }
+            };
+            yield return new MapLoot
+            {
+                id = "deserto",
+                favorites = new[] { "pistola_45", "escopeta_simples", "rifle_alavanca", "escopeta_pump", "metralhadora", "sniper_50" },
+                pantry = new[] { "enlatado", "barra_cereal", "carne_assada" },
+                drinks = new[] { "agua", "refrigerante" },
+                clothing = new[] { "camiseta", "bandana", "oculos_sol", "calca_jeans", "bermuda", "chapeu_cowboy" },
+                rareClothing = new[] { "calca_cargo", "jaqueta" }
+            };
+        }
+
+        static Draft Themed(MapLoot map, LootTag tag, Context context)
+        {
+            var t = new Draft { id = GroundLoot.TableId(map.id, tag), rolls = Vector2Int.one, context = context };
+            switch (tag)
+            {
+                case LootTag.Kitchen:
+                    Group(t, 46f, map.pantry, 1, 2);
+                    Group(t, 28f, map.drinks, 1, 2);
+                    if (map.id == "ilha") Group(t, 3f, new[] { "peixe" }, 1, 1);
+                    Add(t, "faca", 1, 1, 8f);
+                    Add(t, "pano", 1, 4, 7f);
+                    Add(t, "coin", 3, 12, 5f);
+                    Add(t, "bandagem", 1, 1, 2f);
+                    Add(t, "mod_estomago", 1, 1, 0.5f);
+                    break;
+                case LootTag.Bedroom:
+                    Group(t, 42f, map.clothing, 1, 1);
+                    Group(t, 4f, map.rareClothing, 1, 1);
+                    Add(t, "mochila_pequena", 1, 1, 3f);
+                    Add(t, "pano", 2, 5, 13f);
+                    Add(t, "coin", 5, 20, 14f);
+                    Add(t, "taco", 1, 1, 5f);
+                    Add(t, "faca", 1, 1, 3f);
+                    Add(t, "barra_cereal", 1, 1, 4f);
+                    Add(t, "agua", 1, 1, 4f);
+                    Add(t, "bandagem", 1, 1, 3f);
+                    Add(t, "analgesico", 1, 1, 2f);
+                    Guns(t, 0.25f, civilian, map);
+                    Ammo(t, 1.8f, 0.12f, 0.3f, civilian);
+                    Group(t, 0.8f, uncommonMods, 1, 1);
+                    break;
+                case LootTag.Living:
+                    Add(t, "coin", 5, 20, 17f);
+                    Group(t, 18f, map.drinks, 1, 1);
+                    Add(t, "barra_cereal", 1, 2, 11f);
+                    Add(t, "enlatado", 1, 1, 4f);
+                    Add(t, "pano", 2, 5, 12f);
+                    Group(t, 14f, map.clothing, 1, 1);
+                    Add(t, "taco", 1, 1, 6f);
+                    Add(t, "faca", 1, 1, 3f);
+                    Add(t, "martelo", 1, 1, 4f);
+                    Add(t, "bandagem", 1, 2, 3f);
+                    Add(t, "corda", 1, 1, 3f);
+                    Add(t, "mochila_pequena", 1, 1, 1.5f);
+                    Guns(t, 0.22f, civilian, map);
+                    Ammo(t, 1.8f, 0.12f, 0.3f, civilian);
+                    Group(t, 0.8f, uncommonMods, 1, 1);
+                    Group(t, 0.2f, rareMods, 1, 1);
+                    break;
+                case LootTag.Bathroom:
+                    Add(t, "bandagem", 1, 2, 40f);
+                    Add(t, "analgesico", 1, 2, 30f);
+                    Add(t, "pano", 2, 5, 27f);
+                    Add(t, "kit_medico", 1, 1, 3f);
+                    break;
+                case LootTag.Pharmacy:
+                    Add(t, "bandagem", 1, 3, 45f);
+                    Add(t, "analgesico", 1, 2, 28f);
+                    Add(t, "kit_medico", 1, 1, 11f);
+                    Add(t, "pano", 2, 5, 14f);
+                    Add(t, "molotov", 1, 1, 2f);
+                    break;
+                case LootTag.Market:
+                    Group(t, 48f, map.pantry, 1, 3);
+                    Group(t, 32f, map.drinks, 1, 3);
+                    Add(t, "coin", 5, 20, 9f);
+                    Add(t, "pano", 1, 4, 5f);
+                    Add(t, "faca", 1, 1, 2f);
+                    Add(t, "corda", 1, 2, 2f);
+                    Add(t, "mochila_pequena", 1, 1, 1f);
+                    break;
+                case LootTag.Clothing:
+                    Group(t, 62f, map.clothing, 1, 1);
+                    Group(t, 9f, map.rareClothing, 1, 1);
+                    Add(t, "mochila_pequena", 1, 1, 5f);
+                    Add(t, "mochila_viagem", 1, 1, 0.5f);
+                    Add(t, "pano", 2, 6, 17f);
+                    Add(t, "coin", 5, 20, 6.5f);
+                    break;
+                case LootTag.Police:
+                    Guns(t, 1.5f, police, map);
+                    Ammo(t, 17f, 0.2f, 0.45f, police);
+                    Add(t, "colete_policia", 1, 1, 4f);
+                    Add(t, "bandagem", 1, 2, 13f);
+                    Add(t, "analgesico", 1, 1, 7f);
+                    Add(t, "kit_medico", 1, 1, 2.5f);
+                    Add(t, "taco", 1, 1, 9f);
+                    Add(t, "bone", 1, 1, 5f);
+                    Add(t, "oculos_sol", 1, 1, 4f);
+                    Add(t, "mascara_gas", 1, 1, 1.5f);
+                    Add(t, "coin", 5, 20, 12f);
+                    Add(t, "barra_cereal", 1, 2, 9f);
+                    Group(t, 11f, map.drinks, 1, 1);
+                    Add(t, "polvora", 1, 3, 2f);
+                    Group(t, 0.6f, uncommonMods, 1, 1);
+                    break;
+                case LootTag.Military:
+                    Guns(t, 0.7f, military, map);
+                    Ammo(t, 25f, 0.3f, 0.65f, military);
+                    Add(t, "granada", 1, 1, 3.5f);
+                    Add(t, "c4", 1, 1, 0.3f);
+                    Add(t, "colete_tatico", 1, 1, 3f);
+                    Add(t, "capacete", 1, 1, 4f);
+                    Add(t, "mochila_militar", 1, 1, 2.2f);
+                    Add(t, "calca_cargo", 1, 1, 6f);
+                    Add(t, "mascara_gas", 1, 1, 3f);
+                    Add(t, "kit_medico", 1, 1, 4f);
+                    Add(t, "bandagem", 1, 3, 9f);
+                    Add(t, "analgesico", 1, 2, 6f);
+                    Add(t, "polvora", 2, 6, 7f);
+                    Add(t, "metal", 2, 6, 7f);
+                    Add(t, "enlatado", 1, 2, 8f);
+                    Add(t, "cantil", 1, 1, 5f);
+                    Add(t, "faca", 1, 1, 4f);
+                    Group(t, 1f, uncommonMods, 1, 1);
+                    Group(t, 0.7f, rareMods, 1, 1);
+                    Group(t, 0.1f, epicMods, 1, 1);
+                    break;
+                case LootTag.Hunting:
+                    Guns(t, 3.2f, hunter, map);
+                    Ammo(t, 12f, 0.2f, 0.4f, hunter);
+                    Add(t, "faca", 1, 1, 8f);
+                    Add(t, "facao", 1, 1, 6f);
+                    Add(t, "machado", 1, 1, 6f);
+                    Add(t, "carne_crua", 1, 2, 9f);
+                    Add(t, "carne_assada", 1, 2, 5f);
+                    Add(t, "enlatado", 1, 2, 7f);
+                    Add(t, "agua", 1, 1, 5f);
+                    Add(t, "cantil", 1, 1, 2f);
+                    Add(t, "corda", 1, 3, 8f);
+                    Add(t, "pano", 1, 4, 6f);
+                    Add(t, "madeira", 2, 6, 6f);
+                    Add(t, "polvora", 1, 3, 4f);
+                    Add(t, "bandagem", 1, 2, 5f);
+                    Group(t, 3f, map.rareClothing, 1, 1);
+                    Add(t, map.id == "deserto" ? "chapeu_cowboy" : map.id == "tundra" ? "ushanka" : "bone", 1, 1, 3f);
+                    Add(t, "mod_lenhador", 1, 1, 0.6f);
+                    Group(t, 0.4f, uncommonMods, 1, 1);
+                    break;
+                case LootTag.Tools:
+                    Add(t, "martelo", 1, 1, 12f);
+                    Add(t, "machado", 1, 1, 9f);
+                    Add(t, "picareta", 1, 1, 8f);
+                    Add(t, "facao", 1, 1, 4f);
+                    Add(t, "metal", 2, 5, 21f);
+                    Add(t, "corda", 1, 3, 13f);
+                    Add(t, "madeira", 3, 8, 13f);
+                    Add(t, "pano", 1, 4, 8f);
+                    Add(t, "pedra", 2, 6, 4f);
+                    Add(t, "polvora", 1, 3, 3f);
+                    Add(t, "coin", 3, 12, 4f);
+                    Add(t, "mod_lenhador", 1, 1, 1f);
+                    break;
+                case LootTag.Garage:
+                    Add(t, "metal", 2, 6, 27f);
+                    Add(t, "martelo", 1, 1, 10f);
+                    Add(t, "picareta", 1, 1, 5f);
+                    Add(t, "machado", 1, 1, 4f);
+                    Add(t, "taco", 1, 1, 4f);
+                    Add(t, "corda", 1, 3, 10f);
+                    Add(t, "pano", 2, 5, 11f);
+                    Add(t, "madeira", 3, 8, 9f);
+                    Add(t, "polvora", 1, 4, 4f);
+                    Add(t, "molotov", 1, 1, 2.5f);
+                    Group(t, 6f, map.drinks, 1, 1);
+                    Add(t, "coin", 3, 12, 5f);
+                    Add(t, "bandagem", 1, 1, 2f);
+                    Group(t, 0.5f, uncommonMods, 1, 1);
+                    break;
+                case LootTag.Office:
+                    Add(t, "coin", 5, 25, 24f);
+                    Group(t, 20f, map.drinks, 1, 1);
+                    Add(t, "barra_cereal", 1, 2, 17f);
+                    Add(t, "pano", 1, 3, 9f);
+                    Group(t, 10f, map.clothing, 1, 1);
+                    Add(t, "bandagem", 1, 2, 7f);
+                    Add(t, "analgesico", 1, 1, 6f);
+                    Add(t, "mochila_pequena", 1, 1, 3f);
+                    Add(t, "faca", 1, 1, 2f);
+                    Guns(t, 0.25f, civilian, map);
+                    Ammo(t, 0.9f, 0.12f, 0.3f, civilian);
+                    Group(t, 0.7f, uncommonMods, 1, 1);
+                    break;
+                case LootTag.Farm:
+                    Add(t, "frutinhas", 2, 4, 14f);
+                    Add(t, "carne_crua", 1, 2, 9f);
+                    Add(t, "machado", 1, 1, 7f);
+                    Add(t, "picareta", 1, 1, 4f);
+                    Add(t, "martelo", 1, 1, 6f);
+                    Add(t, "facao", 1, 1, 8f);
+                    Add(t, "madeira", 3, 8, 12f);
+                    Add(t, "corda", 1, 3, 12f);
+                    Add(t, "pano", 1, 4, 9f);
+                    Add(t, "agua", 1, 2, 6f);
+                    Add(t, "pedra", 2, 6, 3f);
+                    Add(t, "metal", 1, 3, 4f);
+                    Add(t, "polvora", 1, 2, 1.5f);
+                    Guns(t, 0.7f, new GunPool { ids = new[] { "escopeta_simples", "carabina_22" }, weights = new[] { 1f, 1f } }, map);
+                    Ammo(t, 2f, 0.12f, 0.3f, new GunPool { ids = new[] { "escopeta_simples", "carabina_22" }, weights = new[] { 1f, 1f } });
+                    Add(t, "mod_lenhador", 1, 1, 0.8f);
+                    break;
+                case LootTag.Fishing:
+                    Add(t, "peixe", 1, 3, 34f);
+                    Add(t, "corda", 1, 3, 17f);
+                    Add(t, "pano", 1, 4, 10f);
+                    Add(t, "faca", 1, 1, 10f);
+                    Add(t, "facao", 1, 1, 4f);
+                    Add(t, "agua", 1, 2, 8f);
+                    Add(t, "enlatado", 1, 1, 5f);
+                    Add(t, "madeira", 2, 6, 7f);
+                    Add(t, "bandagem", 1, 1, 3f);
+                    Add(t, map.id == "tundra" ? "gorro" : "bone", 1, 1, 2f);
+                    break;
+                case LootTag.Bar:
+                    Group(t, 52f, map.drinks, 1, 3);
+                    Add(t, "barra_cereal", 1, 2, 10f);
+                    Add(t, "enlatado", 1, 1, 4f);
+                    Add(t, "coin", 5, 25, 17f);
+                    Add(t, "faca", 1, 1, 4f);
+                    Add(t, "taco", 1, 1, 4f);
+                    Add(t, "pano", 1, 3, 4.5f);
+                    Add(t, "molotov", 1, 1, 2.5f);
+                    Guns(t, 0.5f, civilian, map);
+                    Ammo(t, 1.3f, 0.12f, 0.3f, civilian);
+                    break;
+                case LootTag.Church:
+                    Add(t, "pano", 1, 4, 30f);
+                    Add(t, "coin", 5, 20, 32f);
+                    Add(t, "agua", 1, 1, 16f);
+                    Add(t, "bandagem", 1, 2, 16f);
+                    Add(t, "analgesico", 1, 1, 6f);
+                    break;
+                case LootTag.Camp:
+                    Add(t, "coin", 5, 25, 14f);
+                    Add(t, "enlatado", 1, 2, 10f);
+                    Add(t, "carne_assada", 1, 2, 6f);
+                    Group(t, 9f, map.drinks, 1, 2);
+                    Add(t, "bandagem", 1, 2, 10f);
+                    Add(t, "pano", 1, 4, 8f);
+                    Add(t, "corda", 1, 2, 6f);
+                    Add(t, "madeira", 2, 6, 6f);
+                    Add(t, "metal", 1, 4, 5f);
+                    Add(t, "polvora", 1, 4, 5f);
+                    Add(t, "faca", 1, 1, 4f);
+                    Add(t, "facao", 1, 1, 3f);
+                    Add(t, "machado", 1, 1, 2f);
+                    Add(t, "molotov", 1, 1, 2f);
+                    Ammo(t, 4f, 0.2f, 0.4f, military);
+                    Ammo(t, 3f, 0.15f, 0.35f, civilian);
+                    Guns(t, 0.8f, civilian, map);
+                    Add(t, "mochila_pequena", 1, 1, 1f);
+                    Group(t, 1f, uncommonMods, 1, 1);
+                    Group(t, 0.2f, rareMods, 1, 1);
+                    break;
+                case LootTag.Outdoor:
+                    Add(t, "coin", 3, 15, 15f);
+                    Group(t, 14f, map.drinks, 1, 1);
+                    Add(t, "barra_cereal", 1, 1, 8f);
+                    Add(t, "enlatado", 1, 1, 5f);
+                    Add(t, "pano", 1, 4, 12f);
+                    Add(t, "madeira", 2, 6, 11f);
+                    Add(t, "pedra", 2, 6, 7f);
+                    Add(t, "metal", 1, 4, 8f);
+                    Add(t, "corda", 1, 2, 4f);
+                    Group(t, 7f, map.clothing, 1, 1);
+                    Add(t, "taco", 1, 1, 3f);
+                    Add(t, "faca", 1, 1, 2f);
+                    Add(t, "bandagem", 1, 1, 3f);
+                    Ammo(t, 0.8f, 0.1f, 0.25f, civilian);
+                    Guns(t, 0.1f, civilian, map);
+                    break;
+                default:
+                    Add(t, "coin", 5, 15, 22f);
+                    Group(t, 20f, map.drinks, 1, 1);
+                    Group(t, 20f, map.pantry, 1, 1);
+                    Add(t, "pano", 1, 4, 16f);
+                    Group(t, 12f, map.clothing, 1, 1);
+                    Add(t, "corda", 1, 2, 5f);
+                    Add(t, "bandagem", 1, 1, 5f);
+                    break;
+            }
+            return t;
+        }
+
+        static Draft Crate(MapLoot map, string kind, Context context)
+        {
+            var t = new Draft { id = map.id + "_" + kind, rolls = new Vector2Int(3, 4), context = context };
+            switch (kind)
+            {
+                case "church":
+                    t.rolls = Vector2Int.one;
+                    Group(t, 100f, epicMods, 1, 1);
+                    break;
+                case "crate_pharmacy":
+                    Add(t, "bandagem", 2, 4, 40f);
+                    Add(t, "analgesico", 1, 3, 28f);
+                    Add(t, "kit_medico", 1, 2, 20f);
+                    Add(t, "pano", 3, 6, 10f);
+                    Add(t, "molotov", 1, 1, 2f);
+                    break;
+                case "crate_market":
+                    Group(t, 44f, map.pantry, 2, 4);
+                    Group(t, 30f, map.drinks, 2, 4);
+                    Add(t, "coin", 15, 40, 12f);
+                    Add(t, "mochila_pequena", 1, 1, 4f);
+                    Add(t, "pano", 2, 5, 4f);
+                    Add(t, "corda", 1, 3, 3f);
+                    Add(t, "faca", 1, 1, 2f);
+                    Add(t, "mod_estomago", 1, 1, 1f);
+                    break;
+                case "crate_clothing":
+                    Group(t, 44f, map.clothing, 1, 1);
+                    Group(t, 22f, map.rareClothing, 1, 1);
+                    Add(t, "mochila_pequena", 1, 1, 11f);
+                    Add(t, "mochila_viagem", 1, 1, 3f);
+                    Add(t, "pano", 3, 7, 12f);
+                    Add(t, "coin", 15, 40, 8f);
+                    break;
+                case "crate_police":
+                    Guns(t, 3f, police, map);
+                    Ammo(t, 22f, 0.3f, 0.6f, police);
+                    Add(t, "colete_policia", 1, 1, 9f);
+                    Add(t, "mascara_gas", 1, 1, 4f);
+                    Add(t, "taco", 1, 1, 9f);
+                    Add(t, "bandagem", 2, 4, 15f);
+                    Add(t, "analgesico", 1, 2, 9f);
+                    Add(t, "kit_medico", 1, 1, 7f);
+                    Add(t, "coin", 15, 40, 14f);
+                    Group(t, 4f, uncommonMods, 1, 1);
+                    Group(t, 1f, rareMods, 1, 1);
+                    break;
+                case "crate_tools":
+                    Add(t, "metal", 4, 10, 24f);
+                    Add(t, "corda", 2, 5, 14f);
+                    Add(t, "madeira", 5, 12, 12f);
+                    Add(t, "martelo", 1, 1, 10f);
+                    Add(t, "machado", 1, 1, 9f);
+                    Add(t, "picareta", 1, 1, 9f);
+                    Add(t, "facao", 1, 1, 4f);
+                    Add(t, "pano", 3, 7, 8f);
+                    Add(t, "coin", 15, 40, 5f);
+                    Add(t, "mod_lenhador", 1, 1, 3f);
+                    Group(t, 2f, uncommonMods, 1, 1);
+                    break;
+                case "military":
+                case "bossarena":
+                    bool arena = kind == "bossarena";
+                    t.rolls = arena ? new Vector2Int(4, 6) : new Vector2Int(3, 5);
+                    Guns(t, arena ? 6f : 3.2f, military, map);
+                    Ammo(t, 28f, 0.4f, 0.85f, military);
+                    Add(t, "granada", 1, 2, 10f);
+                    Add(t, "c4", 1, 1, arena ? 3f : 1.2f);
+                    Add(t, "colete_tatico", 1, 1, 7f);
+                    Add(t, "capacete", 1, 1, 7f);
+                    Add(t, "mochila_militar", 1, 1, 5f);
+                    Add(t, "kit_medico", 1, 1, 10f);
+                    Add(t, "bandagem", 2, 4, 8f);
+                    Add(t, "polvora", 4, 10, 7f);
+                    Add(t, "metal", 4, 10, 6f);
+                    Group(t, arena ? 5f : 2f, uncommonMods, 1, 1);
+                    Group(t, arena ? 6f : 2.4f, rareMods, 1, 1);
+                    Group(t, arena ? 3f : 0.6f, epicMods, 1, 1);
+                    break;
+                case "farm":
+                case "fishing":
+                case "gasstation":
+                    if (kind == "fishing") Add(t, "peixe", 2, 3, 26f);
+                    if (kind == "farm") Add(t, "carne_assada", 2, 4, 18f);
+                    if (kind == "gasstation") Add(t, "molotov", 1, 2, 10f);
+                    Add(t, "machado", 1, 1, 9f);
+                    Add(t, "picareta", 1, 1, 8f);
+                    Add(t, "corda", 2, 5, 14f);
+                    Add(t, "metal", 4, 10, 16f);
+                    Add(t, "pano", 3, 7, 10f);
+                    Add(t, "coin", 15, 40, 10f);
+                    Add(t, "bandagem", 1, 3, 9f);
+                    Add(t, "mochila_pequena", 1, 1, 5f);
+                    Guns(t, 1.6f, civilian, map);
+                    Ammo(t, 3f, 0.2f, 0.4f, civilian);
+                    Add(t, "mod_lenhador", 1, 1, 3f);
+                    Group(t, 3f, uncommonMods, 1, 1);
+                    break;
+                case "cabin":
+                case "outpost":
+                    Guns(t, 5f, hunter, map);
+                    Ammo(t, 20f, 0.3f, 0.6f, hunter);
+                    Add(t, "carne_assada", 2, 4, 12f);
+                    Add(t, "cantil", 1, 1, 7f);
+                    Add(t, "machado", 1, 1, 7f);
+                    Add(t, "facao", 1, 1, 7f);
+                    Add(t, "corda", 2, 4, 9f);
+                    Add(t, "polvora", 2, 6, 8f);
+                    Add(t, "bandagem", 1, 3, 9f);
+                    Add(t, "kit_medico", 1, 1, 4f);
+                    Group(t, 5f, map.rareClothing, 1, 1);
+                    Add(t, "mochila_viagem", 1, 1, 1f);
+                    Group(t, 4f, uncommonMods, 1, 1);
+                    Group(t, 1f, rareMods, 1, 1);
+                    break;
+                default:
+                    Add(t, "coin", 15, 45, 17f);
+                    Add(t, "bandagem", 2, 4, 12f);
+                    Add(t, "analgesico", 1, 3, 8f);
+                    Add(t, "kit_medico", 1, 1, 6f);
+                    Add(t, "metal", 4, 10, 10f);
+                    Add(t, "polvora", 2, 6, 7f);
+                    Add(t, "corda", 2, 4, 5f);
+                    Add(t, "molotov", 1, 2, 5f);
+                    Add(t, "mochila_pequena", 1, 1, 6f);
+                    Group(t, 5f, map.rareClothing, 1, 1);
+                    Guns(t, 1.1f, civilian, map);
+                    Ammo(t, 5f, 0.25f, 0.5f, civilian);
+                    Ammo(t, kind == "camp" ? 8f : 2f, 0.3f, 0.6f, military);
+                    Group(t, 5f, uncommonMods, 1, 1);
+                    Group(t, 1.6f, rareMods, 1, 1);
+                    if (kind == "landmark") Group(t, 0.6f, epicMods, 1, 1);
+                    break;
+            }
+            return t;
+        }
+
+        static Draft Enemy(MapLoot map, Context context)
+        {
+            var t = new Draft { id = "enemy_" + map.id, rolls = new Vector2Int(1, 1), context = context };
+            t.entries.Add(new LootEntry { item = null, min = 0, max = 0, weight = 62f });
+            Ammo(t, 5f, 0.08f, 0.2f, military);
+            Ammo(t, 6f, 0.1f, 0.25f, civilian, police);
+            Group(t, 6f, map.pantry, 1, 1);
+            Add(t, "bandagem", 1, 1, 5f);
+            Add(t, "pano", 1, 3, 6f);
+            Add(t, "metal", 1, 3, 5f);
+            Add(t, "polvora", 1, 2, 3.5f);
+            Group(t, 1.2f, uncommonMods, 1, 1);
+            Group(t, 0.3f, rareMods, 1, 1);
+            return t;
+        }
+
+        static void Group(Draft t, float share, string[] ids, int min, int max)
+        {
+            string[] present = ids.Where(id => Known(t, id)).ToArray();
+            foreach (string id in present) Add(t, id, min, max, share / present.Length);
+        }
+
+        static void Guns(Draft t, float share, GunPool pool, MapLoot map)
+        {
+            float total = 0f;
+            var weights = new float[pool.ids.Length];
+            for (int i = 0; i < pool.ids.Length; i++)
+            {
+                if (!Known(t, pool.ids[i])) continue;
+                weights[i] = pool.weights[i] * (map.favorites.Contains(pool.ids[i]) ? 1.6f : 1f);
+                total += weights[i];
+            }
+            for (int i = 0; i < weights.Length; i++)
+            {
+                if (weights[i] > 0f) Add(t, pool.ids[i], 1, 1, share * weights[i] / total);
+            }
+        }
+
+        static void Ammo(Draft t, float share, float low, float high, params GunPool[] pools)
+        {
+            var weights = new Dictionary<string, float>();
+            foreach (GunPool pool in pools)
+            {
+                for (int i = 0; i < pool.ids.Length; i++)
+                {
+                    if (!Known(t, pool.ids[i])) continue;
+                    WeaponDefinition weapon = t.context.index[pool.ids[i]].weapon;
+                    if (weapon == null || weapon.ammoItem == null) continue;
+                    weights.TryGetValue(weapon.ammoItem.id, out float current);
+                    weights[weapon.ammoItem.id] = current + pool.weights[i];
+                }
+            }
+            float total = weights.Values.Sum();
+            foreach (KeyValuePair<string, float> pair in weights)
+            {
+                int stack = t.context.index[pair.Key].maxStack;
+                Add(t, pair.Key, Mathf.Max(1, Mathf.RoundToInt(stack * low)), Mathf.Max(1, Mathf.RoundToInt(stack * high)), share * pair.Value / total);
+            }
+        }
+
+        static bool Known(Draft t, string id)
+        {
+            if (t.context.index.ContainsKey(id)) return true;
+            t.context.missing.Add(id);
+            return false;
+        }
+
+        static void Add(Draft t, string id, int min, int max, float weight)
+        {
+            if (!t.context.index.TryGetValue(id, out ItemDefinition item))
+            {
+                t.context.missing.Add(id);
+                return;
+            }
+            foreach (LootEntry entry in t.entries)
+            {
+                if (entry.item != item) continue;
+                entry.weight += weight;
+                entry.min = Mathf.Min(entry.min, Mathf.Max(1, min));
+                entry.max = Mathf.Max(entry.max, Mathf.Min(max, Mathf.Max(1, item.maxStack)));
+                return;
+            }
+            int stack = Mathf.Max(1, item.maxStack);
+            int low = Mathf.Clamp(min, 1, stack);
+            t.entries.Add(new LootEntry { item = item, min = low, max = Mathf.Clamp(max, low, stack), weight = weight });
+        }
+
+        static void Save(Draft draft)
+        {
+            var table = ScriptableObject.CreateInstance<LootTable>();
+            table.name = draft.id;
+            table.id = draft.id;
+            table.rolls = draft.rolls;
+            table.entries = draft.entries.ToArray();
+            BuildKit.SaveAsset(table, AssetPaths.lootFolder + "/" + draft.id + ".asset");
+        }
+    }
+}

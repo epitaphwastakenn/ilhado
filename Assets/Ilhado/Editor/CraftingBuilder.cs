@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+namespace Ilhado.EditorTools
+{
+    public static class CraftingBuilder
+    {
+        class RecipeDraft
+        {
+            public string id;
+            public string result;
+            public int amount;
+            public string category;
+            public CraftingStationKind station;
+            public (string id, int amount)[] ingredients;
+        }
+
+        public static void Run()
+        {
+            Dictionary<string, ItemDefinition> index = LootBuilder.IndexItems();
+            var missing = new HashSet<string>();
+            var recipes = new List<CraftingRecipe>();
+            RecipeDraft[] drafts = Drafts().ToArray();
+            VerifyReachable(drafts);
+            foreach (RecipeDraft draft in drafts)
+            {
+                CraftingRecipe recipe = Build(draft, index, missing);
+                if (recipe != null) recipes.Add(recipe);
+            }
+            if (missing.Count > 0) Debug.LogWarning("[Builder] Fabricação: receitas sem os itens " + string.Join(", ", missing.OrderBy(id => id)) + " foram ignoradas.");
+            var database = ScriptableObject.CreateInstance<CraftingDatabase>();
+            database.name = "Crafting";
+            database.recipes = recipes.ToArray();
+            BuildKit.SaveAsset(database, AssetPaths.craftingDatabase);
+            AssetDatabase.SaveAssets();
+        }
+
+        static CraftingRecipe Build(RecipeDraft draft, Dictionary<string, ItemDefinition> index, HashSet<string> missing)
+        {
+            bool complete = true;
+            if (!index.TryGetValue(draft.result, out ItemDefinition result))
+            {
+                missing.Add(draft.result);
+                complete = false;
+            }
+            var ingredients = new List<Ingredient>();
+            foreach ((string id, int amount) in draft.ingredients)
+            {
+                if (!index.TryGetValue(id, out ItemDefinition item))
+                {
+                    missing.Add(id);
+                    complete = false;
+                    continue;
+                }
+                ingredients.Add(new Ingredient(item, amount));
+            }
+            if (!complete) return null;
+            return new CraftingRecipe { id = draft.id, result = result, amount = draft.amount, category = draft.category, station = draft.station, ingredients = ingredients.ToArray() };
+        }
+
+        static void VerifyReachable(RecipeDraft[] drafts)
+        {
+            string[] duplicated = drafts.GroupBy(draft => draft.id).Where(group => group.Count() > 1).Select(group => group.Key).ToArray();
+            if (duplicated.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas repetidas " + string.Join(", ", duplicated));
+            var log = new System.Text.StringBuilder();
+            HashSet<string> bare = Closure(drafts, new[] { "madeira", "pedra" }, log);
+            foreach (string id in new[] { "bancada", "fogueira", "picareta", "machado", "metal", "bigorna", "bancada_armas", "martelo", "caixa_madeira" })
+            {
+                if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
+            }
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta" }, null);
+            string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
+            if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
+            Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
+        }
+
+        static HashSet<string> Closure(RecipeDraft[] drafts, string[] start, System.Text.StringBuilder log)
+        {
+            var known = new HashSet<string>(start);
+            bool grew = true;
+            while (grew)
+            {
+                grew = known.Contains("picareta") && known.Add("metal");
+                if (grew) log?.Append(" > metal (minério com picareta)");
+                foreach (RecipeDraft draft in drafts)
+                {
+                    if (known.Contains(draft.result) || !Usable(draft, known)) continue;
+                    known.Add(draft.result);
+                    log?.Append(" > ").Append(draft.result);
+                    grew = true;
+                }
+            }
+            return known;
+        }
+
+        static bool Usable(RecipeDraft draft, HashSet<string> known)
+        {
+            string station = CraftingStation.ItemIdOf(draft.station);
+            return (station == null || known.Contains(station)) && draft.ingredients.All(ingredient => known.Contains(ingredient.id));
+        }
+
+        static IEnumerable<RecipeDraft> Drafts()
+        {
+            const CraftingStationKind hand = CraftingStationKind.Hand;
+            const CraftingStationKind bench = CraftingStationKind.Bench;
+            const CraftingStationKind weapons = CraftingStationKind.WeaponBench;
+            const CraftingStationKind anvil = CraftingStationKind.Anvil;
+            yield return Recipe(hand, "bandagem", 1, "Médico", ("pano", 2));
+            yield return Recipe(hand, "pano", 3, "Materiais", ("camiseta", 1));
+            yield return Recipe(hand, "corda", 1, "Materiais", ("pano", 3));
+            yield return Recipe(hand, "bancada", 1, "Construção", ("madeira", 25), ("pedra", 5));
+            yield return Recipe(hand, "fogueira", 1, "Construção", ("madeira", 8), ("pedra", 3));
+            yield return Recipe(hand, "taco", 1, "Armas", ("madeira", 10));
+            yield return Recipe(bench, "picareta", 1, "Ferramentas", ("madeira", 12), ("pedra", 15)).Named("picareta_pedra");
+            yield return Recipe(bench, "machado", 1, "Ferramentas", ("madeira", 12), ("pedra", 12)).Named("machado_pedra");
+            yield return Recipe(bench, "bigorna", 1, "Construção", ("metal", 15), ("madeira", 15), ("pedra", 10));
+            yield return Recipe(bench, "bancada_armas", 1, "Construção", ("madeira", 25), ("metal", 15));
+            yield return Recipe(bench, "caixa_madeira", 1, "Construção", ("madeira", 20));
+            yield return Recipe(bench, "caixa_metal", 1, "Construção", ("metal", 25));
+            yield return Recipe(bench, "cama", 1, "Construção", ("pano", 15), ("madeira", 10));
+            yield return Recipe(bench, "bandeira", 1, "Construção", ("madeira", 10), ("pano", 5), ("metal", 5));
+            yield return Recipe(bench, "cadeado", 1, "Construção", ("metal", 6));
+            yield return Recipe(bench, "teclado", 1, "Construção", ("metal", 12));
+            yield return Recipe(bench, "mochila_pequena", 1, "Roupas", ("pano", 12), ("corda", 2));
+            yield return Recipe(weapons, "municao_22", 15, "Munição", ("metal", 1), ("polvora", 1));
+            yield return Recipe(weapons, "municao_9mm", 10, "Munição", ("metal", 2), ("polvora", 1));
+            yield return Recipe(weapons, "municao_45", 10, "Munição", ("metal", 3), ("polvora", 1));
+            yield return Recipe(weapons, "municao_44", 8, "Munição", ("metal", 2), ("polvora", 2));
+            yield return Recipe(weapons, "cartucho_12", 6, "Munição", ("metal", 2), ("polvora", 2));
+            yield return Recipe(weapons, "municao_556", 10, "Munição", ("metal", 3), ("polvora", 2));
+            yield return Recipe(weapons, "municao_762", 10, "Munição", ("metal", 3), ("polvora", 2));
+            yield return Recipe(weapons, "municao_308", 5, "Munição", ("metal", 3), ("polvora", 2));
+            yield return Recipe(weapons, "municao_50", 2, "Munição", ("metal", 5), ("polvora", 5));
+            yield return Recipe(weapons, "virote", 5, "Munição", ("madeira", 2), ("metal", 1));
+            yield return Recipe(weapons, "granada", 1, "Explosivos", ("metal", 4), ("polvora", 3));
+            yield return Recipe(weapons, "c4", 1, "Explosivos", ("metal", 8), ("polvora", 10), ("corda", 2));
+            yield return Recipe(anvil, "martelo", 1, "Ferramentas", ("madeira", 2), ("metal", 2));
+            yield return Recipe(anvil, "machado", 1, "Ferramentas", ("madeira", 3), ("metal", 2));
+            yield return Recipe(anvil, "picareta", 1, "Ferramentas", ("madeira", 3), ("metal", 3));
+            yield return Recipe(anvil, "faca", 1, "Armas", ("metal", 2));
+            yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
+            yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
+        }
+
+        static RecipeDraft Named(this RecipeDraft draft, string id)
+        {
+            draft.id = id;
+            return draft;
+        }
+
+        static RecipeDraft Recipe(CraftingStationKind station, string result, int amount, string category, params (string id, int amount)[] ingredients)
+        {
+            return new RecipeDraft { id = result, result = result, amount = amount, category = category, station = station, ingredients = ingredients };
+        }
+    }
+}
