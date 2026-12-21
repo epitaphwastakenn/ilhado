@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public static class PoiInteriors
+    public static partial class PoiInteriors
     {
         public const float doorClearance = 1.3f;
         public const float walkway = 1.05f;
@@ -152,6 +152,7 @@ namespace Ilhado
             }
             crates -= placedCrates;
             Pictures(l);
+            Dress(l, spec);
         }
 
         static Layout Prepare(PoiBuild b, BuildingPlan plan, RoomPlan room, BuildingStyle style)
@@ -810,7 +811,7 @@ namespace Ilhado
                     Wall(l, 0.72f, 0.68f, 1.85f, Mode.Corner, (s, y) => PoiFurniture.Fridge(b, s, y));
                     return;
                 case Item.Cupboard:
-                    Wall(l, 1.0f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.0f, 1.8f, 0.42f, wood, true));
+                    Wall(l, 1.0f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.0f, 1.8f, 0.42f, wood, true, ShelfTheme.Pantry));
                     return;
                 case Item.Bookshelf:
                     Wall(l, 1.0f, 0.36f, 1.9f, Mode.Wall, (s, y) => PoiFurniture.Books(b, s, y, 1.0f, 1.9f));
@@ -880,16 +881,16 @@ namespace Ilhado
                         int prefer = b.Chance(0.5f) ? 2 : 3;
                         if (!FindWall(l, length, 0.64f, 1.3f, 0.6f, Mode.Wall, prefer, out spot)) return;
                         Commit(l, spot, 1.3f);
-                        PoiFurniture.ShopCounter(b, Floor(l, spot.center), spot.yaw, length, b.Pick(Swatch.ClothRed, Swatch.ClothBlue, Swatch.PaintGreen, Swatch.ClothYellow));
+                        PoiFurniture.ShopCounter(b, Floor(l, spot.center), spot.yaw, length, b.Pick(Swatch.ClothRed, Swatch.ClothBlue, Swatch.PaintGreen, Swatch.ClothYellow), ThemeOf(l, spec));
                         return;
                     }
                 case Item.Shelf:
-                    Wall(l, 1.2f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true));
+                    Wall(l, 1.2f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true, ThemeOf(l, spec)));
                     return;
                 case Item.Gondola:
                     if (!FindCenter(l, 2.0f, 0.8f, 1.4f, 0.9f, out spot)) return;
                     Commit(l, spot, 1.4f);
-                    PoiFurniture.Gondola(b, Floor(l, spot.center), spot.yaw, 2.0f);
+                    PoiFurniture.Gondola(b, Floor(l, spot.center), spot.yaw, 2.0f, ThemeOf(l, spec));
                     return;
                 case Item.Cooler:
                     Wall(l, 0.92f, 0.68f, 2.0f, Mode.Corner, (s, y) => PoiFurniture.Cooler(b, s, y));
@@ -1045,7 +1046,7 @@ namespace Ilhado
             float platformTop = l.floor + 0.2f;
             using (b.Group("Presbiterio", PartRole.Floor))
             {
-                b.Faces(new Vector3(0f, l.floor + 0.1f, room.z0 + platformDepth * 0.5f), Quaternion.identity, new Vector3(room.width - 0.1f, 0.2f, platformDepth), Swatch.Marble, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                Chancel(new ItemFrame(b, new Vector3(0f, l.floor, room.z0), 0f), room.width - 0.1f, platformDepth);
                 b.Collide(new Vector3(0f, l.floor + 0.1f, room.z0 + platformDepth * 0.5f), new Vector3(room.width - 0.1f, 0.2f, platformDepth));
             }
             Vector3 altar = new Vector3(0f, platformTop, room.z0 + 1.15f);
@@ -1059,9 +1060,7 @@ namespace Ilhado
                 using (b.Group("Castical", PartRole.Furniture))
                 {
                     Vector3 stand = new Vector3(side * 1.45f, platformTop, room.z0 + 1.0f);
-                    b.Frustum(stand, 0.16f, 0.12f, 0.06f, 6, Swatch.Gold);
-                    b.Frustum(stand + Vector3.up * 0.06f, 0.035f, 0.035f, 1.2f, 6, Swatch.Gold);
-                    b.Frustum(stand + Vector3.up * 1.26f, 0.06f, 0.06f, 0.2f, 6, Swatch.White);
+                    PoiFurniture.CandleStand(new ItemFrame(b, stand, 0f), Vector3.zero, 1.27f);
                     b.Glow(stand + Vector3.up * 1.52f, new Vector3(0.06f, 0.1f, 0.06f), Swatch.Fire);
                     b.Collide(stand + Vector3.up * 0.75f, new Vector3(0.3f, 1.5f, 0.3f));
                 }
@@ -1089,6 +1088,24 @@ namespace Ilhado
             }
         }
 
+        static void Chancel(ItemFrame f, float width, float depth)
+        {
+            using (f.Piece(Swatch.Marble))
+            {
+                f.Loft(new Vector3(0f, 0f, depth * 0.5f), Quaternion.identity, Swatch.StoneBlock, Swatch.Marble, PoiShapes.capNone, stackalloc Hoop[] { new Hoop(0f, width * 0.5f, depth * 0.5f, 0f, Swatch.StoneBlock), new Hoop(0.15f, width * 0.5f, depth * 0.5f, 0f, Swatch.StoneBlock), new Hoop(0.18f, width * 0.5f, depth * 0.5f - 0.02f, 0f, Swatch.White), new Hoop(0.2f, width * 0.5f, depth * 0.5f - 0.05f, 0f, Swatch.White) });
+                int columns = Mathf.Max(4, Mathf.RoundToInt(width / 0.62f));
+                int rows = Mathf.Max(2, Mathf.RoundToInt((depth - 0.05f) / 0.62f));
+                float cx = width / columns;
+                float cz = (depth - 0.05f) / rows;
+                for (int j = 0; j < rows; j++)
+                {
+                    for (int i = 0; i < columns; i++) f.Faces(new Vector3(((i + 0.5f) - columns * 0.5f) * cx, 0.15f, (j + 0.5f) * cz), new Vector3(cx, 0.1f, cz), (i + j) % 2 == 0 ? Swatch.Marble : Swatch.FloorTile, PoiBuild.faceTop);
+                }
+                f.Box(new Vector3(0f, 0.202f, depth * 0.5f), new Vector3(1.0f, 0.012f, depth - 0.12f), Swatch.Velvet);
+                for (int side = -1; side <= 1; side += 2) f.Box(new Vector3(side * 0.46f, 0.206f, depth * 0.5f), new Vector3(0.04f, 0.012f, depth - 0.12f), Swatch.Gold);
+            }
+        }
+
         static void Cells(Layout l)
         {
             PoiBuild b = l.b;
@@ -1104,7 +1121,7 @@ namespace Ilhado
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float cellX0 = side < 0 ? room.x0 : room.x0 + half;
-                    PoiFurniture.Cot(b, new Vector3(cellX0 + 1.07f, l.floor, room.z0 + 0.45f), 90f);
+                    PoiFurniture.Cot(b, new Vector3(cellX0 + 1.07f, l.floor, room.z0 + 0.45f), 90f, true);
                 }
             }
             l.placed.Add(new Rect(room.x0, room.x1, room.z0, z + 0.1f));
