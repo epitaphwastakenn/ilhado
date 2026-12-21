@@ -234,12 +234,16 @@ namespace Ilhado
             float amount = IsOwner ? 0.15f + 0.85f * charge01 : shown * 0.34f;
             SpecialShotLibrary fx = SpecialShotLibrary.instance;
             if (fx == null) return;
-            if (energy && IsOwner && viewCharge == null && viewModel != null && viewModel.muzzle != null && fx.chargeView != null) viewCharge = Instantiate(fx.chargeView, viewModel.muzzle, false);
+            if (energy && IsOwner && viewCharge == null && viewModel != null && viewModel.muzzle != null && fx.chargeView != null)
+            {
+                viewCharge = Instantiate(fx.chargeView, viewModel.muzzle, false);
+                viewCharge.transform.localPosition = Vector3.forward * 0.07f;
+            }
             Transform mount = BusterMount();
             if (energy && worldCharge == null && mount != null && fx.chargeWorld != null) worldCharge = Instantiate(fx.chargeWorld, mount, false);
             if (viewCharge != null) viewCharge.Set(amount, level, charging && first);
             if (worldCharge == null) return;
-            if (heldWeapon != null) worldCharge.transform.localPosition = heldWeapon.muzzleLocal;
+            if (heldWeapon != null) worldCharge.transform.localPosition = heldWeapon.muzzleLocal + Vector3.forward * 0.05f;
             worldCharge.Set(amount, level, charging && !first);
         }
     }

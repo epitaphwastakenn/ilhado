@@ -207,7 +207,10 @@ namespace Ilhado
                         yield return null;
                     }
                     onShot = null;
-                    if (plate.hits > 0) worst = Mathf.Max(worst, Degrees(aim.sight, plate.point - aim.eye).magnitude);
+                    if (plate.hits == 0) continue;
+                Vector2 error = Degrees(aim.sight, plate.point - aim.eye);
+                pilot.Note($"giro {i}: ({error.x:0.00},{error.y:0.00}) impactos {plate.hits}");
+                worst = Mathf.Max(worst, error.magnitude);
                 }
                 pilot.Note($"{(third ? "3a" : "1a")} girando a 90 graus/s com M4: pior erro {worst:0.000} graus");
                 Restore(weapon, saved);

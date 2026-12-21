@@ -55,6 +55,7 @@ namespace Ilhado
                 yield break;
             }
             PlayerAgent guest = Game.players[0] == player ? Game.players[1] : Game.players[0];
+            Listen(player);
             yield return new WaitForSeconds(4f);
             Vector3 feet = BuildRange(null, 100f, netHeight);
             AimPlate plate = NetPlate(feet);
@@ -66,8 +67,15 @@ namespace Ilhado
             guest.vitals.ServerHeal(5000f);
             Game.world.SetPvp(true);
             player.ServerTeleport(feet + new Vector3(12f, 0.1f, 0f), 0f);
-            guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
-            yield return new WaitForSeconds(3f);
+            float settled = 0f;
+            limit = Time.time + 80f;
+            while (settled < 4f && Time.time < limit)
+            {
+                bool there = Vector3.Distance(guest.transform.position, feet) < 3f;
+                settled = there ? settled + 0.5f : 0f;
+                if (!there) guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
+                yield return new WaitForSeconds(0.5f);
+            }
             pilot.Note($"visitante na pista: {Vector3.Distance(guest.transform.position, feet):0.0} m do ponto, latencia {player.NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(guest.OwnerClientId)} ms");
             Steady(Game.items.Find("fuzil_m4").weapon);
             yield return Hand(guest, "fuzil_m4");

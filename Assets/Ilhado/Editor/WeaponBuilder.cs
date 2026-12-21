@@ -551,8 +551,8 @@ namespace Ilhado.EditorTools
         {
             WeaponModel model = WeaponModels.MegaBuster();
             WeaponDefinition weapon = NewGun(WeaponClass.Cannon, FireMode.Semi, null, model, SaveMesh(model.kit, "megabuster"));
-            weapon.hipPosition = new Vector3(0.18f, -0.17f, 0.31f);
-            weapon.adsPosition = new Vector3(0.115f, -0.125f, 0.33f);
+            weapon.hipPosition = new Vector3(0.2f, -0.205f, 0.4f);
+            weapon.adsPosition = new Vector3(0.16f, -0.175f, 0.42f);
             Feed(weapon, 0, 0f, 5f);
             Ballistics(weapon, 20f, 125f, 130f, new Vector3(50f, 120f, 0.7f));
             weapon.projectileGravity = 0f;

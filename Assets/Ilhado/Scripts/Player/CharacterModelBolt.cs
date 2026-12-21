@@ -46,7 +46,7 @@ namespace Ilhado
             Vector3 high = poseChest + poseAim * new Vector3(0.07f, 0.03f, 0.43f);
             poseGrip = Vector3.Lerp(Vector3.Lerp(low, high, cannonRaise), poseChest + new Vector3(0.13f, -0.29f, 0.17f), sprintBlend * (1f - cannonRaise));
             poseRotation = poseAim;
-            poseRightBend = new Vector3(0.55f, -0.85f, -0.3f);
+            poseRightBend = Vector3.Lerp(new Vector3(0.55f, -0.85f, -0.3f), new Vector3(1f, -0.12f, -0.15f), cannonRaise);
             poseLeftBend = new Vector3(-0.5f, -0.8f, 0f);
             poseLeftOnItem = cannonRaise > 0.5f;
             poseLeftItem = new Vector3(-0.03f, -0.085f, 0.02f);

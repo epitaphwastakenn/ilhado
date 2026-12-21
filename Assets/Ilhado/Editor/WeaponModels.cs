@@ -374,6 +374,20 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static void Flame(MeshKit kit, float size, float bottom, float top, Swatch swatch)
+        {
+            var outline = new[] { new Vector2(0f, -0.031f), new Vector2(0.018f, -0.026f), new Vector2(0.027f, -0.01f), new Vector2(0.023f, 0.012f), new Vector2(0.014f, 0.002f), new Vector2(0.009f, 0.022f), new Vector2(-0.004f, 0.038f), new Vector2(-0.007f, 0.018f), new Vector2(-0.017f, 0.006f), new Vector2(-0.02f, 0.016f), new Vector2(-0.027f, -0.009f), new Vector2(-0.018f, -0.026f) };
+            var middle = new Vector2(0f, -0.018f);
+            Vector3 Lift(Vector2 point, float height) => V(middle.x + (point.x - middle.x) * size, height, middle.y + (point.y - middle.y) * size);
+            for (int i = 0; i < outline.Length; i++)
+            {
+                Vector2 a = outline[i];
+                Vector2 b = outline[(i + 1) % outline.Length];
+                kit.TriangleFacing(Lift(middle, top), Lift(a, top), Lift(b, top), Vector3.up, swatch);
+                kit.QuadAround(Lift(a, bottom), Lift(b, bottom), Lift(b, top), Lift(a, top), Lift(middle, bottom), swatch);
+            }
+        }
+
         static void Symbol(MeshKit kit, string id)
         {
             const float y = 0.026f;
@@ -440,11 +454,9 @@ namespace Ilhado.EditorTools
                     for (int i = -1; i <= 1; i += 2) kit.Prism(V(i * 0.026f, 0.02f, 0.004f), 0.006f, 0.004f, 0.016f, 6, Swatch.WaterShallow);
                     break;
                 case "mod_bala_fogo":
-                    kit.Prism(V(0f, 0.021f, -0.014f), 0.017f, 0.017f, 0.012f, 8, Swatch.Gold);
-                    kit.Blob(V(0f, 0.04f, -0.002f), V(0.018f, 0.018f, 0.018f), 1, 0f, 15, Swatch.Ember);
-                    kit.Prism(V(0f, 0.045f, 0.004f), 0.015f, 0f, 0.03f, 6, Swatch.Fire);
-                    kit.Prism(V(0.011f, 0.036f, -0.006f), 0.008f, 0f, 0.022f, 5, Swatch.Fire);
-                    kit.Prism(V(-0.011f, 0.036f, 0.008f), 0.008f, 0f, 0.02f, 5, Swatch.Flash);
+                    Flame(kit, 1f, 0.02f, 0.03f, Swatch.Ember);
+                    Flame(kit, 0.72f, 0.02f, 0.034f, Swatch.Fire);
+                    Flame(kit, 0.42f, 0.02f, 0.038f, Swatch.Gold);
                     break;
                 case "mod_bala_saltitante":
                     kit.Blob(V(0.01f, 0.042f, 0.012f), V(0.013f, 0.013f, 0.013f), 1, 0f, 8, Swatch.ClothPink);

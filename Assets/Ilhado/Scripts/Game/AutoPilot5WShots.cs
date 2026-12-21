@@ -121,6 +121,40 @@ namespace Ilhado
             }
         }
 
+        static IEnumerator PoseTest(AutoPilot pilot, PlayerAgent player)
+        {
+            Vector3 feet = BuildRange(player, 80f);
+            Listen(player);
+            yield return new WaitForSeconds(0.6f);
+            var model = viewModelField.GetValue(player.weapon) as ViewModel;
+            var offsets = new[] { new Vector3(-0.17f, -0.03f, 0.12f), new Vector3(-0.2f, -0.02f, 0.12f), new Vector3(-0.2f, -0.05f, 0.1f), new Vector3(-0.12f, -0.05f, 0.12f), new Vector3(-0.22f, 0f, 0.16f), new Vector3(-0.16f, 0f, 0.16f) };
+            var tilts = new[] { new Vector3(-4f, -14f, 25f), new Vector3(-2f, -22f, 32f), new Vector3(-2f, -30f, 20f), new Vector3(-6f, -24f, 42f), new Vector3(0f, -34f, 34f), new Vector3(4f, -40f, 26f) };
+            foreach (string gun in new[] { "awp", "sniper_50" })
+            {
+                yield return Equip(player, gun);
+                for (int i = 0; i < offsets.Length; i++)
+                {
+                    model.boltOffset = offsets[i];
+                    model.boltTilt = tilts[i];
+                    player.inventory.ServerSetHeldData(5);
+                    yield return new WaitForSeconds(3.6f);
+                    yield return Trigger(player);
+                    int next = 0;
+                    Time.timeScale = 0.15f;
+                    while (next < 3)
+                    {
+                        if (player.weapon.boltProgress01 >= 0.19f + next * 0.135f)
+                        {
+                            Picture($"p_{gun}_{i}_{next}");
+                            next++;
+                        }
+                        yield return null;
+                    }
+                    Time.timeScale = 1f;
+                }
+            }
+        }
+
         static IEnumerator SniperTest(AutoPilot pilot, PlayerAgent player)
         {
             Vector3 feet = BuildRange(player, 420f);

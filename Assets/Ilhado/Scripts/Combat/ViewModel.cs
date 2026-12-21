@@ -316,6 +316,7 @@ namespace Ilhado
             }
             SteadySight(adsEase);
             PoseBolt();
+            GlowCannon();
             PunchArms();
             UpdateVisibility();
         }
@@ -399,7 +400,7 @@ namespace Ilhado
                 case HoldMode.Pistol:
                 case HoldMode.Cannon:
                     position = held != null ? Vector3.Lerp(held.hipPosition, held.adsPosition, adsEase) : itemPosition;
-                    rotation = Vector3.Lerp(hipRotation, Vector3.zero, adsEase);
+                    rotation = mode == HoldMode.Cannon ? Vector3.Lerp(cannonHipEuler, cannonAimEuler, adsEase) : Vector3.Lerp(hipRotation, Vector3.zero, adsEase);
                     return;
                 case HoldMode.Item:
                     position = itemPosition;

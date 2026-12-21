@@ -9,11 +9,11 @@ namespace Ilhado.EditorTools
         const string libraryPath = AssetPaths.root + "/Resources/" + SpecialShotLibrary.resourcePath + ".asset";
         const string prefabs = WeaponVfx.vfxFolder + "/Special";
 
-        static readonly Color sky = new Color(0.45f, 0.85f, 1f, 1f);
-        static readonly Color amber = new Color(1f, 0.85f, 0.35f, 1f);
-        static readonly Color mint = new Color(0.45f, 1f, 0.55f, 1f);
-        static readonly Color flameHot = new Color(1f, 0.74f, 0.28f, 1f);
-        static readonly Color flameDeep = new Color(1f, 0.26f, 0.05f, 1f);
+        static readonly Color sky = new Color(0.1f, 0.55f, 1f, 1f);
+        static readonly Color amber = new Color(1f, 0.62f, 0.08f, 1f);
+        static readonly Color mint = new Color(0.1f, 0.92f, 0.32f, 1f);
+        static readonly Color flameHot = new Color(1f, 0.68f, 0.12f, 1f);
+        static readonly Color flameDeep = new Color(0.96f, 0.2f, 0.02f, 1f);
         static readonly Swatch[] lamps = { Swatch.Electric, Swatch.Neon, Swatch.LichGlow, Swatch.Crystal, Swatch.Flash, Swatch.Fire, Swatch.Gold };
 
         public static void Run()
@@ -38,15 +38,19 @@ namespace Ilhado.EditorTools
             BuildKit.SaveAsset(library, libraryPath);
         }
 
-        static Material Line(string name, Material source, float bright)
+        static Material Blended(string name, Material source, Color color)
         {
             var material = new Material(source) { name = name };
-            material.SetColor("_BaseColor", new Color(bright, bright, bright, 1f));
-            material.SetFloat("_Blend", 2f);
-            material.SetFloat("_DstBlend", (float)BlendMode.One);
-            material.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
             return BuildKit.SaveAsset(material, WeaponFxMaterials.folder + "/" + name + ".mat");
         }
+
+        static Material Soft() => Blended("SpecialSoft", WeaponFxMaterials.Glow(), new Color(1.15f, 1.15f, 1.15f, 1f));
+
+        static Material Solid() => Blended("SpecialSolid", WeaponFxMaterials.Additive(), new Color(1.1f, 1.1f, 1.1f, 1f));
 
         static LineRenderer LineOn(Transform parent, string name, Material material)
         {
@@ -70,8 +74,8 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject("ElectricArc");
             var arc = root.AddComponent<ElectricArc>();
-            arc.glow = LineOn(root.transform, "Glow", Line("ArcGlow", WeaponFxMaterials.TracerGlow(), 1.5f));
-            arc.core = LineOn(root.transform, "Core", Line("ArcCore", WeaponFxMaterials.TracerCore(), 3.2f));
+            arc.glow = LineOn(root.transform, "Glow", WeaponFxMaterials.TracerGlow());
+            arc.core = LineOn(root.transform, "Core", WeaponFxMaterials.TracerCore());
             arc.twig = LineOn(root.transform, "Twig", arc.core.sharedMaterial);
             return BuildKit.SavePrefab(root, prefabs + "/ElectricArc.prefab").GetComponent<ElectricArc>();
         }
@@ -96,12 +100,12 @@ namespace Ilhado.EditorTools
             return system;
         }
 
-        static Color Pale(Color color) => Color.Lerp(color, Color.white, 0.6f);
+        static Color Pale(Color color) => Color.Lerp(color, Color.white, 0.45f);
 
         static GameObject ElectricHit()
         {
-            Material add = WeaponFxMaterials.Additive();
-            Material glow = WeaponFxMaterials.Glow();
+            Material add = Solid();
+            Material glow = Soft();
             GameObject root = Root("ElectricHit", 0.6f, 0);
             Tint(WeaponVfx.Burst(root.transform, add, new WeaponBurst { name = "Sparks", material = add, count = 16, lifetime = new Vector2(0.12f, 0.34f), speed = new Vector2(2.5f, 7f), size = new Vector2(0.01f, 0.018f), gravity = 1.4f, shapeRadius = 0.05f, stretch = true, lengthScale = 2.8f, velocityScale = 0.03f, fadeOut = true, maxSize = 0.09f }), sky, Pale(sky));
             Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Pop", material = glow, count = 2, lifetime = new Vector2(0.05f, 0.09f), speed = Vector2.zero, size = new Vector2(0.35f, 0.55f), shapeRadius = 0.02f, fadeOut = true, maxSize = 0.3f }), sky, Pale(sky));
@@ -133,10 +137,11 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject("SparkTrail");
             var trail = root.AddComponent<ShotTrail>();
-            ParticleSystem streaks = Tint(Emitter(root.transform, new WeaponBurst { name = "Streaks", material = WeaponFxMaterials.Additive(), lifetime = new Vector2(0.08f, 0.22f), size = new Vector2(0.012f, 0.022f), gravity = 0.4f, stretch = true, lengthScale = 5f, velocityScale = 0.05f }, 500, 0f), sky, Color.white);
-            ParticleSystem motes = Tint(Emitter(root.transform, new WeaponBurst { name = "Motes", material = WeaponFxMaterials.Glow(), lifetime = new Vector2(0.12f, 0.3f), size = new Vector2(0.03f, 0.07f) }, 400, 0.2f), sky, Pale(sky));
+            ParticleSystem streaks = Tint(Emitter(root.transform, new WeaponBurst { name = "Streaks", material = Solid(), lifetime = new Vector2(0.08f, 0.22f), size = new Vector2(0.018f, 0.032f), gravity = 0.4f, stretch = true, lengthScale = 5f, velocityScale = 0.05f }, 500, 0f), sky, Color.white);
+            ParticleSystem motes = Tint(Emitter(root.transform, new WeaponBurst { name = "Motes", material = Soft(), lifetime = new Vector2(0.12f, 0.3f), size = new Vector2(0.06f, 0.13f) }, 700, 0.2f), sky, Pale(sky));
             trail.systems = new[] { streaks, motes };
-            trail.density = new[] { 1.5f, 0.8f };
+            trail.density = new[] { 3.2f, 1.8f };
+            trail.maxPerSegment = 60;
             trail.speed = new Vector2(0.4f, 2.6f);
             trail.spread = 0.05f;
             return BuildKit.SavePrefab(root, prefabs + "/SparkTrail.prefab").GetComponent<ShotTrail>();
@@ -147,10 +152,11 @@ namespace Ilhado.EditorTools
             GameObject root = BuildKit.NewObject("EmberTrail");
             var trail = root.AddComponent<ShotTrail>();
             ParticleSystem smoke = Tint(Emitter(root.transform, new WeaponBurst { name = "Haze", material = WeaponFxMaterials.Smoke(), lifetime = new Vector2(0.35f, 0.7f), size = new Vector2(0.08f, 0.16f), gravity = -0.05f }, 260, 1.9f), new Color(0.2f, 0.17f, 0.16f, 0.22f), new Color(0.3f, 0.26f, 0.24f, 0.12f));
-            ParticleSystem flames = Tint(Emitter(root.transform, new WeaponBurst { name = "Flames", material = WeaponFxMaterials.Glow(), lifetime = new Vector2(0.1f, 0.26f), size = new Vector2(0.06f, 0.13f), gravity = -0.12f }, 500, 0.1f), flameHot, flameDeep);
-            ParticleSystem embers = Tint(Emitter(root.transform, new WeaponBurst { name = "Cinders", material = WeaponFxMaterials.Additive(), lifetime = new Vector2(0.3f, 0.75f), size = new Vector2(0.01f, 0.02f), gravity = 0.25f }, 500, 0f), flameHot, flameDeep);
+            ParticleSystem flames = Tint(Emitter(root.transform, new WeaponBurst { name = "Flames", material = Soft(), lifetime = new Vector2(0.12f, 0.36f), size = new Vector2(0.09f, 0.19f), gravity = -0.16f }, 900, 0.1f), flameHot, flameDeep);
+            ParticleSystem embers = Tint(Emitter(root.transform, new WeaponBurst { name = "Cinders", material = Solid(), lifetime = new Vector2(0.3f, 0.8f), size = new Vector2(0.016f, 0.032f), gravity = 0.25f }, 900, 0f), flameHot, flameDeep);
             trail.systems = new[] { smoke, flames, embers };
-            trail.density = new[] { 0.5f, 1.7f, 0.8f };
+            trail.density = new[] { 0.7f, 4.5f, 2f };
+            trail.maxPerSegment = 70;
             trail.speed = new Vector2(0.05f, 0.6f);
             trail.spread = 0.035f;
             return BuildKit.SavePrefab(root, prefabs + "/EmberTrail.prefab").GetComponent<ShotTrail>();
@@ -158,12 +164,12 @@ namespace Ilhado.EditorTools
 
         static GameObject FireHit(Material particle)
         {
-            Material add = WeaponFxMaterials.Additive();
-            Material glow = WeaponFxMaterials.Glow();
+            Material add = Solid();
+            Material glow = Soft();
             Material smoke = WeaponFxMaterials.Smoke();
             GameObject root = Root("FireHit", 1.2f, 0);
             WeaponVfx.Burst(root.transform, particle, new WeaponBurst { name = "Smoke", material = smoke, haze = true, hazeAlpha = 0.4f, count = 3, lifetime = new Vector2(0.5f, 1f), speed = new Vector2(0.3f, 0.9f), size = new Vector2(0.18f, 0.3f), colorA = Swatch.Soot, colorB = Swatch.Smoke, gravity = -0.12f, shape = ParticleSystemShapeType.Cone, shapeAngle = 30f, shapeRadius = 0.04f, grow = 2.2f, spin = true, maxSize = 0.3f });
-            Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Flames", material = glow, count = 9, lifetime = new Vector2(0.16f, 0.42f), speed = new Vector2(0.5f, 2f), size = new Vector2(0.14f, 0.28f), gravity = -0.3f, shape = ParticleSystemShapeType.Cone, shapeAngle = 38f, shapeRadius = 0.05f, fadeOut = true, spin = true, maxSize = 0.3f }), flameHot, flameDeep);
+            Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Flames", material = glow, count = 16, lifetime = new Vector2(0.18f, 0.5f), speed = new Vector2(0.5f, 2.4f), size = new Vector2(0.18f, 0.4f), gravity = -0.3f, shape = ParticleSystemShapeType.Cone, shapeAngle = 38f, shapeRadius = 0.05f, fadeOut = true, spin = true, maxSize = 0.3f }), flameHot, flameDeep);
             Tint(WeaponVfx.Burst(root.transform, add, new WeaponBurst { name = "Embers", material = add, count = 14, lifetime = new Vector2(0.3f, 0.85f), speed = new Vector2(1.5f, 4.5f), size = new Vector2(0.01f, 0.02f), gravity = 0.9f, shape = ParticleSystemShapeType.Cone, shapeAngle = 55f, shapeRadius = 0.03f, stretch = true, lengthScale = 2f, velocityScale = 0.02f, fadeOut = true, maxSize = 0.08f }), flameHot, flameDeep);
             WeaponVfx.FlashLight(root.transform, 5f, 3f, new Color(1f, 0.5f, 0.18f, 1f), 0.22f);
             return Save(root);
@@ -171,11 +177,7 @@ namespace Ilhado.EditorTools
 
         static Material CoreMaterial(string name, Color color)
         {
-            Color bright = Color.Lerp(color, Color.white, 0.45f) * 2.4f;
-            bright.a = 1f;
-            var material = new Material(WeaponFxMaterials.Additive()) { name = name };
-            material.SetColor("_BaseColor", bright);
-            return BuildKit.SaveAsset(material, WeaponFxMaterials.folder + "/" + name + ".mat");
+            return Blended(name, WeaponFxMaterials.Additive(), Color.Lerp(color, Color.white, 0.62f));
         }
 
         static Mesh CoreMesh()
@@ -193,8 +195,8 @@ namespace Ilhado.EditorTools
             GameObject core = BuildKit.NewObject("Core", bolt.core);
             BuildKit.AddMesh(core, CoreMesh(), CoreMaterial(name + "Core", color), false);
             core.transform.localScale = new Vector3(radius, radius, radius * 1.7f);
-            Material glow = WeaponFxMaterials.Glow();
-            Material add = WeaponFxMaterials.Additive();
+            Material glow = Soft();
+            Material add = Solid();
             ParticleSystem halo = Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Halo", material = glow, loop = true, rate = 24f, local = true, lifetime = new Vector2(0.1f, 0.14f), speed = Vector2.zero, size = new Vector2(radius * 4.6f, radius * 5.6f), shapeRadius = 0.001f, spin = true, maxSize = 0.6f }), color, Color.Lerp(color, Color.white, 0.25f));
             ParticleSystem drops = Tint(WeaponVfx.Burst(root.transform, add, new WeaponBurst { name = "Wake", material = add, loop = true, rate = 60f + radius * 500f, lifetime = new Vector2(0.12f, 0.34f), speed = new Vector2(0.3f, 1.6f), size = new Vector2(radius * 0.14f, radius * 0.32f), shapeRadius = radius * 0.8f, fadeOut = true, spin = true, maxSize = 0.12f }), color, Color.white);
             bolt.systems = new[] { halo, drops };
@@ -204,7 +206,7 @@ namespace Ilhado.EditorTools
                 main.playOnAwake = false;
             }
             var trail = BuildKit.NewObject("Trail", root.transform).AddComponent<TrailRenderer>();
-            trail.sharedMaterial = Line("ArcGlow", WeaponFxMaterials.TracerGlow(), 1.5f);
+            trail.sharedMaterial = WeaponFxMaterials.TracerGlow();
             trail.time = trailTime;
             trail.minVertexDistance = 0.12f;
             trail.widthMultiplier = radius * 2.6f;
@@ -233,8 +235,8 @@ namespace Ilhado.EditorTools
 
         static GameObject PlasmaHit(string name, Color color, float scale, int drops)
         {
-            Material add = WeaponFxMaterials.Additive();
-            Material glow = WeaponFxMaterials.Glow();
+            Material add = Solid();
+            Material glow = Soft();
             GameObject root = Root(name, 0.9f, 0);
             Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Pop", material = glow, count = 2, lifetime = new Vector2(0.08f, 0.14f), speed = Vector2.zero, size = new Vector2(0.7f, 0.9f) * scale, shapeRadius = 0.01f, fadeOut = true, maxSize = 0.5f }), color, Pale(color));
             Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Ring", material = glow, count = drops * 2, lifetime = new Vector2(0.14f, 0.24f), speed = new Vector2(3.2f, 4f) * scale, size = new Vector2(0.08f, 0.13f) * scale, shape = ParticleSystemShapeType.Circle, shapeRadius = 0.04f, fadeOut = true, maxSize = 0.2f }), color, Pale(color));
@@ -250,8 +252,8 @@ namespace Ilhado.EditorTools
         {
             int layer = view ? Layers.viewModel : 0;
             float s = scale * (view ? 1f : 4f);
-            Material add = WeaponFxMaterials.Additive();
-            Material glow = WeaponFxMaterials.Glow();
+            Material add = Solid();
+            Material glow = Soft();
             GameObject root = Root(name, 0.5f, layer);
             Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Core", layer = layer, material = glow, count = 1, lifetime = new Vector2(0.06f, 0.07f), speed = Vector2.zero, size = new Vector2(0.11f, 0.13f) * s, local = true, shapeRadius = 0.0005f, fadeOut = true, maxSize = 0.6f }), color, Pale(color));
             Tint(WeaponVfx.Burst(root.transform, glow, new WeaponBurst { name = "Ring", layer = layer, material = glow, count = 16, lifetime = new Vector2(0.08f, 0.12f), speed = new Vector2(0.75f, 0.9f) * s, size = new Vector2(0.018f, 0.026f) * s, local = true, shape = ParticleSystemShapeType.Circle, shapeRadius = 0.03f * s, fadeOut = true, maxSize = 0.3f }), color, Pale(color));
@@ -264,18 +266,18 @@ namespace Ilhado.EditorTools
         {
             int layer = view ? Layers.viewModel : 0;
             float s = view ? 1f : 1.25f;
-            Material glow = WeaponFxMaterials.Glow();
-            Material add = WeaponFxMaterials.Additive();
+            Material glow = Soft();
+            Material add = Solid();
             GameObject root = BuildKit.NewObject(name, null, layer);
             var charge = root.AddComponent<ChargeGlow>();
-            charge.ballSize = 0.05f * s;
+            charge.ballSize = view ? 0.085f : 0.07f;
             GameObject ball = BuildKit.NewObject("Ball", root.transform, layer);
             charge.ballRenderer = BuildKit.AddMesh(ball, CoreMesh(), CoreMaterial("ChargeCore", sky), false);
             charge.ball = ball.transform;
-            ParticleSystem halo = WeaponVfx.Burst(ball.transform, glow, new WeaponBurst { name = "Halo", layer = layer, material = glow, loop = true, rate = 26f, local = true, lifetime = new Vector2(0.1f, 0.14f), speed = Vector2.zero, size = new Vector2(4.4f, 5.6f), shapeRadius = 0.001f, spin = true, maxSize = 0.5f });
+            ParticleSystem halo = WeaponVfx.Burst(ball.transform, glow, new WeaponBurst { name = "Halo", layer = layer, material = glow, loop = true, rate = 26f, local = true, lifetime = new Vector2(0.1f, 0.14f), speed = Vector2.zero, size = new Vector2(3.4f, 4.1f), shapeRadius = 0.001f, spin = true, maxSize = 0.5f });
             ParticleSystem.MainModule haloMain = halo.main;
             haloMain.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            haloMain.startColor = new Color(1f, 1f, 1f, 0.55f);
+            haloMain.startColor = new Color(1f, 1f, 1f, 0.5f);
             charge.haloRenderer = halo.GetComponent<ParticleSystemRenderer>();
             charge.inflow = WeaponVfx.Burst(root.transform, add, new WeaponBurst { name = "Inflow", layer = layer, material = add, loop = true, rate = 40f, local = true, lifetime = new Vector2(0.2f, 0.32f), speed = new Vector2(-0.62f, -0.42f) * s, size = new Vector2(0.005f, 0.009f) * s, shapeRadius = 0.16f * s, stretch = true, lengthScale = 3f, velocityScale = 0.05f, maxSize = 0.2f });
             ParticleSystem.ShapeModule shell = charge.inflow.shape;
@@ -303,7 +305,7 @@ namespace Ilhado.EditorTools
             int layer = view ? Layers.viewModel : 0;
             float s = view ? 1f : 3.2f;
             Material smoke = WeaponFxMaterials.Smoke();
-            Material add = WeaponFxMaterials.Additive();
+            Material add = Solid();
             GameObject root = Root(name, 1.7f, layer);
             ParticleSystem steam = WeaponVfx.Burst(root.transform, smoke, new WeaponBurst { name = "Smoke", layer = layer, material = smoke, haze = true, hazeAlpha = 0.45f, count = 16, lifetime = new Vector2(0.5f, 1.1f), speed = new Vector2(0.15f, 0.55f) * s, size = new Vector2(0.03f, 0.055f) * s, colorA = Swatch.White, colorB = Swatch.Smoke, gravity = -0.05f, shape = ParticleSystemShapeType.Cone, shapeAngle = 50f, shapeRadius = 0.02f * s, shapeRotation = new Vector3(-60f, 0f, 0f), grow = 2.6f, spin = true, maxSize = 0.4f });
             ParticleSystem.MainModule main = steam.main;
@@ -336,7 +338,7 @@ namespace Ilhado.EditorTools
             Object.DestroyImmediate(map);
             var material = new Material(BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial)) { name = "Megabuster" };
             material.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
-            material.SetColor("_EmissionColor", new Color(1.8f, 1.8f, 1.8f, 1f));
+            material.SetColor("_EmissionColor", new Color(0.7f, 0.7f, 0.7f, 1f));
             return BuildKit.SaveAsset(material, WeaponFxMaterials.folder + "/Megabuster.mat");
         }
     }

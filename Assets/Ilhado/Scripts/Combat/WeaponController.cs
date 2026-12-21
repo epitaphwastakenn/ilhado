@@ -787,7 +787,8 @@ namespace Ilhado
             Transform hold = model != null ? model.holdPoint : null;
             if (shell == null || hold == null || heldItem == null) return;
             Quaternion gun = WorldMuzzleRotation(direction);
-            Vector3 port = hold.TransformPoint(heldItem.holdOffset + Quaternion.Euler(heldItem.holdEuler) * (weapon.muzzleLocal * 0.42f));
+            Vector3 breech = weapon.fireMode == FireMode.Bolt ? new Vector3(0.03f, weapon.muzzleLocal.y + 0.01f, 0.04f) : weapon.muzzleLocal * 0.42f;
+            Vector3 port = hold.TransformPoint(heldItem.holdOffset + Quaternion.Euler(heldItem.holdEuler) * breech);
             Vfx.Spawn(shell, port, gun, hull ? 1f : ShotFx.ShellScale(weapon));
             ShellSound(hull, transform.position + gun * Vector3.right * 0.7f);
         }

@@ -12,7 +12,7 @@ namespace Ilhado
         public Renderer haloRenderer;
         public Light glow;
         public AudioSource hum;
-        public Color[] colors = { new Color(1f, 0.85f, 0.35f, 1f), new Color(0.45f, 1f, 0.55f, 1f), new Color(0.5f, 0.92f, 1f, 1f) };
+        public Color[] colors = { new Color(1f, 0.62f, 0.08f, 1f), new Color(0.1f, 0.92f, 0.32f, 1f), new Color(0.1f, 0.55f, 1f, 1f) };
         public float ballSize = 0.05f;
         public float lightIntensity = 2.4f;
         public float inflowRate = 46f;
@@ -58,9 +58,9 @@ namespace Ilhado
         void Recolor(Color color)
         {
             if (block == null) block = new MaterialPropertyBlock();
-            block.SetColor(baseColorId, color * 2.6f);
+            block.SetColor(baseColorId, color);
             haloRenderer.SetPropertyBlock(block);
-            block.SetColor(baseColorId, Color.Lerp(color, Color.white, 0.55f) * 2.2f);
+            block.SetColor(baseColorId, Color.Lerp(color, Color.white, 0.6f));
             ballRenderer.SetPropertyBlock(block);
             glow.color = color;
             Paint(inflow, color);

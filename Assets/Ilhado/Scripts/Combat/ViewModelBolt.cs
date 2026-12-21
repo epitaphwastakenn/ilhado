@@ -13,7 +13,14 @@ namespace Ilhado
         public Vector3 boltHand = new Vector3(0.012f, -0.012f, -0.014f);
         public Vector3 boltHandEuler = new Vector3(6f, -12f, 38f);
 
+        public Vector3 cannonHipEuler = new Vector3(-2f, -8f, 0f);
+        public Vector3 cannonAimEuler = new Vector3(-1.5f, -6f, 0f);
         public Vector3 cannonArmEuler = new Vector3(-14.7f, 9.1f, 0f);
+
+        static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
+
+        MaterialPropertyBlock glowBlock;
+        bool glowing;
 
         bool holdsGun => mode == HoldMode.Gun || mode == HoldMode.Pistol || mode == HoldMode.Cannon;
 
@@ -24,6 +31,23 @@ namespace Ilhado
             var tip = new Vector3(0f, -held.adsPosition.y, held.muzzleLocal.z);
             Vector3 seen = transform.localPosition + transform.localRotation * tip;
             transform.localPosition -= new Vector3(seen.x, seen.y, 0f) * (adsEase * adsEase);
+        }
+
+        void GlowCannon()
+        {
+            if (weaponRenderer == null) return;
+            if (mode != HoldMode.Cannon)
+            {
+                if (glowBlock != null && glowing) weaponRenderer.SetPropertyBlock(null);
+                glowing = false;
+                return;
+            }
+            if (glowBlock == null) glowBlock = new MaterialPropertyBlock();
+            glowing = true;
+            float charge = weapon.charge01;
+            float beat = 1f + 0.25f * charge * Mathf.Sin(Time.time * (14f + 26f * charge));
+            glowBlock.SetColor(emissionId, Color.white * ((0.7f + 1.5f * charge) * beat * (1f - 0.7f * weapon.vent01)));
+            weaponRenderer.SetPropertyBlock(glowBlock);
         }
 
         void ChargePose(out Vector3 position, out Vector3 rotation)

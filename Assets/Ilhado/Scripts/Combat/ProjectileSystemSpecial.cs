@@ -34,7 +34,7 @@ namespace Ilhado
         public float burnSeconds = 4f;
         public float foliageFireRadius = 0.7f;
         public float foliageFireInterval = 0.8f;
-        public Color arcColor = new Color(0.45f, 0.85f, 1f, 1f);
+        public Color arcColor = new Color(0.12f, 0.58f, 1f, 1f);
 
         readonly List<Discharge> discharges = new List<Discharge>(16);
         readonly List<Strike> strikes = new List<Strike>(16);
