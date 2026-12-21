@@ -410,9 +410,9 @@ namespace Ilhado
             for (int i = 0; i < 11; i++)
             {
                 Vector3 point = Skin(0f, 1f - i / 10f);
-                arch[i] = new Vector2(point.x * 0.98f, point.y - 0.03f);
+                arch[i] = new Vector2(point.x * 0.98f, point.y - 0.04f);
             }
-            f.Shape(V(0f, 0f, 1.27f), Quaternion.identity, 0.04f, 0f, dark, arch);
+            f.Shape(V(0f, 0f, 1.262f), Quaternion.identity, 0.04f, 0f, dark, arch);
             f.Shape(V(0f, 0f, -3.0f), Quaternion.identity, 0.03f, 0f, Swatch.Black, arch);
             for (int side = -1; side <= 1; side += 2)
             {
@@ -601,7 +601,7 @@ namespace Ilhado
                         for (int i = 0; i < 16; i++)
                         {
                             Quaternion spin = PoiShapes.Pitch(i * 22.5f);
-                            for (int half = -1; half <= 1; half += 2) f.Box(V(side * 0.85f + half * 0.1f, 0.72f, -0.75f) + spin * V(0f, 0.722f, half * 0.03f), spin * PoiShapes.Yaw(half * 24f), V(0.2f, 0.06f, 0.075f), Swatch.ClothBlack);
+                            for (int half = -1; half <= 1; half += 2) b.Faces(f.At(V(side * 0.85f + half * 0.1f, 0.72f, -0.75f) + spin * V(0f, 0.722f, half * 0.03f)), r * spin * PoiShapes.Yaw(half * 24f), V(0.2f, 0.06f, 0.075f), Swatch.ClothBlack, PoiBuild.faceAll & ~PoiBuild.faceBottom);
                         }
                     }
                     using (f.Sub(V(side * 0.85f, 1.3f, -0.75f)).Piece(paint))
@@ -695,7 +695,7 @@ namespace Ilhado
                         f.Lathe(V(side * 0.75f, top + 0.02f, -0.1f), 6, stackalloc Spin[] { new Spin(0.02f, 0f, Swatch.MetalDark), new Spin(0.018f, 0.06f, Swatch.MetalLight), new Spin(0f, 0.065f, Swatch.MetalLight) });
                     }
                     f.Upright("corda", V(0f, 0.26f, 1.12f), seed % 360, 0.9f, PoiGoods.hideUnder);
-                    PoiProps.Bucket(f, V(0.24f, 0.19f, -0.05f), 0.9f);
+                    PoiProps.Bucket(f, V(0.24f, 0.25f, -0.05f), 0.9f);
                 }
                 b.CollideRotated(o + r * new Vector3(0f, top * 0.5f, 0.1f), r, new Vector3(1.4f, top, 3.3f));
             }
@@ -769,20 +769,21 @@ namespace Ilhado
                     }
                 }
             }
-            for (int i = 0; i < stations - 2; i++)
+            const float bilge = 0.25f;
+            for (int i = 0; i < stations - 1; i++)
             {
                 float t0 = i / (float)stations;
                 float t1 = (i + 1f) / stations;
-                float w0 = HullPoint(t0, 0.3f, 0.05f).x;
-                float w1 = HullPoint(t1, 0.3f, 0.05f).x;
-                float y0 = HullPoint(t0, 0.3f, 0.05f).y;
-                float y1 = HullPoint(t1, 0.3f, 0.05f).y;
+                float w0 = HullPoint(t0, 0.36f, 0.04f).x;
+                float w1 = HullPoint(t1, 0.36f, 0.04f).x;
+                float y0 = Mathf.Max(bilge, HullPoint(t0, 0.3f, 0.05f).y);
+                float y1 = Mathf.Max(bilge, HullPoint(t1, 0.3f, 0.05f).y);
                 float z0 = Mathf.Lerp(-1.55f, 1.95f, t0);
                 float z1 = Mathf.Lerp(-1.55f, 1.95f, t1);
                 for (int k = 0; k < 4; k++)
                 {
                     float u0 = k * 0.5f - 1f;
-                    float u1 = u0 + 0.48f;
+                    float u1 = u0 + 0.5f;
                     kit.QuadFacing(f.At(V(w0 * u0, y0, z0)), f.At(V(w0 * u1, y0, z0)), f.At(V(w1 * u1, y1, z1)), f.At(V(w1 * u0, y1, z1)), f.rotation * Vector3.up, (k & 1) == 0 ? Swatch.PlankDark : Swatch.WoodLight);
                 }
             }

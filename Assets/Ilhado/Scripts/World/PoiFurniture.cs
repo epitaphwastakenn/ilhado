@@ -241,7 +241,7 @@ namespace Ilhado
                     using (f.Fine())
                     {
                         Book(f, V(-0.3f, 0.84f, -0.06f), 14f, V(0.24f, 0.035f, 0.17f), cover);
-                        Book(f, V(-0.29f, 0.875f, -0.055f), -8f, V(0.21f, 0.03f, 0.15f), PoiTones.Light(cover));
+                        Book(f, V(-0.29f, 0.881f, -0.055f), -8f, V(0.21f, 0.03f, 0.15f), PoiTones.Light(cover));
                         if (f.Fits(V(-0.33f, 0.99f, 0.13f), 0.07f)) PhotoFrame(f, V(-0.33f, 0.84f, 0.13f), 24f, seed);
                     }
                 }
@@ -288,9 +288,9 @@ namespace Ilhado
             Quaternion turn = PoiShapes.Yaw(yaw);
             using (f.Sub(foot, turn).Piece(cover))
             {
-                f.Box(foot + V(0f, size.y * 0.5f, 0f), turn, V(size.x * 0.96f, size.y * 0.7f, size.z * 0.94f), Swatch.Paper);
-                f.Box(foot + V(0f, size.y * 0.075f, 0f), turn, V(size.x, size.y * 0.15f, size.z), cover);
-                f.Box(foot + V(0f, size.y * 0.925f, 0f), turn, V(size.x, size.y * 0.15f, size.z), cover);
+                f.Box(foot + V(0f, size.y * 0.52f, 0f), turn, V(size.x * 0.96f, size.y * 0.7f, size.z * 0.94f), Swatch.Paper);
+                f.Box(foot + V(0f, size.y * 0.13f, 0f), turn, V(size.x, size.y * 0.2f, size.z), cover);
+                f.Box(foot + V(0f, size.y * 0.9f, 0f), turn, V(size.x, size.y * 0.2f, size.z), cover);
                 f.Box(foot + turn * V(-size.x * 0.5f, size.y * 0.5f, 0f), turn, V(0.012f, size.y + 0.004f, size.z + 0.004f), PoiTones.Dark(cover));
                 f.Card(foot + turn * V(size.x * 0.05f, size.y + 0.004f, 0f), turn * PoiShapes.toBack, size.x * 0.5f, size.z * 0.3f, PoiTones.Light(cover));
             }

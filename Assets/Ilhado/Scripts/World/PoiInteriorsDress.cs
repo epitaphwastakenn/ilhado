@@ -197,7 +197,7 @@ namespace Ilhado
             for (int i = 0; i < openings.Count; i++)
             {
                 Opening opening = openings[i];
-                if (opening.side != side || opening.top + 0.12f < bottom || opening.bottom - 0.12f > top) continue;
+                if (opening.side != side || opening.top + 0.24f < bottom || opening.bottom - 0.24f > top) continue;
                 Cut(opening.from - 0.17f, opening.to + 0.17f);
             }
             for (int i = 0; i < l.placed.Count; i++)
@@ -207,6 +207,12 @@ namespace Ilhado
                 float away = side == 0 ? room.z1 - p.z1 : side == 1 ? p.z0 - room.z0 : side == 2 ? p.x0 - room.x0 : room.x1 - p.x1;
                 if (away > reach) continue;
                 Cut((side <= 1 ? p.x0 : p.z0) - 0.03f, (side <= 1 ? p.x1 : p.z1) + 0.03f);
+            }
+            for (int i = 0; i < l.swings.Count && bottom > 0.3f && bottom < 2.2f; i++)
+            {
+                Rect p = l.swings[i];
+                float away = side == 0 ? room.z1 - p.z1 : side == 1 ? p.z0 - room.z0 : side == 2 ? p.x0 - room.x0 : room.x1 - p.x1;
+                if (away < 0.24f) Cut((side <= 1 ? p.x0 : p.z0) - 0.03f, (side <= 1 ? p.x1 : p.z1) + 0.03f);
             }
             for (int i = 0; i < taken.Count; i++)
             {
@@ -295,7 +301,7 @@ namespace Ilhado
                 Rect p = l.placed[i];
                 float away = side == 0 ? room.z1 - p.z1 : side == 1 ? p.z0 - room.z0 : side == 2 ? p.x0 - room.x0 : room.x1 - p.x1;
                 if (away > 0.2f) continue;
-                if ((side <= 1 ? p.x1 : p.z1) > from && (side <= 1 ? p.x0 : p.z0) < to) return false;
+                if ((side <= 1 ? p.x1 : p.z1) > from - 0.04f && (side <= 1 ? p.x0 : p.z0) < to + 0.04f) return false;
             }
             for (int i = 0; i < openings.Count; i++)
             {

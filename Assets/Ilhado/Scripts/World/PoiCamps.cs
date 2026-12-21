@@ -328,7 +328,7 @@ namespace Ilhado
                 {
                     if (!RingSpot(b, 4f, 13f, 1.4f, out Vector3 mound)) continue;
                     b.Skip(2);
-                    using (b.Group("Toca", PartRole.Embedded)) PoiRelics.Burrow(new ItemFrame(b, mound, 0f), dirt, PoiGoods.Seed(b, mound));
+                    using (b.Group("Toca", PartRole.Embedded)) PoiRelics.Burrow(new ItemFrame(b, mound, Mathf.Atan2(-mound.x, -mound.z) * Mathf.Rad2Deg - 45f), dirt, PoiGoods.Seed(b, mound));
                     b.Obstacle(mound, 1.1f);
                 }
                 return;

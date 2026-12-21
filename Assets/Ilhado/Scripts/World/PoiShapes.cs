@@ -110,7 +110,14 @@ namespace Ilhado
             }
         }
 
-        public static void Loft(this ItemFrame f, Vector3 center, Quaternion turn, Swatch low, Swatch high, int caps, ReadOnlySpan<Hoop> hoops)
+        public static void Loft(
+            this ItemFrame f,
+            Vector3 center,
+            Quaternion turn,
+            Swatch low,
+            Swatch high,
+            int caps,
+            ReadOnlySpan<Hoop> hoops)
         {
             MeshKit kit = f.b.kit;
             int start = kit.triangleCount;
@@ -179,7 +186,14 @@ namespace Ilhado
 
         public static void Stand(this ItemFrame f, Vector3 foot, Vector3 size, float cut, Swatch swatch) => Stand(f, foot, Quaternion.identity, size, cut, swatch, PoiTones.Light(swatch));
 
-        public static void Stand(this ItemFrame f, Vector3 foot, Quaternion turn, Vector3 size, float cut, Swatch swatch, Swatch light)
+        public static void Stand(
+            this ItemFrame f,
+            Vector3 foot,
+            Quaternion turn,
+            Vector3 size,
+            float cut,
+            Swatch swatch,
+            Swatch light)
         {
             float x = size.x * 0.5f;
             float z = size.z * 0.5f;
@@ -256,13 +270,7 @@ namespace Ilhado
 
         public static void Lathe(this ItemFrame f, Vector3 foot, Quaternion turn, int sides, ReadOnlySpan<Spin> profile) => Lathe(f, foot, turn, sides, 0f, profile);
 
-        public static void Lathe(
-            this ItemFrame f,
-            Vector3 foot,
-            Quaternion turn,
-            int sides,
-            float twist,
-            ReadOnlySpan<Spin> profile)
+        public static void Lathe(this ItemFrame f, Vector3 foot, Quaternion turn, int sides, float twist, ReadOnlySpan<Spin> profile)
         {
             MeshKit kit = f.b.kit;
             int start = kit.triangleCount;
@@ -532,7 +540,14 @@ namespace Ilhado
             f.b.NoteRange(start, up.y > 0.999f ? PartShape.Prism : PartShape.Box, origin + up * ((low + high) * 0.5f), up.y > 0.999f ? Quaternion.identity : rotation, new Vector3(reach, Mathf.Abs(high - low) * 0.5f, reach), main);
         }
 
-        public static void Drum(this ItemFrame f, Vector3 foot, float radius, float height, int sides, float cut, Swatch swatch) => Drum(f, foot, Quaternion.identity, radius, height, sides, cut, swatch, PoiTones.Light(swatch));
+        public static void Drum(
+            this ItemFrame f,
+            Vector3 foot,
+            float radius,
+            float height,
+            int sides,
+            float cut,
+            Swatch swatch) => Drum(f, foot, Quaternion.identity, radius, height, sides, cut, swatch, PoiTones.Light(swatch));
 
         public static void Drum(
             this ItemFrame f,
@@ -641,7 +656,14 @@ namespace Ilhado
             });
         }
 
-        public static void Bar(this ItemFrame f, Vector3 from, Vector3 to, float width, float height, float cut, Swatch swatch)
+        public static void Bar(
+            this ItemFrame f,
+            Vector3 from,
+            Vector3 to,
+            float width,
+            float height,
+            float cut,
+            Swatch swatch)
         {
             Vector3 delta = to - from;
             float length = delta.magnitude;
@@ -699,7 +721,14 @@ namespace Ilhado
             if (f.b.noting) f.b.NoteRange(start, PartShape.Blob, f.At(center), Quaternion.identity, radii * (1f + jitter), body);
         }
 
-        public static void Panel(this ItemFrame f, Vector3 center, Vector3 size, float rail, float sink, Swatch frame, Swatch field) => Panel(f, center, Quaternion.identity, size, rail, sink, frame, field);
+        public static void Panel(
+            this ItemFrame f,
+            Vector3 center,
+            Vector3 size,
+            float rail,
+            float sink,
+            Swatch frame,
+            Swatch field) => Panel(f, center, Quaternion.identity, size, rail, sink, frame, field);
 
         public static void Panel(
             this ItemFrame f,
@@ -738,7 +767,15 @@ namespace Ilhado
             if (f.b.noting) f.b.NoteRange(start, PartShape.Box, origin, rotation, size * 0.5f, frame);
         }
 
-        static void Quad4(Vector3 origin, Vector3 right, Vector3 up, Vector3 front, float x, float y, float z, Vector3[] ring)
+        static void Quad4(
+            Vector3 origin,
+            Vector3 right,
+            Vector3 up,
+            Vector3 front,
+            float x,
+            float y,
+            float z,
+            Vector3[] ring)
         {
             Vector3 center = origin + front * z;
             ring[0] = center + right * x - up * y;
@@ -758,7 +795,14 @@ namespace Ilhado
             Swap();
         }
 
-        public static void Shape(this ItemFrame f, Vector3 center, Quaternion turn, float depth, float cut, Swatch swatch, ReadOnlySpan<Vector2> outline) => Shape(f, center, turn, depth, cut, swatch, PoiTones.Light(swatch), swatch, outline);
+        public static void Shape(
+            this ItemFrame f,
+            Vector3 center,
+            Quaternion turn,
+            float depth,
+            float cut,
+            Swatch swatch,
+            ReadOnlySpan<Vector2> outline) => Shape(f, center, turn, depth, cut, swatch, PoiTones.Light(swatch), swatch, outline);
 
         public static void Shape(
             this ItemFrame f,
@@ -877,7 +921,14 @@ namespace Ilhado
 
         static float Cross(Vector2 a, Vector2 b, Vector2 c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 
-        public static void Handle(this ItemFrame f, Vector3 center, float length, bool upright, float reach, float radius, Swatch swatch) => Handle(f, center, Quaternion.identity, length, upright, reach, radius, swatch);
+        public static void Handle(
+            this ItemFrame f,
+            Vector3 center,
+            float length,
+            bool upright,
+            float reach,
+            float radius,
+            Swatch swatch) => Handle(f, center, Quaternion.identity, length, upright, reach, radius, swatch);
 
         public static void Handle(
             this ItemFrame f,
@@ -904,7 +955,15 @@ namespace Ilhado
             });
         }
 
-        public static void Louvres(this ItemFrame f, Vector3 center, Quaternion turn, Vector2 size, int count, float depth, Swatch slat, Swatch hollow)
+        public static void Louvres(
+            this ItemFrame f,
+            Vector3 center,
+            Quaternion turn,
+            Vector2 size,
+            int count,
+            float depth,
+            Swatch slat,
+            Swatch hollow)
         {
             MeshKit kit = f.b.kit;
             int start = kit.triangleCount;
@@ -1076,7 +1135,15 @@ namespace Ilhado
             f.b.NoteRange(start, PartShape.Box, f.At((min + max) * 0.5f), f.rotation, (max - min) * 0.5f + Vector3.one * 0.003f, top);
         }
 
-        public static void Timber(this ItemFrame f, Vector3 from, Vector3 to, float radius, float tipRadius, int sides, Swatch bark, int seed)
+        public static void Timber(
+            this ItemFrame f,
+            Vector3 from,
+            Vector3 to,
+            float radius,
+            float tipRadius,
+            int sides,
+            Swatch bark,
+            int seed)
         {
             Vector3 delta = to - from;
             float length = delta.magnitude;

@@ -103,9 +103,16 @@ namespace Ilhado
                     float angle = PoiGoods.Pick(seed, i) * 6.28f;
                     float ring = 0.95f + PoiGoods.Pick(seed, i + 20) * 0.4f;
                     float size = 0.06f + PoiGoods.Pick(seed, i + 40) * 0.09f;
-                    f.Lump(V(Mathf.Cos(angle) * ring, 0.03f, Mathf.Sin(angle) * ring), Quaternion.Euler(i * 40f, i * 70f, 0f), V(size, size * 0.7f, size * 0.9f), 0, 0.2f, seed + i, i % 3 == 0 ? RockTone(f.b.biome) : i % 3 == 1 ? light : dark);
+                    Vector3 spot = f.At(V(Mathf.Cos(angle) * ring, 0f, Mathf.Sin(angle) * ring));
+                    spot.y = f.b.GroundAt(spot.x, spot.z) + size * 0.4f;
+                    new ItemFrame(f.b, spot, f.rotation).Lump(Vector3.zero, Quaternion.Euler(i * 40f, i * 70f, 0f), V(size, size * 0.7f, size * 0.9f), 0, 0.2f, seed + i, i % 3 == 0 ? RockTone(f.b.biome) : i % 3 == 1 ? light : dark);
                 }
-                for (int i = 0; i < 3; i++) Bone(f.Sub(V(0.9f + i * 0.16f, 0.02f, 0.42f + i * 0.3f), Quaternion.Euler(6f, i * 63f + seed % 40, 0f)), 0.34f, 0.5f);
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 spot = f.At(V(0.9f + i * 0.16f, 0f, 0.42f + i * 0.3f));
+                    spot.y = f.b.GroundAt(spot.x, spot.z) + 0.035f;
+                    Bone(new ItemFrame(f.b, spot, f.rotation * Quaternion.Euler(0f, i * 63f + seed % 40, 0f)), 0.34f, 0.6f);
+                }
             }
         }
 
@@ -310,12 +317,12 @@ namespace Ilhado
         {
             using (f.Piece(Swatch.SnowShadow))
             {
-                f.Lathe(V(0f, -0.06f, 0f), 12, stackalloc Spin[] { new Spin(0.74f, 0f, Swatch.SnowMid), new Spin(0.68f, 0.11f, Swatch.Snow), new Spin(0.56f, 0.15f, Swatch.White), new Spin(0.46f, 0.13f, Swatch.Ice), new Spin(0.43f, 0.07f, Swatch.GlacierBlue), new Spin(0.36f, 0.072f, Swatch.WaterDeep), new Spin(0.24f, 0.072f, Swatch.WaterShallow), new Spin(0.2f, 0.078f, Swatch.Ice), new Spin(0.16f, 0.072f, Swatch.WaterDeep), new Spin(0f, 0.072f, Swatch.WaterDeep) });
+                f.Lathe(V(0f, -0.025f, 0f), 12, stackalloc Spin[] { new Spin(0.76f, -0.05f, Swatch.SnowMid), new Spin(0.68f, 0.11f, Swatch.Snow), new Spin(0.56f, 0.15f, Swatch.White), new Spin(0.46f, 0.13f, Swatch.Ice), new Spin(0.43f, 0.07f, Swatch.GlacierBlue), new Spin(0.36f, 0.072f, Swatch.WaterDeep), new Spin(0.24f, 0.072f, Swatch.WaterShallow), new Spin(0.2f, 0.078f, Swatch.Ice), new Spin(0.16f, 0.072f, Swatch.WaterDeep), new Spin(0f, 0.072f, Swatch.WaterDeep) });
                 for (int i = 0; i < 8; i++)
                 {
                     float angle = i * 0.8f + PoiGoods.Pick(seed, i) * 0.5f;
                     float ring = 0.66f + PoiGoods.Pick(seed, i + 10) * 0.12f;
-                    f.Lump(V(Mathf.Cos(angle) * ring, 0.05f, Mathf.Sin(angle) * ring), Quaternion.Euler(i * 30f, i * 50f, 0f), V(0.1f, 0.07f, 0.08f), 0, 0.2f, seed + i, i % 3 == 0 ? Swatch.Ice : i % 3 == 1 ? Swatch.White : Swatch.GlacierIce);
+                    f.Lump(V(Mathf.Cos(angle) * ring, 0.09f, Mathf.Sin(angle) * ring), Quaternion.Euler(i * 30f, i * 50f, 0f), V(0.1f, 0.08f, 0.08f), 0, 0.2f, seed + i, i % 3 == 0 ? Swatch.Ice : i % 3 == 1 ? Swatch.White : Swatch.GlacierIce);
                 }
             }
         }
@@ -376,7 +383,7 @@ namespace Ilhado
             const Swatch paint = Swatch.ClothKhaki;
             const Swatch steel = Swatch.MetalPlateDark;
             Swatch dark = PoiTones.Dark(paint);
-            for (int side = -1; side <= 1; side += 2) PoiVehicles.SpokedWheel(f.b, f.At(V(side * 0.72f, 0.46f, 0.1f)), f.rotation * Vector3.right, 0.47f, Swatch.ClothBlack, paint);
+            for (int side = -1; side <= 1; side += 2) PoiVehicles.SpokedWheel(f.b, f.At(V(side * 0.7f, 0.46f, 0.1f)), f.rotation * Vector3.right, 0.47f, Swatch.ClothBlack, paint);
             using (f.b.Role(PartRole.Embedded))
             {
                 f.Drum(V(0f, -0.1f, 0.1f), 0.2f, 0.42f, 8, 0.03f, Swatch.MetalDark);
@@ -388,7 +395,7 @@ namespace Ilhado
             }
             using (f.Piece(paint))
             {
-                f.Pipe(0.06f, 7, Swatch.MetalDark, false, stackalloc Vector3[] { V(-0.8f, 0.46f, 0.1f), V(0.8f, 0.46f, 0.1f) });
+                f.Pipe(0.06f, 7, Swatch.MetalDark, false, stackalloc Vector3[] { V(-0.74f, 0.46f, 0.1f), V(0.74f, 0.46f, 0.1f) });
                 f.Block(V(0f, 0.62f, 0.02f), V(0.44f, 0.36f, 0.6f), 0.04f, paint);
                 for (int side = -1; side <= 1; side += 2) f.Shape(V(side * 0.2f, 0.74f, 0.02f), PoiShapes.Yaw(-90f), 0.06f, 0.012f, dark, stackalloc Vector2[] { new Vector2(-0.28f, 0f), new Vector2(0.24f, 0f), new Vector2(0.12f, 0.34f), new Vector2(-0.08f, 0.38f) });
                 for (int side = -1; side <= 1; side += 2) f.Shape(V(side * 0.42f, 0.42f, 0.42f), PoiShapes.Pitch(-14f), 0.035f, 0.01f, paint, stackalloc Vector2[] { new Vector2(-0.28f, 0f), new Vector2(0.3f, 0f), new Vector2(0.34f, 0.5f), new Vector2(0.18f, 0.92f), new Vector2(-0.28f, 0.92f), new Vector2(-0.28f, 0.68f) });
@@ -575,9 +582,9 @@ namespace Ilhado
                 float reach = 0.62f + PoiGoods.Pick(seed, i + 25) * 0.25f;
                 float tall = height * (i == 0 ? 0.55f : 0.2f + PoiGoods.Pick(seed, i + 35) * 0.2f);
                 Vector3 outward = V(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-                Crystal(f, outward * reach - V(0f, 0.15f, 0f), Quaternion.Euler(outward.z * 13f, i * 40f, -outward.x * 13f), size, tall, Swatch.IceDark, Swatch.Ice, Swatch.GlacierBlue);
+                using (f.b.Role(PartRole.Embedded)) Crystal(f, outward * reach - V(0f, 0.15f, 0f), Quaternion.Euler(outward.z * 13f, i * 40f, -outward.x * 13f), size, tall, Swatch.IceDark, Swatch.Ice, Swatch.GlacierBlue);
             }
-            f.Mottled(V(0f, 0.04f, 0f), Quaternion.identity, V(1.55f, 0.42f, 1.55f), 2, 0.09f, seed, Swatch.Snow, Swatch.White, Swatch.SnowShadow);
+            using (f.b.Role(PartRole.Ground)) f.Mottled(V(0f, 0.04f, 0f), Quaternion.identity, V(1.55f, 0.42f, 1.55f), 2, 0.09f, seed, Swatch.Snow, Swatch.White, Swatch.SnowShadow);
         }
 
         static void Crystal(
@@ -810,7 +817,7 @@ namespace Ilhado
             const Swatch dark = Swatch.SandstoneDark;
             Swatch light = PoiTones.Light(stone);
             using (f.b.Role(PartRole.Embedded)) f.Block(V(0f, 0.36f, 0f), V(1.5f, 1.32f, 1.5f), 0.05f, dark);
-            f.Mosaic(V(0f, 0.62f, 0.7545f), Quaternion.identity, new Vector2(1.16f, 0.42f), new[] { "b..r.bb.g..b..rr", "bb.r..b.gg.bb..r", "b.rr.bb..g.b..rr" }, Paint);
+            f.Mosaic(V(0f, 0.62f, 0.758f), Quaternion.identity, new Vector2(1.16f, 0.42f), new[] { "b..r.bb.g..b..rr", "bb.r..b.gg.bb..r", "b.rr.bb..g.b..rr" }, Paint);
             using (f.Piece(stone))
             {
                 for (int side = -1; side <= 1; side += 2)

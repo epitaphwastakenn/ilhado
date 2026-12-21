@@ -182,7 +182,14 @@ namespace Ilhado
             kit.TriangleFacing(l, t, r, -up, under);
         }
 
-        public static void Tuft(ItemFrame f, Vector3 foot, float height, float spread, Swatch light, Swatch dark, int seed)
+        public static void Tuft(
+            ItemFrame f,
+            Vector3 foot,
+            float height,
+            float spread,
+            Swatch light,
+            Swatch dark,
+            int seed)
         {
             MeshKit kit = f.b.kit;
             for (int i = 0; i < 7; i++)

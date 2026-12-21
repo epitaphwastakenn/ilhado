@@ -525,7 +525,7 @@ namespace Ilhado
 
         public static void Sawdust(ItemFrame f, float rx, float height, float rz, int seed)
         {
-            using (f.b.Role(PartRole.Embedded))
+            using (f.b.Role(PartRole.Ground))
             {
                 f.Mottled(V(0f, -0.05f, 0f), Quaternion.identity, V(rx, height * 0.6f + 0.03f, rz), 2, 0.1f, seed, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
                 f.Mottled(V(-rx * 0.16f, -0.02f, rz * 0.08f), PoiShapes.Yaw(40f), V(rx * 0.56f, height + 0.02f, rz * 0.52f), 2, 0.08f, seed + 5, Swatch.LogEnd, Swatch.DuneLight, Swatch.PlankLight);
