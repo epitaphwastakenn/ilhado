@@ -61,6 +61,7 @@ namespace Ilhado.EditorTools
             BuildMumia();
             BuildBandido();
             BuildNightCreatures();
+            BuildPolicial();
             BuildTrader();
             BuildShops();
             AssetDatabase.SaveAssets();
@@ -697,7 +698,7 @@ namespace Ilhado.EditorTools
             {
                 animator.visual = copy.transform;
                 animator.model = copy.GetComponentInChildren<CharacterModel>(true);
-                int gearKind = name == "Pirata" ? 0 : name == "Cacador" ? 1 : 2;
+                int gearKind = name == "Pirata" ? 0 : name == "Cacador" ? 1 : name == "Policial" ? 3 : 2;
                 PlayerCharacterBuilder.AddGear(animator.model, name + "Gear", gearKind, lit);
                 animator.renderers = copy.GetComponentsInChildren<Renderer>(true);
             }

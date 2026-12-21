@@ -422,6 +422,11 @@ namespace Ilhado.EditorTools
 
         public static void BuildGear(Sculpt sculpt, int kind)
         {
+            if (kind == 3)
+            {
+                CharacterPolice.Build(sculpt);
+                return;
+            }
             Bandolier(sculpt, kind);
             switch (kind)
             {

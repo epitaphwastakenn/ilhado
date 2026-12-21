@@ -169,7 +169,9 @@ namespace Ilhado
         {
             if (model == null || enemy == null) return;
             var random = new System.Random(enemy.lookSeed);
-            model.ApplyProfile(CharacterProfile.Random(random));
+            CharacterProfile look = CharacterProfile.Random(random);
+            if (enemy.isPolice) look.hairColor = (byte)(look.hairColor % 6);
+            model.ApplyProfile(look);
             if (outfit != null)
             {
                 for (int i = 0; i < outfit.Length; i++) Wear(outfit[i]);

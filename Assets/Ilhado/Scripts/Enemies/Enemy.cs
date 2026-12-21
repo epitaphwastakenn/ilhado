@@ -153,6 +153,7 @@ namespace Ilhado
         Vector3 patrolPoint;
         bool hasPatrolPoint;
         float patrolTimer;
+        float patrolLimit;
         float strafeSign = 1f;
         float strafeTimer;
         int shotsLeft;
@@ -169,6 +170,7 @@ namespace Ilhado
         Vector3 bashPoint;
         Vector3 bashContact;
         float bashTimer;
+        float siegeTimer;
         float blockedTime;
         float ignoreUntil;
         Vector3 blockedAnchor;
@@ -210,6 +212,9 @@ namespace Ilhado
         public EnemyCamp camp { get; private set; }
         public bool isRoamer { get; private set; }
         public bool isDismissed => dismissed;
+        public float stuckSeconds => stuckTime;
+        public bool targetInReach => targetReachable;
+        public static float serverMilliseconds { get; set; }
         public int variant { get; private set; } = -1;
         public EnemyGun gun => guns != null && variant >= 0 && variant < guns.Length ? guns[variant] : null;
         public int lookSeed => (int)(Scramble(NetworkObjectId + 7919UL) & 0x7fffffffUL);
@@ -246,6 +251,7 @@ namespace Ilhado
             variant = guns != null && guns.Length > 0 ? (int)(Scramble(NetworkObjectId) % (ulong)guns.Length) : -1;
             ApplyGun();
             if (Game.enemies != null) Game.enemies.Register(this);
+            if (isPolice) marksmen.Add(NetworkObjectId);
             if (IsServer)
             {
                 if (!prepared) ServerPrepare(1f, transform.position);
@@ -267,6 +273,7 @@ namespace Ilhado
         {
             if (Game.enemies != null) Game.enemies.Unregister(this);
             if (IsServer && camp != null) camp.Forget(this);
+            marksmen.Remove(NetworkObjectId);
         }
 
         public override void OnDestroy()
@@ -310,9 +317,20 @@ namespace Ilhado
 
         public void ServerAlert(PlayerAgent player)
         {
-            if (!IsServer || !isAlive || player == null || !player.isAlive || target != null || returning || dismissed) return;
+            if (!IsServer || !isAlive || player == null || !player.isAlive || engaged || returning || dismissed) return;
             if (IsSafe(player.transform.position)) return;
-            SetTarget(player, false);
+            suspect = player;
+            suspicion = Mathf.Max(suspicion, 0.8f);
+            Vector2 blur = Random.insideUnitCircle * 2.5f;
+            Investigate(player.transform.position + new Vector3(blur.x, 0f, blur.y), true);
+        }
+
+        public void ServerFace(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (!IsServer || direction.sqrMagnitude < 0.0001f) return;
+            yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         public void ServerDismiss()
@@ -356,7 +374,9 @@ namespace Ilhado
             if (info.source == DamageSource.Debug) amount = Mathf.Max(amount, health.Value + 1f);
             if (amount <= 0f) return;
             sleeping = false;
-            if (info.fromPlayer) Provoke(info.attackerClientId);
+            lastHurtTime = Time.time;
+            if (info.fromPlayer) ProvokeBy(info);
+            else if (info.attackerKind == AttackerKind.Enemy) ProvokeByCreature(FromAttacker(info));
             if (behaviour != null && info.source != DamageSource.Debug)
             {
                 amount = behaviour.ServerFilterDamage(info, amount);
@@ -415,7 +435,10 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             if (controller != null && controller.enabled && animState.Value == (byte)EnemyAnim.Dead) controller.enabled = false;
-            if (IsServer) ServerTick(Time.deltaTime);
+            if (!IsServer) return;
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            ServerTick(Time.deltaTime);
+            serverMilliseconds += (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }
 
         void ServerTick(float dt)
@@ -450,16 +473,18 @@ namespace Ilhado
                 if (attackHold > 0f) attackHold -= dt;
                 Vector3 position = transform.position;
                 faceDirection = Vector3.zero;
+                navigating = false;
+                calmTurn = false;
                 Vector3 desired = Vector3.zero;
                 bool special = behaviour != null && behaviour.ServerSteer(dt, position, out desired);
                 if (!isAlive) return;
                 if (special) DropBash();
                 else if (bashTarget != null) desired = Bash(dt, position);
-                else if (target != null) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
+                else if (engaged) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
                 else desired = Wander(dt, position);
                 if (desired.sqrMagnitude > 0.0001f) desired = AvoidWalls(position, desired, dt);
-                desired += Separation(position) * moveSpeed;
-                desired = AvoidObstacles(position, desired);
+                desired += Separation(position) * (moveSpeed * (navigating ? 0.6f : 1f));
+                if (!navigating) desired = AvoidObstacles(position, desired);
                 Locomote(position, desired, dt);
                 Turn(dt);
                 if (!special) TrackProgress(dt, desired);
@@ -469,90 +494,45 @@ namespace Ilhado
             FlushHitFx();
         }
 
-        void Think()
-        {
-            Vector3 position = transform.position;
-            float now = Time.time;
-            if (hunted != null && (!hunted.IsSpawned || !hunted.isAlive)) hunted = null;
-            if (target != null && (!target.IsSpawned || !target.isAlive || IsSafe(target.transform.position))) LoseTarget();
-            nearestPlayerDistance = float.MaxValue;
-            PlayerAgent best = null;
-            float bestScore = float.MaxValue;
-            List<PlayerAgent> players = Game.players;
-            for (int i = 0; i < players.Count; i++)
-            {
-                PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive) continue;
-                Vector3 playerPosition = player.transform.position;
-                float distance = Vector3.Distance(position, playerPosition);
-                if (distance < nearestPlayerDistance)
-                {
-                    nearestPlayerDistance = distance;
-                    nearestPlayerPosition = playerPosition;
-                }
-                if (returning || dismissed || IsSafe(playerPosition)) continue;
-                bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
-                if (now < ignoreUntil && !provoked) continue;
-                float range = aggroRange * Stealth(player);
-                if (player == target) range = Mathf.Max(range * 1.6f, attackRange + 8f);
-                if (provoked) range = Mathf.Max(range, Mathf.Max(leashRange + 25f, 60f));
-                if (player == hunted) range = huntRange;
-                if (distance > range) continue;
-                if (!provoked && player != hunted && leashRange > 0f && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
-                float score = distance;
-                if (player == target) score -= 5f;
-                if (provoked) score -= 8f;
-                if (player == hunted) score -= 12f;
-                if (score >= bestScore) continue;
-                bestScore = score;
-                best = player;
-            }
-            if (best != target) SetTarget(best, true);
-            if (leashRange > 0f && hunted == null && !returning && Flat(position - home).magnitude > leashRange)
-            {
-                returning = true;
-                LoseTarget();
-            }
-            if (returning && Flat(position - home).magnitude < Mathf.Max(3f, patrolRadius * 0.5f)) returning = false;
-            targetReachable = target != null && !isRanged && CanReach(target);
-            if (target == null || isRanged || targetReachable || Flat(target.transform.position - blockedAnchor).sqrMagnitude > 9f)
-            {
-                blockedTime = 0f;
-                if (target != null) blockedAnchor = target.transform.position;
-            }
-            bool wasSleeping = sleeping;
-            sleeping = target == null && hunted == null && !returning && !dismissed && nearestPlayerDistance > sleepDistance;
-            if (!sleeping || wasSleeping) return;
-            planarVelocity = Vector3.zero;
-            knockback = Vector3.zero;
-            hasPatrolPoint = false;
-            moving = false;
-            if (animState.Value != (byte)EnemyAnim.Idle) animState.Value = (byte)EnemyAnim.Idle;
-        }
-
         void SetTarget(PlayerAgent player, bool alertCamp)
         {
             bool fresh = target == null && player != null;
+            bool changed = target != player;
             target = player;
             targetReachable = false;
             bashTarget = null;
             frustration = 0f;
             bestApproach = float.MaxValue;
-            if (player == null)
+            if (changed)
             {
+                spotKind = SpotKind.None;
                 windupTimer = 0f;
                 shotsLeft = 0;
-                return;
+                hasSight = false;
+                ForgetRoute();
             }
+            if (player == null) return;
             sleeping = false;
+            SetFoe(null);
+            mood = EnemyMood.Combat;
+            Remember(player, Game.enemies.TraceOf(player));
             if (!fresh) return;
+            flanked = false;
+            acquireTimer = Random.Range(0.25f, 0.55f);
             AggroFxRpc();
             if (alertCamp && camp != null) camp.Alert(player, transform.position);
         }
 
         void LoseTarget() => SetTarget(null, false);
 
-        void Provoke(ulong clientId)
+        void ProvokeBy(DamageInfo info)
+        {
+            PlayerAgent attacker = Game.FindPlayer(info.attackerClientId);
+            Vector3 direction = info.source == DamageSource.Bullet || info.source == DamageSource.Melee ? info.direction : Vector3.zero;
+            Provoke(info.attackerClientId, direction, attacker != null ? Vector3.Distance(attacker.transform.position, transform.position) : 30f);
+        }
+
+        void Provoke(ulong clientId, Vector3 direction, float distance)
         {
             lastAttackerClientId = clientId;
             lastAttackedTime = Time.time;
@@ -562,27 +542,29 @@ namespace Ilhado
             PlayerAgent attacker = Game.FindPlayer(clientId);
             if (attacker == null || !attacker.isAlive || IsSafe(attacker.transform.position)) return;
             if (returning && (leashRange <= 0f || Flat(attacker.transform.position - home).magnitude <= leashRange + 20f)) returning = false;
-            if (target == null && !returning) SetTarget(attacker, true);
-        }
-
-        float Stealth(PlayerAgent player)
-        {
-            float scale = 1f;
-            PlayerMotor motor = player.motor;
-            if (motor != null)
+            if (target != null || returning) return;
+            if (foe != null) SetFoe(null);
+            suspicion = 1f;
+            suspect = attacker;
+            if (distance < 4f)
             {
-                byte flags = motor.moveFlags.Value;
-                if ((flags & PlayerMotor.flagCrouching) != 0) scale *= 0.55f;
-                if ((flags & PlayerMotor.flagProne) != 0) scale *= 0.2f;
-                if ((flags & PlayerMotor.flagSprinting) != 0) scale *= 1.3f;
+                SetTarget(attacker, true);
+                return;
             }
-            if (!isRoamer && Game.world != null && Game.world.isNight) scale *= 0.8f;
-            return scale;
+            Vector3 back = Flat(-direction);
+            if (back.sqrMagnitude < 0.01f) back = Flat(attacker.transform.position - transform.position);
+            back.Normalize();
+            Vector2 error = Random.insideUnitCircle * (1f + distance * 0.1f);
+            Investigate(transform.position + back * Mathf.Min(distance, 45f) + new Vector3(error.x, 0f, error.y), true);
+            reactTimer = 0.15f;
+            if (camp != null) camp.Alarm(this, interest);
         }
 
         Vector3 Chase(float dt, Vector3 position)
         {
-            Vector3 offset = target.transform.position - position;
+            bool knows = knowsPrey;
+            Vector3 believed = target != null ? believedPosition : PreyFeet();
+            Vector3 offset = believed - position;
             float vertical = offset.y;
             offset.y = 0f;
             float distance = offset.magnitude;
@@ -606,14 +588,39 @@ namespace Ilhado
                 Strike(distance, vertical, direction);
                 return Vector3.zero;
             }
+            if (foe != null && target == null) distance = Mathf.Max(0f, distance - foe.radius);
             if (cooldownTimer > 0f) cooldownTimer -= dt * AttackSpeed();
             else if (targetReachable && distance <= attackRange && Mathf.Abs(vertical) <= height + 1.5f && staggerTimer <= 0f)
             {
                 windupTimer = Mathf.Max(0.05f, attackWindup);
                 return Vector3.zero;
             }
-            if (targetReachable && distance <= attackRange * 0.7f) return Vector3.zero;
-            return direction * (moveSpeed * Dart(dt));
+            if (targetReachable && distance <= attackRange * 0.7f)
+            {
+                navigating = false;
+                return Vector3.zero;
+            }
+            Vector3 step = Travel(position, believed, dt);
+            if (navigating && navEnded || distance < 0.8f)
+            {
+                if (!knows && target != null && route != NavRoute.Partial)
+                {
+                    BeginSearch();
+                    return Vector3.zero;
+                }
+                if (!targetReachable && route == NavRoute.Partial && target != null)
+                {
+                    siegeTimer -= dt;
+                    if (siegeTimer <= 0f)
+                    {
+                        siegeTimer = 0.8f;
+                        if (FindBashTarget()) return Vector3.zero;
+                    }
+                }
+                return Vector3.zero;
+            }
+            if (navigating && step.sqrMagnitude > 0.01f && (distance > 4f || !targetReachable)) faceDirection = step;
+            return step * (moveSpeed * Dart(dt));
         }
 
         void GiveUp(Vector3 position)
@@ -629,6 +636,11 @@ namespace Ilhado
         {
             knockback += direction * lungeSpeed;
             PlayerAgent victim = target;
+            if (victim == null && foe != null)
+            {
+                StrikeFoe(distance, vertical, direction);
+                return;
+            }
             if (victim == null || !victim.isAlive || victim.vitals == null) return;
             if (distance > attackRange + 0.6f + lungeSpeed * 0.12f || Mathf.Abs(vertical) > height + 1.8f) return;
             if (!CanReach(victim) || !BossBase.AllowSummonHit(this, victim)) return;
@@ -664,113 +676,6 @@ namespace Ilhado
             }
             if (hitKnockback > 0f && victim.motor != null) victim.motor.AddImpulse(direction * hitKnockback + Vector3.up * (hitKnockback * 0.3f));
             if (effect != 0) StatusNoticeRpc(effect, RpcTarget.Single(victim.OwnerClientId, RpcTargetUse.Temp));
-        }
-
-        Vector3 Shoot(float dt, Vector3 position)
-        {
-            Vector3 aim = AimPoint(target);
-            Vector3 offset = Flat(target.transform.position - position);
-            float distance = offset.magnitude;
-            Vector3 direction = distance > 0.001f ? offset / distance : Forward();
-            faceDirection = direction;
-            if (shotsLeft > 0)
-            {
-                shotTimer -= dt;
-                if (shotTimer <= 0f)
-                {
-                    shotTimer = burstInterval;
-                    attackHold = attackHoldTime;
-                    if (FireShot(aim)) shotsLeft--;
-                    else shotsLeft = 0;
-                    if (shotsLeft <= 0) cooldownTimer = attackCooldown * Random.Range(0.85f, 1.25f);
-                }
-                return Vector3.zero;
-            }
-            if (windupTimer > 0f)
-            {
-                windupTimer -= dt * AttackSpeed();
-                if (windupTimer > 0f) return Vector3.zero;
-                windupTimer = 0f;
-                if (HasSight(aim))
-                {
-                    shotsLeft = Mathf.Max(1, burstCount);
-                    shotTimer = 0f;
-                }
-                else
-                {
-                    cooldownTimer = 0.5f;
-                }
-                return Vector3.zero;
-            }
-            if (cooldownTimer > 0f) cooldownTimer -= dt * AttackSpeed();
-            sightTimer -= dt;
-            if (sightTimer <= 0f)
-            {
-                sightTimer = 0.25f;
-                hasSight = distance <= attackRange * 1.4f && HasSight(aim);
-            }
-            if (cooldownTimer <= 0f && hasSight && distance <= attackRange && staggerTimer <= 0f)
-            {
-                windupTimer = Mathf.Max(0.1f, attackWindup);
-                return Vector3.zero;
-            }
-            if (!hasSight || distance > attackRange * 0.85f) return direction * moveSpeed;
-            if (distance < attackRange * 0.3f) return -direction * (moveSpeed * 0.8f);
-            strafeTimer -= dt;
-            if (strafeTimer <= 0f)
-            {
-                strafeTimer = Random.Range(1.1f, 2.6f);
-                strafeSign = Random.value < 0.5f ? -1f : 1f;
-            }
-            return new Vector3(direction.z, 0f, -direction.x) * (strafeSign * moveSpeed * 0.55f);
-        }
-
-        bool FireShot(Vector3 aim)
-        {
-            ProjectileSystem projectiles = Game.projectiles;
-            if (target == null || projectiles == null) return false;
-            Vector3 eye = EyePoint();
-            Vector3 muzzle = transform.TransformPoint(muzzleOffset);
-            if (Physics.Linecast(eye, muzzle, blockMask, QueryTriggerInteraction.Ignore)) muzzle = eye;
-            if (Physics.Linecast(muzzle, aim, blockMask, QueryTriggerInteraction.Ignore)) return false;
-            float flight = Vector3.Distance(muzzle, aim) / Mathf.Max(20f, projectileSpeed);
-            Vector3 forward = (aim + Vector3.up * (0.5f * bulletGravity * flight * flight) - muzzle).normalized;
-            int count = Mathf.Max(1, pellets);
-            for (int i = 0; i < count; i++)
-            {
-                var spec = new ProjectileSpec
-                {
-                    origin = muzzle,
-                    velocity = Spread(forward, spreadAngle) * projectileSpeed,
-                    gravity = 1f,
-                    range = Mathf.Max(40f, attackRange * 2.5f),
-                    damage = projectileDamage,
-                    headshotMultiplier = 1.5f,
-                    structureMultiplier = 0.05f,
-                    ownerClientId = NetworkObjectId,
-                    attackerKind = AttackerKind.Enemy,
-                    weaponItem = weaponItem,
-                    tracerColor = tracerColor
-                };
-                projectiles.SpawnServer(spec);
-                projectiles.BroadcastShot(spec, DamageInfo.noClient);
-            }
-            MuzzleFxRpc();
-            return true;
-        }
-
-        bool HasSight(Vector3 aim) => !Physics.Linecast(EyePoint(), aim, blockMask, QueryTriggerInteraction.Ignore);
-
-        Vector3 EyePoint() => transform.position + Vector3.up * Mathf.Min(muzzleOffset.y, height * 0.9f);
-
-        static Vector3 AimPoint(PlayerAgent player)
-        {
-            float chest = 1.15f;
-            PlayerMotor motor = player.motor;
-            if (motor != null && (motor.moveFlags.Value & PlayerMotor.flagCrouching) != 0) chest = 0.75f;
-            if (motor != null && (motor.moveFlags.Value & PlayerMotor.flagProne) != 0) chest = 0.3f;
-            if (motor != null && (motor.moveFlags.Value & PlayerMotor.flagSliding) != 0) chest = 0.5f;
-            return player.transform.position + Vector3.up * chest;
         }
 
         Vector3 Bash(float dt, Vector3 position)
@@ -823,6 +728,7 @@ namespace Ilhado
             var info = new DamageInfo(damage * structureDamageMultiplier, bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
             piece.ApplyDamage(info);
             blockedTime = 0f;
+            lastSensed = Mathf.Max(lastSensed, Time.time - 1f);
             if (!piece.isAlive) DropBash();
         }
 
@@ -926,9 +832,8 @@ namespace Ilhado
             if (returning)
             {
                 Vector3 back = Flat(home - position);
-                float remaining = back.magnitude;
-                if (remaining < 0.5f) return Vector3.zero;
-                faceDirection = back / remaining;
+                if (back.magnitude < 0.5f) return Vector3.zero;
+                faceDirection = Travel(position, home, dt);
                 Regenerate(dt);
                 return faceDirection * moveSpeed;
             }
@@ -939,34 +844,39 @@ namespace Ilhado
                 faceDirection = away.normalized;
                 return faceDirection * moveSpeed;
             }
-            if (hunted != null && Time.time >= ignoreUntil && !IsSafe(hunted.transform.position))
+            if (mood == EnemyMood.Suspicious || mood == EnemyMood.Search) return FollowInterest(dt, position);
+            if (onBeat && patrol != null || isPolice && glanceHold > 0f)
             {
-                Vector3 toPrey = Flat(hunted.transform.position - position);
-                float gap = toPrey.magnitude;
-                if (gap > 2f)
-                {
-                    faceDirection = toPrey / gap;
-                    return faceDirection * (moveSpeed * 0.85f);
-                }
+                if (Glance(dt, position)) return Vector3.zero;
+                if (onBeat) return WalkBeat(dt, position);
             }
+            if (isRoamer && Time.time >= ignoreUntil) return Prowl(dt, position);
             if (!hasPatrolPoint)
             {
                 patrolTimer -= dt;
-                if (patrolTimer > 0f) return Vector3.zero;
+                if (isPolice && Glance(dt, position)) return Vector3.zero;
+                if (patrolTimer > 0f)
+                {
+                    if (patrolRadius > 0f) LookAround(dt);
+                    return Vector3.zero;
+                }
                 Vector2 offset = Random.insideUnitCircle * patrolRadius;
                 patrolPoint = home + new Vector3(offset.x, 0f, offset.y);
+                if (Game.enemies.nav.Sample(patrolPoint, 2.5f, bigBody, out Vector3 snapped)) patrolPoint = snapped;
                 hasPatrolPoint = true;
+                patrolLimit = Time.time + 14f;
             }
             Vector3 toPoint = Flat(patrolPoint - position);
             float distance = toPoint.magnitude;
-            if (distance < 0.8f)
+            Vector3 step = distance < 0.8f ? Vector3.zero : Travel(position, patrolPoint, dt);
+            if (distance < 0.8f || navigating && navEnded || Time.time > patrolLimit)
             {
                 hasPatrolPoint = false;
                 patrolTimer = Random.Range(2.5f, 7.5f);
                 return Vector3.zero;
             }
-            faceDirection = toPoint / distance;
-            return faceDirection * (moveSpeed * 0.4f);
+            faceDirection = step;
+            return faceDirection * (moveSpeed * (distance > patrolRadius * 2f + 6f ? 0.7f : 0.4f));
         }
 
         void Regenerate(float dt)
@@ -992,7 +902,7 @@ namespace Ilhado
                 Vector3 low = position + Vector3.up * (castRadius + Mathf.Max(0.12f, stepHeight + 0.04f));
                 wallAhead = Physics.SphereCast(low, castRadius, direction, out RaycastHit hit, probe, blockMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.6f && hit.point.y - position.y > stepHeight;
                 ledgeAhead = false;
-                doorAhead = wallAhead && target != null && FindDoor(hit.collider, position, direction);
+                doorAhead = wallAhead && (engaged || navigating) && FindDoor(hit.collider, position, direction);
                 if (wallAhead)
                 {
                     wallNormal = Flat(hit.normal).normalized;
@@ -1017,6 +927,7 @@ namespace Ilhado
                 Vector3 toDoor = Flat(doorPoint - position);
                 return toDoor.sqrMagnitude > 0.04f ? toDoor.normalized * speed : desired;
             }
+            if (navigating) return desired;
             if (ledgeAhead)
             {
                 if (controller != null && controller.isGrounded) wantsJump = true;
@@ -1031,7 +942,7 @@ namespace Ilhado
             WorldDoors doors = WorldDoors.instance;
             if (doors == null || hit.gameObject.layer != Layers.world) return false;
             WorldDoor door = hit.GetComponentInParent<WorldDoor>();
-            if (door == null) door = doors.Ahead(position, direction, 1.9f);
+            if (door == null && !navigating) door = doors.Ahead(position, direction, 1.9f);
             if (door == null) return false;
             Vector3 through = door.doorway.rotation * Vector3.forward;
             if (Vector3.Dot(position - door.doorway.position, through) > 0f) through = -through;
@@ -1164,7 +1075,7 @@ namespace Ilhado
                 if (direction.sqrMagnitude < 0.25f) return;
             }
             float goal = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-            yaw = Mathf.LerpAngle(yaw, goal, 1f - Mathf.Exp(-turnSharpness * dt));
+            yaw = Mathf.LerpAngle(yaw, goal, 1f - Mathf.Exp(-turnSharpness * (calmTurn ? 0.35f : 1f) * dt));
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
@@ -1178,7 +1089,14 @@ namespace Ilhado
             else stuckTime = Mathf.Max(0f, stuckTime - progressTimer);
             progressTimer = 0f;
             progressAnchor = position;
+            if (stuckTime < 1.5f) return;
+            if (navigating && stuckTime < 3f)
+            {
+                routeTimer = 0f;
+                return;
+            }
             if (stuckTime < 3f) return;
+            if (navigating) routePause = 1.2f;
             if (target != null && !isRanged && bashTarget == null && FindBashTarget())
             {
                 stuckTime = 0f;
@@ -1194,7 +1112,7 @@ namespace Ilhado
 
         void TrackFrustration(float dt, float distance, bool reachable)
         {
-            if (reachable && distance <= attackRange + 0.5f)
+            if (reachable && distance <= attackRange + 0.5f || navigating && route == NavRoute.Complete)
             {
                 frustration = 0f;
                 bestApproach = distance;
@@ -1296,6 +1214,7 @@ namespace Ilhado
             if (slowTimer > 0f) flags |= 1;
             if (poisonTimer > 0f) flags |= 2;
             if (frostTimer > 0f) flags |= 4;
+            if (isPolice && (engaged || mood == EnemyMood.Suspicious)) flags |= alertFlag;
             if (statusFlags.Value != flags) statusFlags.Value = flags;
         }
 
@@ -1335,6 +1254,8 @@ namespace Ilhado
             shotsLeft = 0;
             bashTarget = null;
             target = null;
+            foe = null;
+            spotKind = SpotKind.None;
             animState.Value = (byte)EnemyAnim.Dead;
             statusFlags.Value = 0;
             deathTimer = despawnDelay;

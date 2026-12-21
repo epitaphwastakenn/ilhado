@@ -433,12 +433,14 @@ namespace Ilhado
         public void BroadcastPattern(ProjectileSpec spec, ShotPattern pattern, ulong excludeClientId)
         {
             if (!IsServer || !IsSpawned) return;
+            if (Game.enemies != null) Game.enemies.ReportShot(spec.origin, spec.attackerKind, spec.ownerClientId);
             ShotFxRpc(spec, pattern, RpcTarget.Not(excludeClientId, RpcTargetUse.Temp));
         }
 
         public void BroadcastExplosion(Vector3 position, float radius)
         {
             if (!IsServer || !IsSpawned) return;
+            if (Game.enemies != null) Game.enemies.ReportShot(position + Vector3.up * 0.6f, AttackerKind.World, DamageInfo.noClient);
             ExplosionFxRpc(position, radius);
         }
 
@@ -795,14 +797,14 @@ namespace Ilhado
             if (exclude != null && component == exclude) return false;
             if (component is WorldDoor || component.GetComponentInParent<StructurePiece>() != null) return false;
             PlayerAgent victim = component.GetComponentInParent<PlayerAgent>();
-            if (victim == null) return true;
+            if (victim == null) return !Enemy.IsBystander(component);
             if (victim.OwnerClientId == spec.ownerClientId) return false;
             return DamageSystem.PlayersHostile(shooter, victim);
         }
 
         bool Cast(ref Projectile projectile, Vector3 direction, float length, bool server)
         {
-            int mask = projectile.spec.attackerKind == AttackerKind.Enemy ? enemyShotMask : Layers.shootMask;
+            int mask = projectile.spec.attackerKind == AttackerKind.Enemy && !Enemy.ShootsCreatures(projectile.spec.ownerClientId) ? enemyShotMask : Layers.shootMask;
             int count = Physics.RaycastNonAlloc(projectile.position, direction, hits, length, mask, QueryTriggerInteraction.Ignore);
             if (count > 0) SortHits(count);
             if (projectile.spec.girth > 0f && Sweep(ref projectile, direction, length, count, server)) return true;

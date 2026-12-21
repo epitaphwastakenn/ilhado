@@ -201,6 +201,7 @@ namespace Ilhado
                 PoiSite site = sites[i];
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
+                else if (site.info.kind == PoiKind.Town) CreatePatrol(site, i);
             }
         }
 
@@ -441,6 +442,12 @@ namespace Ilhado
             if (enemies == null || enemies.Length == 0 || count <= 0) return;
             EnemyCamp camp = EnemyCamp.Create(center, radius, enemies, count);
             if (camp != null) camps.Add(camp);
+        }
+
+        void CreatePatrol(PoiSite site, int index)
+        {
+            PolicePatrol patrol = PolicePatrol.CreateFor(site, index, loot, 8);
+            if (patrol != null) camps.Add(patrol);
         }
 
         string[] CampEnemies(PoiSite site)
