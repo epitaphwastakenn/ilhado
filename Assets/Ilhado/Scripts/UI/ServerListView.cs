@@ -88,6 +88,11 @@ namespace Ilhado
             if (session == null || server == null) return;
             if (!server.compatible)
             {
+                if (UpdateManager.instance != null && UpdateManager.IsNewerHost(server.info.version))
+                {
+                    UpdateManager.OfferFor(server.info.version);
+                    return;
+                }
                 GameEvents.Notify("Esse servidor usa a versão " + ReadableVersion(server.info.version) + " e você tem a " + Application.version + ". Usem a mesma versão do jogo.", UiTheme.bad);
                 return;
             }
@@ -136,8 +141,10 @@ namespace Ilhado
             row.pingLabel.text = server.ping < 0 ? "..." : server.ping < 1 ? "<1 ms" : server.ping + " ms";
             row.ping.color = server.ping < 0 ? UiTheme.textDim : server.ping < 80 ? UiTheme.good : server.ping < 180 ? UiTheme.accent : UiTheme.bad;
             row.group.alpha = available ? 1f : 0.5f;
-            if (row.join.gameObject.activeSelf != available) row.join.gameObject.SetActive(available);
-            row.reason.text = available ? string.Empty : !server.compatible ? "Versão " + ReadableVersion(info.version) + "\n(você: " + Application.version + ")" : "Lotado";
+            bool update = !server.compatible && UpdateManager.instance != null && UpdateManager.IsNewerHost(info.version);
+            if (row.join.gameObject.activeSelf != (available || update)) row.join.gameObject.SetActive(available || update);
+            UiCoreStyle.SetCaption(row.join, update ? "Atualizar" : "Entrar");
+            row.reason.text = available || update ? string.Empty : !server.compatible ? "Versão " + ReadableVersion(info.version) + "\n(você: " + Application.version + ")" : "Lotado";
         }
 
         static string ReadableVersion(string version)

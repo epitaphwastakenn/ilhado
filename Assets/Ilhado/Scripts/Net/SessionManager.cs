@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
@@ -51,6 +52,7 @@ namespace Ilhado
         float readySince = -1f;
         float menuAngle = 35f;
         string pendingMessage;
+        string refusedVersion;
 
         public SessionState state { get; private set; } = SessionState.Menu;
         public WorldConfig config { get; private set; }
@@ -136,7 +138,7 @@ namespace Ilhado
             }
             if (!Game.save.LoadInto(worldName, out WorldConfig loadedConfig))
             {
-                Status("Falha ao carregar \"" + worldName + "\": arquivo ausente ou corrompido.");
+                Status("Falha ao carregar \"" + worldName + "\": " + (string.IsNullOrEmpty(Game.save.lastError) ? "arquivo ausente ou corrompido." : Game.save.lastError));
                 return false;
             }
             isLoadedWorld = true;
@@ -499,6 +501,8 @@ namespace Ilhado
             if (Game.save != null) Game.save.EndSession();
             GameEvents.RaiseSessionEnded();
             if (!string.IsNullOrEmpty(message)) Status(message);
+            if (refusedVersion != null && !quitting) UpdateManager.OfferFor(refusedVersion);
+            refusedVersion = null;
             if (!quitting) backdropPending = true;
         }
 
@@ -705,6 +709,8 @@ namespace Ilhado
             string custom = NetText.StripReasonMarker(reason);
             if (!string.IsNullOrEmpty(custom))
             {
+                Match host = Regex.Match(custom, "\\(host ([0-9.-]+), você");
+                if (host.Success) refusedVersion = host.Groups[1].Value;
                 string sentence = char.ToUpperInvariant(custom[0]) + custom.Substring(1);
                 return wasConnected ? sentence : "Falha ao conectar: " + custom;
             }

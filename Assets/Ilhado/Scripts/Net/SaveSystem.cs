@@ -39,6 +39,9 @@ namespace Ilhado
         float nextSnapshot;
         bool sessionActive;
         bool contentRestored;
+        int worldGeneration;
+        string importedFrom;
+        int importedCount;
 
         public string savesFolder { get; private set; }
         public WorldSave current => loaded;
@@ -56,8 +59,14 @@ namespace Ilhado
         void Awake()
         {
             Game.save = this;
-            bool autopilot = Array.IndexOf(Environment.GetCommandLineArgs(), "-autopilot") >= 0;
-            savesFolder = Path.Combine(Application.persistentDataPath, autopilot ? "SavesAutopilotV4" : "SavesV4");
+            bool autopilot = SaveFolders.isAutopilot;
+            savesFolder = SaveFolders.Worlds(autopilot);
+            if (!autopilot || SaveFolders.overrideFolder != null) importedCount = SaveFolders.ImportOldWorlds(savesFolder);
+        }
+
+        void Start()
+        {
+            if (importedCount > 0) GameEvents.Notify(importedCount == 1 ? "Um mundo da versão anterior foi trazido para esta. O original continua guardado." : importedCount + " mundos de versões anteriores foram trazidos para esta. Os originais continuam guardados.", UiTheme.good);
         }
 
         void OnDestroy()
@@ -134,6 +143,7 @@ namespace Ilhado
             TryDelete(path);
             TryDelete(path + backupSuffix);
             TryDelete(path + tempSuffix);
+            DeleteCopies(stem);
             Debug.Log("[Save] Mundo apagado: " + stem);
         }
 
@@ -159,6 +169,8 @@ namespace Ilhado
             worldName = clean.worldName;
             fileStem = FileStem(clean.worldName);
             createdTicks = DateTime.Now.Ticks;
+            worldGeneration = SaveMigration.currentGeneration;
+            importedFrom = string.Empty;
             playSecondsBase = 0f;
             sessionStartTime = Time.unscaledTime;
             sessionActive = true;
@@ -182,18 +194,36 @@ namespace Ilhado
                 Debug.LogWarning("[Save] Não deu para carregar o mundo \"" + name + "\" (" + path + ").");
                 return false;
             }
+            if (SaveMigration.IsNewer(save))
+            {
+                lastError = "Esse mundo foi salvo por uma versão mais nova do Ilhado" + (save.gameVersion.Length > 0 ? " (" + save.gameVersion + ")" : string.Empty) + ". Atualize o jogo para continuar nele.";
+                Debug.LogWarning("[Save] " + lastError);
+                return false;
+            }
+            if (SaveMigration.IsOlder(save))
+            {
+                int format = save.saveFormat;
+                if (!SaveMigration.KeepCopy(fromBackup ? path + backupSuffix : path, savesFolder, stem, format, out string copyError))
+                {
+                    lastError = "Não deu para guardar uma cópia do mundo antes de convertê-lo (" + copyError + ").";
+                    Debug.LogWarning("[Save] " + lastError);
+                    return false;
+                }
+                SaveMigration.Upgrade(save);
+                Debug.Log("[Save] Mundo \"" + name + "\" convertido do formato " + format + " para o " + save.saveFormat + "; a cópia original ficou em " + SaveMigration.copiesFolder + ".");
+            }
             ResetSession();
+            worldGeneration = save.worldGeneration;
+            importedFrom = save.importedFrom;
             loaded = save;
             fileStem = stem;
-            worldName = string.IsNullOrEmpty(save.worldName) ? WorldConfig.CleanName(stem) : WorldConfig.CleanName(save.worldName);
+            worldName = WorldConfig.CleanName(DisplayName(save, stem));
             createdTicks = save.createdTicks > 0 ? save.createdTicks : DateTime.Now.Ticks;
             playSecondsBase = Mathf.Max(0f, save.playSeconds);
             sessionStartTime = Time.unscaledTime;
             foreach (PlayerSave player in save.players) records[player.name] = player;
-            ShortenOldDays(save);
             config = new WorldConfig { worldName = worldName, mapIndex = ResolveMapIndex(save), seed = save.seed, pvp = save.pvp, coop = save.coop, dayLength = save.dayLength, nightLength = save.nightLength, bossIntervalDays = save.bossIntervalDays }.Sanitized();
             sessionActive = true;
-            if (save.version > WorldSave.currentVersion) Debug.LogWarning("[Save] O mundo foi salvo por uma versão mais nova do jogo (" + save.version + ").");
             if (fromBackup)
             {
                 Debug.LogWarning("[Save] Save principal de \"" + worldName + "\" corrompido; usando o backup.");
@@ -201,16 +231,6 @@ namespace Ilhado
             }
             Debug.Log("[Save] Mundo \"" + worldName + "\" carregado: dia " + save.day + ", " + save.players.Count + " jogadores, " + save.structures.Count + " construções.");
             return true;
-        }
-
-        static void ShortenOldDays(WorldSave save)
-        {
-            const float oldDayLength = 480f;
-            const float oldNightLength = 240f;
-            if (!Mathf.Approximately(save.dayLength, oldDayLength) || !Mathf.Approximately(save.nightLength, oldNightLength)) return;
-            save.cycleTime *= WorldConfig.defaultDayLength / oldDayLength;
-            save.dayLength = WorldConfig.defaultDayLength;
-            save.nightLength = WorldConfig.defaultNightLength;
         }
 
         public void SaveWorld()
@@ -248,8 +268,14 @@ namespace Ilhado
                 return false;
             }
             tracked.Add(player);
-            bool applied = sessionActive && records.TryGetValue(name, out PlayerSave save) && save != null && Apply(player, save);
+            PlayerSave save = null;
+            bool applied = sessionActive && records.TryGetValue(name, out save) && save != null && Apply(player, save);
             if (Game.groups != null) Game.groups.ServerAssign(player);
+            if (applied && !string.IsNullOrEmpty(save.pendingNotice))
+            {
+                Notify(player, save.pendingNotice, UiTheme.accent);
+                save.pendingNotice = null;
+            }
             return applied;
         }
 
@@ -270,6 +296,7 @@ namespace Ilhado
                         Debug.LogException(exception);
                     }
                 }
+                AdaptToNewMap(save);
                 if (save.structures.Count > 0) RestoreStructures(save.structures);
                 if (Game.pois != null)
                 {
@@ -288,6 +315,22 @@ namespace Ilhado
             float now = Time.unscaledTime;
             nextAutosave = now + Mathf.Max(10f, autosaveInterval);
             nextSnapshot = now + Mathf.Max(5f, playerSnapshotInterval);
+        }
+
+        void AdaptToNewMap(WorldSave save)
+        {
+            if (worldGeneration >= SaveMigration.currentGeneration) return;
+            if (Game.building == null || Game.terrain == null || !Game.terrain.isGenerated) return;
+            try
+            {
+                string report = SaveRelocator.Adapt(save);
+                if (!string.IsNullOrEmpty(report)) GameEvents.Notify(report, UiTheme.accent);
+                worldGeneration = SaveMigration.currentGeneration;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
         }
 
         void RestoreStructures(List<StructureSave> saved)
@@ -411,7 +454,7 @@ namespace Ilhado
         WorldSave Capture()
         {
             WorldSave basis = lastWritten != null ? lastWritten : loaded;
-            var save = new WorldSave { worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
+            var save = new WorldSave { saveFormat = SaveMigration.currentFormat, gameVersion = Application.version, worldGeneration = worldGeneration, importedFrom = importedFrom, worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
             WorldState world = Game.world;
             if (world != null && world.IsSpawned)
             {
@@ -601,6 +644,8 @@ namespace Ilhado
             lastWritten = null;
             fileStem = null;
             worldName = null;
+            worldGeneration = SaveMigration.currentGeneration;
+            importedFrom = string.Empty;
             records.Clear();
             tracked.Clear();
             carriedStructures.Clear();
@@ -661,6 +706,7 @@ namespace Ilhado
                 WorldSave save = JsonUtility.FromJson<WorldSave>(json);
                 if (save == null || save.version <= 0) return null;
                 save.Normalize();
+                SaveMigration.Identify(save, json);
                 return save;
             }
             catch (Exception exception)
@@ -675,9 +721,21 @@ namespace Ilhado
             int index = ResolveMapIndex(save);
             MapDefinition map = Game.data != null ? Game.data.Map(index) : null;
             DateTime lastPlayed = save.savedTicks > 0 && save.savedTicks < DateTime.MaxValue.Ticks ? new DateTime(save.savedTicks, DateTimeKind.Local) : SafeWriteTime(path);
-            string name = !string.IsNullOrEmpty(save.worldName) && string.Equals(FileStem(save.worldName), stem, StringComparison.OrdinalIgnoreCase) ? save.worldName : stem;
+            string name = DisplayName(save, stem);
             string mapName = map != null && !string.IsNullOrEmpty(map.displayName) ? map.displayName : "Mapa " + (index + 1);
-            return new WorldSummary { name = name, fileName = stem, mapIndex = index, mapName = mapName, day = Mathf.Max(1, save.day), lastPlayed = lastPlayed, lastPlayedText = lastPlayed.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), playerCount = save.players.Count, structureCount = save.structures.Count, fromBackup = fromBackup };
+            return new WorldSummary { name = name, fileName = stem, mapIndex = index, mapName = mapName, day = Mathf.Max(1, save.day), lastPlayed = lastPlayed, lastPlayedText = lastPlayed.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), playerCount = save.players.Count, structureCount = save.structures.Count, fromBackup = fromBackup, gameVersion = save.gameVersion, importedFrom = save.importedFrom, isNewer = SaveMigration.IsNewer(save) };
+        }
+
+        static string DisplayName(WorldSave save, string stem) => !string.IsNullOrEmpty(save.worldName) && string.Equals(FileStem(save.worldName), stem, StringComparison.OrdinalIgnoreCase) ? save.worldName : stem;
+
+        void DeleteCopies(string stem)
+        {
+            string folder = Path.Combine(savesFolder, SaveMigration.copiesFolder);
+            if (!Directory.Exists(folder)) return;
+            foreach (string file in Directory.GetFiles(folder, "*.json"))
+            {
+                if (Path.GetFileName(file).StartsWith(stem + ".formato", StringComparison.OrdinalIgnoreCase)) TryDelete(file);
+            }
         }
 
         static int ResolveMapIndex(WorldSave save)
