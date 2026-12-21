@@ -89,11 +89,14 @@ namespace Ilhado
             b.Collide(new Vector3(0f, 0.6f, 0f), new Vector3(6f, 0.4f, 6f));
             b.Collide(new Vector3(0f, 1.3f, 0f), new Vector3(2.4f, 1f, 1.4f));
             Swatch rune = biome == Biome.Tundra ? Swatch.Frost : biome == Biome.Desert ? Swatch.Gold : Swatch.Magic;
-            PoiRelics.Dais(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
-            PoiRelics.Shrine(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
-            b.Glow(new Vector3(0f, 1.82f, 0f), new Vector3(1.6f, 0.04f, 0.4f), rune);
-            b.Glow(new Vector3(0f, 1.08f, 0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
-            b.Glow(new Vector3(0f, 1.08f, -0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
+            using (b.Group("Altar de pedra", PartRole.Structure))
+            {
+                PoiRelics.Dais(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
+                PoiRelics.Shrine(new ItemFrame(b, Vector3.zero, 0f), stone, stoneDark, rune);
+                b.Glow(new Vector3(0f, 1.82f, 0f), new Vector3(1.6f, 0.04f, 0.4f), rune);
+                b.Glow(new Vector3(0f, 1.08f, 0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
+                b.Glow(new Vector3(0f, 1.08f, -0.575f), new Vector3(1.8f, 0.05f, 0.04f), rune);
+            }
             b.Obstacle(Vector3.zero, 1.4f);
             b.MarkRound(Vector3.zero, 7f, stoneDark);
             for (int k = 0; k < 4; k++)
@@ -164,7 +167,7 @@ namespace Ilhado
             const int segments = 6;
             const float segment = 2.6f;
             b.Collide(axis + Vector3.up * (segments * segment * 0.5f), new Vector3(4.4f, segments * segment, 4.4f));
-            LighthouseTower(new ItemFrame(b, axis, 0f), segments * segment);
+            using (b.Group("Torre do farol", PartRole.Structure)) LighthouseTower(new ItemFrame(b, axis, 0f), segments * segment);
             for (int i = 0; i < 12; i++)
             {
                 Quaternion turn = Quaternion.Euler(0f, i * 30f, 0f);

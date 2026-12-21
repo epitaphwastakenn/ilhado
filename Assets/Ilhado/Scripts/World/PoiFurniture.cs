@@ -17,6 +17,7 @@ namespace Ilhado
             {
                 using (f.Piece(wood))
                 {
+                    Bedding(f, width, blanket, seed);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         f.Stand(V(side * post, 0f, -1.0f), V(0.09f, 0.84f, 0.09f), 0.014f, wood);
@@ -32,24 +33,25 @@ namespace Ilhado
                     f.Block(V(0f, 0.33f, 0.99f), V(half * 2f, 0.32f, 0.04f), 0.01f, wood);
                     f.Block(V(0f, 0.51f, 0.99f), V(half * 2f, 0.05f, 0.06f), 0.014f, dark);
                 }
-                using (f.Piece(blanket))
-                {
-                    f.Cushion(V(0f, 0.42f, 0f), V(width - 0.1f, 0.2f, 1.9f), 0.05f, Swatch.PlasterWhite);
-                    f.Block(V(0f, 0.435f, 0.3f), V(width - 0.03f, 0.29f, 1.28f), 0.05f, blanket);
-                    f.Stripe(V(0f, 0.437f, 0.58f), V(width - 0.02f, 0.296f, 0.1f), 0.05f, PoiTones.Light(blanket));
-                    f.Stripe(V(0f, 0.437f, 0.72f), V(width - 0.02f, 0.296f, 0.045f), 0.05f, PoiTones.Dark(blanket));
-                    f.Block(V(0f, 0.447f, -0.29f), Quaternion.identity, V(width - 0.015f, 0.276f, 0.17f), 0.045f, Swatch.White, Swatch.White, Swatch.FloorTile);
-                    int pillows = width > 1.2f ? 2 : 1;
-                    for (int i = 0; i < pillows; i++)
-                    {
-                        float x = pillows == 1 ? 0f : (i == 0 ? -1f : 1f) * width * 0.24f;
-                        f.Cushion(V(x, 0.6f, -0.72f), PoiShapes.Pitch(14f) * PoiShapes.Yaw(i * 5f - 3f), V(Mathf.Min(0.6f, width * 0.45f), 0.14f, 0.36f), 0.066f, Swatch.White, Swatch.White, Swatch.FloorTile);
-                    }
-                    if (pillows == 2 && PoiGoods.Pick(seed, 1) < 0.6f) f.Cushion(V(0f, 0.69f, -0.53f), PoiShapes.Pitch(48f), V(0.38f, 0.12f, 0.32f), 0.056f, PoiTones.Light(blanket), Swatch.White, blanket);
-                }
                 f.Solid(V(0f, 0.35f, 0f), V(width + 0.08f, 0.7f, 2.08f));
                 f.LootShelf(V(0f, 0.585f, 0.35f), width * 0.5f - 0.1f, 0.5f);
             }
+        }
+
+        static void Bedding(ItemFrame f, float width, Swatch blanket, int seed)
+        {
+            f.Cushion(V(0f, 0.42f, 0f), V(width - 0.1f, 0.2f, 1.9f), 0.05f, Swatch.PlasterWhite);
+            f.Block(V(0f, 0.435f, 0.3f), V(width - 0.03f, 0.29f, 1.28f), 0.05f, blanket);
+            f.Stripe(V(0f, 0.437f, 0.58f), V(width - 0.02f, 0.296f, 0.1f), 0.05f, PoiTones.Light(blanket));
+            f.Stripe(V(0f, 0.437f, 0.72f), V(width - 0.02f, 0.296f, 0.045f), 0.05f, PoiTones.Dark(blanket));
+            f.Block(V(0f, 0.447f, -0.29f), Quaternion.identity, V(width - 0.015f, 0.276f, 0.17f), 0.045f, Swatch.White, Swatch.White, Swatch.FloorTile);
+            int pillows = width > 1.2f ? 2 : 1;
+            for (int i = 0; i < pillows; i++)
+            {
+                float x = pillows == 1 ? 0f : (i == 0 ? -1f : 1f) * width * 0.24f;
+                f.Cushion(V(x, 0.6f, -0.72f), PoiShapes.Pitch(14f) * PoiShapes.Yaw(i * 5f - 3f), V(Mathf.Min(0.6f, width * 0.45f), 0.14f, 0.36f), 0.066f, Swatch.White, Swatch.White, Swatch.FloorTile);
+            }
+            if (pillows == 2 && PoiGoods.Pick(seed, 1) < 0.6f) f.Cushion(V(0f, 0.69f, -0.53f), PoiShapes.Pitch(48f), V(0.38f, 0.12f, 0.32f), 0.056f, PoiTones.Light(blanket), Swatch.White, blanket);
         }
 
         public static void BunkBed(PoiBuild b, Vector3 position, float yaw, Swatch blanket)
@@ -84,7 +86,7 @@ namespace Ilhado
                         f.Cushion(V(0f, y + 0.12f, 0f), V(0.82f, 0.17f, 1.82f), 0.045f, Swatch.ClothWhite);
                         for (int k = 0; k < 3; k++) f.Box(V(-0.24f + k * 0.24f, y + 0.12f, -0.56f), V(0.05f, 0.178f, 0.62f), Swatch.YetiSkin);
                         f.Block(V(0f, y + 0.145f, 0.26f), V(0.85f, 0.2f, 1.3f), 0.04f, blanket);
-                        f.Block(V(0f, y + 0.148f, -0.34f), Quaternion.identity, V(0.858f, 0.2f, 0.14f), 0.04f, Swatch.White, Swatch.White, Swatch.FloorTile);
+                        f.Block(V(0f, y + 0.146f, -0.34f), Quaternion.identity, V(0.862f, 0.206f, 0.14f), 0.036f, Swatch.White, Swatch.White, Swatch.FloorTile);
                         f.Stripe(V(0f, y + 0.148f, 0.62f), V(0.86f, 0.204f, 0.06f), 0.04f, PoiTones.Dark(blanket));
                         f.Cushion(V(0f, y + 0.26f, -0.7f), PoiShapes.Pitch(8f), V(0.52f, 0.11f, 0.3f), 0.05f, Swatch.White, Swatch.White, Swatch.FloorTile);
                     }
@@ -214,7 +216,7 @@ namespace Ilhado
                 {
                     for (int sx = -1; sx <= 1; sx += 2)
                     {
-                        for (int sz = -1; sz <= 1; sz += 2) f.Leg(V(sx * 0.44f, 0f, sz * 0.18f), V(sx * 0.43f, 0.12f, sz * 0.17f), 0.04f, 0.06f, dark);
+                        for (int sz = -1; sz <= 1; sz += 2) f.Leg(V(sx * 0.44f, 0f, sz * 0.18f), V(sx * 0.43f, 0.105f, sz * 0.165f), 0.04f, 0.056f, dark);
                     }
                     f.Block(V(0f, 0.45f, -0.015f), V(0.96f, 0.7f, 0.43f), 0.014f, wood);
                     f.Block(V(0f, 0.82f, 0f), V(1.0f, 0.04f, 0.5f), 0.014f, dark);
@@ -235,12 +237,12 @@ namespace Ilhado
                 }
                 using (b.Role(PartRole.Decor))
                 {
-                    Flowers(f, V(0.34f, 0.84f, -0.08f), vase, seed);
+                    if (f.Fits(V(0.34f, 1.22f, -0.08f), 0.12f)) Flowers(f, V(0.34f, 0.84f, -0.08f), vase, seed);
                     using (f.Fine())
                     {
                         Book(f, V(-0.3f, 0.84f, -0.06f), 14f, V(0.24f, 0.035f, 0.17f), cover);
                         Book(f, V(-0.29f, 0.875f, -0.055f), -8f, V(0.21f, 0.03f, 0.15f), PoiTones.Light(cover));
-                        PhotoFrame(f, V(-0.33f, 0.84f, 0.13f), 24f, seed);
+                        if (f.Fits(V(-0.33f, 0.99f, 0.13f), 0.07f)) PhotoFrame(f, V(-0.33f, 0.84f, 0.13f), 24f, seed);
                     }
                 }
                 f.Solid(V(0f, 0.42f, 0f), V(1.0f, 0.84f, 0.5f));
@@ -289,7 +291,7 @@ namespace Ilhado
                 f.Box(foot + V(0f, size.y * 0.5f, 0f), turn, V(size.x * 0.96f, size.y * 0.7f, size.z * 0.94f), Swatch.Paper);
                 f.Box(foot + V(0f, size.y * 0.075f, 0f), turn, V(size.x, size.y * 0.15f, size.z), cover);
                 f.Box(foot + V(0f, size.y * 0.925f, 0f), turn, V(size.x, size.y * 0.15f, size.z), cover);
-                f.Box(foot + turn * V(-size.x * 0.5f, size.y * 0.5f, 0f), turn, V(0.008f, size.y, size.z), PoiTones.Dark(cover));
+                f.Box(foot + turn * V(-size.x * 0.5f, size.y * 0.5f, 0f), turn, V(0.012f, size.y + 0.004f, size.z + 0.004f), PoiTones.Dark(cover));
                 f.Card(foot + turn * V(size.x * 0.05f, size.y + 0.004f, 0f), turn * PoiShapes.toBack, size.x * 0.5f, size.z * 0.3f, PoiTones.Light(cover));
             }
         }
@@ -359,7 +361,7 @@ namespace Ilhado
                         for (int side = -1; side <= 1; side += 2)
                         {
                             f.Pipe(0.026f, 6, Swatch.WoodLight, true, stackalloc Vector3[] { V(side * 0.36f, 0.42f, -0.94f), V(side * 0.36f, 0.42f, 0.94f) });
-                            for (int k = -1; k <= 1; k++) f.Leg(V(side * 0.33f, 0f, k * 0.76f + side * 0.02f), V(-side * 0.33f, 0.41f, k * 0.76f + side * 0.02f), 0.04f, 0.036f, Swatch.WoodDark);
+                            for (int k = -1; k <= 1; k++) f.Leg(V(side * 0.33f, 0.022f, k * 0.76f + side * 0.02f), V(-side * 0.33f, 0.41f, k * 0.76f + side * 0.02f), 0.04f, 0.036f, Swatch.WoodDark);
                         }
                         f.Loft(V(0f, 0.41f, 0f), Quaternion.identity, Swatch.CharCanvas, Swatch.ClothOlive, PoiShapes.capBoth, stackalloc Hoop[] { new Hoop(0f, 0.35f, 0.9f, 0f, Swatch.ClothOlive), new Hoop(0.045f, 0.385f, 0.9f, 0f, Swatch.ClothOlive), new Hoop(0.058f, 0.35f, 0.9f, 0f, Swatch.TundraMoss) });
                     }
@@ -370,8 +372,8 @@ namespace Ilhado
                     }
                     else
                     {
-                        f.Block(V(0f, 0.478f, 0.3f), V(0.73f, 0.155f, 1.14f), 0.034f, Swatch.ClothRed);
-                        f.Stripe(V(0f, 0.479f, 0.62f), V(0.74f, 0.159f, 0.08f), 0.034f, Swatch.PlasterCream);
+                        f.Block(V(0f, 0.484f, 0.3f), V(0.73f, 0.158f, 1.14f), 0.034f, Swatch.ClothRed);
+                        f.Stripe(V(0f, 0.485f, 0.62f), V(0.74f, 0.163f, 0.08f), 0.034f, Swatch.PlasterCream);
                     }
                     f.Cushion(V(0f, 0.575f, -0.62f), PoiShapes.Pitch(8f), V(0.5f, 0.1f, 0.3f), 0.046f, Swatch.White, Swatch.White, Swatch.FloorTile);
                 }
@@ -418,21 +420,21 @@ namespace Ilhado
                         for (int side = -1; side <= 1; side += 2)
                         {
                             f.Block(V(side * (width * 0.5f - 0.02f), height * 0.5f, -depth * 0.5f + 0.035f), V(0.04f, height, 0.07f), 0.008f, wood);
-                            f.Block(V(side * (width * 0.5f - 0.02f), 0.05f, 0f), V(0.04f, 0.1f, depth), 0.008f, dark);
+                            f.Block(V(side * (width * 0.5f - 0.02f), 0.05f, 0.035f), V(0.036f, 0.1f, depth - 0.074f), 0.008f, dark);
                         }
-                        f.Box(V(0f, height * 0.5f, -depth * 0.5f + 0.016f), V(width - 0.08f, height - 0.04f, 0.02f), Swatch.MetalPlate);
-                        for (int k = 0; k < levels; k++) f.Box(V(0f, 0.04f + (k + 0.62f) * spacing, -depth * 0.5f + 0.029f), V(width - 0.1f, 0.012f, 0.008f), dark);
+                        f.Box(V(0f, height * 0.5f, -depth * 0.5f + 0.024f), V(width - 0.08f, height - 0.04f, 0.02f), Swatch.MetalPlate);
+                        for (int k = 0; k < levels; k++) f.Box(V(0f, 0.04f + (k + 0.62f) * spacing, -depth * 0.5f + 0.037f), V(width - 0.1f, 0.012f, 0.008f), dark);
                         f.Block(V(0f, height - 0.08f, 0f), V(width, 0.15f, 0.05f), 0.012f, Accent(theme));
                         f.Box(V(0f, height - 0.08f, 0.028f), V(width * 0.6f, 0.04f, 0.008f), Swatch.White);
                     }
                     else
                     {
-                        for (int side = -1; side <= 1; side += 2) f.Block(V(side * (width * 0.5f - 0.025f), height * 0.5f, 0f), V(0.05f, height, depth), 0.01f, wood);
+                        for (int side = -1; side <= 1; side += 2) f.Block(V(side * (width * 0.5f - 0.025f), (height - 0.043f) * 0.5f, 0f), V(0.05f, height - 0.043f, depth), 0.01f, wood);
                         int planks = Mathf.Max(3, Mathf.RoundToInt(width / 0.24f));
                         float plank = (width - 0.1f) / planks;
-                        for (int i = 0; i < planks; i++) f.Faces(V(-width * 0.5f + 0.05f + (i + 0.5f) * plank, height * 0.5f, -depth * 0.5f + 0.015f + (i & 1) * 0.006f), V(plank, height - 0.04f, 0.03f), (i & 1) == 0 ? dark : PoiTones.Dark(dark), PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                        for (int i = 0; i < planks; i++) f.Faces(V(-width * 0.5f + 0.05f + (i + 0.5f) * plank, height * 0.5f - 0.025f, -depth * 0.5f + 0.018f + (i & 1) * 0.006f), V(plank, height - 0.06f, 0.03f), (i & 1) == 0 ? dark : PoiTones.Dark(dark), PoiBuild.faceAll & ~PoiBuild.faceBottom);
                         f.Block(V(0f, height - 0.02f, 0f), V(width, 0.045f, depth), 0.012f, light);
-                        f.Box(V(0f, 0.03f, depth * 0.5f - 0.03f), V(width - 0.1f, 0.06f, 0.025f), dark);
+                        f.Box(V(0f, 0.02f, depth * 0.5f - 0.03f), V(width - 0.1f, 0.04f, 0.025f), dark);
                     }
                     for (int k = 0; k < levels; k++)
                     {
@@ -512,8 +514,8 @@ namespace Ilhado
                 float spacing = (height - 0.06f) / levels;
                 using (f.Piece(wood))
                 {
-                    for (int side = -1; side <= 1; side += 2) f.Block(V(side * (width * 0.5f - 0.025f), height * 0.5f, 0f), V(0.05f, height, depth), 0.01f, wood);
-                    f.Box(V(0f, height * 0.5f, -depth * 0.5f + 0.015f), V(width - 0.1f, height - 0.03f, 0.03f), Swatch.RootDark);
+                    for (int side = -1; side <= 1; side += 2) f.Block(V(side * (width * 0.5f - 0.025f), (height - 0.05f) * 0.5f, 0f), V(0.05f, height - 0.05f, depth), 0.01f, wood);
+                    f.Box(V(0f, height * 0.5f - 0.02f, -depth * 0.5f + 0.018f), V(width - 0.1f, height - 0.07f, 0.03f), Swatch.RootDark);
                     f.Block(V(0f, height - 0.025f, 0.005f), V(width, 0.05f, depth + 0.01f), 0.014f, Swatch.BarkLight);
                     f.Box(V(0f, 0.045f, depth * 0.5f - 0.03f), V(width - 0.1f, 0.05f, 0.025f), Swatch.RootDark);
                     for (int k = 0; k < levels; k++)

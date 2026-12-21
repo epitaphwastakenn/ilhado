@@ -525,14 +525,26 @@ namespace Ilhado
 
         public static void Sawdust(ItemFrame f, float rx, float height, float rz, int seed)
         {
-            f.Mottled(V(0f, -0.05f, 0f), Quaternion.identity, V(rx, height, rz), 2, 0.08f, seed, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
+            using (f.b.Role(PartRole.Embedded))
+            {
+                f.Mottled(V(0f, -0.05f, 0f), Quaternion.identity, V(rx, height * 0.6f + 0.03f, rz), 2, 0.1f, seed, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
+                f.Mottled(V(-rx * 0.16f, -0.02f, rz * 0.08f), PoiShapes.Yaw(40f), V(rx * 0.56f, height + 0.02f, rz * 0.52f), 2, 0.08f, seed + 5, Swatch.LogEnd, Swatch.DuneLight, Swatch.PlankLight);
+                f.Mottled(V(rx * 0.42f, -0.03f, -rz * 0.24f), PoiShapes.Yaw(80f), V(rx * 0.34f, height * 0.72f, rz * 0.36f), 1, 0.1f, seed + 9, Swatch.LogEnd, Swatch.DuneLight, Swatch.PlankLight);
+            }
             using (f.Piece(Swatch.LogEnd))
             {
-                for (int i = 0; i < 18; i++)
+                for (int i = 0; i < 30; i++)
                 {
                     float angle = i * 2.4f;
-                    float ring = 0.5f + PoiGoods.Pick(seed, i) * 0.7f;
-                    f.Box(V(Mathf.Cos(angle) * rx * ring, ring > 0.96f ? 0.014f : 0.02f + height * 0.8f * (1f - ring), Mathf.Sin(angle) * rz * ring), Quaternion.Euler(0f, i * 57f, PoiGoods.Pick(seed, i + 30) * 24f), V(0.08f, 0.018f, 0.035f), i % 2 == 0 ? Swatch.LogEnd : Swatch.WoodLight);
+                    float ring = 0.72f + PoiGoods.Pick(seed, i) * 0.5f;
+                    Vector3 spot = V(Mathf.Cos(angle) * rx * ring, ring > 0.94f ? 0.014f : 0.015f + height * 0.42f * (1f - ring), Mathf.Sin(angle) * rz * ring);
+                    if (i % 3 == 2)
+                    {
+                        Quaternion curl = PoiShapes.Yaw(i * 57f);
+                        f.Pipe(0.008f, 3, i % 2 == 0 ? Swatch.DuneLight : Swatch.PlankLight, false, stackalloc Vector3[] { spot + curl * V(-0.04f, 0f, 0f), spot + curl * V(-0.026f, 0.032f, 0f), spot + curl * V(0.006f, 0.04f, 0.01f), spot + curl * V(0.026f, 0.016f, 0.016f), spot + curl * V(0.01f, 0f, 0.02f) });
+                        continue;
+                    }
+                    f.Box(spot, Quaternion.Euler(4f, i * 57f, PoiGoods.Pick(seed, i + 30) * 24f), V(0.05f + PoiGoods.Pick(seed, i + 60) * 0.05f, 0.014f, 0.03f), i % 2 == 0 ? Swatch.LogEnd : Swatch.WoodLight);
                 }
             }
         }

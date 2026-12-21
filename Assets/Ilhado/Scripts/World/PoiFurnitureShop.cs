@@ -150,7 +150,7 @@ namespace Ilhado
                 using (f.Piece(shell))
                 {
                     f.Box(V(0f, 0.05f, -0.02f), V(0.84f, 0.1f, 0.58f), Swatch.ClothBlack);
-                    for (int side = -1; side <= 1; side += 2) f.Block(V(side * 0.425f, 0.94f, -0.02f), V(0.05f, 1.72f, 0.62f), 0.012f, shell);
+                    for (int side = -1; side <= 1; side += 2) f.Block(V(side * 0.425f, 0.912f, -0.02f), V(0.05f, 1.7f, 0.62f), 0.012f, shell);
                     f.Box(V(0f, 0.94f, -0.315f), V(0.82f, 1.72f, 0.03f), Swatch.PlasterSky);
                     f.Box(V(0f, 0.13f, -0.02f), V(0.82f, 0.1f, 0.6f), shell);
                     f.Louvres(V(0f, 0.13f, 0.284f), Quaternion.identity, new Vector2(0.78f, 0.09f), 3, 0.02f, Swatch.MetalLight, Swatch.MetalDark);
@@ -247,7 +247,7 @@ namespace Ilhado
             {
                 using (f.Piece(wood))
                 {
-                    f.Box(V(0f, 1.0f, -1.27f), V(length, 2.0f, 0.05f), Swatch.RootDark);
+                    f.Box(V(0f, 0.98f, -1.27f), V(length - 0.02f, 1.94f, 0.05f), Swatch.RootDark);
                     f.Block(V(0f, 0.44f, -1.02f), V(length, 0.86f, 0.5f), 0.014f, wood);
                     int bays = Mathf.Max(3, Mathf.RoundToInt(length / 0.7f));
                     float bay = length / bays;
@@ -342,7 +342,7 @@ namespace Ilhado
             {
                 using (f.Piece(wood))
                 {
-                    f.Block(V(0f, 0.04f, -0.06f), V(1.5f, 0.08f, 0.46f), 0.014f, Swatch.RootDark);
+                    f.Block(V(0f, 0.04f, -0.0525f), V(1.53f, 0.08f, 0.445f), 0.014f, Swatch.RootDark);
                     f.Block(V(0f, 0.64f, -0.17f), V(1.44f, 1.2f, 0.24f), 0.014f, wood);
                     f.Panel(V(0f, 0.36f, -0.035f), V(1.36f, 0.5f, 0.04f), 0.06f, 0.014f, wood, light);
                     for (int k = -1; k <= 1; k++) f.Panel(V(k * 0.44f, 1.03f, -0.035f), V(k == 0 ? 0.5f : 0.36f, 0.4f, 0.04f), 0.045f, 0.012f, wood, light);
@@ -352,8 +352,8 @@ namespace Ilhado
                         f.Shape(V(side * 0.72f, 0f, 0f), PoiShapes.Yaw(-90f), 0.06f, 0.012f, wood, stackalloc Vector2[] { new Vector2(-0.28f, 0.04f), new Vector2(-0.02f, 0.04f), new Vector2(0.02f, 0.5f), new Vector2(0.1f, 0.62f), new Vector2(0.25f, 0.64f), new Vector2(0.25f, 0.78f), new Vector2(0.18f, 0.83f), new Vector2(0.02f, 0.84f), new Vector2(-0.02f, 1.26f), new Vector2(-0.28f, 1.26f) });
                         TurnedLeg(f, V(side * 0.66f, 0f, 0.17f), 0.63f, wood);
                     }
-                    f.Block(V(0f, 1.29f, -0.12f), V(1.56f, 0.05f, 0.4f), 0.018f, light);
-                    f.Box(V(0f, 0.715f, 0.13f), V(1.34f, 0.04f, 0.18f), Swatch.RootDark);
+                    f.Block(V(0f, 1.29f, -0.1f), V(1.56f, 0.05f, 0.38f), 0.018f, light);
+                    f.Box(V(0f, 0.715f, 0.126f), V(1.34f, 0.04f, 0.172f), Swatch.RootDark);
                     const int keys = 24;
                     float key = 1.32f / keys;
                     for (int i = 0; i < keys; i++) f.Faces(V(-0.66f + (i + 0.5f) * key, 0.738f, 0.135f), V(key - 0.007f, 0.03f, 0.17f), Swatch.White, PoiBuild.faceTop | PoiBuild.faceFront);
@@ -432,7 +432,7 @@ namespace Ilhado
             {
                 using (f.Piece(stone))
                 {
-                    f.Block(V(0f, 0.06f, 0f), V(1.82f, 0.12f, 0.86f), 0.025f, dark);
+                    f.Block(V(0f, 0.045f, 0f), V(1.82f, 0.15f, 0.86f), 0.025f, dark);
                     f.Block(V(0f, 0.5f, -0.02f), V(1.66f, 0.78f, 0.7f), 0.02f, stone);
                     f.Block(V(0f, 0.89f, 0f), V(1.76f, 0.06f, 0.8f), 0.02f, dark);
                     f.Block(V(0f, 0.96f, 0f), V(1.86f, 0.08f, 0.9f), 0.022f, Swatch.Marble);

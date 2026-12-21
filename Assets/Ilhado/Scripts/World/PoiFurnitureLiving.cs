@@ -470,13 +470,13 @@ namespace Ilhado
             {
                 float angle = i * 2.4f + PoiGoods.Pick(seed, 60 + i) * 0.5f;
                 float rise = (0.44f + (i % 5) * 0.1f + (i > 9 ? 0.12f : 0f)) * scale;
-                float reach = (0.2f - (i > 9 ? 0.1f : 0f)) * scale;
+                float reach = (0.155f - (i > 9 ? 0.075f : 0f)) * scale;
                 Vector3 outward = V(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 Vector3 root = V(0f, 0.3f * scale, 0f) + outward * 0.03f;
                 Vector3 neck = outward * (reach * 0.42f) + V(0f, rise, 0f);
                 f.Leg(root, neck, new Vector2(0.012f, 0.012f) * scale, new Vector2(0.008f, 0.008f) * scale, Swatch.LeafDark, PoiShapes.capNone);
                 Swatch leaf = i % 3 == 0 ? Swatch.LeafLight : i % 3 == 1 ? Swatch.LeafMid : Swatch.JungleLeafLight;
-                f.Leaf(neck, neck + outward * (reach * 0.55f) + V(0f, 0.05f * scale, 0f), neck + outward * (reach * 1.05f) - V(0f, 0.04f * scale, 0f), 0.19f * scale, leaf, Swatch.LeafDark);
+                f.Leaf(neck, neck + outward * (reach * 0.55f) + V(0f, 0.05f * scale, 0f), neck + outward * (reach * 1.05f) - V(0f, 0.04f * scale, 0f), 0.16f * scale, leaf, Swatch.LeafDark);
             }
         }
 
@@ -525,8 +525,8 @@ namespace Ilhado
                 Vector3 outward = V(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 Vector3 root = V(0f, 0.54f * scale, 0f);
                 float lift = i % 2 == 0 ? 0.24f : 0.12f;
-                Vector3 middle = root + (outward * 0.13f + V(0f, lift, 0f)) * scale;
-                Vector3 tip = root + (outward * 0.25f + V(0f, lift * 0.45f, 0f)) * scale;
+                Vector3 middle = root + (outward * 0.115f + V(0f, lift, 0f)) * scale;
+                Vector3 tip = root + (outward * 0.215f + V(0f, lift * 0.4f, 0f)) * scale;
                 f.Leaf(root, middle, tip, 0.11f * scale, i % 2 == 0 ? Swatch.LeafLight : Swatch.PalmLeaf, Swatch.LeafDark);
             }
         }

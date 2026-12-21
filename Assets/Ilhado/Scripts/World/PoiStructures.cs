@@ -357,28 +357,59 @@ namespace Ilhado
             float cell = size / cells;
             using (b.Group("Heliponto", PartRole.Floor))
             {
-                f.Faces(new Vector3(0f, -(highest + 0.1f - lowest + 0.25f) * 0.5f, 0f), new Vector3(size, highest + 0.1f - lowest + 0.25f, size), Swatch.ConcreteDark, PoiBuild.faceAll & ~PoiBuild.faceTop & ~PoiBuild.faceBottom);
-                for (int j = 0; j < cells; j++)
+                using (f.Piece(Swatch.Concrete))
                 {
-                    int run = 0;
-                    Swatch current = Paint(0, j, cells);
-                    for (int i = 0; i <= cells; i++)
+                    f.Faces(new Vector3(0f, -(highest + 0.1f - lowest + 0.25f) * 0.5f, 0f), new Vector3(size, highest + 0.1f - lowest + 0.25f, size), Swatch.ConcreteDark, PoiBuild.faceAll & ~PoiBuild.faceTop & ~PoiBuild.faceBottom);
+                    for (int j = 0; j < cells; j++)
                     {
-                        Swatch swatch = i < cells ? Paint(i, j, cells) : (Swatch)(-1);
-                        if (i < cells && swatch == current)
+                        int run = 0;
+                        Swatch current = Paint(0, j, cells);
+                        for (int i = 0; i <= cells; i++)
                         {
-                            run++;
-                            continue;
+                            Swatch swatch = i < cells ? Paint(i, j, cells) : (Swatch)(-1);
+                            if (i < cells && swatch == current)
+                            {
+                                run++;
+                                continue;
+                            }
+                            float x = -size * 0.5f + (i - run * 0.5f) * cell;
+                            f.Faces(new Vector3(x, -0.05f, -size * 0.5f + (j + 0.5f) * cell), new Vector3(run * cell, 0.1f, cell), current, PoiBuild.faceTop);
+                            current = swatch;
+                            run = 1;
                         }
-                        float x = -size * 0.5f + (i - run * 0.5f) * cell;
-                        f.Faces(new Vector3(x, -0.05f, -size * 0.5f + (j + 0.5f) * cell), new Vector3(run * cell, 0.1f, cell), current, PoiBuild.faceTop);
-                        current = swatch;
-                        run = 1;
+                    }
+                    const int arcs = 28;
+                    float outer = size * 0.385f;
+                    for (int i = 0; i < arcs; i++)
+                    {
+                        if (i % 7 != 6) f.Arc(Vector3.zero, i * 360f / arcs, (i + 1) * 360f / arcs, outer - 0.17f, outer, 0f, 0.0055f, 0f, Swatch.White);
                     }
                 }
                 f.Solid(new Vector3(0f, -(highest + 0.1f - lowest + 0.25f) * 0.5f, 0f), new Vector3(size, highest + 0.1f - lowest + 0.25f, size));
+                HelipadLights(f, size);
             }
             b.Mark(f.origin, size, size, yaw - b.yaw, Swatch.ConcreteDark);
+        }
+
+        static void HelipadLights(ItemFrame f, float size)
+        {
+            using (f.b.Role(PartRole.Decor))
+            {
+                for (int k = 0; k < 4; k++)
+                {
+                    Quaternion turn = PoiShapes.Yaw(k * 90f);
+                    for (int side = -1; side <= 1; side++)
+                    {
+                        Vector3 spot = turn * V(side * (size * 0.5f - 0.3f), 0f, size * 0.5f - 0.3f);
+                        if (side == 1) continue;
+                        using (f.Sub(spot).Round(Swatch.MetalDark))
+                        {
+                            f.Lathe(spot, 9, stackalloc Spin[] { new Spin(0.15f, 0f, Swatch.MetalDark), new Spin(0.14f, 0.035f, Swatch.MetalPlateDark), new Spin(0.085f, 0.045f, Swatch.MetalPlate), new Spin(0.08f, 0.09f, side == 0 ? Swatch.ClothRed : Swatch.LeafLight), new Spin(0.05f, 0.12f, side == 0 ? Swatch.MushroomRed : Swatch.PlasterMint), new Spin(0f, 0.125f, side == 0 ? Swatch.MushroomRed : Swatch.PlasterMint) });
+                            for (int i = 0; i < 3; i++) f.Pipe(0.008f, 3, Swatch.MetalDark, false, stackalloc Vector3[] { spot + PoiShapes.Yaw(i * 60f) * V(0f, 0.04f, 0.1f), spot + V(0f, 0.145f, 0f), spot + PoiShapes.Yaw(i * 60f) * V(0f, 0.04f, -0.1f) });
+                        }
+                    }
+                }
+            }
         }
 
         static Swatch Paint(int i, int j, int cells)
@@ -389,6 +420,49 @@ namespace Ilhado
             bool bar = (i == c - 3 || i == c + 3) && j >= c - 3 && j <= c + 3;
             bool cross = j == c && i >= c - 3 && i <= c + 3;
             return bar || cross ? Swatch.White : Swatch.Concrete;
+        }
+
+        static void ShedFrame(ItemFrame f, float width, float depth, float height, float ridge, int columns)
+        {
+            const Swatch wood = Swatch.WoodDark;
+            float reach = depth * 0.5f - 0.15f;
+            float slope = (ridge - height) / (depth * 0.5f);
+            using (f.Sub(V(0f, ridge - 0.12f, 0f)).Piece(wood)) f.Block(V(0f, ridge - 0.12f, 0f), V(width, 0.16f, 0.12f), 0.018f, wood);
+            for (int i = 0; i < columns; i++)
+            {
+                float x = Mathf.Lerp(-width * 0.5f + 0.15f, width * 0.5f - 0.15f, i / (columns - 1f));
+                using (f.Sub(V(x, height, 0f)).Piece(wood))
+                {
+                    f.Block(V(x, height - 0.07f, 0f), V(0.13f, 0.15f, reach * 2f), 0.018f, wood);
+                    f.Block(V(x, (height + ridge) * 0.5f - 0.08f, 0f), V(0.12f, ridge - height - 0.1f, 0.12f), 0.016f, wood);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        f.Bar(V(x, height + 0.15f * slope - 0.075f, side * reach), V(x, ridge - 0.075f, 0f), 0.11f, 0.13f, 0.016f, wood);
+                        f.Bar(V(x, height, side * 0.05f), V(x, height + reach * 0.5f * slope - 0.1f, side * reach * 0.5f), 0.08f, 0.09f, 0.012f, Swatch.BarkLight);
+                    }
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    using (f.Sub(V(x, height - 0.5f, side * reach)).Piece(Swatch.BarkLight))
+                    {
+                        f.Bar(V(x, height - 0.82f, side * (reach - 0.06f)), V(x, height - 0.1f, side * (reach - 0.78f)), 0.09f, 0.11f, 0.014f, Swatch.BarkLight);
+                        for (int way = -1; way <= 1; way += 2)
+                        {
+                            if (i == 0 && way < 0 || i == columns - 1 && way > 0) continue;
+                            f.Bar(V(x + way * 0.06f, height - 0.82f, side * reach), V(x + way * 0.78f, height - 0.14f, side * reach), 0.11f, 0.09f, 0.014f, Swatch.BarkLight);
+                        }
+                    }
+                }
+            }
+            int rafters = Mathf.Max(2, Mathf.RoundToInt(width / 0.9f));
+            using (f.Sub(V(0f, ridge, 0f)).Piece(wood))
+            {
+                for (int i = 0; i < rafters; i++)
+                {
+                    float x = (i + 0.5f - rafters * 0.5f) * width / rafters;
+                    for (int side = -1; side <= 1; side += 2) f.Bar(V(x, height + 0.15f * slope - 0.05f, side * reach), V(x, ridge - 0.05f, 0f), 0.07f, 0.08f, 0.01f, wood);
+                }
+            }
         }
 
         public static void OpenShed(
@@ -413,11 +487,17 @@ namespace Ilhado
                     {
                         Vector3 post = new Vector3(x, 0f, side * (depth * 0.5f - 0.15f));
                         float drop = highest - lowest + 0.2f;
-                        using (b.Role(PartRole.Embedded)) f.Box(post + Vector3.up * (height - drop) * 0.5f, new Vector3(0.22f, height + drop, 0.22f), Swatch.WoodDark);
+                        using (b.Role(PartRole.Embedded))
+                        {
+                            f.Stand(post + Vector3.down * drop, Quaternion.identity, new Vector3(0.22f, height + drop, 0.22f), 0.024f, Swatch.WoodDark, Swatch.BarkLight);
+                            Vector3 foot = f.At(post);
+                            float ground = b.GroundAt(foot.x, foot.z) - f.origin.y;
+                            f.Block(post + Vector3.up * (ground + 0.06f), new Vector3(0.38f, 0.32f, 0.38f), 0.04f, Swatch.StoneBlock);
+                        }
                         f.Solid(post + Vector3.up * height * 0.5f, new Vector3(0.24f, height, 0.24f));
                     }
                 }
-                for (int side = -1; side <= 1; side += 2) f.Box(new Vector3(0f, height - 0.09f, side * (depth * 0.5f - 0.15f)), new Vector3(width, 0.18f, 0.18f), Swatch.WoodDark);
+                for (int side = -1; side <= 1; side += 2) f.Block(new Vector3(0f, height - 0.09f, side * (depth * 0.5f - 0.15f)), new Vector3(width, 0.18f, 0.18f), 0.02f, Swatch.WoodDark);
                 var roof = new RoofSpec { center = Vector3.zero, ridge = Vector3.right, length = width, span = depth, eaveY = height, pitch = style.pitch > 1f ? style.pitch : 24f, overhang = 0.4f, gableOverhang = 0.3f, thickness = 0.14f, wallThickness = 0.18f, kind = RoofKind.Gable, snow = style.snow, plates = false };
                 var roofStyle = style;
                 if (style.roofKind == RoofKind.Flat)
@@ -433,13 +513,7 @@ namespace Ilhado
                 b.Frame(b.World(f.origin), previousYaw + yaw);
                 PoiRoofs.Build(b, roof, roofStyle);
                 RoofInfo info = PoiRoofs.Measure(roof);
-                for (int end = -1; end <= 1; end += 2)
-                {
-                    float x = end * (width * 0.5f - 0.15f);
-                    b.Beam(new Vector3(x, height, -depth * 0.5f + 0.15f), new Vector3(x, info.ridgeY - 0.1f, 0f), 0.14f, 0.14f, Swatch.WoodDark);
-                    b.Beam(new Vector3(x, height, depth * 0.5f - 0.15f), new Vector3(x, info.ridgeY - 0.1f, 0f), 0.14f, 0.14f, Swatch.WoodDark);
-                    b.Box(new Vector3(x, (height + info.ridgeY) * 0.5f, 0f), new Vector3(0.14f, info.ridgeY - height, 0.14f), Swatch.WoodDark);
-                }
+                ShedFrame(new ItemFrame(b, Vector3.zero, 0f), width, depth, height, info.ridgeY, columns);
                 b.Frame(previousOrigin, previousYaw);
             }
             b.ObstacleBox(f.origin, width, depth);

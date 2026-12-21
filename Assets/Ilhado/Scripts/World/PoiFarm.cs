@@ -175,7 +175,7 @@ namespace Ilhado
                         Vector3 spot = center + turn * new Vector3(x, 0f, z);
                         float ground = b.GroundAt(spot.x, spot.z);
                         PoiCrops.Ridge(b, spot, turn, piece, k == 0, k == pieces - 1);
-                        float top = ground + 0.14f;
+                        float top = ground + 0.11f;
                         float wave = Mathf.Sin(r * 1.7f + k * 0.9f) * 0.08f;
                         int seed = PoiGoods.Seed(b, spot);
                         using (b.Piece(PartShape.Box, new Vector3(spot.x, top, spot.z), turn, Swatch.CropGreen))
