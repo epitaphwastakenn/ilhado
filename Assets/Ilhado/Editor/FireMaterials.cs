@@ -11,6 +11,7 @@ namespace Ilhado.EditorTools
 
         public static Material blast;
         public static Material smoke;
+        public static Material drift;
         public static Material dust;
         public static Material flame;
         public static Material wall;
@@ -39,6 +40,11 @@ namespace Ilhado.EditorTools
             smoke.SetFloat("_GlowGain", 0f);
             smoke.SetFloat("_FireGain", 1.4f);
             smoke.SetFloat("_Softness", 1.4f);
+            drift = Volume("FxSmokeDrift", FxTextures.puffA, FxTextures.puffB, Color.white);
+            drift.SetFloat("_GlowGain", 0f);
+            drift.SetFloat("_FireGain", 1.6f);
+            drift.SetFloat("_Softness", 2.4f);
+            drift.SetFloat("_Flat", 0.45f);
             dust = Volume("FxDustLit", FxTextures.puffA, FxTextures.puffB, Color.white);
             dust.SetFloat("_GlowGain", 0f);
             dust.SetFloat("_Softness", 0.5f);
@@ -82,6 +88,7 @@ namespace Ilhado.EditorTools
             closeFlame.SetFloat("_Softness", 0.02f);
             blast = Save(blast);
             smoke = Save(smoke);
+            drift = Save(drift);
             dust = Save(dust);
             flame = Save(flame);
             wall = Save(wall);

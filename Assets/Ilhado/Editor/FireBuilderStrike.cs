@@ -59,11 +59,12 @@ namespace Ilhado.EditorTools
                 GameObject blur = BuildKit.NewObject("Giro" + i, root.transform);
                 blur.transform.localPosition = hubs[i] + new Vector3(0f, 0f, 0.03f);
                 BuildKit.AddMesh(blur, disc, FireMaterials.blades, false);
+                for (int side = -1; side <= 1; side += 2) EngineGlow(root.transform, hubs[i] + new Vector3(side * 0.66f, -0.18f, -2.1f));
             }
             plane.trails = new[] { Vapor(root.transform, -10f), Vapor(root.transform, 10f) };
-            Beacon(root.transform, "LuzVermelha", new Vector3(-10.05f, 0.16f, 0.45f), new Color(1f, 0.07f, 0.04f, 0.3f), 1f, 1.9f);
-            Beacon(root.transform, "LuzVerde", new Vector3(10.05f, 0.16f, 0.45f), new Color(0.08f, 1f, 0.25f, 0.26f), 1f, 1.9f);
-            Beacon(root.transform, "LuzBranca", new Vector3(0f, 2.36f, -6.35f), new Color(1f, 0.95f, 0.85f, 0.45f), 0.09f, 2.6f);
+            Beacon(root.transform, "LuzVermelha", new Vector3(-10.05f, 0.16f, 0.45f), new Color(1f, 0.07f, 0.04f, 0.34f), 1f, 2.7f);
+            Beacon(root.transform, "LuzVerde", new Vector3(10.05f, 0.16f, 0.45f), new Color(0.08f, 1f, 0.25f, 0.3f), 1f, 2.7f);
+            Beacon(root.transform, "LuzBranca", new Vector3(0f, 2.36f, -6.35f), new Color(1f, 0.95f, 0.85f, 0.5f), 0.09f, 3.6f);
             AudioSource engine = Voice(root, 34f, 620f);
             engine.dopplerLevel = 1.1f;
             engine.priority = 20;
@@ -86,6 +87,12 @@ namespace Ilhado.EditorTools
                 kit.TriangleFacing(Vector3.zero, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius, new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * radius, Vector3.forward, Swatch.White);
             }
             return kit;
+        }
+
+        static void EngineGlow(Transform parent, Vector3 position)
+        {
+            var hot = new Color(1f, 0.42f, 0.12f, 0.2f);
+            FxParticles.Add(parent, new FxSpec { name = "Escape", kind = FxKind.Glow, material = FireMaterials.flash, loop = true, play = true, world = false, prewarm = true, rate = 26f, limit = 8, life = new Vector2(0.08f, 0.16f), size = new Vector2(0.5f, 0.95f), radius = 0.02f, position = position, speed = new Vector2(3f, 6f), shape = ParticleSystemShapeType.Cone, shapeTurn = new Vector3(0f, 180f, 0f), angle = 6f, colorA = hot, colorB = hot, fade = FxParticles.Alpha((0f, 1f), (1f, 0f)) });
         }
 
         static void Beacon(Transform parent, string name, Vector3 position, Color color, float seconds, float size)

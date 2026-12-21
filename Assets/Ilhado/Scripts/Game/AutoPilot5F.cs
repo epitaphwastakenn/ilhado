@@ -77,6 +77,7 @@ namespace Ilhado
         static IEnumerator Guard(IEnumerator script)
         {
             yield return script;
+            Develop();
             if (good + bad > 0) pilot.Note($"F5 total: {good} OK, {bad} FALHA");
             pilot.Note("F5 concluido");
             pilot.Leave();
@@ -135,7 +136,21 @@ namespace Ilhado
             RenderTexture.active = frame;
             image.ReadPixels(new Rect(0f, 0f, frameWidth, frameHeight), 0, 0);
             RenderTexture.active = active;
-            File.WriteAllBytes(Path.Combine(pilot.shotFolder, name + ".png"), image.EncodeToPNG());
+            shelf.Add((name, image.GetRawTextureData()));
+            if (shelf.Count >= 48) Develop();
+        }
+
+        static readonly List<(string name, byte[] pixels)> shelf = new List<(string name, byte[] pixels)>();
+
+        static void Develop()
+        {
+            if (image == null) return;
+            for (int i = 0; i < shelf.Count; i++)
+            {
+                image.LoadRawTextureData(shelf[i].pixels);
+                File.WriteAllBytes(Path.Combine(pilot.shotFolder, shelf[i].name + ".png"), image.EncodeToPNG());
+            }
+            shelf.Clear();
         }
 
         static IEnumerator Film(string name, Vector3 position, Vector3 target, float fieldOfView, float[] times, System.Action start)
@@ -148,14 +163,19 @@ namespace Ilhado
                 yield return new WaitForEndOfFrame();
                 Snap($"{name}_{i:00}_{Mathf.RoundToInt(times[i] * 1000f):00000}", position, target, fieldOfView);
             }
+            if (Time.captureDeltaTime <= 0f) Develop();
         }
 
         static IEnumerator Exact(string name, Vector3 position, Vector3 target, float fieldOfView, float[] times, System.Action start)
         {
             Time.captureDeltaTime = 1f / 60f;
             yield return null;
+            float game = Time.time;
+            float server = air != null ? air.clock : 0f;
             yield return Film(name, position, target, fieldOfView, times, start);
+            if (air != null && pilot.Once("relogio")) pilot.Note($"passo fixo: {Time.time - game:0.00} s de jogo e {air.clock - server:0.00} s de servidor");
             Time.captureDeltaTime = 0f;
+            Develop();
         }
 
         static void Boom(Vector3 point, float radius, float structureDamage)

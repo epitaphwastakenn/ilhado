@@ -17,6 +17,7 @@ Shader "Ilhado/FxVolume"
         _Contrast ("Contraste", Float) = 1.15
         _GroundPlane ("Plano do chao", Vector) = (0, 1, 0, 0)
         _GroundSoft ("Suavidade na altura", Float) = 0
+        _Flat ("Luz uniforme", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -60,6 +61,7 @@ Shader "Ilhado/FxVolume"
                 float _Contrast;
                 float4 _GroundPlane;
                 float _GroundSoft;
+                float _Flat;
             CBUFFER_END
 
             struct Attributes
@@ -158,6 +160,8 @@ Shader "Ilhado/FxVolume"
                 half density = saturate((a.a - i.custom.y) / max(0.05, 1.0 - i.custom.y));
                 half alpha = density * i.color.a * fade;
                 half3 light = i.right.rgb * a.r + i.left * b.r + i.up * a.g + i.down * b.g + i.back * a.b + i.front * b.b;
+                half3 even = (i.right.rgb + i.left + i.up + i.down + i.back + i.front) * 0.21;
+                light = lerp(light, even, half(_Flat));
                 light = pow(max(light, 0.0001), half(_Contrast));
                 half glow = b.a * b.a * half(1.6 * _GlowGain) * i.custom.x * i.color.a;
                 glow *= glow / (glow + 0.13);

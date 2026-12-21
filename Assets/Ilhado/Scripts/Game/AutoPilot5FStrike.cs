@@ -31,6 +31,7 @@ namespace Ilhado
         {
             DebugCheats.Give(player, AirstrikeSystem.itemId, 1);
             yield return new WaitForSeconds(0.3f);
+            if (AirstrikeRadio.Holds(player.weapon.heldItem)) yield break;
             player.inventory.RequestBindHotbarRpc(4, Game.items.IndexOf(AirstrikeSystem.itemId));
             yield return new WaitForSeconds(0.2f);
             player.inventory.RequestSelectRpc(4);
@@ -147,11 +148,12 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.3f);
                 if (Game.pois.TryFind(PoiKind.Trader, out PoiInfo trader) && period == periods[0])
                 {
-                    Vector3 way = OpenSide(trader.position, 36f, 0f) - trader.position;
+                    Vector3 way = OpenSide(trader.position, Game.pois.safeZoneRadius + 26f, 1.7f) - trader.position;
                     way.y = 0f;
                     yield return MovePlayer(trader.position + way);
-                    yield return Face(Grounded(trader.position + way * 0.45f));
+                    yield return Face(Grounded(trader.position + way * 0.55f));
                     pilot.Shot("mira_proibida");
+                    Check(!AirstrikeRadio.isValid, "círculo vermelho perto do comerciante: " + AirstrikeRadio.prompt);
                     yield return new WaitForSeconds(0.3f);
                     yield return MovePlayer(site + new Vector3(3f, 0f, -38f));
                     yield return Face(site);

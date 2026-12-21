@@ -815,7 +815,7 @@ namespace Ilhado.EditorTools
             GameObject spike = BuildRootSpike(spikeMesh);
             GameObject log = Effect("ArvoreTronco", 1.2f, Shape(Spec(30, 0.9f, 10f, 0.4f, Swatch.WoodLight, Swatch.BarkDark), 1.8f, 60f, 0.6f), Shape(Spec(20, 1f, 8f, 1f, Swatch.Smoke, Swatch.Dirt), 0.2f, 85f, 1f));
             GameObject leafBurst = Effect("ArvoreFolhas", 1.6f, Shape(Spec(36, 1.4f, 6f, 0.45f, Swatch.LeafMid, Swatch.LeafLight), 0.3f, 70f, 0.8f));
-            GameObject fire = Effect("ArvoreFogo", 1.2f, Shape(Spec(30, 0.9f, 4f, 0.6f, Swatch.Fire, Swatch.Ember), -0.6f, 25f, 0.8f), Shape(Spec(12, 1.4f, 2f, 1.2f, Swatch.Smoke, Swatch.Black), -0.3f, 20f, 0.6f));
+            GameObject fire = FireBuilder.TreeFire("ArvoreFogo");
             GameObject thorns = Effect("ArvoreEspinhos", 1.1f, Shape(Spec(50, 0.8f, 18f, 0.6f, Swatch.TreantMoss, Swatch.LeafDark), 0.8f, 87f, 2f), Shape(Spec(20, 1f, 12f, 0.4f, Swatch.TreantBark, Swatch.BarkDark), 1.6f, 60f, 1.5f));
             GameObject death = Effect("ArvoreMorte", 2.4f, Shape(Spec(90, 2f, 10f, 0.6f, Swatch.LeafMid, Swatch.LeafLight), 0.4f, 80f, 4f), Shape(Spec(30, 1.5f, 12f, 0.5f, Swatch.WoodLight, Swatch.BarkDark), 1.6f, 60f, 2f));
             boss.fx = new[] { spike, log, leafBurst, fire, thorns, death };

@@ -135,7 +135,7 @@ namespace Ilhado.EditorTools
             if (y > top) top = y;
         }
 
-        static Swatch Coal(float speckle) => speckle < 0.07f ? Swatch.RootDark : speckle < 0.3f ? Swatch.BasaltDark : speckle < 0.36f ? Swatch.Basalt : Swatch.Soot;
+        static Swatch Coal(float speckle) => speckle < 0.1f ? Swatch.BasaltDark : speckle < 0.32f ? Swatch.Rubber : speckle < 0.56f ? Swatch.Black : Swatch.Soot;
 
         public void Twigs(Vector3 from, float size, int seed)
         {

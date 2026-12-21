@@ -412,6 +412,24 @@ namespace Ilhado
             if (Game.projectiles != null) Game.projectiles.PlayExplosion(center, radius, true, heavy);
         }
 
+        public static void ServerBlaze(Vector3 position, float radius, float seconds)
+        {
+            FireSystem system = instance;
+            if (system == null || !system.IsSpawned || !system.IsServer || !system.ready) return;
+            system.BlazeRpc(position, radius, seconds);
+            TerrainGenerator terrain = Game.terrain;
+            bool low = Mathf.Abs(position.y - terrain.SurfaceHeight(position.x, position.z)) < 0.8f && terrain.FuelAt(position.x, position.z) != FuelKind.None;
+            if (!low || system.grounds.Count >= system.maxGrounds) return;
+            system.Forget(position, radius * 0.5f);
+            system.AddGround(position, Mathf.Clamp(radius * 0.8f, 0.8f, 5f), BurnKind.Scorch, system.clock, new GroundState { outbreak = new Outbreak { attacker = DamageInfo.noClient, origin = position, started = system.clock }, generation = system.maxGeneration, nextSpread = float.MaxValue });
+        }
+
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        void BlazeRpc(Vector3 position, float radius, float seconds)
+        {
+            if (view != null) view.Blaze(position, radius, seconds);
+        }
+
         void ServerScar(Vector3 center, float radius, bool heavy, ulong attacker)
         {
             if (!ready) return;

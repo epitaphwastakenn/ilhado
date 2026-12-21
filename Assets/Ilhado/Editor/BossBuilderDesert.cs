@@ -368,7 +368,7 @@ namespace Ilhado.EditorTools
             effects[VermeAreia.fxSand] = sand;
             effects[VermeAreia.fxEruption] = eruption;
             effects[VermeAreia.fxSpit] = Spit("VermeCuspe");
-            effects[VermeAreia.fxFury] = Flare("VermeFuriaFx", Swatch.Fire, Swatch.DesertSand);
+            effects[VermeAreia.fxFury] = FireBuilder.Rage("VermeFuriaFx");
             effects[VermeAreia.fxDeath] = Blast("VermeMorte", Swatch.WormSkin, Swatch.DesertSand, Swatch.Bone);
             boss.fx = effects;
             boss.deathFxIndex = VermeAreia.fxDeath;
@@ -559,8 +559,8 @@ namespace Ilhado.EditorTools
             animator.deathSound = SfxId.Explosion;
             animator.aimVfxPrefab = Glint("TorretaMira");
             animator.hitVfxPrefab = Splash("TorretaAcerto", Swatch.Flash, Swatch.Gold);
-            animator.deathVfxPrefab = Blast("TorretaMorte", Swatch.Fire, Swatch.Smoke, Swatch.MetalDark);
-            animator.vanishVfxPrefab = Steam("TorretaSumir");
+            animator.deathVfxPrefab = FireBuilder.MachineBlast("TorretaMorte", 0.6f);
+            animator.vanishVfxPrefab = FireBuilder.Steam("TorretaSumir");
             BuildKit.SavePrefab(root, turretPrefabPath);
         }
 
@@ -695,12 +695,12 @@ namespace Ilhado.EditorTools
             boss.missilePrefab = Missile();
             boss.turretId = "torreta_mecha";
             var effects = new GameObject[MechaBandido.fxCount];
-            effects[MechaBandido.fxSteam] = Steam("MechaVapor");
-            effects[MechaBandido.fxExplosion] = Explosion("MechaExplosao");
+            effects[MechaBandido.fxSteam] = FireBuilder.Steam("MechaVapor");
+            effects[MechaBandido.fxExplosion] = FireBuilder.MachineBlast("MechaExplosao", 1f);
             effects[MechaBandido.fxDust] = Dust("MechaPoeira", 40);
             effects[MechaBandido.fxStep] = Dust("MechaPasso", 14);
-            effects[MechaBandido.fxFury] = Flare("MechaFuriaFx", Swatch.Fire, Swatch.Hazard);
-            effects[MechaBandido.fxDeath] = Blast("MechaMorte", Swatch.Fire, Swatch.MechaYellow, Swatch.MetalDark);
+            effects[MechaBandido.fxFury] = FireBuilder.Rage("MechaFuriaFx");
+            effects[MechaBandido.fxDeath] = FireBuilder.MachineDeath("MechaMorte");
             boss.fx = effects;
             boss.deathFxIndex = MechaBandido.fxDeath;
             BuildKit.SavePrefab(root, bossFolder + "/MechaBandido.prefab");
@@ -907,9 +907,7 @@ namespace Ilhado.EditorTools
             BuildKit.AddMesh(flame, Save(flameKit, "MisselMechaChama"), glow, false);
             GameObject trail = BuildKit.NewObject("Rastro", root.transform);
             trail.transform.localPosition = new Vector3(0f, 0f, -0.9f);
-            ParticleSystem smoke = AddLoop(trail, "Fumaca", new Puff { lifetime = 0.8f, speed = 0.4f, size = 0.8f, gravity = -0.1f, cone = 10f, radius = 0.1f, light = Swatch.Smoke, dark = Swatch.White }, 45f);
-            ParticleSystem.MainModule main = smoke.main;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
+            FireBuilder.Exhaust(trail.transform, Vector3.zero, 0.3f);
             return SaveLocal(root);
         }
 
@@ -1287,23 +1285,6 @@ namespace Ilhado.EditorTools
             shape.rotation = Vector3.zero;
             AddPuff(root, "Nuvem", new Puff { count = 14, lifetime = 1f, speed = 3f, size = 1.8f, gravity = 0f, cone = 60f, radius = 0.8f, light = Swatch.DesertSand, dark = Swatch.Smoke });
             return SaveVfx(root, 1.1f);
-        }
-
-        static GameObject Steam(string name)
-        {
-            GameObject root = BuildKit.NewObject(name);
-            AddPuff(root, "Vapor", new Puff { count = 30, lifetime = 1.5f, speed = 5f, size = 1.8f, gravity = -0.3f, cone = 35f, radius = 0.8f, light = Swatch.White, dark = Swatch.Smoke });
-            AddPuff(root, "Faiscas", new Puff { count = 12, lifetime = 0.6f, speed = 8f, size = 0.3f, gravity = 1f, cone = 60f, radius = 0.4f, light = Swatch.Flash, dark = Swatch.Fire });
-            return SaveVfx(root, 1.7f);
-        }
-
-        static GameObject Explosion(string name)
-        {
-            GameObject root = BuildKit.NewObject(name);
-            AddPuff(root, "Fogo", new Puff { count = 36, lifetime = 0.7f, speed = 9f, size = 1.6f, gravity = -0.2f, cone = 85f, radius = 0.8f, light = Swatch.Flash, dark = Swatch.Fire });
-            AddPuff(root, "Fumaca", new Puff { count = 24, lifetime = 1.4f, speed = 4f, size = 2.2f, gravity = -0.3f, cone = 70f, radius = 1f, light = Swatch.Smoke, dark = Swatch.Black });
-            AddPuff(root, "Estilhacos", new Puff { count = 14, lifetime = 0.9f, speed = 13f, size = 0.35f, gravity = 2f, cone = 60f, radius = 0.5f, light = Swatch.MetalDark, dark = Swatch.Ember });
-            return SaveVfx(root, 1.5f);
         }
 
         static GameObject Dust(string name, int count)

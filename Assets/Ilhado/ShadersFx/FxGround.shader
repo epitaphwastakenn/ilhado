@@ -82,8 +82,9 @@ Shader "Ilhado/FxGround"
                 soil *= 0.86 + 0.28 * half(fine);
                 half3 base = lerp(_Singe.rgb * (0.8 + 0.4 * half(grain)), soil, half(_Snow));
                 half cold = 1.0 - saturate(burn.g * 2.0);
-                half speck = step(0.94, half(fine)) * 0.5 * cold + smoothstep(0.5, 0.85, half(grain * broad * 1.7)) * 0.5 * cold;
-                half3 coal = lerp(_Char.rgb * (0.7 + 0.7 * half(grain)), _Ash.rgb, speck * 0.55);
+                float dusting = FxNoise(p * 8.7 + 21.0) * 0.62 + FxNoise(p * 21.0 + 4.0) * 0.38;
+                half ash = half(smoothstep(0.62, 0.86, dusting) * 0.55 + smoothstep(0.3, 0.62, grain * broad) * 0.4) * cold;
+                half3 coal = lerp(_Char.rgb * (0.7 + 0.7 * half(grain)), _Ash.rgb, ash * 0.6);
                 half3 albedo = lerp(base, coal, charred);
                 half cover = lerp(singed * 0.82, max(melted, wet * 0.35), half(_Snow));
                 cover = max(cover, charred * 0.97);
