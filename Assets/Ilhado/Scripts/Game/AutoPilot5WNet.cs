@@ -228,6 +228,7 @@ namespace Ilhado
 
         static PlayerAgent Other(PlayerAgent player)
         {
+            if (!player.IsServer) return Game.FindPlayer(Unity.Netcode.NetworkManager.ServerClientId);
             for (int i = Game.players.Count - 1; i >= 0; i--) if (Game.players[i] != null && Game.players[i] != player && Game.players[i].IsSpawned) return Game.players[i];
             return null;
         }
