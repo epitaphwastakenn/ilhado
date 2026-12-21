@@ -69,7 +69,7 @@ namespace Ilhado
             switch (color)
             {
                 case Trait.StreakColor:
-                    if (profile[Trait.Hair] == 0) return "Sem cabelo, as mechas não aparecem";
+                    if (profile[Trait.Hair] == 0 || profile[Trait.Hair] == 6) return "Nesse corte as mechas não aparecem";
                     if (profile[Trait.Streaks] == 9) return "O arco-íris já tem as próprias cores";
                     return profile[Trait.Streaks] == 0 ? "Escolha um tipo de mecha para usar a cor" : null;
                 case Trait.HairColor:
@@ -137,7 +137,7 @@ namespace Ilhado
                     tabs = new[]
                     {
                         Without(Tab("Formato", Trait.FaceShape, Shot(16f, 1.605f, 0.72f), wholeHead), Trait.Beard, Trait.FacePaint),
-                        Without(Tab("Nariz", Trait.Nose, Shot(48f, 1.555f, 0.3f, -0.13f, 3f, 0.16f), closeFace), Trait.Beard, Trait.FacePaint, Trait.FaceGear),
+                        Without(Tab("Nariz", Trait.Nose, Shot(74f, 1.555f, 0.25f, -0.185f, 3f, 0.09f), closeFace), Trait.Beard, Trait.FacePaint, Trait.FaceGear),
                         Without(Tab("Boca", Trait.Mouth, Shot(10f, 1.485f, 0.27f, -0.03f), closeFace, Trait.Lips), Trait.Beard, Trait.FacePaint),
                         Without(Tab("Orelhas", Trait.Ears, Shot(52f, 1.59f, 0.42f, 0.13f, 3f, 0.18f), Shot(48f, 1.6f, 0.8f)), Trait.Hair, Trait.Earrings),
                         Without(Tab("Bochechas", Trait.Blush, Shot(8f, 1.55f, 0.5f), closeFace), Trait.Beard, Trait.FacePaint),
@@ -212,13 +212,13 @@ namespace Ilhado
                     icon = Shot(4f, 1.32f, 0.62f),
                     tabs = new[]
                     {
-                        Without(Tab("Brincos", Trait.Earrings, Shot(-62f, 1.555f, 0.3f, -0.07f), Shot(-46f, 1.56f, 0.7f), Trait.Metal), Trait.Hair, Trait.Beard),
+                        Without(Tab("Brincos", Trait.Earrings, Shot(-62f, 1.528f, 0.2f, -0.12f, 3f, 0.22f), Shot(-46f, 1.56f, 0.7f), Trait.Metal), Trait.Hair, Trait.Beard),
                         Without(Tab("Piercing", Trait.Piercing, Shot(-26f, 1.565f, 0.36f), closeFace, Trait.Metal), Trait.Beard, Trait.FacePaint, Trait.FaceGear),
                         Without(Tab("No rosto", Trait.FaceGear, Shot(8f, 1.615f, 0.64f), wholeHead, Trait.Metal), Trait.Beard, Trait.FacePaint),
                         Without(Bare(Tab("Colar", Trait.Necklace, Shot(4f, 1.27f, 0.4f), Shot(4f, 1.25f, 0.8f), Trait.Metal)), Trait.Beard, Trait.Top, Trait.BodyHair, Trait.TattooChest),
                         Bare(Tab("Pulso direito", Trait.WristRight, Shot(-72f, 0.835f, 0.24f, -0.095f), Shot(-56f, 0.88f, 0.7f, -0.1f), Trait.Metal)),
                         Bare(Tab("Pulso esquerdo", Trait.WristLeft, Shot(72f, 0.835f, 0.24f, 0.095f), Shot(56f, 0.88f, 0.7f, 0.1f), Trait.Metal)),
-                        Tab("Anel", Trait.Ring, Shot(-74f, 0.69f, 0.17f, -0.09f, 3f, 0.3f), Shot(-62f, 0.76f, 0.5f, -0.17f, 3f, 0.25f), Trait.Metal)
+                        Tab("Anel", Trait.Ring, Shot(-74f, 0.69f, 0.17f, -0.09f, 3f, 0.3f), Shot(-62f, 0.7f, 0.5f, -0.2f, 3f, 0.33f), Trait.Metal)
                     }
                 },
                 new CatalogSection

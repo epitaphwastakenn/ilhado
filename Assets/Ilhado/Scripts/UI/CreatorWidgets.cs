@@ -11,7 +11,7 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class CreatorStyle
     {
-        public static readonly Color page = new Color(0.047f, 0.055f, 0.067f, 1f);
+        public static readonly Color page = new Color(0.07f, 0.08f, 0.096f, 1f);
         public static readonly Color thumb = new Color(0.26f, 0.3f, 0.355f, 1f);
         public static readonly Color thumbHover = new Color(0.35f, 0.4f, 0.47f, 1f);
         public static readonly Color thumbShade = new Color(0.07f, 0.08f, 0.1f, 0.72f);
@@ -545,21 +545,33 @@ namespace Ilhado
                 buttons.Add(button);
             }
             float top = titled ? titleHeight : 0f;
-            float side = (width - buttonGap * (count - 1)) / count;
-            float size = UiTheme.smallSize + 2f;
+            const float letters = UiTheme.smallSize + 2f;
+            const float padding = 22f;
+            float spare = width - buttonGap * (count - 1);
+            var needs = new float[count];
+            float widest = 0f;
+            float total = 0f;
             for (int i = 0; i < count; i++)
             {
                 TextMeshProUGUI caption = UiCoreStyle.Caption(buttons[i]);
-                caption.fontSize = UiTheme.smallSize + 2f;
-                size = Mathf.Min(size, caption.fontSize * (side - 18f) / Mathf.Max(1f, caption.GetPreferredValues(names[i], 1000f, 100f).x));
+                caption.fontSize = letters;
+                needs[i] = caption.GetPreferredValues(names[i], 1000f, 100f).x + padding;
+                widest = Mathf.Max(widest, needs[i]);
+                total += needs[i];
             }
+            bool even = widest <= spare / count;
+            float grow = even ? 0f : Mathf.Max(0f, spare - total) / count;
+            float shrink = even ? 1f : Mathf.Min(1f, spare / total);
+            float left = 0f;
             for (int i = 0; i < buttons.Count; i++)
             {
                 UiKit.SetActive(buttons[i], i < count);
                 if (i >= count) continue;
                 UiCoreStyle.SetCaption(buttons[i], names[i]);
-                UiCoreStyle.Caption(buttons[i]).fontSize = size;
-                UiCoreStyle.TopLeft((RectTransform)buttons[i].transform, i * (side + buttonGap), top, side, buttonHeight);
+                UiCoreStyle.Caption(buttons[i]).fontSize = letters * shrink;
+                float side = even ? spare / count : needs[i] * shrink + grow;
+                UiCoreStyle.TopLeft((RectTransform)buttons[i].transform, left, top, side, buttonHeight);
+                left += side + buttonGap;
             }
             return top + buttonHeight;
         }

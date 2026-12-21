@@ -9,6 +9,7 @@ namespace Ilhado
         const float sharpenDelay = 0.45f;
         const float nearestSpan = 0.42f;
         const float widestSpan = 2.5f;
+        const float narrowest = 0.72f;
 
         public Vector3 origin = new Vector3(0f, -600f, 0f);
 
@@ -19,6 +20,7 @@ namespace Ilhado
         RenderTexture texture;
         PortraitFrame current;
         PortraitFrame goal;
+        float fit = 1f;
         float idleTime;
         float quietTime;
         bool sharp;
@@ -64,6 +66,7 @@ namespace Ilhado
             }
             lens.targetTexture = texture;
             lens.aspect = width / (float)height;
+            fit = Mathf.Max(1f, narrowest / lens.aspect);
             lens.enabled = true;
             body.SetActive(true);
             SetLights(true);
@@ -179,10 +182,12 @@ namespace Ilhado
         void Place()
         {
             body.transform.rotation = Quaternion.Euler(0f, current.yaw, 0f);
-            PortraitRig.Aim(lens.transform, origin, current);
+            PortraitFrame seen = current;
+            seen.span *= fit;
+            PortraitRig.Aim(lens.transform, origin, seen);
             Vector3 feet = lens.WorldToViewportPoint(origin);
             feetPoint = new Vector2(feet.x, feet.y);
-            feetScale = 1f / Mathf.Max(0.05f, current.span);
+            feetScale = 1f / Mathf.Max(0.05f, seen.span);
         }
 
         void Release()
