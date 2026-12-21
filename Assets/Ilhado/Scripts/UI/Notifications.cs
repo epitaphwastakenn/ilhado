@@ -7,6 +7,8 @@ namespace Ilhado
 {
     public class Notifications : MonoBehaviour, IHudElement
     {
+        const float loweredBottom = 52f;
+
         public int maxEntries = 6;
         public float width = 390f;
         public float spacing = 6f;
@@ -37,6 +39,7 @@ namespace Ilhado
         readonly Stack<Entry> pool = new Stack<Entry>();
 
         public bool raised { get; set; }
+        public bool lowered { get; set; }
         public int count => entries.Count;
 
         public void Build(Hud owner)
@@ -148,7 +151,7 @@ namespace Ilhado
                 y += entry.height + spacing;
             }
             float height = ((RectTransform)transform).rect.height;
-            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - 8f - y : bottom);
+            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - 8f - y : lowered ? loweredBottom : bottom);
         }
     }
 }

@@ -79,7 +79,7 @@ namespace Ilhado
             }
             Game.ui.CloseAll();
             yield return new WaitForSeconds(0.3f);
-            Check(pilot, !crafting.isShown && !Game.ui.hud.notifications.raised, "fechar esconde tudo");
+            Check(pilot, !crafting.isShown && !Game.ui.hud.notifications.raised && !Game.ui.hud.notifications.lowered, "fechar esconde tudo e os avisos voltam ao lugar");
             Summary(pilot, "uiBoth");
             pilot.Leave();
         }

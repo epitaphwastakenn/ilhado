@@ -292,9 +292,15 @@ namespace Ilhado
             if (inventoryBody.gameObject.activeSelf == selectedCrafting) inventoryBody.gameObject.SetActive(!selectedCrafting);
             if (craftingBody.gameObject.activeSelf != selectedCrafting) craftingBody.gameObject.SetActive(selectedCrafting);
             if (footerHint.enabled == selectedCrafting) footerHint.enabled = !selectedCrafting;
+            LowerNotices(!selectedCrafting);
             if (selectedCrafting) craftingScreen.Show(station);
             else craftingScreen.Hide();
             Refresh();
+        }
+
+        void LowerNotices(bool value)
+        {
+            if (root.hud != null && root.hud.notifications != null) root.hud.notifications.lowered = value;
         }
 
         public void DetachContainer()
@@ -338,6 +344,7 @@ namespace Ilhado
             hovered = null;
             pending = false;
             craftingScreen.Hide();
+            LowerNotices(false);
             Detach(true);
             station = null;
             tab = ScreenTab.Inventory;
