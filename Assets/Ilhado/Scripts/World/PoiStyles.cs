@@ -48,6 +48,11 @@ namespace Ilhado
         public bool porch;
         public bool mullions;
         public bool vigas;
+        public WallLining lining;
+        public Swatch lower;
+        public Swatch lowerAlt;
+        public Swatch rail;
+        public float liningFloor;
     }
 
     public static class PoiStyles

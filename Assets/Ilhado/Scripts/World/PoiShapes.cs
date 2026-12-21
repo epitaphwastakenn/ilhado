@@ -378,9 +378,11 @@ namespace Ilhado
                 SheetEdge(kit, a + columns, a + columns + width, sheetFront[a + columns + width] - sheetFront[a + columns + width - 1], edge);
             }
             if (!f.b.noting) return;
-            Bounds bounds = kit.Range(start, Matrix4x4.TRS(f.origin, f.rotation, Vector3.one).inverse);
+            Bounds bounds = Reach(f, start);
             f.b.NoteRange(start, PartShape.Box, f.At(bounds.center), f.rotation, bounds.extents, front);
         }
+
+        static Bounds Reach(ItemFrame f, int start) => f.b.kit.Range(start, Matrix4x4.TRS(f.b.World(f.origin), f.b.rotation * f.rotation, Vector3.one).inverse);
 
         static float SheetRow(int k, int rows) => rows < 2 ? k : k == rows ? 1f : k * 0.95f / (rows - 1f);
 
@@ -428,7 +430,7 @@ namespace Ilhado
             kit.QuadAround(At(q * inner + bottom), At(q * outer + bottom), At(q * outer + shoulder), At(q * inner + top), middle, dark);
             if (low > 0.02f) kit.QuadAround(At(p * inner + bottom), At(q * inner + bottom), At(q * outer + bottom), At(p * outer + bottom), middle, dark);
             if (!f.b.noting) return;
-            Bounds bounds = kit.Range(start, Matrix4x4.TRS(f.origin, f.rotation, Vector3.one).inverse);
+            Bounds bounds = Reach(f, start);
             f.b.NoteRange(start, PartShape.Box, f.At(bounds.center), f.rotation, bounds.extents, swatch);
         }
 
@@ -475,7 +477,7 @@ namespace Ilhado
                 kit.TriangleFacing(f.At(foot), low, next, f.rotation * Vector3.down, PoiTones.Dark(other));
             }
             if (!f.b.noting) return;
-            Bounds bounds = kit.Range(start, Matrix4x4.TRS(f.origin, f.rotation, Vector3.one).inverse);
+            Bounds bounds = Reach(f, start);
             f.b.NoteRange(start, PartShape.Box, f.At(bounds.center), f.rotation, bounds.extents, main);
         }
 
@@ -582,7 +584,7 @@ namespace Ilhado
                 if (path.sqrMagnitude < 0.5f) path = before;
                 u = (u - path * Vector3.Dot(u, path)).normalized;
                 Vector3 v = Vector3.Cross(u, path);
-                float stretch = 1f / Mathf.Max(0.6f, Mathf.Sqrt((1f + Vector3.Dot(before, after)) * 0.5f));
+                float stretch = 1f / Mathf.Max(0.6f, Mathf.Sqrt(Mathf.Max(0f, (1f + Vector3.Dot(before, after)) * 0.5f)));
                 for (int i = 0; i < sides; i++)
                 {
                     float angle = (i + 0.5f) * Mathf.PI * 2f / sides;

@@ -364,7 +364,8 @@ namespace Ilhado
                 f.Block(V(0f, 0.72f, 1.68f), V(0.96f, 1.16f, 0.2f), 0.02f, Swatch.MetalPlateDark);
                 f.Panel(V(0f, 0.7f, 1.79f), V(0.8f, 1.06f, 0.05f), 0.08f, 0.016f, Swatch.ClothOlive, Swatch.TundraMoss);
                 f.Handle(V(0.26f, 0.7f, 1.815f), 0.2f, true, 0.05f, 0.016f, Swatch.MetalLight);
-                f.Card(V(0f, 0.98f, 1.8f), 0.3f, 0.14f, Swatch.ClothYellow);
+                f.Card(V(0f, 0.98f, 1.8035f), 0.3f, 0.14f, Swatch.ClothYellow);
+                f.Card(V(0f, 0.98f, 1.8075f), 0.22f, 0.02f, Swatch.ClothBlack);
                 f.Block(V(-1.76f, 0.5f, 0.4f), PoiShapes.Yaw(-77f), V(0.5f, 0.66f, 0.26f), 0.02f, Swatch.MetalPlate);
                 f.Pipe(0.03f, 5, Swatch.ClothBlack, false, stackalloc Vector3[] { V(-1.84f, 0.84f, 0.42f), V(-1.86f, 1.1f, 0.42f), V(-1.74f, 1.3f, 0.4f) });
             }
@@ -672,7 +673,7 @@ namespace Ilhado
             Swatch light = PoiTones.Light(stone);
             using (f.b.Piece(PartShape.Prism, f.origin, f.rotation, dark))
             {
-                f.Lathe(V(0f, -0.2f, 0f), 24, stackalloc Spin[] { new Spin(7.42f, 0f, PoiTones.Dark(dark)), new Spin(7.3f, 0.22f, PoiTones.Dark(dark)), new Spin(4.3f, 0.52f, PoiTones.Dark(dark)), new Spin(4.3f, 0.6f, PoiTones.Dark(dark)) });
+                f.Lathe(V(0f, -0.2f, 0f), 24, stackalloc Spin[] { new Spin(7.42f, 0f, PoiTones.Dark(dark)), new Spin(7.3f, 0.22f, PoiTones.Dark(dark)), new Spin(4.1f, 0.52f, PoiTones.Dark(dark)), new Spin(4.1f, 0.6f, PoiTones.Dark(dark)) });
                 for (int ring = 0; ring < 3; ring++)
                 {
                     int slabs = 24 - ring * 4;
@@ -695,7 +696,7 @@ namespace Ilhado
                     for (int i = 0; i < slabs; i++)
                     {
                         float arc = 360f / slabs;
-                        float start = (i + ring * 0.5f) * arc;
+                        float start = (i + ring * 0.5f) * arc + 5.5f;
                         int roll = (i * 5 + ring * 3) % 9;
                         f.Arc(Vector3.zero, start + 0.5f, start + arc - 0.5f, Mathf.Max(0.02f, outer - 1.32f), outer, 0.3f, 0.8f, 0.035f, roll < 2 ? dark : roll == 4 ? light : stone);
                     }
@@ -843,16 +844,54 @@ namespace Ilhado
         {
             using (f.Sub(foot).Piece(Swatch.Gold))
             {
-                f.Lathe(foot, 9, stackalloc Spin[] { new Spin(0.46f * size, 0f, Swatch.BrassDark), new Spin(0.38f * size, 0.08f * size, Swatch.Gold), new Spin(0.22f * size, 0.2f * size, Swatch.Gold), new Spin(0.06f * size, 0.27f * size, Swatch.Coin), new Spin(0f, 0.27f * size, Swatch.Gold) });
-                for (int i = 0; i < 20; i++)
+                f.Mottled(foot + V(0f, -0.03f * size, 0f), PoiShapes.Yaw(PoiGoods.Pick(seed, 1) * 360f), V(0.44f, 0.27f, 0.4f) * size, 2, 0.09f, seed, Swatch.Gold, Swatch.Coin, Swatch.BrassDark);
+                f.Mottled(foot + V(0.24f, -0.03f, 0.2f) * size, PoiShapes.Yaw(PoiGoods.Pick(seed, 2) * 360f), V(0.26f, 0.16f, 0.24f) * size, 1, 0.1f, seed + 3, Swatch.Gold, Swatch.Coin, Swatch.BrassDark);
+                for (int i = 0; i < 38; i++)
                 {
-                    float angle = i * 2.4f;
-                    float ring = Mathf.Sqrt((i + 1) / 20f) * 0.5f * size;
-                    float y = Mathf.Max(0.012f, 0.25f * size * (1f - ring / (0.46f * size)));
-                    f.Lathe(foot + V(Mathf.Cos(angle) * ring, y, Mathf.Sin(angle) * ring), Quaternion.Euler(PoiGoods.Pick(seed, i) * 50f - 25f, 0f, PoiGoods.Pick(seed, i + 30) * 50f - 25f), 6, stackalloc Spin[] { new Spin(0.055f, 0f, Swatch.BrassDark), new Spin(0.055f, 0.016f, Swatch.Coin), new Spin(0f, 0.016f, i % 3 == 0 ? Swatch.Flash : Swatch.Gold) });
+                    float angle = i * 2.4f + PoiGoods.Pick(seed, i + 90) * 0.4f;
+                    float ring = Mathf.Sqrt((i + 0.6f) / 38f) * 1.16f;
+                    bool loose = ring > 0.94f;
+                    float slope = Mathf.Min(ring, 0.9f);
+                    float y = loose ? 0.004f + (i & 1) * 0.012f : 0.255f * size * Mathf.Sqrt(1f - slope * slope) - 0.03f * size;
+                    Vector3 normal = loose ? Vector3.up : V(Mathf.Cos(angle) * slope / 0.44f, Mathf.Sqrt(1f - slope * slope) / 0.27f, Mathf.Sin(angle) * slope / 0.4f).normalized;
+                    Quaternion lie = Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler((PoiGoods.Pick(seed, i) - 0.5f) * (loose ? 0f : 34f), i * 47f, (PoiGoods.Pick(seed, i + 30) - 0.5f) * (loose ? 0f : 34f));
+                    Coin(f, foot + V(Mathf.Cos(angle) * ring * 0.44f * size, y, Mathf.Sin(angle) * ring * 0.4f * size), lie, 0.05f, i);
                 }
-                f.Lathe(foot + V(0.1f * size, 0.17f * size, 0.12f * size), Quaternion.Euler(24f, 0f, -18f), 8, stackalloc Spin[] { new Spin(0.06f, 0f, Swatch.BrassDark), new Spin(0.02f, 0.03f, Swatch.Gold), new Spin(0.02f, 0.09f, Swatch.Gold), new Spin(0.075f, 0.14f, Swatch.Gold), new Spin(0.085f, 0.22f, Swatch.Coin), new Spin(0.065f, 0.22f, Swatch.BrassDark), new Spin(0f, 0.14f, Swatch.BrassDark) });
-                for (int i = 0; i < 4; i++) f.Lump(foot + V((PoiGoods.Pick(seed, i + 60) - 0.5f) * 0.5f * size, 0.17f * size, (PoiGoods.Pick(seed, i + 70) - 0.5f) * 0.5f * size), Quaternion.Euler(i * 50f, i * 30f, 0f), Vector3.one * 0.045f, 0, 0f, i, i % 3 == 0 ? Swatch.ClothRed : i % 3 == 1 ? Swatch.LeafLight : Swatch.Crystal);
+                for (int stack = 0; stack < 3; stack++)
+                {
+                    float angle = PoiGoods.Pick(seed, stack + 140) * 2f + stack * 2.1f;
+                    Vector3 spot = foot + V(Mathf.Cos(angle) * 0.56f * size, 0f, Mathf.Sin(angle) * 0.52f * size);
+                    int coins = 3 + Mathf.FloorToInt(PoiGoods.Pick(seed, stack + 150) * 5f);
+                    for (int k = 0; k < coins; k++) Coin(f, spot + V((PoiGoods.Pick(seed, stack * 9 + k + 160) - 0.5f) * 0.014f, k * 0.017f, (PoiGoods.Pick(seed, stack * 9 + k + 190) - 0.5f) * 0.014f), PoiShapes.Yaw(k * 23f), 0.052f, k + stack);
+                }
+                f.Lathe(foot + V(0.12f, 0.2f, 0.06f) * size, Quaternion.Euler(34f, 0f, -26f), 9, stackalloc Spin[] { new Spin(0.06f, 0f, Swatch.BrassDark), new Spin(0.055f, 0.012f, Swatch.Coin), new Spin(0.016f, 0.03f, Swatch.Gold), new Spin(0.026f, 0.06f, Swatch.Coin), new Spin(0.015f, 0.09f, Swatch.Gold), new Spin(0.066f, 0.13f, Swatch.Gold), new Spin(0.08f, 0.17f, Swatch.ClothRed), new Spin(0.082f, 0.2f, Swatch.Coin), new Spin(0.086f, 0.235f, Swatch.Flash), new Spin(0.07f, 0.235f, Swatch.BrassDark), new Spin(0f, 0.14f, Swatch.Velvet) });
+                Crown(f.Sub(foot + V(-0.13f, 0.215f, 0.04f) * size, Quaternion.Euler(-16f, 30f, 14f)));
+                for (int i = 0; i < 7; i++)
+                {
+                    float angle = i * 0.9f + PoiGoods.Pick(seed, i + 60);
+                    float ring = 0.34f + PoiGoods.Pick(seed, i + 70) * 0.5f;
+                    Swatch gem = i % 4 == 0 ? Swatch.ClothRed : i % 4 == 1 ? Swatch.Crystal : i % 4 == 2 ? Swatch.LeafLight : Swatch.LichPurple;
+                    Vector3 spot = foot + V(Mathf.Cos(angle) * ring * 0.44f * size, 0.27f * size * Mathf.Sqrt(1f - ring * ring) - 0.015f * size, Mathf.Sin(angle) * ring * 0.4f * size);
+                    f.Lathe(spot, Quaternion.Euler(i * 23f, i * 61f, 20f), 6, stackalloc Spin[] { new Spin(0f, -0.03f, PoiTones.Dark(gem)), new Spin(0.036f, 0.008f, PoiTones.Dark(gem)), new Spin(0.036f, 0.016f, gem), new Spin(0.02f, 0.034f, PoiTones.Light(gem)), new Spin(0f, 0.034f, Swatch.White) });
+                }
+                f.Pipe(0.007f, 4, Swatch.White, true, stackalloc Vector3[] { foot + V(0.3f, 0.14f, -0.2f) * size, foot + V(0.36f, 0.1f, -0.26f) * size, foot + V(0.46f, 0.035f, -0.27f) * size, foot + V(0.53f, 0.012f, -0.2f) * size, foot + V(0.58f, 0.012f, -0.1f) * size });
+            }
+        }
+
+        static void Coin(ItemFrame f, Vector3 foot, Quaternion turn, float radius, int index)
+        {
+            f.Lathe(foot, turn, 7, stackalloc Spin[] { new Spin(radius, 0f, Swatch.BrassDark), new Spin(radius, 0.013f, Swatch.Brass), new Spin(radius * 0.78f, 0.015f, index % 3 == 0 ? Swatch.Flash : Swatch.Coin), new Spin(0f, 0.013f, index % 2 == 0 ? Swatch.Gold : Swatch.Brass) });
+        }
+
+        static void Crown(ItemFrame f)
+        {
+            f.Lathe(Vector3.zero, 10, stackalloc Spin[] { new Spin(0.085f, 0f, Swatch.Brass), new Spin(0.095f, 0f, Swatch.BrassDark), new Spin(0.097f, 0.03f, Swatch.Coin), new Spin(0.092f, 0.036f, Swatch.Gold), new Spin(0.096f, 0.07f, Swatch.Gold), new Spin(0.086f, 0.07f, Swatch.Flash), new Spin(0.082f, 0.005f, Swatch.BrassDark) });
+            for (int i = 0; i < 5; i++)
+            {
+                Quaternion turn = PoiShapes.Yaw(i * 72f);
+                f.Leg(turn * V(0f, 0.062f, 0.091f), turn * V(0f, 0.135f, 0.102f), new Vector2(0.05f, 0.01f), new Vector2(0.012f, 0.008f), Swatch.Gold, PoiShapes.capBoth);
+                f.Ball(turn * V(0f, 0.142f, 0.103f), Vector3.one * 0.013f, 0, Swatch.Flash);
+                f.Ball(turn * V(0f, 0.018f, 0.097f), Vector3.one * 0.012f, 0, i % 2 == 0 ? Swatch.ClothRed : Swatch.ClothBlue);
             }
         }
     }

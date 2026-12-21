@@ -19,6 +19,7 @@ namespace Ilhado
 
         static readonly StringBuilder signatures = new StringBuilder();
         static readonly StringBuilder solids = new StringBuilder();
+        static readonly StringBuilder shimmer = new StringBuilder();
         static readonly List<Obstacle> obstacles = new List<Obstacle>();
         static IEnumerator<float> script;
         static float resumeAt;
@@ -28,6 +29,7 @@ namespace Ilhado
         {
             signatures.Clear();
             solids.Clear();
+            shimmer.Clear();
             obstacles.Clear();
             script = null;
             resumeAt = 0f;
@@ -36,11 +38,13 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces")) PoiBuild.recordAll = true;
+            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces") || Has("-qSolids") || Has("-qWeights")) PoiBuild.recordAll = true;
             AutoPilot.RegisterMode("qCatalog", (pilot, player, t) => Drive(pilot, player, t, Catalog));
             AutoPilot.RegisterMode("qRooms", (pilot, player, t) => Drive(pilot, player, t, Rooms));
             AutoPilot.RegisterMode("qPlaces", (pilot, player, t) => Drive(pilot, player, t, Places));
             AutoPilot.RegisterMode("qBudget", (pilot, player, t) => Drive(pilot, player, t, Budget));
+            AutoPilot.RegisterMode("qSolids", (pilot, player, t) => Drive(pilot, player, t, Worlds));
+            AutoPilot.RegisterMode("qWeights", (pilot, player, t) => Drive(pilot, player, t, Weights));
         }
 
         static bool Has(string key) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), key) >= 0;
@@ -97,15 +101,16 @@ namespace Ilhado
             signatures.Clear();
             int flickers = 0;
             int total = 0;
+            int invalid = 0;
+            Game.terrain.QueryObstacles(stand, 30f, obstacles);
+            var known = new HashSet<Vector3>();
+            for (int i = 0; i < obstacles.Count; i++) known.Add(obstacles[i].position);
             for (int i = 0; i < list.Count; i++)
             {
                 PropExhibit exhibit = list[i];
                 if (!Wanted(filter, exhibit.name)) continue;
                 int children = Game.pois.transform.childCount;
                 int tops = Game.pois.lootTops.Count;
-                Vector3 center = stand;
-                Game.terrain.QueryObstacles(center, 30f, obstacles);
-                int blocked = obstacles.Count;
                 int next = 0;
                 PoiRecord record = Game.pois.BuildExtra(exhibit.name, stand, 4242 + i * 31, b =>
                 {
@@ -118,13 +123,16 @@ namespace Ilhado
                 Transform root = Game.pois.transform.GetChild(children);
                 Bounds bounds = Extent(root);
                 int triangles = Triangles(record);
-                int bad = Flicker(record, out string where);
+                int bad = Flicker(record, exhibit.name, stand, Quaternion.Euler(0f, -yaw, 0f));
                 flickers += bad;
+                int lost = Broken(root);
+                invalid += lost;
                 total += triangles;
-                Game.terrain.QueryObstacles(center, 30f, obstacles);
-                Solids(exhibit.name, root, tops, blocked, stand, Quaternion.Euler(0f, -yaw, 0f));
-                signatures.Append(exhibit.name).Append(" sorteio=").Append(next).Append(" saque=").Append(LootHash(tops)).Append(" colisor=").Append(ColliderHash(root)).Append(" obstaculo=").Append(ObstacleHash(blocked)).AppendLine();
-                pilot.Note($"{exhibit.name}: tri={triangles} partes={record.parts.Count} tamanho={bounds.size:F2}" + (bad > 0 ? " CINTILA=" + bad + " " + where : string.Empty));
+                Game.terrain.QueryObstacles(stand, 30f, obstacles);
+                obstacles.RemoveAll(obstacle => !known.Add(obstacle.position));
+                Solids(exhibit.name, root, tops, stand, Quaternion.Euler(0f, -yaw, 0f));
+                signatures.Append(exhibit.name).Append(" sorteio=").Append(next).Append(" saque=").Append(LootHash(tops)).Append(" colisor=").Append(ColliderHash(root)).Append(" obstaculo=").Append(obstacles.Count).AppendLine();
+                pilot.Note($"{exhibit.name}: tri={triangles} partes={record.parts.Count} tamanho={bounds.size:F2}" + (bad > 0 ? " CINTILA=" + bad : string.Empty) + (lost > 0 ? " INVALIDO=" + lost : string.Empty));
                 open.SetActive(!exhibit.indoor);
                 room.SetActive(exhibit.indoor);
                 yield return 0.05f;
@@ -138,7 +146,9 @@ namespace Ilhado
             }
             File.WriteAllText(Path.Combine(pilot.shotFolder, "assinatura.txt"), signatures.ToString());
             File.WriteAllText(Path.Combine(pilot.shotFolder, "solidos.txt"), solids.ToString());
+            File.WriteAllText(Path.Combine(pilot.shotFolder, "cintila.txt"), shimmer.ToString());
             pilot.Note($"{(flickers == 0 ? "OK   " : "FALHA")} catalogo: {list.Count} pecas, {total} triangulos, {flickers} faces coplanares de cores diferentes");
+            pilot.Note($"{(invalid == 0 ? "OK   " : "FALHA")} vertices invalidos: {invalid}");
         }
 
         static float SunYaw()
@@ -244,6 +254,21 @@ namespace Ilhado
             Object.Destroy(holder);
         }
 
+        static int Broken(Transform root)
+        {
+            int count = 0;
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Mesh mesh = filter.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                foreach (Vector3 point in mesh.vertices)
+                {
+                    if (float.IsNaN(point.x + point.y + point.z) || float.IsInfinity(point.x + point.y + point.z)) count++;
+                }
+            }
+            return count;
+        }
+
         static int Triangles(PoiRecord record)
         {
             int count = 0;
@@ -252,7 +277,7 @@ namespace Ilhado
             return count;
         }
 
-        static void Solids(string name, Transform root, int fromTop, int fromObstacle, Vector3 stand, Quaternion back)
+        static void Solids(string name, Transform root, int fromTop, Vector3 stand, Quaternion back)
         {
             foreach (BoxCollider box in root.GetComponentsInChildren<BoxCollider>())
             {
@@ -261,7 +286,7 @@ namespace Ilhado
             }
             IReadOnlyList<PoiLootTop> tops = Game.pois.lootTops;
             for (int i = fromTop; i < tops.Count; i++) Line(name, "saque", back * (tops[i].center - stand), new Vector3(tops[i].half.x, tops[i].half.y, tops[i].embedded ? 1f : tops[i].rug ? 2f : 0f), back * (Quaternion.Euler(0f, tops[i].yaw, 0f) * Vector3.forward));
-            for (int i = fromObstacle; i < obstacles.Count; i++) Line(name, "obstaculo", back * (obstacles[i].position - stand), new Vector3(obstacles[i].radius, 0f, 0f), Vector3.zero);
+            for (int i = 0; i < obstacles.Count; i++) Line(name, "obstaculo", back * (obstacles[i].position - stand), new Vector3(obstacles[i].radius, 0f, 0f), Vector3.zero);
         }
 
         static void Line(string name, string kind, Vector3 center, Vector3 size, Vector3 forward) => solids.Append(name).Append(' ').Append(kind).Append(' ').Append(Three(center)).Append(' ').Append(Three(size)).Append(' ').Append(Three(forward)).AppendLine();
@@ -293,13 +318,6 @@ namespace Ilhado
             return count + "/" + (sum & 0xffffff).ToString("x6");
         }
 
-        static string ObstacleHash(int before)
-        {
-            int sum = 0;
-            for (int i = before; i < obstacles.Count; i++) sum += Mix(17, new Vector3(obstacles[i].position.x, obstacles[i].radius, obstacles[i].position.z));
-            return (obstacles.Count - before) + "/" + (sum & 0xffffff).ToString("x6");
-        }
-
         static int Mix(int hash, Vector3 value)
         {
             unchecked
@@ -320,13 +338,13 @@ namespace Ilhado
             public Vector2 paint;
         }
 
-        static int Flicker(PoiRecord record, out string where)
+        static int Flicker(PoiRecord record, string name, Vector3 stand, Quaternion back)
         {
             const float apart = 0.0015f;
-            where = string.Empty;
             var buckets = new Dictionary<Vector3Int, List<Face>>();
-            Collect(record.opaque, buckets);
-            Collect(record.glow, buckets);
+            var all = new List<Face>();
+            Collect(record.opaque, stand, back, buckets, all);
+            Collect(record.glow, stand, back, buckets, all);
             int found = 0;
             foreach (KeyValuePair<Vector3Int, List<Face>> pair in buckets)
             {
@@ -339,39 +357,82 @@ namespace Ilhado
                 {
                     for (int j = i + 1; j < list.Count && list[j].offset - list[i].offset < apart; j++)
                     {
-                        if (list[i].paint == list[j].paint || Overlap(list[i], list[j], u, v) < 0.0004f) continue;
+                        if (list[i].paint == list[j].paint) continue;
+                        float area = Overlap(list[i], list[j], u, v, out Vector2 middle);
+                        if (area < 0.0004f) continue;
+                        Vector3 point = u * middle.x + v * middle.y + normal * list[j].offset;
+                        if (!Exposed(point, normal, u, v, all)) continue;
                         found++;
-                        if (where.Length == 0) where = ((list[j].a + list[j].b + list[j].c) / 3f).ToString("F2") + " n=" + normal.ToString("F1");
+                        shimmer.Append(name).Append(' ').Append(Three(point)).Append(" n=").Append(Three(normal)).Append(' ').Append(Painted(list[i].paint)).Append('/').Append(Painted(list[j].paint)).Append(" area=").Append((area * 10000f).ToString("F1", System.Globalization.CultureInfo.InvariantCulture)).AppendLine("cm2");
                     }
                 }
             }
             return found;
         }
 
-        static void Collect(Mesh mesh, Dictionary<Vector3Int, List<Face>> buckets)
+        static string Painted(Vector2 paint)
+        {
+            for (int i = 0; i < Palette.count; i++)
+            {
+                if ((Palette.Uv((Swatch)i) - paint).sqrMagnitude < 0.0000001f) return ((Swatch)i).ToString();
+            }
+            return "?";
+        }
+
+        static bool Exposed(Vector3 point, Vector3 normal, Vector3 u, Vector3 v, List<Face> all)
+        {
+            Vector3 from = point + normal * 0.004f;
+            for (int k = 0; k < 9; k++)
+            {
+                float angle = k * Mathf.PI * 0.25f;
+                Vector3 direction = k == 8 ? normal : (normal + (u * Mathf.Cos(angle) + v * Mathf.Sin(angle)) * (k % 2 == 0 ? 0.7f : 1.8f)).normalized;
+                bool free = true;
+                for (int i = 0; i < all.Count && free; i++) free = !Crosses(from, direction, all[i]);
+                if (free) return true;
+            }
+            return false;
+        }
+
+        static bool Crosses(Vector3 from, Vector3 direction, Face face)
+        {
+            Vector3 ab = face.b - face.a;
+            Vector3 ac = face.c - face.a;
+            Vector3 p = Vector3.Cross(direction, ac);
+            float det = Vector3.Dot(ab, p);
+            if (Mathf.Abs(det) < 0.0000001f) return false;
+            Vector3 t = from - face.a;
+            float s = Vector3.Dot(t, p) / det;
+            if (s < 0f || s > 1f) return false;
+            Vector3 q = Vector3.Cross(t, ab);
+            float r = Vector3.Dot(direction, q) / det;
+            return r >= 0f && s + r <= 1f && Vector3.Dot(ac, q) / det > 0.001f;
+        }
+
+        static void Collect(Mesh mesh, Vector3 stand, Quaternion back, Dictionary<Vector3Int, List<Face>> buckets, List<Face> all)
         {
             if (mesh == null) return;
             Vector3[] vertices = mesh.vertices;
-            Vector3 origin = mesh.bounds.center;
             Vector2[] uvs = mesh.uv;
             int[] indices = mesh.triangles;
             for (int i = 0; i < indices.Length; i += 3)
             {
-                Vector3 a = vertices[indices[i]] - origin;
-                Vector3 b = vertices[indices[i + 1]] - origin;
-                Vector3 c = vertices[indices[i + 2]] - origin;
+                Vector3 a = back * (vertices[indices[i]] - stand);
+                Vector3 b = back * (vertices[indices[i + 1]] - stand);
+                Vector3 c = back * (vertices[indices[i + 2]] - stand);
                 Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
+                var face = new Face { a = a, b = b, c = c, normal = normal, offset = Vector3.Dot(normal, a), paint = uvs[indices[i]] };
+                all.Add(face);
                 if (normal.y < -0.9f) continue;
                 var key = new Vector3Int(Mathf.RoundToInt(normal.x * 60f), Mathf.RoundToInt(normal.y * 60f), Mathf.RoundToInt(normal.z * 60f));
                 if (!buckets.TryGetValue(key, out List<Face> list)) buckets[key] = list = new List<Face>();
-                list.Add(new Face { a = a, b = b, c = c, normal = normal, offset = Vector3.Dot(normal, a), paint = uvs[indices[i]] });
+                list.Add(face);
             }
         }
 
         static readonly List<Vector2> subject = new List<Vector2>();
         static readonly List<Vector2> clipped = new List<Vector2>();
 
-        static float Overlap(Face a, Face b, Vector3 u, Vector3 v)
+        static float Overlap(Face a, Face b, Vector3 u, Vector3 v, out Vector2 middle)
         {
             subject.Clear();
             subject.Add(Flat(a.a, u, v));
@@ -385,11 +446,13 @@ namespace Ilhado
             Clip(p1, p2);
             Clip(p2, p0);
             float area = 0f;
+            middle = Vector2.zero;
             for (int i = 0; i < subject.Count; i++)
             {
                 Vector2 p = subject[i];
                 Vector2 q = subject[(i + 1) % subject.Count];
                 area += p.x * q.y - q.x * p.y;
+                middle += p / subject.Count;
             }
             return Mathf.Abs(area) * 0.5f;
         }
@@ -537,6 +600,60 @@ namespace Ilhado
                 best = eye;
             }
             return best;
+        }
+
+        static IEnumerator<float> Weights(AutoPilot pilot, PlayerAgent player)
+        {
+            yield return 1f;
+            var weights = new Dictionary<string, Vector2Int>();
+            long total = 0;
+            long owned = 0;
+            foreach (PoiRecord record in Game.pois.buildRecords)
+            {
+                if (record.opaque != null) total += (long)record.opaque.GetIndexCount(0) / 3;
+                var seen = new HashSet<int>();
+                foreach (PoiPart part in record.parts)
+                {
+                    if (part.glow || part.role == PartRole.Collider) continue;
+                    string key = record.GroupName(part.group);
+                    if (key.StartsWith("Predio andar")) key = "Predio andar";
+                    key += part.role == PartRole.Decor ? " (decoracao)" : string.Empty;
+                    weights.TryGetValue(key, out Vector2Int known);
+                    weights[key] = new Vector2Int(known.x + part.triangleCount, known.y + (seen.Add(part.group * 8 + (part.role == PartRole.Decor ? 1 : 0)) ? 1 : 0));
+                    owned += part.triangleCount;
+                }
+            }
+            var order = new List<KeyValuePair<string, Vector2Int>>(weights);
+            order.Sort((x, y) => y.Value.x.CompareTo(x.Value.x));
+            pilot.Note($"pesos total={total} com dono={owned}");
+            for (int i = 0; i < order.Count && i < 70; i++) pilot.Note($"{order[i].Key}: {order[i].Value.x} triangulos em {order[i].Value.y} grupos, {order[i].Value.x / Mathf.Max(1, order[i].Value.y)} cada");
+        }
+
+        static IEnumerator<float> Worlds(AutoPilot pilot, PlayerAgent player)
+        {
+            string seeds = Value("-checkSeeds");
+            foreach (string part in (seeds.Length > 0 ? seeds : pilot.worldSeed.ToString()).Split(','))
+            {
+                if (!int.TryParse(part, out int seed)) continue;
+                if (Game.terrain.seed != seed) Game.terrain.GenerateWorld(Game.data.Map(pilot.mapNumber), seed);
+                yield return 2f;
+                solids.Clear();
+                int lost = Broken(Game.pois.transform);
+                foreach (Collider collider in Game.pois.GetComponentsInChildren<Collider>(true))
+                {
+                    if (collider.GetComponentInParent<WorldDoor>(true) != null) continue;
+                    if (collider is BoxCollider box) Line(collider.gameObject.layer.ToString(), "colisor", box.transform.TransformPoint(box.center), box.size, box.transform.rotation * Vector3.forward);
+                    else Line(collider.gameObject.layer.ToString(), collider.GetType().Name, collider.bounds.center, collider.bounds.size, Vector3.zero);
+                }
+                foreach (PoiLootTop top in Game.pois.lootTops) Line(top.poiIndex.ToString(), "saque", top.center, new Vector3(top.half.x, top.half.y, top.embedded ? 1f : top.rug ? 2f : 0f), Quaternion.Euler(0f, top.yaw, 0f) * Vector3.forward);
+                Game.terrain.QueryObstacles(Vector3.zero, 1200f, obstacles);
+                foreach (Obstacle obstacle in obstacles) Line("0", "obstaculo", obstacle.position, new Vector3(obstacle.radius, 0f, 0f), Vector3.zero);
+                var spots = new List<LootSpot>();
+                PoiLootSpots.Collect(Game.pois, Game.terrain, seed, spots);
+                foreach (LootSpot spot in spots) Line(spot.poiIndex.ToString(), "chao", spot.position, new Vector3(spot.space, spot.raised ? 1f : 0f, (float)spot.tag), Vector3.zero);
+                File.WriteAllText(Path.Combine(pilot.shotFolder, "mundo_" + seed + ".txt"), solids.ToString());
+                pilot.Note($"mundo semente={seed} saques={Game.pois.lootTops.Count} obstaculos={obstacles.Count} chao={spots.Count} vertices invalidos={lost}");
+            }
         }
 
         static IEnumerator<float> Budget(AutoPilot pilot, PlayerAgent player)

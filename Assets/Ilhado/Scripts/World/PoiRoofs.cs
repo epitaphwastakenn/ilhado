@@ -318,6 +318,7 @@ namespace Ilhado
             Vector3 outward,
             float eaveY,
             float topY,
+            float plinth,
             Swatch stone,
             Swatch cap)
         {
@@ -325,13 +326,7 @@ namespace Ilhado
             float baseHeight = Mathf.Max(0.5f, eaveY - 0.35f - foot.y);
             using (b.Group("Chamine", PartRole.Structure, true))
             {
-                b.Box(foot + outward * 0.42f + Vector3.up * (baseHeight * 0.5f), facing, new Vector3(1.0f, baseHeight, 0.84f), stone);
-                b.Box(foot + outward * 0.42f + Vector3.up * (baseHeight + 0.15f), facing, new Vector3(0.9f, 0.3f, 0.74f), stone);
-                float stackBottom = baseHeight + 0.3f;
-                float stackHeight = topY - foot.y - stackBottom;
-                b.Box(foot + outward * 0.4f + Vector3.up * (stackBottom + stackHeight * 0.5f), facing, new Vector3(0.66f, stackHeight, 0.56f), stone);
-                b.Box(foot + outward * 0.4f + Vector3.up * (topY - foot.y + 0.05f), facing, new Vector3(0.8f, 0.1f, 0.7f), cap);
-                b.Box(foot + outward * 0.4f + Vector3.up * (topY - foot.y + 0.13f), facing, new Vector3(0.36f, 0.06f, 0.3f), Swatch.Black);
+                PoiFacade.Chimney(new ItemFrame(b, foot, facing), baseHeight, topY - foot.y, plinth, stone, cap, PoiGoods.Seed(b, foot));
                 b.CollideRotated(foot + outward * 0.42f + Vector3.up * (baseHeight * 0.5f), facing, new Vector3(1f, baseHeight, 0.84f));
             }
         }

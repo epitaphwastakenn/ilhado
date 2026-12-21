@@ -115,6 +115,7 @@ namespace Ilhado
                 style.floor = Swatch.FloorTile;
                 style.floorAlt = Swatch.Marble;
             }
+            style = PoiLinings.Choose(b, style, level == 0 ? plan.kind : BuildingKind.House, false, plan.floorY);
             Slab(b, plan, style, plan.floorY, level > 0 ? stairEnd : float.NaN, false);
             Outer(b, plan, style);
             PoiBuildings.Partitions(b, plan, style);
@@ -392,13 +393,13 @@ namespace Ilhado
                     var center = new Vector3(hole.center, top - 0.09f, z0 + depth * 0.5f);
                     using (b.Role(PartRole.Floor)) b.Box(center, new Vector3(width, 0.18f, depth), Swatch.Concrete);
                     b.Collide(center, new Vector3(width, 0.18f, depth));
-                    b.Box(new Vector3(hole.center, top + rail * 0.5f, z0 + depth - 0.05f), new Vector3(width, rail, 0.08f), spec.panel);
+                    PoiFacade.BalconyPanel(new ItemFrame(b, new Vector3(hole.center, top + rail * 0.5f, z0 + depth - 0.05f), 0f), width, rail, spec.panel, spec.belt);
                     b.Box(new Vector3(hole.center, top + rail + 0.035f, z0 + depth - 0.05f), new Vector3(width + 0.04f, 0.07f, 0.14f), spec.belt);
                     b.Collide(new Vector3(hole.center, top + (rail + 0.07f) * 0.5f, z0 + depth - 0.05f), new Vector3(width, rail + 0.07f, 0.1f));
                     for (int side = -1; side <= 1; side += 2)
                     {
                         float x = hole.center + side * (width * 0.5f - 0.04f);
-                        b.Box(new Vector3(x, top + rail * 0.5f, z0 + (depth - 0.09f) * 0.5f), new Vector3(0.08f, rail, depth - 0.09f), spec.panel);
+                        PoiFacade.BalconyPanel(new ItemFrame(b, new Vector3(x, top + rail * 0.5f, z0 + (depth - 0.09f) * 0.5f), 90f), depth - 0.09f, rail, spec.panel, spec.belt);
                         b.Box(new Vector3(x, top + rail + 0.035f, z0 + (depth - 0.12f) * 0.5f), new Vector3(0.12f, 0.07f, depth - 0.12f), spec.belt);
                         b.Collide(new Vector3(x, top + (rail + 0.07f) * 0.5f, z0 + depth * 0.5f), new Vector3(0.1f, rail + 0.07f, depth));
                     }

@@ -148,14 +148,36 @@ namespace Ilhado
                 float y = wall.bottom;
                 for (int i = 0; i < covering.Count; i++)
                 {
-                    if (covering[i].bottom > y + 0.005f) Fill(b, wall, style, finish, s0, s1, y, covering[i].bottom, first, last);
+                    if (covering[i].bottom > y + 0.005f) Cover(b, wall, style, finish, new Vector2(s0, s1), new Vector2(y, covering[i].bottom), first, last);
                     y = Mathf.Max(y, covering[i].top);
                 }
-                if (y < wall.top - 0.005f) Fill(b, wall, style, finish, s0, s1, y, wall.top, first, last);
+                if (y < wall.top - 0.005f) Cover(b, wall, style, finish, new Vector2(s0, s1), new Vector2(y, wall.top), first, last);
             }
             if (wall.gableRise > 0f) Gable(b, wall, style, finish);
             Collide(b, wall);
             for (int i = 0; i < sorted.Count; i++) Frame(b, wall, style, sorted[i], i);
+        }
+
+        static void Cover(
+            PoiBuild b,
+            WallSpec wall,
+            BuildingStyle style,
+            WallFinish finish,
+            Vector2 along,
+            Vector2 up,
+            bool first,
+            bool last)
+        {
+            if (style.lining == WallLining.None || !wall.interior && finish == WallFinish.Logs)
+            {
+                Fill(b, wall, style, finish, along.x, along.y, up.x, up.y, first, last);
+                return;
+            }
+            using (b.Piece(PartShape.Box, Point(wall, (along.x + along.y) * 0.5f, (up.x + up.y) * 0.5f, 0f), Facing(wall), style.wall))
+            {
+                Fill(b, wall, style, finish, along.x, along.y, up.x, up.y, first, last);
+                PoiLinings.Cover(b, wall, style, along, up);
+            }
         }
 
         static readonly List<WallHole> covering = new List<WallHole>();
@@ -560,7 +582,7 @@ namespace Ilhado
             {
                 outline[count++] = Point(wall, (lt + rt) * 0.5f, c, w);
             }
-            b.Extrude(outline, count, -wall.outward * (wall.thickness - recess), style.wall, style.inner, style.wall);
+            b.Extrude(outline, count, -wall.outward * (wall.thickness - recess), style.wall, PoiLinings.Gable(style, a), style.wall);
         }
 
         static void Frame(PoiBuild b, WallSpec wall, BuildingStyle style, WallHole hole, int index)
@@ -735,14 +757,18 @@ namespace Ilhado
             float w = wall.thickness * 0.5f + 0.11f;
             using (b.Group("Floreira", PartRole.Prop, true))
             {
-                b.Box(Point(wall, hole.center, y, w), facing, new Vector3(width, 0.24f, 0.22f), Swatch.WoodDark);
+                var f = new ItemFrame(b, Point(wall, hole.center, y, w), facing);
+                int seed = PoiGoods.Seed(b, f.origin);
+                PoiFacade.FlowerBox(f, width, seed);
                 using (b.Role(PartRole.Vegetation))
                 {
                     int count = Mathf.Max(2, Mathf.RoundToInt(width / 0.22f));
                     for (int i = 0; i < count; i++)
                     {
                         float s = hole.center - width * 0.5f + (i + 0.5f) * width / count;
-                        b.Blob(Point(wall, s, y + 0.165f, w), new Vector3(0.1f, 0.08f, 0.08f), 0.2f, i % 2 == 0 ? Swatch.LeafLight : b.Pick(Swatch.ClothRed, Swatch.ClothYellow, Swatch.ClothPink, Swatch.White));
+                        Swatch bloom = i % 2 == 0 ? Swatch.LeafLight : b.Pick(Swatch.ClothRed, Swatch.ClothYellow, Swatch.ClothPink, Swatch.White);
+                        b.Skip(1);
+                        PoiFacade.Blooms(f, Quaternion.Inverse(facing) * (Point(wall, s, y + 0.075f, w) - f.origin), bloom, i % 2 == 0, seed + i * 7);
                     }
                 }
             }

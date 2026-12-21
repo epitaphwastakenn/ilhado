@@ -27,7 +27,7 @@ namespace Ilhado
         static void AddTop(ItemFrame f, Vector3 center, float halfX, float halfZ, bool embedded, bool rug)
         {
             PoiBuild b = f.b;
-            if (b.owner == null || b.poiIndex < 0 || halfX < 0.08f || halfZ < 0.08f) return;
+            if (b.owner == null || b.poiIndex < 0 || b.lootless || halfX < 0.08f || halfZ < 0.08f) return;
             b.owner.AddLootTop(new PoiLootTop { poiIndex = b.poiIndex, center = b.World(f.At(center)), yaw = b.yaw + f.rotation.eulerAngles.y, half = new Vector2(halfX, halfZ), embedded = embedded, rug = rug });
         }
 

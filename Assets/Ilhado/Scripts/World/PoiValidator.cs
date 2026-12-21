@@ -937,6 +937,7 @@ namespace Ilhado
                             float separation = Mathf.Abs(Vector3.Dot(a.normal, (b.a + b.b + b.c) / 3f - a.a));
                             float limit = a.area >= 1.2f && b.area >= 1.2f && !Interior(context.record, (a.a + a.b + a.c) / 3f + pivot) ? 0.08f : 0.03f;
                             if (a.part >= 0 && b.part >= 0 && record.parts[a.part].role == PartRole.Vegetation && record.parts[b.part].role == PartRole.Vegetation) limit = 0.015f;
+                            if (Mathf.Min(a.area, b.area) < 1.2f && SameObject(record, a.part, b.part)) limit = 0.005f;
                             if (separation >= limit - 0.0015f) continue;
                             if (a.normal.y < -0.9f && b.normal.y < -0.9f && Bottom(context, a, pivot) && Bottom(context, b, pivot)) continue;
                             float area = OverlapArea(a, b, u, v, clipA, clipB);
@@ -959,6 +960,8 @@ namespace Ilhado
                 Add(context, "zfight", Describe(context, t.part) + " | terreno", centroid, t.area);
             }
         }
+
+        static bool SameObject(PoiRecord record, int a, int b) => a >= 0 && b >= 0 && record.parts[a].group >= 0 && record.Joined(record.parts[a].group, record.parts[b].group);
 
         static bool Bottom(Context context, Tri tri, Vector3 pivot)
         {

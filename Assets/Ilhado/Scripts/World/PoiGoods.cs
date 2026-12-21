@@ -662,7 +662,8 @@ namespace Ilhado
                 }
                 if (roll < 0.36f)
                 {
-                    f.Upright(Pick(seed, i * 5 + 1) < 0.5f ? "bone" : "chapeu_cowboy", foot, 180f + (Pick(seed, i * 5 + 2) - 0.5f) * 40f, 1.1f, hideUnder);
+                    bool cap = Pick(seed, i * 5 + 1) < 0.5f;
+                    f.Upright(cap ? "bone" : "chapeu_cowboy", foot + new Vector3(0f, 0f, 0.02f), 180f + (Pick(seed, i * 5 + 2) - 0.5f) * (cap ? 40f : 12f), cap ? 1.05f : 0.72f, hideUnder);
                     continue;
                 }
                 int pieces = Mathf.Clamp(Mathf.FloorToInt((clearance - 0.12f) / 0.045f), 1, 2 + Mathf.FloorToInt(Pick(seed, i * 5 + 3) * 3f));

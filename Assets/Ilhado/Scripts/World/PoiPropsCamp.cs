@@ -74,7 +74,7 @@ namespace Ilhado
         {
             f.Pipe(0.009f, 4, Swatch.Rope, false, stackalloc Vector3[] { from, Vector3.Lerp(from, peg, 0.5f) - V(0f, 0.02f, 0f), peg + V(0f, 0.08f, 0f) });
             Vector3 lean = (peg - from).normalized;
-            f.Leg(peg - V(0f, 0.08f, 0f) - lean * 0.02f, peg + V(0f, 0.12f, 0f) + V(lean.x, 0f, lean.z) * 0.05f, 0.018f, 0.034f, Swatch.WoodLight);
+            using (f.b.Role(PartRole.Embedded)) f.Leg(peg - V(0f, 0.08f, 0f) - lean * 0.02f, peg + V(0f, 0.12f, 0f) + V(lean.x, 0f, lean.z) * 0.05f, 0.018f, 0.034f, Swatch.WoodLight);
         }
 
         public static void SleepingBag(ItemFrame f, Vector3 foot, float yaw, float length, Swatch cloth)
@@ -398,9 +398,9 @@ namespace Ilhado
                         Quaternion turn = rotation * Quaternion.Euler((PoiGoods.Pick(seed, row * 17 + i + 90) - 0.5f) * 5f, (roll - 0.5f) * 9f, 0f);
                         using (b.Piece(PartShape.Box, center, turn, tone))
                         {
-                            f.Cushion(center, turn, V(0.46f - taper, 0.225f, step * 1.0f), 0.062f, tone, swatch, PoiTones.Dark(tone));
+                            f.Cushion(center, turn, V(0.42f - taper, 0.225f, step * 0.97f), 0.062f, tone, swatch, PoiTones.Dark(tone));
                             float end = i % 2 == 0 ? 1f : -1f;
-                            f.Block(center + turn * V(0.05f, 0.02f, end * step * 0.5f), turn, V(0.13f, 0.05f, 0.06f), 0.018f, PoiTones.Dark(tone));
+                            f.Block(center + turn * V(0.05f, 0.02f, end * step * 0.47f), turn, V(0.13f, 0.05f, 0.05f), 0.018f, PoiTones.Dark(tone));
                         }
                     }
                 }

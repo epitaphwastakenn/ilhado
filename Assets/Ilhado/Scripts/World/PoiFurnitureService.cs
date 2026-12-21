@@ -31,10 +31,11 @@ namespace Ilhado
                         f.Shape(V(0f, 0f, end * 0.965f), Quaternion.identity, 0.045f, 0.012f, Swatch.White, Swatch.PlasterSky, Swatch.White, stackalloc Vector2[] { new Vector2(-0.45f, 0.5f), new Vector2(0.45f, 0.5f), new Vector2(0.45f, top - 0.09f), new Vector2(0.38f, top - 0.02f), new Vector2(0.26f, top), new Vector2(-0.26f, top), new Vector2(-0.38f, top - 0.02f), new Vector2(-0.45f, top - 0.09f) });
                     }
                     f.Block(V(0f, 0.72f, 0.99f), V(0.24f, 0.2f, 0.018f), 0.005f, Swatch.ClothBlack);
-                    f.Card(V(0f, 0.71f, 1.0005f), 0.19f, 0.16f, Swatch.White);
-                    f.Card(V(-0.01f, 0.74f, 1.0045f), 0.13f, 0.014f, Swatch.ClothRed);
-                    f.Card(V(-0.01f, 0.7f, 1.0045f), 0.13f, 0.01f, Swatch.MetalDark);
-                    f.Card(V(-0.01f, 0.67f, 1.0045f), 0.13f, 0.01f, Swatch.MetalDark);
+                    f.Card(V(0f, 0.71f, 1.003f), 0.19f, 0.16f, Swatch.White);
+                    f.Card(V(-0.01f, 0.74f, 1.007f), 0.13f, 0.014f, Swatch.ClothRed);
+                    f.Card(V(-0.01f, 0.7f, 1.007f), 0.13f, 0.01f, Swatch.MetalDark);
+                    f.Card(V(-0.01f, 0.67f, 1.007f), 0.13f, 0.01f, Swatch.MetalDark);
+                    f.Block(V(0f, 0.805f, 1.004f), V(0.07f, 0.03f, 0.012f), 0.004f, Swatch.MetalPlate);
                 }
                 using (f.Piece(Swatch.White))
                 {
@@ -303,7 +304,7 @@ namespace Ilhado
                 using (f.Piece(frame))
                 {
                     f.Block(V(0f, 0.08f, 0.02f), V(1.2f, 0.16f, 0.29f), 0.014f, Swatch.MetalDark);
-                    f.Box(V(0f, 0.93f, -0.14f), V(1.14f, 1.54f, 0.03f), Swatch.WoodDark);
+                    f.Box(V(0f, 0.91f, -0.14f), V(1.14f, 1.5f, 0.03f), Swatch.WoodDark);
                     for (int i = 0; i < 5; i++) f.Box(V(-0.456f + i * 0.228f, 0.93f, -0.122f), V(0.216f, 1.5f, 0.012f), (i & 1) == 0 ? Swatch.WoodLight : Swatch.PlankDark);
                     for (int side = -1; side <= 1; side += 2) f.Block(V(side * 0.575f, 0.92f, -0.06f), V(0.05f, 1.54f, 0.17f), 0.012f, frame);
                     f.Block(V(0f, 1.67f, -0.05f), V(1.2f, 0.06f, 0.2f), 0.014f, frame);
@@ -368,7 +369,7 @@ namespace Ilhado
                         for (int end = -1; end <= 1; end += 2) f.Block(V(side * 0.215f + end * 0.186f, 1.23f, 0.176f), V(0.038f, 1.2f, 0.026f), 0.006f, Swatch.MetalPlate);
                         f.Handle(V(side * 0.03f, 1.2f, 0.188f), 0.12f, true, 0.02f, 0.007f, Swatch.MetalDark);
                     }
-                    f.Box(V(0f, 1.24f, -0.18f), V(0.86f, 1.26f, 0.02f), Swatch.PlasterSky);
+                    f.Box(V(0f, 1.24f, -0.176f), V(0.86f, 1.26f, 0.02f), Swatch.PlasterSky);
                     f.Block(V(0f, 1.87f, 0f), V(0.9f, 0.06f, 0.39f), 0.016f, shell);
                     for (int k = 0; k < 4; k++) f.Box(V(0f, 0.63f + k * 0.29f, -0.02f), V(0.85f, 0.016f, 0.3f), Swatch.Glass);
                     f.Lathe(V(0f, 1.74f, 0.19f), PoiShapes.toFront, 12, stackalloc Spin[] { new Spin(0.085f, 0f, Swatch.ClothRed), new Spin(0.082f, 0.012f, Swatch.White), new Spin(0f, 0.012f, Swatch.White) });
@@ -401,6 +402,21 @@ namespace Ilhado
             }
         }
 
+        static void Bars(ItemFrame f, float from, float to, float height)
+        {
+            const Swatch steel = Swatch.MetalPlateDark;
+            float middle = (from + to) * 0.5f;
+            float width = to - from;
+            using (f.Sub(V(middle, 0f, 0f)).Piece(steel))
+            {
+                f.Block(V(middle, height, 0f), V(width, 0.09f, 0.09f), 0.012f, steel);
+                f.Block(V(middle, 0.045f, 0f), V(width, 0.09f, 0.09f), 0.012f, steel);
+                for (int side = -1; side <= 1; side += 2) f.Block(V(middle + side * (width * 0.5f - 0.03f), height * 0.5f, 0f), V(0.06f, height - 0.04f, 0.07f), 0.01f, steel);
+                for (float x = from + 0.14f; x < to - 0.08f; x += 0.16f) f.Pipe(0.019f, 5, Swatch.MetalLight, false, stackalloc Vector3[] { V(x, 0.08f, 0f), V(x, height - 0.04f, 0f) });
+                for (int k = 0; k < 2; k++) f.Box(V(middle, 0.72f + k * 0.72f, 0f), V(width - 0.04f, 0.05f, 0.048f), steel);
+            }
+        }
+
         public static void CellBars(PoiBuild b, Vector3 position, float yaw, float length, float door)
         {
             var f = new ItemFrame(b, position, yaw);
@@ -409,27 +425,14 @@ namespace Ilhado
             using (b.Group("Grade", PartRole.Furniture))
             {
                 float doorStart = length * 0.5f - door - 0.2f;
-                using (f.Piece(steel))
+                if (door > 0f)
                 {
-                    f.Block(V(0f, height, 0f), V(length, 0.09f, 0.09f), 0.012f, steel);
-                    f.Block(V(0f, 0.045f, 0f), V(length, 0.09f, 0.09f), 0.012f, steel);
-                    for (int side = -1; side <= 1; side += 2) f.Block(V(side * (length * 0.5f - 0.03f), height * 0.5f, 0f), V(0.06f, height, 0.07f), 0.01f, steel);
-                    for (float x = -length * 0.5f + 0.06f; x < length * 0.5f - 0.04f; x += 0.16f)
-                    {
-                        if (x > doorStart && x < doorStart + door) continue;
-                        f.Pipe(0.019f, 5, Swatch.MetalLight, false, stackalloc Vector3[] { V(x, 0.08f, 0f), V(x, height - 0.04f, 0f) });
-                    }
-                    if (door > 0f)
-                    {
-                        float span = doorStart + length * 0.5f;
-                        for (int k = 0; k < 2; k++) f.Box(V((-length * 0.5f + doorStart) * 0.5f, 0.72f + k * 0.72f, 0f), V(span, 0.05f, 0.048f), steel);
-                        for (int side = 0; side < 2; side++) f.Block(V(side == 0 ? doorStart - 0.01f : doorStart + door + 0.01f, height * 0.5f, 0f), V(0.05f, height - 0.1f, 0.07f), 0.01f, steel);
-                    }
-                    else
-                    {
-                        for (int k = 0; k < 2; k++) f.Box(V(0f, 0.72f + k * 0.72f, 0f), V(length - 0.08f, 0.05f, 0.048f), steel);
-                    }
+                    Bars(f, -length * 0.5f, doorStart, height);
+                    Bars(f, doorStart + door, length * 0.5f, height);
+                    using (f.Sub(V(doorStart + door * 0.5f, height, 0f)).Piece(steel)) f.Block(V(doorStart + door * 0.5f, height, 0f), V(door + 0.02f, 0.09f, 0.09f), 0.012f, steel);
+                    using (f.Sub(V(doorStart + door * 0.5f, 0f, 0f)).Piece(steel)) f.Block(V(doorStart + door * 0.5f, 0.006f, 0f), V(door, 0.012f, 0.07f), 0.004f, Swatch.MetalLight);
                 }
+                else Bars(f, -length * 0.5f, length * 0.5f, height);
                 if (door > 0f)
                 {
                     float slidFrom = Mathf.Max(-length * 0.5f + 0.02f, doorStart - door);

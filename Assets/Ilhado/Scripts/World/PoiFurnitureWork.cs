@@ -62,9 +62,9 @@ namespace Ilhado
                 for (int k = -1; k <= 1; k++)
                 {
                     f.Box(bottom + V(0f, 0.084f, k * 0.38f), V(length, 0.024f, 0.09f), Swatch.LogLight);
-                    f.Box(bottom + V(0f, 0.013f, k * 0.38f), V(length, 0.026f, 0.09f), Swatch.PlankDark);
+                    f.Box(bottom + V(0f, 0.017f, k * 0.38f), V(length, 0.034f, 0.09f), Swatch.PlankDark);
                     int blocks = Mathf.Max(3, Mathf.RoundToInt(length / 0.8f) + 1);
-                    for (int i = 0; i < blocks; i++) f.Box(bottom + V(-length * 0.5f + 0.05f + i * (length - 0.1f) / (blocks - 1), 0.049f, k * 0.38f), V(0.1f, 0.048f, 0.09f), Swatch.PlankDark);
+                    for (int i = 0; i < blocks; i++) f.Box(bottom + V(-length * 0.5f + 0.05f + i * (length - 0.1f) / (blocks - 1), 0.053f, k * 0.38f), V(0.1f, 0.04f, 0.086f), Swatch.PlankDark);
                 }
             }
             int seed = PoiGoods.Seed(b, f.At(bottom)) + salt * 97;
@@ -206,7 +206,7 @@ namespace Ilhado
             {
                 using (f.Piece(Swatch.PlankLight))
                 {
-                    for (int i = 0; i < 5; i++) f.Block(V(0f, 0.84f + i * 0.18f, -0.068f), V(1.12f - (i & 1) * 0.02f, 0.174f, 0.026f), 0.005f, (i & 1) == 0 ? Swatch.PlankLight : Swatch.LogLight);
+                    for (int i = 0; i < 5; i++) f.Block(V(0f, 0.84f + i * 0.18f, -0.0655f), V(1.12f - (i & 1) * 0.02f, 0.174f, 0.022f), 0.005f, (i & 1) == 0 ? Swatch.PlankLight : Swatch.LogLight);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         f.Block(V(side * 0.565f, 1.2f, -0.057f), V(0.07f, 0.94f, 0.046f), 0.01f, Swatch.WoodDark);
@@ -581,7 +581,7 @@ namespace Ilhado
                         new Hoop(0.365f * s, 0.225f * s, 0.175f * s, 0.06f * s, dark),
                         new Hoop(0.42f * s, 0.228f * s, 0.178f * s, 0.06f * s, light, cloth),
                         new Hoop(0.44f * s, 0.2f * s, 0.15f * s, 0.055f * s, light),
-                        new Hoop(0.4f * s, 0.18f * s, 0.132f * s, 0.05f * s, dark)
+                        new Hoop(0.38f * s, 0.18f * s, 0.132f * s, 0.05f * s, dark)
                     });
                     Contents(g, 0.4f * s, s, seed);
                 }

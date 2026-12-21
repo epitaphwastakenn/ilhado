@@ -174,7 +174,7 @@ namespace Ilhado
                 using (f.Piece(swatch))
                 {
                     if (adobe) AdobeWall(f, thickness, high - low, length, swatch, seed);
-                    else StoneWall(f, thickness, high - low, length, swatch, seed);
+                    else StoneWall(f, thickness, high - low, length - 0.04f, swatch, seed, Mathf.Abs(delta.x) > Mathf.Abs(delta.z));
                 }
             }
             b.CollideRotated(V(middle.x, (low + high) * 0.5f, middle.z), facing, V(thickness, high - low, length));
@@ -208,13 +208,20 @@ namespace Ilhado
             }
         }
 
-        static void StoneWall(ItemFrame f, float thickness, float height, float length, Swatch swatch, int seed)
+        static void StoneWall(
+            ItemFrame f,
+            float thickness,
+            float height,
+            float length,
+            Swatch swatch,
+            int seed,
+            bool crossing)
         {
             Swatch dark = PoiTones.Dark(swatch);
             Swatch light = PoiTones.Light(swatch);
             Swatch mortar = PoiTones.Dark(dark);
-            f.Faces(V(0f, height * 0.5f, 0f), V(thickness - 0.07f, height, length), mortar, PoiBuild.faceAll & ~PoiBuild.faceBottom);
-            int courses = Mathf.Max(3, Mathf.RoundToInt(height / 0.24f));
+            f.Faces(V(0f, height * 0.5f, 0f), V(thickness - (crossing ? 0.07f : 0.076f), height, length + 0.04f), mortar, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+            int courses = Mathf.Max(3, Mathf.RoundToInt(height / 0.24f)) + (crossing ? 1 : 0);
             float course = height / courses;
             for (int k = 0; k < courses; k++)
             {
@@ -230,7 +237,7 @@ namespace Ilhado
                     at += share;
                 }
             }
-            for (int i = 0; i < 2; i++) Stone(f, V(0f, height + 0.045f, (i - 0.5f) * length * 0.5f), V(thickness + 0.08f, 0.1f, length * 0.5f - 0.012f), i == (seed & 1) ? dark : PoiTones.Light(dark));
+            for (int i = 0; i < 2; i++) Stone(f, V(0f, height + 0.045f, (i - 0.5f) * length * 0.5f), V(thickness + 0.08f, 0.1f, length * 0.5f - 0.012f), swatch);
         }
 
         public static void Stone(ItemFrame f, Vector3 center, Vector3 size, Swatch swatch)

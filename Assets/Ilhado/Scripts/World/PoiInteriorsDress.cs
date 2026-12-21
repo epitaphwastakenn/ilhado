@@ -50,6 +50,7 @@ namespace Ilhado
         static readonly List<Opening> openings = new List<Opening>();
         static readonly List<Taken> taken = new List<Taken>();
         static readonly List<Vector2> spans = new List<Vector2>();
+        static readonly int[] hung = new int[System.Enum.GetValues(typeof(Hanging)).Length];
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -76,21 +77,45 @@ namespace Ilhado
             int seed = PoiGoods.Seed(b, new Vector3(room.center.x, l.floor, room.center.z)) + (int)room.kind * 131;
             GatherOpenings(l);
             taken.Clear();
+            taken.AddRange(l.frames);
             using (b.Role(PartRole.Decor))
             {
                 Skirting(l);
                 bool home = room.kind == RoomKind.Living || room.kind == RoomKind.Bedroom || room.kind == RoomKind.Kitchen || room.kind == RoomKind.Studio;
                 if (home && !spec.military) Curtains(l, seed);
                 Pendants(l, seed);
+                if (spec.kind == BuildingKind.Barn) ReservePosts(l);
                 Hanging[] program = Hangings(room.kind, spec, seed);
                 if (program == null) return;
                 float perimeter = (room.width + room.depth) * 2f;
                 int wanted = Mathf.Clamp(Mathf.RoundToInt(perimeter / (room.kind == RoomKind.Barracks || room.kind == RoomKind.Barn ? 2.6f : 3.4f)), 1, 12);
                 int placed = 0;
+                System.Array.Clear(hung, 0, hung.Length);
                 for (int i = 0; i < wanted * 2 && placed < wanted; i++)
                 {
-                    if (Hang(l, program[i % program.Length], spec, seed + i * 37)) placed++;
+                    Hanging kind = program[i % program.Length];
+                    if (hung[(int)kind] >= Limit(kind) || !Hang(l, kind, spec, seed + i * 37)) continue;
+                    hung[(int)kind]++;
+                    placed++;
                 }
+            }
+        }
+
+        static int Limit(Hanging kind)
+        {
+            switch (kind)
+            {
+                case Hanging.Clock:
+                case Hanging.Map:
+                case Hanging.Darts:
+                case Hanging.Mirror:
+                case Hanging.Menu:
+                case Hanging.FirstAid: return 1;
+                case Hanging.Notice:
+                case Hanging.Banner:
+                case Hanging.Extinguisher:
+                case Hanging.Utensils: return 2;
+                default: return 12;
             }
         }
 
@@ -173,11 +198,11 @@ namespace Ilhado
             {
                 Opening opening = openings[i];
                 if (opening.side != side || opening.top + 0.12f < bottom || opening.bottom - 0.12f > top) continue;
-                Cut(opening.from - 0.13f, opening.to + 0.13f);
+                Cut(opening.from - 0.17f, opening.to + 0.17f);
             }
             for (int i = 0; i < l.placed.Count; i++)
             {
-                if (l.placedHeights[i] < bottom - 0.03f) continue;
+                if (l.placedHeights[i] < 0.05f || l.placedHeights[i] + 0.38f < bottom) continue;
                 Rect p = l.placed[i];
                 float away = side == 0 ? room.z1 - p.z1 : side == 1 ? p.z0 - room.z0 : side == 2 ? p.x0 - room.x0 : room.x1 - p.x1;
                 if (away > reach) continue;
@@ -204,7 +229,8 @@ namespace Ilhado
             bool rough = kind == RoomKind.Barn || kind == RoomKind.Shed || kind == RoomKind.Hut;
             bool service = kind == RoomKind.Barracks || kind == RoomKind.Command || kind == RoomKind.Warehouse || kind == RoomKind.Cells || kind == RoomKind.Storage;
             Swatch inner = l.style.inner;
-            Swatch board = rough ? Swatch.WoodDark : service ? Swatch.MetalPlateDark : inner == Swatch.White || inner == Swatch.PlasterWhite ? Swatch.WoodDark : Swatch.White;
+            bool wooden = inner == Swatch.LogLight || inner == Swatch.PlankLight;
+            Swatch board = rough || wooden ? Swatch.WoodDark : service ? Swatch.MetalPlateDark : inner == Swatch.White || inner == Swatch.PlasterWhite ? Swatch.WoodDark : Swatch.White;
             float height = service ? 0.13f : 0.1f;
             for (int side = 0; side < 4; side++)
             {
@@ -231,7 +257,7 @@ namespace Ilhado
                 float to = window.to + 0.24f;
                 float min = window.side <= 1 ? l.room.x0 : l.room.z0;
                 float max = window.side <= 1 ? l.room.x1 : l.room.z1;
-                if (from < min + 0.04f || to > max - 0.04f || !Vacant(l, window.side, from, to, window.bottom - 0.1f)) continue;
+                if (from < min + 0.04f || to > max - 0.04f || !Vacant(l, window.side, from, to, window.bottom - 0.1f) || Used(window.side, from, to, window.bottom, window.top + 0.2f)) continue;
                 ItemFrame f = WallFrame(l, window.side, (from + to) * 0.5f);
                 float half = (to - from) * 0.5f;
                 using (f.Piece(cloth))
@@ -249,6 +275,15 @@ namespace Ilhado
                 }
                 taken.Add(new Taken { side = window.side, from = from, to = to, bottom = window.bottom - 0.2f, top = window.top + 0.3f });
             }
+        }
+
+        static bool Used(int side, float from, float to, float bottom, float top)
+        {
+            for (int i = 0; i < taken.Count; i++)
+            {
+                if (taken[i].side == side && taken[i].to > from && taken[i].from < to && taken[i].top > bottom && taken[i].bottom < top) return true;
+            }
+            return false;
         }
 
         static bool Vacant(Layout l, int side, float from, float to, float bottom)
@@ -292,9 +327,7 @@ namespace Ilhado
         {
             BuildingPlan plan = l.plan;
             if (plan.flat || plan.roof.slope <= 0.01f) return plan.eaveY;
-            float across = plan.ridgeAlongZ ? Mathf.Abs(spot.x) : Mathf.Abs(spot.z);
-            float half = (plan.ridgeAlongZ ? plan.width : plan.depth) * 0.5f;
-            return plan.eaveY + Mathf.Max(0f, half - across) * plan.roof.slope;
+            return Underside(plan, plan.ridgeAlongZ ? spot.x : spot.z);
         }
 
         static void Pendant(ItemFrame f, float cord, RoomKind kind, Swatch shade)

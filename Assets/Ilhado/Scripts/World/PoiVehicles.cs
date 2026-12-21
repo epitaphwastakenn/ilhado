@@ -219,8 +219,8 @@ namespace Ilhado
                 g.Block(V(side * 0.8f, 0.71f, 2.045f), V(0.09f, 0.13f, 0.05f), 0.01f, Swatch.ClothOrange);
                 g.Block(V(side * 0.66f, 0.74f, -2.06f), V(0.32f, 0.14f, 0.05f), 0.014f, wreck && side < 0 ? Swatch.ClothBlack : Swatch.Red);
                 g.Box(V(side * 0.54f, 0.74f, -2.084f), V(0.07f, 0.1f, 0.012f), Swatch.White);
-                g.Block(V(side * 0.86f, 0.5f, 2.0f), V(0.1f, 0.15f, 0.3f), 0.03f, wreck ? Swatch.DesertVarnish : Swatch.MetalPlateDark);
-                g.Block(V(side * 0.86f, 0.5f, -2.0f), V(0.1f, 0.15f, 0.3f), 0.03f, wreck ? Swatch.DesertVarnish : Swatch.MetalPlateDark);
+                g.Block(V(side * 0.86f, 0.496f, 2.0f), V(0.1f, 0.15f, 0.3f), 0.03f, wreck ? Swatch.DesertVarnish : Swatch.MetalPlateDark);
+                g.Block(V(side * 0.86f, 0.496f, -2.0f), V(0.1f, 0.15f, 0.3f), 0.03f, wreck ? Swatch.DesertVarnish : Swatch.MetalPlateDark);
             }
             Swatch chrome = wreck ? Swatch.DesertVarnish : Swatch.MetalPlate;
             g.Block(V(0f, 0.5f, 2.12f), wreck ? PoiShapes.Roll(-3f) : Quaternion.identity, V(1.78f, 0.15f, 0.13f), 0.035f, chrome);
@@ -317,7 +317,7 @@ namespace Ilhado
 
         static void Cab(ItemFrame f, Swatch paint, Swatch dark, Swatch light, bool military)
         {
-            f.Box(V(0f, 0.3f, 2.3f), V(1.5f, 0.5f, 1.6f), Swatch.Black);
+            f.Box(V(0f, 0.3f, 2.33f), V(1.5f, 0.5f, 1.54f), Swatch.Black);
             f.Shape(V(0f, 0f, 0f), PoiShapes.Yaw(-90f), 2.2f, 0.06f, dark, light, paint, stackalloc Vector2[] { new Vector2(1.5f, 0.1f), new Vector2(1.72f, 0.1f), new Vector2(1.78f, 0.32f), new Vector2(1.96f, 0.5f), new Vector2(2.3f, 0.57f), new Vector2(2.64f, 0.5f), new Vector2(2.82f, 0.32f), new Vector2(2.88f, 0.08f), new Vector2(3.2f, 0.08f), new Vector2(3.24f, 0.4f), new Vector2(3.22f, 0.86f), new Vector2(1.5f, 0.86f) });
             f.Loft(V(0f, 0.84f, 0f), Quaternion.identity, paint, paint, PoiShapes.capHigh, stackalloc Hoop[]
             {
@@ -391,14 +391,14 @@ namespace Ilhado
                 float angle = Mathf.PI * v;
                 float sag = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 4f)) * 0.045f;
                 float x = -Mathf.Cos(angle);
-                float y = Mathf.Sin(angle);
+                float y = Mathf.Max(0f, Mathf.Sin(angle));
                 float wide = Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), 0.62f) * (1.16f - sag * 0.5f);
                 return V(wide, 1.24f + Mathf.Pow(y, 0.62f) * (1.7f - sag), Mathf.Lerp(-3.2f, 1.3f, u));
             }
             for (int half = 0; half < 2; half++)
             {
                 int h = half;
-                f.Sheet(8, 6, V(0f, 1.6f, -0.95f), Swatch.ClothOlive, dark, dark, (u, v) => h == 0 ? Skin(u, 0.5f - v * 0.5f) : Skin(u, 0.5f + v * 0.5f));
+                f.Sheet(8, 6, V(0f, 1.6f, -0.95f), Swatch.ClothOlive, dark, Swatch.ClothOlive, (u, v) => h == 0 ? Skin(u, 0.5f - v * 0.5f) : Skin(u, 0.5f + v * 0.5f));
             }
             for (int k = 0; k < 5; k++)
             {
@@ -424,6 +424,12 @@ namespace Ilhado
                     return V(Mathf.Lerp(rim.x, s * 1.16f * open * 0.4f * (1f - v) + rim.x * (1f - u) * 0.2f, u * (0.55f - v * 0.24f)), rim.y, -3.21f - Mathf.Sin(u * Mathf.PI * 2f) * 0.03f);
                 });
                 Star(f, V(s * 1.178f, 1.96f, -0.9f), PoiShapes.Yaw(s * 90f), 0.34f);
+                for (int k = 0; k < 7; k++)
+                {
+                    float z = -2.95f + k * 0.67f;
+                    f.Lathe(V(s * 1.166f, 1.4f, z), PoiShapes.Yaw(s * 90f) * PoiShapes.toFront, 6, stackalloc Spin[] { new Spin(0.034f, 0f, Swatch.MetalDark), new Spin(0.03f, 0.012f, Swatch.MetalPlateDark), new Spin(0.014f, 0.012f, Swatch.Black), new Spin(0f, 0.008f, Swatch.Black) });
+                    f.Pipe(0.009f, 4, Swatch.Rope, false, stackalloc Vector3[] { V(s * 1.172f, 1.4f, z), V(s * 1.186f, 1.27f, z + 0.06f), V(s * 1.186f, 1.1f, z + 0.14f) });
+                }
             }
         }
 
@@ -588,14 +594,14 @@ namespace Ilhado
             {
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Wheel(f, V(side * 0.85f, 0.72f, -0.75f), side, 0.69f, 0.4f, rim, Swatch.MetalPlateDark, 8);
+                    Wheel(f, V(side * 0.85f, 0.72f, -0.75f), side, 0.725f, 0.4f, rim, Swatch.MetalPlateDark, 8);
                     Wheel(f, V(side * 0.7f, 0.42f, 1.35f), side, 0.42f, 0.24f, rim, Swatch.MetalPlateDark, 5);
                     using (f.Sub(V(side * 0.85f, 0.72f, -0.75f)).Piece(Swatch.Rubber))
                     {
                         for (int i = 0; i < 16; i++)
                         {
                             Quaternion spin = PoiShapes.Pitch(i * 22.5f);
-                            for (int half = -1; half <= 1; half += 2) f.Box(V(side * 0.85f + half * 0.1f, 0.72f, -0.75f) + spin * V(0f, 0.7f, half * 0.03f), spin * PoiShapes.Yaw(half * 24f), V(0.2f, 0.06f, 0.075f), Swatch.ClothBlack);
+                            for (int half = -1; half <= 1; half += 2) f.Box(V(side * 0.85f + half * 0.1f, 0.72f, -0.75f) + spin * V(0f, 0.722f, half * 0.03f), spin * PoiShapes.Yaw(half * 24f), V(0.2f, 0.06f, 0.075f), Swatch.ClothBlack);
                         }
                     }
                     using (f.Sub(V(side * 0.85f, 1.3f, -0.75f)).Piece(paint))
@@ -610,7 +616,7 @@ namespace Ilhado
                         {
                             Vector3 along = arc[i + 1] - arc[i];
                             Quaternion turn = Quaternion.LookRotation(along, Vector3.Cross(along, Vector3.right));
-                            f.Box((arc[i] + arc[i + 1]) * 0.5f, turn, V(0.48f, 0.035f, along.magnitude + 0.02f), i % 2 == 0 ? paint : light);
+                            f.Box((arc[i] + arc[i + 1]) * 0.5f, turn, V(0.48f - (i & 1) * 0.008f, 0.035f, along.magnitude + 0.02f), i % 2 == 0 ? paint : light);
                             f.Box((arc[i] + arc[i + 1]) * 0.5f + V(side * -0.23f, 0f, 0f) + turn * V(0f, side * 0f, 0f), turn, V(0.03f, 0.1f, along.magnitude + 0.02f), dark);
                         }
                     }
@@ -664,7 +670,7 @@ namespace Ilhado
             Quaternion heading = Quaternion.Euler(0f, yaw, 0f);
             float ground = 0f;
             Quaternion r = afloat ? heading : Pose(b, position, yaw, 0.6f, 1.6f, out ground);
-            float keel = afloat ? water - 0.22f : Mathf.Max(ground + 0.01f, b.GroundAt(position.x, position.z) - 0.06f);
+            float keel = afloat ? water - 0.22f : Mathf.Max(ground + 0.045f, b.GroundAt(position.x, position.z) - 0.03f);
             Vector3 o = new Vector3(position.x, keel, position.z);
             const float top = 0.66f;
             var f = new ItemFrame(b, o, r);

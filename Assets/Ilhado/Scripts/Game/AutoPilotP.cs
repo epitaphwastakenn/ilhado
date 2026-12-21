@@ -201,7 +201,7 @@ namespace Ilhado
             string header = $"mapa={run.x} semente={run.y} pois={Game.pois.pois.Count} geracao={Game.terrain.lastGenerationMilliseconds}ms validacao={watch.ElapsedMilliseconds}ms pecas={parts} triangulos={triangles}";
             pilot.Note(header + " " + summary);
             checkReport.AppendLine("##### " + header);
-            checkReport.AppendLine(PoiValidator.Report(issues, 40));
+            checkReport.AppendLine(PoiValidator.Report(issues, CheckLines()));
         }
 
         static void RunShow(AutoPilot pilot, PlayerAgent player, float t)
@@ -246,6 +246,13 @@ namespace Ilhado
                 return;
             }
             pilot.Leave();
+        }
+
+        static int CheckLines()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-checkLines");
+            return at >= 0 && at + 1 < args.Length && int.TryParse(args[at + 1], out int lines) ? lines : 40;
         }
 
         static void RunTour(AutoPilot pilot, PlayerAgent player, float t)

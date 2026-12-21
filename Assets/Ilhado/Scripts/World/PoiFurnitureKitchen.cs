@@ -37,9 +37,13 @@ namespace Ilhado
                     }
                     CounterTop(f, length, depth, height, slab, top);
                 }
+                if (length > 1.3f)
+                {
+                    using (b.Group("Torneira", PartRole.Decor, b.host)) Faucet(f, length * 0.18f, height, depth);
+                }
                 using (b.Role(PartRole.Decor))
                 {
-                    if (length > 1.6f) f.Pot(V(-length * 0.5f + 0.24f, height, -0.08f), 0.11f, 0.13f, PoiGoods.Choose(seed, 1, Swatch.ClothRed, Swatch.MetalLight, Swatch.ClothNavy, Swatch.PaintGreen));
+                    if (length > 1.6f && f.Fits(V(-length * 0.5f + 0.24f, height + 0.2f, -0.08f), 0.13f)) f.Pot(V(-length * 0.5f + 0.24f, height, -0.08f), 0.11f, 0.13f, PoiGoods.Choose(seed, 1, Swatch.ClothRed, Swatch.MetalLight, Swatch.ClothNavy, Swatch.PaintGreen));
                     if (length > 1.0f)
                     {
                         float x = length * 0.5f - 0.3f;
@@ -49,8 +53,11 @@ namespace Ilhado
                             f.Loaf(V(x - 0.03f, height + 0.03f, 0.05f), 8f, 0.2f, Swatch.WoodLight);
                         }
                         using (f.Fine()) f.Item("faca", V(x + 0.12f, height + 0.032f, 0.07f), -12f, 0.9f, PoiGoods.hideUnder);
-                        f.Jar(V(x + 0.15f, height, -0.2f), 0.042f, 0.15f, Swatch.Hay, Swatch.WoodDark);
-                        f.Jar(V(x + 0.06f, height, -0.21f), 0.036f, 0.12f, Swatch.BarkDark, Swatch.WoodDark);
+                        if (f.Fits(V(x + 0.1f, height + 0.16f, -0.2f), 0.11f))
+                        {
+                            f.Jar(V(x + 0.15f, height, -0.2f), 0.042f, 0.15f, Swatch.Hay, Swatch.WoodDark);
+                            f.Jar(V(x + 0.06f, height, -0.21f), 0.036f, 0.12f, Swatch.BarkDark, Swatch.WoodDark);
+                        }
                     }
                 }
                 f.Solid(V(0f, height * 0.5f, 0f), V(length, height, depth));
@@ -87,12 +94,19 @@ namespace Ilhado
                 new Hoop(height - 0.14f, 0.17f, 0.09f, 0.04f, Swatch.MetalPlateDark, Swatch.MetalLight, 0f, 0.025f)
             });
             f.Drum(V(sink, height - 0.14f, 0.025f), 0.024f, 0.006f, 8, 0.002f, Swatch.MetalDark);
-            f.Drum(V(sink, height, -depth * 0.5f + 0.075f), 0.034f, 0.024f, 8, 0.006f, Swatch.MetalPlate);
-            f.Pipe(0.014f, 6, Swatch.MetalPlate, true, stackalloc Vector3[] { V(sink, height + 0.01f, -0.235f), V(sink, height + 0.17f, -0.235f), V(sink, height + 0.215f, -0.205f), V(sink, height + 0.22f, -0.14f), V(sink, height + 0.19f, -0.095f), V(sink, height + 0.15f, -0.09f) });
-            for (int side = -1; side <= 1; side += 2)
+        }
+
+        static void Faucet(ItemFrame f, float sink, float height, float depth)
+        {
+            using (f.Sub(V(sink, height, -0.235f)).Piece(Swatch.MetalPlate))
             {
-                f.Drum(V(sink + side * 0.09f, height, -0.235f), 0.018f, 0.035f, 6, 0.005f, Swatch.MetalPlate);
-                f.Box(V(sink + side * 0.09f, height + 0.045f, -0.235f), PoiShapes.Yaw(side * 25f), V(0.07f, 0.014f, 0.016f), Swatch.MetalPlate);
+                f.Drum(V(sink, height, -depth * 0.5f + 0.075f), 0.034f, 0.024f, 8, 0.006f, Swatch.MetalPlate);
+                f.Pipe(0.014f, 6, Swatch.MetalPlate, true, stackalloc Vector3[] { V(sink, height + 0.01f, -0.235f), V(sink, height + 0.17f, -0.235f), V(sink, height + 0.215f, -0.205f), V(sink, height + 0.22f, -0.14f), V(sink, height + 0.19f, -0.095f), V(sink, height + 0.15f, -0.09f) });
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    f.Drum(V(sink + side * 0.09f, height, -0.235f), 0.018f, 0.035f, 6, 0.005f, Swatch.MetalPlate);
+                    f.Box(V(sink + side * 0.09f, height + 0.045f, -0.235f), PoiShapes.Yaw(side * 25f), V(0.07f, 0.014f, 0.016f), Swatch.MetalPlate);
+                }
             }
         }
 
@@ -236,25 +250,20 @@ namespace Ilhado
                     f.Handle(V(-0.27f, 1.4f, 0.318f), 0.2f, true, 0.032f, 0.013f, Swatch.MetalPlate);
                     f.Handle(V(-0.27f, 1.02f, 0.318f), 0.26f, true, 0.032f, 0.013f, Swatch.MetalPlate);
                     f.Block(V(0.2f, 1.64f, 0.322f), V(0.13f, 0.03f, 0.016f), 0.005f, Swatch.MetalPlate);
-                }
-                using (b.Role(PartRole.Decor))
-                {
-                    using (f.Fine())
+                    int first = Mathf.FloorToInt(PoiGoods.Pick(seed, 9) * 5f);
+                    for (int i = 0; i < 4; i++)
                     {
-                        Swatch[] magnets = { Swatch.ClothRed, Swatch.ClothYellow, Swatch.ClothBlue, Swatch.ClothGreen, Swatch.ClothOrange };
-                        int first = Mathf.FloorToInt(PoiGoods.Pick(seed, 9) * magnets.Length);
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float x = -0.1f + PoiGoods.Pick(seed, 10 + i) * 0.34f;
-                            float y = 0.62f + i * 0.14f;
-                            if (i < 2) f.Card(V(x, y - 0.04f, 0.33f), PoiShapes.Roll(PoiGoods.Pick(seed, 20 + i) * 16f - 8f), 0.1f, 0.12f, i == 0 ? Swatch.Paper : Swatch.PlasterCream);
-                            f.Ball(V(x, y + 0.01f, 0.332f), V(0.018f, 0.018f, 0.01f), 0, magnets[(first + i) % magnets.Length]);
-                        }
+                        float x = -0.1f + PoiGoods.Pick(seed, 10 + i) * 0.34f;
+                        float y = 0.62f + i * 0.14f;
+                        if (i < 2) f.Card(V(x, y - 0.04f, 0.33f), PoiShapes.Roll(PoiGoods.Pick(seed, 20 + i) * 16f - 8f), 0.1f, 0.12f, i == 0 ? Swatch.Paper : Swatch.PlasterCream);
+                        f.Ball(V(x, y + 0.01f, 0.332f), V(0.018f, 0.018f, 0.01f), 0, Magnet((first + i) % 5));
                     }
                 }
                 f.Solid(V(0f, 0.92f, 0f), V(0.7f, 1.84f, 0.66f));
             }
         }
+
+        static Swatch Magnet(int index) => index == 0 ? Swatch.ClothRed : index == 1 ? Swatch.ClothYellow : index == 2 ? Swatch.ClothBlue : index == 3 ? Swatch.ClothGreen : Swatch.ClothOrange;
 
         static void FridgeDoor(ItemFrame f, float low, float height, Swatch paint, Swatch light, Swatch dark)
         {
@@ -279,6 +288,7 @@ namespace Ilhado
             var f = new ItemFrame(b, position, yaw);
             int seed = PoiGoods.Seed(b, position);
             Swatch dark = PoiTones.Dark(wood);
+            bool runner = PoiGoods.Pick(seed, 1) < 0.55f;
             using (b.Group("Mesa", PartRole.Furniture))
             {
                 using (f.Piece(wood))
@@ -293,12 +303,10 @@ namespace Ilhado
                         f.Box(V(side * (width * 0.5f - 0.09f), 0.65f, 0f), V(0.03f, 0.11f, depth - 0.22f), dark);
                         for (int sz = -1; sz <= 1; sz += 2) TurnedLeg(f, V(side * (width * 0.5f - 0.09f), 0f, sz * (depth * 0.5f - 0.09f)), 0.71f, wood);
                     }
+                    if (runner) Runner(f, 0.762f, depth, PoiGoods.Choose(seed, 2, Swatch.ClothRed, Swatch.ClothBlue, Swatch.PaintGreen, Swatch.PlasterCream));
                 }
                 using (b.Role(PartRole.Decor))
                 {
-                    bool runner = PoiGoods.Pick(seed, 1) < 0.55f;
-                    Swatch cloth = PoiGoods.Choose(seed, 2, Swatch.ClothRed, Swatch.ClothBlue, Swatch.PaintGreen, Swatch.PlasterCream);
-                    if (runner) Runner(f, 0.762f, depth, cloth);
                     float lift = runner ? 0.768f : 0.761f;
                     if (b.Chance(0.6f))
                     {

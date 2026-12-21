@@ -335,7 +335,7 @@ namespace Ilhado
             Swatch light = PoiTones.Light(body);
             using (b.Group("Silo", PartRole.Structure))
             {
-                f.Lathe(Vector3.zero, sides, stackalloc Spin[] { new Spin(radius + 0.24f, 0f, Swatch.ConcreteDark), new Spin(radius + 0.24f, 0.42f, Swatch.ConcreteDark), new Spin(radius + 0.18f, 0.48f, Swatch.StoneDust), new Spin(radius - 0.1f, 0.48f, Swatch.StoneDust) });
+                using (b.Role(PartRole.Foundation)) f.Lathe(Vector3.zero, sides, stackalloc Spin[] { new Spin(radius + 0.24f, 0f, Swatch.ConcreteDark), new Spin(radius + 0.24f, 0.42f, Swatch.ConcreteDark), new Spin(radius + 0.18f, 0.48f, Swatch.StoneDust), new Spin(radius - 0.1f, 0.48f, Swatch.StoneDust) });
                 using (b.Piece(PartShape.Prism, foot, Quaternion.identity, body))
                 {
                     int rings = Mathf.Max(8, Mathf.RoundToInt((height - 0.44f) / 0.2f));
@@ -529,7 +529,7 @@ namespace Ilhado
             Vector3 side = facing * Vector3.right;
             for (int end = 0; end < (last ? 2 : 1); end++)
             {
-                Vector3 root = end == 0 ? a : c;
+                Vector3 root = Vector3.Lerp(a, c, end == 0 ? 0.035f : 0.965f);
                 using (b.Piece(PartShape.Box, root + Vector3.up * 0.4f, facing, Swatch.MetalDark))
                 {
                     f.Leg(root, root + Vector3.up * 0.42f, 0.055f, 0.05f, Swatch.MetalDark);
@@ -592,7 +592,7 @@ namespace Ilhado
                             f.Panel(turn * V(0.5f, 1.78f, 1.04f), turn, V(0.6f, 1.1f, 0.04f), 0.05f, 0.014f, light, wall);
                             f.Panel(turn * V(0.5f, 0.76f, 1.04f), turn, V(0.6f, 0.76f, 0.04f), 0.05f, 0.014f, light, wall);
                             f.Block(turn * V(0.09f, 1.35f, 0.98f), turn, V(0.06f, 2.3f, 0.2f), 0.012f, Swatch.MetalPlateDark);
-                            f.Box(turn * V(-0.38f, 2.45f, 0.98f), turn, V(1.02f, 0.1f, 0.14f), dark);
+                            f.Box(turn * V(-0.38f, 2.45f, 0.98f), turn, V(0.98f, 0.1f, 0.13f), dark);
                         }
                         f.Solid(turn * new Vector3(0.55f, 1.35f, 0.98f), turn, new Vector3(0.86f, 2.3f, 0.14f));
                         continue;
@@ -653,7 +653,7 @@ namespace Ilhado
                     {
                         f.Block(V(0f, 0.0f, 0f), V(0.5f, 0.2f, 0.5f), 0.025f, Swatch.ConcreteDark);
                         f.Loft(V(0f, 0.08f, 0f), Quaternion.identity, Swatch.MetalDark, Swatch.ClothYellow, PoiShapes.capHigh, stackalloc Hoop[] { new Hoop(0f, 0.17f, 0.17f, 0.025f, Swatch.ClothYellow), new Hoop(0.2f, 0.17f, 0.17f, 0.025f, Swatch.ClothYellow, Swatch.Gold), new Hoop(0.2f, 0.172f, 0.172f, 0.025f, Swatch.ClothBlack), new Hoop(0.34f, 0.172f, 0.172f, 0.025f, Swatch.ClothBlack), new Hoop(0.34f, 0.17f, 0.17f, 0.025f, Swatch.ClothYellow), new Hoop(1.02f, 0.17f, 0.17f, 0.025f, Swatch.ClothYellow, Swatch.Gold), new Hoop(1.06f, 0.14f, 0.14f, 0.025f, Swatch.Gold) });
-                        f.Panel(V(0f, 0.72f, 0.166f), V(0.24f, 0.34f, 0.02f), 0.022f, 0.006f, Swatch.ClothYellow, Swatch.BrassDark);
+                        f.Panel(V(0f, 0.72f, 0.172f), V(0.24f, 0.34f, 0.02f), 0.022f, 0.006f, Swatch.ClothYellow, Swatch.BrassDark);
                         f.Lathe(V(0f, 1.14f, 0f), 8, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.ClothBlack), new Spin(0.05f, 0.03f, Swatch.ClothBlack), new Spin(0.042f, 0.03f, Swatch.ClothRed), new Spin(0.036f, 0.1f, Swatch.MushroomRed), new Spin(0f, 0.12f, Swatch.MushroomRed) });
                     }
                 }
@@ -942,7 +942,7 @@ namespace Ilhado
                         {
                             float roll = PoiGoods.Pick(seed, level * 7 + i);
                             Swatch tone = roll < 0.3f ? Swatch.LogEnd : roll < 0.75f ? Swatch.PlankLight : Swatch.WoodLight;
-                            f.Block(V(-0.5f + i * 0.25f + (roll - 0.5f) * 0.02f, y, (PoiGoods.Pick(seed, level * 7 + i + 40) - 0.5f) * 0.14f), PoiShapes.Yaw(level == 4 ? (roll - 0.5f) * 3f : 0f), V(0.226f, 0.07f, 3.0f - PoiGoods.Pick(seed, level * 7 + i + 80) * 0.12f), 0.01f, tone);
+                            f.Block(V(-0.5f + i * 0.25f + (roll - 0.5f) * 0.02f, y + (level == 4 ? (i & 1) * 0.004f : 0f), (PoiGoods.Pick(seed, level * 7 + i + 40) - 0.5f) * 0.14f), PoiShapes.Yaw(level == 4 ? (roll - 0.5f) * 3f : 0f), V(0.226f, 0.07f, 3.0f - PoiGoods.Pick(seed, level * 7 + i + 80) * 0.12f), 0.01f, tone);
                         }
                         if (level == 4) continue;
                         for (int k = -1; k <= 1; k++) f.Box(V(0f, y + 0.07f, k * 1.3f), V(1.3f, 0.07f, 0.06f), Swatch.WoodDark);
