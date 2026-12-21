@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: refrigerante
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: refrigerante
+  displayName: Refrigerante
+  description: "Bem gelado. Mata a sede e d\xE1 um g\xE1s na estamina."
+  category: 7
+  rarity: 0
+  width: 1
+  height: 1
+  maxStack: 5
+  price: 18
+  icon: {fileID: 21300000, guid: b38c8941947971b4e97c39c24f54757a, type: 3}
+  mesh: {fileID: 4300000, guid: 33300a946391f794295b85baa9aafe17, type: 2}
+  material: {fileID: 2100000, guid: ccc936a5bf5706143b140cdfa500f48f, type: 2}
+  iconEuler: {x: 22, y: -30, z: 0}
+  holdOffset: {x: -0, y: -0.064508155, z: 0.03}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 5
+  water: 25
+  health: 0
+  stamina: 30
+  useTime: 1.5
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

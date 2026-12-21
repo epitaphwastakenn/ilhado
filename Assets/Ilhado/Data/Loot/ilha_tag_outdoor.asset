@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: ilha_tag_outdoor
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: ilha_tag_outdoor
+  rolls: {x: 1, y: 1}
+  entries:
+  - item: {fileID: 11400000, guid: 86a1f52c74223cb4c854a318b05baaaa, type: 2}
+    min: 3
+    max: 15
+    weight: 15
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 1
+    max: 1
+    weight: 7
+  - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
+    min: 1
+    max: 1
+    weight: 7
+  - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
+    min: 1
+    max: 1
+    weight: 8
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    min: 1
+    max: 1
+    weight: 5
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 1
+    max: 4
+    weight: 12
+  - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+    min: 2
+    max: 6
+    weight: 11
+  - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+    min: 2
+    max: 6
+    weight: 7
+  - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+    min: 1
+    max: 4
+    weight: 8
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    min: 1
+    max: 2
+    weight: 4
+  - item: {fileID: 11400000, guid: 33e1a214e32e9ea4ab8e1d207a2a4745, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: e5b3c03527de9154d8aad6e5d8111241, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: dc05911ef31f10843b5d73461b54ed66, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: ae9ca1ca2e103fe44a50d2aa992b3829, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: 68eeaca651e071b498f04662611c34eb, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: 22699b6bd64e1bb48a4d23f4e0f4e3f8, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: af27caab06e594741b2beda73125ebf5, type: 2}
+    min: 1
+    max: 1
+    weight: 1
+  - item: {fileID: 11400000, guid: 56e7224e5716e544b98ee7379450266f, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    min: 1
+    max: 1
+    weight: 2
+  - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+    min: 8
+    max: 20
+    weight: 0.41142857
+  - item: {fileID: 11400000, guid: 7785ffaadc5c4884faf077fbaf1ff83c, type: 2}
+    min: 3
+    max: 8
+    weight: 0.13714285
+  - item: {fileID: 11400000, guid: 8afa0067d5c8063428909c7a36c0ac88, type: 2}
+    min: 5
+    max: 12
+    weight: 0.13714285
+  - item: {fileID: 11400000, guid: a9df938b00565ff40b3a77cd24cc3044, type: 2}
+    min: 2
+    max: 6
+    weight: 0.114285715
+  - item: {fileID: 11400000, guid: 5a7b19aea7ae13c47b06cb18240db612, type: 2}
+    min: 1
+    max: 1
+    weight: 0.025906734
+  - item: {fileID: 11400000, guid: d721f65a7be46d94fb717ae7dceca161, type: 2}
+    min: 1
+    max: 1
+    weight: 0.024870465
+  - item: {fileID: 11400000, guid: 20436650e489163448f881e4b2de8ffe, type: 2}
+    min: 1
+    max: 1
+    weight: 0.020725388
+  - item: {fileID: 11400000, guid: af7c655ace2f9824ea73997d51ab363e, type: 2}
+    min: 1
+    max: 1
+    weight: 0.01554404
+  - item: {fileID: 11400000, guid: 52d6f7f9c18c28c44aee92a2679bc625, type: 2}
+    min: 1
+    max: 1
+    weight: 0.012953367

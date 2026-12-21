@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: ilha_tag_kitchen
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: ilha_tag_kitchen
+  rolls: {x: 1, y: 1}
+  entries:
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    min: 1
+    max: 2
+    weight: 15.333333
+  - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
+    min: 1
+    max: 2
+    weight: 15.333333
+  - item: {fileID: 11400000, guid: 54ce777796deb4f4da4c8b51457eaf55, type: 2}
+    min: 1
+    max: 2
+    weight: 15.333333
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 1
+    max: 2
+    weight: 14
+  - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
+    min: 1
+    max: 2
+    weight: 14
+  - item: {fileID: 11400000, guid: 8be58a3810f0b684c80c8f288f74e4cf, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    min: 1
+    max: 1
+    weight: 8
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 1
+    max: 4
+    weight: 7
+  - item: {fileID: 11400000, guid: 86a1f52c74223cb4c854a318b05baaaa, type: 2}
+    min: 3
+    max: 12
+    weight: 5
+  - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    min: 1
+    max: 1
+    weight: 2
+  - item: {fileID: 11400000, guid: cf6e81b35bb1cee4f8f97a783d2946ea, type: 2}
+    min: 1
+    max: 1
+    weight: 0.5

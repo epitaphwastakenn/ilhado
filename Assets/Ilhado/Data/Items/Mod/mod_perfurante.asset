@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: mod_perfurante
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: mod_perfurante
+  displayName: Perfurante
+  description: "As balas atravessam at\xE9 2 alvos."
+  category: 12
+  rarity: 2
+  width: 1
+  height: 1
+  maxStack: 1
+  price: 350
+  icon: {fileID: 21300000, guid: 19f4a8d4c4c420d4bac34ee52aae8de3, type: 3}
+  mesh: {fileID: 4300000, guid: 341a1754c69b70b4ead627a0ac9a5a6d, type: 2}
+  material: {fileID: 2100000, guid: 61d446d0b28f74a44b069eeb097c4b99, type: 2}
+  iconEuler: {x: 68, y: 0, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects:
+  - stat: 10
+    value: 2

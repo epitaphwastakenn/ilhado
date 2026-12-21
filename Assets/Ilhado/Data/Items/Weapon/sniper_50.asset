@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: sniper_50
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: sniper_50
+  displayName: Sniper .50
+  description: "Sniper antimaterial do ex\xE9rcito, com ferrolho e luneta 7x. Um acerto resolve quase tudo, e a ilha inteira escuta."
+  category: 1
+  rarity: 4
+  width: 6
+  height: 2
+  maxStack: 1
+  price: 2000
+  icon: {fileID: 21300000, guid: 786c7ccd41cf7094bb4f31022ef74d59, type: 3}
+  mesh: {fileID: 4300000, guid: db12e847def37d44980f8e6a55da812b, type: 2}
+  material: {fileID: 0}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: 35e021f5ac4912749afceaec8f0be219, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93900c46f1f8a774b93a8df8cee19505, type: 3}
+  m_Name: shop_ilha
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ShopCatalog
+  id: shop_ilha
+  traderName: "Z\xE9"
+  greeting: Peixe fresco, bala barata e conversa fiada! Chega mais.
+  entries:
+  - item: {fileID: 11400000, guid: ca88b0e9891b021479b87cc37461e202, type: 2}
+    amount: 1
+    price: 2800
+  - item: {fileID: 11400000, guid: b67783a8791448a418f77bb6ced7e264, type: 2}
+    amount: 1
+    price: 800
+  - item: {fileID: 11400000, guid: 99d07b42b9811c548bc6e58c421e5179, type: 2}
+    amount: 1
+    price: 350
+  - item: {fileID: 11400000, guid: 6d3a549c8b579aa4b99904e47538517c, type: 2}
+    amount: 1
+    price: 150
+  - item: {fileID: 11400000, guid: 6a84ad69fde0db449a3ae6e1a889aebc, type: 2}
+    amount: 1
+    price: 150
+  - item: {fileID: 11400000, guid: ccdb1da55efaf0049981fb5b6b8b6a5f, type: 2}
+    amount: 1
+    price: 60
+  - item: {fileID: 11400000, guid: 291b8b1ed9fc00642ae2573a24c5f480, type: 2}
+    amount: 10
+    price: 10
+  - item: {fileID: 11400000, guid: 7785ffaadc5c4884faf077fbaf1ff83c, type: 2}
+    amount: 10
+    price: 14
+  - item: {fileID: 11400000, guid: 892d9edebc6da004a8579fafcc78aa06, type: 2}
+    amount: 10
+    price: 18
+  - item: {fileID: 11400000, guid: a9df938b00565ff40b3a77cd24cc3044, type: 2}
+    amount: 10
+    price: 16
+  - item: {fileID: 11400000, guid: bbab4e6dda6001846bf85760ee8d8fcf, type: 2}
+    amount: 1
+    price: 220
+  - item: {fileID: 11400000, guid: fb8fad2081b909c4baa07197a6522e87, type: 2}
+    amount: 1
+    price: 900
+  - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    amount: 1
+    price: 20
+  - item: {fileID: 11400000, guid: c687f3ab6e1f53340895dfd9bb3ee93d, type: 2}
+    amount: 1
+    price: 35
+  - item: {fileID: 11400000, guid: d78f17eda3b70e24882de33f29d68677, type: 2}
+    amount: 1
+    price: 90
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    amount: 1
+    price: 12
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    amount: 1
+    price: 18
+  - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
+    amount: 1
+    price: 8
+  - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
+    amount: 1
+    price: 10
+  - item: {fileID: 11400000, guid: 8be58a3810f0b684c80c8f288f74e4cf, type: 2}
+    amount: 1
+    price: 14
+  - item: {fileID: 11400000, guid: 54ce777796deb4f4da4c8b51457eaf55, type: 2}
+    amount: 5
+    price: 8
+  - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+    amount: 10
+    price: 20
+  - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+    amount: 10
+    price: 20
+  - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+    amount: 10
+    price: 50
+  - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+    amount: 5
+    price: 40
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    amount: 5
+    price: 20
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    amount: 2
+    price: 16
+  - item: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
+    amount: 1
+    price: 120
+  - item: {fileID: 11400000, guid: 62c316053ca6e5644b375aacdf9787cb, type: 2}
+    amount: 1
+    price: 140
+  - item: {fileID: 11400000, guid: a0d1c0c1ffe946644822d8a8db515de7, type: 2}
+    amount: 1
+    price: 80
+  - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+    amount: 10
+    price: 8
+  - item: {fileID: 11400000, guid: 8afa0067d5c8063428909c7a36c0ac88, type: 2}
+    amount: 10
+    price: 14
+  - item: {fileID: 11400000, guid: d098ae7494538524381d131cd5b8728e, type: 2}
+    amount: 10
+    price: 12
+  - item: {fileID: 11400000, guid: af6efee8a7bcc484d8fc4920e5496953, type: 2}
+    amount: 10
+    price: 18
+  - item: {fileID: 11400000, guid: 6d141ccfc7e9ad343a62d171ddf11649, type: 2}
+    amount: 10
+    price: 20
+  - item: {fileID: 11400000, guid: 245b5e9bbb8b61c40a3acff07b79573f, type: 2}
+    amount: 5
+    price: 40
+  traderProfile:
+    skinTone: 3
+    hairStyle: 1
+    hairColor: 0
+    eyeColor: 0
+    beard: 1
+    face: 1
+  traderOutfit:
+  - {fileID: 11400000, guid: dc05911ef31f10843b5d73461b54ed66, type: 2}
+  - {fileID: 11400000, guid: 33e1a214e32e9ea4ab8e1d207a2a4745, type: 2}
+  - {fileID: 11400000, guid: e5b3c03527de9154d8aad6e5d8111241, type: 2}
+  - {fileID: 11400000, guid: ae9ca1ca2e103fe44a50d2aa992b3829, type: 2}
+  traderHeldItem: {fileID: 11400000, guid: 8be58a3810f0b684c80c8f288f74e4cf, type: 2}

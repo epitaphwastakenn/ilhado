@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: bermuda
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: bermuda
+  displayName: Bermuda
+  description: Bermuda de praia. Fresquinha, mas guarda pouca coisa.
+  category: 5
+  rarity: 0
+  width: 2
+  height: 2
+  maxStack: 1
+  price: 30
+  icon: {fileID: 21300000, guid: b59311eb441b5294db5b72aeb2f556ad, type: 3}
+  mesh: {fileID: 4300000, guid: 0751caf19f4f74647a28f2f8ec7df913, type: 2}
+  material: {fileID: 2100000, guid: ccc936a5bf5706143b140cdfa500f48f, type: 2}
+  iconEuler: {x: 58, y: -28, z: 0}
+  holdOffset: {x: -0, y: -0.033999998, z: 0.03}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 7
+  storageWidth: 2
+  storageHeight: 2
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4291061816
+  wornStyle: 1
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

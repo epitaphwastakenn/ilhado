@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: deserto_crate_market
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: deserto_crate_market
+  rolls: {x: 3, y: 4}
+  entries:
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    min: 2
+    max: 4
+    weight: 14.666667
+  - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
+    min: 2
+    max: 4
+    weight: 14.666667
+  - item: {fileID: 11400000, guid: 475cbdb68a701df429420a227a62cb95, type: 2}
+    min: 2
+    max: 4
+    weight: 14.666667
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 2
+    max: 3
+    weight: 15
+  - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
+    min: 2
+    max: 4
+    weight: 15
+  - item: {fileID: 11400000, guid: 86a1f52c74223cb4c854a318b05baaaa, type: 2}
+    min: 15
+    max: 40
+    weight: 12
+  - item: {fileID: 11400000, guid: eabd95d638a5fd34eb1ccef7bbb47c62, type: 2}
+    min: 1
+    max: 1
+    weight: 4
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 2
+    max: 5
+    weight: 4
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    min: 1
+    max: 3
+    weight: 3
+  - item: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    min: 1
+    max: 1
+    weight: 2
+  - item: {fileID: 11400000, guid: cf6e81b35bb1cee4f8f97a783d2946ea, type: 2}
+    min: 1
+    max: 1
+    weight: 1

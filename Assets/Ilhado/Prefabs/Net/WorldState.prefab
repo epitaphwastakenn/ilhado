@@ -1,0 +1,411 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1941622945554869581
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6431482630250368966}
+  - component: {fileID: 8749801574814232969}
+  - component: {fileID: 5863243478407846962}
+  - component: {fileID: 8037189963182594353}
+  - component: {fileID: 7624037573923784000}
+  - component: {fileID: 3670476419740073317}
+  - component: {fileID: 2169823005791091936}
+  - component: {fileID: 5400989125464734117}
+  - component: {fileID: 4676864940957348942}
+  - component: {fileID: 7228605325973168451}
+  m_Layer: 0
+  m_Name: WorldState
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6431482630250368966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8749801574814232969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 477408323
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 0
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+--- !u!114 &5863243478407846962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73a3c465f03cd4945a55826a0b5d8ad4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WorldState
+  ShowTopMostFoldoutHeaderGroup: 1
+  worldName:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue:
+      utf8LengthInBytes: 0
+      bytes:
+        offset0000:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0016:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0032:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        byte0048: 0
+        byte0049: 0
+        byte0050: 0
+        byte0051: 0
+        byte0052: 0
+        byte0053: 0
+        byte0054: 0
+        byte0055: 0
+        byte0056: 0
+        byte0057: 0
+        byte0058: 0
+        byte0059: 0
+        byte0060: 0
+        byte0061: 0
+  mapIndex:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  seed:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  pvp:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
+  coop:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  day:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 1
+  cycleAnchor:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  dayLength:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 400
+  nightLength:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 200
+  bossIntervalDays:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 5
+--- !u!114 &8037189963182594353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 239ef2813987b584781d8e85eb831e49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.GroupManager
+  ShowTopMostFoldoutHeaderGroup: 1
+  inviteLifetime: 180
+  inviteCooldown: 1.5
+  maxGroupSize: 8
+  maxNameLength: 20
+  groupList:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+  roster:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+--- !u!114 &7624037573923784000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5b7fee7dd42f284598322bc68e7059f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ChatSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  historySize: 12
+  spamBurst: 5
+  spamRefillSeconds: 0.8
+--- !u!114 &3670476419740073317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f48b646592a61bb478f436a82cbe2496, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ResourceSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  depletedNodes:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+  plantedBushPrefab: {fileID: 0}
+  maxPlantedBushes: 40
+  respawnMin: 360
+  respawnMax: 600
+  berryRespawnMin: 150
+  berryRespawnMax: 270
+  fistPower: 0.75
+  damagePerPower: 10
+  hitReach: 6
+  interactReach: 4.5
+  berryItemId: frutinhas
+--- !u!114 &2169823005791091936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb7cba6291394b2fb7a767d8c49c17b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WorldDoors
+  ShowTopMostFoldoutHeaderGroup: 1
+  doorHealth: 60
+  interactRange: 3.5
+  toggleDelay: 0.25
+  enemyOpenDelay: 0.7
+  enemyHitDelay: 1.1
+  restoreDelay: 20
+  states:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+--- !u!114 &5400989125464734117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d6448da5211e854890e6c81b8dd1af5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ProjectileSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  library: {fileID: 0}
+  gravityAcceleration: 9.81
+  maxStepLength: 6
+  curveStepLength: 1.25
+  maxLifetime: 7
+  pierceFalloff: 0.8
+  ricochetRange: 16
+  ricochetFalloff: 0.75
+  bounceKeep: 0.82
+  boomerangTurnDistance: 36
+  boomerangTurnRate: 620
+  homingTurnRate: 150
+  homingCone: 35
+  homingInterval: 0.05
+  chainRange: 9
+  chainFalloff: 0.45
+  bossPoisonSeconds: 4
+  poisonTickInterval: 0.5
+  maxAfflictions: 16
+  explosiveStructureShare: 0.3
+  renderBlendDistance: 7
+  trailSeconds: 0.042
+  minTrail: 3
+  maxTrail: 36
+  curvedTrailMultiplier: 2.2
+  whizDistance: 3.5
+  crackDistance: 6
+  supersonicSpeed: 340
+  effectInterval: 0.045
+  maxProjectiles: 512
+  beamLifetime: 0.24
+  beamEmphasis: 1.25
+  maxRewind: 0.4
+  rewindEnabled: 1
+  chainColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+--- !u!114 &4676864940957348942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1b4194418bc15458a3a9a8f9da9b7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.BossDirector
+  ShowTopMostFoldoutHeaderGroup: 1
+  bossPrefabs:
+  - {fileID: 122133904699720126, guid: 3cfdcfb51a36dd64c9d6d7accada007d, type: 3}
+  - {fileID: 8982364627683843476, guid: e214b67c9bfb239449dddc9c4172629b, type: 3}
+  - {fileID: 7044150588252440292, guid: b942b8fc760db5a4a9e932b4651c8f0f, type: 3}
+  - {fileID: 5358257826852452140, guid: 71e417797f458e346b0dcf082ae8dc85, type: 3}
+  - {fileID: 3069078426181060280, guid: 34fdb1258946f5d47b5eb0946f6759fa, type: 3}
+  - {fileID: 5705251395690284226, guid: 0beed8bcb34700b4aac871fc6f445ddc, type: 3}
+  - {fileID: 3433972934574166813, guid: 6d915f7723dbbff48b8970f931c897f4, type: 3}
+  - {fileID: 7894882566581707991, guid: 53a01724c6e0db349881790d729e56c6, type: 3}
+  - {fileID: 9085072302629033874, guid: 42ac2bf262e83d94e9f3f813255ab92d, type: 3}
+  - {fileID: 2974999278778921916, guid: 9ebbb5957f694d74386c6e5531228472, type: 3}
+  chestPrefab: {fileID: 4045373332786663226, guid: 71abab6d620e49341b1393096212baad, type: 3}
+  announceLead: 45
+  lateSpawnDelay: 12
+  relicCheckInterval: 0.5
+  relicRevealInterval: 120
+  relicRevealSeconds: 5
+  coinMin: 150
+  coinMax: 400
+  epicMods: 2
+  ammoStacks: 2
+  debugSpawnDistance: 34
+  healthPerCycle: 0.3
+  healthPerPlayer: 0.3
+  damagePerCycle: 0.12
+  cycle:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+--- !u!114 &7228605325973168451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2e5ef73b7263494588e837ec02a1721, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.GroundLoot
+  ShowTopMostFoldoutHeaderGroup: 1
+  viewPrefab: {fileID: 6862593000164195159, guid: 7fca6a5c73df81e4886a3a8ecff28eb0, type: 3}
+  extraSlots: 220
+  fillChance: 0.72
+  respawnMinMinutes: 8
+  respawnMaxMinutes: 15
+  staleMinMinutes: 25
+  staleMaxMinutes: 40
+  quietRadius: 45
+  pickupRange: 4
+  smallViewDistance: 38
+  largeViewDistance: 70
+  viewsPerScan: 8
+  entries:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0

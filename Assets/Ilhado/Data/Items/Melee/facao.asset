@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: facao
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: facao
+  displayName: "Fac\xE3o"
+  description: Corta mato, galho e o que mais aparecer na frente.
+  category: 3
+  rarity: 0
+  width: 1
+  height: 3
+  maxStack: 1
+  price: 90
+  icon: {fileID: 21300000, guid: 3669565f33a5f5b4a8d5909223fdb859, type: 3}
+  mesh: {fileID: 4300000, guid: 01bb72d969397f845bb9222081c9cb4b, type: 2}
+  material: {fileID: 0}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 90, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: 2a6a78a0ae3a9ef4da245822dc6bffca, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

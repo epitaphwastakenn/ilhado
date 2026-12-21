@@ -1,0 +1,1183 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f98d33078b1df84383be1f3e81f0a19, type: 3}
+  m_Name: Tundra
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.MapDefinition
+  id: tundra
+  displayName: Tundra
+  description: "Ilha gelada de pinheirais nevados, lagos congelados e montanhas rochosas. Uma velha esta\xE7\xE3o polar e uma torre de r\xE1dio no topo do morro. Lobos, yetis e gosmas de gelo ca\xE7am na neve."
+  biome: 1
+  size: 1440
+  islandRadius: 620
+  boundaryRadius: 644
+  maxHeight: 145
+  seaLevel: 0
+  dayLength: 400
+  nightLength: 200
+  scatter:
+  - name: Pinheiral Antigo
+    prefab: {fileID: 7309872206098173122, guid: 855dc1dd5fa3b0b4cbfb6aa02bd39b53, type: 3}
+    count: 170
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 20
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 7309872206098173122, guid: 855dc1dd5fa3b0b4cbfb6aa02bd39b53, type: 3}
+      weight: 1
+      minScale: 0.85
+      maxScale: 1.1
+      trunkRadius: 0.77000004
+      crownRadius: 4.2916775
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: c70aa6a854cb27b4a9ad270a3b7b4eea, type: 2}
+    - prefab: {fileID: 7642471024165125105, guid: 5b1e7205798f6a04e9b4f007dbe799df, type: 3}
+      weight: 1
+      minScale: 0.85
+      maxScale: 1.1
+      trunkRadius: 0.77000004
+      crownRadius: 3.9518344
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 44342503bc92dc24eadcc6acf268de37, type: 2}
+    forestMin: 0.68
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 0.3
+    density: 1
+    minSlope: 0
+    crownSpacing: 0.7
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Taiga
+    prefab: {fileID: 970892136964273256, guid: dcf71cd30f2195b449c4ed10cee30b73, type: 3}
+    count: 4400
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 32
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 970892136964273256, guid: dcf71cd30f2195b449c4ed10cee30b73, type: 3}
+      weight: 4
+      minScale: 0.9
+      maxScale: 1.3
+      trunkRadius: 0.2
+      crownRadius: 2.4198668
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 862c24e28d9df7f48afe6d51d7cf629d, type: 2}
+    - prefab: {fileID: 7887244799015739839, guid: 23836a6ea50447242b42c63881c7ccab, type: 3}
+      weight: 3.2
+      minScale: 0.9
+      maxScale: 1.25
+      trunkRadius: 0.3528
+      crownRadius: 2.7777717
+      length: 0
+      forestMin: 0.55
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 03f04df6db751a8469f85dee79e33134, type: 2}
+    - prefab: {fileID: 1194546061575537367, guid: 136518bec2fe7a040873b4fb282837be, type: 3}
+      weight: 1.6
+      minScale: 0.8
+      maxScale: 1.4
+      trunkRadius: 0.07
+      crownRadius: 1.0923012
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: e77fc8c14e3ded14ea47195deb5e5274, type: 2}
+    - prefab: {fileID: 8336497011679422788, guid: dca7c06ff6e89974dbd22c73228fb75d, type: 3}
+      weight: 2
+      minScale: 0.9
+      maxScale: 1.3
+      trunkRadius: 0.2
+      crownRadius: 2.3940148
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: a50d3cc4f298bdb44937c2a01c8bc89a, type: 2}
+    - prefab: {fileID: 3905344398381342214, guid: 218932320e72721448503651764ef86e, type: 3}
+      weight: 1.4
+      minScale: 0.9
+      maxScale: 1.2
+      trunkRadius: 0.3528
+      crownRadius: 2.8894205
+      length: 0
+      forestMin: 0.55
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 598d6381318c6bb4ca4433c79ae2a90e, type: 2}
+    - prefab: {fileID: 8744208192716360585, guid: f3e29a66711ab7c469941db20e4b4310, type: 3}
+      weight: 0.8
+      minScale: 0.8
+      maxScale: 1.4
+      trunkRadius: 0.07
+      crownRadius: 1.0541204
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 54384a9740ff8cd4eb8efc38ab21d857, type: 2}
+    forestMin: 0.46
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 0.3
+    density: 1
+    minSlope: 0
+    crownSpacing: 0.56
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Taiga Nevada
+    prefab: {fileID: 8336497011679422788, guid: dca7c06ff6e89974dbd22c73228fb75d, type: 3}
+    count: 1800
+    zone: 3
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 32
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 8336497011679422788, guid: dca7c06ff6e89974dbd22c73228fb75d, type: 3}
+      weight: 4
+      minScale: 0.9
+      maxScale: 1.3
+      trunkRadius: 0.2
+      crownRadius: 2.3940148
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: a50d3cc4f298bdb44937c2a01c8bc89a, type: 2}
+    - prefab: {fileID: 3905344398381342214, guid: 218932320e72721448503651764ef86e, type: 3}
+      weight: 3
+      minScale: 0.9
+      maxScale: 1.2
+      trunkRadius: 0.3528
+      crownRadius: 2.8894205
+      length: 0
+      forestMin: 0.52
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 598d6381318c6bb4ca4433c79ae2a90e, type: 2}
+    - prefab: {fileID: 8744208192716360585, guid: f3e29a66711ab7c469941db20e4b4310, type: 3}
+      weight: 1.6
+      minScale: 0.8
+      maxScale: 1.4
+      trunkRadius: 0.07
+      crownRadius: 1.0541204
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 54384a9740ff8cd4eb8efc38ab21d857, type: 2}
+    forestMin: 0.42
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 0.3
+    density: 1
+    minSlope: 0
+    crownSpacing: 0.58
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Betulas
+    prefab: {fileID: 9018565359991843270, guid: 19082089af8ea0041a6bbcd7a75bc2fc, type: 3}
+    count: 900
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 32
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0.012
+    clusterThreshold: 0.56
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 9018565359991843270, guid: 19082089af8ea0041a6bbcd7a75bc2fc, type: 3}
+      weight: 3
+      minScale: 0.9
+      maxScale: 1.25
+      trunkRadius: 0.192
+      crownRadius: 2.358429
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: e3ee533a1cfa75f49a0de3a84987c278, type: 2}
+    - prefab: {fileID: 8370938399113787895, guid: 7a88006d0007cdf4eb7cefd1f52bb02f, type: 3}
+      weight: 2
+      minScale: 0.9
+      maxScale: 1.2
+      trunkRadius: 0.18
+      crownRadius: 2.2874057
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: c3554c3ce8eccb1499074964a1d1e682, type: 2}
+    forestMin: 0.28
+    forestMax: 0.8
+    forestFade: 0.05
+    edgeDensity: 0.3
+    density: 1
+    minSlope: 0
+    crownSpacing: 0.62
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Pinheiros Esparsos
+    prefab: {fileID: 8336497011679422788, guid: dca7c06ff6e89974dbd22c73228fb75d, type: 3}
+    count: 700
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 28
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 8336497011679422788, guid: dca7c06ff6e89974dbd22c73228fb75d, type: 3}
+      weight: 3
+      minScale: 0.9
+      maxScale: 1.35
+      trunkRadius: 0.2
+      crownRadius: 2.3940148
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: a50d3cc4f298bdb44937c2a01c8bc89a, type: 2}
+    - prefab: {fileID: 970892136964273256, guid: dcf71cd30f2195b449c4ed10cee30b73, type: 3}
+      weight: 2
+      minScale: 0.9
+      maxScale: 1.35
+      trunkRadius: 0.2
+      crownRadius: 2.4198668
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 862c24e28d9df7f48afe6d51d7cf629d, type: 2}
+    - prefab: {fileID: 8744208192716360585, guid: f3e29a66711ab7c469941db20e4b4310, type: 3}
+      weight: 1.5
+      minScale: 0.8
+      maxScale: 1.3
+      trunkRadius: 0.07
+      crownRadius: 1.0541204
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 54384a9740ff8cd4eb8efc38ab21d857, type: 2}
+    - prefab: {fileID: 1930316027225603463, guid: 78e56bc231d2c7a498f6b857a6919b49, type: 3}
+      weight: 0.8
+      minScale: 0.85
+      maxScale: 1.2
+      trunkRadius: 0.36
+      crownRadius: 1.0284098
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 311e9e016eaf3fd48b52f0fd60c691ae, type: 2}
+    - prefab: {fileID: 5140364437736999729, guid: 083e78ece2ecfa44799e2658779ef67d, type: 3}
+      weight: 0.8
+      minScale: 0.85
+      maxScale: 1.25
+      trunkRadius: 0.39999998
+      crownRadius: 1.7784187
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: eec069e99a83d0841a26179573b7825b, type: 2}
+    forestMin: 0.08
+    forestMax: 0.46
+    forestFade: 0.05
+    edgeDensity: 1
+    density: 0.08
+    minSlope: 0
+    crownSpacing: 1.05
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Arvores Mortas do Lago
+    prefab: {fileID: 1930316027225603463, guid: 78e56bc231d2c7a498f6b857a6919b49, type: 3}
+    count: 140
+    zone: 6
+    minHeight: 0.6
+    maxHeight: 500
+    maxSlope: 28
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants:
+    - prefab: {fileID: 1930316027225603463, guid: 78e56bc231d2c7a498f6b857a6919b49, type: 3}
+      weight: 1
+      minScale: 0.85
+      maxScale: 1.2
+      trunkRadius: 0.36
+      crownRadius: 1.0284098
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: 311e9e016eaf3fd48b52f0fd60c691ae, type: 2}
+    - prefab: {fileID: 5140364437736999729, guid: 083e78ece2ecfa44799e2658779ef67d, type: 3}
+      weight: 1
+      minScale: 0.85
+      maxScale: 1.2
+      trunkRadius: 0.39999998
+      crownRadius: 1.7784187
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 4300000, guid: eec069e99a83d0841a26179573b7825b, type: 2}
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 1
+    density: 0.25
+    minSlope: 0
+    crownSpacing: 1.05
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0.1
+    tilt: 2.5
+    attempts: 40
+  - name: Pedras
+    prefab: {fileID: 8919406216847558920, guid: deaaf08e185094347bc357cb0508ec32, type: 3}
+    count: 820
+    zone: 0
+    minHeight: 0.5
+    maxHeight: 500
+    maxSlope: 44
+    minSpacing: 7
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 1
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.08
+    variants:
+    - prefab: {fileID: 8919406216847558920, guid: deaaf08e185094347bc357cb0508ec32, type: 3}
+      weight: 3
+      minScale: 0.7
+      maxScale: 1.6
+      trunkRadius: 1.1752013
+      crownRadius: 1.1886239
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    - prefab: {fileID: 387655234320649992, guid: c088169db61983444bccd6a063f8623f, type: 3}
+      weight: 2
+      minScale: 0.8
+      maxScale: 1.5
+      trunkRadius: 1.5565212
+      crownRadius: 1.5518427
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Rochas com Metal
+    prefab: {fileID: 378944552174527628, guid: 5ee72f5f515809d4994e2e6f55d995cf, type: 3}
+    count: 300
+    zone: 0
+    minHeight: 0.5
+    maxHeight: 500
+    maxSlope: 44
+    minSpacing: 14
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 1
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.08
+    variants:
+    - prefab: {fileID: 378944552174527628, guid: 5ee72f5f515809d4994e2e6f55d995cf, type: 3}
+      weight: 1
+      minScale: 0.85
+      maxScale: 1.3
+      trunkRadius: 1.2964236
+      crownRadius: 1.3701992
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Arbusto Nevado de Frutinhas
+    prefab: {fileID: 3868482897948666903, guid: a68ad18743bbafe4aaa797230ffb8a49, type: 3}
+    count: 400
+    zone: 2
+    minHeight: 1.8
+    maxHeight: 400
+    maxSlope: 26
+    minSpacing: 9
+    minScale: 0.85
+    maxScale: 1.2
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.55
+    poiClearance: 2
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.05
+    variants: []
+    forestMin: 0.15
+    forestMax: 0.8
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 1
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Rochedos
+    prefab: {fileID: 6525144571791181267, guid: a0808e73f2f21c94bacaa6e9722a0e5b, type: 3}
+    count: 260
+    zone: 0
+    minHeight: 1
+    maxHeight: 500
+    maxSlope: 35
+    minSpacing: 26
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 6
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.25
+    variants:
+    - prefab: {fileID: 6525144571791181267, guid: a0808e73f2f21c94bacaa6e9722a0e5b, type: 3}
+      weight: 2
+      minScale: 0.75
+      maxScale: 1.35
+      trunkRadius: 3.2303855
+      crownRadius: 3.5048003
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    - prefab: {fileID: 773411648689260253, guid: 32f626e9491bc964ea400b25caadd139, type: 3}
+      weight: 1
+      minScale: 0.8
+      maxScale: 1.3
+      trunkRadius: 2.1545699
+      crownRadius: 2.3887687
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Rochedos da Encosta
+    prefab: {fileID: 6525144571791181267, guid: a0808e73f2f21c94bacaa6e9722a0e5b, type: 3}
+    count: 220
+    zone: 0
+    minHeight: 1
+    maxHeight: 500
+    maxSlope: 52
+    minSpacing: 18
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 1
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 6
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.25
+    variants:
+    - prefab: {fileID: 6525144571791181267, guid: a0808e73f2f21c94bacaa6e9722a0e5b, type: 3}
+      weight: 1.5
+      minScale: 0.7
+      maxScale: 1.5
+      trunkRadius: 3.2303855
+      crownRadius: 3.5048003
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    - prefab: {fileID: 773411648689260253, guid: 32f626e9491bc964ea400b25caadd139, type: 3}
+      weight: 1
+      minScale: 0.8
+      maxScale: 1.4
+      trunkRadius: 2.1545699
+      crownRadius: 2.3887687
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 16
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Troncos Caidos
+    prefab: {fileID: 1465765824976543460, guid: aea45f60661441744b8665796fa7b3ca, type: 3}
+    count: 340
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 26
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 1
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.06
+    variants:
+    - prefab: {fileID: 1465765824976543460, guid: aea45f60661441744b8665796fa7b3ca, type: 3}
+      weight: 1
+      minScale: 0.8
+      maxScale: 1.25
+      trunkRadius: 0.34
+      crownRadius: 0
+      length: 4.6
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0.55
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 0.6
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 40
+  - name: Tocos
+    prefab: {fileID: 1767873824532100065, guid: da78c93091afa314a960d71503a75f13, type: 3}
+    count: 280
+    zone: 2
+    minHeight: 1.9
+    maxHeight: 500
+    maxSlope: 26
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.3
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0.5
+    poiClearance: 3
+    combine: 0
+    castShadows: 1
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.06
+    variants:
+    - prefab: {fileID: 1767873824532100065, guid: da78c93091afa314a960d71503a75f13, type: 3}
+      weight: 1
+      minScale: 0.8
+      maxScale: 1.3
+      trunkRadius: 0.513
+      crownRadius: 0
+      length: 0
+      forestMin: 0
+      forestMax: 1
+      farMesh: {fileID: 0}
+    forestMin: 0.4
+    forestMax: 1
+    forestFade: 0.05
+    edgeDensity: 0.6
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 40
+  - name: Arbusto Nevado
+    prefab: {fileID: 4499452668986801976, guid: 23f0df2aa82567b408ab4a6948d44bee, type: 3}
+    count: 2800
+    zone: 2
+    minHeight: 1.6
+    maxHeight: 60
+    maxSlope: 34
+    minSpacing: 0
+    minScale: 0.85
+    maxScale: 1.45
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0.3
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 0.45
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.8
+    cullDistance: 220
+    heightJitter: 0
+    tilt: 0
+    attempts: 24
+  - name: Cogumelos Marrons
+    prefab: {fileID: 3581221861966362262, guid: b27d83bdba9888e42afa44051f3d5453, type: 3}
+    count: 1000
+    zone: 2
+    minHeight: 1.6
+    maxHeight: 60
+    maxSlope: 34
+    minSpacing: 0
+    minScale: 0.9
+    maxScale: 1.6
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0.6
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 0.45
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.4
+    cullDistance: 70
+    heightJitter: 0
+    tilt: 0
+    attempts: 24
+  - name: Galhos
+    prefab: {fileID: 6518412509773831377, guid: b5ba43a3a97721d46877c9632347980a, type: 3}
+    count: 5000
+    zone: 2
+    minHeight: 1.6
+    maxHeight: 60
+    maxSlope: 34
+    minSpacing: 0
+    minScale: 0.8
+    maxScale: 1.4
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0.45
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 0.45
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.3
+    cullDistance: 80
+    heightJitter: 0
+    tilt: 0
+    attempts: 24
+  - name: Grama Congelada
+    prefab: {fileID: 5719332895526115257, guid: 2de0df5377fd96146990a71e0b20abbc, type: 3}
+    count: 12000
+    zone: 4
+    minHeight: 1.6
+    maxHeight: 60
+    maxSlope: 32
+    minSpacing: 0
+    minScale: 0.7
+    maxScale: 1.4
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0
+    forestMax: 0.7
+    forestFade: 0.12
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.3
+    cullDistance: 140
+    heightJitter: 0
+    tilt: 0
+    attempts: 16
+  - name: Monte de Neve
+    prefab: {fileID: 671888968199641470, guid: ba6a42f5fb224444ea5fce64be296383, type: 3}
+    count: 1200
+    zone: 2
+    minHeight: 1.6
+    maxHeight: 60
+    maxSlope: 32
+    minSpacing: 6
+    minScale: 0.7
+    maxScale: 1.7
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Gelo
+    prefab: {fileID: 9060480485472933021, guid: b0017b69197035542812d30de0a8350f, type: 3}
+    count: 400
+    zone: 1
+    minHeight: 0.15
+    maxHeight: 1.6
+    maxSlope: 32
+    minSpacing: 6
+    minScale: 0.7
+    maxScale: 1.5
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  - name: Tronco na Praia
+    prefab: {fileID: 8389713569626183695, guid: 14843a01b73d58442a950733a655e018, type: 3}
+    count: 60
+    zone: 1
+    minHeight: 0.15
+    maxHeight: 1.6
+    maxSlope: 32
+    minSpacing: 14
+    minScale: 0.8
+    maxScale: 1.2
+    alignToNormal: 0
+    randomYaw: 1
+    obstacleRadius: 0
+    poiClearance: 1
+    combine: 1
+    castShadows: 0
+    clusterScale: 0
+    clusterThreshold: 0.5
+    sink: 0.02
+    variants: []
+    forestMin: 0
+    forestMax: 1
+    forestFade: 0.06
+    edgeDensity: 1
+    density: 1
+    minSlope: 0
+    crownSpacing: 0
+    crownClearance: 0.5
+    clearance: 0.15
+    cullDistance: 0
+    heightJitter: 0
+    tilt: 0
+    attempts: 30
+  pois:
+  - kind: 5
+    count: 1
+    minReach: 0
+    maxReach: 0.45
+    minSpacing: 0
+    names:
+    - "C\xEDrculo Gelado"
+    layouts: []
+    footprint: 0
+  - kind: 2
+    count: 2
+    minReach: 0.4
+    maxReach: 0.86
+    minSpacing: 0
+    names:
+    - "Esta\xE7\xE3o Polar"
+    - Bunker Boreal
+    layouts: []
+    footprint: 0
+  - kind: 4
+    count: 1
+    minReach: 0
+    maxReach: 0.5
+    minSpacing: 0
+    names:
+    - Cabana da Nina
+    layouts: []
+    footprint: 0
+  - kind: 6
+    count: 1
+    minReach: 0.1
+    maxReach: 0.8
+    minSpacing: 0
+    names:
+    - "Torre de R\xE1dio"
+    layouts: []
+    footprint: 0
+  - kind: 0
+    count: 1
+    minReach: 0.1
+    maxReach: 0.62
+    minSpacing: 0
+    names:
+    - Pedra Fria
+    layouts: []
+    footprint: 0
+  - kind: 7
+    count: 3
+    minReach: 0.2
+    maxReach: 0.84
+    minSpacing: 0
+    names:
+    - Vila Geada
+    - Vale Branco
+    - "S\xE3o Nicolau"
+    layouts: []
+    footprint: 0
+  - kind: 8
+    count: 3
+    minReach: 0.15
+    maxReach: 0.84
+    minSpacing: 0
+    names:
+    - Fazenda Geada
+    - "S\xEDtio do Alce"
+    - Fazenda Boreal
+    layouts: []
+    footprint: 0
+  - kind: 11
+    count: 1
+    minReach: 0.15
+    maxReach: 0.82
+    minSpacing: 40
+    names:
+    - Serraria
+    layouts:
+    - serraria
+    footprint: 0
+  - kind: 11
+    count: 1
+    minReach: 0.25
+    maxReach: 0.85
+    minSpacing: 40
+    names:
+    - Torre de Vigia
+    layouts:
+    - torre
+    footprint: 0
+  - kind: 11
+    count: 1
+    minReach: 0.1
+    maxReach: 0.8
+    minSpacing: 40
+    names:
+    - Mercado Abandonado
+    layouts:
+    - mercado
+    footprint: 0
+  - kind: 12
+    count: 2
+    minReach: 0.15
+    maxReach: 0.82
+    minSpacing: 0
+    names:
+    - Posto Aurora
+    - Posto do Fim da Estrada
+    layouts: []
+    footprint: 0
+  - kind: 9
+    count: 3
+    minReach: 0.05
+    maxReach: 0.97
+    minSpacing: 0
+    names:
+    - Pesca no Gelo
+    - Rancho do Fiorde
+    - Porto das Focas
+    layouts: []
+    footprint: 0
+  - kind: 3
+    count: 5
+    minReach: 0.2
+    maxReach: 0.88
+    minSpacing: 0
+    names:
+    - Toca dos Lobos
+    - Caverna do Yeti
+    - "Po\xE7a Congelada"
+    - "Vig\xEDlia Branca"
+    - Ninho de Gelo
+    layouts: []
+    footprint: 0
+  - kind: 10
+    count: 5
+    minReach: 0.1
+    maxReach: 0.88
+    minSpacing: 0
+    names:
+    - Acampamento Gelado
+    - Abrigo da Nevasca
+    - "Ref\xFAgio do Ca\xE7ador"
+    - "Fogueira Solit\xE1ria"
+    - Barracas da Encosta
+    layouts: []
+    footprint: 0
+  - kind: 1
+    count: 8
+    minReach: 0.1
+    maxReach: 0.88
+    minSpacing: 0
+    names:
+    - Cabana do Lenhador
+    - "Abrigo do Ca\xE7ador"
+    - Cabana do Lago
+    - "Ref\xFAgio Nevado"
+    - Cabana da Encosta
+    - "Chal\xE9 do Pinheiral"
+    - Cabana do Urso
+    - Casa da Neve
+    layouts: []
+    footprint: 0
+  campEnemies:
+  - lobo
+  - yeti_jovem
+  - gosma_gelo
+  militaryEnemies:
+  - cacador
+  roamerEnemies:
+  - lobo
+  - gosma_gelo
+  bosses:
+  - yeti_tita
+  - lobo_alfa
+  - golem_gelo
+  shopId: shop_tundra
+  colors:
+    daySun: {r: 0.93, g: 0.96, b: 1, a: 1}
+    horizonSun: {r: 1, g: 0.72, b: 0.56, a: 1}
+    nightSun: {r: 0.5, g: 0.62, b: 0.96, a: 1}
+    daySunIntensity: 1.12
+    nightSunIntensity: 0.017
+    dayShadowStrength: 0.85
+    nightShadowStrength: 0.55
+    dayAmbientSky: {r: 0.66, g: 0.76, b: 0.92, a: 1}
+    dayAmbientEquator: {r: 0.6, g: 0.66, b: 0.74, a: 1}
+    dayAmbientGround: {r: 0.5, g: 0.53, b: 0.58, a: 1}
+    nightAmbientSky: {r: 0.03, g: 0.035, b: 0.053, a: 1}
+    nightAmbientEquator: {r: 0.026, g: 0.03, b: 0.044, a: 1}
+    nightAmbientGround: {r: 0.02, g: 0.022, b: 0.031, a: 1}
+    dayFog: {r: 0.78, g: 0.85, b: 0.93, a: 1}
+    duskFog: {r: 0.9, g: 0.72, b: 0.68, a: 1}
+    nightFog: {r: 0.026, g: 0.031, b: 0.046, a: 1}
+    dayFogDensity: 0.0018
+    nightFogDensity: 0.0046
+    daySkyTint: {r: 0.55, g: 0.62, b: 0.72, a: 1}
+    nightSkyTint: {r: 0.14, g: 0.19, b: 0.4, a: 1}
+    daySkyExposure: 1.15
+    nightSkyExposure: 0.05
+    dayAtmosphere: 1
+    nightAtmosphere: 0.45
+    daySkyGround: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+    nightSkyGround: {r: 0.03, g: 0.04, b: 0.08, a: 1}
+    water: {r: 0.24, g: 0.48, b: 0.6, a: 1}
+    mapShallow: {r: 0.50980395, g: 0.6666667, b: 0.76862746, a: 1}
+    mapDeep: {r: 0.13333334, g: 0.2509804, b: 0.40784314, a: 1}
+    sunAzimuth: -40

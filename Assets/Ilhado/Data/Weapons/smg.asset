@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: smg
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 1
+  fireMode: 1
+  origin: 3
+  hitscan: 0
+  ammoItem: {fileID: 11400000, guid: 291b8b1ed9fc00642ae2573a24c5f480, type: 2}
+  magazineSize: 30
+  reloadTime: 2
+  fireRate: 12
+  burstCount: 3
+  pellets: 1
+  damage: 16
+  pvpScale: 1.2875
+  headshotMultiplier: 1.8
+  structureDamage: 0.03
+  projectileSpeed: 280
+  projectileGravity: 1
+  range: 160
+  falloffStart: 20
+  falloffEnd: 70
+  falloffMinimum: 0.5
+  hipSpread: 2.4
+  adsSpread: 0.5
+  moveSpread: 1
+  airSpread: 3
+  bloomPerShot: 0.13
+  maxBloom: 1.4
+  bloomRecovery: 8
+  recoilPattern:
+  - {x: 0.020127015, y: 1.2}
+  - {x: 0.13363972, y: 1.0963835}
+  - {x: 0.21289146, y: 1.0134138}
+  - {x: 0.11675089, y: 0.94697696}
+  - {x: -0.18011393, y: 0.8937784}
+  - {x: -0.5362029, y: 0.8511804}
+  - {x: -0.62034893, y: 0.81707054}
+  - {x: -0.40544355, y: 0.7897575}
+  - {x: -0.015897883, y: 0.76788694}
+  - {x: 0.33924916, y: 0.7503744}
+  - {x: 0.46941775, y: 0.7363514}
+  - {x: 0.30475676, y: 0.7251227}
+  - {x: -0.0663733, y: 0.7161314}
+  - {x: -0.44481575, y: 0.70893174}
+  - {x: -0.6274899, y: 0.7031667}
+  - {x: -0.5163688, y: 0.69855046}
+  - {x: -0.1710825, y: 0.6948541}
+  - {x: 0.22308072, y: 0.69189423}
+  - {x: 0.4546041, y: 0.6895241}
+  - {x: 0.399247, y: 0.68762636}
+  - {x: 0.086715296, y: 0.6861067}
+  - {x: -0.31527954, y: 0.68488985}
+  - {x: -0.59101814, y: 0.6839155}
+  - {x: -0.59253305, y: 0.6831353}
+  - {x: -0.31901127, y: 0.68251055}
+  - {x: 0.08276924, y: 0.6820103}
+  - {x: 0.39720416, y: 0.6816097}
+  - {x: 0.4555607, y: 0.68128896}
+  - {x: 0.22652344, y: 0.6810321}
+  - {x: -0.1670011, y: 0.6808265}
+  recoilJitter: 0.3
+  adsRecoilMultiplier: 0.8
+  crouchRecoilMultiplier: 0.78
+  recoilRecovery: 0.4
+  recoilRecoverySpeed: 9
+  adsFov: 58
+  adsTime: 0.14
+  adsMoveMultiplier: 0.72
+  scoped: 0
+  meleeDamage: 25
+  meleeRange: 2.2
+  meleeRate: 1.6
+  gatherWood: 0
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 0
+  explosionDamage: 0
+  explosionStructureDamage: 0
+  viewMesh: {fileID: 4300000, guid: 9378dc5c290b83c4d9c46f8a8ca412ef, type: 2}
+  hipPosition: {x: 0.155, y: -0.17, z: 0.3}
+  adsPosition: {x: 0, y: -0.108, z: 0.3}
+  muzzleLocal: {x: 0, y: 0.049000002, z: 0.31}
+  fireSound: 26
+  voice: 2
+  voicePitch: 1
+  voiceVolume: 1
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 1, g: 0.9, b: 0.5, a: 1}

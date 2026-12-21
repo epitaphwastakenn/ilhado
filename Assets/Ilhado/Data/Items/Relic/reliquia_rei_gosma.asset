@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: reliquia_rei_gosma
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: reliquia_rei_gosma
+  displayName: Coroa do Rei Gosma
+  description: "A coroa ainda pinga gosma real. Cada tiro se divide em dois, as balas fazem curva atr\xE1s dos inimigos e deixam todo mundo grudento. Longa vida ao novo rei!"
+  category: 13
+  rarity: 5
+  width: 2
+  height: 2
+  maxStack: 1
+  price: 5000
+  icon: {fileID: 21300000, guid: f27deea616a200644af4ea4b4394b6b4, type: 3}
+  mesh: {fileID: 4300000, guid: 0dc79b0d4d4e6bc489923c11000cb6cf, type: 2}
+  material: {fileID: 2100000, guid: 61d446d0b28f74a44b069eeb097c4b99, type: 2}
+  iconEuler: {x: 22, y: -30, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects:
+  - stat: 23
+    value: 2
+  - stat: 15
+    value: 4
+  - stat: 20
+    value: 30

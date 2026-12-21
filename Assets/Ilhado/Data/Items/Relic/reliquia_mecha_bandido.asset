@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: reliquia_mecha_bandido
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: reliquia_mecha_bandido
+  displayName: Motor do Mecha
+  description: "Ainda ronca e cheira a \xF3leo queimado. Transforma qualquer arma em autom\xE1tica, dobra o pente e faz cada bala explodir. O que pode dar errado?"
+  category: 13
+  rarity: 5
+  width: 2
+  height: 2
+  maxStack: 1
+  price: 5000
+  icon: {fileID: 21300000, guid: eebd08d8f00727443ae11fb0d68b75d3, type: 3}
+  mesh: {fileID: 4300000, guid: aa9e0ffbaf483cf44968d97246e24bee, type: 2}
+  material: {fileID: 2100000, guid: 61d446d0b28f74a44b069eeb097c4b99, type: 2}
+  iconEuler: {x: 22, y: -30, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects:
+  - stat: 27
+    value: 1
+  - stat: 13
+    value: 3
+  - stat: 14
+    value: 60
+  - stat: 2
+    value: 100

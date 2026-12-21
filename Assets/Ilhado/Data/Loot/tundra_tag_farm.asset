@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: tundra_tag_farm
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: tundra_tag_farm
+  rolls: {x: 1, y: 1}
+  entries:
+  - item: {fileID: 11400000, guid: 54ce777796deb4f4da4c8b51457eaf55, type: 2}
+    min: 2
+    max: 4
+    weight: 14
+  - item: {fileID: 11400000, guid: dfd5552c3cec9a44dbdc8b028616ea3d, type: 2}
+    min: 1
+    max: 2
+    weight: 9
+  - item: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
+    min: 1
+    max: 1
+    weight: 7
+  - item: {fileID: 11400000, guid: 62c316053ca6e5644b375aacdf9787cb, type: 2}
+    min: 1
+    max: 1
+    weight: 4
+  - item: {fileID: 11400000, guid: a0d1c0c1ffe946644822d8a8db515de7, type: 2}
+    min: 1
+    max: 1
+    weight: 6
+  - item: {fileID: 11400000, guid: 9857de61ce7609343beb7b5c2b6a6c34, type: 2}
+    min: 1
+    max: 1
+    weight: 8
+  - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+    min: 3
+    max: 8
+    weight: 12
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    min: 1
+    max: 3
+    weight: 12
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 1
+    max: 4
+    weight: 9
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 1
+    max: 2
+    weight: 6
+  - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+    min: 2
+    max: 6
+    weight: 3
+  - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+    min: 1
+    max: 3
+    weight: 4
+  - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+    min: 1
+    max: 2
+    weight: 1.5
+  - item: {fileID: 11400000, guid: 52d6f7f9c18c28c44aee92a2679bc625, type: 2}
+    min: 1
+    max: 1
+    weight: 0.26923078
+  - item: {fileID: 11400000, guid: 20436650e489163448f881e4b2de8ffe, type: 2}
+    min: 1
+    max: 1
+    weight: 0.43076923
+  - item: {fileID: 11400000, guid: a9df938b00565ff40b3a77cd24cc3044, type: 2}
+    min: 3
+    max: 7
+    weight: 1
+  - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+    min: 10
+    max: 24
+    weight: 1
+  - item: {fileID: 11400000, guid: ccdb1da55efaf0049981fb5b6b8b6a5f, type: 2}
+    min: 1
+    max: 1
+    weight: 0.8

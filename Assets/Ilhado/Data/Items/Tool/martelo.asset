@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: martelo
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: martelo
+  displayName: Martelo
+  description: "Conserta suas constru\xE7\xF5es gastando material. Bate fraquinho."
+  category: 4
+  rarity: 0
+  width: 1
+  height: 2
+  maxStack: 1
+  price: 80
+  icon: {fileID: 21300000, guid: 286280903bc668f4bb3ad555b7a03382, type: 3}
+  mesh: {fileID: 4300000, guid: 3691ec6b6e1ccf043ac1748fddd6fb75, type: 2}
+  material: {fileID: 0}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 90, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: f8aa6c33022a4034aa0be28bf3cba297, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

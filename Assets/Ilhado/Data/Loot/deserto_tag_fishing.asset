@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: deserto_tag_fishing
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: deserto_tag_fishing
+  rolls: {x: 1, y: 1}
+  entries:
+  - item: {fileID: 11400000, guid: 8be58a3810f0b684c80c8f288f74e4cf, type: 2}
+    min: 1
+    max: 3
+    weight: 34
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    min: 1
+    max: 3
+    weight: 17
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 1
+    max: 4
+    weight: 10
+  - item: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    min: 1
+    max: 1
+    weight: 10
+  - item: {fileID: 11400000, guid: 9857de61ce7609343beb7b5c2b6a6c34, type: 2}
+    min: 1
+    max: 1
+    weight: 4
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 1
+    max: 2
+    weight: 8
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    min: 1
+    max: 1
+    weight: 5
+  - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+    min: 2
+    max: 6
+    weight: 7
+  - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: dc05911ef31f10843b5d73461b54ed66, type: 2}
+    min: 1
+    max: 1
+    weight: 2

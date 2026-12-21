@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb82ff8d71443e84bbc4d98c3ce4c917, type: 3}
+  m_Name: BossFx
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.BossFx
+  telegraphCircle: {fileID: 6456686876169127947, guid: b1d9f2242c7d19740be4698a4698a3b2, type: 3}
+  telegraphLine: {fileID: 5574071054176423384, guid: 93492181fa309a944962dbf038c817f7, type: 3}
+  telegraphCone: {fileID: 979587052271511980, guid: 37d97d5ff83cd5a4694371a24c41fa17, type: 3}
+  hazard: {fileID: 5728373049441175176, guid: 7228d0fbc08ccd44ab88fb950186cca6, type: 3}
+  shockwave: {fileID: 8526749098613598216, guid: 0784a7746e1c5b54cbb1fe9bff8a4c9f, type: 3}
+  orb: {fileID: 3976355487319129000, guid: b72cfb674f80dff4499f8999bb95f409, type: 3}
+  orbPop: {fileID: 7170932371746085729, guid: 444483fa42d34de4fadb984fb80ca38f, type: 3}
+  hit: {fileID: 4366837778983036114, guid: 05ec67cc88865f74a9bab2117f8f7d5b, type: 3}
+  roar: {fileID: 6329216070440274599, guid: 1fa6acaf85dc3bc43b5ace5d6550fe25, type: 3}
+  arrival: {fileID: 2718999719156395607, guid: b30796fdfa328c54faddd0349bfc3f17, type: 3}
+  death: {fileID: 8497874204061272083, guid: 0bf677082f27808428247fd11f1e8e42, type: 3}
+  summon: {fileID: 7269889441937040426, guid: 389d6ee216f0a2046971ec9170d0309f, type: 3}
+  dust: {fileID: 9174928046704694551, guid: ea191bbbf6c3efb4f8272d9de90f900c, type: 3}
+  shield: {fileID: 5213113243953571435, guid: 027598f2ee32f8b45ba0b841dedc10f0, type: 3}
+  weakSpot: {fileID: 2412595747957907656, guid: 9c45139f8825bff4fa1ed11aeff5210f, type: 3}
+  flashMaterial: {fileID: 2100000, guid: 853568398217b6d4ead19eb21bfd6ef1, type: 2}
+  soundRange: 230

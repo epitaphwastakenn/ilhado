@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: pistola_22
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 0
+  fireMode: 0
+  origin: 1
+  hitscan: 0
+  ammoItem: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+  magazineSize: 10
+  reloadTime: 1.3
+  fireRate: 7
+  burstCount: 3
+  pellets: 1
+  damage: 15
+  pvpScale: 1.6800001
+  headshotMultiplier: 2
+  structureDamage: 0.02
+  projectileSpeed: 250
+  projectileGravity: 1
+  range: 120
+  falloffStart: 20
+  falloffEnd: 60
+  falloffMinimum: 0.5
+  hipSpread: 1.4
+  adsSpread: 0.3
+  moveSpread: 0.8
+  airSpread: 2.6
+  bloomPerShot: 0.22
+  maxBloom: 1.4
+  bloomRecovery: 8
+  recoilPattern:
+  - {x: 0.1, y: 1.5}
+  - {x: -0.2, y: 1.4}
+  - {x: 0.15, y: 1.5}
+  - {x: -0.1, y: 1.4}
+  recoilJitter: 0.35
+  adsRecoilMultiplier: 0.85
+  crouchRecoilMultiplier: 0.8
+  recoilRecovery: 0.65
+  recoilRecoverySpeed: 11
+  adsFov: 60
+  adsTime: 0.1
+  adsMoveMultiplier: 0.8
+  scoped: 0
+  meleeDamage: 25
+  meleeRange: 2.2
+  meleeRate: 1.6
+  gatherWood: 0
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 0
+  explosionDamage: 0
+  explosionStructureDamage: 0
+  viewMesh: {fileID: 4300000, guid: 3c9edf03545b5324c93c1d9efd34dc3f, type: 2}
+  hipPosition: {x: 0.15, y: -0.16, z: 0.325}
+  adsPosition: {x: 0, y: -0.078, z: 0.326}
+  muzzleLocal: {x: 0, y: 0.046000004, z: 0.16100001}
+  fireSound: 25
+  voice: 0
+  voicePitch: 1.32
+  voiceVolume: 0.62
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 1, g: 0.95, b: 0.7, a: 1}

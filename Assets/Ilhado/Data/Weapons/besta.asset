@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: besta
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 6
+  fireMode: 0
+  origin: 2
+  hitscan: 0
+  ammoItem: {fileID: 11400000, guid: d098ae7494538524381d131cd5b8728e, type: 2}
+  magazineSize: 1
+  reloadTime: 1.8
+  fireRate: 1.2
+  burstCount: 3
+  pellets: 1
+  damage: 90
+  pvpScale: 1.2222222
+  headshotMultiplier: 2.5
+  structureDamage: 0.03
+  projectileSpeed: 70
+  projectileGravity: 1.6
+  range: 200
+  falloffStart: 100
+  falloffEnd: 200
+  falloffMinimum: 0.9
+  hipSpread: 2.5
+  adsSpread: 0.1
+  moveSpread: 1
+  airSpread: 3
+  bloomPerShot: 0
+  maxBloom: 0
+  bloomRecovery: 10
+  recoilPattern:
+  - {x: 0, y: 2.2}
+  recoilJitter: 0.3
+  adsRecoilMultiplier: 0.8
+  crouchRecoilMultiplier: 0.8
+  recoilRecovery: 0.8
+  recoilRecoverySpeed: 8
+  adsFov: 50
+  adsTime: 0.2
+  adsMoveMultiplier: 0.65
+  scoped: 0
+  meleeDamage: 25
+  meleeRange: 2.2
+  meleeRate: 1.6
+  gatherWood: 0
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 0
+  explosionDamage: 0
+  explosionStructureDamage: 0
+  viewMesh: {fileID: 4300000, guid: ef781a2bbaeaafb44b28630b5bfbea50, type: 2}
+  hipPosition: {x: 0.16, y: -0.166, z: 0.31}
+  adsPosition: {x: 0, y: -0.112, z: 0.3}
+  muzzleLocal: {x: 0, y: 0.072000004, z: 0.409}
+  fireSound: 31
+  voice: 9
+  voicePitch: 1
+  voiceVolume: 1
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 0.8, g: 0.62, b: 0.38, a: 1}

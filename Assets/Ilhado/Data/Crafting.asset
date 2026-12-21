@@ -1,0 +1,351 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58d85dfd5a8b214192e444a7db5a2dd, type: 3}
+  m_Name: Crafting
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.CraftingDatabase
+  recipes:
+  - id: bandagem
+    result: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 2
+    category: "M\xE9dico"
+    station: 0
+  - id: pano
+    result: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    amount: 3
+    ingredients:
+    - item: {fileID: 11400000, guid: 33e1a214e32e9ea4ab8e1d207a2a4745, type: 2}
+      amount: 1
+    category: Materiais
+    station: 0
+  - id: corda
+    result: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 3
+    category: Materiais
+    station: 0
+  - id: bancada
+    result: {fileID: 11400000, guid: 5d44532ca7417414a979e519b067a172, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 25
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 5
+    category: "Constru\xE7\xE3o"
+    station: 0
+  - id: fogueira
+    result: {fileID: 11400000, guid: 4aac9ee44c84f1d4d93525455701e7c5, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 3
+    category: "Constru\xE7\xE3o"
+    station: 0
+  - id: taco
+    result: {fileID: 11400000, guid: 56e7224e5716e544b98ee7379450266f, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 10
+    category: Armas
+    station: 0
+  - id: picareta_pedra
+    result: {fileID: 11400000, guid: 62c316053ca6e5644b375aacdf9787cb, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 15
+    category: Ferramentas
+    station: 1
+  - id: machado_pedra
+    result: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 12
+    category: Ferramentas
+    station: 1
+  - id: bigorna
+    result: {fileID: 11400000, guid: 5053474acbdc80d49bfb016dcef66d94, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 15
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 15
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 10
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: bancada_armas
+    result: {fileID: 11400000, guid: a79337c87241ba04e833ab46eb82434c, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 25
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 15
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: caixa_madeira
+    result: {fileID: 11400000, guid: 534843ded9e916c4da3ecdb70c6367b0, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: caixa_metal
+    result: {fileID: 11400000, guid: 72b54b6e5d7964549a8a02d07afca98e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 25
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: cama
+    result: {fileID: 11400000, guid: cd8b0774480f9df47b9923a77fa81f7c, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 15
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 10
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: bandeira
+    result: {fileID: 11400000, guid: e40761f7d88d5524394e83190293b164, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 5
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: cadeado
+    result: {fileID: 11400000, guid: 332ff58216ffacd41a774701a1056002, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 6
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: teclado
+    result: {fileID: 11400000, guid: be321619b4ef73b4390c07be23c71c10, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 12
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: mochila_pequena
+    result: {fileID: 11400000, guid: eabd95d638a5fd34eb1ccef7bbb47c62, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 2
+    category: Roupas
+    station: 1
+  - id: municao_22
+    result: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+    amount: 15
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 1
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 1
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_9mm
+    result: {fileID: 11400000, guid: 291b8b1ed9fc00642ae2573a24c5f480, type: 2}
+    amount: 10
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 1
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_45
+    result: {fileID: 11400000, guid: 8afa0067d5c8063428909c7a36c0ac88, type: 2}
+    amount: 10
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 1
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_44
+    result: {fileID: 11400000, guid: 7785ffaadc5c4884faf077fbaf1ff83c, type: 2}
+    amount: 8
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 2
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: cartucho_12
+    result: {fileID: 11400000, guid: a9df938b00565ff40b3a77cd24cc3044, type: 2}
+    amount: 6
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 2
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_556
+    result: {fileID: 11400000, guid: af6efee8a7bcc484d8fc4920e5496953, type: 2}
+    amount: 10
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 2
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_762
+    result: {fileID: 11400000, guid: 892d9edebc6da004a8579fafcc78aa06, type: 2}
+    amount: 10
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 2
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_308
+    result: {fileID: 11400000, guid: 6d141ccfc7e9ad343a62d171ddf11649, type: 2}
+    amount: 5
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 2
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: municao_50
+    result: {fileID: 11400000, guid: 245b5e9bbb8b61c40a3acff07b79573f, type: 2}
+    amount: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 5
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: virote
+    result: {fileID: 11400000, guid: d098ae7494538524381d131cd5b8728e, type: 2}
+    amount: 5
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 1
+    category: "Muni\xE7\xE3o"
+    station: 2
+  - id: granada
+    result: {fileID: 11400000, guid: bbab4e6dda6001846bf85760ee8d8fcf, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 3
+    category: Explosivos
+    station: 2
+  - id: c4
+    result: {fileID: 11400000, guid: fb8fad2081b909c4baa07197a6522e87, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 2
+    category: Explosivos
+    station: 2
+  - id: martelo
+    result: {fileID: 11400000, guid: a0d1c0c1ffe946644822d8a8db515de7, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    category: Ferramentas
+    station: 3
+  - id: machado
+    result: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    category: Ferramentas
+    station: 3
+  - id: picareta
+    result: {fileID: 11400000, guid: 62c316053ca6e5644b375aacdf9787cb, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    category: Ferramentas
+    station: 3
+  - id: faca
+    result: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    category: Armas
+    station: 3
+  - id: facao
+    result: {fileID: 11400000, guid: 9857de61ce7609343beb7b5c2b6a6c34, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: Armas
+    station: 3
+  - id: carne_assada
+    result: {fileID: 11400000, guid: 475cbdb68a701df429420a227a62cb95, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: dfd5552c3cec9a44dbdc8b028616ea3d, type: 2}
+      amount: 1
+    category: Comida
+    station: 4

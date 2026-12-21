@@ -1,0 +1,420 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9746e0aca4127c748811cb4b5fce1b62, type: 3}
+  m_Name: BuildCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.BuildCatalog
+  pieces:
+  - id: fundacao_madeira
+    displayName: "Funda\xE7\xE3o de Madeira"
+    kind: 0
+    tier: 0
+    prefab: {fileID: 4756632250693056372, guid: 3ea6d635a37f730408893a7923deb910, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 30
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 1f1a8c1b82e3dfd429c8697c31e5bbf1, type: 3}
+    ghostPrefab: {fileID: 5937638922909461416, guid: 33889c283984a3243afe4ec3bbc7102b, type: 3}
+    item: {fileID: 0}
+    description: "Base de toda constru\xE7\xE3o. Encaixa lado a lado e se nivela sozinha com estacas."
+  - id: parede_madeira
+    displayName: Parede de Madeira
+    kind: 1
+    tier: 0
+    prefab: {fileID: 1492241099371361624, guid: 3c7e43cd4e108c4478d2936e3658b223, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 7af36e2032da1d540ab87fee18f45cd7, type: 3}
+    ghostPrefab: {fileID: 1254537988918773624, guid: b643edc8f6402d04986636d96e97a73c, type: 3}
+    item: {fileID: 0}
+    description: "Parede s\xF3lida. Encaixa nas bordas de funda\xE7\xF5es e pisos ou em cima de outra parede."
+  - id: batente_madeira
+    displayName: Batente de Madeira
+    kind: 2
+    tier: 0
+    prefab: {fileID: 1255359856818641544, guid: 79286aaeafeb5104b98cf83420e508b0, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: ce9372dc6cbaf1040b790359392a4678, type: 3}
+    ghostPrefab: {fileID: 1304632387316414738, guid: cbcc300e0b9dd4b499926fc5e10beaf7, type: 3}
+    item: {fileID: 0}
+    description: "Parede com v\xE3o para uma porta."
+  - id: janela_madeira
+    displayName: Janela de Madeira
+    kind: 3
+    tier: 0
+    prefab: {fileID: 5900051463959406461, guid: 741e193d02401c34caaafd843069e3b7, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 39efec8da1ef67148b54f751168e5168, type: 3}
+    ghostPrefab: {fileID: 6345179626468550881, guid: 58a4f6b8e0a258c49874b7dfc0c1b996, type: 3}
+    item: {fileID: 0}
+    description: Parede com janela para espiar e atirar.
+  - id: piso_madeira
+    displayName: Piso de Madeira
+    kind: 4
+    tier: 0
+    prefab: {fileID: 5376843081133199490, guid: c1e60945c06598548ba7e50ce49a3fd1, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 9542556922461dc4cb8e13f284fb83aa, type: 3}
+    ghostPrefab: {fileID: 5517245583003903411, guid: 38c8edaad30b3ca4288b53e8ee4f0446, type: 3}
+    item: {fileID: 0}
+    description: Piso e teto. Vai em cima das paredes para criar andares.
+  - id: escada_madeira
+    displayName: Escada de Madeira
+    kind: 5
+    tier: 0
+    prefab: {fileID: 1376331754817904157, guid: 5b72e1e783c98074fb178f0f9c788fc9, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 25
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 6e0518abb12b1db408d960fc66972c0f, type: 3}
+    ghostPrefab: {fileID: 6871324907345480129, guid: 7aee308e0b7d9b74b879c478f34c8aaa, type: 3}
+    item: {fileID: 0}
+    description: "Escada em U que sobe um andar inteiro dentro de uma c\xE9lula."
+  - id: porta_madeira
+    displayName: Porta de Madeira
+    kind: 6
+    tier: 0
+    prefab: {fileID: 1532867615453127919, guid: 0a4b8cec1c29f4445ab79649c4a95835, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 15
+    maxHealth: 300
+    icon: {fileID: 21300000, guid: 39c1e772dd3ecd340bf82756ded8f154, type: 3}
+    ghostPrefab: {fileID: 5232744113076638313, guid: 4a6a23ef87acb024f909ed78d3ca63db, type: 3}
+    item: {fileID: 0}
+    description: 'Encaixa em um batente ou na entrada de uma casa. Qualquer um abre: use um cadeado ou teclado para trancar.'
+  - id: caixa_madeira
+    displayName: Caixa de Madeira
+    kind: 7
+    tier: 0
+    prefab: {fileID: 1355346815300399307, guid: 41da73e0d83f54e4296ab9eae38e844a, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 534843ded9e916c4da3ecdb70c6367b0, type: 2}
+      amount: 1
+    maxHealth: 300
+    icon: {fileID: 21300000, guid: 2be22133429662d4681b946f70d15887, type: 3}
+    ghostPrefab: {fileID: 3625652993504175654, guid: f4d15159b83b6f5408f466751f1fb839, type: 3}
+    item: {fileID: 11400000, guid: 534843ded9e916c4da3ecdb70c6367b0, type: 2}
+    description: "Ba\xFA de madeira com 24 espa\xE7os. S\xF3 voc\xEA e seu grupo podem abrir."
+  - id: cama
+    displayName: Cama
+    kind: 7
+    tier: 0
+    prefab: {fileID: 8788508460517611541, guid: a7af5d4ef39470149b9231ef0e405b61, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: cd8b0774480f9df47b9923a77fa81f7c, type: 2}
+      amount: 1
+    maxHealth: 200
+    icon: {fileID: 21300000, guid: 455db36365c057b41b657fe2a54ecc18, type: 3}
+    ghostPrefab: {fileID: 8816817131565752456, guid: 598217b38823da346aff11aa171a4444, type: 3}
+    item: {fileID: 11400000, guid: cd8b0774480f9df47b9923a77fa81f7c, type: 2}
+    description: "Coloque na sua base e renas\xE7a nela quando morrer."
+  - id: bandeira
+    displayName: "Bandeira de Territ\xF3rio"
+    kind: 7
+    tier: 0
+    prefab: {fileID: 8733583140668945193, guid: 0bd65c9fba7b8f04fbb6d87dc69d03f8, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: e40761f7d88d5524394e83190293b164, type: 2}
+      amount: 1
+    maxHealth: 600
+    icon: {fileID: 21300000, guid: b74070cd98a06e249adbf3e2f404c255, type: 3}
+    ghostPrefab: {fileID: 6133009652869788569, guid: eba131d2df97cb24b86aa061c7e5db26, type: 3}
+    item: {fileID: 11400000, guid: e40761f7d88d5524394e83190293b164, type: 2}
+    description: "Reivindica 32 m ao redor: s\xF3 voc\xEA e seu grupo podem construir nessa \xE1rea."
+  - id: fogueira
+    displayName: Fogueira
+    kind: 7
+    tier: 0
+    prefab: {fileID: 2146641591742354160, guid: 132d17532c290d34c9c8078cc19598c3, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 4aac9ee44c84f1d4d93525455701e7c5, type: 2}
+      amount: 1
+    maxHealth: 150
+    icon: {fileID: 21300000, guid: d6691b649cff1cb4987a6c6973353cbb, type: 3}
+    ghostPrefab: {fileID: 5513290944025438136, guid: 6c1a62e510a514a4d81d1974a7ca53c5, type: 3}
+    item: {fileID: 11400000, guid: 4aac9ee44c84f1d4d93525455701e7c5, type: 2}
+    description: Ilumina a noite e assa carne. Chegue perto para cozinhar.
+  - id: fundacao_pedra
+    displayName: "Funda\xE7\xE3o de Pedra"
+    kind: 0
+    tier: 1
+    prefab: {fileID: 2646569435754798858, guid: 228091271fb9a8649a40aff1959b3c97, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 40
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: e30c11fca3f271a4a9d20d0cbe473bfb, type: 3}
+    ghostPrefab: {fileID: 5942032460268919854, guid: 9a88117b772cac54abeccb5283ffa53a, type: 3}
+    item: {fileID: 0}
+    description: "Base de toda constru\xE7\xE3o. Encaixa lado a lado e se nivela sozinha com estacas."
+  - id: parede_pedra
+    displayName: Parede de Pedra
+    kind: 1
+    tier: 1
+    prefab: {fileID: 4277822806361167230, guid: 0a05f36933d651b44a0723ad9ef08b84, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 30
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: ff2a702fc67c8ce4795a7aea21739082, type: 3}
+    ghostPrefab: {fileID: 293154695353119080, guid: 766a41ed1f2812f4b831334d7dacb295, type: 3}
+    item: {fileID: 0}
+    description: "Parede s\xF3lida. Encaixa nas bordas de funda\xE7\xF5es e pisos ou em cima de outra parede."
+  - id: batente_pedra
+    displayName: Batente de Pedra
+    kind: 2
+    tier: 1
+    prefab: {fileID: 7207314487833006075, guid: 6fd100bdb5475d34b96fb93e3ae76cd4, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 30
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: 975c900a854b44b4285d0912f0a4c396, type: 3}
+    ghostPrefab: {fileID: 5203338269750242354, guid: 44b7ead4c999bb84abced275297a0701, type: 3}
+    item: {fileID: 0}
+    description: "Parede com v\xE3o para uma porta."
+  - id: janela_pedra
+    displayName: Janela de Pedra
+    kind: 3
+    tier: 1
+    prefab: {fileID: 2319462612817002876, guid: 5cfaa10814af3184f9a26439a71a941f, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 30
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: 8318f0a0aeefb6d44b1709ab10259c9c, type: 3}
+    ghostPrefab: {fileID: 576857400486696111, guid: 48e9e20a0b0d73246bfd982e4aaead4e, type: 3}
+    item: {fileID: 0}
+    description: Parede com janela para espiar e atirar.
+  - id: piso_pedra
+    displayName: Piso de Pedra
+    kind: 4
+    tier: 1
+    prefab: {fileID: 6702452295069238285, guid: 390df13786f4ce146a1be88c6d6609cd, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 30
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: dedd438b1c0a12746b6bb61fe15076ce, type: 3}
+    ghostPrefab: {fileID: 7713412187154556903, guid: 52954b0da3545094fb45932eb68c0460, type: 3}
+    item: {fileID: 0}
+    description: Piso e teto. Vai em cima das paredes para criar andares.
+  - id: escada_pedra
+    displayName: Escada de Pedra
+    kind: 5
+    tier: 1
+    prefab: {fileID: 6340683105719738932, guid: fe649d6b06d33ae419a406b3679c069e, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 35
+    maxHealth: 900
+    icon: {fileID: 21300000, guid: 63e6f9c056e222b4bb71686c9774649c, type: 3}
+    ghostPrefab: {fileID: 5204763881447032419, guid: bc6994c8be7391c44ac45e4f97f3e70d, type: 3}
+    item: {fileID: 0}
+    description: "Escada em U que sobe um andar inteiro dentro de uma c\xE9lula."
+  - id: porta_pedra
+    displayName: Porta de Pedra
+    kind: 6
+    tier: 1
+    prefab: {fileID: 7364695456160285997, guid: 8e6e6b3e15bfeb44ba474addd26c84f3, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 25
+    maxHealth: 700
+    icon: {fileID: 21300000, guid: 26c4f7adfa0f13d4b98c241868cc0bc3, type: 3}
+    ghostPrefab: {fileID: 6645366089415086039, guid: 3906a9a129189de4bacbbac8c576ab45, type: 3}
+    item: {fileID: 0}
+    description: "Encaixa em um batente ou na entrada de uma casa. S\xF3 voc\xEA e seu grupo conseguem abrir."
+  - id: fundacao_metal
+    displayName: "Funda\xE7\xE3o de Metal"
+    kind: 0
+    tier: 2
+    prefab: {fileID: 2270192805449486224, guid: c6b798df2b7c0fe47bd0957d7109c7ec, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 30
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: 1aa32fea0f57193489773cf2bb8bbdc8, type: 3}
+    ghostPrefab: {fileID: 6135357343237577027, guid: 2961393569795ef49988e74f75fab53a, type: 3}
+    item: {fileID: 0}
+    description: "Base de toda constru\xE7\xE3o. Encaixa lado a lado e se nivela sozinha com estacas."
+  - id: parede_metal
+    displayName: Parede de Metal
+    kind: 1
+    tier: 2
+    prefab: {fileID: 6752437794758263117, guid: e07df427f77790b41907229907e4194a, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: 1780d4638a1a6a5419bd6f5755c4bb89, type: 3}
+    ghostPrefab: {fileID: 1206832049882320395, guid: 21c0b22b4e247c749ada708cab1cfa03, type: 3}
+    item: {fileID: 0}
+    description: "Parede s\xF3lida. Encaixa nas bordas de funda\xE7\xF5es e pisos ou em cima de outra parede."
+  - id: batente_metal
+    displayName: Batente de Metal
+    kind: 2
+    tier: 2
+    prefab: {fileID: 3831264287712031093, guid: 0d78405bc620f0f45836b84613433a0e, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: b4c3c7e46700fe04e874ed2f19be3913, type: 3}
+    ghostPrefab: {fileID: 1148332065624114921, guid: 54b375b8f22f2ce4998a2e7af152b8bf, type: 3}
+    item: {fileID: 0}
+    description: "Parede com v\xE3o para uma porta."
+  - id: janela_metal
+    displayName: Janela de Metal
+    kind: 3
+    tier: 2
+    prefab: {fileID: 753600387224129343, guid: 8fca21992a6c15d4780d87d1b61d164d, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: 809d527540aed0c4181081f0e6097559, type: 3}
+    ghostPrefab: {fileID: 4397941666665792757, guid: 3ee2288a5a919ee4986d3b7ff1412e42, type: 3}
+    item: {fileID: 0}
+    description: Parede com janela para espiar e atirar.
+  - id: piso_metal
+    displayName: Piso de Metal
+    kind: 4
+    tier: 2
+    prefab: {fileID: 4911819057432582504, guid: 32cf123a889f5f146a199c0e38b4d4c2, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: 635764f3cd0fcd943acd4c781ccddd92, type: 3}
+    ghostPrefab: {fileID: 1723923422978652936, guid: 23ced799c7bcf824bb5fec4041415cd2, type: 3}
+    item: {fileID: 0}
+    description: Piso e teto. Vai em cima das paredes para criar andares.
+  - id: escada_metal
+    displayName: Escada de Metal
+    kind: 5
+    tier: 2
+    prefab: {fileID: 6363239625711141695, guid: 5cef2ad1538684f49800dff77c204b6a, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 25
+    maxHealth: 2500
+    icon: {fileID: 21300000, guid: aab7d3b9b304a4742ac81561b8a7ed1a, type: 3}
+    ghostPrefab: {fileID: 2758324327681023247, guid: 7311de4ee0712624ca89f3a805f461b3, type: 3}
+    item: {fileID: 0}
+    description: "Escada em U que sobe um andar inteiro dentro de uma c\xE9lula."
+  - id: porta_metal
+    displayName: Porta de Metal
+    kind: 6
+    tier: 2
+    prefab: {fileID: 8397218129424256979, guid: 020de442e7d86fc479aedfca5a41ef89, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 20
+    maxHealth: 1600
+    icon: {fileID: 21300000, guid: 8300765d00652684f8aff10062b8d8d7, type: 3}
+    ghostPrefab: {fileID: 7386837592092250169, guid: 7d15d1e9fc5922f4d9f2508ae4f11a65, type: 3}
+    item: {fileID: 0}
+    description: "Encaixa em um batente ou na entrada de uma casa. S\xF3 voc\xEA e seu grupo conseguem abrir."
+  - id: caixa_metal
+    displayName: Caixa de Metal
+    kind: 7
+    tier: 2
+    prefab: {fileID: 2585498972406915945, guid: ec8a0e44fedd94147ac7a5cd013fe0fb, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 72b54b6e5d7964549a8a02d07afca98e, type: 2}
+      amount: 1
+    maxHealth: 1200
+    icon: {fileID: 21300000, guid: 1f19e2dd444fd294fb67b610611786ee, type: 3}
+    ghostPrefab: {fileID: 5584288561542862540, guid: be426a197b0f14044b93f348a2dad511, type: 3}
+    item: {fileID: 11400000, guid: 72b54b6e5d7964549a8a02d07afca98e, type: 2}
+    description: "Ba\xFA refor\xE7ado com 48 espa\xE7os. Bem mais dif\xEDcil de arrombar."
+  - id: bancada
+    displayName: Bancada de Trabalho
+    kind: 7
+    tier: 0
+    prefab: {fileID: 6314822643292318294, guid: 8e6f4f7e442f5f04faa9fed86d8c1520, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 5d44532ca7417414a979e519b067a172, type: 2}
+      amount: 1
+    maxHealth: 300
+    icon: {fileID: 21300000, guid: e4e9c28434932394cad6afd3c464014d, type: 3}
+    ghostPrefab: {fileID: 6399676474243702996, guid: b277976f6aba11e47bc81acfaa028e62, type: 3}
+    item: {fileID: 11400000, guid: 5d44532ca7417414a979e519b067a172, type: 2}
+    description: "Bancada de marceneiro. Fique perto dela para fabricar caixas, cama, bandeira, mochila e as outras esta\xE7\xF5es."
+  - id: bancada_armas
+    displayName: Bancada de Armas
+    kind: 7
+    tier: 0
+    prefab: {fileID: 5476708484606255125, guid: 3114b5c38e74b8c4eb4512736e59e577, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: a79337c87241ba04e833ab46eb82434c, type: 2}
+      amount: 1
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: f1a4db4060058dc4ab22093ec04b12f4, type: 3}
+    ghostPrefab: {fileID: 5078928752093036246, guid: 67856ff4c413495459fb3d11b5c19279, type: 3}
+    item: {fileID: 11400000, guid: a79337c87241ba04e833ab46eb82434c, type: 2}
+    description: "Bancada com prensa de recarga. Fique perto dela para fabricar muni\xE7\xE3o, granadas e C4."
+  - id: bigorna
+    displayName: Bigorna
+    kind: 7
+    tier: 2
+    prefab: {fileID: 3011082822479924312, guid: 4b2191c03db4bbd4dbb4115d9a75e8fd, type: 3}
+    cost:
+    - item: {fileID: 11400000, guid: 5053474acbdc80d49bfb016dcef66d94, type: 2}
+      amount: 1
+    maxHealth: 800
+    icon: {fileID: 21300000, guid: 03474aae67128e44b8dcebb1ce17bf11, type: 3}
+    ghostPrefab: {fileID: 1517450331504381734, guid: 32b98a332215272439feb336dd468e41, type: 3}
+    item: {fileID: 11400000, guid: 5053474acbdc80d49bfb016dcef66d94, type: 2}
+    description: Bigorna de ferro em cima de um toco. Fique perto dela para forjar ferramentas e armas brancas.
+  - id: cadeado
+    displayName: Cadeado
+    kind: 8
+    tier: 2
+    prefab: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: 332ff58216ffacd41a774701a1056002, type: 2}
+      amount: 1
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 7974538f05ef55240a7f421c16e8afa6, type: 3}
+    ghostPrefab: {fileID: 995883469813870428, guid: e34495214f5b7174fa493b8f4a8b54d4, type: 3}
+    item: {fileID: 11400000, guid: 332ff58216ffacd41a774701a1056002, type: 2}
+    description: "Prenda em uma porta sua, at\xE9 de madeira: s\xF3 voc\xEA abre. Segure o bot\xE3o de interagir na porta para liberar o grupo."
+  - id: teclado
+    displayName: "Teclado Num\xE9rico"
+    kind: 8
+    tier: 2
+    prefab: {fileID: 0}
+    cost:
+    - item: {fileID: 11400000, guid: be321619b4ef73b4390c07be23c71c10, type: 2}
+      amount: 1
+    maxHealth: 400
+    icon: {fileID: 21300000, guid: 22f5ecf8175a08c4f91c3c2c34a3cb7f, type: 3}
+    ghostPrefab: {fileID: 6309037698605176197, guid: 720292296dd81f1478c8233cd086d8f4, type: 3}
+    item: {fileID: 11400000, guid: be321619b4ef73b4390c07be23c71c10, type: 2}
+    description: "Prenda em uma porta sua e escolha um c\xF3digo de 4 n\xFAmeros. Seu grupo abre direto; c\xF3digo errado d\xE1 choque."
+  ghostValidMaterial: {fileID: 2100000, guid: 7de6950029b3de34da01ffa9be68c663, type: 2}
+  ghostInvalidMaterial: {fileID: 2100000, guid: 904aaca3fba916845ac540b1d80b3a61, type: 2}

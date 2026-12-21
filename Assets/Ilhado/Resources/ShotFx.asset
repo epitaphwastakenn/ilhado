@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 772dec1184befd640abb9430ded79d6e, type: 3}
+  m_Name: ShotFx
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ShotFxLibrary
+  impactStone: {fileID: 9072835086066398577, guid: 3c95f29ef069c8644b1ea558cca210b3, type: 3}
+  impactSand: {fileID: 2755957094102071571, guid: c44119f5d99e77e4799b4b9b352c68d3, type: 3}
+  impactSnow: {fileID: 3477442125452738774, guid: 0cbee1ee1a06f7f428a34f79e03ab3ce, type: 3}
+  impactCreature: {fileID: 6126298785597133327, guid: 2d3038439bab4fb4bbf0518ca2442e48, type: 3}
+  flashViewShotgun: {fileID: 219573157461404800, guid: 16b82a0455956b04db9c0e995387529f, type: 3}
+  flashViewBrake: {fileID: 3611024242685300035, guid: 75b03c6366b1f1a4093b8ebf9e95792a, type: 3}
+  flashWorldShotgun: {fileID: 646311921276435023, guid: 72280e4410177444abab51be5fe05a7d, type: 3}
+  flashWorldBrake: {fileID: 5626807299914987343, guid: 19210c82ffa07604aba771e848f32ae2, type: 3}
+  shellViewHull: {fileID: 8361549759502849064, guid: 89d4d692fd6485b4284ae3ed01fcdb07, type: 3}
+  shellWorld: {fileID: 8896949478884453965, guid: 52e3a0826a75c3944a840e954a1dd3d3, type: 3}
+  shellWorldHull: {fileID: 7626363421599333382, guid: 172e3ebcc28a8a94b9293e115c76b8f5, type: 3}
+  bulletHole: {fileID: 3245463584864304303, guid: 5924c33b10628b840a27c20953875d04, type: 3}
+  impactFlash: {fileID: 0}

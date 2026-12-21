@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: fuzil_dmr
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: fuzil_dmr
+  displayName: Fuzil DMR
+  description: "Semiautom\xE1tico de atirador designado, com luneta 3x. Dez tiros para quem n\xE3o quer puxar ferrolho."
+  category: 1
+  rarity: 3
+  width: 5
+  height: 2
+  maxStack: 1
+  price: 1600
+  icon: {fileID: 21300000, guid: d68875d2b8c5d224f8d4802461e4c899, type: 3}
+  mesh: {fileID: 4300000, guid: ac190853730c5b3448a2fbcb00175065, type: 2}
+  material: {fileID: 0}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: a058ff3b2d079ee4fa9e6bc3f2a36132, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

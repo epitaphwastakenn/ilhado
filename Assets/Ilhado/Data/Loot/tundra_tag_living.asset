@@ -1,0 +1,193 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f9637250a09f5b41a8b874b67189bce, type: 3}
+  m_Name: tundra_tag_living
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LootTable
+  id: tundra_tag_living
+  rolls: {x: 1, y: 1}
+  entries:
+  - item: {fileID: 11400000, guid: 86a1f52c74223cb4c854a318b05baaaa, type: 2}
+    min: 5
+    max: 20
+    weight: 17
+  - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
+    min: 1
+    max: 1
+    weight: 9
+  - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
+    min: 1
+    max: 1
+    weight: 9
+  - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
+    min: 1
+    max: 2
+    weight: 11
+  - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
+    min: 1
+    max: 1
+    weight: 4
+  - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+    min: 2
+    max: 5
+    weight: 12
+  - item: {fileID: 11400000, guid: af27caab06e594741b2beda73125ebf5, type: 2}
+    min: 1
+    max: 1
+    weight: 2.8
+  - item: {fileID: 11400000, guid: 36f17a588305a7d4f806dfc50c867a4d, type: 2}
+    min: 1
+    max: 1
+    weight: 2.8
+  - item: {fileID: 11400000, guid: 22699b6bd64e1bb48a4d23f4e0f4e3f8, type: 2}
+    min: 1
+    max: 1
+    weight: 2.8
+  - item: {fileID: 11400000, guid: 9f5b82ef6f0299344bc566a84ecb3f9a, type: 2}
+    min: 1
+    max: 1
+    weight: 2.8
+  - item: {fileID: 11400000, guid: 33e1a214e32e9ea4ab8e1d207a2a4745, type: 2}
+    min: 1
+    max: 1
+    weight: 2.8
+  - item: {fileID: 11400000, guid: 56e7224e5716e544b98ee7379450266f, type: 2}
+    min: 1
+    max: 1
+    weight: 6
+  - item: {fileID: 11400000, guid: fe0e4abdefa769b49881e8db9dc2192d, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: a0d1c0c1ffe946644822d8a8db515de7, type: 2}
+    min: 1
+    max: 1
+    weight: 4
+  - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
+    min: 1
+    max: 2
+    weight: 3
+  - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: eabd95d638a5fd34eb1ccef7bbb47c62, type: 2}
+    min: 1
+    max: 1
+    weight: 1.5
+  - item: {fileID: 11400000, guid: 5a7b19aea7ae13c47b06cb18240db612, type: 2}
+    min: 1
+    max: 1
+    weight: 0.05527638
+  - item: {fileID: 11400000, guid: d721f65a7be46d94fb717ae7dceca161, type: 2}
+    min: 1
+    max: 1
+    weight: 0.033165827
+  - item: {fileID: 11400000, guid: 20436650e489163448f881e4b2de8ffe, type: 2}
+    min: 1
+    max: 1
+    weight: 0.07075377
+  - item: {fileID: 11400000, guid: af7c655ace2f9824ea73997d51ab363e, type: 2}
+    min: 1
+    max: 1
+    weight: 0.033165827
+  - item: {fileID: 11400000, guid: 52d6f7f9c18c28c44aee92a2679bc625, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02763819
+  - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
+    min: 10
+    max: 24
+    weight: 0.92571425
+  - item: {fileID: 11400000, guid: 7785ffaadc5c4884faf077fbaf1ff83c, type: 2}
+    min: 4
+    max: 9
+    weight: 0.3085714
+  - item: {fileID: 11400000, guid: 8afa0067d5c8063428909c7a36c0ac88, type: 2}
+    min: 6
+    max: 15
+    weight: 0.3085714
+  - item: {fileID: 11400000, guid: a9df938b00565ff40b3a77cd24cc3044, type: 2}
+    min: 3
+    max: 7
+    weight: 0.25714284
+  - item: {fileID: 11400000, guid: 6a84ad69fde0db449a3ae6e1a889aebc, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: ffaea24035dd8134987027a07d8d558b, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: 6b63775f590e4224a80547d8d5b6890a, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: 5410009611a31854394eade2ace2929b, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: d70a096b07b8e4d49ba8c2dc9da2f613, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: 7d46fe1b7e082ec4992953046f89739b, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: 6d3a549c8b579aa4b99904e47538517c, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: cf6e81b35bb1cee4f8f97a783d2946ea, type: 2}
+    min: 1
+    max: 1
+    weight: 0.1
+  - item: {fileID: 11400000, guid: 7b5070e7c89b8674799af477f9033034, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: b1d6c5f57357bd245a304210ec9cad69, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: c7f5eef82f8427c42a9914154338c2b1, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: bb6095e59ad6a004da0483ee0720f40c, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: 8f5e2bbe855062e4f8b4686c2dc52e32, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: 0c3667ab1d961514d871fbd7be6018d1, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: 99d07b42b9811c548bc6e58c421e5179, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: 46ac1120417ad8a419f1469d33c91516, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: f64cf3eb59c25024aafda1ca3f2aed9c, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02
+  - item: {fileID: 11400000, guid: cba6d4a99b6751545b24d159df0e1e44, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02

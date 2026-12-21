@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dfcb47c66c7903449fe14eea5c4af4f, type: 3}
+  m_Name: CombatLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.CombatLibrary
+  muzzleFlashView: {fileID: 2445014761797417461, guid: 78bf42fcd69f42242a664372f5f42503, type: 3}
+  muzzleFlashWorld: {fileID: 5567348243189559076, guid: 499f36f05cb3dc041bc6a06e44d725c7, type: 3}
+  shellEject: {fileID: 450983950899961433, guid: 59582f715093d494b8b104d9fb800ba2, type: 3}
+  impactDirt: {fileID: 4259968618912435892, guid: 151f80f8f2d9aab4e9942a9d338aa73c, type: 3}
+  impactWood: {fileID: 6453479180911120687, guid: d6b63984cbc1d284f9ed1ab0806573e5, type: 3}
+  impactMetal: {fileID: 3137316205398072443, guid: db525574205b3d344b3b73e38e3d87db, type: 3}
+  impactFlesh: {fileID: 9104602286947779301, guid: 5c0b9f8f34871c74aa6373de9ff8c71d, type: 3}
+  impactGoo: {fileID: 2092923412390725335, guid: 50b2f3ce1d98e0143bdfa65957e92665, type: 3}
+  seedSprout: {fileID: 5889133247214699188, guid: f1badb27e541fb74ea62254c691796e8, type: 3}
+  splash: {fileID: 4084139378881452124, guid: b72027353ec75dd4995ab44badd6517a, type: 3}
+  explosionSmall: {fileID: 6077823068102680871, guid: 5d5f96e0061ee9441b4654116a1b6b3f, type: 3}
+  explosionLarge: {fileID: 8090597753507708980, guid: 9d378e3507e1cb9459fb3a3fb9700e5c, type: 3}
+  rocketPuff: {fileID: 1718052744729501648, guid: 660851bdb28146c4eaed6110dccb84fb, type: 3}
+  lifeSteal: {fileID: 7574992715507987306, guid: 4f74dbe9eb9f4534ba2d67c28b36e85e, type: 3}
+  sparks: {fileID: 7488410490739623461, guid: 06bd93419f61f1145842d46d6c3fd124, type: 3}
+  tracer: {fileID: 1251310686481123067, guid: bfe63ce5d37c0914185b0f2c0c8d8e00, type: 3}
+  scopeSprite: {fileID: 21300000, guid: 894a35a2b6fd97d4990eb92abba70e59, type: 3}
+  fists: {fileID: 11400000, guid: e591b2fca5e700143865c2ab0f9123dc, type: 2}
