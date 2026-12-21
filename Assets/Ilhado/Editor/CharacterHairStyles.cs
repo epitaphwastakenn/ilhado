@@ -210,6 +210,7 @@ namespace Ilhado.EditorTools
                     Sideburns(sculpt, -8f);
                     return;
                 case 2:
+                    if (underHat) return;
                     Over(sculpt, 0.075f, 0.034f, 1, broad, 0f, 27f, 0.004f, 70f, 0.012f, 130f, 0.012f, 196f, 0.004f);
                     for (int i = 0; i < 9; i++)
                     {

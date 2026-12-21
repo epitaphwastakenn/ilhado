@@ -302,8 +302,9 @@ namespace Ilhado.EditorTools
                 Vector3 p = sculpt.Position(i);
                 Project(p, out float theta, out _, out Vector3 surface, out Vector3 normal, out float distance);
                 float bottom = Mathf.Lerp(1.415f, 1.47f, CharacterBody.Smooth(0f, 1.4f, Mathf.Abs(theta)));
-                if (p.y < bottom - 0.03f) continue;
-                float allowed = p.y > bottom + 0.004f ? 0.011f : 0.024f;
+                float below = bottom - p.y;
+                if (below > 0.04f) continue;
+                float allowed = Mathf.Lerp(0.0095f, 0.03f, (below - 0.002f) / 0.038f);
                 if (distance > allowed) sculpt.Move(i, surface + normal * allowed);
                 hidden[i] = p.y > bottom + 0.014f && Mathf.Abs(theta) < 1.36f;
             }
