@@ -84,24 +84,24 @@ namespace Ilhado
             Swatch leaf = PoiGoods.Pick(seed, 1) < 0.34f ? Swatch.LeafLight : Swatch.CropGreen;
             float lean = (PoiGoods.Pick(seed, 2) - 0.5f) * 0.14f;
             Vector3 crown = V(lean, height * 0.86f, lean * 0.6f);
-            Stalk(f, V(0f, -0.04f, 0f), crown, 0.026f, 0.012f, Swatch.LeafLight);
+            Stalk(f, V(0f, -0.04f, 0f), crown, 0.036f, 0.016f, Swatch.LeafLight);
             for (int i = 0; i < 5; i++)
             {
                 float angle = i * 2.6f + PoiGoods.Pick(seed, 10 + i) * 0.7f;
                 Vector3 outward = V(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 float reach = 0.52f - i * 0.045f;
                 Vector3 root = Vector3.Lerp(V(0f, -0.04f, 0f), crown, 0.18f + i * 0.17f);
-                Vector3 side = V(-outward.z, 0f, outward.x) * 0.05f;
+                Vector3 side = V(-outward.z, 0f, outward.x) * 0.072f;
                 Frond(f, root, root + outward * (reach * 0.46f) + V(0f, 0.2f, 0f), root + outward * reach + V(0f, 0.02f - i * 0.01f, 0f), side, leaf, Swatch.LeafMid);
             }
             float cob = PoiGoods.Pick(seed, 20) * 6.3f;
             Vector3 toward = V(Mathf.Cos(cob), 0f, Mathf.Sin(cob));
             Vector3 socket = Vector3.Lerp(Vector3.zero, crown, 0.56f);
-            Spindle(f, socket, socket + toward * 0.09f + V(0f, 0.27f, 0f), 0.042f, 0.5f, leaf, Swatch.Hay);
+            Spindle(f, socket, socket + toward * 0.12f + V(0f, 0.32f, 0f), 0.06f, 0.5f, leaf, Swatch.Hay);
             for (int i = 0; i < 3; i++)
             {
                 float angle = i * 2.1f + cob;
-                Blade(f, crown - V(0f, 0.02f, 0f), crown + V(Mathf.Cos(angle) * 0.1f, height * 0.15f, Mathf.Sin(angle) * 0.1f), V(-Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * 0.013f, Swatch.HayDark);
+                Blade(f, crown - V(0f, 0.02f, 0f), crown + V(Mathf.Cos(angle) * 0.1f, height * 0.15f, Mathf.Sin(angle) * 0.1f), V(-Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * 0.024f, Swatch.HayDark);
             }
         }
 

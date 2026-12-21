@@ -1082,7 +1082,7 @@ namespace Ilhado
             Quaternion turn = Quaternion.FromToRotation(Vector3.up, delta / length);
             float wobble = WorldNoise.Hash01(seed, 3, 17) * 0.05f;
             float ring = radius * 0.08f;
-            Lathe(f, from, turn, sides, WorldNoise.Hash01(seed, 9, 5) * Mathf.PI, stackalloc Spin[]
+            Staves(f, from, turn * Yaw(WorldNoise.Hash01(seed, 9, 5) * 180f), sides, bark, radius > 0.1f ? PoiTones.Dark(bark) : bark, stackalloc Spin[]
             {
                 new Spin(0f, 0f, Swatch.LogLight),
                 new Spin(radius * 0.34f, 0f, Swatch.LogLight),

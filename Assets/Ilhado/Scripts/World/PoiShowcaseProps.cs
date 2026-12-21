@@ -29,6 +29,8 @@ namespace Ilhado
             Farm(list);
             Structures(list);
             Vehicles(list);
+            Relics(list, biome);
+            Hangings(list);
         }
 
         static void Indoor(List<PropExhibit> list, string name, System.Action<PoiBuild> build) => list.Add(new PropExhibit { name = name, indoor = true, build = build });
@@ -253,6 +255,89 @@ namespace Ilhado
             Outdoor(list, "carroca_caixas", b => PoiVehicles.Cart(b, zero, 40f, 1));
             Outdoor(list, "carroca_frutas", b => PoiVehicles.Cart(b, zero, 40f, 2));
             Outdoor(list, "barco", b => PoiVehicles.Boat(b, zero, 50f, Swatch.ClothRed, false));
+        }
+
+        static void Relics(List<PropExhibit> list, Biome biome)
+        {
+            Swatch stone = biome == Biome.Desert ? Swatch.Sandstone : Swatch.StoneBlock;
+            Swatch dark = biome == Biome.Desert ? Swatch.SandstoneDark : Swatch.StoneBlockDark;
+            Outdoor(list, "gosma", b => PoiRelics.Goo(new ItemFrame(b, zero, 0f), 1.2f, 1.0f, biome == Biome.Tundra ? Swatch.Ice : Swatch.Goo, 5));
+            Outdoor(list, "ovo", b => PoiRelics.Egg(new ItemFrame(b, zero, 0f), biome == Biome.Tundra ? Swatch.IceDark : Swatch.SlimeLight, 5));
+            Outdoor(list, "toca", b => PoiRelics.Burrow(new ItemFrame(b, zero, 0f), biome == Biome.Desert ? Swatch.DesertSandDark : Swatch.Dirt, 5));
+            Outdoor(list, "tumba", b => PoiRelics.Tomb(new ItemFrame(b, zero, 0f), 5));
+            Outdoor(list, "sarcofago", b => PoiRelics.Sarcophagus(new ItemFrame(b, zero, 0f), 0.86f, 0.76f, 1.96f));
+            Outdoor(list, "ossos", b =>
+            {
+                for (int i = 0; i < 4; i++) PoiRelics.Remains(new ItemFrame(b, new Vector3((i - 1.5f) * 0.9f, 0f, 0f), 20f), 0.8f, i * 3 + 1);
+            });
+            Outdoor(list, "cranio", b => PoiRelics.BeastSkull(new ItemFrame(b, zero, 20f), 1f));
+            Outdoor(list, "covil", b => PoiRelics.Den(new ItemFrame(b, zero, 0f), 5));
+            Outdoor(list, "tocha", b => PoiRelics.TorchPost(new ItemFrame(b, zero, 0f), 5));
+            Outdoor(list, "buraco_gelo", b =>
+            {
+                PoiRelics.IceHole(new ItemFrame(b, zero, 0f), 5);
+                PoiRelics.IceSeat(new ItemFrame(b, new Vector3(0.9f, 0f, 0.2f), 0f));
+            });
+            Outdoor(list, "radome", b => PoiRelics.Radome(new ItemFrame(b, zero, 0f)));
+            Outdoor(list, "canhao", b => PoiRelics.Cannon(new ItemFrame(b, zero, 0f)));
+            Outdoor(list, "portao_militar", b =>
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    PoiRelics.GatePillar(new ItemFrame(b, new Vector3(side * 3.6f, 0f, 0f), 0f), 3.2f, biome == Biome.Desert ? Swatch.Sandstone : Swatch.Concrete, biome == Biome.Desert ? Swatch.SandstoneDark : Swatch.ConcreteDark);
+                    Quaternion leaf = Quaternion.Euler(0f, side > 0 ? 80f : -80f, 0f);
+                    PoiRelics.GateLeaf(new ItemFrame(b, new Vector3(side * 3.14f, 0f, 0.42f), 0f), leaf, leaf * new Vector3(-side * 1.5f, 1.3f, 0f), side);
+                }
+            });
+            Outdoor(list, "pilar_arena", b =>
+            {
+                var f = new ItemFrame(b, zero, 0f);
+                if (biome == Biome.Tundra) PoiRelics.IceSpire(f, 7f, 5);
+                else if (biome == Biome.Desert) PoiRelics.Obelisk(f, 7f, false, 5);
+                else PoiRelics.MossStone(f, 7f, false, 5);
+            });
+            Outdoor(list, "pilar_quebrado", b =>
+            {
+                var f = new ItemFrame(b, zero, 0f);
+                if (biome == Biome.Tundra) PoiRelics.IceSpire(f, 2f, 9);
+                else if (biome == Biome.Desert) PoiRelics.Obelisk(f, 2f, true, 9);
+                else PoiRelics.MossStone(f, 2f, true, 9);
+                PoiRelics.Fallen(new ItemFrame(b, new Vector3(2.4f, 0.45f, 0f), Quaternion.Euler(0f, 30f, 90f)), 2.6f, biome == Biome.Tundra ? Swatch.IceDark : stone, 5);
+            });
+            Outdoor(list, "braseiro", b => PoiRelics.Brazier(new ItemFrame(b, zero, 0f), dark, 5));
+            Outdoor(list, "altar_arena", b =>
+            {
+                Swatch rune = biome == Biome.Tundra ? Swatch.Frost : biome == Biome.Desert ? Swatch.Gold : Swatch.Magic;
+                PoiRelics.Dais(new ItemFrame(b, zero, 0f), stone, dark, rune);
+                PoiRelics.Shrine(new ItemFrame(b, zero, 0f), stone, dark, rune);
+            });
+            Outdoor(list, "colosso", b => PoiRelics.Colossus(new ItemFrame(b, zero, 0f)));
+            Outdoor(list, "ouro", b => PoiRelics.GoldHeap(new ItemFrame(b, zero, 0f), zero, 1f, 5));
+            Outdoor(list, "pneus", b => PoiProps.TireStack(new ItemFrame(b, zero, 0f), 3));
+            Outdoor(list, "marco", b => PoiProps.Pennant(new ItemFrame(b, new Vector3(0f, -0.15f, 0f), 0f), 1));
+            Outdoor(list, "serragem", b => PoiProps.Sawdust(new ItemFrame(b, zero, 0f), 0.9f, 0.3f, 0.7f, 5));
+            Outdoor(list, "caverna_tralha", b =>
+            {
+                var f = new ItemFrame(b, zero, 0f);
+                f.Crate(new Vector3(0f, 0.32f, 0f), Quaternion.identity, new Vector3(0.9f, 0.64f, 0.7f), Swatch.PlankDark);
+                f.Crate(new Vector3(0.95f, 0.31f, 0f), PoiShapes.Yaw(8f), new Vector3(0.8f, 0.62f, 0.65f), Swatch.PlankLight);
+                f.Crate(new Vector3(0.4f, 0.93f, 0f), PoiShapes.Yaw(-12f), new Vector3(0.75f, 0.58f, 0.6f), Swatch.PlankLight);
+                CaveShapes.MinerTools(f, Vector3.right);
+                CaveShapes.Backpack(f.Sub(new Vector3(-0.9f, 0f, 0.3f)), Swatch.ClothRed);
+                CaveShapes.TorchPole(f.Sub(new Vector3(-1.6f, 0f, 0f)), 1.45f, 3);
+                CaveShapes.Spire(f.Sub(new Vector3(2.4f, 0f, 0f)), 1.8f, 0.45f, Swatch.BasaltLight, 5);
+                for (int i = 0; i < 3; i++) CaveShapes.Mushroom(f.Sub(new Vector3(3.3f + i * 0.5f, 0f, 0.3f * (i & 1))), f.Sub(new Vector3(3.3f + i * 0.5f, 0f, 0.3f * (i & 1))), 0.7f - i * 0.2f, 0.09f, 0.4f - i * 0.1f, i == 1 ? Swatch.LichGlow : Swatch.Goo, i + 4);
+            });
+        }
+
+        static void Hangings(List<PropExhibit> list)
+        {
+            string[] names = { "relogio", "mural", "mapa", "cabideiro", "cartaz", "utensilios", "prateleira_parede", "extintor", "dardos", "arreios", "mochilas", "espelho", "primeiros_socorros", "estandarte", "cardapio", "trofeu", "cordas", "arandela" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                int kind = i;
+                Indoor(list, "parede_" + names[i], b => PoiHangings.Build(new ItemFrame(b, new Vector3(0f, 0f, -1.32f), 0f), kind, RoomKind.Living, ShelfTheme.Market, 5));
+            }
         }
     }
 }

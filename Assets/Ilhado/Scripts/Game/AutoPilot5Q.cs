@@ -18,6 +18,7 @@ namespace Ilhado
         const float studioLift = 190f;
 
         static readonly StringBuilder signatures = new StringBuilder();
+        static readonly StringBuilder solids = new StringBuilder();
         static readonly List<Obstacle> obstacles = new List<Obstacle>();
         static IEnumerator<float> script;
         static float resumeAt;
@@ -26,6 +27,7 @@ namespace Ilhado
         static void ResetStatics()
         {
             signatures.Clear();
+            solids.Clear();
             obstacles.Clear();
             script = null;
             resumeAt = 0f;
@@ -120,6 +122,7 @@ namespace Ilhado
                 flickers += bad;
                 total += triangles;
                 Game.terrain.QueryObstacles(center, 30f, obstacles);
+                Solids(exhibit.name, root, tops, blocked, stand, Quaternion.Euler(0f, -yaw, 0f));
                 signatures.Append(exhibit.name).Append(" sorteio=").Append(next).Append(" saque=").Append(LootHash(tops)).Append(" colisor=").Append(ColliderHash(root)).Append(" obstaculo=").Append(ObstacleHash(blocked)).AppendLine();
                 pilot.Note($"{exhibit.name}: tri={triangles} partes={record.parts.Count} tamanho={bounds.size:F2}" + (bad > 0 ? " CINTILA=" + bad + " " + where : string.Empty));
                 open.SetActive(!exhibit.indoor);
@@ -134,6 +137,7 @@ namespace Ilhado
                 yield return 0f;
             }
             File.WriteAllText(Path.Combine(pilot.shotFolder, "assinatura.txt"), signatures.ToString());
+            File.WriteAllText(Path.Combine(pilot.shotFolder, "solidos.txt"), solids.ToString());
             pilot.Note($"{(flickers == 0 ? "OK   " : "FALHA")} catalogo: {list.Count} pecas, {total} triangulos, {flickers} faces coplanares de cores diferentes");
         }
 
@@ -247,6 +251,22 @@ namespace Ilhado
             if (record.glow != null) count += (int)record.glow.GetIndexCount(0) / 3;
             return count;
         }
+
+        static void Solids(string name, Transform root, int fromTop, int fromObstacle, Vector3 stand, Quaternion back)
+        {
+            foreach (BoxCollider box in root.GetComponentsInChildren<BoxCollider>())
+            {
+                Quaternion turn = back * box.transform.rotation;
+                Line(name, "colisor", back * (box.transform.TransformPoint(box.center) - stand), box.size, turn * Vector3.forward);
+            }
+            IReadOnlyList<PoiLootTop> tops = Game.pois.lootTops;
+            for (int i = fromTop; i < tops.Count; i++) Line(name, "saque", back * (tops[i].center - stand), new Vector3(tops[i].half.x, tops[i].half.y, tops[i].embedded ? 1f : tops[i].rug ? 2f : 0f), back * (Quaternion.Euler(0f, tops[i].yaw, 0f) * Vector3.forward));
+            for (int i = fromObstacle; i < obstacles.Count; i++) Line(name, "obstaculo", back * (obstacles[i].position - stand), new Vector3(obstacles[i].radius, 0f, 0f), Vector3.zero);
+        }
+
+        static void Line(string name, string kind, Vector3 center, Vector3 size, Vector3 forward) => solids.Append(name).Append(' ').Append(kind).Append(' ').Append(Three(center)).Append(' ').Append(Three(size)).Append(' ').Append(Three(forward)).AppendLine();
+
+        static string Three(Vector3 v) => v.x.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + " " + v.y.ToString("F3", System.Globalization.CultureInfo.InvariantCulture) + " " + v.z.ToString("F3", System.Globalization.CultureInfo.InvariantCulture);
 
         static string LootHash(int from)
         {

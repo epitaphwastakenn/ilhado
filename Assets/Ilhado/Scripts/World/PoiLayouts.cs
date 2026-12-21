@@ -109,7 +109,8 @@ namespace Ilhado
             using (b.Group("Serragem", PartRole.Ground))
             {
                 Vector3 dust = Local(b, -3.2f, -3.4f);
-                b.Blob(dust + Vector3.down * 0.05f, new Vector3(0.9f, 0.3f, 0.7f), 0.15f, Swatch.Hay);
+                b.Skip(1);
+                PoiProps.Sawdust(new ItemFrame(b, dust, 0f), 0.9f, 0.3f, 0.7f, 5);
             }
             b.Crate(Local(b, 5.4f, -8.6f), 0f, false);
             for (int row = 0; row < 2; row++)
@@ -343,7 +344,7 @@ namespace Ilhado
                 using (b.Group("Pneus", PartRole.Prop))
                 {
                     Vector3 foot = Local(b, tires.x, tires.z);
-                    for (int i = 0; i < 3; i++) b.Frustum(foot + Vector3.up * (i * 0.3f - 0.02f), 0.42f, 0.42f, 0.3f, 10, Swatch.Rubber);
+                    PoiProps.TireStack(new ItemFrame(b, foot, 0f), 3);
                     b.Collide(foot + Vector3.up * 0.45f, new Vector3(0.84f, 0.9f, 0.84f));
                 }
             }
@@ -407,8 +408,7 @@ namespace Ilhado
                 using (b.Group("Marco", PartRole.Prop))
                 {
                     var post = new Vector3(x, b.GroundAt(x, z) - 0.15f, z);
-                    using (b.Role(PartRole.Embedded)) b.Frustum(post, 0.07f, 0.06f, 1.65f, 5, Swatch.WoodDark);
-                    b.Box(post + new Vector3(0.28f, 1.4f, 0f), new Vector3(0.5f, 0.3f, 0.03f), Swatch.ClothGreen);
+                    PoiProps.Pennant(new ItemFrame(b, post, 0f), k);
                 }
             }
         }

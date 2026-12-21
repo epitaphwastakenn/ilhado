@@ -198,41 +198,40 @@ namespace Ilhado
             b.Obstacle(position, 0.6f + levels * 0.35f);
         }
 
-        public static void WoodCrate(PoiBuild b, Vector3 center, Quaternion rotation, float size, Swatch swatch)
+        public static void WoodCrate(PoiBuild b, Vector3 center, Quaternion rotation, float size, Swatch swatch) => Crate(new ItemFrame(b, center, rotation), Vector3.zero, Quaternion.identity, Vector3.one * size, swatch);
+
+        public static void Crate(this ItemFrame f, Vector3 center, Quaternion rotation, Vector3 size, Swatch swatch)
         {
-            var f = new ItemFrame(b, center, rotation);
-            float half = size * 0.5f;
-            float rail = size * 0.115f;
-            float thick = size * 0.055f;
-            Swatch frame = swatch == Swatch.PlankDark ? Swatch.WoodDark : swatch == Swatch.WoodLight ? Swatch.WoodDark : PoiTones.Dark(swatch);
-            Swatch board = swatch;
+            float small = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
+            float rail = small * 0.115f;
+            float thick = small * 0.055f;
+            float sink = thick * 0.62f;
+            Swatch frame = swatch == Swatch.PlankDark || swatch == Swatch.WoodLight ? Swatch.WoodDark : PoiTones.Dark(swatch);
             Swatch other = PoiTones.Dark(swatch) == frame ? PoiTones.Light(swatch) : PoiTones.Dark(swatch);
-            using (f.Piece(swatch))
+            ItemFrame g = f.Sub(center, rotation);
+            using (g.Piece(swatch))
             {
                 for (int face = 0; face < 5; face++)
                 {
                     bool lid = face == 4;
+                    bool across = !lid && (face & 1) == 1;
                     Quaternion turn = lid ? PoiShapes.toBack : PoiShapes.Yaw(face * 90f);
-                    float width = lid ? size : (face & 1) == 0 ? size : size - thick * 2f;
-                    float height = lid ? size : size - thick;
-                    Vector3 middle = turn * V(0f, 0f, half - thick * 0.5f) + (lid ? Vector3.zero : V(0f, -thick * 0.5f, 0f));
-                    float sink = thick * 0.62f;
-                    f.Panel(middle, turn, V(width, height, thick), rail, sink, frame, Swatch.RootDark);
-                    const int planks = 4;
+                    float width = across ? size.z - thick * 2f : size.x;
+                    float height = lid ? size.z : size.y - thick;
+                    float reach = lid ? size.y * 0.5f : across ? size.x * 0.5f : size.z * 0.5f;
+                    Vector3 middle = turn * V(0f, 0f, reach - thick * 0.5f) + (lid ? Vector3.zero : V(0f, -thick * 0.5f, 0f));
+                    g.Panel(middle, turn, V(width, height, thick), rail, sink, frame, Swatch.RootDark);
                     float inside = height - rail * 2f - sink * 1.6f;
+                    float wide = width - rail * 2f - sink * 1.6f;
+                    int planks = Mathf.Max(3, Mathf.RoundToInt(inside / (small * 0.18f)));
                     float plank = inside / planks;
-                    float across = width - rail * 2f - sink * 1.6f;
-                    for (int i = 0; i < planks; i++)
-                    {
-                        Vector3 at = middle + turn * V(0f, (i - (planks - 1) * 0.5f) * plank, thick * 0.5f - sink + 0.0045f + (i & 1) * 0.002f);
-                        f.Card(at, turn, across, plank - 0.012f, (i & 1) == 0 ? board : other);
-                    }
+                    for (int i = 0; i < planks; i++) g.Card(middle + turn * V(0f, (i - (planks - 1) * 0.5f) * plank, thick * 0.5f - sink + 0.0045f + (i & 1) * 0.002f), turn, wide, plank - 0.012f, (i & 1) == 0 ? swatch : other);
                     if (lid) continue;
-                    float slope = Mathf.Atan2(inside, across) * Mathf.Rad2Deg;
-                    f.Box(middle + turn * V(0f, 0f, thick * 0.5f - sink * 0.5f), turn * PoiShapes.Roll((face & 1) == 0 ? slope : -slope), V(Mathf.Sqrt(inside * inside + across * across) * 0.93f, rail * 0.8f, sink), frame);
+                    float slope = Mathf.Atan2(inside, wide) * Mathf.Rad2Deg;
+                    g.Box(middle + turn * V(0f, 0f, thick * 0.5f - sink * 0.5f), turn * PoiShapes.Roll(across ? -slope : slope), V(Mathf.Sqrt(inside * inside + wide * wide) * 0.93f, rail * 0.8f, sink), frame);
                     for (int sx = -1; sx <= 1; sx += 2)
                     {
-                        for (int sy = -1; sy <= 1; sy += 2) f.Card(middle + turn * V(sx * (width * 0.5f - rail * 0.5f), sy * (height * 0.5f - rail * 0.5f), thick * 0.5f + 0.004f), turn * PoiShapes.Roll(45f), size * 0.022f, size * 0.022f, Swatch.MetalDark);
+                        for (int sy = -1; sy <= 1; sy += 2) g.Card(middle + turn * V(sx * (width * 0.5f - rail * 0.5f), sy * (height * 0.5f - rail * 0.5f), thick * 0.5f + 0.004f), turn * PoiShapes.Roll(45f), small * 0.022f, small * 0.022f, Swatch.MetalDark);
                     }
                 }
             }
@@ -332,7 +331,12 @@ namespace Ilhado
                 {
                     Vector3 strip = Vector3.Lerp(from, to, 0.24f + i * 0.26f) + Vector3.up * (radius * 0.9f) + side * ((PoiGoods.Pick(seed, 4 + i) - 0.5f) * 0.12f);
                     Swatch moss = b.biome == Biome.Tundra ? Swatch.Snow : b.biome == Biome.Desert ? Swatch.DeadWood : Swatch.MossGreen;
-                    f.Lump(strip, Quaternion.LookRotation(along), V(0.09f, 0.03f, 0.13f + PoiGoods.Pick(seed, 8 + i) * 0.06f), 0, 0.12f, i + 3, moss);
+                    f.Lump(strip, Quaternion.LookRotation(along), V(0.11f, 0.055f, 0.17f + PoiGoods.Pick(seed, 8 + i) * 0.08f), 1, 0.2f, i + 3, moss);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 shelf = Vector3.Lerp(from, to, 0.62f + i * 0.055f) - side * (radius * 0.92f) + Vector3.up * (0.05f - (i % 2) * 0.09f);
+                    f.Lathe(shelf, Quaternion.LookRotation(along), 6, stackalloc Spin[] { new Spin(0.03f, -0.02f, Swatch.MushroomCream), new Spin(0.075f, 0f, Swatch.MushroomCream), new Spin(0.07f, 0.022f, Swatch.ClothOrange), new Spin(0f, 0.034f, Swatch.BruteLight) });
                 }
                 b.CollideRotated(new Vector3(position.x, (ga + gc) * 0.5f + radius - 0.05f, position.z), Quaternion.LookRotation(new Vector3(c.x - a.x, gc - ga, c.z - a.z)), new Vector3(radius * 1.8f, radius * 1.8f, length));
             }

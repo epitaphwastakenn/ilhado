@@ -116,10 +116,10 @@ namespace Ilhado
                 {
                     using (b.Piece(PartShape.Prism, foot, Quaternion.identity, stone))
                     {
-                        f.Lathe(V(0f, -0.1f, 0f), 16, stackalloc Spin[] { new Spin(2.3f, 0f, Swatch.SlateDark), new Spin(2.3f, 0.2f, dark), new Spin(2.16f, 0.22f, dark), new Spin(2.12f, 0.7f, Swatch.SlateDark) });
+                        f.Lathe(V(0f, -0.1f, 0f), 20, stackalloc Spin[] { new Spin(2.3f, 0f, Swatch.SlateDark), new Spin(2.3f, 0.2f, dark), new Spin(2.12f, 0.22f, dark), new Spin(2.1f, 0.7f, Swatch.SlateDark) });
                         for (int row = 0; row < 2; row++)
                         {
-                            const int stones = 16;
+                            const int stones = 20;
                             for (int i = 0; i < stones; i++)
                             {
                                 float arc = 360f / stones;
@@ -304,7 +304,7 @@ namespace Ilhado
                             Quaternion turn = PoiShapes.Yaw(i * 360f / slats);
                             f.Leg(turn * V(0f, 0.05f, 0.232f), turn * V(0f, 0.79f, 0.268f), new Vector2(0.094f, 0.024f), new Vector2(0.108f, 0.024f), i % 2 == 0 ? Swatch.PaintGreen : Swatch.RoofGreen, PoiShapes.capHigh);
                         }
-                        for (int k = 0; k < 2; k++) f.Lathe(V(0f, 0.17f + k * 0.42f, 0f), 12, stackalloc Spin[] { new Spin(0.246f + k * 0.02f, 0f, Swatch.MetalDark), new Spin(0.256f + k * 0.02f, 0.004f, Swatch.MetalDark), new Spin(0.258f + k * 0.02f, 0.04f, Swatch.MetalPlateDark), new Spin(0.246f + k * 0.02f, 0.044f, Swatch.MetalDark) });
+                        for (int k = 0; k < 2; k++) f.Lathe(V(0f, 0.17f + k * 0.42f, 0f), 12, stackalloc Spin[] { new Spin(0.24f + k * 0.02f, 0f, Swatch.MetalDark), new Spin(0.266f + k * 0.022f, 0.004f, Swatch.MetalDark), new Spin(0.268f + k * 0.022f, 0.045f, Swatch.MetalPlateDark), new Spin(0.24f + k * 0.02f, 0.05f, Swatch.MetalDark) });
                     }
                 }
                 using (b.Piece(PartShape.Prism, foot, Quaternion.identity, Swatch.MetalDark))
@@ -492,7 +492,7 @@ namespace Ilhado
                             new Spin(0.7f, 1.72f, Swatch.BrassDark),
                             new Spin(0.54f, 2.06f, Swatch.Hay),
                             new Spin(0.36f, 2.1f, Swatch.BrassDark),
-                            new Spin(0.12f, 2.44f, Swatch.DuneLight),
+                            new Spin(0.12f, 2.44f, Swatch.Hay),
                             new Spin(0f, 2.46f, Swatch.Hay)
                         });
                         System.Span<float> skirts = stackalloc float[] { 0.62f, 1.14f, 1.55f, 1.92f };
@@ -521,6 +521,47 @@ namespace Ilhado
                 b.Collide(foot + Vector3.up * 0.9f, new Vector3(2.0f, 1.8f, 2.0f));
             }
             b.Obstacle(foot, 1.3f);
+        }
+
+        public static void Sawdust(ItemFrame f, float rx, float height, float rz, int seed)
+        {
+            f.Mottled(V(0f, -0.05f, 0f), Quaternion.identity, V(rx, height, rz), 2, 0.08f, seed, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
+            using (f.Piece(Swatch.LogEnd))
+            {
+                for (int i = 0; i < 18; i++)
+                {
+                    float angle = i * 2.4f;
+                    float ring = 0.5f + PoiGoods.Pick(seed, i) * 0.7f;
+                    f.Box(V(Mathf.Cos(angle) * rx * ring, ring > 0.96f ? 0.014f : 0.02f + height * 0.8f * (1f - ring), Mathf.Sin(angle) * rz * ring), Quaternion.Euler(0f, i * 57f, PoiGoods.Pick(seed, i + 30) * 24f), V(0.08f, 0.018f, 0.035f), i % 2 == 0 ? Swatch.LogEnd : Swatch.WoodLight);
+                }
+            }
+        }
+
+        public static void TireStack(ItemFrame f, int count)
+        {
+            for (int i = 0; i < count; i++) Tire(f, V((i & 1) * 0.05f - 0.02f, i * 0.28f - 0.01f, i * 0.022f), Quaternion.identity, 0.42f, 0.28f);
+            f.Lump(V(0f, count * 0.28f - 0.12f, 0f), Quaternion.identity, V(0.2f, 0.07f, 0.2f), 1, 0.14f, 4, f.b.biome == Biome.Tundra ? Swatch.Snow : f.b.biome == Biome.Desert ? Swatch.DesertSand : Swatch.LeafDark);
+        }
+
+        public static void Tire(ItemFrame f, Vector3 foot, Quaternion turn, float radius, float width)
+        {
+            using (f.Sub(foot, turn).Round(Swatch.Rubber))
+            {
+                f.Staves(foot, turn, 16, Swatch.Rubber, Swatch.ClothBlack, stackalloc Spin[] { new Spin(radius * 0.52f, width * 0.1f, Swatch.Black), new Spin(radius * 0.62f, 0f, Swatch.ClothBlack), new Spin(radius * 0.88f, 0f, Swatch.ClothBlack), new Spin(radius, width * 0.18f, Swatch.Rubber), new Spin(radius, width * 0.44f, Swatch.Rubber), new Spin(radius * 0.965f, width * 0.46f, Swatch.Black), new Spin(radius * 0.965f, width * 0.54f, Swatch.Black), new Spin(radius, width * 0.56f, Swatch.Rubber), new Spin(radius, width * 0.82f, Swatch.Rubber), new Spin(radius * 0.88f, width, Swatch.MetalDark), new Spin(radius * 0.62f, width, Swatch.ClothBlack), new Spin(radius * 0.52f, width * 0.9f, Swatch.Black), new Spin(radius * 0.5f, width * 0.5f, Swatch.Black), new Spin(0f, width * 0.5f, Swatch.Black) });
+            }
+        }
+
+        public static void Pennant(ItemFrame f, int index)
+        {
+            using (f.b.Role(PartRole.Embedded)) f.Timber(V(0f, 0f, 0f), V(0f, 1.62f, 0f), 0.062f, 0.05f, 7, Swatch.WoodDark, index);
+            using (f.Piece(Swatch.ClothGreen))
+            {
+                f.Lathe(V(0f, 1.6f, 0f), 7, stackalloc Spin[] { new Spin(0.055f, 0f, Swatch.WoodLight), new Spin(0.075f, 0.03f, Swatch.WoodLight), new Spin(0.05f, 0.08f, Swatch.Brass), new Spin(0f, 0.12f, Swatch.Gold) });
+                for (int k = 0; k < 2; k++) f.Box(V(0.02f, 1.52f - k * 0.27f, 0f), V(0.14f, 0.03f, 0.13f), Swatch.Rope);
+                f.Shape(V(0f, 1.4f, 0f), Quaternion.identity, 0.036f, 0.008f, Swatch.ClothGreen, stackalloc Vector2[] { new Vector2(0.05f, -0.17f), new Vector2(0.5f, -0.16f), new Vector2(0.4f, 0f), new Vector2(0.56f, 0.15f), new Vector2(0.05f, 0.15f) });
+                f.Box(V(0.2f, 1.4f, 0f), V(0.05f, 0.17f, 0.046f), Swatch.White);
+                f.Box(V(0.2f, 1.4f, 0f), V(0.17f, 0.05f, 0.046f), Swatch.White);
+            }
         }
 
         public static void Pitchfork(ItemFrame f, Vector3 tines, Vector3 grip)

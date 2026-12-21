@@ -502,7 +502,7 @@ namespace Ilhado
                         new Hoop(0.96f, 0.2f, 0.13f, 0.05f, wood)
                     });
                     f.Shape(V(0f, 0.55f, 0.074f), Quaternion.identity, 0.02f, 0.005f, Swatch.Brass, stackalloc Vector2[] { new Vector2(-0.014f, -0.12f), new Vector2(0.014f, -0.12f), new Vector2(0.014f, 0.03f), new Vector2(0.05f, 0.03f), new Vector2(0.05f, 0.058f), new Vector2(0.014f, 0.058f), new Vector2(0.014f, 0.11f), new Vector2(-0.014f, 0.11f), new Vector2(-0.014f, 0.058f), new Vector2(-0.05f, 0.058f), new Vector2(-0.05f, 0.03f), new Vector2(-0.014f, 0.03f) });
-                    ItemFrame g = f.Sub(V(0f, 1.12f, 0f), PoiShapes.Pitch(28f));
+                    ItemFrame g = f.Sub(V(0f, 1.12f, 0f), PoiShapes.Yaw(180f) * PoiShapes.Pitch(28f));
                     g.Block(V(0f, 0f, 0f), V(0.56f, 0.05f, 0.42f), 0.014f, Swatch.WoodLight);
                     g.Block(V(0f, 0.035f, 0.195f), V(0.5f, 0.05f, 0.03f), 0.01f, wood);
                     g.Block(V(0f, 0.034f, -0.01f), V(0.4f, 0.02f, 0.28f), 0.004f, Swatch.Velvet);

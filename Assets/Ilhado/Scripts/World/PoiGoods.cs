@@ -138,9 +138,10 @@ namespace Ilhado
 
         public static int Seed(PoiBuild b, Vector3 local)
         {
-            Vector3 world = b.World(local);
-            return WorldNoise.Combine(Mathf.RoundToInt(world.x * 4f), Mathf.RoundToInt(world.z * 4f) + Mathf.RoundToInt(world.y * 3f) * 7919);
+            return Seed(b.World(local));
         }
+
+        public static int Seed(Vector3 world) => WorldNoise.Combine(Mathf.RoundToInt(world.x * 4f), Mathf.RoundToInt(world.z * 4f) + Mathf.RoundToInt(world.y * 3f) * 7919);
 
         public static Swatch Choose(int seed, int index, params Swatch[] options) => options[Mathf.Min(options.Length - 1, Mathf.FloorToInt(Pick(seed, index) * options.Length))];
 

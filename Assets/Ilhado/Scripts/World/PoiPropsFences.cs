@@ -277,7 +277,7 @@ namespace Ilhado
                     }
                 }
                 railFrom = rail;
-                for (int k = 0; k < 2; k++) f.Block(V(point.x, ground + 0.63f + k * 0.99f, point.z) + back * 0.5f, facing, V(0.32f, 0.1f, radius * 2.1f), 0.03f, Swatch.Rope);
+                for (int k = 0; k < 2; k++) f.Block(V(point.x, ground + 0.63f + k * 0.99f, point.z) + back * 0.5f, facing, V(0.31f, 0.13f, radius * 2.02f), 0.03f, Swatch.Leather);
             }
             Vector3 middle = from + direction * (length * 0.5f);
             b.CollideRotated(V(middle.x, (low + high) * 0.5f, middle.z), facing, V(0.24f, high - low, length));

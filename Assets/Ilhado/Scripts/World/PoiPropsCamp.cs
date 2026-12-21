@@ -394,11 +394,11 @@ namespace Ilhado
                         Vector3 center = new Vector3(p.x, ground + 0.11f + row * 0.2f, p.z);
                         if (row == 0) center.y -= 0.03f;
                         float roll = PoiGoods.Pick(seed, row * 17 + i);
-                        Swatch tone = roll < 0.3f ? PoiTones.Dark(swatch) : roll > 0.82f ? PoiTones.Light(swatch) : swatch;
+                        Swatch tone = roll < 0.34f ? PoiTones.Dark(swatch) : swatch;
                         Quaternion turn = rotation * Quaternion.Euler((PoiGoods.Pick(seed, row * 17 + i + 90) - 0.5f) * 5f, (roll - 0.5f) * 9f, 0f);
                         using (b.Piece(PartShape.Box, center, turn, tone))
                         {
-                            f.Cushion(center, turn, V(0.46f - taper, 0.23f, step * 1.02f), 0.1f, tone, PoiTones.Light(tone), PoiTones.Dark(tone));
+                            f.Cushion(center, turn, V(0.46f - taper, 0.225f, step * 1.0f), 0.062f, tone, swatch, PoiTones.Dark(tone));
                             float end = i % 2 == 0 ? 1f : -1f;
                             f.Block(center + turn * V(0.05f, 0.02f, end * step * 0.5f), turn, V(0.13f, 0.05f, 0.06f), 0.018f, PoiTones.Dark(tone));
                         }
