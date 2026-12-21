@@ -31,6 +31,7 @@ namespace Ilhado
             holder.AddComponent<Guest>();
         }
 
+        [DefaultExecutionOrder(1000)]
         sealed class Guest : MonoBehaviour
         {
             float clock;
@@ -43,6 +44,7 @@ namespace Ilhado
             {
                 PlayerAgent player = Game.localPlayer;
                 if (player == null || !Game.worldReady) return;
+                GameInput.simulatedMove = Vector2.zero;
                 AutoPilot pilot = FindAnyObjectByType<AutoPilot>();
                 clock += Time.unscaledDeltaTime;
                 if (clock < next || pilot == null) return;
@@ -61,10 +63,10 @@ namespace Ilhado
                 }
                 if (nearest == null) return;
                 if (!nearest.isOpenLocally) Game.ui.CloseAll();
+                AutoPilot5ST.Aim(player, nearest.transform.TransformPoint(nearest.sightBox.center));
                 if (nearest != aimed)
                 {
                     aimed = nearest;
-                    AutoPilot5ST.Aim(player, nearest.transform.TransformPoint(nearest.sightBox.center));
                     return;
                 }
                 if (!nearest.isOpenLocally) nearest.RequestOpenRpc();
