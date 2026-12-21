@@ -89,6 +89,9 @@ namespace Ilhado
             failed = 0;
             onShot = null;
             listening = false;
+            measured = Vector2.zero;
+            trackedLast = Vector3.zero;
+            trackedVelocity = Vector3.zero;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -96,6 +99,13 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("w5Ads", (pilot, player, t) => Drive(pilot, player, t, AdsFirst));
             AutoPilot.RegisterMode("w5Ads3", (pilot, player, t) => Drive(pilot, player, t, AdsThird));
+            AutoPilot.RegisterMode("w5Bolt", (pilot, player, t) => Drive(pilot, player, t, BoltTest));
+            AutoPilot.RegisterMode("w5Snipers", (pilot, player, t) => Drive(pilot, player, t, SniperTest));
+            AutoPilot.RegisterMode("w5Electric", (pilot, player, t) => Drive(pilot, player, t, ElectricTest));
+            AutoPilot.RegisterMode("w5Fire", (pilot, player, t) => Drive(pilot, player, t, FireTest));
+            AutoPilot.RegisterMode("w5Buster", (pilot, player, t) => Drive(pilot, player, t, BusterTest));
+            AutoPilot.RegisterMode("w5Net", (pilot, player, t) => Drive(pilot, player, t, NetTest));
+            RegisterClient();
         }
 
         static void Drive(AutoPilot current, PlayerAgent player, float t, System.Func<AutoPilot, PlayerAgent, IEnumerator> script)

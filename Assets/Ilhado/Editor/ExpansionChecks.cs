@@ -77,7 +77,7 @@ namespace Ilhado.EditorTools
             int irons = 0;
             foreach (var item in db.items)
             {
-                if (item == null || item.weapon == null || !item.weapon.isGun || item.weapon.scoped) continue;
+                if (item == null || item.weapon == null || !item.weapon.usesAmmo || item.weapon.scoped) continue;
                 var w = item.weapon;
                 var v = w.viewMesh.vertices.Select(p => p + w.adsPosition).ToArray();
                 Check(v.Any(p => p.z > w.adsPosition.z + .1f && Mathf.Abs(p.x - .003f) < .0001f && Mathf.Abs(p.y) < .0001f), item.name + " front");
