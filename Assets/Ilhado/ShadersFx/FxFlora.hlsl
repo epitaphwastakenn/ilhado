@@ -52,10 +52,10 @@ half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
     #if defined(FLORA_TREE)
     float rise = saturate((positionWS.y - _Root.y) / max(0.1, _Root.w));
     float noise = FxNoise3(positionWS * 1.7) * 0.55 + FxNoise3(positionWS * 5.3 + 5.0) * 0.45;
-    float front = _Burn * 1.75 - rise * 0.3 - noise * 0.85;
-    blaze = half(smoothstep(0.42, 0.6, front) * _Blaze);
+    float front = _Burn * 1.75 - rise * 0.52 - noise * 0.63;
+    blaze = half(smoothstep(0.51, 0.6, front) * _Blaze);
     clip(0.6 - front);
-    return half(smoothstep(-0.2, 0.32, front) * _Blaze);
+    return half(smoothstep(-0.22, 0.24, front) * _Blaze);
     #else
     blaze = 0.0;
     if (max(burn.r, max(burn.a, burn.g)) < 0.004) return 0.0;
@@ -97,7 +97,7 @@ half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
     if (blaze > 0.01)
     {
         half flicker = half(0.62 + 0.5 * FxNoise(float2(i.positionWS.x * 3.0 + i.positionWS.z * 3.7, i.positionWS.y * 3.0 - _Time.y * 4.0)));
-        color += FxEmber(blaze * flicker * 0.72);
+        color += FxEmber(blaze * flicker * 0.66);
     }
     return half4(FxOpaqueFog(color, i.positionCS), 1.0);
 }

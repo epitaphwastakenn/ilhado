@@ -84,7 +84,7 @@ namespace Ilhado
                 Flame(spot, Random.Range(0.5f, 0.95f) * (0.6f + 0.4f * strength), Random.Range(0.7f, 1.3f), Random.value < 0.4f, Random.Range(0.2f, 0.8f));
             }
             int puffs = Count(0.6f * strength * dt);
-            for (int k = 0; k < puffs; k++) Smoke(piece.center + Vector3.up * (half.y * 0.9f), Random.Range(1.2f, 2f), Random.Range(3f, 5f), Random.Range(1f, 1.8f), Random.Range(0.26f, 0.4f));
+            for (int k = 0; k < puffs; k++) Smoke(piece.center + Vector3.up * (half.y * 0.9f), Random.Range(1.6f, 2.8f), Random.Range(3f, 5.5f), Random.Range(1f, 1.8f), Random.Range(0.22f, 0.36f), 0.75f);
             if (Random.value < 1.8f * strength * detail * dt) Ember(piece.center + Random.insideUnitSphere * half.y, Random.Range(0.8f, 2f));
             glows.Add(new Glow { id = 1900000000 + (int)(piece.NetworkObjectId % 1000000), position = piece.center + Vector3.up * 0.2f, strength = 4f * strength, range = 9f });
         }
@@ -129,7 +129,7 @@ namespace Ilhado
                 Flame(spot, width * Random.Range(0.75f, 1.35f) * (0.6f + 0.4f * strength), Random.Range(0.4f, 0.8f), false, Random.Range(0.5f, 1.4f));
             }
             int puffs = Count(1.5f * strength * dt * Mathf.Clamp(radius * 2f, 0.6f, 2.5f));
-            for (int k = 0; k < puffs; k++) Smoke(feet + Vector3.up * (height * 0.95f), Mathf.Clamp(radius * 2.4f, 0.7f, 3.4f) * Random.Range(0.8f, 1.2f), Random.Range(1.8f, 3.2f), Random.Range(1f, 1.9f), Random.Range(0.26f, 0.4f));
+            for (int k = 0; k < puffs; k++) Smoke(feet + Vector3.up * (height * 0.95f), Mathf.Clamp(radius * 2.4f, 0.7f, 3.4f) * Random.Range(0.8f, 1.2f), Random.Range(1.8f, 3.2f), Random.Range(1f, 1.9f), Random.Range(0.22f, 0.36f), 0.7f);
             int sparks = Count(4f * strength * detail * dt);
             for (int k = 0; k < sparks; k++) Ember(feet + Vector3.up * (height * Random.Range(0.2f, 0.9f)) + Random.insideUnitSphere * radius, Random.Range(0.6f, 2.2f));
             glows.Add(new Glow { id = 1800000000 + id, position = feet + Vector3.up * (height * 0.6f), strength = Mathf.Clamp(3f + radius * 4f, 3f, 12f) * strength, range = Mathf.Clamp(7f + radius * 3f, 7f, 18f) });

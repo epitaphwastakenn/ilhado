@@ -116,7 +116,7 @@ namespace Ilhado.EditorTools
             effect.flashPeak = peak;
             effect.flashRange = range;
             effect.flashSeconds = seconds;
-            effect.flashCurve = FxParticles.Curve((0f, 1f), (0.06f, 0.85f), (0.16f, 0.4f), (0.4f, 0.2f), (0.7f, 0.08f), (1f, 0f));
+            effect.flashCurve = FxParticles.Curve((0f, 1f), (0.05f, 0.85f), (0.14f, 0.45f), (0.35f, 0.27f), (0.65f, 0.13f), (1f, 0f));
             effect.lifetime = lifetime;
             effect.systems = parts.systems.ToArray();
             effect.trailing = parts.trailing.ToArray();
@@ -169,7 +169,7 @@ namespace Ilhado.EditorTools
 
         static void Trail(BlastParts parts, ParticleSystem owner, float size, float rate)
         {
-            var spec = new FxSpec { name = "Rastro", kind = FxKind.Volume, material = FireMaterials.blast, duration = 2f, rate = rate, limit = 480, life = new Vector2(0.7f, 1.5f), speed = new Vector2(0f, 0.35f), size = new Vector2(size * 0.5f, size * 0.85f), turn = new Vector2(0f, 360f), mirror = true, radius = 0.04f, framePower = blastPower, startFrame = new Vector2(0.27f, 0.36f), rise = new Vector2(0.1f, 0.6f), fade = FxParticles.Fade((0f, new Color(0.42f, 0.42f, 0.42f), 0.85f), (0.3f, new Color(0.52f, 0.52f, 0.52f), 0.55f), (1f, new Color(0.8f, 0.8f, 0.8f), 0f)), grow = FxParticles.Curve((0f, 0.42f), (0.4f, 1f), (1f, 1.9f)), glow = FxParticles.Curve((0f, 1f), (0.18f, 0.4f), (0.45f, 0f), (1f, 0f)) };
+            var spec = new FxSpec { name = "Rastro", kind = FxKind.Volume, material = FireMaterials.blast, duration = 2f, rate = rate, limit = 640, life = new Vector2(0.7f, 1.6f), speed = new Vector2(0f, 0.45f), size = new Vector2(size * 0.35f, size * 0.95f), turn = new Vector2(0f, 360f), mirror = true, radius = 0.04f, framePower = blastPower, startFrame = new Vector2(0.27f, 0.36f), rise = new Vector2(0.1f, 0.6f), fade = FxParticles.Fade((0f, new Color(0.42f, 0.42f, 0.42f), 0.85f), (0.3f, new Color(0.52f, 0.52f, 0.52f), 0.55f), (1f, new Color(0.8f, 0.8f, 0.8f), 0f)), grow = FxParticles.Curve((0f, 0.42f), (0.4f, 1f), (1f, 1.9f)), glow = FxParticles.Curve((0f, 1f), (0.18f, 0.4f), (0.45f, 0f), (1f, 0f)) };
             ParticleSystem trail = FxParticles.Add(owner.transform, spec);
             parts.trailing.Add(trail);
             ParticleSystem.SubEmittersModule sub = owner.subEmitters;
@@ -248,11 +248,11 @@ namespace Ilhado.EditorTools
             parts.Add(Plume(10, new Vector2(8f, 16f), new Vector2(1.4f, 2.4f), 24f), parts.grounded, parts.dust);
             parts.Add(Clods(26, new Vector2(7f, 16f), new Vector2(0.07f, 0.24f)), parts.grounded, parts.chunks);
             ParticleSystem streamers = parts.Add(Streamer(7, new Vector2(10f, 19f), new Vector2(0.12f, 0.26f), 0.26f));
-            Trail(parts, streamers, 1.1f, 32f);
+            Trail(parts, streamers, 1.1f, 50f);
             parts.Add(Sparks(50, new Vector2(9f, 27f), new Vector2(0.045f, 0.085f)));
             parts.Add(Embers(30, new Vector2(2f, 8f), 0.8f));
             parts.Add(Shock(14f, 0.26f));
-            return End(parts, 9.2f, 46f, 26f, 1.5f);
+            return End(parts, 9.2f, 46f, 28f, 1.9f);
         }
 
         static GameObject BlastHeavy()
@@ -281,11 +281,11 @@ namespace Ilhado.EditorTools
             parts.Add(Plume(16, new Vector2(12f, 24f), new Vector2(2.1f, 3.7f), 20f), parts.grounded, parts.dust);
             parts.Add(Clods(48, new Vector2(10f, 24f), new Vector2(0.09f, 0.4f)), parts.grounded, parts.chunks);
             ParticleSystem streamers = parts.Add(Streamer(13, new Vector2(14f, 28f), new Vector2(0.16f, 0.4f), 0.42f));
-            Trail(parts, streamers, 1.7f, 28f);
+            Trail(parts, streamers, 1.7f, 40f);
             parts.Add(Sparks(84, new Vector2(13f, 38f), new Vector2(0.06f, 0.11f)));
             parts.Add(Embers(60, new Vector2(3f, 13f), 1.4f));
             parts.Add(Shock(26f, 0.36f));
-            return End(parts, 15f, 95f, 44f, 2.2f);
+            return End(parts, 15f, 95f, 48f, 2.8f);
         }
 
         static GameObject BlastWater()

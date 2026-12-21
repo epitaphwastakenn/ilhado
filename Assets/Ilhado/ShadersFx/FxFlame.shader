@@ -93,6 +93,7 @@ Shader "Ilhado/FxFlame"
                 half2 body = lerp(a, b, i.custom.x);
                 half fade = FxSoft(i.positionCS, _Softness) * FxNear(i.positionCS.w, _NearFrom, _NearTo);
                 half glow = max(0.0, body.x * body.x * half(1.6 * _GlowGain) - i.custom.z) * i.custom.y;
+                glow *= glow / (glow + 0.09);
                 half4 ramp = SAMPLE_TEXTURE2D(_Ramp, sampler_Ramp, float2(saturate(glow * 0.625) * 0.99 + 0.005, 0.5));
                 half presence = i.color.a * fade;
                 half3 fire = ramp.rgb * i.color.rgb * (ramp.a * 12.0 * presence);

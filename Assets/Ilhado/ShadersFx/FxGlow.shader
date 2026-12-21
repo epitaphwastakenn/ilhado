@@ -8,6 +8,7 @@ Shader "Ilhado/FxGlow"
         _Softness ("Suavidade", Float) = 0.4
         _FogShare ("Neblina", Range(0, 1)) = 0.6
         _Ztest ("ZTest", Float) = 4
+        _Fine ("Queda fina", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -38,6 +39,7 @@ Shader "Ilhado/FxGlow"
                 float _Softness;
                 float _FogShare;
                 float _Ztest;
+                float _Fine;
             CBUFFER_END
 
             struct Attributes
@@ -66,6 +68,7 @@ Shader "Ilhado/FxGlow"
             half4 Frag(Varyings i) : SV_Target
             {
                 half shape = SAMPLE_TEXTURE2D(_Map, sampler_Map, i.uv).a;
+                shape = lerp(shape, shape * shape * shape, half(_Fine));
                 half fade = _Softness > 0.001 ? FxSoft(i.positionCS, _Softness) : 1.0;
                 half clear = lerp(1.0, FxFogShare(i.positionCS.w), half(_FogShare));
                 half amount = shape * i.color.a * fade * clear;

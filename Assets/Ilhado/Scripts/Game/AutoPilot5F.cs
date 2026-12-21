@@ -196,8 +196,8 @@ namespace Ilhado
                     string name = period + "_" + kind;
                     if (kind == "pequena") yield return Exact(name, site + new Vector3(0f, 1.6f, -8f), site + Vector3.up, 60f, new[] { 0.02f, 0.05f, 0.1f, 0.18f, 0.3f, 0.5f, 0.8f, 1.2f, 1.8f }, () => Game.projectiles.PlayExplosion(site + Vector3.up, 2f, false));
                     if (kind == "granada") yield return Exact(name, site + new Vector3(0f, 1.9f, -15f), site + Vector3.up * 2.8f, 60f, exactTimes, () => Boom(site + Vector3.up * 0.2f, 5f, 120f));
-                    if (kind == "pesada") yield return Exact(name, site + new Vector3(0f, 2.4f, -32f), site + Vector3.up * 8f, 60f, exactTimes, () => Boom(site + Vector3.up * 0.2f, 5f, 650f));
-                    if (kind == "bomba") yield return Exact(name, site + new Vector3(0f, 2.4f, -24f), site + Vector3.up * 5f, 60f, exactTimes, () => Boom(site + Vector3.up * 0.2f, 6.4f, 190f));
+                    if (kind == "pesada") yield return Exact(name, OpenSide(site, 28f, 2.4f), site + Vector3.up * 7f, 62f, exactTimes, () => Boom(site + Vector3.up * 0.2f, 5f, 650f));
+                    if (kind == "bomba") yield return Exact(name, OpenSide(site, 24f, 2.4f), site + Vector3.up * 5f, 60f, exactTimes, () => Boom(site + Vector3.up * 0.2f, 6.2f, 190f));
                     if (kind == "agua")
                     {
                         Vector3 sea = Water(2f);

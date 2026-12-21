@@ -152,7 +152,7 @@ namespace Ilhado
                 float time = Time.time;
                 float left = Mathf.Clamp01((float)(detonateTime.Value - now) / 1.2f);
                 glow.intensity = glowIntensity * left * (0.75f + 0.5f * Mathf.PerlinNoise(time * 7f, 0.37f));
-                FxLights.Submit(glow.transform.position, glow.range, glow.color, glow.intensity * 0.5f);
+                FxLights.Submit(glow.transform.position, glow.range, glow.color, glow.intensity * 1.2f);
                 if (left < 0.6f && fireLoop != null && fireLoop.isPlaying) fireLoop.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
         }

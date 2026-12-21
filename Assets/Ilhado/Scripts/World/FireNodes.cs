@@ -10,18 +10,24 @@ namespace Ilhado
         public float crown;
         public float height;
         public float appetite;
-        public Vector3[] skin;
+        public PlantSkin skin;
         public Matrix4x4 place;
+    }
+
+    public sealed class PlantSkin
+    {
+        public Vector3[] points;
+        public Vector3[] normals;
     }
 
     public sealed class FireNodes
     {
         const float cellSize = 12f;
-        const int skinPoints = 96;
+        const int skinPoints = 128;
 
         readonly Dictionary<long, List<BurnPlant>> cells = new Dictionary<long, List<BurnPlant>>();
         readonly Dictionary<int, BurnPlant> byId = new Dictionary<int, BurnPlant>();
-        readonly Dictionary<Mesh, Vector3[]> skins = new Dictionary<Mesh, Vector3[]>();
+        readonly Dictionary<Mesh, PlantSkin> skins = new Dictionary<Mesh, PlantSkin>();
 
         public int count => byId.Count;
 
@@ -50,10 +56,10 @@ namespace Ilhado
             }
         }
 
-        Vector3[] SkinOf(Mesh mesh)
+        PlantSkin SkinOf(Mesh mesh)
         {
-            if (skins.TryGetValue(mesh, out Vector3[] known)) return known;
-            Vector3[] points = null;
+            if (skins.TryGetValue(mesh, out PlantSkin known)) return known;
+            PlantSkin skin = null;
             if (mesh.isReadable)
             {
                 Vector3[] vertices = mesh.vertices;
@@ -67,7 +73,9 @@ namespace Ilhado
                     share[t] = total;
                 }
                 var random = new System.Random(share.Length);
-                points = new Vector3[skinPoints];
+                var points = new Vector3[skinPoints];
+                var normals = new Vector3[skinPoints];
+                var heights = new float[skinPoints];
                 for (int i = 0; i < points.Length; i++)
                 {
                     int t = System.Array.BinarySearch(share, (float)random.NextDouble() * total);
@@ -79,12 +87,25 @@ namespace Ilhado
                         u = 1f - u;
                         v = 1f - v;
                     }
-                    points[i] = vertices[indices[t * 3]] * (1f - u - v) + vertices[indices[t * 3 + 1]] * u + vertices[indices[t * 3 + 2]] * v;
+                    Vector3 a = vertices[indices[t * 3]];
+                    Vector3 b = vertices[indices[t * 3 + 1]];
+                    Vector3 c = vertices[indices[t * 3 + 2]];
+                    points[i] = a * (1f - u - v) + b * u + c * v;
+                    normals[i] = Vector3.Cross(b - a, c - a).normalized;
+                    heights[i] = points[i].y;
                 }
-                System.Array.Sort(points, (a, b) => a.y.CompareTo(b.y));
+                var order = new int[skinPoints];
+                for (int i = 0; i < order.Length; i++) order[i] = i;
+                System.Array.Sort(heights, order);
+                skin = new PlantSkin { points = new Vector3[skinPoints], normals = new Vector3[skinPoints] };
+                for (int i = 0; i < order.Length; i++)
+                {
+                    skin.points[i] = points[order[i]];
+                    skin.normals[i] = normals[order[i]];
+                }
             }
-            skins[mesh] = points;
-            return points;
+            skins[mesh] = skin;
+            return skin;
         }
 
         static float Appetite(ResourceNode node)

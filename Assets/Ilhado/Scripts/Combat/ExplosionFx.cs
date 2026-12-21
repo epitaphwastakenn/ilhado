@@ -36,7 +36,7 @@ namespace Ilhado
         public float flashPeak = 40f;
         public float flashRange = 26f;
         public float flashSeconds = 0.9f;
-        public float smokeLight = 0.5f;
+        public float smokeLight = 0.9f;
         public float lifetime = 6f;
 
         float age;

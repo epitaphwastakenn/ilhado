@@ -147,8 +147,10 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.3f);
                 if (Game.pois.TryFind(PoiKind.Trader, out PoiInfo trader) && period == periods[0])
                 {
-                    yield return MovePlayer(trader.position + new Vector3(0f, 0f, -60f));
-                    yield return Face(trader.position);
+                    Vector3 way = OpenSide(trader.position, 36f, 0f) - trader.position;
+                    way.y = 0f;
+                    yield return MovePlayer(trader.position + way);
+                    yield return Face(Grounded(trader.position + way * 0.45f));
                     pilot.Shot("mira_proibida");
                     yield return new WaitForSeconds(0.3f);
                     yield return MovePlayer(site + new Vector3(3f, 0f, -38f));
@@ -161,11 +163,10 @@ namespace Ilhado
                 Vector3 forward = StrikePlan.Forward(strike);
                 Vector3 side = new Vector3(forward.z, 0f, -forward.x);
                 Vector3 wide = Grounded(site - forward * 66f + side * 40f) + Vector3.up * 15f;
-                float begin = Time.time;
                 float[] times = { 1.2f, 3f, 4.2f, 4.9f, 5.4f, 5.8f, 5.95f, 6.15f, 6.4f, 6.7f, 7f, 7.4f, 7.9f, 8.6f, 9.6f, 11.5f, 14f, 18f };
                 for (int i = 0; i < times.Length; i++)
                 {
-                    while (Time.time - begin < times[i]) yield return null;
+                    while (air.clock - strike.time < times[i]) yield return null;
                     yield return new WaitForEndOfFrame();
                     int stamp = Mathf.RoundToInt(times[i] * 100f);
                     StrikePlan.Plane(strike, 0, times[i], out Vector3 plane, out Quaternion _);

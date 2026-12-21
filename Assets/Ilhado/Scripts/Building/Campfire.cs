@@ -45,7 +45,7 @@ namespace Ilhado
             {
                 fireLight.intensity = baseIntensity * flicker;
                 fireLight.range = baseRange * (0.92f + slow * 0.12f);
-                FxLights.Submit(fireLight.transform.position, baseRange * 0.7f, fireLight.color, fireLight.intensity * 0.35f);
+                FxLights.Submit(fireLight.transform.position, baseRange * 0.7f, fireLight.color, fireLight.intensity * 0.7f);
             }
             if (flames != null)
             {

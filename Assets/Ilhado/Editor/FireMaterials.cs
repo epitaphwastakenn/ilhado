@@ -46,8 +46,9 @@ namespace Ilhado.EditorTools
             wall = Flame("FxFlameWide", FxTextures.wall);
             flash = Glow("FxFlash", FxTextures.flare, 13f, 0.3f, 1.6f);
             flash.SetFloat("_FogShare", 0.3f);
-            spark = Glow("FxSparkHot", FxTextures.spark, 7f, 0f, 0f);
-            ember = Glow("FxEmberHot", FxTextures.dot, 6f, 0.2f, 0f);
+            flash.SetFloat("_Fine", 1f);
+            spark = Glow("FxSparkHot", FxTextures.spark, 7f, 0.7f, 0f);
+            ember = Glow("FxEmberHot", FxTextures.dot, 6f, 0.6f, 0f);
             shock = Create("Ilhado/FxShock", "FxShockRing");
             shock.SetFloat("_Strength", 0.055f);
             shock.SetFloat("_Ring", 1f);
@@ -123,6 +124,7 @@ namespace Ilhado.EditorTools
             Material material = Create("Ilhado/FxFlame", name);
             material.SetTexture("_Map", map);
             material.SetTexture("_Ramp", FxTextures.ramp);
+            material.SetFloat("_GlowCover", 5f);
             return material;
         }
 
