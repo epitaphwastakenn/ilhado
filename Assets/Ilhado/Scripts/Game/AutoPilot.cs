@@ -38,6 +38,7 @@ namespace Ilhado
         string folder;
         string address = "127.0.0.1";
         string originalAddress;
+        float menuPace = 1f;
         ushort originalPort;
         bool originalThirdPerson;
         ushort port = GameSettings.defaultPort;
@@ -111,6 +112,7 @@ namespace Ilhado
                 break;
             }
             galleryCount = Mathf.Clamp(Number(args, "-gallery", 4), 1, 10);
+            menuPace = System.Array.IndexOf(args, "-menuLento") >= 0 ? 0.35f : 1f;
             noShots = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
             if (noShots) Application.targetFrameRate = 60;
             offscreen = !noShots && System.Array.IndexOf(args, "-offscreenShots") >= 0;
@@ -187,19 +189,20 @@ namespace Ilhado
             if (session == null || Game.ui == null) return;
             if (session.state == SessionState.Menu)
             {
-                if (clock > 3f && Once("menuShotEarly")) Shot("00_menu_inicio");
-                if (clock > 4f && Once("creator") && Game.ui != null && !gallery) Game.ui.OpenCreator();
-                if (clock > 5.5f && Once("creatorShot") && !gallery) Shot("00_personagem");
-                if (clock > 6.5f && Once("creatorClose") && Game.ui != null && !gallery) Game.ui.ShowMainMenu();
-                if (clock > 7f && Once("menuShot")) Shot("00_menu");
-                if (clock > 7.5f && Once("bindings") && !gallery)
+                float menuClock = clock * menuPace;
+                if (menuClock > 3f && Once("menuShotEarly")) Shot("00_menu_inicio");
+                if (menuClock > 4f && Once("creator") && Game.ui != null && !gallery) Game.ui.OpenCreator();
+                if (menuClock > 5.5f && Once("creatorShot") && !gallery) Shot("00_personagem");
+                if (menuClock > 6.5f && Once("creatorClose") && Game.ui != null && !gallery) Game.ui.ShowMainMenu();
+                if (menuClock > 7f && Once("menuShot")) Shot("00_menu");
+                if (menuClock > 7.5f && Once("bindings") && !gallery)
                 {
                     Game.ui.OpenSettings();
                     Game.ui.settings.ShowBindings(true);
                 }
-                if (clock > 8.5f && Once("keysShot") && !gallery) Shot("00_controles");
-                if (clock > 9f && Once("keysClose") && !gallery) Game.ui.ShowMainMenu();
-                if (clock > 10f && Once("host"))
+                if (menuClock > 8.5f && Once("keysShot") && !gallery) Shot("00_controles");
+                if (menuClock > 9f && Once("keysClose") && !gallery) Game.ui.ShowMainMenu();
+                if (menuClock > 10f && Once("host"))
                 {
                     WorldConfig config = WorldConfig.Default();
                     config.worldName = "autopilot-" + mapIndex + "-" + port;
