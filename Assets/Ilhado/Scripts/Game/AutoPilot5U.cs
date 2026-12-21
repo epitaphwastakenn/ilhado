@@ -177,6 +177,8 @@ namespace Ilhado
             Check(pilot, UpdateFiles.FreeSpace(pilot.shotFolder) > 0 && UpdateFiles.FreeSpace(pilot.shotFolder) < long.MaxValue, "espaço livre lido: " + UpdateManager.Megabytes(UpdateFiles.FreeSpace(pilot.shotFolder)) + " MB");
             Check(pilot, UpdateFiles.IsWritable(pilot.shotFolder, out string _), "pasta gravável reconhecida");
             Check(pilot, UpdateManager.CleanVersion("1-0.5.1") == "0.5.1" && !UpdateManager.IsNewerHost("1-" + Application.version) && UpdateManager.IsNewerHost("1-99.0"), "versão do host lida da recusa");
+            bool lowArea = UpdateFiles.defaultFolder.IndexOf("LocalLow", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            Check(pilot, !lowArea && Path.IsPathRooted(UpdateFiles.defaultFolder), "a versão nova é preparada fora da área de baixa permissão do Windows");
             RunSaveRules(pilot);
             pilot.Note($"resultado regrasAtualizacao: {passed} OK, {failed} falhas");
             yield return null;

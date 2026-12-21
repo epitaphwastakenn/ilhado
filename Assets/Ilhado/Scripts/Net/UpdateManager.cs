@@ -254,14 +254,15 @@ namespace Ilhado
             long unpacked = info.unpacked > 0 ? info.unpacked : info.size * 3;
             long needed = info.size + unpacked * 2 + spareSpace;
             Directory.CreateDirectory(UpdateFiles.folder);
-            long free = Math.Min(UpdateFiles.FreeSpace(UpdateFiles.folder), UpdateFiles.FreeSpace(install) + info.size + unpacked);
+            Directory.CreateDirectory(UpdateFiles.downloads);
+            long free = Math.Min(Math.Min(UpdateFiles.FreeSpace(UpdateFiles.folder), UpdateFiles.FreeSpace(UpdateFiles.downloads)), UpdateFiles.FreeSpace(install) + info.size + unpacked);
             if (free < needed)
             {
                 Set(UpdateState.Blocked, "Saiu a versão " + info.version + ", mas falta espaço no disco. Libere pelo menos " + Megabytes(needed - free) + " MB e tente de novo.");
                 yield break;
             }
             string signature = info.sha256.Substring(0, 12).ToLowerInvariant();
-            string zip = Path.Combine(UpdateFiles.folder, Path.GetFileNameWithoutExtension(info.file) + "-" + signature + ".zip");
+            string zip = Path.Combine(UpdateFiles.downloads, Path.GetFileNameWithoutExtension(info.file) + "-" + signature + ".zip");
             for (int round = 0; round < 2; round++)
             {
                 failure = null;
@@ -442,8 +443,8 @@ namespace Ilhado
                     UpdateFiles.DeleteFile(Path.Combine(UpdateFiles.folder, UpdateFiles.journalName));
                     UpdateFiles.DeleteFolder(UpdateFiles.staging);
                     UpdateFiles.DeleteFolder(UpdateFiles.rollback);
-                    if (!Directory.Exists(UpdateFiles.folder)) return;
-                    foreach (string partial in Directory.GetFiles(UpdateFiles.folder, "*" + partialSuffix))
+                    if (!Directory.Exists(UpdateFiles.downloads)) return;
+                    foreach (string partial in Directory.GetFiles(UpdateFiles.downloads, "*" + partialSuffix))
                     {
                         if (finished || File.GetLastWriteTimeUtc(partial) < DateTime.UtcNow.AddDays(-14)) UpdateFiles.DeleteFile(partial);
                     }

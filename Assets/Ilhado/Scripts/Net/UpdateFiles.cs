@@ -26,9 +26,19 @@ namespace Ilhado
 
         static readonly string[] reservedNames = { "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9" };
 
-        public static string folder => Path.Combine(SaveFolders.root, "Updates");
+        public static string downloads => Path.Combine(SaveFolders.root, "Updates");
+        public static string folder => SaveFolders.Argument("-updateFolder") ?? (SaveFolders.overrideFolder != null ? Path.Combine(SaveFolders.root, "Preparo") : defaultFolder);
         public static string staging => Path.Combine(folder, stagingName);
         public static string rollback => Path.Combine(folder, rollbackName);
+        public static string defaultFolder
+        {
+            get
+            {
+                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                return Path.Combine(string.IsNullOrEmpty(local) ? Path.GetTempPath() : local, "Ilhado", "Updates");
+            }
+        }
+
         public static string installFolder => Path.GetDirectoryName(Path.GetFullPath(Application.dataPath));
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
