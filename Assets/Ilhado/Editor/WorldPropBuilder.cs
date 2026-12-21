@@ -235,6 +235,12 @@ namespace Ilhado.EditorTools
             return root;
         }
 
+        static GameObject Repaint(GameObject root, Material material)
+        {
+            foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true)) renderer.sharedMaterial = material;
+            return root;
+        }
+
         static ResourceNode AddNode(GameObject root, NodeSpec spec)
         {
             var node = root.AddComponent<ResourceNode>();
@@ -277,7 +283,7 @@ namespace Ilhado.EditorTools
                 Blade(kit, bladeHeight, i % 2 == 0 ? light : mid);
             }
             kit.matrix = Matrix4x4.identity;
-            GameObject root = SaveProp(name, kit, false);
+            GameObject root = Repaint(SaveProp(name, kit, false), FireMaterials.flora);
             return Save(root);
         }
 
@@ -315,7 +321,7 @@ namespace Ilhado.EditorTools
                     kit.TriangleFacing(head, head + tip, head + new Vector3(Mathf.Cos(a1), 0.4f, Mathf.Sin(a1)) * 0.035f, Vector3.up, petals[i % petals.Length]);
                 }
             }
-            GameObject root = SaveProp("Flores", kit, false);
+            GameObject root = Repaint(SaveProp("Flores", kit, false), FireMaterials.flora);
             return Save(root);
         }
 
@@ -324,7 +330,7 @@ namespace Ilhado.EditorTools
             var kit = new MeshKit();
             kit.Blob(new Vector3(0f, 0.28f, 0f), new Vector3(0.5f, 0.32f, 0.48f), 1, 0.3f, 61, direction => direction.y > 0.2f ? Swatch.DryBush : Swatch.DeadWood);
             kit.Blob(new Vector3(0.3f, 0.2f, 0.18f), new Vector3(0.3f, 0.22f, 0.28f), 0, 0.3f, 63, Swatch.DryBush);
-            GameObject root = SaveProp("Arbusto Seco", kit, false);
+            GameObject root = Repaint(SaveProp("Arbusto Seco", kit, false), FireMaterials.flora);
             return Save(root);
         }
 
@@ -336,7 +342,7 @@ namespace Ilhado.EditorTools
             kit.matrix = Matrix4x4.TRS(new Vector3(0.2f, 0.12f, 0f), Quaternion.Euler(0f, 40f, 0f) * Quaternion.Euler(0f, 0f, -80f), Vector3.one);
             kit.Prism(Vector3.zero, 0.07f, 0.03f, 0.8f, 5, Swatch.DeadWood);
             kit.matrix = Matrix4x4.identity;
-            GameObject root = SaveProp("Tronco na Praia", kit, true);
+            GameObject root = Repaint(SaveProp("Tronco na Praia", kit, true), FireMaterials.floraWood);
             return Save(root);
         }
 
@@ -365,7 +371,7 @@ namespace Ilhado.EditorTools
         {
             var kit = new MeshKit();
             kit.Blob(new Vector3(0f, 0.05f, 0f), new Vector3(1.1f, 0.35f, 0.9f), 1, 0.12f, 95, direction => direction.y > 0.1f ? Swatch.Snow : Swatch.SnowShadow);
-            GameObject root = SaveProp("Monte de Neve", kit, false);
+            GameObject root = Repaint(SaveProp("Monte de Neve", kit, false), FireMaterials.flora);
             return Save(root);
         }
 
@@ -434,7 +440,7 @@ namespace Ilhado.EditorTools
             campfireLamp.nightOnly = false;
             campfireLamp.flicker = 0.35f;
             campfireLamp.lamp = AddPointLight(campfire, new Vector3(0f, 0.9f, 0f), new Color(1f, 0.6f, 0.28f), 15f, 7f);
-            campfireLamp.flame = AddFlames(campfire, 0.24f, 1f, 22f);
+            campfireLamp.flame = FireBuilder.FlameLoop(campfire.transform, new Vector3(0f, -0.02f, 0f), 1.05f, 1.15f, 0);
             BuildingBuilder.AddWorldCampfire(campfire);
             BuildKit.SavePrefab(campfire, WorldPropBuilder.campfirePrefabPath);
             GameObject torch = BuildKit.NewObject("Tocha");
@@ -442,7 +448,7 @@ namespace Ilhado.EditorTools
             torchLamp.nightOnly = false;
             torchLamp.flicker = 0.3f;
             torchLamp.lamp = AddPointLight(torch, new Vector3(0f, 0.6f, 0f), new Color(1f, 0.58f, 0.25f), 12f, 4.5f);
-            torchLamp.flame = AddFlames(torch, 0.16f, 0.7f, 16f);
+            torchLamp.flame = FireBuilder.TorchLoop(torch.transform, new Vector3(0f, -0.06f, 0f), 0.52f, 0);
             BuildKit.SavePrefab(torch, WorldPropBuilder.torchPrefabPath);
             GameObject lamp = BuildKit.NewObject("Lampiao");
             var lampLamp = lamp.AddComponent<PoiLamp>();
@@ -583,42 +589,5 @@ namespace Ilhado.EditorTools
             glowObject.transform.localPosition = position;
             return BuildKit.AddMesh(glowObject, mesh, glow, false);
         }
-
-        ParticleSystem AddFlames(GameObject parent, float radius, float height, float rate)
-        {
-            GameObject flames = BuildKit.NewObject("Chamas", parent.transform);
-            var system = flames.AddComponent<ParticleSystem>();
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ParticleSystem.MainModule main = system.main;
-            main.loop = true;
-            main.playOnAwake = true;
-            main.duration = 1f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f * height, 0.85f * height);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.6f * height, 1.3f * height);
-            main.startSize = new ParticleSystem.MinMaxCurve(radius * 1.2f, radius * 2.2f);
-            main.startColor = new ParticleSystem.MinMaxGradient((Color)Palette.ColorOf(Swatch.Fire), (Color)Palette.ColorOf(Swatch.Ember));
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.gravityModifier = -0.1f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            main.maxParticles = 64;
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTime = rate;
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 12f;
-            shape.radius = radius;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = system.sizeOverLifetime;
-            sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
-            var renderer = flames.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = particle;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return system;
-        }
-
     }
 }

@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public struct BurnPlant
+    {
+        public ResourceNode node;
+        public Vector3 position;
+        public float crown;
+        public float height;
+        public float appetite;
+    }
+
+    public sealed class FireNodes
+    {
+        const float cellSize = 12f;
+
+        readonly Dictionary<long, List<BurnPlant>> cells = new Dictionary<long, List<BurnPlant>>();
+        readonly Dictionary<int, BurnPlant> byId = new Dictionary<int, BurnPlant>();
+
+        public int count => byId.Count;
+
+        public void Build(TerrainGenerator terrain)
+        {
+            cells.Clear();
+            byId.Clear();
+            IReadOnlyList<ResourceNode> nodes = terrain.resourceNodes;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                ResourceNode node = nodes[i];
+                if (node == null || (node.kind != ResourceKind.Wood && node.kind != ResourceKind.Berry)) continue;
+                var plant = new BurnPlant { node = node, position = node.transform.position, appetite = Appetite(node) };
+                Bounds bounds = node.Shape();
+                plant.height = Mathf.Max(0.8f, bounds.max.y - plant.position.y);
+                plant.crown = Mathf.Max(0.5f, (bounds.extents.x + bounds.extents.z) * 0.42f);
+                byId[node.nodeId] = plant;
+                long key = Key(plant.position.x, plant.position.z);
+                if (!cells.TryGetValue(key, out List<BurnPlant> cell))
+                {
+                    cell = new List<BurnPlant>(8);
+                    cells[key] = cell;
+                }
+                cell.Add(plant);
+            }
+        }
+
+        static float Appetite(ResourceNode node)
+        {
+            string name = node.name;
+            if (node.kind == ResourceKind.Berry) return 1.2f;
+            if (name.Contains("Seca") || name.Contains("Morto")) return 1.35f;
+            if (name.Contains("Antig") || name.Contains("Sumauma")) return 0.45f;
+            if (name.Contains("Nevad")) return 0.75f;
+            if (name.Contains("Pinheiro")) return 1.15f;
+            if (name.Contains("Josue") || name.Contains("Palmeira")) return 0.85f;
+            return 1f;
+        }
+
+        public bool TryGet(int nodeId, out BurnPlant plant) => byId.TryGetValue(nodeId, out plant);
+
+        public void Near(Vector3 position, float radius, List<BurnPlant> results)
+        {
+            results.Clear();
+            int minX = Mathf.FloorToInt((position.x - radius) / cellSize);
+            int maxX = Mathf.FloorToInt((position.x + radius) / cellSize);
+            int minZ = Mathf.FloorToInt((position.z - radius) / cellSize);
+            int maxZ = Mathf.FloorToInt((position.z + radius) / cellSize);
+            for (int z = minZ; z <= maxZ; z++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (!cells.TryGetValue(Pack(x, z), out List<BurnPlant> cell)) continue;
+                    for (int i = 0; i < cell.Count; i++)
+                    {
+                        float dx = cell[i].position.x - position.x;
+                        float dz = cell[i].position.z - position.z;
+                        if (dx * dx + dz * dz <= radius * radius) results.Add(cell[i]);
+                    }
+                }
+            }
+        }
+
+        static long Key(float x, float z) => Pack(Mathf.FloorToInt(x / cellSize), Mathf.FloorToInt(z / cellSize));
+
+        static long Pack(int x, int z) => ((long)x << 32) | (uint)z;
+    }
+}

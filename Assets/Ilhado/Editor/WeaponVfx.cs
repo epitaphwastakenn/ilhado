@@ -566,22 +566,19 @@ namespace Ilhado.EditorTools
             explosive.burnDuration = 6f;
             explosive.burnDps = 12f;
             explosive.burnStructureDps = 40f;
-            ParticleSystem rag = Burst(root.transform, particle, new WeaponBurst { name = "Rag", layer = Layers.item, loop = true, rate = 30f, lifetime = new Vector2(0.16f, 0.28f), speed = new Vector2(0.2f, 0.6f), size = new Vector2(0.03f, 0.065f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = -0.4f, shapeRadius = 0.012f, position = new Vector3(0f, 0.16f, 0f), spin = true });
-            explosive.trail = rag;
-            ParticleSystem fire = Burst(root.transform, particle, new WeaponBurst { name = "Fire", layer = Layers.item, loop = true, rate = 55f, lifetime = new Vector2(0.45f, 0.9f), speed = new Vector2(0.4f, 1.5f), size = new Vector2(0.25f, 0.6f), colorA = Swatch.Fire, colorB = Swatch.Ember, gravity = -0.5f, shape = ParticleSystemShapeType.Circle, shapeRadius = 2.6f, shapeRotation = new Vector3(-90f, 0f, 0f), spin = true });
-            Burst(fire.transform, particle, new WeaponBurst { name = "Smoke", layer = Layers.item, loop = true, rate = 9f, lifetime = new Vector2(1.2f, 1.9f), speed = new Vector2(0.6f, 1.3f), size = new Vector2(0.5f, 1.1f), colorA = Swatch.Smoke, colorB = Swatch.RockDark, gravity = -0.2f, shape = ParticleSystemShapeType.Circle, shapeRadius = 2.2f, shapeRotation = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, 0.4f, 0f), spin = true });
-            explosive.fireLoop = fire;
+            explosive.trail = FireBuilder.TorchLoop(root.transform, new Vector3(0f, 0.13f, 0f), 0.2f, Layers.item);
+            explosive.fireLoop = FireBuilder.PoolFire(root.transform, 2.9f, Layers.item);
             GameObject glowObject = BuildKit.NewObject("Glow", root.transform, Layers.item);
-            glowObject.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            glowObject.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             var glow = glowObject.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(1f, 0.55f, 0.2f, 1f);
-            glow.range = 8f;
-            glow.intensity = 2.5f;
+            glow.range = 14f;
+            glow.intensity = 9f;
             glow.shadows = LightShadows.None;
             glow.enabled = false;
             explosive.glow = glow;
-            explosive.glowIntensity = 2.5f;
+            explosive.glowIntensity = 9f;
             BuildKit.SetLayerRecursively(root, Layers.item);
             return BuildKit.SavePrefab(root, explosiveFolder + "/Molotov.prefab");
         }

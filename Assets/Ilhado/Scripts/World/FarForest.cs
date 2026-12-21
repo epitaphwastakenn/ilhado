@@ -106,7 +106,8 @@ namespace Ilhado
             for (int i = 0; i < nodes.Count; i++)
             {
                 ResourceNode node = nodes[i];
-                if (node != null && node.isDepleted) signature = signature * 31 + i + 1;
+                int state = node != null ? node.farState : 0;
+                if (state != 0) signature = signature * 31 + i * 3 + state;
             }
             return signature;
         }
@@ -118,9 +119,12 @@ namespace Ilhado
             for (int i = 0; i < chunk.instances.Count; i++)
             {
                 ResourceNode node = chunk.nodes[i];
-                if (node != null && node.isDepleted) continue;
-                active.Add(chunk.instances[i]);
-                vertexCount += chunk.instances[i].mesh.vertexCount;
+                int state = node != null ? node.farState : 0;
+                if (state == 1 || (state == 2 && node.burntFarMesh == null)) continue;
+                CombineInstance instance = chunk.instances[i];
+                if (state == 2) instance.mesh = node.burntFarMesh;
+                active.Add(instance);
+                vertexCount += instance.mesh.vertexCount;
             }
             var mesh = new Mesh { name = "FlorestaDistante" };
             mesh.indexFormat = vertexCount > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;

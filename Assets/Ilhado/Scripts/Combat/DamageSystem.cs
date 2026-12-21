@@ -265,7 +265,7 @@ namespace Ilhado
         public static void Explode(Vector3 center, float radius, float damage, float structureDamage, DamageInfo template, bool broadcast)
         {
             if (!Game.isServer || radius <= 0f) return;
-            if (broadcast && Game.projectiles != null) Game.projectiles.BroadcastExplosion(center, radius);
+            if (broadcast) FireSystem.ServerBlast(center, radius, structureDamage, template);
             Physics.SyncTransforms();
             bool nested = explodeDepth > 0;
             Collider[] buffer = nested ? new Collider[overlap.Length] : overlap;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class ResourceNode : MonoBehaviour
+    public partial class ResourceNode : MonoBehaviour
     {
         enum Motion : byte
         {
@@ -87,7 +87,7 @@ namespace Ilhado
                     HideNow();
                     return;
                 }
-                if (depleteVfx != null) Vfx.Spawn(depleteVfx, center, Quaternion.identity);
+                if (fallVfx != null) Vfx.Spawn(fallVfx, center, Quaternion.identity);
                 timer = 0f;
                 fallLanded = false;
                 if (kind == ResourceKind.Wood) MeasureFall();
@@ -197,7 +197,8 @@ namespace Ilhado
                     UpdateRegrow();
                     break;
             }
-            if (motion == Motion.None) enabled = false;
+            if (burnStage == BurnStage.Regrowing) UpdateRegrowth();
+            if (motion == Motion.None && burnStage != BurnStage.Regrowing) enabled = false;
         }
 
         void UpdateWobble()
@@ -226,7 +227,7 @@ namespace Ilhado
                 float reach = fallHeight > 0.5f ? fallHeight * 0.85f : 3.2f * baseScale.y;
                 Vector3 tip = basePosition + transform.up * reach;
                 Sfx.PlayAt(SfxId.BuildBreak, tip, 1f, Mathf.Clamp(0.75f - reach * 0.02f, 0.45f, 0.7f));
-                if (depleteVfx != null) Vfx.Spawn(depleteVfx, tip, Quaternion.identity, Mathf.Clamp(reach / 4.5f, 1f, 2.4f));
+                if (fallVfx != null) Vfx.Spawn(fallVfx, tip, Quaternion.identity, Mathf.Clamp(reach / 4.5f, 1f, 2.4f));
             }
             shoved = false;
             timer = 0f;
@@ -297,6 +298,7 @@ namespace Ilhado
             transform.SetPositionAndRotation(basePosition, baseRotation);
             transform.localScale = baseScale;
             motion = Motion.None;
+            if (restorePending) RestoreGreen();
         }
 
         void SetColliders(bool active)

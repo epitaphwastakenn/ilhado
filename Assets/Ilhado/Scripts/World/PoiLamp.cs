@@ -59,6 +59,7 @@ namespace Ilhado
             if (Game.dayNight != null) scale *= Mathf.Lerp(dayShare, 1f, Mathf.Max(Game.dayNight.nightBlend, Game.dayNight.caveDarkness));
             if (flicker > 0f) scale *= 1f - flicker * Mathf.PerlinNoise(Time.time * 8f + offset, offset);
             for (int i = 0; i < lights.Length; i++) lights[i].intensity = baseIntensities[i] * scale;
+            if (flame != null && lamp != null) FxLights.Submit(lamp.transform.position, lamp.range * 0.6f, lamp.color, lamp.intensity * 0.35f);
         }
 
         bool Near()

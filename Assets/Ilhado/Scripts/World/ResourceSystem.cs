@@ -15,6 +15,7 @@ namespace Ilhado
         }
 
         const double structureRetryDelay = 60.0;
+        const float charredYield = 0.6f;
 
         public NetworkList<int> depletedNodes = new NetworkList<int>();
         public GameObject plantedBushPrefab;
@@ -74,9 +75,10 @@ namespace Ilhado
             direction.y = 0f;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
             float power = GatherPower(tool, node.kind);
+            bool charred = FireSystem.Charred(nodeId);
             float current = health.TryGetValue(nodeId, out float stored) ? stored : Mathf.Max(1f, node.maxHealth);
-            current -= power * damagePerPower;
-            float exact = node.yieldPerHit * power / 3f * GatherMultiplier(player);
+            current -= power * damagePerPower * (charred ? 1.35f : 1f);
+            float exact = node.yieldPerHit * power / 3f * GatherMultiplier(player) * (charred ? charredYield : 1f);
             int amount = Mathf.FloorToInt(exact);
             if (Random.value < exact - amount) amount++;
             Give(player, node.yieldItemId, amount);
@@ -127,7 +129,7 @@ namespace Ilhado
         {
             if (!IsServer || player == null || !player.isAlive) return false;
             ResourceNode node = GetNode(nodeId);
-            if (node == null || node.kind != ResourceKind.Berry || IsDepleted(nodeId)) return false;
+            if (node == null || node.kind != ResourceKind.Berry || IsDepleted(nodeId) || FireSystem.Charred(nodeId)) return false;
             float reach = interactReach + 1f;
             if (FlatDistanceSquared(node.transform.position, player.transform.position) > reach * reach) return false;
             int amount = Mathf.Max(1, Mathf.RoundToInt(node.yieldPerHit * GatherMultiplier(player)));

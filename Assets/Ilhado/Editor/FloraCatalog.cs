@@ -207,6 +207,15 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(far.kit, meshFolder + "/" + name + " Longe.asset");
         }
 
+        Mesh BurntMesh(string name, System.Action<FloraSmith> model, bool far)
+        {
+            int salt = WorldNoise.StableHash(name);
+            FloraSmith smith = far ? new FloraSmith(salt) : new FloraSmith(true, salt);
+            smith.charred = true;
+            model(smith);
+            return BuildKit.SaveMesh(smith.kit, meshFolder + "/" + name + (far ? " Queimada Longe.asset" : " Queimada.asset"));
+        }
+
         static float CullFraction(float size, float distance) => assumedLodBias * size / (assumedViewSpan * distance);
 
         GameObject LodObject(string name, FloraSmith high, FloraSmith low, float nearDistance, float cullFraction)
@@ -245,7 +254,9 @@ namespace Ilhado.EditorTools
             GameObject root = LodObject(name, high, low, 80f + size * 1.5f, CullFraction(size, farHandover));
             AddStem(root, high);
             float vfxHeight = Mathf.Clamp(high.top * 0.42f, 1.2f, 6f);
-            AddNode(root, new NodeSpec { kind = ResourceKind.Wood, maxHealth = health, itemId = "madeira", yieldPerHit = 6, hitVfx = woodChips, depleteVfx = burst, vfxHeight = vfxHeight });
+            ResourceNode node = AddNode(root, new NodeSpec { kind = ResourceKind.Wood, maxHealth = health, itemId = "madeira", yieldPerHit = 6, hitVfx = woodChips, depleteVfx = burst, vfxHeight = vfxHeight });
+            node.burntMesh = BurntMesh(name, model, false);
+            node.burntFarMesh = BurntMesh(name, model, true);
             return new FloraPrefab { prefab = Save(root), info = high.info, far = FarMesh(name, model) };
         }
 
@@ -285,6 +296,7 @@ namespace Ilhado.EditorTools
         {
             var (high, low) = Model(name, model);
             GameObject root = LodObject(name, high, low, 45f, 0.02f);
+            Repaint(root, FireMaterials.floraWood);
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.direction = 0;
             capsule.radius = radius;
@@ -300,6 +312,7 @@ namespace Ilhado.EditorTools
         {
             var (high, low) = Model(name, model);
             GameObject root = LodObject(name, high, low, 35f, 0.02f);
+            Repaint(root, FireMaterials.floraWood);
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.direction = 1;
             capsule.radius = radius * 1.05f;
@@ -312,7 +325,7 @@ namespace Ilhado.EditorTools
         {
             var smith = new FloraSmith(high, WorldNoise.StableHash(name));
             model(smith);
-            GameObject root = SaveProp(name, smith.kit, shadows);
+            GameObject root = Repaint(SaveProp(name, smith.kit, shadows), FireMaterials.flora);
             return new FloraPrefab { prefab = Save(root), info = smith.info };
         }
 

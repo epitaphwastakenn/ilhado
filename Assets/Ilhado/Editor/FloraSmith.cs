@@ -66,6 +66,7 @@ namespace Ilhado.EditorTools
         public readonly MeshKit kit = new MeshKit();
         public readonly bool high;
         public readonly bool far;
+        public bool charred;
         public float trunk;
         public float crown;
         public float top;
@@ -129,9 +130,71 @@ namespace Ilhado.EditorTools
             if (normal.sqrMagnitude < 1e-12f) return;
             if (Vector3.Dot(normal, (a + b + c) / 3f - interior) < 0f) normal = -normal;
             float speckle = WorldNoise.Hash01(faceCount++, salt, 977);
-            kit.TriangleAround(a, b, c, interior, paint(normal.normalized, along, speckle));
+            kit.TriangleAround(a, b, c, interior, charred ? Coal(speckle) : paint(normal.normalized, along, speckle));
             float y = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
             if (y > top) top = y;
+        }
+
+        static Swatch Coal(float speckle) => speckle < 0.07f ? Swatch.RootDark : speckle < 0.3f ? Swatch.BasaltDark : speckle < 0.36f ? Swatch.Basalt : Swatch.Soot;
+
+        public void Twigs(Vector3 from, float size, int seed)
+        {
+            if (far) return;
+            var random = new System.Random(seed);
+            var style = new TubeStyle { sides = 3 };
+            int count = size > 1f ? 4 : 3;
+            float turn = (float)random.NextDouble() * Mathf.PI * 2f;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = turn + i * 2.39996f;
+                float lift = 0.25f + (float)random.NextDouble() * 0.75f;
+                float length = size * (0.5f + (float)random.NextDouble() * 0.55f);
+                var direction = new Vector3(Mathf.Cos(angle), lift, Mathf.Sin(angle)).normalized;
+                Vector3 end = from + direction * length;
+                float girth = Mathf.Clamp(size * 0.034f, 0.018f, 0.09f);
+                style.phase = angle;
+                Tube(new[] { from, from + direction * (length * 0.55f) + Vector3.down * (length * 0.05f), end }, new[] { girth, girth * 0.6f, 0.006f }, style);
+                Vector3 fork = Vector3.Lerp(from, end, 0.5f);
+                var side = new Vector3(Mathf.Cos(angle + 0.9f), lift + 0.3f, Mathf.Sin(angle + 0.9f)).normalized;
+                Tube(new[] { fork, fork + side * (length * 0.45f) }, new[] { girth * 0.5f, 0.005f }, style);
+            }
+        }
+
+        void BareTier(Vector3 center, float height, float radius, float phase, SkirtStyle style)
+        {
+            var bark = new TubeStyle { sides = 3 };
+            int count = far ? 3 : high ? 6 : 4;
+            int key = Mathf.RoundToInt(phase * 1000f);
+            for (int i = 0; i < count; i++)
+            {
+                float wobble = WorldNoise.Hash01(i, key, salt);
+                float angle = phase + i * Mathf.PI * 2f / count + (wobble - 0.5f) * 0.8f;
+                var heading = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                float reach = radius * (0.42f + 0.42f * wobble);
+                Vector3 start = center + Vector3.up * (height * (0.2f + 0.16f * wobble));
+                Vector3 end = start + heading * reach + Vector3.down * (style.droop * 0.7f + reach * 0.12f);
+                float girth = Mathf.Clamp(radius * 0.028f, 0.014f, 0.08f) * (far ? 2.2f : 1f);
+                bark.phase = angle;
+                Tube(new[] { start, Vector3.Lerp(start, end, 0.55f) + Vector3.up * (reach * 0.05f), end }, new[] { girth, girth * 0.65f, 0.006f }, bark);
+                if (!high) continue;
+                Vector3 knee = Vector3.Lerp(start, end, 0.5f);
+                var side = new Vector3(Mathf.Cos(angle + 0.7f), -0.15f, Mathf.Sin(angle + 0.7f));
+                Tube(new[] { knee, knee + side * (reach * 0.32f) }, new[] { girth * 0.5f, 0.005f }, bark);
+            }
+        }
+
+        void BareRib(Vector3 origin, float yaw, float pitch, float length, FrondStyle style)
+        {
+            if (WorldNoise.Hash01(Mathf.RoundToInt(yaw * 100f), salt, 41) < 0.38f) return;
+            var heading = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
+            var path = new Vector3[4];
+            for (int i = 0; i < path.Length; i++)
+            {
+                float t = i / 3f * 0.62f;
+                path[i] = origin + heading * (Mathf.Cos(pitch) * length * t) + Vector3.up * ((Mathf.Sin(pitch) * t - (style.droop + 0.7f) * t * t) * length);
+            }
+            float girth = far ? 0.12f : 0.045f;
+            Tube(path, new[] { girth, girth * 0.75f, girth * 0.5f, 0.008f }, new TubeStyle { sides = 3, phase = yaw });
         }
 
         public void Blade(Vector3 a, Vector3 b, Vector3 c, Swatch front, Swatch back)
@@ -213,6 +276,7 @@ namespace Ilhado.EditorTools
 
         public void Clump(Vector3 center, Quaternion rotation, Vector3 radii, ClumpStyle style, int seed)
         {
+            if (charred) return;
             int detail = high ? 1 : 0;
             IList<Vector3> points = far ? octahedronPoints : SpherePoints(detail);
             IList<int> faces = far ? octahedronFaces : SphereFaces(detail);
@@ -240,6 +304,11 @@ namespace Ilhado.EditorTools
 
         public void Skirt(Vector3 center, float height, float radius, float phase, SkirtStyle style)
         {
+            if (charred)
+            {
+                BareTier(center, height, radius, phase, style);
+                return;
+            }
             if (far)
             {
                 FarSkirt(center, height, radius, phase, style);
@@ -302,6 +371,11 @@ namespace Ilhado.EditorTools
 
         public void Frond(Vector3 origin, float yaw, float pitch, float length, FrondStyle style)
         {
+            if (charred)
+            {
+                BareRib(origin, yaw, pitch, length, style);
+                return;
+            }
             int segments = far ? Mathf.Min(2, Mathf.Max(1, style.segments)) : Mathf.Max(1, style.segments);
             var heading = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
             var side = new Vector3(heading.z, 0f, -heading.x);
@@ -332,6 +406,7 @@ namespace Ilhado.EditorTools
         public void Spikes(Vector3 center, float length, float radius, int count, int seed, FloraPaint paint)
         {
             if (far) return;
+            if (charred) count /= 3;
             var random = new System.Random(seed);
             var style = new TubeStyle { sides = 3, paint = paint };
             for (int i = 0; i < count; i++)

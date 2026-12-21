@@ -480,13 +480,10 @@ namespace Ilhado
             else GunAudio.Shot(GunVoice.Lmg, spec.origin, 0.8f, emitter, 1.2f);
         }
 
-        public void PlayExplosion(Vector3 position, float radius, bool large)
+        public void PlayExplosion(Vector3 position, float radius, bool large, bool heavy = false)
         {
             if (!CombatLibrary.canRender) return;
-            CombatLibrary lib = Library();
-            GameObject prefab = lib == null ? null : large ? lib.explosionLarge : lib.explosionSmall;
-            float scale = large ? Mathf.Max(0.45f, radius / 4f) : Mathf.Max(0.5f, radius * 0.9f);
-            if (prefab != null) Vfx.Spawn(prefab, position, Quaternion.identity, scale);
+            Explosions.Show(position, radius, large, heavy);
             float time = Time.time;
             if (large || time >= nextExplosionSound)
             {
