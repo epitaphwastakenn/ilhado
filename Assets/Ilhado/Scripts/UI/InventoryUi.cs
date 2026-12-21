@@ -15,6 +15,7 @@ namespace Ilhado
         public const float rowHeight = 76f;
 
         public static readonly Color coinColor = new Color(0.98f, 0.8f, 0.3f, 1f);
+        public static readonly Color cellColor = new Color(0.155f, 0.175f, 0.205f, 1f);
         public static readonly Color dangerColor = new Color(1f, 0.36f, 0.3f, 1f);
 
         static Sprite cachedFrame;

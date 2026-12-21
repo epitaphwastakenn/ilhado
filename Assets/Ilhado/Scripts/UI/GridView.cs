@@ -139,7 +139,7 @@ namespace Ilhado
             var topLeft = new Vector2(0f, 1f);
             while (cells.Count < count)
             {
-                Image cell = UiKit.Panel(cellLayer, "Casa", UiTheme.slot);
+                Image cell = UiKit.Panel(cellLayer, "Casa", InventoryUi.cellColor);
                 cell.rectTransform.anchorMin = topLeft;
                 cell.rectTransform.anchorMax = topLeft;
                 cell.rectTransform.pivot = topLeft;

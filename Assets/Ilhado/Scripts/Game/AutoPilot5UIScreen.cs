@@ -182,6 +182,10 @@ namespace Ilhado
             Dress(player);
             Scatter(player, "mochila_pequena", "escopeta_pump", "bandagem", "camiseta", "pedra", "chapeu_cowboy", "sniper_50", "agua");
             yield return new WaitForSeconds(0.8f);
+            float closedStart = Time.realtimeSinceStartup;
+            int closedFrames = Time.frameCount;
+            yield return new WaitForSeconds(3f);
+            pilot.Note($"quadros com o inventário fechado: {(Time.frameCount - closedFrames) / (Time.realtimeSinceStartup - closedStart):0} por segundo");
             Game.ui.OpenInventory();
             yield return new WaitForSeconds(0.6f);
             pilot.Shot("v2_vestido");
@@ -206,13 +210,16 @@ namespace Ilhado
         static IEnumerator RunHost(AutoPilot pilot, PlayerAgent player)
         {
             player.vitals.godMode = true;
-            while (Game.players.Count < 2) yield return new WaitForSeconds(0.5f);
             PlayerAgent guest = null;
-            foreach (PlayerAgent candidate in Game.players)
+            while (guest == null)
             {
-                if (candidate != player) guest = candidate;
+                foreach (PlayerAgent candidate in Game.players)
+                {
+                    if (candidate != player && candidate.IsSpawned && (candidate.transform.position - player.transform.position).sqrMagnitude < 25f) guest = candidate;
+                }
+                yield return new WaitForSeconds(0.5f);
             }
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(1.5f);
             guest.vitals.godMode = true;
             player.inventory.ServerClear();
             Dress(guest);
@@ -236,15 +243,25 @@ namespace Ilhado
 
         static IEnumerator RunClient(AutoPilot pilot, PlayerAgent player)
         {
+            yield return new WaitForSeconds(1.5f);
+            pilot.enabled = false;
+            GameInput.ClearSimulation();
+            PlayerAgent host = null;
+            foreach (PlayerAgent candidate in Game.players)
+            {
+                if (candidate.OwnerClientId == 0) host = candidate;
+            }
+            player.motor.Teleport(host.transform.position + Vector3.right * 1.5f + Vector3.up * 0.3f, 0f);
+            Physics.SyncTransforms();
             float limit = Time.time + 40f;
             while (Time.time < limit && WorldItem.all.Count < 5) yield return new WaitForSeconds(0.2f);
             yield return new WaitForSeconds(1f);
-            pilot.enabled = false;
-            GameInput.ClearSimulation();
             Game.ui.OpenInventory();
             yield return new WaitForSeconds(0.8f);
             GridView ground = GridOf(InventoryArea.Ground);
             Check(pilot, ground != null && ground.data.itemCount >= 5, $"cliente vê {(ground != null ? ground.data.itemCount : 0)} itens por perto");
+            foreach (WorldItem item in WorldItem.all) pilot.Note($"no chão: {item.stack.Value.definition.id} a {Vector3.Distance(item.transform.position, player.transform.position):0.0} m, tapado={GroundLoot.Blocked(player, item.transform.position)}, olho a {player.eyePosition.y - player.transform.position.y:0.0} m");
+            pilot.Note($"inventário aberto={Game.ui.inventory.isOpen} aba={Game.ui.inventory.selectedTab} achados={Game.ui.inventory.nearbyItems.count}");
             WorldItem rope = null;
             foreach (WorldItem item in WorldItem.all)
             {

@@ -645,12 +645,17 @@ namespace Ilhado
         string MissingText()
         {
             int count = 0;
+            int absent = 0;
             string list = "";
+            for (int i = 1; i < InventoryRules.pageOrder.Length; i++)
+            {
+                if (!pageData[(int)InventoryRules.pageOrder[i]].exists) absent++;
+            }
             for (int i = 1; i < InventoryRules.pageOrder.Length; i++)
             {
                 InventoryPage page = InventoryRules.pageOrder[i];
                 if (pageData[(int)page].exists) continue;
-                list += (count > 0 ? ", " : "") + InventoryText.PageName(page).ToLowerInvariant();
+                list += (count == 0 ? "" : count == absent - 1 ? " e " : ", ") + InventoryText.PageName(page).ToLowerInvariant();
                 count++;
             }
             if (count == 0) return "";
