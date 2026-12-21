@@ -181,6 +181,13 @@ namespace Ilhado
             frameYaw = 0f;
         }
 
+        public static PoiBuild Sketch(MeshKit target, Biome worldBiome)
+        {
+            var sketch = new PoiBuild { random = new System.Random(1), biome = worldBiome };
+            sketch.kit = target;
+            return sketch;
+        }
+
         public void Frame(Vector3 position, float angle)
         {
             frameOrigin = position;
