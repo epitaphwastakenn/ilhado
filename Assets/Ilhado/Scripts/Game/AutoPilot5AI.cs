@@ -473,11 +473,37 @@ namespace Ilhado
                     if (open) continue;
                     closed++;
                     pilot.Note($"SEM CAMINHO {label} pontos com malha={spots.Count}/{points} partidas={starts} parou em {(ends > 0 ? corners[ends - 1] - room.center : Vector3.zero):0.0}");
+                    if (closed <= 6) Explain(pilot, room, closed);
                 }
             }
             Expect(pilot, bare == 0 && closed == 0, $"comodos fechados por predio: {total}, sem malha={bare}, sem caminho desde a rua={closed}");
             pilot.Note(NavReport());
             Close(pilot);
+        }
+
+        static void Explain(AutoPilot pilot, PoiLootRoom room, int index)
+        {
+            float best = float.MaxValue;
+            PoiDoorway entry = default;
+            foreach (PoiDoorway doorway in Game.pois.doorways)
+            {
+                float gap = (doorway.position - room.center).sqrMagnitude;
+                if (doorway.interior || gap >= best) continue;
+                best = gap;
+                entry = doorway;
+            }
+            Vector3 outward = entry.rotation * Vector3.forward;
+            string text = $"porta {entry.position:0.0} largura={entry.width:0.00} altura={entry.height:0.00} saida={outward:0.00}:";
+            for (float along = -1.75f; along <= 1.76f; along += 0.25f)
+            {
+                Vector3 point = entry.position + outward * along;
+                float floor = Physics.Raycast(point + Vector3.up * 1.6f, Vector3.down, out RaycastHit hit, 6f, sightMask, QueryTriggerInteraction.Ignore) ? hit.point.y - entry.position.y : -9f;
+                bool mesh = Game.enemies.nav.Sample(point + Vector3.up * floor, 0.2f, 0, out _);
+                Collider[] solids = Physics.OverlapCapsule(point + Vector3.up * (floor + 0.8f), point + Vector3.up * (floor + 1.4f), 0.3f, sightMask, QueryTriggerInteraction.Ignore);
+                text += $" [{along:0.00} piso={floor:0.00} malha={(mesh ? 1 : 0)}{(solids.Length > 0 ? " " + solids[0].name + "/" + solids[0].transform.parent?.name : string.Empty)}]";
+            }
+            pilot.Note(text);
+            pilot.DroneShot("fechado" + index, entry.position + outward * 5f + Vector3.up * 2.2f + Vector3.Cross(Vector3.up, outward) * 2f, entry.position + Vector3.up * 0.8f, 55f, 300f);
         }
 
         static IEnumerator Raid(AutoPilot pilot, PlayerAgent player, PoiLootRoom room)

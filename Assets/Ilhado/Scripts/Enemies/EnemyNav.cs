@@ -500,10 +500,19 @@ namespace Ilhado
             return cells.TryGetValue(index, out Cell cell) && cell.ready[size];
         }
 
+        static bool Nearest(Vector3 position, float reach, NavMeshQueryFilter filter, out NavMeshHit hit)
+        {
+            for (float step = 0.6f; step < reach; step *= 2.1f)
+            {
+                if (NavMesh.SamplePosition(position, out hit, step, filter)) return true;
+            }
+            return NavMesh.SamplePosition(position, out hit, reach, filter);
+        }
+
         public bool Sample(Vector3 position, float reach, int size, out Vector3 point)
         {
             point = position;
-            if (!alive || !NavMesh.SamplePosition(position, out NavMeshHit hit, reach, bodies[size].filter)) return false;
+            if (!alive || !Nearest(position, reach, bodies[size].filter, out NavMeshHit hit)) return false;
             point = hit.position;
             return true;
         }
@@ -524,7 +533,7 @@ namespace Ilhado
             watch.Restart();
             NavMeshQueryFilter filter = bodies[size].filter;
             if (path == null) path = new NavMeshPath();
-            if (!NavMesh.SamplePosition(from, out NavMeshHit start, 1.6f, filter) || !NavMesh.SamplePosition(to, out NavMeshHit end, 2.6f, filter) && !NavMesh.SamplePosition(to, out end, 6f, filter)) return NavRoute.None;
+            if (!Nearest(from, 1.6f, filter, out NavMeshHit start) || !Nearest(to, 6f, filter, out NavMeshHit end)) return NavRoute.None;
             if (!NavMesh.CalculatePath(start.position, end.position, filter, path)) return NavRoute.None;
             count = path.GetCornersNonAlloc(corners);
             float spent = (float)watch.Elapsed.TotalMilliseconds;
