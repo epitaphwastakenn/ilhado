@@ -69,7 +69,7 @@ namespace Ilhado.EditorTools
                     {
                         int j = (i + 1) % 8;
                         var normal = Vector3.Cross(Vector3.up, ring[j] - ring[i]);
-                        var color = i == 7 ? blued : i == 0 || i == 6 ? steel : i == 1 || i == 5 ? nickel : i == 3 ? S.EyeWhite : S.MetalLight;
+                        var color = i == 7 ? blued : i == 0 || i == 6 ? steel : i == 1 || i == 5 ? nickel : i == 3 ? S.White : S.SnowShadow;
                         g.kit.QuadFacing(previous[i], previous[j], ring[j], ring[i], normal, color);
                     }
                 }
@@ -136,7 +136,7 @@ namespace Ilhado.EditorTools
             var g = Haft(false, false);
             g.Loft(blued, steel, 8, (-68, 359, 415, 19), (-61, 354, 421, 23), (-33, 350, 419, 21), (-20, 336, 424, 27), (21, 336, 424, 27), (39, 348, 418, 20), (67, 340, 420, 15), (94, 307, 435, 10));
             g.Shell(nickel, 3, (94, 307, 435, 10), (115, 306, 441, 6));
-            g.Shell(S.MetalLight, 1, (115, 306, 441, 6), (124, 317, 433, 3), (130, 347, 409, 1.3f), (132, 368, 388, .8f));
+            g.Shell(S.SnowShadow, 1, (115, 306, 441, 6), (124, 317, 433, 3), (130, 347, 409, 1.3f), (132, 368, 388, .8f));
             g.Inlay(steel, 27.5f, (-16, 353), (16, 353), (13, 410), (-13, 410));
             g.Pin(0, 381, 29, 8, blued);
             return g.Finish().kit;
@@ -181,7 +181,7 @@ namespace Ilhado.EditorTools
                 last = ring;
                 n++;
             }
-            for (int i = 0; i < 4; i++) Binding(g, 305 + 11 * i, 0, 24, 12, i == 1 ? S.PlankDark : sand, 5);
+            for (int i = 0; i < 2; i++) Binding(g, 308 + 16 * i, 0, 24, 17, i == 1 ? S.PlankDark : sand, 5);
             foreach (int s in new[] { -1, 1 })
             {
                 for (int i = -1; i <= 1; i += 2)
