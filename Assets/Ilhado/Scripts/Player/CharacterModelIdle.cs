@@ -59,6 +59,12 @@ namespace Ilhado
             return t < length ? Mathf.Sin(t / length * Mathf.PI) : 0f;
         }
 
+        static float Hold(float time, float period, float length, float edge)
+        {
+            float t = Mathf.Repeat(time, period);
+            return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / edge)) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((length - t) / edge));
+        }
+
         static float Look(float time, float seed, float range) => (Mathf.PerlinNoise(time * 0.35f + seed, seed * 3.1f) - 0.5f) * 2f * range;
 
         static IdlePose IdleFor(int style, float t)
@@ -194,18 +200,20 @@ namespace Ilhado
                     pose.toeLeft = -9f + 13f * Mathf.Max(0f, Wave(t, 1.05f));
                     break;
                 case 10:
-                    float puff = Wave(t, 1.7f);
-                    pose.hips = new Vector3(0f, -0.075f, -0.055f);
-                    pose.hipsTurn = new Vector3(17f + puff * 1.5f, 0f, 0f);
-                    pose.torsoTurn = new Vector3(17f + puff * 4f, 0f, 1.5f * Wave(t, 5.1f));
-                    pose.headTurn = new Vector3(-6f + puff * 5f + 16f * Pulse(t, 8f, 2.4f), Look(t, 7.1f, 10f), 3f);
-                    pose.right = new Vector3(0.205f, 0.79f, 0.185f);
-                    pose.left = new Vector3(-0.205f, 0.79f, 0.185f);
-                    pose.rightBend = new Vector3(1f, 0f, -0.6f);
-                    pose.leftBend = new Vector3(-1f, 0f, -0.6f);
+                    float puff = Wave(t, 1.9f);
+                    float wipe = Hold(t, 9f, 2.1f, 0.45f);
+                    float across = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1.65f, Mathf.Repeat(t, 9f)));
+                    pose.hips = new Vector3(0.02f, -0.04f + puff * 0.004f, -0.03f);
+                    pose.hipsTurn = new Vector3(5f, -4f, 3f);
+                    pose.torsoTurn = new Vector3(9f + puff * 3.2f, 5f, -4f);
+                    pose.headTurn = new Vector3(8f + puff * 3f - wipe * 7f, -5f + wipe * 9f, 5f + wipe * 3f);
+                    pose.right = Vector3.Lerp(new Vector3(0.262f, 0.735f, 0.12f), Vector3.Lerp(new Vector3(0.01f, 1.735f, 0.275f), new Vector3(0.215f, 1.715f, 0.205f), across), wipe);
+                    pose.left = new Vector3(-0.085f, 0.965f + puff * 0.003f, -0.212f);
+                    pose.rightBend = Vector3.Lerp(new Vector3(0.35f, -0.2f, -1f), new Vector3(1f, 0.25f, 0.3f), wipe);
+                    pose.leftBend = new Vector3(-1f, -0.1f, -0.65f);
                     pose.rightWeight = pose.leftWeight = 1f;
-                    pose.footRight = new Vector3(0.05f, 0f, 0.015f);
-                    pose.footLeft = new Vector3(-0.05f, 0f, 0.015f);
+                    pose.footRight = new Vector3(0.045f, 0f, 0.05f);
+                    pose.footLeft = new Vector3(-0.03f, 0f, -0.02f);
                     break;
                 case 11:
                     float twitch = 0.014f * Wave(t, 0.23f) * Pulse(t, 2.9f, 0.7f);
