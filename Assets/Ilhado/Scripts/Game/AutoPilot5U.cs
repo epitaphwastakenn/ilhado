@@ -116,6 +116,7 @@ namespace Ilhado
             SaveSystem save = Game.save;
             string folder = save.savesFolder;
             var newer = new WorldSave { worldName = "Teste Futuro U", saveFormat = SaveMigration.currentFormat + 1, gameVersion = "9.0.0", worldGeneration = 1 };
+            Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, "Teste Futuro U.json");
             string text = JsonUtility.ToJson(newer);
             File.WriteAllText(path, text);

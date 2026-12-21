@@ -111,10 +111,11 @@ namespace Ilhado
             result.from = previous != null ? previous.version : string.Empty;
             string problem = UpdateFiles.CheckTree(staging, null, null);
             if (problem != null) throw new InvalidDataException(problem);
-            if (!UpdateFiles.IsWritable(install, out string reason)) throw new UnauthorizedAccessException("sem permissão para gravar na pasta do jogo (" + reason + ")");
+            if (!UpdateFiles.IsWritable(install, out string reason)) throw new UnauthorizedAccessException("sem permissão para gravar na pasta do jogo", new IOException(reason));
             var pending = new List<ManifestFile>();
             foreach (ManifestFile file in next.files)
             {
+                UpdateFiles.DeleteFile(UpdateFiles.SafePath(install, file.path) + freshSuffix);
                 if (!UpdateFiles.Matches(UpdateFiles.SafePath(install, file.path), file)) pending.Add(file);
             }
             var obsolete = new List<ManifestFile>();
@@ -230,7 +231,7 @@ namespace Ilhado
                 }
                 catch (Exception exception)
                 {
-                    if (clock.ElapsedMilliseconds > unlockTimeoutMs) throw new IOException("o arquivo " + Path.GetFileName(path) + " está em uso ou protegido. Feche as outras janelas do Ilhado e tente de novo (" + exception.Message + ")");
+                    if (clock.ElapsedMilliseconds > unlockTimeoutMs) throw new IOException("o arquivo " + Path.GetFileName(path) + " está em uso por outro programa. Feche as outras janelas do Ilhado e tente de novo", exception);
                     Thread.Sleep(400);
                 }
             }

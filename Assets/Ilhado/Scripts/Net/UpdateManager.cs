@@ -108,7 +108,7 @@ namespace Ilhado
             while (!cleaning.IsCompleted) yield return null;
             if (last != null && last.to == info.version)
             {
-                Set(UpdateState.Failed, last.ok ? "A versão " + info.version + " foi instalada, mas o jogo continua na " + Application.version + "." : "Não deu para instalar a versão " + info.version + ": " + last.message + ". O jogo voltou para como estava.");
+                Set(UpdateState.Failed, last.ok ? "A versão " + info.version + " foi instalada, mas o jogo continua na " + Application.version + "." : "Não deu para instalar a versão " + info.version + ": " + last.message + ".\n\nO jogo continua como estava, na versão " + Application.version + ".");
                 yield break;
             }
             Begin();
@@ -245,6 +245,11 @@ namespace Ilhado
                 Set(UpdateState.Blocked, "Saiu a versão " + info.version + ", mas o Windows não deixa o jogo gravar na própria pasta:\n" + install + "\n\nMova a pasta do Ilhado para outro lugar (Documentos ou Área de Trabalho, por exemplo) e abra de novo, ou baixe a versão nova pela página.");
                 yield break;
             }
+            if (OtherWindowOpen(install))
+            {
+                failure = "Tem outra janela deste mesmo Ilhado aberta. Feche ela e tente de novo.";
+                yield break;
+            }
             long unpacked = info.unpacked > 0 ? info.unpacked : info.size * 3;
             long needed = info.size + unpacked * 2 + spareSpace;
             Directory.CreateDirectory(UpdateFiles.folder);
@@ -272,6 +277,27 @@ namespace Ilhado
             Set(UpdateState.Installing, "O jogo vai fechar e abrir de novo sozinho em alguns segundos.");
             yield return new WaitForSecondsRealtime(farewellSeconds);
             Launch(install, 1);
+        }
+
+        static bool OtherWindowOpen(string install)
+        {
+            string program = Path.Combine(install, UpdateFiles.executableName);
+            int own = Process.GetCurrentProcess().Id;
+            foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(UpdateFiles.executableName)))
+            {
+                using (process)
+                {
+                    try
+                    {
+                        if (process.Id != own && string.Equals(process.MainModule.FileName, program, StringComparison.OrdinalIgnoreCase)) return true;
+                    }
+                    catch (Exception exception)
+                    {
+                        Debug.Log("[Atualização] Processo " + process.Id + " não identificado: " + exception.Message);
+                    }
+                }
+            }
+            return false;
         }
 
         void Unpack(string zip, UpdateInfo expected, CancellationToken token)
