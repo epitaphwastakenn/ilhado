@@ -241,6 +241,15 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static void NoteGround(AutoPilot pilot, PlayerAgent player)
+        {
+            foreach (WorldItem item in WorldItem.all)
+            {
+                Vector3 offset = item.transform.position - player.transform.position;
+                pilot.Note($"no chão: {item.stack.Value.definition.id} em {offset}, a {offset.magnitude:0.0} m, tapado={GroundLoot.Blocked(player, item.transform.position)}, aberto={Game.ui.inventory.isOpen}, achados={Game.ui.inventory.nearbyItems.count}, itens na tela={GridOf(InventoryArea.Ground)?.data.itemCount}");
+            }
+        }
+
         static IEnumerator RunClient(AutoPilot pilot, PlayerAgent player)
         {
             yield return new WaitForSeconds(1.5f);
@@ -260,7 +269,7 @@ namespace Ilhado
             yield return new WaitForSeconds(0.8f);
             GridView ground = GridOf(InventoryArea.Ground);
             Check(pilot, ground != null && ground.data.itemCount >= 5, $"cliente vê {(ground != null ? ground.data.itemCount : 0)} itens por perto");
-            foreach (WorldItem item in WorldItem.all) pilot.Note($"no chão: {item.stack.Value.definition.id} a {Vector3.Distance(item.transform.position, player.transform.position):0.0} m, tapado={GroundLoot.Blocked(player, item.transform.position)}, olho a {player.eyePosition.y - player.transform.position.y:0.0} m");
+            NoteGround(pilot, player);
             pilot.Note($"inventário aberto={Game.ui.inventory.isOpen} aba={Game.ui.inventory.selectedTab} achados={Game.ui.inventory.nearbyItems.count}");
             WorldItem rope = null;
             foreach (WorldItem item in WorldItem.all)
@@ -278,8 +287,9 @@ namespace Ilhado
             bool sent = small != null && Game.ui.inventory.RequestMove(small.location, InventoryRef.AtEquip(EquipSlot.Backpack), false, 1);
             yield return new WaitForSeconds(1.2f);
             Check(pilot, sent && model.Equipped(EquipSlot.Backpack).item == Id("mochila_pequena"), $"cliente trocou a mochila: {before} para {Shape(player)}");
-            ItemView large = Item("mochila_viagem", InventoryArea.Ground);
-            Check(pilot, large != null, "a mochila grande apareceu em Por perto para o cliente");
+            ItemView large = Item("mochila_viagem", InventoryArea.Page);
+            if (large == null) NoteGround(pilot, player);
+            Check(pilot, large != null && large.location.page == InventoryPage.Backpack, "a mochila grande, vazia, entrou na pequena e aparece nos bolsos do cliente");
             sent = large != null && Game.ui.inventory.RequestMove(large.location, InventoryRef.AtEquip(EquipSlot.Backpack), false, 1);
             yield return new WaitForSeconds(1.2f);
             Check(pilot, sent && model.Equipped(EquipSlot.Backpack).item == Id("mochila_viagem") && model.Count(Id("mochila_pequena")) == 1, $"cliente vestiu a grande de volta: {Shape(player)}");

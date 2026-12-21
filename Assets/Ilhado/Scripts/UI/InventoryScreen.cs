@@ -292,9 +292,16 @@ namespace Ilhado
             if (inventoryBody.gameObject.activeSelf == selectedCrafting) inventoryBody.gameObject.SetActive(!selectedCrafting);
             if (craftingBody.gameObject.activeSelf != selectedCrafting) craftingBody.gameObject.SetActive(selectedCrafting);
             if (footerHint.enabled == selectedCrafting) footerHint.enabled = !selectedCrafting;
+            LowerNotices(!selectedCrafting);
+            HideNotice();
             if (selectedCrafting) craftingScreen.Show(station);
             else craftingScreen.Hide();
             Refresh();
+        }
+
+        void LowerNotices(bool value)
+        {
+            if (root.hud != null && root.hud.notifications != null) root.hud.notifications.lowered = value;
         }
 
         public void DetachContainer()
@@ -319,8 +326,6 @@ namespace Ilhado
         {
             footerHint.text = "<b>Arrastar</b> move  ·  <b>" + GameInput.KeyLabel(GameButton.Reload) + "</b> gira  ·  <b>Shift+clique</b> pega, guarda ou equipa  ·  <b>Ctrl+clique</b> larga no chão  ·  <b>Alt+arrastar</b> divide  ·  <b>Duplo clique</b> usa  ·  <b>Botão direito</b> opções  ·  <b>1 a 9</b> põe na tecla";
             eventCamera = InventoryUi.EventCamera(this);
-            feedbackUntil = 0f;
-            noticeBack.gameObject.SetActive(false);
             nearby.Clear();
             Fit();
             tabs.Refresh();
@@ -338,6 +343,7 @@ namespace Ilhado
             hovered = null;
             pending = false;
             craftingScreen.Hide();
+            LowerNotices(false);
             Detach(true);
             station = null;
             tab = ScreenTab.Inventory;
@@ -1189,9 +1195,20 @@ namespace Ilhado
             if (error) Sfx.Play(SfxId.UiError, 0.45f);
         }
 
+        void HideNotice()
+        {
+            feedbackUntil = 0f;
+            noticeBack.gameObject.SetActive(false);
+        }
+
         public void ShowNotice(string text, Color color)
         {
             if (feedbackLabel == null) return;
+            if (tab == ScreenTab.Crafting && isOpen)
+            {
+                craftingScreen.ShowNotice(text, color);
+                return;
+            }
             feedbackLabel.text = text;
             feedbackLabel.color = color;
             noticeBack.gameObject.SetActive(true);

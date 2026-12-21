@@ -28,7 +28,11 @@ namespace Ilhado
             Game.ui.OpenInventory();
             yield return new WaitForSeconds(0.5f);
             Check(pilot, screen.selectedTab == ScreenTab.Inventory && !crafting.isShown, "Tab abre no inventário, fabricação escondida");
+            float clicked = Time.realtimeSinceStartup;
             Press("Fabricação");
+            float built = Time.realtimeSinceStartup;
+            yield return null;
+            pilot.Note($"primeira ida para Fabricação: clique {(built - clicked) * 1000f:0.0} ms, quadro inteiro {(Time.realtimeSinceStartup - clicked) * 1000f:0.0} ms");
             crafting.ClearFilters();
             yield return new WaitForSeconds(0.3f);
             Check(pilot, crafting.isShown && Shown("bandagem", out CraftingRow row) && row.craftable == 4, "aba Fabricação: 9 panos dão 4 bandagens");
@@ -39,6 +43,15 @@ namespace Ilhado
             crafting.details.craft.onClick.Invoke();
             yield return new WaitForSeconds(0.4f);
             Check(pilot, Count(player, "bandagem") == 1 && Count(player, "pano") == 7 && row.craftable == 3, $"fabricou na aba: {Count(player, "bandagem")} bandagem, {Count(player, "pano")} panos, ainda dá para {row.craftable}");
+            int far = -1;
+            for (int i = 0; i < Game.data.crafting.count; i++)
+            {
+                if (Game.data.crafting.Get(i).id == "picareta") far = i;
+            }
+            InventoryBridge.Craft(far, 1);
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, Notice().StartsWith("Chegue perto"), $"recusa do servidor aparece embaixo do botão: \"{Notice()}\"");
+            pilot.Shot("b3_recusa");
             Press("Inventário");
             yield return new WaitForSeconds(0.4f);
             Check(pilot, !crafting.isShown && screen.selectedTab == ScreenTab.Inventory && Item("bandagem", InventoryArea.Page) != null, "voltando, a bandagem está desenhada nos bolsos");
@@ -79,7 +92,7 @@ namespace Ilhado
             }
             Game.ui.CloseAll();
             yield return new WaitForSeconds(0.3f);
-            Check(pilot, !crafting.isShown && !Game.ui.hud.notifications.raised, "fechar esconde tudo");
+            Check(pilot, !crafting.isShown && !Game.ui.hud.notifications.raised && !Game.ui.hud.notifications.lowered, "fechar esconde tudo e os avisos voltam ao lugar");
             Summary(pilot, "uiBoth");
             pilot.Leave();
         }
