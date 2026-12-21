@@ -10,6 +10,7 @@ namespace Ilhado
         public float lifetimeMinutes = 20f;
         public int maxRows = 40;
         public string ownerName;
+        public Transform visual;
 
         double spawnTime;
         float checkTimer = 1f;
@@ -64,6 +65,7 @@ namespace Ilhado
             base.OnNetworkSpawn();
             if (IsServer) spawnTime = Time.timeAsDouble;
             if (!active.Contains(this)) active.Add(this);
+            if (visual != null && CombatLibrary.canRender) WaterDrift.Attach(gameObject, visual, true);
         }
 
         public override void OnNetworkDespawn()

@@ -12,13 +12,24 @@ namespace Ilhado
         Vector3 DeepSpot(float depth, int order)
         {
             Shore shore = FindShore(order, false);
-            for (float d = 5f; d < 190f; d += 2f)
+            Vector3 best = shore.edge + shore.seaward * 40f;
+            float score = float.MaxValue;
+            float limit = Game.terrain.boundaryRadius - 24f;
+            for (int k = 0; k < 180; k++)
             {
-                Vector3 point = shore.edge + shore.seaward * d;
-                if (point.magnitude > Game.terrain.boundaryRadius - 6f) break;
-                if (Ground(point) < Game.terrain.seaLevel - depth) return new Vector3(point.x, Game.terrain.seaLevel, point.z);
+                Vector3 outward = Quaternion.Euler(0f, k * 2f, 0f) * Vector3.forward;
+                for (float reach = limit; reach > 300f; reach -= 4f)
+                {
+                    Vector3 point = outward * reach;
+                    float below = Game.terrain.seaLevel - Ground(point);
+                    if (below < 0.5f) break;
+                    float miss = Mathf.Abs(below - depth) * 30f + Vector3.Distance(point, shore.edge) * 0.1f;
+                    if (miss >= score) continue;
+                    score = miss;
+                    best = new Vector3(point.x, Game.terrain.seaLevel, point.z);
+                }
             }
-            return shore.edge + shore.seaward * 40f;
+            return best;
         }
 
         IEnumerator Drop(Vector3 point, float height, float yaw)
@@ -69,6 +80,7 @@ namespace Ilhado
             yield return ItemTest(deep);
             yield return BulletTest(deep);
             yield return BeachExit(yaw);
+            yield return FollowTest();
         }
 
         IEnumerator MoveTest(float yaw)
@@ -165,7 +177,7 @@ namespace Ilhado
             yield return new WaitForSeconds(0.3f);
             int above = player.weapon.ammoInMagazine;
             Check("arma de fogo nao dispara submersa", before > 0 && under == before && above < before, $"pente {before} -> submerso {under} -> na superficie {above} ({player.weapon.heldItem?.id})");
-            player.inventory.RequestSelectRpc(0);
+            GameInput.SimulatePress(GameButton.Hotbar9);
             yield return new WaitForSeconds(0.4f);
         }
 
@@ -221,8 +233,8 @@ namespace Ilhado
                 Vector3 at = pass == 0 ? new Vector3(deep.x, 40f, deep.z) : new Vector3(deep.x, -3.4f, deep.z);
                 Enemy target = Game.enemies.ServerSpawn("mumia", at, 1f);
                 if (target == null) yield break;
-                target.moveSpeed = target.aggroRange = 0f;
-                yield return null;
+                target.enabled = false;
+                if (pass == 1) target.transform.position = at;
                 Vector3 center = target.transform.position + Vector3.up * target.height * 0.5f;
                 float health = target.health.Value;
                 var spec = new ProjectileSpec { origin = center + Vector3.up * (pass == 0 ? 4f : 5.5f), velocity = Vector3.down * 300f, range = 100f, damage = 40f, headshotMultiplier = 1f, structureMultiplier = 1f, ownerClientId = player.OwnerClientId, attackerKind = AttackerKind.Player, weaponItem = Game.items.IndexOf(rifle), hitscan = true };

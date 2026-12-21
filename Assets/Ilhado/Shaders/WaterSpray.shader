@@ -24,6 +24,7 @@ Shader "Ilhado/WaterSpray"
             #pragma target 4.5
             #pragma vertex SprayVertex
             #pragma fragment SprayFragment
+            #pragma multi_compile_vertex _ _MAIN_LIGHT_SHADOWS_CASCADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "WaterUnity.hlsl"
 
@@ -46,6 +47,7 @@ Shader "Ilhado/WaterSpray"
                 float4 color : COLOR;
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
+                float3 light : TEXCOORD2;
             };
 
             Varyings SprayVertex(Attributes input)
@@ -55,13 +57,14 @@ Shader "Ilhado/WaterSpray"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.color = input.color * _Tint;
                 output.uv = input.uv * 2.0 - 1.0;
+                output.light = _SeaAmbient.rgb * 1.05 + _SeaSun.rgb * (0.62 * EnvShadow(output.positionWS));
                 return output;
             }
 
             float4 SprayFragment(Varyings input) : SV_Target
             {
                 float reach = length(input.uv);
-                float3 light = _SeaAmbient.rgb * 1.05 + _SeaSun.rgb * 0.62;
+                float3 light = input.light;
                 float depth = SEA_LEVEL - input.positionWS.y;
                 float3 color = input.color.rgb * light;
                 float alpha = input.color.a;

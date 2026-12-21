@@ -168,7 +168,7 @@ namespace Ilhado
             Simulate(dt, control);
             UpdateLean(dt, control);
             transform.rotation = Quaternion.Euler(0f, localYaw, 0f);
-            float targetEye = !alive ? deadEyeHeight : diving ? diveEyeHeight : localSwimming ? swimFloatDepth + 0.15f : EyeHeightOf(stance);
+            float targetEye = !alive ? deadEyeHeight : diving ? diveEyeHeight : localSwimming ? swimFloatDepth + floatEyeHeight : EyeHeightOf(stance);
             float eyeBefore = currentEyeHeight;
             currentEyeHeight = Mathf.Lerp(currentEyeHeight, Mathf.Min(targetEye, currentHeight - 0.12f), 1f - Mathf.Exp(-eyeSharpness * dt));
             HoldEye(eyeBefore);
@@ -417,7 +417,7 @@ namespace Ilhado
                     jumpBufferTimer = 0f;
                     coyoteTimer = 0f;
                     jumped = true;
-                    if (stance == PlayerStance.Sliding)
+                    if (stance == PlayerStance.Sliding || slidRecently)
                     {
                         horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, slideJumpCap * SlideScale());
                         EndSlide();

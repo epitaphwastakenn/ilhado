@@ -12,6 +12,7 @@ namespace Ilhado
         Transform visual;
         Quaternion baseRotation;
         bool floating;
+        bool waiting;
         float fallen;
         float drop;
         float phase;
@@ -19,16 +20,23 @@ namespace Ilhado
         public static void Attach(GameObject target, Transform visual, bool floats)
         {
             TerrainGenerator terrain = Game.terrain;
-            if (visual == null || terrain == null || !WaterRules.Deep(target.transform.position, 0.35f)) return;
-            float below = terrain.seaLevel - target.transform.position.y;
-            if (floats ? below < -0.1f || below > 0.3f : below < 0.5f) return;
+            if (visual == null || terrain == null) return;
+            if (terrain.isGenerated && !Wet(target.transform.position, floats)) return;
             var drift = target.GetComponent<WaterDrift>();
             if (drift == null) drift = target.AddComponent<WaterDrift>();
             drift.visual = visual;
             drift.baseRotation = visual.localRotation;
             drift.floating = floats;
-            drift.drop = floats ? 0f : below;
+            drift.waiting = !terrain.isGenerated;
+            drift.drop = floats ? 0f : terrain.seaLevel - target.transform.position.y;
             drift.phase = Mathf.Repeat(target.transform.position.x * 1.7f + target.transform.position.z * 2.3f, 6.28f);
+        }
+
+        static bool Wet(Vector3 position, bool floats)
+        {
+            if (!WaterRules.Deep(position, 0.35f)) return false;
+            float below = Game.terrain.seaLevel - position.y;
+            return floats ? below > -0.1f && below < 0.3f : below > 0.5f;
         }
 
         void LateUpdate()
@@ -39,6 +47,14 @@ namespace Ilhado
                 return;
             }
             Vector3 position = transform.position;
+            if (waiting)
+            {
+                if (Game.terrain == null || !Game.terrain.isGenerated) return;
+                waiting = false;
+                fallen = drop;
+                if (!Wet(position, floating)) Destroy(this);
+                return;
+            }
             PlayerAgent local = Game.localPlayer;
             if (local != null && (local.transform.position - position).sqrMagnitude > viewReach * viewReach) return;
             float time = Time.time;

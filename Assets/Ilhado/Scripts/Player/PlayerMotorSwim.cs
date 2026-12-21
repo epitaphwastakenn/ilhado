@@ -19,17 +19,20 @@ namespace Ilhado
         public float plungeDrag = 0.85f;
         public float strokeLength = 2.3f;
         public float surfaceEyeDepth = 0.1f;
+        public float floatEyeHeight = 0.15f;
 
         public bool isDiving => simulating ? diving : (moveFlags.Value & flagDiving) != 0;
         public float strokePhase { get; private set; }
         public float swimEffort { get; private set; }
         public float eyeDepth { get; private set; }
+        public float swimLift => isSwimming ? Mathf.Max(0f, eyeHeight - currentEyeHeight) * 0.35f : 0f;
 
         public event System.Action<float> plunged;
         public event System.Action surfaced;
 
         bool diving;
         bool diveIntent;
+        bool plunging;
         float emergeUntil;
         Vector3 swimVelocity;
         bool wasWet;
@@ -78,7 +81,8 @@ namespace Ilhado
             swimVelocity = new Vector3(horizontalVelocity.x, verticalVelocity, horizontalVelocity.z);
             diveIntent = false;
             launched = false;
-            if (impact > 3f) plunged?.Invoke(impact);
+            plunging = impact > 3f;
+            if (plunging) plunged?.Invoke(impact);
         }
 
         void LeaveWater()
@@ -103,8 +107,9 @@ namespace Ilhado
                 surfaced?.Invoke();
                 return;
             }
+            if (verticalVelocity > -0.8f) plunging = false;
             if (eyeDepth < surfaceEyeDepth || Time.time < emergeUntil && !diveIntent) return;
-            if (diveIntent || verticalVelocity < -1.2f) diving = true;
+            if (diveIntent || plunging) diving = true;
         }
 
         void SwimStep(float dt, Vector2 input, Vector3 wishDirection, float wishSpeed, bool sprinting, bool control)
@@ -138,7 +143,7 @@ namespace Ilhado
             else
             {
                 target = wishDirection * (wishSpeed * pull);
-                float bob = WaterHeight(transform.position) - swimFloatDepth - transform.position.y;
+                float bob = eyeDepth + floatEyeHeight;
                 target.y = Mathf.Clamp(bob * 5f, -3f, 2.8f);
             }
             float rate = target.sqrMagnitude > swimVelocity.sqrMagnitude ? diveAcceleration : diveDeceleration;

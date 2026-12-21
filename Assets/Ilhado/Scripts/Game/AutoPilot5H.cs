@@ -41,7 +41,7 @@ namespace Ilhado
     [DefaultExecutionOrder(-60)]
     public partial class WaterRunner : MonoBehaviour
     {
-        public static readonly string[] flags = { "h5Water", "h5Dive", "h5DiveShots", "h5Slide", "h5Swim", "h5Perf" };
+        public static readonly string[] flags = { "h5Water", "h5Dive", "h5DiveShots", "h5Slide", "h5Swim", "h5Perf", "h5Sync", "h5Life" };
 
         struct Shore
         {
@@ -118,6 +118,8 @@ namespace Ilhado
                 case "h5Slide": yield return SlideTest(); break;
                 case "h5Swim": yield return SwimShots(); break;
                 case "h5Perf": yield return PerfTest(); break;
+                case "h5Sync": yield return player.IsServer ? SyncHost() : SyncClient(); break;
+                case "h5Life": yield return LifeShots(); break;
             }
             Still();
             driving = false;

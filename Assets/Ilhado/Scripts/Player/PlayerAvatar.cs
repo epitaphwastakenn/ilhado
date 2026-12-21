@@ -222,7 +222,7 @@ namespace Ilhado
             Vector3 velocity = motor.velocity;
             velocity.y = 0f;
             if (velocity.sqrMagnitude < 4f) return;
-            GameObject dust = Vfx.Spawn(slideDust, transform.position + velocity.normalized * 0.45f + Vector3.up * 0.06f, Quaternion.LookRotation(-velocity), Mathf.Clamp(velocity.magnitude / 8f, 0.6f, 1.5f));
+            GameObject dust = Vfx.Spawn(slideDust, transform.position + velocity.normalized * 0.95f + Vector3.up * 0.05f, Quaternion.LookRotation(-velocity), Mathf.Clamp(velocity.magnitude / 9f, 0.6f, 1.4f));
             TintDust(dust);
         }
 

@@ -267,6 +267,12 @@ namespace Ilhado
                 to = new Vector3(0f, 0.4f, 0.24f);
                 radius = 0.21f;
             }
+            else if (isDiving)
+            {
+                from = new Vector3(0f, Mathf.Lerp(0.05f, 0.46f, swimEffort), Mathf.Lerp(-0.7f, -1.15f, swimEffort));
+                to = new Vector3(0f, 0.6f, 0.1f);
+                radius = 0.24f;
+            }
             else if (sliding)
             {
                 from = new Vector3(0f, 0.2f, 0.62f);

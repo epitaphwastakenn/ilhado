@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -12,13 +13,15 @@ namespace Ilhado
         const float surfReach = 60f;
 
         public AudioLowPassFilter filter;
-        public VolumeProfile profile;
+        public GameObject template;
         public float shallowCutoff = 950f;
         public float deepCutoff = 420f;
         public float loopVolume = 0.5f;
 
         Volume volume;
         AudioSource loop;
+        AudioClip hum;
+        Task<float[]> brewing;
         ParticleSystem motes;
         float muffle;
         float lastSurf = 1f;
@@ -42,12 +45,14 @@ namespace Ilhado
         {
             if (volume != null) Destroy(volume.gameObject);
             if (motes != null) Destroy(motes.gameObject);
+            if (hum != null) Destroy(hum);
         }
 
         void LateUpdate()
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || !WaterSurface.isReady) return;
             float dt = Time.deltaTime;
+            if (brewing == null) brewing = Task.Run(() => SfxWater.DeepLoop(SfxSynth.sampleRate, loopSeconds));
             Vector3 eye = transform.position;
             depth = WaterSurface.HeightAt(eye) - eye.y;
             isUnder = depth > 0f && WaterRules.Deep(eye, 0f);
@@ -65,9 +70,8 @@ namespace Ilhado
                 if (filter.enabled != wanted) filter.enabled = wanted;
                 if (wanted) filter.cutoffFrequency = openCutoff * Mathf.Pow(Mathf.Lerp(shallowCutoff, deepCutoff, deep) / openCutoff, muffle);
             }
-            if (volume == null && muffle > 0f) CreateVolume();
+            if (volume == null && muffle > 0f && template != null && brewing != null && brewing.IsCompleted) CreateView();
             if (volume != null) volume.weight = muffle;
-            if (loop == null && muffle > 0f) CreateLoop();
             if (loop != null)
             {
                 loop.volume = muffle * loopVolume * Mathf.Lerp(0.55f, 1f, deep) * Mathf.Max(0.15f, GameSettings.ambienceVolume);
@@ -90,30 +94,16 @@ namespace Ilhado
             else if (!isUnder && motes.isPlaying) motes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
-        void CreateVolume()
+        void CreateView()
         {
-            if (profile == null) return;
-            var holder = new GameObject("VolumeSubmerso");
-            volume = holder.AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.priority = 8f;
-            volume.weight = 0f;
-            volume.sharedProfile = profile;
-        }
-
-        void CreateLoop()
-        {
-            float[] samples = SfxWater.DeepLoop(SfxSynth.sampleRate, loopSeconds);
-            AudioClip clip = AudioClip.Create("FundoDoMar", samples.Length, 1, SfxSynth.sampleRate, false);
-            clip.SetData(samples, 0);
-            loop = gameObject.AddComponent<AudioSource>();
-            loop.clip = clip;
-            loop.loop = true;
-            loop.playOnAwake = false;
-            loop.spatialBlend = 0f;
-            loop.bypassListenerEffects = true;
-            loop.priority = 24;
-            loop.volume = 0f;
+            GameObject clone = Instantiate(template);
+            clone.name = template.name;
+            volume = clone.GetComponent<Volume>();
+            loop = clone.GetComponent<AudioSource>();
+            float[] samples = brewing.Result;
+            hum = AudioClip.Create("FundoDoMar", samples.Length, 1, SfxSynth.sampleRate, false);
+            hum.SetData(samples, 0);
+            loop.clip = hum;
         }
 
         void Surf(Vector3 eye, float dt)

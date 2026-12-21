@@ -219,7 +219,7 @@ namespace Ilhado
                     collisionFraction = target < collisionFraction ? target : Mathf.MoveTowards(collisionFraction, target, collisionReturnSpeed * dt / Mathf.Max(0.5f, fullDistance));
                     position = ThirdPersonPosition(pivot, view, collisionFraction);
                     rotation = view;
-                    hideBody = collisionFraction * fullDistance < minimumThirdPersonDistance;
+                    hideBody = collisionFraction * fullDistance < minimumThirdPersonDistance + (agent.motor.isDiving ? 0.6f : 0f);
                     showViewModel = false;
                 }
                 else
@@ -324,7 +324,7 @@ namespace Ilhado
 
         Vector3 EyePosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f)) + (agent != null && agent.motor != null ? agent.motor.eyeOffset : Vector3.zero);
 
-        Vector3 PivotPosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift : 0f));
+        Vector3 PivotPosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift + agent.motor.swimLift : 0f));
 
         float DipHeight() => dipOffset - (agent != null && agent.motor != null ? agent.motor.limpWave * limpDip : 0f);
 

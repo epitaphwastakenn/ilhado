@@ -88,11 +88,12 @@ namespace Ilhado
             if (beat && motor.swimEffort > 0.25f)
             {
                 Vector3 ahead = Quaternion.Euler(0f, motor.yaw, 0f) * Vector3.forward;
-                WaterFx.Splash(at + ahead * 0.35f, 0.1f + motor.swimEffort * 0.12f);
+                if (OwnEyes()) WaterRings.Add(at + ahead * 1.5f, 0.42f);
+                else WaterFx.Splash(at + ahead * 0.35f, 0.1f + motor.swimEffort * 0.12f);
                 Sound(SfxId.SwimStroke, position, 0.35f + motor.swimEffort * 0.35f, 1f);
                 return;
             }
-            if (idle) WaterRings.Add(at, 0.4f);
+            if (idle) WaterRings.Add(at, OwnEyes() ? 0.22f : 0.4f);
         }
 
         void Dive(PlayerMotor motor, Vector3 position, float surface, float dt)
@@ -124,10 +125,12 @@ namespace Ilhado
             if (speed > 3.5f && surface - position.y > 0.15f) WaterFx.Splash(at, 0.12f + strength * 0.25f);
         }
 
+        bool OwnEyes() => agent.IsOwner && agent.cameraRig != null && !agent.cameraRig.isThirdPerson;
+
         Vector3 MouthPoint(PlayerMotor motor)
         {
             Vector3 forward = Quaternion.Euler(motor.pitch, motor.yaw, 0f) * Vector3.forward;
-            bool firstPerson = agent.IsOwner && agent.cameraRig != null && !agent.cameraRig.isThirdPerson;
+            bool firstPerson = OwnEyes();
             return agent.eyePosition + forward * (firstPerson ? 0.34f : 0.18f) + Vector3.down * (firstPerson ? 0.24f : 0.1f);
         }
 

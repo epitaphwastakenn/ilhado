@@ -29,6 +29,7 @@ namespace Ilhado.EditorTools
             Material murkMaterial = BuildKit.SaveAsset(NewMaterial("Ilhado/WaterMurk", "Submerso"), murkMaterialPath);
             system.murk = Plain(murk, SaveRaw(ScreenMesh(), WorldPropBuilder.meshFolder + "/Submerso.asset"), murkMaterial);
             WaterVfx.Configure(root);
+            SeaLifeBuilder.Configure(root);
             BuildKit.SavePrefab(root, WorldPropBuilder.waterPrefabPath);
         }
 

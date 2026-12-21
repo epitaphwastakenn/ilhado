@@ -19,13 +19,56 @@ namespace Ilhado.EditorTools
         {
             BuildKit.EnsureFolder(folder);
             Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);
-            Material haze = BuildKit.Load<Material>(AssetPaths.hazeMaterial);
             GameObject root = BuildKit.NewObject("PoeiraDeslize");
-            Cloud(root, haze, 5, 0.7f, 1.7f, 0.42f, -0.08f, Swatch.Concrete, Swatch.SandstoneDark);
+            Puff(root, WaterVfx.SprayMaterial("PoeiraSolta", 2f), 5, new Vector2(0.45f, 1f), new Vector2(0.7f, 2f), new Vector2(0.5f, 1.05f), 0.62f);
             GameObject bits = BuildKit.NewObject("Torroes", root.transform);
-            Cloud(bits, particle, 7, 0.5f, 3.6f, 0.07f, 1.3f, Swatch.Dirt, Swatch.SandstoneDark);
-            root.AddComponent<VfxPlayer>().lifetime = 0.95f;
+            Cloud(bits, particle, 9, 0.55f, 4.2f, 0.06f, 1.5f, Swatch.Dirt, Swatch.SandstoneDark);
+            root.AddComponent<VfxPlayer>().lifetime = 1.1f;
             return BuildKit.SavePrefab(root, folder + "/PoeiraDeslize.prefab");
+        }
+
+        static void Puff(GameObject host, Material material, int count, Vector2 lifetime, Vector2 speed, Vector2 size, float alpha)
+        {
+            var system = host.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = system.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = lifetime.y;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime.x, lifetime.y);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed.x, speed.y);
+            main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.gravityModifier = -0.04f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            main.maxParticles = count * 2;
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 42f;
+            shape.radius = 0.16f;
+            shape.rotation = new Vector3(-24f, 0f, 0f);
+            ParticleSystem.LimitVelocityOverLifetimeModule drag = system.limitVelocityOverLifetime;
+            drag.enabled = true;
+            drag.limit = 0.35f;
+            drag.dampen = 0.09f;
+            ParticleSystem.SizeOverLifetimeModule growth = system.sizeOverLifetime;
+            growth.enabled = true;
+            growth.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(0.3f, 0.78f), new Keyframe(1f, 1.2f)));
+            ParticleSystem.ColorOverLifetimeModule fade = system.colorOverLifetime;
+            fade.enabled = true;
+            var ramp = new Gradient();
+            ramp.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(alpha, 0.1f), new GradientAlphaKey(alpha * 0.7f, 0.45f), new GradientAlphaKey(0f, 1f) });
+            fade.color = new ParticleSystem.MinMaxGradient(ramp);
+            var renderer = host.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.maxParticleSize = 0.6f;
         }
 
         static GameObject SlideWind()

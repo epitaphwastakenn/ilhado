@@ -32,7 +32,7 @@ namespace Ilhado
         IEnumerator SlideTest()
         {
             Slab("Plano", new Vector3(0f, labHeight - 0.5f, 0f), new Vector3(60f, 1f, 260f), Quaternion.identity);
-            Slab("Descida", new Vector3(80f, labHeight - 12f, 60f), new Vector3(20f, 1f, 160f), Quaternion.Euler(10f, 0f, 0f));
+            Slab("Descida", new Vector3(80f, labHeight - 12.31f, 60f), new Vector3(20f, 1f, 160f), Quaternion.Euler(10f, 0f, 0f));
             Slab("Topo", new Vector3(80f, labHeight + 1.45f, -38f), new Vector3(20f, 1f, 40f), Quaternion.identity);
             Physics.SyncTransforms();
             if (player.cameraRig.isThirdPerson) GameInput.SimulatePress(GameButton.Perspective);
@@ -244,17 +244,21 @@ namespace Ilhado
                 if (!side) GameInput.SimulatePress(GameButton.Perspective);
                 yield return null;
             }
-            GameInput.SimulatePress(GameButton.Perspective);
-            yield return null;
             DebugCheats.Give(player, "machado", 1);
+            yield return new WaitForSeconds(0.6f);
+            pilot.EquipAll(player);
             yield return new WaitForSeconds(0.5f);
+            GameInput.SimulatePress(GameButton.Hotbar1);
+            yield return new WaitForSeconds(0.8f);
             yield return Drop(deep, -3f, yaw);
             Look(yaw, 10f);
             crouch = true;
             yield return new WaitForSeconds(1.2f);
             Still();
-            pilot.Shot("n30_ferramenta_na_mao");
             SideShot("n31_ferramenta_lado", 2.8f, 0.4f);
+            GameInput.SimulatePress(GameButton.Perspective);
+            yield return new WaitForSeconds(0.4f);
+            pilot.Shot("n30_ferramenta_na_mao");
             yield return new WaitForSeconds(0.2f);
         }
 

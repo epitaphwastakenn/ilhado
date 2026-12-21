@@ -54,7 +54,25 @@ namespace Ilhado.EditorTools
             filter.enabled = false;
             var view = eye.AddComponent<UnderwaterView>();
             view.filter = filter;
-            view.profile = ViewProfile();
+            view.template = ViewTemplate();
+        }
+
+        static GameObject ViewTemplate()
+        {
+            GameObject root = BuildKit.NewObject("VisaoSubmersa");
+            var volume = root.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 8f;
+            volume.weight = 0f;
+            volume.sharedProfile = ViewProfile();
+            var hum = root.AddComponent<AudioSource>();
+            hum.loop = true;
+            hum.playOnAwake = false;
+            hum.spatialBlend = 0f;
+            hum.bypassListenerEffects = true;
+            hum.priority = 24;
+            hum.volume = 0f;
+            return BuildKit.SavePrefab(root, folder + "/VisaoSubmersa.prefab");
         }
 
         public static Material SprayMaterial(string name, float shape) => Spray(name, shape);

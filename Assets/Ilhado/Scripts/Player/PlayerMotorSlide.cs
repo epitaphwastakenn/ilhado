@@ -7,6 +7,7 @@ namespace Ilhado
         public float slideStartSpeed = 4.6f;
         public float slideEndSpeed = 4.4f;
         public float slideBoost = 1.35f;
+        public float slideGain = 1.5f;
         public float slideHold = 2.5f;
         public float slideEase = 0.65f;
         public float slideHoldLoss = 0.09f;
@@ -28,12 +29,14 @@ namespace Ilhado
         public float slideRush { get; private set; }
         public float slideClock => slideTime;
         public bool slideBoosted => boosted;
+        bool slidRecently => Time.time - lastSlideTime < 0.2f;
 
         float slideTime;
         float lastSlideTime = -10f;
         float lastBoostTime = -10f;
         float momentumUntil;
         float scrapeClock;
+        float slidePeak;
         bool boosted;
 
         void ResetSlide()
@@ -65,8 +68,6 @@ namespace Ilhado
 
         float Descent(Vector3 direction) => direction.x * groundNormal.x + direction.z * groundNormal.z;
 
-        float SlidePeak() => sprintSpeed * slideBoost * SlideScale();
-
         float SlideCurve(float time)
         {
             if (time < slideHold) return 1f - slideHoldLoss * (time / slideHold) * (time / slideHold);
@@ -81,6 +82,7 @@ namespace Ilhado
             boosted = Time.time - lastBoostTime > slideRest;
             if (!boosted) horizontalVelocity *= slideChainLoss;
             slideTime = 0f;
+            slidePeak = Mathf.Min(sprintSpeed * slideBoost * SlideScale(), speed * slideGain);
             stance = PlayerStance.Sliding;
             lastSlideTime = Time.time;
             localSprinting = false;
@@ -128,7 +130,7 @@ namespace Ilhado
             Vector3 heading = speed > 0.01f ? horizontalVelocity / speed : transform.forward;
             float descent = Descent(heading);
             slideTime += dt * Mathf.Clamp(1f - descent * 3.2f, 0f, 2.4f);
-            float floor = boosted ? SlidePeak() * SlideCurve(slideTime) : 0f;
+            float floor = boosted ? slidePeak * SlideCurve(slideTime) : 0f;
             Vector3 pull = new Vector3(groundNormal.x, 0f, groundNormal.z) * (Mathf.Abs(gravity) * groundNormal.y);
             float drag = slideFriction * (boosted && slideTime < slideHold ? 0.35f : 1f);
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity + pull * dt, Vector3.zero, drag * dt);
