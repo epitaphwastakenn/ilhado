@@ -122,7 +122,7 @@ namespace Ilhado
             if (damageable == null) damageable = target.GetComponentInParent<IDamageable>();
             if (damageable == null || !damageable.isAlive) return false;
             DamageTargetKind kind = Classify(target, out PlayerAgent victim, out StructurePiece piece);
-            return CanDamage(info, kind, victim, piece);
+            return CanDamage(info, kind, victim, piece) && (kind != DamageTargetKind.Creature || Enemy.CanHurtCreature(info, target));
         }
 
         static bool CanDamage(DamageInfo info, DamageTargetKind kind, PlayerAgent victim, StructurePiece piece)
@@ -145,7 +145,7 @@ namespace Ilhado
                     if (!pvpEnabled) return false;
                     return Game.pois == null || !Game.pois.IsSafeZone(piece.transform.position);
                 case DamageTargetKind.Creature:
-                    return info.attackerKind != AttackerKind.Enemy;
+                    return true;
                 default:
                     return false;
             }
@@ -159,7 +159,7 @@ namespace Ilhado
             Component component = target as Component;
             if (component == null || !target.isAlive) return false;
             DamageTargetKind kind = Classify(component, out PlayerAgent victim, out StructurePiece piece);
-            if (!CanDamage(info, kind, victim, piece)) return false;
+            if (!CanDamage(info, kind, victim, piece) || kind == DamageTargetKind.Creature && !Enemy.CanHurtCreature(info, component)) return false;
             if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
             if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
             bool nested = applyDepth > 0;
@@ -178,6 +178,7 @@ namespace Ilhado
             if (tracked && !killed && TryReadHealth(target, out float after)) dealt = Mathf.Max(0f, before - after);
             if (!nested) FlushHeals();
             bool landed = killed || dealt > 0.001f;
+            if (landed && info.fromPlayer && kind != DamageTargetKind.Structure) PoliceWatch.ReportHurt(info, victim, component);
             PlayerAgent attacker = Attacker(info);
             if (attacker == null || attacker == victim) return landed;
             bool periodic = info.source == DamageSource.Poison || info.source == DamageSource.Fire;

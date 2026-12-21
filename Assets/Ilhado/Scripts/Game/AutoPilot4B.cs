@@ -547,7 +547,7 @@ namespace Ilhado
                 spot.y = Game.terrain.GetHeight(spot.x, spot.z) + 0.3f;
                 Enemy enemy = Game.enemies.ServerSpawn(ids[i], spot, 5f);
                 if (enemy == null) continue;
-                enemy.ServerMakeRoamer(Game.localPlayer);
+                enemy.ServerHunt(Game.localPlayer);
                 raiders.Add(enemy);
             }
         }
