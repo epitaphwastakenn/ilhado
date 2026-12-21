@@ -164,6 +164,15 @@ namespace Ilhado
                 case SfxId.ExplosionFar: return new SfxSettings { volume = 1f, pitchVariance = 0.05f, maxVoices = 3, priority = 5, variants = 2, maxDistance = 1000f };
                 case SfxId.Slide: return new SfxSettings { volume = 0.5f, pitchVariance = 0.05f, minInterval = 0.15f, maxVoices = 3, priority = 3, variants = 2, maxDistance = 30f };
                 case SfxId.BoneBreak: return new SfxSettings { volume = 0.8f, minInterval = 0.2f, maxVoices = 2, priority = 5, maxDistance = 25f };
+                case SfxId.BombHiss:
+                case SfxId.BatScreech:
+                case SfxId.FrogCroak:
+                case SfxId.WarHorn:
+                case SfxId.GhostWail:
+                case SfxId.BugChitter:
+                case SfxId.JarBreak:
+                case SfxId.FoxYelp:
+                case SfxId.NightOmen: return SfxCreatures.SettingsOf(id);
                 default: return new SfxSettings();
             }
         }
@@ -234,6 +243,15 @@ namespace Ilhado
                 case SfxId.Sting: return Sting();
                 case SfxId.Burrow: return Burrow();
                 case SfxId.Thunder: return Thunder();
+                case SfxId.BombHiss:
+                case SfxId.BatScreech:
+                case SfxId.FrogCroak:
+                case SfxId.WarHorn:
+                case SfxId.GhostWail:
+                case SfxId.BugChitter:
+                case SfxId.JarBreak:
+                case SfxId.FoxYelp:
+                case SfxId.NightOmen: return SfxCreatures.Build(id, variant);
                 default: throw new System.InvalidOperationException("Gravação ausente em FieldAudio/" + id);
             }
         }

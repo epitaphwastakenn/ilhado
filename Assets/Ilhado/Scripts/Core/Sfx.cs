@@ -126,7 +126,16 @@ namespace Ilhado
         ShellHull,
         ExplosionFar,
         Slide,
-        BoneBreak
+        BoneBreak,
+        BombHiss,
+        BatScreech,
+        FrogCroak,
+        WarHorn,
+        GhostWail,
+        BugChitter,
+        JarBreak,
+        FoxYelp,
+        NightOmen
     }
 
     public static class Sfx
