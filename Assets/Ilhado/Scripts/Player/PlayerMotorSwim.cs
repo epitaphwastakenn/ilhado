@@ -21,6 +21,7 @@ namespace Ilhado
         public float surfaceEyeDepth = 0.1f;
         public float floatEyeHeight = 0.2f;
         public float cameraClearance = 0.34f;
+        public float leapHeight = 0.8f;
 
         public bool isDiving => simulating ? diving : (moveFlags.Value & flagDiving) != 0;
         public float strokePhase { get; private set; }
@@ -37,6 +38,8 @@ namespace Ilhado
         float emergeUntil;
         Vector3 swimVelocity;
         float dryView;
+        float surfaceHeight;
+        float surfaceRise;
 
         float WaterHeight(Vector3 position) => WaterSurface.isReady ? WaterSurface.HeightAt(position) : Game.terrain != null ? Game.terrain.seaLevel : 0f;
 
@@ -61,22 +64,16 @@ namespace Ilhado
             Vector3 position = transform.position;
             float level = terrain.seaLevel;
             float depth = level - position.y;
-            isInWater = depth > wadeDepth;
+            float surface = WaterHeight(position);
             bool swam = localSwimming;
-            if (diving)
-            {
-                float column = level - FloorBelow(position);
-                localSwimming = column > diveStandDepth && depth > 0f;
-            }
-            else if (localSwimming)
-            {
-                float leave = swimExitDepth * 0.8f;
-                localSwimming = Mathf.Max(depth, WaterHeight(position) - position.y) > leave && level - FloorBelow(position) > leave;
-            }
+            surfaceRise = swam && Time.deltaTime > 0f ? Mathf.Clamp((surface - surfaceHeight) / Time.deltaTime, -1.5f, 1.5f) : 0f;
+            surfaceHeight = surface;
+            if (localSwimming) localSwimming = surface - position.y - currentEyeHeight > -leapHeight && level - FloorBelow(position) > (diving ? diveStandDepth : swimExitDepth * 0.8f);
             else localSwimming = depth > swimDepth;
+            isInWater = depth > wadeDepth || localSwimming;
             if (localSwimming && !swam) EnterWater();
             if (!localSwimming && swam) LeaveWater();
-            eyeDepth = WaterHeight(position) - (position.y + currentEyeHeight);
+            eyeDepth = surface - (position.y + currentEyeHeight);
             if (localSwimming) TrackDive();
             dryView = Mathf.MoveTowards(dryView, localSwimming && !diving ? 1f : 0f, Time.deltaTime * 3f);
         }
@@ -157,7 +154,7 @@ namespace Ilhado
             {
                 target = wishDirection * (wishSpeed * pull);
                 float bob = eyeDepth + floatEyeHeight;
-                target.y = Mathf.Clamp(bob * 5f, -3f, 2.8f);
+                target.y = Mathf.Clamp(bob * 5f + surfaceRise, -3f, 2.8f);
             }
             float rate = target.sqrMagnitude > swimVelocity.sqrMagnitude ? diveAcceleration : diveDeceleration;
             Vector3 planar = Vector3.MoveTowards(new Vector3(swimVelocity.x, 0f, swimVelocity.z), new Vector3(target.x, 0f, target.z), rate * dt);
