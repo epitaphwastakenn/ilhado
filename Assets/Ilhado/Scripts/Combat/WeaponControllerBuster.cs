@@ -8,7 +8,7 @@ namespace Ilhado
         const float chargeStartDelay = 0.16f;
         const float heatRest = 0.3f;
 
-        static readonly float[] plasmaSpeed = { 1f, 0.92f, 1.05f };
+        static readonly float[] plasmaSpeed = { 1f, 0.86f, 0.78f };
         static readonly float[] plasmaGirth = { 0.06f, 0.15f, 0.28f };
         static readonly int[] plasmaPierce = { 0, 1, 4 };
         static readonly float[] plasmaKick = { 0.5f, 1.3f, 3.4f };
