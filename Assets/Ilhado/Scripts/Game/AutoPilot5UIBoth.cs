@@ -33,6 +33,16 @@ namespace Ilhado
             float built = Time.realtimeSinceStartup;
             yield return null;
             pilot.Note($"primeira ida para Fabricação: clique {(built - clicked) * 1000f:0.0} ms, quadro inteiro {(Time.realtimeSinceStartup - clicked) * 1000f:0.0} ms");
+            for (int i = 0; i < 2; i++)
+            {
+                Press("Inventário");
+                yield return new WaitForSeconds(0.3f);
+                clicked = Time.realtimeSinceStartup;
+                Press("Fabricação");
+                built = Time.realtimeSinceStartup;
+                yield return null;
+                pilot.Note($"outra ida para Fabricação: clique {(built - clicked) * 1000f:0.0} ms, quadro inteiro {(Time.realtimeSinceStartup - clicked) * 1000f:0.0} ms");
+            }
             crafting.ClearFilters();
             yield return new WaitForSeconds(0.3f);
             Check(pilot, crafting.isShown && Shown("bandagem", out CraftingRow row) && row.craftable == 4, "aba Fabricação: 9 panos dão 4 bandagens");
