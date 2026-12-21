@@ -12,7 +12,8 @@ namespace Ilhado
         public float proneNameHeight = 1.05f;
         public float footstepRange = 45f;
         public GameObject slideDust;
-        public float dustInterval = 0.09f;
+        public GameObject slideWind;
+        public float dustInterval = 0.07f;
         public float walkStride = 2.1f;
         public float sprintStride = 2.8f;
         public float crouchStride = 1.4f;
@@ -37,6 +38,7 @@ namespace Ilhado
         bool positionKnown;
         bool wasSliding;
         float dustTimer;
+        ParticleSystem wind;
 
         void Awake()
         {
@@ -162,6 +164,9 @@ namespace Ilhado
             bool owner = agent.IsOwner;
             bool aiming = owner ? agent.weapon != null && agent.weapon.isAiming : motor.isAiming;
             model.swimming = alive && motor.isSwimming;
+            model.diving = alive && motor.isDiving;
+            model.strokePhase = motor.strokePhase;
+            model.swimEffort = motor.swimEffort;
             model.prone = alive && motor.isProne;
             model.sliding = alive && motor.isSliding;
             model.limping = alive && motor.isLimping;
@@ -210,13 +215,43 @@ namespace Ilhado
             bool sliding = alive && motor != null && motor.isSliding && motor.isGrounded;
             if (sliding && !wasSliding && !agent.IsOwner && Audible()) Sfx.PlayAt(SfxId.Slide, transform.position, 0.7f, Random.Range(0.95f, 1.05f));
             wasSliding = sliding;
+            if (agent.IsOwner) BlowWind(sliding && motor.slideRush > 0.35f);
             dustTimer -= dt;
             if (!sliding || dustTimer > 0f || slideDust == null || !CombatLibrary.canRender || motor.isInWater) return;
             dustTimer = dustInterval;
             Vector3 velocity = motor.velocity;
             velocity.y = 0f;
             if (velocity.sqrMagnitude < 4f) return;
-            Vfx.Spawn(slideDust, transform.position + velocity.normalized * 0.45f + Vector3.up * 0.06f, Quaternion.LookRotation(-velocity), Mathf.Clamp(velocity.magnitude / 8f, 0.6f, 1.4f));
+            GameObject dust = Vfx.Spawn(slideDust, transform.position + velocity.normalized * 0.45f + Vector3.up * 0.06f, Quaternion.LookRotation(-velocity), Mathf.Clamp(velocity.magnitude / 8f, 0.6f, 1.5f));
+            TintDust(dust);
+        }
+
+        void TintDust(GameObject dust)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            Vector3 position = transform.position;
+            if (dust == null || terrain == null || Mathf.Abs(terrain.GetHeight(position.x, position.z) - position.y) > 0.6f || !terrain.TryGroundColorAt(position.x, position.z, out Color ground)) return;
+            for (int i = -1; i < dust.transform.childCount; i++)
+            {
+                Transform part = i < 0 ? dust.transform : dust.transform.GetChild(i);
+                if (!part.TryGetComponent(out ParticleSystem system)) continue;
+                ParticleSystem.MainModule main = system.main;
+                main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(ground, Color.white, i < 0 ? 0.4f : 0.12f), Color.Lerp(ground, Color.black, i < 0 ? 0.05f : 0.28f));
+                system.Clear(false);
+                system.Play(false);
+            }
+        }
+
+        void BlowWind(bool blowing)
+        {
+            if (wind == null)
+            {
+                PlayerCameraRig rig = agent.cameraRig;
+                if (!blowing || slideWind == null || rig == null || rig.worldCamera == null || !CombatLibrary.canRender) return;
+                wind = Instantiate(slideWind, rig.worldCamera.transform).GetComponent<ParticleSystem>();
+            }
+            if (blowing && !wind.isEmitting) wind.Play();
+            else if (!blowing && wind.isEmitting) wind.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         void RemoteSounds(float dt, bool alive)
@@ -242,16 +277,16 @@ namespace Ilhado
             if (!grounded && wasGrounded && motor.velocity.y > 2f && Audible()) Sfx.PlayAt(SfxId.Jump, position + Vector3.up, 0.35f, Random.Range(0.95f, 1.05f));
             if (grounded || swimming) airTime = 0f;
             wasGrounded = grounded;
-            if ((!grounded && !swimming) || motor.isSliding || motor.isProne) return;
+            if (!grounded || swimming || motor.isSliding || motor.isProne) return;
             stepDistance += new Vector2(delta.x, delta.z).magnitude;
             bool crouching = motor.isCrouching;
             bool sprinting = motor.isSprinting;
-            float stride = swimming ? 2.4f : crouching ? crouchStride : sprinting ? sprintStride : walkStride;
+            float stride = crouching ? crouchStride : sprinting ? sprintStride : walkStride;
             if (stepDistance < stride) return;
             stepDistance -= stride;
             if (!Audible()) return;
             float volume = crouching ? .19f : sprinting ? .66f : .48f;
-            Sfx.PlayAt(swimming ? SfxId.Splash : Sfx.Footing(position), position, volume, sprinting ? 1.04f : 1f);
+            Sfx.PlayAt(Sfx.Footing(position), position, volume, sprinting ? 1.04f : 1f);
         }
 
         bool Audible()

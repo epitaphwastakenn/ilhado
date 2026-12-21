@@ -421,6 +421,7 @@ namespace Ilhado
                     {
                         horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, slideJumpCap * SlideScale());
                         EndSlide();
+                        KeepMomentum(slideJumpCarry);
                     }
                     if (airJump)
                     {
@@ -441,7 +442,7 @@ namespace Ilhado
             {
                 float rate = inputAmount > 0.01f ? groundAcceleration : groundFriction;
                 if (stance == PlayerStance.Sliding) SlideStep(dt, wishDirection);
-                else horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDirection * wishSpeed, rate * dt);
+                else if (!CarryMomentum(dt, wishDirection, wishSpeed)) horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDirection * wishSpeed, rate * dt);
                 verticalVelocity = -groundStickSpeed;
             }
             else

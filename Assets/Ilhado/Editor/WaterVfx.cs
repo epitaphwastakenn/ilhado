@@ -57,6 +57,8 @@ namespace Ilhado.EditorTools
             view.profile = ViewProfile();
         }
 
+        public static Material SprayMaterial(string name, float shape) => Spray(name, shape);
+
         static Material Spray(string name, float shape)
         {
             Shader shader = Shader.Find("Ilhado/WaterSpray");
