@@ -53,6 +53,7 @@ namespace Ilhado
         float crumbleStart = -1f;
         Vector3 crumbleTilt;
         float shade = 1f;
+        float highlight;
         Vector3 visualPosition;
         Quaternion visualRotation = Quaternion.identity;
         Vector3 visualScale = Vector3.one;
@@ -254,6 +255,14 @@ namespace Ilhado
             RefreshTints();
         }
 
+        public void SetHighlight(float gain)
+        {
+            gain = gain > 0.001f ? gain : 0f;
+            if (gain == highlight) return;
+            highlight = gain;
+            RefreshTints();
+        }
+
         public bool Owns(Collider candidate)
         {
             if (candidate == null || colliders == null) return false;
@@ -442,11 +451,11 @@ namespace Ilhado
                 Renderer target = renderers[i];
                 if (target == null) continue;
                 Color tint = i < tints.Length ? tints[i] : Color.white;
-                tint.r *= shade;
-                tint.g *= shade;
-                tint.b *= shade;
+                tint.r *= shade * (1f + highlight);
+                tint.g *= shade * (1f + highlight * 0.92f);
+                tint.b *= shade * (1f + highlight * 0.7f);
                 tint.a = 1f;
-                if (tint.r >= 0.999f && tint.g >= 0.999f && tint.b >= 0.999f)
+                if (highlight <= 0f && tint.r >= 0.999f && tint.g >= 0.999f && tint.b >= 0.999f)
                 {
                     target.SetPropertyBlock(null);
                     continue;

@@ -332,13 +332,13 @@ namespace Ilhado
                 if (glassClock > 0.7f && pilot.Once("glassAim")) Aim(player, glassCrate.transform.position + Vector3.up * 0.2f);
                 if (glassClock > 1.2f && pilot.Once("glassClosed"))
                 {
-                    bool blocked = !(player.interactor.current is LootCrate) && !glassCrate.CanAccess(player) && GroundLoot.Blocked(player, glassCrate.transform.position);
+                    bool blocked = !(player.interactor.current is LootCrate) && !glassCrate.Sees(player) && GroundLoot.Blocked(player, glassCrate.transform.position);
                     pilot.Note("VIDRO fechado bloqueia caixa e item: " + (blocked ? "OK" : "FALHOU"));
                     glassPane.enabled = false;
                 }
                 if (glassClock > 1.7f)
                 {
-                    bool seen = ReferenceEquals(player.interactor.current, glassCrate) && glassCrate.CanAccess(player);
+                    bool seen = ReferenceEquals(player.interactor.current, glassCrate) && glassCrate.Sees(player);
                     pilot.Note("VIDRO retirado libera a mesma caixa: " + (seen ? "OK" : "FALHOU"));
                     glassPane.enabled = true;
                     Object.Destroy(glassCrate.gameObject);

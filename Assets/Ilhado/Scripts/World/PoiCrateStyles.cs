@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public enum CrateStyle : byte
+    {
+        Wood,
+        Military,
+        Medical,
+        Police,
+        Tools,
+        Fridge,
+        Kitchen,
+        Wardrobe,
+        Dresser,
+        Market,
+        Register,
+        Old,
+        Altar,
+        Office,
+        Cooler
+    }
+
+    public static class PoiCrateStyles
+    {
+        const int solidMask = Layers.worldMask | Layers.defaultMask;
+        const int wallMask = solidMask | (1 << Layers.pane);
+        const float lowHeight = 0.78f;
+
+        public static CrateStyle Choose(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites)
+        {
+            PoiKind kind = sites[spot.poiIndex].info.kind;
+            if (spot.military || kind == PoiKind.Military) return CrateStyle.Military;
+            if (spot.table != null) return CrateStyle.Altar;
+            if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
+            LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);
+            CrateStyle low = LowStyle(tag, kind, outside);
+            if (outside) return low;
+            if (TryTall(tag, PoiLoot.Hash(spot.position), out CrateStyle tall, out float height) && Fits(pois, spot, height)) return tall;
+            bool squat = low == CrateStyle.Wood || low == CrateStyle.Old || low == CrateStyle.Market || low == CrateStyle.Cooler;
+            return squat || Fits(pois, spot, lowHeight) ? low : CrateStyle.Wood;
+        }
+
+        static CrateStyle LowStyle(LootTag tag, PoiKind kind, bool outside)
+        {
+            switch (tag)
+            {
+                case LootTag.Fishing: return CrateStyle.Cooler;
+                case LootTag.Market:
+                case LootTag.Bar: return CrateStyle.Market;
+                case LootTag.Church:
+                case LootTag.Hunting: return CrateStyle.Old;
+            }
+            if (outside) return kind == PoiKind.Landmark || kind == PoiKind.BossArena ? CrateStyle.Old : CrateStyle.Wood;
+            switch (tag)
+            {
+                case LootTag.Military: return CrateStyle.Military;
+                case LootTag.Pharmacy:
+                case LootTag.Bathroom: return CrateStyle.Medical;
+                case LootTag.Kitchen: return CrateStyle.Kitchen;
+                case LootTag.Clothing:
+                case LootTag.Bedroom:
+                case LootTag.Living: return CrateStyle.Dresser;
+                case LootTag.Police:
+                case LootTag.Office: return CrateStyle.Office;
+                case LootTag.Tools:
+                case LootTag.Garage: return CrateStyle.Tools;
+                default: return CrateStyle.Wood;
+            }
+        }
+
+        static bool TryTall(LootTag tag, int hash, out CrateStyle style, out float height)
+        {
+            style = CrateStyle.Wood;
+            height = 1.82f;
+            switch (tag)
+            {
+                case LootTag.Kitchen:
+                case LootTag.Bar:
+                    style = CrateStyle.Fridge;
+                    return true;
+                case LootTag.Bedroom:
+                case LootTag.Clothing:
+                    style = CrateStyle.Wardrobe;
+                    height = 2.02f;
+                    return true;
+                case LootTag.Police:
+                    style = CrateStyle.Police;
+                    height = 1.92f;
+                    return true;
+                case LootTag.Market:
+                    style = CrateStyle.Register;
+                    height = 1.2f;
+                    return (hash & 1) == 0;
+                default: return false;
+            }
+        }
+
+        static bool Fits(PoiGenerator pois, PoiCrateSpot spot, float height)
+        {
+            Quaternion rotation = Quaternion.Euler(0f, spot.yaw, 0f);
+            Vector3 back = rotation * Vector3.forward;
+            Vector3 side = rotation * Vector3.right;
+            const float bottom = 0.12f;
+            var half = new Vector3(0.45f, (height - bottom) * 0.5f, 0.29f);
+            if (Physics.CheckBox(spot.position + Vector3.up * ((bottom + height) * 0.5f), half, rotation, solidMask, QueryTriggerInteraction.Ignore)) return false;
+            for (float y = 0.5f; y < height + 0.3f; y += 0.35f)
+            {
+                for (int s = -1; s <= 1; s++)
+                {
+                    Vector3 from = spot.position + side * (s * 0.42f) + Vector3.up * Mathf.Min(y, height - 0.05f);
+                    if (!Physics.Raycast(from, back, out RaycastHit hit, 0.75f, wallMask, QueryTriggerInteraction.Ignore) || hit.collider.gameObject.layer == Layers.pane) return false;
+                }
+            }
+            for (int i = 0; i < pois.wallArt.Count; i++)
+            {
+                Vector3 delta = pois.wallArt[i] - spot.position;
+                if (delta.y > 0f && delta.y < height + 0.4f && Mathf.Abs(Vector3.Dot(delta, side)) < 0.95f && Mathf.Abs(Vector3.Dot(delta, back)) < 0.6f) return false;
+            }
+            return true;
+        }
+    }
+}

@@ -12,32 +12,22 @@ namespace Ilhado
         public float refillMaxMinutes = 30f;
         public float staleMinutes = 45f;
         public float blockRadius = 30f;
-        public Transform lid;
-        public Vector3 lidOpenEuler = new Vector3(108f, 0f, 0f);
-        public float lidSpeed = 3.5f;
+        public CrateStyle style;
 
         public NetworkVariable<FixedString32Bytes> networkLootTableId = new NetworkVariable<FixedString32Bytes>();
         public NetworkVariable<bool> opened = new NetworkVariable<bool>();
+        public NetworkVariable<bool> emptied = new NetworkVariable<bool>();
 
         readonly List<ItemStack> rolled = new List<ItemStack>();
-        Quaternion lidClosed = Quaternion.identity;
         string syncedTableId;
         bool hasLoot;
         double rolledTime;
         double emptiedTime = -1;
         float refillDelay;
         float checkTimer;
-        float lidBlend;
 
         public bool isLooted => opened.Value;
         public string tableId => !string.IsNullOrEmpty(lootTableId) ? lootTableId : networkLootTableId.Value.ToString();
-
-        protected override SfxId openSound => SfxId.ChestOpen;
-
-        void Awake()
-        {
-            if (lid != null) lidClosed = lid.localRotation;
-        }
 
         public override void OnNetworkSpawn()
         {
@@ -46,17 +36,18 @@ namespace Ilhado
             {
                 SyncTableId();
                 opened.Value = false;
+                emptied.Value = false;
                 checkTimer = Random.Range(0f, 2f);
             }
-            lidBlend = opened.Value ? 1f : 0f;
-            ApplyLid();
+            if (visual != null) visual.Show(opened.Value, !emptied.Value, true);
         }
 
         protected override void Update()
         {
             base.Update();
-            if (IsSpawned && IsServer) ServerTick();
-            AnimateLid();
+            if (!IsSpawned) return;
+            if (IsServer) ServerTick();
+            if (visual != null) visual.Show(opened.Value, !emptied.Value, false);
         }
 
         public void ServerRefill()
@@ -65,9 +56,8 @@ namespace Ilhado
             hasLoot = false;
             emptiedTime = -1;
             opened.Value = false;
+            emptied.Value = false;
         }
-
-        public override bool CanAccess(PlayerAgent player) => base.CanAccess(player) && (IsViewer(player.OwnerClientId) || !GroundLoot.BehindGlass(player.eyePosition, transform.position));
 
         public CrateSave ServerCaptureCrate()
         {
@@ -121,6 +111,8 @@ namespace Ilhado
 
         void ServerTick()
         {
+            bool drained = hasLoot && EnsureGrid().isEmpty;
+            if (emptied.Value != drained) emptied.Value = drained;
             checkTimer -= Time.deltaTime;
             if (checkTimer > 0f) return;
             checkTimer = 2f;
@@ -147,22 +139,6 @@ namespace Ilhado
             if (string.IsNullOrEmpty(lootTableId) || lootTableId == syncedTableId) return;
             syncedTableId = lootTableId;
             networkLootTableId.Value = ItemText.Fixed32(lootTableId);
-        }
-
-        void AnimateLid()
-        {
-            if (lid == null) return;
-            float target = opened.Value ? 1f : 0f;
-            if (lidBlend == target) return;
-            lidBlend = Mathf.MoveTowards(lidBlend, target, Time.deltaTime * lidSpeed);
-            ApplyLid();
-        }
-
-        void ApplyLid()
-        {
-            if (lid == null) return;
-            float eased = lidBlend * lidBlend * (3f - 2f * lidBlend);
-            lid.localRotation = lidClosed * Quaternion.Euler(lidOpenEuler * eased);
         }
     }
 }

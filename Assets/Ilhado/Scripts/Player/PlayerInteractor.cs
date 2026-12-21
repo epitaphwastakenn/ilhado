@@ -135,7 +135,8 @@ namespace Ilhado
 
         static bool BehindGlass(IInteractable interactable, Vector3 eye, Vector3 point)
         {
-            if (!(interactable is GroundLootView || interactable is WorldItem || interactable is LootCrate)) return false;
+            if (interactable is ContainerBase container) return !ContainerSight.Sees(eye, container);
+            if (!(interactable is GroundLootView || interactable is WorldItem)) return false;
             return GroundLoot.GlassBetween(eye, point) || GroundLoot.BehindGlass(eye, ((Component)interactable).transform.position);
         }
 

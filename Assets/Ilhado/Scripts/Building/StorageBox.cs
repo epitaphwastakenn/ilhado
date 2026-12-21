@@ -1,10 +1,14 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace Ilhado
 {
     public class StorageBox : ContainerBase
     {
+        public NetworkVariable<bool> inUse = new NetworkVariable<bool>();
+        public NetworkVariable<bool> stocked = new NetworkVariable<bool>();
+
         StructurePiece cachedPiece;
 
         public StructurePiece piece
@@ -14,6 +18,26 @@ namespace Ilhado
                 if (cachedPiece == null) cachedPiece = GetComponent<StructurePiece>();
                 return cachedPiece;
             }
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            base.OnNetworkSpawn();
+            if (visual != null) visual.Show(inUse.Value, stocked.Value, true);
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!IsSpawned) return;
+            if (IsServer)
+            {
+                bool used = viewerCount > 0;
+                bool holds = !EnsureGrid().isEmpty;
+                if (inUse.Value != used) inUse.Value = used;
+                if (stocked.Value != holds) stocked.Value = holds;
+            }
+            if (visual != null) visual.Show(inUse.Value, stocked.Value, false);
         }
 
         public override bool CanAccess(PlayerAgent player)
