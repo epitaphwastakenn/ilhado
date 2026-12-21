@@ -8,6 +8,7 @@
 - **12 inimigos novos**, quatro por mapa. A cada noite entram tipos diferentes na ronda.
 - **Chefes sorteados**, com um recado às 17:00 no estilo de cada um.
 - **Armas:** AWP policial com ferrolho animado, todas as snipers acertam na hora, bala elétrica, bala incendiária e o Megabuster. Facas, machados, picaretas e tacos foram refeitos, com golpes novos.
+- **Mira corrigida:** as armas agora são zeradas na distância do alvo, e o coice não desloca mais a ponta da mira de onde a bala vai.
 - **Fogo e explosões refeitos:** o fogo pula de árvore em árvore, queima o chão e derrete a neve. O comerciante vende um ataque aéreo.
 - **Água nova**, com ondas nas praias e mergulho.
 - **Deslizar** no plano dá um impulso de cerca de 2,5 segundos.
