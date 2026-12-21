@@ -1,0 +1,9 @@
+* -text
+*.cs text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.unity linguist-generated
+*.prefab linguist-generated
+*.asset linguist-generated
+*.mat linguist-generated
+*.meta linguist-generated
