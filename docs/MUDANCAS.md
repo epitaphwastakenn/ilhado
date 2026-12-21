@@ -1,0 +1,46 @@
+# Mudanças por versão
+
+## 0.4.0
+
+- Todos os jogadores precisam usar a mesma versão. Os mundos novos ficam em `SavesV4`; os da 0.3.x continuam em `SavesV3` e não aparecem nesta versão.
+- **Teclas novas:** Q/E inclinam (em terceira pessoa trocam o ombro), Z deita, segurar agachar desliza. Interagir passou para **F** e a lanterna para **L**.
+- **Construção:** paredes encaixam em cima de paredes sem piso, e a construção não cai quando a fundação quebra. Machado tira 2 de madeira e picareta tira 1 de pedra por golpe; metal só cai com explosivo ou chefe. Inimigos comuns não ferem pedra nem metal. Portas de pedra e metal só abrem para o dono e o grupo; há cadeado e teclado com senha.
+- **Casas:** as portas abrem, fecham e podem ser destruídas para você colocar a sua. As janelas são transparentes. As placas com nomes saíram. Cada vila tem um traçado próprio e a cidade tem prédios em que dá para subir.
+- **Saque:** os itens ficam pelo chão e em cima dos móveis, com tema por cômodo. Armas são raras e aparecem com munição por perto.
+- **Armas:** 21, em quatro grupos (civil, policial, caçador e militar), com modelos novos. Recuo maior e menos dano entre jogadores. O rifle de caça acerta na hora; os militares têm uma sniper pesada.
+- **Chefes:** avisam por mais tempo, não repetem o mesmo golpe em sequência, mostram ponto fraco e têm pausas para você atacar.
+- **Grupo:** veja "Jogando com os amigos". O menu principal lista sozinho os mundos abertos na rede.
+- **Sobrevivência:** a noite é escura, a queda tira no máximo 25 e as muito altas quebram a perna por 30 s. Bandagem cura 50% e o kit médico 100%, e dá para usar os dois correndo.
+- **Fabricação:** bancada de trabalho, bancada de armas, bigorna e fogueira.
+
+## 0.3.1
+
+- As cores do chão e das montanhas se misturam em degradê, sem um triângulo de cada cor. A luz também é suave no terreno; só os paredões de pedra mantêm um pouco de relevo facetado. O mapa (tela) usa as mesmas cores.
+- O tempo passa 20% mais rápido: o ciclo completo caiu de 12 para 10 minutos (6:40 de dia e 3:20 de noite). Vale também para mundos já salvos.
+- Os mundos da 0.3.0 continuam valendo.
+
+## 0.3.0
+
+- Todos os jogadores precisam usar a mesma versão. Os mundos novos ficam em `SavesV3`; os mundos da 0.2.x continuam em `SavesV2` e não aparecem nesta versão.
+- Os mapas têm cerca de 3 vezes a área da 0.2.1, com montanhas, vulcão, mesas, cânions e fiordes de até cerca de 140 m. Cada mapa tem até 8 cavernas com cristais, minérios e caixas, boas para esconder base.
+- São cerca de 38 locais por mapa, ligados por estradas: cidade média com ruas, vilas com igreja (o altar guarda uma melhoria épica), fazendas, acampamentos de pesca, acampamentos de sobreviventes e de inimigos, bases militares, postos, serraria, torre de vigia, mercado e cabanas. A maior parte do mapa continua livre para construção.
+- As florestas são densas e têm dezenas de árvores de tamanhos e espécies diferentes. Os troncos não se atravessam.
+- O personagem é um corpo único e arredondado, também nos inimigos humanoides. De mãos vazias nenhum braço aparece na tela; M1 soca com o braço esquerdo e M2 com o direito.
+- Os tiros têm sons próprios por arma, com versão de perto e de longe, atraso pela distância e eco. O traçante é maior e mais brilhante; o clarão, as cápsulas, as marcas de bala e os impactos mudam conforme a superfície.
+- Os chefes andam e pulam sobre casas e construções, não atravessam paredes e derrubam as árvores por onde passam. Construções do jogador no caminho deles sofrem dano.
+
+## 0.2.1
+
+- Todos os jogadores precisam usar a mesma versão. O formato da confirmação de dano na rede mudou. Os mundos da 0.2.0 continuam em `SavesV2`.
+- A faca usa estocada. O instante de contato acompanha o movimento de cada arma. O servidor resolve primeiro a linha da mira e verifica a área ao redor quando ela passa junto ao alvo. O som de acerto e o recuo dependem dessa resposta.
+- Passos variam por piso e movimento. Há sons de caminhada dos inimigos e ambientes de vento e floresta. São 133 arquivos WAV para 55 eventos em `Assets/Resources/FieldAudio/` e dois ambientes em `Assets/Resources/Ambience/`. Os efeitos restantes continuam sintetizados. Distribua `AUDIO.txt` junto do jogo.
+- Os estilhaços acompanham a direção do impacto. Fumaça e poeira usam material translúcido. Golpes corpo a corpo em inimigos produzem um único efeito de contato.
+
+## 0.2.0
+
+- Use a mesma versão com todos os jogadores. O raio nominal passou de 176 para 352 metros nos três mapas. A geração mudou e os mundos novos ficam em `SavesV2`. Os mundos da 0.1.0 continuam em `Saves` e abrem pelo executável antigo em `Builds/Windows/`.
+- Os mapas têm clareiras planas para bases, árvores maiores, lagos ou oásis e novas áreas de saque. Procure a Serraria, a Torre de Vigia e o Mercado Abandonado. A quantidade de clareiras varia com a semente.
+- Em **Configurações → Alterar controles**, escolha teclado e mouse ou controle. Clique no botão da ação e pressione a nova tecla ou botão. Se já estiver em uso, as ações trocam de tecla. Esc cancela a captura. Restaurar controles redefine os dois dispositivos. Eixos analógicos, roda do mouse, modificadores da interface e atalhos de depuração permanecem fixos.
+- No inventário, arraste o personagem para girá-lo. Ao pegar roupas ou melhorias de caixas, os espaços livres são preenchidos automaticamente. O que já está equipado fica no lugar. A coleta rápida também pode equipar armas e relíquias.
+- A mira aberta usa a ponta laranja central como referência. As armas com luneta mantêm a sobreposição de zoom.
+- A pasta `Assets/Resources/FieldAudio/` guarda 58 arquivos WAV para 28 eventos. O jogo carrega os arquivos locais e sintetiza os demais efeitos. As origens e licenças estão em `AUDIO.txt`.
