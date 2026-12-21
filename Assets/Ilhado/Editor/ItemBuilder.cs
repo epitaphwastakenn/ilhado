@@ -43,6 +43,7 @@ namespace Ilhado.EditorTools
             item.iconEuler = spec.iconEuler;
             Bounds bounds = mesh.bounds;
             item.holdOffset = new Vector3(-bounds.center.x, -bounds.center.y, 0.03f - bounds.center.z);
+            if (spec.id == AirstrikeSystem.itemId) item.holdOffset = new Vector3(0f, 0f, 0.03f) - AirstrikeRadio.grip;
             item.holdEuler = Vector3.zero;
             item.clothingSlot = spec.category == ItemCategory.Clothing ? spec.slot : ClothingSlot.None;
             item.storageWidth = spec.storageWidth;

@@ -73,11 +73,33 @@ namespace Ilhado
                 if (Physics.Linecast(spot, aim, out RaycastHit hit, Layers.groundMask, QueryTriggerInteraction.Ignore)) score -= 10f - Mathf.Min(9f, hit.distance * 0.5f);
                 score -= Physics.OverlapSphereNonAlloc(spot, 2.5f, sights, Layers.groundMask, QueryTriggerInteraction.Ignore) * 1.5f;
                 score -= Mathf.Abs(spot.y - lift - center.y) * 0.3f;
+                score -= Leaves(spot, center, distance);
                 if (score <= bestScore) continue;
                 bestScore = score;
                 best = spot;
             }
             return best;
+        }
+
+        static readonly List<BurnPlant> plants = new List<BurnPlant>();
+
+        static float Leaves(Vector3 spot, Vector3 center, float distance)
+        {
+            if (fires == null || !fires.isReady) return 0f;
+            float total = 0f;
+            Vector3 way = center - spot;
+            way.y = 0f;
+            fires.plants.Near(Vector3.Lerp(spot, center, 0.5f), distance * 0.5f + 7f, plants);
+            for (int i = 0; i < plants.Count; i++)
+            {
+                Vector3 offset = plants[i].position - spot;
+                offset.y = 0f;
+                float along = Mathf.Clamp01(Vector3.Dot(offset, way) / Mathf.Max(1f, way.sqrMagnitude));
+                float gap = (offset - way * along).magnitude - plants[i].crown;
+                if (gap > 1.5f || along > 0.8f) continue;
+                total += along * distance < 10f ? 9f : 4f;
+            }
+            return total;
         }
 
         static readonly Collider[] sights = new Collider[32];
@@ -114,6 +136,7 @@ namespace Ilhado
                     Snap($"{periods[p]}_longe_{Mathf.RoundToInt(times[i]):00}", far, center + Vector3.up * 2f, 50f);
                     float now = fires.clock;
                     FireView view = FireView.current;
+                    Develop();
                     pilot.Note($"{times[i]:0} s: chão {fires.FlamingGrounds(now)}/{fires.grounds.Count}, árvores {fires.BurningTrees(now)}/{fires.trees.Count}, partículas {(view != null ? view.flameCount + "+" + view.smokeCount : "-")}, quadros {1f / Mathf.Max(0.0001f, Time.smoothDeltaTime):0}");
                 }
                 Snap($"{periods[p]}_chao", Grounded(center + back.normalized * 6f) + Vector3.up * 2.2f, center, 60f);

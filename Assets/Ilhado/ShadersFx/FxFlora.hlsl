@@ -51,9 +51,11 @@ half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
 {
     #if defined(FLORA_TREE)
     float rise = saturate((positionWS.y - _Root.y) / max(0.1, _Root.w));
-    float noise = FxNoise3(positionWS * 1.7) * 0.55 + FxNoise3(positionWS * 5.3 + 5.0) * 0.45;
-    float front = _Burn * 1.75 - rise * 0.52 - noise * 0.63;
-    blaze = half(smoothstep(0.51, 0.6, front) * _Blaze);
+    float noise = FxNoise3(positionWS * 2.1) * 0.5 + FxNoise3(positionWS * 5.9 + 5.0) * 0.3 + FxNoise3(positionWS * 13.7 + 9.0) * 0.2;
+    float climb = lerp(0.3, 0.9, _Blaze);
+    float ragged = lerp(0.85, 0.42, _Blaze);
+    float front = _Burn * (0.6 + climb + ragged) - rise * climb - noise * ragged;
+    blaze = half(smoothstep(0.535, 0.6, front) * _Blaze);
     clip(0.6 - front);
     return half(smoothstep(-0.22, 0.24, front) * _Blaze);
     #else

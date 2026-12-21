@@ -58,6 +58,7 @@ namespace Ilhado.EditorTools
         public float frameRate;
         public float framePower = 1f;
         public Vector2 startFrame;
+        public float frameSpan = 1f;
         public AnimationCurve glow;
         public AnimationCurve erode;
         public float fireLight = 1f;
@@ -272,7 +273,7 @@ namespace Ilhado.EditorTools
                 return;
             }
             sheet.timeMode = ParticleSystemAnimationTimeMode.Lifetime;
-            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(1f, Power(spec.framePower));
+            sheet.frameOverTime = new ParticleSystem.MinMaxCurve(spec.frameSpan, Power(spec.framePower));
         }
 
         public static AnimationCurve Power(float power)

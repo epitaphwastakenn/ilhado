@@ -228,7 +228,11 @@ namespace Ilhado
             PlayFx(fxLog, point, 1.6f);
             ShakePlayers(point, 30f, 0.35f);
             PlaySound(SfxId.ChopWood, point, 1f, 0.55f);
-            if (inPhaseTwo && onGround) HazardZone(point, 3.2f, 5f, baseDamage * 0.14f, 0f, fireColor);
+            if (inPhaseTwo && onGround)
+            {
+                HazardZone(point, 3.2f, 5f, baseDamage * 0.14f, 0f, fireColor);
+                FireSystem.ServerBlaze(point, 2.8f, 5f);
+            }
         }
 
         IEnumerator SummonSaplings()
@@ -301,6 +305,7 @@ namespace Ilhado
                 Vector3 point = patches[i];
                 DamageCircle(point, firePatchRadius, baseDamage * 0.4f, true, 3f);
                 HazardZone(point, firePatchRadius, 7f, baseDamage * 0.14f, 0f, fireColor);
+                FireSystem.ServerBlaze(point, firePatchRadius * 0.9f, 7f);
                 PlayFx(fxFire, point, 1.4f);
             }
             PlaySound(SfxId.Explosion, patches.Count > 0 ? patches[0] : center, 0.6f, 0.7f);

@@ -8,6 +8,8 @@ namespace Ilhado
     {
         const float sight = 420f;
 
+        public static readonly Vector3 grip = new Vector3(0f, 0.1f, 0f);
+
         static readonly Color readyColor = new Color(1f, 0.78f, 0.2f, 1f);
         static readonly Color blockedColor = new Color(1f, 0.08f, 0.05f, 1f);
 
