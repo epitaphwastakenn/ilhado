@@ -68,6 +68,7 @@ namespace Ilhado.EditorTools
             pois.glassMaterial = BuildKit.Load<Material>(AssetPaths.paletteGlassMaterial);
             pois.lootCratePrefab = Optional(AssetPaths.lootCratePrefab);
             pois.militaryCratePrefab = Optional(AssetPaths.militaryCratePrefab);
+            pois.cratePrefabs = CrateBuilder.LoadPrefabs();
             pois.traderPrefab = Optional(AssetPaths.traderPrefab);
             pois.campfirePrefab = BuildKit.Load<GameObject>(WorldPropBuilder.campfirePrefabPath);
             pois.lampPrefab = BuildKit.Load<GameObject>(WorldPropBuilder.lampPrefabPath);

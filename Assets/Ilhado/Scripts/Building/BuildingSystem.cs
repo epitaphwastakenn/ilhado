@@ -553,7 +553,7 @@ namespace Ilhado
             }
             if (piece.storage != null && !piece.storage.isEmpty)
             {
-                reason = "Esvazie a caixa antes de recolher";
+                reason = "Esvazie tudo antes de recolher";
                 return false;
             }
             BuildPiece definition = piece.definition;

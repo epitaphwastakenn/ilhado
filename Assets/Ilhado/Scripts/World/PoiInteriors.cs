@@ -1032,6 +1032,7 @@ namespace Ilhado
                 for (int k = 0; k < l.placed.Count && !clash; k++) clash = l.placedHeights[k] > 1.2f && spot.rect.Overlaps(l.placed[k], 0.15f);
                 if (clash) continue;
                 Commit(l, spot, 0.02f);
+                if (l.b.owner != null) l.b.owner.AddWallArt(l.b.World(Floor(l, spot.center) + Vector3.up * 1.6f));
                 PoiFurniture.Picture(l.b, Floor(l, spot.center) + Vector3.up * l.b.Range(1.5f, 1.75f) + Quaternion.Euler(0f, spot.yaw, 0f) * Vector3.back * 0.03f, spot.yaw, width, width * l.b.Range(0.65f, 1.1f));
             }
         }

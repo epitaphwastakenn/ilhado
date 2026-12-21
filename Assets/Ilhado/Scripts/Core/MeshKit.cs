@@ -144,6 +144,18 @@ namespace Ilhado
             }
         }
 
+        public void Merge(MeshKit other)
+        {
+            int start = vertices.Count;
+            for (int i = 0; i < other.vertices.Count; i++)
+            {
+                vertices.Add(matrix.MultiplyPoint3x4(other.vertices[i]));
+                normals.Add(matrix.MultiplyVector(other.normals[i]).normalized);
+                uvs.Add(other.uvs[i]);
+            }
+            for (int i = 0; i < other.indices.Count; i++) indices.Add(start + other.indices[i]);
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name };

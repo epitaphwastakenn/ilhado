@@ -15,15 +15,22 @@ namespace Ilhado
         public string title = "Caixa";
         public float openRange = 4f;
         public float keepOpenRange = 6f;
+        public bool masculine;
+        public ContainerVisual visual;
 
         public NetworkVariable<FixedString64Bytes> networkTitle = new NetworkVariable<FixedString64Bytes>();
 
+        const float blindSeconds = 0.6f;
+
         readonly List<ulong> viewers = new List<ulong>();
+        readonly List<float> blindTimes = new List<float>();
         string cachedTitle;
         string openPrompt;
         string lockedPrompt;
         int syncedVersion = -1;
         float viewerCheckTimer;
+        Bounds sight;
+        bool sightKnown;
 
         public static ContainerBase current { get; private set; }
 
@@ -38,7 +45,16 @@ namespace Ilhado
         public string displayTitle => string.IsNullOrEmpty(cachedTitle) ? title : cachedTitle;
         public bool isEmpty => IsServer || !IsSpawned ? EnsureGrid().isEmpty : localSnapshot.isEmpty;
 
-        protected virtual SfxId openSound => SfxId.UiOpen;
+        protected virtual SfxId openSound => visual != null ? visual.openSfx : SfxId.UiOpen;
+
+        public Bounds sightBox
+        {
+            get
+            {
+                if (!sightKnown) MeasureSight();
+                return sight;
+            }
+        }
 
         public override void OnNetworkSpawn()
         {
@@ -59,6 +75,7 @@ namespace Ilhado
         {
             networkTitle.OnValueChanged -= OnTitleChanged;
             viewers.Clear();
+            blindTimes.Clear();
             if (current != this) return;
             current = null;
             GameEvents.RaiseContainerClosed();
@@ -88,6 +105,8 @@ namespace Ilhado
 
         public virtual bool CanAccess(PlayerAgent player) => player != null && player.isAlive;
 
+        public bool Sees(PlayerAgent player) => ContainerSight.Sees(player, this);
+
         public virtual string GetPrompt(PlayerAgent viewer)
         {
             if (openPrompt == null) RefreshTitle();
@@ -102,7 +121,7 @@ namespace Ilhado
             if (!CanAccess(viewer))
             {
                 Sfx.Play(SfxId.DoorLocked, 0.8f);
-                GameEvents.Notify(displayTitle + " está trancada.", UiTheme.bad);
+                GameEvents.Notify(displayTitle + (masculine ? " está trancado." : " está trancada."), UiTheme.bad);
                 return;
             }
             RequestOpenRpc();
@@ -110,7 +129,7 @@ namespace Ilhado
 
         public bool ServerCanUse(PlayerAgent player)
         {
-            return player != null && player.isAlive && DistanceTo(player) <= keepOpenRange + 0.75f && CanAccess(player);
+            return player != null && player.isAlive && DistanceTo(player) <= keepOpenRange + 0.75f && CanAccess(player) && (IsViewer(player.OwnerClientId) || Sees(player));
         }
 
         public bool IsViewer(ulong clientId) => viewers.Contains(clientId);
@@ -150,6 +169,7 @@ namespace Ilhado
         {
             for (int i = viewers.Count - 1; i >= 0; i--) SendForceClose(viewers[i]);
             viewers.Clear();
+            blindTimes.Clear();
         }
 
         [Rpc(SendTo.Server)]
@@ -157,10 +177,14 @@ namespace Ilhado
         {
             ulong sender = rpcParams.Receive.SenderClientId;
             PlayerAgent player = Game.FindPlayer(sender);
-            if (player == null || !player.isAlive || DistanceTo(player) > openRange + 1f || !CanAccess(player)) return;
+            if (player == null || !player.isAlive || DistanceTo(player) > openRange + 1f || !CanAccess(player) || !Sees(player)) return;
             EnsureGrid();
             OnServerOpening(player);
-            if (!viewers.Contains(sender)) viewers.Add(sender);
+            if (!viewers.Contains(sender))
+            {
+                viewers.Add(sender);
+                blindTimes.Add(0f);
+            }
             OpenRpc(ContainerSnapshot.From(grid), RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
 
@@ -168,7 +192,7 @@ namespace Ilhado
         public void RequestCloseRpc(RpcParams rpcParams = default)
         {
             ulong sender = rpcParams.Receive.SenderClientId;
-            if (!viewers.Remove(sender)) return;
+            if (!RemoveViewer(viewers.IndexOf(sender))) return;
             OnServerClosed(sender);
             ClosedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
@@ -179,7 +203,7 @@ namespace Ilhado
             ApplySnapshot(snapshot);
             if (current != null && current != this && current.IsSpawned) current.RequestCloseRpc();
             current = this;
-            Sfx.Play(openSound, 0.7f);
+            Sfx.Play(openSound, 0.7f, visual != null ? visual.pitch : 1f);
             changed?.Invoke();
             GameEvents.RaiseContainerOpened(this);
         }
@@ -247,11 +271,42 @@ namespace Ilhado
             {
                 ulong id = viewers[i];
                 PlayerAgent player = Game.FindPlayer(id);
-                if (player != null && player.isAlive && DistanceTo(player) <= keepOpenRange && CanAccess(player)) continue;
-                viewers.RemoveAt(i);
+                if (player != null && player.isAlive && DistanceTo(player) <= keepOpenRange && CanAccess(player) && KeepsSight(i, player)) continue;
+                RemoveViewer(i);
                 OnServerClosed(id);
                 SendForceClose(id);
             }
+        }
+
+        bool KeepsSight(int index, PlayerAgent player)
+        {
+            blindTimes[index] = Sees(player) ? 0f : blindTimes[index] + 0.25f;
+            return blindTimes[index] < blindSeconds;
+        }
+
+        bool RemoveViewer(int index)
+        {
+            if (index < 0) return false;
+            viewers.RemoveAt(index);
+            blindTimes.RemoveAt(index);
+            return true;
+        }
+
+        void MeasureSight()
+        {
+            sightKnown = true;
+            BoxCollider best = null;
+            foreach (BoxCollider box in GetComponentsInChildren<BoxCollider>())
+            {
+                if (best == null || best.isTrigger && !box.isTrigger) best = box;
+            }
+            if (best == null)
+            {
+                sight = new Bounds(Vector3.up * 0.25f, Vector3.one * 0.4f);
+                return;
+            }
+            Vector3 center = transform.InverseTransformPoint(best.transform.TransformPoint(best.center));
+            sight = new Bounds(center, best.size);
         }
 
         void SyncViewers()
@@ -263,7 +318,7 @@ namespace Ilhado
                 ulong id = viewers[i];
                 if (!IsConnected(id))
                 {
-                    viewers.RemoveAt(i);
+                    RemoveViewer(i);
                     continue;
                 }
                 SyncRpc(snapshot, RpcTarget.Single(id, RpcTargetUse.Temp));
@@ -288,7 +343,7 @@ namespace Ilhado
             string value = networkTitle.Value.ToString();
             cachedTitle = string.IsNullOrEmpty(value) ? title : value;
             openPrompt = "[E] Abrir " + cachedTitle;
-            lockedPrompt = cachedTitle + " (trancada)";
+            lockedPrompt = cachedTitle + (masculine ? " (trancado)" : " (trancada)");
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

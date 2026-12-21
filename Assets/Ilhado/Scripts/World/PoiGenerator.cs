@@ -10,6 +10,7 @@ namespace Ilhado
     {
         public GameObject lootCratePrefab;
         public GameObject militaryCratePrefab;
+        public GameObject[] cratePrefabs = new GameObject[0];
         public GameObject traderPrefab;
         public Material material;
         public Material glowMaterial;
@@ -33,6 +34,7 @@ namespace Ilhado
         readonly List<PoiDoorway> openings = new List<PoiDoorway>();
         readonly List<PoiLootTop> tops = new List<PoiLootTop>();
         readonly List<Vector3> lootDoorList = new List<Vector3>();
+        readonly List<Vector3> wallArtList = new List<Vector3>();
         readonly List<PoiCrateSpot> thinned = new List<PoiCrateSpot>();
         readonly List<PoiDoorLeaf> doorLeaves = new List<PoiDoorLeaf>();
         readonly List<PoiDoorLeaf> leafScratch = new List<PoiDoorLeaf>(2);
@@ -62,6 +64,7 @@ namespace Ilhado
         public IReadOnlyList<PoiDoorway> doorways => openings;
         public IReadOnlyList<PoiLootTop> lootTops => tops;
         public IReadOnlyList<Vector3> lootDoors => lootDoorList;
+        public IReadOnlyList<Vector3> wallArt => wallArtList;
         public IReadOnlyList<PoiCrateSpot> removedCrates => thinned;
         public IReadOnlyList<PoiDoorLeaf> leaves => doorLeaves;
         public IReadOnlyList<Vector3> spawnPoints => spawnCandidates;
@@ -190,6 +193,7 @@ namespace Ilhado
             if (!Game.isServer || map == null || terrain == null) return;
             if (contentSpawned) DespawnServerContent();
             contentSpawned = true;
+            Physics.SyncTransforms();
             for (int i = 0; i < crates.Count; i++) SpawnCrate(crates[i]);
             if (hasTraderSpot) SpawnTrader();
             for (int i = 0; i < sites.Count; i++)
@@ -279,6 +283,8 @@ namespace Ilhado
         public void AddLootTop(PoiLootTop top) => tops.Add(top);
 
         public void AddLootDoor(Vector3 position) => lootDoorList.Add(position);
+
+        public void AddWallArt(Vector3 position) => wallArtList.Add(position);
 
         public int AddDoorway(PoiDoorway doorway)
         {
@@ -397,9 +403,8 @@ namespace Ilhado
         void SpawnCrate(PoiCrateSpot spot)
         {
             if (spot.poiIndex < 0 || spot.poiIndex >= sites.Count) return;
-            PoiSite site = sites[spot.poiIndex];
-            bool military = spot.military || site.info.kind == PoiKind.Military;
-            GameObject prefab = military && militaryCratePrefab != null ? militaryCratePrefab : lootCratePrefab;
+            CrateStyle style = PoiCrateStyles.Choose(this, spot, sites);
+            GameObject prefab = (int)style < cratePrefabs.Length ? cratePrefabs[(int)style] : lootCratePrefab;
             if (prefab == null) return;
             GameObject instance = Instantiate(prefab, spot.position, Quaternion.Euler(0f, spot.yaw, 0f));
             AlignBottom(instance, spot.position.y);
@@ -491,6 +496,7 @@ namespace Ilhado
             loot.Clear();
             tops.Clear();
             lootDoorList.Clear();
+            wallArtList.Clear();
             thinned.Clear();
             openings.Clear();
             doorLeaves.Clear();

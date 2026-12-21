@@ -15,8 +15,7 @@ namespace Ilhado.EditorTools
             BuildWorldItem(lit);
             BuildGroundLoot(lit);
             BuildDeathBag(lit);
-            BuildCrate(false, lit);
-            BuildCrate(true, lit);
+            CrateBuilder.Run(lit, BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial));
             AssetDatabase.SaveAssets();
         }
 
@@ -140,40 +139,6 @@ namespace Ilhado.EditorTools
             bag.keepOpenRange = 6f;
             bag.lifetimeMinutes = 20f;
             BuildKit.SavePrefab(root, AssetPaths.deathBagPrefab);
-        }
-
-        static void BuildCrate(bool military, Material lit)
-        {
-            string label = military ? "MilitaryCrate" : "LootCrate";
-            Mesh body = BuildKit.SaveMesh(ItemModels.CrateBody(military), meshFolder + "/" + label + "Body.asset");
-            Mesh lid = BuildKit.SaveMesh(ItemModels.CrateLid(military), meshFolder + "/" + label + "Lid.asset");
-            Vector3 size = military ? new Vector3(1.04f, 0.47f, 0.58f) : new Vector3(0.94f, 0.51f, 0.64f);
-            GameObject root = BuildKit.NewObject(label, null, Layers.item);
-            root.AddComponent<NetworkObject>();
-            var trigger = root.AddComponent<BoxCollider>();
-            trigger.isTrigger = true;
-            trigger.center = new Vector3(0f, size.y * 0.5f + 0.04f, 0f);
-            trigger.size = size + new Vector3(0.1f, 0.12f, 0.1f);
-            GameObject bodyObject = BuildKit.NewObject("Body", root.transform, Layers.item);
-            BuildKit.AddMesh(bodyObject, body, lit);
-            GameObject lidPivot = BuildKit.NewObject("Lid", root.transform, Layers.item);
-            lidPivot.transform.localPosition = military ? new Vector3(0f, 0.46f, 0.275f) : new Vector3(0f, 0.5f, 0.31f);
-            GameObject lidMesh = BuildKit.NewObject("LidMesh", lidPivot.transform, Layers.item);
-            BuildKit.AddMesh(lidMesh, lid, lit);
-            GameObject solid = BuildKit.NewObject("Solid", root.transform, Layers.world);
-            var blocker = solid.AddComponent<BoxCollider>();
-            blocker.center = new Vector3(0f, size.y * 0.5f, 0f);
-            blocker.size = size;
-            var crate = root.AddComponent<LootCrate>();
-            crate.width = military ? 7 : 6;
-            crate.height = 4;
-            crate.title = military ? "Caixa militar" : "Caixa de madeira";
-            crate.openRange = 4f;
-            crate.keepOpenRange = 6f;
-            crate.lid = lidPivot.transform;
-            crate.lidOpenEuler = new Vector3(108f, 0f, 0f);
-            crate.lootTableId = string.Empty;
-            BuildKit.SavePrefab(root, military ? AssetPaths.militaryCratePrefab : AssetPaths.lootCratePrefab);
         }
     }
 }

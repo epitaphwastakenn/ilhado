@@ -8,6 +8,7 @@ namespace Ilhado
     {
         public float emptyDespawnMinutes = 10f;
         public Transform lid;
+        public GameObject treasure;
         public Vector3 lidOpenEuler = new Vector3(110f, 0f, 0f);
         public float lidSpeed = 2.2f;
         public Transform beam;
@@ -167,6 +168,7 @@ namespace Ilhado
                 ApplyLid();
             }
             bool full = IsSpawned && !emptied.Value;
+            if (treasure != null && treasure.activeSelf != full) treasure.SetActive(full);
             float pulse = 0.75f + 0.25f * Mathf.Sin(clock * 2.4f);
             if (beam != null)
             {
