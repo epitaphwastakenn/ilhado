@@ -82,7 +82,7 @@ namespace Ilhado
             boosted = Time.time - lastBoostTime > slideRest;
             if (!boosted) horizontalVelocity *= slideChainLoss;
             slideTime = 0f;
-            slidePeak = Mathf.Min(sprintSpeed * slideBoost * SlideScale(), speed * slideGain);
+            slidePeak = Mathf.Min(sprintSpeed * slideBoost * SlideScale(), speed / slowMultiplier * slideGain);
             stance = PlayerStance.Sliding;
             lastSlideTime = Time.time;
             localSprinting = false;
@@ -130,7 +130,8 @@ namespace Ilhado
             Vector3 heading = speed > 0.01f ? horizontalVelocity / speed : transform.forward;
             float descent = Descent(heading);
             slideTime += dt * Mathf.Clamp(1f - descent * 3.2f, 0f, 2.4f);
-            float floor = boosted ? slidePeak * SlideCurve(slideTime) : 0f;
+            float slow = slowMultiplier;
+            float floor = boosted ? slidePeak * SlideCurve(slideTime) * slow : 0f;
             Vector3 pull = new Vector3(groundNormal.x, 0f, groundNormal.z) * (Mathf.Abs(gravity) * groundNormal.y);
             float drag = slideFriction * (boosted && slideTime < slideHold ? 0.35f : 1f);
             horizontalVelocity = Vector3.MoveTowards(horizontalVelocity + pull * dt, Vector3.zero, drag * dt);
@@ -141,7 +142,7 @@ namespace Ilhado
                 float target = speed < floor ? Mathf.MoveTowards(speed, floor, slidePush * dt) : boosted && descent < 0.06f ? Mathf.MoveTowards(speed, floor, slidePush * 0.3f * dt) : speed;
                 horizontalVelocity *= target / speed;
             }
-            horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, slideMaxSpeed * SlideScale());
+            horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, slideMaxSpeed * SlideScale() * slow);
             Scrape(dt);
             if (horizontalVelocity.magnitude < slideEndSpeed) EndSlide();
         }
