@@ -98,6 +98,8 @@ namespace Ilhado.EditorTools
         readonly List<Influence> influences = new List<Influence>();
         readonly List<int> indices = new List<int>();
         readonly List<int> faceSlots = new List<int>();
+        readonly Dictionary<long, Vector2> coords = new Dictionary<long, Vector2>();
+        readonly Vector2[] corners = new Vector2[3];
 
         public int vertexCount => positions.Count;
         public int triangleCount => faceSlots.Count;
@@ -116,6 +118,10 @@ namespace Ilhado.EditorTools
             influences.Add(influence);
             return positions.Count - 1;
         }
+
+        public void Map(int vertex, int group, float across, float along) => coords[(long)vertex << 8 | (long)group] = new Vector2(across, along);
+
+        public bool TryCoord(int vertex, int group, out Vector2 coord) => coords.TryGetValue((long)vertex << 8 | (long)group, out coord);
 
         public void Triangle(int a, int b, int c, Vector3 outward, int slot)
         {
@@ -242,11 +248,20 @@ namespace Ilhado.EditorTools
             influences.AddRange(other.influences);
             for (int i = 0; i < other.indices.Count; i++) indices.Add(other.indices[i] + offset);
             faceSlots.AddRange(other.faceSlots);
+            foreach (KeyValuePair<long, Vector2> pair in other.coords) coords[pair.Key + ((long)offset << 8)] = pair.Value;
         }
 
         public void Transform(Matrix4x4 matrix)
         {
             for (int i = 0; i < positions.Count; i++) positions[i] = matrix.MultiplyPoint3x4(positions[i]);
+        }
+
+        public void ReplaceSlots(int firstVertex, System.Func<int, int> replace)
+        {
+            for (int i = 0; i < faceSlots.Count; i++)
+            {
+                if (indices[i * 3] >= firstVertex) faceSlots[i] = replace(faceSlots[i]);
+            }
         }
 
         public void ReplaceSlot(int from, int to)
@@ -255,6 +270,24 @@ namespace Ilhado.EditorTools
             {
                 if (faceSlots[i] == from) faceSlots[i] = to;
             }
+        }
+
+        public void RemoveFaces(System.Func<int, int, int, bool> match)
+        {
+            int kept = 0;
+            for (int t = 0; t < faceSlots.Count; t++)
+            {
+                int a = indices[t * 3];
+                int b = indices[t * 3 + 1];
+                int c = indices[t * 3 + 2];
+                if (match(a, b, c)) continue;
+                indices[kept * 3] = a;
+                indices[kept * 3 + 1] = b;
+                indices[kept * 3 + 2] = c;
+                faceSlots[kept++] = faceSlots[t];
+            }
+            indices.RemoveRange(kept * 3, indices.Count - kept * 3);
+            faceSlots.RemoveRange(kept, faceSlots.Count - kept);
         }
 
         public Bounds VertexBounds()
@@ -285,14 +318,15 @@ namespace Ilhado.EditorTools
             {
                 for (int t = 0; t < triangles; t++)
                 {
-                    Vector2 uv = CharacterLook.Uv(faceSlots[t]);
+                    if (faceSlots[t] < 0) continue;
+                    Corners(t);
                     for (int k = 0; k < 3; k++)
                     {
                         int source = indices[t * 3 + k];
                         outIndices.Add(outVertices.Count);
                         outVertices.Add(positions[source]);
                         outNormals.Add(faceNormals[t]);
-                        outUvs.Add(uv);
+                        outUvs.Add(corners[k]);
                         outWeights.Add(influences[source].ToBoneWeight());
                     }
                 }
@@ -310,10 +344,11 @@ namespace Ilhado.EditorTools
                     }
                 }
                 float crease = Mathf.Cos(creaseDegrees * Mathf.Deg2Rad);
-                var lookup = new Dictionary<long, int>();
+                var lookup = new Dictionary<(int, long, Vector2), int>();
                 for (int t = 0; t < triangles; t++)
                 {
-                    Vector2 uv = CharacterLook.Uv(faceSlots[t]);
+                    if (faceSlots[t] < 0) continue;
+                    Corners(t);
                     for (int k = 0; k < 3; k++)
                     {
                         int source = indices[t * 3 + k];
@@ -324,14 +359,14 @@ namespace Ilhado.EditorTools
                             normal += faceNormals[other] * CornerAngle(other, source);
                         }
                         normal = normal.sqrMagnitude > 1e-12f ? normal.normalized : faceNormals[t];
-                        long key = ((long)source << 29) | ((long)faceSlots[t] << 21) | Quantize(normal);
+                        (int, long, Vector2) key = (source, Quantize(normal), corners[k]);
                         if (!lookup.TryGetValue(key, out int index))
                         {
                             index = outVertices.Count;
                             lookup[key] = index;
                             outVertices.Add(positions[source]);
                             outNormals.Add(normal);
-                            outUvs.Add(uv);
+                            outUvs.Add(corners[k]);
                             outWeights.Add(influences[source].ToBoneWeight());
                         }
                         outIndices.Add(index);
@@ -351,6 +386,40 @@ namespace Ilhado.EditorTools
             }
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        void Corners(int triangle)
+        {
+            int slot = faceSlots[triangle];
+            if (slot < CharacterLook.mapped)
+            {
+                corners[0] = corners[1] = corners[2] = CharacterLook.Uv(slot);
+                return;
+            }
+            int group = CharacterLook.GroupOf(slot);
+            float anchor = float.NaN;
+            for (int k = 0; k < 3; k++)
+            {
+                int vertex = indices[triangle * 3 + k];
+                if (!TryCoord(vertex, group, out corners[k])) throw new System.InvalidOperationException("[Builder] Vértice sem coordenada de pele no grupo " + group + " em " + positions[vertex]);
+                if (float.IsNaN(anchor) && Mathf.Abs(corners[k].x) < 0.499f) anchor = corners[k].x;
+            }
+            if (float.IsNaN(anchor)) anchor = 0f;
+            float sum = 0f;
+            int known = 0;
+            for (int k = 0; k < 3; k++)
+            {
+                if (float.IsNaN(corners[k].x)) continue;
+                while (corners[k].x - anchor > 0.5f) corners[k].x -= 1f;
+                while (anchor - corners[k].x > 0.5f) corners[k].x += 1f;
+                sum += corners[k].x;
+                known++;
+            }
+            for (int k = 0; k < 3; k++)
+            {
+                if (float.IsNaN(corners[k].x)) corners[k].x = known > 0 ? sum / known : 0f;
+                corners[k] = CharacterLook.MappedUv(slot, corners[k]);
+            }
         }
 
         float CornerAngle(int triangle, int vertex)

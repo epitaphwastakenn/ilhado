@@ -68,12 +68,9 @@ namespace Ilhado.EditorTools
             camera.fieldOfView = 52;
             camera.aspect = (float)width / height;
             var rig = Object.Instantiate(BuildKit.Load<GameObject>(PlayerBuilder.viewModelRigPath)).GetComponent<ViewModel>();
-            var colors = new Color32[CharacterLook.slotCount];
-            CharacterLook.FillFixed(colors);
-            colors[CharacterLook.skin] = Palette.ColorOf(Swatch.Skin);
-            colors[CharacterLook.forearm] = Palette.ColorOf(Swatch.Skin);
-            colors[CharacterLook.shirtTrim] = Palette.ColorOf(Swatch.ClothGreen);
-            var look = new Texture2D(CharacterLook.size, CharacterLook.size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+            var colors = new Color32[CharacterLook.atlasWidth * CharacterLook.atlasHeight];
+            CharacterPaint.PaintView(colors, CharacterLook.atlasWidth, CharacterLook.atlasHeight, CharacterProfile.Default(), CharacterWear.None());
+            var look = new Texture2D(CharacterLook.atlasWidth, CharacterLook.atlasHeight, TextureFormat.RGBA32, false);
             look.SetPixels32(colors);
             look.Apply();
             var arms = new Material(rig.defaultMaterial) { mainTexture = look };
