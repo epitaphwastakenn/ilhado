@@ -16,7 +16,14 @@ namespace Ilhado.EditorTools
             for (int i = 0; i < 2; i++) kit.Rod(V(x, (i == 0 ? low : high) - 0.045f, z), V(x, (i == 0 ? low : high) + 0.045f, z), 0.014f, 6, swatch);
         }
 
-        static void PanelDoor(MeshKit kit, Vector3 center, Vector3 size, float rim, S frame, S panel, int panels)
+        static void PanelDoor(
+            MeshKit kit,
+            Vector3 center,
+            Vector3 size,
+            float rim,
+            S frame,
+            S panel,
+            int panels)
         {
             float half = size.z * 0.5f;
             for (int s = -1; s <= 1; s += 2) kit.Block(center + V(s * (size.x - rim) * 0.5f, 0f, 0f), V(rim, size.y, size.z), 0.007f, frame);

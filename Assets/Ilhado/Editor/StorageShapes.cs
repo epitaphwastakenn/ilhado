@@ -88,7 +88,14 @@ namespace Ilhado.EditorTools
 
         public static void Rod(this MeshKit kit, Vector3 from, Vector3 to, float radius, int sides, Swatch swatch) => kit.Cone(from, to, radius, radius, sides, swatch);
 
-        public static void Cone(this MeshKit kit, Vector3 from, Vector3 to, float fromRadius, float toRadius, int sides, Swatch swatch)
+        public static void Cone(
+            this MeshKit kit,
+            Vector3 from,
+            Vector3 to,
+            float fromRadius,
+            float toRadius,
+            int sides,
+            Swatch swatch)
         {
             Matrix4x4 frame = kit.matrix;
             kit.matrix = frame * Matrix4x4.TRS(from, Quaternion.FromToRotation(Vector3.up, to - from), Vector3.one);
@@ -96,7 +103,14 @@ namespace Ilhado.EditorTools
             kit.matrix = frame;
         }
 
-        public static void Tub(this MeshKit kit, Vector3 floor, Vector3 size, float wall, float bevel, Swatch outside, Swatch inside)
+        public static void Tub(
+            this MeshKit kit,
+            Vector3 floor,
+            Vector3 size,
+            float wall,
+            float bevel,
+            Swatch outside,
+            Swatch inside)
         {
             float middle = floor.y + size.y * 0.5f;
             for (int s = -1; s <= 1; s += 2)
@@ -108,7 +122,14 @@ namespace Ilhado.EditorTools
             kit.Liner(V(floor.x, middle + wall * 0.5f, floor.z), V(size.x - wall * 2f, size.y - wall, size.z - wall * 2f), Vector3.up, inside);
         }
 
-        public static void Cabinet(this MeshKit kit, Vector3 floor, Vector3 size, float wall, float bevel, Swatch outside, Swatch inside)
+        public static void Cabinet(
+            this MeshKit kit,
+            Vector3 floor,
+            Vector3 size,
+            float wall,
+            float bevel,
+            Swatch outside,
+            Swatch inside)
         {
             float middle = floor.y + size.y * 0.5f;
             for (int s = -1; s <= 1; s += 2)
@@ -136,7 +157,14 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void Pull(this MeshKit kit, Vector3 center, Vector3 along, Vector3 outward, float length, float radius, Swatch swatch)
+        public static void Pull(
+            this MeshKit kit,
+            Vector3 center,
+            Vector3 along,
+            Vector3 outward,
+            float length,
+            float radius,
+            Swatch swatch)
         {
             Vector3 lift = outward * (radius * 3.2f);
             Vector3 reach = along * (length * 0.5f);
@@ -144,7 +172,14 @@ namespace Ilhado.EditorTools
             kit.Rod(center - reach + lift, center + reach + lift, radius, 6, swatch);
         }
 
-        public static void Studs(this MeshKit kit, Vector3 from, Vector3 to, Vector3 outward, int count, float radius, Swatch swatch)
+        public static void Studs(
+            this MeshKit kit,
+            Vector3 from,
+            Vector3 to,
+            Vector3 outward,
+            int count,
+            float radius,
+            Swatch swatch)
         {
             for (int i = 0; i < count; i++)
             {

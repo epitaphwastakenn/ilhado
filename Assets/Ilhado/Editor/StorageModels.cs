@@ -205,7 +205,16 @@ namespace Ilhado.EditorTools
             return model;
         }
 
-        static void Barrel(MeshKit kit, Vector3 center, float width, float depth, float height, int staves, S first, S second, S inside)
+        static void Barrel(
+            MeshKit kit,
+            Vector3 center,
+            float width,
+            float depth,
+            float height,
+            int staves,
+            S first,
+            S second,
+            S inside)
         {
             for (int i = 0; i < staves; i++)
             {
@@ -222,7 +231,15 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void Band(MeshKit kit, Vector3 center, float width, float depth, float height, int staves, S swatch, S stud)
+        static void Band(
+            MeshKit kit,
+            Vector3 center,
+            float width,
+            float depth,
+            float height,
+            int staves,
+            S swatch,
+            S stud)
         {
             for (int i = 0; i < staves; i++)
             {
