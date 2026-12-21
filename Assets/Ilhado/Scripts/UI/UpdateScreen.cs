@@ -38,6 +38,9 @@ namespace Ilhado
     public class UpdateScreen : UiScreen
     {
         const float columnWidth = 980f;
+        const float headerHeight = 172f;
+        const float smallestNotes = 130f;
+        const float largestNotes = 420f;
 
         public UpdateManager manager;
 
@@ -48,6 +51,7 @@ namespace Ilhado
         TextMeshProUGUI notesLabel;
         TextMeshProUGUI statusLabel;
         TextMeshProUGUI percentLabel;
+        RectTransform content;
         RectTransform notesPanel;
         RectTransform barFrame;
         RectTransform barFill;
@@ -65,12 +69,12 @@ namespace Ilhado
 
         protected override void Build()
         {
-            Image background = UiKit.Panel(rect, "Background", new Color(0.04f, 0.05f, 0.06f, 0.97f));
+            Image background = UiKit.Panel(rect, "Background", new Color(0.04f, 0.05f, 0.06f, 1f));
             UiKit.Stretch(background.rectTransform);
-            Image glow = UiKit.Panel(rect, "Glow", new Color(0.98f, 0.72f, 0.22f, 0.07f), false);
+            Image glow = UiKit.Panel(rect, "Glow", new Color(0.98f, 0.72f, 0.22f, 0.018f), false);
             glow.sprite = UiCoreStyle.radialSprite;
             UiKit.Stretch(glow.rectTransform);
-            RectTransform content = UiKit.CreateRect("Content", rect);
+            content = UiKit.CreateRect("Content", rect);
             UiKit.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(columnWidth, 860f));
             TextMeshProUGUI brand = UiCoreStyle.Line(UiCoreStyle.Text(content, "Brand", "ILHADO", 72f, UiTheme.text, TextAlignmentOptions.Center));
             brand.fontStyle = FontStyles.Bold;
@@ -80,7 +84,7 @@ namespace Ilhado
             UiCoreStyle.TopLeft(titleLabel.rectTransform, 0f, 96f, columnWidth, 48f);
             Image notes = UiKit.Panel(content, "Notes", UiTheme.panel, false);
             notesPanel = notes.rectTransform;
-            UiCoreStyle.TopLeft(notesPanel, 0f, 172f, columnWidth, 380f);
+            UiCoreStyle.TopLeft(notesPanel, 0f, headerHeight, columnWidth, largestNotes);
             UiKit.Outline(notesPanel, UiTheme.border);
             notesTitle = UiCoreStyle.Line(UiKit.Label(notesPanel, "NotesTitle", "O QUE MUDOU", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.TopLeft));
             notesTitle.fontStyle = FontStyles.Bold;
@@ -91,7 +95,7 @@ namespace Ilhado
             notesLabel.overflowMode = TextOverflowModes.Ellipsis;
             UiKit.Stretch(notesLabel.rectTransform, 28f, 28f, 56f, 20f);
             messageLabel = UiKit.Label(content, "Message", string.Empty, UiTheme.bodySize + 2f, UiTheme.text, TextAlignmentOptions.Center);
-            UiCoreStyle.TopLeft(messageLabel.rectTransform, 40f, 172f, columnWidth - 80f, 380f);
+            UiCoreStyle.TopLeft(messageLabel.rectTransform, 40f, headerHeight, columnWidth - 80f, largestNotes);
             Image frame = UiKit.Panel(content, "Bar", UiTheme.barBackground, false);
             barFrame = frame.rectTransform;
             UiCoreStyle.TopLeft(barFrame, 0f, 598f, columnWidth, 26f);
@@ -185,7 +189,7 @@ namespace Ilhado
             pageButton.gameObject.SetActive(!working);
             playButton.gameObject.SetActive(manager.state != UpdateState.Installing);
             UiCoreStyle.SetCaption(playButton, working ? "Jogar sem atualizar" : "Jogar assim mesmo");
-            LayoutButtons();
+            Arrange(working);
             Button first = retryButton.gameObject.activeSelf ? retryButton : pageButton.gameObject.activeSelf ? pageButton : null;
             if (first != null) UiCoreStyle.Select(first);
             else UiCoreStyle.ClearSelection();
@@ -208,7 +212,33 @@ namespace Ilhado
             return builder.Length > 0;
         }
 
-        void LayoutButtons()
+        void Arrange(bool working)
+        {
+            float y = headerHeight;
+            if (notesPanel.gameObject.activeSelf)
+            {
+                float height = Mathf.Clamp(notesLabel.GetPreferredValues(notesLabel.text, columnWidth - 56f, 0f).y + 84f, smallestNotes, largestNotes);
+                UiCoreStyle.TopLeft(notesPanel, 0f, y, columnWidth, height);
+                y += height + 44f;
+            }
+            else if (!working)
+            {
+                float height = messageLabel.GetPreferredValues(messageLabel.text, columnWidth - 80f, 0f).y + 12f;
+                UiCoreStyle.TopLeft(messageLabel.rectTransform, 40f, y, columnWidth - 80f, height);
+                y += height + 48f;
+            }
+            if (working)
+            {
+                UiCoreStyle.TopLeft(barFrame, 0f, y, columnWidth, 26f);
+                UiCoreStyle.TopLeft(statusLabel.rectTransform, 0f, y + 36f, columnWidth - 120f, 32f);
+                UiCoreStyle.TopLeft(percentLabel.rectTransform, columnWidth - 120f, y + 36f, 120f, 32f);
+                y += 110f;
+            }
+            LayoutButtons(y);
+            content.sizeDelta = new Vector2(columnWidth, y + 54f);
+        }
+
+        void LayoutButtons(float y)
         {
             Button[] buttons = { retryButton, pageButton, playButton };
             float[] widths = { 240f, 320f, 260f };
@@ -221,7 +251,7 @@ namespace Ilhado
             for (int i = 0; i < buttons.Length; i++)
             {
                 if (!buttons[i].gameObject.activeSelf) continue;
-                UiCoreStyle.TopLeft((RectTransform)buttons[i].transform, x, 712f, widths[i], 54f);
+                UiCoreStyle.TopLeft((RectTransform)buttons[i].transform, x, y, widths[i], 54f);
                 x += widths[i] + 16f;
             }
         }

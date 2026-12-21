@@ -56,22 +56,30 @@ namespace Ilhado
         {
             IEnumerator Start()
             {
-                while (Time.realtimeSinceStartup < 6f || Game.ui == null || Game.session == null) yield return null;
+                while (Game.ui == null || Game.session == null || FindAnyObjectByType<AutoPilot>() == null) yield return null;
+                yield return new WaitForSecondsRealtime(3f);
                 var pilot = FindAnyObjectByType<AutoPilot>();
+                UpdateManager updates = UpdateManager.instance;
+                if (updates != null)
+                {
+                    float limit = Time.realtimeSinceStartup + 3f;
+                    while (updates.state == UpdateState.Checking && Time.realtimeSinceStartup < limit) yield return null;
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    pilot.Shot("u_tela_" + updates.state);
+                    if (updates.state != UpdateState.Offline)
+                    {
+                        updates.Postpone();
+                        yield return new WaitForSecondsRealtime(0.8f);
+                        pilot.Shot("u_depois_" + updates.state);
+                        UpdateManager.OfferFor("1-99.0.0");
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        pilot.Shot("u_oferta");
+                        yield break;
+                    }
+                }
                 Click(Game.ui.mainMenu, "Host");
-                yield return new WaitForSecondsRealtime(1f);
+                yield return new WaitForSecondsRealtime(0.9f);
                 pilot.Shot("u_mundos");
-                Click(Game.ui.mainMenu, "Host");
-                yield return new WaitForSecondsRealtime(0.7f);
-                if (UpdateManager.instance == null) yield break;
-                pilot.Shot("u_tela_" + UpdateManager.instance.state);
-                UpdateManager.instance.Postpone();
-                yield return new WaitForSecondsRealtime(0.8f);
-                pilot.Shot("u_depois_" + UpdateManager.instance.state);
-                UpdateManager.OfferFor("1-99.0.0");
-                yield return new WaitForSecondsRealtime(0.5f);
-                pilot.Shot("u_oferta");
-                Game.ui.dialog.Close();
             }
         }
 

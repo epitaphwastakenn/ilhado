@@ -159,7 +159,7 @@ namespace Ilhado
             catch (Exception exception)
             {
                 log("erro na cópia, desfazendo: " + exception);
-                result.message = exception.Message;
+                result.message = "o Windows não deixou trocar os arquivos do jogo";
                 result.damaged = !Restore(applied, log);
             }
             return result;
