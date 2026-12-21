@@ -22,6 +22,10 @@ namespace Ilhado.EditorTools
         public bool torso;
         public int slot = CharacterLook.hair;
         public int rimSlot = -1;
+        public Func<float, float, float> tipAt;
+        public bool lining;
+
+        public bool mapped => slot >= CharacterLook.mapped;
     }
 
     public static class HeadShell
@@ -36,6 +40,7 @@ namespace Ilhado.EditorTools
             int columnCount = closed ? columns : columns + 1;
             int rowCount = pole ? spec.rows : spec.rows + 1;
             var outer = new int[columnCount, rowCount];
+            var facing = new Vector3[columnCount, rowCount];
             var bottomBase = new Vector3[columnCount];
             var bottomNormal = new Vector3[columnCount];
             var topBase = new Vector3[columnCount];
@@ -55,7 +60,9 @@ namespace Ilhado.EditorTools
                     float v = r / (float)spec.rows;
                     Sample(points, normals, lengths, v, out Vector3 point, out Vector3 normal);
                     float depth = spec.thickness(theta, v);
-                    outer[c, r] = sculpt.Add(point + normal * depth, InfluenceAt(spec, point));
+                    facing[c, r] = normal;
+                    outer[c, r] = sculpt.Add(point + normal * depth, InfluenceAt(spec, point + normal * depth));
+                    MapStrand(sculpt, spec, outer[c, r], theta, v);
                 }
                 Sample(points, normals, lengths, 0f, out bottomBase[c], out bottomNormal[c]);
                 Sample(points, normals, lengths, 1f, out topBase[c], out topNormal[c]);
@@ -69,15 +76,17 @@ namespace Ilhado.EditorTools
                 {
                     float v = (r + 0.5f) / spec.rows;
                     int slot = spec.slotAt != null ? spec.slotAt(theta, v) : spec.slot;
-                    Vector3 outward = Outward(sculpt, outer[c, r], outer[next, r], outer[next, r + 1], outer[c, r + 1], bottomNormal[c] + topNormal[c]);
+                    Vector3 outward = Outward(sculpt, outer[c, r], outer[next, r], outer[next, r + 1], outer[c, r + 1], facing[c, r] + facing[next, r] + facing[next, r + 1] + facing[c, r + 1]);
                     sculpt.Quad(outer[c, r], outer[next, r], outer[next, r + 1], outer[c, r + 1], outward, slot);
                 }
             }
             int rim = spec.rimSlot >= 0 ? spec.rimSlot : spec.slot;
+            if (spec.lining) Lining(sculpt, spec, outer, columnCount, quads, rowCount, rim);
             if (pole)
             {
                 float poleDepth = spec.thickness(0f, 1f);
                 int apex = sculpt.Add(CharacterBody.crownPole + Vector3.up * poleDepth, spec.influence);
+                MapStrand(sculpt, spec, apex, float.NaN, 1f);
                 int last = rowCount - 1;
                 for (int c = 0; c < quads; c++)
                 {
@@ -95,6 +104,41 @@ namespace Ilhado.EditorTools
             if (closed) return;
             SideRim(sculpt, spec, outer, 0, 1, rowCount, rim, pole);
             SideRim(sculpt, spec, outer, columnCount - 1, columnCount - 2, rowCount, rim, pole);
+        }
+
+        static void Lining(
+            Sculpt sculpt,
+            ShellSpec spec,
+            int[,] outer,
+            int columnCount,
+            int quads,
+            int rowCount,
+            int slot
+        )
+        {
+            var inner = new int[columnCount, rowCount];
+            for (int c = 0; c < columnCount; c++)
+            {
+                float theta = Theta(spec, c);
+                for (int r = 0; r < rowCount; r++)
+                {
+                    Vector3 p = sculpt.Position(outer[c, r]);
+                    BaseSurface(spec, theta, p.y, out Vector3 point, out Vector3 normal);
+                    Vector3 at = Vector3.Lerp(p, new Vector3(point.x, p.y, point.z), 0.85f) - normal * spec.rimDepth;
+                    inner[c, r] = sculpt.Add(at, InfluenceAt(spec, at));
+                    MapStrand(sculpt, spec, inner[c, r], theta, r / (float)spec.rows);
+                }
+            }
+            for (int c = 0; c < quads; c++)
+            {
+                int next = (c + 1) % columnCount;
+                for (int r = 0; r + 1 < rowCount; r++)
+                {
+                    if (sculpt.Position(outer[c, r]).y > spec.curtain && sculpt.Position(outer[next, r]).y > spec.curtain) continue;
+                    Vector3 center = (sculpt.Position(inner[c, r]) + sculpt.Position(inner[next, r + 1])) * 0.5f;
+                    sculpt.Quad(inner[c, r], inner[next, r], inner[next, r + 1], inner[c, r + 1], new Vector3(-center.x, 0f, -center.z), slot);
+                }
+            }
         }
 
         static Vector3 Outward(Sculpt sculpt, int a, int b, int c, int d, Vector3 fallback)
@@ -117,7 +161,11 @@ namespace Ilhado.EditorTools
         )
         {
             var inner = new int[columnCount];
-            for (int c = 0; c < columnCount; c++) inner[c] = sculpt.Add(bases[c] - normals[c] * spec.rimDepth, InfluenceAt(spec, bases[c]));
+            for (int c = 0; c < columnCount; c++)
+            {
+                inner[c] = sculpt.Add(bases[c] - normals[c] * spec.rimDepth, InfluenceAt(spec, bases[c]));
+                MapStrand(sculpt, spec, inner[c], Theta(spec, c), row / (float)spec.rows);
+            }
             int quads = closed ? columnCount : columnCount - 1;
             for (int c = 0; c < quads; c++)
             {
@@ -150,12 +198,20 @@ namespace Ilhado.EditorTools
             {
                 Sample(points, normals, lengths, r / (float)spec.rows, out Vector3 point, out Vector3 normal);
                 inner[r] = sculpt.Add(point - normal * spec.rimDepth, InfluenceAt(spec, point));
+                MapStrand(sculpt, spec, inner[r], theta, r / (float)spec.rows);
             }
             for (int r = 0; r + 1 < rowCount; r++)
             {
                 Vector3 away = sculpt.Position(outer[column, r]) - sculpt.Position(outer[neighbour, r]);
                 sculpt.Quad(outer[column, r], outer[column, r + 1], inner[r + 1], inner[r], away, slot);
             }
+        }
+
+        static void MapStrand(Sculpt sculpt, ShellSpec spec, int vertex, float theta, float v)
+        {
+            if (!spec.mapped) return;
+            float across = float.IsNaN(theta) ? theta : Mathf.DeltaAngle(0f, theta * Mathf.Rad2Deg) / 360f;
+            sculpt.Map(vertex, CharacterLook.GroupOf(spec.slot), across, spec.tipAt != null && !float.IsNaN(theta) ? spec.tipAt(theta, v) : 1f - v);
         }
 
         static Influence InfluenceAt(ShellSpec spec, Vector3 point) => spec.influenceAt != null ? spec.influenceAt(point) : spec.influence;

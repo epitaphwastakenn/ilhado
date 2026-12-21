@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,7 +17,6 @@ namespace Ilhado.EditorTools
         {
             public Transform root;
             public Transform[] bones;
-            public Matrix4x4[] bindposes;
             public Material lit;
             public Material glow;
             public int layer;
@@ -25,23 +25,8 @@ namespace Ilhado.EditorTools
 
         public static CharacterModel Build(GameObject root, int layer, Material lit, Material glow)
         {
-            var rig = new Rig { root = root.transform, lit = lit, glow = glow, layer = layer, bones = new Transform[CharacterBody.boneCount], bindposes = CharacterBody.Bindposes() };
+            var rig = new Rig { root = root.transform, lit = lit, glow = glow, layer = layer, bones = new Transform[CharacterBody.boneCount] };
             CreateBones(rig);
-            Part(rig, "Body", CharacterPartGroup.Body, 0, CharacterBody.Build);
-            for (int i = 0; i < 3; i++) Part(rig, "Face" + i, CharacterPartGroup.Face, i, s => CharacterFace.Build(s, i));
-            for (int i = 1; i < CharacterHair.styleCount; i++)
-            {
-                Part(rig, "Hair" + i, CharacterPartGroup.Hair, i, s => CharacterHair.Build(s, i, false));
-                Part(rig, "HairUnderHat" + i, CharacterPartGroup.HairUnderHat, i, s => CharacterHair.Build(s, i, true));
-            }
-            for (int i = 1; i <= 2; i++) Part(rig, "Beard" + i, CharacterPartGroup.Beard, i, s => CharacterHair.BuildBeard(s, i));
-            for (int i = 0; i < CharacterClothes.shirtStyles; i++) Part(rig, "Shirt" + i, CharacterPartGroup.Shirt, i, s => CharacterClothes.BuildShirt(s, i));
-            for (int i = 0; i < CharacterClothes.pantsStyles; i++) Part(rig, "Pants" + i, CharacterPartGroup.Pants, i, s => CharacterClothes.BuildPants(s, i));
-            for (int i = 0; i < CharacterClothes.vestStyles; i++) Part(rig, "Vest" + i, CharacterPartGroup.Vest, i, s => CharacterClothes.BuildVest(s, i));
-            for (int i = 0; i < CharacterClothes.backpackStyles; i++) Part(rig, "Backpack" + i, CharacterPartGroup.Backpack, i, s => CharacterClothes.BuildBackpack(s, i));
-            for (int i = 0; i < CharacterHeadwear.hatStyles; i++) Part(rig, "Hat" + i, CharacterPartGroup.Hat, i, s => CharacterHeadwear.BuildHat(s, i));
-            for (int i = 0; i < CharacterHeadwear.glassesStyles; i++) Part(rig, "Glasses" + i, CharacterPartGroup.Glasses, i, s => CharacterHeadwear.BuildGlasses(s, i));
-            for (int i = 0; i < CharacterHeadwear.maskStyles; i++) Part(rig, "Mask" + i, CharacterPartGroup.Mask, i, s => CharacterHeadwear.BuildMask(s, i));
             CharacterModel model = root.AddComponent<CharacterModel>();
             Transform[] b = rig.bones;
             model.rig = b[CharacterBody.rig];
@@ -65,59 +50,34 @@ namespace Ilhado.EditorTools
             model.ankleHeight = 0.09f;
             model.handLength = 0.066f;
             model.heldMaterial = lit;
+            model.library = SaveLibrary(layer == 0);
+            model.skin = AddSkin(rig);
             BuildHeld(rig, model);
             BuildRelic(rig, model);
             BuildFlashlight(rig, model);
             model.parts = rig.parts.ToArray();
-            if (layer == 0) Summary(rig);
             return model;
         }
 
-        static void Summary(Rig r)
+        static TextAsset SaveLibrary(bool rebuild)
         {
-            var builder = new System.Text.StringBuilder("[Builder] Personagem:");
-            foreach (CharacterPart part in r.parts)
-            {
-                var skinned = part.renderer as SkinnedMeshRenderer;
-                if (skinned == null || skinned.sharedMesh == null) continue;
-                builder.Append(' ').Append(skinned.name.Replace("Character", "")).Append('=').Append(skinned.sharedMesh.triangles.Length / 3);
-            }
-            Debug.Log(builder.ToString());
+            const string path = meshFolder + "/CharacterParts.bytes";
+            var existing = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            if (existing != null && !rebuild) return existing;
+            BuildKit.EnsureParentFolder(path);
+            byte[] data = CharacterPartsBuilder.Serialize(out string summary);
+            Debug.Log("[Builder] Personagem: " + summary);
+            File.WriteAllBytes(path, data);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(path);
         }
 
         public static void AddGear(CharacterModel model, string name, int kind, Material lit)
         {
-            Transform[] bones = BonesOf(model);
             var sculpt = new Sculpt();
             CharacterClothes.BuildGear(sculpt, kind);
             Mesh mesh = SaveSkinned(sculpt.ToMesh(name, CharacterBody.Bindposes(), true, creaseAngle), AssetPaths.meshes + "/Enemies/" + name + ".asset");
-            SkinnedMeshRenderer renderer = AddSkinned(model.transform, name, mesh, bones, lit, model.gameObject.layer);
-            var parts = new List<CharacterPart>(model.parts) { new CharacterPart { renderer = renderer, group = CharacterPartGroup.Gear, variant = 0, look = true } };
-            model.parts = parts.ToArray();
-        }
-
-        static Transform[] BonesOf(CharacterModel model)
-        {
-            var bones = new Transform[CharacterBody.boneCount];
-            bones[CharacterBody.rig] = model.rig;
-            bones[CharacterBody.hips] = model.hips;
-            bones[CharacterBody.torso] = model.torso;
-            bones[CharacterBody.head] = model.head;
-            bones[CharacterBody.eyes] = model.eyes;
-            bones[CharacterBody.ponytail] = model.ponytail;
-            bones[CharacterBody.armLeft] = model.armLeft;
-            bones[CharacterBody.forearmLeft] = model.forearmLeft;
-            bones[CharacterBody.handLeft] = model.handLeft;
-            bones[CharacterBody.armRight] = model.armRight;
-            bones[CharacterBody.forearmRight] = model.forearmRight;
-            bones[CharacterBody.handRight] = model.handRight;
-            bones[CharacterBody.legLeft] = model.legLeft;
-            bones[CharacterBody.shinLeft] = model.shinLeft;
-            bones[CharacterBody.footLeft] = model.footLeft;
-            bones[CharacterBody.legRight] = model.legRight;
-            bones[CharacterBody.shinRight] = model.shinRight;
-            bones[CharacterBody.footRight] = model.footRight;
-            return bones;
+            model.gear = new List<Mesh>(model.gear) { mesh }.ToArray();
         }
 
         static void CreateBones(Rig r)
@@ -131,29 +91,17 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void Part(Rig r, string name, CharacterPartGroup group, int variant, System.Action<Sculpt> build)
+        static SkinnedMeshRenderer AddSkin(Rig r)
         {
-            var sculpt = new Sculpt();
-            build(sculpt);
-            if (sculpt.triangleCount == 0) return;
-            string assetName = "Character" + name;
-            Mesh mesh = SaveSkinned(sculpt.ToMesh(assetName, r.bindposes, true, creaseAngle), meshFolder + "/" + assetName + ".asset");
-            SkinnedMeshRenderer renderer = AddSkinned(r.root, assetName, mesh, r.bones, r.lit, r.layer);
-            r.parts.Add(new CharacterPart { renderer = renderer, group = group, variant = (byte)variant, look = true });
-        }
-
-        static SkinnedMeshRenderer AddSkinned(Transform parent, string name, Mesh mesh, Transform[] bones, Material material, int layer)
-        {
-            GameObject go = BuildKit.NewObject(name, parent, layer);
+            GameObject go = BuildKit.NewObject("Skin", r.root, r.layer);
             var skinned = go.AddComponent<SkinnedMeshRenderer>();
-            skinned.sharedMesh = mesh;
-            skinned.bones = bones;
-            skinned.rootBone = bones[CharacterBody.rig];
+            skinned.bones = r.bones;
+            skinned.rootBone = r.bones[CharacterBody.rig];
             skinned.quality = SkinQuality.Bone4;
             skinned.updateWhenOffscreen = false;
             skinned.skinnedMotionVectors = false;
             skinned.localBounds = partBounds;
-            skinned.sharedMaterial = material;
+            skinned.sharedMaterial = r.lit;
             skinned.shadowCastingMode = ShadowCastingMode.On;
             skinned.receiveShadows = true;
             return skinned;
@@ -218,7 +166,7 @@ namespace Ilhado.EditorTools
         public static Mesh SaveSkinned(Mesh mesh, string path)
         {
             BuildKit.EnsureParentFolder(path);
-            mesh.name = System.IO.Path.GetFileNameWithoutExtension(path);
+            mesh.name = Path.GetFileNameWithoutExtension(path);
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing == null)
             {

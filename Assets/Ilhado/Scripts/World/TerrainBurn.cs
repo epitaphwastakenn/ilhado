@@ -50,6 +50,12 @@ namespace Ilhado
             }
         }
 
+        bool Dry(int i, int j)
+        {
+            float limit = seaLevel - 0.4f;
+            return Vertex(i, j).y > limit || Vertex(i + 1, j).y > limit || Vertex(i, j + 1).y > limit || Vertex(i + 1, j + 1).y > limit;
+        }
+
         public bool FillBurnTile(int tileX, int tileZ, Mesh mesh, List<Vector3> points, List<Vector3> normals, List<int> indices)
         {
             points.Clear();
@@ -61,7 +67,7 @@ namespace Ilhado
             {
                 for (int i = minI; i < minI + burnTileCells; i++)
                 {
-                    if (i < 0 || j < 0 || i >= cells || j >= cells || IsCaveCell(i, j) || !RenderCell(i, j, seaLevel - 0.4f)) continue;
+                    if (i < 0 || j < 0 || i >= cells || j >= cells || IsCaveCell(i, j) || !RenderCell(i, j) || !Dry(i, j)) continue;
                     AddBurnTriangle(i, j, i + 1, j + 1, i + 1, j, points, normals, indices);
                     AddBurnTriangle(i, j, i, j + 1, i + 1, j + 1, points, normals, indices);
                 }

@@ -148,7 +148,7 @@ namespace Ilhado
             profileSubmitted = true;
             var requested = new FixedString32Bytes();
             requested.CopyFromTruncated(GameSettings.playerName);
-            SubmitProfileRpc(requested, GameSettings.profile.Pack());
+            SubmitProfileRpc(requested, GameSettings.profile);
         }
 
         public Ray AimRay()
@@ -190,12 +190,12 @@ namespace Ilhado
         }
 
         [Rpc(SendTo.Server)]
-        void SubmitProfileRpc(FixedString32Bytes requestedName, int packedProfile, RpcParams rpcParams = default)
+        void SubmitProfileRpc(FixedString32Bytes requestedName, CharacterProfile requestedLook, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             if (Time.time - lastProfileUpdate < 0.5f) return;
             lastProfileUpdate = Time.time;
-            profile.Value = CharacterProfile.Unpack(packedProfile);
+            profile.Value = requestedLook.Sanitized();
             if (serverIdentified) return;
             serverIdentified = true;
             var unique = new FixedString32Bytes();

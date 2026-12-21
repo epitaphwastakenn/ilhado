@@ -7,6 +7,10 @@ namespace Ilhado
     public static class GameSettings
     {
         public const ushort defaultPort = 7777;
+        public const int lookPresetCount = 3;
+        const string lookKey = "characterLook";
+        const string oldLookKey = "characterProfile";
+        const string presetKey = "characterPreset";
 
         public static float mouseSensitivity
         {
@@ -69,9 +73,17 @@ namespace Ilhado
 
         public static CharacterProfile profile
         {
-            get => CharacterProfile.Unpack(PlayerPrefs.GetInt("characterProfile", CharacterProfile.Default().Pack()));
-            set => PlayerPrefs.SetInt("characterProfile", value.Pack());
+            get
+            {
+                if (CharacterProfile.TryDecode(PlayerPrefs.GetString(lookKey, string.Empty), out CharacterProfile saved)) return saved;
+                return PlayerPrefs.HasKey(oldLookKey) ? CharacterProfile.FromLegacy(PlayerPrefs.GetInt(oldLookKey)) : CharacterProfile.Default();
+            }
+            set => PlayerPrefs.SetString(lookKey, value.Sanitized().Encode());
         }
+
+        public static bool TryGetLookPreset(int slot, out CharacterProfile preset) => CharacterProfile.TryDecode(PlayerPrefs.GetString(presetKey + slot, string.Empty), out preset);
+
+        public static void SetLookPreset(int slot, CharacterProfile preset) => PlayerPrefs.SetString(presetKey + slot, preset.Sanitized().Encode());
 
         public static void Save() => PlayerPrefs.Save();
 

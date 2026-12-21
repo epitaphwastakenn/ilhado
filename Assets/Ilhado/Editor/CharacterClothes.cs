@@ -19,7 +19,7 @@ namespace Ilhado.EditorTools
             return new RingSpec(new Vector3(0f, y, section.offset), Vector3.up, section.width + grow, section.depth + grow, section.squareness);
         }
 
-        static void TorsoBand(Sculpt sculpt, float y, float grow, float halfWidth, int slot)
+        public static void TorsoBand(Sculpt sculpt, float y, float grow, float halfWidth, int slot)
         {
             Shapes.Band(sculpt, ColumnRing(y, 0f), Vector3.forward, 0.004f, grow, halfWidth, CharacterBody.columnSides, Torso, slot);
         }

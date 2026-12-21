@@ -96,6 +96,33 @@ namespace Ilhado.EditorTools
             }
         }
 
+        public static void Loft(
+            Sculpt sculpt,
+            IList<Vector3> path,
+            IList<float> side,
+            IList<float> front,
+            int sides,
+            Influence influence,
+            int slot,
+            Vector3 reference,
+            float squareness
+        )
+        {
+            int[] previous = null;
+            int last = path.Count - 1;
+            for (int i = 0; i <= last; i++)
+            {
+                Vector3 forward = i == 0 ? path[1] - path[0] : i == last ? path[last] - path[last - 1] : (path[i + 1] - path[i]).normalized + (path[i] - path[i - 1]).normalized;
+                Vector3 axis = forward.normalized;
+                int[] ring = CharacterBody.Ring(sculpt, new RingSpec(path[i], axis, side[i], front[i], squareness), sides, influence, reference);
+                if (previous == null) sculpt.Cap(ring, path[0] - axis * Mathf.Min(side[0], front[0]) * 0.55f, influence, slot);
+                else ring = sculpt.Bridge(previous, ring, slot);
+                previous = ring;
+            }
+            Vector3 end = (path[last] - path[last - 1]).normalized;
+            sculpt.Cap(previous, path[last] + end * Mathf.Min(side[last], front[last]) * 0.55f, influence, slot);
+        }
+
         public static void Band(
             Sculpt sculpt,
             RingSpec spec,

@@ -91,7 +91,6 @@ namespace Ilhado.EditorTools
         public const int columnSides = 24;
         public const int armSides = 12;
         public const int legSides = 14;
-        public const int thumbSides = 6;
 
         public static readonly string[] boneNames = { "Rig", "Hips", "Torso", "Head", "Eyes", "Ponytail", "ArmL", "ForearmL", "HandL", "ArmR", "ForearmR", "HandR", "LegL", "ShinL", "FootL", "LegR", "ShinR", "FootR" };
         public static readonly int[] boneParents = { -1, rig, hips, torso, head, head, torso, armLeft, forearmLeft, torso, armRight, forearmRight, hips, legLeft, shinLeft, hips, legRight, shinRight };
@@ -134,13 +133,18 @@ namespace Ilhado.EditorTools
             new Section(1.368f, 0.15f, 0.112f, 2.3f, -0.01f),
             new Section(1.392f, 0.094f, 0.088f, 2f, -0.006f),
             new Section(1.402f, 0.172f, 0.15f, 2.4f, 0.012f),
+            new Section(1.418f, 0.204f, 0.182f, 2.55f, 0.012f),
             new Section(1.44f, 0.224f, 0.202f, 2.7f, 0.012f),
+            new Section(1.472f, 0.2375f, 0.2155f, 2.8f, 0.0115f),
             new Section(1.51f, 0.244f, 0.222f, 2.9f, 0.01f),
             new Section(1.6f, 0.248f, 0.226f, 3f, 0.006f),
             new Section(1.69f, 0.244f, 0.222f, 3f, 0f),
+            new Section(1.728f, 0.2362f, 0.2162f, 2.9f, -0.002f),
             new Section(1.76f, 0.224f, 0.206f, 2.8f, -0.004f),
+            new Section(1.787f, 0.2055f, 0.1885f, 2.7f, -0.006f),
             new Section(1.808f, 0.182f, 0.166f, 2.6f, -0.008f),
-            new Section(1.838f, 0.112f, 0.102f, 2.3f, -0.01f)
+            new Section(1.826f, 0.1512f, 0.1378f, 2.45f, -0.009f),
+            new Section(1.841f, 0.1045f, 0.0952f, 2.3f, -0.01f)
         };
 
         public const int firstHeadSection = 13;
@@ -157,9 +161,10 @@ namespace Ilhado.EditorTools
 
         public static readonly RingSpec[] armRings =
         {
-            new RingSpec(new Vector3(0.28f, 1.288f, 0f), new Vector3(1f, -0.35f, 0f), 0.08f, 0.084f, 2.2f),
-            new RingSpec(new Vector3(0.311f, 1.262f, 0f), new Vector3(0.55f, -1f, 0f), 0.084f, 0.084f, 2.2f),
-            new RingSpec(new Vector3(0.32f, 1.2f, 0f), new Vector3(0.08f, -1f, 0f), 0.083f, 0.085f, 2.2f),
+            new RingSpec(new Vector3(0.262f, 1.277f, 0f), new Vector3(0.97f, -0.24f, 0f), 0.074f, 0.078f, 2.2f),
+            new RingSpec(new Vector3(0.291f, 1.263f, 0f), new Vector3(0.8f, -0.6f, 0f), 0.081f, 0.083f, 2.2f),
+            new RingSpec(new Vector3(0.311f, 1.236f, 0f), new Vector3(0.42f, -0.91f, 0f), 0.085f, 0.085f, 2.2f),
+            new RingSpec(new Vector3(0.318f, 1.192f, 0f), new Vector3(0.06f, -1f, 0f), 0.083f, 0.085f, 2.2f),
             new RingSpec(new Vector3(0.316f, 1.13f, 0f), new Vector3(0f, -1f, 0f), 0.08f, 0.082f, 2.2f),
             new RingSpec(new Vector3(0.313f, 1.07f, 0f), new Vector3(0f, -1f, 0f), 0.075f, 0.077f, 2.2f),
             new RingSpec(new Vector3(0.31f, 1.03f, -0.002f), new Vector3(0f, -1f, 0f), 0.072f, 0.074f, 2.2f),
@@ -167,17 +172,16 @@ namespace Ilhado.EditorTools
             new RingSpec(new Vector3(0.31f, 0.9f, 0.004f), new Vector3(0f, -1f, 0f), 0.065f, 0.067f, 2.2f),
             new RingSpec(new Vector3(0.31f, 0.828f, 0.004f), new Vector3(0f, -1f, 0f), 0.057f, 0.059f, 2.2f),
             new RingSpec(new Vector3(0.31f, 0.792f, 0.004f), new Vector3(0f, -1f, 0f), 0.053f, 0.055f, 2.2f),
-            new RingSpec(new Vector3(0.31f, 0.764f, 0.006f), new Vector3(0f, -1f, 0f), 0.046f, 0.057f, 2.4f),
-            new RingSpec(new Vector3(0.31f, 0.727f, 0.008f), new Vector3(0f, -1f, 0f), 0.05f, 0.061f, 2.5f),
-            new RingSpec(new Vector3(0.31f, 0.69f, 0.006f), new Vector3(0f, -1f, 0f), 0.049f, 0.058f, 2.5f),
-            new RingSpec(new Vector3(0.31f, 0.66f, 0.004f), new Vector3(0f, -1f, 0f), 0.039f, 0.046f, 2.3f)
+            new RingSpec(new Vector3(0.31f, 0.765f, 0.005f), new Vector3(0f, -1f, 0f), 0.044f, 0.055f, 2.4f),
+            new RingSpec(new Vector3(0.309f, 0.737f, 0.005f), new Vector3(0f, -1f, 0f), 0.042f, 0.0625f, 2.7f),
+            new RingSpec(new Vector3(0.3075f, 0.706f, 0.004f), new Vector3(0f, -1f, 0f), 0.0375f, 0.0635f, 2.8f)
         };
 
-        public static readonly Vector3 handTip = new Vector3(0.31f, 0.643f, 0.002f);
-        public const int sleeveShortRing = 3;
-        public const int elbowRing = 5;
-        public const int wristRing = 9;
-        public const int handFirstRing = 10;
+        public static readonly Vector3 handTip = new Vector3(0.306f, 0.694f, 0.003f);
+        public const int sleeveShortRing = 4;
+        public const int elbowRing = 6;
+        public const int wristRing = 10;
+        public const int handFirstRing = 11;
 
         public static readonly RingSpec[] legRings =
         {
@@ -200,11 +204,28 @@ namespace Ilhado.EditorTools
         {
             new RingSpec(new Vector3(0.135f, 0.078f, 0.006f), new Vector3(0f, -0.75f, 0.66f), 0.078f, 0.078f, 2.3f),
             new RingSpec(new Vector3(0.135f, 0.058f, 0.066f), new Vector3(0f, -0.12f, 1f), 0.081f, 0.059f, 2.8f),
-            new RingSpec(new Vector3(0.135f, 0.054f, 0.13f), new Vector3(0f, 0f, 1f), 0.08f, 0.055f, 2.8f),
-            new RingSpec(new Vector3(0.135f, 0.049f, 0.176f), new Vector3(0f, 0f, 1f), 0.068f, 0.047f, 2.6f)
+            new RingSpec(new Vector3(0.135f, 0.053f, 0.122f), new Vector3(0f, 0f, 1f), 0.081f, 0.0535f, 2.8f),
+            new RingSpec(new Vector3(0.135f, 0.049f, 0.158f), new Vector3(0f, 0f, 1f), 0.0745f, 0.049f, 2.6f),
+            new RingSpec(new Vector3(0.135f, 0.0455f, 0.182f), new Vector3(0f, 0f, 1f), 0.059f, 0.04f, 2.4f),
+            new RingSpec(new Vector3(0.135f, 0.043f, 0.196f), new Vector3(0f, 0f, 1f), 0.034f, 0.024f, 2.2f)
         };
 
-        public static readonly Vector3 toeTip = new Vector3(0.135f, 0.046f, 0.199f);
+        public static readonly Vector3 toeTip = new Vector3(0.135f, 0.042f, 0.2f);
+
+        static readonly RingSpec[] bareFootRings =
+        {
+            new RingSpec(new Vector3(0.135f, 0.079f, 0.004f), new Vector3(0f, -0.78f, 0.63f), 0.0735f, 0.077f, 2.3f),
+            new RingSpec(new Vector3(0.135f, 0.061f, 0.058f), new Vector3(0f, -0.2f, 1f), 0.0725f, 0.059f, 2.6f),
+            new RingSpec(new Vector3(0.136f, 0.047f, 0.108f), new Vector3(0f, -0.12f, 1f), 0.0755f, 0.045f, 2.8f),
+            new RingSpec(new Vector3(0.137f, 0.035f, 0.148f), new Vector3(0f, -0.05f, 1f), 0.074f, 0.032f, 2.8f)
+        };
+
+        static readonly float[] toeAcross = { -0.05f, -0.0145f, 0.0135f, 0.0385f, 0.06f };
+        static readonly float[] toeReach = { 0.166f, 0.17f, 0.163f, 0.152f, 0.138f };
+        static readonly float[] toeRadius = { 0.0245f, 0.0185f, 0.0172f, 0.0158f, 0.0145f };
+        static readonly float[] fingerAcross = { 0.0465f, 0.0165f, -0.0135f, -0.0415f };
+        static readonly float[] fingerLength = { 0.058f, 0.064f, 0.06f, 0.048f };
+        static readonly float[] fingerRadius = { 0.0165f, 0.0172f, 0.0166f, 0.0148f };
 
         public static Vector3 JointPosition(int bone)
         {
@@ -266,15 +287,16 @@ namespace Ilhado.EditorTools
         {
             switch (ring)
             {
-                case 0: return Influence.Blend(torso, Arm(side), 0.55f);
-                case 1: return Influence.Blend(torso, Arm(side), 0.86f);
-                case 4: return Influence.Blend(Arm(side), Forearm(side), 0.14f);
-                case 5: return Influence.Blend(Arm(side), Forearm(side), 0.5f);
-                case 6: return Influence.Blend(Arm(side), Forearm(side), 0.86f);
-                case 9: return Influence.Blend(Forearm(side), Hand(side), 0.45f);
+                case 0: return Influence.Blend(torso, Arm(side), 0.42f);
+                case 1: return Influence.Blend(torso, Arm(side), 0.7f);
+                case 2: return Influence.Blend(torso, Arm(side), 0.92f);
+                case 5: return Influence.Blend(Arm(side), Forearm(side), 0.14f);
+                case 6: return Influence.Blend(Arm(side), Forearm(side), 0.5f);
+                case 7: return Influence.Blend(Arm(side), Forearm(side), 0.86f);
+                case 10: return Influence.Blend(Forearm(side), Hand(side), 0.45f);
                 default:
-                    if (ring < 4) return Influence.One(Arm(side));
-                    if (ring < 9) return Influence.One(Forearm(side));
+                    if (ring < elbowRing) return Influence.One(Arm(side));
+                    if (ring < wristRing) return Influence.One(Forearm(side));
                     return Influence.One(Hand(side));
             }
         }
@@ -294,29 +316,46 @@ namespace Ilhado.EditorTools
 
         public static Influence FootInfluence(float side, int ring) => ring == 0 ? Influence.Blend(Shin(side), Foot(side), 0.8f) : Influence.One(Foot(side));
 
-        public static int ArmSlot(int segment)
+        public static int ArmGroup(float side) => side < 0f ? CharacterLook.armLeftGroup : CharacterLook.armRightGroup;
+
+        public static int LegGroup(float side) => side < 0f ? CharacterLook.legLeftGroup : CharacterLook.legRightGroup;
+
+        public static float ArmAlong(int ring)
         {
-            if (segment < sleeveShortRing) return CharacterLook.upperArmTop;
-            if (segment < elbowRing) return CharacterLook.upperArmLow;
-            if (segment < wristRing) return CharacterLook.forearm;
-            return CharacterLook.skin;
+            float along = 0f;
+            for (int i = Mathf.Min(ring, wristRing); i < Mathf.Max(ring, wristRing); i++) along += Vector3.Distance(armRings[i].center, armRings[i + 1].center);
+            return ring <= wristRing ? along : -along;
         }
 
-        public static int LegSlot(int segment)
+        public static void MapAround(Sculpt sculpt, int[] ring, int group, float along, Vector3 up, Vector3 outer)
         {
-            if (segment == 0) return CharacterLook.thighTop;
-            if (segment <= shortsRing) return CharacterLook.thighMid;
-            if (segment <= kneeRing + 1) return CharacterLook.legLow;
-            if (segment <= ankleRing) return CharacterLook.shin;
-            return CharacterLook.skin;
+            Vector3 center = sculpt.Center(ring);
+            Vector3 across = Vector3.Cross(up, outer);
+            foreach (int index in ring)
+            {
+                Vector3 d = sculpt.Position(index) - center;
+                sculpt.Map(index, group, Mathf.Atan2(Vector3.Dot(d, across), Vector3.Dot(d, outer)) / (Mathf.PI * 2f), along);
+            }
         }
 
-        public static int ColumnSlot(int lower)
+        static void MapColumn(Sculpt sculpt, int[] ring, int group)
         {
-            if (lower < beltLowSection) return CharacterLook.pelvis;
-            if (lower == beltLowSection) return CharacterLook.waistBand;
-            if (lower < neckBaseSection) return CharacterLook.torso;
-            return CharacterLook.skin;
+            int half = ring.Length / 2;
+            float total = 0f;
+            for (int j = 0; j < ring.Length; j++) total += Vector3.Distance(sculpt.Position(ring[j]), sculpt.Position(ring[(j + 1) % ring.Length]));
+            float scale = 1f / total;
+            float right = 0f;
+            float left = 0f;
+            sculpt.Map(ring[0], group, 0f, sculpt.Position(ring[0]).y);
+            for (int j = 1; j <= half; j++)
+            {
+                right += Vector3.Distance(sculpt.Position(ring[j - 1]), sculpt.Position(ring[j]));
+                sculpt.Map(ring[j], group, j == half ? 0.5f : right * scale, sculpt.Position(ring[j]).y);
+                int k = ring.Length - j;
+                if (k == half) break;
+                left += Vector3.Distance(sculpt.Position(ring[(k + 1) % ring.Length]), sculpt.Position(ring[k]));
+                sculpt.Map(ring[k], group, -left * scale, sculpt.Position(ring[k]).y);
+            }
         }
 
         public static int[] Ring(Sculpt sculpt, RingSpec spec, int sides, Influence influence, Vector3 reference)
@@ -362,8 +401,6 @@ namespace Ilhado.EditorTools
                 float side = s == 0 ? -1f : 1f;
                 BuildLeg(sculpt, side, CrotchLoop(rings[0], crotch, side));
             }
-            BuildEars(sculpt);
-            BuildNose(sculpt);
         }
 
         static int[][] BuildColumn(Sculpt sculpt)
@@ -377,10 +414,12 @@ namespace Ilhado.EditorTools
                     Vector3 p = column[i].Point(j * Mathf.PI * 2f / columnSides);
                     rings[i][j] = sculpt.Add(p, ColumnInfluence(p, i));
                 }
+                if (i <= neckBaseSection) MapColumn(sculpt, rings[i], CharacterLook.torsoGroup);
+                if (i >= neckBaseSection) MapColumn(sculpt, rings[i], CharacterLook.headGroup);
             }
             for (int i = 0; i + 1 < column.Length; i++)
             {
-                int slot = ColumnSlot(i);
+                int slot = i < neckBaseSection ? CharacterLook.torsoSkin : CharacterLook.headSkin;
                 Vector3 axis = new Vector3(0f, (column[i].y + column[i + 1].y) * 0.5f, (column[i].offset + column[i + 1].offset) * 0.5f);
                 for (int j = 0; j < columnSides; j++)
                 {
@@ -393,7 +432,8 @@ namespace Ilhado.EditorTools
                 }
             }
             int pole = sculpt.Add(crownPole, Influence.One(head));
-            sculpt.Fan(rings[column.Length - 1], pole, crownPole - Vector3.up * 0.2f, CharacterLook.skin);
+            sculpt.Map(pole, CharacterLook.headGroup, float.NaN, crownPole.y);
+            sculpt.Fan(rings[column.Length - 1], pole, crownPole - Vector3.up * 0.2f, CharacterLook.headSkin);
             return rings;
         }
 
@@ -426,6 +466,7 @@ namespace Ilhado.EditorTools
                 float angle = (330f - 30f * k) * Mathf.Deg2Rad;
                 var target = new Vector3(p.x, center.y + Mathf.Sin(angle) * holeRadius.y, center.z + side * Mathf.Cos(angle) * holeRadius.x);
                 sculpt.Move(loop[k], Vector3.Lerp(p, target, 0.85f));
+                if (sculpt.TryCoord(loop[k], CharacterLook.torsoGroup, out Vector2 coord)) sculpt.Map(loop[k], CharacterLook.torsoGroup, coord.x, sculpt.Position(loop[k]).y);
             }
         }
 
@@ -438,93 +479,134 @@ namespace Ilhado.EditorTools
             return loop;
         }
 
+        static void MapArm(Sculpt sculpt, float side, int[] ring, Vector3 axis, float along)
+        {
+            Vector3 down = axis.normalized;
+            MapAround(sculpt, ring, ArmGroup(side), along, -down, new Vector3(-down.y * side, down.x * side, 0f).normalized);
+        }
+
         static void BuildArm(Sculpt sculpt, float side, int[] hole)
         {
+            int slot = CharacterLook.mapped + ArmGroup(side);
+            MapArm(sculpt, side, hole, new Vector3(side, 0f, 0f), ArmAlong(0) + 0.026f);
             int[] previous = hole;
             for (int r = 0; r < armRings.Length; r++)
             {
-                int[] ring = Ring(sculpt, armRings[r].Mirrored(side), armSides, ArmInfluence(side, r), Vector3.forward);
-                int slot = r == 0 ? CharacterLook.upperArmTop : ArmSlot(r - 1);
-                if (r != handFirstRing + 1)
-                {
-                    previous = sculpt.Bridge(previous, ring, slot);
-                    continue;
-                }
-                int[] aligned = sculpt.Align(previous, ring);
-                int middle = Closest(sculpt, previous, new Vector3(-side * 0.5f, 0f, 0.85f));
-                int first = (middle + armSides - 1) % armSides;
-                BridgeSkipping(sculpt, previous, aligned, slot, first);
-                int last = (middle + 1) % armSides;
-                int[] loop = { previous[first], previous[middle], previous[last], aligned[last], aligned[middle], aligned[first] };
-                BuildThumb(sculpt, side, loop);
-                previous = aligned;
+                RingSpec spec = armRings[r].Mirrored(side);
+                int[] ring = Ring(sculpt, spec, armSides, ArmInfluence(side, r), Vector3.forward);
+                MapArm(sculpt, side, ring, spec.axis, ArmAlong(r));
+                previous = sculpt.Bridge(previous, ring, slot);
             }
+            BuildThumb(sculpt, side);
             Vector3 tip = handTip;
             tip.x *= side;
-            sculpt.Cap(previous, tip, Influence.One(Hand(side)), CharacterLook.skin);
+            int apex = sculpt.Add(tip, Influence.One(Hand(side)));
+            sculpt.Map(apex, ArmGroup(side), float.NaN, ArmAlong(armRings.Length - 1) - 0.012f);
+            sculpt.Fan(previous, apex, tip + Vector3.up * 0.04f, slot);
+            for (int i = 0; i < fingerAcross.Length; i++) BuildFinger(sculpt, side, i);
         }
 
-        static int Closest(Sculpt sculpt, int[] ring, Vector3 direction)
+        static void BuildFinger(Sculpt sculpt, float side, int finger)
         {
-            Vector3 center = sculpt.Center(ring);
-            int best = 0;
-            float score = float.MinValue;
-            for (int i = 0; i < ring.Length; i++)
+            float radius = fingerRadius[finger];
+            float length = fingerLength[finger];
+            var root = new Vector3(side * 0.309f, 0.712f, fingerAcross[finger] + 0.003f);
+            var path = new[]
             {
-                float dot = Vector3.Dot((sculpt.Position(ring[i]) - center).normalized, direction.normalized);
-                if (dot <= score) continue;
-                score = dot;
-                best = i;
-            }
-            return best;
+                root,
+                root + new Vector3(-side * 0.001f, -length * 0.42f, 0f),
+                root + new Vector3(-side * 0.0085f, -length * 0.82f, -fingerAcross[finger] * 0.04f),
+                root + new Vector3(-side * 0.0215f, -length * 1.08f, -fingerAcross[finger] * 0.09f)
+            };
+            Shapes.Tube(sculpt, path, new[] { radius, radius, radius * 0.96f, radius * 0.72f }, 8, Influence.One(Hand(side)), CharacterLook.skin, false, true, Vector3.forward);
         }
 
-        static void BridgeSkipping(Sculpt sculpt, int[] lower, int[] upper, int slot, int skipFrom)
+        static void BuildThumb(Sculpt sculpt, float side)
         {
-            Vector3 axis = (sculpt.Center(lower) + sculpt.Center(upper)) * 0.5f;
-            int count = lower.Length;
-            for (int i = 0; i < count; i++)
+            var path = new[]
             {
-                if ((i - skipFrom + count) % count < 2) continue;
-                int next = (i + 1) % count;
-                Vector3 center = (sculpt.Position(lower[i]) + sculpt.Position(lower[next]) + sculpt.Position(upper[next]) + sculpt.Position(upper[i])) * 0.25f;
-                sculpt.Quad(lower[i], lower[next], upper[next], upper[i], center - axis, slot);
-            }
+                new Vector3(side * 0.3f, 0.765f, 0.034f),
+                new Vector3(side * 0.294f, 0.752f, 0.054f),
+                new Vector3(side * 0.287f, 0.736f, 0.0685f),
+                new Vector3(side * 0.28f, 0.7175f, 0.0755f),
+                new Vector3(side * 0.274f, 0.699f, 0.0765f)
+            };
+            Shapes.Tube(sculpt, path, new[] { 0.0205f, 0.0212f, 0.0196f, 0.0184f, 0.0136f }, 9, Influence.One(Hand(side)), CharacterLook.skin, false, true, Vector3.forward);
         }
 
-        static void BuildThumb(Sculpt sculpt, float side, int[] loop)
-        {
-            Vector3 root = sculpt.Center(loop);
-            Vector3 direction = new Vector3(-side * 0.55f, -0.55f, 0.9f).normalized;
-            Influence hand = Influence.One(Hand(side));
-            int[] ring = loop;
-            float[] distances = { 0.017f, 0.036f, 0.051f };
-            float[] radii = { 0.024f, 0.023f, 0.018f };
-            for (int i = 0; i < distances.Length; i++)
-            {
-                var spec = new RingSpec(root + direction * distances[i], direction, radii[i], radii[i] * 0.9f, 2.2f);
-                ring = sculpt.Bridge(ring, Ring(sculpt, spec, thumbSides, hand, Vector3.up), CharacterLook.skin);
-            }
-            sculpt.Cap(ring, root + direction * 0.063f, hand, CharacterLook.skin);
-        }
+        static void MapLeg(Sculpt sculpt, float side, int[] ring, Vector3 up, Vector3 outer, float along) => MapAround(sculpt, ring, LegGroup(side), along, up, outer);
 
         static void BuildLeg(Sculpt sculpt, float side, int[] loop)
         {
+            int slot = CharacterLook.mapped + LegGroup(side);
+            MapLeg(sculpt, side, loop, Vector3.up, Vector3.forward, column[0].y);
+            foreach (int index in loop) RemapHeight(sculpt, index, LegGroup(side));
             int[] previous = loop;
             for (int r = 0; r < legRings.Length; r++)
             {
                 int[] ring = Ring(sculpt, legRings[r].Mirrored(side), legSides, LegInfluence(side, r), Vector3.forward);
-                previous = sculpt.Bridge(previous, ring, LegSlot(r));
+                MapLeg(sculpt, side, ring, Vector3.up, Vector3.forward, legRings[r].center.y);
+                previous = sculpt.Bridge(previous, ring, slot);
             }
-            for (int r = 0; r < footRings.Length; r++)
-            {
-                int[] ring = Ring(sculpt, footRings[r].Mirrored(side), legSides, FootInfluence(side, r), Vector3.up);
-                FlattenSole(sculpt, ring);
-                previous = sculpt.Bridge(previous, ring, CharacterLook.skin);
-            }
-            Vector3 tip = toeTip;
+            FootSegment(sculpt, side, previous, bareFootRings, 0, CharacterLook.ghost);
+        }
+
+        static void RemapHeight(Sculpt sculpt, int index, int group)
+        {
+            if (sculpt.TryCoord(index, group, out Vector2 coord)) sculpt.Map(index, group, coord.x, sculpt.Position(index).y);
+        }
+
+        static float FootAlong(RingSpec[] rings, int ring)
+        {
+            float along = legRings[ankleRing].center.y - Vector3.Distance(legRings[ankleRing].center, rings[0].center);
+            for (int i = 1; i <= ring; i++) along -= Vector3.Distance(rings[i - 1].center, rings[i].center);
+            return along;
+        }
+
+        static int[] FootSegment(Sculpt sculpt, float side, int[] previous, RingSpec[] rings, int ring, int slot)
+        {
+            RingSpec mirrored = rings[ring].Mirrored(side);
+            int[] next = Ring(sculpt, mirrored, legSides, FootInfluence(side, ring), Vector3.up);
+            FlattenSole(sculpt, next);
+            Vector3 down = mirrored.axis.normalized;
+            MapLeg(sculpt, side, next, -down, Vector3.ProjectOnPlane(Vector3.up + Vector3.forward * 0.2f, down).normalized, FootAlong(rings, ring));
+            return sculpt.Bridge(previous, next, slot);
+        }
+
+        static int[] AnkleRing(Sculpt sculpt, float side)
+        {
+            int[] upper = Ring(sculpt, legRings[ankleRing - 1].Mirrored(side), legSides, LegInfluence(side, ankleRing - 1), Vector3.forward);
+            int[] ankle = Ring(sculpt, legRings[ankleRing].Mirrored(side), legSides, LegInfluence(side, ankleRing), Vector3.forward);
+            MapLeg(sculpt, side, ankle, Vector3.up, Vector3.forward, legRings[ankleRing].center.y);
+            return sculpt.Bridge(upper, ankle, CharacterLook.ghost);
+        }
+
+        public static void BuildFeet(Sculpt sculpt, bool sock)
+        {
+            BuildFoot(sculpt, sock, -1f);
+            BuildFoot(sculpt, sock, 1f);
+        }
+
+        public static void BuildFoot(Sculpt sculpt, bool sock, float side)
+        {
+            int slot = CharacterLook.mapped + LegGroup(side);
+            int[] previous = AnkleRing(sculpt, side);
+            RingSpec[] rings = sock ? footRings : bareFootRings;
+            for (int r = 0; r < rings.Length; r++) previous = FootSegment(sculpt, side, previous, rings, r, slot);
+            Influence foot = Influence.One(Foot(side));
+            Vector3 tip = sock ? toeTip : new Vector3(0.137f, 0.032f, 0.16f);
             tip.x *= side;
-            sculpt.Cap(previous, tip, Influence.One(Foot(side)), CharacterLook.skin);
+            int apex = sculpt.Add(tip, foot);
+            sculpt.Map(apex, LegGroup(side), float.NaN, FootAlong(rings, rings.Length - 1) - 0.02f);
+            sculpt.Fan(previous, apex, tip - Vector3.forward * 0.06f, slot);
+            if (sock) return;
+            for (int i = 0; i < toeAcross.Length; i++)
+            {
+                float radius = toeRadius[i];
+                var center = new Vector3(side * (0.136f + toeAcross[i]), radius * 0.98f, toeReach[i]);
+                Quaternion turn = Quaternion.Euler(6f, side * (toeAcross[i] * 180f), 0f);
+                Shapes.Blob(sculpt, center, new Vector3(radius, radius * 1.02f, radius * 1.5f), turn, 2.2f, 2.2f, 6, 8, foot, CharacterLook.skin);
+            }
         }
 
         static void FlattenSole(Sculpt sculpt, int[] ring)
@@ -534,23 +616,6 @@ namespace Ilhado.EditorTools
                 Vector3 p = sculpt.Position(ring[i]);
                 if (p.y < 0.006f) sculpt.Move(ring[i], new Vector3(p.x, 0f, p.z));
             }
-        }
-
-        static void BuildEars(Sculpt sculpt)
-        {
-            for (int s = 0; s < 2; s++)
-            {
-                float side = s == 0 ? -1f : 1f;
-                Vector3 center = new Vector3(side * 0.246f, 1.565f, -0.004f);
-                Shapes.Ellipsoid(sculpt, center, new Vector3(0.026f, 0.058f, 0.044f), Quaternion.Euler(0f, side * -12f, side * 8f), 6, 10, Influence.One(head), CharacterLook.skin);
-                Shapes.Ellipsoid(sculpt, center + new Vector3(side * 0.013f, 0.002f, 0.004f), new Vector3(0.012f, 0.036f, 0.026f), Quaternion.Euler(0f, side * -12f, side * 8f), 4, 8, Influence.One(head), CharacterLook.skinShade);
-            }
-        }
-
-        static void BuildNose(Sculpt sculpt)
-        {
-            Vector3 front = HeadFront(0f, 1.532f);
-            Shapes.Ellipsoid(sculpt, front + new Vector3(0f, 0f, 0.008f), new Vector3(0.027f, 0.022f, 0.02f), Quaternion.identity, 5, 8, Influence.One(head), CharacterLook.skin);
         }
 
         public static Section ColumnAt(float y, int first, int last)
@@ -592,7 +657,7 @@ namespace Ilhado.EditorTools
             const float step = 0.004f;
             Vector3 dTheta = HeadSurface(theta + step, y) - HeadSurface(theta - step, y);
             Vector3 dY = HeadSurface(theta, y + step) - HeadSurface(theta, y - step);
-            Vector3 normal = Vector3.Cross(dY, dTheta).normalized;
+            Vector3 normal = Vector3.Cross(dY.normalized, dTheta.normalized).normalized;
             Vector3 radial = HeadSurface(theta, y) - new Vector3(0f, y, HeadAt(y).offset);
             return Vector3.Dot(normal, radial) < 0f ? -normal : normal;
         }
@@ -604,7 +669,7 @@ namespace Ilhado.EditorTools
             const float step = 0.004f;
             Vector3 dTheta = TorsoSurface(theta + step, y) - TorsoSurface(theta - step, y);
             Vector3 dY = TorsoSurface(theta, y + step) - TorsoSurface(theta, y - step);
-            Vector3 normal = Vector3.Cross(dY, dTheta).normalized;
+            Vector3 normal = Vector3.Cross(dY.normalized, dTheta.normalized).normalized;
             Vector3 radial = TorsoSurface(theta, y) - new Vector3(0f, y, TorsoAt(y).offset);
             return Vector3.Dot(normal, radial) < 0f ? -normal : normal;
         }
