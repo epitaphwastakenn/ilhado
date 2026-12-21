@@ -109,7 +109,7 @@ namespace Ilhado
             for (int i = 0; i < leaves.Count; i++)
             {
                 BoxCollider box = leaves[i].box;
-                if (Physics.CheckBox(box.transform.position, box.size * 0.5f, box.transform.rotation, Layers.playerMask, QueryTriggerInteraction.Ignore)) return true;
+                if (Physics.CheckBox(box.transform.position, box.size * 0.5f, box.transform.rotation, Layers.playerMask | Layers.enemyMask, QueryTriggerInteraction.Ignore)) return true;
             }
             return false;
         }

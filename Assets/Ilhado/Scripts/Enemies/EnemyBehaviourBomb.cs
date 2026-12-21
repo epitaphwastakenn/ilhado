@@ -80,6 +80,7 @@ namespace Ilhado
             Enter(burst);
             var template = new DamageInfo(0f, enemy.center, Vector3.up, DamageSource.Explosion);
             template = popInfo.fromPlayer ? template.WithAttacker(AttackerKind.Player, popInfo.attackerClientId, 0) : template.WithAttacker(AttackerKind.Enemy, enemy.attackerId, 0);
+            template.indirect = true;
             DamageSystem.Explode(enemy.center + Vector3.up * 0.2f, popRadius, popDamage, 0f, template);
         }
 
