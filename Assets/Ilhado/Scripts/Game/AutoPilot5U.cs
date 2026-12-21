@@ -59,8 +59,8 @@ namespace Ilhado
             IEnumerator Start()
             {
                 while (Game.ui == null || Game.session == null || FindAnyObjectByType<AutoPilot>() == null) yield return null;
-                yield return new WaitForSecondsRealtime(2.5f);
                 var pilot = FindAnyObjectByType<AutoPilot>();
+                for (float waited = 0f; waited < 1.5f; waited += Time.unscaledDeltaTime) yield return null;
                 pilot.enabled = false;
                 UpdateManager updates = UpdateManager.instance;
                 if (updates != null)
