@@ -58,7 +58,10 @@ namespace Ilhado
             if (target == null || slamTimer > 0f || enemy.isStaggered || !enemy.isGrounded) return false;
             float distance = Planar(target.transform.position, position);
             if (distance < slamRange.x * 0.2f || distance > slamRange.y || !enemy.Reaches(target)) return false;
-            to = GroundBelow(target.transform.position + Vector3.ClampMagnitude(Flat(PlayerVelocity(target)) * 0.35f, 2f));
+            Vector3 aim = target.transform.position + Vector3.ClampMagnitude(Flat(PlayerVelocity(target)) * 0.35f, 2f);
+            Vector3 approach = Flat(aim - position);
+            float stop = Mathf.Min(1.05f, approach.magnitude);
+            to = GroundBelow(aim - approach.normalized * stop);
             Enter(gathering);
             WarnRpc(to, slamRadius, gatherTime + airTime, dangerColor);
             CryRpc(SfxId.BugChitter, 0.9f, 0.7f);
@@ -74,7 +77,7 @@ namespace Ilhado
             if (t < 1f) return true;
             slamTimer = Random.Range(slamPause.x, slamPause.y);
             Enter(settled);
-            Land(transform.position);
+            Land(Planar(transform.position, to) < 1.6f ? to : transform.position);
             return true;
         }
 
@@ -84,12 +87,14 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent victim = players[i];
-                if (victim == null || !victim.isAlive || IsSheltered(victim) || Planar(victim.transform.position, point) > slamRadius || Mathf.Abs(victim.transform.position.y - point.y) > 1.5f || !enemy.Reaches(victim)) continue;
+                if (victim == null || !victim.isAlive || IsSheltered(victim) || Planar(victim.transform.position, point) > slamRadius || Mathf.Abs(victim.transform.position.y - point.y) > 1.6f || Blocked(point, victim)) continue;
                 Vector3 push = Flat(victim.transform.position - point);
                 push = push.sqrMagnitude > 0.01f ? push.normalized : enemy.facing;
                 if (enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee) && victim.motor != null) victim.motor.AddImpulse(push * enemy.hitKnockback + Vector3.up * 2f);
             }
         }
+
+        static bool Blocked(Vector3 point, PlayerAgent victim) => Physics.Linecast(point + Vector3.up * 0.6f, victim.transform.position + Vector3.up * 1f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
 
         public override void ServerDied(DamageInfo info)
         {

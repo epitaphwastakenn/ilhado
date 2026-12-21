@@ -104,8 +104,8 @@ namespace Ilhado.EditorTools
             for (int i = 0; i < sides; i++)
             {
                 int next = (i + 1) % sides;
-                kit.QuadAround(low[i], low[next], mid[next], mid[i], Vector3.down * 0.4f, i % 3 == 0 ? Swatch.DuneShadow : Swatch.DesertSand);
-                kit.TriangleAround(mid[i], mid[next], peak, Vector3.down * 0.4f, i % 2 == 0 ? Swatch.DuneLight : Swatch.DesertSand);
+                kit.QuadAround(low[i], low[next], mid[next], mid[i], Vector3.down * 0.4f, Swatch.DuneShadow);
+                kit.TriangleAround(mid[i], mid[next], peak, Vector3.down * 0.4f, Swatch.DesertSand);
             }
             for (int i = 0; i < 6; i++)
             {
@@ -118,28 +118,29 @@ namespace Ilhado.EditorTools
         static void BuildFenecoLadrao()
         {
             var kit = new MeshKit();
-            Swatch coat = Swatch.Hay;
+            Swatch coat = Swatch.AdobeLight;
             Swatch pale = Swatch.CharFur;
             Vector3[] spine = { new Vector3(0f, 0.46f, -0.34f), new Vector3(0f, 0.48f, -0.2f), new Vector3(0f, 0.47f, 0.02f), new Vector3(0f, 0.5f, 0.2f), new Vector3(0f, 0.58f, 0.32f) };
             Vector2[] girth = { new Vector2(0.07f, 0.07f), new Vector2(0.14f, 0.14f), new Vector2(0.13f, 0.13f), new Vector2(0.145f, 0.155f), new Vector2(0.09f, 0.1f) };
-            Loft(kit, spine, girth, 9, (along, angle) => angle > 215f && angle < 325f ? pale : angle > 65f && angle < 115f ? Swatch.HayDark : coat);
+            Loft(kit, spine, girth, 9, (along, angle) => angle > 215f && angle < 325f ? pale : angle > 65f && angle < 115f ? Swatch.AdobeDark : coat);
             Vector3 head = new Vector3(0f, 0.74f, 0.42f);
             kit.Blob(head, new Vector3(0.16f, 0.135f, 0.15f), 1, 0.03f, 341, d => d.y < -0.3f ? pale : coat);
             Tapered(kit, head + new Vector3(0f, -0.03f, 0.08f), head + new Vector3(0f, -0.055f, 0.27f), 0.075f, 0.028f, 6, pale);
             kit.Blob(head + new Vector3(0f, -0.045f, 0.275f), Vector3.one * 0.028f, 0, 0f, 342, Swatch.EyeBlack);
-            kit.Box(head + new Vector3(0f, 0.025f, 0.105f), new Vector3(0.27f, 0.085f, 0.1f), Swatch.Soot);
+            kit.Box(head + new Vector3(0f, 0.03f, 0.13f), new Vector3(0.09f, 0.05f, 0.05f), Swatch.Soot);
             for (int side = -1; side <= 1; side += 2)
             {
-                kit.Box(head + new Vector3(side * 0.135f, 0.02f, 0.02f), Quaternion.Euler(0f, side * 20f, 0f), new Vector3(0.06f, 0.06f, 0.2f), Swatch.Soot);
+                kit.Blob(head + new Vector3(side * 0.078f, 0.032f, 0.105f), new Vector3(0.066f, 0.058f, 0.05f), 1, 0.02f, 345, Swatch.Soot);
+                Tapered(kit, head + new Vector3(side * 0.12f, 0.035f, 0.09f), head + new Vector3(side * 0.165f, 0.065f, -0.03f), 0.032f, 0.008f, 5, Swatch.Soot);
                 if (eyeShine == null) eyeShine = new MeshKit();
                 GlowEye(eyeShine, kit, head + new Vector3(side * 0.07f, 0.03f, 0.145f), new Vector3(0.036f, 0.04f, 0.03f), new Vector3(side * 0.25f, 0f, 1f), Swatch.BlossomYellow);
                 LimbKit ear = AddLimb(side < 0 ? "orelhaE" : "orelhaD", head + new Vector3(side * 0.09f, 0.08f, -0.03f));
                 Vector3 foot = ear.pivot;
                 Vector3 tip = foot + new Vector3(side * 0.16f, 0.4f, -0.05f);
                 Sheet(ear.body, Swatch.CharBlush, coat, new Vector3(-side * 0.25f, 0.1f, 1f), foot + new Vector3(-side * 0.055f, 0f, 0.05f), foot + new Vector3(-side * 0.01f, 0.2f, 0.06f), tip, foot + new Vector3(side * 0.17f, 0.16f, 0f), foot + new Vector3(side * 0.09f, -0.02f, 0f));
-                Tapered(ear.body, foot + new Vector3(-side * 0.055f, 0f, 0.03f), tip, 0.03f, 0.012f, 5, Swatch.HayDark);
-                Tapered(ear.body, foot + new Vector3(side * 0.09f, -0.02f, -0.01f), foot + new Vector3(side * 0.17f, 0.16f, -0.02f), 0.03f, 0.028f, 5, Swatch.HayDark);
-                Tapered(ear.body, foot + new Vector3(side * 0.17f, 0.16f, -0.02f), tip, 0.028f, 0.01f, 5, Swatch.HayDark);
+                Tapered(ear.body, foot + new Vector3(-side * 0.055f, 0f, 0.03f), tip, 0.03f, 0.012f, 5, Swatch.AdobeDark);
+                Tapered(ear.body, foot + new Vector3(side * 0.09f, -0.02f, -0.01f), foot + new Vector3(side * 0.17f, 0.16f, -0.02f), 0.03f, 0.028f, 5, Swatch.AdobeDark);
+                Tapered(ear.body, foot + new Vector3(side * 0.17f, 0.16f, -0.02f), tip, 0.028f, 0.01f, 5, Swatch.AdobeDark);
                 FoxLeg(new Vector3(side * 0.09f, 0.44f, 0.22f), side, 0.03f);
                 FoxLeg(new Vector3(side * 0.09f, 0.44f, -0.24f), -side, -0.05f);
             }
@@ -182,7 +183,7 @@ namespace Ilhado.EditorTools
             enemy.jumpSpeed = 7f;
             EnemyAnimator animator = Look(enemy, 0.14f, 1.05f, 0.06f, 0.8f);
             Sounds(animator, SfxId.FoxYelp, 1.1f, 9f, SfxId.EnemyAttack, SfxId.FoxYelp);
-            Effects(enemy, HitVfx("FenecoLadraoAcerto", Swatch.Hay, Swatch.Blood), SaveVfx(DeathVfx("FenecoLadraoMorte", Swatch.Hay, Swatch.Canvas, 16, 0.18f, 5f), 0.8f));
+            Effects(enemy, HitVfx("FenecoLadraoAcerto", Swatch.AdobeLight, Swatch.Blood), SaveVfx(DeathVfx("FenecoLadraoMorte", Swatch.AdobeLight, Swatch.Canvas, 16, 0.18f, 5f), 0.8f));
             EnemyBehaviourThief thief = Behave<EnemyBehaviourThief>(enemy);
             thief.lootRenderers = animator.FindPart("moedas").GetComponentsInChildren<Renderer>(true);
             thief.trail = Loop(enemy.transform, "RastroMoedas", Swatch.Coin, Swatch.Gold, 7f, 0.6f, 1.6f, 0.1f, 0.12f, 1.8f);
@@ -196,8 +197,8 @@ namespace Ilhado.EditorTools
             MeshKit leg = Joint(hip, phase, false);
             Vector3 knee = hip + new Vector3(side * 0.015f, -0.2f, bend);
             Vector3 foot = new Vector3(hip.x + side * 0.015f, 0.04f, hip.z + bend * 0.3f);
-            Tapered(leg, hip, knee, 0.05f, 0.032f, 6, Swatch.Hay);
-            Tapered(leg, knee, foot, 0.032f, 0.024f, 6, Swatch.HayDark);
+            Tapered(leg, hip, knee, 0.05f, 0.032f, 6, Swatch.AdobeLight);
+            Tapered(leg, knee, foot, 0.032f, 0.024f, 6, Swatch.AdobeDark);
             leg.Blob(foot + new Vector3(0f, -0.012f, 0.025f), new Vector3(0.036f, 0.028f, 0.052f), 0, 0f, 344, Swatch.Soot);
         }
 
@@ -234,7 +235,7 @@ namespace Ilhado.EditorTools
             }
             Enemy enemy = NewEnemy("Escaravelho", 0.24f, 0.46f);
             AddVisual(enemy, SaveMesh(kit, "Escaravelho"), SaveMesh(ember, "EscaravelhoBrasa"));
-            Body(enemy, "escaravelho", "Escaravelho", 14f, 6.6f, 5f);
+            Body(enemy, "escaravelho", "Escaravelho", 14f, 6.6f, 4f);
             Melee(enemy, 1.15f, 0.2f, 0.9f, 3f, 0.4f);
             Reward(enemy, 1, 2, "deserto");
             enemy.lootTableId = string.Empty;

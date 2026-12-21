@@ -156,14 +156,34 @@ namespace Ilhado.EditorTools
 
         static T Behave<T>(Enemy enemy) where T : EnemyBehaviour => enemy.gameObject.AddComponent<T>();
 
-        static GameObject Burst(string name, float lifetime, int count, float speed, float size, Swatch light, Swatch dark, float gravity, float cone, float radius)
+        static GameObject Burst(
+            string name,
+            float lifetime,
+            int count,
+            float speed,
+            float size,
+            Swatch light,
+            Swatch dark,
+            float gravity,
+            float cone,
+            float radius)
         {
             GameObject root = BuildKit.NewObject(name);
             ConfigureBurst(BuildKit.AddBurstParticles(root, particle, count, lifetime, speed, size), light, dark, gravity, cone, radius);
             return root;
         }
 
-        static ParticleSystem Loop(Transform parent, string name, Swatch light, Swatch dark, float rate, float lifetime, float speed, float size, float radius, float gravity)
+        static ParticleSystem Loop(
+            Transform parent,
+            string name,
+            Swatch light,
+            Swatch dark,
+            float rate,
+            float lifetime,
+            float speed,
+            float size,
+            float radius,
+            float gravity)
         {
             GameObject target = BuildKit.NewObject(name, parent, Layers.enemy);
             ParticleSystem system = BuildKit.AddBurstParticles(target, particle, 4, lifetime, speed, size);
@@ -178,7 +198,15 @@ namespace Ilhado.EditorTools
             return system;
         }
 
-        static GameObject LobPrefab(string name, MeshKit kit, bool glowing, Swatch light, Swatch dark, GameObject splat, SfxId sound, float pitch)
+        static GameObject LobPrefab(
+            string name,
+            MeshKit kit,
+            bool glowing,
+            Swatch light,
+            Swatch dark,
+            GameObject splat,
+            SfxId sound,
+            float pitch)
         {
             GameObject root = BuildKit.NewObject(name);
             GameObject ball = BuildKit.NewObject("Bola", root.transform);

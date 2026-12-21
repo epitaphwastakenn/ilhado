@@ -273,13 +273,13 @@ namespace Ilhado.EditorTools
                 leg.Blob(new Vector3(side * 0.12f, 0.07f, 0.07f), new Vector3(0.09f, 0.07f, 0.16f), 1, 0.03f, 301, Swatch.Leather);
                 Cone(leg, new Vector3(side * 0.12f, 0.08f, 0.2f), new Vector3(0f, 0.9f, 0.7f), 0.04f, 0.1f, Swatch.Leather);
                 MeshKit arm = Joint(new Vector3(side * 0.24f, 0.74f, 0.02f), -side, true);
-                Tapered(arm, new Vector3(side * 0.22f, 0.76f, 0.02f), new Vector3(side * 0.31f, 0.56f, 0.06f), 0.075f, 0.065f, 6, Swatch.PaintGreen);
+                Tapered(arm, new Vector3(side * 0.22f, 0.76f, 0.02f), new Vector3(side * 0.31f, 0.56f, 0.06f), 0.075f, 0.065f, 6, Swatch.Leather);
                 Tapered(arm, new Vector3(side * 0.31f, 0.56f, 0.06f), new Vector3(side * 0.27f, 0.45f, 0.2f), 0.05f, 0.045f, 6, Swatch.FernGreen);
                 arm.Blob(new Vector3(side * 0.26f, 0.43f, 0.24f), Vector3.one * 0.06f, 1, 0.04f, 302, Swatch.FernGreen);
             }
             Vector3[] coat = { new Vector3(0f, 0.27f, -0.01f), new Vector3(0f, 0.42f, 0f), new Vector3(0f, 0.6f, 0f), new Vector3(0f, 0.8f, 0.01f), new Vector3(0f, 0.88f, 0.02f) };
             Vector2[] girth = { new Vector2(0.27f, 0.23f), new Vector2(0.25f, 0.21f), new Vector2(0.23f, 0.18f), new Vector2(0.21f, 0.16f), new Vector2(0.11f, 0.1f) };
-            Loft(kit, coat, girth, 10, Vector3.back, (along, angle) => along < 0.15f ? Swatch.CharFur : Swatch.PaintGreen);
+            Loft(kit, coat, girth, 10, Vector3.back, (along, angle) => along < 0.15f ? Swatch.CharFurDark : along > 0.6f ? Swatch.Leather : Swatch.CharLeatherDark);
             kit.Prism(new Vector3(0f, 0.47f, 0f), 0.255f, 0.25f, 0.055f, 10, Swatch.CharLeatherDark);
             kit.Box(new Vector3(0f, 0.5f, 0.225f), new Vector3(0.08f, 0.07f, 0.03f), Swatch.Brass);
             for (int i = 0; i < 9; i++)
@@ -301,8 +301,8 @@ namespace Ilhado.EditorTools
             }
             Vector3[] hood = { new Vector3(0f, 0.98f, -0.04f), new Vector3(0f, 1.12f, -0.02f), new Vector3(0f, 1.24f, -0.03f), new Vector3(0f, 1.4f, -0.09f), new Vector3(0f, 1.49f, -0.22f), new Vector3(0f, 1.44f, -0.36f) };
             Vector2[] hoodGirth = { new Vector2(0.19f, 0.15f), new Vector2(0.215f, 0.19f), new Vector2(0.17f, 0.16f), new Vector2(0.1f, 0.1f), new Vector2(0.055f, 0.055f), new Vector2(0.03f, 0.03f) };
-            Loft(head.body, hood, hoodGirth, 9, Vector3.back, (along, angle) => Swatch.ClothRed);
-            head.body.Blob(new Vector3(0f, 1.41f, -0.38f), Vector3.one * 0.065f, 1, 0.12f, 313, Swatch.CharFur);
+            Loft(head.body, hood, hoodGirth, 9, Vector3.back, (along, angle) => along < 0.45f ? Swatch.CharFurDark : Swatch.ClothBrown);
+            head.body.Blob(new Vector3(0f, 1.41f, -0.38f), Vector3.one * 0.055f, 0, 0.12f, 313, Swatch.Bone);
             for (int i = 0; i < 8; i++)
             {
                 float angle = (-105f + i * 30f) * Mathf.Deg2Rad;
@@ -316,6 +316,8 @@ namespace Ilhado.EditorTools
             Loft(horn.body, curve, bores, 9, Vector3.back, (along, angle) => along > 0.99f ? Swatch.Soot : along > 0.7f ? Swatch.Bone : Swatch.CharCanvas);
             for (int i = 1; i < 5; i += 2) Tapered(horn.body, curve[i], Vector3.Lerp(curve[i], curve[i + 1], 0.22f), bore[i] * 1.2f, bore[i] * 1.25f, 9, Swatch.Brass);
             Tapered(horn.body, Vector3.Lerp(curve[5], curve[4], 0.16f), curve[5] + (curve[5] - curve[4]).normalized * 0.005f, 0.188f, 0.2f, 10, Swatch.Brass);
+            Vector3 mouth = (curve[5] - curve[4]).normalized;
+            Tapered(horn.body, curve[5] + mouth * 0.002f, curve[5] + mouth * 0.012f, 0.165f, 0.165f, 10, Swatch.Soot);
             Limb(kit, new Vector3(-0.17f, 0.84f, 0.05f), new Vector3(0.1f, 0.56f, 0.23f), 0.035f, Swatch.CharLeatherDark);
             Enemy enemy = NewEnemy("DuendeCorneteiro", 0.32f, 1.35f);
             AddVisual(enemy, SaveMesh(kit, "DuendeCorneteiro"), null);
@@ -333,7 +335,7 @@ namespace Ilhado.EditorTools
             EnemyAnimator animator = Look(enemy, 0.07f, 0.8f, 0.05f, 0.9f);
             Sounds(animator, SfxId.EnemyGrowl, 1.7f, 8f, SfxId.EnemyAttack, SfxId.Kill);
             animator.windupLean = 0f;
-            Effects(enemy, HitVfx("DuendeCorneteiroAcerto", Swatch.PaintGreen, Swatch.Blood), SaveVfx(DeathVfx("DuendeCorneteiroMorte", Swatch.PaintGreen, Swatch.CharFur, 20, 0.2f, 5f), 0.9f));
+            Effects(enemy, HitVfx("DuendeCorneteiroAcerto", Swatch.FernGreen, Swatch.Blood), SaveVfx(DeathVfx("DuendeCorneteiroMorte", Swatch.FernGreen, Swatch.CharFurDark, 20, 0.2f, 5f), 0.9f));
             EnemyBehaviourCaller caller = Behave<EnemyBehaviourCaller>(enemy);
             caller.packIds = new[] { "lobo", "gosma_gelo" };
             caller.hornTip = new Vector3(0f, 1.4f, 0.75f);

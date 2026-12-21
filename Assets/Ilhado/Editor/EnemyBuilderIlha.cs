@@ -285,23 +285,29 @@ namespace Ilhado.EditorTools
         static void CrabShield()
         {
             LimbKit claw = AddLimb("escudo", new Vector3(0.5f, 0.66f, 0.24f));
-            Vector3 elbow = new Vector3(0.78f, 0.6f, 0.62f);
+            Vector3 elbow = new Vector3(0.86f, 0.56f, 0.6f);
             Tapered(claw.body, claw.pivot, elbow, 0.13f, 0.12f, 7, Swatch.RoofBlue);
-            claw.body.Blob(elbow, Vector3.one * 0.15f, 1, 0.04f, 224, Swatch.ClothOrange);
-            Vector3 center = new Vector3(0.14f, 0.7f, 0.86f);
-            claw.body.Blob(center, new Vector3(0.7f, 0.5f, 0.2f), 2, 0.02f, 225, d => d.z > 0.2f && Mathf.Abs(d.y) < 0.18f ? Swatch.MushroomRed : d.y > 0.45f || d.y < -0.55f ? Swatch.BlossomYellowDark : Swatch.ClothOrange);
-            for (int i = 0; i < 3; i++) claw.body.Blob(center + new Vector3(-0.3f + i * 0.28f, 0.16f - i % 2 * 0.3f, 0.17f), new Vector3(0.085f, 0.085f, 0.05f), 0, 0.1f, 226 + i, Swatch.PlasterCream);
-            for (int i = 0; i < 6; i++) Cone(claw.body, center + new Vector3(-0.5f + i * 0.2f, -0.44f + Mathf.Abs(i - 2.5f) * 0.05f, 0f), new Vector3((i - 2.5f) * 0.14f, -1f, 0.25f), 0.06f, 0.15f, Swatch.PlasterCream);
-            Tapered(claw.body, center + new Vector3(-0.45f, 0.12f, 0f), center + new Vector3(-0.86f, 0.34f, 0.08f), 0.17f, 0.1f, 7, Swatch.ClothOrange);
-            Tapered(claw.body, center + new Vector3(-0.86f, 0.34f, 0.08f), center + new Vector3(-0.92f, 0.62f, 0.12f), 0.1f, 0.02f, 6, Swatch.PlasterCream);
-            Vector3 hinge = center + new Vector3(0.26f, 0.38f, 0f);
+            claw.body.Blob(elbow, Vector3.one * 0.16f, 1, 0.04f, 224, Swatch.ClothOrange);
+            Vector3 palm = new Vector3(0.36f, 0.68f, 0.84f);
+            claw.body.Blob(palm, new Vector3(0.52f, 0.5f, 0.21f), 2, 0.018f, 225, d => d.z > 0.35f && d.x > 0.05f ? Swatch.ClothOrange : d.y < -0.45f ? Swatch.BlossomYellowDark : Swatch.Fire);
+            for (int i = 0; i < 5; i++)
+            {
+                float angle = (-20f - i * 33f) * Mathf.Deg2Rad;
+                Vector3 rim = palm + new Vector3(Mathf.Cos(angle) * 0.47f, Mathf.Sin(angle) * 0.45f, 0.02f);
+                Cone(claw.body, rim, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0.2f), 0.065f, 0.17f, Swatch.PlasterCream);
+            }
+            for (int i = 0; i < 4; i++) claw.body.Blob(palm + new Vector3(0.24f - i * 0.16f, 0.2f - i % 2 * 0.17f, 0.17f - i * 0.004f), new Vector3(0.062f, 0.062f, 0.045f), 0, 0.1f, 226 + i, Swatch.PlasterCream);
+            Vector3[] lower = { palm + new Vector3(-0.22f, -0.14f, 0f), palm + new Vector3(-0.52f, -0.24f, 0.03f), palm + new Vector3(-0.84f, -0.2f, 0.07f), palm + new Vector3(-1.08f, 0f, 0.1f) };
+            Vector2[] lowerGirth = { new Vector2(0.17f, 0.27f), new Vector2(0.14f, 0.2f), new Vector2(0.1f, 0.13f), new Vector2(0.012f, 0.012f) };
+            Loft(claw.body, lower, lowerGirth, 8, (along, angle) => along > 0.66f ? Swatch.PlasterCream : Swatch.ClothOrange);
+            for (int i = 0; i < 4; i++) Cone(claw.body, Vector3.Lerp(lower[0], lower[2], 0.25f + i * 0.22f) + Vector3.up * (0.2f - i * 0.028f), new Vector3(-0.2f, 1f, 0f), 0.05f, 0.12f, Swatch.White);
+            Vector3 hinge = palm + new Vector3(-0.02f, 0.34f, 0f);
             LimbKit finger = AddLimb("dedo", hinge, "escudo");
-            Vector3 bend = center + new Vector3(-0.1f, 0.66f, 0.02f);
-            Vector3 tip = center + new Vector3(-0.66f, 0.68f, 0.08f);
-            Tapered(finger.body, hinge, bend, 0.16f, 0.14f, 7, Swatch.ClothOrange);
-            finger.body.Blob(bend, Vector3.one * 0.14f, 1, 0.03f, 229, Swatch.ClothOrange);
-            Tapered(finger.body, bend, tip, 0.13f, 0.02f, 7, Swatch.PlasterCream);
-            for (int i = 0; i < 3; i++) Cone(finger.body, Vector3.Lerp(bend, tip, 0.2f + i * 0.24f) + Vector3.down * 0.08f, Vector3.down, 0.035f, 0.09f, Swatch.White);
+            finger.body.Blob(hinge, new Vector3(0.17f, 0.17f, 0.17f), 1, 0.03f, 229, Swatch.MushroomRed);
+            Vector3[] upper = { hinge, palm + new Vector3(-0.32f, 0.5f, 0.02f), palm + new Vector3(-0.68f, 0.5f, 0.06f), palm + new Vector3(-0.98f, 0.34f, 0.1f), palm + new Vector3(-1.1f, 0.12f, 0.11f) };
+            Vector2[] upperGirth = { new Vector2(0.15f, 0.17f), new Vector2(0.15f, 0.18f), new Vector2(0.125f, 0.145f), new Vector2(0.08f, 0.09f), new Vector2(0.01f, 0.01f) };
+            Loft(finger.body, upper, upperGirth, 8, (along, angle) => along > 0.7f ? Swatch.PlasterCream : Swatch.MushroomRed);
+            for (int i = 0; i < 4; i++) Cone(finger.body, Vector3.Lerp(upper[1], upper[2], i * 0.33f) + Vector3.down * (0.15f - i * 0.012f), new Vector3(-0.15f, -1f, 0f), 0.045f, 0.12f, Swatch.White);
         }
 
         static void BuildSapoCuspidor()
@@ -324,7 +330,7 @@ namespace Ilhado.EditorTools
                 if (eyeShine == null) eyeShine = new MeshKit();
                 eyeShine.Blob(bulge + new Vector3(side * 0.03f, 0.03f, 0.06f), new Vector3(0.115f, 0.105f, 0.115f), 1, 0f, 234, Swatch.BlossomYellow);
                 kit.Box(bulge + new Vector3(side * 0.045f, 0.035f, 0.168f), Quaternion.Euler(0f, side * 14f, 0f), new Vector3(0.13f, 0.035f, 0.02f), Swatch.EyeBlack);
-                kit.Box(bulge + new Vector3(side * 0.02f, 0.12f, 0.06f), Quaternion.Euler(16f, 0f, side * 10f), new Vector3(0.25f, 0.045f, 0.2f), Swatch.JungleLeafDark);
+                kit.Blob(bulge + new Vector3(side * 0.02f, 0.09f, 0.025f), new Vector3(0.165f, 0.075f, 0.165f), 1, 0.02f, 242, Swatch.JungleLeafDark);
                 kit.Box(new Vector3(side * 0.055f, 0.7f, 0.655f), new Vector3(0.025f, 0.025f, 0.02f), Swatch.EyeBlack);
                 kit.Blob(new Vector3(side * 0.53f, 0.36f, -0.26f), new Vector3(0.18f, 0.24f, 0.34f), 1, 0.04f, 235 + side, d => d.y > 0.2f ? Swatch.JungleLeafDark : Swatch.JungleLeafLight);
                 MeshKit hind = Joint(new Vector3(side * 0.6f, 0.26f, -0.3f), side, false);
@@ -345,7 +351,7 @@ namespace Ilhado.EditorTools
             Enemy enemy = NewEnemy("SapoCuspidor", 0.55f, 1.05f);
             AddVisual(enemy, SaveMesh(kit, "SapoCuspidor"), null);
             AddHitBox(enemy, new Vector3(0f, 0.55f, 0.08f), new Vector3(1.15f, 0.9f, 1.35f));
-            Body(enemy, "sapo_cuspidor", "Sapo Cuspidor", 58f, 3.8f, 13f);
+            Body(enemy, "sapo_cuspidor", "Sapo Cuspidor", 58f, 3.8f, 10f);
             Melee(enemy, 1.5f, 0.4f, 1.4f, 2.5f, 1.5f);
             Reward(enemy, 3, 6, "ilha", DropOf("carne_crua", 1, 1, 0.45f));
             enemy.moveStyle = MoveStyle.Hop;
@@ -364,14 +370,14 @@ namespace Ilhado.EditorTools
             EnemyBehaviourSpitter spitter = Behave<EnemyBehaviourSpitter>(enemy);
             var goo = new MeshKit();
             goo.Blob(Vector3.zero, new Vector3(0.2f, 0.2f, 0.2f), 1, 0.12f, 239, d => d.y > 0.2f ? Swatch.BirchLeaf : Swatch.Poison);
-            goo.Blob(new Vector3(0.13f, 0.1f, 0.05f), Vector3.one * 0.08f, 0, 0.1f, 240, Swatch.Goo);
-            GameObject splat = SaveVfx(Burst("SapoRespingo", 0.6f, 20, 5f, 0.22f, Swatch.Poison, Swatch.Goo, 1.8f, 68f, 0.4f), 0.8f);
-            spitter.lobPrefab = LobPrefab("SapoCuspe", goo, true, Swatch.Poison, Swatch.Goo, splat, SfxId.Splash, 0.9f);
+            goo.Blob(new Vector3(0.13f, 0.1f, 0.05f), Vector3.one * 0.08f, 0, 0.1f, 240, Swatch.LeafLight);
+            GameObject splat = SaveVfx(Burst("SapoRespingo", 0.6f, 20, 5f, 0.22f, Swatch.Poison, Swatch.BirchLeaf, 1.8f, 68f, 0.4f), 0.8f);
+            spitter.lobPrefab = LobPrefab("SapoCuspe", goo, true, Swatch.Poison, Swatch.BirchLeaf, splat, SfxId.Splash, 0.9f);
             spitter.lobMuzzle = new Vector3(0f, 0.68f, 0.62f);
             spitter.lobRadius = 2f;
             spitter.poolSeconds = 4.5f;
             spitter.poolRadius = 1.9f;
-            spitter.poolDps = 6f;
+            spitter.poolDps = 4f;
             spitter.lobSource = DamageSource.Poison;
             SaveEnemy(enemy, "SapoCuspidor");
         }

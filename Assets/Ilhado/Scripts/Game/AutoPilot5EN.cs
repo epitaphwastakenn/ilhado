@@ -33,6 +33,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("enNight", (pilot, player, t) => Begin(pilot, t, () => Night(pilot, player)));
             AutoPilot.RegisterMode("enBoss", (pilot, player, t) => Begin(pilot, t, () => Boss(pilot, player)));
             AutoPilot.RegisterMode("enNet", (pilot, player, t) => Begin(pilot, t, () => Host(pilot, player)));
+            AutoPilot.RegisterMode("enPerf", (pilot, player, t) => Begin(pilot, t, () => Perf(pilot, player)));
             GameEvents.nightOmen += OnOmen;
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-enNet") < 0 || System.Array.IndexOf(args, "client") < 0) return;
@@ -164,7 +165,7 @@ namespace Ilhado
                     continue;
                 }
                 WakeUp(enemy);
-                yield return new WaitForSeconds(0.3f);
+                yield return new WaitForSeconds(0.9f);
                 float size = Mathf.Max(enemy.height, enemy.radius * 2.4f);
                 if (id == "morcegao") size = 2f;
                 Vector3 middle = enemy.transform.position + Vector3.up * (enemy.height * 0.5f);
@@ -195,6 +196,7 @@ namespace Ilhado
         {
             if (enemy == null) return;
             if (enemy.special is EnemyBehaviourMimic mimic) mimic.phase.Value = 2;
+            if (enemy.special is EnemyBehaviourSpectre spectre) spectre.solidRange = 200f;
         }
 
         static IEnumerator Until(System.Func<bool> done, float limit)
@@ -586,7 +588,7 @@ namespace Ilhado
             player.vitals.godMode = true;
             StopCamps();
             ClearEnemies();
-            bool night = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-noite") >= 0;
+            bool night = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-enNoite") >= 0;
             SetClock(night, 0.35f, 1);
             Vector3 flat = FlatSpot(14f, 1);
             Stand(player, flat, flat + Vector3.forward);
@@ -708,6 +710,42 @@ namespace Ilhado
             yield return new WaitForSeconds(28f);
             Check(pilot, Game.enemies.roamerCount == 0, $"de manhã as rondas somem (sobraram {Game.enemies.roamerCount})");
             Summary(pilot, "enNight");
+            pilot.Leave();
+        }
+
+        static IEnumerator Perf(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            StopCamps();
+            ClearEnemies();
+            SetClock(true, 0.2f, 1);
+            Vector3 flat = FlatSpot(14f, 2);
+            Stand(player, flat, flat + Vector3.forward);
+            yield return new WaitForSeconds(3f);
+            string[] fresh = Roster();
+            string[] old = Game.world.map.campEnemies;
+            var sums = new float[3];
+            for (int round = 0; round < 9; round++)
+            {
+                int kind = round % 3;
+                ClearEnemies();
+                yield return null;
+                for (int i = 0; kind > 0 && i < 20; i++)
+                {
+                    string[] pool = kind == 1 ? old : fresh;
+                    Enemy enemy = Spawn(pool[i % pool.Length], flat + new Vector3(i % 5 * 2.5f - 5f, 0f, 8f + i / 5 * 2.5f));
+                    if (enemy != null) enemy.ServerMakeRoamer(player);
+                }
+                yield return new WaitForSeconds(1.2f);
+                int frames = Time.frameCount;
+                float start = Time.realtimeSinceStartup;
+                long memory = System.GC.CollectionCount(0);
+                yield return new WaitForSeconds(3f);
+                float milliseconds = (Time.realtimeSinceStartup - start) * 1000f / (Time.frameCount - frames);
+                sums[kind] += milliseconds;
+                pilot.Note($"{(kind == 0 ? "vazio" : kind == 1 ? "20 antigos" : "20 novos")}: {milliseconds:0.00} ms por quadro, coletas {System.GC.CollectionCount(0) - memory}");
+            }
+            pilot.Note($"média: vazio {sums[0] / 3f:0.00} ms, 20 antigos {sums[1] / 3f:0.00} ms, 20 novos {sums[2] / 3f:0.00} ms");
             pilot.Leave();
         }
 

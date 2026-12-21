@@ -82,7 +82,7 @@ namespace Ilhado
             if (victim.inventory == null || Game.items == null || victim.vitals == null || victim.vitals.godMode && stolen > 0) return false;
             ushort coin = Game.items.IndexOf("coin");
             int owned = victim.inventory.ServerCount(coin);
-            int amount = Mathf.Min(owned, Mathf.Clamp(Mathf.CeilToInt(owned * coinShare), coinFloor, coinCeiling));
+            int amount = Mathf.Min(owned, Mathf.Clamp(Mathf.CeilToInt(owned * coinShare - 0.001f), coinFloor, coinCeiling));
             if (amount <= 0 || !victim.inventory.ServerConsume(coin, amount)) return false;
             stolen += amount;
             victim.inventory.ServerNotify(enemy.displayName + " roubou " + amount + (amount == 1 ? " moeda" : " moedas") + "! Derrube-o antes que ele fuja.", true);
