@@ -12,9 +12,11 @@ namespace Ilhado
         public float side;
         public float height;
         public float span;
+        public float depth;
 
-        public PortraitFrame(float yaw, float pitch, float side, float height, float span)
+        public PortraitFrame(float yaw, float pitch, float side, float height, float span, float depth = 0f)
         {
+            this.depth = depth;
             this.yaw = yaw;
             this.pitch = pitch;
             this.side = side;
@@ -24,7 +26,7 @@ namespace Ilhado
 
         public static PortraitFrame Lerp(PortraitFrame a, PortraitFrame b, float t)
         {
-            return new PortraitFrame(Mathf.LerpAngle(a.yaw, b.yaw, t), Mathf.Lerp(a.pitch, b.pitch, t), Mathf.Lerp(a.side, b.side, t), Mathf.Lerp(a.height, b.height, t), Mathf.Lerp(a.span, b.span, t));
+            return new PortraitFrame(Mathf.LerpAngle(a.yaw, b.yaw, t), Mathf.Lerp(a.pitch, b.pitch, t), Mathf.Lerp(a.side, b.side, t), Mathf.Lerp(a.height, b.height, t), Mathf.Lerp(a.span, b.span, t), Mathf.Lerp(a.depth, b.depth, t));
         }
     }
 
@@ -36,7 +38,7 @@ namespace Ilhado
         {
             float distance = Mathf.Max(0.4f, frame.span * 0.5f / Mathf.Tan(lens * 0.5f * Mathf.Deg2Rad));
             Quaternion around = Quaternion.Euler(frame.pitch, 180f, 0f);
-            Vector3 focus = feet + new Vector3(-frame.side, frame.height, 0f);
+            Vector3 focus = feet + new Vector3(-frame.side, frame.height, frame.depth);
             camera.SetPositionAndRotation(focus - around * Vector3.forward * distance, around);
         }
 
@@ -47,7 +49,7 @@ namespace Ilhado
             var camera = go.AddComponent<Camera>();
             camera.enabled = false;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.13f, 0.14f, 0.16f, 0f);
+            camera.backgroundColor = new Color(0.2f, 0.23f, 0.275f, 0f);
             camera.fieldOfView = lens;
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 26f;
@@ -60,9 +62,9 @@ namespace Ilhado
 
         public static void AddLights(Transform parent, Light[] lights)
         {
-            lights[0] = AddLight(parent, "KeyLight", new Vector3(-1.5f, 2.9f, 2.7f), new Color(1f, 0.95f, 0.87f), 15f);
-            lights[1] = AddLight(parent, "FillLight", new Vector3(2.4f, 1.1f, 2f), new Color(0.66f, 0.77f, 1f), 6f);
-            lights[2] = AddLight(parent, "RimLight", new Vector3(0.8f, 2.4f, -2.3f), new Color(1f, 0.84f, 0.6f), 9f);
+            lights[0] = AddLight(parent, "KeyLight", new Vector3(-1.5f, 2.9f, 2.7f), new Color(1f, 0.95f, 0.87f), 7f);
+            lights[1] = AddLight(parent, "FillLight", new Vector3(2.4f, 1.1f, 2f), new Color(0.66f, 0.77f, 1f), 2.8f);
+            lights[2] = AddLight(parent, "RimLight", new Vector3(0.8f, 2.4f, -2.3f), new Color(1f, 0.84f, 0.6f), 8f);
         }
 
         static Light AddLight(Transform parent, string name, Vector3 offset, Color color, float intensity)
@@ -95,6 +97,7 @@ namespace Ilhado
             public RenderTexture[] targets;
             public Action<CharacterModel> dress;
             public Action<Request> finished;
+            public bool posed;
             public bool cancelled;
             internal int shot;
 
@@ -106,6 +109,7 @@ namespace Ilhado
             public GameObject body;
             public CharacterModel model;
             public Request request;
+            public bool posed;
         }
 
         const int boothCount = 3;
@@ -198,9 +202,19 @@ namespace Ilhado
             request.dress?.Invoke(booth.model);
         }
 
+        static void Settle(Booth booth, bool idle)
+        {
+            const float step = 0.05f;
+            booth.posed = idle;
+            if (idle) booth.model.ShowIdle();
+            for (int i = 0; i < 46; i++) booth.model.Animate(Vector3.zero, true, false, false, false, 0f, step);
+            for (int i = 0; i < 8 && !booth.model.eyesOpen; i++) booth.model.Animate(Vector3.zero, true, false, false, false, 0f, step);
+        }
+
         void Shoot(Booth booth)
         {
             Request request = booth.request;
+            if (request.shot == 0 && (request.posed || booth.posed)) Settle(booth, request.posed);
             PortraitFrame frame = request.frames != null ? request.frames[request.shot] : request.frame;
             RenderTexture target = request.targets != null ? request.targets[request.shot] : request.target;
             rig.position = booth.body.transform.position;

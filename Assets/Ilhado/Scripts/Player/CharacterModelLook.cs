@@ -14,6 +14,7 @@ namespace Ilhado
         public Mesh[] gear = new Mesh[0];
 
         public Material viewMaterial { get; private set; }
+        public bool rushLook { get; set; }
         public bool lookReady { get; private set; }
         public bool lookBusy => lookQueued || pendingLook != null;
         public int lookWidth { get; private set; }
@@ -146,7 +147,7 @@ namespace Ilhado
         {
             lookQueued = false;
             if (lookMaterial == null || !meshChanged && !paintChanged && !viewChanged) return;
-            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted, width = lookWidth, finished = TakeLook };
+            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted || rushLook, width = lookWidth, finished = TakeLook };
             if (pendingLook != null)
             {
                 pendingLook.cancelled = true;
