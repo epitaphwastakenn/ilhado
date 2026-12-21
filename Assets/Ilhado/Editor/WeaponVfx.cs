@@ -605,6 +605,10 @@ namespace Ilhado.EditorTools
             viewModel.weaponRenderer = BuildKit.AddMesh(weapon, null, lit, false);
             viewModel.weaponFilter = weapon.GetComponent<MeshFilter>();
             viewModel.weaponPivot = weapon.transform;
+            GameObject bolt = BuildKit.NewObject("Bolt", weapon.transform, layer);
+            viewModel.boltRenderer = BuildKit.AddMesh(bolt, null, lit, false);
+            viewModel.boltFilter = bolt.GetComponent<MeshFilter>();
+            viewModel.bolt = bolt.transform;
             viewModel.muzzle = BuildKit.NewObject("Muzzle", root.transform, layer).transform;
             viewModel.muzzle.localPosition = new Vector3(0f, 0.04f, 0.6f);
             viewModel.ejector = BuildKit.NewObject("Ejector", root.transform, layer).transform;

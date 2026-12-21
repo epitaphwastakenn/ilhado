@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class ViewModel : MonoBehaviour
+    public partial class ViewModel : MonoBehaviour
     {
         enum HoldMode
         {
@@ -10,7 +10,8 @@ namespace Ilhado
             Gun,
             Pistol,
             Melee,
-            Item
+            Item,
+            Cannon
         }
 
         public Transform muzzle;
@@ -234,7 +235,7 @@ namespace Ilhado
             if (weapon.heldVersion != seenVersion) ApplyHeld();
             UpdateAppearance();
 
-            float ads = mode == HoldMode.Gun || mode == HoldMode.Pistol ? weapon.aimBlend : 0f;
+            float ads = holdsGun ? weapon.aimBlend : 0f;
             float adsEase = Smooth(ads);
             float motion = 1f - adsEase;
 
@@ -313,6 +314,9 @@ namespace Ilhado
                 var frame = MeleeMoves.Sample(weapon.heldItem.id, weapon.swingProgress01, weapon.meleeStep, Smooth(sprintWeight), low, weapon.axeInWood);
                 leftVisible = MeleeMoves.View(this, frame);
             }
+            SteadySight(adsEase);
+            PoseBolt();
+            GlowCannon();
             PunchArms();
             UpdateVisibility();
         }
@@ -394,8 +398,9 @@ namespace Ilhado
             {
                 case HoldMode.Gun:
                 case HoldMode.Pistol:
+                case HoldMode.Cannon:
                     position = held != null ? Vector3.Lerp(held.hipPosition, held.adsPosition, adsEase) : itemPosition;
-                    rotation = Vector3.Lerp(hipRotation, Vector3.zero, adsEase);
+                    rotation = mode == HoldMode.Cannon ? Vector3.Lerp(cannonHipEuler, cannonAimEuler, adsEase) : Vector3.Lerp(hipRotation, Vector3.zero, adsEase);
                     return;
                 case HoldMode.Item:
                     position = itemPosition;
@@ -413,6 +418,16 @@ namespace Ilhado
             position = Vector3.zero;
             rotation = Vector3.zero;
             if (mode == HoldMode.Fists) return;
+            if (mode == HoldMode.Gun)
+            {
+                BoltPose(out position, out rotation);
+                return;
+            }
+            if (mode == HoldMode.Cannon)
+            {
+                ChargePose(out position, out rotation);
+                return;
+            }
             if (mode == HoldMode.Item && weapon.punchSide == 1 && weapon.swingProgress01 > 0f)
             {
                 float reach = PunchReach(weapon.swingProgress01);
@@ -443,12 +458,13 @@ namespace Ilhado
             mode = ModeFor(item, held);
             Mesh mesh = null;
             Material material = defaultMaterial;
-            if (mode == HoldMode.Gun || mode == HoldMode.Pistol) mesh = held.viewMesh != null ? held.viewMesh : item.mesh;
+            if (holdsGun) mesh = held.viewMesh != null ? held.viewMesh : item.mesh;
             else if (item != null) mesh = item.mesh;
-            if (item != null && item.material != null && mode != HoldMode.Gun && mode != HoldMode.Pistol) material = item.material;
+            if (item != null && item.material != null && (!holdsGun || mode == HoldMode.Cannon)) material = item.material;
             hasMesh = mesh != null && mode != HoldMode.Fists;
             if (weaponFilter != null) weaponFilter.sharedMesh = hasMesh ? mesh : null;
             if (weaponRenderer != null && material != null) weaponRenderer.sharedMaterial = material;
+            SetBoltMesh(held);
             PlaceWeapon(item, held, mesh);
             PlaceArms(held);
             offsetPosition = drawOffset;
@@ -465,6 +481,7 @@ namespace Ilhado
         static HoldMode ModeFor(ItemDefinition item, WeaponDefinition held)
         {
             if (item == null) return HoldMode.Fists;
+            if (held != null && held.isEnergy) return HoldMode.Cannon;
             if (held != null && held.isGun) return held.weaponClass == WeaponClass.Pistol ? HoldMode.Pistol : HoldMode.Gun;
             if (held != null && (held.weaponClass == WeaponClass.Melee || held.weaponClass == WeaponClass.Tool)) return HoldMode.Melee;
             if (item.category == ItemCategory.Explosive || item.isConsumable || item.category == ItemCategory.Placeable) return HoldMode.Item;
@@ -504,7 +521,7 @@ namespace Ilhado
             if (rightArm != null && mode != HoldMode.Fists)
             {
                 rightArm.localPosition = Vector3.zero;
-                rightArm.localRotation = Quaternion.Euler(mode == HoldMode.Gun || mode == HoldMode.Pistol ? gripEuler : fistEuler);
+                rightArm.localRotation = Quaternion.Euler(mode == HoldMode.Cannon ? cannonArmEuler : mode == HoldMode.Gun || mode == HoldMode.Pistol ? gripEuler : fistEuler);
             }
             leftVisible = mode == HoldMode.Gun || mode == HoldMode.Pistol;
             if (leftArm == null) return;
@@ -558,6 +575,7 @@ namespace Ilhado
             bool right = !hide && (!fists || punchingRight);
             bool left = !hide && (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft);
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
+            SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
             SetVisible(rightArmRenderer, right);
             SetVisible(rightSleeveRenderer, right && sleevesOn);
             SetVisible(leftArmRenderer, left);

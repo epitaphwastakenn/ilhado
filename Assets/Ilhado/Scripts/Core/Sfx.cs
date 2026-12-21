@@ -126,7 +126,16 @@ namespace Ilhado
         ShellHull,
         ExplosionFar,
         Slide,
-        BoneBreak
+        BoneBreak,
+        BoltOpen,
+        BoltClose,
+        ElectricArc,
+        FireHit,
+        PlasmaShot,
+        PlasmaBlast,
+        PlasmaHit,
+        PlasmaHum,
+        PlasmaVent
     }
 
     public static class Sfx

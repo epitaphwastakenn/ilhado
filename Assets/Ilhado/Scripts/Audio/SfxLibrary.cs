@@ -164,6 +164,15 @@ namespace Ilhado
                 case SfxId.ExplosionFar: return new SfxSettings { volume = 1f, pitchVariance = 0.05f, maxVoices = 3, priority = 5, variants = 2, maxDistance = 1000f };
                 case SfxId.Slide: return new SfxSettings { volume = 0.5f, pitchVariance = 0.05f, minInterval = 0.15f, maxVoices = 3, priority = 3, variants = 2, maxDistance = 30f };
                 case SfxId.BoneBreak: return new SfxSettings { volume = 0.8f, minInterval = 0.2f, maxVoices = 2, priority = 5, maxDistance = 25f };
+                case SfxId.BoltOpen:
+                case SfxId.BoltClose: return new SfxSettings { volume = 0.62f, pitchVariance = 0.03f, minInterval = 0.08f, maxVoices = 3, priority = 3, maxDistance = 28f };
+                case SfxId.ElectricArc: return new SfxSettings { volume = 0.5f, pitchVariance = 0.09f, minInterval = 0.035f, maxVoices = 4, priority = 4, maxDistance = 45f };
+                case SfxId.FireHit: return new SfxSettings { volume = 0.46f, pitchVariance = 0.08f, minInterval = 0.07f, maxVoices = 3, priority = 3, maxDistance = 45f };
+                case SfxId.PlasmaShot: return new SfxSettings { volume = 0.52f, pitchVariance = 0.04f, minInterval = 0.04f, maxVoices = 4, priority = 5, maxDistance = 110f };
+                case SfxId.PlasmaBlast: return new SfxSettings { volume = 0.85f, pitchVariance = 0.03f, minInterval = 0.08f, maxVoices = 3, priority = 6, maxDistance = 220f };
+                case SfxId.PlasmaHit: return new SfxSettings { volume = 0.55f, pitchVariance = 0.07f, minInterval = 0.04f, maxVoices = 4, priority = 3, maxDistance = 70f };
+                case SfxId.PlasmaHum: return new SfxSettings { volume = 0.5f, maxVoices = 2, priority = 4, maxDistance = 30f };
+                case SfxId.PlasmaVent: return new SfxSettings { volume = 0.55f, pitchVariance = 0.03f, minInterval = 0.3f, maxVoices = 2, priority = 4, maxDistance = 35f };
                 default: return new SfxSettings();
             }
         }

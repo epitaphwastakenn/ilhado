@@ -131,7 +131,7 @@ namespace Ilhado
             bool gun = definition != null && definition.isGun;
             bool thirdPerson = player.cameraRig != null && player.cameraRig.isThirdPerson;
             bool building = player.buildTool != null && player.buildTool.isActive;
-            float aim = gun && !thirdPerson ? Mathf.Clamp01(weapon.aimBlend) : 0f;
+            float aim = gun && !thirdPerson && !definition.isEnergy ? Mathf.Clamp01(weapon.aimBlend) : 0f;
             float armsAlpha = gun && !building ? 1f - aim : 0f;
             if (!Mathf.Approximately(armsGroup.alpha, armsAlpha)) armsGroup.alpha = armsAlpha;
             float dotAlpha = 1f - aim;

@@ -13,7 +13,8 @@ namespace Ilhado
         Bow,
         Melee,
         Tool,
-        Throwable
+        Throwable,
+        Cannon
     }
 
     public enum FireMode : byte
@@ -75,6 +76,17 @@ namespace Ilhado
         public float adsTime = 0.15f;
         public float adsMoveMultiplier = 0.6f;
         public bool scoped;
+        public float boltTime = 0.85f;
+        public Mesh boltMesh;
+        public Vector3 boltPivot;
+        public Vector3 boltGrip;
+        public float boltTravel;
+
+        public Vector2 chargeTimes = new Vector2(0.55f, 1.3f);
+        public Vector2 chargeDamage = new Vector2(2f, 4f);
+        public Vector3 heatPerShot = new Vector3(0.11f, 0.2f, 0.34f);
+        public float heatCooling = 0.55f;
+        public float ventTime = 1.5f;
 
         public float meleeDamage = 25f;
         public float meleeRange = 2.2f;
@@ -104,5 +116,7 @@ namespace Ilhado
         public Color tracerColor = new Color(1f, 0.9f, 0.55f, 1f);
 
         public bool isGun => weaponClass != WeaponClass.Melee && weaponClass != WeaponClass.Tool && weaponClass != WeaponClass.Throwable;
+        public bool isEnergy => weaponClass == WeaponClass.Cannon;
+        public bool usesAmmo => isGun && !isEnergy;
     }
 }

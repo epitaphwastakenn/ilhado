@@ -878,6 +878,7 @@ namespace Ilhado.EditorTools
             Sell(ilhaStock, "frutinhas", 5, 8);
             Supplies(ilhaStock);
             RareAmmo(ilhaStock);
+            Special(ilhaStock);
             SaveShop(ilha, ilhaStock);
 
             ShopCatalog tundra = NewShop("shop_tundra", "Nina", "Esquenta as mãos aí! Munição, comida quente e ferramenta boa.");
@@ -897,6 +898,7 @@ namespace Ilhado.EditorTools
             Sell(tundraStock, "carne_assada", 1, 15);
             Supplies(tundraStock);
             RareAmmo(tundraStock);
+            Special(tundraStock);
             SaveShop(tundra, tundraStock);
 
             ShopCatalog deserto = NewShop("shop_deserto", "Omar", "Bem-vindo ao bazar, amigo! Aqui tudo tem preço.");
@@ -916,6 +918,7 @@ namespace Ilhado.EditorTools
             Sell(desertoStock, "cantil", 1, 25);
             Supplies(desertoStock);
             RareAmmo(desertoStock);
+            Special(desertoStock);
             SaveShop(deserto, desertoStock);
         }
 
@@ -943,6 +946,12 @@ namespace Ilhado.EditorTools
             Restock(stock, "municao_556", 10, 18);
             Restock(stock, "municao_308", 10, 20);
             Restock(stock, "municao_50", 5, 40);
+        }
+
+        static void Special(List<ShopEntry> stock)
+        {
+            Mods(stock, "mod_bala_eletrica", "mod_bala_fogo");
+            Sell(stock, "megabuster", 1, 2500);
         }
 
         static void Restock(List<ShopEntry> stock, string itemId, int amount, int price)

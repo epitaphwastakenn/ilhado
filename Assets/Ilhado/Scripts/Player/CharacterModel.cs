@@ -56,7 +56,8 @@ namespace Ilhado
             Throwable,
             Consumable,
             Medical,
-            Carry
+            Carry,
+            Cannon
         }
 
         const int groupCount = 14;
@@ -306,6 +307,7 @@ namespace Ilhado
                 Material material = item != null && item.material != null ? item.material : heldMaterial;
                 if (material != null) heldRenderer.sharedMaterial = material;
             }
+            SetHeldBolt(item);
             supportReach = ComputeSupportReach(item, mesh);
             UpdateHeldVisibility();
         }
@@ -522,6 +524,10 @@ namespace Ilhado
                 case HoldStyle.Rifle:
                 case HoldStyle.Pistol:
                     PoseGun(t);
+                    PoseBoltGun();
+                    break;
+                case HoldStyle.Cannon:
+                    PoseCannon();
                     break;
                 case HoldStyle.Melee:
                     ApplySwing();
@@ -547,7 +553,7 @@ namespace Ilhado
             if (holdStyle == HoldStyle.Carry && actionActive && Punching()) ApplyPunch(t, currentAction == AvatarAction.PunchLeft);
 
             PoseStanceArms();
-            if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol))
+            if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon))
             {
                 float kick = fireKick * fireKick;
                 bool pistol = holdStyle == HoldStyle.Pistol;
@@ -580,6 +586,7 @@ namespace Ilhado
                     gripWorld = handRight.position + (along.sqrMagnitude > 0.000001f ? along.normalized : Vector3.down) * handLength;
                 }
                 holdPoint.SetPositionAndRotation(gripWorld, transform.rotation * itemRotation);
+                PoseHeldGun(gripWorld);
                 if (leftAttach > 0.001f) leftPoint = Vector3.Lerp(leftFree, transform.InverseTransformPoint(holdPoint.TransformPoint(poseLeftItem)), leftAttach);
             }
             Vector3 leftWorld = transform.TransformPoint(leftPoint);
@@ -1057,6 +1064,8 @@ namespace Ilhado
                         return HoldStyle.Melee;
                     case WeaponClass.Throwable:
                         return HoldStyle.Throwable;
+                    case WeaponClass.Cannon:
+                        return HoldStyle.Cannon;
                     default:
                         return HoldStyle.Rifle;
                 }

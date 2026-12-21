@@ -72,7 +72,8 @@ namespace Ilhado
             if (item != shownItem) Bind(item);
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (definition != null && definition.isGun) UpdateGun(weapon, definition, dt);
+            if (definition != null && definition.isEnergy) UpdateEnergy(weapon, dt);
+            else if (definition != null && definition.isGun) UpdateGun(weapon, definition, dt);
             else UpdateOther(player, item, weapon);
         }
 
@@ -104,7 +105,8 @@ namespace Ilhado
             reserveLabel.gameObject.SetActive(gun);
             infoLabel.gameObject.SetActive(!gun);
             modeLabel.text = gun ? ModeName(definition.fireMode) : string.Empty;
-            if (!gun) reloadBack.gameObject.SetActive(false);
+            reloadBack.gameObject.SetActive(false);
+            reloadFill.color = UiTheme.accent;
         }
 
         void UpdateGun(WeaponController weapon, WeaponDefinition definition, float dt)
@@ -139,6 +141,34 @@ namespace Ilhado
                 modeLabel.color = state == 0 ? UiTheme.accent : state == 1 ? UiTheme.text : UiTheme.bad;
             }
             if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.reloadProgress01);
+            punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
+            float scale = 1f + punch * 0.12f;
+            ammoRect.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        void UpdateEnergy(WeaponController weapon, float dt)
+        {
+            bool venting = weapon.isVenting;
+            int level = weapon.isCharging && weapon.charge01 > 0f ? weapon.chargeLevel + 1 : 0;
+            int state = venting ? 10 : 11 + level;
+            if (state != shownState)
+            {
+                if (shownState > 11 && state > shownState) punch = 1f;
+                shownState = state;
+                ammoLabel.text = "∞";
+                reserveLabel.text = string.Empty;
+                modeLabel.text = venting ? "SUPERAQUECEU" : level == 0 ? "PLASMA" : level == 1 ? "CARREGANDO" : level == 2 ? "CARGA 1" : "CARGA MÁXIMA";
+                modeLabel.color = venting ? UiTheme.bad : level >= 2 ? UiTheme.good : UiTheme.accent;
+                ammoLabel.color = venting ? UiTheme.bad : UiTheme.text;
+            }
+            float fill = venting ? weapon.vent01 : level > 0 ? weapon.charge01 : weapon.heat01;
+            bool show = fill > 0.01f;
+            if (reloadBack.gameObject.activeSelf != show) reloadBack.gameObject.SetActive(show);
+            if (show)
+            {
+                reloadFill.fillAmount = fill;
+                reloadFill.color = venting || level == 0 && fill > 0.75f ? UiTheme.bad : level > 0 ? UiTheme.good : UiTheme.food;
+            }
             punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
             float scale = 1f + punch * 0.12f;
             ammoRect.localScale = new Vector3(scale, scale, 1f);
