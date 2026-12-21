@@ -444,7 +444,8 @@ namespace Ilhado
             if (pool == null || pool.Length == 0) return pool;
             string main = pool[site.theme % pool.Length];
             string second = pool[(site.theme + 1) % pool.Length];
-            return site.theme == 2 ? new[] { main, second, second } : new[] { main, main, second };
+            string guest = map.campGuests != null && map.campGuests.Length > 0 ? map.campGuests[site.theme % map.campGuests.Length] : main;
+            return site.theme == 2 ? new[] { main, second, guest, second } : new[] { main, guest, main, second };
         }
 
         void DespawnServerContent()
