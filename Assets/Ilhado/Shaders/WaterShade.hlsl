@@ -67,7 +67,7 @@ float4 SeaReflect(float3 origin, float3 ray, float noise)
     float2 uv = 0.0;
     float eye = 0.0;
     bool found = false;
-    [loop] for (int i = 0; i < 22; i++)
+    [loop] for (int i = 0; i < 17; i++)
     {
         t = previous + reach * (0.6 + noise * 0.8);
         uv = EnvProject(origin + ray * t, eye);
@@ -79,7 +79,7 @@ float4 SeaReflect(float3 origin, float3 ray, float noise)
             break;
         }
         previous = t;
-        reach *= 1.27;
+        reach *= 1.36;
     }
     if (!found) return 0.0;
     float low = previous;
@@ -133,14 +133,14 @@ float4 SeaFroth(float2 p, float cover, float grain, float3 light, float3 sun)
     return float4(color, body);
 }
 
-static const float2 clingRing[6] = { float2(1.0, 0.0), float2(0.5, 0.866), float2(-0.5, 0.866), float2(-1.0, 0.0), float2(-0.5, -0.866), float2(0.5, -0.866) };
+static const float2 clingRing[8] = { float2(0.26, 0.0), float2(0.0, 0.26), float2(-0.26, 0.0), float2(0.0, -0.26), float2(0.36, 0.36), float2(-0.36, 0.36), float2(-0.36, -0.36), float2(0.36, -0.36) };
 
 float SeaCling(float3 position, float dist)
 {
     float best = 0.0;
-    [loop] for (uint i = 0; i < 12; i++)
+    [loop] for (int i = 0; i < 8; i++)
     {
-        float2 side = clingRing[i % 6u] * (i < 6 ? 0.24 : 0.52);
+        float2 side = clingRing[i];
         float eye;
         float2 uv = EnvProject(position + float3(side.x, 0.1, side.y), eye);
         if (eye <= 0.0 || any(uv < 0.0) || any(uv > 1.0)) continue;
@@ -243,8 +243,11 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     ray.y = abs(ray.y) + 0.01 + 0.2 * smoothstep(12.0, 160.0, dist);
     ray = normalize(ray);
     float3 mirrored = SkyLook(ray, _SeaSunDirection.xyz);
-    float4 hit = SeaReflect(i.position, ray, noise);
-    mirrored = lerp(mirrored, hit.rgb, hit.a);
+    [branch] if (fresnel > 0.045)
+    {
+        float4 hit = SeaReflect(i.position, ray, noise);
+        mirrored = lerp(mirrored, hit.rgb, hit.a);
+    }
     float3 color = lerp(water, mirrored, fresnel);
 
     color += SeaGlint(view, -slope - ripple * 1.6, dist, p) * (shadow * _SeaLook.w * saturate(edgeBelow * 5.0));
@@ -268,7 +271,8 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float sheet = edge * lerp(0.56, 0.98, rush) * (0.8 + 0.24 * pulse) + (grain - 0.5) * 0.46 + (web - 0.6) * lerp(0.95, 0.5, rush);
     float rim = max(smoothstep(0.4, 0.86, sheet), fringe);
     rim *= lerp(0.3, 1.0, map.z);
-    float cling = SeaCling(i.position, dist);
+    float cling = 0.0;
+    [branch] if (dist < 42.0) cling = SeaCling(i.position, dist);
     float collar = smoothstep(0.34, 0.8, cling * (0.92 + 0.22 * sin(cling * 7.0 - _SeaClock.y * 2.1 + broadLace.g * 6.0)) + (web - 0.55) * 0.55 + (grain - 0.5) * 0.3);
     rim = max(rim, collar * step(0.01, cling) * lerp(0.45, 1.0, map.z));
     float jag = sea.phase + (grain - 0.5) * 0.07;

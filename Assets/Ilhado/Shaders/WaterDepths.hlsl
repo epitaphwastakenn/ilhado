@@ -77,6 +77,7 @@ float3 SeaSubmerged(float2 uv, float3 origin, float3 ray, float noise)
     }
     float path = ray.y > 0.001 ? min(dist, (depth + 0.4) / ray.y) : dist;
     color = SeaVeil(color, ray, path, depth);
+    [branch] if (ray.y > 0.06 && (depth + 0.9) / ray.y < dist) return color;
     return color + SeaBeams(origin, ray, path, noise);
 }
 
