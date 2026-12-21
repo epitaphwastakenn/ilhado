@@ -46,7 +46,7 @@ namespace Ilhado.EditorTools
                 case "oculos_sol": return Sunglasses();
                 case "bandana": return Bandana();
                 case "mascara_gas": return GasMask();
-                case "radio_aereo": return AirstrikeModels.Radio();
+                case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
                 default: return Parcel();
             }
         }

@@ -122,8 +122,6 @@ namespace Ilhado
         {
             StrikeBomb bomb = StrikePlan.Bomb(show.strike, index);
             bool falling = age >= bomb.release && age < bomb.impact;
-            StrikePlane plane = show.planes[bomb.plane];
-            if (plane != null) plane.SetStore(bomb.store, age < bomb.release);
             if (!falling)
             {
                 if (show.bombs[index] == null) return;

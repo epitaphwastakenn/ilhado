@@ -4,16 +4,12 @@ namespace Ilhado
 {
     public class StrikePlane : MonoBehaviour, IPoolable
     {
-        public Transform propeller;
-        public GameObject[] stores = new GameObject[0];
+        public Transform[] propellers = new Transform[0];
         public AudioSource engine;
         public TrailRenderer[] trails = new TrailRenderer[0];
         public float spinSpeed = 1900f;
 
-        public void OnSpawned()
-        {
-            for (int i = 0; i < stores.Length; i++) stores[i].SetActive(true);
-        }
+        public void OnSpawned() { }
 
         public void OnDespawned()
         {
@@ -42,15 +38,10 @@ namespace Ilhado
             engine.Play();
         }
 
-        public void SetStore(int index, bool attached)
-        {
-            if (index >= 0 && index < stores.Length && stores[index].activeSelf != attached) stores[index].SetActive(attached);
-        }
-
         public void Fly(Vector3 position, Quaternion rotation, float age, float end)
         {
             transform.SetPositionAndRotation(position, rotation);
-            if (propeller != null) propeller.localRotation = Quaternion.Euler(0f, 0f, age * spinSpeed % 360f);
+            for (int i = 0; i < propellers.Length; i++) propellers[i].localRotation = Quaternion.Euler(0f, 0f, (age * spinSpeed + i * 47f) % 360f);
             if (engine != null) engine.volume = Mathf.Clamp01(age / 1.2f) * Mathf.Clamp01((end - age) / 1.5f);
         }
     }

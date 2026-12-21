@@ -28,6 +28,7 @@ namespace Ilhado.EditorTools
         public static Material circle;
         public static Material vapor;
         public static Material closeFlame;
+        public static Material blades;
 
         public static void Run()
         {
@@ -74,6 +75,7 @@ namespace Ilhado.EditorTools
             treeBurn.enableInstancing = true;
             circle = Create("Ilhado/FxCircle", "FxStrikeCircle");
             vapor = Glow("FxVapor", FxTextures.dot, 0.55f, 0.6f, 0f);
+            blades = Glow("FxBlades", null, 0.05f, 0.17f, 0f);
             closeFlame = Flame("FxFlameClose", FxTextures.wall);
             closeFlame.SetFloat("_NearFrom", 0f);
             closeFlame.SetFloat("_NearTo", 0.01f);
@@ -95,6 +97,7 @@ namespace Ilhado.EditorTools
             circle = Save(circle);
             vapor = Save(vapor);
             closeFlame = Save(closeFlame);
+            blades = Save(blades);
             floraWood = Save(floraWood);
             treeBurn = Save(treeBurn);
             AssetDatabase.SaveAssets();

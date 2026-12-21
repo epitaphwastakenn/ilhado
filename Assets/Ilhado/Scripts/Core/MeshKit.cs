@@ -144,6 +144,12 @@ namespace Ilhado
             }
         }
 
+        public MeshKit Shift(Vector3 offset)
+        {
+            for (int i = 0; i < vertices.Count; i++) vertices[i] += offset;
+            return this;
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name };

@@ -96,8 +96,8 @@ namespace Ilhado
             Vector3 forward = Forward(strike);
             var right = new Vector3(forward.z, 0f, -forward.x);
             float along = (age - passTime) * planeSpeed;
-            float side = plane == 0 ? 0f : plane == 1 ? -17f : 17f;
-            float back = plane == 0 ? 0f : -19f;
+            float side = plane == 0 ? 0f : plane == 1 ? -23f : 23f;
+            float back = plane == 0 ? 0f : -21f;
             float wave = age * 1.35f + plane * 2.1f + strike.seed % 7;
             float approach = Mathf.Clamp01((-along - 180f) / 460f);
             float leave = Mathf.Max(0f, along - 190f);
@@ -112,7 +112,7 @@ namespace Ilhado
         public static Vector3 Falling(StrikeData strike, StrikeBomb bomb, Vector3 ground, float age, out Vector3 velocity)
         {
             Plane(strike, bomb.plane, bomb.release, out Vector3 from, out Quaternion _);
-            from.y -= 1.4f;
+            from.y -= 1.3f;
             float u = Mathf.Clamp01((age - bomb.release) / fall);
             Vector3 current = Arc(from, ground, u);
             velocity = Arc(from, ground, Mathf.Min(1.04f, u + 0.02f)) - current;

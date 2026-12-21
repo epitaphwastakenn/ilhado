@@ -41,29 +41,29 @@ namespace Ilhado.EditorTools
         static GameObject StrikePlanePrefab()
         {
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
-            Mesh hull = BuildKit.SaveMesh(AirstrikeModels.Plane(), meshFolder + "/Aviao.asset");
-            Mesh blades = BuildKit.SaveMesh(AirstrikeModels.Propeller(), meshFolder + "/Helice.asset");
-            Mesh bomb = BuildKit.SaveMesh(AirstrikeModels.Bomb(), meshFolder + "/Bomba.asset");
+            Mesh hull = BuildKit.SaveMesh(WeaponModels.BomberPlane(), meshFolder + "/Aviao.asset");
+            Mesh blades = BuildKit.SaveMesh(WeaponModels.PlanePropeller(), meshFolder + "/Helice.asset");
+            Mesh disc = BuildKit.SaveMesh(BladeDisc(), meshFolder + "/DiscoDaHelice.asset");
             GameObject root = BuildKit.NewObject("AviaoDeAtaque");
             var plane = root.AddComponent<StrikePlane>();
             GameObject body = BuildKit.NewObject("Fuselagem", root.transform);
             BuildKit.AddMesh(body, hull, lit);
-            GameObject propeller = BuildKit.NewObject("Helice", root.transform);
-            propeller.transform.localPosition = new Vector3(0f, -0.05f, 5.3f);
-            BuildKit.AddMesh(propeller, blades, lit);
-            plane.propeller = propeller.transform;
-            plane.stores = new GameObject[StrikePlan.storesPerPlane];
-            for (int i = 0; i < plane.stores.Length; i++)
+            Vector3[] hubs = WeaponModels.PlaneHubs();
+            plane.propellers = new Transform[hubs.Length];
+            for (int i = 0; i < hubs.Length; i++)
             {
-                GameObject store = BuildKit.NewObject("Bomba" + i, root.transform);
-                store.transform.localPosition = AirstrikeModels.StorePoint(i % 2 == 0 ? -1 : 1, 2 - i / 2);
-                BuildKit.AddMesh(store, bomb, lit);
-                plane.stores[i] = store;
+                GameObject propeller = BuildKit.NewObject("Helice" + i, root.transform);
+                propeller.transform.localPosition = hubs[i];
+                BuildKit.AddMesh(propeller, blades, lit);
+                plane.propellers[i] = propeller.transform;
+                GameObject blur = BuildKit.NewObject("Giro" + i, root.transform);
+                blur.transform.localPosition = hubs[i] + new Vector3(0f, 0f, 0.03f);
+                BuildKit.AddMesh(blur, disc, FireMaterials.blades, false);
             }
-            plane.trails = new[] { Vapor(root.transform, -7.4f), Vapor(root.transform, 7.4f) };
-            Beacon(root.transform, "LuzVermelha", new Vector3(-7.4f, 0.25f, 0.4f), new Color(1f, 0.07f, 0.04f, 0.3f), 1f, 1.7f);
-            Beacon(root.transform, "LuzVerde", new Vector3(7.4f, 0.25f, 0.4f), new Color(0.08f, 1f, 0.25f, 0.26f), 1f, 1.7f);
-            Beacon(root.transform, "LuzBranca", new Vector3(0f, 2.8f, -6.5f), new Color(1f, 0.95f, 0.85f, 0.45f), 0.09f, 2.4f);
+            plane.trails = new[] { Vapor(root.transform, -10f), Vapor(root.transform, 10f) };
+            Beacon(root.transform, "LuzVermelha", new Vector3(-10.05f, 0.16f, 0.45f), new Color(1f, 0.07f, 0.04f, 0.3f), 1f, 1.9f);
+            Beacon(root.transform, "LuzVerde", new Vector3(10.05f, 0.16f, 0.45f), new Color(0.08f, 1f, 0.25f, 0.26f), 1f, 1.9f);
+            Beacon(root.transform, "LuzBranca", new Vector3(0f, 2.36f, -6.35f), new Color(1f, 0.95f, 0.85f, 0.45f), 0.09f, 2.6f);
             AudioSource engine = Voice(root, 34f, 620f);
             engine.dopplerLevel = 1.1f;
             engine.priority = 20;
@@ -74,6 +74,20 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, prefabFolder + "/AviaoDeAtaque.prefab");
         }
 
+        static MeshKit BladeDisc()
+        {
+            const int sides = 20;
+            const float radius = 1.62f;
+            var kit = new MeshKit();
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * Mathf.PI * 2f / sides;
+                float b = (i + 1) * Mathf.PI * 2f / sides;
+                kit.TriangleFacing(Vector3.zero, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * radius, new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * radius, Vector3.forward, Swatch.White);
+            }
+            return kit;
+        }
+
         static void Beacon(Transform parent, string name, Vector3 position, Color color, float seconds, float size)
         {
             FxParticles.Add(parent, new FxSpec { name = name, kind = FxKind.Glow, material = FireMaterials.flash, loop = true, play = true, world = false, prewarm = seconds > 0.5f, rate = 1f, limit = 3, life = new Vector2(seconds, seconds), size = new Vector2(size, size), radius = 0.001f, position = position, colorA = color, colorB = color, fade = FxParticles.Alpha((0f, 1f), (1f, 1f)) });
@@ -82,7 +96,7 @@ namespace Ilhado.EditorTools
         static TrailRenderer Vapor(Transform parent, float x)
         {
             GameObject holder = BuildKit.NewObject("Rastro", parent);
-            holder.transform.localPosition = new Vector3(x, 0.2f, -0.2f);
+            holder.transform.localPosition = new Vector3(x, 0.12f, -0.1f);
             var trail = holder.AddComponent<TrailRenderer>();
             trail.time = 1.6f;
             trail.minVertexDistance = 4f;
@@ -99,10 +113,10 @@ namespace Ilhado.EditorTools
 
         static GameObject FallingBombPrefab()
         {
-            Mesh mesh = BuildKit.SaveMesh(AirstrikeModels.Bomb(), meshFolder + "/Bomba.asset");
+            Mesh mesh = BuildKit.SaveMesh(WeaponModels.AerialBomb(), meshFolder + "/Bomba.asset");
             GameObject root = BuildKit.NewObject("BombaCaindo");
             GameObject body = BuildKit.NewObject("Corpo", root.transform);
-            body.transform.localScale = Vector3.one * 1.7f;
+            body.transform.localScale = Vector3.one * 2f;
             BuildKit.AddMesh(body, mesh, BuildKit.Load<Material>(AssetPaths.paletteLitMaterial));
             var bomb = root.AddComponent<FallingBomb>();
             bomb.body = body.transform;

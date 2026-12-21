@@ -496,7 +496,7 @@ namespace Ilhado
             Quaternion rotation = Quaternion.Euler(item != null ? item.holdEuler : Vector3.zero);
             weaponPivot.localScale = Vector3.one * scale;
             weaponPivot.localRotation = rotation;
-            weaponPivot.localPosition = itemHandOffset - rotation * bounds.center * scale;
+            weaponPivot.localPosition = itemHandOffset - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : bounds.center) * scale;
         }
 
         void PlaceArms(WeaponDefinition held)
