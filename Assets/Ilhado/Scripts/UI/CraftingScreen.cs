@@ -151,6 +151,14 @@ namespace Ilhado
         {
             Assemble();
             EnsureRows();
+            if (shown || Game.ui == null || Game.ui.headless) return;
+            Transform home = root.parent;
+            root.SetParent(Game.ui.screensCanvas.transform, false);
+            root.gameObject.SetActive(true);
+            Refresh(true);
+            root.gameObject.SetActive(false);
+            root.SetParent(home, false);
+            detail.Closed();
         }
 
         static void RaiseNotices(bool value)

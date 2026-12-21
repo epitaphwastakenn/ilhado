@@ -10,7 +10,7 @@ namespace Ilhado
 {
     public class CraftingDetail : MonoBehaviour
     {
-        const float previewHeight = 208f;
+        const float previewHeight = 194f;
         const float bottomHeight = 196f;
         const float materialHeight = 62f;
         const float stationHeight = 80f;
