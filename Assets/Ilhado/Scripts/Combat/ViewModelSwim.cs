@@ -28,8 +28,9 @@ namespace Ilhado
             if (swimWeight <= 0f || mode == HoldMode.Fists) return;
             float amount = Smooth(swimWeight) * motion;
             float push = PlayerMotor.StrokePush(motor != null ? motor.strokePhase : 0f) * swimMotion;
-            position += (swimItemOffset + new Vector3(0.012f * Mathf.Sin(swimSway), 0.01f * Mathf.Cos(swimSway * 0.7f) - push * 0.02f, -push * 0.03f)) * amount;
-            rotation += (swimItemRotation + new Vector3(push * 6f, 0f, 3f * Mathf.Sin(swimSway))) * amount;
+            bool melee = mode == HoldMode.Melee;
+            position += ((melee ? Vector3.zero : swimItemOffset) + new Vector3(0.012f * Mathf.Sin(swimSway), 0.01f * Mathf.Cos(swimSway * 0.7f) - push * 0.02f, -push * 0.03f)) * amount;
+            rotation += ((melee ? Vector3.zero : swimItemRotation) + new Vector3(push * 6f, 0f, 3f * Mathf.Sin(swimSway))) * amount;
         }
 
         void SwimArms()
@@ -59,8 +60,9 @@ namespace Ilhado
             position.x *= side;
             var shoulder = new Vector3(swimShoulder.x * side, swimShoulder.y, swimShoulder.z);
             Quaternion rotation = Quaternion.LookRotation(position - shoulder, Vector3.up) * Quaternion.Euler(0f, 0f, roll * side);
-            Quaternion inverse = Quaternion.Inverse(baseRotationNow);
-            arm.localPosition = inverse * (position - basePositionNow);
+            bool melee = mode == HoldMode.Melee;
+            Quaternion inverse = Quaternion.Inverse(melee ? transform.localRotation : baseRotationNow);
+            arm.localPosition = inverse * (position - (melee ? transform.localPosition : basePositionNow));
             arm.localRotation = inverse * rotation;
         }
 
