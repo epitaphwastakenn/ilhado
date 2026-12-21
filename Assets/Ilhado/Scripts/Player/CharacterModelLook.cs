@@ -147,7 +147,7 @@ namespace Ilhado
         {
             lookQueued = false;
             if (lookMaterial == null || !meshChanged && !paintChanged && !viewChanged) return;
-            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted || rushLook, width = lookWidth, finished = TakeLook };
+            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted || rushLook, width = lookWidth, deliver = TakeLook };
             if (pendingLook != null)
             {
                 pendingLook.cancelled = true;
@@ -162,9 +162,19 @@ namespace Ilhado
             CharacterTailor.Send(order);
         }
 
-        void TakeLook(CharacterTailor.Order order)
+        bool TakeLook(CharacterTailor.Order order)
         {
-            if (this == null || order != pendingLook) return;
+            if (this == null || order != pendingLook) return true;
+            if (order.wantsPaint && order.paint == null)
+            {
+                order.paint = CharacterTailor.ToTexture("CharacterLook", order.pixels, order.width);
+                return false;
+            }
+            if (order.wantsView && order.viewPaint == null)
+            {
+                order.viewPaint = CharacterTailor.ToTexture("CharacterView", order.viewPixels, CharacterTailor.playerWidth);
+                return false;
+            }
             pendingLook = null;
             if (order.wantsMesh)
             {
@@ -177,12 +187,14 @@ namespace Ilhado
             if (order.wantsPaint)
             {
                 Discard(lookTexture);
-                lookTexture = CharacterTailor.ToTexture("CharacterLook", order.pixels, order.width);
+                lookTexture = order.paint;
+                order.paint = null;
                 lookMaterial.mainTexture = lookTexture;
             }
             if (order.wantsView) TakeView(order);
             lookReady = skinMesh != null && lookTexture != null;
             if (lookReady && !skin.enabled) skin.enabled = true;
+            return true;
         }
 
         Matrix4x4[] FitBones(in CharacterProfile value, in CharacterMorph morph)
@@ -251,7 +263,8 @@ namespace Ilhado
             Discard(viewTexture);
             viewMeshRight = order.viewRight.ToMesh("CharacterViewRight", viewBounds, null);
             viewMeshLeft = order.viewLeft.ToMesh("CharacterViewLeft", viewBounds, null);
-            viewTexture = CharacterTailor.ToTexture("CharacterView", order.viewPixels, CharacterTailor.playerWidth);
+            viewTexture = order.viewPaint;
+            order.viewPaint = null;
             if (viewMaterial == null) viewMaterial = new Material(lookMaterial) { name = "CharacterView" };
             viewMaterial.mainTexture = viewTexture;
             dressedView = null;
