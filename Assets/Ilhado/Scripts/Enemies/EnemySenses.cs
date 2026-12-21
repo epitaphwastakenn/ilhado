@@ -300,7 +300,7 @@ namespace Ilhado
             Vector2 around = Random.insideUnitCircle.normalized * Random.Range(4f, 9f);
             Vector3 next = interest + new Vector3(around.x, 0f, around.y);
             EnemyNav nav = Game.enemies.nav;
-            if (nav.Sample(next, 3f, bigBody, out Vector3 snapped)) next = snapped;
+            if (nav.Sample(next, 3f, bodySize, out Vector3 snapped)) next = snapped;
             interest = next;
             return Vector3.zero;
         }
