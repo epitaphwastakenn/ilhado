@@ -133,7 +133,7 @@ namespace Ilhado
         {
             if (body.neck == 1f || p.y < 1.34f || p.y > 1.42f) return p;
             float radius = Mathf.Sqrt(p.x * p.x + p.z * p.z);
-            float amount = (body.neck - 1f) * Rise(1.34f, 1.376f, p.y) * (1f - Rise(1.394f, 1.416f, p.y)) * (1f - Rise(0.15f, 0.2f, radius));
+            float amount = (body.neck - 1f) * Rise(1.34f, 1.372f, p.y) * (1f - Rise(1.384f, 1.399f, p.y)) * (1f - Rise(0.15f, 0.2f, radius));
             return new Vector3(p.x * (1f + amount), p.y, p.z * (1f + amount));
         }
 
@@ -206,7 +206,8 @@ namespace Ilhado
             Vector3 second = Point(point + other, skin) - moved;
             Vector3 turned = Vector3.Cross(first, second);
             point = moved;
-            if (turned.sqrMagnitude > 1e-16f) normal = turned.normalized;
+            float length = turned.magnitude;
+            if (length > 1e-9f) normal = turned / length;
         }
     }
 

@@ -98,6 +98,7 @@ namespace Ilhado.EditorTools
         readonly List<Influence> influences = new List<Influence>();
         readonly List<int> indices = new List<int>();
         readonly List<int> faceSlots = new List<int>();
+        readonly List<bool> folded = new List<bool>();
         readonly Dictionary<long, Vector2> coords = new Dictionary<long, Vector2>();
         readonly Vector2[] corners = new Vector2[3];
 
@@ -132,6 +133,24 @@ namespace Ilhado.EditorTools
             indices.Add(b);
             indices.Add(c);
             faceSlots.Add(slot);
+            folded.Add(false);
+        }
+
+        void Face(int a, int b, int c, Vector3 outward, int slot)
+        {
+            Vector3 normal = Vector3.Cross(positions[b] - positions[a], positions[c] - positions[a]);
+            if (normal.sqrMagnitude < 1e-14f) return;
+            indices.Add(a);
+            indices.Add(b);
+            indices.Add(c);
+            faceSlots.Add(slot);
+            folded.Add(Vector3.Dot(normal, outward) < 0f);
+        }
+
+        static Vector3 Unit(Vector3 value)
+        {
+            float length = value.magnitude;
+            return length > 1e-12f ? value / length : Vector3.zero;
         }
 
         public void TriangleAround(int a, int b, int c, Vector3 interior, int slot)
@@ -212,11 +231,31 @@ namespace Ilhado.EditorTools
             int[] aligned = Align(lower, upper);
             Vector3 axis = (Center(lower) + Center(aligned)) * 0.5f;
             int count = lower.Length;
+            var outward = new Vector3[count];
+            float vote = 0f;
             for (int i = 0; i < count; i++)
             {
                 int next = (i + 1) % count;
-                Vector3 quadCenter = (positions[lower[i]] + positions[lower[next]] + positions[aligned[next]] + positions[aligned[i]]) * 0.25f;
-                Quad(lower[i], lower[next], aligned[next], aligned[i], quadCenter - axis, slot);
+                outward[i] = (positions[lower[i]] + positions[lower[next]] + positions[aligned[next]] + positions[aligned[i]]) * 0.25f - axis;
+                vote += Vector3.Dot(Vector3.Cross(positions[aligned[next]] - positions[lower[i]], positions[aligned[i]] - positions[lower[next]]), outward[i]);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                int next = (i + 1) % count;
+                int a = lower[i];
+                int b = vote >= 0f ? lower[next] : aligned[i];
+                int c = aligned[next];
+                int d = vote >= 0f ? aligned[i] : lower[next];
+                if ((positions[a] - positions[c]).sqrMagnitude <= (positions[b] - positions[d]).sqrMagnitude)
+                {
+                    Face(a, b, c, outward[i], slot);
+                    Face(a, c, d, outward[i], slot);
+                }
+                else
+                {
+                    Face(a, b, d, outward[i], slot);
+                    Face(b, c, d, outward[i], slot);
+                }
             }
             return aligned;
         }
@@ -248,6 +287,7 @@ namespace Ilhado.EditorTools
             influences.AddRange(other.influences);
             for (int i = 0; i < other.indices.Count; i++) indices.Add(other.indices[i] + offset);
             faceSlots.AddRange(other.faceSlots);
+            folded.AddRange(other.folded);
             foreach (KeyValuePair<long, Vector2> pair in other.coords) coords[pair.Key + ((long)offset << 8)] = pair.Value;
         }
 
@@ -284,10 +324,12 @@ namespace Ilhado.EditorTools
                 indices[kept * 3] = a;
                 indices[kept * 3 + 1] = b;
                 indices[kept * 3 + 2] = c;
+                folded[kept] = folded[t];
                 faceSlots[kept++] = faceSlots[t];
             }
             indices.RemoveRange(kept * 3, indices.Count - kept * 3);
             faceSlots.RemoveRange(kept, faceSlots.Count - kept);
+            folded.RemoveRange(kept, folded.Count - kept);
         }
 
         public Bounds VertexBounds()
@@ -307,7 +349,7 @@ namespace Ilhado.EditorTools
                 Vector3 a = positions[indices[t * 3]];
                 Vector3 b = positions[indices[t * 3 + 1]];
                 Vector3 c = positions[indices[t * 3 + 2]];
-                faceNormals[t] = Vector3.Cross(b - a, c - a).normalized;
+                faceNormals[t] = Unit(Vector3.Cross(b - a, c - a)) * (folded[t] ? -1f : 1f);
             }
             var outVertices = new List<Vector3>();
             var outNormals = new List<Vector3>();
@@ -358,7 +400,7 @@ namespace Ilhado.EditorTools
                             if (Vector3.Dot(faceNormals[other], faceNormals[t]) < crease) continue;
                             normal += faceNormals[other] * CornerAngle(other, source);
                         }
-                        normal = normal.sqrMagnitude > 1e-12f ? normal.normalized : faceNormals[t];
+                        normal = normal.sqrMagnitude > 1e-8f ? Unit(normal) : faceNormals[t];
                         (int, long, Vector2) key = (source, Quantize(normal), corners[k]);
                         if (!lookup.TryGetValue(key, out int index))
                         {

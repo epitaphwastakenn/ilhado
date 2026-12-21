@@ -70,6 +70,7 @@ namespace Ilhado.EditorTools
             {
                 Vector3 p = positions[i];
                 if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z)) throw new InvalidOperationException("[Builder] Vértice inválido em " + piece.group + piece.variant);
+                if (normals[i].sqrMagnitude < 0.5f) throw new InvalidOperationException("[Builder] Normal inválida em " + piece.group + piece.variant + " " + p);
                 writer.Write((short)Mathf.RoundToInt(p.x * CharacterLibrary.positionScale));
                 writer.Write((short)Mathf.RoundToInt(p.y * CharacterLibrary.positionScale));
                 writer.Write((short)Mathf.RoundToInt(p.z * CharacterLibrary.positionScale));
