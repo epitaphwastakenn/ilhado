@@ -8,6 +8,7 @@ namespace Ilhado
     public class Notifications : MonoBehaviour, IHudElement
     {
         const float loweredBottom = 52f;
+        const float raisedTop = ScreenTabs.height + 28f;
 
         public int maxEntries = 6;
         public float width = 390f;
@@ -151,7 +152,7 @@ namespace Ilhado
                 y += entry.height + spacing;
             }
             float height = ((RectTransform)transform).rect.height;
-            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - 8f - y : lowered ? loweredBottom : bottom);
+            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - raisedTop - y : lowered ? loweredBottom : bottom);
         }
     }
 }

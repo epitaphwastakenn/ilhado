@@ -154,16 +154,23 @@ namespace Ilhado
             if (shown || Game.ui == null || Game.ui.headless) return;
             Transform home = root.parent;
             root.SetParent(Game.ui.screensCanvas.transform, false);
+            UiKit.Stretch(root, 0f, 0f, ScreenTabs.height, 0f);
             root.gameObject.SetActive(true);
             Refresh(true);
             root.gameObject.SetActive(false);
             root.SetParent(home, false);
+            UiKit.Stretch(root);
             detail.Closed();
         }
 
         static void RaiseNotices(bool value)
         {
             if (Game.ui != null && Game.ui.hud != null && Game.ui.hud.notifications != null) Game.ui.hud.notifications.raised = value;
+        }
+
+        public void ShowNotice(string text, Color color)
+        {
+            if (detail != null && color != UiTheme.good) detail.Say(text, color);
         }
 
         void MarkDirty()

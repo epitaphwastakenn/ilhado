@@ -18,6 +18,7 @@ namespace Ilhado
         const float glowAlpha = 0.12f;
         const float scrollbarRoom = 12f;
         const float pendingTime = 1.2f;
+        const float noticeTime = 2.6f;
 
         class MaterialLine
         {
@@ -73,6 +74,7 @@ namespace Ilhado
         int pendingTimes;
         float pendingUntil;
         float success;
+        float noticeUntil;
         float shake;
         float width;
 
@@ -257,7 +259,10 @@ namespace Ilhado
             craftRect.anchoredPosition = craftHome;
             craftRect.sizeDelta = new Vector2(-pad * 2f, 84f);
             warning = UiCoreStyle.Line(UiKit.Label(bottom, "Aviso", "", 18f, UiTheme.accent, TextAlignmentOptions.Center));
-            UiKit.Place(warning.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(480f, 28f));
+            UiKit.Place(warning.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(440f, 28f));
+            warning.enableAutoSizing = true;
+            warning.fontSizeMin = 13f;
+            warning.fontSizeMax = 18f;
         }
 
         public void Opened()
@@ -280,6 +285,7 @@ namespace Ilhado
         void Settle()
         {
             success = 0f;
+            noticeUntil = 0f;
             shake = 0f;
             previewImage.rectTransform.localScale = Vector3.one;
             craftButton.transform.localScale = Vector3.one;
@@ -499,12 +505,20 @@ namespace Ilhado
 
         void Warn(bool ready, int produced)
         {
-            if (success > 0f) return;
+            if (success > 0f || noticeUntil > 0f) return;
             PlayerInventory inventory = InventoryBridge.LocalInventory();
             int probe = Mathf.Min(produced, Mathf.Max(1, row.recipe.result.maxStack));
             bool full = ready && inventory != null && inventory.model != null && !inventory.model.CanFit(new ItemStack(row.resultItem, probe));
             InventoryUi.SetText(warning, full ? "Mochila cheia: o que não couber cai no chão" : "");
             InventoryUi.SetColor(warning, UiTheme.accent);
+        }
+
+        public void Say(string text, Color color)
+        {
+            if (row == null) return;
+            noticeUntil = Time.unscaledTime + noticeTime;
+            InventoryUi.SetText(warning, text);
+            InventoryUi.SetColor(warning, color);
         }
 
         void PaintCraft(bool ready)
@@ -580,6 +594,7 @@ namespace Ilhado
             done.Flash();
             if (done != row) return;
             success = 1f;
+            noticeUntil = 0f;
             int produced = Mathf.Max(1, done.recipe.amount) * Mathf.Min(made, pendingTimes);
             InventoryUi.SetText(warning, "+" + produced + " " + done.recipe.result.displayName);
             InventoryUi.SetColor(warning, UiTheme.good);
@@ -589,6 +604,11 @@ namespace Ilhado
         {
             if (row == null) return;
             if (pendingRow != null && Time.unscaledTime >= pendingUntil) Refresh();
+            if (noticeUntil > 0f && Time.unscaledTime >= noticeUntil)
+            {
+                noticeUntil = 0f;
+                Refresh();
+            }
             float step = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             if (success > 0f) AnimateSuccess(step);
             if (shake <= 0f) return;
