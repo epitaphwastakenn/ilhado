@@ -174,35 +174,38 @@ namespace Ilhado
                         float z = -depth * 0.5f + (k + 0.5f) * piece;
                         Vector3 spot = center + turn * new Vector3(x, 0f, z);
                         float ground = b.GroundAt(spot.x, spot.z);
-                        using (b.Role(PartRole.Ground)) b.Faces(new Vector3(spot.x, ground + 0.02f, spot.z), turn, new Vector3(0.62f, 0.24f, piece + 0.01f), Swatch.Soil, PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                        PoiCrops.Ridge(b, spot, turn, piece, k == 0, k == pieces - 1);
                         float top = ground + 0.14f;
                         float wave = Mathf.Sin(r * 1.7f + k * 0.9f) * 0.08f;
-                        switch (crop)
+                        int seed = PoiGoods.Seed(b, spot);
+                        using (b.Piece(PartShape.Box, new Vector3(spot.x, top, spot.z), turn, Swatch.CropGreen))
                         {
-                            case CropKind.Corn:
-                            case CropKind.Cane:
+                            if (crop == CropKind.Wheat)
+                            {
+                                Vector3 lift = turn * new Vector3(0f, 0f, piece * 0.5f);
+                                float slope = Mathf.Atan2(b.GroundAt(spot.x + lift.x, spot.z + lift.z) - b.GroundAt(spot.x - lift.x, spot.z - lift.z), piece) * Mathf.Rad2Deg;
+                                PoiCrops.WheatRow(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn * Quaternion.Euler(-slope, 0f, 0f)), piece, 0.76f + wave, seed, b.biome == Biome.Tundra);
+                            }
+                            else if (crop == CropKind.Pumpkin)
+                            {
+                                bool fruit = (r + k) % 2 == 0;
+                                PoiCrops.PumpkinVine(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn), piece, seed, fruit);
+                                if (fruit) b.Skip(1);
+                            }
+                            else
+                            {
                                 for (int p = 0; p < 4; p++)
                                 {
-                                    Vector3 plant = spot + turn * new Vector3(Mathf.Sin(p * 2.3f + r) * 0.06f, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
+                                    float sway = crop == CropKind.Cabbage ? 0f : Mathf.Sin(p * 2.3f + r) * 0.06f;
+                                    Vector3 plant = spot + turn * new Vector3(sway, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
+                                    plant.y = b.GroundAt(plant.x, plant.z) + 0.13f;
+                                    var f = new ItemFrame(b, plant, (p * 137 + r * 61 + k * 29) % 360);
                                     float height = (crop == CropKind.Cane ? 1.9f : 1.5f) + Mathf.Sin(p * 1.9f + r * 0.7f + k) * 0.18f;
-                                    b.Frustum(new Vector3(plant.x, top, plant.z), crop == CropKind.Cane ? 0.17f : 0.24f, 0.02f, height, 4, (p + r) % 3 == 0 ? Swatch.LeafLight : crop == CropKind.Cane ? Swatch.LeafMid : Swatch.CropGreen);
-                                    if (crop == CropKind.Corn && p % 2 == 0) b.Frustum(new Vector3(plant.x, top + height * 0.62f, plant.z), 0.05f, 0.03f, 0.22f, 4, Swatch.Hay);
+                                    if (crop == CropKind.Cabbage) PoiCrops.Cabbage(f, 0.95f + Mathf.Sin(p * 2.1f + r) * 0.12f, seed + p, b.biome == Biome.Tundra);
+                                    else if (crop == CropKind.Cane) PoiCrops.Cane(f, height * 1.12f, seed + p);
+                                    else PoiCrops.Corn(f, height * 1.08f, seed + p);
                                 }
-                                break;
-                            case CropKind.Wheat:
-                                b.Box(new Vector3(spot.x, top + 0.38f + wave * 0.5f, spot.z), turn, new Vector3(0.5f, 0.76f + wave, piece - 0.08f), b.biome == Biome.Tundra ? Swatch.HayDark : Swatch.Hay);
-                                break;
-                            case CropKind.Cabbage:
-                                for (int p = 0; p < 4; p++)
-                                {
-                                    Vector3 plant = spot + turn * new Vector3(0f, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
-                                    b.Frustum(new Vector3(plant.x, top, plant.z), 0.22f, 0.04f, 0.3f, 5, (p + r) % 3 == 0 ? Swatch.LeafLight : b.biome == Biome.Tundra ? Swatch.FrozenGrass : Swatch.CropGreen);
-                                }
-                                break;
-                            default:
-                                b.Box(new Vector3(spot.x, top + 0.08f, spot.z), turn, new Vector3(0.5f, 0.16f, piece - 0.2f), Swatch.LeafMid);
-                                if ((r + k) % 2 == 0) b.Blob(new Vector3(spot.x, top + 0.34f, spot.z), new Vector3(0.24f, 0.18f, 0.24f), 0, 0.08f, Swatch.ClothOrange);
-                                break;
+                            }
                         }
                     }
                 }
