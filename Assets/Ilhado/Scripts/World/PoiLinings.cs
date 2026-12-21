@@ -97,7 +97,14 @@ namespace Ilhado
             if (wall.interior) Side(b, wall, style, along, up, half, wall.outward);
         }
 
-        static void Side(PoiBuild b, WallSpec wall, BuildingStyle style, Vector2 along, Vector2 up, float w, Vector3 normal)
+        static void Side(
+            PoiBuild b,
+            WallSpec wall,
+            BuildingStyle style,
+            Vector2 along,
+            Vector2 up,
+            float w,
+            Vector3 normal)
         {
             if (style.lining == WallLining.Boards)
             {
@@ -115,7 +122,14 @@ namespace Ilhado
             if (rail.y - rail.x > 0.004f) Sheet(b, wall, along, rail, w, normal, style.rail);
         }
 
-        static void Strips(PoiBuild b, WallSpec wall, BuildingStyle style, Vector2 along, Vector2 up, float w, Vector3 normal)
+        static void Strips(
+            PoiBuild b,
+            WallSpec wall,
+            BuildingStyle style,
+            Vector2 along,
+            Vector2 up,
+            float w,
+            Vector3 normal)
         {
             Swatch gap = PoiTones.Dark(PoiTones.Dark(style.lower));
             for (int k = Mathf.FloorToInt(along.x / boardPitch); k * boardPitch < along.y; k++)

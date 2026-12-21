@@ -432,7 +432,7 @@ namespace Ilhado
             {
                 using (f.Piece(stone))
                 {
-                    f.Block(V(0f, 0.045f, 0f), V(1.82f, 0.15f, 0.86f), 0.025f, dark);
+                    f.Block(V(0f, 0.06f, 0f), V(1.82f, 0.12f, 0.86f), 0.025f, dark);
                     f.Block(V(0f, 0.5f, -0.02f), V(1.66f, 0.78f, 0.7f), 0.02f, stone);
                     f.Block(V(0f, 0.89f, 0f), V(1.76f, 0.06f, 0.8f), 0.02f, dark);
                     f.Block(V(0f, 0.96f, 0f), V(1.86f, 0.08f, 0.9f), 0.022f, Swatch.Marble);

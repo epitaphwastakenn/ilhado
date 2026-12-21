@@ -4,13 +4,7 @@ namespace Ilhado
 {
     public static partial class PoiFurniture
     {
-        public static void KitchenCounter(
-            PoiBuild b,
-            Vector3 position,
-            float yaw,
-            float length,
-            Swatch body,
-            Swatch top)
+        public static void KitchenCounter(PoiBuild b, Vector3 position, float yaw, float length, Swatch body, Swatch top)
         {
             var f = new ItemFrame(b, position, yaw);
             int seed = PoiGoods.Seed(b, position);

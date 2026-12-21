@@ -58,7 +58,7 @@ namespace Ilhado
             using (f.Piece(Swatch.WoodDark)) LighthouseDoor(f, Radius(1.2f) * 0.981f);
             for (int i = 1; i < 5; i++)
             {
-                float y = i * 3.2f + 1.2f;
+                float y = 0.84f + (i + 0.5f) * (height - 0.84f) / 6f;
                 Quaternion turn = PoiShapes.Yaw(i % 2 == 0 ? 90f : 0f);
                 ItemFrame g = f.Sub(turn * V(0f, y, Radius(y) * 0.981f), turn);
                 using (g.Piece(Swatch.StoneBlock))
@@ -228,6 +228,7 @@ namespace Ilhado
                 float run = half * 2f - deep * 2f + (side % 2 == 0 ? deep * 2f : 0f);
                 int blocks = Mathf.Max(2, Mathf.RoundToInt(run / 1.9f) + (level & 1));
                 float at = -run * 0.5f;
+                using PoiBuild.PieceScope scope = f.Sub(turn * V(0f, 0.5f, half - deep * 0.5f), turn).Piece(swatch);
                 for (int i = 0; i < blocks; i++)
                 {
                     int roll = level * 71 + side * 29 + i;

@@ -173,13 +173,13 @@ namespace Ilhado
         public static void PumpkinVine(ItemFrame f, float length, int seed, bool fruit)
         {
             int leaves = Mathf.Max(4, Mathf.RoundToInt(length / 0.24f));
-            Vector3 last = V(0f, 0.03f, -length * 0.5f);
+            Vector3 last = V(0f, 0.05f, -length * 0.5f);
             for (int i = 0; i < leaves; i++)
             {
                 float t = (i + 0.5f) / leaves;
                 float z = (t - 0.5f) * length;
                 float x = Mathf.Sin(i * 1.9f + seed % 7) * 0.12f;
-                Vector3 point = V(x, 0.03f, z);
+                Vector3 point = V(x, 0.05f, z);
                 Stalk(f, last, point, 0.014f, 0.014f, Swatch.LeafDark);
                 last = point;
                 float angle = i * 2.3f + PoiGoods.Pick(seed, i) * 1.2f;

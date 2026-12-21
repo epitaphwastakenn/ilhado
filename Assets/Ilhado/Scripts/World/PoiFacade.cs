@@ -100,9 +100,9 @@ namespace Ilhado
                     f.Leg(V(side * 0.71f, -0.59f, 0.066f + side * 0.002f), V(side * -0.71f, 0.59f, 0.066f + side * 0.002f), new Vector2(0.1f, 0.03f), new Vector2(0.1f, 0.03f), trim, PoiShapes.capBoth);
                 }
                 f.Block(V(0f, 0.73f, 0.28f), V(0.15f, 0.15f, 0.72f), 0.02f, Swatch.WoodDark);
-                f.Lathe(V(-0.03f, 0.55f, 0.52f), PoiShapes.toRight, 9, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.MetalDark), new Spin(0.085f, 0f, Swatch.MetalPlateDark), new Spin(0.06f, 0.03f, Swatch.MetalDark), new Spin(0.085f, 0.06f, Swatch.MetalPlateDark), new Spin(0f, 0.06f, Swatch.MetalDark) });
-                f.Pipe(0.012f, 4, Swatch.MetalDark, false, stackalloc Vector3[] { V(0f, 0.66f, 0.52f), V(0f, 0.55f, 0.52f) });
-                f.Pipe(0.014f, 4, Swatch.Rope, false, stackalloc Vector3[] { V(0f, 0.55f, 0.6f), V(0f, -0.35f, 0.61f) });
+                f.Lathe(V(-0.03f, 0.55f, 0.52f), PoiShapes.toRight, 9, stackalloc Spin[] { new Spin(0f, 0f, Swatch.MetalDark), new Spin(0.085f, 0f, Swatch.MetalPlateDark), new Spin(0.06f, 0.03f, Swatch.MetalDark), new Spin(0.085f, 0.06f, Swatch.MetalPlateDark), new Spin(0f, 0.06f, Swatch.MetalDark) });
+                f.Pipe(0.012f, 4, Swatch.MetalDark, true, stackalloc Vector3[] { V(0f, 0.66f, 0.52f), V(0f, 0.55f, 0.52f) });
+                f.Pipe(0.014f, 4, Swatch.Rope, true, stackalloc Vector3[] { V(0f, 0.55f, 0.6f), V(0f, -0.35f, 0.61f) });
                 f.Pipe(0.016f, 5, Swatch.MetalPlateDark, true, stackalloc Vector3[] { V(0f, -0.34f, 0.61f), V(0f, -0.43f, 0.61f), V(0f, -0.49f, 0.65f), V(0f, -0.45f, 0.7f), V(0f, -0.39f, 0.69f) });
             }
         }
@@ -184,7 +184,7 @@ namespace Ilhado
             using (f.Piece(post))
             {
                 f.Block(V(0f, 0.12f, 0f), V(0.2f, 0.24f, 0.2f), 0.02f, post);
-                f.Lathe(V(0f, 0.24f, 0f), 8, stackalloc Spin[] { new Spin(0.095f, 0f, post), new Spin(0.07f, 0.05f, dark), new Spin(0.08f, 0.1f, post), new Spin(0.062f, 0.14f, dark), new Spin(0.068f, (height - 0.4f) * 0.5f, post), new Spin(0.055f, height - 0.62f, post), new Spin(0.085f, height - 0.56f, dark), new Spin(0.06f, height - 0.5f, post), new Spin(0.095f, height - 0.42f, post) });
+                f.Lathe(V(0f, 0.24f, 0f), 8, stackalloc Spin[] { new Spin(0.095f, -0.04f, post), new Spin(0.07f, 0.05f, dark), new Spin(0.08f, 0.1f, post), new Spin(0.062f, 0.14f, dark), new Spin(0.068f, (height - 0.4f) * 0.5f, post), new Spin(0.055f, height - 0.62f, post), new Spin(0.085f, height - 0.56f, dark), new Spin(0.06f, height - 0.5f, post), new Spin(0.095f, height - 0.38f, post) });
                 f.Block(V(0f, height - 0.09f, 0f), V(0.2f, 0.18f, 0.2f), 0.02f, post);
             }
         }

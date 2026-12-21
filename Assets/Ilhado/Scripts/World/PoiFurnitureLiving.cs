@@ -181,7 +181,7 @@ namespace Ilhado
                         if (PoiGoods.Pick(seed, 1) < 0.5f) f.Mug(V(0.4f, 0.4265f, -0.14f), 0.036f, 0.075f, PoiGoods.Choose(seed, 2, Swatch.White, Swatch.ClothYellow, Swatch.ClothRed), 20f);
                         else Remote(f, V(0.4f, 0.4265f, 0.08f), -24f);
                         Book(f, V(-0.18f, 0.153f, 0f), -6f, V(0.27f, 0.024f, 0.2f), PoiTones.Dark(cover));
-                        Book(f, V(-0.17f, 0.177f, 0.01f), 8f, V(0.24f, 0.024f, 0.19f), Swatch.PlasterSky);
+                        Book(f, V(-0.17f, 0.183f, 0.01f), 8f, V(0.24f, 0.024f, 0.19f), Swatch.PlasterSky);
                     }
                 }
                 f.Solid(V(0f, 0.21f, 0f), V(1.0f, 0.42f, 0.56f));
