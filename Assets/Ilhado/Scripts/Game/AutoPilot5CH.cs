@@ -147,7 +147,7 @@ namespace Ilhado
             for (int i = 0; i < 4000; i++)
             {
                 random.NextBytes(bytes);
-                bytes[0] = (byte)(2 + i % 3);
+                bytes[0] = CharacterProfile.formatVersion;
                 if (!CharacterProfile.TryDecode(Convert.ToBase64String(bytes), out CharacterProfile profile))
                 {
                     wrong++;
