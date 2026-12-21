@@ -13,6 +13,7 @@ namespace Ilhado
             Mode("f5Fire", FireRules);
             Mode("f5Body", Bodies);
             Mode("f5Piece", Pieces);
+            Mode("f5Stress", Stress);
         }
 
         static FireSystem fires => FireSystem.instance;
@@ -213,7 +214,6 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.5f);
             }
             yield return Chop();
-            yield return Stress();
         }
 
         static IEnumerator Chop()

@@ -73,6 +73,15 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(kit, meshFolder + "/Lasca.asset");
         }
 
+        sealed class FlashSpec
+        {
+            public float peak;
+            public float range;
+            public float seconds;
+            public float height;
+            public float smoke;
+        }
+
         sealed class BlastParts
         {
             public GameObject root;
@@ -100,23 +109,23 @@ namespace Ilhado.EditorTools
             return parts;
         }
 
-        static GameObject End(BlastParts parts, float lifetime, float peak, float range, float seconds, float height, float smokeLight)
+        static GameObject End(BlastParts parts, float lifetime, FlashSpec shine)
         {
             GameObject lightObject = BuildKit.NewObject("Clarao", parts.root.transform);
-            lightObject.transform.localPosition = new Vector3(0f, height, 0f);
+            lightObject.transform.localPosition = new Vector3(0f, shine.height, 0f);
             var light = lightObject.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = fireColor;
-            light.range = range;
-            light.intensity = peak;
+            light.range = shine.range;
+            light.intensity = shine.peak;
             light.shadows = LightShadows.None;
             light.enabled = false;
             ExplosionFx effect = parts.effect;
             effect.flash = light;
-            effect.flashPeak = peak;
-            effect.flashRange = range;
-            effect.flashSeconds = seconds;
-            effect.smokeLight = smokeLight;
+            effect.flashPeak = shine.peak;
+            effect.flashRange = shine.range;
+            effect.flashSeconds = shine.seconds;
+            effect.smokeLight = shine.smoke;
             effect.flashCurve = FxParticles.Curve((0f, 1f), (0.05f, 0.85f), (0.14f, 0.45f), (0.35f, 0.27f), (0.65f, 0.13f), (1f, 0f));
             effect.lifetime = lifetime;
             effect.systems = parts.systems.ToArray();
@@ -236,14 +245,14 @@ namespace Ilhado.EditorTools
             puff.position = Vector3.zero;
             parts.Add(puff, parts.drifting);
             parts.Add(Shock(4.6f, 0.17f));
-            return End(parts, 2.4f, 20f, 16f, 0.45f, 0.8f, 0.75f);
+            return End(parts, 2.4f, new FlashSpec { peak = 20f, range = 16f, seconds = 0.45f, height = 0.8f, smoke = 0.75f });
         }
 
         static GameObject BlastLarge()
         {
             BlastParts parts = Begin("ExplosaoGrande");
             FillLarge(parts);
-            return End(parts, 9.2f, 130f, 44f, 1.9f, 2.6f, 0.33f);
+            return End(parts, 9.2f, new FlashSpec { peak = 130f, range = 44f, seconds = 1.9f, height = 2.6f, smoke = 0.33f });
         }
 
         static void FillLarge(BlastParts parts)
@@ -279,7 +288,7 @@ namespace Ilhado.EditorTools
         {
             BlastParts parts = Begin("ExplosaoPesada");
             FillHeavy(parts);
-            return End(parts, 15f, 380f, 80f, 2.8f, 4.6f, 0.24f);
+            return End(parts, 15f, new FlashSpec { peak = 380f, range = 80f, seconds = 2.8f, height = 4.6f, smoke = 0.24f });
         }
 
         static void FillHeavy(BlastParts parts)
@@ -327,8 +336,8 @@ namespace Ilhado.EditorTools
             jet.velocityScale = 0.05f;
             jet.startFrame = new Vector2(0.3f, 0.44f);
             jet.frameSpan = 0.55f;
-            jet.colorA = new Color(0.97f, 0.99f, 1f, 1f);
-            jet.colorB = new Color(0.84f, 0.93f, 0.98f, 1f);
+            jet.colorA = new Color(0.8f, 0.85f, 0.88f, 1f);
+            jet.colorB = new Color(0.6f, 0.71f, 0.78f, 1f);
             jet.fade = FxParticles.Alpha((0f, 0f), (0.04f, 0.85f), (0.45f, 0.62f), (1f, 0f));
             jet.grow = FxParticles.Curve((0f, 0.4f), (0.3f, 0.95f), (1f, 1.7f));
             return jet;
@@ -347,8 +356,8 @@ namespace Ilhado.EditorTools
             parts.Add(Jet("Respingos", 34, new Vector2(9f, 24f), new Vector2(0.14f, 0.36f), 46f, new Vector2(0.8f, 1.6f)));
             FxSpec surge = DustRing(30, new Vector2(6f, 11f), new Vector2(1.5f, 2.6f), new Vector2(1.4f, 2.8f));
             surge.name = "Onda";
-            surge.colorA = new Color(0.97f, 0.99f, 1f, 1f);
-            surge.colorB = new Color(0.86f, 0.94f, 0.98f, 1f);
+            surge.colorA = new Color(0.78f, 0.84f, 0.87f, 1f);
+            surge.colorB = new Color(0.62f, 0.73f, 0.79f, 1f);
             surge.rise = new Vector2(0f, 0.3f);
             surge.startFrame = new Vector2(0.28f, 0.42f);
             surge.frameSpan = 0.56f;
@@ -356,7 +365,7 @@ namespace Ilhado.EditorTools
             var foam = new FxSpec { name = "Espuma", kind = FxKind.Volume, material = FireMaterials.dust, count = 5, life = new Vector2(3.4f, 5f), size = new Vector2(4.5f, 7f), turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-8f, 8f), radius = 1.1f, shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, 0.1f, 0f), flat = true, colorA = new Color(0.95f, 0.98f, 1f, 1f), colorB = new Color(0.85f, 0.94f, 0.98f, 1f), framePower = puffPower, startFrame = new Vector2(0.35f, 0.5f), frameSpan = 0.48f, fade = FxParticles.Alpha((0f, 0f), (0.1f, 0.6f), (0.5f, 0.4f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.35f), (0.25f, 0.9f), (1f, 1.5f)), fudge = 5f, fireLight = 0.4f };
             parts.Add(foam);
             parts.Add(Shock(12f, 0.26f));
-            return End(parts, 5.4f, 90f, 36f, 0.7f, 2.2f, 0.35f);
+            return End(parts, 5.4f, new FlashSpec { peak = 90f, range = 36f, seconds = 0.7f, height = 2.2f, smoke = 0.35f });
         }
 
         public static void Backblast(Transform parent)

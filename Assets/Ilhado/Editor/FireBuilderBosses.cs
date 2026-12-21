@@ -10,7 +10,7 @@ namespace Ilhado.EditorTools
             FillLarge(parts);
             parts.Add(Plates(9, new Vector2(8f, 17f), new Vector2(0.16f, 0.42f), Swatch.MechaYellow, Swatch.MetalDark));
             parts.root.transform.localScale = Vector3.one * scale;
-            return End(parts, 9.2f, 130f, 44f, 1.9f, 2.6f, 0.33f);
+            return End(parts, 9.2f, new FlashSpec { peak = 130f, range = 44f, seconds = 1.9f, height = 2.6f, smoke = 0.33f });
         }
 
         public static GameObject MachineDeath(string name)
@@ -18,7 +18,7 @@ namespace Ilhado.EditorTools
             BlastParts parts = Begin(name);
             FillHeavy(parts);
             parts.Add(Plates(42, new Vector2(11f, 26f), new Vector2(0.3f, 1.1f), Swatch.MechaYellow, Swatch.MetalDark));
-            return End(parts, 15f, 380f, 80f, 2.8f, 6f, 0.24f);
+            return End(parts, 15f, new FlashSpec { peak = 380f, range = 80f, seconds = 2.8f, height = 6f, smoke = 0.24f });
         }
 
         static FxSpec Plates(int count, Vector2 speed, Vector2 size, Swatch paint, Swatch frame)
@@ -52,7 +52,7 @@ namespace Ilhado.EditorTools
             parts.Add(Sparks(64, new Vector2(8f, 22f), new Vector2(0.06f, 0.11f)));
             parts.Add(Embers(40, new Vector2(2f, 8f), 1.4f));
             parts.Add(Shock(15f, 0.34f));
-            return End(parts, 4.2f, 60f, 30f, 1.1f, 0.5f, 0.5f);
+            return End(parts, 4.2f, new FlashSpec { peak = 60f, range = 30f, seconds = 1.1f, height = 0.5f, smoke = 0.5f });
         }
 
         public static GameObject TreeFire(string name)
@@ -76,7 +76,7 @@ namespace Ilhado.EditorTools
             FxSpec smoke = Column(2, 2, 0.24f, new Vector2(1.7f, 2.8f), new Vector2(2.2f, 3.8f), new Vector2(1.2f, 2.4f));
             smoke.position = new Vector3(0f, 0.8f, 0f);
             parts.Add(smoke, parts.drifting);
-            return End(parts, 4.6f, 34f, 20f, 1.4f, 0.6f, 0.7f);
+            return End(parts, 4.6f, new FlashSpec { peak = 34f, range = 20f, seconds = 1.4f, height = 0.6f, smoke = 0.7f });
         }
 
         public static GameObject Steam(string name)
@@ -97,7 +97,7 @@ namespace Ilhado.EditorTools
             jet.colorB = new Color(1f, 1f, 1f, 1f);
             parts.Add(jet, parts.drifting);
             parts.Add(Sparks(10, new Vector2(4f, 9f), new Vector2(0.03f, 0.06f)));
-            return End(parts, 3f, 4f, 6f, 0.2f, 0.4f, 0.5f);
+            return End(parts, 3f, new FlashSpec { peak = 4f, range = 6f, seconds = 0.2f, height = 0.4f, smoke = 0.5f });
         }
 
         public static void Exhaust(Transform parent, Vector3 position, float width)

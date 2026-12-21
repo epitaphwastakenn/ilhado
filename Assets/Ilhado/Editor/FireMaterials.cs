@@ -62,7 +62,8 @@ namespace Ilhado.EditorTools
             shock.SetFloat("_Strength", 0.055f);
             shock.SetFloat("_Ring", 1f);
             haze = Create("Ilhado/FxShock", "FxHeatHaze");
-            haze.SetFloat("_Strength", 0.022f);
+            haze.SetFloat("_Strength", 0.0105f);
+            haze.SetFloat("_Scale", 4.5f);
             haze.SetFloat("_Ring", 0f);
             haze.SetFloat("_Tint", 0f);
             chunk = Create("Ilhado/FxChunk", "FxChunk");

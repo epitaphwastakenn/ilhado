@@ -21,11 +21,13 @@ namespace Ilhado
         const float burnTick = 0.5f;
         const float contactDamage = 4f;
         const float contactSeconds = 3f;
+        const float warnPause = 30f;
 
         public int maxBodies = 40;
 
         readonly List<BodyState> bodyStates = new List<BodyState>();
         readonly List<StructurePiece> nearPieces = new List<StructurePiece>();
+        readonly Dictionary<ulong, float> warnings = new Dictionary<ulong, float>();
         float contactTimer;
 
         static DamageInfo Heat(float amount, Vector3 point, ulong attacker)
@@ -151,12 +153,14 @@ namespace Ilhado
             return velocity.sqrMagnitude > 0.2f ? 5f : 2f;
         }
 
-        static void Warn(BodyState state)
+        void Warn(BodyState state)
         {
             if (state.warned) return;
             state.warned = true;
             var vitals = state.target as PlayerVitals;
-            if (vitals != null && Game.chat != null) Game.chat.ServerNotify(vitals.OwnerClientId, "Você está pegando fogo! Corra para a água ou deite e role no chão.", UiTheme.bad);
+            if (vitals == null || (warnings.TryGetValue(vitals.OwnerClientId, out float last) && Time.time - last < warnPause)) return;
+            warnings[vitals.OwnerClientId] = Time.time;
+            if (Game.chat != null) Game.chat.ServerNotify(vitals.OwnerClientId, "Você está pegando fogo! Corra para a água ou deite e role no chão.", UiTheme.bad);
         }
 
         void Creep(BodyState state, StructurePiece piece)
