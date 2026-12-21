@@ -445,7 +445,7 @@ namespace Ilhado
                     using (g.Piece(top))
                     {
                         float tall = crest + 0.2f - low;
-                        g.Stand(Vector3.zero, V(thickness + 0.14f, tall, 0.34f), 0.025f, top);
+                        g.Stand(Vector3.zero, V(thickness + 0.17f, tall, 0.34f), 0.025f, top);
                         g.Loft(V(0f, tall, 0f), Quaternion.identity, top, PoiTones.Light(top), PoiShapes.capHigh, stackalloc Hoop[] { new Hoop(0f, thickness * 0.5f + 0.11f, 0.21f, 0.025f, top), new Hoop(0.07f, thickness * 0.5f + 0.11f, 0.21f, 0.025f, PoiTones.Light(top)), new Hoop(0.13f, thickness * 0.5f - 0.08f, 0.06f, 0.02f, PoiTones.Light(top)) });
                         g.Stand(Vector3.zero, V(thickness + 0.24f, 0.62f, 0.44f), 0.03f, PoiTones.Dark(top));
                     }
@@ -467,7 +467,14 @@ namespace Ilhado
             }
         }
 
-        static void ConcretePanel(ItemFrame f, float thickness, float height, float length, Swatch wall, Swatch top, int seed)
+        static void ConcretePanel(
+            ItemFrame f,
+            float thickness,
+            float height,
+            float length,
+            Swatch wall,
+            Swatch top,
+            int seed)
         {
             Swatch light = PoiTones.Light(wall);
             float half = length * 0.5f + 0.005f;
@@ -500,7 +507,14 @@ namespace Ilhado
             }
         }
 
-        static void Rampart(ItemFrame f, float thickness, float height, float length, Swatch wall, Swatch top, int seed)
+        static void Rampart(
+            ItemFrame f,
+            float thickness,
+            float height,
+            float length,
+            Swatch wall,
+            Swatch top,
+            int seed)
         {
             Swatch dark = PoiTones.Dark(wall);
             Swatch light = PoiTones.Light(wall);
@@ -516,7 +530,7 @@ namespace Ilhado
                     float share = i == stones - 1 ? length * 0.5f - at : length / stones * (0.82f + PoiGoods.Pick(seed, k * 7 + i) * 0.36f);
                     float tone = PoiGoods.Pick(seed, k * 7 + i + 50);
                     float grow = (PoiGoods.Pick(seed, k * 7 + i + 90) - 0.5f) * 0.03f + (k == 0 ? 0.12f : 0f);
-                    PoiProps.Stone(f, V(0f, (k + 0.5f) * course, at + share * 0.5f), V(thickness + grow, course - 0.016f, share - 0.018f), tone < 0.24f ? dark : tone > 0.84f ? light : wall);
+                    PoiProps.Stone(f, V(0f, (k + 0.5f) * course, at + share * 0.5f), V(thickness + grow, course - 0.016f, share - 0.018f), tone < 0.24f ? dark : tone > 0.84f ? light : wall, PoiShapes.capNone);
                     at += share;
                 }
             }
@@ -630,7 +644,7 @@ namespace Ilhado
                     using (f.Fine())
                     {
                         f.Block(V(-0.5f, 1.31f, 0.98f), V(0.24f, 0.15f, 0.12f), 0.012f, Swatch.ClothBlack);
-                        f.Card(V(-0.53f, 1.33f, 0.9165f), PoiShapes.Yaw(180f), 0.12f, 0.06f, Swatch.MetalLight);
+                        f.Card(V(-0.53f, 1.33f, 0.9135f), PoiShapes.Yaw(180f), 0.12f, 0.06f, Swatch.MetalLight);
                         f.Pipe(0.005f, 4, Swatch.MetalPlate, true, stackalloc Vector3[] { V(-0.41f, 1.38f, 0.98f), V(-0.38f, 1.66f, 0.98f) });
                         f.Mug(V(0.44f, 1.232f, 0.98f), 0.034f, 0.08f, Swatch.ClothRed, 200f);
                     }
@@ -878,7 +892,7 @@ namespace Ilhado
                 using (b.Role(PartRole.Decor))
                 {
                     for (int k = 0; k < 2; k++) f.Block(V(-0.04f + k * 0.03f, 1.065f + k * 0.046f, 1.42f), PoiShapes.Yaw(k * 5f - 2f), V(0.34f, 0.044f, 0.8f), 0.006f, k == 0 ? Swatch.LogEnd : Swatch.PlankLight);
-                    f.Mottled(V(-0.1f, 0.02f, 0.62f), Quaternion.identity, V(0.36f, 0.16f, 0.4f), 1, 0.12f, seed + 2, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
+                    using (b.Role(PartRole.Ground)) f.Mottled(V(-0.1f, 0.02f, 0.62f), Quaternion.identity, V(0.36f, 0.16f, 0.4f), 1, 0.12f, seed + 2, Swatch.LogEnd, Swatch.Hay, Swatch.PlankLight);
                     for (int i = 0; i < 9; i++) f.Box(V((PoiGoods.Pick(seed, i) - 0.5f) * 0.6f, 0.978f, 0.7f + PoiGoods.Pick(seed, i + 20) * 0.9f), PoiShapes.Yaw(i * 50f), V(0.07f, 0.016f, 0.03f), i % 2 == 0 ? Swatch.LogEnd : Swatch.Hay);
                 }
                 f.Solid(new Vector3(0f, 0.6f, 0f), new Vector3(1.2f, 1.2f, 3.8f));
@@ -974,7 +988,7 @@ namespace Ilhado
                         using (b.Role(PartRole.Embedded))
                         {
                             f.Stand(V(sx * 1.2f, -sink, sz * 1.2f), V(0.24f, height + sink, 0.24f), 0.025f, Swatch.WoodDark);
-                            f.Block(V(sx * 1.2f, 0.06f, sz * 1.2f), V(0.46f, 0.32f, 0.46f), 0.03f, Swatch.ConcreteDark);
+                            f.Block(V(sx * 1.2f, 0.06f, sz * 1.2f), V(0.38f, 0.32f, 0.38f), 0.03f, Swatch.ConcreteDark);
                         }
                         for (int k = 0; k < 2; k++) f.Bolt(V(sx * 1.2f + (k == 0 ? sx * 0.12f : 0f), height * 0.5f, sz * 1.2f + (k == 1 ? sz * 0.12f : 0f)), k == 0 ? PoiShapes.Yaw(sx * 90f) * PoiShapes.toFront : PoiShapes.Yaw(sz > 0 ? 0f : 180f) * PoiShapes.toFront, 0.034f, 0.024f, Swatch.MetalDark);
                     }

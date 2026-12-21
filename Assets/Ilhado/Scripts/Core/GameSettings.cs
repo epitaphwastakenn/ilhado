@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace Ilhado
         const string lookKey = "characterLook";
         const string oldLookKey = "characterProfile";
         const string presetKey = "characterPreset";
+        static Dictionary<string, string> sessionLooks;
 
         public static float mouseSensitivity
         {
@@ -51,7 +53,21 @@ namespace Ilhado
         public static string sessionPlayerName { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => sessionPlayerName = null;
+        static void ResetStatics()
+        {
+            sessionPlayerName = null;
+            sessionLooks = null;
+        }
+
+        public static void KeepLooksInSession() => sessionLooks = new Dictionary<string, string>();
+
+        static string ReadLook(string key) => sessionLooks != null && sessionLooks.TryGetValue(key, out string text) ? text : PlayerPrefs.GetString(key, string.Empty);
+
+        static void WriteLook(string key, string text)
+        {
+            if (sessionLooks != null) sessionLooks[key] = text;
+            else PlayerPrefs.SetString(key, text);
+        }
 
         public static string playerName
         {
@@ -75,15 +91,15 @@ namespace Ilhado
         {
             get
             {
-                if (CharacterProfile.TryDecode(PlayerPrefs.GetString(lookKey, string.Empty), out CharacterProfile saved)) return saved;
+                if (CharacterProfile.TryDecode(ReadLook(lookKey), out CharacterProfile saved)) return saved;
                 return PlayerPrefs.HasKey(oldLookKey) ? CharacterProfile.FromLegacy(PlayerPrefs.GetInt(oldLookKey)) : CharacterProfile.Default();
             }
-            set => PlayerPrefs.SetString(lookKey, value.Sanitized().Encode());
+            set => WriteLook(lookKey, value.Sanitized().Encode());
         }
 
-        public static bool TryGetLookPreset(int slot, out CharacterProfile preset) => CharacterProfile.TryDecode(PlayerPrefs.GetString(presetKey + slot, string.Empty), out preset);
+        public static bool TryGetLookPreset(int slot, out CharacterProfile preset) => CharacterProfile.TryDecode(ReadLook(presetKey + slot), out preset);
 
-        public static void SetLookPreset(int slot, CharacterProfile preset) => PlayerPrefs.SetString(presetKey + slot, preset.Sanitized().Encode());
+        public static void SetLookPreset(int slot, CharacterProfile preset) => WriteLook(presetKey + slot, preset.Sanitized().Encode());
 
         public static void Save() => PlayerPrefs.Save();
 

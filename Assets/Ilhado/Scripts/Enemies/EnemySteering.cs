@@ -21,7 +21,7 @@ namespace Ilhado
 
         public bool isNavigating => navigating;
         public NavRoute currentRoute => route;
-        public bool bigBody => radius > EnemyNav.bigRadius;
+        public int bodySize => EnemyNav.SizeFor(radius);
 
         void ForgetRoute()
         {
@@ -45,7 +45,7 @@ namespace Ilhado
             }
             EnemyNav nav = Game.enemies.nav;
             Vector3 aim = distance > routeStep * 1.3f ? Grounded(position + direct * routeStep) : goal;
-            if (!nav.Ready(position, bigBody) || !nav.Ready(aim, bigBody))
+            if (!nav.Ready(position, bodySize) || !nav.Ready(aim, bodySize))
             {
                 route = NavRoute.None;
                 navEnded = false;
@@ -57,7 +57,7 @@ namespace Ilhado
             if (routeTimer <= 0f || (moved || routeVersion != nav.version) && routeTimer < 1.4f)
             {
                 if (corners == null) corners = new Vector3[40];
-                NavRoute found = nav.FindRoute(position, aim, bigBody, corners, out int count);
+                NavRoute found = nav.FindRoute(position, aim, bodySize, corners, out int count);
                 if (found != NavRoute.Busy)
                 {
                     route = found;

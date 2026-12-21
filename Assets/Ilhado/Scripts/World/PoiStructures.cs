@@ -62,7 +62,7 @@ namespace Ilhado
                     {
                         using (b.Role(PartRole.Embedded))
                         {
-                            f.Stand(new Vector3(sx * (half - 0.15f), -0.3f, sz * (half - 0.15f)), new Vector3(0.25f, platform + 2.94f, 0.25f), 0.026f, wood);
+                            f.Stand(new Vector3(sx * (half - 0.15f), -0.3f, sz * (half - 0.15f)), new Vector3(0.25f, platform + 3.08f, 0.25f), 0.026f, wood);
                             f.Block(new Vector3(sx * (half - 0.15f), 0.04f, sz * (half - 0.15f)), new Vector3(0.5f, 0.4f, 0.5f), 0.035f, Swatch.ConcreteDark);
                         }
                         f.Solid(new Vector3(sx * (half - 0.15f), platform * 0.5f, sz * (half - 0.15f)), new Vector3(0.26f, platform, 0.26f));

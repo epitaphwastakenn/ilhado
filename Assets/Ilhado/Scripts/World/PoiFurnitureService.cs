@@ -122,7 +122,7 @@ namespace Ilhado
                         {
                             f.Block(V(-0.2f, 0.7685f, 0.1f), V(0.44f, 0.008f, 0.3f), 0.002f, Swatch.PaintGreen);
                             Book(f, V(-0.3f, 0.765f, -0.16f), 10f, V(0.26f, 0.04f, 0.19f), cover);
-                            Book(f, V(-0.29f, 0.805f, -0.16f), -9f, V(0.22f, 0.03f, 0.16f), PoiTones.Dark(cover));
+                            Book(f, V(-0.29f, 0.811f, -0.16f), -9f, V(0.22f, 0.03f, 0.16f), PoiTones.Dark(cover));
                             f.Box(V(-0.2f, 0.7755f, 0.1f), PoiShapes.Yaw(-7f), V(0.17f, 0.006f, 0.23f), Swatch.White);
                             for (int k = 0; k < 5; k++) f.Box(V(-0.2f, 0.7805f, 0.18f - k * 0.034f), PoiShapes.Yaw(-7f), V(0.12f, 0.005f, 0.01f), Swatch.MetalLight);
                             f.Pipe(0.005f, 4, Swatch.ClothBlue, true, stackalloc Vector3[] { V(-0.08f, 0.78f, 0.16f), V(-0.02f, 0.78f, 0.04f) });
@@ -430,7 +430,7 @@ namespace Ilhado
                     Bars(f, -length * 0.5f, doorStart, height);
                     Bars(f, doorStart + door, length * 0.5f, height);
                     using (f.Sub(V(doorStart + door * 0.5f, height, 0f)).Piece(steel)) f.Block(V(doorStart + door * 0.5f, height, 0f), V(door + 0.02f, 0.09f, 0.09f), 0.012f, steel);
-                    using (f.Sub(V(doorStart + door * 0.5f, 0f, 0f)).Piece(steel)) f.Block(V(doorStart + door * 0.5f, 0.006f, 0f), V(door, 0.012f, 0.07f), 0.004f, Swatch.MetalLight);
+                    using (f.Sub(V(doorStart + door * 0.5f, 0f, 0f)).Piece(steel)) f.Block(V(doorStart + door * 0.5f, 0.017f, 0f), V(door, 0.034f, 0.08f), 0.012f, Swatch.MetalLight);
                 }
                 else Bars(f, -length * 0.5f, length * 0.5f, height);
                 if (door > 0f)

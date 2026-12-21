@@ -205,7 +205,7 @@ namespace Ilhado
         bool TakeSpot(SpotKind kind, Vector3 position)
         {
             EnemyNav nav = Game.enemies.nav;
-            if (!nav.Ready(position, bigBody)) return false;
+            if (!nav.Ready(position, bodySize)) return false;
             if (spotFrame != Time.frameCount)
             {
                 spotFrame = Time.frameCount;
@@ -234,7 +234,7 @@ namespace Ilhado
                     Vector2 ring = Random.insideUnitCircle.normalized * Random.Range(2.5f, kind == SpotKind.Cover ? 8f : 10f);
                     candidate = position + new Vector3(ring.x, 0f, ring.y);
                 }
-                if (!nav.Sample(candidate, 1.6f, bigBody, out candidate)) continue;
+                if (!nav.Sample(candidate, 1.6f, bodySize, out candidate)) continue;
                 float range = Flat(candidate - prey).magnitude;
                 if (range > attackRange * 0.9f || range < 3f) continue;
                 bool open = !Physics.Linecast(candidate + Vector3.up * muzzleOffset.y, chest, blockMask, QueryTriggerInteraction.Ignore);

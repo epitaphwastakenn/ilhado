@@ -188,6 +188,7 @@ namespace Ilhado
         public const int terry = 189;
         public const int terryShade = 190;
         public const int gumDark = 191;
+        public const int strapWeb = 192;
 
         public const int mapped = 1000;
         public const int headSkin = 1000;
@@ -303,7 +304,8 @@ namespace Ilhado
             new Color32(255, 226, 92, 255),
             new Color32(232, 236, 242, 255),
             new Color32(196, 204, 218, 255),
-            new Color32(150, 52, 70, 255)
+            new Color32(150, 52, 70, 255),
+            new Color32(74, 76, 86, 255)
         };
 
         public static Vector2 Uv(int slot)

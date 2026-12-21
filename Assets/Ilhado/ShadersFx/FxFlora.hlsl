@@ -64,12 +64,12 @@ half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
     #else
     blaze = 0.0;
     if (max(burn.r, max(burn.a, burn.g)) < 0.004) return 0.0;
-    float noise = FxNoise3(positionWS * 5.3);
-    float gone = burn.a * 1.25 - noise * 0.8;
+    float noise = FxNoise3(positionWS * 4.3) * 0.45 + FxNoise3(positionWS * 11.0 + 5.0) * 0.35 + FxNoise3(positionWS * 27.0 + 9.0) * 0.2;
+    float gone = burn.a * 1.25 - 0.14 - noise * 0.52;
     clip(0.22 - gone * (1.0 - _Keep));
     float vein = 1.0 - smoothstep(0.0, 0.3, abs(FxNoise3(positionWS * 4.7 + 3.0) - 0.5) * 2.0);
     blaze = burn.g * half(smoothstep(-0.02, 0.21, gone) * lerp(1.0, vein * 0.85, _Keep));
-    return max(burn.r, half(smoothstep(-0.4, 0.0, gone)));
+    return max(burn.r * half(0.55 + 0.45 * noise), half(smoothstep(-0.42, 0.06, gone)));
     #endif
 }
 

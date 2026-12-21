@@ -118,7 +118,7 @@ namespace Ilhado
             public float size;
         }
 
-        readonly MeshKit main = new MeshKit();
+        readonly MeshKit main = new MeshKit { shared = true };
         public MeshKit kit { get; private set; }
         public readonly MeshKit glow = new MeshKit();
         public readonly MeshKit panes = new MeshKit();
@@ -410,8 +410,8 @@ namespace Ilhado
         {
             detailDepth++;
             if (recordAll || detailDepth > 1) return;
-            kit = new MeshKit { matrix = frame };
-            fineInside = new MeshKit { matrix = frame };
+            kit = new MeshKit { matrix = frame, shared = true };
+            fineInside = new MeshKit { matrix = frame, shared = true };
         }
 
         public void EndDetail(Vector3 localCenter, float size)
@@ -433,7 +433,7 @@ namespace Ilhado
             {
                 Vector3 world = World(local);
                 var cell = new Vector2Int(Mathf.FloorToInt(world.x / fineCell), Mathf.FloorToInt(world.z / fineCell));
-                if (!fineOutside.TryGetValue(cell, out target)) fineOutside[cell] = target = new MeshKit();
+                if (!fineOutside.TryGetValue(cell, out target)) fineOutside[cell] = target = new MeshKit { shared = true };
             }
             target.matrix = kit.matrix;
             kit = target;

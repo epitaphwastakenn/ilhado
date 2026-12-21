@@ -40,7 +40,7 @@ namespace Ilhado
         {
             get
             {
-                string folder = Argument("-dataFolder");
+                string folder = Argument("-pastaDados");
                 return string.IsNullOrWhiteSpace(folder) ? null : Path.GetFullPath(folder);
             }
         }

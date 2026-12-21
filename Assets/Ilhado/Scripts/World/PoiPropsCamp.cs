@@ -156,7 +156,7 @@ namespace Ilhado
                 f.Pipe(0.04f, 6, Swatch.WoodDark, false, stackalloc Vector3[] { V(0f, ridge - 0.05f, -z), V(0f, ridge - 0.05f, z) });
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    for (int k = -1; k <= 1; k++) Guy(f, V(side * (x + 0.24f), wall - 0.06f, k * (z - 0.05f)), V(side * (x + 0.72f), -0.04f, k * (z - 0.05f)));
+                    for (int k = -1; k <= 1; k++) Guy(f, V(side * (x + 0.24f), wall - 0.06f, k * (z - 0.05f)), V(side * (x + 0.56f), -0.04f, k * (z - 0.05f)));
                 }
                 using (b.Role(PartRole.Decor))
                 {
@@ -377,7 +377,8 @@ namespace Ilhado
             Vector3 direction = delta / length;
             Quaternion rotation = Quaternion.LookRotation(direction);
             int count = Mathf.Max(1, Mathf.RoundToInt(length / 0.62f));
-            float step = length / count;
+            const float inset = 0.09f;
+            float step = (length - inset * 2f) / count;
             int seed = PoiGoods.Seed(b, from);
             var f = new ItemFrame(b, Vector3.zero, Quaternion.identity);
             using (b.Group("Sacos", PartRole.Prop))
@@ -389,7 +390,7 @@ namespace Ilhado
                     float taper = row * 0.05f;
                     for (int i = 0; i < inRow; i++)
                     {
-                        Vector3 p = from + direction * (offset + step * (i + 0.5f));
+                        Vector3 p = from + direction * (inset + offset + step * (i + 0.5f));
                         float ground = b.GroundAt(p.x, p.z);
                         Vector3 center = new Vector3(p.x, ground + 0.11f + row * 0.2f, p.z);
                         if (row == 0) center.y -= 0.03f;
@@ -398,7 +399,7 @@ namespace Ilhado
                         Quaternion turn = rotation * Quaternion.Euler((PoiGoods.Pick(seed, row * 17 + i + 90) - 0.5f) * 5f, (roll - 0.5f) * 9f, 0f);
                         using (b.Piece(PartShape.Box, center, turn, tone))
                         {
-                            f.Cushion(center, turn, V(0.42f - taper, 0.225f, step * 0.97f), 0.062f, tone, swatch, PoiTones.Dark(tone));
+                            f.Cushion(center, turn, V(0.4f - taper, 0.225f, step * 0.97f), 0.062f, tone, swatch, PoiTones.Dark(tone));
                             float end = i % 2 == 0 ? 1f : -1f;
                             f.Block(center + turn * V(0.05f, 0.02f, end * step * 0.47f), turn, V(0.13f, 0.05f, 0.05f), 0.018f, PoiTones.Dark(tone));
                         }
@@ -584,7 +585,15 @@ namespace Ilhado
             kit.QuadAround(p3, p0, q0, q3, center, Swatch.SnowMid);
         }
 
-        static void Arch(ItemFrame f, float a0, float a1, float inner, float outer, float z, float depth, Swatch swatch)
+        static void Arch(
+            ItemFrame f,
+            float a0,
+            float a1,
+            float inner,
+            float outer,
+            float z,
+            float depth,
+            Swatch swatch)
         {
             Vector3 P(float angle, float radius, float along) => f.At(V(Mathf.Cos(angle * Mathf.Deg2Rad) * radius, Mathf.Sin(angle * Mathf.Deg2Rad) * radius + 0.08f, along));
             MeshKit kit = f.b.kit;

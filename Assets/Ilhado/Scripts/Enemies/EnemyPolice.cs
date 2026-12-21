@@ -201,7 +201,7 @@ namespace Ilhado
             beat = leader.beat;
             Transform lead = leader.transform;
             Vector3 goal = lead.position + lead.right * 1.05f - lead.forward * 0.35f;
-            if (Game.enemies.nav.Sample(goal, 1.2f, false, out Vector3 snapped)) goal = snapped;
+            if (Game.enemies.nav.Sample(goal, 1.2f, bodySize, out Vector3 snapped)) goal = snapped;
             float gap = Flat(goal - position).magnitude;
             bool resting = leader.pauseTimer > 0f;
             if (resting && gap < 1.6f)

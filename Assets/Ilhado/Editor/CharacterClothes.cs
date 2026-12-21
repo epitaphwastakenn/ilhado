@@ -9,6 +9,11 @@ namespace Ilhado.EditorTools
         public const int pantsStyles = 3;
         public const int vestStyles = 2;
         public const int backpackStyles = 3;
+        public const int strapVariants = backpackStyles * 2;
+
+        static readonly float[] strapHeights = { 1.225f, 1.3f, 1.336f, 1.346f, 1.347f, 1.34f, 1.302f, 1.235f, 1.165f, 1.1f, 1.045f, 1.012f, 0.999f, 0.996f, 0.998f };
+        static readonly float[] strapTurns = { 2.86f, 2.74f, 2.42f, 1.76f, 1.12f, 0.66f, 0.45f, 0.43f, 0.48f, 0.61f, 0.86f, 1.25f, 1.7f, 2.2f, 2.72f };
+        static readonly float[] strapTurnsVest = { 2.86f, 2.74f, 2.42f, 1.76f, 1.1f, 0.6f, 0.39f, 0.35f, 0.39f, 0.52f, 0.8f, 1.23f, 1.7f, 2.2f, 2.72f };
 
         static Influence Torso(Vector3 point) => CharacterBody.TorsoInfluence(point);
 
@@ -71,8 +76,8 @@ namespace Ilhado.EditorTools
                     for (int s = 0; s < 2; s++)
                     {
                         float side = s == 0 ? -1f : 1f;
-                        OnTorso(sculpt, side * 0.52f, 1.17f, new Vector3(0.048f, 0.011f, 0.04f), 0.008f, 3.2f, CharacterLook.shirtTrim);
-                        OnTorso(sculpt, side * 0.52f, 1.205f, new Vector3(0.05f, 0.01f, 0.012f), 0.011f, 3.2f, CharacterLook.shirtDark);
+                        OnTorso(sculpt, side * 0.5f, 1.138f, new Vector3(0.048f, 0.011f, 0.04f), 0.008f, 3.2f, CharacterLook.shirtTrim);
+                        OnTorso(sculpt, side * 0.5f, 1.173f, new Vector3(0.05f, 0.01f, 0.012f), 0.011f, 3.2f, CharacterLook.shirtDark);
                     }
                     return;
                 case 2:
@@ -374,21 +379,33 @@ namespace Ilhado.EditorTools
                     {
                         float side = s == 0 ? -1f : 1f;
                         Shapes.Band(sculpt, new RingSpec(new Vector3(side * 0.14f, 1.56f, backZ - 0.12f), Vector3.right, 0.062f, 0.062f), Vector3.up, 0.002f, 0.008f, 0.01f, 12, torso, CharacterLook.strap);
-                        Shapes.Tube(sculpt, new[] { new Vector3(side * 0.2f, 0.92f, backZ - 0.05f), new Vector3(side * 0.2f, 1.5f, backZ - 0.05f) }, new[] { 0.011f, 0.011f }, 6, torso, CharacterLook.metalDark, true, true, Vector3.forward);
+                        Shapes.Tube(sculpt, new[] { new Vector3(side * 0.188f, 0.925f, backZ - 0.052f), new Vector3(side * 0.188f, 1.49f, backZ - 0.052f) }, new[] { 0.0105f, 0.0105f }, 8, torso, CharacterLook.metalDark, true, true, Vector3.forward);
                     }
+                    for (int i = 0; i < 2; i++) Shapes.Tube(sculpt, new[] { new Vector3(-0.188f, 0.94f + i * 0.535f, backZ - 0.052f), new Vector3(0.188f, 0.94f + i * 0.535f, backZ - 0.052f) }, new[] { 0.0085f, 0.0085f }, 8, torso, CharacterLook.metalDark, false, false, Vector3.forward);
                     break;
                 default:
                     Bag(sculpt, new Vector3(0f, 1.14f, backZ - 0.085f), new Vector3(0.15f, 0.17f, 0.08f), CharacterLook.backpack, torso);
                     Bag(sculpt, new Vector3(0f, 1.07f, backZ - 0.16f), new Vector3(0.105f, 0.08f, 0.03f), CharacterLook.backpackTrim, torso);
-                    Shapes.Tube(sculpt, new[] { new Vector3(-0.04f, 1.31f, backZ - 0.08f), new Vector3(0f, 1.335f, backZ - 0.08f), new Vector3(0.04f, 1.31f, backZ - 0.08f) }, new[] { 0.009f, 0.009f, 0.009f }, 6, torso, CharacterLook.strap, true, true, Vector3.forward);
+                    Shapes.Tube(sculpt, new[] { new Vector3(-0.042f, 1.296f, backZ - 0.07f), new Vector3(-0.034f, 1.326f, backZ - 0.07f), new Vector3(0f, 1.336f, backZ - 0.07f), new Vector3(0.034f, 1.326f, backZ - 0.07f), new Vector3(0.042f, 1.296f, backZ - 0.07f) }, new[] { 0.0075f, 0.0075f, 0.0085f, 0.0075f, 0.0075f }, 8, torso, CharacterLook.strap, true, true, Vector3.forward);
+                    Zip(sculpt, new Vector3(0f, 1.14f, backZ - 0.085f), new Vector3(0.15f, 0.17f, 0.08f), torso);
                     break;
             }
-            for (int s = 0; s < 2; s++)
+        }
+
+        static void Zip(Sculpt sculpt, Vector3 center, Vector3 radii, Influence influence)
+        {
+            var path = new List<Vector3>();
+            var sizes = new List<float>();
+            for (int i = 0; i <= 14; i++)
             {
-                float side = s == 0 ? -1f : 1f;
-                ShoulderStrap(sculpt, side, 0.012f, 0.026f, CharacterLook.strap);
-                Strap(sculpt, side, backZ);
+                float angle = Mathf.Lerp(-1.35f, 1.35f, i / 14f);
+                float across = Mathf.Sin(angle);
+                float up = Mathf.Cos(angle);
+                float reach = Mathf.Pow(Mathf.Pow(Mathf.Abs(across), 3.4f) + Mathf.Pow(Mathf.Abs(up), 3.4f), -1f / 3.4f);
+                path.Add(center + new Vector3(across * reach * radii.x * 1.005f, up * reach * radii.y * 1.005f, -radii.z * 0.3f));
+                sizes.Add(0.0052f);
             }
+            Shapes.Tube(sculpt, path, sizes, 6, influence, CharacterLook.metalLight, true, true, Vector3.forward);
         }
 
         static void Bag(Sculpt sculpt, Vector3 center, Vector3 radii, int slot, Influence influence)
@@ -396,28 +413,79 @@ namespace Ilhado.EditorTools
             Shapes.Blob(sculpt, center, radii, Quaternion.identity, 3.6f, 3.2f, 8, 16, influence, slot);
         }
 
-        static void Strap(Sculpt sculpt, float side, float backZ)
+        public static void BuildStraps(Sculpt sculpt, int variant)
         {
-            var path = new List<Vector3>();
-            float[] thetas = { 0.42f, 0.56f, 0.75f };
-            float[] heights = { 1.25f, 1.15f, 1.06f };
-            for (int i = 0; i < thetas.Length; i++)
+            bool overVest = variant % 2 == 1;
+            for (int s = 0; s < 2; s++) Harness(sculpt, s == 0 ? -1f : 1f, variant / 2, overVest);
+        }
+
+        static float Along(float[] values, float t)
+        {
+            float at = Mathf.Clamp(t * (values.Length - 1), 0f, values.Length - 1.0001f);
+            int i = (int)at;
+            float f = at - i;
+            float a = values[Mathf.Max(0, i - 1)];
+            float b = values[i];
+            float c = values[i + 1];
+            float d = values[Mathf.Min(values.Length - 1, i + 2)];
+            return 0.5f * (2f * b + (c - a) * f + (2f * a - 5f * b + 4f * c - d) * f * f + (3f * b - a - 3f * c + d) * f * f * f);
+        }
+
+        static void Harness(Sculpt sculpt, float side, int style, bool overVest)
+        {
+            float[] turns = overVest ? strapTurnsVest : strapTurns;
+            float lift = overVest ? 0.0355f : 0.0115f;
+            const int steps = 34;
+            const float padded = 0.6f;
+            var path = new Vector3[steps + 1];
+            var skin = new Vector3[steps + 1];
+            var ups = new Vector3[steps + 1];
+            for (int i = 0; i <= steps; i++)
             {
-                float theta = side * thetas[i];
-                path.Add(CharacterBody.TorsoSurface(theta, heights[i]) + CharacterBody.TorsoNormal(theta, heights[i]) * 0.008f);
+                float t = i / (float)steps;
+                float theta = side * Along(turns, t);
+                float y = Along(strapHeights, t);
+                float low = Mathf.Min(y, 1.335f);
+                Vector3 normal = CharacterBody.TorsoNormal(theta, low);
+                float crest = CharacterBody.Smooth(1.3f, 1.345f, y);
+                Vector3 up = Vector3.Slerp(normal, (Vector3.up * 1.3f + normal * 0.5f).normalized, crest);
+                Vector3 point = CharacterBody.TorsoSurface(theta, low);
+                point.y = Mathf.Max(point.y, y);
+                skin[i] = point;
+                path[i] = point + up * lift;
+                ups[i] = up;
             }
-            Influence torso = Influence.One(CharacterBody.torso);
-            int[] previous = null;
-            for (int i = 0; i < path.Count; i++)
+            for (int pass = 0; pass < 5; pass++)
             {
-                Vector3 forward = i + 1 < path.Count ? path[i + 1] - path[i] : path[i] - path[i - 1];
-                Vector3 up = CharacterBody.TorsoNormal(side * thetas[i], heights[i]);
-                var spec = new RingSpec(path[i], forward.normalized, 0.022f, 0.007f, 3f);
-                int[] ring = CharacterBody.Ring(sculpt, spec, 8, torso, up);
-                if (previous != null) ring = sculpt.Bridge(previous, ring, CharacterLook.strap);
+                Vector3 before = path[0];
+                for (int i = 1; i < steps; i++)
+                {
+                    Vector3 here = path[i];
+                    path[i] = (before + here * 2f + path[i + 1]) * 0.25f;
+                    before = here;
+                }
+            }
+            for (int i = 0; i <= steps; i++) path[i] += ups[i] * Mathf.Max(0f, lift - Vector3.Dot(path[i] - skin[i], ups[i]));
+            float wide = overVest ? 0.0225f : 0.027f;
+            int[] previous = null;
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                bool pad = t < padded;
+                Vector3 forward = path[Mathf.Min(steps, i + 1)] - path[Mathf.Max(0, i - 1)];
+                float taper = pad ? Mathf.Lerp(1f, 0.82f, CharacterBody.Smooth(0.46f, padded, t)) : 0.52f;
+                var spec = new RingSpec(path[i], forward.normalized, wide * taper, pad ? 0.0092f : 0.0046f, 3.4f);
+                int[] ring = CharacterBody.Ring(sculpt, spec, 8, Torso(path[i]), ups[i]);
+                if (previous != null) ring = sculpt.Bridge(previous, ring, pad ? CharacterLook.strap : CharacterLook.strapWeb);
                 previous = ring;
             }
-            Shapes.Blob(sculpt, path[path.Count - 1], new Vector3(0.024f, 0.016f, 0.01f), Quaternion.LookRotation(CharacterBody.TorsoNormal(side * thetas[2], heights[2]), Vector3.up), 3f, 3f, 4, 8, torso, CharacterLook.metalDark);
+            int joint = Mathf.RoundToInt(padded * steps);
+            Quaternion turn = Quaternion.LookRotation(ups[joint], path[joint + 1] - path[joint - 1]);
+            Shapes.Blob(sculpt, path[joint] + ups[joint] * 0.003f, new Vector3(wide * 0.84f, 0.0165f, 0.0105f), turn, 3.6f, 3.2f, 5, 10, Torso(path[joint]), CharacterLook.metalDark);
+            int clip = Mathf.RoundToInt(0.47f * steps);
+            if (style == 0) return;
+            Quaternion clipTurn = Quaternion.LookRotation(ups[clip], path[clip + 1] - path[clip - 1]);
+            Shapes.Blob(sculpt, path[clip] + ups[clip] * 0.006f, new Vector3(wide * 1.12f, 0.0075f, 0.0085f), clipTurn, 3.4f, 3f, 5, 10, Torso(path[clip]), CharacterLook.strapWeb);
         }
 
         public static void BuildGear(Sculpt sculpt, int kind)

@@ -148,7 +148,14 @@ namespace Ilhado
             b.Obstacle(position, Mathf.Max(width, depth) * 0.45f);
         }
 
-        static void Kerb(ItemFrame f, Vector3 middle, Quaternion turn, float length, Swatch stone, Swatch dark, int seed)
+        static void Kerb(
+            ItemFrame f,
+            Vector3 middle,
+            Quaternion turn,
+            float length,
+            Swatch stone,
+            Swatch dark,
+            int seed)
         {
             int stones = Mathf.Max(1, Mathf.RoundToInt(length / 0.62f));
             float piece = length / stones;
@@ -218,7 +225,7 @@ namespace Ilhado
                 {
                     using (b.Piece(PartShape.Prism, f.origin, f.rotation, Swatch.StoneBlock))
                     {
-                        f.Lathe(V(0f, -0.2f, 0f), PoiShapes.Yaw(0f), 8, stackalloc Spin[] { new Spin(radius * 0.985f, 0f, Swatch.SlateDark), new Spin(radius * 0.985f, deck + 0.05f, Swatch.SlateDark) });
+                        f.Lathe(V(0f, -0.2f, 0f), PoiShapes.Yaw(0f), 8, stackalloc Spin[] { new Spin(radius * 0.985f, 0f, Swatch.SlateDark), new Spin(radius * 0.985f, deck + 0.13f, Swatch.SlateDark) });
                         for (int row = 0; row < 3; row++)
                         {
                             for (int k = 0; k < 8; k++)
@@ -318,7 +325,7 @@ namespace Ilhado
                 {
                     float rise = deck * (i + 1) / 4f;
                     f.Block(V(0f, rise * 0.5f, radius + 0.15f + (2 - i) * 0.3f), V(1.4f, rise, 0.3f), 0.016f, Swatch.StoneBlockDark);
-                    f.Block(V(0f, rise - 0.02f, radius + 0.17f + (2 - i) * 0.3f), V(1.46f, 0.07f, 0.34f), 0.02f, Swatch.StoneBlock);
+                    f.Block(V(0f, rise - 0.02f, radius + 0.163f + (2 - i) * 0.3f), V(1.46f, 0.07f, 0.34f), 0.02f, Swatch.StoneBlock);
                 }
                 using (b.Role(PartRole.Decor)) f.Lathe(V(0f, deck + height - 0.72f, 0f), 8, stackalloc Spin[] { new Spin(0f, 0f, Swatch.Brass), new Spin(0.05f, 0.02f, Swatch.Brass), new Spin(0.13f, 0.08f, Swatch.Flash), new Spin(0.15f, 0.26f, Swatch.Flash), new Spin(0.17f, 0.28f, Swatch.BrassDark), new Spin(0.05f, 0.4f, Swatch.Brass), new Spin(0.014f, 0.42f, Swatch.BrassDark), new Spin(0.014f, 0.74f, Swatch.BrassDark) });
                 f.Solid(new Vector3(0f, deck * 0.5f, 0f), new Vector3(radius * 1.6f, deck, radius * 1.6f));

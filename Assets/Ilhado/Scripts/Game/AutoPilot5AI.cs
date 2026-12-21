@@ -378,7 +378,7 @@ namespace Ilhado
         static IEnumerator WaitNav(Vector3 position)
         {
             float limit = Time.time + 90f;
-            while (Time.time < limit && !(Game.enemies.nav.Ready(position, false) && Game.enemies.nav.idle)) yield return null;
+            while (Time.time < limit && !(Game.enemies.nav.Ready(position, 0) && Game.enemies.nav.idle)) yield return null;
         }
 
         static IEnumerator Doors(AutoPilot pilot, PlayerAgent player)
@@ -442,41 +442,68 @@ namespace Ilhado
                         for (float z = -room.half.y + 0.3f; z <= room.half.y - 0.3f; z += 0.5f)
                         {
                             points++;
-                            if (nav.Sample(room.center + turn * new Vector3(x, 0f, z), 0.45f, false, out Vector3 floor)) spots.Add(floor);
+                            if (nav.Sample(room.center + turn * new Vector3(x, 0f, z), 0.45f, 0, out Vector3 floor)) spots.Add(floor);
                         }
                     }
                     if (spots.Count == 0)
                     {
                         bare++;
                         float roof = Physics.Raycast(room.center + Vector3.up * 0.3f, Vector3.up, out RaycastHit above, 8f, sightMask, QueryTriggerInteraction.Ignore) ? above.distance + 0.3f : -1f;
-                        string near = nav.Sample(room.center, 4f, false, out Vector3 other) ? (other - room.center).ToString("0.0") : "nada";
+                        string near = nav.Sample(room.center, 4f, 0, out Vector3 other) ? (other - room.center).ToString("0.0") : "nada";
                         pilot.Note($"SEM MALHA {label} pontos={points} teto={roof:0.0} vizinho={near}");
                         continue;
                     }
                     bool open = false;
                     int starts = 0;
+                    int ends = 0;
                     for (int i = 0; i < 16 && !open; i++)
                     {
                         Vector3 candidate = Ground(room.center + Quaternion.Euler(0f, i * 67.5f, 0f) * Vector3.forward * (9f + i));
-                        if (!nav.Sample(candidate, 1.2f, false, out candidate) || Physics.Raycast(candidate + Vector3.up * 0.3f, Vector3.up, 12f, sightMask, QueryTriggerInteraction.Ignore)) continue;
+                        if (!nav.Sample(candidate, 1.2f, 0, out candidate) || Physics.Raycast(candidate + Vector3.up * 0.3f, Vector3.up, 12f, sightMask, QueryTriggerInteraction.Ignore)) continue;
                         starts++;
                         Vector3 goal = spots[(i * 7 + spots.Count / 2) % spots.Count];
-                        NavRoute route = nav.FindRoute(candidate, goal, false, corners, out _);
+                        NavRoute route = nav.FindRoute(candidate, goal, 0, corners, out ends);
                         while (route == NavRoute.Busy)
                         {
                             yield return null;
-                            route = nav.FindRoute(candidate, goal, false, corners, out _);
+                            route = nav.FindRoute(candidate, goal, 0, corners, out ends);
                         }
                         open = route == NavRoute.Complete;
                     }
                     if (open) continue;
                     closed++;
-                    pilot.Note($"SEM CAMINHO {label} pontos com malha={spots.Count}/{points} partidas={starts}");
+                    pilot.Note($"SEM CAMINHO {label} pontos com malha={spots.Count}/{points} partidas={starts} parou em {(ends > 0 ? corners[ends - 1] - room.center : Vector3.zero):0.0}");
+                    if (closed <= 6) Explain(pilot, room, closed);
                 }
             }
             Expect(pilot, bare == 0 && closed == 0, $"comodos fechados por predio: {total}, sem malha={bare}, sem caminho desde a rua={closed}");
             pilot.Note(NavReport());
             Close(pilot);
+        }
+
+        static void Explain(AutoPilot pilot, PoiLootRoom room, int index)
+        {
+            float best = float.MaxValue;
+            PoiDoorway entry = default;
+            foreach (PoiDoorway doorway in Game.pois.doorways)
+            {
+                float gap = (doorway.position - room.center).sqrMagnitude;
+                if (doorway.interior || gap >= best) continue;
+                best = gap;
+                entry = doorway;
+            }
+            Vector3 outward = entry.rotation * Vector3.forward;
+            string text = $"porta {entry.position:0.0} largura={entry.width:0.00} altura={entry.height:0.00} saida={outward:0.00}:";
+            for (float along = -1.75f; along <= 1.76f; along += 0.25f)
+            {
+                Vector3 point = entry.position + outward * along;
+                float floor = Physics.Raycast(point + Vector3.up * 1.6f, Vector3.down, out RaycastHit hit, 6f, sightMask, QueryTriggerInteraction.Ignore) ? hit.point.y - entry.position.y : -9f;
+                bool mesh = Game.enemies.nav.Sample(point + Vector3.up * floor, 0.2f, 0, out _);
+                Collider[] solids = Physics.OverlapCapsule(point + Vector3.up * (floor + 0.8f), point + Vector3.up * (floor + 1.4f), 0.3f, sightMask, QueryTriggerInteraction.Ignore);
+                text += $" [{along:0.00} piso={floor:0.00} malha={(mesh ? 1 : 0)}{(solids.Length > 0 ? " " + solids[0].name + "/" + solids[0].transform.parent?.name : string.Empty)}]";
+            }
+            pilot.Note(text);
+            pilot.DroneShot("fechado" + index, entry.position + outward * 5f + Vector3.up * 2.2f + Vector3.Cross(Vector3.up, outward) * 2f, entry.position + Vector3.up * 0.8f, 55f, 300f);
         }
 
         static IEnumerator Raid(AutoPilot pilot, PlayerAgent player, PoiLootRoom room)
@@ -487,7 +514,7 @@ namespace Ilhado
             yield return WaitNav(room.center);
             Game.enemies.ServerKillAll(room.center, 90f);
             EnemyNav nav = Game.enemies.nav;
-            if (nav.Sample(room.center, 3f, false, out Vector3 stand)) Place(player, stand, Vector3.forward);
+            if (nav.Sample(room.center, 3f, 0, out Vector3 stand)) Place(player, stand, Vector3.forward);
             yield return new WaitForSeconds(0.4f);
             Vector3 feet = player.transform.position;
             Vector3 outside = Vector3.zero;
@@ -498,16 +525,16 @@ namespace Ilhado
             for (int i = 0; i < 24; i++)
             {
                 Vector3 candidate = feet + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (i % 2 == 0 ? 11f : 14f);
-                if (!nav.Sample(Ground(candidate), 1.2f, false, out candidate)) continue;
+                if (!nav.Sample(Ground(candidate), 1.2f, 0, out candidate)) continue;
                 if (Mathf.Abs(candidate.y - Game.terrain.GetHeight(candidate.x, candidate.z)) > 0.5f) continue;
                 walkable++;
                 if (!Physics.Linecast(candidate + Vector3.up * 1.4f, feet + Vector3.up * 1.2f, sightMask, QueryTriggerInteraction.Ignore)) continue;
                 hidden++;
-                NavRoute route = nav.FindRoute(candidate, feet, false, corners, out int count);
+                NavRoute route = nav.FindRoute(candidate, feet, 0, corners, out int count);
                 while (route == NavRoute.Busy)
                 {
                     yield return null;
-                    route = nav.FindRoute(candidate, feet, false, corners, out count);
+                    route = nav.FindRoute(candidate, feet, 0, corners, out count);
                 }
                 float length = 0f;
                 for (int c = 1; c < count; c++) length += Vector3.Distance(corners[c - 1], corners[c]);
@@ -580,7 +607,7 @@ namespace Ilhado
                 if (index >= count || Time.time > legEnd)
                 {
                     Vector2 offset = Random.insideUnitCircle * radius;
-                    if (nav.Sample(Ground(center + new Vector3(offset.x, 0f, offset.y)), 3f, false, out Vector3 goal) && nav.FindRoute(position, goal, false, corners, out count) == NavRoute.Complete)
+                    if (nav.Sample(Ground(center + new Vector3(offset.x, 0f, offset.y)), 3f, 0, out Vector3 goal) && nav.FindRoute(position, goal, 0, corners, out count) == NavRoute.Complete)
                     {
                         index = 1;
                         legEnd = Time.time + 9f;
@@ -616,7 +643,7 @@ namespace Ilhado
             Game.pois.TryFind(PoiKind.Military, out PoiInfo base_);
             Place(player, Ground(base_.position + new Vector3(3f, 0f, 6f)) + Vector3.up * 0.2f, Vector3.forward);
             yield return WaitNav(base_.position);
-            if (Game.enemies.nav.Sample(player.transform.position, 6f, false, out Vector3 spot)) Place(player, spot, Vector3.forward);
+            if (Game.enemies.nav.Sample(player.transform.position, 6f, 0, out Vector3 spot)) Place(player, spot, Vector3.forward);
             var troop = new List<Enemy>();
             foreach (Enemy enemy in Game.enemies.active)
             {
@@ -674,7 +701,7 @@ namespace Ilhado
             {
                 yield return null;
                 Vector2 offset = Random.insideUnitCircle * 34f;
-                if (Game.enemies.nav.Sample(Ground(base_.position + new Vector3(offset.x, 0f, offset.y)), 3f, false, out Vector3 point)) Game.enemies.ServerSpawn(pool[guard % pool.Length], point, 40f);
+                if (Game.enemies.nav.Sample(Ground(base_.position + new Vector3(offset.x, 0f, offset.y)), 3f, 0, out Vector3 point)) Game.enemies.ServerSpawn(pool[guard % pool.Length], point, 40f);
             }
             yield return new WaitForSeconds(3f);
             Game.enemies.nav.ResetStats();
@@ -819,7 +846,7 @@ namespace Ilhado
             for (int i = 0; i < 24; i++)
             {
                 Vector3 candidate = from + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * distance;
-                if (!Game.enemies.nav.Sample(candidate, 1.5f, false, out spot)) continue;
+                if (!Game.enemies.nav.Sample(candidate, 1.5f, 0, out spot)) continue;
                 if (!Physics.Linecast(from + Vector3.up * 1.5f, spot + Vector3.up * 1.2f, sightMask, QueryTriggerInteraction.Ignore)) return true;
             }
             spot = from;

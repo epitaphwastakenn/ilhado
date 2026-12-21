@@ -170,8 +170,8 @@ namespace Ilhado
             for (int i = 0; i < l.placed.Count; i++)
             {
                 Rect p = l.placed[i];
-                if (x < p.x0 - 0.12f || x > p.x1 + 0.12f || z < p.z0 - 0.12f || z > p.z1 + 0.12f) continue;
-                low = Mathf.Max(low, l.floor + l.placedHeights[i] + 0.03f);
+                if (x < p.x0 - 0.2f || x > p.x1 + 0.2f || z < p.z0 - 0.2f || z > p.z1 + 0.2f) continue;
+                low = Mathf.Max(low, l.floor + l.placedHeights[i] + 0.08f);
             }
             for (int i = 0; i < openings.Count; i++)
             {
@@ -190,7 +190,7 @@ namespace Ilhado
             {
                 for (int k = -1; k <= 1; k++) f.Block(V(k * inside * 0.66f, eave + 0.19f, middle), V(0.11f, 0.12f, deep), 0.014f, wood);
                 int boards = Mathf.RoundToInt(deep / 0.25f);
-                for (int i = 0; i < boards; i++) f.Block(V(0f, top - 0.02f, back + (i + 0.5f) * deep / boards), V(inside * 2f - 0.37f, 0.045f, deep / boards - 0.012f), 0.008f, i % 3 == 1 ? Swatch.LogLight : Swatch.PlankLight);
+                for (int i = 0; i < boards; i++) f.Block(V(0f, top - 0.02f, back + 0.02f + (i + 0.5f) * (deep - 0.02f) / boards), V(inside * 2f - 0.37f, 0.045f, deep / boards - 0.014f), 0.008f, i % 3 == 1 ? Swatch.LogLight : Swatch.PlankLight);
                 f.Block(V(0f, eave + 0.2f, back + deep), V(inside * 2f - 0.3f, 0.17f, 0.05f), 0.012f, wood);
                 for (int k = 0; k < 5; k++)
                 {
@@ -223,7 +223,7 @@ namespace Ilhado
             using (f.Sub(V(0f, top, z)).Piece(Swatch.MetalDark))
             {
                 f.Pipe(0.012f, 4, Swatch.MetalDark, false, stackalloc Vector3[] { V(0f, top + 0.05f, z), V(0f, top - 0.18f, z) });
-                f.Lathe(V(-0.035f, top - 0.27f, z), PoiShapes.toRight, 10, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.MetalPlateDark), new Spin(0.12f, 0f, Swatch.MetalPlateDark), new Spin(0.12f, 0.018f, Swatch.MetalPlateDark), new Spin(0.085f, 0.022f, Swatch.WoodLight), new Spin(0.085f, 0.048f, Swatch.WoodLight), new Spin(0.12f, 0.052f, Swatch.MetalPlateDark), new Spin(0.12f, 0.07f, Swatch.MetalPlateDark), new Spin(0f, 0.07f, Swatch.MetalDark) });
+                f.Lathe(V(-0.035f, top - 0.27f, z), PoiShapes.toRight, 10, stackalloc Spin[] { new Spin(0f, 0f, Swatch.MetalPlateDark), new Spin(0.12f, 0f, Swatch.MetalPlateDark), new Spin(0.12f, 0.018f, Swatch.MetalPlateDark), new Spin(0.085f, 0.022f, Swatch.WoodLight), new Spin(0.085f, 0.048f, Swatch.WoodLight), new Spin(0.12f, 0.052f, Swatch.MetalPlateDark), new Spin(0.12f, 0.07f, Swatch.MetalPlateDark), new Spin(0f, 0.07f, Swatch.MetalDark) });
                 f.Pipe(0.016f, 5, Swatch.Rope, false, stackalloc Vector3[] { V(0f, top - 0.27f, z - 0.09f), V(0f, low + 0.4f, z - 0.09f) });
                 f.Pipe(0.016f, 5, Swatch.Rope, true, stackalloc Vector3[] { V(0f, top - 0.27f, z + 0.09f), V(0f, low + 0.16f, z + 0.09f) });
                 f.Pipe(0.018f, 5, Swatch.MetalPlateDark, true, stackalloc Vector3[] { V(0f, low + 0.2f, z + 0.09f), V(0f, low + 0.08f, z + 0.09f), V(0f, low + 0.01f, z + 0.05f), V(0f, low + 0.02f, z - 0.02f), V(0f, low + 0.08f, z - 0.03f) });
@@ -330,7 +330,7 @@ namespace Ilhado
                 Skirting(l);
                 float low = l.floor + Mathf.Clamp(eave - l.floor - 1.1f, 2.7f, 3.4f);
                 int lamps = Mathf.Max(1, Mathf.RoundToInt((room.depth - 4f) / 4.2f));
-                for (int i = 0; i < lamps; i++) Chandelier(new ItemFrame(b, V(0f, low, room.z0 + 4.4f + (i + 0.5f - lamps * 0.5f) * 4.2f + (room.depth - 4.4f) * 0.5f), 0f), Ceiling(l, V(0f, 0f, 0f)) - low - 0.2f);
+                for (int i = 0; i < lamps; i++) Chandelier(new ItemFrame(b, V(0f, low, room.z0 + 4.4f + (i + 0.5f - lamps * 0.5f) * 4.2f + (room.depth - 4.4f) * 0.5f), 0f), Ceiling(l, V(0f, 0f, 0f)) - low - (l.plan.flat ? 0f : 0.2f));
                 int seed = PoiGoods.Seed(b, V(room.x0, l.floor, room.z0));
                 for (int side = 2; side <= 3; side++)
                 {

@@ -32,6 +32,8 @@ namespace Ilhado
                     if (kind == FenceKind.Stone || kind == FenceKind.Adobe)
                     {
                         if (i > 0) WallSegment(b, previous, point, kind, swatch, i);
+                        if (kind == FenceKind.Stone && i == 1) Quoin(b, previous, facing, swatch, -1f, Mathf.Max(previous.y, point.y));
+                        if (kind == FenceKind.Stone && i == segments) Quoin(b, point, facing, swatch, 1f, Mathf.Max(previous.y, point.y));
                         previous = point;
                         continue;
                     }
@@ -174,10 +176,39 @@ namespace Ilhado
                 using (f.Piece(swatch))
                 {
                     if (adobe) AdobeWall(f, thickness, high - low, length, swatch, seed);
-                    else StoneWall(f, thickness, high - low, length - 0.04f, swatch, seed, Mathf.Abs(delta.x) > Mathf.Abs(delta.z));
+                    else StoneWall(f, thickness, high - low - (Mathf.Abs(delta.x) > Mathf.Abs(delta.z) ? 0.036f : 0f), length - 0.04f, swatch, seed, Mathf.Abs(delta.x) > Mathf.Abs(delta.z));
                 }
             }
             b.CollideRotated(V(middle.x, (low + high) * 0.5f, middle.z), facing, V(thickness, high - low, length));
+        }
+
+        static void Quoin(PoiBuild b, Vector3 end, Quaternion facing, Swatch swatch, float way, float ground)
+        {
+            Vector3 along = facing * Vector3.forward;
+            bool crossing = Mathf.Abs(along.x) > Mathf.Abs(along.z);
+            float deep = crossing ? 0.38f : 0.4f;
+            float wide = crossing ? 0.64f : 0.56f;
+            Vector3 center = end - along * (way * (deep * 0.5f - 0.03f));
+            float low = b.GroundAt(center.x, center.z) - 0.16f;
+            float height = ground + 0.75f - low - (crossing ? 0.036f : 0f);
+            int seed = PoiGoods.Seed(b, center);
+            using (b.Role(PartRole.Embedded))
+            {
+                var f = new ItemFrame(b, V(center.x, low, center.z), facing);
+                using (f.Piece(swatch))
+                {
+                    f.Faces(V(0f, height * 0.5f, 0f), V(wide - 0.08f, height, deep - 0.08f), PoiTones.Dark(PoiTones.Dark(swatch)), PoiBuild.faceAll & ~PoiBuild.faceBottom);
+                    const int courses = 4;
+                    float course = height / courses;
+                    for (int k = 0; k < courses; k++)
+                    {
+                        float tone = PoiGoods.Pick(seed, k);
+                        float shrink = (k & 1) * 0.026f;
+                        Stone(f, V(0f, (k + 0.5f) * course, 0f), V(wide - shrink, course - 0.018f, deep - shrink), tone < 0.3f ? PoiTones.Dark(swatch) : tone > 0.75f ? PoiTones.Light(swatch) : swatch, PoiShapes.capNone);
+                    }
+                    f.Loft(V(0f, height, 0f), Quaternion.identity, swatch, PoiTones.Light(swatch), PoiShapes.capBoth, stackalloc Hoop[] { new Hoop(0f, wide * 0.5f + 0.02f, deep * 0.5f + 0.02f, 0.02f, PoiTones.Dark(swatch)), new Hoop(0.08f, wide * 0.5f + 0.04f, deep * 0.5f + 0.04f, 0.02f, swatch), new Hoop(0.13f, wide * 0.5f + 0.03f, deep * 0.5f + 0.03f, 0.02f, PoiTones.Light(swatch)), new Hoop(0.18f, wide * 0.32f, deep * 0.3f, 0.02f, PoiTones.Light(swatch)) });
+                }
+            }
         }
 
         static void AdobeWall(ItemFrame f, float thickness, float height, float length, Swatch swatch, int seed)
@@ -233,18 +264,18 @@ namespace Ilhado
                     float tone = PoiGoods.Pick(seed, k * 5 + i + 60);
                     Swatch stone = tone < 0.28f ? dark : tone > 0.8f ? light : swatch;
                     float grow = (PoiGoods.Pick(seed, k * 5 + i + 30) - 0.5f) * 0.03f;
-                    Stone(f, V(0f, (k + 0.5f) * course, at + share * 0.5f), V(thickness + grow, course - 0.018f, share - 0.022f), stone);
+                    Stone(f, V(0f, (k + 0.5f) * course, at + share * 0.5f), V(thickness + grow, course - 0.018f, share - 0.022f), stone, PoiShapes.capNone);
                     at += share;
                 }
             }
             for (int i = 0; i < 2; i++) Stone(f, V(0f, height + 0.045f, (i - 0.5f) * length * 0.5f), V(thickness + 0.08f, 0.1f, length * 0.5f - 0.012f), swatch);
         }
 
-        public static void Stone(ItemFrame f, Vector3 center, Vector3 size, Swatch swatch)
+        public static void Stone(ItemFrame f, Vector3 center, Vector3 size, Swatch swatch, int caps = PoiShapes.capHigh)
         {
             Vector3 half = size * 0.5f;
             float cut = Mathf.Min(0.024f, Mathf.Min(half.x, half.y) * 0.5f);
-            f.Loft(center, Quaternion.identity, PoiTones.Dark(swatch), swatch, PoiShapes.capHigh, stackalloc Hoop[]
+            f.Loft(center, Quaternion.identity, PoiTones.Dark(swatch), swatch, caps, stackalloc Hoop[]
             {
                 new Hoop(-half.y, half.x - cut, half.z - cut * 0.5f, 0f, swatch),
                 new Hoop(cut - half.y, half.x, half.z, 0f, PoiTones.Dark(swatch)),
@@ -267,8 +298,9 @@ namespace Ilhado
                 float ground = b.GroundAt(point.x, point.z);
                 float height = 2.1f + WorldNoise.Hash01(i, count, 13) * 0.5f;
                 float radius = 0.108f + WorldNoise.Hash01(i, 7, count) * 0.026f;
+                Quaternion lean = Quaternion.Euler((WorldNoise.Hash01(i, 5, 3) - 0.5f) * 3f, 0f, (WorldNoise.Hash01(i, 5, 9) - 0.5f) * 3f);
                 Swatch bark = i % 3 == 0 ? Swatch.BarkLight : i % 5 == 1 ? PoiTones.Dark(swatch) : swatch;
-                using (b.Role(PartRole.Embedded)) f.Lathe(V(point.x, ground - 0.2f, point.z), Quaternion.Euler((WorldNoise.Hash01(i, 5, 3) - 0.5f) * 3f, 0f, (WorldNoise.Hash01(i, 5, 9) - 0.5f) * 3f), 6, WorldNoise.Hash01(i, 2, 4) * 2f, stackalloc Spin[] { new Spin(radius * 1.05f, 0f, bark), new Spin(radius * 0.94f, height + 0.16f, bark), new Spin(radius * 0.78f, height + 0.2f, Swatch.WoodLight), new Spin(0.012f, height + 0.48f, Swatch.LogEnd) });
+                using (b.Role(PartRole.Embedded)) f.Lathe(V(point.x, ground - 0.2f, point.z), lean, 6, WorldNoise.Hash01(i, 2, 4) * 2f, stackalloc Spin[] { new Spin(radius * 1.05f, 0f, bark), new Spin(radius * 0.94f, height + 0.16f, bark), new Spin(radius * 0.78f, height + 0.2f, Swatch.WoodLight), new Spin(0.012f, height + 0.48f, Swatch.LogEnd) });
                 low = Mathf.Min(low, ground);
                 high = Mathf.Max(high, ground + height);
                 bool post = i % 5 == 0 || i == count - 1;
@@ -284,7 +316,7 @@ namespace Ilhado
                     }
                 }
                 railFrom = rail;
-                for (int k = 0; k < 2; k++) f.Block(V(point.x, ground + 0.63f + k * 0.99f, point.z) + back * 0.5f, facing, V(0.31f, 0.13f, radius * 2.02f), 0.03f, Swatch.Leather);
+                for (int k = 0; k < 2; k++) f.Block(V(point.x, ground - 0.2f, point.z) + lean * V(0f, 0.83f + k * 0.99f, 0f) + back * 0.5f, facing, V(0.31f, 0.13f, radius * 2.24f), 0.03f, Swatch.Leather);
             }
             Vector3 middle = from + direction * (length * 0.5f);
             b.CollideRotated(V(middle.x, (low + high) * 0.5f, middle.z), facing, V(0.24f, high - low, length));

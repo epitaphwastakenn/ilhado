@@ -35,6 +35,7 @@ namespace Ilhado
         static IEnumerator Camp()
         {
             player.model.gameObject.SetActive(true);
+            if (FireView.current != null) FireView.current.leanest = 1f;
             Vector3 site = Clearing(int.Parse(Option("-f5Site", "1")));
             yield return MovePlayer(site + new Vector3(0f, 0f, -14f));
             StructurePiece hearth = Raise("fogueira", site, 0f);

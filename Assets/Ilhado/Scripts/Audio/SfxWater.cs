@@ -6,7 +6,16 @@ namespace Ilhado
     {
         const float white = 44100f;
 
-        static SfxLayer Hiss(int seed, float attack, float sustain, float decay, float low, float sweep, float high, float gain)
+        static SfxLayer Hiss(
+            int seed,
+            float attack,
+            float sustain,
+            float decay,
+            float low,
+            float sweep,
+            float high,
+            float gain
+        )
         {
             return new SfxLayer { wave = SfxWave.Noise, frequency = white, attack = attack, sustain = sustain, decay = decay, decayPower = 2, lowPass = low, lowPassSweep = sweep, resonance = 0.2f, highPass = high, gain = gain, seed = seed };
         }

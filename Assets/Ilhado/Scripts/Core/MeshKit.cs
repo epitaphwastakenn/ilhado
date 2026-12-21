@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace Ilhado
 {
-    public class MeshKit
+    public partial class MeshKit
     {
         static readonly Vector3[] icosahedronPoints = BuildIcosahedronPoints();
 
@@ -22,6 +22,7 @@ namespace Ilhado
         readonly List<int> indices = new List<int>();
 
         public Matrix4x4 matrix = Matrix4x4.identity;
+        public bool shared;
 
         public int vertexCount => vertices.Count;
         public int triangleCount => indices.Count / 3;
@@ -55,7 +56,11 @@ namespace Ilhado
                 else AddWorldTriangle(a, c, d, swatch);
                 return;
             }
-            Vector3 normal = Vector3.Cross(c - a, d - b).normalized;
+            AddWorldQuad(a, b, c, d, Vector3.Cross(c - a, d - b).normalized, swatch);
+        }
+
+        void AddWorldQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Swatch swatch)
+        {
             Vector2 uv = Palette.Uv(swatch);
             int start = vertices.Count;
             vertices.Add(a);
@@ -96,14 +101,51 @@ namespace Ilhado
             else AddWorldTriangle(wa, wb, wc, swatch);
         }
 
+        bool Flat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, out Vector3 normal)
+        {
+            Vector3 first = Vector3.Cross(b - a, c - a);
+            Vector3 second = Vector3.Cross(c - a, d - a);
+            normal = first + second;
+            float size = normal.sqrMagnitude;
+            if (first.sqrMagnitude < 1e-12f || second.sqrMagnitude < 1e-12f || size < 1e-12f) return false;
+            normal /= Mathf.Sqrt(size);
+            return Vector3.Dot(first.normalized, normal) > 0.99999f && Vector3.Dot(second.normalized, normal) > 0.99999f;
+        }
+
         public void QuadAround(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 interior, Swatch swatch)
         {
+            if (shared)
+            {
+                Vector3 wa = matrix.MultiplyPoint3x4(a);
+                Vector3 wb = matrix.MultiplyPoint3x4(b);
+                Vector3 wc = matrix.MultiplyPoint3x4(c);
+                Vector3 wd = matrix.MultiplyPoint3x4(d);
+                if (Flat(wa, wb, wc, wd, out Vector3 normal))
+                {
+                    if (Vector3.Dot(normal, wa - matrix.MultiplyPoint3x4(interior)) < 0f) AddWorldQuad(wa, wd, wc, wb, -normal, swatch);
+                    else AddWorldQuad(wa, wb, wc, wd, normal, swatch);
+                    return;
+                }
+            }
             TriangleAround(a, b, c, interior, swatch);
             TriangleAround(a, c, d, interior, swatch);
         }
 
         public void QuadFacing(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 direction, Swatch swatch)
         {
+            if (shared)
+            {
+                Vector3 wa = matrix.MultiplyPoint3x4(a);
+                Vector3 wb = matrix.MultiplyPoint3x4(b);
+                Vector3 wc = matrix.MultiplyPoint3x4(c);
+                Vector3 wd = matrix.MultiplyPoint3x4(d);
+                if (Flat(wa, wb, wc, wd, out Vector3 normal))
+                {
+                    if (Vector3.Dot(normal, matrix.MultiplyVector(direction)) < 0f) AddWorldQuad(wa, wd, wc, wb, -normal, swatch);
+                    else AddWorldQuad(wa, wb, wc, wd, normal, swatch);
+                    return;
+                }
+            }
             TriangleFacing(a, b, c, direction, swatch);
             TriangleFacing(a, c, d, direction, swatch);
         }

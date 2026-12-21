@@ -32,6 +32,7 @@ namespace Ilhado
     {
         const float beltTop = 0.955f;
         const float beltLow = 0.925f;
+        const float chinLine = 1.399f;
         const float shortsHem = 0.53f;
         const float shortSleeve = 0.338f;
         const float viewSleeve = 0.165f;
@@ -221,6 +222,7 @@ namespace Ilhado
         {
             Color skin = profile.skin;
             canvas.Flood(skin);
+            canvas.Clip(chinLine, 2f);
             PaintMarks(profile, skin);
             PaintScalp(profile);
             PaintStubble(profile);
@@ -229,6 +231,7 @@ namespace Ilhado
             PaintScars(profile, skin);
             PaintFace(profile, skin);
             PaintEyeMakeup(profile);
+            canvas.ClearClip();
         }
 
         static void PaintTorso(in CharacterProfile profile, in CharacterWear wear)

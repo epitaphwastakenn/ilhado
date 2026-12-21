@@ -114,6 +114,19 @@ namespace Ilhado
             return entry.piece;
         }
 
+        public static bool Uses(CharacterPartGroup group, int variant, int slot, int otherSlot)
+        {
+            CharacterPiece piece = Find(group, variant);
+            if (piece == null) return false;
+            Vector2 first = CharacterLook.Uv(slot);
+            Vector2 second = CharacterLook.Uv(otherSlot);
+            for (int i = 0; i < piece.uvs.Length; i++)
+            {
+                if ((piece.uvs[i] - first).sqrMagnitude < 1e-7f || (piece.uvs[i] - second).sqrMagnitude < 1e-7f) return true;
+            }
+            return false;
+        }
+
         static CharacterPiece Decode(Entry entry)
         {
             int count = entry.vertices;

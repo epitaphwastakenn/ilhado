@@ -27,7 +27,15 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, folder + "/PoeiraDeslize.prefab");
         }
 
-        static void Puff(GameObject host, Material material, int count, Vector2 lifetime, Vector2 speed, Vector2 size, float alpha)
+        static void Puff(
+            GameObject host,
+            Material material,
+            int count,
+            Vector2 lifetime,
+            Vector2 speed,
+            Vector2 size,
+            float alpha
+        )
         {
             var system = host.AddComponent<ParticleSystem>();
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

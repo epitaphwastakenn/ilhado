@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Unity.Netcode;
+using Unity.Profiling;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -38,13 +39,15 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces") || Has("-qSolids") || Has("-qWeights")) PoiBuild.recordAll = true;
+            if (Has("-qCatalog") || Has("-qRooms") || Has("-qPlaces") || Has("-qSolids") || Has("-qWeights") || Has("-qAlbum")) PoiBuild.recordAll = true;
             AutoPilot.RegisterMode("qCatalog", (pilot, player, t) => Drive(pilot, player, t, Catalog));
             AutoPilot.RegisterMode("qRooms", (pilot, player, t) => Drive(pilot, player, t, Rooms));
             AutoPilot.RegisterMode("qPlaces", (pilot, player, t) => Drive(pilot, player, t, Places));
             AutoPilot.RegisterMode("qBudget", (pilot, player, t) => Drive(pilot, player, t, Budget));
             AutoPilot.RegisterMode("qSolids", (pilot, player, t) => Drive(pilot, player, t, Worlds));
             AutoPilot.RegisterMode("qWeights", (pilot, player, t) => Drive(pilot, player, t, Weights));
+            AutoPilot.RegisterMode("qPerf", (pilot, player, t) => Drive(pilot, player, t, Perf));
+            AutoPilot.RegisterMode("qAlbum", (pilot, player, t) => Drive(pilot, player, t, Album));
         }
 
         static bool Has(string key) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), key) >= 0;
@@ -600,6 +603,61 @@ namespace Ilhado
                 best = eye;
             }
             return best;
+        }
+
+        static IEnumerator<float> Album(AutoPilot pilot, PlayerAgent player)
+        {
+            var parts = new System.Func<AutoPilot, PlayerAgent, IEnumerator<float>>[] { Rooms, Places, Catalog };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                IEnumerator<float> part = parts[i](pilot, player);
+                while (part.MoveNext()) yield return part.Current;
+                pilot.Note($"album parte {i + 1} pronta");
+            }
+        }
+
+        static IEnumerator<float> Perf(AutoPilot pilot, PlayerAgent player)
+        {
+            SetClock(0.34f);
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            var counters = new[] { "Triangles Count", "Draw Calls Count", "SetPass Calls Count", "Shadow Casters Count" };
+            var recorders = new ProfilerRecorder[counters.Length];
+            for (int i = 0; i < counters.Length; i++) recorders[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, counters[i]);
+            yield return 2f;
+            var seen = new Dictionary<PoiKind, int>();
+            var times = new List<float>(4096);
+            IReadOnlyList<PoiInfo> list = Game.pois.pois;
+            for (int i = 0; i < list.Count; i++)
+            {
+                PoiInfo poi = list[i];
+                seen.TryGetValue(poi.kind, out int known);
+                if (known >= 2) continue;
+                seen[poi.kind] = known + 1;
+                Vector3 away = new Vector3(-poi.position.x, 0f, -poi.position.z);
+                away = away.sqrMagnitude < 1f ? Vector3.back : away.normalized;
+                Vector3 position = poi.position + away * (poi.radius * 0.6f);
+                position.y = Game.terrain.GetHeight(position.x, position.z) + 0.3f;
+                player.ServerTeleport(position, Mathf.Atan2(-away.x, -away.z) * Mathf.Rad2Deg);
+                yield return 1.4f;
+                times.Clear();
+                float until = Time.unscaledTime + 1.6f;
+                while (Time.unscaledTime < until)
+                {
+                    times.Add(Time.unscaledDeltaTime);
+                    yield return 0f;
+                }
+                times.Sort();
+                float middle = times[times.Count / 2];
+                float slow = times[Mathf.Min(times.Count - 1, times.Count * 95 / 100)];
+                var line = new StringBuilder($"desempenho {poi.kind} {poi.name}: mediana={middle * 1000f:0.00}ms ({1f / middle:0} fps) p95={slow * 1000f:0.00}ms");
+                for (int k = 0; k < recorders.Length; k++) line.Append(' ').Append(counters[k]).Append('=').Append(recorders[k].Valid ? recorders[k].LastValue : -1L);
+                pilot.Note(line.ToString());
+            }
+            IEnumerator<float> budget = Budget(pilot, player);
+            while (budget.MoveNext()) yield return budget.Current;
+            pilot.Note($"memoria grafica={UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576} MB geracao={Game.terrain.lastGenerationMilliseconds}ms placa={SystemInfo.graphicsDeviceName}");
+            for (int i = 0; i < recorders.Length; i++) recorders[i].Dispose();
         }
 
         static IEnumerator<float> Weights(AutoPilot pilot, PlayerAgent player)

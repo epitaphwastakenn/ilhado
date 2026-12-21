@@ -373,7 +373,7 @@ namespace Ilhado
                     if (crown && Vector3.Dot(outward, eye - spot) < 0f) spot = Spot(plant, plant.skin, low, top, out outward);
                     float width = crown ? Mathf.Lerp(1f, 3f, big) * (Random.value < 0.35f ? Random.Range(0.4f, 0.65f) : Random.Range(0.75f, 1.25f)) : Mathf.Lerp(0.55f, branch ? 1f : 1.25f, big) * Random.Range(0.65f, 1.2f);
                     spot += outward * (0.1f + width * 0.16f) + (eye - spot).normalized * Mathf.Min(0.9f, width * 0.3f);
-                    Flame(spot - Vector3.up * (width * 0.3f), width * (0.55f + 0.45f * strength) * grow, Random.Range(0.75f, 1.4f), crown && Random.value < 0.3f, Random.Range(0.3f, 1.3f));
+                    Flame(spot - Vector3.up * (width * 0.3f), width * (0.55f + 0.45f * strength) * grow, Random.Range(0.75f, 1.4f), crown && Random.value < 0.12f, Random.Range(0.3f, 1.3f));
                 }
                 if (distance < hazeReach && Count(1.1f * strength * dt) > 0) Haze(Spot(plant, plant.skin, 0.3f, 1f) + Vector3.up * (1f + big * 2f), 2f + big * 3f);
                 int sparks = Count((5f + body * 2.2f) * strength * detail * dt);

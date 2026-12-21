@@ -218,7 +218,7 @@ namespace Ilhado
             bool fresh = mood == EnemyMood.Patrol;
             mood = EnemyMood.Suspicious;
             sleeping = false;
-            interest = point;
+            interest = isRanged ? Spread(point) : point;
             rushing = urgent || rushing && !fresh;
             searchLeft = 1;
             lookTimer = 0f;
@@ -243,8 +243,8 @@ namespace Ilhado
 
         Vector3 Spread(Vector3 goal)
         {
-            Vector3 aside = goal + Quaternion.Euler(0f, NetworkObjectId * 137f % 360f, 0f) * Vector3.forward * Random.Range(1.2f, 3f);
-            if (!Game.enemies.nav.Sample(aside, 0.8f, bigBody, out Vector3 snapped)) return goal;
+            Vector3 aside = goal + Quaternion.Euler(0f, NetworkObjectId * 137f % 360f, 0f) * Vector3.forward * (1.2f + NetworkObjectId * 7 % 10 * 0.2f);
+            if (!Game.enemies.nav.Sample(aside, 0.8f, bodySize, out Vector3 snapped)) return goal;
             return Physics.Linecast(goal + Vector3.up, snapped + Vector3.up, blockMask, QueryTriggerInteraction.Ignore) ? goal : snapped;
         }
 
@@ -308,7 +308,7 @@ namespace Ilhado
             Vector2 around = Random.insideUnitCircle.normalized * Random.Range(4f, 9f);
             Vector3 next = interest + new Vector3(around.x, 0f, around.y);
             EnemyNav nav = Game.enemies.nav;
-            if (nav.Sample(next, 3f, bigBody, out Vector3 snapped)) next = snapped;
+            if (nav.Sample(next, 3f, bodySize, out Vector3 snapped)) next = snapped;
             interest = next;
             return Vector3.zero;
         }
