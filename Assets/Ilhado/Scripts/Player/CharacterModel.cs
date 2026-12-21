@@ -566,7 +566,8 @@ namespace Ilhado
             leftAttach = targetsReady && holdStyle != HoldStyle.Melee ? Approach(leftAttach, poseLeftOnItem ? 1f : 0f, 16f, dt) : poseLeftOnItem ? 1f : 0f;
 
             Vector3 rightWorld = transform.TransformPoint(rightTarget);
-            SolveTwoBone(armRight, forearmRight, WristTarget(armRight, rightWorld), transform.TransformDirection(rightBend), armLengths, false);
+            if (holdStyle == HoldStyle.Melee) AlignHands(ref rightWorld);
+            SolveArm(armRight, forearmRight, rightWorld, rightBend);
             if (handRight != null) handRight.localRotation = Quaternion.identity;
 
             Vector3 leftPoint = leftFree;
@@ -582,7 +583,7 @@ namespace Ilhado
                 if (leftAttach > 0.001f) leftPoint = Vector3.Lerp(leftFree, transform.InverseTransformPoint(holdPoint.TransformPoint(poseLeftItem)), leftAttach);
             }
             Vector3 leftWorld = transform.TransformPoint(leftPoint);
-            SolveTwoBone(armLeft, forearmLeft, WristTarget(armLeft, leftWorld), transform.TransformDirection(leftBend), armLengths, false);
+            SolveArm(armLeft, forearmLeft, leftWorld, leftBend);
             if (handLeft != null) handLeft.localRotation = Quaternion.identity;
             targetsReady = true;
         }
