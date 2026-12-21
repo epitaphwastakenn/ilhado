@@ -10,7 +10,7 @@ namespace Ilhado
         public Vector3 boltOffset = new Vector3(-0.17f, 0.005f, 0.2f);
         public Vector3 boltTilt = new Vector3(-9f, -12f, 50f);
         public Vector3 boltJolt = new Vector3(0f, 0.004f, -0.016f);
-        public Vector3 boltHand = new Vector3(-0.002f, -0.008f, -0.016f);
+        public Vector3 boltHand = new Vector3(0f, -0.055f, -0.03f);
         public Vector3 boltHandEuler = new Vector3(-12f, -18f, 35f);
 
         public Vector3 cannonHipEuler = new Vector3(-2f, -8f, 0f);
