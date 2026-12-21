@@ -1,0 +1,144 @@
+RPG Sound Pack — artisticdude · CC0
+https://opengameart.org/content/rpg-sound-pack
+
+EnemyAttack — RPG Sound Pack/NPC/beetle/bite-small.wav
+EnemyAttack — RPG Sound Pack/NPC/beetle/bite-small2.wav
+EnemyAttack — RPG Sound Pack/NPC/beetle/bite-small3.wav
+Swing — RPG Sound Pack/battle/swing.wav
+Swing — RPG Sound Pack/battle/swing2.wav
+Swing — RPG Sound Pack/battle/swing3.wav
+EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr1.wav
+EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr2.wav
+EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr4.wav
+EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr6.wav
+BossRoar — RPG Sound Pack/NPC/giant/giant1.wav
+BossRoar — RPG Sound Pack/NPC/giant/giant2.wav
+BossRoar — RPG Sound Pack/NPC/giant/giant3.wav
+WolfHowl — RPG Sound Pack/NPC/misc/wolfman.wav
+Coin — RPG Sound Pack/inventory/coin.wav
+Coin — RPG Sound Pack/inventory/coin2.wav
+Coin — RPG Sound Pack/inventory/coin3.wav
+Drink — RPG Sound Pack/inventory/bubble.wav
+Drink — RPG Sound Pack/inventory/bubble2.wav
+InventoryMove — RPG Sound Pack/inventory/cloth.wav
+InventoryMove — RPG Sound Pack/inventory/cloth-heavy.wav
+InventoryMove — RPG Sound Pack/inventory/armor-light.wav
+DoorOpen — RPG Sound Pack/world/door.wav
+ChestOpen — RPG Sound Pack/inventory/chainmail1.wav
+ChestOpen — RPG Sound Pack/inventory/chainmail2.wav
+Pickup — RPG Sound Pack/inventory/metal-small1.wav
+Pickup — RPG Sound Pack/inventory/metal-small2.wav
+Pickup — RPG Sound Pack/inventory/metal-small3.wav
+Bandage — RPG Sound Pack/inventory/cloth.wav
+Spit — RPG Sound Pack/NPC/slime/slime1.wav
+Spit — RPG Sound Pack/NPC/slime/slime3.wav
+Spit — RPG Sound Pack/NPC/slime/slime5.wav
+Zap — RPG Sound Pack/battle/magic1.wav
+RelicPickup — RPG Sound Pack/battle/spell.wav
+BuildPlace — RPG Sound Pack/inventory/wood-small.wav
+Buy — RPG Sound Pack/inventory/coin2.wav
+DoorLocked — RPG Sound Pack/inventory/metal-ringing.wav
+Whoosh — RPG Sound Pack/battle/swing3.wav
+BossDeath — RPG Sound Pack/NPC/ogre/ogre4.wav
+UiOpen — RPG Sound Pack/interface/interface1.wav
+UiClose — RPG Sound Pack/interface/interface2.wav
+
+Gunshots — kurt · CC0
+https://opengameart.org/content/gunshots
+Cortes mono, ajuste de tom e de volume, fade de saída.
+ShootPistol — 22 Pistol.wav
+ShootSmg — 22 Pistol.wav
+ShootRifle — 22 Magnum.wav
+ShootShotgun — Black Powder.wav
+ShootSniper — Unkown.wav
+ShootLmg — 22 Magnum.wav
+
+0.2.1 — Sons de jogo. Edição para uso local, cortes, normalização, mixagem e conversão para WAV.
+Footsteps on different surfaces — congusbongus, CC BY 3.0
+https://opengameart.org/content/footsteps-on-different-surfaces
+https://creativecommons.org/licenses/by/3.0/
+
+Footstep / grass
+Derived from footstep-grass.wav by swuing
+https://freesound.org/people/swuing/sounds/38874/
+
+http://creativecommons.org/licenses/by/3.0/
+
+StepGravel / gravel
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/
+
+StepHard / boots
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+StepMetal / metal
+Derived from fboots on aluminum ladder 01 by Eelke
+https://freesound.org/people/Eelke/sounds/462598/
+
+http://creativecommons.org/licenses/by/3.0/
+
+StepWood / wood
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+
+StepWater / water
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+
+StepPaw / dog
+Derived from Wolf run.wav by sabotovat
+https://freesound.org/people/sabotovat/sounds/414350/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Fleshy Fight Sounds — Additional Sound FX by Will Leamon (OGA-BY 3.0)
+https://opengameart.org/content/fleshy-fight-sounds
+https://opengameart.org/content/oga-by-30-faq
+BladeHit, MeleeHit, PunchHit, Hit, Headshot
+
+50 RPG sound effects — Kenney, CC0
+https://opengameart.org/content/50-rpg-sound-effects
+DoorClose, DryFire, Jump, Throw, BladeSwing, ChopWood, ReloadStart, ReloadEnd, BoltCycle
+
+100 CC0 SFX — rubberduck, CC0
+https://opengameart.org/content/100-cc0-sfx
+Splash, Land, ChopWood, MineRock, HammerHit, BuildBreak, ReloadEnd, BoltCycle, Explosion
+
+0.3.0 — Tiros, impactos, cápsulas e explosões redesenhados. Camadas montadas offline (numpy/scipy):
+transiente, corpo, sopro, grave, mecânica, reflexões e caudas de eco; variações perto/média/longe.
+Gunshots — kurt · CC0
+https://opengameart.org/content/gunshots
+Disparos isolados de 22 Pistol, 22 Magnum, Black Powder e Unkown, reamostrados por calibre (corpo dos tiros e excitação das caudas):
+GunPistolClose/Near/Far, GunRevolverClose/Near/Far, GunSmgClose/Near/Far, GunRifleClose/Near/Far, GunLeverClose/Near/Far,
+GunHuntingClose/Near/Far, GunFiftyClose/Near/Far, GunShotgunClose/Near/Far, GunLmgClose/Near/Far,
+GunTailSmall, GunTailMedium, GunTailLarge, GunTailFar
+100 CC0 SFX — rubberduck · CC0
+https://opengameart.org/content/100-cc0-sfx
+switch_01 (gatilho) e key_open_02 (elos da metralhadora) → GunPistolClose, GunLmgClose
+hit_01..04, wooden_01..03, metal_02, metal_03, metal_11, plop_01, plop_02, slam_04..06 → ImpactDirt, ImpactWood, ImpactStone, ImpactMetal, ImpactFlesh, ImpactCreature
+explosion → Explosion, ExplosionFar
+50 RPG sound effects — Kenney · CC0
+https://opengameart.org/content/50-rpg-sound-effects
+metalLatch (ferrolho/slide), metalClick (tambor e ferrolho), chop → GunPistolClose, GunRevolverClose, GunSmgClose, GunRifleClose, GunLmgClose, ImpactWood
+RPG Sound Pack — artisticdude · CC0
+https://opengameart.org/content/rpg-sound-pack
+NPC/slime/slime1, slime3, slime5 → ImpactCreature
+Sintetizados sem gravação: BulletCrack (onda N supersônica), BulletWhiz, ShellBrass, ShellHull, camadas de grave e caudas de eco.
+
+0.4.0 — Ambientes refeitos do zero, sintetizados offline (numpy/scipy), sem gravações de terceiros.
+Os loops antigos Wind (AntumDeluge) e Forest (TinyWorlds) saíram do jogo.
+Ambience/Loops (66 a 90 s, emenda contínua por construção): VentoLeve, ArDaNoite, VentoGelado, VentoSeco, Mar, Folhas, Interior, Caverna
+Ambience/OneShots (sons avulsos, raros e posicionados): Passaro, Rola, Gaivota, Coruja, Grilo, Sapo, Rajada, Gelo, Areia, Rangido, Estalo, Gota, Sopro
