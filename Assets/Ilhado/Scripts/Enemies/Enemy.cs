@@ -300,7 +300,7 @@ namespace Ilhado
         public void ServerMakeRoamer(PlayerAgent prey)
         {
             isRoamer = true;
-            hunted = prey;
+            nearestPlayer = prey;
             leashRange = 0f;
             sleeping = false;
             thinkTimer = 0f;

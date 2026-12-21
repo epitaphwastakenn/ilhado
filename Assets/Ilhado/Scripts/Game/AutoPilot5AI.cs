@@ -44,6 +44,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("aiPolicia", (pilot, player, t) => Drive(pilot, player, t, Police));
             AutoPilot.RegisterMode("aiRonda", (pilot, player, t) => Drive(pilot, player, t, Beat));
             AutoPilot.RegisterMode("aiNoite", (pilot, player, t) => Drive(pilot, player, t, Night));
+            AutoPilot.RegisterMode("aiMalha", (pilot, player, t) => Drive(pilot, player, t, Coverage));
             AutoPilot.RegisterMode("aiFotos", (pilot, player, t) => Drive(pilot, player, t, Portraits));
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-aiPolicia") < 0 || System.Array.IndexOf(args, "client") < 0) return;
@@ -244,7 +245,8 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.3f);
                 Enemy listener = Sentry("mumia", site, -ahead);
                 yield return new WaitForSeconds(0.6f);
-                Place(player, Ground(site + ahead * 38f), side);
+                Place(player, Ground(site + ahead * 44f), side);
+                yield return new WaitForSeconds(0.5f);
                 Vector3 shot = Ground(site + ahead * distance) + Vector3.up * 1.4f;
                 Game.enemies.ReportShot(shot, AttackerKind.Player, 9999);
                 yield return new WaitForSeconds(0.4f);
@@ -399,6 +401,80 @@ namespace Ilhado
                 }
             }
             foreach (PoiLootRoom room in rooms) yield return Raid(pilot, player, room);
+            pilot.Note(NavReport());
+            Close(pilot);
+        }
+
+        static IEnumerator Coverage(AutoPilot pilot, PlayerAgent player)
+        {
+            yield return new WaitForSeconds(1f);
+            EnemyNav nav = Game.enemies.nav;
+            int total = 0;
+            int bare = 0;
+            int closed = 0;
+            var spots = new List<Vector3>();
+            for (int poi = 0; poi < Game.pois.pois.Count; poi++)
+            {
+                bool here = false;
+                foreach (PoiLootRoom room in Game.pois.lootRooms)
+                {
+                    if (room.poiIndex != poi || room.outdoor) continue;
+                    if (!here)
+                    {
+                        here = true;
+                        Place(player, Ground(Game.pois.pois[poi].position) + Vector3.up * 0.3f, Vector3.forward);
+                        yield return new WaitForSeconds(1.2f);
+                        yield return WaitNav(player.transform.position);
+                    }
+                    if ((room.center - player.transform.position).sqrMagnitude > 38f * 38f)
+                    {
+                        Place(player, room.center + Vector3.up * 0.1f, Vector3.forward);
+                        yield return new WaitForSeconds(1.2f);
+                        yield return WaitNav(room.center);
+                    }
+                    total++;
+                    string label = $"{Game.pois.pois[poi].name}/{room.tag} {room.center:0.0} meia={room.half:0.0} altura={room.center.y - Game.terrain.GetHeight(room.center.x, room.center.z):0.0}";
+                    spots.Clear();
+                    int points = 0;
+                    Quaternion turn = Quaternion.Euler(0f, room.yaw, 0f);
+                    for (float x = -room.half.x + 0.3f; x <= room.half.x - 0.3f; x += 0.5f)
+                    {
+                        for (float z = -room.half.y + 0.3f; z <= room.half.y - 0.3f; z += 0.5f)
+                        {
+                            points++;
+                            if (nav.Sample(room.center + turn * new Vector3(x, 0f, z), 0.45f, false, out Vector3 floor)) spots.Add(floor);
+                        }
+                    }
+                    if (spots.Count == 0)
+                    {
+                        bare++;
+                        float roof = Physics.Raycast(room.center + Vector3.up * 0.3f, Vector3.up, out RaycastHit above, 8f, sightMask, QueryTriggerInteraction.Ignore) ? above.distance + 0.3f : -1f;
+                        string near = nav.Sample(room.center, 4f, false, out Vector3 other) ? (other - room.center).ToString("0.0") : "nada";
+                        pilot.Note($"SEM MALHA {label} pontos={points} teto={roof:0.0} vizinho={near}");
+                        continue;
+                    }
+                    bool open = false;
+                    int starts = 0;
+                    for (int i = 0; i < 16 && !open; i++)
+                    {
+                        Vector3 candidate = Ground(room.center + Quaternion.Euler(0f, i * 67.5f, 0f) * Vector3.forward * (9f + i));
+                        if (!nav.Sample(candidate, 1.2f, false, out candidate) || Physics.Raycast(candidate + Vector3.up * 0.3f, Vector3.up, 12f, sightMask, QueryTriggerInteraction.Ignore)) continue;
+                        starts++;
+                        Vector3 goal = spots[(i * 7 + spots.Count / 2) % spots.Count];
+                        NavRoute route = nav.FindRoute(candidate, goal, false, corners, out _);
+                        while (route == NavRoute.Busy)
+                        {
+                            yield return null;
+                            route = nav.FindRoute(candidate, goal, false, corners, out _);
+                        }
+                        open = route == NavRoute.Complete;
+                    }
+                    if (open) continue;
+                    closed++;
+                    pilot.Note($"SEM CAMINHO {label} pontos com malha={spots.Count}/{points} partidas={starts}");
+                }
+            }
+            Expect(pilot, bare == 0 && closed == 0, $"comodos fechados por predio: {total}, sem malha={bare}, sem caminho desde a rua={closed}");
             pilot.Note(NavReport());
             Close(pilot);
         }

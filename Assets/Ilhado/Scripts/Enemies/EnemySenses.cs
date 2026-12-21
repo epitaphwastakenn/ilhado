@@ -46,7 +46,7 @@ namespace Ilhado
         float prowlUntil;
 
         public EnemyMood mood { get; private set; }
-        public bool isAwake => !sleeping;
+        public bool isAwake => !sleeping && lastThink > 0f;
         public bool knowsPrey => target == null || Time.time - lastSensed < 0.7f;
         public Vector3 believedPosition => target == null ? transform.position : knowsPrey ? target.transform.position : lastKnown;
         public Vector3 interestPoint => interest;
@@ -139,7 +139,7 @@ namespace Ilhado
             }
             mood = returning ? EnemyMood.Return : engaged ? EnemyMood.Combat : mood == EnemyMood.Combat || mood == EnemyMood.Return ? EnemyMood.Patrol : mood;
             bool wasSleeping = sleeping;
-            sleeping = !engaged && hunted == null && !returning && !dismissed && nearestPlayerDistance > sleepDistance;
+            sleeping = !engaged && hunted == null && !isRoamer && !returning && !dismissed && nearestPlayerDistance > sleepDistance;
             if (!sleeping || wasSleeping) return;
             planarVelocity = Vector3.zero;
             knockback = Vector3.zero;
