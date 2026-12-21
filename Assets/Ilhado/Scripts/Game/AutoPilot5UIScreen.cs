@@ -146,7 +146,9 @@ namespace Ilhado
             crate.RequestOpenRpc();
             yield return new WaitForSeconds(0.8f);
             pilot.Shot("ui20_caixa_e_chao");
-            Check(pilot, Game.ui.inventory.isOpen && Game.ui.inventory.container == crate && GridOf(InventoryArea.Ground) != null, "caixa aberta em cima de Por perto");
+            bool opened = Game.ui.inventory.isOpen && Game.ui.inventory.container == crate && GridOf(InventoryArea.Ground) != null;
+            Check(pilot, opened, "caixa aberta em cima de Por perto");
+            if (!opened) yield break;
             tally.Clear();
             CountWorld(1);
             CountGrid(crate.EnsureGrid(), 1);

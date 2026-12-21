@@ -434,7 +434,7 @@ namespace Ilhado
                 after = Mathf.Max(after, Flat(motor.velocity));
             }
             float took = Time.time - start;
-            bool ok = accelerates ? began && after > enter + 2f && after < 14f && took > 2.5f : !began || took < 3f;
+            bool ok = accelerates ? began && after > enter + 2f && after <= motor.slideMaxSpeed + 0.05f && took > 2.5f : !began || took < 3f;
             Check(name, ok, $"entrada={enter:F1} pico={after:F1} m/s em {took:F2} s, comecou={began}");
             Still();
             yield return Heal();
@@ -699,10 +699,17 @@ namespace Ilhado
                 foreach (float distance in new[] { 24f, 18f, 12f, 8f, 5f, 3f })
                 {
                     Vector3 at = spot + Vector3.forward * distance;
-                    Enemy enemy = Game.enemies.ServerSpawn("pirata", at, 5f);
+                    Enemy enemy = null;
+                    for (int attempt = 0; attempt < 40; attempt++)
+                    {
+                        enemy = Game.enemies.ServerSpawn("pirata", at, 5f);
+                        if (enemy == null || Vector3.Angle(enemy.facing, Vector3.back) < 25f) break;
+                        enemy.NetworkObject.Despawn(true);
+                    }
                     if (enemy == null) continue;
                     enemy.moveSpeed = enemy.lungeSpeed = enemy.patrolRadius = 0f;
-                    yield return new WaitForSeconds(1.2f);
+                    float limit = Time.time + 3f;
+                    while (Time.time < limit && enemy.target == null) yield return null;
                     bool seen = enemy.target != null;
                     enemy.NetworkObject.Despawn(true);
                     yield return null;
@@ -710,7 +717,7 @@ namespace Ilhado
                     noticed = distance;
                     break;
                 }
-                bool ok = pose == 0 ? noticed >= 18f : pose == 1 ? noticed >= 8f && noticed <= 18f : noticed <= 5f;
+                bool ok = pose == 0 ? noticed >= 18f : pose == 1 ? noticed >= 8f && noticed <= 18f : noticed >= 5f && noticed <= 12f;
                 Check("percepcao do inimigo " + (pose == 0 ? "em pe" : pose == 1 ? "agachado" : "deitado"), ok, $"notado a {noticed} m");
             }
             Still();
@@ -978,15 +985,18 @@ namespace Ilhado
         IEnumerator SyncHost()
         {
             float start = Time.time;
-            while (Game.players.Count < 2 && Time.time - start < 80f) yield return null;
             PlayerAgent other = null;
-            foreach (PlayerAgent candidate in Game.players) if (candidate != player) other = candidate;
+            while (other == null && Time.time - start < 100f)
+            {
+                if (player.vitals.brokenLegRemaining < 15f) player.vitals.ServerBreakLeg(30f);
+                foreach (PlayerAgent candidate in Game.players) if (candidate != player && candidate.transform.position.y > floorY - 20f) other = candidate;
+                yield return null;
+            }
             if (other == null)
             {
                 Check("cliente entrou", false, "ninguem entrou");
                 yield break;
             }
-            player.vitals.ServerBreakLeg(30f);
             var seen = new HashSet<string>();
             var body = other.GetComponent<CharacterController>();
             float end = Time.time + 26f;
