@@ -1,0 +1,28 @@
+name: Publicar versão
+
+on:
+  push:
+    branches: [publicar]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version version.json)
+          file=$(jq -r .file version.json)
+          test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(jq -r .sha256 version.json)"
+          target=$(cat alvo.txt)
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "v$version" "$file" version.json --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "v$version" --notes-file notas.md --latest --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "v$version" "$file" version.json --title "Ilhado $version" --notes-file notas.md --target "$target" --latest --repo "$GITHUB_REPOSITORY"
+          fi
