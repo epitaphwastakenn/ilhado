@@ -123,6 +123,7 @@ namespace Ilhado
                     yield return new WaitForSeconds(level == 1 ? 0.85f : 1.7f);
                     Picture($"{prefix}_canhao_carga{level}");
                     int before = shots;
+                    Time.timeScale = 0.1f;
                     wantFire = false;
                     float limit = Time.time + 0.6f;
                     while (shots == before && Time.time < limit) yield return null;

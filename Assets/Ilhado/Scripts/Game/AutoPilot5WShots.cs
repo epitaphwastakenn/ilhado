@@ -333,7 +333,8 @@ namespace Ilhado
                 {
                     float before = built.health.Value;
                     yield return new WaitForSeconds(4.5f);
-                    pilot.Note($"parede de madeira 4,5 s depois: {before:0.0} -> {(built != null ? built.health.Value : 0f):0.0}");
+                    float after = built != null ? built.health.Value : 0f;
+                    Expect(!alive || before - after > 1f && before - after < 60f, $"parede de madeira 4,5 s depois: {before:0.0} -> {after:0.0}");
                 }
                 if (built != null) built.NetworkObject.Despawn(true);
                 yield return null;

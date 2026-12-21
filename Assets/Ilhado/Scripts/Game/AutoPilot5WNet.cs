@@ -55,28 +55,34 @@ namespace Ilhado
                 Expect(false, "cliente nunca entrou");
                 yield break;
             }
-            PlayerAgent guest = Game.players[0] == player ? Game.players[1] : Game.players[0];
+            PlayerAgent guest = null;
             Listen(player);
             yield return new WaitForSeconds(4f);
             Vector3 feet = BuildRange(null, 100f, netHeight);
             AimPlate plate = NetPlate(feet);
             player.vitals.baseMaxHealth = 2000f;
-            guest.vitals.baseMaxHealth = 2000f;
             player.vitals.spawnProtection = 0f;
-            guest.vitals.spawnProtection = 0f;
             player.vitals.ServerHeal(5000f);
-            guest.vitals.ServerHeal(5000f);
             Game.world.SetPvp(true);
             player.ServerTeleport(feet + new Vector3(12f, 0.1f, 0f), 0f);
             float settled = 0f;
             limit = Time.time + 80f;
             while (settled < 4f && Time.time < limit)
             {
-                bool there = Vector3.Distance(guest.transform.position, feet) < 3f;
+                guest = Other(player);
+                bool there = guest != null && Vector3.Distance(guest.transform.position, feet) < 3f;
                 settled = there ? settled + 0.5f : 0f;
-                if (!there) guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
+                if (!there && guest != null) guest.ServerTeleport(feet + Vector3.up * 0.1f, 0f);
                 yield return new WaitForSeconds(0.5f);
             }
+            if (guest == null)
+            {
+                Expect(false, "visitante saiu antes do teste");
+                yield break;
+            }
+            guest.vitals.baseMaxHealth = 2000f;
+            guest.vitals.spawnProtection = 0f;
+            guest.vitals.ServerHeal(5000f);
             pilot.Note($"visitante na pista: {Vector3.Distance(guest.transform.position, feet):0.0} m do ponto, latencia {player.NetworkManager.NetworkConfig.NetworkTransport.GetCurrentRtt(guest.OwnerClientId)} ms");
             Steady(Game.items.Find("fuzil_m4").weapon);
             yield return Hand(guest, "fuzil_m4");
@@ -222,7 +228,7 @@ namespace Ilhado
 
         static PlayerAgent Other(PlayerAgent player)
         {
-            for (int i = 0; i < Game.players.Count; i++) if (Game.players[i] != player) return Game.players[i];
+            for (int i = Game.players.Count - 1; i >= 0; i--) if (Game.players[i] != null && Game.players[i] != player && Game.players[i].IsSpawned) return Game.players[i];
             return null;
         }
 

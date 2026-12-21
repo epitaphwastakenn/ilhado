@@ -217,7 +217,7 @@ namespace Ilhado
                 bool charged = spec.plasma > 1;
                 GameObject hit = charged ? fx.plasmaBurst : fx.plasmaHit;
                 SpawnEffect(hit, point, normal, spec.plasma > 2 ? 1.45f : 1f);
-                Sfx.PlayAt(charged ? SfxId.PlasmaHit : SfxId.PlasmaHit, point, charged ? 1f : 0.6f, charged ? 0.72f : 1.15f);
+                Sfx.PlayAt(SfxId.PlasmaHit, point, charged ? 1f : 0.6f, charged ? 0.72f : 1.15f);
             }
             if (!lead) return;
             if (spec.electric > 0)
