@@ -51,6 +51,7 @@ namespace Ilhado
         ScrollRect pageScroll;
         RectTransform pageContent;
         TextMeshProUGUI missingLabel;
+        TextMeshProUGUI roomLabel;
         TextMeshProUGUI feedbackLabel;
         RectTransform noticeBack;
         ContainerBase attached;
@@ -86,7 +87,7 @@ namespace Ilhado
         {
             host = InventoryUi.PrepareHost(this);
             for (int i = 0; i < pageData.Length; i++) pageData[i] = new InventoryGridData();
-            background = UiKit.Panel(host, "Fundo", new Color(0.03f, 0.036f, 0.045f, 0.9f));
+            background = UiKit.Panel(host, "Fundo", ScreenTabs.backdrop);
             UiKit.Stretch(background.rectTransform);
             window = UiKit.CreateRect("Janela", host);
             tabs = ScreenTabs.Create(window, root, ScreenTab.Inventory);
@@ -124,7 +125,7 @@ namespace Ilhado
 
         static RectTransform ColumnPanel(Transform parent, string name)
         {
-            Image panel = UiKit.Panel(parent, name, new Color(0.087f, 0.103f, 0.123f, 0.96f));
+            Image panel = UiKit.Panel(parent, name, new Color(0.087f, 0.103f, 0.123f, 1f));
             InventoryUi.Frame(panel.rectTransform, UiTheme.border);
             return panel.rectTransform;
         }
@@ -136,12 +137,18 @@ namespace Ilhado
             column.anchorMax = new Vector2(0.5f, 1f);
             column.pivot = new Vector2(0.5f, 0.5f);
             column.anchoredPosition = Vector2.zero;
-            column.sizeDelta = new Vector2(860f, 0f);
+            column.sizeDelta = new Vector2(860f, -28f);
             craftingPanel = CraftingPanel.Create(column, this);
             craftingBody.gameObject.SetActive(false);
         }
 
-        void ShowCrafting()
+        public void ShowCrafting(bool visible, CraftingStation target)
+        {
+            station = target;
+            SelectTab(visible ? ScreenTab.Crafting : ScreenTab.Inventory);
+        }
+
+        void EnterCrafting()
         {
             craftingPanel.SelectStation(station != null ? station.kind : CraftingStationKind.Hand);
             craftingPanel.Refresh(InventoryBridge.LocalInventory());
@@ -157,13 +164,14 @@ namespace Ilhado
             window.localScale = new Vector3(scale, scale, 1f);
             float side = Mathf.Max(margin, (size.x / scale - widest) * 0.5f);
             UiKit.Stretch(inventoryBody, side, side, topSpace, bottomSpace);
-            UiKit.Stretch(craftingBody, side, side, topSpace, bottomSpace);
+            UiKit.Stretch(craftingBody, 0f, 0f, ScreenTabs.height, 0f);
             dirty = true;
         }
 
         void BuildCenter(RectTransform column)
         {
-            InventoryUi.Header(column, "Bolsos");
+            TextMeshProUGUI header = InventoryUi.Header(column, "Bolsos");
+            roomLabel = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", UiTheme.textDim);
             pageScroll = InventoryUi.ScrollArea(column, "Paginas", out pageContent);
             UiKit.Stretch((RectTransform)pageScroll.transform, 4f, 4f, InventoryUi.headerHeight + 10f, 8f);
             for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
@@ -294,7 +302,7 @@ namespace Ilhado
             if (inventoryBody.gameObject.activeSelf == crafting) inventoryBody.gameObject.SetActive(!crafting);
             if (craftingBody.gameObject.activeSelf != crafting) craftingBody.gameObject.SetActive(crafting);
             if (footerHint.enabled == crafting) footerHint.enabled = !crafting;
-            if (crafting) ShowCrafting();
+            if (crafting) EnterCrafting();
             Refresh();
         }
 
@@ -574,6 +582,8 @@ namespace Ilhado
             float x = 8f;
             float y = 4f;
             float rowHeight = 0f;
+            int usedTotal = 0;
+            int cellTotal = 0;
             for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
             {
                 InventoryPage page = InventoryRules.pageOrder[i];
@@ -598,9 +608,13 @@ namespace Ilhado
                 rowHeight = Mathf.Max(rowHeight, size.y);
                 InventoryUi.SetText(pageTitles[index], PageTitle(page));
                 int cells = data.width * data.height;
-                InventoryUi.SetText(pageInfos[index], data.usedCells + "/" + cells);
-                pageInfos[index].color = data.usedCells >= cells ? InventoryUi.dangerColor : UiTheme.textDim;
+                int used = data.usedCells;
+                usedTotal += used;
+                cellTotal += cells;
+                InventoryUi.SetText(pageInfos[index], used + "/" + cells);
+                pageInfos[index].color = used >= cells ? InventoryUi.dangerColor : UiTheme.textDim;
             }
+            InventoryUi.SetText(roomLabel, usedTotal + " de " + cellTotal + " casas ocupadas");
             y += rowHeight + pageGap;
             string missing = MissingText();
             InventoryUi.SetText(missingLabel, missing);

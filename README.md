@@ -69,7 +69,7 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 ### Grupo
 
 - Para todo mundo jogar junto, ligue **Co-op (grupo único)** ao hospedar: quem entra já cai no mesmo grupo. O host também liga e desliga dentro do jogo, na tela do grupo ou com `/coop`.
-- Sem co-op, olhe para um amigo e aperte **P** para convidar, ou abra o grupo (**P**, ou o botão Grupo no inventário e na pausa). Quem recebe aceita com **Y** ou recusa com **N**.
+- Sem co-op, olhe para um amigo e aperte **P** para convidar, ou abra o grupo (**P**, ou a aba Grupo do inventário, ou o botão na pausa). Quem recebe aceita com **Y** ou recusa com **N**.
 - Aliados não se ferem (nem com granada ou molotov), abrem as portas, caixas e camas uns dos outros, constroem no mesmo território e aparecem no minimapa, na bússola e no mapa. O líder pode dar nome ao grupo e remover alguém.
 - O minimapa gira com você, fica com o norte fixo ou desliga em **Configurações → Minimapa**.
 
@@ -99,7 +99,20 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 | Menu | Esc | Start |
 | Intensidade dos pixels | F2 | |
 
-No inventário: arraste os itens; **R** gira enquanto arrasta; botão direito abre as opções; **Shift+clique** manda pro baú/mochila aberto; botão direito num item (ou só o mouse em cima) e um número coloca ele nessa tecla: **1** só arma primária, **2** só secundária, **3–9** o resto; soltar fora da janela larga no chão.
+O inventário ocupa a tela toda e tem as abas **Inventário**, **Fabricação**, **Grupo** e **Mapa**: personagem, armas e melhorias à esquerda, bolsos no meio e **Por perto** à direita, com o que está no chão até uns 3 m e a caixa aberta em cima.
+
+| No inventário | Como |
+| --- | --- |
+| Mover, equipar, pegar do chão, largar | Arraste. Soltar em **Por perto** ou fora dos painéis larga no chão |
+| Girar enquanto arrasta | R |
+| Largar no chão | **Ctrl+clique** |
+| Dividir a pilha | **Alt+arrastar** leva metade |
+| Pegar, guardar na caixa aberta ou equipar | **Shift+clique** |
+| Usar, equipar ou pegar | Duplo clique |
+| Outras opções | Botão direito |
+| Pôr na tecla | Mouse em cima do item (ou menu aberto) e o número: **1** arma primária, **2** secundária, **3 a 9** o resto |
+
+Roupa com itens dentro pode ser trocada ou tirada direto: os itens se reorganizam na peça nova e nos bolsos livres, e só o que não couber cai no chão. Se sobrar espaço, a peça antiga vai para dentro da nova.
 
 Fabricação: bandagem, pano, corda, taco, fogueira e a própria **Bancada de Trabalho** são feitos em qualquer lugar. Perto da **Bancada de Trabalho** (até 4 m): baús, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra e as outras estações. **Bancada de Armas**: munição e explosivos. **Bigorna**: ferramentas e armas brancas. **Fogueira**: comida.
 

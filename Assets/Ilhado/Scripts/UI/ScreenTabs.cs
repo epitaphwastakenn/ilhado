@@ -18,6 +18,8 @@ namespace Ilhado
     {
         public const float height = 62f;
 
+        public static readonly Color backdrop = new Color(0.03f, 0.036f, 0.045f, 0.975f);
+
         static readonly string[] names = { "Inventário", "Fabricação", "Grupo", "Mapa" };
         static readonly GameButton[] keys = { GameButton.Inventory, GameButton.Inventory, GameButton.Group, GameButton.Map };
 

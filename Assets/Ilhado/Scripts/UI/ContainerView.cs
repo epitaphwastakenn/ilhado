@@ -40,6 +40,7 @@ namespace Ilhado
             UiKit.Stretch(info.rectTransform, UiTheme.padding, 148f, 0f, 0f);
             takeAllButton = UiKit.Button(header, "PegarTudo", "Pegar tudo", () => screen.TakeAll(), UiTheme.smallSize);
             UiKit.Place((RectTransform)takeAllButton.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-6f, 0f), new Vector2(130f, 32f));
+            UiKit.Outline((RectTransform)takeAllButton.transform, InventoryUi.WithAlpha(UiTheme.accent, 0.6f), 1f);
             scroll = InventoryUi.ScrollArea(column, "Rolagem", out content);
             UiKit.Stretch((RectTransform)scroll.transform, 10f, 8f, InventoryUi.headerHeight + 10f, 10f);
             grid = GridView.Create(content, "Grade", screen, data, InventoryArea.Container, InventoryPage.Hands);

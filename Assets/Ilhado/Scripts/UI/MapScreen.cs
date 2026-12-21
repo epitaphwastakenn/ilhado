@@ -88,7 +88,7 @@ namespace Ilhado
         protected override void Build()
         {
             host = InventoryUi.PrepareHost(this);
-            Image background = UiKit.Panel(host, "Fundo", new Color(0.03f, 0.036f, 0.045f, 0.9f));
+            Image background = UiKit.Panel(host, "Fundo", ScreenTabs.backdrop);
             UiKit.Stretch(background.rectTransform);
             window = InventoryUi.Window(host, "Mapa", new Vector2(windowWidth, windowHeight));
             window.anchoredPosition = new Vector2(0f, -ScreenTabs.height * 0.5f);

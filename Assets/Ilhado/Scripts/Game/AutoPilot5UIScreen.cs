@@ -78,6 +78,9 @@ namespace Ilhado
         static IEnumerator Swaps(AutoPilot pilot, PlayerAgent player)
         {
             InventoryModel model = player.inventory.model;
+            foreach (string id in new[] { "sniper_50", "escopeta_dupla", "machado", "agua", "bandagem", "jaqueta" }) model.Page(InventoryPage.Backpack).PlaceAnywhere(Stack(id, 1));
+            model.Page(InventoryPage.Vest).PlaceAnywhere(Stack("picareta", 1));
+            yield return new WaitForSeconds(0.3f);
             tally.Clear();
             CountWorld(1);
             int inside = model.Page(InventoryPage.Backpack).count;
@@ -137,7 +140,7 @@ namespace Ilhado
             crate.ServerClear();
             crate.ServerAdd(Stack("fuzil_ak", 1, 30));
             crate.ServerAdd(Stack("bandagem", 4));
-            crate.ServerAdd(Stack("mochila_militar", 1));
+            crate.ServerAdd(Stack("mochila_pequena", 1));
             crate.ServerAdd(Stack("metal", 7));
             Scatter(player, "agua", "corda");
             crate.RequestOpenRpc();
@@ -155,8 +158,8 @@ namespace Ilhado
             crate.EnsureGrid().TryFindSpot(1, 1, out int x, out int y, out bool rotated);
             yield return Drag(Item("metal", InventoryArea.Ground), CellPoint(GridOf(InventoryArea.Container), x + 0.5f, y + 0.5f), pilot, null);
             Check(pilot, crate.EnsureGrid().Count(Id("metal")) == 7 && OnGround("metal") == 0, "arrastar do chão para a caixa guarda direto");
-            yield return Drag(Item("mochila_militar", InventoryArea.Container), ScreenPoint(SlotOf(EquipSlot.Backpack).rectTransform), pilot, null);
-            Check(pilot, player.inventory.model.Equipped(EquipSlot.Backpack).item == Id("mochila_militar"), $"mochila trocada pela da caixa | \"{Notice()}\"");
+            yield return Drag(Item("mochila_pequena", InventoryArea.Container), ScreenPoint(SlotOf(EquipSlot.Backpack).rectTransform), pilot, null);
+            Check(pilot, player.inventory.model.Equipped(EquipSlot.Backpack).item == Id("mochila_pequena"), $"mochila trocada pela da caixa | \"{Notice()}\"");
             Press("Pegar tudo");
             yield return new WaitForSeconds(0.5f);
             pilot.Shot("ui21_depois_de_pegar_tudo");

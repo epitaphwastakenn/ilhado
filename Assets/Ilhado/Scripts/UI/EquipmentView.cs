@@ -9,7 +9,7 @@ namespace Ilhado
         public const float width = 560f;
 
         const float slotSize = 88f;
-        const float slotStep = 112f;
+        const float slotStep = 119f;
         const float hotbarSize = 68f;
         const float edge = 16f;
 
@@ -58,21 +58,21 @@ namespace Ilhado
             UiKit.Stretch(armorDetail.rectTransform, 2f, 2f, 0f, 5f);
             float inner = width - edge * 2f;
             float weaponWidth = (inner - 14f) * 0.5f;
-            InventoryUi.SectionLabel(body, "Armas", new Vector2(edge, -466f), inner);
-            AddEquip(EquipSlot.Primary, edge, 488f, new Vector2(weaponWidth, 104f));
-            AddEquip(EquipSlot.Secondary, edge + weaponWidth + 14f, 488f, new Vector2(weaponWidth, 104f));
-            InventoryUi.SectionLabel(body, "Melhorias e relíquia", new Vector2(edge, -622f), inner);
+            InventoryUi.SectionLabel(body, "Armas", new Vector2(edge, -492f), inner);
+            AddEquip(EquipSlot.Primary, edge, 514f, new Vector2(weaponWidth, 104f));
+            AddEquip(EquipSlot.Secondary, edge + weaponWidth + 14f, 514f, new Vector2(weaponWidth, 104f));
+            InventoryUi.SectionLabel(body, "Melhorias e relíquia", new Vector2(edge, -650f), inner);
             float modStep = (inner - slotSize) / 3f;
-            AddEquip(EquipSlot.Mod1, edge, 644f);
-            AddEquip(EquipSlot.Mod2, edge + modStep, 644f);
-            AddEquip(EquipSlot.Mod3, edge + modStep * 2f, 644f);
-            AddEquip(EquipSlot.Relic, right, 644f);
-            InventoryUi.SectionLabel(body, "Atalhos", new Vector2(edge, -764f), inner);
+            AddEquip(EquipSlot.Mod1, edge, 672f);
+            AddEquip(EquipSlot.Mod2, edge + modStep, 672f);
+            AddEquip(EquipSlot.Mod3, edge + modStep * 2f, 672f);
+            AddEquip(EquipSlot.Relic, right, 672f);
+            InventoryUi.SectionLabel(body, "Atalhos", new Vector2(edge, -793f), inner);
             float keyStep = (inner - hotbarSize) / (InventoryRules.lastBindableKey - InventoryRules.firstBindableKey);
             for (int key = InventoryRules.firstBindableKey; key <= InventoryRules.lastBindableKey; key++)
             {
                 float x = edge + (key - InventoryRules.firstBindableKey) * keyStep;
-                hotbar[key] = InventorySlot.CreateHotbar(body, screen, key, new Vector2(x, -786f), new Vector2(hotbarSize, hotbarSize));
+                hotbar[key] = InventorySlot.CreateHotbar(body, screen, key, new Vector2(x, -815f), new Vector2(hotbarSize, hotbarSize));
             }
         }
 
@@ -89,7 +89,7 @@ namespace Ilhado
         void BuildPortrait()
         {
             var frame = UiKit.Panel(body, "Personagem", new Color(.185f, .219f, .254f, .72f), false).rectTransform;
-            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, 424f));
+            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, 445f));
             InventoryUi.Frame(frame, UiTheme.border, 1f);
             var image = UiKit.CreateRect("Modelo", frame);
             UiKit.Stretch(image, 0, 0, 0, 22);
