@@ -165,6 +165,7 @@ namespace Ilhado
 
         static IEnumerator SetStance(PlayerAgent player, int stance)
         {
+            yield return new WaitForSeconds(0.4f);
             bool prone = player.motor.isProne;
             wantCrouch = stance == 1;
             if (prone != (stance == 0)) GameInput.SimulatePress(GameButton.Prone);
@@ -345,6 +346,7 @@ namespace Ilhado
                     if (used.Exists(point => (point - room.center).sqrMagnitude < 144f)) continue;
                     used.Add(room.center);
                     rooms.Add(room);
+                    pilot.Note($"sala {room.tag} em {Game.pois.pois[room.poiIndex].name} {room.center:0.0} chao={Game.terrain.GetHeight(room.center.x, room.center.z):0.0}");
                     break;
                 }
             }
@@ -380,7 +382,7 @@ namespace Ilhado
                 }
                 float length = 0f;
                 for (int c = 1; c < count; c++) length += Vector3.Distance(corners[c - 1], corners[c]);
-                if (route != NavRoute.Complete || length <= longest) continue;
+                if (route != NavRoute.Complete || length <= longest || length > 48f) continue;
                 longest = length;
                 outside = candidate;
             }
@@ -423,7 +425,7 @@ namespace Ilhado
         static string NavReport()
         {
             EnemyNav nav = Game.enemies.nav;
-            return $"malha: celulas={nav.cellCount} fontes={nav.sourceCount} montagens={nav.builds} pior coleta={nav.worstCollect:0.00} ms pior disparo={nav.worstStart:0.00} ms pior montagem em segundo plano={nav.worstBuild * 1000f:0} ms pior consulta={nav.worstQuery:0.00} ms";
+            return $"malha: celulas={nav.cellCount} fontes={nav.sourceCount} montagens={nav.builds} pior coleta={nav.worstCollect:0.00} ms pior disparo={nav.worstStart:0.00} ms (juntar {nav.worstMerge:0.00}) pior montagem em segundo plano={nav.worstBuild * 1000f:0} ms consulta media={nav.averageQuery:0.000} pior={nav.worstQuery:0.00} ms, passos acima de 3 ms={nav.slowSteps}";
         }
 
         static void CountShot(Enemy shooter, Vector3 muzzle, Vector3 aim)
@@ -544,6 +546,7 @@ namespace Ilhado
             float worst = 0f;
             float worstFrame = 0f;
             int frames = 0;
+            int slow = 0;
             Enemy.serverMilliseconds = 0f;
             yield return Wander(player, base_.position, 22f, 30f, () => { });
             float end = Time.time + 20f;
@@ -551,12 +554,13 @@ namespace Ilhado
             {
                 Enemy.serverMilliseconds = 0f;
                 yield return null;
+                if (Enemy.serverMilliseconds > 4f) slow++;
                 total += Enemy.serverMilliseconds;
                 worst = Mathf.Max(worst, Enemy.serverMilliseconds);
                 worstFrame = Mathf.Max(worstFrame, Time.unscaledDeltaTime);
                 frames++;
             }
-            Expect(pilot, total / frames < 3f, $"servidor com {Awake()} inimigos acordados: media={total / frames:0.00} ms por quadro, pior={worst:0.00} ms, pior quadro={worstFrame * 1000f:0.0} ms, quadros={frames}");
+            Expect(pilot, total / frames < 3f, $"servidor com {Awake()} inimigos acordados: media={total / frames:0.00} ms por quadro, pior={worst:0.00} ms, quadros acima de 4 ms={slow}, pior quadro={worstFrame * 1000f:0.0} ms, quadros={frames}");
             pilot.Note(NavReport());
             Close(pilot);
         }

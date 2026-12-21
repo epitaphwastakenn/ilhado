@@ -196,7 +196,7 @@ namespace Ilhado.EditorTools
                     Add(t, "coin", 5, 20, 6.5f);
                     break;
                 case LootTag.Police:
-                    Guns(t, 1.5f, police, map);
+                    Guns(t, 4f, police, map);
                     Ammo(t, 17f, 0.2f, 0.45f, police);
                     Add(t, "colete_policia", 1, 1, 4f);
                     Add(t, "bandagem", 1, 2, 13f);
@@ -435,7 +435,7 @@ namespace Ilhado.EditorTools
                     Add(t, "coin", 15, 40, 8f);
                     break;
                 case "crate_police":
-                    Guns(t, 3f, police, map);
+                    Guns(t, 8f, police, map);
                     Ammo(t, 22f, 0.3f, 0.6f, police);
                     Add(t, "colete_policia", 1, 1, 9f);
                     Add(t, "mascara_gas", 1, 1, 4f);
