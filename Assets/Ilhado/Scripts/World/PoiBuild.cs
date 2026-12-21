@@ -30,6 +30,43 @@ namespace Ilhado
             public void Dispose() => build.Restore(group, role);
         }
 
+        public readonly struct PieceScope : System.IDisposable
+        {
+            readonly PoiBuild build;
+            readonly PartShape shape;
+            readonly Vector3 origin;
+            readonly Quaternion rotation;
+            readonly Swatch swatch;
+            readonly int start;
+
+            public PieceScope(PoiBuild build, PartShape shape, Vector3 origin, Quaternion rotation, Swatch swatch)
+            {
+                this.build = build;
+                this.shape = shape;
+                this.origin = origin;
+                this.rotation = rotation;
+                this.swatch = swatch;
+                start = build.kit.triangleCount;
+                build.pieceDepth++;
+            }
+
+            public void Dispose() => build.EndPiece(shape, origin, rotation, swatch, start);
+        }
+
+        public readonly struct FineScope : System.IDisposable
+        {
+            readonly PoiBuild build;
+            readonly MeshKit previous;
+
+            public FineScope(PoiBuild build, MeshKit previous)
+            {
+                this.build = build;
+                this.previous = previous;
+            }
+
+            public void Dispose() => build.kit = previous;
+        }
+
         struct Footprint
         {
             public Vector2 center;
@@ -61,6 +98,8 @@ namespace Ilhado
         public const int faceAll = 63;
 
         public static bool recordAll;
+        const float fineCell = 14f;
+        const float fineSize = 7f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => recordAll = false;
@@ -79,6 +118,9 @@ namespace Ilhado
         public readonly MeshKit stained = new MeshKit();
         public readonly List<Detail> details = new List<Detail>();
         int detailDepth;
+        int pieceDepth;
+        MeshKit fineInside;
+        readonly Dictionary<Vector2Int, MeshKit> fineOutside = new Dictionary<Vector2Int, MeshKit>();
         public PoiGenerator owner;
         public TerrainGenerator terrain;
         public System.Random random;
@@ -105,6 +147,7 @@ namespace Ilhado
         public Quaternion rotation => frameRotation;
         public PartRole role => currentRole;
         public int group => currentGroup;
+        public bool noting => record != null && pieceDepth == 0;
 
         public void Begin(PoiGenerator generator, TerrainGenerator world, int index, Biome worldBiome, int seed, Transform parent)
         {
@@ -121,6 +164,9 @@ namespace Ilhado
             kit = main;
             details.Clear();
             detailDepth = 0;
+            pieceDepth = 0;
+            fineInside = null;
+            fineOutside.Clear();
             reserved.Clear();
             hosts.Clear();
             surfaces.Clear();
@@ -194,6 +240,11 @@ namespace Ilhado
         public int Next(int min, int max) => random.Next(min, max);
 
         public bool Chance(float probability) => random.NextDouble() < probability;
+
+        public void Skip(int count)
+        {
+            for (int i = 0; i < count; i++) random.Next();
+        }
 
         public Swatch Pick(params Swatch[] options) => options[random.Next(options.Length)];
 
@@ -331,6 +382,7 @@ namespace Ilhado
             detailDepth++;
             if (recordAll || detailDepth > 1) return;
             kit = new MeshKit { matrix = frame };
+            fineInside = new MeshKit { matrix = frame };
         }
 
         public void EndDetail(Vector3 localCenter, float size)
@@ -338,7 +390,50 @@ namespace Ilhado
             detailDepth = Mathf.Max(0, detailDepth - 1);
             if (recordAll || detailDepth > 0 || kit == main) return;
             if (kit.vertexCount > 0) details.Add(new Detail { kit = kit, center = World(localCenter), size = size });
+            if (fineInside.vertexCount > 0) details.Add(new Detail { kit = fineInside, center = World(localCenter), size = Mathf.Min(size, fineSize) });
+            fineInside = null;
             kit = main;
+        }
+
+        public FineScope Fine(Vector3 local)
+        {
+            var scope = new FineScope(this, kit);
+            if (recordAll) return scope;
+            MeshKit target = fineInside;
+            if (target == null)
+            {
+                Vector3 world = World(local);
+                var cell = new Vector2Int(Mathf.FloorToInt(world.x / fineCell), Mathf.FloorToInt(world.z / fineCell));
+                if (!fineOutside.TryGetValue(cell, out target)) fineOutside[cell] = target = new MeshKit();
+            }
+            target.matrix = kit.matrix;
+            kit = target;
+            return scope;
+        }
+
+        public void FinishFine()
+        {
+            foreach (KeyValuePair<Vector2Int, MeshKit> pair in fineOutside)
+            {
+                if (pair.Value.vertexCount == 0) continue;
+                float x = (pair.Key.x + 0.5f) * fineCell;
+                float z = (pair.Key.y + 0.5f) * fineCell;
+                details.Add(new Detail { kit = pair.Value, center = new Vector3(x, terrain.GetHeight(x, z) + 1f, z), size = fineSize });
+            }
+            fineOutside.Clear();
+        }
+
+        public PieceScope Piece(PartShape shape, Vector3 origin, Quaternion rotation, Swatch swatch) => new PieceScope(this, shape, origin, rotation, swatch);
+
+        void EndPiece(PartShape shape, Vector3 origin, Quaternion rotation, Swatch swatch, int start)
+        {
+            pieceDepth = Mathf.Max(0, pieceDepth - 1);
+            if (record == null || pieceDepth > 0 || kit.triangleCount <= start) return;
+            Quaternion turn = shape == PartShape.Box ? rotation : Quaternion.identity;
+            Bounds bounds = kit.Range(start, Matrix4x4.TRS(World(origin), frameRotation * turn, Vector3.one).inverse);
+            Vector3 half = bounds.extents;
+            if (shape == PartShape.Prism) half.x = half.z = Mathf.Max(half.x, half.z) * 0.98f;
+            Note(shape, origin + turn * bounds.center, turn, half, swatch, false, start);
         }
 
         public void Glow(Vector3 center, Vector3 size, Swatch swatch) => Glow(center, Quaternion.identity, size, swatch);
@@ -645,7 +740,7 @@ namespace Ilhado
             bool lit,
             int start)
         {
-            if (record == null) return;
+            if (record == null || !lit && pieceDepth > 0) return;
             MeshKit target = lit ? glow : kit;
             record.parts.Add(new PoiPart { center = World(center), rotation = frameRotation * rotation, half = new Vector3(Mathf.Abs(half.x), Mathf.Abs(half.y), Mathf.Abs(half.z)), shape = shape, role = currentRole, swatch = swatch, glow = lit, group = currentGroup, triangleStart = start, triangleCount = target.triangleCount - start });
         }

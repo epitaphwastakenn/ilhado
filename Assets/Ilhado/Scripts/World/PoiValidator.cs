@@ -894,6 +894,8 @@ namespace Ilhado
             float cosLimit = Mathf.Cos(1.5f * Mathf.Deg2Rad);
             var clipA = new List<Vector2>(12);
             var clipB = new List<Vector2>(12);
+            var squares = new Dictionary<long, List<int>>();
+            const float squareSize = 1.5f;
             foreach (KeyValuePair<long, List<int>> bucket in buckets)
             {
                 List<int> list = bucket.Value;
@@ -901,26 +903,47 @@ namespace Ilhado
                 Vector3 normal = tris[list[0]].normal;
                 Vector3 u = Vector3.Cross(normal, Mathf.Abs(normal.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
                 Vector3 v = Vector3.Cross(normal, u);
+                squares.Clear();
                 for (int i = 0; i < list.Count; i++)
                 {
-                    Tri a = tris[list[i]];
-                    for (int j = i + 1; j < list.Count; j++)
+                    Tri tri = tris[list[i]];
+                    int x1 = Mathf.FloorToInt(tri.max.x / squareSize);
+                    int y1 = Mathf.FloorToInt(tri.max.y / squareSize);
+                    for (int cy = Mathf.FloorToInt(tri.min.y / squareSize); cy <= y1; cy++)
                     {
-                        Tri b = tris[list[j]];
-                        if (b.offset - a.offset > 0.2f) break;
-                        if (a.swatch == b.swatch && a.glow == b.glow) continue;
-                        if (a.part == b.part && a.part >= 0) continue;
-                        if (Vector3.Dot(a.normal, b.normal) < cosLimit) continue;
-                        float separation = Mathf.Abs(Vector3.Dot(a.normal, (b.a + b.b + b.c) / 3f - a.a));
-                        float limit = a.area >= 1.2f && b.area >= 1.2f && !Interior(context.record, (a.a + a.b + a.c) / 3f + pivot) ? 0.08f : 0.03f;
-                        if (a.part >= 0 && b.part >= 0 && record.parts[a.part].role == PartRole.Vegetation && record.parts[b.part].role == PartRole.Vegetation) limit = 0.015f;
-                        if (separation >= limit - 0.0015f) continue;
-                        if (a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y) continue;
-                        if (a.normal.y < -0.9f && b.normal.y < -0.9f && Bottom(context, a, pivot) && Bottom(context, b, pivot)) continue;
-                        float area = OverlapArea(a, b, u, v, clipA, clipB);
-                        if (area < 0.002f) continue;
-                        if (!Once(context, 0, a.part, b.part)) continue;
-                        Add(context, "zfight", Describe(context, a.part) + " | " + Describe(context, b.part) + " sep=" + separation.ToString("F3") + " n=" + a.normal.ToString("F2") + " A=" + Where(context, a.part) + " B=" + Where(context, b.part), (a.a + a.b + a.c) / 3f + pivot, area);
+                        for (int cx = Mathf.FloorToInt(tri.min.x / squareSize); cx <= x1; cx++)
+                        {
+                            long square = Key(cx, cy);
+                            if (!squares.TryGetValue(square, out List<int> members)) squares[square] = members = new List<int>();
+                            members.Add(list[i]);
+                        }
+                    }
+                }
+                foreach (KeyValuePair<long, List<int>> square in squares)
+                {
+                    List<int> members = square.Value;
+                    for (int i = 0; i < members.Count; i++)
+                    {
+                        Tri a = tris[members[i]];
+                        for (int j = i + 1; j < members.Count; j++)
+                        {
+                            Tri b = tris[members[j]];
+                            if (b.offset - a.offset > 0.2f) break;
+                            if (a.swatch == b.swatch && a.glow == b.glow) continue;
+                            if (a.part == b.part && a.part >= 0) continue;
+                            if (a.max.x < b.min.x || b.max.x < a.min.x || a.max.y < b.min.y || b.max.y < a.min.y) continue;
+                            if (Key(Mathf.FloorToInt(Mathf.Max(a.min.x, b.min.x) / squareSize), Mathf.FloorToInt(Mathf.Max(a.min.y, b.min.y) / squareSize)) != square.Key) continue;
+                            if (Vector3.Dot(a.normal, b.normal) < cosLimit) continue;
+                            float separation = Mathf.Abs(Vector3.Dot(a.normal, (b.a + b.b + b.c) / 3f - a.a));
+                            float limit = a.area >= 1.2f && b.area >= 1.2f && !Interior(context.record, (a.a + a.b + a.c) / 3f + pivot) ? 0.08f : 0.03f;
+                            if (a.part >= 0 && b.part >= 0 && record.parts[a.part].role == PartRole.Vegetation && record.parts[b.part].role == PartRole.Vegetation) limit = 0.015f;
+                            if (separation >= limit - 0.0015f) continue;
+                            if (a.normal.y < -0.9f && b.normal.y < -0.9f && Bottom(context, a, pivot) && Bottom(context, b, pivot)) continue;
+                            float area = OverlapArea(a, b, u, v, clipA, clipB);
+                            if (area < 0.002f) continue;
+                            if (!Once(context, 0, a.part, b.part)) continue;
+                            Add(context, "zfight", Describe(context, a.part) + " | " + Describe(context, b.part) + " sep=" + separation.ToString("F3") + " n=" + a.normal.ToString("F2") + " A=" + Where(context, a.part) + " B=" + Where(context, b.part), (a.a + a.b + a.c) / 3f + pivot, area);
+                        }
                     }
                 }
             }
