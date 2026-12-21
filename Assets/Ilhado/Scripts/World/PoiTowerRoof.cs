@@ -57,7 +57,7 @@ namespace Ilhado
             b.Collide(cap, capSize);
             if (b.biome == Biome.Tundra)
             {
-                using (b.Role(PartRole.Decor)) b.Box(cap + Vector3.up * 0.17f, new Vector3(capSize.x - 0.3f, 0.16f, capSize.z - 0.3f), Swatch.Snow);
+                using (b.Role(PartRole.Decor)) new ItemFrame(b, cap, 0f).Cushion(new Vector3(0f, 0.17f, 0f), new Vector3(capSize.x - 0.24f, 0.18f, capSize.z - 0.24f), 0.07f, Swatch.Snow);
             }
             b.Solid(new Vector3(0f, roofY + 0.5f, stairEnd - run * 0.5f), new Vector3(spine * 2f, 1f, run), style.inner);
             b.Solid(new Vector3(-(shaft + spine) * 0.5f, roofY + 0.5f, stairEnd + 0.06f), new Vector3(shaft - spine, 1f, 0.12f), style.inner);
@@ -92,13 +92,7 @@ namespace Ilhado
             {
                 var foot = new Vector3(ix - 1.5f, roofY, -iz + 1.6f);
                 Swatch tank = b.biome == Biome.Desert ? Swatch.PlankLight : b.biome == Biome.Tundra ? Swatch.MetalPlateDark : Swatch.ClothBlue;
-                for (int sx = -1; sx <= 1; sx += 2)
-                {
-                    for (int sz = -1; sz <= 1; sz += 2) b.Box(foot + new Vector3(sx * 0.7f, 0.35f, sz * 0.7f), new Vector3(0.14f, 0.7f, 0.14f), Swatch.MetalDark);
-                }
-                b.Box(foot + Vector3.up * 0.75f, new Vector3(1.8f, 0.1f, 1.8f), Swatch.MetalDark);
-                b.Frustum(foot + Vector3.up * 0.8f, 0.95f, 0.95f, 1.5f, 10, tank);
-                b.Frustum(foot + Vector3.up * 2.3f, 1.0f, 0.3f, 0.3f, 10, b.biome == Biome.Tundra ? Swatch.Snow : spec.belt);
+                RoofTank(new ItemFrame(b, foot, 0f), tank);
                 b.Collide(foot + Vector3.up * 1.25f, new Vector3(1.8f, 2.5f, 1.8f));
             }
             for (int k = 0; k < (ix > 6f ? 3 : 1); k++)
@@ -106,16 +100,14 @@ namespace Ilhado
                 using (b.Group("Ar condicionado", PartRole.Prop))
                 {
                     var foot = new Vector3(-ix + 0.9f + k * 1.5f, roofY, -iz + 0.8f);
-                    b.Box(foot + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 0.8f), Swatch.MetalLight);
-                    b.Box(foot + new Vector3(0f, 0.45f, 0.42f), new Vector3(0.8f, 0.5f, 0.04f), Swatch.MetalDark);
+                    RoofUnit(new ItemFrame(b, foot, 0f));
                     b.Collide(foot + Vector3.up * 0.42f, new Vector3(1.1f, 0.84f, 0.84f));
                 }
             }
             using (b.Group("Antena", PartRole.Prop))
             {
                 var foot = new Vector3(-ix + 0.8f, roofY, iz - 0.8f);
-                b.Frustum(foot, 0.07f, 0.04f, 3.4f, 6, Swatch.MetalLight);
-                for (int k = 0; k < 4; k++) b.Box(foot + Vector3.up * (2f + k * 0.38f), new Vector3(1.3f - k * 0.24f, 0.04f, 0.04f), Swatch.MetalLight);
+                RoofMast(new ItemFrame(b, foot, 0f));
                 b.Collide(foot + Vector3.up * 1.7f, new Vector3(0.16f, 3.4f, 0.16f));
             }
             if (ix > 6f)
@@ -123,14 +115,91 @@ namespace Ilhado
                 using (b.Group("Terraco mesa", PartRole.Prop))
                 {
                     var foot = new Vector3(ix - 2.2f, roofY, iz - 2f);
-                    b.Frustum(foot, 0.3f, 0.06f, 0.08f, 8, Swatch.MetalDark);
-                    b.Frustum(foot + Vector3.up * 0.06f, 0.05f, 0.05f, 2.2f, 6, Swatch.WoodLight);
-                    b.Frustum(foot + Vector3.up * 0.7f, 0.6f, 0.6f, 0.06f, 8, Swatch.WoodLight);
-                    b.Frustum(foot + Vector3.up * 2.1f, 1.5f, 0.05f, 0.5f, 8, spec.panel);
+                    RoofTable(new ItemFrame(b, foot, 0f), spec.panel);
                     b.Collide(foot + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 1.1f));
                 }
             }
             b.Crate(new Vector3(-ix + 1.2f, roofY, 0.6f), 90f, false);
+        }
+
+        static void RoofTank(ItemFrame f, Swatch tank)
+        {
+            Swatch dark = PoiTones.Dark(tank);
+            bool snow = f.b.biome == Biome.Tundra;
+            using (f.Piece(Swatch.MetalDark))
+            {
+                for (int sx = -1; sx <= 1; sx += 2)
+                {
+                    for (int sz = -1; sz <= 1; sz += 2)
+                    {
+                        f.Stand(new Vector3(sx * 0.7f, 0f, sz * 0.7f), new Vector3(0.12f, 0.7f, 0.12f), 0.012f, Swatch.MetalDark);
+                        f.Block(new Vector3(sx * 0.7f, 0.02f, sz * 0.7f), new Vector3(0.24f, 0.04f, 0.24f), 0.008f, Swatch.MetalPlateDark);
+                    }
+                    f.Leg(new Vector3(sx * 0.7f, 0.08f, -0.66f), new Vector3(sx * 0.7f, 0.66f, 0.66f), 0.05f, 0.05f, Swatch.MetalPlateDark);
+                    f.Leg(new Vector3(-0.66f, 0.08f, sx * 0.7f), new Vector3(0.66f, 0.66f, sx * 0.7f), 0.05f, 0.05f, Swatch.MetalPlateDark);
+                }
+                for (int i = 0; i < 7; i++) f.Block(new Vector3((i - 3) * 0.26f, 0.75f, 0f), new Vector3(0.24f, 0.08f, 1.8f), 0.01f, i % 2 == 0 ? Swatch.WoodDark : Swatch.PlankDark);
+            }
+            f.Lathe(new Vector3(0f, 0.79f, 0f), 16, stackalloc Spin[] { new Spin(0.86f, 0f, dark), new Spin(0.92f, 0.05f, dark), new Spin(0.94f, 0.36f, tank), new Spin(0.97f, 0.4f, PoiTones.Light(tank)), new Spin(0.94f, 0.44f, dark), new Spin(0.94f, 0.8f, tank), new Spin(0.97f, 0.84f, PoiTones.Light(tank)), new Spin(0.94f, 0.88f, dark), new Spin(0.94f, 1.24f, tank), new Spin(0.97f, 1.28f, PoiTones.Light(tank)), new Spin(0.94f, 1.32f, dark), new Spin(0.9f, 1.46f, tank), new Spin(0.6f, 1.64f, snow ? Swatch.Snow : tank), new Spin(0.36f, 1.7f, snow ? Swatch.Snow : tank), new Spin(0.36f, 1.76f, dark), new Spin(0.4f, 1.76f, PoiTones.Light(tank)), new Spin(0.4f, 1.83f, PoiTones.Light(tank)), new Spin(0.3f, 1.87f, tank), new Spin(0f, 1.88f, tank) });
+            f.Pipe(0.035f, 6, Swatch.MetalPlate, false, stackalloc Vector3[] { new Vector3(0.5f, 0.86f, 0.98f), new Vector3(0.5f, 0.92f, 0.82f), new Vector3(0.5f, 0.86f, 1.0f), new Vector3(0.5f, 0.1f, 1.02f), new Vector3(0.5f, 0.04f, 1.4f) });
+            f.Lathe(new Vector3(0.5f, 0.46f, 1.02f), PoiShapes.toFront, 7, stackalloc Spin[] { new Spin(0.02f, 0f, Swatch.MetalDark), new Spin(0.02f, 0.07f, Swatch.MetalDark), new Spin(0.075f, 0.07f, Swatch.ClothRed), new Spin(0.075f, 0.09f, Swatch.ClothRed), new Spin(0f, 0.09f, Swatch.TimberRed) });
+        }
+
+        static void RoofUnit(ItemFrame f)
+        {
+            using (f.Piece(Swatch.PlasterWhite))
+            {
+                for (int side = -1; side <= 1; side += 2) f.Block(new Vector3(side * 0.42f, 0.05f, 0f), new Vector3(0.1f, 0.1f, 0.84f), 0.012f, Swatch.MetalDark);
+                f.Loft(new Vector3(0f, 0.1f, 0f), Quaternion.identity, Swatch.MetalDark, Swatch.PlasterWhite, PoiShapes.capBoth, stackalloc Hoop[] { new Hoop(0f, 0.54f, 0.39f, 0.03f, Swatch.MetalLight), new Hoop(0.1f, 0.54f, 0.39f, 0.03f, Swatch.MetalLight), new Hoop(0.1f, 0.55f, 0.4f, 0.03f, Swatch.PlasterWhite), new Hoop(0.68f, 0.55f, 0.4f, 0.03f, Swatch.PlasterWhite, Swatch.White), new Hoop(0.72f, 0.52f, 0.37f, 0.03f, Swatch.White) });
+                f.Lathe(new Vector3(-0.12f, 0.46f, 0.4f), PoiShapes.toFront, 14, stackalloc Spin[] { new Spin(0.31f, 0f, Swatch.MetalLight), new Spin(0.31f, 0.03f, Swatch.MetalPlate), new Spin(0.28f, 0.035f, Swatch.MetalPlate), new Spin(0.27f, 0.008f, Swatch.ClothBlack), new Spin(0.07f, 0.008f, Swatch.ClothBlack), new Spin(0.06f, 0.03f, Swatch.MetalPlateDark), new Spin(0f, 0.032f, Swatch.MetalPlateDark) });
+                for (int i = 0; i < 5; i++) f.Box(new Vector3(-0.12f, 0.46f, 0.415f) + PoiShapes.Roll(i * 72f) * new Vector3(0f, 0.16f, 0f), PoiShapes.Roll(i * 72f) * PoiShapes.Yaw(24f), new Vector3(0.1f, 0.19f, 0.01f), Swatch.MetalPlateDark);
+                for (int i = 0; i < 2; i++) f.Box(new Vector3(-0.12f, 0.46f, 0.436f), PoiShapes.Roll(i * 90f), new Vector3(0.58f, 0.014f, 0.01f), Swatch.MetalPlate);
+                f.Louvres(new Vector3(0.38f, 0.5f, 0.402f), Quaternion.identity, new Vector2(0.24f, 0.36f), 6, 0.02f, Swatch.PlasterWhite, Swatch.MetalDark);
+                for (int side = -1; side <= 1; side += 2) f.Louvres(new Vector3(side * 0.552f, 0.48f, 0f), PoiShapes.Yaw(side * 90f), new Vector2(0.6f, 0.4f), 6, 0.02f, Swatch.PlasterWhite, Swatch.MetalDark);
+                f.Pipe(0.026f, 5, Swatch.ClothBlack, false, stackalloc Vector3[] { new Vector3(0.44f, 0.26f, -0.38f), new Vector3(0.46f, 0.18f, -0.52f), new Vector3(0.46f, -0.05f, -0.54f) });
+            }
+        }
+
+        static void RoofMast(ItemFrame f)
+        {
+            using (f.Piece(Swatch.MetalLight))
+            {
+                f.Block(new Vector3(0f, 0.05f, 0f), new Vector3(0.42f, 0.1f, 0.42f), 0.014f, Swatch.ConcreteDark);
+                f.Lathe(Vector3.zero, 7, stackalloc Spin[] { new Spin(0.09f, 0.1f, Swatch.MetalDark), new Spin(0.07f, 0.18f, Swatch.MetalPlateDark), new Spin(0.04f, 0.2f, Swatch.MetalPlate), new Spin(0.036f, 1.86f, Swatch.MetalPlate), new Spin(0.05f, 1.88f, Swatch.MetalDark), new Spin(0.05f, 1.96f, Swatch.MetalDark), new Spin(0.026f, 1.98f, Swatch.MetalPlate), new Spin(0.022f, 3.4f, Swatch.MetalPlate), new Spin(0f, 3.42f, Swatch.ClothRed) });
+                f.Pipe(0.022f, 5, Swatch.MetalPlate, true, stackalloc Vector3[] { new Vector3(0f, 2.36f, -0.52f), new Vector3(0f, 2.42f, 0.78f) });
+                for (int k = 0; k < 7; k++)
+                {
+                    float z = -0.46f + k * 0.2f;
+                    float half = 0.52f - k * 0.05f;
+                    f.Pipe(0.011f, 4, Swatch.MetalLight, true, stackalloc Vector3[] { new Vector3(-half, 2.37f + k * 0.009f, z), new Vector3(half, 2.37f + k * 0.009f, z) });
+                }
+                f.Staves(new Vector3(0.05f, 1.6f, 0.08f), Quaternion.Euler(52f, 30f, 0f), 12, Swatch.White, Swatch.PlasterWhite, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.MetalPlateDark), new Spin(0.2f, 0.05f, Swatch.MetalPlate), new Spin(0.32f, 0.13f, Swatch.MetalPlate), new Spin(0.33f, 0.15f, Swatch.White), new Spin(0.3f, 0.145f, Swatch.White), new Spin(0.18f, 0.07f, Swatch.White), new Spin(0f, 0.04f, Swatch.White) });
+                f.Pipe(0.01f, 4, Swatch.MetalDark, true, stackalloc Vector3[] { new Vector3(0.05f, 1.62f, 0.1f), new Vector3(0.2f, 1.86f, 0.36f) });
+                for (int i = 0; i < 3; i++) f.Pipe(0.006f, 3, Swatch.MetalPlate, false, stackalloc Vector3[] { new Vector3(0f, 1.9f, 0f), PoiShapes.Yaw(i * 120f + 40f) * new Vector3(0f, 0f, 0.7f) });
+            }
+        }
+
+        static void RoofTable(ItemFrame f, Swatch cloth)
+        {
+            f.Lathe(Vector3.zero, 10, stackalloc Spin[] { new Spin(0.32f, 0f, Swatch.MetalDark), new Spin(0.32f, 0.05f, Swatch.MetalPlateDark), new Spin(0.08f, 0.1f, Swatch.MetalDark), new Spin(0.045f, 0.14f, Swatch.WoodLight), new Spin(0.036f, 2.62f, Swatch.WoodLight), new Spin(0.05f, 2.64f, Swatch.Brass), new Spin(0f, 2.74f, Swatch.Gold) });
+            using (f.Piece(Swatch.WoodLight))
+            {
+                f.Lathe(new Vector3(0f, 0.7f, 0f), 14, stackalloc Spin[] { new Spin(0.05f, 0f, Swatch.WoodDark), new Spin(0.58f, 0f, Swatch.WoodDark), new Spin(0.61f, 0.02f, Swatch.WoodLight), new Spin(0.6f, 0.055f, Swatch.WoodLight), new Spin(0.05f, 0.06f, Swatch.PlankLight) });
+                for (int i = 0; i < 4; i++) f.Leg(PoiShapes.Yaw(i * 90f) * new Vector3(0f, 0.4f, 0.04f), PoiShapes.Yaw(i * 90f) * new Vector3(0f, 0.69f, 0.42f), 0.04f, 0.04f, Swatch.WoodDark);
+                f.Mug(new Vector3(0.3f, 0.76f, 0.16f), 0.036f, 0.09f, Swatch.ClothYellow, 40f);
+                f.Bottle(new Vector3(-0.2f, 0.76f, -0.24f), 0.035f, 0.26f, Swatch.PaintGreen, Swatch.Paper, Swatch.Gold);
+            }
+            f.Canopy(new Vector3(0f, 2.1f, 0f), 8, 1.5f, 0.06f, 0.5f, 0.2f, 3, cloth, Swatch.White, Swatch.WoodDark);
+            for (int k = 0; k < 8; k++)
+            {
+                float angle = (k + 0.5f) * Mathf.PI * 0.25f;
+                float next = (k + 1.5f) * Mathf.PI * 0.25f;
+                Vector3 a = new Vector3(Mathf.Sin(angle) * 1.5f, 2.13f, Mathf.Cos(angle) * 1.5f);
+                Vector3 c = new Vector3(Mathf.Sin(next) * 1.5f, 2.13f, Mathf.Cos(next) * 1.5f);
+                Quaternion turn = Quaternion.LookRotation(new Vector3(a.x + c.x, 0f, a.z + c.z).normalized);
+                float half = (c - a).magnitude * 0.5f;
+                f.Shape((a + c) * 0.5f, turn, 0.016f, 0f, k % 2 == 0 ? cloth : Swatch.White, stackalloc Vector2[] { new Vector2(-half, 0f), new Vector2(-half, -0.09f), new Vector2(-half * 0.5f, -0.17f), new Vector2(0f, -0.09f), new Vector2(half * 0.5f, -0.17f), new Vector2(half, -0.09f), new Vector2(half, 0f) });
+            }
         }
 
         static void RegisterDoors(PoiBuild b, List<BuildingPlan> plans, float roofY, float stairEnd)
