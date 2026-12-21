@@ -17,6 +17,12 @@ namespace Ilhado
         public float roamerMaxDistance = 75f;
         public float roamerHealthMultiplier = 1.25f;
 
+        struct Guest
+        {
+            public Enemy enemy;
+            public float until;
+        }
+
         readonly List<Enemy> enemies = new List<Enemy>(128);
         readonly HashSet<Enemy> registered = new HashSet<Enemy>();
         readonly Dictionary<long, List<Enemy>> cells = new Dictionary<long, List<Enemy>>(512);
@@ -26,7 +32,9 @@ namespace Ilhado
         readonly List<Enemy> roamers = new List<Enemy>(32);
         readonly List<PlayerAgent> preyBuffer = new List<PlayerAgent>(8);
         readonly Dictionary<string, GameObject> prefabs = new Dictionary<string, GameObject>();
+        readonly List<Guest> guests = new List<Guest>(16);
         GameDatabase prefabSource;
+        string lastRoamerId;
         int cellFrame = -1;
         float inverseCell = 0.25f;
         float roamerTimer;
@@ -59,6 +67,8 @@ namespace Ilhado
         void OnSessionEnded()
         {
             roamers.Clear();
+            guests.Clear();
+            lastRoamerId = null;
             killBuffer.Clear();
             roamerTimer = 0f;
             wasNight = false;
@@ -67,7 +77,57 @@ namespace Ilhado
         void Update()
         {
             EnsureCells();
-            if (Game.isServer) TickRoamers(Time.deltaTime);
+            if (!Game.isServer) return;
+            TickRoamers(Time.deltaTime);
+            TickGuests();
+        }
+
+        public Enemy ServerSpawnGuest(string enemyId, Vector3 position, PlayerAgent prey, float seconds)
+        {
+            Enemy enemy = ServerSpawn(enemyId, position, 1f);
+            if (enemy == null) return null;
+            if (prey != null) enemy.ServerMakeRoamer(prey);
+            guests.Add(new Guest { enemy = enemy, until = Time.time + seconds });
+            return enemy;
+        }
+
+        public int ServerSpawnPack(string enemyId, PlayerAgent prey, Vector3 origin, float distance, int count)
+        {
+            if (!Game.isServer || prey == null) return 0;
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.isGenerated) return 0;
+            Vector3 away = origin - prey.transform.position;
+            float bearing = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                Vector3 spot = origin + Quaternion.Euler(0f, bearing + Random.Range(-20f, 20f) * (attempt + 1) * 0.5f, 0f) * Vector3.forward * distance;
+                if (!terrain.IsLand(spot.x, spot.z) || terrain.IsCaveFootprint(spot.x, spot.z) || NearAnyPlayer(spot, distance * 0.7f)) continue;
+                if (Game.pois != null && Game.pois.IsSafeZone(spot)) continue;
+                int spawned = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    Vector2 offset = Random.insideUnitCircle * 2.5f;
+                    if (ServerSpawnGuest(enemyId, spot + new Vector3(offset.x, 0f, offset.y), prey, 75f) != null) spawned++;
+                }
+                return spawned;
+            }
+            return 0;
+        }
+
+        void TickGuests()
+        {
+            for (int i = guests.Count - 1; i >= 0; i--)
+            {
+                Enemy enemy = guests[i].enemy;
+                if (enemy == null || !enemy.IsSpawned || !enemy.isAlive || enemy.isDismissed)
+                {
+                    guests.RemoveAt(i);
+                    continue;
+                }
+                if (Time.time < guests[i].until || enemy.target != null) continue;
+                enemy.ServerDismiss();
+                guests.RemoveAt(i);
+            }
         }
 
         public void Register(Enemy enemy)
@@ -243,8 +303,19 @@ namespace Ilhado
             if (room <= 0) return;
             PlayerAgent prey = PickPrey();
             if (prey == null || !FindRoamerSpot(prey.transform.position, out Vector3 spot)) return;
-            string enemyId = map.roamerEnemies[Random.Range(0, map.roamerEnemies.Length)];
-            int size = Mathf.Min(room, Random.Range(roamerGroupMin, roamerGroupMax + 1));
+            int day = Game.world != null ? Mathf.Max(1, Game.world.day.Value) : 1;
+            NightSpawn pick = NightRoster.Pick(map, day, lastRoamerId, roamers);
+            string enemyId = pick != null ? pick.enemyId : map.roamerEnemies[Random.Range(0, map.roamerEnemies.Length)];
+            int size = Mathf.Min(room, pick != null ? NightRoster.GroupSize(pick, day, roamers) : Random.Range(roamerGroupMin, roamerGroupMax + 1));
+            lastRoamerId = enemyId;
+            SpawnRoamers(enemyId, size, spot, prey);
+            if (day < NightRoster.mixedFromDay || room <= size || Random.value > NightRoster.mixedChance) return;
+            NightSpawn extra = NightRoster.Pick(map, day, enemyId, roamers);
+            if (extra != null) SpawnRoamers(extra.enemyId, Mathf.Min(room - size, Mathf.Max(1, extra.groupMin / 2)), spot, prey);
+        }
+
+        void SpawnRoamers(string enemyId, int size, Vector3 spot, PlayerAgent prey)
+        {
             for (int i = 0; i < size; i++)
             {
                 Vector2 offset = Random.insideUnitCircle * 3.5f;

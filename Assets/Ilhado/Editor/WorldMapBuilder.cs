@@ -47,6 +47,17 @@ namespace Ilhado.EditorTools
             map.campEnemies = new[] { "gosma", "pulga", "brutamonte" };
             map.militaryEnemies = new[] { "pirata" };
             map.roamerEnemies = new[] { "gosma", "pulga" };
+            map.campGuests = new[] { "sapo_cuspidor", "coco_bomba", "caranguejo_escudeiro" };
+            map.nightEnemies = new[]
+            {
+                new NightSpawn("gosma", 1, 1f, 2, 4, 10),
+                new NightSpawn("pulga", 1, 1f, 2, 4, 10),
+                new NightSpawn("sapo_cuspidor", 1, 0.8f, 1, 2, 4),
+                new NightSpawn("coco_bomba", 2, 1f, 2, 3, 6),
+                new NightSpawn("morcegao", 3, 1f, 2, 3, 6),
+                new NightSpawn("caranguejo_escudeiro", 4, 0.9f, 1, 2, 4),
+                new NightSpawn("brutamonte", 6, 0.6f, 1, 1, 2)
+            };
             map.bosses = new[] { "rei_gosma", "caranguejo_colossal", "arvore_ancia" };
             map.shopId = "shop_ilha";
             map.colors = IlhaColors();
@@ -84,6 +95,17 @@ namespace Ilhado.EditorTools
             map.campEnemies = new[] { "lobo", "yeti_jovem", "gosma_gelo" };
             map.militaryEnemies = new[] { "cacador" };
             map.roamerEnemies = new[] { "lobo", "gosma_gelo" };
+            map.campGuests = new[] { "duende_corneteiro", "aranha_gelo", "boneco_neve" };
+            map.nightEnemies = new[]
+            {
+                new NightSpawn("lobo", 1, 1f, 2, 4, 10),
+                new NightSpawn("gosma_gelo", 1, 1f, 2, 4, 10),
+                new NightSpawn("boneco_neve", 1, 0.8f, 1, 2, 4),
+                new NightSpawn("aranha_gelo", 2, 1f, 2, 3, 6),
+                new NightSpawn("assombracao", 3, 1f, 1, 3, 5),
+                new NightSpawn("duende_corneteiro", 4, 0.9f, 1, 1, 2),
+                new NightSpawn("yeti_jovem", 6, 0.6f, 1, 1, 2)
+            };
             map.bosses = new[] { "yeti_tita", "lobo_alfa", "golem_gelo" };
             map.shopId = "shop_tundra";
             map.colors = TundraColors();
@@ -119,6 +141,17 @@ namespace Ilhado.EditorTools
             map.campEnemies = new[] { "escorpiao", "lagarto", "mumia" };
             map.militaryEnemies = new[] { "bandido" };
             map.roamerEnemies = new[] { "escorpiao", "lagarto" };
+            map.campGuests = new[] { "formiga_leao", "feneco_ladrao", "jarro_maldito" };
+            map.nightEnemies = new[]
+            {
+                new NightSpawn("escorpiao", 1, 1f, 2, 3, 9),
+                new NightSpawn("lagarto", 1, 1f, 2, 4, 10),
+                new NightSpawn("escaravelho", 1, 0.9f, 4, 6, 12),
+                new NightSpawn("feneco_ladrao", 2, 0.8f, 1, 2, 3),
+                new NightSpawn("jarro_maldito", 3, 0.9f, 1, 2, 4),
+                new NightSpawn("formiga_leao", 4, 0.9f, 1, 2, 4),
+                new NightSpawn("mumia", 6, 0.6f, 1, 1, 2)
+            };
             map.bosses = new[] { "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich" };
             map.shopId = "shop_deserto";
             map.colors = DesertColors();

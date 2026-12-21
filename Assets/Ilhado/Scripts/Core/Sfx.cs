@@ -135,7 +135,16 @@ namespace Ilhado
         PlasmaBlast,
         PlasmaHit,
         PlasmaHum,
-        PlasmaVent
+        PlasmaVent,
+        BombHiss,
+        BatScreech,
+        FrogCroak,
+        WarHorn,
+        GhostWail,
+        BugChitter,
+        JarBreak,
+        FoxYelp,
+        NightOmen
     }
 
     public static class Sfx

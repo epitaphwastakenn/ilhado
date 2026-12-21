@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Ilhado.EditorTools
 {
     [NoAutoStaticsCleanup]
-    public static class EnemyBuilder
+    public static partial class EnemyBuilder
     {
         const string meshFolder = AssetPaths.meshes + "/Enemies";
         const string npcMeshFolder = AssetPaths.meshes + "/Npc";
@@ -33,6 +33,7 @@ namespace Ilhado.EditorTools
         public static void Run()
         {
             joints.Clear();
+            limbs.Clear();
             lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             eyeMaterial = BuildKit.Load<Material>(AssetPaths.eyeMaterial);
@@ -59,6 +60,7 @@ namespace Ilhado.EditorTools
             BuildLagarto();
             BuildMumia();
             BuildBandido();
+            BuildNightCreatures();
             BuildTrader();
             BuildShops();
             AssetDatabase.SaveAssets();
@@ -1061,12 +1063,12 @@ namespace Ilhado.EditorTools
             return enemy;
         }
 
-        static readonly List<(MeshKit mesh, Vector3 pivot, int phase, bool arm)> joints = new();
+        static readonly List<(MeshKit mesh, Vector3 pivot, int phase, bool arm, float sweep)> joints = new();
 
         static MeshKit Joint(Vector3 pivot, int phase, bool arm)
         {
             var mesh = new MeshKit { matrix = Matrix4x4.Translate(-pivot) };
-            joints.Add((mesh, pivot, phase, arm));
+            joints.Add((mesh, pivot, phase, arm, 0f));
             return mesh;
         }
 
@@ -1093,9 +1095,10 @@ namespace Ilhado.EditorTools
                 var bone = BuildKit.NewObject("Joint" + i, visual.transform, Layers.enemy);
                 bone.transform.localPosition = limb.pivot;
                 BuildKit.AddMesh(bone, SaveMesh(limb.mesh, mesh.name + "_Joint" + i), lit);
-                animator.joints[i] = new EnemyAnimator.Joint { bone = bone.transform, pivot = limb.pivot, phase = limb.phase, arm = limb.arm };
+                animator.joints[i] = new EnemyAnimator.Joint { bone = bone.transform, pivot = limb.pivot, phase = limb.phase, arm = limb.arm, sweep = limb.sweep };
             }
             joints.Clear();
+            AddLimbs(animator, visual.transform, mesh.name);
             animator.visual = visual.transform;
             animator.renderers = visual.GetComponentsInChildren<Renderer>(true);
         }

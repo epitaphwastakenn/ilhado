@@ -19,6 +19,13 @@ namespace Ilhado
         public Vector3 activeArena;
         public bool hasArena;
         public List<BossChestSave> chests = new List<BossChestSave>();
+        public int drawFormat;
+        public int bagRound;
+        public List<string> bag = new List<string>();
+        public string lastBossId;
+        public string nextBossId;
+        public int announcedDay;
+        public int omen;
     }
 
     [Serializable]
@@ -43,7 +50,7 @@ namespace Ilhado
     {
         public GameObject[] bossPrefabs = new GameObject[0];
         public GameObject chestPrefab;
-        public float announceLead = 45f;
+        public float announceHour = 17f;
         public float lateSpawnDelay = 12f;
         public float relicCheckInterval = 0.5f;
         public float relicRevealInterval = 120f;
@@ -59,6 +66,7 @@ namespace Ilhado
 
         [NonSerialized] public NetworkVariable<NetworkObjectReference> activeBossRef = new NetworkVariable<NetworkObjectReference>(new NetworkObjectReference((NetworkObject)null));
         public NetworkVariable<int> cycle = new NetworkVariable<int>(0);
+        public NetworkVariable<int> omen = new NetworkVariable<int>(0);
 
         readonly List<Vector3> carrierPositions = new List<Vector3>();
         readonly List<string> carrierNames = new List<string>();
@@ -70,6 +78,11 @@ namespace Ilhado
         readonly List<ushort> pool = new List<ushort>(32);
         readonly List<BossChestSave> pendingChests = new List<BossChestSave>();
 
+        readonly List<string> bag = new List<string>(8);
+        int bagRound;
+        bool bagReady;
+        string lastBossId;
+        string nextBossId;
         int lastBossDay;
         int announcedDay = -1;
         double scheduledSpawn = -1;
@@ -107,6 +120,8 @@ namespace Ilhado
         {
             Game.bosses = this;
             carrierTimer = 0f;
+            omen.OnValueChanged += OnOmenChanged;
+            if (omen.Value != 0) OnOmenChanged(0, omen.Value);
             if (!IsServer) return;
             DebugCheats.bossSpawnHandler = SpawnBossFor;
             restoreChecked = false;
@@ -120,6 +135,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             if (Game.bosses == this) Game.bosses = null;
+            omen.OnValueChanged -= OnOmenChanged;
             if (subscribedSave && Game.save != null) Game.save.capturing -= OnCapturing;
             subscribedSave = false;
             if (DebugCheats.bossSpawnHandler == (Action<PlayerAgent>)SpawnBossFor) DebugCheats.bossSpawnHandler = null;
@@ -165,7 +181,9 @@ namespace Ilhado
             WorldSave current = save != null ? save.current : null;
             if (current == null) return;
             RestoreState(current.bossState);
-            if (current.bossCycle > cycle.Value) cycle.Value = current.bossCycle;
+            if (current.bossCycle <= cycle.Value) return;
+            cycle.Value = current.bossCycle;
+            if (string.IsNullOrEmpty(nextBossId) && string.IsNullOrEmpty(lastBossId)) bagReady = false;
         }
 
         void TickSchedule(WorldState world)
@@ -176,15 +194,17 @@ namespace Ilhado
             if (!bossDay || lastBossDay >= day)
             {
                 scheduledSpawn = -1;
+                if (omen.Value != 0) omen.Value = 0;
                 return;
             }
             double now = Now();
+            bool occupied = activeBoss != null;
             if (!world.isNight)
             {
-                if (announcedDay != day && world.timeUntilPhaseChange <= announceLead) Announce(day);
+                if (announcedDay != day && !occupied && world.hours >= announceHour) Announce(day);
                 return;
             }
-            if (announcedDay != day)
+            if (announcedDay != day && !occupied)
             {
                 Announce(day);
                 scheduledSpawn = now + lateSpawnDelay;
@@ -205,10 +225,45 @@ namespace Ilhado
         void Announce(int day)
         {
             announcedDay = day;
-            const string text = "O chão treme... algo enorme desperta na Arena!";
-            if (Game.chat != null) Game.chat.ServerAnnounce(text);
-            WarningRpc(ArenaPosition());
+            int code = BossOmens.Encode(PrepareNext(), Random.Range(0, BossOmens.lineCount));
+            string line = BossOmens.TextOf(code);
+            omen.Value = code;
+            if (line != null && Game.chat != null) Game.chat.ServerAnnounce("“" + line + "”");
         }
+
+        void OnOmenChanged(int previous, int current)
+        {
+            string line = BossOmens.TextOf(current);
+            if (line == null) return;
+            GameEvents.RaiseNightOmen(line);
+            PlayerAgent local = Game.localPlayer;
+            if (local != null && local.cameraRig != null) local.cameraRig.AddShake(0.18f);
+        }
+
+        public string PrepareNext()
+        {
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            string[] bosses = map != null ? map.bosses : null;
+            if (!string.IsNullOrEmpty(nextBossId) && Known(bosses, nextBossId)) return nextBossId;
+            if (bosses == null || bosses.Length == 0) return null;
+            int seed = WorldNoise.Combine(Game.world.seed.Value, WorldNoise.StableHash(map.id));
+            if (!bagReady)
+            {
+                bagReady = true;
+                BossBag.Resume(bag, bosses, seed, cycle.Value, out bagRound, out lastBossId);
+            }
+            bag.RemoveAll(id => !Known(bosses, id));
+            if (bag.Count == 0)
+            {
+                bagRound++;
+                BossBag.Fill(bag, bosses, seed, bagRound, lastBossId);
+            }
+            nextBossId = bag[0];
+            bag.RemoveAt(0);
+            return nextBossId;
+        }
+
+        static bool Known(string[] bosses, string bossId) => bosses != null && Array.IndexOf(bosses, bossId) >= 0;
 
         public void SpawnBossNow()
         {
@@ -263,7 +318,8 @@ namespace Ilhado
         BossBase SpawnNext(Vector3 position, bool announce)
         {
             int index = cycle.Value;
-            GameObject prefab = PrefabFor(NextBossId(index));
+            string bossId = PrepareNext();
+            GameObject prefab = PrefabFor(bossId);
             if (prefab == null) return null;
             int alive = AlivePlayers();
             float healthMultiplier = (1f + healthPerCycle * index) * (1f + healthPerPlayer * Mathf.Max(0, alive - 1));
@@ -271,6 +327,9 @@ namespace Ilhado
             BossBase boss = Spawn(prefab, position, position, healthMultiplier, damageMultiplier, 1f);
             if (boss == null) return null;
             cycle.Value = index + 1;
+            lastBossId = bossId;
+            nextBossId = null;
+            omen.Value = 0;
             if (announce) AnnounceArrival(boss);
             return boss;
         }
@@ -364,18 +423,6 @@ namespace Ilhado
             if (nearest == null) return Random.Range(0f, 360f);
             Vector3 direction = nearest.transform.position - position;
             return Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-        }
-
-        string NextBossId(int index)
-        {
-            WorldState world = Game.world;
-            MapDefinition map = world != null ? world.map : null;
-            if (map != null && map.bosses != null && map.bosses.Length > 0)
-            {
-                int slot = ((index % map.bosses.Length) + map.bosses.Length) % map.bosses.Length;
-                return map.bosses[slot];
-            }
-            return null;
         }
 
         GameObject PrefabFor(string bossId)
@@ -597,7 +644,8 @@ namespace Ilhado
 
         public string CaptureState()
         {
-            var state = new BossDirectorSave { cycle = cycle.Value, lastBossDay = lastBossDay };
+            var state = new BossDirectorSave { cycle = cycle.Value, lastBossDay = lastBossDay, drawFormat = bagReady ? 1 : 0, bagRound = bagRound, lastBossId = lastBossId, nextBossId = nextBossId, announcedDay = Mathf.Max(0, announcedDay), omen = omen.Value };
+            state.bag.AddRange(bag);
             BossBase boss = activeBoss;
             if (boss != null)
             {
@@ -642,7 +690,14 @@ namespace Ilhado
             if (state == null) return;
             cycle.Value = Mathf.Max(0, state.cycle);
             lastBossDay = Mathf.Max(0, state.lastBossDay);
-            announcedDay = lastBossDay;
+            announcedDay = Mathf.Max(lastBossDay, state.announcedDay);
+            bag.Clear();
+            bagReady = state.drawFormat > 0;
+            bagRound = Mathf.Max(0, state.bagRound);
+            lastBossId = state.lastBossId;
+            nextBossId = state.nextBossId;
+            if (bagReady && state.bag != null) bag.AddRange(state.bag);
+            omen.Value = Mathf.Max(0, state.omen);
             pendingChests.Clear();
             if (state.chests != null)
             {
@@ -662,15 +717,6 @@ namespace Ilhado
         {
             NetworkManager manager = NetworkManager;
             return manager != null && manager.IsListening ? manager.ServerTime.Time : Time.timeAsDouble;
-        }
-
-        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-        void WarningRpc(Vector3 arena)
-        {
-            GameEvents.Notify("O chão treme... algo enorme desperta na Arena!", UiTheme.bad);
-            Sfx.Play(SfxId.BossWarning, 0.9f, 1f);
-            PlayerAgent local = Game.localPlayer;
-            if (local != null && local.cameraRig != null) local.cameraRig.AddShake(0.35f);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

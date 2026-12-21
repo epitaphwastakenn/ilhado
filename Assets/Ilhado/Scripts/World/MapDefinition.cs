@@ -123,6 +123,8 @@ namespace Ilhado
         public string[] campEnemies = new string[0];
         public string[] militaryEnemies = new string[0];
         public string[] roamerEnemies = new string[0];
+        public string[] campGuests = new string[0];
+        public NightSpawn[] nightEnemies = new NightSpawn[0];
         public string[] bosses = new string[0];
         public string shopId;
         public DayNightColors colors = new DayNightColors();

@@ -54,7 +54,7 @@ namespace Ilhado
 
     [NoAutoStaticsCleanup]
     [RequireComponent(typeof(CharacterController))]
-    public class Enemy : NetworkBehaviour, IDamageable
+    public partial class Enemy : NetworkBehaviour, IDamageable
     {
         const float gravity = -24f;
         const float knockbackDecay = 9f;
@@ -237,6 +237,7 @@ namespace Ilhado
         {
             controller = GetComponent<CharacterController>();
             animator = GetComponent<EnemyAnimator>();
+            behaviour = GetComponent<EnemyBehaviour>();
             yaw = transform.eulerAngles.y;
         }
 
@@ -257,6 +258,7 @@ namespace Ilhado
                 progressAnchor = transform.position;
                 EnemyGun current = gun;
                 weaponItem = current != null && current.item != null && Game.items != null ? Game.items.IndexOf(current.item) : (ushort)0;
+                if (behaviour != null) behaviour.ServerBegin();
             }
             if (animator != null) animator.OnSpawned();
         }
@@ -355,6 +357,11 @@ namespace Ilhado
             if (amount <= 0f) return;
             sleeping = false;
             if (info.fromPlayer) Provoke(info.attackerClientId);
+            if (behaviour != null && info.source != DamageSource.Debug)
+            {
+                amount = behaviour.ServerFilterDamage(info, amount);
+                if (amount <= 0f || !isAlive) return;
+            }
             ApplyKnockback(info);
             if (amount >= healthMax.Value * 0.3f || info.source == DamageSource.Explosion) Stagger();
             float remaining = health.Value - amount;
@@ -366,6 +373,7 @@ namespace Ilhado
             }
             health.Value = remaining;
             if (info.source == DamageSource.Poison || info.source == DamageSource.Fire) return;
+            if (behaviour != null && behaviour.TakeQuiet()) return;
             pendingHit = true;
             pendingMelee = info.source == DamageSource.Melee;
             pendingPoint = info.point;
@@ -442,8 +450,11 @@ namespace Ilhado
                 if (attackHold > 0f) attackHold -= dt;
                 Vector3 position = transform.position;
                 faceDirection = Vector3.zero;
-                Vector3 desired;
-                if (bashTarget != null) desired = Bash(dt, position);
+                Vector3 desired = Vector3.zero;
+                bool special = behaviour != null && behaviour.ServerSteer(dt, position, out desired);
+                if (!isAlive) return;
+                if (special) DropBash();
+                else if (bashTarget != null) desired = Bash(dt, position);
                 else if (target != null) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
                 else desired = Wander(dt, position);
                 if (desired.sqrMagnitude > 0.0001f) desired = AvoidWalls(position, desired, dt);
@@ -451,7 +462,7 @@ namespace Ilhado
                 desired = AvoidObstacles(position, desired);
                 Locomote(position, desired, dt);
                 Turn(dt);
-                TrackProgress(dt, desired);
+                if (!special) TrackProgress(dt, desired);
                 Recover(dt);
                 UpdateAnimState();
             }
@@ -639,6 +650,7 @@ namespace Ilhado
         {
             PlayerVitals vitals = victim.vitals;
             if (vitals == null || !vitals.isAlive) return;
+            if (behaviour != null) behaviour.ServerStruck(victim, direction);
             byte effect = 0;
             if (poisonDps > 0f && poisonSeconds > 0f)
             {
@@ -1081,6 +1093,7 @@ namespace Ilhado
 
         void Locomote(Vector3 position, Vector3 desired, float dt)
         {
+            if (behaviour != null && behaviour.ServerMove(dt, position, desired)) return;
             if (controller == null || !controller.enabled) return;
             float speedScale = SpeedMultiplier() * WaterFactor(position);
             planarVelocity = Vector3.MoveTowards(planarVelocity, Flat(desired) * speedScale, acceleration * dt);
@@ -1240,6 +1253,7 @@ namespace Ilhado
                 moving = moving ? speed > 0.09f : speed > 0.5f;
                 next = moving ? EnemyAnim.Move : EnemyAnim.Idle;
             }
+            if (behaviour != null) next = behaviour.ServerPose(next);
             byte value = (byte)next;
             if (animState.Value != value) animState.Value = value;
         }
@@ -1328,6 +1342,7 @@ namespace Ilhado
             pendingCritical = false;
             if (controller != null) controller.enabled = false;
             DropLoot(ResolveKiller(info));
+            if (behaviour != null) behaviour.ServerDied(info);
             DiedFxRpc(center, info.direction);
             if (camp != null) camp.Forget(this);
         }

@@ -27,8 +27,21 @@ namespace Ilhado
             public Vector3 pivot;
             public int phase;
             public bool arm;
+            public float sweep;
         }
+
+        [System.Serializable]
+        public struct Part
+        {
+            public string name;
+            public Transform bone;
+            public Vector3 pivot;
+        }
+
         public Joint[] joints = new Joint[0];
+        public Part[] parts = new Part[0];
+        public float windupLean = -14f;
+        public float strikeLean = 24f;
         float gaitWeight;
         public Transform visual;
         public Renderer[] renderers = new Renderer[0];
@@ -59,7 +72,16 @@ namespace Ilhado
         public SfxId aggroSound = SfxId.EnemyGrowl;
         public SfxId deathSound = SfxId.Kill;
 
+        public Vector3 poseOffset { get; set; }
+        public Quaternion poseTilt { get; set; } = Quaternion.identity;
+        public Vector3 poseScale { get; set; } = Vector3.one;
+        public bool frozen { get; set; }
+        public bool hidden { get; set; }
+        public bool muted { get; set; }
+        public Vector3 planarVelocity => Flat(velocity);
+
         Enemy enemy;
+        EnemyBehaviour behaviour;
         Vector3 basePosition;
         Quaternion baseRotation = Quaternion.identity;
         Vector3 baseScale = Vector3.one;
@@ -80,6 +102,8 @@ namespace Ilhado
         bool dead;
         float deathAge;
         float deathSide = 1f;
+        float fallSpeed;
+        float fallen;
         byte lastState;
         float flashTimer;
         bool flashing;
@@ -103,6 +127,7 @@ namespace Ilhado
         void Awake()
         {
             enemy = GetComponent<Enemy>();
+            behaviour = GetComponent<EnemyBehaviour>();
             if (visual == null) visual = transform.Find("Visual");
             if (visual != null)
             {
@@ -133,6 +158,8 @@ namespace Ilhado
             gaitPhase = Random.value;
             gaitStep = Mathf.FloorToInt(gaitPhase);
             farTimer = 0f;
+            fallSpeed = 0f;
+            fallen = 0f;
             DressUp();
             lastState = enemy != null ? enemy.animState.Value : (byte)0;
             if (lastState == (byte)EnemyAnim.Dead) BeginDeath();
@@ -193,6 +220,8 @@ namespace Ilhado
             if (dead)
             {
                 AnimateDeath(dt);
+                if (behaviour != null) behaviour.TickLook(dt);
+                if (hidden) visual.localScale = Vector3.zero;
                 return;
             }
             if (hurtTimer > 0f) hurtTimer -= dt;
@@ -200,6 +229,7 @@ namespace Ilhado
             strikePulse = Mathf.MoveTowards(strikePulse, 0f, dt * 4f);
             landPulse = Mathf.MoveTowards(landPulse, 0f, dt * 3f);
             if (IsFar(dt)) return;
+            if (behaviour != null) behaviour.TickLook(dt);
             if (model != null) AnimateHumanoid(dt);
             else AnimateCreature(dt);
             ShowStatuses(dt);
@@ -279,8 +309,35 @@ namespace Ilhado
             visual.localScale = baseScale * SpawnPop();
         }
 
+        public Transform FindPart(string partName)
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].name == partName) return parts[i].bone;
+            }
+            return null;
+        }
+
+        public Vector3 PivotOf(string partName)
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].name == partName) return parts[i].pivot;
+            }
+            return Vector3.zero;
+        }
+
+        public void Pulse(float amount) => strikePulse = Mathf.Max(strikePulse, amount);
+
         void AnimateCreature(float dt)
         {
+            if (frozen)
+            {
+                lift = 0f;
+                gaitWeight = 0f;
+                Pose(0f, 0f, 0f, 0f, 0f);
+                return;
+            }
             float speed = Flat(velocity).magnitude;
             float speed01 = Mathf.Clamp01(speed / Mathf.Max(0.1f, enemy.moveSpeed));
             bool moving = speed > 0.3f && !windingUp;
@@ -383,20 +440,28 @@ namespace Ilhado
             {
                 float charge = Mathf.Clamp01((animTime - windupStart) / Mathf.Max(0.05f, enemy.attackWindup));
                 stretch = -squash * 1.6f * charge;
-                lean = -14f * charge;
+                lean = windupLean * charge;
                 twist += Mathf.Sin(animTime * 40f) * 2f * charge;
             }
             stretch += strikePulse * squash * 1.2f - landPulse * squash;
-            lean += strikePulse * 24f;
+            lean += strikePulse * strikeLean;
             gaitWeight = Mathf.MoveTowards(gaitWeight, moving ? Mathf.Sqrt(speed01) : 0, dt * 6);
             if (joints.Length > 0)
             {
                 // Alternate diagonal pairs. Only the recovering foot lifts, the planted foot counters body bob.
-                lift *= .35f;
+                if (style != MoveStyle.Hop) lift *= .35f;
                 float swing = Mathf.Cos(gaitPhase * Mathf.PI) * gaitWeight;
                 twist += swing * 4;
                 foreach (var joint in joints)
                 {
+                    if (joint.sweep > 0f)
+                    {
+                        float side = Mathf.Sign(joint.pivot.x);
+                        float raise = Mathf.Max(0f, wave * joint.phase) * gaitWeight;
+                        joint.bone.localRotation = Quaternion.Euler(0f, -side * swing * joint.phase * joint.sweep, side * raise * 24f);
+                        joint.bone.localPosition = joint.pivot + Vector3.down * lift;
+                        continue;
+                    }
                     float length = joint.pivot.y;
                     float reach = joint.arm ? 21 : style == MoveStyle.Skitter ? 19 : 30;
                     float angle = swing * joint.phase * reach;
@@ -411,12 +476,12 @@ namespace Ilhado
 
         void Pose(float offset, float stretch, float lean, float roll, float twist)
         {
-            float pop = SpawnPop();
+            float pop = hidden ? 0f : SpawnPop();
             float scaleY = (1f + stretch) * (1f - hitPunch * 0.14f);
             float scaleXZ = (1f - stretch * 0.5f) * (1f + hitPunch * 0.18f);
-            visual.localPosition = basePosition + Vector3.up * offset;
-            visual.localRotation = baseRotation * Quaternion.Euler(lean, twist, roll);
-            visual.localScale = new Vector3(baseScale.x * scaleXZ, baseScale.y * scaleY, baseScale.z * scaleXZ) * pop;
+            visual.localPosition = basePosition + poseOffset + Vector3.up * offset;
+            visual.localRotation = baseRotation * poseTilt * Quaternion.Euler(lean, twist, roll);
+            visual.localScale = Vector3.Scale(new Vector3(baseScale.x * scaleXZ, baseScale.y * scaleY, baseScale.z * scaleXZ), poseScale) * pop;
         }
 
         void Footfall()
@@ -453,6 +518,18 @@ namespace Ilhado
                 visual.localPosition = basePosition + Vector3.down * drop;
                 return;
             }
+            if (enemy.moveStyle == MoveStyle.Fly)
+            {
+                if (fallen <= 0f) fallen = 0.001f;
+                float gap = Mathf.Max(0f, transform.position.y + poseOffset.y - Floor(transform.position));
+                fallSpeed += 22f * dt;
+                fallen = Mathf.Min(gap + 0.001f, fallen + fallSpeed * dt);
+                bool down = fallen >= gap;
+                visual.localPosition = basePosition + poseOffset + Vector3.down * (fallen + drop);
+                if (!down) visual.localRotation = baseRotation * Quaternion.Euler(deathAge * 420f, 0f, 160f * deathSide * eased);
+                visual.localScale = Vector3.Scale(baseScale, poseScale);
+                return;
+            }
             if (enemy.moveStyle == MoveStyle.Hop)
             {
                 visual.localPosition = basePosition + Vector3.down * drop;
@@ -463,6 +540,12 @@ namespace Ilhado
             visual.localPosition = basePosition + Vector3.up * (enemy.radius * 0.25f * eased) + Vector3.down * drop;
             visual.localRotation = baseRotation * Quaternion.Euler(0f, 0f, 90f * deathSide * eased);
             visual.localScale = baseScale;
+        }
+
+        static float Floor(Vector3 position)
+        {
+            if (Physics.Raycast(position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 30f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return hit.point.y;
+            return position.y;
         }
 
         public void PlayHit(Vector3 point, Vector3 direction, bool critical, bool melee)
@@ -502,7 +585,7 @@ namespace Ilhado
 
         public void PlayAggro()
         {
-            if (dead || enemy == null) return;
+            if (dead || muted || enemy == null) return;
             voiceTimer = Mathf.Max(voiceTimer, voiceInterval);
             Sfx.PlayAt(aggroSound, enemy.center, 0.9f, voicePitch * Random.Range(0.95f, 1.08f));
             strikePulse = Mathf.Max(strikePulse, 0.35f);
@@ -538,7 +621,7 @@ namespace Ilhado
 
         void Voice(float dt)
         {
-            if (!idleVoice) return;
+            if (!idleVoice || muted) return;
             voiceTimer -= dt;
             if (voiceTimer > 0f) return;
             voiceTimer = voiceInterval * Random.Range(0.7f, 1.6f);
