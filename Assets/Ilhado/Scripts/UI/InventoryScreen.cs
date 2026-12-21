@@ -8,13 +8,18 @@ namespace Ilhado
 {
     public class InventoryScreen : UiScreen, IPointerMoveHandler
     {
-        const float leftWidth = 400f;
-        const float centerWidth = 540f;
-        const float rightWidth = 616f;
-        const float gap = 16f;
-        const float columnHeight = 880f;
+        const float rightWidth = 660f;
+        const float gap = 14f;
+        const float margin = 24f;
+        const float topSpace = ScreenTabs.height + 14f;
+        const float bottomSpace = 44f;
+        const float widest = 2200f;
+        const float designWidth = 1880f;
+        const float designHeight = 1080f;
         const float pendingTimeout = 0.85f;
-        const float pageTitleHeight = 30f;
+        const float pageTitleHeight = 34f;
+        const float pageGap = 12f;
+        const float scanInterval = 0.15f;
 
         readonly InventoryGridData[] pageData = new InventoryGridData[5];
         readonly GridView[] pageViews = new GridView[5];
@@ -22,12 +27,19 @@ namespace Ilhado
         readonly TextMeshProUGUI[] pageTitles = new TextMeshProUGUI[5];
         readonly TextMeshProUGUI[] pageInfos = new TextMeshProUGUI[5];
         readonly InventoryGridData containerData = new InventoryGridData();
+        readonly InventoryGridData groundData = new InventoryGridData();
+        readonly NearbyItems nearby = new NearbyItems();
         readonly ItemStack[] equipment = new ItemStack[13];
         readonly int[] bindings = new int[10];
         readonly List<InventoryEntry> takeBuffer = new List<InventoryEntry>();
 
         RectTransform host;
         RectTransform window;
+        RectTransform inventoryBody;
+        RectTransform craftingBody;
+        RectTransform rightColumn;
+        ScreenTabs tabs;
+        NearbyView nearbyView;
         Image background;
         TextMeshProUGUI footerHint;
         EquipmentView equipmentView;
@@ -38,15 +50,11 @@ namespace Ilhado
         DragController drag;
         ScrollRect pageScroll;
         RectTransform pageContent;
-        TextMeshProUGUI coinsLabel;
         TextMeshProUGUI missingLabel;
         TextMeshProUGUI feedbackLabel;
-        InventoryUi.TabButton containerTab;
-        InventoryUi.TabButton craftingTab;
+        RectTransform noticeBack;
         ContainerBase attached;
         object containerToken;
-        string shownContainerTitle;
-        bool showContainer;
         bool dirty = true;
         bool pending;
         bool batching;
@@ -61,11 +69,14 @@ namespace Ilhado
         InventoryRef heldRef;
         InventoryRef menuRef;
         ushort menuItem;
-        CraftingStationKind stationFilter;
-        float containerTabWidth = 160f;
-        ushort coinItem;
+        CraftingStation station;
+        ScreenTab tab;
+        float nextScan;
+        Vector2 fittedSize;
 
         public ContainerBase container => attached;
+        public ScreenTab selectedTab => tab;
+        public NearbyItems nearbyItems => nearby;
         public bool isDragging => drag != null && drag.isDragging;
         public Camera uiCamera => eventCamera;
         public GameObject groundTarget => background != null ? background.gameObject : null;
@@ -75,59 +86,111 @@ namespace Ilhado
         {
             host = InventoryUi.PrepareHost(this);
             for (int i = 0; i < pageData.Length; i++) pageData[i] = new InventoryGridData();
-            background = UiKit.Panel(host, "Fundo", UiTheme.overlay);
+            background = UiKit.Panel(host, "Fundo", new Color(0.03f, 0.036f, 0.045f, 0.9f));
             UiKit.Stretch(background.rectTransform);
             window = UiKit.CreateRect("Janela", host);
-            UiKit.Place(window, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), WindowSize());
-            RectTransform left = InventoryUi.Column(window, "Equipamento", 0f, leftWidth, columnHeight);
+            tabs = ScreenTabs.Create(window, root, ScreenTab.Inventory);
+            inventoryBody = UiKit.CreateRect("Inventario", window);
+            craftingBody = UiKit.CreateRect("Fabricacao", window);
+            RectTransform left = ColumnPanel(inventoryBody, "Personagem");
+            left.anchorMin = Vector2.zero;
+            left.anchorMax = new Vector2(0f, 1f);
+            left.pivot = new Vector2(0f, 0.5f);
+            left.anchoredPosition = Vector2.zero;
+            left.sizeDelta = new Vector2(EquipmentView.width, 0f);
             equipmentView = EquipmentView.Create(left, this);
-            BuildCenter(InventoryUi.Column(window, "Inventario", leftWidth + gap, centerWidth, columnHeight));
-            BuildRight(InventoryUi.Column(window, "Lateral", leftWidth + centerWidth + gap * 2f, rightWidth, columnHeight));
+            RectTransform center = ColumnPanel(inventoryBody, "Bolsos");
+            UiKit.Stretch(center, EquipmentView.width + gap, rightWidth + gap, 0f, 0f);
+            BuildCenter(center);
+            rightColumn = UiKit.CreateRect("Lateral", inventoryBody);
+            rightColumn.anchorMin = new Vector2(1f, 0f);
+            rightColumn.anchorMax = Vector2.one;
+            rightColumn.pivot = new Vector2(1f, 0.5f);
+            rightColumn.anchoredPosition = Vector2.zero;
+            rightColumn.sizeDelta = new Vector2(rightWidth, 0f);
+            containerView = ContainerView.Create(ColumnPanel(rightColumn, "Recipiente"), this, containerData);
+            nearbyView = NearbyView.Create(ColumnPanel(rightColumn, "PorPerto"), this, groundData);
+            containerView.gameObject.SetActive(false);
+            BuildCrafting();
             BuildFooter();
-            tooltip = ItemTooltip.Create(host);
-            contextMenu = ContextMenu.Create(host);
-            RectTransform dragLayer = UiKit.CreateRect("Arraste", host);
+            tooltip = ItemTooltip.Create(window);
+            contextMenu = ContextMenu.Create(window);
+            RectTransform dragLayer = UiKit.CreateRect("Arraste", window);
             UiKit.Stretch(dragLayer);
             drag = dragLayer.gameObject.AddComponent<DragController>();
             drag.Initialize(this, dragLayer);
             Subscribe();
         }
 
-        static Vector2 WindowSize() => new Vector2(leftWidth + centerWidth + rightWidth + gap * 2f, columnHeight);
+        static RectTransform ColumnPanel(Transform parent, string name)
+        {
+            Image panel = UiKit.Panel(parent, name, new Color(0.087f, 0.103f, 0.123f, 0.96f));
+            InventoryUi.Frame(panel.rectTransform, UiTheme.border);
+            return panel.rectTransform;
+        }
+
+        void BuildCrafting()
+        {
+            RectTransform column = ColumnPanel(craftingBody, "Receitas");
+            column.anchorMin = new Vector2(0.5f, 0f);
+            column.anchorMax = new Vector2(0.5f, 1f);
+            column.pivot = new Vector2(0.5f, 0.5f);
+            column.anchoredPosition = Vector2.zero;
+            column.sizeDelta = new Vector2(860f, 0f);
+            craftingPanel = CraftingPanel.Create(column, this);
+            craftingBody.gameObject.SetActive(false);
+        }
+
+        void ShowCrafting()
+        {
+            craftingPanel.SelectStation(station != null ? station.kind : CraftingStationKind.Hand);
+            craftingPanel.Refresh(InventoryBridge.LocalInventory());
+        }
+
+        void Fit()
+        {
+            Vector2 size = host.rect.size;
+            if (size.x <= 1f || size.y <= 1f || size == fittedSize) return;
+            fittedSize = size;
+            float scale = Mathf.Min(1f, size.x / designWidth, size.y / designHeight);
+            UiKit.Place(window, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size / scale);
+            window.localScale = new Vector3(scale, scale, 1f);
+            float side = Mathf.Max(margin, (size.x / scale - widest) * 0.5f);
+            UiKit.Stretch(inventoryBody, side, side, topSpace, bottomSpace);
+            UiKit.Stretch(craftingBody, side, side, topSpace, bottomSpace);
+            dirty = true;
+        }
 
         void BuildCenter(RectTransform column)
         {
-            TextMeshProUGUI header = InventoryUi.Header(column, "Inventário");
-            coinsLabel = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", InventoryUi.coinColor);
-            coinsLabel.fontStyle = FontStyles.Bold;
-            GroupScreen.AddShortcut(header.transform.parent, new Vector2(178f, 0f));
+            InventoryUi.Header(column, "Bolsos");
             pageScroll = InventoryUi.ScrollArea(column, "Paginas", out pageContent);
-            UiKit.Stretch((RectTransform)pageScroll.transform, 8f, 6f, InventoryUi.headerHeight + 8f, 8f);
+            UiKit.Stretch((RectTransform)pageScroll.transform, 4f, 4f, InventoryUi.headerHeight + 10f, 8f);
             for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
             {
                 InventoryPage page = InventoryRules.pageOrder[i];
                 int index = (int)page;
                 RectTransform block = UiKit.CreateRect("Pagina" + page, pageContent);
                 block.anchorMin = new Vector2(0f, 1f);
-                block.anchorMax = new Vector2(1f, 1f);
-                block.pivot = new Vector2(0.5f, 1f);
+                block.anchorMax = new Vector2(0f, 1f);
+                block.pivot = new Vector2(0f, 1f);
                 block.sizeDelta = new Vector2(0f, 100f);
-                Image strip = UiKit.Panel(block, "Titulo", new Color(1f, 1f, 1f, 0.05f), false);
+                Image strip = UiKit.Panel(block, "Titulo", new Color(1f, 1f, 1f, 0.07f), false);
                 strip.rectTransform.anchorMin = new Vector2(0f, 1f);
                 strip.rectTransform.anchorMax = new Vector2(1f, 1f);
                 strip.rectTransform.pivot = new Vector2(0.5f, 1f);
                 strip.rectTransform.anchoredPosition = Vector2.zero;
-                strip.rectTransform.sizeDelta = new Vector2(-12f, pageTitleHeight);
+                strip.rectTransform.sizeDelta = new Vector2(0f, pageTitleHeight);
                 pageTitles[index] = UiKit.Label(strip.rectTransform, "Nome", InventoryText.PageName(page), UiTheme.smallSize, UiTheme.text);
                 pageTitles[index].fontStyle = FontStyles.Bold;
                 pageTitles[index].textWrappingMode = TextWrappingModes.NoWrap;
                 pageTitles[index].overflowMode = TextOverflowModes.Ellipsis;
-                UiKit.Stretch(pageTitles[index].rectTransform, 10f, 130f, 0f, 0f);
-                pageInfos[index] = UiKit.Label(strip.rectTransform, "Info", "", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Right);
+                UiKit.Stretch(pageTitles[index].rectTransform, 10f, 62f, 0f, 0f);
+                pageInfos[index] = UiKit.Label(strip.rectTransform, "Info", "", UiTheme.tinySize + 2f, UiTheme.textDim, TextAlignmentOptions.Right);
                 pageInfos[index].textWrappingMode = TextWrappingModes.NoWrap;
                 UiKit.Stretch(pageInfos[index].rectTransform, 10f, 10f, 0f, 0f);
                 pageViews[index] = GridView.Create(block, "Grade", this, pageData[index], InventoryArea.Page, page);
-                pageViews[index].rectTransform.anchoredPosition = new Vector2(6f, -pageTitleHeight - 6f);
+                pageViews[index].rectTransform.anchoredPosition = new Vector2(0f, -pageTitleHeight - 4f);
                 pageBlocks[index] = block;
             }
             missingLabel = UiKit.Label(pageContent, "Faltando", "", UiTheme.smallSize, UiTheme.textDim);
@@ -138,35 +201,25 @@ namespace Ilhado
             missingRect.sizeDelta = new Vector2(-24f, 60f);
         }
 
-        void BuildRight(RectTransform column)
-        {
-            Image bar = UiKit.Panel(column, "Abas", UiTheme.panelHeader, false);
-            RectTransform barRect = bar.rectTransform;
-            barRect.anchorMin = new Vector2(0f, 1f);
-            barRect.anchorMax = new Vector2(1f, 1f);
-            barRect.pivot = new Vector2(0.5f, 1f);
-            barRect.anchoredPosition = Vector2.zero;
-            barRect.sizeDelta = new Vector2(0f, InventoryUi.headerHeight);
-            containerTab = InventoryUi.Tab(barRect, "Recipiente", () => SelectRight(true), UiTheme.bodySize);
-            craftingTab = InventoryUi.Tab(barRect, "Fabricação", () => SelectRight(false), UiTheme.bodySize);
-            RectTransform body = UiKit.CreateRect("Conteudo", column);
-            UiKit.Stretch(body, 0f, 0f, InventoryUi.headerHeight, 0f);
-            containerView = ContainerView.Create(body, this, containerData);
-            craftingPanel = CraftingPanel.Create(body, this);
-            LayoutTabs();
-            containerView.gameObject.SetActive(false);
-        }
-
         void BuildFooter()
         {
-            footerHint = UiKit.Label(host, "Dicas", "", UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Center);
+            footerHint = UiKit.Label(window, "Dicas", "", UiTheme.tinySize + 2f, UiTheme.textDim, TextAlignmentOptions.Center);
             footerHint.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(footerHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(1880f, 26f));
-            feedbackLabel = UiKit.Label(host, "Aviso", "", UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.Center);
+            UiKit.Place(footerHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 9f), new Vector2(1860f, 26f));
+            feedbackLabel = UiKit.Label(NoticeBack(), "Aviso", "", UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.Center);
             feedbackLabel.fontStyle = FontStyles.Bold;
             feedbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(feedbackLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 44f), new Vector2(1200f, 30f));
-            feedbackLabel.enabled = false;
+            UiKit.Stretch(feedbackLabel.rectTransform, 16f, 16f, 0f, 0f);
+            noticeBack.gameObject.SetActive(false);
+        }
+
+        RectTransform NoticeBack()
+        {
+            Image image = UiKit.Panel(window, "FundoAviso", new Color(0.03f, 0.035f, 0.045f, 0.96f), false);
+            noticeBack = image.rectTransform;
+            UiKit.Place(noticeBack, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, bottomSpace + 12f), new Vector2(420f, 40f));
+            InventoryUi.Frame(noticeBack, UiTheme.border, 1f);
+            return noticeBack;
         }
 
         void Subscribe()
@@ -207,7 +260,7 @@ namespace Ilhado
             if (attached != null && attached != target) InventoryBridge.CloseContainer(attached);
             attached = target;
             containerToken = null;
-            showContainer = true;
+            tab = ScreenTab.Inventory;
             dirty = true;
             if (!isOpen)
             {
@@ -215,14 +268,34 @@ namespace Ilhado
                 return;
             }
             Sfx.Play(SfxId.ChestOpen, 0.5f);
-            SelectRight(true);
-            Refresh();
+            SelectTab(ScreenTab.Inventory);
         }
 
-        public void OpenAtStation(CraftingStationKind kind)
+        public void OpenCrafting(CraftingStation target)
         {
-            stationFilter = kind;
+            station = target;
+            if (isOpen)
+            {
+                SelectTab(ScreenTab.Crafting);
+                return;
+            }
+            tab = ScreenTab.Crafting;
             Open();
+        }
+
+        public void SelectTab(ScreenTab wanted)
+        {
+            tab = wanted == ScreenTab.Crafting ? ScreenTab.Crafting : ScreenTab.Inventory;
+            bool crafting = tab == ScreenTab.Crafting;
+            if (drag != null) drag.Cancel();
+            contextMenu.Close();
+            tooltip.Hide();
+            tabs.Select(tab);
+            if (inventoryBody.gameObject.activeSelf == crafting) inventoryBody.gameObject.SetActive(!crafting);
+            if (craftingBody.gameObject.activeSelf != crafting) craftingBody.gameObject.SetActive(crafting);
+            if (footerHint.enabled == crafting) footerHint.enabled = !crafting;
+            if (crafting) ShowCrafting();
+            Refresh();
         }
 
         public void DetachContainer()
@@ -240,24 +313,20 @@ namespace Ilhado
             if (drag != null && drag.isDragging && drag.source.area == InventoryArea.Container) drag.Cancel();
             containerData.Reset(0, 0);
             if (containerView != null) containerView.Release();
-            if (isOpen) SelectRight(false);
             dirty = true;
         }
 
         protected override void OnOpened()
         {
-            footerHint.text = "<b>Arrastar</b> move  ·  <b>" + GameInput.KeyLabel(GameButton.Reload) +
-                "</b> gira  ·  <b>Ctrl</b>+arrastar divide  ·  <b>Shift</b>+clique transfere/equipa  ·  <b>Duplo clique</b> usa  ·  <b>Botão direito</b> opções, e um <b>número</b> põe o item na tecla  ·  Soltar fora da janela larga no chão";
+            footerHint.text = "<b>Arrastar</b> move  ·  <b>" + GameInput.KeyLabel(GameButton.Reload) + "</b> gira  ·  <b>Shift+clique</b> pega, guarda ou equipa  ·  <b>Ctrl+clique</b> larga no chão  ·  <b>Alt+arrastar</b> divide  ·  <b>Duplo clique</b> usa  ·  <b>Botão direito</b> opções  ·  <b>1 a 9</b> põe na tecla";
             eventCamera = InventoryUi.EventCamera(this);
-            coinItem = Game.items != null ? Game.items.IndexOf("coin") : (ushort)0;
-            InventoryUi.FitWindow(window, host, WindowSize(), 40f);
             feedbackUntil = 0f;
-            feedbackLabel.enabled = false;
-            ReadData();
-            craftingPanel.SelectStation(stationFilter);
-            stationFilter = CraftingStationKind.Hand;
-            SelectRight(!ReferenceEquals(attached, null));
-            RenderAll();
+            noticeBack.gameObject.SetActive(false);
+            nearby.Clear();
+            Fit();
+            tabs.Refresh();
+            SelectTab(tab);
+            if (root.switchingTab) return;
             Sfx.Play(ReferenceEquals(attached, null) ? SfxId.UiOpen : SfxId.ChestOpen, 0.5f);
         }
 
@@ -270,7 +339,9 @@ namespace Ilhado
             hovered = null;
             pending = false;
             Detach(true);
-            Sfx.Play(SfxId.UiClose, 0.45f);
+            station = null;
+            tab = ScreenTab.Inventory;
+            if (!root.switchingTab) Sfx.Play(SfxId.UiClose, 0.45f);
         }
 
         void HandleInventoryChanged()
@@ -303,11 +374,16 @@ namespace Ilhado
         void Update()
         {
             if (!isOpen) return;
-            InventoryUi.FitWindow(window, host, WindowSize(), 40f);
+            Fit();
             if (drag != null) drag.Tick();
             PollContainer();
             HandleNumberKeys();
             float now = Time.unscaledTime;
+            if (tab == ScreenTab.Inventory && !isDragging && now >= nextScan)
+            {
+                nextScan = now + scanInterval;
+                if (nearby.Scan(Game.localPlayer)) dirty = true;
+            }
             if (pending && now > pendingUntil)
             {
                 pending = false;
@@ -319,7 +395,7 @@ namespace Ilhado
                 if (left <= 0f)
                 {
                     feedbackUntil = 0f;
-                    feedbackLabel.enabled = false;
+                    noticeBack.gameObject.SetActive(false);
                 }
                 else
                 {
@@ -383,7 +459,7 @@ namespace Ilhado
         void AssignKey(int key, InventoryRef at, ItemStack stack)
         {
             ItemDefinition definition = stack.definition;
-            if (at.area == InventoryArea.Container)
+            if ((at.area == InventoryArea.Container || at.area == InventoryArea.Ground) && key >= InventoryRules.firstBindableKey)
             {
                 Feedback("Pegue o item antes de criar o atalho", true);
                 return;
@@ -440,6 +516,12 @@ namespace Ilhado
             {
                 containerData.Reset(0, 0);
             }
+            if (tab == ScreenTab.Inventory)
+            {
+                LayoutRight();
+                nearby.Scan(Game.localPlayer);
+                nearby.Fill(groundData, nearbyView.VisibleRows());
+            }
             for (int key = 0; key < bindings.Length; key++) bindings[key] = InventoryBridge.Binding(inventory, key);
             heldValid = InventoryBridge.TryGetHeld(inventory, out heldRef);
         }
@@ -448,19 +530,50 @@ namespace Ilhado
         {
             if (batching) return;
             PlayerInventory inventory = InventoryBridge.LocalInventory();
+            tabs.RefreshCoins();
+            if (tab == ScreenTab.Crafting)
+            {
+                craftingPanel.Refresh(inventory);
+                return;
+            }
             LayoutPages();
             equipmentView.Render(equipment, bindings, inventory);
             if (!ReferenceEquals(attached, null)) containerView.Render(ContainerTitle());
-            if (craftingPanel.gameObject.activeSelf) craftingPanel.Refresh(inventory);
-            int coins = coinItem != 0 ? InventoryBridge.Count(inventory, coinItem) : 0;
-            InventoryUi.SetText(coinsLabel, "● " + InventoryUi.Coins(coins));
-            LayoutTabs();
+            nearbyView.Render();
             RefreshHoveredTooltip();
+        }
+
+        void LayoutRight()
+        {
+            bool hasContainer = !ReferenceEquals(attached, null);
+            if (containerView.gameObject.activeSelf != hasContainer) containerView.gameObject.SetActive(hasContainer);
+            float height = rightColumn.rect.height;
+            float top = 0f;
+            if (hasContainer)
+            {
+                containerView.Measure();
+                top = Mathf.Min(containerView.preferredHeight, height * 0.64f);
+                PlaceSection(containerView.rectTransform, 0f, top);
+                top += gap;
+            }
+            PlaceSection(nearbyView.rectTransform, top, height - top);
+        }
+
+        static void PlaceSection(RectTransform section, float top, float height)
+        {
+            section.anchorMin = new Vector2(0f, 1f);
+            section.anchorMax = Vector2.one;
+            section.pivot = new Vector2(0.5f, 1f);
+            section.anchoredPosition = new Vector2(0f, -top);
+            section.sizeDelta = new Vector2(0f, height);
         }
 
         void LayoutPages()
         {
-            float y = 6f;
+            float room = pageScroll.viewport.rect.width;
+            float x = 8f;
+            float y = 4f;
+            float rowHeight = 0f;
             for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
             {
                 InventoryPage page = InventoryRules.pageOrder[i];
@@ -472,18 +585,27 @@ namespace Ilhado
                 if (!show) continue;
                 GridView grid = pageViews[index];
                 grid.Render();
-                float height = pageTitleHeight + 6f + grid.size.y + 12f;
-                block.anchoredPosition = new Vector2(0f, -y);
-                block.sizeDelta = new Vector2(0f, height);
-                y += height + 6f;
+                var size = new Vector2(Mathf.Max(grid.size.x, GridView.Extent(4)), pageTitleHeight + 4f + grid.size.y);
+                if (x > 8f && x + size.x > room)
+                {
+                    x = 8f;
+                    y += rowHeight + pageGap;
+                    rowHeight = 0f;
+                }
+                block.anchoredPosition = new Vector2(x, -y);
+                block.sizeDelta = size;
+                x += size.x + pageGap;
+                rowHeight = Mathf.Max(rowHeight, size.y);
                 InventoryUi.SetText(pageTitles[index], PageTitle(page));
-                InventoryUi.SetText(pageInfos[index], InventoryText.Size(data.width, data.height) + "  ·  " + data.usedCells + "/" + data.width * data.height);
-                pageInfos[index].color = data.usedCells >= data.width * data.height ? InventoryUi.dangerColor : UiTheme.textDim;
+                int cells = data.width * data.height;
+                InventoryUi.SetText(pageInfos[index], data.usedCells + "/" + cells);
+                pageInfos[index].color = data.usedCells >= cells ? InventoryUi.dangerColor : UiTheme.textDim;
             }
+            y += rowHeight + pageGap;
             string missing = MissingText();
             InventoryUi.SetText(missingLabel, missing);
-            missingLabel.rectTransform.anchoredPosition = new Vector2(0f, -y - 4f);
-            pageContent.sizeDelta = new Vector2(0f, y + (missing.Length > 0 ? 70f : 10f));
+            missingLabel.rectTransform.anchoredPosition = new Vector2(0f, -y);
+            pageContent.sizeDelta = new Vector2(0f, y + (missing.Length > 0 ? 62f : 0f));
         }
 
         string PageTitle(InventoryPage page)
@@ -491,7 +613,7 @@ namespace Ilhado
             string name = InventoryText.PageName(page);
             if (!ItemRules.PageFromSlot(SlotOfPage(page), out InventoryPage clothingPage) || clothingPage != page) return name;
             ItemDefinition definition = equipment[(int)SlotOfPage(page)].definition;
-            return definition != null ? name + "  <color=" + InventoryUi.Hex(UiTheme.textDim) + ">" + definition.displayName + "</color>" : name;
+            return definition != null ? definition.displayName : name;
         }
 
         static EquipSlot SlotOfPage(InventoryPage page)
@@ -523,39 +645,6 @@ namespace Ilhado
 
         string ContainerTitle() => InventoryBridge.ContainerTitle(attached);
 
-        void SelectRight(bool wantContainer)
-        {
-            bool hasContainer = !ReferenceEquals(attached, null);
-            showContainer = wantContainer && hasContainer;
-            if (containerView.gameObject.activeSelf != showContainer) containerView.gameObject.SetActive(showContainer);
-            if (craftingPanel.gameObject.activeSelf == showContainer) craftingPanel.gameObject.SetActive(!showContainer);
-            LayoutTabs();
-            if (showContainer) containerView.Render(ContainerTitle());
-            else craftingPanel.Refresh(InventoryBridge.LocalInventory());
-        }
-
-        void LayoutTabs()
-        {
-            bool hasContainer = !ReferenceEquals(attached, null);
-            containerTab.SetVisible(hasContainer);
-            float x = 8f;
-            if (hasContainer)
-            {
-                string title = ContainerTitle();
-                if (shownContainerTitle != title)
-                {
-                    shownContainerTitle = title;
-                    containerTab.label.text = title;
-                    containerTabWidth = Mathf.Clamp(containerTab.label.GetPreferredValues(title).x + 36f, 120f, 340f);
-                }
-                UiKit.Place(containerTab.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(containerTabWidth, InventoryUi.headerHeight));
-                x += containerTabWidth + 6f;
-            }
-            UiKit.Place(craftingTab.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(170f, InventoryUi.headerHeight));
-            containerTab.SetSelected(showContainer);
-            craftingTab.SetSelected(!showContainer);
-        }
-
         public bool TryGetStack(InventoryRef at, out ItemStack stack, out bool rotated, out int index)
         {
             stack = ItemStack.empty;
@@ -586,6 +675,8 @@ namespace Ilhado
                     return page >= 0 && page < pageData.Length ? pageData[page] : null;
                 case InventoryArea.Container:
                     return ReferenceEquals(attached, null) ? null : containerData;
+                case InventoryArea.Ground:
+                    return groundData;
                 default:
                     return null;
             }
@@ -594,30 +685,20 @@ namespace Ilhado
         static bool SameData(InventoryRef a, InventoryRef b)
         {
             if (a.area != b.area || a.area == InventoryArea.Equipment) return false;
-            return a.area == InventoryArea.Container || a.page == b.page;
+            return a.area != InventoryArea.Page || a.page == b.page;
         }
 
-        public bool CanRemove(InventoryRef at)
-        {
-            if (at.area != InventoryArea.Equipment) return true;
-            if (!ItemRules.PageFromSlot(at.slot, out InventoryPage page)) return true;
-            return pageData[(int)page].itemCount == 0;
-        }
+        public bool HasContents(InventoryRef at) => at.area == InventoryArea.Equipment && ItemRules.PageFromSlot(at.slot, out InventoryPage page) && pageData[(int)page].itemCount > 0;
 
         public bool CanEquipTo(InventoryRef source, ItemStack stack, EquipSlot slot)
         {
             if (source.area == InventoryArea.Equipment && source.slot == slot) return false;
-            if (!InventoryRules.CanEquip(stack.definition, slot)) return false;
-            if (!CanRemove(source)) return false;
-            if (ItemRules.PageFromSlot(slot, out InventoryPage page) && !equipment[(int)slot].isEmpty && pageData[(int)page].itemCount > 0) return false;
-            return true;
+            return InventoryRules.CanEquip(stack.definition, slot);
         }
 
         public bool CanPlaceInto(InventoryRef source, GridView grid)
         {
-            if (!CanRemove(source)) return false;
-            if (source.area == InventoryArea.Equipment && grid.area == InventoryArea.Page && ItemRules.PageFromSlot(source.slot, out InventoryPage page) && page == grid.page) return false;
-            return true;
+            return source.area != InventoryArea.Equipment || grid.area != InventoryArea.Page || !ItemRules.PageFromSlot(source.slot, out InventoryPage page) || page != grid.page;
         }
 
         public void DecorateView(ItemView view)
@@ -675,6 +756,7 @@ namespace Ilhado
         static TooltipContext ContextOf(InventoryRef at)
         {
             if (at.area == InventoryArea.Container) return TooltipContext.Container;
+            if (at.area == InventoryArea.Ground) return TooltipContext.Ground;
             return at.area == InventoryArea.Equipment ? TooltipContext.Equipped : TooltipContext.Inventory;
         }
 
@@ -699,6 +781,11 @@ namespace Ilhado
                 return;
             }
             if (eventData.button != PointerEventData.InputButton.Left) return;
+            if (InventoryInput.ctrlHeld)
+            {
+                RequestDrop(view.location, view.stack.amount);
+                return;
+            }
             if (InventoryInput.shiftHeld)
             {
                 QuickMove(view.location);
@@ -712,7 +799,7 @@ namespace Ilhado
             if (eventData.button != PointerEventData.InputButton.Left) return;
             tooltip.Hide();
             contextMenu.Close();
-            drag.Begin(view, eventData, InventoryInput.ctrlHeld);
+            drag.Begin(view, eventData, InventoryInput.altHeld);
         }
 
         public void OnItemDrag(PointerEventData eventData)
@@ -777,18 +864,21 @@ namespace Ilhado
             if (definition == null) return;
             InventoryRef at = view.location;
             bool inContainer = at.area == InventoryArea.Container;
+            bool onGround = at.area == InventoryArea.Ground;
+            bool outside = inContainer || onGround;
             bool equipped = at.area == InventoryArea.Equipment;
             tooltip.Hide();
             menuRef = at;
             menuItem = stack.item;
             contextMenu.Begin(definition.displayName, ItemRules.RarityColor(definition.rarity));
-            if (!inContainer) contextMenu.SetHint(KeyHint(definition));
-            if (equipped) contextMenu.Add("Desequipar", () => Use(at));
-            else if (!inContainer && definition.isConsumable) contextMenu.Add("Usar", () => Use(at));
-            else if (!inContainer && InventoryRules.IsEquippable(definition)) contextMenu.Add("Equipar", () => Use(at));
-            if (!ReferenceEquals(attached, null)) contextMenu.Add(inContainer ? "Pegar" : "Guardar em " + ContainerTitle(), () => QuickMove(at));
-            if (!equipped && stack.amount > 1) contextMenu.Add("Dividir ao meio", () => Split(at));
-            if (!inContainer)
+            if (!outside) contextMenu.SetHint(KeyHint(definition));
+            if (outside) contextMenu.Add("Pegar", () => QuickMove(at));
+            if (equipped) contextMenu.Add(InventoryRules.IsClothingSlot(at.slot) ? "Tirar" : "Desequipar", () => Use(at));
+            else if (!outside && definition.isConsumable) contextMenu.Add("Usar", () => Use(at));
+            else if (InventoryRules.IsEquippable(definition)) contextMenu.Add("Equipar", () => EquipFrom(at, definition));
+            if (!ReferenceEquals(attached, null) && !inContainer) contextMenu.Add("Guardar em " + ContainerTitle(), () => MoveToContainer(at, stack));
+            if (!equipped && !onGround && stack.amount > 1) contextMenu.Add("Dividir ao meio", () => Split(at));
+            if (!outside)
             {
                 int key = KeyFor(stack.item);
                 if (key > 0)
@@ -800,6 +890,9 @@ namespace Ilhado
                     int free = FreeKey();
                     if (free > 0) contextMenu.Add("Atalho na tecla " + free, () => RequestBind(free, stack.item));
                 }
+            }
+            if (!onGround)
+            {
                 if (stack.amount > 1) contextMenu.Add("Largar 1", () => RequestDrop(at, 1));
                 contextMenu.Add(stack.amount > 1 ? "Largar tudo (" + stack.amount + ")" : "Largar no chão", () => RequestDrop(at, stack.amount));
             }
@@ -809,7 +902,7 @@ namespace Ilhado
 
         void Activate(InventoryRef at, ItemStack stack)
         {
-            if (at.area == InventoryArea.Container)
+            if (at.area == InventoryArea.Container || at.area == InventoryArea.Ground)
             {
                 QuickMove(at);
                 return;
@@ -823,19 +916,27 @@ namespace Ilhado
             Feedback("Esse item não pode ser usado assim", false);
         }
 
-        void Use(InventoryRef at)
+        void Use(InventoryRef at) => InventoryBridge.Use(at, attached);
+
+        void EquipFrom(InventoryRef at, ItemDefinition definition)
         {
-            if (at.area == InventoryArea.Equipment && !CanRemove(at))
+            if (at.area == InventoryArea.Page)
             {
-                Feedback("Esvazie a roupa antes de tirá-la", true);
+                Use(at);
                 return;
             }
-            InventoryBridge.Use(at, attached);
+            PlayerInventory inventory = InventoryBridge.LocalInventory();
+            if (inventory != null && inventory.model.TryChooseSlot(definition, out EquipSlot slot)) RequestMove(at, InventoryRef.AtEquip(slot), false, 1);
         }
 
         void QuickMove(InventoryRef at)
         {
             if (!TryGetStack(at, out ItemStack stack, out bool stackRotated, out int stackIndex)) return;
+            if (at.area == InventoryArea.Ground)
+            {
+                TakeFromGround(at, stack);
+                return;
+            }
             if (at.area == InventoryArea.Container)
             {
                 if (!MoveToInventory(at, stack)) Feedback("Sem espaço no inventário", true);
@@ -843,15 +944,17 @@ namespace Ilhado
             }
             if (!ReferenceEquals(attached, null))
             {
-                if (!CanRemove(at))
-                {
-                    Feedback("Esvazie a roupa antes de tirá-la", true);
-                    return;
-                }
                 if (!MoveToContainer(at, stack)) Feedback("Não cabe em " + ContainerTitle(), true);
                 return;
             }
             if (at.area == InventoryArea.Equipment || InventoryRules.IsEquippable(stack.definition)) Use(at);
+        }
+
+        void TakeFromGround(InventoryRef at, ItemStack stack)
+        {
+            if (!nearby.TryGet(at.x, at.y, out GroundItemRef source, out ulong key)) return;
+            if (!InventoryBridge.TakeGround(source, ItemLocation.AnyInInventory(), stack.amount)) return;
+            BeginPending();
         }
 
         bool MoveToInventory(InventoryRef from, ItemStack stack)
@@ -926,7 +1029,7 @@ namespace Ilhado
                 RequestMove(at, at.area == InventoryArea.Container ? InventoryRef.AtContainer(x, y) : InventoryRef.AtPage(at.page, x, y), rotated, half);
                 return;
             }
-            if (at.area != InventoryArea.Container)
+            if (at.area == InventoryArea.Page)
             {
                 for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
                 {
@@ -944,8 +1047,13 @@ namespace Ilhado
         {
             if (!TryGetStack(from, out ItemStack stack, out bool fromRotated, out int fromIndex)) return false;
             amount = Mathf.Clamp(amount, 1, stack.amount);
+            if (to.area == InventoryArea.Ground) return MoveToGround(from, to, stack, rotated, amount);
             int before = changeCount;
-            if (!InventoryBridge.Move(from, to, rotated, amount, attached))
+            GroundItemRef ground = default;
+            ulong key = 0;
+            if (from.area == InventoryArea.Ground && !nearby.TryGet(from.x, from.y, out ground, out key)) return false;
+            bool sent = from.area == InventoryArea.Ground ? InventoryBridge.TakeGround(ground, to, rotated, amount, attached) : InventoryBridge.Move(from, to, rotated, amount, attached);
+            if (!sent)
             {
                 Feedback("Não foi possível mover o item", true);
                 return false;
@@ -954,6 +1062,7 @@ namespace Ilhado
             else
             {
                 Predict(from, fromIndex, stack, to, rotated, amount);
+                if (from.area == InventoryArea.Ground && amount >= stack.amount) nearby.Hide(key);
                 BeginPending();
             }
             if (!batching)
@@ -961,6 +1070,21 @@ namespace Ilhado
                 Sfx.Play(SfxId.InventoryMove, 0.6f);
                 RenderAll();
             }
+            return true;
+        }
+
+        bool MoveToGround(InventoryRef from, InventoryRef to, ItemStack stack, bool rotated, int amount)
+        {
+            if (from.area == InventoryArea.Ground)
+            {
+                if (!nearby.TryGet(from.x, from.y, out GroundItemRef source, out ulong key)) return false;
+                nearby.Arrange(key, to.x, to.y, rotated);
+                Sfx.Play(SfxId.InventoryMove, 0.5f);
+                Refresh();
+                return true;
+            }
+            nearby.WishFor(stack.item, to.x, to.y, rotated);
+            RequestDrop(from, amount);
             return true;
         }
 
@@ -1008,14 +1132,9 @@ namespace Ilhado
         public void RequestDrop(InventoryRef from, int amount)
         {
             if (!TryGetStack(from, out ItemStack stack, out bool fromRotated, out int index)) return;
-            if (from.area == InventoryArea.Container)
+            if (from.area == InventoryArea.Ground)
             {
-                Feedback("Pegue o item antes de largar", true);
-                return;
-            }
-            if (!CanRemove(from))
-            {
-                Feedback("Esvazie a roupa antes de largá-la", true);
+                Feedback("Esse item já está no chão", false);
                 return;
             }
             amount = Mathf.Clamp(amount, 1, stack.amount);
@@ -1068,7 +1187,8 @@ namespace Ilhado
             if (feedbackLabel == null) return;
             feedbackLabel.text = text;
             feedbackLabel.color = color;
-            feedbackLabel.enabled = true;
+            noticeBack.gameObject.SetActive(true);
+            noticeBack.sizeDelta = new Vector2(Mathf.Clamp(feedbackLabel.GetPreferredValues(text).x + 48f, 240f, 1200f), 40f);
             feedbackUntil = Time.unscaledTime + 2.6f;
         }
 
@@ -1087,7 +1207,8 @@ namespace Ilhado
         public void AutoScroll(Vector2 screenPosition)
         {
             ScrollNear(pageScroll, screenPosition);
-            if (showContainer && containerView != null) ScrollNear(containerView.scroll, screenPosition);
+            if (!ReferenceEquals(attached, null)) ScrollNear(containerView.scroll, screenPosition);
+            ScrollNear(nearbyView.scroll, screenPosition);
         }
 
         void ScrollNear(ScrollRect scroll, Vector2 screenPosition)

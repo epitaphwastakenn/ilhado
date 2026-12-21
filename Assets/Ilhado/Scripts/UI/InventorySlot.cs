@@ -12,6 +12,7 @@ namespace Ilhado
         TextMeshProUGUI emptyLabel;
         TextMeshProUGUI keyLabel;
         TextMeshProUGUI countLabel;
+        TextMeshProUGUI underLabel;
         InventoryUi.ItemIcon boundIcon;
         InventoryScreen screen;
         Color baseColor;
@@ -45,14 +46,16 @@ namespace Ilhado
                 result.frameColor = InventoryUi.WithAlpha(ItemRules.RarityColor(Rarity.Relic), 0.6f);
                 result.frame.color = result.frameColor;
             }
-            TextMeshProUGUI under = UiKit.Label(result.rectTransform, "Legenda", result.caption, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Center);
+            TextMeshProUGUI under = UiKit.Label(result.rectTransform, "Legenda", result.caption, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Center);
+            under.overflowMode = TextOverflowModes.Ellipsis;
             under.textWrappingMode = TextWrappingModes.NoWrap;
             RectTransform underRect = under.rectTransform;
             underRect.anchorMin = new Vector2(0f, 0f);
             underRect.anchorMax = new Vector2(1f, 0f);
             underRect.pivot = new Vector2(0.5f, 1f);
             underRect.anchoredPosition = new Vector2(0f, -2f);
-            underRect.sizeDelta = new Vector2(16f, 18f);
+            underRect.sizeDelta = new Vector2(16f, 20f);
+            result.underLabel = under;
             return result;
         }
 
@@ -101,6 +104,12 @@ namespace Ilhado
             view.entryIndex = -1;
             view.Bind(InventoryRef.AtEquip(slot), value, false, rectTransform.sizeDelta);
             screen.DecorateView(view);
+        }
+
+        public void SetCaption(string text, Color color)
+        {
+            InventoryUi.SetText(underLabel, text);
+            InventoryUi.SetColor(underLabel, color);
         }
 
         public void BindHotkey(ushort item, int count, bool selected)

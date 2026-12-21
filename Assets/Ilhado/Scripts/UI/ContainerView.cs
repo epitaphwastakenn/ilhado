@@ -13,36 +13,46 @@ namespace Ilhado
         Button takeAllButton;
         RectTransform content;
         string shownTitle;
+        float gridScale = 1f;
 
+        public RectTransform rectTransform { get; private set; }
         public ScrollRect scroll { get; private set; }
         public GridView grid { get; private set; }
+        public float preferredHeight => InventoryUi.headerHeight + 20f + grid.size.y * gridScale + 16f;
 
-        public static ContainerView Create(RectTransform parent, InventoryScreen owner, InventoryGridData data)
+        public static ContainerView Create(RectTransform column, InventoryScreen owner, InventoryGridData data)
         {
-            RectTransform rect = UiKit.CreateRect("Recipiente", parent);
-            UiKit.Stretch(rect);
-            var view = rect.gameObject.AddComponent<ContainerView>();
+            var view = column.gameObject.AddComponent<ContainerView>();
             view.screen = owner;
-            view.Build(rect, data);
+            view.Build(column, data);
             return view;
         }
 
-        void Build(RectTransform rect, InventoryGridData data)
+        void Build(RectTransform column, InventoryGridData data)
         {
-            title = InventoryUi.Text(rect, "", UiTheme.headerSize, UiTheme.text, new Vector2(UiTheme.padding, -10f), new Vector2(400f, 34f));
-            title.fontStyle = FontStyles.Bold;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
+            rectTransform = column;
+            title = InventoryUi.Header(column, "");
             title.overflowMode = TextOverflowModes.Ellipsis;
-            info = InventoryUi.Text(rect, "", UiTheme.smallSize, UiTheme.textDim, new Vector2(UiTheme.padding, -44f), new Vector2(400f, 24f));
+            var header = (RectTransform)title.transform.parent;
+            UiKit.Stretch(title.rectTransform, UiTheme.padding + 2f, 280f, 0f, 0f);
+            info = UiKit.Label(header, "Nota", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
             info.textWrappingMode = TextWrappingModes.NoWrap;
-            takeAllButton = UiKit.Button(rect, "PegarTudo", "Pegar tudo", () => screen.TakeAll(), UiTheme.smallSize);
-            UiKit.Place((RectTransform)takeAllButton.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-UiTheme.padding, -16f), new Vector2(150f, 40f));
-            scroll = InventoryUi.ScrollArea(rect, "Rolagem", out content);
-            UiKit.Stretch((RectTransform)scroll.transform, UiTheme.padding, UiTheme.padding - 4f, 80f, UiTheme.padding);
+            UiKit.Stretch(info.rectTransform, UiTheme.padding, 148f, 0f, 0f);
+            takeAllButton = UiKit.Button(header, "PegarTudo", "Pegar tudo", () => screen.TakeAll(), UiTheme.smallSize);
+            UiKit.Place((RectTransform)takeAllButton.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-6f, 0f), new Vector2(130f, 32f));
+            scroll = InventoryUi.ScrollArea(column, "Rolagem", out content);
+            UiKit.Stretch((RectTransform)scroll.transform, 10f, 8f, InventoryUi.headerHeight + 10f, 10f);
             grid = GridView.Create(content, "Grade", screen, data, InventoryArea.Container, InventoryPage.Hands);
             grid.rectTransform.anchoredPosition = new Vector2(8f, -8f);
-            emptyLabel = UiKit.Label(rect, "Vazio", "Vazio", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
-            UiKit.Place(emptyLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(400f, 26f));
+            emptyLabel = UiKit.Label(scroll.viewport, "Vazio", "Vazio", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
+            UiKit.Stretch(emptyLabel.rectTransform);
+        }
+
+        public void Measure()
+        {
+            float room = scroll.viewport.rect.width - 16f;
+            gridScale = room > 1f && grid.size.x > room ? room / grid.size.x : 1f;
+            if (!Mathf.Approximately(grid.rectTransform.localScale.x, gridScale)) grid.rectTransform.localScale = new Vector3(gridScale, gridScale, 1f);
         }
 
         public void Render(string heading)
@@ -54,9 +64,9 @@ namespace Ilhado
             }
             InventoryGridData data = grid.data;
             grid.Render();
-            content.sizeDelta = new Vector2(0f, grid.size.y + 16f);
+            content.sizeDelta = new Vector2(0f, grid.size.y * gridScale + 16f);
             int count = data.itemCount;
-            InventoryUi.SetText(info, InventoryText.Size(data.width, data.height) + " · " + (count == 1 ? "1 item" : count + " itens") + " · " + data.usedCells + "/" + data.width * data.height + " casas");
+            InventoryUi.SetText(info, data.usedCells + "/" + data.width * data.height + " casas");
             InventoryUi.SetInteractable(takeAllButton, count > 0);
             bool empty = count == 0;
             if (emptyLabel.enabled != empty) emptyLabel.enabled = empty;

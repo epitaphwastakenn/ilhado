@@ -34,6 +34,7 @@ namespace Ilhado
         readonly Dictionary<ulong, float> invitedAt = new Dictionary<ulong, float>();
         RectTransform host;
         RectTransform window;
+        ScreenTabs tabs;
         RectTransform membersContent;
         RectTransform playersContent;
         RectTransform invitesContent;
@@ -56,9 +57,11 @@ namespace Ilhado
         protected override void Build()
         {
             host = InventoryUi.PrepareHost(this);
-            Image background = UiKit.Panel(host, "Fundo", UiTheme.overlay);
+            Image background = UiKit.Panel(host, "Fundo", new Color(0.03f, 0.036f, 0.045f, 0.9f));
             UiKit.Stretch(background.rectTransform);
             window = InventoryUi.Window(host, "Grupo", new Vector2(windowWidth, windowHeight));
+            window.anchoredPosition = new Vector2(0f, -ScreenTabs.height * 0.5f);
+            tabs = ScreenTabs.Create(host, root, ScreenTab.Group);
             TextMeshProUGUI header = InventoryUi.Header(window, "Grupo", 50f);
             header.fontSize = UiTheme.headerSize;
             closeNote = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", UiTheme.textDim);
@@ -132,22 +135,23 @@ namespace Ilhado
         {
             closeNote.text = GameInput.KeyLabel(GameButton.Group) + " ou Esc fecha";
             nameGroup = 0;
-            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f);
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f + ScreenTabs.height);
             signature = 0;
             nextPoll = 0f;
+            tabs.Refresh();
             Poll();
-            Sfx.Play(SfxId.UiOpen, 0.5f);
+            if (!root.switchingTab) Sfx.Play(SfxId.UiOpen, 0.5f);
         }
 
         protected override void OnClosed()
         {
-            Sfx.Play(SfxId.UiClose, 0.45f);
+            if (!root.switchingTab) Sfx.Play(SfxId.UiClose, 0.45f);
         }
 
         void Update()
         {
             if (!isOpen) return;
-            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f);
+            InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f + ScreenTabs.height);
             if (statusUntil > 0f && Time.unscaledTime > statusUntil)
             {
                 statusUntil = 0f;

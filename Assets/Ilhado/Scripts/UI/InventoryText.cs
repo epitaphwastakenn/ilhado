@@ -10,7 +10,8 @@ namespace Ilhado
         Equipped,
         Container,
         Shop,
-        Plain
+        Plain,
+        Ground
     }
 
     [NoAutoStaticsCleanup]
@@ -356,14 +357,15 @@ namespace Ilhado
             switch (context)
             {
                 case TooltipContext.Inventory:
-                    if (definition.isConsumable) hint = "Duplo clique: usar · Botão direito: opções · 3–9: atalho";
-                    else if (InventoryRules.IsEquippable(definition)) hint = "Duplo clique: equipar · Botão direito: opções · 3–9: atalho";
-                    else hint = "Arraste para mover · Botão direito: opções · 3–9: atalho";
+                    if (definition.isConsumable) hint = "Duplo clique: usar · Ctrl+clique: largar · 3–9: atalho";
+                    else if (InventoryRules.IsEquippable(definition)) hint = "Duplo clique: equipar · Ctrl+clique: largar";
+                    else hint = "Arraste para mover · Ctrl+clique: largar";
                     break;
                 case TooltipContext.Equipped:
-                    hint = "Duplo clique: desequipar · Botão direito: opções";
+                    hint = "Duplo clique: tirar · Ctrl+clique: largar";
                     break;
                 case TooltipContext.Container:
+                case TooltipContext.Ground:
                     hint = "Duplo clique ou Shift+clique: pegar";
                     break;
             }

@@ -57,7 +57,7 @@ namespace Ilhado
             return layer;
         }
 
-        public InventoryRef Ref(int x, int y) => area == InventoryArea.Page ? InventoryRef.AtPage(page, x, y) : InventoryRef.AtContainer(x, y);
+        public InventoryRef Ref(int x, int y) => area == InventoryArea.Page ? InventoryRef.AtPage(page, x, y) : area == InventoryArea.Ground ? InventoryRef.AtGround(x, y) : InventoryRef.AtContainer(x, y);
 
         public void Render()
         {

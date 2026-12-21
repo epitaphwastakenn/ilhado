@@ -7,7 +7,8 @@ namespace Ilhado
     {
         Page,
         Equipment,
-        Container
+        Container,
+        Ground
     }
 
     public struct InventoryRef : IEquatable<InventoryRef>
@@ -23,6 +24,8 @@ namespace Ilhado
         public static InventoryRef AtEquip(EquipSlot slot) => new InventoryRef { area = InventoryArea.Equipment, slot = slot };
 
         public static InventoryRef AtContainer(int x, int y) => new InventoryRef { area = InventoryArea.Container, x = x, y = y };
+
+        public static InventoryRef AtGround(int x, int y) => new InventoryRef { area = InventoryArea.Ground, x = x, y = y };
 
         public bool Equals(InventoryRef other)
         {
@@ -182,6 +185,20 @@ namespace Ilhado
             if (inventory == null || amount <= 0) return false;
             if (!TryLocation(from, false, container, out ItemLocation source)) return false;
             inventory.RequestDropRpc(source, (ushort)Mathf.Clamp(amount, 1, ushort.MaxValue));
+            return true;
+        }
+
+        public static bool TakeGround(GroundItemRef from, InventoryRef to, bool rotated, int amount, ContainerBase container)
+        {
+            if (!TryLocation(to, rotated, container, out ItemLocation target)) return false;
+            return TakeGround(from, target, amount);
+        }
+
+        public static bool TakeGround(GroundItemRef from, ItemLocation to, int amount)
+        {
+            PlayerInventory inventory = LocalInventory();
+            if (inventory == null || amount <= 0) return false;
+            inventory.RequestTakeGroundRpc(from, to, (ushort)Mathf.Clamp(amount, 1, ushort.MaxValue));
             return true;
         }
 
