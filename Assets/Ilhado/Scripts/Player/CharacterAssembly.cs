@@ -51,8 +51,10 @@ namespace Ilhado
                 Add(CharacterPartGroup.Mouth, profile[Trait.Mouth]);
             }
             int ears = profile[Trait.Ears];
-            if (!flaps) Add(hat ? CharacterPartGroup.EarsUnderHat : CharacterPartGroup.Ears, ears);
             int first = vertexCount;
+            if (!flaps) Add(hat ? CharacterPartGroup.EarsUnderHat : CharacterPartGroup.Ears, ears);
+            CoverEars(first, ears, profile[Trait.Hair]);
+            first = vertexCount;
             Add(!hat ? CharacterPartGroup.Hair : flaps ? CharacterPartGroup.HairUnderFlaps : CharacterPartGroup.HairUnderHat, profile[Trait.Hair]);
             if (wear.backpack >= 0) Tuck(first, packTops[Mathf.Clamp(wear.backpack, 0, packTops.Length - 1)]);
             Add(!mask ? CharacterPartGroup.Beard : gas ? CharacterPartGroup.BeardUnderGas : CharacterPartGroup.BeardUnderCloth, profile[Trait.Beard]);
@@ -78,11 +80,24 @@ namespace Ilhado
             Add(CharacterPartGroup.Pants, wear.pants);
             Add(CharacterPartGroup.Vest, wear.vest);
             Add(CharacterPartGroup.Backpack, wear.backpack);
+            if (wear.backpack >= 0) Add(CharacterPartGroup.Straps, wear.backpack * 2 + (wear.vest >= 0 ? 1 : 0));
             Add(CharacterPartGroup.Hat, wear.hat);
             Add(CharacterPartGroup.Glasses, wear.glasses);
             Add(CharacterPartGroup.Mask, wear.mask);
             for (int i = 0; extras != null && i < extras.Count; i++) Append(extras[i], Vector3.zero);
             Reshape(CharacterMorph.For(profile));
+        }
+
+        void CoverEars(int first, int ears, int hair)
+        {
+            const int longHair = 3;
+            const int sideWaves = 21;
+            if (hair != longHair && hair != sideWaves || ears > 1 && ears != 7) return;
+            for (int i = first; i < vertexCount; i++)
+            {
+                if (positions[i].x < 0f) positions[i].x += 0.032f;
+                else if (hair == longHair) positions[i].x -= 0.032f;
+            }
         }
 
         void AddPiercing(int piercing, int nose, bool mask, bool gas, bool shades)

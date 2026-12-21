@@ -144,6 +144,7 @@ namespace Ilhado.EditorTools
             Each(CharacterPartGroup.Pants, 0, CharacterClothes.pantsStyles, CharacterClothes.BuildPants);
             Each(CharacterPartGroup.Vest, 0, CharacterClothes.vestStyles, CharacterClothes.BuildVest);
             Each(CharacterPartGroup.Backpack, 0, CharacterClothes.backpackStyles, CharacterClothes.BuildBackpack);
+            Each(CharacterPartGroup.Straps, 0, CharacterClothes.strapVariants, CharacterClothes.BuildStraps);
             Each(CharacterPartGroup.Hat, 0, CharacterHeadwear.hatStyles, CharacterHeadwear.BuildHat);
             Each(CharacterPartGroup.Glasses, 0, CharacterHeadwear.glassesStyles, CharacterHeadwear.BuildGlasses);
             Each(CharacterPartGroup.Mask, 0, CharacterHeadwear.maskStyles, CharacterHeadwear.BuildMask);
