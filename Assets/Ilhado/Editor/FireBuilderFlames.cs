@@ -137,6 +137,23 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, prefabFolder + "/FogoDoMundo.prefab");
         }
 
+        static GameObject CloseFire()
+        {
+            GameObject root = BuildKit.NewObject("FogoNosOlhos");
+            FxSpec licks = FlameSpec("Linguas", true, new Vector2(0.2f, 0.34f), new Vector2(0.45f, 0.85f), 13f);
+            licks.material = FireMaterials.closeFlame;
+            licks.world = false;
+            licks.play = false;
+            licks.shape = ParticleSystemShapeType.Box;
+            licks.shapeTurn = Vector3.zero;
+            licks.shapeScale = new Vector3(1.25f, 0.02f, 0.08f);
+            licks.position = new Vector3(0f, -0.43f, 0.62f);
+            licks.upright = false;
+            FxParticles.Add(root.transform, licks);
+            FxParticles.Add(root.transform, new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, world = false, rate = 9f, life = new Vector2(0.4f, 0.9f), speed = new Vector2(0.1f, 0.3f), size = new Vector2(0.008f, 0.016f), shape = ParticleSystemShapeType.Box, shapeScale = new Vector3(1f, 0.02f, 0.05f), position = new Vector3(0f, -0.4f, 0.6f), rise = new Vector2(0.4f, 0.9f), noise = 0.25f, noiseScale = 2f, noiseSpeed = 0.7f, fade = EmberFade() });
+            return BuildKit.SavePrefab(root, prefabFolder + "/FogoNosOlhos.prefab");
+        }
+
         static GameObject CharredTree()
         {
             GameObject root = BuildKit.NewObject("EsqueletoDeArvore");

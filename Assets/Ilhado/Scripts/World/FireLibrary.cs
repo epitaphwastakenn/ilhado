@@ -23,7 +23,9 @@ namespace Ilhado
         public Material treeBurn;
         public GameObject plane;
         public GameObject bomb;
-        public GameObject strikeSmoke;
+        public GameObject strikeCircle;
+        public GameObject speaker;
+        public GameObject closeFire;
 
         public static FireLibrary instance
         {

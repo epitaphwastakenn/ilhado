@@ -125,6 +125,7 @@ namespace Ilhado.EditorTools
                 Spec("oculos_sol", "Óculos de Sol", ItemCategory.Clothing, Rarity.Common, "Óculos estilo aviador. Puro estilo.").Stack(1, 40).Wear(ClothingSlot.Glasses, 0, 0, 0f).Look(Swatch.ClothBlack, 0).View(18f, -24f),
                 Spec("bandana", "Bandana", ItemCategory.Clothing, Rarity.Common, "Bandana vermelha para cobrir o rosto e esconder a identidade.").Stack(1, 20).Wear(ClothingSlot.Mask, 0, 0, 0f).Look(Swatch.ClothRed, 0).View(58f, -28f),
                 Spec("mascara_gas", "Máscara de Gás", ItemCategory.Clothing, Rarity.Rare, "Protege o rosto e assusta qualquer um. 5% de proteção.").Size(2, 1).Stack(1, 200).Wear(ClothingSlot.Mask, 0, 0, 5f).Look(Swatch.ClothOlive, 1).View(14f, -28f),
+                Spec("radio_aereo", "Rádio de Ataque Aéreo", ItemCategory.Explosive, Rarity.Epic, "Mire no chão e clique: três aviões cruzam o céu e despejam um tapete de bombas dentro do círculo. Serve uma vez só.").Size(1, 2).Stack(1, 3500).Use(1.3f).View(16f, 156f),
             };
         }
 

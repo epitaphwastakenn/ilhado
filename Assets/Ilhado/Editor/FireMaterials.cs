@@ -25,6 +25,9 @@ namespace Ilhado.EditorTools
         public static Material flora;
         public static Material floraWood;
         public static Material treeBurn;
+        public static Material circle;
+        public static Material vapor;
+        public static Material closeFlame;
 
         public static void Run()
         {
@@ -67,6 +70,12 @@ namespace Ilhado.EditorTools
             treeBurn = Create("Ilhado/TreeBurn", "TreeBurn");
             treeBurn.SetTexture("_BaseMap", palette);
             treeBurn.enableInstancing = true;
+            circle = Create("Ilhado/FxCircle", "FxStrikeCircle");
+            vapor = Glow("FxVapor", FxTextures.dot, 0.55f, 0.6f, 0f);
+            closeFlame = Flame("FxFlameClose", FxTextures.wall);
+            closeFlame.SetFloat("_NearFrom", 0f);
+            closeFlame.SetFloat("_NearTo", 0.01f);
+            closeFlame.SetFloat("_Softness", 0.02f);
             blast = Save(blast);
             smoke = Save(smoke);
             dust = Save(dust);
@@ -81,6 +90,9 @@ namespace Ilhado.EditorTools
             scorch = Save(scorch);
             ground = Save(ground);
             flora = Save(flora);
+            circle = Save(circle);
+            vapor = Save(vapor);
+            closeFlame = Save(closeFlame);
             floraWood = Save(floraWood);
             treeBurn = Save(treeBurn);
             AssetDatabase.SaveAssets();

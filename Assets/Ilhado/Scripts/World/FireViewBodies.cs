@@ -15,12 +15,15 @@ namespace Ilhado
         const float voiceReach = 60f;
 
         readonly List<Noise> noises = new List<Noise>(32);
+        ParticleSystem[] closeFire;
+        bool eyesBurning;
         float voiceTimer;
 
         void EmitBodies(float now, float dt)
         {
             NetworkManager network = NetworkManager.Singleton;
             if (network == null || network.SpawnManager == null) return;
+            bool eyes = false;
             for (int i = 0; i < system.bodies.Count; i++)
             {
                 BodyBurn burn = system.bodies[i];
@@ -33,6 +36,37 @@ namespace Ilhado
                 if (detail <= 0f) continue;
                 if (body.TryGetComponent(out StructurePiece piece)) BurnPiece(piece, strength, detail, dt);
                 else BurnBody(body, strength, detail, dt, (int)(burn.objectId % 100000));
+                eyes |= strength > 0.3f && OwnEyes(body);
+            }
+            ShowCloseFire(eyes);
+        }
+
+        static bool OwnEyes(NetworkObject body)
+        {
+            PlayerAgent player = Game.localPlayer;
+            return player != null && player.NetworkObject == body && player.isAlive && player.cameraRig != null && !player.cameraRig.isThirdPerson;
+        }
+
+        void ShowCloseFire(bool visible)
+        {
+            if (visible == eyesBurning && (!visible || closeFire != null)) return;
+            eyesBurning = visible;
+            PlayerAgent player = Game.localPlayer;
+            if (closeFire == null)
+            {
+                FireLibrary library = FireLibrary.instance;
+                if (!visible || library == null || library.closeFire == null || player == null || player.cameraRig == null || player.cameraRig.worldCamera == null) return;
+                closeFire = Instantiate(library.closeFire, player.cameraRig.worldCamera.transform, false).GetComponentsInChildren<ParticleSystem>(true);
+            }
+            for (int i = 0; i < closeFire.Length; i++)
+            {
+                if (closeFire[i] == null)
+                {
+                    closeFire = null;
+                    return;
+                }
+                if (visible) closeFire[i].Play(false);
+                else closeFire[i].Stop(false, ParticleSystemStopBehavior.StopEmitting);
             }
         }
 

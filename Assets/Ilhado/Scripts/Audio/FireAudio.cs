@@ -55,7 +55,24 @@ namespace Ilhado
                 };
             }
             recipe.layers = layers;
-            return SfxSynth.CreateClip(recipe);
+            return Seamless(recipe, 0.25f);
+        }
+
+        public static AudioClip Seamless(SfxRecipe recipe, float overlap)
+        {
+            float[] samples = SfxSynth.Render(recipe);
+            int blend = Mathf.Min(samples.Length / 3, Mathf.RoundToInt(overlap * SfxSynth.sampleRate));
+            int length = samples.Length - blend;
+            var loop = new float[length];
+            System.Array.Copy(samples, loop, length);
+            for (int i = 0; i < blend; i++)
+            {
+                float share = (float)i / blend;
+                loop[i] = samples[i] * Mathf.Sqrt(share) + samples[length + i] * Mathf.Sqrt(1f - share);
+            }
+            AudioClip clip = AudioClip.Create(recipe.name, length, 1, SfxSynth.sampleRate, false);
+            if (clip != null) clip.SetData(loop, 0);
+            return clip;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -196,7 +196,7 @@ namespace Ilhado
             get
             {
                 if (heldWeapon != null) return heldWeapon.weaponClass == WeaponClass.Melee || heldWeapon.weaponClass == WeaponClass.Tool ? heldWeapon : null;
-                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable)) return null;
+                if (heldItem != null && (heldItem.isConsumable || heldItem.category == ItemCategory.Placeable || AirstrikeRadio.Holds(heldItem))) return null;
                 return Fists();
             }
         }
@@ -444,6 +444,7 @@ namespace Ilhado
                 if (heldItem != null && heldItem.category == ItemCategory.Explosive && heldWeapon != null) UpdateThrow(dt, time, blocked);
                 else if (heldItem != null && heldItem.isConsumable) UpdateUse(dt, time, blocked);
                 else if (heldItem != null && heldItem.category == ItemCategory.Placeable) UpdatePlacement(blocked);
+                else if (AirstrikeRadio.Holds(heldItem)) UpdateRadio(dt, time, blocked);
                 else UpdateMelee(time, blocked);
             }
             ApplyMotorModifiers();
@@ -1067,6 +1068,22 @@ namespace Ilhado
             useDuration = Mathf.Max(0.2f, heldItem.useTime);
             useProgress01 = 0f;
             inventory.RequestUseRpc(inventory.heldLocation);
+            PlayAction(AvatarAction.Use);
+        }
+
+        void UpdateRadio(float dt, float time, bool blocked)
+        {
+            if (usingItem)
+            {
+                UpdateUse(dt, time, blocked);
+                AirstrikeRadio.Calling();
+                return;
+            }
+            if (!AirstrikeRadio.Aim(player, blocked || time < drawUntil || time < nextUseTime)) return;
+            usingItem = true;
+            useElapsed = 0f;
+            useDuration = AirstrikeSystem.callSeconds;
+            useProgress01 = 0f;
             PlayAction(AvatarAction.Use);
         }
 

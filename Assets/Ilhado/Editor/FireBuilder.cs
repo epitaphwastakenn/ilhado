@@ -12,6 +12,8 @@ namespace Ilhado.EditorTools
         public const string prefabFolder = AssetPaths.localPrefabs + "/Fogo";
         public const string meshFolder = AssetPaths.meshes + "/Fogo";
         public const string libraryPath = AssetPaths.root + "/Resources/" + FireLibrary.resourcePath + ".asset";
+        public const string smallBlastPath = prefabFolder + "/ExplosaoPequena.prefab";
+        public const string largeBlastPath = prefabFolder + "/ExplosaoGrande.prefab";
         const float blastPower = 0.588f;
         const float puffPower = 0.74f;
 
@@ -39,6 +41,11 @@ namespace Ilhado.EditorTools
             library.charredTree = CharredTree();
             library.groundTile = GroundTile();
             library.treeBurn = FireMaterials.treeBurn;
+            library.plane = StrikePlanePrefab();
+            library.bomb = FallingBombPrefab();
+            library.strikeCircle = StrikeCircle();
+            library.speaker = Speaker();
+            library.closeFire = CloseFire();
             BuildKit.SaveAsset(library, libraryPath);
             AssetDatabase.SaveAssets();
         }
@@ -305,6 +312,31 @@ namespace Ilhado.EditorTools
             parts.Add(fire);
             parts.Add(Shock(12f, 0.26f));
             return End(parts, 4.5f, 34f, 22f, 0.6f);
+        }
+
+        public static void Backblast(Transform parent)
+        {
+            FxSpec fire = Fireball("Fogo", 4, new Vector2(0.45f, 0.8f), new Vector2(0.25f, 0.45f), new Vector2(2.5f, 6f));
+            fire.shape = ParticleSystemShapeType.Cone;
+            fire.angle = 14f;
+            fire.radius = 0.04f;
+            FxParticles.Add(parent, fire);
+            FxSpec smoke = Column(6, 1, 0.1f, new Vector2(0.4f, 0.8f), new Vector2(0.6f, 1.2f), new Vector2(0.2f, 0.7f));
+            smoke.name = "Fumaca";
+            smoke.delay = 0.02f;
+            smoke.position = Vector3.zero;
+            smoke.shape = ParticleSystemShapeType.Cone;
+            smoke.angle = 26f;
+            smoke.radius = 0.06f;
+            smoke.speed = new Vector2(0.8f, 3f);
+            smoke.drag = 0.12f;
+            smoke.dragSpeed = 0.4f;
+            FxParticles.Add(parent, smoke);
+            FxSpec sparks = Sparks(8, new Vector2(5f, 12f), new Vector2(0.03f, 0.05f));
+            sparks.shapeTurn = Vector3.zero;
+            sparks.angle = 24f;
+            sparks.radius = 0.05f;
+            FxParticles.Add(parent, sparks);
         }
 
         static GameObject ScorchPrefab()

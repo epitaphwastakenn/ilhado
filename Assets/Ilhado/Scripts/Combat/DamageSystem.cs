@@ -302,7 +302,7 @@ namespace Ilhado
                 float falloff = Mathf.Clamp01(1f - Vector3.Distance(center, closest) / radius);
                 if (falloff <= 0f) continue;
                 if (!structure && Covered(center, bounds)) continue;
-                float amount = (structure ? blast.structureDamage : blast.damage) * falloff;
+                float amount = AirstrikeSystem.Limit(component, (structure ? blast.structureDamage : blast.damage) * falloff);
                 if (amount < 0.5f) continue;
                 Vector3 push = closest - center;
                 DamageInfo info = blast.template;
