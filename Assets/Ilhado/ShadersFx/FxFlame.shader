@@ -3,7 +3,6 @@ Shader "Ilhado/FxFlame"
     Properties
     {
         _Map ("Brilho e fumaca", 2D) = "white" {}
-        _Ramp ("Rampa de fogo", 2D) = "white" {}
         _GlowGain ("Brilho", Float) = 1
         _GlowCover ("Cobertura", Float) = 2.2
         _Smoke ("Fumaca", Float) = 0.35
@@ -12,6 +11,7 @@ Shader "Ilhado/FxFlame"
         _NearTo ("Inteiro a partir de", Float) = 0.7
         _Lean ("Inclinacao com o vento", Float) = 0.08
         _Wave ("Ondulacao", Float) = 0.05
+        _Ahead ("Avanco para a camera", Float) = 0.14
     }
     SubShader
     {
@@ -33,12 +33,9 @@ Shader "Ilhado/FxFlame"
 
             TEXTURE2D(_Map);
             SAMPLER(sampler_Map);
-            TEXTURE2D(_Ramp);
-            SAMPLER(sampler_Ramp);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Map_ST;
-                float4 _Ramp_ST;
                 float _GlowGain;
                 float _GlowCover;
                 float _Smoke;
@@ -47,6 +44,7 @@ Shader "Ilhado/FxFlame"
                 float _NearTo;
                 float _Lean;
                 float _Wave;
+                float _Ahead;
             CBUFFER_END
 
             struct Attributes
@@ -76,7 +74,7 @@ Shader "Ilhado/FxFlame"
                 float rise = max(0.0, positionWS.y - center.y);
                 float2 sway = float2(sin(_Time.y * 2.3 + center.x * 1.7 + v.life.z * 6.0), cos(_Time.y * 1.9 + center.z * 1.3 + v.life.w * 6.0)) * 0.35;
                 positionWS.xz += (_FxWind.xz * (0.6 + 0.8 * v.life.z) + sway) * (rise * rise * _Lean / (1.0 + rise * _Lean));
-                o.positionCS = TransformWorldToHClip(positionWS);
+                o.positionCS = FxAhead(positionWS, _Ahead);
                 o.color = v.color;
                 o.uv = v.uv;
                 o.custom = half4(v.life.x, v.custom.x, v.custom.y, v.custom.z);
@@ -91,14 +89,14 @@ Shader "Ilhado/FxFlame"
                 half2 a = SAMPLE_TEXTURE2D(_Map, sampler_Map, uv.xy).rg;
                 half2 b = SAMPLE_TEXTURE2D(_Map, sampler_Map, uv.zw).rg;
                 half2 body = lerp(a, b, i.custom.x);
-                half fade = FxSoft(i.positionCS, _Softness) * FxNear(i.positionCS.w, _NearFrom, _NearTo);
-                half glow = max(0.0, body.x * body.x * half(1.6 * _GlowGain) - i.custom.z) * i.custom.y;
+                half fade = FxSoftAhead(i.positionCS, _Softness, _Ahead) * FxNear(i.positionCS.w, _NearFrom, _NearTo);
+                half root = lerp(half(smoothstep(0.02, 0.14, frac(i.uv.y * 8.0))), 1.0, i.color.b);
+                half glow = max(0.0, body.x * body.x * half(1.6 * _GlowGain) - i.custom.z) * i.custom.y * root;
                 glow *= glow / (glow + 0.09);
-                half4 ramp = SAMPLE_TEXTURE2D(_Ramp, sampler_Ramp, float2(saturate(glow * 0.625) * 0.99 + 0.005, 0.5));
                 half presence = i.color.a * fade;
-                half3 fire = ramp.rgb * i.color.rgb * (ramp.a * 12.0 * presence);
+                half3 fire = FxHeat(glow) * (i.color.r * presence);
                 half cover = saturate(1.0 - exp(-glow * half(_GlowCover))) * presence;
-                half smoke = body.y * half(_Smoke) * i.custom.w * presence;
+                half smoke = body.y * half(_Smoke) * i.custom.w * presence * root;
                 half total = 1.0 - (1.0 - cover) * (1.0 - smoke);
                 half3 haze = half3(0.03, 0.027, 0.025) * smoke * (1.0 - cover);
                 return FxFog(haze, total, fire, i.positionCS.w);

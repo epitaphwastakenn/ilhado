@@ -29,6 +29,13 @@ namespace Ilhado
             return call;
         }
 
+        public static void Prepare()
+        {
+            Engine();
+            Whistle();
+            Call();
+        }
+
         public static void PlayCall(Vector3 position, bool own)
         {
             FireLibrary library = FireLibrary.instance;

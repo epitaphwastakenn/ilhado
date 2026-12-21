@@ -175,7 +175,7 @@ namespace Ilhado
                 float dx = trader.position.x - target.x;
                 float dz = trader.position.z - target.z;
                 float keep = Game.pois.safeZoneRadius + radius + 4f;
-                if (dx * dx + dz * dz < keep * keep) return "Perto demais do comerciante: os pilotos se recusam a bombardear a zona segura";
+                if (dx * dx + dz * dz < keep * keep) return "Perto demais do comerciante: os pilotos se recusam";
             }
             return null;
         }

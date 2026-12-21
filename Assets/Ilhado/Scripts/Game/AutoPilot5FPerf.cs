@@ -43,6 +43,16 @@ namespace Ilhado
             yield return new WaitForSeconds(3f);
             yield return Measure("sem fogo", 6f);
             float calm = measured;
+            Vector3 yard = Grounded(near + (near - center).normalized * 10f + Vector3.Cross(Vector3.up, near - center).normalized * 14f);
+            yield return Face(yard + Vector3.up * 2f);
+            yield return new WaitForSeconds(0.5f);
+            for (int i = 0; i < 3; i++)
+            {
+                Boom(yard + Vector3.up * 0.3f, 5f, i == 2 ? 650f : 120f);
+                yield return Measure(i == 0 ? "primeira granada" : i == 1 ? "segunda granada" : "primeira C4", 2f);
+                yield return new WaitForSeconds(1f);
+            }
+            yield return Face(center + Vector3.up * 3f);
             for (int i = 0; i < 14; i++)
             {
                 Vector3 spot = Grounded(center + Quaternion.Euler(0f, i * 51f, 0f) * Vector3.forward * (3f + i * 1.7f));

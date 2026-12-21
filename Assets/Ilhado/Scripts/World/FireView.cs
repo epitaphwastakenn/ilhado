@@ -45,7 +45,10 @@ namespace Ilhado
         public float flameReach = 130f;
         public float smokeReach = 420f;
         public float hazeReach = 34f;
+        public float leanest = 0.45f;
         public Color lightColor = new Color(1f, 0.56f, 0.22f, 1f);
+
+        static readonly Color airborne = new Color(1f, 1f, 0f, 1f);
 
         readonly List<Glow> glows = new List<Glow>(64);
         readonly List<Hearth> hearths = new List<Hearth>(8);
@@ -95,6 +98,7 @@ namespace Ilhado
             BeginVoices();
             system.grounds.OnListChanged += OnGrounds;
             groundsDirty = true;
+            StartCoroutine(Warm());
         }
 
         void Unbind()
@@ -120,7 +124,7 @@ namespace Ilhado
             wind = FireWind.At(now);
             eye = EyePosition();
             float frame = Time.smoothDeltaTime;
-            ease = Mathf.MoveTowards(ease, frame > 0.022f ? 0.45f : frame < 0.0165f ? 1f : ease, dt * 0.35f);
+            ease = Mathf.Max(leanest, Mathf.MoveTowards(ease, frame > 0.022f ? 0.45f : frame < 0.0165f ? 1f : ease, dt * 0.35f));
             glows.Clear();
             UpdateGround(now);
             EmitGrounds(now, dt);
@@ -152,11 +156,12 @@ namespace Ilhado
 
         float Detail(float distance, float reach) => distance > reach ? 0f : (Mathf.Clamp01(1.15f - distance / (reach * 0.75f)) * 0.8f + 0.2f) * ease;
 
-        void Flame(Vector3 position, float width, float life, bool low, float push)
+        void Flame(Vector3 position, float width, float life, bool low, float push, bool rooted = false)
         {
             var emit = new ParticleSystem.EmitParams { position = position, startLifetime = life, applyShapeToPosition = false };
             emit.velocity = new Vector3(wind.x * 0.18f, push, wind.z * 0.18f);
             emit.startSize3D = low ? new Vector3(width * 1.9f, width * 0.95f, width) : new Vector3(width, width * 2f, width);
+            emit.startColor = rooted ? Color.white : airborne;
             (low ? wide : tall).Emit(emit, 1);
         }
 
@@ -249,7 +254,7 @@ namespace Ilhado
                     if (Mathf.Abs(y - center.y) > 2.5f) continue;
                     bool low = Random.value < 0.55f;
                     float width = (low ? Random.Range(0.95f, 1.65f) : Random.Range(0.7f, 1.3f)) * (0.5f + strength * 0.5f) * (0.75f + radius * 0.2f) * grow;
-                    Flame(new Vector3(x, y - 0.06f, z), width, Random.Range(0.8f, 1.5f), low, Random.Range(0.05f, 0.35f));
+                    Flame(new Vector3(x, y - 0.06f, z), width, Random.Range(0.8f, 1.5f), low, Random.Range(0.05f, 0.35f), true);
                 }
                 if (distance < hazeReach && Count(0.5f * strength * dt) > 0) Haze(center + Vector3.up * (1.4f + radius * 0.3f), 1.6f + radius);
                 int sparks = Count(1.5f * strength * detail * dt);
@@ -294,7 +299,10 @@ namespace Ilhado
                 }
                 float strength = Mathf.Min(Mathf.Clamp01(age / 1.8f), Mathf.Clamp01((seconds - age) / (seconds * 0.24f)));
                 EmitTreeFire(plant, progress, strength, distance, dt);
-                glows.Add(new Glow { id = 1000000000 + burn.nodeId, position = plant.position + Vector3.up * Mathf.Min(plant.height * 0.5f, 4.5f), strength = (7f + plant.crown * 2.4f) * strength, range = 13f + plant.crown * 2.6f });
+                Vector3 facing = eye - plant.position;
+                facing.y = 0f;
+                Vector3 lamp = plant.position + Vector3.up * Mathf.Min(plant.height * 0.4f, 3.4f) + facing.normalized * Mathf.Min(1.2f + plant.crown * 0.35f, 2.8f);
+                glows.Add(new Glow { id = 1000000000 + burn.nodeId, position = lamp, strength = (7f + plant.crown * 2.4f) * strength, range = 14f + plant.crown * 2.8f });
             }
             dropped.Clear();
             foreach (KeyValuePair<int, ResourceNode> pair in shown)
@@ -308,10 +316,10 @@ namespace Ilhado
             }
         }
 
-        static float Share(BurnPlant plant, float level)
+        static float Share(BurnPlant plant, PlantSkin skin, float level)
         {
-            if (plant.skin == null) return level;
-            Vector3[] points = plant.skin.points;
+            if (skin == null) return level;
+            Vector3[] points = skin.points;
             float height = plant.position.y + plant.height * level;
             int low = 0;
             int high = points.Length;
@@ -324,18 +332,18 @@ namespace Ilhado
             return low / (float)points.Length;
         }
 
-        static Vector3 Spot(BurnPlant plant, float low, float high) => Spot(plant, low, high, out Vector3 _);
+        static Vector3 Spot(BurnPlant plant, PlantSkin skin, float low, float high) => Spot(plant, skin, low, high, out Vector3 _);
 
-        static Vector3 Spot(BurnPlant plant, float low, float high, out Vector3 outward)
+        static Vector3 Spot(BurnPlant plant, PlantSkin skin, float low, float high, out Vector3 outward)
         {
             outward = Vector3.up;
-            if (plant.skin == null) return plant.position + Random.insideUnitSphere * plant.crown * 0.6f + Vector3.up * (plant.height * Random.Range(low, high));
-            int count = plant.skin.points.Length;
+            if (skin == null) return plant.position + Random.insideUnitSphere * plant.crown * 0.6f + Vector3.up * (plant.height * Random.Range(low, high));
+            int count = skin.points.Length;
             int from = Mathf.Clamp(Mathf.FloorToInt(low * count), 0, count - 1);
             int to = Mathf.Clamp(Mathf.CeilToInt(high * count), from + 1, count);
             int index = Random.Range(from, to);
-            outward = plant.place.MultiplyVector(plant.skin.normals[index]).normalized;
-            return plant.place.MultiplyPoint3x4(plant.skin.points[index]);
+            outward = plant.place.MultiplyVector(skin.normals[index]).normalized;
+            return plant.place.MultiplyPoint3x4(skin.points[index]);
         }
 
         void EmitTreeFire(BurnPlant plant, float progress, float strength, float distance, float dt)
@@ -347,34 +355,37 @@ namespace Ilhado
             float body = Mathf.Clamp(plant.crown, 0.8f, 5.5f);
             float big = Mathf.InverseLerp(0.8f, 5f, body);
             float line = bush ? 0f : Mathf.Clamp01((BurnOf(progress) * 1.92f - 0.8f) / 0.9f);
-            float low = bush ? 0.12f : Mathf.Clamp(Share(plant, line - 0.05f), 0.1f, 0.9f);
+            float low = bush ? 0.12f : Mathf.Clamp(Share(plant, plant.skin, line - 0.05f), 0.1f, 0.9f);
             float high = Mathf.Max(low + 0.08f, Mathf.Lerp(0.3f, 1f, climb));
+            float leafless = bush ? 0f : Mathf.InverseLerp(0.8f, 0.98f, line);
+            float bare = plant.bones != null ? Share(plant, plant.bones, line) : 0f;
             if (detail > 0f)
             {
                 float grow = 1f + (1f - detail) * 0.8f;
-                int flames = Count((bush ? 9f : 10f + body * 7.5f) * strength * detail * dt);
+                int flames = Count((bush ? 9f : 12f + body * 11f) * strength * detail * dt);
                 for (int k = 0; k < flames; k++)
                 {
-                    bool crown = Random.value < crownShare * 0.85f;
+                    bool crown = Random.value < crownShare * Mathf.Lerp(0.82f, 0f, leafless);
+                    bool branch = !crown && bare > 0.05f;
                     float top = crown && !bush && Random.value < 0.5f ? Mathf.Min(high, low + 0.25f) : high;
                     Vector3 outward;
-                    Vector3 spot = crown ? Spot(plant, low, top, out outward) : Spot(plant, 0f, bush ? 0.5f : 0.16f, out outward);
-                    if (crown && Vector3.Dot(outward, eye - spot) < 0f) spot = Spot(plant, low, top, out outward);
-                    float width = crown ? Mathf.Lerp(0.9f, 2.7f, big) * (Random.value < 0.4f ? Random.Range(0.4f, 0.65f) : Random.Range(0.75f, 1.25f)) : Mathf.Lerp(0.55f, 1.25f, big) * Random.Range(0.75f, 1.2f);
+                    Vector3 spot = crown ? Spot(plant, plant.skin, low, top, out outward) : branch ? Spot(plant, plant.bones, 0f, bare, out outward) : Spot(plant, plant.skin, 0f, bush ? 0.5f : 0.16f, out outward);
+                    if (crown && Vector3.Dot(outward, eye - spot) < 0f) spot = Spot(plant, plant.skin, low, top, out outward);
+                    float width = crown ? Mathf.Lerp(1f, 3f, big) * (Random.value < 0.35f ? Random.Range(0.4f, 0.65f) : Random.Range(0.75f, 1.25f)) : Mathf.Lerp(0.55f, branch ? 1f : 1.25f, big) * Random.Range(0.65f, 1.2f);
                     spot += outward * (0.1f + width * 0.16f) + (eye - spot).normalized * Mathf.Min(0.9f, width * 0.3f);
                     Flame(spot - Vector3.up * (width * 0.3f), width * (0.55f + 0.45f * strength) * grow, Random.Range(0.75f, 1.4f), crown && Random.value < 0.3f, Random.Range(0.3f, 1.3f));
                 }
-                if (distance < hazeReach && Count(1.1f * strength * dt) > 0) Haze(Spot(plant, 0.3f, 1f) + Vector3.up * (1f + big * 2f), 2f + big * 3f);
+                if (distance < hazeReach && Count(1.1f * strength * dt) > 0) Haze(Spot(plant, plant.skin, 0.3f, 1f) + Vector3.up * (1f + big * 2f), 2f + big * 3f);
                 int sparks = Count((5f + body * 2.2f) * strength * detail * dt);
-                for (int k = 0; k < sparks; k++) Ember(Spot(plant, 0.1f, 1f), Random.Range(1.2f, 3.8f));
-                int leaves = bush ? 0 : Count(2.4f * crownShare * strength * detail * body * dt);
-                for (int k = 0; k < leaves; k++) Falling(Spot(plant, low, high));
+                for (int k = 0; k < sparks; k++) Ember(Random.value < bare ? Spot(plant, plant.bones, 0.1f, 1f) : Spot(plant, plant.skin, low, 1f), Random.Range(1.2f, 3.8f));
+                int leaves = bush ? 0 : Count(2.6f * crownShare * (1f - leafless) * strength * detail * body * dt);
+                for (int k = 0; k < leaves; k++) Falling(Spot(plant, plant.skin, low, high));
             }
             float size = bush ? 2.4f : Mathf.Lerp(3f, 7.2f, big);
             int puffs = Count((bush ? 1.1f : 2.6f + big * 1.6f) * strength * ease * Mathf.Lerp(1f, 0.6f, distance / smokeReach) * dt);
             for (int k = 0; k < puffs; k++)
             {
-                Vector3 spot = Spot(plant, bush ? 0.4f : Mathf.Max(low, Mathf.Lerp(0.05f, 0.45f, crownShare)), 1f);
+                Vector3 spot = Spot(plant, plant.skin, bush ? 0.4f : Mathf.Max(low, Mathf.Lerp(0.05f, 0.45f, crownShare)), 1f);
                 spot = Vector3.Lerp(spot, new Vector3(plant.position.x, spot.y, plant.position.z), 0.4f) + Vector3.up * (size * 0.3f);
                 Smoke(spot, size * Random.Range(0.8f, 1.3f), Random.Range(6f, 10f), Random.Range(2f, 3.1f), Random.Range(0.13f, 0.24f), 0.66f);
             }
@@ -393,7 +404,10 @@ namespace Ilhado
             int puffs = Count(0.7f * strength * dt);
             for (int k = 0; k < puffs; k++) Smoke(plant.position + Vector3.up * (plant.height * Random.Range(0.25f, 0.85f)), Random.Range(1.2f, 2.2f), Random.Range(3.5f, 6f), Random.Range(0.6f, 1.3f), Random.Range(0.38f, 0.52f), 0.4f);
             int sparks = Count(1.8f * strength * dt);
-            for (int k = 0; k < sparks; k++) Ember(plant.position + new Vector3(Random.Range(-0.3f, 0.3f), plant.height * Random.Range(0.1f, 0.8f), Random.Range(-0.3f, 0.3f)), Random.Range(0.1f, 0.8f));
+            for (int k = 0; k < sparks; k++) Ember(Spot(plant, plant.bones ?? plant.skin, 0f, 1f), Random.Range(0.1f, 0.8f));
+            if (strength < 0.35f || distance > flameReach) return;
+            int licks = Count(2.2f * (strength - 0.35f) * dt * Mathf.Clamp(plant.crown, 1f, 4f));
+            for (int k = 0; k < licks; k++) Flame(Spot(plant, plant.bones ?? plant.skin, 0f, 0.9f), Random.Range(0.3f, 0.6f), Random.Range(0.5f, 1f), false, Random.Range(0.1f, 0.4f));
         }
 
         void UpdateLamps(float dt)

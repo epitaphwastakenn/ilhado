@@ -1476,7 +1476,7 @@ namespace Ilhado.EditorTools
             source.maxDistance = 18f;
             source.dopplerLevel = 0f;
             campfire.crackleSource = source;
-            FireBuilder.FlameLoop(parts.visual, new Vector3(0f, 0.06f, 0f), 0.86f, 1f, Layers.structure);
+            FireBuilder.FlameLoop(parts.visual, new Vector3(0f, 0.14f, 0f), 0.86f, 1f, Layers.structure);
         }
 
         static ParticleSystem LoopParticles(GameObject target, Material material, float rate, float lifetime, float speed, float size)

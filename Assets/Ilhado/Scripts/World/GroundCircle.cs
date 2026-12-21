@@ -86,11 +86,11 @@ namespace Ilhado
             if (age < duration + linger)
             {
                 float pulse = Mathf.Sin(age * 22f) * 0.5f + 0.5f;
-                Paint(color, 1f, 0.4f + pulse * 0.12f, 1f, 0f);
+                Paint(color, 1f, Mathf.Lerp(0.4f, 0.1f, (age - duration) * 4f) + pulse * 0.05f, 1f, 0f);
                 return;
             }
             float fade = Mathf.Clamp01(1f - (age - duration - linger) / 0.45f);
-            Paint(color, 1f, 0.5f * fade, fade, 0f);
+            Paint(color, 1f, 0.12f * fade, fade, 0f);
         }
     }
 }

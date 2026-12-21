@@ -417,7 +417,7 @@ namespace Ilhado.EditorTools
             campfireLamp.nightOnly = false;
             campfireLamp.flicker = 0.35f;
             campfireLamp.lamp = AddPointLight(campfire, new Vector3(0f, 0.9f, 0f), new Color(1f, 0.6f, 0.28f), 15f, 7f);
-            campfireLamp.flame = FireBuilder.FlameLoop(campfire.transform, new Vector3(0f, -0.02f, 0f), 1.05f, 1.15f, 0);
+            campfireLamp.flame = FireBuilder.FlameLoop(campfire.transform, new Vector3(0f, 0.08f, 0f), 1.05f, 1.15f, 0);
             BuildingBuilder.AddWorldCampfire(campfire);
             BuildKit.SavePrefab(campfire, WorldPropBuilder.campfirePrefabPath);
             GameObject torch = BuildKit.NewObject("Tocha");

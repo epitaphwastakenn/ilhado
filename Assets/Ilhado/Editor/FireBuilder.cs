@@ -185,7 +185,7 @@ namespace Ilhado.EditorTools
 
         static FxSpec Embers(int count, Vector2 speed, float radius)
         {
-            return new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, count = count, life = new Vector2(1.3f, 3.4f), speed = speed, size = new Vector2(0.045f, 0.11f), shape = ParticleSystemShapeType.Hemisphere, radius = radius, shapeTurn = new Vector3(-90f, 0f, 0f), drag = 0.08f, dragSpeed = 0.7f, gravity = 0.05f, rise = new Vector2(0.2f, 1.3f), noise = 1.1f, noiseScale = 0.55f, noiseSpeed = 0.6f, fade = EmberFade(), fudge = -4f };
+            return new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, count = count, life = new Vector2(1.3f, 3.4f), speed = speed, size = new Vector2(0.045f, 0.11f), shape = ParticleSystemShapeType.Hemisphere, radius = radius, shapeTurn = new Vector3(-90f, 0f, 0f), drag = 0.08f, dragSpeed = 0.7f, gravity = 0.05f, rise = new Vector2(0.2f, 1.3f), noise = 1.1f, noiseScale = 0.55f, noiseSpeed = 0.6f, fade = EmberFade(), maxSize = 0.025f, fudge = -4f };
         }
 
         static FxSpec DustRing(int count, Vector2 speed, Vector2 size, Vector2 life)
@@ -206,6 +206,19 @@ namespace Ilhado.EditorTools
         static FxSpec Column(int count, int waves, float gap, Vector2 size, Vector2 life, Vector2 rise)
         {
             return new FxSpec { name = "Coluna", kind = FxKind.Volume, material = FireMaterials.smoke, count = count, waves = waves, waveGap = gap, duration = waves * gap + 0.1f, delay = 0.16f, life = life, speed = new Vector2(0.2f, 0.9f), size = size, turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-9f, 9f), radius = 0.9f, position = new Vector3(0f, 1.3f, 0f), colorA = new Color(0.22f, 0.21f, 0.2f, 1f), colorB = new Color(0.36f, 0.345f, 0.33f, 1f), framePower = puffPower, fade = FxParticles.Alpha((0f, 0f), (0.08f, 0.85f), (0.4f, 0.66f), (0.72f, 0.3f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.5f), (0.25f, 0.95f), (1f, 2f)), rise = rise, noise = 0.25f, noiseScale = 0.2f, noiseSpeed = 0.25f, fudge = 2f, fireLight = 1.2f };
+        }
+
+        static FxSpec Crater(int waves, float gap, Vector2 size, Vector2 life)
+        {
+            FxSpec smoke = Column(1, waves, gap, size, life, new Vector2(1f, 2f));
+            smoke.name = "Cratera";
+            smoke.delay = 0.9f;
+            smoke.radius = 0.6f;
+            smoke.position = new Vector3(0f, size.x * 0.4f, 0f);
+            smoke.startFrame = new Vector2(0.24f, 0.38f);
+            smoke.frameSpan = 0.6f;
+            smoke.fade = FxParticles.Alpha((0f, 0f), (0.12f, 0.62f), (0.45f, 0.42f), (1f, 0f));
+            return smoke;
         }
 
         static GameObject BlastSmall()
@@ -251,6 +264,7 @@ namespace Ilhado.EditorTools
             lobes.rise = new Vector2(0.4f, 1.8f);
             parts.Add(lobes);
             parts.Add(Column(3, 7, 0.14f, new Vector2(2.9f, 4.4f), new Vector2(4.5f, 7.5f), new Vector2(1.1f, 2.7f)), parts.drifting);
+            parts.Add(Crater(13, 0.3f, new Vector2(1.5f, 2.6f), new Vector2(2.8f, 4.4f)), parts.grounded, parts.drifting);
             parts.Add(DustRing(24, new Vector2(9f, 16f), new Vector2(1.7f, 2.9f), new Vector2(1.2f, 2.6f)), parts.grounded, parts.dust);
             parts.Add(Plume(10, new Vector2(8f, 16f), new Vector2(1.4f, 2.4f), 24f), parts.grounded, parts.dust);
             parts.Add(Clods(26, new Vector2(7f, 16f), new Vector2(0.07f, 0.24f)), parts.grounded, parts.chunks);
@@ -289,6 +303,7 @@ namespace Ilhado.EditorTools
             column.radius = 1.5f;
             column.position = new Vector3(0f, 2.4f, 0f);
             parts.Add(column, parts.drifting);
+            parts.Add(Crater(26, 0.3f, new Vector2(2.4f, 4f), new Vector2(3.6f, 6f)), parts.grounded, parts.drifting);
             parts.Add(DustRing(36, new Vector2(15f, 26f), new Vector2(2.6f, 4.6f), new Vector2(1.8f, 3.8f)), parts.grounded, parts.dust);
             parts.Add(Plume(16, new Vector2(12f, 24f), new Vector2(2.1f, 3.7f), 20f), parts.grounded, parts.dust);
             parts.Add(Clods(48, new Vector2(10f, 24f), new Vector2(0.09f, 0.4f)), parts.grounded, parts.chunks);
@@ -299,45 +314,49 @@ namespace Ilhado.EditorTools
             parts.Add(Shock(26f, 0.36f));
         }
 
+        static FxSpec Jet(string name, int count, Vector2 speed, Vector2 size, float angle, Vector2 life)
+        {
+            FxSpec jet = Plume(count, speed, size, angle);
+            jet.name = name;
+            jet.life = life;
+            jet.radius = 0.35f;
+            jet.gravity = 1.6f;
+            jet.drag = 0f;
+            jet.stretch = true;
+            jet.lengthScale = 1.7f;
+            jet.velocityScale = 0.05f;
+            jet.startFrame = new Vector2(0.3f, 0.44f);
+            jet.frameSpan = 0.55f;
+            jet.colorA = new Color(0.97f, 0.99f, 1f, 1f);
+            jet.colorB = new Color(0.84f, 0.93f, 0.98f, 1f);
+            jet.fade = FxParticles.Alpha((0f, 0f), (0.04f, 0.85f), (0.45f, 0.62f), (1f, 0f));
+            jet.grow = FxParticles.Curve((0f, 0.4f), (0.3f, 0.95f), (1f, 1.7f));
+            return jet;
+        }
+
         static GameObject BlastWater()
         {
             BlastParts parts = Begin("ExplosaoNaAgua");
-            var foam = new Color(0.93f, 0.97f, 1f, 1f);
-            var spray = new Color(0.78f, 0.89f, 0.96f, 1f);
             parts.Add(Flash(13f, 0.09f, 0.8f));
-            FxSpec tower = Plume(16, new Vector2(12f, 23f), new Vector2(1.5f, 2.6f), 11f);
-            tower.name = "Torre";
-            tower.gravity = 1.5f;
-            tower.drag = 0.03f;
-            tower.colorA = foam;
-            tower.colorB = spray;
-            tower.life = new Vector2(1.1f, 2f);
-            parts.Add(tower);
-            FxSpec skirt = Plume(12, new Vector2(6f, 12f), new Vector2(1.2f, 2f), 48f);
-            skirt.name = "Saia";
-            skirt.gravity = 1.4f;
-            skirt.colorA = foam;
-            skirt.colorB = spray;
-            parts.Add(skirt);
-            FxSpec ring = DustRing(22, new Vector2(7f, 12f), new Vector2(1.5f, 2.4f), new Vector2(1.2f, 2.2f));
-            ring.name = "Espuma";
-            ring.colorA = foam;
-            ring.colorB = spray;
-            ring.rise = new Vector2(0f, 0.3f);
-            parts.Add(ring);
-            FxSpec drops = Clods(50, new Vector2(8f, 20f), new Vector2(0.05f, 0.13f));
-            drops.name = "Gotas";
-            drops.colorA = new Color(0.85f, 0.94f, 1f, 0f);
-            drops.colorB = new Color(0.62f, 0.8f, 0.92f, 0f);
-            drops.collide = false;
-            drops.life = new Vector2(0.9f, 1.8f);
-            parts.Add(drops);
-            FxSpec fire = Fireball("Bola", 4, new Vector2(2.6f, 3.8f), new Vector2(0.7f, 1.2f), new Vector2(1f, 4f));
-            fire.position = new Vector3(0f, 0.6f, 0f);
+            FxSpec fire = Fireball("Bola", 3, new Vector2(2.2f, 3.2f), new Vector2(0.4f, 0.75f), new Vector2(1f, 4f));
+            fire.position = new Vector3(0f, 0.5f, 0f);
             fire.rise = new Vector2(1f, 2.5f);
             parts.Add(fire);
+            parts.Add(Jet("Coluna", 34, new Vector2(4f, 25f), new Vector2(1.1f, 2f), 7f, new Vector2(1.2f, 2.2f)));
+            parts.Add(Jet("Leque", 30, new Vector2(5f, 17f), new Vector2(0.7f, 1.4f), 34f, new Vector2(0.9f, 1.7f)));
+            parts.Add(Jet("Respingos", 34, new Vector2(9f, 24f), new Vector2(0.14f, 0.36f), 46f, new Vector2(0.8f, 1.6f)));
+            FxSpec surge = DustRing(30, new Vector2(6f, 11f), new Vector2(1.5f, 2.6f), new Vector2(1.4f, 2.8f));
+            surge.name = "Onda";
+            surge.colorA = new Color(0.97f, 0.99f, 1f, 1f);
+            surge.colorB = new Color(0.86f, 0.94f, 0.98f, 1f);
+            surge.rise = new Vector2(0f, 0.3f);
+            surge.startFrame = new Vector2(0.28f, 0.42f);
+            surge.frameSpan = 0.56f;
+            parts.Add(surge);
+            var foam = new FxSpec { name = "Espuma", kind = FxKind.Volume, material = FireMaterials.dust, count = 5, life = new Vector2(3.4f, 5f), size = new Vector2(4.5f, 7f), turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-8f, 8f), radius = 1.1f, shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), position = new Vector3(0f, 0.1f, 0f), flat = true, colorA = new Color(0.95f, 0.98f, 1f, 1f), colorB = new Color(0.85f, 0.94f, 0.98f, 1f), framePower = puffPower, startFrame = new Vector2(0.35f, 0.5f), frameSpan = 0.48f, fade = FxParticles.Alpha((0f, 0f), (0.1f, 0.6f), (0.5f, 0.4f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.35f), (0.25f, 0.9f), (1f, 1.5f)), fudge = 5f, fireLight = 0.4f };
+            parts.Add(foam);
             parts.Add(Shock(12f, 0.26f));
-            return End(parts, 4.5f, 90f, 36f, 0.7f, 2.2f, 0.35f);
+            return End(parts, 5.4f, 90f, 36f, 0.7f, 2.2f, 0.35f);
         }
 
         public static void Backblast(Transform parent)

@@ -57,14 +57,18 @@ half FloraBurnt(float3 positionWS, half4 burn, out half blaze)
     float front = _Burn * (0.6 + climb + ragged) - rise * climb - noise * ragged;
     blaze = half(smoothstep(0.535, 0.6, front) * _Blaze);
     clip(0.6 - front);
-    return half(smoothstep(-0.22, 0.24, front) * _Blaze);
+    float charred = smoothstep(-0.02, 0.44, front) * _Blaze;
+    float coal = smoothstep(0.46, 0.78, FxNoise3(positionWS * 1.9 + float3(0.0, -_Time.y * 0.9, 0.0)) * 0.6 + noise * 0.4);
+    blaze = max(blaze, half(coal * charred * charred * 0.62));
+    return half(charred);
     #else
     blaze = 0.0;
     if (max(burn.r, max(burn.a, burn.g)) < 0.004) return 0.0;
     float noise = FxNoise3(positionWS * 5.3);
     float gone = burn.a * 1.25 - noise * 0.8;
     clip(0.22 - gone * (1.0 - _Keep));
-    blaze = burn.g * half(smoothstep(-0.02, 0.21, gone));
+    float vein = 1.0 - smoothstep(0.0, 0.3, abs(FxNoise3(positionWS * 4.7 + 3.0) - 0.5) * 2.0);
+    blaze = burn.g * half(smoothstep(-0.02, 0.21, gone) * lerp(1.0, vein * 0.85, _Keep));
     return max(burn.r, half(smoothstep(-0.4, 0.0, gone)));
     #endif
 }

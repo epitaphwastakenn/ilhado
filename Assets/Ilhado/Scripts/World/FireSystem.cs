@@ -395,21 +395,10 @@ namespace Ilhado
 
         public static void ServerBlast(Vector3 center, float radius, float structureDamage, DamageInfo template)
         {
-            FireSystem system = instance;
-            if (system == null || !system.IsSpawned || !system.IsServer)
-            {
-                if (Game.projectiles != null) Game.projectiles.BroadcastExplosion(center, radius);
-                return;
-            }
             bool heavy = structureDamage >= 500f || radius >= 6.5f;
-            system.BlastRpc(center, radius, heavy);
-            system.ServerScar(center, radius, heavy, template.fromPlayer ? template.attackerClientId : DamageInfo.noClient);
-        }
-
-        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-        void BlastRpc(Vector3 center, float radius, bool heavy)
-        {
-            if (Game.projectiles != null) Game.projectiles.PlayExplosion(center, radius, true, heavy);
+            if (Game.projectiles != null) Game.projectiles.BroadcastExplosion(center, heavy ? -radius : radius);
+            FireSystem system = instance;
+            if (system != null && system.IsSpawned && system.IsServer) system.ServerScar(center, radius, heavy, template.fromPlayer ? template.attackerClientId : DamageInfo.noClient);
         }
 
         public static void ServerBlaze(Vector3 position, float radius, float seconds)

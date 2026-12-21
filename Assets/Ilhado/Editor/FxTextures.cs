@@ -12,7 +12,6 @@ namespace Ilhado.EditorTools
         const string folder = AssetPaths.art + "/Fx";
         public const int tiles = 8;
         public const float glowRange = 1.6f;
-        public const float rampRange = 12f;
 
         public static Texture2D blastA => Load("FxBlastA");
         public static Texture2D blastB => Load("FxBlastB");
@@ -20,7 +19,6 @@ namespace Ilhado.EditorTools
         public static Texture2D puffB => Load("FxPuffB");
         public static Texture2D flame => Load("FxFlame");
         public static Texture2D wall => Load("FxWall");
-        public static Texture2D ramp => Load("FxRamp");
         public static Texture2D dot => Load("FxSoftDot");
         public static Texture2D flare => Load("FxFlareFine");
         public static Texture2D spark => Load("FxSpark");
@@ -56,7 +54,6 @@ namespace Ilhado.EditorTools
                 Save("FxWall", Sheet(FluidRecipes.Flame(new FlameSpec { unit = 64, nx = 128, ny = 80, nz = 48, width = 192, height = 96, burnerX = 0.8f, burnerZ = 0.2f, lick = 7f, fullness = 0.3f, heatLoss = 1.9f, cropX = 0.94f, cropTop = 0.9f, seed = 8 }), Burning), true);
                 baked++;
             }
-            if (!Fresh("FxRamp")) Save("FxRamp", Ramp(), false);
             if (!Fresh("FxSoftDot")) Save("FxSoftDot", Shape(64, Dot), true);
             if (!Fresh("FxFlareFine")) Save("FxFlareFine", Shape(256, Flare), true);
             if (!Fresh("FxSpark")) Save("FxSpark", Shape(64, Spark), true);
@@ -92,38 +89,6 @@ namespace Ilhado.EditorTools
                 }
             }
             texture.SetPixels32(pixels);
-            texture.Apply(false, false);
-            return texture;
-        }
-
-        static readonly Vector4[] heat =
-        {
-            new Vector4(0f, 0f, 0f, 0f),
-            new Vector4(0.1f, 0.012f, 0.002f, 0.1f),
-            new Vector4(0.85f, 0.11f, 0.01f, 0.28f),
-            new Vector4(2.4f, 0.6f, 0.05f, 0.5f),
-            new Vector4(4.6f, 1.9f, 0.28f, 0.75f),
-            new Vector4(7.5f, 4.8f, 1.7f, 1f),
-            new Vector4(11.5f, 9.5f, 5.6f, 1.6f)
-        };
-
-        static Texture2D Ramp()
-        {
-            const int width = 128;
-            var texture = new Texture2D(width, 4, TextureFormat.RGBA32, false);
-            for (int x = 0; x < width; x++)
-            {
-                float value = (x + 0.5f) / width * glowRange;
-                int k = 0;
-                while (k < heat.Length - 2 && value > heat[k + 1].w) k++;
-                float t = Mathf.InverseLerp(heat[k].w, heat[k + 1].w, value);
-                Vector3 light = Vector3.Lerp(heat[k], heat[k + 1], t);
-                float peak = Mathf.Max(0.0001f, Mathf.Max(light.x, Mathf.Max(light.y, light.z)));
-                float code = Mathf.Clamp01(peak / rampRange);
-                Color hue = new Color(light.x / peak, light.y / peak, light.z / peak).gamma;
-                hue.a = code;
-                for (int y = 0; y < 4; y++) texture.SetPixel(x, y, hue);
-            }
             texture.Apply(false, false);
             return texture;
         }

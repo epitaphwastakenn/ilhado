@@ -34,6 +34,7 @@ namespace Ilhado
 
         static IEnumerator Camp()
         {
+            player.model.gameObject.SetActive(true);
             Vector3 site = Clearing(int.Parse(Option("-f5Site", "1")));
             yield return MovePlayer(site + new Vector3(0f, 0f, -14f));
             StructurePiece hearth = Raise("fogueira", site, 0f);
@@ -52,8 +53,10 @@ namespace Ilhado
                     yield return new WaitForSeconds(0.13f);
                 }
                 Snap($"{period}_fogueira_longe", site + new Vector3(-1.5f, 1.7f, -7f), site + Vector3.up * 1.2f, 60f);
+                Develop();
                 yield return Torches(period);
                 yield return BurnMe(period, site);
+                Develop();
             }
             yield return Homes(periods, yard, cabin);
         }

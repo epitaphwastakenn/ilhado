@@ -37,13 +37,12 @@ namespace Ilhado
                     if (near) continue;
                     int count = 0;
                     int grass = 0;
-                    for (int k = 0; k < nodes.Count; k++)
+                    fires.plants.Near(node.transform.position, 14f, plants);
+                    for (int k = 0; k < plants.Count; k++)
                     {
-                        if (nodes[k].kind != ResourceKind.Wood) continue;
-                        Vector3 offset = nodes[k].transform.position - node.transform.position;
-                        if (offset.x * offset.x + offset.z * offset.z > 196f) continue;
-                        count++;
+                        if (plants[k].node.kind == ResourceKind.Wood) count++;
                     }
+                    if (count < 4) continue;
                     for (int k = 0; k < 12; k++)
                     {
                         Vector3 around = node.transform.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * (3f + k % 3 * 3f);
@@ -107,6 +106,7 @@ namespace Ilhado
         static IEnumerator Burn()
         {
             player.model.gameObject.SetActive(false);
+            if (FireView.current != null) FireView.current.leanest = 1f;
             string[] periods = Option("-f5Periods", "dia,noite").Split(',');
             for (int p = 0; p < periods.Length; p++)
             {
@@ -208,7 +208,7 @@ namespace Ilhado
                 for (int i = 0; i < fires.grounds.Count; i++) reach = Mathf.Max(reach, new Vector2(fires.grounds[i].x - center.x, fires.grounds[i].z - center.z).magnitude);
                 bool over = fires.FlamingGrounds(fires.clock) == 0 && fires.BurningTrees(fires.clock) == 0;
                 Check(over, $"incêndio {round} apagou sozinho em {lasted:0} s: {fires.trees.Count} de {neighbours} árvores, {fires.grounds.Count} focos no chão, alcance {reach:0} m, pico {topGround} focos e {topTrees} árvores");
-                Check(fires.trees.Count <= fires.outbreakTrees + 4 && fires.grounds.Count <= fires.outbreakGrounds + 20, "incêndio dentro do limite");
+                Check(fires.trees.Count <= fires.outbreakTrees * 2 + 6 && fires.grounds.Count <= fires.outbreakGrounds * 2, "dois focos juntos dentro do limite de dois incêndios");
                 fires.ServerExtinguishAll();
                 yield return new WaitForSeconds(0.5f);
             }
@@ -351,7 +351,7 @@ namespace Ilhado
             Vector3 site = Clearing(0);
             yield return MovePlayer(site + new Vector3(0f, 0f, -9f));
             SetClock(false, 0.4f);
-            string enemyId = Option("-f5Enemy", "slime");
+            string enemyId = Option("-f5Enemy", "gosma");
             Enemy enemy = Game.enemies.ServerSpawn(enemyId, site + Vector3.up * 0.3f, 6f);
             yield return new WaitForSeconds(0.6f);
             Check(enemy != null, "inimigo criado: " + enemyId);
@@ -370,6 +370,7 @@ namespace Ilhado
                 enemy.NetworkObject.Despawn(true);
             }
             player.vitals.godMode = false;
+            while (player.vitals.isProtected) yield return null;
             player.vitals.ServerHeal(100f);
             float full = player.vitals.health.Value;
             Fire.ServerIgniteTarget(player.vitals, 5f, 4f, DamageInfo.noClient);
@@ -387,6 +388,17 @@ namespace Ilhado
             float rolling = full - player.vitals.health.Value;
             GameInput.SimulatePress(GameButton.Prone);
             Check(standing > 15f && rolling < standing * 0.45f, $"em pé perdeu {standing:0.0}, rolando no chão perdeu {rolling:0.0}");
+            player.vitals.ServerHeal(100f);
+            yield return MovePlayer(site + new Vector3(0f, 0f, -4f));
+            full = player.vitals.health.Value;
+            fires.ServerIgniteArea(player.transform.position + Vector3.up * 0.1f, 2.4f, DamageInfo.noClient);
+            yield return new WaitForSeconds(2.6f);
+            float stood = full - player.vitals.health.Value;
+            Check(stood > 4f && fires.bodies.Count == 1, $"parado no chão em chamas: perdeu {stood:0.0} em 2,6 s e pegou fogo");
+            yield return MovePlayer(site + new Vector3(0f, 0f, -26f));
+            yield return new WaitForSeconds(3.8f);
+            Check(fires.bodies.Count == 0 && player.isAlive, "saiu do fogo e o corpo apagou sozinho");
+            fires.ServerExtinguishAll();
             player.vitals.ServerHeal(100f);
             Vector3 sea = Shore();
             player.motor.Teleport(sea, 0f);

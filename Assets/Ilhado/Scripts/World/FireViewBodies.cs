@@ -74,11 +74,12 @@ namespace Ilhado
         {
             Vector3 half = piece.boundsSize * 0.5f;
             float face = Mathf.Max(1f, piece.boundsSize.x * piece.boundsSize.y + piece.boundsSize.x * piece.boundsSize.z);
-            int flames = Count(Mathf.Clamp(face * 1.5f, 4f, 17f) * strength * detail * dt);
+            float facing = Vector3.Dot(piece.transform.forward, eye - piece.center) >= 0f ? 1f : -1f;
+            int flames = Count(Mathf.Clamp(face * 1.7f, 5f, 20f) * strength * detail * dt);
             for (int k = 0; k < flames; k++)
             {
-                float side = Random.value < 0.5f ? -1f : 1f;
-                var local = new Vector3(Random.Range(-half.x, half.x), Random.Range(-half.y, half.y * 0.55f), side * (half.z + 0.06f));
+                float side = Random.value < 0.8f ? facing : -facing;
+                var local = new Vector3(Random.Range(-half.x, half.x), Random.Range(-half.y, half.y * 0.55f), side * (half.z + 0.1f));
                 if (half.y < 0.4f) local = new Vector3(Random.Range(-half.x, half.x), half.y, Random.Range(-half.z, half.z));
                 Vector3 spot = piece.transform.TransformPoint(piece.boundsCenter + local);
                 Flame(spot, Random.Range(0.5f, 0.95f) * (0.6f + 0.4f * strength), Random.Range(0.7f, 1.3f), Random.value < 0.4f, Random.Range(0.2f, 0.8f));
@@ -120,11 +121,12 @@ namespace Ilhado
                 width = Mathf.Clamp(boss.radius * 0.5f, 0.9f, 2.4f);
             }
             float skin = Mathf.Clamp(height * radius * 5f, 1f, 14f);
-            int flames = Count((9f + skin * 3.5f) * strength * detail * dt * (own ? 0.55f : 1f));
+            float front = Mathf.Atan2(eye.z - feet.z, eye.x - feet.x);
+            int flames = Count((12f + skin * 4.5f) * strength * detail * dt * (own ? 0.45f : 1f));
             for (int k = 0; k < flames; k++)
             {
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                float y = Random.Range(0.02f, own ? 0.5f : 0.82f) * height;
+                float angle = own || Random.value < 0.3f ? Random.Range(0f, Mathf.PI * 2f) : front + Random.Range(-1.4f, 1.4f);
+                float y = Random.Range(0.02f, own ? 0.5f : 0.8f) * height;
                 Vector3 spot = feet + new Vector3(Mathf.Cos(angle) * radius, y, Mathf.Sin(angle) * radius) + along * Random.Range(0f, 1.3f);
                 Flame(spot, width * Random.Range(0.75f, 1.35f) * (0.6f + 0.4f * strength), Random.Range(0.4f, 0.8f), false, Random.Range(0.5f, 1.4f));
             }
@@ -137,6 +139,7 @@ namespace Ilhado
 
         void BeginVoices()
         {
+            StrikeAudio.Prepare();
             for (int i = 0; i < voices.Length; i++)
             {
                 AudioClip clip = i == 0 ? FireAudio.Roar() : FireAudio.Crackle();
