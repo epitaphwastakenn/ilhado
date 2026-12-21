@@ -322,7 +322,7 @@ namespace Ilhado
                 return false;
             }
             player.inventory.ServerPickupFeedback(stack.WithAmount(picked));
-            ServerLeave(index, Mathf.Min(leftover, entry.amount));
+            ServerLeave(index, leftover <= 0 ? 0 : Mathf.Max(0, entry.amount - picked));
             return true;
         }
 
