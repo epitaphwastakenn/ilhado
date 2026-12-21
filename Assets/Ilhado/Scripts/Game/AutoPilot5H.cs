@@ -147,7 +147,8 @@ namespace Ilhado
             driving = false;
             GameInput.ClearSimulation();
             pilot.Note($"RESULTADO {mode}: {checks - failures}/{checks} ok, falhas={failures}");
-            if (player != null && player.IsServer) pilot.Leave();
+            yield return null;
+            pilot.Leave();
         }
 
         static void Clock(float hour)

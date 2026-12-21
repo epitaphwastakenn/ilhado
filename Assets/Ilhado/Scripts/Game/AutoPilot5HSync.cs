@@ -69,6 +69,8 @@ namespace Ilhado
             Check("cliente se afoga no servidor", health < 93f && health > 40f, $"vida minima {health:F0}");
             if (wood != null) wood.ServerDespawn();
             if (metal != null) metal.ServerDespawn();
+            float patience = Time.time + 25f;
+            while (Other(player) != null && Time.time < patience) yield return null;
         }
 
         IEnumerator SyncClient()
