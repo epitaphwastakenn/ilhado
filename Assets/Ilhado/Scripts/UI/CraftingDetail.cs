@@ -10,11 +10,12 @@ namespace Ilhado
 {
     public class CraftingDetail : MonoBehaviour
     {
-        const float previewHeight = 236f;
+        const float previewHeight = 208f;
         const float bottomHeight = 196f;
-        const float materialHeight = 66f;
+        const float materialHeight = 62f;
         const float stationHeight = 80f;
         const float pad = 18f;
+        const float glowAlpha = 0.12f;
         const float scrollbarRoom = 12f;
         const float pendingTime = 1.2f;
 
@@ -107,7 +108,7 @@ namespace Ilhado
             BuildBottom();
             emptyBox = UiKit.CreateRect("Vazio", rect);
             UiKit.Stretch(emptyBox, 40f, 40f, 0f, 0f);
-            TextMeshProUGUI hint = UiKit.Label(emptyBox, "Texto", "Escolha uma receita na lista para ver os detalhes.", 21f, UiTheme.textDim, TextAlignmentOptions.Center);
+            TextMeshProUGUI hint = UiKit.Label(emptyBox, "Texto", "Nenhuma receita escolhida.", 21f, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Stretch(hint.rectTransform);
         }
 
@@ -122,12 +123,12 @@ namespace Ilhado
             previewImage = imageRect.gameObject.AddComponent<RawImage>();
             previewImage.raycastTarget = false;
             UiKit.Stretch(imageRect);
-            fallbackIcon = InventoryUi.ItemIcon.Create(previewBox, "Icone", 170f);
-            UiKit.Place(fallbackIcon.rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170f, 170f));
+            fallbackIcon = InventoryUi.ItemIcon.Create(previewBox, "Icone", 150f);
+            UiKit.Place(fallbackIcon.rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 150f));
             makesLabel = UiCoreStyle.OutlinedText(previewBox, "Rende", "", 34f, UiTheme.text, TextAlignmentOptions.TopRight);
             makesLabel.fontStyle = FontStyles.Bold;
             UiKit.Stretch(makesLabel.rectTransform, 14f, 14f, 8f, 8f);
-            ownedLabel = UiCoreStyle.OutlinedText(previewBox, "Possui", "", 18f, UiTheme.textDim, TextAlignmentOptions.BottomLeft);
+            ownedLabel = UiCoreStyle.OutlinedText(previewBox, "Possui", "", 18f, UiTheme.text, TextAlignmentOptions.BottomLeft);
             UiKit.Stretch(ownedLabel.rectTransform, 14f, 14f, 8f, 8f);
         }
 
@@ -319,7 +320,7 @@ namespace Ilhado
             previewImage.enabled = solid;
             fallbackIcon.SetVisible(!solid);
             fallbackIcon.Set(result);
-            previewGlow.color = InventoryUi.WithAlpha(ItemRules.RarityColor(result.rarity), 0.2f);
+            previewGlow.color = InventoryUi.WithAlpha(ItemRules.RarityColor(result.rarity), glowAlpha);
         }
 
         public void Refresh()
@@ -347,7 +348,7 @@ namespace Ilhado
 
         string StatsText(ItemDefinition result)
         {
-            string text = InventoryText.Stats(result);
+            string text = Hang(InventoryText.Stats(result));
             BuildPiece piece = CraftingGuide.PieceOf(result);
             if (piece == null) return text;
             builder.Clear();
@@ -361,7 +362,13 @@ namespace Ilhado
         void Stat(string label, string value)
         {
             if (builder.Length > 0) builder.Append('\n');
-            builder.Append("<color=").Append(InventoryUi.Hex(UiTheme.textDim)).Append('>').Append(label).Append("</color><pos=46%><b>").Append(value).Append("</b>");
+            builder.Append("<color=").Append(InventoryUi.Hex(UiTheme.textDim)).Append('>').Append(label).Append("</color><indent=46%><b>").Append(value).Append("</b></indent>");
+        }
+
+        static string Hang(string text)
+        {
+            if (text.IndexOf("<pos=46%>", StringComparison.Ordinal) < 0) return text;
+            return text.Replace("\n", "</indent>\n").Replace("<pos=46%>", "<indent=46%>") + "</indent>";
         }
 
         string SourceOf(ItemDefinition item)
@@ -595,8 +602,8 @@ namespace Ilhado
             float pop = Mathf.Sin(Mathf.Clamp01((1f - success) * 5f) * Mathf.PI) * 0.07f;
             previewImage.rectTransform.localScale = Vector3.one * (1f + pop * 1.6f);
             craftButton.transform.localScale = Vector3.one * (1f + pop * 0.5f);
-            Color calm = InventoryUi.WithAlpha(ItemRules.RarityColor(row.recipe.result.rarity), 0.2f);
-            previewGlow.color = Color.Lerp(calm, InventoryUi.WithAlpha(UiTheme.good, 0.75f), Mathf.Clamp01(success * 2f - 1f));
+            Color calm = InventoryUi.WithAlpha(ItemRules.RarityColor(row.recipe.result.rarity), glowAlpha);
+            previewGlow.color = Color.Lerp(calm, InventoryUi.WithAlpha(UiTheme.good, 0.34f), Mathf.Clamp01(success * 2f - 1f));
             if (success <= 0f) Refresh();
         }
 

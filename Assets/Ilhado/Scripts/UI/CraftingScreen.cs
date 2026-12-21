@@ -48,7 +48,6 @@ namespace Ilhado
         readonly List<FilterButton> categories = new List<FilterButton>();
         readonly List<FilterButton> stations = new List<FilterButton>();
         readonly TextMeshProUGUI[] sections = new TextMeshProUGUI[3];
-        readonly Vector3[] corners = new Vector3[4];
         RectTransform root;
         RectTransform leftColumn;
         RectTransform centerColumn;
@@ -136,8 +135,27 @@ namespace Ilhado
         {
             if (subscribed == value) return;
             subscribed = value;
-            if (value) GameEvents.localInventoryChanged += MarkDirty;
-            else GameEvents.localInventoryChanged -= MarkDirty;
+            if (value)
+            {
+                GameEvents.localInventoryChanged += MarkDirty;
+                GameEvents.localPlayerReady += Warm;
+            }
+            else
+            {
+                GameEvents.localInventoryChanged -= MarkDirty;
+                GameEvents.localPlayerReady -= Warm;
+            }
+        }
+
+        void Warm(PlayerAgent player)
+        {
+            Assemble();
+            EnsureRows();
+        }
+
+        static void RaiseNotices(bool value)
+        {
+            if (Game.ui != null && Game.ui.hud != null && Game.ui.hud.notifications != null) Game.ui.hud.notifications.raised = value;
         }
 
         void MarkDirty()
@@ -184,7 +202,8 @@ namespace Ilhado
             filter.rect = (RectTransform)filter.button.transform;
             filter.label = UiCoreStyle.Line(UiCoreStyle.Caption(filter.button));
             filter.label.alignment = TextAlignmentOptions.Left;
-            UiKit.Stretch(filter.label.rectTransform, 52f, 74f, 0f, 0f);
+            UiKit.Stretch(filter.label.rectTransform, 52f, 58f, 0f, 0f);
+            Shrink(filter.label, 20f);
             filter.stripe = UiKit.Panel(filter.rect, "Faixa", UiTheme.accent, false);
             filter.stripe.rectTransform.anchorMin = Vector2.zero;
             filter.stripe.rectTransform.anchorMax = new Vector2(0f, 1f);
@@ -193,10 +212,18 @@ namespace Ilhado
             filter.stripe.rectTransform.sizeDelta = new Vector2(4f, 0f);
             Image icon = UiKit.Icon(filter.rect, "Icone", item != null ? item.icon : null);
             icon.enabled = item != null && item.icon != null;
+            CraftingGuide.Tilt(icon.rectTransform, item != null ? item.icon : null, 1.25f);
             UiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(29f, 0f), new Vector2(34f, 34f));
             filter.note = UiCoreStyle.Line(UiKit.Label(filter.rect, "Nota", "", 18f, UiTheme.textDim, TextAlignmentOptions.Right));
             UiKit.Stretch(filter.note.rectTransform, 100f, 12f, 0f, 0f);
             return filter;
+        }
+
+        static void Shrink(TextMeshProUGUI label, float size)
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 14f;
+            label.fontSizeMax = size;
         }
 
         Switch CreateSwitch(string text, UnityEngine.Events.UnityAction onClick)
@@ -206,7 +233,8 @@ namespace Ilhado
             toggle.rect = (RectTransform)toggle.button.transform;
             toggle.label = UiCoreStyle.Line(UiCoreStyle.Caption(toggle.button));
             toggle.label.alignment = TextAlignmentOptions.Left;
-            UiKit.Stretch(toggle.label.rectTransform, 14f, 66f, 0f, 0f);
+            UiKit.Stretch(toggle.label.rectTransform, 14f, 62f, 0f, 0f);
+            Shrink(toggle.label, 19f);
             toggle.track = UiKit.Panel(toggle.rect, "Trilho", UiTheme.slot, false);
             UiKit.Place(toggle.track.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(46f, 22f));
             toggle.knob = UiKit.Panel(toggle.track.rectTransform, "Botao", UiTheme.text, false).rectTransform;
@@ -231,6 +259,7 @@ namespace Ilhado
             clearRect = (RectTransform)clearButton.transform;
             scroll = InventoryUi.ScrollArea(centerColumn, "Receitas", out content);
             scroll.scrollSensitivity = 60f;
+            scroll.onValueChanged.AddListener(moved => Cull());
             UiKit.Stretch((RectTransform)scroll.transform, 8f, 4f, headerHeight + 6f, 8f);
             string[] names = { "DÁ PARA FAZER AGORA", "MATERIAIS PRONTOS, FALTA CHEGAR NA ESTAÇÃO", "FALTAM MATERIAIS" };
             for (int i = 0; i < sections.Length; i++)
@@ -328,6 +357,7 @@ namespace Ilhado
                 station = from.kind;
                 category = CraftingCategory.All;
             }
+            RaiseNotices(true);
             detail.Opened();
             ReadReach();
             Refresh(true);
@@ -341,6 +371,7 @@ namespace Ilhado
             bool wasShown = shown;
             shown = false;
             if (detail == null) return;
+            RaiseNotices(false);
             tooltip.Hide();
             detail.Closed();
             if (searchText.Length > 0)
@@ -592,6 +623,7 @@ namespace Ilhado
         {
             if (visible.Count == 0 || selected == visible[0]) scroll.verticalNormalizedPosition = 1f;
             else ScrollTo(selected);
+            Cull();
         }
 
         void RefreshFilters()
@@ -706,8 +738,8 @@ namespace Ilhado
             if (size.x < 100f || size.y < 100f) return;
             bool resized = (size - laidOut).sqrMagnitude > 1f;
             laidOut = size;
-            float leftWidth = Mathf.Clamp(size.x * 0.172f, 272f, 340f);
-            float rightWidth = Mathf.Clamp(size.x * 0.27f, 430f, 540f);
+            float leftWidth = Mathf.Clamp(size.x * 0.18f, 292f, 350f);
+            float rightWidth = Mathf.Clamp(size.x * 0.27f, 450f, 540f);
             float centerWidth = size.x - margin * 2f - gap * 2f - leftWidth - rightWidth;
             float height = size.y - margin - hintHeight - 6f;
             if (resized)
@@ -778,8 +810,7 @@ namespace Ilhado
         {
             for (int i = 0; i < rows.Count; i++)
             {
-                bool listed = visible.Contains(rows[i]);
-                if (rows[i].gameObject.activeSelf != listed) rows[i].gameObject.SetActive(listed);
+                if (rows[i].gameObject.activeSelf && !visible.Contains(rows[i])) rows[i].gameObject.SetActive(false);
             }
             for (int i = 0; i < sections.Length; i++) sections[i].enabled = false;
             float y = 2f;
@@ -804,6 +835,21 @@ namespace Ilhado
                 y += CraftingRow.height + rowGap;
             }
             content.sizeDelta = new Vector2(0f, y + 4f);
+            Cull();
+        }
+
+        void Cull()
+        {
+            const float reserve = CraftingRow.height * 2f;
+            float top = content.anchoredPosition.y - reserve;
+            float bottom = content.anchoredPosition.y + scroll.viewport.rect.height + reserve;
+            for (int i = 0; i < visible.Count; i++)
+            {
+                CraftingRow row = visible[i];
+                float y = -row.rect.anchoredPosition.y;
+                bool near = row == selected || y + CraftingRow.height > top && y < bottom;
+                if (row.gameObject.activeSelf != near) row.gameObject.SetActive(near);
+            }
         }
 
         void LinkNavigation()
@@ -867,6 +913,7 @@ namespace Ilhado
             else return;
             scroll.StopMovement();
             content.anchoredPosition = new Vector2(content.anchoredPosition.x, Mathf.Clamp(offset, 0f, overflow));
+            Cull();
         }
 
         bool IsFirstOfSection(CraftingRow row)

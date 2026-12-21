@@ -225,7 +225,7 @@ namespace Ilhado
         {
             StringBuilder sb = builder;
             sb.Clear();
-            if (definition != null) AppendStats(sb, definition, ItemStack.empty, TooltipContext.Plain);
+            if (definition != null) AppendStats(sb, definition, ItemStack.empty, TooltipContext.Shop);
             return sb.ToString().TrimEnd('\n');
         }
 

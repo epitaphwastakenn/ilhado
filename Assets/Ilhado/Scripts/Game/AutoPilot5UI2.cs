@@ -173,8 +173,10 @@ namespace Ilhado
             GiveKit(player);
             yield return new WaitForSeconds(1f);
             float started = Time.realtimeSinceStartup;
+            Game.ui.OpenInventory();
+            float inventory = Time.realtimeSinceStartup;
             OpenByKey();
-            pilot.Note($"primeira abertura: {(Time.realtimeSinceStartup - started) * 1000f:0.0} ms");
+            pilot.Note($"primeira abertura: inventário {(inventory - started) * 1000f:0.0} ms, fabricação {(Time.realtimeSinceStartup - inventory) * 1000f:0.0} ms");
             crafting.ClearFilters();
             yield return null;
             yield return Opening(pilot, stations);
@@ -245,11 +247,13 @@ namespace Ilhado
             for (int i = 0; i < Game.data.crafting.count; i++) expected += Game.data.crafting.Get(i).MaxCraftable(Game.localPlayer.inventory.model, Game.items) > 0 ? 1 : 0;
             Check(pilot, bad == 0 && crafting.visibleRows.Count == expected, $"só o que posso fazer: {crafting.visibleRows.Count} de {expected}, {bad} erradas");
             crafting.ClearFilters();
+            int plain = 0;
             foreach (string text in new[] { "municao", "MUNIÇÃO", "pólvora", "caixa", "xyz" })
             {
                 crafting.SetSearch(text);
                 pilot.Note($"  busca \"{text}\": {crafting.visibleRows.Count}");
-                if (text == "MUNIÇÃO") Check(pilot, crafting.visibleRows.Count >= 9, "busca sem ligar para acento e maiúscula");
+                if (text == "municao") plain = crafting.visibleRows.Count;
+                if (text == "MUNIÇÃO") Check(pilot, crafting.visibleRows.Count == plain && plain >= 8, "busca sem ligar para acento e maiúscula");
                 if (text == "xyz") Check(pilot, crafting.visibleRows.Count == 0 && crafting.details.shown == null, "busca sem resultado: lista e detalhe vazios");
             }
             crafting.ClearFilters();
@@ -433,7 +437,7 @@ namespace Ilhado
             int tested = 0;
             foreach (CraftingRow row in crafting.visibleRows)
             {
-                if (!Inside(row)) continue;
+                if (!row.isActiveAndEnabled || !Inside(row)) continue;
                 Rect box = ScreenRect(row.rect);
                 for (int i = 0; i < 12; i++)
                 {

@@ -101,6 +101,8 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 
 No inventário: arraste os itens; **R** gira enquanto arrasta; botão direito abre as opções; **Shift+clique** manda pro baú/mochila aberto; botão direito num item (ou só o mouse em cima) e um número coloca ele nessa tecla: **1** só arma primária, **2** só secundária, **3–9** o resto; soltar fora da janela larga no chão.
 
+Tela de fabricação (aba **Fabricação** do inventário, ou **F** numa estação): cada linha mostra os materiais, a estação e o resultado; o que dá para fazer vem primeiro. Dá para filtrar por categoria, estação, "só o que posso fazer" e "só estações por perto", ou buscar pelo nome do item ou do material. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade (1, 5, máx.), **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
+
 Fabricação: bandagem, pano, corda, taco, fogueira e a própria **Bancada de Trabalho** são feitos em qualquer lugar. Perto da **Bancada de Trabalho** (até 4 m): baús, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra e as outras estações. **Bancada de Armas**: munição e explosivos. **Bigorna**: ferramentas e armas brancas. **Fogueira**: comida.
 
 ## Como funciona

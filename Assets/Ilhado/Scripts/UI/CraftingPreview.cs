@@ -84,7 +84,8 @@ namespace Ilhado
 
         public bool Show(ItemDefinition item)
         {
-            if (item == null || item.mesh == null || item.material == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+            Material material = CraftingGuide.MaterialOf(item);
+            if (item == null || item.mesh == null || material == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
             {
                 Hide();
                 return false;
@@ -96,7 +97,7 @@ namespace Ilhado
             }
             if (filter.sharedMesh != item.mesh) yaw = -item.iconEuler.y;
             filter.sharedMesh = item.mesh;
-            meshRenderer.sharedMaterial = item.material;
+            meshRenderer.sharedMaterial = material;
             Bounds bounds = item.mesh.bounds;
             float scale = 1f / Mathf.Max(0.001f, bounds.extents.magnitude);
             model.localScale = Vector3.one * scale;

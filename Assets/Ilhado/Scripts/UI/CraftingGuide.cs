@@ -63,8 +63,8 @@ namespace Ilhado
         {
             switch (category)
             {
-                case CraftingCategory.Weapons: return "pistola";
-                case CraftingCategory.Tools: return "machado";
+                case CraftingCategory.Weapons: return "municao_9mm";
+                case CraftingCategory.Tools: return "picareta";
                 case CraftingCategory.Building: return "bancada";
                 case CraftingCategory.Storage: return "caixa_madeira";
                 case CraftingCategory.Medicine: return "bandagem";
@@ -120,6 +120,20 @@ namespace Ilhado
         {
             BuildPiece piece = PieceOf(item);
             return piece != null && piece.prefab != null ? piece.prefab.GetComponent<StorageBox>() : null;
+        }
+
+        public static Material MaterialOf(ItemDefinition item)
+        {
+            if (item == null || item.material != null || Game.items == null) return item != null ? item.material : null;
+            ItemDefinition plain = Game.items.Find("madeira");
+            return plain != null ? plain.material : null;
+        }
+
+        public static void Tilt(RectTransform picture, Sprite sprite, float grow)
+        {
+            if (picture == null || sprite == null || sprite.rect.width > sprite.rect.height * 0.55f) return;
+            picture.localRotation = Quaternion.Euler(0f, 0f, -45f);
+            picture.localScale = Vector3.one * grow;
         }
 
         public static string StationShort(CraftingStationKind station)
@@ -205,7 +219,7 @@ namespace Ilhado
             string places = LootPlaces(item);
             if (places != null) parts.Add(places);
             if (SoldHere(item)) parts.Add("Comerciante");
-            return parts.Count > 0 ? string.Join("  ·  ", parts) : "Saque pelo mapa";
+            return parts.Count > 0 ? string.Join(" · ", parts) : "Saque pelo mapa";
         }
 
         static string Gathered(string id)

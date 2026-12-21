@@ -176,6 +176,7 @@ namespace Ilhado
             InventoryUi.ItemIcon icon = InventoryUi.ItemIcon.Create(resultRect, "Icone", resultIcon);
             UiKit.Place(icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(resultIcon, resultIcon));
             icon.Set(recipe.result);
+            CraftingGuide.Tilt((RectTransform)icon.rect.Find("Imagem"), recipe.result.icon, 1.24f);
             if (recipe.amount > 1)
             {
                 TextMeshProUGUI badge = UiCoreStyle.OutlinedText(icon.rect, "Rende", "×" + recipe.amount, 23f, UiTheme.text, TextAlignmentOptions.BottomRight);
@@ -289,7 +290,7 @@ namespace Ilhado
             Color color = state == CraftingState.Ready ? readyColor : normalColor;
             if (current) color = Color.Lerp(color, UiTheme.accent, 0.16f);
             else if (hovered || focused) color = Color.Lerp(color, Color.white, 0.09f);
-            if (flash > 0f) color = Color.Lerp(color, UiTheme.good, flash * 0.5f);
+            if (flash > 0f) color = Color.Lerp(color, UiTheme.good, flash * 0.26f);
             InventoryUi.SetColor(background, color);
             InventoryUi.SetColor(frame, current ? UiTheme.accent : focused || hovered ? new Color(1f, 1f, 1f, 0.3f) : Color.clear);
         }
