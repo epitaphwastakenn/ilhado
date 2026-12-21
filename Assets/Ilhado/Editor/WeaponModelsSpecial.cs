@@ -45,11 +45,11 @@ namespace Ilhado.EditorTools
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = 38 * side;
-                g.Rod(polymer, V(x, 17, 414), V(x, -9, 598), 11);
-                g.Rod(steel, V(x, -8, 584), V(x, -14, 668), 7);
-                g.Band(blued, -9, 578, 601, 13, x);
-                g.Band(ink, -14, 655, 677, 16, x);
-                for (int i = 0; i < 3; i++) g.Band(polymer, -8 - i * 2, 611 + 15 * i, 615 + 15 * i, 8, x);
+                g.Rod(polymer, V(x, 17, 414), V(x, 19, 598), 11);
+                g.Rod(steel, V(x, 19, 584), V(x, 20, 668), 7);
+                g.Band(blued, 19, 578, 601, 13, x);
+                g.Band(ink, 20, 655, 677, 16, x);
+                for (int i = 0; i < 3; i++) g.Band(polymer, 19.5f, 611 + 15 * i, 615 + 15 * i, 8, x);
             }
             return g.Finish();
         }
