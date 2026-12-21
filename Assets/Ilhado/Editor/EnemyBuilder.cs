@@ -862,7 +862,7 @@ namespace Ilhado.EditorTools
         static void BuildShops()
         {
             ShopCatalog ilha = NewShop("shop_ilha", "Zé", "Peixe fresco, bala barata e conversa fiada! Chega mais.");
-            ilha.traderProfile = new CharacterProfile { skinTone = 3, hairStyle = 1, hairColor = 0, eyeColor = 0, beard = 1, face = 1 };
+            ilha.traderProfile = new CharacterProfile { skinTone = 3, hairStyle = 1, hairColor = 0, eyeColor = 0, beard = 1, face = 1, [Trait.Body] = 4, [Trait.Nose] = 1, [Trait.Blush] = 3, [Trait.BodyHair] = 3, [Trait.Necklace] = 4, [Trait.WristLeft] = 3 };
             ilha.traderOutfit = Wardrobe(Item("bone"), Item("camiseta"), Item("bermuda"), Item("oculos_sol"));
             ilha.traderHeldItem = Item("peixe");
             var ilhaStock = new List<ShopEntry>();
@@ -881,7 +881,7 @@ namespace Ilhado.EditorTools
             SaveShop(ilha, ilhaStock);
 
             ShopCatalog tundra = NewShop("shop_tundra", "Nina", "Esquenta as mãos aí! Munição, comida quente e ferramenta boa.");
-            tundra.traderProfile = new CharacterProfile { skinTone = 0, hairStyle = 4, hairColor = 4, eyeColor = 2, beard = 0, face = 1 };
+            tundra.traderProfile = new CharacterProfile { skinTone = 0, hairStyle = 4, hairColor = 4, eyeColor = 2, beard = 0, face = 1, [Trait.Body] = 6, [Trait.Height] = 2, [Trait.Eyes] = 7, [Trait.Freckles] = 2, [Trait.Blush] = 2, [Trait.Lips] = 1 };
             tundra.traderOutfit = Wardrobe(Item("ushanka"), Item("jaqueta"), Item("calca_cargo"));
             tundra.traderHeldItem = Item("machado");
             var tundraStock = new List<ShopEntry>();
@@ -900,7 +900,7 @@ namespace Ilhado.EditorTools
             SaveShop(tundra, tundraStock);
 
             ShopCatalog deserto = NewShop("shop_deserto", "Omar", "Bem-vindo ao bazar, amigo! Aqui tudo tem preço.");
-            deserto.traderProfile = new CharacterProfile { skinTone = 4, hairStyle = 0, hairColor = 0, eyeColor = 0, beard = 2, face = 0 };
+            deserto.traderProfile = new CharacterProfile { skinTone = 4, hairStyle = 0, hairColor = 0, eyeColor = 0, beard = 2, face = 0, [Trait.Body] = 5, [Trait.Height] = 3, [Trait.Nose] = 4, [Trait.Brows] = 3, [Trait.Mark] = 2, [Trait.Earrings] = 4, [Trait.WristRight] = 8, [Trait.Ring] = 2 };
             deserto.traderOutfit = Wardrobe(Item("oculos_sol"), Costume("camiseta", "traje_omar_camisa", Swatch.ClothOrange), Item("calca_cargo"));
             deserto.traderHeldItem = Item("refrigerante");
             var desertoStock = new List<ShopEntry>();
