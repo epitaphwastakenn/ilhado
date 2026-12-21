@@ -6,6 +6,9 @@ namespace Ilhado.EditorTools
     public class WeaponModel
     {
         public readonly MeshKit kit = new MeshKit();
+        public MeshKit bolt;
+        public Vector3 boltPivot;
+        public float boltTravel;
         public Vector3 muzzle;
         public float sightHeight;
         public float sightDistance = 0.22f;
