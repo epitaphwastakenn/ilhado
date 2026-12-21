@@ -23,21 +23,40 @@ Cada mundo nasce de uma semente, com cidades, vilas, fazendas, bases militares, 
 | :---: | :---: | :---: |
 | ![Vila na Ilha](docs/vila.jpg) | ![Vila na Tundra](docs/tundra.jpg) | ![Cidade no Deserto](docs/deserto.jpg) |
 
+## Do recife ao topo dos prédios
+
+Ondas quebram na praia, corais se escondem no fundo do mar e cada casa, loja e galpão tem o que se espera achar lá dentro.
+
+| | |
+| :---: | :---: |
+| ![Praia](docs/praia.jpg) | ![Recife](docs/recife.jpg) |
+| ![Loja do posto](docs/loja.jpg) | ![Cidade](docs/cidade.jpg) |
+
 ## Construa, tranque e defenda
 
-Fundações, paredes, escadas e portas de madeira, pedra e metal, que encaixam umas nas outras. Cadeado, teclado com senha, baús, cama para renascer e bandeira de território. Machado derruba madeira, picareta lasca pedra e metal só cai com explosivo.
+Fundações, paredes, escadas e portas de madeira, pedra e metal, que encaixam umas nas outras. Cadeado, teclado com senha, baús, armários, cofres, cama para renascer e bandeira de território. Machado derruba madeira, picareta lasca pedra e metal só cai com explosivo.
 
-![Cidade](docs/cidade.jpg)
+## O fogo se espalha
 
-## 21 armas, cada uma com seu jeito
+Uma granada no lugar errado e a mata pega fogo: as chamas pulam de árvore em árvore, escurecem o chão e derretem a neve.
 
-Civis, de caça, policiais e militares, com recuo, som e munição próprios. Deite, agache, incline para os lados e deslize ladeira abaixo. Melhorias mudam as balas: elas fazem curva, voltam feito bumerangue, viram gosma ou plantam arbustos.
+![Cabana em chamas](docs/incendio.jpg)
+
+## 22 armas, cada uma com seu jeito
+
+Civis, de caça, policiais e militares, com recuo, som e munição próprios. Deite, agache, incline para os lados e deslize ladeira abaixo. Melhorias mudam as balas: elas fazem curva, voltam feito bumerangue, viram gosma, pulam de alvo em alvo com choque, incendeiam ou plantam arbustos.
 
 ![Mirando deitado](docs/deitado.jpg)
 
+## A cidade tem lei
+
+Policiais patrulham as ruas e protegem quem está por perto. Só partem para cima de quem ataca um deles, ou outra pessoa na frente deles.
+
+![Policiais](docs/policia.jpg)
+
 ## Dez chefes gigantes
 
-A cada cinco noites, um deles desperta na Arena. Quem abrir o baú leva uma relíquia poderosa, e todo mundo fica sabendo onde ela está.
+A cada cinco noites, um chefe sorteado desperta na Arena. Quem abrir o baú leva uma relíquia poderosa, e todo mundo fica sabendo onde ela está.
 
 | | |
 | :---: | :---: |
@@ -50,13 +69,21 @@ Leve uma lanterna. Os inimigos saem para caçar e os olhos deles brilham no mato
 
 ![Noite na floresta](docs/noite.jpg)
 
+A cada noite entram criaturas diferentes na ronda.
+
+| | | |
+| :---: | :---: | :---: |
+| ![Caranguejo Escudeiro](docs/bicho-caranguejo.jpg) | ![Sapo Cuspidor](docs/bicho-sapo.jpg) | ![Aranha de Gelo](docs/bicho-aranha.jpg) |
+
 ## E mais
 
 - **Co-op e PvP no mesmo mundo.** Forme um grupo, divida a base e apareça no minimapa dos aliados, ou viva por conta própria.
 - **Itens espalhados pelos lugares certos.** Remédio na farmácia, ferramenta na garagem, fuzil só na base militar.
 - **Bancadas de fabricação** para ferramentas, munição, explosivos e comida.
 - **Portas, janelas e móveis de verdade** nas casas, e prédios em que dá para subir até o terraço.
-- **Seu mundo fica salvo** no seu computador e continua de onde parou.
+- **Seu mundo fica salvo** no seu computador e continua funcionando nas versões novas.
+- **O jogo se atualiza sozinho** quando sai versão nova.
+- **Personagem do seu jeito:** rosto, cabelo, barba, corpo, tatuagens e acessórios.
 
 ## Como começar
 
