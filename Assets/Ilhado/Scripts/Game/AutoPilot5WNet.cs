@@ -300,7 +300,7 @@ namespace Ilhado
                 {
                     float beat = Mathf.Repeat(Time.time, 2.6f);
                     wantFire = beat < 1.7f;
-                    if (beat < 0.06f) GameInput.simulatedFireFrame = Time.frameCount;
+                    if (beat > 0.1f && beat < 0.2f) GameInput.simulatedFireFrame = Time.frameCount;
                 }
                 else
                 {

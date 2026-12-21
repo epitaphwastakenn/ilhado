@@ -189,6 +189,6 @@ namespace Ilhado
             if (player.weapon.heldItem == null || player.weapon.heldItem.id != gun) Expect(false, "segurar " + gun);
         }
 
-        static void Press(PlayerAgent player) => pressBuffer.SetValue(player.weapon, Time.time + 0.1f);
+        static void Press(PlayerAgent player) => pressBuffer.SetValue(player.weapon, Time.time + 0.6f);
     }
 }
