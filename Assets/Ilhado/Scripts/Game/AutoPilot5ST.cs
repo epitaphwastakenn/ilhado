@@ -54,6 +54,11 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        public static void FreezeEnemies()
+        {
+            foreach (Enemy enemy in Object.FindObjectsByType<Enemy>()) enemy.enabled = false;
+        }
+
         static IEnumerator Sight(AutoPilot pilot, PlayerAgent player)
         {
             if (player.vitals != null) player.vitals.godMode = true;
@@ -80,6 +85,7 @@ namespace Ilhado
             int behindWrong = 0;
             foreach (Stand stand in stands)
             {
+                FreezeEnemies();
                 player.ServerTeleport(stand.feet + Vector3.up * 0.03f, Yaw(stand.crate.transform.position - stand.feet));
                 yield return new WaitForSecondsRealtime(0.22f);
                 bool seen = false;
@@ -136,6 +142,7 @@ namespace Ilhado
             {
                 Stand stand = stands[i];
                 if (stand.inside ? inside >= 6 : behind >= 6) continue;
+                FreezeEnemies();
                 guest.ServerTeleport(stand.feet + Vector3.up * 0.03f, Yaw(stand.crate.transform.position - stand.feet));
                 yield return new WaitForSecondsRealtime(1.6f);
                 bool served = stand.crate.IsViewer(guest.OwnerClientId);

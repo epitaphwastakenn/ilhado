@@ -121,7 +121,7 @@ namespace Ilhado.EditorTools
                 for (int i = 0; i < 4; i++) kit.Block(V(-0.345f + i * 0.23f, 0.19f, s * 0.272f), V(0.05f, 0.26f, 0.024f), 0.01f, S.MossRock);
                 kit.Block(V(s * 0.503f, 0.19f, 0f), V(0.022f, 0.26f, 0.34f), 0.01f, S.MossRock);
                 kit.Pull(V(s * 0.512f, 0.25f, 0f), Vector3.forward, Vector3.right * s, 0.22f, 0.014f, S.MetalDark);
-                for (int t = -1; t <= 1; t += 2) kit.Block(V(s * 0.4905f, 0.197f, t * 0.255f), V(0.05f, 0.33f, 0.055f), 0.014f, S.MetalDark);
+                for (int t = -1; t <= 1; t += 2) kit.Block(V(s * 0.4905f, 0.1905f, t * 0.255f), V(0.05f, 0.345f, 0.055f), 0.014f, S.MetalDark);
             }
             for (int s = -1; s <= 1; s += 2)
             {

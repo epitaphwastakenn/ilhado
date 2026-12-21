@@ -301,6 +301,13 @@ namespace Ilhado
             AutoPilot5ST.Finish(pilot);
         }
 
+        static float Nearest(Vector3 position)
+        {
+            float best = 999f;
+            foreach (Enemy enemy in Object.FindObjectsByType<Enemy>()) best = Mathf.Min(best, Vector3.Distance(enemy.transform.position, position));
+            return best;
+        }
+
         static IEnumerator Together(AutoPilot pilot, PlayerAgent player)
         {
             player.vitals.godMode = true;
@@ -324,14 +331,18 @@ namespace Ilhado
             }
             guest.vitals.godMode = true;
             Vector3 site = Ground(AutoPilot4G.TestSite());
+            AutoPilot5ST.FreezeEnemies();
             StructurePiece safe = Spawn("cofre_metal", site, 0f, guest.displayName);
             safe.storage.ServerAdd(Stack("bandagem", 3));
             guest.ServerTeleport(Ground(site + Vector3.forward * 1.8f) + Vector3.up * 0.05f, 180f);
             yield return Wait(2.5f);
             Check(pilot, "cliente abre o próprio cofre", safe.storage.IsViewer(guest.OwnerClientId) && safe.storage.inUse.Value);
             Vector3 middle = site + Vector3.forward * 1f + Vector3.down * 0.15f;
+            Vector3 before = guest.transform.position;
             StructurePiece wall = Spawn("parede_pedra", middle, 0f, player.displayName);
-            yield return Wait(2f);
+            yield return Wait(0.4f);
+            pilot.Note($"convidado antes da parede={before:0.00} depois={guest.transform.position:0.00} planejado={site + Vector3.forward * 1.8f:0.00} inimigo mais perto={Nearest(guest.transform.position):0.0} m");
+            yield return Wait(1.6f);
             Check(pilot, "parede no meio fecha para o cliente e ele não reabre", !safe.storage.IsViewer(guest.OwnerClientId) && !safe.storage.inUse.Value, AutoPilot5ST.Explain(guest, safe.storage));
             wall.ServerDestroy(true);
             yield return Wait(1.5f);

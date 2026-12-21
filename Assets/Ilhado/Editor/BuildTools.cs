@@ -23,7 +23,7 @@ namespace Ilhado.EditorTools
         {
             ProjectBuilder.BuildAll();
             ExpansionChecks.Run();
-            StorageChecks.Run();
+            StorageChecks.Check();
             BuildWindows();
         }
 
