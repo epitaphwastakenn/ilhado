@@ -860,7 +860,7 @@ namespace Ilhado
             yield return Until(() => Game.bosses.omen.Value != 0, 5f);
             pilot.Note($"presságio no anfitrião: {BossOmens.TextOf(Game.bosses.omen.Value)}");
             yield return Until(() => Game.players.Count > 1, 60f);
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(12f);
             PlayerAgent guest = null;
             foreach (PlayerAgent other in Game.players) if (other != player) guest = other;
             if (guest == null)
@@ -876,21 +876,21 @@ namespace Ilhado
                 guest.vitals.ServerHeal(1000f);
                 Stand(player, flat + Vector3.back * 45f, flat);
                 yield return new WaitForSeconds(0.5f);
-                Enemy enemy = Spawn(id, place + Vector3.forward * 7f);
+                Enemy enemy = Spawn(id, place + Vector3.forward * 10f);
                 enemy.ServerMakeRoamer(guest);
+                guest.vitals.ApplySlow(95f, 10f);
                 float before = guest.vitals.health.Value;
-                byte top = 0;
-                float end = Time.time + 6f;
+                int top = 0;
+                float end = Time.time + 8.5f;
                 while (Time.time < end && enemy != null && enemy.IsSpawned)
                 {
-                    top = (byte)Mathf.Max(top, Phase(enemy) == 255 ? 0 : Phase(enemy));
+                    if (Phase(enemy) < 8) top |= 1 << Phase(enemy);
                     yield return null;
                 }
-                pilot.Note($"{id} contra o visitante: fase máxima {top}, dano {before - guest.vitals.health.Value:0.0}");
+                pilot.Note($"{id} contra o visitante: fases {System.Convert.ToString(top, 2)}, dano {before - guest.vitals.health.Value:0.0}");
                 if (!guest.vitals.isAlive) guest.vitals.ServerReviveFull();
                 ClearEnemies();
             }
-            Summary(pilot, "enNet anfitrião");
             pilot.Leave();
         }
 
@@ -898,8 +898,9 @@ namespace Ilhado
         {
             yield return Until(() => lastOmen != null, 6f);
             Check(pilot, lastOmen != null && Game.bosses != null && BossOmens.TextOf(Game.bosses.omen.Value) == lastOmen, $"quem entra depois das 17h também lê o presságio: \"{lastOmen}\"");
+            yield return Until(() => Game.session.state == SessionState.InGame, 10f);
             var phases = new SortedDictionary<string, int>();
-            float end = Time.time + 95f;
+            float end = Time.time + 150f;
             while (Time.time < end && Game.session.state == SessionState.InGame)
             {
                 IReadOnlyList<Enemy> all = Game.enemies.active;

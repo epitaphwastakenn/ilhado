@@ -33,7 +33,7 @@ namespace Ilhado
         Vector3 from;
         Vector3 to;
         float leapSeconds;
-        float leapTimer = 0.8f;
+        float leapTimer = 0.25f;
         float biteTimer;
         float clingHurt;
         PlayerAgent victim;
