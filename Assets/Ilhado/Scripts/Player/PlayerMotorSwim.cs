@@ -22,6 +22,7 @@ namespace Ilhado
         public float floatEyeHeight = 0.2f;
         public float cameraClearance = 0.34f;
         public float leapHeight = 0.8f;
+        public float standSharpness = 4.5f;
 
         public bool isDiving => simulating ? diving : (moveFlags.Value & flagDiving) != 0;
         public float strokePhase { get; private set; }
@@ -36,6 +37,7 @@ namespace Ilhado
         bool diveIntent;
         bool plunging;
         float emergeUntil;
+        float standUntil;
         Vector3 swimVelocity;
         float dryView;
         float surfaceHeight;
@@ -100,6 +102,7 @@ namespace Ilhado
             if (diving)
             {
                 diving = false;
+                standUntil = Time.time + 0.8f;
                 stance = Fits(standHeight) ? PlayerStance.Standing : PlayerStance.Crouching;
             }
             diveIntent = false;
@@ -163,6 +166,8 @@ namespace Ilhado
             horizontalVelocity = planar;
             verticalVelocity = vertical;
         }
+
+        float EyeSharpness() => Time.time < standUntil && !localSwimming ? standSharpness : eyeSharpness;
 
         void AdvanceStroke(float distance, float dt, bool wet)
         {

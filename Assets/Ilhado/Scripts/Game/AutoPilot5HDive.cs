@@ -307,13 +307,13 @@ namespace Ilhado
             {
                 yield return null;
                 float now = player.eyePosition.y;
-                jump = Mathf.Max(jump, Mathf.Abs(now - last));
+                jump = Mathf.Max(jump, Mathf.Abs(now - last) / Mathf.Max(0.001f, Time.deltaTime));
                 last = now;
             }
             float took = Time.time - start;
             Still();
             yield return new WaitForSeconds(0.4f);
-            Check("sai andando pela praia", !motor.isSwimming && !motor.isDiving && motor.isGrounded && jump < 0.35f && took < 15f, $"em {took:F1} s, altura do corpo {player.GetComponent<CharacterController>().height:F2} m, maior salto de camera num quadro {jump:F2} m");
+            Check("sai andando pela praia", !motor.isSwimming && !motor.isDiving && motor.isGrounded && jump < 6f && took < 15f, $"em {took:F1} s, altura do corpo {player.GetComponent<CharacterController>().height:F2} m, olho sobe no maximo a {jump:F1} m/s");
         }
 
         IEnumerator DiveShots()

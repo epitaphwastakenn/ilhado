@@ -170,7 +170,7 @@ namespace Ilhado
             transform.rotation = Quaternion.Euler(0f, localYaw, 0f);
             float targetEye = !alive ? deadEyeHeight : diving ? diveEyeHeight : localSwimming ? swimFloatDepth + floatEyeHeight : EyeHeightOf(stance);
             float eyeBefore = currentEyeHeight;
-            currentEyeHeight = Mathf.Lerp(currentEyeHeight, Mathf.Min(targetEye, currentHeight - 0.12f), 1f - Mathf.Exp(-eyeSharpness * dt));
+            currentEyeHeight = Mathf.Lerp(currentEyeHeight, Mathf.Min(targetEye, currentHeight - 0.12f), 1f - Mathf.Exp(-EyeSharpness() * dt));
             HoldEye(eyeBefore);
             UpdateBody(dt);
             if (transform.position.y < killPlaneHeight) Rescue();
