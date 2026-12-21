@@ -108,6 +108,7 @@ namespace Ilhado
                 case WeaponClass.Bow: return "Besta";
                 case WeaponClass.Melee: return "Corpo a corpo";
                 case WeaponClass.Tool: return "Ferramenta";
+                case WeaponClass.Cannon: return "Canhão de braço";
                 default: return "Arremessável";
             }
         }
@@ -192,6 +193,8 @@ namespace Ilhado
                 case StatId.ThornsPercent: return "Devolve " + n + "% do dano corpo a corpo";
                 case StatId.NoFallDamage: return "Sem dano de queda";
                 case StatId.GatherPercent: return Signed(v) + "% de coleta de recursos";
+                case StatId.ElectricBullets: return "O choque salta para até " + n + (Mathf.Approximately(v, 1f) ? " alvo" : " alvos") + " e deixa lento";
+                case StatId.FireBullets: return "Incendeia: " + n + " de dano por segundo durante 4 s";
                 default: return effect.stat + " " + Signed(v);
             }
         }
@@ -244,7 +247,8 @@ namespace Ilhado
             WeaponDefinition weapon = definition.weapon;
             if (weapon != null)
             {
-                if (weapon.isGun) AppendGun(sb, weapon, stack);
+                if (weapon.isEnergy) AppendEnergy(sb, weapon);
+                else if (weapon.isGun) AppendGun(sb, weapon, stack);
                 else if (weapon.weaponClass == WeaponClass.Throwable) AppendThrowable(sb, weapon);
                 else AppendMelee(sb, weapon);
             }
@@ -302,6 +306,18 @@ namespace Ilhado
             if (weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
             if (weapon.scoped) Line(sb, "Mira", "Luneta");
             if (weapon.hitscan) Line(sb, "Projétil", "Instantâneo, sempre reto");
+        }
+
+        static void AppendEnergy(StringBuilder sb, WeaponDefinition weapon)
+        {
+            Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage) + "</b>");
+            Line(sb, "Carga 1", "<b>" + InventoryUi.Number(weapon.damage * weapon.chargeDamage.x) + "</b> (segure " + InventoryUi.Number(weapon.chargeTimes.x) + " s)");
+            Line(sb, "Carga máxima", "<b>" + InventoryUi.Number(weapon.damage * weapon.chargeDamage.y) + "</b> (segure " + InventoryUi.Number(weapon.chargeTimes.y) + " s), atravessa alvos");
+            Line(sb, "Disparo", "até " + InventoryUi.Number(weapon.fireRate) + " tiros/s, esquenta");
+            Line(sb, "Munição", "Infinita");
+            Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
+            if (weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
+            if (weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
         }
 
         static void AppendMelee(StringBuilder sb, WeaponDefinition weapon)

@@ -54,7 +54,7 @@ namespace Ilhado
             if (item != null && item.rarity != Rarity.Common) label = UiKit.Colored(label, ItemRules.RarityColor(item.rarity));
             prompt = "[E] Pegar " + label;
             if (shown.amount > 1) prompt += " x" + shown.amount;
-            if (item != null && item.weapon != null && item.weapon.isGun) prompt += " (" + shown.data + "/" + item.weapon.magazineSize + ")";
+            if (item != null && item.weapon != null && item.weapon.usesAmmo) prompt += " (" + shown.data + "/" + item.weapon.magazineSize + ")";
             return prompt;
         }
 

@@ -164,7 +164,7 @@ namespace Ilhado
             if (selected < 0 || selected > 1 || selected >= slots.Length) return;
             Slot slot = slots[selected];
             ItemDefinition definition = ItemOf(slot.item);
-            if (definition == null || definition.weapon == null || !definition.weapon.isGun) return;
+            if (definition == null || definition.weapon == null || !definition.weapon.usesAmmo) return;
             WeaponController weapon = player.weapon;
             if (weapon == null || weapon.heldItem != definition) return;
             SetAmount(slot, weapon.ammoInMagazine, definition);
@@ -189,7 +189,7 @@ namespace Ilhado
             if (stack.item == 0 || definition == null) return int.MinValue;
             if (index <= 1)
             {
-                if (definition.weapon != null && definition.weapon.isGun)
+                if (definition.weapon != null && definition.weapon.usesAmmo)
                 {
                     WeaponController weapon = player.weapon;
                     if (weapon != null && weapon.heldItem == definition && inventory.heldSlot.Value == index + 1) return weapon.ammoInMagazine;

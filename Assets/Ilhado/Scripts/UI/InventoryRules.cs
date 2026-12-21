@@ -15,7 +15,7 @@ namespace Ilhado
 
         public static bool IsPrimaryClass(WeaponClass weaponClass)
         {
-            return weaponClass == WeaponClass.Rifle || weaponClass == WeaponClass.Shotgun || weaponClass == WeaponClass.Sniper || weaponClass == WeaponClass.Lmg || weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Smg;
+            return weaponClass == WeaponClass.Rifle || weaponClass == WeaponClass.Shotgun || weaponClass == WeaponClass.Sniper || weaponClass == WeaponClass.Lmg || weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Smg || weaponClass == WeaponClass.Cannon;
         }
 
         public static bool IsSecondaryClass(WeaponClass weaponClass)

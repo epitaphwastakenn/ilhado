@@ -171,7 +171,7 @@ namespace Ilhado
             bool showAmount = definition != null && definition.maxStack > 1 && stack.amount > 1;
             amountLabel.enabled = showAmount;
             if (showAmount) amountLabel.SetText("{0}", stack.amount);
-            bool showAmmo = InventoryRules.IsGun(definition) && size.x >= 50f;
+            bool showAmmo = InventoryRules.IsGun(definition) && definition.weapon.usesAmmo && size.x >= 50f;
             ammoLabel.enabled = showAmmo;
             if (showAmmo)
             {

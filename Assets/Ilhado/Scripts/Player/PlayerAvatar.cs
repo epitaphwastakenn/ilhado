@@ -166,6 +166,8 @@ namespace Ilhado
             model.sliding = alive && motor.isSliding;
             model.limping = alive && motor.isLimping;
             model.lean = alive ? motor.lean : 0f;
+            model.boltProgress = alive && agent.weapon != null ? agent.weapon.boltProgress01 : 0f;
+            model.cannonCharging = alive && agent.weapon != null && agent.weapon.showsCharge;
             model.groundNormal = motor.groundNormal;
             model.groundGap = motor.groundGap;
             model.Animate(motor.velocity, motor.isGrounded, motor.isCrouching, motor.isSprinting, aiming, motor.pitch, dt);

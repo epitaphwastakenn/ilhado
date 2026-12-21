@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace Ilhado
+{
+    public partial class ViewModel
+    {
+        public Transform bolt;
+        public MeshFilter boltFilter;
+        public MeshRenderer boltRenderer;
+        public Vector3 boltOffset = new Vector3(-0.045f, 0.035f, 0.03f);
+        public Vector3 boltTilt = new Vector3(-7f, -10f, 21f);
+        public Vector3 boltJolt = new Vector3(0f, 0.004f, -0.016f);
+        public Vector3 boltHand = new Vector3(0.012f, -0.012f, -0.014f);
+        public Vector3 boltHandEuler = new Vector3(6f, -12f, 38f);
+
+        public Vector3 cannonArmEuler = new Vector3(-14.7f, 9.1f, 0f);
+
+        bool holdsGun => mode == HoldMode.Gun || mode == HoldMode.Pistol || mode == HoldMode.Cannon;
+
+        void SteadySight(float adsEase)
+        {
+            WeaponDefinition held = weapon.heldWeapon;
+            if (adsEase <= 0f || held == null || mode != HoldMode.Gun && mode != HoldMode.Pistol) return;
+            var tip = new Vector3(0f, -held.adsPosition.y, held.muzzleLocal.z);
+            Vector3 seen = transform.localPosition + transform.localRotation * tip;
+            transform.localPosition -= new Vector3(seen.x, seen.y, 0f) * (adsEase * adsEase);
+        }
+
+        void ChargePose(out Vector3 position, out Vector3 rotation)
+        {
+            float charge = weapon.charge01;
+            float vent = Smooth(weapon.vent01 * 2.4f);
+            float tremble = charge * charge * 0.0022f;
+            position = new Vector3(Mathf.Sin(Time.time * 71f) * tremble, Mathf.Sin(Time.time * 83f) * tremble, -0.035f * Smooth(charge)) + new Vector3(0.02f, -0.075f, -0.02f) * vent;
+            rotation = new Vector3(17f * vent - 2.5f * Smooth(charge), 0f, 3f * Smooth(charge) + 8f * vent);
+        }
+
+        void SetBoltMesh(WeaponDefinition held)
+        {
+            if (boltFilter == null) return;
+            boltFilter.sharedMesh = mode == HoldMode.Gun && held != null ? held.boltMesh : null;
+            bolt.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        }
+
+        void BoltPose(out Vector3 position, out Vector3 rotation)
+        {
+            float t = weapon.boltProgress01;
+            float pose = BoltMotion.Pose(t);
+            float jolt = t > 0f ? BoltMotion.Jolt(t) : 0f;
+            position = boltOffset * pose + boltJolt * jolt;
+            rotation = boltTilt * pose + new Vector3(-2.2f, 0f, 1.6f) * jolt;
+        }
+
+        void PoseBolt()
+        {
+            WeaponDefinition held = weapon.heldWeapon;
+            if (mode != HoldMode.Gun || held == null || held.fireMode != FireMode.Bolt) return;
+            float t = weapon.boltProgress01;
+            if (bolt != null && boltFilter.sharedMesh != null)
+            {
+                BoltMotion.Place(held, t, out Vector3 position, out Quaternion rotation);
+                bolt.SetLocalPositionAndRotation(position, rotation);
+            }
+            if (rightArm == null) return;
+            float hand = BoltMotion.Hand(t);
+            rightArm.localPosition = Vector3.Lerp(Vector3.zero, BoltMotion.Knob(held, t) + boltHand, hand);
+            rightArm.localRotation = Quaternion.Slerp(Quaternion.Euler(gripEuler), Quaternion.Euler(boltHandEuler), hand);
+        }
+    }
+}

@@ -97,7 +97,7 @@ namespace Ilhado
             ItemDefinition item = Game.items != null ? Game.items.Get(value.item) : null;
             string text = "[E] Pegar " + ItemText.NameOf(item);
             if (value.amount > 1) text += " x" + value.amount;
-            if (item != null && item.weapon != null && item.weapon.isGun) text += " (" + value.data + "/" + item.weapon.magazineSize + ")";
+            if (item != null && item.weapon != null && item.weapon.usesAmmo) text += " (" + value.data + "/" + item.weapon.magazineSize + ")";
             prompt = text;
             return prompt;
         }

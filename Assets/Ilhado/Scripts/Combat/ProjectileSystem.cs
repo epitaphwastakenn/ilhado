@@ -32,6 +32,11 @@ namespace Ilhado
         public bool seed;
         public float lifeOnHit;
         public bool hitscan;
+        public byte electric;
+        public float burnDps;
+        public byte plasma;
+        public float girth;
+        public int shot;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -61,6 +66,10 @@ namespace Ilhado
             serializer.SerializeValue(ref seed);
             serializer.SerializeValue(ref lifeOnHit);
             serializer.SerializeValue(ref hitscan);
+            serializer.SerializeValue(ref electric);
+            serializer.SerializeValue(ref burnDps);
+            serializer.SerializeValue(ref plasma);
+            serializer.SerializeValue(ref girth);
         }
     }
 
@@ -156,7 +165,7 @@ namespace Ilhado
         }
     }
 
-    public class ProjectileSystem : NetworkBehaviour
+    public partial class ProjectileSystem : NetworkBehaviour
     {
         struct Projectile
         {
@@ -178,9 +187,14 @@ namespace Ilhado
             public bool whizzed;
             public bool alive;
             public Component lastTarget;
+            public Component earlierTarget;
+            public float lag;
             public Collider homingTarget;
             public Transform ignoreRoot;
             public Tracer tracer;
+            public PlasmaBolt bolt;
+            public bool lead;
+            public int simulated;
         }
 
         struct Affliction
@@ -285,17 +299,20 @@ namespace Ilhado
             serverProjectiles.Clear();
             afflictions.Clear();
             rewind.Clear();
+            ReleaseSpecial();
             for (int i = 0; i < visualProjectiles.Count; i++)
             {
                 Tracer tracer = visualProjectiles[i].tracer;
                 if (tracer != null) Pools.Despawn(tracer.gameObject);
+                PlasmaBolt bolt = visualProjectiles[i].bolt;
+                if (bolt != null) Pools.Despawn(bolt.gameObject);
             }
             visualProjectiles.Clear();
         }
 
         CombatLibrary Library() => CombatLibrary.Resolve(library);
 
-        public void SpawnServer(ProjectileSpec spec)
+        public void SpawnServer(ProjectileSpec spec, float lag = 0f)
         {
             if (!IsServer || !IsValid(spec)) return;
             if (spec.hitscan)
@@ -305,7 +322,9 @@ namespace Ilhado
                 return;
             }
             if (serverProjectiles.Count >= maxProjectiles) return;
-            serverProjectiles.Add(Create(spec, spec.origin, false));
+            Projectile projectile = Create(spec, spec.origin, false);
+            projectile.lag = lag;
+            serverProjectiles.Add(projectile);
         }
 
         public void BeginRewind(double shotTime, Transform shooter)
@@ -343,10 +362,12 @@ namespace Ilhado
         {
             DamageSystem.SyncPhysics();
             Projectile projectile = Create(spec, spec.origin, false);
+            projectile.lead = strength >= 1f;
             ResolveInstant(ref projectile, false);
             CombatLibrary lib = Library();
             Tracer beam = lib != null && lib.tracer != null ? Pools.Spawn(lib.tracer, renderOrigin, Quaternion.identity) : null;
             if (beam != null) beam.Beam(renderOrigin, projectile.position, spec.tracerColor, Thickness(spec) * beamEmphasis, strength, beamLifetime);
+            TrailSegment(spec, renderOrigin, projectile.position, strength >= 1f);
             if (!projectile.whizzed) CrackAlong(spec.origin, projectile.position);
         }
 
@@ -538,6 +559,12 @@ namespace Ilhado
             if (!visual) return projectile;
             projectile.renderOffset = renderOrigin - spec.origin;
             if (projectile.renderOffset.sqrMagnitude > 16f) projectile.renderOffset = Vector3.zero;
+            projectile.lead = strength >= 1f;
+            if (spec.plasma > 0)
+            {
+                projectile.bolt = SpawnPlasma(spec, spec.origin + projectile.renderOffset);
+                return projectile;
+            }
             CombatLibrary lib = Library();
             if (lib == null || lib.tracer == null) return projectile;
             Vector3 start = spec.origin + projectile.renderOffset;
@@ -572,10 +599,11 @@ namespace Ilhado
             if (weapon.weaponClass == WeaponClass.Shotgun && spec.attackerKind == AttackerKind.Enemy) strength *= 0.6f;
         }
 
-        static Transform ShooterRoot(ProjectileSpec spec)
+        static Transform ShooterRoot(ProjectileSpec spec) => spec.attackerKind == AttackerKind.Player ? ShooterRoot(spec.ownerClientId) : null;
+
+        static Transform ShooterRoot(ulong clientId)
         {
-            if (spec.attackerKind != AttackerKind.Player) return null;
-            PlayerAgent player = Game.FindPlayer(spec.ownerClientId);
+            PlayerAgent player = Game.FindPlayer(clientId);
             return player != null ? player.transform : null;
         }
 
@@ -589,20 +617,46 @@ namespace Ilhado
         {
             if (IsServer && Game.players.Count > 1 && NetworkManager != null) rewind.Record(NetworkManager.ServerTime.Time);
             if (afflictions.Count > 0) TickAfflictions(Mathf.Min(Time.deltaTime, 0.1f));
+            TickSpecial();
             if (serverProjectiles.Count == 0 && visualProjectiles.Count == 0) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (dt <= 0f) return;
             DamageSystem.SyncPhysics();
-            Simulate(serverProjectiles, dt, true);
-            Simulate(visualProjectiles, dt, false);
+            if (serverProjectiles.Count > 0) SimulateServer(dt);
+            Simulate(visualProjectiles, dt, false, 0f, 0);
         }
 
-        void Simulate(List<Projectile> list, float dt, bool server)
+        void SimulateServer(float dt)
+        {
+            Simulate(serverProjectiles, dt, true, 0f, 0);
+            if (NetworkManager == null) return;
+            double now = NetworkManager.ServerTime.Time;
+            for (int guard = 0; guard < 16; guard++)
+            {
+                float lag = 0f;
+                ulong shooter = 0;
+                for (int i = 0; i < serverProjectiles.Count && lag <= 0f; i++)
+                {
+                    Projectile candidate = serverProjectiles[i];
+                    if (candidate.lag <= 0f || candidate.simulated == Time.frameCount) continue;
+                    lag = candidate.lag;
+                    shooter = candidate.spec.ownerClientId;
+                }
+                if (lag <= 0f) return;
+                BeginRewind(now - lag, ShooterRoot(shooter));
+                Simulate(serverProjectiles, dt, true, lag, shooter);
+                EndRewind();
+            }
+        }
+
+        void Simulate(List<Projectile> list, float dt, bool server, float lag, ulong shooter)
         {
             for (int i = list.Count - 1; i >= 0; i--)
             {
                 if (i >= list.Count) continue;
                 Projectile projectile = list[i];
+                if (server && (lag > 0f ? projectile.lag <= 0f || projectile.spec.ownerClientId != shooter || projectile.simulated == Time.frameCount : projectile.lag > 0f)) continue;
+                projectile.simulated = Time.frameCount;
                 Advance(ref projectile, dt, server);
                 if (i >= list.Count) continue;
                 if (projectile.alive)
@@ -611,6 +665,7 @@ namespace Ilhado
                     continue;
                 }
                 if (projectile.tracer != null) projectile.tracer.End(RenderPosition(projectile));
+                if (projectile.bolt != null) projectile.bolt.End();
                 int last = list.Count - 1;
                 list[i] = list[last];
                 list.RemoveAt(last);
@@ -628,17 +683,27 @@ namespace Ilhado
             float limit = projectile.curved ? curveStepLength : maxStepLength;
             int steps = Mathf.Clamp(Mathf.CeilToInt(projectile.velocity.magnitude * dt / limit), 1, 16);
             float step = dt / steps;
+            Vector3 before = server ? Vector3.zero : RenderPosition(projectile);
             for (int s = 0; s < steps && projectile.alive; s++) Step(ref projectile, step, server);
-            if (server || !projectile.alive) return;
-            if (projectile.tracer != null) projectile.tracer.Advance(RenderPosition(projectile));
+            if (server) return;
+            Vector3 after = RenderPosition(projectile);
+            TrailSegment(projectile.spec, before, after, projectile.lead);
+            if (!projectile.alive) return;
+            if (projectile.tracer != null) projectile.tracer.Advance(after);
+            if (projectile.bolt != null) projectile.bolt.Follow(after, projectile.velocity);
             if (!projectile.whizzed) CheckWhiz(ref projectile);
         }
 
         void Step(ref Projectile projectile, float dt, bool server)
         {
             Steer(ref projectile, dt);
-            if (!projectile.returning) projectile.velocity.y -= gravityAcceleration * projectile.spec.gravity * dt;
             Vector3 delta = projectile.velocity * dt;
+            if (!projectile.returning)
+            {
+                float pull = gravityAcceleration * projectile.spec.gravity * dt;
+                projectile.velocity.y -= pull;
+                delta.y -= pull * dt * 0.5f;
+            }
             float length = delta.magnitude;
             if (length < 0.00001f) return;
             Vector3 direction = delta / length;
@@ -739,8 +804,8 @@ namespace Ilhado
         {
             int mask = projectile.spec.attackerKind == AttackerKind.Enemy ? enemyShotMask : Layers.shootMask;
             int count = Physics.RaycastNonAlloc(projectile.position, direction, hits, length, mask, QueryTriggerInteraction.Ignore);
-            if (count == 0) return false;
-            SortHits(count);
+            if (count > 0) SortHits(count);
+            if (projectile.spec.girth > 0f && Sweep(ref projectile, direction, length, count, server)) return true;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = hits[i];
@@ -756,7 +821,7 @@ namespace Ilhado
                     contact.kind = DamageSystem.Classify(contact.target, out contact.piece);
                     if (contact.kind != DamageTargetKind.Structure)
                     {
-                        if (contact.target == projectile.lastTarget || !contact.damageable.isAlive) continue;
+                        if (contact.target == projectile.lastTarget || contact.target == projectile.earlierTarget || !contact.damageable.isAlive) continue;
                         projectile.traveled += hit.distance;
                         HitCreature(ref projectile, contact, server);
                         return true;
@@ -778,6 +843,7 @@ namespace Ilhado
             Component target = contact.target;
             Vector3 point = contact.point;
             Vector3 direction = contact.direction;
+            projectile.earlierTarget = projectile.spec.girth > 0f ? projectile.lastTarget : null;
             projectile.lastTarget = target;
             bool headshot = DamageSystem.IsHeadshot(target, point);
             float falloff = Falloff(projectile.spec.weaponItem, projectile.traveled);
@@ -789,13 +855,18 @@ namespace Ilhado
                 DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet, headshot).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
                 bool landed = DamageSystem.Apply(contact.damageable, info, projectile.spec.lifeOnHit);
                 blocked |= !landed && contact.kind == DamageTargetKind.Creature;
-                if (landed) ApplyStatuses(target, projectile.spec);
+                if (landed)
+                {
+                    ApplyStatuses(target, projectile.spec);
+                    ApplySpecial(target, point, projectile.damage * falloff, projectile.spec);
+                }
             }
             else
             {
                 ShotFx.Impact(ShotFx.CreatureOf(target), point, -direction, projectile.damage, null, ImpactSoundReady(point));
                 CombatLibrary lib = Library();
                 if (lib != null && projectile.spec.slowPercent > 0f) SpawnEffect(lib.impactGoo, point, -direction, 1f);
+                SpecialImpact(projectile.spec, point, -direction, projectile.lead);
             }
             if (projectile.spec.explosionRadius > 0f) Burst(projectile, point, server);
             if (projectile.spec.chain > 0 && !blocked) Chain(projectile.spec, target, point, amount, server);
@@ -821,9 +892,15 @@ namespace Ilhado
             {
                 float amount = projectile.damage * Falloff(projectile.spec.weaponItem, projectile.traveled) * (piece != null ? projectile.spec.structureMultiplier : 1f);
                 DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
-                DamageSystem.Apply(contact.damageable, info);
+                bool landed = DamageSystem.Apply(contact.damageable, info);
+                if (landed && projectile.spec.burnDps > 0f && piece != null && piece.tier == BuildTier.Wood) Ignite(piece, projectile.spec);
             }
-            if (!server) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
+            if (server && projectile.spec.burnDps > 0f && contact.damageable == null) IgniteFoliage(contact.collider, point, projectile.spec);
+            if (!server)
+            {
+                if (projectile.spec.plasma == 0) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
+                SpecialImpact(projectile.spec, point, normal, projectile.lead);
+            }
             if (projectile.bouncesLeft > 0)
             {
                 projectile.bouncesLeft--;
