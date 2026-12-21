@@ -79,15 +79,17 @@ namespace Ilhado
             float low = 0f;
             float lower = 0f;
             float airy = 0f;
+            float deep = 0f;
             for (int i = 0; i < raw.Length; i++)
             {
                 float noise = (float)random.NextDouble() * 2f - 1f;
-                low += (noise - low) * 0.018f;
-                lower += (low - lower) * 0.03f;
-                airy += (noise - airy) * 0.07f;
+                low += (noise - low) * 0.026f;
+                lower += (low - lower) * 0.026f;
+                airy += (lower - airy) * 0.045f;
+                deep += (airy - deep) * 0.012f;
                 float t = i / (float)sampleRate;
-                float swell = 0.72f + 0.28f * Mathf.Sin(t * 0.79f) * Mathf.Sin(t * 0.31f + 1f);
-                raw[i] = (lower * 7.5f + low * 1.1f + (airy - low) * 0.05f) * swell;
+                float swell = 0.7f + 0.3f * Mathf.Sin(t * 0.79f) * Mathf.Sin(t * 0.31f + 1f);
+                raw[i] = (deep * 5f + airy * 1.4f) * swell;
             }
             float loudest = 0.0001f;
             var loop = new float[count];

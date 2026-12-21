@@ -1065,7 +1065,8 @@ namespace Ilhado
         void Splash(Vector3 point)
         {
             CombatLibrary lib = Library();
-            if (lib != null) SpawnEffect(lib.splash, point, Vector3.up, 1f);
+            if (WaterFx.instance != null) WaterFx.Splash(point, 0.3f);
+            else if (lib != null) SpawnEffect(lib.splash, point, Vector3.up, 1f);
             float time = Time.time;
             if (time < nextImpactSound) return;
             nextImpactSound = time + effectInterval;
