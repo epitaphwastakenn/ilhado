@@ -471,6 +471,36 @@ namespace Ilhado
             yield return new WaitForSeconds(0.5f);
             Portrait(player, "m3_andando", new Vector3(1.6f, 0.3f, 1.5f), 44f);
             wantMove = Vector2.zero;
+            player.cameraRig.SetThirdPerson(false);
+            yield return DrownedBuster(player);
+        }
+
+        static IEnumerator DrownedBuster(PlayerAgent player)
+        {
+            float sea = Game.terrain.seaLevel;
+            Vector3 deep = Vector3.zero;
+            for (int i = 0; i < 9000; i++)
+            {
+                float distance = 200f + i * 0.08f;
+                var spot = new Vector3(Mathf.Cos(i * 2.39996f) * distance, sea - 2.5f, Mathf.Sin(i * 2.39996f) * distance);
+                if (Game.terrain.GetHeight(spot.x, spot.z) > sea - 7f) continue;
+                deep = spot;
+                break;
+            }
+            player.ServerTeleport(deep, 0f);
+            yield return new WaitForSeconds(1f);
+            bool under = WaterRules.BlocksShot(player);
+            int before = shots;
+            for (int i = 0; i < 3; i++)
+            {
+                GameInput.simulatedFireFrame = Time.frameCount;
+                wantFire = true;
+                yield return new WaitForSeconds(0.3f);
+                wantFire = false;
+                yield return new WaitForSeconds(0.1f);
+            }
+            Picture("m4_debaixo_dagua");
+            Expect(under && shots == before && !player.weapon.isCharging, $"debaixo d'agua: mergulhado={under}, {shots - before} tiros, carregando={player.weapon.isCharging}");
         }
     }
 }

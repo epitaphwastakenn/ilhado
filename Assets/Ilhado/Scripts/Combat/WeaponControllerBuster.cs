@@ -62,6 +62,16 @@ namespace Ilhado
         void UpdateBuster(WeaponDefinition weapon, float time, bool blocked, bool drawn)
         {
             if (time - lastShotTime > heatRest) heat = Mathf.MoveTowards(heat, 0f, weapon.heatCooling * Time.deltaTime);
+            if (!blocked && WaterRules.BlocksShot(player))
+            {
+                if (GameInput.firePressed)
+                {
+                    Sfx.Play(SfxId.DryFire, 0.8f, 0.8f);
+                    kicked?.Invoke(0.12f);
+                    WaterRules.NotifyBlocked();
+                }
+                blocked = true;
+            }
             bool held = !blocked && GameInput.fireHeld;
             if (blocked || !drawn || isVenting)
             {
@@ -150,7 +160,7 @@ namespace Ilhado
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void PlasmaRpc(FireData data, byte level, RpcParams rpcParams = default)
         {
-            if (rpcParams.Receive.SenderClientId != OwnerClientId || player == null || !player.isAlive || inventory == null || level > 2) return;
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || player == null || !player.isAlive || inventory == null || level > 2 || WaterRules.BlocksShot(player)) return;
             ItemStack held = inventory.heldStack;
             ItemDefinition item = !held.isEmpty && Game.items != null ? Game.items.Get(held.item) : null;
             WeaponDefinition weapon = item != null ? item.weapon : null;
