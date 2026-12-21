@@ -20,9 +20,9 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(folder);
             Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);
             GameObject root = BuildKit.NewObject("PoeiraDeslize");
-            Puff(root, WaterVfx.SprayMaterial("PoeiraSolta", 2f), 5, new Vector2(0.45f, 1f), new Vector2(0.7f, 2f), new Vector2(0.5f, 1.05f), 0.62f);
+            Puff(root, WaterVfx.SprayMaterial("PoeiraSolta", 2f), 7, new Vector2(0.5f, 1.15f), new Vector2(0.8f, 2.4f), new Vector2(0.55f, 1.2f), 0.85f);
             GameObject bits = BuildKit.NewObject("Torroes", root.transform);
-            Cloud(bits, particle, 9, 0.55f, 4.2f, 0.06f, 1.5f, Swatch.Dirt, Swatch.SandstoneDark);
+            Cloud(bits, particle, 15, 0.6f, 5f, 0.07f, 1.6f, Swatch.Dirt, Swatch.SandstoneDark);
             root.AddComponent<VfxPlayer>().lifetime = 1.1f;
             return BuildKit.SavePrefab(root, folder + "/PoeiraDeslize.prefab");
         }
@@ -71,6 +71,38 @@ namespace Ilhado.EditorTools
             renderer.maxParticleSize = 0.6f;
         }
 
+        static void Grains(Transform parent)
+        {
+            GameObject host = BuildKit.NewObject("Graos", parent);
+            var system = host.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = system.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.duration = 1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.42f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3.4f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.045f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            main.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Dirt), Palette.ColorOf(Swatch.SandstoneDark));
+            main.gravityModifier = 0.7f;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.maxParticles = 90;
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = 130f;
+            ParticleSystem.ShapeModule shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 52f;
+            shape.radius = 0.42f;
+            shape.position = new Vector3(0f, -0.95f, 1.35f);
+            shape.rotation = new Vector3(-105f, 0f, 0f);
+            var renderer = host.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = BuildKit.Load<Material>(AssetPaths.particleMaterial);
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
         static GameObject SlideWind()
         {
             Material drop = WaterVfx.SprayMaterial("VentoDeslize", 0f);
@@ -108,6 +140,7 @@ namespace Ilhado.EditorTools
             renderer.velocityScale = 0.035f;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            Grains(root.transform);
             return BuildKit.SavePrefab(root, folder + "/VentoDeslize.prefab");
         }
 
