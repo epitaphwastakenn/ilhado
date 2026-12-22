@@ -84,6 +84,7 @@ namespace Ilhado
         public float brokenLeg;
         public string pendingNotice;
         public string profileKey;
+        public bool admin;
     }
 
     [Serializable]

@@ -194,7 +194,7 @@ namespace Ilhado
             ComputeShotRay(weapon, out Vector3 origin, out Vector3 direction, out _);
             if ((ushort)(sequenceSent - sequenceAcked) == 0) lastAckTime = time;
             sequenceSent++;
-            ammoInMagazine = Mathf.Max(0, ammoInMagazine - 1);
+            if (!AdminSystem.endlessAmmo) ammoInMagazine = Mathf.Max(0, ammoInMagazine - 1);
             double serverTime = NetworkManager != null ? NetworkManager.ServerTime.Time : 0.0;
             FireRpc(new FireData { origin = origin, direction = direction, seed = sequenceSent, pellets = 1, time = serverTime - Mathf.Max(0f, time - scheduled), spread = 0f, fan = pelletFan, sequence = sequenceSent });
             if (cameraRig != null) cameraRig.ShakeAtLeast(beaming ? 0.24f : 0.14f);

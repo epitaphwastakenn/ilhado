@@ -10,6 +10,7 @@ namespace Ilhado
     {
         public const float respawnRange = 60f;
         public const int respawnDays = 2;
+        const string adminKey = "admin-";
 
         public Vehicle[] prefabs = new Vehicle[0];
 
@@ -200,6 +201,35 @@ namespace Ilhado
             return false;
         }
 
+        public Vehicle ServerSpawnAdmin(string kind, Transform origin)
+        {
+            Vehicle prefab = PrefabOf(kind);
+            TerrainGenerator terrain = Game.terrain;
+            if (!IsServer || prefab == null || terrain == null) return null;
+            float size = Mathf.Max(prefab.shape.extents.x, prefab.shape.extents.z) + 0.3f;
+            for (int i = 0; i < 60; i++)
+            {
+                float side = (i % 2 == 0 ? 1f : -1f) * (i / 2 % 10) * 18f;
+                float distance = size + 2.5f + i / 20 * 6f;
+                Vector3 way = Quaternion.Euler(0f, origin.eulerAngles.y + side, 0f) * Vector3.forward;
+                Vector3 spot = origin.position + way * distance;
+                if (!terrain.IsLand(spot.x, spot.z) || terrain.IsCaveFootprint(spot.x, spot.z)) continue;
+                Vector3 normal = terrain.GetNormal(spot.x, spot.z);
+                if (normal.y < 0.9f) continue;
+                spot.y = terrain.GetHeight(spot.x, spot.z) + 0.05f;
+                Quaternion turn = Quaternion.LookRotation(Vector3.ProjectOnPlane(Quaternion.Euler(0f, origin.eulerAngles.y + 90f, 0f) * Vector3.forward, normal), normal);
+                if (Physics.CheckBox(spot + Vector3.up * (size * 0.5f + 0.7f), new Vector3(size, size * 0.5f, size), turn, Layers.structureMask | Layers.vehicleMask | Layers.worldMask, QueryTriggerInteraction.Ignore)) continue;
+                Vehicle made = Spawn(kind, spot, turn, prefab.paints.Length > 0 ? prefab.paints[Random.Range(0, prefab.paints.Length)] : default);
+                if (made == null) return null;
+                var entry = new Entry { kind = kind, live = made, spot = new VehicleSpot { kind = kind, key = adminKey + System.Guid.NewGuid().ToString("N").Substring(0, 12), position = spot, rotation = turn, seed = Random.Range(0, int.MaxValue), poi = -1 } };
+                entries.Add(entry);
+                made.ServerSetup(made.maxHealth, made.tankLiters);
+                made.spotKey = entry.spot.key;
+                return made;
+            }
+            return null;
+        }
+
         public Vehicle Spawn(string kind, Vector3 position, Quaternion rotation, Swatch paint)
         {
             Vehicle prefab = PrefabOf(kind);
@@ -281,6 +311,11 @@ namespace Ilhado
             for (int i = 0; i < entries.Count; i++)
             {
                 if (entries[i].live != vehicle) continue;
+                if (entries[i].spot.key != null && entries[i].spot.key.StartsWith(adminKey))
+                {
+                    entries.RemoveAt(i);
+                    return;
+                }
                 float day = Game.world != null ? Game.world.cycleLength : 1800f;
                 entries[i].destroyed = true;
                 entries[i].returnsAt = Time.timeAsDouble + day * respawnDays;

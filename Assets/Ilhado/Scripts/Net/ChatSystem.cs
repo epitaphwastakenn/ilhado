@@ -174,15 +174,16 @@ namespace Ilhado
                     Game.groups.ServerSetCoop(!Game.world.coop.Value);
                     break;
                 case "noite":
-                    if (!RequireHost(sender, host) || Game.world == null) break;
-                    Game.world.SkipToNight();
+                    if (AdminSystem.instance != null) AdminSystem.instance.ServerRun(player, AdminAction.Night, string.Empty, 1, sender);
                     break;
                 case "dia":
-                    if (!RequireHost(sender, host) || Game.world == null) break;
-                    Game.world.SkipToDay();
+                    if (AdminSystem.instance != null) AdminSystem.instance.ServerRun(player, AdminAction.Day, string.Empty, 1, sender);
                     break;
                 case "clima":
-                    if (RequireHost(sender, host)) ForceWeather(sender, argument);
+                    ForceWeather(player, argument);
+                    break;
+                case "admin":
+                    if (RequireHost(sender, host)) ToggleAdmin(player, argument);
                     break;
                 case "salvar":
                     if (!RequireHost(sender, host) || Game.save == null) break;
@@ -205,15 +206,25 @@ namespace Ilhado
             }
         }
 
-        void ForceWeather(ulong sender, string argument)
+        void ToggleAdmin(PlayerAgent player, string targetName)
         {
-            WeatherSystem weather = WeatherSystem.instance;
-            if (weather == null || !WeatherPlan.TryParse(argument, out WeatherKind kind))
+            PlayerAgent target = string.IsNullOrEmpty(targetName) ? null : FindByName(targetName);
+            if (target == null)
             {
-                ServerNotify(sender, "Use /clima com: chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo.", UiTheme.info);
+                ServerNotify(player.OwnerClientId, "Use /admin <nome de quem está online> para dar ou tirar o painel.", UiTheme.textDim);
                 return;
             }
-            weather.ServerBegin(kind, 1f, 180f, UnityEngine.Random.Range(0f, 360f));
+            if (AdminSystem.instance != null) AdminSystem.instance.ServerRun(player, AdminAction.Grant, string.Empty, 1, target.OwnerClientId);
+        }
+
+        void ForceWeather(PlayerAgent player, string argument)
+        {
+            if (AdminSystem.IsAdmin(player) && !WeatherPlan.TryParse(argument, out _))
+            {
+                ServerNotify(player.OwnerClientId, "Use /clima com: chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo.", UiTheme.info);
+                return;
+            }
+            if (AdminSystem.instance != null) AdminSystem.instance.ServerRun(player, AdminAction.Weather, argument, 1, player.OwnerClientId);
         }
 
         bool RequireHost(ulong sender, bool host)
@@ -226,7 +237,8 @@ namespace Ilhado
         void SendHelp(ulong sender, bool host)
         {
             var builder = new StringBuilder("Comandos: /ajuda · /online · /g <mensagem> (grupo)");
-            if (host) builder.Append("\nHost: /pvp (liga/desliga) · /coop (todos no mesmo grupo) · /noite · /dia · /clima <tipo> · /salvar · /expulsar <nome> · /perfis (progressos salvos) · /devolver <nome salvo> <jogador> (devolve o progresso de quem trocou de nome)");
+            if (host || AdminSystem.IsAdmin(Game.FindPlayer(sender))) builder.Append("\nAdmin: F1 (painel) · /noite · /dia · /clima <tipo>");
+            if (host) builder.Append("\nHost: /admin <nome> (dá ou tira o painel) · /pvp (liga/desliga) · /coop (todos no mesmo grupo) · /salvar · /expulsar <nome> · /perfis (progressos salvos) · /devolver <nome salvo> <jogador> (devolve o progresso de quem trocou de nome)");
             ServerNotify(sender, builder.ToString(), UiTheme.info);
         }
 

@@ -230,14 +230,15 @@ namespace Ilhado
             int capacity = MagazineCapacity(weapon);
             int current = stack.data;
             if (current >= capacity) return false;
-            int available = model.Count(ammo);
+            bool endless = AdminSystem.endlessAmmo;
+            int available = endless ? capacity : model.Count(ammo);
             if (available <= 0)
             {
                 ServerFeedback("Sem munição: " + ItemText.NameOf(weapon.ammoItem) + ".", 2, (byte)SfxId.DryFire);
                 return false;
             }
             int load = Mathf.Min(capacity - current, available);
-            if (!model.Remove(ammo, load)) return false;
+            if (!endless && !model.Remove(ammo, load)) return false;
             model.TrySetData(location, (ushort)(current + load));
             float speed = player != null && player.stats != null ? player.stats.Multiplier(StatId.ReloadSpeedPercent) : 1f;
             serverReloadEndTime = Time.timeAsDouble + weapon.reloadTime / Mathf.Max(0.1f, speed) * reloadServerFactor;

@@ -56,6 +56,16 @@ namespace Ilhado
             Game.chat.ServerAnnounce(boss.displayName + " continua à solta" + WhereText(boss.transform.position) + ", com " + Mathf.CeilToInt(boss.health01 * 100f) + "% da vida. Ele não se cura: terminem o serviço.");
         }
 
+        public BossBase ServerSpawnAdmin(string bossId, Vector3 position, PlayerAgent prey)
+        {
+            if (!IsServer || !IsSpawned || string.IsNullOrEmpty(bossId)) return null;
+            GameObject prefab = PrefabFor(bossId);
+            if (prefab == null || prefab.GetComponent<BossBase>().bossId != bossId) return null;
+            BossBase boss = Spawn(prefab, position, position, 1f, 1f, 1f, true);
+            if (boss != null && prey != null) boss.SetTarget(prey);
+            return boss;
+        }
+
         public int ServerSpawnEvent(Vector3 center, PlayerAgent prey)
         {
             MapDefinition map = Game.world != null ? Game.world.map : null;

@@ -422,13 +422,21 @@ namespace Ilhado
             if (isGunHeld)
             {
                 if (heldWeapon.ammoItem != null) ammoInReserve = inventory.model.Count(Game.items.IndexOf(heldWeapon.ammoItem));
+                if (heldWeapon.ammoItem != null && AdminSystem.endlessAmmo) ammoInReserve = Mathf.Max(ammoInReserve, magazineSize);
                 return;
             }
             if (heldItem.isStackable) ammoInReserve = inventory.model.Count(heldIndex);
         }
 
+        bool endlessSeen;
+
         void OwnerUpdate(float dt)
         {
+            if (endlessSeen != AdminSystem.endlessAmmo)
+            {
+                endlessSeen = !endlessSeen;
+                RefreshReserve();
+            }
             float time = Time.time;
             RefreshFov(time);
             recoil.Update(motor, time, dt);
@@ -604,7 +612,7 @@ namespace Ilhado
             if (Game.projectiles != null) Game.projectiles.SpawnVisualPattern(spec, pattern, renderOrigin);
             if ((ushort)(sequenceSent - sequenceAcked) == 0) lastAckTime = time;
             sequenceSent++;
-            ammoInMagazine = Mathf.Max(0, ammoInMagazine - 1);
+            if (!AdminSystem.endlessAmmo) ammoInMagazine = Mathf.Max(0, ammoInMagazine - 1);
             double serverTime = NetworkManager != null ? NetworkManager.ServerTime.Time : 0.0;
             var data = new FireData { origin = origin, direction = direction, seed = seed, pellets = pattern.pellets, time = serverTime - Mathf.Max(0f, time - scheduled), spread = spread, fan = fan, sequence = sequenceSent };
             FireRpc(data);
@@ -1310,7 +1318,7 @@ namespace Ilhado
             ShotPattern pattern = BuildPattern(weapon, stats, data.seed, spread, fan, doubled);
             ProjectileSpec spec = BuildSpec(weapon, held.item, stats, origin, direction, OwnerClientId);
             bool free = StatsFor(weapon) != null && Random.value * 100f < stats.Get(StatId.FreeAmmoChance);
-            if (!free)
+            if (!free && !AdminSystem.endlessAmmo)
             {
                 remaining = (ushort)(held.data - 1);
                 inventory.ServerSetHeldData(remaining);
@@ -1394,7 +1402,7 @@ namespace Ilhado
             if ((short)(sequence - sequenceAcked) > 0) sequenceAcked = sequence;
             lastAckTime = Time.time;
             if (item != heldIndex || !isGunHeld || isReloading || (short)(sequence - reloadSequence) <= 0) return;
-            int pending = (ushort)(sequenceSent - sequenceAcked);
+            int pending = AdminSystem.endlessAmmo ? 0 : (ushort)(sequenceSent - sequenceAcked);
             ammoInMagazine = Mathf.Clamp(ammo - pending, 0, magazineSize);
             if (result == fireFree && !heldWeapon.isChannelled) LuckyShotFx();
         }

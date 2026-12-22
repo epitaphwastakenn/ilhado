@@ -1,6 +1,6 @@
 # Como jogar
 
-[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Bases](#bases) · [Veículos](#veículos) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Comandos](#comandos-de-quem-hospeda)
+[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Bases](#bases) · [Veículos](#veículos) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Painel de admin](#painel-de-admin) · [Comandos](#comandos-de-quem-hospeda)
 
 ## Jogando com os amigos
 
@@ -251,8 +251,21 @@ Nada disso entra em casas, bases ou cavernas. Raios não caem perto de construç
 - **Som:** volume geral e do ambiente.
 - **Teclado e mouse** e **Controle:** todas as teclas.
 
+## Painel de admin
+
+**F1** abre o painel (também está no menu do Esc). Quem hospeda é sempre admin e pode dar ou tirar o painel de qualquer jogador na aba **Jogadores** ou com `/admin nome`. O mundo lembra quem é admin.
+
+**Tudo que um admin faz aparece no chat para todos**, com o nome de quem fez.
+
+- **Itens:** qualquer item do jogo, para você, para um jogador ou para todos. Armas vêm com munição.
+- **Criaturas e chefes:** aparecem na sua frente, até 10 de uma vez, em tamanho normal ou gigante. Dá para ter vários chefes juntos. Chefe do painel some depois de 2 minutos sem alvo.
+- **Veículos:** nascem de tanque cheio e ficam salvos no mundo. Também conserta e abastece o mais perto.
+- **Lugares:** leva você direto para qualquer lugar do mapa.
+- **Jogadores:** ir até, trazer, curar, matar, modo deus e voar (Pular sobe, Agachar desce, Correr acelera, atravessa paredes).
+- **Servidor:** munição infinita para todos, PvP, grupo único, hora, clima, limpar criaturas e chefes, salvar.
+
+Atalhos de admin, que também aparecem no chat: F3 modo deus · F4 arma aleatória · F5 materiais · F6 dia/noite · F7 chefe aleatório · F8 moedas · F9 curar · F10 eliminar criaturas por perto · F11 melhoria aleatória · F12 C4.
+
 ## Comandos de quem hospeda
 
-No chat: `/pvp`, `/coop`, `/dia`, `/noite`, `/clima tipo` (chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo), `/salvar`, `/expulsar nome`, `/perfis` e `/devolver nome salvo jogador`. Qualquer um pode usar `/ajuda` e `/online`.
-
-Trapaças, só para quem hospeda: F1 ajuda · F3 modo deus · F4 arma aleatória · F5 materiais · F6 dia/noite · F7 chefe · F8 moedas · F9 curar e alimentar · F10 matar inimigos próximos · F11 melhoria aleatória · F12 C4.
+No chat: `/admin nome`, `/pvp`, `/coop`, `/salvar`, `/expulsar nome`, `/perfis` e `/devolver nome salvo jogador`. Admins também usam `/dia`, `/noite` e `/clima tipo` (chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo). Qualquer um pode usar `/ajuda` e `/online`.

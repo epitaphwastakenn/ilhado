@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 798
     localAABB:
-      m_Center: {x: 0.00065486133, y: 0, z: 0}
-      m_Extent: {x: 0.19352086, y: 0.17770308, z: 0.08945835}
+      m_Center: {x: 0.00065486133, y: 0, z: 0.006004137}
+      m_Extent: {x: 0.19352086, y: 0.19414283, z: 0.02401362}
   m_Shapes:
     vertices: []
     shapes: []
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 0.00065486133, y: 0, z: 0}
-    m_Extent: {x: 0.19352086, y: 0.17770308, z: 0.08945835}
+    m_Center: {x: 0.00065486133, y: 0, z: 0.006004137}
+    m_Extent: {x: 0.19352086, y: 0.19414283, z: 0.02401362}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
   m_PreBakeTriangleCollisionMesh: 0

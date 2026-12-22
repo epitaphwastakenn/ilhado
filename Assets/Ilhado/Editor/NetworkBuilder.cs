@@ -35,6 +35,7 @@ namespace Ilhado.EditorTools
             root.AddComponent<FireSystem>();
             root.AddComponent<AirstrikeSystem>();
             root.AddComponent<WeatherSystem>();
+            root.AddComponent<AdminSystem>();
             root.AddComponent<OrbitalSystem>();
             VehicleBuilder.Configure(root.AddComponent<VehicleSystem>());
             AltarBuilder.Configure(root.AddComponent<AltarSystem>());

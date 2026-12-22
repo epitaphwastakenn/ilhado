@@ -23,6 +23,7 @@ namespace Ilhado
         ItemDefinition shownItem;
         int shownAmmo = int.MinValue;
         int shownReserve = int.MinValue;
+        bool shownFree;
         int shownState = -1;
         int shownVersion = -1;
         float punch;
@@ -118,10 +119,13 @@ namespace Ilhado
                 PlaceReserve();
             }
             bool endless = definition.ammoItem == null;
-            if (reserve != shownReserve)
+            bool free = !endless && AdminSystem.endlessAmmo;
+            if (reserve != shownReserve || free != shownFree)
             {
                 shownReserve = reserve;
+                shownFree = free;
                 if (endless) reserveLabel.text = string.Empty;
+                else if (free) reserveLabel.text = "infinita";
                 else reserveLabel.SetText("/ {0}", reserve);
             }
             int lowThreshold = Mathf.Max(1, Mathf.CeilToInt(definition.magazineSize * 0.25f));

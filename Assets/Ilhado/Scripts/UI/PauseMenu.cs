@@ -18,6 +18,7 @@ namespace Ilhado
         Button resumeButton;
         Button settingsButton;
         Button groupButton;
+        Button adminButton;
         Button saveButton;
         Button copyButton;
         Button leaveButton;
@@ -33,10 +34,11 @@ namespace Ilhado
             resumeButton = AddButton(body, "Resume", "Continuar", Close, true);
             settingsButton = AddButton(body, "Settings", "Configurações", OpenSettings, false);
             groupButton = AddButton(body, "Group", "Grupo", OpenGroup, false);
+            adminButton = AddButton(body, "Admin", "Painel de admin", OpenAdmin, false);
             saveButton = AddButton(body, "Save", "Salvar mundo", SaveWorld, false);
             copyButton = AddButton(body, "CopyAddress", "Copiar IP", CopyAddress, false);
             leaveButton = AddButton(body, "Leave", "Desconectar", Leave, false);
-            buttons = new[] { resumeButton, settingsButton, groupButton, saveButton, copyButton, leaveButton };
+            buttons = new[] { resumeButton, settingsButton, groupButton, adminButton, saveButton, copyButton, leaveButton };
             Image line = UiKit.Panel(body, "Line", UiTheme.border, false);
             UiCoreStyle.Bottom(line.rectTransform, 1f).anchoredPosition = new Vector2(0f, infoHeight);
             infoLabel = UiKit.Label(body, "Info", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.BottomLeft);
@@ -76,6 +78,7 @@ namespace Ilhado
             transform.SetAsLastSibling();
             bool host = Game.isHost || Game.isServer;
             saveButton.gameObject.SetActive(host && Game.save != null);
+            adminButton.gameObject.SetActive(AdminSystem.localAdmin);
             copyButton.gameObject.SetActive(host && Game.session != null);
             Layout();
             UiCoreStyle.SetCaption(leaveButton, host ? "Salvar e sair" : "Desconectar");
@@ -138,6 +141,12 @@ namespace Ilhado
         {
             Close();
             if (root != null) root.OpenGroup();
+        }
+
+        void OpenAdmin()
+        {
+            Close();
+            if (root != null) root.ToggleAdmin();
         }
 
         void CopyAddress()

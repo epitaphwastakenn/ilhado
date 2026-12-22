@@ -154,6 +154,7 @@ namespace Ilhado
                 return;
             }
             if (SeatStep(dt, alive)) return;
+            if (FlyStep(dt, alive)) return;
             bool control = alive && agent != null;
             if (control) Look(dt);
             ApplyRecoil(dt, control);

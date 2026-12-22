@@ -547,6 +547,7 @@ namespace Ilhado
                 record.brokenLeg = vitals.brokenLegRemaining;
             }
             record.groupId = player.groupId.Value;
+            record.admin = AdminSystem.Has(player, AdminMark.Admin);
             InventorySave inventory = null;
             PlayerInventory items = player.inventory;
             if (items != null)
@@ -566,6 +567,7 @@ namespace Ilhado
 
         bool Apply(PlayerAgent player, PlayerSave save)
         {
+            if (save.admin && AdminSystem.instance != null) AdminSystem.instance.ServerRestoreAdmin(player);
             if (!save.alive || save.health <= 0.5f)
             {
                 if (Game.session != null) Game.session.PlaceAtRespawn(player, true);

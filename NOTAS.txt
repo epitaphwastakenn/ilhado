@@ -1,3 +1,9 @@
+# 0.6.1
+- Painel de admin (F1): itens, criaturas, chefes, veículos, lugares, jogadores e servidor.
+- Quem hospeda pode dar o painel para qualquer jogador.
+- Tudo que um admin faz aparece no chat, inclusive os atalhos F3 a F12.
+- Munição infinita para todos, modo deus e voo.
+
 # 0.6.0
 - Todos precisam estar na 0.6.0 para jogar juntos. Os mundos antigos continuam.
 - Carro, picape, jipe, caminhão e helicóptero, com gasolina e porta-malas.

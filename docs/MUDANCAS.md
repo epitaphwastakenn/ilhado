@@ -1,5 +1,11 @@
 # Mudanças por versão
 
+## 0.6.1
+
+- **Painel de admin (F1):** crie itens, criaturas, chefes e veículos, vá para qualquer lugar, cuide dos jogadores e mude hora, clima e regras. Tem munição infinita para todos, modo deus e voo.
+- **Dá para dividir:** quem hospeda pode dar ou tirar o painel de qualquer jogador, e o mundo lembra.
+- **Tudo às claras:** cada ação de admin aparece no chat para todos, inclusive os atalhos F3 a F12, que antes eram silenciosos.
+
 ## 0.6.0
 
 Todos os jogadores precisam usar a 0.6.0. Os mundos antigos continuam de onde pararam; estradas novas, delegacia grande e cavernas com penhasco só aparecem em mundos novos.

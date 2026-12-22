@@ -13,29 +13,43 @@ namespace Ilhado
 
         public int materialAmount = 200;
         public int coinAmount = 500;
-        public float killRadius = 60f;
-        public int ammoMagazines = 3;
 
         static readonly List<ItemDefinition> candidates = new List<ItemDefinition>();
 
         void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || UiFocus.typing || !Game.isOnline) return;
-            if (keyboard.f1Key.wasPressedThisFrame) ShowHelp();
-            if (!Game.isHost) return;
+            if (keyboard == null || UiFocus.typing || !Game.isOnline || UiCoreStyle.IsEditingText()) return;
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.IsSpawned) return;
-            if (keyboard.f3Key.wasPressedThisFrame) ToggleGodMode(player);
-            if (keyboard.f4Key.wasPressedThisFrame) GiveRandomGun(player);
-            if (keyboard.f5Key.wasPressedThisFrame) GiveMaterials(player);
-            if (keyboard.f6Key.wasPressedThisFrame) ToggleDayNight();
-            if (keyboard.f7Key.wasPressedThisFrame) SpawnBoss(player);
-            if (keyboard.f8Key.wasPressedThisFrame) GiveCoins(player);
-            if (keyboard.f9Key.wasPressedThisFrame) Restore(player);
-            if (keyboard.f10Key.wasPressedThisFrame) KillEnemies(player);
-            if (keyboard.f11Key.wasPressedThisFrame) GiveRandomMod(player);
-            if (keyboard.f12Key.wasPressedThisFrame) GiveC4(player);
+            if (keyboard.f1Key.wasPressedThisFrame && Game.ui != null) Game.ui.ToggleAdmin();
+            if (!AdminSystem.localAdmin) return;
+            ulong self = player.OwnerClientId;
+            if (keyboard.f3Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.God, string.Empty, 1, self);
+            if (keyboard.f4Key.wasPressedThisFrame) AskRandom(ItemCategory.Weapon, true, self);
+            if (keyboard.f5Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.Item, AdminSystem.materialsId, materialAmount, self);
+            if (keyboard.f6Key.wasPressedThisFrame) AdminSystem.Ask(Game.world != null && Game.world.isNight ? AdminAction.Day : AdminAction.Night);
+            if (keyboard.f7Key.wasPressedThisFrame) AskBoss();
+            if (keyboard.f8Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.Item, "coin", coinAmount, self);
+            if (keyboard.f9Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.Heal, string.Empty, 1, self);
+            if (keyboard.f10Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.ClearEnemies);
+            if (keyboard.f11Key.wasPressedThisFrame) AskRandom(ItemCategory.Mod, false, self);
+            if (keyboard.f12Key.wasPressedThisFrame) AdminSystem.Ask(AdminAction.Item, "c4", 3, self);
+        }
+
+        static void AskRandom(ItemCategory category, bool gunsOnly, ulong self)
+        {
+            ItemDefinition picked = Pick(category, gunsOnly);
+            if (picked != null) AdminSystem.Ask(AdminAction.Item, picked.id, 1, self);
+        }
+
+        static void AskBoss()
+        {
+            GameObject[] prefabs = Game.data != null ? Game.data.bossPrefabs : null;
+            if (prefabs == null || prefabs.Length == 0) return;
+            GameObject prefab = prefabs[UnityEngine.Random.Range(0, prefabs.Length)];
+            BossBase boss = prefab != null ? prefab.GetComponent<BossBase>() : null;
+            if (boss != null) AdminSystem.Ask(AdminAction.Boss, boss.bossId);
         }
 
         public static void Give(PlayerAgent player, string itemId, int amount)
@@ -59,131 +73,6 @@ namespace Ilhado
             }
         }
 
-        void ShowHelp()
-        {
-            if (!Game.isHost)
-            {
-                Toast("Trapaças só funcionam para quem hospeda o mundo.", UiTheme.textDim);
-                return;
-            }
-            Toast("TRAPAÇAS (host)\nF2 Pixels · F3 Modo deus · F4 Arma aleatória\nF5 Materiais · F6 Dia/noite · F7 Chefe\nF8 +" + coinAmount + " moedas · F9 Curar e alimentar\nF10 Matar inimigos (" + Mathf.RoundToInt(killRadius) + " m) · F11 Mod aleatório · F12 C4 x3", UiTheme.text);
-        }
-
-        void ToggleGodMode(PlayerAgent player)
-        {
-            PlayerVitals vitals = player.vitals;
-            if (vitals == null)
-            {
-                Toast("Jogador sem vitais.", UiTheme.bad);
-                return;
-            }
-            vitals.godMode = !vitals.godMode;
-            Toast(vitals.godMode ? "Modo deus LIGADO" : "Modo deus DESLIGADO", vitals.godMode ? UiTheme.accent : UiTheme.textDim);
-        }
-
-        void GiveRandomGun(PlayerAgent player)
-        {
-            ItemDefinition gun = Pick(ItemCategory.Weapon, true);
-            if (gun == null)
-            {
-                Toast("Nenhuma arma de fogo no banco de itens.", UiTheme.bad);
-                return;
-            }
-            Give(player, gun.id, 1);
-            ItemDefinition ammo = gun.weapon.ammoItem;
-            if (ammo != null) Give(player, ammo.id, Mathf.Max(gun.weapon.magazineSize * Mathf.Max(1, ammoMagazines), ammo.maxStack));
-            Toast("+ " + gun.displayName + (ammo != null ? " e " + ammo.displayName : string.Empty), UiTheme.good);
-        }
-
-        void GiveMaterials(PlayerAgent player)
-        {
-            Give(player, "madeira", materialAmount);
-            Give(player, "pedra", materialAmount);
-            Give(player, "metal", materialAmount);
-            Toast("+" + materialAmount + " madeira, pedra e sucata de metal", UiTheme.good);
-        }
-
-        void ToggleDayNight()
-        {
-            WorldState world = Game.world;
-            if (world == null || !world.IsSpawned)
-            {
-                Toast("Sem mundo carregado.", UiTheme.bad);
-                return;
-            }
-            if (world.isNight) world.SkipToDay();
-            else world.SkipToNight();
-        }
-
-        void SpawnBoss(PlayerAgent player)
-        {
-            if (Game.bosses == null || bossSpawnHandler == null)
-            {
-                Toast("Chefes ainda não estão disponíveis neste mundo.", UiTheme.textDim);
-                return;
-            }
-            try
-            {
-                bossSpawnHandler(player);
-                Toast("Chefe invocado!", UiTheme.bad);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                Toast("Não deu para invocar o chefe.", UiTheme.bad);
-            }
-        }
-
-        void GiveCoins(PlayerAgent player)
-        {
-            Give(player, "coin", coinAmount);
-            Toast("+" + coinAmount + " moedas", UiTheme.accent);
-        }
-
-        void Restore(PlayerAgent player)
-        {
-            PlayerVitals vitals = player.vitals;
-            if (vitals == null)
-            {
-                Toast("Jogador sem vitais.", UiTheme.bad);
-                return;
-            }
-            if (!vitals.isAlive) vitals.ServerReviveFull();
-            else vitals.ServerEat(100f, 100f, Mathf.Max(100f, vitals.maxHealth), 100f);
-            Toast("Vida, comida e água cheias", UiTheme.good);
-        }
-
-        void KillEnemies(PlayerAgent player)
-        {
-            if (Game.enemies == null)
-            {
-                Toast("Sem gerenciador de inimigos.", UiTheme.bad);
-                return;
-            }
-            int before = Game.enemies.aliveCount;
-            Game.enemies.ServerKillAll(player.transform.position, killRadius);
-            int killed = Mathf.Max(0, before - Game.enemies.aliveCount);
-            Toast(killed > 0 ? killed + " inimigos eliminados" : "Inimigos num raio de " + Mathf.RoundToInt(killRadius) + " m eliminados", UiTheme.bad);
-        }
-
-        void GiveRandomMod(PlayerAgent player)
-        {
-            ItemDefinition mod = Pick(ItemCategory.Mod, false);
-            if (mod == null)
-            {
-                Toast("Nenhum mod no banco de itens.", UiTheme.bad);
-                return;
-            }
-            Give(player, mod.id, 1);
-            Toast("+ Mod: " + mod.displayName, ItemRules.RarityColor(mod.rarity));
-        }
-
-        void GiveC4(PlayerAgent player)
-        {
-            Give(player, "c4", 3);
-            Toast("+3 C4", UiTheme.accent);
-        }
-
         static ItemDefinition Pick(ItemCategory category, bool gunsOnly)
         {
             candidates.Clear();
@@ -198,12 +87,6 @@ namespace Ilhado
             ItemDefinition picked = candidates.Count > 0 ? candidates[UnityEngine.Random.Range(0, candidates.Count)] : null;
             candidates.Clear();
             return picked;
-        }
-
-        static void Toast(string text, Color color)
-        {
-            GameEvents.Notify(text, color);
-            Debug.Log("[Trapaça] " + text.Replace('\n', ' '));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

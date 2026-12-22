@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 5272411479498884897}
   - component: {fileID: 5977406254148760871}
   - component: {fileID: 2789606944826177309}
+  - component: {fileID: 3072138951669686344}
   - component: {fileID: 2829189691217460870}
   - component: {fileID: 4680993806294816588}
   - component: {fileID: 1374821156617537628}
@@ -579,6 +580,19 @@ MonoBehaviour:
   durationMin: 140
   durationMax: 220
   bossStrength: 0.6
+--- !u!114 &3072138951669686344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04ba20f850d15e34a928a69fc34e9196, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.AdminSystem
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &2829189691217460870
 MonoBehaviour:
   m_ObjectHideFlags: 0
