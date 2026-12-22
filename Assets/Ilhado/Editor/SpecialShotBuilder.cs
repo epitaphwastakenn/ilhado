@@ -301,6 +301,7 @@ namespace Ilhado.EditorTools
             charge.hum.minDistance = 2f;
             charge.hum.maxDistance = 30f;
             charge.hum.dopplerLevel = 0f;
+            if (!view) root.AddComponent<SoundMuffle>();
             BuildKit.SetLayerRecursively(root, layer);
             root.SetActive(false);
             return BuildKit.SavePrefab(root, prefabs + "/" + name + ".prefab").GetComponent<ChargeGlow>();

@@ -36,7 +36,7 @@ namespace Ilhado
             int bestPool = -1;
             if (site.info.kind == PoiKind.Town)
             {
-                for (int attempt = 0; attempt < 6 && bestMissing > 0; attempt++) Consider(site, PoiStreets.Town(new System.Random(WorldNoise.Combine(site.seed, 411 + attempt)), radius), -1, ref best, ref bestMissing, ref bestPool);
+                for (int attempt = 0; attempt < 6 && bestMissing > 0; attempt++) Consider(site, settings.generation >= 2 ? PoiStreets.TownTwo(new System.Random(WorldNoise.Combine(site.seed, 411 + attempt)), radius) : PoiStreets.Town(new System.Random(WorldNoise.Combine(site.seed, 411 + attempt)), radius), -1, ref best, ref bestMissing, ref bestPool);
             }
             else
             {
@@ -46,6 +46,7 @@ namespace Ilhado
                 }
                 if (bestPool >= 0) shapePool.RemoveAt(bestPool);
             }
+            if (settings.generation >= 2 && site.info.kind == PoiKind.Village) Widen(best);
             site.streets = best;
             site.layout = best.shape;
             for (int g = 0; g < best.gates.Count; g++)

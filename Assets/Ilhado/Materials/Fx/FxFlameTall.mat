@@ -30,6 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Ahead: 0.14
+    - _Cold: 0
     - _GlowCover: 5
     - _GlowGain: 1
     - _Lean: 0.08

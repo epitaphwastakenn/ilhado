@@ -19,7 +19,9 @@ namespace Ilhado
         Old,
         Altar,
         Office,
-        Cooler
+        Cooler,
+        Hazmat,
+        Containment
     }
 
     public static class PoiCrateStyles
@@ -32,7 +34,9 @@ namespace Ilhado
         {
             PoiKind kind = sites[spot.poiIndex].info.kind;
             if (spot.military || kind == PoiKind.Military) return CrateStyle.Military;
-            if (spot.table != null) return CrateStyle.Altar;
+            if (spot.table == PoiDeadZone.coreTable) return CrateStyle.Containment;
+            if (spot.table == PoiDeadZone.caseTable) return CrateStyle.Hazmat;
+            if (spot.table == "church") return CrateStyle.Altar;
             if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
             LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);
             CrateStyle low = LowStyle(tag, kind, outside);
@@ -55,6 +59,7 @@ namespace Ilhado
             if (outside) return kind == PoiKind.Landmark || kind == PoiKind.BossArena ? CrateStyle.Old : CrateStyle.Wood;
             switch (tag)
             {
+                case LootTag.Armory:
                 case LootTag.Military: return CrateStyle.Military;
                 case LootTag.Pharmacy:
                 case LootTag.Bathroom: return CrateStyle.Medical;
@@ -86,6 +91,7 @@ namespace Ilhado
                     height = 2.02f;
                     return true;
                 case LootTag.Police:
+                case LootTag.Armory:
                     style = CrateStyle.Police;
                     height = 1.92f;
                     return true;

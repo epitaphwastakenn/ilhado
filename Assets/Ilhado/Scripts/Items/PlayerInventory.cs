@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class PlayerInventory : NetworkBehaviour
+    public partial class PlayerInventory : NetworkBehaviour
     {
         public const byte noSound = 255;
 
@@ -130,14 +130,16 @@ namespace Ilhado
             return leftover;
         }
 
-        public void ServerAddOrDrop(ItemStack stack)
+        public int ServerAddOrDrop(ItemStack stack)
         {
             int leftover = ServerAdd(stack);
-            if (leftover <= 0) return;
+            int added = stack.amount - Mathf.Max(0, leftover);
+            if (leftover <= 0) return added;
             WorldItem.ServerSpawn(stack.WithAmount(leftover), DropPoint());
-            if (Time.unscaledTime - lastFullNotice < 4f) return;
+            if (Time.unscaledTime - lastFullNotice < 4f) return added;
             lastFullNotice = Time.unscaledTime;
             ServerFeedback("Inventário cheio: " + ItemText.NameOf(stack.item) + " caiu no chão.", 2, (byte)SfxId.UiError);
+            return added;
         }
 
         public bool ServerConsume(ushort item, int amount)
@@ -246,7 +248,7 @@ namespace Ilhado
         public int MagazineCapacity(WeaponDefinition weapon)
         {
             if (weapon == null) return 0;
-            float multiplier = player != null && player.stats != null ? player.stats.Multiplier(StatId.MagazinePercent) : 1f;
+            float multiplier = !weapon.ignoresMods && player != null && player.stats != null ? player.stats.Multiplier(StatId.MagazinePercent) : 1f;
             return Mathf.Clamp(Mathf.RoundToInt(weapon.magazineSize * Mathf.Max(0.1f, multiplier)), 1, ushort.MaxValue);
         }
 
@@ -285,6 +287,7 @@ namespace Ilhado
             }
             if (fromContainer != null && to.isAuto && to.kind == LocationKind.Page)
                 ServerFeedback("", 1, (byte)SfxId.Pickup);
+            ServerFuseFeedback();
             ServerSpill();
             if (fromContainer != null) fromContainer.ServerMarkChanged();
             if (toContainer != null && toContainer != fromContainer) toContainer.ServerMarkChanged();
@@ -362,7 +365,7 @@ namespace Ilhado
             if (from.isLoot) loot.ServerLeave(from.index, rest);
             else dropped.ServerLeave(rest);
             if (toContainer != null) toContainer.ServerMarkChanged();
-            ServerFeedback(null, 0, (byte)SfxId.Pickup);
+            if (!ServerFuseFeedback()) ServerFeedback(null, 0, (byte)SfxId.Pickup);
             ServerSpill();
         }
 
@@ -645,6 +648,15 @@ namespace Ilhado
             GameEvents.RaiseLocalInventoryChanged();
         }
 
+        bool ServerFuseFeedback()
+        {
+            ItemStack fused = model.lastFused;
+            ItemDefinition definition = fused.isEmpty ? null : Game.items.Get(fused.item);
+            if (definition == null) return false;
+            ServerFeedback(definition.displayName + " subiu para o nível " + ItemLevels.Level(definition, fused) + ".", 1, (byte)SfxId.ModMerge);
+            return true;
+        }
+
         void ServerFeedback(string text, byte tone, byte sound)
         {
             if ((string.IsNullOrEmpty(text) && sound == noSound) || !IsSpawned) return;
@@ -704,7 +716,7 @@ namespace Ilhado
 
         bool CanScrollSelect()
         {
-            if (BuildActive()) return false;
+            if (BuildActive() || player != null && player.weapon != null && player.weapon.holdsWheel) return false;
             ItemDefinition held = heldItem;
             return held == null || held.category != ItemCategory.Placeable;
         }

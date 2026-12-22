@@ -20,6 +20,9 @@ namespace Ilhado
         public Vector3 iconEuler = new Vector3(20f, -35f, 0f);
         public Vector3 holdOffset;
         public Vector3 holdEuler;
+        public float gripSize;
+        public Vector3 gripOffset;
+        public Vector3 gripEuler;
 
         public ClothingSlot clothingSlot;
         public int storageWidth;

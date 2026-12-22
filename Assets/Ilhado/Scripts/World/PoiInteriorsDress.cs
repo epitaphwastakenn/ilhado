@@ -140,6 +140,11 @@ namespace Ilhado
                 case RoomKind.Hut: return new[] { Hanging.Trophy, Hanging.Coils, Hanging.Hooks };
                 case RoomKind.Shed: return new[] { Hanging.Coils, Hanging.Tack };
                 case RoomKind.Cells: return new[] { Hanging.Notice, Hanging.Clock, Hanging.Extinguisher };
+                case RoomKind.Lobby: return new[] { Hanging.Notice, Hanging.Clock, Hanging.Poster, Hanging.Map, Hanging.Poster };
+                case RoomKind.Lockers: return new[] { Hanging.Kitbags, Hanging.Clock, Hanging.Notice, Hanging.Kitbags };
+                case RoomKind.Armory: return new[] { Hanging.Notice, Hanging.Extinguisher, Hanging.Kitbags };
+                case RoomKind.Corridor: return new[] { Hanging.Poster, Hanging.Notice, Hanging.Extinguisher, Hanging.Poster, Hanging.Clock };
+                case RoomKind.Garage: return new[] { Hanging.Coils, Hanging.Extinguisher, Hanging.Notice, Hanging.Coils };
                 default: return null;
             }
         }
@@ -233,7 +238,7 @@ namespace Ilhado
         {
             RoomKind kind = l.room.kind;
             bool rough = kind == RoomKind.Barn || kind == RoomKind.Shed || kind == RoomKind.Hut;
-            bool service = kind == RoomKind.Barracks || kind == RoomKind.Command || kind == RoomKind.Warehouse || kind == RoomKind.Cells || kind == RoomKind.Storage;
+            bool service = kind == RoomKind.Barracks || kind == RoomKind.Command || kind == RoomKind.Warehouse || kind == RoomKind.Cells || kind == RoomKind.Storage || kind == RoomKind.Armory || kind == RoomKind.Garage || kind == RoomKind.Lockers || kind == RoomKind.Corridor;
             Swatch inner = l.style.inner;
             bool wooden = inner == Swatch.LogLight || inner == Swatch.PlankLight;
             Swatch board = rough || wooden ? Swatch.WoodDark : service ? Swatch.MetalPlateDark : inner == Swatch.White || inner == Swatch.PlasterWhite ? Swatch.WoodDark : Swatch.White;
@@ -338,7 +343,7 @@ namespace Ilhado
 
         static void Pendant(ItemFrame f, float cord, RoomKind kind, Swatch shade)
         {
-            bool plain = kind == RoomKind.Barracks || kind == RoomKind.Command || kind == RoomKind.Warehouse || kind == RoomKind.Storage || kind == RoomKind.Cells || kind == RoomKind.Ward || kind == RoomKind.Office || kind == RoomKind.Shop;
+            bool plain = kind == RoomKind.Barracks || kind == RoomKind.Command || kind == RoomKind.Warehouse || kind == RoomKind.Storage || kind == RoomKind.Cells || kind == RoomKind.Ward || kind == RoomKind.Office || kind == RoomKind.Shop || kind >= RoomKind.Lobby;
             Swatch paint = plain ? Swatch.PaintGreen : kind == RoomKind.Barn || kind == RoomKind.Shed || kind == RoomKind.Hut ? Swatch.MetalDark : shade;
             using (f.Round(paint))
             {

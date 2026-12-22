@@ -61,6 +61,7 @@ namespace Ilhado.EditorTools
             BuildMumia();
             BuildBandido();
             BuildNightCreatures();
+            BuildUndead();
             BuildPolicial();
             BuildTrader();
             BuildShops();
@@ -96,17 +97,10 @@ namespace Ilhado.EditorTools
 
         static void BuildGosma()
         {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.47f, 0f), new Vector3(0.58f, 0.46f, 0.58f), 1, 0.06f, 11, d => d.y > -0.2f ? Swatch.SlimeLight : Swatch.SlimeDark);
-            Eye(kit, new Vector3(-0.18f, 0.56f, 0.52f), new Vector3(0.16f, 0.2f, 0.1f), -1f, 0f);
-            Eye(kit, new Vector3(0.18f, 0.56f, 0.52f), new Vector3(0.16f, 0.2f, 0.1f), 1f, 0f);
-            kit.Box(new Vector3(0f, 0.36f, 0.55f), new Vector3(0.14f, 0.045f, 0.06f), Swatch.EyeBlack);
-            kit.Blob(new Vector3(-0.27f, 0.78f, 0.31f), new Vector3(0.09f, 0.05f, 0.06f), 0, 0f, 12, Swatch.White);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 2; ridge++)
-                    Cone(kit, new Vector3(flank * 0.14f, 0.81f, -0.08f - ridge * 0.116f), new Vector3(flank * .7f, 1, -.65f), 0.075f, 0.21f - ridge * 0.0315f, Swatch.LeafLight);
             Enemy enemy = NewEnemy("Gosma", 0.55f, 1f);
-            AddVisual(enemy, SaveMesh(kit, "Gosma"), null);
+            DressGosma(enemy);
+            AddHitCapsule(enemy, new Vector3(0f, 0.5f, 0f), 0.52f, 1.06f, 1);
+            AddHitBox(enemy, new Vector3(0f, 0.13f, 0f), new Vector3(1.12f, 0.26f, 1.12f));
             Body(enemy, "gosma", "Gosma", 45f, 3.6f, 9f);
             Melee(enemy, 1.45f, 0.35f, 1.1f, 2.5f, 1.2f);
             Reward(enemy, 2, 4, "ilha");
@@ -125,46 +119,22 @@ namespace Ilhado.EditorTools
 
         static void BuildPulga()
         {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.3f, -0.06f), new Vector3(0.28f, 0.21f, 0.34f), 1, 0.06f, 21, d => d.y > 0.25f ? Swatch.FleaLight : Swatch.FleaDark);
-            kit.Blob(new Vector3(0f, 0.36f, 0.27f), new Vector3(0.18f, 0.16f, 0.16f), 1, 0.05f, 22, d => d.y > 0f ? Swatch.FleaLight : Swatch.FleaDark);
-            Eye(kit, new Vector3(-0.09f, 0.42f, 0.4f), new Vector3(0.13f, 0.15f, 0.07f), -1f, 0f);
-            Eye(kit, new Vector3(0.09f, 0.42f, 0.4f), new Vector3(0.13f, 0.15f, 0.07f), 1f, 0f);
-            kit.Box(new Vector3(0f, 0.3f, 0.41f), new Vector3(0.06f, 0.03f, 0.04f), Swatch.EyeBlack);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    float z = 0.12f - i * 0.16f;
-                    float splay = (1 - i) * 0.08f;
-                    var hip = new Vector3(side * 0.18f, 0.28f, z);
-                    var knee = new Vector3(side * 0.38f, 0.42f, z + splay);
-                    var foot = new Vector3(side * 0.46f, 0f, z + splay * 2f);
-                    {
-                        var part = Joint(hip, side * (i % 2 == 0 ? 1 : -1), false);
-                        Leg(part, hip, knee, foot, 0.045f, Swatch.FleaDark);
-                    }
-                }
-                Limb(kit, new Vector3(side * 0.06f, 0.48f, 0.33f), new Vector3(side * 0.15f, 0.66f, 0.47f), 0.03f, Swatch.FleaDark);
-            }
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 2; ridge++)
-                    Cone(kit, new Vector3(flank * 0.2f, 0.44f, -0.12f - ridge * 0.093f), new Vector3(flank * .7f, 1, -.65f), 0.06f, 0.18f - ridge * 0.027f, Swatch.FleaLight);
             Enemy enemy = NewEnemy("Pulga", 0.35f, 0.72f);
-            AddVisual(enemy, SaveMesh(kit, "Pulga"), null);
+            DressPulga(enemy);
+            AddHitBox(enemy, new Vector3(0f, 0.36f, -0.02f), new Vector3(0.62f, 0.56f, 0.72f));
             Body(enemy, "pulga", "Pulga", 20f, 6.2f, 6f);
             Melee(enemy, 1.8f, 0.22f, 0.8f, 3.5f, 0.6f);
             Reward(enemy, 1, 3, "ilha");
             enemy.moveStyle = MoveStyle.Skitter;
             enemy.headFraction = 0.55f;
-            enemy.headCenter = new Vector3(0f, 0.38f, 0.3f);
-            enemy.headRadius = 0.26f;
+            enemy.headCenter = new Vector3(0f, 0.38f, 0.44f);
+            enemy.headRadius = 0.21f;
             enemy.aggroRange = 30f;
             enemy.acceleration = 40f;
             enemy.turnSharpness = 16f;
             enemy.knockbackScale = 1.4f;
             enemy.jumpSpeed = 7f;
-            EnemyAnimator animator = Look(enemy, 0.05f, 0.45f, 0.1f, 0.8f);
+            EnemyAnimator animator = Look(enemy, 0.03f, 0.5f, 0.1f, 0.8f);
             Sounds(animator, SfxId.EnemyGrowl, 1.9f, 7f, SfxId.EnemyAttack, SfxId.Kill);
             Effects(enemy, HitVfx("PulgaAcerto", Swatch.FleaLight, Swatch.FleaDark), SaveVfx(DeathVfx("PulgaMorte", Swatch.FleaLight, Swatch.FleaDark, 14, 0.18f, 5f), 0.8f));
             SaveEnemy(enemy, "Pulga");
@@ -172,55 +142,24 @@ namespace Ilhado.EditorTools
 
         static void BuildBrutamonte()
         {
-            var kit = new MeshKit();
-            for (int side = -1; side <= 1; side += 2)
-            {
-                for (int row = 0; row < 2; row++)
-                {
-                    var foot = new Vector3(side * 0.55f, 0f, row == 0 ? 0.5f : -0.6f);
-                    {
-                        var part = Joint(foot + Vector3.up * .56f, side * (row == 0 ? 1 : -1), false);
-                        part.Prism(foot, 0.24f, 0.2f, 0.6f, 6, Swatch.BruteDark);
-                        part.Prism(foot, 0.27f, 0.25f, 0.1f, 6, Swatch.RockDark);
-                    }
-                }
-            }
-            kit.Blob(new Vector3(0f, 1.15f, -0.1f), new Vector3(0.95f, 0.8f, 1.1f), 1, 0.07f, 31, d => d.y > -0.25f ? Swatch.BruteLight : Swatch.BruteDark);
-            kit.Blob(new Vector3(0f, 1.25f, 0.95f), new Vector3(0.55f, 0.5f, 0.45f), 1, 0.06f, 32, d => d.y > -0.3f ? Swatch.BruteLight : Swatch.BruteDark);
-            kit.Box(new Vector3(0f, 1.05f, 1.35f), new Vector3(0.46f, 0.32f, 0.26f), Swatch.BruteDark);
-            kit.Box(new Vector3(-0.1f, 1.08f, 1.485f), new Vector3(0.07f, 0.1f, 0.02f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0.1f, 1.08f, 1.485f), new Vector3(0.07f, 0.1f, 0.02f), Swatch.EyeBlack);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Cone(kit, new Vector3(side * 0.22f, 0.98f, 1.38f), new Vector3(side * 0.35f, 1f, 0.45f), 0.07f, 0.42f, Swatch.RockLight);
-                Cone(kit, new Vector3(side * 0.3f, 1.62f, 0.82f), new Vector3(side * 0.6f, 1f, 0.35f), 0.12f, 0.5f, Swatch.RockLight);
-                Eye(kit, new Vector3(side * 0.22f, 1.42f, 1.32f), new Vector3(0.15f, 0.11f, 0.08f), side, 0f);
-                kit.Box(new Vector3(side * 0.22f, 1.53f, 1.3f), Quaternion.Euler(0f, 0f, side * 20f), new Vector3(0.26f, 0.06f, 0.12f), Swatch.BruteDark);
-            }
-            kit.Blob(new Vector3(0f, 1.95f, -0.15f), new Vector3(0.32f, 0.3f, 0.32f), 0, 0.18f, 33, Swatch.RockMid);
-            kit.Blob(new Vector3(0.32f, 1.85f, -0.65f), new Vector3(0.26f, 0.24f, 0.26f), 0, 0.18f, 34, Swatch.RockLight);
-            kit.Blob(new Vector3(-0.3f, 1.88f, 0.3f), new Vector3(0.24f, 0.26f, 0.24f), 0, 0.18f, 35, Swatch.RockMid);
-            kit.Blob(new Vector3(-0.2f, 1.75f, -0.95f), new Vector3(0.2f, 0.2f, 0.2f), 0, 0.18f, 36, Swatch.RockDark);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 3; ridge++)
-                    Cone(kit, new Vector3(flank * 0.54f, 1.68f, -0.3f - ridge * 0.264f), new Vector3(flank * .7f, 1, -.65f), 0.17f, 0.52f - ridge * 0.078f, Swatch.RockDark);
             Enemy enemy = NewEnemy("Brutamonte", 0.85f, 2.3f);
-            AddVisual(enemy, SaveMesh(kit, "Brutamonte"), null);
-            AddHitCapsule(enemy, new Vector3(0f, 1.15f, 0.2f), 0.85f, 2.9f, 2);
+            DressBrutamonte(enemy);
+            AddHitCapsule(enemy, new Vector3(0f, 1.35f, -0.3f), 0.86f, 2.4f, 2);
+            AddHitBox(enemy, new Vector3(0f, 0.4f, 0f), new Vector3(1.5f, 0.8f, 1.8f));
             Body(enemy, "brutamonte", "Brutamonte", 220f, 2.6f, 24f);
             Melee(enemy, 2.4f, 0.6f, 1.6f, 3f, 7f);
             Reward(enemy, 8, 14, "ilha", DropOf("carne_crua", 2, 3, 0.8f));
             enemy.moveStyle = MoveStyle.Stomp;
             enemy.headFraction = 0.58f;
-            enemy.headCenter = new Vector3(0f, 1.28f, 1.3f);
-            enemy.headRadius = 0.6f;
+            enemy.headCenter = new Vector3(0f, 1.3f, 1.36f);
+            enemy.headRadius = 0.62f;
             enemy.aggroRange = 24f;
             enemy.acceleration = 12f;
             enemy.turnSharpness = 4f;
             enemy.knockbackScale = 0.25f;
             enemy.jumpSpeed = 0f;
             enemy.structureDamageMultiplier = 2.5f;
-            EnemyAnimator animator = Look(enemy, 0.12f, 1.5f, 0.08f, 1.5f);
+            EnemyAnimator animator = Look(enemy, 0.05f, 1f, 0.06f, 1.5f);
             animator.stepShake = 0.1f;
             animator.deathShake = 0.25f;
             animator.windupGrowl = true;
@@ -233,26 +172,11 @@ namespace Ilhado.EditorTools
 
         static void BuildGosmaGelo()
         {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.52f, 0f), new Vector3(0.64f, 0.5f, 0.64f), 1, 0.07f, 71, d => d.y > -0.15f ? Swatch.Ice : Swatch.IceDark);
-            Eye(kit, new Vector3(-0.2f, 0.6f, 0.59f), new Vector3(0.17f, 0.2f, 0.1f), -1f, 0f);
-            Eye(kit, new Vector3(0.2f, 0.6f, 0.59f), new Vector3(0.17f, 0.2f, 0.1f), 1f, 0f);
-            kit.Box(new Vector3(-0.2f, 0.74f, 0.57f), Quaternion.Euler(0f, 0f, -18f), new Vector3(0.2f, 0.05f, 0.1f), Swatch.IceDark);
-            kit.Box(new Vector3(0.2f, 0.74f, 0.57f), Quaternion.Euler(0f, 0f, 18f), new Vector3(0.2f, 0.05f, 0.1f), Swatch.IceDark);
-            kit.Box(new Vector3(0f, 0.42f, 0.62f), new Vector3(0.16f, 0.05f, 0.06f), Swatch.EyeBlack);
-            kit.Box(new Vector3(-0.04f, 0.385f, 0.63f), new Vector3(0.035f, 0.04f, 0.03f), Swatch.White);
-            kit.Box(new Vector3(0.04f, 0.385f, 0.63f), new Vector3(0.035f, 0.04f, 0.03f), Swatch.White);
-            var crystals = new MeshKit();
-            Cone(crystals, new Vector3(0f, 0.92f, -0.05f), new Vector3(0f, 1f, -0.15f), 0.13f, 0.52f, Swatch.Crystal);
-            Cone(crystals, new Vector3(0.28f, 0.86f, -0.1f), new Vector3(0.5f, 1f, -0.2f), 0.1f, 0.4f, Swatch.Crystal);
-            Cone(crystals, new Vector3(-0.3f, 0.84f, -0.04f), new Vector3(-0.5f, 1f, 0f), 0.1f, 0.42f, Swatch.Frost);
-            Cone(crystals, new Vector3(0.12f, 0.76f, -0.38f), new Vector3(0.2f, 0.8f, -0.6f), 0.09f, 0.34f, Swatch.Frost);
-            Cone(crystals, new Vector3(-0.18f, 0.72f, -0.42f), new Vector3(-0.3f, 0.7f, -0.6f), 0.08f, 0.3f, Swatch.Crystal);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 2; ridge++)
-                    Cone(kit, new Vector3(flank * 0.24f, 0.87f, 0f - ridge * 0.121f), new Vector3(flank * .7f, 1, -.65f), 0.078f, 0.27f - ridge * 0.0405f, Swatch.IceDark);
             Enemy enemy = NewEnemy("GosmaGelo", 0.6f, 1.1f);
-            AddVisual(enemy, SaveMesh(kit, "GosmaGelo"), SaveMesh(crystals, "GosmaGeloCristais"));
+            DressGosmaGelo(enemy);
+            AddHitCapsule(enemy, new Vector3(0f, 0.56f, 0f), 0.56f, 1.14f, 1);
+            AddHitBox(enemy, new Vector3(0f, 0.14f, 0f), new Vector3(1.2f, 0.28f, 1.2f));
+            AddHitCapsule(enemy, new Vector3(0f, 1.15f, -0.1f), 0.22f, 0.6f, 1);
             Body(enemy, "gosma_gelo", "Gosma de Gelo", 60f, 3.2f, 8f);
             Melee(enemy, 1.5f, 0.4f, 1.2f, 2.5f, 1f);
             Reward(enemy, 3, 5, "tundra", DropOf("agua", 1, 1, 0.25f));
@@ -275,57 +199,26 @@ namespace Ilhado.EditorTools
 
         static void BuildLobo()
         {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.68f, -0.05f), new Vector3(0.27f, 0.26f, 0.6f), 1, 0.05f, 81, d => d.y > 0.45f ? Swatch.WolfDark : d.y < -0.45f ? Swatch.Snow : Swatch.WolfGray);
-            kit.Blob(new Vector3(0f, 0.74f, 0.38f), new Vector3(0.29f, 0.3f, 0.25f), 1, 0.08f, 82, d => d.y < -0.25f || d.z > 0.6f ? Swatch.Snow : Swatch.WolfGray);
-            kit.Blob(new Vector3(0f, 0.96f, 0.66f), new Vector3(0.2f, 0.19f, 0.22f), 1, 0.05f, 83, d => d.y > 0.5f ? Swatch.WolfDark : Swatch.WolfGray);
-            kit.Box(new Vector3(0f, 0.9f, 0.9f), new Vector3(0.16f, 0.13f, 0.26f), Swatch.WolfGray);
-            kit.Box(new Vector3(0f, 0.945f, 1.03f), new Vector3(0.08f, 0.06f, 0.05f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0f, 0.83f, 0.88f), new Vector3(0.13f, 0.05f, 0.2f), Swatch.WolfDark);
-            kit.Box(new Vector3(0.03f, 0.805f, 0.97f), Quaternion.Euler(20f, 0f, 0f), new Vector3(0.05f, 0.02f, 0.07f), Swatch.Meat);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Cone(kit, new Vector3(side * 0.1f, 1.08f, 0.6f), new Vector3(side * 0.3f, 1f, -0.15f), 0.07f, 0.2f, Swatch.WolfDark);
-                kit.Box(new Vector3(side * 0.085f, 1.035f, 0.85f), Quaternion.Euler(0f, 0f, -side * 15f), new Vector3(0.09f, 0.025f, 0.04f), Swatch.WolfDark);
-                {
-                    var part = Joint(new Vector3(side * .15f, .62f, .36f), side, false);
-                    Leg(part, new Vector3(side * 0.15f, 0.62f, 0.36f), new Vector3(side * 0.16f, 0.32f, 0.39f), new Vector3(side * 0.16f, 0.06f, 0.38f), 0.1f, Swatch.WolfGray);
-                    part.Box(new Vector3(side * 0.16f, 0.035f, 0.42f), new Vector3(0.11f, 0.07f, 0.15f), Swatch.WolfDark);
-                }
-                {
-                    var part = Joint(new Vector3(side * .15f, .62f, -.42f), -side, false);
-                    Leg(part, new Vector3(side * 0.15f, 0.62f, -0.42f), new Vector3(side * 0.16f, 0.3f, -0.5f), new Vector3(side * 0.16f, 0.06f, -0.43f), 0.11f, Swatch.WolfGray);
-                    part.Box(new Vector3(side * 0.16f, 0.035f, -0.39f), new Vector3(0.11f, 0.07f, 0.15f), Swatch.WolfDark);
-                }
-
-
-            }
-            kit.matrix = Matrix4x4.TRS(new Vector3(0f, 0.72f, -0.82f), Quaternion.Euler(-28f, 0f, 0f), Vector3.one);
-            kit.Blob(Vector3.zero, new Vector3(0.1f, 0.1f, 0.3f), 1, 0.08f, 84, d => d.z < -0.55f ? Swatch.Snow : Swatch.WolfGray);
-            kit.matrix = Matrix4x4.identity;
-            var eyes = new MeshKit();
-            eyes.Box(new Vector3(-0.085f, 0.99f, 0.865f), new Vector3(0.07f, 0.04f, 0.03f), Swatch.Gold);
-            eyes.Box(new Vector3(0.085f, 0.99f, 0.865f), new Vector3(0.07f, 0.04f, 0.03f), Swatch.Gold);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 3; ridge++)
-                    Cone(kit, new Vector3(flank * 0.18f, 0.86f, 0.32f - ridge * 0.15f), new Vector3(flank * .7f, 1, -.65f), 0.097f, 0.25f - ridge * 0.0375f, Swatch.SnowShadow);
             Enemy enemy = NewEnemy("Lobo", 0.4f, 1f);
-            AddVisual(enemy, SaveMesh(kit, "Lobo"), SaveMesh(eyes, "LoboOlhos"));
-            AddHitBox(enemy, new Vector3(0f, 0.72f, 0.15f), new Vector3(0.6f, 0.65f, 1.75f));
+            DressLobo(enemy);
+            AddHitBox(enemy, new Vector3(0f, 0.72f, -0.12f), new Vector3(0.42f, 0.5f, 1.1f));
+            AddHitBox(enemy, new Vector3(0f, 0.25f, 0.38f), new Vector3(0.44f, 0.5f, 0.24f));
+            AddHitBox(enemy, new Vector3(0f, 0.25f, -0.45f), new Vector3(0.44f, 0.5f, 0.34f));
+            AddHitBox(enemy, new Vector3(0f, 0.72f, -0.88f), new Vector3(0.24f, 0.32f, 0.5f));
             Body(enemy, "lobo", "Lobo", 55f, 6.8f, 11f);
             Melee(enemy, 2.1f, 0.32f, 1f, 8f, 2.5f);
             Reward(enemy, 3, 5, "tundra", DropOf("carne_crua", 1, 2, 0.7f), DropOf("pano", 1, 1, 0.25f));
             enemy.moveStyle = MoveStyle.Walk;
             enemy.headFraction = 0.75f;
-            enemy.headCenter = new Vector3(0f, 0.95f, 0.75f);
-            enemy.headRadius = 0.24f;
+            enemy.headCenter = new Vector3(0f, 1.05f, 0.86f);
+            enemy.headRadius = 0.31f;
             enemy.aggroRange = 32f;
             enemy.leashRange = 60f;
             enemy.acceleration = 30f;
             enemy.turnSharpness = 12f;
             enemy.knockbackScale = 1.1f;
             enemy.jumpSpeed = 7f;
-            EnemyAnimator animator = Look(enemy, 0.08f, 1.3f, 0.06f, 1f);
+            EnemyAnimator animator = Look(enemy, 0.04f, 1f, 0.05f, 1f);
             Sounds(animator, SfxId.WolfHowl, 1f, 14f, SfxId.EnemyAttack, SfxId.Kill);
             animator.aggroSound = SfxId.EnemyGrowl;
             animator.windupGrowl = true;
@@ -335,54 +228,24 @@ namespace Ilhado.EditorTools
 
         static void BuildYetiJovem()
         {
-            var kit = new MeshKit();
-            for (int side = -1; side <= 1; side += 2)
-            {
-                {
-                    var part = Joint(new Vector3(side * .32f, .59f, 0f), side, false);
-                    part.Prism(new Vector3(side * 0.32f, 0f, 0f), 0.2f, 0.23f, 0.6f, 6, Swatch.YetiFur);
-                    part.Box(new Vector3(side * 0.32f, 0.07f, 0.12f), new Vector3(0.3f, 0.14f, 0.44f), Swatch.YetiSkin);
-                }
-                {
-                    var part = Joint(new Vector3(side * .7f, 1.6f, .05f), -side, true);
-                    Limb(part, new Vector3(side * 0.7f, 1.6f, 0.05f), new Vector3(side * 0.88f, 1.12f, 0.18f), 0.3f, Swatch.YetiFur);
-                    Limb(part, new Vector3(side * 0.88f, 1.12f, 0.18f), new Vector3(side * 0.86f, 0.68f, 0.32f), 0.28f, Swatch.YetiFur);
-                    part.Blob(new Vector3(side * 0.86f, 0.56f, 0.36f), new Vector3(0.21f, 0.2f, 0.21f), 0, 0.1f, 90 + side, Swatch.YetiSkin);
-                }
-                Cone(kit, new Vector3(side * 0.55f, 1.85f, -0.1f), new Vector3(side * 0.4f, 1f, -0.4f), 0.12f, 0.24f, Swatch.YetiFur);
-                Cone(kit, new Vector3(side * 0.2f, 2.22f, 0.24f), new Vector3(side * 0.5f, 1f, -0.3f), 0.07f, 0.22f, Swatch.Bone);
-                kit.Box(new Vector3(side * 0.09f, 2f, 0.605f), new Vector3(0.075f, 0.075f, 0.04f), Swatch.EyeBlack);
-                if (eyeShine == null) eyeShine = new MeshKit();
-                eyeShine.Box(new Vector3(side * 0.1f, 2.02f, 0.627f), new Vector3(0.025f, 0.025f, 0.01f), Swatch.White);
-                Cone(kit, new Vector3(side * 0.05f, 1.855f, 0.625f), Vector3.up, 0.025f, 0.07f, Swatch.White);
-            }
-            kit.Blob(new Vector3(0f, 1.22f, 0f), new Vector3(0.72f, 0.7f, 0.58f), 1, 0.08f, 91, Swatch.YetiFur);
-            kit.Blob(new Vector3(0f, 1.08f, 0.3f), new Vector3(0.44f, 0.46f, 0.32f), 1, 0.05f, 92, Swatch.YetiSkin);
-            kit.Blob(new Vector3(0f, 1.72f, -0.12f), new Vector3(0.6f, 0.3f, 0.45f), 1, 0.1f, 93, Swatch.YetiFur);
-            kit.Blob(new Vector3(0f, 2f, 0.28f), new Vector3(0.34f, 0.32f, 0.3f), 1, 0.08f, 94, Swatch.YetiFur);
-            kit.Blob(new Vector3(0f, 1.95f, 0.5f), new Vector3(0.24f, 0.2f, 0.12f), 1, 0.04f, 95, Swatch.YetiSkin);
-            kit.Box(new Vector3(0f, 2.075f, 0.575f), new Vector3(0.34f, 0.06f, 0.08f), Swatch.YetiFur);
-            kit.Box(new Vector3(0f, 1.87f, 0.61f), new Vector3(0.18f, 0.05f, 0.03f), Swatch.EyeBlack);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 3; ridge++)
-                    Cone(kit, new Vector3(flank * 0.57f, 1.72f, 0f - ridge * 0.217f), new Vector3(flank * .7f, 1, -.65f), 0.14f, 0.38f - ridge * 0.057f, Swatch.IceDark);
             Enemy enemy = NewEnemy("YetiJovem", 0.6f, 2.2f);
-            AddVisual(enemy, SaveMesh(kit, "YetiJovem"), null);
-            AddHitBox(enemy, new Vector3(0f, 1.15f, 0.12f), new Vector3(2f, 2.3f, 1.1f));
+            DressYetiJovem(enemy);
+            AddHitBox(enemy, new Vector3(0f, 1f, 0f), new Vector3(1.3f, 1.9f, 0.95f));
+            AddHitBox(enemy, new Vector3(0f, 1f, 0.1f), new Vector3(2.1f, 1.3f, 0.6f));
             Body(enemy, "yeti_jovem", "Yeti Jovem", 240f, 2.8f, 26f);
             Melee(enemy, 2.4f, 0.6f, 1.7f, 3f, 8f);
             Reward(enemy, 10, 15, "tundra", DropOf("carne_crua", 2, 2, 0.6f), DropOf("pano", 2, 4, 0.6f));
             enemy.moveStyle = MoveStyle.Stomp;
             enemy.headFraction = 0.8f;
-            enemy.headCenter = new Vector3(0f, 1.98f, 0.35f);
-            enemy.headRadius = 0.38f;
+            enemy.headCenter = new Vector3(0f, 2.06f, 0.24f);
+            enemy.headRadius = 0.44f;
             enemy.aggroRange = 26f;
             enemy.acceleration = 12f;
             enemy.turnSharpness = 5f;
             enemy.knockbackScale = 0.3f;
             enemy.jumpSpeed = 0f;
             enemy.structureDamageMultiplier = 2.5f;
-            EnemyAnimator animator = Look(enemy, 0.14f, 1.4f, 0.08f, 1.5f);
+            EnemyAnimator animator = Look(enemy, 0.05f, 0.95f, 0.06f, 1.5f);
             animator.stepShake = 0.12f;
             animator.deathShake = 0.3f;
             animator.windupGrowl = true;
@@ -395,53 +258,20 @@ namespace Ilhado.EditorTools
 
         static void BuildEscorpiao()
         {
-            var kit = new MeshKit();
-            System.Func<Vector3, Swatch> shell = d => d.y > -0.1f ? Swatch.ScorpionAmber : Swatch.ScorpionDark;
-            kit.Blob(new Vector3(0f, 0.36f, 0.18f), new Vector3(0.34f, 0.17f, 0.36f), 1, 0.05f, 101, shell);
-            kit.Blob(new Vector3(0f, 0.35f, -0.2f), new Vector3(0.3f, 0.16f, 0.24f), 1, 0.05f, 102, shell);
-            kit.Blob(new Vector3(0f, 0.36f, -0.46f), new Vector3(0.25f, 0.15f, 0.2f), 1, 0.05f, 103, shell);
-            Vector3[] tail = { new Vector3(0f, 0.45f, -0.66f), new Vector3(0f, 0.66f, -0.78f), new Vector3(0f, 0.9f, -0.78f), new Vector3(0f, 1.1f, -0.66f), new Vector3(0f, 1.2f, -0.46f) };
-            for (int i = 0; i < tail.Length; i++)
-            {
-                float size = 0.12f - i * 0.009f;
-                kit.Blob(tail[i], new Vector3(size, size, size * 1.15f), 0, 0.05f, 104 + i, i % 2 == 0 ? Swatch.ScorpionAmber : Swatch.ScorpionDark);
-            }
-            kit.Blob(new Vector3(0f, 1.17f, -0.3f), new Vector3(0.1f, 0.09f, 0.11f), 0, 0.05f, 110, Swatch.ScorpionAmber);
-            Eye(kit, new Vector3(-0.1f, 0.5f, 0.46f), new Vector3(0.1f, 0.12f, 0.06f), -1f, 0f);
-            Eye(kit, new Vector3(0.1f, 0.5f, 0.46f), new Vector3(0.1f, 0.12f, 0.06f), 1f, 0f);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                kit.Box(new Vector3(side * 0.05f, 0.31f, 0.54f), Quaternion.Euler(0f, side * 20f, 0f), new Vector3(0.04f, 0.04f, 0.1f), Swatch.ScorpionDark);
-                Limb(kit, new Vector3(side * 0.28f, 0.38f, 0.38f), new Vector3(side * 0.5f, 0.42f, 0.62f), 0.09f, Swatch.ScorpionDark);
-                kit.Blob(new Vector3(side * 0.48f, 0.44f, 0.82f), new Vector3(0.14f, 0.1f, 0.19f), 0, 0.06f, 111 + side, Swatch.ScorpionAmber);
-                Cone(kit, new Vector3(side * 0.42f, 0.45f, 0.96f), new Vector3(-side * 0.15f, 0f, 1f), 0.045f, 0.2f, Swatch.ScorpionDark);
-                Cone(kit, new Vector3(side * 0.55f, 0.43f, 0.94f), new Vector3(side * 0.1f, 0f, 1f), 0.04f, 0.17f, Swatch.ScorpionDark);
-                for (int i = 0; i < 4; i++)
-                {
-                    float z = 0.26f - i * 0.16f;
-                    float splay = (z - 0.02f) * 0.6f;
-                    {
-                        var part = Joint(new Vector3(side * .28f, .36f, z), side * (i % 2 == 0 ? 1 : -1), false);
-                        Leg(part, new Vector3(side * 0.28f, 0.36f, z), new Vector3(side * 0.56f, 0.52f, z + splay * 0.5f), new Vector3(side * 0.74f, 0f, z + splay), 0.055f, Swatch.ScorpionDark);
-                    }
-                }
-            }
-            var stinger = new MeshKit();
-            Cone(stinger, new Vector3(0f, 1.13f, -0.22f), new Vector3(0f, -0.7f, 1f), 0.05f, 0.24f, Swatch.Poison);
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 3; ridge++)
-                    Cone(kit, new Vector3(flank * 0.24f, 0.49f, 0.12f - ridge * 0.093f), new Vector3(flank * .7f, 1, -.65f), 0.06f, 0.18f - ridge * 0.027f, Swatch.Gold);
             Enemy enemy = NewEnemy("Escorpiao", 0.45f, 0.9f);
-            AddVisual(enemy, SaveMesh(kit, "Escorpiao"), SaveMesh(stinger, "EscorpiaoFerrao"));
-            AddHitBox(enemy, new Vector3(0f, 0.42f, 0.15f), new Vector3(1.2f, 0.55f, 1.5f));
-            AddHitBox(enemy, new Vector3(0f, 0.85f, -0.6f), new Vector3(0.35f, 0.8f, 0.5f));
+            DressEscorpiao(enemy);
+            AddHitBox(enemy, new Vector3(0f, 0.36f, -0.12f), new Vector3(0.74f, 0.42f, 1f));
+            AddHitBox(enemy, new Vector3(0f, 0.22f, 0.05f), new Vector3(1.3f, 0.4f, 1f));
+            AddHitBox(enemy, new Vector3(0.45f, 0.38f, 0.85f), new Vector3(0.5f, 0.32f, 0.8f));
+            AddHitBox(enemy, new Vector3(-0.45f, 0.38f, 0.85f), new Vector3(0.5f, 0.32f, 0.8f));
+            AddHitBox(enemy, new Vector3(0f, 0.85f, -0.65f), new Vector3(0.32f, 0.95f, 0.5f));
             Body(enemy, "escorpiao", "Escorpião", 70f, 4.4f, 10f);
             Melee(enemy, 1.9f, 0.4f, 1.1f, 4f, 1.2f);
             Reward(enemy, 3, 6, "deserto", DropOf("carne_crua", 1, 1, 0.3f));
             enemy.moveStyle = MoveStyle.Skitter;
             enemy.headFraction = 0.5f;
-            enemy.headCenter = new Vector3(0f, 0.42f, 0.42f);
-            enemy.headRadius = 0.26f;
+            enemy.headCenter = new Vector3(0f, 0.47f, 0.4f);
+            enemy.headRadius = 0.24f;
             enemy.aggroRange = 26f;
             enemy.acceleration = 30f;
             enemy.turnSharpness = 12f;
@@ -449,7 +279,7 @@ namespace Ilhado.EditorTools
             enemy.jumpSpeed = 6f;
             enemy.poisonDps = 4f;
             enemy.poisonSeconds = 4f;
-            EnemyAnimator animator = Look(enemy, 0.04f, 0.7f, 0.06f, 1f);
+            EnemyAnimator animator = Look(enemy, 0.015f, 0.55f, 0.05f, 1f);
             Sounds(animator, SfxId.EnemyGrowl, 1.6f, 9f, SfxId.Sting, SfxId.Kill);
             GameObject death = DeathVfx("EscorpiaoMorte", Swatch.ScorpionAmber, Swatch.ScorpionDark, 22, 0.2f, 6f);
             AddBits(death, Swatch.Poison, Swatch.Goo, 8, 0.16f, 5f);
@@ -459,113 +289,51 @@ namespace Ilhado.EditorTools
 
         static void BuildLagarto()
         {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.26f, 0f), new Vector3(0.19f, 0.14f, 0.42f), 1, 0.05f, 121, d => d.y > 0.35f ? Swatch.SandstoneDark : d.y < -0.45f ? Swatch.Sand : Swatch.Sandstone);
-            kit.Blob(new Vector3(0f, 0.3f, 0.48f), new Vector3(0.15f, 0.11f, 0.18f), 1, 0.04f, 122, d => d.y > 0.4f ? Swatch.SandstoneDark : Swatch.Sandstone);
-            kit.Box(new Vector3(0f, 0.28f, 0.64f), new Vector3(0.13f, 0.08f, 0.12f), Swatch.Sandstone);
-            kit.Box(new Vector3(0f, 0.25f, 0.665f), new Vector3(0.135f, 0.015f, 0.1f), Swatch.SandstoneDark);
-            Cone(kit, new Vector3(0f, 0.25f, -0.36f), new Vector3(0f, -0.1f, -1f), 0.12f, 0.85f, Swatch.Sandstone);
-            for (int i = 0; i < 4; i++)
-            {
-                float z = 0.32f - i * 0.18f;
-                Cone(kit, new Vector3(0f, 0.37f, z), new Vector3(0f, 1f, -0.3f), 0.035f, 0.09f, Swatch.Clay);
-            }
-            for (int side = -1; side <= 1; side += 2)
-            {
-                if (eyeShine == null) eyeShine = new MeshKit();
-                eyeShine.Box(new Vector3(side * 0.13f, 0.36f, 0.52f), new Vector3(0.07f, 0.11f, 0.11f), Swatch.EyeWhite);
-                kit.Box(new Vector3(side * 0.168f, 0.36f, 0.54f), new Vector3(0.01f, 0.065f, 0.06f), Swatch.EyeBlack);
-                for (int row = 0; row < 2; row++)
-                {
-                    float z = row == 0 ? 0.22f : -0.24f;
-                    {
-                        var part = Joint(new Vector3(side * .15f, .24f, z), side * (row == 0 ? 1 : -1), false);
-                        Leg(part, new Vector3(side * 0.15f, 0.24f, z), new Vector3(side * 0.33f, 0.24f, z + 0.04f), new Vector3(side * 0.38f, 0.02f, z + 0.1f), 0.065f, Swatch.Sandstone);
-                        part.Box(new Vector3(side * 0.4f, 0.02f, z + 0.14f), new Vector3(0.1f, 0.03f, 0.12f), Swatch.SandstoneDark);
-                    }
-                }
-            }
-            for (int flank = -1; flank <= 1; flank += 2)
-                for (int ridge = 0; ridge < 4; ridge++)
-                    Cone(kit, new Vector3(flank * 0.065f, 0.39f, 0f - ridge * 0.081f), new Vector3(flank * .7f, 1, -.65f), 0.052f, 0.16f - ridge * 0.024f, Swatch.ClothOrange);
             Enemy enemy = NewEnemy("Lagarto", 0.3f, 0.62f);
-            AddVisual(enemy, SaveMesh(kit, "Lagarto"), null);
-            AddHitBox(enemy, new Vector3(0f, 0.27f, -0.05f), new Vector3(0.7f, 0.36f, 1.7f));
+            DressLagarto(enemy);
+            AddHitBox(enemy, new Vector3(0f, 0.27f, -0.1f), new Vector3(0.36f, 0.3f, 0.9f));
+            AddHitBox(enemy, new Vector3(0f, 0.15f, 0.05f), new Vector3(0.8f, 0.28f, 0.75f));
+            AddHitBox(enemy, new Vector3(0f, 0.16f, -0.8f), new Vector3(0.16f, 0.16f, 0.6f));
             Body(enemy, "lagarto", "Lagarto", 35f, 7f, 7f);
             Melee(enemy, 1.6f, 0.25f, 0.9f, 5f, 0.8f);
             Reward(enemy, 2, 4, "deserto", DropOf("carne_crua", 1, 1, 0.55f));
             enemy.moveStyle = MoveStyle.Slither;
             enemy.headFraction = 0.5f;
-            enemy.headCenter = new Vector3(0f, 0.32f, 0.55f);
-            enemy.headRadius = 0.17f;
+            enemy.headCenter = new Vector3(0f, 0.35f, 0.58f);
+            enemy.headRadius = 0.22f;
             enemy.aggroRange = 28f;
             enemy.acceleration = 45f;
             enemy.turnSharpness = 18f;
             enemy.knockbackScale = 1.3f;
             enemy.jumpSpeed = 6.5f;
             enemy.dartCycle = 0.9f;
-            EnemyAnimator animator = Look(enemy, 0.03f, 0.9f, 0.06f, 0.8f);
+            EnemyAnimator animator = Look(enemy, 0.012f, 0.7f, 0.05f, 0.8f);
             Sounds(animator, SfxId.Spit, 1.5f, 8f, SfxId.EnemyAttack, SfxId.Kill);
-            Effects(enemy, HitVfx("LagartoAcerto", Swatch.Sandstone, Swatch.Blood), SaveVfx(DeathVfx("LagartoMorte", Swatch.Sandstone, Swatch.SandstoneDark, 16, 0.18f, 5f), 0.8f));
+            GameObject death = DeathVfx("LagartoMorte", Swatch.RedRock, Swatch.RedRockDark, 16, 0.18f, 5f);
+            AddBits(death, Swatch.Red, Swatch.BlossomYellow, 6, 0.14f, 5f);
+            Effects(enemy, HitVfx("LagartoAcerto", Swatch.RedRock, Swatch.Blood), SaveVfx(death, 0.8f));
             SaveEnemy(enemy, "Lagarto");
         }
 
         static void BuildMumia()
         {
-            var kit = new MeshKit();
-            for (int side = -1; side <= 1; side += 2)
-            {
-                {
-                    var part = Joint(new Vector3(side * .13f, .92f, 0f), side, false);
-                    part.Box(new Vector3(side * 0.14f, 0.05f, 0.05f), new Vector3(0.17f, 0.1f, 0.28f), Swatch.Bone);
-                    Limb(part, new Vector3(side * 0.13f, 0.92f, 0f), new Vector3(side * 0.14f, 0.5f, 0.03f), 0.19f, Swatch.MummyCloth);
-                    Limb(part, new Vector3(side * 0.14f, 0.5f, 0.03f), new Vector3(side * 0.14f, 0.08f, 0f), 0.17f, Swatch.MummyCloth);
-                    part.Box(new Vector3(side * 0.14f, 0.3f, 0.015f), Quaternion.Euler(0f, 0f, side * 8f), new Vector3(0.2f, 0.05f, 0.2f), Swatch.Paper);
-                    part.Box(new Vector3(side * 0.135f, 0.66f, 0.02f), Quaternion.Euler(0f, 0f, -side * 6f), new Vector3(0.21f, 0.05f, 0.21f), Swatch.Paper);
-                }
-                {
-                    var part = Joint(new Vector3(side * .31f, 1.52f, .08f), -side, true);
-                    Limb(part, new Vector3(side * 0.31f, 1.52f, 0.08f), new Vector3(side * 0.29f, 1.44f, 0.4f), 0.15f, Swatch.MummyCloth);
-                    Limb(part, new Vector3(side * 0.29f, 1.44f, 0.4f), new Vector3(side * 0.27f, 1.4f, 0.66f), 0.13f, Swatch.MummyCloth);
-                    part.Box(new Vector3(side * 0.29f, 1.44f, 0.4f), new Vector3(0.17f, 0.17f, 0.05f), Swatch.Paper);
-                    part.Box(new Vector3(side * 0.27f, 1.39f, 0.74f), new Vector3(0.12f, 0.08f, 0.14f), Swatch.Bone);
-                }
-            }
-            kit.Box(new Vector3(0f, 0.95f, 0f), new Vector3(0.42f, 0.2f, 0.26f), Swatch.MummyCloth);
-            kit.Box(new Vector3(0f, 1.28f, 0.03f), Quaternion.Euler(10f, 0f, 0f), new Vector3(0.5f, 0.66f, 0.3f), Swatch.MummyCloth);
-            for (int i = 0; i < 3; i++)
-            {
-                float y = 1.06f + i * 0.18f;
-                kit.Box(new Vector3(0f, y, 0.04f + i * 0.03f), Quaternion.Euler(10f, 0f, i % 2 == 0 ? 5f : -5f), new Vector3(0.53f, 0.06f, 0.33f), Swatch.Paper);
-            }
-            kit.Box(new Vector3(0f, 1.76f, 0.1f), new Vector3(0.32f, 0.34f, 0.3f), Swatch.MummyCloth);
-            kit.Box(new Vector3(0f, 1.68f, 0.1f), Quaternion.Euler(0f, 0f, -6f), new Vector3(0.34f, 0.05f, 0.32f), Swatch.Paper);
-            kit.Box(new Vector3(0f, 1.88f, 0.1f), Quaternion.Euler(0f, 0f, 7f), new Vector3(0.34f, 0.05f, 0.32f), Swatch.Paper);
-            kit.Box(new Vector3(0f, 1.79f, 0.255f), new Vector3(0.24f, 0.07f, 0.015f), Swatch.EyeBlack);
-            kit.Box(new Vector3(0.2f, 0.78f, 0.13f), Quaternion.Euler(0f, 0f, 6f), new Vector3(0.06f, 0.32f, 0.015f), Swatch.Paper);
-            kit.Box(new Vector3(-0.29f, 1.3f, 0.45f), new Vector3(0.05f, 0.22f, 0.015f), Swatch.Paper);
-            var eyes = new MeshKit();
-            eyes.Box(new Vector3(-0.065f, 1.79f, 0.265f), new Vector3(0.055f, 0.035f, 0.015f), Swatch.Gold);
-            eyes.Box(new Vector3(0.065f, 1.79f, 0.265f), new Vector3(0.055f, 0.035f, 0.015f), Swatch.Gold);
-            kit.Box(new Vector3(0, 1.35f, .17f), Quaternion.Euler(0,0,45), new Vector3(.18f,.18f,.065f), Swatch.Gold);
-            kit.Box(new Vector3(0, 1.35f, .204f), Quaternion.Euler(0,0,45), new Vector3(.11f,.11f,.04f), Swatch.LichPurple);
             Enemy enemy = NewEnemy("Mumia", 0.34f, 1.85f);
-            AddVisual(enemy, SaveMesh(kit, "Mumia"), SaveMesh(eyes, "MumiaOlhos"));
-            AddHitBox(enemy, new Vector3(0f, 1.42f, 0.42f), new Vector3(0.75f, 0.3f, 0.7f));
+            DressMumia(enemy);
+            AddHitBox(enemy, new Vector3(0f, 1.42f, 0.42f), new Vector3(0.66f, 0.24f, 0.7f));
             Body(enemy, "mumia", "Múmia", 180f, 2.2f, 22f);
             Melee(enemy, 1.9f, 0.55f, 1.5f, 2f, 4f);
             Reward(enemy, 8, 12, "deserto", DropOf("pano", 2, 4, 0.7f), DropOf("bandagem", 1, 1, 0.2f));
             enemy.moveStyle = MoveStyle.Stomp;
             enemy.headFraction = 0.85f;
-            enemy.headCenter = new Vector3(0f, 1.76f, 0.1f);
-            enemy.headRadius = 0.21f;
+            enemy.headCenter = new Vector3(0f, 1.78f, 0.07f);
+            enemy.headRadius = 0.23f;
             enemy.aggroRange = 24f;
             enemy.acceleration = 10f;
             enemy.turnSharpness = 5f;
             enemy.knockbackScale = 0.4f;
             enemy.jumpSpeed = 0f;
             enemy.structureDamageMultiplier = 2f;
-            EnemyAnimator animator = Look(enemy, 0.05f, 0.8f, 0.04f, 1.1f);
+            EnemyAnimator animator = Look(enemy, 0.02f, 0.65f, 0.03f, 1.1f);
             animator.stepShake = 0.03f;
             animator.windupGrowl = true;
             Sounds(animator, SfxId.EnemyGrowl, 0.5f, 9f, SfxId.EnemyAttack, SfxId.Kill);
@@ -600,9 +368,11 @@ namespace Ilhado.EditorTools
                 gunDropChance = 0.06f
             });
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
-            animator.outfit = Wardrobe(Costume("camiseta", "traje_pirata_camisa", Swatch.ClothWhite), Costume("bermuda", "traje_pirata_bermuda", Swatch.ClothNavy), Costume("bandana", "traje_pirata_bandana", Swatch.ClothRed));
-            animator.optionalOutfit = Wardrobe(Costume("chapeu_cowboy", "traje_pirata_chapeu", Swatch.ClothBlack));
-            animator.optionalChance = 0.55f;
+            animator.costumes = new[]
+            {
+                Suit("pirata_capitao", true, 1, Costume("camiseta", "traje_pirata_camisa", Swatch.ClothWhite), Costume("calca_cargo", "traje_pirata_calca", Swatch.ClothNavy)),
+                Suit("pirata_marujo", true, 0, Costume("camiseta", "traje_pirata_camisa", Swatch.ClothWhite), Costume("bermuda", "traje_pirata_bermuda", Swatch.ClothNavy))
+            };
             Effects(enemy, HitVfx("PirataAcerto", Swatch.Blood, Swatch.Red), SaveVfx(DeathVfx("PirataMorte", Swatch.ClothWhite, Swatch.Blood, 18, 0.2f, 5f), 0.9f));
             SaveEnemy(enemy, "Pirata");
         }
@@ -632,9 +402,11 @@ namespace Ilhado.EditorTools
                 gunDropChance = 0.04f
             });
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
-            animator.outfit = Wardrobe(Costume("jaqueta", "traje_cacador_parca", Swatch.ClothOlive), Costume("calca_cargo", "traje_cacador_calca", Swatch.ClothKhaki), Costume("ushanka", "traje_cacador_ushanka", Swatch.ClothBrown));
-            animator.optionalOutfit = Wardrobe(Costume("mochila_pequena", "traje_cacador_mochila", Swatch.Leather));
-            animator.optionalChance = 0.5f;
+            animator.costumes = new[]
+            {
+                Suit("cacador_pele", true, 0, Costume("jaqueta", "traje_cacador_parca", Swatch.ClothOlive), Costume("calca_cargo", "traje_cacador_calca", Swatch.ClothKhaki)),
+                Suit("cacador_neve", false, 0, Costume("jaqueta", "traje_cacador_parca", Swatch.ClothOlive), Costume("calca_cargo", "traje_cacador_calca", Swatch.ClothKhaki), Costume("ushanka", "traje_cacador_ushanka", Swatch.ClothBrown))
+            };
             Effects(enemy, HitVfx("CacadorAcerto", Swatch.Blood, Swatch.Red), SaveVfx(DeathVfx("CacadorMorte", Swatch.ClothOlive, Swatch.Blood, 18, 0.2f, 5f), 0.9f));
             SaveEnemy(enemy, "Cacador");
         }
@@ -682,9 +454,11 @@ namespace Ilhado.EditorTools
             };
             enemy.guns = Guns(shotgun, rifle);
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
-            animator.outfit = Wardrobe(Costume("chapeu_cowboy", "traje_bandido_chapeu", Swatch.Leather), Costume("bandana", "traje_bandido_bandana", Swatch.ClothBlack), Costume("jaqueta", "traje_bandido_casaco", Swatch.ClothKhaki), Costume("calca_jeans", "traje_bandido_calca", Swatch.Denim));
-            animator.optionalOutfit = Wardrobe(Costume("oculos_sol", "traje_bandido_oculos", Swatch.ClothBlack));
-            animator.optionalChance = 0.3f;
+            animator.costumes = new[]
+            {
+                Suit("bandido_poncho", false, 0, Costume("chapeu_cowboy", "traje_bandido_chapeu", Swatch.Leather), Costume("bandana", "traje_bandido_bandana", Swatch.ClothBlack), Costume("jaqueta", "traje_bandido_casaco", Swatch.ClothKhaki), Costume("calca_cargo", "traje_bandido_calca", Swatch.Denim)),
+                Suit("bandido_couro", true, 0, Costume("bandana", "traje_bandido_lenco", Swatch.ClothRed), Costume("camiseta", "traje_bandido_camisa", Swatch.ClothWhite), Costume("calca_cargo", "traje_bandido_calca_escura", Swatch.ClothBlack))
+            };
             Effects(enemy, HitVfx("BandidoAcerto", Swatch.Blood, Swatch.Red), SaveVfx(DeathVfx("BandidoMorte", Swatch.ClothKhaki, Swatch.Blood, 18, 0.2f, 5f), 0.9f));
             SaveEnemy(enemy, "Bandido");
         }
@@ -698,8 +472,7 @@ namespace Ilhado.EditorTools
             {
                 animator.visual = copy.transform;
                 animator.model = copy.GetComponentInChildren<CharacterModel>(true);
-                int gearKind = name == "Pirata" ? 0 : name == "Cacador" ? 1 : name == "Policial" ? 3 : 2;
-                PlayerCharacterBuilder.AddGear(animator.model, name + "Gear", gearKind, lit);
+                if (name == "Policial") PlayerCharacterBuilder.AddGear(animator.model, name + "Gear", 3, lit);
                 animator.renderers = copy.GetComponentsInChildren<Renderer>(true);
             }
             else
@@ -879,10 +652,14 @@ namespace Ilhado.EditorTools
             Sell(ilhaStock, "refrigerante", 1, 10);
             Sell(ilhaStock, "peixe", 1, 14);
             Sell(ilhaStock, "frutinhas", 5, 8);
+            Sell(ilhaStock, "coco", 1, 12);
+            Sell(ilhaStock, "banana", 1, 10);
             Supplies(ilhaStock);
             RareAmmo(ilhaStock);
             Special(ilhaStock);
             Sell(ilhaStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(ilhaStock, OrbitalSystem.itemId, 1, 9000);
+            Sell(ilhaStock, Deadzone.maskId, 1, 450);
             SaveShop(ilha, ilhaStock);
 
             ShopCatalog tundra = NewShop("shop_tundra", "Nina", "Esquenta as mãos aí! Munição, comida quente e ferramenta boa.");
@@ -900,10 +677,15 @@ namespace Ilhado.EditorTools
             Basics(tundraStock);
             Sell(tundraStock, "cantil", 1, 25);
             Sell(tundraStock, "carne_assada", 1, 15);
+            Sell(tundraStock, "ensopado", 1, 55);
+            Sell(tundraStock, "pao", 1, 12);
+            Sell(tundraStock, "chocolate", 1, 20);
             Supplies(tundraStock);
             RareAmmo(tundraStock);
             Special(tundraStock);
             Sell(tundraStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(tundraStock, OrbitalSystem.itemId, 1, 9000);
+            Sell(tundraStock, Deadzone.maskId, 1, 450);
             SaveShop(tundra, tundraStock);
 
             ShopCatalog deserto = NewShop("shop_deserto", "Omar", "Bem-vindo ao bazar, amigo! Aqui tudo tem preço.");
@@ -921,10 +703,15 @@ namespace Ilhado.EditorTools
             Basics(desertoStock);
             Sell(desertoStock, "refrigerante", 1, 10);
             Sell(desertoStock, "cantil", 1, 25);
+            Sell(desertoStock, "suco", 1, 16);
+            Sell(desertoStock, "milho_assado", 1, 16);
+            Sell(desertoStock, "maca", 1, 9);
             Supplies(desertoStock);
             RareAmmo(desertoStock);
             Special(desertoStock);
             Sell(desertoStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(desertoStock, OrbitalSystem.itemId, 1, 9000);
+            Sell(desertoStock, Deadzone.maskId, 1, 450);
             SaveShop(deserto, desertoStock);
         }
 
@@ -958,6 +745,13 @@ namespace Ilhado.EditorTools
         {
             Mods(stock, "mod_bala_eletrica", "mod_bala_fogo");
             Sell(stock, "megabuster", 1, 2500);
+            Sell(stock, "lanca_chamas", 1, 5500);
+            Sell(stock, "bazuca_quadrupla", 1, 7500);
+            Sell(stock, "minigun", 1, 8000);
+            Sell(stock, "railgun", 1, 9500);
+            Sell(stock, "combustivel", 50, 60);
+            Sell(stock, "foguete", 1, 160);
+            Sell(stock, "celula_trilho", 2, 110);
         }
 
         static void Restock(List<ShopEntry> stock, string itemId, int amount, int price)
@@ -980,6 +774,8 @@ namespace Ilhado.EditorTools
             Sell(stock, "machado", 1, 120);
             Sell(stock, "picareta", 1, 140);
             Sell(stock, "martelo", 1, 80);
+            Sell(stock, "galao_gasolina", 1, 75);
+            Sell(stock, "kit_reparo", 1, 140);
         }
 
         static void Mods(List<ShopEntry> stock, params string[] ids)
@@ -1107,20 +903,29 @@ namespace Ilhado.EditorTools
             animator.renderers = visual.GetComponentsInChildren<Renderer>(true);
         }
 
-        static void AddHitBox(Enemy enemy, Vector3 center, Vector3 size)
+        internal static void AddHitBox(Enemy enemy, Vector3 center, Vector3 size)
         {
             BoxCollider box = HitboxObject(enemy).AddComponent<BoxCollider>();
             box.center = center;
             box.size = size;
         }
 
-        static void AddHitCapsule(Enemy enemy, Vector3 center, float radius, float height, int direction)
+        internal static void AddHitCapsule(Enemy enemy, Vector3 center, float radius, float height, int direction)
         {
             CapsuleCollider capsule = HitboxObject(enemy).AddComponent<CapsuleCollider>();
             capsule.center = center;
             capsule.radius = radius;
             capsule.height = height;
             capsule.direction = direction;
+        }
+
+        internal static void AddHead(Enemy enemy)
+        {
+            if (enemy.headRadius <= 0f) return;
+            SphereCollider head = HitboxObject(enemy).AddComponent<SphereCollider>();
+            head.center = enemy.headCenter;
+            head.radius = enemy.headRadius * 0.96f;
+            enemy.headHit = head;
         }
 
         static GameObject HitboxObject(Enemy enemy)
@@ -1233,6 +1038,7 @@ namespace Ilhado.EditorTools
 
         static void SaveEnemy(Enemy enemy, string fileName)
         {
+            AddHead(enemy);
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
             if (animator.visual != null && (animator.renderers == null || animator.renderers.Length == 0)) animator.renderers = animator.visual.GetComponentsInChildren<Renderer>(true);
             BuildKit.SavePrefab(enemy.gameObject, enemyFolder + "/" + fileName + ".prefab");
@@ -1263,11 +1069,12 @@ namespace Ilhado.EditorTools
 
         static void BuildSharedVfx()
         {
+            Material flare = GlintMaterial();
             GameObject glint = BuildKit.NewObject("InimigoMira");
-            ParticleSystem star = BuildKit.AddBurstParticles(glint, particle, 1, 0.45f, 0f, 0.55f);
-            ConfigureGlint(star, 45f);
+            ParticleSystem star = BuildKit.AddBurstParticles(glint, particle, 1, 0.45f, 0f, 1.1f);
+            ConfigureGlint(star, 45f, flare);
             GameObject cross = BuildKit.NewObject("Cruz", glint.transform);
-            ConfigureGlint(BuildKit.AddBurstParticles(cross, particle, 1, 0.45f, 0f, 0.36f), 0f);
+            ConfigureGlint(BuildKit.AddBurstParticles(cross, particle, 1, 0.45f, 0f, 0.7f), 0f, flare);
             aimVfx = SaveVfx(glint, 0.5f);
 
             poisonVfx = PuffVfx("InimigoVeneno", Swatch.Poison, Swatch.Goo, -0.25f, 0.9f);
@@ -1285,7 +1092,17 @@ namespace Ilhado.EditorTools
             dustVfx = SaveVfx(dust, 0.7f);
         }
 
-        static void ConfigureGlint(ParticleSystem system, float angle)
+        static Material GlintMaterial()
+        {
+            Material flash = BuildKit.Load<Material>(AssetPaths.materials + "/Fx/FxFlash.mat");
+            if (flash == null) return null;
+            var material = new Material(flash) { name = "InimigoMira" };
+            material.SetFloat("_Intensity", 6f);
+            material.SetFloat("_Softness", 0.1f);
+            return BuildKit.SaveAsset(material, AssetPaths.materials + "/InimigoMira.mat");
+        }
+
+        static void ConfigureGlint(ParticleSystem system, float angle, Material flare)
         {
             ParticleSystem.MainModule main = system.main;
             main.startColor = new ParticleSystem.MinMaxGradient((Color)Palette.ColorOf(Swatch.Flash), (Color)Palette.ColorOf(Swatch.Gold));
@@ -1297,6 +1114,7 @@ namespace Ilhado.EditorTools
             ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.2f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0f)));
+            if (flare != null) FxParticles.Restyle(system, new FxSpec { kind = FxKind.Glow, material = flare, fade = FxParticles.Alpha((0f, 0f), (0.15f, 1f), (0.7f, 1f), (1f, 0f)), maxSize = 0.3f });
         }
 
         static GameObject PuffVfx(string name, Swatch light, Swatch dark, float gravity, float lifetime)
@@ -1311,7 +1129,7 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject(name);
             ParticleSystem system = BuildKit.AddBurstParticles(root, particle, 6, .24f, 2.3f, .052f);
-            ConfigureBurst(system, light, dark, 1.2f, 58f, .05f);
+            ConfigureBurst(system, light, dark, 1.2f, 58f, .05f, false);
             var shape = system.shape;
             shape.rotation = Vector3.zero;
             var main = system.main;
@@ -1338,11 +1156,18 @@ namespace Ilhado.EditorTools
 
         static GameObject SaveVfx(GameObject root, float lifetime)
         {
-            root.AddComponent<VfxPlayer>().lifetime = lifetime;
+            root.AddComponent<VfxPlayer>().lifetime = BossPuffs.Span(root, lifetime);
             return BuildKit.SavePrefab(root, vfxFolder + "/" + root.name + ".prefab");
         }
 
-        static void ConfigureBurst(ParticleSystem system, Swatch light, Swatch dark, float gravity, float coneAngle, float coneRadius)
+        static void ConfigureBurst(
+            ParticleSystem system,
+            Swatch light,
+            Swatch dark,
+            float gravity,
+            float coneAngle,
+            float coneRadius,
+            bool dressed = true)
         {
             ParticleSystem.MainModule main = system.main;
             main.startColor = new ParticleSystem.MinMaxGradient((Color)Palette.ColorOf(light), (Color)Palette.ColorOf(dark));
@@ -1355,6 +1180,7 @@ namespace Ilhado.EditorTools
             ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = system.sizeOverLifetime;
             sizeOverLifetime.enabled = true;
             sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.6f, 0.8f), new Keyframe(1f, 0f)));
+            if (dressed) BossPuffs.Dress(system, light, dark);
         }
 
         static void Eye(MeshKit kit, Vector3 center, Vector3 size, float side, float tilt)

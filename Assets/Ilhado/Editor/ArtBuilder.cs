@@ -8,7 +8,7 @@ namespace Ilhado.EditorTools
         const string litShader = "Universal Render Pipeline/Lit";
         const string unlitShader = "Universal Render Pipeline/Unlit";
         const string particleShader = "Universal Render Pipeline/Particles/Unlit";
-        const string skyboxShader = "Skybox/Procedural";
+        const string skyboxShader = "Ilhado/Sky";
 
         public static void Run()
         {
@@ -162,10 +162,6 @@ namespace Ilhado.EditorTools
         static Material CreateSkybox()
         {
             Material material = NewMaterial(skyboxShader, "Skybox");
-            material.SetFloat("_SunDisk", 1f);
-            material.DisableKeyword("_SUNDISK_NONE");
-            material.EnableKeyword("_SUNDISK_SIMPLE");
-            material.DisableKeyword("_SUNDISK_HIGH_QUALITY");
             material.SetFloat("_SunSize", 0.06f);
             material.SetFloat("_AtmosphereThickness", 0.9f);
             material.SetColor("_SkyTint", new Color(0.5f, 0.62f, 0.85f, 1f));

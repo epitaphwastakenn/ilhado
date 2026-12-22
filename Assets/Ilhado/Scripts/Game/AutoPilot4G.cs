@@ -312,7 +312,7 @@ namespace Ilhado
             Check("aliado abre a caixa", box.storage.IsViewer(bruno.OwnerClientId), answer);
             yield return Ask("Bruno", "cama");
             yield return new WaitForSecondsRealtime(0.6f);
-            Check("aliado usa a cama", bed.bed.assignedName == "Bruno", bed.bed.assignedName + " / " + answer);
+            Check("aliado não toma a cama que já tem dono", BuildingSystem.SameName(bed.bed.assignedName, host.displayName), bed.bed.assignedName + " / " + answer);
             yield return Ask("Carla", "porta");
             yield return new WaitForSecondsRealtime(0.4f);
             Check("de fora não mexe na porta", door.door.open.Value, answer);
@@ -407,7 +407,7 @@ namespace Ilhado
                 if (piece.bed != null) bed = piece;
             }
             Check("construções salvas continuam do grupo", door != null && flag != null && BuildingSystem.IsAlly(door, bruno) && !BuildingSystem.IsAlly(door, carla));
-            Check("cama do aliado salva", bed != null && bed.bed.assignedName == "Bruno");
+            Check("cama salva continua do dono", bed != null && BuildingSystem.SameName(bed.bed.assignedName, host.displayName));
             yield return Gather(host, bruno, carla);
             yield return new WaitForSecondsRealtime(5f);
             Damages("depois de carregar: aliados não se ferem", host, bruno, false);
@@ -745,7 +745,7 @@ namespace Ilhado
             if (Game.session.state != SessionState.Menu) Game.session.Leave();
             while (Game.session.state != SessionState.Menu) yield return null;
             yield return new WaitForSecondsRealtime(0.5f);
-            pilot.Note("difusão Radmin: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("26.10.20.30"), System.Net.IPAddress.Parse("255.0.0.0")) + ", casa: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("192.168.1.10"), System.Net.IPAddress.Parse("255.255.255.0")) + ", /20: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("172.16.0.2"), System.Net.IPAddress.Parse("255.255.240.0")));
+            pilot.Note("difusão na VPN: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("26.10.20.30"), System.Net.IPAddress.Parse("255.0.0.0")) + ", casa: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("192.168.1.10"), System.Net.IPAddress.Parse("255.255.255.0")) + ", /20: " + LanDiscovery.BroadcastOf(System.Net.IPAddress.Parse("172.16.0.2"), System.Net.IPAddress.Parse("255.255.240.0")));
             float start = Time.unscaledTime;
             Find(Game.ui.mainMenu.transform, "Join").onClick.Invoke();
             yield return new WaitForSecondsRealtime(0.5f);

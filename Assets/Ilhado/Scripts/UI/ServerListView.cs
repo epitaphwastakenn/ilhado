@@ -57,7 +57,7 @@ namespace Ilhado
             var view = scroll.gameObject.AddComponent<ServerListView>();
             view.content = content;
             if (!withEmptyState) return view;
-            view.emptyLabel = UiKit.Label(scroll.transform, "Empty", string.Empty, UiTheme.bodySize - 1f, UiTheme.textDim, TextAlignmentOptions.Center);
+            view.emptyLabel = UiKit.Label(scroll.transform, "Empty", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Stretch(view.emptyLabel.rectTransform, 40f, 40f, 16f, 16f);
             return view;
         }
@@ -105,7 +105,7 @@ namespace Ilhado
             int stage = seconds < 5f ? Mathf.FloorToInt(seconds * 2.5f) % 3 : 3;
             if (stage == shownStage) return;
             shownStage = stage;
-            emptyLabel.text = stage < 3 ? "Procurando servidores" + new string('.', stage + 1) : "Nenhum servidor aberto por enquanto. A lista se atualiza sozinha.\n" + UiKit.Colored("Quem hospeda precisa estar com o mundo aberto, na mesma rede (Radmin VPN ou Wi-Fi). Se o Windows perguntar, permita o Ilhado no firewall.", UiTheme.textDim);
+            emptyLabel.text = stage < 3 ? "Procurando" + new string('.', stage + 1) : "Nenhum jogo aberto na sua rede.\nSe o Windows perguntar, permita o Ilhado no firewall.";
         }
 
         void Render(IReadOnlyList<LanServer> servers)
@@ -156,7 +156,7 @@ namespace Ilhado
         Row CreateRow(int index)
         {
             var row = new Row();
-            row.background = UiKit.Panel(content, "Server", UiTheme.slot);
+            row.background = UiKit.Panel(content, "Server", UiTheme.row);
             RectTransform rect = row.background.rectTransform;
             rect.sizeDelta = new Vector2(0f, rowHeight);
             row.root = rect.gameObject;
@@ -167,7 +167,7 @@ namespace Ilhado
             row.title = UiCoreStyle.Line(UiKit.Label(rect, "Title", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.TopLeft));
             row.title.fontStyle = FontStyles.Bold;
             UiKit.Stretch(row.title.rectTransform, 14f, 316f, 7f, 28f);
-            row.details = UiCoreStyle.Line(UiKit.Label(rect, "Details", string.Empty, UiTheme.smallSize - 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            row.details = UiCoreStyle.Line(UiKit.Label(rect, "Details", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Stretch(row.details.rectTransform, 14f, 316f, 30f, 7f);
             var right = new Vector2(1f, 0.5f);
             row.players = UiCoreStyle.Line(UiKit.Label(rect, "Players", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center));
@@ -178,7 +178,7 @@ namespace Ilhado
             UiKit.Place(row.ping.rectTransform, right, right, new Vector2(-226f, 0f), new Vector2(10f, 10f));
             row.pingLabel = UiCoreStyle.Line(UiKit.Label(rect, "Ping", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left));
             UiKit.Place(row.pingLabel.rectTransform, right, right, new Vector2(-148f, 0f), new Vector2(72f, 40f));
-            row.join = UiCoreStyle.AccentButton(rect, "Join", "Entrar", () => Join(index), UiTheme.smallSize + 1f);
+            row.join = UiCoreStyle.AccentButton(rect, "Join", "Entrar", () => Join(index), UiTheme.smallSize);
             UiKit.Place((RectTransform)row.join.transform, right, right, new Vector2(-8f, 0f), new Vector2(130f, 42f));
             row.reason = UiKit.Label(rect, "Reason", string.Empty, UiTheme.tinySize, UiTheme.bad, TextAlignmentOptions.Center);
             UiKit.Place(row.reason.rectTransform, right, right, new Vector2(-8f, 0f), new Vector2(136f, 44f));

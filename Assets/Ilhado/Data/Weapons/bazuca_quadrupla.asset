@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: bazuca_quadrupla
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 5
+  fireMode: 0
+  origin: 4
+  hitscan: 0
+  ammoItem: {fileID: 11400000, guid: a87cd6056df1e3f41aa235a76eccc3a4, type: 2}
+  magazineSize: 4
+  reloadTime: 5.6
+  fireRate: 1.7
+  burstCount: 3
+  pellets: 1
+  damage: 25
+  pvpScale: 1.72
+  headshotMultiplier: 1
+  structureDamage: 0.2
+  projectileSpeed: 46
+  projectileGravity: 0.16
+  range: 320
+  falloffStart: 0
+  falloffEnd: 0
+  falloffMinimum: 1
+  hipSpread: 0.55
+  adsSpread: 0.1
+  moveSpread: 0.5
+  airSpread: 2.2
+  bloomPerShot: 0.25
+  maxBloom: 0.75
+  bloomRecovery: 3
+  recoilPattern:
+  - {x: 0.4, y: 5.4}
+  - {x: -0.5, y: 5.2}
+  recoilJitter: 0.7
+  adsRecoilMultiplier: 0.85
+  crouchRecoilMultiplier: 0.75
+  recoilRecovery: 0.6
+  recoilRecoverySpeed: 6
+  adsFov: 56
+  adsTime: 0.28
+  adsMoveMultiplier: 0.5
+  scoped: 0
+  boltTime: 0.85
+  boltMesh: {fileID: 0}
+  boltPivot: {x: 0, y: 0, z: 0}
+  boltGrip: {x: 0, y: 0, z: 0}
+  boltTravel: 0
+  chargeTimes: {x: 0.55, y: 1.3}
+  chargeDamage: {x: 2, y: 4}
+  heatPerShot: {x: 0.11, y: 0.2, z: 0.34}
+  heatCooling: 0.55
+  ventTime: 1.5
+  meleeDamage: 25
+  meleeRange: 2.2
+  meleeRate: 1.6
+  gatherWood: 0
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 4.5
+  explosionDamage: 110
+  explosionStructureDamage: 330
+  viewMesh: {fileID: 4300000, guid: de196dd8efeb86e438fb88adb9bf30d7, type: 2}
+  hipPosition: {x: 0.225, y: -0.225, z: 0.3}
+  adsPosition: {x: 0, y: -0.214, z: 0.3}
+  muzzleLocal: {x: 0, y: 0.088, z: 0.62}
+  fireSound: 181
+  voice: 12
+  voicePitch: 1
+  voiceVolume: 1
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 1, g: 0.6, b: 0.25, a: 1}
+  action: 4
+  ignoresMods: 0
+  spinTime: 0
+  scopeLens: {x: 0, y: 0, z: 0}
+  scopeZoom: 4
+  reloadStyle: 8
+  parts:
+  - kind: 8
+    mesh: {fileID: 4300000, guid: c3d720dd46fedd84798f63045c542dc9, type: 2}
+    pivot: {x: 0.041, y: 0.12900001, z: 0.44000003}
+    grip: {x: 0.041, y: 0.12900001, z: 0.56500006}
+    travel: {x: 0, y: 0, z: 0.3}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: 7e40ab9b49050244da2934fe77821e2f, type: 2}
+    pivot: {x: -0.041, y: 0.12900001, z: 0.44000003}
+    grip: {x: -0.041, y: 0.12900001, z: 0.56500006}
+    travel: {x: 0, y: 0, z: 0.3}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: 8d230098cedb3bf47b359912fb0c8b32, type: 2}
+    pivot: {x: 0.041, y: 0.047000002, z: 0.44000003}
+    grip: {x: 0.041, y: 0.047000002, z: 0.56500006}
+    travel: {x: 0, y: 0, z: 0.3}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: a3379aa9628255947bfb01de95aec558, type: 2}
+    pivot: {x: -0.041, y: 0.047000002, z: 0.44000003}
+    grip: {x: -0.041, y: 0.047000002, z: 0.56500006}
+    travel: {x: 0, y: 0, z: 0.3}
+    turn: 0
+    loose: 0
+  worldMesh: {fileID: 4300000, guid: 716e8631421c48f429d9532c0b4271be, type: 2}
+  supportPoint: {x: 0, y: -0.034, z: 0.234}
+  supportUp: {x: 0, y: 1, z: 0.1}
+  carryPoint: {x: 0, y: 0, z: 0}
+  coneAngle: 0
+  burnDps: 0

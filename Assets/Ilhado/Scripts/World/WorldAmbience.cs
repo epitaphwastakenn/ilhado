@@ -9,14 +9,6 @@ namespace Ilhado
         public GameObject dustPrefab;
         public GameObject fireflyPrefab;
 
-        static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
-
-        public float nightFlake = 0.09f;
-
-        Material flakeMaterial;
-        float appliedShade = -1f;
-        ParticleSystem snow;
-        ParticleSystem dust;
         ParticleSystem fireflies;
 
         void Start()
@@ -26,46 +18,19 @@ namespace Ilhado
                 enabled = false;
                 return;
             }
-            snow = Spawn(snowPrefab);
-            dust = Spawn(dustPrefab);
             fireflies = Spawn(fireflyPrefab);
-            Tint(snow);
-            Tint(dust);
-        }
-
-        void OnDestroy()
-        {
-            if (flakeMaterial != null) Destroy(flakeMaterial);
-        }
-
-        void Tint(ParticleSystem system)
-        {
-            var target = system != null ? system.GetComponent<ParticleSystemRenderer>() : null;
-            if (target == null || target.sharedMaterial == null) return;
-            if (flakeMaterial == null) flakeMaterial = new Material(target.sharedMaterial) { name = "ParticulaAmbiente" };
-            target.sharedMaterial = flakeMaterial;
-        }
-
-        void Shade(float night)
-        {
-            float shade = Mathf.Lerp(1f, nightFlake, night);
-            if (flakeMaterial == null || Mathf.Abs(shade - appliedShade) < 0.004f) return;
-            appliedShade = shade;
-            flakeMaterial.SetColor(baseColorId, new Color(shade, shade, shade, 1f));
         }
 
         void LateUpdate()
         {
             Transform target = ResolveTarget();
             TerrainGenerator terrain = Game.terrain;
-            bool ready = target != null && terrain != null && terrain.isGenerated;
+            DayNightCycle cycle = Game.dayNight;
+            bool ready = target != null && terrain != null && terrain.isGenerated && cycle != null;
             Vector3 position = target != null ? target.position : Vector3.zero;
-            Biome biome = ready ? terrain.biome : Biome.Island;
-            float night = Game.dayNight != null ? Game.dayNight.nightBlend : 0f;
-            Shade(night);
-            Drive(snow, ready && biome == Biome.Tundra, position);
-            Drive(dust, ready && biome == Biome.Desert && night < 0.5f, position);
-            Drive(fireflies, ready && biome == Biome.Island && night > 0.55f, position);
+            bool outside = ready && cycle.indoor < 0.3f && cycle.caveDarkness < 0.05f && position.y > terrain.seaLevel + 0.6f;
+            bool calm = Weather.kind == WeatherKind.Clear || Weather.intensity01 < 0.1f;
+            Drive(fireflies, outside && calm && terrain.biome == Biome.Island && cycle.nightBlend > 0.55f, position);
         }
 
         ParticleSystem Spawn(GameObject prefab)

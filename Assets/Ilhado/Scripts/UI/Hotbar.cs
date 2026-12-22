@@ -12,6 +12,8 @@ namespace Ilhado
         public float raise = 6f;
         public float nameTime = 1.8f;
 
+        const float nameHeight = 28f;
+
         class Slot
         {
             public RectTransform rect;
@@ -32,10 +34,11 @@ namespace Ilhado
         Slot[] slots;
         TextMeshProUGUI heldName;
         CanvasGroup heldGroup;
+        HudSlot heldSlot;
+        float nameTimer;
         PlayerAgent boundPlayer;
         PlayerInventory boundInventory;
         int selected = -1;
-        float nameTimer;
         bool dirty = true;
         int displayedVersion = -1;
 
@@ -48,11 +51,12 @@ namespace Ilhado
             UiKit.Place(bar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, bottom), new Vector2(total, slotSize + raise));
             slots = new Slot[count];
             for (int i = 0; i < count; i++) slots[i] = CreateSlot(i, total);
-            heldName = UiCoreStyle.Line(UiCoreStyle.Text(transform, "HeldName", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center));
+            heldName = UiCoreStyle.Line(UiCoreStyle.OutlinedText(transform, "HeldName", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center));
             heldName.fontStyle = FontStyles.Bold;
-            UiKit.Place(heldName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, bottom + slotSize + raise + 46f), new Vector2(600f, 30f));
+            UiKit.Place(heldName.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(600f, nameHeight));
             heldGroup = heldName.gameObject.AddComponent<CanvasGroup>();
             heldGroup.alpha = 0f;
+            heldSlot = hud.stack.Add(HudZone.Hotbar, heldName.rectTransform, 10, UiTheme.gapTiny);
             GameEvents.localInventoryChanged += MarkDirty;
         }
 
@@ -90,7 +94,7 @@ namespace Ilhado
             rarityRect.anchoredPosition = new Vector2(0f, 2f);
             rarityRect.sizeDelta = new Vector2(-4f, 3f);
             slot.rarity.enabled = false;
-            TextMeshProUGUI key = UiCoreStyle.OutlinedText(slot.rect, "Key", (index + 1).ToString(), UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI key = UiCoreStyle.OutlinedText(slot.rect, "Key", (index + 1).ToString(), UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
             slot.key = key;
             UiKit.Stretch(key.rectTransform, 5f, 4f, 3f, 4f);
             slot.amount = UiCoreStyle.OutlinedText(slot.rect, "Amount", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.BottomRight);
@@ -129,16 +133,12 @@ namespace Ilhado
             if (dirty)
             {
                 dirty = false;
-                Refresh(player, inventory);
-            }
-            else
-            {
-                RefreshHeldAmmo(player);
+                Refresh(inventory);
             }
             Animate(dt);
         }
 
-        void Refresh(PlayerAgent player, PlayerInventory inventory)
+        void Refresh(PlayerInventory inventory)
         {
             for (int i = 0; i < slots.Length; i++)
             {
@@ -151,23 +151,12 @@ namespace Ilhado
                     slot.shownAmount = int.MaxValue;
                     ApplyVisual(slot, definition);
                 }
-                int amount = AmountFor(player, inventory, i, stack, definition);
+                int amount = AmountFor(inventory, i, stack, definition);
                 SetAmount(slot, amount, definition);
                 bool missing = i >= 2 && stack.item != 0 && amount <= 0;
                 Color iconColor = missing ? new Color(1f, 1f, 1f, 0.3f) : Color.white;
                 if (slot.icon.color != iconColor) slot.icon.color = iconColor;
             }
-        }
-
-        void RefreshHeldAmmo(PlayerAgent player)
-        {
-            if (selected < 0 || selected > 1 || selected >= slots.Length) return;
-            Slot slot = slots[selected];
-            ItemDefinition definition = ItemOf(slot.item);
-            if (definition == null || definition.weapon == null || !definition.weapon.usesAmmo) return;
-            WeaponController weapon = player.weapon;
-            if (weapon == null || weapon.heldItem != definition) return;
-            SetAmount(slot, weapon.ammoInMagazine, definition);
         }
 
         static ItemStack StackFor(PlayerInventory inventory, int index)
@@ -184,16 +173,14 @@ namespace Ilhado
             return new ItemStack(bindings[index], 1);
         }
 
-        static int AmountFor(PlayerAgent player, PlayerInventory inventory, int index, ItemStack stack, ItemDefinition definition)
+        static int AmountFor(PlayerInventory inventory, int index, ItemStack stack, ItemDefinition definition)
         {
             if (stack.item == 0 || definition == null) return int.MinValue;
             if (index <= 1)
             {
                 if (definition.weapon != null && definition.weapon.usesAmmo)
                 {
-                    WeaponController weapon = player.weapon;
-                    if (weapon != null && weapon.heldItem == definition && inventory.heldSlot.Value == index + 1) return weapon.ammoInMagazine;
-                    return stack.data;
+                    return inventory.heldSlot.Value == index + 1 ? int.MinValue : stack.data;
                 }
                 return stack.amount > 1 ? stack.amount : int.MinValue;
             }
@@ -231,20 +218,12 @@ namespace Ilhado
 
         void ShowHeldName(PlayerInventory inventory, int index)
         {
-            if (index < 0 || index >= slots.Length)
-            {
-                nameTimer = 0f;
-                return;
-            }
-            ItemDefinition definition = ItemOf(StackFor(inventory, index).item);
-            if (definition == null)
-            {
-                nameTimer = 0f;
-                return;
-            }
+            ItemDefinition definition = index >= 0 && index < slots.Length ? ItemOf(StackFor(inventory, index).item) : null;
+            bool named = definition != null && (definition.weapon == null || !definition.weapon.isGun && !definition.weapon.isEnergy);
+            nameTimer = named ? nameTime : 0f;
+            if (!named) return;
             heldName.text = definition.displayName;
             heldName.color = definition.rarity == Rarity.Common ? UiTheme.text : ItemRules.RarityColor(definition.rarity);
-            nameTimer = nameTime;
         }
 
         void Animate(float dt)
@@ -261,9 +240,10 @@ namespace Ilhado
                 slot.frame.color = Color.Lerp(Color.clear, new Color(UiTheme.accent.r, UiTheme.accent.g, UiTheme.accent.b, 0.16f), eased);
                 SetOutlineColor(slot.frame.rectTransform, Color.Lerp(UiTheme.border, UiTheme.accent, eased));
             }
-            if (nameTimer > 0f) nameTimer -= dt;
+            nameTimer = Mathf.Max(0f, nameTimer - dt);
             float alpha = Mathf.Clamp01(nameTimer / 0.4f);
             if (!Mathf.Approximately(heldGroup.alpha, alpha)) heldGroup.alpha = alpha;
+            heldSlot.Show(alpha > 0f, nameHeight);
         }
 
         static void SetOutlineColor(RectTransform frame, Color color)

@@ -1,0 +1,194 @@
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Ilhado
+{
+    [DefaultExecutionOrder(-140)]
+    [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
+    public class GraphicsApplier : MonoBehaviour
+    {
+        struct SunShadow
+        {
+            public float distance;
+            public int size;
+            public int cascades;
+            public SoftShadowQuality softness;
+        }
+
+        const int lampAtlas = 2048;
+        const int lampAtlasUltra = 4096;
+        const float smoothPixels = 5200000f;
+
+        static readonly SunShadow[] sunShadows =
+        {
+            new SunShadow { distance = 50f, size = 1024, cascades = 2 },
+            new SunShadow { distance = 80f, size = 2048, cascades = 2 },
+            new SunShadow { distance = 120f, size = 2048, cascades = 3, softness = SoftShadowQuality.Medium },
+            new SunShadow { distance = 200f, size = 4096, cascades = 4, softness = SoftShadowQuality.High }
+        };
+
+        static readonly int seaQualityId = Shader.PropertyToID("_SeaQuality");
+
+        UniversalRenderPipelineAsset source;
+        UniversalRenderPipelineAsset pipeline;
+        Light sun;
+        Volume volume;
+        VolumeProfile profile;
+        Bloom bloom;
+        SplitToning toning;
+        ShadowsMidtonesHighlights light;
+        PixelRenderer watchedPixels;
+        Camera smoothedCamera;
+
+        public static GraphicsApplier current { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => current = null;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (current != null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            var holder = new GameObject("Graficos");
+            DontDestroyOnLoad(holder);
+            holder.AddComponent<GraphicsApplier>();
+            holder.AddComponent<SkyDirector>();
+            holder.AddComponent<GrassField>();
+        }
+
+        void Awake()
+        {
+            current = this;
+            source = UniversalRenderPipeline.asset;
+            pipeline = source;
+            if (Application.isEditor && source != null)
+            {
+                pipeline = Instantiate(source);
+                pipeline.name = source.name;
+                QualitySettings.renderPipeline = pipeline;
+            }
+            CreateVolume();
+        }
+
+        void OnEnable()
+        {
+            GraphicsOptions.changed += Apply;
+            RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+        }
+
+        void Start() => Apply();
+
+        void OnDisable()
+        {
+            GraphicsOptions.changed -= Apply;
+            RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+            if (pipeline != null) pipeline.renderScale = 1f;
+        }
+
+        void OnDestroy()
+        {
+            if (current == this) current = null;
+            if (profile != null) Destroy(profile);
+            if (pipeline == source || pipeline == null) return;
+            QualitySettings.renderPipeline = source;
+            Destroy(pipeline);
+        }
+
+        void CreateVolume()
+        {
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            profile.name = "Graficos";
+            bloom = profile.Add<Bloom>(false);
+            toning = profile.Add<SplitToning>(true);
+            toning.shadows.Override(new Color(0.475f, 0.5f, 0.545f));
+            toning.highlights.Override(new Color(0.525f, 0.5f, 0.472f));
+            toning.balance.Override(8f);
+            light = profile.Add<ShadowsMidtonesHighlights>(true);
+            light.shadows.Override(new Vector4(0.985f, 1f, 1.03f, 0f));
+            light.highlights.Override(new Vector4(1.015f, 1f, 0.975f, 0f));
+            volume = gameObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 2f;
+            volume.sharedProfile = profile;
+        }
+
+        void Update()
+        {
+            Light wanted = Game.dayNight != null ? Game.dayNight.sun : null;
+            if (wanted != sun)
+            {
+                sun = wanted;
+                ApplySun();
+            }
+            if (Game.pixels == watchedPixels) return;
+            if (watchedPixels != null) watchedPixels.changed -= ApplySmoothing;
+            watchedPixels = Game.pixels;
+            if (watchedPixels != null) watchedPixels.changed += ApplySmoothing;
+            ApplySmoothing();
+        }
+
+        void Apply()
+        {
+            QualitySettings.lodBias = GraphicsOptions.viewBias;
+            QualitySettings.vSyncCount = GraphicsOptions.sync.value;
+            Application.targetFrameRate = GraphicsOptions.frameTarget;
+            Shader.SetGlobalFloat(seaQualityId, GraphicsOptions.water.value);
+            ApplySun();
+            ApplySmoothing();
+            bool shine = GraphicsOptions.glow.value > 0;
+            bloom.intensity.overrideState = !shine;
+            bloom.intensity.value = 0f;
+            bool rich = GraphicsOptions.Look(GraphicsOptions.sky) >= 2;
+            toning.active = rich;
+            light.active = rich;
+            if (pipeline != null) pipeline.additionalLightsShadowmapResolution = GraphicsOptions.lampBudget > 6 ? lampAtlasUltra : lampAtlas;
+            if (Game.terrain != null && Game.terrain.isGenerated) Game.terrain.RefreshDetail();
+        }
+
+        void ApplySun()
+        {
+            SunShadow setup = sunShadows[GraphicsOptions.shadows.value];
+            if (pipeline != null)
+            {
+                pipeline.shadowDistance = setup.distance;
+                pipeline.mainLightShadowmapResolution = setup.size;
+                pipeline.shadowCascadeCount = setup.cascades;
+            }
+            if (sun == null) return;
+            bool soft = GraphicsOptions.fresh && setup.softness != SoftShadowQuality.UsePipelineSettings && pipeline != null && pipeline.supportsSoftShadows;
+            sun.shadows = soft ? LightShadows.Soft : LightShadows.Hard;
+            if (soft) sun.GetUniversalAdditionalLightData().softShadowQuality = setup.softness;
+        }
+
+        void ApplySmoothing()
+        {
+            Camera view = watchedPixels != null ? watchedPixels.sourceCamera : null;
+            smoothedCamera = view;
+            if (view == null) return;
+            bool filter = GraphicsOptions.smoothing.value > 0 && Oversampling() < 2f;
+            UniversalAdditionalCameraData data = view.GetUniversalAdditionalCameraData();
+            data.antialiasing = filter ? AntialiasingMode.SubpixelMorphologicalAntiAliasing : AntialiasingMode.None;
+            data.antialiasingQuality = AntialiasingQuality.High;
+        }
+
+        float Oversampling()
+        {
+            if (GraphicsOptions.smoothing.value < 2 || watchedPixels == null) return 1f;
+            float room = Mathf.Sqrt(smoothPixels / Mathf.Max(1f, (float)watchedPixels.renderWidth * watchedPixels.renderHeight));
+            return room >= 2f ? 2f : room >= 1.5f ? 1.5f : 1f;
+        }
+
+        void OnBeginCamera(ScriptableRenderContext context, Camera view)
+        {
+            if (pipeline == null || watchedPixels == null) return;
+            if (view.GetUniversalAdditionalCameraData().renderType == CameraRenderType.Overlay) return;
+            bool world = view == watchedPixels.sourceCamera;
+            if (world && view != smoothedCamera) ApplySmoothing();
+            float scale = world ? Oversampling() : 1f;
+            if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;
+        }
+    }
+}

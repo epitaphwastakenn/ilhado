@@ -15,10 +15,22 @@ MonoBehaviour:
   id: deserto_gasstation
   rolls: {x: 3, y: 4}
   entries:
+  - item: {fileID: 11400000, guid: 74ddfc26aecf545488872a6d63e2874d, type: 2}
+    min: 1
+    max: 2
+    weight: 7
   - item: {fileID: 11400000, guid: 2021e35ed5b58f84286faceef3387af3, type: 2}
     min: 1
     max: 2
     weight: 10
+  - item: {fileID: 11400000, guid: be812df0806fa7d48a72750c8b4ee21c, type: 2}
+    min: 1
+    max: 1
+    weight: 24
+  - item: {fileID: 11400000, guid: da18cb726780c6e43b0d53711fb98e68, type: 2}
+    min: 1
+    max: 1
+    weight: 12
   - item: {fileID: 11400000, guid: 894a8719cdbd1cd47a773d20bbfd0651, type: 2}
     min: 1
     max: 1

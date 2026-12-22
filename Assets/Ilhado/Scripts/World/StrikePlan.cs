@@ -164,18 +164,20 @@ namespace Ilhado
             return Mathf.Repeat(chosen, 360f);
         }
 
-        public static string Blocked(Vector3 target)
+        public static string Blocked(Vector3 target) => Blocked(target, radius, "Perto demais do comerciante: os pilotos se recusam");
+
+        public static string Blocked(Vector3 target, float size, string refusal)
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return "Aguarde o mapa carregar";
-            float half = terrain.mapWorldSize * 0.5f - radius;
+            float half = terrain.mapWorldSize * 0.5f - size;
             if (Mathf.Abs(target.x) > half || Mathf.Abs(target.z) > half) return "Fora do mapa";
             if (Game.pois != null && Game.pois.TryFind(PoiKind.Trader, out PoiInfo trader))
             {
                 float dx = trader.position.x - target.x;
                 float dz = trader.position.z - target.z;
-                float keep = Game.pois.safeZoneRadius + radius + 4f;
-                if (dx * dx + dz * dz < keep * keep) return "Perto demais do comerciante: os pilotos se recusam";
+                float keep = Game.pois.safeZoneRadius + size + 4f;
+                if (dx * dx + dz * dz < keep * keep) return refusal;
             }
             return null;
         }

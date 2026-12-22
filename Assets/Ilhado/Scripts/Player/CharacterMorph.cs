@@ -227,6 +227,10 @@ namespace Ilhado
             else if (bone <= 8) armLeft += weight;
             else if (bone <= 11) armRight += weight;
             else if (bone <= 14) legLeft += weight;
+            else if (bone <= 17) legRight += weight;
+            else if (bone == 18 || bone >= 22 && bone <= 26) armLeft += weight;
+            else if (bone == 19 || bone >= 27 && bone <= 31) armRight += weight;
+            else if (bone == 20 || bone == 32) legLeft += weight;
             else legRight += weight;
         }
     }

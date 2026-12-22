@@ -51,6 +51,7 @@ namespace Ilhado.EditorTools
         public float radius = 0.1f;
         public float thickness = 1f;
         public float angle = 25f;
+        public float length = 1f;
         public Vector3 shapeTurn;
         public Vector3 shapeScale = Vector3.one;
         public Vector3 shapePosition;
@@ -135,6 +136,14 @@ namespace Ilhado.EditorTools
             return system;
         }
 
+        public static void Restyle(ParticleSystem system, FxSpec spec)
+        {
+            Life(system, spec);
+            Frames(system, spec);
+            Forces(system, spec);
+            Draw(system, spec);
+        }
+
         static void Tail(ParticleSystem system, FxSpec spec)
         {
             ParticleSystem.TrailModule trails = system.trails;
@@ -209,6 +218,7 @@ namespace Ilhado.EditorTools
             shape.radius = Mathf.Max(0.0001f, spec.radius);
             shape.radiusThickness = spec.thickness;
             shape.angle = spec.angle;
+            shape.length = spec.length;
             shape.rotation = spec.shapeTurn;
             shape.scale = spec.shapeScale;
             shape.position = spec.shapePosition;

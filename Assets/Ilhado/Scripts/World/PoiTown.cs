@@ -64,11 +64,13 @@ namespace Ilhado
             float limit = site.info.radius - 3f;
             PoiStreets.Reserve(b, plan);
             Streets(b, plan, look);
+            Caps(b, plan, look);
             Plaza(b, site, owner, plan, look);
+            bool station = b.terrain.worldGeneration >= 2 && Station(b, site, owner, plan, look, limit);
             Tower(b, site, plan, limit);
             GasStation(b, site, owner, plan, limit);
             Market(b, site, plan, look, limit);
-            Center(b, site, plan, limit);
+            Center(b, site, plan, limit, station);
             PoiStreets.Fill(b, site, plan, HouseLot, limit, int.MaxValue);
             PoiStreets.Fill(b, site, plan, b.biome == Biome.Desert ? SmallHouseLot : NarrowLot, limit + 1.5f, 10);
             Furniture(b, site, owner, plan);
@@ -196,6 +198,25 @@ namespace Ilhado
                         walks.Add(Rect(alongZ, across0, across1, start, stops[k + 1]));
                         start = float.NaN;
                     }
+                }
+            }
+        }
+
+        static void Caps(PoiBuild b, StreetPlan plan, Look look)
+        {
+            if (!look.paved) return;
+            for (int i = 0; i < plan.caps.Count; i++)
+            {
+                StreetCap cap = plan.caps[i];
+                float yaw = Mathf.Atan2(cap.direction.x, cap.direction.y) * Mathf.Rad2Deg;
+                Vector2 center = cap.point + cap.direction * (cap.walk * 0.5f);
+                PoiDecor.Pavement(b, new Vector3(center.x, 0f, center.y), yaw, (cap.half + cap.walk) * 2f, cap.walk, walkLift, look.walkA, look.walkB, look.curb, PavePattern.Strips, 1.2f);
+                Vector2 rail = cap.point + cap.direction * (cap.walk + 0.4f);
+                RoadDressing.Barricade(b, new Vector3(rail.x, 0f, rail.y), yaw, cap.half * 2f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector2 post = cap.point + cap.direction * 0.45f + new Vector2(cap.direction.y, -cap.direction.x) * (side * (cap.half - 0.7f));
+                    PoiDecor.Bollard(b, new Vector3(post.x, 0f, post.y));
                 }
             }
         }
@@ -367,7 +388,54 @@ namespace Ilhado
             }
         }
 
-        static void Center(PoiBuild b, PoiSite site, StreetPlan plan, float limit)
+        static bool Station(PoiBuild b, PoiSite site, PoiGenerator owner, StreetPlan plan, Look look, float limit)
+        {
+            Vector4[] sizes = { new Vector4(18f, 13f, 7.4f, 1.2f), new Vector4(17f, 12.6f, 6.6f, 0.8f), new Vector4(16f, 12f, 5.8f, 0.7f), new Vector4(15f, 11.6f, 5.2f, 0.6f) };
+            Vector2 near = new Vector2(-plan.plaza * edge, plan.plazaZ + b.Range(-8f, 8f));
+            for (int k = 0; k < sizes.Length; k++)
+            {
+                LotSpec lot = CivicLot(b, BuildingKind.PoliceStation, sizes[k].x, sizes[k].y, b.biome == Biome.Tundra ? Swatch.PlasterCream : Swatch.PlasterWhite, Swatch.ClothNavy, Swatch.RoofSlate);
+                lot.building.crates = 0;
+                lot.building.style.roofKind = RoofKind.Flat;
+                lot.building.style.vigas = false;
+                lot.building.style.finish = b.biome == Biome.Desert ? WallFinish.Adobe : WallFinish.Plaster;
+                lot.building.style.mullions = true;
+                lot.building.style.soffit = Swatch.PlasterWhite;
+                lot.building.style.floor = Swatch.FloorTile;
+                lot.building.style.floorAlt = Swatch.Concrete;
+                lot.building.style.foundation = b.biome == Biome.Desert ? Swatch.AdobeDark : Swatch.StoneBlockDark;
+                lot.setback = sizes[k].z;
+                lot.side = sizes[k].w;
+                lot.back = 1.4f;
+                if (!PoiStreets.PlaceLot(b, site, plan, lot, near, limit)) continue;
+                LotInfo info = PoiLots.lots[PoiLots.lots.Count - 1];
+                Forecourt(b, owner, info, lot, look);
+                return true;
+            }
+            Debug.LogWarning("[Mundo] Sem espaço para a delegacia grande em " + site.info.name + ".");
+            return false;
+        }
+
+        static void Forecourt(PoiBuild b, PoiGenerator owner, LotInfo info, LotSpec lot, Look look)
+        {
+            float width = lot.building.width;
+            float depth = lot.setback - 2.9f;
+            Swatch slab = b.biome == Biome.Desert ? Swatch.AdobeLight : Swatch.Concrete;
+            Swatch joint = b.biome == Biome.Desert ? Swatch.AdobeDark : Swatch.ConcreteDark;
+            PoiDecor.Pavement(b, PoiLots.At(info.front, info.yaw, 0f, -depth * 0.5f), info.yaw, width, depth, 0.1f, slab, joint, joint, PavePattern.Checker, 2f);
+            float bay = -width * 0.5f + 3.2f;
+            PoiVehicles.Patrol(b, PoiLots.At(info.front, info.yaw, bay, -depth * 0.5f - 0.1f), info.yaw + 90f);
+            PoiProps.Flag(b, PoiLots.At(info.front, info.yaw, 2.6f, -0.9f), 7.4f, Swatch.ClothBlue);
+            for (int side = -1; side <= 1; side += 2) PoiStreets.Lamp(b, PoiLots.At(info.front, info.yaw, side * (width * 0.5f - 0.5f), -0.5f), info.yaw + 180f, owner.lampPrefab);
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 post = PoiLots.At(info.front, info.yaw, -1.4f + k * 0.95f, -0.45f);
+                if (k != 1 && k != 2) PoiDecor.Bollard(b, post);
+            }
+            PoiStreets.Taken(b, PoiLots.At(info.front, info.yaw, width * 0.5f - 3f, 1f), 4f);
+        }
+
+        static void Center(PoiBuild b, PoiSite site, StreetPlan plan, float limit, bool station)
         {
             var heart = new Vector2(0f, plan.plazaZ);
             var program = new List<int> { 0, 1, 2, 3, 4, 5, 6, 7 };
@@ -383,7 +451,7 @@ namespace Ilhado
                 switch (program[i])
                 {
                     case 0:
-                        PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Police, 10.4f, 8.2f, Swatch.PlasterWhite, Swatch.ClothNavy, Swatch.RoofSlate), near, limit);
+                        if (!station) PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Police, 10.4f, 8.2f, Swatch.PlasterWhite, Swatch.ClothNavy, Swatch.RoofSlate), near, limit);
                         break;
                     case 1:
                         PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Clinic, 10.6f, 8.4f, Swatch.PlasterWhite, Swatch.Red, Swatch.RoofSlate), near, limit);

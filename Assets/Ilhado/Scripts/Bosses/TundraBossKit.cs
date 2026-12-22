@@ -82,6 +82,8 @@ namespace Ilhado
             player.vitals.ApplySlow(Mathf.Min(percent, BossBase.slowCap), seconds);
         }
 
+        public static float Dip(float degrees, float leg) => leg * (1f - Mathf.Cos(degrees * Mathf.Deg2Rad));
+
         public static float Blend(float sharpness, float dt) => 1f - Mathf.Exp(-sharpness * dt);
 
         public static void Pose(Transform part, Vector3 euler, float blend)

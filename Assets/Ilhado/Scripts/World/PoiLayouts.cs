@@ -7,6 +7,7 @@ namespace Ilhado
         public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             b.Frame(site.info.position, site.yaw);
+            Driveways(b, site, owner);
             switch (site.info.kind)
             {
                 case PoiKind.Town:
@@ -45,11 +46,33 @@ namespace Ilhado
                 case PoiKind.BossArena:
                     PoiLandmarks.Arena(b, site, owner);
                     break;
+                case PoiKind.DeadZone:
+                    PoiDeadZone.Build(b, site, owner);
+                    break;
                 default:
                     PoiLandmarks.Landmark(b, site, owner);
                     break;
             }
         }
+
+        static void Driveways(PoiBuild b, PoiSite site, PoiGenerator owner)
+        {
+            if (site.streets != null || owner.roadNetwork.lines.Count == 0) return;
+            for (int i = 0; i < owner.roadNetwork.lines.Count; i++)
+            {
+                RoadLine line = owner.roadNetwork.lines[i];
+                if (line.startSite != site.info.index || line.site >= 0) continue;
+                for (int k = 0; k + 2 < line.points.Length && line.along[k] < line.startFlat; k += 2)
+                {
+                    Vector3 from = b.Local(new Vector3(line.points[k].x, 0f, line.points[k].y));
+                    Vector3 to = b.Local(new Vector3(line.points[k + 2].x, 0f, line.points[k + 2].y));
+                    Vector3 span = to - from;
+                    b.Reserve((from + to) * 0.5f, new Vector2(line.WidthAt(line.along[k]) * 0.5f + 0.7f, new Vector2(span.x, span.z).magnitude * 0.5f), Mathf.Atan2(span.x, span.z) * Mathf.Rad2Deg);
+                }
+            }
+        }
+
+        public static bool OnDriveway(PoiGenerator owner, Vector3 world, float margin) => owner.roadNetwork.lines.Count > 0 && owner.roadNetwork.Near(world.x, world.z, margin);
 
         public static Vector3 At(PoiBuild b, PoiSite site, float x, float z)
         {
@@ -404,7 +427,7 @@ namespace Ilhado
                 float x = Mathf.Sin(angle) * radius;
                 float z = Mathf.Cos(angle) * radius;
                 Vector3 world = b.World(new Vector3(x, 0f, z));
-                if (!b.terrain.IsLand(world.x, world.z)) continue;
+                if (!b.terrain.IsLand(world.x, world.z) || OnDriveway(owner, world, 0.9f)) continue;
                 using (b.Group("Marco", PartRole.Prop))
                 {
                     var post = new Vector3(x, b.GroundAt(x, z) - 0.15f, z);

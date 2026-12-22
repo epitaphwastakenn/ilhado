@@ -11,6 +11,7 @@ namespace Ilhado
         class Voice
         {
             public AudioSource source;
+            public AudioLowPassFilter filter;
             public int id = -1;
             public int priority;
             public float startTime;
@@ -20,7 +21,7 @@ namespace Ilhado
         public static SfxPlayer instance { get; private set; }
 
         public int flatVoiceCount = 16;
-        public int spatialVoiceCount = 24;
+        public int spatialVoiceCount = 32;
         public float minDistance = 2f;
         public float maxDistance = 60f;
         public bool logGeneration = true;
@@ -42,6 +43,7 @@ namespace Ilhado
         public bool isReady => clips != null;
 
         const int recentSlots = 6;
+        const float closeRange = 6f;
 
         void Awake()
         {
@@ -56,6 +58,8 @@ namespace Ilhado
             GenerateClips();
             if (GetComponent<GunAudio>() == null) gameObject.AddComponent<GunAudio>();
             if (GetComponent<AmbiencePlayer>() == null) gameObject.AddComponent<AmbiencePlayer>();
+            if (GetComponent<SoundReverb>() == null) gameObject.AddComponent<SoundReverb>();
+            if (GetComponent<WeatherAudio>() == null) gameObject.AddComponent<WeatherAudio>();
         }
 
         void Start()
@@ -87,9 +91,9 @@ namespace Ilhado
             clips = null;
         }
 
-        public void Play(SfxId id, float volume, float pitch) => Trigger(id, volume, pitch, false, Vector3.zero);
+        public void Play(SfxId id, float volume, float pitch) => Trigger(id, volume, pitch, false, Vector3.zero, 0f);
 
-        public void PlayAt(SfxId id, Vector3 position, float volume, float pitch) => Trigger(id, volume, pitch, true, position);
+        public void PlayAt(SfxId id, Vector3 position, float volume, float pitch, float range) => Trigger(id, volume, pitch, true, position, range);
 
         public void SetMasterVolume(float value)
         {
@@ -97,18 +101,23 @@ namespace Ilhado
             AudioListener.volume = GameSettings.masterVolume;
         }
 
-        void Trigger(SfxId id, float volume, float pitch, bool spatial, Vector3 position)
+        void Trigger(SfxId id, float volume, float pitch, bool spatial, Vector3 position, float range)
         {
             if (clips == null || volume <= 0f || !isActiveAndEnabled) return;
             int index = (int)id;
             if (index < 0 || index >= clips.Length) return;
             SfxSettings entry = settings[index];
             if (Time.timeScale <= 0f && !entry.unscaled) return;
+            if (range <= 0f) range = entry.maxDistance > 0f ? entry.maxDistance : maxDistance;
+            bool earKnown = SoundSpace.Listen();
+            if (spatial && earKnown && (SoundSpace.ear - position).sqrMagnitude >= range * range) return;
             float now = Time.unscaledTime;
             int channel = spatial ? index + clips.Length : index;
             if (spatial ? Throttled(index, entry, now, position) : now - lastPlayTimes[channel] < entry.minInterval) return;
             AudioClip[] variants = clips[index];
             if (variants == null || variants.Length == 0) return;
+            SoundSpace.Heard heard = default;
+            if (spatial && !SoundSpace.Resolve(position, range, out heard)) return;
             Voice voice = spatial ? TakeVoice(spatialVoices, ref spatialCursor, index, entry) : TakeVoice(flatVoices, ref flatCursor, index, entry);
             if (voice == null || voice.source == null) return;
             AudioClip clip = variants[PickVariant(index, variants.Length)];
@@ -118,16 +127,20 @@ namespace Ilhado
             AudioSource source = voice.source;
             source.Stop();
             source.clip = clip;
-            source.volume = Mathf.Clamp01(volume * entry.volume);
+            source.volume = Mathf.Clamp01(volume * entry.volume * (spatial ? heard.gain : 1f));
             float variance = entry.pitchVariance > 0f ? Random.Range(-entry.pitchVariance, entry.pitchVariance) : 0f;
             source.pitch = Mathf.Clamp(pitch * (1f + variance), 0.05f, 3f);
             source.priority = Mathf.Clamp(128 - entry.priority * 16, 0, 256);
+            source.reverbZoneMix = entry.unscaled ? 0f : spatial ? heard.wet : SoundSpace.earWet;
             if (spatial)
             {
-                source.spatialBlend = Mathf.Clamp01(entry.spatialBlend);
-                source.transform.position = position;
+                source.spatialBlend = Mathf.Lerp(Mathf.Clamp01(entry.spatialBlend), 1f, heard.distance / closeRange);
+                source.transform.position = heard.position;
+                source.maxDistance = range;
+                bool muffled = heard.cutoff < 20000f;
+                voice.filter.enabled = muffled;
+                if (muffled) voice.filter.cutoffFrequency = heard.cutoff;
             }
-            if (spatial) source.maxDistance = entry.maxDistance > 0f ? entry.maxDistance : maxDistance;
             source.Play();
             played?.Invoke(id, source);
             voice.id = index;
@@ -252,13 +265,28 @@ namespace Ilhado
                 source.playOnAwake = false;
                 source.loop = false;
                 source.spatialBlend = spatial ? 1f : 0f;
-                source.rolloffMode = AudioRolloffMode.Linear;
+                source.rolloffMode = AudioRolloffMode.Custom;
+                source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Falloff());
                 source.minDistance = minDistance;
                 source.maxDistance = maxDistance;
                 source.dopplerLevel = 0f;
-                pool[i] = new Voice { source = source };
+                AudioLowPassFilter filter = null;
+                if (spatial)
+                {
+                    filter = child.AddComponent<AudioLowPassFilter>();
+                    filter.lowpassResonanceQ = 0.9f;
+                    filter.enabled = false;
+                }
+                pool[i] = new Voice { source = source, filter = filter };
             }
             return pool;
+        }
+
+        public static AnimationCurve Falloff()
+        {
+            var curve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.1f, 0.8f), new Keyframe(0.25f, 0.45f), new Keyframe(0.5f, 0.16f), new Keyframe(0.75f, 0.045f), new Keyframe(1f, 0f));
+            for (int i = 0; i < curve.length; i++) curve.SmoothTangents(i, 0f);
+            return curve;
         }
 
         void GenerateClips()

@@ -16,7 +16,7 @@ namespace Ilhado.EditorTools
             specs.Add(AnvilSpec(context));
             Spec fire = specs.FirstOrDefault(spec => spec.id == "fogueira");
             if (fire == null) return;
-            fire.description = "Ilumina a noite e assa carne. Chegue perto para cozinhar.";
+            fire.description = "Ilumina a noite e esquenta. Fique perto dela para cozinhar carne, peixe, milho e ensopado.";
             fire.item.description = fire.description;
             EditorUtility.SetDirty(fire.item);
             fire.components += (root, parts, ctx) => AddStation(root, CraftingStationKind.Campfire, new Vector3(0f, 0.8f, 0f));
@@ -41,9 +41,9 @@ namespace Ilhado.EditorTools
 
         static Spec WorkbenchSpec(Context context)
         {
-            const string description = "Bancada de marceneiro. Fique perto dela para fabricar caixas, cama, bandeira, mochila e as outras estações.";
+            const string description = "Bancada de marceneiro. Fique perto dela para fabricar caixas, cama, lampiões, mochila e as outras estações.";
             var info = new ItemInfo { id = "bancada", name = "Bancada de Trabalho", description = description, size = new Vector2Int(3, 2), price = 110, scale = 0.24f, build = StationModels.Workbench };
-            return StationSpec(context, info, BuildTier.Wood, 300f, CraftingStationKind.Bench, new Vector3(0f, 1.15f, 0f), new Bounds(new Vector3(0f, 0.84f, 0.02f), new Vector3(1.94f, 1.68f, 0.94f)), root =>
+            return StationSpec(context, info, BuildTier.Wood, 450f, CraftingStationKind.Bench, new Vector3(0f, 1.15f, 0f), new Bounds(new Vector3(0f, 0.84f, 0.02f), new Vector3(1.94f, 1.68f, 0.94f)), root =>
             {
                 AddBox(root, new Vector3(0f, 0.46f, 0f), new Vector3(1.94f, 0.92f, 0.84f));
                 AddBox(root, new Vector3(0f, 1.29f, -0.4f), new Vector3(1.8f, 0.74f, 0.1f));
@@ -54,7 +54,7 @@ namespace Ilhado.EditorTools
         {
             const string description = "Bancada com prensa de recarga. Fique perto dela para fabricar munição, granadas e C4.";
             var info = new ItemInfo { id = "bancada_armas", name = "Bancada de Armas", description = description, size = new Vector2Int(3, 2), price = 260, scale = 0.23f, build = StationModels.WeaponBench };
-            return StationSpec(context, info, BuildTier.Wood, 400f, CraftingStationKind.WeaponBench, new Vector3(0f, 1.15f, 0f), new Bounds(new Vector3(0f, 0.85f, 0f), new Vector3(2.04f, 1.7f, 0.86f)), root =>
+            return StationSpec(context, info, BuildTier.Wood, 600f, CraftingStationKind.WeaponBench, new Vector3(0f, 1.15f, 0f), new Bounds(new Vector3(0f, 0.85f, 0f), new Vector3(2.04f, 1.7f, 0.86f)), root =>
             {
                 AddBox(root, new Vector3(0f, 0.47f, 0f), new Vector3(2.02f, 0.94f, 0.84f));
                 AddBox(root, new Vector3(0f, 1.32f, -0.39f), new Vector3(1.96f, 0.76f, 0.07f));
@@ -65,7 +65,7 @@ namespace Ilhado.EditorTools
         {
             const string description = "Bigorna de ferro em cima de um toco. Fique perto dela para forjar ferramentas e armas brancas.";
             var info = new ItemInfo { id = "bigorna", name = "Bigorna", description = description, size = new Vector2Int(2, 2), price = 220, scale = 0.4f, build = StationModels.Anvil };
-            return StationSpec(context, info, BuildTier.Metal, 800f, CraftingStationKind.Anvil, new Vector3(0f, 1.05f, 0f), new Bounds(new Vector3(0f, 0.47f, 0f), new Vector3(1.3f, 0.94f, 0.86f)), root =>
+            return StationSpec(context, info, BuildTier.Metal, 1200f, CraftingStationKind.Anvil, new Vector3(0f, 1.05f, 0f), new Bounds(new Vector3(0f, 0.47f, 0f), new Vector3(1.3f, 0.94f, 0.86f)), root =>
             {
                 AddBox(root, new Vector3(0f, 0.22f, 0f), new Vector3(0.72f, 0.44f, 0.72f));
                 AddBox(root, new Vector3(0.04f, 0.65f, 0f), new Vector3(1.06f, 0.42f, 0.28f));

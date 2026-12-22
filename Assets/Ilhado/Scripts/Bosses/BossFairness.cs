@@ -21,7 +21,7 @@ namespace Ilhado
 
         public NetworkVariable<bool> exposed = new NetworkVariable<bool>(false);
 
-        readonly Dictionary<ulong, float> graceUntil = new Dictionary<ulong, float>();
+        static readonly Dictionary<ulong, float> graceUntil = new Dictionary<ulong, float>();
         readonly Dictionary<ulong, float> summonGraceUntil = new Dictionary<ulong, float>();
         string lastMove;
         int moveStreak;

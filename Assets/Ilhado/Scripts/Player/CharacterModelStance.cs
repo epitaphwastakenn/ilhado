@@ -15,6 +15,7 @@ namespace Ilhado
         static readonly Vector3 slideHips = new Vector3(0f, 0.25f, -0.1f);
         const float pronePitch = 82f;
         const float slidePitch = -48f;
+        const float proneHand = 0.034f;
 
         float proneBlend;
         float slideBlend;
@@ -102,8 +103,9 @@ namespace Ilhado
         void RestHands()
         {
             float phase = Mathf.Cos(gaitPhase * tau) * gaitAmount * 0.15f;
-            Vector3 right = poseChest + new Vector3(0.14f, -0.05f, 0.36f + phase);
-            Vector3 left = poseChest + new Vector3(-0.33f, -0.05f, 0.36f - phase);
+            float swing = Mathf.Sin(gaitPhase * tau) * gaitAmount * 0.05f;
+            var right = new Vector3(poseChest.x + 0.15f, proneHand + Mathf.Max(0f, -swing), poseChest.z + 0.34f + phase);
+            var left = new Vector3(poseChest.x - 0.33f, proneHand + Mathf.Max(0f, swing), poseChest.z + 0.34f - phase);
             poseGrip = Vector3.Lerp(poseGrip, right, proneBlend);
             poseLeft = Vector3.Lerp(poseLeft, left, proneBlend);
         }
@@ -120,16 +122,18 @@ namespace Ilhado
                 bool reloading = actionActive && currentAction == AvatarAction.Reload;
                 Vector3 grip = poseChest + poseAim * Vector3.Lerp(new Vector3(0.05f, 0.06f, 0.34f), new Vector3(0.03f, 0.12f, 0.34f), aimBlend);
                 poseGrip = Vector3.Lerp(poseGrip, grip, proneBlend);
-                if (!reloading) poseRotation = Quaternion.Slerp(poseRotation, poseAim, proneBlend);
+                if (!reloading) poseRotation = Quaternion.Slerp(poseRotation, holdsStaff ? poseAim * staffLying : poseAim, proneBlend);
             }
             else if (!actionActive && holdStyle != HoldStyle.Melee)
             {
-                poseGrip = Vector3.Lerp(poseGrip, poseChest + new Vector3(0.14f, -0.02f, 0.34f + Mathf.Cos(gaitPhase * tau) * gaitAmount * 0.12f), proneBlend);
+                if (holdStyle != HoldStyle.None) poseGrip = Vector3.Lerp(poseGrip, new Vector3(poseChest.x + 0.14f, 0.085f, poseChest.z + 0.34f + Mathf.Cos(gaitPhase * tau) * gaitAmount * 0.12f), proneBlend);
             }
-            poseGrip.y = Mathf.Max(poseGrip.y, 0.08f * proneBlend);
-            poseLeft.y = Mathf.Max(poseLeft.y, 0.08f * proneBlend);
-            poseRightBend = Vector3.Lerp(poseRightBend, new Vector3(1f, -0.1f, -0.25f), proneBlend);
-            poseLeftBend = Vector3.Lerp(poseLeftBend, new Vector3(-1f, -0.1f, -0.25f), proneBlend);
+            float floor = holdStyle == HoldStyle.None ? proneHand : 0.08f;
+            poseGrip.y = Mathf.Max(poseGrip.y, floor * proneBlend);
+            poseLeft.y = Mathf.Max(poseLeft.y, proneHand * proneBlend);
+            Vector3 elbow = gun ? new Vector3(0.62f, -1f, -0.12f) : new Vector3(1f, -0.62f, -0.25f);
+            poseRightBend = Vector3.Lerp(poseRightBend, elbow, proneBlend);
+            poseLeftBend = Vector3.Lerp(poseLeftBend, new Vector3(-elbow.x, elbow.y, elbow.z), proneBlend);
         }
 
         void PoseStanceLeg(float side, float phase, ref Vector3 target, ref Vector3 bend, ref float footPitch)
@@ -148,9 +152,10 @@ namespace Ilhado
             }
             if (proneBlend <= 0f) return;
             float crawl = Mathf.Cos(phase * tau) * gaitAmount;
-            var lying = new Vector3(side * (0.2f + Mathf.Max(0f, crawl) * 0.1f), 0.1f, proneHips.z - 0.66f + Mathf.Max(0f, crawl) * 0.24f);
+            float pull = Mathf.Max(0f, crawl);
+            var lying = new Vector3(side * (0.155f + pull * 0.13f), 0.095f, proneHips.z - 0.7f + pull * 0.26f);
             target = Vector3.Lerp(target, lying, proneBlend);
-            bend = Vector3.Lerp(bend, new Vector3(side, -0.55f, 0f), proneBlend);
+            bend = Vector3.Lerp(bend, new Vector3(side * Mathf.Lerp(0.32f, 1f, pull), Mathf.Lerp(-1f, -0.5f, pull), 0f), proneBlend);
             footPitch = Mathf.Lerp(footPitch, 152f, proneBlend);
         }
     }

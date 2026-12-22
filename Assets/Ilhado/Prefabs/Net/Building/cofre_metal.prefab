@@ -101,7 +101,7 @@ MonoBehaviour:
   pieceId: cofre_metal
   kind: 7
   tier: 2
-  maxHealth: 3200
+  maxHealth: 4500
   boundsCenter: {x: 0, y: 0.55, z: 0}
   boundsSize: {x: 0.94, y: 1.1, z: 0.84}
   visual: {fileID: 5688766569471458761}
@@ -165,6 +165,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

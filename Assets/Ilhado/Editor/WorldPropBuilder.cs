@@ -416,7 +416,7 @@ namespace Ilhado.EditorTools
             var campfireLamp = campfire.AddComponent<PoiLamp>();
             campfireLamp.nightOnly = false;
             campfireLamp.flicker = 0.35f;
-            campfireLamp.lamp = AddPointLight(campfire, new Vector3(0f, 0.9f, 0f), new Color(1f, 0.6f, 0.28f), 15f, 7f);
+            campfireLamp.lamp = AddPointLight(campfire, new Vector3(0f, 0.9f, 0f), new Color(1f, 0.67f, 0.36f), 15f, 7f);
             campfireLamp.flame = FireBuilder.FlameLoop(campfire.transform, new Vector3(0f, 0.08f, 0f), 1.05f, 1.15f, 0);
             BuildingBuilder.AddWorldCampfire(campfire);
             BuildKit.SavePrefab(campfire, WorldPropBuilder.campfirePrefabPath);
@@ -424,7 +424,7 @@ namespace Ilhado.EditorTools
             var torchLamp = torch.AddComponent<PoiLamp>();
             torchLamp.nightOnly = false;
             torchLamp.flicker = 0.3f;
-            torchLamp.lamp = AddPointLight(torch, new Vector3(0f, 0.6f, 0f), new Color(1f, 0.58f, 0.25f), 12f, 4.5f);
+            torchLamp.lamp = AddPointLight(torch, new Vector3(0f, 0.6f, 0f), new Color(1f, 0.66f, 0.35f), 12f, 4.5f);
             torchLamp.flame = FireBuilder.TorchLoop(torch.transform, new Vector3(0f, -0.06f, 0f), 0.52f, 0);
             BuildKit.SavePrefab(torch, WorldPropBuilder.torchPrefabPath);
             GameObject lamp = BuildKit.NewObject("Lampiao");
@@ -483,10 +483,12 @@ namespace Ilhado.EditorTools
             ParticleSystem.MainModule fireflyMain = fireflies.main;
             fireflyMain.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
             fireflyMain.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.25f);
-            fireflyMain.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.12f);
+            fireflyMain.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.1f);
             fireflyMain.startColor = new ParticleSystem.MinMaxGradient((Color)Palette.ColorOf(Swatch.Flash), (Color)Palette.ColorOf(Swatch.ClothYellow));
             fireflyMain.maxParticles = 60;
             Drift(fireflies, 0.7f, 0.5f);
+            Material ember = BuildKit.Load<Material>(AssetPaths.materials + "/Fx/FxEmberHot.mat");
+            if (ember != null) FxParticles.Restyle(fireflies, new FxSpec { kind = FxKind.Glow, material = ember, fade = FxParticles.Alpha((0f, 0f), (0.12f, 1f), (0.3f, 0.12f), (0.46f, 1f), (0.64f, 0.12f), (0.8f, 1f), (1f, 0f)), maxSize = 0.012f });
             BuildKit.SavePrefab(fireflies.gameObject, WorldPropBuilder.fireflyAmbiencePath);
         }
 

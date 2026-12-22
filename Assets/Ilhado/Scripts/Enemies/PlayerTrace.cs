@@ -8,6 +8,7 @@ namespace Ilhado
         public const float crouchNoise = 10f;
         public const float walkNoise = 15f;
         public const float runNoise = 30f;
+        public const float engineNoise = 45f;
         const float stillSpeed = 0.35f;
         const float flashSeconds = 1.2f;
 
@@ -47,6 +48,15 @@ namespace Ilhado
             lastPosition = position;
             velocity = Vector3.Lerp(velocity, raw, 1f - Mathf.Exp(-9f * dt));
             speed = new Vector2(velocity.x, velocity.z).magnitude;
+            if (player.seat != null && player.seat.isSeated)
+            {
+                crouched = false;
+                prone = false;
+                running = false;
+                airTime = 0f;
+                noise = player.seat.vehicle.engineOn ? engineNoise : 0f;
+                return;
+            }
             byte flags = player.motor != null ? player.motor.moveFlags.Value : (byte)0;
             crouched = (flags & PlayerMotor.flagCrouching) != 0;
             prone = (flags & PlayerMotor.flagProne) != 0;
@@ -57,6 +67,7 @@ namespace Ilhado
             if (running || jumping) noise = runNoise;
             else if (speed <= stillSpeed) noise = 0f;
             else noise = prone ? proneNoise : crouched ? crouchNoise : walkNoise;
+            noise *= Weather.noiseScale;
         }
     }
 }

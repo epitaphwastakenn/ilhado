@@ -157,6 +157,8 @@ MonoBehaviour:
   maxHealth: 150
   yieldItemId: metal
   yieldPerHit: 3
+  bonusItemId: 
+  bonusChance: 0
   berries: {fileID: 0}
   hitVfx: {fileID: 6307455919963914089, guid: 68c54668e14d5a04bbf94c1a56ca5015, type: 3}
   depleteVfx: {fileID: 6535325613931215832, guid: e2df3080c857b634b97b9d057f1797a0, type: 3}

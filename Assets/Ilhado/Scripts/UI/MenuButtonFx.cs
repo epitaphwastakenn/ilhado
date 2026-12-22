@@ -11,7 +11,9 @@ namespace Ilhado
         public float animationTime = 0.1f;
         public float accentWidth = 4f;
         public bool pinned;
+        public Graphic icon;
 
+        Color restColor = UiTheme.text;
         Button button;
         TextMeshProUGUI caption;
         RectTransform captionRect;
@@ -48,6 +50,12 @@ namespace Ilhado
             Apply();
         }
 
+        public void SetColor(Color color)
+        {
+            restColor = color;
+            if (ready) Apply();
+        }
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             hovered = true;
@@ -61,6 +69,7 @@ namespace Ilhado
         public void OnPointerExit(PointerEventData eventData)
         {
             hovered = false;
+            UiCoreStyle.Unhover(gameObject);
         }
 
         public void OnSelect(BaseEventData eventData)
@@ -103,7 +112,9 @@ namespace Ilhado
                 captionRect.offsetMin = captionMin + shift;
                 captionRect.offsetMax = captionMax + shift;
             }
-            if (caption != null) caption.color = interactable ? UiTheme.text : UiTheme.textDim;
+            Color color = interactable ? restColor : UiTheme.textDim;
+            if (caption != null) caption.color = color;
+            if (icon != null) icon.color = color;
         }
 
         void PlayClick()

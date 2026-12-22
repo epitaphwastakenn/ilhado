@@ -663,6 +663,14 @@ namespace Ilhado
             using (Group("Caixa", PartRole.Crate)) Note(PartShape.Box, local + Vector3.up * (size.y * 0.5f + 0.01f), rotation, size * 0.5f, Swatch.WoodLight, false, kit.triangleCount);
         }
 
+        public void Crate(Vector3 local, float localYaw, string table)
+        {
+            owner.AddCrateSpot(poiIndex, World(local), frameYaw + localYaw, false, table);
+            if (record == null) return;
+            Vector3 size = CrateSize(false);
+            using (Group("Caixa", PartRole.Crate)) Note(PartShape.Box, local + Vector3.up * (size.y * 0.5f + 0.01f), Quaternion.Euler(0f, localYaw, 0f), size * 0.5f, Swatch.WoodLight, false, kit.triangleCount);
+        }
+
         public static Vector3 CrateSize(bool military) => military ? new Vector3(1.04f, 0.47f, 0.58f) : new Vector3(0.94f, 0.51f, 0.64f);
 
         public void Mark(Vector3 local, float width, float depth, Swatch swatch) => Mark(local, width, depth, 0f, swatch);

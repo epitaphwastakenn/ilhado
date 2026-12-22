@@ -26,6 +26,8 @@ namespace Ilhado.EditorTools
                 Step("ArtBuilder", ArtBuilder.Run);
                 Step("ItemBuilder", ItemBuilder.Run);
                 Step("FireBuilder", FireBuilder.Run);
+                Step("WeatherBuilder", WeatherBuilder.Run);
+                Step("SceneryBuilder", SceneryBuilder.Run);
                 Step("WeaponBuilder", WeaponBuilder.Run);
                 Step("BuildingBuilder", BuildingBuilder.Run);
                 Step("BossBuilder", BossBuilder.Run);
@@ -34,9 +36,12 @@ namespace Ilhado.EditorTools
                 Step("LootBuilder", LootBuilder.Run);
                 Step("CraftingBuilder", CraftingBuilder.Run);
                 Step("WorldBuilder", WorldBuilder.Run);
+                Step("DeadzoneBuilder", DeadzoneBuilder.Run);
                 Step("PlayerBuilder", PlayerBuilder.Run);
                 Step("EnemyBuilder", EnemyBuilder.Run);
+                Step("VehicleBuilder", VehicleBuilder.Run);
                 Step("RenderBuilder", RenderBuilder.Run);
+                Step("AltarBuilder", AltarBuilder.Run);
                 Step("NetworkBuilder.WorldState", NetworkBuilder.BuildWorldStatePrefab);
                 Step("NetworkBuilder.Prefabs", NetworkBuilder.RegisterNetworkPrefabs);
                 Step("SceneBuilder", SceneBuilder.Run);

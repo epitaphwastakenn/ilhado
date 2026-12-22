@@ -47,6 +47,8 @@ namespace Ilhado
         const string movePillars = "pilares";
         const string moveBeam = "raio";
         const string moveStomp = "pisada";
+        const float ankleHeight = 0.4f;
+        const float legRaise = 0.7f;
 
         public Transform hips;
         public Transform torso;
@@ -159,6 +161,13 @@ namespace Ilhado
             PlayFx(fxShatter, coreWorld, 3.5f);
             PlaySharedFx(BossSharedFx.Shield, coreWorld, 3f);
             ShakePlayers(transform.position, 60f, 0.6f);
+        }
+
+        protected override RavagePose ravagePose => new RavagePose((byte)GolemAction.StompRightWindup, (byte)GolemAction.StompRight, fxStomp);
+
+        protected override void OnMarchStart()
+        {
+            if (invulnerable.Value) ShatterShield();
         }
 
         protected override IEnumerator ServerBrain()
@@ -478,11 +487,13 @@ namespace Ilhado
             float speed = TundraBossKit.Planar(velocity).magnitude;
             float moving = current == GolemAction.Walk || current == GolemAction.Idle ? Mathf.Clamp01(speed / Mathf.Max(0.3f, moveSpeed * 0.6f)) : 0f;
             gait = Mathf.MoveTowards(gait, moving, dt * 2.5f);
-            int before = Mathf.FloorToInt(stride / Mathf.PI);
-            stride += speed / Mathf.Max(1f, strideLength) * Mathf.PI * dt;
-            int after = Mathf.FloorToInt(stride / Mathf.PI);
-            if (gait > 0.2f && before != after) Footstep((after & 1) == 0 ? footLeft : footRight);
+            int before = Mathf.FloorToInt(stride / Mathf.PI + 0.5f);
+            float turning = TurnPace(current == GolemAction.Walk || current == GolemAction.Idle, 2.75f, dt);
+            stride += (speed + turning) / Mathf.Max(1f, strideLength) * Mathf.PI * dt;
+            int after = Mathf.FloorToInt(stride / Mathf.PI + 0.5f);
+            if (Mathf.Max(gait, turnStep) > 0.2f && before != after) Footstep((after & 1) == 0 ? footRight : footLeft);
             if (stride > Mathf.PI * 64f) stride -= Mathf.PI * 64f;
+            StepFeet(stride, out float stepLeft, out float stepRight);
             float s = Mathf.Sin(stride) * gait;
             float c = Mathf.Abs(Mathf.Cos(stride)) * gait;
             float hum = Mathf.Sin(clock * 0.9f);
@@ -490,16 +501,15 @@ namespace Ilhado
             Vector3 look = LookAngles();
             var pose = new Stance
             {
-                hips = new Vector3(0f, s * 6f, -s * 3f),
+                hips = new Vector3(0f, s * 6f, -s),
                 torso = new Vector3(4f + hum + gait * 3f, -s * 5f, s * 4f),
                 head = new Vector3(look.x, look.y, 0f),
                 armLeft = new Vector3(s * 14f - 4f, 0f, -6f - c * 2f),
                 armRight = new Vector3(-s * 14f - 4f, 0f, 6f + c * 2f),
                 forearmLeft = new Vector3(-14f, 0f, 0f),
                 forearmRight = new Vector3(-14f, 0f, 0f),
-                legLeft = new Vector3(-s * 20f, 0f, 0f),
-                legRight = new Vector3(s * 20f, 0f, 0f),
-                lift = c * 0.35f,
+                legLeft = new Vector3(-stepLeft * 24f * gait, 0f, 0f),
+                legRight = new Vector3(-stepRight * 24f * gait, 0f, 0f),
                 sharpness = 6f
             };
             switch (current)
@@ -513,13 +523,14 @@ namespace Ilhado
                     pose.lift = 0.4f;
                     break;
                 case GolemAction.Pillar:
-                    pose.torso = new Vector3(32f, -18f, 0f);
-                    pose.head = new Vector3(10f, 10f, 0f);
-                    pose.armRight = new Vector3(-62f, 0f, 4f);
+                    pose.hips = new Vector3(12f, -8f, 0f);
+                    pose.torso = new Vector3(40f, -10f, 0f);
+                    pose.head = new Vector3(4f, 10f, 0f);
+                    pose.armRight = new Vector3(-55f, 0f, 4f);
                     pose.forearmRight = new Vector3(-6f, 0f, 0f);
                     pose.armLeft = new Vector3(10f, 0f, -24f);
-                    pose.legLeft = new Vector3(-16f, 0f, 0f);
-                    pose.legRight = new Vector3(12f, 0f, 0f);
+                    pose.legLeft = new Vector3(-22f, 0f, 0f);
+                    pose.legRight = new Vector3(-4f, 0f, 0f);
                     pose.lift = -1.6f;
                     pose.sharpness = 20f;
                     break;
@@ -626,11 +637,17 @@ namespace Ilhado
             TundraBossKit.Pose(armRight, pose.armRight, blend);
             TundraBossKit.Pose(forearmLeft, pose.forearmLeft, blend);
             TundraBossKit.Pose(forearmRight, pose.forearmRight, blend);
-            TundraBossKit.Pose(legLeft, pose.legLeft, blend);
-            TundraBossKit.Pose(legRight, pose.legRight, blend);
+            float legBlend = Mathf.Lerp(blend, 1f, gait);
+            TundraBossKit.Pose(legLeft, pose.legLeft, legBlend);
+            TundraBossKit.Pose(legRight, pose.legRight, legBlend);
             if (visual == null) return;
-            visual.localPosition = Vector3.Lerp(visual.localPosition, new Vector3(0f, pose.lift, 0f), blend);
             visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.identity, blend);
+            if (!isAlive)
+            {
+                visual.localPosition = Vector3.Lerp(visual.localPosition, new Vector3(0f, pose.lift, 0f), blend);
+                return;
+            }
+            PlantFeet(legLeft, legRight, footLeft, footRight, ankleHeight, footPush * Mathf.Max(gait, turnStep) * legRaise);
         }
 
         Vector3 LookAngles()

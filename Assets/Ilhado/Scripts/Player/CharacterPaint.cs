@@ -84,6 +84,7 @@ namespace Ilhado
             colors[CharacterLook.skinShade] = CharacterLook.Shade(skin, 0.84f);
             colors[CharacterLook.skinDeep] = CharacterLook.Shade(skin, 0.62f);
             colors[CharacterLook.skinLight] = CharacterLook.Tint(skin, 0.28f);
+            colors[CharacterLook.nail] = Color.Lerp(skin, new Color(1f, 0.84f, 0.8f), 0.3f);
             colors[CharacterLook.lip] = CharacterLook.Shade(skin, 0.78f);
             colors[CharacterLook.noseSkin] = NoseColor(profile, skin);
             colors[CharacterLook.iris] = profile.eyes;

@@ -85,3 +85,23 @@ MonoBehaviour:
   layerPitch: 1
   layerVolume: 0
   tracerColor: {r: 1, g: 0.95, b: 0.75, a: 1}
+  action: 0
+  ignoresMods: 0
+  spinTime: 0
+  scopeLens: {x: 0, y: 0.119, z: 0.25}
+  scopeZoom: 4
+  reloadStyle: 4
+  parts:
+  - kind: 8
+    mesh: {fileID: 4300000, guid: c8f6fbdb8cbf50c4783162ba38d90709, type: 2}
+    pivot: {x: 0, y: 0.054, z: 0.058000002}
+    grip: {x: 0.046000004, y: 0.029000001, z: 0.034}
+    travel: {x: 0.034, y: 0.016, z: -0.006}
+    turn: 0
+    loose: 1
+  worldMesh: {fileID: 0}
+  supportPoint: {x: 0, y: 0, z: 0}
+  supportUp: {x: 0, y: 0, z: 0}
+  carryPoint: {x: 0, y: 0, z: 0}
+  coneAngle: 0
+  burnDps: 0

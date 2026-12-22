@@ -448,6 +448,7 @@ namespace Ilhado
 
         public ItemDatabase db => databaseValue != null ? databaseValue : Game.items;
         public string lastError { get; private set; }
+        public ItemStack lastFused { get; private set; }
 
         public int version
         {
@@ -640,6 +641,7 @@ namespace Ilhado
         public bool Move(ItemLocation from, ItemLocation to, int amount, Grid fromContainer, Grid toContainer, bool fromGround = false)
         {
             lastError = null;
+            lastFused = ItemStack.empty;
             spilled.Clear();
             Grid fromGrid = from.kind == LocationKind.Container ? fromContainer : null;
             Grid toGrid = to.kind == LocationKind.Container ? toContainer : null;
@@ -1042,7 +1044,7 @@ namespace Ilhado
         public static bool IsHoldable(ItemDefinition definition)
         {
             if (definition == null) return false;
-            if (definition.weapon != null) return true;
+            if (definition.weapon != null || Vehicle.IsService(definition)) return true;
             switch (definition.category)
             {
                 case ItemCategory.Weapon:
@@ -1080,6 +1082,7 @@ namespace Ilhado
         public static bool IsQuickItem(ItemDefinition definition)
         {
             if (definition == null) return false;
+            if (Vehicle.IsService(definition)) return true;
             switch (definition.category)
             {
                 case ItemCategory.Explosive:
@@ -1153,7 +1156,7 @@ namespace Ilhado
             lifted.Clear();
             if (from.kind == LocationKind.Equipment) LiftContents(from.slot);
             if (!TakeAt(from, fromGrid, amount, out ItemStack moving, out Origin origin)) return false;
-            if (from.kind == LocationKind.Container && to.kind == LocationKind.Page && !to.isAuto)
+            if (from.kind == LocationKind.Container && to.kind == LocationKind.Page && !to.isAuto && !FusesAt(to, toGrid, moving))
             {
                 var item = Definition(moving.item);
                 if ((item.isClothing || item.category == ItemCategory.Mod) && TryAutoSlot(item, out EquipSlot slot))
@@ -1236,6 +1239,14 @@ namespace Ilhado
                 if (slot >= equipmentCount) return Fail("Espaço inválido.");
                 ItemDefinition definition = Definition(stack.item);
                 if (!CanEquip(definition, (EquipSlot)slot)) return Fail(definition != null ? definition.displayName + " não vai em " + SlotName((EquipSlot)slot) + "." : "Isso não vai aí.");
+                if (ItemLevels.CanFuse(definition, equipment[slot], stack))
+                {
+                    equipment[slot] = lastFused = ItemLevels.Fused(equipment[slot]);
+                    leftover = stack.amount - 1;
+                    TouchStructure();
+                    RefreshDerived();
+                    return true;
+                }
                 if (!equipment[slot].isEmpty)
                 {
                     if (!allowSwap) return Fail("Esse espaço já está ocupado.");
@@ -1254,6 +1265,16 @@ namespace Ilhado
             if (index >= 0)
             {
                 ItemStack existing = grid.items[index].stack;
+                ItemDefinition kind = Definition(stack.item);
+                if (ItemLevels.CanFuse(kind, existing, stack))
+                {
+                    lastFused = ItemLevels.Fused(existing);
+                    grid.SetData(location.x, location.y, lastFused.data);
+                    TouchStructure();
+                    leftover = stack.amount - 1;
+                    return true;
+                }
+                if (ItemLevels.SameMod(kind, existing, stack)) return Fail(ItemLevels.Refusal(kind, existing, stack));
                 if (existing.item != stack.item || existing.data != stack.data || grid.MaxStack(stack.item) <= 1) return Fail("Esse espaço já está ocupado.");
                 int added = grid.AddToIndex(index, stack.amount);
                 if (added <= 0) return Fail("Essa pilha já está cheia.");
@@ -1264,6 +1285,12 @@ namespace Ilhado
             if (!grid.Place(location.x, location.y, location.isRotated, stack.WithAmount(amount))) return Fail("Não cabe aí.");
             leftover = stack.amount - amount;
             return true;
+        }
+
+        bool FusesAt(ItemLocation location, Grid containerGrid, ItemStack stack)
+        {
+            Grid grid = GridFor(location, containerGrid);
+            return grid != null && grid.TryGetAt(location.x, location.y, out GridItem item) && ItemLevels.CanFuse(Definition(stack.item), item.stack, stack);
         }
 
         bool PutBack(Origin origin, Grid containerGrid, ItemStack stack)

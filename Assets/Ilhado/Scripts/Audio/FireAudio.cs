@@ -11,7 +11,10 @@ namespace Ilhado
 
         public static AudioClip Crackle()
         {
-            if (crackle == null) crackle = Loop("SfxFogueira", 7781, 17, 0.22f, 700f, 0.06f, 0.6f);
+            if (crackle != null) return crackle;
+            AudioClip[] recorded = SfxPlayer.instance != null ? SfxPlayer.instance.ClipsOf(SfxId.FireCrackle) : null;
+            if (recorded != null && recorded.Length > 0) return recorded[0];
+            crackle = Loop("SfxFogueira", 7781, 17, 0.22f, 700f, 0.06f, 0.6f);
             return crackle;
         }
 

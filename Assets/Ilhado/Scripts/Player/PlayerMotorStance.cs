@@ -250,7 +250,7 @@ namespace Ilhado
 
         void UpdateProxy(bool prone, bool sliding, Quaternion turn)
         {
-            if (bodyProxy == null) return;
+            if (bodyProxy == null || SeatProxy()) return;
             bool wanted = body != null && body.enabled;
             if (bodyProxy.enabled != wanted)
             {
@@ -296,6 +296,7 @@ namespace Ilhado
         public bool IsHeadPoint(Vector3 point)
         {
             Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * (point - transform.position);
+            if (isSeated) return (point - HeadCenter()).sqrMagnitude <= 0.34f * 0.34f;
             if (isDiving) return (point - HeadCenter()).sqrMagnitude <= 0.32f * 0.32f;
             if (isProne) return local.z >= 0.06f && (point - ProneHead()).sqrMagnitude <= 0.36f * 0.36f;
             if (isSliding) return local.y >= 0.66f;

@@ -30,7 +30,7 @@ namespace Ilhado
             UiKit.Stretch((RectTransform)scroll.transform, 10f, 8f, InventoryUi.headerHeight + 10f, 10f);
             grid = GridView.Create(content, "Grade", owner, data, InventoryArea.Ground, InventoryPage.Hands);
             grid.rectTransform.anchoredPosition = new Vector2(8f, -8f);
-            emptyLabel = UiKit.Label(scroll.viewport, "Vazio", "Nada no chão aqui perto.\nArraste um item para cá para largar.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
+            emptyLabel = UiKit.Label(scroll.viewport, "Vazio", "Nada no chão aqui perto.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Stretch(emptyLabel.rectTransform, 40f, 40f, 0f, 0f);
         }
 
@@ -45,7 +45,7 @@ namespace Ilhado
             grid.Render();
             content.sizeDelta = new Vector2(0f, grid.size.y + 16f);
             int count = grid.data.itemCount;
-            InventoryUi.SetText(info, count == 0 ? "no chão, até 3 m" : count == 1 ? "1 item no chão" : count + " itens no chão");
+            InventoryUi.SetText(info, count == 0 ? "" : count == 1 ? "1 item" : count + " itens");
             bool empty = count == 0;
             if (emptyLabel.enabled != empty) emptyLabel.enabled = empty;
         }

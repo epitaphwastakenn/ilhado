@@ -264,10 +264,10 @@ namespace Ilhado
             return true;
         }
 
-        public bool ServerIgniteNode(ResourceNode node)
+        public bool ServerIgniteNode(ResourceNode node, bool wild = false)
         {
             if (!IsServer || !ready || node == null || !nodes.TryGet(node.nodeId, out BurnPlant plant)) return false;
-            return TryTree(plant, 0, new Outbreak { attacker = DamageInfo.noClient, origin = plant.position, started = clock }, clock);
+            return TryTree(plant, 0, new Outbreak { attacker = DamageInfo.noClient, origin = plant.position, started = clock, wild = wild }, clock);
         }
 
         public static float BurnSeconds(ResourceNode node) => node.kind == ResourceKind.Berry ? 7f : Mathf.Clamp(13f + node.maxHealth * 0.05f, 14f, 28f);
@@ -310,7 +310,7 @@ namespace Ilhado
             if (burn.kind == BurnKind.Grass && state.generation < maxGeneration)
             {
                 Vector3 direction = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
-                if (Random.value < groundChance * fade * Lean(direction, wind))
+                if (Random.value < groundChance * fade * Weather.fireSpreadScale * Lean(direction, wind))
                 {
                     Vector3 next = origin + direction * (burn.radius * Random.Range(0.95f, 1.5f)) + wind * 0.15f;
                     TryGround(next, Random.Range(1.25f, 2.1f), state.generation + 1, state.outbreak, now, false);
@@ -322,7 +322,7 @@ namespace Ilhado
                 BurnPlant plant = nearPlants[k];
                 float gap = Flat(plant.position - origin) - burn.radius - Mathf.Min(1.4f, plant.crown * 0.35f);
                 if (gap > 0.6f) continue;
-                if (Random.value < treeChance * fade * plant.appetite) TryTree(plant, state.generation + 1, state.outbreak, now);
+                if (Random.value < treeChance * fade * Weather.fireSpreadScale * plant.appetite) TryTree(plant, state.generation + 1, state.outbreak, now);
             }
             var at = new Vector3(burn.x, Game.terrain.SurfaceHeight(burn.x, burn.z), burn.z);
             if (!state.outbreak.wild) IgnitePieces(at, burn.radius, state.outbreak.attacker, 0.22f);
@@ -341,7 +341,7 @@ namespace Ilhado
             if (state.generation < maxGeneration)
             {
                 SpreadCrown(state, wind, now, fade);
-                if (Random.value < 0.16f * fade)
+                if (Random.value < 0.16f * fade * Weather.fireSpreadScale)
                 {
                     Vector3 landing = plant.position + wind.normalized * Random.Range(3f, 4f + plant.height * 0.6f);
                     landing += Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * Random.Range(0f, 2.5f);
@@ -364,7 +364,7 @@ namespace Ilhado
                 if (gap > 3.2f) continue;
                 float near = 1f - Mathf.Clamp01(gap / 3.2f);
                 offset.y = 0f;
-                float chance = treeChance * 0.62f * fade * (0.25f + 0.75f * near) * other.appetite * Lean(offset.normalized, wind);
+                float chance = treeChance * 0.62f * fade * Weather.fireSpreadScale * (0.25f + 0.75f * near) * other.appetite * Lean(offset.normalized, wind);
                 if (Random.value < chance) TryTree(other, state.generation + 1, state.outbreak, now);
             }
         }
@@ -412,6 +412,15 @@ namespace Ilhado
             if (!low || system.grounds.Count >= system.maxGrounds) return;
             system.Forget(position, radius * 0.5f);
             system.AddGround(position, Mathf.Clamp(radius * 0.8f, 0.8f, 5f), BurnKind.Scorch, system.clock, new GroundState { outbreak = new Outbreak { attacker = DamageInfo.noClient, origin = position, started = system.clock }, generation = system.maxGeneration, nextSpread = float.MaxValue });
+        }
+
+        public static void ServerChar(Vector3 position, float radius)
+        {
+            FireSystem system = instance;
+            if (system == null || !system.IsSpawned || !system.IsServer || !system.ready || system.grounds.Count >= system.maxGrounds) return;
+            if (Game.terrain.FuelAt(position.x, position.z) == FuelKind.None) return;
+            system.Forget(position, radius);
+            system.AddGround(position, Mathf.Clamp(radius, 0.8f, 12f), BurnKind.Scorch, system.clock, new GroundState { outbreak = new Outbreak { attacker = DamageInfo.noClient, origin = position, started = system.clock }, generation = system.maxGeneration, nextSpread = float.MaxValue });
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

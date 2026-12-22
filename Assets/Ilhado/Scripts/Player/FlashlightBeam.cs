@@ -1,12 +1,17 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Ilhado
 {
     [DefaultExecutionOrder(60)]
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public class FlashlightBeam : MonoBehaviour
     {
+        const int shadowedRemotes = 3;
         const float sideAngle = 9f;
         const float remoteInterval = 0.12f;
         const float setback = 0.35f;
@@ -23,25 +28,34 @@ namespace Ilhado
         public float shadowDistance = 45f;
         public float sharpness = 9f;
 
+        static readonly List<FlashlightBeam> remotes = new List<FlashlightBeam>();
+
         float current;
         float goal;
         float timer;
+        float viewerDistance;
         bool wasLit;
         bool dimmed;
         Vector3 home;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => remotes.Clear();
+
         void Awake()
         {
             home = transform.localPosition;
+            if (viewModelCamera == null && beam != null) beam.GetUniversalAdditionalLightData().additionalLightsShadowResolutionTier = UniversalAdditionalLightData.AdditionalLightsShadowResolutionTierMedium;
         }
 
         void OnEnable()
         {
             if (viewModelCamera != null) RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+            else remotes.Add(this);
         }
 
         void OnDisable()
         {
+            remotes.Remove(this);
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
             Dim(false);
         }
@@ -89,8 +103,14 @@ namespace Ilhado
         void UpdateShadows()
         {
             PlayerAgent viewer = Game.localPlayer;
-            bool near = viewer == null || (viewer.transform.position - transform.position).sqrMagnitude < shadowDistance * shadowDistance;
-            LightShadows wanted = near ? LightShadows.Hard : LightShadows.None;
+            viewerDistance = viewer == null ? 0f : Vector3.Distance(viewer.transform.position, transform.position);
+            int closer = 0;
+            for (int i = 0; i < remotes.Count; i++)
+            {
+                FlashlightBeam other = remotes[i];
+                if (other != this && other.wasLit && other.viewerDistance < viewerDistance) closer++;
+            }
+            LightShadows wanted = viewerDistance < shadowDistance && closer < shadowedRemotes ? LightShadows.Hard : LightShadows.None;
             if (beam.shadows != wanted) beam.shadows = wanted;
         }
 

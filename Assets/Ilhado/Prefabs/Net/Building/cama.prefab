@@ -222,7 +222,7 @@ MonoBehaviour:
   pieceId: cama
   kind: 7
   tier: 0
-  maxHealth: 200
+  maxHealth: 300
   boundsCenter: {x: 0, y: 0.43, z: 0}
   boundsSize: {x: 1, y: 0.86, z: 2.1}
   visual: {fileID: 7400085141574496154}
@@ -282,6 +282,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

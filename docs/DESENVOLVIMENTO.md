@@ -6,7 +6,9 @@
 2. Abra com o **Unity 6000.7.1f1** (Unity 6.7 LTS). A primeira abertura importa tudo e demora alguns minutos.
 3. Menu **Ilhado → Abrir Cena do Jogo** e aperte **Play**.
 
-Para gerar um executável, use **Ilhado → Build Windows (Distribuição)**. A versão 0.4.0 fica em `Builds/Ilhado-0.4.0/Ilhado.exe`. O menu **Build Windows (Dev)** grava em `Builds/Expansao/`. O ZIP distribuível é `Builds/Ilhado-0.4.0-Windows.zip`. Extraia tudo antes de executar. Para regenerar os modelos e efeitos antes de compilar, use `Ilhado.EditorTools.BuildTools.RebuildDistribution` no modo batch do Unity.
+Para gerar um executável, use **Ilhado → Build Windows (Distribuição)**: ele sai em `Builds/Ilhado-<versão>/Ilhado.exe`. **Ilhado → Empacotar release** monta o ZIP e o `version.json` em `Builds/Release/`. O menu **Build Windows (Dev)** grava em `Builds/Expansao/`. Para regenerar os modelos e efeitos antes de compilar, use `Ilhado.EditorTools.BuildTools.RebuildDistribution` no modo batch do Unity.
+
+As novidades que o jogo mostra ao se atualizar saem do `NOTAS.txt`. A tela só mostra 12 linhas por versão, com uns 85 caracteres cada, então ponha o mais importante primeiro. A lista completa fica em [MUDANCAS.md](MUDANCAS.md).
 
 ## Como o projeto é montado
 
@@ -18,15 +20,31 @@ Rodar de novo **sobrescreve** os assets gerados (pastas Art, Meshes, Prefabs, Da
 | `SetupBuilder`, `ArtBuilder` | Configurações do projeto, paleta e materiais |
 | `ItemBuilder`, `WeaponBuilder`, `BuildingBuilder`, `BossBuilder` | Itens, armas, mods, peças de construção, chefes e relíquias |
 | `ItemDatabaseBuilder`, `IconBuilder`, `LootBuilder`, `CraftingBuilder` | Banco de itens, ícones, tabelas de saque e receitas |
-| `WorldBuilder` | Os 3 mapas, props e pontos de interesse |
+| `WorldBuilder`, `CaveBuilder`, `DeadzoneBuilder`, `AltarBuilder` | Os 3 mapas, props, cavernas, Zonas Mortas e altares |
+| `VehicleBuilder`, `VehicleHeliBuilder`, `LampBuilder` | Veículos, helicóptero e luzes de base |
 | `PlayerBuilder`, `EnemyBuilder` | Jogador, personagem, inimigos, comerciante e lojas |
+| `WeatherBuilder`, `SceneryBuilder`, `WaterBuilder`, `FireBuilder` | Clima, céu e grama, água, fogo e explosões |
 | `RenderBuilder`, `NetworkBuilder`, `SceneBuilder` | Tela pixelada, prefabs de rede e a cena |
+
+## Modelos feitos no Blender
+
+Chefes, bichos, veículos, armas pesadas, lampiões, comidas e os cenários da Zona Morta são esculpidos por scripts em `Modelagem/`. Cada script monta a peça, pinta com as cores da paleta do jogo e exporta para `Assets/Ilhado/Modelos/<pasta>/<nome>.bytes`:
+
+`blender -b --factory-startup --python-use-system-env --python Modelagem/VEIC_jipe.py`, com `PYTHONPATH` apontando para `Modelagem/`.
+
+`Modelagem/ilhado_blender.py` é a ponte: `swatch("Cor")` devolve o material de uma cor da `Palette`, `export("pasta/nome")` grava o arquivo e `preview("foto.png")` tira quatro fotos para conferir. No Unity, `BlenderModel.Load("pasta/nome")` entrega as malhas para o gerador. Mudou um modelo? Rode o script e depois **Ilhado → Montar Projeto**.
+
+Os sons refeitos saem de `Modelagem/AUDIO_sons.py`, e as origens e licenças estão em `AUDIO.txt`.
+
+## Mundos antigos
+
+Um mundo salvo guarda só a semente e o que mudou nele, então o mesmo código precisa gerar sempre o mesmo terreno. Toda mudança de mapa fica atrás de `worldGeneration`: mundos criados antes da 0.6.0 usam a geração 1, os novos usam a 2. Nos testes, `-generation 1` ou `-generation 2` escolhe qual.
 
 ## Testes automáticos
 
-**Ilhado → Verificar expansão** verifica a troca de controles, o saque, o alinhamento das miras abertas e três sementes por mapa. Para testar com janela oculta e GPU, acrescente `-offscreenShots` ao AutoPilot. Use `-shots <diretório>` para separar os resultados e a mesma porta nos dois processos. O host de teste deve usar `-loopback`. Para conferir os chefes, use `-map 0 -gallery 3`, `-map 1 -gallery 3` ou `-map 2 -gallery 4`.
+**Ilhado → Verificar expansão** verifica a troca de controles, o saque, o alinhamento das miras abertas e três sementes por mapa. Para testar com janela oculta e GPU, acrescente `-offscreenShots` ao AutoPilot. Use `-shots <diretório>` para separar os resultados e a mesma porta nos dois processos. O host de teste deve usar `-loopback`. Para conferir os chefes, use `-map 0 -chefoes`, `-map 1 -chefoes` ou `-map 2 -chefoes`.
 
-`Ilhado.exe -autopilot host -loopback` joga sozinho uns 2 minutos e salva prints e um relatório (`autopilot.txt`) em `%USERPROFILE%\AppData\LocalLow\Ilhado\Ilhado\AutoPilot`.
+`Ilhado.exe -autopilot host -loopback` joga sozinho uns 2 minutos e salva prints e um relatório (`autopilot.txt`) em `%USERPROFILE%\AppData\LocalLow\Ilhado\Ilhado\AutoPilot`. Os mundos de teste ficam separados dos seus. Cada parte do jogo tem os próprios modos, registrados com `AutoPilot.RegisterMode` em `Assets/Ilhado/Scripts/Game/AutoPilot*.cs`.
 Para repetir o teste da faca, execute `Ilhado.exe -autopilot host -loopback -port 17808 -meleeTest -offscreenShots -duration 17`. O relatório mostra os passos e o dano em sete posições, incluindo distância excessiva, parede na frente e obstáculo ao lado.
 
 Para verificar a confirmação em rede, aumente a duração do host para 35 segundos. Abra outra instância com `-autopilot client -loopback -address 127.0.0.1 -port 17808 -meleeTest -offscreenShots -duration 14` enquanto o host carrega. Compare o dano remoto no relatório do host com o dano e a contagem de impactos em `autopilot_cliente.txt`. Deve haver uma confirmação e um som de impacto por golpe que acertar o inimigo.

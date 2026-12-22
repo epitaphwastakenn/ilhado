@@ -21,6 +21,7 @@ namespace Ilhado
         public float dayLength;
         public float nightLength;
         public int bossIntervalDays;
+        public int worldGeneration;
 
         public static WorldConfig Default()
         {
@@ -38,6 +39,7 @@ namespace Ilhado
             copy.dayLength = dayLength > 0f ? Mathf.Clamp(dayLength, 30f, 7200f) : defaultDayLength;
             copy.nightLength = nightLength > 0f ? Mathf.Clamp(nightLength, 30f, 7200f) : defaultNightLength;
             copy.bossIntervalDays = bossIntervalDays > 0 ? Mathf.Clamp(bossIntervalDays, 1, 99) : defaultBossIntervalDays;
+            copy.worldGeneration = worldGeneration > 0 ? Mathf.Min(worldGeneration, SaveMigration.currentGeneration) : SaveMigration.currentGeneration;
             return copy;
         }
 

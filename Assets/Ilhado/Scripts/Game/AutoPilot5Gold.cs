@@ -26,7 +26,11 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-gold") >= 0) PoiBuild.recordAll = true;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-gold") >= 0)
+            {
+                PoiBuild.recordAll = true;
+                Deadzone.guestsAllowed = false;
+            }
             AutoPilot.RegisterMode("gold", Run);
         }
 
@@ -55,7 +59,7 @@ namespace Ilhado
             bool loaded = Game.terrain.map == Game.data.Map(run.x) && Game.terrain.seed == run.y;
             if (!loaded && pilot.Once("goldGenerate" + index))
             {
-                Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y);
+                Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y, pilot.worldGeneration);
                 next = t + 1.5f;
                 return;
             }

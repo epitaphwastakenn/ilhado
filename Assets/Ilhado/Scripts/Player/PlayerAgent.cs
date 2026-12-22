@@ -1,15 +1,11 @@
-using System.Text;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Ilhado
 {
-    public class PlayerAgent : NetworkBehaviour
+    public partial class PlayerAgent : NetworkBehaviour
     {
-        const int nameCapacity = 29;
-        const int nameMaxLength = 20;
-
         public float aimPitchThreshold = 0.5f;
         public float respawnMinimumDelay = 2f;
         public float profileFallbackDelay = 12f;
@@ -30,6 +26,7 @@ namespace Ilhado
         public PlayerAvatar avatar { get; private set; }
         public CharacterModel model { get; private set; }
         public PlayerCameraRig cameraRig { get; private set; }
+        public PlayerSeat seat { get; private set; }
 
         public bool isLocal => IsSpawned && IsOwner;
         public bool isAlive => vitals == null || vitals.isAlive;
@@ -86,6 +83,7 @@ namespace Ilhado
             avatar = GetComponent<PlayerAvatar>();
             model = GetComponentInChildren<CharacterModel>(true);
             cameraRig = GetComponentInChildren<PlayerCameraRig>(true);
+            seat = GetComponent<PlayerSeat>();
         }
 
         public override void OnNetworkSpawn()
@@ -135,13 +133,14 @@ namespace Ilhado
             if (!IsSpawned) return;
             if (lookWaiting && Time.time - lastProfileUpdate >= profileGap) ApplyLook(waitingLook);
             if (!IsOwner) return;
-            if (!profileSubmitted && (PlayerMotor.SessionWorldReady() || Time.time - spawnTime > profileFallbackDelay)) SubmitProfile();
+            ShareHand();
+            if (!profileSubmitted && Game.world != null && Game.world.worldKey.Value.Length > 0 && (PlayerMotor.SessionWorldReady() || Time.time - spawnTime > profileFallbackDelay)) SubmitProfile();
             if (motor != null)
             {
                 float pitch = motor.pitch;
                 if (Mathf.Abs(aimPitch.Value - pitch) >= aimPitchThreshold) aimPitch.Value = pitch;
             }
-            if (GameInput.flashlightPressed && isAlive)
+            if (isAlive && (seat == null || !seat.isDriver) && GameInput.flashlightPressed)
             {
                 flashlight.Value = !flashlight.Value;
                 Sfx.Play(SfxId.UiMove, 0.6f, flashlight.Value ? 1.3f : 0.9f);
@@ -150,11 +149,11 @@ namespace Ilhado
 
         public void SubmitProfile()
         {
-            if (!IsSpawned || !IsOwner) return;
+            if (!IsSpawned || !IsOwner || Game.world == null) return;
             profileSubmitted = true;
             var requested = new FixedString32Bytes();
             requested.CopyFromTruncated(GameSettings.playerName);
-            SubmitProfileRpc(requested, GameSettings.profile);
+            SubmitProfileRpc(requested, GameSettings.profile, NetText.ToFixed64(PlayerIdentity.TokenFor(Game.world.worldKey.Value.ToString())));
         }
 
         public Ray AimRay()
@@ -168,6 +167,7 @@ namespace Ilhado
         {
             if (!IsServer || !IsSpawned) return;
             if (float.IsNaN(position.x) || float.IsNaN(position.y) || float.IsNaN(position.z) || float.IsNaN(yaw)) return;
+            if (seat != null && seat.ServerLeaveTo(position, yaw)) return;
             TeleportRpc(position, yaw);
         }
 
@@ -196,7 +196,7 @@ namespace Ilhado
         }
 
         [Rpc(SendTo.Server)]
-        void SubmitProfileRpc(FixedString32Bytes requestedName, CharacterProfile requestedLook, RpcParams rpcParams = default)
+        void SubmitProfileRpc(FixedString32Bytes requestedName, CharacterProfile requestedLook, FixedString64Bytes token, RpcParams rpcParams = default)
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId) return;
             if (Time.time - lastProfileUpdate < profileGap)
@@ -208,11 +208,18 @@ namespace Ilhado
             ApplyLook(requestedLook);
             if (serverIdentified) return;
             serverIdentified = true;
-            var unique = new FixedString32Bytes();
-            unique.CopyFromTruncated(UniqueName(CleanName(requestedName.ToString())));
-            playerName.Value = unique;
-            if (Game.session != null) Game.session.OnPlayerIdentified(this);
-            else ServerTeleport(FallbackSpawn(false), 0f);
+            if (Game.session != null)
+            {
+                Game.session.OnProfileSubmitted(this, requestedName.ToString(), PlayerIdentity.KeyOf(token.ToString()));
+                return;
+            }
+            ServerSetName(requestedName.ToString());
+            ServerTeleport(FallbackSpawn(false), 0f);
+        }
+
+        public void ServerSetName(string finalName)
+        {
+            if (IsServer) playerName.Value = NetText.ToFixed32(NetText.CleanPlayerName(finalName));
         }
 
         void ApplyLook(CharacterProfile look)
@@ -233,52 +240,6 @@ namespace Ilhado
             Vector3 position = transform.position;
             if (Game.terrain != null && Game.terrain.isGenerated) position.y = Game.terrain.GetHeight(position.x, position.z) + 0.3f;
             return position;
-        }
-
-        static string CleanName(string raw)
-        {
-            var builder = new StringBuilder(nameMaxLength);
-            if (raw != null)
-            {
-                for (int i = 0; i < raw.Length && builder.Length < nameMaxLength; i++)
-                {
-                    char c = raw[i];
-                    if (char.IsControl(c) || c == '<' || c == '>' || char.IsSurrogate(c)) continue;
-                    builder.Append(c);
-                }
-            }
-            string cleaned = builder.ToString().Trim();
-            return cleaned.Length > 0 ? cleaned : "Sobrevivente";
-        }
-
-        string UniqueName(string baseName)
-        {
-            string candidate = Fit(baseName, "");
-            for (int number = 2; number < 100 && NameTaken(candidate); number++)
-            {
-                string suffix = " (" + number + ")";
-                candidate = Fit(baseName, suffix) + suffix;
-            }
-            return candidate;
-        }
-
-        static string Fit(string text, string suffix)
-        {
-            int budget = nameCapacity - Encoding.UTF8.GetByteCount(suffix);
-            string result = text;
-            while (result.Length > 0 && Encoding.UTF8.GetByteCount(result) > budget) result = result.Substring(0, result.Length - 1);
-            return result.TrimEnd();
-        }
-
-        bool NameTaken(string candidate)
-        {
-            for (int i = 0; i < Game.players.Count; i++)
-            {
-                PlayerAgent other = Game.players[i];
-                if (other == null || other == this || !other.isIdentified) continue;
-                if (string.Equals(other.displayName, candidate, System.StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            return false;
         }
     }
 }

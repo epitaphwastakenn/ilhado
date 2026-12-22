@@ -406,7 +406,7 @@ MonoBehaviour:
   pieceId: armario_madeira
   kind: 7
   tier: 0
-  maxHealth: 200
+  maxHealth: 300
   boundsCenter: {x: 0, y: 1, z: 0}
   boundsSize: {x: 1.3, y: 2, z: 0.66}
   visual: {fileID: 5684572405392326926}
@@ -469,6 +469,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

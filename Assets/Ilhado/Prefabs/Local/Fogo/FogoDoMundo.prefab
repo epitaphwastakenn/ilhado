@@ -403,7 +403,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -2405,6 +2405,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6462826350194486898}
   - component: {fileID: 7062677349469480879}
+  - component: {fileID: 1330029822431673466}
   m_Layer: 0
   m_Name: Som2
   m_TagString: Untagged
@@ -2524,6 +2525,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1330029822431673466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2803071808834941070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1201792845e42aa9ef167ac5e4564a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SoundMuffle
+  carries: 0
 --- !u!1 &3588905761487854236
 GameObject:
   m_ObjectHideFlags: 0
@@ -2927,7 +2941,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -5358,7 +5372,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -7486,6 +7500,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7585308289954058586}
   - component: {fileID: 6680711435405841676}
+  - component: {fileID: 3856933751773240156}
   m_Layer: 0
   m_Name: Som0
   m_TagString: Untagged
@@ -7565,7 +7580,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.85
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -7605,6 +7620,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &3856933751773240156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4845069461410949373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1201792845e42aa9ef167ac5e4564a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SoundMuffle
+  carries: 0
 --- !u!1 &5301496621588405331
 GameObject:
   m_ObjectHideFlags: 0
@@ -7696,6 +7724,7 @@ GameObject:
   m_Component:
   - component: {fileID: 826914548501452592}
   - component: {fileID: 6863051354882530824}
+  - component: {fileID: 8689645073460422986}
   m_Layer: 0
   m_Name: Som1
   m_TagString: Untagged
@@ -7815,6 +7844,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &8689645073460422986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6350808861231530525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1201792845e42aa9ef167ac5e4564a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SoundMuffle
+  carries: 0
 --- !u!1 &6649445516072564110
 GameObject:
   m_ObjectHideFlags: 0
@@ -8315,7 +8357,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -10613,7 +10655,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -13008,7 +13050,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2

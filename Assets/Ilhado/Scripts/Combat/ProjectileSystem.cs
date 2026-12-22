@@ -36,6 +36,7 @@ namespace Ilhado
         public float burnDps;
         public byte plasma;
         public float girth;
+        public byte heavy;
         public int shot;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -70,6 +71,7 @@ namespace Ilhado
             serializer.SerializeValue(ref burnDps);
             serializer.SerializeValue(ref plasma);
             serializer.SerializeValue(ref girth);
+            serializer.SerializeValue(ref heavy);
         }
     }
 
@@ -262,7 +264,7 @@ namespace Ilhado
         readonly List<Projectile> visualProjectiles = new List<Projectile>(128);
         readonly List<Affliction> afflictions = new List<Affliction>(16);
         readonly RaycastHit[] hits = new RaycastHit[24];
-        readonly Collider[] nearby = new Collider[48];
+        readonly Collider[] nearby = new Collider[96];
         readonly Component[] chained = new Component[8];
         readonly HitRewind rewind = new HitRewind();
         float nextRicochetSound;
@@ -368,6 +370,12 @@ namespace Ilhado
             Projectile projectile = Create(spec, spec.origin, false);
             projectile.lead = strength >= 1f;
             ResolveInstant(ref projectile, false);
+            if (spec.heavy == railShot)
+            {
+                ShowRail(spec, renderOrigin, projectile.position);
+                if (!projectile.whizzed) CrackAlong(spec.origin, projectile.position);
+                return;
+            }
             CombatLibrary lib = Library();
             Tracer beam = lib != null && lib.tracer != null ? Pools.Spawn(lib.tracer, renderOrigin, Quaternion.identity) : null;
             if (beam != null) beam.Beam(renderOrigin, projectile.position, spec.tracerColor, Thickness(spec) * beamEmphasis, strength, beamLifetime);
@@ -563,9 +571,9 @@ namespace Ilhado
             projectile.renderOffset = renderOrigin - spec.origin;
             if (projectile.renderOffset.sqrMagnitude > 16f) projectile.renderOffset = Vector3.zero;
             projectile.lead = strength >= 1f;
-            if (spec.plasma > 0)
+            if (spec.plasma > 0 || spec.heavy == rocketShot)
             {
-                projectile.bolt = SpawnPlasma(spec, spec.origin + projectile.renderOffset);
+                projectile.bolt = spec.heavy == rocketShot ? SpawnRocket(spec, spec.origin + projectile.renderOffset) : SpawnPlasma(spec, spec.origin + projectile.renderOffset);
                 return projectile;
             }
             CombatLibrary lib = Library();
@@ -680,7 +688,7 @@ namespace Ilhado
             projectile.age += dt;
             if (projectile.age > maxLifetime)
             {
-                projectile.alive = false;
+                Expire(ref projectile, server);
                 return;
             }
             float limit = projectile.curved ? curveStepLength : maxStepLength;
@@ -734,7 +742,7 @@ namespace Ilhado
             if (!server && projectile.curved && projectile.tracer != null) projectile.tracer.Advance(RenderPosition(projectile));
             if (projectile.spec.boomerang > 0 && !projectile.returning && projectile.traveled >= projectile.turnDistance) projectile.returning = true;
             float limit = projectile.spec.boomerang > 0 ? projectile.turnDistance * 2.8f + 10f : projectile.spec.range;
-            if (projectile.traveled >= limit) projectile.alive = false;
+            if (projectile.traveled >= limit) Expire(ref projectile, server);
         }
 
         void Steer(ref Projectile projectile, float dt)
@@ -820,7 +828,7 @@ namespace Ilhado
                 RaycastHit hit = hits[i];
                 Collider collider = hit.collider;
                 if (collider == null) continue;
-                if (projectile.ignoreRoot != null && collider.transform.IsChildOf(projectile.ignoreRoot)) continue;
+                if (projectile.ignoreRoot != null && (collider.transform.IsChildOf(projectile.ignoreRoot) || Vehicle.Carries(collider, projectile.ignoreRoot))) continue;
                 bool inside = hit.distance <= 0f;
                 var contact = new Contact { collider = collider, point = inside ? projectile.position : hit.point, normal = inside ? -direction : hit.normal, direction = direction };
                 contact.damageable = collider.GetComponentInParent<IDamageable>();
@@ -828,7 +836,7 @@ namespace Ilhado
                 if (contact.target != null)
                 {
                     contact.kind = DamageSystem.Classify(contact.target, out contact.piece);
-                    if (contact.kind != DamageTargetKind.Structure)
+                    if (contact.kind != DamageTargetKind.Structure && contact.kind != DamageTargetKind.Vehicle)
                     {
                         if (contact.target == projectile.lastTarget || contact.target == projectile.earlierTarget || !contact.damageable.isAlive) continue;
                         projectile.traveled += hit.distance;
@@ -852,7 +860,7 @@ namespace Ilhado
             Component target = contact.target;
             Vector3 point = contact.point;
             Vector3 direction = contact.direction;
-            projectile.earlierTarget = projectile.spec.girth > 0f ? projectile.lastTarget : null;
+            projectile.earlierTarget = projectile.spec.girth > 0f || projectile.pierceLeft > 0 ? projectile.lastTarget : null;
             projectile.lastTarget = target;
             bool headshot = DamageSystem.IsHeadshot(target, point);
             float falloff = Falloff(projectile.spec.weaponItem, projectile.traveled);
@@ -876,13 +884,14 @@ namespace Ilhado
                 CombatLibrary lib = Library();
                 if (lib != null && projectile.spec.slowPercent > 0f) SpawnEffect(lib.impactGoo, point, -direction, 1f);
                 SpecialImpact(projectile.spec, point, -direction, projectile.lead);
+                if (projectile.spec.heavy == railShot) RailImpact(point, -direction, true);
             }
             if (projectile.spec.explosionRadius > 0f) Burst(projectile, point, server);
             if (projectile.spec.chain > 0 && !blocked) Chain(projectile.spec, target, point, amount, server);
             if (projectile.pierceLeft > 0)
             {
                 projectile.pierceLeft--;
-                projectile.damage *= pierceFalloff;
+                if (projectile.spec.heavy != railShot && projectile.spec.heavy != (byte)WeaponAction.Beam) projectile.damage *= pierceFalloff;
                 projectile.position = point + direction * 0.05f;
                 return;
             }
@@ -907,8 +916,9 @@ namespace Ilhado
             if (server && projectile.spec.burnDps > 0f && contact.damageable == null) IgniteFoliage(contact.collider, point, projectile.spec);
             if (!server)
             {
-                if (projectile.spec.plasma == 0) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
+                if (projectile.spec.plasma == 0 && projectile.spec.heavy != rocketShot) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
                 SpecialImpact(projectile.spec, point, normal, projectile.lead);
+                if (projectile.spec.heavy == railShot) RailImpact(point, normal, false);
             }
             if (projectile.bouncesLeft > 0)
             {
@@ -974,6 +984,11 @@ namespace Ilhado
         void Burst(Projectile projectile, Vector3 point, bool server)
         {
             float radius = projectile.spec.explosionRadius;
+            if (projectile.spec.heavy == rocketShot)
+            {
+                if (server) ServerDetonate(projectile.spec, point);
+                return;
+            }
             if (!server)
             {
                 PlayExplosion(point, radius, false);

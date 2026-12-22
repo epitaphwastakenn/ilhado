@@ -15,8 +15,8 @@ namespace Ilhado.EditorTools
                 Down(finish, blued, 6, (-25, 70, 164, 25), (21, 75, 161, 25), (36, 74, 155, 25));
                 Shell(polymer, 3, (73, -40, -30, 27), (155, -40, -30, 27));
                 Loft(blued, steel, 7, (-97, 35, 70, 24), (-77, 30, 74, 27), (end, 30, 74, 27));
-                Port(30, 40, 27.6f, 104, 23, steel);
-                Selector(-13, 15, 25);
+                Door(30, 40, 27.6f, 104, 23, V(-58, 25, 53), 82);
+                Selector(-56, 47, 27.4f);
                 Pin(-55, 32, 27, 5, ink);
                 Pin(142, 18, 26, 5, steel);
                 Block(polymer, 0, 64, -88, 69, 12, 13);
@@ -59,12 +59,12 @@ namespace Ilhado.EditorTools
             g.Shell(olive, 8, (-297, -46, 47, 26), (-260, -34, 51, 25));
             g.Grip(walnut, polymer);
             g.Guard(polymer, steel, 73);
-            g.Magazine(119, 181, 35, 19, 75, polymer, steel, 3, -8);
+            g.Clip(119, 181, 35, 19, 75, polymer, steel, 3, -8, 124, 64, -1, -24);
             g.Loft(blued, steel, 5, (-110, 5, 63, 27), (-77, -1, 65, 29), (183, 1, 65, 29), (222, 9, 62, 25));
             g.Turn(0, 62, 12, (-107, 0, polymer), (-107, 20, steel), (-91, 28, blued), (111, 28, blued), (127, 22, polymer), (127, 0, polymer));
             g.Block(steel, 0, 67, -108, 21, 11, 12);
             g.Port(7, 36, 29.6f, 129, 22, polymer);
-            g.Rod(steel, V(24, 53, 99), V(53, 53, 106), 7);
+            g.Slide(V(56, 53, 104), 74, p => p.Rod(steel, V(24, 53, 99), V(53, 53, 106), 7));
             g.Beam(steel, V(31, 44, -51), V(31, 18, 89), 5, 10);
             foreach (int z in new[] { -75, -51, 152, 172 }) g.Pin(z, 38, 31, 5, S.MetalLight);
             g.Shell(polymer, 6, (115, 40, 94, 20), (182, 38, 93, 20), (217, 38, 82, 21));
@@ -107,7 +107,7 @@ namespace Ilhado.EditorTools
             var g = new Gun(593, 49, 127);
             g.SlideStock(sand, -348);
             g.ArReceiver(sand, 176);
-            g.Magazine(118, 157, 33, 18, 26, blued, polymer, 3);
+            g.Clip(118, 157, 33, 18, 26, blued, polymer, 3, 0, 114, 66, -40);
             g.Rail(-75, 167, 76, 12);
             g.Shroud(sand, 170, 406, 7);
             g.Rail(179, 386, 78, 10);
@@ -133,10 +133,13 @@ namespace Ilhado.EditorTools
             g.Pin(-218, 43, 27, 7, polymer);
             g.ArReceiver(olive, 185);
             g.Band(blued, 46, -140, -82, 25);
-            g.Down(blued, steel, 5, (-8, 80, 157, 20), (105, 87, 164, 20));
-            g.Down(polymer, polymer, 4, (101, 84, 167, 21), (112, 85, 168, 21));
-            g.Inlay(polymer, 20.5f, (95, -44), (103, -44), (107, -95), (99, -95));
-            g.Inlay(polymer, 20.5f, (134, -44), (142, -44), (146, -95), (138, -95));
+            g.Box(V(0, 0, 119), V(0, -86, 123), V(0, -68, 4), V(0, -40.2f, 119), V(36, 0, 72), p =>
+            {
+                p.Down(blued, steel, 5, (-8, 80, 157, 20), (105, 87, 164, 20));
+                p.Down(polymer, polymer, 4, (101, 84, 167, 21), (112, 85, 168, 21));
+                p.Inlay(polymer, 20.5f, (95, -44), (103, -44), (107, -95), (99, -95));
+                p.Inlay(polymer, 20.5f, (134, -44), (142, -44), (146, -95), (138, -95));
+            }, p => p.Rounds(9, 82, 150, 8, 8));
             g.Shroud(olive, 181, 491, 6);
             g.Rail(165, 477, 78, 9);
             g.Block(blued, 0, 80, 45, 31, 14, 244);
@@ -159,10 +162,17 @@ namespace Ilhado.EditorTools
             g.Shell(olive, 6, (-288, -42, 51, 19), (-276, -43, 60, 21), (-258, -39, 55, 21));
             g.Pin(-103, 37, 32, 7, steel);
             g.Down(polymer, blued, 5, (-19, 74, 144, 24), (34, 77, 138, 23));
-            g.Magazine(108, 181, 24, 17, 0, polymer, blued, 2, 17);
+            g.Clip(108, 181, 24, 17, 0, polymer, blued, 2, 17, 130, 70, -34.2f);
             g.Port(-45, 40, 29.5f, 128, 22);
-            g.Selector(-10, 18, 30);
+            g.Selector(-58, 46, 29.4f);
             g.Rail(-28, 166, 76, 11);
+            g.Inlay(ink, 29.5f, (92, 60), (172, 60), (172, 67), (92, 67));
+            g.Slide(V(-56, 63, 158), 62, p =>
+            {
+                p.Shell(polymer, 3, (151, 57, 70, 5), (165, 57, 70, 5));
+                p.kit.Shift(V(-41, 0, 0) * .001f);
+                p.Block(steel, -32, 63.5f, 158, 14, 6, 10);
+            });
             g.Shell(polymer, 4, (144, -16, 46, 31), (209, -10, 53, 31), (227, 11, 52, 27));
             g.Shell(blued, 5, (187, 35, 83, 20), (223, 29, 86, 20));
             for (int i = 0; i < 3; i++) g.Block(blued, 0, 16, 157 + 20 * i, 64, 29, 9, -11);

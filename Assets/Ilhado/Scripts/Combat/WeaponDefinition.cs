@@ -115,8 +115,24 @@ namespace Ilhado
         public float layerVolume;
         public Color tracerColor = new Color(1f, 0.9f, 0.55f, 1f);
 
+        public WeaponAction action;
+        public bool ignoresMods;
+        public float spinTime;
+        public Vector3 scopeLens;
+        public float scopeZoom = 4f;
+        public ReloadStyle reloadStyle;
+        public WeaponPart[] parts = new WeaponPart[0];
+        public Mesh worldMesh;
+        public Vector3 supportPoint;
+        public Vector3 supportUp;
+        public Vector3 carryPoint;
+        public float coneAngle;
+        public float burnDps;
+
         public bool isGun => weaponClass != WeaponClass.Melee && weaponClass != WeaponClass.Tool && weaponClass != WeaponClass.Throwable;
         public bool isEnergy => weaponClass == WeaponClass.Cannon;
         public bool usesAmmo => isGun && !isEnergy;
+        public bool isHeavy => action != WeaponAction.Normal;
+        public bool isChannelled => action == WeaponAction.Beam || action == WeaponAction.Stream;
     }
 }

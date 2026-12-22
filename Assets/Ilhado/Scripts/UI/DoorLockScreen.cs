@@ -34,8 +34,9 @@ namespace Ilhado
         protected override void Build()
         {
             UiKit.Stretch(rect);
-            UiCoreStyle.Overlay(rect, new Color(0f, 0f, 0f, 0.4f));
-            UiCoreStyle.Window(rect, "Window", "Tranca", new Vector2(360f, 580f), out RectTransform body, out titleLabel);
+            UiCoreStyle.Overlay(rect, UiTheme.overlay);
+            UiCoreStyle.Window(rect, "Window", "Tranca", new Vector2(360f, 582f), out RectTransform body, out titleLabel);
+            UiCoreStyle.CloseButton((RectTransform)titleLabel.transform.parent, Close);
             managePanel = UiKit.Stretch(UiKit.CreateRect("Dono", body));
             manageLabel = UiKit.Label(managePanel, "Texto", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.TopLeft);
             UiKit.Stretch(manageLabel.rectTransform, 0f, 0f, 0f, 220f);
@@ -48,7 +49,7 @@ namespace Ilhado
             keypadPanel = UiKit.Stretch(UiKit.CreateRect("Teclas", body));
             Image display = UiKit.Panel(keypadPanel, "Visor", UiTheme.barBackground, false);
             UiKit.Place(display.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(keySize * 3f + keyGap * 2f, 62f));
-            displayLabel = UiKit.Label(display.rectTransform, "Digitos", string.Empty, 38f, UiTheme.good, TextAlignmentOptions.Center);
+            displayLabel = UiKit.Label(display.rectTransform, "Digitos", string.Empty, UiTheme.titleSize, UiTheme.good, TextAlignmentOptions.Center);
             UiKit.Stretch(displayLabel.rectTransform);
             helpLabel = UiKit.Label(keypadPanel, "Ajuda", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(helpLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(320f, 28f));
@@ -73,7 +74,7 @@ namespace Ilhado
             PlayerAgent player = Game.localPlayer;
             bool owner = target.IsLockOwner(player);
             bool keypad = target.lockKind.Value == DoorLockKind.Keypad;
-            titleLabel.text = keypad ? "Teclado numérico" : "Cadeado";
+            titleLabel.text = keypad ? "Tranca" : "Cadeado";
             choosing = owner && keypad && !target.lockHasCode.Value;
             typed = "";
             waitUntil = 0f;
@@ -191,8 +192,8 @@ namespace Ilhado
             shareButton.gameObject.SetActive(!keypad);
             codeButton.gameObject.SetActive(keypad);
             UiCoreStyle.SetCaption(shareButton, shownShared ? "Grupo pode abrir: SIM" : "Grupo pode abrir: NÃO");
-            if (keypad) manageLabel.text = "Você e seu grupo abrem direto. Quem digitar o código certo é lembrado por esta porta.\n\nTrocar o código esquece todo mundo.";
-            else manageLabel.text = shownShared ? "Você e seu grupo abrem esta porta." : "Só você abre esta porta, nem o seu grupo consegue.";
+            if (keypad) manageLabel.text = "Você e seu grupo abrem direto. Quem acertar o código não precisa digitar de novo, até você trocar.";
+            else manageLabel.text = shownShared ? "Você e seu grupo abrem esta porta." : "Só você abre esta porta.";
             helpLabel.text = choosing ? "Escolha um código de 4 números" : "Digite o código";
             string shown = "";
             for (int i = 0; i < Door.codeLength; i++) shown += (i > 0 ? " " : "") + (i >= typed.Length ? "_" : choosing ? typed[i].ToString() : "*");

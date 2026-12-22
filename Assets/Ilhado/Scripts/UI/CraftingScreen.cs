@@ -12,8 +12,8 @@ namespace Ilhado
         public const float stationHintRange = 60f;
         const float margin = 20f;
         const float gap = 14f;
-        const float hintHeight = 34f;
-        const float headerHeight = 58f;
+        const float hintHeight = 38f;
+        const float headerHeight = UiCoreStyle.headerHeight;
         const float rowGap = 7f;
         const float sectionHeight = 38f;
         const float reachInterval = 0.25f;
@@ -21,32 +21,26 @@ namespace Ilhado
         const string readyKey = "craftingOnlyReady";
         const string nearKey = "craftingOnlyNear";
 
-        class FilterButton
+        class Filter
         {
-            public Button button;
-            public RectTransform rect;
-            public Image stripe;
-            public TextMeshProUGUI label;
-            public TextMeshProUGUI note;
+            public UiListButton view;
             public int value;
             public int total;
             public int ready;
-            public bool painted;
         }
 
         class Switch
         {
             public Button button;
             public RectTransform rect;
-            public Image track;
-            public RectTransform knob;
+            public UiSwitch view;
             public TextMeshProUGUI label;
         }
 
         readonly List<CraftingRow> rows = new List<CraftingRow>();
         readonly List<CraftingRow> visible = new List<CraftingRow>();
-        readonly List<FilterButton> categories = new List<FilterButton>();
-        readonly List<FilterButton> stations = new List<FilterButton>();
+        readonly List<Filter> categories = new List<Filter>();
+        readonly List<Filter> stations = new List<Filter>();
         readonly TextMeshProUGUI[] sections = new TextMeshProUGUI[3];
         RectTransform root;
         RectTransform leftColumn;
@@ -62,7 +56,7 @@ namespace Ilhado
         TextMeshProUGUI stationTitle;
         TextMeshProUGUI headerTitle;
         TextMeshProUGUI headerNote;
-        TextMeshProUGUI hintLabel;
+        UiHints hints;
         TextMeshProUGUI emptyLabel;
         Button clearButton;
         Button emptyButton;
@@ -79,7 +73,7 @@ namespace Ilhado
         bool shown;
         bool dirty;
         bool subscribed;
-        bool padHints;
+        int shownBindings = -1;
         bool focusSearch;
         int openedFrame = -1;
         int reachMask = 1;
@@ -114,12 +108,8 @@ namespace Ilhado
             BuildList();
             detail = CraftingDetail.Create(rightColumn);
             detail.recipeRequested = Reveal;
-            hintLabel = UiCoreStyle.Line(UiKit.Label(root, "Dicas", "", 18f, UiTheme.textDim, TextAlignmentOptions.Center));
-            hintLabel.rectTransform.anchorMin = Vector2.zero;
-            hintLabel.rectTransform.anchorMax = new Vector2(1f, 0f);
-            hintLabel.rectTransform.pivot = new Vector2(0.5f, 0f);
-            hintLabel.rectTransform.anchoredPosition = new Vector2(0f, 6f);
-            hintLabel.rectTransform.sizeDelta = new Vector2(-margin * 2f, 26f);
+            hints = UiHints.Create(root);
+            hints.rectTransform.anchoredPosition = new Vector2(0f, 9f);
             tooltip = ItemTooltip.Create(root);
             category = (CraftingCategory)Mathf.Clamp(PlayerPrefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
             onlyReady = PlayerPrefs.GetInt(readyKey, 0) == 1;
@@ -158,14 +148,10 @@ namespace Ilhado
             root.gameObject.SetActive(true);
             Refresh(true);
             root.gameObject.SetActive(false);
+            selected = null;
             root.SetParent(home, false);
             UiKit.Stretch(root);
             detail.Closed();
-        }
-
-        static void RaiseNotices(bool value)
-        {
-            if (Game.ui != null && Game.ui.hud != null && Game.ui.hud.notifications != null) Game.ui.hud.notifications.raised = value;
         }
 
         public void ShowNotice(string text, Color color)
@@ -180,113 +166,80 @@ namespace Ilhado
 
         RectTransform Column(string name)
         {
-            RectTransform rect = UiKit.Panel(root, name, new Color(0.078f, 0.092f, 0.11f, 0.97f)).rectTransform;
+            RectTransform rect = InventoryUi.Panel(root, name);
             rect.pivot = new Vector2(0f, 1f);
-            InventoryUi.Frame(rect, UiTheme.border);
             return rect;
         }
 
         void BuildFilters()
         {
-            search = UiKit.InputField(leftColumn, "Busca", "Buscar item ou material", 20f);
+            search = UiKit.InputField(leftColumn, "Busca", "Buscar item ou material", UiTheme.smallSize);
             search.characterLimit = 24;
             search.onValueChanged.AddListener(SetSearch);
             search.onSubmit.AddListener(FocusResults);
-            categoryTitle = Heading("CATEGORIAS");
+            categoryTitle = UiCoreStyle.SectionText(leftColumn, "Secao", "Categorias");
             for (int i = 0; i < CraftingGuide.categoryCount; i++) categories.Add(CreateFilter(i, CraftingGuide.NameOf((CraftingCategory)i), Item(CraftingGuide.IconItemOf((CraftingCategory)i)), PickCategory));
             readySwitch = CreateSwitch("Só o que posso fazer", ToggleReady);
             nearSwitch = CreateSwitch("Só estações por perto", ToggleNear);
-            stationTitle = Heading("ESTAÇÕES");
+            stationTitle = UiCoreStyle.SectionText(leftColumn, "Secao", "Estações");
             for (int i = 1; i < CraftingStation.kindCount; i++) stations.Add(CreateFilter(i, CraftingStation.NameOf((CraftingStationKind)i), CraftingGuide.StationItem((CraftingStationKind)i), PickStation));
         }
 
         static ItemDefinition Item(string id) => Game.items != null ? Game.items.Find(id) : null;
 
-        TextMeshProUGUI Heading(string text)
+        Filter CreateFilter(int value, string text, ItemDefinition item, System.Action<int> picked)
         {
-            TextMeshProUGUI label = UiCoreStyle.Line(UiKit.Label(leftColumn, "Secao", text, 17f, UiTheme.accent, TextAlignmentOptions.BottomLeft));
-            label.fontStyle = FontStyles.Bold;
-            label.characterSpacing = 4f;
-            return label;
-        }
-
-        FilterButton CreateFilter(int value, string text, ItemDefinition item, System.Action<int> picked)
-        {
-            var filter = new FilterButton { value = value };
-            filter.button = UiKit.Button(leftColumn, "Filtro", text, () => picked(value), 20f);
-            filter.rect = (RectTransform)filter.button.transform;
-            filter.label = UiCoreStyle.Line(UiCoreStyle.Caption(filter.button));
-            filter.label.alignment = TextAlignmentOptions.Left;
-            UiKit.Stretch(filter.label.rectTransform, 52f, 58f, 0f, 0f);
-            Shrink(filter.label, 20f);
-            filter.stripe = UiKit.Panel(filter.rect, "Faixa", UiTheme.accent, false);
-            filter.stripe.rectTransform.anchorMin = Vector2.zero;
-            filter.stripe.rectTransform.anchorMax = new Vector2(0f, 1f);
-            filter.stripe.rectTransform.pivot = new Vector2(0f, 0.5f);
-            filter.stripe.rectTransform.anchoredPosition = Vector2.zero;
-            filter.stripe.rectTransform.sizeDelta = new Vector2(4f, 0f);
-            Image icon = UiKit.Icon(filter.rect, "Icone", item != null ? item.icon : null);
-            icon.enabled = item != null && item.icon != null;
+            var filter = new Filter { value = value, view = UiListButton.Create(leftColumn, "Filtro", text, () => picked(value), 34f) };
+            UiKit.Stretch(filter.view.label.rectTransform, 52f, 60f, 0f, 0f);
+            Shrink(filter.view.label);
+            Image icon = filter.view.icon;
+            icon.sprite = item != null ? item.icon : null;
+            icon.enabled = icon.sprite != null;
             CraftingGuide.Tilt(icon.rectTransform, item, 1.25f);
-            UiKit.Place(icon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(29f, 0f), new Vector2(34f, 34f));
-            filter.note = UiCoreStyle.Line(UiKit.Label(filter.rect, "Nota", "", 18f, UiTheme.textDim, TextAlignmentOptions.Right));
-            UiKit.Stretch(filter.note.rectTransform, 100f, 12f, 0f, 0f);
             return filter;
         }
 
-        static void Shrink(TextMeshProUGUI label, float size)
+        static void Shrink(TextMeshProUGUI label)
         {
             label.enableAutoSizing = true;
-            label.fontSizeMin = 14f;
-            label.fontSizeMax = size;
+            label.fontSizeMin = UiTheme.tinySize;
+            label.fontSizeMax = UiTheme.bodySize;
         }
 
         Switch CreateSwitch(string text, UnityEngine.Events.UnityAction onClick)
         {
-            var toggle = new Switch();
-            toggle.button = UiKit.Button(leftColumn, "Chave", text, onClick, 19f);
+            var toggle = new Switch { button = UiCoreStyle.Button(leftColumn, "Chave", text, onClick, UiTheme.smallSize) };
+            UiCoreStyle.Paint(toggle.button, Color.clear, UiTheme.rowHover);
             toggle.rect = (RectTransform)toggle.button.transform;
             toggle.label = UiCoreStyle.Line(UiCoreStyle.Caption(toggle.button));
             toggle.label.alignment = TextAlignmentOptions.Left;
-            UiKit.Stretch(toggle.label.rectTransform, 14f, 62f, 0f, 0f);
-            Shrink(toggle.label, 19f);
-            toggle.track = UiKit.Panel(toggle.rect, "Trilho", UiTheme.slot, false);
-            UiKit.Place(toggle.track.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(46f, 22f));
-            toggle.knob = UiKit.Panel(toggle.track.rectTransform, "Botao", UiTheme.text, false).rectTransform;
+            UiKit.Stretch(toggle.label.rectTransform, 14f, 66f, 0f, 0f);
+            toggle.view = UiSwitch.Create(toggle.rect);
             return toggle;
         }
 
         void BuildList()
         {
-            Image bar = UiKit.Panel(centerColumn, "Cabecalho", UiTheme.panelHeader, false);
-            RectTransform header = bar.rectTransform;
-            header.anchorMin = new Vector2(0f, 1f);
-            header.anchorMax = Vector2.one;
-            header.pivot = new Vector2(0.5f, 1f);
-            header.anchoredPosition = Vector2.zero;
-            header.sizeDelta = new Vector2(0f, headerHeight);
-            headerTitle = UiCoreStyle.Line(UiKit.Label(header, "Titulo", "", 27f, UiTheme.text));
-            headerTitle.fontStyle = FontStyles.Bold;
-            UiKit.Stretch(headerTitle.rectTransform, 18f, 400f, 0f, 0f);
-            headerNote = UiCoreStyle.Line(UiKit.Label(header, "Nota", "", 19f, UiTheme.textDim, TextAlignmentOptions.Right));
-            UiKit.Stretch(headerNote.rectTransform, 200f, 18f, 0f, 0f);
-            clearButton = UiKit.Button(header, "Limpar", "Ver todas", ClearStation, 18f);
+            headerTitle = UiCoreStyle.Header(centerColumn, "");
+            var header = (RectTransform)headerTitle.transform.parent;
+            UiKit.Stretch(headerTitle.rectTransform, UiTheme.gapLarge, 320f, 0f, 2f);
+            headerNote = UiCoreStyle.HeaderNote(header, "", UiTheme.textDim);
+            clearButton = UiCoreStyle.Button(header, "Limpar", "Ver todas", ClearStation, UiTheme.smallSize);
             clearRect = (RectTransform)clearButton.transform;
             scroll = InventoryUi.ScrollArea(centerColumn, "Receitas", out content);
             scroll.scrollSensitivity = 60f;
             scroll.onValueChanged.AddListener(moved => Cull());
             UiKit.Stretch((RectTransform)scroll.transform, 8f, 4f, headerHeight + 6f, 8f);
-            string[] names = { "DÁ PARA FAZER AGORA", "MATERIAIS PRONTOS, FALTA CHEGAR NA ESTAÇÃO", "FALTAM MATERIAIS" };
+            string[] names = { "Prontas", "Falta chegar na estação", "Faltam materiais" };
             for (int i = 0; i < sections.Length; i++)
             {
-                sections[i] = UiCoreStyle.Line(UiKit.Label(content, "Secao", names[i], 18f, CraftingRow.StateColor((CraftingState)i), TextAlignmentOptions.BottomLeft));
-                sections[i].fontStyle = FontStyles.Bold;
-                sections[i].characterSpacing = 3f;
+                sections[i] = UiCoreStyle.SectionText(content, "Secao", names[i]);
+                sections[i].color = CraftingRow.StateColor((CraftingState)i);
             }
-            emptyLabel = UiKit.Label(centerColumn, "Vazio", "", 22f, UiTheme.textDim, TextAlignmentOptions.Center);
+            emptyLabel = UiKit.Label(centerColumn, "Vazio", "", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(emptyLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(560f, 120f));
-            emptyButton = UiKit.Button(centerColumn, "MostrarTudo", "Mostrar todas as receitas", ClearFilters, 20f);
-            UiKit.Place((RectTransform)emptyButton.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(320f, 50f));
+            emptyButton = UiCoreStyle.Button(centerColumn, "MostrarTudo", "Mostrar todas as receitas", ClearFilters, UiTheme.smallSize);
+            UiKit.Place((RectTransform)emptyButton.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(320f, UiTheme.buttonHeight));
         }
 
         void EnsureRows()
@@ -345,15 +298,15 @@ namespace Ilhado
         static string MaterialTip(CraftingRow.Cell cell)
         {
             string dim = "<color=" + InventoryUi.Hex(UiTheme.textDim) + ">";
-            return "<size=23><b>" + cell.ingredient.item.displayName + "</b></size>\n" + dim + "Você tem</color> <b>" + cell.have + "</b>" + dim + ", precisa de</color> <b>" + cell.ingredient.amount + "</b>\n" + dim + CraftingGuide.Sources(cell.ingredient.item) + "</color>";
+            return "<size=21><b>" + cell.ingredient.item.displayName + "</b></size>\n" + dim + "Você tem</color> <b>" + cell.have + "</b>" + dim + ", precisa de</color> <b>" + cell.ingredient.amount + "</b>\n" + dim + CraftingGuide.Sources(cell.ingredient.item) + "</color>";
         }
 
         static string StationTip(CraftingRow row)
         {
             string dim = "<color=" + InventoryUi.Hex(UiTheme.textDim) + ">";
             CraftingStationKind kind = row.recipe.station;
-            if (kind == CraftingStationKind.Hand) return "<size=23><b>À mão</b></size>\n" + dim + "Dá para fazer em qualquer lugar.</color>";
-            return "<size=23><b>" + CraftingStation.NameOf(kind) + "</b></size>\n" + dim + (row.reachable ? "Ao alcance." : "Fique a menos de " + Mathf.RoundToInt(CraftingStation.useRange) + " m dela para fabricar.") + "</color>";
+            if (kind == CraftingStationKind.Hand) return "<size=21><b>À mão</b></size>\n" + dim + "Dá para fazer em qualquer lugar.</color>";
+            return "<size=21><b>" + CraftingStation.NameOf(kind) + "</b></size>\n" + dim + (row.reachable ? "Ao alcance." : "Fique a menos de " + Mathf.RoundToInt(CraftingStation.useRange) + " m dela para fabricar.") + "</color>";
         }
 
         public void Show(CraftingStation from)
@@ -372,7 +325,6 @@ namespace Ilhado
                 station = from.kind;
                 category = CraftingCategory.All;
             }
-            RaiseNotices(true);
             detail.Opened();
             ReadReach();
             Refresh(true);
@@ -386,7 +338,6 @@ namespace Ilhado
             bool wasShown = shown;
             shown = false;
             if (detail == null) return;
-            RaiseNotices(false);
             tooltip.Hide();
             detail.Closed();
             if (searchText.Length > 0)
@@ -421,7 +372,7 @@ namespace Ilhado
             }
             Pointer pointer = Pointer.current;
             if (tooltip.isVisible && pointer != null) tooltip.Move(pointer.position.ReadValue());
-            WatchDevice();
+            ShowHints();
             if (focusSearch)
             {
                 focusSearch = false;
@@ -441,31 +392,21 @@ namespace Ilhado
 
         void HandleKeys()
         {
-            Keyboard keyboard = Keyboard.current;
             Gamepad pad = Gamepad.current;
-            if (keyboard != null && keyboard.qKey.wasPressedThisFrame || pad != null && pad.leftShoulder.wasPressedThisFrame) StepCategory(-1);
-            if (keyboard != null && keyboard.eKey.wasPressedThisFrame || pad != null && pad.rightShoulder.wasPressedThisFrame) StepCategory(1);
-            if (keyboard != null && keyboard.rKey.wasPressedThisFrame || pad != null && pad.buttonWest.wasPressedThisFrame) detail.CycleAmount();
-            if (keyboard != null && keyboard.fKey.wasPressedThisFrame) focusSearch = true;
+            if (GameInput.RawPressed(GameButton.LeanLeft) || pad != null && pad.leftShoulder.wasPressedThisFrame) StepCategory(-1);
+            if (GameInput.RawPressed(GameButton.LeanRight) || pad != null && pad.rightShoulder.wasPressedThisFrame) StepCategory(1);
+            if (GameInput.RawPressed(GameButton.Reload)) detail.CycleAmount();
+            if (GameInput.RawPressed(GameButton.Interact)) focusSearch = true;
             if (pad != null && pad.buttonEast.wasPressedThisFrame) CloseOwner();
-        }
-
-        void WatchDevice()
-        {
-            Gamepad pad = Gamepad.current;
-            Keyboard keyboard = Keyboard.current;
-            Mouse mouse = Mouse.current;
-            bool usePad = padHints;
-            if (mouse != null && mouse.delta.ReadValue().sqrMagnitude > 4f || keyboard != null && keyboard.anyKey.wasPressedThisFrame) usePad = false;
-            else if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.25f || pad.dpad.ReadValue().sqrMagnitude > 0f || pad.buttonSouth.isPressed)) usePad = true;
-            if (usePad == padHints) return;
-            padHints = usePad;
-            ShowHints();
         }
 
         void ShowHints()
         {
-            hintLabel.text = padHints ? "<b>Direcional</b> escolhe  ·  <b>A</b> fabrica  ·  <b>X</b> muda a quantidade  ·  <b>LB / RB</b> categoria  ·  <b>B</b> fecha" : "<b>Setas</b> ou clique escolhem  ·  <b>Enter</b> fabrica  ·  <b>R</b> muda a quantidade  ·  <b>Q / E</b> categoria  ·  <b>F</b> busca";
+            if (shownBindings == GameInput.bindingsVersion) return;
+            shownBindings = GameInput.bindingsVersion;
+            bool pad = GameInput.usingPad;
+            string sides = pad ? GameInput.KeyName("<Gamepad>/leftShoulder") + " " + GameInput.KeyName("<Gamepad>/rightShoulder") : GameInput.KeyLabel(GameButton.LeanLeft) + " " + GameInput.KeyLabel(GameButton.LeanRight);
+            hints.Set(pad ? GameInput.KeyName("<Gamepad>/buttonSouth") : "Enter", "fabrica", sides, "categoria", GameInput.KeyLabel(GameButton.Reload), "quantidade", GameInput.KeyLabel(GameButton.Interact), "busca");
         }
 
         public void StepCategory(int step)
@@ -659,9 +600,9 @@ namespace Ilhado
             }
             for (int i = 0; i < categories.Count; i++)
             {
-                FilterButton filter = categories[i];
-                PaintFilter(filter, (int)category == filter.value);
-                InventoryUi.SetText(filter.note, "<color=" + InventoryUi.Hex(filter.ready > 0 ? UiTheme.good : UiTheme.textDim) + ">" + filter.ready + "</color>/" + filter.total);
+                Filter filter = categories[i];
+                filter.view.Paint((int)category == filter.value);
+                InventoryUi.SetText(filter.view.note, "<color=" + InventoryUi.Hex(filter.ready > 0 ? UiTheme.good : UiTheme.textDim) + ">" + filter.ready + "</color>/" + filter.total);
             }
             RefreshStations();
             PaintSwitch(readySwitch, onlyReady);
@@ -673,9 +614,9 @@ namespace Ilhado
             PlayerAgent player = Game.localPlayer;
             for (int i = 0; i < stations.Count; i++)
             {
-                FilterButton filter = stations[i];
+                Filter filter = stations[i];
                 var kind = (CraftingStationKind)filter.value;
-                PaintFilter(filter, station == kind);
+                filter.view.Paint(station == kind);
                 bool near = (reachMask & 1 << filter.value) != 0;
                 string note = "longe";
                 Color color = UiTheme.textDim;
@@ -689,29 +630,15 @@ namespace Ilhado
                     note = Mathf.CeilToInt(distance) + " m";
                     color = UiTheme.accent;
                 }
-                InventoryUi.SetText(filter.note, note);
-                InventoryUi.SetColor(filter.note, color);
+                InventoryUi.SetText(filter.view.note, note);
+                InventoryUi.SetColor(filter.view.note, color);
             }
-        }
-
-        static void PaintFilter(FilterButton filter, bool lit)
-        {
-            if (filter.painted && filter.stripe.enabled == lit) return;
-            filter.painted = true;
-            filter.stripe.enabled = lit;
-            ColorBlock colors = filter.button.colors;
-            colors.normalColor = lit ? new Color(0.27f, 0.23f, 0.14f, 1f) : new Color(1f, 1f, 1f, 0.035f);
-            colors.highlightedColor = lit ? new Color(0.34f, 0.29f, 0.17f, 1f) : new Color(1f, 1f, 1f, 0.12f);
-            colors.selectedColor = colors.highlightedColor;
-            filter.button.colors = colors;
-            filter.label.color = lit ? UiTheme.accent : UiTheme.text;
         }
 
         static void PaintSwitch(Switch toggle, bool on)
         {
-            toggle.track.color = on ? new Color(0.28f, 0.6f, 0.24f, 1f) : new Color(0.24f, 0.26f, 0.29f, 1f);
-            UiKit.Place(toggle.knob, new Vector2(on ? 1f : 0f, 0.5f), new Vector2(on ? 1f : 0f, 0.5f), new Vector2(on ? -3f : 3f, 0f), new Vector2(18f, 16f));
-            toggle.label.color = on ? UiTheme.text : new Color(0.78f, 0.8f, 0.84f, 1f);
+            toggle.view.Set(on);
+            toggle.button.GetComponent<MenuButtonFx>().SetColor(on ? UiTheme.text : UiTheme.textDim);
         }
 
         void RefreshHeader()
@@ -730,8 +657,8 @@ namespace Ilhado
             UiKit.SetActive(clearButton, station != null);
             if (station != null)
             {
-                float left = 18f + headerTitle.GetPreferredValues(headerTitle.text).x + 18f;
-                UiKit.Place(clearRect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(left, 0f), new Vector2(116f, 36f));
+                float left = 18f + UiCoreStyle.Measure(headerTitle, headerTitle.text).x + 18f;
+                UiKit.Place(clearRect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(left, 0f), new Vector2(116f, UiTheme.buttonSmall));
             }
             bool empty = visible.Count == 0;
             UiKit.SetActive(emptyLabel, empty);
@@ -792,9 +719,9 @@ namespace Ilhado
             y += heading;
             for (int i = 0; i < categories.Count; i++)
             {
-                UiKit.SetActive(categories[i].button, Used(i));
+                UiKit.SetActive(categories[i].view.button, Used(i));
                 if (!Used(i)) continue;
-                UiCoreStyle.TopLeft(categories[i].rect, side, y, inner, each);
+                UiCoreStyle.TopLeft(categories[i].view.rect, side, y, inner, each);
                 y += each + spacing;
             }
             y += 8f;
@@ -806,7 +733,7 @@ namespace Ilhado
             y += heading;
             for (int i = 0; i < stations.Count; i++)
             {
-                UiCoreStyle.TopLeft(stations[i].rect, side, y, inner, each);
+                UiCoreStyle.TopLeft(stations[i].view.rect, side, y, inner, each);
                 y += each + spacing;
             }
         }
@@ -870,7 +797,7 @@ namespace Ilhado
         void LinkNavigation()
         {
             Selectable middle = selected != null && visible.Contains(selected) ? selected : visible.Count > 0 ? visible[0] : null;
-            Selectable aside = categories[(int)category].button;
+            Selectable aside = categories[(int)category].view.button;
             for (int i = 0; i < visible.Count; i++) Link(visible[i], i > 0 ? visible[i - 1] : null, i + 1 < visible.Count ? visible[i + 1] : null, aside, detail.craft);
             Selectable previous = search;
             Button first = null;
@@ -893,10 +820,10 @@ namespace Ilhado
 
         Button LeftButton(int index)
         {
-            if (index < categories.Count) return categories[index].button;
+            if (index < categories.Count) return categories[index].view.button;
             index -= categories.Count;
             if (index == 0) return readySwitch.button;
-            return index == 1 ? nearSwitch.button : stations[index - 2].button;
+            return index == 1 ? nearSwitch.button : stations[index - 2].view.button;
         }
 
         Selectable NextLeft(int index)

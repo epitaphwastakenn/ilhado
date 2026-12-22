@@ -6,8 +6,9 @@ namespace Ilhado
 {
     public class HudWeapon : MonoBehaviour, IHudElement
     {
-        public float width = 330f;
-        public float height = 108f;
+        public float width = 340f;
+        public float height = 106f;
+        const float nameHeight = 38f;
 
         Hud hud;
         RectTransform panel;
@@ -16,40 +17,42 @@ namespace Ilhado
         TextMeshProUGUI modeLabel;
         TextMeshProUGUI ammoLabel;
         TextMeshProUGUI reserveLabel;
-        TextMeshProUGUI infoLabel;
         RectTransform ammoRect;
         Image reloadBack;
         Image reloadFill;
         ItemDefinition shownItem;
-        ushort shownIndex;
         int shownAmmo = int.MinValue;
         int shownReserve = int.MinValue;
-        int shownCount = int.MinValue;
         int shownState = -1;
+        int shownVersion = -1;
         float punch;
         bool visible;
+
+        public float visibleHeight => visible ? panel.sizeDelta.y : 0f;
 
         public void Build(Hud owner)
         {
             hud = owner;
             Image background = UiKit.Panel(transform, "Panel", UiTheme.panel, false);
             panel = background.rectTransform;
-            UiKit.Place(panel, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, 24f), new Vector2(width, height));
+            UiKit.Place(panel, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-HudStack.edge, HudStack.edge), new Vector2(width, height));
             UiKit.Outline(panel, UiTheme.border);
-            nameLabel = UiCoreStyle.Line(UiKit.Label(panel, "Name", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft));
-            UiKit.Stretch(nameLabel.rectTransform, 14f, 14f, 10f, height - 36f);
-            modeLabel = UiCoreStyle.Line(UiKit.Label(panel, "Mode", string.Empty, UiTheme.tinySize, UiTheme.accent, TextAlignmentOptions.BottomRight));
+            nameLabel = UiCoreStyle.Line(UiKit.Label(panel, "Name", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Left));
+            nameLabel.fontStyle = FontStyles.Bold;
+            UiCoreStyle.Top(nameLabel.rectTransform, nameHeight);
+            nameLabel.rectTransform.offsetMin = new Vector2(16f, -nameHeight - 4f);
+            nameLabel.rectTransform.offsetMax = new Vector2(-16f, -4f);
+            modeLabel = UiCoreStyle.Line(UiKit.Label(panel, "Mode", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomRight));
             modeLabel.fontStyle = FontStyles.Bold;
             modeLabel.characterSpacing = 2f;
-            UiKit.Place(modeLabel.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-14f, 24f), new Vector2(170f, 24f));
-            ammoLabel = UiCoreStyle.Line(UiKit.Label(panel, "Ammo", string.Empty, 48f, UiTheme.text, TextAlignmentOptions.BottomLeft));
+            UiKit.Place(modeLabel.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-16f, 21f), new Vector2(190f, 24f));
+            ammoLabel = UiCoreStyle.Line(UiKit.Label(panel, "Ammo", string.Empty, UiTheme.titleSize, UiTheme.text, TextAlignmentOptions.BottomLeft));
             ammoLabel.fontStyle = FontStyles.Bold;
+            ammoLabel.overflowMode = TextOverflowModes.Overflow;
             ammoRect = ammoLabel.rectTransform;
-            UiKit.Place(ammoRect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(14f, 16f), new Vector2(120f, 56f));
-            reserveLabel = UiCoreStyle.Line(UiKit.Label(panel, "Reserve", string.Empty, UiTheme.headerSize - 4f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
-            UiKit.Place(reserveLabel.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(136f, 22f), new Vector2(180f, 36f));
-            infoLabel = UiCoreStyle.Line(UiKit.Label(panel, "Info", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.BottomLeft));
-            UiKit.Stretch(infoLabel.rectTransform, 14f, 14f, 40f, 18f);
+            UiKit.Place(ammoRect, Vector2.zero, Vector2.zero, new Vector2(15f, 14f), new Vector2(120f, 52f));
+            reserveLabel = UiCoreStyle.Line(UiKit.Label(panel, "Reserve", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            UiKit.Place(reserveLabel.rectTransform, Vector2.zero, Vector2.zero, new Vector2(110f, 19f), new Vector2(120f, 32f));
             reloadBack = UiKit.Bar(panel, "Reload", UiTheme.accent, out reloadFill);
             RectTransform reloadRect = reloadBack.rectTransform;
             reloadRect.anchorMin = new Vector2(0f, 0f);
@@ -66,15 +69,15 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             WeaponController weapon = player != null && hud != null && hud.isVisible ? player.weapon : null;
-            ItemDefinition item = weapon != null && player.isAlive ? weapon.heldItem : null;
+            ItemDefinition item = weapon != null && player.isAlive && !(player.seat != null && player.seat.isDriver) ? weapon.heldItem : null;
+            if (item != null && (item.weapon == null || !item.weapon.isGun && !item.weapon.isEnergy)) item = null;
             SetVisible(item != null);
             if (item == null) return;
             if (item != shownItem) Bind(item);
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (definition != null && definition.isEnergy) UpdateEnergy(weapon, dt);
-            else if (definition != null && definition.isGun) UpdateGun(weapon, definition, dt);
-            else UpdateOther(player, item, weapon);
+            if (definition.isEnergy) UpdateEnergy(weapon, dt);
+            else UpdateGun(weapon, definition, dt);
         }
 
         void SetVisible(bool show)
@@ -92,19 +95,13 @@ namespace Ilhado
         void Bind(ItemDefinition item)
         {
             shownItem = item;
-            shownIndex = Game.items != null ? Game.items.IndexOf(item) : (ushort)0;
             shownAmmo = int.MinValue;
             shownReserve = int.MinValue;
-            shownCount = int.MinValue;
             shownState = -1;
             nameLabel.text = item.displayName;
-            nameLabel.color = item.rarity == Rarity.Common ? UiTheme.textDim : ItemRules.RarityColor(item.rarity);
-            WeaponDefinition definition = item.weapon;
-            bool gun = definition != null && definition.isGun;
-            ammoLabel.gameObject.SetActive(gun);
-            reserveLabel.gameObject.SetActive(gun);
-            infoLabel.gameObject.SetActive(!gun);
-            modeLabel.text = gun ? ModeName(definition.fireMode) : string.Empty;
+            nameLabel.color = item.rarity == Rarity.Common ? UiTheme.text : ItemRules.RarityColor(item.rarity);
+            modeLabel.text = ModeName(item.weapon);
+            modeLabel.color = UiTheme.textDim;
             reloadBack.gameObject.SetActive(false);
             reloadFill.color = UiTheme.accent;
         }
@@ -118,11 +115,14 @@ namespace Ilhado
                 if (shownAmmo != int.MinValue && ammo < shownAmmo) punch = 1f;
                 shownAmmo = ammo;
                 ammoLabel.SetText("{0}", ammo);
+                PlaceReserve();
             }
+            bool endless = definition.ammoItem == null;
             if (reserve != shownReserve)
             {
                 shownReserve = reserve;
-                reserveLabel.SetText("/ {0}", reserve);
+                if (endless) reserveLabel.text = string.Empty;
+                else reserveLabel.SetText("/ {0}", reserve);
             }
             int lowThreshold = Mathf.Max(1, Mathf.CeilToInt(definition.magazineSize * 0.25f));
             Color color = weapon.isReloading ? UiTheme.textDim : ammo <= 0 ? UiTheme.bad : ammo <= lowThreshold ? UiTheme.food : UiTheme.text;
@@ -130,20 +130,33 @@ namespace Ilhado
             Color reserveColor = reserve <= 0 && !weapon.isReloading ? UiTheme.bad : UiTheme.textDim;
             if (reserveLabel.color != reserveColor) reserveLabel.color = reserveColor;
             int state = weapon.isReloading ? 1 : ammo <= 0 ? (reserve > 0 ? 2 : 3) : 0;
-            if (state != shownState)
+            if (state != shownState || shownVersion != GameInput.bindingsVersion)
             {
                 shownState = state;
+                shownVersion = GameInput.bindingsVersion;
                 reloadBack.gameObject.SetActive(state == 1);
+                reloadFill.color = UiTheme.accent;
                 if (state == 1) modeLabel.text = "RECARREGANDO";
-                else if (state == 2) modeLabel.text = "[" + GameInput.KeyLabel(GameButton.Reload) + "] RECARREGAR";
-                else if (state == 3) modeLabel.text = "SEM MUNIÇÃO";
-                else modeLabel.text = ModeName(definition.fireMode);
-                modeLabel.color = state == 0 ? UiTheme.accent : state == 1 ? UiTheme.text : UiTheme.bad;
+                else if (state == 2) modeLabel.text = GameInput.KeyLabel(GameButton.Reload) + " RECARREGA";
+                else if (state == 3) modeLabel.text = endless ? "APAGADO" : "SEM MUNIÇÃO";
+                else modeLabel.text = ModeName(definition);
+                modeLabel.color = state == 0 ? UiTheme.textDim : state == 1 ? UiTheme.accent : UiTheme.bad;
             }
             if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.reloadProgress01);
+            else if (definition.action == WeaponAction.Charge || definition.action == WeaponAction.Spin) ShowPower(weapon, definition);
             punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
             float scale = 1f + punch * 0.12f;
             ammoRect.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        void ShowPower(WeaponController weapon, WeaponDefinition definition)
+        {
+            float power = weapon.heavy01;
+            bool show = power > 0.01f;
+            if (reloadBack.gameObject.activeSelf != show) reloadBack.gameObject.SetActive(show);
+            if (!show) return;
+            reloadFill.fillAmount = power;
+            reloadFill.color = weapon.isHeavyFull ? UiTheme.good : definition.action == WeaponAction.Charge ? UiTheme.info : UiTheme.food;
         }
 
         void UpdateEnergy(WeaponController weapon, float dt)
@@ -158,7 +171,7 @@ namespace Ilhado
                 ammoLabel.text = "∞";
                 reserveLabel.text = string.Empty;
                 modeLabel.text = venting ? "SUPERAQUECEU" : level == 0 ? "PLASMA" : level == 1 ? "CARREGANDO" : level == 2 ? "CARGA 1" : "CARGA MÁXIMA";
-                modeLabel.color = venting ? UiTheme.bad : level >= 2 ? UiTheme.good : UiTheme.accent;
+                modeLabel.color = venting ? UiTheme.bad : level >= 2 ? UiTheme.good : level == 1 ? UiTheme.accent : UiTheme.textDim;
                 ammoLabel.color = venting ? UiTheme.bad : UiTheme.text;
             }
             float fill = venting ? weapon.vent01 : level > 0 ? weapon.charge01 : weapon.heat01;
@@ -174,38 +187,24 @@ namespace Ilhado
             ammoRect.localScale = new Vector3(scale, scale, 1f);
         }
 
-        void UpdateOther(PlayerAgent player, ItemDefinition item, WeaponController weapon)
+        void PlaceReserve()
         {
-            PlayerInventory inventory = player.inventory;
-            InventoryModel model = inventory != null ? inventory.model : null;
-            int count = model != null && shownIndex != 0 ? model.Count(shownIndex) : 0;
-            bool usingNow = weapon.useProgress01 > 0f;
-            int state = usingNow ? 1 : 0;
-            if (count == shownCount && state == shownState) return;
-            shownCount = count;
-            shownState = state;
-            infoLabel.text = Describe(item, count, usingNow);
+            float right = 15f + UiCoreStyle.Measure(ammoLabel, ammoLabel.text).x + 10f;
+            RectTransform reserve = reserveLabel.rectTransform;
+            reserve.anchoredPosition = new Vector2(Mathf.Max(right, 76f), reserve.anchoredPosition.y);
         }
 
-        static string Describe(ItemDefinition item, int count, bool usingNow)
+        static string ModeName(WeaponDefinition weapon)
         {
-            string amount = count > 1 ? "  " + UiKit.Colored("x" + count, UiTheme.textDim) : string.Empty;
-            WeaponDefinition weapon = item.weapon;
-            if (weapon != null)
+            switch (weapon.action)
             {
-                if (weapon.weaponClass == WeaponClass.Throwable) return "Clique para arremessar" + amount;
-                if (weapon.repairsStructures) return "Clique para consertar";
-                if (weapon.gatherWood > 0f || weapon.gatherStone > 0f || weapon.gatherMetal > 0f) return "Corpo a corpo · coleta";
-                return "Corpo a corpo";
+                case WeaponAction.Charge: return "SEGURE E SOLTE";
+                case WeaponAction.Stream: return "JATO";
+                case WeaponAction.Spin: return "GIRATÓRIA";
+                case WeaponAction.Rocket: return "QUATRO TUBOS";
+                case WeaponAction.Beam: return "NUNCA RECARREGA";
             }
-            if (item.isConsumable) return (usingNow ? "Usando..." : "Clique para usar") + amount;
-            if (item.category == ItemCategory.Placeable || !string.IsNullOrEmpty(item.placeKey)) return "Clique para posicionar" + amount;
-            return (AirstrikeRadio.Holds(item) ? "Clique para chamar" : item.displayName) + amount;
-        }
-
-        static string ModeName(FireMode mode)
-        {
-            switch (mode)
+            switch (weapon.fireMode)
             {
                 case FireMode.Auto: return "AUTOMÁTICA";
                 case FireMode.Burst: return "RAJADA";

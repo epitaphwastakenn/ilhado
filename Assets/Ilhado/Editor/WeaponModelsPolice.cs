@@ -20,10 +20,10 @@ namespace Ilhado.EditorTools
                 g.Block(polymer, side * 24, 43, -118, 6, 6, 88);
             }
             g.Pin(-75, 47, 31, 6, nickel);
-            g.Selector(-12, 21, 24);
+            g.Selector(-46, 41, 23.4f);
             g.Port(17, 45, 27, 82, 19);
             g.Down(polymer, blued, 5, (-30, 66, 127, 22), (20, 67, 124, 22), (28, 66, 121, 23));
-            g.Magazine(94, 170, 22, 16, 43, blued, polymer, 2, -12);
+            g.Clip(94, 170, 22, 16, 43, blued, polymer, 2, -12, 122, 64, -28.2f);
             g.Barrel(49, 123, 310, 15, 12, 7, steel);
             g.Shell(navy, 10, (128, 4, 59, 26), (146, -3, 61, 30), (216, 8, 60, 26), (238, 13, 55, 23));
             for (int i = 0; i < 5; i++)
@@ -33,8 +33,11 @@ namespace Ilhado.EditorTools
             }
             g.Band(steel, 71, 90, 240, 10);
             g.Band(polymer, 71, 217, 244, 12);
-            g.Rod(blued, V(0, 70, 162), V(-40, 70, 158), 6);
-            g.Block(polymer, -39, 70, 158, 19, 14, 23);
+            g.Slide(V(-55, 71, 158), 64, p =>
+            {
+                p.Rod(blued, V(0, 70, 162), V(-40, 70, 158), 6);
+                p.Block(polymer, -39, 70, 158, 19, 14, 23);
+            });
             g.Band(polymer, 49, 234, 258, 19);
             g.Band(blued, 49, 272, 302, 17);
             g.Band(polymer, 49, 280, 287, 18);
@@ -52,11 +55,12 @@ namespace Ilhado.EditorTools
             g.Down(polymer, blued, 7, (-16, -35, 22, 21), (16, -26, 18, 20), (72, -76, -21, 21), (91, -78, -36, 19));
             g.Guard(ink, steel, 71);
             g.Down(blued, polymer, 6, (-22, 68, 135, 22), (27, 72, 125, 21));
-            g.Magazine(101, 132, 20, 15, 0, polymer, steel, 1, -27);
+            g.Clip(101, 132, 20, 15, 0, polymer, steel, 1, -27, 98, 60, -27.2f);
             g.Band(blued, 52, -72, 162, 26, 0, 12);
             g.Port(10, 39, 26, 89, 22, S.MetalLight);
+            g.Slide(V(-54, 52, 92), 58, p => p.Shell(blued, 3, (85, 47, 57, 34), (99, 47, 57, 34)));
             g.Rail(12, 138, 79, 8);
-            g.Pin(-9, 21, 26, 6, steel);
+            g.Pin(-50, 38, 26, 6, steel);
             g.Barrel(51, 135, 429, 14, 11, 7, steel);
             g.Band(polymer, 51, 158, 365, 23, 0, 12);
             g.Band(blued, 51, 349, 378, 25, 0, 12);
@@ -78,7 +82,7 @@ namespace Ilhado.EditorTools
             g.Shell(ink, 9, (-408, -46, 56, 24), (-398, -53, 66, 27), (-383, -49, 66, 27));
             g.Inlay(navy, 25.7f, (-362, 4), (-343, 48), (-201, 49), (-245, 29));
             g.ArReceiver(navy, 175);
-            g.Magazine(119, 110, 33, 18, 10, steel, blued, 3);
+            g.Clip(119, 110, 33, 18, 10, steel, blued, 3, 0, 94, 66, -40.2f);
             g.Strip(blued, 26, 15, (-70, 61), (-54, 102), (-38, 108), (81, 108), (97, 104), (125, 69));
             g.Block(polymer, 0, 75, 21, 31, 10, 169);
             g.Shell(polymer, 3, (-66, 99, 111, 16), (-20, 99, 111, 16));

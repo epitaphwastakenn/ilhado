@@ -58,6 +58,8 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(resourcesFolder);
             decal = TransparentMaterial("BossDecal", Color.white, decalMaterialPath);
             beam = TransparentMaterial("BossBeam", new Color(1f, 0.84f, 0.32f, 0.2f), beamMaterialPath);
+            BossShapes.BuildMaterials();
+            BossPuffs.BuildMaterials();
             BuildLibrary();
             BuildChest();
             BuildRelics();
@@ -131,6 +133,8 @@ namespace Ilhado.EditorTools
             return part;
         }
 
+        static GameObject Bone(string name, Transform parent, Vector3 position, BlenderModel model, string path) => BossShapes.Bone(name, parent, position, model, meshFolder + "/" + path);
+
         static ParticleSystem AddBurst(GameObject target, BurstSpec spec)
         {
             ParticleSystem system = BuildKit.AddBurstParticles(target, particle, spec.count, spec.lifetime, spec.speed, spec.size);
@@ -142,9 +146,7 @@ namespace Ilhado.EditorTools
             shape.rotation = new Vector3(spec.tilt, 0f, 0f);
             shape.angle = spec.cone;
             shape.radius = Mathf.Max(0.01f, spec.radius);
-            ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = system.sizeOverLifetime;
-            sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.6f, 0.8f), new Keyframe(1f, 0f)));
+            BossPuffs.Dress(system, spec.light, spec.dark);
             return system;
         }
 
@@ -174,7 +176,7 @@ namespace Ilhado.EditorTools
 
         static GameObject SaveVfx(GameObject root, float lifetime)
         {
-            root.AddComponent<VfxPlayer>().lifetime = lifetime;
+            root.AddComponent<VfxPlayer>().lifetime = BossPuffs.Span(root, lifetime);
             return BuildKit.SavePrefab(root, localFolder + "/" + root.name + ".prefab");
         }
 
@@ -201,14 +203,7 @@ namespace Ilhado.EditorTools
             shape.rotation = new Vector3(90f, 0f, 0f);
             shape.radius = Mathf.Max(0.01f, spec.radius);
             shape.radiusThickness = spec.cone;
-            ParticleSystem.SizeOverLifetimeModule sizeOverLifetime = system.sizeOverLifetime;
-            sizeOverLifetime.enabled = true;
-            sizeOverLifetime.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0f)));
-            var renderer = target.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = particle;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
+            BossPuffs.Dress(system, spec.light, spec.dark);
             return system;
         }
 
@@ -569,22 +564,17 @@ namespace Ilhado.EditorTools
         static GameObject SaveMinion(Enemy enemy, string fileName)
         {
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
+            EnemyBuilder.AddHead(enemy);
             BuildKit.SetLayerRecursively(enemy.gameObject, Layers.enemy);
             if (animator.visual != null) animator.renderers = animator.visual.GetComponentsInChildren<Renderer>(true);
             return BuildKit.SavePrefab(enemy.gameObject, minionFolder + "/" + fileName + ".prefab");
         }
 
-        static GameObject BuildMiniKing(Mesh body, Mesh eyes, Mesh mouth, Mesh crown)
+        static GameObject BuildMiniKing()
         {
             Enemy enemy = NewMinion("PrincipeGosma", 1.5f, 3.2f);
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
-            GameObject model = Part("Modelo", animator.visual, null, null, Vector3.zero);
-            model.transform.localScale = Vector3.one * 0.3f;
-            GameObject torso = Part("Corpo", model.transform, body, lit, Vector3.zero);
-            Part("Olhos", torso.transform, eyes, lit, new Vector3(0f, 6.4f, 5.0f));
-            Part("Boca", torso.transform, mouth, lit, new Vector3(0f, 4.3f, 5.1f));
-            GameObject crownPart = Part("Coroa", model.transform, crown, lit, new Vector3(0f, 9.25f, 0f));
-            crownPart.transform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+            CreatureRig.DressPrincipe(enemy.gameObject, AssetPaths.meshes + "/Enemies", lit, glow, BuildKit.Load<Material>(AssetPaths.eyeMaterial));
             enemy.enemyId = "principe_gosma";
             enemy.displayName = "Príncipe Gosma";
             enemy.maxHealth = 220f;
@@ -623,11 +613,11 @@ namespace Ilhado.EditorTools
             return SaveMinion(enemy, "PrincipeGosma");
         }
 
-        static GameObject BuildSapling(Mesh mesh)
+        static GameObject BuildSapling()
         {
             Enemy enemy = NewMinion("MudaAncia", 0.45f, 2f);
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
-            BuildKit.AddMesh(animator.visual.gameObject, mesh, lit);
+            CreatureRig.DressMuda(enemy.gameObject, AssetPaths.meshes + "/Enemies", lit, glow, BuildKit.Load<Material>(AssetPaths.eyeMaterial));
             enemy.enemyId = "muda_ancia";
             enemy.displayName = "Muda Anciã";
             enemy.maxHealth = 55f;
@@ -643,6 +633,8 @@ namespace Ilhado.EditorTools
             enemy.lootTableId = "enemy_ilha";
             enemy.moveStyle = MoveStyle.Hop;
             enemy.headFraction = 0.75f;
+            enemy.headCenter = new Vector3(0f, 1.2f, 0.1f);
+            enemy.headRadius = 0.34f;
             enemy.aggroRange = 50f;
             enemy.leashRange = 100f;
             enemy.acceleration = 22f;
@@ -666,23 +658,22 @@ namespace Ilhado.EditorTools
 
         static void BuildReiGosma()
         {
-            Mesh bodyMesh = SaveMesh(BossModels.SlimeBody(), "ReiGosma/Corpo");
-            Mesh eyesMesh = SaveMesh(BossModels.SlimeEyes(), "ReiGosma/Olhos");
-            Mesh mouthMesh = SaveMesh(BossModels.SlimeMouth(), "ReiGosma/Boca");
-            Mesh crownMesh = SaveMesh(BossModels.SlimeCrown(), "ReiGosma/Coroa");
-            Mesh gemsMesh = SaveMesh(BossModels.SlimeCrownGems(), "ReiGosma/Joias");
-            GameObject miniKing = BuildMiniKing(bodyMesh, eyesMesh, mouthMesh, crownMesh);
+            BlenderModel model = BossShapes.Load("rei_gosma");
+            GameObject miniKing = BuildMiniKing();
             ReiGosma boss = NewBoss<ReiGosma>("ReiGosma", "rei_gosma", "Rei Gosma");
-            GameObject body = Part("Corpo", boss.visual, bodyMesh, lit, Vector3.zero);
-            GameObject eyes = Part("Olhos", body.transform, eyesMesh, lit, new Vector3(0f, 6.4f, 5.0f));
-            GameObject mouth = Part("Boca", body.transform, mouthMesh, lit, new Vector3(0f, 4.3f, 5.1f));
-            GameObject crown = Part("Coroa", boss.visual, crownMesh, lit, new Vector3(0f, 9.25f, 0f));
-            Part("Joias", crown.transform, gemsMesh, glow, Vector3.zero);
+            GameObject body = Bone("Corpo", boss.visual, Vector3.zero, model, "ReiGosma/Corpo");
+            GameObject eyes = Bone("Olhos", body.transform, new Vector3(0f, 6.4f, 5.0f), model, "ReiGosma/Olhos");
+            GameObject mouth = Bone("Boca", body.transform, new Vector3(0f, 4.3f, 5.1f), model, "ReiGosma/Boca");
+            GameObject crown = Bone("Coroa", boss.visual, new Vector3(0f, 9.25f, 0f), model, "ReiGosma/Coroa");
+            Part("Joias", crown.transform, BossShapes.Save(model, "Joias", meshFolder + "/ReiGosma/Joias"), glow, Vector3.zero);
             boss.body = body.transform;
             boss.eyes = eyes.transform;
             boss.mouth = mouth.transform;
             boss.crown = crown.transform;
             boss.miniKingPrefab = miniKing;
+            var sway = new List<BossSway.Piece>();
+            BossShapes.Loose(sway, body.transform, Vector3.zero, model, "Dentro", meshFolder + "/ReiGosma/Dentro", new BossSway.Piece { swing = new Vector3(1.5f, 2.5f, 1.5f), speed = 0.8f });
+            BossShapes.Sway(boss, sway);
             AddCapsule(boss.gameObject, new Vector3(0f, 4.9f, 0f), 5.2f, 9.8f);
             AddSphere(boss.gameObject, new Vector3(0f, 10.2f, 0f), 2.4f);
             Stats(boss, 4800f, 28f, 5f, 120f);
@@ -708,17 +699,12 @@ namespace Ilhado.EditorTools
 
         static void BuildCaranguejo()
         {
-            Mesh bodyMesh = SaveMesh(BossModels.CrabBody(), "Caranguejo/Corpo");
-            Mesh eyesMesh = SaveMesh(BossModels.CrabEyes(), "Caranguejo/Olhos");
-            Mesh legLeft = SaveMesh(BossModels.CrabLeg(-1f), "Caranguejo/PernaE");
-            Mesh legRight = SaveMesh(BossModels.CrabLeg(1f), "Caranguejo/PernaD");
-            Mesh clawLeft = SaveMesh(BossModels.CrabClaw(-1f), "Caranguejo/GarraE");
-            Mesh clawRight = SaveMesh(BossModels.CrabClaw(1f), "Caranguejo/GarraD");
-            Mesh pincerLeft = SaveMesh(BossModels.CrabPincer(-1f), "Caranguejo/PincaE");
-            Mesh pincerRight = SaveMesh(BossModels.CrabPincer(1f), "Caranguejo/PincaD");
+            BlenderModel model = BossShapes.Load("caranguejo_colossal");
+            Mesh legLeft = BossShapes.Save(model, "PernaE0", meshFolder + "/Caranguejo/PernaE");
+            Mesh legRight = BossShapes.Save(model, "PernaD0", meshFolder + "/Caranguejo/PernaD");
             CaranguejoColossal boss = NewBoss<CaranguejoColossal>("CaranguejoColossal", "caranguejo_colossal", "Caranguejo Colossal");
-            GameObject body = Part("Corpo", boss.visual, bodyMesh, lit, Vector3.zero);
-            GameObject eyes = Part("Olhos", body.transform, eyesMesh, lit, new Vector3(0f, 7.0f, 3.5f));
+            GameObject body = Bone("Corpo", boss.visual, Vector3.zero, model, "Caranguejo/Corpo");
+            GameObject eyes = Bone("Olhos", body.transform, new Vector3(0f, 7.0f, 3.5f), model, "Caranguejo/Olhos");
             float[] depths = { 2.6f, 0.9f, -0.8f, -2.5f };
             float[] yaws = { 28f, 10f, -10f, -28f };
             var legs = new List<Transform>();
@@ -732,10 +718,10 @@ namespace Ilhado.EditorTools
                     legs.Add(leg.transform);
                 }
             }
-            GameObject leftClaw = Part("GarraE", boss.visual, clawLeft, lit, new Vector3(-4.2f, 4.8f, 3.6f));
-            GameObject rightClaw = Part("GarraD", boss.visual, clawRight, lit, new Vector3(4.2f, 4.8f, 3.6f));
-            GameObject leftPincer = Part("PincaE", leftClaw.transform, pincerLeft, lit, new Vector3(-2.4f, 1.3f, 8.3f));
-            GameObject rightPincer = Part("PincaD", rightClaw.transform, pincerRight, lit, new Vector3(2.4f, 1.3f, 8.3f));
+            GameObject leftClaw = Bone("GarraE", boss.visual, new Vector3(-4.2f, 4.8f, 3.6f), model, "Caranguejo/GarraE");
+            GameObject rightClaw = Bone("GarraD", boss.visual, new Vector3(4.2f, 4.8f, 3.6f), model, "Caranguejo/GarraD");
+            GameObject leftPincer = Bone("PincaE", leftClaw.transform, new Vector3(-2.4f, 1.3f, 8.3f), model, "Caranguejo/PincaE");
+            GameObject rightPincer = Bone("PincaD", rightClaw.transform, new Vector3(2.4f, 1.3f, 8.3f), model, "Caranguejo/PincaD");
             boss.body = body.transform;
             boss.eyes = eyes.transform;
             boss.legs = legs.ToArray();
@@ -743,6 +729,11 @@ namespace Ilhado.EditorTools
             boss.clawRight = rightClaw.transform;
             boss.pincerLeft = leftPincer.transform;
             boss.pincerRight = rightPincer.transform;
+            var sway = new List<BossSway.Piece>();
+            BossShapes.Flag(sway, body.transform, Vector3.zero, model, meshFolder + "/Caranguejo/Bandeira");
+            BossShapes.Loose(sway, body.transform, Vector3.zero, model, "Vela", meshFolder + "/Caranguejo/Vela", new BossSway.Piece { swing = new Vector3(5f, 0f, 2f), speed = 1.7f });
+            BossShapes.Loose(sway, body.transform, Vector3.zero, model, "Algas", meshFolder + "/Caranguejo/Algas", new BossSway.Piece { swing = new Vector3(6f, 0f, 3f), speed = 1.3f });
+            BossShapes.Sway(boss, sway);
             AddBox(boss.gameObject, new Vector3(0f, 5.2f, 0f), new Vector3(12.4f, 5.4f, 9.6f));
             AddBox(boss.gameObject, new Vector3(-6.6f, 5.4f, 10f), new Vector3(4f, 3.6f, 8f));
             AddBox(boss.gameObject, new Vector3(6.6f, 5.4f, 10f), new Vector3(4f, 3.6f, 8f));
@@ -770,36 +761,38 @@ namespace Ilhado.EditorTools
 
         static void BuildArvore()
         {
-            Mesh trunkMesh = SaveMesh(BossModels.TreeTrunk(), "Arvore/Tronco");
-            Mesh eyesMesh = SaveMesh(BossModels.TreeEyes(), "Arvore/Olhos");
-            Mesh branchesMesh = SaveMesh(BossModels.TreeBranches(), "Arvore/Galhos");
-            Mesh leavesMesh = SaveMesh(BossModels.TreeLeaves(), "Arvore/Folhas");
-            Mesh saplingMesh = SaveMesh(BossModels.Sapling(), "Arvore/Muda");
-            Mesh spikeMesh = SaveMesh(BossModels.RootSpike(), "Arvore/Raiz");
-            GameObject sapling = BuildSapling(saplingMesh);
+            BlenderModel model = BossShapes.Load("arvore_ancia");
+            Mesh spikeMesh = BossShapes.Save(model, "Raiz", meshFolder + "/Arvore/Raiz");
+            GameObject sapling = BuildSapling();
             ArvoreAncia boss = NewBoss<ArvoreAncia>("ArvoreAncia", "arvore_ancia", "Árvore Anciã");
-            GameObject trunk = Part("Tronco", boss.visual, trunkMesh, lit, Vector3.zero);
-            GameObject eyes = Part("Olhos", trunk.transform, eyesMesh, glow, new Vector3(0f, 12.9f, 2.75f));
-            GameObject canopy = Part("Copa", trunk.transform, branchesMesh, lit, new Vector3(0f, 14.6f, 0f));
-            GameObject leaves = Part("Folhas", canopy.transform, leavesMesh, lit, Vector3.zero);
+            GameObject trunk = Bone("Tronco", boss.visual, Vector3.zero, model, "Arvore/Tronco");
+            GameObject eyes = Part("Olhos", trunk.transform, BossShapes.Save(model, "Olhos", meshFolder + "/Arvore/Olhos"), glow, new Vector3(0f, 12.9f, 2.75f));
+            GameObject canopy = Bone("Copa", trunk.transform, new Vector3(0f, 14.6f, 0f), model, "Arvore/Galhos");
+            GameObject leaves = Bone("Folhas", canopy.transform, Vector3.zero, model, "Arvore/Folhas");
+            var sway = new List<BossSway.Piece>();
+            BossShapes.Loose(sway, leaves.transform, new Vector3(0f, 14.6f, 0f), model, "Cipos", meshFolder + "/Arvore/Cipos", new BossSway.Piece { swing = new Vector3(3f, 0f, 3f), speed = 1.1f });
+            BossShapes.Sway(boss, sway);
             for (int s = 0; s < 2; s++)
             {
                 float side = s == 0 ? -1f : 1f;
                 string suffix = s == 0 ? "E" : "D";
-                GameObject arm = Part("Braco" + suffix, trunk.transform, SaveMesh(BossModels.TreeArm(side), "Arvore/Braco" + suffix), lit, new Vector3(side * 3.1f, 14.0f, 0.2f));
-                GameObject forearm = Part("Antebraco" + suffix, arm.transform, SaveMesh(BossModels.TreeForearm(side), "Arvore/Antebraco" + suffix), lit, new Vector3(side * 1.6f, -4.6f, 0.5f));
-                GameObject leg = Part("Perna" + suffix, boss.visual, SaveMesh(BossModels.TreeLeg(side), "Arvore/Perna" + suffix), lit, new Vector3(side * 1.7f, 6.4f, 0f));
+                GameObject arm = Bone("Braco" + suffix, trunk.transform, new Vector3(side * 3.1f, 14.0f, 0.2f), model, "Arvore/Braco" + suffix);
+                GameObject forearm = Bone("Antebraco" + suffix, arm.transform, new Vector3(side * 1.6f, -4.6f, 0.5f), model, "Arvore/Antebraco" + suffix);
+                GameObject leg = Bone("Perna" + suffix, boss.visual, new Vector3(side * 1.7f, 6.4f, 0f), model, "Arvore/Perna" + suffix);
+                GameObject foot = Bone("Pe" + suffix, leg.transform, new Vector3(side * 0.3f, -5.2f, 0.1f), model, "Arvore/Pe" + suffix);
                 if (s == 0)
                 {
                     boss.armLeft = arm.transform;
                     boss.forearmLeft = forearm.transform;
                     boss.legLeft = leg.transform;
+                    boss.footLeft = foot.transform;
                 }
                 else
                 {
                     boss.armRight = arm.transform;
                     boss.forearmRight = forearm.transform;
                     boss.legRight = leg.transform;
+                    boss.footRight = foot.transform;
                 }
             }
             boss.canopy = canopy.transform;

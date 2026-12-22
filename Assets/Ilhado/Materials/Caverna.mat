@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Caverna
+  m_Shader: {fileID: 4800000, guid: 59c74f8611bb481c99631c1c12de8084, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _CellMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _DustLevel: 0.68
+    - _DustSoft: 0.05
+    - _FacetBevel: 0.05
+    - _FacetEdge: 0.05
+    - _FacetFlat: 0.92
+    - _FacetShade: 0.12
+    - _FacetSize: 1.25
+    - _FacetTilt: 0.14
+    - _FacetTone: 0.16
+    - _LayerSeam: 0.12
+    - _LayerSize: 1.25
+    - _MaskRough: 0.7
+    - _MaskSoft: 0.08
+    m_Colors:
+    - _CellCount: {r: 0, g: 0, b: 0, a: 0}
+    - _CellOrigin: {r: 0, g: 0, b: 0, a: 0}
+    - _Dust: {r: 0.29999998, g: 0.41999996, b: 0.19999996, a: 1}
+    - _LayerDark: {r: 0.8, g: 0.74, b: 0.72, a: 1}
+    - _LayerLight: {r: 1.16, g: 1.1, b: 1.02, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -47,6 +47,7 @@ namespace Ilhado.EditorTools
             library.speaker = Speaker();
             library.closeFire = CloseFire();
             BuildKit.SaveAsset(library, libraryPath);
+            Orbital();
             AssetDatabase.SaveAssets();
         }
 

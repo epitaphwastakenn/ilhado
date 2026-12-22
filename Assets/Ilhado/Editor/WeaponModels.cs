@@ -1,17 +1,32 @@
-using S = Ilhado.Swatch;
+using System.Collections.Generic;
 using UnityEngine;
+using S = Ilhado.Swatch;
 
 namespace Ilhado.EditorTools
 {
+    public sealed class ModelPart
+    {
+        public PartKind kind;
+        public MeshKit kit;
+        public Vector3 pivot;
+        public Vector3 grip;
+        public Vector3 travel;
+        public float turn;
+        public bool loose;
+    }
+
     public class WeaponModel
     {
         public readonly MeshKit kit = new MeshKit();
+        public readonly List<ModelPart> parts = new List<ModelPart>();
+        public ReloadStyle reloadStyle;
         public MeshKit bolt;
         public Vector3 boltPivot;
         public float boltTravel;
         public Vector3 muzzle;
         public float sightHeight;
         public float sightDistance = 0.22f;
+        public Vector3 scopeLens;
     }
 
     public static partial class WeaponModels

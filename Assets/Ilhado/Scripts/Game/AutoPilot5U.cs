@@ -131,7 +131,7 @@ namespace Ilhado
             Game.save.SaveWorld();
             yield return new WaitForSecondsRealtime(0.5f);
             WorldSave written = JsonUtility.FromJson<WorldSave>(File.ReadAllText(Path.Combine(folder, stem + ".json")));
-            Check(pilot, written.saveFormat == SaveMigration.currentFormat && written.worldGeneration == SaveMigration.currentGeneration && written.gameVersion == Application.version, $"salvo no formato {written.saveFormat}, geração {written.worldGeneration}, versão {written.gameVersion}, importado de {written.importedFrom}");
+            Check(pilot, written.saveFormat == SaveMigration.currentFormat && written.worldGeneration == SaveMigration.adaptedGeneration && written.gameVersion == Application.version, $"salvo no formato {written.saveFormat}, geração {written.worldGeneration}, versão {written.gameVersion}, importado de {written.importedFrom}");
             foreach (PlayerSave waiting in written.players.Where(other => !string.IsNullOrEmpty(other.pendingNotice))) pilot.Note($"recado guardado para {waiting.name}: {waiting.pendingNotice}");
             if (copy != null)
             {
@@ -224,8 +224,8 @@ namespace Ilhado
             List<StructureSave> live = Game.building.CaptureStructures();
             Check(pilot, Pieces(source.structures) == Pieces(live), $"peças {source.structures.Count} no arquivo, {live.Count} no mundo");
             Check(pilot, Storages(source.structures) == Storages(live), "conteúdo das caixas idêntico: " + source.structures.Sum(piece => Total(piece.storage)) + " itens");
-            float expected = source.structures.Sum(piece => Mathf.Min(piece.health, Game.data.buildCatalog.Find(piece.pieceId).maxHealth));
-            Check(pilot, Mathf.Abs(expected - live.Sum(piece => piece.health)) < 1f, $"vida somada {expected:0} (limitada ao máximo de hoje) / {live.Sum(piece => piece.health):0}");
+            float expected = source.structures.Sum(piece => BuildingSystem.StartHealth(Game.data.buildCatalog.Find(piece.pieceId), piece, false));
+            Check(pilot, Mathf.Abs(expected - live.Sum(piece => piece.health)) < 1f, $"vida somada {expected:0} (na proporção do máximo de hoje) / {live.Sum(piece => piece.health):0}");
             if (again) Check(pilot, SaveRelocator.lastAdjusted == 0 && SaveRelocator.lastMoved == 0, "segunda abertura não mexe mais nas bases");
             int blocked = 0;
             int buried = 0;
@@ -256,7 +256,7 @@ namespace Ilhado
                 if (Blocked(piece))
                 {
                     blocked++;
-                    pilot.Note("ainda bloqueada: " + piece.pieceId + " " + piece.position);
+                    pilot.Note("ainda bloqueada: " + piece.pieceId + " " + piece.position + " por " + blocker);
                 }
                 if (Buried(piece))
                 {
@@ -275,6 +275,8 @@ namespace Ilhado
             Check(pilot, blocked == 0 && buried == 0 && floating == 0, $"depois de abrir: {blocked} dentro de prédios, {buried} enterradas, {floating} no ar, de {live.Count}");
         }
 
+        static string blocker;
+
         static bool Blocked(StructureSave piece)
         {
             BuildPiece definition = Game.data.buildCatalog.Find(piece.pieceId);
@@ -292,7 +294,9 @@ namespace Ilhado
             int count = Physics.OverlapBoxNonAlloc(middle, half, overlaps, piece.rotation, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (overlaps[i].transform.IsChildOf(Game.pois.transform)) return true;
+                if (!overlaps[i].transform.IsChildOf(Game.pois.transform)) continue;
+                blocker = overlaps[i].name + " em " + overlaps[i].bounds.center.ToString("0.0") + " tamanho " + overlaps[i].bounds.size.ToString("0.0") + " dentro de " + (overlaps[i].transform.parent != null ? overlaps[i].transform.parent.name : "nada");
+                return true;
             }
             return false;
         }

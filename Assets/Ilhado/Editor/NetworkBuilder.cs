@@ -34,6 +34,10 @@ namespace Ilhado.EditorTools
             LootBuilder.Configure(root.AddComponent<GroundLoot>());
             root.AddComponent<FireSystem>();
             root.AddComponent<AirstrikeSystem>();
+            root.AddComponent<WeatherSystem>();
+            root.AddComponent<OrbitalSystem>();
+            VehicleBuilder.Configure(root.AddComponent<VehicleSystem>());
+            AltarBuilder.Configure(root.AddComponent<AltarSystem>());
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);
             AssetDatabase.SaveAssets();
         }

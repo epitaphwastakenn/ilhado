@@ -199,7 +199,7 @@ MonoBehaviour:
   pieceId: janela_madeira
   kind: 3
   tier: 0
-  maxHealth: 400
+  maxHealth: 550
   boundsCenter: {x: 0, y: 1.5, z: 0}
   boundsSize: {x: 3, y: 3, z: 0.3}
   visual: {fileID: 4508057052123796085}
@@ -266,6 +266,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: fuzil_dmr
   displayName: Fuzil DMR
-  description: "Semiautom\xE1tico de atirador designado, com luneta 3x. Dez tiros instant\xE2neos e retos para quem n\xE3o quer puxar ferrolho."
+  description: "Semiautom\xE1tico de atirador designado, com luneta de 2x a 8x. Dez tiros instant\xE2neos e retos para quem n\xE3o quer puxar ferrolho."
   category: 1
   rarity: 3
   width: 5
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 6, y: -90, z: 0}
   holdOffset: {x: 0, y: 0, z: 0}
   holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

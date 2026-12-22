@@ -23,7 +23,9 @@ namespace Ilhado
         Bar,
         Church,
         Camp,
-        Outdoor
+        Outdoor,
+        Deadzone,
+        Armory
     }
 
     public struct PoiLootRoom

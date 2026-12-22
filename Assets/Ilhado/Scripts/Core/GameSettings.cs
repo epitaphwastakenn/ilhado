@@ -50,12 +50,25 @@ namespace Ilhado
             set => PlayerPrefs.SetInt("thirdPerson", value ? 1 : 0);
         }
 
+        public static bool? sessionLeftHanded { get; set; }
+
+        public static bool leftHanded
+        {
+            get => sessionLeftHanded ?? PlayerPrefs.GetInt("leftHanded", 0) == 1;
+            set
+            {
+                if (sessionLeftHanded.HasValue) sessionLeftHanded = value;
+                else PlayerPrefs.SetInt("leftHanded", value ? 1 : 0);
+            }
+        }
+
         public static string sessionPlayerName { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             sessionPlayerName = null;
+            sessionLeftHanded = null;
             sessionLooks = null;
         }
 
@@ -77,7 +90,7 @@ namespace Ilhado
 
         public static string lastAddress
         {
-            get => PlayerPrefs.GetString("lastAddress", "26.0.0.1");
+            get => PlayerPrefs.GetString("lastAddress", string.Empty);
             set => PlayerPrefs.SetString("lastAddress", Clean(value, 64, "127.0.0.1"));
         }
 

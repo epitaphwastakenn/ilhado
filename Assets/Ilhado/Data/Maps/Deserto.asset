@@ -87,6 +87,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 4
     attempts: 40
+    sway: 0
   - name: Acacias do Oasis
     prefab: {fileID: 9164363852096389486, guid: 0efb804cb9f67334c942a73056ac5d41, type: 3}
     count: 160
@@ -140,6 +141,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Palmeiras
     prefab: {fileID: 921106237876226217, guid: b302c4963bb80b84ca70715232179717, type: 3}
     count: 260
@@ -203,6 +205,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 4
     attempts: 40
+    sway: 0
   - name: Bosque de Josue
     prefab: {fileID: 188272586767494391, guid: c0bbf45611575fb48ad729f3541c74f9, type: 3}
     count: 1100
@@ -266,6 +269,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Campo de Cactos
     prefab: {fileID: 2766332092263298245, guid: b1075ce010ba7fa4b9e8f9a9fe3487af, type: 3}
     count: 1300
@@ -329,6 +333,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Arvores Secas
     prefab: {fileID: 8176572309270391211, guid: 9248b3c5301ee964a8f98196d986e365, type: 3}
     count: 480
@@ -382,6 +387,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Cactos Pequenos
     prefab: {fileID: 7923106515192803899, guid: 31dfa34cfebdb6f47a512235c346334c, type: 3}
     count: 900
@@ -435,6 +441,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Cacto com Frutos
     prefab: {fileID: 8307783358152614854, guid: 817303bd0d2e7d348b2df3226cc5e528, type: 3}
     count: 320
@@ -468,6 +475,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Pedras
     prefab: {fileID: 6571826352700096056, guid: d54cf4617099d3043bf3675d127499ab, type: 3}
     count: 820
@@ -521,6 +529,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Rochas com Metal
     prefab: {fileID: 3734604949919307924, guid: 1f662d74de219714a8552a926f2eec3a, type: 3}
     count: 320
@@ -564,6 +573,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Pilares
     prefab: {fileID: 6942327274246717052, guid: 7a11ee67b8142f240bd236c35b6e2706, type: 3}
     count: 200
@@ -617,6 +627,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Rochedos da Encosta
     prefab: {fileID: 1835658388499158897, guid: d17b820590da5114182815b4f68bef97, type: 3}
     count: 240
@@ -670,6 +681,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Troncos Secos
     prefab: {fileID: 779364439088857579, guid: 363fa3eba3a4086478aed349383adcb9, type: 3}
     count: 150
@@ -713,6 +725,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 40
+    sway: 0
   - name: Tocos Secos
     prefab: {fileID: 9067036547490017879, guid: 1209e5036636fac45a3d425baa2bc135, type: 3}
     count: 160
@@ -756,6 +769,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 40
+    sway: 0
   - name: Arbusto Seco
     prefab: {fileID: 8408542974878370774, guid: b90f852cf79b6944f89c68203d3efaef, type: 3}
     count: 3200
@@ -789,6 +803,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 16
+    sway: 1
   - name: Capim Seco
     prefab: {fileID: 7456696515288345511, guid: 4552e0bfed4f62848a66a3453fbf707f, type: 3}
     count: 8000
@@ -822,6 +837,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 16
+    sway: 1
   - name: Pedrinhas do Deserto
     prefab: {fileID: 6483510426210504813, guid: a0f3cfc30465cd8408a1d35a55ea6b77, type: 3}
     count: 1800
@@ -855,6 +871,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Grama
     prefab: {fileID: 3965140879832510765, guid: a4f1591a32ee6fd478d29eccd0149ac6, type: 3}
     count: 900
@@ -888,6 +905,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   pois:
   - kind: 5
     count: 1

@@ -8,7 +8,11 @@ namespace Ilhado
     {
         static readonly int windId = Shader.PropertyToID("_FxWind");
 
-        public static Vector3 At(double time)
+        const float strongest = 4.5f;
+
+        public static Vector3 At(double time) => Weather.windShare > 0.001f ? Vector3.Lerp(Calm(time), Vector3.ClampMagnitude(Weather.wind, strongest), Weather.windShare) : Calm(time);
+
+        static Vector3 Calm(double time)
         {
             float slow = (float)(time * 0.0061 % 1000.0);
             float fast = (float)(time * 0.11 % 1000.0);

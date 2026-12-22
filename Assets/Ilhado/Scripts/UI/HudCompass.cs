@@ -13,11 +13,14 @@ namespace Ilhado
         public float poiRange = 150f;
         public float top = 14f;
         public float bossBarWidth = 720f;
+        const float bossBarHeight = 30f;
+        const float markSide = 8f;
+        const float markSpan = 46f;
+        const float labelStart = 54f;
 
         static readonly string[] directionNames = { "N", "NE", "L", "SE", "S", "SO", "O", "NO" };
         static readonly Color dayColor = new Color(1f, 0.8f, 0.3f, 1f);
         static readonly Color nightColor = new Color(0.72f, 0.8f, 1f, 1f);
-        static readonly Color bossColor = new Color(1f, 0.42f, 0.36f, 1f);
 
         class Mark
         {
@@ -36,7 +39,11 @@ namespace Ilhado
             public bool focused;
             public bool shown;
             public bool compact;
+            public bool flipped;
+            public bool wanted;
             public float width;
+            public float away;
+            public string measured;
         }
 
         Hud hud;
@@ -45,9 +52,11 @@ namespace Ilhado
         readonly List<Mark> ticks = new List<Mark>();
         readonly List<float> tickAngles = new List<float>();
         readonly List<PoiMark> poiMarks = new List<PoiMark>();
-        readonly List<PoiMark> relicMarks = new List<PoiMark>();
         readonly List<PoiMark> allyMarks = new List<PoiMark>();
-        readonly List<Vector2> allySpans = new List<Vector2>();
+        readonly List<PoiMark> bossMarks = new List<PoiMark>();
+        readonly List<Vector2> spans = new List<Vector2>();
+        readonly List<int> nearby = new List<int>();
+        BossBase shownBoss;
         RectTransform clockRow;
         TextMeshProUGUI clockLabel;
         RectTransform sunRect;
@@ -56,18 +65,17 @@ namespace Ilhado
         TextMeshProUGUI statusLabel;
         RectTransform bossRoot;
         UiCoreTween bossTween;
+        HudSlot bossSlot;
         TextMeshProUGUI bossName;
         Image bossFill;
         Image bossTrail;
-        TextMeshProUGUI relicLabel;
-        RectTransform relicRect;
-        CanvasGroup relicGroup;
         int shownDay = int.MinValue;
         int shownMinute = int.MinValue;
         int shownNight = -1;
         int shownBossDays = int.MinValue;
         int shownSafe = -1;
         int shownPvp = -1;
+        string shownLoose;
         bool bossShown;
         float bossTrailValue = 1f;
         float bossIntro;
@@ -83,13 +91,6 @@ namespace Ilhado
             BuildStrip();
             BuildClock();
             BuildBoss();
-            relicLabel = UiCoreStyle.Line(UiCoreStyle.Text(transform, "Relic", "A relíquia revelou sua posição para todos!", UiTheme.bodySize, UiTheme.bad, TextAlignmentOptions.Center));
-            relicLabel.fontStyle = FontStyles.Bold;
-            relicRect = relicLabel.rectTransform;
-            UiKit.Place(relicRect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -122f), new Vector2(900f, 30f));
-            relicGroup = relicLabel.gameObject.AddComponent<CanvasGroup>();
-            relicGroup.blocksRaycasts = false;
-            relicLabel.gameObject.SetActive(false);
         }
 
         void BuildStrip()
@@ -110,7 +111,7 @@ namespace Ilhado
                 if (named)
                 {
                     string text = directionNames[i / 3];
-                    TextMeshProUGUI letter = UiCoreStyle.OutlinedText(track, "Dir" + text, text, cardinal ? UiTheme.bodySize : UiTheme.smallSize - 1f, i == 0 ? UiTheme.accent : cardinal ? UiTheme.text : UiTheme.textDim, TextAlignmentOptions.Center);
+                    TextMeshProUGUI letter = UiCoreStyle.OutlinedText(track, "Dir" + text, text, cardinal ? UiTheme.bodySize : UiTheme.smallSize, i == 0 ? UiTheme.accent : cardinal ? UiTheme.text : UiTheme.textDim, TextAlignmentOptions.Center);
                     letter.fontStyle = FontStyles.Bold;
                     tick = letter.rectTransform;
                     UiKit.Place(tick, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(40f, 26f));
@@ -145,30 +146,31 @@ namespace Ilhado
             moonShadow.sprite = UiCoreStyle.circleSprite;
             UiKit.Place(moonShadow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(5f, 4f), new Vector2(15f, 15f));
             moonShadow.enabled = false;
-            statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(transform, "Status", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
+            statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(transform, "Status", string.Empty, UiTheme.smallSize, UiTheme.textSoft, TextAlignmentOptions.Center));
             UiKit.Place(statusLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top - stripHeight - 36f), new Vector2(760f, 24f));
         }
 
         void BuildBoss()
         {
             bossRoot = UiKit.CreateRect("Boss", transform);
-            UiKit.Place(bossRoot, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(bossBarWidth, 54f));
-            bossName = UiCoreStyle.Line(UiCoreStyle.Text(bossRoot, "Name", string.Empty, UiTheme.bodySize + 3f, bossColor, TextAlignmentOptions.Bottom));
-            bossName.fontStyle = FontStyles.Bold;
-            bossName.characterSpacing = 3f;
-            UiKit.Place(bossName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(bossBarWidth, 32f));
-            Image frame = UiKit.Panel(bossRoot, "Frame", new Color(0f, 0f, 0f, 0.6f), false);
-            UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(bossBarWidth, 18f));
+            UiKit.Place(bossRoot, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(bossBarWidth, bossBarHeight));
+            Image frame = UiKit.Panel(bossRoot, "Frame", new Color(0f, 0f, 0f, 0.62f), false);
+            UiKit.Stretch(frame.rectTransform);
             UiKit.Outline(frame.rectTransform, new Color(1f, 0.4f, 0.35f, 0.5f), 1f);
             bossTrail = UiKit.Panel(frame.rectTransform, "Trail", new Color(1f, 0.85f, 0.75f, 0.8f), false);
             bossTrail.type = Image.Type.Filled;
             bossTrail.fillMethod = Image.FillMethod.Horizontal;
             UiKit.Stretch(bossTrail.rectTransform, 2f, 2f, 2f, 2f);
-            bossFill = UiKit.Panel(frame.rectTransform, "Fill", new Color(0.82f, 0.16f, 0.14f, 1f), false);
+            bossFill = UiKit.Panel(frame.rectTransform, "Fill", new Color(0.72f, 0.14f, 0.13f, 1f), false);
             bossFill.type = Image.Type.Filled;
             bossFill.fillMethod = Image.FillMethod.Horizontal;
             UiKit.Stretch(bossFill.rectTransform, 2f, 2f, 2f, 2f);
+            bossName = UiCoreStyle.Line(UiCoreStyle.OutlinedText(bossRoot, "Name", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center));
+            bossName.fontStyle = FontStyles.Bold;
+            bossName.characterSpacing = 5f;
+            UiKit.Stretch(bossName.rectTransform);
             bossTween = UiCoreTween.Attach(bossRoot, 0.25f);
+            bossSlot = hud.stack.Add(HudZone.Alerts, bossRoot, 0, UiTheme.gapLarge, bossTween);
             bossTween.Hide();
         }
 
@@ -185,7 +187,6 @@ namespace Ilhado
             if (!show)
             {
                 if (bossShown) SetBossShown(false);
-                if (relicLabel.gameObject.activeSelf) relicLabel.gameObject.SetActive(false);
                 return;
             }
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
@@ -194,12 +195,13 @@ namespace Ilhado
             Camera camera = HudProjection.LocalCamera();
             float heading = HudProjection.Heading(camera, player);
             UpdateTicks(heading);
+            spans.Clear();
+            UpdateBossMarks(player, heading);
             UpdateAllies(player, heading);
             UpdatePois(player, heading);
             UpdateClock();
             UpdateStatus(player, dt);
             UpdateBoss(dt);
-            UpdateRelic(player, heading);
         }
 
         void UpdateTicks(float heading)
@@ -229,64 +231,121 @@ namespace Ilhado
             float pixels = stripWidth / visibleDegrees;
             float limit = stripWidth * 0.5f - 16f;
             Vector3 position = player.transform.position;
-            int focus = -1;
-            float best = 9f;
+            nearby.Clear();
             for (int i = 0; i < poiMarks.Count; i++)
             {
                 PoiMark mark = poiMarks[i];
-                bool show = false;
-                if (i < count)
+                mark.wanted = false;
+                if (i >= count) continue;
+                PoiInfo poi = pois[i];
+                float dx = poi.position.x - position.x;
+                float dz = poi.position.z - position.z;
+                mark.away = Mathf.Sqrt(dx * dx + dz * dz);
+                if (mark.away > poiRange || mark.away <= Mathf.Max(8f, poi.radius * 0.5f)) continue;
+                int at = nearby.Count;
+                while (at > 0 && poiMarks[nearby[at - 1]].away > mark.away) at--;
+                nearby.Insert(at, i);
+            }
+            int focus = -1;
+            float best = 9f;
+            for (int k = 0; k < nearby.Count; k++)
+            {
+                float delta = BearingTo(pois[nearby[k]].position, position, heading);
+                if (Mathf.Abs(delta) >= best || Touches(delta * pixels, markSpan)) continue;
+                best = Mathf.Abs(delta);
+                focus = nearby[k];
+            }
+            if (focus >= 0)
+            {
+                PoiMark mark = poiMarks[focus];
+                float x = BearingTo(pois[focus].position, position, heading) * pixels;
+                if (mark.measured != pois[focus].name)
                 {
-                    PoiInfo poi = pois[i];
-                    float dx = poi.position.x - position.x;
-                    float dz = poi.position.z - position.z;
-                    float distance = Mathf.Sqrt(dx * dx + dz * dz);
-                    if (distance <= poiRange && distance > Mathf.Max(8f, poi.radius * 0.5f))
-                    {
-                        float delta = Mathf.DeltaAngle(heading, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
-                        float x = delta * pixels;
-                        if (Mathf.Abs(x) <= limit && !TouchesAlly(x, 46f))
-                        {
-                            show = true;
-                            if (mark.kind != poi.kind || !mark.shown) mark.diamond.color = KindColor(poi.kind);
-                            mark.kind = poi.kind;
-                            mark.rect.anchoredPosition = new Vector2(x, -2f);
-                            int meters = Mathf.RoundToInt(distance);
-                            if (meters != mark.shownMeters)
-                            {
-                                mark.shownMeters = meters;
-                                mark.distance.SetText("{0}m", meters);
-                            }
-                            if (Mathf.Abs(delta) < best && !TouchesAlly(x, 150f))
-                            {
-                                best = Mathf.Abs(delta);
-                                focus = i;
-                            }
-                        }
-                    }
+                    mark.measured = pois[focus].name;
+                    mark.width = UiCoreStyle.Measure(mark.label, mark.measured).x;
                 }
-                if (show != mark.shown)
-                {
-                    mark.shown = show;
-                    mark.rect.gameObject.SetActive(show);
-                }
+                bool named = !Touches(x, labelStart + mark.width);
+                ShowPoi(mark, pois[focus], x, named ? labelStart + mark.width : markSpan);
+                if (!named) focus = -1;
+            }
+            for (int k = 0; k < nearby.Count; k++)
+            {
+                PoiMark mark = poiMarks[nearby[k]];
+                PoiInfo poi = pois[nearby[k]];
+                float x = BearingTo(poi.position, position, heading) * pixels;
+                if (!mark.wanted && Mathf.Abs(x) <= limit && !Touches(x, markSpan)) ShowPoi(mark, poi, x, markSpan);
             }
             for (int i = 0; i < poiMarks.Count; i++)
             {
                 PoiMark mark = poiMarks[i];
+                if (mark.wanted != mark.shown)
+                {
+                    mark.shown = mark.wanted;
+                    mark.rect.gameObject.SetActive(mark.shown);
+                }
                 bool focused = i == focus;
                 if (focused == mark.focused) continue;
                 mark.focused = focused;
-                mark.label.text = focused && i < count ? pois[i].name : string.Empty;
+                mark.label.text = focused ? pois[i].name : string.Empty;
             }
         }
 
-        PoiMark CreateRelicMark()
+        static float BearingTo(Vector3 target, Vector3 from, float heading) => Mathf.DeltaAngle(heading, Mathf.Atan2(target.x - from.x, target.z - from.z) * Mathf.Rad2Deg);
+
+        void ShowPoi(PoiMark mark, PoiInfo poi, float x, float width)
         {
-            PoiMark mark = CreatePoiMark();
-            mark.diamond.color = UiTheme.bad;
-            mark.label.color = UiTheme.bad;
-            return mark;
+            if (mark.kind != poi.kind || !mark.shown) mark.diamond.color = MapIntel.KindColor(poi.kind);
+            mark.kind = poi.kind;
+            mark.wanted = true;
+            mark.rect.anchoredPosition = new Vector2(x, -2f);
+            spans.Add(new Vector2(x - markSide, x + width));
+            int meters = Mathf.RoundToInt(mark.away);
+            if (meters == mark.shownMeters) return;
+            mark.shownMeters = meters;
+            mark.distance.SetText("{0}m", meters);
+        }
+
+        void UpdateBossMarks(PlayerAgent local, float heading)
+        {
+            IReadOnlyList<BossBase> bosses = BossBase.all;
+            while (bossMarks.Count < bosses.Count)
+            {
+                PoiMark created = CreatePoiMark();
+                created.diamond.color = UiTheme.bad;
+                bossMarks.Add(created);
+            }
+            float pixels = stripWidth / visibleDegrees;
+            float limit = stripWidth * 0.5f - 16f;
+            for (int i = 0; i < bossMarks.Count; i++)
+            {
+                PoiMark mark = bossMarks[i];
+                BossBase boss = i < bosses.Count ? bosses[i] : null;
+                bool show = boss != null && boss.IsSpawned && boss.isAlive;
+                if (show)
+                {
+                    Vector3 offset = boss.transform.position - local.transform.position;
+                    float x = Mathf.Clamp(BearingTo(boss.transform.position, local.transform.position, heading) * pixels, -limit, limit);
+                    mark.rect.anchoredPosition = new Vector2(x, -2f);
+                    Flip(mark, x > limit - markSpan);
+                    bool covered = Touches(mark.flipped ? x - markSpan : x, markSpan);
+                    if (mark.compact != covered)
+                    {
+                        mark.compact = covered;
+                        mark.distance.enabled = !covered;
+                    }
+                    spans.Add(covered ? new Vector2(x - markSide, x + markSide) : mark.flipped ? new Vector2(x - markSpan, x + markSide) : new Vector2(x - markSide, x + markSpan));
+                    int meters = Mathf.RoundToInt(new Vector2(offset.x, offset.z).magnitude);
+                    if (meters != mark.shownMeters)
+                    {
+                        mark.shownMeters = meters;
+                        mark.distance.SetText("{0}m", meters);
+                    }
+                    mark.diamond.rectTransform.localScale = Vector3.one * (1.35f + 0.15f * Mathf.Sin(clock * 4f));
+                }
+                if (show == mark.shown) continue;
+                mark.shown = show;
+                mark.rect.gameObject.SetActive(show);
+            }
         }
 
         void UpdateAllies(PlayerAgent local, float heading)
@@ -296,7 +355,6 @@ namespace Ilhado
             float limit = stripWidth * 0.5f - 16f;
             Vector3 position = local.transform.position;
             int used = 0;
-            allySpans.Clear();
             for (int i = 0; groups != null && i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
@@ -319,17 +377,17 @@ namespace Ilhado
                 if (mark.label.text != player.displayName)
                 {
                     mark.label.text = player.displayName;
-                    mark.width = mark.label.GetPreferredValues(player.displayName).x;
+                    mark.width = UiCoreStyle.Measure(mark.label, player.displayName).x;
                     mark.distance.rectTransform.anchoredPosition = new Vector2(mark.width + 9f, 0f);
                 }
-                bool compact = TouchesAlly(x, mark.width + 50f);
+                bool compact = Touches(x, mark.width + 50f);
                 if (mark.compact != compact)
                 {
                     mark.compact = compact;
                     mark.label.enabled = !compact;
                     mark.distance.enabled = !compact;
                 }
-                allySpans.Add(new Vector2(x - 8f, x + (compact ? 8f : mark.width + 50f)));
+                spans.Add(new Vector2(x - 8f, x + (compact ? 8f : mark.width + 50f)));
                 int meters = Mathf.RoundToInt(distance);
                 if (meters != mark.shownMeters)
                 {
@@ -348,13 +406,21 @@ namespace Ilhado
             }
         }
 
-        bool TouchesAlly(float x, float width)
+        bool Touches(float x, float width)
         {
-            for (int i = 0; i < allySpans.Count; i++)
+            for (int i = 0; i < spans.Count; i++)
             {
-                if (x - 6f < allySpans[i].y && x + width > allySpans[i].x) return true;
+                if (x - 6f < spans[i].y && x + width > spans[i].x) return true;
             }
             return false;
+        }
+
+        static void Flip(PoiMark mark, bool left)
+        {
+            if (mark.flipped == left) return;
+            mark.flipped = left;
+            mark.distance.alignment = left ? TextAlignmentOptions.Right : TextAlignmentOptions.Left;
+            UiKit.Place(mark.distance.rectTransform, new Vector2(left ? 0f : 1f, 0.5f), new Vector2(left ? 1f : 0f, 0.5f), new Vector2(left ? -3f : 3f, 0f), new Vector2(48f, 16f));
         }
 
         PoiMark CreateAllyMark()
@@ -382,26 +448,6 @@ namespace Ilhado
             UiKit.Place(mark.label.rectTransform, new Vector2(1f, 0.5f), new Vector2(0f, 0.5f), new Vector2(48f, 0f), new Vector2(200f, 16f));
             mark.rect.gameObject.SetActive(false);
             return mark;
-        }
-
-        static Color KindColor(PoiKind kind)
-        {
-            switch (kind)
-            {
-                case PoiKind.Town: return new Color(0.92f, 0.92f, 0.95f, 1f);
-                case PoiKind.Village: return new Color(1f, 0.78f, 0.5f, 1f);
-                case PoiKind.Farm: return new Color(0.76f, 0.88f, 0.4f, 1f);
-                case PoiKind.FishingCamp: return new Color(0.36f, 0.9f, 0.86f, 1f);
-                case PoiKind.SurvivorCamp: return new Color(0.6f, 0.88f, 0.5f, 1f);
-                case PoiKind.Outpost: return new Color(0.86f, 0.74f, 0.98f, 1f);
-                case PoiKind.GasStation: return new Color(1f, 0.5f, 0.62f, 1f);
-                case PoiKind.Cabin: return new Color(0.86f, 0.7f, 0.5f, 1f);
-                case PoiKind.Military: return new Color(0.95f, 0.36f, 0.3f, 1f);
-                case PoiKind.Camp: return new Color(1f, 0.6f, 0.25f, 1f);
-                case PoiKind.Trader: return new Color(0.45f, 0.9f, 0.4f, 1f);
-                case PoiKind.BossArena: return new Color(0.82f, 0.42f, 1f, 1f);
-                default: return new Color(0.45f, 0.75f, 1f, 1f);
-            }
         }
 
         void UpdateClock()
@@ -447,14 +493,18 @@ namespace Ilhado
             int bossDays = world != null ? world.daysUntilBoss : int.MinValue;
             int safe = safeZone ? 1 : 0;
             int pvp = world != null && world.pvp.Value ? 1 : 0;
-            if (bossDays == shownBossDays && safe == shownSafe && pvp == shownPvp) return;
+            BossBase loose = Game.bosses != null ? Game.bosses.activeBoss : null;
+            string looseName = loose == null ? null : loose == shownBoss ? string.Empty : loose.displayName;
+            if (bossDays == shownBossDays && safe == shownSafe && pvp == shownPvp && looseName == shownLoose) return;
+            shownLoose = looseName;
             shownBossDays = bossDays;
             shownSafe = safe;
             shownPvp = pvp;
             string text = string.Empty;
             if (world != null)
             {
-                if (bossDays <= 0) text = UiKit.Colored("Chefe hoje!", UiTheme.bad);
+                if (looseName != null) text = looseName.Length > 0 ? UiKit.Colored(looseName + " à solta", UiTheme.bad) : string.Empty;
+                else if (bossDays <= 0) text = UiKit.Colored("Chefe hoje!", UiTheme.bad);
                 else if (bossDays == 1) text = UiKit.Colored("Chefe amanhã!", new Color(1f, 0.6f, 0.45f, 1f));
                 else text = "Chefe em " + bossDays + " dias";
             }
@@ -468,8 +518,9 @@ namespace Ilhado
         void UpdateBoss(float dt)
         {
             BossDirector director = Game.bosses;
-            var boss = director != null ? director.activeBoss : null;
+            var boss = director != null ? director.HudBoss(Game.localPlayer) : null;
             bool active = boss != null;
+            shownBoss = boss;
             if (active != bossShown) SetBossShown(active);
             if (!active) return;
             string title = boss.displayName;
@@ -490,6 +541,7 @@ namespace Ilhado
         void SetBossShown(bool show)
         {
             bossShown = show;
+            bossSlot.Show(show, bossBarHeight);
             if (show)
             {
                 bossIntro = 0f;
@@ -501,43 +553,6 @@ namespace Ilhado
             {
                 bossTween.Out(new Vector2(0f, 20f), true);
             }
-            relicRect.anchoredPosition = new Vector2(0f, show ? -190f : -122f);
-        }
-
-        void UpdateRelic(PlayerAgent player, float heading)
-        {
-            IReadOnlyList<RelicPing> pings = Game.bosses != null ? Game.bosses.relicPings : null;
-            int count = pings != null ? pings.Count : 0;
-            bool revealed = false;
-            float pixels = stripWidth / visibleDegrees;
-            float limit = stripWidth * 0.5f - 16f;
-            while (relicMarks.Count < count) relicMarks.Add(CreateRelicMark());
-            for (int i = 0; i < relicMarks.Count; i++)
-            {
-                PoiMark mark = relicMarks[i];
-                bool show = i < count && pings[i].clientId != player.OwnerClientId;
-                if (i < count && !show) revealed = true;
-                if (show)
-                {
-                    Vector3 offset = pings[i].position - player.transform.position;
-                    float x = Mathf.Clamp(Mathf.DeltaAngle(heading, Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg) * pixels, -limit, limit);
-                    mark.rect.anchoredPosition = new Vector2(x, -2f);
-                    int meters = Mathf.RoundToInt(new Vector2(offset.x, offset.z).magnitude);
-                    if (meters != mark.shownMeters)
-                    {
-                        mark.shownMeters = meters;
-                        mark.distance.SetText("{0}m", meters);
-                    }
-                    if (!mark.shown) mark.label.text = pings[i].name;
-                    mark.diamond.rectTransform.localScale = Vector3.one * (1.3f + 0.3f * Mathf.Sin(clock * 8f));
-                }
-                if (show == mark.shown) continue;
-                mark.shown = show;
-                mark.rect.gameObject.SetActive(show);
-            }
-            if (relicLabel.gameObject.activeSelf != revealed) relicLabel.gameObject.SetActive(revealed);
-            if (!revealed) return;
-            relicGroup.alpha = 0.65f + 0.35f * Mathf.Sin(clock * 5f);
         }
     }
 }

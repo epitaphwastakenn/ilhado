@@ -117,11 +117,6 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("bossDuel", RunDuel);
             AutoPilot.RegisterMode("bossView", RunView);
-            AutoPilot.RegisterMode("relicTest", RunRelic);
-            string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-relicTest") < 0 || Arg("-autopilot", null) != "client") return;
-            GameEvents.relicCarriersChanged += () => Debug.Log("[reliquia] " + DescribePings());
-            GameEvents.notified += (text, color) => Debug.Log("[reliquia] aviso: " + text);
         }
 
         static string Arg(string key, string fallback)
@@ -794,49 +789,6 @@ namespace Ilhado
             Vector3 side = Vector3.Cross(Vector3.up, back);
             float far = BossBase.PlanarDistance(body, feet) * 0.55f + 20f;
             pilot.DroneShot(name, middle + (back + side * 0.45f).normalized * far + Vector3.up * (far * 0.62f), middle + Vector3.up * current.height * 0.2f, 64f, 900f);
-        }
-
-        static void RunRelic(AutoPilot pilot, PlayerAgent player, float t)
-        {
-            if (pilot.Once("rWire"))
-            {
-                pilot.Once("timeout");
-                GameEvents.relicCarriersChanged += () => LogPings(pilot);
-                GameEvents.notified += (text, color) => pilot.Note("aviso: " + text);
-            }
-            if (player.vitals != null) player.vitals.godMode = true;
-            if (t > 2f && pilot.Once("rGive")) DebugCheats.Give(player, "camiseta", 1);
-            if (t > 3f && pilot.Once("rShirt")) pilot.EquipAll(player);
-            if (t > 4f && pilot.Once("rRelic")) DebugCheats.Give(player, "reliquia_rei_gosma", 1);
-            if (t > 5f && pilot.Once("rEquip"))
-            {
-                pilot.EquipAll(player);
-                pilot.Note($"reliquia equipada aos {Time.time:0.0}s");
-            }
-            if (t < 7f) return;
-            if (pilot.Once("rCheck")) pilot.Note($"visual da reliquia={player.inventory.visuals.Value.relic} proxima revelacao em {Game.bosses.SecondsToReveal(player):0}s pings={Game.bosses.relicPings.Count}");
-            GameInput.simulatedMove = new Vector2(Mathf.Sin(t * 0.3f), 1f);
-            if (Game.bosses.relicPings.Count == 0)
-            {
-                if (t > float.Parse(Arg("-relicTime", "255"))) pilot.Leave();
-                return;
-            }
-            RelicPing ping = Game.bosses.relicPings[0];
-            float age = Time.time - ping.shownAt;
-            int number = Mathf.RoundToInt(ping.shownAt);
-            if (age > 1.5f && pilot.Once("rShot" + number)) pilot.Shot("reliquia_bussola_" + number);
-            if (age > 2f && pilot.Once("rMap" + number)) Game.ui.OpenMap();
-            if (age > 3.2f && pilot.Once("rMapShot" + number)) pilot.Shot("reliquia_mapa_" + number);
-            if (age > 4f && pilot.Once("rFar" + number)) pilot.Note($"portador ja andou {BossBase.PlanarDistance(ping.position, player.transform.position):0.0}m desde o ponto revelado (posicao congelada)");
-            if (age > 4.2f && pilot.Once("rClose" + number)) Game.ui.CloseAll();
-        }
-
-        static void LogPings(AutoPilot pilot) => pilot.Note(DescribePings());
-
-        static string DescribePings()
-        {
-            IReadOnlyList<RelicPing> pings = Game.bosses.relicPings;
-            return pings.Count == 0 ? $"ping apagado aos {Time.time:0.0}s" : $"ping de {pings[0].name} aos {Time.time:0.0}s em ({pings[0].position.x:0},{pings[0].position.z:0})";
         }
     }
 }

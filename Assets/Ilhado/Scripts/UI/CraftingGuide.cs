@@ -248,7 +248,7 @@ namespace Ilhado
             LootTag second = LootTag.General;
             float firstShare = 0f;
             float secondShare = 0f;
-            for (LootTag tag = LootTag.Kitchen; tag <= LootTag.Outdoor; tag++)
+            for (LootTag tag = LootTag.Kitchen; tag <= LootTag.Deadzone; tag++)
             {
                 if (tag == LootTag.Church || tag == LootTag.Outdoor) continue;
                 float share = ShareIn(Game.data.FindLoot(GroundLoot.TableId(map.id, tag)), item);
@@ -297,6 +297,7 @@ namespace Ilhado
                 case LootTag.Clothing: return "lojas de roupa";
                 case LootTag.Police: return "delegacias";
                 case LootTag.Military: return "bases militares";
+                case LootTag.Deadzone: return "Zona Morta";
                 case LootTag.Hunting: return "cabanas de caça";
                 case LootTag.Tools: return "galpões";
                 case LootTag.Garage: return "garagens";

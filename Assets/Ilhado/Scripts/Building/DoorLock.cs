@@ -292,7 +292,7 @@ namespace Ilhado
                 OpenLockScreen();
                 return;
             }
-            GameEvents.Notify("Cadeado instalado: só você abre. Segure " + GameInput.KeyLabel(GameButton.Interact) + " na porta para liberar o grupo", UiTheme.good);
+            GameEvents.Notify("Cadeado instalado. Segure " + GameInput.KeyLabel(GameButton.Interact) + " na porta para liberar o grupo", UiTheme.good);
         }
 
         [Rpc(SendTo.SpecifiedInParams)]

@@ -189,7 +189,7 @@ MonoBehaviour:
   pieceId: parede_pedra
   kind: 1
   tier: 1
-  maxHealth: 900
+  maxHealth: 1600
   boundsCenter: {x: 0, y: 1.5, z: 0}
   boundsSize: {x: 3, y: 3, z: 0.3}
   visual: {fileID: 3138783725720305647}
@@ -253,6 +253,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

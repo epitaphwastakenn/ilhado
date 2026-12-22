@@ -98,6 +98,7 @@ namespace Ilhado
         {
             if (Game.building == null) return;
             Game.building.QueryNearby(middle, blastRadius + 1f, pieces);
+            pieces.RemoveAll(piece => piece == null || !DamageSystem.Exposed(middle, piece));
             for (int i = 0; i < pieces.Count; i++)
             {
                 StructurePiece piece = pieces[i];

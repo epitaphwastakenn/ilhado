@@ -38,6 +38,7 @@ namespace Ilhado.EditorTools
             var terrain = world.AddComponent<TerrainGenerator>();
             var pois = world.AddComponent<PoiGenerator>();
             var cycle = world.AddComponent<DayNightCycle>();
+            world.AddComponent<LampDirector>();
             WorldBuilder.Configure(terrain);
             WorldBuilder.Configure(pois);
             WorldBuilder.Configure(cycle, sun);

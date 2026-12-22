@@ -8,9 +8,9 @@ namespace Ilhado
 {
     public class PauseMenu : UiScreen, IMenuFocus
     {
-        public float windowWidth = 580f;
-        public float buttonHeight = 52f;
-        public float buttonSpacing = 8f;
+        const float windowWidth = 460f;
+        const float buttonSpacing = 8f;
+        const float infoHeight = 58f;
 
         readonly StringBuilder builder = new StringBuilder(256);
         RectTransform window;
@@ -23,39 +23,39 @@ namespace Ilhado
         Button leaveButton;
         TextMeshProUGUI infoLabel;
         Button[] buttons;
-        string[] addresses;
         float refreshTimer;
 
         protected override void Build()
         {
             UiKit.Stretch(rect);
             UiCoreStyle.Overlay(rect, UiTheme.overlay);
-            window = UiCoreStyle.Window(rect, "Window", "MENU", new Vector2(windowWidth, 720f), out RectTransform body, out TextMeshProUGUI title);
-            title.characterSpacing = 4f;
+            window = UiCoreStyle.Window(rect, "Window", "Menu", new Vector2(windowWidth, 600f), out RectTransform body, out TextMeshProUGUI title);
             resumeButton = AddButton(body, "Resume", "Continuar", Close, true);
             settingsButton = AddButton(body, "Settings", "Configurações", OpenSettings, false);
-            groupButton = AddButton(body, "Group", "Grupo: convidar amigos", OpenGroup, false);
+            groupButton = AddButton(body, "Group", "Grupo", OpenGroup, false);
             saveButton = AddButton(body, "Save", "Salvar mundo", SaveWorld, false);
-            copyButton = AddButton(body, "CopyAddress", "Copiar IP para os amigos", CopyAddress, false);
+            copyButton = AddButton(body, "CopyAddress", "Copiar IP", CopyAddress, false);
             leaveButton = AddButton(body, "Leave", "Desconectar", Leave, false);
             buttons = new[] { resumeButton, settingsButton, groupButton, saveButton, copyButton, leaveButton };
-            infoLabel = UiKit.Label(body, "Info", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
-            RectTransform infoRect = infoLabel.rectTransform;
-            infoRect.anchorMin = new Vector2(0f, 0f);
-            infoRect.anchorMax = new Vector2(1f, 1f);
-            infoRect.pivot = new Vector2(0.5f, 1f);
+            Image line = UiKit.Panel(body, "Line", UiTheme.border, false);
+            UiCoreStyle.Bottom(line.rectTransform, 1f).anchoredPosition = new Vector2(0f, infoHeight);
+            infoLabel = UiKit.Label(body, "Info", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.BottomLeft);
+            infoLabel.lineSpacing = 12f;
+            infoLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            infoLabel.overflowMode = TextOverflowModes.Ellipsis;
+            UiCoreStyle.Bottom(infoLabel.rectTransform, infoHeight - 8f);
             tween = UiCoreTween.Attach(window, 0.12f);
             Layout();
         }
 
         Button AddButton(RectTransform body, string name, string label, UnityAction action, bool accent)
         {
-            Button button = accent ? UiCoreStyle.AccentButton(body, name, label, action, UiTheme.bodySize + 1f) : UiCoreStyle.Button(body, name, label, action, UiTheme.bodySize + 1f);
+            Button button = accent ? UiCoreStyle.AccentButton(body, name, label, action, UiTheme.bodySize) : UiCoreStyle.Button(body, name, label, action, UiTheme.bodySize);
             var buttonRect = (RectTransform)button.transform;
             buttonRect.anchorMin = new Vector2(0f, 1f);
             buttonRect.anchorMax = new Vector2(1f, 1f);
             buttonRect.pivot = new Vector2(0.5f, 1f);
-            buttonRect.sizeDelta = new Vector2(0f, buttonHeight);
+            buttonRect.sizeDelta = new Vector2(0f, UiTheme.buttonLarge);
             return button;
         }
 
@@ -66,11 +66,9 @@ namespace Ilhado
             {
                 if (!buttons[i].gameObject.activeSelf) continue;
                 ((RectTransform)buttons[i].transform).anchoredPosition = new Vector2(0f, -y);
-                y += buttonHeight + buttonSpacing;
+                y += UiTheme.buttonLarge + buttonSpacing;
             }
-            RectTransform infoRect = infoLabel.rectTransform;
-            infoRect.offsetMin = Vector2.zero;
-            infoRect.offsetMax = new Vector2(0f, -y - 8f);
+            window.sizeDelta = new Vector2(windowWidth, UiCoreStyle.headerHeight + UiTheme.gapLarge * 2f + y - buttonSpacing + UiTheme.gapLarge + infoHeight);
         }
 
         protected override void OnOpened()
@@ -83,7 +81,6 @@ namespace Ilhado
             UiCoreStyle.SetCaption(leaveButton, host ? "Salvar e sair" : "Desconectar");
             groupButton.interactable = Game.groups != null;
             tween.In(new Vector2(0f, -18f));
-            addresses = host && Game.session != null ? Game.session.LocalAddresses() : null;
             RefreshInfo();
             FocusDefault();
             Sfx.Play(SfxId.UiOpen, 0.5f);
@@ -113,36 +110,21 @@ namespace Ilhado
             if (world != null)
             {
                 MapDefinition map = world.map;
-                builder.Append("<b>").Append(UiKit.Colored("Mundo", UiTheme.text)).Append(":</b> ").Append(UiCoreStyle.Escape(world.worldName.Value.ToString()));
-                if (map != null) builder.Append("  ·  ").Append(map.displayName);
-                builder.Append("  ·  Dia ").Append(world.day.Value);
-                builder.Append(world.pvp.Value ? "  ·  PvP ligado" : "  ·  PvP desligado").Append('\n');
+                builder.Append(UiKit.Colored(UiCoreStyle.Escape(world.worldName.Value.ToString()), UiTheme.text));
+                if (map != null) builder.Append("   ·   ").Append(map.displayName);
+                builder.Append("   ·   Dia ").Append(world.day.Value).Append('\n');
             }
             int count = 0;
             for (int i = 0; i < Game.players.Count; i++)
             {
                 if (Game.players[i] != null) count++;
             }
-            builder.Append("<b>").Append(UiKit.Colored("Jogadores (" + count + ")", UiTheme.text)).Append(":</b> ");
-            bool first = true;
-            for (int i = 0; i < Game.players.Count; i++)
+            builder.Append(count == 1 ? "1 jogador" : count + " jogadores");
+            for (int i = 0; count > 1 && i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
                 if (player == null) continue;
-                if (!first) builder.Append(", ");
-                first = false;
-                builder.Append(UiCoreStyle.Escape(player.displayName));
-            }
-            builder.Append('\n');
-            SessionManager session = Game.session;
-            if ((Game.isHost || Game.isServer) && session != null)
-            {
-                builder.Append('\n').Append(UiKit.Colored("Seu mundo aparece em \"Entrar\" para os amigos na mesma rede. Pelo IP:", UiTheme.text)).Append('\n');
-                MainMenu.AppendAddresses(builder, addresses, session.port);
-            }
-            else if (Game.isClient)
-            {
-                builder.Append('\n').Append("Conectado a ").Append(GameSettings.lastAddress).Append(':').Append(GameSettings.lastPort);
+                builder.Append(i == 0 ? "   ·   " : ", ").Append(UiCoreStyle.Escape(player.displayName));
             }
             infoLabel.text = builder.ToString();
         }
@@ -161,9 +143,7 @@ namespace Ilhado
         void CopyAddress()
         {
             SessionManager session = Game.session;
-            if (session == null) return;
-            if (addresses == null) addresses = session.LocalAddresses();
-            MainMenu.CopyAddress(addresses, session.port);
+            if (session != null) MainMenu.CopyAddress(session.LocalAddresses(), session.port);
         }
 
         void SaveWorld()
@@ -177,7 +157,7 @@ namespace Ilhado
         {
             bool host = Game.isHost || Game.isServer;
             string title = host ? "Salvar e sair?" : "Desconectar?";
-            string message = host ? "O mundo será salvo e o servidor será fechado. Seus amigos serão desconectados." : "Você vai sair do servidor. Seu personagem fica salvo no mundo do anfitrião.";
+            string message = host ? "O mundo é salvo e quem estiver jogando com você sai junto." : "Seu personagem fica salvo neste mundo.";
             if (root == null)
             {
                 DoLeave();

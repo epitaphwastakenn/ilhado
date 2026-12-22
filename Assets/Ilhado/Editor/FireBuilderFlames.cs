@@ -129,13 +129,14 @@ namespace Ilhado.EditorTools
                 source.playOnAwake = false;
                 source.loop = true;
                 source.volume = 0f;
-                source.spatialBlend = i == 0 ? 0.85f : 1f;
+                source.spatialBlend = 1f;
                 source.rolloffMode = AudioRolloffMode.Linear;
                 source.minDistance = i == 0 ? 9f : 3f;
                 source.maxDistance = i == 0 ? 90f : 42f;
                 source.dopplerLevel = 0f;
                 source.spread = i == 0 ? 120f : 30f;
                 view.voices[i] = source;
+                holder.AddComponent<SoundMuffle>().carries = false;
             }
             return BuildKit.SavePrefab(root, prefabFolder + "/FogoDoMundo.prefab");
         }

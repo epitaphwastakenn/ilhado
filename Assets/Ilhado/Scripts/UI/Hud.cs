@@ -32,6 +32,11 @@ namespace Ilhado
         public HudMinimap minimap { get; private set; }
         public HudGroup groupHints { get; private set; }
         public HudBreath breath { get; private set; }
+        public HudVehicle vehicle { get; private set; }
+        public HudWeather weather { get; private set; }
+        public HudStack stack { get; private set; }
+        public HudHazard hazard { get; private set; }
+        public HudGains gains { get; private set; }
 
         readonly List<Canvas> statusCanvases = new List<Canvas>();
         bool statusHidden;
@@ -39,11 +44,17 @@ namespace Ilhado
         public bool headless => root != null && root.headless;
         public bool isVisible => root != null && root.inGame && !root.headless;
         public bool showGameplay => isVisible && !UiFocus.isActive;
+        public bool canSpeak => isVisible && !root.anyScreenOpen;
+        public bool tabbedScreen => root.inventory != null && root.inventory.isOpen || root.map != null && root.map.isOpen || root.group != null && root.group.isOpen;
+        public float noticeCenter => tabbedScreen ? 150f : 0f;
+        public float noticeTop => 11f;
 
         public void Build(UiRoot owner)
         {
             root = owner;
             rect = (RectTransform)transform;
+            stack = gameObject.AddComponent<HudStack>();
+            stack.Build(this);
             vignette = Add<HudVignette>("Vignette", rect);
             xray = Add<HudXRay>("XRay", rect);
             nameplates = Add<Nameplates>("Nameplates", rect);
@@ -61,6 +72,10 @@ namespace Ilhado
             status = Add<HudStatus>("Status", rect);
             minimap = Add<HudMinimap>("Minimap", rect);
             breath = Add<HudBreath>("Breath", rect);
+            vehicle = Add<HudVehicle>("Vehicle", rect);
+            weather = Add<HudWeather>("Weather", rect);
+            hazard = Add<HudHazard>("Hazard", rect);
+            gains = Add<HudGains>("Gains", rect);
             groupHints = Add<HudGroup>("GroupHints", owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect);
             Transform noticeLayer = owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect;
             notifications = Add<Notifications>("Notifications", noticeLayer);
@@ -72,6 +87,9 @@ namespace Ilhado
             AddStatusCanvas(compass);
             AddStatusCanvas(minimap);
             AddStatusCanvas(breath);
+            AddStatusCanvas(vehicle);
+            AddStatusCanvas(weather);
+            AddStatusCanvas(gains);
         }
 
         void AddStatusCanvas(MonoBehaviour element)
@@ -81,7 +99,7 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            bool hide = root != null && root.anyScreenOpen && (root.death == null || !root.death.isOpen);
+            bool hide = root != null && root.anyScreenOpen;
             if (hide == statusHidden) return;
             statusHidden = hide;
             for (int i = 0; i < statusCanvases.Count; i++)
@@ -106,6 +124,7 @@ namespace Ilhado
             if (vignette != null) vignette.Clear();
             if (crosshair != null) crosshair.Clear();
             if (xray != null) xray.Clear();
+            if (gains != null) gains.Clear();
         }
 
         T Add<T>(string name, Transform parent) where T : MonoBehaviour, IHudElement

@@ -9,20 +9,24 @@ namespace Ilhado
     {
         const byte caveInteriorFlag = 1;
         const byte caveOpenFlag = 2;
-        const float caveVoxel = 1f;
         const float caveTileSize = 24f;
-        const int lidDivisions = 4;
+        const int caveRectMargin = 2;
         const GroundStyle caveGround = (GroundStyle)255;
 
-        static readonly float[] caveBandDepth = { 3f, 10f, 18f };
-        static readonly float[] caveBandLight = { 1f, 0.6f, 0.43f, 0.33f };
+        const float caveSnowLevel = 0.5f;
+
+        static readonly int caveDustId = Shader.PropertyToID("_Dust");
+        static readonly int caveDustLevelId = Shader.PropertyToID("_DustLevel");
 
         readonly List<CaveLayout> caveLayouts = new List<CaveLayout>();
         const int caveTarget = 8;
         readonly CavePlanner cavePlanner = new CavePlanner();
+        readonly List<List<CaveRect>> caveRects = new List<List<CaveRect>>();
+        public Material caveMaterial;
         float[] surfaceHeights;
         byte[] caveCellOwner;
         byte[] caveCellFlags;
+        bool[] caveOpenCells;
         byte[] lidSwatches;
         GameObject caveRoot;
 
@@ -31,13 +35,18 @@ namespace Ilhado
         public int caveNodeCount { get; private set; }
         public int caveCrateCount { get; private set; }
         public int caveLightCount { get; private set; }
+        public int caveRockTriangles { get; private set; }
+        public int caveDecorTriangles { get; private set; }
+        public long caveMilliseconds { get; private set; }
 
         partial void PlanCaves(int worldSeed, PoiGenerator pois)
         {
             caveLayouts.Clear();
+            caveRects.Clear();
             surfaceHeights = null;
             caveCellOwner = null;
             caveCellFlags = null;
+            caveOpenCells = null;
             lidSwatches = null;
             if (map == null || terrainShape == null) return;
             cavePlanner.Reset();
@@ -57,15 +66,79 @@ namespace Ilhado
             }
             for (int i = 0; i < clearings.Count; i++) cavePlanner.AddKeepOut(clearings[i], 40f);
             for (int i = 0; i < roads.Count; i++) cavePlanner.AddRoad(roads[i].start, roads[i].end, roads[i].width * 0.5f + 10f);
-            var settings = new CavePlanSettings { biome = biome, seed = WorldNoise.Combine(worldSeed, 9001), target = caveTarget, seaLevel = seaLevel, islandRadius = islandRadius, hasArena = hasArena, arena = arena };
+            var settings = new CavePlanSettings { biome = biome, seed = WorldNoise.Combine(worldSeed, 9001), target = caveTarget, seaLevel = seaLevel, islandRadius = islandRadius, hasArena = hasArena, arena = arena, generation = worldGeneration };
             cavePlanner.Plan(terrainShape, GetHeight, settings);
             caveLayouts.AddRange(cavePlanner.caves);
             if (caveLayouts.Count == 0) return;
+            if (worldGeneration >= 2) RaiseCrags();
             surfaceHeights = (float[])heights.Clone();
             caveCellOwner = new byte[cells * cells];
             caveCellFlags = new byte[cells * cells];
             lidSwatches = new byte[cells * cells * 2];
             for (int c = 0; c < caveLayouts.Count; c++) Carve(caveLayouts[c], c);
+            OpenCaves();
+        }
+
+        void OpenCaves()
+        {
+            caveOpenCells = new bool[cells * cells];
+            for (int c = 0; c < caveLayouts.Count; c++)
+            {
+                CaveLayout layout = caveLayouts[c];
+                var rects = new List<CaveRect>();
+                for (int m = 0; m < layout.mouths.Count; m++)
+                {
+                    if (OpenRect(layout, c, m, out CaveRect rect)) rects.Add(rect);
+                }
+                caveRects.Add(rects);
+            }
+        }
+
+        bool OpenRect(CaveLayout layout, int index, int mouth, out CaveRect rect)
+        {
+            rect = default;
+            Vector3 center = Vector3.Lerp(layout.mouths[mouth].position, layout.mouths[mouth].trench, 0.5f);
+            int reach = Mathf.CeilToInt(30f / step);
+            int ci = Mathf.FloorToInt((center.x - origin) / step);
+            int cj = Mathf.FloorToInt((center.z - origin) / step);
+            int minI = int.MaxValue;
+            int maxI = int.MinValue;
+            int minJ = int.MaxValue;
+            int maxJ = int.MinValue;
+            for (int j = Mathf.Max(0, cj - reach); j <= Mathf.Min(cells - 1, cj + reach); j++)
+            {
+                for (int i = Mathf.Max(0, ci - reach); i <= Mathf.Min(cells - 1, ci + reach); i++)
+                {
+                    int cell = j * cells + i;
+                    if (caveCellOwner[cell] != index + 1 || (caveCellFlags[cell] & caveOpenFlag) == 0) continue;
+                    minI = Mathf.Min(minI, i);
+                    maxI = Mathf.Max(maxI, i);
+                    minJ = Mathf.Min(minJ, j);
+                    maxJ = Mathf.Max(maxJ, j);
+                }
+            }
+            CaveTunnel tunnel = layout.tunnels[layout.mouths[mouth].tunnel];
+            for (int k = 0; k < tunnel.points.Length; k++)
+            {
+                Vector3 point = tunnel.points[k];
+                if (k > 2 && RawSurface(point.x, point.z) - point.y > tunnel.heights[k] + 1f) break;
+                float around = tunnel.halfWidths[k] + 1.2f;
+                minI = Mathf.Min(minI, Mathf.FloorToInt((point.x - around - origin) / step));
+                maxI = Mathf.Max(maxI, Mathf.FloorToInt((point.x + around - origin) / step));
+                minJ = Mathf.Min(minJ, Mathf.FloorToInt((point.z - around - origin) / step));
+                maxJ = Mathf.Max(maxJ, Mathf.FloorToInt((point.z + around - origin) / step));
+            }
+            if (minI > maxI) return false;
+            minI = Mathf.Max(1, minI - caveRectMargin);
+            minJ = Mathf.Max(1, minJ - caveRectMargin);
+            maxI = Mathf.Min(cells - 2, maxI + caveRectMargin);
+            maxJ = Mathf.Min(cells - 2, maxJ + caveRectMargin);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++) caveOpenCells[j * cells + i] = true;
+            }
+            rect = new CaveRect { minX = origin + minI * step, maxX = origin + (maxI + 1) * step, minZ = origin + minJ * step, maxZ = origin + (maxJ + 1) * step };
+            return true;
         }
 
         void Carve(CaveLayout layout, int index)
@@ -171,6 +244,8 @@ namespace Ilhado
 
         bool IsCaveCell(int i, int j) => caveCellOwner != null && caveCellOwner[j * cells + i] != 0;
 
+        bool IsCaveOpening(int i, int j) => caveOpenCells != null && caveOpenCells[j * cells + i];
+
         public bool IsCaveFootprint(float x, float z) => CaveCell(x, z) >= 0;
 
         bool InCaveApproach(float x, float z)
@@ -183,9 +258,9 @@ namespace Ilhado
                     CaveMouth mouth = mouths[m];
                     float dx = x - mouth.trench.x;
                     float dz = z - mouth.trench.z;
-                    float along = dx * mouth.outward.x + dz * mouth.outward.y;
+                    float along = dx * mouth.approach.x + dz * mouth.approach.y;
                     if (along < -10f || along > 11f) continue;
-                    float lateral = Mathf.Abs(dx * -mouth.outward.y + dz * mouth.outward.x);
+                    float lateral = Mathf.Abs(dx * -mouth.approach.y + dz * mouth.approach.x);
                     if (lateral < mouth.halfWidth + 1.2f + along * 0.12f) return true;
                 }
             }
@@ -311,6 +386,41 @@ namespace Ilhado
             return true;
         }
 
+        bool CavePathPaint(float x, float z, float roll, out Swatch swatch)
+        {
+            swatch = Swatch.Dirt;
+            for (int c = 0; c < caveLayouts.Count; c++)
+            {
+                CaveLayout layout = caveLayouts[c];
+                for (int m = 0; m < layout.mouths.Count; m++)
+                {
+                    CaveMouth mouth = layout.mouths[m];
+                    float dx = x - mouth.trench.x;
+                    float dz = z - mouth.trench.z;
+                    float along = dx * mouth.approach.x + dz * mouth.approach.y;
+                    if (along < -10f || along > 17f) continue;
+                    float lateral = dx * -mouth.approach.y + dz * mouth.approach.x;
+                    float bend = (CaveLayout.Value(along * 0.17f, 1.7f, m * 5.3f, layout.seed + 31) - 0.5f) * 5f * Mathf.Clamp01(along / 7f);
+                    float width = Mathf.Lerp(mouth.halfWidth * 0.8f, 1.5f, Mathf.Clamp01(along / 13f)) + (roll - 0.5f) * 0.9f;
+                    if (Mathf.Abs(lateral - bend) > width) continue;
+                    swatch = PathSwatch(layout.rock, roll);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static Swatch PathSwatch(CaveRock rock, float roll)
+        {
+            switch (rock)
+            {
+                case CaveRock.Slate: return roll < 0.5f ? Swatch.SnowShadow : roll < 0.8f ? Swatch.Gravel : Swatch.TundraRock;
+                case CaveRock.Glacier: return roll < 0.6f ? Swatch.SnowShadow : Swatch.SnowMid;
+                case CaveRock.RedRock: return roll < 0.4f ? Swatch.Clay : roll < 0.8f ? Swatch.SandstoneDark : Swatch.DesertSandDark;
+                default: return roll < 0.45f ? Swatch.Dirt : roll < 0.8f ? Swatch.Mud : Swatch.Gravel;
+            }
+        }
+
         static Swatch OutcropSwatch(CaveRock rock, float roll)
         {
             switch (rock)
@@ -324,64 +434,15 @@ namespace Ilhado
 
         void CollectLid(int i, int j, List<Vector3> points)
         {
-            int cell = j * cells + i;
             Vector3 a = SurfaceVertex(i, j);
             Vector3 b = SurfaceVertex(i + 1, j);
             Vector3 c = SurfaceVertex(i + 1, j + 1);
             Vector3 d = SurfaceVertex(i, j + 1);
-            CaveLayout layout = caveLayouts[caveCellOwner[cell] - 1];
-            bool open = (caveCellFlags[cell] & caveOpenFlag) != 0;
-            LidTriangle(layout, open, a, c, b, points);
-            LidTriangle(layout, open, a, d, c, points);
-        }
-
-        static void LidTriangle(CaveLayout layout, bool open, Vector3 a, Vector3 b, Vector3 c, List<Vector3> points)
-        {
-            if (!open)
-            {
-                AddLid(a, b, c, points);
-                return;
-            }
-            bool insideA = layout.Distance(a) < 0f;
-            bool insideB = layout.Distance(b) < 0f;
-            bool insideC = layout.Distance(c) < 0f;
-            if (!insideA && !insideB && !insideC)
-            {
-                AddLid(a, b, c, points);
-                return;
-            }
-            if (insideA && insideB && insideC) return;
-            const int n = lidDivisions;
-            var inside = new bool[(n + 1) * (n + 1)];
-            var grid = new Vector3[(n + 1) * (n + 1)];
-            for (int u = 0; u <= n; u++)
-            {
-                for (int v = 0; u + v <= n; v++)
-                {
-                    Vector3 point = a + (b - a) * (u / (float)n) + (c - a) * (v / (float)n);
-                    grid[u * (n + 1) + v] = point;
-                    inside[u * (n + 1) + v] = layout.Distance(point) < 0f;
-                }
-            }
-            for (int u = 0; u < n; u++)
-            {
-                for (int v = 0; u + v < n; v++)
-                {
-                    int p00 = u * (n + 1) + v;
-                    int p10 = (u + 1) * (n + 1) + v;
-                    int p01 = u * (n + 1) + v + 1;
-                    if (!(inside[p00] && inside[p10] && inside[p01])) AddLid(grid[p00], grid[p10], grid[p01], points);
-                    if (u + v >= n - 1) continue;
-                    int p11 = (u + 1) * (n + 1) + v + 1;
-                    if (!(inside[p10] && inside[p11] && inside[p01])) AddLid(grid[p10], grid[p11], grid[p01], points);
-                }
-            }
-        }
-
-        static void AddLid(Vector3 a, Vector3 b, Vector3 c, List<Vector3> points)
-        {
             points.Add(a);
+            points.Add(c);
             points.Add(b);
+            points.Add(a);
+            points.Add(d);
             points.Add(c);
         }
 
@@ -391,88 +452,136 @@ namespace Ilhado
             caveNodeCount = 0;
             caveCrateCount = 0;
             caveLightCount = 0;
+            cavePlants.Clear();
+            caveRockTriangles = 0;
+            caveDecorTriangles = 0;
             if (caveLayouts.Count == 0) return;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             caveRoot = new GameObject("Cavernas");
             caveRoot.layer = Layers.world;
             caveRoot.transform.SetParent(transform, false);
-            var lighting = caveRoot.AddComponent<CaveLighting>();
-            var surfaces = new CaveSurface[caveLayouts.Count];
-            System.Func<float, float, float> surface = RawSurface;
-            System.Func<float, float, float> floor = GetHeight;
-            Parallel.For(0, caveLayouts.Count, c =>
-            {
-                var output = new CaveSurface();
-                CaveMesher.Build(caveLayouts[c], caveVoxel, surface, floor, output);
-                surfaces[c] = output;
-            });
+            caveRoot.AddComponent<CaveLighting>();
             PoiGenerator pois = ResolvePois();
             var context = new CaveContext(this, pois);
+            var builds = new CaveBuild[caveLayouts.Count];
+            for (int c = 0; c < builds.Length; c++)
+            {
+                builds[c] = context.Begin(caveLayouts[c], c);
+                DecorateCave(builds[c]);
+            }
+            var surfaces = new CaveSurface[builds.Length];
+            var paints = new CavePaint[builds.Length];
+            var solids = new CaveSurface[builds.Length];
+            var planes = new CavePlanes[builds.Length];
+            var ground = new CaveGround(this);
+            var meshers = new CaveMesher[builds.Length];
+            Parallel.For(0, builds.Length, c =>
+            {
+                meshers[c] = new CaveMesher(caveLayouts[c], ground, caveRects[c], step, origin);
+                if (worldGeneration < 2) solids[c] = meshers[c].Build(null);
+                surfaces[c] = meshers[c].Build(builds[c].collars);
+                solids[c] ??= surfaces[c];
+            });
+            for (int c = 0; c < builds.Length; c++) HangFromLip(builds[c], meshers[c]);
+            Parallel.For(0, builds.Length, c =>
+            {
+                paints[c] = PaintSurface(builds[c], meshers[c], surfaces[c], caveRects[c]);
+                planes[c] = new CavePlanes(surfaces[c], paints[c], surfaces[c].triangles.Count);
+                AppendBoulders(builds[c], surfaces[c], paints[c]);
+                AppendDecor(builds[c], builds[c].stone, true, surfaces[c], paints[c]);
+                AppendDecor(builds[c], builds[c].decor, false, surfaces[c], paints[c]);
+            });
             var colliderMeshes = new List<Mesh>();
             var colliders = new List<MeshCollider>();
-            for (int c = 0; c < caveLayouts.Count; c++)
+            for (int c = 0; c < builds.Length; c++)
             {
-                CaveBuild build = context.Begin(caveLayouts[c], c);
-                AddCaveSurface(build, surfaces[c], colliderMeshes, colliders);
-                AddCaveFloor(build);
-                DecorateCave(build);
-                FinishCave(build, lighting);
+                AddCaveSurface(builds[c], surfaces[c], paints[c], planes[c]);
+                AddCaveColliders(builds[c], solids[c], colliderMeshes, colliders);
+                FinishCave(builds[c]);
+                caveDecorTriangles += builds[c].decor.triangleCount + builds[c].stone.triangleCount;
+                foreach (CaveBoulder boulder in builds[c].boulders) caveRockTriangles += boulder.shape.triangles.Length / 3;
             }
             BakeColliders(colliderMeshes, colliders);
+            caveMilliseconds = watch.ElapsedMilliseconds;
         }
 
-        void AddCaveSurface(CaveBuild build, CaveSurface surface, List<Mesh> colliderMeshes, List<MeshCollider> colliders)
+        Color DustColor(CaveLayout layout)
         {
-            CaveLayout layout = build.layout;
-            List<Vector3> vertices = surface.vertices;
-            List<int> triangles = surface.triangles;
+            Color sum = Color.black;
+            for (int m = 0; m < layout.mouths.Count; m++)
+            {
+                CaveMouth mouth = layout.mouths[m];
+                TryGroundColorAt(mouth.position.x - mouth.outward.x * 9f, mouth.position.z - mouth.outward.y * 9f, out Color ground);
+                sum += ground;
+            }
+            return Color.Lerp(sum / Mathf.Max(1, layout.mouths.Count), caveTints[(int)layout.rock].ledge, 0.6f);
+        }
+
+        int CaveTile(CaveLayout layout, Vector3 center, out int count)
+        {
             int tilesX = Mathf.Max(1, Mathf.CeilToInt((layout.maxX - layout.minX) / caveTileSize));
             int tilesZ = Mathf.Max(1, Mathf.CeilToInt((layout.maxZ - layout.minZ) / caveTileSize));
-            var tileTriangles = new List<int>[tilesX * tilesZ];
-            int hashSeed = WorldNoise.Combine(layout.seed, 77);
+            count = tilesX * tilesZ;
+            int tx = Mathf.Clamp(Mathf.FloorToInt((center.x - layout.minX) / caveTileSize), 0, tilesX - 1);
+            int tz = Mathf.Clamp(Mathf.FloorToInt((center.z - layout.minZ) / caveTileSize), 0, tilesZ - 1);
+            return tz * tilesX + tx;
+        }
+
+        void AddCaveSurface(CaveBuild build, CaveSurface surface, CavePaint paint, CavePlanes planes)
+        {
+            List<Vector3> vertices = surface.vertices;
+            List<int> triangles = surface.triangles;
+            CaveTile(build.layout, Vector3.zero, out int count);
+            var rockTiles = new List<int>[count];
+            var earthTiles = new List<int>[count];
             for (int t = 0; t < triangles.Count; t += 3)
             {
-                Vector3 a = vertices[triangles[t]];
-                Vector3 b = vertices[triangles[t + 1]];
-                Vector3 c = vertices[triangles[t + 2]];
-                Vector3 center = (a + b + c) / 3f;
-                Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
-                float roll = WorldNoise.Hash01(t, layout.index, hashSeed);
-                float depth = layout.Depth(center.x, center.z);
-                float tone = CaveLayout.Value(center.x * 0.11f, center.y * 0.11f, center.z * 0.11f, layout.seed);
-                Swatch swatch = center.y - GetHeight(center.x, center.z) < 0.9f && normal.y < 0.6f && depth > 4f ? WallBase(layout.rock, roll) : CaveWallSwatch(layout.rock, normal, depth, center.y, roll, tone);
-                build.Kit(depth, roll).Triangle(a, b, c, swatch);
-                int tx = Mathf.Clamp(Mathf.FloorToInt((center.x - layout.minX) / caveTileSize), 0, tilesX - 1);
-                int tz = Mathf.Clamp(Mathf.FloorToInt((center.z - layout.minZ) / caveTileSize), 0, tilesZ - 1);
-                int tile = tz * tilesX + tx;
-                if (tileTriangles[tile] == null) tileTriangles[tile] = new List<int>();
-                tileTriangles[tile].Add(t);
+                int a = triangles[t];
+                int b = triangles[t + 1];
+                int c = triangles[t + 2];
+                int tile = CaveTile(build.layout, (vertices[a] + vertices[b] + vertices[c]) / 3f, out int _);
+                List<int>[] visible = paint.bare[a] && paint.bare[b] && paint.bare[c] ? earthTiles : rockTiles;
+                (visible[tile] ??= new List<int>()).Add(t);
             }
-            var remap = new int[vertices.Count];
-            var stamp = new int[vertices.Count];
-            for (int tile = 0; tile < tileTriangles.Length; tile++)
+            var tiles = new CaveTiles(surface, paint);
+            Material stone = null;
+            if (caveMaterial != null)
             {
-                List<int> list = tileTriangles[tile];
-                if (list == null) continue;
-                var tileVertices = new List<Vector3>();
-                var tileIndices = new int[list.Count * 3];
-                for (int k = 0; k < list.Count; k++)
-                {
-                    for (int corner = 0; corner < 3; corner++)
-                    {
-                        int vertex = triangles[list[k] + corner];
-                        if (stamp[vertex] != tile + 1)
-                        {
-                            stamp[vertex] = tile + 1;
-                            remap[vertex] = tileVertices.Count;
-                            tileVertices.Add(vertices[vertex]);
-                        }
-                        tileIndices[k * 3 + corner] = remap[vertex];
-                    }
-                }
-                var mesh = new Mesh { name = "CavernaColisao" };
-                if (tileVertices.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
-                mesh.SetVertices(tileVertices);
-                mesh.SetIndices(tileIndices, MeshTopology.Triangles, 0, true);
+                stone = planes.Dress(caveMaterial, ownedAssets);
+                stone.SetColor(caveDustId, DustColor(build.layout));
+                if (build.layout.rock == CaveRock.Slate || build.layout.rock == CaveRock.Glacier) stone.SetFloat(caveDustLevelId, caveSnowLevel);
+            }
+            for (int tile = 0; tile < count; tile++)
+            {
+                if (rockTiles[tile] != null) AddCaveTile(build, stone != null ? tiles.Rock(rockTiles[tile]) : tiles.Earth(rockTiles[tile], this), "Rocha " + tile, stone != null ? stone : groundMaterial);
+                if (earthTiles[tile] != null) AddCaveTile(build, tiles.Earth(earthTiles[tile], this), "Chao " + tile, groundMaterial);
+            }
+            caveTriangleCount += triangles.Count / 3;
+        }
+
+        void AddCaveColliders(CaveBuild build, CaveSurface surface, List<Mesh> colliderMeshes, List<MeshCollider> colliders)
+        {
+            List<Vector3> vertices = surface.vertices;
+            List<int> triangles = surface.triangles;
+            CaveTile(build.layout, Vector3.zero, out int count);
+            var solidTiles = new List<int>[count];
+            for (int t = 0; t < triangles.Count; t += 3)
+            {
+                int a = triangles[t];
+                int b = triangles[t + 1];
+                int c = triangles[t + 2];
+                if (surface.parts[a] == CavePart.Ghost) continue;
+                if (surface.parts[a] == CavePart.Floor && surface.parts[b] == CavePart.Floor && surface.parts[c] == CavePart.Floor) continue;
+                Vector3 center = (vertices[a] + vertices[b] + vertices[c]) / 3f;
+                if (surface.parts[a] == CavePart.Top && surface.parts[b] == CavePart.Top && surface.parts[c] == CavePart.Top && !IsCaveFootprint(center.x, center.z)) continue;
+                int tile = CaveTile(build.layout, center, out int _);
+                (solidTiles[tile] ??= new List<int>()).Add(t);
+            }
+            var tiles = new CaveTiles(surface, null);
+            for (int tile = 0; tile < count; tile++)
+            {
+                if (solidTiles[tile] == null) continue;
+                Mesh mesh = tiles.Solid(solidTiles[tile]);
                 ownedAssets.Add(mesh);
                 var holder = new GameObject("Colisor " + tile);
                 holder.layer = Layers.world;
@@ -482,147 +591,34 @@ namespace Ilhado
                 colliderMeshes.Add(mesh);
                 colliders.Add(meshCollider);
             }
-            caveTriangleCount += triangles.Count / 3;
         }
 
-        void AddCaveFloor(CaveBuild build)
+        void AddCaveTile(CaveBuild build, Mesh mesh, string name, Material material)
         {
-            CaveLayout layout = build.layout;
-            byte owner = (byte)(build.index + 1);
-            int i0 = Mathf.Clamp(Mathf.FloorToInt((layout.minX - origin) / step), 0, cells - 1);
-            int i1 = Mathf.Clamp(Mathf.CeilToInt((layout.maxX - origin) / step), 0, cells - 1);
-            int j0 = Mathf.Clamp(Mathf.FloorToInt((layout.minZ - origin) / step), 0, cells - 1);
-            int j1 = Mathf.Clamp(Mathf.CeilToInt((layout.maxZ - origin) / step), 0, cells - 1);
-            int hashSeed = WorldNoise.Combine(layout.seed, 91);
-            var trench = new List<Vector2Int>();
-            for (int j = j0; j <= j1; j++)
-            {
-                for (int i = i0; i <= i1; i++)
-                {
-                    int cell = j * cells + i;
-                    if (caveCellOwner[cell] != owner || (caveCellFlags[cell] & caveInteriorFlag) == 0) continue;
-                    Vector3 a = Vertex(i, j);
-                    Vector3 b = Vertex(i + 1, j);
-                    Vector3 c = Vertex(i + 1, j + 1);
-                    Vector3 d = Vertex(i, j + 1);
-                    Vector3 first = (a + b + c) / 3f;
-                    Vector3 second = (a + c + d) / 3f;
-                    if (Mathf.Max(layout.Depth(first.x, first.z), layout.Depth(second.x, second.z)) < trenchDepth)
-                    {
-                        trench.Add(new Vector2Int(i, j));
-                        continue;
-                    }
-                    build.Kit(layout.Depth(first.x, first.z), WorldNoise.Hash01(i * 2, j, hashSeed)).Triangle(a, c, b, (Swatch)triangleSwatches[cell * 2]);
-                    build.Kit(layout.Depth(second.x, second.z), WorldNoise.Hash01(i * 2 + 1, j, hashSeed)).Triangle(a, d, c, (Swatch)triangleSwatches[cell * 2 + 1]);
-                }
-            }
-            AddTrench(build.root.transform, trench);
+            ownedAssets.Add(mesh);
+            var holder = new GameObject(name);
+            holder.layer = Layers.world;
+            holder.transform.SetParent(build.root.transform, false);
+            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var meshRenderer = holder.AddComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = material;
+            meshRenderer.shadowCastingMode = ShadowCastingMode.TwoSided;
+            meshRenderer.receiveShadows = true;
         }
 
-        void FinishCave(CaveBuild build, CaveLighting lighting)
+        void FinishCave(CaveBuild build)
         {
-            for (int band = 0; band < build.bands.Length; band++)
-            {
-                MeshKit kit = build.bands[band];
-                if (kit == null || kit.vertexCount == 0) continue;
-                Mesh mesh = kit.ToMesh("Caverna");
-                ownedAssets.Add(mesh);
-                var holder = new GameObject("Faixa " + band);
-                holder.layer = Layers.world;
-                holder.transform.SetParent(build.root.transform, false);
-                holder.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var meshRenderer = holder.AddComponent<MeshRenderer>();
-                meshRenderer.sharedMaterial = terrainMaterial;
-                meshRenderer.shadowCastingMode = band <= 1 ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                meshRenderer.receiveShadows = true;
-                float light = caveBandLight[band] * (build.layout.rock == CaveRock.Glacier ? 1.45f : 1f);
-                if (band > 0) lighting.Add(meshRenderer, Mathf.Min(1f, light), Opening(build.layout));
-            }
-            if (build.glow.vertexCount > 0)
-            {
-                Mesh mesh = build.glow.ToMesh("CavernaBrilho");
-                ownedAssets.Add(mesh);
-                var holder = new GameObject("Brilho");
-                holder.layer = Layers.world;
-                holder.transform.SetParent(build.root.transform, false);
-                holder.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var meshRenderer = holder.AddComponent<MeshRenderer>();
-                meshRenderer.sharedMaterial = build.context.glowMaterial != null ? build.context.glowMaterial : terrainMaterial;
-                meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
-                meshRenderer.receiveShadows = false;
-            }
-        }
-
-        static Vector3 Opening(CaveLayout layout)
-        {
-            Vector3 center = layout.chambers[0].center;
-            CaveMouth mouth = layout.mouths[0];
-            Vector3 toward = mouth.position - center;
-            toward.y = 0f;
-            toward = toward.sqrMagnitude > 0.01f ? toward.normalized : new Vector3(mouth.outward.x, 0f, mouth.outward.y);
-            return (toward + Vector3.up * 0.35f).normalized;
-        }
-
-        static int CaveBand(float depth, float roll)
-        {
-            float jittered = depth + (roll - 0.5f) * 3.6f;
-            int band = 0;
-            while (band < caveBandDepth.Length && jittered >= caveBandDepth[band]) band++;
-            return band;
-        }
-
-        static Swatch CaveWallSwatch(CaveRock rock, Vector3 normal, float depth, float height, float roll, float tone)
-        {
-            float deep = Mathf.Clamp01((depth - 3f) / 15f);
-            bool near = deep < 0.18f + (tone - 0.5f) * 0.3f;
-            bool ceiling = normal.y < -0.55f;
-            bool main = roll < 0.84f;
-            switch (rock)
-            {
-                case CaveRock.Slate:
-                    if (near) return tone < 0.45f ? (main ? Swatch.SlateRock : Swatch.TundraRock) : (main ? Swatch.TundraRock : Swatch.SnowShadow);
-                    if (ceiling) return main ? Swatch.SlateDark : Swatch.WolfDark;
-                    return tone < 0.45f ? (main ? Swatch.SlateDark : Swatch.SlateRock) : (main ? Swatch.SlateRock : Swatch.SlateDark);
-                case CaveRock.Glacier:
-                    if (near) return tone < 0.5f ? (main ? Swatch.GlacierIce : Swatch.SnowMid) : (main ? Swatch.GlacierBlue : Swatch.GlacierIce);
-                    if (tone < 0.24f && !ceiling) return main ? Swatch.SlateRock : Swatch.SlateDark;
-                    if (ceiling) return main ? Swatch.GlacierBlue : Swatch.Ice;
-                    return tone < 0.55f ? (main ? Swatch.GlacierBlue : Swatch.IceDark) : (main ? Swatch.Ice : Swatch.GlacierBlue);
-                case CaveRock.RedRock:
-                    {
-                        float wobble = (tone - 0.5f) * 1.6f;
-                        int layer = Mathf.FloorToInt((height + wobble) / 1.8f);
-                        int stratum = ((layer % 4) + 4) % 4;
-                        bool keep = roll < 0.9f;
-                        if (deep > 0.5f || ceiling)
-                        {
-                            if (stratum == 0) return keep ? Swatch.RedRockDark : Swatch.DesertVarnish;
-                            if (stratum == 1) return keep ? Swatch.DesertVarnish : Swatch.RedRockDark;
-                            if (stratum == 2) return keep ? Swatch.RedRockDark : Swatch.SandstoneDark;
-                            return keep ? Swatch.SandstoneDark : Swatch.RedRockDark;
-                        }
-                        if (stratum == 0) return keep ? Swatch.RedRock : Swatch.RedRockDark;
-                        if (stratum == 1) return keep ? Swatch.Sandstone : Swatch.RedRock;
-                        if (stratum == 2) return keep ? Swatch.RedRockDark : Swatch.RedRock;
-                        return keep ? Swatch.PaleRock : Swatch.Sandstone;
-                    }
-                default:
-                    if (near) return tone < 0.4f ? (main ? Swatch.MossRock : Swatch.BasaltLight) : (main ? Swatch.BasaltLight : Swatch.Basalt);
-                    if (ceiling) return main ? Swatch.BasaltDark : Swatch.Basalt;
-                    if (tone > 0.74f) return main ? Swatch.Cinder : Swatch.Basalt;
-                    return tone < 0.45f ? (main ? Swatch.BasaltDark : Swatch.Basalt) : (main ? Swatch.Basalt : Swatch.BasaltDark);
-            }
-        }
-
-        static Swatch WallBase(CaveRock rock, float roll)
-        {
-            switch (rock)
-            {
-                case CaveRock.Slate: return roll < 0.8f ? Swatch.SlateDark : Swatch.WolfDark;
-                case CaveRock.Glacier: return roll < 0.8f ? Swatch.IceDark : Swatch.SlateDark;
-                case CaveRock.RedRock: return roll < 0.75f ? Swatch.DesertVarnish : Swatch.RedRockDark;
-                default: return roll < 0.85f ? Swatch.BasaltDark : Swatch.Cinder;
-            }
+            if (build.glow.vertexCount == 0) return;
+            Mesh mesh = build.glow.ToMesh("CavernaBrilho");
+            ownedAssets.Add(mesh);
+            var holder = new GameObject("Brilho");
+            holder.layer = Layers.world;
+            holder.transform.SetParent(build.root.transform, false);
+            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var meshRenderer = holder.AddComponent<MeshRenderer>();
+            meshRenderer.sharedMaterial = build.context.glowMaterial != null ? build.context.glowMaterial : terrainMaterial;
+            meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            meshRenderer.receiveShadows = false;
         }
 
         static Swatch CaveFloorSwatch(CaveRock rock, float depth, float roll, float tone)
@@ -653,6 +649,8 @@ namespace Ilhado
             surfaceHeights = null;
             caveCellOwner = null;
             caveCellFlags = null;
+            caveOpenCells = null;
+            caveRects.Clear();
             lidSwatches = null;
             if (caveRoot != null) Discard(caveRoot);
             caveRoot = null;

@@ -21,7 +21,8 @@ namespace Ilhado
         FishHut,
         Storage,
         Office,
-        Bunker
+        Bunker,
+        PoliceStation
     }
 
     public enum RoomKind : byte
@@ -43,7 +44,12 @@ namespace Ilhado
         Warehouse,
         Hut,
         Shed,
-        Command
+        Command,
+        Lobby,
+        Lockers,
+        Armory,
+        Garage,
+        Corridor
     }
 
     public struct BuildingSpec
@@ -139,7 +145,7 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public static class PoiBuildings
+    public static partial class PoiBuildings
     {
         public const float floorThickness = 0.14f;
         public const float doorWidth = 1.2f;
@@ -167,6 +173,7 @@ namespace Ilhado
                 case BuildingKind.Storage: return "Armazem";
                 case BuildingKind.Office: return "Escritorio";
                 case BuildingKind.Bunker: return "Bunker";
+                case BuildingKind.PoliceStation: return "Delegacia";
                 default: return "Casa";
             }
         }
@@ -269,6 +276,9 @@ namespace Ilhado
                 case BuildingKind.Bunker:
                     PlanBunker(b, plan);
                     break;
+                case BuildingKind.PoliceStation:
+                    PlanStation(plan);
+                    break;
                 default:
                     PlanSingle(b, plan, spec.kind, style);
                     break;
@@ -305,6 +315,7 @@ namespace Ilhado
                 case BuildingKind.Warehouse: return 4.4f;
                 case BuildingKind.Storage: return 3.4f;
                 case BuildingKind.Bunker: return 2.6f;
+                case BuildingKind.PoliceStation: return 3.4f;
                 default: return 2.9f;
             }
         }
@@ -759,6 +770,11 @@ namespace Ilhado
                     result.doors.Add(b.World(sill + outward * 0.6f + Vector3.up * plan.floorY));
                     result.doorNormals.Add(b.WorldDirection(outward));
                     if (porch && side == 0) continue;
+                    if (plan.kind == BuildingKind.PoliceStation && holes[i].style == HoleStyle.Roller)
+                    {
+                        GarageRamp(b, plan, holes[i]);
+                        continue;
+                    }
                     Steps(b, plan, style, sill, outward, along, holes[i].width + 0.4f);
                 }
             }
@@ -924,6 +940,10 @@ namespace Ilhado
                     break;
                 case BuildingKind.Bunker:
                     Berms(b, plan);
+                    break;
+                case BuildingKind.PoliceStation:
+                    RollerDoor(b, plan, style);
+                    StationFront(b, plan, style);
                     break;
             }
             if ((spec.kind == BuildingKind.Shop || spec.kind == BuildingKind.Station) && b.biome != Biome.Tundra) Awning(b, plan, style);

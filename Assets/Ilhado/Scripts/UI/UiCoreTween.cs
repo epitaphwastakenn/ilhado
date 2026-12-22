@@ -20,6 +20,7 @@ namespace Ilhado
         bool hideAtEnd;
 
         public bool isRunning => running;
+        public Vector2 homePosition => home;
         public bool isShown => gameObject.activeSelf && (running ? entering : group != null && group.alpha > 0.001f);
 
         public static UiCoreTween Attach(RectTransform rect, float seconds = 0.12f)

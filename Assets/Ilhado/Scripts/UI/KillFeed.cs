@@ -55,7 +55,7 @@ namespace Ilhado
             Entry entry = pool.Count > 0 ? pool.Pop() : Create();
             string text = Format(kill, killer, victim, localKiller, localVictim);
             entry.label.text = text;
-            float textWidth = entry.label.GetPreferredValues(text, maxWidth, rowHeight).x;
+            float textWidth = UiCoreStyle.Measure(entry.label, text, maxWidth).x;
             entry.rect.sizeDelta = new Vector2(Mathf.Min(maxWidth, textWidth + 28f), rowHeight);
             Color accent = localVictim ? UiTheme.bad : localKiller ? UiTheme.accent : new Color(1f, 1f, 1f, 0f);
             entry.accent.color = accent;
@@ -100,7 +100,7 @@ namespace Ilhado
             accentRect.pivot = new Vector2(1f, 0.5f);
             accentRect.anchoredPosition = Vector2.zero;
             accentRect.sizeDelta = new Vector2(3f, 0f);
-            entry.label = UiCoreStyle.Line(UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize + 1f, UiTheme.text, TextAlignmentOptions.Right));
+            entry.label = UiCoreStyle.Line(UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Right));
             UiKit.Stretch(entry.label.rectTransform, 12f, 14f, 0f, 0f);
             return entry;
         }

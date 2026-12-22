@@ -206,7 +206,6 @@ namespace Ilhado
             Need(CharacterPartGroup.ViewWristRight, Trait.WristRight, 1);
             Need(CharacterPartGroup.ViewWristLeft, Trait.WristLeft, 1);
             Need(CharacterPartGroup.Ring, Trait.Ring, 1);
-            Need(CharacterPartGroup.ViewRing, Trait.Ring, 1);
             Check(pilot, missing == 0 && CharacterLibrary.count > 0, $"{CharacterLibrary.count} modelos na biblioteca, {missing} faltando");
         }
 

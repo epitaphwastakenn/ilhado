@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: municao_762
   displayName: "Muni\xE7\xE3o 7.62"
-  description: "Muni\xE7\xE3o militar para fuzil AK, metralhadora e carabina SKS."
+  description: "Muni\xE7\xE3o militar para fuzil AK, metralhadora, minigun e carabina SKS."
   category: 2
   rarity: 0
   width: 1
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 26, y: -30, z: 0}
   holdOffset: {x: 0, y: 0, z: 0}
   holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

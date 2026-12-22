@@ -106,6 +106,16 @@ half3 FxHeat(half value)
     return lerp(color, half3(11.5, 9.5, 5.6), saturate((value - 1.0) / 0.6));
 }
 
+half3 FxSoul(half value)
+{
+    half3 color = half3(0.03, 0.004, 0.07) * saturate(value / 0.1);
+    color = lerp(color, half3(0.3, 0.03, 0.75), saturate((value - 0.1) / 0.18));
+    color = lerp(color, half3(0.95, 0.16, 2.3), saturate((value - 0.28) / 0.22));
+    color = lerp(color, half3(2.4, 0.75, 4.6), saturate((value - 0.5) / 0.25));
+    color = lerp(color, half3(5.2, 2.9, 7.6), saturate((value - 0.75) / 0.25));
+    return lerp(color, half3(9.5, 7.6, 11.0), saturate((value - 1.0) / 0.6));
+}
+
 half FxNear(float eyeDepth, float from, float to)
 {
     return half(smoothstep(from, to, eyeDepth));

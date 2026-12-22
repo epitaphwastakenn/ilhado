@@ -71,6 +71,7 @@ namespace Ilhado.EditorTools
             hum.playOnAwake = false;
             hum.spatialBlend = 0f;
             hum.bypassListenerEffects = true;
+            hum.bypassReverbZones = true;
             hum.priority = 24;
             hum.volume = 0f;
             return BuildKit.SavePrefab(root, folder + "/VisaoSubmersa.prefab");

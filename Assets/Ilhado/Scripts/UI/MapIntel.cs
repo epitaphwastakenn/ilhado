@@ -18,15 +18,17 @@ namespace Ilhado
             return true;
         }
 
-        public static int CopyRelicCarriers(List<Vector3> results)
+        public static readonly Color altarColor = new Color(0.72f, 0.42f, 1f, 1f);
+        public static readonly Color altarDimColor = new Color(0.42f, 0.38f, 0.5f, 1f);
+
+        public static string AltarName(ChallengeAltar altar)
         {
-            results.Clear();
-            BossDirector director = Game.bosses;
-            if (director == null) return 0;
-            var positions = director.relicCarrierPositions;
-            if (positions == null) return 0;
-            foreach (var position in positions) results.Add(position);
-            return results.Count;
+            switch (altar.phase)
+            {
+                case AltarState.Cooling: return "Altar apagado";
+                case AltarState.Idle: return "Altar: 3× " + altar.guardianName;
+                default: return "Altar em desafio";
+            }
         }
 
         public static string KindName(PoiKind kind)
@@ -45,6 +47,7 @@ namespace Ilhado
                 case PoiKind.Camp: return "Acampamento inimigo";
                 case PoiKind.Trader: return "Comerciante";
                 case PoiKind.BossArena: return "Arena do chefe";
+                case PoiKind.DeadZone: return "Zona Morta, exige máscara";
                 default: return "Marco";
             }
         }
@@ -65,6 +68,7 @@ namespace Ilhado
                 case PoiKind.Camp: return "▲";
                 case PoiKind.Trader: return "$";
                 case PoiKind.BossArena: return "!";
+                case PoiKind.DeadZone: return "¤";
                 default: return "♦";
             }
         }
@@ -85,6 +89,7 @@ namespace Ilhado
                 case PoiKind.Camp: return new Color(1f, 0.56f, 0.2f, 1f);
                 case PoiKind.Trader: return InventoryUi.coinColor;
                 case PoiKind.BossArena: return new Color(0.86f, 0.2f, 0.28f, 1f);
+                case PoiKind.DeadZone: return new Color(0.72f, 0.95f, 0.28f, 1f);
                 default: return new Color(0.46f, 0.82f, 1f, 1f);
             }
         }

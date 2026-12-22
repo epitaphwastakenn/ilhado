@@ -1,7 +1,5 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Ilhado
 {
@@ -9,12 +7,13 @@ namespace Ilhado
     {
         const int groundBlurPasses = 4;
         const float cliffFacet = 0.6f;
-        const float trenchDepth = 1.5f;
         const float softVariation = 0.14f;
 
         Vector3[] groundColors;
         Vector3[] groundNormals;
         Material groundMaterial;
+
+        public Texture groundColorTexture => groundMaterial != null ? groundMaterial.mainTexture : null;
 
         void BlendGround()
         {
@@ -40,6 +39,7 @@ namespace Ilhado
             for (int pass = 0; pass < groundBlurPasses; pass++) BlurGround(kinds, pass, true);
             BlurGround(kinds, groundBlurPasses, false);
             VaryGround(kinds);
+            TintDeadzone();
             UploadGround();
         }
 
@@ -105,7 +105,8 @@ namespace Ilhado
             texture.SetPixels32(pixels);
             texture.Apply(false, true);
             ownedAssets.Add(texture);
-            groundMaterial = new Material(terrainMaterial) { name = "Chao", mainTexture = texture };
+            Material skin = SceneryLibrary.instance != null && SceneryLibrary.instance.ground != null ? SceneryLibrary.instance.ground : terrainMaterial;
+            groundMaterial = new Material(skin) { name = "Chao", mainTexture = texture };
             ownedAssets.Add(groundMaterial);
         }
 
@@ -130,42 +131,6 @@ namespace Ilhado
             Vector3 high = Vector3.Lerp(groundNormals[row + verts], groundNormals[row + verts + 1], gx - i);
             float facet = Mathf.InverseLerp(0.86f, 0.6f, face.y) * cliffFacet;
             return Vector3.Lerp(Vector3.Lerp(low, high, gz - j), face, facet).normalized;
-        }
-
-        void AddTrench(Transform parent, List<Vector2Int> trench)
-        {
-            if (trench.Count == 0) return;
-            var vertices = new List<Vector3>(trench.Count * 4);
-            var normals = new List<Vector3>(trench.Count * 4);
-            var uvs = new List<Vector2>(trench.Count * 4);
-            var indices = new List<int>(trench.Count * 6);
-            for (int k = 0; k < trench.Count; k++)
-            {
-                int first = vertices.Count;
-                for (int corner = 0; corner < 4; corner++)
-                {
-                    int i = trench[k].x + (corner == 1 || corner == 2 ? 1 : 0);
-                    int j = trench[k].y + (corner >= 2 ? 1 : 0);
-                    Vector3 point = Vertex(i, j);
-                    vertices.Add(point);
-                    normals.Add(SlopeNormal(heights, i, j));
-                    uvs.Add(GroundUv(point));
-                }
-                indices.AddRange(new[] { first, first + 2, first + 1, first, first + 3, first + 2 });
-            }
-            var mesh = new Mesh { name = "Entrada" };
-            mesh.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.SetUVs(0, uvs);
-            mesh.SetIndices(indices, MeshTopology.Triangles, 0, true);
-            ownedAssets.Add(mesh);
-            var holder = new GameObject("Entrada");
-            holder.layer = Layers.world;
-            holder.transform.SetParent(parent, false);
-            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var meshRenderer = holder.AddComponent<MeshRenderer>();
-            meshRenderer.sharedMaterial = groundMaterial;
-            meshRenderer.shadowCastingMode = ShadowCastingMode.On;
         }
 
         Vector3 SlopeNormal(float[] source, int i, int j)

@@ -26,12 +26,11 @@ namespace Ilhado
                 for (int i = 0; i < sides; i++)
                 {
                     int j = (i + 1) % sides;
-                    float roll = PoiGoods.Pick(seed, k * 13 + i + 200);
                     Vector3 a = At(profile[k], k, i);
                     Vector3 b = At(profile[k], k, j);
                     Vector3 c = At(profile[k + 1], k + 1, j);
                     Vector3 d = At(profile[k + 1], k + 1, i);
-                    f.b.kit.QuadAround(f.At(a), f.At(b), f.At(c), f.At(d), inside, roll < 0.24f ? dark : roll > 0.8f ? light : swatch);
+                    f.b.kit.QuadAround(f.At(a), f.At(b), f.At(c), f.At(d), inside, k == 0 ? dark : k + 2 >= profile.Length ? light : swatch);
                 }
             }
         }
@@ -39,6 +38,45 @@ namespace Ilhado
         public static void Spire(ItemFrame f, float height, float radius, Swatch swatch, int seed) => Drip(f, stackalloc Vector2[] { new Vector2(radius * 1.12f, -0.3f), new Vector2(radius * 0.96f, height * 0.08f), new Vector2(radius * 0.62f, height * 0.3f), new Vector2(radius * 0.46f, height * 0.5f), new Vector2(radius * 0.26f, height * 0.76f), new Vector2(radius * 0.05f, height) }, radius * 0.16f, swatch, seed);
 
         public static void Icicle(ItemFrame f, float length, float radius, Swatch swatch, int seed) => Drip(f, stackalloc Vector2[] { new Vector2(radius * 0.04f, 0f), new Vector2(radius * 0.22f, length * 0.2f), new Vector2(radius * 0.4f, length * 0.44f), new Vector2(radius * 0.62f, length * 0.66f), new Vector2(radius * 1.05f, length) }, radius * 0.12f, swatch, seed);
+
+        public static void Vine(ItemFrame f, float length, int seed)
+        {
+            int joints = Mathf.Max(3, Mathf.CeilToInt(length / 0.28f));
+            Vector3 previous = Vector3.zero;
+            for (int i = 1; i <= joints; i++)
+            {
+                float down = length * i / joints;
+                float sway = 0.05f * Mathf.Sin(down * 2.6f + PoiGoods.Pick(seed, 3) * 6f);
+                Vector3 next = V(sway, -down, 0.04f * Mathf.Cos(down * 2.1f + PoiGoods.Pick(seed, 4) * 6f));
+                f.Pipe(Mathf.Lerp(0.024f, 0.012f, i / (float)joints), 4, i % 3 == 0 ? Swatch.JungleLeafDark : Swatch.RootDark, false, stackalloc Vector3[] { previous, next });
+                for (int k = 0; k < 2; k++)
+                {
+                    float roll = PoiGoods.Pick(seed, i * 5 + k);
+                    float angle = roll * 360f + i * 137f + k * 170f;
+                    float size = Mathf.Lerp(0.13f, 0.24f, PoiGoods.Pick(seed, i * 7 + k + 40)) * Mathf.Lerp(1f, 0.6f, i / (float)joints);
+                    Leaf(f, Vector3.Lerp(previous, next, 0.3f + 0.4f * k), Quaternion.Euler(28f + roll * 34f, angle, 0f), size, roll < 0.4f ? Swatch.JungleLeafDark : roll < 0.8f ? Swatch.JungleLeafLight : Swatch.FernGreen);
+                }
+                previous = next;
+            }
+        }
+
+        static void Leaf(ItemFrame f, Vector3 stem, Quaternion turn, float size, Swatch swatch)
+        {
+            Vector3 root = f.At(stem);
+            Vector3 left = f.At(stem + turn * V(-size * 0.42f, 0.02f, size * 0.55f));
+            Vector3 right = f.At(stem + turn * V(size * 0.42f, 0.02f, size * 0.55f));
+            Vector3 tip = f.At(stem + turn * V(0f, -size * 0.12f, size * 1.25f));
+            Vector3 rib = f.At(stem + turn * V(0f, -0.02f, size * 0.6f));
+            f.b.kit.Triangle(root, left, rib, swatch);
+            f.b.kit.Triangle(left, tip, rib, swatch);
+            f.b.kit.Triangle(root, rib, right, swatch);
+            f.b.kit.Triangle(rib, tip, right, swatch);
+            Swatch under = PoiTones.Dark(swatch);
+            f.b.kit.Triangle(root, rib, left, under);
+            f.b.kit.Triangle(left, rib, tip, under);
+            f.b.kit.Triangle(root, right, rib, under);
+            f.b.kit.Triangle(rib, right, tip, under);
+        }
 
         public static void Mushroom(
             ItemFrame solid,

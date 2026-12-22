@@ -217,7 +217,7 @@ namespace Ilhado
         {
             var found = new List<IPAddress>();
             foreach (string text in RecentServers.List()) AddKnown(found, text);
-            if (GameSettings.lastAddress != RecentServers.placeholderAddress) AddKnown(found, GameSettings.lastAddress);
+            AddKnown(found, GameSettings.lastAddress);
             return found.ToArray();
         }
 

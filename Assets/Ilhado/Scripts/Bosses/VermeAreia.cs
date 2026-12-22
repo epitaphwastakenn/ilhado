@@ -27,6 +27,8 @@ namespace Ilhado
         const float trailStep = 0.3f;
         const float spitAngle = 36f;
         const float spitRange = 28f;
+        const float neckTurn = 32f;
+        const float lowestLook = 0.42f;
         const string moveErupt = "erupcao";
         const string moveLeap = "mergulho";
         const string moveSpit = "cuspe";
@@ -53,6 +55,7 @@ namespace Ilhado
 
         readonly List<Vector3> trail = new List<Vector3>();
         readonly List<Quaternion> jawRest = new List<Quaternion>();
+        readonly Vector3[] neck = new Vector3[16];
         NetworkTransform mover;
         Vector3 heading = Vector3.forward;
         Vector3 introPoint;
@@ -97,6 +100,20 @@ namespace Ilhado
             }
             float eased = 1f - (1f - progress) * (1f - progress);
             transform.position = introPoint + Vector3.up * Mathf.Lerp(-depth, standHeight, eased);
+        }
+
+        protected override IEnumerator Ravage(Vector3 point)
+        {
+            Vector3 spot = OpenGround(point, girth * 1.6f, riseHeight + 3f);
+            if (PlanarDistance(spot, point) > 14f) spot = Ground(point);
+            float strikeAt = Time.time + Mathf.Max(1.6f, CircleEscape(eruptRadius));
+            SetAnimState(stateRumble);
+            TelegraphCircle(spot, eruptRadius, strikeAt - Time.time, telegraphColor);
+            ShakePlayers(spot, 34f, 0.4f);
+            PlaySound(SfxId.Burrow, spot, 1f, 0.7f);
+            yield return Tunnel(null, spot, strikeAt - Time.time, Pace() * 1.6f);
+            while (Time.time < strikeAt && isAlive) yield return null;
+            if (isAlive) yield return Erupt(spot);
         }
 
         protected override IEnumerator ServerBrain()
@@ -477,8 +494,8 @@ namespace Ilhado
             RecordTrail(transform.position);
             bool standing = state == stateRear || state == stateSpit || state == stateFury || (state == stateRise && animStateTime > 0.7f) || (isIntro && introProgress > 0.8f);
             rearBlend = Mathf.MoveTowards(rearBlend, standing ? 1f : 0f, dt * 2.5f);
-            PlaceSegments(0f);
             AimHead(dt, false);
+            PlaceSegments(0f);
             AnimateJaws(state, dt);
             AnimateDune();
             bool glowing = fury;
@@ -547,9 +564,38 @@ namespace Ilhado
             return previous + Vector3.down * (distance - walked);
         }
 
+        float BendNeck()
+        {
+            if (head == null || rearBlend <= 0f) return 0f;
+            Vector3 top = transform.position;
+            float floor = GroundHeight(top);
+            float share = DesertBossKit.Smooth(rearBlend) * Mathf.InverseLerp(4f, 9f, top.y - floor);
+            if (share <= 0f) return 0f;
+            var root = new Vector3(top.x, floor - 2f, top.z);
+            Vector3 back = -head.forward;
+            Vector3 point = top + back * neckGap;
+            for (int i = 0; i < neck.Length; i++)
+            {
+                neck[i] = point;
+                Vector3 goal = point.y > root.y + 1f ? (root - point).normalized : Vector3.down;
+                if (Vector3.Dot(goal, back) < -0.9f) goal = (goal - DesertBossKit.Planar(head.forward).normalized * 0.4f).normalized;
+                back = Vector3.RotateTowards(back, goal, neckTurn * Mathf.Deg2Rad, 0f);
+                point += back * spacing;
+            }
+            return share;
+        }
+
         void PlaceSegments(float sag)
         {
             Vector3 headPosition = transform.position;
+            float bend = sag > 0f ? 0f : BendNeck();
+            Vector3 face = heading;
+            if (rearBlend > 0f && head != null)
+            {
+                Vector3 look = DesertBossKit.Planar(head.forward);
+                if (look.sqrMagnitude > 0.01f) face = Vector3.Slerp(heading, look.normalized, rearBlend);
+            }
+            Vector3 wing = Vector3.Cross(Vector3.up, face).normalized;
             Vector3 ahead = headPosition;
             int spray = 0;
             float previousClearance = headPosition.y - GroundHeight(headPosition);
@@ -557,9 +603,9 @@ namespace Ilhado
             {
                 Transform segment = segments[i];
                 Vector3 point = TrailPoint(headPosition, neckGap + i * spacing);
+                if (bend > 0f && i < neck.Length) point = Vector3.Lerp(point, neck[i], bend);
                 Vector3 toward = ahead - point;
-                Vector3 side = Vector3.Cross(Vector3.up, toward.sqrMagnitude > 0.0001f ? toward.normalized : Vector3.forward);
-                if (side.sqrMagnitude > 0.0001f) point += side.normalized * (Mathf.Sin(clock * 2.1f - i * 0.6f) * 0.3f * rearBlend);
+                point += wing * (Mathf.Sin(clock * 2.1f - i * 0.6f) * 0.3f * rearBlend);
                 if (sag > 0f)
                 {
                     float floor = GroundHeight(point) + 0.8f;
@@ -577,7 +623,8 @@ namespace Ilhado
                 if (segment != null)
                 {
                     Vector3 direction = toward.sqrMagnitude > 0.0001f ? toward.normalized : Vector3.up;
-                    segment.SetPositionAndRotation(point, Quaternion.LookRotation(direction, Mathf.Abs(direction.y) > 0.97f ? heading : Vector3.up));
+                    Vector3 crest = rearBlend > 0f ? Vector3.Cross(direction, wing) : direction.y > 0.97f ? -face : direction.y < -0.97f ? face : Vector3.up;
+                    segment.SetPositionAndRotation(point, Quaternion.LookRotation(direction, crest));
                 }
                 ahead = point;
             }
@@ -598,15 +645,24 @@ namespace Ilhado
                 PlayerAgent prey = target;
                 Vector3 focus = prey != null ? prey.transform.position + Vector3.up : headPosition + heading * 10f + Vector3.down * 6f;
                 Vector3 toward = focus - headPosition;
-                if (toward.sqrMagnitude > 0.01f) lookDirection = Vector3.Slerp(lookDirection, toward.normalized, rearBlend);
+                if (toward.sqrMagnitude > 0.01f) lookDirection = Vector3.Slerp(lookDirection, Level(toward.normalized), rearBlend);
             }
             Vector3 flat = DesertBossKit.Planar(lookDirection);
             if (dead) lookDirection = flat.sqrMagnitude > 0.01f ? Vector3.Slerp(lookDirection, flat.normalized, 0.8f) : heading;
-            Vector3 up = Mathf.Abs(lookDirection.y) > 0.97f ? heading : Vector3.up;
+            Vector3 front = flat.sqrMagnitude > 0.01f ? flat.normalized : heading;
+            Vector3 up = lookDirection.y > 0.97f ? -front : lookDirection.y < -0.97f ? front : Vector3.up;
             Quaternion wanted = Quaternion.LookRotation(lookDirection, up) * Quaternion.Euler(0f, 0f, Mathf.Sin(clock * 1.7f) * 6f);
             float rate = velocity.sqrMagnitude > 4f ? 18f : 6f;
             head.rotation = Quaternion.Slerp(head.rotation, wanted, 1f - Mathf.Exp(-rate * dt));
             if (!IsServer && flat.sqrMagnitude > 0.01f) heading = flat.normalized;
+        }
+
+        Vector3 Level(Vector3 direction)
+        {
+            if (direction.y >= -lowestLook) return direction;
+            Vector3 flat = DesertBossKit.Planar(direction);
+            flat = flat.sqrMagnitude > 0.0025f ? flat.normalized : heading;
+            return flat * Mathf.Sqrt(1f - lowestLook * lowestLook) + Vector3.down * lowestLook;
         }
 
         void AnimateJaws(byte state, float dt)

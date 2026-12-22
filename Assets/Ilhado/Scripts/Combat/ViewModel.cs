@@ -28,11 +28,11 @@ namespace Ilhado
         public Material defaultMaterial;
 
         public Vector3 gripEuler = new Vector3(17f, 0f, 0f);
-        public Vector3 supportEuler = new Vector3(-4f, 0f, 8f);
+        public Vector3 supportEuler = new Vector3(-4f, 12f, 48f);
         public Vector3 pistolSupport = new Vector3(-0.016f, -0.03f, 0.004f);
         public Vector3 pistolSupportEuler = new Vector3(10f, 16f, -14f);
-        public float supportHeight = -0.012f;
-        public float supportSide = -0.036f;
+        public float supportHeight = -0.036f;
+        public float supportSide = -0.017f;
         public Vector2 supportRange = new Vector2(0.12f, 0.38f);
         public Vector3 itemPosition = new Vector3(0.19f, -0.18f, 0.4f);
         public Vector3 itemEuler = new Vector3(0f, -10f, 0f);
@@ -52,12 +52,12 @@ namespace Ilhado
         public Vector3 hipRotation = Vector3.zero;
         public Vector3 sprintOffset = new Vector3(-0.05f, -0.045f, -0.03f);
         public Vector3 sprintRotation = new Vector3(12f, -28f, 12f);
-        public Vector3 reloadOffset = new Vector3(-0.03f, -0.07f, -0.02f);
-        public Vector3 reloadRotation = new Vector3(-6f, -12f, -32f);
         public Vector3 crouchOffset = new Vector3(-0.01f, -0.012f, -0.006f);
         public Vector3 crouchRotation = new Vector3(0f, 0f, 6f);
         public Vector3 useOffset = new Vector3(-0.15f, 0.1f, -0.16f);
         public Vector3 useRotation = new Vector3(-24f, 28f, 26f);
+        public Vector3 uplinkOffset = new Vector3(-0.13f, 0.1f, -0.03f);
+        public Vector3 uplinkRotation = new Vector3(-7f, 12f, 3f);
         public Vector3 drawOffset = new Vector3(0f, -0.24f, -0.04f);
         public Vector3 drawRotation = new Vector3(40f, 0f, 6f);
         public float swaySensitivity = 0.00011f;
@@ -124,11 +124,14 @@ namespace Ilhado
         float bobWeight;
         float bobPhase;
         float breathPhase;
-        float lastReloadProgress;
         float throwStart = -10f;
         int seenVersion = -1;
         Vector3 basePositionNow;
         Quaternion baseRotationNow = Quaternion.identity;
+
+        bool mirrored => weapon.owner != null && weapon.owner.isLeftHanded;
+        float handSide => mirrored ? -1f : 1f;
+        int punchSide => mirrored && weapon.punchSide >= 0 ? 1 - weapon.punchSide : weapon.punchSide;
 
         void Awake()
         {
@@ -250,14 +253,15 @@ namespace Ilhado
 
             MeasureAngularVelocity(dt);
             TrackSwim(dt);
+            SampleReload();
 
-            float sprintPose = mode == HoldMode.Melee ? 0f : Smooth(sprintWeight) * (1f - adsEase);
-            float reloadPose = ReloadWeight();
-            float crouchPose = Smooth(crouchWeight) * (1f - adsEase) * (1f - sprintPose);
+            float sprintPose = mode == HoldMode.Melee ? 0f : Smooth(sprintWeight) * (1f - adsEase) * (1f - reload.pose);
+            float crouchPose = Smooth(crouchWeight) * (1f - adsEase) * (1f - sprintPose) * (1f - reload.pose);
             float usePose = Smooth(useWeight);
 
-            Vector3 targetPosition = sprintOffset * sprintPose + reloadOffset * reloadPose + crouchOffset * crouchPose + useOffset * usePose;
-            Vector3 targetRotation = sprintRotation * sprintPose + reloadRotation * reloadPose + crouchRotation * crouchPose + useRotation * usePose;
+            bool uplink = AirstrikeRadio.HoldsOrbital(weapon.heldItem);
+            Vector3 targetPosition = sprintOffset * sprintPose + crouchOffset * crouchPose + (uplink ? uplinkOffset : useOffset) * usePose;
+            Vector3 targetRotation = sprintRotation * sprintPose + crouchRotation * crouchPose + (uplink ? uplinkRotation : useRotation) * usePose;
             if (usePose > 0.01f)
             {
                 float chew = Mathf.Sin(Time.time * 14f) * 0.008f * usePose;
@@ -321,12 +325,13 @@ namespace Ilhado
             GlowCannon();
             PunchArms();
             SwimArms();
+            PoseReload();
             UpdateVisibility();
         }
 
         void PunchArms()
         {
-            int side = weapon.punchSide;
+            int side = punchSide;
             float t = weapon.swingProgress01;
             bool active = side >= 0 && t > 0f;
             punchingLeft = active && side == 0;
@@ -421,9 +426,12 @@ namespace Ilhado
             position = Vector3.zero;
             rotation = Vector3.zero;
             if (mode == HoldMode.Fists) return;
-            if (mode == HoldMode.Gun)
+            if (mode == HoldMode.Gun || mode == HoldMode.Pistol)
             {
-                BoltPose(out position, out rotation);
+                if (mode == HoldMode.Gun) BoltPose(out position, out rotation);
+                HeavyPose(ref position, ref rotation);
+                position += reload.position + reload.kick;
+                rotation += reload.euler + reload.kickEuler;
                 return;
             }
             if (mode == HoldMode.Cannon)
@@ -431,7 +439,7 @@ namespace Ilhado
                 ChargePose(out position, out rotation);
                 return;
             }
-            if (mode == HoldMode.Item && weapon.punchSide == 1 && weapon.swingProgress01 > 0f)
+            if (mode == HoldMode.Item && punchSide == 1 && weapon.swingProgress01 > 0f)
             {
                 float reach = PunchReach(weapon.swingProgress01);
                 position = itemJab * reach;
@@ -463,11 +471,12 @@ namespace Ilhado
             Material material = defaultMaterial;
             if (holdsGun) mesh = held.viewMesh != null ? held.viewMesh : item.mesh;
             else if (item != null) mesh = item.mesh;
-            if (item != null && item.material != null && (!holdsGun || mode == HoldMode.Cannon)) material = item.material;
+            if (item != null && item.material != null) material = item.material;
             hasMesh = mesh != null && mode != HoldMode.Fists;
             if (weaponFilter != null) weaponFilter.sharedMesh = hasMesh ? mesh : null;
             if (weaponRenderer != null && material != null) weaponRenderer.sharedMaterial = material;
             SetBoltMesh(held);
+            SetPartMeshes(held);
             PlaceWeapon(item, held, mesh);
             PlaceArms(held);
             offsetPosition = drawOffset;
@@ -514,9 +523,16 @@ namespace Ilhado
             bool keepScale = item != null && item.category == ItemCategory.Explosive;
             float scale = keepScale || size < 0.0001f ? 1f : Mathf.Clamp(itemFitSize / size, 0.3f, 2f);
             Quaternion rotation = Quaternion.Euler(item != null ? item.holdEuler : Vector3.zero);
+            Vector3 grip = itemHandOffset;
+            if (item != null && item.gripSize > 0f && size > 0.0001f)
+            {
+                scale = item.gripSize / size;
+                rotation = Quaternion.Euler(item.gripEuler);
+                grip += item.gripOffset;
+            }
             weaponPivot.localScale = Vector3.one * scale;
             weaponPivot.localRotation = rotation;
-            weaponPivot.localPosition = itemHandOffset - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : bounds.center) * scale;
+            weaponPivot.localPosition = grip - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : bounds.center) * scale;
         }
 
         void PlaceArms(WeaponDefinition held)
@@ -525,15 +541,18 @@ namespace Ilhado
             {
                 rightArm.localPosition = Vector3.zero;
                 rightArm.localRotation = Quaternion.Euler(mode == HoldMode.Cannon ? cannonArmEuler : mode == HoldMode.Gun || mode == HoldMode.Pistol ? gripEuler : fistEuler);
+                if (floats) rightArm.localRotation = ReloadMotion.ArmTurn(held.hipPosition, Quaternion.identity, Vector3.zero, staffLean, 1);
+                rightRestTurn = rightArm.localRotation;
             }
-            leftVisible = mode == HoldMode.Gun || mode == HoldMode.Pistol;
+            leftVisible = mode == HoldMode.Gun && !floats || mode == HoldMode.Pistol;
             if (leftArm == null) return;
             switch (mode)
             {
                 case HoldMode.Gun:
                     float reach = held != null ? Mathf.Clamp(held.muzzleLocal.z * 0.5f, supportRange.x, supportRange.y) : 0.3f;
-                    leftArm.localPosition = new Vector3(supportSide, supportHeight, reach);
-                    leftArm.localRotation = Quaternion.Euler(supportEuler);
+                    bool placed = held != null && held.supportPoint != Vector3.zero;
+                    leftArm.localPosition = placed ? held.supportPoint : new Vector3(supportSide, supportHeight, reach);
+                    leftArm.localRotation = placed ? ReloadMotion.ArmTurn(held.hipPosition, Quaternion.identity, held.supportPoint, held.supportUp, -1) : Quaternion.Euler(supportEuler);
                     break;
                 case HoldMode.Pistol:
                     leftArm.localPosition = pistolSupport;
@@ -546,6 +565,8 @@ namespace Ilhado
                     leftArm.localRotation = Quaternion.identity;
                     break;
             }
+            leftRest = leftArm.localPosition;
+            leftRestTurn = leftArm.localRotation;
         }
 
         void UpdateAppearance()
@@ -566,6 +587,7 @@ namespace Ilhado
             bool left = !hide && (swimArms || (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft));
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
             SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
+            ShowParts(hide);
             SetVisible(rightArmRenderer, right && armsReady);
             SetVisible(leftArmRenderer, left && armsReady);
         }
@@ -591,43 +613,15 @@ namespace Ilhado
             }
             Vector3 euler = (Quaternion.Inverse(lastReferenceRotation) * current).eulerAngles;
             lastReferenceRotation = current;
-            Vector2 measured = new Vector2(Mathf.DeltaAngle(0f, euler.y), Mathf.DeltaAngle(0f, euler.x)) / dt;
+            Vector2 measured = new Vector2(Mathf.DeltaAngle(0f, euler.y) * handSide, Mathf.DeltaAngle(0f, euler.x)) / dt;
             measured = Vector2.ClampMagnitude(measured, maxAngularSpeed);
             angularVelocity = Vector2.Lerp(angularVelocity, measured, 1f - Mathf.Exp(-swaySmoothing * dt));
         }
-
-        float ReloadWeight()
-        {
-            if (!weapon.isReloading)
-            {
-                lastReloadProgress = 0f;
-                return 0f;
-            }
-            float progress = weapon.reloadProgress01;
-            if (Crossed(0.28f, progress)) Impulse(new Vector3(0f, -0.35f, 0f), new Vector3(20f, 0f, -25f));
-            if (Crossed(0.62f, progress)) Impulse(new Vector3(0f, 0.5f, 0.12f), new Vector3(-50f, 8f, 35f));
-            if (Crossed(0.84f, progress)) Impulse(new Vector3(0f, 0f, -0.4f), new Vector3(-18f, -12f, 0f));
-            lastReloadProgress = progress;
-            return ReloadCurve(progress);
-        }
-
-        bool Crossed(float mark, float progress) => lastReloadProgress < mark && progress >= mark;
 
         void Impulse(Vector3 linear, Vector3 angular)
         {
             kickPositionVelocity += linear;
             kickRotationVelocity += angular;
-        }
-
-        static float ReloadCurve(float progress)
-        {
-            if (progress < 0.18f)
-            {
-                float t = progress / 0.18f;
-                return 1f - (1f - t) * (1f - t);
-            }
-            if (progress > 0.8f) return 1f - Smooth((progress - 0.8f) / 0.2f);
-            return 1f;
         }
 
         static float Smooth(float t)

@@ -35,6 +35,12 @@ namespace Ilhado
         float flap;
         float spread;
 
+        public override void Enlarge(float scale)
+        {
+            altitude += 1.5f;
+            hitRange *= scale * 0.8f;
+        }
+
         protected override void Awake()
         {
             base.Awake();

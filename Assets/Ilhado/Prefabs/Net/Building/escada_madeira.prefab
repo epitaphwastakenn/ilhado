@@ -101,7 +101,7 @@ MonoBehaviour:
   pieceId: escada_madeira
   kind: 5
   tier: 0
-  maxHealth: 400
+  maxHealth: 550
   boundsCenter: {x: 0, y: 1.6, z: 0}
   boundsSize: {x: 2.7, y: 3.2, z: 2.7}
   visual: {fileID: 2896293476971593106}
@@ -163,6 +163,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

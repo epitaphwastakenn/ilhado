@@ -117,10 +117,10 @@ namespace Ilhado
             cell.icon = InventoryUi.ItemIcon.Create(cell.rect, "Icone", iconSize);
             UiKit.Place(cell.icon.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(iconSize, iconSize));
             cell.icon.Set(ingredient.item);
-            cell.amount = Caption(cell.rect, "Quantidade", 19f);
+            cell.amount = Caption(cell.rect, "Quantidade", UiTheme.smallSize);
             cell.amount.fontStyle = FontStyles.Bold;
             if (position == 0) return cell;
-            cell.plus = UiKit.Label(cell.rect, "Mais", "+", 24f, UiTheme.textDim, TextAlignmentOptions.Center);
+            cell.plus = UiKit.Label(cell.rect, "Mais", "+", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(cell.plus.rectTransform, new Vector2(0f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f - iconSize * 0.5f), new Vector2(24f, 30f));
             return cell;
         }
@@ -152,7 +152,7 @@ namespace Ilhado
         {
             stationRect = Hitbox("Estacao", stationWidth);
             stationCell = stationRect.gameObject;
-            stationLabel = Caption(stationRect, "Nome", 17f);
+            stationLabel = Caption(stationRect, "Nome", UiTheme.smallSize);
             stationLabel.text = CraftingGuide.StationShort(recipe.station);
             Image divider = UiKit.Panel(stationRect, "Divisoria", UiTheme.border, false);
             UiKit.Place(divider.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(2f, height - 32f));
@@ -160,7 +160,6 @@ namespace Ilhado
             if (item == null)
             {
                 UiKit.Stretch(stationLabel.rectTransform, 4f, 0f, 0f, 0f);
-                stationLabel.fontSize = 19f;
                 return;
             }
             InventoryUi.ItemIcon icon = InventoryUi.ItemIcon.Create(stationRect, "Icone", 52f);
@@ -179,18 +178,18 @@ namespace Ilhado
             CraftingGuide.Tilt((RectTransform)icon.rect.Find("Imagem"), recipe.result, 1.24f);
             if (recipe.amount > 1)
             {
-                TextMeshProUGUI badge = UiCoreStyle.OutlinedText(icon.rect, "Rende", "×" + recipe.amount, 23f, UiTheme.text, TextAlignmentOptions.BottomRight);
+                TextMeshProUGUI badge = UiCoreStyle.OutlinedText(icon.rect, "Rende", "×" + recipe.amount, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.BottomRight);
                 badge.fontStyle = FontStyles.Bold;
                 UiKit.Stretch(badge.rectTransform, 0f, 5f, 0f, 1f);
             }
-            title = UiKit.Label(resultRect, "Nome", recipe.result.displayName, 25f, UiTheme.text, TextAlignmentOptions.BottomLeft);
+            title = UiKit.Label(resultRect, "Nome", recipe.result.displayName, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.BottomLeft);
             title.fontStyle = FontStyles.Bold;
             title.overflowMode = TextOverflowModes.Ellipsis;
             title.enableAutoSizing = true;
-            title.fontSizeMin = 19f;
-            title.fontSizeMax = 25f;
+            title.fontSizeMin = UiTheme.smallSize;
+            title.fontSizeMax = UiTheme.bodySize;
             UiKit.Stretch(title.rectTransform, resultIcon + 16f, 10f, 10f, 48f);
-            status = UiKit.Label(resultRect, "Situacao", "", 18f, UiTheme.textDim, TextAlignmentOptions.TopLeft);
+            status = UiKit.Label(resultRect, "Situacao", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
             status.overflowMode = TextOverflowModes.Ellipsis;
             UiKit.Stretch(status.rectTransform, resultIcon + 16f, 10f, 62f, 2f);
         }
@@ -246,8 +245,8 @@ namespace Ilhado
 
         string StatusText()
         {
-            if (state == CraftingState.Ready) return craftable == 1 ? "Dá para fazer 1 vez" : "Dá para fazer " + craftable + " vezes";
-            if (state == CraftingState.NeedsStation) return "Só falta chegar na " + CraftingStation.NameOf(recipe.station);
+            if (state == CraftingState.Ready) return craftable == 1 ? "Dá para fazer 1" : "Dá para fazer " + craftable;
+            if (state == CraftingState.NeedsStation) return "Na " + CraftingStation.NameOf(recipe.station);
             return MissingText(1);
         }
 
@@ -262,7 +261,7 @@ namespace Ilhado
                 list += (count > 0 ? ", " : "") + lack + " " + cells[i].ingredient.item.displayName;
                 count++;
             }
-            return count == 0 ? "" : "Falta " + list;
+            return count == 0 ? "" : "Falta: " + list;
         }
 
         public void SetCurrent(bool value)

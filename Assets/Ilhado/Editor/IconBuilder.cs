@@ -11,6 +11,7 @@ namespace Ilhado.EditorTools
         public const int pixelsPerCell = 96;
         public const int maxSize = 512;
         public const int supersample = 4;
+        public const string iconMeshSuffix = "_icone.asset";
 
         public static void Run()
         {
@@ -24,7 +25,8 @@ namespace Ilhado.EditorTools
                     Debug.LogWarning($"[Builder] Item \"{item.id}\" sem malha; ícone não gerado.");
                     continue;
                 }
-                Sprite icon = RenderIcon(item.mesh, item.material, item.iconEuler, new Vector2Int(item.width, item.height), AssetPaths.icons + "/" + item.id + ".png", palette);
+                Mesh posed = AssetDatabase.LoadAssetAtPath<Mesh>(AssetPaths.meshes + "/Items/" + item.id + iconMeshSuffix);
+                Sprite icon = RenderIcon(posed != null ? posed : item.mesh, item.material, item.iconEuler, new Vector2Int(item.width, item.height), AssetPaths.icons + "/" + item.id + ".png", palette);
                 if (icon == null) continue;
                 item.icon = icon;
                 EditorUtility.SetDirty(item);

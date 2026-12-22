@@ -32,6 +32,10 @@ namespace Ilhado.EditorTools
         const float postTop = BuildingSystem.storeyHeight + postBottom;
         const float frameInset = 0.012f;
         const float ghostScale = 1.004f;
+        const float flagClothStart = 0.032f;
+        const float flagClothHeight = 1.24f;
+        const float flagStrip = 0.245f;
+        const float flagCloth = 0.46f;
 
         static readonly BuildTier[] tiers = { BuildTier.Wood, BuildTier.Stone, BuildTier.Metal };
 
@@ -46,8 +50,15 @@ namespace Ilhado.EditorTools
             public ItemDefinition stone;
             public ItemDefinition metal;
             public Mesh chunk;
+            public Mesh plank;
+            public Mesh plate;
+            public Material dust;
+            public Material rubble;
+            public Material spark;
+            public Material glint;
             public readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
             public readonly Dictionary<string, GameObject> vfx = new Dictionary<string, GameObject>();
+            public Armor armor;
         }
 
         class Parts
@@ -63,6 +74,8 @@ namespace Ilhado.EditorTools
             public readonly List<Renderer> clothRenderers = new List<Renderer>();
             public readonly List<ContainerMover> movers = new List<ContainerMover>();
             public readonly List<GameObject> contents = new List<GameObject>();
+            public readonly List<GameObject> levelParts = new List<GameObject>();
+            public readonly List<int> partLevels = new List<int>();
         }
 
         class ItemInfo
@@ -74,6 +87,7 @@ namespace Ilhado.EditorTools
             public int stack = 1;
             public int price;
             public float scale = 0.4f;
+            public Vector3 iconEuler = new Vector3(22f, -38f, 0f);
             public System.Action<MeshKit> build;
         }
 
@@ -83,6 +97,7 @@ namespace Ilhado.EditorTools
             public string displayName;
             public string description;
             public PieceKind kind;
+            public MountKind mount;
             public BuildTier tier;
             public float maxHealth;
             public Ingredient[] cost = new Ingredient[0];
@@ -101,7 +116,7 @@ namespace Ilhado.EditorTools
         {
             Context context = LoadContext();
             foreach (string folder in new[] { meshFolder, itemMeshFolder, prefabFolder, ghostFolder, vfxFolder, iconFolder, placeableFolder }) BuildKit.EnsureFolder(folder);
-            context.chunk = BuildKit.SaveMesh(ChunkKit(), meshFolder + "/lasca.asset");
+            LoadRubble(context);
             BuildVfx(context);
             var specs = new List<Spec>();
             foreach (BuildTier tier in tiers)
@@ -133,6 +148,7 @@ namespace Ilhado.EditorTools
             foreach (Spec spec in specs) pieces.Add(CreatePiece(spec, context));
             pieces.Add(LockPiece(context, false));
             pieces.Add(LockPiece(context, true));
+            AddLamps(pieces, context);
             BuildingSettle.Run(context.meshes);
             var catalog = ScriptableObject.CreateInstance<BuildCatalog>();
             catalog.pieces = pieces.ToArray();
@@ -204,7 +220,8 @@ namespace Ilhado.EditorTools
                 cost = spec.cost,
                 maxHealth = spec.maxHealth,
                 icon = icon,
-                item = spec.item
+                item = spec.item,
+                mount = spec.mount
             };
         }
 
@@ -229,6 +246,10 @@ namespace Ilhado.EditorTools
             piece.debrisPrefab = Vfx(context, "destrocos_" + TierKey(spec.tier) + "_" + spec.debris);
             piece.placeFxPrefab = Vfx(context, spec.puff);
             piece.repairFxPrefab = Vfx(context, "reparo");
+            piece.levelParts = parts.levelParts.ToArray();
+            piece.partLevels = parts.partLevels.ToArray();
+            piece.upgradeFxPrefabs = LevelFx(context, spec, "melhoria_");
+            piece.levelDebris = LevelFx(context, spec, "destrocos_blindagem_");
             if (spec.components != null) spec.components(root, parts, context);
             BuildKit.SetLayerRecursively(root, Layers.structure);
             piece.renderers = MeshRenderers(root);
@@ -298,11 +319,13 @@ namespace Ilhado.EditorTools
         {
             switch (tier)
             {
-                case BuildTier.Stone: return 900f;
-                case BuildTier.Metal: return 2500f;
-                default: return 400f;
+                case BuildTier.Stone: return 1600f;
+                case BuildTier.Metal: return 3500f;
+                default: return 550f;
             }
         }
+
+        static string UpgradeNote(BuildTier tier) => tier == BuildTier.Metal ? " Com o martelo na mão, segure o botão de mirar para subir até o nível 3." : string.Empty;
 
         static Ingredient[] TierCost(Context context, BuildTier tier, int wood, int stone, int metal)
         {
@@ -330,7 +353,7 @@ namespace Ilhado.EditorTools
             {
                 id = "fundacao_" + TierKey(tier),
                 displayName = "Fundação de " + BuildText.TierName(tier),
-                description = "Base de toda construção. Encaixa lado a lado e se nivela sozinha com estacas.",
+                description = "Base de toda construção. Encaixa lado a lado e se nivela sozinha com estacas." + UpgradeNote(tier),
                 kind = PieceKind.Foundation,
                 tier = tier,
                 maxHealth = TierHealth(tier),
@@ -354,7 +377,7 @@ namespace Ilhado.EditorTools
             {
                 id = key + TierKey(tier),
                 displayName = name + BuildText.TierName(tier),
-                description = description,
+                description = description + UpgradeNote(tier),
                 kind = kind,
                 tier = tier,
                 maxHealth = TierHealth(tier),
@@ -375,7 +398,7 @@ namespace Ilhado.EditorTools
             {
                 id = "piso_" + TierKey(tier),
                 displayName = "Piso de " + BuildText.TierName(tier),
-                description = "Piso e teto. Vai em cima das paredes para criar andares.",
+                description = "Piso e teto. Vai em cima das paredes para criar andares." + UpgradeNote(tier),
                 kind = PieceKind.Floor,
                 tier = tier,
                 maxHealth = TierHealth(tier),
@@ -385,7 +408,7 @@ namespace Ilhado.EditorTools
                 debris = "laje",
                 puff = "poeira_laje",
                 iconEuler = new Vector3(40f, -36f, 0f),
-                visual = (parts, ctx) => AddPart(parts, parts.visual, "Corpo", CachedMesh(ctx, "piso_" + TierKey(tier), () => FloorKit(tier)), ctx.lit),
+                visual = (parts, ctx) => BodyPart(parts, ctx, tier, "piso_" + TierKey(tier), "piso", () => FloorKit(tier)),
                 colliders = (root, parts) => AddBox(root, new Vector3(0f, -BuildingSystem.floorThickness * 0.5f, 0f), new Vector3(BuildingSystem.cellSize, BuildingSystem.floorThickness, BuildingSystem.cellSize))
             };
         }
@@ -396,7 +419,7 @@ namespace Ilhado.EditorTools
             {
                 id = "escada_" + TierKey(tier),
                 displayName = "Escada de " + BuildText.TierName(tier),
-                description = "Escada em U que sobe um andar inteiro dentro de uma célula.",
+                description = "Escada em U que sobe um andar inteiro dentro de uma célula." + UpgradeNote(tier),
                 kind = PieceKind.Stairs,
                 tier = tier,
                 maxHealth = TierHealth(tier),
@@ -406,7 +429,7 @@ namespace Ilhado.EditorTools
                 debris = "bloco",
                 puff = "poeira_laje",
                 iconEuler = new Vector3(26f, 150f, 0f),
-                visual = (parts, ctx) => AddPart(parts, parts.visual, "Corpo", CachedMesh(ctx, "escada_" + TierKey(tier), () => StairsKit(tier)), ctx.lit),
+                visual = (parts, ctx) => BodyPart(parts, ctx, tier, "escada_" + TierKey(tier), "escada", () => StairsKit(tier)),
                 colliders = (root, parts) => StairColliders(root, tier)
             };
         }
@@ -419,10 +442,10 @@ namespace Ilhado.EditorTools
             {
                 id = "porta_" + TierKey(tier),
                 displayName = "Porta de " + BuildText.TierName(tier),
-                description = description,
+                description = description + UpgradeNote(tier),
                 kind = PieceKind.Door,
                 tier = tier,
-                maxHealth = tier == BuildTier.Metal ? 1600f : tier == BuildTier.Stone ? 700f : 300f,
+                maxHealth = TierHealth(tier),
                 cost = TierCost(context, tier, 15, 25, 20),
                 boundsCenter = new Vector3(0f, BuildingSystem.doorHeight * 0.5f, 0f),
                 boundsSize = new Vector3(BuildingSystem.doorWidth, BuildingSystem.doorHeight, 0.12f),
@@ -509,7 +532,7 @@ namespace Ilhado.EditorTools
             string id = keypad ? Door.keypadId : Door.padlockId;
             string name = keypad ? "Teclado Numérico" : "Cadeado";
             string description = keypad ? "Prenda em uma porta sua e escolha um código de 4 números. Seu grupo abre direto; código errado dá choque." : "Prenda em uma porta sua, até de madeira: só você abre. Segure o botão de interagir na porta para liberar o grupo.";
-            ItemDefinition item = PlaceableItem(context, new ItemInfo { id = id, name = name, description = description, stack = 5, price = keypad ? 260 : 120, scale = 1.1f, build = kit => LockItemKit(kit, keypad) });
+            ItemDefinition item = PlaceableItem(context, new ItemInfo { id = id, name = name, description = description, stack = 5, price = keypad ? 260 : 120, scale = 1.1f, iconEuler = new Vector3(14f, 152f, 0f), build = kit => LockItemKit(kit, keypad) });
             GameObject root = BuildKit.NewObject(id + "_fantasma", null, ghostLayer);
             GameObject visual = BuildKit.NewObject("Visual", root.transform, ghostLayer);
             visual.transform.localScale = Vector3.one * (ghostScale + 0.03f);
@@ -538,7 +561,7 @@ namespace Ilhado.EditorTools
                 description = description,
                 kind = PieceKind.Placeable,
                 tier = BuildTier.Wood,
-                maxHealth = 200f,
+                maxHealth = 300f,
                 cost = Cost(item, 1),
                 boundsCenter = new Vector3(0f, 0.43f, 0f),
                 boundsSize = new Vector3(1f, 0.86f, 2.1f),
@@ -555,7 +578,7 @@ namespace Ilhado.EditorTools
         static Spec FlagSpec(Context context)
         {
             const string description = "Reivindica 32 m ao redor: só você e seu grupo podem construir nessa área.";
-            ItemDefinition item = PlaceableItem(context, new ItemInfo { id = "bandeira", name = "Bandeira de Território", description = description, size = new Vector2Int(1, 3), price = 200, scale = 0.2f, build = FlagItemKit });
+            ItemDefinition item = PlaceableItem(context, new ItemInfo { id = "bandeira", name = "Bandeira de Território", description = description, size = new Vector2Int(1, 3), price = 200, scale = 0.42f, build = FlagItemKit });
             return new Spec
             {
                 id = "bandeira",
@@ -563,10 +586,10 @@ namespace Ilhado.EditorTools
                 description = description,
                 kind = PieceKind.Placeable,
                 tier = BuildTier.Wood,
-                maxHealth = 600f,
+                maxHealth = 900f,
                 cost = Cost(item, 1),
-                boundsCenter = new Vector3(0.45f, 1.8f, 0f),
-                boundsSize = new Vector3(1.5f, 3.6f, 0.7f),
+                boundsCenter = new Vector3(0.27f, 0.8f, 0f),
+                boundsSize = new Vector3(1.04f, 1.6f, 0.56f),
                 debris = "pequeno",
                 puff = "poeira_pequena",
                 item = item,
@@ -574,8 +597,8 @@ namespace Ilhado.EditorTools
                 visual = FlagVisual,
                 colliders = (root, parts) =>
                 {
-                    AddBox(root, new Vector3(0f, 0.15f, 0f), new Vector3(0.7f, 0.3f, 0.7f));
-                    AddBox(root, new Vector3(0f, 1.8f, 0f), new Vector3(0.14f, 3.5f, 0.14f));
+                    AddBox(root, new Vector3(0f, 0.12f, 0f), new Vector3(0.5f, 0.24f, 0.5f));
+                    AddBox(root, new Vector3(0f, 0.8f, 0f), new Vector3(0.12f, 1.52f, 0.12f));
                 },
                 components = (root, parts, ctx) =>
                 {
@@ -597,7 +620,7 @@ namespace Ilhado.EditorTools
                 description = description,
                 kind = PieceKind.Placeable,
                 tier = BuildTier.Wood,
-                maxHealth = 150f,
+                maxHealth = 200f,
                 cost = Cost(item, 1),
                 boundsCenter = new Vector3(0f, 0.3f, 0f),
                 boundsSize = new Vector3(1.3f, 0.6f, 1.3f),
@@ -632,7 +655,7 @@ namespace Ilhado.EditorTools
             item.price = info.price;
             item.mesh = mesh;
             item.material = context.lit;
-            item.iconEuler = new Vector3(22f, -38f, 0f);
+            item.iconEuler = info.iconEuler;
             item.holdOffset = new Vector3(0f, -0.06f, 0.1f);
             item.holdEuler = new Vector3(0f, 90f, 0f);
             item.placeKey = info.id;
@@ -647,23 +670,16 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        static MeshKit ChunkKit()
-        {
-            var kit = new MeshKit();
-            kit.Blob(Vector3.zero, new Vector3(0.5f, 0.42f, 0.46f), 0, 0.25f, 5, Swatch.White);
-            return kit;
-        }
-
         static void FoundationVisual(Parts parts, Context context, BuildTier tier)
         {
-            Mesh body = CachedMesh(context, "fundacao_" + TierKey(tier), () => FoundationKit(tier));
-            AddPart(parts, parts.visual, "Corpo", body, context.lit);
+            BodyPart(parts, context, tier, "fundacao_" + TierKey(tier), "fundacao", () => FoundationKit(tier));
             Mesh stilt = CachedMesh(context, "estaca_" + TierKey(tier), () => StiltKit(tier));
             float inset = BuildingSystem.halfCell - 0.32f;
             float width = StiltWidth(tier);
             for (int i = 0; i < 4; i++)
             {
-                GameObject post = AddPart(parts, parts.visual, "Estaca" + i, stilt, context.lit);
+                bool leveled = tier == BuildTier.Metal && !parts.ghost;
+                GameObject post = leveled ? LeveledHolder(parts, parts.visual, "Estaca" + i, stilt, "estaca", context) : AddPart(parts, parts.visual, "Estaca" + i, stilt, context.lit);
                 post.transform.localPosition = new Vector3(i % 2 == 0 ? -inset : inset, -BuildingSystem.foundationThickness, i < 2 ? -inset : inset);
                 parts.stilts.Add(post.transform);
                 if (!parts.ghost) AddBox(post, new Vector3(0f, -0.5f, 0f), new Vector3(width, 1f, width));
@@ -864,13 +880,21 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static void BodyPart(Parts parts, Context context, BuildTier tier, string mesh, string armor, System.Func<MeshKit> build)
+        {
+            GameObject body = AddPart(parts, parts.visual, "Corpo", CachedMesh(context, mesh, build), context.lit);
+            if (tier == BuildTier.Metal) AddLevels(parts, parts.visual, "Corpo", body, armor, context);
+        }
+
         static void WallVisual(Parts parts, Context context, BuildTier tier, PieceKind kind)
         {
-            string key = (kind == PieceKind.Doorway ? "batente_" : kind == PieceKind.Window ? "janela_" : "parede_") + TierKey(tier);
-            AddPart(parts, parts.visual, "Corpo", CachedMesh(context, key, () => WallKit(tier, kind)), context.lit);
+            string shape = kind == PieceKind.Doorway ? "batente" : kind == PieceKind.Window ? "janela" : "parede";
+            BodyPart(parts, context, tier, shape + "_" + TierKey(tier), shape, () => WallKit(tier, kind));
             for (int end = 0; end < 2; end++)
             {
-                GameObject post = AddPart(parts, parts.visual, "Pilar" + end, CachedMesh(context, "pilar_" + TierKey(tier), () => PostKit(tier)), context.lit);
+                Mesh mesh = CachedMesh(context, "pilar_" + TierKey(tier), () => PostKit(tier));
+                bool leveled = tier == BuildTier.Metal && !parts.ghost;
+                GameObject post = leveled ? LeveledHolder(parts, parts.visual, "Pilar" + end, mesh, "pilar", context) : AddPart(parts, parts.visual, "Pilar" + end, mesh, context.lit);
                 post.transform.localPosition = new Vector3(end == 0 ? -BuildingSystem.halfCell : BuildingSystem.halfCell, 0f, 0f);
                 parts.posts.Add(post);
             }
@@ -1048,6 +1072,9 @@ namespace Ilhado.EditorTools
             kit.Box(new Vector3(opening.center.x, jambTop + 0.056f, 0f), new Vector3(opening.width + 0.16f, 0.112f, thickness + 0.012f), trim);
             if (sill) kit.Box(new Vector3(opening.center.x, opening.yMin - 0.024f, 0f), new Vector3(opening.width + 0.24f, 0.072f, thickness + 0.1f), trim);
             else kit.Box(new Vector3(opening.center.x, 0f, 0f), new Vector3(opening.width, 0.03f, thickness - 0.04f), trim);
+            if (sill) return;
+            for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(opening.center.x + side * (opening.width * 0.5f - 0.013f), opening.yMax * 0.5f, 0f), new Vector3(0.05f, opening.yMax, 0.02f), trim);
+            kit.Box(new Vector3(opening.center.x, opening.yMax - 0.013f, 0f), new Vector3(opening.width, 0.05f, 0.026f), trim);
         }
 
         static void WindowBars(MeshKit kit, BuildTier tier)
@@ -1228,7 +1255,8 @@ namespace Ilhado.EditorTools
             hinge.transform.localPosition = new Vector3(-BuildingSystem.doorWidth * 0.5f, 0f, 0f);
             parts.hinge = hinge.transform;
             string key = "porta_" + TierKey(tier);
-            AddPart(parts, hinge.transform, "Folha", CachedMesh(context, key, () => DoorKit(tier)), context.lit);
+            GameObject leaf = AddPart(parts, hinge.transform, "Folha", CachedMesh(context, key, () => DoorKit(tier)), context.lit);
+            if (tier == BuildTier.Metal) AddLevels(parts, hinge.transform, "Folha", leaf, "porta", context);
         }
 
         static MeshKit DoorKit(BuildTier tier)
@@ -1344,7 +1372,7 @@ namespace Ilhado.EditorTools
                 int index = i;
                 Mesh mesh = CachedMesh(context, "bandeira_pano" + i, () => SingleKit(kit => FlagClothKit(kit, index)));
                 GameObject strip = AddPart(parts, parent, "Pano" + i, mesh, context.lit);
-                strip.transform.localPosition = i == 0 ? new Vector3(0.05f, 3.02f, 0f) : new Vector3(0.44f, 0f, 0f);
+                strip.transform.localPosition = i == 0 ? new Vector3(flagClothStart, flagClothHeight, 0f) : new Vector3(flagStrip, 0f, 0f);
                 parts.cloth.Add(strip.transform);
                 parts.clothRenderers.Add(strip.GetComponent<MeshRenderer>());
                 parent = strip.transform;
@@ -1354,33 +1382,59 @@ namespace Ilhado.EditorTools
         static void FlagPoleKit(MeshKit kit)
         {
             Matrix4x4 frame = kit.matrix;
-            kit.Prism(new Vector3(0f, 0f, 0f), 0.34f, 0.28f, 0.08f, 7, Swatch.Dirt);
-            kit.Blob(new Vector3(0.14f, 0.12f, 0.06f), new Vector3(0.17f, 0.12f, 0.15f), 1, 0.2f, 31, Swatch.RockMid);
-            kit.Blob(new Vector3(-0.12f, 0.1f, 0.1f), new Vector3(0.14f, 0.1f, 0.13f), 1, 0.2f, 37, Swatch.RockDark);
-            kit.Blob(new Vector3(0.02f, 0.11f, -0.15f), new Vector3(0.15f, 0.11f, 0.14f), 1, 0.2f, 41, Swatch.RockMid);
-            kit.Prism(new Vector3(0f, 0.05f, 0f), 0.055f, 0.045f, 3.45f, 6, Swatch.WoodDark);
-            kit.Blob(new Vector3(0f, 3.55f, 0f), new Vector3(0.08f, 0.08f, 0.08f), 1, 0f, 3, Swatch.Gold);
-            kit.Box(new Vector3(0.06f, 1.25f, 0f), new Vector3(0.05f, 0.12f, 0.05f), Swatch.MetalDark);
-            kit.matrix = frame * Matrix4x4.TRS(new Vector3(0.03f, 2.2f, 0f), Quaternion.Euler(0f, 0f, -4f), Vector3.one);
-            kit.Box(new Vector3(0f, 0.4f, 0f), new Vector3(0.012f, 0.8f, 0.012f), Swatch.Paper);
+            kit.Prism(Vector3.zero, 0.25f, 0.21f, 0.05f, 8, Swatch.StoneBlockDark);
+            kit.Prism(new Vector3(0f, 0.05f, 0f), 0.19f, 0.16f, 0.08f, 8, Swatch.StoneBlock);
+            for (int i = 0; i < 4; i++)
+            {
+                Quaternion turn = Quaternion.Euler(0f, i * 90f + 45f, 0f);
+                kit.matrix = frame * Matrix4x4.TRS(turn * new Vector3(0f, 0.13f, 0.05f), turn * Quaternion.Euler(24f, 0f, 0f), Vector3.one);
+                kit.Box(new Vector3(0f, 0.05f, 0f), new Vector3(0.05f, 0.16f, 0.035f), Swatch.WoodDark);
+            }
             kit.matrix = frame;
+            kit.Prism(new Vector3(0f, 0.1f, 0f), 0.034f, 0.026f, 1.42f, 8, Swatch.WoodDark);
+            foreach (float ring in new[] { 0.3f, flagClothHeight - flagCloth * 0.5f - 0.035f, flagClothHeight + flagCloth * 0.5f + 0.01f }) kit.Prism(new Vector3(0f, ring, 0f), 0.042f, 0.042f, 0.03f, 8, Swatch.BrassDark);
+            kit.Prism(new Vector3(0f, 1.515f, 0f), 0.03f, 0.044f, 0.02f, 8, Swatch.Brass);
+            kit.Prism(new Vector3(0f, 1.535f, 0f), 0.044f, 0f, 0.075f, 4, Swatch.Gold);
         }
 
         static void FlagClothKit(MeshKit kit, int index)
         {
-            const float width = 0.44f;
-            const float height = 0.8f;
-            float trim = index == 2 ? 0.06f : 0f;
-            kit.Box(new Vector3(width * 0.5f - trim * 0.5f, 0f, 0f), new Vector3(width - trim, height - (index == 2 ? 0.06f : 0f), 0.025f), Swatch.White);
-            if (index == 1)
+            const float half = flagCloth * 0.5f;
+            const float skin = 0.011f;
+            if (index < 2)
             {
-                for (int face = -1; face <= 1; face += 2)
+                kit.Box(new Vector3(flagStrip * 0.5f, 0f, 0f), new Vector3(flagStrip, flagCloth, skin * 2f), Swatch.White);
+                for (int edge = -1; edge <= 1; edge += 2) kit.Box(new Vector3(flagStrip * 0.5f, edge * (half - 0.03f), 0f), new Vector3(flagStrip - 0.002f, 0.022f, skin * 2f + 0.006f), Swatch.ClothGray);
+            }
+            else
+            {
+                for (int side = -1; side <= 1; side += 2)
                 {
-                    kit.Box(new Vector3(width * 0.5f, 0.02f, face * 0.014f), new Vector3(0.2f, 0.2f, 0.004f), Swatch.Black);
-                    kit.Box(new Vector3(width * 0.5f, 0.02f, face * 0.016f), new Vector3(0.1f, 0.1f, 0.004f), Swatch.White);
+                    var inner = new Vector3(flagStrip * 0.45f, 0f, 0f);
+                    var tip = new Vector3(flagStrip, side * half, 0f);
+                    var root = new Vector3(0f, side * half, 0f);
+                    for (int face = -1; face <= 1; face += 2)
+                    {
+                        var depth = new Vector3(0f, 0f, face * skin);
+                        kit.TriangleFacing(depth, inner + depth, root + depth, Vector3.forward * face, Swatch.White);
+                        kit.TriangleFacing(inner + depth, tip + depth, root + depth, Vector3.forward * face, Swatch.White);
+                    }
+                    var back = new Vector3(0f, 0f, skin);
+                    kit.QuadFacing(root - back, tip - back, tip + back, root + back, Vector3.up * side, Swatch.ClothGray);
+                    kit.QuadFacing(inner - back, tip - back, tip + back, inner + back, new Vector3(1f, -side, 0f), Swatch.ClothGray);
                 }
             }
-            if (index == 2) kit.Box(new Vector3(width - 0.04f, 0.2f, 0f), new Vector3(0.08f, 0.3f, 0.025f), Swatch.White);
+            if (index != 1) return;
+            const float middle = flagStrip * 0.5f;
+            for (int face = -1; face <= 1; face += 2)
+            {
+                Vector3 facing = Vector3.forward * face;
+                float z = face * (skin + 0.005f);
+                kit.TriangleFacing(new Vector3(middle - 0.116f, 0.01f, z), new Vector3(middle + 0.116f, 0.01f, z), new Vector3(middle, 0.13f, z), facing, Swatch.Black);
+                kit.QuadFacing(new Vector3(middle - 0.084f, -0.125f, z), new Vector3(middle + 0.084f, -0.125f, z), new Vector3(middle + 0.084f, 0.01f, z), new Vector3(middle - 0.084f, 0.01f, z), facing, Swatch.Black);
+                z = face * (skin + 0.01f);
+                kit.QuadFacing(new Vector3(middle - 0.024f, -0.125f, z), new Vector3(middle + 0.024f, -0.125f, z), new Vector3(middle + 0.024f, -0.045f, z), new Vector3(middle - 0.024f, -0.045f, z), facing, Swatch.White);
+            }
         }
 
         static void FlagItemKit(MeshKit kit)
@@ -1389,7 +1443,7 @@ namespace Ilhado.EditorTools
             FlagPoleKit(kit);
             for (int i = 0; i < 3; i++)
             {
-                kit.matrix = frame * Matrix4x4.Translate(new Vector3(0.05f + i * 0.44f, 3.02f, 0f));
+                kit.matrix = frame * Matrix4x4.Translate(new Vector3(flagClothStart + i * flagStrip, flagClothHeight, 0f));
                 FlagClothKit(kit, i);
             }
             kit.matrix = frame;
@@ -1457,7 +1511,7 @@ namespace Ilhado.EditorTools
             lightObject.transform.localPosition = new Vector3(0f, 0.75f, 0f);
             var fireLight = lightObject.AddComponent<Light>();
             fireLight.type = LightType.Point;
-            fireLight.color = new Color(1f, 0.62f, 0.3f, 1f);
+            fireLight.color = new Color(1f, 0.68f, 0.37f, 1f);
             fireLight.range = 15f;
             fireLight.intensity = 7f;
             fireLight.shadows = LightShadows.None;
@@ -1535,7 +1589,7 @@ namespace Ilhado.EditorTools
                 for (int i = 0; i < shapes.Length; i++)
                 {
                     string key = "destrocos_" + TierKey(tier) + "_" + shapes[i];
-                    context.vfx[key] = DebrisPrefab(context, tier, key, centers[i], sizes[i], counts[i]);
+                    context.vfx[key] = DebrisPrefab(context, TierRubble(context, tier), key, centers[i], sizes[i], counts[i]);
                 }
             }
             context.vfx["poeira_laje"] = PuffPrefab(context, "poeira_laje", new Vector3(3f, 0.1f, 3f), 22);
@@ -1543,100 +1597,8 @@ namespace Ilhado.EditorTools
             context.vfx["poeira_pequena"] = PuffPrefab(context, "poeira_pequena", new Vector3(1f, 0.1f, 1f), 9);
             context.vfx["reparo"] = SparkPrefab(context, "reparo", Swatch.Gold, Swatch.White, 12);
             context.vfx["choque"] = SparkPrefab(context, "choque", Swatch.Electric, Swatch.White, 26);
-        }
-
-        static void TierColors(BuildTier tier, out Color light, out Color dark)
-        {
-            switch (tier)
-            {
-                case BuildTier.Stone:
-                    light = Palette.ColorOf(Swatch.StoneBlock);
-                    dark = Palette.ColorOf(Swatch.StoneBlockDark);
-                    break;
-                case BuildTier.Metal:
-                    light = Palette.ColorOf(Swatch.MetalPlate);
-                    dark = Palette.ColorOf(Swatch.Rust);
-                    break;
-                default:
-                    light = Palette.ColorOf(Swatch.PlankLight);
-                    dark = Palette.ColorOf(Swatch.PlankDark);
-                    break;
-            }
-        }
-
-        static GameObject DebrisPrefab(Context context, BuildTier tier, string name, Vector3 center, Vector3 size, int count)
-        {
-            GameObject root = BuildKit.NewObject(name);
-            root.AddComponent<VfxPlayer>().lifetime = 3.4f;
-            TierColors(tier, out Color light, out Color dark);
-            GameObject chunkObject = BuildKit.NewObject("Pedacos", root.transform);
-            ParticleSystem chunks = BuildKit.AddBurstParticles(chunkObject, context.particle, count, 2.8f, 5f, 0.3f);
-            ParticleSystem.MainModule main = chunks.main;
-            main.startColor = new ParticleSystem.MinMaxGradient(light, dark);
-            main.gravityModifier = 1.7f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.3f);
-            main.startRotation3D = true;
-            main.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            ParticleSystem.ShapeModule shape = chunks.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.position = center;
-            shape.scale = size;
-            shape.randomDirectionAmount = 1f;
-            ParticleSystem.RotationOverLifetimeModule spin = chunks.rotationOverLifetime;
-            spin.enabled = true;
-            spin.separateAxes = true;
-            spin.x = new ParticleSystem.MinMaxCurve(-7f, 7f);
-            spin.y = new ParticleSystem.MinMaxCurve(-7f, 7f);
-            spin.z = new ParticleSystem.MinMaxCurve(-7f, 7f);
-            ParticleSystem.CollisionModule collision = chunks.collision;
-            collision.enabled = true;
-            collision.type = ParticleSystemCollisionType.World;
-            collision.mode = ParticleSystemCollisionMode.Collision3D;
-            collision.collidesWith = Layers.groundMask;
-            collision.bounce = 0.3f;
-            collision.dampen = 0.35f;
-            collision.radiusScale = 0.6f;
-            collision.quality = ParticleSystemCollisionQuality.Medium;
-            Shrink(chunks, 1f);
-            var chunkRenderer = chunkObject.GetComponent<ParticleSystemRenderer>();
-            chunkRenderer.renderMode = ParticleSystemRenderMode.Mesh;
-            chunkRenderer.mesh = context.chunk;
-            GameObject dustObject = BuildKit.NewObject("Poeira", root.transform);
-            ParticleSystem dust = BuildKit.AddBurstParticles(dustObject, context.particle, Mathf.Max(6, count / 3), 1.6f, 1.4f, 0.9f);
-            ParticleSystem.MainModule dustMain = dust.main;
-            dustMain.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Smoke), dark);
-            dustMain.gravityModifier = -0.06f;
-            ParticleSystem.ShapeModule dustShape = dust.shape;
-            dustShape.shapeType = ParticleSystemShapeType.Box;
-            dustShape.position = center;
-            dustShape.scale = size;
-            dustShape.randomDirectionAmount = 1f;
-            ParticleSystem.SizeOverLifetimeModule dustSize = dust.sizeOverLifetime;
-            dustSize.enabled = true;
-            dustSize.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.4f, 1.2f), new Keyframe(1f, 0f)));
-            return BuildKit.SavePrefab(root, vfxFolder + "/" + name + ".prefab");
-        }
-
-        static GameObject PuffPrefab(Context context, string name, Vector3 size, int count)
-        {
-            GameObject root = BuildKit.NewObject(name);
-            root.AddComponent<VfxPlayer>().lifetime = 1.6f;
-            ParticleSystem dust = BuildKit.AddBurstParticles(root, context.particle, count, 1f, 1.6f, 0.55f);
-            ParticleSystem.MainModule main = dust.main;
-            main.startColor = new ParticleSystem.MinMaxGradient(Palette.ColorOf(Swatch.Smoke), Palette.ColorOf(Swatch.Concrete));
-            main.gravityModifier = -0.04f;
-            ParticleSystem.ShapeModule shape = dust.shape;
-            shape.shapeType = ParticleSystemShapeType.Box;
-            shape.position = new Vector3(0f, 0.08f, 0f);
-            shape.scale = size;
-            shape.randomDirectionAmount = 0.6f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            ParticleSystem.SizeOverLifetimeModule growth = dust.sizeOverLifetime;
-            growth.enabled = true;
-            growth.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.35f, 1.1f), new Keyframe(1f, 0f)));
-            return BuildKit.SavePrefab(root, vfxFolder + "/" + name + ".prefab");
+            BuildUpgradeVfx(context, shapes, centers, sizes);
+            BuildArmorDebris(context, shapes, centers, sizes, counts);
         }
 
         static GameObject SparkPrefab(Context context, string name, Swatch first, Swatch second, int count)

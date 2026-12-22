@@ -21,7 +21,7 @@ namespace Ilhado
 
         const float captionHeight = 36f;
         const float outfitHeight = 54f;
-        const float viewHeight = 88f;
+        const float viewHeight = 66f;
         const float tabHeight = 46f;
         const float iconDelay = 0.3f;
         const int longestPast = 60;
@@ -59,7 +59,6 @@ namespace Ilhado
         CreatorChoiceRow outfitRow;
         RectTransform viewBar;
         RectTransform presetList;
-        TextMeshProUGUI stageNote;
         Button undoButton;
         Button saveButton;
 
@@ -104,24 +103,22 @@ namespace Ilhado
 
         void BuildHeader()
         {
-            TextMeshProUGUI title = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", "PERSONAGEM", 40f, UiTheme.text, TextAlignmentOptions.Left));
+            TextMeshProUGUI title = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", "PERSONAGEM", UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Left));
             title.fontStyle = FontStyles.Bold;
             title.characterSpacing = 2f;
-            CreatorStyle.FitText(title, 24f, 38f);
+            CreatorStyle.FitText(title, UiTheme.bodySize, UiTheme.headerSize);
             UiCoreStyle.TopLeft(title.rectTransform, margin, 20f, sectionWidth, 48f);
             Image accent = UiKit.Panel(content, "Accent", UiTheme.accent, false);
             UiCoreStyle.TopLeft(accent.rectTransform, margin + 2f, 70f, 96f, 4f);
             float left = margin + sectionWidth + gap;
             TextMeshProUGUI label = UiCoreStyle.Line(UiKit.Label(content, "NameLabel", "Nome", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Left));
             UiCoreStyle.TopLeft(label.rectTransform, left + 4f, 24f, 70f, 46f);
-            nameField = UiKit.InputField(content, "Name", "Sobrevivente", UiTheme.bodySize + 1f);
+            nameField = UiKit.InputField(content, "Name", "Sobrevivente", UiTheme.bodySize);
             nameField.lineType = TMP_InputField.LineType.SingleLine;
             nameField.richText = false;
             nameField.characterLimit = 20;
             nameField.onValidateInput = ValidateNameCharacter;
             UiCoreStyle.TopLeft((RectTransform)nameField.transform, left + 76f, 24f, 340f, 46f);
-            TextMeshProUGUI hint = UiCoreStyle.Line(UiKit.Label(content, "NameHint", "aparece para os outros jogadores", UiTheme.smallSize + 1f, UiTheme.textDim, TextAlignmentOptions.Left));
-            UiCoreStyle.TopLeft(hint.rectTransform, left + 432f, 24f, 320f, 46f);
         }
 
         void BuildSections()
@@ -131,7 +128,7 @@ namespace Ilhado
             for (int i = 0; i < sections.Length; i++)
             {
                 int index = i;
-                CreatorCard card = CreatorCard.Create(sectionList, sections[i].title, true, UiTheme.bodySize + 1f);
+                CreatorCard card = CreatorCard.Create(sectionList, sections[i].title, true, UiTheme.bodySize);
                 card.Bind(i, sections[i].title);
                 card.button.onClick.AddListener(() => ShowSection(index));
                 sectionCards[i] = card;
@@ -140,46 +137,18 @@ namespace Ilhado
 
         void BuildOptions()
         {
-            Image panel = UiKit.Panel(content, "Options", UiTheme.panelLight);
+            Image panel = UiKit.Panel(content, "Options", UiTheme.panelSolid);
             optionPanel = panel.rectTransform;
             UiKit.Outline(optionPanel, UiTheme.border);
             tabStrip = UiKit.CreateRect("Tabs", optionPanel);
             RectTransform list = UiKit.ScrollList(optionPanel, "Cards", out cardScroll);
             cardFrame = (RectTransform)cardScroll.transform;
-            cardFrame.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.22f);
             cardScroll.scrollSensitivity = 46f;
             Destroy(list.GetComponent<VerticalLayoutGroup>());
             Destroy(list.GetComponent<ContentSizeFitter>());
             cardList = list;
-            BuildScrollbar();
             colorArea = UiKit.CreateRect("ColorArea", optionPanel);
             extraRow = new CreatorChoiceRow(colorArea, "Extra", PickExtra);
-        }
-
-        void BuildScrollbar()
-        {
-            Image track = UiKit.Panel(cardFrame, "Scrollbar", new Color(1f, 1f, 1f, 0.05f));
-            RectTransform trackRect = track.rectTransform;
-            trackRect.anchorMin = new Vector2(1f, 0f);
-            trackRect.anchorMax = Vector2.one;
-            trackRect.pivot = new Vector2(1f, 0.5f);
-            trackRect.anchoredPosition = Vector2.zero;
-            trackRect.sizeDelta = new Vector2(8f, 0f);
-            Image handle = UiKit.Panel(trackRect, "Handle", Color.white);
-            UiKit.Stretch(handle.rectTransform);
-            var bar = track.gameObject.AddComponent<Scrollbar>();
-            bar.handleRect = handle.rectTransform;
-            bar.targetGraphic = handle;
-            bar.direction = Scrollbar.Direction.BottomToTop;
-            bar.navigation = new Navigation { mode = Navigation.Mode.None };
-            ColorBlock colors = bar.colors;
-            colors.normalColor = new Color(1f, 1f, 1f, 0.28f);
-            colors.highlightedColor = UiTheme.accent;
-            colors.selectedColor = colors.normalColor;
-            colors.pressedColor = UiTheme.accent;
-            bar.colors = colors;
-            cardScroll.verticalScrollbar = bar;
-            cardScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
         }
 
         void BuildStage()
@@ -199,51 +168,53 @@ namespace Ilhado
             CreatorStageInput input = stagePicture.gameObject.AddComponent<CreatorStageInput>();
             input.dragged += DragStage;
             input.scrolled += ZoomStage;
-            stageNote = UiCoreStyle.Line(UiKit.Label(stageColumn, "Note", string.Empty, UiTheme.smallSize + 1f, UiTheme.textDim, TextAlignmentOptions.Center));
             outfitRow = new CreatorChoiceRow(stageColumn, "Outfits", PickOutfit);
             viewBar = UiKit.CreateRect("Buttons", stageColumn);
-            AddViewButton("◄", 0f, 54f, () => TurnStage(45f));
-            AddViewButton("►", 60f, 54f, () => TurnStage(-45f));
-            AddViewButton("−", 126f, 54f, () => ZoomStage(-2f));
-            AddViewButton("+", 186f, 54f, () => ZoomStage(2f));
+            AddViewIcon(UiIcon.Left, 0f, () => TurnStage(45f));
+            AddViewIcon(UiIcon.Right, 60f, () => TurnStage(-45f));
+            AddViewIcon(UiIcon.Minus, 126f, () => ZoomStage(-2f));
+            AddViewIcon(UiIcon.Plus, 186f, () => ZoomStage(2f));
             AddViewButton("Corpo", 252f, 104f, () => LookAt(CharacterCatalog.wholeBody));
             AddViewButton("Rosto", 362f, 104f, () => LookAt(CharacterCatalog.closeFace));
         }
 
+        void AddViewIcon(UiIcon icon, float left, UnityEngine.Events.UnityAction action)
+        {
+            Button button = UiCoreStyle.IconButton(viewBar, icon.ToString(), icon, action, 18f);
+            UiCoreStyle.TopLeft((RectTransform)button.transform, left, 0f, 54f, 44f);
+        }
+
         void AddViewButton(string caption, float left, float width, UnityEngine.Events.UnityAction action)
         {
-            Button button = UiCoreStyle.Button(viewBar, caption, caption, action, UiTheme.bodySize - 1f);
+            Button button = UiCoreStyle.Button(viewBar, caption, caption, action, UiTheme.smallSize);
             UiCoreStyle.TopLeft((RectTransform)button.transform, left, 0f, width, 44f);
         }
 
         void BuildPresets()
         {
             presetList = UiKit.CreateRect("Presets", content);
-            TextMeshProUGUI title = CreatorStyle.Caps(presetList, "Title", "Modelos salvos");
-            CreatorStyle.FitText(title, UiTheme.tinySize, UiTheme.smallSize);
+            TextMeshProUGUI title = UiCoreStyle.SectionText(presetList, "Title", "Modelos salvos");
             UiCoreStyle.TopLeft(title.rectTransform, 0f, 0f, presetWidth, 24f);
             for (int i = 0; i < presetCards.Length; i++)
             {
                 int slot = i;
-                CreatorCard card = CreatorCard.Create(presetList, "Preset" + (i + 1), false, UiTheme.smallSize + 1f);
+                CreatorCard card = CreatorCard.Create(presetList, "Preset" + (i + 1), false, UiTheme.smallSize);
                 card.button.onClick.AddListener(() => PressPreset(slot));
                 presetCards[i] = card;
-                presetUse[i] = UiCoreStyle.Button(presetList, "Use" + (i + 1), "Usar", () => UsePreset(slot), UiTheme.smallSize + 1f);
-                presetKeep[i] = UiCoreStyle.Button(presetList, "Keep" + (i + 1), "Guardar", () => KeepPreset(slot), UiTheme.smallSize + 1f);
+                presetUse[i] = UiCoreStyle.Button(presetList, "Use" + (i + 1), "Usar", () => UsePreset(slot), UiTheme.smallSize);
+                presetKeep[i] = UiCoreStyle.Button(presetList, "Keep" + (i + 1), "Guardar", () => KeepPreset(slot), UiTheme.smallSize);
             }
         }
 
         void BuildFooter()
         {
-            Button randomButton = UiCoreStyle.Button(content, "Random", "Aleatório", Randomize, UiTheme.bodySize + 1f);
+            Button randomButton = UiCoreStyle.Button(content, "Random", "Aleatório", Randomize);
             UiKit.Place((RectTransform)randomButton.transform, Vector2.zero, Vector2.zero, new Vector2(margin, 22f), new Vector2(sectionWidth, 54f));
-            undoButton = UiCoreStyle.Button(content, "Undo", "Desfazer", Undo, UiTheme.bodySize + 1f);
+            undoButton = UiCoreStyle.Button(content, "Undo", "Desfazer", Undo);
             UiKit.Place((RectTransform)undoButton.transform, Vector2.zero, Vector2.zero, new Vector2(margin + sectionWidth + gap, 22f), new Vector2(170f, 54f));
-            TextMeshProUGUI tip = UiKit.Label(content, "Tip", "Você começa a partida só com a roupa íntima. Camisas, calças e coletes se encontram pela ilha.", UiTheme.smallSize + 1f, UiTheme.textDim, TextAlignmentOptions.Left);
-            UiKit.Place(tip.rectTransform, Vector2.zero, Vector2.zero, new Vector2(margin + sectionWidth + gap + 188f, 22f), new Vector2(optionWidth - 188f, 54f));
-            saveButton = UiCoreStyle.AccentButton(content, "Save", "Salvar", Save, UiTheme.bodySize + 3f);
+            saveButton = UiCoreStyle.AccentButton(content, "Save", "Salvar", Save);
             UiKit.Place((RectTransform)saveButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-margin, 22f), new Vector2(240f, 54f));
-            Button backButton = UiCoreStyle.Button(content, "Back", "Voltar", Leave, UiTheme.bodySize + 1f);
+            Button backButton = UiCoreStyle.Button(content, "Back", "Voltar", Leave);
             UiKit.Place((RectTransform)backButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-margin - 252f, 22f), new Vector2(160f, 54f));
         }
 
@@ -256,7 +227,6 @@ namespace Ilhado
             past.Clear();
             wasAsking = false;
             EnsureStage();
-            stageNote.text = stage != null ? "Arraste para girar · roda do mouse para aproximar" : "Prévia indisponível";
             laidOut = Vector2.zero;
             shownOutfit = -1;
             wantedOutfit = 0;
@@ -374,9 +344,8 @@ namespace Ilhado
             float outfitWidth = Mathf.Min(width, 460f);
             outfitRow.Show(null, outfitNames, outfitWidth);
             UiKit.Place(outfitRow.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(outfitWidth, 44f));
-            UiKit.Place(viewBar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 34f), new Vector2(466f, 44f));
+            UiKit.Place(viewBar, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(466f, 44f));
             viewBar.localScale = Vector3.one * Mathf.Min(1f, (width - 10f) / 466f);
-            UiKit.Place(stageNote.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(width, 26f));
             UiKit.Place(stageGlow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, view * 0.02f), new Vector2(width * 1.03f, view * 1.12f));
             if (stage == null) return;
             float scale = PixelScale() * 1.5f;
@@ -403,8 +372,8 @@ namespace Ilhado
             while (tabButtons.Count < tabs.Length)
             {
                 int position = tabButtons.Count;
-                Button button = UiCoreStyle.Button(tabStrip, "Tab", string.Empty, () => OpenTab(position), UiTheme.bodySize - 1f);
-                CreatorStyle.FitText(UiCoreStyle.Caption(button), UiTheme.tinySize, UiTheme.bodySize - 1f);
+                Button button = UiCoreStyle.Button(tabStrip, "Tab", string.Empty, () => OpenTab(position), UiTheme.bodySize);
+                CreatorStyle.FitText(UiCoreStyle.Caption(button), UiTheme.tinySize, UiTheme.bodySize);
                 tabButtons.Add(button);
             }
             OpenTab(openTabs[sectionIndex]);
@@ -450,7 +419,7 @@ namespace Ilhado
             {
                 TextMeshProUGUI caption = UiCoreStyle.Caption(tabButtons[i]);
                 UiCoreStyle.SetCaption(tabButtons[i], tabs[i].title);
-                widths[i] = caption.GetPreferredValues(tabs[i].title, 1000f, 100f).x + 30f;
+                widths[i] = UiCoreStyle.Measure(caption, tabs[i].title).x + 30f;
                 total += widths[i];
             }
             float spare = inner - (tabs.Length - 1) * 6f;
@@ -507,7 +476,7 @@ namespace Ilhado
             shownCards = options.count;
             while (cards.Count < shownCards)
             {
-                CreatorCard card = CreatorCard.Create(cardList, "Card", false, UiTheme.smallSize + 1f);
+                CreatorCard card = CreatorCard.Create(cardList, "Card", false, UiTheme.smallSize);
                 card.button.onClick.AddListener(() => Choose(tab.main, card.option));
                 card.reached += reached => ScrollTo(reached, false);
                 cards.Add(card);

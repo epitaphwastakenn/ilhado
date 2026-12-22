@@ -7,16 +7,16 @@ namespace Ilhado
 {
     public class Notifications : MonoBehaviour, IHudElement
     {
-        const float loweredBottom = 52f;
-        const float raisedTop = ScreenTabs.height + 28f;
+        const float textSide = 18f;
+        const float lineHeight = 40f;
+        const float longestLine = 760f;
 
         public int maxEntries = 6;
-        public float width = 390f;
+        public float width = 340f;
         public float spacing = 6f;
         public float baseDuration = 4f;
         public float perCharacter = 0.04f;
         public float maxDuration = 9f;
-        public float bottom = 168f;
 
         class Entry
         {
@@ -34,20 +34,34 @@ namespace Ilhado
             public bool placed;
         }
 
+        Hud hud;
+        HudSlot slot;
         RectTransform column;
+        Entry line;
+        Entry lineSource;
+        int lineCount;
         bool headless;
         readonly List<Entry> entries = new List<Entry>();
         readonly Stack<Entry> pool = new Stack<Entry>();
 
-        public bool raised { get; set; }
-        public bool lowered { get; set; }
+        public bool raised => compact;
+        public bool lowered => compact;
         public int count => entries.Count;
+        public string shownLine => compact && line.group.alpha > 0f ? line.label.text : string.Empty;
+
+        bool compact => hud != null && hud.root != null && (!hud.root.inGame || hud.root.anyScreenOpen);
 
         public void Build(Hud owner)
         {
+            hud = owner;
             headless = owner != null && owner.headless;
             column = UiKit.CreateRect("Column", transform);
-            UiKit.Place(column, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-24f, bottom), new Vector2(width, 10f));
+            UiKit.Place(column, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-HudStack.edge, HudStack.edge), new Vector2(width, 10f));
+            slot = owner.stack.Add(HudZone.Weapon, column, 100);
+            line = Create(transform);
+            line.label.textWrappingMode = TextWrappingModes.NoWrap;
+            line.label.overflowMode = TextOverflowModes.Ellipsis;
+            line.group.alpha = 0f;
             GameEvents.notified += Show;
         }
 
@@ -66,21 +80,19 @@ namespace Ilhado
                 existing.count++;
                 existing.age = Mathf.Min(existing.age, 0.15f);
                 existing.life = Duration(text);
-                existing.label.text = text + "  " + UiKit.Colored("×" + existing.count, UiTheme.textDim);
+                existing.label.text = Counted(existing);
                 return;
             }
-            Entry entry = pool.Count > 0 ? pool.Pop() : Create();
+            Entry entry = pool.Count > 0 ? pool.Pop() : Create(column);
             entry.text = text;
             entry.color = color;
             entry.count = 1;
             entry.age = 0f;
             entry.life = Duration(text);
             entry.placed = false;
-            Color stripe = IsNeutral(color) ? UiTheme.accent : color;
-            entry.stripe.color = stripe;
-            entry.label.color = IsNeutral(color) ? UiTheme.text : Color.Lerp(color, Color.white, 0.35f);
+            Paint(entry, color);
             entry.label.text = text;
-            entry.height = Mathf.Max(38f, entry.label.GetPreferredValues(text, width - 34f, 0f).y + 16f);
+            entry.height = Mathf.Max(38f, UiCoreStyle.Measure(entry.label, text, width - textSide * 2f).y + 18f);
             entry.rect.sizeDelta = new Vector2(width, entry.height);
             entry.group.alpha = 0f;
             entry.rect.SetAsLastSibling();
@@ -89,28 +101,32 @@ namespace Ilhado
             while (entries.Count > Mathf.Max(1, maxEntries)) Release(0);
         }
 
+        static string Counted(Entry entry) => entry.count > 1 ? entry.text + "  " + UiKit.Colored("×" + entry.count, UiTheme.textDim) : entry.text;
+
+        static void Paint(Entry entry, Color color)
+        {
+            entry.stripe.color = IsNeutral(color) ? UiTheme.accent : color;
+            entry.label.color = IsNeutral(color) ? UiTheme.text : Color.Lerp(color, UiTheme.text, 0.7f);
+        }
+
         float Duration(string text) => Mathf.Min(maxDuration, baseDuration + text.Length * perCharacter);
 
         static bool IsNeutral(Color color) => color.r > 0.85f && color.g > 0.85f && color.b > 0.85f;
 
-        Entry Create()
+        static Entry Create(Transform parent)
         {
             var entry = new Entry();
-            Image background = UiKit.Panel(column, "Notice", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.9f), false);
+            Image background = UiKit.Panel(parent, "Notice", InventoryUi.WithAlpha(UiTheme.panelSolid, 0.94f), false);
             entry.rect = background.rectTransform;
-            UiKit.Place(entry.rect, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(width, 38f));
+            UiKit.Place(entry.rect, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(100f, 38f));
+            InventoryUi.Frame(entry.rect, UiTheme.border, 1f);
             entry.group = entry.rect.gameObject.AddComponent<CanvasGroup>();
             entry.group.blocksRaycasts = false;
             entry.group.interactable = false;
             entry.stripe = UiKit.Panel(entry.rect, "Stripe", UiTheme.accent, false);
-            RectTransform stripeRect = entry.stripe.rectTransform;
-            stripeRect.anchorMin = new Vector2(0f, 0f);
-            stripeRect.anchorMax = new Vector2(0f, 1f);
-            stripeRect.pivot = new Vector2(0f, 0.5f);
-            stripeRect.anchoredPosition = Vector2.zero;
-            stripeRect.sizeDelta = new Vector2(4f, 0f);
-            entry.label = UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize + 1f, UiTheme.text, TextAlignmentOptions.Left);
-            UiKit.Stretch(entry.label.rectTransform, 18f, 14f, 6f, 6f);
+            UiCoreStyle.LeftStripe(entry.stripe.rectTransform, 4f);
+            entry.label = UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Left);
+            UiKit.Stretch(entry.label.rectTransform, textSide, textSide - 4f, 4f, 4f);
             return entry;
         }
 
@@ -120,11 +136,13 @@ namespace Ilhado
             entries.RemoveAt(index);
             entry.rect.gameObject.SetActive(false);
             pool.Push(entry);
+            if (lineSource == entry) lineSource = null;
         }
 
         void Update()
         {
-            if (entries.Count == 0) return;
+            bool small = compact;
+            if (column.gameObject.activeSelf == small) column.gameObject.SetActive(!small);
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             for (int i = entries.Count - 1; i >= 0; i--)
             {
@@ -132,7 +150,38 @@ namespace Ilhado
                 entry.age += dt;
                 if (entry.age >= entry.life) Release(i);
             }
-            float blend = 1f - Mathf.Exp(-14f * dt);
+            slot.Show(!small && entries.Count > 0, 0f);
+            UpdateLine(small && entries.Count > 0 && !InviteShown() ? entries[entries.Count - 1] : null);
+            if (!small && entries.Count > 0) Arrange(1f - Mathf.Exp(-14f * dt));
+        }
+
+        bool InviteShown() => hud.groupHints != null && hud.groupHints.shownInvite.Length > 0;
+
+        void UpdateLine(Entry source)
+        {
+            if (source == null)
+            {
+                if (line.group.alpha > 0f) line.group.alpha = 0f;
+                lineSource = null;
+                return;
+            }
+            if (source != lineSource || source.count != lineCount)
+            {
+                lineSource = source;
+                lineCount = source.count;
+                Paint(line, source.color);
+                line.label.text = Counted(source).Replace("\n", "  ·  ");
+                line.rect.sizeDelta = new Vector2(Mathf.Min(longestLine, UiCoreStyle.Measure(line.label, line.label.text).x + textSide * 2f), lineHeight);
+            }
+            var top = new Vector2(0.5f, 1f);
+            UiKit.Place(line.rect, top, top, new Vector2(hud.noticeCenter, -hud.noticeTop), line.rect.sizeDelta);
+            line.group.alpha = Presence(source);
+        }
+
+        static float Presence(Entry entry) => Mathf.Min(Mathf.Clamp01(entry.age / 0.15f), Mathf.Clamp01((entry.life - entry.age) / 0.35f));
+
+        void Arrange(float blend)
+        {
             float y = 0f;
             for (int i = entries.Count - 1; i >= 0; i--)
             {
@@ -143,16 +192,11 @@ namespace Ilhado
                     entry.y = y;
                 }
                 entry.y = Mathf.Lerp(entry.y, y, blend);
-                float enter = Mathf.Clamp01(entry.age / 0.15f);
-                float exit = Mathf.Clamp01((entry.life - entry.age) / 0.35f);
-                float inverse = 1f - enter;
-                float slide = 50f * inverse * inverse * inverse;
-                entry.rect.anchoredPosition = new Vector2(slide, entry.y);
-                entry.group.alpha = Mathf.Min(enter, exit);
+                float inverse = 1f - Mathf.Clamp01(entry.age / 0.15f);
+                entry.rect.anchoredPosition = new Vector2(50f * inverse * inverse * inverse, entry.y);
+                entry.group.alpha = Presence(entry);
                 y += entry.height + spacing;
             }
-            float height = ((RectTransform)transform).rect.height;
-            column.anchoredPosition = new Vector2(column.anchoredPosition.x, raised ? height - raisedTop - y : lowered ? loweredBottom : bottom);
         }
     }
 }

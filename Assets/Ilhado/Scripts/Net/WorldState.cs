@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace Ilhado
         public NetworkVariable<FixedString64Bytes> worldName = new NetworkVariable<FixedString64Bytes>();
         public NetworkVariable<int> mapIndex = new NetworkVariable<int>();
         public NetworkVariable<int> seed = new NetworkVariable<int>();
+        public NetworkVariable<int> worldGeneration = new NetworkVariable<int>(SaveMigration.currentGeneration);
+        public NetworkVariable<int> deadzoneSlot = new NetworkVariable<int>(-1);
         public NetworkVariable<bool> pvp = new NetworkVariable<bool>(true);
         public NetworkVariable<bool> coop = new NetworkVariable<bool>(false);
         public NetworkVariable<int> day = new NetworkVariable<int>(1);
@@ -18,6 +21,8 @@ namespace Ilhado
         public NetworkVariable<float> dayLength = new NetworkVariable<float>(WorldConfig.defaultDayLength);
         public NetworkVariable<float> nightLength = new NetworkVariable<float>(WorldConfig.defaultNightLength);
         public NetworkVariable<int> bossIntervalDays = new NetworkVariable<int>(WorldConfig.defaultBossIntervalDays);
+
+        public NetworkVariable<FixedString64Bytes> worldKey = new NetworkVariable<FixedString64Bytes>();
 
         static readonly string[] twoDigits = BuildTwoDigits();
 
@@ -108,6 +113,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             if (IsServer && configurePending) ApplyConfiguration();
+            if (IsServer && Game.save != null) Game.save.capturing += KeepDeadzone;
             Game.world = this;
             lastNight = isNight;
             lastDay = day.Value;
@@ -120,6 +126,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             phaseTracking = false;
+            if (Game.save != null) Game.save.capturing -= KeepDeadzone;
             if (Game.world == this) Game.world = null;
         }
 
@@ -151,7 +158,7 @@ namespace Ilhado
         {
             if (!IsServer || pvp.Value == enabled) return;
             pvp.Value = enabled;
-            if (Game.chat != null) Game.chat.ServerAnnounce(enabled ? "PvP ATIVADO: jogadores podem se ferir (exceto na zona segura do mercador)." : "PvP desativado: jogadores não se ferem.");
+            if (Game.chat != null) Game.chat.ServerAnnounce(enabled ? "PvP ATIVADO: jogadores podem se ferir (exceto na zona segura do comerciante)." : "PvP desativado: jogadores não se ferem.");
         }
 
         public void ServerNotifyPlaced(ulong clientId)
@@ -171,8 +178,11 @@ namespace Ilhado
             configurePending = false;
             WorldConfig clean = pendingConfig;
             worldName.Value = NetText.ToFixed64(clean.worldName);
+            worldKey.Value = NetText.ToFixed64(Game.save != null ? Game.save.currentWorldKey : PlayerIdentity.NewWorldKey());
             mapIndex.Value = clean.mapIndex;
             seed.Value = clean.seed;
+            worldGeneration.Value = clean.worldGeneration;
+            deadzoneSlot.Value = Game.save != null && Game.save.current != null ? Game.save.current.deadzoneSlot : -1;
             pvp.Value = clean.pvp;
             coop.Value = clean.coop;
             dayLength.Value = clean.dayLength;
@@ -193,9 +203,10 @@ namespace Ilhado
                 return;
             }
             float started = Time.realtimeSinceStartup;
+            Game.terrain.guestChooser = ChooseDeadzone;
             try
             {
-                Game.terrain.GenerateWorld(definition, seed.Value);
+                Game.terrain.GenerateWorld(definition, seed.Value, worldGeneration.Value);
             }
             catch (Exception exception)
             {
@@ -204,6 +215,14 @@ namespace Ilhado
             }
             isReady = true;
             Debug.Log("[Mundo] " + definition.displayName + " (semente " + seed.Value + ") gerado em " + Mathf.RoundToInt((Time.realtimeSinceStartup - started) * 1000f) + " ms.");
+        }
+
+        void KeepDeadzone(WorldSave save) => save.deadzoneSlot = deadzoneSlot.Value;
+
+        int ChooseDeadzone(IReadOnlyList<Vector3> spots)
+        {
+            if (IsServer && deadzoneSlot.Value == -1) deadzoneSlot.Value = PoiDeadZone.FreeSlot(spots, Game.save != null ? Game.save.current : null);
+            return deadzoneSlot.Value;
         }
 
         void SpawnServerContent()
@@ -225,6 +244,17 @@ namespace Ilhado
                 try
                 {
                     Game.save.RestoreWorldContent();
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogException(exception);
+                }
+            }
+            if (VehicleSystem.instance != null)
+            {
+                try
+                {
+                    VehicleSystem.instance.ServerPopulate(Game.save != null ? Game.save.current : null);
                 }
                 catch (Exception exception)
                 {

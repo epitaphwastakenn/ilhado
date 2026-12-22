@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -19,6 +20,8 @@ namespace Ilhado
     {
         static readonly StringBuilder builder = new StringBuilder(1024);
         static readonly StringBuilder listBuilder = new StringBuilder(256);
+        static readonly List<ModEffect> effectBuffer = new List<ModEffect>();
+        static readonly List<ModEffect> nextBuffer = new List<ModEffect>();
         static readonly string dimHex = InventoryUi.Hex(UiTheme.textDim);
         static readonly string goodHex = InventoryUi.Hex(UiTheme.good);
         static readonly string badHex = InventoryUi.Hex(UiTheme.bad);
@@ -93,6 +96,18 @@ namespace Ilhado
                 case InventoryPage.Vest: return "Colete";
                 case InventoryPage.Backpack: return "Mochila";
                 default: return "Mãos";
+            }
+        }
+
+        public static string WeaponName(WeaponDefinition weapon)
+        {
+            switch (weapon.action)
+            {
+                case WeaponAction.Beam:
+                case WeaponAction.Charge: return "Energia";
+                case WeaponAction.Stream: return "Incendiária";
+                case WeaponAction.Rocket: return "Lança-foguetes";
+                default: return WeaponClassName(weapon.weaponClass);
             }
         }
 
@@ -210,17 +225,20 @@ namespace Ilhado
                 return sb.ToString();
             }
             Color rarityColor = ItemRules.RarityColor(definition.rarity);
-            sb.Append("<size=25><b><color=").Append(InventoryUi.Hex(rarityColor)).Append('>').Append(definition.displayName).Append("</color></b></size>\n");
+            sb.Append("<size=25><b><color=").Append(InventoryUi.Hex(rarityColor)).Append('>').Append(definition.displayName);
+            int level = ItemLevels.Level(definition, stack);
+            if (level > 1) sb.Append(" · Nível ").Append(level);
+            sb.Append("</color></b></size>\n");
             sb.Append("<color=").Append(dimHex).Append('>').Append(ItemRules.RarityName(definition.rarity)).Append(" · ").Append(Subtitle(definition));
             sb.Append(" · ").Append(Size(Mathf.Max(1, definition.width), Mathf.Max(1, definition.height))).Append("</color>\n");
-            if (!string.IsNullOrEmpty(definition.description))
+            if (!string.IsNullOrEmpty(definition.description) && (level <= 1 || !HasDigit(definition.description)))
             {
                 sb.Append("<size=6>\n</size><color=").Append(dimHex).Append("><i>").Append(definition.description).Append("</i></color>\n");
             }
             sb.Append("<size=8>\n</size>");
             AppendStats(sb, definition, stack, context);
             if (definition.maxStack > 1 && !stack.isEmpty) Line(sb, "Quantidade", stack.amount + " / " + definition.maxStack);
-            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins(definition.price) + "</color>");
+            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins(definition.price * ItemLevels.Copies(definition, stack)) + "</color>");
             AppendHints(sb, definition, context);
             return sb.ToString().TrimEnd('\n');
         }
@@ -235,20 +253,48 @@ namespace Ilhado
 
         static string Subtitle(ItemDefinition definition)
         {
-            if (definition.weapon != null && definition.weapon.origin != WeaponOrigin.None) return WeaponOriginName(definition.weapon.origin) + " · " + WeaponClassName(definition.weapon.weaponClass);
-            if (definition.weapon != null) return WeaponClassName(definition.weapon.weaponClass);
+            if (definition.weapon != null && definition.weapon.origin != WeaponOrigin.None) return WeaponOriginName(definition.weapon.origin) + " · " + WeaponName(definition.weapon);
+            if (definition.weapon != null) return WeaponName(definition.weapon);
             if (definition.isClothing) return ClothingSlotName(definition.clothingSlot);
             return CategoryName(definition.category);
         }
 
         static void Line(StringBuilder sb, string label, string value)
         {
-            sb.Append("<color=").Append(dimHex).Append('>').Append(label).Append("</color><pos=46%>").Append(value).Append('\n');
+            sb.Append("<color=").Append(dimHex).Append('>').Append(label).Append("</color><indent=46%>").Append(value).Append("</indent>\n");
         }
+
+        static string ShortAmmo(string name) => name.StartsWith("Munição ") ? name.Substring(8) : name;
 
         static void Bullet(StringBuilder sb, string text, string hex)
         {
             sb.Append("<color=").Append(hex).Append(">• ").Append(text).Append("</color>\n");
+        }
+
+        static bool HasDigit(string text)
+        {
+            foreach (char character in text)
+            {
+                if (char.IsDigit(character)) return true;
+            }
+            return false;
+        }
+
+        static void AppendLevel(StringBuilder sb, ItemDefinition definition, ItemStack stack)
+        {
+            int highest = ItemLevels.MaxLevel(definition);
+            if (highest <= 1) return;
+            int level = ItemLevels.Level(definition, stack);
+            Line(sb, "Nível", level >= highest ? level + " (máximo)" : level + " de " + highest);
+            if (level >= highest) return;
+            sb.Append("<size=6>\n</size><color=").Append(accentHex).Append(">Junte com outra igual do mesmo nível:</color>\n");
+            ItemLevels.Collect(definition, level, effectBuffer);
+            ItemLevels.Collect(definition, level + 1, nextBuffer);
+            for (int i = 0; i < nextBuffer.Count; i++)
+            {
+                if (i < effectBuffer.Count && Mathf.Approximately(effectBuffer[i].value, nextBuffer[i].value)) continue;
+                Bullet(sb, Effect(nextBuffer[i]), dimHex);
+            }
         }
 
         static void AppendStats(StringBuilder sb, ItemDefinition definition, ItemStack stack, TooltipContext context)
@@ -270,7 +316,8 @@ namespace Ilhado
             if (definition.effects != null && definition.effects.Length > 0)
             {
                 string hex = definition.category == ItemCategory.Relic ? relicHex : goodHex;
-                foreach (ModEffect effect in definition.effects) Bullet(sb, Effect(effect), hex);
+                ItemLevels.Collect(definition, ItemLevels.Level(definition, stack), effectBuffer);
+                foreach (ModEffect effect in effectBuffer) Bullet(sb, Effect(effect), hex);
             }
             switch (definition.category)
             {
@@ -290,16 +337,62 @@ namespace Ilhado
                     Line(sb, "Uso", "Compre itens no comerciante");
                     break;
                 case ItemCategory.Mod:
-                    Line(sb, "Equipar", "Em um dos 3 espaços de melhoria");
+                    Line(sb, "Equipar", "Em um espaço Mod");
+                    AppendLevel(sb, definition, stack);
                     break;
                 case ItemCategory.Relic:
-                    sb.Append("<color=").Append(relicHex).Append("><b>Revela sua posição no mapa de todos a cada 2 minutos!</b></color>\n");
+                    Line(sb, "Equipar", "No espaço de relíquia");
                     break;
             }
         }
 
+        static void AppendHeavy(StringBuilder sb, WeaponDefinition weapon, ItemStack stack)
+        {
+            string held = stack.isEmpty ? weapon.magazineSize.ToString() : "<b>" + stack.data + "</b> / " + weapon.magazineSize;
+            switch (weapon.action)
+            {
+                case WeaponAction.Beam:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage * weapon.fireRate) + "</b> por segundo, atravessa todos");
+                    Line(sb, "Disparo", "Feixe contínuo");
+                    Line(sb, "Cargas", held);
+                    Line(sb, "Gasto", InventoryUi.Number(weapon.fireRate) + " por segundo");
+                    Line(sb, "Recarga", "Nunca");
+                    break;
+                case WeaponAction.Stream:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage * weapon.fireRate) + "</b> por segundo, mais " + InventoryUi.Number(weapon.burnDps) + " da queimadura");
+                    Line(sb, "Disparo", "Jato de fogo contínuo");
+                    Line(sb, "Tanque", held);
+                    break;
+                case WeaponAction.Rocket:
+                    Line(sb, "Dano da explosão", "<b>" + InventoryUi.Number(weapon.explosionDamage) + "</b>");
+                    Line(sb, "Raio", InventoryUi.Number(weapon.explosionRadius) + " m");
+                    Line(sb, "Em construções", InventoryUi.Number(weapon.explosionStructureDamage) + " por foguete");
+                    Line(sb, "Foguetes", held);
+                    break;
+                case WeaponAction.Charge:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage) + "</b>, atravessa todos");
+                    Line(sb, "Disparo", "Segure " + InventoryUi.Number(weapon.spinTime) + " s e solte");
+                    Line(sb, "Carregador", held);
+                    break;
+            }
+            if (weapon.ammoItem != null)
+            {
+                Line(sb, "Munição", weapon.ammoItem.displayName + " <color=" + dimHex + "><nobr>(você tem " + InventoryBridge.LocalCount(weapon.ammoItem) + ")</nobr></color>");
+                Line(sb, "Recarga", InventoryUi.Number(weapon.reloadTime) + " s");
+            }
+            Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
+            if (weapon.action == WeaponAction.Charge && weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
+            if (weapon.action != WeaponAction.Rocket && weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
+            if (weapon.ignoresMods) Bullet(sb, "Melhorias não mudam nada nesta arma", infoHex);
+        }
+
         static void AppendGun(StringBuilder sb, WeaponDefinition weapon, ItemStack stack)
         {
+            if (weapon.isHeavy && weapon.action != WeaponAction.Spin)
+            {
+                AppendHeavy(sb, weapon, stack);
+                return;
+            }
             string damage = InventoryUi.Number(weapon.damage);
             if (weapon.pellets > 1) damage += " × " + weapon.pellets + " projéteis";
             Line(sb, "Dano", "<b>" + damage + "</b>");
@@ -308,12 +401,12 @@ namespace Ilhado
             string magazine = weapon.magazineSize.ToString();
             if (!stack.isEmpty) magazine = "<b>" + stack.data + "</b> / " + weapon.magazineSize + " no pente";
             Line(sb, "Pente", magazine);
-            if (weapon.ammoItem != null) Line(sb, "Munição", weapon.ammoItem.displayName + " <color=" + dimHex + ">(você tem " + InventoryBridge.LocalCount(weapon.ammoItem) + ")</color>");
+            if (weapon.ammoItem != null) Line(sb, "Munição", ShortAmmo(weapon.ammoItem.displayName) + " <color=" + dimHex + "><nobr>(você tem " + InventoryBridge.LocalCount(weapon.ammoItem) + ")</nobr></color>");
             Line(sb, "Recarga", InventoryUi.Number(weapon.reloadTime) + " s");
             Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
             if (weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
             if (weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
-            if (weapon.scoped) Line(sb, "Mira", "Luneta");
+            if (weapon.scoped) Line(sb, "Mira", "Luneta de 2x a 8x");
             if (weapon.hitscan) Line(sb, "Projétil", "Instantâneo, sempre reto");
         }
 
@@ -343,6 +436,7 @@ namespace Ilhado
                 if (hit > 0f) Line(sb, "Construções de " + BuildText.TierName(tier).ToLowerInvariant(), InventoryUi.Number(hit) + " por golpe");
             }
             if (weapon.repairsStructures) Bullet(sb, "Repara construções (gasta material)", infoHex);
+            if (weapon.repairsStructures) Bullet(sb, "Segure " + GameInput.AimLabel() + " numa peça de metal para subir o nível dela (até o 3)", infoHex);
         }
 
         static void AppendThrowable(StringBuilder sb, WeaponDefinition weapon)

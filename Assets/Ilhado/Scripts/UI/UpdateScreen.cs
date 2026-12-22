@@ -69,11 +69,7 @@ namespace Ilhado
 
         protected override void Build()
         {
-            Image background = UiKit.Panel(rect, "Background", new Color(0.04f, 0.05f, 0.06f, 1f));
-            UiKit.Stretch(background.rectTransform);
-            Image glow = UiKit.Panel(rect, "Glow", new Color(0.98f, 0.72f, 0.22f, 0.018f), false);
-            glow.sprite = UiCoreStyle.radialSprite;
-            UiKit.Stretch(glow.rectTransform);
+            UiCoreStyle.Backdrop(rect);
             content = UiKit.CreateRect("Content", rect);
             UiKit.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(columnWidth, 860f));
             TextMeshProUGUI brand = UiCoreStyle.Line(UiCoreStyle.Text(content, "Brand", "ILHADO", 72f, UiTheme.text, TextAlignmentOptions.Center));
@@ -86,15 +82,14 @@ namespace Ilhado
             notesPanel = notes.rectTransform;
             UiCoreStyle.TopLeft(notesPanel, 0f, headerHeight, columnWidth, largestNotes);
             UiKit.Outline(notesPanel, UiTheme.border);
-            notesTitle = UiCoreStyle.Line(UiKit.Label(notesPanel, "NotesTitle", "O QUE MUDOU", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.TopLeft));
-            notesTitle.fontStyle = FontStyles.Bold;
-            notesTitle.characterSpacing = 4f;
+            notesTitle = UiCoreStyle.SectionText(notesPanel, "NotesTitle", "O que mudou");
+            notesTitle.alignment = TextAlignmentOptions.TopLeft;
             UiKit.Stretch(notesTitle.rectTransform, 28f, 28f, 20f, 0f);
             notesLabel = UiKit.Label(notesPanel, "NotesText", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.TopLeft);
             notesLabel.lineSpacing = 10f;
             notesLabel.overflowMode = TextOverflowModes.Ellipsis;
             UiKit.Stretch(notesLabel.rectTransform, 28f, 28f, 56f, 20f);
-            messageLabel = UiKit.Label(content, "Message", string.Empty, UiTheme.bodySize + 2f, UiTheme.text, TextAlignmentOptions.Center);
+            messageLabel = UiKit.Label(content, "Message", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center);
             UiCoreStyle.TopLeft(messageLabel.rectTransform, 40f, headerHeight, columnWidth - 80f, largestNotes);
             Image frame = UiKit.Panel(content, "Bar", UiTheme.barBackground, false);
             barFrame = frame.rectTransform;
@@ -217,13 +212,13 @@ namespace Ilhado
             float y = headerHeight;
             if (notesPanel.gameObject.activeSelf)
             {
-                float height = Mathf.Clamp(notesLabel.GetPreferredValues(notesLabel.text, columnWidth - 56f, 0f).y + 84f, smallestNotes, largestNotes);
+                float height = Mathf.Clamp(UiCoreStyle.Measure(notesLabel, notesLabel.text, columnWidth - 56f).y + 84f, smallestNotes, largestNotes);
                 UiCoreStyle.TopLeft(notesPanel, 0f, y, columnWidth, height);
                 y += height + 44f;
             }
             else if (!working)
             {
-                float height = messageLabel.GetPreferredValues(messageLabel.text, columnWidth - 80f, 0f).y + 12f;
+                float height = UiCoreStyle.Measure(messageLabel, messageLabel.text, columnWidth - 80f).y + 12f;
                 UiCoreStyle.TopLeft(messageLabel.rectTransform, 40f, y, columnWidth - 80f, height);
                 y += height + 48f;
             }

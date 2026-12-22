@@ -21,6 +21,7 @@ namespace Ilhado
         const string moveBubbles = "bolhas";
         const string moveBurrow = "toca";
         const string moveSpin = "giro";
+        const float strideLength = 4.4f;
 
         public Transform body;
         public Transform eyes;
@@ -69,6 +70,8 @@ namespace Ilhado
             ShakePlayers(transform.position, 70f, 0.6f);
             PlayFx(fxErupt, transform.position, 2.4f);
         }
+
+        protected override RavagePose ravagePose => new RavagePose(animClawWindupRight, animClawSweepRight, fxErupt, 1.8f);
 
         protected override IEnumerator ServerBrain()
         {
@@ -297,9 +300,8 @@ namespace Ilhado
             }
             float moving = dead ? 0f : speed01;
             bool spinning = state == animSpin || state == animSpinWindup;
-            gait += dt * (moving > 0.05f ? 2.5f + moving * 7f : 0.6f);
+            gait += Vector3.Dot(velocity, transform.forward) * dt / strideLength;
             float tuck = dead ? Mathf.Clamp01(deathProgress * 2f) : spinning || state == animUnderground ? 1f : state == animBurrow ? Mathf.Clamp01(t / 0.8f) : 0f;
-            AnimateLegs(moving, tuck);
             float sinkGoal;
             switch (state)
             {
@@ -322,11 +324,12 @@ namespace Ilhado
             spinAngle = Mathf.Repeat(spinAngle + spinRate * dt, 360f);
             if (spinRate < 1f) spinAngle = Mathf.MoveTowardsAngle(spinAngle, 0f, dt * 120f);
             float rumble = state == animBurrow || state == animErupt ? Mathf.Sin(clock * 53f) * 0.18f : 0f;
-            float bob = Mathf.Sin(gait * 2f) * 0.14f * moving + Mathf.Sin(clock * 1.6f) * 0.06f;
+            float bob = Mathf.Sin(gait * Mathf.PI * 4f) * 0.14f * moving + Mathf.Sin(clock * 1.6f) * 0.06f;
             float dizzy = state == animDizzy ? Mathf.Sin(clock * 6f) * 7f : 0f;
             float roar = roarBlend;
             visual.localPosition = new Vector3(rumble, bob - sink, 0f);
             visual.localRotation = Quaternion.Euler(-roar * 8f + (state == animBubbles ? -6f : 0f), spinAngle, dizzy + (dead ? deathProgress * 22f : 0f));
+            AnimateLegs(tuck, dt);
             AnimateClaws(state, t, blend, dead, spinning);
             if (eyes != null)
             {
@@ -335,18 +338,19 @@ namespace Ilhado
             }
         }
 
-        void AnimateLegs(float moving, float tuck)
+        void AnimateLegs(float tuck, float dt)
         {
-            int half = legs.Length / 2;
+            int half = Mathf.Max(1, legs.Length / 2);
+            TrackSides(8f, strideLength, dt);
             for (int i = 0; i < legs.Length; i++)
             {
                 Transform leg = legs[i];
                 if (leg == null || i >= legRest.Length) continue;
                 float side = i < half ? -1f : 1f;
-                float offset = (i % 2) * Mathf.PI + (i % half) * 0.6f;
-                float swing = Mathf.Sin(gait + offset) * 16f * Mathf.Max(moving, 0.12f);
-                float lift = Mathf.Max(0f, Mathf.Cos(gait + offset)) * 18f * moving + tuck * 48f;
-                leg.localRotation = legRest[i] * Quaternion.Euler(0f, swing, side * lift);
+                int index = i % half;
+                float swing = LegStep(i / half, index, index * 0.08f, out float raise) * 16f;
+                leg.localRotation = legRest[i] * Quaternion.Euler(0f, -side * swing, side * tuck * 48f);
+                PlantLeg(i, leg, new Vector3(side * 3.98f, -4.62f, 0.02f), raise * 1.4f, 1f - tuck);
             }
         }
 

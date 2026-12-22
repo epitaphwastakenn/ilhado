@@ -27,6 +27,8 @@ namespace Ilhado
         const float landAt = 0.72f;
         const float gunWindup = 1.7f;
         const float gunTurn = 23f;
+        const float legLength = 5.84f;
+        const float legSwing = 21f;
         const string moveMissiles = "misseis";
         const string moveGun = "metralhadora";
         const string moveStomp = "pisada";
@@ -87,9 +89,13 @@ namespace Ilhado
         float spinSpeed;
         float lastStep;
         bool landed;
+        bool posed;
+        Vector3 pelvisRest;
         float nextDeathBlast;
 
         bool fury => inPhaseTwo;
+
+        protected override RavagePose ravagePose => new RavagePose(stateMissileWindup, stateMissileFire, fxExplosion, 2.4f, SfxId.Explosion, true);
 
         protected override IEnumerator ServerBrain()
         {
@@ -425,7 +431,7 @@ namespace Ilhado
             byte state = animState.Value;
             Vector3 planar = DesertBossKit.Planar(velocity);
             float along = Vector3.Dot(planar, transform.forward) >= 0f ? 1f : -1f;
-            gait += along * planar.magnitude * dt / Mathf.Max(0.5f, strideLength);
+            gait += (along * planar.magnitude + TurnPace(state == animIdle, 2.4f, dt)) * dt / Mathf.Max(0.5f, strideLength);
             float moving = state == stateGunSpin || state == stateGunFire ? 0f : Mathf.Clamp01(planar.magnitude / Mathf.Max(0.1f, moveSpeed * 0.6f));
             walkBlend = Mathf.MoveTowards(walkBlend, moving, dt * 3f);
             Footsteps();
@@ -463,11 +469,11 @@ namespace Ilhado
 
         void Footsteps()
         {
-            float step = Mathf.Floor(gait);
+            float step = Mathf.Floor(gait + 0.5f);
             if (step == lastStep) return;
             lastStep = step;
             if (walkBlend < 0.3f) return;
-            int foot = ((int)step & 1) == 0 ? 0 : 1;
+            int foot = ((int)step & 1) == 0 ? 1 : 0;
             Vector3 spot = foot < feet.Length && feet[foot] != null ? feet[foot].position : transform.position;
             BossFx.Sound(SfxId.BossSlam, spot, 0.45f, 1.5f, 120f);
             if (fx != null && fxStep < fx.Length) BossFx.Spawn(fx[fxStep], DesertBossKit.Ground(spot), Quaternion.identity, 1f);
@@ -477,7 +483,9 @@ namespace Ilhado
         void AnimateLegs(byte state, float dead)
         {
             float phase = gait * Mathf.PI;
-            float bob = Mathf.Abs(Mathf.Sin(phase)) * 0.35f * walkBlend;
+            StepFeet(phase, out float stepLeft, out float stepRight);
+            float stance = footPush > 0f ? stepRight : stepLeft;
+            float dip = TundraBossKit.Dip(stance * legSwing * walkBlend, legLength);
             float crouch = 0.3f * roarBlend;
             float raise = 0f;
             const int raised = 1;
@@ -504,14 +512,23 @@ namespace Ilhado
                     break;
             }
             if (isIntro && introProgress > landAt) crouch = Mathf.Max(crouch, 1.6f * DesertBossKit.Pulse(introProgress - landAt, 0.05f, 0.25f));
-            if (pelvis != null) pelvis.localPosition = new Vector3(0f, bob - crouch + Mathf.Sin(clock * 1.6f) * 0.05f, 0f);
+            if (!posed && pelvis != null)
+            {
+                posed = true;
+                pelvisRest = pelvis.localPosition;
+            }
+            float slopeLeft = feet.Length > 0 && feet[0] != null ? FootSlope(0, feet[0].position) : 0f;
+            float slopeRight = feet.Length > 1 && feet[1] != null ? FootSlope(1, feet[1].position) : 0f;
+            float low = Mathf.Min(slopeLeft, slopeRight);
+            if (pelvis != null) pelvis.localPosition = pelvisRest - new Vector3(0f, crouch + dip - low, 0f);
             for (int i = 0; i < thighs.Length; i++)
             {
                 float side = i == 0 ? -1f : 1f;
-                float offset = i == 0 ? 0f : Mathf.PI;
-                float swing = Mathf.Sin(phase + offset) * 26f * walkBlend;
-                float knee = Mathf.Max(0f, -Mathf.Cos(phase + offset)) * 38f * walkBlend;
-                float bend = crouch * 22f;
+                float swing = (i == 0 ? stepLeft : stepRight) * legSwing * walkBlend;
+                float lifted = Mathf.Max(0f, i == 0 ? footPush : -footPush);
+                float knee = lifted * 16f * walkBlend;
+                float bend = Mathf.Acos(Mathf.Clamp01(1f - (crouch + (i == 0 ? slopeLeft : slopeRight) - low) / legLength)) * Mathf.Rad2Deg;
+                bend += lifted * 24f * Mathf.Max(walkBlend, turnStep);
                 float thigh = -swing - bend;
                 float kneeAngle = knee + bend * 2f;
                 if (i == raised && raise > 0f)

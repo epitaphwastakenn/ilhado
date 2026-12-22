@@ -32,6 +32,8 @@ namespace Ilhado
         public float bombDamage = 220f;
         public float bombStructureDamage = 190f;
         public float centerStructureDamage = 650f;
+        public float siegeDamage = 3300f;
+        public float siegeEdge = 3.5f;
         public float bossShare = 0.15f;
         public int maxStrikes = 4;
 
@@ -59,6 +61,7 @@ namespace Ilhado
             if (instance == this) instance = null;
             runs.Clear();
             calls.Clear();
+            DamageSystem.ClearSiege();
             ClearShows();
         }
 
@@ -113,6 +116,7 @@ namespace Ilhado
             {
                 ServeCalls(now);
                 ServeBombs(now);
+                DamageSystem.TickSiege();
             }
             if (!CombatLibrary.canRender || !Game.worldReady) return;
             UpdateShows(now);
@@ -174,12 +178,30 @@ namespace Ilhado
             bombing = run;
             try
             {
-                DamageSystem.Explode(point, bomb.plane == 0 ? leaderRadius : bombRadius, bombDamage, bomb.heavy ? centerStructureDamage : bombStructureDamage, template);
+                DamageSystem.Explode(point, bomb.plane == 0 ? leaderRadius : bombRadius, bombDamage, bomb.heavy ? centerStructureDamage : bombStructureDamage, template, true, true);
             }
             finally
             {
                 bombing = null;
             }
+            DamageSystem.ServerSiege(run.strike.target, StrikePlan.radius + siegeEdge, siegeDamage, template, piece => SiegeShare(run, bomb, piece.center));
+        }
+
+        float SiegeShare(Run run, StrikeBomb bomb, Vector3 point)
+        {
+            float total = 0f;
+            for (int i = 0; i < StrikePlan.bombCount; i++) total += SiegeWeight(StrikePlan.Bomb(run.strike, i), point);
+            Vector3 offset = point - run.strike.target;
+            offset.y = 0f;
+            float edge = Mathf.Clamp01((StrikePlan.radius + siegeEdge - offset.magnitude) / Mathf.Max(0.1f, siegeEdge - 1f));
+            return SiegeWeight(bomb, point) / Mathf.Max(0.0001f, total) * edge;
+        }
+
+        static float SiegeWeight(StrikeBomb bomb, Vector3 point)
+        {
+            float x = bomb.x - point.x;
+            float z = bomb.z - point.z;
+            return 1f / (1f + (x * x + z * z) / 16f);
         }
 
         public static float Limit(Component target, float amount)

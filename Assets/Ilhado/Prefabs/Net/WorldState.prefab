@@ -20,6 +20,10 @@ GameObject:
   - component: {fileID: 7228605325973168451}
   - component: {fileID: 5272411479498884897}
   - component: {fileID: 5977406254148760871}
+  - component: {fileID: 2789606944826177309}
+  - component: {fileID: 2829189691217460870}
+  - component: {fileID: 4680993806294816588}
+  - component: {fileID: 1374821156617537628}
   m_Layer: 0
   m_Name: WorldState
   m_TagString: Untagged
@@ -164,6 +168,16 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  worldGeneration:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 2
+  deadzoneSlot:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: -1
   pvp:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -199,6 +213,78 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 5
+  worldKey:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue:
+      utf8LengthInBytes: 0
+      bytes:
+        offset0000:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0016:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0032:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        byte0048: 0
+        byte0049: 0
+        byte0050: 0
+        byte0051: 0
+        byte0052: 0
+        byte0053: 0
+        byte0054: 0
+        byte0055: 0
+        byte0056: 0
+        byte0057: 0
+        byte0058: 0
+        byte0059: 0
+        byte0060: 0
+        byte0061: 0
 --- !u!114 &8037189963182594353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -339,6 +425,10 @@ MonoBehaviour:
   maxRewind: 0.4
   rewindEnabled: 1
   chainColor: {r: 0.55, g: 0.85, b: 1, a: 1}
+  streamFalloff: 0.55
+  streamGroundInterval: 0.4
+  streamGroundRadius: 0.85
+  streamBurnSeconds: 4
   arcRange: 10
   arcKeep: 0.8
   arcDelay: 0.05
@@ -377,8 +467,7 @@ MonoBehaviour:
   announceHour: 17
   lateSpawnDelay: 12
   relicCheckInterval: 0.5
-  relicRevealInterval: 120
-  relicRevealSeconds: 5
+  staffChance: 0.1
   coinMin: 150
   coinMax: 400
   epicMods: 2
@@ -468,5 +557,87 @@ MonoBehaviour:
   bombDamage: 220
   bombStructureDamage: 190
   centerStructureDamage: 650
+  siegeDamage: 3300
+  siegeEdge: 3.5
   bossShare: 0.15
   maxStrikes: 4
+--- !u!114 &2789606944826177309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6672e3a8d774a43950ae57f9d59dc34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeatherSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  gapMin: 240
+  gapMax: 600
+  durationMin: 140
+  durationMax: 220
+  bossStrength: 0.6
+--- !u!114 &2829189691217460870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27ec9c9873574339b9dce7838acad2fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.OrbitalSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  tickSeconds: 0.2
+  siegeDamage: 8000
+  siegeEdge: 2.5
+  siegeFocus: 3.2
+  coreRadius: 3.6
+  coreDamage: 420
+  scorchRadius: 6.5
+  scorchDamage: 60
+  circleDamage: 9
+  creatureScale: 3
+  bossShare: 0.3
+  blastRadius: 14
+  blastDamage: 170
+  doorDamage: 260
+  ceiling: 420
+--- !u!114 &4680993806294816588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bee8e5fc1c74ccea13f8f8f84fb2810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.VehicleSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  prefabs:
+  - {fileID: 7074853596756767806, guid: 4058aecfe3b679b4e8ee5e775c354bc6, type: 3}
+  - {fileID: 1589304395931108585, guid: 003e4e99e77016744a94b3287f67567a, type: 3}
+  - {fileID: 3022957952408176440, guid: ae1c1a9a7d588d04fa8a23c00c5a6c91, type: 3}
+  - {fileID: 6099279870014367777, guid: 3c8727a62fe21c443b0fd0e478603d2f, type: 3}
+  - {fileID: 7001527001269943856, guid: 43d96ed5d9a0bd740857edc39ea1a570, type: 3}
+--- !u!114 &1374821156617537628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1941622945554869581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f262662474b847e59c6496ed174f8e9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.AltarSystem
+  ShowTopMostFoldoutHeaderGroup: 1
+  altarPrefab: {fileID: 5973750352591948432, guid: 31d4bfbf1b71c564e9666f1e9f7a6307, type: 3}
+  auraPrefab: {fileID: 8021440922280781647, guid: aa7c98122d353054dbfb132c7b913cb7, type: 3}

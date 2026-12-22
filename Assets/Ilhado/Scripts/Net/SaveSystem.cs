@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [DefaultExecutionOrder(-140)]
-    public class SaveSystem : MonoBehaviour
+    public partial class SaveSystem : MonoBehaviour
     {
         const string extension = ".json";
         const string backupSuffix = ".bak";
@@ -169,8 +169,9 @@ namespace Ilhado
             worldName = clean.worldName;
             fileStem = FileStem(clean.worldName);
             createdTicks = DateTime.Now.Ticks;
-            worldGeneration = SaveMigration.currentGeneration;
+            worldGeneration = clean.worldGeneration;
             importedFrom = string.Empty;
+            worldKey = PlayerIdentity.NewWorldKey();
             playSecondsBase = 0f;
             sessionStartTime = Time.unscaledTime;
             sessionActive = true;
@@ -215,6 +216,7 @@ namespace Ilhado
             ResetSession();
             worldGeneration = save.worldGeneration;
             importedFrom = save.importedFrom;
+            worldKey = string.IsNullOrEmpty(save.worldKey) ? PlayerIdentity.NewWorldKey() : save.worldKey;
             loaded = save;
             fileStem = stem;
             worldName = WorldConfig.CleanName(DisplayName(save, stem));
@@ -222,7 +224,7 @@ namespace Ilhado
             playSecondsBase = Mathf.Max(0f, save.playSeconds);
             sessionStartTime = Time.unscaledTime;
             foreach (PlayerSave player in save.players) records[player.name] = player;
-            config = new WorldConfig { worldName = worldName, mapIndex = ResolveMapIndex(save), seed = save.seed, pvp = save.pvp, coop = save.coop, dayLength = save.dayLength, nightLength = save.nightLength, bossIntervalDays = save.bossIntervalDays }.Sanitized();
+            config = new WorldConfig { worldName = worldName, mapIndex = ResolveMapIndex(save), seed = save.seed, pvp = save.pvp, coop = save.coop, dayLength = save.dayLength, nightLength = save.nightLength, bossIntervalDays = save.bossIntervalDays, worldGeneration = Mathf.Max(SaveMigration.adaptedGeneration, save.worldGeneration) }.Sanitized();
             sessionActive = true;
             if (fromBackup)
             {
@@ -254,7 +256,9 @@ namespace Ilhado
             string name = player.displayName;
             if (string.IsNullOrEmpty(name)) return;
             records.TryGetValue(name, out PlayerSave previous);
-            records[name] = BuildRecord(player, name, previous);
+            PlayerSave record = BuildRecord(player, name, previous);
+            record.profileKey = ProfileKeyFor(player, previous);
+            records[name] = record;
         }
 
         public bool RestorePlayer(PlayerAgent player)
@@ -319,13 +323,13 @@ namespace Ilhado
 
         void AdaptToNewMap(WorldSave save)
         {
-            if (worldGeneration >= SaveMigration.currentGeneration) return;
+            if (worldGeneration >= SaveMigration.adaptedGeneration) return;
             if (Game.building == null || Game.terrain == null || !Game.terrain.isGenerated) return;
             try
             {
                 string report = SaveRelocator.Adapt(save);
                 if (!string.IsNullOrEmpty(report)) GameEvents.Notify(report, UiTheme.accent);
-                worldGeneration = SaveMigration.currentGeneration;
+                worldGeneration = SaveMigration.adaptedGeneration;
             }
             catch (Exception exception)
             {
@@ -387,6 +391,7 @@ namespace Ilhado
             {
                 if (tracked[i] == null) tracked.RemoveAt(i);
             }
+            ForgetGonePlayers();
         }
 
         public bool HasRecord(string playerName) => !string.IsNullOrEmpty(playerName) && records.ContainsKey(playerName);
@@ -454,7 +459,7 @@ namespace Ilhado
         WorldSave Capture()
         {
             WorldSave basis = lastWritten != null ? lastWritten : loaded;
-            var save = new WorldSave { saveFormat = SaveMigration.currentFormat, gameVersion = Application.version, worldGeneration = worldGeneration, importedFrom = importedFrom, worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
+            var save = new WorldSave { saveFormat = SaveMigration.currentFormat, gameVersion = Application.version, worldGeneration = worldGeneration, importedFrom = importedFrom, worldKey = worldKey, worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
             WorldState world = Game.world;
             if (world != null && world.IsSpawned)
             {
@@ -515,6 +520,10 @@ namespace Ilhado
             {
                 save.bossCycle = basis.bossCycle;
                 save.bossState = basis.bossState;
+                save.weatherState = basis.weatherState;
+                save.altarState = basis.altarState;
+                save.vehiclesKnown = basis.vehiclesKnown;
+                save.vehicles.AddRange(basis.vehicles);
             }
             RaiseCapturing(save);
             save.Normalize();
@@ -525,7 +534,7 @@ namespace Ilhado
         {
             var record = new PlayerSave { name = name, lastSeenTicks = DateTime.Now.Ticks };
             Transform root = player.transform;
-            Vector3 position = root.position;
+            Vector3 position = player.seat != null ? player.seat.StandingPlace() : root.position;
             record.position = IsFinite(position) ? position : previous != null ? previous.position : Vector3.zero;
             record.yaw = root.eulerAngles.y;
             PlayerVitals vitals = player.vitals;
@@ -598,7 +607,7 @@ namespace Ilhado
             if (position.y > terrain.seaLevel + 0.5f)
             {
                 Physics.SyncTransforms();
-                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 120f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = hit.point;
+                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 120f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = new Vector3(hit.point.x, Mathf.Max(hit.point.y, terrain.seaLevel - 1f), hit.point.z);
             }
             return position + Vector3.up * 0.1f;
         }
@@ -646,6 +655,8 @@ namespace Ilhado
             worldName = null;
             worldGeneration = SaveMigration.currentGeneration;
             importedFrom = string.Empty;
+            worldKey = string.Empty;
+            profileKeys.Clear();
             records.Clear();
             tracked.Clear();
             carriedStructures.Clear();

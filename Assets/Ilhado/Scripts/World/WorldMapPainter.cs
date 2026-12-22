@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public static class WorldMapPainter
+    public static partial class WorldMapPainter
     {
         const float minorContour = 10f;
         const float majorContour = 50f;
@@ -80,7 +80,9 @@ namespace Ilhado
                     pixels[index] = color;
                 }
             });
-            DrawRoads(terrain.roadSegments, pixels, size, half, pixel, terrain.biome);
+            RoadNetwork network = Game.pois != null ? Game.pois.roadNetwork : null;
+            if (network != null && network.lines.Count > 0) DrawNetwork(network, pixels, size, half, pixel);
+            else DrawRoads(terrain.roadSegments, pixels, size, half, pixel, terrain.biome);
             if (Game.pois != null) DrawMarks(Game.pois.mapMarks, pixels, size, half, pixel);
             DrawCaves(terrain.caves, pixels, size, half, pixel);
             texture.SetPixels32(pixels);

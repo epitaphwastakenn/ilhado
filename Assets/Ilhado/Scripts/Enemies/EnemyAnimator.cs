@@ -38,6 +38,16 @@ namespace Ilhado
             public Vector3 pivot;
         }
 
+        [System.Serializable]
+        public struct Costume
+        {
+            public Mesh[] gear;
+            public ItemDefinition[] clothes;
+            public bool coversHair;
+            public byte faceGear;
+        }
+
+        public Costume[] costumes = new Costume[0];
         public Joint[] joints = new Joint[0];
         public Part[] parts = new Part[0];
         public float windupLean = -14f;
@@ -71,6 +81,7 @@ namespace Ilhado
         public SfxId voiceSound = SfxId.EnemyGrowl;
         public SfxId aggroSound = SfxId.EnemyGrowl;
         public SfxId deathSound = SfxId.Kill;
+        public bool ownDeath;
 
         public Vector3 poseOffset { get; set; }
         public Quaternion poseTilt { get; set; } = Quaternion.identity;
@@ -79,9 +90,21 @@ namespace Ilhado
         public bool hidden { get; set; }
         public bool muted { get; set; }
         public Vector3 planarVelocity => Flat(velocity);
+        public Vector3 worldVelocity => velocity;
+        public float gait => gaitPhase;
+        public float gaitBlend => gaitWeight;
+        public float strike => strikePulse;
+        public float speed01 => Mathf.Clamp01(Flat(velocity).magnitude / Mathf.Max(0.1f, enemy.moveSpeed));
+        public float windup01 => windingUp ? Mathf.Clamp01((animTime - windupStart) / Mathf.Max(0.05f, enemy.attackWindup)) : 0f;
+        public float strike01 => strikePulse;
+        public float hurt01 => hitPunch;
+        public bool isDead => dead;
+        public float deathSeconds => deathAge;
+        public Vector3 deathDirection { get; private set; }
 
         Enemy enemy;
         EnemyBehaviour behaviour;
+        EnemyRig rig;
         Vector3 basePosition;
         Quaternion baseRotation = Quaternion.identity;
         Vector3 baseScale = Vector3.one;
@@ -128,6 +151,7 @@ namespace Ilhado
         {
             enemy = GetComponent<Enemy>();
             behaviour = GetComponent<EnemyBehaviour>();
+            rig = GetComponent<EnemyRig>();
             if (visual == null) visual = transform.Find("Visual");
             if (visual != null)
             {
@@ -160,6 +184,8 @@ namespace Ilhado
             farTimer = 0f;
             fallSpeed = 0f;
             fallen = 0f;
+            if (rig != null) rig.Restart();
+            if (rig != null && enemy != null) rig.Dress(enemy.lookSeed);
             DressUp();
             lastState = enemy != null ? enemy.animState.Value : (byte)0;
             if (lastState == (byte)EnemyAnim.Dead) BeginDeath();
@@ -171,6 +197,7 @@ namespace Ilhado
             var random = new System.Random(enemy.lookSeed);
             CharacterProfile look = CharacterProfile.Random(random);
             if (enemy.isPolice) look.hairColor = (byte)(look.hairColor % 6);
+            if (costumes.Length > 0) PutOn(costumes[random.Next(costumes.Length)], ref look);
             model.ApplyProfile(look);
             if (outfit != null)
             {
@@ -190,10 +217,24 @@ namespace Ilhado
             PrepareBuffers();
         }
 
-        void Wear(ItemDefinition item)
+        void PutOn(Costume costume, ref CharacterProfile look) => DressCopy(model, costume, ref look);
+
+        public void DressCopy(CharacterModel target, Costume costume, ref CharacterProfile look)
+        {
+            look[Trait.FaceGear] = costume.faceGear;
+            look[Trait.Necklace] = 0;
+            look[Trait.WristLeft] = 0;
+            look[Trait.WristRight] = 0;
+            target.WearGear(costume.gear, costume.coversHair);
+            for (int i = 0; i < costume.clothes.Length; i++) Wear(target, costume.clothes[i]);
+        }
+
+        void Wear(ItemDefinition item) => Wear(model, item);
+
+        static void Wear(CharacterModel target, ItemDefinition item)
         {
             if (item == null || !item.isClothing) return;
-            model.SetClothing(ItemRules.SlotFor(item.clothingSlot), item);
+            target.SetClothing(ItemRules.SlotFor(item.clothingSlot), item);
         }
 
         void PrepareBuffers()
@@ -222,6 +263,7 @@ namespace Ilhado
             if (dead)
             {
                 AnimateDeath(dt);
+                if (rig != null) rig.TickDead(dt);
                 if (behaviour != null) behaviour.TickLook(dt);
                 if (hidden) visual.localScale = Vector3.zero;
                 return;
@@ -234,6 +276,7 @@ namespace Ilhado
             if (behaviour != null) behaviour.TickLook(dt);
             if (model != null) AnimateHumanoid(dt);
             else AnimateCreature(dt);
+            if (rig != null) rig.Tick(dt);
             ShowStatuses(dt);
             Voice(dt);
         }
@@ -263,7 +306,7 @@ namespace Ilhado
                     windingUp = true;
                     windupStart = animTime;
                     if (enemy.isRanged) AimTelegraph();
-                    else if (windupGrowl && LocalWithin(30f)) Sfx.PlayAt(aggroSound, enemy.center, 0.55f, voicePitch * Random.Range(1.05f, 1.15f));
+                    else if (windupGrowl) Sfx.PlayAt(aggroSound, enemy.center, 0.6f, voicePitch * Random.Range(1.05f, 1.15f), 34f);
                     break;
                 case EnemyAnim.Attack:
                     if (windingUp && !enemy.isRanged) Strike();
@@ -300,7 +343,7 @@ namespace Ilhado
             {
                 gaitPhase += speed * dt / Mathf.Max(.8f, strideLength);
                 int planted = Mathf.FloorToInt(gaitPhase);
-                if (planted != gaitStep && LocalWithin(15f))
+                if (planted != gaitStep && LocalWithin(22f))
                     Sfx.PlayAt(Sfx.Footing(transform.position), transform.position, .42f, .94f);
                 gaitStep = planted;
             }
@@ -309,6 +352,14 @@ namespace Ilhado
             float turn = Mathf.Sin(animTime * 1.7f + noiseSeed);
             visual.localRotation = baseRotation * Quaternion.Euler(strikePulse * 9, aiming ? 0 : turn * 4, windingUp ? -5 : turn * 1.5f);
             visual.localScale = baseScale * SpawnPop();
+        }
+
+        public void Enlarge(float scale)
+        {
+            strideLength *= scale;
+            vfxScale *= scale;
+            voicePitch *= 0.72f;
+            stepShake = Mathf.Max(stepShake, 0.1f);
         }
 
         public Transform FindPart(string partName)
@@ -352,10 +403,10 @@ namespace Ilhado
             if (moving && (enemy.moveStyle == MoveStyle.Walk || enemy.moveStyle == MoveStyle.Hop || enemy.moveStyle == MoveStyle.Skitter))
             {
                 int planted = Mathf.FloorToInt(gaitPhase);
-                if (planted != gaitStep && LocalWithin(15f))
+                if (planted != gaitStep && LocalWithin(22f))
                 {
                     bool hopping = enemy.moveStyle == MoveStyle.Hop;
-                    SfxId stepSound = hopping ? SfxId.Land : enemy.moveStyle == MoveStyle.Skitter ? SfxId.StepPaw : Sfx.Footing(transform.position);
+                    SfxId stepSound = hopping ? SfxId.StepHop : enemy.moveStyle == MoveStyle.Skitter ? SfxId.StepPaw : Sfx.Footing(transform.position);
                     Sfx.PlayAt(stepSound, transform.position, hopping ? .44f : .34f, Mathf.Clamp(voicePitch, .73f, 1.27f));
                 }
                 gaitStep = planted;
@@ -494,8 +545,8 @@ namespace Ilhado
             landPulse = 1f;
             float reach = 8f + enemy.radius * 4f;
             if (stepShake > 0f) ShakeNear(stepShake, reach);
+            Sfx.PlayAt(SfxId.StepHeavy, transform.position, Mathf.Clamp01(0.45f + stepShake * 2f), Mathf.Clamp(0.75f + voicePitch * 0.25f, 0.8f, 1.15f), Mathf.Clamp(18f + enemy.radius * 8f, 22f, 40f));
             if (!LocalWithin(reach * 1.8f)) return;
-            Sfx.PlayAt(SfxId.Land, transform.position, Mathf.Clamp01(0.3f + stepShake * 2f), 0.55f * voicePitch);
             if (stepVfxPrefab != null) Vfx.Spawn(stepVfxPrefab, transform.position, Quaternion.identity, vfxScale);
         }
 
@@ -512,8 +563,16 @@ namespace Ilhado
             deathAge += dt;
             float fall = Mathf.Clamp01(deathAge / 0.35f);
             float eased = 1f - (1f - fall) * (1f - fall);
-            float sink = Mathf.Clamp01((deathAge - 0.75f) / 0.65f);
+            float sink = Mathf.Clamp01((deathAge - 0.75f - enemy.corpseTime) / 0.65f);
             float drop = sink * sink * Mathf.Max(0.5f, enemy.height) * 0.9f;
+            if (ownDeath)
+            {
+                visual.localPosition = basePosition + poseOffset + Vector3.down * drop;
+                visual.localRotation = baseRotation * poseTilt;
+                visual.localScale = baseScale;
+                return;
+            }
+            Vector3 restScale = rig != null ? baseScale * rig.size : baseScale;
             if (model != null)
             {
                 model.Animate(Vector3.zero, true, false, false, false, 0f, dt);
@@ -532,16 +591,17 @@ namespace Ilhado
                 visual.localScale = Vector3.Scale(baseScale, poseScale);
                 return;
             }
-            if (enemy.moveStyle == MoveStyle.Hop)
+            if (enemy.moveStyle == MoveStyle.Hop && (rig == null || !rig.topples))
             {
                 visual.localPosition = basePosition + Vector3.down * drop;
                 visual.localRotation = baseRotation;
-                visual.localScale = new Vector3(baseScale.x * (1f + 0.4f * eased), baseScale.y * (1f - 0.75f * eased), baseScale.z * (1f + 0.4f * eased));
+                visual.localScale = new Vector3(restScale.x * (1f + 0.4f * eased), restScale.y * (1f - 0.75f * eased), restScale.z * (1f + 0.4f * eased));
                 return;
             }
-            visual.localPosition = basePosition + Vector3.up * (enemy.radius * 0.25f * eased) + Vector3.down * drop;
-            visual.localRotation = baseRotation * Quaternion.Euler(0f, 0f, 90f * deathSide * eased);
-            visual.localScale = baseScale;
+            float rest = rig != null && rig.fallLift != 0f ? rig.fallLift * rig.size : enemy.radius * 0.25f;
+            visual.localPosition = basePosition + Vector3.up * (rest * eased) + Vector3.down * drop;
+            visual.localRotation = baseRotation * (rig != null ? rig.Fallen(eased, deathSide) : Quaternion.Euler(0f, 0f, 90f * deathSide * eased));
+            visual.localScale = restScale;
         }
 
         static float Floor(Vector3 position)
@@ -555,6 +615,7 @@ namespace Ilhado
             if (dead || enemy == null) return;
             Flash();
             hitPunch = Mathf.Clamp01(0.9f / Mathf.Max(0.1f, enemy.radius));
+            if (rig != null) rig.Kick(direction, 5f);
             if (!melee)
             {
                 Vector3 at = HitPoint(point);
@@ -572,10 +633,18 @@ namespace Ilhado
             if (enemy == null) return;
             Flash();
             if (deathVfxPrefab != null) Vfx.Spawn(deathVfxPrefab, point, Quaternion.identity, vfxScale);
-            Sfx.PlayAt(deathSound, point, 1f, voicePitch * Random.Range(0.9f, 1.1f));
+            Sfx.PlayAt(DeathSound(), point, 1f, voicePitch * Random.Range(0.9f, 1.1f));
             if (deathShake > 0f) ShakeNear(deathShake, 12f + enemy.radius * 6f);
             deathSide = Vector3.Dot(direction, transform.right) >= 0f ? -1f : 1f;
+            deathDirection = direction;
             if (!dead) BeginDeath();
+        }
+
+        SfxId DeathSound()
+        {
+            if (deathSound != SfxId.Kill) return deathSound;
+            if (enemy.moveStyle == MoveStyle.Hop) return SfxId.KillGoo;
+            return voiceSound == SfxId.BugChitter || attackSound == SfxId.Sting ? SfxId.KillBug : SfxId.KillFlesh;
         }
 
         public void PlayMuzzle()
@@ -590,6 +659,7 @@ namespace Ilhado
             if (dead || muted || enemy == null) return;
             voiceTimer = Mathf.Max(voiceTimer, voiceInterval);
             Sfx.PlayAt(aggroSound, enemy.center, 0.9f, voicePitch * Random.Range(0.95f, 1.08f));
+            if (rig != null) rig.Call(0.9f);
             strikePulse = Mathf.Max(strikePulse, 0.35f);
         }
 
@@ -627,7 +697,8 @@ namespace Ilhado
             voiceTimer -= dt;
             if (voiceTimer > 0f) return;
             voiceTimer = voiceInterval * Random.Range(0.7f, 1.6f);
-            if (LocalWithin(24f)) Sfx.PlayAt(voiceSound, enemy.center, 0.5f, voicePitch * Random.Range(0.9f, 1.1f));
+            Sfx.PlayAt(voiceSound, enemy.center, 0.6f, voicePitch * Random.Range(0.9f, 1.1f), 28f);
+            if (rig != null) rig.Call(rig.callSeconds);
         }
 
         void Flash()

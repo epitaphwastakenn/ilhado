@@ -29,6 +29,13 @@ namespace Ilhado
         Transform eyes;
         float recoil;
 
+        public override void Enlarge(float scale)
+        {
+            strikeRange *= scale;
+            strikeReach *= scale;
+            strikeRadius *= scale * 0.85f;
+        }
+
         protected override void Awake()
         {
             base.Awake();

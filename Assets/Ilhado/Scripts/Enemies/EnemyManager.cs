@@ -131,6 +131,27 @@ namespace Ilhado
             return 0;
         }
 
+        public int ServerRally(Vector3 origin, int count)
+        {
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            if (!Game.isServer || map == null || map.roamerEnemies == null || map.roamerEnemies.Length == 0) return 0;
+            PlayerAgent prey = null;
+            float nearest = 280f * 280f;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player == null || !player.IsSpawned || !player.isAlive || Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
+                float distance = (player.transform.position - origin).sqrMagnitude;
+                if (distance >= nearest) continue;
+                nearest = distance;
+                prey = player;
+            }
+            if (prey == null) return 0;
+            NightSpawn pick = NightRoster.Pick(map, Mathf.Max(1, Game.world.day.Value), null, roamers);
+            return ServerSpawnPack(pick != null ? pick.enemyId : map.roamerEnemies[Random.Range(0, map.roamerEnemies.Length)], prey, origin, 16f, count);
+        }
+
         void TickGuests()
         {
             for (int i = guests.Count - 1; i >= 0; i--)
@@ -296,6 +317,30 @@ namespace Ilhado
             return enemy;
         }
 
+        public Enemy ServerSpawnChampion(string enemyId, Vector3 position, PlayerAgent prey)
+        {
+            if (!Game.isServer) return null;
+            GameObject prefab = PrefabFor(enemyId);
+            if (prefab == null) return null;
+            Vector3 spot = GroundAt(position);
+            Vector3 way = prey != null ? prey.transform.position - spot : Vector3.forward;
+            GameObject instance = Instantiate(prefab, spot, Quaternion.Euler(0f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f));
+            Enemy enemy = instance.GetComponent<Enemy>();
+            NetworkObject networkObject = instance.GetComponent<NetworkObject>();
+            if (enemy == null || networkObject == null)
+            {
+                Destroy(instance);
+                return null;
+            }
+            enemy.ServerPrepare(Enemy.championHealth, spot);
+            enemy.ServerMakeChampion();
+            networkObject.Spawn(true);
+            if (prey == null) return enemy;
+            enemy.ServerHunt(prey);
+            enemy.ServerAlert(prey);
+            return enemy;
+        }
+
         public void ServerKillAll(Vector3 center, float radius)
         {
             if (!Game.isServer) return;
@@ -348,7 +393,7 @@ namespace Ilhado
             if (!night) return;
             roamerTimer -= dt;
             if (roamerTimer > 0f) return;
-            roamerTimer = roamerInterval;
+            roamerTimer = BossDirector.unrest ? roamerInterval * 0.6f : roamerInterval;
             SpawnRoamerGroup(world.map);
         }
 
@@ -418,7 +463,7 @@ namespace Ilhado
                 if (!terrain.TrySpawnPoint(around, roamerMinDistance, roamerMaxDistance, out Vector3 point)) continue;
                 if (!terrain.IsLand(point.x, point.z)) continue;
                 if (Game.pois != null && Game.pois.IsSafeZone(point)) continue;
-                if (NearAnyPlayer(point, keepAway)) continue;
+                if (NearAnyPlayer(point, keepAway) || Game.building != null && Game.building.IsBuiltNear(point, 6f)) continue;
                 spot = point;
                 return true;
             }

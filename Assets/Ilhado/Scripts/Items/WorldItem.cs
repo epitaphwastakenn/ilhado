@@ -147,6 +147,15 @@ namespace Ilhado
             else stack.Value = stack.Value.WithAmount(amount);
         }
 
+        public void ServerFall()
+        {
+            if (!IsServer || !IsSpawned) return;
+            ItemStack value = stack.Value;
+            Vector3 position = transform.position + Vector3.down * 0.55f;
+            ServerDespawn();
+            ServerSpawn(value, position);
+        }
+
         public void ServerDespawn()
         {
             if (IsSpawned && IsServer) NetworkObject.Despawn(true);

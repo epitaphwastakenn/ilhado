@@ -1,3 +1,17 @@
+# 0.6.0
+- Todos precisam estar na 0.6.0 para jogar juntos. Os mundos antigos continuam.
+- Carro, picape, jipe, caminhão e helicóptero, com gasolina e porta-malas.
+- Zona Morta em cada mapa: leve a máscara de gás. Zumbis, mutantes e saque raro.
+- Railgun, Lança-chamas, Minigun, Bazuca, Cajado do Julgamento e canhão orbital.
+- Clima: chuva, tempestade com raios, neve, nevasca, areia, calor e neblina.
+- Bichos e chefes refeitos. Chefe anda pelo mapa, ataca bases e não recupera vida.
+- Altares de desafio: chame três inimigos gigantes por armas raras.
+- Bases mais fortes, metal em três níveis, tochas e lampiões, cavernas para trancar.
+- Luneta de 2x a 8x, recarga animada em todas as armas e mão esquerda ou direita.
+- Sons refeitos, todas as teclas trocáveis e gráficos do Baixo ao Ultra.
+- Melhorias sobem de nível, treze comidas novas e nome livre: o progresso vai junto.
+- Mundos novos: estradas ligando tudo, delegacia grande e cavernas com entrada de pedra.
+
 # 0.5.1
 - Corrigido: casas e lugares sumiam e apareciam conforme a direção do olhar.
 

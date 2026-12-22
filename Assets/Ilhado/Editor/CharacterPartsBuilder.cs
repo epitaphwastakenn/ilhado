@@ -8,6 +8,7 @@ namespace Ilhado.EditorTools
     public static class CharacterPartsBuilder
     {
         const float bodyCrease = 50f;
+        const float skinCrease = 84f;
         const float viewCrease = 55f;
 
         sealed class Piece
@@ -114,7 +115,7 @@ namespace Ilhado.EditorTools
                 }
             }
 
-            Put(CharacterPartGroup.Body, 0, CharacterBody.Build);
+            Put(CharacterPartGroup.Body, 0, CharacterBody.Build, skinCrease);
             Put(CharacterPartGroup.FootRight, 0, s => CharacterBody.BuildFoot(s, false, 1f));
             Put(CharacterPartGroup.FootLeft, 0, s => CharacterBody.BuildFoot(s, false, -1f));
             Put(CharacterPartGroup.SockRight, 0, s => CharacterBody.BuildFoot(s, true, 1f));
@@ -154,7 +155,6 @@ namespace Ilhado.EditorTools
             Put(CharacterPartGroup.ViewCuffLeft, 0, s => CharacterArms.BuildCuff(s, -1f), viewCrease);
             Each(CharacterPartGroup.ViewWristRight, 1, CharacterTraits.CountOf(Trait.WristRight), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(1f)), viewCrease);
             Each(CharacterPartGroup.ViewWristLeft, 1, CharacterTraits.CountOf(Trait.WristLeft), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(-1f)), viewCrease);
-            Each(CharacterPartGroup.ViewRing, 1, CharacterTraits.CountOf(Trait.Ring), CharacterArms.BuildRing, viewCrease);
             return pieces;
         }
     }

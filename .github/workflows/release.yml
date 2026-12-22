@@ -18,6 +18,7 @@ jobs:
         run: |
           version=$(jq -r .version version.json)
           file=$(jq -r .file version.json)
+          if [ ! -f "$file" ]; then cat "$file".parte* > "$file"; fi
           test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(jq -r .sha256 version.json)"
           target=$(cat alvo.txt)
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then

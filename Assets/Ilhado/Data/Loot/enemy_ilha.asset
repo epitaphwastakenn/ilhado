@@ -22,23 +22,35 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 8afa0067d5c8063428909c7a36c0ac88, type: 2}
     min: 4
     max: 12
-    weight: 1.9462223
+    weight: 1.9149263
   - item: {fileID: 11400000, guid: 892d9edebc6da004a8579fafcc78aa06, type: 2}
     min: 5
     max: 12
-    weight: 1.5789473
+    weight: 1.572327
   - item: {fileID: 11400000, guid: af6efee8a7bcc484d8fc4920e5496953, type: 2}
     min: 5
     max: 15
-    weight: 1.4107966
+    weight: 1.3847166
   - item: {fileID: 11400000, guid: 6d141ccfc7e9ad343a62d171ddf11649, type: 2}
     min: 2
     max: 5
-    weight: 0.67524755
+    weight: 0.66220754
   - item: {fileID: 11400000, guid: 245b5e9bbb8b61c40a3acff07b79573f, type: 2}
     min: 1
     max: 2
-    weight: 0.26315787
+    weight: 0.2572899
+  - item: {fileID: 11400000, guid: a4e86a6204b8b0f4c91232ab117f880f, type: 2}
+    min: 8
+    max: 20
+    weight: 0.040022872
+  - item: {fileID: 11400000, guid: a87cd6056df1e3f41aa235a76eccc3a4, type: 2}
+    min: 1
+    max: 1
+    weight: 0.02572899
+  - item: {fileID: 11400000, guid: 11ef004943fe5b744899e23354fc309a, type: 2}
+    min: 1
+    max: 2
+    weight: 0.017152658
   - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
     min: 8
     max: 20
@@ -58,15 +70,35 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 8794a884811f263419ee0716cca928d5, type: 2}
     min: 1
     max: 1
-    weight: 2
+    weight: 0.75
   - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
     min: 1
     max: 1
-    weight: 2
+    weight: 0.75
   - item: {fileID: 11400000, guid: 54ce777796deb4f4da4c8b51457eaf55, type: 2}
     min: 1
     max: 1
-    weight: 2
+    weight: 0.75
+  - item: {fileID: 11400000, guid: fcad2505e073202408e9001ea5cbcf67, type: 2}
+    min: 1
+    max: 1
+    weight: 0.75
+  - item: {fileID: 11400000, guid: 979ced290f0107f4dbad45e5bc93f0ed, type: 2}
+    min: 1
+    max: 1
+    weight: 0.75
+  - item: {fileID: 11400000, guid: dfd7507c601629b45806300f9350bbcf, type: 2}
+    min: 1
+    max: 1
+    weight: 0.75
+  - item: {fileID: 11400000, guid: 1ffbae594c4957d458462f541390ef85, type: 2}
+    min: 1
+    max: 1
+    weight: 0.75
+  - item: {fileID: 11400000, guid: 74ddfc26aecf545488872a6d63e2874d, type: 2}
+    min: 1
+    max: 1
+    weight: 0.75
   - item: {fileID: 11400000, guid: 9abe1d131f00601469ccc9e56c45f046, type: 2}
     min: 1
     max: 1

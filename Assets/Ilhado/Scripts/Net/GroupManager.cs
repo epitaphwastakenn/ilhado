@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class GroupManager : NetworkBehaviour
+    public partial class GroupManager : NetworkBehaviour
     {
         public float inviteLifetime = 180f;
         public float inviteCooldown = 1.5f;
@@ -299,7 +299,7 @@ namespace Ilhado
             for (int i = 0; i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
-                if (player != null && !string.IsNullOrEmpty(player.displayName)) ServerAssign(player);
+                if (player != null && player.isIdentified) ServerAssign(player);
             }
         }
 

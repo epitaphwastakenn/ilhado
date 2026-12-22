@@ -14,6 +14,7 @@ namespace Ilhado
 
         float seed;
         Vector3 flameScale = Vector3.one;
+        LampShade shade;
         bool headless;
 
         void Awake()
@@ -21,6 +22,7 @@ namespace Ilhado
             seed = Random.Range(0f, 100f);
             if (flames != null) flameScale = flames.localScale;
             headless = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
+            shade = LampShade.Of(fireLight, transform);
         }
 
         void Start()
@@ -28,10 +30,9 @@ namespace Ilhado
             if (headless || crackleSource == null) return;
             AudioClip clip = FireAudio.Crackle();
             if (clip == null) return;
-            crackleSource.clip = clip;
-            crackleSource.loop = true;
-            crackleSource.time = Random.Range(0f, Mathf.Max(0f, clip.length - 0.05f));
-            crackleSource.Play();
+            SoundLoop loop = SoundLoop.Attach(crackleSource.transform, SfxId.TorchLight, 16f, 0.42f);
+            loop.clip = clip;
+            loop.Play();
         }
 
         void Update()
@@ -43,9 +44,8 @@ namespace Ilhado
             float flicker = 0.72f + slow * 0.38f + fast * 0.22f;
             if (fireLight != null)
             {
-                fireLight.intensity = baseIntensity * flicker;
-                fireLight.range = baseRange * (0.92f + slow * 0.12f);
-                FxLights.Submit(fireLight.transform.position, baseRange * 0.7f, fireLight.color, fireLight.intensity * 0.7f);
+                shade.Shine(baseIntensity * flicker, baseRange * (0.92f + slow * 0.12f));
+                FxLights.Submit(fireLight.transform.position, baseRange * 0.7f, fireLight.color, shade.strength * 0.7f);
             }
             if (flames != null)
             {

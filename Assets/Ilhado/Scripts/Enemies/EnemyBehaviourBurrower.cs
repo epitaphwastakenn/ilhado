@@ -40,6 +40,13 @@ namespace Ilhado
 
         public bool isBuried => phase.Value == tunnelling || phase.Value == warning;
 
+        public override void Enlarge(float scale)
+        {
+            eruptRadius *= scale * 0.9f;
+            depth *= scale;
+            triggerRange *= scale;
+        }
+
         protected override void Awake()
         {
             base.Awake();

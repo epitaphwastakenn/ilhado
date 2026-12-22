@@ -54,6 +54,18 @@ namespace Ilhado
             if (!renderingEnabled || skin == null) return;
             CharacterLibrary.Load(library);
             if (lookWidth == 0) lookWidth = GetComponentInParent<Enemy>(true) != null ? CharacterTailor.crowdWidth : CharacterTailor.playerWidth;
+            GatherGear();
+            Material source = skin.sharedMaterial != null ? skin.sharedMaterial : heldMaterial;
+            if (source == null) return;
+            lookMaterial = new Material(source) { name = "CharacterLook" };
+            lookMaterial.SetColor(baseColorId, Color.white);
+            skin.sharedMaterial = lookMaterial;
+            skin.enabled = false;
+        }
+
+        void GatherGear()
+        {
+            gearPieces = null;
             for (int i = 0; gear != null && i < gear.Length; i++)
             {
                 CharacterPiece piece = CharacterLibrary.FromMesh(gear[i]);
@@ -61,12 +73,16 @@ namespace Ilhado
                 if (gearPieces == null) gearPieces = new List<CharacterPiece>();
                 gearPieces.Add(piece);
             }
-            Material source = skin.sharedMaterial != null ? skin.sharedMaterial : heldMaterial;
-            if (source == null) return;
-            lookMaterial = new Material(source) { name = "CharacterLook" };
-            lookMaterial.SetColor(baseColorId, Color.white);
-            skin.sharedMaterial = lookMaterial;
-            skin.enabled = false;
+        }
+
+        public void WearGear(Mesh[] pieces, bool coversHair)
+        {
+            const int unseenHat = 9;
+            EnsureInitialized();
+            gear = pieces;
+            GatherGear();
+            groupVariants[(int)CharacterPartGroup.Hat] = coversHair ? unseenHat : -1;
+            RefreshVisibility();
         }
 
         void OnDestroy()
@@ -228,6 +244,11 @@ namespace Ilhado
             if (bone == hips) return hipsRest;
             if (bone == torso) return torsoRest;
             if (bone == head) return headRest;
+            if (!hasJoints) return bone.localPosition;
+            if (bone == joints[0]) return armLeft.localPosition;
+            if (bone == joints[1]) return armRight.localPosition;
+            if (bone == joints[thighJoint]) return legLeft.localPosition;
+            if (bone == joints[thighJoint + 1]) return legRight.localPosition;
             return bone.localPosition;
         }
 
@@ -261,8 +282,8 @@ namespace Ilhado
             Discard(viewMeshRight);
             Discard(viewMeshLeft);
             Discard(viewTexture);
-            viewMeshRight = order.viewRight.ToMesh("CharacterViewRight", viewBounds, null);
-            viewMeshLeft = order.viewLeft.ToMesh("CharacterViewLeft", viewBounds, null);
+            viewMeshRight = mirrored ? order.viewLeft.Flipped().ToMesh("CharacterViewRight", viewBounds, null) : order.viewRight.ToMesh("CharacterViewRight", viewBounds, null);
+            viewMeshLeft = mirrored ? order.viewRight.Flipped().ToMesh("CharacterViewLeft", viewBounds, null) : order.viewLeft.ToMesh("CharacterViewLeft", viewBounds, null);
             viewTexture = order.viewPaint;
             order.viewPaint = null;
             if (viewMaterial == null) viewMaterial = new Material(lookMaterial) { name = "CharacterView" };

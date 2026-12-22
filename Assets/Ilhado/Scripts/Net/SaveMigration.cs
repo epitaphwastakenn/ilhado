@@ -6,8 +6,9 @@ namespace Ilhado
 {
     public static class SaveMigration
     {
-        public const int currentFormat = 5;
-        public const int currentGeneration = 1;
+        public const int currentFormat = 6;
+        public const int currentGeneration = 2;
+        public const int adaptedGeneration = 1;
         public const string copiesFolder = "Copias";
 
         const int firstFormat = 3;

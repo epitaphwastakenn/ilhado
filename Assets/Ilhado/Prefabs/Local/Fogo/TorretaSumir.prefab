@@ -306,7 +306,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 72
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -2723,7 +2723,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 32
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2

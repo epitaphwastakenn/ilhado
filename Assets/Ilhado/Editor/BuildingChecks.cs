@@ -25,6 +25,7 @@ namespace Ilhado.EditorTools
         static readonly List<Placed> placed = new List<Placed>();
         static readonly string[] tierKeys = { "madeira", "pedra", "metal" };
         static int cursor;
+        static int shownLevel;
 
         public static void Rebuild()
         {
@@ -63,16 +64,19 @@ namespace Ilhado.EditorTools
                 if (piece.prefab == null) continue;
                 placed.Clear();
                 Add(piece.id, Vector3.zero, 0f);
-                total += Measure("peça " + piece.id);
+                int levels = StructurePiece.HasLevels(piece.kind, piece.tier) ? StructurePiece.maxLevel + 1 : 1;
+                for (shownLevel = 0; shownLevel < levels; shownLevel++) total += Measure("peça " + piece.id + (levels > 1 ? " nível " + (shownLevel + 1) : string.Empty));
             }
+            shownLevel = 0;
             total += Neighbours();
             for (int mix = 0; mix < 5; mix++)
             {
                 placed.Clear();
                 cursor = 0;
                 House(mix);
-                total += Measure(mix < 3 ? "casa de 3 andares " + tierKeys[mix] : "casa de 3 andares mista " + (mix - 2));
+                for (shownLevel = 0; shownLevel <= (mix < 2 ? 0 : StructurePiece.maxLevel); shownLevel++) total += Measure((mix < 3 ? "casa de 3 andares " + tierKeys[mix] : "casa de 3 andares mista " + (mix - 2)) + " nível " + (shownLevel + 1));
             }
+            shownLevel = 0;
             if (total > 0) throw new InvalidOperationException("Faces coplanares sobrepostas nas construções: " + total);
             foreach (string id in new[] { Door.padlockId, Door.keypadId, "porta_madeira", "porta_pedra", "porta_metal" })
             {
@@ -183,6 +187,18 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static bool IsShown(Placed entry, Transform part)
+        {
+            for (Transform step = part; step != null && step != entry.piece.transform; step = step.parent)
+            {
+                int post = Array.IndexOf(entry.piece.posts, step.gameObject);
+                if (post >= 0 && !entry.posts[post]) return false;
+                int leveled = Array.IndexOf(entry.piece.levelParts, step.gameObject);
+                if (leveled >= 0 && entry.piece.partLevels[leveled] != shownLevel) return false;
+            }
+            return true;
+        }
+
         static int Measure(string label)
         {
             ElectPosts();
@@ -192,8 +208,7 @@ namespace Ilhado.EditorTools
                 Transform root = entry.piece.transform;
                 foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    int post = Array.IndexOf(entry.piece.posts, filter.gameObject);
-                    if (post >= 0 && !entry.posts[post]) continue;
+                    if (!IsShown(entry, filter.transform)) continue;
                     if (entry.piece.TryGetComponent(out Door door) && filter.transform.IsChildOf(door.keypadModels[0].transform)) continue;
                     overlap.Add(filter.sharedMesh, entry.matrix * root.worldToLocalMatrix * filter.transform.localToWorldMatrix, entry.piece.name + "/" + filter.name);
                 }

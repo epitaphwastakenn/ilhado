@@ -151,7 +151,8 @@ namespace Ilhado.EditorTools
             rig.worldCamera = worldCamera;
             rig.viewModelCamera = viewModelCamera;
             rig.flashlight = flashlight;
-            rig.viewModelRoot = AttachViewModelRig(worldObject.transform);
+            rig.viewModelMirror = BuildKit.NewObject("ViewModelMirror", worldObject.transform, Layers.viewModel).transform;
+            rig.viewModelRoot = AttachViewModelRig(rig.viewModelMirror);
         }
 
         static Transform AttachViewModelRig(Transform parent)

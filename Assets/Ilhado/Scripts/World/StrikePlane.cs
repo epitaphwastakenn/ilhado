@@ -9,6 +9,8 @@ namespace Ilhado
         public TrailRenderer[] trails = new TrailRenderer[0];
         public float spinSpeed = 1900f;
 
+        SoundMuffle muffle;
+
         public void OnSpawned() { }
 
         public void OnDespawned()
@@ -42,7 +44,9 @@ namespace Ilhado
         {
             transform.SetPositionAndRotation(position, rotation);
             for (int i = 0; i < propellers.Length; i++) propellers[i].localRotation = Quaternion.Euler(0f, 0f, (age * spinSpeed + i * 47f) % 360f);
-            if (engine != null) engine.volume = Mathf.Clamp01(age / 1.2f) * Mathf.Clamp01((end - age) / 1.5f);
+            if (engine == null) return;
+            if (muffle == null) engine.TryGetComponent(out muffle);
+            engine.volume = Mathf.Clamp01(age / 1.2f) * Mathf.Clamp01((end - age) / 1.5f) * (muffle != null ? muffle.gain : 1f);
         }
     }
 }

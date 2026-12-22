@@ -31,7 +31,9 @@ namespace Ilhado
         readonly Dictionary<string, string> errorTraces = new Dictionary<string, string>();
         readonly HashSet<string> done = new HashSet<string>();
         static readonly Dictionary<string, System.Action<AutoPilot, PlayerAgent, float>> modes = new Dictionary<string, System.Action<AutoPilot, PlayerAgent, float>>();
+        static readonly HashSet<string> guestModes = new HashSet<string>();
         System.Action<AutoPilot, PlayerAgent, float> customMode;
+        bool guestRuns;
         readonly List<string> notes = new List<string>();
         readonly List<ItemLocation> locations = new List<ItemLocation>();
         Role role;
@@ -99,6 +101,7 @@ namespace Ilhado
             port = (ushort)Mathf.Clamp(Number(args, "-port", GameSettings.defaultPort), 1024, 65535);
             mapIndex = Number(args, "-map", 0);
             seed = Number(args, "-seed", 42);
+            worldGeneration = Number(args, "-generation", 0);
             duration = Number(args, "-duration", role == Role.Host ? 95 : 75);
             muted = System.Array.IndexOf(args, "-sound") < 0;
             meleeTest = System.Array.IndexOf(args, "-meleeTest") >= 0;
@@ -108,6 +111,7 @@ namespace Ilhado
             {
                 if (System.Array.IndexOf(args, "-" + pair.Key) < 0) continue;
                 customMode = pair.Value;
+                guestRuns = guestModes.Contains(pair.Key);
                 Note("modo de teste: " + pair.Key);
                 break;
             }
@@ -208,6 +212,7 @@ namespace Ilhado
                     config.worldName = "autopilot-" + mapIndex + "-" + port;
                     config.mapIndex = mapIndex;
                     config.seed = seed;
+                    config.worldGeneration = worldGeneration;
                     config.pvp = true;
                     session.port = port;
                     string savedWorld = Arg(System.Environment.GetCommandLineArgs(), "-loadWorld", null);
@@ -343,6 +348,12 @@ namespace Ilhado
                         if (confirmedDamage <= 0 || bladeContacts != 1) Debug.LogError("Confirmação de golpe remoto incorreta");
                     }
                 }
+                if (t > duration && Once("leave")) session.Leave();
+                return;
+            }
+            if (guestRuns)
+            {
+                customMode(this, player, t);
                 if (t > duration && Once("leave")) session.Leave();
                 return;
             }
@@ -736,8 +747,11 @@ namespace Ilhado
             modes[flag] = run;
         }
 
+        public static void ShareMode(string flag) => guestModes.Add(flag);
+
         public int mapNumber => mapIndex;
         public int worldSeed => seed;
+        public int worldGeneration { get; private set; }
         public string shotFolder => folder;
 
         public void Leave()

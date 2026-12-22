@@ -63,7 +63,7 @@ namespace Ilhado.EditorTools
                 cooldown = cooldown,
                 muzzleOffset = pistol ? new Vector3(0.2f, 1.36f, 0.6f) : new Vector3(0.18f, 1.4f, 0.85f),
                 ammoDrop = ammo,
-                gunDropChance = 0.35f
+                gunDropChance = 0.5f
             };
         }
     }

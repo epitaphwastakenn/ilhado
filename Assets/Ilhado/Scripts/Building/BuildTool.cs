@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class BuildTool : NetworkBehaviour
+    public partial class BuildTool : NetworkBehaviour
     {
         enum BuildMode
         {
@@ -24,6 +24,7 @@ namespace Ilhado
 
         readonly Dictionary<int, BuildGhost> ghosts = new Dictionary<int, BuildGhost>();
         readonly StringBuilder hintBuilder = new StringBuilder(256);
+        readonly List<string> keyHints = new List<string>();
 
         PlayerAgent player;
         BuildMode mode;
@@ -63,6 +64,7 @@ namespace Ilhado
         public int selectedIndex => mode != BuildMode.None ? selectedIndexValue : -1;
         public BuildPiece selected => mode != BuildMode.None ? PieceAt(selectedIndexValue) : null;
         public string hint => hintText;
+        public IReadOnlyList<string> hintKeys => keyHints;
         public bool lastValid { get; private set; }
         public string lastReason { get; private set; }
         public bool hasPreview => hasPose && mode != BuildMode.None;
@@ -91,9 +93,10 @@ namespace Ilhado
             if (!IsSpawned || !IsOwner) return;
             if (player == null) player = GetComponent<PlayerAgent>();
             if (player == null) return;
-            if (!player.isAlive)
+            if (!player.isAlive || player.seat != null && player.seat.isLinked)
             {
                 if (mode != BuildMode.None) Cancel();
+                UpdateHammer(true);
                 return;
             }
             bool blocked = UiFocus.gameplayBlocked;
@@ -115,6 +118,7 @@ namespace Ilhado
                     BeginPieces(true);
                 }
             }
+            UpdateHammer(blocked || mode != BuildMode.None);
             if (mode == BuildMode.None) return;
             if (!StillActive(blocked)) return;
             if (!blocked) HandleRotation();
@@ -285,7 +289,7 @@ namespace Ilhado
                 Sfx.Play(SfxId.UiMove, 0.6f, 1.2f);
             }
             BuildPiece piece = PieceAt(selectedIndexValue);
-            if (piece == null || (piece.kind != PieceKind.Foundation && piece.kind != PieceKind.Placeable)) return;
+            if (piece == null || piece.mount == MountKind.Wall || (piece.kind != PieceKind.Foundation && piece.kind != PieceKind.Placeable)) return;
             float scroll = GameInput.scroll;
             if (Mathf.Abs(scroll) > 0.01f) fineYaw = Mathf.Repeat(fineYaw + Mathf.Sign(scroll) * fineRotationStep, 360f);
         }
@@ -322,7 +326,7 @@ namespace Ilhado
                 HideGhost();
                 hasPose = false;
                 lastValid = false;
-                lastReason = NoTargetText(piece.kind);
+                lastReason = piece.mount != MountKind.Floor ? BuildText.MountHint(piece.mount) : NoTargetText(piece.kind);
                 UpdateHint(piece, false, lastReason);
                 ConsumeClick(false);
                 return;
@@ -563,6 +567,7 @@ namespace Ilhado
             const string separator = "   ·   ";
             StringBuilder text = hintBuilder;
             text.Length = 0;
+            keyHints.Clear();
             if (piece == null)
             {
                 text.Append(string.IsNullOrEmpty(reason) ? "Escolha uma peça" : reason);
@@ -570,21 +575,20 @@ namespace Ilhado
             }
             text.Append("<b>").Append(piece.displayName).Append("</b>");
             if (mode != BuildMode.Item) AppendCost(text, piece, separator);
-            text.Append(separator);
-            if (!valid && !string.IsNullOrEmpty(reason))
-            {
-                text.Append(Colored(reason, UiTheme.bad));
-            }
-            else
-            {
-                bool flips = BuildText.IsWallLike(piece.kind) || piece.kind == PieceKind.Door;
-                bool fine = piece.kind == PieceKind.Foundation || piece.kind == PieceKind.Placeable;
-                text.Append(GameInput.FireLabel()).Append(mode == BuildMode.Item ? " para colocar" : " para construir");
-                if (piece.kind != PieceKind.Lock) text.Append(separator).Append(GameInput.KeyLabel(GameButton.Rotate)).Append(flips ? " para inverter lado" : fine ? " / roda para girar" : " para girar");
-                if (mode == BuildMode.Pieces) text.Append(separator).Append(GameInput.AimLabel()).Append(" para peças");
-            }
-            if (demolishTarget != null && mode == BuildMode.Pieces) text.Append(separator).Append(Colored(GameInput.KeyLabel(GameButton.Drop) + (demolishTarget.kind == PieceKind.Placeable ? " para recolher" : " para demolir"), UiTheme.accent));
+            if (!valid && !string.IsNullOrEmpty(reason)) text.Append(separator).Append(Colored(reason, UiTheme.bad));
+            AddKeyHint(GameInput.FireLabel(), mode == BuildMode.Item ? "coloca" : "constrói");
+            bool flips = BuildText.IsWallLike(piece.kind) || piece.kind == PieceKind.Door;
+            if (piece.kind != PieceKind.Lock && piece.mount != MountKind.Wall) AddKeyHint(GameInput.KeyLabel(GameButton.Rotate), flips ? "inverte" : "gira");
+            if (mode != BuildMode.Pieces) return text.ToString();
+            AddKeyHint(GameInput.AimLabel(), "peças");
+            if (demolishTarget != null) AddKeyHint(GameInput.KeyLabel(GameButton.Drop), demolishTarget.kind == PieceKind.Placeable ? "recolhe" : "demole");
             return text.ToString();
+        }
+
+        void AddKeyHint(string key, string action)
+        {
+            keyHints.Add(key);
+            keyHints.Add(action);
         }
 
         void AppendCost(StringBuilder text, BuildPiece piece, string separator)

@@ -1,22 +1,33 @@
 # Como jogar
 
-## Jogando com os amigos (Radmin VPN)
+[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Bases](#bases) · [Veículos](#veículos) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Comandos](#comandos-de-quem-hospeda)
 
-1. Todo mundo instala o **Radmin VPN** e entra na mesma rede do Radmin.
-2. Quem hospeda: **Hospedar** → escolha o mapa (Ilha, Tundra ou Deserto), o nome do mundo e a semente → **Criar e hospedar**. O jogo mostra o seu IP do Radmin (começa com `26.`).
-3. Os amigos: o mundo aparece sozinho no menu principal e em **Entrar → Servidores na rede** (Radmin VPN ou mesma rede local). É só clicar em **Entrar**. Se não aparecer, digitem o IP do Radmin de quem hospeda, porta **7777** → **Conectar**.
+## Jogando com os amigos
+
+1. Pela internet, todo mundo instala a mesma VPN de jogos e entra na mesma rede dela. Na mesma casa não precisa de nada.
+2. Quem hospeda: **Hospedar** → escolha o mapa (Ilha, Tundra ou Deserto), o nome do mundo e a semente → **Criar e hospedar**.
+3. Os amigos: o mundo aparece sozinho no menu principal e em **Entrar**. É só clicar. Se não aparecer, digitem o IP de quem hospeda (ele copia o dele em **Esc → Copiar IP**) e cliquem em **Conectar**.
 4. Na primeira vez, o Windows pode perguntar se o Ilhado pode usar a rede: permita (redes privadas e públicas), senão os amigos não conseguem entrar.
+5. Todos precisam estar na mesma versão. O jogo se atualiza sozinho ao abrir.
 
-O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 5 minutos e ao sair). Para continuar outro dia, **Hospedar** → escolha o mundo salvo → **Continuar**. Cada jogador é reconhecido pelo nome, então use sempre o mesmo nome.
+O mundo fica salvo no computador de quem hospeda, a cada 5 minutos e ao sair. Para continuar outro dia: **Hospedar** → escolha o mundo salvo → **Continuar**.
+
+### Seu progresso
+
+- O progresso é do seu computador, não do nome. Troque de nome quando quiser em **Personagem**: mochila, base, cama, trancas e grupo vão junto.
+- Quem entra com o nome de outra pessoa começa do zero.
+- Em mundos de antes da 0.6.0, o primeiro que entrar com um nome fica com o progresso dele. Se alguém já tinha trocado de nome, quem hospeda resolve no chat: `/perfis` mostra os progressos salvos e `/devolver nome salvo jogador` entrega o certo.
+- Vai trocar de computador? Leve a pasta `Perfil`, que fica em `%USERPROFILE%\AppData\LocalLow\Ilhado\Ilhado`. Não mande ela para ninguém: é a chave do seu progresso.
 
 ### Grupo
 
-- Para todo mundo jogar junto, ligue **Co-op (grupo único)** ao hospedar: quem entra já cai no mesmo grupo. O host também liga e desliga dentro do jogo, na tela do grupo ou com `/coop`.
-- Sem co-op, olhe para um amigo e aperte **P** para convidar, ou abra o grupo (**P**, ou a aba Grupo do inventário, ou o botão na pausa). Quem recebe aceita com **Y** ou recusa com **N**.
-- Aliados não se ferem (nem com granada ou molotov), abrem as portas, caixas e camas uns dos outros, constroem no mesmo território e aparecem no minimapa, na bússola e no mapa. O líder pode dar nome ao grupo e remover alguém.
-- O minimapa gira com você, fica com o norte fixo ou desliga em **Configurações → Minimapa**.
+- Para todo mundo jogar junto, ligue **Co-op** ao hospedar: quem entra já cai no mesmo grupo. O host também liga e desliga dentro do jogo, na tela do grupo ou com `/coop`.
+- Sem co-op, olhe para um amigo e aperte **P** para convidar, ou abra o grupo (**P**, a aba Grupo do inventário ou o botão na pausa). Quem recebe aceita com **Y** ou recusa com **N**.
+- Aliados não se ferem (nem com granada ou molotov), abrem as portas e caixas uns dos outros, constroem no mesmo território e aparecem no minimapa, na bússola e no mapa. O líder pode dar nome ao grupo e remover alguém.
 
 ## Controles
+
+Todas as teclas podem ser trocadas em **Configurações → Teclado e mouse** ou **Controle**. Clique na tecla e aperte a nova: Esc cancela e Delete deixa sem tecla. Se ela já for de outra ação, o jogo pergunta antes de trocar.
 
 | Ação | Teclado e mouse | Controle |
 | --- | --- | --- |
@@ -27,6 +38,7 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 | Deitar / levantar | Z | Direcional ← |
 | Inclinar para os lados (em 3ª pessoa troca o ombro) | Segure Q / E | |
 | Atirar / mirar | Botão esquerdo / direito | RT / LT |
+| Zoom da luneta, de 2x a 8x (mirando) | Rodinha | LB / RB |
 | Recarregar | R | X |
 | Interagir (abrir, pegar, comer, negociar) | F | Y |
 | Inventário | Tab ou I | Select |
@@ -34,8 +46,9 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 | Atalhos (1 primária, 2 secundária, 3–9 itens) | 1–9 / rodinha | |
 | Primeira / terceira pessoa | V | R3 |
 | Construir | B | Direcional ↓ |
-| Girar peça (com o modo construção aberto) | Q / rodinha | RB |
-| Largar item na mão | G | |
+| Girar peça (construindo) | Q / rodinha | RB |
+| Subir o nível do metal (martelo na mão) | Segure o botão direito na peça | LT |
+| Largar o item da mão / demolir peça ou recolher móvel (construindo) | G | |
 | Lanterna | L | |
 | Grupo / convidar quem está na mira | P | |
 | Aceitar / recusar convite de grupo | Y / N | Direcional → / LB |
@@ -43,9 +56,28 @@ O mundo fica salvo no computador de quem hospeda (salvamento automático a cada 
 | Menu | Esc | Start |
 | Intensidade dos pixels | F2 | |
 
+É canhoto? Em **Configurações → Jogo → Mão dominante**, armas, ferramentas e tudo que você segura passam para a mão esquerda.
+
+### Nos veículos
+
+| Ação | Teclado e mouse | Controle |
+| --- | --- | --- |
+| Entrar, sair, desvirar | F | Y |
+| Dirigir | WASD | Analógico esquerdo |
+| Freio de mão | Espaço | A |
+| Buzina | Botão esquerdo | RT |
+| Faróis | L | |
+| Câmera de fora / de dentro | V | R3 |
+| **Helicóptero:** subir / descer | Segure Espaço / C | A / B |
+| **Helicóptero:** voar / virar | WASD / mouse | Analógicos |
+| **Helicóptero:** acelerar | Shift | L3 |
+| **Helicóptero:** olhar em volta | Segure o botão direito | LT |
+
+### No inventário
+
 O inventário ocupa a tela toda e tem as abas **Inventário**, **Fabricação**, **Grupo** e **Mapa**: personagem, armas e melhorias à esquerda, bolsos no meio e **Por perto** à direita, com o que está no chão até uns 3 m e a caixa aberta em cima.
 
-| No inventário | Como |
+| O que fazer | Como |
 | --- | --- |
 | Mover, equipar, pegar do chão, largar | Arraste. Soltar em **Por perto** ou fora dos painéis larga no chão |
 | Girar enquanto arrasta | R |
@@ -53,32 +85,121 @@ O inventário ocupa a tela toda e tem as abas **Inventário**, **Fabricação**,
 | Dividir a pilha | **Alt+arrastar** leva metade |
 | Pegar, guardar na caixa aberta ou equipar | **Shift+clique** |
 | Usar, equipar ou pegar | Duplo clique |
+| Juntar melhorias | Arraste uma sobre outra igual, do mesmo nível |
 | Outras opções | Botão direito |
 | Pôr na tecla | Mouse em cima do item (ou menu aberto) e o número: **1** arma primária, **2** secundária, **3 a 9** o resto |
 
-Roupa com itens dentro pode ser trocada ou tirada direto: os itens se reorganizam na peça nova e nos bolsos livres, e só o que não couber cai no chão. Se sobrar espaço, a peça antiga vai para dentro da nova.
+Roupa com itens dentro pode ser trocada ou tirada direto: os itens se reorganizam na peça nova e nos bolsos livres, e só o que não couber cai no chão.
 
-Fabricação: bandagem, pano, corda, taco, fogueira e a própria **Bancada de Trabalho** são feitos em qualquer lugar. Perto da **Bancada de Trabalho** (até 4 m): baús, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra e as outras estações. **Bancada de Armas**: munição e explosivos. **Bigorna**: ferramentas e armas brancas. **Fogueira**: comida.
+## Fabricação
 
-Tela de fabricação (aba **Fabricação** do inventário, ou **F** numa estação): cada linha mostra os materiais, a estação e o resultado; o que dá para fazer vem primeiro. Dá para filtrar por categoria, estação, "só o que posso fazer" e "só estações por perto", ou buscar pelo nome do item ou do material. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade (1, 5, máx.), **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
+Fica na aba **Fabricação** do inventário, ou aperte **F** numa estação. A estação precisa estar a até 4 m.
 
-## Como funciona
+| Onde | O que faz |
+| --- | --- |
+| Em qualquer lugar | Bandagem, pano, corda, taco, fogueira, tochas e a própria Bancada de Trabalho |
+| **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo e as outras estações |
+| **Bancada de Armas** | Munição, granada e C4 |
+| **Bigorna** | Martelo, machado, picareta, facas, cofres e braseiro |
+| **Fogueira** | Carne, peixe e milho assados, espeto de cogumelo e ensopado |
 
-- **Inventário em grade**: grade de mãos (5x3) + grades extras de cada roupa (camisa, calça, colete, mochila). Roupas também dão armadura.
-- **Armas**: 22 armas de fogo e o Megabuster, um canhão de braço vendido pelos comerciantes, com recuo aprendível, mira, munição por tipo; facas, machados, picaretas, martelo, granadas, C4 e coquetel molotov.
-- **Melhorias (mods)**: até 3 equipadas: balas magnéticas que fazem curva, balas bumerangue, bala-semente que planta arbusto, recuo-foguete pra voar, bala elétrica que pula entre alvos, bala incendiária, e mais 20. Caem quando você morre.
-- **Construção**: fundações, paredes, portas (as de pedra e metal só você e seu grupo abrem; cadeado ou teclado com código trancam qualquer uma, até de madeira), janelas, pisos, escadas em madeira/pedra/metal; caixas, armários (mais espaço, menos vida) e cofres (menos espaço, muita vida), cama (ponto de renascer), bandeira de território e fogueira. Paredes encaixam em cima de outras paredes, e destruir a fundação não derruba o resto. Na mão, só machado em madeira (2 por golpe) e picareta em pedra (1 por golpe); metal só cede com explosivos ou chefes. Tiros mal arranham madeira e pedra: para raidar use C4 e granadas.
-- **Inimigos** vivem em acampamentos nos mapas e voltam com o tempo; de noite grupos saem caçando, e a cada noite tipos novos entram na ronda. Fique de olho no escudo do caranguejo (flanqueie), na poça do sapo, no boneco de neve que só anda quando ninguém olha e no feneco que rouba moedas. Eles soltam **moedas**, que compram coisas no **comerciante** (zona segura, sem PvP).
-- **Chefes**: a cada 5 dias um chefe gigante, sorteado, aparece na Arena às 18:00; às 17:00 ele manda um recado. Quem pegar o baú dele leva uma **relíquia**, uma super melhoria. A cada 2 minutos, a posição de quem carrega a relíquia aparece no mapa e na bússola de todos por 5 segundos.
-- **Policiais** patrulham as cidades e protegem todo mundo: só atacam quem ataca um deles ou outra pessoa na frente deles.
-- **Fogo** se espalha pela mata, queima o chão e as construções de madeira, e se apaga sozinho. Água ou rolar deitado apaga quem estiver pegando fogo.
-- **Rádio de Ataque Aéreo**: comprado no comerciante, chama três aviões que bombardeiam o ponto marcado.
-- **Sobrevivência**: vida, comida, água e estamina. Com comida e água altas a vida regenera. Na Tundra, sem roupa quente você congela.
-- **Morte**: tudo vai para uma mochila no chão. Renasça na sua cama ou numa praia aleatória.
+Cada linha mostra os materiais, a estação e o resultado, e o que dá para fazer vem primeiro. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade, **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
 
-## Chefes e relíquias
+## Sobrevivência
 
-Ficam mais fortes a cada ciclo e com mais jogadores no servidor. Todo ataque é avisado com uma marca no chão; ondas de choque dá pra pular.
+- **Vida, comida, água e estamina.** Com comida e água altas, a vida volta aos poucos.
+- **Curativos:** a bandagem cura metade da vida. O kit médico cura tudo e conserta perna quebrada. Dá para usar os dois correndo.
+- **Coleta:** o número que sobe no golpe é o quanto você ganhou, e a soma aparece ao lado dos atalhos.
+- **Morte:** tudo vai para uma mochila no chão. Você renasce na sua cama ou numa praia qualquer.
+- **Inventário em grade:** você começa só com as mãos (5x3). Camisa, calça, colete e mochila trazem mais espaço, e algumas peças dão armadura.
+- **Moedas** caem dos inimigos e compram coisas no **comerciante**. Perto dele ninguém ataca ninguém.
+- **Barulho:** inimigos te ouvem a uns 5 m deitado, 10 agachado, 15 andando e 30 correndo.
+
+## Armas e melhorias
+
+São 28 armas: civis, de caça, policiais, militares, o Megabuster (canhão de braço do comerciante) e cinco pesadas.
+
+| Arma pesada | Como usa |
+| --- | --- |
+| **Railgun** | Segure para carregar e solte para atirar. Atravessa todo mundo que estiver em linha |
+| **Lança-chamas** | Curto alcance, e bota fogo na mata também |
+| **Minigun** | Gira um instante antes de atirar. Mirar deixa os canos girando |
+| **Bazuca Quádrupla** | Quatro foguetes, um por clique |
+| **Cajado do Julgamento** | Raio contínuo com 2000 cargas, 10 por segundo. Não recarrega e ignora as melhorias. Só sai do baú de chefe, com 10% de chance |
+
+As quatro primeiras aparecem na Zona Morta, no comerciante e, bem raramente, em saque militar.
+
+- **Lunetas:** quem está sendo mirado vê um brilho na sua lente. Neblina e mato na frente disfarçam.
+- **Melhorias:** até 3 equipadas. São 26, entre elas balas que fazem curva, que voltam, que plantam arbusto, que dão choque ou que incendeiam. Caem quando você morre.
+- **Nível das melhorias:** duas iguais viram uma mais forte, até o nível 5. Duas de +15% de dano viram uma de +20%.
+- **Ataque do céu**, no comerciante: o **Rádio de Ataque Aéreo** (3500 moedas) chama três aviões, e o **Canhão Orbital** (9000) chama um laser do espaço. Mire no chão, clique e saia de perto.
+
+## Bases
+
+Fundações, paredes, portas, janelas, pisos e escadas de madeira, pedra e metal. Paredes encaixam em cima de paredes, e destruir a fundação não derruba o resto. Dá para construir dentro de cavernas, trancar a entrada delas e deixar árvores dentro da base.
+
+| Material | Vida | C4 para derrubar |
+| --- | ---: | ---: |
+| Madeira | 550 | 1 |
+| Pedra | 1600 | 3 |
+| Metal nível 1 | 3500 | 6 |
+| Metal nível 2 | 5250 | 9 |
+| Metal nível 3 | 7000 | 11 ou 12 |
+
+- **Martelo na mão:** o botão esquerdo conserta, gastando material. Segurar o botão direito sobe o nível do metal: somando tudo, uma parede no nível 3 custa 200 de metal e uma porta, 150.
+- **Sem explosivo:** só machado fere madeira e só picareta fere pedra, bem devagar. Metal só cede com explosivo ou chefe.
+- **Ataque aéreo** derruba uma base de pedra e deixa o metal nível 1 por um fio. **Canhão orbital** derruba tudo num círculo de 10 m de raio, até metal nível 3. Nenhum dos dois atravessa a rocha de uma caverna.
+- **Baús, cofres e camas** só quebram depois da parede que está na frente. Se o chão embaixo de um baú cair, ele e o que tinha dentro vão para uma mochila no chão.
+- **Trancas:** cadeado ou teclado com senha, em qualquer porta. Sem tranca, portas de pedra e metal só abrem para você e seu grupo.
+- **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno aparece no chão e o círculo no mapa.
+- **Invadindo:** com PvP ligado, um batente vazio na base dos outros aceita a sua porta. Cama com dono não pode ser tomada.
+- **Onde guardar:** armário tem mais espaço e menos vida, cofre tem menos espaço e muita vida.
+
+### Luzes
+
+Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
+
+| Luz | Materiais | Onde prende |
+| --- | --- | --- |
+| Tocha de Parede (faz 2) | 6 madeira | Parede, rocha ou tronco |
+| Tocha de Chão | 8 madeira | Chão |
+| Lampião de Mesa | 4 metal, 1 pano | Chão, caixas e bancadas |
+| Lampião de Teto | 6 metal, 1 pano | Teto |
+| Poste de Madeira | 18 madeira, 4 metal, 1 pano | Chão |
+| Braseiro | 14 metal, 6 madeira | Chão |
+
+## Veículos
+
+| Veículo | Lugares | Porta-malas | Onde procurar |
+| --- | --- | --- | --- |
+| Carro | 4 | 6x4 | Ruas, garagens, estacionamentos e postos |
+| Picape | 2 + 2 na caçamba | 8x6 | Os mesmos lugares |
+| Jipe | 4 | 6x4 | Os mesmos lugares, mais comum no Deserto |
+| Caminhão Militar | 2 + 4 na caçamba | 10x8 | Bases militares |
+| Helicóptero | 4 | 6x6 | Heliponto de uma base militar, um por mapa |
+
+- **Gasolina:** um tanque dura uns 12 minutos de estrada, ou 8 de voo. Pare perto da bomba de um posto e aperte **F** nela, ou segure um **Galão de Gasolina** (20 L) e aperte **F** no veículo.
+- **Conserto:** segure um **Kit de Reparo** e aperte **F** no veículo. Cada um devolve 30%.
+- **Muito batido**, ele solta fumaça e depois pega fogo. Saia: em uns 14 segundos explode, e a carga cai no chão.
+- **Quem vai de carona** pode atirar, jogar granada, comer e se curar.
+- **Helicóptero:** sem tocar em nada, ele fica parado no ar. O anel no chão avisa se dá para pousar: verde pode, amarelo é ladeira, vermelho não tem espaço ou é água. Sem piloto ele procura uma clareira e pousa, e sem gasolina plana até o chão. Para pular em voo, aperte **F** duas vezes.
+- **Viaturas** ficam na garagem da delegacia grande, em mundos novos.
+
+## Zona Morta
+
+Cada mapa tem uma: um **avião caído** na Ilha, uma **usina destruída** na Tundra e um **laboratório** aberto por uma cratera no Deserto. De longe dá para ver a coluna de luz do núcleo, principalmente à noite.
+
+- **Máscara de gás:** sem ela, a radiação começa a ferir em uns 6 segundos e mata em uns 20. O comerciante vende por 450 moedas. Vista antes de entrar.
+- **Zumbis:** alguns se fingem de mortos, outros sofrem mutação no meio da briga. O Inchado cospe ácido e explode, e o Estripador dá bote.
+- **Colosso Mutante:** guarda o núcleo. Faça ele bater numa parede para expor o coração.
+- **Saque:** o cofre do núcleo é o melhor lugar do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca.
+- Não dá para construir lá dentro.
+
+## Chefes e altares
+
+A cada 5 dias, um chefe sorteado aparece na Arena às 18:00. Às 17:00 ele manda um recado. Ele não recupera vida e não espera por ninguém: sem alvo, sai andando pelo mapa atrás de jogadores e bases. O mapa e a bússola mostram onde ele está.
+
+Os chefes ficam mais fortes a cada ciclo e com mais jogadores. Todo ataque é avisado com uma marca no chão, e ondas de choque dá para pular. Quem abrir o baú leva uma **relíquia**:
 
 | Mapa | Chefe | Relíquia |
 | --- | --- | --- |
@@ -93,7 +214,45 @@ Ficam mais fortes a cada ciclo e com mais jogadores no servidor. Todo ataque é 
 | Deserto | Mecha Bandido | Motor do Mecha: tudo vira automático, pente dobrado, bala explosiva |
 | Deserto | Faraó Lich | Olho do Faraó: vê inimigos através das paredes, rouba vida, plana |
 
-## Teclas de debug (só funcionam para quem hospeda)
+### Altares de desafio
 
-F1 ajuda · F3 modo deus · F4 arma aleatória · F5 materiais · F6 dia/noite · F7 chefe · F8 +moedas · F9 curar e alimentar · F10 matar inimigos próximos · F11 mod aleatório · F12 C4.
-No chat, o host tem `/pvp`, `/dia`, `/noite`, `/salvar` e `/expulsar nome`.
+São 5 por mapa, com um feixe roxo no céu e o vulto de quem vai aparecer. Segure **F** para chamar três gigantes daquele inimigo, com o dobro de vida, de dano e de tamanho. Eles largam armas raras, como a sniper .50 e a metralhadora, com mais chance do que em caixa comum.
+
+Depois de vencido, o altar apaga por 2 dias. Se todo mundo fugir, os gigantes somem. E 1% das vezes quem responde são três chefes.
+
+## Cidades, inimigos e fogo
+
+- **Policiais** patrulham as cidades e protegem todo mundo: só atacam quem ataca um deles ou outra pessoa na frente deles. As armas da polícia ficam na delegacia.
+- **Estradas** ligam cidades, vilas e quartéis nos mundos criados na 0.6.0. Nos mundos antigos o terreno continua igual, para não mexer nas bases.
+- **Inimigos** vivem em acampamentos e voltam com o tempo. De noite saem caçando em grupo, e a cada noite tipos novos entram na ronda. Fique de olho no escudo do caranguejo (flanqueie), na poça do sapo, no boneco de neve que só anda quando ninguém olha e no feneco que rouba moedas.
+- **Fogo** se espalha pela mata, queima o chão e as construções de madeira, e se apaga sozinho. Água ou rolar deitado apaga quem estiver pegando fogo.
+- **Som** abafa em paredes e sai pela boca das cavernas. Dá para saber de onde vem um passo.
+
+## Clima
+
+De tempos em tempos o tempo vira. Um aviso aparece uns 15 segundos antes, e o nome do evento fica embaixo do minimapa.
+
+| Mapa | Evento | O que muda |
+| --- | --- | --- |
+| Ilha | Chuva | Inimigos veem e ouvem menos, o fogo quase não se espalha e o que está plantado cresce em dobro |
+| Ilha | Tempestade | Como a chuva, e raios caem nas árvores e botam fogo nelas. A copa estala quase 2 segundos antes: saia de perto do tronco |
+| Tundra | Neve | A neve fofa abafa os passos |
+| Tundra | Nevasca | Ao relento você anda devagar e gasta mais comida. Um teto ou uma fogueira protege |
+| Deserto | Tempestade de areia | Uma parede de areia atravessa o mapa. Ao relento você anda devagar e gasta mais água |
+| Deserto | Onda de calor | Debaixo do sol a água acaba muito mais rápido. Sombra ou um mergulho aliviam |
+| Ilha e Tundra | Neblina | Ninguém enxerga longe, nem os inimigos |
+
+Nada disso entra em casas, bases ou cavernas. Raios não caem perto de construções. Dirigindo, chuva, neve e areia deixam o chão mais escorregadio.
+
+## Configurações
+
+- **Jogo:** sensibilidade, campo de visão, mão dominante e minimapa (gira com você, norte fixo ou desligado).
+- **Vídeo:** escolha **Baixo**, **Médio**, **Alto** ou **Ultra** e, se quiser, ajuste cada item. Se o jogo pesar, tente o Médio. Neblina e arbustos são iguais em todos: ninguém leva vantagem por jogar no Baixo.
+- **Som:** volume geral e do ambiente.
+- **Teclado e mouse** e **Controle:** todas as teclas.
+
+## Comandos de quem hospeda
+
+No chat: `/pvp`, `/coop`, `/dia`, `/noite`, `/clima tipo` (chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo), `/salvar`, `/expulsar nome`, `/perfis` e `/devolver nome salvo jogador`. Qualquer um pode usar `/ajuda` e `/online`.
+
+Trapaças, só para quem hospeda: F1 ajuda · F3 modo deus · F4 arma aleatória · F5 materiais · F6 dia/noite · F7 chefe · F8 moedas · F9 curar e alimentar · F10 matar inimigos próximos · F11 melhoria aleatória · F12 C4.

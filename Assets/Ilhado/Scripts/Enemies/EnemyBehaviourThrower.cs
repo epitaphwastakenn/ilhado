@@ -24,6 +24,12 @@ namespace Ilhado
         public SfxId lobSound = SfxId.Spit;
         public float lobPitch = 0.8f;
 
+        public override void Enlarge(float scale)
+        {
+            lobRadius *= scale * 0.75f;
+            poolRadius *= scale * 0.75f;
+        }
+
         protected bool TryAim(PlayerAgent target, out EnemyLobPath path)
         {
             Vector3 from = transform.TransformPoint(lobMuzzle);

@@ -33,6 +33,7 @@ namespace Ilhado
         float phase;
         string cachedPrompt;
         string cachedOwner;
+        int cachedRule;
 
         public StructurePiece structure => piece;
         public string ownerName => piece != null ? piece.ownerDisplayName : "";
@@ -86,10 +87,13 @@ namespace Ilhado
         {
             if (!isActiveClaim) return null;
             string owner = ownerName;
-            if (cachedPrompt == null || cachedOwner != owner)
+            int rule = GroupManager.isCoop ? 0 : BuildingSystem.IsAlly(piece, viewer) ? 1 : 2;
+            if (cachedPrompt == null || cachedOwner != owner || cachedRule != rule)
             {
                 cachedOwner = owner;
-                cachedPrompt = "Bandeira de " + (string.IsNullOrEmpty(owner) ? "ninguém" : owner) + " · território de " + Mathf.RoundToInt(radius) + " m";
+                cachedRule = rule;
+                string reach = Mathf.RoundToInt(radius) + " m";
+                cachedPrompt = "Território de " + (string.IsNullOrEmpty(owner) ? "ninguém" : owner) + " · " + (rule == 0 ? "no co-op todos constroem aqui" : rule == 1 ? "só você e o seu grupo constroem em " + reach : "você não constrói em " + reach);
             }
             return cachedPrompt;
         }

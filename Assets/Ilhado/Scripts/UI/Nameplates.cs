@@ -52,7 +52,7 @@ namespace Ilhado
             plate.group = plate.rect.gameObject.AddComponent<CanvasGroup>();
             plate.group.blocksRaycasts = false;
             plate.group.alpha = 0f;
-            plate.nameLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Name", string.Empty, UiTheme.smallSize + 2f, Color.white, TextAlignmentOptions.Bottom));
+            plate.nameLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Name", string.Empty, UiTheme.smallSize, Color.white, TextAlignmentOptions.Bottom));
             plate.nameLabel.fontStyle = FontStyles.Bold;
             UiKit.Place(plate.nameLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(260f, 26f));
             plate.distanceLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Distance", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Bottom));

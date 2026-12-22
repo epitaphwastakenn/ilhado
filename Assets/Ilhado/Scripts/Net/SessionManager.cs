@@ -14,6 +14,7 @@ namespace Ilhado
         public const int protocolVersion = 1;
         const string payloadTag = "ILHADO";
         const int maxPayloadBytes = 512;
+        const int connectionTagLength = 16;
 
         public ushort port = GameSettings.defaultPort;
         public GameObject worldStatePrefab;
@@ -27,12 +28,22 @@ namespace Ilhado
         public float placementTimeout = 8f;
         public bool orbitMenuCamera = true;
         public float menuOrbitSpeed = 2.5f;
+        const float menuViewDistance = 6000f;
 
         readonly Dictionary<ulong, string> namesByClient = new Dictionary<ulong, string>();
-        readonly Dictionary<ulong, string> requestedNames = new Dictionary<ulong, string>();
+        readonly Dictionary<ulong, string> tagsByClient = new Dictionary<ulong, string>();
         readonly HashSet<PlayerAgent> identifiedPlayers = new HashSet<PlayerAgent>();
         readonly HashSet<ulong> approvedPending = new HashSet<ulong>();
-        readonly List<PlayerAgent> pendingPlayers = new List<PlayerAgent>();
+        readonly HashSet<ulong> goneBeforeEntry = new HashSet<ulong>();
+        readonly List<ulong> emptyClients = new List<ulong>();
+        readonly List<PendingProfile> pendingPlayers = new List<PendingProfile>();
+
+        struct PendingProfile
+        {
+            public PlayerAgent player;
+            public string requestedName;
+            public string profileKey;
+        }
 
         NetworkManager manager;
         UnityTransport transport;
@@ -73,6 +84,7 @@ namespace Ilhado
             config = WorldConfig.Default();
             Application.runInBackground = true;
             if (menuCamera != null) menuListener = menuCamera.GetComponent<AudioListener>();
+            if (menuCamera != null) menuCamera.farClipPlane = menuViewDistance;
             Subscribe();
             discovery = gameObject.AddComponent<LanDiscovery>();
             Application.quitting += OnQuitting;
@@ -98,6 +110,7 @@ namespace Ilhado
 
         void Update()
         {
+            DropEmptyClients();
             float now = Time.unscaledTime;
             if (backdropPending && state == SessionState.Menu && !quitting)
             {
@@ -208,17 +221,32 @@ namespace Ilhado
 
         public string[] LocalAddresses() => NetAddresses.Local();
 
-        public void OnPlayerIdentified(PlayerAgent player)
+        public void OnProfileSubmitted(PlayerAgent player, string requestedName, string profileKey)
         {
             if (player == null || manager == null || !manager.IsServer || !player.IsSpawned || state == SessionState.Leaving) return;
             if (!identifiedPlayers.Add(player)) return;
-            namesByClient[player.OwnerClientId] = player.displayName;
-            if (!worldContentReady)
+            var pending = new PendingProfile { player = player, requestedName = requestedName, profileKey = profileKey };
+            if (worldContentReady) Identify(pending);
+            else pendingPlayers.Add(pending);
+        }
+
+        void Identify(PendingProfile pending)
+        {
+            PlayerAgent player = pending.player;
+            if (player == null || !player.IsSpawned) return;
+            ProfileClaim claim = Game.save != null ? Game.save.ServerClaim(player, pending.profileKey, pending.requestedName) : new ProfileClaim { accepted = true, name = pending.requestedName };
+            if (!claim.accepted)
             {
-                if (!pendingPlayers.Contains(player)) pendingPlayers.Add(player);
+                Debug.Log("[Sessão] Cliente " + player.OwnerClientId + " recusado: perfil inválido ou já em uso neste mundo.");
+                if (player.OwnerClientId != NetworkManager.ServerClientId) manager.DisconnectClient(player.OwnerClientId, NetText.reasonMarker + "Este perfil já está jogando neste mundo. Feche a outra cópia do jogo e entre de novo.");
                 return;
             }
+            player.ServerSetName(claim.name);
+            namesByClient[player.OwnerClientId] = player.displayName;
             PlacePlayer(player);
+            if (Game.chat == null) return;
+            if (claim.notice != null) Game.chat.ServerNotify(player.OwnerClientId, claim.notice, UiTheme.accent);
+            if (claim.hostNotice != null && player.OwnerClientId != NetworkManager.ServerClientId) Game.chat.ServerNotify(NetworkManager.ServerClientId, claim.hostNotice, UiTheme.info);
         }
 
         public void RespawnPlayer(PlayerAgent player, bool atBed)
@@ -280,12 +308,9 @@ namespace Ilhado
         {
             if (manager == null || !manager.IsServer) return;
             worldContentReady = true;
-            for (int i = 0; i < pendingPlayers.Count; i++)
-            {
-                PlayerAgent player = pendingPlayers[i];
-                if (player != null && player.IsSpawned) PlacePlayer(player);
-            }
+            var waiting = new List<PendingProfile>(pendingPlayers);
             pendingPlayers.Clear();
+            for (int i = 0; i < waiting.Count; i++) Identify(waiting[i]);
         }
 
         public void OnLocalPlayerPlaced()
@@ -369,7 +394,7 @@ namespace Ilhado
             if (networkConfig != null)
             {
                 networkConfig.ConnectionApproval = true;
-                networkConfig.ConnectionData = BuildPayload();
+                networkConfig.ConnectionData = BuildPayload(hosting ? string.Empty : joinAddress, joinPort);
             }
             manager.ConnectionApprovalCallback = ApproveConnection;
         }
@@ -423,9 +448,8 @@ namespace Ilhado
             if (Game.chat != null)
             {
                 Game.chat.ServerSendHistory(clientId);
-                Game.chat.ServerAnnounce(restored ? name + " voltou." : name + " chegou na ilha.");
+                Game.chat.ServerAnnounce(restored ? name + " voltou." : name + " entrou no jogo.");
                 Game.chat.ServerNotify(clientId, WelcomeText(restored), UiTheme.accent);
-                if (requestedNames.TryGetValue(clientId, out string requested) && !NetText.SameName(requested, name)) Game.chat.ServerNotify(clientId, "Já tinha alguém chamado \"" + requested + "\" aqui, então você entrou como \"" + name + "\". Use um nome único em Personagem para não misturar o progresso.", UiTheme.bad);
             }
             if (Game.world != null) Game.world.ServerNotifyPlaced(clientId);
             Debug.Log("[Sessão] " + name + (restored ? " restaurado do save." : " entrou como novo sobrevivente."));
@@ -433,10 +457,8 @@ namespace Ilhado
 
         string WelcomeText(bool restored)
         {
-            WorldState world = Game.world;
-            int day = world != null ? world.day.Value : 1;
-            bool pvp = world != null ? world.pvp.Value : config.pvp;
-            return (restored ? "Bem-vindo de volta a " : "Bem-vindo a ") + config.worldName + "! Dia " + day + " · PvP " + (pvp ? "ligado" : "desligado") + (GroupManager.isCoop ? " · Co-op: todos no mesmo grupo" : string.Empty) + ". Digite /ajuda no chat para ver os comandos.";
+            string text = restored ? "Bem-vindo de volta!" : "Digite /ajuda no chat para ver os comandos.";
+            return GroupManager.isCoop ? text + " Co-op: todos no mesmo grupo." : text;
         }
 
         void UpdateLoading(float now)
@@ -471,11 +493,8 @@ namespace Ilhado
                 Status("Conectado.");
                 return;
             }
-            string[] addresses = LocalAddresses();
-            string address = addresses.Length > 0 ? addresses[0] : "127.0.0.1";
             Status("Hospedando \"" + config.worldName + "\".");
-            string hint = NetAddresses.IsRadmin(address) ? string.Empty : " Ligue o Radmin VPN para jogar com amigos de fora.";
-            GameEvents.Notify("Mundo aberto! Ele já aparece em \"Entrar\" para quem está na mesma rede (ou pelo IP " + address + ")." + hint, UiTheme.accent);
+            GameEvents.Notify("Mundo aberto: ele aparece em \"Entrar\" para quem está na sua rede.", UiTheme.accent);
         }
 
         void FinishSession()
@@ -516,9 +535,11 @@ namespace Ilhado
             worldSpawnDelay = 0;
             pendingMessage = null;
             namesByClient.Clear();
-            requestedNames.Clear();
+            tagsByClient.Clear();
             identifiedPlayers.Clear();
             approvedPending.Clear();
+            goneBeforeEntry.Clear();
+            emptyClients.Clear();
             pendingPlayers.Clear();
         }
 
@@ -544,7 +565,8 @@ namespace Ilhado
             if (map == null) return;
             try
             {
-                Game.terrain.GenerateWorld(map, backdropSeed);
+                Game.terrain.GenerateWorld(map, backdropSeed, SaveMigration.adaptedGeneration);
+                if (Game.dayNight != null) Game.dayNight.Refresh();
             }
             catch (Exception exception)
             {
@@ -611,11 +633,25 @@ namespace Ilhado
             quitting = true;
         }
 
+        void DropEmptyClients()
+        {
+            if (emptyClients.Count == 0) return;
+            for (int i = emptyClients.Count - 1; i >= 0; i--)
+            {
+                ulong clientId = emptyClients[i];
+                emptyClients.RemoveAt(i);
+                if (manager == null || !manager.IsServer || manager.ShutdownInProgress || !manager.ConnectedClients.ContainsKey(clientId)) continue;
+                Debug.Log("[Sessão] O cliente " + clientId + " desistiu antes de entrar; o corpo vazio dele foi retirado.");
+                manager.DisconnectClient(clientId);
+            }
+        }
+
         void HandleClientConnected(ulong clientId)
         {
             if (manager.IsServer)
             {
                 approvedPending.Remove(clientId);
+                if (goneBeforeEntry.Remove(clientId)) emptyClients.Add(clientId);
                 if (clientId != NetworkManager.ServerClientId) Debug.Log("[Sessão] Cliente " + clientId + " conectado.");
                 return;
             }
@@ -629,13 +665,13 @@ namespace Ilhado
         {
             if (manager.IsServer)
             {
-                approvedPending.Remove(clientId);
+                if (approvedPending.Remove(clientId)) goneBeforeEntry.Add(clientId);
                 if (clientId == NetworkManager.ServerClientId) return;
                 if (namesByClient.TryGetValue(clientId, out string name)) namesByClient.Remove(clientId);
-                requestedNames.Remove(clientId);
+                tagsByClient.Remove(clientId);
                 for (int i = pendingPlayers.Count - 1; i >= 0; i--)
                 {
-                    PlayerAgent player = pendingPlayers[i];
+                    PlayerAgent player = pendingPlayers[i].player;
                     if (player == null || player.OwnerClientId == clientId) pendingPlayers.RemoveAt(i);
                 }
                 identifiedPlayers.RemoveWhere(agent => agent == null || agent.OwnerClientId == clientId);
@@ -678,13 +714,12 @@ namespace Ilhado
                 response.Approved = true;
                 return;
             }
-            string rejection = Rejection(request.Payload, out string requestedName);
+            string rejection = Rejection(request.Payload, request.ClientNetworkId, out string tag);
             if (rejection == null)
             {
                 response.Approved = true;
                 approvedPending.Add(request.ClientNetworkId);
-                requestedNames[request.ClientNetworkId] = requestedName;
-                DropLostConnection(request.ClientNetworkId, requestedName);
+                tagsByClient[request.ClientNetworkId] = tag;
                 return;
             }
             response.Approved = false;
@@ -693,33 +728,28 @@ namespace Ilhado
             Debug.Log("[Sessão] Conexão recusada (cliente " + request.ClientNetworkId + "): " + rejection);
         }
 
-        void DropLostConnection(ulong newcomer, string playerName)
+        void DropLostConnection(ulong newcomer, string tag)
         {
-            string address = AddressOf(newcomer);
-            if (address.Length == 0) return;
-            for (int i = Game.players.Count - 1; i >= 0; i--)
+            ulong lost = NetworkManager.ServerClientId;
+            foreach (KeyValuePair<ulong, string> pair in tagsByClient)
             {
-                PlayerAgent player = Game.players[i];
-                if (player == null || player.OwnerClientId == NetworkManager.ServerClientId || player.OwnerClientId == newcomer) continue;
-                if (!string.Equals(player.displayName, playerName, System.StringComparison.OrdinalIgnoreCase) || AddressOf(player.OwnerClientId) != address) continue;
-                Debug.Log("[Sessão] " + playerName + " voltou depois de uma queda; a conexão antiga foi encerrada.");
-                manager.DisconnectClient(player.OwnerClientId);
+                if (pair.Key != newcomer && pair.Value == tag) lost = pair.Key;
             }
+            if (lost == NetworkManager.ServerClientId) return;
+            Debug.Log("[Sessão] O cliente " + lost + " voltou depois de uma queda; a conexão antiga foi encerrada.");
+            approvedPending.Remove(lost);
+            tagsByClient.Remove(lost);
+            manager.DisconnectClient(lost);
         }
 
-        string AddressOf(ulong clientId)
+        string Rejection(byte[] payload, ulong newcomer, out string tag)
         {
-            string endpoint = transport.GetEndpoint(clientId).ToString();
-            int colon = endpoint.LastIndexOf(':');
-            return colon > 0 ? endpoint.Substring(0, colon) : string.Empty;
-        }
-
-        string Rejection(byte[] payload, out string requestedName)
-        {
-            if (!ParsePayload(payload, out string version, out requestedName)) return "cliente incompatível com este host.";
+            if (!ParsePayload(payload, out string version, out tag)) return "cliente incompatível com este host.";
             string hostVersion = Version();
             if (version != hostVersion) return "versão diferente do host (host " + hostVersion + ", você " + version + "). Usem a mesma versão do jogo.";
             if (state == SessionState.Leaving || manager.ShutdownInProgress) return "o host está fechando o mundo.";
+            if (tag.Length != connectionTagLength) return "cliente incompatível com este host.";
+            DropLostConnection(newcomer, tag);
             int limit = Mathf.Max(1, maxPlayers);
             if (manager.ConnectedClientsIds.Count + approvedPending.Count >= limit) return "servidor cheio (" + limit + " jogadores).";
             return null;
@@ -741,21 +771,21 @@ namespace Ilhado
             bool refused = text.IndexOf("disconnected by server", StringComparison.OrdinalIgnoreCase) >= 0;
             if (wasConnected) return refused ? "Você foi desconectado pelo host." : "Conexão perdida.";
             if (refused) return "Falha ao conectar: o host recusou a conexão (versões diferentes do jogo?).";
-            return "Falha ao conectar: o host não respondeu. Confira se o mundo está aberto, o IP, a porta " + joinPort + " e se o Radmin VPN está ligado nos dois PCs.";
+            return "Falha ao conectar: ninguém respondeu. Confira o IP, a porta " + joinPort + " e se o mundo está aberto.";
         }
 
         static string Version() => protocolVersion + "-" + Application.version;
 
-        static byte[] BuildPayload()
+        static byte[] BuildPayload(string address, ushort port)
         {
-            string text = payloadTag + "|" + Version() + "|" + NetText.CleanPlayerName(GameSettings.playerName);
+            string text = payloadTag + "|" + Version() + "|" + PlayerIdentity.ConnectionTag(address, port) + "|" + NetText.CleanPlayerName(GameSettings.playerName);
             return Encoding.UTF8.GetBytes(text);
         }
 
-        static bool ParsePayload(byte[] payload, out string version, out string name)
+        static bool ParsePayload(byte[] payload, out string version, out string tag)
         {
             version = string.Empty;
-            name = string.Empty;
+            tag = string.Empty;
             if (payload == null || payload.Length == 0 || payload.Length > maxPayloadBytes) return false;
             string text;
             try
@@ -766,10 +796,10 @@ namespace Ilhado
             {
                 return false;
             }
-            string[] parts = text.Split(new[] { '|' }, 3);
+            string[] parts = text.Split(new[] { '|' }, 4);
             if (parts.Length < 3 || parts[0] != payloadTag) return false;
             version = parts[1];
-            name = NetText.CleanPlayerName(parts[2]);
+            if (parts.Length == 4) tag = parts[2];
             return true;
         }
     }

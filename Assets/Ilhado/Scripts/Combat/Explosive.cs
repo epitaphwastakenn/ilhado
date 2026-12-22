@@ -262,6 +262,7 @@ namespace Ilhado
             DamageSystem.SyncPhysics();
             int count = Physics.OverlapSphereNonAlloc(center + Vector3.up * 0.5f, explosionRadius, burnBuffer, burnMask, QueryTriggerInteraction.Ignore);
             burned.Clear();
+            Vector3 heart = center + Vector3.up * 0.6f;
             DamageInfo template = Template(DamageSource.Fire);
             for (int i = 0; i < count; i++)
             {
@@ -280,11 +281,12 @@ namespace Ilhado
                 float amount;
                 if (targetKind == DamageTargetKind.Structure)
                 {
-                    if (piece == null || piece.tier != BuildTier.Wood) continue;
+                    if (piece == null || piece.tier != BuildTier.Wood || !DamageSystem.Exposed(heart, piece)) continue;
                     amount = burnStructureDps * tick;
                 }
                 else
                 {
+                    if (!DamageSystem.Exposed(heart, bounds)) continue;
                     amount = burnDps * tick;
                 }
                 DamageInfo info = template;

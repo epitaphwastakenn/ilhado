@@ -310,7 +310,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -2509,7 +2509,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.62, b: 0.3, a: 1}
+  m_Color: {r: 1, g: 0.68, b: 0.37, a: 1}
   m_Intensity: 7
   m_Range: 15
   m_SpotAngle: 30
@@ -2665,7 +2665,7 @@ MonoBehaviour:
   pieceId: fogueira
   kind: 7
   tier: 0
-  maxHealth: 150
+  maxHealth: 200
   boundsCenter: {x: 0, y: 0.3, z: 0}
   boundsSize: {x: 1.3, y: 0.6, z: 1.3}
   visual: {fileID: 5241782579274328945}
@@ -2725,6 +2725,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
@@ -3068,7 +3077,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -5402,7 +5411,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -7735,7 +7744,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 22
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -10033,7 +10042,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2

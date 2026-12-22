@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public static class PoiVehicles
+    public static partial class PoiVehicles
     {
         const Swatch pane = Swatch.RoofSlateDark;
         const Swatch glint = Swatch.RoofSlate;
@@ -115,11 +115,28 @@ namespace Ilhado
             f.Lathe(center, back ? PoiShapes.Yaw(180f) * PoiShapes.toFront : PoiShapes.toFront, 9, stackalloc Spin[] { new Spin(radius, 0f, Swatch.MetalPlateDark), new Spin(radius, 0.022f, Swatch.RockLight), new Spin(radius * 0.84f, 0.026f, Swatch.RockLight), new Spin(radius * 0.8f, 0.012f, lens), new Spin(radius * 0.4f, 0.03f, PoiTones.Light(lens)), new Spin(0f, 0.034f, PoiTones.Light(lens)) });
         }
 
+        static bool Drivable(PoiBuild b, string kind, Vector3 origin, Quaternion turn, Swatch paint, int seed)
+        {
+            if (PoiBuild.recordAll || b.owner == null || b.poiIndex < 0) return false;
+            Vector3 world = b.World(origin);
+            string key = kind + ":" + Mathf.RoundToInt(world.x * 10f) + ":" + Mathf.RoundToInt(world.z * 10f);
+            b.owner.AddVehicleSpot(new VehicleSpot { kind = kind, key = key, position = world, rotation = b.rotation * turn, paint = paint, seed = seed, poi = b.poiIndex });
+            return true;
+        }
+
+        public static bool Pad(PoiBuild b, Vector3 origin, float yaw) => Drivable(b, "helicoptero", origin + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, 0.9f), Quaternion.Euler(0f, yaw, 0f), b.biome == Biome.Desert ? Swatch.ClothOlive : b.biome == Biome.Tundra ? Swatch.ClothBlue : Swatch.ClothRed, PoiGoods.Seed(b, origin));
+
         public static void Car(PoiBuild b, Vector3 position, float yaw, Swatch paint, bool wreck)
         {
             Quaternion r = Pose(b, position, yaw, 0.8f, 1.35f, out float baseY);
             Vector3 o = new Vector3(position.x, baseY, position.z);
             int seed = PoiGoods.Seed(b, position);
+            if (!wreck && Drivable(b, "carro", o, r, paint, seed))
+            {
+                b.Obstacle(position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, 1.2f), 1.1f);
+                b.Obstacle(position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, -1.2f), 1.1f);
+                return;
+            }
             Swatch body = wreck ? Swatch.Rust : paint;
             Swatch dark = wreck ? Swatch.DesertVarnish : PoiTones.Dark(paint);
             Swatch light = wreck ? Swatch.Clay : PoiTones.Light(paint);
@@ -267,6 +284,11 @@ namespace Ilhado
             Quaternion r = Pose(b, position, yaw, 1.0f, 2.3f, out float baseY);
             Vector3 o = new Vector3(position.x, baseY, position.z);
             int seed = PoiGoods.Seed(b, position);
+            if (military && Drivable(b, "caminhao", o, r, paint, seed))
+            {
+                for (int k = -1; k <= 1; k++) b.Obstacle(position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, k * 2.2f), 1.3f);
+                return;
+            }
             const float wheel = 0.48f;
             var f = new ItemFrame(b, o, r);
             Swatch dark = PoiTones.Dark(paint);

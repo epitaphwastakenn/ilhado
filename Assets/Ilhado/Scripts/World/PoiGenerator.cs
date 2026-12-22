@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Ilhado
 {
     [DefaultExecutionOrder(-150)]
-    public class PoiGenerator : MonoBehaviour
+    public partial class PoiGenerator : MonoBehaviour
     {
         public GameObject lootCratePrefab;
         public GameObject militaryCratePrefab;
@@ -31,6 +31,8 @@ namespace Ilhado
         readonly List<PoiInfo> poiList = new List<PoiInfo>();
         readonly List<PoiSite> sites = new List<PoiSite>();
         readonly List<PoiCrateSpot> crates = new List<PoiCrateSpot>();
+        readonly List<VehicleSpot> vehicles = new List<VehicleSpot>();
+        readonly List<Vector3> pumps = new List<Vector3>();
         readonly List<PoiMapMark> marks = new List<PoiMapMark>();
         readonly List<PoiLootRoom> loot = new List<PoiLootRoom>();
         readonly List<PoiDoorway> openings = new List<PoiDoorway>();
@@ -62,6 +64,8 @@ namespace Ilhado
         public IReadOnlyList<PoiInfo> pois => poiList;
         public IReadOnlyList<PoiSite> siteList => sites;
         public IReadOnlyList<PoiCrateSpot> crateSpots => crates;
+        public IReadOnlyList<VehicleSpot> vehicleSpots => vehicles;
+        public IReadOnlyList<Vector3> fuelPumps => pumps;
         public IReadOnlyList<PoiMapMark> mapMarks => marks;
         public IReadOnlyList<PoiLootRoom> lootRooms => loot;
         public IReadOnlyList<PoiDoorway> doorways => openings;
@@ -73,6 +77,7 @@ namespace Ilhado
         public IReadOnlyList<Vector3> spawnPoints => spawnCandidates;
         public MapDefinition plannedMap => map;
         public IReadOnlyList<PoiRecord> buildRecords => records;
+        public RoadNetwork roadNetwork => planner.network;
 
         public Vector3 bossArena
         {
@@ -106,6 +111,7 @@ namespace Ilhado
             if (Game.pois == this) Game.pois = null;
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
             ownedMeshes.Clear();
+            ReleasePatrol();
         }
 
         public void Plan(MapDefinition map, int seed, TerrainGenerator terrain)
@@ -114,7 +120,7 @@ namespace Ilhado
             this.map = map;
             this.terrain = terrain;
             if (map == null || terrain == null || map.pois == null) return;
-            var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0 };
+            var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0, generation = terrain.worldGeneration };
             planner.Plan(map.pois, settings, terrain);
             for (int i = 0; i < planner.warnings.Count; i++) Debug.LogWarning("[Mundo] " + planner.warnings[i] + " em " + map.id + ".");
             for (int i = 0; i < planner.sites.Count; i++)
@@ -124,6 +130,21 @@ namespace Ilhado
             }
             for (int i = 0; i < planner.roads.Count; i++) terrain.AddRoad(planner.roads[i]);
             for (int i = 0; i < planner.patches.Count; i++) terrain.AddPatch(planner.patches[i]);
+        }
+
+        public void AdoptGuest(PoiSite site, int host)
+        {
+            if (site == null) return;
+            bool swallows = host >= 0 && host < sites.Count;
+            site.info.index = swallows ? host : sites.Count;
+            if (swallows)
+            {
+                sites[host] = site;
+                poiList[host] = site.info;
+                return;
+            }
+            sites.Add(site);
+            poiList.Add(site.info);
         }
 
         public void BuildStatic()
@@ -159,6 +180,14 @@ namespace Ilhado
                 record.opaque = opaque;
                 record.glow = lit;
                 records.Add(record);
+            }
+            try
+            {
+                BuildRoads();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
             }
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
             BuildSpawnCandidates();
@@ -206,6 +235,7 @@ namespace Ilhado
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
                 else if (site.info.kind == PoiKind.Town) CreatePatrol(site, i);
+                else if (site.info.kind == PoiKind.DeadZone) CreateHorde(site);
             }
         }
 
@@ -264,7 +294,7 @@ namespace Ilhado
                     terrain.QueryObstacles(new Vector3(x, 0f, z), 0.7f, obstacleBuffer);
                     bool blocked = obstacleBuffer.Count > 0;
                     obstacleBuffer.Clear();
-                    if (blocked) continue;
+                    if (blocked || Game.building != null && Game.building.IsBuiltNear(new Vector3(x, 0f, z), 3.5f)) continue;
                     return new Vector3(x, terrain.GetHeight(x, z) + 0.1f, z);
                 }
                 return spawnCandidates[UnityEngine.Random.Range(0, spawnCandidates.Count)] + Vector3.up * 0.1f;
@@ -279,6 +309,20 @@ namespace Ilhado
         public void AddCrateSpot(int poiIndex, Vector3 position, float yaw, bool military, string table)
         {
             crates.Add(new PoiCrateSpot { poiIndex = poiIndex, position = position, yaw = yaw, military = military, table = table });
+        }
+
+        public void AddVehicleSpot(VehicleSpot spot) => vehicles.Add(spot);
+
+        public void AddFuelPump(Transform parent, Vector3 center, Quaternion rotation, Vector3 size)
+        {
+            pumps.Add(center);
+            var holder = new GameObject("BombaDeGasolina") { layer = Layers.world };
+            holder.transform.SetParent(parent, false);
+            holder.transform.SetPositionAndRotation(center, rotation);
+            var zone = holder.AddComponent<BoxCollider>();
+            zone.isTrigger = true;
+            zone.size = size;
+            holder.AddComponent<FuelPump>();
         }
 
         public void AddMark(PoiMapMark mark) => marks.Add(mark);
@@ -375,6 +419,7 @@ namespace Ilhado
                 case LootTag.Bar: return "crate_market";
                 case LootTag.Clothing: return "crate_clothing";
                 case LootTag.Police: return "crate_police";
+                case LootTag.Armory: return "crate_armory";
                 case LootTag.Tools:
                 case LootTag.Garage: return kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Outpost ? "crate_tools" : null;
                 default: return null;
@@ -454,6 +499,12 @@ namespace Ilhado
             if (patrol != null) camps.Add(patrol);
         }
 
+        void CreateHorde(PoiSite site)
+        {
+            DeadzoneHorde horde = DeadzoneHorde.CreateFor(site);
+            if (horde != null) camps.Add(horde);
+        }
+
         string[] CampEnemies(PoiSite site)
         {
             string[] pool = map.campEnemies;
@@ -504,6 +555,8 @@ namespace Ilhado
             poiList.Clear();
             sites.Clear();
             crates.Clear();
+            vehicles.Clear();
+            pumps.Clear();
             marks.Clear();
             loot.Clear();
             tops.Clear();

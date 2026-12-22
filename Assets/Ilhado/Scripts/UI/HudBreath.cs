@@ -10,10 +10,10 @@ namespace Ilhado
         static readonly Color panelColor = new Color(0.05f, 0.1f, 0.13f, 0.72f);
 
         public Vector2 size = new Vector2(330f, 34f);
-        public float bottom = 128f;
         public float low = 0.25f;
 
         Hud hud;
+        HudSlot slot;
         CanvasGroup group;
         RectTransform panel;
         RectTransform icon;
@@ -31,7 +31,8 @@ namespace Ilhado
             hud = owner;
             Image background = UiKit.Panel(transform, "Breath", panelColor, false);
             panel = background.rectTransform;
-            UiKit.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, bottom), size);
+            UiKit.Place(panel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, size);
+            slot = hud.stack.Add(HudZone.Hotbar, panel, 0);
             UiKit.Outline(panel, new Color(airColor.r, airColor.g, airColor.b, 0.35f), 1f);
             group = panel.gameObject.AddComponent<CanvasGroup>();
             group.alpha = 0f;
@@ -77,6 +78,7 @@ namespace Ilhado
             clock += dt;
             bool wanted = source != null && player.isAlive && (source.isSubmerged || source.breath01 < 0.995f);
             group.alpha = Mathf.MoveTowards(group.alpha, wanted ? 1f : 0f, dt * (wanted ? 6f : 2.2f));
+            slot.Show(group.alpha > 0f, size.y);
             if (source == null || group.alpha <= 0f) return;
             float value = source.breath01;
             fill.fillAmount = value;

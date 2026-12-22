@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
@@ -9,6 +10,7 @@ namespace Ilhado
 
         readonly float[] values = new float[statCount];
         readonly float[] pending = new float[statCount];
+        readonly List<ModEffect> effects = new List<ModEffect>();
 
         public event Action changed;
 
@@ -56,10 +58,13 @@ namespace Ilhado
                 return;
             }
             if (slot < (int)EquipSlot.Mod1 || slot > (int)EquipSlot.Relic || !item.isUpgrade || item.effects == null) return;
-            for (int i = 0; i < item.effects.Length; i++)
+            ItemLevels.Collect(item, ItemLevels.Level(item, stack), effects);
+            for (int i = 0; i < effects.Count; i++)
             {
-                int stat = (int)item.effects[i].stat;
-                if (stat < pending.Length) pending[stat] += item.effects[i].value;
+                int stat = (int)effects[i].stat;
+                if (stat >= pending.Length) continue;
+                if (effects[i].stat == StatId.DoubleShotEvery && pending[stat] > 0f) pending[stat] = Mathf.Min(pending[stat], effects[i].value);
+                else pending[stat] += effects[i].value;
             }
         }
 

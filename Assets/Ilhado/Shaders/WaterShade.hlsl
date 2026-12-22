@@ -12,6 +12,7 @@ float4 _SeaIce;
 float4 _SeaSun;
 float4 _SeaSunDirection;
 float4 _SeaAmbient;
+float _SeaQuality;
 
 struct SeaSurfaceInput
 {
@@ -61,13 +62,15 @@ float3 SeaScatter(float depth, float path, float3 light, float fresh)
 
 float4 SeaReflect(float3 origin, float3 ray, float noise)
 {
-    float reach = 0.35;
+    int count = _SeaQuality > 2.5 ? 27 : _SeaQuality > 1.5 ? 17 : 9;
+    float growth = _SeaQuality > 2.5 ? 1.22 : _SeaQuality > 1.5 ? 1.36 : 1.7;
+    float reach = _SeaQuality > 1.5 ? 0.35 : 0.5;
     float previous = 0.0;
     float t = 0.0;
     float2 uv = 0.0;
     float eye = 0.0;
     bool found = false;
-    [loop] for (int i = 0; i < 17; i++)
+    [loop] for (int i = 0; i < count; i++)
     {
         t = previous + reach * (0.6 + noise * 0.8);
         uv = EnvProject(origin + ray * t, eye);
@@ -79,7 +82,7 @@ float4 SeaReflect(float3 origin, float3 ray, float noise)
             break;
         }
         previous = t;
-        reach *= 1.36;
+        reach *= growth;
     }
     if (!found) return 0.0;
     float low = previous;
@@ -194,6 +197,7 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float calm = lerp(0.42, 1.0, map.z);
     float churn;
     float2 ripple = SeaRipples(p, 0.34 * calm, sparkle) + SeaRingSlope(p, churn);
+    [branch] if (_WxWet.y > 0.01 && dist < 46.0) ripple += WxRings(p) * (_WxWet.y * 1.5 * (1.0 - smoothstep(16.0, 46.0, dist)));
     float3 normal = normalize(float3(-slope.x - ripple.x, 1.0, -slope.y - ripple.y));
 
     float raw = EnvRawDepth(i.uv);
@@ -226,7 +230,8 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float3 light = SeaLight(shadow) + lampSoft * 0.35;
     float3 scene = EnvColor(bentUv);
     float3 sunSlide = _SeaSunDirection.xyz / max(_SeaSunDirection.y, 0.25);
-    float caustic = SeaCaustics(floorPoint.xz + sunSlide.xz * below, saturate(below * 0.25) * 2.0 + dist * 0.02);
+    float caustic = 0.0;
+    [branch] if (_SeaQuality > 0.5) caustic = SeaCaustics(floorPoint.xz + sunSlide.xz * below, saturate(below * 0.25) * 2.0 + dist * 0.02);
     float causticFade = saturate(below * 2.2) * exp(-below * 0.34) * shadow * saturate(_SeaSunDirection.y * 3.0) * saturate(SeaLuma(_SeaSun.rgb));
     scene *= 1.0 + caustic * causticFade * _SeaLook.x;
     float3 water = scene * SeaTransmit(path * 0.55, below) + SeaScatter(below, path, light, fresh);
@@ -243,15 +248,16 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float3 ray = reflect(-view, flatNormal);
     ray.y = abs(ray.y) + 0.01 + 0.2 * smoothstep(12.0, 160.0, dist);
     ray = normalize(ray);
-    float3 mirrored = SkyLook(ray, _SeaSunDirection.xyz);
-    [branch] if (fresnel > 0.045)
+    float3 mirrored = SkyMirror(ray, _SeaSunDirection.xyz);
+    [branch] if (fresnel > 0.045 && _SeaQuality > 0.5)
     {
         float4 hit = SeaReflect(i.position, ray, noise);
         mirrored = lerp(mirrored, hit.rgb, hit.a);
     }
     float3 color = lerp(water, mirrored, fresnel);
 
-    color += SeaGlint(view, -slope - ripple * 1.6, dist, p) * (shadow * _SeaLook.w * saturate(edgeBelow * 5.0));
+    float sunny = lerp(1.0, saturate(_WxFlash.w * 2.0 + 0.08), saturate(_WxSkyLow.a));
+    color += SeaGlint(view, -slope - ripple * 1.6, dist, p) * (shadow * _SeaLook.w * saturate(edgeBelow * 5.0) * sunny);
 
     color += lampSpark * 1.4;
 
@@ -273,7 +279,7 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float rim = max(smoothstep(0.4, 0.86, sheet), fringe);
     rim *= lerp(0.3, 1.0, map.z);
     float cling = 0.0;
-    [branch] if (dist < 42.0) cling = SeaCling(i.position, dist);
+    [branch] if (dist < 42.0 && _SeaQuality > 0.5) cling = SeaCling(i.position, dist);
     float collar = smoothstep(0.34, 0.8, cling * (0.92 + 0.22 * sin(cling * 7.0 - _SeaClock.y * 2.1 + broadLace.g * 6.0)) + (web - 0.55) * 0.55 + (grain - 0.5) * 0.3);
     rim = max(rim, collar * step(0.01, cling) * lerp(0.45, 1.0, map.z));
     float jag = sea.phase + (grain - 0.5) * 0.07;
@@ -326,7 +332,7 @@ float4 SeaSand(float3 position, float3 view, float dist)
     float facing = saturate(dot(normal, view));
     float fresnel = (0.03 + 0.75 * pow(1.0 - facing, 4.0)) * saturate(sheen * 0.9 + wet * 0.16) * smoothstep(-0.12, 0.0, g - level);
     float3 ray = reflect(-view, normal);
-    float3 mirrored = SkyLook(ray, _SeaSunDirection.xyz);
+    float3 mirrored = SkyMirror(ray, _SeaSunDirection.xyz);
     float glint = pow(saturate(dot(normal, normalize(_SeaSunDirection.xyz + view))), 260.0);
     float3 color = mirrored * fresnel + _SeaSun.rgb * glint * sheen * 1.6 * EnvShadow(position);
     float2 drift = _SeaWind.xy * 0.012;

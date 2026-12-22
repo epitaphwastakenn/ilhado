@@ -12,6 +12,10 @@ namespace Ilhado
             }
         }
 
+        public static PoiRule[] Extra(Biome biome, int generation) => generation >= 2 ? new[] { DeadZone(biome) } : new PoiRule[0];
+
+        public static PoiRule DeadZone(Biome biome) => Rule(PoiKind.DeadZone, 1, 0.34f, 0.8f, 0f, biome == Biome.Tundra ? "Usina Solstício" : biome == Biome.Desert ? "Laboratório 9" : "Queda do Voo 417");
+
         static PoiRule[] Island()
         {
             return new[]

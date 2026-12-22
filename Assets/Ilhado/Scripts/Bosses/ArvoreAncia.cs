@@ -26,6 +26,8 @@ namespace Ilhado
         public Transform canopy;
         public Transform legLeft;
         public Transform legRight;
+        public Transform footLeft;
+        public Transform footRight;
         public Transform armLeft;
         public Transform armRight;
         public Transform forearmLeft;
@@ -83,6 +85,8 @@ namespace Ilhado
         {
             if (newPhase > 0) ignitePending = true;
         }
+
+        protected override RavagePose ravagePose => new RavagePose(animStompWindup, animStomp, fxThorns, 2.2f, SfxId.BossSlam, inPhaseTwo);
 
         protected override IEnumerator ServerBrain()
         {
@@ -350,15 +354,17 @@ namespace Ilhado
             float moving = dead ? 0f : speed01;
             Vector3 planar = velocity;
             planar.y = 0f;
-            stride += planar.magnitude * dt * 0.42f;
+            stride += (planar.magnitude + TurnPace(!dead && state == animIdle, 2f, dt)) * dt * 0.69f;
+            StepFeet(stride + Mathf.PI, out float stepLeft, out float stepRight);
             float cycle = Mathf.Sin(stride);
             float swing = cycle * 26f * moving;
-            if (moving > 0.2f && Mathf.Sign(cycle) != Mathf.Sign(lastStep) && BossFx.canRender) Footstep(cycle > 0f ? legLeft : legRight);
-            lastStep = cycle;
+            float push = Mathf.Cos(stride);
+            if (Mathf.Max(moving, turnStep) > 0.2f && Mathf.Sign(push) != Mathf.Sign(lastStep) && BossFx.canRender) Footstep(cycle > 0f ? legRight : legLeft);
+            lastStep = push;
             var armL = new Vector3(-swing * 0.6f, 0f, -6f);
             var armR = new Vector3(swing * 0.6f, 0f, 6f);
-            var legL = new Vector3(swing, 0f, 0f);
-            var legR = new Vector3(-swing, 0f, 0f);
+            var legL = new Vector3(-stepLeft * 26f * moving, 0f, 0f);
+            var legR = new Vector3(-stepRight * 26f * moving, 0f, 0f);
             float leanGoal = 4f * moving;
             float k;
             switch (state)
@@ -425,8 +431,8 @@ namespace Ilhado
             float fast = state == animThrow || state == animStomp || state == animRootErupt ? 1f - Mathf.Exp(-28f * dt) : blend;
             armLeftPose = Vector3.Lerp(armLeftPose, armL, fast);
             armRightPose = Vector3.Lerp(armRightPose, armR, fast);
-            legLeftPose = Vector3.Lerp(legLeftPose, legL, fast);
-            legRightPose = Vector3.Lerp(legRightPose, legR, blend);
+            legLeftPose = Vector3.Lerp(legLeftPose, legL, Mathf.Lerp(fast, 1f, moving));
+            legRightPose = Vector3.Lerp(legRightPose, legR, Mathf.Lerp(blend, 1f, moving));
             lean = Mathf.Lerp(lean, leanGoal, blend);
             if (armLeft != null) armLeft.localRotation = armLeftRest * Quaternion.Euler(armLeftPose);
             if (armRight != null) armRight.localRotation = armRightRest * Quaternion.Euler(armRightPose);
@@ -435,9 +441,8 @@ namespace Ilhado
             float bend = -18f - Mathf.Abs(Mathf.Sin(clock * 0.8f)) * 6f;
             if (forearmLeft != null) forearmLeft.localRotation = forearmLeftRest * Quaternion.Euler(bend, 0f, 0f);
             if (forearmRight != null) forearmRight.localRotation = forearmRightRest * Quaternion.Euler(bend, 0f, 0f);
-            float bob = Mathf.Abs(Mathf.Cos(stride)) * 0.3f * moving;
-            visual.localPosition = new Vector3(0f, bob, 0f);
             visual.localRotation = Quaternion.Euler(lean, 0f, cycle * 2f * moving);
+            if (!dead) PlantFeet(legLeft, legRight, footLeft, footRight, 1.2f, footPush * Mathf.Max(moving, turnStep) * 0.6f);
             if (canopy != null) canopy.localRotation = canopyRest * Quaternion.Euler(Mathf.Sin(clock * 0.9f) * 2f + Mathf.Sin(stride * 2f) * 2.5f * moving, 0f, Mathf.Sin(clock * 0.7f) * 2.5f);
             if (eyes != null)
             {

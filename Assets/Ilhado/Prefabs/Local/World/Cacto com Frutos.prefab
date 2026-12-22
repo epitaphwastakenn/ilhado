@@ -287,7 +287,7 @@ LODGroup:
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.03
+  - screenRelativeHeight: 0.013321181
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 5903172191222820791}
@@ -311,6 +311,8 @@ MonoBehaviour:
   maxHealth: 30
   yieldItemId: frutinhas
   yieldPerHit: 3
+  bonusItemId: 
+  bonusChance: 0
   berries: {fileID: 7525528686103353959}
   hitVfx: {fileID: 0}
   depleteVfx: {fileID: 1370103486595053101, guid: 0d2ac7dbfbed6454ebb2f5582dc3e45f, type: 3}

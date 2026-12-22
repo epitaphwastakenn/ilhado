@@ -8,6 +8,7 @@ namespace Ilhado
     {
         public float respawnDelay = 5f;
         public float requestTimeout = 4f;
+        const float buttonWidth = 300f;
 
         RectTransform content;
         UiCoreTween tween;
@@ -15,7 +16,6 @@ namespace Ilhado
         TextMeshProUGUI countdownLabel;
         Button bedButton;
         Button beachButton;
-        TextMeshProUGUI bedCaption;
         float openTime;
         float requestTime;
         float bedCheck;
@@ -40,17 +40,14 @@ namespace Ilhado
             title.fontStyle = FontStyles.Bold;
             title.characterSpacing = 8f;
             UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1000f, 120f));
-            killerLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Killer", string.Empty, UiTheme.headerSize + 2f, UiTheme.text, TextAlignmentOptions.Center));
+            killerLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Killer", string.Empty, UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Center));
             UiKit.Place(killerLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(1000f, 40f));
-            TextMeshProUGUI hint = UiCoreStyle.Text(content, "Hint", "Tudo o que você carregava ficou numa mochila onde você caiu.\nVolte rápido antes que alguém pegue!", UiTheme.bodySize - 1f, UiTheme.textDim, TextAlignmentOptions.Center);
-            UiKit.Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(1000f, 64f));
-            countdownLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Countdown", string.Empty, UiTheme.bodySize + 1f, UiTheme.accent, TextAlignmentOptions.Center));
-            UiKit.Place(countdownLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -262f), new Vector2(1000f, 34f));
-            bedButton = UiCoreStyle.Button(content, "Bed", "Renascer na cama", () => Respawn(true), UiTheme.bodySize + 1f);
-            UiKit.Place((RectTransform)bedButton.transform, new Vector2(0.5f, 0f), new Vector2(1f, 0f), new Vector2(-10f, 40f), new Vector2(320f, 60f));
-            bedCaption = UiCoreStyle.Caption(bedButton);
-            beachButton = UiCoreStyle.AccentButton(content, "Beach", "Renascer na praia", () => Respawn(false), UiTheme.bodySize + 1f);
-            UiKit.Place((RectTransform)beachButton.transform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(10f, 40f), new Vector2(320f, 60f));
+            TextMeshProUGUI hint = UiCoreStyle.OutlinedText(content, "Hint", "Suas coisas ficaram numa mochila onde você caiu.", UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center);
+            UiKit.Place(hint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -178f), new Vector2(1000f, 34f));
+            countdownLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(content, "Countdown", string.Empty, UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.Center));
+            UiKit.Place(countdownLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(1000f, 34f));
+            bedButton = UiCoreStyle.Button(content, "Bed", "Renascer na cama", () => Respawn(true));
+            beachButton = UiCoreStyle.AccentButton(content, "Beach", "Renascer na praia", () => Respawn(false));
             tween = UiCoreTween.Attach(content, 0.35f);
             GameEvents.localRespawned += OnRespawned;
         }
@@ -86,6 +83,12 @@ namespace Ilhado
         {
             if (bedButton.IsInteractable()) UiCoreStyle.Select(bedButton);
             else UiCoreStyle.Select(beachButton);
+        }
+
+        static void PlaceButton(Button button, float x)
+        {
+            var bottom = new Vector2(0.5f, 0f);
+            UiKit.Place((RectTransform)button.transform, bottom, bottom, new Vector2(x, 60f), new Vector2(buttonWidth, UiTheme.buttonLarge));
         }
 
         void OnRespawned()
@@ -141,18 +144,20 @@ namespace Ilhado
             beachButton.interactable = ready;
             bedButton.interactable = ready && hasBed;
             int bedState = hasBed ? 1 : 0;
-            if (bedState != shownBed && bedCaption != null)
+            if (bedState != shownBed)
             {
                 shownBed = bedState;
-                bedCaption.text = hasBed ? "Renascer na cama" : "Sem cama";
+                UiKit.SetActive(bedButton, hasBed);
+                PlaceButton(bedButton, -buttonWidth * 0.5f - UiTheme.gapSmall);
+                PlaceButton(beachButton, hasBed ? buttonWidth * 0.5f + UiTheme.gapSmall : 0f);
             }
             if (ready && !wasReady) FocusDefault();
             if (requested) return;
             int seconds = remaining > 0f ? Mathf.CeilToInt(remaining) : 0;
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;
-            if (seconds > 0) countdownLabel.SetText("Você pode renascer em {0}s", seconds);
-            else countdownLabel.text = "Escolha onde renascer";
+            if (seconds > 0) countdownLabel.SetText("Renascer em {0} s", seconds);
+            else countdownLabel.text = string.Empty;
         }
     }
 }

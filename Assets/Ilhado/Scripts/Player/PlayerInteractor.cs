@@ -10,13 +10,15 @@ namespace Ilhado
         public float proximityMinDot = 0.5f;
         public float promptRefresh = 0.2f;
 
+        const float lampMinDot = 0.93f;
+
         public IInteractable current { get; private set; }
         public string currentPrompt { get; private set; }
         public bool canInteract { get; private set; }
 
         PlayerAgent agent;
         readonly RaycastHit[] hits = new RaycastHit[16];
-        readonly Collider[] nearby = new Collider[16];
+        readonly Collider[] nearby = new Collider[48];
         Collider lastCollider;
         IInteractable lastInteractable;
         float promptTimer;
@@ -70,7 +72,7 @@ namespace Ilhado
         bool CanUse()
         {
             if (agent == null || !agent.IsSpawned || !agent.IsOwner || !agent.isAlive) return false;
-            if (agent.motor != null && !agent.motor.isPlaced) return false;
+            if (agent.motor != null && !agent.motor.isPlaced || agent.seat != null && agent.seat.isLinked) return false;
             return agent.cameraRig != null && agent.cameraRig.isActive && GameInput.gameplayEnabled;
         }
 
@@ -126,7 +128,7 @@ namespace Ilhado
                 if (interactable == null || BehindGlass(interactable, origin, nearbyCollider.bounds.center)) continue;
                 Vector3 toTarget = nearbyCollider.bounds.center - origin;
                 float score = toTarget.sqrMagnitude < 0.0001f ? 1f : Vector3.Dot(toTarget.normalized, forward);
-                if (score <= bestScore) continue;
+                if (score <= bestScore || (interactable is BaseLight && score < lampMinDot)) continue;
                 bestScore = score;
                 best = interactable;
             }

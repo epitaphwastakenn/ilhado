@@ -8,13 +8,13 @@ namespace Ilhado
     {
         public float promptOffset = -62f;
         public float progressOffset = -122f;
-        public float buildBottom = 182f;
+        const float buildHeight = 76f;
 
         Hud hud;
-        RectTransform promptPanel;
-        TextMeshProUGUI promptLabel;
+        UiPrompt prompt;
         UiCoreTween promptTween;
         string shownPrompt;
+        int promptVersion = -1;
         bool promptShown;
         RectTransform progressRoot;
         Image progressFill;
@@ -23,21 +23,18 @@ namespace Ilhado
         bool progressShown;
         RectTransform buildPanel;
         TextMeshProUGUI buildLabel;
-        TextMeshProUGUI buildTitle;
+        UiHints buildKeys;
         string shownHint;
-        int shownValid = -1;
+        int shownVersion = -1;
         bool buildShown;
+        HudSlot buildSlot;
 
         public void Build(Hud owner)
         {
             hud = owner;
-            Image prompt = UiKit.Panel(transform, "Interaction", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.88f), false);
-            promptPanel = prompt.rectTransform;
-            UiKit.Place(promptPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, promptOffset), new Vector2(240f, 40f));
-            UiKit.Outline(promptPanel, UiTheme.border, 1f);
-            promptLabel = UiCoreStyle.Line(UiKit.Label(promptPanel, "Text", string.Empty, UiTheme.bodySize - 1f, UiTheme.text, TextAlignmentOptions.Center));
-            UiKit.Stretch(promptLabel.rectTransform, 14f, 14f, 0f, 0f);
-            promptTween = UiCoreTween.Attach(promptPanel, 0.1f);
+            prompt = UiPrompt.Create(transform, "Interaction");
+            UiKit.Place(prompt.rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, promptOffset), prompt.rect.sizeDelta);
+            promptTween = UiCoreTween.Attach(prompt.rect, 0.1f);
             promptTween.Hide();
             progressRoot = UiKit.CreateRect("Progress", transform);
             UiKit.Place(progressRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, progressOffset), new Vector2(280f, 40f));
@@ -47,16 +44,15 @@ namespace Ilhado
             UiKit.Place(progressBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(260f, 10f));
             UiKit.Outline(progressBack.rectTransform, UiTheme.border, 1f);
             progressRoot.gameObject.SetActive(false);
-            Image build = UiKit.Panel(transform, "BuildHint", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.88f), false);
+            Image build = UiKit.Panel(transform, "BuildHint", InventoryUi.WithAlpha(UiTheme.panel, 0.9f), false);
             buildPanel = build.rectTransform;
-            UiKit.Place(buildPanel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, buildBottom), new Vector2(520f, 58f));
-            UiKit.Outline(buildPanel, UiTheme.border, 1f);
-            buildTitle = UiCoreStyle.Line(UiKit.Label(buildPanel, "Title", "MODO DE CONSTRUÇÃO  ·  [B] sair", UiTheme.tinySize, UiTheme.accent, TextAlignmentOptions.Top));
-            buildTitle.fontStyle = FontStyles.Bold;
-            buildTitle.characterSpacing = 2f;
-            UiKit.Stretch(buildTitle.rectTransform, 12f, 12f, 6f, 30f);
-            buildLabel = UiCoreStyle.Line(UiKit.Label(buildPanel, "Hint", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Bottom));
-            UiKit.Stretch(buildLabel.rectTransform, 14f, 14f, 24f, 8f);
+            UiKit.Place(buildPanel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(520f, buildHeight));
+            buildSlot = hud.stack.Add(HudZone.Hotbar, buildPanel, 20);
+            InventoryUi.Frame(buildPanel, UiTheme.border, 1f);
+            buildLabel = UiCoreStyle.Line(UiKit.Label(buildPanel, "Hint", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center));
+            UiKit.Stretch(buildLabel.rectTransform, 14f, 14f, 9f, buildHeight - 35f);
+            buildKeys = UiHints.Create(buildPanel);
+            buildKeys.rectTransform.anchoredPosition = new Vector2(0f, 10f);
             buildPanel.gameObject.SetActive(false);
         }
 
@@ -66,7 +62,7 @@ namespace Ilhado
             bool gameplay = hud != null && hud.showGameplay && player != null && player.isAlive;
             UpdatePrompt(gameplay ? player : null);
             UpdateProgress(gameplay ? player : null);
-            UpdateBuild(hud != null && hud.isVisible && player != null && player.isAlive ? player : null);
+            UpdateBuild(gameplay ? player : null);
         }
 
         void UpdatePrompt(PlayerAgent player)
@@ -75,13 +71,11 @@ namespace Ilhado
             string text = interactor != null ? interactor.currentPrompt : null;
             if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt;
             bool show = !string.IsNullOrEmpty(text);
-            if (show && text != shownPrompt)
+            if (show && (text != shownPrompt || promptVersion != GameInput.bindingsVersion))
             {
                 shownPrompt = text;
-                string formatted = Format(text);
-                promptLabel.text = formatted;
-                float width = promptLabel.GetPreferredValues(formatted).x + 32f;
-                promptPanel.sizeDelta = new Vector2(Mathf.Clamp(width, 120f, 720f), 40f);
+                promptVersion = GameInput.bindingsVersion;
+                prompt.SetSentence(text.StartsWith("[E]") ? "[" + GameInput.KeyLabel(GameButton.Interact) + "]" + text.Substring(3) : text);
             }
             if (show == promptShown) return;
             promptShown = show;
@@ -91,15 +85,6 @@ namespace Ilhado
                 promptTween.Out(Vector2.zero, true);
                 shownPrompt = null;
             }
-        }
-
-        static string Format(string prompt)
-        {
-            if (prompt.Length < 3 || prompt[0] != '[') return prompt;
-            if (prompt.StartsWith("[E]")) prompt = "[" + GameInput.KeyLabel(GameButton.Interact) + "]" + prompt.Substring(3);
-            int close = prompt.IndexOf(']');
-            if (close <= 0 || close > 12) return prompt;
-            return "<b>" + UiKit.Colored(prompt.Substring(0, close + 1), UiTheme.accent) + "</b>" + prompt.Substring(close + 1);
         }
 
         void UpdateProgress(PlayerAgent player)
@@ -130,22 +115,19 @@ namespace Ilhado
             if (show != buildShown)
             {
                 buildShown = show;
+                buildSlot.Show(show, buildHeight);
                 buildPanel.gameObject.SetActive(show);
                 shownHint = null;
-                shownValid = -1;
             }
             if (!show) return;
             string hint = tool.hint;
-            int valid = tool.lastValid ? 1 : 0;
-            if (hint == shownHint && valid == shownValid) return;
-            buildTitle.text = "MODO DE CONSTRUÇÃO  ·  [" + GameInput.KeyLabel(GameButton.Build) + "] sair";
+            buildKeys.Set(tool.hintKeys);
+            if (hint == shownHint && shownVersion == GameInput.bindingsVersion) return;
             shownHint = hint;
-            shownValid = valid;
-            string text = string.IsNullOrEmpty(hint) ? "Escolha uma peça no menu de construção" : hint;
-            buildLabel.text = text;
-            buildLabel.color = valid == 1 ? UiTheme.text : new Color(1f, 0.55f, 0.5f, 1f);
-            float width = Mathf.Max(buildLabel.GetPreferredValues(text).x, buildTitle.GetPreferredValues(buildTitle.text).x) + 36f;
-            buildPanel.sizeDelta = new Vector2(Mathf.Clamp(width, 320f, 1000f), 58f);
+            shownVersion = GameInput.bindingsVersion;
+            buildLabel.text = string.IsNullOrEmpty(hint) ? "Escolha uma peça" : hint;
+            float width = Mathf.Max(UiCoreStyle.Measure(buildLabel, buildLabel.text).x, buildKeys.width) + 40f;
+            buildPanel.sizeDelta = new Vector2(Mathf.Clamp(width, 260f, 1000f), buildHeight);
         }
     }
 }

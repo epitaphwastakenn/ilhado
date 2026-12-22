@@ -98,25 +98,25 @@ namespace Ilhado
             scroll.GetComponent<Image>().color = Color.clear;
             UiKit.Stretch((RectTransform)scroll.transform, 2f, 2f, 2f, bottomHeight);
             BuildPreview();
-            title = Text("Nome", 30f, UiTheme.text);
+            title = Text("Nome", UiTheme.headerSize, UiTheme.text);
             title.fontStyle = FontStyles.Bold;
-            subtitle = Text("Tipo", 18f, UiTheme.textDim);
-            description = Text("Descricao", 19f, new Color(0.8f, 0.83f, 0.87f, 1f));
-            stats = Text("Dados", 18f, UiTheme.text);
+            subtitle = Text("Tipo", UiTheme.smallSize, UiTheme.textDim);
+            description = Text("Descricao", UiTheme.smallSize, new Color(0.8f, 0.83f, 0.87f, 1f));
+            stats = Text("Dados", UiTheme.smallSize, UiTheme.text);
             stats.lineSpacing = 6f;
-            materialsTitle = Section("MATERIAIS");
-            stationTitle = Section("ONDE FAZER");
+            materialsTitle = Section("Materiais");
+            stationTitle = Section("Onde fazer");
             BuildStation();
             BuildBottom();
             emptyBox = UiKit.CreateRect("Vazio", rect);
             UiKit.Stretch(emptyBox, 40f, 40f, 0f, 0f);
-            TextMeshProUGUI hint = UiKit.Label(emptyBox, "Texto", "Nenhuma receita escolhida.", 21f, UiTheme.textDim, TextAlignmentOptions.Center);
+            TextMeshProUGUI hint = UiKit.Label(emptyBox, "Texto", "Nenhuma receita escolhida.", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Stretch(hint.rectTransform);
         }
 
         void BuildPreview()
         {
-            Image box = UiKit.Panel(content, "Vista", new Color(0.055f, 0.064f, 0.078f, 1f), false);
+            Image box = UiKit.Panel(content, "Vista", new Color(0f, 0f, 0f, 0.28f), false);
             previewBox = box.rectTransform;
             previewGlow = UiKit.Icon(previewBox, "Brilho", UiCoreStyle.verticalFadeSprite);
             previewGlow.preserveAspect = false;
@@ -127,10 +127,10 @@ namespace Ilhado
             UiKit.Stretch(imageRect);
             fallbackIcon = InventoryUi.ItemIcon.Create(previewBox, "Icone", 150f);
             UiKit.Place(fallbackIcon.rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 150f));
-            makesLabel = UiCoreStyle.OutlinedText(previewBox, "Rende", "", 34f, UiTheme.text, TextAlignmentOptions.TopRight);
+            makesLabel = UiCoreStyle.OutlinedText(previewBox, "Rende", "", UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.TopRight);
             makesLabel.fontStyle = FontStyles.Bold;
             UiKit.Stretch(makesLabel.rectTransform, 14f, 14f, 8f, 8f);
-            ownedLabel = UiCoreStyle.OutlinedText(previewBox, "Possui", "", 18f, UiTheme.text, TextAlignmentOptions.BottomLeft);
+            ownedLabel = UiCoreStyle.OutlinedText(previewBox, "Possui", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.BottomLeft);
             UiKit.Stretch(ownedLabel.rectTransform, 14f, 14f, 8f, 8f);
         }
 
@@ -143,21 +143,19 @@ namespace Ilhado
 
         TextMeshProUGUI Section(string text)
         {
-            TextMeshProUGUI label = Text("Secao", 17f, UiTheme.accent);
-            label.text = text;
-            label.fontStyle = FontStyles.Bold;
-            label.characterSpacing = 4f;
+            TextMeshProUGUI label = UiCoreStyle.SectionText(content, "Secao", text);
+            UiKit.Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(100f, 22f));
             return label;
         }
 
         MaterialLine CreateMaterial()
         {
             var line = new MaterialLine();
-            Image panel = UiKit.Panel(content, "Material", new Color(1f, 1f, 1f, 0.045f), false);
+            Image panel = UiKit.Panel(content, "Material", UiTheme.row, false);
             line.rect = panel.rectTransform;
             line.icon = InventoryUi.ItemIcon.Create(line.rect, "Icone", 52f);
             UiKit.Place(line.icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(7f, 0f), new Vector2(52f, 52f));
-            line.title = Line(line.rect, "Nome", 20f, 70f, 118f, 4f, 29f);
+            line.title = Line(line.rect, "Nome", UiTheme.bodySize, 70f, 118f, 4f, 29f);
             line.title.fontStyle = FontStyles.Bold;
             line.where = Line(line.rect, "Onde", 17f, 70f, 8f, 32f, 4f);
             line.where.color = UiTheme.textDim;
@@ -187,12 +185,12 @@ namespace Ilhado
 
         static Button LinkButton(RectTransform parent, UnityAction onClick)
         {
-            Button button = UiKit.Button(parent, "VerReceita", "", onClick, 17f);
+            Button button = UiCoreStyle.Button(parent, "VerReceita", "", onClick, UiTheme.smallSize);
             ColorBlock colors = button.colors;
             colors.normalColor = Color.clear;
-            colors.highlightedColor = new Color(1f, 1f, 1f, 0.1f);
-            colors.selectedColor = new Color(1f, 1f, 1f, 0.14f);
-            colors.pressedColor = new Color(1f, 1f, 1f, 0.2f);
+            colors.highlightedColor = UiTheme.rowHover;
+            colors.selectedColor = UiTheme.rowHover;
+            colors.pressedColor = new Color(1f, 1f, 1f, 0.16f);
             colors.disabledColor = Color.clear;
             button.colors = colors;
             UiKit.Stretch((RectTransform)button.transform);
@@ -207,13 +205,13 @@ namespace Ilhado
 
         void BuildStation()
         {
-            Image panel = UiKit.Panel(content, "Estacao", new Color(1f, 1f, 1f, 0.045f), false);
+            Image panel = UiKit.Panel(content, "Estacao", UiTheme.row, false);
             stationRect = panel.rectTransform;
             stationStripe = UiKit.Panel(stationRect, "Faixa", UiTheme.good, false);
             UiKit.Place(stationStripe.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(5f, stationHeight));
             stationIcon = InventoryUi.ItemIcon.Create(stationRect, "Icone", 60f);
             UiKit.Place(stationIcon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, 0f), new Vector2(60f, 60f));
-            stationName = Line(stationRect, "Nome", 20f, 86f, 12f, 6f, 48f);
+            stationName = Line(stationRect, "Nome", UiTheme.bodySize, 86f, 12f, 6f, 48f);
             stationName.fontStyle = FontStyles.Bold;
             stationStatus = UiKit.Label(stationRect, "Situacao", "", 17f, UiTheme.textDim, TextAlignmentOptions.TopLeft);
             stationStatus.overflowMode = TextOverflowModes.Ellipsis;
@@ -223,7 +221,7 @@ namespace Ilhado
 
         void BuildBottom()
         {
-            Image panel = UiKit.Panel(column, "Rodape", new Color(0.055f, 0.064f, 0.078f, 0.98f));
+            Image panel = UiKit.Panel(column, "Rodape", UiTheme.panelInset);
             bottom = panel.rectTransform;
             bottom.anchorMin = Vector2.zero;
             bottom.anchorMax = new Vector2(1f, 0f);
@@ -236,20 +234,21 @@ namespace Ilhado
             edge.rectTransform.pivot = new Vector2(0.5f, 1f);
             edge.rectTransform.anchoredPosition = Vector2.zero;
             edge.rectTransform.sizeDelta = new Vector2(0f, 2f);
-            TextMeshProUGUI amountTitle = UiCoreStyle.Line(UiKit.Label(bottom, "Titulo", "Quantidade", 19f, UiTheme.textDim));
+            TextMeshProUGUI amountTitle = UiCoreStyle.Line(UiKit.Label(bottom, "Titulo", "Quantidade", UiTheme.smallSize, UiTheme.textDim));
             UiKit.Place(amountTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(pad, -14f), new Vector2(112f, 44f));
             for (int i = 0; i < amountButtons.Length; i++)
             {
                 int mode = i;
-                amountButtons[i] = UiKit.Button(bottom, "Quantidade" + i, "", () => PickAmount(mode), 20f);
+                amountButtons[i] = UiCoreStyle.Button(bottom, "Quantidade" + i, "", () => PickAmount(mode), UiTheme.smallSize);
+                amountButtons[i].GetComponent<MenuButtonFx>().accentWidth = 0f;
                 amountLabels[i] = UiCoreStyle.Caption(amountButtons[i]);
                 amountLabels[i].fontStyle = FontStyles.Bold;
             }
-            craftButton = UiKit.Button(bottom, "Fabricar", "", Craft, 28f);
+            craftButton = UiCoreStyle.Button(bottom, "Fabricar", "", Craft, UiTheme.headerSize);
             craftTitle = UiCoreStyle.Caption(craftButton);
             craftTitle.fontStyle = FontStyles.Bold;
             UiKit.Stretch(craftTitle.rectTransform, 10f, 10f, 6f, 32f);
-            craftNote = UiCoreStyle.Line(UiKit.Label(craftButton.transform, "Nota", "", 18f, UiTheme.text, TextAlignmentOptions.Center));
+            craftNote = UiCoreStyle.Line(UiKit.Label(craftButton.transform, "Nota", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center));
             UiKit.Stretch(craftNote.rectTransform, 10f, 10f, 46f, 6f);
             var craftRect = (RectTransform)craftButton.transform;
             craftRect.anchorMin = new Vector2(0f, 1f);
@@ -258,11 +257,11 @@ namespace Ilhado
             craftHome = new Vector2(0f, -68f);
             craftRect.anchoredPosition = craftHome;
             craftRect.sizeDelta = new Vector2(-pad * 2f, 84f);
-            warning = UiCoreStyle.Line(UiKit.Label(bottom, "Aviso", "", 18f, UiTheme.accent, TextAlignmentOptions.Center));
+            warning = UiCoreStyle.Line(UiKit.Label(bottom, "Aviso", "", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.Center));
             UiKit.Place(warning.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 8f), new Vector2(440f, 28f));
             warning.enableAutoSizing = true;
             warning.fontSizeMin = 13f;
-            warning.fontSizeMax = 18f;
+            warning.fontSizeMax = UiTheme.smallSize;
         }
 
         public void Opened()
@@ -354,7 +353,7 @@ namespace Ilhado
 
         string StatsText(ItemDefinition result)
         {
-            string text = Hang(InventoryText.Stats(result));
+            string text = InventoryText.Stats(result);
             BuildPiece piece = CraftingGuide.PieceOf(result);
             if (piece == null) return text;
             builder.Clear();
@@ -369,12 +368,6 @@ namespace Ilhado
         {
             if (builder.Length > 0) builder.Append('\n');
             builder.Append("<color=").Append(InventoryUi.Hex(UiTheme.textDim)).Append('>').Append(label).Append("</color><indent=46%><b>").Append(value).Append("</b></indent>");
-        }
-
-        static string Hang(string text)
-        {
-            if (text.IndexOf("<pos=46%>", StringComparison.Ordinal) < 0) return text;
-            return text.Replace("\n", "</indent>\n").Replace("<pos=46%>", "<indent=46%>") + "</indent>";
         }
 
         string SourceOf(ItemDefinition item)
@@ -430,8 +423,8 @@ namespace Ilhado
         string StationText(CraftingStationKind station, out Color color)
         {
             color = UiTheme.good;
-            if (station == CraftingStationKind.Hand) return "Dá para fazer em qualquer lugar, sem estação.";
-            if (row.reachable) return "Ao alcance, pode fabricar.";
+            if (station == CraftingStationKind.Hand) return "Em qualquer lugar.";
+            if (row.reachable) return "Ao alcance.";
             PlayerAgent player = Game.localPlayer;
             if (player != null && CraftingStation.TryNearest(station, player.transform.position, CraftingScreen.stationHintRange, out float distance))
             {
@@ -495,12 +488,8 @@ namespace Ilhado
         void PaintAmount(int index, bool lit)
         {
             Button button = amountButtons[index];
-            ColorBlock colors = button.colors;
-            colors.normalColor = lit ? new Color(0.5f, 0.37f, 0.12f, 1f) : UiTheme.button;
-            colors.highlightedColor = lit ? new Color(0.6f, 0.45f, 0.16f, 1f) : UiTheme.buttonHover;
-            colors.selectedColor = colors.highlightedColor;
-            button.colors = colors;
-            InventoryUi.SetColor(amountLabels[index], lit ? Color.white : button.interactable ? UiTheme.text : new Color(1f, 1f, 1f, 0.28f));
+            UiCoreStyle.Paint(button, lit ? UiTheme.accentFill : UiTheme.button, lit ? UiTheme.accentFillHover : UiTheme.buttonHover);
+            button.GetComponent<MenuButtonFx>().SetColor(lit ? UiTheme.text : UiTheme.textDim);
         }
 
         void Warn(bool ready, int produced)
@@ -529,7 +518,7 @@ namespace Ilhado
             colors.selectedColor = colors.highlightedColor;
             colors.pressedColor = ready ? new Color(0.18f, 0.4f, 0.15f, 1f) : colors.normalColor;
             craftButton.colors = colors;
-            InventoryUi.SetColor(craftTitle, ready ? Color.white : UiTheme.textDim);
+            craftButton.GetComponent<MenuButtonFx>().SetColor(ready ? UiTheme.text : UiTheme.textDim);
             InventoryUi.SetColor(craftNote, ready ? new Color(0.88f, 0.97f, 0.86f, 1f) : row.state == CraftingState.NeedsStation ? UiTheme.accent : UiTheme.bad);
         }
 
@@ -669,7 +658,7 @@ namespace Ilhado
             bool any = label.text.Length > 0;
             if (label.enabled != any) label.enabled = any;
             if (!any) return y;
-            float tall = Mathf.Ceil(label.GetPreferredValues(label.text, inner, 0f).y);
+            float tall = Mathf.Ceil(UiCoreStyle.Measure(label, label.text, inner).y);
             label.rectTransform.anchoredPosition = new Vector2(pad, -y);
             label.rectTransform.sizeDelta = new Vector2(inner, tall);
             return y + tall + gap;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: rifle_caca
   displayName: "Rifle de Ca\xE7a"
-  description: "Ferrolho com luneta 4x. O tiro \xE9 instant\xE2neo e sempre reto: ignora a dist\xE2ncia, balas magn\xE9ticas e tudo mais que muda a trajet\xF3ria."
+  description: "Ferrolho com luneta de 2x a 8x. O tiro \xE9 instant\xE2neo e sempre reto: ignora a dist\xE2ncia, balas magn\xE9ticas e tudo mais que muda a trajet\xF3ria."
   category: 1
   rarity: 2
   width: 5
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 6, y: -90, z: 0}
   holdOffset: {x: 0, y: 0, z: 0}
   holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

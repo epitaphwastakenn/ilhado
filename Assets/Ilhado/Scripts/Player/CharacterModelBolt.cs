@@ -12,7 +12,8 @@ namespace Ilhado
         MeshRenderer boltRenderer;
         float cannonRaise;
 
-        bool worksBolt => boltProgress > 0f && heldItem != null && heldItem.weapon != null && heldItem.weapon.fireMode == FireMode.Bolt;
+        float boltNow => isReloading ? reload.bolt : boltProgress;
+        bool worksBolt => boltNow > 0f && heldItem != null && heldItem.weapon != null && heldItem.weapon.fireMode == FireMode.Bolt;
 
         void SetHeldBolt(ItemDefinition item)
         {
@@ -32,8 +33,8 @@ namespace Ilhado
         void PoseBoltGun()
         {
             if (!worksBolt) return;
-            float pose = BoltMotion.Pose(boltProgress);
-            float jolt = BoltMotion.Jolt(boltProgress);
+            float pose = isReloading ? 0f : BoltMotion.Pose(boltProgress);
+            float jolt = BoltMotion.Jolt(boltNow);
             poseGrip += poseAim * new Vector3(-0.015f, -0.02f, 0.035f - 0.02f * jolt) * pose;
             poseRotation *= Quaternion.Euler(-5f * pose - 2.5f * jolt, 0f, 15f * pose);
         }
@@ -62,7 +63,7 @@ namespace Ilhado
             }
             if (boltFilter != null && boltFilter.sharedMesh != null && heldFilter != null)
             {
-                BoltMotion.Place(heldItem.weapon, boltProgress, out Vector3 slide, out Quaternion turn);
+                BoltMotion.Place(heldItem.weapon, boltNow, out Vector3 slide, out Quaternion turn);
                 Transform gun = heldFilter.transform;
                 boltFilter.transform.SetLocalPositionAndRotation(gun.localPosition + gun.localRotation * slide, gun.localRotation * turn);
                 boltRenderer.enabled = heldRenderer.enabled;
@@ -70,9 +71,9 @@ namespace Ilhado
                 boltRenderer.shadowCastingMode = heldRenderer.shadowCastingMode;
             }
             if (!worksBolt || heldFilter == null) return;
-            float hand = BoltMotion.Hand(boltProgress);
+            float hand = BoltMotion.Hand(boltNow);
             if (hand <= 0.001f) return;
-            Vector3 knob = heldFilter.transform.TransformPoint(BoltMotion.Knob(heldItem.weapon, boltProgress) + new Vector3(0.012f, -0.008f, -0.012f));
+            Vector3 knob = heldFilter.transform.TransformPoint(BoltMotion.Knob(heldItem.weapon, boltNow) + new Vector3(0.012f, -0.008f, -0.012f));
             Vector3 target = Vector3.Lerp(gripWorld, knob, hand);
             SolveTwoBone(armRight, forearmRight, WristTarget(armRight, target), transform.TransformDirection(new Vector3(0.95f, -0.45f, -0.35f)), armLengths, false);
         }

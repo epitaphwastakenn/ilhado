@@ -33,6 +33,7 @@ Material:
     - _Burn: 0
     - _Keep: 0
     - _Sink: 0.3
+    - _Sway: 0.034
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Char: {r: 0.03, g: 0.026, b: 0.024, a: 1}

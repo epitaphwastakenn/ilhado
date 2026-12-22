@@ -209,7 +209,6 @@ namespace Ilhado
             Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, 0);
             if (wear.shirt > 0) Add(right ? CharacterPartGroup.ViewCuffRight : CharacterPartGroup.ViewCuffLeft, 0);
             else Add(right ? CharacterPartGroup.ViewWristRight : CharacterPartGroup.ViewWristLeft, profile[right ? Trait.WristRight : Trait.WristLeft]);
-            if (right) Add(CharacterPartGroup.ViewRing, profile[Trait.Ring]);
             float thickness = CharacterMorph.Body(profile[Trait.Body]).lowerArm;
             if (thickness == 1f) return;
             Vector3 elbow = CharacterLook.viewElbow.normalized;

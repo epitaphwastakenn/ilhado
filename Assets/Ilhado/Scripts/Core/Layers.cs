@@ -11,6 +11,8 @@ namespace Ilhado
         public const int structure = 12;
         public const int item = 13;
         public const int boss = 14;
+        public const int vehicle = 15;
+        public const int vehicleHull = 16;
 
         public const int defaultMask = 1;
         public const int worldMask = 1 << world;
@@ -20,10 +22,12 @@ namespace Ilhado
         public const int structureMask = 1 << structure;
         public const int itemMask = 1 << item;
         public const int bossMask = 1 << boss;
+        public const int vehicleMask = 1 << vehicle;
+        public const int vehicleHullMask = 1 << vehicleHull;
         public const int groundMask = defaultMask | worldMask | structureMask;
-        public const int shootMask = defaultMask | worldMask | enemyMask | playerMask | structureMask | bossMask;
-        public const int interactMask = defaultMask | worldMask | structureMask | itemMask | enemyMask;
-        public const int buildBlockMask = defaultMask | worldMask | structureMask | playerMask | enemyMask | bossMask;
+        public const int shootMask = defaultMask | worldMask | enemyMask | playerMask | structureMask | bossMask | vehicleHullMask;
+        public const int interactMask = defaultMask | worldMask | structureMask | itemMask | enemyMask | vehicleHullMask;
+        public const int buildBlockMask = defaultMask | worldMask | structureMask | playerMask | enemyMask | bossMask | vehicleHullMask;
         public const int cameraBlockMask = defaultMask | worldMask | structureMask;
 
         public static string NameOf(int layer)
@@ -37,6 +41,8 @@ namespace Ilhado
                 case structure: return "Structure";
                 case item: return "Item";
                 case boss: return "Boss";
+                case vehicle: return "Vehicle";
+                case vehicleHull: return "VehicleHull";
                 default: return null;
             }
         }

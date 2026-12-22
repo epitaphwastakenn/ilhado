@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 282861931736033535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.44, y: 0, z: 0}
+  m_LocalPosition: {x: 0.245, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -118,7 +118,7 @@ Transform:
   m_GameObject: {fileID: 3447069532826515757}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.05, y: 3.02, z: 0}
+  m_LocalPosition: {x: 0.032, y: 1.24, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -242,7 +242,7 @@ Transform:
   m_GameObject: {fileID: 5101285102211524561}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.44, y: 0, z: 0}
+  m_LocalPosition: {x: 0.245, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -451,8 +451,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.7, y: 0.3, z: 0.7}
-  m_Center: {x: 0, y: 0.15, z: 0}
+  m_Size: {x: 0.5, y: 0.24, z: 0.5}
+  m_Center: {x: 0, y: 0.12, z: 0}
 --- !u!65 &4630350085410686447
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -472,8 +472,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.14, y: 3.5, z: 0.14}
-  m_Center: {x: 0, y: 1.8, z: 0}
+  m_Size: {x: 0.12, y: 1.52, z: 0.12}
+  m_Center: {x: 0, y: 0.8, z: 0}
 --- !u!114 &7816319998625680117
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -517,9 +517,9 @@ MonoBehaviour:
   pieceId: bandeira
   kind: 7
   tier: 0
-  maxHealth: 600
-  boundsCenter: {x: 0.45, y: 1.8, z: 0}
-  boundsSize: {x: 1.5, y: 3.6, z: 0.7}
+  maxHealth: 900
+  boundsCenter: {x: 0.27, y: 0.8, z: 0}
+  boundsSize: {x: 1.04, y: 1.6, z: 0.56}
   visual: {fileID: 1850345069717114156}
   stilts: []
   renderers:
@@ -581,6 +581,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

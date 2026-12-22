@@ -111,7 +111,7 @@ namespace Ilhado
             Vector2Int run = queue[queueIndex];
             if (!generated)
             {
-                if (Game.terrain.map != Game.data.Map(run.x) || Game.terrain.seed != run.y) Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y);
+                if (Game.terrain.map != Game.data.Map(run.x) || Game.terrain.seed != run.y) Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y, pilot.worldGeneration);
                 generated = true;
                 nextTime = t + 0.6f;
                 return;

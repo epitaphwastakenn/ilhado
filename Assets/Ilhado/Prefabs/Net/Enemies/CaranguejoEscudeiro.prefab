@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: 7658590089952033784}
   - component: {fileID: 3788570563738018823}
   - component: {fileID: 5676628446688208996}
+  - component: {fileID: 8327211063285892346}
   m_Layer: 9
   m_Name: Hitbox
   m_TagString: Untagged
@@ -283,6 +284,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.62, y: 0.4, z: 0.3}
   m_Center: {x: 0, y: 1.55, z: 0.36}
+--- !u!135 &8327211063285892346
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1913536087765135067}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.3168
+  m_Center: {x: 0, y: 1.63, z: 0.38}
 --- !u!1 &1914883926953927785
 GameObject:
   m_ObjectHideFlags: 0
@@ -627,6 +649,7 @@ MonoBehaviour:
   headFraction: 0.62
   headCenter: {x: 0, y: 1.63, z: 0.38}
   headRadius: 0.33
+  headHit: {fileID: 8327211063285892346}
   aggroRange: 26
   leashRange: 55
   isRanged: 0
@@ -665,6 +688,7 @@ MonoBehaviour:
     min: 1
     max: 2
     chance: 0.25
+  corpseTime: 0
   health:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -685,6 +709,11 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  champion:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
   isPolice: 0
 --- !u!114 &990210122366601792
 MonoBehaviour:
@@ -698,6 +727,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17df66d78340121408013f338928dab3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.EnemyAnimator
+  costumes: []
   joints:
   - bone: {fileID: 6584898799023591757}
     pivot: {x: -0.56, y: 0.64, z: 0.12}
@@ -784,6 +814,7 @@ MonoBehaviour:
   voiceSound: 137
   aggroSound: 137
   deathSound: 6
+  ownDeath: 0
 --- !u!114 &7795940062491360753
 MonoBehaviour:
   m_ObjectHideFlags: 0

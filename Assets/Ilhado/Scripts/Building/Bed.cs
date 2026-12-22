@@ -67,7 +67,7 @@ namespace Ilhado
                 if (cachedShared == null || cachedSharedOwner != assignedText)
                 {
                     cachedSharedOwner = assignedText;
-                    cachedShared = "[E] Renascer aqui no lugar de " + assignedText;
+                    cachedShared = "Cama de " + assignedText;
                 }
                 return cachedShared;
             }
@@ -77,7 +77,7 @@ namespace Ilhado
         public bool CanInteract(PlayerAgent viewer)
         {
             if (viewer == null || !viewer.isAlive || !isUsable) return false;
-            if (BuildingSystem.SameName(assignedText, viewer.displayName)) return false;
+            if (assignedText.Length > 0) return false;
             return piece == null || BuildingSystem.IsAlly(piece, viewer);
         }
 
@@ -96,6 +96,7 @@ namespace Ilhado
             nextRequestTime = Time.time + 0.5f;
             if (Vector3.Distance(player.eyePosition, transform.position) > interactRange + 1.5f) return;
             if (piece != null && !BuildingSystem.IsAlly(piece, player)) return;
+            if (assignedText.Length > 0) return;
             if (Game.building != null) Game.building.ServerAssignBed(this, player.displayName);
             else ServerSetAssigned(player.displayName);
             AssignedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));

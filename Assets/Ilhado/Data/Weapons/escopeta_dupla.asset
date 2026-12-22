@@ -73,7 +73,7 @@ MonoBehaviour:
   explosionRadius: 0
   explosionDamage: 0
   explosionStructureDamage: 0
-  viewMesh: {fileID: 4300000, guid: 5fac116c4f0208c4ebfc88687c161d21, type: 2}
+  viewMesh: {fileID: 4300000, guid: 88a87a0efebdccf4589d3d89b24b8143, type: 2}
   hipPosition: {x: 0.17, y: -0.175, z: 0.32}
   adsPosition: {x: 0, y: -0.094000004, z: 0.3}
   muzzleLocal: {x: 0, y: 0.046000004, z: 0.61}
@@ -85,3 +85,37 @@ MonoBehaviour:
   layerPitch: 1
   layerVolume: 0
   tracerColor: {r: 1, g: 0.88, b: 0.6, a: 1}
+  action: 0
+  ignoresMods: 0
+  spinTime: 0
+  scopeLens: {x: 0, y: 0, z: 0}
+  scopeZoom: 4
+  reloadStyle: 2
+  parts:
+  - kind: 3
+    mesh: {fileID: 4300000, guid: 7e2e1e8fedffae34bba895b48aa4adf4, type: 2}
+    pivot: {x: 0, y: 0.014, z: 0.098000005}
+    grip: {x: 0, y: 0.014, z: 0.098000005}
+    travel: {x: 0, y: 0, z: 0}
+    turn: 41
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: 60cb32cc40e43ba448ec69620f76b8b1, type: 2}
+    pivot: {x: 0, y: 0.014, z: 0.098000005}
+    grip: {x: -0.0582, y: 0.014, z: 0.062000003}
+    travel: {x: 0, y: 0, z: -0.066}
+    turn: 0
+    loose: 1
+  - kind: 8
+    mesh: {fileID: 4300000, guid: 94b98d359402d694baa3aa04058e2e6b, type: 2}
+    pivot: {x: 0, y: 0.014, z: 0.098000005}
+    grip: {x: -0.0178, y: 0.014, z: 0.062000003}
+    travel: {x: 0, y: 0, z: -0.066}
+    turn: 0
+    loose: 1
+  worldMesh: {fileID: 0}
+  supportPoint: {x: 0, y: 0, z: 0}
+  supportUp: {x: 0, y: 0, z: 0}
+  carryPoint: {x: 0, y: 0, z: 0}
+  coneAngle: 0
+  burnDps: 0

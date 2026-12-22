@@ -79,19 +79,15 @@ namespace Ilhado
             public GameObject root;
             public GameObject rocks;
             public System.Random random;
-            public readonly MeshKit[] bands = new MeshKit[4];
+            public readonly MeshKit decor = new MeshKit();
+            public readonly MeshKit stone = new MeshKit();
             public readonly MeshKit glow = new MeshKit();
             public readonly List<Vector3> props = new List<Vector3>();
+            public readonly List<CaveBoulder> boulders = new List<CaveBoulder>();
+            public readonly List<CaveCollar> collars = new List<CaveCollar>();
             public int nodes;
 
-            public MeshKit Kit(float depth, float roll)
-            {
-                int band = CaveBand(depth, roll);
-                if (bands[band] == null) bands[band] = new MeshKit();
-                return bands[band];
-            }
-
-            public MeshKit KitAt(Vector3 point) => Kit(layout.Depth(point.x, point.z), 0.5f);
+            public MeshKit KitAt(Vector3 point) => decor;
 
             public ItemFrame Easel(Vector3 foot, Quaternion rotation) => new ItemFrame(PoiBuild.Sketch(KitAt(foot), context.terrain.biome), foot, rotation);
 
@@ -154,7 +150,7 @@ namespace Ilhado
 
         void Pebbles(CaveBuild build, Vector3 center, float spread, int count)
         {
-            MeshKit kit = build.KitAt(center);
+            MeshKit kit = build.stone;
             for (int k = 0; k < count; k++)
             {
                 Vector3 point = center + new Vector3(build.Range(-spread, spread), 0f, build.Range(-spread, spread));
@@ -429,12 +425,12 @@ namespace Ilhado
         void Stalagmite(CaveBuild build, Vector3 foot, float height, float radius)
         {
             Swatch swatch = SpireSwatch(build.layout.rock, build.random);
-            CaveShapes.Spire(build.Easel(foot, Quaternion.identity), height, radius, swatch, PoiGoods.Seed(foot));
+            CaveShapes.Spire(build.Easel(build.stone, foot, Quaternion.identity), height, radius, swatch, PoiGoods.Seed(foot));
             if (height > 1.1f && build.Chance(0.6f))
             {
                 Vector3 side = foot + new Vector3(build.Range(-1f, 1f), 0f, build.Range(-1f, 1f)).normalized * radius * 1.1f;
                 side.y = GetHeight(side.x, side.z);
-                CaveShapes.Spire(build.Easel(side, Quaternion.identity), height * build.Range(0.35f, 0.6f), radius * 0.55f, swatch, PoiGoods.Seed(side));
+                CaveShapes.Spire(build.Easel(build.stone, side, Quaternion.identity), height * build.Range(0.35f, 0.6f), radius * 0.55f, swatch, PoiGoods.Seed(side));
             }
             AddCapsule(build, foot, radius * 0.75f, height * 0.85f);
             Claim(build, foot, radius + 0.2f);
@@ -459,7 +455,7 @@ namespace Ilhado
             Swatch swatch = build.layout.rock == CaveRock.Glacier || (build.layout.rock == CaveRock.Slate && build.Chance(0.4f)) ? (build.Chance(0.5f) ? Swatch.Ice : Swatch.GlacierIce) : SpireSwatch(build.layout.rock, build.random);
             float embed = 0.45f + radius * 0.9f;
             var tip = new Vector3(floorPoint.x, ceiling - length, floorPoint.z);
-            CaveShapes.Icicle(build.Easel(tip, Quaternion.identity), length + embed, radius, swatch, PoiGoods.Seed(tip));
+            CaveShapes.Icicle(build.Easel(swatch == Swatch.Ice || swatch == Swatch.GlacierIce ? build.decor : build.stone, tip, Quaternion.identity), length + embed, radius, swatch, PoiGoods.Seed(tip));
         }
 
         static Swatch SpireSwatch(CaveRock rock, System.Random random)
@@ -476,9 +472,10 @@ namespace Ilhado
 
         void Rubble(CaveBuild build, Vector3 foot, float radius)
         {
-            Swatch swatch = SpireSwatch(build.layout.rock, build.random);
+            SpireSwatch(build.layout.rock, build.random);
             Vector3 center = foot + Vector3.up * (radius * 0.2f);
-            build.KitAt(foot).Blob(center, new Vector3(radius, radius * 0.7f, radius * 0.9f), 0, 0.28f, build.random.Next(), swatch);
+            int pick = build.random.Next();
+            AddBoulder(build, radius < 0.45f ? CaveRockForm.Pebble : (pick & 1) == 0 ? CaveRockForm.Block : CaveRockForm.Shard, center, Quaternion.Euler(0f, pick % 360, 0f), new Vector3(radius, radius * 0.7f, radius * 0.9f), (pick & 1023) / 1024f, false, true);
             if (radius >= 0.35f) AddSphere(build, center, radius * 0.7f);
             Claim(build, foot, radius);
         }
@@ -684,7 +681,7 @@ namespace Ilhado
             if (RimPoint(mouth.position + Vector3.up * mouth.height, outward, out Vector3 top))
             {
                 var size = new Vector3(build.Range(1.1f, 1.4f), build.Range(0.75f, 1f), mouth.halfWidth * build.Range(1.05f, 1.3f));
-                Slab(build, top + Vector3.up * (size.y * 0.45f) + outward * 0.2f, size, yaw + build.Range(-8f, 8f), build.Range(-7f, 7f));
+                Slab(build, top + Vector3.up * (size.y * 0.45f) + outward * 0.2f, size, yaw + build.Range(-8f, 8f), build.Range(-7f, 7f), false);
             }
             for (int s = -1; s <= 1; s += 2)
             {
@@ -696,13 +693,13 @@ namespace Ilhado
                     Vector3 radial = (side * u + Vector3.up * (v - spring)).normalized;
                     float scale = build.Range(1.1f, 1.5f);
                     var size = new Vector3(scale * build.Range(0.85f, 1.1f), scale * build.Range(1.1f, 1.4f), scale * build.Range(0.9f, 1.25f));
-                    Slab(build, shoulder + radial * (scale * 0.55f), size, yaw + build.Range(-25f, 25f), s * build.Range(6f, 18f));
+                    Slab(build, shoulder + radial * (scale * 0.55f), size, yaw + build.Range(-25f, 25f), s * build.Range(6f, 18f), false);
                 }
                 if (RimPoint(mouth.position + side * (s * mouth.halfWidth) + Vector3.up * (spring * 0.3f), outward, out Vector3 foot))
                 {
                     float scale = build.Range(1.3f, 1.9f);
                     var size = new Vector3(scale * build.Range(0.9f, 1.2f), scale * build.Range(0.75f, 1f), scale * build.Range(1f, 1.35f));
-                    Slab(build, foot + side * (s * scale * 0.62f) + outward * build.Range(0.4f, 1.4f) + Vector3.down * (scale * 0.2f), size, yaw + build.Range(-30f, 30f), s * build.Range(-8f, 8f));
+                    Slab(build, foot + side * (s * scale * 0.62f) + outward * build.Range(0.4f, 1.4f) + Vector3.down * (scale * 0.2f), size, yaw + build.Range(-30f, 30f), s * build.Range(-8f, 8f), true);
                 }
                 for (int k = 0; k < 2; k++)
                 {
@@ -710,7 +707,7 @@ namespace Ilhado
                     scatter.y = GetHeight(scatter.x, scatter.z);
                     if (layout.Distance(scatter + Vector3.up * 0.5f) < 0.6f || !build.Chance(0.75f)) continue;
                     float scale = build.Range(0.45f, 1.1f);
-                    Slab(build, scatter + Vector3.up * (scale * 0.15f), new Vector3(scale * build.Range(0.9f, 1.3f), scale * build.Range(0.55f, 0.8f), scale), build.Range(0f, 360f), build.Range(-10f, 10f));
+                    Slab(build, scatter + Vector3.up * (scale * 0.15f), new Vector3(scale * build.Range(0.9f, 1.3f), scale * build.Range(0.55f, 0.8f), scale), build.Range(0f, 360f), build.Range(-10f, 10f), true);
                 }
             }
             for (int k = 0; k < 3; k++)
@@ -719,7 +716,7 @@ namespace Ilhado
                 above.y = RawSurface(above.x, above.z);
                 if (layout.Distance(above) < 1.2f || !build.Chance(0.7f)) continue;
                 float scale = build.Range(0.5f, 1.2f);
-                Slab(build, above + Vector3.down * (scale * 0.25f), new Vector3(scale * 1.2f, scale * 0.7f, scale), build.Range(0f, 360f), build.Range(-12f, 12f));
+                Slab(build, above + Vector3.down * (scale * 0.25f), new Vector3(scale * 1.2f, scale * 0.7f, scale), build.Range(0f, 360f), build.Range(-12f, 12f), true);
             }
             for (int k = 0; k < 3; k++)
             {
@@ -728,6 +725,7 @@ namespace Ilhado
                 float sign = build.Chance(0.5f) ? 1f : -1f;
                 if (WallFoot(build, new Vector3(axis.x, GetHeight(axis.x, axis.z), axis.z), side * sign, mouth.halfWidth, -1.2f, -0.2f, out Vector3 rubble)) Rubble(build, rubble, build.Range(0.25f, 0.55f));
             }
+            FramePortal(build, mouth, index);
             CaveTheme theme = layout.chambers[0].theme;
             bool lit = theme == CaveTheme.Camp || theme == CaveTheme.Mine || build.Chance(0.4f);
             if (!lit) return;
@@ -739,19 +737,23 @@ namespace Ilhado
             }
         }
 
-        void Slab(CaveBuild build, Vector3 center, Vector3 radii, float yaw, float roll)
+        void Slab(CaveBuild build, Vector3 center, Vector3 radii, float yaw, float roll, bool shown)
         {
             if (!SlabFits(build, center, radii, yaw, roll)) return;
-            CaveRock rock = build.layout.rock;
+            if (shown && SmoothNormal(surfaceHeights, center.x, center.z, 0f).y < 0.74f) shown = false;
             Quaternion rotation = Quaternion.Euler(0f, yaw, roll);
-            MeshKit kit = build.KitAt(center);
-            kit.matrix = Matrix4x4.TRS(center, rotation, Vector3.one);
-            kit.Blob(Vector3.zero, radii, 1, 0.24f, build.random.Next(), direction => BoulderSwatch(rock, direction));
-            kit.matrix = Matrix4x4.identity;
+            float pick = (build.random.Next() & 1023) / 1024f;
+            bool wide = radii.z > radii.x;
+            var turned = new Vector3(radii.z, radii.y, radii.x);
+            CaveRockForm form = radii.y < Mathf.Max(radii.x, radii.z) * 0.6f ? CaveRockForm.Slab : radii.y > Mathf.Max(radii.x, radii.z) * 1.05f ? CaveRockForm.Pillar : CaveRockForm.Block;
+            if (shown) AddBoulder(build, form, center, wide ? rotation * Quaternion.Euler(0f, 90f, 0f) : rotation, wide ? turned : radii, pick, worldGeneration >= 2, false);
             float thin = Mathf.Min(radii.x, Mathf.Min(radii.y, radii.z)) * 0.85f;
             Vector3 axis = radii.z >= radii.x ? rotation * Vector3.forward * Mathf.Max(0f, radii.z - thin) : rotation * Vector3.right * Mathf.Max(0f, radii.x - thin);
-            AddSphere(build, center + axis * 0.6f, thin);
-            AddSphere(build, center - axis * 0.6f, thin);
+            if (shown && worldGeneration < 2)
+            {
+                AddSphere(build, center + axis * 0.6f, thin);
+                AddSphere(build, center - axis * 0.6f, thin);
+            }
             Claim(build, center, Mathf.Max(radii.x, radii.z) * 0.8f);
         }
 
@@ -781,7 +783,7 @@ namespace Ilhado
             {
                 CaveMouth mouth = layout.mouths[m];
                 var start = new Vector2(mouth.trench.x, mouth.trench.z);
-                Vector2 end = start + mouth.outward * 10f;
+                Vector2 end = start + mouth.approach * 10f;
                 var point = new Vector2(x, z);
                 Vector2 segment = end - start;
                 float t = Mathf.Clamp01(Vector2.Dot(point - start, segment) / segment.sqrMagnitude);
@@ -801,19 +803,6 @@ namespace Ilhado
             }
             rim = start;
             return false;
-        }
-
-        static Swatch BoulderSwatch(CaveRock rock, Vector3 direction)
-        {
-            bool top = direction.y > 0.5f;
-            bool low = direction.y < -0.2f;
-            switch (rock)
-            {
-                case CaveRock.Slate: return top ? Swatch.SnowMid : low ? Swatch.SlateDark : Swatch.SlateRock;
-                case CaveRock.Glacier: return top ? Swatch.SnowMid : low ? Swatch.GlacierBlue : Swatch.GlacierIce;
-                case CaveRock.RedRock: return top ? Swatch.Sandstone : low ? Swatch.RedRockDark : Swatch.RedRock;
-                default: return top ? Swatch.MossRock : low ? Swatch.BasaltDark : Swatch.Basalt;
-            }
         }
 
         void Torch(CaveBuild build, Vector3 foot)

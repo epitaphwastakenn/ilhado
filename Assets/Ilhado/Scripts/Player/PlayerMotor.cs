@@ -58,6 +58,7 @@ namespace Ilhado
         public float underTerrainTolerance = 1.5f;
         public float placementTimeout = 8f;
         public float fovMultiplier = 1f;
+        public float lookScale = 1f;
         public float moveMultiplier = 1f;
 
         public NetworkVariable<byte> moveFlags = new NetworkVariable<byte>(flagGrounded, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -152,6 +153,7 @@ namespace Ilhado
                 WaitForPlacement(dt);
                 return;
             }
+            if (SeatStep(dt, alive)) return;
             bool control = alive && agent != null;
             if (control) Look(dt);
             ApplyRecoil(dt, control);
@@ -324,14 +326,14 @@ namespace Ilhado
         public static bool SessionWorldReady()
         {
             if (Game.world == null || !Game.world.IsSpawned || !Game.worldReady) return false;
-            if (Game.terrain.seed != Game.world.seed.Value) return false;
+            if (Game.terrain.seed != Game.world.seed.Value || Game.terrain.worldGeneration != Game.world.worldGeneration.Value) return false;
             MapDefinition map = Game.world.map;
             return map == null || Game.terrain.map == map;
         }
 
         void Look(float dt)
         {
-            float zoom = Mathf.Clamp(fovMultiplier, 0.2f, 1f);
+            float zoom = Mathf.Clamp(lookScale, 0.05f, 1f);
             float sensitivity = GameSettings.mouseSensitivity;
             float mouseScale = lookSensitivity * sensitivity * zoom;
             float stickScale = stickLookSpeed * sensitivity * zoom * dt;
@@ -379,7 +381,7 @@ namespace Ilhado
             PlayerStats stats = agent != null ? agent.stats : null;
             WeaponController weapon = agent != null ? agent.weapon : null;
             Vector2 input = control ? GameInput.move : Vector2.zero;
-            bool aiming = weapon != null && weapon.isAiming;
+            bool aiming = weapon != null && (weapon.isAiming || weapon.scopeView);
             bool firing = control && GameInput.fireHeld && (weapon == null || weapon.heldItem == null || !weapon.heldItem.isConsumable);
             bool limping = isLimping;
             UpdateWater();
@@ -502,7 +504,7 @@ namespace Ilhado
         {
             float statMultiplier = stats != null ? Mathf.Max(0.1f, stats.Multiplier(StatId.MoveSpeedPercent)) : 1f;
             float water = isInWater && !localSwimming ? waterSpeedMultiplier : 1f;
-            return Mathf.Max(0f, moveMultiplier) * statMultiplier * water * slowMultiplier;
+            return Mathf.Max(0f, moveMultiplier) * statMultiplier * water * slowMultiplier * Weather.strideScale;
         }
 
         void AirAccelerate(Vector3 wishDirection, float wishSpeed, float speedCap, float dt)
@@ -638,7 +640,8 @@ namespace Ilhado
             TrackRemoteStance(dt);
             UpdateBody(dt);
             if (body == null) return;
-            if (body.enabled != alive) body.enabled = alive;
+            bool solid = alive && !isSeated;
+            if (body.enabled != solid) body.enabled = solid;
             float target = isDiving ? diveHeight : HeightOf(remote);
             if (Mathf.Abs(remoteHeight - target) < 0.0001f) return;
             remoteHeight = Mathf.MoveTowards(remoteHeight, target, crouchTransitionSpeed * dt);

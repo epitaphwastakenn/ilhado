@@ -25,14 +25,14 @@ namespace Ilhado
             return cached;
         }
 
-        public static bool IsRadmin(string address) => address != null && address.StartsWith("26.", StringComparison.Ordinal);
+        public static bool IsGameVpn(string address) => address != null && address.StartsWith("26.", StringComparison.Ordinal);
 
-        public static bool IsHamachi(string address) => address != null && address.StartsWith("25.", StringComparison.Ordinal);
+        public static bool IsOtherVpn(string address) => address != null && address.StartsWith("25.", StringComparison.Ordinal);
 
         public static int Rank(string address)
         {
-            if (IsRadmin(address)) return 0;
-            if (IsHamachi(address)) return 1;
+            if (IsGameVpn(address)) return 0;
+            if (IsOtherVpn(address)) return 1;
             if (IsPrivate(address)) return 2;
             return 3;
         }

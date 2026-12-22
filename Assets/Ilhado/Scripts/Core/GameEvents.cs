@@ -66,9 +66,9 @@ namespace Ilhado
         public static event Action<string, string> bossDefeated;
         public static event Action<string> nightOmen;
         public static event Action<int, bool> dayPhaseChanged;
-        public static event Action relicCarriersChanged;
         public static event Action<string> connectionStatus;
         public static event Action sessionEnded;
+        public static event Action<ushort, int, int, Vector3> resourceGained;
 
         public static void RaisePlayerAdded(PlayerAgent player) => playerAdded?.Invoke(player);
         public static void RaisePlayerRemoved(PlayerAgent player) => playerRemoved?.Invoke(player);
@@ -89,9 +89,9 @@ namespace Ilhado
         public static void RaiseBossDefeated(string bossName, string killer) => bossDefeated?.Invoke(bossName, killer);
         public static void RaiseNightOmen(string line) => nightOmen?.Invoke(line);
         public static void RaiseDayPhaseChanged(int day, bool night) => dayPhaseChanged?.Invoke(day, night);
-        public static void RaiseRelicCarriersChanged() => relicCarriersChanged?.Invoke();
         public static void RaiseConnectionStatus(string status) => connectionStatus?.Invoke(status);
         public static void RaiseSessionEnded() => sessionEnded?.Invoke();
+        public static void RaiseResourceGained(ushort item, int amount, int total, Vector3 point) => resourceGained?.Invoke(item, amount, total, point);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -114,9 +114,9 @@ namespace Ilhado
             bossDefeated = null;
             nightOmen = null;
             dayPhaseChanged = null;
-            relicCarriersChanged = null;
             connectionStatus = null;
             sessionEnded = null;
+            resourceGained = null;
         }
     }
 }

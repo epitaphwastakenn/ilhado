@@ -6,6 +6,7 @@ Shader "Ilhado/FxDecal"
         _Tint ("Cor", Color) = (0.03, 0.027, 0.025, 1)
         _Fade ("Presenca", Range(0, 1)) = 1
         _Heat ("Calor", Range(0, 1)) = 0
+        [HDR] _Brand ("Brasa propria", Color) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -25,6 +26,7 @@ Shader "Ilhado/FxDecal"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "FxLit.hlsl"
@@ -37,6 +39,7 @@ Shader "Ilhado/FxDecal"
                 half4 _Tint;
                 float _Fade;
                 float _Heat;
+                half4 _Brand;
             CBUFFER_END
 
             struct Attributes
@@ -71,7 +74,8 @@ Shader "Ilhado/FxDecal"
                 clip(cover - 0.004);
                 half3 color = FxLit(i.positionWS, normalize(i.normalWS), _Tint.rgb * (0.7 + 0.6 * map.g), i.positionCS) * cover;
                 float pulse = 0.5 + 0.7 * FxNoise(i.uv * 9.0 + float2(_Time.y * 0.6, -_Time.y * 0.4));
-                half3 glow = FxEmber(map.r * half(_Heat * pulse)) * cover;
+                half burn = saturate(map.r * half(_Heat * pulse));
+                half3 glow = lerp(FxEmber(burn), _Brand.rgb * (burn * burn), saturate(_Brand.a)) * cover;
                 return FxFog(color, cover, glow, i.positionCS.w);
             }
             ENDHLSL

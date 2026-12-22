@@ -117,6 +117,7 @@ namespace Ilhado
         public const int mouthLine = 51;
         public const int hairDeep = 52;
         public const int noseSkin = 53;
+        public const int nail = 54;
 
         public const int firstFixed = 64;
         public const int white = 64;
@@ -189,6 +190,8 @@ namespace Ilhado
         public const int terryShade = 190;
         public const int gumDark = 191;
         public const int strapWeb = 192;
+
+        public const int firstGear = 200;
 
         public const int mapped = 1000;
         public const int headSkin = 1000;
@@ -269,6 +272,46 @@ namespace Ilhado
             Swatch.Snow,
             Swatch.Bone,
             Swatch.CharFurDark
+        };
+
+        static readonly Swatch[] gearSwatches =
+        {
+            Swatch.HullRed,
+            Swatch.Velvet,
+            Swatch.Soot,
+            Swatch.BrassDark,
+            Swatch.Brass,
+            Swatch.Coin,
+            Swatch.WoodDark,
+            Swatch.WolfGray,
+            Swatch.WolfDark,
+            Swatch.WormSkin,
+            Swatch.LogLight,
+            Swatch.Rope,
+            Swatch.TimberRed,
+            Swatch.TimberRedDark,
+            Swatch.BlossomYellow,
+            Swatch.BlossomYellowDark,
+            Swatch.Stained,
+            Swatch.Fire,
+            Swatch.Flash,
+            Swatch.ClothWhite,
+            Swatch.ClothBlack,
+            Swatch.ClothBrown,
+            Swatch.ClothYellow,
+            Swatch.Denim,
+            Swatch.Canvas,
+            Swatch.RootDark,
+            Swatch.Sandstone,
+            Swatch.SandstoneDark,
+            Swatch.RedRock,
+            Swatch.RedRockDark,
+            Swatch.Hay,
+            Swatch.HayDark,
+            Swatch.PlasterCream,
+            Swatch.Crystal,
+            Swatch.SlateDark,
+            Swatch.BasaltDark
         };
 
         static readonly Color32[] extraColors =
@@ -358,6 +401,15 @@ namespace Ilhado
         {
             for (int i = 0; i < fixedSwatches.Length && firstFixed + i < colors.Length; i++) colors[firstFixed + i] = Palette.ColorOf(fixedSwatches[i]);
             for (int i = 0; i < extraColors.Length && firstExtra + i < colors.Length; i++) colors[firstExtra + i] = extraColors[i];
+            for (int i = 0; i < gearSwatches.Length && firstGear + i < colors.Length; i++) colors[firstGear + i] = Palette.ColorOf(gearSwatches[i]);
+        }
+
+        public static int SlotOf(Swatch swatch)
+        {
+            int index = System.Array.IndexOf(fixedSwatches, swatch);
+            if (index >= 0) return firstFixed + index;
+            index = System.Array.IndexOf(gearSwatches, swatch);
+            return index >= 0 ? firstGear + index : -1;
         }
 
         public static void PaintPalette(Color32[] pixels, int width, int height, Color32[] slots)

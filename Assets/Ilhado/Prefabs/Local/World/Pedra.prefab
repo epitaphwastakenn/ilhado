@@ -157,6 +157,8 @@ MonoBehaviour:
   maxHealth: 120
   yieldItemId: pedra
   yieldPerHit: 5
+  bonusItemId: 
+  bonusChance: 0
   berries: {fileID: 0}
   hitVfx: {fileID: 5918136738938036247, guid: 309662a74ae89444caa2ba19a5d79b19, type: 3}
   depleteVfx: {fileID: 6535325613931215832, guid: e2df3080c857b634b97b9d057f1797a0, type: 3}

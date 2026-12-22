@@ -323,6 +323,7 @@ namespace Ilhado
                 }
                 f.Solid(new Vector3(0f, 0.75f, 0f), new Vector3(0.66f, 1.5f, 0.5f));
             }
+            if (b.owner != null && b.poiIndex >= 0 && !PoiBuild.recordAll) b.owner.AddFuelPump(b.root, b.World(position + Vector3.up * 0.8f), b.rotation * PoiShapes.Yaw(yaw), new Vector3(0.8f, 1.65f, 0.64f));
         }
 
         public static void Silo(PoiBuild b, Vector3 position, float radius, float height, Swatch body)

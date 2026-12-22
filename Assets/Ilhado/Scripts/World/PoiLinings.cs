@@ -35,6 +35,7 @@ namespace Ilhado
                 case BuildingKind.Warehouse:
                 case BuildingKind.Storage:
                     return Dado(style, military ? Swatch.TundraMoss : Swatch.ConcreteDark, Swatch.ClothYellow);
+                case BuildingKind.PoliceStation:
                 case BuildingKind.Police:
                     return Dado(style, Swatch.Tarp, Swatch.White);
                 case BuildingKind.Clinic:

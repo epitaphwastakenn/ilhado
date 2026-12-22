@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: fogueira
   displayName: Fogueira
-  description: Ilumina a noite e assa carne. Chegue perto para cozinhar.
+  description: Ilumina a noite e esquenta. Fique perto dela para cozinhar carne, peixe, milho e ensopado.
   category: 10
   rarity: 0
   width: 2
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 22, y: -38, z: 0}
   holdOffset: {x: 0, y: -0.06, z: 0.1}
   holdEuler: {x: 0, y: 90, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

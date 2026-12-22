@@ -176,6 +176,7 @@ namespace Ilhado
             float cz = (a.z + b.z + c.z) / 3f;
             var style = (GroundStyle)paint[cell];
             if (style != GroundStyle.None && height > 0.05f && normal.y > 0.743f) return StyleSwatch(style, cell, cx, cz, roll);
+            if (caveLayouts.Count > 0 && CavePathPaint(cx, cz, roll, out Swatch trail)) return trail;
             if (caveLayouts.Count > 0 && CaveRockPaint(cx, cz, Mathf.Acos(Mathf.Clamp(normal.y, -1f, 1f)) * Mathf.Rad2Deg, roll, out Swatch outcrop)) return outcrop;
             return painter.Pick(height, normal, cx, cz, roll, shade, AverageTraits(ia, ib, ic));
         }
@@ -213,6 +214,7 @@ namespace Ilhado
             {
                 for (int i = minI; i < maxI; i++)
                 {
+                    if (IsCaveOpening(i, j)) continue;
                     if (IsCaveCell(i, j))
                     {
                         if (lidPoints == null) lidPoints = new List<Vector3>();
@@ -237,7 +239,7 @@ namespace Ilhado
                 {
                     for (int i = minI; i < maxI; i++)
                     {
-                        if (IsCaveCell(i, j) || !RenderCell(i, j)) continue;
+                        if (IsCaveOpening(i, j) || IsCaveCell(i, j) || !RenderCell(i, j)) continue;
                         Vector3 a = Vertex(i, j);
                         Vector3 b = Vertex(i + 1, j);
                         Vector3 c = Vertex(i + 1, j + 1);

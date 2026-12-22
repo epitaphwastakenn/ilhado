@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: bancada
   displayName: Bancada de Trabalho
-  description: "Bancada de marceneiro. Fique perto dela para fabricar caixas, cama, bandeira, mochila e as outras esta\xE7\xF5es."
+  description: "Bancada de marceneiro. Fique perto dela para fabricar caixas, cama, lampi\xF5es, mochila e as outras esta\xE7\xF5es."
   category: 10
   rarity: 0
   width: 3
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 20, y: 152, z: 0}
   holdOffset: {x: 0, y: -0.06, z: 0.1}
   holdEuler: {x: 0, y: 90, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

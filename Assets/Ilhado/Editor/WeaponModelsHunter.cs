@@ -9,6 +9,7 @@ namespace Ilhado.EditorTools
         {
             public void Optic(float y, float start, float end, float foot, float radius, S trim)
             {
+                scopeLens = V(0, y, end) * .001f;
                 float a = start + 80;
                 float b = end - 112;
                 float mid = (a + b) * .5f;
@@ -64,6 +65,9 @@ namespace Ilhado.EditorTools
             g.Barrel(52, 155, 780, 16, 11, 6, blued);
             g.Band(steel, 52, 177, 221, 17);
             g.Optic(119, -122, 250, 68, 18, brass);
+            var round = g.Loose(PartKind.Round, V(0, 54, 58), V(34, 16, -6), p => p.Cartridge(0, 54, 28, 70, 94, 6.4f));
+            round.grip = V(46, 29, 34) * .001f;
+            g.reloadStyle = ReloadStyle.TopLoad;
             return g.Finish();
         }
 
@@ -76,9 +80,27 @@ namespace Ilhado.EditorTools
             g.Down(blued, steel, 6, (-9, 78, 186, 20), (24, 79, 167, 20), (50, 89, 128, 19), (55, 96, 115, 16));
             g.Inlay(polymer, 20.4f, (88, -12), (146, -12), (115, -36), (98, -36));
             g.Loft(blued, steel, 8, (-57, 33, 51, 14), (-37, 27, 74, 22), (29, 27, 78, 22), (54, 31, 72, 21));
-            g.Band(S.MetalLight, 53, 20, 173, 20, 0, 12);
-            g.Rod(steel, V(13, 57, 60), V(46, 59, 55), 7);
-            g.Band(blued, 59, 45, 64, 9, 43);
+            g.Band(ink, 53, 24, 172, 16, 0, 12);
+            g.Shell(blued, 4, (50, 30, 47, 21), (122, 30, 47, 21));
+            var action = g.Slide(V(52, 60, 55), 62, p =>
+            {
+                p.Band(S.MetalLight, 53, 20, 122, 20, 0, 12);
+                p.Rod(steel, V(13, 57, 60), V(46, 59, 55), 7);
+                p.Band(blued, 59, 45, 64, 9, 43);
+            });
+            var strip = g.Loose(PartKind.Magazine, V(0, 62, 90), V(10, 62, -10), p =>
+            {
+                p.Block(steel, 0, 98, 60.5f, 13, 84, 3);
+                p.Block(steel, -7, 98, 63, 2, 84, 6);
+                p.Block(steel, 7, 98, 63, 2, 84, 6);
+            });
+            strip.grip = V(50, 114, 74) * .001f;
+            var column = g.Loose(PartKind.Round, V(0, 62, 90), V(0, -82, 0), p =>
+            {
+                for (int i = 0; i < 10; i++) p.Cartridge(i % 2 * 5 - 2.5f, 62 + i * 7.8f, 63, 98, 118, 5.4f);
+            });
+            column.grip = V(14, 170, 84) * .001f;
+            g.reloadStyle = ReloadStyle.TopLoad;
             g.Shell(blued, 5, (119, 32, 81, 21), (163, 34, 83, 22), (190, 33, 78, 19));
             g.Barrel(51, 163, 650, 15, 12, 6.5f, blued);
             g.Band(steel, 75, 171, 450, 11);
@@ -112,9 +134,22 @@ namespace Ilhado.EditorTools
             g.Shell(blued, 5, (-66, 41, 85, 19), (-21, 43, 87, 21), (32, 50, 79, 18));
             g.Pin(-7, 65, 23, 7, brass);
             g.Shell(blued, 6, (318, 11, 61, 47), (345, 9, 61, 56), (369, 22, 60, 46));
-            g.Band(S.PlankLight, 72, 26, 384, 5);
-            Cone(g.kit, V(0, 72, 374), 11, 35, steel, 4);
-            g.Shell(S.ClothRed, 1, (41, 73, 85, 2), (65, 73, 85, 2), (101, 73, 76, 2));
+            var dart = g.Part(PartKind.Round, V(0, 72, 60), p =>
+            {
+                p.Band(S.PlankLight, 72, 26, 384, 5);
+                Cone(p.kit, V(0, 72, 374), 11, 35, steel, 4);
+                p.Shell(S.ClothRed, 1, (41, 73, 85, 2), (65, 73, 85, 2), (101, 73, 76, 2));
+                for (int side = -1; side <= 1; side += 2) p.Block(S.Red, 8 * side, 72, 65, 10, 2, 47);
+            });
+            dart.grip = V(-14, 96, 96) * .001f;
+            dart.travel = V(0, 38, -126) * .001f;
+            var cord = g.Part(PartKind.Slide, V(0, 64, 276), p =>
+            {
+                for (int side = -1; side <= 1; side += 2) p.Beam(S.Paper, V(282 * side + 18 * side, 62, 276), V(0, 67, 35), 5, 5);
+            });
+            cord.grip = V(-6, 92, 268) * .001f;
+            cord.travel = V(0, 0, -233) * .001f;
+            g.reloadStyle = ReloadStyle.Bow;
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * 282;
@@ -126,9 +161,7 @@ namespace Ilhado.EditorTools
                 g.Rod(S.DesertSandDark, V(x, 59, 288), V(x, 69, 288), 30, 12);
                 g.Rod(blued, V(x, 67, 288), V(x, 72, 288), 20, 10);
                 g.Rod(brass, V(x, 69, 288), V(x, 74, 288), 8);
-                g.Beam(S.Paper, V(x + 18 * side, 62, 276), V(0, 67, 35), 5, 5);
                 g.Beam(ink, V(x, 36, 302), V(-42 * side, 34, 324), 4, 5);
-                g.Block(S.Red, 8 * side, 72, 65, 10, 2, 47);
                 g.Block(steel, side * 15, 71, 333, 9, 34, 21);
                 g.Beam(blued, V(side * 37, 26, 348), V(side * 46, 13, 429), 12, 13);
             }

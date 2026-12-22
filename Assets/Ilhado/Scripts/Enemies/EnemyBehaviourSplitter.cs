@@ -28,6 +28,13 @@ namespace Ilhado
         Transform lid;
         Transform glow;
 
+        public override void Enlarge(float scale)
+        {
+            slamRadius *= scale * 0.85f;
+            slamRange.y *= 1.4f;
+            slamHeight *= 1.5f;
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -124,7 +131,7 @@ namespace Ilhado
         {
             look.hidden = value == broken;
             if (value != settled) return;
-            if (slamVfxPrefab != null) Vfx.Spawn(slamVfxPrefab, transform.position, Quaternion.identity, 1f);
+            if (slamVfxPrefab != null) Vfx.Spawn(slamVfxPrefab, transform.position, Quaternion.identity, enemy.bodyScale);
             Sfx.PlayAt(SfxId.Land, transform.position, 1f, 0.6f);
             Sfx.PlayAt(SfxId.ImpactStone, transform.position, 0.9f, 0.7f);
             BossFx.Shake(transform.position, 8f, 0.22f);

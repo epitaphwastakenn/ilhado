@@ -6,6 +6,14 @@ namespace Ilhado
     {
         const float idleDelay = 0.8f;
 
+        static readonly HandShape waistShape = new HandShape(9f, 15f, 5f, 11f, new Vector3(4f, 6f, -6f), 0f);
+        static readonly HandShape foldShape = new HandShape(24f, 30f, 20f, 26f, new Vector3(-2f, -16f, 6f), 0f);
+        static readonly HandShape claspShape = new HandShape(36f, 40f, 32f, 36f, new Vector3(-2f, -30f, 12f), 0f);
+        static readonly HandShape limpShape = new HandShape(18f, 26f, 12f, 22f, new Vector3(0f, -10f, 4f), 0f);
+        static readonly HandShape chinShape = new HandShape(64f, 72f, 30f, 38f, new Vector3(-4f, -18f, -6f), -12f);
+        static readonly HandShape beltShape = new HandShape(30f, 34f, 26f, 30f, new Vector3(2f, 10f, -10f), 0f);
+        static readonly HandShape twitchShape = new HandShape(12f, 22f, 4f, 12f, new Vector3(2f, 8f, -6f), 0f);
+
         struct IdlePose
         {
             public Vector3 hips;
@@ -22,6 +30,26 @@ namespace Ilhado
             public Vector3 footLeft;
             public float toeRight;
             public float toeLeft;
+            public HandShape handRight;
+            public HandShape handLeft;
+            public Vector3 fingersRight;
+            public Vector3 fingersLeft;
+            public Vector3 palmRight;
+            public Vector3 palmLeft;
+
+            public void Hands(HandShape right, HandShape left)
+            {
+                handRight = right;
+                handLeft = left;
+            }
+
+            public void Lay(Vector3 fingers, Vector3 palm)
+            {
+                fingersRight = fingers;
+                palmRight = palm;
+                fingersLeft = new Vector3(-fingers.x, fingers.y, fingers.z);
+                palmLeft = new Vector3(-palm.x, palm.y, palm.z);
+            }
         }
 
         float stillTime;
@@ -79,10 +107,12 @@ namespace Ilhado
                     pose.hipsTurn = new Vector3(0f, shift * 3f, -shift * 2f);
                     pose.torsoTurn = new Vector3(-7f + breath * 1.2f, shift * 3f, shift * 2.5f);
                     pose.headTurn = new Vector3(-5f + breath, Look(t, 1.3f, 22f), shift * 2f);
-                    pose.right = new Vector3(0.262f, 0.965f, 0.02f);
-                    pose.left = new Vector3(-0.262f, 0.965f, 0.02f);
-                    pose.rightBend = new Vector3(1f, 0.05f, -0.45f);
-                    pose.leftBend = new Vector3(-1f, 0.05f, -0.45f);
+                    pose.right = new Vector3(0.25f, 0.925f, -0.045f);
+                    pose.left = new Vector3(-0.25f, 0.925f, -0.045f);
+                    pose.rightBend = new Vector3(1f, 0.05f, -0.75f);
+                    pose.leftBend = new Vector3(-1f, 0.05f, -0.75f);
+                    pose.Lay(new Vector3(-0.09f, -0.42f, 0.9f), new Vector3(-0.97f, 0f, -0.14f));
+                    pose.Hands(waistShape, waistShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.055f, 0f, 0.02f);
                     pose.footLeft = new Vector3(-0.055f, 0f, 0.02f);
@@ -95,6 +125,7 @@ namespace Ilhado
                     pose.left = new Vector3(0.075f, 1.105f + breath * 0.004f, 0.242f);
                     pose.rightBend = new Vector3(1f, -0.75f, 0.15f);
                     pose.leftBend = new Vector3(-1f, -0.75f, 0.15f);
+                    pose.Hands(foldShape, foldShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.06f, 0f, 0f);
                     pose.footLeft = new Vector3(-0.06f, 0f, 0.03f);
@@ -109,6 +140,7 @@ namespace Ilhado
                     pose.left = new Vector3(-0.035f, 0.94f - fidget * 0.008f, 0.23f);
                     pose.rightBend = new Vector3(0.75f, -0.7f, -0.55f);
                     pose.leftBend = new Vector3(-0.75f, -0.7f, -0.55f);
+                    pose.Hands(claspShape, claspShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(-0.035f, 0.012f, 0.035f);
                     pose.footLeft = new Vector3(0.02f, 0f, -0.01f);
@@ -124,6 +156,7 @@ namespace Ilhado
                     pose.left = new Vector3(-0.23f, 1.12f - 0.05f * Wave(t, 0.62f), 0.2f);
                     pose.rightBend = new Vector3(0.7f, -0.8f, -0.6f);
                     pose.leftBend = new Vector3(-0.7f, -0.8f, -0.6f);
+                    pose.Hands(fistShape, fistShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.toeRight = pose.toeLeft = hop * 16f;
                     pose.footRight = new Vector3(0.03f, hop * 0.016f, 0f);
@@ -137,6 +170,7 @@ namespace Ilhado
                     pose.left = new Vector3(-0.045f, 0.965f, -0.225f);
                     pose.rightBend = new Vector3(1f, -0.1f, -0.75f);
                     pose.leftBend = new Vector3(-1f, -0.1f, -0.75f);
+                    pose.Hands(waistShape, waistShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.045f, 0f, 0f);
                     pose.footLeft = new Vector3(-0.045f, 0f, 0f);
@@ -151,6 +185,8 @@ namespace Ilhado
                     pose.left = new Vector3(-0.17f, 1.2f + 0.035f * Wave(t, 2.6f, 0.3f), 0.455f);
                     pose.rightBend = new Vector3(0.6f, -0.9f, 0f);
                     pose.leftBend = new Vector3(-0.6f, -0.9f, 0f);
+                    pose.Hands(limpShape, limpShape);
+                    pose.Lay(new Vector3(0f, -0.6f, 0.8f), new Vector3(0f, -0.8f, -0.6f));
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.015f, 0f, -0.075f);
                     pose.footLeft = new Vector3(-0.015f, 0f, 0.05f);
@@ -167,6 +203,7 @@ namespace Ilhado
                     pose.left = new Vector3(-0.27f + 0.05f * sway, 1.17f - 0.17f * Wave(t, beat * 2f, 0.12f), 0.25f);
                     pose.rightBend = new Vector3(0.9f, -0.7f, -0.3f);
                     pose.leftBend = new Vector3(-0.9f, -0.7f, -0.3f);
+                    pose.Hands(looseFist, looseFist);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.toeRight = Mathf.Max(0f, sway) * 26f;
                     pose.toeLeft = Mathf.Max(0f, -sway) * 26f;
@@ -183,6 +220,7 @@ namespace Ilhado
                     pose.left = new Vector3(0.09f, 1.09f, 0.238f);
                     pose.rightBend = new Vector3(0.35f, -1f, 0.35f);
                     pose.leftBend = new Vector3(-0.8f, -0.8f, 0.1f);
+                    pose.Hands(chinShape, foldShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.03f, 0f, 0.045f);
                     break;
@@ -195,6 +233,8 @@ namespace Ilhado
                     pose.left = new Vector3(-0.128f, 0.915f, 0.212f);
                     pose.rightBend = new Vector3(1f, -0.15f, -0.5f);
                     pose.leftBend = new Vector3(-1f, -0.15f, -0.5f);
+                    pose.Hands(beltShape, beltShape);
+                    pose.Lay(new Vector3(-0.42f, -0.88f, 0.12f), new Vector3(-0.2f, 0f, -1f));
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footLeft = new Vector3(-0.045f, 0f, 0.115f);
                     pose.toeLeft = -9f + 13f * Mathf.Max(0f, Wave(t, 1.05f));
@@ -211,6 +251,7 @@ namespace Ilhado
                     pose.left = new Vector3(-0.085f, 0.965f + puff * 0.003f, -0.212f);
                     pose.rightBend = Vector3.Lerp(new Vector3(0.35f, -0.2f, -1f), new Vector3(1f, 0.25f, 0.3f), wipe);
                     pose.leftBend = new Vector3(-1f, -0.1f, -0.65f);
+                    pose.Hands(foldShape, foldShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.045f, 0f, 0.05f);
                     pose.footLeft = new Vector3(-0.03f, 0f, -0.02f);
@@ -221,10 +262,11 @@ namespace Ilhado
                     pose.hipsTurn = new Vector3(5f, 0f, 0f);
                     pose.torsoTurn = new Vector3(4f + breath, 0f, 0f);
                     pose.headTurn = new Vector3(4f, Look(t, 9.4f, 9f), 0f);
-                    pose.right = new Vector3(0.375f, 0.925f + twitch, 0.05f);
-                    pose.left = new Vector3(-0.375f, 0.925f - twitch, 0.05f);
+                    pose.right = new Vector3(0.4f, 0.905f + twitch, 0.06f);
+                    pose.left = new Vector3(-0.4f, 0.905f - twitch, 0.06f);
                     pose.rightBend = new Vector3(0.9f, 0.1f, -0.8f);
                     pose.leftBend = new Vector3(-0.9f, 0.1f, -0.8f);
+                    pose.Hands(twitchShape, twitchShape);
                     pose.rightWeight = pose.leftWeight = 1f;
                     pose.footRight = new Vector3(0.105f, 0f, -0.03f);
                     pose.footLeft = new Vector3(-0.105f, 0f, 0.035f);
@@ -269,7 +311,6 @@ namespace Ilhado
             target += (side > 0f ? idle.footRight : idle.footLeft) * idleBlend;
             float toe = side > 0f ? idle.toeRight : idle.toeLeft;
             footPitch += toe * idleBlend;
-            target.y += Mathf.Max(0f, toe) * 0.0011f * idleBlend;
         }
     }
 }

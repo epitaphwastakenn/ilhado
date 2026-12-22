@@ -16,6 +16,7 @@ namespace Ilhado.EditorTools
         const float assumedLodBias = 2f;
         const float assumedViewSpan = 1.678f;
         const float farHandover = 210f;
+        const float bushReach = 170f;
 
         void BuildFlora(WorldProps props)
         {
@@ -218,14 +219,15 @@ namespace Ilhado.EditorTools
 
         static float CullFraction(float size, float distance) => assumedLodBias * size / (assumedViewSpan * distance);
 
-        GameObject LodObject(string name, FloraSmith high, FloraSmith low, float nearDistance, float cullFraction)
+        GameObject LodObject(string name, FloraSmith high, FloraSmith low, float nearDistance, float cullFraction, Material skin = null)
         {
+            if (skin == null) skin = lit;
             Mesh nearMesh = BuildKit.SaveMesh(high.kit, meshFolder + "/" + name + ".asset");
             Mesh farMesh = BuildKit.SaveMesh(low.kit, meshFolder + "/" + name + " LOD1.asset");
             GameObject root = BuildKit.NewObject(name, null, Layers.world);
-            MeshRenderer near = BuildKit.AddMesh(root, nearMesh, lit, true);
+            MeshRenderer near = BuildKit.AddMesh(root, nearMesh, skin, true);
             GameObject farObject = BuildKit.NewObject("LOD1", root.transform, Layers.world);
-            MeshRenderer far = BuildKit.AddMesh(farObject, farMesh, lit, false);
+            MeshRenderer far = BuildKit.AddMesh(farObject, farMesh, skin, false);
             far.receiveShadows = true;
             Bounds bounds = nearMesh.bounds;
             float size = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
@@ -251,12 +253,17 @@ namespace Ilhado.EditorTools
         {
             var (high, low) = Model(name, model);
             float size = Mathf.Max(high.top, high.crown * 2f);
-            GameObject root = LodObject(name, high, low, 80f + size * 1.5f, CullFraction(size, farHandover));
+            GameObject root = LodObject(name, high, low, 80f + size * 1.5f, CullFraction(size, farHandover), FireMaterials.tree);
             AddStem(root, high);
             float vfxHeight = Mathf.Clamp(high.top * 0.42f, 1.2f, 6f);
             ResourceNode node = AddNode(root, new NodeSpec { kind = ResourceKind.Wood, maxHealth = health, itemId = "madeira", yieldPerHit = 6, hitVfx = woodChips, depleteVfx = burst, vfxHeight = vfxHeight });
             node.burntMesh = BurntMesh(name, model, false);
             node.burntFarMesh = BurntMesh(name, model, true);
+            if (name.StartsWith("Palmeira"))
+            {
+                node.bonusItemId = "coco";
+                node.bonusChance = 0.4f;
+            }
             return new FloraPrefab { prefab = Save(root), info = high.info, far = FarMesh(name, model) };
         }
 
@@ -357,7 +364,7 @@ namespace Ilhado.EditorTools
             GameObject berries = BuildKit.NewObject("Frutinhas", root.transform, Layers.world);
             MeshRenderer berryRenderer = BuildKit.AddMesh(berries, berryMesh, lit, false);
             var group = root.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.03f, new Renderer[] { body, berryRenderer }) });
+            group.SetLODs(new[] { new LOD(CullFraction(1.9f, bushReach), new Renderer[] { body, berryRenderer }) });
             group.RecalculateBounds();
             AddInteraction(root, center, 1f);
             AddNode(root, new NodeSpec { kind = ResourceKind.Berry, maxHealth = 30f, itemId = "frutinhas", yieldPerHit = 3, hitVfx = null, depleteVfx = berryBurst, vfxHeight = 0.6f });
@@ -383,7 +390,7 @@ namespace Ilhado.EditorTools
             sphere.center = new Vector3(0f, 0.55f, 0f);
             sphere.radius = 0.55f;
             var group = root.AddComponent<LODGroup>();
-            group.SetLODs(new[] { new LOD(0.03f, new Renderer[] { body, fruitRenderer }) });
+            group.SetLODs(new[] { new LOD(CullFraction(1.9f, bushReach), new Renderer[] { body, fruitRenderer }) });
             group.RecalculateBounds();
             AddInteraction(root, new Vector3(0f, 0.7f, 0f), 1.15f);
             AddNode(root, new NodeSpec { kind = ResourceKind.Berry, maxHealth = 30f, itemId = "frutinhas", yieldPerHit = 3, hitVfx = null, depleteVfx = berryBurst, vfxHeight = 0.9f });

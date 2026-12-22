@@ -17,9 +17,7 @@ namespace Ilhado
         readonly InventorySlot[] hotbar = new InventorySlot[10];
         InventoryScreen screen;
         RectTransform body;
-        TextMeshProUGUI nameLabel;
         TextMeshProUGUI armorValue;
-        TextMeshProUGUI armorDetail;
         MenuPreview preview;
         RawImage portrait;
 
@@ -33,8 +31,7 @@ namespace Ilhado
 
         void Build(RectTransform column)
         {
-            TextMeshProUGUI header = InventoryUi.Header(column, "Personagem");
-            nameLabel = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", UiTheme.textDim);
+            InventoryUi.Header(column, "Personagem");
             body = UiKit.CreateRect("Corpo", column);
             UiKit.Stretch(body, 0f, 0f, InventoryUi.headerHeight, 0f);
             BuildPortrait();
@@ -49,13 +46,11 @@ namespace Ilhado
             Image armorBox = UiKit.Panel(body, "Protecao", new Color(0f, 0f, 0f, 0.25f), false);
             UiKit.Place(armorBox.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(right, -14f - slotStep * 3f), new Vector2(slotSize, slotSize));
             InventoryUi.Frame(armorBox.rectTransform, UiTheme.border, 1f);
-            TextMeshProUGUI armorTitle = UiKit.Label(armorBox.rectTransform, "Titulo", "Proteção", UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Top);
+            TextMeshProUGUI armorTitle = UiKit.Label(armorBox.rectTransform, "Titulo", "Proteção", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Top);
             UiKit.Stretch(armorTitle.rectTransform, 2f, 2f, 7f, 0f);
             armorValue = UiKit.Label(armorBox.rectTransform, "Valor", "0%", UiTheme.headerSize, UiTheme.armor, TextAlignmentOptions.Center);
             armorValue.fontStyle = FontStyles.Bold;
-            UiKit.Stretch(armorValue.rectTransform, 2f, 2f, 10f, 4f);
-            armorDetail = UiKit.Label(armorBox.rectTransform, "Detalhe", "", UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Bottom);
-            UiKit.Stretch(armorDetail.rectTransform, 2f, 2f, 0f, 5f);
+            UiKit.Stretch(armorValue.rectTransform, 2f, 2f, 20f, 0f);
             float inner = width - edge * 2f;
             float weaponWidth = (inner - 14f) * 0.5f;
             InventoryUi.SectionLabel(body, "Armas", new Vector2(edge, -492f), inner);
@@ -92,11 +87,9 @@ namespace Ilhado
             UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, 445f));
             InventoryUi.Frame(frame, UiTheme.border, 1f);
             var image = UiKit.CreateRect("Modelo", frame);
-            UiKit.Stretch(image, 0, 0, 0, 22);
+            UiKit.Stretch(image);
             portrait = image.gameObject.AddComponent<RawImage>();
             image.gameObject.AddComponent<MenuDragArea>().dragged += dx => preview?.Drag(dx);
-            var hint = UiKit.Label(frame, "Girar", "Arraste para girar", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Bottom);
-            UiKit.Stretch(hint.rectTransform, 0, 0, 0, 6);
         }
 
         void ShowModel(ItemStack[] equipment)
@@ -137,27 +130,25 @@ namespace Ilhado
             {
                 if (slots[i] != null) slots[i].Bind(i < equipment.Length ? equipment[i] : ItemStack.empty);
             }
-            CaptionWeapon(EquipSlot.Primary, 1, inventory);
-            CaptionWeapon(EquipSlot.Secondary, 2, inventory);
+            CaptionWeapon(EquipSlot.Primary, inventory);
+            CaptionWeapon(EquipSlot.Secondary, inventory);
             int heldKey = InventoryBridge.HeldKey(inventory);
             for (int key = InventoryRules.firstBindableKey; key <= InventoryRules.lastBindableKey; key++)
             {
                 ushort item = key < bindings.Length ? (ushort)bindings[key] : (ushort)0;
                 hotbar[key].BindHotkey(item, InventoryBridge.Count(inventory, item), heldKey == key);
             }
-            PlayerAgent player = Game.localPlayer;
-            InventoryUi.SetText(nameLabel, player != null ? player.displayName : "");
             PaintArmor(equipment);
             ShowModel(equipment);
         }
 
-        void CaptionWeapon(EquipSlot slot, int key, PlayerInventory inventory)
+        void CaptionWeapon(EquipSlot slot, PlayerInventory inventory)
         {
             InventorySlot target = slots[(int)slot];
             ItemDefinition definition = target.stack.definition;
             if (definition == null)
             {
-                target.SetCaption(target.caption + " (tecla " + key + ")", UiTheme.textDim);
+                target.SetCaption(target.caption, UiTheme.textDim);
                 return;
             }
             string text = definition.displayName;
@@ -192,17 +183,14 @@ namespace Ilhado
         void PaintArmor(ItemStack[] equipment)
         {
             float armor = 0f;
-            int pieces = 0;
             for (int i = 0; i < InventoryRules.clothingSlots.Length; i++)
             {
                 int index = (int)InventoryRules.clothingSlots[i];
                 ItemDefinition definition = index < equipment.Length ? equipment[index].definition : null;
                 if (definition == null) continue;
-                pieces++;
                 armor += Mathf.Max(0f, definition.armor);
             }
             InventoryUi.SetText(armorValue, Mathf.RoundToInt(armor) + "%");
-            InventoryUi.SetText(armorDetail, pieces == 0 ? "pelado!" : pieces == 1 ? "1 peça" : pieces + " peças");
             armorValue.color = armor > 0f ? UiTheme.armor : UiTheme.textDim;
         }
     }

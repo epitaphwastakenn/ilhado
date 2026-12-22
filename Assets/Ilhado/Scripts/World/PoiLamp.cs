@@ -15,23 +15,39 @@ namespace Ilhado
         public float spinSpeed;
 
         Light[] lights = new Light[0];
+        LampShade[] shades = new LampShade[0];
         float[] baseIntensities = new float[0];
+        float[] baseRanges = new float[0];
         float offset;
         const float dayShare = 0.4f;
         float checkTimer;
         bool lit = true;
         bool near = true;
         const float reach = 110f;
+        const float lensRoom = 2.2f;
+        const float smokeReach = 60f;
         bool blinkOn = true;
 
         void Awake()
         {
             lights = GetComponentsInChildren<Light>(true);
             baseIntensities = new float[lights.Length];
-            for (int i = 0; i < lights.Length; i++) baseIntensities[i] = lights[i].intensity;
+            baseRanges = new float[lights.Length];
+            shades = new LampShade[lights.Length];
+            bool render = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+            for (int i = 0; i < lights.Length; i++)
+            {
+                baseIntensities[i] = lights[i].intensity;
+                baseRanges[i] = lights[i].range;
+                if (!render) continue;
+                shades[i] = LampShade.Of(lights[i]);
+                if (spinner == null) continue;
+                shades[i].nearPlane = lensRoom;
+                shades[i].beacon = true;
+            }
             Vector3 position = transform.position;
             offset = Mathf.Abs(position.x * 0.37f + position.z * 0.71f) % 10f;
-            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) return;
+            if (render) return;
             for (int i = 0; i < lights.Length; i++) lights[i].enabled = false;
             if (flame != null) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             enabled = false;
@@ -43,7 +59,7 @@ namespace Ilhado
             if (checkTimer <= 0f)
             {
                 checkTimer = 0.5f;
-                SetLit(!nightOnly || (Game.dayNight != null && Game.dayNight.nightBlend > 0.3f));
+                SetLit(!nightOnly || (Game.dayNight != null && Game.dayNight.nightBlend > 0.3f) || Weather.gloom > 0.34f + offset * 0.02f);
                 SetNear(Near());
             }
             if (!lit) return;
@@ -56,10 +72,14 @@ namespace Ilhado
                 if (glow != null) glow.enabled = show;
             }
             float scale = show ? 1f : 0f;
-            if (Game.dayNight != null) scale *= Mathf.Lerp(dayShare, 1f, Mathf.Max(Game.dayNight.nightBlend, Game.dayNight.caveDarkness));
+            if (Game.dayNight != null) scale *= Mathf.Lerp(dayShare, 1f, Mathf.Max(Game.dayNight.nightBlend, Game.dayNight.caveDarkness, Weather.gloom));
             if (flicker > 0f) scale *= 1f - flicker * Mathf.PerlinNoise(Time.time * 8f + offset, offset);
-            for (int i = 0; i < lights.Length; i++) lights[i].intensity = baseIntensities[i] * scale;
-            if (flame != null && lamp != null) FxLights.Submit(lamp.transform.position, lamp.range * 0.6f, lamp.color, lamp.intensity * 0.7f);
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (shades[i] != null) shades[i].Shine(baseIntensities[i] * scale, baseRanges[i]);
+                else lights[i].intensity = baseIntensities[i] * scale;
+            }
+            if (flame != null && shades.Length > 0 && shades[0] != null && shades[0].distance < smokeReach) FxLights.Submit(lights[0].transform.position, shades[0].range * 0.6f, lights[0].color, shades[0].strength * 0.7f);
         }
 
         bool Near()

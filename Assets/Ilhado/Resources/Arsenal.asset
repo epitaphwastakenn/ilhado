@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1cd903284f142959915e72c849a99d7, type: 3}
+  m_Name: Arsenal
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ArsenalLibrary
+  gears:
+  - weapon: {fileID: 11400000, guid: b809954d8aa0d0d40b27aef3e6996763, type: 2}
+    view: {fileID: 8855495876495401040, guid: e1c14142873defb4981eaaea341a5472, type: 3}
+    world: {fileID: 751736904532265685, guid: e6962c845d177e04db5027fb6a0ddfbf, type: 3}
+  - weapon: {fileID: 11400000, guid: ee3c59ac93838284baecb21fc9da4ec3, type: 2}
+    view: {fileID: 3430823481436607964, guid: 77d80778184fcbd4f8c1d8863bdc6480, type: 3}
+    world: {fileID: 8293384564547000436, guid: a0e133d2b71763544897f60574faeec7, type: 3}
+  - weapon: {fileID: 11400000, guid: 0f75a01302fb3564da9afecdaca71c9f, type: 2}
+    view: {fileID: 9130380296240958555, guid: c12be174719905d40afb6b62e2938de9, type: 3}
+    world: {fileID: 8410055366396244810, guid: de09d7e9b0cfe984b897a41dfc1d5e57, type: 3}
+  - weapon: {fileID: 11400000, guid: 544a50a571619834fa5ffeb4ca64bf02, type: 2}
+    view: {fileID: 6044342091568520186, guid: eba1fa5d549aa5840a7330baff4b1fcf, type: 3}
+    world: {fileID: 3883049088745533973, guid: c365a331cfccf0f42964cc24812debcb, type: 3}
+  beam: {fileID: 5381131320377814638, guid: 419beb7bbe70e4c44b4eb8b130a606fa, type: 3}
+  beamBody: {fileID: 4487386839718194364, guid: d76899b3b7638fe4fb86598b46850ff7, type: 3}
+  beamBrand: {fileID: 4320245533308081470, guid: 1e7b539eb1ebcca4086b66cff630d1fc, type: 3}
+  beamSteam: {fileID: 493524047371913315, guid: 942599a9ad2f67b4da5cf858e7fa2e21, type: 3}
+  beamDeath: {fileID: 69828254468032401, guid: 923379f51d17aa04083d3e29e0d993ee, type: 3}
+  stream: {fileID: 5958794109401848584, guid: 48237be0b93b21d41a9abcdaee7c9782, type: 3}
+  railTrail: {fileID: 5879304157557243720, guid: 576853fdd44e06b4fad949a904bfefd3, type: 3}
+  railHit: {fileID: 4127505207838840800, guid: a4253c72f5826c4429eee84bad01839a, type: 3}
+  railPierce: {fileID: 953742700441743506, guid: 23f540b0f9afda94fb880e508a884b33, type: 3}
+  railFlashView: {fileID: 8755454858122474506, guid: fe92248ea1746d24bad70f1052336f3c, type: 3}
+  railFlashWorld: {fileID: 286072798288911249, guid: 19643b3b85d24a44bb4bbdb42585cffe, type: 3}
+  rocket: {fileID: 216385695657197378, guid: 63750338f7939d44982fbeb7c8de3b22, type: 3}
+  rocketFlashView: {fileID: 7204325854965960247, guid: e7e36c602080c74499c417c1386c3d85, type: 3}
+  rocketFlashWorld: {fileID: 7476621585033257322, guid: e57712662ec5e144c833e881343a86fa, type: 3}
+  backblast: {fileID: 1910978071042460293, guid: ee7e140f9d94b534f90bca19067101bb, type: 3}

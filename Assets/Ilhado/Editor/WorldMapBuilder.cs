@@ -35,7 +35,7 @@ namespace Ilhado.EditorTools
                 Undergrowth(props.fernLarge.prefab, 800, new Vector2(0.62f, 1f), 0.7f, 140f, new Vector2(1.1f, 1.8f)),
                 Undergrowth(props.bush.prefab, 1300, new Vector2(0.32f, 1f), 0.75f, 220f, new Vector2(0.9f, 1.5f)),
                 Undergrowth(props.bushLarge.prefab, 450, new Vector2(0.5f, 1f), 1.1f, 260f, new Vector2(0.9f, 1.4f)),
-                Undergrowth(props.mushrooms.prefab, 600, new Vector2(0.62f, 1f), 0.4f, 70f, new Vector2(0.9f, 1.6f)),
+                Still(Undergrowth(props.mushrooms.prefab, 600, new Vector2(0.62f, 1f), 0.4f, 70f, new Vector2(0.9f, 1.6f))),
                 Undergrowth(props.groundCover.prefab, 6000, new Vector2(0.45f, 1f), 0.35f, 90f, new Vector2(0.8f, 1.5f)),
                 Meadow(props.grassIsland, 8000, new Vector2(0f, 0.72f), 140f),
                 Meadow(props.tallGrass, 2500, new Vector2(0.05f, 0.5f), 150f),
@@ -84,8 +84,8 @@ namespace Ilhado.EditorTools
                 Debris("Troncos Caidos", 340, new Vector2(0.55f, 1f), Variant(props.snowyLog, 1f, new Vector2(0.8f, 1.25f), everywhere)),
                 Debris("Tocos", 280, new Vector2(0.4f, 1f), Variant(props.snowyStump, 1f, new Vector2(0.8f, 1.3f), everywhere)),
                 Undergrowth(props.snowyBush.prefab, 1400, new Vector2(0.3f, 1f), 0.8f, 220f, new Vector2(0.85f, 1.45f)),
-                Undergrowth(props.brownMushrooms.prefab, 500, new Vector2(0.6f, 1f), 0.4f, 70f, new Vector2(0.9f, 1.6f)),
-                Undergrowth(props.twigs.prefab, 2500, new Vector2(0.45f, 1f), 0.3f, 80f, new Vector2(0.8f, 1.4f)),
+                Still(Undergrowth(props.brownMushrooms.prefab, 500, new Vector2(0.6f, 1f), 0.4f, 70f, new Vector2(0.9f, 1.6f))),
+                Still(Undergrowth(props.twigs.prefab, 2500, new Vector2(0.45f, 1f), 0.3f, 80f, new Vector2(0.8f, 1.4f))),
                 Lowland(Meadow(props.grassTundra, 6000, new Vector2(0f, 0.7f), 140f)),
                 Decor(props.snowMound, 600, ScatterZone.Inland, 6f, new Vector2(0.7f, 1.7f)),
                 Decor(props.iceChunk, 200, ScatterZone.Beach, 6f, new Vector2(0.7f, 1.5f)),
@@ -306,6 +306,13 @@ namespace Ilhado.EditorTools
             rule.cullDistance = cull;
             rule.maxSlope = 34f;
             rule.attempts = 24;
+            rule.sway = true;
+            return rule;
+        }
+
+        static ScatterRule Still(ScatterRule rule)
+        {
+            rule.sway = false;
             return rule;
         }
 
@@ -318,6 +325,7 @@ namespace Ilhado.EditorTools
             rule.cullDistance = cull;
             rule.clearance = 0.3f;
             rule.attempts = 16;
+            rule.sway = true;
             return rule;
         }
 
@@ -388,6 +396,7 @@ namespace Ilhado.EditorTools
             ScatterRule rule = Decor(prefab, count, ScatterZone.Inland, 2.5f, new Vector2(0.8f, 1.3f));
             rule.clusterScale = 0.05f;
             rule.clusterThreshold = 0.55f;
+            rule.sway = true;
             return rule;
         }
 

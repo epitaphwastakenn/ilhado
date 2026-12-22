@@ -15,6 +15,7 @@ namespace Ilhado
         static Sprite arrow;
         static Sprite diamond;
         static Sprite frame;
+        static Sprite reach;
 
         public static Sprite circleSprite
         {
@@ -61,6 +62,15 @@ namespace Ilhado
             }
         }
 
+        public static Sprite reachSprite
+        {
+            get
+            {
+                if (reach == null) reach = BuildReach();
+                return reach;
+            }
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
@@ -69,6 +79,25 @@ namespace Ilhado
             arrow = null;
             diamond = null;
             frame = null;
+            reach = null;
+        }
+
+        static Sprite BuildReach()
+        {
+            var texture = new Texture2D(frameSize, frameSize, TextureFormat.RGBA32, false) { name = "MapaAlcance", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[frameSize * frameSize];
+            float half = frameSize * 0.5f;
+            float outer = half - 2f;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float distance = new Vector2(i % frameSize + 0.5f - half, i / frameSize + 0.5f - half).magnitude;
+                float inside = Mathf.Clamp01(outer - distance);
+                float rim = Mathf.Clamp01(distance - outer + 6f);
+                pixels[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * inside * Mathf.Lerp(0.18f, 1f, rim)));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, frameSize, frameSize), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         static Sprite Build(string name, int shape, int size = MapIcons.size)

@@ -56,10 +56,10 @@ namespace Ilhado.EditorTools
                 Strip(color, 8, 6, (z, 9), (z - 5, -6), (z - 4, -16), (z + 3, -23));
             }
 
-            public void Grip(S color, S edge = polymer)
+            public void Grip(S color, S edge = polymer, bool hollow = false)
             {
                 Down(color, edge, 7, (-14, -28, 29, 19), (6, -27, 22, 20), (20, -32, 15, 20), (87, -54, -3, 20), (101, -61, -4, 21));
-                Down(edge, edge, 5, (99, -62, -3, 22), (108, -64, -5, 22), (111, -62, -8, 20));
+                if (!hollow) Down(edge, edge, 5, (99, -62, -3, 22), (108, -64, -5, 22), (111, -62, -8, 20));
                 Inlay(edge, 20.4f, (-25, -25), (5, -25), (-11, -82), (-43, -82));
                 for (int i = 0; i < 4; i++)
                 {

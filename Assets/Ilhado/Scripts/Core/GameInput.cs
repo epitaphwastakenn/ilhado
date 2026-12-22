@@ -37,6 +37,8 @@ namespace Ilhado
     public static partial class GameInput
     {
         public const int hotbarCount = 9;
+        public const int buttonCount = (int)GameButton.Prone + 1;
+        const string escapePath = "<Keyboard>/escape";
 
         static InputAction moveAction;
         static InputAction lookMouseAction;
@@ -46,6 +48,8 @@ namespace Ilhado
         static InputAction crouchAction;
         static InputAction fireAction;
         static InputAction aimAction;
+        static InputAction acceptAction;
+        static InputAction declineAction;
         static InputAction[] buttonActions;
         static bool ready;
         static int simulatedPresses;
@@ -123,6 +127,13 @@ namespace Ilhado
             return RawPressed(button);
         }
 
+        public static bool acceptPressed { get { Ensure(); return InvitePressed(acceptAction); } }
+        public static bool declinePressed { get { Ensure(); return InvitePressed(declineAction); } }
+        public static string acceptLabel => LabelOf(acceptAction);
+        public static string declineLabel => LabelOf(declineAction);
+
+        static bool InvitePressed(InputAction action) => action.WasPressedThisFrame() && !(UiFocus.isActive && action.activeControl != null && action.activeControl.device is Gamepad);
+
         public static void SimulatePress(GameButton button) => simulatedPresses |= 1 << (int)button;
 
         public static void ClearSimulation()
@@ -143,6 +154,9 @@ namespace Ilhado
         {
             DisposeActions();
             ClearSimulation();
+            sessionKeys = null;
+            usingPad = false;
+            nameCache.Clear();
         }
 
         static void DisposeActions()
@@ -150,7 +164,7 @@ namespace Ilhado
             if (!ready) return;
             bindings.Clear();
             ready = false;
-            foreach (InputAction action in new[] { moveAction, lookMouseAction, lookStickAction, scrollAction, sprintAction, crouchAction, fireAction, aimAction }) action.Dispose();
+            foreach (InputAction action in new[] { moveAction, lookMouseAction, lookStickAction, scrollAction, sprintAction, crouchAction, fireAction, aimAction, acceptAction, declineAction }) action.Dispose();
             foreach (InputAction action in buttonActions) action.Dispose();
         }
 
@@ -171,14 +185,16 @@ namespace Ilhado
             crouchAction = Button("Crouch", "<Keyboard>/c", "<Keyboard>/leftCtrl", "<Gamepad>/buttonEast");
             fireAction = Button("Fire", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
             aimAction = Button("Aim", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
-            buttonActions = new InputAction[(int)GameButton.Prone + 1];
+            acceptAction = Button("GroupAccept", "<Keyboard>/y", "<Gamepad>/dpad/right");
+            declineAction = Button("GroupDecline", "<Keyboard>/n", "<Gamepad>/leftShoulder");
+            buttonActions = new InputAction[buttonCount];
             buttonActions[(int)GameButton.Jump] = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             buttonActions[(int)GameButton.Reload] = Button("Reload", "<Keyboard>/r", "<Gamepad>/buttonWest");
             buttonActions[(int)GameButton.Interact] = Button("Interact", "<Keyboard>/f", "<Gamepad>/buttonNorth");
             buttonActions[(int)GameButton.Inventory] = Button("Inventory", "<Keyboard>/tab", "<Keyboard>/i", "<Gamepad>/select");
             buttonActions[(int)GameButton.Map] = Button("Map", "<Keyboard>/m", "<Gamepad>/dpad/up");
             buttonActions[(int)GameButton.Chat] = Button("Chat", "<Keyboard>/enter", "<Keyboard>/t", "<Keyboard>/numpadEnter");
-            buttonActions[(int)GameButton.Pause] = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
+            buttonActions[(int)GameButton.Pause] = Button("Pause", escapePath, "<Gamepad>/start");
             buttonActions[(int)GameButton.Perspective] = Button("Perspective", "<Keyboard>/v", "<Gamepad>/rightStickPress");
             buttonActions[(int)GameButton.Build] = Button("Build", "<Keyboard>/b", "<Gamepad>/dpad/down");
             buttonActions[(int)GameButton.Drop] = Button("Drop", "<Keyboard>/g");
@@ -202,7 +218,16 @@ namespace Ilhado
         static InputAction Button(string name, params string[] bindings)
         {
             var action = new InputAction(name, InputActionType.Button);
-            foreach (string binding in bindings) action.AddBinding(binding);
+            int keys = 0;
+            int pads = 0;
+            foreach (string binding in bindings)
+            {
+                action.AddBinding(binding);
+                if (binding.StartsWith(padPrefix)) pads++;
+                else if (binding != escapePath) keys++;
+            }
+            if (keys > 0 && keys < keySlots) action.AddBinding(string.Empty);
+            if (pads == 0) action.AddBinding(string.Empty, groups: padSlot);
             action.Enable();
             return action;
         }

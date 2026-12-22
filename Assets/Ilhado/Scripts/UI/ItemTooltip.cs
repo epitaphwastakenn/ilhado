@@ -70,7 +70,7 @@ namespace Ilhado
             {
                 shownText = text;
                 label.text = text;
-                float height = label.GetPreferredValues(text, width - padding * 2f, 0f).y;
+                float height = UiCoreStyle.Measure(label, text, width - padding * 2f).y;
                 panel.sizeDelta = new Vector2(width, Mathf.Ceil(height + padding * 2f + 4f));
             }
             accent.color = color;

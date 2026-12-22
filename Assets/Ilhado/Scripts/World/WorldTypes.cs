@@ -23,7 +23,8 @@ namespace Ilhado
         FishingCamp,
         SurvivorCamp,
         Outpost,
-        GasStation
+        GasStation,
+        DeadZone
     }
 
     public enum ResourceKind
@@ -55,7 +56,8 @@ namespace Ilhado
         Concrete,
         Camp,
         Arena,
-        Yard
+        Yard,
+        DeadZone
     }
 
     public interface IWorldHeights
@@ -82,6 +84,7 @@ namespace Ilhado
         public int seed;
         public int mapHash;
         public int themeCount;
+        public int generation;
     }
 
     public struct Obstacle

@@ -14,7 +14,6 @@ namespace Ilhado
         public float fadeAfter = 10f;
         public float fadeTime = 1f;
         public float width = 560f;
-        public float bottom = 214f;
         public int maxLength = 160;
         public string groupPrefix = "/g ";
 
@@ -40,9 +39,9 @@ namespace Ilhado
         }
 
         Hud hud;
+        HudSlot slot;
         RectTransform area;
         RectTransform linesRoot;
-        Image linesBackground;
         TMP_InputField input;
         TextMeshProUGUI channelLabel;
         Image channelBadge;
@@ -59,23 +58,20 @@ namespace Ilhado
         {
             hud = owner;
             area = UiKit.CreateRect("Area", transform);
-            UiKit.Place(area, Vector2.zero, Vector2.zero, new Vector2(24f, bottom), new Vector2(width, 40f));
+            UiKit.Place(area, Vector2.zero, Vector2.zero, new Vector2(HudStack.edge, HudStack.edge), new Vector2(width, 40f));
+            slot = hud.stack.Add(HudZone.Vitals, area, 100);
+            slot.Show(true, 0f);
             linesRoot = UiKit.CreateRect("Lines", area);
-            UiKit.Place(linesRoot, Vector2.zero, Vector2.zero, new Vector2(0f, 44f), new Vector2(width, 0f));
+            UiKit.Place(linesRoot, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(width, 0f));
             var layout = linesRoot.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.LowerLeft;
-            layout.padding = new RectOffset(10, 10, 6, 6);
-            layout.spacing = 2f;
+            layout.spacing = 3f;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
+            layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
             var fitter = linesRoot.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            linesBackground = UiKit.Panel(linesRoot, "Background", new Color(0f, 0f, 0f, 0.5f), false);
-            UiKit.Stretch(linesBackground.rectTransform);
-            linesBackground.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            linesBackground.enabled = false;
             for (int i = 0; i < Mathf.Max(visibleLines, openLines); i++) order.Add(CreateLine(i));
             BuildInput();
             GameEvents.chatReceived += OnChatReceived;
@@ -91,18 +87,24 @@ namespace Ilhado
 
         Line CreateLine(int index)
         {
-            TextMeshProUGUI label = UiCoreStyle.Text(linesRoot, "Line" + index, string.Empty, UiTheme.smallSize + 1f, UiTheme.text, TextAlignmentOptions.BottomLeft);
-            label.textWrappingMode = TextWrappingModes.Normal;
-            var line = new Line { label = label, rect = label.rectTransform };
-            line.group = label.gameObject.AddComponent<CanvasGroup>();
+            Image back = UiKit.Panel(linesRoot, "Line" + index, InventoryUi.WithAlpha(UiTheme.panel, 0.62f), false);
+            var padding = back.gameObject.AddComponent<HorizontalLayoutGroup>();
+            padding.padding = new RectOffset(9, 9, 3, 4);
+            padding.childControlWidth = true;
+            padding.childControlHeight = true;
+            padding.childForceExpandWidth = false;
+            padding.childForceExpandHeight = true;
+            TextMeshProUGUI label = UiKit.Label(back.transform, "Text", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Left);
+            var line = new Line { label = label, rect = back.rectTransform };
+            line.group = back.gameObject.AddComponent<CanvasGroup>();
             line.group.blocksRaycasts = false;
-            label.gameObject.SetActive(false);
+            back.gameObject.SetActive(false);
             return line;
         }
 
         void BuildInput()
         {
-            input = UiKit.InputField(area, "Input", "Digite sua mensagem...  (/g fala com o grupo)", UiTheme.smallSize + 1f);
+            input = UiKit.InputField(area, "Input", "Mensagem   ·   /g fala só com o grupo", UiTheme.smallSize);
             var inputRect = (RectTransform)input.transform;
             UiKit.Place(inputRect, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(width, 38f));
             input.characterLimit = maxLength;
@@ -113,7 +115,7 @@ namespace Ilhado
             if (input.textViewport != null) input.textViewport.offsetMin = new Vector2(92f, input.textViewport.offsetMin.y);
             channelBadge = UiKit.Panel(inputRect, "Channel", UiTheme.panelHeader, false);
             UiKit.Place(channelBadge.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(80f, 30f));
-            channelLabel = UiKit.Label(channelBadge.rectTransform, "Text", "Todos", UiTheme.tinySize + 1f, UiTheme.text, TextAlignmentOptions.Center);
+            channelLabel = UiKit.Label(channelBadge.rectTransform, "Text", "Todos", UiTheme.tinySize, UiTheme.text, TextAlignmentOptions.Center);
             channelLabel.fontStyle = FontStyles.Bold;
             UiKit.Stretch(channelLabel.rectTransform);
             input.onSubmit.AddListener(OnSubmit);
@@ -134,7 +136,7 @@ namespace Ilhado
             input.gameObject.SetActive(true);
             input.SetTextWithoutNotify(string.Empty);
             SetChannel(false);
-            linesBackground.enabled = true;
+            RaiseLines(true);
             UiCoreStyle.Select(input);
             input.ActivateInputField();
         }
@@ -150,10 +152,12 @@ namespace Ilhado
             isOpen = false;
             closeFrame = Time.frameCount;
             UiFocus.typing = false;
-            linesBackground.enabled = false;
+            RaiseLines(false);
             if (input != null && input.isFocused) input.DeactivateInputField();
             pendingHide = true;
         }
+
+        void RaiseLines(bool typing) => linesRoot.anchoredPosition = new Vector2(0f, typing ? 44f : 0f);
 
         void OnSubmit(string text)
         {
@@ -173,7 +177,7 @@ namespace Ilhado
         void OnValueChanged(string value)
         {
             if (!isOpen) return;
-            if (Time.frameCount <= openFrame + 2 && (value == "t" || value == "T"))
+            if (Time.frameCount <= openFrame + 2 && GameInput.Writes(GameButton.Chat, value))
             {
                 input.SetTextWithoutNotify(string.Empty);
                 value = string.Empty;

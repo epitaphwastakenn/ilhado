@@ -37,24 +37,15 @@ namespace Ilhado
         public InventorySave contents;
     }
 
-    public struct RelicPing
-    {
-        public ulong clientId;
-        public string name;
-        public Vector3 position;
-        public float shownAt;
-        public float until;
-    }
-
-    public class BossDirector : NetworkBehaviour
+    public partial class BossDirector : NetworkBehaviour
     {
         public GameObject[] bossPrefabs = new GameObject[0];
         public GameObject chestPrefab;
         public float announceHour = 17f;
         public float lateSpawnDelay = 12f;
         public float relicCheckInterval = 0.5f;
-        public float relicRevealInterval = 120f;
-        public float relicRevealSeconds = 5f;
+        public const string staffId = "cajado_julgamento";
+        public float staffChance = 0.1f;
         public int coinMin = 150;
         public int coinMax = 400;
         public int epicMods = 2;
@@ -68,12 +59,8 @@ namespace Ilhado
         public NetworkVariable<int> cycle = new NetworkVariable<int>(0);
         public NetworkVariable<int> omen = new NetworkVariable<int>(0);
 
-        readonly List<Vector3> carrierPositions = new List<Vector3>();
-        readonly List<string> carrierNames = new List<string>();
         readonly Dictionary<string, ushort> knownRelics = new Dictionary<string, ushort>();
         readonly List<string> staleNames = new List<string>();
-        readonly List<RelicPing> relicPingList = new List<RelicPing>();
-        readonly Dictionary<string, double> nextReveal = new Dictionary<string, double>();
         readonly List<ItemStack> lootBuffer = new List<ItemStack>(8);
         readonly List<ushort> pool = new List<ushort>(32);
         readonly List<BossChestSave> pendingChests = new List<BossChestSave>();
@@ -92,9 +79,6 @@ namespace Ilhado
         bool subscribedSave;
 
         public int cycleIndex => cycle.Value;
-        public IReadOnlyList<Vector3> relicCarrierPositions => carrierPositions;
-        public IReadOnlyList<string> relicCarrierNames => carrierNames;
-        public IReadOnlyList<RelicPing> relicPings => relicPingList;
         public IReadOnlyList<BossBase> bosses => BossBase.all;
 
         public BossBase activeBoss
@@ -108,7 +92,7 @@ namespace Ilhado
                 for (int i = 0; i < list.Count; i++)
                 {
                     BossBase boss = list[i];
-                    if (boss == null || !boss.IsSpawned || !boss.isAlive) continue;
+                    if (boss == null || !boss.IsSpawned || !boss.isAlive || boss.isEvent) continue;
                     if (boss.NetworkObjectId == wanted) return boss;
                     if (fallback == null) fallback = boss;
                 }
@@ -139,24 +123,18 @@ namespace Ilhado
             if (subscribedSave && Game.save != null) Game.save.capturing -= OnCapturing;
             subscribedSave = false;
             if (DebugCheats.bossSpawnHandler == (Action<PlayerAgent>)SpawnBossFor) DebugCheats.bossSpawnHandler = null;
-            carrierPositions.Clear();
-            carrierNames.Clear();
             knownRelics.Clear();
-            relicPingList.Clear();
-            nextReveal.Clear();
         }
 
         void Update()
         {
             if (!IsSpawned) return;
-            ExpirePings();
             if (!IsServer) return;
             carrierTimer -= Time.deltaTime;
             if (carrierTimer <= 0f)
             {
                 carrierTimer = Mathf.Max(0.1f, relicCheckInterval);
                 TrackRelicPickups();
-                RevealCarriers();
             }
             WorldState world = Game.world;
             if (world == null || !world.contentReady) return;
@@ -172,6 +150,7 @@ namespace Ilhado
                 SpawnRestored(restore);
             }
             if (pendingChests.Count > 0) RestoreChests();
+            TickNews(world);
             TickSchedule(world);
         }
 
@@ -216,7 +195,7 @@ namespace Ilhado
             BossBase current = activeBoss;
             if (current != null)
             {
-                if (Game.chat != null) Game.chat.ServerAnnounce(current.displayName + " ainda domina a Arena. Derrotem-no antes que outro desperte!");
+                if (Game.chat != null) Game.chat.ServerAnnounce(current.displayName + " continua à solta" + WhereText(current.transform.position) + ". Nenhum outro chefe desperta enquanto ele viver.");
                 return;
             }
             SpawnNext(ArenaPosition(), true);
@@ -301,7 +280,7 @@ namespace Ilhado
             GameObject prefab = PrefabFor(bossId);
             if (prefab == null) return null;
             if (Game.terrain != null && Game.terrain.isGenerated) position = Game.terrain.ClampToBounds(position);
-            return Spawn(prefab, position, arenaCenter, 1f, 1f, 1f);
+            return Spawn(prefab, position, arenaCenter, 1f, 1f, 1f, false);
         }
 
         void DismissActive()
@@ -324,8 +303,9 @@ namespace Ilhado
             int alive = AlivePlayers();
             float healthMultiplier = (1f + healthPerCycle * index) * (1f + healthPerPlayer * Mathf.Max(0, alive - 1));
             float damageMultiplier = 1f + damagePerCycle * index;
-            BossBase boss = Spawn(prefab, position, position, healthMultiplier, damageMultiplier, 1f);
+            BossBase boss = Spawn(prefab, position, position, healthMultiplier, damageMultiplier, 1f, false);
             if (boss == null) return null;
+            boss.ServerSetMarching(true);
             cycle.Value = index + 1;
             lastBossId = bossId;
             nextBossId = null;
@@ -340,8 +320,11 @@ namespace Ilhado
             GameObject prefab = PrefabFor(restore.activeBossId);
             if (prefab == null) return;
             Vector3 position = restore.hasArena ? restore.activeArena : ArenaPosition();
-            BossBase boss = Spawn(prefab, position, position, restore.activeHealthMultiplier, restore.activeDamageMultiplier, restore.activeHealth01);
-            if (boss != null) AnnounceArrival(boss);
+            BossBase boss = Spawn(prefab, position, position, restore.activeHealthMultiplier, restore.activeDamageMultiplier, restore.activeHealth01, false);
+            if (boss == null) return;
+            boss.ServerSetMarching(true);
+            if (Game.chat != null) Game.chat.ServerAnnounce(boss.displayName + " continua à solta" + WhereText(position) + ".");
+            ArrivedRpc(ItemText.Fixed64(boss.displayName), boss.transform.position);
         }
 
         void RestoreChests()
@@ -368,7 +351,7 @@ namespace Ilhado
             lootBuffer.Clear();
         }
 
-        BossBase Spawn(GameObject prefab, Vector3 position, Vector3 arenaCenter, float healthMultiplier, float damageMultiplier, float health01)
+        BossBase Spawn(GameObject prefab, Vector3 position, Vector3 arenaCenter, float healthMultiplier, float damageMultiplier, float health01, bool isEvent)
         {
             Vector3 ground = BossWorld.ready ? new Vector3(position.x, BossWorld.TerrainHeight(position), position.z) : position;
             Vector3 home = BossWorld.ready ? new Vector3(arenaCenter.x, BossWorld.TerrainHeight(arenaCenter), arenaCenter.z) : arenaCenter;
@@ -385,6 +368,7 @@ namespace Ilhado
             }
             boss.ServerInit(Mathf.Max(0.1f, healthMultiplier), Mathf.Max(0.1f, damageMultiplier), home);
             boss.ServerSetHealth01(Mathf.Clamp(health01, 0.01f, 1f));
+            if (isEvent) boss.ServerMarkEvent();
             try
             {
                 networkObject.Spawn(true);
@@ -395,14 +379,14 @@ namespace Ilhado
                 if (instance != null) Destroy(instance);
                 return null;
             }
-            activeBossRef.Value = new NetworkObjectReference(networkObject);
+            if (!isEvent) activeBossRef.Value = new NetworkObjectReference(networkObject);
             Debug.Log("[Chefes] " + boss.displayName + " surgiu (vida x" + healthMultiplier.ToString("0.00") + ", dano x" + damageMultiplier.ToString("0.00") + ").");
             return boss;
         }
 
         void AnnounceArrival(BossBase boss)
         {
-            if (Game.chat != null) Game.chat.ServerAnnounce(boss.displayName + " despertou na Arena! Derrotem-no para conquistar a relíquia.");
+            if (Game.chat != null) Game.chat.ServerAnnounce(boss.displayName + " despertou na Arena! Derrotem-no antes que ele saia caçando pelo mapa.");
             ArrivedRpc(ItemText.Fixed64(boss.displayName), boss.transform.position);
         }
 
@@ -522,6 +506,7 @@ namespace Ilhado
             if (!coinStack.isEmpty) lootBuffer.Add(coinStack);
             AddRandom(items, ItemCategory.Mod, Rarity.Epic, epicMods, false);
             AddRandom(items, ItemCategory.Ammo, Rarity.Relic, ammoStacks, true);
+            AddStaff(items);
             if (lootBuffer.Count == 0) return;
             string title = !string.IsNullOrEmpty(boss.chestTitle) ? boss.chestTitle : "Baú do " + boss.displayName;
             Vector3 position = boss.ChestSpot();
@@ -535,6 +520,13 @@ namespace Ilhado
                 }
             }
             lootBuffer.Clear();
+        }
+
+        void AddStaff(ItemDatabase items)
+        {
+            if (Random.value >= staffChance) return;
+            ItemDefinition staff = items.Get(items.IndexOf(staffId));
+            if (staff != null && staff.weapon != null) lootBuffer.Add(items.Create(staffId, 1, staff.weapon.magazineSize));
         }
 
         void AddRandom(ItemDatabase items, ItemCategory category, Rarity rarity, int amount, bool anyRarity)
@@ -560,55 +552,6 @@ namespace Ilhado
             pool.Clear();
         }
 
-        void ExpirePings()
-        {
-            float now = Time.time;
-            for (int i = relicPingList.Count - 1; i >= 0; i--)
-            {
-                if (now < relicPingList[i].until) continue;
-                relicPingList.RemoveAt(i);
-                RebuildCarriers();
-            }
-        }
-
-        void RebuildCarriers()
-        {
-            carrierPositions.Clear();
-            carrierNames.Clear();
-            for (int i = 0; i < relicPingList.Count; i++)
-            {
-                carrierPositions.Add(relicPingList[i].position);
-                carrierNames.Add(relicPingList[i].name);
-            }
-            GameEvents.RaiseRelicCarriersChanged();
-        }
-
-        void RevealCarriers()
-        {
-            double now = Now();
-            List<PlayerAgent> players = Game.players;
-            for (int i = 0; i < players.Count; i++)
-            {
-                PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive || player.inventory == null || player.inventory.visuals.Value.relic == 0) continue;
-                string name = player.displayName;
-                if (string.IsNullOrEmpty(name)) continue;
-                if (!nextReveal.TryGetValue(name, out double due))
-                {
-                    nextReveal[name] = now + relicRevealInterval;
-                    continue;
-                }
-                if (now < due) continue;
-                nextReveal[name] = now + relicRevealInterval;
-                RelicPingRpc(player.OwnerClientId, ItemText.Fixed64(name), player.transform.position);
-            }
-        }
-
-        public double SecondsToReveal(PlayerAgent player)
-        {
-            return player != null && nextReveal.TryGetValue(player.displayName, out double due) ? System.Math.Max(0d, due - Now()) : -1d;
-        }
-
         void TrackRelicPickups()
         {
             staleNames.Clear();
@@ -628,7 +571,7 @@ namespace Ilhado
                 if (relic == 0) continue;
                 ItemDefinition definition = Game.items != null ? Game.items.Get(relic) : null;
                 string relicName = definition != null ? definition.displayName : "uma relíquia";
-                if (Game.chat != null) Game.chat.ServerAnnounce(name + " carrega " + relicName + "! A posição dele aparece no mapa a cada 2 minutos.");
+                if (Game.chat != null) Game.chat.ServerAnnounce(name + " carrega " + relicName + "!");
                 RelicFxRpc(player.transform.position);
             }
             for (int i = 0; i < staleNames.Count; i++) knownRelics.Remove(staleNames[i]);
@@ -724,7 +667,7 @@ namespace Ilhado
         {
             string name = bossName.ToString();
             GameEvents.RaiseBossAnnounced(name, position);
-            BossFx.Sound(SfxId.BossRoar, position, 1f, 0.9f, 100000f);
+            BossFx.Sound(SfxId.BossRoar, position, 1f, 0.9f, 350f);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
@@ -732,23 +675,6 @@ namespace Ilhado
         {
             GameEvents.RaiseBossDefeated(bossName.ToString(), killerName.ToString());
             Sfx.Play(SfxId.Victory, 0.9f, 1f);
-        }
-
-        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
-        void RelicPingRpc(ulong clientId, FixedString64Bytes carrier, Vector3 position)
-        {
-            string name = carrier.ToString();
-            for (int i = relicPingList.Count - 1; i >= 0; i--)
-            {
-                if (relicPingList[i].clientId == clientId) relicPingList.RemoveAt(i);
-            }
-            relicPingList.Add(new RelicPing { clientId = clientId, name = name, position = position, shownAt = Time.time, until = Time.time + relicRevealSeconds });
-            RebuildCarriers();
-            PlayerAgent local = Game.localPlayer;
-            if (local == null) return;
-            if (local.OwnerClientId == clientId) GameEvents.Notify("A relíquia revelou sua posição para todos!", UiTheme.bad);
-            else GameEvents.Notify("A relíquia de " + name + " foi localizada a " + Mathf.RoundToInt(BossBase.PlanarDistance(local.transform.position, position)) + " m. Veja no mapa!", UiTheme.accent);
-            Sfx.Play(SfxId.RelicPickup, 0.6f, 0.8f);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

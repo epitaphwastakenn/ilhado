@@ -5,8 +5,11 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class DeathBag : ContainerBase
+    public partial class DeathBag : ContainerBase
     {
+        const float gatherSeconds = 4f;
+        const float gatherRadius = 1.4f;
+
         public float lifetimeMinutes = 20f;
         public int maxRows = 40;
         public string ownerName;
@@ -58,6 +61,45 @@ namespace Ilhado
             bag.NetworkObject.Spawn(true);
             bag.Fill(items);
             return bag;
+        }
+
+        public static void ServerRenameOwner(string old, string next)
+        {
+            if (!Game.isServer) return;
+            for (int i = 0; i < active.Count; i++)
+            {
+                DeathBag bag = active[i];
+                if (bag == null || !bag.IsSpawned || !NetText.SameName(bag.ownerName, old)) continue;
+                bag.ownerName = next;
+                bag.title = "Mochila de " + next;
+                bag.networkTitle.Value = ItemText.Fixed64(bag.title);
+            }
+        }
+
+        public static DeathBag ServerGather(Vector3 position, List<ItemStack> items, string ownerName)
+        {
+            if (!Game.isServer || items == null || items.Count == 0) return null;
+            Vector3 ground = ItemPrefabs.GroundPoint(position);
+            string wanted = "Mochila de " + (string.IsNullOrEmpty(ownerName) ? "Sobrevivente" : ownerName);
+            for (int i = 0; i < active.Count; i++)
+            {
+                DeathBag bag = active[i];
+                if (bag == null || !bag.IsSpawned || bag.title != wanted || Time.timeAsDouble - bag.spawnTime > gatherSeconds) continue;
+                if ((bag.transform.position - ground).sqrMagnitude > gatherRadius * gatherRadius) continue;
+                bag.Fill(items);
+                return bag;
+            }
+            return ServerSpawn(position, items, ownerName);
+        }
+
+        public void ServerFall()
+        {
+            if (!IsServer || !IsSpawned) return;
+            Vector3 position = transform.position + Vector3.down * 0.55f;
+            ServerCloseAll();
+            List<ItemStack> items = ServerTakeAll();
+            NetworkObject.Despawn(true);
+            ServerSpawn(position, items, ownerName);
         }
 
         public override void OnNetworkSpawn()

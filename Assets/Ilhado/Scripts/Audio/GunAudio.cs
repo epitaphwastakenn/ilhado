@@ -15,7 +15,10 @@ namespace Ilhado
         Fifty,
         Shotgun,
         Lmg,
-        Bow
+        Bow,
+        Minigun,
+        Railgun,
+        Rocket
     }
 
     [DisallowMultipleComponent]
@@ -79,7 +82,10 @@ namespace Ilhado
             new Profile(SfxId.GunFiftyClose, SfxId.GunFiftyNear, SfxId.GunFiftyFar, SfxId.GunTailLarge, 1000f),
             new Profile(SfxId.GunShotgunClose, SfxId.GunShotgunNear, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f),
             new Profile(SfxId.GunLmgClose, SfxId.GunLmgNear, SfxId.GunLmgFar, SfxId.GunTailMedium, 700f),
-            new Profile(SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, 70f)
+            new Profile(SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, 70f),
+            new Profile(SfxId.MinigunShot, SfxId.MinigunShot, SfxId.GunLmgFar, SfxId.GunTailMedium, 700f),
+            new Profile(SfxId.RailShot, SfxId.RailShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 900f),
+            new Profile(SfxId.RocketLaunch, SfxId.RocketLaunch, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f)
         };
 
         public static GunAudio instance { get; private set; }
@@ -116,6 +122,7 @@ namespace Ilhado
         float nextListenerSearch;
         float nextPrune;
         bool frozen;
+        float launchWet;
 
         public int activeVoices
         {
@@ -309,6 +316,8 @@ namespace Ilhado
         void PlayOwner(GunVoice gun, float pitch, int emitter, float loudness, bool tail)
         {
             Profile profile = profiles[(int)gun];
+            SoundSpace.Listen();
+            launchWet = SoundSpace.earWet;
             LimitReports(emitter);
             Launch(profile.close, emitter, 3, false, false, Vector3.zero, localVolume * loudness, pitch, 22000f, 0f, 0.0);
             if (!tail || !profile.hasTail) return;
@@ -319,15 +328,17 @@ namespace Ilhado
 
         void PlayShot(GunVoice gun, Vector3 position, float pitch, int emitter, float loudness, bool tail)
         {
-            if (!TryListener(out Vector3 ear)) return;
+            if (!SoundSpace.Listen()) return;
             Profile profile = profiles[(int)gun];
-            float distance = Vector3.Distance(ear, position);
             float range = profile.range * Mathf.Clamp(loudness, 0.3f, 1.5f);
-            if (distance >= range) return;
-            float gain = Gain(distance, range, referenceDistance) * Mathf.Min(1f, loudness);
+            if (!SoundSpace.Resolve(position, range, true, out SoundSpace.Heard heard)) return;
+            float distance = heard.distance;
+            position = heard.position;
+            launchWet = heard.wet;
+            float gain = Gain(distance, range, referenceDistance) * Mathf.Min(1f, loudness) * heard.gain;
             if (gain <= 0.003f) return;
             double delay = Delay(distance);
-            float cutoff = Cutoff(distance);
+            float cutoff = Mathf.Min(Cutoff(distance), heard.cutoff);
             float blend = profile.hasFar ? Smooth(farBlendStart, farBlendEnd, distance) : 0f;
             float nearWeight = Mathf.Cos(blend * Mathf.PI * 0.5f);
             float farWeight = Mathf.Sin(blend * Mathf.PI * 0.5f);
@@ -348,16 +359,19 @@ namespace Ilhado
 
         void PlayBlast(Vector3 position, float radius, bool large)
         {
-            if (!TryListener(out Vector3 ear)) return;
-            float distance = Vector3.Distance(ear, position);
+            if (!SoundSpace.Listen()) return;
             float range = large ? Mathf.Clamp(radius * 170f, 450f, 950f) : Mathf.Clamp(radius * 90f, 120f, 300f);
-            if (distance >= range) return;
-            float gain = Gain(distance, range, large ? explosionReference : referenceDistance) * (large ? 1f : 0.5f);
+            Vector3 origin = position;
+            if (!SoundSpace.Resolve(position, range, true, out SoundSpace.Heard heard)) return;
+            float distance = heard.distance;
+            position = heard.position;
+            launchWet = heard.wet;
+            float gain = Gain(distance, range, large ? explosionReference : referenceDistance) * (large ? 1f : 0.5f) * heard.gain;
             if (gain <= 0.003f) return;
             double delay = Delay(distance);
-            float cutoff = Cutoff(distance);
+            float cutoff = Mathf.Min(Cutoff(distance), heard.cutoff);
             float pitch = Random.Range(0.94f, 1.06f) * (large ? Mathf.Lerp(1.08f, 0.8f, Mathf.InverseLerp(3f, 7f, radius)) : 1.3f);
-            int emitter = Mathf.RoundToInt(position.x * 0.5f) * 73856093 ^ Mathf.RoundToInt(position.z * 0.5f) * 19349663;
+            int emitter = Mathf.RoundToInt(origin.x * 0.5f) * 73856093 ^ Mathf.RoundToInt(origin.z * 0.5f) * 19349663;
             float blend = large ? Smooth(70f, 320f, distance) : 0f;
             float nearWeight = Mathf.Cos(blend * Mathf.PI * 0.5f);
             float farWeight = Mathf.Sin(blend * Mathf.PI * 0.5f);
@@ -372,6 +386,7 @@ namespace Ilhado
             float distance = Vector3.Distance(ear, position);
             if (distance >= shellRange) return;
             float gain = volume * (1f - distance / shellRange);
+            launchWet = SoundSpace.earWet;
             Launch(hull ? SfxId.ShellHull : SfxId.ShellBrass, 0, 0, false, true, position, gain, Random.Range(0.92f, 1.1f), 22000f, 0f, Mathf.Max(0f, delay));
         }
 
@@ -431,6 +446,7 @@ namespace Ilhado
             source.volume = level;
             source.spatialBlend = spatial ? 1f : 0f;
             source.spread = spread;
+            source.reverbZoneMix = launchWet;
             source.transform.position = position;
             bool filtered = cutoff < 20000f;
             voice.filter.enabled = filtered;

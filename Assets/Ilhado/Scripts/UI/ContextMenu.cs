@@ -39,7 +39,7 @@ namespace Ilhado
         void Setup(RectTransform parent, RectTransform root)
         {
             layer = parent;
-            Image background = UiKit.Panel(root, "Painel", new Color(0.06f, 0.065f, 0.075f, 1f));
+            Image background = UiKit.Panel(root, "Painel", UiTheme.panelSolid);
             panel = background.rectTransform;
             panel.anchorMin = new Vector2(0.5f, 0.5f);
             panel.anchorMax = new Vector2(0.5f, 0.5f);
@@ -90,13 +90,8 @@ namespace Ilhado
         void CreateButton()
         {
             int index = buttons.Count;
-            Button button = UiKit.Button(panel, "Opcao", "", () => Choose(index), UiTheme.smallSize);
-            ColorBlock colors = button.colors;
-            colors.normalColor = new Color(1f, 1f, 1f, 0f);
-            colors.highlightedColor = new Color(1f, 1f, 1f, 0.1f);
-            colors.selectedColor = new Color(1f, 1f, 1f, 0f);
-            colors.pressedColor = InventoryUi.WithAlpha(UiTheme.accent, 0.35f);
-            button.colors = colors;
+            Button button = UiCoreStyle.Button(panel, "Opcao", "", () => Choose(index), UiTheme.smallSize);
+            UiCoreStyle.Paint(button, Color.clear, UiTheme.rowHover);
             var navigation = new Navigation { mode = Navigation.Mode.None };
             button.navigation = navigation;
             TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();

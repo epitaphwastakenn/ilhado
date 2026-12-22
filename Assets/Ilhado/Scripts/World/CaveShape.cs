@@ -142,6 +142,7 @@ namespace Ilhado
     {
         public Vector3 position;
         public Vector3 trench;
+        public Vector2 approach;
         public Vector2 outward;
         public float halfWidth;
         public float height;

@@ -189,6 +189,7 @@ namespace Ilhado
                     voices[i].transform.position = noises[i - 1].position;
                     goal = Mathf.Clamp01(noises[i - 1].power / 9f) * 0.75f;
                 }
+                if (voices[i].TryGetComponent(out SoundMuffle muffle)) goal *= muffle.gain;
                 voices[i].volume = Mathf.MoveTowards(voices[i].volume, goal, 0.12f);
             }
         }

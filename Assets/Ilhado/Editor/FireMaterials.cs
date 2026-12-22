@@ -8,6 +8,7 @@ namespace Ilhado.EditorTools
     public static class FireMaterials
     {
         const string folder = AssetPaths.materials + "/Fx";
+        const float treeSway = 0.034f;
 
         public static Material blast;
         public static Material smoke;
@@ -26,12 +27,14 @@ namespace Ilhado.EditorTools
         public static Material flora;
         public static Material floraWood;
         public static Material treeBurn;
+        public static Material tree;
         public static Material circle;
         public static Material vapor;
         public static Material closeFlame;
         public static Material hearth;
         public static Material hearthBed;
         public static Material blades;
+        public static Material torch;
 
         public static void Run()
         {
@@ -82,11 +85,22 @@ namespace Ilhado.EditorTools
             treeBurn = Create("Ilhado/TreeBurn", "TreeBurn");
             treeBurn.SetTexture("_BaseMap", palette);
             treeBurn.enableInstancing = true;
+            treeBurn.SetFloat("_Sway", treeSway);
+            tree = Create("Ilhado/Flora", "FloraArvore");
+            tree.SetTexture("_BaseMap", palette);
+            tree.SetFloat("_Sink", 0f);
+            tree.SetFloat("_Keep", 1f);
+            tree.SetFloat("_Sway", treeSway);
+            tree.enableInstancing = true;
             circle = Create("Ilhado/FxCircle", "FxStrikeCircle");
             vapor = Glow("FxVapor", FxTextures.dot, 0.55f, 0.6f, 0f);
             blades = Glow("FxBlades", null, 0f, 0.16f, 0f);
             hearth = Hearth("FxFlameHearth", FxTextures.flame);
             hearthBed = Hearth("FxFlameHearthBed", FxTextures.wall);
+            torch = Hearth("FxFlameTorch", FxTextures.flame);
+            torch.SetFloat("_Ahead", 0.12f);
+            torch.SetFloat("_GlowGain", 1.6f);
+            torch.SetFloat("_Smoke", 0.1f);
             closeFlame = Flame("FxFlameClose", FxTextures.wall);
             closeFlame.SetFloat("_NearFrom", 0f);
             closeFlame.SetFloat("_NearTo", 0.01f);
@@ -112,9 +126,11 @@ namespace Ilhado.EditorTools
             closeFlame = Save(closeFlame);
             hearth = Save(hearth);
             hearthBed = Save(hearthBed);
+            torch = Save(torch);
             blades = Save(blades);
             floraWood = Save(floraWood);
             treeBurn = Save(treeBurn);
+            tree = Save(tree);
             AssetDatabase.SaveAssets();
         }
 

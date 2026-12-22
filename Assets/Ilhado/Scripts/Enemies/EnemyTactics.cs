@@ -237,7 +237,7 @@ namespace Ilhado
                 if (!nav.Sample(candidate, 1.6f, bodySize, out candidate)) continue;
                 float range = Flat(candidate - prey).magnitude;
                 if (range > attackRange * 0.9f || range < 3f) continue;
-                bool open = !Physics.Linecast(candidate + Vector3.up * muzzleOffset.y, chest, blockMask, QueryTriggerInteraction.Ignore);
+                bool open = !Physics.Linecast(candidate + Vector3.up * (muzzleOffset.y * bodyScale), chest, blockMask, QueryTriggerInteraction.Ignore);
                 if (open == (kind == SpotKind.Cover)) continue;
                 float cost = Flat(candidate - position).magnitude + AllyCost(candidate) + Random.Range(0f, 1.5f);
                 if (range < attackRange * 0.3f) cost += 4f;
@@ -282,7 +282,7 @@ namespace Ilhado
 
         bool AllyInLine(Vector3 position, float distance)
         {
-            Vector3 eye = position + Vector3.up * Mathf.Min(1.2f, muzzleOffset.y);
+            Vector3 eye = position + Vector3.up * Mathf.Min(1.2f, muzzleOffset.y) * bodyScale;
             Vector3 toward = PreyChest() - eye;
             int count = Physics.RaycastNonAlloc(eye, toward.normalized, lineHits, Mathf.Min(distance, toward.magnitude), isPolice ? Layers.enemyMask | Layers.playerMask : Layers.enemyMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
@@ -296,7 +296,7 @@ namespace Ilhado
 
         bool Innocent(PlayerAgent player) => player != null && player != target && player.isAlive && !PoliceWatch.IsWanted(player.OwnerClientId);
 
-        Vector3 MuzzleAt(Vector3 position, Vector3 direction) => position + Quaternion.LookRotation(direction) * muzzleOffset;
+        Vector3 MuzzleAt(Vector3 position, Vector3 direction) => position + Quaternion.LookRotation(direction) * (muzzleOffset * bodyScale);
 
         bool FindAim(Vector3 position, Vector3 direction, out Vector3 aim)
         {
@@ -350,7 +350,7 @@ namespace Ilhado
             return true;
         }
 
-        Vector3 EyePoint() => transform.position + Vector3.up * Mathf.Min(muzzleOffset.y + 0.12f, height * 0.9f);
+        Vector3 EyePoint() => transform.position + Vector3.up * Mathf.Min((muzzleOffset.y + 0.12f) * bodyScale, height * 0.9f);
 
         static Vector3 AimPoint(PlayerAgent player)
         {

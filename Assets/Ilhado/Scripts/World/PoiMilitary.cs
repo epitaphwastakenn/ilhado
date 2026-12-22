@@ -183,7 +183,8 @@ namespace Ilhado
                 }
             }
             PoiStructures.GuardBooth(b, new Vector3(6.6f, 0f, half + 2.6f), 180f, b.biome == Biome.Desert ? Swatch.Sandstone : Swatch.Concrete, Swatch.MetalPlateDark);
-            PoiStructures.Barrier(b, new Vector3(-3.0f, 0f, half + 4.4f), 0f, 5.6f);
+            if (b.terrain.worldGeneration >= 2) RoadDressing.RaisedGate(b, new Vector3(-3.5f, 0f, half + 4.4f), 0f, 5.6f);
+            else PoiStructures.Barrier(b, new Vector3(-3.0f, 0f, half + 4.4f), 0f, 5.6f);
             b.Reserve(new Vector3(6.6f, 0f, half + 2.6f), new Vector2(1.3f, 1.3f), 0f);
             b.Reserve(new Vector3(0f, 0f, half + 2.4f), new Vector2(4.2f, 2.6f), 0f);
         }

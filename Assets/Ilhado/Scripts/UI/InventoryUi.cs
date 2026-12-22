@@ -11,7 +11,7 @@ namespace Ilhado
     public static class InventoryUi
     {
         public const float pitch = UiTheme.slotSize + UiTheme.slotSpacing;
-        public const float headerHeight = 42f;
+        public const float headerHeight = 44f;
         public const float rowHeight = 76f;
 
         public static readonly Color coinColor = new Color(0.98f, 0.8f, 0.3f, 1f);
@@ -73,67 +73,39 @@ namespace Ilhado
             image.sprite = frameSprite;
             image.type = Image.Type.Sliced;
             image.fillCenter = false;
-            image.pixelsPerUnitMultiplier = 2f / Mathf.Max(0.5f, thickness);
+            image.pixelsPerUnitMultiplier = 2f / UiKit.Crisp(thickness);
             UiKit.Stretch(image.rectTransform);
             return image;
         }
 
         public static RectTransform Column(Transform parent, string name, float x, float width, float height)
         {
-            Image panel = UiKit.Panel(parent, name, new Color(.087f, .103f, .123f, .934f));
-            RectTransform rect = panel.rectTransform;
+            RectTransform rect = Panel(parent, name);
             UiKit.Place(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(width, height));
+            return rect;
+        }
+
+        public static RectTransform Panel(Transform parent, string name)
+        {
+            RectTransform rect = UiKit.Panel(parent, name, UiTheme.panelSolid).rectTransform;
             Frame(rect, UiTheme.border);
             return rect;
         }
 
-        public static RectTransform Window(Transform parent, string name, Vector2 size)
-        {
-            Image panel = UiKit.Panel(parent, name, UiTheme.panel);
-            RectTransform rect = panel.rectTransform;
-            UiKit.Place(rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            Frame(rect, UiTheme.border);
-            return rect;
-        }
+        public static RectTransform Window(Transform parent, string name, Vector2 size) => UiCoreStyle.Frame(parent, name, size);
 
         public static TextMeshProUGUI Header(RectTransform parent, string title, float height = headerHeight)
         {
-            Image bar = UiKit.Panel(parent, "Cabecalho", UiTheme.panelHeader, false);
-            RectTransform rect = bar.rectTransform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(0f, height);
-            Image line = UiKit.Panel(rect, "Linha", new Color(UiTheme.accent.r, UiTheme.accent.g, UiTheme.accent.b, 0.55f), false);
-            line.rectTransform.anchorMin = new Vector2(0f, 0f);
-            line.rectTransform.anchorMax = new Vector2(1f, 0f);
-            line.rectTransform.pivot = new Vector2(0.5f, 0f);
-            line.rectTransform.anchoredPosition = Vector2.zero;
-            line.rectTransform.sizeDelta = new Vector2(0f, 2f);
-            TextMeshProUGUI label = UiKit.Label(rect, "Titulo", title, UiTheme.bodySize, UiTheme.accent);
-            label.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
-            label.characterSpacing = 2f;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Stretch(label.rectTransform, UiTheme.padding + 2f, UiTheme.padding, 0f, 0f);
-            return label;
+            return UiCoreStyle.Header(parent, title, height, height > headerHeight ? UiTheme.headerSize : UiTheme.bodySize);
         }
 
-        public static TextMeshProUGUI HeaderNote(RectTransform header, string text, Color color)
-        {
-            TextMeshProUGUI label = UiKit.Label(header, "Nota", text, UiTheme.smallSize, color, TextAlignmentOptions.Right);
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Stretch(label.rectTransform, UiTheme.padding, UiTheme.padding + 2f, 0f, 0f);
-            return label;
-        }
+        public static TextMeshProUGUI HeaderNote(RectTransform header, string text, Color color) => UiCoreStyle.HeaderNote(header, text, color);
 
         public static TextMeshProUGUI SectionLabel(Transform parent, string text, Vector2 position, float width)
         {
-            TextMeshProUGUI label = UiKit.Label(parent, "Secao", text, UiTheme.tinySize, UiTheme.textDim);
-            label.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
-            label.characterSpacing = 3f;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), position, new Vector2(width, 20f));
+            TextMeshProUGUI label = UiCoreStyle.SectionText(parent, "Secao", text);
+            label.alignment = TextAlignmentOptions.TopLeft;
+            UiKit.Place(label.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), position, new Vector2(width, 22f));
             return label;
         }
 
@@ -146,7 +118,7 @@ namespace Ilhado
 
         public static Button SmallButton(Transform parent, string name, string text, UnityAction onClick, Vector2 position, Vector2 size)
         {
-            Button button = UiKit.Button(parent, name, text, onClick, UiTheme.smallSize);
+            Button button = UiCoreStyle.Button(parent, name, text, onClick, UiTheme.smallSize);
             UiKit.Place((RectTransform)button.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
             return button;
         }
@@ -155,11 +127,14 @@ namespace Ilhado
         {
             Button button = UiKit.Button(parent, "Aba", text, onClick, fontSize);
             ColorBlock colors = button.colors;
-            colors.normalColor = new Color(0f, 0f, 0f, 0f);
-            colors.highlightedColor = new Color(1f, 1f, 1f, 0.06f);
-            colors.selectedColor = new Color(0f, 0f, 0f, 0f);
-            colors.pressedColor = new Color(1f, 1f, 1f, 0.12f);
+            colors.normalColor = Color.clear;
+            colors.highlightedColor = UiTheme.rowHover;
+            colors.selectedColor = Color.clear;
+            colors.pressedColor = UiTheme.rowHover;
             button.colors = colors;
+            var fx = button.gameObject.AddComponent<MenuButtonFx>();
+            fx.accentWidth = 0f;
+            fx.Setup(button, null, 0f);
             var tab = new TabButton { button = button, rect = (RectTransform)button.transform };
             tab.label = button.GetComponentInChildren<TextMeshProUGUI>();
             tab.label.fontStyle = FontStyles.Bold;
@@ -175,54 +150,9 @@ namespace Ilhado
 
         public static ScrollRect ScrollArea(Transform parent, string name, out RectTransform content)
         {
-            Image frame = UiKit.Panel(parent, name, new Color(0f, 0f, 0f, 0.18f));
-            var scroll = frame.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 40f;
-            scroll.inertia = true;
-            scroll.decelerationRate = 0.08f;
-            RectTransform viewport = UiKit.CreateRect("Viewport", frame.transform);
-            UiKit.Stretch(viewport, 0f, 12f, 0f, 0f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            content = UiKit.CreateRect("Content", viewport);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = Vector2.zero;
-            scroll.viewport = viewport;
-            scroll.content = content;
-            scroll.verticalScrollbar = CreateScrollbar(frame.rectTransform);
-            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            ScrollRect scroll = UiCoreStyle.ScrollArea(parent, name, out content);
+            scroll.GetComponent<Image>().color = UiTheme.panelInset;
             return scroll;
-        }
-
-        static Scrollbar CreateScrollbar(RectTransform parent)
-        {
-            Image track = UiKit.Panel(parent, "Barra", new Color(0f, 0f, 0f, 0.35f));
-            RectTransform rect = track.rectTransform;
-            rect.anchorMin = new Vector2(1f, 0f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 0.5f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(8f, 0f);
-            RectTransform area = UiKit.CreateRect("Area", rect);
-            UiKit.Stretch(area);
-            Image handle = UiKit.Panel(area, "Alca", new Color(1f, 1f, 1f, 0.28f));
-            UiKit.Stretch(handle.rectTransform);
-            var bar = track.gameObject.AddComponent<Scrollbar>();
-            bar.handleRect = handle.rectTransform;
-            bar.targetGraphic = handle;
-            bar.direction = Scrollbar.Direction.BottomToTop;
-            ColorBlock colors = bar.colors;
-            colors.highlightedColor = new Color(1f, 1f, 1f, 1f);
-            colors.pressedColor = UiTheme.accent;
-            bar.colors = colors;
-            var navigation = new Navigation { mode = Navigation.Mode.None };
-            bar.navigation = navigation;
-            return bar;
         }
 
         public static void SetText(TMP_Text label, string text)

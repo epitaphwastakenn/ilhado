@@ -6,6 +6,12 @@ namespace Ilhado
     public static partial class CharacterPaint
     {
         const float halfGirth = 0.65f;
+        const float briefSeam = 0.745f;
+
+        static readonly float[] briefSide = { 8.8f, -0.6f, 9.3f, 0f, 11f, 1.8f, 17f, 6.2f, 25f, 9.3f, 33f, 9.8f, 41f, 7.6f, 47f, 3f, 49.8f, 0f, 50.3f, -0.6f };
+        static readonly float[] briefLeg = { 0.2f, 0.6f, 0.65f, 0f, 3.6f, -2f, 8f, -3.6f, 12f, -4.3f, 15.5f, -4.6f, 19f, -4.8f, 23f, -4.8f, 27.5f, -4f, 30.2f, -2.1f, 32.05f, 0f, 32.5f, 0.6f };
+        static readonly float[] highSide = { 6.9f, -0.6f, 7.3f, 0f, 9.4f, 2.8f, 14f, 8f, 22f, 13.4f, 32f, 15f, 41f, 12.2f, 48.5f, 5.8f, 53.5f, 0f, 54f, -0.6f };
+        static readonly float[] highLeg = { 1.5f, 0.6f, 1.9f, 0f, 4.9f, -1.6f, 9f, -2.8f, 12f, -3.4f, 15.5f, -3.8f, 19f, -3.8f, 23f, -3.2f, 26.6f, -2f, 29.7f, 0f, 30.1f, 0.6f };
 
         [ThreadStatic] static Color ink;
         [ThreadStatic] static Color inkSoft;
@@ -238,7 +244,8 @@ namespace Ilhado
         {
             for (int r = firstRow; r <= lastRow; r++)
             {
-                for (int c = 0; c < around; c++) Motif(pattern, -canvas.girth * 0.5f + (c + ((r & 1) == 0 ? 0.25f : 0.75f)) * step, (r + 0.5f) * rowStep, r * 67 + c * 13);
+                int shift = r & 1;
+                for (int c = -shift; c <= around - shift; c++) Motif(pattern, -canvas.girth * 0.5f + (c + 0.25f + shift * 0.5f) * step, (r + 0.5f) * rowStep, r * 67 + (c + around) % around * 13);
             }
         }
 
@@ -293,8 +300,12 @@ namespace Ilhado
             {
                 float x = Hash(seed + i * 7, -0.5f, 0.5f) * canvas.girth;
                 float y = Hash(seed + i * 7 + 1, from, to);
-                canvas.At(x, y, 0.01f * size, Hash(seed + i * 7 + 2, 0f, 360f));
-                canvas.Smooth(4.4f, 0.4f, 2.6f, 2.2f, 0.6f, 1.5f, -1.6f, 2.7f, -4f, 1f, -3.2f, -1.4f, -0.8f, -1.2f, 1f, -2.6f, 3.2f, -1.7f);
+                int copies = Mathf.Abs(x) > canvas.girth * 0.5f - 0.05f * size ? 2 : 1;
+                for (int copy = 0; copy < copies; copy++)
+                {
+                    canvas.At(x - copy * Mathf.Sign(x) * canvas.girth, y, 0.01f * size, Hash(seed + i * 7 + 2, 0f, 360f));
+                    canvas.Smooth(4.4f, 0.4f, 2.6f, 2.2f, 0.6f, 1.5f, -1.6f, 2.7f, -4f, 1f, -3.2f, -1.4f, -0.8f, -1.2f, 1f, -2.6f, 3.2f, -1.7f);
+                }
             }
         }
 
@@ -307,17 +318,17 @@ namespace Ilhado
             Fabric(profile, 0f, beltLow);
             if (cut == 1 || cut == 6)
             {
-                float side = cut == 1 ? 9.8f : 15f;
+                float[] line = cut == 1 ? briefSide : highSide;
                 for (int k = -1; k <= 1; k += 2)
                 {
-                    canvas.At(k * halfGirth * 0.5f, 0.745f);
-                    canvas.Smooth(-22f, -9f, -19.5f, 0.5f, -10f, side * 0.62f, 0f, side, 10f, side * 0.62f, 19.5f, 0.5f, 22f, -9f);
+                    canvas.At(0f, briefSeam, 0.01f, 0f, k < 0);
+                    canvas.Smooth(Closed(line, -9f));
                 }
                 canvas.Fill(skin);
                 for (int k = -1; k <= 1; k += 2)
                 {
-                    canvas.At(k * halfGirth * 0.5f, 0.745f);
-                    canvas.Curve(0.9f, 0.9f, -19.5f, 0.5f, -10f, side * 0.62f, 0f, side, 10f, side * 0.62f, 19.5f, 0.5f);
+                    canvas.At(0f, briefSeam, 0.01f, 0f, k < 0);
+                    canvas.Curve(0.9f, 0.9f, line);
                 }
                 canvas.Fill(detail);
             }
@@ -354,6 +365,17 @@ namespace Ilhado
             canvas.Flood(detail, beltLow, beltTop);
         }
 
+        static float[] Closed(float[] line, float far)
+        {
+            var closed = new float[line.Length + 4];
+            line.CopyTo(closed, 0);
+            closed[line.Length] = line[line.Length - 2] + 0.5f;
+            closed[line.Length + 1] = far;
+            closed[line.Length + 2] = line[0] - 0.5f;
+            closed[line.Length + 3] = far;
+            return closed;
+        }
+
         static float LegHem(int cut)
         {
             switch (cut)
@@ -372,10 +394,25 @@ namespace Ilhado
             Color detail = profile.ColorOf(Trait.PatternColor);
             if (cut == 1 || cut == 6)
             {
-                float inner = right ? 1f : -1f;
-                canvas.At(inner * canvas.girth * 0.25f, 0.745f);
-                canvas.Smooth(-13f, 3f, -11f, 0f, 0f, -4.4f, 11f, 0f, 13f, 3f);
+                float[] line = cut == 1 ? briefLeg : highLeg;
+                Fabric(profile, briefSeam - 0.06f, 1f);
+                canvas.At(0f, briefSeam, 0.01f, 0f, !right);
+                canvas.Polygon(4.5f, -6f, 24.5f, -6f, 24.5f, 9f, 4.5f, 9f);
                 canvas.Fill(profile.ColorOf(Trait.UnderwearColor));
+                canvas.At(0f, briefSeam);
+                canvas.Polygon(-40f, -6.4f, 40f, -6.4f, 40f, 9f, -40f, 9f);
+                for (int k = 0; k < 2; k++)
+                {
+                    canvas.At(k * (right ? -canvas.girth : canvas.girth), briefSeam, 0.01f, 0f, !right);
+                    canvas.SmoothHole(Closed(line, 9f));
+                }
+                canvas.Fill(skin);
+                for (int k = 0; k < 2; k++)
+                {
+                    canvas.At(k * (right ? -canvas.girth : canvas.girth), briefSeam, 0.01f, 0f, !right);
+                    canvas.Curve(0.9f, 0.9f, line);
+                }
+                canvas.Fill(detail);
                 return;
             }
             Fabric(profile, hem, 1f);

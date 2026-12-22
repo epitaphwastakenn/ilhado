@@ -55,7 +55,9 @@ Shader "Ilhado/Water"
                 surface.uv = GetNormalizedScreenSpaceUV(input.positionCS);
                 float noise = WaterNoise(input.positionCS.xy);
                 if (!front) return float4(SeaCeiling(surface, noise), 1.0);
-                return float4(BlendDistanceFog(SeaAbove(surface, noise), input.positionCS), 1.0);
+                float3 sea = BlendDistanceFog(SeaAbove(surface, noise), input.positionCS);
+                float2 away = abs(input.positionWS.xz - _WorldSpaceCameraPos.xz);
+                return float4(lerp(sea, unity_FogColor.rgb, smoothstep(1500.0, 2900.0, max(away.x, away.y))), 1.0);
             }
             ENDHLSL
         }

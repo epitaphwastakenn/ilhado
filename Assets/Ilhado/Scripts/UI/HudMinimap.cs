@@ -20,14 +20,12 @@ namespace Ilhado
         public float diameter = 236f;
         public float margin = 24f;
         public float viewRadius = 85f;
-        public float poiInterval = 0.25f;
 
         public static readonly Color bedColor = new Color(0.45f, 0.7f, 1f, 1f);
         public static readonly Color allyBedColor = new Color(0.36f, 0.56f, 0.8f, 0.85f);
         public static readonly Color flagColor = new Color(1f, 0.86f, 0.4f, 1f);
         public static readonly Color bagColor = new Color(1f, 0.62f, 0.32f, 1f);
         public static readonly Color bossColor = new Color(0.95f, 0.16f, 0.18f, 1f);
-        public static readonly Color relicColor = new Color(1f, 0.3f, 0.3f, 1f);
 
         class Blip
         {
@@ -53,9 +51,9 @@ namespace Ilhado
         readonly List<Blip> allies = new List<Blip>();
         readonly List<Blip> homes = new List<Blip>();
         readonly List<Blip> bags = new List<Blip>();
-        readonly List<Blip> relics = new List<Blip>();
-        readonly List<Vector3> relicPositions = new List<Vector3>();
-        Blip boss;
+        readonly List<Blip> altars = new List<Blip>();
+        readonly List<Blip> bosses = new List<Blip>();
+        readonly List<Image> reaches = new List<Image>();
         MapDefinition builtMap;
         int builtSeed = int.MinValue;
         MinimapMode mode;
@@ -64,7 +62,6 @@ namespace Ilhado
         float sine;
         Vector3 origin;
         float scale;
-        float nextSlow;
         float clock;
         bool shown = true;
 
@@ -104,7 +101,6 @@ namespace Ilhado
             letter.fontStyle = FontStyles.Bold;
             north = letter.rectTransform;
             UiKit.Place(north, middle, middle, Vector2.zero, new Vector2(24f, 22f));
-            boss = CreateBlip(MapIcons.circleSprite, 22f, bossColor, "!");
             Image self = UiKit.Panel(root, "Self", UiTheme.accent, false);
             self.sprite = MapIcons.arrowSprite;
             arrow = self.rectTransform;
@@ -213,16 +209,11 @@ namespace Ilhado
             float ring = diameter * 0.5f - 11f;
             north.anchoredPosition = new Vector2(-sine * ring, cosine * ring);
             UpdatePlaces();
+            UpdateAltars();
             UpdateHomes(local);
             UpdateBags(local);
             UpdateAllies(local);
             UpdateBoss();
-            if (Time.unscaledTime >= nextSlow)
-            {
-                nextSlow = Time.unscaledTime + poiInterval;
-                MapIntel.CopyRelicCarriers(relicPositions);
-            }
-            UpdateRelics();
         }
 
         void Bind(TerrainGenerator terrain)
@@ -284,9 +275,28 @@ namespace Ilhado
             HideFrom(places, count);
         }
 
+        void ShowReach(int index, ClaimFlag flag)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            while (reaches.Count <= index)
+            {
+                Image area = UiKit.Panel(mapRect.parent, "Reach", new Color(flagColor.r, flagColor.g, flagColor.b, 0.8f), false);
+                area.sprite = MapIcons.reachSprite;
+                reaches.Add(area);
+            }
+            float dx = flag.transform.position.x - origin.x;
+            float dz = flag.transform.position.z - origin.z;
+            var place = new Vector2(dx * cosine - dz * sine, dx * sine + dz * cosine) * scale;
+            float size = flag.radius * 2f * scale;
+            bool near = place.magnitude < (diameter + size) * 0.5f;
+            UiKit.SetActive(reaches[index], near);
+            if (near) UiKit.Place(reaches[index].rectTransform, middle, middle, place, new Vector2(size, size));
+        }
+
         void UpdateHomes(PlayerAgent local)
         {
             int used = 0;
+            int claimed = 0;
             BuildingSystem building = Game.building;
             if (building != null)
             {
@@ -296,6 +306,7 @@ namespace Ilhado
                     ClaimFlag flag = flags[i];
                     if (flag == null || !flag.isActiveClaim || !BuildingSystem.IsAlly(flag.structure, local)) continue;
                     Home(used++, flag.transform.position, flagColor, "▲", false);
+                    ShowReach(claimed++, flag);
                 }
                 IReadOnlyList<Bed> beds = building.allBeds;
                 for (int i = 0; i < beds.Count; i++)
@@ -306,6 +317,7 @@ namespace Ilhado
                 }
             }
             HideFrom(homes, used);
+            for (int i = claimed; i < reaches.Count; i++) UiKit.SetActive(reaches[i], false);
         }
 
         void Home(int index, Vector3 position, Color color, string glyph, bool tracked)
@@ -375,24 +387,28 @@ namespace Ilhado
 
         void UpdateBoss()
         {
-            if (!MapIntel.TryGetBoss(out Vector3 position, out _))
+            IReadOnlyList<BossBase> list = BossBase.all;
+            int used = 0;
+            for (int i = 0; i < list.Count; i++)
             {
-                Hide(boss);
-                return;
+                if (list[i] == null || !list[i].IsSpawned || !list[i].isAlive) continue;
+                Blip blip = BlipAt(bosses, used++, MapIcons.circleSprite, 26f, bossColor, "!");
+                Track(blip, list[i].transform.position);
+                blip.icon.rectTransform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(clock * 5f));
             }
-            Track(boss, position);
-            boss.icon.rectTransform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(clock * 5f));
+            HideFrom(bosses, used);
         }
 
-        void UpdateRelics()
+        void UpdateAltars()
         {
-            for (int i = 0; i < relicPositions.Count; i++)
+            IReadOnlyList<ChallengeAltar> list = ChallengeAltar.all;
+            for (int i = 0; i < list.Count; i++)
             {
-                Blip blip = BlipAt(relics, i, MapIcons.ringSprite, 24f, relicColor, "♦");
-                Track(blip, relicPositions[i]);
-                blip.rect.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Sin(clock * 6f));
+                Blip blip = BlipAt(altars, i, MapIcons.diamondSprite, 18f, MapIntel.altarColor, "3");
+                Style(blip, list[i].phase == AltarState.Cooling ? MapIntel.altarDimColor : MapIntel.altarColor, "3");
+                Place(blip, list[i].transform.position, false, out _);
             }
-            HideFrom(relics, relicPositions.Count);
+            HideFrom(altars, list.Count);
         }
     }
 }

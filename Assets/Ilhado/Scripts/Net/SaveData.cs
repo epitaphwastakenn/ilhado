@@ -29,6 +29,7 @@ namespace Ilhado
         public List<StructureSave> structures = new List<StructureSave>();
         public int bossCycle;
         public string bossState;
+        public string altarState;
         public string groundLoot;
         public int doorCount;
         public List<int> doors = new List<int>();
@@ -37,6 +38,12 @@ namespace Ilhado
         public string gameVersion;
         public int worldGeneration;
         public string importedFrom;
+        public string weatherState;
+        public bool vehiclesKnown;
+        public List<VehicleSave> vehicles = new List<VehicleSave>();
+        public int deadzoneSlot = -1;
+        public string worldKey;
+        public List<BagSave> bags = new List<BagSave>();
 
         public void Normalize()
         {
@@ -53,6 +60,11 @@ namespace Ilhado
             if (bossState == null) bossState = string.Empty;
             if (gameVersion == null) gameVersion = string.Empty;
             if (importedFrom == null) importedFrom = string.Empty;
+            if (vehicles == null) vehicles = new List<VehicleSave>();
+            vehicles.RemoveAll(vehicle => vehicle == null || string.IsNullOrEmpty(vehicle.kind));
+            if (worldKey == null) worldKey = string.Empty;
+            if (bags == null) bags = new List<BagSave>();
+            bags.RemoveAll(bag => bag == null || bag.items == null || bag.items.isEmpty);
         }
     }
 
@@ -71,6 +83,7 @@ namespace Ilhado
         public long lastSeenTicks;
         public float brokenLeg;
         public string pendingNotice;
+        public string profileKey;
     }
 
     [Serializable]
@@ -80,6 +93,21 @@ namespace Ilhado
         public bool opened;
         public float refillSeconds;
         public InventorySave items;
+    }
+
+    [Serializable]
+    public class VehicleSave
+    {
+        public string kind;
+        public string spot;
+        public Vector3 position;
+        public Quaternion rotation = Quaternion.identity;
+        public float health;
+        public float fuel;
+        public int paint;
+        public bool destroyed;
+        public float respawnSeconds;
+        public InventorySave storage;
     }
 
     [Serializable]

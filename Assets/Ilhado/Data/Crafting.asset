@@ -65,6 +65,22 @@ MonoBehaviour:
       amount: 10
     category: Armas
     station: 0
+  - id: tocha_parede
+    result: {fileID: 11400000, guid: 4783663dc8b5d7443af9ba48506e0330, type: 2}
+    amount: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    category: "Constru\xE7\xE3o"
+    station: 0
+  - id: tocha_chao
+    result: {fileID: 11400000, guid: e497058f57404c2488c24bde31252c25, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 8
+    category: "Constru\xE7\xE3o"
+    station: 0
   - id: picareta_pedra
     result: {fileID: 11400000, guid: 19aafe03cc4bd0540a9df85f105a5854, type: 2}
     amount: 1
@@ -161,6 +177,18 @@ MonoBehaviour:
       amount: 12
     category: "Constru\xE7\xE3o"
     station: 1
+  - id: kit_reparo
+    result: {fileID: 11400000, guid: da18cb726780c6e43b0d53711fb98e68, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 2
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 1
+    category: Ferramentas
+    station: 1
   - id: mochila_pequena
     result: {fileID: 11400000, guid: eabd95d638a5fd34eb1ccef7bbb47c62, type: 2}
     amount: 1
@@ -185,6 +213,38 @@ MonoBehaviour:
     ingredients:
     - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
       amount: 45
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: lampiao_mesa
+    result: {fileID: 11400000, guid: 58ebae49a4ddc9744bfcbab7d5307756, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: lampiao_teto
+    result: {fileID: 11400000, guid: fbd168335d6023041aa84e533c746af5, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: "Constru\xE7\xE3o"
+    station: 1
+  - id: poste_madeira
+    result: {fileID: 11400000, guid: 2c098befbd819054498589936e94bb1e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 18
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
     category: "Constru\xE7\xE3o"
     station: 1
   - id: municao_22
@@ -377,11 +437,59 @@ MonoBehaviour:
       amount: 1
     category: "Constru\xE7\xE3o"
     station: 3
+  - id: braseiro
+    result: {fileID: 11400000, guid: 834b09a47511f7040850676faf8bf611, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 14
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    category: "Constru\xE7\xE3o"
+    station: 3
   - id: carne_assada
     result: {fileID: 11400000, guid: 475cbdb68a701df429420a227a62cb95, type: 2}
     amount: 1
     ingredients:
     - item: {fileID: 11400000, guid: dfd5552c3cec9a44dbdc8b028616ea3d, type: 2}
+      amount: 1
+    category: Comida
+    station: 4
+  - id: peixe_assado
+    result: {fileID: 11400000, guid: 46fcab4dbbbb9d149a0eff9001ae87e8, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 8be58a3810f0b684c80c8f288f74e4cf, type: 2}
+      amount: 1
+    category: Comida
+    station: 4
+  - id: milho_assado
+    result: {fileID: 11400000, guid: 7bed3b14d44a8fa4498d667c5ed1a04f, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: d37495356b2568c46a41d660618ef5b3, type: 2}
+      amount: 1
+    category: Comida
+    station: 4
+  - id: cogumelo_assado
+    result: {fileID: 11400000, guid: 4cc27d4b71fbf3c4fb9254d0f461f016, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 8632c178dab646f4e8f9fa047734d3ac, type: 2}
+      amount: 2
+    category: Comida
+    station: 4
+  - id: ensopado
+    result: {fileID: 11400000, guid: 707b9c9073053434784c1090665b710c, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: dfd5552c3cec9a44dbdc8b028616ea3d, type: 2}
+      amount: 1
+    - item: {fileID: 11400000, guid: 92a794f2da362694894b53f0b3b99a64, type: 2}
+      amount: 1
+    - item: {fileID: 11400000, guid: 8632c178dab646f4e8f9fa047734d3ac, type: 2}
+      amount: 1
+    - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
       amount: 1
     category: Comida
     station: 4

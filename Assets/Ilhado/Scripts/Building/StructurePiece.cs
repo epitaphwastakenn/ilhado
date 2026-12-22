@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class StructurePiece : NetworkBehaviour, IDamageable
+    public partial class StructurePiece : NetworkBehaviour, IDamageable
     {
         const float popDuration = 0.3f;
         const float wobbleDuration = 0.24f;
@@ -60,7 +60,7 @@ namespace Ilhado
 
         public bool isAlive => !destroyed && health.Value > 0f;
         public bool isDestroyed => destroyed;
-        public float health01 => maxHealth > 0f ? Mathf.Clamp01(health.Value / maxHealth) : 0f;
+        public float health01 => maxHealth > 0f ? Mathf.Clamp01(health.Value / fullHealth) : 0f;
         public string ownerDisplayName => ownerText;
         public float secondsSinceDamage => Time.time - lastDamageTime;
         public float secondsSinceHit => Time.time - lastHitTime;
@@ -69,6 +69,7 @@ namespace Ilhado
         public StorageBox storage { get; private set; }
         public Bed bed { get; private set; }
         public ClaimFlag flag { get; private set; }
+        public BaseLight lamp { get; private set; }
 
         public BuildPiece definition
         {
@@ -112,6 +113,7 @@ namespace Ilhado
             storage = GetComponent<StorageBox>();
             bed = GetComponent<Bed>();
             flag = GetComponent<ClaimFlag>();
+            lamp = GetComponent<BaseLight>();
             if (renderers == null || renderers.Length == 0) renderers = GetComponentsInChildren<Renderer>(true);
             if (colliders == null || colliders.Length == 0) colliders = GetComponentsInChildren<Collider>(true);
             tints = new Color[renderers.Length];
@@ -130,6 +132,7 @@ namespace Ilhado
             ownerName.OnValueChanged += OnOwnerChanged;
             ownerText = ownerName.Value.ToString();
             definitionResolved = false;
+            WatchLevel();
             if (Game.building != null)
             {
                 Game.building.Register(this);
@@ -143,6 +146,7 @@ namespace Ilhado
         {
             health.OnValueChanged -= OnHealthChanged;
             ownerName.OnValueChanged -= OnOwnerChanged;
+            ForgetLevel();
             if (registered && Game.building != null) Game.building.Unregister(this);
             registered = false;
         }
@@ -161,18 +165,19 @@ namespace Ilhado
             if (destroyed && IsServer && IsSpawned && Time.time >= despawnTime) NetworkObject.Despawn(true);
         }
 
-        public void ServerSetup(string owner, int group, float startHealth)
+        public void ServerSetup(string owner, int group, float startHealth, int startLevel = 0)
         {
             ownerName.Value = BuildingSystem.ToFixed32(owner);
             ownerText = string.IsNullOrEmpty(owner) ? "" : owner;
             groupId.Value = group;
-            health.Value = Mathf.Clamp(startHealth, 1f, Mathf.Max(1f, maxHealth));
+            level.Value = (byte)(hasLevels ? Mathf.Clamp(startLevel, 0, maxLevel) : 0);
+            health.Value = Mathf.Clamp(startHealth, 1f, Mathf.Max(1f, fullHealth));
         }
 
         public void ApplyDamage(DamageInfo info)
         {
             if (!IsServer || !isAlive) return;
-            float amount = BuildingSystem.DamageTo(tier, info);
+            float amount = lamp != null && info.source == DamageSource.Bullet ? info.amount : BuildingSystem.DamageTo(tier, info);
             if (amount <= 0f) return;
             if (!info.fromPlayer || !BuildingSystem.SameName(ownerText, NameOf(info.attackerClientId))) lastDamageTime = Time.time;
             float next = health.Value - amount;
@@ -204,8 +209,9 @@ namespace Ilhado
             destroyed = true;
             despawnTime = Time.time + despawnDelay;
             health.Value = 0f;
-            if (storage != null) storage.ServerDropContents();
             SetCollidersEnabled(false);
+            if (storage != null) storage.ServerDropContents(collapse);
+            else if (collapse) ServerDropSelf();
             DestroyedFxRpc(collapse);
             if (Game.building != null) Game.building.ServerOnDestroyed(this);
         }
@@ -213,7 +219,7 @@ namespace Ilhado
         public bool ServerRepair(PlayerAgent player)
         {
             if (!IsServer || !isAlive || player == null || !player.isAlive) return false;
-            if (health.Value >= maxHealth - 0.5f) return false;
+            if (health.Value >= fullHealth - 0.5f) return false;
             if (!BuildingSystem.IsAlly(this, player))
             {
                 NotifyPlayer(player, "Só o dono ou aliados podem reparar isto");
@@ -229,17 +235,24 @@ namespace Ilhado
             if (items == null || inventory == null) return false;
             ushort material = items.IndexOf(BuildText.MaterialId(tier));
             if (material == 0) return false;
-            if (inventory.ServerCount(material) < repairCost)
+            if (inventory.ServerCount(material) < repairPrice)
             {
                 ItemDefinition definitionOfMaterial = items.Get(material);
                 string materialName = definitionOfMaterial != null ? definitionOfMaterial.displayName.ToLowerInvariant() : BuildText.MaterialId(tier);
-                NotifyPlayer(player, "Precisa de " + repairCost + " " + materialName + " para reparar");
+                NotifyPlayer(player, "Precisa de " + repairPrice + " " + materialName + " para reparar");
                 return false;
             }
-            if (!inventory.ServerConsume(material, repairCost)) return false;
-            health.Value = Mathf.Min(maxHealth, health.Value + maxHealth * repairFraction);
+            if (!inventory.ServerConsume(material, repairPrice)) return false;
+            health.Value = Mathf.Min(fullHealth, health.Value + fullHealth * repairFraction);
             RepairedFxRpc();
             return true;
+        }
+
+        void ServerDropSelf()
+        {
+            BuildPiece piece = definition;
+            ushort item = kind == PieceKind.Placeable && piece != null && Game.items != null ? Game.items.IndexOf(piece.item) : (ushort)0;
+            if (item != 0) WorldItem.ServerSpawn(new ItemStack(item, 1), transform.position + Vector3.down * 0.4f);
         }
 
         public void ServerPlayPlaced() => PlacedFxRpc();
@@ -285,6 +298,7 @@ namespace Ilhado
         {
             if (destroyed) return;
             popStart = Time.time;
+            popFrom = placePop;
             if (placeFxPrefab != null) Vfx.Spawn(placeFxPrefab, transform.position, transform.rotation);
             Sfx.PlayAt(SfxId.BuildPlace, center, 0.9f, TierPitch());
         }
@@ -309,14 +323,16 @@ namespace Ilhado
             wobbleStart = -1f;
             crumbleStart = Time.time;
             crumbleTilt = new Vector3(Random.Range(-14f, 14f), Random.Range(-6f, 6f), Random.Range(-14f, 14f));
-            if (debrisPrefab != null) Vfx.Spawn(debrisPrefab, transform.position, transform.rotation);
+            if (debris != null) Vfx.Spawn(debris, transform.position, transform.rotation);
             Vector3 middle = center;
-            Sfx.PlayAt(SfxId.BuildBreak, middle, collapse ? 0.75f : 1f, TierPitch() * (collapse ? 0.92f : 1f));
+            Sfx.PlayAt(BreakSound(), middle, collapse ? 0.75f : 1f, collapse ? 0.92f : 1f);
             PlayerAgent local = Game.localPlayer;
             if (local == null || local.cameraRig == null) return;
             float distance = Vector3.Distance(local.transform.position, middle);
             if (distance < 16f) local.cameraRig.AddShake(Mathf.Lerp(0.45f, 0.05f, distance / 16f) * (kind == PieceKind.Placeable ? 0.5f : 1f));
         }
+
+        SfxId BreakSound() => tier == BuildTier.Metal ? SfxId.BreakMetal : tier == BuildTier.Wood ? SfxId.BuildBreak : SfxId.BreakStone;
 
         void OnHealthChanged(float previous, float current)
         {
@@ -324,7 +340,7 @@ namespace Ilhado
             {
                 lastHitTime = Time.time;
                 wobbleStart = Time.time;
-                wobbleAmount = Mathf.Clamp((previous - current) / Mathf.Max(1f, maxHealth) * 6f, 0.25f, 1f);
+                wobbleAmount = Mathf.Clamp((previous - current) / Mathf.Max(1f, fullHealth) * 6f, 0.25f, 1f);
             }
             UpdateShade(false);
         }
@@ -384,7 +400,7 @@ namespace Ilhado
                 {
                     float t = (now - popStart) / popDuration;
                     if (t >= 1f) popStart = -1f;
-                    else scale *= Mathf.LerpUnclamped(0.82f, 1f, EaseOutBack(t));
+                    else scale *= Mathf.LerpUnclamped(popFrom, 1f, EaseOutBack(t));
                 }
                 if (wobbleStart >= 0f)
                 {
@@ -471,7 +487,7 @@ namespace Ilhado
             switch (tier)
             {
                 case BuildTier.Stone: return 0.85f;
-                case BuildTier.Metal: return 1.12f;
+                case BuildTier.Metal: return 1.12f - level.Value * 0.13f;
                 default: return 1f;
             }
         }

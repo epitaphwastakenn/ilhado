@@ -138,8 +138,6 @@ namespace Ilhado
         public float introDuration = 3f;
         public float deathDuration = 5f;
         public float contactPush = 6f;
-        public float idleRegenPercent = 0.4f;
-        public float idleRegenDelay = 45f;
         public int maxSummons = 4;
         public float summonHealthMultiplier = 1f;
         public Vector3 headCenter;
@@ -302,6 +300,7 @@ namespace Ilhado
 
         protected virtual void OnIdle(bool returningHome)
         {
+            SetAnimState(returningHome ? animMove : animIdle);
         }
 
         protected virtual void OnBrainFault()
@@ -428,6 +427,7 @@ namespace Ilhado
             health.Value = Mathf.Max(1f, max * pendingHealth01);
             phase.Value = 0;
             arenaPosition.Value = pendingArena;
+            eventBoss.Value = pendingEvent;
         }
 
         protected virtual void Update()
@@ -463,8 +463,8 @@ namespace Ilhado
                     rig.localScale = Vector3.one;
                 }
             }
-            ClientAnimate(dt);
             if (!dead && rigSettled && rig != null) AnimateWeight(dt);
+            ClientAnimate(dt);
             UpdateFlash(dt);
             UpdateWeakSpot();
         }
@@ -518,7 +518,7 @@ namespace Ilhado
             UpdateTargeting(dt);
             WorldTick(dt);
             PushPlayers(dt);
-            IdleRegen(dt);
+            MarchTick(dt);
             FlushHit(dt);
         }
 
@@ -530,7 +530,9 @@ namespace Ilhado
             {
                 if (currentTarget == null)
                 {
-                    yield return ReturnHome();
+                    yield return Guard(Idle());
+                    isMarching = false;
+                    isRampaging = false;
                     continue;
                 }
                 int faults = brainFaults;
@@ -685,6 +687,7 @@ namespace Ilhado
         {
             if (!IsServer) return;
             if (player != currentTarget && player != null) lastTargetPosition = player.transform.position;
+            if (currentTarget == null && player != null) NoteContact();
             currentTarget = player;
             ulong id = player != null ? player.OwnerClientId : DamageInfo.noClient;
             if (IsSpawned && targetClientId.Value != id) targetClientId.Value = id;
@@ -694,7 +697,7 @@ namespace Ilhado
         {
             if (player == null || !player.IsSpawned || !player.isAlive) return false;
             Vector3 position = player.transform.position;
-            if (PlanarDistance(position, arena) > aggroRange) return false;
+            if (PlanarDistance(position, arena) > aggroRange || Sulking(position)) return false;
             return Game.pois == null || !Game.pois.IsSafeZone(position);
         }
 
@@ -737,21 +740,6 @@ namespace Ilhado
         }
 
         static float Decayed(Threat entry, float now) => entry.value * Mathf.Exp(-(now - entry.time) / threatMemory);
-
-        void IdleRegen(float dt)
-        {
-            if (currentTarget != null)
-            {
-                noTargetTime = 0f;
-                return;
-            }
-            noTargetTime += dt;
-            if (noTargetTime < idleRegenDelay || idleRegenPercent <= 0f) return;
-            float max = maxHealthValue.Value;
-            if (health.Value >= max) return;
-            health.Value = Mathf.Min(max, health.Value + max * idleRegenPercent * 0.01f * dt);
-            if (noTargetTime > idleRegenDelay + 10f) damageByName.Clear();
-        }
 
         void PushPlayers(float dt)
         {
@@ -815,6 +803,7 @@ namespace Ilhado
                     lastAttackerTime = Time.time;
                 }
                 AddThreat(attacker.OwnerClientId, amount);
+                NoteAttacker(attacker);
             }
             try
             {
@@ -1129,6 +1118,7 @@ namespace Ilhado
         {
             if (!IsServer || !isAlive || player == null || !player.isAlive || player.vitals == null || amount <= 0f) return false;
             if (IsShielded(player) || InGrace(player)) return false;
+            NoteContact();
             if (!hazard) GrantGrace(player);
             amount = Mathf.Min(amount, maxHit * Mathf.Max(1f, damageScale));
             Vector3 chest = player.transform.position + Vector3.up * chestHeight;
@@ -2114,6 +2104,10 @@ namespace Ilhado
         static void ResetStatics()
         {
             registry.Clear();
+            graceUntil.Clear();
+            ruins.Clear();
+            raidedSpots.Clear();
+            raidedTimes.Clear();
             block = null;
         }
     }

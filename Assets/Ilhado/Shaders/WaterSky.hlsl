@@ -1,6 +1,9 @@
 #ifndef ILHADO_WATER_SKY
 #define ILHADO_WATER_SKY
 
+#include "Sky.hlsl"
+#include "../ShadersFx/WeatherMirror.hlsl"
+
 float4 _SeaSkyTint;
 float4 _SeaSkyShape;
 float4 _SeaSkyGround;
@@ -41,6 +44,24 @@ float3 SkyLook(float3 ray, float3 sunDirection)
     float3 glow = front * (inverse * rayleigh * 20.0);
     float cosine = dot(sunDirection, -ray);
     return _SeaSkyShape.x * glow * (0.75 + 0.75 * cosine * cosine);
+}
+
+float3 SkyMirrorClear(float3 ray, float3 sunDirection)
+{
+    float3 color = SkyLook(ray, sunDirection);
+    if (_SkyMood.w < 0.5) return color;
+    color = SkyWisps(SkyColors(color, ray), ray);
+    float facing = saturate(dot(ray, _SkySun.xyz));
+    float3 heat = lerp(float3(1.0, 0.9, 0.68), _SkyDusk.rgb, _SkyMood.y);
+    color += heat * ((pow(facing, 60.0) * _SkySunLook.y + pow(facing, 9.0) * _SkySunLook.z) * _SkySun.w);
+    return lerp(color, _SkyHorizon.rgb, exp(-max(ray.y, 0.0) * _SkyHorizon.w));
+}
+
+float3 SkyMirror(float3 ray, float3 sunDirection)
+{
+    float cover = saturate(_WxSkyLow.a * 1.15);
+    if (cover > 0.999) return WxMirror(ray);
+    return lerp(SkyMirrorClear(ray, sunDirection), WxMirror(ray), cover);
 }
 
 #endif

@@ -46,7 +46,7 @@ namespace Ilhado
                 result.frameColor = InventoryUi.WithAlpha(ItemRules.RarityColor(Rarity.Relic), 0.6f);
                 result.frame.color = result.frameColor;
             }
-            TextMeshProUGUI under = UiKit.Label(result.rectTransform, "Legenda", result.caption, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.Center);
+            TextMeshProUGUI under = UiKit.Label(result.rectTransform, "Legenda", result.caption, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Center);
             under.overflowMode = TextOverflowModes.Ellipsis;
             under.textWrappingMode = TextWrappingModes.NoWrap;
             RectTransform underRect = under.rectTransform;

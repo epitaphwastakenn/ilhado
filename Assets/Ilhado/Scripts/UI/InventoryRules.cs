@@ -47,7 +47,7 @@ namespace Ilhado
         public static bool IsHoldable(ItemDefinition definition)
         {
             if (definition == null) return false;
-            if (definition.weapon != null) return true;
+            if (definition.weapon != null || Vehicle.IsService(definition)) return true;
             switch (definition.category)
             {
                 case ItemCategory.Weapon:
@@ -106,6 +106,8 @@ namespace Ilhado
             int max = MaxStack(target);
             return max > 1 && target.amount < max;
         }
+
+        public static bool CanCombine(ItemStack target, ItemStack incoming) => CanMerge(target, incoming) || ItemLevels.CanFuse(target, incoming);
 
         public static Vector2Int Footprint(ItemStack stack, bool rotated)
         {

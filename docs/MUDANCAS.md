@@ -1,5 +1,33 @@
 # Mudanças por versão
 
+## 0.6.0
+
+Todos os jogadores precisam usar a 0.6.0. Os mundos antigos continuam de onde pararam; estradas novas, delegacia grande e cavernas com penhasco só aparecem em mundos novos.
+
+- **Veículos:** carro, picape, jipe, caminhão e helicóptero, com gasolina, porta-malas, dano e bancos para os amigos. Quem vai de carona pode atirar.
+- **Armas novas:** Railgun (segure para carregar), Lança-chamas, Minigun e Bazuca Quádrupla, no saque militar mais raro, na Zona Morta e no comerciante. O **Cajado do Julgamento** só sai do baú de chefe, com 10% de chance: um raio contínuo com 2000 cargas, que não recarrega.
+- **Canhão orbital**, à venda no comerciante: uma coluna de laser visível do mapa inteiro, que derruba até metal nível 3. O ataque aéreo agora derruba bases de pedra e deixa as de metal nível 1 por um fio.
+- **Luneta:** a mira funciona igual em terceira pessoa, com centro nítido e zoom de 2x a 8x na roda do mouse. A sensibilidade acompanha o zoom. Quem é mirado vê o reflexo na lente.
+- **Recarga animada** para cada arma, em primeira e terceira pessoa.
+- **Mão dominante:** jogue com a esquerda ou com a direita, em Configurações > Jogo.
+- **Construção:** madeira cai com 1 C4, pedra com 3 e metal com 6. O metal tem três níveis, e o último pede uns 12: segure o botão de mirar com o martelo na mão. Baús e camas não quebram mais antes das paredes, e o que estava empilhado cai no chão em vez de sumir. Dá para construir em cavernas, trancar a entrada delas e fechar árvores dentro da base.
+- **Invasão:** com PvP ligado, dá para colocar porta num batente vazio da base dos outros. Cama com dono não pode ser tomada.
+- **Bandeira de território** com 1,6 m, contorno no chão, aviso ao entrar e círculo no mapa.
+- **Luzes** de chão, parede e teto para a base. A luz não atravessa mais as paredes.
+- **Clima:** chuva, tempestade com raios, neblina, neve, nevasca, tempestade de areia e onda de calor. Cada um muda visão, som, passo, fome, sede ou fogo.
+- **Zona Morta** em cada mapa, com radiação (use a máscara de gás), zumbis que se fingem de mortos, mutantes e saque especial.
+- **Altares de desafio:** três inimigos gigantes com saque próprio e 1% de chance de aparecerem três chefes.
+- **Chefes:** não recuperam vida e marcham pelo mapa atrás de jogadores e bases. As relíquias não marcam mais ninguém no mapa.
+- **Polícia:** mais armas nas delegacias e com os policiais, em todos os mundos.
+- **Modelos refeitos:** os 12 inimigos antigos, os 10 chefes e o corpo do personagem (mãos, pés, ombros e roupas).
+- **Mãos em primeira pessoa sem dedos.**
+- **Som:** quase tudo foi trocado por gravações ou refeito. Os sons têm alcance menor, abafam em paredes, ecoam nas cavernas e saem pela boca delas.
+- **Interface mais limpa**, com configurações em categorias, teclas trocáveis (teclado, mouse e controle) e gráficos Baixo, Médio, Alto e Ultra.
+- **Melhorias por nível:** arraste uma sobre outra igual. Exemplo: duas de 15% viram uma de 20%.
+- **Treze comidas novas** e aviso de quanto você ganhou ao coletar madeira, pedra, metal e frutas.
+- **Progresso por perfil:** trocar de nome não perde nada. Se um amigo ficou com o nome antigo, o anfitrião usa `/devolver`.
+- **Mundos novos:** estradas ligando cidades, vilas e quartéis, delegacia com arsenal e cavernas com entrada de pedra.
+
 ## 0.5.1
 
 - **Corrigido:** casas e lugares sumiam e apareciam conforme a direção do olhar.

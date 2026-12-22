@@ -78,8 +78,15 @@ namespace Ilhado
             return image;
         }
 
+        public static float Crisp(float thickness)
+        {
+            float scale = Mathf.Sqrt(Screen.width / UiTheme.referenceResolution.x * Screen.height / UiTheme.referenceResolution.y);
+            return Mathf.Max(thickness, 1.02f / Mathf.Clamp(scale, 0.5f, 1.02f));
+        }
+
         public static void Outline(RectTransform rect, Color color, float thickness = 2f)
         {
+            thickness = Crisp(thickness);
             Edge(rect, "OutlineTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, thickness), color);
             Edge(rect, "OutlineBottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, thickness), color);
             Edge(rect, "OutlineLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(thickness, 0f), color);
@@ -176,21 +183,9 @@ namespace Ilhado
 
         public static RectTransform ScrollList(Transform parent, string name, out ScrollRect scroll, float spacing = 4f)
         {
-            Image frame = Panel(parent, name, UiTheme.panelLight);
-            scroll = frame.gameObject.AddComponent<ScrollRect>();
-            scroll.horizontal = false;
-            scroll.vertical = true;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 30f;
-            RectTransform viewport = CreateRect("Viewport", frame.transform);
-            Stretch(viewport, 4f, 4f, 4f, 4f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            RectTransform content = CreateRect("Content", viewport);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.anchoredPosition = Vector2.zero;
-            content.sizeDelta = Vector2.zero;
+            scroll = UiCoreStyle.ScrollArea(parent, name, out RectTransform content);
+            scroll.GetComponent<Image>().color = UiTheme.panelInset;
+            Stretch(scroll.viewport, 6f, UiCoreStyle.scrollbarSpace, 6f, 6f);
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = spacing;
             layout.childControlWidth = true;
@@ -199,8 +194,6 @@ namespace Ilhado
             layout.childForceExpandHeight = false;
             var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scroll.viewport = viewport;
-            scroll.content = content;
             return content;
         }
 

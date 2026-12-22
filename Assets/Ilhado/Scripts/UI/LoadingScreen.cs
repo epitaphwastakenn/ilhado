@@ -12,20 +12,29 @@ namespace Ilhado
         static readonly string[] tips =
         {
             "Segure {LeanLeft} ou {LeanRight} para espiar pelas quinas. Em terceira pessoa a câmera troca de ombro.",
-            "Segure agachar correndo, ao cair de um pulo ou numa descida para deslizar.",
+            "Segure {Crouch} correndo, ao cair de um pulo ou numa descida para deslizar.",
             "Aperte {Prone} para deitar: rastejando, os inimigos só te ouvem a uns 5 metros e te enxergam de bem mais perto.",
             "Uma queda muito alta quebra a perna por 30 segundos. O kit médico conserta na hora.",
             "Aperte {Perspective} para alternar entre primeira e terceira pessoa.",
             "Roupas aumentam o espaço do inventário. Você começa só com as mãos!",
-            "Monstros derrubam moedas. Gaste-as no comerciante da ilha.",
+            "Monstros derrubam moedas. Gaste-as no comerciante.",
             "Uma cama define onde você renasce. Proteja-a bem.",
-            "Explosivos destroem paredes. Balas mal arranham.",
+            "Explosivos destroem paredes: madeira cai com 1 C4, pedra com 3 e metal com 6. Balas mal arranham.",
+            "Com o martelo na mão, segure o botão de mirar numa peça de metal para subir o nível dela, até o 3.",
+            "Tochas e lampiões clareiam a base e não gastam nada. A luz não atravessa parede.",
+            "Carros gastam gasolina. Encha o tanque na bomba de um posto ou com um galão.",
+            "No carro, {Jump} é o freio de mão, {Flashlight} liga os faróis e {Fire} buzina.",
+            "O helicóptero fica parado no ar sozinho. {Jump} sobe e {Crouch} desce para pousar.",
+            "Sem máscara de gás, a radiação da Zona Morta mata em segundos. O comerciante vende uma.",
+            "Nevasca e tempestade de areia cansam quem fica ao relento. Casas, bases e cavernas protegem.",
+            "Luneta vai de 2x a 8x na roda do mouse. Quem está na sua mira vê o reflexo da lente.",
             "A cada 5 dias um chefe gigante aparece. Quem abrir o baú dele ganha uma relíquia.",
-            "A cada 2 minutos, a relíquia revela no mapa de todos a posição de quem a carrega.",
+            "Chefe vivo não espera na Arena: ele anda pelo mapa atrás dos sobreviventes e não recupera vida.",
+            "Os altares de feixe roxo invocam 3 inimigos gigantes, com o dobro de vida e de dano. Eles largam o que você não acha em caixa comum.",
             "Dentro da zona do comerciante ninguém pode atacar outros jogadores.",
             "Aperte {Group} para criar um grupo com seus amigos.",
             "Use /g no chat para falar só com o seu grupo.",
-            "Upgrades vão nos slots de mod. Balas magnéticas fazem curva até os inimigos!",
+            "Melhorias vão nos espaços Mod. Arraste uma sobre outra igual para subir o nível dela.",
             "Bandagem se faz em qualquer lugar. Munição, ferramentas e baús pedem bancada ou bigorna por perto.",
             "No inventário, clique com o botão direito num item e aperte um número para colocá-lo nessa tecla.",
             "Aperte {Reload} enquanto arrasta um item para girá-lo no inventário."
@@ -37,7 +46,6 @@ namespace Ilhado
         TextMeshProUGUI cancelLabel;
         RectTransform spinner;
         Image[] dots;
-        UiCoreTween tween;
         RectTransform content;
         string lastStatus = string.Empty;
         string shownTitle;
@@ -51,14 +59,7 @@ namespace Ilhado
         protected override void Build()
         {
             UiKit.Stretch(rect);
-            Image background = UiKit.Panel(rect, "Background", new Color(0.04f, 0.05f, 0.06f, 1f));
-            UiKit.Stretch(background.rectTransform);
-            Image glow = UiKit.Panel(rect, "Glow", new Color(0.98f, 0.72f, 0.22f, 0.06f), false);
-            glow.sprite = UiCoreStyle.radialSprite;
-            UiKit.Stretch(glow.rectTransform);
-            Image fade = UiKit.Panel(rect, "Fade", new Color(0f, 0f, 0f, 0.65f), false);
-            fade.sprite = UiCoreStyle.verticalFadeSprite;
-            UiKit.Stretch(fade.rectTransform);
+            UiCoreStyle.Backdrop(rect);
             content = UiKit.CreateRect("Content", rect);
             UiKit.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 360f));
             TextMeshProUGUI brand = UiCoreStyle.Line(UiCoreStyle.Text(content, "Brand", "ILHADO", 64f, UiTheme.text, TextAlignmentOptions.Center));
@@ -76,15 +77,14 @@ namespace Ilhado
                 UiKit.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * 26f, new Vector2(9f, 9f));
                 dots[i] = dot;
             }
-            titleLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", string.Empty, UiTheme.headerSize + 4f, UiTheme.text, TextAlignmentOptions.Center));
+            titleLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", string.Empty, UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Center));
             UiKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 44f));
             statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Status", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center));
             UiKit.Place(statusLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(1200f, 32f));
             cancelLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Cancel", "Esc para cancelar", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
             UiKit.Place(cancelLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(600f, 28f));
-            tipLabel = UiCoreStyle.Text(rect, "Tip", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
+            tipLabel = UiCoreStyle.Text(rect, "Tip", string.Empty, UiTheme.bodySize, UiTheme.textSoft, TextAlignmentOptions.Center);
             UiKit.Place(tipLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1300f, 70f));
-            tween = UiCoreTween.Attach(content, 0.2f);
             GameEvents.connectionStatus += OnConnectionStatus;
         }
 
@@ -106,11 +106,10 @@ namespace Ilhado
             tipIndex = Random.Range(0, tips.Length);
             tipTimer = tipInterval;
             ShowTip();
-            tween.In(new Vector2(0f, -12f));
             Refresh();
         }
 
-        void ShowTip() => tipLabel.text = "Dica: " + GameInput.FillKeys(tips[tipIndex]);
+        void ShowTip() => tipLabel.text = GameInput.FillKeys(tips[tipIndex]);
 
         void Update()
         {

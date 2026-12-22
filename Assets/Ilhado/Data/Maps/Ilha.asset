@@ -77,6 +77,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Floresta
     prefab: {fileID: 4446517804638469758, guid: f25512ecfa5ba384f9c0caba021108e3, type: 3}
     count: 6200
@@ -170,6 +171,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Arvores Esparsas
     prefab: {fileID: 4446517804638469758, guid: f25512ecfa5ba384f9c0caba021108e3, type: 3}
     count: 900
@@ -263,6 +265,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 2.5
     attempts: 40
+    sway: 0
   - name: Palmeiras
     prefab: {fileID: 921106237876226217, guid: b302c4963bb80b84ca70715232179717, type: 3}
     count: 800
@@ -326,6 +329,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 4
     attempts: 40
+    sway: 0
   - name: Palmeiras da Costa
     prefab: {fileID: 921106237876226217, guid: b302c4963bb80b84ca70715232179717, type: 3}
     count: 500
@@ -389,6 +393,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 4
     attempts: 40
+    sway: 0
   - name: Palmeiras do Lago
     prefab: {fileID: 921106237876226217, guid: b302c4963bb80b84ca70715232179717, type: 3}
     count: 220
@@ -442,6 +447,7 @@ MonoBehaviour:
     heightJitter: 0.1
     tilt: 4
     attempts: 40
+    sway: 0
   - name: Pedras
     prefab: {fileID: 1240914355553904154, guid: d404afa0f5131874fa544e4957b0d8cd, type: 3}
     count: 760
@@ -495,6 +501,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Rochas com Metal
     prefab: {fileID: 3140836348543224497, guid: a5bb473b585968c438ff7c120b5db8f8, type: 3}
     count: 280
@@ -538,6 +545,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Arbusto de Frutinhas
     prefab: {fileID: 9050549831705369044, guid: 8121d3f5d05461746ae34f29e0996e73, type: 3}
     count: 460
@@ -571,6 +579,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Rochedos
     prefab: {fileID: 2692200518155726921, guid: d23bc5a105fdab34789bd7618527ce4d, type: 3}
     count: 240
@@ -624,6 +633,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Rochedos da Encosta
     prefab: {fileID: 2692200518155726921, guid: d23bc5a105fdab34789bd7618527ce4d, type: 3}
     count: 200
@@ -677,6 +687,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Troncos Caidos
     prefab: {fileID: 7258956180772010541, guid: 3b48f0442eeba04498cd80a2db57cdf6, type: 3}
     count: 420
@@ -720,6 +731,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 40
+    sway: 0
   - name: Tocos
     prefab: {fileID: 242355336546961051, guid: 66266f83d54d03746ae181a79a556e1c, type: 3}
     count: 320
@@ -763,6 +775,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 40
+    sway: 0
   - name: Samambaia
     prefab: {fileID: 3727578357709689331, guid: 5a4114c3885b2d9479ce5ee59f6261d2, type: 3}
     count: 5600
@@ -796,6 +809,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 1
   - name: Samambaia Grande
     prefab: {fileID: 9120078687647916147, guid: 1456a2b9016bc5c4c85fde5a19f9ebe7, type: 3}
     count: 1600
@@ -829,6 +843,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 1
   - name: Arbusto
     prefab: {fileID: 1354340895878178533, guid: 7097769d72ede78448cabb5e75a4d3b5, type: 3}
     count: 2600
@@ -862,6 +877,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 1
   - name: Arbusto Grande
     prefab: {fileID: 5974479523030021399, guid: 29877e47972da57429dea2550d3740ec, type: 3}
     count: 900
@@ -895,6 +911,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 1
   - name: Cogumelos
     prefab: {fileID: 9049302850934780115, guid: 43aa547cdf0862046b6856855a27da6a, type: 3}
     count: 1200
@@ -928,6 +945,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 0
   - name: Folhagem
     prefab: {fileID: 8479309286343307865, guid: 8752bcbbf8f90f14281bd56c71cc5847, type: 3}
     count: 12000
@@ -961,6 +979,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 24
+    sway: 1
   - name: Grama
     prefab: {fileID: 3965140879832510765, guid: a4f1591a32ee6fd478d29eccd0149ac6, type: 3}
     count: 16000
@@ -994,6 +1013,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 16
+    sway: 1
   - name: Capim Alto
     prefab: {fileID: 8917112681311893984, guid: 501cdc031aec3934e81d11a68f8a9b60, type: 3}
     count: 5000
@@ -1027,6 +1047,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 16
+    sway: 1
   - name: Flores
     prefab: {fileID: 3119489240031739584, guid: 9fbe84feb2e2b714087f7ed752eb4cc4, type: 3}
     count: 2400
@@ -1060,6 +1081,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 1
   - name: Tronco na Praia
     prefab: {fileID: 8389713569626183695, guid: 14843a01b73d58442a950733a655e018, type: 3}
     count: 80
@@ -1093,6 +1115,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   - name: Pedrinhas
     prefab: {fileID: 985691800835831168, guid: aaa42e17a1b468f4abf2191c297ea94f, type: 3}
     count: 600
@@ -1126,6 +1149,7 @@ MonoBehaviour:
     heightJitter: 0
     tilt: 0
     attempts: 30
+    sway: 0
   pois:
   - kind: 5
     count: 1

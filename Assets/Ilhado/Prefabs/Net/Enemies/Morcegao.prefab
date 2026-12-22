@@ -434,6 +434,7 @@ MonoBehaviour:
   headFraction: 0.62
   headCenter: {x: 0, y: 0.62, z: 0.48}
   headRadius: 0.24
+  headHit: {fileID: 1767738377950631730}
   aggroRange: 34
   leashRange: 55
   isRanged: 0
@@ -468,6 +469,7 @@ MonoBehaviour:
     min: 1
     max: 2
     chance: 0.3
+  corpseTime: 0
   health:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
@@ -488,6 +490,11 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  champion:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
   isPolice: 0
 --- !u!114 &4238716589114246910
 MonoBehaviour:
@@ -501,6 +508,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 17df66d78340121408013f338928dab3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.EnemyAnimator
+  costumes: []
   joints: []
   parts:
   - name: asaE
@@ -551,6 +559,7 @@ MonoBehaviour:
   voiceSound: 133
   aggroSound: 133
   deathSound: 6
+  ownDeath: 0
 --- !u!114 &8242357495205344079
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -769,6 +778,7 @@ GameObject:
   - component: {fileID: 2119974578526284941}
   - component: {fileID: 2569719232124624711}
   - component: {fileID: 1378561130713954918}
+  - component: {fileID: 1767738377950631730}
   m_Layer: 9
   m_Name: Hitbox
   m_TagString: Untagged
@@ -839,6 +849,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.7, y: 0.5, z: 0.9}
   m_Center: {x: 0, y: 0.55, z: 0}
+--- !u!135 &1767738377950631730
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8124158865570015051}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.2304
+  m_Center: {x: 0, y: 0.62, z: 0.48}
 --- !u!1 &8688467796336187575
 GameObject:
   m_ObjectHideFlags: 0

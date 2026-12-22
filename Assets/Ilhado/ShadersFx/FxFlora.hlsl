@@ -3,6 +3,8 @@
 
 #include "FxLit.hlsl"
 #include "BurnMap.hlsl"
+#include "PlantWind.hlsl"
+#include "PlantShove.hlsl"
 
 TEXTURE2D(_BaseMap);
 SAMPLER(sampler_BaseMap);
@@ -16,13 +18,17 @@ CBUFFER_START(UnityPerMaterial)
     float _Blaze;
     float _Keep;
     float4 _Root;
+    float _Sway;
 CBUFFER_END
+
+float _PlantTrees;
 
 struct FloraInput
 {
     float4 positionOS : POSITION;
     float3 normalOS : NORMAL;
     float2 uv : TEXCOORD0;
+    half4 color : COLOR;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -35,9 +41,28 @@ struct FloraVaryings
     half4 burn : TEXCOORD3;
 };
 
-float3 FloraPosition(float3 positionOS, out half4 burn)
+float3 FloraSway(float3 positionWS, float3 positionOS, half bound)
 {
-    float3 positionWS = TransformObjectToWorld(positionOS);
+    if (_Sway > 0.0)
+    {
+        if (_PlantTrees < 0.5 && _PlantShoveShape.w < 0.5) return positionWS;
+        float4x4 place = GetObjectToWorldMatrix();
+        float3 root = float3(place._m03, place._m13, place._m23);
+        float rise = max(positionWS.y - root.y, 0.0);
+        positionWS = PlantShove(positionWS, root, rise, 0.24);
+        if (_PlantTrees < 0.5) return positionWS;
+        float3 bent = PlantBend(positionWS, root, rise, _Sway);
+        float t = _PlantWind.z;
+        float3 flutter = float3(sin(positionOS.y * 1.7 + positionOS.z * 1.3 + t * 2.3), 0.6 * sin(positionOS.x * 1.9 + t * 1.9), cos(positionOS.y * 1.4 + positionOS.x + t * 2.0));
+        return bent + flutter * (_PlantLook.w * _PlantWind.w * saturate(rise * 0.4 - 0.5));
+    }
+    float rise = (1.0 - bound) * 2.0;
+    return rise > 0.002 ? PlantShove(PlantBend(positionWS, positionWS, rise, 0.8), positionWS, rise, 0.5) : positionWS;
+}
+
+float3 FloraPosition(float3 positionOS, half bound, out half4 burn)
+{
+    float3 positionWS = FloraSway(TransformObjectToWorld(positionOS), positionOS, bound);
     #if defined(FLORA_TREE)
     burn = 0.0;
     #else
@@ -80,7 +105,7 @@ FloraVaryings FloraVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
-    o.positionWS = FloraPosition(v.positionOS.xyz, o.burn);
+    o.positionWS = FloraPosition(v.positionOS.xyz, v.color.r, o.burn);
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     o.positionCS = TransformWorldToHClip(o.positionWS);
     o.uv = v.uv;
@@ -99,7 +124,8 @@ half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
     #if defined(FLORA_TREE)
     if (!outside) albedo = lerp(albedo * 0.4, _Char.rgb, saturate(burnt * 2.0));
     #endif
-    half3 color = FxLit(i.positionWS, normalize(outside ? i.normalWS : -i.normalWS), albedo, i.positionCS);
+    half leaf = saturate((albedo.g - max(albedo.r, albedo.b)) * 9.0) * (1.0 - dry);
+    half3 color = FxLitLeaf(i.positionWS, normalize(outside ? i.normalWS : -i.normalWS), albedo, i.positionCS, leaf);
     if (blaze > 0.01)
     {
         half flicker = half(0.62 + 0.5 * FxNoise(float2(i.positionWS.x * 3.0 + i.positionWS.z * 3.7, i.positionWS.y * 3.0 - _Time.y * 4.0)));
@@ -112,7 +138,7 @@ FloraVaryings FloraShadowVert(FloraInput v)
 {
     FloraVaryings o;
     UNITY_SETUP_INSTANCE_ID(v);
-    o.positionWS = FloraPosition(v.positionOS.xyz, o.burn);
+    o.positionWS = FloraPosition(v.positionOS.xyz, v.color.r, o.burn);
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
     float3 direction = normalize(_LightPosition - o.positionWS);

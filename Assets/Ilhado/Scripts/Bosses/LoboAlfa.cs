@@ -52,6 +52,8 @@ namespace Ilhado
         const int fxImpact = 2;
         const int fxStep = 3;
         const float playerRadius = 0.4f;
+        const float frontShin = 3f;
+        const float backShin = 2.4f;
         const string moveDash = "investida";
         const string moveVolley = "estilhacos";
         const string moveHowl = "uivo";
@@ -122,6 +124,8 @@ namespace Ilhado
         LoboAction shownAction;
         bool hasShownAction;
         float stride;
+        float seated;
+        float planted;
         float gait;
         float echoTimer;
         float glowLevel = -1f;
@@ -134,6 +138,8 @@ namespace Ilhado
             ClearEchoes();
             base.OnNetworkDespawn();
         }
+
+        protected override RavagePose ravagePose => new RavagePose((byte)LoboAction.DashWindup, (byte)LoboAction.Dash, fxImpact, 1.9f);
 
         protected override IEnumerator ServerBrain()
         {
@@ -430,7 +436,8 @@ namespace Ilhado
             float moving = current == LoboAction.Run || current == LoboAction.Idle ? Mathf.Clamp01(speed / Mathf.Max(0.5f, moveSpeed * 0.5f)) : 0f;
             gait = Mathf.MoveTowards(gait, moving, dt * 4f);
             int before = Mathf.FloorToInt(stride / Mathf.PI);
-            stride += speed / Mathf.Max(1f, strideLength) * Mathf.PI * 2f * dt;
+            float turning = TurnPace(current == LoboAction.Run || current == LoboAction.Idle, 3f, dt);
+            stride += (speed + turning) / Mathf.Max(1f, strideLength) * Mathf.PI * 2f * dt;
             int after = Mathf.FloorToInt(stride / Mathf.PI);
             if (gait > 0.3f && before != after) Footstep();
             if (stride > Mathf.PI * 64f) stride -= Mathf.PI * 64f;
@@ -457,7 +464,7 @@ namespace Ilhado
                 shinFrontRight = new Vector3(Mathf.Max(0f, cLate) * 55f * g, 0f, 0f),
                 shinBackLeft = new Vector3(-Mathf.Max(0f, -c) * 45f * g, 0f, 0f),
                 shinBackRight = new Vector3(-Mathf.Max(0f, -cLate) * 45f * g, 0f, 0f),
-                lift = Mathf.Abs(s) * 0.7f * g + Mathf.Sin(clock * 1.7f) * 0.15f,
+                lift = Mathf.Abs(s) * 0.7f * g + (Mathf.Sin(clock * 1.7f) * 0.1f - 0.12f) * (1f - g),
                 sharpness = 9f
             };
             switch (current)
@@ -472,7 +479,7 @@ namespace Ilhado
                     pose.backLeft = pose.backRight = new Vector3(30f, 0f, 0f);
                     pose.shinFrontLeft = pose.shinFrontRight = new Vector3(30f, 0f, 0f);
                     pose.shinBackLeft = pose.shinBackRight = new Vector3(-40f, 0f, 0f);
-                    pose.lift = -1.3f;
+                    pose.lift = -0.85f;
                     break;
                 case LoboAction.Dash:
                     pose.body = new Vector3(2f, 0f, 0f);
@@ -511,7 +518,7 @@ namespace Ilhado
                     pose.head = new Vector3(-4f, look.y * 0.5f, 0f);
                     pose.jaw = new Vector3(42f, 0f, 0f);
                     pose.frontLeft = pose.frontRight = new Vector3(-8f, 0f, 0f);
-                    pose.lift = 0.2f;
+                    pose.lift = -0.15f;
                     pose.sharpness = 18f;
                     break;
             }
@@ -576,7 +583,38 @@ namespace Ilhado
             TundraBossKit.Pose(shinBackRight, pose.shinBackRight, blend);
             if (visual == null) return;
             visual.localPosition = Vector3.Lerp(visual.localPosition, new Vector3(0f, pose.lift, 0f), blend);
-            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.identity, blend);
+            visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.Euler(Climb() * gait, 0f, 0f), blend);
+            bool sitting = shownAction == LoboAction.HowlWindup || shownAction == LoboAction.Howl || shownAction == LoboAction.SummonWindup || shownAction == LoboAction.Summon || roarBlend > 0.35f;
+            seated = Mathf.MoveTowards(seated, sitting ? 1f : 0f, dt * 6f);
+            planted = Mathf.MoveTowards(planted, isAlive && shownAction != LoboAction.Dash ? 1f - gait : 0f, dt * 6f);
+            if (planted < 0.001f) return;
+            float back = Mathf.Lerp(1f, -1f, seated);
+            Plant(0, legFrontLeft, shinFrontLeft, frontShin, -1f);
+            Plant(1, legFrontRight, shinFrontRight, frontShin, -1f);
+            Plant(2, legBackLeft, shinBackLeft, backShin, back);
+            Plant(3, legBackRight, shinBackRight, backShin, back);
+        }
+
+        float Climb()
+        {
+            if (gait < 0.01f || isAirborne || !isAlive || !standingOnTerrain) return 0f;
+            Vector3 reach = transform.forward * 3.5f;
+            float rise = GroundHeight(transform.position + reach) - GroundHeight(transform.position - reach);
+            return Mathf.Clamp(-Mathf.Atan2(rise, 7f) * Mathf.Rad2Deg, -28f, 28f);
+        }
+
+        void Plant(int index, Transform leg, Transform shin, float shinLength, float bend)
+        {
+            if (leg == null || shin == null || body == null) return;
+            Vector3 link = shin.localPosition;
+            float step = Mathf.Max(0f, (index == 0 || index == 3 ? 1f : -1f) * Mathf.Cos(stride)) * turnStep * 0.45f;
+            float hip = visual.InverseTransformPoint(leg.position).y + (visual.localPosition.y - FootSlope(index, shin.position) - step) / visual.localScale.y;
+            float rest = Mathf.Atan2(link.z, -link.y) * Mathf.Rad2Deg;
+            float reach = Mathf.Sqrt(link.y * link.y + link.z * link.z);
+            float angle = rest + bend * Mathf.Acos(Mathf.Clamp((hip - shinLength) / reach, -1f, 1f)) * Mathf.Rad2Deg;
+            float pitch = Mathf.DeltaAngle(0f, body.localEulerAngles.x);
+            leg.localRotation = Quaternion.Slerp(leg.localRotation, Quaternion.Euler(angle - pitch, 0f, 0f), planted);
+            shin.localRotation = Quaternion.Slerp(shin.localRotation, Quaternion.Euler(-angle, 0f, 0f), planted);
         }
 
         Vector3 LookAngles()
@@ -633,7 +671,7 @@ namespace Ilhado
             if (wisps == null || Mathf.Abs(level - wispLevel) < 0.01f) return;
             wispLevel = level;
             ParticleSystem.EmissionModule emission = wisps.emission;
-            emission.rateOverTimeMultiplier = 14f * level;
+            emission.rateOverTimeMultiplier = 5f * level;
         }
 
         void UpdateGlow()

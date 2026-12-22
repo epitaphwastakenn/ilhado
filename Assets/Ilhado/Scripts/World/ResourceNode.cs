@@ -25,6 +25,8 @@ namespace Ilhado
         public float maxHealth = 100f;
         public string yieldItemId = "madeira";
         public int yieldPerHit = 4;
+        public string bonusItemId;
+        public float bonusChance;
         public Transform berries;
         public GameObject hitVfx;
         public GameObject depleteVfx;
@@ -92,7 +94,7 @@ namespace Ilhado
                 fallLanded = false;
                 if (kind == ResourceKind.Wood) MeasureFall();
                 motion = kind == ResourceKind.Wood ? Motion.Topple : Motion.Shrink;
-                if (kind != ResourceKind.Wood) Sfx.PlayAt(SfxId.BuildBreak, center, 0.8f, 1.25f);
+                if (kind != ResourceKind.Wood) Sfx.PlayAt(SfxId.RockBreak, center, 0.9f, Random.Range(0.94f, 1.06f));
                 enabled = true;
                 return;
             }
@@ -226,7 +228,7 @@ namespace Ilhado
                 fallLanded = true;
                 float reach = fallHeight > 0.5f ? fallHeight * 0.85f : 3.2f * baseScale.y;
                 Vector3 tip = basePosition + transform.up * reach;
-                Sfx.PlayAt(SfxId.BuildBreak, tip, 1f, Mathf.Clamp(0.75f - reach * 0.02f, 0.45f, 0.7f));
+                Sfx.PlayAt(SfxId.TreeFall, tip, 1f, Mathf.Clamp(1.12f - reach * 0.02f, 0.8f, 1.08f));
                 if (fallVfx != null) Vfx.Spawn(fallVfx, tip, Quaternion.identity, Mathf.Clamp(reach / 4.5f, 1f, 2.4f));
             }
             shoved = false;

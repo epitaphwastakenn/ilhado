@@ -152,7 +152,89 @@ namespace Ilhado
         WaterExit,
         Bubbles,
         WaveBreak,
-        SlideWind
+        SlideWind,
+        TreeFall,
+        RockBreak,
+        BreakStone,
+        BreakMetal,
+        UpgradeMetal,
+        StepHeavy,
+        StepHop,
+        KillFlesh,
+        KillGoo,
+        KillBug,
+        KillTick,
+        MagOut,
+        MagIn,
+        SlideRack,
+        ShellInsert,
+        CylinderOpen,
+        CylinderClose,
+        CoverOpen,
+        CoverClose,
+        BeltPull,
+        RocketLoad,
+        GunFoley,
+        RailCharge,
+        RailShot,
+        FlamerStart,
+        FlamerLoop,
+        FlamerStop,
+        MinigunSpinUp,
+        MinigunSpinLoop,
+        MinigunSpinDown,
+        MinigunShot,
+        MinigunFireLoop,
+        RocketLaunch,
+        RocketFly,
+        BeamStart,
+        BeamLoop,
+        BeamStop,
+        BeamHit,
+        OrbitalAlarm,
+        OrbitalCharge,
+        OrbitalBeam,
+        OrbitalImpact,
+        EngineStart,
+        EngineIdle,
+        EngineDrive,
+        EngineStop,
+        TireSkid,
+        CarHorn,
+        CarDoor,
+        CarCrash,
+        FuelPour,
+        WrenchFix,
+        RotorStart,
+        RotorLoop,
+        RotorStop,
+        RainLoop,
+        RainRoof,
+        StormWind,
+        BlizzardLoop,
+        SandstormLoop,
+        ThunderNear,
+        ThunderFar,
+        GeigerTick,
+        DeadzoneDrone,
+        Siren,
+        MaskOn,
+        MaskOff,
+        MaskBreath,
+        ZombieIdle,
+        ZombieAggro,
+        ZombieAttack,
+        ZombieHurt,
+        ZombieDeath,
+        MutantRoar,
+        MutantStep,
+        AltarStart,
+        AltarWin,
+        ModMerge,
+        TorchLight,
+        LampSwitch,
+        FireCrackle,
+        HornLoop
     }
 
     public static class Sfx
@@ -176,6 +258,7 @@ namespace Ilhado
                     case Swatch.GrassDark:
                     case Swatch.GrassMid:
                     case Swatch.GrassLight: return SfxId.Footstep;
+                    case Swatch.Asphalt:
                     case Swatch.RockLight:
                     case Swatch.RockDark:
                     case Swatch.RockMid:
@@ -193,7 +276,12 @@ namespace Ilhado
 
         public static void PlayAt(SfxId id, Vector3 position, float volume = 1f, float pitch = 1f)
         {
-            if (SfxPlayer.instance != null) SfxPlayer.instance.PlayAt(id, position, volume, pitch);
+            if (SfxPlayer.instance != null) SfxPlayer.instance.PlayAt(id, position, volume, pitch, 0f);
+        }
+
+        public static void PlayAt(SfxId id, Vector3 position, float volume, float pitch, float range)
+        {
+            if (SfxPlayer.instance != null) SfxPlayer.instance.PlayAt(id, position, volume, pitch, range);
         }
     }
 }

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779d5f4da8c94fbb9fd921cb5a253c85, type: 3}
+  m_Name: ZonaMorta
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.DeadzoneLibrary
+  sets:
+  - {fileID: 8568016327277554451, guid: 756ef722e8606ac45b0417789a45423f, type: 3}
+  - {fileID: 6290401757249892328, guid: 14c1714c3459dde46b4b9608bb919e4d, type: 3}
+  - {fileID: 7740321405375397855, guid: 7ae663ba1a57bf545a005b9d63610c1e, type: 3}
+  motes: []
+  coreGlow: {fileID: 0}

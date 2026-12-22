@@ -16,8 +16,6 @@ namespace Ilhado
         public static readonly Color thumbHover = new Color(0.35f, 0.4f, 0.47f, 1f);
         public static readonly Color thumbShade = new Color(0.07f, 0.08f, 0.1f, 0.72f);
         public static readonly Color cardChosen = new Color(0.29f, 0.225f, 0.1f, 0.98f);
-        public static readonly Color picked = new Color(0.36f, 0.265f, 0.08f, 0.98f);
-        public static readonly Color pickedHover = new Color(0.47f, 0.345f, 0.11f, 1f);
         public static readonly Color focusRing = new Color(1f, 1f, 1f, 0.42f);
 
         static Sprite glow;
@@ -55,19 +53,7 @@ namespace Ilhado
 
         public static void Paint(Button button, bool chosen)
         {
-            ColorBlock colors = button.colors;
-            colors.normalColor = chosen ? picked : UiTheme.button;
-            colors.highlightedColor = chosen ? pickedHover : UiTheme.buttonHover;
-            colors.selectedColor = colors.highlightedColor;
-            button.colors = colors;
-        }
-
-        public static TextMeshProUGUI Caps(Transform parent, string name, string text, float size = UiTheme.smallSize)
-        {
-            TextMeshProUGUI label = UiCoreStyle.Line(UiKit.Label(parent, name, text, size, UiTheme.accent, TextAlignmentOptions.BottomLeft));
-            label.fontStyle = FontStyles.Bold | FontStyles.UpperCase;
-            label.characterSpacing = 3f;
-            return label;
+            UiCoreStyle.Paint(button, chosen ? UiTheme.accentFill : UiTheme.button, chosen ? UiTheme.accentFillHover : UiTheme.buttonHover);
         }
 
         public static void FitText(TextMeshProUGUI label, float smallest, float largest)
@@ -263,6 +249,7 @@ namespace Ilhado
         {
             hovered = false;
             stale = true;
+            UiCoreStyle.Unhover(gameObject);
         }
 
         public void OnSelect(BaseEventData eventData)
@@ -445,9 +432,9 @@ namespace Ilhado
         {
             this.picked = picked;
             rect = UiKit.CreateRect("Colors", parent);
-            title = CreatorStyle.Caps(rect, "Title", string.Empty);
-            value = UiCoreStyle.Line(UiKit.Label(rect, "Value", string.Empty, UiTheme.smallSize + 1f, UiTheme.text, TextAlignmentOptions.BottomRight));
-            note = UiCoreStyle.Line(UiKit.Label(rect, "Note", string.Empty, UiTheme.smallSize + 1f, UiTheme.textDim, TextAlignmentOptions.Left));
+            title = UiCoreStyle.SectionText(rect, "Title", string.Empty);
+            value = UiCoreStyle.Line(UiKit.Label(rect, "Value", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.BottomRight));
+            note = UiCoreStyle.Line(UiKit.Label(rect, "Note", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left));
         }
 
         public CreatorSwatch SwatchFor(int option) => option >= 0 && option < count ? swatches[option] : null;
@@ -526,7 +513,7 @@ namespace Ilhado
         {
             this.picked = picked;
             rect = UiKit.CreateRect(name, parent);
-            title = CreatorStyle.Caps(rect, "Title", string.Empty);
+            title = UiCoreStyle.SectionText(rect, "Title", string.Empty);
         }
 
         public Button ButtonAt(int position) => position >= 0 && position < count ? buttons[position] : null;
@@ -541,11 +528,11 @@ namespace Ilhado
             while (buttons.Count < count)
             {
                 int position = buttons.Count;
-                Button button = UiCoreStyle.Button(rect, "Choice", string.Empty, () => picked(position), UiTheme.smallSize + 2f);
+                Button button = UiCoreStyle.Button(rect, "Choice", string.Empty, () => picked(position), UiTheme.smallSize);
                 buttons.Add(button);
             }
             float top = titled ? titleHeight : 0f;
-            const float letters = UiTheme.smallSize + 2f;
+            const float letters = UiTheme.smallSize;
             const float padding = 22f;
             float spare = width - buttonGap * (count - 1);
             var needs = new float[count];
@@ -555,7 +542,7 @@ namespace Ilhado
             {
                 TextMeshProUGUI caption = UiCoreStyle.Caption(buttons[i]);
                 caption.fontSize = letters;
-                needs[i] = caption.GetPreferredValues(names[i], 1000f, 100f).x + padding;
+                needs[i] = UiCoreStyle.Measure(caption, names[i]).x + padding;
                 widest = Mathf.Max(widest, needs[i]);
                 total += needs[i];
             }

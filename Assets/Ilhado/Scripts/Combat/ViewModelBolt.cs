@@ -27,7 +27,7 @@ namespace Ilhado
         void SteadySight(float adsEase)
         {
             WeaponDefinition held = weapon.heldWeapon;
-            if (adsEase <= 0f || held == null || mode != HoldMode.Gun && mode != HoldMode.Pistol) return;
+            if (adsEase <= 0f || held == null || floats || mode != HoldMode.Gun && mode != HoldMode.Pistol) return;
             var tip = new Vector3(0f, -held.adsPosition.y, held.muzzleLocal.z);
             Vector3 seen = transform.localPosition + transform.localRotation * tip;
             transform.localPosition -= new Vector3(seen.x, seen.y, 0f) * (adsEase * adsEase);
@@ -68,8 +68,8 @@ namespace Ilhado
 
         void BoltPose(out Vector3 position, out Vector3 rotation)
         {
-            float t = weapon.boltProgress01;
-            float pose = BoltMotion.Pose(t);
+            float t = weapon.isReloading ? reload.bolt : weapon.boltProgress01;
+            float pose = weapon.isReloading ? 0f : BoltMotion.Pose(t);
             float jolt = t > 0f ? BoltMotion.Jolt(t) : 0f;
             position = boltOffset * pose + boltJolt * jolt;
             rotation = boltTilt * pose + new Vector3(-2.2f, 0f, 1.6f) * jolt;
@@ -79,7 +79,7 @@ namespace Ilhado
         {
             WeaponDefinition held = weapon.heldWeapon;
             if (mode != HoldMode.Gun || held == null || held.fireMode != FireMode.Bolt) return;
-            float t = weapon.boltProgress01;
+            float t = weapon.isReloading ? reload.bolt : weapon.boltProgress01;
             if (bolt != null && boltFilter.sharedMesh != null)
             {
                 BoltMotion.Place(held, t, out Vector3 position, out Quaternion rotation);
@@ -88,7 +88,7 @@ namespace Ilhado
             if (rightArm == null) return;
             float hand = BoltMotion.Hand(t);
             rightArm.localPosition = Vector3.Lerp(Vector3.zero, BoltMotion.Knob(held, t) + boltHand, hand);
-            rightArm.localRotation = Quaternion.Slerp(Quaternion.Euler(gripEuler), Quaternion.Inverse(transform.localRotation) * Quaternion.Euler(boltHandEuler), hand);
+            rightArm.localRotation = Quaternion.Slerp(SteadyGrip(), Quaternion.Inverse(transform.localRotation) * Quaternion.Euler(boltHandEuler), hand);
         }
     }
 }

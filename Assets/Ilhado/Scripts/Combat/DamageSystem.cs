@@ -15,11 +15,12 @@ namespace Ilhado
         None,
         Player,
         Creature,
-        Structure
+        Structure,
+        Vehicle
     }
 
     [NoAutoStaticsCleanup]
-    public static class DamageSystem
+    public static partial class DamageSystem
     {
         struct KnownAttacker
         {
@@ -40,15 +41,14 @@ namespace Ilhado
             public float damage;
             public float structureDamage;
             public DamageInfo template;
+            public bool sparePieces;
         }
 
         public const float headHeight = 1.42f;
         public const float crouchHeadHeight = 0.99f;
-        public const int explosionMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.structureMask;
+        public const int explosionMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.structureMask | Layers.vehicleHullMask;
         public const int coverMask = Layers.worldMask | Layers.structureMask;
 
-        static readonly Collider[] overlap = new Collider[128];
-        static readonly HashSet<Object> visited = new HashSet<Object>();
         static int syncedFrame = -1;
         static int explodeDepth;
         static readonly Dictionary<ulong, KnownAttacker> knownAttackers = new Dictionary<ulong, KnownAttacker>();
@@ -79,6 +79,7 @@ namespace Ilhado
             piece = null;
             if (target == null) return DamageTargetKind.None;
             if (target is WorldDoor) return DamageTargetKind.Structure;
+            if (target is Vehicle || target.gameObject.layer == Layers.vehicleHull) return DamageTargetKind.Vehicle;
             piece = target as StructurePiece;
             if (piece == null) piece = target.GetComponentInParent<StructurePiece>();
             if (piece != null) return DamageTargetKind.Structure;
@@ -146,6 +147,8 @@ namespace Ilhado
                     return Game.pois == null || !Game.pois.IsSafeZone(piece.transform.position);
                 case DamageTargetKind.Creature:
                     return true;
+                case DamageTargetKind.Vehicle:
+                    return !fromPlayer || attacker != null;
                 default:
                     return false;
             }
@@ -160,6 +163,7 @@ namespace Ilhado
             if (component == null || !target.isAlive) return false;
             DamageTargetKind kind = Classify(component, out PlayerAgent victim, out StructurePiece piece);
             if (!CanDamage(info, kind, victim, piece) || kind == DamageTargetKind.Creature && !Enemy.CanHurtCreature(info, component)) return false;
+            info.amount *= Enemy.DamageScale(info);
             if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
             if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
             bool nested = applyDepth > 0;
@@ -185,17 +189,23 @@ namespace Ilhado
             bool structure = kind == DamageTargetKind.Structure;
             if (attacker.weapon != null && (landed || (!periodic && !structure)))
             {
-                var hit = new HitConfirm { melee = info.source == DamageSource.Melee, point = info.point, amount = landed ? dealt : 0f, critical = landed && info.critical, killed = killed, structure = structure, player = kind == DamageTargetKind.Player };
+                var hit = new HitConfirm { melee = info.source == DamageSource.Melee, point = info.point, amount = landed ? dealt : 0f, critical = landed && info.critical, killed = killed, structure = structure, player = kind == DamageTargetKind.Player, periodic = periodic };
                 attacker.weapon.ServerSendHitConfirm(hit);
             }
-            if (!landed || structure || attacker.stats == null || attacker.vitals == null || !attacker.isAlive) return landed;
+            if (!landed || structure || kind == DamageTargetKind.Vehicle || attacker.stats == null || attacker.vitals == null || !attacker.isAlive) return landed;
             float heal = 0f;
             if (!nested && (info.source == DamageSource.Bullet || info.source == DamageSource.Melee)) heal += lifeOnHit >= 0f ? lifeOnHit : attacker.stats.Get(StatId.LifeOnHit);
-            if (killed) heal += attacker.stats.Get(StatId.LifeOnKill);
+            if (killed && !IgnoresMods(info.weaponItem)) heal += attacker.stats.Get(StatId.LifeOnKill);
             if (heal <= 0f) return landed;
             if (nested) pendingHeals.Add(new PendingHeal { vitals = attacker.vitals, amount = heal });
             else attacker.vitals.ServerHeal(heal);
             return landed;
+        }
+
+        static bool IgnoresMods(ushort weaponItem)
+        {
+            ItemDefinition item = weaponItem != 0 && Game.items != null ? Game.items.Get(weaponItem) : null;
+            return item != null && item.weapon != null && item.weapon.ignoresMods;
         }
 
         static void FlushHeals()
@@ -250,6 +260,9 @@ namespace Ilhado
                 case StructurePiece piece:
                     health = piece.health.Value;
                     return true;
+                case Vehicle vehicle:
+                    health = vehicle.health.Value;
+                    return true;
                 case WorldDoor door:
                     health = WorldDoors.instance != null ? WorldDoors.instance.Health(door.id) : 0f;
                     return true;
@@ -263,56 +276,33 @@ namespace Ilhado
             Explode(center, radius, damage, structureDamage, template, true);
         }
 
-        public static void Explode(Vector3 center, float radius, float damage, float structureDamage, DamageInfo template, bool broadcast)
+        public static void Explode(Vector3 center, float radius, float damage, float structureDamage, DamageInfo template, bool broadcast) => Explode(center, radius, damage, structureDamage, template, broadcast, false);
+
+        public static void Explode(
+            Vector3 center,
+            float radius,
+            float damage,
+            float structureDamage,
+            DamageInfo template,
+            bool broadcast,
+            bool sparePieces
+        )
         {
             if (!Game.isServer || radius <= 0f) return;
             if (broadcast) FireSystem.ServerBlast(center, radius, structureDamage, template);
             Physics.SyncTransforms();
-            bool nested = explodeDepth > 0;
-            Collider[] buffer = nested ? new Collider[overlap.Length] : overlap;
-            HashSet<Object> seen = nested ? new HashSet<Object>() : visited;
+            BlastScratch scratch = explodeDepth > 0 ? new BlastScratch() : mainScratch;
             explodeDepth++;
             try
             {
-                var blast = new Blast { center = center, radius = radius, damage = damage, structureDamage = structureDamage, template = template };
-                Detonate(blast, buffer, seen);
+                Detonate(new Blast { center = center, radius = radius, damage = damage, structureDamage = structureDamage, template = template, sparePieces = sparePieces }, scratch);
             }
             finally
             {
                 explodeDepth--;
-                seen.Clear();
+                scratch.targets.Clear();
+                scratch.known.Clear();
             }
-        }
-
-        static void Detonate(Blast blast, Collider[] buffer, HashSet<Object> seen)
-        {
-            Vector3 center = blast.center;
-            float radius = blast.radius;
-            int count = Physics.OverlapSphereNonAlloc(center, radius, buffer, explosionMask, QueryTriggerInteraction.Ignore);
-            seen.Clear();
-            for (int i = 0; i < count; i++)
-            {
-                Collider collider = buffer[i];
-                if (collider == null) continue;
-                IDamageable target = collider.GetComponentInParent<IDamageable>();
-                Component component = target as Component;
-                if (component == null || !seen.Add(component) || !target.isAlive) continue;
-                bool structure = IsStructure(component);
-                Bounds bounds = collider.bounds;
-                Vector3 closest = bounds.ClosestPoint(center);
-                float falloff = Mathf.Clamp01(1f - Vector3.Distance(center, closest) / radius);
-                if (falloff <= 0f) continue;
-                if (!structure && Covered(center, bounds)) continue;
-                float amount = AirstrikeSystem.Limit(component, (structure ? blast.structureDamage : blast.damage) * falloff);
-                if (amount < 0.5f) continue;
-                Vector3 push = closest - center;
-                DamageInfo info = blast.template;
-                info.amount = amount;
-                info.point = closest;
-                info.direction = push.sqrMagnitude > 0.0001f ? push.normalized : Vector3.up;
-                Apply(target, info);
-            }
-            if (WorldDoors.instance != null) WorldDoors.instance.ServerBlast(center, radius, blast.structureDamage, blast.template);
         }
 
         static bool Covered(Vector3 center, Bounds bounds)
@@ -346,6 +336,8 @@ namespace Ilhado
                 case DamageSource.Fall: return "queda";
                 case DamageSource.Drown: return "afogamento";
                 case DamageSource.Debug: return "comando";
+                case DamageSource.Vehicle: return RunOver(info);
+                case DamageSource.Radiation: return "radiação";
             }
             if (info.attackerKind == AttackerKind.Player)
             {
@@ -368,9 +360,16 @@ namespace Ilhado
                 case DamageSource.Fire: return "fogo";
                 case DamageSource.Poison: return "veneno";
                 case DamageSource.Frost: return "congelamento";
+                case DamageSource.Lightning: return "um raio";
                 case DamageSource.Boss: return "um chefe";
                 default: return "o ambiente";
             }
+        }
+
+        static string RunOver(DamageInfo info)
+        {
+            PlayerAgent attacker = Attacker(info);
+            return attacker != null ? "atropelamento de " + attacker.displayName : "atropelamento";
         }
 
         public static string AttackerName(ulong objectId)
@@ -442,7 +441,8 @@ namespace Ilhado
         {
             syncedFrame = -1;
             explodeDepth = 0;
-            visited.Clear();
+            mainScratch.targets.Clear();
+            mainScratch.known.Clear();
             knownAttackers.Clear();
             pendingHeals.Clear();
             applyDepth = 0;

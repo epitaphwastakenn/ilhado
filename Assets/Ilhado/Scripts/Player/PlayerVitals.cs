@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class PlayerVitals : NetworkBehaviour, IDamageable
+    public partial class PlayerVitals : NetworkBehaviour, IDamageable
     {
         static readonly List<Enemy> noEnemies = new List<Enemy>();
         static bool reflecting;
@@ -133,7 +133,8 @@ namespace Ilhado
             if (float.IsNaN(info.amount) || float.IsInfinity(info.amount) || info.amount <= 0f) return;
             float amount = info.amount;
             if (!debug && IsArmored(info.source) && agent != null && agent.stats != null) amount *= Mathf.Max(minimumDamageMultiplier, agent.stats.Reduction(StatId.DamageReductionPercent, minimumDamageMultiplier));
-            if (amount <= 0f) return;
+            if (!debug && agent != null && agent.seat != null && agent.seat.isSeated) amount = agent.seat.vehicle.ShieldOccupant(info, amount);
+            if (amount <= 0f || !alive.Value) return;
             health.Value = Mathf.Max(0f, health.Value - amount);
             lastDamageTime = Time.time;
             regenCredit = 0f;
@@ -197,7 +198,7 @@ namespace Ilhado
             if (current > previous && brokenLegRemaining > 0f)
             {
                 Sfx.Play(SfxId.BoneBreak, 0.9f);
-                GameEvents.Notify("Você quebrou a perna! Sem correr até sarar, ou use um kit médico.", UiTheme.bad);
+                GameEvents.Notify("Você quebrou a perna! Um kit médico conserta na hora.", UiTheme.bad);
             }
             else if (current <= 0.0 && previous > NetworkManager.ServerTime.Time && alive.Value)
             {
@@ -222,6 +223,7 @@ namespace Ilhado
             starveDebt = 0f;
             poisonDebt = 0f;
             lastDamageTime = -100f;
+            ClearDose();
             protectedUntil = Time.timeAsDouble + spawnProtection;
             alive.Value = true;
             AddStaminaRpc(10000f);
@@ -338,8 +340,8 @@ namespace Ilhado
             PlayerStats stats = agent != null ? agent.stats : null;
             float hungerScale = stats != null ? stats.Reduction(StatId.HungerReductionPercent, 0.2f) : 1f;
             float thirstScale = stats != null ? stats.Reduction(StatId.ThirstReductionPercent, 0.2f) : 1f;
-            foodDebt += maxFood / Mathf.Max(1f, foodDrainSeconds) * hungerScale * dt;
-            waterDebt += maxWater / Mathf.Max(1f, waterDrainSeconds) * thirstScale * dt;
+            foodDebt += maxFood / Mathf.Max(1f, foodDrainSeconds) * hungerScale * WeatherSystem.HungerFor(agent) * dt;
+            waterDebt += maxWater / Mathf.Max(1f, waterDrainSeconds) * thirstScale * WeatherSystem.ThirstFor(agent) * dt;
             if (foodDebt >= 0.25f)
             {
                 food.Value = Mathf.Max(0f, food.Value - foodDebt);
@@ -386,6 +388,8 @@ namespace Ilhado
                     }
                 }
             }
+            TickDose(dt);
+            if (!alive.Value) return;
             float rest = Time.time - lastDamageTime;
             float regen = Fed(regenThreshold) && rest >= regenDelay ? regenPerSecond : 0f;
             if (stats != null && Fed(bonusRegenThreshold) && rest >= bonusRegenDelay) regen += stats.Get(StatId.HealthRegen);
@@ -412,7 +416,8 @@ namespace Ilhado
             poisonDps = 0f;
             poisonDebt = 0f;
             starveDebt = 0f;
-            if (agent != null && agent.inventory != null) agent.inventory.ServerDropAllToDeathBag(transform.position);
+            Vector3 resting = agent != null && agent.seat != null ? agent.seat.ServerRestingPlace() : transform.position;
+            if (agent != null && agent.inventory != null) agent.inventory.ServerDropAllToDeathBag(resting);
             string cause = DamageSystem.Describe(info);
             if (string.IsNullOrEmpty(cause)) cause = "causas desconhecidas";
             string killerName = cause;
@@ -494,6 +499,7 @@ namespace Ilhado
                 case DamageSource.Fall:
                 case DamageSource.Debug:
                 case DamageSource.Drown:
+                case DamageSource.Radiation:
                     return false;
                 default:
                     return true;
@@ -510,6 +516,7 @@ namespace Ilhado
                 case DamageSource.Boss:
                 case DamageSource.Fire:
                 case DamageSource.Frost:
+                case DamageSource.Vehicle:
                     return true;
                 default:
                     return false;

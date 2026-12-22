@@ -153,6 +153,14 @@ namespace Ilhado
             return total;
         }
 
+        public void SetStack(int index, ItemStack stack)
+        {
+            if (index < 0 || index >= entries.Count || entries[index].isEmpty) return;
+            InventoryEntry entry = entries[index];
+            entry.stack = stack;
+            entries[index] = entry;
+        }
+
         public void SetAmount(int index, int amount)
         {
             if (index < 0 || index >= entries.Count) return;

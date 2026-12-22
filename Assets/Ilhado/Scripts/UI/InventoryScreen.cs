@@ -12,7 +12,7 @@ namespace Ilhado
         const float gap = 14f;
         const float margin = 24f;
         const float topSpace = ScreenTabs.height + 14f;
-        const float bottomSpace = 44f;
+        const float bottomSpace = 52f;
         const float widest = 2200f;
         const float designWidth = 1880f;
         const float designHeight = 1080f;
@@ -41,7 +41,7 @@ namespace Ilhado
         ScreenTabs tabs;
         NearbyView nearbyView;
         Image background;
-        TextMeshProUGUI footerHint;
+        UiHints footerHints;
         EquipmentView equipmentView;
         ContainerView containerView;
         CraftingScreen craftingScreen;
@@ -94,14 +94,14 @@ namespace Ilhado
             tabs = ScreenTabs.Create(window, root, ScreenTab.Inventory);
             inventoryBody = UiKit.CreateRect("Inventario", window);
             craftingBody = UiKit.CreateRect("Fabricacao", window);
-            RectTransform left = ColumnPanel(inventoryBody, "Personagem");
+            RectTransform left = InventoryUi.Panel(inventoryBody, "Personagem");
             left.anchorMin = Vector2.zero;
             left.anchorMax = new Vector2(0f, 1f);
             left.pivot = new Vector2(0f, 0.5f);
             left.anchoredPosition = Vector2.zero;
             left.sizeDelta = new Vector2(EquipmentView.width, 0f);
             equipmentView = EquipmentView.Create(left, this);
-            RectTransform center = ColumnPanel(inventoryBody, "Bolsos");
+            RectTransform center = InventoryUi.Panel(inventoryBody, "Bolsos");
             UiKit.Stretch(center, EquipmentView.width + gap, rightWidth + gap, 0f, 0f);
             BuildCenter(center);
             rightColumn = UiKit.CreateRect("Lateral", inventoryBody);
@@ -110,8 +110,8 @@ namespace Ilhado
             rightColumn.pivot = new Vector2(1f, 0.5f);
             rightColumn.anchoredPosition = Vector2.zero;
             rightColumn.sizeDelta = new Vector2(rightWidth, 0f);
-            containerView = ContainerView.Create(ColumnPanel(rightColumn, "Recipiente"), this, containerData);
-            nearbyView = NearbyView.Create(ColumnPanel(rightColumn, "PorPerto"), this, groundData);
+            containerView = ContainerView.Create(InventoryUi.Panel(rightColumn, "Recipiente"), this, containerData);
+            nearbyView = NearbyView.Create(InventoryUi.Panel(rightColumn, "PorPerto"), this, groundData);
             containerView.gameObject.SetActive(false);
             BuildCrafting();
             BuildFooter();
@@ -122,13 +122,6 @@ namespace Ilhado
             drag = dragLayer.gameObject.AddComponent<DragController>();
             drag.Initialize(this, dragLayer);
             Subscribe();
-        }
-
-        static RectTransform ColumnPanel(Transform parent, string name)
-        {
-            Image panel = UiKit.Panel(parent, name, new Color(0.087f, 0.103f, 0.123f, 1f));
-            InventoryUi.Frame(panel.rectTransform, UiTheme.border);
-            return panel.rectTransform;
         }
 
         void BuildCrafting()
@@ -173,7 +166,7 @@ namespace Ilhado
                 block.anchorMax = new Vector2(0f, 1f);
                 block.pivot = new Vector2(0f, 1f);
                 block.sizeDelta = new Vector2(0f, 100f);
-                Image strip = UiKit.Panel(block, "Titulo", new Color(1f, 1f, 1f, 0.07f), false);
+                Image strip = UiKit.Panel(block, "Titulo", UiTheme.panelHeader, false);
                 strip.rectTransform.anchorMin = new Vector2(0f, 1f);
                 strip.rectTransform.anchorMax = new Vector2(1f, 1f);
                 strip.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -184,7 +177,7 @@ namespace Ilhado
                 pageTitles[index].textWrappingMode = TextWrappingModes.NoWrap;
                 pageTitles[index].overflowMode = TextOverflowModes.Ellipsis;
                 UiKit.Stretch(pageTitles[index].rectTransform, 10f, 62f, 0f, 0f);
-                pageInfos[index] = UiKit.Label(strip.rectTransform, "Info", "", UiTheme.tinySize + 2f, UiTheme.textDim, TextAlignmentOptions.Right);
+                pageInfos[index] = UiKit.Label(strip.rectTransform, "Info", "", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Right);
                 pageInfos[index].textWrappingMode = TextWrappingModes.NoWrap;
                 UiKit.Stretch(pageInfos[index].rectTransform, 10f, 10f, 0f, 0f);
                 pageViews[index] = GridView.Create(block, "Grade", this, pageData[index], InventoryArea.Page, page);
@@ -201,9 +194,8 @@ namespace Ilhado
 
         void BuildFooter()
         {
-            footerHint = UiKit.Label(window, "Dicas", "", UiTheme.tinySize + 2f, UiTheme.textDim, TextAlignmentOptions.Center);
-            footerHint.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(footerHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 9f), new Vector2(1860f, 26f));
+            footerHints = UiHints.Create(window);
+            footerHints.rectTransform.anchoredPosition = new Vector2(0f, 13f);
             feedbackLabel = UiKit.Label(NoticeBack(), "Aviso", "", UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.Center);
             feedbackLabel.fontStyle = FontStyles.Bold;
             feedbackLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -291,17 +283,11 @@ namespace Ilhado
             tabs.Select(tab);
             if (inventoryBody.gameObject.activeSelf == selectedCrafting) inventoryBody.gameObject.SetActive(!selectedCrafting);
             if (craftingBody.gameObject.activeSelf != selectedCrafting) craftingBody.gameObject.SetActive(selectedCrafting);
-            if (footerHint.enabled == selectedCrafting) footerHint.enabled = !selectedCrafting;
-            LowerNotices(!selectedCrafting);
+            UiKit.SetActive(footerHints.rectTransform, !selectedCrafting);
             HideNotice();
             if (selectedCrafting) craftingScreen.Show(station);
             else craftingScreen.Hide();
             Refresh();
-        }
-
-        void LowerNotices(bool value)
-        {
-            if (root.hud != null && root.hud.notifications != null) root.hud.notifications.lowered = value;
         }
 
         public void DetachContainer()
@@ -324,7 +310,7 @@ namespace Ilhado
 
         protected override void OnOpened()
         {
-            footerHint.text = "<b>Arrastar</b> move  ·  <b>" + GameInput.KeyLabel(GameButton.Reload) + "</b> gira  ·  <b>Shift+clique</b> pega, guarda ou equipa  ·  <b>Ctrl+clique</b> larga no chão  ·  <b>Alt+arrastar</b> divide  ·  <b>Duplo clique</b> usa  ·  <b>Botão direito</b> opções  ·  <b>1 a 9</b> põe na tecla";
+            footerHints.Set("Shift + clique", "pega, guarda ou veste", "Ctrl + clique", "larga no chão", "Alt + arrastar", "divide", GameInput.KeyLabel(GameButton.Reload), "gira");
             eventCamera = InventoryUi.EventCamera(this);
             nearby.Clear();
             Fit();
@@ -343,7 +329,6 @@ namespace Ilhado
             hovered = null;
             pending = false;
             craftingScreen.Hide();
-            LowerNotices(false);
             Detach(true);
             station = null;
             tab = ScreenTab.Inventory;
@@ -553,6 +538,7 @@ namespace Ilhado
             float top = 0f;
             if (hasContainer)
             {
+                PlaceSection(containerView.rectTransform, 0f, height * 0.64f);
                 containerView.Measure();
                 top = Mathf.Min(containerView.preferredHeight, height * 0.64f);
                 PlaceSection(containerView.rectTransform, 0f, top);
@@ -608,12 +594,12 @@ namespace Ilhado
                 InventoryUi.SetText(pageInfos[index], used + "/" + cells);
                 pageInfos[index].color = used >= cells ? InventoryUi.dangerColor : UiTheme.textDim;
             }
-            InventoryUi.SetText(roomLabel, usedTotal + " de " + cellTotal + " casas ocupadas");
+            InventoryUi.SetText(roomLabel, usedTotal + "/" + cellTotal);
             y += rowHeight + pageGap;
             string missing = MissingText();
             InventoryUi.SetText(missingLabel, missing);
             missingLabel.rectTransform.anchoredPosition = new Vector2(0f, -y);
-            pageContent.sizeDelta = new Vector2(0f, y + (missing.Length > 0 ? 62f : 0f));
+            pageContent.sizeDelta = new Vector2(0f, y - pageGap + (missing.Length > 0 ? 62f : 0f));
         }
 
         string PageTitle(InventoryPage page)
@@ -638,22 +624,11 @@ namespace Ilhado
 
         string MissingText()
         {
-            int count = 0;
-            int absent = 0;
-            string list = "";
             for (int i = 1; i < InventoryRules.pageOrder.Length; i++)
             {
-                if (!pageData[(int)InventoryRules.pageOrder[i]].exists) absent++;
+                if (pageData[(int)InventoryRules.pageOrder[i]].exists) return "";
             }
-            for (int i = 1; i < InventoryRules.pageOrder.Length; i++)
-            {
-                InventoryPage page = InventoryRules.pageOrder[i];
-                if (pageData[(int)page].exists) continue;
-                list += (count == 0 ? "" : count == absent - 1 ? " e " : ", ") + InventoryText.PageName(page).ToLowerInvariant();
-                count++;
-            }
-            if (count == 0) return "";
-            return "Sem " + list + ".\nVista roupas e mochilas para carregar mais coisas.";
+            return "Vista roupas e mochilas para carregar mais.";
         }
 
         string ContainerTitle() => InventoryBridge.ContainerTitle(attached);
@@ -865,7 +840,7 @@ namespace Ilhado
                 case EquipSlot.Mod1:
                 case EquipSlot.Mod2:
                 case EquipSlot.Mod3: return "Melhorias achadas em caixas ou compradas no comerciante.";
-                case EquipSlot.Relic: return "Relíquias saem dos baús dos chefes. A cada 2 minutos, a posição de quem carrega uma aparece no mapa de todos por alguns segundos.";
+                case EquipSlot.Relic: return "Relíquias saem dos baús dos chefes. Só uma pode ser usada por vez.";
                 default: return "Arraste uma peça de roupa deste tipo para cá.";
             }
         }
@@ -889,6 +864,7 @@ namespace Ilhado
             if (equipped) contextMenu.Add(InventoryRules.IsClothingSlot(at.slot) ? "Tirar" : "Desequipar", () => Use(at));
             else if (!outside && definition.isConsumable) contextMenu.Add("Usar", () => Use(at));
             else if (InventoryRules.IsEquippable(definition)) contextMenu.Add("Equipar", () => EquipFrom(at, definition));
+            if (!onGround && FindFusePair(at, stack, out InventoryRef fuseFrom, out InventoryRef fuseTo)) contextMenu.Add("Juntar com outra igual: nível " + (ItemLevels.Level(definition, stack) + 1), () => RequestMove(fuseFrom, fuseTo, false, 1));
             if (!ReferenceEquals(attached, null) && !inContainer) contextMenu.Add("Guardar em " + ContainerTitle(), () => MoveToContainer(at, stack));
             if (!equipped && !onGround && stack.amount > 1) contextMenu.Add("Dividir ao meio", () => Split(at));
             if (!outside)
@@ -911,6 +887,42 @@ namespace Ilhado
             }
             contextMenu.Show(position);
             Sfx.Play(SfxId.UiMove, 0.35f);
+        }
+
+        bool FindFusePair(InventoryRef at, ItemStack stack, out InventoryRef from, out InventoryRef to)
+        {
+            from = at;
+            to = at;
+            for (int i = 0; i < InventoryRules.modSlots.Length; i++)
+            {
+                InventoryRef slot = InventoryRef.AtEquip(InventoryRules.modSlots[i]);
+                if (slot.Equals(at) || !ItemLevels.CanFuse(equipment[(int)slot.slot], stack)) continue;
+                to = slot;
+                return true;
+            }
+            for (int i = 0; i < InventoryRules.pageOrder.Length; i++)
+            {
+                InventoryPage page = InventoryRules.pageOrder[i];
+                if (!FindFuseEntry(pageData[(int)page], stack, at.area == InventoryArea.Page && at.page == page ? at : default, at.area == InventoryArea.Page && at.page == page, out InventoryEntry entry)) continue;
+                from = InventoryRef.AtPage(page, entry.x, entry.y);
+                return true;
+            }
+            if (ReferenceEquals(attached, null) || !FindFuseEntry(containerData, stack, at, at.area == InventoryArea.Container, out InventoryEntry stored)) return false;
+            from = InventoryRef.AtContainer(stored.x, stored.y);
+            return true;
+        }
+
+        static bool FindFuseEntry(InventoryGridData data, ItemStack stack, InventoryRef at, bool sameGrid, out InventoryEntry found)
+        {
+            found = default;
+            int skip = sameGrid ? data.EntryAt(at.x, at.y) : -1;
+            for (int i = 0; i < data.entries.Count; i++)
+            {
+                if (i == skip || data.entries[i].isEmpty || !ItemLevels.CanFuse(data.entries[i].stack, stack)) continue;
+                found = data.entries[i];
+                return true;
+            }
+            return false;
         }
 
         void Activate(InventoryRef at, ItemStack stack)
@@ -1106,7 +1118,14 @@ namespace Ilhado
             if (to.area == InventoryArea.Equipment)
             {
                 int slot = (int)to.slot;
-                if (slot < 0 || slot >= equipment.Length || !equipment[slot].isEmpty) return;
+                if (slot < 0 || slot >= equipment.Length) return;
+                if (ItemLevels.CanFuse(equipment[slot], stack))
+                {
+                    RemoveFromSource(from, fromIndex, stack, 1);
+                    equipment[slot] = ItemLevels.Fused(equipment[slot]);
+                    return;
+                }
+                if (!equipment[slot].isEmpty) return;
                 RemoveFromSource(from, fromIndex, stack, amount);
                 equipment[slot] = stack.WithAmount(amount);
                 return;
@@ -1117,7 +1136,13 @@ namespace Ilhado
             bool sameEntry = existing >= 0 && existing == fromIndex && SameData(from, to);
             if (existing >= 0 && !sameEntry)
             {
-                if (!target.TryGet(existing, out InventoryEntry entry) || !InventoryRules.CanMerge(entry.stack, stack)) return;
+                if (!target.TryGet(existing, out InventoryEntry entry) || !InventoryRules.CanCombine(entry.stack, stack)) return;
+                if (ItemLevels.CanFuse(entry.stack, stack))
+                {
+                    RemoveFromSource(from, fromIndex, stack, 1);
+                    target.SetStack(existing, ItemLevels.Fused(entry.stack));
+                    return;
+                }
                 int moved = Mathf.Min(amount, InventoryRules.MaxStack(entry.stack) - entry.stack.amount);
                 if (moved <= 0) return;
                 RemoveFromSource(from, fromIndex, stack, moved);
@@ -1212,7 +1237,7 @@ namespace Ilhado
             feedbackLabel.text = text;
             feedbackLabel.color = color;
             noticeBack.gameObject.SetActive(true);
-            noticeBack.sizeDelta = new Vector2(Mathf.Clamp(feedbackLabel.GetPreferredValues(text).x + 48f, 240f, 1200f), 40f);
+            noticeBack.sizeDelta = new Vector2(Mathf.Clamp(UiCoreStyle.Measure(feedbackLabel, text).x + 48f, 240f, 1200f), 40f);
             feedbackUntil = Time.unscaledTime + 2.6f;
         }
 

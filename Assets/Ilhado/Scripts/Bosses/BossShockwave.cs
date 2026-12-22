@@ -6,6 +6,8 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public class BossShockwave : MonoBehaviour, IPoolable
     {
+        const float dustLinger = 1.1f;
+
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         static MaterialPropertyBlock block;
 
@@ -75,7 +77,7 @@ namespace Ilhado
             else
             {
                 fade += dt;
-                if (fade >= fadeTime)
+                if (fade >= (dust != null ? Mathf.Max(fadeTime, dustLinger) : fadeTime))
                 {
                     active = false;
                     Pools.Despawn(gameObject);

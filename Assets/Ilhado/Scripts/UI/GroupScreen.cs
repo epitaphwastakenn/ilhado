@@ -7,10 +7,13 @@ namespace Ilhado
 {
     public class GroupScreen : UiScreen
     {
-        const float windowWidth = 1040f;
-        const float windowHeight = 790f;
-        const float rowHeight = 50f;
+        const float windowWidth = 1080f;
+        const float windowHeight = 720f;
+        const float rowHeight = 54f;
         const float inviteCooldown = 6f;
+        const float columnGap = 24f;
+        const float coopHeight = 58f;
+        const int shownInvites = 2;
 
         class Row
         {
@@ -38,17 +41,20 @@ namespace Ilhado
         RectTransform membersContent;
         RectTransform playersContent;
         RectTransform invitesContent;
+        RectTransform invitesBox;
+        RectTransform playersBox;
+        RectTransform nameRow;
         TextMeshProUGUI groupLabel;
-        TextMeshProUGUI closeNote;
+        TextMeshProUGUI aloneLabel;
         TextMeshProUGUI playersEmpty;
-        TextMeshProUGUI invitesEmpty;
         TextMeshProUGUI statusLabel;
         TextMeshProUGUI coopLabel;
         TMP_InputField nameField;
         Button createButton;
         Button leaveButton;
         Button renameButton;
-        Button coopButton;
+        RectTransform coopRow;
+        MenuToggle coopToggle;
         int nameGroup;
         int signature;
         float nextPoll;
@@ -62,78 +68,85 @@ namespace Ilhado
             window = InventoryUi.Window(host, "Grupo", new Vector2(windowWidth, windowHeight));
             window.anchoredPosition = new Vector2(0f, -ScreenTabs.height * 0.5f);
             tabs = ScreenTabs.Create(host, root, ScreenTab.Group);
-            TextMeshProUGUI header = InventoryUi.Header(window, "Grupo", 50f);
-            header.fontSize = UiTheme.headerSize;
-            closeNote = InventoryUi.HeaderNote((RectTransform)header.transform.parent, "", UiTheme.textDim);
-            RectTransform left = Box("SeuGrupo", "Seu grupo", new Vector2(16f, -66f), new Vector2(470f, 420f));
-            groupLabel = InventoryUi.Text(left, "", UiTheme.bodySize, UiTheme.text, new Vector2(14f, -34f), new Vector2(440f, 30f));
+            groupLabel = UiCoreStyle.Header(window, "Grupo");
             groupLabel.fontStyle = FontStyles.Bold;
-            groupLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            groupLabel.overflowMode = TextOverflowModes.Ellipsis;
-            createButton = InventoryUi.SmallButton(left, "Criar", "Criar grupo", CreateGroup, new Vector2(14f, -72f), new Vector2(210f, 42f));
-            leaveButton = InventoryUi.SmallButton(left, "Sair", "Sair do grupo", LeaveGroup, new Vector2(236f, -72f), new Vector2(210f, 42f));
-            nameField = UiKit.InputField(left, "Nome", "Nome do grupo", UiTheme.smallSize + 1f);
+            groupLabel.characterSpacing = 0f;
+            var header = (RectTransform)groupLabel.transform.parent;
+            UiKit.Stretch(groupLabel.rectTransform, UiTheme.gapLarge, 220f, 0f, 2f);
+            createButton = HeaderButton(header, UiCoreStyle.AccentButton(header, "Criar", "Criar grupo", CreateGroup, UiTheme.smallSize));
+            leaveButton = HeaderButton(header, UiCoreStyle.Button(header, "Sair", "Sair do grupo", LeaveGroup, UiTheme.smallSize));
+            float column = (windowWidth - UiTheme.gapLarge * 2f - columnGap) * 0.5f;
+            float height = windowHeight - UiCoreStyle.headerHeight - coopHeight - UiTheme.gapLarge * 2f;
+            RectTransform left = Box("SeuGrupo", "Membros", UiTheme.gapLarge, 0f, column, height);
+            membersContent = ListArea(left, 34f, rowHeight);
+            nameRow = UiKit.CreateRect("Nome", left);
+            UiCoreStyle.Bottom(nameRow, UiTheme.buttonHeight);
+            nameField = UiKit.InputField(nameRow, "Campo", "Nome do grupo", UiTheme.smallSize);
             nameField.characterLimit = 20;
             nameField.lineType = TMP_InputField.LineType.SingleLine;
             nameField.richText = false;
-            UiKit.Place((RectTransform)nameField.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -122f), new Vector2(300f, 38f));
+            UiKit.Stretch((RectTransform)nameField.transform, 0f, 138f);
             nameField.onSubmit.AddListener(SubmitName);
-            renameButton = InventoryUi.SmallButton(left, "Renomear", "Renomear", Rename, new Vector2(324f, -122f), new Vector2(122f, 38f));
-            membersContent = ListArea(left, -170f);
-            RectTransform right = Box("Jogadores", "Jogadores no servidor", new Vector2(502f, -66f), new Vector2(522f, 420f));
-            playersContent = ListArea(right, -34f);
-            playersEmpty = UiKit.Label(right, "Vazio", "Ninguém mais está online.\nSeus amigos veem este mundo em \"Entrar\" quando estão na mesma rede.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
-            UiKit.Place(playersEmpty.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(460f, 60f));
-            RectTransform bottom = Box("Convites", "Convites recebidos", new Vector2(16f, -500f), new Vector2(1008f, 160f));
-            invitesContent = ListArea(bottom, -34f);
-            invitesEmpty = UiKit.Label(bottom, "Vazio", "Nenhum convite no momento.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
-            UiKit.Place(invitesEmpty.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(600f, 30f));
-            RectTransform coop = Box("Coop", "Modo do mundo", new Vector2(16f, -670f), new Vector2(1008f, 72f));
-            coopLabel = InventoryUi.Text(coop, "", UiTheme.smallSize, UiTheme.text, new Vector2(14f, -34f), new Vector2(740f, 28f));
-            coopLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            coopButton = UiKit.Button(coop, "Alternar", "", ToggleCoop, UiTheme.smallSize);
-            UiKit.Place((RectTransform)coopButton.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(220f, 44f));
-            TextMeshProUGUI hint = UiKit.Label(window, "Dica", "Aliados não se ferem, dividem portas, caixas e território, e aparecem no minimapa e no mapa.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left);
-            hint.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(hint.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 14f), new Vector2(760f, 28f));
-            statusLabel = UiKit.Label(window, "Status", "", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.Right);
-            statusLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(statusLabel.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f, 14f), new Vector2(400f, 28f));
+            renameButton = UiCoreStyle.Button(nameRow, "Renomear", "Renomear", Rename, UiTheme.smallSize);
+            var right = new Vector2(1f, 0.5f);
+            UiKit.Place((RectTransform)renameButton.transform, right, right, Vector2.zero, new Vector2(130f, UiTheme.buttonHeight));
+            aloneLabel = Empty(left, "Você está sem grupo.");
+            invitesBox = Box("Convites", "Convites", UiTheme.gapLarge + column + columnGap, 0f, column, 34f + shownInvites * (rowHeight + 4f));
+            invitesContent = ListArea(invitesBox, 34f, 0f);
+            playersBox = Box("Jogadores", "No servidor", UiTheme.gapLarge + column + columnGap, 0f, column, height);
+            playersContent = ListArea(playersBox, 34f, 0f);
+            playersEmpty = Empty(playersBox, "Ninguém mais está online.");
+            coopRow = UiKit.CreateRect("Coop", window);
+            UiCoreStyle.Bottom(coopRow, coopHeight);
+            UiKit.Panel(coopRow, "Fundo", UiTheme.panelInset, false);
+            UiKit.Stretch((RectTransform)coopRow.GetChild(0), 2f, 2f, 0f, 2f);
+            coopLabel = UiCoreStyle.Line(UiKit.Label(coopRow, "Texto", "", UiTheme.smallSize, UiTheme.textDim));
+            UiKit.Stretch(coopLabel.rectTransform, UiTheme.gapLarge, 420f);
+            RectTransform control = UiKit.CreateRect("Chave", coopRow);
+            UiKit.Place(control, right, right, new Vector2(-UiTheme.gapLarge, 0f), new Vector2(180f, UiTheme.buttonHeight));
+            coopToggle = MenuWidgets.ToggleIn(control, value => ToggleCoop());
+            statusLabel = UiCoreStyle.Line(UiKit.Label(coopRow, "Status", "", UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.Right));
+            UiKit.Place(statusLabel.rectTransform, right, right, new Vector2(-216f, 0f), new Vector2(400f, 28f));
         }
 
-        RectTransform Box(string name, string title, Vector2 position, Vector2 size)
+        static Button HeaderButton(RectTransform header, Button button)
         {
-            Image box = UiKit.Panel(window, name, new Color(0f, 0f, 0f, 0.22f), false);
-            RectTransform rect = box.rectTransform;
-            UiKit.Place(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), position, size);
-            InventoryUi.Frame(rect, UiTheme.border, 1f);
-            InventoryUi.SectionLabel(rect, title, new Vector2(14f, -8f), size.x - 28f);
+            var right = new Vector2(1f, 0.5f);
+            UiKit.Place((RectTransform)button.transform, right, right, new Vector2(-UiTheme.gapSmall, 1f), new Vector2(160f, UiTheme.buttonSmall));
+            return button;
+        }
+
+        RectTransform Box(
+            string name,
+            string title,
+            float x,
+            float y,
+            float width,
+            float height)
+        {
+            RectTransform rect = UiKit.CreateRect(name, window);
+            UiCoreStyle.TopLeft(rect, x, UiCoreStyle.headerHeight + UiTheme.gapLarge + y, width, height);
+            UiCoreStyle.Section(rect, "Secao", title, 0f, width);
             return rect;
         }
 
-        RectTransform ListArea(RectTransform box, float top)
+        static TextMeshProUGUI Empty(RectTransform box, string text)
         {
-            ScrollRect scroll = InventoryUi.ScrollArea(box, "Lista", out RectTransform content);
-            UiKit.Stretch((RectTransform)scroll.transform, 8f, 6f, -top, 8f);
+            TextMeshProUGUI label = UiKit.Label(box, "Vazio", text, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Top);
+            UiKit.Stretch(label.rectTransform, 10f, 10f, 52f, 0f);
+            return label;
+        }
+
+        static RectTransform ListArea(RectTransform box, float top, float bottom)
+        {
+            ScrollRect scroll = UiCoreStyle.ScrollArea(box, "Lista", out RectTransform content);
+            UiKit.Stretch((RectTransform)scroll.transform, 0f, 0f, top, bottom);
+            UiKit.Stretch(scroll.viewport);
             return content;
-        }
-
-        public static void AddShortcut(Transform header, Vector2 position)
-        {
-            Button button = UiKit.Button(header, "Grupo", "Grupo", OpenFromAnywhere, UiTheme.smallSize);
-            var rect = (RectTransform)button.transform;
-            UiKit.Place(rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), position, new Vector2(104f, 30f));
-            UiKit.Outline(rect, UiTheme.border, 1f);
-        }
-
-        static void OpenFromAnywhere()
-        {
-            if (Game.ui != null) Game.ui.OpenGroup();
         }
 
         protected override void OnOpened()
         {
-            closeNote.text = GameInput.KeyLabel(GameButton.Group) + " ou Esc fecha";
             nameGroup = 0;
             InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f + ScreenTabs.height);
             signature = 0;
@@ -219,24 +232,23 @@ namespace Ilhado
             PlayerAgent local = Game.localPlayer;
             bool ready = groups != null && local != null && local.IsSpawned;
             int myGroup = ready ? local.groupId.Value : 0;
-            if (!ready) groupLabel.text = "Grupos ficam disponíveis dentro de um mundo.";
-            else if (myGroup > 0) groupLabel.text = UiCoreStyle.Escape(groups.GroupName(myGroup));
-            else groupLabel.text = "Sem grupo. Convide alguém ao lado!";
-            groupLabel.color = myGroup > 0 ? UiTheme.good : UiTheme.textDim;
+            groupLabel.text = myGroup > 0 ? UiCoreStyle.Escape(groups.GroupName(myGroup)) : "Sem grupo";
             bool coop = ready && GroupManager.isCoop;
             bool leader = ready && groups.IsLeader(local);
-            InventoryUi.SetInteractable(createButton, ready && myGroup == 0);
-            InventoryUi.SetInteractable(leaveButton, ready && myGroup > 0 && !coop);
-            InventoryUi.SetInteractable(renameButton, leader);
-            nameField.interactable = leader;
+            UiKit.SetActive(createButton, ready && myGroup == 0);
+            UiKit.SetActive(leaveButton, ready && myGroup > 0 && !coop);
+            UiKit.SetActive(nameRow, leader);
+            aloneLabel.enabled = myGroup == 0;
             if (nameGroup != myGroup || !leader)
             {
                 nameGroup = myGroup;
                 nameField.SetTextWithoutNotify(myGroup > 0 ? groups.GroupName(myGroup) : string.Empty);
             }
-            coopLabel.text = coop ? UiKit.Colored("<b>Co-op ligado:</b>", UiTheme.good) + " todos os jogadores estão no mesmo grupo." : "<b>Livre:</b> cada um escolhe o próprio grupo. Quem não é aliado pode atacar você.";
-            coopButton.gameObject.SetActive(ready && Game.isHost);
-            coopButton.GetComponentInChildren<TextMeshProUGUI>().text = coop ? "Desligar co-op" : "Juntar todos (co-op)";
+            bool host = ready && Game.isHost;
+            UiKit.SetActive(coopRow, host || coop);
+            UiKit.SetActive(coopToggle.button, host);
+            coopToggle.Set(coop);
+            coopLabel.text = UiKit.Colored("<b>Co-op</b>", UiTheme.text) + "   todo mundo no mesmo grupo, sem dano entre vocês";
             int members = 0;
             if (ready && myGroup > 0)
             {
@@ -295,7 +307,6 @@ namespace Ilhado
             Trim(playerRows, others);
             membersContent.sizeDelta = new Vector2(0f, members * (rowHeight + 4f) + 4f);
             playersContent.sizeDelta = new Vector2(0f, others * (rowHeight + 4f) + 4f);
-            playersEmpty.enabled = others == 0;
             int invites = 0;
             if (ready && groups.pendingInvites != null)
             {
@@ -317,7 +328,12 @@ namespace Ilhado
             }
             Trim(inviteRows, invites);
             invitesContent.sizeDelta = new Vector2(0f, invites * (rowHeight + 4f) + 4f);
-            invitesEmpty.enabled = invites == 0;
+            UiKit.SetActive(invitesBox, invites > 0);
+            float used = invites > 0 ? 34f + Mathf.Min(invites, shownInvites) * (rowHeight + 4f) + UiTheme.gapLarge : 0f;
+            float all = windowHeight - UiCoreStyle.headerHeight - coopHeight - UiTheme.gapLarge * 2f;
+            playersBox.anchoredPosition = new Vector2(playersBox.anchoredPosition.x, -UiCoreStyle.headerHeight - UiTheme.gapLarge - used);
+            playersBox.sizeDelta = new Vector2(playersBox.sizeDelta.x, all - used);
+            playersEmpty.enabled = others == 0;
         }
 
         Row RowAt(List<Row> rows, int index, RectTransform content, bool withButton)
@@ -325,7 +341,7 @@ namespace Ilhado
             while (rows.Count <= index) rows.Add(CreateRow(rows, content, withButton));
             Row row = rows[index];
             if (!row.rect.gameObject.activeSelf) row.rect.gameObject.SetActive(true);
-            row.rect.anchoredPosition = new Vector2(0f, -4f - index * (rowHeight + 4f));
+            row.rect.anchoredPosition = new Vector2(0f, -index * (rowHeight + 4f));
             return row;
         }
 
@@ -340,38 +356,34 @@ namespace Ilhado
         Row CreateRow(List<Row> owner, RectTransform content, bool withButton)
         {
             var row = new Row();
-            row.background = UiKit.Panel(content, "Linha", UiTheme.panelLight);
-            row.rect = row.background.rectTransform;
-            row.rect.anchorMin = new Vector2(0f, 1f);
-            row.rect.anchorMax = new Vector2(1f, 1f);
-            row.rect.pivot = new Vector2(0.5f, 1f);
-            row.rect.sizeDelta = new Vector2(-8f, rowHeight);
+            row.background = UiKit.Panel(content, "Linha", UiTheme.row);
+            row.rect = UiCoreStyle.Top(row.background.rectTransform, rowHeight);
             row.dot = UiKit.Panel(row.rect, "Ponto", UiTheme.textDim, false);
             row.dot.sprite = MapIcons.circleSprite;
-            UiKit.Place(row.dot.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(12f, 0f), new Vector2(12f, 12f));
-            row.name = InventoryUi.Text(row.rect, "", UiTheme.smallSize + 1f, UiTheme.text, new Vector2(34f, -4f), new Vector2(240f, 24f));
+            UiKit.Place(row.dot.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(12f, 12f));
+            row.name = InventoryUi.Text(row.rect, "", UiTheme.smallSize, UiTheme.text, new Vector2(42f, -7f), new Vector2(240f, 22f));
             row.name.fontStyle = FontStyles.Bold;
             row.name.textWrappingMode = TextWrappingModes.NoWrap;
             row.name.overflowMode = TextOverflowModes.Ellipsis;
-            row.status = InventoryUi.Text(row.rect, "", UiTheme.tinySize, UiTheme.textDim, new Vector2(34f, -27f), new Vector2(240f, 20f));
+            row.status = InventoryUi.Text(row.rect, "", UiTheme.tinySize, UiTheme.textDim, new Vector2(42f, -29f), new Vector2(240f, 20f));
             row.status.textWrappingMode = TextWrappingModes.NoWrap;
             row.status.overflowMode = TextOverflowModes.Ellipsis;
             if (!withButton) return row;
             bool invite = owner == inviteRows;
             if (owner == memberRows)
             {
-                row.primary = UiKit.Button(row.rect, "Remover", "Remover", () => Kick(row), UiTheme.smallSize);
+                row.primary = UiCoreStyle.Button(row.rect, "Remover", "Remover", () => Kick(row), UiTheme.smallSize);
                 row.primaryLabel = row.primary.GetComponentInChildren<TextMeshProUGUI>();
-                UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(104f, 36f));
+                UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(110f, UiTheme.buttonSmall));
                 return row;
             }
-            row.primary = UiKit.Button(row.rect, "Principal", invite ? "Aceitar" : "Convidar", () => PressPrimary(row, invite), UiTheme.smallSize);
+            row.primary = UiCoreStyle.Button(row.rect, "Principal", invite ? "Aceitar" : "Convidar", () => PressPrimary(row, invite), UiTheme.smallSize);
             row.primaryLabel = row.primary.GetComponentInChildren<TextMeshProUGUI>();
-            UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(invite ? -126f : -8f, 0f), new Vector2(130f, 38f));
+            UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(invite ? -126f : -10f, 0f), new Vector2(130f, UiTheme.buttonSmall));
             if (invite)
             {
-                row.secondary = UiKit.Button(row.rect, "Recusar", "Recusar", () => Decline(row), UiTheme.smallSize);
-                UiKit.Place((RectTransform)row.secondary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(110f, 38f));
+                row.secondary = UiCoreStyle.Button(row.rect, "Recusar", "Recusar", () => Decline(row), UiTheme.smallSize);
+                UiKit.Place((RectTransform)row.secondary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10f, 0f), new Vector2(110f, UiTheme.buttonSmall));
             }
             return row;
         }

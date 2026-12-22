@@ -22,15 +22,23 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 41ed107fdcf3dfd4b809a29e4a348656, type: 2}
     min: 1
     max: 1
-    weight: 10
+    weight: 6.6666665
   - item: {fileID: 11400000, guid: 2aafdc4443a78e34d9c66faeabc337ed, type: 2}
     min: 1
     max: 1
-    weight: 10
+    weight: 6.6666665
+  - item: {fileID: 11400000, guid: 8d7facb2b766217408c1b3b18457b3ca, type: 2}
+    min: 1
+    max: 1
+    weight: 6.6666665
   - item: {fileID: 11400000, guid: 317f17c2c582f7f4381283b7352fd5f3, type: 2}
     min: 1
     max: 2
-    weight: 17
+    weight: 13
+  - item: {fileID: 11400000, guid: 74ddfc26aecf545488872a6d63e2874d, type: 2}
+    min: 1
+    max: 1
+    weight: 5
   - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
     min: 1
     max: 3

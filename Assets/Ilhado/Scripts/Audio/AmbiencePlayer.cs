@@ -211,6 +211,7 @@ namespace Ilhado
             bool open = cave < 0.4f;
             bool island = biome == Biome.Island;
             bool woods = forest > 0.2f;
+            if (Weather.intensity01 > 0.35f && Weather.kind != WeatherKind.Clear && Weather.kind != WeatherKind.Heat && Weather.kind != WeatherKind.Fog) bright = dark = false;
             Run(birds, island && bright && open, indoor, cave, gain, dt);
             Run(doves, island && bright && open && woods, indoor, cave, gain, dt);
             Run(gulls, island && bright && open && sea > 0.3f, indoor, cave, gain, dt);
@@ -270,6 +271,8 @@ namespace Ilhado
             voice.volume = Mathf.Clamp01(volume * Random.Range(0.75f, 1f));
             voice.pitch = 1f + Random.Range(-call.pitchVariance, call.pitchVariance);
             voiceFilters[slot].enabled = !call.sheltered;
+            voice.bypassReverbZones = !call.sheltered;
+            voice.reverbZoneMix = SoundSpace.earWet;
             voiceFilters[slot].cutoffFrequency = cutoff;
             voice.Play();
             callCount++;
@@ -326,6 +329,7 @@ namespace Ilhado
             loop.clip = Resources.Load<AudioClip>("Ambience/Loops/" + clipName);
             loop.volume = 0f;
             loop.spatialBlend = 0f;
+            loop.bypassReverbZones = true;
             loop.priority = 20;
             return loop;
         }
@@ -336,6 +340,7 @@ namespace Ilhado
             voice.playOnAwake = false;
             voice.loop = false;
             voice.spatialBlend = 0.9f;
+            voice.bypassReverbZones = true;
             voice.rolloffMode = AudioRolloffMode.Linear;
             voice.minDistance = 5f;
             voice.maxDistance = 80f;

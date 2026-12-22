@@ -8,11 +8,13 @@ namespace Ilhado
 {
     public class BuildMenu : UiScreen
     {
-        const float windowWidth = 1060f;
-        const float windowHeight = 740f;
-        const float cardWidth = 158f;
-        const float cardHeight = 218f;
+        const float windowWidth = 1056f;
+        const float cardWidth = 160f;
+        const float cardHeight = 236f;
         const float cardGap = 12f;
+        const float tabsHeight = 48f;
+        const float noteHeight = 34f;
+        const string metalNote = "O martelo sobe cada peça de metal até o nível 3.";
         const int columns = 6;
 
         class Card
@@ -24,6 +26,7 @@ namespace Ilhado
             public TextMeshProUGUI title;
             public TextMeshProUGUI cost;
             public TextMeshProUGUI key;
+            public TextMeshProUGUI life;
             public int pieceIndex;
             public BuildTier tier;
             public string id;
@@ -40,8 +43,8 @@ namespace Ilhado
         RectTransform host;
         RectTransform window;
         RectTransform grid;
-        TextMeshProUGUI infoLabel;
         TextMeshProUGUI emptyLabel;
+        TextMeshProUGUI noteLabel;
         BuildCatalog builtFor;
         BuildTier tier;
         bool built;
@@ -49,6 +52,7 @@ namespace Ilhado
         bool subscribed;
         bool closeRequested;
         int openedFrame;
+        float windowHeight = 600f;
         string selectedId;
         string goodHex;
         string badHex;
@@ -60,29 +64,28 @@ namespace Ilhado
             badHex = InventoryUi.Hex(UiTheme.bad);
             dimHex = InventoryUi.Hex(UiTheme.textDim);
             host = InventoryUi.PrepareHost(this);
-            Image background = UiKit.Panel(host, "Fundo", new Color(0f, 0f, 0f, 0.45f));
-            UiKit.Stretch(background.rectTransform);
+            UiCoreStyle.Overlay(host, UiTheme.overlay);
             window = InventoryUi.Window(host, "Construcao", new Vector2(windowWidth, windowHeight));
-            TextMeshProUGUI header = InventoryUi.Header(window, "Construção", 50f);
-            header.fontSize = UiTheme.headerSize;
-            InventoryUi.HeaderNote((RectTransform)header.transform.parent, "B ou Esc fecha", UiTheme.textDim);
+            TextMeshProUGUI title = UiCoreStyle.Header(window, "Construção");
+            UiCoreStyle.CloseButton((RectTransform)title.transform.parent, Close);
+            Image bar = UiKit.Panel(window, "Abas", UiTheme.panelInset, false);
+            RectTransform barRect = UiCoreStyle.Top(bar.rectTransform, tabsHeight);
+            barRect.anchoredPosition = new Vector2(0f, -UiCoreStyle.headerHeight);
+            barRect.sizeDelta = new Vector2(-4f, tabsHeight);
             string[] names = { "Madeira", "Pedra", "Metal" };
             for (int i = 0; i < tabs.Length; i++)
             {
                 var value = (BuildTier)i;
-                tabs[i] = InventoryUi.Tab(window, names[i], () => SelectTier(value), UiTheme.bodySize);
-                UiKit.Place(tabs[i].rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f + i * 168f, -54f), new Vector2(160f, 44f));
+                tabs[i] = InventoryUi.Tab(barRect, names[i], () => SelectTier(value), UiTheme.bodySize);
+                UiKit.Place(tabs[i].rect, Vector2.zero, Vector2.zero, new Vector2(8f + i * 154f, 0f), new Vector2(150f, tabsHeight));
             }
             grid = UiKit.CreateRect("Pecas", window);
-            UiKit.Place(grid, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(columns * cardWidth + (columns - 1) * cardGap, cardHeight * 2f + cardGap));
-            emptyLabel = UiKit.Label(window, "Vazio", "Nenhuma peça de construção disponível.", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
+            UiKit.Place(grid, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -UiCoreStyle.headerHeight - tabsHeight - UiTheme.gapLarge), new Vector2(columns * cardWidth + (columns - 1) * cardGap, cardHeight));
+            emptyLabel = UiKit.Label(window, "Vazio", "Nenhuma peça disponível.", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(emptyLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(700f, 40f));
             emptyLabel.enabled = false;
-            Image infoBox = UiKit.Panel(window, "Info", new Color(0f, 0f, 0f, 0.3f), false);
-            UiKit.Place(infoBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(windowWidth - 32f, 110f));
-            infoLabel = UiKit.Label(infoBox.rectTransform, "Texto", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.TopLeft);
-            infoLabel.richText = true;
-            UiKit.Stretch(infoLabel.rectTransform, 14f, 14f, 10f, 8f);
+            noteLabel = UiCoreStyle.Line(UiKit.Label(window, "Nota", metalNote, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
+            UiCoreStyle.Bottom(noteLabel.rectTransform, noteHeight).anchoredPosition = new Vector2(0f, UiTheme.gapSmall);
             if (!subscribed)
             {
                 subscribed = true;
@@ -117,7 +120,6 @@ namespace Ilhado
                 if (cards[i].id == selectedId && selectedId != null) tier = cards[i].tier;
             }
             Refresh();
-            ShowDefaultInfo();
             Sfx.Play(SfxId.UiOpen, 0.5f);
         }
 
@@ -183,13 +185,14 @@ namespace Ilhado
         {
             var card = new Card { pieceIndex = index, id = id, tier = pieceTier, maxHealth = maxHealth };
             card.name = string.IsNullOrEmpty(displayName) ? id : displayName;
-            Button button = UiKit.Button(grid, "Peca", "", () => Choose(card), UiTheme.smallSize);
+            Button button = UiCoreStyle.Button(grid, "Peca", "", () => Choose(card), UiTheme.smallSize);
+            button.GetComponent<MenuButtonFx>().accentWidth = 0f;
             card.rect = (RectTransform)button.transform;
             card.background = button.GetComponent<Image>();
             ColorBlock colors = button.colors;
-            colors.normalColor = UiTheme.panelLight;
-            colors.highlightedColor = UiTheme.slotHover;
-            colors.selectedColor = UiTheme.panelLight;
+            colors.normalColor = UiTheme.row;
+            colors.highlightedColor = UiTheme.rowHover;
+            colors.selectedColor = UiTheme.rowHover;
             button.colors = colors;
             var navigation = new Navigation { mode = Navigation.Mode.None };
             button.navigation = navigation;
@@ -198,9 +201,11 @@ namespace Ilhado
             card.icon = InventoryUi.ItemIcon.Create(card.rect, "Icone", 92f);
             UiKit.Place(card.icon.rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -12f), new Vector2(92f, 92f));
             card.icon.Show(sprite, card.name, TierColor(pieceTier));
+            card.life = UiKit.Label(card.rect, "Vida", InventoryUi.Thousands(Mathf.RoundToInt(maxHealth)) + " de vida", UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Bottom);
+            UiKit.Stretch(card.life.rectTransform, 6f, 6f, 0f, 10f);
             card.title = UiKit.Label(card.rect, "Nome", card.name, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Top);
             card.title.fontStyle = FontStyles.Bold;
-            UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(cardWidth - 12f, 44f));
+            UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(cardWidth - 12f, 44f));
             card.cost = UiKit.Label(card.rect, "Custo", "", UiTheme.tinySize, UiTheme.text, TextAlignmentOptions.Top);
             card.cost.richText = true;
             UiKit.Place(card.cost.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -156f), new Vector2(cardWidth - 10f, 56f));
@@ -228,7 +233,6 @@ namespace Ilhado
             if (tier == value) return;
             tier = value;
             Refresh();
-            ShowDefaultInfo();
             Sfx.Play(SfxId.UiMove, 0.4f);
         }
 
@@ -251,10 +255,15 @@ namespace Ilhado
                 card.rect.pivot = new Vector2(0f, 1f);
                 card.rect.anchoredPosition = new Vector2(slot % columns * (cardWidth + cardGap), -(slot / columns) * (cardHeight + cardGap));
                 card.affordable = UpdateCost(card, inventory);
-                InventoryUi.SetText(card.key, slot < GameInput.hotbarCount ? (slot + 1).ToString() : "");
+                InventoryUi.SetText(card.key, slot < GameInput.hotbarCount ? GameInput.KeyLabel(GameButton.Hotbar1 + slot) : string.Empty);
                 PaintCard(card);
             }
             emptyLabel.enabled = cards.Count == 0;
+            int rows = Mathf.Max(1, (shown.Count + columns - 1) / columns);
+            bool noted = tier == BuildTier.Metal;
+            noteLabel.enabled = noted;
+            windowHeight = UiCoreStyle.headerHeight + tabsHeight + UiTheme.gapLarge * 2f + rows * cardHeight + (rows - 1) * cardGap + (noted ? noteHeight - UiTheme.gapTiny : 0f);
+            window.sizeDelta = new Vector2(windowWidth, windowHeight);
         }
 
         bool UpdateCost(Card card, PlayerInventory inventory)
@@ -299,37 +308,7 @@ namespace Ilhado
         {
             card.hovered = hovered;
             PaintCard(card);
-            if (!hovered)
-            {
-                ShowDefaultInfo();
-                return;
-            }
-            PlayerInventory inventory = InventoryBridge.LocalInventory();
-            builder.Clear();
-            builder.Append("<size=22><b>").Append(card.name).Append("</b></size>   <color=").Append(dimHex).Append(">Vida ").Append(Mathf.RoundToInt(card.maxHealth)).Append("</color>\n");
-            var cost = PieceCost(card.pieceIndex);
-            if (cost != null)
-            {
-                builder.Append("Custo: ");
-                bool first = true;
-                foreach (var ingredient in cost)
-                {
-                    if (InventoryBridge.Missing(ingredient) || ingredient.item == null) continue;
-                    int need = Mathf.Max(1, ingredient.amount);
-                    int have = InventoryBridge.Count(inventory, InventoryBridge.ItemIndex(ingredient.item));
-                    if (!first) builder.Append(", ");
-                    first = false;
-                    builder.Append("<color=").Append(have >= need ? goodHex : badHex).Append('>').Append(need).Append(' ').Append(ingredient.item.displayName).Append("</color> (você tem ").Append(have).Append(')');
-                }
-                builder.Append('\n');
-            }
-            builder.Append("<color=").Append(dimHex).Append(">").Append(card.affordable ? "Clique para escolher e posicione com o mouse." : "Faltam materiais — junte mais recursos ou derrube árvores e pedras.").Append("</color>");
-            infoLabel.text = builder.ToString();
-        }
-
-        void ShowDefaultInfo()
-        {
-            infoLabel.text = "<b>Escolha uma peça</b> (clique ou tecla 1–9).\n<color=" + dimHex + ">" + GameInput.KeyLabel(GameButton.Rotate) + " gira  ·  Clique esquerdo constrói  ·  Bandeira protege a área  ·  Martelo repara  ·  Pedra e metal aguentam muito mais que madeira.</color>";
+            noteLabel.text = hovered && builtFor != null ? BuildText.LevelNote(builtFor.pieces[card.pieceIndex]) ?? metalNote : metalNote;
         }
 
         void Choose(Card card)

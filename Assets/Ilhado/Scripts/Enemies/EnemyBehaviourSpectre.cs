@@ -39,6 +39,12 @@ namespace Ilhado
         public bool isLit => lit;
         public float veilVisible => shownVeil;
 
+        public override void Enlarge(float scale)
+        {
+            solidRange *= 1.3f;
+            fadeRange *= 1.3f;
+        }
+
         protected override void Awake()
         {
             base.Awake();

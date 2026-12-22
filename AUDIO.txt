@@ -7,14 +7,6 @@ EnemyAttack — RPG Sound Pack/NPC/beetle/bite-small3.wav
 Swing — RPG Sound Pack/battle/swing.wav
 Swing — RPG Sound Pack/battle/swing2.wav
 Swing — RPG Sound Pack/battle/swing3.wav
-EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr1.wav
-EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr2.wav
-EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr4.wav
-EnemyGrowl — RPG Sound Pack/NPC/gutteral beast/mnstr6.wav
-BossRoar — RPG Sound Pack/NPC/giant/giant1.wav
-BossRoar — RPG Sound Pack/NPC/giant/giant2.wav
-BossRoar — RPG Sound Pack/NPC/giant/giant3.wav
-WolfHowl — RPG Sound Pack/NPC/misc/wolfman.wav
 Coin — RPG Sound Pack/inventory/coin.wav
 Coin — RPG Sound Pack/inventory/coin2.wav
 Coin — RPG Sound Pack/inventory/coin3.wav
@@ -30,16 +22,12 @@ Pickup — RPG Sound Pack/inventory/metal-small1.wav
 Pickup — RPG Sound Pack/inventory/metal-small2.wav
 Pickup — RPG Sound Pack/inventory/metal-small3.wav
 Bandage — RPG Sound Pack/inventory/cloth.wav
-Spit — RPG Sound Pack/NPC/slime/slime1.wav
-Spit — RPG Sound Pack/NPC/slime/slime3.wav
-Spit — RPG Sound Pack/NPC/slime/slime5.wav
 Zap — RPG Sound Pack/battle/magic1.wav
 RelicPickup — RPG Sound Pack/battle/spell.wav
 BuildPlace — RPG Sound Pack/inventory/wood-small.wav
 Buy — RPG Sound Pack/inventory/coin2.wav
 DoorLocked — RPG Sound Pack/inventory/metal-ringing.wav
 Whoosh — RPG Sound Pack/battle/swing3.wav
-BossDeath — RPG Sound Pack/NPC/ogre/ogre4.wav
 UiOpen — RPG Sound Pack/interface/interface1.wav
 UiClose — RPG Sound Pack/interface/interface2.wav
 
@@ -147,3 +135,58 @@ Ambience/OneShots (sons avulsos, raros e posicionados): Passaro, Rola, Gaivota, 
 BoltOpen, BoltClose: cortes dos sons de BoltCycle (50 RPG sound effects — Kenney e 100 CC0 SFX — rubberduck, CC0) com raspagem e ressonância sintetizadas.
 PlasmaVent: vapor sintetizado sobre o clique de DryFire (Kenney, CC0).
 Sintetizados sem gravação: ElectricArc, FireHit, PlasmaShot, PlasmaBlast, PlasmaHit, PlasmaHum.
+
+0.6.0: vozes de criaturas, armas novas, recargas, veículos, clima e zona morta.
+Vozes de criaturas gravadas, publicadas em domínio público no PDSounds e guardadas no Wikimedia Commons. Cortes, ajuste de tom, camadas graves, saturação e eco.
+Monster growls, de stilgar: https://commons.wikimedia.org/wiki/File:Monster_growls.ogg
+Monster growls 2, de stilgar: https://commons.wikimedia.org/wiki/File:Monster_growls_2.ogg
+Zombie moan, de gregoryweir: https://commons.wikimedia.org/wiki/File:Zombie_moan.ogg
+Usadas em: EnemyGrowl, BossRoar, BossDeath, ZombieIdle, ZombieAggro, ZombieAttack, ZombieHurt, ZombieDeath, MutantRoar.
+Male pain grunts, de stilgar: https://commons.wikimedia.org/wiki/File:Male_pain_grunts.ogg
+Usada em: PlayerHurt, PlayerDeath, GhostWail.
+Slimy gurgling and retching, de stilgar: https://commons.wikimedia.org/wiki/File:Slimy_gurgling_and_retc.ogg
+Usada em: KillGoo, Spit, StepHop.
+Helicopter over a lake, de ezwa: https://commons.wikimedia.org/wiki/File:Helicopter_over_a_lake.ogg
+Usada em: RotorLoop.
+Storm thunderbolts, de stephan: https://commons.wikimedia.org/wiki/File:Storm_thunderbolts.ogg
+Usada em: Thunder, ThunderNear, ThunderFar.
+Man howls like wolf, de stilgar: https://commons.wikimedia.org/wiki/File:Man_howls_like_wolf.ogg
+Usada em: WolfHowl.
+Bathtub water splashes, de gradha: https://commons.wikimedia.org/wiki/File:Bathtub_water_splashes.ogg
+Usada em: Splash, SplashBig, SwimStroke, DiveIn, WaterExit.
+Water bubbles chortling, de stephan: https://commons.wikimedia.org/wiki/File:Water_bubbles_chortling.ogg
+Usada em: Bubbles.
+Deep twang of loose bow string, de stephan: https://commons.wikimedia.org/wiki/File:Deep_twang_of_loose_bow_string.ogg
+Usada em: ShootBow.
+Crunching, munching, grinding, de stephan: https://commons.wikimedia.org/wiki/File:Crunching_munching_grinding.ogg
+Usada em: Eat.
+Shrieking, squeaking, de stephan: https://commons.wikimedia.org/wiki/File:Shrieking_squeaking.ogg
+Usada em: BatScreech, FoxYelp.
+Bones breaking, wood, fire, ice crackling, de stephan: https://commons.wikimedia.org/wiki/File:Bones_breaking_wood_fire_ice_crackling.ogg
+Usada em: BoneBreak, FireCrackle.
+Rain on a veranda, de ezwa: https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg
+Usada em: RainLoop, RainRoof.
+
+Howling wind, de Tvabutzku1234, CC0: https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
+Usada em: BlizzardLoop.
+
+Work With Sounds (http://www.workwithsounds.eu), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Cortes, reforço de graves, mudança de velocidade, mistura e laço.
+Volkswagen Beetle, motor, Work With Sounds / Technical Museum of Slovenia: https://commons.wikimedia.org/wiki/File:WWS_VolkswagenBeetle8211engine.ogg
+Usada em: EngineStart, EngineIdle, EngineDrive.
+FSR Tarpan 239D, partida, Work With Sounds / Museum of Municipal Engineering: https://commons.wikimedia.org/wiki/File:WWS_FSRTarpan239Dvanstarting.ogg
+Usada em: EngineStart.
+Prinz NSU 1200C, buzina, Work With Sounds / Technical Museum of Slovenia: https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg
+Usada em: CarHorn, HornLoop.
+Hand crank siren, Work With Sounds / Technical Museum of Slovenia: https://commons.wikimedia.org/wiki/File:WWS_Handcranksiren.ogg
+Usada em: Siren.
+Signal horn, Work With Sounds / Konrad Gutkowski: https://commons.wikimedia.org/wiki/File:WWS_Signalhorn.ogg
+Usada em: WarHorn.
+Goldsmith, welding with a blowtorch, Work With Sounds / Werstas: https://commons.wikimedia.org/wiki/File:WWS_Goldsmithweldingwithablowtorch.ogg
+Usada em: FlamerLoop.
+
+Carro chegando, parando e desligando (Lada 1500 Combi, 1981), de YleArkisto, CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:255126_ylearkisto_henkiloauto-tulo-asfaltilla-a-car-approaching-stopping-shutting-down-lada-1500-combi-a-1981-model.wav
+Corte e reforço de graves. Usada em: EngineStop.
+
+Os outros sons da 0.6.0 foram sintetizados para o jogo (Modelagem/AUDIO_sons*.py), alguns com camadas das gravações já listadas acima.

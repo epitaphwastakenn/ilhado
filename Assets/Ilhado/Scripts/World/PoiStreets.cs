@@ -57,11 +57,21 @@ namespace Ilhado
         }
     }
 
+    public struct StreetCap
+    {
+        public Vector2 point;
+        public Vector2 direction;
+        public float half;
+        public float walk;
+        public float radius;
+    }
+
     public sealed class StreetPlan
     {
         public string shape = string.Empty;
         public readonly List<StreetLine> lines = new List<StreetLine>();
         public readonly List<Vector2> gates = new List<Vector2>();
+        public readonly List<StreetCap> caps = new List<StreetCap>();
         public Vector2 focus;
         public Vector2 focusHalf;
         public float focusYaw;
@@ -287,6 +297,27 @@ namespace Ilhado
             return plan;
         }
 
+        public static StreetPlan TownTwo(System.Random random, float radius)
+        {
+            StreetPlan plan = Town(random, radius);
+            plan.lines.RemoveAll(line => line.gate >= 0);
+            plan.gates.Clear();
+            float reach = radius + 5f;
+            for (int end = -1; end <= 1; end += 2) plan.AddExit(new Vector2(0f, end * PoiTown.streetLength), new Vector2(0f, end * reach), 4.2f, 0.6f);
+            int count = plan.lines.Count;
+            for (int i = 1; i < count && i <= 2; i++)
+            {
+                StreetLine line = plan.lines[i];
+                for (int end = 0; end < 2; end++)
+                {
+                    Vector2 tip = end == 0 ? line.from : line.to;
+                    if (Mathf.Abs(tip.x) < 1f) continue;
+                    plan.AddExit(tip, new Vector2(Mathf.Sign(tip.x) * Mathf.Sqrt(reach * reach - tip.y * tip.y), tip.y), 4.2f, 0.6f);
+                }
+            }
+            return plan;
+        }
+
         static StreetLine Paved(Vector2 from, Vector2 to, float half, float walk) => new StreetLine { from = from, to = to, half = half, walk = walk, gate = -1, paved = true };
 
         public static void Reserve(PoiBuild b, StreetPlan plan)
@@ -296,6 +327,13 @@ namespace Ilhado
                 StreetLine line = plan.lines[i];
                 Vector2 middle = line.middle;
                 b.Reserve(new Vector3(middle.x, 0f, middle.y), new Vector2(line.front, line.length * 0.5f + (line.paved ? 0f : line.half)), line.yaw);
+            }
+            for (int i = 0; i < plan.caps.Count; i++)
+            {
+                StreetCap cap = plan.caps[i];
+                float reach = Mathf.Max(cap.radius, cap.half + cap.walk);
+                Vector2 middle = cap.radius > 0f ? cap.point : cap.point + cap.direction * (reach * 0.5f);
+                b.Reserve(new Vector3(middle.x, 0f, middle.y), new Vector2(reach + 0.4f, cap.radius > 0f ? reach + 0.4f : reach * 0.5f + 0.4f), Mathf.Atan2(cap.direction.x, cap.direction.y) * Mathf.Rad2Deg);
             }
         }
 

@@ -191,7 +191,7 @@ MonoBehaviour:
   pieceId: cofre_reforcado
   kind: 7
   tier: 2
-  maxHealth: 7800
+  maxHealth: 11000
   boundsCenter: {x: 0, y: 0.48, z: 0}
   boundsSize: {x: 0.92, y: 0.96, z: 0.86}
   visual: {fileID: 8647769821714039691}
@@ -254,6 +254,15 @@ MonoBehaviour:
         byte0028: 0
         byte0029: 0
   groupId:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  levelParts: []
+  partLevels: 
+  upgradeFxPrefabs: []
+  levelDebris: []
+  level:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

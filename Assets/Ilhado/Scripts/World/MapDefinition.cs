@@ -39,6 +39,7 @@ namespace Ilhado
         public float heightJitter;
         public float tilt;
         public int attempts = 30;
+        public bool sway;
     }
 
     [Serializable]
@@ -147,6 +148,7 @@ namespace Ilhado
                 case PoiKind.SurvivorCamp: return "survivor";
                 case PoiKind.Outpost: return "outpost";
                 case PoiKind.GasStation: return "gasstation";
+                case PoiKind.DeadZone: return "deadzone";
                 default: return "landmark";
             }
         }

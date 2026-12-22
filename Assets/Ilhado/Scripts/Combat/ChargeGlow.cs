@@ -24,6 +24,7 @@ namespace Ilhado
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
 
         MaterialPropertyBlock block;
+        SoundMuffle muffle;
         float strength;
         int level = -1;
 
@@ -99,7 +100,8 @@ namespace Ilhado
                 if (clips != null && clips.Length > 0) hum.clip = clips[0];
             }
             if (hum.clip == null) return;
-            hum.volume = humVolume * Mathf.Lerp(0.25f, 1f, strength);
+            if (muffle == null) hum.TryGetComponent(out muffle);
+            hum.volume = humVolume * Mathf.Lerp(0.25f, 1f, strength) * (muffle != null ? muffle.gain : 1f);
             hum.pitch = Mathf.Lerp(0.55f, 1.55f, strength) * (level >= 2 ? 1f + Mathf.Sin(Time.time * 26f) * 0.03f : 1f);
             if (!hum.isPlaying) hum.Play();
         }

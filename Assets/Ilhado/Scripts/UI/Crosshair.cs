@@ -122,7 +122,7 @@ namespace Ilhado
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             PlayerAgent player = Game.localPlayer;
-            bool visible = hud != null && hud.showGameplay && player != null && player.isAlive;
+            bool visible = hud != null && hud.showGameplay && player != null && player.isAlive && !(player.seat != null && player.seat.isDriver);
             SetShown(visible);
             UpdateHitmarker(dt, visible);
             if (!visible) return;
@@ -131,7 +131,7 @@ namespace Ilhado
             bool gun = definition != null && definition.isGun;
             bool thirdPerson = player.cameraRig != null && player.cameraRig.isThirdPerson;
             bool building = player.buildTool != null && player.buildTool.isActive;
-            float aim = gun && !thirdPerson && !definition.isEnergy ? Mathf.Clamp01(weapon.aimBlend) : 0f;
+            float aim = gun && !thirdPerson && !definition.isEnergy && definition.action != WeaponAction.Beam ? Mathf.Clamp01(weapon.aimBlend) : 0f;
             float armsAlpha = gun && !building ? 1f - aim : 0f;
             if (!Mathf.Approximately(armsGroup.alpha, armsAlpha)) armsGroup.alpha = armsAlpha;
             float dotAlpha = 1f - aim;

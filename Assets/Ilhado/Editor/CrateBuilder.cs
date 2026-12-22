@@ -18,6 +18,7 @@ namespace Ilhado.EditorTools
             public SfxId openSfx = SfxId.ChestOpen;
             public float pitch = 1f;
             public float seconds = 0.55f;
+            public Vector3 refill;
         }
 
         public const string meshFolder = AssetPaths.meshes + "/Storage";
@@ -40,6 +41,8 @@ namespace Ilhado.EditorTools
             yield return new Design { style = CrateStyle.Altar, file = "AltarChest", title = "Relicário do altar", masculine = true, model = StorageModels.Altar, pitch = 0.9f, seconds = 0.8f };
             yield return new Design { style = CrateStyle.Office, file = "OfficeCrate", title = "Arquivo", masculine = true, model = StorageModels.Office, openSfx = SfxId.DoorOpen, pitch = 1.5f };
             yield return new Design { style = CrateStyle.Cooler, file = "CoolerCrate", title = "Caixa térmica", model = StorageModels.Cooler, pitch = 1.2f };
+            yield return new Design { style = CrateStyle.Hazmat, file = "HazmatCrate", title = "Maleta de contenção", model = StorageModels.Hazmat, pitch = 1.05f, seconds = 0.6f, refill = new Vector3(34f, 48f, 60f) };
+            yield return new Design { style = CrateStyle.Containment, file = "ContainmentCrate", title = "Cofre do núcleo", masculine = true, model = StorageModels.Containment, pitch = 0.62f, seconds = 1.3f, refill = new Vector3(75f, 100f, 130f) };
         }
 
         public static void Run(Material lit, Material glow)
@@ -85,8 +88,14 @@ namespace Ilhado.EditorTools
             blocker.center = new Vector3(0f, model.size.y * 0.5f, 0f);
             blocker.size = model.size;
             var crate = root.AddComponent<LootCrate>();
-            crate.width = design.style == CrateStyle.Military ? 7 : 6;
-            crate.height = 4;
+            crate.width = design.style == CrateStyle.Containment ? 9 : design.style == CrateStyle.Military || design.style == CrateStyle.Hazmat ? 7 : 6;
+            crate.height = design.style == CrateStyle.Containment ? 6 : 4;
+            if (design.refill.x > 0f)
+            {
+                crate.refillMinMinutes = design.refill.x;
+                crate.refillMaxMinutes = design.refill.y;
+                crate.staleMinutes = design.refill.z;
+            }
             crate.title = design.title;
             crate.masculine = design.masculine;
             crate.openRange = 4f;

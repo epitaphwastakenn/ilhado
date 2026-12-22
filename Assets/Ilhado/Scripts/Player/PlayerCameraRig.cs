@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [DefaultExecutionOrder(50)]
-    public class PlayerCameraRig : MonoBehaviour
+    public partial class PlayerCameraRig : MonoBehaviour
     {
         public Camera worldCamera;
         public Camera viewModelCamera;
@@ -44,7 +44,7 @@ namespace Ilhado
         public float deathOrbitSpeed = 9f;
 
         public bool isActive { get; private set; }
-        public bool isThirdPerson { get; private set; }
+        public bool isThirdPerson => chosenThirdPerson && !ScopeOpen();
         public bool isDeathCamera { get; private set; }
         public float trauma { get; private set; }
         public Vector3 eyePosition => EyePosition(false);
@@ -88,7 +88,8 @@ namespace Ilhado
         {
             if (agent == null) agent = GetComponentInParent<PlayerAgent>();
             isActive = true;
-            isThirdPerson = GameSettings.thirdPerson;
+            handKnown = false;
+            chosenThirdPerson = GameSettings.thirdPerson;
             if (worldCamera != null)
             {
                 worldCamera.enabled = true;
@@ -145,14 +146,15 @@ namespace Ilhado
 
         public void SetThirdPerson(bool value)
         {
-            if (isThirdPerson == value) return;
-            isThirdPerson = value;
+            if (chosenThirdPerson == value) return;
+            chosenThirdPerson = value;
             GameSettings.thirdPerson = value;
             collisionFraction = TargetCollisionFraction(PivotPosition(false), ViewRotation());
         }
 
         public Ray AimRay()
         {
+            if (VehicleAim(out Ray vehicleRay)) return vehicleRay;
             Quaternion view = ViewRotation();
             Vector3 forward = view * Vector3.forward;
             Vector3 eye = EyePosition(false);
@@ -174,7 +176,7 @@ namespace Ilhado
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = hits[i];
-                if (hit.collider == null || hit.distance >= best || hit.collider.transform.IsChildOf(root)) continue;
+                if (hit.collider == null || hit.distance >= best || hit.collider.transform.IsChildOf(root) || Vehicle.Carries(hit.collider, root)) continue;
                 best = hit.distance;
                 point = hit.point;
             }
@@ -187,19 +189,22 @@ namespace Ilhado
         void Update()
         {
             if (!isActive || agent == null) return;
-            if (GameInput.perspectivePressed && IsAlive()) SetThirdPerson(!isThirdPerson);
+            if (GameInput.perspectivePressed && IsAlive() && !ToggleVehicleView()) SetThirdPerson(!chosenThirdPerson);
         }
 
         void LateUpdate()
         {
             if (!isActive || agent == null || agent.motor == null) return;
             float dt = Time.deltaTime;
+            ApplyHand();
+            if (VehicleView(dt)) return;
             trauma = Mathf.Max(0f, trauma - shakeDecay * dt);
             float springDt = Mathf.Min(dt, 0.05f);
             dipVelocity += (-dipOffset * landingDipStiffness - dipVelocity * landingDipDamping) * springDt;
             dipOffset = Mathf.Clamp(dipOffset + dipVelocity * springDt, -0.3f, 0.1f);
             bool alive = IsAlive();
             UpdateShoulder(dt, alive);
+            UpdateScopeSlide(dt, alive);
             Quaternion view = ViewRotation();
             Vector3 eye = EyePosition(true);
             Vector3 pivot = PivotPosition(true);
@@ -219,6 +224,7 @@ namespace Ilhado
                     collisionFraction = target < collisionFraction ? target : Mathf.MoveTowards(collisionFraction, target, collisionReturnSpeed * dt / Mathf.Max(0.5f, fullDistance));
                     position = ThirdPersonPosition(pivot, view, collisionFraction);
                     rotation = view;
+                    roll = FirstPersonRoll() * scopeEase;
                     hideBody = collisionFraction * fullDistance < minimumThirdPersonDistance + (agent.motor.isDiving ? 0.6f : 0f);
                     showViewModel = false;
                 }
@@ -226,7 +232,7 @@ namespace Ilhado
                 {
                     position = eye;
                     rotation = view;
-                    roll = -agent.motor.lean * leanRoll + agent.motor.slideBlend * slideRoll + agent.motor.slideRush * slideRushRoll + agent.motor.limpWave * limpRoll;
+                    roll = FirstPersonRoll();
                     hideBody = true;
                     showViewModel = true;
                 }
@@ -310,7 +316,7 @@ namespace Ilhado
             float aim = agent != null && agent.weapon != null ? Mathf.Clamp01(agent.weapon.aimBlend) : 0f;
             Vector3 offset = Vector3.Lerp(thirdPersonOffset, thirdPersonAimOffset, aim);
             offset.x = offset.x * shoulder + (agent != null && agent.motor != null ? agent.motor.lean * leanShoulder : 0f);
-            return offset;
+            return offset * (1f - scopeEase);
         }
 
         Quaternion ViewRotation()
@@ -325,7 +331,9 @@ namespace Ilhado
 
         Vector3 EyePosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f)) + (agent != null && agent.motor != null ? agent.motor.eyeOffset : Vector3.zero);
 
-        Vector3 PivotPosition(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift + agent.motor.swimLift : 0f));
+        Vector3 PivotPosition(bool withDip) => scopeEase > 0f ? Vector3.Lerp(ShoulderPivot(withDip), EyePosition(withDip), scopeEase) : ShoulderPivot(withDip);
+
+        Vector3 ShoulderPivot(bool withDip) => FeetPosition() + Vector3.up * (EyeHeight() + (withDip ? DipHeight() : 0f) + (agent != null && agent.motor != null ? agent.motor.proneBlend * proneLift + agent.motor.swimLift : 0f));
 
         float DipHeight() => dipOffset - (agent != null && agent.motor != null ? agent.motor.limpWave * limpDip : 0f);
 
@@ -352,13 +360,13 @@ namespace Ilhado
         void UpdateFov(float dt, bool alive)
         {
             float baseFov = GameSettings.fieldOfView;
-            float multiplier = alive ? Mathf.Clamp(agent.motor.fovMultiplier, 0.1f, 2f) : 1f;
-            if (isThirdPerson) multiplier = Mathf.Lerp(1f, multiplier, thirdPersonAdsShare);
+            float multiplier = alive ? Mathf.Clamp(agent.motor.fovMultiplier, 0.04f, 2f) : 1f;
+            multiplier = Mathf.Lerp(1f, multiplier, zoomShare);
             currentFov = Mathf.Lerp(currentFov, baseFov * multiplier, 1f - Mathf.Exp(-fovSharpness * dt));
             bool sprinting = alive && (agent.motor.isSprinting || agent.motor.isSliding);
             sprintKick = Mathf.Lerp(sprintKick, sprinting ? sprintFovKick + agent.motor.slideRush * slideFovKick : 0f, 1f - Mathf.Exp(-sprintFovSharpness * dt));
             if (alive && agent.motor.isSliding && agent.motor.slideRush > 0.2f) ShakeAtLeast(slideTremble * agent.motor.slideRush);
-            worldCamera.fieldOfView = Mathf.Clamp(currentFov + sprintKick, 10f, 150f);
+            worldCamera.fieldOfView = Mathf.Clamp(currentFov + sprintKick, 4f, 150f);
         }
 
         void SetViewModelVisible(bool visible)

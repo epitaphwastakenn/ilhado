@@ -47,6 +47,8 @@ namespace Ilhado.EditorTools
             model.legRight = b[CharacterBody.legRight];
             model.shinRight = b[CharacterBody.shinRight];
             model.footRight = b[CharacterBody.footRight];
+            model.joints = new Transform[CharacterBody.boneCount - CharacterBody.shoulderLeft];
+            System.Array.Copy(b, CharacterBody.shoulderLeft, model.joints, 0, model.joints.Length);
             model.ankleHeight = 0.09f;
             model.handLength = 0.066f;
             model.heldMaterial = lit;
@@ -57,6 +59,13 @@ namespace Ilhado.EditorTools
             BuildFlashlight(rig, model);
             model.parts = rig.parts.ToArray();
             return model;
+        }
+
+        public static void RefreshBody()
+        {
+            SaveLibrary(true);
+            AssetDatabase.SaveAssets();
+            BuildTools.BuildWindows();
         }
 
         static TextAsset SaveLibrary(bool rebuild)
@@ -154,7 +163,7 @@ namespace Ilhado.EditorTools
             light.enabled = false;
             model.flashlight = light;
             var lensKit = new MeshKit();
-            lensKit.Box(Vector3.zero, new Vector3(0.07f, 0.07f, 0.025f), Swatch.Flash);
+            CharacterLamp.Build(lensKit);
             GameObject lens = BuildKit.NewObject("Lente", go.transform, r.layer);
             MeshRenderer lensRenderer = BuildKit.AddMesh(lens, BuildKit.SaveMesh(lensKit, meshFolder + "/LanternaLente.asset"), r.glow != null ? r.glow : r.lit, false);
             lensRenderer.enabled = false;

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b216318152cc4f09a2622530e1e042ee, type: 3}
+  m_Name: SceneryFx
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.SceneryLibrary
+  clouds:
+  - {fileID: 4300000, guid: 32257ef1318aabb4ca435753dc8f7be5, type: 2}
+  - {fileID: 4300000, guid: 2145acf2d8ae7394aa65ad6b3abb5022, type: 2}
+  - {fileID: 4300000, guid: ebd037f2e95faa54aaa7e67246e77750, type: 2}
+  - {fileID: 4300000, guid: a4b444d84d862c04fa5ac709c1ad7d1b, type: 2}
+  - {fileID: 4300000, guid: bf15a29e070da0b4c99042e49ac03f95, type: 2}
+  - {fileID: 4300000, guid: d5c3d87a63edcb546a1f59dfb837675c, type: 2}
+  - {fileID: 4300000, guid: d1348013f10ad0d4f8c838249f3f566f, type: 2}
+  cloud: {fileID: 2100000, guid: c7a5e06d20ba02543b85f9e055c74823, type: 2}
+  tufts:
+  - {fileID: 4300000, guid: cfbc348833cd649439e62fb58180b35e, type: 2}
+  - {fileID: 4300000, guid: 9844ac15a25c1a2468fb2a5546a9a01d, type: 2}
+  - {fileID: 4300000, guid: c60483ea57698d24cb6fa27c2aa70c5a, type: 2}
+  tuft: {fileID: 2100000, guid: 41ef448ec6d135045af94bd856f1d2f3, type: 2}
+  ground: {fileID: 2100000, guid: f70a38bb63a3a884ca7fbce809e235ce, type: 2}

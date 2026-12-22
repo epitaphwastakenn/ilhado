@@ -70,7 +70,8 @@ namespace Ilhado
                 fishCount = 0;
                 return;
             }
-            Shader.SetGlobalVector(reachId, new Vector4(fadeStart, fadeEnd, 0f, 0f));
+            float share = GraphicsOptions.seaLifeShare;
+            Shader.SetGlobalVector(reachId, new Vector4(fadeStart * share, fadeEnd * share, 0f, 0f));
             Gather(eye);
             Pack(cullByView && player.cameraRig != null ? player.cameraRig.worldCamera : null);
             Draw();
@@ -268,11 +269,12 @@ namespace Ilhado
             for (int i = 0; i < counts.Length; i++) counts[i] = 0;
             int around = 0;
             int drawn = 0;
+            float reach = fadeEnd * GraphicsOptions.seaLifeShare + 1f;
             foreach (KeyValuePair<long, Chunk> pair in chunks)
             {
                 Chunk chunk = pair.Value;
                 around += chunk.count;
-                if (chunk.count == 0 || view != null && !GeometryUtility.TestPlanesAABB(viewPlanes, chunk.bounds)) continue;
+                if (chunk.count == 0 || view != null && (!GeometryUtility.TestPlanesAABB(viewPlanes, chunk.bounds) || chunk.bounds.SqrDistance(view.transform.position) > reach * reach)) continue;
                 drawn += chunk.count;
                 for (int i = 0; i < chunk.count; i++)
                 {

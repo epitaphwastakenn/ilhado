@@ -194,7 +194,7 @@ namespace Ilhado.EditorTools
             main.maxParticles = 80;
             ParticleSystem.EmissionModule emission = system.emission;
             emission.SetBursts(new ParticleSystem.Burst[0]);
-            emission.rateOverTime = rate;
+            emission.rateOverTime = BossPuffs.IsDust(light, dark, size) ? rate * BossPuffs.dustShare : rate;
             return system;
         }
 

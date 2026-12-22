@@ -6,7 +6,6 @@ namespace Ilhado
 {
     public static class RecentServers
     {
-        public const string placeholderAddress = "26.0.0.1";
         const string key = "recentServers";
         const int limit = 8;
 

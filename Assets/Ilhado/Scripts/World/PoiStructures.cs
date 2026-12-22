@@ -388,6 +388,7 @@ namespace Ilhado
                 f.Solid(new Vector3(0f, -(highest + 0.1f - lowest + 0.25f) * 0.5f, 0f), new Vector3(size, highest + 0.1f - lowest + 0.25f, size));
                 HelipadLights(f, size);
             }
+            PoiVehicles.Pad(b, f.origin, yaw);
             b.Mark(f.origin, size, size, yaw - b.yaw, Swatch.ConcreteDark);
         }
 

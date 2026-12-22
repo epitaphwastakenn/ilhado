@@ -35,6 +35,7 @@ namespace Ilhado.EditorTools
             source.minDistance = near;
             source.maxDistance = far;
             source.dopplerLevel = 0f;
+            holder.AddComponent<SoundMuffle>();
             return source;
         }
 

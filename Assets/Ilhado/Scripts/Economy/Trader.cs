@@ -173,7 +173,7 @@ namespace Ilhado
                 Reply(sender, 0, traderName + " não compra isso.");
                 return;
             }
-            int value = catalog.SellValue(definition, stack.amount, sellRatio);
+            int value = Mathf.FloorToInt(catalog.SellValue(definition, stack.amount * ItemLevels.Copies(definition, stack), sellRatio) * ChargeLeft(definition, stack));
             ushort coin = items.IndexOf(coinId);
             ItemDefinition coinDefinition = items.Get(coin);
             if (value <= 0 || coinDefinition == null)
@@ -190,6 +190,12 @@ namespace Ilhado
             string text = "Vendeu " + sold.amount + "x " + definition.displayName + " por " + value + " moedas.";
             if (dropped) text += " Sem espaço: moedas no chão.";
             Reply(sender, 2, text);
+        }
+
+        static float ChargeLeft(ItemDefinition definition, ItemStack stack)
+        {
+            WeaponDefinition weapon = definition.weapon;
+            return weapon != null && weapon.action == WeaponAction.Beam ? Mathf.Clamp01(stack.data / (float)Mathf.Max(1, weapon.magazineSize)) : 1f;
         }
 
         PlayerAgent Customer(ulong clientId)

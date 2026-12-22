@@ -180,7 +180,7 @@ namespace Ilhado
             {
                 if (pilot.Once("regen" + checkIndex))
                 {
-                    Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y);
+                    Game.terrain.GenerateWorld(Game.data.Map(run.x), run.y, pilot.worldGeneration);
                     checkNext = t + 1f;
                     return;
                 }

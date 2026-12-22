@@ -12,6 +12,7 @@ namespace Ilhado
             public bool shadows;
             public float cullDistance;
             public List<CombineInstance>[] chunks;
+            public List<CombineInstance>[] loose;
         }
 
         sealed class VariantState
@@ -21,6 +22,7 @@ namespace Ilhado
             public Mesh combineMesh;
             public Material combineMaterial;
             public Material material;
+            public bool loose;
         }
 
         struct Canopy
@@ -88,6 +90,7 @@ namespace Ilhado
             scatterDecorCount = 0;
             scatterDecorVertices = 0;
             scatterChecksum = 17;
+            ForgetDetail();
             if (map.scatter == null) return;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             scatterBackdrop = Application.isPlaying && Game.world == null;
@@ -114,6 +117,7 @@ namespace Ilhado
                 if (rule.prefab == null && (rule.variants == null || rule.variants.Length == 0)) continue;
                 ScatterOne(rule, r, new System.Random(WorldNoise.Combine(worldSeed, 1000 + r)), placeRadius, pois);
             }
+            DressCaves();
             long combineStart = watch.ElapsedMilliseconds;
             farForest.Finish();
             BuildCombined();
@@ -248,6 +252,7 @@ namespace Ilhado
                     reachAlong = Mathf.Max(0f, variant.length * scale * 0.5f - footprint);
                 }
                 if (IsCaveFootprint(x, z) || PaintAt(x, z) != GroundStyle.None) continue;
+                if (roadNetwork != null && NearRoad(x, z, blocking || state.isNode ? 1.6f + footprint + canopy * 0.3f : 0.7f)) continue;
                 if ((blocking || state.isNode) && InClearing(new Vector2(x, z), 16f + footprint)) continue;
                 if (hasTrader && (blocking || state.isNode) && (new Vector2(x, z) - traderCenter).sqrMagnitude < Sq(traderReach + footprint + 1.5f)) continue;
                 if (pois != null && pois.IsInsidePoi(new Vector3(x, ground, z), rule.poiClearance + canopy * rule.crownClearance + reachAlong)) continue;
@@ -273,7 +278,12 @@ namespace Ilhado
                 float stretchY = 1f + (stretch - 0.5f) * 2f * rule.heightJitter;
                 Vector3 prefabScale = variant.prefab.transform.localScale;
                 var scale3 = new Vector3(prefabScale.x * scale, prefabScale.y * scale * stretchY, prefabScale.z * scale);
-                if (state.combineMesh != null) AddCombined(state, rule, Matrix4x4.TRS(position, rotation, scale3));
+                bool hushed = Hushed(x, z);
+                if (hushed)
+                {
+                    if (blocking) MuteFootprint(x, ground, z, footprint, axis, reachAlong);
+                }
+                else if (state.combineMesh != null) AddCombined(state, rule, Matrix4x4.TRS(position, rotation, scale3));
                 else if (scatterBackdrop)
                 {
                     if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, Matrix4x4.TRS(position, rotation, scale3), null);
@@ -282,6 +292,7 @@ namespace Ilhado
                 {
                     ResourceNode node = PlaceInstance(variant.prefab, position, rotation, scale3, (ruleIndex + 1) * nodeIdStride + attempt);
                     if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, Matrix4x4.TRS(position, rotation, scale3), node);
+                    else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));
                 }
                 if (spacingCell > 0f) spacing[SpacingKey(Mathf.FloorToInt(x / spacingCell), Mathf.FloorToInt(z / spacingCell))] = new Vector2(x, z);
                 if (blocking) AddFootprint(x, ground, z, footprint, axis, reachAlong);
@@ -330,16 +341,17 @@ namespace Ilhado
             variantStates.Add(StateOf(single, rule));
         }
 
-        static VariantState StateOf(ScatterVariant variant, ScatterRule rule)
+        VariantState StateOf(ScatterVariant variant, ScatterRule rule)
         {
             var state = new VariantState { variant = variant, isNode = variant.prefab.GetComponent<ResourceNode>() != null };
             var renderer = variant.prefab.GetComponent<MeshRenderer>();
-            if (renderer != null) state.material = renderer.sharedMaterial;
+            if (renderer != null) state.material = variant.farMesh != null ? terrainMaterial : renderer.sharedMaterial;
             if (!rule.combine || state.isNode) return state;
             var filter = variant.prefab.GetComponent<MeshFilter>();
             if (filter == null || renderer == null || filter.sharedMesh == null || renderer.sharedMaterial == null) return state;
-            state.combineMesh = filter.sharedMesh;
+            state.combineMesh = SwayMesh(filter.sharedMesh, rule.sway);
             state.combineMaterial = renderer.sharedMaterial;
+            state.loose = IsLoose(filter.sharedMesh);
             return state;
         }
 
@@ -535,51 +547,31 @@ namespace Ilhado
             }
             if (bucket == null)
             {
-                bucket = new CombineBucket { material = state.combineMaterial, shadows = rule.castShadows, cullDistance = cull, chunks = new List<CombineInstance>[chunkCount * chunkCount] };
+                bucket = new CombineBucket { material = state.combineMaterial, shadows = rule.castShadows, cullDistance = cull, chunks = new List<CombineInstance>[chunkCount * chunkCount], loose = new List<CombineInstance>[chunkCount * chunkCount] };
                 buckets.Add(bucket);
             }
             Vector3 position = matrix.GetColumn(3);
             int cx = Mathf.Clamp(Mathf.FloorToInt((position.x - origin) / chunkSize), 0, chunkCount - 1);
             int cz = Mathf.Clamp(Mathf.FloorToInt((position.z - origin) / chunkSize), 0, chunkCount - 1);
             int index = cz * chunkCount + cx;
-            if (bucket.chunks[index] == null) bucket.chunks[index] = new List<CombineInstance>(64);
-            bucket.chunks[index].Add(new CombineInstance { mesh = state.combineMesh, transform = matrix });
+            List<CombineInstance>[] cellsOfBucket = state.loose ? bucket.loose : bucket.chunks;
+            if (cellsOfBucket[index] == null) cellsOfBucket[index] = new List<CombineInstance>(64);
+            cellsOfBucket[index].Add(new CombineInstance { mesh = state.combineMesh, transform = matrix });
             scatterDecorCount++;
         }
 
         void BuildCombined()
         {
-            float bias = Mathf.Max(0.1f, QualitySettings.lodBias);
+            looseShare = GraphicsOptions.grassShare;
             for (int b = 0; b < buckets.Count; b++)
             {
-                CombineBucket bucket = buckets[b];
-                for (int index = 0; index < bucket.chunks.Length; index++)
+                for (int index = 0; index < buckets[b].chunks.Length; index++)
                 {
-                    List<CombineInstance> instances = bucket.chunks[index];
-                    if (instances == null || instances.Count == 0) continue;
-                    int vertexCount = 0;
-                    for (int k = 0; k < instances.Count; k++) vertexCount += instances[k].mesh.vertexCount;
-                    var mesh = new Mesh { name = "Decoracao" };
-                    mesh.indexFormat = vertexCount > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
-                    mesh.CombineMeshes(instances.ToArray(), true, true, false);
-                    mesh.UploadMeshData(true);
-                    scatterDecorVertices += vertexCount;
-                    ownedAssets.Add(mesh);
-                    var chunk = new GameObject("Decoracao");
-                    chunk.transform.SetParent(propsRoot, false);
-                    chunk.AddComponent<MeshFilter>().sharedMesh = mesh;
-                    var chunkRenderer = chunk.AddComponent<MeshRenderer>();
-                    chunkRenderer.sharedMaterial = bucket.material;
-                    chunkRenderer.shadowCastingMode = bucket.shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                    chunkRenderer.receiveShadows = true;
-                    var lodGroup = chunk.AddComponent<LODGroup>();
-                    lodGroup.SetLODs(new[] { new LOD(0.5f, new Renderer[] { chunkRenderer }) });
-                    lodGroup.RecalculateBounds();
-                    float threshold = Mathf.Clamp(bias * lodGroup.size / (referenceViewSpan * bucket.cullDistance), 0.002f, 0.95f);
-                    lodGroup.SetLODs(new[] { new LOD(threshold, new Renderer[] { chunkRenderer }) });
+                    if (buckets[b].chunks[index] != null) BuildCombined(buckets[b], buckets[b].chunks[index], false);
+                    if (buckets[b].loose[index] != null) BuildCombined(buckets[b], buckets[b].loose[index], true);
                 }
             }
-            buckets.Clear();
+            RefreshCover();
         }
 
         bool IsSpaced(float x, float z, float minSpacing, float cell)

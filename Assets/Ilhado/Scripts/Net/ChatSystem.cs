@@ -181,10 +181,19 @@ namespace Ilhado
                     if (!RequireHost(sender, host) || Game.world == null) break;
                     Game.world.SkipToDay();
                     break;
+                case "clima":
+                    if (RequireHost(sender, host)) ForceWeather(sender, argument);
+                    break;
                 case "salvar":
                     if (!RequireHost(sender, host) || Game.save == null) break;
                     if (Game.save.SaveSilently()) ServerAnnounce("Mundo salvo pelo host.");
                     else ServerNotify(sender, "Falha ao salvar: " + Game.save.lastError, UiTheme.bad);
+                    break;
+                case "perfis":
+                    if (RequireHost(sender, host) && Game.save != null) ServerNotify(sender, Game.save.DescribeProfiles(), UiTheme.info);
+                    break;
+                case "devolver":
+                    if (RequireHost(sender, host) && Game.save != null) GiveBack(sender, argument);
                     break;
                 case "expulsar":
                 case "kick":
@@ -194,6 +203,17 @@ namespace Ilhado
                     ServerNotify(sender, "Comando desconhecido: /" + command + ". Use /ajuda.", UiTheme.bad);
                     break;
             }
+        }
+
+        void ForceWeather(ulong sender, string argument)
+        {
+            WeatherSystem weather = WeatherSystem.instance;
+            if (weather == null || !WeatherPlan.TryParse(argument, out WeatherKind kind))
+            {
+                ServerNotify(sender, "Use /clima com: chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo.", UiTheme.info);
+                return;
+            }
+            weather.ServerBegin(kind, 1f, 180f, UnityEngine.Random.Range(0f, 360f));
         }
 
         bool RequireHost(ulong sender, bool host)
@@ -206,7 +226,7 @@ namespace Ilhado
         void SendHelp(ulong sender, bool host)
         {
             var builder = new StringBuilder("Comandos: /ajuda · /online · /g <mensagem> (grupo)");
-            if (host) builder.Append("\nHost: /pvp (liga/desliga) · /coop (todos no mesmo grupo) · /noite · /dia · /salvar · /expulsar <nome>");
+            if (host) builder.Append("\nHost: /pvp (liga/desliga) · /coop (todos no mesmo grupo) · /noite · /dia · /clima <tipo> · /salvar · /expulsar <nome> · /perfis (progressos salvos) · /devolver <nome salvo> <jogador> (devolve o progresso de quem trocou de nome)");
             ServerNotify(sender, builder.ToString(), UiTheme.info);
         }
 
@@ -222,6 +242,19 @@ namespace Ilhado
                 count++;
             }
             ServerNotify(sender, "Online (" + count + "): " + builder, UiTheme.info);
+        }
+
+        void GiveBack(ulong sender, string argument)
+        {
+            for (int split = argument.LastIndexOf(' '); split > 0; split = argument.LastIndexOf(' ', split - 1))
+            {
+                PlayerAgent target = FindByName(argument.Substring(split + 1).Trim(' ', '"'));
+                string saved = argument.Substring(0, split).Trim(' ', '"');
+                if (target == null || !Game.save.HasRecord(saved)) continue;
+                ServerNotify(sender, Game.save.ServerGiveBack(saved, target), UiTheme.info);
+                return;
+            }
+            ServerNotify(sender, "Use /devolver <nome salvo> <jogador online>. A lista de nomes salvos está em /perfis.", UiTheme.textDim);
         }
 
         void Kick(ulong sender, string targetName)

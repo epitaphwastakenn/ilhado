@@ -12,6 +12,7 @@ Shader "Ilhado/FxFlame"
         _Lean ("Inclinacao com o vento", Float) = 0.08
         _Wave ("Ondulacao", Float) = 0.05
         _Ahead ("Avanco para a camera", Float) = 0.14
+        _Cold ("Chama fria", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -45,6 +46,7 @@ Shader "Ilhado/FxFlame"
                 float _Lean;
                 float _Wave;
                 float _Ahead;
+                float _Cold;
             CBUFFER_END
 
             struct Attributes
@@ -94,7 +96,7 @@ Shader "Ilhado/FxFlame"
                 half glow = max(0.0, body.x * body.x * half(1.6 * _GlowGain) - i.custom.z) * i.custom.y * root;
                 glow *= glow / (glow + 0.09);
                 half presence = i.color.a * fade;
-                half3 fire = FxHeat(glow) * (i.color.r * presence);
+                half3 fire = lerp(FxHeat(glow), FxSoul(glow), half(_Cold)) * (i.color.r * presence);
                 half cover = saturate(1.0 - exp(-glow * half(_GlowCover))) * presence;
                 half smoke = body.y * half(_Smoke) * i.custom.w * presence * root;
                 half total = 1.0 - (1.0 - cover) * (1.0 - smoke);

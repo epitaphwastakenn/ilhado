@@ -76,6 +76,7 @@ namespace Ilhado
         float darkSpin;
         double darkStart;
         Transform darkView;
+        Quaternion[] wrapRest;
 
         bool fury => inPhaseTwo;
 
@@ -83,6 +84,8 @@ namespace Ilhado
         {
             if (IsServer) SnapToSurface();
         }
+
+        protected override RavagePose ravagePose => new RavagePose(stateSummon, stateCast, fxRise, 2.4f, SfxId.Thunder);
 
         protected override IEnumerator ServerBrain()
         {
@@ -509,11 +512,12 @@ namespace Ilhado
                 body.localScale = Vector3.one * Mathf.Max(0.02f, scale);
             }
             if (robe != null) robe.localRotation = Quaternion.Euler(Mathf.Sin(clock * 1.1f) * 4f - lean * 0.4f, 0f, Mathf.Sin(clock * 0.9f) * 3f);
+            if (wrapRest == null) wrapRest = System.Array.ConvertAll(wraps, wrap => wrap != null ? wrap.localRotation : Quaternion.identity);
             for (int i = 0; i < wraps.Length; i++)
             {
                 if (wraps[i] == null) continue;
                 float sway = Mathf.Sin(clock * (1.6f + i * 0.13f) + i * 1.7f);
-                wraps[i].localRotation = Quaternion.Euler(sway * 12f - lean * 0.6f + 10f * dead, 0f, Mathf.Cos(clock * 1.3f + i) * 8f);
+                wraps[i].localRotation = wrapRest[i] * Quaternion.Euler(sway * 12f - lean * 0.6f + 10f * dead, 0f, Mathf.Cos(clock * 1.3f + i) * 8f);
             }
             if (head != null)
             {

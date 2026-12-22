@@ -6,7 +6,11 @@ namespace Ilhado
     public static partial class AutoPilot5F
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void RegisterLate() => Mode("f5Late", Late);
+        static void RegisterLate()
+        {
+            Mode("f5Late", Late);
+            AutoPilot.ShareMode("f5Late");
+        }
 
         static PlayerAgent Guest()
         {

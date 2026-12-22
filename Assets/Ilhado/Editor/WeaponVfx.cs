@@ -580,6 +580,16 @@ namespace Ilhado.EditorTools
             viewModel.boltRenderer = BuildKit.AddMesh(bolt, null, lit, false);
             viewModel.boltFilter = bolt.GetComponent<MeshFilter>();
             viewModel.bolt = bolt.transform;
+            viewModel.partPivots = new Transform[ReloadFrame.capacity];
+            viewModel.partFilters = new MeshFilter[ReloadFrame.capacity];
+            viewModel.partRenderers = new MeshRenderer[ReloadFrame.capacity];
+            for (int i = 0; i < ReloadFrame.capacity; i++)
+            {
+                GameObject part = BuildKit.NewObject("Part" + i, weapon.transform, layer);
+                viewModel.partRenderers[i] = BuildKit.AddMesh(part, null, lit, false);
+                viewModel.partFilters[i] = part.GetComponent<MeshFilter>();
+                viewModel.partPivots[i] = part.transform;
+            }
             viewModel.muzzle = BuildKit.NewObject("Muzzle", root.transform, layer).transform;
             viewModel.muzzle.localPosition = new Vector3(0f, 0.04f, 0.6f);
             viewModel.ejector = BuildKit.NewObject("Ejector", root.transform, layer).transform;
@@ -606,10 +616,9 @@ namespace Ilhado.EditorTools
 
         public static Sprite ScopeSprite(string path)
         {
-            const int size = 512;
+            const int size = 1024;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             var pixels = new Color32[size * size];
-            var ink = new Color32(10, 10, 12, 255);
             float half = size * 0.5f;
             for (int y = 0; y < size; y++)
             {
@@ -618,15 +627,12 @@ namespace Ilhado.EditorTools
                     float dx = (x + 0.5f - half) / half;
                     float dy = (y + 0.5f - half) / half;
                     float radius = Mathf.Sqrt(dx * dx + dy * dy);
-                    float alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.9f, 0.965f, radius));
-                    alpha = Mathf.Max(alpha, Mathf.InverseLerp(0.72f, 0.93f, radius) * 0.35f);
-                    float ax = Mathf.Abs(dx);
-                    float ay = Mathf.Abs(dy);
-                    bool thinLine = (ax < 0.0045f && ay > 0.03f) || (ay < 0.0045f && ax > 0.03f);
-                    bool post = (ax < 0.016f && ay > 0.42f) || (ay < 0.016f && ax > 0.42f);
-                    bool dot = Mill(ax, ay) || Mill(ay, ax);
-                    if (thinLine || post || dot) alpha = Mathf.Max(alpha, 0.95f);
-                    pixels[y * size + x] = new Color32(ink.r, ink.g, ink.b, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+                    float wall = Mathf.InverseLerp(0.938f, 0.944f, radius);
+                    float shade = Mathf.InverseLerp(0.7f, 0.944f, radius);
+                    float alpha = Mathf.Max(wall, shade * shade * shade * 0.62f);
+                    float rim = Mathf.Clamp01(1f - Mathf.Abs(radius - 0.957f) / 0.012f) * (0.55f + 0.45f * dy / Mathf.Max(0.001f, radius));
+                    byte tone = (byte)Mathf.RoundToInt(38f * rim * wall);
+                    pixels[y * size + x] = new Color32(tone, tone, tone, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
                 }
             }
             texture.SetPixels32(pixels);
@@ -641,13 +647,6 @@ namespace Ilhado.EditorTools
                 importer.SaveAndReimport();
             }
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        }
-
-        static bool Mill(float along, float across)
-        {
-            if (across > 0.012f || along < 0.08f || along > 0.4f) return false;
-            float step = along / 0.08f;
-            return Mathf.Abs(step - Mathf.Round(step)) < 0.09f;
         }
     }
 }

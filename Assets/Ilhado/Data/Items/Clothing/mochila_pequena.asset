@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 16, y: -32, z: 0}
   holdOffset: {x: -0, y: -0.161, z: 0.044}
   holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 6
   storageWidth: 5
   storageHeight: 4

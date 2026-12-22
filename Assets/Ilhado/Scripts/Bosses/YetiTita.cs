@@ -55,6 +55,8 @@ namespace Ilhado
         const int fxFrostBlast = 2;
         const int fxStep = 3;
         const float rollGrowth = 1.15f;
+        const float ankleHeight = 0.4f;
+        const float legRaise = 0.6f;
         const string moveBreath = "sopro";
         const string moveThrow = "bola";
         const string movePound = "soco";
@@ -143,6 +145,8 @@ namespace Ilhado
             ClearProps();
             base.OnNetworkDespawn();
         }
+
+        protected override RavagePose ravagePose => new RavagePose((byte)YetiAction.PoundWindup, (byte)YetiAction.Pound, fxSnowBurst);
 
         protected override IEnumerator ServerBrain()
         {
@@ -503,11 +507,13 @@ namespace Ilhado
             float speed = TundraBossKit.Planar(velocity).magnitude;
             float moving = current == YetiAction.Walk || current == YetiAction.Idle ? Mathf.Clamp01(speed / Mathf.Max(0.5f, moveSpeed * 0.6f)) : 0f;
             gait = Mathf.MoveTowards(gait, moving, dt * 3f);
-            int before = Mathf.FloorToInt(stride / Mathf.PI);
-            stride += speed / Mathf.Max(1f, strideLength) * Mathf.PI * dt;
-            int after = Mathf.FloorToInt(stride / Mathf.PI);
-            if (gait > 0.2f && before != after) Footstep((after & 1) == 0 ? footLeft : footRight);
+            int before = Mathf.FloorToInt(stride / Mathf.PI + 0.5f);
+            float turning = TurnPace(current == YetiAction.Walk || current == YetiAction.Idle, 2.5f, dt);
+            stride += (speed + turning) / Mathf.Max(1f, strideLength) * Mathf.PI * dt;
+            int after = Mathf.FloorToInt(stride / Mathf.PI + 0.5f);
+            if (Mathf.Max(gait, turnStep) > 0.2f && before != after) Footstep((after & 1) == 0 ? footRight : footLeft);
             if (stride > Mathf.PI * 64f) stride -= Mathf.PI * 64f;
+            StepFeet(stride, out float stepLeft, out float stepRight);
             float s = Mathf.Sin(stride) * gait;
             float c = Mathf.Abs(Mathf.Cos(stride)) * gait;
             float breathe = Mathf.Sin(clock * 1.4f);
@@ -524,9 +530,8 @@ namespace Ilhado
                 armRight = new Vector3(-s * 24f - 8f, 0f, 9f + c * 3f),
                 forearmLeft = new Vector3(-20f - Mathf.Max(0f, s) * 15f, 0f, 0f),
                 forearmRight = new Vector3(-20f - Mathf.Max(0f, -s) * 15f, 0f, 0f),
-                legLeft = new Vector3(-s * 26f, 0f, 0f),
-                legRight = new Vector3(s * 26f, 0f, 0f),
-                lift = c * 0.45f + breathe * 0.05f,
+                legLeft = new Vector3(-stepLeft * 30f * gait, 0f, 0f),
+                legRight = new Vector3(-stepRight * 30f * gait, 0f, 0f),
                 sharpness = 7f
             };
             switch (current)
@@ -587,11 +592,12 @@ namespace Ilhado
                     pose.lift = 0.6f;
                     break;
                 case YetiAction.Pound:
-                    pose.torso = new Vector3(28f, 0f, 0f);
-                    pose.head = new Vector3(10f, 0f, 0f);
+                    pose.hips = new Vector3(12f, 0f, 0f);
+                    pose.torso = new Vector3(33f, 0f, 0f);
+                    pose.head = new Vector3(-6f, 0f, 0f);
                     pose.jaw = new Vector3(30f, 0f, 0f);
-                    pose.armLeft = new Vector3(-72f, 0f, -6f);
-                    pose.armRight = new Vector3(-72f, 0f, 6f);
+                    pose.armLeft = new Vector3(-61f, 0f, -6f);
+                    pose.armRight = new Vector3(-61f, 0f, 6f);
                     pose.forearmLeft = pose.forearmRight = new Vector3(-4f, 0f, 0f);
                     pose.legLeft = pose.legRight = new Vector3(-12f, 0f, 0f);
                     pose.lift = -1.1f;
@@ -658,11 +664,17 @@ namespace Ilhado
             TundraBossKit.Pose(armRight, pose.armRight, blend);
             TundraBossKit.Pose(forearmLeft, pose.forearmLeft, blend);
             TundraBossKit.Pose(forearmRight, pose.forearmRight, blend);
-            TundraBossKit.Pose(legLeft, pose.legLeft, blend);
-            TundraBossKit.Pose(legRight, pose.legRight, blend);
+            float legBlend = Mathf.Lerp(blend, 1f, gait);
+            TundraBossKit.Pose(legLeft, pose.legLeft, legBlend);
+            TundraBossKit.Pose(legRight, pose.legRight, legBlend);
             if (visual == null) return;
-            visual.localPosition = Vector3.Lerp(visual.localPosition, new Vector3(0f, pose.lift, 0f), blend);
             visual.localRotation = Quaternion.Slerp(visual.localRotation, Quaternion.identity, blend);
+            if (!isAlive)
+            {
+                visual.localPosition = Vector3.Lerp(visual.localPosition, new Vector3(0f, pose.lift, 0f), blend);
+                return;
+            }
+            PlantFeet(legLeft, legRight, footLeft, footRight, ankleHeight, footPush * Mathf.Max(gait, turnStep) * legRaise);
         }
 
         Vector3 LookAngles()

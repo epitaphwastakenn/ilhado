@@ -27,6 +27,7 @@ namespace Ilhado
         sealed class Lamp
         {
             public Light light;
+            public LampShade shade;
             public int id = int.MinValue;
             public Vector3 position;
             public float strength;
@@ -90,7 +91,8 @@ namespace Ilhado
             lamps = new Lamp[lights.Length];
             for (int i = 0; i < lights.Length; i++)
             {
-                lamps[i] = new Lamp { light = lights[i] };
+                lamps[i] = new Lamp { light = lights[i], shade = LampShade.Of(lights[i]) };
+                lamps[i].shade.wild = true;
                 lights[i].enabled = false;
             }
             shown.Clear();
@@ -124,7 +126,8 @@ namespace Ilhado
             wind = FireWind.At(now);
             eye = EyePosition();
             float frame = Time.smoothDeltaTime;
-            ease = Mathf.Max(leanest, Mathf.MoveTowards(ease, frame > 0.022f ? 0.45f : frame < 0.0165f ? 1f : ease, dt * 0.35f));
+            float fullest = GraphicsOptions.effectScale;
+            ease = Mathf.Clamp(Mathf.MoveTowards(ease, frame > 0.022f ? 0.45f : frame < 0.0165f ? 1f : ease, dt * 0.35f), leanest * fullest, fullest);
             glows.Clear();
             UpdateGround(now);
             EmitGrounds(now, dt);
@@ -433,8 +436,7 @@ namespace Ilhado
                 float flicker = 0.74f + 0.3f * Mathf.PerlinNoise(time * 5.3f, i * 7.7f) + 0.2f * Mathf.PerlinNoise(time * 13.7f, i * 3.1f + 40f);
                 Vector3 sway = new Vector3(Mathf.PerlinNoise(time * 3.1f, i * 5.3f) - 0.5f, Mathf.PerlinNoise(time * 2.7f, i * 9.1f + 11f) - 0.5f, Mathf.PerlinNoise(time * 3.7f, i * 2.3f + 23f) - 0.5f) * 0.7f;
                 lamp.light.transform.position = lamp.position + sway;
-                lamp.light.intensity = lamp.strength * flicker;
-                lamp.light.range = lamp.range;
+                lamp.shade.Shine(lamp.strength * flicker, lamp.range);
                 FxLights.Submit(lamp.position + sway, lamp.range * 1.5f, lightColor, lamp.strength * flicker * 2f);
             }
         }

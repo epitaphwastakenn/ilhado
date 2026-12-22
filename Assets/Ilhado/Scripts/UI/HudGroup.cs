@@ -10,6 +10,10 @@ namespace Ilhado
         public float inviteRange = 14f;
         public float nearRange = 35f;
         public float hintSeconds = 9f;
+        const float inviteWidth = 560f;
+        const float inviteHeight = 96f;
+        const float compactHeight = 40f;
+
         public float hintRepeatSeconds = 240f;
         public float invitedSeconds = 6f;
         public float scanInterval = 0.12f;
@@ -18,10 +22,9 @@ namespace Ilhado
         RectTransform invitePanel;
         UiCoreTween inviteTween;
         TextMeshProUGUI inviteTitle;
-        TextMeshProUGUI inviteKeys;
+        UiHints inviteKeys;
         Image inviteTimer;
-        RectTransform aimPanel;
-        TextMeshProUGUI aimLabel;
+        UiPrompt aim;
         RectTransform hintPanel;
         UiCoreTween hintTween;
         TextMeshProUGUI hintLabel;
@@ -32,15 +35,19 @@ namespace Ilhado
         string shownGroupName;
         int shownAim;
         int aimBindings = -1;
+        int inviteBindings = -1;
         string aimName;
         float nextScan;
-        float hintUntil;
+        float hintLeft;
         float joinedAt = -1f;
         bool aimShown;
+        HudSlot inviteSlot;
+        HudSlot hintSlot;
+        bool compact;
 
         public PlayerAgent inviteTarget => aimed;
         public string shownInvite => shownGroup != 0 ? inviteTitle.text : string.Empty;
-        public string shownHint => hintUntil > 0f ? hintLabel.text : string.Empty;
+        public string shownHint => hintLeft > 0f ? hintLabel.text : string.Empty;
 
         public void Build(Hud owner)
         {
@@ -48,13 +55,11 @@ namespace Ilhado
             var top = new Vector2(0.5f, 1f);
             Image invite = UiKit.Panel(transform, "Invite", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.94f), false);
             invitePanel = invite.rectTransform;
-            UiKit.Place(invitePanel, top, top, new Vector2(0f, -244f), new Vector2(560f, 92f));
+            UiKit.Place(invitePanel, top, top, Vector2.zero, new Vector2(inviteWidth, inviteHeight));
             UiKit.Outline(invitePanel, new Color(UiTheme.good.r, UiTheme.good.g, UiTheme.good.b, 0.65f), 2f);
             inviteTitle = UiCoreStyle.Line(UiKit.Label(invitePanel, "Title", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center));
             inviteTitle.fontStyle = FontStyles.Bold;
-            UiKit.Stretch(inviteTitle.rectTransform, 16f, 16f, 10f, 48f);
-            inviteKeys = UiCoreStyle.Line(UiKit.Label(invitePanel, "Keys", string.Empty, UiTheme.bodySize - 1f, UiTheme.text, TextAlignmentOptions.Center));
-            UiKit.Stretch(inviteKeys.rectTransform, 16f, 16f, 46f, 12f);
+            inviteKeys = UiHints.Create(invitePanel);
             inviteTimer = UiKit.Panel(invitePanel, "Timer", UiTheme.good, false);
             RectTransform timerRect = inviteTimer.rectTransform;
             timerRect.anchorMin = Vector2.zero;
@@ -64,22 +69,20 @@ namespace Ilhado
             timerRect.sizeDelta = new Vector2(0f, 4f);
             inviteTween = UiCoreTween.Attach(invitePanel, 0.18f);
             inviteTween.Hide();
+            inviteSlot = hud.stack.AddAlert(invitePanel, 4, inviteTween);
             var middle = new Vector2(0.5f, 0.5f);
-            Image aim = UiKit.Panel(transform, "AimInvite", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.88f), false);
-            aimPanel = aim.rectTransform;
-            UiKit.Place(aimPanel, middle, new Vector2(0.5f, 1f), new Vector2(0f, -108f), new Vector2(360f, 38f));
-            UiKit.Outline(aimPanel, UiTheme.border, 1f);
-            aimLabel = UiCoreStyle.Line(UiKit.Label(aimPanel, "Text", string.Empty, UiTheme.bodySize - 1f, UiTheme.text, TextAlignmentOptions.Center));
-            UiKit.Stretch(aimLabel.rectTransform, 14f, 14f, 0f, 0f);
-            aimPanel.gameObject.SetActive(false);
+            aim = UiPrompt.Create(transform, "AimInvite");
+            UiKit.Place(aim.rect, middle, new Vector2(0.5f, 1f), new Vector2(0f, -112f), aim.rect.sizeDelta);
+            aim.rect.gameObject.SetActive(false);
             Image hint = UiKit.Panel(transform, "Hint", new Color(UiTheme.panel.r, UiTheme.panel.g, UiTheme.panel.b, 0.88f), false);
             hintPanel = hint.rectTransform;
-            UiKit.Place(hintPanel, top, top, new Vector2(0f, -198f), new Vector2(620f, 38f));
+            UiKit.Place(hintPanel, top, top, Vector2.zero, new Vector2(620f, 38f));
             UiKit.Outline(hintPanel, UiTheme.border, 1f);
-            hintLabel = UiCoreStyle.Line(UiKit.Label(hintPanel, "Text", string.Empty, UiTheme.smallSize + 1f, UiTheme.text, TextAlignmentOptions.Center));
+            hintLabel = UiCoreStyle.Line(UiKit.Label(hintPanel, "Text", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center));
             UiKit.Stretch(hintLabel.rectTransform, 14f, 14f, 0f, 0f);
             hintTween = UiCoreTween.Attach(hintPanel, 0.18f);
             hintTween.Hide();
+            hintSlot = hud.stack.AddAlert(hintPanel, 1, hintTween);
             GameEvents.playerAdded += OnPlayerAdded;
             GameEvents.playerRemoved += OnPlayerRemoved;
             GameEvents.sessionEnded += ResetSession;
@@ -101,6 +104,8 @@ namespace Ilhado
             HideHint();
             shownGroup = 0;
             inviteTween.Hide();
+            inviteSlot.Show(false, 0f);
+            hud.stack.Claim(inviteSlot, false);
         }
 
         void OnPlayerAdded(PlayerAgent player)
@@ -136,7 +141,7 @@ namespace Ilhado
                 aimed = gameplay && !GroupManager.isCoop ? FindAimed(local, groups) : null;
                 if (gameplay) ScanHints(local, groups);
             }
-            if (hintUntil > 0f && (Time.unscaledTime >= hintUntil || UiFocus.isActive)) HideHint();
+            UpdateHint();
             UpdateAim();
         }
 
@@ -149,15 +154,21 @@ namespace Ilhado
                 if (pending[i] != local.groupId.Value) current = pending[i];
             }
             if (hud.root.group != null && hud.root.group.isOpen) current = 0;
-            if (current != shownGroup)
+            bool small = hud.root.anyScreenOpen;
+            hud.stack.Claim(inviteSlot, current != 0 && !small);
+            inviteSlot.Show(current != 0 && !small, inviteHeight);
+            if (current != shownGroup || small != compact || current != 0 && inviteBindings != GameInput.bindingsVersion)
             {
+                inviteBindings = GameInput.bindingsVersion;
+                bool changed = current != shownGroup;
                 shownGroup = current;
+                compact = small;
                 if (current == 0) inviteTween.Out(new Vector2(0f, 20f), true);
                 else
                 {
                     shownGroupName = null;
-                    inviteKeys.text = KeyText(GroupKeys.acceptLabel, UiTheme.good) + " Aceitar        " + KeyText(GroupKeys.declineLabel, UiTheme.bad) + " Recusar";
-                    inviteTween.In(new Vector2(0f, 24f));
+                    inviteKeys.Set(GroupKeys.acceptLabel, "Aceitar", GroupKeys.declineLabel, "Recusar");
+                    if (changed) inviteTween.In(new Vector2(0f, 24f));
                 }
             }
             if (current == 0) return;
@@ -166,7 +177,9 @@ namespace Ilhado
             {
                 shownGroupName = groupName;
                 inviteTitle.text = UiCoreStyle.Escape(groups.PendingInviter(current)) + " te convidou para " + UiKit.Colored(UiCoreStyle.Escape(groupName), UiTheme.good);
+                ShapeInvite();
             }
+            if (compact) inviteTween.SetHome(new Vector2(hud.noticeCenter, -hud.noticeTop));
             float left = groups.PendingSecondsLeft(current);
             inviteTimer.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(left / Mathf.Max(1f, groups.inviteLifetime)), 0f);
             if (UiFocus.typing || UiCoreStyle.IsEditingText()) return;
@@ -180,6 +193,26 @@ namespace Ilhado
                 groups.DeclineInvite(current);
                 Sfx.Play(SfxId.UiMove, 0.5f);
             }
+        }
+
+        void ShapeInvite()
+        {
+            RectTransform titleRect = inviteTitle.rectTransform;
+            RectTransform keysRect = inviteKeys.rectTransform;
+            if (!compact)
+            {
+                invitePanel.sizeDelta = new Vector2(inviteWidth, inviteHeight);
+                UiKit.Stretch(titleRect, 16f, 16f, 12f, inviteHeight - 42f);
+                UiCoreStyle.Bottom(keysRect, 28f).anchoredPosition = new Vector2(0f, 18f);
+                return;
+            }
+            float words = UiCoreStyle.Measure(inviteTitle, inviteTitle.text).x + 4f;
+            float keys = inviteKeys.width;
+            invitePanel.sizeDelta = new Vector2(words + keys + 52f, compactHeight);
+            var left = new Vector2(0f, 0.5f);
+            var right = new Vector2(1f, 0.5f);
+            UiKit.Place(titleRect, left, left, new Vector2(16f, 1f), new Vector2(words, compactHeight));
+            UiKit.Place(keysRect, right, right, new Vector2(-16f, 1f), new Vector2(keys, 28f));
         }
 
         PlayerAgent FindAimed(PlayerAgent local, GroupManager groups)
@@ -234,9 +267,8 @@ namespace Ilhado
                 shownAim = state;
                 aimName = name;
                 aimBindings = GameInput.bindingsVersion;
-                string text = state == 2 ? "Convite enviado para " + UiCoreStyle.Escape(name) : KeyText(GameInput.KeyLabel(GameButton.Group), UiTheme.accent) + " Convidar " + UiCoreStyle.Escape(name) + " para o grupo";
-                aimLabel.text = text;
-                aimPanel.sizeDelta = new Vector2(Mathf.Clamp(aimLabel.GetPreferredValues(text).x + 32f, 160f, 720f), 38f);
+                if (state == 2) aim.Set(string.Empty, "Convite enviado para " + UiCoreStyle.Escape(name));
+                else aim.Set(GameInput.KeyLabel(GameButton.Group), "Convidar " + UiCoreStyle.Escape(name) + " para o grupo");
             }
             ShowAim(true);
         }
@@ -245,12 +277,12 @@ namespace Ilhado
         {
             if (show == aimShown) return;
             aimShown = show;
-            aimPanel.gameObject.SetActive(show);
+            aim.rect.gameObject.SetActive(show);
         }
 
         void ScanHints(PlayerAgent local, GroupManager groups)
         {
-            if (GroupManager.isCoop || shownGroup != 0 || hintUntil > 0f || Time.unscaledTime - joinedAt < 4f) return;
+            if (GroupManager.isCoop || shownGroup != 0 || hintLeft > 0f || Time.unscaledTime - joinedAt < 4f) return;
             for (int i = 0; i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
@@ -260,7 +292,8 @@ namespace Ilhado
                 if (seen && (!near || Time.unscaledTime - at < hintRepeatSeconds)) continue;
                 hintedAt[player.OwnerClientId] = Time.unscaledTime;
                 string key = KeyText(GameInput.KeyLabel(GameButton.Group), UiTheme.accent);
-                ShowHint(near ? UiCoreStyle.Escape(player.displayName) + " está perto. Olhe para ele e aperte " + key + " para convidar para o grupo" : UiCoreStyle.Escape(player.displayName) + " está no servidor. " + key + " abre o grupo: convide para jogarem juntos");
+                string name = "<b>" + UiCoreStyle.Escape(player.displayName) + "</b>";
+                ShowHint(near ? name + " está perto: olhe e aperte " + key + " para convidar" : name + " está no servidor: " + key + " abre o grupo");
                 return;
             }
         }
@@ -268,14 +301,36 @@ namespace Ilhado
         void ShowHint(string text)
         {
             hintLabel.text = text;
-            hintPanel.sizeDelta = new Vector2(Mathf.Clamp(hintLabel.GetPreferredValues(text).x + 32f, 240f, 980f), 38f);
-            hintUntil = Time.unscaledTime + hintSeconds;
-            hintTween.In(new Vector2(0f, 14f));
+            hintPanel.sizeDelta = new Vector2(Mathf.Clamp(UiCoreStyle.Measure(hintLabel, text).x + 32f, 240f, 980f), 38f);
+            hintLeft = hintSeconds;
+        }
+
+        void UpdateHint()
+        {
+            if (hintLeft <= 0f) return;
+            if (UiFocus.isActive)
+            {
+                HideHint();
+                return;
+            }
+            bool turn = hud.stack.Claim(hintSlot, true);
+            if (turn != hintSlot.shown)
+            {
+                hintSlot.Show(turn, 38f);
+                if (turn) hintTween.In(new Vector2(0f, 14f));
+                else hintTween.Out(Vector2.zero, true);
+            }
+            if (!turn) return;
+            hintLeft -= Time.unscaledDeltaTime;
+            if (hintLeft <= 0f) HideHint();
         }
 
         void HideHint()
         {
-            hintUntil = 0f;
+            hintLeft = 0f;
+            hud.stack.Claim(hintSlot, false);
+            if (!hintSlot.shown) return;
+            hintSlot.Show(false, 0f);
             hintTween.Out(new Vector2(0f, 14f), true);
         }
 

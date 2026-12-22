@@ -57,6 +57,55 @@ namespace Ilhado
             SnapToSurface();
         }
 
+        protected override IEnumerator MarchStep(Vector3 waypoint, float pace)
+        {
+            Vector3 offset = waypoint - transform.position;
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            if (distance < 0.5f)
+            {
+                yield return Wait(0.2f);
+                yield break;
+            }
+            Vector3 landing = transform.position + offset / distance * Mathf.Min(hopDistance * pace * 1.15f, distance);
+            SetAnimState(animHop);
+            float timer = 0f;
+            while (timer < 0.35f && isAlive)
+            {
+                FaceDirection(offset, Time.deltaTime, 2.5f);
+                timer += Time.deltaTime;
+                yield return null;
+            }
+            yield return Leap(landing, 0.75f, 3f);
+            if (!isAlive) yield break;
+            SetAnimState(animLand);
+            Vector3 ground = Ground(transform.position);
+            PlaySharedFx(BossSharedFx.Dust, ground, 2.4f);
+            ShakePlayers(ground, 40f, 0.18f);
+            PlaySound(SfxId.BossSlam, ground, 0.4f, 1.35f);
+            yield return Wait(0.22f);
+        }
+
+        protected override IEnumerator Ravage(Vector3 point)
+        {
+            Vector3 landing = LandingSpot(point);
+            float flight = 1.1f;
+            float windup = Mathf.Max(1.2f, CircleEscape(slamRadius) - flight);
+            TelegraphCircle(landing, slamRadius, windup + flight);
+            TelegraphShadow(landing, slamRadius * 0.72f, windup + flight);
+            SetAnimState(animCrouch);
+            PlaySound(SfxId.EnemyGrowl, center, 0.9f, 0.4f);
+            yield return Wait(windup);
+            if (!isAlive) yield break;
+            SetAnimState(animAirborne);
+            PlaySound(SfxId.Jump, transform.position, 1f, 0.45f);
+            yield return LeapTo(landing, flight, leapHeight);
+            if (!isAlive) yield break;
+            SetAnimState(animLand);
+            Slam(landing);
+            yield return Wait(1.2f);
+        }
+
         protected override IEnumerator ServerBrain()
         {
             if (splitPending)

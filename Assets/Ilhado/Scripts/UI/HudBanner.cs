@@ -6,7 +6,6 @@ namespace Ilhado
     public class HudBanner : MonoBehaviour, IHudElement
     {
         public float duration = 3.6f;
-        public float top = 230f;
 
         static readonly Color dayColor = new Color(1f, 0.85f, 0.45f, 1f);
         static readonly Color bossColor = new Color(1f, 0.38f, 0.32f, 1f);
@@ -16,6 +15,7 @@ namespace Ilhado
         CanvasGroup group;
         TextMeshProUGUI title;
         TextMeshProUGUI subtitle;
+        HudSlot slot;
         float timer;
         bool pendingWelcome;
 
@@ -23,15 +23,16 @@ namespace Ilhado
         {
             hud = owner;
             root = UiKit.CreateRect("Root", transform);
-            UiKit.Place(root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -top), new Vector2(1200f, 100f));
+            UiKit.Place(root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1080f, 96f));
+            slot = hud.stack.AddAlert(root, 2);
             group = root.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             title = UiCoreStyle.Line(UiCoreStyle.Text(root, "Title", string.Empty, UiTheme.titleSize, UiTheme.text, TextAlignmentOptions.Center));
             title.fontStyle = FontStyles.Bold;
             title.characterSpacing = 4f;
-            UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 60f));
-            subtitle = UiCoreStyle.Line(UiCoreStyle.Text(root, "Subtitle", string.Empty, UiTheme.bodySize + 1f, UiTheme.text, TextAlignmentOptions.Center));
-            UiKit.Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(1200f, 32f));
+            UiKit.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1080f, 60f));
+            subtitle = UiCoreStyle.Line(UiCoreStyle.Text(root, "Subtitle", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Center));
+            UiKit.Place(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(1080f, 32f));
             root.gameObject.SetActive(false);
             GameEvents.bossAnnounced += OnBossAnnounced;
             GameEvents.bossDefeated += OnBossDefeated;
@@ -52,7 +53,6 @@ namespace Ilhado
             subtitle.text = detail;
             subtitle.color = Color.Lerp(color, Color.white, 0.55f);
             timer = duration;
-            if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
         }
 
         void OnLocalPlayerReady(PlayerAgent player)
@@ -86,11 +86,17 @@ namespace Ilhado
         void Update()
         {
             if (pendingWelcome && hud != null && hud.isVisible) ShowWelcome();
-            if (timer <= 0f) return;
+            if (timer <= 0f || hud == null) return;
+            bool turn = hud.stack.Claim(slot, hud.canSpeak);
+            slot.Show(turn, 96f);
+            if (root.gameObject.activeSelf != turn) root.gameObject.SetActive(turn);
+            if (hud.isVisible && !turn) return;
             timer -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (timer <= 0f || hud == null || !hud.isVisible)
+            if (timer <= 0f || !hud.isVisible)
             {
                 timer = 0f;
+                slot.Show(false, 0f);
+                hud.stack.Claim(slot, false);
                 root.gameObject.SetActive(false);
                 return;
             }

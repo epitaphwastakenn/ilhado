@@ -17,6 +17,8 @@ namespace Ilhado
     public class ScreenTabs : MonoBehaviour
     {
         public const float height = 62f;
+        const float side = 22f;
+        const float capHeight = 26f;
 
         public static readonly Color backdrop = new Color(0.03f, 0.036f, 0.045f, 0.975f);
 
@@ -24,25 +26,17 @@ namespace Ilhado
         static readonly GameButton[] keys = { GameButton.Inventory, GameButton.Inventory, GameButton.Group, GameButton.Map };
 
         readonly InventoryUi.TabButton[] tabs = new InventoryUi.TabButton[4];
+        readonly Image[] caps = new Image[4];
+        readonly TextMeshProUGUI[] capLabels = new TextMeshProUGUI[4];
         UiRoot root;
-        TextMeshProUGUI coins;
-        TextMeshProUGUI closeNote;
-        ushort coinItem;
+        UiCoins coins;
+        int shownBindings = -1;
 
         public static ScreenTabs Create(RectTransform host, UiRoot owner, ScreenTab selected)
         {
             Image bar = UiKit.Panel(host, "Abas", new Color(0.055f, 0.065f, 0.08f, 0.98f));
-            RectTransform rect = bar.rectTransform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(0f, height);
-            Image line = UiKit.Panel(rect, "Linha", UiTheme.border, false);
-            line.rectTransform.anchorMin = Vector2.zero;
-            line.rectTransform.anchorMax = new Vector2(1f, 0f);
-            line.rectTransform.pivot = new Vector2(0.5f, 0f);
-            line.rectTransform.sizeDelta = new Vector2(0f, 1f);
+            RectTransform rect = UiCoreStyle.Top(bar.rectTransform, height);
+            UiCoreStyle.Bottom(UiKit.Panel(rect, "Linha", UiTheme.border, false).rectTransform, 1f);
             var view = bar.gameObject.AddComponent<ScreenTabs>();
             view.root = owner;
             view.Build(rect);
@@ -52,22 +46,49 @@ namespace Ilhado
 
         void Build(RectTransform rect)
         {
-            float x = 24f;
             for (int i = 0; i < tabs.Length; i++)
             {
                 ScreenTab target = (ScreenTab)i;
-                tabs[i] = InventoryUi.Tab(rect, names[i], () => root.ShowTab(target), UiTheme.bodySize + 3f);
-                float width = 190f;
-                UiKit.Place(tabs[i].rect, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(x, 0f), new Vector2(width, height));
-                x += width + 6f;
+                tabs[i] = InventoryUi.Tab(rect, names[i], () => root.ShowTab(target), UiTheme.bodySize);
+                tabs[i].label.alignment = TextAlignmentOptions.Left;
+                UiKit.Stretch(tabs[i].label.rectTransform, side, 0f, 0f, 0f);
+                if (i == (int)ScreenTab.Crafting) continue;
+                caps[i] = UiCoreStyle.KeyCap(tabs[i].rect, out capLabels[i]);
+                capLabels[i].color = UiTheme.textDim;
             }
-            coins = UiKit.Label(rect, "Moedas", "", UiTheme.bodySize, InventoryUi.coinColor, TextAlignmentOptions.Right);
-            coins.fontStyle = FontStyles.Bold;
-            coins.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(coins.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-224f, 0f), new Vector2(300f, 34f));
-            closeNote = UiKit.Label(rect, "Fechar", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
-            closeNote.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(closeNote.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-26f, 0f), new Vector2(180f, 30f));
+            Button close = UiCoreStyle.IconButton(rect, "Fechar", UiIcon.Close, Close, 20f);
+            UiCoreStyle.Paint(close, Color.clear, UiTheme.rowHover);
+            var right = new Vector2(1f, 0.5f);
+            UiKit.Place((RectTransform)close.transform, right, right, new Vector2(-14f, 0f), new Vector2(UiTheme.buttonHeight, UiTheme.buttonHeight));
+            coins = UiCoins.Create(rect);
+            UiKit.Place(coins.rect, right, right, new Vector2(-78f, 0f), coins.rect.sizeDelta);
+        }
+
+        void Close()
+        {
+            var screen = GetComponentInParent<UiScreen>();
+            if (screen != null) screen.Close();
+        }
+
+        void Arrange()
+        {
+            shownBindings = GameInput.bindingsVersion;
+            float x = 16f;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                float width = side * 2f + UiCoreStyle.Measure(tabs[i].label, names[i]).x;
+                if (caps[i] != null)
+                {
+                    string key = GameInput.KeyLabel(keys[i]);
+                    capLabels[i].text = key;
+                    float capWidth = Mathf.Max(capHeight, UiCoreStyle.Measure(capLabels[i], key).x + 14f);
+                    var left = new Vector2(0f, 0.5f);
+                    UiKit.Place(caps[i].rectTransform, left, left, new Vector2(width - side + 10f, 0f), new Vector2(capWidth, capHeight));
+                    width += capWidth + 10f;
+                }
+                UiKit.Place(tabs[i].rect, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(width, height));
+                x += width + UiTheme.gapTiny;
+            }
         }
 
         public void Select(ScreenTab selected)
@@ -77,20 +98,10 @@ namespace Ilhado
 
         public void Refresh()
         {
-            string dim = InventoryUi.Hex(UiTheme.textDim);
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                bool keyed = i != (int)ScreenTab.Crafting;
-                InventoryUi.SetText(tabs[i].label, keyed ? names[i] + "  <size=15><color=" + dim + ">" + GameInput.KeyLabel(keys[i]) + "</color></size>" : names[i]);
-            }
-            InventoryUi.SetText(closeNote, "<b>Esc</b> fecha");
+            if (shownBindings != GameInput.bindingsVersion) Arrange();
             RefreshCoins();
         }
 
-        public void RefreshCoins()
-        {
-            if (coinItem == 0 && Game.items != null) coinItem = Game.items.IndexOf("coin");
-            InventoryUi.SetText(coins, "● " + InventoryUi.Coins(InventoryBridge.Count(InventoryBridge.LocalInventory(), coinItem)));
-        }
+        public void RefreshCoins() => coins.Refresh();
     }
 }

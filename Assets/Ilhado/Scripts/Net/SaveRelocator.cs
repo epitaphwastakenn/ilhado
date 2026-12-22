@@ -348,7 +348,7 @@ namespace Ilhado
             if (pois == null) return false;
             foreach (PoiInfo place in pois.pois)
             {
-                bool hostile = place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena;
+                bool hostile = place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena || place.kind == PoiKind.DeadZone;
                 if (hostile && Flat(place.position, position) < place.radius + margin) return true;
             }
             return false;

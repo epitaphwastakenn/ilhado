@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: OrbitalPiloto
+  m_Shader: {fileID: 4800000, guid: a91eebb45cc2405ca4b0aef856588ba3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3039
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Cloud: 420
+    - _CloudCut: 0.2
+    - _Cover: 0.35
+    - _Flare: 1.6
+    - _Floor: 0
+    - _FogShare: 0.06
+    - _InnerReach: 0.62
+    - _Power: 1
+    m_Colors:
+    - _Band: {r: 0.7, g: 42, b: 1.6, a: 0.72}
+    - _Cage: {r: 1, g: 30, b: 0, a: 0}
+    - _CageColor: {r: 3, g: 4, b: 6.4, a: 1}
+    - _CoreColor: {r: 5, g: 5.6, b: 6.6, a: 1}
+    - _Foot: {r: 0, g: 0, b: 0, a: 1600}
+    - _HaloColor: {r: 0.035, g: 0.1, b: 0.4, a: 1}
+    - _InnerColor: {r: 0.08, g: 0.2, b: 0.55, a: 1}
+    - _Mix: {r: 0, g: 2.2, b: 3.8, a: 0.35}
+    - _Radii: {r: 0.12, g: 0.6, b: 3, a: 12}
+    - _Reach: {r: 0.007, g: 6, b: 0.6, a: 0}
+    - _ShellColor: {r: 0.28, g: 0.55, b: 1.55, a: 1}
+    - _Span: {r: 0, g: 5000, b: 0, a: 6}
+    - _Streak: {r: 0, g: 0, b: 0, a: 0}
+    - _Up: {r: 0, g: 1, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

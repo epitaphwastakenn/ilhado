@@ -20,6 +20,7 @@ namespace Ilhado
         public NetworkVariable<bool> opened = new NetworkVariable<bool>();
         public NetworkVariable<bool> emptied = new NetworkVariable<bool>();
 
+        LampShade shade;
         Quaternion lidClosed = Quaternion.identity;
         Vector3 beamScale = Vector3.one;
         bool cached;
@@ -177,7 +178,11 @@ namespace Ilhado
                 beam.localRotation = Quaternion.Euler(0f, clock * beamSpin, 0f);
             }
             if (sparkle != null) sparkle.localRotation = Quaternion.Euler(0f, -clock * beamSpin * 2f, 0f);
-            if (glow != null) glow.intensity = glowIntensity * (full ? pulse : 0.3f);
+            if (glow != null)
+            {
+                if (shade == null) shade = LampShade.Of(glow, transform);
+                shade.Shine(glowIntensity * (full ? pulse : 0.3f), shade.range);
+            }
         }
 
         void ApplyLid()

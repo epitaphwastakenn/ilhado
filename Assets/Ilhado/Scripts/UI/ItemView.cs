@@ -16,6 +16,8 @@ namespace Ilhado
         TextMeshProUGUI amountLabel;
         TextMeshProUGUI ammoLabel;
         TextMeshProUGUI keyLabel;
+        Image levelBadge;
+        TextMeshProUGUI levelLabel;
         CanvasGroup group;
         Vector2 drawnSize;
         bool drawnRotated;
@@ -71,6 +73,13 @@ namespace Ilhado
             ammoLabel.fontStyle = FontStyles.Bold;
             keyLabel = Corner("Atalho", UiTheme.tinySize, UiTheme.accent, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f));
             keyLabel.fontStyle = FontStyles.Bold;
+            levelBadge = UiKit.Panel(rectTransform, "Nivel", new Color(0.04f, 0.045f, 0.055f, 0.94f), false);
+            UiKit.Place(levelBadge.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-2f, -2f), new Vector2(31f, 17f));
+            levelLabel = UiKit.Label(levelBadge.rectTransform, "Texto", "", UiTheme.tinySize, UiTheme.accent, TextAlignmentOptions.Center);
+            levelLabel.fontStyle = FontStyles.Bold;
+            levelLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            UiKit.Stretch(levelLabel.rectTransform);
+            levelBadge.gameObject.SetActive(false);
             frame = InventoryUi.Frame(rectTransform, Color.white, 2f);
             frame.enabled = false;
         }
@@ -91,12 +100,14 @@ namespace Ilhado
 
         public void Bind(InventoryRef where, ItemStack value, bool isRotated, Vector2 size)
         {
+            bool leveled = hasDrawn && where.Equals(location) && stack.item == value.item && value.data > stack.data && ItemLevels.Level(value) > 1;
             location = where;
             bool changed = !hasDrawn || !stack.Equals(value) || isRotated != drawnRotated || size != drawnSize;
             stack = value;
             rotated = isRotated;
             if (rectTransform.sizeDelta != size) rectTransform.sizeDelta = size;
             if (changed) Redraw(size);
+            if (leveled) LevelPulse.Play(this);
         }
 
         public void Clear()
@@ -179,6 +190,10 @@ namespace Ilhado
                 ammoLabel.color = stack.data == 0 ? UiTheme.bad : UiTheme.accent;
                 ammoLabel.SetText("{0}/{1}", stack.data, magazine);
             }
+            int level = ItemLevels.Level(definition, stack);
+            bool showLevel = level > 1;
+            if (levelBadge.gameObject.activeSelf != showLevel) levelBadge.gameObject.SetActive(showLevel);
+            if (showLevel) levelLabel.SetText("Nv {0}", level);
         }
 
         public void SetHotkey(int key)

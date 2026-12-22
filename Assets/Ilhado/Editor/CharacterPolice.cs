@@ -66,11 +66,11 @@ namespace Ilhado.EditorTools
 
         static void SleevePatch(Sculpt sculpt, float side)
         {
-            RingSpec ring = CharacterBody.armRings[2].Mirrored(side);
+            RingSpec ring = CharacterBody.armRings[3].Mirrored(side);
             Vector3 outward = new Vector3(side, 0f, 0f);
             Vector3 center = ring.center + outward * (ring.side + 0.012f);
             Quaternion rotation = Quaternion.LookRotation(outward, Vector3.up);
-            Influence arm = CharacterBody.ArmInfluence(side, 2);
+            Influence arm = CharacterBody.ArmInfluence(side, 3);
             Shapes.Blob(sculpt, center, new Vector3(0.027f, 0.032f, 0.007f), rotation, 2.8f, 2.6f, 4, 12, arm, CharacterLook.gold);
             Shapes.Blob(sculpt, center + outward * 0.003f, new Vector3(0.019f, 0.023f, 0.007f), rotation, 2.8f, 2.6f, 4, 12, arm, CharacterLook.tie);
         }

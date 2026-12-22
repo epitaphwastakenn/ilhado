@@ -47,8 +47,31 @@ namespace Ilhado.EditorTools
                 case "bandana": return Bandana();
                 case "mascara_gas": return GasMask();
                 case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
+                case Vehicle.canItem:
+                case Vehicle.kitItem: return VehicleItems.Model(id);
+                case "maca":
+                case "banana":
+                case "coco":
+                case "cenoura":
+                case "milho":
+                case "milho_assado":
+                case "peixe_assado":
+                case "cogumelo":
+                case "cogumelo_assado":
+                case "pao":
+                case "chocolate":
+                case "ensopado":
+                case "suco": return Modeled("JOGADOR/" + id);
+                case "canhao_orbital": return WeaponModels.OrbitalUplink().Shift(new Vector3(0f, 0.126f, 0f));
                 default: return Parcel();
             }
+        }
+
+        static MeshKit Modeled(string path)
+        {
+            var kit = new MeshKit();
+            BlenderModel.Load(path).AddTo(kit);
+            return kit;
         }
 
         public static MeshKit Coin()

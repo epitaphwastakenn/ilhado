@@ -79,6 +79,12 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 54ce777796deb4f4da4c8b51457eaf55, type: 2}
     amount: 5
     price: 8
+  - item: {fileID: 11400000, guid: 1ffbae594c4957d458462f541390ef85, type: 2}
+    amount: 1
+    price: 12
+  - item: {fileID: 11400000, guid: 979ced290f0107f4dbad45e5bc93f0ed, type: 2}
+    amount: 1
+    price: 10
   - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
     amount: 10
     price: 20
@@ -106,6 +112,12 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: a0d1c0c1ffe946644822d8a8db515de7, type: 2}
     amount: 1
     price: 80
+  - item: {fileID: 11400000, guid: be812df0806fa7d48a72750c8b4ee21c, type: 2}
+    amount: 1
+    price: 75
+  - item: {fileID: 11400000, guid: da18cb726780c6e43b0d53711fb98e68, type: 2}
+    amount: 1
+    price: 140
   - item: {fileID: 11400000, guid: 1bc1cef0fdd5ae6459e58d03117a70e8, type: 2}
     amount: 10
     price: 8
@@ -133,9 +145,36 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: e8d58fe35798d664498682c0b4d283c0, type: 2}
     amount: 1
     price: 2500
+  - item: {fileID: 11400000, guid: 0e2e3326c6e39f24d899941fa06e7577, type: 2}
+    amount: 1
+    price: 5500
+  - item: {fileID: 11400000, guid: b833348b91c04cc4b8e8dbcffbcf3c56, type: 2}
+    amount: 1
+    price: 7500
+  - item: {fileID: 11400000, guid: 41a40f57c8eb3b2449a2435c63662c05, type: 2}
+    amount: 1
+    price: 8000
+  - item: {fileID: 11400000, guid: b752a13d41a9e224eb8e70b13f43166d, type: 2}
+    amount: 1
+    price: 9500
+  - item: {fileID: 11400000, guid: a4e86a6204b8b0f4c91232ab117f880f, type: 2}
+    amount: 50
+    price: 60
+  - item: {fileID: 11400000, guid: a87cd6056df1e3f41aa235a76eccc3a4, type: 2}
+    amount: 1
+    price: 160
+  - item: {fileID: 11400000, guid: 11ef004943fe5b744899e23354fc309a, type: 2}
+    amount: 2
+    price: 110
   - item: {fileID: 11400000, guid: 2849e51b338b01a44a4927beec8cc612, type: 2}
     amount: 1
     price: 3500
+  - item: {fileID: 11400000, guid: fea441dc4fd48534981bdd4f42a41f06, type: 2}
+    amount: 1
+    price: 9000
+  - item: {fileID: 11400000, guid: 1aa3661af06321e46b1868ba502c6973, type: 2}
+    amount: 1
+    price: 450
   traderProfile:
     block0: 72339069064971267
     block1: 72058693549555712

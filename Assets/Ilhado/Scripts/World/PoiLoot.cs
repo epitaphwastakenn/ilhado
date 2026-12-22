@@ -65,6 +65,7 @@ namespace Ilhado
             float area = room.width * room.depth;
             bool hall = room.kind == RoomKind.Warehouse || room.kind == RoomKind.Barn || room.kind == RoomKind.Nave;
             int spots = Mathf.Clamp(Mathf.RoundToInt(area / (hall ? hallArea : roomArea)), 2, room.kind == RoomKind.Nave ? 5 : 10);
+            if (room.kind == RoomKind.Armory) spots = 7;
             Vector3 center = b.World(new Vector3((room.x0 + room.x1) * 0.5f, floorY, (room.z0 + room.z1) * 0.5f));
             var half = new Vector2(room.width * 0.5f, room.depth * 0.5f);
             bool dwelling = spec.kind == BuildingKind.House || poi == PoiKind.Town || poi == PoiKind.Village && Mathf.Abs(Hash(b.origin)) % 3 != 0;
@@ -97,7 +98,12 @@ namespace Ilhado
                 case RoomKind.Storage: return spec.loot != LootTag.General ? spec.loot : spec.kind == BuildingKind.Station || spec.width > 12f ? LootTag.Market : ShopFallback(b);
                 case RoomKind.Bar: return LootTag.Bar;
                 case RoomKind.Nave: return LootTag.Church;
-                case RoomKind.Office: return spec.kind == BuildingKind.Police ? LootTag.Police : spec.kind == BuildingKind.Clinic ? LootTag.Pharmacy : LootTag.Office;
+                case RoomKind.Lobby:
+                case RoomKind.Corridor:
+                case RoomKind.Lockers: return LootTag.Police;
+                case RoomKind.Armory: return LootTag.Armory;
+                case RoomKind.Garage: return LootTag.Garage;
+                case RoomKind.Office: return spec.kind == BuildingKind.Police || spec.kind == BuildingKind.PoliceStation ? LootTag.Police : spec.kind == BuildingKind.Clinic ? LootTag.Pharmacy : LootTag.Office;
                 case RoomKind.Cells: return LootTag.Police;
                 case RoomKind.Ward: return LootTag.Pharmacy;
                 case RoomKind.Barracks:

@@ -30,6 +30,8 @@ namespace Ilhado
         public GameObject previewPrefab;
         public float minimumHudScale = 0.78f;
         public float hudMinimumWidth = 1440f;
+        const float screenMinimumWidth = 1640f;
+        const float screenMinimumHeight = 920f;
 
         readonly List<UiScreen> screens = new List<UiScreen>();
         readonly List<UiScreen> openOrder = new List<UiScreen>();
@@ -130,8 +132,7 @@ namespace Ilhado
             loadingCanvas = UiKit.CreateCanvas("LoadingCanvas", loadingOrder, transform);
             DisableRaycasts(hudCanvas);
             DisableRaycasts(noticesCanvas);
-            UseConstantScale(hudCanvas);
-            UseConstantScale(noticesCanvas);
+            foreach (Canvas canvas in new[] { hudCanvas, noticesCanvas, screensCanvas, popupsCanvas, menuCanvas, loadingCanvas }) UseConstantScale(canvas);
             if (!headless) return;
             hudCanvas.enabled = false;
             screensCanvas.enabled = false;
@@ -209,6 +210,7 @@ namespace Ilhado
 
         void Update()
         {
+            GameInput.WatchDevice();
             TrackOpenScreens();
             UpdateHudScale();
             UiMode desired = DesiredMode();
@@ -216,6 +218,7 @@ namespace Ilhado
             KeepFocusState();
             WatchDeath();
             HandleInput();
+            if (GameInput.navigating) RestoreFocus();
         }
 
         UiMode DesiredMode()
@@ -294,7 +297,8 @@ namespace Ilhado
 
         void UpdateHudScale()
         {
-            var size = new Vector2Int(Screen.width, Screen.height);
+            Vector2 pixels = hudCanvas.pixelRect.size;
+            var size = new Vector2Int(Mathf.RoundToInt(pixels.x), Mathf.RoundToInt(pixels.y));
             if (size == appliedScreenSize || size.x <= 0 || size.y <= 0) return;
             appliedScreenSize = size;
             float scale = Mathf.Max(size.y / UiTheme.referenceResolution.y, minimumHudScale);
@@ -302,6 +306,12 @@ namespace Ilhado
             scale = Mathf.Max(0.35f, scale);
             SetScale(hudCanvas, scale);
             SetScale(noticesCanvas, scale);
+            float screen = Mathf.Sqrt(size.x / UiTheme.referenceResolution.x * size.y / UiTheme.referenceResolution.y);
+            screen = Mathf.Max(screen, Mathf.Min(minimumHudScale, size.x / screenMinimumWidth, size.y / screenMinimumHeight));
+            SetScale(screensCanvas, screen);
+            SetScale(popupsCanvas, screen);
+            SetScale(menuCanvas, screen);
+            SetScale(loadingCanvas, screen);
         }
 
         static void SetScale(Canvas canvas, float scale)

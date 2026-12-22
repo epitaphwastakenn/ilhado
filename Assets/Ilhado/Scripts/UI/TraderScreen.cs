@@ -10,8 +10,9 @@ namespace Ilhado
     {
         const float windowWidth = 1180f;
         const float windowHeight = 820f;
-        const float rowHeight = 78f;
-        const float rowGap = 6f;
+        const float rowHeight = 76f;
+        const float rowGap = 5f;
+        const float tabsHeight = 48f;
         const float sellRate = 0.4f;
         const float maxDistance = 8f;
 
@@ -24,6 +25,7 @@ namespace Ilhado
             public TextMeshProUGUI detail;
             public TextMeshProUGUI amount;
             public TextMeshProUGUI price;
+            public Image coin;
             public Button primary;
             public Button secondary;
             public TextMeshProUGUI primaryLabel;
@@ -35,6 +37,7 @@ namespace Ilhado
             public bool waiting;
             public float waitingUntil;
             public float flash;
+            public bool hovered;
         }
 
         readonly List<Row> buyRows = new List<Row>();
@@ -44,10 +47,9 @@ namespace Ilhado
         RectTransform host;
         RectTransform window;
         TextMeshProUGUI titleLabel;
-        TextMeshProUGUI coinsLabel;
+        UiCoins purse;
         TextMeshProUGUI statusLabel;
         TextMeshProUGUI emptyLabel;
-        TextMeshProUGUI noteLabel;
         InventoryUi.TabButton buyTab;
         InventoryUi.TabButton sellTab;
         ScrollRect scroll;
@@ -70,33 +72,28 @@ namespace Ilhado
         protected override void Build()
         {
             host = InventoryUi.PrepareHost(this);
-            Image background = UiKit.Panel(host, "Fundo", UiTheme.overlay);
-            UiKit.Stretch(background.rectTransform);
+            UiCoreStyle.Overlay(host, UiTheme.overlay);
             window = InventoryUi.Window(host, "Comerciante", new Vector2(windowWidth, windowHeight));
-            titleLabel = InventoryUi.Header(window, "Comerciante", 52f);
-            titleLabel.fontSize = UiTheme.headerSize;
-            coinsLabel = InventoryUi.HeaderNote((RectTransform)titleLabel.transform.parent, "", InventoryUi.coinColor);
-            coinsLabel.fontSize = UiTheme.bodySize;
-            coinsLabel.fontStyle = FontStyles.Bold;
-            Image bar = UiKit.Panel(window, "Abas", new Color(0f, 0f, 0f, 0.2f), false);
-            UiKit.Place(bar.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -52f), new Vector2(windowWidth, 46f));
-            buyTab = InventoryUi.Tab(bar.rectTransform, "Comprar", () => SetSelling(false), UiTheme.bodySize);
-            UiKit.Place(buyTab.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, 0f), new Vector2(150f, 46f));
-            sellTab = InventoryUi.Tab(bar.rectTransform, "Vender", () => SetSelling(true), UiTheme.bodySize);
-            UiKit.Place(sellTab.rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(168f, 0f), new Vector2(150f, 46f));
-            noteLabel = UiKit.Label(bar.rectTransform, "Nota", "Zona segura: não há PvP perto do comerciante.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
-            noteLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Stretch(noteLabel.rectTransform, 340f, 16f, 0f, 0f);
-            scroll = InventoryUi.ScrollArea(window, "Lista", out content);
-            UiKit.Stretch((RectTransform)scroll.transform, 12f, 8f, 108f, 58f);
+            titleLabel = UiCoreStyle.Header(window, "Comerciante");
+            var header = (RectTransform)titleLabel.transform.parent;
+            UiCoreStyle.CloseButton(header, Close);
+            purse = UiCoins.Create(header);
+            var right = new Vector2(1f, 0.5f);
+            UiKit.Place(purse.rect, right, right, new Vector2(-66f, 1f), purse.rect.sizeDelta);
+            Image bar = UiKit.Panel(window, "Abas", UiTheme.panelInset, false);
+            RectTransform barRect = UiCoreStyle.Top(bar.rectTransform, tabsHeight);
+            barRect.anchoredPosition = new Vector2(0f, -UiCoreStyle.headerHeight);
+            barRect.sizeDelta = new Vector2(-4f, tabsHeight);
+            buyTab = InventoryUi.Tab(barRect, "Comprar", () => SetSelling(false), UiTheme.bodySize);
+            UiKit.Place(buyTab.rect, Vector2.zero, Vector2.zero, new Vector2(8f, 0f), new Vector2(150f, tabsHeight));
+            sellTab = InventoryUi.Tab(barRect, "Vender", () => SetSelling(true), UiTheme.bodySize);
+            UiKit.Place(sellTab.rect, Vector2.zero, Vector2.zero, new Vector2(162f, 0f), new Vector2(150f, tabsHeight));
+            statusLabel = UiCoreStyle.HeaderNote(barRect, "", UiTheme.textDim);
+            scroll = UiCoreStyle.ScrollArea(window, "Lista", out content);
+            UiKit.Stretch((RectTransform)scroll.transform, UiTheme.gapLarge, UiTheme.gapSmall, UiCoreStyle.headerHeight + tabsHeight + UiTheme.gap, UiTheme.gapLarge);
             emptyLabel = UiKit.Label(window, "Vazio", "", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(emptyLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(800f, 80f));
             emptyLabel.enabled = false;
-            statusLabel = UiKit.Label(window, "Status", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left);
-            statusLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 14f), new Vector2(900f, 30f));
-            TextMeshProUGUI closeHint = UiKit.Label(window, "Fechar", "Esc fecha", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right);
-            UiKit.Place(closeHint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-16f, 14f), new Vector2(200f, 30f));
             tooltip = ItemTooltip.Create(host);
             if (!subscribed)
             {
@@ -235,41 +232,44 @@ namespace Ilhado
 
         static string Detail(ItemDefinition definition)
         {
-            string kind = definition.weapon != null ? InventoryText.WeaponClassName(definition.weapon.weaponClass) : definition.isClothing ? InventoryText.ClothingSlotName(definition.clothingSlot) : InventoryText.CategoryName(definition.category);
+            string kind = definition.weapon != null ? InventoryText.WeaponName(definition.weapon) : definition.isClothing ? InventoryText.ClothingSlotName(definition.clothingSlot) : InventoryText.CategoryName(definition.category);
             return ItemRules.RarityName(definition.rarity) + " · " + kind + " · " + InventoryText.Size(Mathf.Max(1, definition.width), Mathf.Max(1, definition.height));
         }
 
         Row CreateRow(bool buying)
         {
             var row = new Row();
-            row.background = UiKit.Panel(content, "Linha", UiTheme.panelLight);
+            row.background = UiKit.Panel(content, "Linha", UiTheme.row);
             row.rect = row.background.rectTransform;
             row.rect.anchorMin = new Vector2(0f, 1f);
             row.rect.anchorMax = new Vector2(1f, 1f);
             row.rect.pivot = new Vector2(0.5f, 1f);
-            row.rect.sizeDelta = new Vector2(-8f, rowHeight);
+            row.rect.sizeDelta = new Vector2(0f, rowHeight);
             row.icon = InventoryUi.ItemIcon.Create(row.rect, "Icone", 62f);
-            UiKit.Place(row.icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(62f, 62f));
-            row.title = InventoryUi.Text(row.rect, "", UiTheme.bodySize, UiTheme.text, new Vector2(86f, -10f), new Vector2(380f, 30f));
+            UiKit.Place(row.icon.rect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(104f, 62f));
+            row.title = InventoryUi.Text(row.rect, "", UiTheme.bodySize, UiTheme.text, new Vector2(128f, -10f), new Vector2(380f, 30f));
             row.title.fontStyle = FontStyles.Bold;
             row.title.textWrappingMode = TextWrappingModes.NoWrap;
             row.title.overflowMode = TextOverflowModes.Ellipsis;
-            row.detail = InventoryUi.Text(row.rect, "", UiTheme.smallSize, UiTheme.textDim, new Vector2(86f, -42f), new Vector2(380f, 26f));
+            row.detail = InventoryUi.Text(row.rect, "", UiTheme.smallSize, UiTheme.textDim, new Vector2(128f, -42f), new Vector2(380f, 26f));
             row.detail.textWrappingMode = TextWrappingModes.NoWrap;
             row.detail.overflowMode = TextOverflowModes.Ellipsis;
             row.amount = UiKit.Label(row.rect, "Quantidade", "", UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Right);
             row.amount.fontStyle = FontStyles.Bold;
-            UiKit.Place(row.amount.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-560f, 0f), new Vector2(100f, 30f));
+            UiKit.Place(row.amount.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-470f, 0f), new Vector2(100f, 30f));
             row.price = UiKit.Label(row.rect, "Preco", "", UiTheme.bodySize, InventoryUi.coinColor, TextAlignmentOptions.Right);
             row.price.fontStyle = FontStyles.Bold;
             row.price.textWrappingMode = TextWrappingModes.NoWrap;
-            UiKit.Place(row.price.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(240f, 30f));
-            row.primary = UiKit.Button(row.rect, "Principal", buying ? "Comprar" : "Vender", () => Press(row, 1), UiTheme.smallSize);
+            UiKit.Place(row.price.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(130f, 30f));
+            ItemDefinition money = Game.items != null ? Game.items.Find("coin") : null;
+            row.coin = UiKit.Icon(row.rect, "Moeda", money != null ? money.icon : null);
+            UiKit.Place(row.coin.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(30f, 30f));
+            row.primary = UiCoreStyle.Button(row.rect, "Principal", buying ? "Comprar" : "Vender", () => Press(row, 1), UiTheme.smallSize);
             row.primaryLabel = row.primary.GetComponentInChildren<TextMeshProUGUI>();
             if (buying)
             {
                 UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-86f, 0f), new Vector2(190f, 44f));
-                row.secondary = UiKit.Button(row.rect, "Cinco", "×5", () => Press(row, 5), UiTheme.smallSize);
+                row.secondary = UiCoreStyle.Button(row.rect, "Cinco", "×5", () => Press(row, 5), UiTheme.smallSize);
                 UiKit.Place((RectTransform)row.secondary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(66f, 44f));
             }
             else
@@ -277,13 +277,22 @@ namespace Ilhado
                 UiKit.Place((RectTransform)row.primary.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 0f), new Vector2(264f, 44f));
             }
             InventoryHover hover = InventoryHover.Attach(row.rect.gameObject, 0);
-            hover.entered = (h, eventData) => ShowRowTooltip(row, eventData.position);
-            hover.exited = h => tooltip.HideFor(row);
+            hover.entered = (h, eventData) => PointAt(row, eventData.position);
+            hover.exited = h => Leave(row);
             return row;
         }
 
-        void ShowRowTooltip(Row row, Vector2 position)
+        void Leave(Row row)
         {
+            row.hovered = false;
+            row.background.color = UiTheme.row;
+            tooltip.HideFor(row);
+        }
+
+        void PointAt(Row row, Vector2 position)
+        {
+            row.hovered = true;
+            row.background.color = UiTheme.rowHover;
             pointer = position;
             if (row.definition == null) return;
             tooltip.ShowItem(row, row.definition, row.stack, TooltipContext.Shop, position);
@@ -294,7 +303,7 @@ namespace Ilhado
             dirty = false;
             PlayerInventory inventory = InventoryBridge.LocalInventory();
             coins = coinItem != 0 ? InventoryBridge.Count(inventory, coinItem) : 0;
-            coinsLabel.text = "● " + InventoryUi.Coins(coins);
+            purse.Refresh();
             buyTab.SetSelected(!selling);
             sellTab.SetSelected(selling);
             if (selling) BuildSellRows(inventory);
@@ -309,7 +318,7 @@ namespace Ilhado
                 Row row = buyRows[i];
                 bool one = coins >= row.value;
                 bool five = coins >= row.value * 5;
-                InventoryUi.SetText(row.price, InventoryUi.Coins(row.value));
+                ShowPrice(row);
                 row.price.color = one ? InventoryUi.coinColor : UiTheme.bad;
                 row.waiting = false;
                 InventoryUi.SetInteractable(row.primary, one);
@@ -337,14 +346,15 @@ namespace Ilhado
                         row.definition = definition;
                         row.stack = entry.stack;
                         row.location = InventoryRef.AtPage(page, entry.x, entry.y);
-                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount);
+                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack));
                         row.waiting = false;
                         row.icon.Set(definition);
                         InventoryUi.SetText(row.title, definition.displayName);
                         row.title.color = ItemRules.RarityColor(definition.rarity);
-                        InventoryUi.SetText(row.detail, "Em: " + InventoryText.PageName(page));
+                        int level = ItemLevels.Level(definition, entry.stack);
+                        InventoryUi.SetText(row.detail, level > 1 ? "Nível " + level + " · Em: " + InventoryText.PageName(page) : "Em: " + InventoryText.PageName(page));
                         InventoryUi.SetText(row.amount, entry.stack.amount > 1 ? "×" + entry.stack.amount : "");
-                        InventoryUi.SetText(row.price, InventoryUi.Coins(row.value));
+                        ShowPrice(row);
                         row.price.color = InventoryUi.coinColor;
                         InventoryUi.SetText(row.primaryLabel, entry.stack.amount > 1 ? "Vender tudo" : "Vender");
                         InventoryUi.SetInteractable(row.primary, true);
@@ -357,6 +367,14 @@ namespace Ilhado
             }
         }
 
+        static void ShowPrice(Row row)
+        {
+            string text = InventoryUi.Thousands(row.value);
+            if (row.price.text == text) return;
+            row.price.text = text;
+            row.coin.rectTransform.anchoredPosition = new Vector2(-306f - UiCoreStyle.Measure(row.price, text).x, 0f);
+        }
+
         Row SellRow(int index)
         {
             while (sellRows.Count <= index) sellRows.Add(CreateRow(false));
@@ -367,7 +385,7 @@ namespace Ilhado
 
         void Layout()
         {
-            float y = 4f;
+            float y = 0f;
             for (int i = 0; i < buyRows.Count; i++)
             {
                 Row row = buyRows[i];
@@ -394,8 +412,7 @@ namespace Ilhado
             content.sizeDelta = new Vector2(0f, y + 4f);
             bool empty = selling ? sellCount == 0 : buyRows.Count == 0;
             emptyLabel.enabled = empty;
-            if (empty) emptyLabel.text = selling ? "Você não tem nada que este comerciante compre.\nEle compra os itens que vende, por 40% do preço." : "Este comerciante não tem nada à venda agora.";
-            noteLabel.text = selling ? "O comerciante paga 40% do preço de tabela." : "Zona segura: não há PvP perto do comerciante.";
+            if (empty) emptyLabel.text = selling ? "Você não tem nada que ele compre." : "Este comerciante não tem nada à venda agora.";
         }
 
         void Press(Row row, int quantity)
@@ -449,7 +466,7 @@ namespace Ilhado
                 }
                 if (row.flash <= 0f) continue;
                 row.flash = Mathf.Max(0f, row.flash - delta);
-                row.background.color = Color.Lerp(UiTheme.panelLight, InventoryUi.WithAlpha(InventoryUi.coinColor, 0.45f), row.flash);
+                row.background.color = Color.Lerp(row.hovered ? UiTheme.rowHover : UiTheme.row, InventoryUi.WithAlpha(InventoryUi.coinColor, 0.45f), row.flash);
             }
         }
     }

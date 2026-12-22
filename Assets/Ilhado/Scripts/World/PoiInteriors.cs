@@ -145,8 +145,9 @@ namespace Ilhado
                     Cells(l);
                     break;
             }
+            bool furnished = spec.kind == BuildingKind.PoliceStation && StationRoom(l);
             Fixtures(l);
-            List<Item> program = Program(l, spec);
+            List<Item> program = furnished ? new List<Item> { Item.Plant } : Program(l, spec);
             for (int i = 0; i < program.Count; i++) Place(l, program[i], spec);
             int placedCrates = 0;
             for (int i = 0; i < crateBudget; i++)
@@ -697,7 +698,7 @@ namespace Ilhado
                     list.Add(Item.Desk);
                     list.Add(Item.Filing);
                     list.Add(Item.Filing);
-                    list.Add(spec.kind == BuildingKind.Police ? Item.WeaponRack : Item.Bookshelf);
+                    list.Add(spec.kind == BuildingKind.Police || spec.kind == BuildingKind.PoliceStation ? Item.WeaponRack : Item.Bookshelf);
                     list.Add(Item.Bench);
                     list.Add(Item.Desk);
                     list.Add(Item.Plant);
@@ -742,6 +743,32 @@ namespace Ilhado
                     break;
                 case RoomKind.Cells:
                     list.Add(Item.Filing);
+                    break;
+                case RoomKind.Lobby:
+                    list.Add(Item.Bench);
+                    list.Add(Item.Bench);
+                    list.Add(Item.Filing);
+                    list.Add(Item.Plant);
+                    list.Add(Item.Plant);
+                    break;
+                case RoomKind.Lockers:
+                    for (int i = 0; i < 8; i++) list.Add(Item.Locker);
+                    list.Add(Item.Bench);
+                    list.Add(Item.WeaponRack);
+                    list.Add(Item.Bench);
+                    break;
+                case RoomKind.Armory:
+                    for (int i = 0; i < 4; i++) list.Add(Item.WeaponRack);
+                    list.Add(Item.Workbench);
+                    list.Add(Item.Locker);
+                    list.Add(Item.Locker);
+                    list.Add(Item.Locker);
+                    break;
+                case RoomKind.Garage:
+                    list.Add(Item.ToolRack);
+                    list.Add(Item.Workbench);
+                    list.Add(Item.Barrel);
+                    list.Add(Item.Barrel);
                     break;
                 case RoomKind.Command:
                     list.Add(Item.Desk);
@@ -938,7 +965,7 @@ namespace Ilhado
                     Wall(l, 0.5f, 0.6f, 1.3f, Mode.Corner, (s, y) => PoiFurniture.FilingCabinet(b, s, y));
                     return;
                 case Item.Locker:
-                    Wall(l, 0.5f, 0.5f, 1.9f, Mode.Wall, (s, y) => PoiFurniture.Locker(b, s, y, b.biome == Biome.Desert ? Swatch.ClothKhaki : Swatch.ClothOlive));
+                    Wall(l, 0.5f, 0.5f, 1.9f, room.kind == RoomKind.Lockers ? Mode.Corner : Mode.Wall, (s, y) => PoiFurniture.Locker(b, s, y, spec.kind == BuildingKind.PoliceStation ? Swatch.ClothNavy : b.biome == Biome.Desert ? Swatch.ClothKhaki : Swatch.ClothOlive));
                     return;
                 case Item.WeaponRack:
                     Wall(l, 1.2f, 0.34f, 1.75f, Mode.Wall, (s, y) => PoiFurniture.WeaponRack(b, s, y));
@@ -1032,7 +1059,7 @@ namespace Ilhado
 
         static void Pictures(Layout l)
         {
-            if (l.room.kind == RoomKind.Warehouse || l.room.kind == RoomKind.Barn || l.room.kind == RoomKind.Shed || l.room.kind == RoomKind.Cells) return;
+            if (l.room.kind == RoomKind.Warehouse || l.room.kind == RoomKind.Barn || l.room.kind == RoomKind.Shed || l.room.kind == RoomKind.Cells || l.room.kind == RoomKind.Armory || l.room.kind == RoomKind.Garage || l.room.kind == RoomKind.Lockers || l.room.kind == RoomKind.Corridor) return;
             int count = l.b.Next(0, 3);
             for (int i = 0; i < count; i++)
             {
@@ -1130,7 +1157,7 @@ namespace Ilhado
             PoiFurniture.CellBars(b, new Vector3(room.x0 + half * 0.5f, l.floor, z), 0f, half - 0.04f, 1.15f);
             PoiFurniture.CellBars(b, new Vector3(room.x0 + half * 1.5f, l.floor, z), 0f, half - 0.04f, 1.15f);
             PoiFurniture.CellBars(b, new Vector3(room.x0 + half, l.floor, room.z0 + depth * 0.5f), 90f, depth - 0.1f, 0f);
-            if (half >= 3.3f)
+            if (half >= (l.plan.kind == BuildingKind.PoliceStation ? 2.95f : 3.3f))
             {
                 for (int side = -1; side <= 1; side += 2)
                 {

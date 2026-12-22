@@ -48,20 +48,23 @@ namespace Ilhado
             return owner.isAlive && BuildingSystem.IsAlly(owner, player);
         }
 
-        public void ServerDropContents()
+        public void ServerDropContents(bool collapse)
         {
             if (!IsServer) return;
             ServerCloseAll();
-            List<ItemStack> items = ServerTakeAll();
-            if (items == null || items.Count == 0) return;
+            List<ItemStack> items = ServerTakeAll() ?? new List<ItemStack>();
             StructurePiece owner = piece;
+            BuildPiece definition = collapse && owner != null ? owner.definition : null;
+            ushort self = definition != null && Game.items != null ? Game.items.IndexOf(definition.item) : (ushort)0;
+            if (self != 0) items.Add(new ItemStack(self, 1));
+            if (items.Count == 0) return;
             string ownerName = owner != null ? owner.ownerDisplayName : "";
-            Vector3 position = transform.position + Vector3.up * 0.35f;
-            if (DeathBag.ServerSpawn(position, items, ownerName) != null) return;
+            Vector3 position = transform.position + Vector3.down * 0.4f;
+            if (DeathBag.ServerGather(position, items, ownerName) != null) return;
             for (int i = 0; i < items.Count; i++)
             {
                 Vector2 offset = Random.insideUnitCircle * 0.8f;
-                WorldItem.ServerSpawn(items[i], position + new Vector3(offset.x, 0.3f, offset.y));
+                WorldItem.ServerSpawn(items[i], position + new Vector3(offset.x, 0f, offset.y));
             }
         }
 

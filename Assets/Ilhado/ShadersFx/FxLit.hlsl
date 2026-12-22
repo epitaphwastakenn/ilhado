@@ -3,11 +3,25 @@
 
 #include "FxCommon.hlsl"
 
-half3 FxLit(float3 positionWS, half3 normalWS, half3 albedo, float4 positionCS)
+float4 _SkyMood;
+float4 _LeafLook;
+
+half FxThrough(float3 positionWS, half3 normalWS, half3 toSun, half leaf)
+{
+    half3 ray = half3(normalize(positionWS - _WorldSpaceCameraPos));
+    half behind = saturate(dot(ray, toSun));
+    half open = SampleMainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS + float3(toSun) * _LeafLook.z, false), false);
+    open = lerp(open, 1.0, GetMainLightShadowFade(positionWS));
+    return leaf * open * (half(_LeafLook.x) * saturate(0.35 - dot(normalWS, toSun)) + half(_LeafLook.y) * behind * behind * behind);
+}
+
+half3 FxLitLeaf(float3 positionWS, half3 normalWS, half3 albedo, float4 positionCS, half leaf)
 {
     half3 light = SampleSH(normalWS);
     Light sun = GetMainLight(TransformWorldToShadowCoord(positionWS, false), true, false);
     light += sun.color * (sun.distanceAttenuation * sun.shadowAttenuation * saturate(dot(normalWS, sun.direction)));
+    UNITY_BRANCH
+    if (leaf > 0.01 && _SkyMood.w > 1.5) light += sun.color * half3(1.0, 0.94, 0.5) * FxThrough(positionWS, normalWS, sun.direction, leaf);
     #if defined(_ADDITIONAL_LIGHTS)
     InputData inputData = (InputData)0;
     inputData.positionWS = positionWS;
@@ -19,6 +33,11 @@ half3 FxLit(float3 positionWS, half3 normalWS, half3 albedo, float4 positionCS)
     LIGHT_LOOP_END
     #endif
     return albedo * light * 0.96;
+}
+
+half3 FxLit(float3 positionWS, half3 normalWS, half3 albedo, float4 positionCS)
+{
+    return FxLitLeaf(positionWS, normalWS, albedo, positionCS, 0.0);
 }
 
 half3 FxOpaqueFog(half3 color, float4 positionCS)

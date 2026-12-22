@@ -12,6 +12,7 @@ namespace Ilhado
         public float islandRadius;
         public bool hasArena;
         public Vector2 arena;
+        public int generation;
     }
 
     public sealed class CavePlanner
@@ -98,6 +99,19 @@ namespace Ilhado
         {
             roadLines.Add(new Vector4(start.x, start.y, end.x, end.y));
             roadReach.Add(reach);
+        }
+
+        public float RoomAround(float x, float z)
+        {
+            var point = new Vector2(x, z);
+            float best = float.MaxValue;
+            for (int i = 0; i < keepOuts.Count; i++) best = Mathf.Min(best, Vector2.Distance(point, keepOuts[i]) - keepOuts[i].z + 12f);
+            for (int i = 0; i < roadLines.Count; i++)
+            {
+                Vector4 line = roadLines[i];
+                best = Mathf.Min(best, SegmentDistance(point, new Vector2(line.x, line.y), new Vector2(line.z, line.w)) - roadReach[i] + 8f);
+            }
+            return best;
         }
 
         public void Plan(TerrainShape shape, System.Func<float, float, float> heightAt, CavePlanSettings settings)
@@ -593,7 +607,7 @@ namespace Ilhado
         {
             Vector3 point = tunnel.points[open];
             Vector2 direction = tunnel.Direction(open);
-            return new CaveMouth { position = point, trench = tunnel.points[0], outward = -direction, halfWidth = tunnel.halfWidths[open], height = tunnel.heights[open], tunnel = tunnelIndex };
+            return new CaveMouth { position = point, trench = tunnel.points[0], outward = -direction, approach = settings.generation >= 2 ? -tunnel.Direction(0) : -direction, halfWidth = tunnel.halfWidths[open], height = tunnel.heights[open], tunnel = tunnelIndex };
         }
 
         bool Clear(Vector2 point, float radius)

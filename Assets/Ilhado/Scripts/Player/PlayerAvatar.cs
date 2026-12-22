@@ -98,12 +98,14 @@ namespace Ilhado
             Unsubscribe();
             subscribedWeapon = agent.weapon;
             subscribedWeapon.actionPlayed += OnActionPlayed;
+            subscribedWeapon.reloadShown += OnReloadShown;
         }
 
         void Unsubscribe()
         {
             if (subscribedWeapon == null) return;
             subscribedWeapon.actionPlayed -= OnActionPlayed;
+            subscribedWeapon.reloadShown -= OnReloadShown;
             subscribedWeapon = null;
         }
 
@@ -116,6 +118,11 @@ namespace Ilhado
                 model.axeInWood = false;
             }
             model.PlayAction(action);
+        }
+
+        void OnReloadShown(ReloadOrder order)
+        {
+            if (model != null) model.PlayReload(Item(order.item), order.rounds, order.empty, order.length, order.elapsed);
         }
 
         void ApplyAppearance()
@@ -156,7 +163,7 @@ namespace Ilhado
 
         ItemDefinition HeldItem(PlayerInventory inventory)
         {
-            if (!agent.isAlive) return null;
+            if (!agent.isAlive || agent.seat != null && agent.seat.isDriver) return null;
             if (agent.IsOwner && agent.weapon != null) return agent.weapon.heldItem;
             return inventory != null ? Item(inventory.visuals.Value.held) : null;
         }
@@ -169,6 +176,7 @@ namespace Ilhado
             if (motor == null) return;
             bool owner = agent.IsOwner;
             bool aiming = owner ? agent.weapon != null && agent.weapon.isAiming : motor.isAiming;
+            model.SetMirrored(agent.isLeftHanded);
             model.swimming = alive && motor.isSwimming;
             model.diving = alive && motor.isDiving;
             model.strokePhase = motor.strokePhase;
@@ -179,6 +187,10 @@ namespace Ilhado
             model.lean = alive ? motor.lean : 0f;
             model.boltProgress = alive && agent.weapon != null ? agent.weapon.boltProgress01 : 0f;
             model.cannonCharging = alive && agent.weapon != null && agent.weapon.showsCharge;
+            model.heavyPower = alive && agent.weapon != null ? agent.weapon.heavy01 : 0f;
+            model.bowEmpty = agent.weapon != null && agent.weapon.bowEmpty;
+            model.rocketsLeft = agent.weapon != null ? agent.weapon.rocketsSeen : int.MaxValue;
+            model.seat = alive ? agent.seat : null;
             model.groundNormal = motor.groundNormal;
             model.groundGap = motor.groundGap;
             model.Animate(motor.velocity, motor.isGrounded, motor.isCrouching, motor.isSprinting, aiming, motor.pitch, dt);
@@ -292,7 +304,7 @@ namespace Ilhado
             Vector3 delta = position - lastPosition;
             lastPosition = position;
             PlayerMotor motor = agent.motor;
-            if (!alive || motor == null || delta.sqrMagnitude > 25f)
+            if (!alive || motor == null || delta.sqrMagnitude > 25f || motor.isSeated)
             {
                 stepDistance = 0f;
                 return;
@@ -312,8 +324,8 @@ namespace Ilhado
             if (stepDistance < stride) return;
             stepDistance -= stride;
             if (!Audible()) return;
-            float volume = crouching ? .19f : sprinting ? .66f : .48f;
-            Sfx.PlayAt(Sfx.Footing(position), position, volume, sprinting ? 1.04f : 1f);
+            float volume = crouching ? .4f : sprinting ? .8f : .62f;
+            Sfx.PlayAt(Sfx.Footing(position), position, volume, sprinting ? 1.04f : 1f, crouching ? 6f : sprinting ? 24f : 16f);
         }
 
         bool Audible()

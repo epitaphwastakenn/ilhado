@@ -20,6 +20,7 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(AssetPaths.mapsFolder);
             WorldProps props = WorldPropBuilder.Build(lit, glow, particle);
             WorldMapBuilder.Build(props);
+            CaveBuilder.Run();
             AssetDatabase.SaveAssets();
         }
 
@@ -38,6 +39,7 @@ namespace Ilhado.EditorTools
             terrain.propsRoot = props;
             terrain.waterPrefab = BuildKit.Load<GameObject>(waterPrefabPath);
             terrain.plantedBushPrefab = BuildKit.Load<GameObject>(plantedBushPrefabPath);
+            CaveBuilder.Configure(terrain);
             var ambience = terrain.GetComponent<WorldAmbience>();
             if (ambience == null) ambience = terrain.gameObject.AddComponent<WorldAmbience>();
             ambience.snowPrefab = BuildKit.Load<GameObject>(WorldPropBuilder.snowAmbiencePath);

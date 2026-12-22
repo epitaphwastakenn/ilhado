@@ -24,8 +24,8 @@ namespace Ilhado
         public float noonElevation = 62f;
         public float moonElevation = 52f;
         public float moonAzimuthOffset = 180f;
-        public float backdropPhase = 0.93f;
-        public float menuFogScale = 0.45f;
+        public float backdropPhase = 0.84f;
+        public float menuFogScale = 0.4f;
         public float caveAmbientFloor = 0.42f;
         public float caveAdaptation = 1.1f;
         public float setElevation = -7f;
@@ -94,6 +94,13 @@ namespace Ilhado
             if (skyInstance == null) return;
             if (RenderSettings.skybox == skyInstance) RenderSettings.skybox = originalSkybox;
             Destroy(skyInstance);
+        }
+
+        public void Refresh()
+        {
+            ReadCycle(out bool night, out float phase, out float dayLength, out float nightLength);
+            nightBlend = TargetBlend(night, phase, dayLength, nightLength);
+            Apply(night, phase);
         }
 
         void Update()
@@ -244,12 +251,18 @@ namespace Ilhado
             RenderSettings.fogColor = Color.Lerp((colors.nightFog * moonTint).linear, Color.Lerp(colors.dayFog, colors.duskFog, warmth * 0.65f).linear, glimmer).gamma;
             RenderSettings.fogDensity = Mathf.Lerp(colors.dayFogDensity, colors.nightFogDensity, blend) * (Game.localPlayer == null ? menuFogScale : 1f);
             TintNight(dark);
-            if (skyInstance == null) return;
+            if (skyInstance == null)
+            {
+                WeatherLook.Apply(this, colors);
+                return;
+            }
             float exposure = blend < 0.5f ? colors.daySkyExposure * glimmer : colors.nightSkyExposure * moonTint * Mathf.Lerp(0.35f, 1f, rising);
+            exposure *= SmoothStep01(Mathf.Abs(blend - 0.5f) / 0.05f);
             skyInstance.SetColor(skyTintId, Color.Lerp(colors.daySkyTint, colors.nightSkyTint, blend));
             skyInstance.SetFloat(exposureId, exposure);
             skyInstance.SetFloat(atmosphereId, Mathf.Lerp(colors.dayAtmosphere, colors.nightAtmosphere, blend));
             skyInstance.SetColor(groundColorId, (RenderSettings.fogColor.linear * (colors.daySkyExposure / Mathf.Max(0.001f, exposure))).gamma);
+            WeatherLook.Apply(this, colors);
         }
 
         float MoonlightOf(int day)

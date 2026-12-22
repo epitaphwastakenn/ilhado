@@ -25,10 +25,14 @@ namespace Ilhado
         public bool lockShared;
         public string lockCode;
         public List<string> lockUsers = new List<string>();
+        public int level;
+        public float healthMax;
+        public List<int> trees = new List<int>();
+        public bool lightOff;
     }
 
     [DefaultExecutionOrder(-50)]
-    public class BuildingSystem : MonoBehaviour
+    public partial class BuildingSystem : MonoBehaviour
     {
         public const float cellSize = 3f;
         public const float halfCell = 1.5f;
@@ -100,7 +104,7 @@ namespace Ilhado
         readonly List<StructurePiece> postScratch = new List<StructurePiece>();
         readonly List<CollapseCheck> collapseQueue = new List<CollapseCheck>();
         readonly List<CollapseCheck> dueChecks = new List<CollapseCheck>();
-        readonly Collider[] overlapBuffer = new Collider[48];
+        readonly Collider[] overlapBuffer = new Collider[160];
         readonly RaycastHit[] rayBuffer = new RaycastHit[16];
         bool physicsDirty;
         float groupSyncTimer;
@@ -122,10 +126,17 @@ namespace Ilhado
 
         void Start()
         {
+            WatchSave(true);
+            if (GetComponentInChildren<ClaimBorder>(true) == null) NewChild("Territorios").AddComponent<ClaimBorder>();
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null || GetComponentInChildren<StructureHealthBar>(true) != null) return;
-            var holder = new GameObject("BarraDeEstrutura");
+            NewChild("BarraDeEstrutura").AddComponent<StructureHealthBar>();
+        }
+
+        GameObject NewChild(string childName)
+        {
+            var holder = new GameObject(childName);
             holder.transform.SetParent(transform, false);
-            holder.AddComponent<StructureHealthBar>();
+            return holder;
         }
 
         void OnEnable()
@@ -141,11 +152,13 @@ namespace Ilhado
 
         void OnDestroy()
         {
+            WatchSave(false);
             if (Game.building == this) Game.building = null;
         }
 
         void Update()
         {
+            if (Game.terrain != null) Game.terrain.RefreshBuiltOver();
             if (!Game.isServer)
             {
                 if (collapseQueue.Count > 0) collapseQueue.Clear();
@@ -180,6 +193,12 @@ namespace Ilhado
             hashKeys[piece] = key;
             physicsDirty = true;
             RefreshPosts(piece);
+            MarkGround(piece);
+        }
+
+        static void MarkGround(StructurePiece piece)
+        {
+            if (piece.kind == PieceKind.Foundation && Game.terrain != null) Game.terrain.MarkBuiltOver(piece.transform.position);
         }
 
         public void Unregister(StructurePiece piece)
@@ -189,6 +208,7 @@ namespace Ilhado
             pieces.Remove(piece);
             if (hash.TryGetValue(key, out List<StructurePiece> bucket)) bucket.Remove(piece);
             RefreshPosts(piece);
+            MarkGround(piece);
         }
 
         public void RefreshPosts(StructurePiece piece)
@@ -211,11 +231,13 @@ namespace Ilhado
                     {
                         if (HorizontalDistance(wall.PostPosition(end), corner) > positionTolerance) continue;
                         if (pass == 1) wall.SetPostVisible(end, wall == owner);
-                        else if (owner == null || wall.tier > owner.tier || (wall.tier == owner.tier && wall.NetworkObjectId < owner.NetworkObjectId)) owner = wall;
+                        else if (owner == null || PostRank(wall) > PostRank(owner) || (PostRank(wall) == PostRank(owner) && wall.NetworkObjectId < owner.NetworkObjectId)) owner = wall;
                     }
                 }
             }
         }
+
+        static int PostRank(StructurePiece wall) => (int)wall.tier * 8 + wall.level.Value;
 
         public void RegisterFlag(ClaimFlag flag)
         {
@@ -279,6 +301,7 @@ namespace Ilhado
             SyncPhysics();
             aimRay.direction = aimRay.direction.sqrMagnitude > 0.0001f ? aimRay.direction.normalized : Vector3.forward;
             bool hasHit = Physics.Raycast(aimRay, out RaycastHit hit, snapRayLength, Layers.groundMask, QueryTriggerInteraction.Ignore);
+            if (hasHit && piece.kind != PieceKind.Foundation && piece.kind != PieceKind.Placeable && IsNature(hit.collider)) hit.distance += natureReach;
             switch (piece.kind)
             {
                 case PieceKind.Foundation:
@@ -291,7 +314,7 @@ namespace Ilhado
                 case PieceKind.Floor: return SnapFloor(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Stairs: return SnapStairs(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Door: return SnapDoor(aimRay, yaw, hasHit, hit, out position, out rotation);
-                default: return SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
+                default: return piece.mount != MountKind.Floor ? SnapMounted(piece.mount, aimRay, yaw, hasHit, hit, out position, out rotation) : SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
             }
         }
 
@@ -329,7 +352,7 @@ namespace Ilhado
             }
             if (!InsideMap(position))
             {
-                reason = "Fora dos limites da ilha";
+                reason = "Fora dos limites do mapa";
                 return false;
             }
             if (Game.pois != null && Game.pois.IsSafeZone(position))
@@ -342,7 +365,17 @@ namespace Ilhado
                 reason = "Perto demais da arena do chefe";
                 return false;
             }
-            if (!CanBuildAt(position, player))
+            if (ChallengeAltar.Near(position, ChallengeAltar.keepOut))
+            {
+                reason = "Perto demais de um altar de desafio";
+                return false;
+            }
+            if (Deadzone.Contains(position, Deadzone.buildMargin))
+            {
+                reason = "Zona Morta: a radiação não deixa nada de pé aqui";
+                return false;
+            }
+            if (!CanBuildAt(position, player) && !(piece.kind == PieceKind.Door && canGrief))
             {
                 reason = "Território de outro jogador";
                 return false;
@@ -399,13 +432,17 @@ namespace Ilhado
                     health = piece.health.Value,
                     ownerName = piece.ownerDisplayName,
                     groupId = piece.groupId.Value,
-                    scale = piece.transform.localScale
+                    scale = piece.transform.localScale,
+                    level = piece.level.Value,
+                    healthMax = piece.fullHealth
                 };
                 if (piece.door != null) piece.door.ServerCapture(save);
                 if (piece.bed != null) save.bedOwner = piece.bed.assignedName;
                 if (piece.storage != null) piece.storage.ServerCapture(save);
+                if (piece.lamp != null) save.lightOff = !piece.lamp.lit.Value;
                 saves.Add(save);
             }
+            CaptureTrees(saves);
             return saves;
         }
 
@@ -437,7 +474,7 @@ namespace Ilhado
                 }
             }
             Debug.Log("[Construção] " + restored + " estruturas restauradas");
-            if (Game.resources != null) Game.resources.ServerClearUnderStructures();
+            if (Game.resources != null) Game.resources.ServerClearUnderStructures(KeptTrees(saves));
         }
 
         public bool ServerBuild(BuildPiece piece, Vector3 position, Quaternion rotation, PlayerAgent player, out string reason)
@@ -520,7 +557,7 @@ namespace Ilhado
             ChatSystem chat = Game.chat;
             if (chat == null || player == null) return;
             if (spawned.bed != null) chat.ServerNotify(player.OwnerClientId, "Cama colocada: você vai renascer aqui", UiTheme.good);
-            else if (spawned.flag != null) chat.ServerNotify(player.OwnerClientId, "Território reivindicado: " + Mathf.RoundToInt(spawned.flag.radius) + " m ao redor da bandeira", UiTheme.good);
+            else if (spawned.flag != null) chat.ServerNotify(player.OwnerClientId, "Território reivindicado: " + Mathf.RoundToInt(spawned.flag.radius) + " m ao redor da bandeira" + (GroupManager.isCoop ? ". No co-op todos continuam podendo construir" : ""), UiTheme.good);
         }
 
         public bool ServerDemolish(StructurePiece piece, PlayerAgent player, out string reason)
@@ -558,6 +595,7 @@ namespace Ilhado
             }
             BuildPiece definition = piece.definition;
             if (definition != null) Refund(definition, player, definition.kind == PieceKind.Placeable ? 1f : refundFraction * piece.health01);
+            RefundLevels(piece, player, refundFraction * piece.health01);
             if (piece.door != null) piece.door.ServerReturnLock(player);
             piece.ServerDestroy(false);
             return true;
@@ -583,7 +621,7 @@ namespace Ilhado
                 Debug.LogError("[Construção] Prefab inválido: " + piece.id);
                 return null;
             }
-            structure.ServerSetup(state.ownerName, state.groupId, state.health > 0f ? state.health : piece.maxHealth);
+            structure.ServerSetup(state.ownerName, state.groupId, StartHealth(piece, state, fresh), LevelFor(piece, state.level));
             Door door = instance.GetComponent<Door>();
             if (door != null) door.open.Value = !fresh && state.doorOpen;
             Bed bed = instance.GetComponent<Bed>();
@@ -593,6 +631,8 @@ namespace Ilhado
                 if (fresh) ClearBedAssignment(state.ownerName);
                 if (!string.IsNullOrEmpty(assigned)) bed.ServerSetAssigned(assigned);
             }
+            BaseLight lamp = instance.GetComponent<BaseLight>();
+            if (lamp != null) lamp.lit.Value = fresh || !state.lightOff;
             networkObject.Spawn(true);
             if (door != null && !fresh) door.ServerRestoreLock(state);
             StorageBox box = instance.GetComponent<StorageBox>();
@@ -623,7 +663,7 @@ namespace Ilhado
             switch (piece.kind)
             {
                 case PieceKind.Door: return FindDoorwayAt(position, rotation) != null || TryFindOpening(position, rotation, out _);
-                case PieceKind.Placeable: return HasGround(piece);
+                case PieceKind.Placeable: return MountOf(piece) != MountKind.Floor ? HasMount(piece) : HasGround(piece);
                 default: return true;
             }
         }
@@ -824,6 +864,7 @@ namespace Ilhado
                     if (above < -0.4f || above > check.height) continue;
                     if (!HasSupport(piece)) piece.ServerDestroy(true);
                 }
+                DropLoose(check.position, check.height);
             }
         }
 
@@ -1221,7 +1262,7 @@ namespace Ilhado
                         reason = "Sem suporte: encaixe em uma fundação, piso ou em cima de outra parede";
                         return false;
                     }
-                    if (player != null && FindSurfaceEdge(position, rotation, null, player) == null && FindWallBelow(position, rotation, player) == null)
+                    if (player != null && !canGrief && FindSurfaceEdge(position, rotation, null, player) == null && FindWallBelow(position, rotation, player) == null)
                     {
                         reason = "Essa construção não é sua";
                         return false;
@@ -1243,7 +1284,7 @@ namespace Ilhado
                         reason = "Sem suporte: precisa de paredes embaixo";
                         return false;
                     }
-                    if (player != null && !HasFloorSupport(position, rotation, null, true, player))
+                    if (player != null && !canGrief && !HasFloorSupport(position, rotation, null, true, player))
                     {
                         reason = "Essa construção não é sua";
                         return false;
@@ -1255,7 +1296,7 @@ namespace Ilhado
                         reason = "Sem suporte: coloque sobre uma fundação ou piso";
                         return false;
                     }
-                    if (player != null && FindSurfaceAt(position, rotation, null, player) == null && FindStairsBelow(position, rotation, player) == null)
+                    if (player != null && !canGrief && FindSurfaceAt(position, rotation, null, player) == null && FindStairsBelow(position, rotation, player) == null)
                     {
                         reason = "Essa construção não é sua";
                         return false;
@@ -1278,7 +1319,7 @@ namespace Ilhado
                         reason = "Sem suporte: encaixe em um batente";
                         return false;
                     }
-                    if (!opening && player != null && FindDoorwayAt(position, rotation, player) == null)
+                    if (!opening && player != null && !canGrief && FindDoorwayAt(position, rotation, player) == null)
                     {
                         reason = "Este batente não é seu";
                         return false;
@@ -1290,21 +1331,21 @@ namespace Ilhado
                     }
                     Vector3 fit = PlacementScale(piece, position, rotation);
                     return CheckBlockers(position + Vector3.up * (doorHeight * fit.y * 0.5f), new Vector3(doorWidth * fit.x * 0.5f - 0.08f, doorHeight * fit.y * 0.5f - 0.08f, 0.06f), rotation, true, out reason);
-                default: return CheckPlaceable(template, position, rotation, player, out reason);
+                default: return piece.mount != MountKind.Floor ? CheckMounted(piece.mount, template, position, rotation, out reason) : CheckPlaceable(template, position, rotation, player, out reason);
             }
         }
 
         bool FitsTerrain(Vector3 position, Quaternion rotation)
         {
-            SampleTerrain(position, rotation, out float lowest, out float highest);
-            return highest <= position.y + 0.2f && position.y - foundationThickness - lowest <= maxStiltLength;
+            SampleTerrain(position, rotation, groundPoke, out float lowest, out float highest);
+            return highest <= position.y + groundPoke && position.y - foundationThickness - lowest <= maxStiltLength;
         }
 
         bool CheckFoundation(Vector3 position, Quaternion rotation, out string reason)
         {
             reason = null;
-            SampleTerrain(position, rotation, out float lowest, out float highest);
-            if (highest > position.y + 0.2f)
+            SampleTerrain(position, rotation, groundPoke, out float lowest, out float highest);
+            if (highest > position.y + groundPoke)
             {
                 reason = "Terreno no caminho";
                 return false;
@@ -1382,18 +1423,16 @@ namespace Ilhado
                     reason = "Muito perto do território de outro jogador";
                     return false;
                 }
-                QueryNearby(position, claim.radius, supportScratch);
-                for (int i = 0; i < supportScratch.Count; i++)
+                if (IsMostlyForeign(position, claim.radius, player))
                 {
-                    if (IsAlly(supportScratch[i], player)) continue;
-                    reason = "Há construções de outro jogador nesta área";
+                    reason = "A maior parte das construções daqui é de outro jogador";
                     return false;
                 }
             }
             Vector3 half = template.boundsSize * 0.5f - new Vector3(0.05f, 0.05f, 0.05f);
             half = Vector3.Max(half, new Vector3(0.05f, 0.05f, 0.05f));
             Vector3 middle = position + rotation * template.boundsCenter + Vector3.up * 0.06f;
-            int mask = Layers.structureMask | Layers.worldMask | Layers.defaultMask | Layers.playerMask | Layers.enemyMask | Layers.bossMask;
+            int mask = Layers.structureMask | Layers.worldMask | Layers.defaultMask | bodyMask;
             int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
             {
@@ -1401,8 +1440,8 @@ namespace Ilhado
                 if (collider == null || IsTerrainCollider(collider)) continue;
                 StructurePiece owner = collider.GetComponentInParent<StructurePiece>();
                 if (owner != null && !owner.isAlive) continue;
-                int layer = collider.gameObject.layer;
-                reason = layer == Layers.player || layer == Layers.enemy || layer == Layers.boss ? "Tem alguém no caminho" : "Espaço ocupado";
+                if (owner == null && IsNature(collider)) continue;
+                reason = Obstacle(collider) ?? "Espaço ocupado";
                 return false;
             }
             return true;
@@ -1411,7 +1450,7 @@ namespace Ilhado
         bool CheckBlockers(Vector3 middle, Vector3 half, Quaternion rotation, bool includePlaceables, out string reason)
         {
             reason = null;
-            int mask = Layers.worldMask | Layers.defaultMask | Layers.playerMask | Layers.enemyMask | Layers.bossMask;
+            int mask = Layers.worldMask | Layers.defaultMask | bodyMask;
             if (includePlaceables) mask |= Layers.structureMask;
             int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
@@ -1426,8 +1465,8 @@ namespace Ilhado
                     reason = "Espaço ocupado";
                     return false;
                 }
-                reason = layer == Layers.player || layer == Layers.enemy || layer == Layers.boss ? "Tem alguém no caminho" : "Bloqueado por obstáculo";
-                return false;
+                reason = Obstacle(collider);
+                if (reason != null) return false;
             }
             return true;
         }
@@ -1435,12 +1474,11 @@ namespace Ilhado
         bool CheckCreatures(Vector3 middle, Vector3 half, Quaternion rotation, out string reason)
         {
             reason = null;
-            int mask = Layers.playerMask | Layers.enemyMask | Layers.bossMask;
-            int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, mask, QueryTriggerInteraction.Ignore);
+            int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, bodyMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
             {
                 if (overlapBuffer[i] == null) continue;
-                reason = "Tem alguém no caminho";
+                reason = Obstacle(overlapBuffer[i]) ?? "Tem alguém no caminho";
                 return false;
             }
             return true;
@@ -1667,34 +1705,11 @@ namespace Ilhado
 
         float FoundationHeight(Vector3 center, Quaternion rotation)
         {
-            SampleTerrain(center, rotation, out float lowest, out float highest);
+            SampleTerrain(center, rotation, rockStep, out float lowest, out float highest);
             float top = highest + 0.12f;
             TerrainGenerator terrain = Game.terrain;
             if (terrain != null) top = Mathf.Max(top, terrain.seaLevel + 0.45f);
             return top;
-        }
-
-        void SampleTerrain(Vector3 center, Quaternion rotation, out float lowest, out float highest)
-        {
-            TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated)
-            {
-                lowest = center.y - foundationThickness;
-                highest = center.y - foundationThickness;
-                return;
-            }
-            lowest = float.MaxValue;
-            highest = float.MinValue;
-            for (int x = -2; x <= 2; x++)
-            {
-                for (int z = -2; z <= 2; z++)
-                {
-                    Vector3 offset = rotation * new Vector3(x * 0.7f, 0f, z * 0.7f);
-                    float height = terrain.GroundHeight(center.x + offset.x, center.z + offset.z, center.y);
-                    if (height < lowest) lowest = height;
-                    if (height > highest) highest = height;
-                }
-            }
         }
 
         bool InsideMap(Vector3 position)

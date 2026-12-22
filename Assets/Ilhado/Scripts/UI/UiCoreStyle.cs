@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public static class UiCoreStyle
+    public static partial class UiCoreStyle
     {
         public const string shadowMaterialPath = "Fonts & Materials/LiberationSans SDF - Drop Shadow";
         public const string outlineMaterialPath = "Fonts & Materials/LiberationSans SDF - Outline";
@@ -23,6 +23,48 @@ namespace Ilhado
         static Sprite verticalFade;
         static Sprite radial;
         static Sprite arc;
+        static Sprite shadow;
+        static TextMeshProUGUI ruler;
+
+        static TextMeshProUGUI Ruler()
+        {
+            if (ruler != null) return ruler;
+            var holder = new GameObject("UiRuler", typeof(RectTransform));
+            Object.DontDestroyOnLoad(holder);
+            ruler = holder.AddComponent<TextMeshProUGUI>();
+            ruler.raycastTarget = false;
+            return ruler;
+        }
+
+        public static Vector2 MeasureBold(string text, float size)
+        {
+            Ruler();
+            if (UiKit.font != null) ruler.font = UiKit.font;
+            ruler.fontSize = size;
+            ruler.fontStyle = FontStyles.Bold;
+            ruler.fontWeight = FontWeight.Regular;
+            ruler.characterSpacing = 0f;
+            ruler.richText = true;
+            ruler.textWrappingMode = TextWrappingModes.NoWrap;
+            return ruler.GetPreferredValues(text, float.MaxValue, float.MaxValue);
+        }
+
+        public static Vector2 Measure(TMP_Text label, string text, float room = 0f)
+        {
+            Ruler().font = label.font;
+            ruler.fontSize = label.fontSize;
+            ruler.fontStyle = label.fontStyle;
+            ruler.fontWeight = label.fontWeight;
+            ruler.characterSpacing = label.characterSpacing;
+            ruler.lineSpacing = label.lineSpacing;
+            ruler.paragraphSpacing = label.paragraphSpacing;
+            ruler.richText = label.richText;
+            ruler.textWrappingMode = room > 0f ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            if (room <= 0f) return ruler.GetPreferredValues(text, float.MaxValue, float.MaxValue);
+            ruler.rectTransform.sizeDelta = new Vector2(room, 100f);
+            ruler.margin = new Vector4(0f, 0f, 0f, ruler.margin.w > 0f ? 0f : 1f);
+            return ruler.GetPreferredValues(text, room, float.MaxValue);
+        }
 
         public static Material shadowText
         {
@@ -87,6 +129,15 @@ namespace Ilhado
             }
         }
 
+        public static Sprite shadowSprite
+        {
+            get
+            {
+                if (shadow == null) shadow = CreateShadow();
+                return shadow;
+            }
+        }
+
         public static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Left)
         {
             TextMeshProUGUI label = UiKit.Label(parent, name, text, size, color, alignment);
@@ -117,49 +168,6 @@ namespace Ilhado
             return overlay;
         }
 
-        public static RectTransform Window(Transform parent, string name, string title, Vector2 size, out RectTransform body, out TextMeshProUGUI titleLabel)
-        {
-            Image frame = UiKit.Panel(parent, name, UiTheme.panel);
-            RectTransform rect = UiKit.Place(frame.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            UiKit.Outline(rect, UiTheme.border);
-            Image header = UiKit.Panel(rect, "Header", UiTheme.panelHeader, false);
-            RectTransform headerRect = header.rectTransform;
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = new Vector2(1f, 1f);
-            headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.anchoredPosition = Vector2.zero;
-            headerRect.sizeDelta = new Vector2(0f, headerHeight);
-            Image accent = UiKit.Panel(headerRect, "Accent", UiTheme.accent, false);
-            RectTransform accentRect = accent.rectTransform;
-            accentRect.anchorMin = new Vector2(0f, 0f);
-            accentRect.anchorMax = new Vector2(1f, 0f);
-            accentRect.pivot = new Vector2(0.5f, 1f);
-            accentRect.anchoredPosition = Vector2.zero;
-            accentRect.sizeDelta = new Vector2(0f, 2f);
-            titleLabel = Line(UiKit.Label(headerRect, "Title", title, UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Left));
-            titleLabel.fontStyle = FontStyles.Bold;
-            UiKit.Stretch(titleLabel.rectTransform, 18f, 18f, 0f, 2f);
-            body = UiKit.CreateRect("Body", rect);
-            UiKit.Stretch(body, 18f, 18f, headerHeight + 16f, 18f);
-            return rect;
-        }
-
-        public static RectTransform Section(Transform parent, string name, string title, float top, float width)
-        {
-            TextMeshProUGUI label = Line(UiKit.Label(parent, name, title.ToUpperInvariant(), UiTheme.tinySize + 1f, UiTheme.accent, TextAlignmentOptions.BottomLeft));
-            label.fontStyle = FontStyles.Bold;
-            label.characterSpacing = 4f;
-            RectTransform rect = TopLeft(label.rectTransform, 0f, top, width, 24f);
-            Image line = UiKit.Panel(rect, "Line", UiTheme.border, false);
-            RectTransform lineRect = line.rectTransform;
-            lineRect.anchorMin = new Vector2(0f, 0f);
-            lineRect.anchorMax = new Vector2(1f, 0f);
-            lineRect.pivot = new Vector2(0.5f, 1f);
-            lineRect.anchoredPosition = new Vector2(0f, -3f);
-            lineRect.sizeDelta = new Vector2(0f, 1f);
-            return rect;
-        }
-
         public static RectTransform TopLeft(RectTransform rect, float x, float y, float width, float height)
         {
             return UiKit.Place(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(width, height));
@@ -186,10 +194,10 @@ namespace Ilhado
         {
             Button button = Button(parent, name, label, onClick, fontSize);
             ColorBlock colors = button.colors;
-            colors.normalColor = new Color(0.62f, 0.44f, 0.1f, 0.96f);
-            colors.highlightedColor = new Color(0.78f, 0.56f, 0.14f, 1f);
-            colors.selectedColor = colors.highlightedColor;
-            colors.pressedColor = new Color(0.5f, 0.35f, 0.08f, 1f);
+            colors.normalColor = UiTheme.accentFill;
+            colors.highlightedColor = UiTheme.accentFillHover;
+            colors.selectedColor = UiTheme.accentFillHover;
+            colors.pressedColor = UiTheme.accentFillPressed;
             button.colors = colors;
             Caption(button).fontStyle = FontStyles.Bold;
             return button;
@@ -212,6 +220,13 @@ namespace Ilhado
             if (system == null || selectable == null || !selectable.isActiveAndEnabled || !selectable.IsInteractable()) return;
             if (system.alreadySelecting) return;
             system.SetSelectedGameObject(selectable.gameObject);
+        }
+
+        public static void Unhover(GameObject target)
+        {
+            EventSystem system = EventSystem.current;
+            if (system == null || GameInput.usingPad || system.alreadySelecting || system.currentSelectedGameObject != target) return;
+            system.SetSelectedGameObject(null);
         }
 
         public static void ClearSelection()
@@ -321,6 +336,27 @@ namespace Ilhado
             return texture;
         }
 
+        static Sprite CreateShadow()
+        {
+            const int size = 64;
+            const float reach = 24f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "UiShadow", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Max(0f, Mathf.Max(reach - x - 0.5f, x + 0.5f - size + reach));
+                    float dy = Mathf.Max(0f, Mathf.Max(reach - y - 0.5f, y + 0.5f - size + reach));
+                    float fade = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) / reach);
+                    pixels[y * size + x] = new Color32(0, 0, 0, (byte)Mathf.RoundToInt(fade * fade * 255f));
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(28f, 28f, 28f, 28f));
+        }
+
         static Texture2D ArcTexture(int width, int height)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -359,6 +395,7 @@ namespace Ilhado
             verticalFade = null;
             radial = null;
             arc = null;
+            shadow = null;
         }
     }
 }

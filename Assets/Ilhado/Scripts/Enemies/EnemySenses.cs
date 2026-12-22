@@ -176,7 +176,7 @@ namespace Ilhado
                 if (trace.lit) range = Mathf.Max(range, litVision);
                 range = Mathf.Min(range, day);
             }
-            return range * (trace.prone ? 0.4f : trace.crouched ? 0.65f : 1f);
+            return range * Weather.visionScale * (trace.prone ? 0.4f : trace.crouched ? 0.65f : 1f);
         }
 
         public bool Sees(PlayerAgent player, PlayerTrace trace, float distance, bool tracked)
@@ -262,7 +262,7 @@ namespace Ilhado
         {
             if (!IsServer || !isAlive || sleeping || aggroRange <= 0f) return;
             float distance = Vector3.Distance(origin, transform.position);
-            if (distance > (muffled ? EnemyManager.shotRangeMuffled : EnemyManager.shotRange)) return;
+            if (distance > (muffled ? EnemyManager.shotRangeMuffled : EnemyManager.shotRange) * Weather.noiseScale) return;
             Vector2 error = Random.insideUnitCircle * (1.5f + distance * 0.12f);
             Investigate(origin + new Vector3(error.x, 0f, error.y), true);
         }

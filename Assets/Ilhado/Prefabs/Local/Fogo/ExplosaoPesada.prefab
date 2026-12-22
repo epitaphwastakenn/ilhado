@@ -465,7 +465,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 0
     donutRadius: 0.2
@@ -2911,7 +2911,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 20
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -5357,7 +5357,7 @@ ParticleSystem:
     enabled: 1
     type: 2
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -7677,7 +7677,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -10137,7 +10137,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 48
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -12466,7 +12466,7 @@ ParticleSystem:
     enabled: 1
     type: 2
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -14912,7 +14912,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -17241,7 +17241,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -19688,7 +19688,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 52
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -22036,7 +22036,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -24471,7 +24471,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 72
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -26791,7 +26791,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -29237,7 +29237,7 @@ ParticleSystem:
     enabled: 1
     type: 0
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2

@@ -99,6 +99,7 @@ namespace Ilhado.EditorTools
         readonly List<int> indices = new List<int>();
         readonly List<int> faceSlots = new List<int>();
         readonly List<bool> folded = new List<bool>();
+        readonly HashSet<int> softened = new HashSet<int>();
         readonly Dictionary<long, Vector2> coords = new Dictionary<long, Vector2>();
         readonly Vector2[] corners = new Vector2[3];
 
@@ -112,6 +113,8 @@ namespace Ilhado.EditorTools
         public void Move(int index, Vector3 position) => positions[index] = position;
 
         public void Reweight(int index, Influence influence) => influences[index] = influence;
+
+        public void Soften(int index) => softened.Add(index);
 
         public int Add(Vector3 position, Influence influence)
         {
@@ -134,6 +137,89 @@ namespace Ilhado.EditorTools
             indices.Add(c);
             faceSlots.Add(slot);
             folded.Add(false);
+        }
+
+        public Influence Near(Vector3 point)
+        {
+            int best = 0;
+            for (int i = 1; i < positions.Count; i++)
+            {
+                if ((positions[i] - point).sqrMagnitude < (positions[best] - point).sqrMagnitude) best = i;
+            }
+            return influences[best];
+        }
+
+        public bool Hit(Vector3 origin, Vector3 direction, bool farthest, out Vector3 point, out Vector3 normal)
+        {
+            float best = farthest ? -1f : float.MaxValue;
+            point = origin;
+            normal = direction;
+            for (int t = 0; t < faceSlots.Count; t++)
+            {
+                Vector3 a = positions[indices[t * 3]];
+                Vector3 ab = positions[indices[t * 3 + 1]] - a;
+                Vector3 ac = positions[indices[t * 3 + 2]] - a;
+                Vector3 p = Vector3.Cross(direction, ac);
+                float area = Vector3.Dot(ab, p);
+                if (Mathf.Abs(area) < 1e-12f) continue;
+                Vector3 from = origin - a;
+                float u = Vector3.Dot(from, p) / area;
+                Vector3 q = Vector3.Cross(from, ab);
+                float v = Vector3.Dot(direction, q) / area;
+                float distance = Vector3.Dot(ac, q) / area;
+                if (u < 0f || v < 0f || u + v > 1f || distance < 0f || (farthest ? distance <= best : distance >= best)) continue;
+                best = distance;
+                point = origin + direction * distance;
+                normal = Vector3.Cross(ab, ac).normalized;
+            }
+            if (Vector3.Dot(normal, direction) < 0f == farthest) normal = -normal;
+            return best >= 0f && best < float.MaxValue;
+        }
+
+        public void Raw(int a, int b, int c, int slot)
+        {
+            if (Vector3.Cross(positions[b] - positions[a], positions[c] - positions[a]).sqrMagnitude < 1e-14f) return;
+            indices.Add(a);
+            indices.Add(b);
+            indices.Add(c);
+            faceSlots.Add(slot);
+            folded.Add(false);
+        }
+
+        public void Stitch(int[] lower, int[] upper, int slot)
+        {
+            Vector3 centerA = Center(lower);
+            Vector3 centerB = Center(upper);
+            Vector3 middle = (centerA + centerB) * 0.5f;
+            Vector3 axis = (centerB - centerA).normalized;
+            if (Turn(lower, axis) < 0f != Turn(upper, axis) < 0f) System.Array.Reverse(upper);
+            int start = 0;
+            for (int i = 1; i < upper.Length; i++)
+            {
+                if ((positions[upper[i]] - positions[lower[0]]).sqrMagnitude < (positions[upper[start]] - positions[lower[0]]).sqrMagnitude) start = i;
+            }
+            int a = 0;
+            int b = 0;
+            while (a < lower.Length || b < upper.Length)
+            {
+                int here = lower[a % lower.Length];
+                int there = upper[(start + b) % upper.Length];
+                int nextA = lower[(a + 1) % lower.Length];
+                int nextB = upper[(start + b + 1) % upper.Length];
+                bool first = b >= upper.Length || a < lower.Length && (positions[nextA] - positions[there]).sqrMagnitude <= (positions[nextB] - positions[here]).sqrMagnitude;
+                int third = first ? nextA : nextB;
+                Triangle(here, there, third, (positions[here] + positions[there] + positions[third]) / 3f - middle, slot);
+                if (first) a++;
+                else b++;
+            }
+        }
+
+        float Turn(int[] ring, Vector3 axis)
+        {
+            Vector3 center = Center(ring);
+            float sum = 0f;
+            for (int i = 0; i < ring.Length; i++) sum += Vector3.Dot(axis, Vector3.Cross(positions[ring[i]] - center, positions[ring[(i + 1) % ring.Length]] - center));
+            return sum;
         }
 
         void Face(int a, int b, int c, Vector3 outward, int slot)
@@ -288,6 +374,7 @@ namespace Ilhado.EditorTools
             for (int i = 0; i < other.indices.Count; i++) indices.Add(other.indices[i] + offset);
             faceSlots.AddRange(other.faceSlots);
             folded.AddRange(other.folded);
+            foreach (int index in other.softened) softened.Add(index + offset);
             foreach (KeyValuePair<long, Vector2> pair in other.coords) coords[pair.Key + ((long)offset << 8)] = pair.Value;
         }
 
@@ -386,6 +473,7 @@ namespace Ilhado.EditorTools
                     }
                 }
                 float crease = Mathf.Cos(creaseDegrees * Mathf.Deg2Rad);
+                float soft = Mathf.Cos(118f * Mathf.Deg2Rad);
                 var lookup = new Dictionary<(int, long, Vector2), int>();
                 for (int t = 0; t < triangles; t++)
                 {
@@ -395,9 +483,10 @@ namespace Ilhado.EditorTools
                     {
                         int source = indices[t * 3 + k];
                         Vector3 normal = Vector3.zero;
+                        float limit = softened.Contains(source) ? soft : crease;
                         foreach (int other in adjacency[source])
                         {
-                            if (Vector3.Dot(faceNormals[other], faceNormals[t]) < crease) continue;
+                            if (Vector3.Dot(faceNormals[other], faceNormals[t]) < limit) continue;
                             normal += faceNormals[other] * CornerAngle(other, source);
                         }
                         normal = normal.sqrMagnitude > 1e-8f ? Unit(normal) : faceNormals[t];

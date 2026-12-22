@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: awp
   displayName: AWP
-  description: "O rifle de precis\xE3o da tropa de elite da pol\xEDcia, com ferrolho e luneta 5x. Tiro instant\xE2neo e reto. Na cabe\xE7a derruba na hora, no corpo deixa por um fio."
+  description: "O rifle de precis\xE3o da tropa de elite da pol\xEDcia, com ferrolho e luneta de 2x a 8x. Tiro instant\xE2neo e reto. Na cabe\xE7a derruba na hora, no corpo deixa por um fio."
   category: 1
   rarity: 4
   width: 5
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 6, y: -90, z: 0}
   holdOffset: {x: 0, y: 0, z: 0}
   holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

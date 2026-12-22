@@ -17,6 +17,7 @@ namespace Ilhado
         const double structureRetryDelay = 60.0;
         const float charredYield = 0.85f;
 
+        bool quiet;
         public NetworkList<int> depletedNodes = new NetworkList<int>();
         public GameObject plantedBushPrefab;
         public int maxPlantedBushes = 40;
@@ -81,8 +82,8 @@ namespace Ilhado
             float exact = node.yieldPerHit * power / 3f * GatherMultiplier(player) * (charred ? charredYield : 1f);
             int amount = Mathf.FloorToInt(exact);
             if (Random.value < exact - amount) amount++;
-            Give(player, node.yieldItemId, amount);
             Vector3 point = nodePosition - direction * 0.45f + Vector3.up * (node.kind == ResourceKind.Wood ? 1.1f : 0.5f);
+            GiveShown(player, node.yieldItemId, amount, point + Vector3.up * 0.25f);
             NodeFxRpc(nodeId, point, direction);
             if (current > 0.01f)
             {
@@ -90,6 +91,7 @@ namespace Ilhado
                 return true;
             }
             health.Remove(nodeId);
+            if (!charred && !string.IsNullOrEmpty(node.bonusItemId) && Random.value < node.bonusChance) GiveShown(player, node.bonusItemId, 1, point + Vector3.up * 0.7f);
             Deplete(nodeId, respawnMin, respawnMax);
             return true;
         }
@@ -134,10 +136,9 @@ namespace Ilhado
             if (FlatDistanceSquared(node.transform.position, player.transform.position) > reach * reach) return false;
             int amount = Mathf.Max(1, Mathf.RoundToInt(node.yieldPerHit * GatherMultiplier(player)));
             string itemId = string.IsNullOrEmpty(node.yieldItemId) ? berryItemId : node.yieldItemId;
-            Give(player, itemId, amount);
+            GiveShown(player, itemId, amount, node.center + Vector3.up * 0.4f);
             NodeFxRpc(nodeId, node.center, Vector3.zero);
             Deplete(nodeId, berryRespawnMin, berryRespawnMax);
-            NotifyGain(player, itemId, amount);
             return true;
         }
 
@@ -170,6 +171,7 @@ namespace Ilhado
                 return;
             }
             networkObject.Spawn(true);
+            if (instance.TryGetComponent(out PlantedBush bush)) bush.PlantedFxRpc();
             planted.Add(networkObject);
         }
 
@@ -223,23 +225,25 @@ namespace Ilhado
             }
         }
 
-        public void ServerClearUnderStructures()
+        public void ServerClearUnderStructures(HashSet<int> kept = null)
         {
             if (!IsServer) return;
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return;
             Physics.SyncTransforms();
+            quiet = true;
             IReadOnlyList<ResourceNode> all = terrain.resourceNodes;
             for (int i = 0; i < all.Count; i++)
             {
                 ResourceNode node = all[i];
-                if (node == null || node.kind == ResourceKind.Berry || IsDepleted(node.nodeId) || !UnderStructure(node)) continue;
+                if (node == null || node.kind == ResourceKind.Berry || IsDepleted(node.nodeId) || (kept != null && kept.Contains(node.nodeId)) || !UnderStructure(node)) continue;
                 health.Remove(node.nodeId);
                 Deplete(node.nodeId, respawnMin, respawnMax);
             }
+            quiet = false;
         }
 
-        static bool UnderStructure(ResourceNode node)
+        public static bool UnderStructure(ResourceNode node)
         {
             Vector3 root = node.center - Vector3.up * node.vfxHeight;
             return Physics.CheckCapsule(root + Vector3.up * 0.3f, root + Vector3.up * 2.2f, 0.9f, Layers.structureMask, QueryTriggerInteraction.Ignore);
@@ -291,7 +295,7 @@ namespace Ilhado
         void SetNode(int nodeId, bool depleted)
         {
             ResourceNode node = GetNode(nodeId);
-            if (node != null) node.SetDepleted(depleted);
+            if (node != null) node.SetDepleted(depleted, quiet);
         }
 
         public static bool CanGather(WeaponDefinition tool, ResourceKind kind) => kind != ResourceKind.Metal || (tool != null && tool.gatherMetal > 0f);
@@ -323,20 +327,17 @@ namespace Ilhado
             return Mathf.Max(0.1f, player.stats.Multiplier(StatId.GatherPercent));
         }
 
-        public static void Give(PlayerAgent player, string itemId, int amount)
+        public static int Give(PlayerAgent player, string itemId, int amount)
         {
-            if (player == null || Game.items == null || player.inventory == null || amount <= 0) return;
+            if (player == null || Game.items == null || player.inventory == null || amount <= 0) return 0;
             ItemStack stack = Game.items.Create(itemId, amount);
-            if (stack.isEmpty) return;
-            player.inventory.ServerAddOrDrop(stack);
+            return stack.isEmpty ? 0 : player.inventory.ServerAddOrDrop(stack);
         }
 
-        public static void NotifyGain(PlayerAgent player, string itemId, int amount)
+        public static void GiveShown(PlayerAgent player, string itemId, int amount, Vector3 point)
         {
-            if (player == null || Game.chat == null || Game.items == null) return;
-            ItemDefinition definition = Game.items.Find(itemId);
-            string itemName = definition != null ? definition.displayName : itemId;
-            Game.chat.ServerNotify(player.OwnerClientId, "+" + amount + " " + itemName, UiTheme.good);
+            int added = Give(player, itemId, amount);
+            if (added > 0) player.inventory.ServerShowGain(Game.items.IndexOf(itemId), added, point);
         }
 
         static bool PlayerNear(Vector3 position, float radius)

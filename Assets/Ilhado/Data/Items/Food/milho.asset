@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: milho
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: milho
+  displayName: Milho
+  description: "Espiga ainda na palha. Crua \xE9 dura; na fogueira fica uma beleza."
+  category: 6
+  rarity: 0
+  width: 1
+  height: 1
+  maxStack: 5
+  price: 9
+  icon: {fileID: 21300000, guid: 5934c3704ca7fdf45b5cd0d8b0b66baf, type: 3}
+  mesh: {fileID: 4300000, guid: 640f83012b55d3d4fa882e76fcf4bb7b, type: 2}
+  material: {fileID: 2100000, guid: ccc936a5bf5706143b140cdfa500f48f, type: 2}
+  iconEuler: {x: 40, y: -30, z: 0}
+  holdOffset: {x: 0.01794589, y: -0.058080364, z: 0.03568925}
+  holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0.17
+  gripOffset: {x: 0, y: 0.055, z: 0.04}
+  gripEuler: {x: -35, y: 20, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 10
+  water: 2
+  health: 0
+  stamina: 0
+  useTime: 2
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

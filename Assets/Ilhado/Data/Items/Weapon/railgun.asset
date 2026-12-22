@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: railgun
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: railgun
+  displayName: Railgun
+  description: "Acelerador magn\xE9tico arrancado de um laborat\xF3rio militar. Segure at\xE9 carregar e solte: a agulha atravessa todo mundo que estiver na linha."
+  category: 1
+  rarity: 4
+  width: 6
+  height: 2
+  maxStack: 1
+  price: 5200
+  icon: {fileID: 21300000, guid: 60f4af2058a9c5341bcda902846c2984, type: 3}
+  mesh: {fileID: 4300000, guid: c11c615b41a3cbd439e4c653f5baedfe, type: 2}
+  material: {fileID: 2100000, guid: e51e13520cf09384c82b0e5194c7e682, type: 2}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: ee3c59ac93838284baecb21fc9da4ec3, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

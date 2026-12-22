@@ -235,7 +235,29 @@ namespace Ilhado
         BossReserved04,
         BossReserved05,
         BossReserved06,
-        BossReserved07
+        BossReserved07,
+        RotSkin,
+        RotSkinDark,
+        RotPale,
+        RotFlesh,
+        RotFleshDark,
+        ToxicGlow,
+        ToxicLight,
+        ToxicDark,
+        TrinitLight,
+        TrinitMid,
+        TrinitDark,
+        LifeVest,
+        Airliner,
+        AirlinerTeal,
+        AirlinerOrange,
+        HazmatSuit,
+        LeadGray,
+        LabWhite,
+        LabTeal,
+        JumpOrange,
+        AshBark,
+        CoreBlue
     }
 
     public static class Palette
@@ -469,14 +491,36 @@ namespace Ilhado
             new Color32(255, 196, 110, 255),
             new Color32(178, 172, 162, 255),
             new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
-            new Color32(255, 0, 255, 255),
+            new Color32(172, 190, 218, 255),
+            new Color32(128, 148, 186, 255),
+            new Color32(34, 54, 146, 255),
+            new Color32(152, 198, 255, 255),
+            new Color32(108, 32, 34, 255),
+            new Color32(74, 100, 148, 255),
+            new Color32(60, 34, 92, 255),
+            new Color32(56, 102, 164, 255),
+            new Color32(142, 156, 118, 255),
+            new Color32(96, 110, 84, 255),
+            new Color32(178, 180, 152, 255),
+            new Color32(140, 52, 52, 255),
+            new Color32(88, 30, 36, 255),
+            new Color32(176, 255, 84, 255),
+            new Color32(122, 206, 60, 255),
+            new Color32(62, 104, 36, 255),
+            new Color32(102, 156, 122, 255),
+            new Color32(62, 104, 82, 255),
+            new Color32(34, 58, 50, 255),
+            new Color32(255, 176, 32, 255),
+            new Color32(226, 230, 232, 255),
+            new Color32(28, 132, 140, 255),
+            new Color32(240, 130, 44, 255),
+            new Color32(216, 206, 72, 255),
+            new Color32(84, 88, 92, 255),
+            new Color32(222, 230, 230, 255),
+            new Color32(72, 150, 150, 255),
+            new Color32(226, 104, 40, 255),
+            new Color32(90, 82, 78, 255),
+            new Color32(110, 220, 255, 255),
         };
 
         public static int count => colors.Length;
@@ -492,6 +536,13 @@ namespace Ilhado
             int x = index % columns;
             int y = index / columns;
             return new Vector2((x + 0.5f) / columns, 1f - (y + 0.5f) / rows);
+        }
+
+        public static Color32 At(Vector2 uv)
+        {
+            int column = Mathf.Clamp((int)(uv.x * columns), 0, columns - 1);
+            int row = Mathf.Clamp((int)((1f - uv.y) * rows), 0, rows - 1);
+            return colors[Mathf.Min(row * columns + column, colors.Length - 1)];
         }
 
         public static Texture2D CreateTexture()

@@ -1002,6 +1002,7 @@ namespace Ilhado
                 }
             }
             struckPieces.Clear();
+            if (!isAirborne) CrushVehicles(transform.position + Vector3.up * 1.5f, new Vector3(footHalf.x, 2f, footHalf.y), amount);
             if (damaged == 0 || now < nextCrushFx) return;
             nextCrushFx = now + 0.55f;
             PlaySharedFx(BossSharedFx.Dust, contact, Mathf.Max(1.2f, radius * 0.3f));
@@ -1067,10 +1068,14 @@ namespace Ilhado
             struckPieces.Clear();
             for (int i = 0; i < count; i++)
             {
-                if (BossWorld.Classify(bodyHits[i]) != BossSurface.Structure) continue;
-                Crush(BossWorld.PieceOf(bodyHits[i]), damage, ref contact);
+                if (BossWorld.Classify(bodyHits[i]) != BossSurface.Structure || !DamageSystem.Exposed(point + Vector3.up * 1.2f, BossWorld.PieceOf(bodyHits[i]))) bodyHits[i] = null;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (bodyHits[i] != null) Crush(BossWorld.PieceOf(bodyHits[i]), damage, ref contact);
             }
             struckPieces.Clear();
+            CrushVehicles(center, half, damage);
             if (Game.resources != null) Game.resources.ServerFellRadius(point, area * 1.35f, 24);
         }
 

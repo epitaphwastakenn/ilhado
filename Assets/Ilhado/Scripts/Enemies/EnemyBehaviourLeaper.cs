@@ -41,6 +41,12 @@ namespace Ilhado
         Collider ignored;
         Transform fangs;
 
+        public override void Enlarge(float scale)
+        {
+            grabRange *= scale * 0.8f;
+            shakeOffDamage *= scale;
+        }
+
         protected override void Awake()
         {
             base.Awake();

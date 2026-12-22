@@ -42,7 +42,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
-  m_Color: {r: 1, g: 0.58, b: 0.25, a: 1}
+  m_Color: {r: 1, g: 0.66, b: 0.35, a: 1}
   m_Intensity: 4.5
   m_Range: 12
   m_SpotAngle: 30
@@ -404,7 +404,7 @@ ParticleSystem:
     enabled: 1
     type: 10
     angle: 25
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2
@@ -2738,7 +2738,7 @@ ParticleSystem:
     enabled: 1
     type: 4
     angle: 20
-    length: 5
+    length: 1
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
     donutRadius: 0.2

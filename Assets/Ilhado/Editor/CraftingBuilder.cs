@@ -70,7 +70,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta" }, null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua" }, null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -113,6 +113,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(hand, "bancada", 1, "Construção", ("madeira", 25), ("pedra", 5));
             yield return Recipe(hand, "fogueira", 1, "Construção", ("madeira", 8), ("pedra", 3));
             yield return Recipe(hand, "taco", 1, "Armas", ("madeira", 10));
+            yield return Recipe(hand, "tocha_parede", 2, "Construção", ("madeira", 6));
+            yield return Recipe(hand, "tocha_chao", 1, "Construção", ("madeira", 8));
             yield return Recipe(bench, "picareta_pedra", 1, "Ferramentas", ("madeira", 12), ("pedra", 15));
             yield return Recipe(bench, "machado_pedra", 1, "Ferramentas", ("madeira", 12), ("pedra", 12));
             yield return Recipe(bench, "bigorna", 1, "Construção", ("metal", 15), ("madeira", 15), ("pedra", 10));
@@ -123,9 +125,13 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "bandeira", 1, "Construção", ("madeira", 10), ("pano", 5), ("metal", 5));
             yield return Recipe(bench, "cadeado", 1, "Construção", ("metal", 6));
             yield return Recipe(bench, "teclado", 1, "Construção", ("metal", 12));
+            yield return Recipe(bench, "kit_reparo", 1, "Ferramentas", ("metal", 10), ("pano", 2), ("corda", 1));
             yield return Recipe(bench, "mochila_pequena", 1, "Roupas", ("pano", 12), ("corda", 2));
             yield return Recipe(bench, "armario_madeira", 1, "Construção", ("madeira", 40));
             yield return Recipe(bench, "armario_metal", 1, "Construção", ("metal", 45));
+            yield return Recipe(bench, "lampiao_mesa", 1, "Construção", ("metal", 4), ("pano", 1));
+            yield return Recipe(bench, "lampiao_teto", 1, "Construção", ("metal", 6), ("pano", 1));
+            yield return Recipe(bench, "poste_madeira", 1, "Construção", ("madeira", 18), ("metal", 4), ("pano", 1));
             yield return Recipe(weapons, "municao_22", 15, "Munição", ("metal", 1), ("polvora", 1));
             yield return Recipe(weapons, "municao_9mm", 10, "Munição", ("metal", 2), ("polvora", 1));
             yield return Recipe(weapons, "municao_45", 10, "Munição", ("metal", 3), ("polvora", 1));
@@ -145,7 +151,12 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
             yield return Recipe(anvil, "cofre_metal", 1, "Construção", ("metal", 70), ("cadeado", 1));
             yield return Recipe(anvil, "cofre_reforcado", 1, "Construção", ("metal", 120), ("teclado", 1));
+            yield return Recipe(anvil, "braseiro", 1, "Construção", ("metal", 14), ("madeira", 6));
             yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
+            yield return Recipe(CraftingStationKind.Campfire, "peixe_assado", 1, "Comida", ("peixe", 1));
+            yield return Recipe(CraftingStationKind.Campfire, "milho_assado", 1, "Comida", ("milho", 1));
+            yield return Recipe(CraftingStationKind.Campfire, "cogumelo_assado", 1, "Comida", ("cogumelo", 2));
+            yield return Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1));
         }
 
         static RecipeDraft Recipe(CraftingStationKind station, string result, int amount, string category, params (string id, int amount)[] ingredients)

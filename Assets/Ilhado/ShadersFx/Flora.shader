@@ -10,6 +10,7 @@ Shader "Ilhado/Flora"
         _Blaze ("Brasa", Float) = 1
         _Keep ("Nao some", Range(0, 1)) = 0
         _Root ("Raiz e altura", Vector) = (0, 0, 0, 6)
+        _Sway ("Balanco da arvore", Float) = 0
     }
     SubShader
     {
@@ -26,6 +27,7 @@ Shader "Ilhado/Flora"
             #pragma fragment FloraFrag
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP

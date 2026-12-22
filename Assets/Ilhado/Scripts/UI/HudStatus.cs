@@ -6,10 +6,10 @@ namespace Ilhado
 {
     public class HudStatus : MonoBehaviour, IHudElement
     {
-        public float gap = 10f;
-        public Vector2 size = new Vector2(318f, 46f);
+        public Vector2 size = new Vector2(372f, 46f);
 
         Hud hud;
+        HudSlot slot;
         RectTransform panel;
         RectTransform icon;
         Image fill;
@@ -22,7 +22,8 @@ namespace Ilhado
             hud = owner;
             Image background = UiKit.Panel(transform, "BrokenLeg", UiTheme.panel, false);
             panel = background.rectTransform;
-            UiKit.Place(panel, Vector2.zero, Vector2.zero, new Vector2(24f, 24f), size);
+            UiKit.Place(panel, Vector2.zero, Vector2.zero, new Vector2(HudStack.edge, HudStack.edge), size);
+            slot = hud.stack.Add(HudZone.Vitals, panel, 0);
             UiKit.Outline(panel, UiTheme.bad, 1f);
             icon = UiKit.CreateRect("Icon", panel);
             UiKit.Place(icon, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(26f, 0f), new Vector2(34f, 34f));
@@ -65,8 +66,6 @@ namespace Ilhado
             float remaining = vitals != null && vitals.isAlive ? vitals.brokenLegRemaining : 0f;
             Show(remaining > 0f);
             if (remaining <= 0f) return;
-            float bottom = hud.bars != null ? 24f + hud.bars.height + gap : 200f;
-            if (!Mathf.Approximately(panel.anchoredPosition.y, bottom)) panel.anchoredPosition = new Vector2(24f, bottom);
             fill.fillAmount = Mathf.Clamp01(remaining / Mathf.Max(1f, vitals.brokenLegSeconds));
             int seconds = Mathf.CeilToInt(remaining);
             if (seconds == shownSeconds) return;
@@ -79,6 +78,7 @@ namespace Ilhado
             if (shown == visible) return;
             shown = visible;
             shownSeconds = -1;
+            slot.Show(visible, size.y);
             panel.gameObject.SetActive(visible);
         }
     }

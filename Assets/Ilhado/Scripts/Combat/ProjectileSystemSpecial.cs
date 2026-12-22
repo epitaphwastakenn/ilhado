@@ -265,7 +265,7 @@ namespace Ilhado
             for (int i = 0; i < blockers; i++)
             {
                 Collider wall = hits[i].collider;
-                if (wall == null || projectile.ignoreRoot != null && wall.transform.IsChildOf(projectile.ignoreRoot)) continue;
+                if (wall == null || projectile.ignoreRoot != null && (wall.transform.IsChildOf(projectile.ignoreRoot) || Vehicle.Carries(wall, projectile.ignoreRoot))) continue;
                 var solid = wall.GetComponentInParent<IDamageable>() as Component;
                 if (solid != null && DamageSystem.Classify(solid, out _) != DamageTargetKind.Structure) continue;
                 limit = Mathf.Min(limit, hits[i].distance);
@@ -277,7 +277,7 @@ namespace Ilhado
             {
                 RaycastHit hit = sweeps[i];
                 Collider collider = hit.collider;
-                if (collider == null || hit.distance >= best || projectile.ignoreRoot != null && collider.transform.IsChildOf(projectile.ignoreRoot)) continue;
+                if (collider == null || hit.distance >= best || projectile.ignoreRoot != null && (collider.transform.IsChildOf(projectile.ignoreRoot) || Vehicle.Carries(collider, projectile.ignoreRoot))) continue;
                 IDamageable damageable = collider.GetComponentInParent<IDamageable>();
                 var target = damageable as Component;
                 if (target == null || !damageable.isAlive || target == projectile.lastTarget || target == projectile.earlierTarget) continue;

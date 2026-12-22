@@ -24,7 +24,9 @@ namespace Ilhado
         public int height;
         public bool valid;
         public bool merge;
+        public int level;
         public bool rotated;
+        public string refusal;
     }
 
     public class DragController : MonoBehaviour
@@ -33,12 +35,14 @@ namespace Ilhado
         RectTransform layer;
         ItemView ghost;
         TextMeshProUGUI hint;
+        RectTransform hintPlate;
         ItemView sourceView;
         GameObject lastHit;
         GridView previewGrid;
         InventorySlot previewSlot;
         DropPlan plan;
         Vector2 pointer;
+        Vector2 hintAnchor;
         bool sourceRotated;
 
         public bool isDragging { get; private set; }
@@ -59,13 +63,15 @@ namespace Ilhado
             ghost.rectTransform.anchorMax = center;
             ghost.rectTransform.pivot = center;
             ghost.gameObject.SetActive(false);
-            hint = UiKit.Label(layer, "DicaArraste", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center);
+            hintPlate = UiKit.Panel(layer, "DicaArraste", UiTheme.panelSolid, false).rectTransform;
+            hintPlate.anchorMin = center;
+            hintPlate.anchorMax = center;
+            hintPlate.pivot = center;
+            hint = UiKit.Label(hintPlate, "Texto", "", UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Center);
             hint.fontStyle = FontStyles.Bold;
             hint.textWrappingMode = TextWrappingModes.NoWrap;
-            hint.rectTransform.anchorMin = center;
-            hint.rectTransform.anchorMax = center;
-            hint.rectTransform.sizeDelta = new Vector2(360f, 28f);
-            hint.gameObject.SetActive(false);
+            UiKit.Stretch(hint.rectTransform);
+            hintPlate.gameObject.SetActive(false);
         }
 
         public bool Begin(ItemView view, PointerEventData eventData, bool half)
@@ -84,7 +90,7 @@ namespace Ilhado
             pointer = eventData.position;
             ghost.gameObject.SetActive(true);
             ghost.transform.SetAsLastSibling();
-            hint.transform.SetAsLastSibling();
+            hintPlate.SetAsLastSibling();
             BindGhost();
             Track(eventData.pointerCurrentRaycast.gameObject);
             Sfx.Play(SfxId.UiMove, 0.35f);
@@ -149,7 +155,15 @@ namespace Ilhado
             if (!InventoryUi.ScreenToLocal(layer, pointer, screen.uiCamera, out Vector2 local)) return;
             ghost.rectTransform.anchoredPosition = local;
             float half = ghost.rectTransform.sizeDelta.y * 0.5f;
-            hint.rectTransform.anchoredPosition = local + new Vector2(0f, -half - 20f);
+            hintAnchor = local + new Vector2(0f, -half - 24f);
+            PlaceHint();
+        }
+
+        void PlaceHint()
+        {
+            float room = Mathf.Max(0f, (layer.rect.width - hintPlate.sizeDelta.x) * 0.5f - 8f);
+            float middle = layer.rect.center.x;
+            hintPlate.anchoredPosition = new Vector2(Mathf.Clamp(hintAnchor.x, middle - room, middle + room), hintAnchor.y);
         }
 
         void Track(GameObject hit)
@@ -181,6 +195,7 @@ namespace Ilhado
                 }
                 result.kind = DropKind.Equipment;
                 result.valid = screen.CanEquipTo(source, stack, slot.slot);
+                result.level = result.valid && ItemLevels.CanFuse(slot.stack, stack) ? ItemLevels.Level(stack) + 1 : 0;
                 return result;
             }
             GridView grid = hit.GetComponentInParent<GridView>();
@@ -198,9 +213,10 @@ namespace Ilhado
             if (grid.TryGetCell(pointer, screen.uiCamera, out Vector2Int cell))
             {
                 int under = data.EntryAt(cell.x, cell.y);
-                if (under >= 0 && under != ignore && !(grid.area == InventoryArea.Ground && source.area == InventoryArea.Ground) && data.TryGet(under, out InventoryEntry entry) && InventoryRules.CanMerge(entry.stack, stack))
+                if (under >= 0 && under != ignore && !(grid.area == InventoryArea.Ground && source.area == InventoryArea.Ground) && data.TryGet(under, out InventoryEntry entry) && InventoryRules.CanCombine(entry.stack, stack))
                 {
                     result.merge = true;
+                    result.level = ItemLevels.CanFuse(entry.stack, stack) ? ItemLevels.Level(stack) + 1 : 0;
                     result.x = entry.x;
                     result.y = entry.y;
                     result.width = entry.width;
@@ -209,6 +225,7 @@ namespace Ilhado
                     result.valid = screen.CanPlaceInto(source, grid);
                     return result;
                 }
+                if (under >= 0 && under != ignore && grid.area != InventoryArea.Ground && data.TryGet(under, out InventoryEntry other) && ItemLevels.SameMod(stack.definition, other.stack, stack)) result.refusal = ItemLevels.Refusal(stack.definition, other.stack, stack);
             }
             Vector2Int size = InventoryRules.Footprint(stack, rotated);
             Vector2Int topLeft = grid.TopLeftFor(pointer, screen.uiCamera, size.x, size.y);
@@ -253,7 +270,7 @@ namespace Ilhado
                     plan.grid.ShowPreview(plan.x, plan.y, plan.width, plan.height, plan.valid);
                     if (plan.merge)
                     {
-                        text = "Juntar";
+                        text = plan.level > 0 ? "Juntar: nível " + plan.level : "Juntar";
                         color = UiTheme.good;
                     }
                     else if (plan.grid.area == InventoryArea.Ground && source.area != InventoryArea.Ground)
@@ -261,11 +278,16 @@ namespace Ilhado
                         text = "Largar no chão";
                         color = UiTheme.accent;
                     }
+                    else if (!plan.valid && plan.refusal != null)
+                    {
+                        text = plan.refusal;
+                        color = UiTheme.bad;
+                    }
                     break;
                 case DropKind.Equipment:
                     previewSlot = plan.slot;
                     plan.slot.SetDropState(plan.valid ? 1 : 2);
-                    text = plan.valid ? plan.slot.stack.isEmpty ? "Equipar" : "Trocar" : "Não serve aqui";
+                    text = plan.valid ? plan.level > 0 ? "Juntar: nível " + plan.level : plan.slot.stack.isEmpty ? "Equipar" : "Trocar" : "Não serve aqui";
                     color = plan.valid ? UiTheme.good : UiTheme.bad;
                     break;
                 case DropKind.Hotbar:
@@ -282,7 +304,10 @@ namespace Ilhado
             InventoryUi.SetText(hint, text);
             hint.color = color;
             bool show = text.Length > 0;
-            if (hint.gameObject.activeSelf != show) hint.gameObject.SetActive(show);
+            if (hintPlate.gameObject.activeSelf != show) hintPlate.gameObject.SetActive(show);
+            if (!show) return;
+            hintPlate.sizeDelta = new Vector2(Mathf.Ceil(hint.GetPreferredValues(text).x) + 20f, 28f);
+            PlaceHint();
         }
 
         void Apply(DropPlan target)
@@ -292,7 +317,7 @@ namespace Ilhado
                 case DropKind.Grid:
                     if (!target.valid)
                     {
-                        screen.Feedback("Não cabe aqui", true);
+                        screen.Feedback(target.refusal ?? "Não cabe aqui", true);
                         return;
                     }
                     InventoryRef destination = target.grid.Ref(target.x, target.y);
@@ -324,7 +349,7 @@ namespace Ilhado
             sourceView = null;
             lastHit = null;
             if (ghost != null && ghost.gameObject.activeSelf) ghost.gameObject.SetActive(false);
-            if (hint != null && hint.gameObject.activeSelf) hint.gameObject.SetActive(false);
+            if (hintPlate != null && hintPlate.gameObject.activeSelf) hintPlate.gameObject.SetActive(false);
             if (previewGrid != null) previewGrid.HidePreview();
             if (previewSlot != null) previewSlot.SetDropState(0);
             previewGrid = null;

@@ -79,6 +79,7 @@ namespace Ilhado
         float tornadoReady;
         float gait;
         float walkBlend;
+        float planted;
         bool tornadoesCut;
 
         bool fury => inPhaseTwo;
@@ -103,6 +104,8 @@ namespace Ilhado
             Vector3 root = tail[0].localPosition;
             DesertBossKit.SolveChain(tailStrike, tailLengths, new Vector2(root.z, root.y), new Vector2(tailReach, 1.2f), stingerTip, new Vector2(0f, 45f));
         }
+
+        protected override RavagePose ravagePose => new RavagePose(stateTailWindup, stateTailStrike, fxImpact, 1.8f);
 
         protected override IEnumerator ServerBrain()
         {
@@ -488,22 +491,24 @@ namespace Ilhado
         {
             int half = Mathf.Max(1, legs.Length / 2);
             bool digging = state == stateBurrow || state == stateUnderground || isIntro;
+            float dt = Time.deltaTime;
+            planted = Mathf.MoveTowards(planted, digging ? 0f : 1f, dt * 4f);
+            TrackSides(7.5f, strideLength, dt);
             for (int i = 0; i < legs.Length; i++)
             {
                 Transform leg = legs[i];
                 if (leg == null) continue;
                 float side = i < half ? -1f : 1f;
                 int index = i % half;
-                bool groupA = (index % 2 == 0) == (side < 0f);
-                float phase = (gait + (groupA ? 0f : 0.5f) + index * 0.06f) * Mathf.PI * 2f;
-                float lift = Mathf.Max(0f, Mathf.Sin(phase)) * 22f * walkBlend + Mathf.Sin(clock * 1.7f + i) * 1.5f;
-                float swing = Mathf.Cos(phase) * 15f * walkBlend;
+                float swing = LegStep(i / half, index, index * 0.06f, out float raise) * 15f;
+                float lift = 0f;
                 if (digging)
                 {
                     lift = 12f + Mathf.Sin(clock * 16f + i * 1.3f) * 16f;
                     swing = Mathf.Cos(clock * 16f + i * 1.3f) * 14f;
                 }
                 leg.localRotation = Quaternion.Euler(0f, -side * swing, side * lift);
+                PlantLeg(i, leg, new Vector3(side * 5.57f, -2.81f, 1.6f - index * 1.1f), raise * 1.5f, planted);
             }
         }
 

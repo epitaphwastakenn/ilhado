@@ -14,6 +14,7 @@ namespace Ilhado.EditorTools
             TunePipeline(AssetPaths.pipelineAsset);
             TunePipeline(AssetPaths.mobilePipelineAsset);
             DisableAmbientOcclusion(AssetPaths.rendererAsset);
+            SceneryBuilder.AddFeature(AssetPaths.rendererAsset);
             ConfigureQuality();
             ConfigurePhysics();
             ConfigurePlayer();
@@ -69,7 +70,7 @@ namespace Ilhado.EditorTools
                 return;
             }
             bool changed = false;
-            foreach (int layer in new[] { Layers.world, Layers.enemy, Layers.viewModel, Layers.player, Layers.structure, Layers.item, Layers.boss })
+            foreach (int layer in new[] { Layers.world, Layers.enemy, Layers.viewModel, Layers.player, Layers.structure, Layers.item, Layers.boss, Layers.vehicle, Layers.vehicleHull })
             {
                 string layerName = Layers.NameOf(layer);
                 if (string.IsNullOrEmpty(layerName) || layer >= layers.arraySize) continue;
@@ -97,7 +98,7 @@ namespace Ilhado.EditorTools
             SetNumber(serialized, "m_MainLightShadowmapResolution", 2048f);
             SetNumber(serialized, "m_ShadowDistance", 120f);
             SetNumber(serialized, "m_ShadowCascadeCount", 3f);
-            SetNumber(serialized, "m_SoftShadowsSupported", 0f);
+            SetNumber(serialized, "m_SoftShadowsSupported", path == AssetPaths.pipelineAsset ? 1f : 0f);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(asset);
         }
@@ -159,6 +160,18 @@ namespace Ilhado.EditorTools
             Physics.IgnoreLayerCollision(Layers.boss, Layers.boss, true);
             Physics.IgnoreLayerCollision(Layers.boss, Layers.structure, true);
             Physics.IgnoreLayerCollision(Layers.boss, Layers.player, true);
+            ConfigureVehicles();
+        }
+
+        static void ConfigureVehicles()
+        {
+            int solid = Layers.defaultMask | Layers.worldMask | Layers.structureMask | 1 << Layers.pane | Layers.vehicleMask;
+            int living = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.itemMask;
+            for (int layer = 0; layer < 32; layer++)
+            {
+                Physics.IgnoreLayerCollision(Layers.vehicle, layer, (solid & 1 << layer) == 0);
+                Physics.IgnoreLayerCollision(Layers.vehicleHull, layer, (living & 1 << layer) == 0);
+            }
         }
 
         static void ImportTextMeshPro()

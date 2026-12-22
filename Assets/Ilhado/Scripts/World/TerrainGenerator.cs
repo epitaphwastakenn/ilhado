@@ -51,6 +51,7 @@ namespace Ilhado
         public MapDefinition map { get; private set; }
         public int seed { get; private set; }
         public int generation { get; private set; }
+        public int worldGeneration { get; private set; }
         public Biome biome { get; private set; }
         public float seaLevel { get; private set; }
         public float boundaryRadius { get; private set; } = 145f;
@@ -81,7 +82,7 @@ namespace Ilhado
             mapTexture = null;
         }
 
-        public void GenerateWorld(MapDefinition map, int seed)
+        public void GenerateWorld(MapDefinition map, int seed, int requestedGeneration = 0)
         {
             if (map == null)
             {
@@ -92,6 +93,7 @@ namespace Ilhado
             ClearGenerated();
             this.map = map;
             this.seed = seed;
+            worldGeneration = requestedGeneration > 0 ? requestedGeneration : SaveMigration.currentGeneration;
             generation++;
             biome = map.biome;
             seaLevel = map.seaLevel;
@@ -119,13 +121,16 @@ namespace Ilhado
             }
             PlanClearings(worldSeed, pois);
             ApplyPatches();
+            PlanDeadzone(pois);
+            GradeRoads(pois);
             PlanCaves(worldSeed, pois);
+            PlaceGuest(worldSeed, pois);
             BuildTerrain(worldSeed);
             ResetObstacles();
             BuildCaves();
             try
             {
-                Scatter(worldSeed, pois);
+                ScatterAround(worldSeed, pois);
             }
             catch (System.Exception exception)
             {
@@ -279,6 +284,11 @@ namespace Ilhado
         {
             swatch = Swatch.WaterDeep;
             if (triangleSwatches == null) return false;
+            if (roadNetwork != null && roadNetwork.Paved(x, z))
+            {
+                swatch = Swatch.Asphalt;
+                return true;
+            }
             float gx = (x - origin) / step;
             float gz = (z - origin) / step;
             if (!(gx >= 0f) || !(gz >= 0f) || gx >= cells || gz >= cells) return false;
@@ -440,6 +450,7 @@ namespace Ilhado
                 float z = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
                 var center = new Vector2(x, z);
                 if (center.magnitude > islandRadius * .81f || InClearing(center, 62) || terrainShape.InPond(x, z, 34)) continue;
+                if (worldGeneration >= 2 && RoadWithin(center, 34f)) continue;
                 float y = GetHeight(x, z);
                 if (y < seaLevel + 2f || (pois != null && pois.IsInsidePoi(new Vector3(x, y, z), 38))) continue;
                 bool dry = true;
@@ -569,6 +580,10 @@ namespace Ilhado
                         if (biome == Biome.Desert) return roll < 0.08f ? Swatch.Clay : even ? Swatch.Sandstone : Swatch.SandstoneDark;
                         return roll < 0.1f ? Swatch.TreantMoss : even ? Swatch.StoneBlock : Swatch.StoneBlockDark;
                     }
+                case GroundStyle.DeadZone:
+                    if (biome == Biome.Tundra) return roll < 0.5f ? Swatch.TundraRock : roll < 0.8f ? Swatch.SnowShadow : Swatch.Gravel;
+                    if (biome == Biome.Desert) return roll < 0.5f ? Swatch.Cinder : roll < 0.8f ? Swatch.DesertVarnish : Swatch.Basalt;
+                    return roll < 0.5f ? Swatch.Mud : roll < 0.8f ? Swatch.Ichor : Swatch.Cinder;
                 default:
                     if (biome == Biome.Tundra) return roll < 0.6f ? Swatch.SnowShadow : roll < 0.8f ? Swatch.Dirt : Swatch.Snow;
                     if (biome == Biome.Desert) return roll < 0.6f ? Swatch.DesertSandDark : Swatch.Clay;

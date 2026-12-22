@@ -67,6 +67,7 @@ namespace Ilhado
         const float huntRange = 170f;
         const float bulletGravity = 9.81f;
         const int blockMask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
+        const int walkMask = blockMask | Layers.vehicleHullMask;
         const float giveUpSeconds = 24f;
         const float weakSpotRange = 9f;
         const float fighterSpacing = 1.7f;
@@ -91,6 +92,7 @@ namespace Ilhado
         public float headFraction = 0.62f;
         public Vector3 headCenter;
         public float headRadius;
+        public Collider headHit;
         public float aggroRange = 28f;
         public float leashRange = 55f;
         public bool isRanged;
@@ -121,6 +123,7 @@ namespace Ilhado
         public Color tracerColor = new Color(1f, 0.45f, 0.3f, 1f);
         public EnemyGun[] guns = new EnemyGun[0];
         public EnemyDrop[] drops = new EnemyDrop[0];
+        public float corpseTime;
 
         public NetworkVariable<float> health = new NetworkVariable<float>(45f);
         public NetworkVariable<float> healthMax = new NetworkVariable<float>(45f);
@@ -128,6 +131,7 @@ namespace Ilhado
         public NetworkVariable<byte> statusFlags = new NetworkVariable<byte>(0);
 
         CharacterController controller;
+        GameObject hitbox;
         EnemyAnimator animator;
         Vector3 planarVelocity;
         Vector3 knockback;
@@ -248,6 +252,8 @@ namespace Ilhado
             controller = GetComponent<CharacterController>();
             animator = GetComponent<EnemyAnimator>();
             behaviour = GetComponent<EnemyBehaviour>();
+            Transform shell = transform.Find("Hitbox");
+            hitbox = shell != null ? shell.gameObject : null;
             yaw = transform.eulerAngles.y;
         }
 
@@ -255,6 +261,7 @@ namespace Ilhado
         {
             variant = guns != null && guns.Length > 0 ? (int)(Scramble(NetworkObjectId) % (ulong)guns.Length) : -1;
             ApplyGun();
+            BeginChampion();
             if (Game.enemies != null) Game.enemies.Register(this);
             if (isPolice) marksmen.Add(NetworkObjectId);
             if (IsServer)
@@ -277,6 +284,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             if (Game.enemies != null) Game.enemies.Unregister(this);
+            champion.OnValueChanged -= OnChampionChanged;
             if (IsServer && camp != null) camp.Forget(this);
             marksmen.Remove(NetworkObjectId);
         }
@@ -436,10 +444,16 @@ namespace Ilhado
             RefreshStatus();
         }
 
+        void Soften()
+        {
+            if (controller != null && controller.enabled) controller.enabled = false;
+            if (hitbox != null && hitbox.activeSelf) hitbox.SetActive(false);
+        }
+
         void Update()
         {
             if (!IsSpawned) return;
-            if (controller != null && controller.enabled && animState.Value == (byte)EnemyAnim.Dead) controller.enabled = false;
+            if (animState.Value == (byte)EnemyAnim.Dead) Soften();
             if (!IsServer) return;
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
             ServerTick(Time.deltaTime);
@@ -736,7 +750,7 @@ namespace Ilhado
                 DropBash();
                 return;
             }
-            var info = new DamageInfo(damage * structureDamageMultiplier, bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
+            var info = new DamageInfo(damage * structureDamageMultiplier * (isChampion ? championDamage : 1f), bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
             piece.ApplyDamage(info);
             blockedTime = 0f;
             lastSensed = Mathf.Max(lastSensed, Time.time - 1f);
@@ -911,7 +925,7 @@ namespace Ilhado
                 float probe = Mathf.Max(1.1f, radius + speed * 0.4f);
                 float stepHeight = controller != null ? controller.stepOffset : 0.3f;
                 Vector3 low = position + Vector3.up * (castRadius + Mathf.Max(0.12f, stepHeight + 0.04f));
-                wallAhead = Physics.SphereCast(low, castRadius, direction, out RaycastHit hit, probe, blockMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.6f && hit.point.y - position.y > stepHeight;
+                wallAhead = Physics.SphereCast(low, castRadius, direction, out RaycastHit hit, probe, walkMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.6f && hit.point.y - position.y > stepHeight;
                 ledgeAhead = false;
                 doorAhead = false;
                 if (wallAhead)
@@ -923,7 +937,7 @@ namespace Ilhado
                     {
                         float jumpHeight = jumpSpeed * jumpSpeed / (-2f * gravity);
                         Vector3 high = position + Vector3.up * (jumpHeight + castRadius + 0.05f);
-                        ledgeAhead = !Physics.SphereCast(new Ray(high, direction), castRadius, probe, blockMask, QueryTriggerInteraction.Ignore);
+                        ledgeAhead = !Physics.SphereCast(new Ray(high, direction), castRadius, probe, walkMask, QueryTriggerInteraction.Ignore);
                     }
                     if (followTimer <= 0f)
                     {
@@ -1298,7 +1312,7 @@ namespace Ilhado
             spotKind = SpotKind.None;
             animState.Value = (byte)EnemyAnim.Dead;
             statusFlags.Value = 0;
-            deathTimer = despawnDelay;
+            deathTimer = despawnDelay + corpseTime;
             pendingHit = false;
             pendingCritical = false;
             if (controller != null) controller.enabled = false;
@@ -1345,6 +1359,7 @@ namespace Ilhado
             {
                 for (int i = 0; i < drops.Length; i++) index = Roll(items, drops[i], origin, index);
             }
+            DropChampionPrize(items, origin, lootLuck, ref index);
             EnemyGun current = gun;
             if (current == null) return;
             index = Roll(items, current.ammoDrop, origin, index);

@@ -50,10 +50,10 @@ namespace Ilhado
             hud = owner;
             Image background = UiKit.Panel(transform, "Panel", UiTheme.panel, false);
             panel = background.rectTransform;
-            home = new Vector2(24f, 24f);
+            home = new Vector2(HudStack.edge, HudStack.edge);
             UiKit.Place(panel, Vector2.zero, Vector2.zero, home, new Vector2(width, 100f));
             UiKit.Outline(panel, UiTheme.border);
-            health = CreateRow("Vida", "♥ Vida", UiTheme.health, true);
+            health = CreateRow("Vida", "Vida", UiTheme.health, true);
             food = CreateRow("Comida", "Comida", UiTheme.food, false);
             water = CreateRow("Agua", "Água", UiTheme.water, false);
             stamina = CreateRow("Estamina", "Estamina", UiTheme.stamina, false);
@@ -71,7 +71,7 @@ namespace Ilhado
         {
             var row = new Row { color = color };
             row.rect = UiKit.CreateRect(name, panel);
-            row.label = UiCoreStyle.Line(UiKit.Label(row.rect, "Label", title, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left));
+            row.label = UiCoreStyle.Line(UiKit.Label(row.rect, "Label", title, UiTheme.smallSize, UiTheme.textSoft, TextAlignmentOptions.Left));
             UiKit.Place(row.label.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(104f, rowHeight));
             Image barBackground = UiKit.Bar(row.rect, "Bar", color, out row.fill);
             RectTransform barRect = barBackground.rectTransform;
@@ -89,7 +89,7 @@ namespace Ilhado
                 UiKit.Stretch(row.trail.rectTransform, 2f, 2f, 2f, 2f);
                 row.fill.transform.SetAsLastSibling();
             }
-            row.value = UiCoreStyle.Line(UiKit.Label(row.rect, "Value", string.Empty, UiTheme.bodySize - 2f, UiTheme.text, TextAlignmentOptions.Right));
+            row.value = UiCoreStyle.Line(UiKit.Label(row.rect, "Value", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Right));
             row.value.fontStyle = FontStyles.Bold;
             UiKit.Place(row.value.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(58f, rowHeight));
             return row;
@@ -190,7 +190,7 @@ namespace Ilhado
         void Warn(Row row, float value01, bool alive)
         {
             bool low = alive && value01 < lowNeed;
-            Color target = low ? (Mathf.Repeat(clock * 2f, 1f) < 0.5f ? UiTheme.bad : UiTheme.text) : UiTheme.textDim;
+            Color target = low ? (Mathf.Repeat(clock * 2f, 1f) < 0.5f ? UiTheme.bad : UiTheme.text) : UiTheme.textSoft;
             if (row.label.color != target) row.label.color = target;
             Color fillColor = value01 <= 0.001f && alive ? UiTheme.bad : row.color;
             if (row.fill.color != fillColor) row.fill.color = fillColor;
@@ -201,7 +201,7 @@ namespace Ilhado
             if (food01 < lowNeed && !hungerWarned)
             {
                 hungerWarned = true;
-                hud.Notify("Você está com fome. Procure comida!", UiTheme.food);
+                hud.Notify("Você está com fome.", UiTheme.food);
             }
             else if (food01 > lowNeed + 0.1f)
             {
@@ -210,7 +210,7 @@ namespace Ilhado
             if (water01 < lowNeed && !thirstWarned)
             {
                 thirstWarned = true;
-                hud.Notify("Você está com sede. Beba alguma coisa!", UiTheme.water);
+                hud.Notify("Você está com sede.", UiTheme.water);
             }
             else if (water01 > lowNeed + 0.1f)
             {

@@ -25,6 +25,8 @@ namespace Ilhado
 
         public virtual void ServerBegin() { }
 
+        public virtual void Enlarge(float scale) { }
+
         public virtual bool ServerSteer(float dt, Vector3 position, out Vector3 desired)
         {
             desired = Vector3.zero;
@@ -64,6 +66,8 @@ namespace Ilhado
             }
             Animate(dt);
         }
+
+        public void ServerStage(byte value) => Enter(value);
 
         protected void Enter(byte value)
         {

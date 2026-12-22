@@ -233,6 +233,25 @@ namespace Ilhado
             for (int i = 0; i < other.indices.Count; i++) indices.Add(start + other.indices[i]);
         }
 
+        public void Weave(Vector3[] points, Vector3[] directions, Vector2[] paints, int[] triangles, Vector3 offset)
+        {
+            int start = vertices.Count;
+            Matrix4x4 facing = matrix.inverse.transpose;
+            bool mirrored = matrix.determinant < 0f;
+            for (int i = 0; i < points.Length; i++)
+            {
+                vertices.Add(matrix.MultiplyPoint3x4(points[i] + offset));
+                normals.Add(facing.MultiplyVector(directions[i]).normalized);
+                uvs.Add(paints[i]);
+            }
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                indices.Add(start + triangles[i]);
+                indices.Add(start + triangles[mirrored ? i + 2 : i + 1]);
+                indices.Add(start + triangles[mirrored ? i + 1 : i + 2]);
+            }
+        }
+
         public Bounds Range(int fromTriangle, Matrix4x4 frame)
         {
             var min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);

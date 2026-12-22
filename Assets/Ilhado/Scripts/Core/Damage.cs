@@ -16,7 +16,11 @@ namespace Ilhado
         Poison,
         Frost,
         Debug,
-        Drown
+        Drown,
+        Radiation,
+        Vehicle,
+        Lightning,
+        Laser
     }
 
     public enum AttackerKind : byte
@@ -88,6 +92,7 @@ namespace Ilhado
         public bool melee;
         public bool structure;
         public bool player;
+        public bool periodic;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -98,6 +103,7 @@ namespace Ilhado
             serializer.SerializeValue(ref melee);
             serializer.SerializeValue(ref structure);
             serializer.SerializeValue(ref player);
+            serializer.SerializeValue(ref periodic);
         }
     }
 

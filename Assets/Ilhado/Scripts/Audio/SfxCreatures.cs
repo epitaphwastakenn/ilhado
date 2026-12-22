@@ -13,7 +13,7 @@ namespace Ilhado
                 case SfxId.BombHiss: return new SfxSettings { volume = 0.7f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 40f };
                 case SfxId.BatScreech: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.12f, maxVoices = 3, priority = 4, variants = 2, maxDistance = 55f };
                 case SfxId.FrogCroak: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.12f, maxVoices = 3, priority = 3, variants = 2, maxDistance = 45f };
-                case SfxId.WarHorn: return new SfxSettings { volume = 0.95f, pitchVariance = 0.02f, minInterval = 0.6f, maxVoices = 2, priority = 6, spatialBlend = 0.85f, maxDistance = 140f };
+                case SfxId.WarHorn: return new SfxSettings { volume = 0.75f, pitchVariance = 0.02f, minInterval = 0.6f, maxVoices = 2, priority = 6, spatialBlend = 0.85f, maxDistance = 140f };
                 case SfxId.GhostWail: return new SfxSettings { volume = 0.55f, pitchVariance = 0.05f, minInterval = 0.4f, maxVoices = 3, priority = 4, variants = 2, maxDistance = 38f };
                 case SfxId.BugChitter: return new SfxSettings { volume = 0.55f, pitchVariance = 0.06f, minInterval = 0.06f, maxVoices = 4, priority = 3, variants = 2, maxDistance = 38f };
                 case SfxId.JarBreak: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 4, maxDistance = 60f };

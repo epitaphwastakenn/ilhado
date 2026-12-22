@@ -1,0 +1,67 @@
+from BICHOS_kit import *
+
+m = Model('muda_ancia')
+m.bone('corpo', (0, 0.3, 0))
+m.bone('tronco', (0, 0.75, 0), 'corpo')
+m.bone('copa', (0, 1.42, -0.02), 'tronco')
+m.bone('olhos', (0, 1.17, 0.2), 'tronco')
+m.bone('bracoE', (-0.17, 1.08, 0.02), 'tronco', True)
+m.bone('maoE', (-0.45, 1.22, 0.16), 'bracoE', True)
+m.bone('raizE', (-0.12, 0.38, 0.06), 'corpo', True)
+m.bone('raizT', (0, 0.38, -0.12), 'corpo')
+
+c = Clay(0.0145, 0.04)
+c.chain([(0, 0.4, 0), (0, 0.8, 0.0), (0, 1.2, 0.0), (0, 1.5, -0.02)], [0.24, 0.2, 0.215, 0.17], ['corpo', 'tronco', 'tronco'], 0.08)
+for x, z, bone in ((-0.44, 0.24, 'raizE'), (-0.36, -0.28, 'raizE')): c.chain([(x * 0.3, 0.4, z * 0.3), (x * 0.72, 0.26, z * 0.72), (x, 0.045, z), (x * 1.3, 0.03, z * 1.35)], [0.12, 0.092, 0.06, 0.02], bone, 0.09, True)
+c.chain([(0, 0.4, -0.1), (0, 0.22, -0.34), (0, 0.045, -0.46), (0.03, 0.03, -0.62)], [0.11, 0.08, 0.052, 0.018], 'raizT', 0.08)
+c.chain([(-0.14, 1.07, 0.02), (-0.33, 1.08, 0.08), (-0.45, 1.22, 0.16)], [0.075, 0.058, 0.05], 'bracoE', 0.05, True)
+c.chain([(-0.45, 1.22, 0.16), (-0.52, 1.38, 0.25)], [0.05, 0.044], 'maoE', 0.02, True)
+for dx, dy, dz in ((-0.1, 0.12, 0.05), (0.0, 0.15, 0.1), (0.09, 0.08, 0.1), (-0.03, -0.02, 0.15)): c.cone((-0.52, 1.38, 0.25), (-0.52 + dx, 1.38 + dy, 0.25 + dz), 0.036, 0.009, 'maoE', 0.025, True)
+c.cone((-0.2, 1.31, 0.13), (-0.03, 1.215, 0.2), 0.05, 0.062, 'tronco', 0.04, True)
+c.cone((0, 1.17, 0.19), (0.0, 1.05, 0.3), 0.045, 0.036, 'tronco', 0.04)
+c.cone((0.12, 1.38, -0.12), (0.3, 1.62, -0.2), 0.055, 0.03, 'tronco', 0.05)
+c.cone((-0.1, 1.4, 0.02), (-0.26, 1.66, 0.04), 0.05, 0.028, 'tronco', 0.05)
+c.ball((-0.1, 1.17, 0.215), (0.075, 0.06, 0.06), 'tronco', 0.03, euler(0, -20, 18), True, True)
+c.ball((0, 0.935, 0.24), (0.15, 0.055, 0.12), 'tronco', 0.02, None, False, True)
+for a, y0, y1, r in ((62, 0.55, 1.05, 0.215), (-48, 0.62, 0.86, 0.21), (105, 0.8, 1.4, 0.21), (-118, 0.5, 1.3, 0.21), (160, 0.7, 1.45, 0.205), (-160, 0.45, 0.95, 0.22)):
+    s, t = math.sin(math.radians(a)), math.cos(math.radians(a))
+    c.cone((s * r, y0, t * r), (s * r * 0.97, y1, t * r * 0.97), 0.016, 0.024, 'tronco', 0.02, cut=True)
+c.box((0, -0.3, 0), (2, 0.3, 2), 'corpo', 0.012, None, 0.005, cut=True)
+c.paint('RootDark', lambda p: 0.13 + 0.035 * np.sin(p[:, 0] * 26) + 0.03 * np.sin(p[:, 2] * 31) - p[:, 1])
+c.paint('RootDark', inside(brush((0, 0.935, 0.245), (0.165, 0.07, 0.13)), *pair(brush((-0.1, 1.17, 0.215), (0.085, 0.07, 0.07), euler(0, -20, 18)))))
+c.paint('TreantMoss', inside(brush((-0.2, 1.42, -0.1), (0.13, 0.17, 0.16)), brush((0.21, 0.62, -0.08), (0.08, 0.2, 0.14)), brush((-0.18, 0.5, 0.16), (0.1, 0.12, 0.1)), stroke((-0.3, 1.13, 0.05), (-0.18, 1.14, -0.02), 0.04, 0.05)))
+c.crisp = 0.07
+bark = c.mesh(1900, 'TreantBark', symmetric=False)
+for k, x in enumerate((-0.095, -0.035, 0.035, 0.09)):
+    bark.spike((x, 0.985, 0.235 - abs(x) * 0.35), (x, 0.925 - (k % 2) * 0.012, 0.243 - abs(x) * 0.35), 0.024, 'LogEnd', 'tronco', 4, steps=1)
+    bark.spike((x + 0.025, 0.888, 0.235 - abs(x) * 0.35), (x + 0.025, 0.94 + (k % 2) * 0.012, 0.243 - abs(x) * 0.35), 0.022, 'LogEnd', 'tronco', 4, steps=1)
+tones = ('LeafLight', 'LeafMid', 'LeafDark')
+bright = ('MeadowGrass', 'LeafLight', 'LeafMid')
+bark.rock((0.0, 1.78, -0.02), (0.5, 0.34, 0.46), 4, 'copa', tones, 34)
+bark.rock((0.33, 1.72, -0.16), (0.3, 0.25, 0.3), 9, 'copa', bright, 24)
+bark.rock((-0.32, 1.75, 0.06), (0.31, 0.26, 0.3), 14, 'copa', tones, 24)
+bark.rock((0.06, 2.04, -0.06), (0.3, 0.22, 0.28), 23, 'copa', bright, 24)
+bark.rock((0.05, 1.63, 0.24), (0.27, 0.17, 0.2), 31, 'copa', tones, 20)
+for side in (-1, 1):
+    hand = 'maoE' if side < 0 else 'maoD'
+    for dx, dy, dz, turn in ((-0.13, 0.17, 0.07, -30), (0.01, 0.21, 0.13, 10), (0.13, 0.12, 0.13, 50)):
+        base = np.array((side * (0.52 - dx * 0.55), 1.38 + dy * 0.55, 0.25 + dz * 0.55))
+        tip = np.array((side * (0.52 - dx * 1.5), 1.38 + dy * 1.35, 0.25 + dz * 1.4))
+        bark.spike(base, tip, 0.05, 'LeafLight' if turn > 0 else 'LeafMid', hand, 6, (0, 0.03, 0), steps=3, flat=0.28)
+for x, y, z, r, tilt in ((0.225, 0.78, 0.06, 0.07, -60), (0.235, 0.67, 0.1, 0.05, -70), (0.215, 0.7, -0.02, 0.042, -65)):
+    frame = euler(0, 0, tilt)
+    out = np.array((x, y, z)) + frame @ np.array((0, 0.05, 0))
+    bark.tube([(x - 0.03, y - 0.01, z), out], [r * 0.4, r * 0.34], 'MushroomCream', 'tronco', 6, 60)
+    bark.sphere(out, (r, r * 0.72, r), 'MushroomRed', 'tronco', frame, 4, 8, bottom=0.55)
+    for a in (0, 2.1, 4.2): bark.sphere(out + frame @ np.array((math.cos(a) * r * 0.55, r * 0.55, math.sin(a) * r * 0.55)), r * 0.17, 'White', 'tronco', None, 3, 5)
+for i in range(5):
+    a = math.tau * i / 5
+    center = np.array((-0.2, 1.98, 0.27))
+    face = facing((-0.25, 0.35, 1))
+    bark.sphere(center + face @ np.array((math.cos(a) * 0.055, math.sin(a) * 0.055, 0)), (0.05, 0.05, 0.02), 'BlossomPink', 'copa', face, 3, 6)
+bark.sphere((-0.206, 1.988, 0.292), 0.032, 'BlossomYellow', 'copa', None, 4, 6)
+m.part('Corpo', bark)
+eyes = Pile()
+for side in (-1, 1): eyes.sphere((side * 0.1, 1.172, 0.183), (0.05, 0.034, 0.034), 'Poison', 'olhos', euler(0, side * 20, side * 18), 6, 10)
+m.part('Brilho', eyes, 'olhos')
+m.finish(zoom=1.35)

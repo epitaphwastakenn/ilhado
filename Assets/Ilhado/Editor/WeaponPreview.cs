@@ -75,11 +75,13 @@ namespace Ilhado.EditorTools
 
         static Mesh Rifle(string name, WeaponModel model, float cycle)
         {
-            if (model.bolt == null) return model.kit.ToMesh(name);
+            var pieces = model.parts.FindAll(part => !part.loose).ConvertAll(part => (part.kit, Matrix4x4.identity));
+            if (model.bolt == null) return Assemble(name, model.kit, pieces.ToArray());
             var pivot = model.boltPivot;
             var lift = Quaternion.AngleAxis(Mathf.Clamp01(cycle * 2) * 55, Vector3.forward);
             var travel = Vector3.back * (Mathf.Clamp01(cycle * 2 - 1) * model.boltTravel);
-            return Assemble(name, model.kit, (model.bolt, Matrix4x4.TRS(pivot + travel - lift * pivot, lift, Vector3.one)));
+            pieces.Add((model.bolt, Matrix4x4.TRS(pivot + travel - lift * pivot, lift, Vector3.one)));
+            return Assemble(name, model.kit, pieces.ToArray());
         }
 
         public static void Special()

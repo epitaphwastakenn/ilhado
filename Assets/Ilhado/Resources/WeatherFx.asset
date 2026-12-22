@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16584ad008d8474c878a851b5305e73c, type: 3}
+  m_Name: WeatherFx
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeatherLibrary
+  view: {fileID: 1598459688678244374, guid: cfd9acaeaadca2349b5ffcfa1baf8bf5, type: 3}
+  bolts:
+  - {fileID: 3628589960153099488, guid: 29e9e3a3d65ab5e438d3998f217164e8, type: 3}
+  - {fileID: 9045466305228050901, guid: 3853268abba8ef54ea922d7df8602c0d, type: 3}
+  - {fileID: 2848698361325415059, guid: 089888ca26ffdb341a71e98bc86d34d8, type: 3}
+  - {fileID: 5605165829820758511, guid: 93bdb39ef27c8f84ba81b44d50cba575, type: 3}
+  - {fileID: 1721885194224018280, guid: 2b042181143540a4497fbe7479d4a93b, type: 3}
+  omen: {fileID: 6632897689648078661, guid: b1f197664eab98f468abf0917435a01e, type: 3}
+  impact: {fileID: 6942427442873074048, guid: 739e3034706fd0146a6ac3e671f47b69, type: 3}

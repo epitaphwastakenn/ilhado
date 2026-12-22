@@ -16,8 +16,8 @@ namespace Ilhado
         public float buttonSpacing = 10f;
         public float panelLeft = 620f;
         public float panelWidth = 880f;
-        public float hostHeight = 820f;
-        public float joinHeight = 780f;
+        public float hostHeight = 756f;
+        public float joinHeight = 736f;
         public int maxWorldNameLength = 28;
 
         enum Section
@@ -60,7 +60,6 @@ namespace Ilhado
         TextMeshProUGUI quickTitle;
         bool quickShown;
         Button createButton;
-        TextMeshProUGUI addressLabel;
         TextMeshProUGUI hostStatus;
         RectTransform joinPanel;
         UiCoreTween joinTween;
@@ -129,8 +128,8 @@ namespace Ilhado
             UiCoreStyle.TopLeft(title.rectTransform, 0f, 0f, 1100f, 180f);
             Image accent = UiKit.Panel(block, "Accent", UiTheme.accent, false);
             UiCoreStyle.TopLeft(accent.rectTransform, 10f, 184f, 150f, 6f);
-            TextMeshProUGUI tagline = UiCoreStyle.Line(UiCoreStyle.Text(block, "Tagline", "sobreviva, construa, saqueie", 34f, new Color(0.88f, 0.9f, 0.94f, 1f), TextAlignmentOptions.TopLeft));
-            UiCoreStyle.TopLeft(tagline.rectTransform, 8f, 198f, 1000f, 48f);
+            TextMeshProUGUI tagline = UiCoreStyle.Line(UiCoreStyle.Text(block, "Tagline", "sobreviva, construa, saqueie", UiTheme.headerSize, new Color(0.88f, 0.9f, 0.94f, 1f), TextAlignmentOptions.TopLeft));
+            UiCoreStyle.TopLeft(tagline.rectTransform, 8f, 202f, 1000f, 44f);
             titleTween = UiCoreTween.Attach(block, 0.45f);
         }
 
@@ -144,7 +143,7 @@ namespace Ilhado
             AddMenuButton("Quit", "Sair", Quit, ref y);
             hostFx = hostButton.GetComponent<MenuButtonFx>();
             joinFx = joinButton.GetComponent<MenuButtonFx>();
-            profileLabel = UiCoreStyle.Line(UiCoreStyle.Text(rect, "Profile", string.Empty, UiTheme.bodySize - 1f, UiTheme.textDim, TextAlignmentOptions.TopLeft));
+            profileLabel = UiCoreStyle.Line(UiCoreStyle.Text(rect, "Profile", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft));
             UiCoreStyle.TopLeft(profileLabel.rectTransform, columnLeft + 4f, y + 10f, buttonWidth + 60f, 30f);
             menuStatus = UiCoreStyle.Text(rect, "Status", string.Empty, UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.TopLeft);
             UiCoreStyle.TopLeft(menuStatus.rectTransform, columnLeft + 4f, y + 44f, buttonWidth + 40f, 60f);
@@ -152,7 +151,7 @@ namespace Ilhado
 
         Button AddMenuButton(string name, string label, UnityAction action, ref float y)
         {
-            Button button = UiCoreStyle.MenuButton(rect, name, label, action, 30f);
+            Button button = UiCoreStyle.MenuButton(rect, name, label, action, UiTheme.headerSize);
             ColorBlock colors = button.colors;
             colors.normalColor = buttonNormal;
             colors.highlightedColor = buttonHover;
@@ -167,94 +166,87 @@ namespace Ilhado
 
         void BuildFooter()
         {
-            TextMeshProUGUI version = UiCoreStyle.Line(UiKit.Label(rect, "Version", "Ilhado · versão alfa " + Application.version, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            TextMeshProUGUI version = UiCoreStyle.Line(UiKit.Label(rect, "Version", "versão alfa " + Application.version, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Place(version.rectTransform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 26f), new Vector2(600f, 24f));
-            updateNotice = UiCoreStyle.Line(UiKit.Label(rect, "UpdateNotice", string.Empty, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            updateNotice = UiCoreStyle.Line(UiKit.Label(rect, "UpdateNotice", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Place(updateNotice.rectTransform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 50f), new Vector2(600f, 24f));
-            updateButton = UiCoreStyle.AccentButton(rect, "UpdateNow", string.Empty, StartUpdate, UiTheme.smallSize + 1f);
+            updateButton = UiCoreStyle.AccentButton(rect, "UpdateNow", string.Empty, StartUpdate, UiTheme.smallSize);
             UiKit.Place((RectTransform)updateButton.transform, Vector2.zero, Vector2.zero, new Vector2(columnLeft, 58f), new Vector2(320f, 44f));
             updateButton.gameObject.SetActive(false);
-            TextMeshProUGUI hint = UiCoreStyle.Line(UiKit.Label(rect, "Hint", "Jogue com os amigos pelo Radmin VPN ou na mesma rede · porta " + GameSettings.defaultPort, UiTheme.tinySize + 1f, UiTheme.textDim, TextAlignmentOptions.BottomRight));
-            UiKit.Place(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 26f), new Vector2(800f, 24f));
         }
 
         RectTransform Panel(string name, string title, float height, out RectTransform body)
         {
             RectTransform panel = UiCoreStyle.Window(rect, name, title, new Vector2(panelWidth, height), out body, out TextMeshProUGUI titleLabel);
-            titleLabel.characterSpacing = 4f;
+            UiCoreStyle.CloseButton((RectTransform)titleLabel.transform.parent, Back);
             UiKit.Place(panel, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(panelLeft, -20f), new Vector2(panelWidth, height));
             return panel;
         }
 
         void BuildHostPanel()
         {
-            hostPanel = Panel("HostPanel", "HOSPEDAR", hostHeight, out RectTransform body);
+            hostPanel = Panel("HostPanel", "Hospedar", hostHeight, out RectTransform body);
             float width = panelWidth - 36f;
             UiCoreStyle.Section(body, "SavedSection", "Mundos salvos", 0f, width);
             worldList = UiKit.ScrollList(body, "Worlds", out ScrollRect scroll, 6f);
             scroll.scrollSensitivity = 40f;
             var frame = (RectTransform)scroll.transform;
             UiCoreStyle.TopLeft(frame, 0f, 32f, width, 220f);
-            emptyLabel = UiKit.Label(frame, "Empty", "Nenhum mundo salvo ainda. Crie um novo logo abaixo!", UiTheme.bodySize - 1f, UiTheme.textDim, TextAlignmentOptions.Center);
+            emptyLabel = UiKit.Label(frame, "Empty", "Nenhum mundo salvo ainda.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Stretch(emptyLabel.rectTransform, 20f, 20f, 20f, 20f);
             UiCoreStyle.Section(body, "NewSection", "Novo mundo", 270f, width);
             worldNameField = MenuWidgets.Field(body, "Nome do mundo", "Meu Mundo", new Vector2(0f, 304f), width);
             worldNameField.characterLimit = maxWorldNameLength;
             mapSelector = MenuWidgets.Selector(body, "Mapa", new Vector2(0f, 356f), width, OnMapStep);
             mapDescription = UiKit.Label(body, "MapDescription", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
-            UiCoreStyle.TopLeft(mapDescription.rectTransform, MenuWidgets.labelWidth, 404f, width - MenuWidgets.labelWidth, 52f);
-            seedField = MenuWidgets.Field(body, "Semente", "aleatória", new Vector2(0f, 460f), width);
+            UiCoreStyle.TopLeft(mapDescription.rectTransform, MenuWidgets.labelWidth, 404f, width - MenuWidgets.labelWidth, 64f);
+            seedField = MenuWidgets.Field(body, "Semente", "aleatória", new Vector2(0f, 474f), width);
             seedField.characterLimit = 24;
             var seedRect = (RectTransform)seedField.transform;
             seedRect.anchorMin = new Vector2(0f, 0.5f);
             seedRect.anchorMax = new Vector2(1f, 0.5f);
             seedRect.pivot = new Vector2(0f, 0.5f);
-            seedRect.offsetMin = new Vector2(0f, -20f);
-            seedRect.offsetMax = new Vector2(-170f, 20f);
-            Button randomSeed = UiCoreStyle.Button(seedRect.parent, "RandomSeed", "Aleatória", RandomizeSeed, UiTheme.smallSize + 1f);
-            UiKit.Place((RectTransform)randomSeed.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(160f, 40f));
+            seedRect.offsetMin = new Vector2(0f, -MenuWidgets.controlHeight * 0.5f);
+            seedRect.offsetMax = new Vector2(-142f, MenuWidgets.controlHeight * 0.5f);
+            Button randomSeed = UiCoreStyle.Button(seedRect.parent, "RandomSeed", "Sortear", RandomizeSeed, UiTheme.smallSize);
+            UiKit.Place((RectTransform)randomSeed.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(134f, MenuWidgets.controlHeight));
             float half = (width - 24f) * 0.5f;
-            pvpToggle = MenuWidgets.Toggle(body, "PvP", new Vector2(0f, 512f), half, ShowRules);
+            pvpToggle = MenuWidgets.Toggle(body, "PvP", new Vector2(0f, 526f), half, ShowRules);
             pvpToggle.Set(true);
-            coopToggle = MenuWidgets.Toggle(body, "Co-op (grupo único)", new Vector2(half + 24f, 512f), half, ShowRules);
-            rulesHint = UiCoreStyle.Line(UiKit.Label(body, "RulesHint", string.Empty, UiTheme.smallSize - 1f, UiTheme.textDim, TextAlignmentOptions.TopLeft));
-            UiCoreStyle.TopLeft(rulesHint.rectTransform, 0f, 562f, width, 24f);
+            coopToggle = MenuWidgets.Toggle(body, "Co-op", new Vector2(half + 24f, 526f), half, ShowRules);
+            rulesHint = UiCoreStyle.Line(UiKit.Label(body, "RulesHint", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft));
+            UiCoreStyle.TopLeft(rulesHint.rectTransform, 0f, 578f, width, 26f);
             ShowRules(false);
-            addressLabel = UiKit.Label(body, "Addresses", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
-            UiCoreStyle.TopLeft(addressLabel.rectTransform, 0f, 596f, width - 190f, 64f);
-            Button copyButton = UiCoreStyle.Button(body, "CopyAddress", "Copiar IP", CopyHostAddress, UiTheme.smallSize + 1f);
-            UiCoreStyle.TopLeft((RectTransform)copyButton.transform, width - 176f, 598f, 176f, 42f);
-            createButton = UiCoreStyle.AccentButton(body, "Create", "Criar e hospedar", Create, UiTheme.bodySize + 2f);
-            UiKit.Place((RectTransform)createButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(300f, 56f));
+            createButton = UiCoreStyle.AccentButton(body, "Create", "Criar e hospedar", Create);
+            UiKit.Place((RectTransform)createButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(280f, UiTheme.buttonLarge));
             hostStatus = UiKit.Label(body, "Status", string.Empty, UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.Left);
-            UiKit.Place(hostStatus.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(width - 320f, 56f));
+            UiKit.Place(hostStatus.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(width - 300f, UiTheme.buttonLarge));
             hostTween = UiCoreTween.Attach(hostPanel, 0.16f);
             hostTween.Hide();
         }
 
         void BuildJoinPanel()
         {
-            joinPanel = Panel("JoinPanel", "ENTRAR", joinHeight, out RectTransform body);
+            joinPanel = Panel("JoinPanel", "Entrar", joinHeight, out RectTransform body);
             float width = panelWidth - 36f;
-            UiCoreStyle.Section(body, "ServersSection", "Servidores na rede", 0f, width - 150f);
-            Button refresh = UiCoreStyle.Button(body, "Refresh", "Atualizar", RefreshServers, UiTheme.smallSize);
-            UiCoreStyle.TopLeft((RectTransform)refresh.transform, width - 130f, -6f, 130f, 34f);
+            UiCoreStyle.Section(body, "ServersSection", "Na sua rede", 0f, width - 48f);
+            Button refresh = UiCoreStyle.IconButton(body, "Refresh", UiIcon.Reset, RefreshServers, 20f);
+            UiCoreStyle.Paint(refresh, Color.clear, UiTheme.rowHover);
+            UiCoreStyle.TopLeft((RectTransform)refresh.transform, width - UiTheme.buttonSmall, -6f, UiTheme.buttonSmall, UiTheme.buttonSmall);
             joinList = ServerListView.Create(body, "Servers", true);
             UiCoreStyle.TopLeft(joinList.rectTransform, 0f, 36f, width, 356f);
-            UiCoreStyle.Section(body, "ManualSection", "Entrar pelo IP", 410f, width);
-            TextMeshProUGUI help = UiKit.Label(body, "Help", "Não apareceu na lista? Peça o IP do Radmin VPN (começa com 26.) para quem está hospedando.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft);
-            UiCoreStyle.TopLeft(help.rectTransform, 0f, 444f, width, 28f);
-            addressField = MenuWidgets.Field(body, "Endereço IP", "26.x.x.x", new Vector2(0f, 478f), width);
+            UiCoreStyle.Section(body, "ManualSection", "Pelo IP", 410f, width);
+            addressField = MenuWidgets.Field(body, "Endereço", "IP de quem está hospedando", new Vector2(0f, 446f), width);
             addressField.characterLimit = 64;
             addressField.onSubmit.AddListener(SubmitJoin);
-            portField = MenuWidgets.Field(body, "Porta", GameSettings.defaultPort.ToString(), new Vector2(0f, 530f), width);
+            portField = MenuWidgets.Field(body, "Porta", GameSettings.defaultPort.ToString(), new Vector2(0f, 498f), width);
             portField.characterLimit = 5;
             portField.contentType = TMP_InputField.ContentType.IntegerNumber;
             portField.onSubmit.AddListener(SubmitJoin);
-            connectButton = UiCoreStyle.AccentButton(body, "Connect", "Conectar", Connect, UiTheme.bodySize + 2f);
-            UiKit.Place((RectTransform)connectButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(260f, 56f));
+            connectButton = UiCoreStyle.AccentButton(body, "Connect", "Conectar", Connect);
+            UiKit.Place((RectTransform)connectButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(240f, UiTheme.buttonLarge));
             joinStatus = UiKit.Label(body, "Status", string.Empty, UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.Left);
-            UiKit.Place(joinStatus.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(width - 280f, 72f));
+            UiKit.Place(joinStatus.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(width - 260f, 72f));
             joinTween = UiCoreTween.Attach(joinPanel, 0.16f);
             joinTween.Hide();
         }
@@ -263,7 +255,7 @@ namespace Ilhado
         {
             quickPanel = UiKit.CreateRect("QuickServers", rect);
             UiCoreStyle.TopLeft(quickPanel, panelLeft, columnTop, 760f, 300f);
-            quickTitle = UiCoreStyle.Line(UiCoreStyle.Text(quickPanel, "Title", string.Empty, UiTheme.bodySize + 1f, UiTheme.accent, TextAlignmentOptions.TopLeft));
+            quickTitle = UiCoreStyle.Line(UiCoreStyle.Text(quickPanel, "Title", string.Empty, UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.TopLeft));
             quickTitle.fontStyle = FontStyles.Bold;
             UiCoreStyle.TopLeft(quickTitle.rectTransform, 2f, 0f, 740f, 32f);
             quickList = ServerListView.Create(quickPanel, "Servers", false);
@@ -274,7 +266,7 @@ namespace Ilhado
 
         void Update()
         {
-            if (GameInput.TakeRepairNotice()) GameEvents.Notify("Os controles padrão mudaram e algumas teclas suas entravam em conflito. Elas voltaram ao padrão: confira em Configurações.", UiTheme.accent);
+            if (GameInput.TakeRepairNotice()) GameEvents.Notify("Algumas teclas suas entravam em conflito e voltaram ao padrão. Confira em Configurações.", UiTheme.accent);
             if (shownBindings != GameInput.bindingsVersion) ShowRules(false);
             ShowUpdate();
             LanDiscovery discovery = ServerListView.discovery;
@@ -320,10 +312,10 @@ namespace Ilhado
         void ShowRules(bool changed)
         {
             string text;
-            if (coopToggle != null && coopToggle.value) text = "Co-op: todo mundo que entrar já cai no mesmo grupo, sem dano entre vocês, dividindo base, portas e caixas.";
-            else if (pvpToggle.value) text = "Com PvP, jogadores podem se atacar e raidar bases. Grupos podem ser criados dentro do jogo (tecla {Group}).";
-            else text = "Sem PvP, jogadores não se ferem, mas portas e caixas só abrem para o dono e o grupo dele (tecla {Group}).";
-            rulesHint.text = GameInput.FillKeys(text);
+            if (coopToggle != null && coopToggle.value) text = "Todo mundo no mesmo grupo: sem dano entre vocês, dividindo base, portas e caixas.";
+            else if (pvpToggle.value) text = "Jogadores podem se atacar e invadir bases. Quem é do mesmo grupo não se fere.";
+            else text = "Jogadores não se ferem. Portas e caixas só abrem para o dono e o grupo dele.";
+            rulesHint.text = text;
             shownBindings = GameInput.bindingsVersion;
         }
 
@@ -417,15 +409,8 @@ namespace Ilhado
             int count = MapCount();
             mapIndex = count > 0 ? Mathf.Clamp(mapIndex, 0, count - 1) : 0;
             ShowMap();
-            builder.Clear();
-            builder.Append(UiKit.Colored("Seus IPs:", UiTheme.text)).Append(' ');
-            SessionManager session = Game.session;
-            if (session != null) AppendAddresses(builder, session.LocalAddresses(), session.port);
-            else builder.Append("rede indisponível");
-            builder.Append('\n').Append("Na mesma rede, seu mundo aparece sozinho em \"Entrar\". Pelo IP: porta ").Append(session != null ? session.port : GameSettings.defaultPort).Append('.');
-            addressLabel.text = builder.ToString();
             SetStatus(hostStatus, string.Empty);
-            createButton.interactable = session != null;
+            createButton.interactable = Game.session != null;
         }
 
         void RefreshWorlds()
@@ -440,12 +425,12 @@ namespace Ilhado
             int count = worlds != null ? worlds.Length : 0;
             for (int i = 0; i < count; i++) worldRows.Add(CreateWorldRow(worlds[i]));
             emptyLabel.gameObject.SetActive(count == 0);
-            emptyLabel.text = save != null ? "Nenhum mundo salvo ainda. Crie um novo logo abaixo!" : "Sistema de salvamento indisponível.";
+            emptyLabel.text = save != null ? "Nenhum mundo salvo ainda." : "Sistema de salvamento indisponível.";
         }
 
         GameObject CreateWorldRow(WorldSummary summary)
         {
-            Image row = UiKit.Panel(worldList, "World", UiTheme.slot, false);
+            Image row = UiKit.Panel(worldList, "World", UiTheme.row, false);
             RectTransform rowRect = row.rectTransform;
             rowRect.sizeDelta = new Vector2(0f, 60f);
             TextMeshProUGUI nameLabel = UiCoreStyle.Line(UiKit.Label(rowRect, "Name", UiCoreStyle.Escape(summary.name), UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.TopLeft));
@@ -458,26 +443,22 @@ namespace Ilhado
             if (!string.IsNullOrEmpty(summary.gameVersion)) builder.Append("  ·  ").Append(summary.isNewer ? UiKit.Colored("v" + summary.gameVersion, UiTheme.bad) : "v" + summary.gameVersion);
             if (!string.IsNullOrEmpty(summary.importedFrom)) builder.Append("  ·  ").Append(UiKit.Colored("importado", UiTheme.info));
             if (summary.fromBackup) builder.Append("  ·  ").Append(UiKit.Colored("backup", UiTheme.accent));
-            TextMeshProUGUI infoLabel = UiCoreStyle.Line(UiKit.Label(rowRect, "Info", builder.ToString(), UiTheme.smallSize - 1f, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
+            TextMeshProUGUI infoLabel = UiCoreStyle.Line(UiKit.Label(rowRect, "Info", builder.ToString(), UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Stretch(infoLabel.rectTransform, 14f, 290f, 30f, 7f);
             string worldName = summary.name;
-            Button play = UiCoreStyle.AccentButton(rowRect, "Continue", "Continuar", () => Continue(worldName), UiTheme.smallSize + 1f);
+            Button play = UiCoreStyle.AccentButton(rowRect, "Continue", "Continuar", () => Continue(worldName), UiTheme.smallSize);
             UiKit.Place((RectTransform)play.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-126f, 0f), new Vector2(150f, 42f));
-            Button remove = UiCoreStyle.Button(rowRect, "Delete", "Apagar", () => Delete(worldName), UiTheme.smallSize + 1f);
+            Button remove = UiCoreStyle.Button(rowRect, "Delete", "Apagar", () => Delete(worldName), UiTheme.smallSize);
             UiKit.Place((RectTransform)remove.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(110f, 42f));
             return row.gameObject;
         }
 
-        void CopyHostAddress()
-        {
-            SessionManager session = Game.session;
-            CopyAddress(session != null ? session.LocalAddresses() : null, session != null ? session.port : GameSettings.defaultPort);
-        }
-
         void RefreshJoin()
         {
-            addressField.text = GameSettings.lastAddress;
-            portField.text = GameSettings.lastPort.ToString();
+            string address = GameSettings.lastAddress;
+            bool known = address.Length > 0 && !address.StartsWith("127.", System.StringComparison.Ordinal);
+            addressField.text = known ? address : string.Empty;
+            portField.text = (known ? GameSettings.lastPort : GameSettings.defaultPort).ToString();
             SetStatus(joinStatus, string.Empty);
             connectButton.interactable = Game.session != null;
         }
@@ -571,7 +552,7 @@ namespace Ilhado
         void Delete(string worldName)
         {
             if (root == null) return;
-            root.Confirm("Apagar mundo?", "\"" + worldName + "\" será apagado para sempre, com todas as bases e inventários. Isso não pode ser desfeito.", "Apagar", () => ConfirmDelete(worldName));
+            root.Confirm("Apagar mundo?", "\"" + worldName + "\" será apagado para sempre, com todas as bases e inventários.", "Apagar", () => ConfirmDelete(worldName));
         }
 
         void ConfirmDelete(string worldName)
@@ -626,7 +607,7 @@ namespace Ilhado
                 Application.Quit();
                 return;
             }
-            root.Confirm("Sair do jogo?", "Até a próxima, sobrevivente!", "Sair", Application.Quit);
+            root.Confirm("Sair do jogo?", "Seus mundos já estão salvos.", "Sair", Application.Quit);
         }
 
         void OnConnectionStatus(string status)
@@ -673,31 +654,12 @@ namespace Ilhado
             }
             if (best == null)
             {
-                GameEvents.Notify("Nenhum IP encontrado para copiar. O Radmin VPN está ligado?", UiTheme.bad);
+                GameEvents.Notify("Nenhum IP encontrado para copiar.", UiTheme.bad);
                 return false;
             }
             GUIUtility.systemCopyBuffer = best;
-            GameEvents.Notify("IP copiado: " + best + " (porta " + port + "). Mande para os seus amigos!", UiTheme.good);
+            GameEvents.Notify(port == GameSettings.defaultPort ? "IP copiado: " + best : "IP copiado: " + best + " (porta " + port + ")", UiTheme.good);
             return true;
-        }
-
-        public static void AppendAddresses(StringBuilder target, string[] addresses, ushort port)
-        {
-            if (addresses == null || addresses.Length == 0)
-            {
-                target.Append("nenhum IP encontrado (ligue o Radmin VPN)");
-                return;
-            }
-            for (int i = 0; i < addresses.Length; i++)
-            {
-                string address = addresses[i];
-                if (string.IsNullOrEmpty(address)) continue;
-                if (i > 0) target.Append("   ");
-                bool radmin = address.StartsWith("26.", System.StringComparison.Ordinal);
-                if (radmin) target.Append(UiKit.Colored(address, UiTheme.accent)).Append(" (Radmin)");
-                else target.Append(address);
-            }
-            target.Append("   ·   porta ").Append(port);
         }
     }
 }

@@ -37,8 +37,10 @@ namespace Ilhado
             growth = 0f;
             if (body != null) body.localScale = bodyScale * 0.05f;
             ShowBerries(ripe.Value, true);
-            Sfx.PlayAt(SfxId.Pickup, transform.position, 0.6f, 0.75f);
         }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        public void PlantedFxRpc() => Sfx.PlayAt(SfxId.Pickup, transform.position, 0.6f, 0.75f);
 
         public override void OnNetworkDespawn()
         {
@@ -64,7 +66,11 @@ namespace Ilhado
                 pop = Mathf.Min(1f, pop + deltaTime / 0.35f);
                 berries.localScale = berriesScale * Mathf.Max(0.01f, EaseOutBack(pop));
             }
-            if (IsServer && IsSpawned && !ripe.Value && Time.timeAsDouble >= ripeAt) ripe.Value = true;
+            if (IsServer && IsSpawned && !ripe.Value)
+            {
+                ripeAt -= deltaTime * (Weather.growthScale - 1f);
+                if (Time.timeAsDouble >= ripeAt) ripe.Value = true;
+            }
         }
 
         public string GetPrompt(PlayerAgent viewer) => ripe.Value ? "[E] Colher frutinhas" : "Frutinhas crescendo...";
@@ -86,8 +92,7 @@ namespace Ilhado
             offset.y = 0f;
             float reach = interactReach + 1f;
             if (offset.sqrMagnitude > reach * reach) return;
-            ResourceSystem.Give(player, berryItemId, berryAmount);
-            ResourceSystem.NotifyGain(player, berryItemId, berryAmount);
+            ResourceSystem.GiveShown(player, berryItemId, berryAmount, transform.position + Vector3.up * 0.8f);
             ripe.Value = false;
             ripeAt = Time.timeAsDouble + regrowTime;
             HarvestFxRpc();

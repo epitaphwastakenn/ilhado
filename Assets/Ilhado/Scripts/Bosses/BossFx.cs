@@ -11,7 +11,6 @@ namespace Ilhado
     public class BossFx : ScriptableObject
     {
         public const string resourcePath = "BossFx";
-        public const float nearSoundDistance = 20f;
 
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         public static event Action<BossTelegraphData> telegraphShown;
@@ -149,15 +148,7 @@ namespace Ilhado
 
         public static void Sound(SfxId id, Vector3 position, float volume, float pitch, float range)
         {
-            float distance = ListenerDistance(position);
-            if (distance > range) return;
-            if (distance <= nearSoundDistance)
-            {
-                Sfx.PlayAt(id, position, volume, pitch);
-                return;
-            }
-            float t = Mathf.Clamp01((distance - nearSoundDistance) / Mathf.Max(1f, range - nearSoundDistance));
-            Sfx.Play(id, volume * Mathf.Lerp(0.7f, 0.06f, t), pitch);
+            Sfx.PlayAt(id, position, volume, pitch, range);
         }
 
         public static void Shake(Vector3 position, float radius, float trauma)

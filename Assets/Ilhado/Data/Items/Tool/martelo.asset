@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: martelo
   displayName: Martelo
-  description: "Conserta suas constru\xE7\xF5es gastando material. Bate fraquinho."
+  description: "Conserta suas constru\xE7\xF5es e sobe as de metal at\xE9 o n\xEDvel 3, gastando material. Bate fraquinho."
   category: 4
   rarity: 0
   width: 1
@@ -27,6 +27,9 @@ MonoBehaviour:
   iconEuler: {x: 6, y: -90, z: 0}
   holdOffset: {x: 0, y: 0, z: 0}
   holdEuler: {x: 90, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0

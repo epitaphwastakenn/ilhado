@@ -143,14 +143,15 @@ namespace Ilhado
         {
             if (state.target is StructurePiece) return 1f;
             if (Submerged(state.target.transform.position)) return 60f;
+            float soaked = Weather.isRaining && !WeatherSystem.Covered(state.target.transform.position + Vector3.up * 1.5f) ? 3f : 1f;
             var vitals = state.target as PlayerVitals;
-            if (vitals == null) return 1f;
+            if (vitals == null) return soaked;
             PlayerAgent agent = vitals.GetComponent<PlayerAgent>();
             PlayerMotor motor = agent != null ? agent.motor : null;
-            if (motor == null || !motor.isProne) return 1f;
+            if (motor == null || !motor.isProne) return soaked;
             Vector3 velocity = motor.velocity;
             velocity.y = 0f;
-            return velocity.sqrMagnitude > 0.2f ? 5f : 2f;
+            return Mathf.Max(soaked, velocity.sqrMagnitude > 0.2f ? 5f : 2f);
         }
 
         void Warn(BodyState state)
@@ -169,7 +170,7 @@ namespace Ilhado
             Game.building.QueryNearby(piece.transform.position, 3.2f, nearPieces);
             if (nearPieces.Count == 0) return;
             StructurePiece next = nearPieces[Random.Range(0, nearPieces.Count)];
-            if (next == piece || next.tier != BuildTier.Wood || Mathf.Abs(next.center.y - piece.center.y) > 4f || IsBurning(next)) return;
+            if (next == piece || next.tier != BuildTier.Wood || Mathf.Abs(next.center.y - piece.center.y) > 4f || IsBurning(next) || !DamageSystem.Exposed(piece.center, next, piece)) return;
             Ignite(next, state.damagePerSecond, 6f, state.attacker, state.generation + 1);
         }
 
@@ -195,7 +196,7 @@ namespace Ilhado
             for (int i = 0; i < nearPieces.Count; i++)
             {
                 StructurePiece piece = nearPieces[i];
-                if (piece.tier != BuildTier.Wood || Mathf.Abs(piece.center.y - position.y) > 3.2f || Random.value > chance || IsBurning(piece)) continue;
+                if (piece.tier != BuildTier.Wood || Mathf.Abs(piece.center.y - position.y) > 3.2f || Random.value > chance || IsBurning(piece) || !DamageSystem.Exposed(position + Vector3.up * 0.6f, piece)) continue;
                 Ignite(piece, 5f, 7f, attacker, 0);
             }
         }

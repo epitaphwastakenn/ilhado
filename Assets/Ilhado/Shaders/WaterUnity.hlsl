@@ -74,6 +74,7 @@ void EnvLamps(float3 position, float3 normal, float3 view, float2 uv, float glos
 #endif
 }
 
+#include "../ShadersFx/WeatherRings.hlsl"
 #include "WaterMath.hlsl"
 #include "WaterSky.hlsl"
 #include "WaterShade.hlsl"

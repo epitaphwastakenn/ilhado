@@ -27,10 +27,40 @@ namespace Ilhado
             patrol.PlanBeat(site);
             for (int i = 0; i < rooms.Count; i++)
             {
-                if (rooms[i].poiIndex == poiIndex && rooms[i].tag == LootTag.Police && !rooms[i].outdoor) patrol.posts.Add(rooms[i].center);
+                if (rooms[i].poiIndex == poiIndex && (rooms[i].tag == LootTag.Police || rooms[i].tag == LootTag.Armory) && !rooms[i].outdoor) patrol.posts.Add(Post(rooms[i]));
             }
             patrol.Fill();
             return patrol;
+        }
+
+        static Vector3 Post(PoiLootRoom room)
+        {
+            Quaternion turn = Quaternion.Euler(0f, room.yaw, 0f);
+            for (int ring = 0; ring < 6; ring++)
+            {
+                int steps = ring == 0 ? 1 : 8;
+                for (int k = 0; k < steps; k++)
+                {
+                    float angle = k * Mathf.PI * 2f / steps;
+                    var offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (ring * 0.5f);
+                    if (Mathf.Abs(offset.x) > room.half.x - 0.6f || Mathf.Abs(offset.z) > room.half.y - 0.6f) continue;
+                    Vector3 spot = room.center + turn * offset;
+                    if (Clear(spot)) return spot;
+                }
+            }
+            return room.center;
+        }
+
+        static bool Clear(Vector3 spot) => !Physics.CheckCapsule(spot + Vector3.up * 0.5f, spot + Vector3.up * 1.5f, 0.4f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore);
+
+        static Vector3 Beside(Vector3 post, int seat)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 aside = post + new Vector3((seat + k) % 2 == 0 ? 0.6f : -0.6f, 0f, k < 2 ? 0.4f : -0.4f);
+                if (Clear(aside)) return aside;
+            }
+            return post;
         }
 
         void PlanBeat(PoiSite site)
@@ -92,13 +122,13 @@ namespace Ilhado
         protected override void SpawnOne(string enemyId)
         {
             int seat = FreeSeat();
-            bool guard = seat < guards && posts.Count > 0;
+            bool guard = seat < (posts.Count > 4 ? guards + 1 : guards) && posts.Count > 0;
             int node = -1;
             Enemy partner = null;
             Vector3 place;
             if (guard)
             {
-                place = posts[seat % posts.Count] + new Vector3(seat == 0 ? 0.6f : -0.6f, 0f, 0.4f);
+                place = Beside(posts[seat % posts.Count], seat);
             }
             else
             {
