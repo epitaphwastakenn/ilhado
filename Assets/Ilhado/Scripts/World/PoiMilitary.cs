@@ -84,9 +84,17 @@ namespace Ilhado
             PoiLayouts.Home(b, site);
             PoiStructures.Helipad(b, new Vector3(-13.4f, 0f, 13.8f), 0f, 9f);
             b.Reserve(new Vector3(-13.4f, 0f, 13.8f), new Vector2(4.8f, 4.8f), 0f);
+            var heavy = new Vector3(15.2f, 0f, 13.4f);
+            int draw = PoiGoods.Seed(b, heavy);
+            bool outside = b.terrain.worldGeneration < 3 || PoiVehicles.ArmorFor(draw) == PoiVehicles.launcher;
             for (int k = 0; k < 2; k++)
             {
                 var truck = new Vector3(10.2f + k * 4.2f, 0f, 13.2f);
+                if (k == 1 && !outside && b.TryReserve(heavy, new Vector2(1.9f, 4.4f), 0f, 0.1f))
+                {
+                    PoiVehicles.Armor(b, heavy, 180f, cloth);
+                    continue;
+                }
                 if (b.TryReserve(truck, new Vector2(1.3f, 3.4f), 0f, 0.3f)) PoiVehicles.Truck(b, truck, k == 0 ? 0f : 180f, cloth, true);
             }
             b.Crate(PoiLayouts.Local(b, 17.6f, 9.4f), 90f, true);
@@ -119,6 +127,8 @@ namespace Ilhado
             if (b.TryReserve(tank2, new Vector2(0.9f, 2.1f), 0f, 0.3f)) PoiStructures.FuelTank(b, tank2, 0f, cloth);
             Vector3 tent = new Vector3(0f, 0f, 12.6f);
             if (b.TryReserve(tent, new Vector2(2.3f, 3f), 90f, 0.3f)) PoiProps.BigTent(b, tent, 90f, cloth);
+            if (b.terrain.worldGeneration < 3) PoiVehicles.ArmorOutside(b, new Vector3(-10f, 0f, half + 8f), 90f, cloth, PoiGoods.Seed(b, new Vector3(-10f, 0f, half + 8f)));
+            else if (outside) PoiVehicles.ArmorOutside(b, new Vector3(-10f, 0f, half + 8f), 90f, cloth, draw);
             Special(b, desert, tundra, cloth);
             for (int k = 0; k < 3; k++)
             {

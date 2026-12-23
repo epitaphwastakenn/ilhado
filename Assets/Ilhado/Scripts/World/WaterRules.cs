@@ -51,6 +51,7 @@ namespace Ilhado
                 case ItemCategory.Explosive:
                 case ItemCategory.Currency:
                 case ItemCategory.Relic:
+                case ItemCategory.Attachment:
                 case ItemCategory.Mod: return false;
                 case ItemCategory.Melee: return item.id == "taco";
                 case ItemCategory.Material: return item.id == "madeira" || item.id == "corda" || item.id == "pano";

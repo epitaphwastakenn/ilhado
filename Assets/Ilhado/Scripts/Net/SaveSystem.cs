@@ -545,6 +545,8 @@ namespace Ilhado
                 record.food = vitals.food.Value;
                 record.water = vitals.water.Value;
                 record.brokenLeg = vitals.brokenLegRemaining;
+                record.temporaryHealth = vitals.temporaryHealth.Value;
+                record.numb = vitals.numbRemaining;
             }
             record.groupId = player.groupId.Value;
             record.admin = AdminSystem.Has(player, AdminMark.Admin);
@@ -593,12 +595,13 @@ namespace Ilhado
                 vitals.water.Value = Mathf.Clamp(save.water, 0f, 100f);
                 vitals.health.Value = Mathf.Clamp(save.health, 1f, Mathf.Max(1f, vitals.maxHealth));
                 vitals.ServerBreakLeg(save.brokenLeg);
+                vitals.ServerRestoreRelief(save.temporaryHealth, save.numb);
             }
             player.ServerTeleport(SafePosition(player, save.position), save.yaw);
             return true;
         }
 
-        Vector3 SafePosition(PlayerAgent player, Vector3 position)
+        internal Vector3 SafePosition(PlayerAgent player, Vector3 position)
         {
             if (!IsFinite(position) || position.y < -200f || position.y > 2000f) return Game.session != null ? Game.session.SpawnPointFor(player) : Vector3.up * 30f;
             TerrainGenerator terrain = Game.terrain;
@@ -609,7 +612,7 @@ namespace Ilhado
             if (position.y > terrain.seaLevel + 0.5f)
             {
                 Physics.SyncTransforms();
-                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 120f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = new Vector3(hit.point.x, Mathf.Max(hit.point.y, terrain.seaLevel - 1f), hit.point.z);
+                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 2400f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = new Vector3(hit.point.x, Mathf.Max(hit.point.y, terrain.seaLevel - 1f), hit.point.z);
             }
             return position + Vector3.up * 0.1f;
         }

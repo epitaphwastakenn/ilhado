@@ -15,25 +15,25 @@ MonoBehaviour:
   weaponClass: 6
   fireMode: 0
   origin: 2
-  hitscan: 0
+  hitscan: 1
   ammoItem: {fileID: 11400000, guid: d098ae7494538524381d131cd5b8728e, type: 2}
   magazineSize: 1
   reloadTime: 1.8
   fireRate: 1.2
   burstCount: 3
   pellets: 1
-  damage: 90
-  pvpScale: 1.2222222
+  damage: 30
+  pvpScale: 2
   headshotMultiplier: 2.5
   structureDamage: 0.03
-  projectileSpeed: 70
-  projectileGravity: 1.6
-  range: 200
-  falloffStart: 100
-  falloffEnd: 200
-  falloffMinimum: 0.9
+  projectileSpeed: 400
+  projectileGravity: 0
+  range: 400
+  falloffStart: 0
+  falloffEnd: 0
+  falloffMinimum: 1
   hipSpread: 2.5
-  adsSpread: 0.1
+  adsSpread: 0.02
   moveSpread: 1
   airSpread: 3
   bloomPerShot: 0
@@ -79,7 +79,7 @@ MonoBehaviour:
   fireSound: 31
   voice: 9
   voicePitch: 1
-  voiceVolume: 1
+  voiceVolume: 0.75
   layerVoice: 3
   layerPitch: 1
   layerVolume: 0

@@ -35,6 +35,8 @@ namespace Ilhado
         float flap;
         float spread;
 
+        public override bool isBusy => true;
+
         public override void Enlarge(float scale)
         {
             altitude += 1.5f;

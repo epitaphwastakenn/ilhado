@@ -18,7 +18,10 @@ namespace Ilhado
         Bow,
         Minigun,
         Railgun,
-        Rocket
+        Rocket,
+        Suppressed,
+        Tank,
+        Autocannon
     }
 
     [DisallowMultipleComponent]
@@ -82,10 +85,13 @@ namespace Ilhado
             new Profile(SfxId.GunFiftyClose, SfxId.GunFiftyNear, SfxId.GunFiftyFar, SfxId.GunTailLarge, 1000f),
             new Profile(SfxId.GunShotgunClose, SfxId.GunShotgunNear, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f),
             new Profile(SfxId.GunLmgClose, SfxId.GunLmgNear, SfxId.GunLmgFar, SfxId.GunTailMedium, 700f),
-            new Profile(SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, 70f),
+            new Profile(SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, SfxId.ShootBow, 40f),
             new Profile(SfxId.MinigunShot, SfxId.MinigunShot, SfxId.GunLmgFar, SfxId.GunTailMedium, 700f),
             new Profile(SfxId.RailShot, SfxId.RailShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 900f),
-            new Profile(SfxId.RocketLaunch, SfxId.RocketLaunch, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f)
+            new Profile(SfxId.RocketLaunch, SfxId.RocketLaunch, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f),
+            new Profile(SfxId.GunSuppressedClose, SfxId.GunSuppressedNear, SfxId.GunSuppressedNear, SfxId.GunSuppressedNear, 75f),
+            new Profile(SfxId.TankShot, SfxId.TankShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 1100f),
+            new Profile(SfxId.AutocannonShot, SfxId.AutocannonShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 900f)
         };
 
         public static GunAudio instance { get; private set; }

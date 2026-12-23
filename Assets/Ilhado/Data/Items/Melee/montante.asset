@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: montante
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: montante
+  displayName: Montante
+  description: Mais alto que muita gente. Lento, mas varre tudo em volta. Segure para virar um redemoinho.
+  category: 3
+  rarity: 2
+  width: 2
+  height: 5
+  maxStack: 1
+  price: 900
+  icon: {fileID: 21300000, guid: 583cf9b94a7d70946a4579f1889099d1, type: 3}
+  mesh: {fileID: 4300000, guid: 39844e4541c6bb242a421d4002deb57a, type: 2}
+  material: {fileID: 2100000, guid: c051dd9c80905744e9a3f1c7c3b74ac2, type: 2}
+  iconEuler: {x: 6, y: -90, z: 0}
+  holdOffset: {x: 0, y: 0, z: 0}
+  holdEuler: {x: 90, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  reservedCells: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 11400000, guid: fb2571ad72aa353479958808ed9c9ae7, type: 2}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

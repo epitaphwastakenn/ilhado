@@ -17,6 +17,7 @@ namespace Ilhado
                 case AdminAction.Boss: return SpawnBoss(actor, id, out problem);
                 case AdminAction.Vehicle: return SpawnVehicle(actor, id, out problem);
                 case AdminAction.Repair: return RepairVehicle(actor, out problem);
+                case AdminAction.Unlock: return UnlockVehicle(actor, out problem);
                 case AdminAction.Place: return GoToPlace(actor, amount, out problem);
                 case AdminAction.InfiniteAmmo:
                     infiniteAmmo.Value = !infiniteAmmo.Value;
@@ -255,12 +256,23 @@ namespace Ilhado
                 problem = "Veículo não encontrado.";
                 return null;
             }
-            return vehicles.ServerSpawnAdmin(id, actor.transform) != null ? "criou um veículo: " + prefab.displayName + "." : null;
+            Vehicle made = vehicles.ServerSpawnAdmin(id, actor.transform);
+            if (made == null) return null;
+            float distance = Vector3.Distance(made.transform.position, actor.transform.position);
+            return "criou um veículo: " + prefab.displayName + (distance > 25f ? " (a " + Mathf.RoundToInt(distance) + " m)." : ".");
         }
 
-        static string RepairVehicle(PlayerAgent actor, out string problem)
+        static string UnlockVehicle(PlayerAgent actor, out string problem)
         {
-            problem = "Nenhum veículo por perto.";
+            Vehicle best = NearestVehicle(actor);
+            problem = best == null ? "Nenhum veículo por perto." : best.displayName + " não está trancado.";
+            if (best == null || !best.isLocked) return null;
+            best.ServerUnlock();
+            return "destrancou: " + best.displayName + ".";
+        }
+
+        static Vehicle NearestVehicle(PlayerAgent actor)
+        {
             Vehicle best = actor.seat != null && actor.seat.isSeated ? actor.seat.vehicle : null;
             float nearest = 15f;
             if (best == null)
@@ -273,9 +285,18 @@ namespace Ilhado
                     best = vehicle;
                 }
             }
+            return best;
+        }
+
+        static string RepairVehicle(PlayerAgent actor, out string problem)
+        {
+            problem = "Nenhum veículo por perto.";
+            Vehicle best = NearestVehicle(actor);
             if (best == null || !best.isRunnable) return null;
+            best.ServerMend();
             best.health.Value = best.maxHealth;
             best.fuel.Value = best.tankLiters;
+            if (best.armament != null) best.armament.ServerFill();
             return "consertou e abasteceu: " + best.displayName + ".";
         }
 

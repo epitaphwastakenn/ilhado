@@ -41,6 +41,12 @@ namespace Ilhado
                 case SfxId.MinigunShot: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, maxVoices = 4, priority = 5, maxDistance = 500f };
                 case SfxId.MinigunFireLoop: return new SfxSettings { volume = 0.75f, priority = 6, maxDistance = 500f };
                 case SfxId.RocketLaunch: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.03f, maxVoices = 4, priority = 6, maxDistance = 260f };
+                case SfxId.GunSuppressedClose:
+                case SfxId.GunSuppressedNear: return new SfxSettings { volume = 0.62f, pitchVariance = 0.05f, maxVoices = 4, priority = 5, maxDistance = 75f };
+                case SfxId.LauncherShot: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 3, priority = 6, maxDistance = 160f };
+                case SfxId.LauncherLoad:
+                case SfxId.AttachOn:
+                case SfxId.AttachOff: return new SfxSettings { volume = 0.6f, pitchVariance = 0.03f, minInterval = 0.05f, maxVoices = 2, priority = 3, maxDistance = 14f };
                 case SfxId.RocketFly: return new SfxSettings { volume = 0.5f, priority = 5, maxDistance = 90f };
                 case SfxId.BeamStart:
                 case SfxId.BeamStop: return new SfxSettings { volume = 0.7f, minInterval = 0.05f, maxVoices = 2, priority = 5, maxDistance = 80f };
@@ -89,7 +95,50 @@ namespace Ilhado
                 case SfxId.TorchLight: return new SfxSettings { volume = 0.55f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 3, maxDistance = 16f };
                 case SfxId.LampSwitch: return new SfxSettings { volume = 0.45f, pitchVariance = 0.03f, minInterval = 0.05f, maxVoices = 2, priority = 3, maxDistance = 14f };
                 case SfxId.HornLoop: return new SfxSettings { volume = 0.7f, priority = 5, maxDistance = 160f };
+                case SfxId.TractorIdle: return new SfxSettings { volume = 0.42f, priority = 4, maxDistance = 55f };
+                case SfxId.TractorDrive: return new SfxSettings { volume = 0.48f, priority = 5, maxDistance = 130f };
+                case SfxId.HarvesterStart: return new SfxSettings { volume = 0.75f, minInterval = 0.3f, maxVoices = 2, priority = 6, maxDistance = 90f };
+                case SfxId.HarvesterBlades: return new SfxSettings { volume = 0.62f, priority = 6, maxDistance = 95f };
+                case SfxId.HarvesterGrind: return new SfxSettings { volume = 0.95f, pitchVariance = 0.05f, minInterval = 0.05f, maxVoices = 4, priority = 6, maxDistance = 90f };
+                case SfxId.ParachuteOpen: return new SfxSettings { volume = 0.9f, pitchVariance = 0.03f, minInterval = 0.2f, maxVoices = 4, priority = 6, maxDistance = 140f };
+                case SfxId.ParachuteFold: return new SfxSettings { volume = 0.55f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 3, maxDistance = 25f };
+                case SfxId.ParachuteTear: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 6, maxDistance = 120f };
+                case SfxId.ParachuteWind: return new SfxSettings { volume = 0.55f, priority = 5, maxDistance = 45f };
                 case SfxId.FireCrackle: return new SfxSettings { volume = 0.6f, priority = 3, maxDistance = 18f };
+                case SfxId.SwordSwing: return new SfxSettings { volume = 0.5f, pitchVariance = 0.04f, minInterval = 0.04f, maxVoices = 4, priority = 3, maxDistance = 20f };
+                case SfxId.SwordHeavy: return new SfxSettings { volume = 0.62f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 3, priority = 4, maxDistance = 28f };
+                case SfxId.SwordReady: return new SfxSettings { volume = 0.45f, pitchVariance = 0.03f, minInterval = 0.08f, maxVoices = 2, priority = 3, maxDistance = 14f };
+                case SfxId.SwordHit:
+                case SfxId.VenomBite: return new SfxSettings { volume = 0.68f, pitchVariance = 0.05f, minInterval = 0.03f, maxVoices = 5, priority = 4, maxDistance = 30f };
+                case SfxId.HammerBlow: return new SfxSettings { volume = 0.78f, pitchVariance = 0.05f, minInterval = 0.03f, maxVoices = 4, priority = 4, maxDistance = 40f };
+                case SfxId.GuardBlock: return new SfxSettings { volume = 0.62f, pitchVariance = 0.06f, minInterval = 0.04f, maxVoices = 4, priority = 4, maxDistance = 36f };
+                case SfxId.ParryClang: return new SfxSettings { volume = 0.85f, pitchVariance = 0.03f, minInterval = 0.05f, maxVoices = 3, priority = 5, maxDistance = 55f };
+                case SfxId.SlamGround: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 5, maxDistance = 60f };
+                case SfxId.LightOn: return new SfxSettings { volume = 0.6f, pitchVariance = 0.02f, minInterval = 0.1f, maxVoices = 3, priority = 4, maxDistance = 28f };
+                case SfxId.LightHum: return new SfxSettings { volume = 0.2f, priority = 3, maxDistance = 16f };
+                case SfxId.LightSwing: return new SfxSettings { volume = 0.58f, pitchVariance = 0.04f, minInterval = 0.04f, maxVoices = 4, priority = 4, maxDistance = 30f };
+                case SfxId.LightHit: return new SfxSettings { volume = 0.62f, pitchVariance = 0.05f, minInterval = 0.03f, maxVoices = 4, priority = 4, maxDistance = 34f };
+                case SfxId.LightDeflect: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.02f, maxVoices = 5, priority = 5, maxDistance = 55f };
+                case SfxId.VenomBurst: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 3, priority = 4, maxDistance = 45f };
+                case SfxId.HeroBeam: return new SfxSettings { volume = 0.6f, pitchVariance = 0.03f, minInterval = 0.05f, maxVoices = 4, priority = 5, maxDistance = 60f };
+                case SfxId.TornadoRoar: return new SfxSettings { volume = 0.95f, priority = 7, maxDistance = 1100f };
+                case SfxId.TornadoHowl: return new SfxSettings { volume = 0.9f, priority = 7, maxDistance = 170f };
+                case SfxId.TornadoAlarm: return new SfxSettings { volume = 0.7f, minInterval = 4f, maxVoices = 2, priority = 6, maxDistance = 1300f };
+                case SfxId.HeroCharge: return new SfxSettings { volume = 0.6f, minInterval = 0.1f, maxVoices = 2, priority = 4, maxDistance = 25f };
+                case SfxId.TrackLoop: return new SfxSettings { volume = 0.5f, priority = 5, maxDistance = 130f };
+                case SfxId.TankShot: return new SfxSettings { volume = 1f, pitchVariance = 0.03f, minInterval = 0.05f, maxVoices = 3, priority = 7, maxDistance = 1100f };
+                case SfxId.AutocannonShot: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, maxVoices = 5, priority = 6, maxDistance = 900f };
+                case SfxId.TurretLoop: return new SfxSettings { volume = 0.35f, priority = 4, maxDistance = 30f };
+                case SfxId.ShellLoad: return new SfxSettings { volume = 0.7f, pitchVariance = 0.03f, minInterval = 0.2f, maxVoices = 2, priority = 4, maxDistance = 30f };
+                case SfxId.MissileRise: return new SfxSettings { volume = 0.55f, priority = 5, maxDistance = 70f };
+                case SfxId.MissileLaunch: return new SfxSettings { volume = 1f, minInterval = 0.2f, maxVoices = 2, priority = 7, maxDistance = 1400f };
+                case SfxId.MissileAlarm: return new SfxSettings { volume = 0.7f, minInterval = 1f, maxVoices = 1, priority = 6, maxDistance = 200f };
+                case SfxId.SentryAlert: return new SfxSettings { volume = 0.75f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 60f };
+                case SfxId.SentryOn: return new SfxSettings { volume = 0.55f, minInterval = 0.08f, maxVoices = 4, priority = 4, maxDistance = 26f };
+                case SfxId.GeneratorStart: return new SfxSettings { volume = 0.7f, minInterval = 0.1f, maxVoices = 2, priority = 5, maxDistance = 45f };
+                case SfxId.GeneratorLoop: return new SfxSettings { volume = 0.42f, priority = 4, maxDistance = 42f };
+                case SfxId.GeneratorStop: return new SfxSettings { volume = 0.6f, minInterval = 0.1f, maxVoices = 2, priority = 4, maxDistance = 38f };
+                case SfxId.WireSnag: return new SfxSettings { volume = 0.6f, pitchVariance = 0.06f, minInterval = 0.06f, maxVoices = 4, priority = 4, maxDistance = 28f };
                 default: return new SfxSettings();
             }
         }

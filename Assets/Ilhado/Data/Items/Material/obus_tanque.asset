@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: obus_tanque
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: obus_tanque
+  displayName: Obus de Tanque
+  description: "Um tiro de canh\xE3o de tanque, pesado e barulhento. Chegue perto do tanque e interaja para carregar."
+  category: 9
+  rarity: 3
+  width: 3
+  height: 1
+  maxStack: 2
+  price: 260
+  icon: {fileID: 21300000, guid: aef5dc66eb9f0214e84bbc5c52b7a3b4, type: 3}
+  mesh: {fileID: 4300000, guid: a40e95e4590f54945bae2ae6499998c2, type: 2}
+  material: {fileID: 2100000, guid: ccc936a5bf5706143b140cdfa500f48f, type: 2}
+  iconEuler: {x: 16, y: -28, z: 0}
+  holdOffset: {x: -0, y: -0.08462, z: 0.03}
+  holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 0
+  storageWidth: 0
+  storageHeight: 0
+  reservedCells: 0
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4294967295
+  wornStyle: 0
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

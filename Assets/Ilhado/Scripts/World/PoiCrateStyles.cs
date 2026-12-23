@@ -33,9 +33,9 @@ namespace Ilhado
         public static CrateStyle Choose(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites)
         {
             PoiKind kind = sites[spot.poiIndex].info.kind;
-            if (spot.military || kind == PoiKind.Military) return CrateStyle.Military;
+            if (spot.military || kind == PoiKind.Military || kind == PoiKind.Airfield) return CrateStyle.Military;
             if (spot.table == PoiDeadZone.coreTable) return CrateStyle.Containment;
-            if (spot.table == PoiDeadZone.caseTable) return CrateStyle.Hazmat;
+            if (spot.table == PoiDeadZone.caseTable || spot.table == PoiDeadZone.districtTable) return CrateStyle.Hazmat;
             if (spot.table == "church") return CrateStyle.Altar;
             if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
             LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);

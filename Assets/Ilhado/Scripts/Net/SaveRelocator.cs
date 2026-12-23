@@ -182,7 +182,7 @@ namespace Ilhado
             bool first = true;
             foreach (Part part in cluster.parts)
             {
-                if (part.kind == PieceKind.Foundation) cluster.hasFoundation = true;
+                if (BuildText.IsFoundation(part.kind)) cluster.hasFoundation = true;
                 if (part.kind != PieceKind.Placeable) lowest = Mathf.Min(lowest, part.original.y);
                 Bounds box = Box(part, part.original);
                 if (first) cluster.bounds = box;
@@ -191,7 +191,7 @@ namespace Ilhado
             }
             foreach (Part part in cluster.parts)
             {
-                if (cluster.hasFoundation ? part.kind == PieceKind.Foundation : part.kind != PieceKind.Placeable && part.original.y < lowest + 0.5f) cluster.feet.Add(part);
+                if (cluster.hasFoundation ? BuildText.IsFoundation(part.kind) : part.kind != PieceKind.Placeable && part.original.y < lowest + 0.5f) cluster.feet.Add(part);
             }
             cluster.inCave = cluster.feet.Exists(foot => terrain.IsInsideCave(foot.original + Vector3.up * 0.5f));
         }
@@ -203,7 +203,7 @@ namespace Ilhado
             {
                 if (other == part) continue;
                 float height = part.original.y - other.original.y;
-                if (other.kind == PieceKind.Foundation || other.kind == PieceKind.Floor)
+                if (BuildText.IsSurface(other.kind))
                 {
                     Vector3 local = Quaternion.Inverse(other.save.rotation) * (part.original - other.original);
                     if (Mathf.Abs(local.x) < 1.7f && Mathf.Abs(local.z) < 1.7f && Mathf.Abs(height) < 0.25f) return other;
@@ -348,7 +348,7 @@ namespace Ilhado
             if (pois == null) return false;
             foreach (PoiInfo place in pois.pois)
             {
-                bool hostile = place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena || place.kind == PoiKind.DeadZone;
+                bool hostile = place.kind == PoiKind.Camp || place.kind == PoiKind.Military || place.kind == PoiKind.Outpost || place.kind == PoiKind.BossArena || place.kind == PoiKind.DeadZone || place.kind == PoiKind.Airfield;
                 if (hostile && Flat(place.position, position) < place.radius + margin) return true;
             }
             return false;
@@ -383,7 +383,7 @@ namespace Ilhado
             half = Vector3.Max(half, Vector3.one * 0.05f);
             half.y = Mathf.Max(0.05f, half.y - raise * 0.5f);
             Vector3 middle = position + part.save.rotation * part.center + Vector3.up * (raise * 0.5f);
-            if (part.kind == PieceKind.Foundation)
+            if (BuildText.IsFoundation(part.kind))
             {
                 half = new Vector3(BuildingSystem.halfCell - 0.1f, 1f, BuildingSystem.halfCell - 0.1f);
                 middle = position + Vector3.up * 1.15f;
@@ -448,7 +448,7 @@ namespace Ilhado
             {
                 if (other == part || !other.settled || other == part.below) continue;
                 if ((other.save.position - position).sqrMagnitude > 36f || !Box(other, other.save.position).Intersects(box)) continue;
-                if (other.kind != PieceKind.Foundation && other.kind != PieceKind.Floor || Mathf.Abs(other.save.position.y - position.y) > 0.3f) return true;
+                if (!BuildText.IsSurface(other.kind) || Mathf.Abs(other.save.position.y - position.y) > 0.3f) return true;
             }
             return false;
         }

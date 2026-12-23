@@ -59,7 +59,7 @@ namespace Ilhado
             if (inventory == null || inventory.model == null) return false;
             var grid = inventory.model.Page(page);
             if (grid == null) return false;
-            target.Reset(grid.width, grid.height);
+            target.Reset(grid.width, grid.height, grid.reserved);
             var items = grid.items;
             if (items == null) return true;
             foreach (var item in items) target.Add(item.x, item.y, item.rotated, item.stack);

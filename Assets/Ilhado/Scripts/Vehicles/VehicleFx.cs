@@ -40,7 +40,7 @@ namespace Ilhado
             bool near = local != null && (local.transform.position - transform.position).sqrMagnitude < 170f * 170f;
             float since = wreckShown < 0f ? 0f : Time.time - wreckShown;
             bool wreck = isWreck;
-            bool smoking = near && (wreck ? since < 90f : health01 < smokeBelow);
+            bool smoking = near && (wreck ? since < 90f : health01 < smokeBelow || trailsSmoke);
             bool burning = near && (wreck ? since < 40f : isBurning);
             Emit(smokeFx, smoking);
             Emit(fireFx, burning);
@@ -67,6 +67,8 @@ namespace Ilhado
             ParticleSystem.MainModule main = dustFx.main;
             main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(ground, Color.white, 0.45f), Color.Lerp(ground, Color.white, 0.12f));
         }
+
+        protected virtual bool trailsSmoke => false;
 
         protected virtual float DustAmount() => 0f;
 

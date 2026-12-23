@@ -80,16 +80,19 @@ namespace Ilhado
                 isLanded = altitude < 1.5f;
             }
             if (!isLanded || !isLandedShown || engineOn) rotor = 1f;
+            SpawnRotor();
         }
 
         public override Vector3 SavePosition()
         {
+            if (isTowed) return base.SavePosition();
             if (!isHigh || !FindPad(transform.position, out Vector3 spot, this)) return transform.position;
             return new Vector3(spot.x, Game.terrain.GetHeight(spot.x, spot.z) + 0.04f, spot.z);
         }
 
         public override Quaternion SaveRotation()
         {
+            if (isTowed) return base.SaveRotation();
             if (!isHigh || !FindPad(transform.position, out Vector3 spot, this)) return transform.rotation;
             return Quaternion.FromToRotation(Vector3.up, Game.terrain.GetNormal(spot.x, spot.z)) * Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
         }
@@ -119,12 +122,13 @@ namespace Ilhado
                 float z = point.z + ((i & 2) == 0 ? -2.4f : 2.4f);
                 if (Mathf.Abs(terrain.GetHeight(x, z) - ground) > 0.85f) return false;
             }
-            terrain.QueryObstacles(point, padRadius, padObstacles);
+            float wide = self is VehicleHeli heli ? heli.rotorRadius / 4.15f : 1f;
+            terrain.QueryObstacles(point, padRadius * wide, padObstacles);
             if (padObstacles.Count > 0) return false;
-            return !Crowded(new Vector3(point.x, ground + 4.4f, point.z), 4f, Layers.structureMask | Layers.defaultMask | Layers.vehicleMask, self);
+            return !Crowded(new Vector3(point.x, ground + 0.4f + 4f * wide, point.z), 4f * wide, Layers.structureMask | Layers.defaultMask | Layers.vehicleMask, self);
         }
 
-        static bool Crowded(Vector3 center, float radius, int mask, Vehicle self)
+        internal static bool Crowded(Vector3 center, float radius, int mask, Vehicle self)
         {
             int count = Physics.OverlapSphereNonAlloc(center, radius, padHits, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
@@ -146,7 +150,7 @@ namespace Ilhado
         {
             if (!seat.isDriver)
             {
-                yaw += turn;
+                if (!GunnerOf(seat.index)) yaw += turn;
                 return;
             }
             if (isLanded)

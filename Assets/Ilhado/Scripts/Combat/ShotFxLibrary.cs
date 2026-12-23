@@ -24,6 +24,7 @@ namespace Ilhado
         public GameObject shellWorldHull;
         public GameObject bulletHole;
         public GameObject impactFlash;
+        public StuckBolt stuckBolt;
 
         public static ShotFxLibrary instance
         {

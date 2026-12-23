@@ -25,6 +25,7 @@ namespace Ilhado
         float beamTimer;
         bool lit;
         bool wasLit;
+        float veilFloor;
         float shownVeil = -1f;
         float shownEyes = -1f;
         float litTimer;
@@ -36,6 +37,7 @@ namespace Ilhado
         Transform tail;
         Transform jaw;
 
+        public override bool isBusy => false;
         public bool isLit => lit;
         public float veilVisible => shownVeil;
 
@@ -43,6 +45,7 @@ namespace Ilhado
         {
             solidRange *= 1.3f;
             fadeRange *= 1.3f;
+            veilFloor = 0.6f;
         }
 
         protected override void Awake()
@@ -102,7 +105,7 @@ namespace Ilhado
             PlayerAgent local = Game.localPlayer;
             float distance = local != null ? Vector3.Distance(local.transform.position, transform.position) : 100f;
             float seen = 1f - Mathf.InverseLerp(solidRange, fadeRange, distance);
-            if (lit) seen = 1f;
+            seen = lit ? 1f : Mathf.Max(seen, veilFloor);
             float stare = Mathf.Max(seen, 1f - Mathf.InverseLerp(fadeRange, eyeRange, distance));
             if (enemy.state == EnemyAnim.Windup) seen = Mathf.Max(seen, 0.8f);
             float health = enemy.health.Value;

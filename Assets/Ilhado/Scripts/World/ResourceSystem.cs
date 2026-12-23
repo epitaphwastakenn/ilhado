@@ -110,6 +110,15 @@ namespace Ilhado
             return true;
         }
 
+        public bool ServerCrush(int nodeId)
+        {
+            ResourceNode node = IsServer ? GetNode(nodeId) : null;
+            if (node == null || node.kind != ResourceKind.Stone && node.kind != ResourceKind.Metal || IsDepleted(nodeId)) return false;
+            health.Remove(nodeId);
+            Deplete(nodeId, respawnMin, respawnMax);
+            return true;
+        }
+
         public int ServerFellRadius(Vector3 center, float radius, int maxCount)
         {
             if (!IsServer || radius <= 0f || maxCount <= 0) return 0;

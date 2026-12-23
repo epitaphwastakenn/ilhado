@@ -39,6 +39,8 @@ namespace Ilhado
         const int pressLimit = 8;
         const float pressReach = 60f;
 
+        static readonly Vector4 islandDeadTip = new Vector4(0.6f, 0.5f, 0.25f, 0.8f);
+        static readonly Vector4 tundraDeadTip = new Vector4(0.5f, 0.44f, 0.31f, 0.85f);
         static readonly int tuftsId = Shader.PropertyToID("_Tufts");
         static readonly int startId = Shader.PropertyToID("_TuftStart");
         static readonly int reachId = Shader.PropertyToID("_GrassReach");
@@ -141,6 +143,7 @@ namespace Ilhado
                 cursor = 0;
             }
             WatchLitter(terrain, eye);
+            WatchMown();
             Plant(terrain);
             Draw(view, eye);
         }
@@ -149,7 +152,7 @@ namespace Ilhado
         {
             int moving = GraphicsOptions.Look(GraphicsOptions.plants);
             Vector3 wind = FireWind.now;
-            float gale = Weather.kind == WeatherKind.Storm || Weather.kind == WeatherKind.Blizzard || Weather.kind == WeatherKind.Sandstorm ? 1f + Weather.intensity01 * 1.1f : 1f + Weather.intensity01 * 0.35f;
+            float gale = Weather.kind == WeatherKind.Storm || Weather.kind == WeatherKind.Blizzard || Weather.kind == WeatherKind.Sandstorm || Weather.kind == WeatherKind.Tornado ? 1f + Weather.intensity01 * 1.1f : 1f + Weather.intensity01 * 0.35f;
             float power = Mathf.Clamp(wind.magnitude * 0.42f, 0.3f, 1.15f) * gale;
             windClock += Time.deltaTime * Mathf.Lerp(0.8f, 1.5f, Mathf.InverseLerp(0.3f, 2.2f, power));
             Vector2 way = new Vector2(wind.x, wind.z).normalized;
@@ -180,6 +183,7 @@ namespace Ilhado
         {
             Drop();
             level = wanted;
+            if (generation != terrain.generation) ResetMown();
             generation = terrain.generation;
             version = 0;
             builtPieces = -1;
@@ -313,26 +317,30 @@ namespace Ilhado
                     if (roll >= Mathf.Lerp(clumping.z, 1f, thick)) continue;
                     float ground = terrain.GetHeight(x, z);
                     if (ground < floor || !terrain.TryGroundColorAt(x, z, out Color color)) continue;
-                    if (roll >= Lushness(color, biome, thick)) continue;
                     GroundStyle style = terrain.PaintAt(x, z);
-                    if (style != GroundStyle.None && style != GroundStyle.Yard) continue;
+                    bool dead = style == GroundStyle.DeadZone;
+                    if (roll >= (dead ? terrain.DeadGrass(x, z, thick) : Lushness(color, biome, thick))) continue;
+                    if (style != GroundStyle.None && style != GroundStyle.Yard && !dead) continue;
                     Vector3 normal = terrain.GetNormal(x, z);
                     if (normal.y < 0.8f || NearBlocked(cellX, cellZ) && Covered(x, z, terrain)) continue;
                     float room = Room(x, z);
                     if (room <= 0f) continue;
                     float pick = Unit(gx, gz, 4);
                     int shape = pick < 0.6f ? 0 : pick < 0.93f ? 1 : 2;
-                    if (shape == 2 && (thick < 0.4f || !island)) shape = 0;
+                    if (shape == 2 && (thick < 0.4f || !island || dead)) shape = 0;
                     shape = Mathf.Min(shape, shapes - 1);
                     float size = Mathf.Lerp(heights.x, heights.y, Unit(gx, gz, 5)) * Mathf.Lerp(clumping.w, 1.24f, thick) * room;
                     if (style == GroundStyle.Yard) size *= 0.62f;
-                    if (!island) size *= 0.9f;
+                    if (dead) size *= 1.45f;
+                    else if (!island) size *= 0.9f;
+                    if (IsMown(x, z)) size *= mownSize;
                     sorted[shape].Add(new Tuft { position = new Vector3(x, ground - 0.015f, z), yaw = Unit(gx, gz, 6) * 6.2831853f, size = size, tone = Unit(gx, gz, 7), slope = new Vector2(-normal.x / normal.y, -normal.z / normal.y) });
                     bottom = Mathf.Min(bottom, ground);
                     top = Mathf.Max(top, ground);
                 }
             }
             int write = 0;
+            Vector4 tip = TipOf(terrain.PaintAt(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f) == GroundStyle.DeadZone);
             for (int s = 0; s < sorted.Length; s++)
             {
                 chunk.counts[s] = sorted[s].Count;
@@ -340,11 +348,19 @@ namespace Ilhado
                 for (int k = 0; k < sorted[s].Count; k++) page[write++] = sorted[s][k];
                 if (chunk.blocks[s] == null) chunk.blocks[s] = new MaterialPropertyBlock();
                 chunk.blocks[s].SetFloat(startId, chunk.starts[s]);
+                chunk.blocks[s].SetVector(tipId, tip);
                 chunk.blocks[s].SetBuffer(tuftsId, buffer);
             }
             if (write == 0) return;
             buffer.SetData(page, 0, chunk.slot * pageSize, write);
             chunk.bounds = new Bounds(new Vector3(cornerX + chunkSize * 0.5f, (bottom + top) * 0.5f + 0.2f, cornerZ + chunkSize * 0.5f), new Vector3(chunkSize + 1f, top - bottom + 1f, chunkSize + 1f));
+        }
+
+        Vector4 TipOf(bool dead)
+        {
+            if (biome == Biome.Desert) return desertTip;
+            if (biome == Biome.Tundra) return dead ? tundraDeadTip : tundraTip;
+            return dead ? islandDeadTip : islandTip;
         }
 
         float Lushness(Color color, Biome biome, float thick)
@@ -389,7 +405,7 @@ namespace Ilhado
             int drawn = 0;
             float limit = reach + chunkSize;
             Shader.SetGlobalVector(lightId, biome == Biome.Tundra ? new Vector4(1.08f, 1.1f, 1.12f, 0f) : islandLight);
-            Shader.SetGlobalVector(tipId, biome == Biome.Desert ? desertTip : biome == Biome.Tundra ? tundraTip : islandTip);
+            Shader.SetGlobalVector(tipId, TipOf(false));
             Shader.SetGlobalVector(reachId, new Vector4(reach * 0.62f, reach, 0f, 0f));
             Shader.SetGlobalVector(grassLookId, grassLook);
             var look = new RenderParams(library.tuft) { layer = Layers.world, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off };

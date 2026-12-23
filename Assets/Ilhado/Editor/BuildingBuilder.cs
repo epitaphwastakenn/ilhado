@@ -59,6 +59,7 @@ namespace Ilhado.EditorTools
             public readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
             public readonly Dictionary<string, GameObject> vfx = new Dictionary<string, GameObject>();
             public Armor armor;
+            public Armor shapes;
         }
 
         class Parts
@@ -76,6 +77,8 @@ namespace Ilhado.EditorTools
             public readonly List<GameObject> contents = new List<GameObject>();
             public readonly List<GameObject> levelParts = new List<GameObject>();
             public readonly List<int> partLevels = new List<int>();
+            public readonly List<GameObject> lowParts = new List<GameObject>();
+            public readonly List<GameObject> tallParts = new List<GameObject>();
         }
 
         class ItemInfo
@@ -98,6 +101,7 @@ namespace Ilhado.EditorTools
             public string description;
             public PieceKind kind;
             public MountKind mount;
+            public BuildGroup group;
             public BuildTier tier;
             public float maxHealth;
             public Ingredient[] cost = new Ingredient[0];
@@ -141,6 +145,7 @@ namespace Ilhado.EditorTools
                     specs.Add(DoorSpec(BuildTier.Metal, context));
                     specs.Add(StorageSpec("caixa_metal", context));
                 }
+                AddShapes(specs, tier, context);
             }
             AddStations(specs, context);
             foreach (string id in newStorages) specs.Add(StorageSpec(id, context));
@@ -149,7 +154,10 @@ namespace Ilhado.EditorTools
             pieces.Add(LockPiece(context, false));
             pieces.Add(LockPiece(context, true));
             AddLamps(pieces, context);
+            AddDecor(pieces, context);
+            AddDefenses(pieces, context);
             BuildingSettle.Run(context.meshes);
+            RecutDiagonals(context);
             var catalog = ScriptableObject.CreateInstance<BuildCatalog>();
             catalog.pieces = pieces.ToArray();
             catalog.ghostValidMaterial = context.ghostValid;
@@ -221,7 +229,8 @@ namespace Ilhado.EditorTools
                 maxHealth = spec.maxHealth,
                 icon = icon,
                 item = spec.item,
-                mount = spec.mount
+                mount = spec.mount,
+                group = spec.group
             };
         }
 
@@ -250,6 +259,8 @@ namespace Ilhado.EditorTools
             piece.partLevels = parts.partLevels.ToArray();
             piece.upgradeFxPrefabs = LevelFx(context, spec, "melhoria_");
             piece.levelDebris = LevelFx(context, spec, "destrocos_blindagem_");
+            piece.lowParts = parts.lowParts.ToArray();
+            piece.tallParts = parts.tallParts.ToArray();
             if (spec.components != null) spec.components(root, parts, context);
             BuildKit.SetLayerRecursively(root, Layers.structure);
             piece.renderers = MeshRenderers(root);
@@ -267,6 +278,8 @@ namespace Ilhado.EditorTools
             var ghost = root.AddComponent<BuildGhost>();
             ghost.renderers = MeshRenderers(root);
             ghost.stilts = parts.stilts.ToArray();
+            ghost.lowParts = parts.lowParts.ToArray();
+            ghost.tallParts = parts.tallParts.ToArray();
             BuildKit.SetLayerRecursively(root, ghostLayer);
             return BuildKit.SavePrefab(root, ghostFolder + "/" + spec.id + ".prefab");
         }
@@ -1580,10 +1593,10 @@ namespace Ilhado.EditorTools
 
         static void BuildVfx(Context context)
         {
-            var shapes = new[] { "parede", "laje", "bloco", "pequeno", "porta" };
-            var centers = new[] { new Vector3(0f, 1.5f, 0f), new Vector3(0f, -0.25f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(0f, 0.4f, 0f), new Vector3(0f, 1.1f, 0f) };
-            var sizes = new[] { new Vector3(3f, 3f, 0.4f), new Vector3(3f, 0.5f, 3f), new Vector3(2.6f, 3f, 2.6f), new Vector3(1f, 0.8f, 1f), new Vector3(1.2f, 2.2f, 0.2f) };
-            var counts = new[] { 42, 46, 52, 18, 22 };
+            var shapes = new[] { "parede", "laje", "bloco", "pequeno", "porta", "meia", "diagonal", "triangulo", "rampa" };
+            var centers = new[] { new Vector3(0f, 1.5f, 0f), new Vector3(0f, -0.25f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(0f, 0.4f, 0f), new Vector3(0f, 1.1f, 0f), new Vector3(0f, 0.6f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(-0.6f, -0.25f, -0.6f), new Vector3(0f, 0.6f, 0.2f) };
+            var sizes = new[] { new Vector3(3f, 3f, 0.4f), new Vector3(3f, 0.5f, 3f), new Vector3(2.6f, 3f, 2.6f), new Vector3(1f, 0.8f, 1f), new Vector3(1.2f, 2.2f, 0.2f), new Vector3(3f, 1.2f, 0.4f), new Vector3(4.2f, 3f, 0.4f), new Vector3(1.8f, 0.5f, 1.8f), new Vector3(3f, 1.2f, 2.6f) };
+            var counts = new[] { 42, 46, 52, 18, 22, 24, 50, 28, 46 };
             foreach (BuildTier tier in tiers)
             {
                 for (int i = 0; i < shapes.Length; i++)
@@ -1594,6 +1607,7 @@ namespace Ilhado.EditorTools
             }
             context.vfx["poeira_laje"] = PuffPrefab(context, "poeira_laje", new Vector3(3f, 0.1f, 3f), 22);
             context.vfx["poeira_linha"] = PuffPrefab(context, "poeira_linha", new Vector3(3.1f, 0.1f, 0.5f), 14);
+            context.vfx["poeira_diagonal"] = PuffPrefab(context, "poeira_diagonal", new Vector3(4.2f, 0.1f, 0.5f), 18);
             context.vfx["poeira_pequena"] = PuffPrefab(context, "poeira_pequena", new Vector3(1f, 0.1f, 1f), 9);
             context.vfx["reparo"] = SparkPrefab(context, "reparo", Swatch.Gold, Swatch.White, 12);
             context.vfx["choque"] = SparkPrefab(context, "choque", Swatch.Electric, Swatch.White, 26);

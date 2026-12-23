@@ -47,6 +47,7 @@ namespace Ilhado
         int mapIndex;
         int seed = 42;
         float duration = 95f;
+        float timeLimit = 300f;
         bool muted = true;
         bool noShots;
         bool gallery;
@@ -99,10 +100,12 @@ namespace Ilhado
             folder = Arg(args, "-shots", Path.Combine(Application.persistentDataPath, "AutoPilot"));
             address = Arg(args, "-address", "127.0.0.1");
             port = (ushort)Mathf.Clamp(Number(args, "-port", GameSettings.defaultPort), 1024, 65535);
+            if (role == Role.Client) port = (ushort)Mathf.Clamp(Number(args, "-portaVisitante", port), 1024, 65535);
             mapIndex = Number(args, "-map", 0);
             seed = Number(args, "-seed", 42);
             worldGeneration = Number(args, "-generation", 0);
             duration = Number(args, "-duration", role == Role.Host ? 95 : 75);
+            timeLimit = Number(args, "-limite", 300);
             muted = System.Array.IndexOf(args, "-sound") < 0;
             meleeTest = System.Array.IndexOf(args, "-meleeTest") >= 0;
             gallery = System.Array.IndexOf(args, "-gallery") >= 0;
@@ -177,7 +180,7 @@ namespace Ilhado
             GameInput.simulatedMove = Vector2.zero;
             if (role == Role.Host) UpdateHost(dt);
             else UpdateClient(dt);
-            if (clock > 300f && Once("timeout")) Finish("tempo limite global");
+            if (clock > timeLimit && Once("timeout")) Finish("tempo limite global");
         }
 
         void LateUpdate()
@@ -302,6 +305,7 @@ namespace Ilhado
         {
             SessionManager session = Game.session;
             if (session == null) return;
+            if (session.state == SessionState.Connecting && Once("joinShot")) Shot("00_conectando");
             if (session.state == SessionState.Menu)
             {
                 if (wasInGame && Once("lost")) Note("voltou ao menu durante o teste");

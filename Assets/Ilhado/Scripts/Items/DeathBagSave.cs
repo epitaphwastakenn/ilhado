@@ -41,7 +41,7 @@ namespace Ilhado
                 for (int k = 0; k < entry.items.items.Count; k++)
                 {
                     InventorySaveItem item = entry.items.items[k];
-                    ItemStack stack = item != null ? Game.items.Create(item.id, item.amount, item.data) : default;
+                    ItemStack stack = item != null ? Game.items.Create(item.id, item.amount, item.data, (uint)item.extra) : default;
                     if (!stack.isEmpty) stacks.Add(stack);
                 }
                 DeathBag bag = ServerSpawn(entry.position + Vector3.down * 0.4f, stacks, entry.owner);

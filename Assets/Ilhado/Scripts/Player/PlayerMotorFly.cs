@@ -25,6 +25,7 @@ namespace Ilhado
             {
                 flying = true;
                 flyVelocity = Vector3.zero;
+                EndGlide();
                 ResetStance();
             }
             Look(dt);

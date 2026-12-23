@@ -23,6 +23,7 @@ namespace Ilhado
         public const float reach = 4.6f;
         public const float spawnRing = 8.2f;
         public const float keepOut = 13f;
+        public const float arenaRadius = 32f;
 
         static readonly List<ChallengeAltar> registry = new List<ChallengeAltar>();
         public static IReadOnlyList<ChallengeAltar> all => registry;
@@ -40,6 +41,8 @@ namespace Ilhado
         bool charging;
         string shownId;
         string shownName = string.Empty;
+        string danger = string.Empty;
+        int dangerFor = -1;
 
         public AltarState phase => (AltarState)state.Value;
         public string guardianId
@@ -118,13 +121,24 @@ namespace Ilhado
         {
             switch (phase)
             {
-                case AltarState.Idle: return charging ? "Invocando..." : "[E] Segure para desafiar 3 gigantes: " + guardianName;
+                case AltarState.Idle: return charging ? "Invocando..." : "[E] Segure para desafiar 3 gigantes: " + guardianName + "   " + Danger();
                 case AltarState.Summoning: return "Afaste-se!";
                 case AltarState.Active: return "Desafio em andamento";
                 default:
                     int days = Mathf.Max(1, readyDay.Value - Day());
                     return days == 1 ? "Altar apagado. Reacende amanhã" : "Altar apagado. Reacende em " + days + " dias";
             }
+        }
+
+        string Danger()
+        {
+            int company = 0;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++) if (players[i] != null && players[i].IsSpawned && players[i].isAlive && Vector3.Distance(players[i].transform.position, transform.position) < 60f && (players[i] == Game.localPlayer || Game.groups != null && Game.groups.AreAllies(Game.localPlayer, players[i]))) company++;
+            if (company == dangerFor) return danger;
+            dangerFor = company;
+            danger = company <= 1 ? UiKit.Colored("<b>MORTAL SOZINHO</b>", UiTheme.bad) : company == 2 ? UiKit.Colored("<b>DIFÍCIL EM DUPLA</b>", UiTheme.accent) : UiKit.Colored("<b>JUSTO PARA " + company + "</b>", UiTheme.good);
+            return danger;
         }
 
         public bool CanInteract(PlayerAgent viewer) => IsSpawned && phase == AltarState.Idle && viewer != null && viewer.isAlive;

@@ -7,8 +7,9 @@ namespace Ilhado
         readonly ReloadFrame reload = new ReloadFrame();
         MeshFilter[] reloadFilters;
         MeshRenderer[] reloadRenderers;
-        int reloadRounds = 1;
-        bool reloadEmpty;
+        readonly ReloadFrame leaving = new ReloadFrame();
+        ReloadOrder reloadOrder;
+        float leaveTime = 10f;
         bool reloadSplit;
         bool reloadPosed;
 
@@ -18,37 +19,65 @@ namespace Ilhado
         float bowReadyUntil;
 
         public bool bowEmpty { get; set; }
-        bool bowSlack => bowSpent || bowEmpty && Time.time > bowReadyUntil && heldItem != null && heldItem.weapon != null && heldItem.weapon.reloadStyle == ReloadStyle.Bow;
+        bool bowSlack => bowSpent || bowEmpty && Time.time > bowReadyUntil && heldGun != null && heldGun.reloadStyle == ReloadStyle.Bow;
 
-        bool isReloading => actionActive && actionTime >= 0f && currentAction == AvatarAction.Reload && heldItem != null && heldItem == reloadItem && heldItem.weapon != null;
+        bool isReloading => actionActive && actionTime >= 0f && currentAction == AvatarAction.Reload && heldItem != null && heldItem == reloadItem && heldGun != null;
+
+        bool settlesReload => leaveTime < ReloadMotion.settleTime && heldItem != null && heldItem == reloadItem && heldGun != null;
 
         public bool reloadShowing => isReloading;
 
-        public void PlayReload(ItemDefinition item, int rounds, bool empty, float length, float elapsed)
+        public ReloadOrder shownReload => reloadOrder;
+
+        public void PlayReload(ItemDefinition item, in ReloadOrder order)
         {
             EnsureInitialized();
             if (isDead) return;
             currentAction = AvatarAction.Reload;
             actionActive = true;
-            actionTime = elapsed;
-            actionDuration = Mathf.Max(0.25f, length);
-            reloadRounds = Mathf.Max(1, rounds);
-            reloadEmpty = empty;
+            actionTime = order.elapsed;
+            actionDuration = Mathf.Max(0.25f, order.length);
+            reloadOrder = order;
+            reloadOrder.length = actionDuration;
             reloadItem = item;
+            leaveTime = 10f;
+        }
+
+        public void StopReload()
+        {
+            if (!actionActive || currentAction != AvatarAction.Reload) return;
+            if (isReloading && reloadPosed)
+            {
+                leaving.Copy(reload);
+                leaveTime = 0f;
+            }
+            actionActive = false;
+        }
+
+        void SettleReload()
+        {
+            ReloadMotion.Rest(heldGun, showsRockets ? rocketsLeft : 1, reload);
+            ReloadMotion.Settle(leaving, leaveTime / ReloadMotion.settleTime, reload);
+            ShowReloadPose();
         }
 
         bool ReloadsFor(ItemDefinition item) => currentAction == AvatarAction.Reload && item != null && item == reloadItem;
 
         void ApplyReload(float t)
         {
-            bool pistol = holdStyle == HoldStyle.Pistol;
-            ReloadMotion.Sample(heldItem.weapon, t, actionDuration, reloadRounds, reloadEmpty, reload);
-            reloadPosed = true;
+            ReloadMotion.Sample(heldGun, reloadOrder, t, reload);
             if (t > 0.75f)
             {
                 bowSpent = false;
                 bowReadyUntil = Time.time + 1.5f;
             }
+            ShowReloadPose();
+        }
+
+        void ShowReloadPose()
+        {
+            bool pistol = holdStyle == HoldStyle.Pistol;
+            reloadPosed = true;
             Vector3 station = poseChest + poseAim * (pistol ? new Vector3(-0.01f, -0.02f, 0.36f) : new Vector3(0.05f, -0.1f, 0.27f));
             poseGrip = Vector3.Lerp(poseGrip, station, reload.pose) + poseAim * reload.kick;
             Quaternion tilt = Quaternion.Euler(new Vector3(reload.euler.x * 0.8f, reload.euler.y * 0.5f, reload.euler.z * 0.9f) + reload.kickEuler);
@@ -61,7 +90,7 @@ namespace Ilhado
 
         void PoseCycle()
         {
-            WeaponDefinition weapon = heldItem.weapon;
+            WeaponDefinition weapon = heldGun;
             float interval = 1f / Mathf.Max(0.1f, weapon.fireRate);
             if (weapon.fireMode != FireMode.Pump || cycleTime > ReloadMotion.CycleLength(weapon, interval)) return;
             ReloadMotion.Rest(weapon, 1, reload);
@@ -89,7 +118,7 @@ namespace Ilhado
 
         void PoseReloadParts()
         {
-            WeaponDefinition weapon = heldItem != null ? heldItem.weapon : null;
+            WeaponDefinition weapon = heldGun;
             bool wanted = weapon != null && weapon.parts.Length > 0 && heldFilter != null && (reloadPosed || bowSlack || weapon.boltMesh != null || showsRockets);
             if (!wanted)
             {
@@ -161,7 +190,7 @@ namespace Ilhado
         {
             reloadSplit = false;
             for (int i = 0; i < ReloadFrame.capacity; i++) reloadRenderers[i].enabled = false;
-            if (heldFilter != null && heldItem != null) heldFilter.sharedMesh = heldItem.weapon != null && heldItem.weapon.worldMesh != null ? heldItem.weapon.worldMesh : heldItem.weapon != null && heldItem.weapon.boltMesh != null ? heldItem.weapon.viewMesh : heldItem.mesh;
+            if (heldFilter != null && heldItem != null) heldFilter.sharedMesh = heldGun != null && heldGun.worldMesh != null ? heldGun.worldMesh : heldGun != null && heldGun.boltMesh != null ? heldGun.viewMesh : heldItem.mesh;
         }
     }
 }

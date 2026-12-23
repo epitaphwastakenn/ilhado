@@ -51,7 +51,8 @@ namespace Ilhado
         public int epicMods = 2;
         public int ammoStacks = 2;
         public float debugSpawnDistance = 34f;
-        public float healthPerCycle = 0.3f;
+        const float firstBossHealth = 0.5f;
+        const float healthGrowth = 0.4f;
         public float healthPerPlayer = 0.3f;
         public float damagePerCycle = 0.12f;
 
@@ -294,6 +295,8 @@ namespace Ilhado
             }
         }
 
+        public static float HealthOfBoss(int index) => index <= 0 ? firstBossHealth : 1f + healthGrowth * (index - 1);
+
         BossBase SpawnNext(Vector3 position, bool announce)
         {
             int index = cycle.Value;
@@ -301,7 +304,7 @@ namespace Ilhado
             GameObject prefab = PrefabFor(bossId);
             if (prefab == null) return null;
             int alive = AlivePlayers();
-            float healthMultiplier = (1f + healthPerCycle * index) * (1f + healthPerPlayer * Mathf.Max(0, alive - 1));
+            float healthMultiplier = HealthOfBoss(index) * (1f + healthPerPlayer * Mathf.Max(0, alive - 1));
             float damageMultiplier = 1f + damagePerCycle * index;
             BossBase boss = Spawn(prefab, position, position, healthMultiplier, damageMultiplier, 1f, false);
             if (boss == null) return null;

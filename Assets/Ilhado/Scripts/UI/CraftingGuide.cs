@@ -16,13 +16,15 @@ namespace Ilhado
         Clothing,
         Food,
         Explosives,
-        Materials
+        Materials,
+        Decoration,
+        Defense
     }
 
     [NoAutoStaticsCleanup]
     public static class CraftingGuide
     {
-        public const int categoryCount = 10;
+        public const int categoryCount = 12;
         const float worthyShare = 0.05f;
 
         static Sprite cachedArrow;
@@ -55,6 +57,8 @@ namespace Ilhado
                 case CraftingCategory.Food: return "Comida";
                 case CraftingCategory.Explosives: return "Explosivos";
                 case CraftingCategory.Materials: return "Materiais";
+                case CraftingCategory.Decoration: return "Decoração";
+                case CraftingCategory.Defense: return "Defesa";
                 default: return "Tudo";
             }
         }
@@ -72,12 +76,17 @@ namespace Ilhado
                 case CraftingCategory.Food: return "carne_assada";
                 case CraftingCategory.Explosives: return "granada";
                 case CraftingCategory.Materials: return "corda";
+                case CraftingCategory.Decoration: return "poltrona";
+                case CraftingCategory.Defense: return "sentinela";
                 default: return "martelo";
             }
         }
 
         public static CraftingCategory CategoryOf(CraftingRecipe recipe)
         {
+            BuildPiece piece = PieceOf(recipe.result);
+            if (piece != null && piece.group == BuildGroup.Decoration) return CraftingCategory.Decoration;
+            if (piece != null && piece.group == BuildGroup.Defense) return CraftingCategory.Defense;
             if (StorageOf(recipe.result) != null) return CraftingCategory.Storage;
             switch (recipe.category)
             {
@@ -85,6 +94,8 @@ namespace Ilhado
                 case "Munição": return CraftingCategory.Weapons;
                 case "Ferramentas": return CraftingCategory.Tools;
                 case "Construção": return CraftingCategory.Building;
+                case "Decoração": return CraftingCategory.Decoration;
+                case "Defesa": return CraftingCategory.Defense;
                 case "Armazenamento": return CraftingCategory.Storage;
                 case "Médico":
                 case "Medicina": return CraftingCategory.Medicine;
@@ -98,6 +109,7 @@ namespace Ilhado
                 case ItemCategory.Weapon:
                 case ItemCategory.Ammo:
                 case ItemCategory.Melee:
+                case ItemCategory.Attachment:
                 case ItemCategory.Mod: return CraftingCategory.Weapons;
                 case ItemCategory.Tool: return CraftingCategory.Tools;
                 case ItemCategory.Placeable: return CraftingCategory.Building;
@@ -237,7 +249,7 @@ namespace Ilhado
         {
             MapDefinition map = Game.world != null ? Game.world.map : null;
             ShopCatalog shop = map != null && Game.data != null ? Game.data.FindShop(map.shopId) : null;
-            return shop != null && shop.Buys(item);
+            return shop != null && shop.Sells(item);
         }
 
         static string LootPlaces(ItemDefinition item)

@@ -27,10 +27,13 @@ namespace Ilhado
         const float coverLift = 0.04f;
         const float coverMargin = 0.06f;
         const float probeReach = 0.42f;
+        public const float leastStructureHit = 0.02f;
 
         static readonly BlastScratch mainScratch = new BlastScratch();
         static readonly RaycastHit[] coverHits = new RaycastHit[32];
         static readonly Collider[] touching = new Collider[16];
+        static readonly List<Vector3> slabVertices = new List<Vector3>();
+        static readonly List<int> slabTriangles = new List<int>();
 
         static readonly Vector3[] probes =
         {
@@ -67,7 +70,7 @@ namespace Ilhado
                 BlastTarget entry = scratch.targets[i];
                 if (entry.share <= 0f || entry.component == null || !entry.target.isAlive) continue;
                 float amount = AirstrikeSystem.Limit(entry.component, (entry.structure ? blast.structureDamage : blast.damage) * entry.share);
-                if (amount < 0.5f) continue;
+                if (amount < (entry.structure ? leastStructureHit : 0.5f)) continue;
                 Vector3 push = entry.point - center;
                 DamageInfo info = blast.template;
                 info.amount = amount;
@@ -179,11 +182,36 @@ namespace Ilhado
             return collider.GetComponentInParent<ResourceNode>() == null;
         }
 
+        static bool ClearOfSlab(MeshCollider slab, ref Vector3 center)
+        {
+            StructurePiece piece = slab.convex ? slab.GetComponentInParent<StructurePiece>() : null;
+            if (piece == null || !piece.isAlive || piece.kind == PieceKind.Placeable) return false;
+            Mesh mesh = slab.sharedMesh;
+            if (mesh == null || !mesh.isReadable) return false;
+            mesh.GetVertices(slabVertices);
+            mesh.GetTriangles(slabTriangles, 0);
+            Vector3 local = slab.transform.InverseTransformPoint(center);
+            float depth = float.MaxValue;
+            Vector3 exit = Vector3.zero;
+            for (int i = 0; i < slabTriangles.Count; i += 3)
+            {
+                Vector3 corner = slabVertices[slabTriangles[i]];
+                Vector3 normal = Vector3.Cross(slabVertices[slabTriangles[i + 1]] - corner, slabVertices[slabTriangles[i + 2]] - corner).normalized;
+                float inside = Vector3.Dot(corner - local, normal);
+                if (inside >= depth) continue;
+                depth = inside;
+                exit = normal;
+            }
+            center = slab.transform.TransformPoint(local + exit * (depth + coverLift));
+            return true;
+        }
+
         static Vector3 ClearOf(Vector3 center)
         {
             int count = Physics.OverlapSphereNonAlloc(center, coverSkin, touching, Layers.structureMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
+                if (touching[i] is MeshCollider slab && ClearOfSlab(slab, ref center)) return center;
                 var box = touching[i] as BoxCollider;
                 StructurePiece piece = box != null ? box.GetComponentInParent<StructurePiece>() : null;
                 if (piece == null || !piece.isAlive || piece.kind == PieceKind.Placeable) continue;

@@ -15,6 +15,8 @@ namespace Ilhado
         public float volume = 1f;
         public float driveRange = 95f;
         public float idleRange = 32f;
+        public SfxId idleSound = SfxId.EngineIdle;
+        public SfxId driveSound = SfxId.EngineDrive;
 
         SoundLoop idle;
         SoundLoop drive;
@@ -68,8 +70,8 @@ namespace Ilhado
         {
             if (idle != null) return true;
             if (!on && !vehicle.isDriven) return false;
-            idle = SoundLoop.Attach(Source(), SfxId.EngineIdle, idleRange);
-            drive = SoundLoop.Attach(Source(), SfxId.EngineDrive, driveRange);
+            idle = SoundLoop.Attach(Source(), idleSound, idleRange);
+            drive = SoundLoop.Attach(Source(), driveSound, driveRange);
             skid = SoundLoop.Attach(transform, SfxId.TireSkid, 55f);
             horn = SoundLoop.Attach(Source(), SfxId.HornLoop, 150f);
             horn.fadeIn = 0.02f;

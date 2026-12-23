@@ -45,6 +45,8 @@ namespace Ilhado
             baseName = enemy.displayName;
         }
 
+        public override bool isBusy => phase.Value != 0 && phase.Value != mutated;
+
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();

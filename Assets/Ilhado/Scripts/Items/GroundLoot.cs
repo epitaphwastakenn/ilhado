@@ -322,6 +322,7 @@ namespace Ilhado
                 return false;
             }
             player.inventory.ServerPickupFeedback(stack.WithAmount(picked));
+            PoliceWatch.ReportTheft(player, entry.position);
             ServerLeave(index, leftover <= 0 ? 0 : Mathf.Max(0, entry.amount - picked));
             return true;
         }

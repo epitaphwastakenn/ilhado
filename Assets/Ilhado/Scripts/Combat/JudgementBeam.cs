@@ -57,7 +57,7 @@ namespace Ilhado
         readonly GameObject[] brands = new GameObject[brandCapacity];
         readonly Victim[] victims = new Victim[6];
         MaterialPropertyBlock block;
-        WeaponController owner;
+        IHeavySource owner;
         BeamPath path;
         Vector3 lastBrand;
         float nextBrand;
@@ -69,7 +69,7 @@ namespace Ilhado
         bool shown;
         bool flowing;
 
-        public void Bind(WeaponController controller)
+        public void Bind(IHeavySource controller)
         {
             owner = controller;
             block = new MaterialPropertyBlock();
@@ -90,7 +90,7 @@ namespace Ilhado
             if (owner == null) return;
             Reap();
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
-            bool live = owner.isBeaming;
+            bool live = owner.beaming;
             if (live)
             {
                 if (tail > 0f) strength = 0f;
@@ -123,7 +123,7 @@ namespace Ilhado
 
         void Draw(bool live)
         {
-            bool view = owner.beamInView;
+            bool view = owner.inView;
             float flare = live ? 1f : strength * strength;
             for (int i = 0; i < ribbons.Length; i++)
             {
@@ -133,7 +133,7 @@ namespace Ilhado
                 block.SetFloat(strengthId, flare);
                 block.SetFloat(tailId, live ? 0f : 0.92f * tail * tail);
                 block.SetFloat(mouthId, view ? viewMouth : worldMouth);
-                block.SetFloat(curlId, view ? viewCurl : owner.IsOwner ? shoulderCurl : 1f);
+                block.SetFloat(curlId, view ? viewCurl : owner.owned ? shoulderCurl : 1f);
                 ribbons[i].SetPropertyBlock(block);
             }
             Vector3 along = path.to - path.from;
@@ -214,7 +214,7 @@ namespace Ilhado
             for (int i = 0; i < count; i++)
             {
                 Vector3 swirl = Vector3.ProjectOnPlane(Random.onUnitSphere, heading).normalized;
-                var emit = new ParticleSystem.EmitParams { position = path.from + heading * Random.Range(owner.beamInView ? 1.6f : 0.4f, length) + swirl * Random.Range(0.05f, 0.24f) };
+                var emit = new ParticleSystem.EmitParams { position = path.from + heading * Random.Range(owner.inView ? 1.6f : 0.4f, length) + swirl * Random.Range(0.05f, 0.24f) };
                 emit.velocity = swirl * Random.Range(0.3f, 1.5f) + heading * Random.Range(1f, 7f);
                 motes.Emit(emit, 1);
             }

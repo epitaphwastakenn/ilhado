@@ -40,7 +40,7 @@ def wall(k, a, b, height, t=0.4, holes=(), top=None, y0=0.0, col=0.9, colors=('C
         i = j + 1
     if top is not None and rebar:
         for u0, u1, parts, h in spans:
-            if h >= height - 0.05 or h < 0.3 or rng.random() < 0.35: continue
+            if h >= height - 0.05 or h < 0.3 or rng.random() < 0.35 or not parts or parts[-1][1] < h - 0.05: continue
             p = a + d * rng.uniform(u0, u1)
             k.path([(p.x, y0 + h - 0.1, p.z), (p.x + rng.uniform(-0.1, 0.1), y0 + h + 0.3, p.z + rng.uniform(-0.1, 0.1)), (p.x + rng.uniform(-0.35, 0.35), y0 + h + rng.uniform(0.4, 0.9), p.z + rng.uniform(-0.35, 0.35))], 0.022, 4, 'Rust', smooth=False)
     if cap:

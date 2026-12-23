@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Ilhado
@@ -129,6 +130,20 @@ namespace Ilhado
         public float coneAngle;
         public float burnDps;
 
+        [NonSerialized] public uint fitted;
+        [NonSerialized] public WeaponDefinition source;
+        [NonSerialized] public float sightZoom;
+        [NonSerialized] public float sightDepth;
+        [NonSerialized] public float flashScale = 1f;
+        [NonSerialized] public float noise = 1f;
+        [NonSerialized] public float muzzleReach;
+        [NonSerialized] public bool hasLauncher;
+        [NonSerialized] public Vector3 launcherPoint;
+        [NonSerialized] public bool hasBipod;
+        [NonSerialized] public bool hasLaser;
+
+        public WeaponDefinition original => source != null ? source : this;
+        public Vector3 muzzleTip => muzzleLocal + Vector3.forward * muzzleReach;
         public bool isGun => weaponClass != WeaponClass.Melee && weaponClass != WeaponClass.Tool && weaponClass != WeaponClass.Throwable;
         public bool isEnergy => weaponClass == WeaponClass.Cannon;
         public bool usesAmmo => isGun && !isEnergy;

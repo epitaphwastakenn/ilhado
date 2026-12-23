@@ -218,7 +218,7 @@ namespace Ilhado
             return result;
         }
 
-        static bool Guarded(PoiBuild b, BuildingSpec spec) => spec.kind == BuildingKind.Barracks || spec.kind == BuildingKind.Bunker || b.site != null && b.site.info.kind == PoiKind.Military;
+        static bool Guarded(PoiBuild b, BuildingSpec spec) => spec.kind == BuildingKind.Barracks || spec.kind == BuildingKind.Bunker || b.site != null && (b.site.info.kind == PoiKind.Military || b.site.info.kind == PoiKind.Airfield);
 
         public static BuildingPlan Plan(PoiBuild b, BuildingSpec spec, BuildingStyle style)
         {

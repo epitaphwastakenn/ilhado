@@ -24,7 +24,8 @@ namespace Ilhado
         SurvivorCamp,
         Outpost,
         GasStation,
-        DeadZone
+        DeadZone,
+        Airfield
     }
 
     public enum ResourceKind

@@ -38,6 +38,13 @@ namespace Ilhado
         public float girth;
         public byte heavy;
         public int shot;
+        public uint extra;
+        public float structureShare;
+        public float blastShare;
+        public bool isSurplus;
+
+        public float structurePart => structureShare > 0f ? structureShare : 1f;
+        public float blastPart => blastShare > 0f ? blastShare : 1f;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -72,6 +79,7 @@ namespace Ilhado
             serializer.SerializeValue(ref plasma);
             serializer.SerializeValue(ref girth);
             serializer.SerializeValue(ref heavy);
+            serializer.SerializeValue(ref extra);
         }
     }
 
@@ -340,6 +348,11 @@ namespace Ilhado
 
         void ResolveInstant(ref Projectile projectile, bool server)
         {
+            if (projectile.spec.heavy == railShot)
+            {
+                ResolveRail(ref projectile, server);
+                return;
+            }
             float range = projectile.spec.range;
             Vector3 direction = projectile.velocity.normalized;
             for (int i = 0; i < 64 && projectile.alive; i++)
@@ -376,6 +389,7 @@ namespace Ilhado
                 if (!projectile.whizzed) CrackAlong(spec.origin, projectile.position);
                 return;
             }
+            if (IsBow(spec)) return;
             CombatLibrary lib = Library();
             Tracer beam = lib != null && lib.tracer != null ? Pools.Spawn(lib.tracer, renderOrigin, Quaternion.identity) : null;
             if (beam != null) beam.Beam(renderOrigin, projectile.position, spec.tracerColor, Thickness(spec) * beamEmphasis, strength, beamLifetime);
@@ -445,7 +459,7 @@ namespace Ilhado
         public void BroadcastPattern(ProjectileSpec spec, ShotPattern pattern, ulong excludeClientId)
         {
             if (!IsServer || !IsSpawned) return;
-            if (Game.enemies != null) Game.enemies.ReportShot(spec.origin, spec.attackerKind, spec.ownerClientId);
+            if (Game.enemies != null) Game.enemies.ReportShot(spec.origin, spec.attackerKind, spec.ownerClientId, Loudness(spec), Flashes(spec));
             ShotFxRpc(spec, pattern, RpcTarget.Not(excludeClientId, RpcTargetUse.Temp));
         }
 
@@ -486,7 +500,9 @@ namespace Ilhado
             if (!CombatLibrary.canRender) return;
             Vector3 renderOrigin = spec.origin;
             PlayerAgent shooter = spec.attackerKind == AttackerKind.Player ? Game.FindPlayer(spec.ownerClientId) : null;
-            if (shooter != null && shooter.weapon != null)
+            DefenseDevice device = spec.attackerKind == AttackerKind.World ? Defenses.Find(spec.ownerClientId) : null;
+            if (device != null) renderOrigin = device.ShowShot(spec);
+            else if (shooter != null && shooter.weapon != null)
             {
                 if (shooter.weapon.TryGetWorldMuzzle(out Vector3 muzzle) && (muzzle - spec.origin).sqrMagnitude < 9f) renderOrigin = muzzle;
                 shooter.weapon.PlayRemoteFire(spec, renderOrigin);
@@ -505,8 +521,7 @@ namespace Ilhado
             lastGenericFire = time;
             lastGenericOrigin = spec.origin;
             Vector3 forward = spec.velocity.sqrMagnitude > 0.0001f ? spec.velocity.normalized : Vector3.forward;
-            ItemDefinition item = Game.items != null ? Game.items.Get(spec.weaponItem) : null;
-            WeaponDefinition weapon = item != null ? item.weapon : null;
+            WeaponDefinition weapon = WeaponOf(spec);
             int emitter = GunAudio.EmitterOfObject(spec.ownerClientId);
             GameObject flash = ShotFx.FlashPrefab(weapon, false);
             float scale = weapon != null ? WeaponController.FlashScale(weapon) : 1.25f;
@@ -610,7 +625,12 @@ namespace Ilhado
             if (weapon.weaponClass == WeaponClass.Shotgun && spec.attackerKind == AttackerKind.Enemy) strength *= 0.6f;
         }
 
-        static Transform ShooterRoot(ProjectileSpec spec) => spec.attackerKind == AttackerKind.Player ? ShooterRoot(spec.ownerClientId) : null;
+        static Transform ShooterRoot(ProjectileSpec spec)
+        {
+            if (spec.attackerKind == AttackerKind.Player) return ShooterRoot(spec.ownerClientId);
+            DefenseDevice device = spec.attackerKind == AttackerKind.World ? Defenses.Find(spec.ownerClientId) : null;
+            return device != null ? device.transform : null;
+        }
 
         static Transform ShooterRoot(ulong clientId)
         {
@@ -839,6 +859,7 @@ namespace Ilhado
                     if (contact.kind != DamageTargetKind.Structure && contact.kind != DamageTargetKind.Vehicle)
                     {
                         if (contact.target == projectile.lastTarget || contact.target == projectile.earlierTarget || !contact.damageable.isAlive) continue;
+                        if (projectile.spec.attackerKind == AttackerKind.World && Defenses.PassesThrough(projectile.spec.ownerClientId, contact.target, contact.kind)) continue;
                         projectile.traveled += hit.distance;
                         HitCreature(ref projectile, contact, server);
                         return true;
@@ -863,7 +884,7 @@ namespace Ilhado
             projectile.earlierTarget = projectile.spec.girth > 0f || projectile.pierceLeft > 0 ? projectile.lastTarget : null;
             projectile.lastTarget = target;
             bool headshot = DamageSystem.IsHeadshot(target, point);
-            float falloff = Falloff(projectile.spec.weaponItem, projectile.traveled);
+            float falloff = Falloff(projectile.spec, projectile.traveled);
             float amount = projectile.damage * falloff * (headshot ? Mathf.Max(1f, projectile.spec.headshotMultiplier) : 1f);
             PlayerAgent shooter = projectile.spec.attackerKind == AttackerKind.Player ? Game.FindPlayer(projectile.spec.ownerClientId) : null;
             bool blocked = DamageSystem.IsImmune(target, shooter);
@@ -884,7 +905,7 @@ namespace Ilhado
                 CombatLibrary lib = Library();
                 if (lib != null && projectile.spec.slowPercent > 0f) SpawnEffect(lib.impactGoo, point, -direction, 1f);
                 SpecialImpact(projectile.spec, point, -direction, projectile.lead);
-                if (projectile.spec.heavy == railShot) RailImpact(point, -direction, true);
+                if (projectile.spec.heavy == railShot) RailBody(point, -direction);
             }
             if (projectile.spec.explosionRadius > 0f) Burst(projectile, point, server);
             if (projectile.spec.chain > 0 && !blocked) Chain(projectile.spec, target, point, amount, server);
@@ -896,6 +917,7 @@ namespace Ilhado
                 return;
             }
             if (projectile.ricochetLeft > 0 && Ricochet(ref projectile, point, target, server)) return;
+            if (!server) StickBolt(projectile.spec, contact.collider, target, point, direction);
             projectile.position = point;
             projectile.alive = false;
         }
@@ -908,17 +930,16 @@ namespace Ilhado
             Vector3 direction = contact.direction;
             if (server && contact.damageable != null)
             {
-                float amount = projectile.damage * Falloff(projectile.spec.weaponItem, projectile.traveled) * (piece != null ? projectile.spec.structureMultiplier : 1f);
+                float amount = projectile.damage * Falloff(projectile.spec, projectile.traveled) * (contact.kind == DamageTargetKind.Structure ? projectile.spec.structurePart : 1f) * (piece != null ? projectile.spec.structureMultiplier : 1f);
                 DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Bullet).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
                 bool landed = DamageSystem.Apply(contact.damageable, info);
-                if (landed && projectile.spec.burnDps > 0f && piece != null && piece.tier == BuildTier.Wood) Ignite(piece, projectile.spec);
+                if (landed && projectile.spec.burnDps > 0f && !projectile.spec.isSurplus && piece != null && piece.tier == BuildTier.Wood) Ignite(piece, projectile.spec);
             }
             if (server && projectile.spec.burnDps > 0f && contact.damageable == null) IgniteFoliage(contact.collider, point, projectile.spec);
             if (!server)
             {
                 if (projectile.spec.plasma == 0 && projectile.spec.heavy != rocketShot) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
                 SpecialImpact(projectile.spec, point, normal, projectile.lead);
-                if (projectile.spec.heavy == railShot) RailImpact(point, normal, false);
             }
             if (projectile.bouncesLeft > 0)
             {
@@ -930,20 +951,21 @@ namespace Ilhado
                 return;
             }
             if (projectile.spec.explosionRadius > 0f) Burst(projectile, point + normal * 0.1f, server);
-            if (projectile.spec.seed && IsTerrain(point, normal))
-            {
-                if (server)
-                {
-                    if (Game.resources != null) Game.resources.ServerPlantBush(point);
-                }
-                else
-                {
-                    CombatLibrary lib = Library();
-                    if (lib != null) SpawnEffect(lib.seedSprout, point, Vector3.up, 1f);
-                }
-            }
+            if (projectile.spec.seed && IsTerrain(point, normal)) PlantSeed(point, server);
+            if (!server) StickBolt(projectile.spec, contact.collider, null, point, direction);
             projectile.position = point;
             projectile.alive = false;
+        }
+
+        void PlantSeed(Vector3 point, bool server)
+        {
+            if (server)
+            {
+                if (Game.resources != null) Game.resources.ServerPlantBush(point);
+                return;
+            }
+            CombatLibrary lib = Library();
+            if (lib != null) SpawnEffect(lib.seedSprout, point, Vector3.up, 1f);
         }
 
         void SurfaceEffect(Collider collider, StructurePiece piece, Vector3 point, Vector3 normal, ProjectileSpec spec)
@@ -984,7 +1006,7 @@ namespace Ilhado
         void Burst(Projectile projectile, Vector3 point, bool server)
         {
             float radius = projectile.spec.explosionRadius;
-            if (projectile.spec.heavy == rocketShot)
+            if (projectile.spec.heavy is rocketShot or shellShot)
             {
                 if (server) ServerDetonate(projectile.spec, point);
                 return;
@@ -994,10 +1016,11 @@ namespace Ilhado
                 PlayExplosion(point, radius, false);
                 return;
             }
-            float amount = projectile.spec.explosionDamage * Falloff(projectile.spec.weaponItem, projectile.traveled);
+            float amount = projectile.spec.explosionDamage * Falloff(projectile.spec, projectile.traveled);
             if (amount <= 0f) return;
             DamageInfo template = new DamageInfo(0f, point, Vector3.up, DamageSource.Explosion).WithAttacker(projectile.spec.attackerKind, projectile.spec.ownerClientId, projectile.spec.weaponItem);
-            DamageSystem.Explode(point, radius, amount, amount * explosiveStructureShare, template, false);
+            bool rail = projectile.spec.heavy == railShot;
+            DamageSystem.Explode(point, radius, amount, rail ? 0f : amount * explosiveStructureShare * projectile.spec.blastPart, template, false, rail);
         }
 
         void Chain(ProjectileSpec spec, Component first, Vector3 point, float amount, bool server)
@@ -1125,10 +1148,9 @@ namespace Ilhado
             }
         }
 
-        static float Falloff(ushort weaponItem, float traveled)
+        static float Falloff(in ProjectileSpec spec, float traveled)
         {
-            ItemDefinition item = Game.items != null ? Game.items.Get(weaponItem) : null;
-            WeaponDefinition weapon = item != null ? item.weapon : null;
+            WeaponDefinition weapon = WeaponOf(spec);
             if (weapon == null || weapon.falloffEnd <= weapon.falloffStart) return 1f;
             return Mathf.Lerp(1f, Mathf.Clamp01(weapon.falloffMinimum), Mathf.InverseLerp(weapon.falloffStart, weapon.falloffEnd, traveled));
         }

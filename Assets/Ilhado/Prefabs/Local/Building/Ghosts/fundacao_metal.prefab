@@ -452,6 +452,8 @@ MonoBehaviour:
   - {fileID: 9142625721895448372}
   - {fileID: 5552996006893119601}
   - {fileID: 2755873996956850669}
+  lowParts: []
+  tallParts: []
   pulseSpeed: 5.5
   pulseAmount: 0.28
 --- !u!1 &7294059625508179893

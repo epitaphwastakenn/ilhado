@@ -25,6 +25,7 @@ namespace Ilhado
             public TextMeshProUGUI amount;
             public Image rarity;
             public ushort item;
+            public uint extra;
             public int shownAmount = int.MinValue;
             public float lift;
         }
@@ -145,11 +146,18 @@ namespace Ilhado
                 Slot slot = slots[i];
                 ItemStack stack = StackFor(inventory, i);
                 ItemDefinition definition = ItemOf(stack.item);
-                if (stack.item != slot.item)
+                if (stack.item != slot.item || stack.extra != slot.extra)
                 {
                     slot.item = stack.item;
+                    slot.extra = stack.extra;
                     slot.shownAmount = int.MaxValue;
                     ApplyVisual(slot, definition);
+                }
+                if (slot.extra != 0)
+                {
+                    Sprite fitted = WeaponIcons.Of(stack);
+                    if (slot.icon.sprite != fitted) slot.icon.sprite = fitted;
+                    if (WeaponIcons.isDrawing) dirty = true;
                 }
                 int amount = AmountFor(inventory, i, stack, definition);
                 SetAmount(slot, amount, definition);

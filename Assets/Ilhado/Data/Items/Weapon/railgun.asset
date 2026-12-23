@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: railgun
   displayName: Railgun
-  description: "Acelerador magn\xE9tico arrancado de um laborat\xF3rio militar. Segure at\xE9 carregar e solte: a agulha atravessa todo mundo que estiver na linha."
+  description: "Acelerador magn\xE9tico arrancado de um laborat\xF3rio militar. Segure at\xE9 carregar e solte: a agulha atravessa pessoas, paredes e at\xE9 morros, perdendo for\xE7a no caminho. N\xE3o estraga constru\xE7\xF5es."
   category: 1
   rarity: 4
   width: 6
@@ -33,6 +33,7 @@ MonoBehaviour:
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0
+  reservedCells: 0
   armor: 0
   tint:
     serializedVersion: 2
@@ -44,6 +45,8 @@ MonoBehaviour:
   health: 0
   stamina: 0
   useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
   spawnPrefab: {fileID: 0}
   placeKey: 
   effects: []

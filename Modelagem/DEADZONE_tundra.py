@@ -1,8 +1,18 @@
 from DEADZONE_predios import *
+from ZONAS_carros import carcaca, onibus, bau
+
+
+def car(k, x, z, yaw=0, color='ClothRed', burnt=False, flipped=False, pitch=0, roll=0, y=None): carcaca(k, x, z, yaw, 'carro', 'ClothRed' if burnt else color, burnt, tomba=180 if flipped else 90 if roll > 60 else 0, y=y, seed=int(abs(x * 3 + z)) + 1, falta=((0, 1),))
 
 theme[0] = 'tundra'
 hall = (0.0, -25.0, 26.0, 20.0, 15.0)
 floor = 0.18
+
+
+def bus(k, x, z, yaw=0, color='PlasterOchre', band='Airliner'):
+    v = Kit('vidro;onibus')
+    onibus(k, v, x, z, yaw, color, band, seed=4, sala=False)
+    v.bake()
 
 
 def mix(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
@@ -74,7 +84,7 @@ def reactor():
     rng = random.Random(4)
     for i in range(9):
         a, b = rng.uniform(x0 + 9, x1 - 2), rng.uniform(z0 + 1, z1 - 6)
-        k.box((a, h - 1.0 - rng.random() * 2.2, b), (rng.uniform(1, 2.4), 0.08, rng.uniform(0.6, 1.4)), 'RoofSlate', (rng.uniform(0, 90), rng.uniform(-60, 60), rng.uniform(-40, 40)))
+        k.box((a, floor + 0.1 + rng.random() * 0.04, b), (rng.uniform(1, 2.4), 0.08, rng.uniform(0.6, 1.4)), 'RoofSlate', (rng.uniform(0, 90), rng.uniform(-60, 60) * 0.09, rng.uniform(-40, 40) * 0.1))
 
     px, pz = 2.6, -27.2
     ring = lambda y, r, n=28: [(px + math.cos(math.tau * s / n) * r, y, pz + math.sin(math.tau * s / n) * r) for s in range(n)]
@@ -204,10 +214,11 @@ def cooling():
             k.face(o[::-1], 'HullRed' if i == rows - 1 or i == rows - 3 else 'ConcreteDark' if stain else 'Concrete', True)
             k.face(q, 'ConcreteDark', True)
             for (ds, di, e0, e1) in ((0, -1, 0, 1), (1, 0, 1, 2), (0, 1, 2, 3), (-1, 0, 3, 0)):
-                if not here(s + ds, i + di) or di == 1 and y1 < ys[i + 1]: k.face([o[e1], o[e0], q[e0], q[e1]], 'ConcreteDark')
+                if not here(s + ds, i + di) or di == 1 and y1 < ys[i + 1]: k.face([q[e1], q[e0], o[e0], o[e1]], 'ConcreteDark')
         if s % 2 == 0:
             pts = [pt(s, y, -0.07) for y in ys if y < min(limit[s], limit[s - 1])]
             if len(pts) > 1: k.path(pts, 0.09, 4, 'Concrete', smooth=False)
+        if s in (5, 6, 26, 27): continue
         a = pt(s, leg, 0.2)
         for ds in (-1, 1):
             b = Vector(pt(s + ds * 0.5, 0, 0))
@@ -309,8 +320,8 @@ def control():
     for i in range(4): k.tube((x0 + 2.3, h + 3.4 + i * 0.8, z0 + 3), (x0 + 3.7, h + 3.4 + i * 0.8, z0 + 3), 0.03, None, 4, 'MetalDark')
     with k.frame(x0 + 7.4, h + 1.5, z1 - 2.4, 214, -38):
         dish = [[(math.cos(math.tau * s / 14) * r, math.sin(math.tau * s / 14) * r, r * r * 0.42) for s in range(14)] for r in (0.05, 0.6, 1.2)]
-        k.rings(dish, 'Airliner', (True, False), True)
-        k.rings([[(p[0], p[1], p[2] - 0.05) for p in row] for row in dish], 'MetalPlate', (True, False), True, True)
+        k.rings(dish, 'Airliner', (True, False), True, True)
+        k.rings([[(p[0], p[1], p[2] - 0.05) for p in row] for row in dish], 'MetalPlate', (True, False), True)
     k.tube((x0 + 7.4, h + 0.4, z1 - 2.4), (x0 + 7.4, h + 1.6, z1 - 2.4), 0.09, None, 6, 'MetalDark')
     for i in range(3): drift(k, x0 + 3 + i * 5.0, z0 - 0.8, 2.4, 0.7, 80 + i, 'SnowMid')
     k.bake(35)
@@ -491,7 +502,7 @@ def gate():
     spot('caixa', 16.7, ground(16.7, 47.4) + 0.02, 47.6, 214, tag='maleta')
     with k.stand(22.6, 43.0, 240, 0.1, 0, 0, r=1.4): lorry(k)
     ring = lambda a, r=57.5: (math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r)
-    for a0, a1, b in ((9, 24, 0.0), (24, 42, 0.2), (52, 72, 0.35), (92, 112, 0.2), (112, 130, 0.5), (150, 172, 0.25), (188, 208, 0.3), (222, 244, 0.2), (256, 276, 0.45), (296, 316, 0.25), (328, 346, 0.1)): fence(k, ring(a0), ring(a1), b, int(a0))
+    for a0, a1, b in ((9, 24, 0.0), (24, 42, 0.2), (70, 88, 0.35), (92, 110, 0.2), (126, 144, 0.5), (150, 172, 0.25), (188, 208, 0.3), (214, 234, 0.2), (250, 270, 0.45), (306, 322, 0.25), (328, 346, 0.1)): fence(k, ring(a0), ring(a1), b, int(a0))
     for i, a in enumerate((-9, 14, 47, 80, 118, 146, 180, 214, 250, 286, 322)):
         x, z = math.sin(math.radians(a)) * 60, math.cos(math.radians(a)) * 60
         sign(k, x, z, a, 'placa' if i < 2 else 'trefoil', (-1) ** i * (2 + i % 4 * 2))
@@ -510,25 +521,7 @@ def gasmask(k, x, y, z, yaw):
         k.tube((0, 0.02, 0.07), (0, -0.01, 0.17), 0.045, 0.05, 8, 'ClothOlive')
 
 
-def lorry(k):
-    k.box((0, 0.68, 0), (1.9, 0.24, 6.4), 'MetalDark', bevel=0.03)
-    k.box((0, 1.6, 2.3), (2.1, 1.6, 1.6), 'ClothOlive', bevel=0.12)
-    k.box((0, 1.05, 3.3), (1.5, 0.9, 0.9), 'ClothOlive', bevel=0.12)
-    k.box((0, 1.98, 3.11), (1.8, 0.6, 0.05), 'CharLens', bevel=0.03)
-    for s in (-0.6, 0.6): k.box((s, 1.1, 3.77), (0.26, 0.26, 0.05), 'EyeWhite', bevel=0.05)
-    n = 7
-    arch = lambda zz, r: [(math.cos(math.pi * i / (n - 1)) * 1.1 * r, 1.5 + math.sin(math.pi * i / (n - 1)) * 1.5 * r, zz) for i in range(n)]
-    rows = [arch(z, 1) for z in (1.3, 0.2, -1.0, -2.2, -3.2)]
-    for i in range(4):
-        for s in range(n - 1):
-            if (i, s) in ((2, 2), (3, 1), (3, 2)): continue
-            k.face([rows[i][s], rows[i][s + 1], rows[i + 1][s + 1], rows[i + 1][s]], 'ClothKhaki', True, True)
-    for z in (1.3, -0.9, -3.2): k.path(arch(z, 1.02), 0.045, 5, 'MetalDark')
-    for s in (-1, 1): k.box((s * 1.08, 1.15, -0.95), (0.08, 0.7, 4.5), 'ClothOlive', bevel=0.02)
-    for s in (-1, 1):
-        for z in (2.6, -1.2, -2.4):
-            with k.frame(s * 0.98, 0.46, z, 90): wheel(k, 0.5, 0.32)
-    k.solid(k.m, [(sx * 1.1, y, z) for sx in (-1, 1) for y in (0.1, 2.9) for z in (-3.3, 3.6)])
+def lorry(k): carcaca(k, 0, 0, 0, 'caminhao', 'ClothOlive', y=0.0, seed=3, falta=((1, 1),))
 
 
 def woods():

@@ -54,7 +54,7 @@ namespace Ilhado
         {
             for (int i = 0; i < gears.Length; i++)
             {
-                if (gears[i].weapon == weapon) return view ? gears[i].view : gears[i].world;
+                if (gears[i].weapon == weapon.original) return view ? gears[i].view : gears[i].world;
             }
             return null;
         }

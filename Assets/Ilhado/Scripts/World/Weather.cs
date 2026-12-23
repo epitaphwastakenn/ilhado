@@ -12,7 +12,8 @@ namespace Ilhado
         Blizzard,
         Sandstorm,
         Heat,
-        Fog
+        Fog,
+        Tornado
     }
 
     [NoAutoStaticsCleanup]

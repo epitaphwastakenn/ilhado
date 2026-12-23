@@ -37,10 +37,14 @@ namespace Ilhado
             string leave = Key(GameButton.Interact) + " descer";
             string view = Key(GameButton.Perspective) + " câmera";
             if (!pilot) return leave + "   " + view + "   armas funcionam daqui";
-            return Key(GameButton.Jump) + " freio de mão   " + leave + "   " + view + "   " + Key(GameButton.Flashlight) + " faróis   <b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> buzina";
+            return Key(GameButton.Jump) + " freio de mão   " + leave + "   " + view + "   " + Key(GameButton.Flashlight) + " faróis   <b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> buzina" + LockKeyHint();
         }
 
         public virtual bool ConfirmExit() => true;
+
+        public virtual bool Ejects(int seat) => false;
+
+        public virtual bool CockpitView(Quaternion view, ref Quaternion rotation) => false;
 
         static bool Armed(PlayerSeat seat)
         {
@@ -52,7 +56,7 @@ namespace Ilhado
 
         internal void ServerTakeBack(VehiclePose pose)
         {
-            if (!IsServer || !IsSpawned) return;
+            if (!IsServer || !IsSpawned || isTowed) return;
             if (!IsOwner) NetworkObject.RemoveOwnership();
             ServerResume(pose);
             if (lights.Value && !hasPassengers) lights.Value = false;
@@ -94,6 +98,7 @@ namespace Ilhado
         )
         {
             bool pilot = seat.isDriver;
+            if (!pilot && GunnerOf(seat.index)) return;
             if (!chase)
             {
                 yaw += turn;

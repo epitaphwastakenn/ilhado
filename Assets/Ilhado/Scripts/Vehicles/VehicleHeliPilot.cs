@@ -10,10 +10,7 @@ namespace Ilhado
         const float jumpHeight = 2.2f;
         const float strayShare = 0.2f;
 
-        public float rotorWear = 32f;
-
         float jumpAsked = -10f;
-        float nextStrike;
         float shownHealth = 1f;
         bool warnedGlide;
         int shownMeters = -1;
@@ -21,59 +18,45 @@ namespace Ilhado
 
         protected override void Bang(Collision contact)
         {
+            if (StrikeRotor(contact)) return;
             base.Bang(contact);
-            if (!simulates || rotorShield == null || rotor < 0.3f || Time.time < nextStrike) return;
-            for (int i = 0; i < contact.contactCount; i++)
-            {
-                ContactPoint touch = contact.GetContact(i);
-                if (touch.thisCollider != rotorShield) continue;
-                nextStrike = Time.time + 0.9f;
-                padScare = !isDriven;
-                Vector3 away = Vector3.ProjectOnPlane(touch.normal, Vector3.up).normalized;
-                body.AddForce(away * 3f + Vector3.up * 1.6f, ForceMode.VelocityChange);
-                body.AddTorque(Vector3.up * Random.Range(-0.8f, 0.8f) + Vector3.Cross(Vector3.up, away) * 0.7f, ForceMode.VelocityChange);
-                RotorStrikeRpc(touch.point, touch.normal);
-                return;
-            }
-        }
-
-        [Rpc(SendTo.Server)]
-        void RotorStrikeRpc(Vector3 point, Vector3 normal, RpcParams rpcParams = default)
-        {
-            if (rpcParams.Receive.SenderClientId != OwnerClientId || !isRunnable || !IsFinite(point) || !IsFinite(normal)) return;
-            if ((point - transform.position).sqrMagnitude > 81f) return;
-            RotorStrikeFxRpc(point, normal);
-            ServerWear(rotorWear);
-        }
-
-        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        void RotorStrikeFxRpc(Vector3 point, Vector3 normal)
-        {
-            Sfx.PlayAt(SfxId.CarCrash, point, 0.75f, Random.Range(1.2f, 1.35f));
-            Rattle(0.55f);
-            if (!CombatLibrary.canRender) return;
-            for (int i = 0; i < 3; i++) ShotFx.Impact(ShotSurface.Metal, point + Random.insideUnitSphere * 0.25f, normal, 70f, null, false);
         }
 
         internal override void OnServerBoarded(PlayerAgent player, int seat)
         {
-            if (seat == 0 && isRunnable && fuel.Value <= 0f) TellDriver("Tanque vazio. Abasteça o helicóptero com um galão de gasolina.", UiTheme.bad);
+            if (seat == 0 && isRunnable && isRotorGone) TellDriver("Rotor quebrado. Use um kit de reparo no helicóptero.", UiTheme.bad);
+            else if (seat == 0 && isRunnable && fuel.Value <= 0f) TellDriver("Tanque vazio. Abasteça o helicóptero com um galão de gasolina.", UiTheme.bad);
             else base.OnServerBoarded(player, seat);
         }
 
         public override string hudStatus => altitudeText;
         public override float displaySpeed => speed < 0.4f ? 0f : new Vector2(velocity.x, velocity.z).magnitude * 3.6f;
 
-        public override string ControlHints(bool pilot)
+        public override string SeatHints(int seat)
         {
-            if (!pilot) return base.ControlHints(false);
+            if (armament == null || !armament.Mans(seat)) return base.SeatHints(seat);
+            string arms = "<b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> atirar   ";
+            string swap = canSwitchSeats ? Key(GameButton.Rotate) + " lugar   " : string.Empty;
+            return seat == 0 ? arms + swap + FlightHints(false) : base.SeatHints(seat);
+        }
+
+        public override string ControlHints(bool pilot) => pilot ? FlightHints(true) : base.ControlHints(false);
+
+        string FlightHints(bool turning)
+        {
             string Tag(string label) => "<b>" + UiKit.Colored("[" + label + "]", UiTheme.accent) + "</b>";
-            return Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + Tag(GameInput.LookKeys()) + " virar   " + Tag(GameInput.BoostKey()) + " acelerar   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair";
+            return Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + (turning ? Tag(GameInput.LookKeys()) + " virar   " : string.Empty) + Tag(GameInput.BoostKey()) + " acelerar   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LockKeyHint();
         }
 
         void Readout()
         {
             if (!drivenHere && (Game.localPlayer == null || Game.localPlayer.seat == null || Game.localPlayer.seat.vehicle != this)) return;
+            if (isRotorGone)
+            {
+                shownMeters = -1;
+                altitudeText = "Rotor quebrado";
+                return;
+            }
             int meters = isLandedShown ? 0 : Mathf.RoundToInt(altitude);
             if (meters == shownMeters && altitudeText != null) return;
             shownMeters = meters;
@@ -133,7 +116,7 @@ namespace Ilhado
             float hull = health01;
             if (hull <= weakHealth && shownHealth > weakHealth && hull > 0f) Warn("Helicóptero muito danificado", UiTheme.bad);
             shownHealth = hull;
-            bool gliding = isGliding && altitude > 3f;
+            bool gliding = isGliding && !isRotorGone && altitude > 3f;
             if (gliding && !warnedGlide) Warn("Motor parado: ele plana sozinho, escolha onde descer", UiTheme.bad);
             warnedGlide = gliding || warnedGlide && !isLandedShown;
         }

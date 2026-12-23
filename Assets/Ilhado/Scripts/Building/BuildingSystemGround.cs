@@ -22,6 +22,8 @@ namespace Ilhado
             return supportScratch.Count > 0;
         }
 
+        internal static bool IsBarrier(Collider collider) => !IsTerrainCollider(collider) && !IsNature(collider);
+
         static bool IsNature(Collider collider)
         {
             if (collider == null) return false;
@@ -117,7 +119,7 @@ namespace Ilhado
             return foreign > mine;
         }
 
-        void SampleTerrain(Vector3 center, Quaternion rotation, float rockHeight, out float lowest, out float highest)
+        void SampleTerrain(PieceKind kind, Vector3 center, Quaternion rotation, float rockHeight, out float lowest, out float highest)
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated)
@@ -127,6 +129,7 @@ namespace Ilhado
                 return;
             }
             bool cave = false;
+            bool triangle = BuildText.IsTriangle(kind);
             for (int x = -2; x <= 2 && !cave; x++)
             {
                 for (int z = -2; z <= 2 && !cave; z++)
@@ -143,6 +146,7 @@ namespace Ilhado
             {
                 for (int z = -2; z <= 2; z++)
                 {
+                    if (triangle && x + z > 0) continue;
                     Vector3 offset = rotation * new Vector3(x * 0.7f, 0f, z * 0.7f);
                     float height = terrain.GroundHeight(center.x + offset.x, center.z + offset.z, center.y);
                     if (height > tallest) tallest = height;

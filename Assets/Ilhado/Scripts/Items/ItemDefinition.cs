@@ -27,6 +27,7 @@ namespace Ilhado
         public ClothingSlot clothingSlot;
         public int storageWidth;
         public int storageHeight;
+        public int reservedCells;
         public float armor;
         public Color32 tint = new Color32(255, 255, 255, 255);
         public int wornStyle;
@@ -38,6 +39,8 @@ namespace Ilhado
         public float health;
         public float stamina;
         public float useTime = 1f;
+        public float temporaryHealth;
+        public float numbSeconds;
 
         public GameObject spawnPrefab;
         public string placeKey;
@@ -50,6 +53,8 @@ namespace Ilhado
         public bool isConsumable => category == ItemCategory.Food || category == ItemCategory.Drink || category == ItemCategory.Medical;
         public bool isUpgrade => category == ItemCategory.Mod || category == ItemCategory.Relic;
         public bool hasStorage => isClothing && storageWidth > 0 && storageHeight > 0;
+        public bool hasParachute => clothingSlot == ClothingSlot.Backpack && reservedCells > 0;
+        public int storageCells => Mathf.Max(0, storageWidth * storageHeight - reservedCells);
 
         public Vector2Int Size(bool rotated) => rotated ? new Vector2Int(height, width) : new Vector2Int(width, height);
     }

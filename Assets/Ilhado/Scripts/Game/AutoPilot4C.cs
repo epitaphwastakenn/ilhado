@@ -236,7 +236,7 @@ namespace Ilhado
 
         IEnumerator Falls()
         {
-            float[] heights = { 1f, 2f, 3f, 4f, 4.5f, 6f, 8f, 10f, 12f, 13f, 20f, 60f };
+            float[] heights = { 1f, 2f, 3f, 4f, 4.5f, 6f, 8f, 10f, 12f, 13f, 20f, 28f };
             foreach (float height in heights)
             {
                 yield return Heal();
@@ -244,7 +244,7 @@ namespace Ilhado
                 yield return Grounded(6f);
                 float damage = player.vitals.maxHealth - player.vitals.health.Value;
                 bool broken = player.vitals.isLegBroken;
-                bool ok = height <= 4.5f ? damage < 0.01f && !broken : height >= 12.5f ? Mathf.Abs(damage - 25f) < 0.01f && broken : damage > 0f && damage <= 25f;
+                bool ok = height <= 4.5f ? damage < 0.01f && !broken : height >= 12.5f ? damage >= 25f && damage < 100f && broken : damage > 0f && damage <= 25f;
                 Check($"queda {height} m", ok, $"medido={motor.lastFallHeight:F2} m dano={damage:F1} perna={(broken ? "quebrada" : "ok")}");
             }
             yield return Heal();

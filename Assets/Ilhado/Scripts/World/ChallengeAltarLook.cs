@@ -63,9 +63,11 @@ namespace Ilhado
         void EndLook()
         {
             looked = false;
+            strikes.Clear();
             if (echo != null) Destroy(echo);
             echo = null;
             echoId = null;
+            HideArena();
         }
 
         void React(byte previous, byte current)
@@ -126,8 +128,11 @@ namespace Ilhado
             }
             float dt = Time.deltaTime;
             TickCharge(dt);
+            TickBounds();
+            TickStrikes();
             if (!BossFx.canRender) return;
             clock += dt;
+            ShowArena(dt);
             Animate(dt);
         }
 
@@ -203,15 +208,16 @@ namespace Ilhado
             for (int i = 0; i < rays.Length; i++)
             {
                 Transform ray = rays[i];
-                bool shown = grown > 0.01f;
+                bool striking = Time.time < flashUntil[i];
+                bool shown = grown > 0.01f || striking;
                 if (ray.gameObject.activeSelf != shown) ray.gameObject.SetActive(shown);
                 if (!shown) continue;
                 Vector3 from = crystals[i].position;
-                Vector3 to = Vector3.Lerp(from, SpawnSpot(i), grown * grown);
+                Vector3 to = striking ? flashPoints[i] : Vector3.Lerp(from, SpawnSpot(i), grown * grown);
                 Vector3 way = to - from;
                 float length = way.magnitude;
                 if (length < 0.05f) continue;
-                float width = (0.1f + 0.2f * summon) * (0.75f + 0.25f * Mathf.Sin(clock * 37f + i * 1.7f));
+                float width = (striking ? 0.42f * (flashUntil[i] - Time.time) / strikeFlash : 0.1f + 0.2f * summon) * (0.75f + 0.25f * Mathf.Sin(clock * 37f + i * 1.7f));
                 ray.SetPositionAndRotation(from, Quaternion.LookRotation(way / length));
                 ray.localScale = new Vector3(width, width, length);
                 Shine(ray.GetComponent<Renderer>(), Color.Lerp(tint, Color.white, 0.35f), 3f);

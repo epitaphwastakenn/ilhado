@@ -19,10 +19,14 @@ namespace Ilhado
     {
         public readonly List<InventoryEntry> entries = new List<InventoryEntry>();
 
+        const int reservedMark = -2;
+
         int[] cells = new int[0];
 
         public int width { get; private set; }
         public int height { get; private set; }
+        public int reserved { get; private set; }
+        public int capacity => width * height - reserved;
         public bool exists => width > 0 && height > 0;
 
         public int itemCount
@@ -52,14 +56,15 @@ namespace Ilhado
             }
         }
 
-        public void Reset(int newWidth, int newHeight)
+        public void Reset(int newWidth, int newHeight, int newReserved = 0)
         {
             width = Mathf.Clamp(newWidth, 0, 64);
             height = Mathf.Clamp(newHeight, 0, 64);
             entries.Clear();
             int size = width * height;
             if (cells.Length < size) cells = new int[size];
-            for (int i = 0; i < size; i++) cells[i] = -1;
+            reserved = Mathf.Clamp(newReserved, 0, size);
+            for (int i = 0; i < size; i++) cells[i] = i < size - reserved ? -1 : reservedMark;
         }
 
         public int Add(int x, int y, bool rotated, ItemStack stack)
@@ -76,7 +81,7 @@ namespace Ilhado
         public int EntryAt(int x, int y)
         {
             if (x < 0 || y < 0 || x >= width || y >= height) return -1;
-            return cells[y * width + x];
+            return Mathf.Max(-1, cells[y * width + x]);
         }
 
         public bool TryGet(int index, out InventoryEntry entry)
@@ -98,7 +103,7 @@ namespace Ilhado
                 for (int cx = x; cx < x + w; cx++)
                 {
                     int owner = cells[cy * width + cx];
-                    if (owner >= 0 && owner != ignore) return false;
+                    if (owner == reservedMark || owner >= 0 && owner != ignore) return false;
                 }
             }
             return true;

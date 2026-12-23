@@ -170,7 +170,7 @@ namespace Ilhado
                 info.amount = damage * (1f - distance / radius);
                 info.point = door.center;
                 info.direction = push.sqrMagnitude > 0.0001f ? push.normalized : Vector3.up;
-                if (info.amount >= 0.5f) ServerDamage(door, info);
+                if (info.amount >= DamageSystem.leastStructureHit) ServerDamage(door, info);
             }
         }
 

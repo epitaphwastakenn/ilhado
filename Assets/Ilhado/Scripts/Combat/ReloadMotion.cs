@@ -43,6 +43,19 @@ namespace Ilhado
         public ReloadHand right;
         public readonly ReloadPart[] parts = new ReloadPart[capacity];
 
+        public void Copy(ReloadFrame other)
+        {
+            position = other.position;
+            euler = other.euler;
+            kick = other.kick;
+            kickEuler = other.kickEuler;
+            pose = other.pose;
+            bolt = other.bolt;
+            left = other.left;
+            right = other.right;
+            Array.Copy(other.parts, parts, capacity);
+        }
+
         public static void Place(in WeaponPart part, in ReloadPart pose, out Vector3 position, out Quaternion rotation, out Vector3 scale)
         {
             rotation = pose.turn;
@@ -93,11 +106,19 @@ namespace Ilhado
             public int rounds;
             public bool empty;
             public ReloadFrame frame;
+            public ReloadPace pace;
+            public float whole;
+            public float clock;
+            public float scale;
+            public int start;
 
             public float Since(float mark) => (t - mark) * length;
+
+            public float At(float seconds) => seconds / whole;
         }
 
-        public const int maxMarks = 24;
+        public const int maxMarks = 32;
+        public const float settleTime = 0.16f;
 
         static readonly Vector3 pouch = new Vector3(-0.17f, -0.47f, 0.25f);
         static readonly Vector3 nearPouch = new Vector3(-0.1f, -0.36f, 0.33f);
@@ -165,11 +186,18 @@ namespace Ilhado
             return -1;
         }
 
-        public static void Sample(WeaponDefinition weapon, float progress, float length, int rounds, bool empty, ReloadFrame frame)
+        public static void Sample(WeaponDefinition weapon, in ReloadOrder order, float progress, ReloadFrame frame)
         {
-            Rest(weapon, empty ? 0 : 1, frame);
+            Rest(weapon, order.start, frame);
             if (weapon == null || progress <= 0f) return;
-            var now = new Moment { weapon = weapon, t = Mathf.Clamp01(progress), length = Mathf.Max(0.2f, length), rounds = Mathf.Max(1, rounds), empty = empty, frame = frame };
+            var now = new Moment { weapon = weapon, t = Mathf.Clamp01(progress), length = Mathf.Max(0.2f, order.length), rounds = Mathf.Max(1, (int)order.rounds), empty = order.empty, frame = frame, start = order.start };
+            if (ReloadPace.Singles(weapon))
+            {
+                now.pace = ReloadPace.Of(weapon, order.capacity);
+                now.whole = now.pace.Total(now.rounds, now.empty);
+                now.clock = now.t * now.whole;
+                now.scale = now.length / now.whole;
+            }
             switch (weapon.reloadStyle)
             {
                 case ReloadStyle.Cylinder:
@@ -203,6 +231,58 @@ namespace Ilhado
                     break;
             }
             Drift(now);
+        }
+
+        public static void Settle(ReloadFrame from, float progress, ReloadFrame frame)
+        {
+            float gone = Smooth(progress);
+            float kept = 1f - gone;
+            frame.position += from.position * kept;
+            frame.euler += from.euler * kept;
+            frame.kick += from.kick * kept;
+            frame.kickEuler += from.kickEuler * kept;
+            frame.pose = Mathf.Max(frame.pose, from.pose * kept);
+            frame.bolt = from.bolt > 0f ? Mathf.Lerp(from.bolt, 1f, gone) : 0f;
+            frame.left = Release(from.left, frame.left, kept);
+            frame.right = Release(from.right, frame.right, kept);
+            for (int i = 0; i < ReloadFrame.capacity; i++)
+            {
+                ReloadPart old = from.parts[i];
+                ReloadPart rest = frame.parts[i];
+                bool carried = old.hand != 0 || !rest.visible;
+                if (carried || !old.visible || old.shift.sqrMagnitude > 0.02f)
+                {
+                    if (!carried || !old.visible || progress > 0.3f) continue;
+                    frame.parts[i] = old;
+                    continue;
+                }
+                rest.shift = Vector3.Lerp(old.shift, rest.shift, gone);
+                rest.turn = Quaternion.Slerp(old.turn, rest.turn, gone);
+                rest.squash = Mathf.Lerp(old.squash, rest.squash, gone);
+                frame.parts[i] = rest;
+            }
+        }
+
+        static ReloadHand Release(in ReloadHand old, in ReloadHand rest, float kept)
+        {
+            if (rest.weight > 0f || old.weight <= 0f) return rest;
+            ReloadHand hand = old;
+            hand.weight = old.weight * kept;
+            hand.stow = old.stow * kept;
+            hand.elbow = old.elbow * kept;
+            return hand;
+        }
+
+        public static SfxId ShutSound(WeaponDefinition weapon, out float pitch)
+        {
+            pitch = weapon.reloadStyle == ReloadStyle.Break ? 0.8f : 1f;
+            switch (weapon.reloadStyle)
+            {
+                case ReloadStyle.Break:
+                case ReloadStyle.Cylinder: return SfxId.CylinderClose;
+                case ReloadStyle.TopLoad: return SfxId.BoltClose;
+                default: return SfxId.GunFoley;
+            }
         }
 
         static void Drift(in Moment now)

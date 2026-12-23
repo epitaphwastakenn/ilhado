@@ -201,7 +201,6 @@ namespace Ilhado
         {
             ReloadFrame frame = now.frame;
             WeaponDefinition weapon = now.weapon;
-            float t = now.t;
             int tubes = 0;
             while (tubes < ReloadFrame.capacity && Find(weapon, PartKind.Round, tubes) >= 0) tubes++;
             if (tubes == 0)
@@ -209,49 +208,39 @@ namespace Ilhado
                 RifleMagazine(now);
                 return;
             }
-            int loads = Mathf.Clamp(now.rounds, 1, tubes);
-            int kept = tubes - loads;
+            float t = now.clock;
+            ReloadPace pace = now.pace;
+            float intro = pace.intro;
+            float loaded = pace.Begin(now.rounds);
+            float finish = loaded + pace.close;
             bool front = weapon.parts[Find(weapon, PartKind.Round)].travel.z > 0f;
             Vector3 rest = front ? new Vector3(0.3f, -0.135f, 0.47f) : new Vector3(0.07f, -0.13f, 0.34f);
             Vector3 euler = front ? new Vector3(-6f, -74f, -5f) : new Vector3(5f, -30f, -10f);
-            float pose = Ease(0f, 0.12f, t) * (1f - Ease(0.88f, 1f, t));
-            Hold(now, rest, euler, pose);
-            const float first = 0.13f;
-            const float last = 0.86f;
-            float span = (last - first) / loads;
+            Hold(now, rest, euler, Ease(0f, intro * 0.9f, t) * (1f - Ease(loaded + pace.close * 0.1f, finish, t)));
             Vector3 pocket = ToGun(pouch, rest, euler);
-            float local = (t - first) / span;
-            int current = Mathf.Clamp(Mathf.FloorToInt(local), 0, loads - 1);
-            float u = Mathf.Clamp01(local - current);
-            for (int i = 0; i < tubes; i++) frame.parts[Find(weapon, PartKind.Round, i)].visible = i < kept || i < kept + current;
-            int index = Find(weapon, PartKind.Round, kept + current);
+            RoundBeat beat = BeatAt(now, 0.3f);
+            bool seated = t >= beat.seat;
+            int filled = now.start + beat.index + (seated ? 1 : 0);
+            for (int i = 0; i < tubes; i++) frame.parts[Find(weapon, PartKind.Round, i)].visible = i < filled;
+            int index = Find(weapon, PartKind.Round, (now.start + beat.index) % tubes);
             WeaponPart rocket = weapon.parts[index];
-            Vector3 ready = rocket.grip + rocket.travel;
-            ReadOnlySpan<Stop> path = stackalloc Stop[]
+            Vector3 origin = beat.first ? pocket : weapon.parts[Find(weapon, PartKind.Round, (now.start + beat.index - 1) % tubes)].grip;
+            float away = t < intro ? 1f : Away(beat, t);
+            Vector3 point = Feed(beat, rocket, origin, pocket, t);
+            float retreat = Ease(loaded, loaded + pace.close * 0.4f, t);
+            frame.left.point = point + rocket.travel * (0.7f * retreat);
+            frame.left.up = Vector3.Lerp(new Vector3(0.6f, 0.5f, 0.5f), Vector3.up, away);
+            frame.left.weight = Ease(0.02f, intro, t) * (1f - Ease(loaded + pace.close * 0.25f, loaded + pace.close * 0.85f, t));
+            frame.left.stow = t < intro ? Ease(intro * 0.2f, intro, t) : away;
+            if (!seated)
             {
-                new Stop(0f, pocket),
-                new Stop(0.12f, pocket),
-                new Stop(0.48f, ready + rocket.travel * 0.12f, 0.4f),
-                new Stop(0.55f, ready, 0.6f),
-                new Stop(0.78f, rocket.grip, 0f, 1.1f),
-                new Stop(0.84f, rocket.grip),
-                new Stop(1f, current == loads - 1 ? ready : pocket)
-            };
-            Vector3 point = t < last ? Along(path, u) : ready;
-            frame.left.point = point;
-            frame.left.up = Vector3.Lerp(Vector3.up, new Vector3(0.6f, 0.5f, 0.5f), Window(0.12f, 0.45f, 0.86f, 1f, u));
-            frame.left.weight = Ease(0.01f, first, t) * (1f - Ease(last - 0.01f, 0.97f, t));
-            frame.left.stow = t < first ? Ease(0.03f, first, t) : t < last ? Mathf.Max(1f - Ease(0.14f, 0.46f, u), current == loads - 1 ? 0f : Ease(0.88f, 1f, u)) : 0f;
-            if (t >= first && t < last)
-            {
-                frame.parts[index].visible = u > 0.1f;
-                if (u < 0.78f) Carry(frame, index, rocket, point, Quaternion.Slerp(Quaternion.Euler(-24f, 34f, 0f), Quaternion.identity, Ease(0.26f, 0.53f, u)), -1);
-                float push = Window(0.55f, 0.74f, 0.8f, 0.96f, u);
-                frame.kick += -rocket.travel.normalized * (0.008f * push);
-                frame.kickEuler += new Vector3(1.5f, 1f, 0f) * push;
+                frame.parts[index].visible = t >= intro && ShowsRound(beat, t);
+                if (frame.parts[index].visible) Carry(frame, index, rocket, point, Quaternion.Slerp(Quaternion.Euler(-24f, 34f, 0f), Quaternion.identity, Ease(Mathf.Lerp(beat.start, beat.ready, 0.6f), beat.ready, t)), -1);
             }
-            else frame.parts[index].visible = t >= last;
-            Knock(now, first + span * (current + 0.77f), -rocket.travel.normalized * 0.01f, new Vector3(2.4f, 0f, 1f), 0.03f, 0.1f);
+            float push = Pressing(beat, t);
+            frame.kick += -rocket.travel.normalized * (0.008f * push);
+            frame.kickEuler += new Vector3(1.5f, 1f, 0f) * push;
+            if (t >= intro) Knock(now, now.At(beat.seat - 0.01f), -rocket.travel.normalized * 0.01f, new Vector3(2.4f, 0f, 1f), 0.03f, 0.1f);
         }
     }
 }

@@ -141,7 +141,7 @@ namespace Ilhado
 
         void DrawIcon(ItemDefinition definition, Vector2 size, Color rarityColor)
         {
-            Sprite sprite = definition != null ? definition.icon : null;
+            Sprite sprite = definition != null ? WeaponIcons.Of(stack) : null;
             Vector2 content = rotated ? new Vector2(size.y, size.x) : size;
             float shortSide = Mathf.Min(size.x, size.y);
             if (sprite == null)
@@ -268,8 +268,16 @@ namespace Ilhado
             if (screen != null) screen.OnItemEndDrag(eventData);
         }
 
+        void OnEnable() => WeaponIcons.drawn += OnIconDrawn;
+
+        void OnIconDrawn(ushort item, uint extra)
+        {
+            if (hasDrawn && stack.item == item && stack.extra == extra) Redraw(drawnSize);
+        }
+
         void OnDisable()
         {
+            WeaponIcons.drawn -= OnIconDrawn;
             if (hovered && screen != null) screen.OnItemExit(this);
             hovered = false;
             UpdateFrame();

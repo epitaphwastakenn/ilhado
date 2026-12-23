@@ -48,7 +48,7 @@ namespace Ilhado
             return best;
         }
 
-        static Vector3 Launch(Vector3 offset, float speed, float gravity)
+        public static Vector3 Launch(Vector3 offset, float speed, float gravity)
         {
             var flat = new Vector3(offset.x, 0f, offset.z);
             float run = flat.magnitude;

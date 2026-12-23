@@ -31,7 +31,7 @@ namespace Ilhado
         static readonly Color sunColor = new Color(1f, 0.72f, 0.28f, 1f);
         static readonly Color boltColor = new Color(1f, 0.88f, 0.4f, 1f);
 
-        readonly GameObject[] icons = new GameObject[8];
+        readonly GameObject[] icons = new GameObject[9];
         readonly List<Mover> movers = new List<Mover>();
         Hud hud;
         RectTransform root;
@@ -43,6 +43,7 @@ namespace Ilhado
         double explained = -1.0;
         int state = -1;
         float alpha;
+        float noteAt;
         float width = narrow;
 
         public bool isShown => alpha > 0.01f;
@@ -104,6 +105,11 @@ namespace Ilhado
                     break;
                 case WeatherKind.Sandstorm:
                     for (int i = 0; i < 4; i++) Move(Bar(icon, new Vector2(-2f + i % 2 * 5f, 12f - i * 8f), new Vector2(26f - i % 2 * 8f, 3.4f), 0f, sandColor), new Vector2(5f, 0f), 1.4f, i * 0.23f, true);
+                    break;
+                case WeatherKind.Tornado:
+                    for (int i = 0; i < 5; i++) Move(Bar(icon, new Vector2(3f - i * 1.1f, 13f - i * 6.4f), new Vector2(29f - i * 5.6f, 3.6f), -4f, Color.Lerp(cloudColor, stormColor, i * 0.2f)), new Vector2(6f - i * 0.6f, 0f), 1.5f, i * 0.17f, true);
+                    Move(Dot(icon, new Vector2(-12f, -13f), 4f, sandColor), new Vector2(20f, 3f), 1.3f, 0f, false);
+                    Move(Dot(icon, new Vector2(9f, -9f), 3.4f, sandColor), new Vector2(-17f, 4f), 1.3f, 0.45f, false);
                     break;
                 case WeatherKind.Heat:
                     Dot(icon, Vector2.zero, 17f, sunColor);
@@ -177,14 +183,59 @@ namespace Ilhado
             for (int i = 1; i < icons.Length; i++) icons[i].SetActive(i == (int)kind);
             shown = kind;
             state = -1;
+            noteAt = 0f;
             title.text = WeatherPlan.Of(kind).title;
-            width = Mathf.Clamp(title.GetPreferredValues(title.text).x + 68f, narrow, wide);
+            width = kind == WeatherKind.Tornado ? wide : Mathf.Clamp(title.GetPreferredValues(title.text).x + 68f, narrow, wide);
             title.rectTransform.sizeDelta = new Vector2(width - 60f, title.rectTransform.sizeDelta.y);
             detail.rectTransform.sizeDelta = new Vector2(width - 20f, detail.rectTransform.sizeDelta.y);
         }
 
+        string TornadoNote(out Color color, out bool danger)
+        {
+            danger = false;
+            color = UiTheme.textDim;
+            if (!Tornado.isLive || Game.localPlayer == null) return string.Empty;
+            Vector3 feet = Game.localPlayer.transform.position;
+            float gap = Tornado.Distance(feet);
+            int metres = Mathf.Max(0, Mathf.RoundToInt(gap / 10f) * 10);
+            if (Tornado.grow < 0.6f)
+            {
+                color = UiTheme.accent;
+                return "Se formando a " + metres + " m";
+            }
+            if (Tornado.rope > 0.35f) return "Perdendo força a " + metres + " m";
+            bool safe = Weather.exposure01 < 0.5f && (Game.localPlayer.seat == null || !Game.localPlayer.seat.isLinked);
+            if (gap < Tornado.reach * 1.5f && safe)
+            {
+                color = UiTheme.good;
+                bool weak = Game.localPlayer.motor != null && Game.localPlayer.motor.windExposure > 0.1f && gap < Tornado.reach;
+                if (weak) color = UiTheme.accent;
+                return weak ? "Parede de madeira: segura só um pouco" : "Abrigado, tornado a " + metres + " m";
+            }
+            danger = gap < 180f;
+            color = danger ? UiTheme.bad : UiTheme.accent;
+            if (gap < Tornado.core * 1.4f) return "Em cima de você!";
+            Vector3 way = feet - Tornado.foot;
+            way.y = 0f;
+            float closing = Vector3.Dot(Tornado.velocity, way.normalized);
+            return "A " + metres + " m, " + (closing > 2f ? "vindo para cá!" : closing < -2f ? "se afastando" : "passando ao lado");
+        }
+
         void Mood()
         {
+            if (shown == WeatherKind.Tornado)
+            {
+                if (Time.unscaledTime < noteAt) return;
+                noteAt = Time.unscaledTime + 0.4f;
+                string note = TornadoNote(out Color tint, out bool danger);
+                state = -1;
+                if (detail.text == note && detail.color == tint) return;
+                detail.text = note;
+                detail.color = tint;
+                stripe.color = danger ? UiTheme.bad : UiTheme.accent;
+                root.sizeDelta = new Vector2(width, height + (string.IsNullOrEmpty(note) ? 0f : Mathf.Min(40f, Mathf.Max(22f, detail.GetPreferredValues(note, width - 20f, 200f).y + 5f))));
+                return;
+            }
             WeatherTraits traits = WeatherPlan.Of(shown);
             int wanted = string.IsNullOrEmpty(traits.exposed) || Weather.intensity01 < 0.2f ? 0 : Weather.exposure01 > 0.5f ? 1 : 2;
             if (wanted == state) return;

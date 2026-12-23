@@ -5,7 +5,7 @@ namespace Ilhado
 {
     [DefaultExecutionOrder(-60)]
     [DisallowMultipleComponent]
-    public class PlayerSeat : NetworkBehaviour
+    public partial class PlayerSeat : NetworkBehaviour
     {
         public const float hipDrop = 0.45f;
         public const float eyeRise = 0.76f;
@@ -13,6 +13,7 @@ namespace Ilhado
         public const float eyeHeight = hipDrop + eyeRise;
         const float exitDelay = 0.45f;
         const float safeExitSpeed = 6f;
+        const float groundReach = 3.5f;
 
         public NetworkVariable<SeatLink> link = new NetworkVariable<SeatLink>();
 
@@ -29,7 +30,7 @@ namespace Ilhado
         public bool isLinked => link.Value.isTaken;
         public bool isSeated => vehicle != null && place != null && place.anchor != null;
         public bool isDriver => isSeated && index == 0;
-        public bool canShoot => isSeated && index > 0 && place.armed;
+        public bool canShoot => isSeated ? index > 0 && place.armed : isSitting;
 
         void Awake()
         {
@@ -40,12 +41,14 @@ namespace Ilhado
         {
             link.OnValueChanged += OnLinkChanged;
             Resolve();
+            SpawnChair();
         }
 
         public override void OnNetworkDespawn()
         {
             link.OnValueChanged -= OnLinkChanged;
             Unbind();
+            DespawnChair();
         }
 
         void OnLinkChanged(SeatLink previous, SeatLink next)
@@ -104,6 +107,7 @@ namespace Ilhado
         void Update()
         {
             if (!IsSpawned) return;
+            TickChair();
             if (isLinked && vehicle == null) Resolve();
             if (IsServer && isLinked && vehicle != null && !agent.isAlive) ServerLeave(vehicle.CurrentPose());
             if (!IsOwner || !isSeated) return;
@@ -111,6 +115,12 @@ namespace Ilhado
             if (index == 0) vehicle.input = alive ? VehicleInput.Read(agent.motor) : default;
             if (!alive) return;
             if (index == 0 && GameInput.flashlightPressed) vehicle.ToggleLights();
+            if (vehicle.canSwitchSeats && Time.time - since > 0.3f && GameInput.rotatePressed)
+            {
+                SwitchRpc(vehicle.CurrentPose());
+                return;
+            }
+            if (index == 0 && vehicle.pilotLocksWithReload && GameInput.reloadPressed) vehicle.AskLock();
             if (Time.time - since < exitDelay || !GameInput.interactPressed || Time.time - exitAsked < 0.3f) return;
             exitAsked = Time.time;
             if (vehicle.ConfirmExit()) RequestExitRpc(vehicle.CurrentPose());
@@ -118,7 +128,12 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            if (!IsSpawned || !isSeated) return;
+            if (!IsSpawned || !isPosed) return;
+            if (isSitting)
+            {
+                FollowChair();
+                return;
+            }
             Follow();
         }
 
@@ -139,26 +154,46 @@ namespace Ilhado
             if (motor != null) motor.PoseSeat(this);
         }
 
-        public Vector3 EyePoint() => isSeated ? place.anchor.TransformPoint(new Vector3(0f, eyeRise, eyeForward) + Vector3.back * (Mathf.Sin(place.recline * Mathf.Deg2Rad) * 0.45f)) : transform.position + Vector3.up * eyeHeight;
+        public Vector3 EyePoint() => isPosed ? posture.anchor.TransformPoint(new Vector3(0f, eyeRise, eyeForward) + Vector3.back * (Mathf.Sin(posture.recline * Mathf.Deg2Rad) * 0.45f)) : transform.position + Vector3.up * eyeHeight;
 
         [Rpc(SendTo.Server)]
         public void RequestEnterRpc(ulong vehicleId, RpcParams rpcParams = default)
         {
-            if (rpcParams.Receive.SenderClientId != OwnerClientId || link.Value.isTaken || agent == null || !agent.isAlive) return;
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || isBusy || agent == null || !agent.isAlive) return;
             if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(vehicleId, out NetworkObject found) || found == null) return;
             Vehicle target = found.GetComponent<Vehicle>();
             if (target == null || !target.canBoard || !target.InReach(agent, Vehicle.boardRange)) return;
+            if (!target.IsAllowed(agent))
+            {
+                target.TellLocked(agent);
+                return;
+            }
             ServerEnter(target, target.PickSeat(agent.eyePosition));
         }
 
         public bool ServerEnter(Vehicle target, int seat)
         {
-            if (!IsServer || target == null || !target.IsSpawned || seat < 0 || seat >= target.seats.Length || !target.seats[seat].isFree || link.Value.isTaken) return false;
+            if (!IsServer || target == null || !target.IsSpawned || seat < 0 || seat >= target.seats.Length || !target.seats[seat].isFree || isBusy) return false;
             link.Value = new SeatLink { vehicle = target.NetworkObjectId, seat = (byte)seat };
             if (vehicle != target) return false;
-            if (seat == 0 && target.OwnerClientId != OwnerClientId) target.NetworkObject.ChangeOwnership(OwnerClientId);
+            if (seat == 0 && target.OwnerClientId != OwnerClientId && !target.isTowed) target.NetworkObject.ChangeOwnership(OwnerClientId);
             target.OnServerBoarded(agent, seat);
+            if (seat == 0 && target.isPatrol) PoliceWatch.ReportTheft(agent, target.transform.position);
             return true;
+        }
+
+        [Rpc(SendTo.Server)]
+        void SwitchRpc(VehiclePose pose, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || !link.Value.isTaken || vehicle == null || !agent.isAlive || !vehicle.canSwitchSeats) return;
+            int next = vehicle.NextSeat(index);
+            if (next < 0 || next == index || !vehicle.seats[next].isFree) return;
+            Vehicle ride = vehicle;
+            bool drove = index == 0;
+            link.Value = new SeatLink { vehicle = ride.NetworkObjectId, seat = (byte)next };
+            if (drove) ride.ServerTakeBack(pose.isValid ? pose : ride.CurrentPose());
+            if (next == 0 && ride.OwnerClientId != OwnerClientId && !ride.isTowed) ride.NetworkObject.ChangeOwnership(OwnerClientId);
+            ride.OnServerBoarded(agent, next);
         }
 
         [Rpc(SendTo.Server)]
@@ -181,15 +216,27 @@ namespace Ilhado
             left.FindExit(seat, out Vector3 point);
             Vector3 moving = seat == 0 ? pose.velocity : left.velocity;
             float fast = moving.magnitude;
-            Vector3 push = fast > safeExitSpeed * 0.5f ? new Vector3(moving.x, 0f, moving.z) * 0.55f + Vector3.up * Mathf.Min(3f, fast * 0.18f) : Vector3.zero;
+            bool ejected = left.Ejects(seat);
+            Vector3 push = ejected ? new Vector3(moving.x, 0f, moving.z) * 0.4f + Vector3.up * 16f : fast > safeExitSpeed * 0.5f ? new Vector3(moving.x, 0f, moving.z) * 0.55f + Vector3.up * Mathf.Min(3f, fast * 0.18f) : Vector3.zero;
             link.Value = new SeatLink { placed = true, exit = point, exitYaw = left.transform.eulerAngles.y, push = push };
             if (seat == 0) left.ServerTakeBack(pose);
-            if (agent.isAlive && fast > safeExitSpeed && agent.vitals != null) agent.vitals.ApplyDamage(new DamageInfo(Mathf.Min(45f, (fast - safeExitSpeed) * 2.6f), point, Vector3.down, DamageSource.Fall));
+            if (agent.isAlive && !ejected && fast > safeExitSpeed && agent.vitals != null && NearGround(point)) agent.vitals.ApplyDamage(new DamageInfo(Mathf.Min(45f, (fast - safeExitSpeed) * 2.6f), point, Vector3.down, DamageSource.Fall));
             return point;
+        }
+
+        static bool NearGround(Vector3 point)
+        {
+            if (Game.terrain != null && Game.terrain.isGenerated && point.y < Game.terrain.seaLevel + groundReach) return true;
+            return Physics.Raycast(point + Vector3.up * 0.5f, Vector3.down, groundReach + 0.5f, Layers.groundMask, QueryTriggerInteraction.Ignore);
         }
 
         public bool ServerLeaveTo(Vector3 position, float yaw)
         {
+            if (IsServer && isChaired)
+            {
+                ServerStandAt(position, yaw);
+                return true;
+            }
             if (!IsServer || !link.Value.isTaken) return false;
             Vehicle left = vehicle;
             bool drove = index == 0;
@@ -200,6 +247,7 @@ namespace Ilhado
 
         public Vector3 StandingPlace()
         {
+            if (isSitting && IsServer) return chair.FindStand(chairLink.Value.seat, chairFrom);
             if (!isSeated) return transform.position;
             vehicle.FindExit(index, out Vector3 point);
             return point;

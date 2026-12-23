@@ -122,7 +122,7 @@ namespace Ilhado
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             PlayerAgent player = Game.localPlayer;
-            bool visible = hud != null && hud.showGameplay && player != null && player.isAlive && !(player.seat != null && player.seat.isDriver);
+            bool visible = hud != null && hud.showGameplay && player != null && player.isAlive && !(player.seat != null && player.seat.isDriver && (player.seat.vehicle.armament == null || !player.seat.vehicle.armament.Mans(0)));
             SetShown(visible);
             UpdateHitmarker(dt, visible);
             if (!visible) return;

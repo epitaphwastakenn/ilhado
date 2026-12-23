@@ -99,7 +99,8 @@ namespace Ilhado.EditorTools
         static void BuildRailgun(Dictionary<string, ItemDefinition> ammo)
         {
             BlenderModel model = BlenderModel.Load("ARSENAL/railgun");
-            WeaponModel frame = Frame(Gather(model, Matrix4x4.identity, "Corpo"), new Vector3(0f, 0.06f, 0.94f), 0.158f, 0.25f);
+            WeaponModel frame = Frame(Gather(model, Matrix4x4.identity, "Corpo", "Luneta"), new Vector3(0f, 0.06f, 0.94f), 0.158f, 0.25f);
+            KeepBare("railgun", BuildKit.SaveMesh(Gather(model, Matrix4x4.identity, "Corpo"), attachFolder + "/railgun_nua.asset"), new Mesh[0]);
             Split(frame, model, PartKind.Magazine, "Celula", new Vector3(0f, -0.094f, 0.134f), new Vector3(0f, -0.1f, 0f));
             frame.reloadStyle = ReloadStyle.Magazine;
             WeaponDefinition weapon = Heavy("railgun", WeaponOrigin.Military, WeaponClass.Sniper, FireMode.Semi, ammo["celula_trilho"], frame, WeaponAction.Charge);
@@ -120,7 +121,7 @@ namespace Ilhado.EditorTools
             weapon.hipPosition = new Vector3(0.175f, -0.205f, 0.3f);
             weapon.supportPoint = new Vector3(0f, -0.052f, 0.34f);
             weapon.supportUp = new Vector3(0f, 1f, 0.1f);
-            Finish(weapon, new ItemInfo("railgun", "Railgun", "Acelerador magnético arrancado de um laboratório militar. Segure até carregar e solte: a agulha atravessa todo mundo que estiver na linha.", Rarity.Legendary, new Vector2Int(6, 2), 5200), Gather(model, Matrix4x4.identity, "Corpo", "Celula"), ArsenalVfx.RailMaterial());
+            Finish(weapon, new ItemInfo("railgun", "Railgun", "Acelerador magnético arrancado de um laboratório militar. Segure até carregar e solte: a agulha atravessa pessoas, paredes e até morros, perdendo força no caminho. Não estraga construções.", Rarity.Legendary, new Vector2Int(6, 2), 5200), Gather(model, Matrix4x4.identity, "Corpo", "Luneta", "Celula"), ArsenalVfx.RailMaterial());
         }
 
         static void BuildFlamer(Dictionary<string, ItemDefinition> ammo)

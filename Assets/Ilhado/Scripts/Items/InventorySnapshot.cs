@@ -120,10 +120,11 @@ namespace Ilhado
         public ushort pants;
         public ushort relic;
         public ushort held;
+        public uint heldExtra;
 
-        public static EquipmentVisuals From(InventoryModel model, ushort held)
+        public static EquipmentVisuals From(InventoryModel model, ItemStack held)
         {
-            var visuals = new EquipmentVisuals { held = held };
+            var visuals = new EquipmentVisuals { held = held.item, heldExtra = held.extra };
             if (model == null) return visuals;
             visuals.hat = Item(model, EquipSlot.Hat);
             visuals.glasses = Item(model, EquipSlot.Glasses);
@@ -154,7 +155,7 @@ namespace Ilhado
 
         public bool Equals(EquipmentVisuals other)
         {
-            return hat == other.hat && glasses == other.glasses && mask == other.mask && shirt == other.shirt && vest == other.vest && backpack == other.backpack && pants == other.pants && relic == other.relic && held == other.held;
+            return hat == other.hat && glasses == other.glasses && mask == other.mask && shirt == other.shirt && vest == other.vest && backpack == other.backpack && pants == other.pants && relic == other.relic && held == other.held && heldExtra == other.heldExtra;
         }
 
         public override bool Equals(object obj) => obj is EquipmentVisuals other && Equals(other);

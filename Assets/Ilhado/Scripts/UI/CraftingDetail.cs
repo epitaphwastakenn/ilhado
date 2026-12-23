@@ -215,6 +215,9 @@ namespace Ilhado
             stationName.fontStyle = FontStyles.Bold;
             stationStatus = UiKit.Label(stationRect, "Situacao", "", 17f, UiTheme.textDim, TextAlignmentOptions.TopLeft);
             stationStatus.overflowMode = TextOverflowModes.Ellipsis;
+            stationStatus.enableAutoSizing = true;
+            stationStatus.fontSizeMin = 12f;
+            stationStatus.fontSizeMax = 17f;
             UiKit.Stretch(stationStatus.rectTransform, 86f, 12f, 33f, 2f);
             stationOpen = LinkButton(stationRect, () => Request(stationRecipe));
         }

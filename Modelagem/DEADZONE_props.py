@@ -50,7 +50,7 @@ def puddle(k, glow, x, z, r, seed=1, lift=0.05, rim='ToxicDark', core='ToxicLigh
             out.append((px, (grid_ground(px, pz) if y is None else y) + up, pz))
         return out
     outer, middle, inner = disc(1.18, lift * 0.3), disc(1.0, lift), disc(0.62, lift + 0.012)
-    k.rings([outer, middle], rim, (False, False))
+    k.rise(k.rings([outer, middle], rim, (False, False)))
     center = (x, (grid_ground(x, z) if y is None else y) + lift + 0.014, z)
     target = glow or k
     for i in range(n):
@@ -70,8 +70,12 @@ def rubble(k, x, z, r, n, colors, seed=1, y=None, big=0.6, solid=True, rebar=Fal
         px, pz = x + math.cos(a) * d, z + math.sin(a) * d
         base = ground(px, pz) if y is None else y
         height = max(0.0, (1 - d / r)) * big * 0.9
-        with k.frame(px, base + height * 0.6 * rng.random() + s * 0.12, pz, rng.random() * 360, rng.uniform(-35, 35), rng.uniform(-35, 35)):
-            k.box((0, 0, 0), (s * rng.uniform(0.9, 1.7), s * rng.uniform(0.35, 0.7), s * rng.uniform(0.7, 1.2)), rng.choice(colors), bevel=s * 0.08, solid=solid and s > 0.34)
+        up, yaw, pitch, roll = base + height * 0.6 * rng.random() + s * 0.12, rng.random() * 360, rng.uniform(-35, 35), rng.uniform(-35, 35)
+        size = (s * rng.uniform(0.9, 1.7), s * rng.uniform(0.35, 0.7), s * rng.uniform(0.7, 1.2))
+        rest = size[1] / 2 + size[0] / 2 * math.sin(math.radians(abs(roll))) + size[2] / 2 * math.sin(math.radians(abs(pitch)))
+        if y is not None: up = y + rest - 0.02 if s < 0.2 else max(up, y + rest - 0.1)
+        with k.frame(px, up, pz, yaw, pitch, roll):
+            k.box((0, 0, 0), size, rng.choice(colors), bevel=s * 0.08, solid=solid and s > 0.34)
             if rebar and s > 0.4:
                 for q in range(2):
                     v = rng.uniform(-0.3, 0.3) * s
@@ -186,9 +190,11 @@ def fence(k, a, b, broken=0.0, seed=1, height=2.3, wire=True, solid=True):
     length = (b - a).length
     n = max(1, round(length / 2.6))
     yaw = math.degrees(math.atan2((b - a).x, (b - a).z)) - 90
+    leans = [rng.uniform(-6, 6) + (rng.choice((-1, 1)) * 7 if rng.random() < broken else 0) for _ in range(n + 1)]
+    out = Vector((math.sin(math.radians(yaw)), 0, math.cos(math.radians(yaw))))
     for i in range(n + 1):
         p = a.lerp(b, i / n)
-        lean = rng.uniform(-6, 6) + (rng.choice((-1, 1)) * 22 if rng.random() < broken else 0)
+        lean = leans[i]
         with k.stand(p.x, p.z, yaw, 0.3, lean):
             k.box((0, height / 2 + 0.15, 0), (0.09, height + 0.3, 0.09), 'MetalPlateDark', bevel=0.012)
             if wire: k.tube((0, height + 0.28, 0), (0, height + 0.62, 0.26), 0.022, None, 4, 'MetalPlateDark')
@@ -199,9 +205,13 @@ def fence(k, a, b, broken=0.0, seed=1, height=2.3, wire=True, solid=True):
         d = (q - p)
         sag = 0.25 if rng.random() < broken else 0.0
 
-        def pt(t, h): return (p.x + d.x * t, ya + (yb - ya) * t + h * (1 - sag * math.sin(math.pi * t)), p.z + d.z * t)
+        def pt(t, h, push=0.0):
+            tilt = math.radians(leans[i] + (leans[i + 1] - leans[i]) * t)
+            tall = h * (1 - sag * math.sin(math.pi * t)) + 0.3
+            side = out * (tall * math.sin(tilt) + push * math.cos(tilt))
+            return (p.x + d.x * t + side.x, ya + (yb - ya) * t - 0.3 + tall * math.cos(tilt) - push * math.sin(tilt), p.z + d.z * t + side.z)
         for h in (0.12, height):
-            k.tube(pt(0.02, h), pt(0.98, h), 0.024, None, 4, 'MetalPlate')
+            k.tube(pt(0, h), pt(1, h), 0.024, None, 4, 'MetalPlate')
         cells = 7
         for c in range(cells):
             t0, t1 = c / cells, (c + 1) / cells
@@ -213,8 +223,7 @@ def fence(k, a, b, broken=0.0, seed=1, height=2.3, wire=True, solid=True):
                 k.tube(pt(t1, h0), pt(t0, h1), 0.009, None, 3, 'MetalLight', (False, False))
         if wire:
             for w in range(2):
-                o = Vector((-d.z, 0, d.x)).normalized() * (-(0.12 + w * 0.13))
-                k.tube(tuple(Vector(pt(0, height + 0.42 + w * 0.16)) + o), tuple(Vector(pt(1, height + 0.42 + w * 0.16)) + o), 0.012, None, 3, 'MetalLight', (False, False))
+                k.tube(pt(0, height + 0.116 + w * 0.187, 0.104 + w * 0.143), pt(1, height + 0.116 + w * 0.187, 0.104 + w * 0.143), 0.012, None, 3, 'MetalLight', (False, False))
         if solid:
             o = Vector((-d.z, 0, d.x)).normalized() * 0.05
             k.solid(k.m, [Vector(pt(t, h)) + o * s for t in (0, 1) for h in (-0.3, height) for s in (-1, 1)])
@@ -374,6 +383,7 @@ def chair(k, x, y, z, yaw=0, color='ClothBlue', fallen=False):
         k.box((0, 0.45, 0), (0.46, 0.08, 0.46), color, bevel=0.02)
         k.box((0, 0.82, -0.2), (0.44, 0.5, 0.07), color, (0, -8, 0), 0.02)
         k.tube((0, 0.06, 0), (0, 0.42, 0), 0.035, None, 6, 'MetalDark')
+        k.box((0, 0.58, -0.22), (0.08, 0.36, 0.03), 'MetalDark', (0, -8, 0))
         for s in range(5): k.tube((0, 0.1, 0), (math.cos(math.tau * s / 5) * 0.27, 0.04, math.sin(math.tau * s / 5) * 0.27), 0.025, 0.02, 4, 'MetalDark')
 
 

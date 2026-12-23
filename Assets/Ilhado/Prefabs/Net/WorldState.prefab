@@ -173,8 +173,13 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 2
+    m_InternalValue: 3
   deadzoneSlot:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: -1
+  deadzoneAnnexes:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
@@ -430,6 +435,9 @@ MonoBehaviour:
   streamGroundInterval: 0.4
   streamGroundRadius: 0.85
   streamBurnSeconds: 4
+  railKeep: 0.8
+  railKeepMeters: 3
+  railWeakest: 0.01
   arcRange: 10
   arcKeep: 0.8
   arcDelay: 0.05
@@ -474,7 +482,6 @@ MonoBehaviour:
   epicMods: 2
   ammoStacks: 2
   debugSpawnDistance: 34
-  healthPerCycle: 0.3
   healthPerPlayer: 0.3
   damagePerCycle: 0.12
   cycle:
@@ -635,11 +642,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.VehicleSystem
   ShowTopMostFoldoutHeaderGroup: 1
   prefabs:
+  - {fileID: 6008750368658689538, guid: 3607487a31e564f49a1b80090761ee0e, type: 3}
+  - {fileID: 3878961336500479825, guid: 9c7a5abca7c5c7b4a87da9ab19e21156, type: 3}
   - {fileID: 7074853596756767806, guid: 4058aecfe3b679b4e8ee5e775c354bc6, type: 3}
+  - {fileID: 6585963574853055529, guid: d86484087e32d3a49ab899e2bd6dc841, type: 3}
   - {fileID: 1589304395931108585, guid: 003e4e99e77016744a94b3287f67567a, type: 3}
+  - {fileID: 4534012478571492809, guid: ee1317648f6a3df4d86b2642fa468f96, type: 3}
+  - {fileID: 2668513703516571337, guid: 7cb2c959e06a9cc44b9e6236efc10d0f, type: 3}
+  - {fileID: 4107889069068051940, guid: e758d305c194f424b806286a671cecf9, type: 3}
+  - {fileID: 6483308564346642946, guid: aad8dd8b4328d544da196a6e543aad90, type: 3}
+  - {fileID: 7705390752906697537, guid: a24b91b76cefa65488bb0672e31bcca0, type: 3}
   - {fileID: 3022957952408176440, guid: ae1c1a9a7d588d04fa8a23c00c5a6c91, type: 3}
   - {fileID: 6099279870014367777, guid: 3c8727a62fe21c443b0fd0e478603d2f, type: 3}
   - {fileID: 7001527001269943856, guid: 43d96ed5d9a0bd740857edc39ea1a570, type: 3}
+  - {fileID: 1547612150687909345, guid: bb64a90d06b3dda4983aa2bd16df89ae, type: 3}
+  - {fileID: 6300739339305102964, guid: 4eaa5d235575fa14daf9380bea42dde9, type: 3}
 --- !u!114 &1374821156617537628
 MonoBehaviour:
   m_ObjectHideFlags: 0

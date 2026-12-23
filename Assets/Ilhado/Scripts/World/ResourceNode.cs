@@ -11,7 +11,8 @@ namespace Ilhado
             Topple,
             Sink,
             Shrink,
-            Regrow
+            Regrow,
+            Whirl
         }
 
         const float wobbleDuration = 0.35f;
@@ -98,6 +99,7 @@ namespace Ilhado
                 enabled = true;
                 return;
             }
+            Leaf();
             transform.SetPositionAndRotation(basePosition, baseRotation);
             SetRenderers(true);
             SetColliders(true);
@@ -131,6 +133,7 @@ namespace Ilhado
             var flat = new Vector3(direction.x, 0f, direction.z);
             if (hitVfx != null) Vfx.Spawn(hitVfx, center, flat.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(-flat.normalized) : Quaternion.identity);
             if (!toppling) SetDepleted(true);
+            if (kind == ResourceKind.Wood && motion == Motion.Topple && Tornado.Near(basePosition, Tornado.core * 1.7f)) BeginWhirl();
         }
 
         void MeasureFall()
@@ -197,6 +200,9 @@ namespace Ilhado
                     break;
                 case Motion.Regrow:
                     UpdateRegrow();
+                    break;
+                case Motion.Whirl:
+                    UpdateWhirl();
                     break;
             }
             if (burnStage == BurnStage.Regrowing) UpdateRegrowth();

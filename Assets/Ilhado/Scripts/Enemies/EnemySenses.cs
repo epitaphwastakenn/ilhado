@@ -69,7 +69,7 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive) continue;
+                if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
                 Vector3 playerPosition = player.transform.position;
                 float distance = Vector3.Distance(position, playerPosition);
                 if (distance < nearestPlayerDistance)
@@ -78,7 +78,7 @@ namespace Ilhado
                     nearestPlayerPosition = playerPosition;
                     nearestPlayer = player;
                 }
-                if (returning || dismissed || IsSafe(playerPosition)) continue;
+                if (returning || dismissed || IsSafe(playerPosition) || OutsideTrial(playerPosition)) continue;
                 if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;
@@ -132,6 +132,7 @@ namespace Ilhado
             }
             if (returning && Flat(position - home).magnitude < Mathf.Max(3f, patrolRadius * 0.5f)) returning = false;
             ThinkFoe(position, now);
+            if (isPolice) ThinkWatch(position, now, elapsed);
             targetReachable = engaged && !isRanged && knowsPrey && CanReachPrey();
             if (!engaged || isRanged || targetReachable || route == NavRoute.Complete || Flat(PreyFeet() - blockedAnchor).sqrMagnitude > 9f)
             {
@@ -258,11 +259,11 @@ namespace Ilhado
             if (isRoamer || leashRange <= 0f) home = transform.position;
         }
 
-        public void HearShot(Vector3 origin, bool muffled)
+        public void HearShot(Vector3 origin, bool muffled, float loudness = 1f)
         {
             if (!IsServer || !isAlive || sleeping || aggroRange <= 0f) return;
             float distance = Vector3.Distance(origin, transform.position);
-            if (distance > (muffled ? EnemyManager.shotRangeMuffled : EnemyManager.shotRange) * Weather.noiseScale) return;
+            if (distance > (muffled ? EnemyManager.shotRangeMuffled : EnemyManager.shotRange) * loudness * Weather.noiseScale) return;
             Vector2 error = Random.insideUnitCircle * (1.5f + distance * 0.12f);
             Investigate(origin + new Vector3(error.x, 0f, error.y), true);
         }

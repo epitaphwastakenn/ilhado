@@ -12,10 +12,6 @@ namespace Ilhado
         static readonly List<Enemy> noEnemies = new List<Enemy>();
         static bool reflecting;
 
-        public const float fallSafeHeight = 4.5f;
-        public const float fallMaxHeight = 12f;
-        public const float fallMaxDamage = 25f;
-
         public float baseMaxHealth = 100f;
         public float maxFood = 100f;
         public float maxWater = 100f;
@@ -69,7 +65,6 @@ namespace Ilhado
         float poisonDebt;
         float poisonDps;
         float poisonUntil;
-        float lastFallReport = -100f;
         float lastRespawnRequest = -100f;
         bool dying;
 
@@ -117,6 +112,15 @@ namespace Ilhado
             return enough;
         }
 
+        public void OwnerRestoreStamina(float amount)
+        {
+            if (!IsOwner || amount <= 0f) return;
+            localStamina = Mathf.Min(maxStamina, localStamina + amount);
+            SyncStamina(true);
+        }
+
+        internal void ServerReflect(DamageInfo info, float amount) => Thorns(info, amount);
+
         public void OwnerDrainStamina(float amount)
         {
             if (!IsOwner || amount <= 0f) return;
@@ -129,13 +133,15 @@ namespace Ilhado
             if (!IsServer || !IsSpawned || !alive.Value) return;
             bool debug = info.source == DamageSource.Debug;
             if (!debug && godMode) return;
+            if (!debug && agent != null && !agent.isIdentified) return;
             if (!debug && isProtected && IsAttack(info.source)) return;
             if (float.IsNaN(info.amount) || float.IsInfinity(info.amount) || info.amount <= 0f) return;
             float amount = info.amount;
             if (!debug && IsArmored(info.source) && agent != null && agent.stats != null) amount *= Mathf.Max(minimumDamageMultiplier, agent.stats.Reduction(StatId.DamageReductionPercent, minimumDamageMultiplier));
             if (!debug && agent != null && agent.seat != null && agent.seat.isSeated) amount = agent.seat.vehicle.ShieldOccupant(info, amount);
+            if (!debug && agent != null && agent.weapon != null) amount = agent.weapon.ServerGuard(info, amount);
             if (amount <= 0f || !alive.Value) return;
-            health.Value = Mathf.Max(0f, health.Value - amount);
+            health.Value = Mathf.Max(0f, health.Value - AbsorbDamage(amount));
             lastDamageTime = Time.time;
             regenCredit = 0f;
             info.amount = amount;
@@ -171,6 +177,7 @@ namespace Ilhado
             bool medical = item.category == ItemCategory.Medical;
             ServerEat(item.food, item.water, medical ? item.health * 0.01f * ComputeMaxHealth() : item.health, item.stamina);
             if (medical && item.health >= 100f) ServerHealLeg();
+            ServerRelieve(item.temporaryHealth, item.numbSeconds);
         }
 
         public void ServerBreakLeg(float seconds)
@@ -185,20 +192,13 @@ namespace Ilhado
             if (IsServer && brokenLegUntil.Value > 0.0) brokenLegUntil.Value = 0.0;
         }
 
-        public static float FallDamage(float height)
-        {
-            if (float.IsNaN(height) || height <= fallSafeHeight) return 0f;
-            float t = Mathf.Clamp01((height - fallSafeHeight) / (fallMaxHeight - fallSafeHeight));
-            return fallMaxDamage * t * (0.6f + 0.4f * t);
-        }
-
         void OnLegChanged(double previous, double current)
         {
             if (!IsOwner) return;
             if (current > previous && brokenLegRemaining > 0f)
             {
                 Sfx.Play(SfxId.BoneBreak, 0.9f);
-                GameEvents.Notify("Você quebrou a perna! Um kit médico conserta na hora.", UiTheme.bad);
+                GameEvents.Notify("Você quebrou a perna! Um kit médico conserta; analgésico só segura a dor.", UiTheme.bad);
             }
             else if (current <= 0.0 && previous > NetworkManager.ServerTime.Time && alive.Value)
             {
@@ -224,9 +224,15 @@ namespace Ilhado
             poisonDebt = 0f;
             lastDamageTime = -100f;
             ClearDose();
+            ClearRelief();
             protectedUntil = Time.timeAsDouble + spawnProtection;
             alive.Value = true;
             AddStaminaRpc(10000f);
+        }
+
+        public void ServerShield(float seconds)
+        {
+            if (IsServer) protectedUntil = System.Math.Max(protectedUntil, Time.timeAsDouble + seconds);
         }
 
         public void ServerKill(DamageInfo info)
@@ -248,20 +254,6 @@ namespace Ilhado
             if (!IsServer || !alive.Value || dps <= 0f || seconds <= 0f) return;
             poisonDps = Mathf.Max(poisonDps, dps);
             poisonUntil = Mathf.Max(poisonUntil, Time.time + Mathf.Min(seconds, 30f));
-        }
-
-        [Rpc(SendTo.Server)]
-        public void ReportFallRpc(float height, RpcParams rpcParams = default)
-        {
-            if (rpcParams.Receive.SenderClientId != OwnerClientId || !alive.Value) return;
-            if (float.IsNaN(height) || float.IsInfinity(height)) return;
-            if (Time.time - lastFallReport < 0.25f) return;
-            lastFallReport = Time.time;
-            if (agent != null && agent.stats != null && agent.stats.Has(StatId.NoFallDamage)) return;
-            float damage = FallDamage(height);
-            if (damage < 0.5f || godMode) return;
-            ApplyDamage(new DamageInfo(damage, transform.position, Vector3.down, DamageSource.Fall));
-            if (damage >= fallMaxDamage - 0.01f) ServerBreakLeg(brokenLegSeconds);
         }
 
         public bool CanRequestRespawn()
@@ -336,6 +328,7 @@ namespace Ilhado
             if (!Mathf.Approximately(maxHealthValue.Value, max)) maxHealthValue.Value = max;
             if (!alive.Value) return;
             if (health.Value > max) health.Value = max;
+            FadeRelief(dt);
             if (godMode) return;
             PlayerStats stats = agent != null ? agent.stats : null;
             float hungerScale = stats != null ? stats.Reduction(StatId.HungerReductionPercent, 0.2f) : 1f;
@@ -413,6 +406,7 @@ namespace Ilhado
             alive.Value = false;
             dying = false;
             health.Value = 0f;
+            ClearRelief();
             poisonDps = 0f;
             poisonDebt = 0f;
             starveDebt = 0f;

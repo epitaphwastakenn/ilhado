@@ -51,6 +51,7 @@ namespace Ilhado.EditorTools
             item.clothingSlot = spec.category == ItemCategory.Clothing ? spec.slot : ClothingSlot.None;
             item.storageWidth = spec.storageWidth;
             item.storageHeight = spec.storageHeight;
+            item.reservedCells = spec.reservedCells;
             item.armor = spec.armor;
             item.tint = Palette.ColorOf(spec.tint);
             item.wornStyle = spec.wornStyle;
@@ -60,6 +61,8 @@ namespace Ilhado.EditorTools
             item.health = spec.health;
             item.stamina = spec.stamina;
             item.useTime = spec.useTime;
+            item.temporaryHealth = spec.temporaryHealth;
+            item.numbSeconds = spec.numbSeconds;
             item.spawnPrefab = null;
             item.placeKey = string.Empty;
             item.effects = new ModEffect[0];

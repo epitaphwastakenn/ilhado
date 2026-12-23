@@ -40,10 +40,10 @@ namespace Ilhado
             return byDefinition.TryGetValue(definition, out ushort index) ? index : (ushort)0;
         }
 
-        public ItemStack Create(string id, int amount = 1, int data = 0)
+        public ItemStack Create(string id, int amount = 1, int data = 0, uint extra = 0)
         {
             ushort index = IndexOf(id);
-            return index == 0 ? ItemStack.empty : new ItemStack(index, amount, data);
+            return index == 0 ? ItemStack.empty : new ItemStack(index, amount, data, extra);
         }
 
         public void Rebuild() => byId = null;

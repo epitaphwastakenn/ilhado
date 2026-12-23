@@ -243,7 +243,7 @@ def sound(*names):
 if __name__ == '__main__':
     sys.modules['AUDIO_sons'] = sys.modules['__main__']
     sys.path.insert(0, here)
-    for module in ('AUDIO_sons_armas', 'AUDIO_sons_mundo', 'AUDIO_sons_vozes', 'AUDIO_sons_gravados', 'AUDIO_sons_antigos', 'AUDIO_sons_extras'):
+    for module in ('AUDIO_sons_armas', 'AUDIO_sons_mundo', 'AUDIO_sons_vozes', 'AUDIO_sons_gravados', 'AUDIO_sons_antigos', 'AUDIO_sons_extras', 'AUDIO_sons_acessorios', 'AUDIO_sons_blindados'):
         if os.path.exists(os.path.join(here, module + '.py')):
             __import__(module)
     wanted = sys.argv[1:] or list(recipes)

@@ -5,7 +5,7 @@ namespace Ilhado
 {
     public partial class TerrainGenerator
     {
-        const float builtHalf = BuildingSystem.halfCell + 0.15f;
+        const float builtMargin = 0.15f;
         const float builtReach = 2.35f;
         const float builtLift = 1.5f;
         const float builtDelay = 0.3f;
@@ -83,9 +83,10 @@ namespace Ilhado
             {
                 StructurePiece piece = builtPieces[i];
                 float lift = piece.transform.position.y - position.y;
-                if (piece.kind != PieceKind.Foundation || lift < -0.4f || lift > builtLift) continue;
-                Vector3 local = Quaternion.Inverse(piece.transform.rotation) * (position - piece.transform.position);
-                if (Mathf.Abs(local.x) < builtHalf && Mathf.Abs(local.z) < builtHalf) return true;
+                bool ramp = piece.kind == PieceKind.Ramp;
+                if (!ramp && !BuildText.IsFoundation(piece.kind) || !BuildingSystem.Covers(piece, position, builtMargin)) continue;
+                if (ramp) lift += BuildingSystem.RampHeight(piece, position);
+                if (lift >= -0.4f && lift <= builtLift) return true;
             }
             return false;
         }

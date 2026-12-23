@@ -1,5 +1,50 @@
 # Mudanças por versão
 
+## 0.7.0
+
+Todos os jogadores precisam usar a 0.7.0. Os mundos antigos continuam de onde pararam, com o mesmo terreno; a base aérea, as fazendas com porteira larga e as Zonas Mortas gigantes só aparecem em mundos novos.
+
+### Veículos
+
+- **Tanque, blindado e caminhão de mísseis**, raros, nas bases militares. Bala comum quase não arranha a lataria.
+- **Caças F-16 e F-18, bombardeiro B-2 e helicóptero militar.** Os aviões decolam sozinhos, desviam do chão e alinham com a pista para pousar.
+- **Helicóptero de Carga com gancho:** pega qualquer veículo, trancado ou com gente dentro, e leva embora.
+- **Munição pesada** se acha e se carrega no veículo. Ela só aparece em lugares militares e na Zona Morta, e quase nenhum veículo nasce com ela.
+- **Base aérea** nos mundos novos, com pista, hangares, torre e soldados.
+- **Trator e colheitadeira** nas fazendas, em todos os mundos. As lâminas da colheitadeira matam quem encostar.
+- **Batida de verdade:** helicóptero que bate explode e mata quem está dentro. Se só o rotor encostar, ele quebra e a máquina cai girando. Carro também amassa e machuca.
+- **Atropelar joga longe** em vez de matar.
+- **Tranca:** só você e seu grupo abrem o veículo.
+
+### Armas
+
+- **Acessórios, na Bancada de Armas:** mira holográfica, mira 2x, luneta, supressor, freio de boca, compensador, quebra-chamas, laser, lança-granadas, bipé e duas empunhaduras. Cada arma aceita o que faz sentido nela, e a luneta de fábrica também sai.
+- **Dez armas brancas novas:** espadas, alabarda, martelo de guerra, lâminas de luz, a Presa Venenosa e a Espada do Herói. Cada uma tem combo, golpe carregado, de corrida, no ar, guarda e aparar. Melhorias e relíquias valem nos golpes.
+- **Recarga bala a bala** nas escopetas, rifles de alavanca e de caça, revólver e Bazuca Quádrupla. Mirar ou atirar para na hora, e o que já entrou fica.
+- **Railgun atravessa paredes, morros e veículos:** perde 20% do dano a cada 3 metros dentro de alguma coisa e não fere construções.
+- **Besta:** tiro instantâneo, silencioso e sem rastro. 75 de dano na cabeça.
+- **Projéteis extras** não multiplicam mais o dano em construções: a soma é a de um tiro normal.
+- **Submetralhadoras** agora são armas secundárias.
+- **Armas lendárias saíram do comerciante.** A munição delas, o ataque aéreo e o canhão orbital continuam à venda.
+
+### Base
+
+- **Peças novas** em madeira, pedra e metal: rampa, meia parede, parede, piso e fundação diagonais.
+- **Defesas:** arame farpado, armadilha de escopeta, gerador a gasolina e sentinela, que aceita qualquer arma de fogo.
+- **29 móveis e enfeites:** dá para sentar, guardar coisas, cozinhar no fogão, trocar as cores com o martelo e ver a hora no relógio.
+
+### Mundo
+
+- **Tornados** nos três mapas. Caverna, casa e base de pedra ou metal protegem.
+- **Paraquedas:** a Mochila com Paraquedas abre quando você cai de muito alto.
+- **Queda alta mata:** acima de 12 metros o dano cresce, e 30 metros matam. O mar perdoa mais.
+- **Zonas Mortas** refeitas. Nos mundos novos são muito maiores, com oito lugares em volta do núcleo. Nos antigos ganham os consertos e, onde há espaço, lugares novos.
+- **Polícia:** roubar a delegacia em pé chama os guardas; agachado ou deitado, só se alguém vir. Arma na mão na rua deixa o policial desconfiado, e mirar nele começa a briga.
+- **Altares de desafio** muito mais perigosos: os gigantes saltam, os cristais disparam raios e a luta fica presa num círculo.
+- **Chefes:** o primeiro do mundo vem com metade da vida, e os do dia 10 em diante ficam mais fortes.
+- **Analgésico** não cura mais: dá vida temporária e tira a dor da perna quebrada por 15 segundos.
+- **Ninguém é denunciado:** saíram o aviso de jogador por perto, o nome de quem não é do grupo e o convite na mira. Convide pela lista do grupo.
+
 ## 0.6.1
 
 - **Painel de admin (F1):** crie itens, criaturas, chefes e veículos, vá para qualquer lugar, cuide dos jogadores e mude hora, clima e regras. Tem munição infinita para todos, modo deus e voo.

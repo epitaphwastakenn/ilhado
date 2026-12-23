@@ -134,6 +134,7 @@ namespace Ilhado
         GameObject hitbox;
         EnemyAnimator animator;
         Vector3 planarVelocity;
+        Vector3 perchSlide;
         Vector3 knockback;
         Vector3 faceDirection;
         Vector3 nearestPlayerPosition;
@@ -386,10 +387,16 @@ namespace Ilhado
             float amount = info.amount;
             if (info.source == DamageSource.Debug) amount = Mathf.Max(amount, health.Value + 1f);
             if (amount <= 0f) return;
+            if (isChampion && info.source != DamageSource.Debug)
+            {
+                amount = ChampionGuard(info, amount);
+                if (amount <= 0f) return;
+            }
             sleeping = false;
             lastHurtTime = Time.time;
             if (info.fromPlayer && !(isPolice && info.accidental)) ProvokeBy(info);
             else if (info.attackerKind == AttackerKind.Enemy) ProvokeByCreature(FromAttacker(info));
+            else if (Defenses.IsDevice(info)) Resent(info);
             if (behaviour != null && info.source != DamageSource.Debug)
             {
                 amount = behaviour.ServerFilterDamage(info, amount);
@@ -486,17 +493,29 @@ namespace Ilhado
                     return;
                 }
             }
+            if (isTossed)
+            {
+                TossTick(dt);
+                FlushHitFx();
+                return;
+            }
             if (!sleeping)
             {
                 if (staggerTimer > 0f) staggerTimer -= dt;
                 if (attackHold > 0f) attackHold -= dt;
                 Vector3 position = transform.position;
+                if (TickLeap(dt, position))
+                {
+                    FlushHitFx();
+                    return;
+                }
                 faceDirection = Vector3.zero;
                 navigating = false;
                 calmTurn = false;
                 Vector3 desired = Vector3.zero;
                 bool special = behaviour != null && behaviour.ServerSteer(dt, position, out desired);
                 if (!isAlive) return;
+                if (!special) TakeGrudge(position);
                 if (special) DropBash();
                 else if (bashTarget != null) desired = Bash(dt, position);
                 else if (engaged) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
@@ -707,7 +726,7 @@ namespace Ilhado
         {
             bashTimer += dt;
             blockedTime += dt;
-            if (bashTarget == null || !bashTarget.IsSpawned || !bashTarget.isAlive || target == null || bashTimer > 15f)
+            if (bashTarget == null || !bashTarget.IsSpawned || !bashTarget.isAlive || target == null && bashTarget != grudge || bashTimer > 15f)
             {
                 DropBash();
                 return Vector3.zero;
@@ -738,7 +757,7 @@ namespace Ilhado
                 windupTimer = Mathf.Max(0.05f, attackWindup);
                 return Vector3.zero;
             }
-            return distance > reach * 0.8f ? direction * (moveSpeed * 0.6f) : Vector3.zero;
+            return distance > reach * 0.8f ? direction * (moveSpeed * (distance > 3f ? 1f : 0.6f)) : Vector3.zero;
         }
 
         void HitStructure(Vector3 direction)
@@ -750,7 +769,7 @@ namespace Ilhado
                 DropBash();
                 return;
             }
-            var info = new DamageInfo(damage * structureDamageMultiplier * (isChampion ? championDamage : 1f), bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
+            var info = new DamageInfo(damage * structureDamageMultiplier * (isChampion ? championPower : 1f), bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
             piece.ApplyDamage(info);
             blockedTime = 0f;
             lastSensed = Mathf.Max(lastSensed, Time.time - 1f);
@@ -766,7 +785,7 @@ namespace Ilhado
 
         bool BehindWall(StructurePiece piece, Vector3 contact)
         {
-            if (piece.kind == PieceKind.Foundation) return false;
+            if (BuildText.IsFoundation(piece.kind)) return false;
             Vector3 from = transform.position + Vector3.up * Mathf.Clamp(height * 0.6f, 0.3f, 1.5f);
             Vector3 offset = contact - from;
             float distance = offset.magnitude - 0.05f;
@@ -797,14 +816,12 @@ namespace Ilhado
                 if (hit == null) continue;
                 StructurePiece piece = hit.GetComponentInParent<StructurePiece>();
                 if (piece == null || !piece.IsSpawned || !piece.isAlive || !BuildingSystem.CommonEnemyCanBreak(piece) || !OwnedByTarget(piece)) continue;
-                Vector3 point = hit.bounds.ClosestPoint(origin);
-                float distance = (point - origin).sqrMagnitude;
-                if (distance >= best) continue;
                 Vector3 contact = hit.ClosestPoint(origin);
-                if (BehindWall(piece, contact)) continue;
+                float distance = (contact - origin).sqrMagnitude;
+                if (distance >= best || BehindWall(piece, contact)) continue;
                 best = distance;
                 choice = piece;
-                choicePoint = point;
+                choicePoint = contact;
                 choiceContact = contact;
             }
             if (choice == null)
@@ -869,6 +886,7 @@ namespace Ilhado
                 faceDirection = away.normalized;
                 return faceDirection * moveSpeed;
             }
+            if (watched != null) return Shadow(dt, position);
             if (mood == EnemyMood.Suspicious || mood == EnemyMood.Search) return FollowInterest(dt, position);
             if (onBeat && patrol != null || isPolice && glanceHold > 0f)
             {
@@ -926,6 +944,7 @@ namespace Ilhado
                 float stepHeight = controller != null ? controller.stepOffset : 0.3f;
                 Vector3 low = position + Vector3.up * (castRadius + Mathf.Max(0.12f, stepHeight + 0.04f));
                 wallAhead = Physics.SphereCast(low, castRadius, direction, out RaycastHit hit, probe, walkMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.6f && hit.point.y - position.y > stepHeight;
+                if (wallAhead && isPolice && SqueezePast(hit.collider)) wallAhead = false;
                 ledgeAhead = false;
                 doorAhead = false;
                 if (wallAhead)
@@ -1059,7 +1078,8 @@ namespace Ilhado
             float speedScale = SpeedMultiplier() * WaterFactor(position);
             planarVelocity = Vector3.MoveTowards(planarVelocity, Flat(desired) * speedScale, acceleration * dt);
             knockback = Vector3.Lerp(knockback, Vector3.zero, 1f - Mathf.Exp(-knockbackDecay * dt));
-            Vector3 step = KeepOnLand(position, (planarVelocity + knockback) * dt);
+            Vector3 step = KeepOnLand(position, (planarVelocity + knockback + perchSlide) * dt);
+            perchSlide = Vector3.zero;
             if (step.sqrMagnitude > 0f && !IsSafe(position) && IsSafe(position + step * 8f))
             {
                 step = Vector3.zero;
@@ -1077,6 +1097,13 @@ namespace Ilhado
             }
             wantsJump = false;
             controller.Move(new Vector3(step.x, verticalSpeed * dt, step.z));
+        }
+
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            if (hit.normal.y < 0.4f || hit.gameObject.layer != Layers.player) return;
+            Vector3 away = Flat(transform.position - hit.transform.position);
+            perchSlide = (away.sqrMagnitude > 0.004f ? away.normalized : Forward()) * 3.5f;
         }
 
         Vector3 KeepOnLand(Vector3 position, Vector3 step)
@@ -1269,12 +1296,14 @@ namespace Ilhado
             if (poisonTimer > 0f) flags |= 2;
             if (frostTimer > 0f) flags |= 4;
             if (isPolice && target != null) flags |= alertFlag;
+            if (watched != null) flags |= watchFlag;
+            if (isPolice && (engaged || isAlerted && PoliceWatch.wantedCount > 0)) flags |= drawnFlag;
             if (statusFlags.Value != flags) statusFlags.Value = flags;
         }
 
-        float SpeedMultiplier() => Mathf.Max(0.15f, (1f - slowFraction) * (1f - frostFraction));
+        float SpeedMultiplier() => Mathf.Max(isChampion ? 0.6f : 0.15f, (1f - slowFraction) * (1f - frostFraction)) * ChampionPace();
 
-        float AttackSpeed() => Mathf.Max(0.3f, 1f - frostFraction * 0.6f);
+        float AttackSpeed() => Mathf.Max(0.3f, 1f - frostFraction * 0.6f) * ChampionPace();
 
         float Dart(float dt)
         {
@@ -1286,6 +1315,7 @@ namespace Ilhado
 
         void Stagger()
         {
+            if (ResistsStagger()) return;
             windupTimer = 0f;
             shotsLeft = 0;
             staggerTimer = 0.45f;
@@ -1316,6 +1346,7 @@ namespace Ilhado
             pendingHit = false;
             pendingCritical = false;
             if (controller != null) controller.enabled = false;
+            DropFromLeap();
             DropLoot(ResolveKiller(info));
             if (behaviour != null) behaviour.ServerDied(info);
             DiedFxRpc(center, info.direction);

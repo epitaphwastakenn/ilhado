@@ -21,3 +21,4 @@ MonoBehaviour:
   - {fileID: 1721885194224018280, guid: 2b042181143540a4497fbe7479d4a93b, type: 3}
   omen: {fileID: 6632897689648078661, guid: b1f197664eab98f468abf0917435a01e, type: 3}
   impact: {fileID: 6942427442873074048, guid: 739e3034706fd0146a6ac3e671f47b69, type: 3}
+  tornado: {fileID: 3158764315974773067, guid: 7a8bb2fd40b2c584e92e8d5fa5107110, type: 3}

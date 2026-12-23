@@ -8,6 +8,8 @@ namespace Ilhado
 
         public Renderer[] renderers = new Renderer[0];
         public Transform[] stilts = new Transform[0];
+        public GameObject[] lowParts = new GameObject[0];
+        public GameObject[] tallParts = new GameObject[0];
         public float pulseSpeed = 5.5f;
         public float pulseAmount = 0.28f;
 

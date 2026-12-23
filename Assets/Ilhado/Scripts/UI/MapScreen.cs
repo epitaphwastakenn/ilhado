@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class MapScreen : UiScreen, IPointerMoveHandler, IScrollHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public partial class MapScreen : UiScreen, IPointerMoveHandler, IScrollHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         const float windowWidth = 1460f;
         const float windowHeight = 988f;
@@ -206,6 +206,7 @@ namespace Ilhado
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Camp), MapIntel.KindGlyph(PoiKind.Camp), "Acampamento", index++);
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Military), MapIntel.KindGlyph(PoiKind.Military), "Base militar", index++);
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.DeadZone), MapIntel.KindGlyph(PoiKind.DeadZone), "Zona Morta", index++);
+            Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Airfield), MapIntel.KindGlyph(PoiKind.Airfield), "Base aérea", index++);
             float y = legendTop + (index + 1) / 2 * legendStep + UiTheme.gapLarge;
             UiCoreStyle.Section(side, "Locais", "Locais", y, width);
             listScroll = InventoryUi.ScrollArea(side, "Lista", out listContent);
@@ -304,6 +305,7 @@ namespace Ilhado
         protected override void OnClosed()
         {
             panning = false;
+            EndTargeting();
             if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
             focusMarker = null;
             if (!root.switchingTab) Sfx.Play(SfxId.UiClose, 0.45f);
@@ -570,6 +572,7 @@ namespace Ilhado
             mapImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
             UpdateGrid();
             UpdateMarkers(terrain);
+            UpdateTargeting(terrain);
             if (Time.unscaledTime >= nextSlowUpdate)
             {
                 nextSlowUpdate = Time.unscaledTime + 0.5f;

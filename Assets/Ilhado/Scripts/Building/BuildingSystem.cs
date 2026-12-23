@@ -29,6 +29,10 @@ namespace Ilhado
         public float healthMax;
         public List<int> trees = new List<int>();
         public bool lightOff;
+        public int variant;
+        public bool gathered;
+        public float fuel;
+        public bool switchedOff;
     }
 
     [DefaultExecutionOrder(-50)]
@@ -59,6 +63,9 @@ namespace Ilhado
         const float wallTopAimDepth = 1.6f;
         const float minimumOpening = 0.75f;
         const float maximumOpening = 1.6f;
+        const float slimPost = 0.965f;
+        const float aimedEdge = 0.45f;
+        const float aimedTop = 0.9f;
 
         static readonly Vector3[] edgeDirections = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
 
@@ -75,6 +82,7 @@ namespace Ilhado
             public float score;
             public Vector3 position;
             public Quaternion rotation;
+            public bool under;
         }
 
         public BuildCatalog fallbackCatalog;
@@ -130,6 +138,7 @@ namespace Ilhado
             if (GetComponentInChildren<ClaimBorder>(true) == null) NewChild("Territorios").AddComponent<ClaimBorder>();
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null || GetComponentInChildren<StructureHealthBar>(true) != null) return;
             NewChild("BarraDeEstrutura").AddComponent<StructureHealthBar>();
+            NewChild("Energia").AddComponent<PowerRings>();
         }
 
         GameObject NewChild(string childName)
@@ -192,13 +201,13 @@ namespace Ilhado
             bucket.Add(piece);
             hashKeys[piece] = key;
             physicsDirty = true;
-            RefreshPosts(piece);
+            RefreshAround(piece);
             MarkGround(piece);
         }
 
         static void MarkGround(StructurePiece piece)
         {
-            if (piece.kind == PieceKind.Foundation && Game.terrain != null) Game.terrain.MarkBuiltOver(piece.transform.position);
+            if ((BuildText.IsFoundation(piece.kind) || piece.kind == PieceKind.Ramp) && Game.terrain != null) Game.terrain.MarkBuiltOver(piece.transform.position);
         }
 
         public void Unregister(StructurePiece piece)
@@ -207,7 +216,7 @@ namespace Ilhado
             hashKeys.Remove(piece);
             pieces.Remove(piece);
             if (hash.TryGetValue(key, out List<StructurePiece> bucket)) bucket.Remove(piece);
-            RefreshPosts(piece);
+            RefreshAround(piece);
             MarkGround(piece);
         }
 
@@ -219,25 +228,39 @@ namespace Ilhado
 
         void ElectPost(Vector3 corner)
         {
-            QueryNearby(corner, halfCell + positionTolerance, postScratch);
-            StructurePiece owner = null;
-            for (int pass = 0; pass < 2; pass++)
+            QueryNearby(corner, diagonalHalf + positionTolerance, postScratch);
+            for (int i = 0; i < postScratch.Count; i++)
             {
-                for (int i = 0; i < postScratch.Count; i++)
+                StructurePiece wall = postScratch[i];
+                if (!BuildText.IsWallLike(wall.kind) || Mathf.Abs(wall.transform.position.y - corner.y) > storeyHeight - heightTolerance) continue;
+                for (int end = 0; end < 2; end++)
                 {
-                    StructurePiece wall = postScratch[i];
-                    if (!BuildText.IsWallLike(wall.kind) || Mathf.Abs(wall.transform.position.y - corner.y) > heightTolerance) continue;
-                    for (int end = 0; end < 2; end++)
-                    {
-                        if (HorizontalDistance(wall.PostPosition(end), corner) > positionTolerance) continue;
-                        if (pass == 1) wall.SetPostVisible(end, wall == owner);
-                        else if (owner == null || PostRank(wall) > PostRank(owner) || (PostRank(wall) == PostRank(owner) && wall.NetworkObjectId < owner.NetworkObjectId)) owner = wall;
-                    }
+                    if (HorizontalDistance(wall.PostPosition(end), corner) <= positionTolerance) wall.SetPostSize(end, PostSize(wall, corner));
                 }
             }
         }
 
-        static int PostRank(StructurePiece wall) => (int)wall.tier * 8 + wall.level.Value;
+        float PostSize(StructurePiece wall, Vector3 corner)
+        {
+            float size = 1f;
+            float bottom = wall.transform.position.y;
+            float rise = RiseOf(wall.kind);
+            for (int i = 0; i < postScratch.Count; i++)
+            {
+                StructurePiece other = postScratch[i];
+                if (other == wall || !BuildText.IsWallLike(other.kind) || HorizontalDistance(other.PostPosition(0), corner) > positionTolerance && HorizontalDistance(other.PostPosition(1), corner) > positionTolerance) continue;
+                float otherBottom = other.transform.position.y;
+                float otherRise = RiseOf(other.kind);
+                if (otherBottom > bottom + rise - heightTolerance || otherBottom + otherRise < bottom + heightTolerance) continue;
+                bool stronger = otherRise > rise + heightTolerance || PostRank(other) > PostRank(wall) || (PostRank(other) == PostRank(wall) && other.NetworkObjectId < wall.NetworkObjectId);
+                bool covers = otherBottom <= bottom + heightTolerance && otherBottom + otherRise >= bottom + rise - heightTolerance;
+                if (stronger && covers) return 0f;
+                if (stronger) size = slimPost;
+            }
+            return size;
+        }
+
+        static int PostRank(StructurePiece wall) => ((int)wall.tier * 8 + wall.level.Value) * 4 + (wall.kind == PieceKind.DiagonalWall ? 0 : 2) + (wall.standsLow ? 0 : 1);
 
         public void RegisterFlag(ClaimFlag flag)
         {
@@ -301,20 +324,25 @@ namespace Ilhado
             SyncPhysics();
             aimRay.direction = aimRay.direction.sqrMagnitude > 0.0001f ? aimRay.direction.normalized : Vector3.forward;
             bool hasHit = Physics.Raycast(aimRay, out RaycastHit hit, snapRayLength, Layers.groundMask, QueryTriggerInteraction.Ignore);
-            if (hasHit && piece.kind != PieceKind.Foundation && piece.kind != PieceKind.Placeable && IsNature(hit.collider)) hit.distance += natureReach;
+            if (hasHit && !BuildText.IsFoundation(piece.kind) && piece.kind != PieceKind.Placeable && IsNature(hit.collider)) hit.distance += natureReach;
             switch (piece.kind)
             {
                 case PieceKind.Foundation:
-                    if (!SnapFoundation(aimRay, yaw, hasHit, hit, out position, out rotation)) return false;
-                    if (freePlacement) position = KeepAway(position, rotation, keepAway, aimRay.direction);
+                case PieceKind.DiagonalFoundation:
+                    if (!SnapFoundation(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation)) return false;
+                    if (freePlacement) position = KeepAway(piece.kind, position, rotation, keepAway, aimRay.direction);
                     return true;
                 case PieceKind.Wall:
                 case PieceKind.Doorway:
-                case PieceKind.Window: return SnapWall(aimRay, yaw, hasHit, hit, out position, out rotation);
-                case PieceKind.Floor: return SnapFloor(aimRay, yaw, hasHit, hit, out position, out rotation);
+                case PieceKind.Window:
+                case PieceKind.HalfWall:
+                case PieceKind.DiagonalWall: return SnapWall(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation);
+                case PieceKind.Floor:
+                case PieceKind.DiagonalFloor: return SnapFloor(piece.kind, aimRay, yaw, hasHit, hit, out position, out rotation);
+                case PieceKind.Ramp: return SnapRamp(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Stairs: return SnapStairs(aimRay, yaw, hasHit, hit, out position, out rotation);
                 case PieceKind.Door: return SnapDoor(aimRay, yaw, hasHit, hit, out position, out rotation);
-                default: return piece.mount != MountKind.Floor ? SnapMounted(piece.mount, aimRay, yaw, hasHit, hit, out position, out rotation) : SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
+                default: return piece.group == BuildGroup.Defense && piece.mount == MountKind.Floor ? SnapDefense(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.group == BuildGroup.Decoration ? SnapDecor(piece, aimRay, yaw, hasHit, hit, out position, out rotation) : piece.mount != MountKind.Floor ? SnapMounted(piece.mount, aimRay, yaw, hasHit, hit, out position, out rotation) : SnapFree(aimRay, yaw, hasHit, hit, out position, out rotation);
             }
         }
 
@@ -440,6 +468,8 @@ namespace Ilhado
                 if (piece.bed != null) save.bedOwner = piece.bed.assignedName;
                 if (piece.storage != null) piece.storage.ServerCapture(save);
                 if (piece.lamp != null) save.lightOff = !piece.lamp.lit.Value;
+                if (piece.furniture != null) piece.furniture.ServerCapture(save);
+                if (piece.device != null) piece.device.ServerCapture(save);
                 saves.Add(save);
             }
             CaptureTrees(saves);
@@ -543,7 +573,7 @@ namespace Ilhado
             StructurePiece spawned = ServerSpawnFor(piece, position, rotation, player);
             if (spawned == null)
             {
-                player.inventory.ServerAddOrDrop(new ItemStack(stack.item, 1, stack.data));
+                player.inventory.ServerAddOrDrop(new ItemStack(stack.item, 1, stack.data, stack.extra));
                 reason = "Falha ao colocar";
                 return false;
             }
@@ -597,6 +627,7 @@ namespace Ilhado
             if (definition != null) Refund(definition, player, definition.kind == PieceKind.Placeable ? 1f : refundFraction * piece.health01);
             RefundLevels(piece, player, refundFraction * piece.health01);
             if (piece.door != null) piece.door.ServerReturnLock(player);
+            if (piece.device != null) piece.device.ServerReturn(player);
             piece.ServerDestroy(false);
             return true;
         }
@@ -633,6 +664,10 @@ namespace Ilhado
             }
             BaseLight lamp = instance.GetComponent<BaseLight>();
             if (lamp != null) lamp.lit.Value = fresh || !state.lightOff;
+            Furniture decor = instance.GetComponent<Furniture>();
+            if (decor != null) decor.ServerPrepare(state, fresh);
+            DefenseDevice device = instance.GetComponent<DefenseDevice>();
+            if (device != null) device.ServerPrepare(state, fresh);
             networkObject.Spawn(true);
             if (door != null && !fresh) door.ServerRestoreLock(state);
             StorageBox box = instance.GetComponent<StorageBox>();
@@ -771,7 +806,7 @@ namespace Ilhado
             }
         }
 
-        public static bool CommonEnemyCanBreak(StructurePiece piece) => piece != null && piece.tier == BuildTier.Wood;
+        public static bool CommonEnemyCanBreak(StructurePiece piece) => piece != null && (piece.tier == BuildTier.Wood || piece.device != null);
 
         static bool IsCommonEnemy(DamageInfo info)
         {
@@ -919,7 +954,7 @@ namespace Ilhado
             }
         }
 
-        Vector3 KeepAway(Vector3 position, Quaternion rotation, Vector3 keepAway, Vector3 direction)
+        Vector3 KeepAway(PieceKind kind, Vector3 position, Quaternion rotation, Vector3 keepAway, Vector3 direction)
         {
             Vector3 forward = new Vector3(direction.x, 0f, direction.z);
             if (forward.sqrMagnitude < 0.0001f) return position;
@@ -928,76 +963,11 @@ namespace Ilhado
             float clearance = halfCell + 0.5f;
             if (Mathf.Abs(local.x) >= clearance || Mathf.Abs(local.z) >= clearance) return position;
             Vector3 pushed = new Vector3(keepAway.x, position.y, keepAway.z) + forward * (halfCell * 1.42f + 0.5f);
-            pushed.y = FoundationHeight(pushed, rotation);
+            pushed.y = FoundationHeight(kind, pushed, rotation);
             return pushed;
         }
 
-        bool SnapFoundation(Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
-        {
-            position = Vector3.zero;
-            rotation = Quaternion.identity;
-            freePlacement = false;
-            if (!hasHit) return false;
-            Vector3 reference = hit.point;
-            QueryNearby(reference, cellSize * 2.5f, nearby);
-            float bestScore = float.MaxValue;
-            Vector3 bestPosition = Vector3.zero;
-            Quaternion bestRotation = Quaternion.identity;
-            for (int i = 0; i < nearby.Count; i++)
-            {
-                StructurePiece piece = nearby[i];
-                if (piece.kind != PieceKind.Foundation) continue;
-                Vector3 origin = piece.transform.position;
-                if (Mathf.Abs(origin.y - reference.y) > maxStiltLength + 1.5f) continue;
-                Quaternion pieceRotation = piece.transform.rotation;
-                for (int edge = 0; edge < 4; edge++)
-                {
-                    Vector3 slot = origin + pieceRotation * edgeDirections[edge] * cellSize;
-                    float distance = HorizontalDistance(slot, reference);
-                    if (distance > foundationSnapRadius || distance >= bestScore) continue;
-                    if (FindKindAt(PieceKind.Foundation, slot, 0.6f, 1f, null) != null) continue;
-                    bestScore = distance;
-                    bestPosition = slot;
-                    bestRotation = pieceRotation;
-                }
-            }
-            for (int i = 0; i < nearby.Count; i++)
-            {
-                StructurePiece piece = nearby[i];
-                bool wall = BuildText.IsWallLike(piece.kind);
-                if (!wall && piece.kind != PieceKind.Stairs && piece.kind != PieceKind.Floor) continue;
-                for (int storey = piece.kind == PieceKind.Floor ? 1 : 0; storey < 2; storey++)
-                {
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        Vector3 slot = piece.transform.position + piece.transform.forward * (wall ? halfCell * side : 0f) + Vector3.down * (storeyHeight * storey);
-                        float distance = HorizontalDistance(slot, reference);
-                        if (Mathf.Abs(slot.y - reference.y) > maxStiltLength + 1.5f || distance > foundationSnapRadius) continue;
-                        distance -= WallsAround(slot, piece.transform.rotation) * 0.3f;
-                        if (distance >= bestScore - 0.01f) continue;
-                        if (!FitsTerrain(slot, piece.transform.rotation) || FindKindAt(PieceKind.Foundation, slot, 0.6f, 1f, null) != null) continue;
-                        if (FindKindAt(PieceKind.Floor, slot, 0.6f, 0.3f, null) != null) continue;
-                        bestScore = distance;
-                        bestPosition = slot;
-                        bestRotation = piece.transform.rotation;
-                    }
-                }
-            }
-            if (bestScore < float.MaxValue)
-            {
-                position = bestPosition;
-                rotation = bestRotation;
-                return true;
-            }
-            if (hit.collider != null && hit.collider.gameObject.layer == Layers.structure) return false;
-            rotation = Quaternion.Euler(0f, YawOf(ray.direction) + yaw, 0f);
-            position = reference;
-            position.y = FoundationHeight(position, rotation);
-            freePlacement = true;
-            return true;
-        }
-
-        bool SnapWall(Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
+        bool SnapWall(PieceKind kind, Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
         {
             position = Vector3.zero;
             rotation = Quaternion.identity;
@@ -1006,14 +976,21 @@ namespace Ilhado
             float bestScore = float.MaxValue;
             Vector3 bestMiddle = Vector3.zero;
             Vector3 bestNormal = Vector3.forward;
+            bool diagonal = kind == PieceKind.DiagonalWall;
+            float rise = RiseOf(kind);
+            bool crossed = false;
+            StructurePiece aimed = hasHit && hit.collider != null ? hit.collider.GetComponentInParent<StructurePiece>() : null;
             for (int i = 0; i < nearby.Count; i++)
             {
                 StructurePiece support = nearby[i];
                 if (BuildText.IsWallLike(support.kind))
                 {
-                    Vector3 top = support.transform.position + Vector3.up * storeyHeight;
-                    float topScore = WallTopScore(ray, limit, top, support.transform.forward) + HorizontalDistance(ray.origin, top) * 0.002f;
-                    if (topScore >= bestScore || topScore > 1.35f || FindWallAt(top, null) != null) continue;
+                    if (diagonal != (support.kind == PieceKind.DiagonalWall)) continue;
+                    Vector3 top = support.transform.position + Vector3.up * RiseOf(support.kind);
+                    float topScore = support == aimed && hit.point.y >= top.y - aimedTop ? 0.03f : WallTopScore(ray, limit, top, support.transform.forward, EndOf(kind));
+                    if (topScore < float.MaxValue) topScore += HorizontalDistance(ray.origin, top) * 0.002f;
+                    if (topScore >= bestScore || topScore > 1.35f || WallOver(top, rise) != null || diagonal && CellTaken(kind, top) != null) continue;
+                    crossed = false;
                     bestScore = topScore;
                     bestMiddle = top;
                     bestNormal = support.transform.forward;
@@ -1024,13 +1001,25 @@ namespace Ilhado
                 Quaternion supportRotation = support.transform.rotation;
                 bool onPlane = RayPlaneY(ray, origin.y, out float planeDistance) && planeDistance <= limit + 0.2f;
                 Vector3 local = onPlane ? Quaternion.Inverse(supportRotation) * (ray.GetPoint(planeDistance) - origin) : Vector3.zero;
+                if (diagonal)
+                {
+                    var across = new SnapCandidate { score = bestScore };
+                    ScoreDiagonals(support, ray, limit, rise, onPlane, local, ref across);
+                    if (across.score >= bestScore) continue;
+                    crossed = across.under;
+                    bestScore = across.score;
+                    bestMiddle = across.position;
+                    bestNormal = across.rotation * Vector3.forward;
+                    continue;
+                }
                 bool nearSurface = onPlane && Mathf.Abs(local.x) < halfCell + 1.1f && Mathf.Abs(local.z) < halfCell + 1.1f;
                 for (int edge = 0; edge < 4; edge++)
                 {
+                    if (!HasEdge(support.kind, edge)) continue;
                     Vector3 normal = supportRotation * edgeDirections[edge];
                     Vector3 middle = origin + normal * halfCell;
                     float score = float.MaxValue;
-                    if (nearSurface) score = EdgeDistance(local, edgeDirections[edge]);
+                    if (nearSurface) score = Focused(EdgeDistance(local, edgeDirections[edge]));
                     if (RayPlane(ray, middle, normal, out float wallDistance) && wallDistance <= limit)
                     {
                         Vector3 point = ray.GetPoint(wallDistance);
@@ -1042,7 +1031,7 @@ namespace Ilhado
                     if (score > 1.35f) continue;
                     score += HorizontalDistance(ray.origin, middle) * 0.002f;
                     if (score >= bestScore) continue;
-                    if (FindWallAt(middle, null) != null) continue;
+                    if (WallOver(middle, rise) != null) continue;
                     bestScore = score;
                     bestMiddle = middle;
                     bestNormal = normal;
@@ -1050,74 +1039,24 @@ namespace Ilhado
             }
             if (bestScore == float.MaxValue) return false;
             Vector3 forward = bestNormal;
+            if (crossed && QuarterOf(yaw) % 2 == 1) forward = Turn(1) * forward;
             if (Vector3.Dot(forward, ray.origin - bestMiddle) < 0f) forward = -forward;
-            if (QuarterOf(yaw) % 2 == 1) forward = -forward;
+            if ((crossed ? QuarterOf(yaw) / 2 : QuarterOf(yaw) % 2) == 1) forward = -forward;
             position = bestMiddle;
             rotation = Quaternion.LookRotation(forward, Vector3.up);
             return true;
         }
 
-        static float WallTopScore(Ray ray, float limit, Vector3 middle, Vector3 normal)
+        static float Focused(float distance) => distance < aimedEdge ? distance * 0.1f : distance;
+
+        static float WallTopScore(Ray ray, float limit, Vector3 middle, Vector3 normal, float reach)
         {
             if (!RayPlane(ray, middle, normal, out float distance) || distance > limit) return float.MaxValue;
             Vector3 point = ray.GetPoint(distance);
-            if (Mathf.Abs(Vector3.Dot(point - middle, new Vector3(normal.z, 0f, -normal.x))) > halfCell) return float.MaxValue;
+            if (Mathf.Abs(Vector3.Dot(point - middle, new Vector3(normal.z, 0f, -normal.x))) > reach) return float.MaxValue;
             float up = point.y - middle.y;
             if (up > wallHeight || up < -wallTopAimDepth) return float.MaxValue;
             return up >= 0f ? 0.06f : 0.1f - up * 0.5f;
-        }
-
-        bool SnapFloor(Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
-        {
-            position = Vector3.zero;
-            rotation = Quaternion.identity;
-            float limit = hasHit ? hit.distance + 0.6f : snapRayLength;
-            QueryNearby(ray.origin, snapRayLength, nearby);
-            var best = new SnapCandidate { score = float.MaxValue, rotation = Quaternion.identity };
-            for (int i = 0; i < nearby.Count; i++)
-            {
-                StructurePiece piece = nearby[i];
-                Vector3 origin = piece.transform.position;
-                Quaternion pieceRotation = piece.transform.rotation;
-                if (BuildText.IsWallLike(piece.kind))
-                {
-                    Vector3 forward = pieceRotation * Vector3.forward;
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        Vector3 cell = origin + forward * (halfCell * side) + Vector3.up * storeyHeight;
-                        ScoreFloorCell(ray, limit, cell, pieceRotation, ref best);
-                    }
-                }
-                else if (piece.kind == PieceKind.Floor)
-                {
-                    for (int edge = 0; edge < 4; edge++)
-                    {
-                        Vector3 cell = origin + pieceRotation * edgeDirections[edge] * cellSize;
-                        ScoreFloorCell(ray, limit, cell, pieceRotation, ref best);
-                    }
-                }
-            }
-            if (best.score == float.MaxValue) return false;
-            position = best.position;
-            rotation = best.rotation * Quaternion.Euler(0f, QuarterOf(yaw) * 90f, 0f);
-            return true;
-        }
-
-        void ScoreFloorCell(Ray ray, float limit, Vector3 cell, Quaternion cellRotation, ref SnapCandidate best)
-        {
-            if (!RayPlaneY(ray, cell.y - floorThickness * 0.5f, out float distance) || distance > limit) return;
-            Vector3 local = Quaternion.Inverse(cellRotation) * (ray.GetPoint(distance) - cell);
-            float outsideX = Mathf.Max(Mathf.Abs(local.x) - halfCell, 0f);
-            float outsideZ = Mathf.Max(Mathf.Abs(local.z) - halfCell, 0f);
-            float outside = Mathf.Sqrt(outsideX * outsideX + outsideZ * outsideZ);
-            if (outside > 0.9f) return;
-            float score = outside * 4f + Mathf.Sqrt(local.x * local.x + local.z * local.z) * 0.1f;
-            if (score >= best.score) return;
-            if (FindKindAt(PieceKind.Floor, cell, 0.5f, 0.3f, null) != null) return;
-            if (FindKindAt(PieceKind.Stairs, cell - Vector3.up * storeyHeight, 0.5f, 0.3f, null) != null) return;
-            best.score = score;
-            best.position = cell;
-            best.rotation = cellRotation;
         }
 
         bool SnapStairs(Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
@@ -1133,15 +1072,14 @@ namespace Ilhado
             {
                 StructurePiece support = nearby[i];
                 bool stacked = support.kind == PieceKind.Stairs;
-                if (!stacked && !BuildText.IsSurface(support.kind)) continue;
+                if (!stacked && (!BuildText.IsSurface(support.kind) || !IsWhole(support))) continue;
                 Vector3 origin = support.transform.position + (stacked ? Vector3.up * storeyHeight : Vector3.zero);
                 if (!RayPlaneY(ray, origin.y, out float distance) || distance > limit) continue;
                 Vector3 local = Quaternion.Inverse(support.transform.rotation) * (ray.GetPoint(distance) - origin);
                 if (Mathf.Abs(local.x) > halfCell + 0.2f || Mathf.Abs(local.z) > halfCell + 0.2f) continue;
                 float score = Mathf.Sqrt(local.x * local.x + local.z * local.z);
                 if (score >= bestScore) continue;
-                if (FindKindAt(PieceKind.Stairs, origin, 0.5f, 0.3f, null) != null) continue;
-                if (FindKindAt(PieceKind.Floor, origin + Vector3.up * storeyHeight, 0.5f, 0.3f, null) != null) continue;
+                if (CellTaken(PieceKind.Stairs, origin) != null) continue;
                 bestScore = score;
                 best = support;
                 bestOrigin = origin;
@@ -1227,6 +1165,7 @@ namespace Ilhado
 
         public Vector3 PlacementScale(BuildPiece piece, Vector3 position, Quaternion rotation)
         {
+            if (piece != null && piece.id == Defenses.wireId) return new Vector3(WireStretch(position), 1f, 1f);
             if (piece == null || piece.kind != PieceKind.Door || FindDoorwayAt(position, rotation) != null || !TryFindOpening(position, rotation, out PoiDoorway opening)) return Vector3.one;
             return new Vector3(opening.width / doorWidth, opening.height / doorHeight, 1f);
         }
@@ -1253,43 +1192,52 @@ namespace Ilhado
             reason = null;
             switch (piece.kind)
             {
-                case PieceKind.Foundation: return CheckFoundation(position, rotation, out reason);
+                case PieceKind.Foundation:
+                case PieceKind.DiagonalFoundation: return CheckFoundation(piece.kind, position, rotation, out reason);
+                case PieceKind.Ramp: return CheckRamp(position, rotation, player, out reason);
                 case PieceKind.Wall:
                 case PieceKind.Doorway:
                 case PieceKind.Window:
-                    if (FindSurfaceEdge(position, rotation, null) == null && FindWallBelow(position, rotation) == null)
+                case PieceKind.HalfWall:
+                case PieceKind.DiagonalWall:
+                    if (FindWallBase(piece.kind, position, rotation) == null)
                     {
-                        reason = "Sem suporte: encaixe em uma fundação, piso ou em cima de outra parede";
+                        reason = piece.kind == PieceKind.DiagonalWall ? "Sem suporte: encaixe em um piso ou em cima de outra parede diagonal" : "Sem suporte: encaixe em uma fundação, piso ou em cima de outra parede";
                         return false;
                     }
-                    if (player != null && !canGrief && FindSurfaceEdge(position, rotation, null, player) == null && FindWallBelow(position, rotation, player) == null)
+                    if (player != null && !canGrief && FindWallBase(piece.kind, position, rotation, player) == null)
                     {
                         reason = "Essa construção não é sua";
                         return false;
                     }
-                    if (FindWallAt(position, null) != null)
+                    float rise = RiseOf(piece.kind);
+                    StructurePiece filled = piece.kind == PieceKind.DiagonalWall ? CellTaken(piece.kind, position) : null;
+                    if (filled != null || WallOver(position, rise) != null)
                     {
-                        reason = "Espaço ocupado";
+                        reason = filled != null ? ClashText(filled.kind) : "Espaço ocupado";
                         return false;
                     }
-                    return CheckBlockers(position + rotation * new Vector3(0f, wallHeight * 0.5f, 0f), new Vector3(halfCell - 0.06f, wallHeight * 0.5f - 0.06f, 0.1f), rotation, true, out reason);
+                    float tall = Mathf.Min(rise, wallHeight);
+                    return CheckBlockers(position + rotation * new Vector3(0f, tall * 0.5f, 0f), new Vector3(EndOf(piece.kind) - 0.06f, tall * 0.5f - 0.06f, 0.1f), rotation, true, out reason);
                 case PieceKind.Floor:
-                    if (FindKindAt(PieceKind.Floor, position, 0.5f, 0.3f, null) != null || FindKindAt(PieceKind.Stairs, position - Vector3.up * storeyHeight, 0.5f, 0.3f, null) != null)
+                case PieceKind.DiagonalFloor:
+                    StructurePiece below = CellTaken(piece.kind, position);
+                    if (below != null || SurfaceTaking(piece.kind, position, rotation) != null)
                     {
-                        reason = "Espaço ocupado";
+                        reason = below != null ? ClashText(below.kind) : "Espaço ocupado";
                         return false;
                     }
-                    if (!HasFloorSupport(position, rotation, null, true))
+                    if (!HasFloorSupport(piece.kind, position, rotation, null, true))
                     {
                         reason = "Sem suporte: precisa de paredes embaixo";
                         return false;
                     }
-                    if (player != null && !canGrief && !HasFloorSupport(position, rotation, null, true, player))
+                    if (player != null && !canGrief && !HasFloorSupport(piece.kind, position, rotation, null, true, player))
                     {
                         reason = "Essa construção não é sua";
                         return false;
                     }
-                    return CheckBlockers(position + Vector3.down * (floorThickness * 0.5f), new Vector3(halfCell - 0.06f, floorThickness * 0.5f - 0.02f, halfCell - 0.06f), rotation, true, out reason);
+                    return CheckFoot(piece.kind, position, rotation, 0.02f - floorThickness, -0.02f, 0.06f, false, true, out reason);
                 case PieceKind.Stairs:
                     if (FindSurfaceAt(position, rotation, null) == null && FindStairsBelow(position, rotation) == null)
                     {
@@ -1301,14 +1249,10 @@ namespace Ilhado
                         reason = "Essa construção não é sua";
                         return false;
                     }
-                    if (FindKindAt(PieceKind.Stairs, position, 0.5f, 0.3f, null) != null)
+                    StructurePiece inside = CellTaken(piece.kind, position);
+                    if (inside != null)
                     {
-                        reason = "Espaço ocupado";
-                        return false;
-                    }
-                    if (FindKindAt(PieceKind.Floor, position + Vector3.up * storeyHeight, 0.5f, 0.3f, null) != null)
-                    {
-                        reason = "A escada precisa de espaço livre acima";
+                        reason = BuildText.IsSurface(inside.kind) ? "A escada precisa de espaço livre acima" : inside.kind == PieceKind.Stairs ? "Espaço ocupado" : ClashText(inside.kind);
                         return false;
                     }
                     return CheckBlockers(position + Vector3.up * (storeyHeight * 0.5f + 0.18f), new Vector3(halfCell - 0.25f, storeyHeight * 0.5f - 0.23f, halfCell - 0.25f), rotation, true, out reason);
@@ -1335,16 +1279,16 @@ namespace Ilhado
             }
         }
 
-        bool FitsTerrain(Vector3 position, Quaternion rotation)
+        bool FitsTerrain(PieceKind kind, Vector3 position, Quaternion rotation)
         {
-            SampleTerrain(position, rotation, groundPoke, out float lowest, out float highest);
+            SampleTerrain(kind, position, rotation, groundPoke, out float lowest, out float highest);
             return highest <= position.y + groundPoke && position.y - foundationThickness - lowest <= maxStiltLength;
         }
 
-        bool CheckFoundation(Vector3 position, Quaternion rotation, out string reason)
+        bool CheckFoundation(PieceKind kind, Vector3 position, Quaternion rotation, out string reason)
         {
             reason = null;
-            SampleTerrain(position, rotation, groundPoke, out float lowest, out float highest);
+            SampleTerrain(kind, position, rotation, groundPoke, out float lowest, out float highest);
             if (highest > position.y + groundPoke)
             {
                 reason = "Terreno no caminho";
@@ -1355,26 +1299,27 @@ namespace Ilhado
                 reason = "Sem suporte: alto demais do chão";
                 return false;
             }
-            if (FindKindAt(PieceKind.Foundation, position, 0.6f, 1f, null) != null)
+            StructurePiece inside = CellTaken(kind, position);
+            if (inside != null || SurfaceTaking(kind, position, rotation) != null)
             {
-                reason = "Espaço ocupado";
+                reason = inside != null ? ClashText(inside.kind) : "Espaço ocupado";
                 return false;
             }
             QueryNearby(position, cellSize * 1.6f, supportScratch);
             for (int i = 0; i < supportScratch.Count; i++)
             {
                 StructurePiece other = supportScratch[i];
-                if (other.kind != PieceKind.Foundation && other.kind != PieceKind.Floor) continue;
-                float otherBottom = other.transform.position.y - (other.kind == PieceKind.Foundation ? foundationThickness : floorThickness);
+                if (!BuildText.IsSurface(other.kind)) continue;
+                float otherBottom = other.transform.position.y - ThicknessOf(other.kind);
                 if (other.transform.position.y < position.y - foundationThickness + 0.05f || otherBottom > position.y - 0.05f) continue;
-                if (SquaresOverlap(position, rotation, other.transform.position, other.transform.rotation, halfCell - 0.06f))
+                if (FootprintsOverlap(kind, position, rotation, other, 0.06f))
                 {
                     reason = "Espaço ocupado";
                     return false;
                 }
             }
-            if (!CheckBlockers(position + Vector3.up * 1.15f, new Vector3(halfCell - 0.1f, 1f, halfCell - 0.1f), rotation, false, out reason)) return false;
-            return CheckCreatures(position + Vector3.down * (foundationThickness * 0.5f), new Vector3(halfCell - 0.05f, foundationThickness * 0.5f, halfCell - 0.05f), rotation, out reason);
+            if (!CheckFoot(kind, position, rotation, 0.15f, 2.15f, 0.1f, false, false, out reason)) return false;
+            return CheckFoot(kind, position, rotation, -foundationThickness, 0f, 0.05f, true, false, out reason);
         }
 
         bool CheckPlaceable(StructurePiece template, Vector3 position, Quaternion rotation, PlayerAgent player, out string reason)
@@ -1429,6 +1374,14 @@ namespace Ilhado
                     return false;
                 }
             }
+            if (template.GetComponent<BarbedWire>() != null) return CheckWire(position, rotation, out reason);
+            if (template.GetComponent<DefenseDevice>() != null && normal.y < GroundLean.steepest)
+            {
+                reason = "Precisa de um chão mais plano";
+                return false;
+            }
+            Furniture decor = template.GetComponent<Furniture>();
+            if (decor != null && (decor.flat || decor.compound)) return CheckDecor(template, decor, position, rotation, normal, out reason);
             Vector3 half = template.boundsSize * 0.5f - new Vector3(0.05f, 0.05f, 0.05f);
             half = Vector3.Max(half, new Vector3(0.05f, 0.05f, 0.05f));
             Vector3 middle = position + rotation * template.boundsCenter + Vector3.up * 0.06f;
@@ -1447,10 +1400,11 @@ namespace Ilhado
             return true;
         }
 
-        bool CheckBlockers(Vector3 middle, Vector3 half, Quaternion rotation, bool includePlaceables, out string reason)
+        bool CheckBlockers(Vector3 middle, Vector3 half, Quaternion rotation, bool includePlaceables, out string reason, bool bodies = true)
         {
-            reason = null;
-            int mask = Layers.worldMask | Layers.defaultMask | bodyMask;
+            reason = includePlaceables && WireInside(middle, half, rotation) ? "Tem arame farpado no caminho" : null;
+            if (reason != null) return false;
+            int mask = Layers.worldMask | Layers.defaultMask | (bodies ? bodyMask : 0);
             if (includePlaceables) mask |= Layers.structureMask;
             int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
@@ -1576,23 +1530,18 @@ namespace Ilhado
             return null;
         }
 
-        int WallsAround(Vector3 slot, Quaternion rotation)
-        {
-            int total = 0;
-            for (int i = 0; i < edgeDirections.Length; i++)
-            {
-                if (FindWallAt(slot + rotation * edgeDirections[i] * halfCell, null) != null) total++;
-            }
-            return total;
-        }
-
         StructurePiece FindWallBelow(Vector3 position, Quaternion rotation, PlayerAgent ally = null)
         {
-            StructurePiece wall = FindWallAt(position + Vector3.down * storeyHeight, null);
-            if (wall == null || (ally != null && !IsAlly(wall, ally))) return null;
-            Vector3 delta = position - wall.transform.position;
-            if (Mathf.Abs(delta.y - storeyHeight) > heightTolerance || delta.x * delta.x + delta.z * delta.z > positionTolerance * positionTolerance) return null;
-            return SameYaw(rotation.eulerAngles.y, wall.transform.eulerAngles.y, 180f, 3f) ? wall : null;
+            QueryNearby(position, 0.4f, supportScratch);
+            for (int i = 0; i < supportScratch.Count; i++)
+            {
+                StructurePiece wall = supportScratch[i];
+                if (!BuildText.IsWallLike(wall.kind) || (ally != null && !IsAlly(wall, ally))) continue;
+                Vector3 delta = position - wall.transform.position;
+                if (Mathf.Abs(delta.y - RiseOf(wall.kind)) > heightTolerance || delta.x * delta.x + delta.z * delta.z > positionTolerance * positionTolerance) continue;
+                if (SameYaw(rotation.eulerAngles.y, wall.transform.eulerAngles.y, 180f, 3f)) return wall;
+            }
+            return null;
         }
 
         StructurePiece FindStairsBelow(Vector3 position, Quaternion rotation, PlayerAgent ally = null)
@@ -1613,12 +1562,12 @@ namespace Ilhado
                 Vector3 delta = position - surface.transform.position;
                 if (Mathf.Abs(delta.y) > heightTolerance) continue;
                 if (!SameYaw(wallYaw, surface.transform.eulerAngles.y, 90f, 3f)) continue;
-                if (OnEdge(Quaternion.Inverse(surface.transform.rotation) * delta)) return surface;
+                if (OnEdge(surface.kind, Quaternion.Inverse(surface.transform.rotation) * delta)) return surface;
             }
             return null;
         }
 
-        StructurePiece FindSurfaceAt(Vector3 position, Quaternion rotation, StructurePiece ignore, PlayerAgent ally = null)
+        StructurePiece FindSurfaceAt(Vector3 position, Quaternion rotation, StructurePiece ignore, PlayerAgent ally = null, bool partial = false)
         {
             QueryNearby(position, 0.5f, supportScratch);
             float yaw = rotation.eulerAngles.y;
@@ -1628,7 +1577,7 @@ namespace Ilhado
                 if (surface == ignore || !BuildText.IsSurface(surface.kind) || (ally != null && !IsAlly(surface, ally))) continue;
                 Vector3 delta = position - surface.transform.position;
                 if (Mathf.Abs(delta.y) > heightTolerance || delta.x * delta.x + delta.z * delta.z > positionTolerance * positionTolerance) continue;
-                if (SameYaw(yaw, surface.transform.eulerAngles.y, 90f, 3f)) return surface;
+                if (SameYaw(yaw, surface.transform.eulerAngles.y, 90f, 3f) && (partial || IsWhole(surface))) return surface;
             }
             return null;
         }
@@ -1648,42 +1597,35 @@ namespace Ilhado
             return null;
         }
 
-        bool HasFloorSupport(Vector3 position, Quaternion rotation, StructurePiece ignore, bool allowAdjacent, PlayerAgent ally = null)
+        bool HasFloorSupport(PieceKind kind, Vector3 position, Quaternion rotation, StructurePiece ignore, bool allowAdjacent, PlayerAgent ally = null)
         {
-            if (HasWallsBelow(position, rotation, ignore, ally)) return true;
+            if (HasWallsBelow(kind, position, rotation, ignore, ally)) return true;
             if (!allowAdjacent) return false;
             QueryNearby(position, cellSize + 0.4f, adjacentScratch);
-            float yaw = rotation.eulerAngles.y;
             for (int i = 0; i < adjacentScratch.Count; i++)
             {
                 StructurePiece floor = adjacentScratch[i];
-                if (floor == ignore || floor.kind != PieceKind.Floor || (ally != null && !IsAlly(floor, ally))) continue;
-                Vector3 delta = floor.transform.position - position;
-                if (Mathf.Abs(delta.y) > heightTolerance) continue;
-                float horizontal = Mathf.Sqrt(delta.x * delta.x + delta.z * delta.z);
-                if (Mathf.Abs(horizontal - cellSize) > positionTolerance) continue;
-                if (!SameYaw(yaw, floor.transform.eulerAngles.y, 90f, 3f)) continue;
-                Vector3 local = Quaternion.Inverse(rotation) * delta;
-                if (Mathf.Abs(local.x) > positionTolerance && Mathf.Abs(local.z) > positionTolerance) continue;
-                if (HasWallsBelow(floor.transform.position, floor.transform.rotation, ignore, ally)) return true;
+                if (floor == ignore || !BuildText.IsFloor(floor.kind) || (ally != null && !IsAlly(floor, ally))) continue;
+                if (Mathf.Abs(floor.transform.position.y - position.y) > heightTolerance || !SharesEdge(kind, position, rotation, floor)) continue;
+                if (HasWallsBelow(floor.kind, floor.transform.position, floor.transform.rotation, ignore, ally)) return true;
             }
             return false;
         }
 
-        bool HasWallsBelow(Vector3 position, Quaternion rotation, StructurePiece ignore, PlayerAgent ally = null)
+        bool HasWallsBelow(PieceKind kind, Vector3 position, Quaternion rotation, StructurePiece ignore, PlayerAgent ally = null)
         {
-            Vector3 wallBase = position - Vector3.up * storeyHeight;
-            QueryNearby(wallBase, halfCell + 0.4f, supportScratch);
+            QueryNearby(position, halfCell + 0.4f, supportScratch);
             Quaternion inverse = Quaternion.Inverse(rotation);
             float yaw = rotation.eulerAngles.y;
             for (int i = 0; i < supportScratch.Count; i++)
             {
                 StructurePiece wall = supportScratch[i];
                 if (wall == ignore || !BuildText.IsWallLike(wall.kind) || (ally != null && !IsAlly(wall, ally))) continue;
-                Vector3 delta = wall.transform.position - wallBase;
-                if (Mathf.Abs(delta.y) > heightTolerance) continue;
-                if (!SameYaw(yaw, wall.transform.eulerAngles.y, 90f, 3f)) continue;
-                if (OnEdge(inverse * delta)) return true;
+                Vector3 delta = wall.transform.position - position;
+                if (Mathf.Abs(delta.y + RiseOf(wall.kind)) > heightTolerance) continue;
+                delta.y = 0f;
+                float wallYaw = wall.transform.eulerAngles.y;
+                if (wall.kind == PieceKind.DiagonalWall ? delta.magnitude <= positionTolerance && CrossesSurface(kind, yaw, wallYaw) : SameYaw(yaw, wallYaw, 90f, 3f) && OnEdge(kind, inverse * delta)) return true;
             }
             return false;
         }
@@ -1703,9 +1645,9 @@ namespace Ilhado
             return false;
         }
 
-        float FoundationHeight(Vector3 center, Quaternion rotation)
+        float FoundationHeight(PieceKind kind, Vector3 center, Quaternion rotation)
         {
-            SampleTerrain(center, rotation, rockStep, out float lowest, out float highest);
+            SampleTerrain(kind, center, rotation, rockStep, out float lowest, out float highest);
             float top = highest + 0.12f;
             TerrainGenerator terrain = Game.terrain;
             if (terrain != null) top = Mathf.Max(top, terrain.seaLevel + 0.45f);
@@ -1735,14 +1677,6 @@ namespace Ilhado
                 if (HorizontalDistance(poi.position, position) < limit) return true;
             }
             return false;
-        }
-
-        static bool OnEdge(Vector3 local)
-        {
-            float x = Mathf.Abs(local.x);
-            float z = Mathf.Abs(local.z);
-            if (Mathf.Abs(x - halfCell) <= positionTolerance && z <= positionTolerance) return true;
-            return Mathf.Abs(z - halfCell) <= positionTolerance && x <= positionTolerance;
         }
 
         static float EdgeDistance(Vector3 local, Vector3 normal)
@@ -1792,24 +1726,6 @@ namespace Ilhado
             Vector3 clamped = new Vector3(Mathf.Clamp(local.x, -half.x, half.x), Mathf.Clamp(local.y, -half.y, half.y), Mathf.Clamp(local.z, -half.z, half.z));
             return (local - clamped).magnitude;
         }
-
-        static bool SquaresOverlap(Vector3 a, Quaternion rotationA, Vector3 b, Quaternion rotationB, float half)
-        {
-            Vector3 delta = b - a;
-            Vector3 ax = rotationA * Vector3.right;
-            Vector3 az = rotationA * Vector3.forward;
-            Vector3 bx = rotationB * Vector3.right;
-            Vector3 bz = rotationB * Vector3.forward;
-            for (int i = 0; i < 4; i++)
-            {
-                Vector3 axis = i == 0 ? ax : i == 1 ? az : i == 2 ? bx : bz;
-                float reach = half * (Mathf.Abs(Flat(ax, axis)) + Mathf.Abs(Flat(az, axis)) + Mathf.Abs(Flat(bx, axis)) + Mathf.Abs(Flat(bz, axis)));
-                if (Mathf.Abs(Flat(delta, axis)) >= reach) return false;
-            }
-            return true;
-        }
-
-        static float Flat(Vector3 a, Vector3 b) => a.x * b.x + a.z * b.z;
 
         static bool IsTerrainCollider(Collider collider)
         {

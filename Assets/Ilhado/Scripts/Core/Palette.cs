@@ -257,7 +257,17 @@ namespace Ilhado
         LabTeal,
         JumpOrange,
         AshBark,
-        CoreBlue
+        CoreBlue,
+        LightBlade,
+        LightBladeGreen,
+        LightBladeRed,
+        OliveDark,
+        OliveLight,
+        KhakiDark,
+        KhakiLight,
+        SteelGrayDark,
+        SteelGrayLight,
+        WinterShade
     }
 
     public static class Palette
@@ -521,6 +531,16 @@ namespace Ilhado
             new Color32(226, 104, 40, 255),
             new Color32(90, 82, 78, 255),
             new Color32(110, 220, 255, 255),
+            new Color32(96, 160, 255, 255),
+            new Color32(104, 255, 128, 255),
+            new Color32(255, 78, 66, 255),
+            new Color32(76, 84, 46, 255),
+            new Color32(130, 140, 84, 255),
+            new Color32(148, 130, 90, 255),
+            new Color32(212, 194, 148, 255),
+            new Color32(102, 104, 112, 255),
+            new Color32(168, 171, 178, 255),
+            new Color32(188, 193, 198, 255),
         };
 
         public static int count => colors.Length;

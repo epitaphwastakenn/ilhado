@@ -8,6 +8,8 @@ namespace Ilhado
     {
         public ushort item;
         public byte rounds;
+        public byte start;
+        public byte capacity;
         public bool empty;
         public float length;
         public float elapsed;
@@ -15,8 +17,7 @@ namespace Ilhado
 
     public partial class WeaponController
     {
-        public byte reloadRounds { get; private set; }
-        public bool reloadFromEmpty { get; private set; }
+        public ReloadOrder reloadOrder { get; private set; }
         public float reloadLead { get; private set; }
         public float reloadLength => Mathf.Max(0.1f, reloadDuration - reloadLead);
         public float reloadStage => (reloadElapsed - reloadLead) / reloadLength;
@@ -24,6 +25,7 @@ namespace Ilhado
         public float shotInterval => heldWeapon != null ? ShotInterval(heldWeapon, stats) : 1f;
 
         public event Action<ReloadOrder> reloadShown;
+        public event Action reloadStopped;
 
         ReloadOrder watched;
         WeaponDefinition watchedWeapon;
@@ -52,16 +54,21 @@ namespace Ilhado
 
         void PlanReload()
         {
-            reloadFromEmpty = ammoInMagazine <= 0;
-            reloadRounds = (byte)Mathf.Clamp(Mathf.Min(magazineSize - ammoInMagazine, ammoInReserve), 1, 255);
+            int rounds = Mathf.Min(magazineSize - ammoInMagazine, ammoInReserve);
+            reloadOrder = new ReloadOrder { item = heldIndex, rounds = (byte)Mathf.Clamp(rounds, 1, 255), start = (byte)Mathf.Clamp(ammoInMagazine, 0, 255), capacity = (byte)Mathf.Clamp(magazineSize, 1, 255), empty = ammoInMagazine <= 0 };
             reloadLead = Mathf.Max(0f, ReloadMotion.CycleLength(heldWeapon, shotInterval) - sinceShot);
         }
 
         void ShowReload(float elapsed)
         {
-            var order = new ReloadOrder { item = heldIndex, rounds = reloadRounds, empty = reloadFromEmpty, length = reloadLength, elapsed = elapsed - reloadLead };
+            ReloadOrder order = reloadOrder;
+            order.length = reloadLength;
+            order.elapsed = elapsed - reloadLead;
+            reloadOrder = order;
             reloadShown?.Invoke(order);
-            if (IsSpawned) ReloadRpc(order.rounds, order.empty, order.length, order.elapsed);
+            if (!IsSpawned) return;
+            if (loadsSingly) RoundsBeginRpc(order.item, order.rounds, order.start, order.length, order.elapsed);
+            else ReloadRpc(order.rounds, order.empty, order.length, order.elapsed);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -76,13 +83,13 @@ namespace Ilhado
             if (item == null || item.weapon == null || !item.weapon.usesAmmo) return;
             serverNextAction = now + 0.08f;
             length = Mathf.Clamp(length, 0.25f, Mathf.Max(0.25f, item.weapon.reloadTime * 4f));
-            ReloadFxRpc(held.item, (byte)Mathf.Max(1, (int)rounds), empty, length, Mathf.Clamp(elapsed, -1f, length));
+            ReloadFxRpc(held.item, (byte)Mathf.Max(1, (int)rounds), (byte)(empty ? 0 : 1), 1, length, Mathf.Clamp(elapsed, -1f, length));
         }
 
         [Rpc(SendTo.NotOwner, InvokePermission = RpcInvokePermission.Server)]
-        void ReloadFxRpc(ushort item, byte rounds, bool empty, float length, float elapsed)
+        void ReloadFxRpc(ushort item, byte rounds, byte start, byte capacity, float length, float elapsed)
         {
-            watched = new ReloadOrder { item = item, rounds = rounds, empty = empty, length = length, elapsed = elapsed };
+            watched = new ReloadOrder { item = item, rounds = rounds, start = start, capacity = capacity, empty = start == 0, length = length, elapsed = elapsed };
             ItemDefinition definition = Game.items != null ? Game.items.Get(item) : null;
             watchedWeapon = definition != null ? definition.weapon : null;
             watching = watchedWeapon != null;
@@ -94,7 +101,7 @@ namespace Ilhado
             if (!watching) return;
             float from = watched.elapsed / watched.length;
             watched.elapsed += dt;
-            swapPatience = heldWeapon == watchedWeapon ? 0f : swapPatience + dt;
+            swapPatience = heldWeapon != null && heldWeapon.original == watchedWeapon ? 0f : swapPatience + dt;
             if (swapPatience > 0.4f || player != null && !player.isAlive)
             {
                 swapPatience = 0f;
@@ -103,14 +110,14 @@ namespace Ilhado
             }
             if (swapPatience > 0f) return;
             float to = watched.elapsed / watched.length;
-            PlayReloadCues(watchedWeapon, from, to, watched.length, watched.rounds, watched.empty, transform.position + Vector3.up * 1.3f);
+            PlayReloadCues(watchedWeapon, watched, from, to, transform.position + Vector3.up * 1.3f);
             if (to >= 1f) watching = false;
         }
 
-        void PlayReloadCues(WeaponDefinition weapon, float from, float to, float length, int rounds, bool empty, Vector3? at)
+        void PlayReloadCues(WeaponDefinition weapon, in ReloadOrder order, float from, float to, Vector3? at)
         {
             Span<ReloadMark> marks = stackalloc ReloadMark[ReloadMotion.maxMarks];
-            int count = ReloadMotion.Marks(weapon, length, rounds, empty, marks);
+            int count = ReloadMotion.Marks(weapon, order, marks);
             for (int i = 0; i < count; i++)
             {
                 if (marks[i].time <= from || marks[i].time > to) continue;

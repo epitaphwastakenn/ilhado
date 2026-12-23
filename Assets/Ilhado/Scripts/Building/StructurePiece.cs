@@ -70,6 +70,8 @@ namespace Ilhado
         public Bed bed { get; private set; }
         public ClaimFlag flag { get; private set; }
         public BaseLight lamp { get; private set; }
+        public Furniture furniture { get; private set; }
+        public DefenseDevice device { get; private set; }
 
         public BuildPiece definition
         {
@@ -114,6 +116,8 @@ namespace Ilhado
             bed = GetComponent<Bed>();
             flag = GetComponent<ClaimFlag>();
             lamp = GetComponent<BaseLight>();
+            furniture = GetComponent<Furniture>();
+            device = GetComponent<DefenseDevice>();
             if (renderers == null || renderers.Length == 0) renderers = GetComponentsInChildren<Renderer>(true);
             if (colliders == null || colliders.Length == 0) colliders = GetComponentsInChildren<Collider>(true);
             tints = new Color[renderers.Length];
@@ -177,7 +181,7 @@ namespace Ilhado
         public void ApplyDamage(DamageInfo info)
         {
             if (!IsServer || !isAlive) return;
-            float amount = lamp != null && info.source == DamageSource.Bullet ? info.amount : BuildingSystem.DamageTo(tier, info);
+            float amount = device != null ? Defenses.StructureDamage(tier, info) : lamp != null && info.source == DamageSource.Bullet ? info.amount : BuildingSystem.DamageTo(tier, info);
             if (amount <= 0f) return;
             if (!info.fromPlayer || !BuildingSystem.SameName(ownerText, NameOf(info.attackerClientId))) lastDamageTime = Time.time;
             float next = health.Value - amount;
@@ -189,18 +193,34 @@ namespace Ilhado
             health.Value = next;
         }
 
+        public void Lean(Quaternion tilt)
+        {
+            if (visual == null) return;
+            visualRotation = tilt;
+            visual.localRotation = tilt;
+        }
+
+        public void ServerWear(float amount)
+        {
+            if (!IsServer || !isAlive || amount <= 0f) return;
+            if (health.Value <= amount) ServerDestroy(false);
+            else health.Value -= amount;
+        }
+
         static string NameOf(ulong clientId)
         {
             PlayerAgent player = Game.FindPlayer(clientId);
             return player != null ? player.displayName : null;
         }
 
-        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.halfCell : BuildingSystem.halfCell);
+        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.EndOf(kind) : BuildingSystem.EndOf(kind));
 
-        public void SetPostVisible(int end, bool visible)
+        public void SetPostSize(int end, float size)
         {
-            if (posts == null || end >= posts.Length || posts[end] == null || posts[end].activeSelf == visible) return;
-            posts[end].SetActive(visible);
+            if (posts == null || end >= posts.Length || posts[end] == null) return;
+            bool visible = size > 0f;
+            if (visible) posts[end].transform.localScale = new Vector3(size, 1f, size);
+            if (posts[end].activeSelf != visible) posts[end].SetActive(visible);
         }
 
         public void ServerDestroy(bool collapse)
@@ -318,7 +338,7 @@ namespace Ilhado
         {
             destroyed = true;
             SetCollidersEnabled(false);
-            if (Game.building != null) Game.building.RefreshPosts(this);
+            if (Game.building != null) Game.building.RefreshAround(this);
             popStart = -1f;
             wobbleStart = -1f;
             crumbleStart = Time.time;

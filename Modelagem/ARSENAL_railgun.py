@@ -67,6 +67,8 @@ body.sweep('ClothOrange', spline([(0, 16, -118), (0, 0, -160), (0, 14, -220), (0
 body.rod(trim, (0, 22, -346), (0, 22, -388), 14, sides=10)
 
 eye = 158
+pieces = [body.finish()]
+body = Peca('Luneta')
 body.plate(trim, [(-34, 108), (44, 108), (30, 134), (-20, 134)], 15, 3)
 body.plate(trim, [(100, 108), (168, 108), (154, 134), (114, 134)], 15, 3)
 body.loft(dark, [(-86, eye - 20, eye + 20, 20), (-70, eye - 26, eye + 26, 26), (-30, eye - 27, eye + 27, 27), (-10, eye - 23, eye + 23, 23), (120, eye - 23, eye + 23, 23), (150, eye - 32, eye + 32, 32), (226, eye - 33, eye + 33, 33), (238, eye - 28, eye + 40, 30)], 9, trim)
@@ -77,7 +79,7 @@ body.plate(glow, [(24, eye - 4), (92, eye - 4), (92, eye + 4), (24, eye + 4)], 2
 body.rod(rubber, (0, eye + 20, 60), (0, eye + 38, 60), 14, sides=10)
 body.rod(trim, (0, eye + 36, 60), (0, eye + 41, 60), 10, sides=10)
 
-pieces = [body.finish()]
+pieces.append(body.finish())
 
 cell = Peca('Celula', (0, -6, 134))
 cell.block(plate, (0, -46, 134), (42, 78, 90), 7)

@@ -123,6 +123,7 @@ namespace Ilhado
             AddButtons("Hora", ("Dia", AdminAction.Day, ""), ("Noite", AdminAction.Night, ""));
             AddButtons("Clima", ("Limpo", AdminAction.Weather, "limpo"), ("Chuva", AdminAction.Weather, "chuva"), ("Tempestade", AdminAction.Weather, "tempestade"), ("Neblina", AdminAction.Weather, "neblina"));
             AddButtons(string.Empty, ("Neve", AdminAction.Weather, "neve"), ("Nevasca", AdminAction.Weather, "nevasca"), ("Areia", AdminAction.Weather, "areia"), ("Calor", AdminAction.Weather, "calor"));
+            AddButtons(string.Empty, ("Tornado", AdminAction.Weather, "tornado"));
             AddButtons("Limpar", ("Criaturas a 100 m", AdminAction.ClearEnemies, ""), ("Todos os chefes", AdminAction.ClearBosses, ""));
             AddButtons("Mundo", ("Salvar agora", AdminAction.Save, ""));
         }

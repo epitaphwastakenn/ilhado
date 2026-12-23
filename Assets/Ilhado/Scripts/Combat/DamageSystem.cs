@@ -123,6 +123,7 @@ namespace Ilhado
             if (damageable == null) damageable = target.GetComponentInParent<IDamageable>();
             if (damageable == null || !damageable.isAlive) return false;
             DamageTargetKind kind = Classify(target, out PlayerAgent victim, out StructurePiece piece);
+            if (Defenses.IsDevice(info)) return Defenses.Allows(info, kind, victim, target);
             return CanDamage(info, kind, victim, piece) && (kind != DamageTargetKind.Creature || Enemy.CanHurtCreature(info, target));
         }
 
@@ -162,7 +163,9 @@ namespace Ilhado
             Component component = target as Component;
             if (component == null || !target.isAlive) return false;
             DamageTargetKind kind = Classify(component, out PlayerAgent victim, out StructurePiece piece);
-            if (!CanDamage(info, kind, victim, piece) || kind == DamageTargetKind.Creature && !Enemy.CanHurtCreature(info, component)) return false;
+            bool device = Defenses.IsDevice(info);
+            if (device ? !Defenses.Allows(info, kind, victim, component) : !CanDamage(info, kind, victim, piece) || kind == DamageTargetKind.Creature && !Enemy.CanHurtCreature(info, component)) return false;
+            if (device && kind == DamageTargetKind.Player) info.amount *= Defenses.DeviceOf(info).playerDamage;
             info.amount *= Enemy.DamageScale(info);
             if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
             if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
@@ -246,7 +249,7 @@ namespace Ilhado
             switch (target)
             {
                 case PlayerVitals vitals:
-                    health = vitals.health.Value;
+                    health = vitals.effectiveHealth;
                     return true;
                 case Enemy enemy:
                     health = enemy.health.Value;
@@ -315,7 +318,7 @@ namespace Ilhado
 
         public static bool IsHeadshot(Component target, Vector3 point)
         {
-            if (target == null) return false;
+            if (target == null || target is ParachuteCanopy) return false;
             PlayerAgent player = target.GetComponentInParent<PlayerAgent>();
             if (player != null)
             {
@@ -329,6 +332,8 @@ namespace Ilhado
 
         public static string Describe(DamageInfo info)
         {
+            string defense = Defenses.Describe(info);
+            if (defense != null) return defense;
             switch (info.source)
             {
                 case DamageSource.Hunger: return "fome";
@@ -337,7 +342,10 @@ namespace Ilhado
                 case DamageSource.Drown: return "afogamento";
                 case DamageSource.Debug: return "comando";
                 case DamageSource.Vehicle: return RunOver(info);
+                case DamageSource.Harvester: return Harvested(info);
+                case DamageSource.Crash: return "acidente de veículo";
                 case DamageSource.Radiation: return "radiação";
+                case DamageSource.Tornado: return "tornado";
             }
             if (info.attackerKind == AttackerKind.Player)
             {
@@ -364,6 +372,12 @@ namespace Ilhado
                 case DamageSource.Boss: return "um chefe";
                 default: return "o ambiente";
             }
+        }
+
+        static string Harvested(DamageInfo info)
+        {
+            PlayerAgent attacker = Attacker(info);
+            return attacker != null ? attacker.displayName + " com uma colheitadeira" : "uma colheitadeira";
         }
 
         static string RunOver(DamageInfo info)

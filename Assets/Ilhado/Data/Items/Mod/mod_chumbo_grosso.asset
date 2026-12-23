@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: mod_chumbo_grosso
   displayName: Chumbo Grosso
-  description: "Cada disparo solta 2 proj\xE9teis extras em leque."
+  description: "Cada disparo solta 2 proj\xE9teis extras em leque. O dano em constru\xE7\xF5es continua o mesmo."
   category: 12
   rarity: 2
   width: 1
@@ -33,6 +33,7 @@ MonoBehaviour:
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0
+  reservedCells: 0
   armor: 0
   tint:
     serializedVersion: 2
@@ -44,6 +45,8 @@ MonoBehaviour:
   health: 0
   stamina: 0
   useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
   spawnPrefab: {fileID: 0}
   placeKey: 
   effects:

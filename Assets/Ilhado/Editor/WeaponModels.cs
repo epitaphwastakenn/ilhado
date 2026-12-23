@@ -13,6 +13,7 @@ namespace Ilhado.EditorTools
         public Vector3 travel;
         public float turn;
         public bool loose;
+        public List<Vector2Int> sightRanges = new List<Vector2Int>();
     }
 
     public class WeaponModel
@@ -27,6 +28,7 @@ namespace Ilhado.EditorTools
         public float sightHeight;
         public float sightDistance = 0.22f;
         public Vector3 scopeLens;
+        public readonly List<Vector2Int> sightRanges = new List<Vector2Int>();
     }
 
     public static partial class WeaponModels
@@ -372,6 +374,18 @@ namespace Ilhado.EditorTools
                 kit.Box(V(x, lift + 0.007f, -0.085f), V(0.002f, 0.012f, 0.03f), Swatch.Red);
             }
             kit.Box(V(0f, 0.008f, 0f), V(0.05f, 0.018f, 0.012f), Swatch.Leather);
+            return kit;
+        }
+
+        public static MeshKit StuckBolt()
+        {
+            var kit = new MeshKit();
+            kit.Box(V(0f, 0f, -0.215f), V(0.014f, 0.014f, 0.37f), Swatch.PlankLight);
+            Cone(kit, V(0f, 0f, -0.035f), 0.014f, 0.045f, Swatch.MetalDark, 4);
+            kit.Box(V(0f, 0f, -0.406f), V(0.018f, 0.018f, 0.022f), Swatch.MetalDark);
+            kit.Box(V(0f, 0.018f, -0.35f), V(0.004f, 0.026f, 0.075f), Swatch.ClothRed);
+            kit.Box(V(0.018f, 0f, -0.35f), V(0.026f, 0.004f, 0.075f), Swatch.Red);
+            kit.Box(V(-0.018f, 0f, -0.35f), V(0.026f, 0.004f, 0.075f), Swatch.Red);
             return kit;
         }
 

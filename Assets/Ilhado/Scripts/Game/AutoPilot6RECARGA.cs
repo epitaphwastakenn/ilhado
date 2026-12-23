@@ -15,6 +15,7 @@ namespace Ilhado
             AutoPilot.ShareMode("r6Rede");
             AutoPilot.RegisterMode("r6Ciclo", (pilot, player, t) => Drive(pilot, player, t, CycleTest));
             AutoPilot.RegisterMode("r6Critico", (pilot, player, t) => Drive(pilot, player, t, CriticTest));
+            RegisterRounds();
         }
 
         static float pictureScale = 0.14f;
@@ -60,6 +61,7 @@ namespace Ilhado
                         yield return null;
                     }
                     float begun = Time.time;
+                    float planned = weapon.reloadLead + weapon.reloadLength;
                     ViewModel view = viewModelField.GetValue(weapon) as ViewModel;
                     int moved = 0;
                     int next = 0;
@@ -82,7 +84,7 @@ namespace Ilhado
                     float took = Time.time - begun;
                     yield return null;
                     yield return null;
-                    Expect(started < reloadsShown && moved > 0 && weapon.ammoInMagazine == capacity && Mathf.Abs(took - definition.reloadTime) < 0.12f, $"{gun} {(third ? "3a pessoa" : empty ? "vazia" : "pela metade")}: {took:0.00} s de {definition.reloadTime:0.00}, {weapon.ammoInMagazine}/{capacity}, {definition.parts.Length} peças, estilo {definition.reloadStyle}, {moved} quadros animados");
+                    Expect(started < reloadsShown && moved > 0 && weapon.ammoInMagazine == capacity && Mathf.Abs(took - planned) < 0.12f, $"{gun} {(third ? "3a pessoa" : empty ? "vazia" : "pela metade")}: {took:0.00} s de {planned:0.00}, {weapon.ammoInMagazine}/{capacity}, {definition.parts.Length} peças, estilo {definition.reloadStyle}, {moved} quadros animados");
                 }
             }
         }

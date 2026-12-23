@@ -228,6 +228,13 @@ namespace Ilhado
                 ushort item = InventoryBridge.ItemIndex(entry.item);
                 if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, row.value / (float)bundle);
             }
+            for (int i = 0; catalog.wanted != null && i < catalog.wanted.Length; i++)
+            {
+                ShopEntry offer = catalog.wanted[i];
+                if (offer == null || offer.item == null) continue;
+                ushort item = InventoryBridge.ItemIndex(offer.item);
+                if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, offer.unitPrice);
+            }
         }
 
         static string Detail(ItemDefinition definition)
@@ -346,9 +353,9 @@ namespace Ilhado
                         row.definition = definition;
                         row.stack = entry.stack;
                         row.location = InventoryRef.AtPage(page, entry.x, entry.y);
-                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack));
+                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
                         row.waiting = false;
-                        row.icon.Set(definition);
+                        row.icon.Show(WeaponIcons.Of(entry.stack), definition.displayName, ItemRules.RarityColor(definition.rarity));
                         InventoryUi.SetText(row.title, definition.displayName);
                         row.title.color = ItemRules.RarityColor(definition.rarity);
                         int level = ItemLevels.Level(definition, entry.stack);

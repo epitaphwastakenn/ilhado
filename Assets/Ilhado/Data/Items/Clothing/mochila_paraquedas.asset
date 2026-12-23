@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531e7b26d1702a844af2775aa28cc8d8, type: 3}
+  m_Name: mochila_paraquedas
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
+  id: mochila_paraquedas
+  displayName: Mochila com Paraquedas
+  description: "Mochila do ex\xE9rcito com um paraquedas dobrado em cima, que ocupa cinco casas. Caindo de muito alto, \xE9 s\xF3 abrir e planar. Ele se dobra sozinho no pouso."
+  category: 5
+  rarity: 3
+  width: 3
+  height: 3
+  maxStack: 1
+  price: 850
+  icon: {fileID: 21300000, guid: f3c54795ab9b66e498c854067b7beaf8, type: 3}
+  mesh: {fileID: 4300000, guid: 89bcb10b46e0878438f7ced6ccd80dc0, type: 2}
+  material: {fileID: 2100000, guid: ccc936a5bf5706143b140cdfa500f48f, type: 2}
+  iconEuler: {x: 16, y: -32, z: 0}
+  holdOffset: {x: -0.0009999946, y: -0.24249999, z: 0.049999997}
+  holdEuler: {x: 0, y: 0, z: 0}
+  gripSize: 0
+  gripOffset: {x: 0, y: 0, z: 0}
+  gripEuler: {x: 0, y: 0, z: 0}
+  clothingSlot: 6
+  storageWidth: 6
+  storageHeight: 6
+  reservedCells: 5
+  armor: 0
+  tint:
+    serializedVersion: 2
+    rgba: 4282282088
+  wornStyle: 3
+  weapon: {fileID: 0}
+  food: 0
+  water: 0
+  health: 0
+  stamina: 0
+  useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
+  spawnPrefab: {fileID: 0}
+  placeKey: 
+  effects: []

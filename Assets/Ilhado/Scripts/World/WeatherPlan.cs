@@ -37,6 +37,9 @@ namespace Ilhado
         public float heading;
         public float next;
         public int last;
+        public float[] route;
+        public float pace;
+        public float phase;
     }
 
     public sealed class WeatherTraits
@@ -173,6 +176,20 @@ namespace Ilhado
                 grip = 0.95f,
                 wind = 0.7f,
                 gloom = 0.5f
+            },
+            new WeatherTraits
+            {
+                title = "Tornado",
+                warning = "ALERTA DE TORNADO! Procure uma casa de pedra, uma caverna ou saia do caminho!",
+                effects = "O funil puxa e arremessa tudo o que está ao relento. Paredes de pedra, de metal e cavernas seguram; madeira sofre. Deitar no chão ajuda a resistir ao vento.",
+                vision = 0.8f,
+                noise = 0.6f,
+                fire = 0.7f,
+                grip = 0.9f,
+                shake = 0.35f,
+                wind = 7f,
+                gloom = 0.62f,
+                severe = true
             }
         };
 
@@ -200,9 +217,9 @@ namespace Ilhado
         {
             switch (biome)
             {
-                case Biome.Tundra: return new[] { WeatherKind.Snow, WeatherKind.Blizzard, WeatherKind.Fog };
-                case Biome.Desert: return new[] { WeatherKind.Sandstorm, WeatherKind.Heat };
-                default: return new[] { WeatherKind.Rain, WeatherKind.Storm, WeatherKind.Fog };
+                case Biome.Tundra: return new[] { WeatherKind.Snow, WeatherKind.Blizzard, WeatherKind.Fog, WeatherKind.Tornado };
+                case Biome.Desert: return new[] { WeatherKind.Sandstorm, WeatherKind.Heat, WeatherKind.Tornado };
+                default: return new[] { WeatherKind.Rain, WeatherKind.Storm, WeatherKind.Fog, WeatherKind.Tornado };
             }
         }
 
@@ -216,6 +233,7 @@ namespace Ilhado
                 case WeatherKind.Blizzard: return 0.4f;
                 case WeatherKind.Sandstorm: return 0.58f;
                 case WeatherKind.Heat: return 0.42f;
+                case WeatherKind.Tornado: return 0.2f;
                 default: return 0.22f;
             }
         }
@@ -257,6 +275,9 @@ namespace Ilhado
                 case "areia": kind = WeatherKind.Sandstorm; return true;
                 case "calor": kind = WeatherKind.Heat; return true;
                 case "neblina": kind = WeatherKind.Fog; return true;
+                case "tornado":
+                case "furacao":
+                case "furacão": kind = WeatherKind.Tornado; return true;
                 default: kind = WeatherKind.Clear; return false;
             }
         }

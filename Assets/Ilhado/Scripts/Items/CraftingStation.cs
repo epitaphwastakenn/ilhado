@@ -26,6 +26,7 @@ namespace Ilhado
 
         public CraftingStationKind kind = CraftingStationKind.Bench;
         public Vector3 workPoint = new Vector3(0f, 1.1f, 0f);
+        public string ownPrompt;
 
         StructurePiece piece;
 
@@ -117,6 +118,7 @@ namespace Ilhado
         public string GetPrompt(PlayerAgent viewer)
         {
             if (viewer == null || !isUsable) return null;
+            if (!string.IsNullOrEmpty(ownPrompt)) return ownPrompt;
             switch (kind)
             {
                 case CraftingStationKind.WeaponBench: return "[E] Usar bancada de armas";
@@ -130,7 +132,9 @@ namespace Ilhado
 
         public void Interact(PlayerAgent viewer)
         {
-            if (CanInteract(viewer) && Game.ui != null) Game.ui.OpenCrafting(this);
+            if (!CanInteract(viewer) || Game.ui == null) return;
+            if (kind == CraftingStationKind.WeaponBench && AttachmentScreen.CarriesParts(viewer)) Game.ui.OpenAttachments(this);
+            else Game.ui.OpenCrafting(this);
         }
 
         public static string NameOf(CraftingStationKind kind)

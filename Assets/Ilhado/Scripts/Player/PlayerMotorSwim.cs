@@ -90,6 +90,7 @@ namespace Ilhado
         void EnterWater()
         {
             float impact = Mathf.Max(0f, -verticalVelocity);
+            ReportPlunge(impact);
             swimVelocity = new Vector3(horizontalVelocity.x, verticalVelocity, horizontalVelocity.z);
             diveIntent = false;
             launched = false;
@@ -183,14 +184,6 @@ namespace Ilhado
             if (!localSwimming || body == null || !body.enabled) return;
             float shift = before - currentEyeHeight;
             if (Mathf.Abs(shift) > 0.0001f) body.Move(Vector3.up * shift);
-        }
-
-        float WetFallHeight(float height)
-        {
-            TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated) return height;
-            float column = terrain.seaLevel - transform.position.y;
-            return height * (1f - Mathf.InverseLerp(0.25f, 1.3f, column));
         }
     }
 }

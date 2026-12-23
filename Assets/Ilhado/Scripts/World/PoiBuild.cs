@@ -12,7 +12,7 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public sealed class PoiBuild
+    public sealed partial class PoiBuild
     {
         public readonly struct Scope : System.IDisposable
         {
@@ -180,6 +180,7 @@ namespace Ilhado
             reserved.Clear();
             hosts.Clear();
             surfaces.Clear();
+            ClearPatches();
             record = null;
             site = null;
             guarded = false;
@@ -380,6 +381,7 @@ namespace Ilhado
             var box = host.AddComponent<BoxCollider>();
             box.center = Quaternion.Inverse(world) * World(center);
             box.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
+            NotePanel(box);
             if (record == null) return;
             record.parts.Add(new PoiPart { center = World(center), rotation = world, half = box.size * 0.5f, shape = PartShape.Box, role = PartRole.Collider, swatch = Swatch.Black, group = currentGroup, triangleStart = 0, triangleCount = 0 });
         }

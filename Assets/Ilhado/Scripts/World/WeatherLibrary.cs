@@ -15,6 +15,7 @@ namespace Ilhado
         public GameObject[] bolts = new GameObject[0];
         public GameObject omen;
         public GameObject impact;
+        public GameObject tornado;
 
         public static WeatherLibrary instance
         {

@@ -127,6 +127,7 @@ namespace Ilhado
             Register(fireAction, "Atirar", BindGroup.Combat);
             Register(aimAction, "Mirar", BindGroup.Combat);
             Register(GameButton.Reload, "Recarregar", BindGroup.Combat);
+            Register(GameButton.Launcher, "Lança-granadas", BindGroup.Combat);
             Register(GameButton.Interact, "Interagir", BindGroup.Actions);
             Register(GameButton.Drop, "Largar ou demolir", BindGroup.Actions);
             Register(GameButton.Flashlight, "Lanterna", BindGroup.Actions);
@@ -143,6 +144,7 @@ namespace Ilhado
             for (int i = 0; i < hotbarCount; i++) Register(GameButton.Hotbar1 + i, "Atalho " + (i + 1), BindGroup.Shortcuts);
             MakeRoom(acceptAction);
             MakeRoom(declineAction);
+            MakeRoom(buttonActions[(int)GameButton.Launcher]);
             RepairBindings();
         }
 

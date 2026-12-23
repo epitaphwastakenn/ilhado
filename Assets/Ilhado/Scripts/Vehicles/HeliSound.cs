@@ -8,6 +8,7 @@ namespace Ilhado
         public SoundLoop blades;
         public SoundLoop turbine;
         public SoundLoop wind;
+        public float depth = 1f;
 
         float spin;
         float load;
@@ -37,8 +38,8 @@ namespace Ilhado
             float rotor = heli.rotor;
             spin = Mathf.Lerp(spin, Mathf.Clamp01(rotor * (heli.engineOn ? 1.25f : 0.6f)), 1f - Mathf.Exp(-4f * step));
             float ride = riding ? Mathf.Lerp(0.6f, 0.42f, inside) : 1f;
-            Drive(blades, Mathf.Clamp01(rotor * rotor * 1.15f) * (0.62f + load * 0.38f) * ride, 0.32f + rotor * 0.68f + load * 0.05f);
-            Drive(turbine, spin * (0.42f + load * 0.12f) * (riding ? Mathf.Lerp(0.7f, 0.5f, inside) : 1f), 0.38f + spin * 0.62f + load * 0.03f);
+            Drive(blades, Mathf.Clamp01(rotor * rotor * 1.15f) * (0.62f + load * 0.38f) * ride, (0.32f + rotor * 0.68f + load * 0.05f) * depth);
+            Drive(turbine, spin * (0.42f + load * 0.12f) * (riding ? Mathf.Lerp(0.7f, 0.5f, inside) : 1f), (0.38f + spin * 0.62f + load * 0.03f) * depth);
             Drive(wind, riding ? Mathf.Clamp01((heli.speed - 7f) / 26f) * Mathf.Lerp(0.55f, 0.36f, inside) : 0f, 0.8f + heli.speed * 0.012f);
         }
 

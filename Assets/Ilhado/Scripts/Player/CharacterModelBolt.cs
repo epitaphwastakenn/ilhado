@@ -12,12 +12,12 @@ namespace Ilhado
         MeshRenderer boltRenderer;
         float cannonRaise;
 
-        float boltNow => isReloading ? reload.bolt : boltProgress;
-        bool worksBolt => boltNow > 0f && heldItem != null && heldItem.weapon != null && heldItem.weapon.fireMode == FireMode.Bolt;
+        float boltNow => isReloading || settlesReload ? reload.bolt : boltProgress;
+        bool worksBolt => boltNow > 0f && heldGun != null && heldGun.fireMode == FireMode.Bolt;
 
         void SetHeldBolt(ItemDefinition item)
         {
-            Mesh mesh = item != null && item.weapon != null ? item.weapon.boltMesh : null;
+            Mesh mesh = heldGun != null ? heldGun.boltMesh : null;
             if (mesh != null && boltFilter == null && heldFilter != null)
             {
                 boltFilter = Instantiate(heldFilter, heldFilter.transform.parent);
@@ -27,13 +27,13 @@ namespace Ilhado
             if (boltFilter == null) return;
             boltFilter.sharedMesh = mesh;
             boltFilter.gameObject.SetActive(mesh != null);
-            if (mesh != null && heldFilter != null && item.weapon.viewMesh != null) heldFilter.sharedMesh = item.weapon.viewMesh;
+            if (mesh != null && heldFilter != null && heldGun.viewMesh != null) heldFilter.sharedMesh = heldGun.viewMesh;
         }
 
         void PoseBoltGun()
         {
             if (!worksBolt) return;
-            float pose = isReloading ? 0f : BoltMotion.Pose(boltProgress);
+            float pose = isReloading || settlesReload ? 0f : BoltMotion.Pose(boltProgress);
             float jolt = BoltMotion.Jolt(boltNow);
             poseGrip += poseAim * new Vector3(-0.015f, -0.02f, 0.035f - 0.02f * jolt) * pose;
             poseRotation *= Quaternion.Euler(-5f * pose - 2.5f * jolt, 0f, 15f * pose);
@@ -63,7 +63,7 @@ namespace Ilhado
             }
             if (boltFilter != null && boltFilter.sharedMesh != null && heldFilter != null)
             {
-                BoltMotion.Place(heldItem.weapon, boltNow, out Vector3 slide, out Quaternion turn);
+                BoltMotion.Place(heldGun, boltNow, out Vector3 slide, out Quaternion turn);
                 Transform gun = heldFilter.transform;
                 boltFilter.transform.SetLocalPositionAndRotation(gun.localPosition + gun.localRotation * slide, gun.localRotation * turn);
                 boltRenderer.enabled = heldRenderer.enabled;
@@ -73,7 +73,7 @@ namespace Ilhado
             if (!worksBolt || heldFilter == null) return;
             float hand = BoltMotion.Hand(boltNow);
             if (hand <= 0.001f) return;
-            Vector3 knob = heldFilter.transform.TransformPoint(BoltMotion.Knob(heldItem.weapon, boltNow) + new Vector3(0.012f, -0.008f, -0.012f));
+            Vector3 knob = heldFilter.transform.TransformPoint(BoltMotion.Knob(heldGun, boltNow) + new Vector3(0.012f, -0.008f, -0.012f));
             Vector3 target = Vector3.Lerp(gripWorld, knob, hand);
             SolveTwoBone(armRight, forearmRight, WristTarget(armRight, target), transform.TransformDirection(new Vector3(0.95f, -0.45f, -0.35f)), armLengths, false);
         }

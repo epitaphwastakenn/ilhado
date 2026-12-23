@@ -45,12 +45,16 @@ namespace Ilhado
             guestSite = null;
             guestHost = -1;
             guestSlot = -1;
+            ClearDistricts();
             if (pois == null) return;
             IReadOnlyList<PoiSite> sites = pois.siteList;
             for (int i = 0; i < sites.Count; i++)
             {
                 if (sites[i].info.kind != PoiKind.DeadZone) continue;
+                bool wide = worldGeneration >= 3;
+                if (wide) CalmWide(sites[i]);
                 StampDeadzone(sites[i]);
+                if (wide) PlanWide(sites[i]);
                 return;
             }
         }
@@ -226,22 +230,10 @@ namespace Ilhado
 
         void StampDeadzone(PoiSite site)
         {
-            Deadzone.Place(site.info.position, DeadzoneGround.radius, site.yaw, biome);
+            float size = worldGeneration >= 3 ? DeadzoneGround.wideRadius : DeadzoneGround.radius;
+            Deadzone.Place(site.info.position, size, site.yaw, biome);
             EachZoneVertex(site, DeadzoneGround.reach, (index, x, z, distance) => heights[index] += DeadzoneGround.Relief(biome, x, z) * DeadzoneGround.Cover(distance));
-            Vector2 center = site.center;
-            int minI = Mathf.Clamp(Mathf.FloorToInt((center.x - DeadzoneGround.radius - origin) / step), 0, cells - 1);
-            int maxI = Mathf.Clamp(Mathf.FloorToInt((center.x + DeadzoneGround.radius - origin) / step), 0, cells - 1);
-            int minJ = Mathf.Clamp(Mathf.FloorToInt((center.y - DeadzoneGround.radius - origin) / step), 0, cells - 1);
-            int maxJ = Mathf.Clamp(Mathf.FloorToInt((center.y + DeadzoneGround.radius - origin) / step), 0, cells - 1);
-            for (int j = minJ; j <= maxJ; j++)
-            {
-                for (int i = minI; i <= maxI; i++)
-                {
-                    float dx = origin + (i + 0.5f) * step - center.x;
-                    float dz = origin + (j + 0.5f) * step - center.y;
-                    if (dx * dx + dz * dz < DeadzoneGround.radius * DeadzoneGround.radius) paint[j * cells + i] = (byte)GroundStyle.DeadZone;
-                }
-            }
+            PaintZone(site.center, size);
         }
 
         void TintDeadzone()
@@ -251,7 +243,10 @@ namespace Ilhado
             float radians = Deadzone.yaw * Mathf.Deg2Rad;
             float cos = Mathf.Cos(radians);
             float sin = Mathf.Sin(radians);
-            const float reach = DeadzoneGround.reach + 8f;
+            float reach = DeadzoneGround.reach + 8f;
+            if (Deadzone.wide) reach = DeadzoneGround.wideRadius + 20f;
+            for (int i = 0; i < annexSites.Count; i++) reach = Mathf.Max(reach, Deadzone.Distance(annexSites[i].info.position) + annexSites[i].info.radius + annexHalo + 6f);
+            bool spread = Deadzone.wide || annexSites.Count > 0;
             int minI = Mathf.Clamp(Mathf.FloorToInt((center.x - reach - origin) / step), 0, cells - 1);
             int maxI = Mathf.Clamp(Mathf.FloorToInt((center.x + reach - origin) / step), 0, cells - 1);
             int minJ = Mathf.Clamp(Mathf.FloorToInt((center.z - reach - origin) / step), 0, cells - 1);
@@ -266,7 +261,17 @@ namespace Ilhado
                     float dz = z - center.z;
                     int cell = j * cells + i;
                     Vector3 own = groundColors[cell];
-                    Color tinted = DeadzoneGround.Tint(biome, dx * cos - dz * sin, dx * sin + dz * cos, new Color(own.x, own.y, own.z), paintNoise.Sample01(x * 0.045f + 91f, z * 0.045f + 17f), paintNoise.Sample01(x * 0.19f + 5f, z * 0.19f + 77f));
+                    float noise = paintNoise.Sample01(x * 0.045f + 91f, z * 0.045f + 17f);
+                    float detail = paintNoise.Sample01(x * 0.19f + 5f, z * 0.19f + 77f);
+                    var natural = new Color(own.x, own.y, own.z);
+                    if (spread)
+                    {
+                        var point = new Vector2(x, z);
+                        float weight = WideWeight(point, noise);
+                        float worn = 1f - DeadzoneGround.Step(-0.4f, 1.8f, DeadzonePathDistance(point) + (detail - 0.5f) * 1.4f);
+                        if (weight > 0f || worn > 0f) natural = DeadzoneGround.WideTint(biome, natural, noise, detail, weight, worn * 0.85f);
+                    }
+                    Color tinted = DeadzoneGround.Tint(biome, dx * cos - dz * sin, dx * sin + dz * cos, natural, noise, detail);
                     groundColors[cell] = new Vector3(tinted.r, tinted.g, tinted.b);
                 }
             });
@@ -310,11 +315,13 @@ namespace Ilhado
                 naturalPaint = null;
                 UnmuteObstacles();
                 pois.AdoptGuest(guestSite, guestHost);
+                for (int i = 0; i < annexSites.Count; i++) pois.AdoptGuest(annexSites[i], -1);
             }
         }
 
         bool Hushed(float x, float z)
         {
+            if (HushedByAnnex(x, z)) return true;
             if (guestSite == null) return false;
             Vector2 center = guestSite.center;
             return Sq(x - center.x) + Sq(z - center.y) < guestHush * guestHush;

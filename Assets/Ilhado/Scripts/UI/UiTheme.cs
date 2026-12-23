@@ -39,6 +39,7 @@ namespace Ilhado
         public static readonly Color bad = new Color(0.95f, 0.33f, 0.3f, 1f);
         public static readonly Color info = new Color(0.45f, 0.75f, 1f, 1f);
         public static readonly Color health = new Color(0.86f, 0.22f, 0.22f, 1f);
+        public static readonly Color temporaryHealth = new Color(0.36f, 0.78f, 0.95f, 1f);
         public static readonly Color food = new Color(0.95f, 0.62f, 0.22f, 1f);
         public static readonly Color water = new Color(0.32f, 0.62f, 1f, 1f);
         public static readonly Color stamina = new Color(0.95f, 0.86f, 0.32f, 1f);

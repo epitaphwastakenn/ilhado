@@ -176,6 +176,8 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  lowParts: []
+  tallParts: []
 --- !u!1 &3633131527966856176
 GameObject:
   m_ObjectHideFlags: 0

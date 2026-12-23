@@ -43,16 +43,20 @@ namespace Ilhado.EditorTools
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             Material glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);
+            bareGuns.Clear();
             Dictionary<string, ItemDefinition> ammo = BuildAmmo();
             BuildArsenalAmmo(ammo);
             BuildGuns(ammo);
             BuildArsenal(ammo);
             BuildMelee();
+            BuildBlades();
             CombatLibrary library = BuildLibrary(particle, BuildFists());
             SpecialShotBuilder.Run();
             ArsenalVfx.Run();
+            MeleeVfx.Run();
             BuildExplosives(lit, particle, library);
             BuildMods(glow);
+            BuildAttachments(lit);
             BuildViewModelRig(lit);
             AssetDatabase.SaveAssets();
             WeaponChecks.Run();
@@ -250,6 +254,7 @@ namespace Ilhado.EditorTools
         {
             WeaponDefinition weapon = NewGun(weaponClass, fireMode, ammo, model, SaveMesh(model.kit, WeaponPartsBuilder.IsSplit(model) ? id + "_corpo" : id));
             weapon.origin = origin;
+            KeepBare(id, model);
             if (model.bolt != null) FitBolt(weapon, model);
             WeaponPartsBuilder.Fit(weapon, model, id, SaveMesh);
             if (WeaponPartsBuilder.IsSplit(model)) BuildKit.SaveMesh(WeaponPartsBuilder.Whole(weapon), meshFolder + "/" + id + ".asset");
@@ -392,15 +397,16 @@ namespace Ilhado.EditorTools
 
             weapon = Arm("besta", WeaponOrigin.Hunter, WeaponClass.Bow, FireMode.Semi, ammo["virote"], WeaponModels.Crossbow());
             Feed(weapon, 1, 1.8f, 1.2f);
-            Ballistics(weapon, 90f, 70f, 200f, new Vector3(100f, 200f, 0.9f));
-            weapon.projectileGravity = 1.6f;
-            Handling(weapon, new Vector4(2.5f, 0.1f, 1f, 3f), Vector3.zero, new Vector3(50f, 0.2f, 0.65f));
+            weapon.hitscan = true;
+            Ballistics(weapon, 30f, 400f, 400f, new Vector3(0f, 0f, 1f));
+            weapon.projectileGravity = 0f;
+            Handling(weapon, new Vector4(2.5f, 0.02f, 1f, 3f), Vector3.zero, new Vector3(50f, 0.2f, 0.65f));
             weapon.bloomRecovery = 10f;
             Presentation(weapon, SfxId.ShootBow, new Color(0.8f, 0.62f, 0.38f, 1f), 2.5f, 0.03f);
             Recoil(weapon, Kicks(0f, 2.2f), 0.3f, new Vector2(0.8f, 8f), 0.8f, 0.8f);
-            Voice(weapon, GunVoice.Bow, 1f, 1f);
-            Pvp(weapon, 55f);
-            Gun(new ItemInfo("besta", "Besta", "Silenciosa e mortal. O virote cai bastante: mire um pouco acima.", Rarity.Uncommon, new Vector2Int(4, 2), 700), weapon);
+            Voice(weapon, GunVoice.Bow, 1f, 0.75f);
+            Pvp(weapon, 30f);
+            Gun(new ItemInfo("besta", "Besta", "Quase não faz barulho e acerta na hora, sempre reto. O corpo mal sente: mire na cabeça.", Rarity.Uncommon, new Vector2Int(4, 2), 700), weapon);
         }
 
         static void BuildPolice(Dictionary<string, ItemDefinition> ammo)
@@ -726,7 +732,7 @@ namespace Ilhado.EditorTools
             Mod("mod_ricochete", "Ricochete", "Ao acertar um alvo, a bala quica para o próximo alvo por perto.", Rarity.Rare, glow, new ModEffect(StatId.Ricochet, 2f));
             Mod("mod_perfurante", "Perfurante", "As balas atravessam até 2 alvos.", Rarity.Rare, glow, new ModEffect(StatId.Pierce, 2f));
             Mod("mod_bala_explosiva", "Bala Explosiva", "As balas explodem no impacto. Cuidado com a parede na sua cara.", Rarity.Epic, glow, new ModEffect(StatId.ExplosionRadius, 2f), new ModEffect(StatId.ExplosionDamagePercent, 35f));
-            Mod("mod_chumbo_grosso", "Chumbo Grosso", "Cada disparo solta 2 projéteis extras em leque.", Rarity.Rare, glow, new ModEffect(StatId.ExtraPellets, 2f));
+            Mod("mod_chumbo_grosso", "Chumbo Grosso", "Cada disparo solta 2 projéteis extras em leque. O dano em construções continua o mesmo.", Rarity.Rare, glow, new ModEffect(StatId.ExtraPellets, 2f));
             Mod("mod_bumerangue", "Balas Bumerangue", "Depois do alcance máximo, a bala volta.", Rarity.Epic, glow, new ModEffect(StatId.Boomerang, 1f));
             Mod("mod_bala_semente", "Bala-Semente", "Tiros no chão plantam arbustos de frutinhas.", Rarity.Uncommon, glow, new ModEffect(StatId.SeedBulletChance, 25f));
             Mod("mod_recuo_foguete", "Recuo-Foguete", "Atirar no ar te empurra pra trás. Voe!", Rarity.Rare, glow, new ModEffect(StatId.RecoilRocket, 6f));

@@ -14,6 +14,7 @@ namespace Ilhado
         public NetworkVariable<int> seed = new NetworkVariable<int>();
         public NetworkVariable<int> worldGeneration = new NetworkVariable<int>(SaveMigration.currentGeneration);
         public NetworkVariable<int> deadzoneSlot = new NetworkVariable<int>(-1);
+        public NetworkVariable<int> deadzoneAnnexes = new NetworkVariable<int>(-1);
         public NetworkVariable<bool> pvp = new NetworkVariable<bool>(true);
         public NetworkVariable<bool> coop = new NetworkVariable<bool>(false);
         public NetworkVariable<int> day = new NetworkVariable<int>(1);
@@ -183,6 +184,7 @@ namespace Ilhado
             seed.Value = clean.seed;
             worldGeneration.Value = clean.worldGeneration;
             deadzoneSlot.Value = Game.save != null && Game.save.current != null ? Game.save.current.deadzoneSlot : -1;
+            deadzoneAnnexes.Value = Game.save != null && Game.save.current != null ? Game.save.current.deadzoneAnnexes : -1;
             pvp.Value = clean.pvp;
             coop.Value = clean.coop;
             dayLength.Value = clean.dayLength;
@@ -204,6 +206,7 @@ namespace Ilhado
             }
             float started = Time.realtimeSinceStartup;
             Game.terrain.guestChooser = ChooseDeadzone;
+            Game.terrain.annexChooser = ChooseAnnexes;
             try
             {
                 Game.terrain.GenerateWorld(definition, seed.Value, worldGeneration.Value);
@@ -217,7 +220,23 @@ namespace Ilhado
             Debug.Log("[Mundo] " + definition.displayName + " (semente " + seed.Value + ") gerado em " + Mathf.RoundToInt((Time.realtimeSinceStartup - started) * 1000f) + " ms.");
         }
 
-        void KeepDeadzone(WorldSave save) => save.deadzoneSlot = deadzoneSlot.Value;
+        void KeepDeadzone(WorldSave save)
+        {
+            save.deadzoneSlot = deadzoneSlot.Value;
+            save.deadzoneAnnexes = deadzoneAnnexes.Value;
+            save.deadzonePlan = annexPlan;
+        }
+
+        int annexPlan;
+
+        int ChooseAnnexes(IReadOnlyList<DeadzoneDistrict> spots)
+        {
+            if (!IsServer) return deadzoneAnnexes.Value;
+            WorldSave save = Game.save != null ? Game.save.current : null;
+            annexPlan = PoiDeadZone.PlanMark(spots);
+            if (deadzoneAnnexes.Value == -1 || save == null || save.deadzonePlan != annexPlan) deadzoneAnnexes.Value = PoiDeadZone.FreeAnnexes(spots, save);
+            return deadzoneAnnexes.Value;
+        }
 
         int ChooseDeadzone(IReadOnlyList<Vector3> spots)
         {

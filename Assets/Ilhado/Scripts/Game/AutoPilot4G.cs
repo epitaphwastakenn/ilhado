@@ -237,9 +237,9 @@ namespace Ilhado
             Vector3 chest = target.transform.position + Vector3.up * 1.1f - eye;
             float pitch = Mathf.Atan2(chest.y, new Vector2(chest.x, chest.z).magnitude) * Mathf.Rad2Deg;
             host.motor.AddRecoil(pitch + host.motor.pitch, Mathf.DeltaAngle(host.motor.yaw, Mathf.Atan2(chest.x, chest.z) * Mathf.Rad2Deg));
-            yield return Until(() => Game.ui.hud.groupHints.inviteTarget == target, 2f);
-            Check("mira num jogador próximo mostra o convite", Game.ui.hud.groupHints.inviteTarget == target, target.displayName);
-            GameInput.SimulatePress(GameButton.Group);
+            yield return new WaitForSecondsRealtime(1f);
+            Check("mirar num estranho não mostra nada sobre ele", !Game.ui.hud.nameplates.Shows(target), target.displayName);
+            groups.RequestInviteRpc(target.OwnerClientId);
             yield return new WaitForSecondsRealtime(0.6f);
         }
 
@@ -772,16 +772,6 @@ namespace Ilhado
             yield return WaitGame(60f);
             pilot.Note("entrou: " + (Game.session.state == SessionState.InGame));
             GameSettings.thirdPerson = false;
-            float hintLimit = Time.unscaledTime + 10f;
-            while (Game.ui.hud.groupHints.shownHint.Length == 0 && Time.unscaledTime < hintLimit) yield return null;
-            yield return new WaitForSecondsRealtime(0.6f);
-            pilot.Shot("l04_dica_jogador_no_servidor");
-            pilot.Note("dica: " + Game.ui.hud.groupHints.shownHint);
-            hintLimit = Time.unscaledTime + 10f;
-            while (Game.ui.hud.groupHints.inviteTarget == null && Time.unscaledTime < hintLimit) yield return null;
-            yield return new WaitForSecondsRealtime(0.4f);
-            pilot.Shot("l05_mirando_jogador");
-            pilot.Note("mirando: " + (Game.ui.hud.groupHints.inviteTarget != null));
             float limit = Time.unscaledTime + 40f;
             while (Game.ui.hud.groupHints.shownInvite.Length == 0 && Time.unscaledTime < limit) yield return null;
             yield return new WaitForSecondsRealtime(0.5f);

@@ -231,3 +231,75 @@ MonoBehaviour:
     min: 1
     max: 1
     weight: 4
+  - item: {fileID: 11400000, guid: 8f890bb067512314e93f6161a47cf10e, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: 024b80ce18ded4e4b8f693cec4c34939, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: 7065d98f390c36442aa2328d9016554f, type: 2}
+    min: 1
+    max: 1
+    weight: 3
+  - item: {fileID: 11400000, guid: f3d342332b7cdcb4bac3d15c16d7d3e4, type: 2}
+    min: 1
+    max: 1
+    weight: 1.2
+  - item: {fileID: 11400000, guid: cbed419142f69c4419954254fbb17717, type: 2}
+    min: 1
+    max: 1
+    weight: 0.7
+  - item: {fileID: 11400000, guid: df70e576c0dd39f44b74204938289520, type: 2}
+    min: 1
+    max: 1
+    weight: 0.9411765
+  - item: {fileID: 11400000, guid: 5127aad9702ed0045ad5b66461eba75d, type: 2}
+    min: 1
+    max: 1
+    weight: 0.7529412
+  - item: {fileID: 11400000, guid: 7e18461f001ef514180c4a4c70b45d03, type: 2}
+    min: 1
+    max: 1
+    weight: 0.47058824
+  - item: {fileID: 11400000, guid: ae396b7591dafb54b9b98dd2f20729ed, type: 2}
+    min: 1
+    max: 1
+    weight: 0.47058824
+  - item: {fileID: 11400000, guid: 17784fc0119536b409688da17afa806a, type: 2}
+    min: 1
+    max: 1
+    weight: 0.7058824
+  - item: {fileID: 11400000, guid: a91d7705fc38d3e4d8293c670b98c6b3, type: 2}
+    min: 1
+    max: 1
+    weight: 0.7058824
+  - item: {fileID: 11400000, guid: e3f18370fa12a854f8bd58fec5b93db5, type: 2}
+    min: 1
+    max: 1
+    weight: 0.8470588
+  - item: {fileID: 11400000, guid: c29ec3e6fdd80a0468224212477779b6, type: 2}
+    min: 1
+    max: 1
+    weight: 0.8470588
+  - item: {fileID: 11400000, guid: 0f349e9bfbadaad4b9f744dda774c794, type: 2}
+    min: 1
+    max: 1
+    weight: 0.8470588
+  - item: {fileID: 11400000, guid: a743dd47c5c0fac41a3815681fbc43a1, type: 2}
+    min: 1
+    max: 1
+    weight: 0.6588235
+  - item: {fileID: 11400000, guid: 969b895758d255e4088dd8b991299815, type: 2}
+    min: 1
+    max: 1
+    weight: 0.7529412
+  - item: {fileID: 11400000, guid: 8b756867c4c34c349a59a252ed000e3a, type: 2}
+    min: 1
+    max: 1
+    weight: 0.5
+  - item: {fileID: 11400000, guid: 5e80d356f3a131744b18fda6af74ee6b, type: 2}
+    min: 1
+    max: 1
+    weight: 3

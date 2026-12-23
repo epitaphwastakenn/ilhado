@@ -34,6 +34,8 @@ namespace Ilhado
         const float probeTurn = 0.98f;
         const int beamRays = 5;
         const float reliefBias = 0.7f;
+        const float snugBias = 1.5f;
+        const float snugReach = 0.42f;
         const float sunnyBlend = 0.1f;
         const float sunnyGloom = 0.3f;
         const float beamBias = 0.15f;
@@ -371,12 +373,14 @@ namespace Ilhado
             if (data.additionalLightsShadowResolutionTier != tier) data.additionalLightsShadowResolutionTier = tier;
             data.softShadowQuality = SoftShadowQuality.Low;
             data.usePipelineSettings = false;
-            lamp.target.shadowBias = lamp.target.type == LightType.Point ? reliefBias : beamBias;
+            lamp.target.shadowBias = BiasOf(lamp);
             lamp.target.shadowNormalBias = lamp.target.type == LightType.Point ? 0f : 0.5f;
             lamp.target.shadowNearPlane = lamp.nearPlane;
             lamp.target.shadowStrength = 1f;
             lamp.target.shadows = style;
         }
+
+        static float BiasOf(LampShade lamp) => lamp.target.type != LightType.Point ? beamBias : lamp.snug ? snugBias : reliefBias;
 
         static void Release(LampShade lamp)
         {
@@ -439,6 +443,8 @@ namespace Ilhado
             }
             System.Array.Sort(distances);
             lamp.sheltered = buried || covers * 2 > above || around >= fortWalls;
+            lamp.snug = distances[0] < snugReach;
+            if (lamp.holding) lamp.target.shadowBias = BiasOf(lamp);
             lamp.open = !buried && walls < 3;
             lamp.safeRange = walls < 3 ? range : Mathf.Clamp(distances[2], smallestHalo, range);
         }

@@ -112,6 +112,7 @@ MonoBehaviour:
       item: 0
       amount: 0
       data: 0
+      extra: 0
 --- !u!1 &5638367525459111185
 GameObject:
   m_ObjectHideFlags: 0

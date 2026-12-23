@@ -38,6 +38,7 @@ namespace Ilhado
             if (!CanUse())
             {
                 Clear();
+                if (agent != null && agent.IsSpawned && agent.IsOwner && agent.isAlive && agent.seat != null) currentPrompt = agent.seat.standPrompt;
                 return;
             }
             IInteractable target = FindTarget();
@@ -72,7 +73,7 @@ namespace Ilhado
         bool CanUse()
         {
             if (agent == null || !agent.IsSpawned || !agent.IsOwner || !agent.isAlive) return false;
-            if (agent.motor != null && !agent.motor.isPlaced || agent.seat != null && agent.seat.isLinked) return false;
+            if (agent.motor != null && !agent.motor.isPlaced || agent.seat != null && agent.seat.isBusy) return false;
             return agent.cameraRig != null && agent.cameraRig.isActive && GameInput.gameplayEnabled;
         }
 
@@ -128,7 +129,7 @@ namespace Ilhado
                 if (interactable == null || BehindGlass(interactable, origin, nearbyCollider.bounds.center)) continue;
                 Vector3 toTarget = nearbyCollider.bounds.center - origin;
                 float score = toTarget.sqrMagnitude < 0.0001f ? 1f : Vector3.Dot(toTarget.normalized, forward);
-                if (score <= bestScore || (interactable is BaseLight && score < lampMinDot)) continue;
+                if (score <= bestScore || ((interactable is BaseLight || interactable is FurnitureUse) && score < lampMinDot)) continue;
                 bestScore = score;
                 best = interactable;
             }

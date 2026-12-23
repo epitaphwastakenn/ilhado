@@ -36,7 +36,7 @@ namespace Ilhado.EditorTools
                 WeaponDefinition weapon = item.weapon;
                 Require(weapon.origin == origin, id + " com origem errada");
                 Require(weapon.ammoItem != null && weapon.viewMesh != null && weapon.recoilPattern.Length > 0, id + " incompleta");
-                Require(InventoryModel.IsSecondaryItem(item) == (weapon.weaponClass == WeaponClass.Pistol), id + " no espaço errado");
+                Require(InventoryModel.IsSecondaryItem(item) == (weapon.weaponClass == WeaponClass.Pistol || weapon.weaponClass == WeaponClass.Smg), id + " no espaço errado");
                 float body = PvpDamage.BodyDamage(weapon);
                 int hits = Mathf.CeilToInt(health / body);
                 int heads = Mathf.CeilToInt(health / (body * weapon.headshotMultiplier));

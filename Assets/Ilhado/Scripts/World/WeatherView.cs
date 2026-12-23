@@ -194,13 +194,20 @@ namespace Ilhado
             float snowy = !dry ? 0f : kind == WeatherKind.Blizzard ? thick : kind == WeatherKind.Snow ? thick * 0.75f : 0f;
             if (tundra && dry && !wet) snowy = Mathf.Max(snowy, flurries);
             float sandy = !dry ? 0f : kind == WeatherKind.Sandstorm ? thick : desert ? motes * (1f - (Game.dayNight != null ? Game.dayNight.nightBlend : 0f)) : 0f;
+            float gale = kind == WeatherKind.Tornado ? Tornado.Grip(position) : 0f;
+            if (kind == WeatherKind.Tornado && dry)
+            {
+                if (tundra) snowy = Mathf.Max(snowy, thick * Mathf.Lerp(0.3f, 0.95f, gale));
+                else if (desert) sandy = Mathf.Max(sandy, thick * Mathf.Lerp(0.22f, 0.95f, gale));
+                else rainy = thick * Mathf.Lerp(0.22f, 0.7f, gale);
+            }
             Drive(rain, rainy * scale);
             Drive(rainFar, rainy * scale);
             Drive(splash, rainy * scale);
             Drive(snow, snowy * scale);
             Drive(snowFar, snowy * scale);
             Drive(sand, sandy * scale);
-            Drive(sandFar, kind == WeatherKind.Sandstorm ? sandy * scale : 0f);
+            Drive(sandFar, kind == WeatherKind.Sandstorm || gale > 0.05f ? sandy * scale : 0f);
             float strength = Mathf.Lerp(0.5f, 1f, now.strength);
             bool past = age >= 0f && now.kind != WeatherKind.Clear;
             float wetness = past && (now.kind == WeatherKind.Rain || now.kind == WeatherKind.Storm) ? WeatherPlan.Wetness(age, now.duration) * strength : 0f;
@@ -208,14 +215,14 @@ namespace Ilhado
             float snowCover = now.kind == WeatherKind.Blizzard ? drifts : now.kind == WeatherKind.Snow ? drifts * 0.85f : 0f;
             float sandCover = now.kind == WeatherKind.Sandstorm ? drifts : 0f;
             Shader.SetGlobalVector(wetId, new Vector4(wetness, rainy, snowCover, sandCover));
-            float blowing = kind == WeatherKind.Blizzard || kind == WeatherKind.Sandstorm ? thick : kind == WeatherKind.Snow ? thick * 0.25f : 0f;
+            float blowing = kind == WeatherKind.Blizzard || kind == WeatherKind.Sandstorm ? thick : kind == WeatherKind.Snow ? thick * 0.25f : kind == WeatherKind.Tornado && !tundra && !desert ? 0f : gale;
             Vector3 heading = now.direction;
-            Shader.SetGlobalVector(driftId, new Vector4(blowing, kind == WeatherKind.Sandstorm ? 1f : 0f, heading.x, heading.z));
+            Shader.SetGlobalVector(driftId, new Vector4(blowing, kind == WeatherKind.Sandstorm || kind == WeatherKind.Tornado && desert ? 1f : 0f, heading.x, heading.z));
             float heat = kind == WeatherKind.Heat ? thick : 0f;
             Toggle(surface, dry && (wetness > 0.004f || snowCover > 0.004f || sandCover > 0.004f || blowing > 0.01f || heat > 0.01f));
             float chill = kind == WeatherKind.Blizzard ? thick * Weather.exposure01 : 0f;
             frost = Mathf.MoveTowards(frost, chill, dt * (chill > frost ? 0.12f : 0.3f));
-            Shader.SetGlobalVector(lensId, new Vector4(frost, kind == WeatherKind.Sandstorm ? thick * Weather.exposure01 : 0f, scale, 0f));
+            Shader.SetGlobalVector(lensId, new Vector4(frost, kind == WeatherKind.Sandstorm ? thick * Weather.exposure01 : gale * Weather.exposure01, scale, 0f));
             bool clouded = WeatherLook.cover > 0.003f || thick > 0.003f;
             Toggle(sky, (clouded || WeatherLook.rainbow > 0.003f) && dry);
             Toggle(air, dry && clouded && kind != WeatherKind.Heat);

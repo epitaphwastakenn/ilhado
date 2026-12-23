@@ -9,7 +9,7 @@ namespace Ilhado.EditorTools
     [NoAutoStaticsCleanup]
     public static partial class LootBuilder
     {
-        static readonly string[] kinds = { "town", "cabin", "military", "camp", "trader", "bossarena", "landmark", "church", "village", "farm", "fishing", "survivor", "outpost", "gasstation", "crate_pharmacy", "crate_market", "crate_clothing", "crate_police", "crate_tools", "crate_deadzone", "crate_core", "crate_armory" };
+        static readonly string[] kinds = { "town", "cabin", "military", "camp", "trader", "bossarena", "landmark", "church", "village", "farm", "fishing", "survivor", "outpost", "gasstation", "crate_pharmacy", "crate_market", "crate_clothing", "crate_police", "crate_tools", "crate_deadzone", "crate_core", "crate_district", "crate_armory" };
         static readonly string[] uncommonMods = { "mod_bala_semente", "mod_bala_saltitante", "mod_gatilho_leve", "mod_calibre", "mod_mira_firme", "mod_botas_mola", "mod_pes_ligeiros", "mod_estomago" };
         static readonly string[] rareMods = { "mod_ricochete", "mod_perfurante", "mod_chumbo_grosso", "mod_recuo_foguete", "mod_bala_gosma", "mod_bala_fogo", "mod_pente_sortudo", "mod_vampiro", "mod_sorte", "mod_espinhos", "mod_coracao" };
         static readonly string[] epicMods = { "mod_balas_magneticas", "mod_bala_explosiva", "mod_bala_eletrica", "mod_bumerangue", "mod_tiro_duplo", "mod_pulo_duplo" };
@@ -31,6 +31,7 @@ namespace Ilhado.EditorTools
             public float[] weights;
         }
 
+        static readonly GunPool fittings = new GunPool { ids = new[] { "mira_holografica", "mira_2x", "luneta", "supressor", "freio_de_boca", "compensador", "quebra_chamas", "empunhadura_vertical", "empunhadura_angular", "bipe", "mira_laser" }, weights = new[] { 2f, 1.6f, 1f, 1f, 1.5f, 1.5f, 1.8f, 1.8f, 1.8f, 1.4f, 1.6f } };
         static readonly GunPool civilian = new GunPool { ids = new[] { "pistola_22", "revolver", "carabina_22", "pistola_45", "escopeta_simples" }, weights = new[] { 3f, 1.8f, 2.4f, 1.8f, 1.5f } };
         static readonly GunPool hunter = new GunPool { ids = new[] { "escopeta_dupla", "besta", "rifle_alavanca", "rifle_caca", "carabina_sks" }, weights = new[] { 2.4f, 2.6f, 2f, 1.5f, 1.1f } };
         static readonly GunPool police = new GunPool { ids = new[] { "pistola", "carabina_9mm", "escopeta_pump", "smg", "rifle_patrulha", "awp" }, weights = new[] { 4f, 1.6f, 1.6f, 1.1f, 0.8f, 0.3f } };
@@ -214,6 +215,7 @@ namespace Ilhado.EditorTools
                     Add(t, "bandagem", 1, 3, 5f);
                     Group(t, 1.6f, uncommonMods, 1, 1);
                     Group(t, 0.4f, rareMods, 1, 1);
+                    Add(t, "mira_holografica", 1, 1, 3f);
                     break;
                 case LootTag.Police:
                     Guns(t, 12f, police, map);
@@ -231,6 +233,7 @@ namespace Ilhado.EditorTools
                     Group(t, 11f, map.drinks, 1, 1);
                     Add(t, "polvora", 1, 3, 2f);
                     Group(t, 0.6f, uncommonMods, 1, 1);
+                    Add(t, "mira_holografica", 1, 1, 2f);
                     break;
                 case LootTag.Military:
                     Guns(t, 0.7f, military, map);
@@ -253,6 +256,9 @@ namespace Ilhado.EditorTools
                     Group(t, 1f, uncommonMods, 1, 1);
                     Group(t, 0.7f, rareMods, 1, 1);
                     Group(t, 0.1f, epicMods, 1, 1);
+                    VehicleAmmo(t, 0.8f);
+                    Fittings(t, 5f, 0.05f);
+                    Add(t, "mochila_paraquedas", 1, 1, 1.1f);
                     break;
                 case LootTag.Hunting:
                     Guns(t, 3.2f, hunter, map);
@@ -275,6 +281,8 @@ namespace Ilhado.EditorTools
                     Add(t, map.id == "deserto" ? "chapeu_cowboy" : map.id == "tundra" ? "ushanka" : "bone", 1, 1, 3f);
                     Add(t, "mod_lenhador", 1, 1, 0.6f);
                     Group(t, 0.4f, uncommonMods, 1, 1);
+                    Add(t, "espada_curta", 1, 1, 1f);
+                    Add(t, "alabarda", 1, 1, 0.5f);
                     break;
                 case LootTag.Tools:
                     Add(t, "martelo", 1, 1, 12f);
@@ -291,6 +299,7 @@ namespace Ilhado.EditorTools
                     Add(t, "mod_lenhador", 1, 1, 1f);
                     Add(t, "kit_reparo", 1, 1, 7f);
                     Add(t, "galao_gasolina", 1, 1, 5f);
+                    Add(t, "martelo_guerra", 1, 1, 0.5f);
                     break;
                 case LootTag.Garage:
                     Add(t, "metal", 2, 6, 27f);
@@ -375,6 +384,12 @@ namespace Ilhado.EditorTools
                     Add(t, "agua", 1, 1, 16f);
                     Add(t, "bandagem", 1, 2, 16f);
                     Add(t, "analgesico", 1, 1, 6f);
+                    Add(t, "espada_curta", 1, 1, 6f);
+                    Add(t, "espada_longa", 1, 1, 4f);
+                    Add(t, "alabarda", 1, 1, 1.4f);
+                    Add(t, "martelo_guerra", 1, 1, 1.4f);
+                    Add(t, "montante", 1, 1, 1.4f);
+                    Add(t, "espada_do_heroi", 1, 1, 0.12f);
                     break;
                 case LootTag.Camp:
                     Add(t, "coin", 5, 25, 14f);
@@ -397,6 +412,7 @@ namespace Ilhado.EditorTools
                     Add(t, "mochila_pequena", 1, 1, 1f);
                     Group(t, 1f, uncommonMods, 1, 1);
                     Group(t, 0.2f, rareMods, 1, 1);
+                    Add(t, "espada_curta", 1, 1, 1.4f);
                     break;
                 case LootTag.Outdoor:
                     Add(t, "coin", 3, 15, 15f);
@@ -434,6 +450,12 @@ namespace Ilhado.EditorTools
                     Add(t, "mochila_viagem", 1, 1, 1f);
                     Group(t, 2.4f, rareMods, 1, 1);
                     Group(t, 0.8f, epicMods, 1, 1);
+                    Add(t, "lamina_azul", 1, 1, 0.12f);
+                    Add(t, "lamina_verde", 1, 1, 0.12f);
+                    Add(t, "lamina_vermelha", 1, 1, 0.12f);
+                    Add(t, "presa_venenosa", 1, 1, 0.3f);
+                    VehicleAmmo(t, 1.6f);
+                    Fittings(t, 4f, 0.35f);
                     break;
                 default:
                     Add(t, "coin", 5, 15, 22f);
@@ -473,6 +495,8 @@ namespace Ilhado.EditorTools
                     Add(t, "corda", 1, 3, 3f);
                     Add(t, "faca", 1, 1, 2f);
                     Add(t, "mod_estomago", 1, 1, 1f);
+                    Add(t, "espada_curta", 1, 1, 2f);
+                    Add(t, "espada_longa", 1, 1, 1f);
                     break;
                 case "crate_clothing":
                     Group(t, 44f, map.clothing, 1, 1);
@@ -492,6 +516,7 @@ namespace Ilhado.EditorTools
                     Add(t, "kit_medico", 1, 1, 6f);
                     Group(t, 4f, uncommonMods, 1, 1);
                     Group(t, 2f, rareMods, 1, 1);
+                    Add(t, "mira_holografica", 1, 1, 6f);
                     break;
                 case "crate_police":
                     Guns(t, 20f, police, map);
@@ -505,6 +530,7 @@ namespace Ilhado.EditorTools
                     Add(t, "coin", 15, 40, 14f);
                     Group(t, 4f, uncommonMods, 1, 1);
                     Group(t, 1f, rareMods, 1, 1);
+                    Add(t, "mira_holografica", 1, 1, 5f);
                     break;
                 case "crate_core":
                     t.rolls = new Vector2Int(4, 6);
@@ -520,6 +546,13 @@ namespace Ilhado.EditorTools
                     Add(t, "coin", 120, 320, 8f);
                     Group(t, 10f, rareMods, 1, 1);
                     Group(t, 9f, epicMods, 1, 1);
+                    Add(t, "lamina_azul", 1, 1, 1.1f);
+                    Add(t, "lamina_verde", 1, 1, 1.1f);
+                    Add(t, "lamina_vermelha", 1, 1, 1.1f);
+                    Add(t, "presa_venenosa", 1, 1, 2f);
+                    Add(t, "espada_do_heroi", 1, 1, 0.6f);
+                    VehicleAmmo(t, 4f);
+                    Fittings(t, 6f, 2f);
                     break;
                 case "crate_deadzone":
                     t.rolls = new Vector2Int(3, 5);
@@ -538,6 +571,36 @@ namespace Ilhado.EditorTools
                     Add(t, "polvora", 6, 14, 5f);
                     Group(t, 6f, rareMods, 1, 1);
                     Group(t, 2.4f, epicMods, 1, 1);
+                    Add(t, "lamina_azul", 1, 1, 0.35f);
+                    Add(t, "lamina_verde", 1, 1, 0.35f);
+                    Add(t, "lamina_vermelha", 1, 1, 0.35f);
+                    Add(t, "presa_venenosa", 1, 1, 0.8f);
+                    VehicleAmmo(t, 2.6f);
+                    Fittings(t, 8f, 0.9f);
+                    Add(t, "mochila_paraquedas", 1, 1, 2.5f);
+                    break;
+                case "crate_district":
+                    t.rolls = new Vector2Int(2, 4);
+                    Guns(t, 0.5f, forbidden, map);
+                    Guns(t, 1.6f, heavy, map);
+                    Guns(t, 5f, military, map);
+                    Guns(t, 6f, police, map);
+                    Ammo(t, 26f, 0.35f, 0.7f, military);
+                    Ammo(t, 14f, 0.35f, 0.7f, police);
+                    Add(t, "mascara_gas", 1, 1, 5f);
+                    Add(t, "kit_medico", 1, 1, 8f);
+                    Add(t, "bandagem", 2, 5, 11f);
+                    Add(t, "analgesico", 1, 3, 7f);
+                    Add(t, "granada", 1, 2, 6f);
+                    Add(t, "polvora", 4, 10, 6f);
+                    Add(t, "metal", 5, 12, 8f);
+                    Add(t, "coin", 25, 70, 8f);
+                    Add(t, "capacete", 1, 1, 3f);
+                    Add(t, "galao_gasolina", 1, 1, 4f);
+                    Add(t, "kit_reparo", 1, 1, 4f);
+                    Group(t, 5f, uncommonMods, 1, 1);
+                    Group(t, 2.4f, rareMods, 1, 1);
+                    Fittings(t, 4f, 0.3f);
                     break;
                 case "crate_tools":
                     Add(t, "metal", 4, 10, 24f);
@@ -574,6 +637,14 @@ namespace Ilhado.EditorTools
                     Group(t, arena ? 3f : 0.6f, epicMods, 1, 1);
                     Add(t, "galao_gasolina", 1, 1, 4f);
                     Add(t, "kit_reparo", 1, 1, 4f);
+                    if (arena) Add(t, "montante", 1, 1, 3f);
+                    if (arena) Add(t, "alabarda", 1, 1, 3f);
+                    if (arena) Add(t, "martelo_guerra", 1, 1, 3f);
+                    if (arena) Add(t, "presa_venenosa", 1, 1, 1.2f);
+                    if (arena) Add(t, "espada_do_heroi", 1, 1, 0.7f);
+                    if (!arena) VehicleAmmo(t, 2.2f);
+                    Fittings(t, arena ? 8f : 13f, arena ? 0.5f : 0.25f);
+                    Add(t, "mochila_paraquedas", 1, 1, 3f);
                     break;
                 case "farm":
                 case "fishing":
@@ -616,6 +687,8 @@ namespace Ilhado.EditorTools
                     Add(t, "mochila_viagem", 1, 1, 1f);
                     Group(t, 4f, uncommonMods, 1, 1);
                     Group(t, 1f, rareMods, 1, 1);
+                    Add(t, "espada_curta", 1, 1, 2f);
+                    Add(t, "alabarda", 1, 1, 0.8f);
                     break;
                 default:
                     Add(t, "coin", 15, 45, 17f);
@@ -634,6 +707,12 @@ namespace Ilhado.EditorTools
                     Group(t, 5f, uncommonMods, 1, 1);
                     Group(t, 1.6f, rareMods, 1, 1);
                     if (kind == "landmark") Group(t, 0.6f, epicMods, 1, 1);
+                    Add(t, "espada_curta", 1, 1, kind == "landmark" ? 5f : 1.6f);
+                    Add(t, "espada_longa", 1, 1, kind == "landmark" ? 5f : 1f);
+                    Add(t, "montante", 1, 1, kind == "landmark" ? 2.4f : 0.3f);
+                    Add(t, "alabarda", 1, 1, kind == "landmark" ? 2.4f : 0.3f);
+                    Add(t, "martelo_guerra", 1, 1, kind == "landmark" ? 2.4f : 0.3f);
+                    if (kind == "landmark") Add(t, "espada_do_heroi", 1, 1, 0.25f);
                     break;
             }
             return t;
@@ -659,6 +738,13 @@ namespace Ilhado.EditorTools
         {
             string[] present = ids.Where(id => Known(t, id)).ToArray();
             foreach (string id in present) Add(t, id, min, max, share / present.Length);
+        }
+
+        static void Fittings(Draft t, float share, float launcher)
+        {
+            float total = fittings.weights.Sum();
+            for (int i = 0; i < fittings.ids.Length; i++) Add(t, fittings.ids[i], 1, 1, share * fittings.weights[i] / total);
+            Add(t, "lanca_granadas", 1, 1, launcher);
         }
 
         static void Guns(Draft t, float share, GunPool pool, MapLoot map)

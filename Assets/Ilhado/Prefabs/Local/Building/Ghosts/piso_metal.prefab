@@ -48,6 +48,8 @@ MonoBehaviour:
   renderers:
   - {fileID: 1561484650650809377}
   stilts: []
+  lowParts: []
+  tallParts: []
   pulseSpeed: 5.5
   pulseAmount: 0.28
 --- !u!1 &5166185852831355226

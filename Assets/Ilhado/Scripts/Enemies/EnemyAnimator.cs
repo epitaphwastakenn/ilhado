@@ -5,7 +5,7 @@ namespace Ilhado
 {
     [NoAutoStaticsCleanup]
     [DisallowMultipleComponent]
-    public class EnemyAnimator : MonoBehaviour
+    public partial class EnemyAnimator : MonoBehaviour
     {
         const float flashDuration = 0.07f;
         const float hitSoundInterval = 0.04f;
@@ -211,7 +211,7 @@ namespace Ilhado
                 }
             }
             EnemyGun gun = enemy.gun;
-            model.SetHeldItem(gun != null ? gun.item : null);
+            model.SetHeldItem(gun != null && !Holstered(gun) ? gun.item : null);
             model.SetDead(false);
             if (visual != null) renderers = visual.GetComponentsInChildren<Renderer>(true);
             PrepareBuffers();
@@ -272,11 +272,13 @@ namespace Ilhado
             hitPunch = Mathf.MoveTowards(hitPunch, 0f, dt * 7f);
             strikePulse = Mathf.MoveTowards(strikePulse, 0f, dt * 4f);
             landPulse = Mathf.MoveTowards(landPulse, 0f, dt * 3f);
+            TickToss(dt);
             if (IsFar(dt)) return;
             if (behaviour != null) behaviour.TickLook(dt);
             if (model != null) AnimateHumanoid(dt);
             else AnimateCreature(dt);
             if (rig != null) rig.Tick(dt);
+            PoseToss();
             ShowStatuses(dt);
             Voice(dt);
         }
@@ -348,10 +350,23 @@ namespace Ilhado
                 gaitStep = planted;
             }
             bool aiming = enemy.isRanged && (windingUp || lastState == (byte)EnemyAnim.Attack);
+            if (enemy.isPolice) CarryGun(aiming);
             model.Animate(velocity, true, false, speed > enemy.moveSpeed * 0.8f, aiming, 0f, dt);
             float turn = Mathf.Sin(animTime * 1.7f + noiseSeed);
             visual.localRotation = baseRotation * Quaternion.Euler(strikePulse * 9, aiming ? 0 : turn * 4, windingUp ? -5 : turn * 1.5f);
             visual.localScale = baseScale * SpawnPop();
+        }
+
+        bool Holstered(EnemyGun gun) => enemy.isPolice && !enemy.hasDrawn && gun.item != null && gun.item.weapon != null && gun.item.weapon.weaponClass == WeaponClass.Pistol;
+
+        void CarryGun(bool aiming)
+        {
+            EnemyGun gun = enemy.gun;
+            if (gun == null) return;
+            bool holstered = !aiming && Holstered(gun);
+            model.SetHeldItem(holstered ? null : gun.item);
+            model.handOnHolster = holstered && enemy.isWatching;
+            model.gunAtRest = !aiming && !enemy.hasDrawn && !enemy.isWatching;
         }
 
         public void Enlarge(float scale)
@@ -553,6 +568,7 @@ namespace Ilhado
         void BeginDeath()
         {
             dead = true;
+            toss.End();
             deathAge = 0f;
             windingUp = false;
             if (model != null) model.SetDead(true);

@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d57e902fc5131b4bb6fcbd03ec38864, type: 3}
+  m_Name: montante
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.WeaponDefinition
+  weaponClass: 7
+  fireMode: 0
+  origin: 0
+  hitscan: 0
+  ammoItem: {fileID: 0}
+  magazineSize: 0
+  reloadTime: 2
+  fireRate: 8
+  burstCount: 3
+  pellets: 1
+  damage: 20
+  pvpScale: 0.72
+  headshotMultiplier: 2
+  structureDamage: 0.05
+  projectileSpeed: 320
+  projectileGravity: 1
+  range: 400
+  falloffStart: 60
+  falloffEnd: 200
+  falloffMinimum: 0.5
+  hipSpread: 2
+  adsSpread: 0.3
+  moveSpread: 1
+  airSpread: 3
+  bloomPerShot: 0.2
+  maxBloom: 1.5
+  bloomRecovery: 6
+  recoilPattern: []
+  recoilJitter: 0.1
+  adsRecoilMultiplier: 0.7
+  crouchRecoilMultiplier: 0.8
+  recoilRecovery: 0.5
+  recoilRecoverySpeed: 9
+  adsFov: 55
+  adsTime: 0.15
+  adsMoveMultiplier: 0.6
+  scoped: 0
+  boltTime: 0.85
+  boltMesh: {fileID: 0}
+  boltPivot: {x: 0, y: 0, z: 0}
+  boltGrip: {x: 0, y: 0, z: 0}
+  boltTravel: 0
+  chargeTimes: {x: 0.55, y: 1.3}
+  chargeDamage: {x: 2, y: 4}
+  heatPerShot: {x: 0.11, y: 0.2, z: 0.34}
+  heatCooling: 0.55
+  ventTime: 1.5
+  meleeDamage: 88
+  meleeRange: 3.2
+  meleeRate: 1.7
+  gatherWood: 0.4
+  gatherStone: 0
+  gatherMetal: 0
+  repairsStructures: 0
+  throwForce: 18
+  fuseTime: 3
+  explosionRadius: 0
+  explosionDamage: 0
+  explosionStructureDamage: 0
+  viewMesh: {fileID: 0}
+  hipPosition: {x: 0.17, y: -0.17, z: 0.36}
+  adsPosition: {x: 0, y: -0.095, z: 0.26}
+  muzzleLocal: {x: 0, y: 0.03, z: 0.6}
+  fireSound: 33
+  voice: 3
+  voicePitch: 1
+  voiceVolume: 1
+  layerVoice: 3
+  layerPitch: 1
+  layerVolume: 0
+  tracerColor: {r: 1, g: 0.9, b: 0.55, a: 1}
+  action: 0
+  ignoresMods: 0
+  spinTime: 0
+  scopeLens: {x: 0, y: 0, z: 0}
+  scopeZoom: 4
+  reloadStyle: 0
+  parts: []
+  worldMesh: {fileID: 0}
+  supportPoint: {x: 0, y: 0, z: 0}
+  supportUp: {x: 0, y: 0, z: 0}
+  carryPoint: {x: 0, y: 0, z: 0}
+  coneAngle: 0
+  burnDps: 0

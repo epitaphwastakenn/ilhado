@@ -59,6 +59,8 @@ namespace Ilhado
         UiHints hints;
         TextMeshProUGUI emptyLabel;
         Button clearButton;
+        Button fittingButton;
+        CraftingStation openedAt;
         Button emptyButton;
         CraftingDetail detail;
         ItemTooltip tooltip;
@@ -226,6 +228,7 @@ namespace Ilhado
             headerNote = UiCoreStyle.HeaderNote(header, "", UiTheme.textDim);
             clearButton = UiCoreStyle.Button(header, "Limpar", "Ver todas", ClearStation, UiTheme.smallSize);
             clearRect = (RectTransform)clearButton.transform;
+            fittingButton = UiCoreStyle.AccentButton(header, "Acessorios", "Montar acessórios", OpenFitting, UiTheme.smallSize);
             scroll = InventoryUi.ScrollArea(centerColumn, "Receitas", out content);
             scroll.scrollSensitivity = 60f;
             scroll.onValueChanged.AddListener(moved => Cull());
@@ -320,6 +323,7 @@ namespace Ilhado
             EnsureRows();
             category = (CraftingCategory)Mathf.Clamp(PlayerPrefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
             station = null;
+            openedAt = from;
             if (from != null && from.kind != CraftingStationKind.Hand)
             {
                 station = from.kind;
@@ -494,7 +498,7 @@ namespace Ilhado
             if (selected != null && selected.gameObject.activeInHierarchy) UiCoreStyle.Select(selected);
         }
 
-        void Reveal(int recipeIndex)
+        public void Reveal(int recipeIndex)
         {
             CraftingRow target = null;
             for (int i = 0; i < rows.Count; i++)
@@ -532,6 +536,11 @@ namespace Ilhado
         {
             Select(row);
             detail.Craft();
+        }
+
+        void OpenFitting()
+        {
+            if (openedAt != null && Game.ui != null) Game.ui.OpenAttachments(openedAt);
         }
 
         void CloseOwner()
@@ -660,6 +669,9 @@ namespace Ilhado
                 float left = 18f + UiCoreStyle.Measure(headerTitle, headerTitle.text).x + 18f;
                 UiKit.Place(clearRect, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(left, 0f), new Vector2(116f, UiTheme.buttonSmall));
             }
+            bool fits = station == CraftingStationKind.WeaponBench && openedAt != null && openedAt.kind == CraftingStationKind.WeaponBench;
+            UiKit.SetActive(fittingButton, fits);
+            if (fits) UiKit.Place((RectTransform)fittingButton.transform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f + UiCoreStyle.Measure(headerTitle, headerTitle.text).x + 146f, 0f), new Vector2(190f, UiTheme.buttonSmall));
             bool empty = visible.Count == 0;
             UiKit.SetActive(emptyLabel, empty);
             UiKit.SetActive(emptyButton, empty);

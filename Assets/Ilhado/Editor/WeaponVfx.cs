@@ -360,6 +360,16 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, vfxFolder + "/BulletHole.prefab");
         }
 
+        static StuckBolt StuckBolt()
+        {
+            GameObject root = BuildKit.NewObject("VirotePreso");
+            GameObject shaft = BuildKit.NewObject("Haste", root.transform);
+            BuildKit.AddMesh(shaft, BuildKit.SaveMesh(WeaponModels.StuckBolt(), vfxFolder + "/VirotePreso.asset"), BuildKit.Load<Material>(AssetPaths.paletteLitMaterial), true);
+            var bolt = root.AddComponent<StuckBolt>();
+            bolt.shaft = shaft.transform;
+            return BuildKit.SavePrefab(root, vfxFolder + "/VirotePreso.prefab").GetComponent<StuckBolt>();
+        }
+
         static void BuildShotFx(Material particle)
         {
             var fx = ScriptableObject.CreateInstance<ShotFxLibrary>();
@@ -376,6 +386,7 @@ namespace Ilhado.EditorTools
             fx.shellWorld = Shell("ShellWorld", false, false);
             fx.shellWorldHull = Shell("ShellWorldHull", false, true);
             fx.bulletHole = BulletHole();
+            fx.stuckBolt = StuckBolt();
             BuildKit.SaveAsset(fx, shotFxPath);
         }
 

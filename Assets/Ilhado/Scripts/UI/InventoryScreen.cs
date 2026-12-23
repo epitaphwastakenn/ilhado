@@ -587,7 +587,7 @@ namespace Ilhado
                 x += size.x + pageGap;
                 rowHeight = Mathf.Max(rowHeight, size.y);
                 InventoryUi.SetText(pageTitles[index], PageTitle(page));
-                int cells = data.width * data.height;
+                int cells = data.capacity;
                 int used = data.usedCells;
                 usedTotal += used;
                 cellTotal += cells;
@@ -835,8 +835,8 @@ namespace Ilhado
         {
             switch (slot)
             {
-                case EquipSlot.Primary: return "Qualquer arma: fuzis, escopetas, rifles, submetralhadoras, metralhadoras, bestas, pistolas ou armas brancas.";
-                case EquipSlot.Secondary: return "Pistolas, armas brancas e ferramentas.";
+                case EquipSlot.Primary: return "Fuzis, escopetas, rifles, metralhadoras e bestas. Secundárias também cabem.";
+                case EquipSlot.Secondary: return "Submetralhadoras, pistolas, armas brancas e ferramentas.";
                 case EquipSlot.Mod1:
                 case EquipSlot.Mod2:
                 case EquipSlot.Mod3: return "Melhorias achadas em caixas ou compradas no comerciante.";

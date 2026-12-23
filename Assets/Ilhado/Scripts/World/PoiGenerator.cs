@@ -165,6 +165,7 @@ namespace Ilhado
                 {
                     PoiLayouts.Build(build, site, this);
                     PoiLoot.Outdoor(build, site, this);
+                    if (site.info.kind == PoiKind.Farm) PoiFarm.Park(build, site);
                 }
                 catch (System.Exception exception)
                 {
@@ -176,6 +177,7 @@ namespace Ilhado
                 FinishDoors(poiRoot.transform);
                 build.FinishFine();
                 for (int d = 0; d < build.details.Count; d++) FinishDetail(poiRoot.transform, build.details[d], material != null ? material : terrain.terrainMaterial);
+                FinishPatches(poiRoot.transform);
                 if (record == null) continue;
                 record.opaque = opaque;
                 record.glow = lit;
@@ -236,6 +238,7 @@ namespace Ilhado
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
                 else if (site.info.kind == PoiKind.Town) CreatePatrol(site, i);
                 else if (site.info.kind == PoiKind.DeadZone) CreateHorde(site);
+                else if (site.info.kind == PoiKind.Airfield) CreateCamp(PoiAirfield.Guarded(site), 32f, map.militaryEnemies, 9);
             }
         }
 
@@ -401,7 +404,7 @@ namespace Ilhado
             if (!string.IsNullOrEmpty(spot.table)) return map.id + "_" + spot.table;
             PoiKind kind = sites[spot.poiIndex].info.kind;
             string general = map.LootTableFor(kind);
-            if (spot.military || kind == PoiKind.Military || kind == PoiKind.BossArena || PoiLoot.IsCave(spot, sites)) return general;
+            if (spot.military || kind == PoiKind.Military || kind == PoiKind.Airfield || kind == PoiKind.BossArena || PoiLoot.IsCave(spot, sites)) return general;
             string theme = CrateTheme(PoiLootSpots.CrateTag(this, spot, out _), kind);
             if (theme == null || Game.data == null) return general;
             string themed = map.id + "_" + theme;
@@ -501,8 +504,14 @@ namespace Ilhado
 
         void CreateHorde(PoiSite site)
         {
+            if (site.layout == TerrainGenerator.annexLayout) return;
             DeadzoneHorde horde = DeadzoneHorde.CreateFor(site);
             if (horde != null) camps.Add(horde);
+            for (int i = 0; i < terrain.deadzoneDistricts.Count; i++)
+            {
+                DeadzoneOutpost post = DeadzoneOutpost.CreateFor(terrain.deadzoneDistricts[i]);
+                if (post != null) camps.Add(post);
+            }
         }
 
         string[] CampEnemies(PoiSite site)
@@ -556,6 +565,7 @@ namespace Ilhado
             sites.Clear();
             crates.Clear();
             vehicles.Clear();
+            AirStrip.Clear();
             pumps.Clear();
             marks.Clear();
             loot.Clear();

@@ -145,6 +145,7 @@ namespace Ilhado
                     tag = LootTag.Farm;
                     spots = 9;
                     break;
+                case PoiKind.Airfield:
                 case PoiKind.Military:
                     tag = LootTag.Military;
                     spots = 12;
@@ -232,6 +233,7 @@ namespace Ilhado
         {
             switch (info.kind)
             {
+                case PoiKind.Airfield: return 5;
                 case PoiKind.Military: return 3;
                 case PoiKind.Town:
                 case PoiKind.BossArena: return 2;

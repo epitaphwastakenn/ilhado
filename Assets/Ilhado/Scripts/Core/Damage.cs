@@ -20,7 +20,12 @@ namespace Ilhado
         Radiation,
         Vehicle,
         Lightning,
-        Laser
+        Laser,
+        Trap,
+        Sentry,
+        Tornado,
+        Crash,
+        Harvester
     }
 
     public enum AttackerKind : byte

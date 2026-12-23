@@ -63,6 +63,7 @@ namespace Ilhado
             if (!holdsScope)
             {
                 smoothZoom = 1f;
+                if (heldWeapon.sightZoom > 1f) return Mathf.Lerp(cachedFov, 2f * Mathf.Atan(HalfTangent(cachedFov) / heldWeapon.sightZoom) * Mathf.Rad2Deg, ads);
                 return Mathf.Lerp(cachedFov, Mathf.Min(cachedFov, heldWeapon.adsFov), ads);
             }
             float target = scopeZoom;

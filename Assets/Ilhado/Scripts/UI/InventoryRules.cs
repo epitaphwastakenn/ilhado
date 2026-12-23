@@ -15,12 +15,12 @@ namespace Ilhado
 
         public static bool IsPrimaryClass(WeaponClass weaponClass)
         {
-            return weaponClass == WeaponClass.Rifle || weaponClass == WeaponClass.Shotgun || weaponClass == WeaponClass.Sniper || weaponClass == WeaponClass.Lmg || weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Smg || weaponClass == WeaponClass.Cannon;
+            return weaponClass == WeaponClass.Rifle || weaponClass == WeaponClass.Shotgun || weaponClass == WeaponClass.Sniper || weaponClass == WeaponClass.Lmg || weaponClass == WeaponClass.Bow || weaponClass == WeaponClass.Cannon;
         }
 
         public static bool IsSecondaryClass(WeaponClass weaponClass)
         {
-            return weaponClass == WeaponClass.Pistol || weaponClass == WeaponClass.Melee || weaponClass == WeaponClass.Tool;
+            return weaponClass == WeaponClass.Pistol || weaponClass == WeaponClass.Smg || weaponClass == WeaponClass.Melee || weaponClass == WeaponClass.Tool;
         }
 
         public static bool IsThrowable(ItemDefinition definition)
@@ -102,7 +102,7 @@ namespace Ilhado
 
         public static bool CanMerge(ItemStack target, ItemStack incoming)
         {
-            if (target.isEmpty || incoming.isEmpty || target.item != incoming.item || target.data != incoming.data) return false;
+            if (target.isEmpty || incoming.isEmpty || target.item != incoming.item || target.data != incoming.data || target.extra != incoming.extra) return false;
             int max = MaxStack(target);
             return max > 1 && target.amount < max;
         }

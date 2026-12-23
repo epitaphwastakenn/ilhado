@@ -78,9 +78,10 @@ namespace Ilhado
         {
             if (hud == null || !hud.isVisible) return;
             bool slow = info.source == DamageSource.Hunger || info.source == DamageSource.Thirst || info.source == DamageSource.Poison || info.source == DamageSource.Frost || info.source == DamageSource.Drown || info.source == DamageSource.Radiation;
-            float strength = slow ? 0.22f : Mathf.Clamp(0.32f + info.amount / 45f, 0.32f, 0.85f);
+            bool windy = info.source == DamageSource.Tornado;
+            float strength = windy ? 0.13f : slow ? 0.22f : Mathf.Clamp(0.32f + info.amount / 45f, 0.32f, 0.85f);
             flash = Mathf.Max(flash, strength);
-            if (slow || info.source == DamageSource.Fall) return;
+            if (slow || windy || info.source == DamageSource.Fall) return;
             Vector3 direction = info.direction;
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) return;
@@ -109,7 +110,7 @@ namespace Ilhado
             float pulse = 0f;
             if (visible)
             {
-                float health = vitals.health.Value;
+                float health = vitals.effectiveHealth;
                 float health01 = Mathf.Clamp01(health / Mathf.Max(1f, vitals.maxHealth));
                 if (vitals.isAlive && health01 < lowHealth)
                 {

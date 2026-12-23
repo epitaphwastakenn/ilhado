@@ -493,3 +493,333 @@ MonoBehaviour:
       amount: 1
     category: Comida
     station: 4
+  - id: cadeira_madeira
+    result: {fileID: 11400000, guid: 4d7ecd7b63fa5a94297aadd2077fa47e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: banqueta
+    result: {fileID: 11400000, guid: 97d974d4eb8aecb42b764bb73b3ce588, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: banco_madeira
+    result: {fileID: 11400000, guid: 48de3c2b014425a478c309cd5b2f76f1, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: poltrona
+    result: {fileID: 11400000, guid: a4958fcfd9ebad544895dc1162cbdd07, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 6
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: sofa
+    result: {fileID: 11400000, guid: 56b5afe6e1b48114c8c385669b1ad19a, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 10
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: mesa_madeira
+    result: {fileID: 11400000, guid: 53edb2769526c19409832d186c2b4131, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 22
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: mesa_redonda
+    result: {fileID: 11400000, guid: 3d55a2a9404e992428d09c4d273ff34e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 18
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: mesa_centro
+    result: {fileID: 11400000, guid: 35582d2383975904cb77ff2bdace1b21, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 14
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: escrivaninha
+    result: {fileID: 11400000, guid: 49e87377cf165f545be8a14cfd34fbd7, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 24
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: criado_mudo
+    result: {fileID: 11400000, guid: ff0b16e427b7ec242808f8855f0086a9, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: estante_livros
+    result: {fileID: 11400000, guid: a78a01ec6b4a2ca4987c957350b7a47d, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 30
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: prateleira_parede
+    result: {fileID: 11400000, guid: e2eb13f61fd0b80479fa24ded7536953, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: balcao_cozinha
+    result: {fileID: 11400000, guid: 48e5e76501e67bf43b9631d501a1bc97, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: pia_cozinha
+    result: {fileID: 11400000, guid: ed7a6b07b53820b499705e058460231f, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 16
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 6
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: fogao
+    result: {fileID: 11400000, guid: a65ca69c6d2c247479eaf1ca503c0296, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: geladeira
+    result: {fileID: 11400000, guid: f2fcadcca8721e74984e6deec3b4a55e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 28
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: guarda_louca
+    result: {fileID: 11400000, guid: 42a674c57d1c3134cb2e2a9c542f6e37, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 34
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: tapete_grande
+    result: {fileID: 11400000, guid: 40359f5b8e2cec44899e296704bfbf54, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 8
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: tapete_redondo
+    result: {fileID: 11400000, guid: 81159d3849fec254f800307998c2c604, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 6
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: cortina
+    result: {fileID: 11400000, guid: f62d1768f3e87f0448ad0c5e23e7bd0e, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: quadro_grande
+    result: {fileID: 11400000, guid: 5bb43463b8dde154f8254354e7b1fc20, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: quadro_pequeno
+    result: {fileID: 11400000, guid: da74b0c9d06d5234499c241b15ae09db, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: relogio_parede
+    result: {fileID: 11400000, guid: 8c5ec7778c301f14ba5afd8748a811e9, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 4
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: trofeu_cervo
+    result: {fileID: 11400000, guid: c45e6dea9c0c6b248841b61acbdb9210, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 10
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 4
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: planta_vaso
+    result: {fileID: 11400000, guid: b854e730737903e409bfb6699ededbbb, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 4
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: vaso_flores
+    result: {fileID: 11400000, guid: 295a563e9ddc52d4f9de1343218bdcb0, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 905c3d609f6c627428f9d7ffe705119b, type: 2}
+      amount: 5
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: abajur
+    result: {fileID: 11400000, guid: c7f9d574ff0a0ec40bb6c7ad82a52428, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 2
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: luminaria_pe
+    result: {fileID: 11400000, guid: 6a924d6ad1ad7584da2dff0b92805a83, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: 16280f11ff80a4c4cad24191f49faecf, type: 2}
+      amount: 3
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: lustre
+    result: {fileID: 11400000, guid: d6fc873f5b438a84d82ad201c6bfa04b, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 12
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 1
+    category: "Decora\xE7\xE3o"
+    station: 1
+  - id: arame_farpado
+    result: {fileID: 11400000, guid: 23bfb12df957fe14182f3cd21629f0af, type: 2}
+    amount: 2
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 6
+    category: Defesa
+    station: 1
+  - id: armadilha_escopeta
+    result: {fileID: 11400000, guid: 720b339c0457b734f9e7491876fe7495, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: c707d9edcd16d7c4dabfe68a4ddf2cde, type: 2}
+      amount: 20
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 22
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 2
+    category: Defesa
+    station: 1
+  - id: gerador
+    result: {fileID: 11400000, guid: b9551197a1ecb9c48bb8d866343ceabf, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 55
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 3
+    - item: {fileID: 11400000, guid: be812df0806fa7d48a72750c8b4ee21c, type: 2}
+      amount: 1
+    category: Defesa
+    station: 3
+  - id: sentinela
+    result: {fileID: 11400000, guid: 08b813cd2dc840c4aabdd3c3653e2bb5, type: 2}
+    amount: 1
+    ingredients:
+    - item: {fileID: 11400000, guid: 49444abec7b8719438fbaf5e422b1ae5, type: 2}
+      amount: 90
+    - item: {fileID: 11400000, guid: cae3b1c98fda8814baadd220de6d858a, type: 2}
+      amount: 4
+    - item: {fileID: 11400000, guid: 1d0ae0d71f8a37046903e73f0377c931, type: 2}
+      amount: 10
+    category: Defesa
+    station: 3

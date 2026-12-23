@@ -32,7 +32,24 @@ namespace Ilhado.EditorTools
             animator.optionalOutfit = Wardrobe(Costume("oculos_sol", "traje_policial_oculos", Swatch.ClothBlack));
             animator.optionalChance = 0.3f;
             Effects(enemy, HitVfx("PolicialAcerto", Swatch.Blood, Swatch.Red), SaveVfx(DeathVfx("PolicialMorte", Swatch.ClothBlue, Swatch.Blood, 18, 0.2f, 5f), 0.9f));
+            AddSigns(enemy);
             SaveEnemy(enemy, "Policial");
+        }
+
+        static void AddSigns(Enemy enemy)
+        {
+            BlenderModel model = BlenderModel.Load("POLICIA/sinais");
+            var sign = enemy.gameObject.AddComponent<EnemyPoliceSign>();
+            sign.question = AddSign(enemy.transform, model, "Duvida");
+            sign.alarm = AddSign(enemy.transform, model, "Alarme");
+        }
+
+        static Transform AddSign(Transform parent, BlenderModel model, string part)
+        {
+            GameObject holder = BuildKit.NewObject("Sinal" + part, parent, Layers.enemy);
+            BuildKit.AddMesh(holder, BuildKit.SaveMesh(model.Part(part).ToMesh("Sinal" + part), meshFolder + "/Sinal" + part + ".asset"), glow, false);
+            holder.SetActive(false);
+            return holder.transform;
         }
 
         static EnemyGun PoliceGun(

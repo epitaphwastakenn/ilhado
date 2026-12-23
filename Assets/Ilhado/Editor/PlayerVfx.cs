@@ -13,6 +13,7 @@ namespace Ilhado.EditorTools
             if (avatar == null) return;
             avatar.slideDust = SlideDust();
             avatar.slideWind = SlideWind();
+            avatar.parachute = ParachuteBuilder.Build();
         }
 
         static GameObject SlideDust()

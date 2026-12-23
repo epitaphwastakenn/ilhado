@@ -13,6 +13,7 @@ namespace Ilhado
         public float footstepRange = 45f;
         public GameObject slideDust;
         public GameObject slideWind;
+        public GameObject parachute;
         public float dustInterval = 0.07f;
         public float walkStride = 2.1f;
         public float sprintStride = 2.8f;
@@ -25,6 +26,7 @@ namespace Ilhado
         CharacterProfile appliedProfile;
         EquipmentVisuals appliedVisuals;
         ItemDefinition appliedHeld;
+        uint appliedExtra;
         bool profileApplied;
         bool visualsApplied;
         bool deadApplied;
@@ -39,6 +41,7 @@ namespace Ilhado
         bool wasSliding;
         float dustTimer;
         ParticleSystem wind;
+        ParachuteCanopy canopy;
 
         void Awake()
         {
@@ -76,6 +79,7 @@ namespace Ilhado
             float dt = Time.deltaTime;
             bool alive = agent.isAlive;
             ApplyAppearance();
+            FlyCanopy(dt, alive);
             if (model != null)
             {
                 if (deadApplied != !alive)
@@ -89,6 +93,7 @@ namespace Ilhado
             UpdateFlashlight(alive);
             UpdateNameAnchor(alive, dt);
             UpdateSlide(dt, alive);
+            if (agent.weapon != null) agent.weapon.LateArts();
             if (!agent.IsOwner) RemoteSounds(dt, alive);
         }
 
@@ -99,6 +104,7 @@ namespace Ilhado
             subscribedWeapon = agent.weapon;
             subscribedWeapon.actionPlayed += OnActionPlayed;
             subscribedWeapon.reloadShown += OnReloadShown;
+            subscribedWeapon.reloadStopped += OnReloadStopped;
         }
 
         void Unsubscribe()
@@ -106,6 +112,7 @@ namespace Ilhado
             if (subscribedWeapon == null) return;
             subscribedWeapon.actionPlayed -= OnActionPlayed;
             subscribedWeapon.reloadShown -= OnReloadShown;
+            subscribedWeapon.reloadStopped -= OnReloadStopped;
             subscribedWeapon = null;
         }
 
@@ -122,7 +129,12 @@ namespace Ilhado
 
         void OnReloadShown(ReloadOrder order)
         {
-            if (model != null) model.PlayReload(Item(order.item), order.rounds, order.empty, order.length, order.elapsed);
+            if (model != null) model.PlayReload(Item(order.item), order);
+        }
+
+        void OnReloadStopped()
+        {
+            if (model != null) model.StopReload();
         }
 
         void ApplyAppearance()
@@ -154,10 +166,12 @@ namespace Ilhado
                 }
             }
             ItemDefinition held = HeldItem(inventory);
-            if (held != appliedHeld)
+            uint extra = held == null ? 0 : agent.IsOwner && agent.weapon != null ? agent.weapon.heldExtra : inventory != null ? inventory.visuals.Value.heldExtra : 0;
+            if (held != appliedHeld || extra != appliedExtra)
             {
                 appliedHeld = held;
-                model.SetHeldItem(held);
+                appliedExtra = extra;
+                model.SetHeldItem(held, extra);
             }
         }
 
@@ -190,15 +204,31 @@ namespace Ilhado
             model.heavyPower = alive && agent.weapon != null ? agent.weapon.heavy01 : 0f;
             model.bowEmpty = agent.weapon != null && agent.weapon.bowEmpty;
             model.rocketsLeft = agent.weapon != null ? agent.weapon.rocketsSeen : int.MaxValue;
+            model.meleeAct = alive && agent.weapon != null ? agent.weapon.act : null;
             model.seat = alive ? agent.seat : null;
             model.groundNormal = motor.groundNormal;
             model.groundGap = motor.groundGap;
+            model.toss = motor.toss;
+            model.canopy = canopy;
             model.Animate(motor.velocity, motor.isGrounded, motor.isCrouching, motor.isSprinting, aiming, motor.pitch, dt);
+        }
+
+        void FlyCanopy(float dt, bool alive)
+        {
+            PlayerMotor motor = agent.motor;
+            if (motor == null || parachute == null) return;
+            if (alive && motor.isGliding && (canopy == null || !canopy.isAlive))
+            {
+                if (canopy == null) canopy = Instantiate(parachute, transform).GetComponent<ParachuteCanopy>();
+                canopy.Begin(motor);
+                motor.canopy = canopy;
+            }
+            if (canopy != null && canopy.isShown) canopy.Follow(dt);
         }
 
         void DetectHurt(bool alive)
         {
-            float health = agent.vitals != null ? agent.vitals.health.Value : 0f;
+            float health = agent.vitals != null ? agent.vitals.effectiveHealth : 0f;
             if (lastHealth >= 0f && alive && health < lastHealth - 1.5f)
             {
                 if (model != null) model.PlayAction(AvatarAction.Hurt);

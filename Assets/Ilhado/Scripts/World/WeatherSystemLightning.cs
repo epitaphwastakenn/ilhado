@@ -58,7 +58,7 @@ namespace Ilhado
             FireSystem fires = FireSystem.instance;
             if (fires == null || !fires.isReady || Game.players.Count == 0) return false;
             PlayerAgent player = Game.players[Random.Range(0, Game.players.Count)];
-            if (player == null || !player.isAlive) return false;
+            if (player == null || !player.isAlive || !player.isIdentified) return false;
             Vector3 way = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
             Vector3 around = player.transform.position + way * Random.Range(boltNear, boltFar);
             fires.plants.Near(around, 16f, candidates);

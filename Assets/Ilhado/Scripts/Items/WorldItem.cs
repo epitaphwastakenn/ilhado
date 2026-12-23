@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class WorldItem : NetworkBehaviour, IInteractable
+    public partial class WorldItem : NetworkBehaviour, IInteractable
     {
         static readonly List<WorldItem> active = new List<WorldItem>();
         static int headlessState;
@@ -164,7 +164,7 @@ namespace Ilhado
         void OnStackChanged(ItemStack previous, ItemStack current)
         {
             prompt = null;
-            if (previous.item != current.item) ApplyVisual(current);
+            if (previous.item != current.item || previous.extra != current.extra) ApplyVisual(current);
         }
 
         void ApplyVisual(ItemStack value)
@@ -177,7 +177,7 @@ namespace Ilhado
                 defaultMaterial = meshRenderer != null ? meshRenderer.sharedMaterial : null;
             }
             ItemDefinition item = Game.items != null ? Game.items.Get(value.item) : null;
-            Mesh mesh = item != null && item.mesh != null ? item.mesh : defaultMesh;
+            Mesh mesh = item != null && item.mesh != null ? WeaponFit.WholeMesh(item, value.extra) : defaultMesh;
             meshFilter.sharedMesh = mesh;
             if (meshRenderer != null) meshRenderer.sharedMaterial = item != null && item.material != null ? item.material : defaultMaterial;
             if (mesh == null) return;
@@ -216,7 +216,7 @@ namespace Ilhado
                 WorldItem other = active[i];
                 if (other == null || !other.IsSpawned) continue;
                 ItemStack current = other.stack.Value;
-                if (current.item != value.item || current.data != value.data || current.amount + value.amount > item.maxStack) continue;
+                if (current.item != value.item || current.data != value.data || current.extra != value.extra || current.amount + value.amount > item.maxStack) continue;
                 float radius = other.mergeRadius;
                 if ((other.transform.position - position).sqrMagnitude > radius * radius) continue;
                 other.stack.Value = current.WithAmount(current.amount + value.amount);

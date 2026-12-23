@@ -40,14 +40,14 @@ namespace Ilhado
         string ServicePrompt(PlayerAgent viewer)
         {
             ItemDefinition held = ServiceItem(viewer);
-            if (held == null) return null;
+            if (held == null) return armament != null ? armament.LoadPrompt(viewer) : null;
             if (held.id == canItem) return "[E] Abastecer (" + Mathf.FloorToInt(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L)";
             return "[E] Consertar (" + Mathf.RoundToInt(health01 * 100f) + "%)";
         }
 
         bool TryService(PlayerAgent viewer)
         {
-            if (ServiceItem(viewer) == null) return false;
+            if (ServiceItem(viewer) == null) return armament != null && armament.TryLoad(viewer);
             ServiceRpc();
             return true;
         }

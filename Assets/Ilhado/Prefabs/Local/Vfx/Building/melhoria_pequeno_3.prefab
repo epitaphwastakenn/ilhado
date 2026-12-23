@@ -4694,7 +4694,7 @@ Transform:
   m_GameObject: {fileID: 5061852577267392613}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.35, z: 0}
+  m_LocalPosition: {x: 0, y: -0.54999995, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4785,7 +4785,7 @@ MonoBehaviour:
   minRangeScale: 0.6
   maxRangeScale: 2.5
   playOnEnable: 1
---- !u!1 &7757586978669920845
+--- !u!1 &5639430348326220700
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4793,9 +4793,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6305887968717712400}
-  - component: {fileID: 4050425188688113182}
-  - component: {fileID: 1035189227959657065}
+  - component: {fileID: 6478438790950724769}
+  - component: {fileID: 5038918798950369409}
+  - component: {fileID: 6829189513669844859}
   m_Layer: 0
   m_Name: Light
   m_TagString: Untagged
@@ -4803,28 +4803,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6305887968717712400
+--- !u!4 &6478438790950724769
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7757586978669920845}
+  m_GameObject: {fileID: 5639430348326220700}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.54999995, z: 0}
+  m_LocalPosition: {x: 0, y: 1.35, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8144930904914874674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &4050425188688113182
+--- !u!108 &5038918798950369409
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7757586978669920845}
+  m_GameObject: {fileID: 5639430348326220700}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 2
@@ -4883,19 +4883,19 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &1035189227959657065
+--- !u!114 &6829189513669844859
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7757586978669920845}
+  m_GameObject: {fileID: 5639430348326220700}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa271f2c264debb4e9688623a35432cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LightFlash
-  target: {fileID: 4050425188688113182}
+  target: {fileID: 5038918798950369409}
   lifetime: 0.45
   peakIntensity: 6
   baseRange: 4.5
@@ -7382,8 +7382,8 @@ Transform:
   - {fileID: 124091814598822113}
   - {fileID: 2664915495648231880}
   - {fileID: 4305096050319748538}
-  - {fileID: 6305887968717712400}
   - {fileID: 6451423137038134532}
+  - {fileID: 6478438790950724769}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3029868613862661904

@@ -48,6 +48,7 @@ namespace Ilhado
                 case ItemCategory.Mod: return "Melhoria";
                 case ItemCategory.Relic: return "Relíquia";
                 case ItemCategory.Currency: return "Moeda";
+                case ItemCategory.Attachment: return "Acessório de arma";
                 default: return "Diversos";
             }
         }
@@ -238,7 +239,7 @@ namespace Ilhado
             sb.Append("<size=8>\n</size>");
             AppendStats(sb, definition, stack, context);
             if (definition.maxStack > 1 && !stack.isEmpty) Line(sb, "Quantidade", stack.amount + " / " + definition.maxStack);
-            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins(definition.price * ItemLevels.Copies(definition, stack)) + "</color>");
+            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins(definition.price * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
             AppendHints(sb, definition, context);
             return sb.ToString().TrimEnd('\n');
         }
@@ -303,8 +304,13 @@ namespace Ilhado
             if (weapon != null)
             {
                 if (weapon.isEnergy) AppendEnergy(sb, weapon);
-                else if (weapon.isGun) AppendGun(sb, weapon, stack);
+                else if (weapon.isGun)
+                {
+                    AppendGun(sb, WeaponFit.Of(definition, stack.extra), stack);
+                    AppendAttachments(sb, definition, stack);
+                }
                 else if (weapon.weaponClass == WeaponClass.Throwable) AppendThrowable(sb, weapon);
+                else if (MeleeArts.Of(definition) != null) AppendArt(sb, weapon, MeleeArts.Of(definition));
                 else AppendMelee(sb, weapon);
             }
             else if (definition.category == ItemCategory.Explosive)
@@ -318,6 +324,7 @@ namespace Ilhado
                 string hex = definition.category == ItemCategory.Relic ? relicHex : goodHex;
                 ItemLevels.Collect(definition, ItemLevels.Level(definition, stack), effectBuffer);
                 foreach (ModEffect effect in effectBuffer) Bullet(sb, Effect(effect), hex);
+                if (definition.isUpgrade && HelpsMelee(definition)) Bullet(sb, "Também vale nos golpes corpo a corpo", infoHex);
             }
             switch (definition.category)
             {
@@ -333,6 +340,9 @@ namespace Ilhado
                 case ItemCategory.Placeable:
                     Line(sb, "Uso", "Segure na mão e clique para posicionar");
                     break;
+                case ItemCategory.Attachment:
+                    AppendAttachment(sb, definition);
+                    break;
                 case ItemCategory.Currency:
                     Line(sb, "Uso", "Compre itens no comerciante");
                     break;
@@ -344,6 +354,46 @@ namespace Ilhado
                     Line(sb, "Equipar", "No espaço de relíquia");
                     break;
             }
+        }
+
+        static void AppendAttachments(StringBuilder sb, ItemDefinition gun, ItemStack stack)
+        {
+            if (stack.isEmpty || stack.extra == 0) return;
+            for (int i = 0; i < Attachments.slotCount; i++)
+            {
+                AttachmentInfo info = Attachments.Installed(gun, stack.extra, (AttachSlot)i);
+                ItemDefinition part = info != null && Game.items != null ? Game.items.Find(info.id) : null;
+                if (part != null) Bullet(sb, part.displayName, goodHex);
+            }
+        }
+
+        static void AppendAttachment(StringBuilder sb, ItemDefinition definition)
+        {
+            AttachmentInfo info = Attachments.Find(definition);
+            if (info == null) return;
+            Bullet(sb, info.effect, goodHex);
+            Line(sb, "Encaixa em", GunsTaking(info));
+            Line(sb, "Uso", "Monte na bancada de armas");
+            if (info.slot == AttachSlot.Under && info.code == Attachments.launcher) Line(sb, "Disparo", GameInput.KeyLabel(GameButton.Launcher));
+        }
+
+        static string GunsTaking(AttachmentInfo info)
+        {
+            if (info.slot == AttachSlot.Under && info.code == Attachments.launcher) return "Todas as armas de fogo";
+            StringBuilder list = listBuilder;
+            list.Clear();
+            int total = 0;
+            foreach (string id in WeaponMounts.ids)
+            {
+                ItemDefinition gun = Game.items != null ? Game.items.Find(id) : null;
+                if (gun == null || !Attachments.Fits(gun, info)) continue;
+                total++;
+                if (total > 4) continue;
+                if (total > 1) list.Append(", ");
+                list.Append(gun.displayName);
+            }
+            if (total > 4) list.Append(" e mais ").Append(total - 4);
+            return list.ToString();
         }
 
         static void AppendHeavy(StringBuilder sb, WeaponDefinition weapon, ItemStack stack)
@@ -378,12 +428,18 @@ namespace Ilhado
             if (weapon.ammoItem != null)
             {
                 Line(sb, "Munição", weapon.ammoItem.displayName + " <color=" + dimHex + "><nobr>(você tem " + InventoryBridge.LocalCount(weapon.ammoItem) + ")</nobr></color>");
-                Line(sb, "Recarga", InventoryUi.Number(weapon.reloadTime) + " s");
+                Line(sb, "Recarga", ReloadText(weapon));
             }
-            Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
+            Line(sb, "Alcance", InventoryUi.Number(Mathf.Round(weapon.range)) + " m");
             if (weapon.action == WeaponAction.Charge && weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
             if (weapon.action != WeaponAction.Rocket && weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
             if (weapon.ignoresMods) Bullet(sb, "Melhorias não mudam nada nesta arma", infoHex);
+        }
+
+        static string ReloadText(WeaponDefinition weapon)
+        {
+            string time = InventoryUi.Number(weapon.reloadTime) + " s";
+            return weapon.magazineSize > 1 && ReloadPace.Singles(weapon) ? time + " <color=" + dimHex + "><nobr>(" + (weapon.reloadStyle == ReloadStyle.Rockets ? "um" : "uma") + " por vez)</nobr></color>" : time;
         }
 
         static void AppendGun(StringBuilder sb, WeaponDefinition weapon, ItemStack stack)
@@ -402,8 +458,8 @@ namespace Ilhado
             if (!stack.isEmpty) magazine = "<b>" + stack.data + "</b> / " + weapon.magazineSize + " no pente";
             Line(sb, "Pente", magazine);
             if (weapon.ammoItem != null) Line(sb, "Munição", ShortAmmo(weapon.ammoItem.displayName) + " <color=" + dimHex + "><nobr>(você tem " + InventoryBridge.LocalCount(weapon.ammoItem) + ")</nobr></color>");
-            Line(sb, "Recarga", InventoryUi.Number(weapon.reloadTime) + " s");
-            Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
+            Line(sb, "Recarga", ReloadText(weapon));
+            Line(sb, "Alcance", InventoryUi.Number(Mathf.Round(weapon.range)) + " m");
             if (weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
             if (weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
             if (weapon.scoped) Line(sb, "Mira", "Luneta de 2x a 8x");
@@ -417,7 +473,7 @@ namespace Ilhado
             Line(sb, "Carga máxima", "<b>" + InventoryUi.Number(weapon.damage * weapon.chargeDamage.y) + "</b> (segure " + InventoryUi.Number(weapon.chargeTimes.y) + " s), atravessa alvos");
             Line(sb, "Disparo", "até " + InventoryUi.Number(weapon.fireRate) + " tiros/s, esquenta");
             Line(sb, "Munição", "Infinita");
-            Line(sb, "Alcance", InventoryUi.Number(weapon.range) + " m");
+            Line(sb, "Alcance", InventoryUi.Number(Mathf.Round(weapon.range)) + " m");
             if (weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
             if (weapon.structureDamage > 0f) Line(sb, "Em construções", InventoryUi.Number(weapon.structureDamage * 100f) + "%");
         }
@@ -439,6 +495,28 @@ namespace Ilhado
             if (weapon.repairsStructures) Bullet(sb, "Segure " + GameInput.AimLabel() + " numa peça de metal para subir o nível dela (até o 3)", infoHex);
         }
 
+        static void AppendArt(StringBuilder sb, WeaponDefinition weapon, MeleeArt art)
+        {
+            Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.meleeDamage) + "</b> por golpe");
+            Line(sb, "Alcance", InventoryUi.Number(art.combo[0].range) + " m");
+            Line(sb, "Combo", art.combo.Length + " golpes");
+            Line(sb, "Segurar o ataque", art.heavy.title + " (até <b>" + InventoryUi.Number(Mathf.Round(weapon.meleeDamage * art.heavy.damage * art.heavy.hits)) + "</b>)");
+            Line(sb, "Correndo", art.sprint.title);
+            Line(sb, "No ar", art.air.title);
+            Line(sb, "Guarda (" + GameInput.AimLabel() + ")", "Segura " + InventoryUi.Number(art.block * 100f) + "% das pancadas" + (art.deflects ? " e devolve balas" : string.Empty));
+            Bullet(sb, "Levante a guarda na hora da pancada para aparar: o inimigo fica tonto e seu próximo golpe dói mais", infoHex);
+            if (art.hint != null) Bullet(sb, art.hint, goodHex);
+        }
+
+        static bool HelpsMelee(ItemDefinition definition)
+        {
+            foreach (ModEffect effect in definition.effects)
+            {
+                if (MeleeArts.Rewards(effect.stat)) return true;
+            }
+            return false;
+        }
+
         static void AppendThrowable(StringBuilder sb, WeaponDefinition weapon)
         {
             if (weapon.explosionDamage > 0f) Line(sb, "Dano da explosão", "<b>" + InventoryUi.Number(weapon.explosionDamage) + "</b>");
@@ -451,7 +529,8 @@ namespace Ilhado
         {
             Line(sb, "Vestir em", ClothingSlotName(definition.clothingSlot));
             if (definition.armor > 0f) Line(sb, "Proteção", "<b>" + InventoryUi.Number(definition.armor) + "%</b>");
-            if (definition.hasStorage) Line(sb, "Espaço", "<b>" + Size(definition.storageWidth, definition.storageHeight) + "</b> <color=" + dimHex + ">(" + definition.storageWidth * definition.storageHeight + " casas)</color>");
+            if (definition.hasStorage) Line(sb, "Espaço", "<b>" + Size(definition.storageWidth, definition.storageHeight) + "</b> <color=" + dimHex + ">(" + definition.storageCells + " casas)</color>");
+            if (definition.hasParachute) Bullet(sb, "Caindo de muito alto, aperte " + GameInput.KeyLabel(GameButton.Jump) + " para abrir o paraquedas", infoHex);
         }
 
         static void AppendConsumable(StringBuilder sb, ItemDefinition definition)
@@ -459,7 +538,9 @@ namespace Ilhado
             Vital(sb, "Comida", definition.food);
             Vital(sb, "Água", definition.water);
             Vital(sb, "Vida", definition.health);
+            Vital(sb, "Vida temporária", definition.temporaryHealth);
             Vital(sb, "Estamina", definition.stamina);
+            if (definition.numbSeconds > 0f) Line(sb, "Sem dor na perna", InventoryUi.Number(definition.numbSeconds) + " s");
             if (definition.isConsumable && definition.useTime > 0f) Line(sb, "Tempo de uso", InventoryUi.Number(definition.useTime) + " s");
         }
 

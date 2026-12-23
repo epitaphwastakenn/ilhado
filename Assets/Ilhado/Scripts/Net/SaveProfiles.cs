@@ -135,6 +135,7 @@ namespace Ilhado
             if (Game.groups != null) Game.groups.ServerRenameMember(old, next);
             if (Game.building != null) Game.building.ServerRenameOwner(old, next);
             DeathBag.ServerRenameOwner(old, next);
+            if (VehicleSystem.instance != null) VehicleSystem.instance.ServerRenameOwner(old, next);
             for (int i = 0; i < BossBase.all.Count; i++)
             {
                 if (BossBase.all[i] != null) BossBase.all[i].ServerRenameFighter(old, next);

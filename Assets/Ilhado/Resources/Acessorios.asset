@@ -1,0 +1,294 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d0cf925ca5b4605b57c462add366fe2, type: 3}
+  m_Name: Acessorios
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.AttachmentLibrary
+  models:
+  - id: mira_holografica
+    mesh: {fileID: 4300000, guid: 735cb1301344684449c66871d2b9e1e5, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 4288107648664165609, guid: 7de6ae62e29c1bb4ca3487b76471b03a, type: 3}
+    world: {fileID: 0}
+    sightHeight: 0.0385
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: 0, y: 0, z: 0}
+  - id: mira_2x
+    mesh: {fileID: 4300000, guid: cfc998853f41d2b4786e236207742a68, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 7620439924818670426, guid: 7860a2a298623e44d8fcdcb2a3d2bacd, type: 3}
+    world: {fileID: 0}
+    sightHeight: 0.04
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: 0, y: 0, z: 0}
+  - id: luneta
+    mesh: {fileID: 4300000, guid: f4f6bb605b9c3bd4d959f889f58928a5, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0.044
+    eyepiece: -0.116
+    tip: {x: 0, y: 0.044, z: 0.19}
+    hold: {x: 0, y: 0, z: 0}
+  - id: supressor
+    mesh: {fileID: 4300000, guid: 35a1645571fe0b649a19f6045dab76e6, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0.16}
+    hold: {x: 0, y: 0, z: 0}
+  - id: freio_de_boca
+    mesh: {fileID: 4300000, guid: 3b16740666f3eda43a1c906b1b176e23, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0.066}
+    hold: {x: 0, y: 0, z: 0}
+  - id: compensador
+    mesh: {fileID: 4300000, guid: a914eb730d845454c8896083bfcea697, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0.056}
+    hold: {x: 0, y: 0, z: 0}
+  - id: quebra_chamas
+    mesh: {fileID: 4300000, guid: 35c0eeb44fa35524aa13006e408330c1, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0.06}
+    hold: {x: 0, y: 0, z: 0}
+  - id: lanca_granadas
+    mesh: {fileID: 4300000, guid: 9b67412d4f895144b9a19c4d7f66b556, type: 2}
+    folded: {fileID: 4300000, guid: feb2be43a7088464bafb39553d69442b, type: 2}
+    view: {fileID: 6643424953266495531, guid: 8d44b218c0d217c48afa3b2b104bd52b, type: 3}
+    world: {fileID: 6318401914113018380, guid: f865677dafba42e4fbb46ed310e3c754, type: 3}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: -0.012, y: -0.071, z: 0.012}
+  - id: lanca_granadas_curto
+    mesh: {fileID: 4300000, guid: 72fd6c2a0f960d0428033a2f65355832, type: 2}
+    folded: {fileID: 4300000, guid: e462a0e16b6ebe5429f040889de3f0a2, type: 2}
+    view: {fileID: 2178200651103742120, guid: 52d09446fb746754da2d5ed993116aa2, type: 3}
+    world: {fileID: 4994212893749062016, guid: fdccc0b69bb042b469eb29c5feb59572, type: 3}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: -0.012, y: -0.069, z: 0}
+  - id: empunhadura_vertical
+    mesh: {fileID: 4300000, guid: c9e8fce215ea8104a980cf4c319ffe6b, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: 0, y: -0.056, z: -0.002}
+  - id: bipe
+    mesh: {fileID: 4300000, guid: 16c088fbb49d029498ac6b3a5af5d319, type: 2}
+    folded: {fileID: 4300000, guid: e0a5bd4bd71ae8348906eff785df038d, type: 2}
+    view: {fileID: 6753750798237115568, guid: c20a5590c0d30e349a51b59dd1b964c7, type: 3}
+    world: {fileID: 2525230472805020741, guid: 07f48f7926c29b944a5a54679075f2f5, type: 3}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: 0, y: 0, z: 0}
+  - id: empunhadura_angular
+    mesh: {fileID: 4300000, guid: 3d7229f80cd143e4aad91ba47a066764, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 0}
+    world: {fileID: 0}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: -0.004, y: -0.05, z: 0.006}
+  - id: mira_laser
+    mesh: {fileID: 4300000, guid: b83c37ba03cae2e4ba5607bdf6d8dffc, type: 2}
+    folded: {fileID: 0}
+    view: {fileID: 6073053889121401430, guid: 126f72ddff6ae794aab212b02ea830b4, type: 3}
+    world: {fileID: 3853395317611843596, guid: b8068e0ea5b5f3f4b9e7397f8200cd57, type: 3}
+    sightHeight: 0
+    eyepiece: 0
+    tip: {x: 0, y: 0, z: 0}
+    hold: {x: 0, y: 0, z: 0}
+  bare:
+  - id: revolver
+    body: {fileID: 4300000, guid: 7aba828e1b2cc3448b92f488854a1f74, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: carabina_22
+    body: {fileID: 4300000, guid: 82a4885d80f157f4ea98ca0d1ea3357d, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: escopeta_simples
+    body: {fileID: 4300000, guid: 45d986b11db1bf045af18af0bb06dbd4, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 4300000, guid: ee91bb0cdb07058419b34f1a623374e0, type: 2}
+    - {fileID: 0}
+  - id: escopeta_dupla
+    body: {fileID: 4300000, guid: ebe690ed71a3b4246901886852c4e913, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 4300000, guid: 37dc8b926c6240f4faebbb82060f57d0, type: 2}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: rifle_caca
+    body: {fileID: 4300000, guid: 10232d05d17fbb84b92ccde12105accf, type: 2}
+    irons: {fileID: 4300000, guid: ba79de9cacd79ed408338c67dc1b68d8, type: 2}
+    ironHeight: 0.098000005
+    parts:
+    - {fileID: 0}
+  - id: rifle_alavanca
+    body: {fileID: 4300000, guid: 93ca0a8fd4c1da144b9973759bf123a0, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: carabina_sks
+    body: {fileID: 4300000, guid: ad1ac7a66c36c1c48b40cb04455e3894, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: besta
+    body: {fileID: 4300000, guid: 49a0371bb28bd554e91ee37aed7789fd, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: smg
+    body: {fileID: 4300000, guid: 1a65a597512749d4185904a319d63b4c, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: escopeta_pump
+    body: {fileID: 4300000, guid: b30c8c37759bd7f4aa4b3e10c6f35105, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: carabina_9mm
+    body: {fileID: 4300000, guid: 9e0a1c0986f45ab4482716fae5ee9f07, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: rifle_patrulha
+    body: {fileID: 4300000, guid: f14082e4cbc7d884b842dd5d8f4710d3, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: awp
+    body: {fileID: 4300000, guid: 64139005e66386346b1314e17d1ed5f3, type: 2}
+    irons: {fileID: 4300000, guid: dfe1fb51c08f3a14280cba232cf0a242, type: 2}
+    ironHeight: 0.12100001
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: fuzil_ak
+    body: {fileID: 4300000, guid: b2ae7e6ea5905534d9845e2f790117e9, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: fuzil_m4
+    body: {fileID: 4300000, guid: 1699214f5a7f53d40a92d93ac625dee9, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: fuzil_dmr
+    body: {fileID: 4300000, guid: 5090ea3a43f041044a06a1fcf6af5e6e, type: 2}
+    irons: {fileID: 4300000, guid: f4ec1d686c3083442a8953cf0647aff8, type: 2}
+    ironHeight: 0.11400001
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: metralhadora
+    body: {fileID: 4300000, guid: 2e7cf05e20668fb419f33d726d6b6af7, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 4300000, guid: 22d96835b2daea440b53a35b6e9c7663, type: 2}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: sniper_50
+    body: {fileID: 4300000, guid: b597d4f01660c1b4fbd28e0f658a6647, type: 2}
+    irons: {fileID: 4300000, guid: 34dc65bf9eb2cf943b526d63f68978ca, type: 2}
+    ironHeight: 0.127
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: smg_militar
+    body: {fileID: 4300000, guid: cc64b735e249fbb45ae564948875536e, type: 2}
+    irons: {fileID: 0}
+    ironHeight: 0
+    parts:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+  - id: railgun
+    body: {fileID: 4300000, guid: 51287bcdfff8fee48b47cc5a90f43eb4, type: 2}
+    irons: {fileID: 4300000, guid: 17c5e4ef1aca5d6418b143b870fd94f3, type: 2}
+    ironHeight: 0.136
+    parts: []
+  rail: {fileID: 4300000, guid: 13dfb1d46007b164f99ab3ed18805204, type: 2}
+  longRail: {fileID: 4300000, guid: c9cde55b9ca06ec4281cc6466794ad15, type: 2}
+  bridge: {fileID: 4300000, guid: efb4009a9daa2794c890934aecc03192, type: 2}
+  laserDot: {fileID: 2474049797958438378, guid: baf0e103fbdc4f44eadca76d4e55e658, type: 3}

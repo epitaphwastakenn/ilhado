@@ -103,6 +103,10 @@ namespace Ilhado
             return grid;
         }
 
+        public virtual string refusal => "Isso não cabe aqui.";
+
+        public virtual bool Accepts(ItemDefinition item) => true;
+
         public virtual bool CanAccess(PlayerAgent player) => player != null && player.isAlive;
 
         public bool Sees(PlayerAgent player) => ContainerSight.Sees(player, this);

@@ -168,20 +168,24 @@ namespace Ilhado.EditorTools
             public void RearSight(float rear, float rearBase)
             {
                 float h = line;
+                int from = kit.vertexCount;
                 Shell(blued, 3, (rear - 15, rearBase, h - 12, 14), (rear - 10, rearBase, h - 9, 18), (rear + 8, rearBase, h - 9, 18), (rear + 16, rearBase, h - 14, 13));
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Block(ink, side * 11, h - 6, rear, 10, 12, 15);
                     Band(S.EyeWhite, h - 4, rear - 8.3f, rear - 7, 2, side * 11, 8);
                 }
+                sightRanges.Add(new Vector2Int(from, kit.vertexCount));
             }
 
             public void FrontSight(float front, float frontBase)
             {
                 float h = line;
+                int from = kit.vertexCount;
                 Shell(blued, 2, (front - 14, frontBase, h - 15, 8), (front - 6, frontBase, h - 12, 10), (front + 6, frontBase, h - 12, 10), (front + 12, frontBase, h - 16, 7));
                 Block(ink, 0, h - 9, front, 6, 10, 10);
                 Block(S.ClothOrange, 0, h - 2, front, 6, 4, 10);
+                sightRanges.Add(new Vector2Int(from, kit.vertexCount));
             }
         }
     }

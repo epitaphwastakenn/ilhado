@@ -26,7 +26,7 @@ namespace Ilhado
                 GridItem item = grid.items[i];
                 ItemDefinition definition = item.stack.isEmpty ? null : source.Get(item.stack.item);
                 if (definition == null) continue;
-                save.items.Add(new InventorySaveItem { id = definition.id, amount = item.stack.amount, data = item.stack.data, kind = (int)LocationKind.Container, x = item.x, y = item.y, rotated = item.rotated });
+                save.items.Add(new InventorySaveItem { id = definition.id, amount = item.stack.amount, data = item.stack.data, extra = item.stack.extra, kind = (int)LocationKind.Container, x = item.x, y = item.y, rotated = item.rotated });
             }
             return save;
         }
@@ -41,7 +41,7 @@ namespace Ilhado
             {
                 InventorySaveItem entry = items[i];
                 if (entry == null) continue;
-                ItemStack stack = source.Create(entry.id, entry.amount, entry.data);
+                ItemStack stack = source.Create(entry.id, entry.amount, entry.data, (uint)entry.extra);
                 if (stack.isEmpty) continue;
                 if (!grid.Place(entry.x, entry.y, entry.rotated, stack)) pending.Add(stack);
             }
@@ -59,6 +59,7 @@ namespace Ilhado
         public string id;
         public int amount;
         public int data;
+        public long extra;
         public int kind;
         public int page;
         public int slot;

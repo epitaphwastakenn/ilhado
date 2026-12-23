@@ -14,7 +14,7 @@ namespace Ilhado
             "Segure {LeanLeft} ou {LeanRight} para espiar pelas quinas. Em terceira pessoa a câmera troca de ombro.",
             "Segure {Crouch} correndo, ao cair de um pulo ou numa descida para deslizar.",
             "Aperte {Prone} para deitar: rastejando, os inimigos só te ouvem a uns 5 metros e te enxergam de bem mais perto.",
-            "Uma queda muito alta quebra a perna por 30 segundos. O kit médico conserta na hora.",
+            "Uma queda muito alta quebra a perna por 30 segundos. O kit médico conserta na hora; o analgésico tira a dor por 15 segundos.",
             "Aperte {Perspective} para alternar entre primeira e terceira pessoa.",
             "Roupas aumentam o espaço do inventário. Você começa só com as mãos!",
             "Monstros derrubam moedas. Gaste-as no comerciante.",
@@ -25,12 +25,15 @@ namespace Ilhado
             "Carros gastam gasolina. Encha o tanque na bomba de um posto ou com um galão.",
             "No carro, {Jump} é o freio de mão, {Flashlight} liga os faróis e {Fire} buzina.",
             "O helicóptero fica parado no ar sozinho. {Jump} sobe e {Crouch} desce para pousar.",
+            "Bateu o helicóptero, ele explode. Se só a hélice encostar em algo, ela quebra e ele cai: pule ou conserte com um kit de reparo.",
+            "Segure {Interact} do lado de um veículo para trancar. Só você e seu grupo entram.",
             "Sem máscara de gás, a radiação da Zona Morta mata em segundos. O comerciante vende uma.",
             "Nevasca e tempestade de areia cansam quem fica ao relento. Casas, bases e cavernas protegem.",
             "Luneta vai de 2x a 8x na roda do mouse. Quem está na sua mira vê o reflexo da lente.",
+            "Escopeta, revólver e bazuca recarregam uma por vez. Mire ou atire para parar: o que já entrou fica na arma.",
             "A cada 5 dias um chefe gigante aparece. Quem abrir o baú dele ganha uma relíquia.",
             "Chefe vivo não espera na Arena: ele anda pelo mapa atrás dos sobreviventes e não recupera vida.",
-            "Os altares de feixe roxo invocam 3 inimigos gigantes, com o dobro de vida e de dano. Eles largam o que você não acha em caixa comum.",
+            "Os altares de feixe roxo invocam 3 gigantes que saltam e se enfurecem. Vá em grupo: fora do círculo você não fere eles, e eles se curam.",
             "Dentro da zona do comerciante ninguém pode atacar outros jogadores.",
             "Aperte {Group} para criar um grupo com seus amigos.",
             "Use /g no chat para falar só com o seu grupo.",
@@ -81,8 +84,8 @@ namespace Ilhado
             UiKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 44f));
             statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Status", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center));
             UiKit.Place(statusLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(1200f, 32f));
-            cancelLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Cancel", "Esc para cancelar", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
-            UiKit.Place(cancelLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(600f, 28f));
+            cancelLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Cancel", "O mundo é gerado no seu computador: a tela pode parar por até um minuto. Esc para cancelar.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
+            UiKit.Place(cancelLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(1200f, 28f));
             tipLabel = UiCoreStyle.Text(rect, "Tip", string.Empty, UiTheme.bodySize, UiTheme.textSoft, TextAlignmentOptions.Center);
             UiKit.Place(tipLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1300f, 70f));
             GameEvents.connectionStatus += OnConnectionStatus;
@@ -140,8 +143,9 @@ namespace Ilhado
             switch (state)
             {
                 case SessionState.Connecting:
-                    title = "Conectando...";
-                    status = lastStatus;
+                    bool built = Game.world != null && Game.world.isReady;
+                    title = built ? "Entrando no mundo..." : "Conectando...";
+                    status = built ? "Recebendo o que já aconteceu por aqui..." : lastStatus;
                     cancellable = true;
                     break;
                 case SessionState.Starting:

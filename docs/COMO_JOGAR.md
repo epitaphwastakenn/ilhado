@@ -1,6 +1,6 @@
 # Como jogar
 
-[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Bases](#bases) · [Veículos](#veículos) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Painel de admin](#painel-de-admin) · [Comandos](#comandos-de-quem-hospeda)
+[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Corpo a corpo](#corpo-a-corpo) · [Bases](#bases) · [Veículos](#veículos) · [Aviões](#aviões) · [Veículos militares](#veículos-militares) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Painel de admin](#painel-de-admin) · [Comandos](#comandos-de-quem-hospeda)
 
 ## Jogando com os amigos
 
@@ -22,7 +22,7 @@ O mundo fica salvo no computador de quem hospeda, a cada 5 minutos e ao sair. Pa
 ### Grupo
 
 - Para todo mundo jogar junto, ligue **Co-op** ao hospedar: quem entra já cai no mesmo grupo. O host também liga e desliga dentro do jogo, na tela do grupo ou com `/coop`.
-- Sem co-op, olhe para um amigo e aperte **P** para convidar, ou abra o grupo (**P**, a aba Grupo do inventário ou o botão na pausa). Quem recebe aceita com **Y** ou recusa com **N**.
+- Sem co-op, abra o grupo (**P**, a aba Grupo do inventário ou o botão na pausa) e convide pela lista. Quem não é do seu grupo não tem nome nem marca na tela. Quem recebe aceita com **Y** ou recusa com **N**.
 - Aliados não se ferem (nem com granada ou molotov), abrem as portas e caixas uns dos outros, constroem no mesmo território e aparecem no minimapa, na bússola e no mapa. O líder pode dar nome ao grupo e remover alguém.
 
 ## Controles
@@ -48,9 +48,11 @@ Todas as teclas podem ser trocadas em **Configurações → Teclado e mouse** ou
 | Construir | B | Direcional ↓ |
 | Girar peça (construindo) | Q / rodinha | RB |
 | Subir o nível do metal (martelo na mão) | Segure o botão direito na peça | LT |
+| Atirar ou carregar o lança-granadas acoplado | X ou botão do meio | |
 | Largar o item da mão / demolir peça ou recolher móvel (construindo) | G | |
 | Lanterna | L | |
-| Grupo / convidar quem está na mira | P | |
+| Abrir o paraquedas (caindo de muito alto) | Espaço | A |
+| Grupo | P | |
 | Aceitar / recusar convite de grupo | Y / N | Direcional → / LB |
 | Chat | Enter ou T (`/g mensagem` fala só com o grupo) | |
 | Menu | Esc | Start |
@@ -67,11 +69,22 @@ Todas as teclas podem ser trocadas em **Configurações → Teclado e mouse** ou
 | Freio de mão | Espaço | A |
 | Buzina | Botão esquerdo | RT |
 | Faróis | L | |
+| Trancar / destrancar | Segure F do lado de fora, ou R ao volante | Y / X |
 | Câmera de fora / de dentro | V | R3 |
 | **Helicóptero:** subir / descer | Segure Espaço / C | A / B |
 | **Helicóptero:** voar / virar | WASD / mouse | Analógicos |
 | **Helicóptero:** acelerar | Shift | L3 |
 | **Helicóptero:** olhar em volta | Segure o botão direito | LT |
+| **Helicóptero de Carga:** fisgar e soltar | Botão esquerdo | RT |
+| **Helicóptero de Carga:** tamanho do cabo | Rodinha | |
+| **Avião:** acelerar / frear e pousar | W / S | Analógico esquerdo |
+| **Avião:** direção | Mouse, A e D | Analógicos |
+| **Avião:** turbo / olhar em volta | Shift / botão direito | L3 / LT |
+| **Avião:** ejetar | F duas vezes | Y |
+| **Armado:** atirar / mirar | Botão esquerdo / direito | RT / LT |
+| **Armado:** carregar ou trocar de arma | R | X |
+| **Veículos militares:** trocar de lugar | Q | RB |
+| **Colheitadeira:** ligar e desligar as lâminas | Botão direito | LT |
 
 ### No inventário
 
@@ -98,17 +111,19 @@ Fica na aba **Fabricação** do inventário, ou aperte **F** numa estação. A e
 | Onde | O que faz |
 | --- | --- |
 | Em qualquer lugar | Bandagem, pano, corda, taco, fogueira, tochas e a própria Bancada de Trabalho |
-| **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo e as outras estações |
-| **Bancada de Armas** | Munição, granada e C4 |
-| **Bigorna** | Martelo, machado, picareta, facas, cofres e braseiro |
-| **Fogueira** | Carne, peixe e milho assados, espeto de cogumelo e ensopado |
+| **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo, móveis, arame farpado, armadilha de escopeta e as outras estações |
+| **Bancada de Armas** | Munição, granada, C4 e a montagem dos acessórios de arma |
+| **Bigorna** | Martelo, machado, picareta, facas, cofres, braseiro, gerador e sentinela |
+| **Fogueira ou Fogão** | Carne, peixe e milho assados, espeto de cogumelo e ensopado |
 
 Cada linha mostra os materiais, a estação e o resultado, e o que dá para fazer vem primeiro. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade, **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
 
 ## Sobrevivência
 
 - **Vida, comida, água e estamina.** Com comida e água altas, a vida volta aos poucos.
-- **Curativos:** a bandagem cura metade da vida. O kit médico cura tudo e conserta perna quebrada. Dá para usar os dois correndo.
+- **Curativos:** a bandagem cura metade da vida. O kit médico cura tudo e conserta perna quebrada. Dá para usar os dois correndo. O analgésico não cura: dá vida temporária, a parte azul da barra, que some em um minuto, e tira a dor da perna quebrada por 15 segundos.
+- **Quedas:** até 12 metros machucam pouco. Daí em diante quebram a perna e o dano cresce até matar, perto dos 30 metros. Cair no mar machuca menos.
+- **Paraquedas:** vista a **Mochila com Paraquedas** (saque militar, arena de chefe e Zona Morta). Caindo de muito alto aparece o aviso: aperte **Espaço**. O mouse vira, **W** mergulha, **S** freia e **F** solta. Ele freia sozinho perto do chão, se dobra e pode ser usado de novo.
 - **Coleta:** o número que sobe no golpe é o quanto você ganhou, e a soma aparece ao lado dos atalhos.
 - **Morte:** tudo vai para uma mochila no chão. Você renasce na sua cama ou numa praia qualquer.
 - **Inventário em grade:** você começa só com as mãos (5x3). Camisa, calça, colete e mochila trazem mais espaço, e algumas peças dão armadura.
@@ -121,22 +136,58 @@ São 28 armas: civis, de caça, policiais, militares, o Megabuster (canhão de b
 
 | Arma pesada | Como usa |
 | --- | --- |
-| **Railgun** | Segure para carregar e solte para atirar. Atravessa todo mundo que estiver em linha |
+| **Railgun** | Segure para carregar e solte para atirar. Atravessa pessoas, paredes, veículos e morros, perdendo 20% do dano a cada 3 metros de coisa sólida. Não fere construções |
 | **Lança-chamas** | Curto alcance, e bota fogo na mata também |
 | **Minigun** | Gira um instante antes de atirar. Mirar deixa os canos girando |
 | **Bazuca Quádrupla** | Quatro foguetes, um por clique |
 | **Cajado do Julgamento** | Raio contínuo com 2000 cargas, 10 por segundo. Não recarrega e ignora as melhorias. Só sai do baú de chefe, com 10% de chance |
 
-As quatro primeiras aparecem na Zona Morta, no comerciante e, bem raramente, em saque militar.
+As quatro primeiras aparecem na Zona Morta e, bem raramente, em saque militar. O comerciante vende a munição e compra a arma de quem achou, mas não vende nenhuma lendária.
 
+- **Recarga bala a bala:** escopetas, rifles de alavanca e de caça, revólver e Bazuca Quádrupla carregam uma por vez. Mirar ou atirar para na hora, e o que já entrou fica na arma.
+- **Besta:** acerta na hora, sem rastro e quase sem barulho. Tira 30 no corpo e 75 na cabeça.
+- **Submetralhadoras** vão no espaço da arma secundária.
 - **Lunetas:** quem está sendo mirado vê um brilho na sua lente. Neblina e mato na frente disfarçam.
 - **Melhorias:** até 3 equipadas. São 26, entre elas balas que fazem curva, que voltam, que plantam arbusto, que dão choque ou que incendeiam. Caem quando você morre.
 - **Nível das melhorias:** duas iguais viram uma mais forte, até o nível 5. Duas de +15% de dano viram uma de +20%.
+- **Projéteis extras** somam dano em gente e criaturas, mas em construções o tiro vale sempre o mesmo.
 - **Ataque do céu**, no comerciante: o **Rádio de Ataque Aéreo** (3500 moedas) chama três aviões, e o **Canhão Orbital** (9000) chama um laser do espaço. Mire no chão, clique e saia de perto.
+
+### Acessórios
+
+Aperte **F** numa **Bancada de Armas** levando uma arma e uma peça. Clique na peça ou arraste até a arma, e o **X** tira. A tela mostra o que muda antes de você escolher. Só dá para trocar na bancada.
+
+| Encaixe | Peças |
+| --- | --- |
+| Mira | Holográfica (mira mais rápido), 2x e luneta de 2x a 8x. A luneta de fábrica também sai e serve em outra arma |
+| Ponta do cano | Supressor (quase não se ouve e não tem clarão, com menos alcance), freio de boca (sobe menos), compensador (puxa menos para os lados), quebra-chamas (sem clarão) |
+| Embaixo do cano | Empunhadura vertical (sobe menos), angular (mira mais rápido), bipé (firme deitado ou apoiado num parapeito), lança-granadas |
+| Lateral | Mira laser (tiro sem mirar mais certeiro, mas todos veem o ponto) |
+
+O **lança-granadas** vai em qualquer arma de fogo e usa as granadas da mochila, que explodem no que tocarem: **X** ou o botão do meio atira. Procure peças em áreas militares e na Zona Morta. A polícia também tem miras holográficas.
+
+## Corpo a corpo
+
+| Arma | Raridade | O jeito dela |
+| --- | --- | --- |
+| Espada Curta | Incomum | Quatro golpes rápidos, a mais fácil para aparar |
+| Espada Longa | Incomum | Três cortes largos e um corte cheio carregado |
+| Montante | Rara | Varre tudo em volta. Carregado, vira redemoinho |
+| Alabarda | Rara | Quase 4 metros de alcance |
+| Martelo de Guerra | Rara | Atordoa, joga longe e racha o chão |
+| Lâmina de Luz azul, verde ou vermelha | Épica | Na guarda, devolve as balas para onde você mira |
+| Presa Venenosa | Épica | O veneno acumula até estourar e contamina quem está perto |
+| Espada do Herói | Lendária | Com a vida cheia, cada golpe solta uma meia-lua de luz |
+
+- **Combo:** clique em sequência. **Golpe carregado:** segure e solte. Correndo ou no ar, o clique vira outro golpe.
+- **Guarda:** segure o botão direito. Só protege de frente e gasta fôlego.
+- **Aparar:** levante a guarda na hora da pancada. Você não leva nada, o inimigo fica tonto e o seu próximo golpe bate mais forte.
+- Melhorias e relíquias de veneno, gelo, fogo, choque, vida e dano valem nos golpes.
+- As medievais ficam em igrejas, ruínas, marcos e mercados. As lâminas de luz e a Presa, na Zona Morta. A Espada do Herói é muito rara: arenas de chefe e o núcleo da Zona Morta dão mais chance.
 
 ## Bases
 
-Fundações, paredes, portas, janelas, pisos e escadas de madeira, pedra e metal. Paredes encaixam em cima de paredes, e destruir a fundação não derruba o resto. Dá para construir dentro de cavernas, trancar a entrada delas e deixar árvores dentro da base.
+Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e peças diagonais de madeira, pedra e metal. Duas fundações diagonais fecham um quadrado, a parede diagonal fecha o lado inclinado, e a meia parede empilha ou vira parapeito. Paredes encaixam em cima de paredes, e destruir a fundação não derruba o resto. Dá para construir dentro de cavernas, trancar a entrada delas e deixar árvores dentro da base.
 
 | Material | Vida | C4 para derrubar |
 | --- | ---: | ---: |
@@ -155,6 +206,23 @@ Fundações, paredes, portas, janelas, pisos e escadas de madeira, pedra e metal
 - **Invadindo:** com PvP ligado, um batente vazio na base dos outros aceita a sua porta. Cama com dono não pode ser tomada.
 - **Onde guardar:** armário tem mais espaço e menos vida, cofre tem menos espaço e muita vida.
 
+### Defesas
+
+| Peça | Materiais | O que faz |
+| --- | --- | --- |
+| Arame Farpado (faz 2) | 8 metal, 6 madeira | Prende e corta quem passa, inclusive você. Vai no chão ou em cima de muros |
+| Armadilha de Escopeta | 20 madeira, 22 metal, 2 corda | Três feixes vermelhos mostram onde ela atira. Abra e ponha cartuchos. Ignora você e seu grupo |
+| Gerador | 55 metal, 3 corda, 1 galão de gasolina | Liga as sentinelas a até 20 m. Um galão dura 20 minutos |
+| Sentinela | 90 metal, 4 corda, 10 pólvora | Abra e ponha qualquer arma de fogo e a munição dela |
+
+- A sentinela atira em criaturas, chefes e, com PvP ligado, em quem não é do seu grupo. Ela apita antes do primeiro tiro. **Segure F** para ligar e desligar.
+- **Luz da sentinela:** verde está pronta, amarela falta arma ou munição, vermelha piscando falta energia, vermelha rápida achou um alvo.
+- Com o gerador ou a sentinela na mão, um círculo no chão mostra até onde a energia chega.
+
+### Móveis
+
+São 29 peças feitas na Bancada de Trabalho, na aba **Decoração**, que também aparece no menu de construção. **F** senta em cadeiras, sofás e bancos, abre armários e a geladeira e fecha a cortina. O fogão cozinha como a fogueira. Com o **martelo** na mão, um toque no botão direito troca a cor do móvel ou a pintura do quadro.
+
 ### Luzes
 
 Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
@@ -167,6 +235,9 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 | Lampião de Teto | 6 metal, 1 pano | Teto |
 | Poste de Madeira | 18 madeira, 4 metal, 1 pano | Chão |
 | Braseiro | 14 metal, 6 madeira | Chão |
+| Abajur | 4 madeira, 3 metal, 2 pano | Chão e móveis |
+| Luminária de Pé | 8 madeira, 3 metal, 3 pano | Chão |
+| Lustre | 12 madeira, 8 metal, 1 corda | Teto |
 
 ## Veículos
 
@@ -177,29 +248,64 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 | Jipe | 4 | 6x4 | Os mesmos lugares, mais comum no Deserto |
 | Caminhão Militar | 2 + 4 na caçamba | 10x8 | Bases militares |
 | Helicóptero | 4 | 6x6 | Heliponto de uma base militar, um por mapa |
+| Trator | 1 | 6x4 | Galpão das fazendas. Lento, forte e sobe quase tudo |
+| Colheitadeira | 2 | 8x6 | Ao lado da lavoura, nas fazendas |
+| Helicóptero de Carga | 3 | 9x6 | Base aérea ou perto de uma base militar |
 
+- **Tranca:** segure **F** do lado de fora, ou aperte **R** ao volante (nos caças, no bombardeiro e no Helicóptero Militar, só por fora). Só você e seu grupo entram e abrem o porta-malas.
+- **Batidas:** bater forte amassa o carro e machuca quem está dentro. Atropelar joga a pessoa ou a criatura longe, mas não mata.
+- **Colheitadeira:** as lâminas ligam quando alguém senta ao volante e matam qualquer criatura ou, com PvP ligado, qualquer jogador que encostar, até do seu grupo. O botão direito desliga.
 - **Gasolina:** um tanque dura uns 12 minutos de estrada, ou 8 de voo. Pare perto da bomba de um posto e aperte **F** nela, ou segure um **Galão de Gasolina** (20 L) e aperte **F** no veículo.
 - **Conserto:** segure um **Kit de Reparo** e aperte **F** no veículo. Cada um devolve 30%.
 - **Muito batido**, ele solta fumaça e depois pega fogo. Saia: em uns 14 segundos explode, e a carga cai no chão.
 - **Quem vai de carona** pode atirar, jogar granada, comer e se curar.
-- **Helicóptero:** sem tocar em nada, ele fica parado no ar. O anel no chão avisa se dá para pousar: verde pode, amarelo é ladeira, vermelho não tem espaço ou é água. Sem piloto ele procura uma clareira e pousa, e sem gasolina plana até o chão. Para pular em voo, aperte **F** duas vezes.
-- **Viaturas** ficam na garagem da delegacia grande, em mundos novos.
+- **Helicóptero:** sem tocar em nada, ele fica parado no ar. O anel no chão avisa se dá para pousar: verde pode, amarelo é ladeira, vermelho não tem espaço ou é água. Sem piloto ele procura uma clareira e pousa, e sem gasolina plana até o chão. Para pular em voo, aperte **F** duas vezes. Bater o casco com força explode e mata todos. Se só o rotor encostar em algo, ele quebra e a máquina cai girando: o Kit de Reparo conserta no chão.
+- **Gancho:** pare o Helicóptero de Carga em cima de um veículo e clique para fisgar. Serve em qualquer um, trancado ou com gente dentro. Clique de novo para soltar, de preferência perto do chão: de muito alto a carga explode.
+- **Viaturas** ficam na garagem da delegacia grande, em mundos novos. Levar uma é roubo.
+
+## Aviões
+
+Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na base aérea dos mundos novos. Em mundos antigos, às vezes há um caça perto de uma base.
+
+- **Decolar:** segure **W**. Ele acelera e sobe sozinho.
+- **Voar:** olhe para onde quer ir. Ele desvia do chão e, se avisar **SUBA!**, olhe para cima. Na beira do mapa ele volta sozinho.
+- **Pousar:** aponte para a pista e segure **S**. A tela mostra onde ela está e quantos metros faltam. Ele alinha, baixa o trem e freia. Um campo plano também serve.
+- **Atirar:** botão esquerdo, e **R** troca entre canhão, mísseis e bombas. O círculo vermelho no chão mostra onde a bomba cai.
+- **Ejetar:** aperte **F** duas vezes. Leve a Mochila com Paraquedas.
+
+## Veículos militares
+
+| Veículo | Lugares | Arma e munição | Onde procurar |
+| --- | --- | --- | --- |
+| Tanque | 2 | Canhão: Obus de Tanque | Bases militares, raro |
+| Blindado | 8 | Canhão automático: Munição 30 mm | Bases militares, raro |
+| Caminhão de Mísseis | 2 | Míssil Tático | Bases militares, muito raro |
+| Helicóptero Militar | 2 | Munição 30 mm e Míssil Guiado | Base aérea ou heliponto livre |
+| Caças F-16 e F-18 | 1 e 2 | Munição 20 mm, Míssil Guiado e Bomba Aérea | Base aérea |
+| Bombardeiro B-2 | 2 | Bomba Aérea | Base aérea |
+
+- **Munição:** quase todos nascem vazios. Ela só aparece em lugares militares e na Zona Morta. Com ela na mochila, chegue perto do veículo e aperte **F**.
+- **Sozinho no tanque ou no blindado:** pare, aperte **Q** para ir à arma e **Q** para voltar a dirigir. O botão direito é a luneta.
+- **Caminhão de Mísseis:** pare, vá para o lugar do operador, abra o mapa com o botão direito e clique num alvo a mais de 80 m. Espere o braço subir e atire. Quem está perto do alvo é avisado.
+- **Blindagem:** bala comum quase não faz nada. Use explosivos, C4 ou munição pesada.
 
 ## Zona Morta
+
+Nos mundos novos ela é uma excursão: oito lugares em volta do núcleo, como hospital, escola, abrigo e mina, e o perigo cresce para o centro. Nos mundos antigos ela continua no mesmo lugar, consertada.
 
 Cada mapa tem uma: um **avião caído** na Ilha, uma **usina destruída** na Tundra e um **laboratório** aberto por uma cratera no Deserto. De longe dá para ver a coluna de luz do núcleo, principalmente à noite.
 
 - **Máscara de gás:** sem ela, a radiação começa a ferir em uns 6 segundos e mata em uns 20. O comerciante vende por 450 moedas. Vista antes de entrar.
 - **Zumbis:** alguns se fingem de mortos, outros sofrem mutação no meio da briga. O Inchado cospe ácido e explode, e o Estripador dá bote.
 - **Colosso Mutante:** guarda o núcleo. Faça ele bater numa parede para expor o coração.
-- **Saque:** o cofre do núcleo é o melhor lugar do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca.
+- **Saque:** o cofre do núcleo é o melhor lugar do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca. As lâminas de luz também saem daqui.
 - Não dá para construir lá dentro.
 
 ## Chefes e altares
 
 A cada 5 dias, um chefe sorteado aparece na Arena às 18:00. Às 17:00 ele manda um recado. Ele não recupera vida e não espera por ninguém: sem alvo, sai andando pelo mapa atrás de jogadores e bases. O mapa e a bússola mostram onde ele está.
 
-Os chefes ficam mais fortes a cada ciclo e com mais jogadores. Todo ataque é avisado com uma marca no chão, e ondas de choque dá para pular. Quem abrir o baú leva uma **relíquia**:
+O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante eles ficam mais fortes a cada ciclo, e também com mais jogadores. Todo ataque é avisado com uma marca no chão, e ondas de choque dá para pular. Quem abrir o baú leva uma **relíquia**:
 
 | Mapa | Chefe | Relíquia |
 | --- | --- | --- |
@@ -216,13 +322,16 @@ Os chefes ficam mais fortes a cada ciclo e com mais jogadores. Todo ataque é av
 
 ### Altares de desafio
 
-São 5 por mapa, com um feixe roxo no céu e o vulto de quem vai aparecer. Segure **F** para chamar três gigantes daquele inimigo, com o dobro de vida, de dano e de tamanho. Eles largam armas raras, como a sniper .50 e a metralhadora, com mais chance do que em caixa comum.
+São 5 por mapa, com um feixe roxo no céu e o vulto de quem vai aparecer. Segure **F** para chamar três gigantes daquele inimigo. O aviso na tela diz o tamanho do perigo para o seu grupo. Sozinho é quase suicídio: eles saltam em cima de quem corre, os cristais acesos disparam raios em quem fica longe, e cada gigante que cai deixa os outros furiosos e chama lacaios. A luta é dentro do círculo: de fora você não fere ninguém e, sem gente dentro, eles se curam. Eles largam armas raras, como a sniper .50 e a metralhadora, com mais chance do que em caixa comum.
 
 Depois de vencido, o altar apaga por 2 dias. Se todo mundo fugir, os gigantes somem. E 1% das vezes quem responde são três chefes.
 
 ## Cidades, inimigos e fogo
 
 - **Policiais** patrulham as cidades e protegem todo mundo: só atacam quem ataca um deles ou outra pessoa na frente deles. As armas da polícia ficam na delegacia.
+  - **Roubar a delegacia** em pé ou correndo chama os guardas. Agachado ou deitado, só se um deles olhar para você de perto.
+  - **Arma na mão** na rua deixa o policial desconfiado: aparece um "?" e ele vai atrás de você. Guarde a arma e ele sossega.
+  - **Mirar** num policial que está vendo começa a briga.
 - **Estradas** ligam cidades, vilas e quartéis nos mundos criados na 0.6.0. Nos mundos antigos o terreno continua igual, para não mexer nas bases.
 - **Inimigos** vivem em acampamentos e voltam com o tempo. De noite saem caçando em grupo, e a cada noite tipos novos entram na ronda. Fique de olho no escudo do caranguejo (flanqueie), na poça do sapo, no boneco de neve que só anda quando ninguém olha e no feneco que rouba moedas.
 - **Fogo** se espalha pela mata, queima o chão e as construções de madeira, e se apaga sozinho. Água ou rolar deitado apaga quem estiver pegando fogo.
@@ -241,8 +350,11 @@ De tempos em tempos o tempo vira. Um aviso aparece uns 15 segundos antes, e o no
 | Deserto | Tempestade de areia | Uma parede de areia atravessa o mapa. Ao relento você anda devagar e gasta mais água |
 | Deserto | Onda de calor | Debaixo do sol a água acaba muito mais rápido. Sombra ou um mergulho aliviam |
 | Ilha e Tundra | Neblina | Ninguém enxerga longe, nem os inimigos |
+| Todos | Tornado | Uma sirene avisa e o funil aparece logo depois. Ele puxa e joga longe pessoas, criaturas, veículos leves e itens, arranca árvores e estraga madeira |
 
-Nada disso entra em casas, bases ou cavernas. Raios não caem perto de construções. Dirigindo, chuva, neve e areia deixam o chão mais escorregadio.
+**No tornado**, o painel embaixo do minimapa mostra a distância e para onde ele vai. Entre numa caverna, casa ou base de pedra ou metal. Sem abrigo, deite longe do caminho dele. Madeira protege só em parte.
+
+O resto não entra em casas, bases ou cavernas. Raios não caem perto de construções. Dirigindo, chuva, neve e areia deixam o chão mais escorregadio.
 
 ## Configurações
 
@@ -257,9 +369,9 @@ Nada disso entra em casas, bases ou cavernas. Raios não caem perto de construç
 
 **Tudo que um admin faz aparece no chat para todos**, com o nome de quem fez.
 
-- **Itens:** qualquer item do jogo, para você, para um jogador ou para todos. Armas vêm com munição.
+- **Itens:** qualquer item do jogo, inclusive acessórios e móveis, para você, para um jogador ou para todos. Armas vêm com munição.
 - **Criaturas e chefes:** aparecem na sua frente, até 10 de uma vez, em tamanho normal ou gigante. Dá para ter vários chefes juntos. Chefe do painel some depois de 2 minutos sem alvo.
-- **Veículos:** nascem de tanque cheio e ficam salvos no mundo. Também conserta e abastece o mais perto.
+- **Veículos:** nascem de tanque cheio, com munição, e ficam salvos no mundo. Também conserta, abastece e destranca o mais perto.
 - **Lugares:** leva você direto para qualquer lugar do mapa.
 - **Jogadores:** ir até, trazer, curar, matar, modo deus e voar (Pular sobe, Agachar desce, Correr acelera, atravessa paredes).
 - **Servidor:** munição infinita para todos, PvP, grupo único, hora, clima, limpar criaturas e chefes, salvar.
@@ -268,4 +380,4 @@ Atalhos de admin, que também aparecem no chat: F3 modo deus · F4 arma aleatór
 
 ## Comandos de quem hospeda
 
-No chat: `/admin nome`, `/pvp`, `/coop`, `/salvar`, `/expulsar nome`, `/perfis` e `/devolver nome salvo jogador`. Admins também usam `/dia`, `/noite` e `/clima tipo` (chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo). Qualquer um pode usar `/ajuda` e `/online`.
+No chat: `/admin nome`, `/pvp`, `/coop`, `/salvar`, `/expulsar nome`, `/perfis` e `/devolver nome salvo jogador`. Admins também usam `/dia`, `/noite` e `/clima tipo` (chuva, tempestade, neve, nevasca, areia, calor, neblina, tornado ou limpo). Qualquer um pode usar `/ajuda` e `/online`.

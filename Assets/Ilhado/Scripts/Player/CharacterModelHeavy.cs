@@ -9,19 +9,19 @@ namespace Ilhado
         public float heavyPower { get; set; }
         public int rocketsLeft { get; set; } = int.MaxValue;
 
-        bool carriesHeavy => heldItem != null && heldItem.weapon != null && heldItem.weapon.isHeavy;
-        bool holdsStaff => carriesHeavy && heldItem.weapon.action == WeaponAction.Beam;
-        bool showsRockets => carriesHeavy && heldItem.weapon.action == WeaponAction.Rocket;
+        bool carriesHeavy => heldGun != null && heldGun.isHeavy;
+        bool holdsStaff => carriesHeavy && heldGun.action == WeaponAction.Beam;
+        bool showsRockets => carriesHeavy && heldGun.action == WeaponAction.Rocket;
 
         void FitHeavyMesh(ItemDefinition item)
         {
-            if (item != null && item.weapon != null && item.weapon.worldMesh != null && heldFilter != null) heldFilter.sharedMesh = item.weapon.worldMesh;
+            if (heldGun != null && heldGun.worldMesh != null && heldFilter != null) heldFilter.sharedMesh = heldGun.worldMesh;
         }
 
         void PoseHeavyGun()
         {
             if (!carriesHeavy) return;
-            WeaponDefinition weapon = heldItem.weapon;
+            WeaponDefinition weapon = heldGun;
             float calm = 1f - sprintBlend * (1f - aimBlend);
             float power = Smooth(heavyPower);
             switch (weapon.action)
@@ -51,7 +51,7 @@ namespace Ilhado
 
         Vector3 SupportRest()
         {
-            WeaponDefinition weapon = heldItem != null ? heldItem.weapon : null;
+            WeaponDefinition weapon = heldGun;
             if (weapon == null || weapon.supportPoint == Vector3.zero) return SupportSpot();
             return weapon.carryPoint != Vector3.zero ? weapon.carryPoint : weapon.supportPoint;
         }

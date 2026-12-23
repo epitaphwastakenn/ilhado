@@ -25,6 +25,7 @@ namespace Ilhado
         TextMeshProUGUI buildLabel;
         UiHints buildKeys;
         string shownHint;
+        float shownKeys;
         int shownVersion = -1;
         bool buildShown;
         HudSlot buildSlot;
@@ -68,7 +69,8 @@ namespace Ilhado
         void UpdatePrompt(PlayerAgent player)
         {
             PlayerInteractor interactor = player != null ? player.interactor : null;
-            string text = interactor != null ? interactor.currentPrompt : null;
+            string text = HudParachute.Prompt(player);
+            if (string.IsNullOrEmpty(text)) text = interactor != null ? interactor.currentPrompt : null;
             if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt;
             bool show = !string.IsNullOrEmpty(text);
             if (show && (text != shownPrompt || promptVersion != GameInput.bindingsVersion))
@@ -122,8 +124,9 @@ namespace Ilhado
             if (!show) return;
             string hint = tool.hint;
             buildKeys.Set(tool.hintKeys);
-            if (hint == shownHint && shownVersion == GameInput.bindingsVersion) return;
+            if (hint == shownHint && buildKeys.width == shownKeys && shownVersion == GameInput.bindingsVersion) return;
             shownHint = hint;
+            shownKeys = buildKeys.width;
             shownVersion = GameInput.bindingsVersion;
             buildLabel.text = string.IsNullOrEmpty(hint) ? "Escolha uma peça" : hint;
             float width = Mathf.Max(UiCoreStyle.Measure(buildLabel, buildLabel.text).x, buildKeys.width) + 40f;

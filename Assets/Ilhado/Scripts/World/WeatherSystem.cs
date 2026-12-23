@@ -44,6 +44,7 @@ namespace Ilhado
         bool subscribed;
         bool hearthsKnown;
         WeatherView view;
+        GameObject whirl;
 
         public static WeatherSystem instance { get; private set; }
         public static event Action<WeatherKind> begun;
@@ -85,6 +86,7 @@ namespace Ilhado
             {
                 instance = null;
                 Weather.Clear();
+                Tornado.Clear();
                 WeatherLook.Clear();
             }
             shelters.Clear();
@@ -93,6 +95,8 @@ namespace Ilhado
             bolts.Clear();
             if (view != null) Destroy(view.gameObject);
             view = null;
+            if (whirl != null) Destroy(whirl);
+            whirl = null;
         }
 
         void OnWorldReady()
@@ -103,6 +107,7 @@ namespace Ilhado
             if (library == null || library.view == null) return;
             view = Instantiate(library.view).GetComponent<WeatherView>();
             view.Begin(this);
+            if (library.tornado != null && whirl == null) whirl = Instantiate(library.tornado);
         }
 
         void Update()
@@ -112,6 +117,7 @@ namespace Ilhado
             double time = clock;
             if (IsServer) Direct(time);
             Apply(dt);
+            TickTornado(dt);
             if (IsServer)
             {
                 TrackShelter(dt);
@@ -147,6 +153,7 @@ namespace Ilhado
             bool sunny = !world.isNight && world.timeUntilPhaseChange > 110f;
             WeatherKind kind = WeatherPlan.Pick(Game.terrain.biome, last, mild, sunny, Random.value);
             float duration = Random.Range(durationMin, durationMax);
+            if (kind == WeatherKind.Tornado) duration = Random.Range(170f, 215f);
             if (kind == WeatherKind.Heat) duration = Mathf.Min(duration, Mathf.Max(100f, world.timeUntilPhaseChange - 30f));
             ServerBegin(kind, WeatherPlan.Of(kind).severe ? Random.Range(0.8f, 1f) : Random.Range(0.7f, 1f), duration, Random.Range(0f, 360f));
         }
@@ -181,7 +188,15 @@ namespace Ilhado
             }
             if (BossAlive()) power = Mathf.Min(power, bossStrength);
             last = kind;
-            now.Value = new WeatherNow { kind = kind, start = clock, duration = duration, strength = Mathf.Clamp01(power), heading = heading };
+            double start = clock;
+            if (kind == WeatherKind.Tornado)
+            {
+                TornadoNow plan = PlanTornado(duration, out duration);
+                plan.start = start;
+                heading = Mathf.Atan2(plan[9].x - plan[1].x, plan[9].y - plan[1].y) * Mathf.Rad2Deg;
+                route.Value = plan;
+            }
+            now.Value = new WeatherNow { kind = kind, start = start, duration = duration, strength = Mathf.Clamp01(power), heading = heading };
             nextAt = clock + duration + WeatherPlan.tail + Random.Range(gapMin, gapMax);
             nextBolt = 0.0;
         }
@@ -264,6 +279,7 @@ namespace Ilhado
             if (player.seat != null && player.seat.isLinked) return false;
             Vector3 feet = player.transform.position;
             Vector3 head = feet + Vector3.up * 1.6f;
+            if (kind == WeatherKind.Tornado) return Tornado.Exposure(feet) > 0.5f;
             if (Covered(feet + Vector3.up * 0.7f)) return false;
             if (kind == WeatherKind.Heat) return !InWater(feet) && InSun(head);
             return kind != WeatherKind.Blizzard || !NearFire(feet);
@@ -375,7 +391,8 @@ namespace Ilhado
             begun?.Invoke(now.Value.kind);
             if (age > 8f || Game.localPlayer == null) return;
             WeatherTraits traits = WeatherPlan.Of(now.Value.kind);
-            GameEvents.Notify(traits.warning, traits.severe ? UiTheme.accent : UiTheme.info);
+            GameEvents.Notify(traits.warning, now.Value.kind == WeatherKind.Tornado ? UiTheme.bad : traits.severe ? UiTheme.accent : UiTheme.info);
+            if (now.Value.kind == WeatherKind.Tornado) SoundAlarm();
         }
 
         void OnCapturing(WorldSave save)
@@ -391,6 +408,7 @@ namespace Ilhado
                 state.duration = current.duration;
                 state.strength = current.strength;
                 state.heading = current.heading;
+                if (current.kind == WeatherKind.Tornado) SaveRoute(state);
             }
             save.weatherState = JsonUtility.ToJson(state);
         }
@@ -419,10 +437,17 @@ namespace Ilhado
             nextAt = time + (state.next >= 0f ? Mathf.Clamp(state.next, 20f, gapMax + durationMax + WeatherPlan.tail) : Random.Range(gapMin, gapMax));
             WeatherKind kind = Known(state.kind);
             if (kind == WeatherKind.Clear || WeatherPlan.Over(state.elapsed, state.duration)) return;
-            now.Value = new WeatherNow { kind = kind, start = time - Mathf.Max(0f, state.elapsed), duration = Mathf.Clamp(state.duration, 0f, 600f), strength = Mathf.Clamp01(state.strength), heading = float.IsFinite(state.heading) ? state.heading : 0f };
+            double start = time - Mathf.Max(0f, state.elapsed);
+            if (kind == WeatherKind.Tornado)
+            {
+                if (!TryLoadRoute(state, out TornadoNow plan)) return;
+                plan.start = start;
+                route.Value = plan;
+            }
+            now.Value = new WeatherNow { kind = kind, start = start, duration = Mathf.Clamp(state.duration, 0f, 600f), strength = Mathf.Clamp01(state.strength), heading = float.IsFinite(state.heading) ? state.heading : 0f };
             shownStrength = now.Value.strength;
         }
 
-        static WeatherKind Known(int value) => value > 0 && value <= (int)WeatherKind.Fog ? (WeatherKind)value : WeatherKind.Clear;
+        static WeatherKind Known(int value) => value > 0 && value <= (int)WeatherKind.Tornado ? (WeatherKind)value : WeatherKind.Clear;
     }
 }

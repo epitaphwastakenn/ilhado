@@ -27,7 +27,8 @@ namespace Ilhado
         Weather,
         ClearEnemies,
         ClearBosses,
-        Save
+        Save,
+        Unlock
     }
 
     [Flags]

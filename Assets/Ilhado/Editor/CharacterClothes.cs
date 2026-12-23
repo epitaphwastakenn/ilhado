@@ -8,7 +8,7 @@ namespace Ilhado.EditorTools
         public const int shirtStyles = 3;
         public const int pantsStyles = 3;
         public const int vestStyles = 2;
-        public const int backpackStyles = 3;
+        public const int backpackStyles = 4;
         public const int strapVariants = backpackStyles * 2;
 
         static readonly float[] strapHeights = { 1.225f, 1.3f, 1.336f, 1.346f, 1.347f, 1.34f, 1.302f, 1.235f, 1.165f, 1.1f, 1.045f, 1.012f, 0.999f, 0.996f, 0.998f };
@@ -318,6 +318,20 @@ namespace Ilhado.EditorTools
                         Shapes.Tube(sculpt, new[] { new Vector3(side * 0.188f, 0.925f, backZ - 0.052f), new Vector3(side * 0.188f, 1.49f, backZ - 0.052f) }, new[] { 0.0105f, 0.0105f }, 8, torso, CharacterLook.metalDark, true, true, Vector3.forward);
                     }
                     for (int i = 0; i < 2; i++) Shapes.Tube(sculpt, new[] { new Vector3(-0.188f, 0.94f + i * 0.535f, backZ - 0.052f), new Vector3(0.188f, 0.94f + i * 0.535f, backZ - 0.052f) }, new[] { 0.0085f, 0.0085f }, 8, torso, CharacterLook.metalDark, false, false, Vector3.forward);
+                    break;
+                case 3:
+                    Bag(sculpt, new Vector3(0f, 1.08f, backZ - 0.105f), new Vector3(0.19f, 0.17f, 0.1f), CharacterLook.backpack, torso);
+                    Bag(sculpt, new Vector3(0f, 1.02f, backZ - 0.2f), new Vector3(0.12f, 0.08f, 0.035f), CharacterLook.backpackTrim, torso);
+                    Bag(sculpt, new Vector3(0f, 1.34f, backZ - 0.115f), new Vector3(0.2f, 0.115f, 0.105f), CharacterLook.canvas, torso);
+                    Bag(sculpt, new Vector3(0f, 1.34f, backZ - 0.205f), new Vector3(0.15f, 0.07f, 0.026f), CharacterLook.backpackTrim, torso);
+                    Bag(sculpt, new Vector3(0f, 1.34f, backZ - 0.232f), new Vector3(0.034f, 0.018f, 0.009f), CharacterLook.metalLight, torso);
+                    Bag(sculpt, new Vector3(0.208f, 1.34f, backZ - 0.13f), new Vector3(0.022f, 0.045f, 0.018f), CharacterLook.red, torso);
+                    for (int s = 0; s < 2; s++)
+                    {
+                        float side = s == 0 ? -1f : 1f;
+                        Bag(sculpt, new Vector3(side * 0.205f, 1.05f, backZ - 0.1f), new Vector3(0.04f, 0.09f, 0.075f), CharacterLook.backpackTrim, torso);
+                        Shapes.Band(sculpt, new RingSpec(new Vector3(side * 0.12f, 1.34f, backZ - 0.115f), Vector3.right, 0.108f, 0.114f, 3.6f), Vector3.up, 0.004f, 0.007f, 0.013f, 16, torso, CharacterLook.strap);
+                    }
                     break;
                 default:
                     Bag(sculpt, new Vector3(0f, 1.14f, backZ - 0.085f), new Vector3(0.15f, 0.17f, 0.08f), CharacterLook.backpack, torso);

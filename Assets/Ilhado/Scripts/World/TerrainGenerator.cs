@@ -125,6 +125,7 @@ namespace Ilhado
             GradeRoads(pois);
             PlanCaves(worldSeed, pois);
             PlaceGuest(worldSeed, pois);
+            PlaceAnnexes(worldSeed, pois);
             BuildTerrain(worldSeed);
             ResetObstacles();
             BuildCaves();

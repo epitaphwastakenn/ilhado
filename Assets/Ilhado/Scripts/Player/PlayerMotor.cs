@@ -140,6 +140,8 @@ namespace Ilhado
         {
             float dt = Time.deltaTime;
             if (dt <= 0f || !IsSpawned) return;
+            TickToss(dt);
+            GuardCanopy();
             if (!IsOwner)
             {
                 TrackRemote(dt);
@@ -167,9 +169,11 @@ namespace Ilhado
                 return;
             }
             ParkBody(false);
-            UpdateStance(dt, control);
-            Simulate(dt, control);
-            UpdateLean(dt, control);
+            TrackCanopy(dt, control);
+            bool steady = control && !isTossed;
+            UpdateStance(dt, steady);
+            Simulate(dt, steady);
+            UpdateLean(dt, steady);
             transform.rotation = Quaternion.Euler(0f, localYaw, 0f);
             float targetEye = !alive ? deadEyeHeight : diving ? diveEyeHeight : localSwimming ? swimFloatDepth + floatEyeHeight : EyeHeightOf(stance);
             float eyeBefore = currentEyeHeight;
@@ -266,6 +270,9 @@ namespace Ilhado
             pendingYaw = 0f;
             stepDistance = 0f;
             launched = false;
+            spin.End();
+            EndGlide();
+            ForgetThrow();
             ResetStance();
             isPlaced = true;
             if (agent != null && agent.cameraRig != null) agent.cameraRig.Snap();
@@ -287,10 +294,17 @@ namespace Ilhado
         {
             if (!IsFinite(velocityChange)) return;
             velocityChange = Vector3.ClampMagnitude(velocityChange, 40f);
+            if (gliding)
+            {
+                canopyDrift = Vector3.ClampMagnitude(canopyDrift + new Vector3(velocityChange.x, 0f, velocityChange.z), 25f);
+                verticalVelocity += velocityChange.y;
+                return;
+            }
             horizontalVelocity += new Vector3(velocityChange.x, 0f, velocityChange.z);
             verticalVelocity += velocityChange.y;
             if (velocityChange.y > 0.5f)
             {
+                MarkThrown();
                 launched = true;
                 localGrounded = false;
                 coyoteTimer = 0f;
@@ -318,7 +332,7 @@ namespace Ilhado
                 return;
             }
             placementClock += dt;
-            if (placementClock < placementTimeout) return;
+            if (placementClock < placementTimeout || Game.session != null && Game.session.state == SessionState.Connecting) return;
             Vector3 point = Game.pois != null ? Game.pois.RandomSpawnPoint() : transform.position;
             if (Game.terrain != null) point.y = Mathf.Max(point.y, Game.terrain.GetHeight(point.x, point.z)) + 0.2f;
             Teleport(point, localYaw);
@@ -334,7 +348,7 @@ namespace Ilhado
 
         void Look(float dt)
         {
-            float zoom = Mathf.Clamp(lookScale, 0.05f, 1f);
+            float zoom = Mathf.Clamp(lookScale * SeatLook(), 0.05f, 1f);
             float sensitivity = GameSettings.mouseSensitivity;
             float mouseScale = lookSensitivity * sensitivity * zoom;
             float stickScale = stickLookSpeed * sensitivity * zoom * dt;
@@ -382,14 +396,14 @@ namespace Ilhado
             PlayerStats stats = agent != null ? agent.stats : null;
             WeaponController weapon = agent != null ? agent.weapon : null;
             Vector2 input = control ? GameInput.move : Vector2.zero;
-            bool aiming = weapon != null && (weapon.isAiming || weapon.scopeView);
+            bool aiming = weapon != null && (weapon.isAiming || weapon.scopeView || weapon.isGuarding);
             bool firing = control && GameInput.fireHeld && (weapon == null || weapon.heldItem == null || !weapon.heldItem.isConsumable);
             bool limping = isLimping;
             UpdateWater();
             float stamina = vitals != null ? vitals.currentStamina : 100f;
             if (stamina <= 0.5f) exhausted = true;
             else if (exhausted && vitals != null && stamina >= vitals.maxStamina * 0.25f) exhausted = false;
-            bool wantsSprint = control && GameInput.sprintHeld && input.y > 0.3f && stance == PlayerStance.Standing && !aiming && !firing && !exhausted && !limping;
+            bool wantsSprint = control && GameInput.sprintHeld && input.y > 0.3f && stance == PlayerStance.Standing && !aiming && !firing && !exhausted && !limping && !gliding;
             float multiplier = SpeedMultiplier(stats);
             float baseSpeed = localSwimming ? (wantsSprint ? swimSprintSpeed : swimSpeed) : stance == PlayerStance.Prone ? proneSpeed : stance != PlayerStance.Standing ? crouchSpeed : wantsSprint ? sprintSpeed : walkSpeed;
             if (limping && !localSwimming && stance != PlayerStance.Prone) baseSpeed *= limpSpeed;
@@ -404,13 +418,13 @@ namespace Ilhado
             int extraJumps = stats != null ? Mathf.Max(0, stats.GetInt(StatId.ExtraJumps)) : 0;
             bool glide = stats != null && stats.Has(StatId.Glide) && control && GameInput.gameplayEnabled && GameInput.RawHeld(GameButton.Jump);
 
-            if (jumpRequested) jumpBufferTimer = jumpBufferTime;
+            if (jumpRequested && !gliding) jumpBufferTimer = jumpBufferTime;
             else jumpBufferTimer -= dt;
             if (localGrounded) coyoteTimer = coyoteTime;
             else coyoteTimer -= dt;
 
             bool jumped = false;
-            if (!localSwimming && stance != PlayerStance.Prone && jumpBufferTimer > 0f)
+            if (!localSwimming && !gliding && stance != PlayerStance.Prone && jumpBufferTimer > 0f)
             {
                 bool groundJump = coyoteTimer > 0f;
                 bool airJump = !groundJump && airJumpsUsed < extraJumps && airTime > 0.05f;
@@ -443,11 +457,12 @@ namespace Ilhado
             }
             else if (localGrounded && !jumped && !launched)
             {
-                float rate = inputAmount > 0.01f ? groundAcceleration : groundFriction;
+                float rate = isTossed ? tossFriction : inputAmount > 0.01f ? groundAcceleration : groundFriction;
                 if (stance == PlayerStance.Sliding) SlideStep(dt, wishDirection);
                 else if (!CarryMomentum(dt, wishDirection, wishSpeed)) horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, wishDirection * wishSpeed, rate * dt);
                 verticalVelocity = -groundStickSpeed;
             }
+            else if (gliding) GlideStep(dt, input);
             else
             {
                 AirAccelerate(wishDirection, wishSpeed, sprintSpeed * multiplier, dt);
@@ -455,7 +470,7 @@ namespace Ilhado
                 if (glide && verticalVelocity < -glideFallSpeed) verticalVelocity = -glideFallSpeed;
             }
 
-            Vector3 push = BoundaryPush(dt);
+            Vector3 push = BoundaryPush(dt) + WhirlStep(dt);
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push;
             Vector3 before = transform.position;
             bool wasGrounded = localGrounded;
@@ -471,11 +486,13 @@ namespace Ilhado
                 if (actual.sqrMagnitude < horizontalVelocity.sqrMagnitude) horizontalVelocity = actual;
             }
             if (launched && verticalVelocity <= 0f) launched = false;
+            SettleGlide(dt, displacement, flags);
 
             localGrounded = grounded && !localSwimming;
             TrackFall(wasGrounded && !jumped, localGrounded, before.y, -displacement.y / dt);
             if (localGrounded)
             {
+                if (gliding) EndGlide();
                 if (!wasGrounded)
                 {
                     float flight = airTime;
@@ -492,6 +509,7 @@ namespace Ilhado
                 if (localSwimming) airJumpsUsed = 0;
             }
 
+            SettleThrow(wasGrounded);
             localVelocity = displacement / dt;
             float flatSpeed = new Vector2(localVelocity.x, localVelocity.z).magnitude;
             speed01 = Mathf.Clamp01(flatSpeed / Mathf.Max(0.01f, sprintSpeed));
@@ -549,15 +567,14 @@ namespace Ilhado
         {
             float height = FallHeight(fallSpeed, dt);
             lastFallHeight = height;
+            if (TossLand(fallSpeed)) return;
             if (fallSpeed < 2f || airTime < 0.1f) return;
             landed?.Invoke(fallSpeed);
             if (agent != null && agent.cameraRig != null) agent.cameraRig.AddLandingDip(fallSpeed);
             if (fallSpeed > 3f) Sfx.Play(isInWater ? SfxId.Splash : SfxId.Land, Mathf.Clamp(fallSpeed / 14f, 0.3f, 1f), Random.Range(0.92f, 1.06f));
             if (fallSpeed > 12f && agent != null && agent.cameraRig != null) agent.cameraRig.AddShake((fallSpeed - 12f) * 0.05f);
             stepDistance = 0f;
-            bool immune = stats != null && stats.Has(StatId.NoFallDamage);
-            height = WetFallHeight(height);
-            if (!immune && agent != null && agent.vitals != null && PlayerVitals.FallDamage(height) > 0f) agent.vitals.ReportFallRpc(height);
+            ReportLanding(height, stats);
         }
 
         void Footsteps(float distance)

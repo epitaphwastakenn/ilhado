@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &1631184242756119009
+--- !u!1 &946316046675107098
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3660659364648887776}
-  - component: {fileID: 2178975824565295792}
-  - component: {fileID: 7297824220920547483}
+  - component: {fileID: 808821464246946086}
+  - component: {fileID: 2120858016968993051}
+  - component: {fileID: 8579905879272663693}
   m_Layer: 0
   m_Name: Light
   m_TagString: Untagged
@@ -18,13 +18,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3660659364648887776
+--- !u!4 &808821464246946086
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1631184242756119009}
+  m_GameObject: {fileID: 946316046675107098}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.5, z: 0.95}
@@ -33,13 +33,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2335911939804864494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &2178975824565295792
+--- !u!108 &2120858016968993051
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1631184242756119009}
+  m_GameObject: {fileID: 946316046675107098}
   m_Enabled: 0
   serializedVersion: 13
   m_Type: 2
@@ -98,19 +98,19 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!114 &7297824220920547483
+--- !u!114 &8579905879272663693
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1631184242756119009}
+  m_GameObject: {fileID: 946316046675107098}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aa271f2c264debb4e9688623a35432cc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.LightFlash
-  target: {fileID: 2178975824565295792}
+  target: {fileID: 2120858016968993051}
   lifetime: 0.45
   peakIntensity: 4.5
   baseRange: 4.5
@@ -2499,7 +2499,7 @@ Transform:
   - {fileID: 5467782563104846223}
   - {fileID: 5484375799471471759}
   - {fileID: 9072211309835176442}
-  - {fileID: 3660659364648887776}
+  - {fileID: 808821464246946086}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5278844678768672601

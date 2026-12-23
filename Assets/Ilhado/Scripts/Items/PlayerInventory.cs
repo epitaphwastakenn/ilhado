@@ -64,7 +64,7 @@ namespace Ilhado
         {
             get
             {
-                if (IsRemoteView()) return visuals.Value.held != 0 ? new ItemStack(visuals.Value.held, 1) : ItemStack.empty;
+                if (IsRemoteView()) return visuals.Value.held != 0 ? new ItemStack(visuals.Value.held, 1, 0, visuals.Value.heldExtra) : ItemStack.empty;
                 Resolve();
                 return cachedHeldStack;
             }
@@ -224,7 +224,7 @@ namespace Ilhado
             ItemDefinition definition = model.Definition(stack.item);
             WeaponDefinition weapon = definition != null ? definition.weapon : null;
             ItemDatabase database = model.db;
-            if (weapon == null || !weapon.isGun || weapon.ammoItem == null || database == null) return false;
+            if (weapon == null || !weapon.isGun || weapon.ammoItem == null || database == null || ReloadPace.Singles(weapon)) return false;
             ushort ammo = database.IndexOf(weapon.ammoItem);
             if (ammo == 0) return false;
             int capacity = MagazineCapacity(weapon);
@@ -242,6 +242,21 @@ namespace Ilhado
             model.TrySetData(location, (ushort)(current + load));
             float speed = player != null && player.stats != null ? player.stats.Multiplier(StatId.ReloadSpeedPercent) : 1f;
             serverReloadEndTime = Time.timeAsDouble + weapon.reloadTime / Mathf.Max(0.1f, speed) * reloadServerFactor;
+            structureDirty = true;
+            return true;
+        }
+
+        public bool ServerLoadRound()
+        {
+            ItemStack stack = heldStack;
+            ItemLocation location = heldLocation;
+            if (stack.isEmpty || location.isNone || model.db == null) return false;
+            ItemDefinition definition = model.Definition(stack.item);
+            WeaponDefinition weapon = definition != null ? definition.weapon : null;
+            if (!ReloadPace.Singles(weapon) || stack.data >= MagazineCapacity(weapon)) return false;
+            ushort ammo = model.db.IndexOf(weapon.ammoItem);
+            if (ammo == 0 || !AdminSystem.endlessAmmo && !model.Remove(ammo, 1)) return false;
+            model.TrySetData(location, (ushort)(stack.data + 1));
             structureDirty = true;
             return true;
         }
@@ -280,6 +295,7 @@ namespace Ilhado
             if (to.kind == LocationKind.Container && !TryAccess(to, out toContainer)) return;
             InventoryModel.Grid fromGrid = fromContainer != null ? fromContainer.EnsureGrid() : null;
             InventoryModel.Grid toGrid = toContainer != null ? toContainer.EnsureGrid() : null;
+            if (toContainer != null && toContainer != fromContainer && !Fits(toContainer, StackAt(from, fromGrid))) return;
             structureDirty = true;
             if (!model.Move(from, to, amount, fromGrid, toGrid))
             {
@@ -290,6 +306,7 @@ namespace Ilhado
                 ServerFeedback("", 1, (byte)SfxId.Pickup);
             ServerFuseFeedback();
             ServerSpill();
+            if (fromContainer is LootCrate && toContainer != fromContainer) PoliceWatch.ReportTheft(player, fromContainer.transform.position);
             if (fromContainer != null) fromContainer.ServerMarkChanged();
             if (toContainer != null && toContainer != fromContainer) toContainer.ServerMarkChanged();
         }
@@ -317,6 +334,7 @@ namespace Ilhado
             if (from.kind == LocationKind.Container)
             {
                 if (!TryAccess(from, out ContainerBase container) || !container.ServerTake(from.x, from.y, amount, out taken)) return;
+                if (container is LootCrate) PoliceWatch.ReportTheft(player, container.transform.position);
             }
             else
             {
@@ -352,6 +370,7 @@ namespace Ilhado
             bool whole = amount == 0 || amount >= stack.amount;
             ItemStack moving = whole ? stack : stack.WithAmount(amount);
             int kept = stack.amount - moving.amount;
+            if (toContainer != null && !Fits(toContainer, stack)) return;
             if (whole && from.isLoot) moving = GroundLoot.Lucky(player, stack);
             groundGrid.items.Clear();
             groundGrid.items.Add(new GridItem(0, 0, false, moving));
@@ -363,6 +382,7 @@ namespace Ilhado
             }
             int left = groundGrid.Count(moving.item);
             int rest = left <= 0 ? kept : kept + Mathf.Max(0, stack.amount - kept - (moving.amount - left));
+            if (from.isLoot) PoliceWatch.ReportTheft(player, entry.position);
             if (from.isLoot) loot.ServerLeave(from.index, rest);
             else dropped.ServerLeave(rest);
             if (toContainer != null) toContainer.ServerMarkChanged();
@@ -534,6 +554,19 @@ namespace Ilhado
             return player == null || player.isAlive;
         }
 
+        ItemStack StackAt(ItemLocation from, InventoryModel.Grid grid)
+        {
+            if (grid != null) return grid.TryGetAt(from.x, from.y, out GridItem item) ? item.stack : ItemStack.empty;
+            return model.TryGet(from, out ItemStack stack) ? stack : ItemStack.empty;
+        }
+
+        bool Fits(ContainerBase container, ItemStack stack)
+        {
+            if (stack.isEmpty || container.Accepts(stack.definition)) return true;
+            ServerFeedback(container.refusal, 2, (byte)SfxId.UiError);
+            return false;
+        }
+
         bool TryAccess(ItemLocation location, out ContainerBase container)
         {
             container = location.ResolveContainer();
@@ -634,7 +667,7 @@ namespace Ilhado
         void UpdateVisuals()
         {
             visualsDirty = false;
-            EquipmentVisuals next = EquipmentVisuals.From(model, heldStack.item);
+            EquipmentVisuals next = EquipmentVisuals.From(model, heldStack);
             if (!next.Equals(visuals.Value)) visuals.Value = next;
         }
 

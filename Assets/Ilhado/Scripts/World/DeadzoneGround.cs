@@ -9,6 +9,22 @@ namespace Ilhado
         public const float blend = 14f;
         public const float reach = flat + blend;
         public const float craterDepth = 7.5f;
+        public const float wideRadius = 140f;
+        public const float wideCalm = 118f;
+        public const float wideReach = 166f;
+        public const float wideRelief = 5.5f;
+
+        public static float RadiusFor(int generation) => generation >= 3 ? wideRadius : radius;
+
+        public static float Pit(DeadzoneSet.Spot pit, float x, float z)
+        {
+            float angle = pit.yaw * Mathf.Deg2Rad;
+            float dx = x - pit.position.x;
+            float dz = z - pit.position.z;
+            float localX = dx * Mathf.Cos(angle) - dz * Mathf.Sin(angle);
+            float localZ = dx * Mathf.Sin(angle) + dz * Mathf.Cos(angle);
+            return pit.position.y * (1f - Block(localX, localZ, 0f, 0f, pit.size.x, pit.size.z, Mathf.Max(0.1f, pit.size.y)));
+        }
 
         public static float MinimumLevel(Biome biome) => biome == Biome.Desert ? 9f : 4.2f;
 
@@ -71,7 +87,7 @@ namespace Ilhado
 
         static float Length(float x, float z) => Mathf.Sqrt(x * x + z * z);
 
-        static float Step(float from, float to, float value)
+        public static float Step(float from, float to, float value)
         {
             float t = Mathf.Clamp01((value - from) / (to - from));
             return t * t * (3f - 2f * t);
@@ -91,6 +107,29 @@ namespace Ilhado
             if (weight <= 0f) return natural;
             Color dead = biome == Biome.Tundra ? PlantTint(x, z, noise, detail) : biome == Biome.Desert ? CraterTint(x, z, noise, detail) : CrashTint(x, z, noise, detail);
             return Color.Lerp(natural, dead, weight);
+        }
+
+        public static Color WideTint(Biome biome, Color natural, float noise, float detail, float weight, float path)
+        {
+            Color dead;
+            Color worn;
+            if (biome == Biome.Tundra)
+            {
+                dead = Color.Lerp(new Color(0.7f, 0.72f, 0.74f), new Color(0.5f, 0.52f, 0.53f), Mathf.Clamp01(noise * 1.5f - 0.2f));
+                worn = Color.Lerp(new Color(0.36f, 0.37f, 0.38f), new Color(0.44f, 0.44f, 0.44f), detail);
+            }
+            else if (biome == Biome.Desert)
+            {
+                dead = Color.Lerp(new Color(0.62f, 0.51f, 0.36f), new Color(0.4f, 0.33f, 0.26f), Mathf.Clamp01(noise * 1.5f - 0.25f));
+                worn = Color.Lerp(new Color(0.34f, 0.28f, 0.22f), new Color(0.42f, 0.35f, 0.27f), detail);
+            }
+            else
+            {
+                dead = Color.Lerp(new Color(0.5f, 0.47f, 0.29f), new Color(0.31f, 0.31f, 0.21f), Mathf.Clamp01(noise * 1.5f - 0.25f));
+                worn = Color.Lerp(new Color(0.27f, 0.21f, 0.16f), new Color(0.34f, 0.28f, 0.21f), detail);
+            }
+            dead = Color.Lerp(dead, biome == Biome.Desert ? new Color(0.23f, 0.21f, 0.15f) : new Color(0.28f, 0.33f, 0.18f), Step(0.72f, 0.88f, detail) * 0.55f);
+            return Color.Lerp(Color.Lerp(natural, dead, weight), worn, path);
         }
 
         static Color CrashTint(float x, float z, float noise, float detail)

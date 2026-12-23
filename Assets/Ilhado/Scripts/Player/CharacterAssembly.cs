@@ -14,7 +14,7 @@ namespace Ilhado
         public int vertexCount;
         public int indexCount;
 
-        static readonly float[] packTops = { 1.33f, 1.38f, 1.63f };
+        static readonly float[] packTops = { 1.33f, 1.38f, 1.63f, 1.47f };
         static readonly byte[] napeHairs = { 3, 9, 21, 25, 28, 30 };
         static readonly float[] earShifts = { -0.032f, -0.032f, -0.058f, 0.02f, -0.045f, 0.026f, -0.055f, -0.032f };
 

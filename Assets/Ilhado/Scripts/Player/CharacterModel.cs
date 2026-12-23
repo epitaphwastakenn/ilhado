@@ -134,6 +134,8 @@ namespace Ilhado
         public bool isDead { get; private set; }
         public bool firstPerson { get; private set; }
         public ItemDefinition heldItem { get; private set; }
+        public WeaponDefinition heldGun { get; private set; }
+        public uint heldExtra { get; private set; }
         public CharacterProfile profile { get; private set; }
         public Transform heldItemTransform => heldFilter != null ? heldFilter.transform : holdPoint;
         public Material lookMaterial { get; private set; }
@@ -287,14 +289,16 @@ namespace Ilhado
             RefreshLook();
         }
 
-        public void SetHeldItem(ItemDefinition item)
+        public void SetHeldItem(ItemDefinition item, uint extra = 0)
         {
             EnsureInitialized();
-            if (item == heldItem) return;
+            if (item == heldItem && extra == heldExtra) return;
             heldItem = item;
+            heldExtra = extra;
+            heldGun = WeaponFit.Of(item, extra);
             holdStyle = StyleOf(item);
             if (actionActive && currentAction != AvatarAction.Use && !ReloadsFor(item)) actionActive = false;
-            Mesh mesh = item != null ? item.mesh : null;
+            Mesh mesh = item == null ? null : holdStyle == HoldStyle.Melee && item.weapon != null && item.weapon.viewMesh != null ? item.weapon.viewMesh : WeaponFit.HeldMesh(item, extra);
             if (heldFilter != null)
             {
                 heldFilter.sharedMesh = mesh;
@@ -315,11 +319,12 @@ namespace Ilhado
             }
             bowSpent = false;
             cycleTime = 10f;
+            leaveTime = 10f;
             if (reloadSplit) JoinParts();
             SetHeldBolt(item);
             FitHeavyMesh(item);
-            supportReach = ComputeSupportReach(item, mesh);
-            supportHeights = SupportProfile(item, supportReach);
+            supportReach = ComputeSupportReach(item, item != null ? item.mesh : null);
+            supportHeights = SupportProfile(item, heldGun, supportReach);
             UpdateHeldVisibility();
         }
 
@@ -382,7 +387,7 @@ namespace Ilhado
                 case AvatarAction.Fire:
                     fireKick = 1f;
                     cycleTime = 0f;
-                    bowSpent = heldItem != null && heldItem.weapon != null && heldItem.weapon.reloadStyle == ReloadStyle.Bow;
+                    bowSpent = heldGun != null && heldGun.reloadStyle == ReloadStyle.Bow;
                     return;
                 case AvatarAction.Hurt:
                     hurtFlinch = 1f;
@@ -414,7 +419,9 @@ namespace Ilhado
             inputSprinting = sprinting;
             inputAiming = aiming;
             inputPitch = aimPitch;
+            UndoToss();
             Step(deltaTime);
+            PoseToss();
         }
 
         void Step(float deltaTime)
@@ -422,6 +429,7 @@ namespace Ilhado
             float dt = Mathf.Clamp(deltaTime, 0f, 0.1f);
             clock += dt;
             UpdateTimers(dt);
+            UndoSpin();
             OpenCabinArms();
             AlignSeat(dt);
             if (!renderingEnabled || rig == null || hips == null || torso == null) return;
@@ -447,9 +455,11 @@ namespace Ilhado
             swimBlend = Approach(swimBlend, swimming ? 1f : 0f, 6f, dt);
             UpdateStanceBlends(dt);
             UpdateSwimBlends(dt);
+            UpdateGlideBlend(dt);
             pitchSmoothed = Mathf.Lerp(pitchSmoothed, Mathf.Clamp(inputPitch - tiltPitch, -80f, 80f), 1f - Mathf.Exp(-20f * dt));
             UpdateLanding(inputGrounded || swimming, dt);
             gaitAmount = Approach(gaitAmount, Mathf.Clamp01(speed / 1.1f) * (1f - slideBlend), 10f, dt);
+            UpdateHolster(dt);
             UpdateIdle(dt);
             if (speed > 0.15f) moveDirection = Vector3.Slerp(moveDirection, planar / speed, 1f - Mathf.Exp(-12f * dt));
             gaitPhase = Mathf.Repeat(gaitPhase + speed * dt / Mathf.Max(0.2f, CurrentStride()), 1f);
@@ -459,7 +469,7 @@ namespace Ilhado
             float bob = (Mathf.Abs(sway) - 1f) * bobHeight * gaitAmount + 0.008f * Mathf.Sin(clock * 2.1f);
             float hipDrop = crouchDrop * crouchBlend + landDip;
             hips.localPosition = hipsRest + new Vector3(sway * 0.018f * gaitAmount, bob - hipDrop, 0f);
-            if (holdStyle == HoldStyle.Melee) SampleSwing();
+            if (holdStyle == HoldStyle.Melee) SampleSwing(dt);
             float pelvisTwist = sway * 7f * gaitAmount * (1f - crouchBlend * 0.5f);
             hips.localRotation = Quaternion.Euler(0f, pelvisTwist, 0f);
 
@@ -475,6 +485,7 @@ namespace Ilhado
             PoseStanceBody(sway);
             PoseIdleBody();
             PoseSwimBody();
+            PoseGlideBody();
             PoseSeatBody();
 
             if (head != null)
@@ -499,6 +510,7 @@ namespace Ilhado
             TradeFingers();
             SettleJoints();
             PoseCabinArms();
+            SpinBody();
         }
 
         float CurrentStride() => Mathf.Lerp(Mathf.Lerp(walkStride, runStride, sprintBlend) * Mathf.Lerp(1f, 0.7f, crouchBlend), 0.85f, proneBlend);
@@ -512,6 +524,7 @@ namespace Ilhado
             }
             fireKick = Mathf.MoveTowards(fireKick, 0f, dt * 9f);
             cycleTime += dt;
+            leaveTime += dt;
             hurtFlinch = Mathf.MoveTowards(hurtFlinch, 0f, dt * 3.5f);
             squint = Mathf.MoveTowards(squint, 0f, dt);
             UpdateHeldVisibility();
@@ -590,7 +603,9 @@ namespace Ilhado
             PoseIdleArms();
             PoseStanceArms();
             PoseSwimArms(shoulderLeft, shoulderRight);
+            PoseGlideArms();
             PoseSeatArms(shoulderLeft, shoulderRight);
+            PoseHolster();
             if (fireKick > 0f && (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon))
             {
                 float kick = fireKick * fireKick;
@@ -601,7 +616,7 @@ namespace Ilhado
 
             float sharpness = actionActive ? handSharpness * 2.2f : handSharpness;
             float blend = targetsReady ? 1f - Mathf.Exp(-sharpness * dt) : 1f;
-            if (holdStyle == HoldStyle.Melee && actionActive) blend = 1f;
+            if (holdStyle == HoldStyle.Melee && (actionActive || artful)) blend = 1f;
             rightTarget = Vector3.Lerp(rightTarget, poseGrip, blend);
             itemRotation = Quaternion.Slerp(itemRotation, poseRotation, blend);
             rightBend = Vector3.Lerp(rightBend, poseRightBend, blend);
@@ -661,7 +676,7 @@ namespace Ilhado
             Vector3 aimed = poseChest + poseAim * Vector3.Lerp(hip, ads, aimBlend);
             Vector3 sprintGrip = poseChest + (pistol ? new Vector3(0.05f, -0.27f, 0.15f) : new Vector3(0.01f, -0.19f, 0.19f));
             Quaternion sprintRotation = pistol ? Quaternion.Euler(55f, 0f, 0f) : Quaternion.Euler(30f, -38f, 0f);
-            float sprintMix = sprintBlend * (1f - aimBlend);
+            float sprintMix = Mathf.Max(sprintBlend, carryBlend) * (1f - aimBlend);
             poseGrip = Vector3.Lerp(aimed, sprintGrip, sprintMix);
             poseRotation = Quaternion.Slerp(poseAim, sprintRotation, sprintMix);
             poseLeftOnItem = true;
@@ -669,6 +684,7 @@ namespace Ilhado
             poseRightBend = pistol ? new Vector3(0.5f, -0.8f, -0.1f) : new Vector3(0.75f, -0.55f, -0.2f);
             poseLeftBend = pistol ? new Vector3(-0.5f, -0.8f, -0.1f) : new Vector3(-0.3f, -0.9f, 0f);
             if (isReloading) ApplyReload(t);
+            else if (settlesReload) SettleReload();
             else PoseCycle();
         }
 
@@ -762,6 +778,7 @@ namespace Ilhado
 
         float ActionTwist()
         {
+            if (artful) return swingFrame.turn;
             if (!actionActive) return 0f;
             float t = actionProgress;
             switch (currentAction)
@@ -783,6 +800,7 @@ namespace Ilhado
 
         float PunchLean()
         {
+            if (artful) return swingFrame.lean * (1f - Mathf.Max(proneBlend, swimBlend));
             if (!actionActive || currentAction != AvatarAction.PunchLeft && currentAction != AvatarAction.PunchRight) return 0f;
             float t = actionProgress;
             float contact = WeaponController.punchContact;
@@ -846,6 +864,7 @@ namespace Ilhado
             PoseStanceLeg(side, phase, ref target, ref bendHint, ref footPitch);
             PoseIdleLeg(side, ref target, ref footPitch);
             PoseSwimLeg(side, rest, ref target, ref bendHint, ref footPitch);
+            PoseGlideLeg(side, rest, ref target, ref bendHint, ref footPitch);
             PoseSeatLeg(side, ref target, ref bendHint, ref footPitch);
             PlantFoot(side, footPitch, ref target);
             Vector3 bend = transform.TransformDirection(bendHint);
@@ -959,7 +978,7 @@ namespace Ilhado
 
         float DurationOf(AvatarAction action)
         {
-            WeaponDefinition weapon = heldItem != null ? heldItem.weapon : null;
+            WeaponDefinition weapon = heldGun;
             switch (action)
             {
                 case AvatarAction.Reload:
@@ -1055,7 +1074,7 @@ namespace Ilhado
                     return true;
                 case EquipSlot.Backpack:
                     group = CharacterPartGroup.Backpack;
-                    variantCount = 3;
+                    variantCount = 4;
                     return true;
                 case EquipSlot.Pants:
                     group = CharacterPartGroup.Pants;

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     public class PolicePatrol : EnemyCamp
     {
         public const string officerId = "policial";
@@ -12,6 +14,9 @@ namespace Ilhado
         readonly List<Vector3> nodes = new List<Vector3>();
         readonly List<Vector3> posts = new List<Vector3>();
         readonly Dictionary<int, Enemy> crew = new Dictionary<int, Enemy>();
+
+        readonly List<PoiLootRoom> rooms = new List<PoiLootRoom>();
+        static readonly List<PolicePatrol> stations = new List<PolicePatrol>();
 
         public float guardRadius => radius + 12f;
         public int nodeCount => nodes.Count;
@@ -29,9 +34,54 @@ namespace Ilhado
             {
                 if (rooms[i].poiIndex == poiIndex && (rooms[i].tag == LootTag.Police || rooms[i].tag == LootTag.Armory) && !rooms[i].outdoor) patrol.posts.Add(Post(rooms[i]));
             }
+            patrol.PlanStation(rooms, poiIndex);
             patrol.Fill();
             return patrol;
         }
+
+        void PlanStation(IReadOnlyList<PoiLootRoom> all, int poiIndex)
+        {
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].poiIndex == poiIndex && !all[i].outdoor && (all[i].tag == LootTag.Police || all[i].tag == LootTag.Armory)) rooms.Add(all[i]);
+            }
+            int known = rooms.Count;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].poiIndex != poiIndex || all[i].outdoor || all[i].tag != LootTag.Garage) continue;
+                for (int k = 0; k < known; k++)
+                {
+                    if (rooms[k].tag != LootTag.Armory || Mathf.Abs(Mathf.DeltaAngle(rooms[k].yaw, all[i].yaw)) > 1f || (rooms[k].center - all[i].center).sqrMagnitude > 100f) continue;
+                    rooms.Add(all[i]);
+                    break;
+                }
+            }
+            if (rooms.Count > 0) stations.Add(this);
+        }
+
+        public Vector3 OpenSpot(PoiLootRoom room) => Post(room);
+
+        public bool Covers(Vector3 point, float margin)
+        {
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                Vector3 local = Quaternion.Euler(0f, -rooms[i].yaw, 0f) * (point - rooms[i].center);
+                if (Mathf.Abs(local.x) <= rooms[i].half.x + margin && Mathf.Abs(local.z) <= rooms[i].half.y + margin && local.y > -1f && local.y < 3.4f) return true;
+            }
+            return false;
+        }
+
+        public static PolicePatrol StationAt(Vector3 point)
+        {
+            for (int i = stations.Count - 1; i >= 0; i--)
+            {
+                if (stations[i] == null) stations.RemoveAt(i);
+                else if (stations[i].Covers(point, 0.3f)) return stations[i];
+            }
+            return null;
+        }
+
+        public static void Forget() => stations.Clear();
 
         static Vector3 Post(PoiLootRoom room)
         {

@@ -1,3 +1,4 @@
+using System;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -14,6 +15,15 @@ namespace Ilhado
         public GameObject[] sets = new GameObject[0];
         public GameObject[] motes = new GameObject[0];
         public GameObject coreGlow;
+        public Place[] places = new Place[0];
+
+        [Serializable]
+        public struct Place
+        {
+            public GameObject[] districts;
+            public GameObject[] litter;
+            public GameObject[] border;
+        }
 
         public static DeadzoneLibrary instance
         {
@@ -29,6 +39,8 @@ namespace Ilhado
         }
 
         public GameObject SetFor(Biome biome) => (int)biome < sets.Length ? sets[(int)biome] : null;
+
+        public Place PlacesFor(Biome biome) => (int)biome < places.Length ? places[(int)biome] : default;
 
         public GameObject MotesFor(Biome biome) => (int)biome < motes.Length ? motes[(int)biome] : null;
 

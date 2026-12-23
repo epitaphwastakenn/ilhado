@@ -9,13 +9,18 @@ namespace Ilhado.EditorTools
 
         sealed class Armor
         {
-            public readonly BlenderModel model = BlenderModel.Load(armorModel);
+            public readonly BlenderModel model;
             public readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
+
+            public Armor(string path)
+            {
+                model = BlenderModel.Load(path);
+            }
         }
 
         static Mesh ArmorMesh(Context context, string name)
         {
-            if (context.armor == null) context.armor = new Armor();
+            if (context.armor == null) context.armor = new Armor(armorModel);
             if (context.armor.meshes.TryGetValue(name, out Mesh mesh)) return mesh;
             mesh = BuildKit.SaveMesh(context.armor.model.Part(name).ToMesh(name), meshFolder + "/" + name + ".asset");
             context.armor.meshes[name] = mesh;

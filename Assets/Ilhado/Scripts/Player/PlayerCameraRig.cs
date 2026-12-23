@@ -44,7 +44,7 @@ namespace Ilhado
         public float deathOrbitSpeed = 9f;
 
         public bool isActive { get; private set; }
-        public bool isThirdPerson => chosenThirdPerson && !ScopeOpen();
+        public bool isThirdPerson => (chosenThirdPerson || agent != null && agent.motor != null && agent.motor.isTossed) && !ScopeOpen();
         public bool isDeathCamera { get; private set; }
         public float trauma { get; private set; }
         public Vector3 eyePosition => EyePosition(false);
@@ -205,6 +205,7 @@ namespace Ilhado
             bool alive = IsAlive();
             UpdateShoulder(dt, alive);
             UpdateScopeSlide(dt, alive);
+            UpdateGlide(dt, alive);
             Quaternion view = ViewRotation();
             Vector3 eye = EyePosition(true);
             Vector3 pivot = PivotPosition(true);
@@ -316,6 +317,7 @@ namespace Ilhado
             float aim = agent != null && agent.weapon != null ? Mathf.Clamp01(agent.weapon.aimBlend) : 0f;
             Vector3 offset = Vector3.Lerp(thirdPersonOffset, thirdPersonAimOffset, aim);
             offset.x = offset.x * shoulder + (agent != null && agent.motor != null ? agent.motor.lean * leanShoulder : 0f);
+            offset = Vector3.Lerp(offset, new Vector3(offset.x * 1.3f, glideRise, offset.z * glideReach), glideView * (1f - aim));
             return offset * (1f - scopeEase);
         }
 
@@ -366,7 +368,7 @@ namespace Ilhado
             bool sprinting = alive && (agent.motor.isSprinting || agent.motor.isSliding);
             sprintKick = Mathf.Lerp(sprintKick, sprinting ? sprintFovKick + agent.motor.slideRush * slideFovKick : 0f, 1f - Mathf.Exp(-sprintFovSharpness * dt));
             if (alive && agent.motor.isSliding && agent.motor.slideRush > 0.2f) ShakeAtLeast(slideTremble * agent.motor.slideRush);
-            worldCamera.fieldOfView = Mathf.Clamp(currentFov + sprintKick, 4f, 150f);
+            worldCamera.fieldOfView = Mathf.Clamp(currentFov + sprintKick + fallKick, 4f, 150f);
         }
 
         void SetViewModelVisible(bool visible)

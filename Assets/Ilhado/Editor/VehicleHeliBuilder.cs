@@ -87,7 +87,7 @@ namespace Ilhado.EditorTools
             return small.ToArray();
         }
 
-        static Transform Clone(Transform source, Transform parent, Vector3 position)
+        internal static Transform Clone(Transform source, Transform parent, Vector3 position)
         {
             GameObject copy = Object.Instantiate(source.gameObject, parent, false);
             copy.name = source.name;
@@ -106,6 +106,7 @@ namespace Ilhado.EditorTools
             for (int i = 1; i < 4; i++) blades.Add(Clone(blade, heli.hub, center));
             for (int i = 0; i < 4; i++) blades[i].localRotation = Quaternion.Euler(0f, i * 90f, 0f) * Quaternion.Euler(3.4f, 0f, 0f);
             heli.blades = blades.ToArray();
+            heli.shard = Shard(blade, forge.root.transform);
             heli.bladeSkins = System.Array.ConvertAll(heli.blades, item => (Renderer)item.GetComponent<MeshRenderer>());
             heli.disc = Disc("Disco", heli.mast, Vector3.up * 0.02f, heli.rotorRadius, 4, 0.945f, Swatch.CharLens, Swatch.Hazard, 0.05f);
             heli.tailHub = forge.Part("RotorCauda");
@@ -115,7 +116,18 @@ namespace Ilhado.EditorTools
             heli.tailDisc.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
         }
 
-        static MeshRenderer Disc(string name, Transform parent, Vector3 offset, float radius, int count, float tipShare, Swatch blade, Swatch tip, float cone)
+        internal static RotorShard Shard(Transform blade, Transform parent)
+        {
+            Transform piece = Clone(blade, parent, parent.position);
+            piece.name = "Estilhaco";
+            piece.localRotation = Quaternion.identity;
+            piece.localScale = new Vector3(1f, 1f, 0.5f);
+            var shard = piece.gameObject.AddComponent<RotorShard>();
+            piece.gameObject.SetActive(false);
+            return shard;
+        }
+
+        internal static MeshRenderer Disc(string name, Transform parent, Vector3 offset, float radius, int count, float tipShare, Swatch blade, Swatch tip, float cone)
         {
             const int segments = 56;
             var points = new Vector3[segments + 1];
@@ -183,7 +195,7 @@ namespace Ilhado.EditorTools
             heli.bobble = forge.Part("CapivaraCabeca");
         }
 
-        static Renderer Lamp(VehicleForge forge, string part) => forge.Part(part, null, forge.lit, false).GetComponent<MeshRenderer>();
+        internal static Renderer Lamp(VehicleForge forge, string part) => forge.Part(part, null, forge.lit, false).GetComponent<MeshRenderer>();
 
         static void Lamps(VehicleForge forge, VehicleHeli heli)
         {
@@ -237,6 +249,9 @@ namespace Ilhado.EditorTools
                 forge.Solid(capsule);
             }
             heli.rotorShield = Shield(forge, heli);
+            heli.crashExplodes = true;
+            heli.crashSpeed = 7.5f;
+            heli.gentleSpeed = 2.6f;
             forge.Hull("Barriga", new Vector3(0f, 0.93f, 0.4f), new Vector3(2.12f, 0.74f, 3.7f));
             forge.Hull("Teto", new Vector3(0f, 2.55f, -0.3f), new Vector3(1.9f, 0.2f, 2.5f));
             forge.Hull("Motor", new Vector3(0f, 2.85f, -0.85f), new Vector3(1.05f, 0.45f, 2.7f));
@@ -250,7 +265,7 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static Collider Shield(VehicleForge forge, VehicleHeli heli)
+        internal static Collider Shield(VehicleForge forge, VehicleHeli heli)
         {
             const int sides = 14;
             float radius = heli.rotorRadius * 0.93f;
@@ -274,12 +289,12 @@ namespace Ilhado.EditorTools
             holder.transform.position = forge.At("Rotor", Vector3.up * 3.5f);
             var shape = holder.AddComponent<MeshCollider>();
             shape.convex = true;
-            shape.sharedMesh = BuildKit.SaveMesh(mesh, meshFolder + "/helicoptero_Giro.asset");
+            shape.sharedMesh = BuildKit.SaveMesh(mesh, meshFolder + "/" + forge.vehicle.kind + "_Giro.asset");
             forge.Solid(shape);
             return shape;
         }
 
-        static PhysicsMaterial Grip()
+        internal static PhysicsMaterial Grip()
         {
             var existing = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(gripPath);
             var material = existing != null ? existing : new PhysicsMaterial("HeliEsqui");
@@ -301,7 +316,7 @@ namespace Ilhado.EditorTools
             forge.Seat("Porta esquerda", "Banco3", new Vector3(-0.47f, 1.12f, -0.72f), 0f, 6f, true);
         }
 
-        static void Effects(VehicleForge forge, VehicleHeli heli)
+        internal static void Effects(VehicleForge forge, VehicleHeli heli)
         {
             Transform holder = BuildKit.NewObject("Vento", forge.root.transform, Layers.vehicle).transform;
             Material puff = FireMaterials.dust != null ? FireMaterials.dust : BuildKit.Load<Material>(AssetPaths.materials + "/Fx/FxDustLit.mat");
@@ -318,7 +333,7 @@ namespace Ilhado.EditorTools
             heli.guide.enabled = false;
         }
 
-        static SoundLoop Speaker(Transform parent, string name, SfxId sound, float range)
+        internal static SoundLoop Speaker(Transform parent, string name, SfxId sound, float range)
         {
             var loop = BuildKit.NewObject(name, parent, Layers.vehicle).AddComponent<SoundLoop>();
             loop.sound = sound;
@@ -328,7 +343,7 @@ namespace Ilhado.EditorTools
             return loop;
         }
 
-        static void Sounds(VehicleHeli heli)
+        internal static HeliSound Sounds(VehicleHeli heli)
         {
             Transform holder = BuildKit.NewObject("Som", heli.transform, Layers.vehicle).transform;
             holder.localPosition = new Vector3(0f, 2.6f, -0.4f);
@@ -338,6 +353,7 @@ namespace Ilhado.EditorTools
             sound.wind = Speaker(holder, "VentoVoo", SfxId.EngineIdle, 30f);
             sound.wind.flat = true;
             heli.sound = sound;
+            return sound;
         }
     }
 }

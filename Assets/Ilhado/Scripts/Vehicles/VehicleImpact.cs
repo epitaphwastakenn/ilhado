@@ -7,8 +7,10 @@ namespace Ilhado
     public abstract partial class Vehicle
     {
         const float runSpeed = 4f;
+        const float tossFrom = 6f;
         const float strikeGap = 0.6f;
         const float bangGap = 0.25f;
+        const float ramGap = 0.7f;
         const int victimMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask;
 
         public float runDamage = 12f;
@@ -19,14 +21,19 @@ namespace Ilhado
         readonly Dictionary<Component, float> struck = new Dictionary<Component, float>();
         float nextSweep;
         float nextBang;
+        Vehicle rammed;
+        float rammedUntil;
+
+        protected virtual Bounds runShape => shape;
 
         void RunOver()
         {
             if (speed < runSpeed || Time.time < nextSweep) return;
             nextSweep = Time.time + 0.06f;
             Vector3 ahead = velocity / speed;
-            Vector3 middle = center + ahead * 0.3f;
-            Vector3 half = shape.extents + new Vector3(0.12f, 0f, 0.12f);
+            Bounds form = runShape;
+            Vector3 middle = transform.TransformPoint(form.center) + ahead * 0.3f;
+            Vector3 half = form.extents + new Vector3(0.12f, 0f, 0.12f);
             int count = Physics.OverlapBoxNonAlloc(middle, half, victims, transform.rotation, victimMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
@@ -39,6 +46,7 @@ namespace Ilhado
                 if (struck.TryGetValue(target, out float last) && Time.time - last < strikeGap) continue;
                 PlayerAgent player = target.GetComponentInParent<PlayerAgent>();
                 if (player != null && player.seat != null && player.seat.isLinked) continue;
+                if (player != null && player.motor != null && player.motor.isTossed) continue;
                 Vector3 offset = part.bounds.center - center;
                 if (Vector3.Dot(offset, ahead) < -shape.extents.z * 0.25f) continue;
                 Strike(damageable, target, player, part, ahead);
@@ -62,13 +70,18 @@ namespace Ilhado
             float amount = (speed - runSpeed) * runDamage * ramWeight;
             BossBase boss = target.GetComponentInParent<BossBase>();
             Enemy enemy = target.GetComponentInParent<Enemy>();
+            if (enemy != null && enemy.isTossed) return;
             Vector3 point = part.bounds.ClosestPoint(center);
             if (boss != null) amount = Mathf.Min(amount * 0.4f, 60f);
+            else if (enemy != null) amount = Mathf.Min(amount * 0.35f, (enemy.health.Value - 1f) * 0.5f);
+            else if (player != null && player.vitals != null) amount = Mathf.Min(6f + speed * 0.9f, (player.vitals.health.Value - 1f) * 0.5f);
             var info = new DamageInfo(amount, point, ahead, DamageSource.Vehicle);
             PlayerAgent pilot = driver;
             if (pilot != null) info = info.WithAttacker(AttackerKind.Player, pilot.OwnerClientId, 0);
             if (player != null && player == pilot) return;
-            bool landed = DamageSystem.Apply(damageable, info);
+            DamageSystem.Apply(damageable, info);
+            Vector3 side = Vector3.ProjectOnPlane(part.bounds.center - center, Vector3.up).normalized;
+            Vector3 launch = LaunchVelocity((ahead + side * 0.3f).normalized, speed);
             float keep = 1f;
             if (boss != null)
             {
@@ -79,16 +92,29 @@ namespace Ilhado
             {
                 bool dead = !enemy.isAlive;
                 keep = dead ? 0.96f : 0.84f;
-                if (!dead) enemy.Shove(ahead * Mathf.Min(speed * 0.8f, 12f) + Vector3.up * 2f);
-                ServerWear(dead ? 2f : 4f);
+                if (!dead && (speed < tossFrom || !enemy.ServerToss(launch))) enemy.Shove(ahead * Mathf.Min(speed * 0.8f, 12f) + Vector3.up * 2f);
+                if (!dead && enemy.isTossed) keep = 0.94f;
+                ServerWear(dead || enemy.isTossed ? 1.5f : 4f);
             }
-            else if (player != null && landed && player.motor != null)
+            else if (player != null && player.motor != null)
             {
-                Vector3 side = Vector3.ProjectOnPlane(player.transform.position - center, Vector3.up).normalized;
-                player.motor.AddImpulse((ahead + side * 0.35f).normalized * Mathf.Min(speed * 0.8f, 16f) + Vector3.up * Mathf.Min(7f, 2.5f + speed * 0.25f));
-                keep = 0.93f;
+                if (speed < tossFrom) player.motor.AddImpulse((ahead + side * 0.35f).normalized * (speed * 0.8f) + Vector3.up * 2.5f);
+                else player.motor.ServerToss(launch);
+                keep = 0.95f;
             }
             StrikeRpc(point, Mathf.Clamp01(speed / 18f), keep);
+        }
+
+        public static Vector3 LaunchVelocity(Vector3 way, float pace)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(way, Vector3.up).normalized;
+            pace = Mathf.Clamp(pace, 0f, 32f);
+            return flat * (4f + pace * 1.05f) + Vector3.up * (7f + pace * 0.6f);
+        }
+
+        internal virtual void SpareLeaver(PlayerAgent leaver)
+        {
+            if (IsServer && leaver != null && leaver.vitals != null) struck[leaver.vitals] = Time.time + 0.6f;
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
@@ -104,12 +130,17 @@ namespace Ilhado
         protected virtual void Bang(Collision contact)
         {
             if (!simulates || body.isKinematic || contact.contactCount == 0) return;
-            float jolt = contact.impulse.magnitude / Mathf.Max(1f, body.mass);
             ContactPoint touch = contact.GetContact(0);
             Vehicle other = contact.collider.GetComponentInParent<Vehicle>();
-            if (touch.normal.y > 0.75f && other == null) jolt *= 0.5f;
-            if (jolt < 2.2f || Time.time < nextBang) return;
+            float jolt = Jolt(contact, touch, other);
+            if (!crashExplodes)
+            {
+                BeginImpact(touch, other, jolt);
+                return;
+            }
+            if (jolt < 2.2f || Time.time < nextBang && jolt < lastJolt + 1.5f) return;
             nextBang = Time.time + bangGap;
+            lastJolt = jolt;
             ulong otherId = other != null && other.IsSpawned ? other.NetworkObjectId : 0;
             BangRpc(jolt, touch.point, touch.normal, otherId);
         }
@@ -119,21 +150,42 @@ namespace Ilhado
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId || float.IsNaN(jolt) || !IsFinite(point) || !IsFinite(normal)) return;
             jolt = Mathf.Clamp(jolt, 0f, 40f);
+            if (Hung(jolt)) jolt = Mathf.Min(jolt * towJolt, crashSpeed * 0.9f);
             if ((point - center).sqrMagnitude > 100f) point = center;
-            float wear = Mathf.Pow(Mathf.Max(0f, jolt - 3.2f), 1.35f) * 4f * maxHealth / 600f;
+            Vehicle other = null;
+            if (otherId != 0 && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(otherId, out NetworkObject found)) found.TryGetComponent(out other);
+            if (other == this) other = null;
             BangFxRpc(point, normal, Mathf.Clamp01(jolt / 16f));
-            if (otherId != 0 && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(otherId, out NetworkObject found) && found.TryGetComponent(out Vehicle other))
+            if (other != null && !crashExplodes && SettledWith(other)) return;
+            bool spared = isWhirlSpared;
+            if (other != null) jolt = ServerRam(other, jolt, point, normal);
+            float wear = CrashWear(jolt);
+            if (jolt > gentleSpeed) Debug.Log($"[Batida] {kind} a {jolt:0.0} m/s em {point:0}: perde {wear:0}");
+            if (spared) wear = Mathf.Min(wear, maxHealth * (hasPassengers ? whirlDrivenScars : whirlScars));
+            if (crashExplodes && !spared && (jolt >= crashSpeed || wear >= health.Value))
             {
-                Vector3 push = Vector3.ProjectOnPlane(other.center - center, Vector3.up).normalized;
-                other.AddPush(push * (jolt * body.mass * 0.85f), point);
-                other.ServerWear(wear * 0.7f);
+                ServerCrash();
+                return;
             }
-            for (int i = 0; i < seats.Length && jolt > 12f; i++)
-            {
-                PlayerAgent occupant = seats[i].occupant;
-                if (occupant != null && occupant.vitals != null) occupant.vitals.ApplyDamage(new DamageInfo((jolt - 12f) * 3f, occupant.transform.position, -normal, DamageSource.Fall));
-            }
+            HurtOccupants(jolt, normal, spared ? whirlMercy : 0f);
             ServerWear(wear);
+        }
+
+        bool SettledWith(Vehicle other) => rammed == other && Time.time < rammedUntil;
+
+        float ServerRam(Vehicle other, float jolt, Vector3 point, Vector3 normal)
+        {
+            rammed = other;
+            other.rammed = this;
+            rammedUntil = other.rammedUntil = Time.time + ramGap;
+            float mine = Mathf.Max(1f, body.mass);
+            float theirs = Mathf.Max(1f, other.body.mass);
+            bool together = other.OwnerClientId == OwnerClientId && !other.isParked;
+            float passed = Mathf.Min(together ? jolt * mine / theirs : jolt * mine / (mine + theirs), 26f);
+            other.AddPush(Vector3.ProjectOnPlane(other.center - center, Vector3.up).normalized * (jolt * mine * 0.85f), point);
+            other.HurtOccupants(passed, -normal);
+            other.ServerWear(other.CrashWear(passed) * 0.8f);
+            return together || crashExplodes ? jolt : jolt * theirs / (mine + theirs);
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
@@ -153,6 +205,12 @@ namespace Ilhado
 
         public float ShieldOccupant(DamageInfo info, float amount)
         {
+            if (Shelters(info))
+            {
+                if (info.source != DamageSource.Melee && info.source != DamageSource.Boss) return 0f;
+                ApplyDamage(info);
+                return 0f;
+            }
             bool covered = info.source == DamageSource.Melee || info.source == DamageSource.Boss || info.source == DamageSource.Fire;
             if (!covered || !IsServer) return amount;
             DamageInfo passed = info;

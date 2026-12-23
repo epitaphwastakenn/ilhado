@@ -12,6 +12,9 @@ namespace Ilhado
             public float support;
             public float slide;
             public float weight;
+            public float spin;
+            public float lean;
+            public bool both;
         }
 
         static Frame Pose(float x, float y, float z, float lift, float yaw, float roll, float turn = 0)
@@ -26,9 +29,12 @@ namespace Ilhado
                 grip = Vector3.Lerp(a.grip, b.grip, k),
                 rotation = Quaternion.Slerp(a.rotation, b.rotation, k),
                 turn = Mathf.Lerp(a.turn, b.turn, k),
-                weight = Mathf.Lerp(a.weight, b.weight, k)
+                weight = Mathf.Lerp(a.weight, b.weight, k),
+                lean = Mathf.Lerp(a.lean, b.lean, k)
             };
         }
+
+        public static Frame Blend(Frame a, Frame b, float k) => Mix(a, b, k);
 
         static Frame Hit(float length, float edge, float depth, float lift, float yaw, float roll, float turn)
         {
@@ -120,6 +126,7 @@ namespace Ilhado
                 swing = Mix(swing, jab, thrust ? 1 : low);
             }
             swing.support = support;
+            swing.both = support > 0;
             swing.slide = slide;
             return swing;
         }
@@ -133,7 +140,7 @@ namespace Ilhado
             view.weaponPivot.localRotation = Quaternion.Euler(90, 0, 0);
             view.weaponPivot.localPosition = Vector3.forward * frame.slide;
             Arm(view.rightArm, root, Vector3.zero, 1);
-            if (frame.support <= 0) return false;
+            if (!frame.both) return false;
             Arm(view.leftArm, root, Vector3.forward * frame.support, -1);
             return true;
         }
@@ -152,12 +159,36 @@ namespace Ilhado
     {
         internal byte meleeStep;
         internal bool axeInWood;
+        internal MeleeAct meleeAct;
         MeleeMoves.Frame swingFrame;
+        readonly MeleePoser meleePoser = new MeleePoser();
+        bool spun;
 
-        void SampleSwing()
+        bool artful => meleeAct != null && meleeAct.art != null && holdStyle == HoldStyle.Melee && MeleeArts.Of(heldItem) == meleeAct.art;
+
+        void SampleSwing(float dt)
         {
+            if (artful)
+            {
+                swingFrame = meleePoser.Step(meleeAct, true, sprintBlend, Mathf.Max(proneBlend, swimBlend), dt);
+                return;
+            }
             float t = actionActive && currentAction == AvatarAction.Swing ? actionProgress : 0;
             swingFrame = MeleeMoves.Sample(heldItem.id, t, meleeStep, sprintBlend, Mathf.Max(proneBlend, swimBlend), axeInWood);
+        }
+
+        void UndoSpin()
+        {
+            if (!spun) return;
+            spun = false;
+            if (!tilted) transform.localRotation = Quaternion.identity;
+        }
+
+        void SpinBody()
+        {
+            if (!artful || tilted || Mathf.Abs(swingFrame.spin) < 0.01f) return;
+            spun = true;
+            transform.localRotation = Quaternion.Euler(0f, flipping ? -swingFrame.spin : swingFrame.spin, 0f);
         }
 
         void AlignHands(ref Vector3 rightWorld)
@@ -186,7 +217,7 @@ namespace Ilhado
         void ApplySwing()
         {
             var grip = swingFrame.grip;
-            bool both = swingFrame.support > 0;
+            bool both = swingFrame.both;
             float weight = swingFrame.weight;
             float low = Mathf.Max(proneBlend, swimBlend);
             grip.x = grip.x * (both ? .72f : 1) - .085f;

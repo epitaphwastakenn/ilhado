@@ -54,6 +54,13 @@ namespace Ilhado
             new Tone { fog = new Color(0.75f, 0.8f, 0.83f), density = 0.032f, sun = 0.3f, sunTint = new Color(1f, 0.98f, 0.94f), shadow = 0.4f, ambient = 0.92f, ambientTint = new Color(1f, 1f, 1.02f), grey = 0.6f, low = new Color(0.75f, 0.8f, 0.83f), high = new Color(0.8f, 0.84f, 0.87f), clouds = 0.4f, dark = 0.94f, bright = 0.9f, haze = 42f, exposure = -0.04f, contrast = -4f, saturation = -14f, temperature = -3f }
         };
 
+        public static readonly Tone[] tornadoTones =
+        {
+            new Tone { fog = new Color(0.5f, 0.57f, 0.5f), density = 0.0009f, sun = 0.24f, sunTint = new Color(0.9f, 1f, 0.86f), shadow = 0.55f, ambient = 0.66f, ambientTint = new Color(0.9f, 1.02f, 0.92f), grey = 0.55f, low = new Color(0.68f, 0.74f, 0.6f), high = new Color(0.17f, 0.205f, 0.2f), clouds = 1f, dark = 0.52f, bright = 0.42f, haze = 5f, exposure = 0f, contrast = 7f, saturation = -8f, temperature = -3f },
+            new Tone { fog = new Color(0.66f, 0.72f, 0.8f), density = 0.0013f, sun = 0.3f, sunTint = new Color(0.92f, 0.96f, 1f), shadow = 0.5f, ambient = 0.72f, ambientTint = new Color(0.94f, 0.99f, 1.07f), grey = 0.6f, low = new Color(0.78f, 0.83f, 0.88f), high = new Color(0.28f, 0.33f, 0.41f), clouds = 1f, dark = 0.6f, bright = 0.45f, haze = 7f, exposure = -0.04f, contrast = 5f, saturation = -12f, temperature = -9f },
+            new Tone { fog = new Color(0.74f, 0.53f, 0.33f), density = 0.0013f, sun = 0.34f, sunTint = new Color(1f, 0.78f, 0.5f), shadow = 0.5f, ambient = 0.68f, ambientTint = new Color(1.12f, 0.92f, 0.68f), grey = 0.6f, low = new Color(0.86f, 0.62f, 0.38f), high = new Color(0.33f, 0.2f, 0.12f), clouds = 1f, dark = 0.6f, bright = 0.45f, haze = 7f, exposure = 0f, contrast = 6f, saturation = -2f, temperature = 9f }
+        };
+
         public static WeatherKind kind;
         public static float cover;
         public static float thick;
@@ -83,7 +90,7 @@ namespace Ilhado
             Rest();
         }
 
-        public static Tone ToneOf(WeatherKind which) => tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
+        public static Tone ToneOf(WeatherKind which) => which == WeatherKind.Tornado ? tornadoTones[Game.terrain != null ? Mathf.Clamp((int)Game.terrain.biome, 0, tornadoTones.Length - 1) : 0] : tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
 
         static void Rest()
         {
@@ -168,6 +175,7 @@ namespace Ilhado
                 case WeatherKind.Storm: return 0.55f;
                 case WeatherKind.Snow: return 0.35f;
                 case WeatherKind.Rain: return 0.4f;
+                case WeatherKind.Tornado: return 0.25f + 1.5f * Tornado.Grip(eye);
                 default: return 0f;
             }
         }

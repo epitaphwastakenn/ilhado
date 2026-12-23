@@ -12,12 +12,12 @@ namespace Ilhado
         public float bodyLight = 5f;
         public float bodyReach = 4.6f;
 
-        WeaponController owner;
+        IHeavySource owner;
         float strength;
         bool flowing;
         float flicker = 1f;
 
-        public void Bind(WeaponController controller)
+        public void Bind(IHeavySource controller)
         {
             owner = controller;
             for (int i = 0; i < flow.Length; i++) flow[i].Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -30,7 +30,7 @@ namespace Ilhado
         {
             if (owner == null) return;
             float dt = Time.deltaTime;
-            bool live = owner.isStreaming;
+            bool live = owner.streaming;
             strength = Mathf.MoveTowards(strength, live ? 1f : 0f, dt * (live ? 7f : 3.4f));
             if (live || strength > 0f) owner.AimStream(transform);
             if (live != flowing) Flow(live);

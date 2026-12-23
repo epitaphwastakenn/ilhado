@@ -191,18 +191,18 @@ namespace Ilhado
             return trace;
         }
 
-        public void ReportShot(Vector3 origin, AttackerKind kind, ulong shooterId)
+        public void ReportShot(Vector3 origin, AttackerKind kind, ulong shooterId, float loudness = 1f, bool flash = true)
         {
             if (!Game.isServer) return;
             bool fromPlayer = kind == AttackerKind.Player;
-            if (fromPlayer) TraceOf(Game.FindPlayer(shooterId))?.MarkShot();
+            if (fromPlayer && loudness >= 0.5f && flash) TraceOf(Game.FindPlayer(shooterId))?.MarkShot();
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];
                 if (enemy == null || !enemy.isAlive || !enemy.isAwake || kind == AttackerKind.Enemy && !enemy.isPolice) continue;
                 if (!fromPlayer && enemy.NetworkObjectId == shooterId) continue;
-                if ((enemy.transform.position - origin).sqrMagnitude > shotRange * shotRange) continue;
-                enemy.HearShot(origin, Muffled(enemy.center, origin));
+                if ((enemy.transform.position - origin).sqrMagnitude > shotRange * shotRange * loudness * loudness) continue;
+                enemy.HearShot(origin, Muffled(enemy.center, origin), loudness);
             }
         }
 
@@ -294,7 +294,7 @@ namespace Ilhado
             return prefabs.TryGetValue(enemyId, out GameObject prefab) ? prefab : null;
         }
 
-        public Enemy ServerSpawn(string enemyId, Vector3 position, float healthMultiplier)
+        public Enemy ServerSpawn(string enemyId, Vector3 position, float healthMultiplier, bool exact = false)
         {
             if (!Game.isServer) return null;
             GameObject prefab = PrefabFor(enemyId);
@@ -303,7 +303,7 @@ namespace Ilhado
                 Debug.LogWarning("[Inimigos] Prefab de inimigo não encontrado: " + enemyId);
                 return null;
             }
-            Vector3 spot = GroundAt(position);
+            Vector3 spot = exact ? position + Vector3.up * 0.05f : GroundAt(position);
             GameObject instance = Instantiate(prefab, spot, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
             Enemy enemy = instance.GetComponent<Enemy>();
             NetworkObject networkObject = instance.GetComponent<NetworkObject>();
@@ -317,7 +317,7 @@ namespace Ilhado
             return enemy;
         }
 
-        public Enemy ServerSpawnChampion(string enemyId, Vector3 position, PlayerAgent prey)
+        public Enemy ServerSpawnChampion(string enemyId, Vector3 position, PlayerAgent prey, int fighters = 1)
         {
             if (!Game.isServer) return null;
             GameObject prefab = PrefabFor(enemyId);
@@ -332,7 +332,7 @@ namespace Ilhado
                 Destroy(instance);
                 return null;
             }
-            enemy.ServerPrepare(Enemy.championHealth, spot);
+            enemy.ServerPrepare(Enemy.ChampionHealth(enemy.maxHealth, fighters) / Mathf.Max(1f, enemy.maxHealth), spot);
             enemy.ServerMakeChampion();
             networkObject.Spawn(true);
             if (prey == null) return enemy;
@@ -442,7 +442,7 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive) continue;
+                if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
                 if (Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
                 if (BossBase.IsFighting(player)) continue;
                 preyBuffer.Add(player);

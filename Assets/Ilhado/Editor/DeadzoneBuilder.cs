@@ -26,7 +26,12 @@ namespace Ilhado.EditorTools
             var library = ScriptableObject.CreateInstance<DeadzoneLibrary>();
             library.name = DeadzoneLibrary.resourcePath;
             library.sets = new GameObject[themes.Length];
-            for (int i = 0; i < themes.Length; i++) library.sets[i] = Attempt((Biome)i, themes[i]);
+            library.places = new DeadzoneLibrary.Place[themes.Length];
+            for (int i = 0; i < themes.Length; i++)
+            {
+                library.sets[i] = Attempt((Biome)i, themes[i]);
+                library.places[i] = new DeadzoneLibrary.Place { districts = Family((Biome)i, themes[i] + "_d_"), litter = Family((Biome)i, themes[i] + "_l_"), border = Family((Biome)i, themes[i] + "_b_") };
+            }
             BuildKit.SaveAsset(library, libraryPath);
             AssetDatabase.SaveAssets();
         }
@@ -42,6 +47,19 @@ namespace Ilhado.EditorTools
                 Debug.LogException(error);
                 return null;
             }
+        }
+
+        static GameObject[] Family(Biome biome, string prefix)
+        {
+            var result = new List<GameObject>();
+            string[] files = Directory.GetFiles(BlenderModel.folder + "/DEADZONE", prefix + "*.bytes");
+            System.Array.Sort(files, string.CompareOrdinal);
+            foreach (string file in files)
+            {
+                GameObject prefab = Attempt(biome, Path.GetFileNameWithoutExtension(file));
+                if (prefab != null) result.Add(prefab);
+            }
+            return result.ToArray();
         }
 
         public static void Rebuild()
@@ -68,8 +86,7 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(folder);
             GameObject root = BuildKit.NewObject("Zona_" + theme, null, Layers.world);
             var set = root.AddComponent<DeadzoneSet>();
-            var air = root.AddComponent<DeadzoneAtmosphere>();
-            air.biome = biome;
+            bool main = System.Array.IndexOf(themes, theme) >= 0;
             var solids = new List<Mesh>();
             var shells = new List<string>();
             var lamps = new List<DeadzoneAtmosphere.Lamp>();
@@ -98,13 +115,28 @@ namespace Ilhado.EditorTools
                     if (kind == "terra") earth.Add(piece.GetComponent<MeshFilter>());
                     if (kind == "malha") renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
                     if (kind == "brilho") pulses.Add(renderer);
-                    if (!landmarks.Contains(fields[1])) details.Add(renderer);
+                    if (!landmarks.Contains(fields[1]) && !fields[1].StartsWith("marco")) details.Add(renderer);
                     continue;
                 }
                 if (kind == "casca") shells.Add(fields[1]);
                 if (fields.Length < 7) continue;
                 var spot = new DeadzoneSet.Spot { kind = fields[1], position = part.pivot, yaw = Number(fields[2]), size = new Vector3(Number(fields[3]), Number(fields[4]), Number(fields[5])) };
-                if (kind == "luz") lamps.Add(Lamp(lampHost.transform, spot));
+                if (kind == "distrito")
+                {
+                    set.title = fields[1];
+                    set.flat = spot.size.x;
+                    set.danger = Mathf.RoundToInt(spot.size.y);
+                    set.gate = spot.size.z > 0.5f;
+                }
+                else if (kind == "entulho")
+                {
+                    set.title = fields[1];
+                    set.flat = spot.size.x;
+                    set.weight = spot.size.y;
+                    set.danger = Mathf.RoundToInt(spot.size.z);
+                    set.lean = spot.yaw > 0.5f;
+                }
+                else if (kind == "luz") lamps.Add(Lamp(lampHost.transform, spot));
                 else if (kind == "nucleo") set.core = spot.position;
                 else
                 {
@@ -112,8 +144,8 @@ namespace Ilhado.EditorTools
                     list.Add(spot);
                 }
             }
-            foreach (string shell in shells) solidHost.AddComponent<MeshCollider>().sharedMesh = BuildKit.Load<Mesh>(folder + (shell == "cobertura" ? "/terra_" : "/malha_") + shell + ".asset");
-            AttachSolids(solidHost, solids, folder + "/Solidos.asset");
+            foreach (string shell in shells) solidHost.AddComponent<MeshCollider>().sharedMesh = BuildKit.Load<Mesh>(folder + (shell.StartsWith("cobertura") ? "/terra_" : "/malha_") + shell + ".asset");
+            if (solids.Count > 0) AttachSolids(solidHost, solids, folder + "/Solidos.asset");
             set.crates = Take(spots, "caixa");
             set.rooms = Take(spots, "sala");
             set.dens = Take(spots, "toca");
@@ -125,12 +157,25 @@ namespace Ilhado.EditorTools
             set.tops = Take(spots, "mesa");
             set.views = Take(spots, "vista");
             set.beams = Take(spots, "feixe");
+            set.pits = Take(spots, "cova");
+            foreach (DeadzoneSet.Spot pit in set.pits) set.depth = Mathf.Max(set.depth, -pit.position.y);
             set.earth = earth.ToArray();
-            air.lamps = lamps.ToArray();
-            air.pulses = pulses.ToArray();
-            air.details = details.ToArray();
-            Dress(air, biome, theme);
-            air.beams = System.Array.ConvertAll(set.beams, spot => Beam(root.transform, spot, theme));
+            if (main)
+            {
+                var air = root.AddComponent<DeadzoneAtmosphere>();
+                air.biome = biome;
+                air.lamps = lamps.ToArray();
+                air.pulses = pulses.ToArray();
+                air.details = details.ToArray();
+                Dress(air, biome, theme);
+                air.beams = System.Array.ConvertAll(set.beams, spot => Beam(root.transform, spot, theme));
+            }
+            else
+            {
+                set.lamps = lamps.ToArray();
+                set.pulses = pulses.ToArray();
+                set.details = details.ToArray();
+            }
             Debug.Log($"[Builder] Zona Morta {theme}: {triangles} triângulos, {solids.Count} sólidos, {lamps.Count} luzes, {set.crates.Length} caixas, {set.dens.Length} tocas.");
             return BuildKit.SavePrefab(root, prefabFolder + "/" + theme + ".prefab");
         }

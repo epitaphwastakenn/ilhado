@@ -50,6 +50,8 @@ MonoBehaviour:
   - {fileID: 8642263369379439382}
   - {fileID: 61102411203101671}
   stilts: []
+  lowParts: []
+  tallParts: []
   pulseSpeed: 5.5
   pulseAmount: 0.28
 --- !u!1 &407367986985391644

@@ -17,7 +17,7 @@ namespace Ilhado
         const int siegeBreaksPerFrame = 25;
         const float roofReach = 2.3f;
         const float rockDepth = 1.2f;
-        const float roofHalf = BuildingSystem.halfCell + 0.12f;
+        const float roofMargin = 0.12f;
 
         static readonly List<StructurePiece> besieged = new List<StructurePiece>();
         static readonly List<StructurePiece> roofScratch = new List<StructurePiece>();
@@ -72,9 +72,8 @@ namespace Ilhado
             for (int i = 0; i < roofScratch.Count; i++)
             {
                 StructurePiece roof = roofScratch[i];
-                if (!BuildText.IsSurface(roof.kind) || roof.transform.position.y < position.y + 0.6f) continue;
-                Vector3 local = Quaternion.Inverse(roof.transform.rotation) * (position - roof.transform.position);
-                if (Mathf.Abs(local.x) <= roofHalf && Mathf.Abs(local.z) <= roofHalf) return true;
+                if (!BuildText.IsSurface(roof.kind) && roof.kind != PieceKind.Ramp || roof.transform.position.y < position.y + 0.6f) continue;
+                if (BuildingSystem.Covers(roof, position, roofMargin)) return true;
             }
             return false;
         }

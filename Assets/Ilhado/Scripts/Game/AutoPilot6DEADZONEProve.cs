@@ -51,7 +51,7 @@ namespace Ilhado
         {
             string map = Game.world.map.id + "_";
             var results = new List<ItemStack>();
-            foreach (string id in new[] { PoiDeadZone.coreTable, PoiDeadZone.caseTable })
+            foreach (string id in new[] { PoiDeadZone.coreTable, PoiDeadZone.caseTable, PoiDeadZone.districtTable })
             {
                 LootTable table = Game.data.FindLoot(map + id);
                 Check(pilot, table != null, "tabela " + map + id);
@@ -146,8 +146,8 @@ namespace Ilhado
 
         static IEnumerator Altitude(AutoPilot pilot, PlayerAgent player)
         {
-            player.vitals.godMode = true;
-            player.ServerTeleport(Feet(new Vector3(0f, 0f, 90f)), 0f);
+            player.vitals.godMode = false;
+            player.ServerTeleport(Feet(new Vector3(0f, 0f, Deadzone.radius + 28f)), 0f);
             float limit = Time.time + 16f;
             while (Time.time < limit && player.vitals.dose01 > 0f) yield return null;
             float highest = 0f;
@@ -171,7 +171,7 @@ namespace Ilhado
         {
             foreach (Enemy enemy in Object.FindObjectsByType<Enemy>()) if (enemy.IsSpawned) enemy.ServerVanish();
             Vector3 middle = Feet(new Vector3(0f, 0f, 20f));
-            player.ServerTeleport(Feet(new Vector3(0f, 0f, 84f)), 0f);
+            player.ServerTeleport(Feet(new Vector3(0f, 0f, Deadzone.radius + 22f)), 0f);
             yield return Wait(1f);
             Check(pilot, player.vitals.dose01 <= 0f || !Deadzone.Contains(player.transform.position, 0f), "fora da zona a dose não sobe");
             player.vitals.godMode = false;

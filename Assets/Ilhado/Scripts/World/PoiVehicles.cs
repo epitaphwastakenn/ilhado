@@ -604,8 +604,25 @@ namespace Ilhado
             }
         }
 
-        public static void Tractor(PoiBuild b, Vector3 position, float yaw, Swatch paint)
+        public static void Harvester(PoiBuild b, Vector3 position, float yaw, bool clears)
         {
+            Quaternion r = Pose(b, position, yaw, 1.15f, 1.7f, out float baseY);
+            int seed = PoiGoods.Seed(b, position);
+            Swatch paint = seed % 3 == 0 ? Swatch.ClothYellow : seed % 3 == 1 ? Swatch.ClothGreen : Swatch.ClothRed;
+            if (!Drivable(b, "colheitadeira", new Vector3(position.x, baseY, position.z), r, paint, seed) || !clears) return;
+            for (int k = -1; k <= 2; k++) b.Obstacle(position + Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, k * 2.2f), k > 0 ? 2.6f : 1.8f);
+        }
+
+        public static void Tractor(PoiBuild b, Vector3 position, float yaw, Swatch paint) => Tractor(b, position, yaw, paint, position, yaw);
+
+        public static void Tractor(PoiBuild b, Vector3 position, float yaw, Swatch paint, Vector3 parking, float parkingYaw)
+        {
+            Quaternion standing = Pose(b, parking, parkingYaw, 0.9f, 1.12f, out float parkingY);
+            if (Drivable(b, "trator", new Vector3(parking.x, parkingY, parking.z), standing, paint, PoiGoods.Seed(b, position)))
+            {
+                b.Obstacle(position, 1.6f);
+                return;
+            }
             Quaternion r = Pose(b, position, yaw, 0.8f, 1.1f, out float baseY);
             Vector3 o = new Vector3(position.x, baseY, position.z);
             var f = new ItemFrame(b, o, r);

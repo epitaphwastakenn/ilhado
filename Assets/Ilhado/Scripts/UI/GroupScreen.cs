@@ -282,9 +282,16 @@ namespace Ilhado
                 row.clientId = player.OwnerClientId;
                 row.playerName = player.displayName;
                 row.name.text = UiCoreStyle.Escape(player.displayName);
+                bool entering = !player.isIdentified;
+                if (entering) row.name.text = "Alguém chegando";
                 bool sameGroup = myGroup > 0 && theirGroup == myGroup;
                 bool cooling = invitedAt.TryGetValue(player.OwnerClientId, out float sentAt) && now - sentAt < inviteCooldown;
-                if (sameGroup)
+                if (entering)
+                {
+                    row.status.text = "Carregando o mundo...";
+                    row.status.color = UiTheme.textDim;
+                }
+                else if (sameGroup)
                 {
                     row.status.text = "No seu grupo";
                     row.status.color = UiTheme.good;
@@ -301,7 +308,7 @@ namespace Ilhado
                 }
                 row.dot.color = sameGroup ? UiTheme.good : theirGroup > 0 ? UiTheme.info : UiTheme.textDim;
                 row.primaryLabel.text = sameGroup ? "Aliado" : cooling ? "Convidado" : "Convidar";
-                InventoryUi.SetInteractable(row.primary, ready && !sameGroup && !cooling);
+                InventoryUi.SetInteractable(row.primary, ready && !entering && !sameGroup && !cooling);
             }
             Trim(memberRows, members);
             Trim(playerRows, others);

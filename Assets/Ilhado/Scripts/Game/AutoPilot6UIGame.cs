@@ -59,7 +59,7 @@ namespace Ilhado
             AddPart(hud.weather, "Clima");
             AddPart(hud.vehicle, "Panel", "Hints");
             foreach (Transform gain in hud.gains.transform.Find("Column")) if (Visible((RectTransform)gain)) parts.Add((RectTransform)gain);
-            AddPart(hud.groupHints, "Invite", "Hint", "AimInvite");
+            AddPart(hud.groupHints, "Invite");
             foreach (Transform notice in hud.notifications.transform.Find("Column")) if (Visible((RectTransform)notice)) parts.Add((RectTransform)notice);
             foreach (Transform line in hud.chat.transform.Find("Area/Lines")) if (line.name.StartsWith("Line") && Visible((RectTransform)line)) parts.Add((RectTransform)line);
             var clashes = new List<string>();

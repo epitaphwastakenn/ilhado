@@ -45,6 +45,8 @@ namespace Ilhado
             jaw = look.FindPart("boca");
         }
 
+        public override bool isBusy => phase.Value != awake;
+
         public override bool ServerSteer(float dt, Vector3 position, out Vector3 desired)
         {
             desired = Vector3.zero;

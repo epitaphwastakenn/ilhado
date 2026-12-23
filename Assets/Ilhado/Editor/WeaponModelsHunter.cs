@@ -10,6 +10,7 @@ namespace Ilhado.EditorTools
             public void Optic(float y, float start, float end, float foot, float radius, S trim)
             {
                 scopeLens = V(0, y, end) * .001f;
+                int from = kit.vertexCount;
                 float a = start + 80;
                 float b = end - 112;
                 float mid = (a + b) * .5f;
@@ -27,6 +28,7 @@ namespace Ilhado.EditorTools
                 Rod(polymer, V(0, y + radius + 9, mid), V(0, y + radius + 17, mid), 16, 10);
                 Rod(blued, V(radius - 2, y, mid), V(radius + 14, y, mid), 13, 10);
                 Block(trim, 0, y + radius + 5, mid - 14, 3, 6, 2);
+                sightRanges.Add(new Vector2Int(from, kit.vertexCount));
             }
 
             public void Bolt(float z, float y, float half, float travel)

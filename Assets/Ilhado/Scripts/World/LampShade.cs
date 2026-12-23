@@ -26,6 +26,7 @@ namespace Ilhado
         internal float spread = 1f;
         internal float safeRange = 1.1f;
         internal float wallRange = 1000f;
+        internal bool snug;
         internal float probeTime = -1000f;
         internal float sightTime;
         internal float weighTime;

@@ -38,6 +38,7 @@ namespace Ilhado.EditorTools
                 case "mochila_pequena": return SmallBackpack();
                 case "mochila_militar": return MilitaryBackpack();
                 case "mochila_viagem": return HikingBackpack();
+                case "mochila_paraquedas": return ParachuteBackpack();
                 case "bone": return Cap();
                 case "gorro": return Beanie();
                 case "capacete": return Helmet();
@@ -48,6 +49,9 @@ namespace Ilhado.EditorTools
                 case "mascara_gas": return GasMask();
                 case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
                 case Vehicle.canItem:
+                case "municao_20mm":
+                case "missil_guiado":
+                case "bomba_aerea":
                 case Vehicle.kitItem: return VehicleItems.Model(id);
                 case "maca":
                 case "banana":
@@ -62,6 +66,9 @@ namespace Ilhado.EditorTools
                 case "chocolate":
                 case "ensopado":
                 case "suco": return Modeled("JOGADOR/" + id);
+                case "municao_30mm":
+                case "obus_tanque":
+                case "missil_tatico": return Modeled("TERRA/" + id);
                 case "canhao_orbital": return WeaponModels.OrbitalUplink().Shift(new Vector3(0f, 0.126f, 0f));
                 default: return Parcel();
             }
@@ -466,6 +473,29 @@ namespace Ilhado.EditorTools
             Cylinder(kit, new Vector3(-0.2f, 0.47f, 0.01f), Quaternion.Euler(0f, 0f, -90f), new Vector2(0.06f, 0.4f), 10, Swatch.Tarp);
             kit.Box(new Vector3(-0.12f, 0.47f, 0.01f), new Vector3(0.02f, 0.125f, 0.125f), Swatch.ClothBlack);
             kit.Box(new Vector3(0.12f, 0.47f, 0.01f), new Vector3(0.02f, 0.125f, 0.125f), Swatch.ClothBlack);
+            return kit;
+        }
+
+        public static MeshKit ParachuteBackpack()
+        {
+            var kit = new MeshKit();
+            Pack(kit, new Vector3(0.38f, 0.4f, 0.22f), Swatch.ClothOlive, Swatch.ClothBlack);
+            kit.Box(new Vector3(0f, 0.12f, -0.125f), new Vector3(0.24f, 0.16f, 0.05f), Swatch.ClothOlive);
+            kit.Box(new Vector3(0f, 0.195f, -0.128f), new Vector3(0.25f, 0.025f, 0.058f), Swatch.DryBush);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                kit.Box(new Vector3(i * 0.06f, 0.12f, -0.153f), new Vector3(0.025f, 0.17f, 0.006f), Swatch.ClothBlack);
+                kit.Box(new Vector3(i * 0.215f, 0.12f, 0f), new Vector3(0.06f, 0.15f, 0.13f), Swatch.ClothOlive);
+                kit.Box(new Vector3(i * 0.215f, 0.19f, 0f), new Vector3(0.064f, 0.02f, 0.134f), Swatch.DryBush);
+            }
+            kit.Box(new Vector3(0f, 0.36f, -0.045f), new Vector3(0.4f, 0.2f, 0.21f), Swatch.Canvas);
+            kit.Box(new Vector3(0f, 0.47f, -0.045f), new Vector3(0.35f, 0.03f, 0.17f), Swatch.Canvas);
+            kit.Box(new Vector3(0f, 0.36f, -0.153f), new Vector3(0.3f, 0.13f, 0.012f), Swatch.ClothOrange);
+            kit.Box(new Vector3(0f, 0.36f, -0.161f), new Vector3(0.035f, 0.17f, 0.01f), Swatch.ClothBlack);
+            kit.Box(new Vector3(0f, 0.36f, -0.168f), new Vector3(0.06f, 0.028f, 0.012f), Swatch.MetalLight);
+            for (int i = -1; i <= 1; i += 2) kit.Box(new Vector3(i * 0.13f, 0.363f, -0.045f), new Vector3(0.028f, 0.214f, 0.224f), Swatch.ClothBlack);
+            kit.Box(new Vector3(0.212f, 0.36f, -0.06f), new Vector3(0.024f, 0.09f, 0.03f), Swatch.ClothRed);
+            kit.Box(new Vector3(0.236f, 0.36f, -0.06f), new Vector3(0.026f, 0.022f, 0.022f), Swatch.ClothRed);
             return kit;
         }
 

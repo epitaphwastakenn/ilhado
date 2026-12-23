@@ -120,12 +120,33 @@ MonoBehaviour:
     grip: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
     travel: {x: 0, y: 0, z: 0}
     turn: 0
-    loose: 1
-  - kind: 0
+    loose: 0
+  - kind: 8
     mesh: {fileID: 4300000, guid: d6ba39f77ff3d984f9e7149e09e68c33, type: 2}
     pivot: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
-    grip: {x: -0.014, y: 0.074, z: -0.026}
+    grip: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
     travel: {x: 0, y: 0, z: 0}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: f3ad693b5498c09479f3a0c90790b32e, type: 2}
+    pivot: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
+    grip: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
+    travel: {x: 0, y: 0, z: 0}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: 61eba3a87325d7e478723f45a6e03d65, type: 2}
+    pivot: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
+    grip: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
+    travel: {x: 0, y: 0, z: 0}
+    turn: 0
+    loose: 0
+  - kind: 8
+    mesh: {fileID: 4300000, guid: bcb33278a6c6d7941831ce9dab89b544, type: 2}
+    pivot: {x: -0.018000001, y: 0.010000001, z: 0.036000002}
+    grip: {x: 0.009500001, y: 0.056454487, z: 0}
+    travel: {x: 0, y: 0, z: -0.052}
     turn: 0
     loose: 1
   worldMesh: {fileID: 0}

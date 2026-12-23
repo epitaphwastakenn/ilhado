@@ -53,6 +53,7 @@ namespace Ilhado
         {
             if (index < 0 || index >= seats.Length || seats[index].occupant != agent) return;
             seats[index].occupant = null;
+            SpareLeaver(agent);
             Sfx.PlayAt(SfxId.CarDoor, seats[index].anchor.position, 0.6f, Random.Range(0.86f, 0.94f));
             if (index == 0) OnDriverChanged(null);
         }
@@ -81,6 +82,8 @@ namespace Ilhado
 
         public bool InReach(PlayerAgent player, float range) => player != null && (NearestPoint(player.eyePosition) - player.eyePosition).sqrMagnitude <= range * range;
 
+        public virtual float roomNeeded => Mathf.Max(shape.extents.x, shape.extents.z);
+
         public virtual bool isTipped => transform.up.y < 0.35f;
 
         public virtual bool canBoard => isRunnable && !isTipped && speed < boardSpeed;
@@ -92,9 +95,10 @@ namespace Ilhado
             if (service != null) return service;
             if (isTipped) return "[E] Desvirar " + displayName;
             int seat = PickSeat(viewer.eyePosition);
+            if (!IsAllowed(viewer)) return displayName + ": " + lockedWord.ToLowerInvariant();
             if (seat < 0) return displayName + (feminine ? " (lotada)" : " (lotado)");
             if (speed >= boardSpeed) return displayName;
-            return seat == 0 ? "[E] Dirigir " + displayName : "[E] Entrar: " + seats[seat].title;
+            return (seat == 0 ? "[E] Dirigir " + displayName : "[E] Entrar: " + seats[seat].title) + LockHint();
         }
 
         public virtual bool CanInteract(PlayerAgent viewer) => IsSpawned && viewer != null && viewer.isAlive && viewer.seat != null && !viewer.seat.isLinked && !isWreck;
@@ -103,7 +107,7 @@ namespace Ilhado
         {
             if (!CanInteract(viewer) || TryService(viewer)) return;
             if (isTipped) RequestRightRpc();
-            else viewer.seat.RequestEnterRpc(NetworkObjectId);
+            else BeginInteract();
         }
 
         public virtual bool FindExit(int index, out Vector3 point)

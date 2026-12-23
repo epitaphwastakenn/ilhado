@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -43,6 +44,8 @@ namespace Ilhado
         public float caveDensity = 0.034f;
         public float haloReach = 34f;
         public float lampRange = 95f;
+        public float clusterRange = 100f;
+        public float clearRange = 330f;
 
         float nightHaze = 0.17f;
         float nightAmbient = 0.15f;
@@ -57,14 +60,78 @@ namespace Ilhado
         bool detailed = true;
         MaterialPropertyBlock block;
 
+        sealed class Cluster
+        {
+            public Vector3 center;
+            public float reach;
+            public float share;
+            public Renderer[] skins;
+            public bool shown = true;
+        }
+
+        static readonly List<DeadzoneSet> joined = new List<DeadzoneSet>();
+        readonly List<Cluster> clusters = new List<Cluster>();
+        int clusterStep;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            joined.Clear();
+            veil = 0f;
+        }
+
+        public static void Join(DeadzoneSet set) => joined.Add(set);
+
+        void Absorb()
+        {
+            var moreLamps = new List<Lamp>(lamps);
+            var morePulses = new List<Renderer>(pulses);
+            for (int i = 0; i < joined.Count; i++)
+            {
+                DeadzoneSet place = joined[i];
+                if (place == null || place.gameObject == gameObject) continue;
+                moreLamps.AddRange(place.lamps);
+                morePulses.AddRange(place.pulses);
+                if (place.details.Length > 0) clusters.Add(new Cluster { center = place.transform.position, reach = place.flat, share = place.title.Length > 0 ? 1f : 0.55f, skins = place.details });
+            }
+            joined.Clear();
+            lamps = moreLamps.ToArray();
+            pulses = morePulses.ToArray();
+        }
+
+        void Cull(Vector3 eye)
+        {
+            if (clusters.Count == 0) return;
+            float reachable = Mathf.Lerp(clearRange, clusterRange, presence);
+            int count = Mathf.Min(clusters.Count, 12);
+            for (int n = 0; n < count; n++)
+            {
+                clusterStep = (clusterStep + 1) % clusters.Count;
+                Cluster cluster = clusters[clusterStep];
+                float x = cluster.center.x - eye.x;
+                float z = cluster.center.z - eye.z;
+                float range = Mathf.Max(clusterRange, reachable * cluster.share) + cluster.reach + (cluster.shown ? 10f : 0f);
+                bool wanted = x * x + z * z < range * range;
+                if (wanted == cluster.shown) continue;
+                cluster.shown = wanted;
+                for (int i = 0; i < cluster.skins.Length; i++) if (cluster.skins[i] != null) cluster.skins[i].enabled = wanted;
+            }
+        }
+
         public float presence01 => presence;
         public static float veil { get; private set; }
 
         void Start()
         {
             var set = GetComponent<DeadzoneSet>();
+            Absorb();
             shelter = new float[lamps.Length];
-            for (int i = 0; set != null && i < lamps.Length; i++) shelter[i] = lamps[i].light != null ? set.DarknessAt(transform.InverseTransformPoint(lamps[i].light.transform.position)) : 0f;
+            for (int i = 0; i < lamps.Length; i++) shelter[i] = lamps[i].light != null ? Deadzone.DarknessAt(lamps[i].light.transform.position) : 0f;
+            if (fog != null)
+            {
+                ParticleSystem.MainModule haze = fog.main;
+                haze.simulationSpace = ParticleSystemSimulationSpace.World;
+            }
             drone = SoundLoop.Attach(transform, SfxId.DeadzoneDrone);
             drone.transform.localPosition = set != null ? set.core + Vector3.up * 2f : Vector3.up * 2f;
             drone.fadeIn = 1.5f;
@@ -86,19 +153,21 @@ namespace Ilhado
             float dt = Time.deltaTime;
             Vector3 eye = Eye(out bool ready);
             float distance = Deadzone.Distance(eye);
-            float target = ready && Deadzone.exists ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Deadzone.radius + 16f, Deadzone.radius - 14f, distance)) * Deadzone.Height01(eye) : 0f;
+            float outside = Deadzone.exists ? -Deadzone.Depth(eye) : float.MaxValue;
+            float target = ready && Deadzone.exists ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(16f, -14f, outside)) * Deadzone.Height01(eye) : 0f;
             presence = Mathf.MoveTowards(presence, target, dt * 0.9f);
             veil = presence;
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             Detail(ready ? distance : 0f);
             Tint(eye);
             Drift(motes, eye, presence > 0.25f);
-            Glow(eye, distance);
+            if (ready) Cull(eye);
+            Glow(eye, outside);
             PlayerAgent local = Game.localPlayer;
             float dose = local != null && local.vitals != null && local.isAlive ? local.vitals.dose01 : 0f;
             if (volume != null) volume.weight = presence;
             if (sickness != null) sickness.weight = dose * dose;
-            Listen(local, distance, dt);
+            Listen(local, distance, outside, dt);
         }
 
         static Vector3 Eye(out bool ready)
@@ -161,11 +230,12 @@ namespace Ilhado
             else if (!wanted && system.isEmitting) system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
-        void Glow(Vector3 eye, float distance)
+        void Glow(Vector3 eye, float outside)
         {
-            bool near = distance < Deadzone.radius + lampRange;
+            bool near = outside < lampRange;
             if (fog != null)
             {
+                if (near) fog.transform.position = new Vector3(eye.x, Game.terrain != null ? Game.terrain.GetHeight(eye.x, eye.z) + 0.7f : eye.y - 1f, eye.z);
                 if (near && !fog.isEmitting) fog.Play(true);
                 else if (!near && fog.isEmitting) fog.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
@@ -197,10 +267,10 @@ namespace Ilhado
             }
         }
 
-        void Listen(PlayerAgent local, float distance, float dt)
+        void Listen(PlayerAgent local, float distance, float outside, float dt)
         {
             bool alive = local != null && local.isAlive;
-            bool near = distance < Deadzone.radius + 60f;
+            bool near = outside < 60f;
             if (drone != null) drone.Set(near, 1f, 1f);
             bool wearing = alive && Deadzone.Wearing(local);
             if (wearing != masked)

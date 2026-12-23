@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class BuildMenu : UiScreen
+    public partial class BuildMenu : UiScreen
     {
         const float windowWidth = 1056f;
         const float cardWidth = 160f;
@@ -29,6 +29,7 @@ namespace Ilhado
             public TextMeshProUGUI life;
             public int pieceIndex;
             public BuildTier tier;
+            public BuildGroup group;
             public string id;
             public string name;
             public float maxHealth;
@@ -38,7 +39,7 @@ namespace Ilhado
 
         readonly List<Card> cards = new List<Card>();
         readonly List<Card> shown = new List<Card>();
-        readonly InventoryUi.TabButton[] tabs = new InventoryUi.TabButton[3];
+        readonly InventoryUi.TabButton[] tabs = new InventoryUi.TabButton[tabNames.Length];
         readonly StringBuilder builder = new StringBuilder(160);
         RectTransform host;
         RectTransform window;
@@ -47,6 +48,7 @@ namespace Ilhado
         TextMeshProUGUI noteLabel;
         BuildCatalog builtFor;
         BuildTier tier;
+        BuildGroup group;
         bool built;
         bool dirty;
         bool subscribed;
@@ -72,11 +74,10 @@ namespace Ilhado
             RectTransform barRect = UiCoreStyle.Top(bar.rectTransform, tabsHeight);
             barRect.anchoredPosition = new Vector2(0f, -UiCoreStyle.headerHeight);
             barRect.sizeDelta = new Vector2(-4f, tabsHeight);
-            string[] names = { "Madeira", "Pedra", "Metal" };
             for (int i = 0; i < tabs.Length; i++)
             {
-                var value = (BuildTier)i;
-                tabs[i] = InventoryUi.Tab(barRect, names[i], () => SelectTier(value), UiTheme.bodySize);
+                int value = i;
+                tabs[i] = InventoryUi.Tab(barRect, tabNames[i], () => SelectTab(value), UiTheme.bodySize);
                 UiKit.Place(tabs[i].rect, Vector2.zero, Vector2.zero, new Vector2(8f + i * 154f, 0f), new Vector2(150f, tabsHeight));
             }
             grid = UiKit.CreateRect("Pecas", window);
@@ -117,7 +118,9 @@ namespace Ilhado
             selectedId = SelectedPieceId();
             for (int i = 0; i < cards.Count; i++)
             {
-                if (cards[i].id == selectedId && selectedId != null) tier = cards[i].tier;
+                if (cards[i].id != selectedId || selectedId == null) continue;
+                tier = cards[i].tier;
+                group = cards[i].group;
             }
             Refresh();
             Sfx.Play(SfxId.UiOpen, 0.5f);
@@ -176,7 +179,13 @@ namespace Ilhado
             for (int i = 0; i < pieces.Length; i++)
             {
                 var piece = pieces[i];
-                if (InventoryBridge.Missing(piece) || piece.kind == PieceKind.Placeable || piece.kind == PieceKind.Lock) continue;
+                if (InventoryBridge.Missing(piece)) continue;
+                if (piece.group != BuildGroup.None)
+                {
+                    cards.Add(CreateGroupCard(i, piece));
+                    continue;
+                }
+                if (piece.kind == PieceKind.Placeable || piece.kind == PieceKind.Lock) continue;
                 cards.Add(CreateCard(i, piece.id, piece.displayName, piece.tier, piece.maxHealth, piece.icon));
             }
         }
@@ -205,6 +214,9 @@ namespace Ilhado
             UiKit.Stretch(card.life.rectTransform, 6f, 6f, 0f, 10f);
             card.title = UiKit.Label(card.rect, "Nome", card.name, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Top);
             card.title.fontStyle = FontStyles.Bold;
+            card.title.enableAutoSizing = true;
+            card.title.fontSizeMin = UiTheme.tinySize * 0.9f;
+            card.title.fontSizeMax = UiTheme.smallSize;
             UiKit.Place(card.title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(cardWidth - 12f, 44f));
             card.cost = UiKit.Label(card.rect, "Custo", "", UiTheme.tinySize, UiTheme.text, TextAlignmentOptions.Top);
             card.cost.richText = true;
@@ -228,24 +240,16 @@ namespace Ilhado
             }
         }
 
-        void SelectTier(BuildTier value)
-        {
-            if (tier == value) return;
-            tier = value;
-            Refresh();
-            Sfx.Play(SfxId.UiMove, 0.4f);
-        }
-
         void Refresh()
         {
             dirty = false;
-            for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected((int)tier == i);
+            RefreshTabs();
             PlayerInventory inventory = InventoryBridge.LocalInventory();
             shown.Clear();
             for (int i = 0; i < cards.Count; i++)
             {
                 Card card = cards[i];
-                bool visible = card.tier == tier;
+                bool visible = card.group == group && (group != BuildGroup.None || card.tier == tier);
                 if (card.rect.gameObject.activeSelf != visible) card.rect.gameObject.SetActive(visible);
                 if (!visible) continue;
                 int slot = shown.Count;
@@ -253,16 +257,16 @@ namespace Ilhado
                 card.rect.anchorMin = new Vector2(0f, 1f);
                 card.rect.anchorMax = new Vector2(0f, 1f);
                 card.rect.pivot = new Vector2(0f, 1f);
-                card.rect.anchoredPosition = new Vector2(slot % columns * (cardWidth + cardGap), -(slot / columns) * (cardHeight + cardGap));
-                card.affordable = UpdateCost(card, inventory);
+                card.rect.anchoredPosition = SlotPosition(slot);
+                card.affordable = card.group != BuildGroup.None ? UpdateStock(card, inventory) : UpdateCost(card, inventory);
                 InventoryUi.SetText(card.key, slot < GameInput.hotbarCount ? GameInput.KeyLabel(GameButton.Hotbar1 + slot) : string.Empty);
                 PaintCard(card);
             }
             emptyLabel.enabled = cards.Count == 0;
-            int rows = Mathf.Max(1, (shown.Count + columns - 1) / columns);
-            bool noted = tier == BuildTier.Metal;
+            bool noted = tier == BuildTier.Metal || group != BuildGroup.None;
             noteLabel.enabled = noted;
-            windowHeight = UiCoreStyle.headerHeight + tabsHeight + UiTheme.gapLarge * 2f + rows * cardHeight + (rows - 1) * cardGap + (noted ? noteHeight - UiTheme.gapTiny : 0f);
+            noteLabel.text = NoteText(null);
+            windowHeight = UiCoreStyle.headerHeight + tabsHeight + UiTheme.gapLarge * 2f + GridHeight() + (noted ? noteHeight - UiTheme.gapTiny : 0f);
             window.sizeDelta = new Vector2(windowWidth, windowHeight);
         }
 
@@ -308,13 +312,18 @@ namespace Ilhado
         {
             card.hovered = hovered;
             PaintCard(card);
-            noteLabel.text = hovered && builtFor != null ? BuildText.LevelNote(builtFor.pieces[card.pieceIndex]) ?? metalNote : metalNote;
+            noteLabel.text = NoteText(hovered ? card : null);
         }
 
         void Choose(Card card)
         {
             PlayerAgent player = Game.localPlayer;
             if (player == null || player.buildTool == null || !player.buildTool.IsSpawned) return;
+            if (card.group != BuildGroup.None)
+            {
+                ChooseStored(player, card);
+                return;
+            }
             player.buildTool.Select(card.pieceIndex);
             if (!card.affordable) GameEvents.Notify("Faltam materiais para " + card.name, UiTheme.bad);
             Sfx.Play(SfxId.UiConfirm, 0.6f);

@@ -315,7 +315,7 @@ namespace Ilhado
                 return;
             }
             CreateGroup(player);
-            Notify(player, "Grupo criado! Olhe para um amigo e aperte {Group}, ou convide pela lista.", UiTheme.good);
+            Notify(player, "Grupo criado! Aperte {Group} e convide seus amigos pela lista.", UiTheme.good);
         }
 
         [Rpc(SendTo.Server)]

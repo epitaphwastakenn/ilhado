@@ -58,6 +58,9 @@ namespace Ilhado
         }
 
         public const float arenaKeepOut = 160f;
+        const float wideZoneRelief = 22f;
+        const float wideZonePond = 10f;
+        const float wideZoneLevel = 5.6f;
         static readonly float[] ringAngles = BuildRing(16);
 
         public readonly List<PoiSite> sites = new List<PoiSite>();
@@ -134,6 +137,7 @@ namespace Ilhado
                 case PoiKind.FishingCamp: return new PoiKindSpec { radius = 22f, relief = 6f, flat = 0.6f, blend = 7f, paint = 0f, style = GroundStyle.None, priority = 9, road = 1 };
                 case PoiKind.Camp: return new PoiKindSpec { radius = 22f, relief = 8f, flat = 0.78f, blend = 8f, paint = 0.6f, style = GroundStyle.Camp, priority = 10 };
                 case PoiKind.DeadZone: return new PoiKindSpec { radius = DeadzoneGround.radius, relief = 13f, flat = DeadzoneGround.flat / DeadzoneGround.radius, blend = DeadzoneGround.blend, paint = 0f, style = GroundStyle.None, priority = 1, road = 2, critical = true };
+                case PoiKind.Airfield: return new PoiKindSpec { radius = PoiAirfield.radius, relief = 11f, flat = 0.97f, blend = 15f, paint = 0f, style = GroundStyle.None, priority = 1, road = 2, critical = true };
                 case PoiKind.SurvivorCamp: return new PoiKindSpec { radius = 16f, relief = 6f, flat = 0.82f, blend = 7f, paint = 0.5f, style = GroundStyle.Camp, priority = 11 };
                 default: return new PoiKindSpec { radius = biome == Biome.Desert ? 16f : 15f, relief = 5.5f, flat = 0.9f, blend = 7f, paint = 0.5f, style = GroundStyle.Yard, priority = 12, road = 1 };
             }
@@ -141,11 +145,11 @@ namespace Ilhado
 
         public static float FootprintRadius(PoiKind kind, Biome biome) => Spec(kind, biome).radius;
 
-        public static bool Hostile(PoiKind kind) => kind == PoiKind.Camp || kind == PoiKind.Military || kind == PoiKind.DeadZone;
+        public static bool Hostile(PoiKind kind) => kind == PoiKind.Camp || kind == PoiKind.Military || kind == PoiKind.DeadZone || kind == PoiKind.Airfield;
 
         static bool Settled(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Farm || kind == PoiKind.FishingCamp || kind == PoiKind.SurvivorCamp || kind == PoiKind.GasStation;
 
-        static bool KeepsOutOfArena(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Military;
+        static bool KeepsOutOfArena(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Military || kind == PoiKind.Airfield;
 
         static float SameKindSpacing(PoiKind kind)
         {
@@ -175,17 +179,25 @@ namespace Ilhado
             if (Hostile(kind) && other.kind == PoiKind.Trader || kind == PoiKind.Trader && Hostile(other.kind)) required = Mathf.Max(required, (radius + other.radius + 90f) * scale);
             if (Hostile(kind) && Settled(other.kind) || Settled(kind) && Hostile(other.kind)) required = Mathf.Max(required, (radius + other.radius + 55f) * scale);
             if (kind == PoiKind.BossArena && KeepsOutOfArena(other.kind) || other.kind == PoiKind.BossArena && KeepsOutOfArena(kind)) required = Mathf.Max(required, arenaKeepOut + (kind == PoiKind.BossArena ? other.radius : radius));
-            if (kind == PoiKind.DeadZone && KeepsOutOfArena(other.kind) || other.kind == PoiKind.DeadZone && KeepsOutOfArena(kind)) required = Mathf.Max(required, (radius + other.radius + 110f) * scale);
-            if (kind == PoiKind.DeadZone && other.kind == PoiKind.BossArena || kind == PoiKind.BossArena && other.kind == PoiKind.DeadZone) required = Mathf.Max(required, radius + other.radius + 95f);
+            if (kind == PoiKind.DeadZone && KeepsOutOfArena(other.kind) || other.kind == PoiKind.DeadZone && KeepsOutOfArena(kind)) required = Mathf.Max(required, (radius + other.radius + (WideZone(PoiKind.DeadZone) ? 62f : 110f)) * scale);
+            if (WideZone(kind) || WideZone(other.kind)) required = Mathf.Max(required, radius + other.radius + 28f);
+            if (kind == PoiKind.DeadZone && other.kind == PoiKind.BossArena || kind == PoiKind.BossArena && other.kind == PoiKind.DeadZone) required = Mathf.Max(required, radius + other.radius + (WideZone(PoiKind.DeadZone) ? 60f : 95f));
             if (kind == PoiKind.Farm && other.kind == PoiKind.BossArena || kind == PoiKind.BossArena && other.kind == PoiKind.Farm) required = Mathf.Max(required, 130f);
             return required;
         }
+
+        bool WideZone(PoiKind kind) => kind == PoiKind.DeadZone && settings.generation >= 3;
 
         void PlaceSite(PoiRule rule, int ordinal, System.Random random)
         {
             PoiKind kind = rule.kind;
             PoiKindSpec spec = Spec(kind, settings.biome);
             float radius = rule.footprint > 0f ? rule.footprint : spec.radius;
+            if (WideZone(kind))
+            {
+                radius = DeadzoneGround.wideRadius;
+                spec.relief = wideZoneRelief;
+            }
             bool found = false;
             Vector2 best = Vector2.zero;
             var bestProbe = new Probe();
@@ -269,6 +281,7 @@ namespace Ilhado
                 case PoiKind.Military: return Mathf.Max(0f, 0.62f - reach) * 14f;
                 case PoiKind.Trader: return reach * 4f;
                 case PoiKind.DeadZone: return Mathf.Abs(reach - 0.62f) * 16f;
+                case PoiKind.Airfield: return Mathf.Max(0f, 0.5f - reach) * 10f;
                 case PoiKind.Farm: return Mathf.Clamp(Mathf.Abs(NearestTownish(point) - 190f) - 70f, 0f, 200f) * 0.05f + (settings.biome == Biome.Desert ? Mathf.Clamp(NearestPond(point) - 40f, 0f, 200f) * 0.05f : 0f);
                 case PoiKind.GasStation: return Mathf.Clamp(RoadsideDistance(point) - 25f, 0f, 200f) * 0.06f;
                 default: return 0f;
@@ -329,7 +342,7 @@ namespace Ilhado
 
         static bool Major(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Military || kind == PoiKind.Trader;
 
-        static bool NeedsNetwork(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Farm || kind == PoiKind.GasStation || kind == PoiKind.Military || kind == PoiKind.Outpost;
+        static bool NeedsNetwork(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Farm || kind == PoiKind.GasStation || kind == PoiKind.Military || kind == PoiKind.Outpost || kind == PoiKind.Airfield;
 
         void NameShores()
         {
@@ -366,7 +379,7 @@ namespace Ilhado
             probe = new Probe();
             TerrainShape shape = terrain.shape;
             if (kind == PoiKind.FishingCamp) return EvaluateShore(radius, center, reliefLimit, out probe);
-            if (shape != null && shape.pondCount > 0 && shape.InPond(center.x, center.y, radius + 6f)) return false;
+            if (shape != null && shape.pondCount > 0 && shape.InPond(center.x, center.y, WideZone(kind) ? radius - wideZonePond : radius + 6f)) return false;
             if (pass < 2 && shape != null && settings.biome == Biome.Desert && shape.InCanyon(center.x, center.y)) return false;
             if (shape != null)
             {
@@ -412,7 +425,7 @@ namespace Ilhado
             probe.score = relief * 0.9f;
             if (kind == PoiKind.DeadZone)
             {
-                float raise = Mathf.Max(0f, sea + DeadzoneGround.MinimumLevel(settings.biome) - probe.level);
+                float raise = Mathf.Max(0f, sea + Mathf.Max(DeadzoneGround.MinimumLevel(settings.biome), WideZone(kind) ? wideZoneLevel : 0f) - probe.level);
                 if (raise > 1.5f + pass * 2f) return false;
                 probe.level += raise;
                 probe.score += raise * 3f;
@@ -584,8 +597,9 @@ namespace Ilhado
             }
             else
             {
-                patches.Add(new TerrainPatch { center = center, flatRadius = info.radius * spec.flat, blend = spec.blend, height = site.level, flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
+                patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(info.kind) ? DeadzoneGround.flat : info.radius * spec.flat, blend = spec.blend, height = site.level, flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
             }
+            if (info.kind == PoiKind.Airfield) PoiAirfield.Pave(site, patches);
             switch (info.kind)
             {
                 case PoiKind.Village:
@@ -610,6 +624,7 @@ namespace Ilhado
                 case PoiKind.Trader: return radius - 2f;
                 case PoiKind.Landmark: return radius * 0.45f;
                 case PoiKind.DeadZone: return 9f;
+                case PoiKind.Airfield: return 46f;
                 case PoiKind.Outpost: return radius * 0.6f;
                 case PoiKind.GasStation: return 6f;
                 case PoiKind.FishingCamp: return radius * 0.55f;
@@ -631,6 +646,7 @@ namespace Ilhado
                 case PoiKind.Village: return "Vilarejo " + (ordinal + 1);
                 case PoiKind.Farm: return "Fazenda " + (ordinal + 1);
                 case PoiKind.Military: return "Base Militar";
+                case PoiKind.Airfield: return "Base Aérea";
                 case PoiKind.Camp: return "Acampamento " + (ordinal + 1);
                 case PoiKind.SurvivorCamp: return "Abrigo " + (ordinal + 1);
                 case PoiKind.FishingCamp: return "Pesqueiro " + (ordinal + 1);

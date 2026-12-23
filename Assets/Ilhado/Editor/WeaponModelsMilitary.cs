@@ -115,10 +115,14 @@ namespace Ilhado.EditorTools
             g.Band(blued, 49, 400, 443, 19);
             g.Band(polymer, 49, 529, 581, 18);
             g.Band(steel, 49, 546, 554, 19);
+            int from = g.kit.vertexCount;
             g.Strip(polymer, 18, 13, (414, 59), (441, 103), (454, 104), (464, 48));
+            g.sightRanges.Add(new Vector2Int(from, g.kit.vertexCount));
             g.Band(blued, 49, 451, 474, 17);
+            from = g.kit.vertexCount;
             g.Shell(polymer, 5, (-78, 78, 103, 16), (-30, 77, 103, 19), (-14, 77, 87, 16));
             g.Pin(-48, 91, 22, 7, steel);
+            g.sightRanges.Add(new Vector2Int(from, g.kit.vertexCount));
             return g.Irons(-50, 448, 98, 99);
         }
 

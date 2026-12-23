@@ -33,6 +33,7 @@ MonoBehaviour:
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0
+  reservedCells: 0
   armor: 0
   tint:
     serializedVersion: 2
@@ -44,6 +45,8 @@ MonoBehaviour:
   health: 0
   stamina: 0
   useTime: 2.5
+  temporaryHealth: 0
+  numbSeconds: 0
   spawnPrefab: {fileID: 0}
   placeKey: 
   effects: []

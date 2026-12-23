@@ -34,7 +34,7 @@ namespace Ilhado
 
         public bool isProne => simulating ? stance == PlayerStance.Prone : (moveFlags.Value & flagProne) != 0;
         public bool isSliding => simulating ? stance == PlayerStance.Sliding : (moveFlags.Value & flagSliding) != 0;
-        public bool isLimping => agent != null && agent.vitals != null && agent.vitals.isLegBroken;
+        public bool isLimping => agent != null && agent.vitals != null && agent.vitals.isLegBroken && !agent.vitals.isNumb;
         public float lean => leanAmount;
         public float proneBlend { get; private set; }
         public float slideBlend { get; private set; }

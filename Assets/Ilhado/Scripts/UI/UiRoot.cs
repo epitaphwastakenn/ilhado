@@ -62,6 +62,7 @@ namespace Ilhado
         public BuildMenu buildMenu { get; private set; }
         public GroupScreen group { get; private set; }
         public DoorLockScreen doorLock { get; private set; }
+        public AttachmentScreen attachments { get; private set; }
         public AdminScreen admin { get; private set; }
 
         public UiMode mode { get; private set; } = UiMode.Menu;
@@ -174,6 +175,7 @@ namespace Ilhado
             buildMenu = CreateScreen<BuildMenu>(screensCanvas, "BuildMenu");
             group = CreateScreen<GroupScreen>(screensCanvas, "Group");
             doorLock = CreateScreen<DoorLockScreen>(screensCanvas, "DoorLock");
+            attachments = CreateScreen<AttachmentScreen>(screensCanvas, "Attachments");
             admin = CreateScreen<AdminScreen>(screensCanvas, "Admin");
             death = CreateScreen<DeathScreen>(popupsCanvas, "Death");
             pause = CreateScreen<PauseMenu>(popupsCanvas, "Pause");
@@ -351,7 +353,6 @@ namespace Ilhado
             }
             if (groupKey)
             {
-                if (alive && !AnyGameScreenOpen() && hud != null && hud.groupHints != null && hud.groupHints.HandleGroupKey()) return;
                 ToggleGameScreen(group);
                 return;
             }
@@ -426,7 +427,7 @@ namespace Ilhado
 
         bool ModalOpen() => IsOpen(pause) || IsOpen(settings) || IsOpen(creator) || IsOpen(dialog) || IsOpen(death) || IsOpen(mainMenu) || IsOpen(loading);
 
-        bool AnyGameScreenOpen() => IsOpen(inventory) || IsOpen(trader) || IsOpen(map) || IsOpen(buildMenu) || IsOpen(group) || IsOpen(doorLock) || IsOpen(admin);
+        bool AnyGameScreenOpen() => IsOpen(inventory) || IsOpen(trader) || IsOpen(map) || IsOpen(buildMenu) || IsOpen(group) || IsOpen(doorLock) || IsOpen(attachments) || IsOpen(admin);
 
         static bool IsOpen(UiScreen screen) => screen != null && screen.isOpen;
 
@@ -453,6 +454,7 @@ namespace Ilhado
             if (buildMenu != keep) Close(buildMenu);
             if (group != keep) Close(group);
             if (doorLock != keep) Close(doorLock);
+            if (attachments != keep) Close(attachments);
             if (admin != keep) Close(admin);
         }
 
@@ -512,6 +514,14 @@ namespace Ilhado
             if (inventory == null || station == null || !CanShowGameScreen()) return;
             PrepareGameScreen(inventory);
             inventory.OpenCrafting(station);
+        }
+
+        public void OpenRecipe(ItemDefinition item)
+        {
+            int recipe = CraftingGuide.RecipeFor(item);
+            if (recipe < 0 || !CanShowGameScreen()) return;
+            ShowTab(ScreenTab.Crafting);
+            if (inventory != null && inventory.crafting != null) inventory.crafting.Reveal(recipe);
         }
 
         public void ShowTab(ScreenTab tab)
@@ -579,6 +589,14 @@ namespace Ilhado
             PrepareGameScreen(doorLock);
             doorLock.Show(door);
             Open(doorLock);
+        }
+
+        public void OpenAttachments(CraftingStation station)
+        {
+            if (attachments == null || station == null || !CanShowGameScreen()) return;
+            PrepareGameScreen(attachments);
+            attachments.Show(station);
+            Open(attachments);
         }
 
         public void OpenPause()

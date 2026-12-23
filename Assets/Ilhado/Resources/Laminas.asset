@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21da997856c8462d9695a69fdbb70482, type: 3}
+  m_Name: Laminas
+  m_EditorClassIdentifier: Assembly-CSharp::Ilhado.MeleeLibrary
+  ribbon: {fileID: 7079630804572350042, guid: c628248e4dd883140874ecd4802d89de, type: 3}
+  glows:
+  - {fileID: 1692229081954560510, guid: 3ff1fe4dbb55ac94eb8a31e00219ebb2, type: 3}
+  - {fileID: 4504302447697992710, guid: 5d717afda6579fa47bb091f43c4343df, type: 3}
+  - {fileID: 1337011333798996826, guid: 72a759aa22edd8f4a94962962a79ff4c, type: 3}
+  - {fileID: 4477357703093296660, guid: 91b28252509fa6e4d903e1a206cb2171, type: 3}
+  wave: {fileID: 6551294534641974696, guid: 05cdd62c525365940accc97824985530, type: 3}
+  cutSpark: {fileID: 6686877178100751046, guid: 8f4a9ee31e8e67941abfbef4dd479e8a, type: 3}
+  lightSpark: {fileID: 1769382931965491545, guid: b09aee52511174c41a6bc85bb3e73ccb, type: 3}
+  parrySpark: {fileID: 6374185009144979519, guid: 6462ba87073dafd489ae6a4e1859ed64, type: 3}
+  blockSpark: {fileID: 8174601759708331190, guid: e9d17fbb721dedb4882656c084476cca, type: 3}
+  chargeGlint: {fileID: 8027235818686180330, guid: ab666ff9eef88a74f8c582b9406e48e5, type: 3}
+  slamDust: {fileID: 4267690466249731017, guid: 9809731188e0a734dbfacf691eeaa66e, type: 3}
+  lightRing: {fileID: 7511853364101125950, guid: 54a6ad274a7914a49979a068d81a0b34, type: 3}
+  venomHit: {fileID: 6732000584613726757, guid: 755d1e69c4cf9ce40b5c17fbd1ad65fb, type: 3}
+  venomBurst: {fileID: 6967415699943059704, guid: 49aa37ded568b59419ab23500da7f751, type: 3}
+  venomCloud: {fileID: 2735710191699590782, guid: c4f07eff0c3278d4f96692a006658319, type: 3}

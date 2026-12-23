@@ -105,6 +105,7 @@ namespace Ilhado
         WeaponDefinition runtimeFists;
 
         ushort heldIndex;
+        uint heldExtraValue;
         int heldVersionValue;
         float nextFireTime;
         float pressBufferUntil = -1f;
@@ -243,13 +244,18 @@ namespace Ilhado
             Unsubscribe();
             if (IsOwner) ResetMotorModifiers();
             DestroyScope();
+            ClearAttachments();
             pendingHits.Clear();
+            crescents.Clear();
+            ClearArtFx();
         }
 
         public override void OnDestroy()
         {
             Unsubscribe();
             DestroyScope();
+            ClearAttachments();
+            ClearArtFx();
             if (runtimeFists != null) Destroy(runtimeFists);
             base.OnDestroy();
         }
@@ -280,9 +286,16 @@ namespace Ilhado
             UpdateBolt(Time.time);
             UpdateCase();
             if (IsOwner) OwnerUpdate(Time.deltaTime);
-            else WatchReload(Time.deltaTime);
+            else
+            {
+                WatchReload(Time.deltaTime);
+                WatchArts(Time.deltaTime);
+            }
+            if (crescents.Count > 0) ServerWaves(Time.deltaTime);
+            if (IsServer) MeleeVenom.ServerTick();
             UpdateBusterFx();
             UpdateHeavyFx();
+            UpdateAttachments(Time.deltaTime);
         }
 
         void LateUpdate()
@@ -304,15 +317,18 @@ namespace Ilhado
         void RefreshHeld(bool force)
         {
             ushort index = CurrentHeldIndex();
-            if (!force && index == heldIndex && (index == 0 || heldItem != null)) return;
+            uint extra = CurrentHeldExtra();
+            if (!force && index == heldIndex && extra == heldExtraValue && (index == 0 || heldItem != null)) return;
             ItemDefinition item = Game.items != null ? Game.items.Get(index) : null;
-            bool changed = force || index != heldIndex || item != heldItem;
+            bool changed = force || index != heldIndex || item != heldItem || extra != heldExtraValue;
             heldIndex = index;
+            heldExtraValue = extra;
             heldItem = item;
-            heldWeapon = item != null ? item.weapon : null;
+            heldWeapon = WeaponFit.Of(item, extra);
             if (!changed) return;
             heldVersionValue++;
             CancelBolt();
+            TakeUpArt();
             if (IsOwner) OnOwnerHeldChanged();
         }
 
@@ -328,6 +344,8 @@ namespace Ilhado
             ResumeBolt(now);
             sequenceAcked = sequenceSent;
             reloadSequence = sequenceSent;
+            loadAcked = loadSent;
+            loadBase = loadSent;
             ammoInMagazine = isGunHeld && inventory != null ? Mathf.Min(inventory.heldStack.data, magazineSize) : 0;
             RefreshReserve();
             if (isGunHeld && heldIndex == reloadItem && now < reloadResumeUntil && inventory != null && SameLocation(inventory.heldLocation, reloadLocation))
@@ -346,6 +364,7 @@ namespace Ilhado
 
         void CancelOwnerActions()
         {
+            if (isLoadingRounds) StopRounds(false);
             isReloading = false;
             reloadProgress01 = 0f;
             usingItem = false;
@@ -361,6 +380,7 @@ namespace Ilhado
             dryFired = false;
             isAiming = false;
             scopeView = false;
+            StopArt();
             recoil.Reset();
             CancelBolt();
             CancelCharge();
@@ -393,7 +413,7 @@ namespace Ilhado
             {
                 ItemDefinition item = Game.items != null ? Game.items.Get(stack.item) : null;
                 WeaponDefinition weapon = item != null ? item.weapon : null;
-                if (weapon != null && weapon.isGun)
+                if (weapon != null && weapon.isGun && !ReloadPace.Singles(weapon))
                 {
                     serverReloadUntil = Time.time + weapon.reloadTime / Mathf.Max(0.1f, StatMultiplier(stats, StatId.ReloadSpeedPercent)) * serverReloadShare;
                     serverReloadLocation = location;
@@ -408,8 +428,8 @@ namespace Ilhado
 
         void SyncAmmoFromInventory()
         {
-            if (!isGunHeld || inventory == null || isReloading) return;
-            if ((ushort)(sequenceSent - sequenceAcked) != 0) return;
+            if (!isGunHeld || inventory == null || isReloading && !loadsSingly) return;
+            if ((ushort)(sequenceSent - sequenceAcked) != 0 || loadsPending != 0) return;
             ItemStack stack = inventory.heldStack;
             if (stack.item != heldIndex) return;
             ammoInMagazine = Mathf.Min(stack.data, magazineSize);
@@ -423,6 +443,7 @@ namespace Ilhado
             {
                 if (heldWeapon.ammoItem != null) ammoInReserve = inventory.model.Count(Game.items.IndexOf(heldWeapon.ammoItem));
                 if (heldWeapon.ammoItem != null && AdminSystem.endlessAmmo) ammoInReserve = Mathf.Max(ammoInReserve, magazineSize);
+                else ammoInReserve = Mathf.Max(0, ammoInReserve - loadsPending);
                 return;
             }
             if (heldItem.isStackable) ammoInReserve = inventory.model.Count(heldIndex);
@@ -477,13 +498,15 @@ namespace Ilhado
             ApplyMotorModifiers();
             UpdateScope();
             CheckAckTimeout(time);
+            CheckLoadTimeout(time);
         }
 
         void UpdateGun(float dt, float time, bool blocked, bool sprinting)
         {
             WeaponDefinition weapon = heldWeapon;
             bool drawn = time >= drawUntil;
-            if (isReloading) UpdateReload(dt, time);
+            if (isLoadingRounds) UpdateRounds(dt, time, blocked);
+            else if (isReloading) UpdateReload(dt, time);
             isAiming = !blocked && GameInput.aimHeld && !isReloading && !sprinting && drawn && !boltHoldsAim;
             aimBlend = Mathf.MoveTowards(aimBlend, isAiming ? 1f : 0f, dt / Mathf.Max(0.01f, weapon.adsTime));
             LatchScope(blocked, sprinting, drawn, time);
@@ -508,7 +531,7 @@ namespace Ilhado
                 if (fireLocked && !triggerHeld) fireLocked = false;
                 if (!fireLocked && GameInput.firePressed)
                 {
-                    pressBufferUntil = time + pressBufferTime;
+                    pressBufferUntil = Mathf.Max(pressBufferUntil, time + pressBufferTime);
                     if (weapon.fireMode == FireMode.Burst && burstLeft <= 0) burstLeft = Mathf.Max(1, weapon.burstCount);
                 }
                 if (GameInput.reloadPressed) StartReload(time);
@@ -692,7 +715,7 @@ namespace Ilhado
             Transform hold = model != null ? model.holdPoint : null;
             if (hold == null || heldItem == null) return false;
             Vector3 local = heldItem.holdOffset;
-            if (heldWeapon != null) local += Quaternion.Euler(heldItem.holdEuler) * heldWeapon.muzzleLocal;
+            if (heldWeapon != null) local += Quaternion.Euler(heldItem.holdEuler) * heldWeapon.muzzleTip;
             position = hold.TransformPoint(local);
             return true;
         }
@@ -726,6 +749,7 @@ namespace Ilhado
             }
             spread += weapon.airSpread * airWeight;
             spread += bloom * Mathf.Lerp(1f, adsBloomFactor, ads);
+            if (weapon.hasBipod) spread *= Mathf.Lerp(1f, WeaponFit.bracedSpread, brace01);
             PlayerStats bonus = StatsFor(weapon);
             return spread * (bonus != null ? bonus.Reduction(StatId.SpreadReductionPercent, 0.25f) : 1f);
         }
@@ -749,6 +773,7 @@ namespace Ilhado
             float first = pattern != null && pattern.Length > 0 ? pattern[0].y : 1f;
             float multiplier = Mathf.Lerp(1f, weapon.adsRecoilMultiplier, aimBlend) * (stats != null ? stats.Reduction(StatId.RecoilReductionPercent, 0.25f) : 1f);
             multiplier *= StanceRecoil(motor);
+            if (weapon.hasBipod) multiplier *= Mathf.Lerp(1f, WeaponFit.bracedRecoil, brace01);
             float jitter = weapon.recoilJitter;
             float pitchUp = (step.y + Random.Range(-jitter, jitter) * 0.5f) * multiplier;
             float yawRight = (step.x + Random.Range(-jitter, jitter)) * multiplier;
@@ -842,7 +867,7 @@ namespace Ilhado
         public void PlayRemoteFire(ProjectileSpec spec, Vector3 muzzle)
         {
             ItemDefinition item = Game.items != null ? Game.items.Get(spec.weaponItem) : null;
-            WeaponDefinition weapon = item != null && item.weapon != null ? item.weapon : heldWeapon;
+            WeaponDefinition weapon = item != null && item.weapon != null ? WeaponFit.Of(item, spec.extra) : heldWeapon;
             Vector3 direction = spec.velocity.sqrMagnitude > 0.0001f ? spec.velocity.normalized : transform.forward;
             if (spec.plasma > 0)
             {
@@ -906,13 +931,14 @@ namespace Ilhado
             reloadElapsed = 0f;
             reloadProgress01 = 0f;
             float speed = stats != null ? stats.Multiplier(StatId.ReloadSpeedPercent) : 1f;
-            reloadDuration = Mathf.Max(0.25f, heldWeapon.reloadTime / Mathf.Max(0.1f, speed));
+            loadsSingly = ReloadPace.Singles(heldWeapon);
+            reloadDuration = loadsSingly ? PlanRounds(Mathf.Max(0.1f, speed)) : Mathf.Max(0.25f, heldWeapon.reloadTime / Mathf.Max(0.1f, speed));
             reloadItem = heldIndex;
             reloadLocation = inventory != null ? inventory.heldLocation : ItemLocation.none;
-            reloadResumeUntil = time + reloadDuration;
+            reloadResumeUntil = loadsSingly ? 0f : time + reloadDuration;
             isAiming = false;
             burstLeft = 0;
-            if (inventory != null && IsSpawned) inventory.RequestReloadRpc();
+            if (inventory != null && IsSpawned && !loadsSingly) inventory.RequestReloadRpc();
             ShowReload(0f);
         }
 
@@ -921,7 +947,7 @@ namespace Ilhado
             float before = reloadStage;
             reloadElapsed += dt;
             reloadProgress01 = Mathf.Clamp01(reloadElapsed / reloadDuration);
-            PlayReloadCues(heldWeapon, before, reloadStage, reloadLength, reloadRounds, reloadFromEmpty, null);
+            PlayReloadCues(heldWeapon, reloadOrder, before, reloadStage, null);
             if (reloadElapsed < reloadDuration) return;
             isReloading = false;
             reloadResumeUntil = 0f;
@@ -935,6 +961,11 @@ namespace Ilhado
 
         void UpdateMelee(float time, bool blocked)
         {
+            if (act.art != null)
+            {
+                UpdateArts(time, blocked);
+                return;
+            }
             WeaponDefinition melee = activeMelee;
             bool fists = melee != null && heldWeapon == null;
             float contact = punchSide >= 0 ? punchContact : swingContact;
@@ -1219,7 +1250,7 @@ namespace Ilhado
             {
                 motor.fovMultiplier = 1f;
                 motor.lookScale = 1f;
-                motor.moveMultiplier = 1f;
+                motor.moveMultiplier = ArtPace();
                 return;
             }
             float ads = Ease(aimBlend);
@@ -1301,7 +1332,7 @@ namespace Ilhado
             remaining = held.data;
             if (player == null || !player.isAlive || held.isEmpty || held.data == 0) return fireRejected;
             ItemDefinition item = Game.items != null ? Game.items.Get(held.item) : null;
-            WeaponDefinition weapon = item != null ? item.weapon : null;
+            WeaponDefinition weapon = WeaponFit.Of(item, held.extra);
             if (weapon == null || !weapon.usesAmmo) return fireRejected;
             if (Time.time < serverReloadUntil && SameLocation(inventory.heldLocation, serverReloadLocation)) return fireRejected;
             if (WaterRules.BlocksShot(player)) return fireRejected;
@@ -1310,6 +1341,7 @@ namespace Ilhado
             double shotTime = ShotTime(data.time, now);
             if (shotTime - serverLastShot < ShotInterval(weapon, stats) * rateTolerance) return fireRejected;
             serverLastShot = shotTime;
+            session.open = false;
             Vector3 origin = ServerOrigin(data.origin);
             Vector3 direction = data.direction.normalized;
             float spread = Mathf.Clamp(float.IsNaN(data.spread) ? 0f : data.spread, MinSpread(weapon, stats), MaxSpread(weapon));
@@ -1360,22 +1392,31 @@ namespace Ilhado
             if (projectiles == null || speed < 0.01f) return;
             Vector3 forward = spec.velocity / speed;
             int count = pattern.count;
-            float splitDamage = pattern.splitDamage;
             spec.shot = projectiles.NextShot();
-            float splitLife = 1f / (pattern.splitCount * Mathf.Max(1, (int)pattern.basePellets));
             for (int i = 0; i < count; i++)
             {
-                ProjectileSpec pellet = spec;
+                ProjectileSpec pellet = Pellet(spec, pattern, i, extraPelletDamage);
                 pellet.velocity = pattern.Direction(forward, i) * speed;
-                pellet.seed = pattern.IsSeed(i);
-                bool extra = pattern.IsExtra(i);
-                if (extra) pellet.damage *= extraPelletDamage;
-                if (extra && pellet.heavy > 0) pellet.explosionDamage *= extraPelletDamage;
-                pellet.damage *= splitDamage;
-                pellet.explosionDamage *= splitDamage;
-                pellet.lifeOnHit *= extra ? splitLife * extraPelletDamage : splitLife;
                 projectiles.SpawnServer(pellet, lag);
             }
+        }
+
+        public static ProjectileSpec Pellet(ProjectileSpec spec, ShotPattern pattern, int index, float extraDamage)
+        {
+            ProjectileSpec pellet = spec;
+            float split = pattern.splitDamage;
+            float life = 1f / (pattern.splitCount * Mathf.Max(1, (int)pattern.basePellets));
+            float extra = pattern.IsExtra(index) ? extraDamage : 1f;
+            float blast = split * (pellet.heavy > 0 ? extra : 1f);
+            float share = Mathf.Max(1, (int)pattern.basePellets) / (float)pattern.count;
+            pellet.seed = pattern.IsSeed(index);
+            pellet.damage *= extra * split;
+            pellet.explosionDamage *= blast;
+            pellet.lifeOnHit *= life * extra;
+            pellet.isSurplus = index >= Mathf.Max(1, (int)pattern.basePellets);
+            pellet.structureShare = share / Mathf.Max(0.01f, extra * split);
+            pellet.blastShare = share / Mathf.Max(0.01f, blast);
+            return pellet;
         }
 
         bool ServerDouble(bool claimed)
@@ -1401,9 +1442,8 @@ namespace Ilhado
         {
             if ((short)(sequence - sequenceAcked) > 0) sequenceAcked = sequence;
             lastAckTime = Time.time;
-            if (item != heldIndex || !isGunHeld || isReloading || (short)(sequence - reloadSequence) <= 0) return;
-            int pending = AdminSystem.endlessAmmo ? 0 : (ushort)(sequenceSent - sequenceAcked);
-            ammoInMagazine = Mathf.Clamp(ammo - pending, 0, magazineSize);
+            if (item != heldIndex || !isGunHeld || isReloading && !loadsSingly || (short)(sequence - reloadSequence) <= 0) return;
+            ammoInMagazine = PredictedAmmo(ammo);
             if (result == fireFree && !heldWeapon.isChannelled) LuckyShotFx();
         }
 
@@ -1440,10 +1480,11 @@ namespace Ilhado
                 {
                     return piece.ServerRepair(player) ? MeleeSurface.Repair : MeleeSurface.None;
                 }
-                float toolDamage = BuildingSystem.ToolDamage(piece.tier, weaponItem);
+                bool device = piece.device != null;
+                float toolDamage = device ? fists ? 0f : damage : BuildingSystem.ToolDamage(piece.tier, weaponItem);
                 if (toolDamage <= 0f)
                 {
-                    ToolHint(BuildingSystem.ToolHint(piece.tier));
+                    ToolHint(device ? "Com a mão não quebra: use arma, ferramenta ou explosivo" : BuildingSystem.ToolHint(piece.tier));
                     return MeleeSurface.Blocked;
                 }
                 var structureHit = new DamageInfo(toolDamage, hit.point, direction, DamageSource.Melee).WithAttacker(AttackerKind.Player, OwnerClientId, weaponItem);
@@ -1464,7 +1505,9 @@ namespace Ilhado
             if (damageable == null) return surface;
             bool headshot = DamageSystem.IsHeadshot(target, hit.point);
             var info = new DamageInfo(damage * (headshot ? 1.5f : 1f), hit.point, direction, DamageSource.Melee, headshot).WithAttacker(AttackerKind.Player, OwnerClientId, weaponItem);
-            return DamageSystem.Apply(damageable, info) ? surface : MeleeSurface.None;
+            if (!DamageSystem.Apply(damageable, info)) return MeleeSurface.None;
+            ServerOnHit(target, hit.point, info.amount, Game.projectiles != null ? Game.projectiles.NextShot() : 0, false);
+            return surface;
         }
 
         void ToolHint(string text)
@@ -1511,7 +1554,7 @@ namespace Ilhado
             ActionFxRpc(AvatarAction.Throw, 0);
         }
 
-        void SpawnExplosive(ItemDefinition item, WeaponDefinition weapon, ushort itemIndex, Vector3 origin, Vector3 velocity)
+        void SpawnExplosive(ItemDefinition item, WeaponDefinition weapon, ushort itemIndex, Vector3 origin, Vector3 velocity, bool impact = false)
         {
             Quaternion rotation = velocity.sqrMagnitude > 0.01f ? Quaternion.LookRotation(velocity) : Quaternion.identity;
             GameObject instance = Instantiate(item.spawnPrefab, origin, rotation);
@@ -1523,6 +1566,7 @@ namespace Ilhado
             }
             Explosive explosive = instance.GetComponent<Explosive>();
             if (explosive != null) explosive.Arm(weapon, itemIndex, OwnerClientId, velocity);
+            if (explosive != null && impact) explosive.ArmImpact(transform);
             networkObject.Spawn(true);
         }
 
@@ -1670,7 +1714,8 @@ namespace Ilhado
                 lifeOnHit = Mathf.Max(0f, StatValue(stats, StatId.LifeOnHit)),
                 hitscan = straight,
                 electric = (byte)Mathf.Clamp(StatInt(stats, StatId.ElectricBullets), 0, 3),
-                burnDps = Mathf.Clamp(StatValue(stats, StatId.FireBullets), 0f, 50f)
+                burnDps = Mathf.Clamp(StatValue(stats, StatId.FireBullets), 0f, 50f),
+                extra = weapon.fitted
             };
             return weapon.isHeavy ? ShapeHeavy(weapon, stats, spec) : spec;
         }
@@ -1717,7 +1762,7 @@ namespace Ilhado
         static float MinSpread(WeaponDefinition weapon, PlayerStats stats)
         {
             float reduction = stats != null ? stats.Reduction(StatId.SpreadReductionPercent, 0.25f) : 1f;
-            return Mathf.Min(weapon.adsSpread, weapon.hipSpread) * reduction * 0.8f;
+            return Mathf.Min(weapon.adsSpread, weapon.hipSpread) * reduction * 0.8f * (weapon.hasBipod ? WeaponFit.bracedSpread : 1f);
         }
 
         static float MaxSpread(WeaponDefinition weapon) => Mathf.Max(weapon.hipSpread, weapon.adsSpread) + weapon.moveSpread + weapon.airSpread + weapon.maxBloom + 1f;
@@ -1733,9 +1778,11 @@ namespace Ilhado
             }
         }
 
-        public static float FlashScale(WeaponDefinition weapon)
+        public static float FlashScale(WeaponDefinition weapon) => ClassFlash(weapon.weaponClass) * weapon.flashScale;
+
+        static float ClassFlash(WeaponClass weaponClass)
         {
-            switch (weapon.weaponClass)
+            switch (weaponClass)
             {
                 case WeaponClass.Pistol: return 0.75f;
                 case WeaponClass.Smg: return 0.85f;
@@ -1748,7 +1795,7 @@ namespace Ilhado
             }
         }
 
-        static bool EjectsShell(WeaponDefinition weapon)
+        internal static bool EjectsShell(WeaponDefinition weapon)
         {
             if (weapon.fireMode == FireMode.Bolt || weapon.isHeavy && weapon.action != WeaponAction.Spin) return false;
             switch (weapon.weaponClass)

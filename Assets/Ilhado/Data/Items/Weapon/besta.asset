@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.ItemDefinition
   id: besta
   displayName: Besta
-  description: 'Silenciosa e mortal. O virote cai bastante: mire um pouco acima.'
+  description: "Quase n\xE3o faz barulho e acerta na hora, sempre reto. O corpo mal sente: mire na cabe\xE7a."
   category: 1
   rarity: 1
   width: 4
@@ -33,6 +33,7 @@ MonoBehaviour:
   clothingSlot: 0
   storageWidth: 0
   storageHeight: 0
+  reservedCells: 0
   armor: 0
   tint:
     serializedVersion: 2
@@ -44,6 +45,8 @@ MonoBehaviour:
   health: 0
   stamina: 0
   useTime: 1
+  temporaryHealth: 0
+  numbSeconds: 0
   spawnPrefab: {fileID: 0}
   placeKey: 
   effects: []

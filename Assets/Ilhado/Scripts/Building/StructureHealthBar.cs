@@ -76,7 +76,9 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.isAlive || !UiFocus.inGame || UiFocus.gameplayBlocked) return null;
-            if (!StructurePiece.TryGetAimed(player.AimRay(), aimRange, out StructurePiece piece)) return null;
+            StructurePiece hammered = player.buildTool != null ? player.buildTool.hammerPiece : null;
+            if (!StructurePiece.TryGetAimed(player.AimRay(), aimRange, out StructurePiece piece) && hammered == null) return null;
+            if (hammered != null) piece = hammered;
             if (piece.secondsSinceHit < hitMemory) return piece;
             bool tool = player.buildTool != null && (player.buildTool.isActive || player.buildTool.hammerPiece == piece);
             if (!tool) return null;
@@ -131,6 +133,11 @@ namespace Ilhado
             {
                 keys.Add(GameInput.FireLabel());
                 keys.Add("Consertar  " + Price(piece.repairPrice + unit, material >= piece.repairPrice));
+            }
+            if (piece.furniture != null && piece.furniture.hasVariants)
+            {
+                keys.Add(GameInput.AimLabel());
+                keys.Add(piece.furniture.variantAction);
             }
             if (!piece.hasLevels || piece.level.Value >= StructurePiece.maxLevel) return;
             int price = BuildText.UpgradeCost(piece.kind, piece.level.Value);

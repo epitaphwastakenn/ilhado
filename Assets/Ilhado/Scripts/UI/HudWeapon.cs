@@ -28,8 +28,18 @@ namespace Ilhado
         int shownVersion = -1;
         float punch;
         bool visible;
+        RectTransform launcherRow;
+        Image launcherIcon;
+        Image launcherFill;
+        TextMeshProUGUI launcherCount;
+        TextMeshProUGUI launcherKey;
+        int shownGrenades = -1;
+        int launcherVersion = -1;
+        bool shownBraced;
 
-        public float visibleHeight => visible ? panel.sizeDelta.y : 0f;
+        const float launcherHeight = 40f;
+
+        public float visibleHeight => visible ? panel.sizeDelta.y + (launcherRow.gameObject.activeSelf ? launcherHeight + 6f : 0f) : 0f;
 
         public void Build(Hud owner)
         {
@@ -62,6 +72,7 @@ namespace Ilhado
             reloadRect.anchoredPosition = new Vector2(0f, 6f);
             reloadRect.sizeDelta = new Vector2(-28f, 8f);
             reloadBack.gameObject.SetActive(false);
+            BuildLauncher();
             tween = UiCoreTween.Attach(panel, 0.14f);
             tween.Hide();
         }
@@ -70,15 +81,59 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             WeaponController weapon = player != null && hud != null && hud.isVisible ? player.weapon : null;
-            ItemDefinition item = weapon != null && player.isAlive && !(player.seat != null && player.seat.isDriver) ? weapon.heldItem : null;
+            ItemDefinition item = weapon != null && player.isAlive && !(player.seat != null && player.seat.isPosed && !player.seat.canShoot) ? weapon.heldItem : null;
             if (item != null && (item.weapon == null || !item.weapon.isGun && !item.weapon.isEnergy)) item = null;
             SetVisible(item != null);
             if (item == null) return;
             if (item != shownItem) Bind(item);
+            ShowLauncher(weapon);
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (definition.isEnergy) UpdateEnergy(weapon, dt);
             else UpdateGun(weapon, definition, dt);
+        }
+
+        void BuildLauncher()
+        {
+            Image back = UiKit.Panel(panel, "LancaGranadas", UiTheme.panel, false);
+            launcherRow = back.rectTransform;
+            UiKit.Place(launcherRow, new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 6f), new Vector2(188f, launcherHeight));
+            UiKit.Outline(launcherRow, UiTheme.border);
+            launcherIcon = UiKit.Icon(launcherRow, "Granada", null);
+            UiKit.Place(launcherIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(32f, 32f));
+            launcherIcon.preserveAspect = true;
+            launcherCount = UiCoreStyle.Line(UiKit.Label(launcherRow, "Quantas", string.Empty, UiTheme.bodySize, UiTheme.text, TextAlignmentOptions.Left));
+            launcherCount.fontStyle = FontStyles.Bold;
+            UiKit.Place(launcherCount.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(48f, 1f), new Vector2(50f, 32f));
+            launcherKey = UiCoreStyle.Line(UiKit.Label(launcherRow, "Tecla", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Right));
+            launcherKey.fontStyle = FontStyles.Bold;
+            UiKit.Place(launcherKey.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-12f, 1f), new Vector2(110f, 26f));
+            launcherFill = UiKit.Panel(launcherRow, "Carga", UiTheme.accent, false);
+            launcherRow.gameObject.SetActive(false);
+        }
+
+        void ShowLauncher(WeaponController weapon)
+        {
+            bool show = weapon.hasLauncher;
+            if (launcherRow.gameObject.activeSelf != show) launcherRow.gameObject.SetActive(show);
+            if (!show) return;
+            float ready = weapon.launcherReady01;
+            int grenades = weapon.grenadesLeft;
+            if (grenades != shownGrenades || launcherVersion != GameInput.bindingsVersion)
+            {
+                shownGrenades = grenades;
+                launcherVersion = GameInput.bindingsVersion;
+                ItemDefinition grenade = Game.items != null ? Game.items.Find("granada") : null;
+                launcherIcon.sprite = grenade != null ? grenade.icon : null;
+                launcherIcon.enabled = launcherIcon.sprite != null;
+                launcherIcon.color = grenades > 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+                launcherCount.SetText("{0}", grenades);
+                launcherCount.color = grenades > 0 ? UiTheme.text : UiTheme.bad;
+                launcherKey.text = GameInput.KeyLabel(GameButton.Launcher) + " LANÇA";
+            }
+            bool loading = ready < 1f && grenades > 0;
+            if (launcherFill.enabled != loading) launcherFill.enabled = loading;
+            if (loading) UiKit.Place(launcherFill.rectTransform, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(188f * ready, 3f));
         }
 
         void SetVisible(bool show)
@@ -113,7 +168,7 @@ namespace Ilhado
             int reserve = weapon.ammoInReserve;
             if (ammo != shownAmmo)
             {
-                if (shownAmmo != int.MinValue && ammo < shownAmmo) punch = 1f;
+                if (shownAmmo != int.MinValue && (ammo < shownAmmo || weapon.isLoadingRounds)) punch = 1f;
                 shownAmmo = ammo;
                 ammoLabel.SetText("{0}", ammo);
                 PlaceReserve();
@@ -129,11 +184,13 @@ namespace Ilhado
                 else reserveLabel.SetText("/ {0}", reserve);
             }
             int lowThreshold = Mathf.Max(1, Mathf.CeilToInt(definition.magazineSize * 0.25f));
-            Color color = weapon.isReloading ? UiTheme.textDim : ammo <= 0 ? UiTheme.bad : ammo <= lowThreshold ? UiTheme.food : UiTheme.text;
+            Color color = weapon.isReloading && !(weapon.isLoadingRounds && ammo > 0) ? UiTheme.textDim : ammo <= 0 ? UiTheme.bad : ammo <= lowThreshold ? UiTheme.food : UiTheme.text;
             if (ammoLabel.color != color) ammoLabel.color = color;
             Color reserveColor = reserve <= 0 && !weapon.isReloading ? UiTheme.bad : UiTheme.textDim;
             if (reserveLabel.color != reserveColor) reserveLabel.color = reserveColor;
             int state = weapon.isReloading ? 1 : ammo <= 0 ? (reserve > 0 ? 2 : 3) : 0;
+            if (shownBraced != weapon.isBraced) shownState = -1;
+            shownBraced = weapon.isBraced;
             if (state != shownState || shownVersion != GameInput.bindingsVersion)
             {
                 shownState = state;
@@ -143,10 +200,10 @@ namespace Ilhado
                 if (state == 1) modeLabel.text = "RECARREGANDO";
                 else if (state == 2) modeLabel.text = GameInput.KeyLabel(GameButton.Reload) + " RECARREGA";
                 else if (state == 3) modeLabel.text = endless ? "APAGADO" : "SEM MUNIÇÃO";
-                else modeLabel.text = ModeName(definition);
-                modeLabel.color = state == 0 ? UiTheme.textDim : state == 1 ? UiTheme.accent : UiTheme.bad;
+                else modeLabel.text = weapon.isBraced ? "APOIADA" : ModeName(definition);
+                modeLabel.color = state == 0 && weapon.isBraced ? UiTheme.good : state == 0 ? UiTheme.textDim : state == 1 ? UiTheme.accent : UiTheme.bad;
             }
-            if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.reloadProgress01);
+            if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.isLoadingRounds ? weapon.reloadFill01 : weapon.reloadProgress01);
             else if (definition.action == WeaponAction.Charge || definition.action == WeaponAction.Spin) ShowPower(weapon, definition);
             punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
             float scale = 1f + punch * 0.12f;

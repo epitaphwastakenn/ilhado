@@ -30,14 +30,15 @@ namespace Ilhado
         Hotbar9,
         LeanLeft,
         LeanRight,
-        Prone
+        Prone,
+        Launcher
     }
 
     [NoAutoStaticsCleanup]
     public static partial class GameInput
     {
         public const int hotbarCount = 9;
-        public const int buttonCount = (int)GameButton.Prone + 1;
+        public const int buttonCount = (int)GameButton.Launcher + 1;
         const string escapePath = "<Keyboard>/escape";
 
         static InputAction moveAction;
@@ -53,6 +54,7 @@ namespace Ilhado
         static InputAction[] buttonActions;
         static bool ready;
         static int simulatedPresses;
+        static int simulatedHolds;
 
         public static Vector2 simulatedMove;
         public static bool simulatedFire;
@@ -84,6 +86,7 @@ namespace Ilhado
         public static bool flashlightPressed => GameplayPressed(GameButton.Flashlight);
         public static bool rotatePressed => GameplayPressed(GameButton.Rotate);
         public static bool pronePressed => GameplayPressed(GameButton.Prone);
+        public static bool launcherPressed => GameplayPressed(GameButton.Launcher);
 
         public static bool inventoryPressed => UiPressed(GameButton.Inventory);
         public static bool mapPressed => UiPressed(GameButton.Map);
@@ -112,7 +115,7 @@ namespace Ilhado
         public static bool RawHeld(GameButton button)
         {
             Ensure();
-            return buttonActions[(int)button].IsPressed();
+            return (simulatedHolds & 1 << (int)button) != 0 || buttonActions[(int)button].IsPressed();
         }
 
         static bool GameplayPressed(GameButton button)
@@ -136,8 +139,15 @@ namespace Ilhado
 
         public static void SimulatePress(GameButton button) => simulatedPresses |= 1 << (int)button;
 
+        public static void SimulateHold(GameButton button, bool held)
+        {
+            if (held) simulatedHolds |= 1 << (int)button;
+            else simulatedHolds &= ~(1 << (int)button);
+        }
+
         public static void ClearSimulation()
         {
+            simulatedHolds = 0;
             simulatedMove = Vector2.zero;
             simulatedFire = false;
             simulatedFireFrame = -10;
@@ -205,6 +215,7 @@ namespace Ilhado
             buttonActions[(int)GameButton.LeanLeft] = Button("LeanLeft", "<Keyboard>/q");
             buttonActions[(int)GameButton.LeanRight] = Button("LeanRight", "<Keyboard>/e");
             buttonActions[(int)GameButton.Prone] = Button("Prone", "<Keyboard>/z", "<Gamepad>/dpad/left");
+            buttonActions[(int)GameButton.Launcher] = Button("Launcher", "<Keyboard>/x", "<Mouse>/middleButton");
             LoadBindings();
         }
 

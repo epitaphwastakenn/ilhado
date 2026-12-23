@@ -29,6 +29,7 @@ namespace Ilhado
         const float tileHeight = 58f;
         const float tileGap = 6f;
         const int columns = 3;
+        const string unlockEntry = "#destrancar";
 
         static readonly string[] pageNames = { "Itens", "Criaturas", "Chefes", "Veículos", "Lugares", "Jogadores", "Servidor" };
         static readonly string[] groupNames = { "Tudo", "Armas", "Munição", "Roupas", "Comida e cura", "Construção", "Explosivos", "Melhorias", "Outros" };
@@ -268,7 +269,7 @@ namespace Ilhado
                 case AdminPage.Items: AdminSystem.Ask(AdminAction.Item, entry.id, itemAmounts[Mathf.Max(0, itemAmount.value)], target); break;
                 case AdminPage.Creatures: AdminSystem.Ask(giantToggle.value ? AdminAction.Giant : AdminAction.Enemy, entry.id, creatureAmounts[Mathf.Max(0, creatureAmount.value)]); break;
                 case AdminPage.Bosses: AdminSystem.Ask(AdminAction.Boss, entry.id); break;
-                case AdminPage.Vehicles: AdminSystem.Ask(entry.id.Length == 0 ? AdminAction.Repair : AdminAction.Vehicle, entry.id); break;
+                case AdminPage.Vehicles: AdminSystem.Ask(entry.id.Length == 0 ? AdminAction.Repair : entry.id == unlockEntry ? AdminAction.Unlock : AdminAction.Vehicle, entry.id == unlockEntry ? string.Empty : entry.id); break;
                 case AdminPage.Places: AdminSystem.Ask(AdminAction.Place, string.Empty, entry.number); break;
             }
         }
@@ -283,7 +284,7 @@ namespace Ilhado
                 {
                     if (definition == null || string.IsNullOrEmpty(definition.id)) continue;
                     string kind = definition.weapon != null ? InventoryText.WeaponName(definition.weapon) : InventoryText.CategoryName(definition.category);
-                    items.Add(new Entry { id = definition.id, title = definition.displayName, note = kind, icon = definition.icon, color = ItemRules.RarityColor(definition.rarity), group = GroupOf(definition.category), number = (int)definition.category });
+                    items.Add(new Entry { id = definition.id, title = definition.displayName, note = kind, icon = definition.icon, color = ItemRules.RarityColor(definition.rarity), group = IsVehicleAmmo(definition.id) ? 2 : GroupOf(definition.category), number = (int)definition.category });
                 }
             }
             catalog[AdminPage.Items] = items.OrderBy(entry => entry.group).ThenBy(entry => entry.number).ThenBy(entry => entry.title).ToList();
@@ -304,12 +305,12 @@ namespace Ilhado
             }
             catalog[AdminPage.Creatures] = creatures.OrderBy(entry => entry.title).ToList();
             catalog[AdminPage.Bosses] = bosses.OrderBy(entry => entry.title).ToList();
-            var vehicles = new List<Entry> { new Entry { id = string.Empty, title = "Consertar e abastecer", note = "O veículo mais perto", color = UiTheme.good } };
+            var vehicles = new List<Entry> { new Entry { id = string.Empty, title = "Consertar e abastecer", note = "O veículo mais perto", color = UiTheme.good }, new Entry { id = unlockEntry, title = "Destrancar", note = "O veículo mais perto", color = UiTheme.good } };
             if (VehicleSystem.instance != null)
             {
                 foreach (Vehicle vehicle in VehicleSystem.instance.prefabs)
                 {
-                    if (vehicle != null) vehicles.Add(new Entry { id = vehicle.kind, title = vehicle.displayName, note = "Tanque cheio, na sua frente" });
+                    if (vehicle != null) vehicles.Add(new Entry { id = vehicle.kind, title = vehicle.displayName, note = vehicle.armament != null ? "Tanque cheio e com munição" : "Tanque cheio, na sua frente" });
                 }
             }
             catalog[AdminPage.Vehicles] = vehicles;
@@ -326,6 +327,8 @@ namespace Ilhado
             catalog[AdminPage.Places] = places.OrderBy(entry => entry.title).ToList();
         }
 
+        static bool IsVehicleAmmo(string id) => VehicleSystem.instance != null && VehicleSystem.instance.prefabs.Any(vehicle => vehicle != null && vehicle.armament != null && vehicle.armament.stations.Any(station => station.ammo == id));
+
         static int GroupOf(ItemCategory category)
         {
             switch (category)
@@ -341,6 +344,7 @@ namespace Ilhado
                 case ItemCategory.Material:
                 case ItemCategory.Tool: return 5;
                 case ItemCategory.Explosive: return 6;
+                case ItemCategory.Attachment:
                 case ItemCategory.Mod:
                 case ItemCategory.Relic: return 7;
                 default: return 8;

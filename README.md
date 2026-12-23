@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Ilhado" width="100%">
+  <img src="docs/banner.jpg" alt="Ilhado" width="100%">
 </p>
 
 <p align="center">
   <b>Survival multiplayer em ilhas geradas por semente.</b><br>
-  Acorde na praia só de cueca, monte sua base, saqueie cidades e enfrente chefes do tamanho de prédios, com os amigos ou contra eles.
+  Acorde na praia só de cueca, monte sua base, roube um tanque, pilote um caça e enfrente chefes do tamanho de prédios, com os amigos ou contra eles.
 </p>
 
 <p align="center">
@@ -30,13 +30,37 @@ Carros, picapes, jipes e caminhões esperam nas ruas, nos postos e nas bases. En
 | | |
 | :---: | :---: |
 | ![Picape na estrada da Ilha](docs/picape.jpg) | ![Jipe na neve da Tundra](docs/jipe.jpg) |
-| ![Jipe no Deserto](docs/jipe-deserto.jpg) | ![Chegando à cidade na Tundra](docs/estrada-tundra.jpg) |
 
-Achou um heliponto? O helicóptero para sozinho no ar e pousa macio.
+Achou um heliponto? O helicóptero para sozinho no ar e pousa macio. Só não bata: ele explode.
+
+![Helicóptero sobre a Ilha](docs/helicoptero.jpg)
+
+## Do trator ao bombardeiro
+
+Nas fazendas esperam o trator e a colheitadeira, que corta milho, trigo e quem estiver na frente. Nas bases militares, com sorte, um tanque, um blindado ou um caminhão que lança mísseis do outro lado do mapa. Achar a munição é outra história.
 
 | | |
 | :---: | :---: |
-| ![Helicóptero sobre a Ilha](docs/helicoptero.jpg) | ![Helicóptero sobre a Tundra](docs/helicoptero-tundra.jpg) |
+| ![Tanque no campo](docs/tanque.jpg) | ![Caminhão de mísseis lançando](docs/misseis.jpg) |
+| ![Colheitadeira no trigo](docs/colheitadeira.jpg) | ![Helicóptero militar na base aérea](docs/heli-militar.jpg) |
+
+A base aérea guarda caças e um bombardeiro. Eles decolam sozinhos e ajudam a pousar, então dá para voar na primeira tentativa.
+
+![Caça com o turbo ligado](docs/caca.jpg)
+
+| | |
+| :---: | :---: |
+| ![Caça passando sobre a vila](docs/caca-vila.jpg) | ![Base aérea vista do alto](docs/base-aerea.jpg) |
+
+E o helicóptero de carga leva qualquer veículo pendurado no gancho. Com ou sem gente dentro.
+
+![Helicóptero de carga levando um blindado](docs/gancho.jpg)
+
+## Salte
+
+Vista a mochila com paraquedas, pule de onde quiser e plane até a base dos outros. Sem ela, queda alta mata.
+
+![Paraquedas sobre a Tundra](docs/paraquedas.jpg)
 
 ## Do recife ao topo dos prédios
 
@@ -49,20 +73,25 @@ Ondas quebram na praia, corais se escondem no fundo do mar e cada casa, loja e g
 
 ## Construa, tranque e defenda
 
-Fundações, paredes, escadas e portas de madeira, pedra e metal, que encaixam umas nas outras. Com o martelo, o metal sobe até o nível 3. Tranque com cadeado ou senha, acenda tochas e lampiões, marque o território com a bandeira. Dá até para fechar uma caverna e morar nela.
+Fundações, paredes, rampas, escadas e portas de madeira, pedra e metal, retas ou na diagonal, que encaixam umas nas outras. Com o martelo, o metal sobe até o nível 3. Tranque com cadeado ou senha, acenda tochas e lampiões, marque o território com a bandeira. Dá até para fechar uma caverna e morar nela.
 
 ![Casa com braseiro, poste e lampiões ao anoitecer](docs/base-noite.jpg)
 
+Por dentro, a casa é sua: 29 móveis e enfeites, de sofá a relógio que marca a hora. Por fora, arame farpado, armadilhas e uma sentinela que atira com a arma que você der a ela.
+
 | | |
 | :---: | :---: |
-| ![Quarto e bancada à luz de lampião](docs/base-dentro.jpg) | ![Base de metal nos três níveis](docs/metal.jpg) |
+| ![Sala mobiliada](docs/casa-sala.jpg) | ![Cozinha](docs/casa-cozinha.jpg) |
+
+![Sentinela guardando a casa](docs/sentinela.jpg)
 
 ## O tempo vira
 
-Chuva, neblina, tempestade com raios que incendeiam árvores, nevasca, onda de calor e uma parede de areia que atravessa o deserto. Cada um muda o jeito de jogar.
+Chuva, neblina, tempestade com raios que incendeiam árvores, nevasca, onda de calor, uma parede de areia que atravessa o deserto e tornados que arrancam árvores e jogam carros para o alto. Cada um muda o jeito de jogar.
 
 | | |
 | :---: | :---: |
+| ![Tornado chegando à vila](docs/tornado.jpg) | ![Tornado no Deserto](docs/tornado-deserto.jpg) |
 | ![Parede de areia chegando](docs/areia.jpg) | ![Nevasca na cidade](docs/nevasca.jpg) |
 
 ## O fogo se espalha
@@ -79,19 +108,33 @@ Civis, de caça, policiais e militares, com recuo, som, munição e recarga pró
 | :---: | :---: |
 | ![Cajado do Julgamento](docs/cajado.jpg) | ![Mirando deitado](docs/deitado.jpg) |
 
+Na bancada, monte a sua: miras, luneta, supressor, laser, empunhaduras, bipé e até um lança-granadas embaixo do revólver.
+
+![Bancada de armas](docs/bancada.jpg)
+
 Melhorias mudam as balas: elas fazem curva, voltam feito bumerangue, viram gosma, pulam de alvo em alvo com choque, incendeiam ou plantam arbustos. Junte duas iguais e ganhe uma mais forte.
+
+## Prefere resolver de perto?
+
+Dez armas brancas com combos, golpes carregados, guarda e aparar. Tem espada, alabarda, martelo que racha o chão, lâmina de luz que devolve balas e uma espada lendária que solta raios de luz.
+
+| | |
+| :---: | :---: |
+| ![Lâmina de luz](docs/lamina.jpg) | ![Espada do Herói](docs/espada-heroi.jpg) |
 
 ## Zona Morta
 
-Um avião caído, uma usina destruída, um laboratório partido ao meio. Sem máscara de gás você não dura meio minuto lá dentro. Com ela, ainda faltam os zumbis e os mutantes que guardam o melhor saque do jogo.
+Um avião caído, uma usina destruída, um laboratório partido ao meio. Em volta, hospital, escola, abrigos e túneis para uma tarde inteira de exploração. Sem máscara de gás você não dura meio minuto lá dentro. Com ela, ainda faltam os zumbis e os mutantes que guardam o melhor saque do jogo.
 
 | Ilha | Tundra | Deserto |
 | :---: | :---: | :---: |
-| ![Avião caído](docs/zona-ilha.jpg) | ![Usina destruída](docs/zona-tundra.jpg) | ![Laboratório](docs/zona-deserto.jpg) |
+| ![Posto de quarentena](docs/zona-ilha.jpg) | ![Cemitério de carros](docs/zona-tundra.jpg) | ![Entrada da zona no Deserto](docs/zona-deserto.jpg) |
+
+![Um mutante na escola abandonada](docs/zona-escola.jpg)
 
 ## A cidade tem lei
 
-Policiais patrulham as ruas e protegem quem está por perto. Só partem para cima de quem ataca um deles, ou outra pessoa na frente deles. O arsenal da cidade fica na delegacia.
+Policiais patrulham as ruas e protegem quem está por perto. Só partem para cima de quem ataca um deles, ou outra pessoa na frente deles. O arsenal da cidade fica na delegacia, e roubar lá de pé é pedir perseguição. Tente agachado.
 
 ![Policiais](docs/policia.jpg)
 
@@ -103,11 +146,10 @@ A cada cinco noites, um chefe sorteado desperta na Arena e sai andando pelo mapa
 | :---: | :---: |
 | ![Rei Gosma](docs/chefe-gosma.jpg) | ![Árvore Anciã](docs/chefe-arvore.jpg) |
 | ![Yeti Titã](docs/chefe-yeti.jpg) | ![Golem de Gelo](docs/chefe-golem.jpg) |
-| ![Verme da Areia](docs/chefe-verme.jpg) | ![Mecha Bandido](docs/chefe-mecha.jpg) |
 
 ## Altares de desafio
 
-Siga o feixe roxo no céu e chame três inimigos gigantes. Eles largam armas raras com mais chance do que caixa comum. Uma vez em cem, quem atende são três chefes.
+Siga o feixe roxo no céu e chame três inimigos gigantes. Sozinho é quase suicídio: eles saltam, enfurecem e a luta não sai do círculo. Eles largam armas raras com mais chance do que caixa comum. Uma vez em cem, quem atende são três chefes.
 
 | | |
 | :---: | :---: |
@@ -118,8 +160,6 @@ Siga o feixe roxo no céu e chame três inimigos gigantes. Eles largam armas rar
 Para quando C4 não resolve: marque o alvo, corra e olhe para o céu. Dá para ver do outro lado do mapa.
 
 ![O canhão orbital visto do mar](docs/orbital.jpg)
-
-![O canhão orbital visto do alto da Ilha](docs/orbital-ilha.jpg)
 
 ## Quando anoitece, fica escuro mesmo
 

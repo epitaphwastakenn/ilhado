@@ -167,7 +167,7 @@ namespace Ilhado.EditorTools
             placed.Add(new Placed { piece = piece.prefab.GetComponent<StructurePiece>(), matrix = Matrix4x4.TRS(position, rotation, Vector3.one), position = position, posts = new[] { true, true } });
         }
 
-        static Vector3 PostOf(Placed wall, int end) => wall.matrix.MultiplyPoint3x4(new Vector3(end == 0 ? -half : half, 0f, 0f));
+        static Vector3 PostOf(Placed wall, int end) => wall.matrix.MultiplyPoint3x4(new Vector3(end == 0 ? -BuildingSystem.EndOf(wall.piece.kind) : BuildingSystem.EndOf(wall.piece.kind), 0f, 0f));
 
         static void ElectPosts()
         {
@@ -193,6 +193,7 @@ namespace Ilhado.EditorTools
             {
                 int post = Array.IndexOf(entry.piece.posts, step.gameObject);
                 if (post >= 0 && !entry.posts[post]) return false;
+                if (Array.IndexOf(entry.piece.tallParts, step.gameObject) >= 0) return false;
                 int leveled = Array.IndexOf(entry.piece.levelParts, step.gameObject);
                 if (leveled >= 0 && entry.piece.partLevels[leveled] != shownLevel) return false;
             }

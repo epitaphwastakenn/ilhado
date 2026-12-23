@@ -7,14 +7,11 @@ namespace Ilhado
 {
     public class Nameplates : MonoBehaviour, IHudElement
     {
-        public float strangerRange = 60f;
         public float allyRange = 600f;
         public float distanceLabelFrom = 25f;
         public float fadeSpeed = 6f;
-        public float aimLinger = 0.6f;
 
         static readonly Color allyColor = new Color(0.55f, 1f, 0.55f, 1f);
-        static readonly Color strangerColor = new Color(1f, 1f, 1f, 1f);
 
         class Plate
         {
@@ -28,9 +25,6 @@ namespace Ilhado
             public string shownName;
             public int shownDistance = int.MinValue;
             public float alpha;
-            public float linger;
-            public bool ally;
-            public bool styled;
             public bool seen;
         }
 
@@ -52,7 +46,7 @@ namespace Ilhado
             plate.group = plate.rect.gameObject.AddComponent<CanvasGroup>();
             plate.group.blocksRaycasts = false;
             plate.group.alpha = 0f;
-            plate.nameLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Name", string.Empty, UiTheme.smallSize, Color.white, TextAlignmentOptions.Bottom));
+            plate.nameLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Name", string.Empty, UiTheme.smallSize, allyColor, TextAlignmentOptions.Bottom));
             plate.nameLabel.fontStyle = FontStyles.Bold;
             UiKit.Place(plate.nameLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(260f, 26f));
             plate.distanceLabel = UiCoreStyle.Line(UiCoreStyle.OutlinedText(plate.rect, "Distance", string.Empty, UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.Bottom));
@@ -96,26 +90,19 @@ namespace Ilhado
         void Gather(PlayerAgent local, Camera camera, float dt)
         {
             Vector3 eye = camera.transform.position;
-            Vector3 forward = camera.transform.forward;
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || player == local || !player.isAlive) continue;
-                bool ally = Game.groups != null && Game.groups.AreAllies(local, player);
+                if (player == null || player == local || !player.IsSpawned || !player.isAlive || Game.groups == null || !Game.groups.AreAllies(local, player)) continue;
                 Vector3 anchor = Anchor(player);
                 float distance = Vector3.Distance(eye, anchor);
-                if (distance > (ally ? allyRange : strangerRange)) continue;
+                if (distance > allyRange) continue;
                 Plate existing = Find(player);
-                bool aimed = !ally && IsAimed(eye, forward, player, distance);
-                if (!ally && !aimed && (existing == null || existing.linger <= 0f)) continue;
                 if (!HudProjection.WorldToLocal(camera, space, anchor, out Vector2 position)) continue;
                 Plate plate = existing != null ? existing : PlateFor(player);
                 plate.seen = true;
                 if (plate.player != player) Bind(plate, player);
-                if (aimed) plate.linger = aimLinger;
-                else if (!ally) plate.linger -= dt;
-                SetAlly(plate, ally);
                 Present(plate, player, position, distance);
                 Fade(plate, 1f, dt);
             }
@@ -130,20 +117,13 @@ namespace Ilhado
             return null;
         }
 
+        public bool Shows(PlayerAgent player) => Find(player) != null;
+
         static Vector3 Anchor(PlayerAgent player)
         {
             PlayerAvatar avatar = player.avatar;
             if (avatar != null && avatar.nameAnchor != null) return avatar.nameAnchor.position;
             return player.transform.position + Vector3.up * 2.05f;
-        }
-
-        static bool IsAimed(Vector3 eye, Vector3 forward, PlayerAgent player, float distance)
-        {
-            Vector3 chest = player.transform.position + Vector3.up * 1.1f;
-            Vector3 toTarget = chest - eye;
-            float tolerance = Mathf.Max(2f, Mathf.Atan2(0.75f, Mathf.Max(0.1f, distance)) * Mathf.Rad2Deg);
-            if (Vector3.Angle(forward, toTarget) > tolerance) return false;
-            return !Physics.Linecast(eye, chest, Layers.cameraBlockMask, QueryTriggerInteraction.Ignore);
         }
 
         void Bind(Plate plate, PlayerAgent player)
@@ -152,21 +132,8 @@ namespace Ilhado
             plate.shownName = null;
             plate.shownDistance = int.MinValue;
             plate.alpha = 0f;
-            plate.linger = 0f;
             plate.group.alpha = 0f;
-            plate.styled = false;
             if (!plate.rect.gameObject.activeSelf) plate.rect.gameObject.SetActive(true);
-        }
-
-        void SetAlly(Plate plate, bool ally)
-        {
-            if (plate.styled && plate.ally == ally) return;
-            plate.styled = true;
-            plate.ally = ally;
-            plate.nameLabel.color = ally ? allyColor : strangerColor;
-            plate.healthBack.gameObject.SetActive(ally);
-            plate.distanceLabel.gameObject.SetActive(ally);
-            plate.shownDistance = int.MinValue;
         }
 
         void Present(Plate plate, PlayerAgent player, Vector2 position, float distance)
@@ -180,7 +147,6 @@ namespace Ilhado
             plate.rect.anchoredPosition = position;
             float scale = Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(20f, 200f, distance));
             plate.rect.localScale = new Vector3(scale, scale, 1f);
-            if (!plate.ally) return;
             PlayerVitals vitals = player.vitals;
             if (vitals != null) plate.healthFill.fillAmount = Mathf.Clamp01(vitals.health.Value / Mathf.Max(1f, vitals.maxHealth));
             int meters = distance >= distanceLabelFrom ? Mathf.RoundToInt(distance) : -1;

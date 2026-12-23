@@ -27,7 +27,7 @@ namespace Ilhado
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             if (Physics.Raycast(position + Vector3.up * 0.12f, Vector3.down, out RaycastHit hit, 0.4f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.7f) rotation = Quaternion.FromToRotation(Vector3.up, hit.normal) * rotation;
             transform.SetPositionAndRotation(position, rotation);
-            Mesh mesh = item != null ? item.mesh : null;
+            Mesh mesh = WeaponFit.WholeMesh(item, stack.extra);
             meshFilter.sharedMesh = mesh;
             if (item != null && item.material != null) meshRenderer.sharedMaterial = item.material;
             if (mesh == null) return;

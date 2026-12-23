@@ -221,7 +221,7 @@ namespace Ilhado
         {
             if (AdminSystem.IsAdmin(player) && !WeatherPlan.TryParse(argument, out _))
             {
-                ServerNotify(player.OwnerClientId, "Use /clima com: chuva, tempestade, neve, nevasca, areia, calor, neblina ou limpo.", UiTheme.info);
+                ServerNotify(player.OwnerClientId, "Use /clima com: chuva, tempestade, neve, nevasca, areia, calor, neblina, tornado ou limpo.", UiTheme.info);
                 return;
             }
             if (AdminSystem.instance != null) AdminSystem.instance.ServerRun(player, AdminAction.Weather, argument, 1, player.OwnerClientId);

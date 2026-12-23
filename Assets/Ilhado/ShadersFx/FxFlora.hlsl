@@ -45,7 +45,7 @@ float3 FloraSway(float3 positionWS, float3 positionOS, half bound)
 {
     if (_Sway > 0.0)
     {
-        if (_PlantTrees < 0.5 && _PlantShoveShape.w < 0.5) return positionWS;
+        if (_PlantTrees < 0.5 && _PlantShoveShape.w < 0.5 && _PlantWhirl.w < 0.004) return positionWS;
         float4x4 place = GetObjectToWorldMatrix();
         float3 root = float3(place._m03, place._m13, place._m23);
         float rise = max(positionWS.y - root.y, 0.0);

@@ -13,6 +13,7 @@ namespace Ilhado
             public Vector2 outward;
             public int cell;
             public float launch;
+            public float level;
             public int gate = -1;
             public bool main;
             public bool used;
@@ -21,6 +22,7 @@ namespace Ilhado
         const float highwayWidth = 8f;
         const float joinCost = 36f;
         const float jointGap = 26f;
+        const float wideClimb = 5f;
 
         public readonly RoadNetwork network = new RoadNetwork();
         public int spareLinks { get; private set; }
@@ -78,6 +80,7 @@ namespace Ilhado
                 case PoiKind.FishingCamp: return 6.5f;
                 case PoiKind.Cabin: return gate - 10f;
                 case PoiKind.DeadZone: return 9f;
+                case PoiKind.Airfield: return gate - 41f;
                 default: return radius * 0.45f;
             }
         }
@@ -287,11 +290,13 @@ namespace Ilhado
             }
         }
 
-        void AddPort(int site, Vector2 point, Vector2 outward, int gate, bool main)
+        void AddPort(int site, Vector2 point, Vector2 outward, int gate, bool main) => AddPort(site, point, outward, gate, main, sites[site].level);
+
+        void AddPort(int site, Vector2 point, Vector2 outward, int gate, bool main, float level)
         {
-            int cell = Launch(point, outward, sites[site].level, out float launch);
+            int cell = Launch(point, outward, level, out float launch);
             if (cell < 0) return;
-            ports.Add(new Port { index = ports.Count, site = site, point = point, outward = outward, cell = cell, launch = launch, gate = gate, main = main });
+            ports.Add(new Port { index = ports.Count, site = site, point = point, outward = outward, cell = cell, launch = launch, level = level, gate = gate, main = main });
         }
 
         int Launch(Vector2 point, Vector2 outward, float height, out float reach)
@@ -774,7 +779,7 @@ namespace Ilhado
         {
             points = new List<Vector2>();
             PoiSite site = sites[port.site];
-            line.startLevel = site.level;
+            line.startLevel = port.level;
             line.startFlat = 10f;
             if (site.streets != null)
             {
@@ -795,8 +800,8 @@ namespace Ilhado
             points.Add(port.point);
             points.Add(port.point + port.outward * Mathf.Min(site.info.kind == PoiKind.Military || site.info.kind == PoiKind.Trader ? 8f : 4f, port.launch));
             line.startFlat = depth + 1f;
-            line.startTip = site.info.kind == PoiKind.Military ? RoadTip.Compound : site.info.kind == PoiKind.GasStation ? RoadTip.Pumps : RoadTip.Yard;
-            line.startWidth = site.info.kind == PoiKind.Military ? 5.6f : site.info.kind == PoiKind.GasStation ? 11.5f : 0f;
+            line.startTip = site.info.kind == PoiKind.Military || site.info.kind == PoiKind.Airfield ? RoadTip.Compound : site.info.kind == PoiKind.GasStation ? RoadTip.Pumps : RoadTip.Yard;
+            line.startWidth = site.info.kind == PoiKind.Military || site.info.kind == PoiKind.Airfield ? 5.6f : site.info.kind == PoiKind.GasStation ? 11.5f : 0f;
         }
 
         static StreetLine StreetOf(PoiSite site, int gate)
@@ -1325,6 +1330,7 @@ namespace Ilhado
                     if (GateValid(site, gate)) AddPort(i, gate, direction, -1, true);
                 }
             }
+            var tried = new HashSet<Port>();
             while (true)
             {
                 int pick = -1;
@@ -1345,6 +1351,7 @@ namespace Ilhado
                 RoadLine line = Finish(port, Follow(port), type, BranchWidth(kind, type));
                 if (line == null)
                 {
+                    if (settings.generation >= 3) Reopen(port, tried);
                     port.used = true;
                     continue;
                 }
@@ -1352,6 +1359,91 @@ namespace Ilhado
                 SeedLine(line.index);
                 Spread(false);
             }
+            for (int i = 0; i < sites.Count; i++)
+            {
+                if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind)) && !Reached(i)) Insist(i);
+            }
+        }
+
+        bool Reached(int site)
+        {
+            for (int i = 0; i < network.lines.Count; i++)
+            {
+                if (network.lines[i].startSite == site || network.lines[i].endSite == site) return true;
+            }
+            return false;
+        }
+
+        void Reopen(Port port, HashSet<Port> tried)
+        {
+            tried.Add(port);
+            for (int i = 0; i < ports.Count; i++)
+            {
+                if (ports[i].site == port.site) ports[i].used = tried.Contains(ports[i]);
+            }
+        }
+
+        void OpenWide(int index)
+        {
+            PoiSite site = sites[index];
+            for (int turn = 0; turn < 16; turn++)
+            {
+                float yaw = site.yaw + turn * 22.5f;
+                var direction = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
+                Vector2 gate = site.center + direction * (site.info.radius + 4f);
+                float height = terrain.GetHeight(gate.x, gate.y);
+                if (GateValid(site, gate) && Mathf.Abs(height - site.level) < wideClimb) AddPort(index, gate, direction, -1, true, height);
+            }
+        }
+
+        void FaceLevel(PoiSite site)
+        {
+            float best = float.MaxValue;
+            float pick = site.yaw;
+            for (int turn = 0; turn < 32; turn++)
+            {
+                float yaw = site.yaw + turn * 11.25f;
+                var direction = new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
+                Vector2 gate = site.center + direction * (site.info.radius + 4f);
+                if (!GateValid(site, gate)) continue;
+                float gap = Mathf.Abs(terrain.GetHeight(gate.x, gate.y) - site.level);
+                if (gap >= best) continue;
+                best = gap;
+                pick = yaw;
+            }
+            site.yaw = pick;
+        }
+
+        void Insist(int site)
+        {
+            PoiKind kind = sites[site].info.kind;
+            RoadClass type = BranchClass(kind, Spec(kind, settings.biome).road);
+            forced = true;
+            ResetField();
+            for (int i = 0; i < network.lines.Count; i++) SeedLine(i);
+            Spread(false);
+            for (int i = 0; i < ports.Count; i++) ports[i].used &= ports[i].site != site;
+            if (WideZone(kind)) OpenWide(site);
+            var tried = new HashSet<Port>();
+            while (!Reached(site))
+            {
+                Port best = null;
+                float least = float.MaxValue;
+                for (int i = 0; i < ports.Count; i++)
+                {
+                    if (ports[i].site != site || ports[i].used || field[ports[i].cell] == float.MaxValue) continue;
+                    float cost = field[ports[i].cell] + Bearing(ports[i]) * 45f;
+                    if (cost >= least) continue;
+                    least = cost;
+                    best = ports[i];
+                }
+                if (best == null) break;
+                RoadLine line = Finish(best, Follow(best), type, BranchWidth(kind, type));
+                if (line == null) Reopen(best, tried);
+                else hubReady[site] = true;
+            }
+            if (WideZone(kind) && !Reached(site)) FaceLevel(sites[site]);
+            forced = false;
         }
 
         void Publish()

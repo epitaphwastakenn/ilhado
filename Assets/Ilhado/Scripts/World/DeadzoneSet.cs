@@ -28,6 +28,24 @@ namespace Ilhado
         public Vector3 core;
         public MeshFilter[] earth = new MeshFilter[0];
         public Spot[] beams = new Spot[0];
+        public Spot[] pits = new Spot[0];
+        public string title = string.Empty;
+        public float flat;
+        public int danger;
+        public bool gate;
+        public bool lean;
+        public float depth;
+        public float weight;
+        public DeadzoneAtmosphere.Lamp[] lamps = new DeadzoneAtmosphere.Lamp[0];
+        public Renderer[] pulses = new Renderer[0];
+        public Renderer[] details = new Renderer[0];
+
+        public float ReliefAt(float x, float z)
+        {
+            float depth = 0f;
+            for (int i = 0; i < pits.Length; i++) depth = Mathf.Min(depth, DeadzoneGround.Pit(pits[i], x, z));
+            return depth;
+        }
 
         public float DarknessAt(Vector3 local)
         {

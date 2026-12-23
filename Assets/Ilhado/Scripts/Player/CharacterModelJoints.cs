@@ -52,7 +52,7 @@ namespace Ilhado
         static readonly HandShape looseFist = new HandShape(48f, 58f, 44f, 54f, new Vector3(-6f, -34f, 18f), 0f);
         static readonly HandShape flatShape = new HandShape(-13f, -24f, -8f, -20f, new Vector3(2f, 12f, -8f), 0f);
 
-        static readonly Dictionary<ItemDefinition, float[]> supportProfiles = new Dictionary<ItemDefinition, float[]>();
+        static readonly Dictionary<WeaponDefinition, float[]> supportProfiles = new Dictionary<WeaponDefinition, float[]>();
         static readonly Dictionary<ItemDefinition, ItemSeat> itemSeats = new Dictionary<ItemDefinition, ItemSeat>();
         static readonly int[] boxCorners = { 0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 4, 6, 0, 6, 2, 1, 5, 7, 1, 7, 3 };
         static readonly Vector3 palmFacing = new Vector3(1f, 0f, 0f);
@@ -81,13 +81,13 @@ namespace Ilhado
             itemSeats.Clear();
         }
 
-        static float[] SupportProfile(ItemDefinition item, float reach)
+        static float[] SupportProfile(ItemDefinition item, WeaponDefinition weapon, float reach)
         {
-            if (item == null || item.weapon == null) return null;
-            if (supportProfiles.TryGetValue(item, out float[] known)) return known;
-            Mesh mesh = item.weapon.viewMesh != null ? item.weapon.viewMesh : item.mesh;
+            if (item == null || weapon == null) return null;
+            if (supportProfiles.TryGetValue(weapon, out float[] known)) return known;
+            Mesh mesh = weapon.viewMesh != null ? weapon.viewMesh : item.mesh;
             float[] heights = mesh != null && mesh.isReadable ? new float[supportSteps] : null;
-            supportProfiles[item] = heights;
+            supportProfiles[weapon] = heights;
             if (heights == null) return null;
             Vector3[] points = mesh.vertices;
             int[] corners = mesh.triangles;
@@ -179,6 +179,7 @@ namespace Ilhado
                 LayOnBody(handRight, idle.fingersRight, idle.palmRight, 1f);
                 LayOnBody(handLeft, idle.fingersLeft, idle.palmLeft, -1f);
             }
+            LayOnHolster();
             palmRight = handRight.position - handRight.up * handLength;
             palmLeft = handLeft.position - handLeft.up * handLength;
             Extend(handRight, rightShape, 1f);
@@ -374,6 +375,7 @@ namespace Ilhado
         HandShape RightShape()
         {
             if (seatDrives) return gripShape;
+            if (holsterBlend > 0.01f) return HandShape.Lerp(FreeShape(), triggerShape, holsterBlend);
             if (actionActive && Punching()) return fistShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handRight, idleBlend);
             if (holdsItem)

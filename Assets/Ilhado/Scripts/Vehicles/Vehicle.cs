@@ -91,6 +91,8 @@ namespace Ilhado
             if (!vehicles.Contains(this)) vehicles.Add(this);
             NetworkObject.DontDestroyWithOwner = true;
             tracked = false;
+            impactLeft = 0;
+            SpawnTow();
             SpawnDamage();
             SpawnLook();
             ApplyAuthority();
@@ -100,6 +102,7 @@ namespace Ilhado
         {
             vehicles.Remove(this);
             FreeSeats();
+            DespawnTow();
             DespawnDamage();
             DespawnLook();
         }
@@ -166,7 +169,7 @@ namespace Ilhado
         {
             if (!simulates) return;
             Wake();
-            if ((pose.position - transform.position).sqrMagnitude < 64f)
+            if ((pose.position - transform.position).sqrMagnitude < 64f + pose.velocity.sqrMagnitude * 0.3f)
             {
                 body.position = pose.position;
                 body.rotation = pose.rotation;
@@ -207,7 +210,14 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             TickInput();
-            if (IsServer) ServerTick(Time.deltaTime);
+            TickLockHold();
+            if (!IsServer) return;
+            ServerWork(Time.deltaTime);
+            ServerTick(Time.deltaTime);
+        }
+
+        protected virtual void ServerWork(float step)
+        {
         }
 
         void TickInput()
@@ -230,18 +240,27 @@ namespace Ilhado
         {
             var next = new VehicleMotion { steer = (sbyte)Mathf.RoundToInt(Mathf.Clamp(input.move.x, -1f, 1f) * 100f), power = (sbyte)Mathf.RoundToInt(Mathf.Clamp(input.move.y, -1f, 1f) * 100f) };
             if (isDriven && canRun) next.flags |= VehicleMotion.flagEngine;
-            if (isDriven && input.horn) next.flags |= VehicleMotion.flagHorn;
+            if (isDriven && input.horn && (armament == null || !armament.Mans(0))) next.flags |= VehicleMotion.flagHorn;
             if (input.brake || !isDriven) next.flags |= VehicleMotion.flagBrake;
             return next;
         }
 
         void FixedUpdate()
         {
+            if (simulates) WhirlStep();
             if (!simulates || body.isKinematic) return;
             dt = Time.fixedDeltaTime;
             SendStream();
+            if (isTowed)
+            {
+                Hang();
+                KeepInside();
+                stillTime = 0f;
+                return;
+            }
             Simulate();
             KeepInside();
+            KeepMomentum();
             if (isDriven)
             {
                 stillTime = 0f;
@@ -256,12 +275,20 @@ namespace Ilhado
 
         protected virtual bool canRest => true;
 
+        protected virtual float boundsSlack => 0f;
+
         void KeepInside()
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return;
             Vector3 position = body.position;
             Vector3 inside = terrain.ClampToBounds(position);
+            if (boundsSlack > 0f)
+            {
+                float away = new Vector2(position.x, position.z).magnitude;
+                float most = terrain.boundaryRadius + boundsSlack;
+                inside = away <= most ? position : new Vector3(position.x * most / away, position.y, position.z * most / away);
+            }
             Vector3 offset = inside - position;
             offset.y = 0f;
             if (offset.sqrMagnitude > 0.0001f)

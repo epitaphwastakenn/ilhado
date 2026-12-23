@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -30,6 +31,8 @@ namespace Ilhado
         float shown;
         float mask;
         int adviceKind = -1;
+        readonly HashSet<DeadzoneSet> known = new HashSet<DeadzoneSet>();
+        float lookAgain;
         bool warned;
         bool inside;
 
@@ -186,11 +189,29 @@ namespace Ilhado
                 string place = Game.pois != null && Game.pois.TryFind(PoiKind.DeadZone, out PoiInfo zone) ? zone.name : string.Empty;
                 hud.banner.Show("ZONA MORTA", place, doseColor);
             }
+            if (inside && within) Discover(player.transform.position);
             inside = near && (inside || within);
             if (!near) warned = false;
             if (!near || warned) return;
             warned = true;
             if (!masked) GameEvents.Notify(Carries(player) ? "Zona Morta à frente. Vista a máscara de gás antes de entrar." : "Zona Morta à frente: a radiação mata em segundos. O comerciante vende máscara de gás.", UiTheme.bad);
+        }
+
+        void Discover(Vector3 point)
+        {
+            if (Time.time < lookAgain) return;
+            lookAgain = Time.time + 0.6f;
+            IReadOnlyList<Deadzone.Shelter> places = Deadzone.shelters;
+            for (int i = 0; i < places.Count; i++)
+            {
+                DeadzoneSet place = places[i].set;
+                if (place == null || place.title.Length == 0) continue;
+                float x = point.x - places[i].position.x;
+                float z = point.z - places[i].position.z;
+                if (x * x + z * z > place.flat * place.flat || !known.Add(place)) continue;
+                hud.banner.Show(place.title, "Zona Morta", doseColor);
+                return;
+            }
         }
 
         static bool Carries(PlayerAgent player)

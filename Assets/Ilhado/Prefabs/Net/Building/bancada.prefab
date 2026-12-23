@@ -318,6 +318,8 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  lowParts: []
+  tallParts: []
 --- !u!114 &8207051815055131164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -332,3 +334,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.CraftingStation
   kind: 1
   workPoint: {x: 0, y: 1.15, z: 0}
+  ownPrompt: 

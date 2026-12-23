@@ -14,6 +14,7 @@ namespace Ilhado.EditorTools
             public string noun;
             public string description;
             public MountKind mount;
+            public BuildGroup group;
             public BuildTier tier;
             public float health = 120f;
             public Vector2Int size = Vector2Int.one;
@@ -205,6 +206,7 @@ namespace Ilhado.EditorTools
                 description = design.description,
                 kind = PieceKind.Placeable,
                 mount = design.mount,
+                group = design.group,
                 tier = design.tier,
                 maxHealth = design.health,
                 cost = Cost(item, 1),
@@ -261,7 +263,7 @@ namespace Ilhado.EditorTools
             }
             if (parts.ghost)
             {
-                LampPart(parts, holder, "Chamas", model.Has("Chamas") ? "Chamas" : "Vidro", context.lit, design, model, meshes);
+                LampPart(parts, holder, "Chamas", model.Has("Chamas") ? "Chamas" : model.Has("Vidro") ? "Vidro" : "Brilho", context.lit, design, model, meshes);
                 return;
             }
             if (!design.castShadow) body.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;

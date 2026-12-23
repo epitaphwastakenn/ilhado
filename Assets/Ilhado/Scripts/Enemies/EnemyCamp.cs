@@ -123,6 +123,8 @@ namespace Ilhado
 
         protected void Enlist(Enemy enemy) => members.Add(enemy);
 
+        protected void Empty() => members.Clear();
+
         public void Forget(Enemy enemy)
         {
             members.Remove(enemy);

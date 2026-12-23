@@ -30,6 +30,7 @@ namespace Ilhado.EditorTools
             library.bolts = Bolts();
             library.omen = Omen();
             library.impact = Impact();
+            library.tornado = TornadoBuilder.Build();
             BuildKit.SaveAsset(library, libraryPath);
             AssetDatabase.SaveAssets();
         }

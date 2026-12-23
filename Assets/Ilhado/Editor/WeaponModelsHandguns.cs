@@ -58,20 +58,13 @@ namespace Ilhado.EditorTools
             drum.turn = 98;
             drum.grip = V(-30, 78, 38) * .001f;
             drum.travel = V(-11, 29, 214) * .001f;
-            for (int half = 0; half < 2; half++)
+            for (int i = 0; i < 6; i++)
             {
-                int from = half * 3;
-                g.Part(PartKind.Round, crane, p =>
-                {
-                    for (int i = from; i < from + 3; i++) p.Cartridge(Chamber(i).x, Chamber(i).y, -3.2f, 26, 28, 8);
-                });
+                var hole = Chamber(i);
+                g.Part(PartKind.Round, crane, p => p.Cartridge(hole.x, hole.y, -3.2f, 26, 28, 8));
             }
-            g.Loose(PartKind.Round, crane, Vector3.zero, p =>
-            {
-                for (int i = 0; i < 6; i++) p.Cartridge(Chamber(i).x, Chamber(i).y, -3.2f, 26, 42, 8, brass, S.Leather);
-            });
-            var loader = g.Loose(PartKind.Magazine, crane, Vector3.zero, p => p.Turn(0, 40, 12, (-33, 0, blued), (-33, 9, blued), (-30, 11, blued), (-18, 11, blued), (-18, 24, polymer), (-16, 28, polymer), (-7, 28, polymer), (-5, 26, polymer), (-5, 0, polymer)));
-            loader.grip = V(-14, 74, -26) * .001f;
+            var single = g.Loose(PartKind.Round, crane, V(0, 0, -52), p => p.Cartridge(Chamber(0).x, Chamber(0).y, -3.2f, 26, 42, 8, brass, S.Leather));
+            single.grip = Chamber(0) * .001f;
             g.Barrel(55, 92, 245, 18, 16, 9, steel);
             g.Shell(blued, 3, (86, 64, 78, 10), (109, 67, 77, 9), (233, 66, 77, 9), (244, 66, 72, 8));
             g.Shell(blued, 4, (95, 14, 48, 12), (117, 17, 48, 12), (197, 18, 48, 12), (231, 32, 46, 10));

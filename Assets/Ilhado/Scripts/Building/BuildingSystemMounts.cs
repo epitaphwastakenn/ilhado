@@ -6,6 +6,7 @@ namespace Ilhado
     {
         const float mountGap = 0.008f;
         const float mountProbe = 0.16f;
+        const float mountClear = 0.03f;
         const float mountDepth = 0.34f;
         const float wallTilt = 0.34f;
         const float ceilingTilt = -0.7f;
@@ -61,8 +62,8 @@ namespace Ilhado
                 reason = "Não dá para prender em uma porta";
                 return false;
             }
-            Vector3 half = Vector3.Max(template.boundsSize * 0.5f - Vector3.one * 0.05f, Vector3.one * 0.04f);
-            Vector3 middle = position + rotation * template.boundsCenter;
+            MountRoom(mount, template, out Vector3 center, out Vector3 half);
+            Vector3 middle = position + rotation * center;
             int mask = Layers.structureMask | Layers.worldMask | Layers.defaultMask | bodyMask;
             int found = Physics.OverlapBoxNonAlloc(middle, half, overlapBuffer, rotation, mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < found; i++)
@@ -76,6 +77,17 @@ namespace Ilhado
                 return false;
             }
             return true;
+        }
+
+        static void MountRoom(MountKind mount, StructurePiece template, out Vector3 center, out Vector3 half)
+        {
+            center = template.boundsCenter;
+            half = Vector3.Max(template.boundsSize * 0.5f - Vector3.one * 0.05f, Vector3.one * 0.04f);
+            int axis = mount == MountKind.Wall ? 2 : 1;
+            float side = mount == MountKind.Wall ? 1f : -1f;
+            float reach = Mathf.Max(center[axis] * side + template.boundsSize[axis] * 0.5f, mountClear + 0.02f);
+            center[axis] = side * (mountClear + reach) * 0.5f;
+            half[axis] = (reach - mountClear) * 0.5f;
         }
 
         bool HasMount(StructurePiece piece) => FindMount(MountOf(piece), piece.transform.position, piece.transform.rotation, piece) != null;

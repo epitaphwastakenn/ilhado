@@ -85,6 +85,7 @@ namespace Ilhado
             }
             if (burnStage != BurnStage.Burning)
             {
+                stripped = false;
                 RememberGreen();
                 RestoreMeshes();
                 Dress();

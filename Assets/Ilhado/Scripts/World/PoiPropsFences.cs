@@ -31,14 +31,21 @@ namespace Ilhado
                     point.y = b.GroundAt(point.x, point.z);
                     if (kind == FenceKind.Stone || kind == FenceKind.Adobe)
                     {
-                        if (i > 0) WallSegment(b, previous, point, kind, swatch, i);
+                        if (i > 0)
+                        {
+                            b.NextPanel(previous, point, facing, swatch);
+                            WallSegment(b, previous, point, kind, swatch, i);
+                            b.EndPanel();
+                        }
                         if (kind == FenceKind.Stone && i == 1) Quoin(b, previous, facing, swatch, -1f, Mathf.Max(previous.y, point.y));
                         if (kind == FenceKind.Stone && i == segments) Quoin(b, point, facing, swatch, 1f, Mathf.Max(previous.y, point.y));
                         previous = point;
                         continue;
                     }
+                    b.NextPanel(i > 0 ? previous : point, point, facing, swatch);
                     Post(b, point, kind, swatch, facing);
                     if (i > 0) Rails(b, previous, point, kind, swatch, facing);
+                    b.EndPanel();
                     previous = point;
                 }
                 b.ObstacleLine(from, to, 0.3f);

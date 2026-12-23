@@ -86,6 +86,7 @@ namespace Ilhado
         {
             if (washing) Shader.SetGlobalVector(washId, Vector4.zero);
             washing = false;
+            DespawnRotor();
             base.OnNetworkDespawn();
         }
 
@@ -104,8 +105,10 @@ namespace Ilhado
         protected override void Animate(float step)
         {
             bool air = !isLandedShown;
-            float goal = engineOn ? 1f : air ? 0.74f : 0f;
-            rotor = Mathf.MoveTowards(rotor, goal, step / (goal > rotor ? spoolTime : 8f));
+            bool gone = isRotorGone;
+            float goal = gone ? 0f : engineOn ? 1f : air ? 0.74f : 0f;
+            if (gone) rotor = Mathf.Min(rotor, 0.62f);
+            rotor = Mathf.MoveTowards(rotor, goal, step / (gone ? 5f : goal > rotor ? spoolTime : 8f));
             bool near = Near(110f);
             if (!simulates || body.isKinematic) Watch(step, near);
             TurnRotors(step, near);
@@ -168,7 +171,7 @@ namespace Ilhado
             discAngle = Mathf.Repeat(discAngle + (180f + speed * 430f) * step, 360f);
             if (hub != null) hub.localRotation = Quaternion.Euler(0f, hubAngle, 0f);
             if (tailHub != null) tailHub.localRotation = Quaternion.Euler(tailAngle, 0f, 0f);
-            float blur = Mathf.InverseLerp(0.4f, 0.8f, rotor);
+            float blur = isRotorGone ? 0f : Mathf.InverseLerp(0.4f, 0.8f, rotor);
             if (Mathf.Abs(blur - discShown) > 0.004f || blur != discShown && (blur == 0f || blur == 1f))
             {
                 discShown = blur;
@@ -334,7 +337,7 @@ namespace Ilhado
         void Guide(float step)
         {
             bool mine = drivenHere && simulates && isRunnable;
-            bool show = mine && !isLanded && altitude < guideHeight && altitude > 0.12f;
+            bool show = mine && guidesLanding && !isLanded && !isRotorGone && altitude < guideHeight && altitude > 0.12f;
             guideShown = Mathf.MoveTowards(guideShown, show ? 1f : 0f, step * 3.5f);
             if (guide == null) return;
             if (guideShown <= 0f)

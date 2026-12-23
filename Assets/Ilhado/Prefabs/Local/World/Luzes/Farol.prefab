@@ -119,12 +119,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7099436004732187027}
   - {fileID: 922310653476574782}
+  - {fileID: 4585285289317370811}
   - {fileID: 6424154872651780723}
   m_Father: {fileID: 4374468071340507274}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5779350375764940938
+--- !u!1 &5439319107796440811
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -132,8 +132,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 922310653476574782}
-  - component: {fileID: 7657418634460176743}
+  - component: {fileID: 4585285289317370811}
+  - component: {fileID: 1620408243795562588}
   m_Layer: 0
   m_Name: Feixe
   m_TagString: Untagged
@@ -141,13 +141,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &922310653476574782
+--- !u!4 &4585285289317370811
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5779350375764940938}
+  m_GameObject: {fileID: 5439319107796440811}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0000000022876774, y: 0.9986295, z: -0.05233596, w: -0.000000043651482}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -156,13 +156,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5762960292652530680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &7657418634460176743
+--- !u!108 &1620408243795562588
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5779350375764940938}
+  m_GameObject: {fileID: 5439319107796440811}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
@@ -221,7 +221,7 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!1 &6909232725877251581
+--- !u!1 &5779350375764940938
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -229,8 +229,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7099436004732187027}
-  - component: {fileID: 4950300547125655616}
+  - component: {fileID: 922310653476574782}
+  - component: {fileID: 7657418634460176743}
   m_Layer: 0
   m_Name: Feixe
   m_TagString: Untagged
@@ -238,13 +238,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7099436004732187027
+--- !u!4 &922310653476574782
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6909232725877251581}
+  m_GameObject: {fileID: 5779350375764940938}
   serializedVersion: 2
   m_LocalRotation: {x: 0.05233596, y: 0, z: 0, w: 0.9986295}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -253,13 +253,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5762960292652530680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &4950300547125655616
+--- !u!108 &7657418634460176743
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6909232725877251581}
+  m_GameObject: {fileID: 5779350375764940938}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 0
@@ -363,7 +363,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f0b4d00a41533445bdd2a6d6b72cb60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.PoiLamp
-  lamp: {fileID: 4950300547125655616}
+  lamp: {fileID: 7657418634460176743}
   glow: {fileID: 1923368461976057539}
   flame: {fileID: 0}
   nightOnly: 1

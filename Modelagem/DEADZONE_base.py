@@ -107,7 +107,7 @@ class Kit:
     def m(self): return self.stack[-1]
 
     def push(self, matrix):
-        self.stack.append(self.m @ matrix)
+        self.stack.append(matrix if matrix is self.stack[-1] else self.m @ matrix)
         return self
 
     def __enter__(self): return self
@@ -157,7 +157,7 @@ class Kit:
         self.closed(faces)
         if bevel > 0:
             edges = list({e for f in faces for e in f.edges})
-            bmesh.ops.bevel(self.bm, geom=edges, offset=min(bevel, min(h) * 0.9), segments=1, profile=0.6, affect='EDGES', clamp_overlap=True)
+            bmesh.ops.bevel(self.bm, geom=edges, offset=min(bevel, min(h) * 0.9), segments=1, profile=0.6, affect='EDGES', clamp_overlap=True, material=-1)
 
     def hull(self, points, color, solid=False):
         vs = [self.bm.verts.new(self.m @ Vector(p)) for p in points]
@@ -188,6 +188,11 @@ class Kit:
             faces.append(f)
         self.closed(faces, inside_out)
         return faces
+
+    def rise(self, faces):
+        for f in faces:
+            f.normal_update()
+            if f.normal.y < 0: f.normal_flip()
 
     def tube(self, a, b, r0, r1=None, sides=8, color='MetalDark', caps=(True, True), smooth=None, solid=False, twist=0.0):
         a, b = Vector(a), Vector(b)
@@ -237,7 +242,6 @@ class Kit:
             g.material_index = self.slot(color(d) if callable(color) else color)
             g.smooth = smooth
             faces.append(g)
-        self.closed(faces)
         if solid: self.solid(self.m, [Vector(c) + Vector((v.co.normalized().x * r[0], max(v.co.normalized().y * r[1], squash if squash is not None else -1e9), v.co.normalized().z * r[2])) * 0.94 for v in temp.verts if len(temp.verts) < 50 or v.index % 3 == 0])
         temp.free()
 

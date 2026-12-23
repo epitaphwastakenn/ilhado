@@ -2465,6 +2465,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Ilhado.CraftingStation
   kind: 4
   workPoint: {x: 0, y: 0.8, z: 0}
+  ownPrompt: 
 --- !u!1 &5953404922327638692
 GameObject:
   m_ObjectHideFlags: 0

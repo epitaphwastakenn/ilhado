@@ -29,7 +29,8 @@ namespace Ilhado
             { "Correr", "No helicóptero, acelera." },
             { "Agachar", "Correndo, desliza. No helicóptero, desce." },
             { "Atirar", "No carro, buzina." },
-            { "Interagir", "Segure numa porta com cadeado para ver as opções dela." },
+            { "Interagir", "Segure numa porta com cadeado para ver as opções dela. Segure num veículo para trancar ou destrancar." },
+            { "Recarregar", "No volante, tranca ou destranca o veículo." },
             { "Largar ou demolir", "Construindo, recolhe móveis e demole peças." },
             { "Lanterna", "No carro, liga os faróis." },
             { "Girar peça", "Só vale construindo, por isso pode dividir a tecla com Inclinar." }

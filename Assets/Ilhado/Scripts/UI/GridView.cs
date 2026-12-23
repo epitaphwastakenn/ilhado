@@ -6,6 +6,8 @@ namespace Ilhado
 {
     public class GridView : MonoBehaviour
     {
+        static readonly Color reservedColor = new Color(0.16f, 0.2f, 0.13f, 1f);
+
         readonly List<Image> cells = new List<Image>();
         readonly List<ItemView> views = new List<ItemView>();
         readonly List<ItemView> spare = new List<ItemView>();
@@ -16,6 +18,8 @@ namespace Ilhado
         InventoryScreen screen;
         int shownWidth = -1;
         int shownHeight = -1;
+        int shownReserved = -1;
+        Image reservedStrip;
 
         public RectTransform rectTransform { get; private set; }
         public InventoryGridData data { get; private set; }
@@ -131,9 +135,11 @@ namespace Ilhado
         {
             int w = data.width;
             int h = data.height;
-            if (w == shownWidth && h == shownHeight) return;
+            if (w == shownWidth && h == shownHeight && data.reserved == shownReserved) return;
             shownWidth = w;
             shownHeight = h;
+            shownReserved = data.reserved;
+            ShowReserved();
             rectTransform.sizeDelta = new Vector2(Extent(w), Extent(h));
             int count = w * h;
             var topLeft = new Vector2(0f, 1f);
@@ -148,11 +154,32 @@ namespace Ilhado
             }
             for (int i = 0; i < cells.Count; i++)
             {
-                bool active = i < count;
+                bool active = i < count - shownReserved;
                 if (cells[i].gameObject.activeSelf != active) cells[i].gameObject.SetActive(active);
                 if (!active) continue;
                 cells[i].rectTransform.anchoredPosition = new Vector2(i % w * InventoryUi.pitch, -(i / w) * InventoryUi.pitch);
             }
+        }
+
+        void ShowReserved()
+        {
+            bool show = shownReserved > 0 && shownReserved <= shownWidth;
+            if (reservedStrip == null)
+            {
+                if (!show) return;
+                reservedStrip = UiKit.Panel(cellLayer, "Paraquedas", reservedColor, false);
+                var topLeft = new Vector2(0f, 1f);
+                reservedStrip.rectTransform.anchorMin = topLeft;
+                reservedStrip.rectTransform.anchorMax = topLeft;
+                reservedStrip.rectTransform.pivot = topLeft;
+                InventoryUi.Frame(reservedStrip.rectTransform, UiTheme.border, 1f);
+                TMPro.TextMeshProUGUI label = UiCoreStyle.Line(UiKit.Label(reservedStrip.rectTransform, "Nome", "Paraquedas dobrado", UiTheme.smallSize, UiTheme.textDim, TMPro.TextAlignmentOptions.Center));
+                UiKit.Stretch(label.rectTransform);
+            }
+            if (reservedStrip.gameObject.activeSelf != show) reservedStrip.gameObject.SetActive(show);
+            if (!show) return;
+            reservedStrip.rectTransform.anchoredPosition = new Vector2((shownWidth - shownReserved) * InventoryUi.pitch, -(shownHeight - 1) * InventoryUi.pitch);
+            reservedStrip.rectTransform.sizeDelta = new Vector2(Extent(shownReserved), UiTheme.slotSize);
         }
 
         public bool TryGetCell(Vector2 screenPosition, Camera eventCamera, out Vector2Int cell)

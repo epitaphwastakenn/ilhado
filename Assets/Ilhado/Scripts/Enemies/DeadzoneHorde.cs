@@ -12,6 +12,7 @@ namespace Ilhado
 
         const float denSpread = 5f;
         const float leash = 78f;
+        const float furnitureHeight = 0.3f;
 
         static readonly string[] cast = { walkerId, walkerId, bloaterId, walkerId, runnerId, walkerId, walkerId, runnerId, walkerId, bloaterId, walkerId, runnerId, walkerId, walkerId, runnerId, walkerId, bloaterId, walkerId };
 
@@ -26,7 +27,7 @@ namespace Ilhado
         public static DeadzoneHorde CreateFor(PoiSite site)
         {
             if (Game.enemies == null || Game.enemies.PrefabFor(walkerId) == null) return null;
-            DeadzoneHorde horde = Make<DeadzoneHorde>("Horda da Zona Morta", site.info.position, site.info.radius, cast, cast.Length);
+            DeadzoneHorde horde = Make<DeadzoneHorde>("Horda da Zona Morta", site.info.position, DeadzoneGround.radius, cast, cast.Length);
             horde.respawnMin = 40f;
             horde.respawnMax = 75f;
             horde.blockRadius = 0f;
@@ -40,7 +41,7 @@ namespace Ilhado
             for (int i = 0; horde.dens.Count < 6; i++)
             {
                 float angle = i * 1.05f;
-                horde.dens.Add(site.info.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * site.info.radius * 0.5f);
+                horde.dens.Add(site.info.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * DeadzoneGround.radius * 0.5f);
             }
             horde.count = cast.Length + Mathf.Max(1, horde.lairs.Count);
             horde.Fill();
@@ -62,7 +63,7 @@ namespace Ilhado
                 if (vacant.TryGetValue(seat, out float _)) vacant[seat] = Time.time + 12f;
                 return;
             }
-            Enemy enemy = Game.enemies.ServerSpawn(role, SpotNear(den, brute ? 1.5f : denSpread), HealthMultiplier());
+            Enemy enemy = Game.enemies.ServerSpawn(role, SpotNear(den, brute ? 1.5f : denSpread), HealthMultiplier(), true);
             if (enemy == null) return;
             enemy.ServerAssignCamp(this, den, brute ? 9f : 13f);
             enemy.leashRange = leash;
@@ -106,13 +107,14 @@ namespace Ilhado
             return fallback;
         }
 
-        static Vector3 SpotNear(Vector3 den, float spread)
+        public static Vector3 SpotNear(Vector3 den, float spread)
         {
             for (int attempt = 0; attempt < 14; attempt++)
             {
                 Vector2 offset = Random.insideUnitCircle * spread;
                 Vector3 point = den + new Vector3(offset.x, 0f, offset.y);
                 if (!Physics.Raycast(point + Vector3.up * 1.6f, Vector3.down, out RaycastHit hit, 4.2f, Layers.groundMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.75f) continue;
+                if (hit.point.y > Mathf.Max(den.y, Game.terrain.GetHeight(hit.point.x, hit.point.z)) + furnitureHeight) continue;
                 Vector3 bottom = hit.point + Vector3.up * 0.75f;
                 if (Physics.CheckCapsule(bottom, bottom + Vector3.up * 1f, 0.5f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) continue;
                 return hit.point;

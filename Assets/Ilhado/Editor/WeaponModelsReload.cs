@@ -11,7 +11,7 @@ namespace Ilhado.EditorTools
             {
                 var piece = new Gun(0, 0, line);
                 draw(piece);
-                var part = new ModelPart { kind = kind, kit = piece.Finish().kit, pivot = pivot * .001f, grip = pivot * .001f };
+                var part = new ModelPart { kind = kind, kit = piece.Finish().kit, pivot = pivot * .001f, grip = pivot * .001f, sightRanges = piece.sightRanges };
                 parts.Add(part);
                 return part;
             }

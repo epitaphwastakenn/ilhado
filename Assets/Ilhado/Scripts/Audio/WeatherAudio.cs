@@ -74,6 +74,10 @@ namespace Ilhado
                     goals[blizzard] = 0.5f * power * outside;
                     goals[gale] = 0.14f * power * outside;
                     break;
+                case WeatherKind.Tornado:
+                    goals[gale] = Mathf.Lerp(0.2f, 0.42f, Tornado.Grip(SoundSpace.ear)) * power * outside;
+                    if (Game.terrain != null && Game.terrain.biome == Biome.Island) goals[rain] = 0.1f * power * outside;
+                    break;
                 case WeatherKind.Sandstorm:
                     goals[sand] = 0.5f * power * outside;
                     goals[gale] = 0.13f * power * outside;

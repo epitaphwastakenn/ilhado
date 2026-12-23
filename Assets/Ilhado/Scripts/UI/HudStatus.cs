@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,6 +7,8 @@ namespace Ilhado
 {
     public class HudStatus : MonoBehaviour, IHudElement
     {
+        const float numbSpan = 15f;
+
         public Vector2 size = new Vector2(372f, 46f);
 
         Hud hud;
@@ -16,6 +19,8 @@ namespace Ilhado
         TextMeshProUGUI label;
         int shownSeconds = -1;
         bool shown = true;
+        bool numb;
+        readonly List<Image> edges = new List<Image>();
 
         public void Build(Hud owner)
         {
@@ -25,6 +30,7 @@ namespace Ilhado
             UiKit.Place(panel, Vector2.zero, Vector2.zero, new Vector2(HudStack.edge, HudStack.edge), size);
             slot = hud.stack.Add(HudZone.Vitals, panel, 0);
             UiKit.Outline(panel, UiTheme.bad, 1f);
+            foreach (Transform edge in panel) edges.Add(edge.GetComponent<Image>());
             icon = UiKit.CreateRect("Icon", panel);
             UiKit.Place(icon, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(26f, 0f), new Vector2(34f, 34f));
             Bone(icon, "Upper", new Vector2(-4f, 6f), 52f, 1f);
@@ -66,11 +72,21 @@ namespace Ilhado
             float remaining = vitals != null && vitals.isAlive ? vitals.brokenLegRemaining : 0f;
             Show(remaining > 0f);
             if (remaining <= 0f) return;
-            fill.fillAmount = Mathf.Clamp01(remaining / Mathf.Max(1f, vitals.brokenLegSeconds));
+            float relief = Mathf.Min(remaining, vitals.numbRemaining);
+            if (numb != relief > 0f)
+            {
+                numb = !numb;
+                shownSeconds = -1;
+                Color tone = numb ? UiTheme.temporaryHealth : UiTheme.bad;
+                fill.color = tone;
+                foreach (Image edge in edges) edge.color = tone;
+            }
+            if (numb) remaining = relief;
+            fill.fillAmount = Mathf.Clamp01(remaining / (numb ? numbSpan : Mathf.Max(1f, vitals.brokenLegSeconds)));
             int seconds = Mathf.CeilToInt(remaining);
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;
-            label.SetText("Perna quebrada  {0} s", seconds);
+            label.SetText(numb ? "Perna sem dor  {0} s" : "Perna quebrada  {0} s", seconds);
         }
 
         void Show(bool visible)

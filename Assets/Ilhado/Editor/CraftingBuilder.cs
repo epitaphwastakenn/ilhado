@@ -70,7 +70,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua" }, null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina" }, null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -157,6 +157,47 @@ namespace Ilhado.EditorTools
             yield return Recipe(CraftingStationKind.Campfire, "milho_assado", 1, "Comida", ("milho", 1));
             yield return Recipe(CraftingStationKind.Campfire, "cogumelo_assado", 1, "Comida", ("cogumelo", 2));
             yield return Recipe(CraftingStationKind.Campfire, "ensopado", 1, "Comida", ("carne_crua", 1), ("cenoura", 1), ("cogumelo", 1), ("agua", 1));
+            foreach (RecipeDraft draft in DecorDrafts()) yield return draft;
+            const string defense = "Defesa";
+            yield return Recipe(bench, "arame_farpado", 2, defense, ("metal", 8), ("madeira", 6));
+            yield return Recipe(bench, "armadilha_escopeta", 1, defense, ("madeira", 20), ("metal", 22), ("corda", 2));
+            yield return Recipe(anvil, "gerador", 1, defense, ("metal", 55), ("corda", 3), ("galao_gasolina", 1));
+            yield return Recipe(anvil, "sentinela", 1, defense, ("metal", 90), ("corda", 4), ("polvora", 10));
+        }
+
+        static IEnumerable<RecipeDraft> DecorDrafts()
+        {
+            const CraftingStationKind bench = CraftingStationKind.Bench;
+            const string decor = "Decoração";
+            yield return Recipe(bench, "cadeira_madeira", 1, decor, ("madeira", 8), ("pano", 1));
+            yield return Recipe(bench, "banqueta", 1, decor, ("madeira", 6), ("pano", 1));
+            yield return Recipe(bench, "banco_madeira", 1, decor, ("madeira", 12));
+            yield return Recipe(bench, "poltrona", 1, decor, ("madeira", 12), ("pano", 6));
+            yield return Recipe(bench, "sofa", 1, decor, ("madeira", 20), ("pano", 10));
+            yield return Recipe(bench, "mesa_madeira", 1, decor, ("madeira", 22));
+            yield return Recipe(bench, "mesa_redonda", 1, decor, ("madeira", 18));
+            yield return Recipe(bench, "mesa_centro", 1, decor, ("madeira", 14));
+            yield return Recipe(bench, "escrivaninha", 1, decor, ("madeira", 24), ("metal", 2));
+            yield return Recipe(bench, "criado_mudo", 1, decor, ("madeira", 12), ("metal", 1));
+            yield return Recipe(bench, "estante_livros", 1, decor, ("madeira", 30), ("pano", 2));
+            yield return Recipe(bench, "prateleira_parede", 1, decor, ("madeira", 6), ("metal", 1));
+            yield return Recipe(bench, "balcao_cozinha", 1, decor, ("madeira", 20), ("pedra", 10), ("metal", 2));
+            yield return Recipe(bench, "pia_cozinha", 1, decor, ("madeira", 16), ("pedra", 10), ("metal", 6));
+            yield return Recipe(bench, "fogao", 1, decor, ("metal", 22));
+            yield return Recipe(bench, "geladeira", 1, decor, ("metal", 28));
+            yield return Recipe(bench, "guarda_louca", 1, decor, ("madeira", 34), ("metal", 3));
+            yield return Recipe(bench, "tapete_grande", 1, decor, ("pano", 8));
+            yield return Recipe(bench, "tapete_redondo", 1, decor, ("pano", 6));
+            yield return Recipe(bench, "cortina", 1, decor, ("pano", 6), ("metal", 1));
+            yield return Recipe(bench, "quadro_grande", 1, decor, ("madeira", 6), ("pano", 2));
+            yield return Recipe(bench, "quadro_pequeno", 1, decor, ("madeira", 4), ("pano", 1));
+            yield return Recipe(bench, "relogio_parede", 1, decor, ("madeira", 8), ("metal", 4));
+            yield return Recipe(bench, "trofeu_cervo", 1, decor, ("madeira", 10), ("pano", 4));
+            yield return Recipe(bench, "planta_vaso", 1, decor, ("pedra", 8), ("madeira", 4));
+            yield return Recipe(bench, "vaso_flores", 1, decor, ("pedra", 5), ("madeira", 2));
+            yield return Recipe(bench, "abajur", 1, decor, ("madeira", 4), ("metal", 3), ("pano", 2));
+            yield return Recipe(bench, "luminaria_pe", 1, decor, ("madeira", 8), ("metal", 3), ("pano", 3));
+            yield return Recipe(bench, "lustre", 1, decor, ("madeira", 12), ("metal", 8), ("corda", 1));
         }
 
         static RecipeDraft Recipe(CraftingStationKind station, string result, int amount, string category, params (string id, int amount)[] ingredients)

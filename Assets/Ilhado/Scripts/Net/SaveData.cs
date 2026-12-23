@@ -44,6 +44,8 @@ namespace Ilhado
         public int deadzoneSlot = -1;
         public string worldKey;
         public List<BagSave> bags = new List<BagSave>();
+        public int deadzoneAnnexes = -1;
+        public int deadzonePlan;
 
         public void Normalize()
         {
@@ -85,6 +87,8 @@ namespace Ilhado
         public string pendingNotice;
         public string profileKey;
         public bool admin;
+        public float temporaryHealth;
+        public float numb;
     }
 
     [Serializable]
@@ -109,6 +113,11 @@ namespace Ilhado
         public bool destroyed;
         public float respawnSeconds;
         public InventorySave storage;
+        public bool locked;
+        public string lockOwner;
+        public int lockGroup;
+        public bool rotorBroken;
+        public int[] rounds;
     }
 
     [Serializable]

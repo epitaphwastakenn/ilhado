@@ -97,9 +97,9 @@ namespace Ilhado
             return null;
         }
 
-        static Vector2 Point(RectTransform rect) => RectTransformUtility.WorldToScreenPoint(InventoryUi.EventCamera(rect), rect.TransformPoint(rect.rect.center));
+        internal static Vector2 Point(RectTransform rect) => RectTransformUtility.WorldToScreenPoint(InventoryUi.EventCamera(rect), rect.TransformPoint(rect.rect.center));
 
-        static GameObject Hit(Vector2 position, out PointerEventData pointer)
+        internal static GameObject Hit(Vector2 position, out PointerEventData pointer)
         {
             pointer = new PointerEventData(EventSystem.current) { position = position, button = PointerEventData.InputButton.Left, clickCount = 1 };
             hits.Clear();
@@ -116,7 +116,7 @@ namespace Ilhado
             Click(view.rectTransform, button);
         }
 
-        static bool Click(RectTransform target, PointerEventData.InputButton button)
+        internal static bool Click(RectTransform target, PointerEventData.InputButton button)
         {
             GameObject hit = Hit(Point(target), out PointerEventData pointer);
             pointer.button = button;

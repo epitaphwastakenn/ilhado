@@ -57,7 +57,7 @@ namespace Ilhado
             if (b.TryReserve(shedSpot, new Vector2(4.6f, 2.8f), 0f, 0.2f))
             {
                 PoiStructures.OpenShed(b, shedSpot, 0f, 8.4f, 5f, 3f, style);
-                PoiVehicles.Tractor(b, shedSpot + new Vector3(-1.8f, 0f, 0.2f), 90f, b.Pick(Swatch.ClothRed, Swatch.ClothGreen, Swatch.ClothYellow));
+                PoiVehicles.Tractor(b, shedSpot + new Vector3(-1.8f, 0f, 0.2f), 90f, b.Pick(Swatch.ClothRed, Swatch.ClothGreen, Swatch.ClothYellow), shedSpot + new Vector3(-2.7f, 0f, swap ? -1.2f : 1.2f), swap ? 180f : 0f);
                 PoiFurniture.Workbench(b, PoiProps.Settle(b, shedSpot + new Vector3(2.4f, 0f, -1.7f)), 0f, 1.6f);
             }
             Vector3 trough = Side(m, 2.6f, swap ? -4.5f : 9.5f);
@@ -139,6 +139,63 @@ namespace Ilhado
             }
         }
 
+        public static void Park(PoiBuild b, PoiSite site)
+        {
+            PoiLayouts.Home(b, site);
+            float limit = site.info.radius - 5.5f;
+            float best = float.MaxValue;
+            Vector3 place = Vector3.zero;
+            float heading = 0f;
+            for (float distance = 9f; distance <= limit; distance += 2.8f)
+            {
+                for (int k = 0; k < 24; k++)
+                {
+                    float angle = (k + distance * 0.17f) * Mathf.PI / 12f;
+                    var spot = new Vector3(Mathf.Sin(angle) * distance, 0f, Mathf.Cos(angle) * distance);
+                    for (int turn = 0; turn < 4; turn++)
+                    {
+                        float yaw = turn * 90f;
+                        float score = ParkScore(b, spot, yaw);
+                        if (score >= best) continue;
+                        best = score;
+                        place = spot;
+                        heading = yaw;
+                    }
+                }
+            }
+            if (best == float.MaxValue) place = new Vector3(0f, 0f, -limit);
+            PoiVehicles.Harvester(b, place, heading, b.terrain.worldGeneration >= 3);
+        }
+
+        static float ParkScore(PoiBuild b, Vector3 spot, float yaw)
+        {
+            var half = new Vector2(2.7f, 4.7f);
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 middle = spot + turn * new Vector3(0f, 0f, 0.8f);
+            if (!b.IsFree(middle, half, yaw, 0.35f)) return float.MaxValue;
+            float low = float.MaxValue;
+            float high = float.MinValue;
+            for (int i = 0; i < 6; i++)
+            {
+                Vector3 corner = middle + turn * new Vector3(i % 2 == 0 ? -half.x : half.x, 0f, (i / 2 - 1) * half.y);
+                if (b.WaterAt(corner.x, corner.z)) return float.MaxValue;
+                float ground = b.TerrainAt(corner.x, corner.z);
+                low = Mathf.Min(low, ground);
+                high = Mathf.Max(high, ground);
+            }
+            if (high - low > 1.6f) return float.MaxValue;
+            Vector3 nose = middle + turn * new Vector3(0f, 0f, half.y + 2f);
+            float field = b.sown.Count == 0 ? spot.magnitude : float.MaxValue;
+            for (int i = 0; i < b.sown.Count; i++)
+            {
+                Vector4 plot = b.sown[i];
+                float gapX = Mathf.Max(0f, Mathf.Abs(nose.x - plot.x) - plot.z * 0.5f);
+                float gapZ = Mathf.Max(0f, Mathf.Abs(nose.z - plot.y) - plot.w * 0.5f);
+                field = Mathf.Min(field, gapX + gapZ);
+            }
+            return field + (high - low) * 5f + spot.magnitude * 0.08f;
+        }
+
         static void FieldFence(PoiBuild b, Vector3 center, float width, float depth, int index)
         {
             FenceKind kind = b.biome == Biome.Desert ? FenceKind.Adobe : FenceKind.Rail;
@@ -147,12 +204,16 @@ namespace Ilhado
             float hz = depth * 0.5f;
             using (b.Group("Cerca do campo", PartRole.Prop))
             {
+                b.BeginFence(kind == FenceKind.Adobe);
                 PoiProps.Fence(b, center + new Vector3(-hx, 0f, -hz), center + new Vector3(hx, 0f, -hz), kind, color);
                 PoiProps.Fence(b, center + new Vector3(-hx, 0f, -hz), center + new Vector3(-hx, 0f, hz), kind, color);
                 PoiProps.Fence(b, center + new Vector3(hx, 0f, -hz), center + new Vector3(hx, 0f, hz), kind, color);
-                float gate = index == 1 ? 0f : index == 0 ? hx - 2.2f : -hx + 2.2f;
-                PoiProps.Fence(b, center + new Vector3(-hx, 0f, hz), center + new Vector3(gate - 1.6f, 0f, hz), kind, color);
-                PoiProps.Fence(b, center + new Vector3(gate + 1.6f, 0f, hz), center + new Vector3(hx, 0f, hz), kind, color);
+                float opening = b.terrain.worldGeneration >= 3 ? 3f : 1.6f;
+                float corner = opening + 0.6f;
+                float gate = index == 1 ? 0f : index == 0 ? hx - corner : -hx + corner;
+                PoiProps.Fence(b, center + new Vector3(-hx, 0f, hz), center + new Vector3(gate - opening, 0f, hz), kind, color);
+                PoiProps.Fence(b, center + new Vector3(gate + opening, 0f, hz), center + new Vector3(hx, 0f, hz), kind, color);
+                b.EndFence();
             }
         }
 
@@ -164,6 +225,8 @@ namespace Ilhado
             const float segment = 2.4f;
             int pieces = Mathf.Max(1, Mathf.RoundToInt(depth / segment));
             float piece = depth / pieces;
+            b.sown.Add(new Vector4(center.x, center.z, width, depth));
+            b.BeginField();
             using (b.Group("Plantacao", PartRole.Vegetation))
             {
                 for (int r = 0; r < rows; r++)
@@ -184,12 +247,22 @@ namespace Ilhado
                             {
                                 Vector3 lift = turn * new Vector3(0f, 0f, piece * 0.5f);
                                 float slope = Mathf.Atan2(b.GroundAt(spot.x + lift.x, spot.z + lift.z) - b.GroundAt(spot.x - lift.x, spot.z - lift.z), piece) * Mathf.Rad2Deg;
-                                PoiCrops.WheatRow(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn * Quaternion.Euler(-slope, 0f, 0f)), piece, 0.76f + wave, seed, b.biome == Biome.Tundra);
+                                int cuts = b.brittle ? 2 : 1;
+                                for (int c = 0; c < cuts; c++)
+                                {
+                                    Vector3 at = spot + turn * new Vector3(0f, 0f, (c + 0.5f) * piece / cuts - piece * 0.5f);
+                                    at.y = b.GroundAt(at.x, at.z) + 0.11f;
+                                    b.BeginCrop(at, Swatch.Hay);
+                                    PoiCrops.WheatRow(new ItemFrame(b, at, turn * Quaternion.Euler(-slope, 0f, 0f)), piece / cuts, 0.76f + wave, seed + c * 31, b.biome == Biome.Tundra);
+                                    b.EndCrop();
+                                }
                             }
                             else if (crop == CropKind.Pumpkin)
                             {
                                 bool fruit = (r + k) % 2 == 0;
+                                b.BeginCrop(new Vector3(spot.x, top, spot.z), fruit ? Swatch.ClothOrange : Swatch.DryBush);
                                 PoiCrops.PumpkinVine(new ItemFrame(b, new Vector3(spot.x, top, spot.z), turn), piece, seed, fruit);
+                                b.EndCrop();
                                 if (fruit) b.Skip(1);
                             }
                             else
@@ -201,9 +274,11 @@ namespace Ilhado
                                     plant.y = b.GroundAt(plant.x, plant.z) + 0.13f;
                                     var f = new ItemFrame(b, plant, (p * 137 + r * 61 + k * 29) % 360);
                                     float height = (crop == CropKind.Cane ? 1.9f : 1.5f) + Mathf.Sin(p * 1.9f + r * 0.7f + k) * 0.18f;
+                                    b.BeginCrop(plant, crop == CropKind.Cabbage ? Swatch.TundraMoss : Swatch.Hay);
                                     if (crop == CropKind.Cabbage) PoiCrops.Cabbage(f, 0.95f + Mathf.Sin(p * 2.1f + r) * 0.12f, seed + p, b.biome == Biome.Tundra);
                                     else if (crop == CropKind.Cane) PoiCrops.Cane(f, height * 1.12f, seed + p);
                                     else PoiCrops.Corn(f, height * 1.08f, seed + p);
+                                    b.EndCrop();
                                 }
                             }
                         }

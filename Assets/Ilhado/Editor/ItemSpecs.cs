@@ -18,6 +18,7 @@ namespace Ilhado.EditorTools
         public ClothingSlot slot;
         public int storageWidth;
         public int storageHeight;
+        public int reservedCells;
         public float armor;
         public Swatch tint = Swatch.White;
         public int wornStyle;
@@ -26,6 +27,8 @@ namespace Ilhado.EditorTools
         public float health;
         public float stamina;
         public float useTime = 1f;
+        public float temporaryHealth;
+        public float numbSeconds;
         public float gripSize;
         public Vector3 gripOffset;
         public Vector3 gripEuler;
@@ -69,6 +72,13 @@ namespace Ilhado.EditorTools
             return this;
         }
 
+        public ItemSpec Numb(float extraHealth, float seconds)
+        {
+            temporaryHealth = extraHealth;
+            numbSeconds = seconds;
+            return this;
+        }
+
         public ItemSpec Use(float seconds)
         {
             useTime = seconds;
@@ -81,6 +91,12 @@ namespace Ilhado.EditorTools
             storageWidth = w;
             storageHeight = h;
             armor = protection;
+            return this;
+        }
+
+        public ItemSpec Reserve(int cells)
+        {
+            reservedCells = cells;
             return this;
         }
 
@@ -129,7 +145,7 @@ namespace Ilhado.EditorTools
                 Spec("suco", "Suco de Laranja", ItemCategory.Drink, Rarity.Common, "Caixinha com canudo. Mata a sede e dá um pouco de energia.").Stack(5, 18).Eat(4f, 32f, 0f, 20f).Use(1.5f).View(20f, -30f).Grip(0.15f, 0f, 0.07f, 0.02f, -8f, 200f, 0f),
                 Spec("bandagem", "Bandagem", ItemCategory.Medical, Rarity.Common, "Faixa limpa para estancar sangramentos. Cura 50% da vida em 2 segundos e dá para usar correndo.").Stack(5, 20).Eat(0f, 0f, 50f, 0f).Use(2f).View(36f, -30f).Grip(0.10f, 0f, 0.032f, 0.02f, 0f, 30f, 0f),
                 Spec("kit_medico", "Kit Médico", ItemCategory.Medical, Rarity.Uncommon, "Kit de primeiros socorros completo. Cura 100% da vida e conserta perna quebrada em 2 segundos. Dá para usar correndo.").Size(2, 2).Stack(2, 90).Eat(0f, 0f, 100f, 0f).Use(2f).View(36f, -30f).Grip(0.17f, 0f, 0.048f, 0.03f, 0f, 180f, 0f),
-                Spec("analgesico", "Analgésico", ItemCategory.Medical, Rarity.Uncommon, "Comprimidos fortes. Cura 35% da vida e dá para usar correndo.").Stack(5, 35).Eat(0f, 0f, 35f, 0f).Use(1.5f).View(28f, -30f).Grip(0.10f, 0f, 0.040f, 0.02f, -8f, 180f, 0f),
+                Spec("analgesico", "Analgésico", ItemCategory.Medical, Rarity.Uncommon, "Comprimidos fortes. Não curam: dão vida temporária, que some em um minuto, e 15 segundos sem sentir a perna quebrada.").Stack(5, 35).Numb(40f, 15f).Use(1.5f).View(28f, -30f).Grip(0.10f, 0f, 0.040f, 0.02f, -8f, 180f, 0f),
                 Spec("camiseta", "Camiseta", ItemCategory.Clothing, Rarity.Common, "Camiseta amarela da seleção. Bolsos pequenos, coração grande.").Size(2, 2).Stack(1, 40).Wear(ClothingSlot.Shirt, 3, 2, 0f).Look(Swatch.ClothYellow, 0).View(58f, -28f),
                 Spec("jaqueta", "Jaqueta", ItemCategory.Clothing, Rarity.Uncommon, "Jaqueta de couro grossa. Protege um pouco e tem bons bolsos.").Size(2, 2).Stack(1, 120).Wear(ClothingSlot.Shirt, 4, 3, 5f).Look(Swatch.Leather, 1).View(58f, -28f),
                 Spec("moletom", "Moletom", ItemCategory.Clothing, Rarity.Common, "Moletom confortável com bolso canguru.").Size(2, 2).Stack(1, 80).Wear(ClothingSlot.Shirt, 4, 2, 0f).Look(Swatch.ClothGray, 2).View(58f, -28f),
@@ -150,9 +166,16 @@ namespace Ilhado.EditorTools
                 Spec("bandana", "Bandana", ItemCategory.Clothing, Rarity.Common, "Bandana vermelha para cobrir o rosto e esconder a identidade.").Stack(1, 20).Wear(ClothingSlot.Mask, 0, 0, 0f).Look(Swatch.ClothRed, 0).View(58f, -28f),
                 Spec("mascara_gas", "Máscara de Gás", ItemCategory.Clothing, Rarity.Rare, "Filtra a radiação: sem ela, ninguém sobrevive dentro da Zona Morta. 5% de proteção.").Size(2, 1).Stack(1, 200).Wear(ClothingSlot.Mask, 0, 0, 5f).Look(Swatch.ClothOlive, 1).View(14f, -28f),
                 Spec("radio_aereo", "Rádio de Ataque Aéreo", ItemCategory.Explosive, Rarity.Epic, "Mire no chão e clique: três aviões cruzam o céu e despejam um tapete de bombas dentro do círculo. Serve uma vez só.").Size(1, 2).Stack(1, 3500).Use(1.3f).View(14f, -26f),
-                Spec("galao_gasolina", "Galão de Gasolina", ItemCategory.Material, Rarity.Uncommon, "Vinte litros de gasolina. Segure o galão e interaja com um veículo para encher o tanque.").Size(2, 3).Stack(1, 60).View(16f, -28f).Grip(0.44f, 0f, -0.1f, 0.17f, 0f, 90f, -60f),
+                Spec("galao_gasolina", "Galão de Gasolina", ItemCategory.Material, Rarity.Uncommon, "Vinte litros de gasolina. Segure o galão e interaja com um veículo ou um gerador para encher o tanque.").Size(2, 3).Stack(1, 60).View(16f, -28f).Grip(0.44f, 0f, -0.1f, 0.17f, 0f, 90f, -60f),
                 Spec("kit_reparo", "Kit de Reparo", ItemCategory.Material, Rarity.Uncommon, "Caixa de ferramentas com peças e remendos. Segure o kit e interaja com um veículo para consertar 30% da lataria.").Size(2, 2).Stack(2, 110).View(26f, -30f).Grip(0.42f, 0f, -0.08f, 0.1f, 0f, 90f, -45f),
                 Spec("canhao_orbital", "Canhão Orbital", ItemCategory.Explosive, Rarity.Legendary, "Mire no chão e clique: um satélite trava no alvo e, seis segundos depois, derrete tudo o que estiver dentro do círculo, até base de metal. Serve uma vez só.").Size(2, 2).Stack(1, 9000).Use(1.3f).View(12f, -28f),
+                Spec("municao_30mm", "Munição 30 mm", ItemCategory.Material, Rarity.Rare, "Fita de projéteis explosivos para o canhão do blindado e do helicóptero militar. Chegue perto do veículo e interaja para carregar.").Size(2, 1).Stack(30, 40).View(24f, -32f),
+                Spec("obus_tanque", "Obus de Tanque", ItemCategory.Material, Rarity.Epic, "Um tiro de canhão de tanque, pesado e barulhento. Chegue perto do tanque e interaja para carregar.").Size(3, 1).Stack(2, 260).View(16f, -28f),
+                Spec("missil_tatico", "Míssil Tático", ItemCategory.Material, Rarity.Legendary, "Míssil de longo alcance para o caminhão lançador. Atravessa o mapa e abre um buraco em qualquer base.").Size(5, 2).Stack(1, 2400).View(14f, -30f),
+                Spec("municao_20mm", "Munição 20 mm", ItemCategory.Material, Rarity.Rare, "Caixa de projéteis para o canhão dos caças. Chegue perto do avião e interaja para carregar.").Size(2, 1).Stack(60, 45).View(24f, -32f),
+                Spec("missil_guiado", "Míssil Guiado", ItemCategory.Material, Rarity.Epic, "Persegue o alvo travado. Serve nos caças e no helicóptero militar: chegue perto e interaja para carregar.").Size(3, 1).Stack(1, 420).View(14f, -68f),
+                Spec("bomba_aerea", "Bomba Aérea", ItemCategory.Material, Rarity.Epic, "Cai em linha reta e abre um buraco enorme. Serve nos aviões: chegue perto e interaja para carregar.").Size(3, 2).Stack(1, 480).View(16f, -62f),
+                Spec("mochila_paraquedas", "Mochila com Paraquedas", ItemCategory.Clothing, Rarity.Epic, "Mochila do exército com um paraquedas dobrado em cima, que ocupa cinco casas. Caindo de muito alto, é só abrir e planar. Ele se dobra sozinho no pouso.").Size(3, 3).Stack(1, 850).Wear(ClothingSlot.Backpack, 6, 6, 0f).Reserve(5).Look(Swatch.ClothOlive, 3).View(16f, -32f),
             };
         }
 

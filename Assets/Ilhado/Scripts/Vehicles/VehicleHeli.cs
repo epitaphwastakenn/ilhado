@@ -65,11 +65,14 @@ namespace Ilhado
         Vector3 pushShown;
 
         public override float spoolSeconds => spoolTime;
-        public override bool canRun => isRunnable && fuel.Value > 0f && !drowned;
+        public override bool canRun => isRunnable && fuel.Value > 0f && !drowned && !isRotorGone;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && altitude < 2.5f;
         protected override bool canRest => isLanded || isTipped;
 
         bool drowned;
+
+        protected virtual float hangDepth => 0f;
+        protected virtual bool guidesLanding => true;
 
         protected override VehicleMotion BuildMotion()
         {
@@ -83,6 +86,7 @@ namespace Ilhado
         protected override void Awake()
         {
             base.Awake();
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             body.automaticInertiaTensor = false;
             body.inertiaTensor = inertia;
             body.inertiaTensorRotation = Quaternion.identity;
@@ -126,6 +130,12 @@ namespace Ilhado
             if (!isRunnable)
             {
                 isLanded = touching >= 2;
+                return;
+            }
+            if (isRotorGone)
+            {
+                if (isLanded) Rest(turn, linear, top);
+                else Drop(linear, top);
                 return;
             }
             bool powered = canRun && spool > 0.9f;
@@ -177,8 +187,8 @@ namespace Ilhado
             bool glide
         )
         {
-            float room = position.y - surface;
-            float ahead = Mathf.Min(room, position.y - surfaceAhead);
+            float room = position.y - surface - hangDepth;
+            float ahead = Mathf.Min(room, position.y - surfaceAhead - hangDepth);
             if (glide)
             {
                 holdHeight = position.y;
@@ -187,7 +197,7 @@ namespace Ilhado
             climbRamp = Mathf.MoveTowards(climbRamp, 1f, dt / 0.9f);
             float pace = flat.magnitude;
             float clear = 5.5f * Mathf.InverseLerp(6f, 16f, pace);
-            float lowest = surfaceAhead + clear;
+            float lowest = surfaceAhead + clear + hangDepth;
             float wanted;
             if (lift > 0.05f)
             {
@@ -234,7 +244,7 @@ namespace Ilhado
                     float room = Mathf.Max(0f, hit.distance - rotorRadius + 0.7f);
                     float allowed = Mathf.Sqrt(2f * 5f * room);
                     float along = Vector3.Dot(desired, way);
-                    if (along > allowed) desired -= way * (along - allowed);
+                    if (!isDriven && along > allowed) desired -= way * (along - allowed);
                     if (!glide && pace > 5f && Vector3.Dot(desired, way) > 0f && !Physics.SphereCast(origin + Vector3.up * 9f, 1.25f, way, out _, reach, groundLayers, QueryTriggerInteraction.Ignore)) blocked = 1f;
                 }
             }
@@ -360,6 +370,7 @@ namespace Ilhado
             float level = WaterSurface.isReady ? WaterSurface.HeightAt(position) : terrain.seaLevel;
             float depth = level - position.y;
             bool wet = depth > 0f && terrain.GetHeight(position.x, position.z) < terrain.seaLevel;
+            HitWater(wet, linear);
             drowned = wet && (drowned ? depth > 1.05f : depth > 1.6f);
             if (!wet) return;
             float sunk = Mathf.Clamp01(depth / 0.9f);

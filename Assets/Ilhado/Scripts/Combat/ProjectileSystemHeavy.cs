@@ -7,6 +7,7 @@ namespace Ilhado
     {
         const byte railShot = (byte)WeaponAction.Charge;
         const byte rocketShot = (byte)WeaponAction.Rocket;
+        public const byte shellShot = 200;
         const int streamMask = Layers.enemyMask | Layers.bossMask | Layers.playerMask | Layers.structureMask | Layers.worldMask | Layers.vehicleHullMask;
 
         public float streamFalloff = 0.55f;
@@ -25,25 +26,43 @@ namespace Ilhado
             if (IsServer && Game.enemies != null) Game.enemies.ReportShot(origin, AttackerKind.Player, shooter);
         }
 
-        static WeaponDefinition WeaponOf(ProjectileSpec spec)
+        static WeaponDefinition WeaponOf(in ProjectileSpec spec)
         {
             ItemDefinition item = Game.items != null ? Game.items.Get(spec.weaponItem) : null;
-            return item != null ? item.weapon : null;
+            return WeaponFit.Of(item, spec.extra);
+        }
+
+        static float NoiseOf(in ProjectileSpec spec)
+        {
+            WeaponDefinition weapon = WeaponOf(spec);
+            return weapon != null ? weapon.noise : 1f;
+        }
+
+        static bool Flashes(in ProjectileSpec spec)
+        {
+            WeaponDefinition weapon = WeaponOf(spec);
+            return weapon == null || weapon.flashScale > 0f;
         }
 
         void ServerDetonate(ProjectileSpec spec, Vector3 point)
         {
+            if (spec.heavy == shellShot)
+            {
+                DamageInfo shell = new DamageInfo(0f, point, Vector3.up, DamageSource.Explosion).WithAttacker(spec.attackerKind, spec.ownerClientId, spec.weaponItem);
+                DamageSystem.Explode(point, spec.explosionRadius, spec.explosionDamage, spec.damage * spec.structureMultiplier, shell, true);
+                return;
+            }
             WeaponDefinition weapon = WeaponOf(spec);
             if (weapon == null) return;
-            float power = spec.explosionDamage / Mathf.Max(1f, weapon.explosionDamage);
+            float power = spec.attackerKind == AttackerKind.World ? 0f : spec.explosionDamage / Mathf.Max(1f, weapon.explosionDamage);
             DamageInfo template = new DamageInfo(0f, point, Vector3.up, DamageSource.Explosion).WithAttacker(spec.attackerKind, spec.ownerClientId, spec.weaponItem);
-            DamageSystem.Explode(point, spec.explosionRadius, spec.explosionDamage, weapon.explosionStructureDamage * power, template, true);
+            DamageSystem.Explode(point, spec.explosionRadius, spec.explosionDamage, weapon.explosionStructureDamage * power * spec.blastPart, template, true);
         }
 
         void Expire(ref Projectile projectile, bool server)
         {
             projectile.alive = false;
-            if (server && projectile.spec.heavy == rocketShot) ServerDetonate(projectile.spec, projectile.position);
+            if (server && projectile.spec.heavy is rocketShot or shellShot) ServerDetonate(projectile.spec, projectile.position);
         }
 
         PlasmaBolt SpawnRocket(ProjectileSpec spec, Vector3 start)
@@ -63,12 +82,10 @@ namespace Ilhado
             if (trail != null) trail.Trace(from, to, spec.ownerClientId == Game.localClientId);
         }
 
-        void RailImpact(Vector3 point, Vector3 normal, bool body)
+        static void RailBody(Vector3 point, Vector3 normal)
         {
             ArsenalLibrary fx = ArsenalLibrary.instance;
-            if (fx == null) return;
-            SpawnEffect(body ? fx.railPierce : fx.railHit, point, normal, 1f);
-            if (!body) Sfx.PlayAt(SfxId.ElectricArc, point, 0.9f, Random.Range(0.7f, 0.85f));
+            if (fx != null) SpawnEffect(fx.railPierce, point, normal, 1f);
         }
 
         public void ServerStream(WeaponDefinition weapon, ProjectileSpec spec, Transform shooter)
@@ -100,7 +117,7 @@ namespace Ilhado
                 streamSeen.Add(component);
                 Scald(weapon, spec, target, component, point, direction, along / Mathf.Max(1f, spec.range));
             }
-            if (drowned || !grounded && limit < spec.range - 0.5f) return;
+            if (spec.attackerKind == AttackerKind.World || drowned || !grounded && limit < spec.range - 0.5f) return;
             float now = Time.time;
             if (nextGroundFire.TryGetValue(spec.ownerClientId, out float next) && now < next) return;
             if (!grounded)
@@ -147,7 +164,7 @@ namespace Ilhado
             if (kind == DamageTargetKind.Structure) amount *= piece == null || piece.tier == BuildTier.Wood ? spec.structureMultiplier : spec.structureMultiplier * 0.12f;
             DamageInfo info = new DamageInfo(amount, point, direction, DamageSource.Fire).WithAttacker(spec.attackerKind, spec.ownerClientId, spec.weaponItem);
             if (!DamageSystem.Apply(target, info) || kind == DamageTargetKind.Vehicle) return;
-            Fire.ServerIgniteTarget(component, weapon.burnDps + spec.burnDps, streamBurnSeconds, spec.ownerClientId);
+            Fire.ServerIgniteTarget(component, weapon.burnDps + spec.burnDps, streamBurnSeconds, spec.attackerKind == AttackerKind.World ? DamageInfo.noClient : spec.ownerClientId);
             if (kind == DamageTargetKind.Structure) return;
             ApplyStatuses(component, spec);
             if (spec.electric > 0 && Random.value < 0.15f) Electrify(component, point, spec.damage * 3f, spec);

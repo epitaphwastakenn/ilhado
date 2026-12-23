@@ -17,6 +17,9 @@ namespace Ilhado.EditorTools
             BuildJeep();
             BuildTruck();
             VehicleHeliBuilder.Run();
+            VehicleGroundBuilder.Run();
+            AircraftBuilder.Run();
+            VehicleFarmBuilder.Run();
             AssetDatabase.SaveAssets();
         }
 
@@ -59,7 +62,7 @@ namespace Ilhado.EditorTools
             Debug.Log("[Builder] Veículos: " + string.Join(", ", found.Select(vehicle => vehicle.kind)));
         }
 
-        static VehicleWheel Wheel(VehicleForge forge, string part, float radius, bool steers, bool drives)
+        internal static VehicleWheel Wheel(VehicleForge forge, string part, float radius, bool steers, bool drives)
         {
             BlenderPart source = forge.model.Part(part);
             Transform pivot = BuildKit.NewObject(part + "Eixo", forge.body, Layers.vehicle).transform;
@@ -68,7 +71,7 @@ namespace Ilhado.EditorTools
             return new VehicleWheel { pivot = pivot, spinner = spinner, radius = radius, steers = steers, drives = drives };
         }
 
-        static VehicleCar Begin(out VehicleForge forge, string kind, string title, float mass, Vector3 center, Bounds shape, Swatch[] paints, float tilt, out Transform handLeft, out Transform handRight)
+        internal static VehicleCar Begin(out VehicleForge forge, string kind, string title, float mass, Vector3 center, Bounds shape, Swatch[] paints, float tilt, out Transform handLeft, out Transform handRight)
         {
             forge = VehicleForge.Begin<VehicleCar>(kind, "VEIC/" + kind);
             var car = (VehicleCar)forge.vehicle;
@@ -95,7 +98,7 @@ namespace Ilhado.EditorTools
             return car;
         }
 
-        static GameObject Lamp(VehicleForge forge, string part)
+        internal static GameObject Lamp(VehicleForge forge, string part)
         {
             Transform lamp = forge.Part(part, null, forge.glow, false);
             if (lamp == null) return null;
@@ -231,7 +234,7 @@ namespace Ilhado.EditorTools
             forge.Save();
         }
 
-        static void Headlights(VehicleForge forge, VehicleCar car, float x, float y, float z)
+        internal static void Headlights(VehicleForge forge, VehicleCar car, float x, float y, float z)
         {
             Vector3 wheel = car.steeringWheel.position;
             car.headlights = new[] { forge.Headlight("Farol0", new Vector3(-x, y, z), 58f, 130f), forge.Headlight("Farol1", new Vector3(x, y, z), 58f, 130f), forge.Cabin(wheel + new Vector3(0.12f, 0.34f, -0.14f)) };

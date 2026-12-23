@@ -25,6 +25,16 @@ namespace Ilhado
         public float leanHeight = 0.4f;
         public float downforce = 6f;
         public float wheelBase = 2.64f;
+        public float pivotRate;
+        public float fellKeep;
+        public bool crushesRock;
+        public float climb;
+        public Vector2 steep = new Vector2(0.6f, 0.76f);
+        public float fellSpeed = 7.5f;
+        public float fellWidth;
+        public float noseReach;
+        public float fenceSpeed = 99f;
+        public float wallSpeed = 99f;
 
         public float steer { get; private set; }
         public float slide { get; private set; }
@@ -33,8 +43,8 @@ namespace Ilhado
         public bool isStalled { get; private set; }
         public float airTime { get; private set; }
 
-        const float fellSpeed = 7.5f;
         const float fellMemory = 2.5f;
+        const float shoveSpeed = 1.6f;
 
         struct Felled
         {
@@ -45,6 +55,7 @@ namespace Ilhado
 
         static readonly RaycastHit[] treeHits = new RaycastHit[12];
         readonly System.Collections.Generic.List<Felled> felled = new System.Collections.Generic.List<Felled>();
+        readonly System.Collections.Generic.List<int> touchedPanels = new System.Collections.Generic.List<int>();
 
         float droop;
         float throttle;
@@ -73,6 +84,7 @@ namespace Ilhado
         }
 
         public override bool canRun => isRunnable && fuel.Value > 0f && !isStalled;
+        protected override bool simulatesTowed => true;
 
         public override string hudStatus
         {
@@ -106,6 +118,8 @@ namespace Ilhado
             Vector3 linear = body.linearVelocity;
             CheckWater();
             ClearTrees(turn, ref linear);
+            ClearFences(turn, linear);
+            ClearPlants(linear.magnitude);
             float grip = Suspend(turn, top, linear);
             float touch = wheels.Length > 0 ? groundedWheels / (float)wheels.Length : 0f;
             bool backing = isStalled && isRunnable && fuel.Value > 0f && input.move.y < 0f;
@@ -187,7 +201,7 @@ namespace Ilhado
             float rough = Mathf.InverseLerp(0.98f, 0.8f, grip);
             float limit = topSpeed * Mathf.Lerp(1f, offroad, rough);
             float hold = lateralGrip * Mathf.Lerp(0.42f, 1f, Mathf.InverseLerp(0.35f, 0.95f, grip)) * touch;
-            float traction = Mathf.InverseLerp(0.6f, 0.76f, groundUp.y);
+            float traction = Mathf.InverseLerp(steep.x, steep.y, groundUp.y);
             float change = 0f;
             float pull = -Mathf.Abs(Physics.gravity.y) * Vector3.Dot(Vector3.up, ahead);
             if (parked || handbrake && Mathf.Abs(throttle) < 0.05f && Mathf.Abs(along) < 1.5f)
@@ -199,7 +213,7 @@ namespace Ilhado
                 float ratio = Mathf.Clamp01(along / Mathf.Max(1f, limit));
                 float push = acceleration * throttle * (1f - ratio * ratio * ratio) * Mathf.Lerp(0.78f, 1f, grip) * traction * (handbrake ? 0.45f : 1f);
                 if (along > limit) push = -2.5f;
-                change = push * dt * touch;
+                change = (push + Mathf.Max(0f, -pull) * climb * traction) * dt * touch;
             }
             else if (throttle < -0.02f && along > 0.8f || throttle > 0.02f && along < -0.6f)
             {
@@ -209,7 +223,7 @@ namespace Ilhado
             else if (throttle < -0.02f)
             {
                 float ratio = Mathf.Clamp01(-along / Mathf.Max(1f, isStalled ? 3f : reverseSpeed));
-                change = acceleration * 0.75f * throttle * (1f - ratio * ratio) * traction * dt * touch;
+                change = (acceleration * 0.75f * throttle * (1f - ratio * ratio) - Mathf.Max(0f, pull) * climb) * traction * dt * touch;
             }
             else
             {
@@ -232,10 +246,17 @@ namespace Ilhado
             float angle = steer * Mathf.Min(widest, tight);
             float rate = along * Mathf.Tan(angle) / wheelBase;
             if (handbrake && !parked && pace > 4f) rate *= 1.75f;
+            if (pivotRate > 0f) rate = TrackTurn(along, pace);
             float around = Vector3.Dot(body.angularVelocity, groundUp);
             float response = turnRate * touch * Mathf.Lerp(0.45f, 1f, grip) * (handbrake && !parked ? 0.55f : 1f);
             float kick = (rate - around) * (1f - Mathf.Exp(-response * dt));
             body.AddTorque(groundUp * kick, ForceMode.VelocityChange);
+        }
+
+        float TrackTurn(float along, float pace)
+        {
+            float side = throttle < -0.05f && along < 1f ? -1f : 1f;
+            return steer * side * pivotRate * Mathf.Deg2Rad * Mathf.Lerp(1f, 0.62f, Mathf.Clamp01(pace / Mathf.Max(1f, topSpeed)));
         }
 
         void Fly(Quaternion turn, Vector3 top)
@@ -292,25 +313,63 @@ namespace Ilhado
                 felled.RemoveAt(i);
             }
             float pace = linear.magnitude;
-            if (pace < fellSpeed) return;
-            Vector3 ahead = linear / pace;
+            bool shoving = fellSpeed <= shoveSpeed && pace < fellSpeed && isDriven && Mathf.Abs(throttle) > 0.4f;
+            if (pace < fellSpeed && !shoving) return;
+            Vector3 ahead = shoving ? turn * Vector3.forward * Mathf.Sign(throttle) : linear / pace;
             Vector3 from = body.position + turn * shape.center;
-            float reach = shape.extents.z + pace * dt * 3f + 0.25f;
-            int count = Physics.SphereCastNonAlloc(from, shape.extents.x * 0.9f, ahead, treeHits, reach, Layers.worldMask, QueryTriggerInteraction.Ignore);
+            float reach = (noseReach > 0f ? noseReach - shape.center.z : shape.extents.z) + pace * dt * 3f + 0.25f;
+            int count = fellWidth > 0f ? Physics.BoxCastNonAlloc(from, new Vector3(fellWidth * 0.5f, 0.6f, 0.4f), ahead, treeHits, turn, reach, Layers.worldMask, QueryTriggerInteraction.Ignore) : Physics.SphereCastNonAlloc(from, shape.extents.x * 0.9f, ahead, treeHits, reach, Layers.worldMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 Collider trunk = treeHits[i].collider;
                 ResourceNode node = trunk != null ? trunk.GetComponentInParent<ResourceNode>() : null;
-                if (node == null || node.kind != ResourceKind.Wood || node.isDepleted || Knows(node.nodeId)) continue;
+                if (node == null || node.kind != ResourceKind.Wood && !(crushesRock && IsRock(node)) || node.isDepleted || Knows(node.nodeId)) continue;
                 felled.Add(new Felled { node = node.nodeId, trunk = trunk, time = Time.time });
                 IgnoreTrunk(trunk, true);
-                float keep = Mathf.Lerp(0.72f, 0.86f, Mathf.InverseLerp(1000f, 4000f, body.mass));
+                float keep = fellKeep > 0f ? fellKeep : Mathf.Lerp(0.72f, 0.86f, Mathf.InverseLerp(1000f, 4000f, body.mass));
                 body.linearVelocity *= keep;
                 linear = body.linearVelocity;
                 Rattle(0.45f);
                 FellRpc(node.nodeId, ahead);
             }
         }
+
+        protected virtual void ClearPlants(float pace)
+        {
+        }
+
+        void ClearFences(Quaternion turn, Vector3 linear)
+        {
+            if (FarmFence.count == 0) return;
+            float pace = linear.magnitude;
+            bool shoving = fenceSpeed <= shoveSpeed && pace < shoveSpeed && isDriven && Mathf.Abs(throttle) > 0.4f;
+            if (pace < fenceSpeed && !shoving) return;
+            Vector3 ahead = shoving ? turn * Vector3.forward * Mathf.Sign(throttle) : linear / pace;
+            if (shoving) pace = shoveSpeed;
+            bool forward = Vector3.Dot(ahead, turn * Vector3.forward) > -0.2f;
+            float nose = forward ? noseReach > 0f ? noseReach : shape.max.z : shape.min.z;
+            var half = new Vector3(forward ? Mathf.Max(fellWidth * 0.5f, shape.extents.x) : shape.extents.x, 0.7f, 0.5f + pace * dt * 2f);
+            Vector3 middle = body.position + turn * new Vector3(0f, 0.85f, nose) + ahead * (pace * dt * 2f);
+            FarmFence.Touching(middle, half, turn, touchedPanels, pace >= wallSpeed);
+            for (int i = 0; i < touchedPanels.Count; i++)
+            {
+                int packed = FarmFence.Pack(touchedPanels[i], ahead);
+                if (!FarmFence.Smash(packed, true)) continue;
+                Rattle(0.3f);
+                body.linearVelocity *= 0.985f;
+                SmashRpc(packed);
+            }
+        }
+
+        [Rpc(SendTo.Server)]
+        void SmashRpc(int packed, RpcParams rpcParams = default)
+        {
+            if (rpcParams.Receive.SenderClientId != OwnerClientId || VehicleSystem.instance == null || !FarmFence.TryPlace(packed, out Vector3 place)) return;
+            if ((place - transform.position).sqrMagnitude > 14f * 14f) return;
+            if (VehicleSystem.instance.ServerSmash(packed)) ServerWear(3f);
+        }
+
+        static bool IsRock(ResourceNode node) => node.kind == ResourceKind.Stone || node.kind == ResourceKind.Metal;
 
         bool Knows(int nodeId)
         {
@@ -335,8 +394,9 @@ namespace Ilhado
         {
             if (rpcParams.Receive.SenderClientId != OwnerClientId || Game.resources == null || !IsFinite(direction)) return;
             ResourceNode node = Game.resources.GetNode(nodeId);
-            if (node == null || (node.transform.position - transform.position).sqrMagnitude > 14f * 14f || speed < fellSpeed * 0.6f) return;
-            if (Game.resources.ServerFell(nodeId, direction)) ServerWear(9f);
+            if (node == null || (node.transform.position - transform.position).sqrMagnitude > 14f * 14f || fellSpeed > shoveSpeed && speed < fellSpeed * 0.6f) return;
+            if (crushesRock && Game.resources.ServerCrush(nodeId)) return;
+            if (Game.resources.ServerFell(nodeId, direction)) ServerWear(9f * (1f - armor));
         }
 
         protected override float DustAmount()
@@ -421,7 +481,7 @@ namespace Ilhado
                 float lift = near ? WheelLift(wheel) : 0f;
                 wheel.shown = Mathf.Lerp(wheel.shown, lift, 1f - Mathf.Exp(-28f * step));
                 wheel.pivot.localPosition = wheel.rest + Vector3.up * wheel.shown;
-                wheel.pivot.localRotation = wheel.steers ? Quaternion.Euler(0f, angle, 0f) : Quaternion.identity;
+                wheel.pivot.localRotation = wheel.steers ? Quaternion.Euler(0f, wheel.trails ? -angle : angle, 0f) : Quaternion.identity;
                 float roll = travel;
                 if (locked && !wheel.steers) roll = 0f;
                 else if (simulates && wheel.drives && isDriven && engineLoad > 0.3f && slide > 0.3f) roll = travel + Mathf.Sign(throttle) * 5f * slide;
@@ -443,7 +503,7 @@ namespace Ilhado
 
         float WheelLift(VehicleWheel wheel)
         {
-            if (simulates && !body.isKinematic) return wheel.grounded ? wheel.compression - droop : -droop;
+            if (simulates && !body.isKinematic && !isTowed) return wheel.grounded ? wheel.compression - droop : -droop;
             Vector3 hub = transform.TransformPoint(wheel.rest + Vector3.up * bump);
             float reach = bump + droop + wheel.radius;
             if (!Physics.SphereCast(hub, probeRadius, -transform.up, out RaycastHit hit, reach - probeRadius, groundLayers, QueryTriggerInteraction.Ignore)) return -droop;

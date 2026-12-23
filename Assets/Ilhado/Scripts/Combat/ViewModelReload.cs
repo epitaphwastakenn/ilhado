@@ -9,12 +9,16 @@ namespace Ilhado
         public MeshRenderer[] partRenderers = new MeshRenderer[0];
 
         readonly ReloadFrame reload = new ReloadFrame();
+        readonly ReloadFrame leaving = new ReloadFrame();
+        int seenBreaks;
         Vector3 leftRest;
         Quaternion leftRestTurn = Quaternion.identity;
         Quaternion rightRestTurn = Quaternion.identity;
         bool reloadArms;
 
         public ReloadFrame reloadFrame => reload;
+        bool settles => weapon.sinceReloadBreak < ReloadMotion.settleTime;
+        bool showsReload => weapon.isReloading || settles && reload.bolt > 0f;
 
         void SampleReload()
         {
@@ -24,12 +28,18 @@ namespace Ilhado
                 ReloadMotion.Rest(null, 0, reload);
                 return;
             }
+            if (seenBreaks != weapon.reloadBreaks)
+            {
+                seenBreaks = weapon.reloadBreaks;
+                leaving.Copy(reload);
+            }
             float stage = weapon.isReloading ? weapon.reloadStage : -1f;
-            if (stage >= 0f) ReloadMotion.Sample(held, Mathf.Clamp01(stage), weapon.reloadLength, weapon.reloadRounds, weapon.reloadFromEmpty, reload);
+            if (stage >= 0f) ReloadMotion.Sample(held, weapon.reloadOrder, Mathf.Clamp01(stage), reload);
             else
             {
                 ReloadMotion.Rest(held, weapon.ammoInMagazine, reload);
                 ReloadMotion.Cycle(held, weapon.sinceShot, weapon.shotInterval, weapon.ammoInMagazine > 0, reload);
+                if (settles) ReloadMotion.Settle(leaving, weapon.sinceReloadBreak / ReloadMotion.settleTime, reload);
             }
         }
 

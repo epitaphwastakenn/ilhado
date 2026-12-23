@@ -127,7 +127,7 @@ namespace Ilhado
             {
                 PlayerAgent player = Game.players[i];
                 if (player == null) continue;
-                builder.Append(i == 0 ? "   ·   " : ", ").Append(UiCoreStyle.Escape(player.displayName));
+                builder.Append(i == 0 ? "   ·   " : ", ").Append(player.isIdentified ? UiCoreStyle.Escape(player.displayName) : "alguém chegando");
             }
             infoLabel.text = builder.ToString();
         }

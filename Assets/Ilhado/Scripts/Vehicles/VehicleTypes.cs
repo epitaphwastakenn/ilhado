@@ -32,6 +32,7 @@ namespace Ilhado
         public float radius = 0.36f;
         public bool steers;
         public bool drives = true;
+        public bool trails;
 
         [NonSerialized] public Vector3 rest;
         [NonSerialized] public bool grounded;
@@ -80,6 +81,7 @@ namespace Ilhado
         public const byte flagSlide = 16;
         public const byte flagAir = 32;
         public const byte flagStall = 64;
+        public const byte flagTool = 128;
 
         public sbyte steer;
         public sbyte power;
@@ -135,6 +137,7 @@ namespace Ilhado
         public Swatch paint;
         public int seed;
         public int poi;
+        public bool seek;
     }
 
     public struct VehiclePose : INetworkSerializable

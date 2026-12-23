@@ -84,6 +84,7 @@ namespace Ilhado
             else fireTold = false;
             DrainFuel(step);
             RunOver();
+            TickLockGroup(step);
             CheckDrowning(step);
             CheckSunk(step);
         }
@@ -127,7 +128,7 @@ namespace Ilhado
         public virtual void ApplyDamage(DamageInfo info)
         {
             if (!IsServer || !isRunnable || info.amount <= 0f || float.IsNaN(info.amount)) return;
-            float amount = info.amount * Toughness(info.source);
+            float amount = info.amount * Toughness(info.source) * ArmorScale(info);
             if (amount <= 0f) return;
             if (info.fromPlayer)
             {
@@ -163,9 +164,14 @@ namespace Ilhado
             if (health.Value <= 0f) Blow();
         }
 
+        internal virtual void ServerMend()
+        {
+        }
+
         public void ServerRepair(float amount)
         {
             if (!IsServer || !isRunnable || amount <= 0f) return;
+            ServerMend();
             health.Value = Mathf.Min(maxHealth, health.Value + amount);
         }
 
@@ -187,6 +193,8 @@ namespace Ilhado
             template.critical = false;
             template.point = heart;
             VehiclePose pose = CurrentPose();
+            if (crashed) KillOccupants(template);
+            locked.Value = false;
             DamageSystem.Explode(heart, blastRadius, blastDamage, blastStructure, template);
             for (int i = 0; i < seats.Length; i++)
             {
@@ -207,7 +215,7 @@ namespace Ilhado
             if (driver != null) Tell(driver, text, color);
         }
 
-        void TellOccupants(string text, Color color)
+        protected void TellOccupants(string text, Color color)
         {
             for (int i = 0; i < seats.Length; i++)
             {
@@ -215,7 +223,7 @@ namespace Ilhado
             }
         }
 
-        static void Tell(PlayerAgent player, string text, Color color)
+        protected static void Tell(PlayerAgent player, string text, Color color)
         {
             if (Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, text, color);
         }
@@ -227,8 +235,8 @@ namespace Ilhado
             fuel.Value = Mathf.Clamp(startFuel, 0f, tankLiters);
         }
 
-        public virtual Vector3 SavePosition() => transform.position;
+        public virtual Vector3 SavePosition() => isTowed || whirlAge > 0f ? Dropped() : transform.position;
 
-        public virtual Quaternion SaveRotation() => transform.rotation;
+        public virtual Quaternion SaveRotation() => isTowed || whirlAge > 0f ? Quaternion.Euler(0f, transform.eulerAngles.y, 0f) : transform.rotation;
     }
 }

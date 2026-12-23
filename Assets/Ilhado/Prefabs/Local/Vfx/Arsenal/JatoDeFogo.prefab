@@ -2361,7 +2361,7 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
---- !u!1 &2109121617217561017
+--- !u!1 &2629727310933753063
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2369,8 +2369,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5959555922051323030}
-  - component: {fileID: 997022875898679151}
+  - component: {fileID: 6931031167655635265}
+  - component: {fileID: 2499932085682467849}
   m_Layer: 0
   m_Name: Luz
   m_TagString: Untagged
@@ -2378,34 +2378,34 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5959555922051323030
+--- !u!4 &6931031167655635265
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2109121617217561017}
+  m_GameObject: {fileID: 2629727310933753063}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: 0.7}
+  m_LocalPosition: {x: 0, y: 0.3, z: 4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 653139332151433206}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!108 &997022875898679151
+--- !u!108 &2499932085682467849
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2109121617217561017}
+  m_GameObject: {fileID: 2629727310933753063}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 2
   m_Color: {r: 1, g: 0.56, b: 0.16, a: 1}
   m_Intensity: 0
-  m_Range: 6
+  m_Range: 13
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -7207,8 +7207,8 @@ Transform:
   - {fileID: 5422234984316137645}
   - {fileID: 4326668628484535208}
   - {fileID: 6137445711572527305}
-  - {fileID: 5959555922051323030}
   - {fileID: 1935725228565131137}
+  - {fileID: 6931031167655635265}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5958794109401848584
@@ -7230,9 +7230,9 @@ MonoBehaviour:
   - {fileID: 5116294986751278128}
   - {fileID: 2767183501145062953}
   - {fileID: 3366826978896531321}
-  mouthLamp: {fileID: 997022875898679151}
+  mouthLamp: {fileID: 5164669522955251953}
   mouthLight: 3.4
-  bodyLamp: {fileID: 5164669522955251953}
+  bodyLamp: {fileID: 2499932085682467849}
   bodyLight: 5
   bodyReach: 4.6
 --- !u!1 &4396191075593668292
@@ -12010,7 +12010,7 @@ Transform:
   m_GameObject: {fileID: 7906556189861289491}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3, z: 4}
+  m_LocalPosition: {x: 0, y: 0.1, z: 0.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -12028,7 +12028,7 @@ Light:
   m_Type: 2
   m_Color: {r: 1, g: 0.56, b: 0.16, a: 1}
   m_Intensity: 0
-  m_Range: 13
+  m_Range: 6
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}

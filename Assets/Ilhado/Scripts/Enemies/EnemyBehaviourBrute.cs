@@ -70,6 +70,8 @@ namespace Ilhado
             baseSpeed = enemy.moveSpeed;
         }
 
+        public override bool isBusy => phase.Value != 0 && phase.Value != raging;
+
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();

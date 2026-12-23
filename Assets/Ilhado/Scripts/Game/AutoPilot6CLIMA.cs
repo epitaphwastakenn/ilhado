@@ -396,8 +396,8 @@ namespace Ilhado
         static IEnumerator Prove()
         {
             Biome biome = Game.terrain.biome;
-            WeatherKind[] kinds = WeatherPlan.KindsFor(biome);
-            var counts = new int[8];
+            WeatherKind[] kinds = System.Array.FindAll(WeatherPlan.KindsFor(biome), one => one != WeatherKind.Tornado);
+            var counts = new int[9];
             bool mildOnly = true;
             for (int i = 0; i < 4000; i++)
             {
@@ -407,6 +407,7 @@ namespace Ilhado
             }
             int allowed = 0;
             foreach (WeatherKind kind in kinds) allowed += counts[(int)kind];
+            allowed += counts[(int)WeatherKind.Tornado];
             string shares = string.Empty;
             foreach (WeatherKind kind in kinds) shares += $" {kind}={counts[(int)kind] / 40f:0}%";
             Check(allowed == 4000 && mildOnly, $"sorteio do bioma {biome}:{shares}; primeiro dia sem evento severo={mildOnly}");

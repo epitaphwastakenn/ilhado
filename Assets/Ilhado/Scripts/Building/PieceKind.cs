@@ -10,7 +10,12 @@ namespace Ilhado
         Stairs,
         Door,
         Placeable,
-        Lock
+        Lock,
+        HalfWall,
+        DiagonalWall,
+        Ramp,
+        DiagonalFloor,
+        DiagonalFoundation
     }
 
     public enum BuildTier
@@ -25,6 +30,13 @@ namespace Ilhado
         Floor,
         Wall,
         Ceiling
+    }
+
+    public enum BuildGroup
+    {
+        None,
+        Decoration,
+        Defense
     }
 
     public static class BuildText
@@ -51,6 +63,11 @@ namespace Ilhado
                 case PieceKind.Stairs: return "Escada";
                 case PieceKind.Door: return "Porta";
                 case PieceKind.Lock: return "Tranca";
+                case PieceKind.HalfWall: return "Meia Parede";
+                case PieceKind.DiagonalWall: return "Parede Diagonal";
+                case PieceKind.Ramp: return "Rampa";
+                case PieceKind.DiagonalFloor: return "Piso Diagonal";
+                case PieceKind.DiagonalFoundation: return "Fundação Diagonal";
                 default: return "Objeto";
             }
         }
@@ -83,6 +100,11 @@ namespace Ilhado
                 case PieceKind.Door: return level == 0 ? 35 : 95;
                 case PieceKind.Foundation: return level == 0 ? 55 : 155;
                 case PieceKind.Stairs: return level == 0 ? 50 : 145;
+                case PieceKind.Ramp: return level == 0 ? 40 : 120;
+                case PieceKind.HalfWall: return level == 0 ? 22 : 67;
+                case PieceKind.DiagonalWall: return level == 0 ? 58 : 176;
+                case PieceKind.DiagonalFloor: return level == 0 ? 28 : 84;
+                case PieceKind.DiagonalFoundation: return level == 0 ? 35 : 98;
                 default: return level == 0 ? 44 : 134;
             }
         }
@@ -94,8 +116,14 @@ namespace Ilhado
             return "Com o martelo na mão, segure " + GameInput.AimLabel() + " na peça: " + Step(1) + ", " + Step(2) + ".";
         }
 
-        public static bool IsWallLike(PieceKind kind) => kind == PieceKind.Wall || kind == PieceKind.Doorway || kind == PieceKind.Window;
+        public static bool IsWallLike(PieceKind kind) => kind == PieceKind.Wall || kind == PieceKind.Doorway || kind == PieceKind.Window || kind == PieceKind.HalfWall || kind == PieceKind.DiagonalWall;
 
-        public static bool IsSurface(PieceKind kind) => kind == PieceKind.Foundation || kind == PieceKind.Floor;
+        public static bool IsFoundation(PieceKind kind) => kind == PieceKind.Foundation || kind == PieceKind.DiagonalFoundation;
+
+        public static bool IsFloor(PieceKind kind) => kind == PieceKind.Floor || kind == PieceKind.DiagonalFloor;
+
+        public static bool IsSurface(PieceKind kind) => IsFoundation(kind) || IsFloor(kind);
+
+        public static bool IsTriangle(PieceKind kind) => kind == PieceKind.DiagonalFloor || kind == PieceKind.DiagonalFoundation;
     }
 }

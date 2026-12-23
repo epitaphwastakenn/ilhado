@@ -44,6 +44,7 @@ namespace Ilhado
                 case PoiKind.GasStation: return "Posto de gasolina";
                 case PoiKind.Cabin: return "Cabana";
                 case PoiKind.Military: return "Base militar";
+                case PoiKind.Airfield: return "Base aérea";
                 case PoiKind.Camp: return "Acampamento inimigo";
                 case PoiKind.Trader: return "Comerciante";
                 case PoiKind.BossArena: return "Arena do chefe";
@@ -65,6 +66,7 @@ namespace Ilhado
                 case PoiKind.GasStation: return "≡";
                 case PoiKind.Cabin: return "⌂";
                 case PoiKind.Military: return "■";
+                case PoiKind.Airfield: return "►";
                 case PoiKind.Camp: return "▲";
                 case PoiKind.Trader: return "$";
                 case PoiKind.BossArena: return "!";
@@ -86,6 +88,7 @@ namespace Ilhado
                 case PoiKind.GasStation: return new Color(1f, 0.48f, 0.6f, 1f);
                 case PoiKind.Cabin: return new Color(0.78f, 0.64f, 0.46f, 1f);
                 case PoiKind.Military: return new Color(0.92f, 0.36f, 0.3f, 1f);
+                case PoiKind.Airfield: return new Color(0.62f, 0.72f, 1f, 1f);
                 case PoiKind.Camp: return new Color(1f, 0.56f, 0.2f, 1f);
                 case PoiKind.Trader: return InventoryUi.coinColor;
                 case PoiKind.BossArena: return new Color(0.86f, 0.2f, 0.28f, 1f);

@@ -11,7 +11,7 @@ namespace Ilhado
         Fire
     }
 
-    public class Explosive : NetworkBehaviour
+    public partial class Explosive : NetworkBehaviour
     {
         const byte flying = 0;
         const byte stuck = 1;
@@ -85,6 +85,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             if (body != null) body.isKinematic = !IsServer;
+            BeginImpact();
             if (IsServer)
             {
                 double now = NetworkManager.ServerTime.Time;
@@ -180,21 +181,22 @@ namespace Ilhado
             }
             if (BelowWater())
             {
-                Finish();
+                if (impact) Detonate();
+                else Finish();
                 return;
             }
-            if (now >= detonateTime.Value) Detonate();
+            if (now >= detonateTime.Value || impact && Touches()) Detonate();
         }
 
         bool BelowWater()
         {
             TerrainGenerator terrain = Game.terrain;
-            return terrain != null && terrain.isGenerated && transform.position.y < terrain.seaLevel - 1.5f;
+            return terrain != null && terrain.isGenerated && transform.position.y < terrain.seaLevel - (impact ? 0f : 1.5f);
         }
 
         void OnCollisionEnter(Collision collision)
         {
-            if (!IsServer || !IsSpawned || exploded || state.Value != flying) return;
+            if (!IsServer || !IsSpawned || exploded || impact || state.Value != flying) return;
             Vector3 point = transform.position;
             Vector3 normal = Vector3.up;
             if (collision.contactCount > 0)

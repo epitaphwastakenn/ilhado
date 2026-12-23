@@ -129,6 +129,7 @@ namespace Ilhado
                 GridItem item = lifted[i];
                 Vector2Int size = grid.SizeOf(item);
                 if (item.x + size.x > grid.width || item.y + size.y > grid.height) return false;
+                if ((item.y + size.y - 1) * grid.width + item.x + size.x > grid.capacity) return false;
             }
             grid.items.Clear();
             grid.items.AddRange(lifted);
@@ -145,7 +146,7 @@ namespace Ilhado
                 for (int j = items.Count - 1; j > i && target.amount < max; j--)
                 {
                     ItemStack other = items[j].stack;
-                    if (other.item != target.item || other.data != target.data) continue;
+                    if (other.item != target.item || other.data != target.data || other.extra != target.extra) continue;
                     int move = Mathf.Min(max - target.amount, other.amount);
                     target = target.WithAmount(target.amount + move);
                     items[i] = new GridItem(items[i].x, items[i].y, items[i].rotated, target);
@@ -163,7 +164,7 @@ namespace Ilhado
                 Vector2Int size = grid.SizeOf(packing[i].stack.item, false);
                 area += size.x * size.y;
             }
-            if (onlyWhole && area > grid.width * grid.height) return false;
+            if (onlyWhole && area > grid.capacity) return false;
             var random = new System.Random(packing.Count * 397 + area);
             int bestArea = -1;
             for (int round = 0; round < packOrders + packShuffles; round++)
@@ -224,6 +225,7 @@ namespace Ilhado
             int cells = grid.width * grid.height;
             if (packed.Length < cells) packed = new bool[cells];
             Array.Clear(packed, 0, cells);
+            for (int i = grid.capacity; i < cells; i++) packed[i] = true;
             attempt.Clear();
             attemptLeft.Clear();
             int placed = 0;

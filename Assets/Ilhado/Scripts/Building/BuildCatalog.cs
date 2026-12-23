@@ -19,6 +19,7 @@ namespace Ilhado
         public ItemDefinition item;
         [TextArea] public string description;
         public MountKind mount;
+        public BuildGroup group;
 
         public bool isPlaceable => kind == PieceKind.Placeable;
         public bool isGridPiece => kind != PieceKind.Placeable;

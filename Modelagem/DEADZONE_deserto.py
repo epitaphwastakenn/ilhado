@@ -1,4 +1,8 @@
 from DEADZONE_predios import *
+from ZONAS_carros import carcaca, onibus, bau
+
+
+def car(k, x, z, yaw=0, color='ClothRed', burnt=False, flipped=False, pitch=0, roll=0, y=None): carcaca(k, x, z, yaw, 'carro', 'ClothRed' if burnt else color, burnt, tomba=180 if flipped else 90 if roll > 60 else 0, y=y, seed=int(abs(x * 3 + z)) + 1, falta=((0, 1),))
 
 theme[0] = 'deserto'
 F = -7.5
@@ -108,14 +112,14 @@ def lab():
     U = Y + 3.55
     for pts in ([(x0, z0), (-7, z0), (-7, -26.5), (-10.4, -25.0), (-12.8, -26.4), (x0, -24.2)], [(7, z0), (x1, z0), (x1, -25.4), (13.6, -27.0), (10.4, -25.6), (7, -27.4)], [(-7, z0), (7, z0), (7, z0 + 3.0), (-7, z0 + 3.0)]): slab(k, pts, U, 0.3, 'ConcreteDark')
     for q in range(18):
-        a = -7 + q * 14 / 17
+        a = -7 + q * 12.3 / 17
         k.box((a, U + 0.5, z0 + 3.0), (0.05, 1.0, 0.05), 'Hazard')
-    k.box((0, U + 1.02, z0 + 3.0), (14, 0.07, 0.07), 'Hazard')
-    k.box((0, U + 0.55, z0 + 3.0), (14, 0.05, 0.05), 'Hazard')
+    k.box((-0.85, U + 1.02, z0 + 3.0), (12.3, 0.07, 0.07), 'Hazard')
+    k.box((-0.85, U + 0.55, z0 + 3.0), (12.3, 0.05, 0.05), 'Hazard')
     k.solid(Matrix(), [(a, y, z0 + 3.0 + e) for a in (-7, 5.0) for y in (U, U + 1.05) for e in (-0.05, 0.05)])
     for i in range(12):
         k.box((6.2, Y + (i + 0.5) * 3.55 / 12, z0 + 3.4 + (11 - i) * 0.42), (1.5, 0.09, 0.42), 'MetalPlateDark')
-    k.solid(Matrix(), [(6.2 + e, y, z) for e in (-0.75, 0.75) for y, z in ((Y, z0 + 8.3), (Y - 0.2, z0 + 8.3), (U, z0 + 3.2), (U - 0.3, z0 + 3.2))])
+    k.solid(Matrix(), [(6.2 + e, y, z) for e in (-0.75, 0.75) for y, z in ((Y, z0 + 8.4), (Y - 0.2, z0 + 8.4), (U, z0 + 3.2), (U, z0 + 2.8), (U - 0.3, z0 + 2.8))])
     for e in (-0.75, 0.75): k.tube((6.2 + e, Y + 0.05, z0 + 8.3), (6.2 + e, U + 0.05, z0 + 3.2), 0.07, None, 5, 'Hazard')
     for (a, b, c, d) in ((x0 - 0.3, -7.0, z0 - 0.3, -28.0), (7.0, x1 + 0.3, z0 - 0.3, -29.4), (-7.0, 7.0, z0 - 0.3, -35.6)): k.box(((a + b) / 2, Y + H + 0.2, (c + d) / 2), (b - a, 0.42, d - c), 'ConcreteDark', bevel=0.06, solid=True)
     for i, (x, y, z, s, r) in enumerate(((-10.6, Y + 5.6, -25.6, (5.6, 0.42, 5.0), (8, 34, 6)), (-14.6, Y + 6.3, -26.6, (3.6, 0.42, 3.4), (-10, 20, -12)), (3.4, Y + 5.9, -33.0, (6.0, 0.42, 4.4), (4, 30, -6)), (-3.2, Y + 6.5, -34.0, (4.6, 0.42, 3.2), (-6, 18, 8)), (12.4, Y + 5.2, -26.8, (6.0, 0.42, 4.2), (14, 38, -5)))):
@@ -140,7 +144,7 @@ def lab():
     for q in range(4): k.face([(-1.9 + q * 0.16, Y + 0.02, -23.8 - q * 0.5), (-1.72 + q * 0.16, Y + 0.02, -23.86 - q * 0.5), (-1.5 + q * 0.2, Y + 0.02, -24.6 - q * 0.5), (-1.84 + q * 0.17, Y + 0.02, -24.4 - q * 0.5)][::-1], 'Blood')
 
     for i in range(4):
-        cage(k, -15.4 + i * 2.3, Y, -42.4, 0, bent=i == 2)
+        cage(k, -15.4 + i * 2.3, Y, -42.4, 0, bent=2 if i == 3 else i == 2)
     cage(k, -15.4, Y, -36.4, 90)
     cage(k, -15.4, Y, -33.8, 90, bent=True)
     shelf(k, -8.0, Y, -34.2, -90, 2.0, 2.0, 'MetalPlate', seed=41)
@@ -229,6 +233,7 @@ def cage(k, x, y, z, yaw, bent=False):
                 a = (u, 0.1, side) if axis == 0 else (side, 0.1, u)
                 b = (u, 2.02, side) if axis == 0 else (side, 2.02, u)
                 k.tube(a, b, 0.022, None, 4, 'MetalPlate', smooth=False)
+            if bent == 2 and bent is not True: continue
             if bent and 2 <= i <= 6:
                 w = (i - 4) * 0.24
                 k.path([(u, 0.1, 0.9), (u + w, 0.8, 1.25), (u + w * 1.1, 1.3, 1.3), (u, 2.02, 0.9)], 0.024, 4, 'MetalPlate', smooth=False)
@@ -240,6 +245,7 @@ def cage(k, x, y, z, yaw, bent=False):
 
 def cover():
     k = Kit('terra;cobertura')
+    forro = Kit('malha;forro')
     s = 1.25
     nx, nz = 44, 32
     ox, oz = -27.5, -53.5
@@ -254,6 +260,7 @@ def cover():
             h += bump_ * step(0, 4.5, edge) - 0.45 * (1 - step(0, 1.6, edge))
             if inside(x, z): h = max(h, roof + 0.35 + 0.3 * noise.noise(Vector((x * 0.4, z * 0.4, 5)))) if natural(x, z) > roof - 0.9 else h
             height[i, j] = (x, h, z)
+    used = set()
     for i in range(nx):
         for j in range(nz):
             p = [height[i, j], height[i + 1, j], height[i + 1, j + 1], height[i, j + 1]]
@@ -261,8 +268,16 @@ def cover():
             if inside(cx, cz) and natural(cx, cz) < roof - 0.9: continue
             if cz > -17.6 and abs(cx) < 17.4: continue
             if cz > -17.6 and natural(cx, cz) < F + 0.8: continue
+            used.add((i, j))
             for tri in ((p[0], p[3], p[2]), (p[0], p[2], p[1])):
                 k.face(tri, 'BasaltDark', True)
+                forro.face([(q[0], q[1] - 0.24, q[2]) for q in tri[::-1]], 'BasaltDark', True)
+    for i, j in used:
+        for di, dj, a, b in ((-1, 0, (i, j), (i, j + 1)), (1, 0, (i + 1, j), (i + 1, j + 1)), (0, -1, (i, j), (i + 1, j)), (0, 1, (i, j + 1), (i + 1, j + 1))):
+            if (i + di, j + dj) in used: continue
+            p, q = height[a], height[b]
+            forro.face([p, q, (q[0], q[1] - 0.24, q[2]), (p[0], p[1] - 0.24, p[2])], 'BasaltDark', False, True)
+    forro.bake(50, weld=0.01)
     o = k.bake(50, weld=0.01)
     shell(o, 'cobertura')
 
@@ -308,7 +323,7 @@ def silo():
     with k.frame(x, base, z, 215, 7, -6):
         ring = lambda y, r, n=24: [(math.cos(math.tau * s / n) * r, y, math.sin(math.tau * s / n) * r) for s in range(n)]
         k.rings([ring(-2.0, 5.2), ring(1.0, 5.0), ring(1.0, 3.7), ring(-0.4, 3.6)], lambda i, s: ('Hazard' if s % 2 else 'Black') if i == 1 else 'Concrete', (False, False), True)
-        k.rings([ring(-0.35, 3.62), ring(-0.35, 0.02)], 'Black', (False, False))
+        k.rise(k.rings([ring(-0.35, 3.62), ring(-0.35, 0.02)], 'Black', (False, False)))
         for s in range(12): k.solid(k.m, [(math.cos(math.tau * (s + e) / 12) * r, y, math.sin(math.tau * (s + e) / 12) * r) for e in (0, 1) for r in (3.7, 5.1) for y in (-1, 1.0)])
         k.solid(k.m, [(math.cos(math.tau * s / 12) * 3.7, y, math.sin(math.tau * s / 12) * 3.7) for s in range(12) for y in (-1.2, -0.3)])
         with k.frame(0.6, -0.4, 0.3, 0, 9, -8):
@@ -319,6 +334,9 @@ def silo():
                 with k.frame(math.cos(math.radians(a)) * 1.37, 3.0, math.sin(math.radians(a)) * 1.37, 90 - a): trefoil(k, 0.6, 'Black')
             for a in (40, 220): k.path([(math.cos(math.radians(a)) * 1.42, y, math.sin(math.radians(a)) * 1.42) for y in (-1, 2, 4.5, 6.2)], 0.07, 6, 'MetalPlateDark')
             k.solid(k.m, [(math.cos(math.tau * s / 10) * 1.35, y, math.sin(math.tau * s / 10) * 1.35) for s in range(10) for y in (-1.5, 8.6)])
+        for q in (-1.2, 1.2):
+            for s in (-1, 1): k.box((s * 5.0, 1.0, q), (1.1, 0.7, 0.5), 'MetalDark', bevel=0.05)
+            k.tube((-8.0, 1.25, q), (-8.0, -1.8, q), 0.12, None, 8, 'MetalDark', solid=True)
         for s, a in ((1, 66), (-1, 20)):
             with k.frame(s * 5.0, 1.1, 0, 0, 0, -s * a if s > 0 else 0):
                 half = [(math.cos(math.radians(t)) * 3.9 * s, 0, math.sin(math.radians(t)) * 3.9) for t in range(-90, 91, 18)]
@@ -419,7 +437,8 @@ def pylon(k, x, z, yaw, h=12.0, lean=24):
                 k.tube((a[0] * w(y0), y0, a[1] * w(y0)), (a[0] * w(y1), y1, a[1] * w(y1)), 0.08, None, 4, 'Rust', smooth=False)
                 k.tube((a[0] * w(y0), y0, a[1] * w(y0)), (b[0] * w(y1), y1, b[1] * w(y1)), 0.04, None, 4, 'MetalPlateDark', smooth=False)
         for y in (h * 0.72, h * 0.92):
-            k.box((0, y, 0), (5.2, 0.14, 0.2), 'Rust')
+            for q in (-1, 1): k.box((0, y, q * w(y)), (5.2, 0.14, 0.14), 'Rust')
+            for q in (-2.4, 2.4): k.box((q, y, 0), (0.14, 0.12, w(y) * 2 + 0.1), 'Rust')
             for s in (-2.4, 2.4): k.tube((s, y, 0), (s, y - 0.5, 0), 0.07, None, 6, 'Glass')
         k.solid(k.m, [(sx * 1.4, y, sz * 1.4) for sx in (-1, 1) for y in (0, 3.4) for sz in (-1, 1)])
 
@@ -473,7 +492,7 @@ def field():
                 if (i + q * 3) % 5 == 0 or i in (2, 5) and 2 < q < 6: continue
                 k.face([a[q], a[q + 1], b[q + 1], b[q]], 'LabWhite', True, True)
     for x, z, yaw, c, f, r in ((-20.0, 39.0, 250, 'ClothRed', False, 40), (22.0, 34.6, 20, 'PlasterMint', True, 0), (-42.0, 6.0, 80, 'ClothYellow', True, 12), (44.0, -8.0, 300, 'ClothBlue', False, 34)): car(k, x, z, yaw, 'Soot', True, f, 0, r if not f else 0)
-    with k.stand(-43.0, -16.0, 300, 0.2, 0, 22, r=1.0): lorry(k)
+    with k.stand(-43.0, -16.0, 300, 0.12, 0, 6, r=1.0): lorry(k)
     pylon(k, -46.0, 17.0, 290, 12.0, 26)
     pylon(k, 25.0, 44.0, 28, 12.0, 30)
     pylon(k, 47.0, -24.0, 116, 11.0, 34)
@@ -520,7 +539,7 @@ def field():
             k.box((0, 0.1, 0.3), (0.16, 0.14, 0.34), 'Bone', bevel=0.04)
             for s in (-1, 1): k.path([(s * 0.12, 0.24, -0.08), (s * 0.4, 0.36, -0.05), (s * 0.5, 0.6, 0.05)], [0.045, 0.035, 0.006], 5, 'Bone')
     ring = lambda a, r=57.5: (math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r)
-    for a0, a1, b in ((14, 30, 0.2), (42, 60, 0.4), (72, 88, 0.3), (102, 118, 0.5), (214, 232, 0.4), (250, 268, 0.3), (284, 300, 0.45), (322, 344, 0.2)): fence(k, ring(a0), ring(a1), b, int(a0))
+    for a0, a1, b in ((14, 30, 0.2), (38, 54, 0.4), (72, 88, 0.3), (96, 110, 0.5), (214, 232, 0.4), (250, 268, 0.3), (274, 290, 0.45), (322, 344, 0.2)): fence(k, ring(a0), ring(a1), b, int(a0))
     for i, a in enumerate((-7, 9, 36, 66, 95, 128, 200, 238, 276, 308)):
         x, z = math.sin(math.radians(a)) * 60, math.cos(math.radians(a)) * 60
         sign(k, x, z, a, 'placa' if i < 2 else 'trefoil', (-1) ** i * (3 + i % 4 * 3))
@@ -555,17 +574,7 @@ def gasmask(k, x, y, z, yaw):
         k.tube((0, 0.02, 0.07), (0, -0.01, 0.17), 0.045, 0.05, 8, 'ClothOlive')
 
 
-def lorry(k):
-    k.box((0, 0.68, 0), (1.9, 0.24, 6.4), 'Rust', bevel=0.03)
-    k.box((0, 1.6, 2.3), (2.1, 1.6, 1.6), 'Soot', bevel=0.12)
-    k.box((0, 1.05, 3.3), (1.5, 0.9, 0.9), 'Soot', bevel=0.12)
-    k.box((0, 1.98, 3.11), (1.8, 0.6, 0.05), 'Black', bevel=0.03)
-    for z in (1.3, -0.1, -1.6, -3.2): k.path([(math.cos(math.pi * i / 6) * 1.1, 1.5 + math.sin(math.pi * i / 6) * 1.5, z) for i in range(7)], 0.05, 5, 'Rust')
-    for s in (-1, 1): k.box((s * 1.08, 1.15, -0.95), (0.08, 0.7, 4.5), 'Rust', bevel=0.02)
-    for s in (-1, 1):
-        for z in (2.6, -1.2, -2.4):
-            with k.frame(s * 0.98, 0.46, z, 90): wheel(k, 0.46, 0.3, True, 'Soot')
-    k.solid(k.m, [(sx * 1.1, y, z) for sx in (-1, 1) for y in (0.1, 2.9) for z in (-3.3, 3.6)])
+def lorry(k): carcaca(k, 0, 0, 0, 'caminhao', 'ClothOlive', True, y=0.0, seed=4, falta=((2, -1),))
 
 
 def marks():

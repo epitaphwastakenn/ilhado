@@ -47,6 +47,7 @@ namespace Ilhado
         {
             public int width;
             public int height;
+            public int reserved;
             public readonly List<GridItem> items = new List<GridItem>();
             public ItemDatabase database;
 
@@ -73,6 +74,7 @@ namespace Ilhado
             public ItemDatabase db => database != null ? database : Game.items;
             public bool isEmpty => items.Count == 0;
             public int count => items.Count;
+            public int capacity => Mathf.Max(0, width * height - reserved);
 
             public ItemDefinition Definition(ushort item)
             {
@@ -124,6 +126,7 @@ namespace Ilhado
             public bool CanPlace(int x, int y, int w, int h, int ignoreIndex)
             {
                 if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > width || y + h > height) return false;
+                if (reserved > 0 && (y + h - 1) * width + x + w - 1 >= capacity) return false;
                 for (int i = 0; i < items.Count; i++)
                 {
                     if (i == ignoreIndex) continue;
@@ -172,7 +175,7 @@ namespace Ilhado
                 for (int i = 0; i < items.Count && remaining > 0; i++)
                 {
                     GridItem item = items[i];
-                    if (item.stack.item != stack.item || item.stack.data != stack.data || item.stack.amount >= maxStack) continue;
+                    if (item.stack.item != stack.item || item.stack.data != stack.data || item.stack.extra != stack.extra || item.stack.amount >= maxStack) continue;
                     int add = Mathf.Min(remaining, maxStack - item.stack.amount);
                     item.stack = item.stack.WithAmount(item.stack.amount + add);
                     items[i] = item;
@@ -193,7 +196,7 @@ namespace Ilhado
                 while (remaining > 0 && TryFindSpot(size.x, size.y, out int x, out int y, out bool rotated))
                 {
                     int amount = Mathf.Min(remaining, maxStack);
-                    items.Add(new GridItem(x, y, rotated, new ItemStack(stack.item, amount, stack.data)));
+                    items.Add(new GridItem(x, y, rotated, new ItemStack(stack.item, amount, stack.data, stack.extra)));
                     remaining -= amount;
                     Touch(true);
                 }
@@ -290,6 +293,14 @@ namespace Ilhado
                 return true;
             }
 
+            public void Reserve(int cells)
+            {
+                cells = Mathf.Clamp(cells, 0, width * height);
+                if (cells == reserved) return;
+                reserved = cells;
+                Touch(true);
+            }
+
             public void Resize(int newWidth, int newHeight)
             {
                 newWidth = Mathf.Clamp(newWidth, 0, 254);
@@ -327,6 +338,7 @@ namespace Ilhado
             {
                 width = other.width;
                 height = other.height;
+                reserved = other.reserved;
                 database = other.database;
                 items.Clear();
                 items.AddRange(other.items);
@@ -352,6 +364,7 @@ namespace Ilhado
                 int cells = width * height;
                 if (occupied.Length < cells) occupied = new bool[cells];
                 Array.Clear(occupied, 0, cells);
+                for (int i = capacity; i < cells; i++) occupied[i] = true;
                 for (int i = 0; i < items.Count; i++)
                 {
                     GridItem item = items[i];
@@ -554,7 +567,7 @@ namespace Ilhado
                     for (int i = 0; i < items.Count && remaining > 0; i++)
                     {
                         ItemStack existing = items[i].stack;
-                        if (existing.item == stack.item && existing.data == stack.data) remaining -= Mathf.Max(0, maxStack - existing.amount);
+                        if (existing.item == stack.item && existing.data == stack.data && existing.extra == stack.extra) remaining -= Mathf.Max(0, maxStack - existing.amount);
                     }
                 }
             }
@@ -894,6 +907,7 @@ namespace Ilhado
             }
             Array.Clear(equipment, 0, equipmentCount);
             if (snapshot.equipment != null) Array.Copy(snapshot.equipment, equipment, Mathf.Min(equipmentCount, snapshot.equipment.Length));
+            for (int p = (int)InventoryPage.Shirt; p < pageCount; p++) pages[p].Reserve(ReservedOf(p));
             Array.Clear(hotbar, 0, hotbarSize);
             if (snapshot.hotbar != null) Array.Copy(snapshot.hotbar, hotbar, Mathf.Min(hotbarSize, snapshot.hotbar.Length));
             TouchStructure();
@@ -910,7 +924,7 @@ namespace Ilhado
                 ItemStack stack = equipment[slot];
                 ItemDefinition definition = stack.isEmpty ? null : source.Get(stack.item);
                 if (definition == null) continue;
-                save.items.Add(new InventorySaveItem { id = definition.id, amount = stack.amount, data = stack.data, kind = (int)LocationKind.Equipment, slot = slot });
+                save.items.Add(new InventorySaveItem { id = definition.id, amount = stack.amount, data = stack.data, extra = stack.extra, kind = (int)LocationKind.Equipment, slot = slot });
             }
             for (int p = 0; p < pageCount; p++)
             {
@@ -920,7 +934,7 @@ namespace Ilhado
                     ItemStack stack = items[i].stack;
                     ItemDefinition definition = stack.isEmpty ? null : source.Get(stack.item);
                     if (definition == null) continue;
-                    save.items.Add(new InventorySaveItem { id = definition.id, amount = stack.amount, data = stack.data, kind = (int)LocationKind.Page, page = p, x = items[i].x, y = items[i].y, rotated = items[i].rotated });
+                    save.items.Add(new InventorySaveItem { id = definition.id, amount = stack.amount, data = stack.data, extra = stack.extra, kind = (int)LocationKind.Page, page = p, x = items[i].x, y = items[i].y, rotated = items[i].rotated });
                 }
             }
             for (int i = 0; i < hotbarSize; i++)
@@ -944,7 +958,7 @@ namespace Ilhado
             {
                 InventorySaveItem entry = save.items[i];
                 if (entry == null || entry.kind != (int)LocationKind.Equipment) continue;
-                ItemStack stack = lookup.Create(entry.id, entry.amount, entry.data);
+                ItemStack stack = lookup.Create(entry.id, entry.amount, entry.data, (uint)entry.extra);
                 if (stack.isEmpty) continue;
                 bool valid = entry.slot >= 0 && entry.slot < equipmentCount && equipment[entry.slot].isEmpty && CanEquip(lookup.Get(stack.item), (EquipSlot)entry.slot);
                 if (valid)
@@ -962,7 +976,7 @@ namespace Ilhado
             {
                 InventorySaveItem entry = save.items[i];
                 if (entry == null || entry.kind != (int)LocationKind.Page) continue;
-                ItemStack stack = lookup.Create(entry.id, entry.amount, entry.data);
+                ItemStack stack = lookup.Create(entry.id, entry.amount, entry.data, (uint)entry.extra);
                 if (stack.isEmpty) continue;
                 bool placed = entry.page >= 0 && entry.page < pageCount && pages[entry.page].Place(entry.x, entry.y, entry.rotated, stack);
                 if (!placed) pending.Add(stack);
@@ -1033,6 +1047,7 @@ namespace Ilhado
             switch (definition.weapon.weaponClass)
             {
                 case WeaponClass.Pistol:
+                case WeaponClass.Smg:
                 case WeaponClass.Melee:
                 case WeaponClass.Tool:
                     return true;
@@ -1275,7 +1290,7 @@ namespace Ilhado
                     return true;
                 }
                 if (ItemLevels.SameMod(kind, existing, stack)) return Fail(ItemLevels.Refusal(kind, existing, stack));
-                if (existing.item != stack.item || existing.data != stack.data || grid.MaxStack(stack.item) <= 1) return Fail("Esse espaço já está ocupado.");
+                if (existing.item != stack.item || existing.data != stack.data || existing.extra != stack.extra || grid.MaxStack(stack.item) <= 1) return Fail("Esse espaço já está ocupado.");
                 int added = grid.AddToIndex(index, stack.amount);
                 if (added <= 0) return Fail("Essa pilha já está cheia.");
                 leftover = stack.amount - added;
@@ -1305,7 +1320,7 @@ namespace Ilhado
                 }
                 else
                 {
-                    if (current.item != stack.item || current.data != stack.data || current.amount + stack.amount > MaxStack(stack.item)) return Add(stack, false) <= 0;
+                    if (current.item != stack.item || current.data != stack.data || current.extra != stack.extra || current.amount + stack.amount > MaxStack(stack.item)) return Add(stack, false) <= 0;
                     equipment[origin.slot] = current.WithAmount(current.amount + stack.amount);
                 }
                 TouchStructure();
@@ -1319,7 +1334,7 @@ namespace Ilhado
             if (index >= 0)
             {
                 ItemStack existing = grid.items[index].stack;
-                if (existing.item == stack.item && existing.data == stack.data) remaining -= grid.AddToIndex(index, remaining);
+                if (existing.item == stack.item && existing.data == stack.data && existing.extra == stack.extra) remaining -= grid.AddToIndex(index, remaining);
             }
             else if (grid.Place(origin.x, origin.y, origin.rotated, stack))
             {
@@ -1457,6 +1472,12 @@ namespace Ilhado
             return null;
         }
 
+        int ReservedOf(int page)
+        {
+            ItemDefinition definition = Definition(equipment[(int)SlotForPage((InventoryPage)page)].item);
+            return definition != null && definition.hasStorage ? definition.reservedCells : 0;
+        }
+
         void RefreshDerived()
         {
             pages[(int)InventoryPage.Hands].Resize(ItemRules.handsSize.x, ItemRules.handsSize.y);
@@ -1465,6 +1486,7 @@ namespace Ilhado
                 ItemDefinition definition = Definition(equipment[(int)SlotForPage((InventoryPage)p)].item);
                 bool storage = definition != null && definition.hasStorage;
                 pages[p].Resize(storage ? definition.storageWidth : 0, storage ? definition.storageHeight : 0);
+                pages[p].Reserve(ReservedOf(p));
             }
             ushort primary = equipment[(int)EquipSlot.Primary].isEmpty ? (ushort)0 : equipment[(int)EquipSlot.Primary].item;
             ushort secondary = equipment[(int)EquipSlot.Secondary].isEmpty ? (ushort)0 : equipment[(int)EquipSlot.Secondary].item;

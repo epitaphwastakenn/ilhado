@@ -37,35 +37,26 @@ namespace Ilhado
             }
         }
 
-        public static int Marks(WeaponDefinition weapon, float length, int rounds, bool empty, Span<ReloadMark> marks)
+        public static int Marks(WeaponDefinition weapon, in ReloadOrder order, Span<ReloadMark> marks)
         {
             if (weapon == null || weapon.reloadStyle == ReloadStyle.None) return 0;
-            var list = new MarkList { marks = marks, length = Mathf.Max(0.2f, length) };
+            var list = new MarkList { marks = marks, length = Mathf.Max(0.2f, order.length) };
+            bool empty = order.empty;
             list.Add(0.16f / list.length, SfxId.GunFoley, 0.9f);
-            switch (weapon.reloadStyle)
+            if (ReloadPace.Singles(weapon)) MarkSingles(weapon, order, ref list);
+            else switch (weapon.reloadStyle)
             {
                 case ReloadStyle.Cylinder:
-                    if (Find(weapon, PartKind.Cylinder) >= 0) MarkCylinder(ref list);
-                    else MarkPistol(empty, ref list);
-                    break;
-                case ReloadStyle.Break:
-                    MarkBreak(weapon, rounds, ref list);
-                    break;
-                case ReloadStyle.Shells:
-                    MarkShells(weapon, rounds, empty, ref list);
+                    MarkPistol(empty, ref list);
                     break;
                 case ReloadStyle.TopLoad:
-                    if (LoadsClip(weapon)) MarkClip(empty, ref list);
-                    else MarkHandLoad(rounds, ref list);
+                    MarkClip(empty, ref list);
                     break;
                 case ReloadStyle.Bow:
                     MarkBow(ref list);
                     break;
                 case ReloadStyle.Belt:
                     MarkBelt(weapon, empty, ref list);
-                    break;
-                case ReloadStyle.Rockets:
-                    MarkRockets(weapon, rounds, ref list);
                     break;
                 default:
                     if (weapon.weaponClass == WeaponClass.Pistol) MarkPistol(empty, ref list);
@@ -108,36 +99,41 @@ namespace Ilhado
             if (empty) list.Add(0.74f + 0.04f / list.length, SfxId.BoltClose, 0.8f, 1.15f);
         }
 
-        static void MarkCylinder(ref MarkList list)
+        static void MarkSingles(WeaponDefinition weapon, in ReloadOrder order, ref MarkList list)
         {
-            list.Add(0.1f, SfxId.CylinderOpen, 0.85f);
-            list.Add(0.262f + 0.2f / list.length, SfxId.ShellBrass, 0.75f, 0.95f);
-            list.Add(0.62f, SfxId.ShellInsert, 0.9f, 0.92f);
-            list.Add(0.79f, SfxId.CylinderClose, 0.95f);
-        }
-
-        static void MarkBreak(WeaponDefinition weapon, int rounds, ref MarkList list)
-        {
-            int loads = Mathf.Clamp(rounds, 1, Find(weapon, PartKind.Round, 1) >= 0 ? 2 : 1);
-            list.Add(0.105f, SfxId.CylinderOpen, 0.9f, 0.82f);
-            list.Add(0.2f + 0.42f / list.length, SfxId.ShellHull, 0.7f);
-            for (int i = 0; i < loads; i++) list.Add(BreechPush(loads, i), SfxId.ShellInsert, 0.9f);
-            list.Add(0.8f, SfxId.CylinderClose, 1f, 0.8f);
-        }
-
-        static void MarkShells(WeaponDefinition weapon, int rounds, bool empty, ref MarkList list)
-        {
-            ShellPlan plan = PlanShells(rounds, empty, weapon.magazineSize);
-            for (int i = 0; i < plan.loads; i++) list.Add(BeatOf(plan, list.length, 0f, 0f, i).deep, SfxId.ShellInsert, 0.85f, 1f + 0.02f * (i % 3));
-            if (plan.works) list.Add(plan.rack + (plan.end - plan.rack) * 0.46f, SfxId.BoltCycle);
-        }
-
-        static void MarkHandLoad(int rounds, ref MarkList list)
-        {
-            ShellPlan plan = PlanTop(rounds);
-            list.Add(plan.first * 0.92f, SfxId.BoltOpen);
-            for (int i = 0; i < plan.loads; i++) list.Add(BeatOf(plan, list.length, knobBeat, 0f, i).deep, SfxId.ShellInsert, 0.8f, 1.08f);
-            list.Add(Mathf.Lerp(plan.rack, plan.end, 0.4f), SfxId.BoltClose);
+            ReloadPace pace = ReloadPace.Of(weapon, order.capacity);
+            int rounds = Mathf.Max(1, (int)order.rounds);
+            float whole = pace.Total(rounds, order.empty);
+            float loaded = pace.Begin(rounds);
+            float volume = 0.85f;
+            float pitch = 1f;
+            switch (weapon.reloadStyle)
+            {
+                case ReloadStyle.Cylinder:
+                    list.Add(pace.intro * 0.24f / whole, SfxId.CylinderOpen, 0.85f);
+                    if (order.start < order.capacity) list.Add(pace.intro * 0.58f / whole + 0.2f / list.length, SfxId.ShellBrass, 0.75f, 0.95f);
+                    list.Add((loaded + pace.close * 0.52f) / whole, SfxId.CylinderClose, 0.95f);
+                    pitch = 1.04f;
+                    break;
+                case ReloadStyle.Break:
+                    list.Add(pace.intro * 0.3f / whole, SfxId.CylinderOpen, 0.9f, 0.82f);
+                    list.Add(pace.intro * 0.59f / whole + 0.42f / list.length, SfxId.ShellHull, 0.7f);
+                    list.Add((loaded + pace.close * 0.5f) / whole, SfxId.CylinderClose, 1f, 0.8f);
+                    break;
+                case ReloadStyle.TopLoad:
+                    list.Add(pace.intro * 0.92f / whole, SfxId.BoltOpen);
+                    list.Add((loaded + pace.close * 0.45f) / whole, SfxId.BoltClose);
+                    pitch = 1.08f;
+                    break;
+                case ReloadStyle.Shells:
+                    if (order.empty) list.Add((loaded + pace.close * 0.36f) / whole, SfxId.BoltCycle);
+                    break;
+                case ReloadStyle.Rockets:
+                    volume = 1f;
+                    break;
+            }
+            SfxId feed = weapon.reloadStyle == ReloadStyle.Rockets ? SfxId.RocketLoad : SfxId.ShellInsert;
+            for (int i = 0; i < rounds; i++) list.Add(pace.Seat(i) / whole, feed, volume, pitch + 0.02f * (i % 3));
         }
 
         static void MarkClip(bool empty, ref MarkList list)
@@ -166,15 +162,6 @@ namespace Ilhado
             if (Find(weapon, PartKind.Belt) >= 0) list.Add(times.laid * k, SfxId.BeltPull, 0.95f);
             if (lid) list.Add(0.85f * k, SfxId.CoverClose, 1f);
             if (rack) list.Add(0.85f * k + 0.094f + 0.05f / list.length, SfxId.SlideRack, 0.9f, 0.88f);
-        }
-
-        static void MarkRockets(WeaponDefinition weapon, int rounds, ref MarkList list)
-        {
-            int tubes = 0;
-            while (tubes < ReloadFrame.capacity && Find(weapon, PartKind.Round, tubes) >= 0) tubes++;
-            int loads = Mathf.Clamp(rounds, 1, Mathf.Max(1, tubes));
-            float span = (0.86f - 0.13f) / loads;
-            for (int i = 0; i < loads; i++) list.Add(0.13f + span * (i + 0.78f), SfxId.RocketLoad, 1f, 0.97f + 0.03f * i);
         }
     }
 }

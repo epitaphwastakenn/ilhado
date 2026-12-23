@@ -18,6 +18,8 @@ namespace Ilhado.EditorTools
         static Material tracerGlow;
         static Material tracerCore;
         static Material decal;
+        static Material halo;
+        static Material trail;
         static Material smoke;
         static Mesh brass;
         static Mesh hull;
@@ -30,6 +32,8 @@ namespace Ilhado.EditorTools
             tracerGlow = null;
             tracerCore = null;
             decal = null;
+            halo = null;
+            trail = null;
             smoke = null;
             brass = null;
             hull = null;
@@ -58,6 +62,18 @@ namespace Ilhado.EditorTools
         {
             if (tracerCore == null) tracerCore = Save(Particle("TracerCore", LineTexture("TracerCoreLine", 0.16f, 0.3f), new Color(1.25f, 1.25f, 1.25f, 1f), false), "TracerCore");
             return tracerCore;
+        }
+
+        public static Material BladeHalo()
+        {
+            if (halo == null) halo = Save(Particle("LaminaHalo", LineTexture("LaminaHaloLinha", 0.36f, 0.06f), new Color(1.35f, 1.35f, 1.35f, 1f), false), "LaminaHalo");
+            return halo;
+        }
+
+        public static Material BladeTrail()
+        {
+            if (trail == null) trail = Save(Particle("LaminaRastro", null, new Color(1.3f, 1.3f, 1.3f, 1f), false), "LaminaRastro");
+            return trail;
         }
 
         public static Material Smoke()
@@ -195,9 +211,9 @@ namespace Ilhado.EditorTools
                     float edge = Mathf.Lerp(wobble[a0], wobble[a1], angle - Mathf.Floor(angle));
                     float r = Mathf.Sqrt(dx * dx + dy * dy) / edge;
                     Color color;
-                    if (r < 0.28f) color = new Color(0.04f, 0.035f, 0.03f, 1f);
-                    else if (r < 0.52f) color = new Color(0.16f, 0.13f, 0.11f, Mathf.Lerp(0.95f, 0.75f, (r - 0.28f) / 0.24f));
-                    else if (r < 0.95f) color = new Color(0.28f, 0.25f, 0.22f, Mathf.Lerp(0.55f, 0f, (r - 0.52f) / 0.43f));
+                    if (r < 0.28f) color = new Color(0f, 0f, 0f, 0.96f);
+                    else if (r < 0.52f) color = new Color(0f, 0f, 0f, Mathf.Lerp(0.8f, 0.55f, (r - 0.28f) / 0.24f));
+                    else if (r < 0.95f) color = new Color(0f, 0f, 0f, Mathf.Lerp(0.38f, 0f, (r - 0.52f) / 0.43f));
                     else color = new Color(0f, 0f, 0f, 0f);
                     pixels[y * size + x] = color;
                 }

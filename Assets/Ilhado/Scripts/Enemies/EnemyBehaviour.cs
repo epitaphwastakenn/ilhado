@@ -23,6 +23,8 @@ namespace Ilhado
             look = GetComponent<EnemyAnimator>();
         }
 
+        public virtual bool isBusy => phase.Value != 0;
+
         public virtual void ServerBegin() { }
 
         public virtual void Enlarge(float scale) { }

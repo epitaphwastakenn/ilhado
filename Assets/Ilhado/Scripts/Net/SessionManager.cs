@@ -22,8 +22,9 @@ namespace Ilhado
         public int backdropSeed = 1337;
         public int maxPlayers = 8;
         public int connectTimeoutMs = 1000;
-        public int maxConnectAttempts = 12;
+        public int maxConnectAttempts = 25;
         [NonSerialized] public int disconnectTimeoutMs = 60000;
+        [NonSerialized] public int guestTimeoutMs = 120000;
         public float startTimeout = 90f;
         public float placementTimeout = 8f;
         public bool orbitMenuCamera = true;
@@ -59,7 +60,11 @@ namespace Ilhado
         int worldSpawnDelay;
         ushort joinPort;
         string joinAddress;
-        float stateSince;
+        const float longestStep = 1f;
+        const float entryShield = 10f;
+        const float guestPatience = 60f;
+
+        float waited;
         float readySince = -1f;
         float menuAngle = 35f;
         string pendingMessage;
@@ -111,7 +116,6 @@ namespace Ilhado
         void Update()
         {
             DropEmptyClients();
-            float now = Time.unscaledTime;
             if (backdropPending && state == SessionState.Menu && !quitting)
             {
                 backdropPending = false;
@@ -122,7 +126,7 @@ namespace Ilhado
                 worldSpawnDelay--;
                 if (worldSpawnDelay == 0) SpawnWorldState();
             }
-            if (state == SessionState.Starting || state == SessionState.Connecting) UpdateLoading(now);
+            if (state == SessionState.Starting || state == SessionState.Connecting) UpdateLoading();
             UpdateMenuCamera(Time.unscaledDeltaTime);
         }
 
@@ -244,6 +248,7 @@ namespace Ilhado
             player.ServerSetName(claim.name);
             namesByClient[player.OwnerClientId] = player.displayName;
             PlacePlayer(player);
+            if (player.vitals != null) player.vitals.ServerShield(entryShield);
             if (Game.chat == null) return;
             if (claim.notice != null) Game.chat.ServerNotify(player.OwnerClientId, claim.notice, UiTheme.accent);
             if (claim.hostNotice != null && player.OwnerClientId != NetworkManager.ServerClientId) Game.chat.ServerNotify(NetworkManager.ServerClientId, claim.hostNotice, UiTheme.info);
@@ -384,7 +389,7 @@ namespace Ilhado
             transport.SetConnectionData(true, address, targetPort, listenAddress);
             transport.ConnectTimeoutMS = Mathf.Max(250, connectTimeoutMs);
             transport.MaxConnectAttempts = Mathf.Max(1, maxConnectAttempts);
-            transport.DisconnectTimeoutMS = Mathf.Max(5000, disconnectTimeoutMs);
+            transport.DisconnectTimeoutMS = Mathf.Max(5000, hosting ? guestTimeoutMs : disconnectTimeoutMs);
             transport.MaxPacketQueueSize = Mathf.Max(transport.MaxPacketQueueSize, 512);
         }
 
@@ -461,9 +466,10 @@ namespace Ilhado
             return GroupManager.isCoop ? text + " Co-op: todos no mesmo grupo." : text;
         }
 
-        void UpdateLoading(float now)
+        void UpdateLoading()
         {
             bool ready = Game.localPlayer != null && Game.world != null && Game.world.isReady;
+            if (ready && !hosting && Game.localPlayer.motor != null && Game.localPlayer.motor.isPlaced) placedLocally = true;
             if (ready && placedLocally)
             {
                 EnterGame();
@@ -472,14 +478,15 @@ namespace Ilhado
             if (ready)
             {
                 if (readySince < 0f) readySince = Time.realtimeSinceStartup;
-                else if (Time.realtimeSinceStartup - readySince > placementTimeout)
+                else if (Time.realtimeSinceStartup - readySince > (hosting ? placementTimeout : guestPatience))
                 {
                     Debug.LogWarning("[Sessão] O servidor não confirmou o posicionamento do jogador; entrando assim mesmo.");
                     EnterGame();
                     return;
                 }
             }
-            if (now - stateSince <= startTimeout) return;
+            waited += Mathf.Min(Time.unscaledDeltaTime, longestStep);
+            if (waited <= startTimeout) return;
             pendingMessage = state == SessionState.Starting ? "Falha ao iniciar: o mundo demorou demais para carregar." : "Falha ao conectar: o host não enviou o mundo a tempo.";
             Leave();
         }
@@ -547,7 +554,7 @@ namespace Ilhado
         {
             if (state == next) return;
             state = next;
-            stateSince = Time.unscaledTime;
+            waited = 0f;
             stateChanged?.Invoke(next);
         }
 
@@ -771,7 +778,7 @@ namespace Ilhado
             bool refused = text.IndexOf("disconnected by server", StringComparison.OrdinalIgnoreCase) >= 0;
             if (wasConnected) return refused ? "Você foi desconectado pelo host." : "Conexão perdida.";
             if (refused) return "Falha ao conectar: o host recusou a conexão (versões diferentes do jogo?).";
-            return "Falha ao conectar: ninguém respondeu. Confira o IP, a porta " + joinPort + " e se o mundo está aberto.";
+            return "Falha ao conectar: ninguém respondeu. Confira o IP, a porta " + joinPort + " e se o mundo já terminou de abrir.";
         }
 
         static string Version() => protocolVersion + "-" + Application.version;

@@ -138,6 +138,7 @@ namespace Ilhado
             {
                 case PoiKind.Town: return "town";
                 case PoiKind.Cabin: return "cabin";
+                case PoiKind.Airfield:
                 case PoiKind.Military: return "military";
                 case PoiKind.Camp: return "camp";
                 case PoiKind.Trader: return "trader";

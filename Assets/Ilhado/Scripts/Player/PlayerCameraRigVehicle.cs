@@ -114,6 +114,13 @@ namespace Ilhado
                 showViewModel = hideBody;
                 headless = !hideBody;
             }
+            if (isThirdPerson && vehicle.enclosed) hideBody = true;
+            if (GunnerView(seat, view, dt, ref position, ref rotation))
+            {
+                hideBody = true;
+                headless = false;
+                showViewModel = false;
+            }
             transform.SetPositionAndRotation(position, rotation);
             if (worldCamera != null)
             {
@@ -122,7 +129,7 @@ namespace Ilhado
                 float pace = Mathf.Clamp01(vehicle.speed / Mathf.Max(1f, vehicle.topSpeed));
                 float aim = armed && agent.weapon != null ? agent.weapon.aimBlend : 0f;
                 rideKick = Mathf.Lerp(rideKick, vehicleFovKick * pace * pace * (1f - aim) * (isThirdPerson ? 1f : 0.6f), 1f - Mathf.Exp(-4f * dt));
-                worldCamera.fieldOfView = Mathf.Clamp(worldCamera.fieldOfView + rideKick, 4f, 130f);
+                worldCamera.fieldOfView = Mathf.Clamp(GunnerFov(worldCamera.fieldOfView + rideKick), 4f, 130f);
             }
             SetViewModelVisible(showViewModel);
             if (agent.model != null) agent.model.SetHeadless(headless);
@@ -132,7 +139,7 @@ namespace Ilhado
 
         Vector3 ChasePosition(Vehicle vehicle, Quaternion view, float dt)
         {
-            Vector3 pivot = ChasePoint(vehicle);
+            Vector3 pivot = ChasePoint(vehicle) + Vector3.up * GunnerRise();
             rideHeight = Mathf.SmoothDamp(rideHeight, pivot.y, ref rideHeightVelocity, 0.07f, 200f, Mathf.Max(0.0001f, dt));
             rideHeight = Mathf.Clamp(rideHeight, pivot.y - 0.5f, pivot.y + 0.5f);
             pivot.y = rideHeight;
@@ -184,6 +191,7 @@ namespace Ilhado
             Quaternion tilt = hull * Quaternion.Inverse(level);
             float steady = seat.canShoot && agent.weapon != null ? Mathf.Max(scopeEase, Mathf.Clamp01(agent.weapon.aimBlend)) : 0f;
             rotation = Quaternion.Slerp(Quaternion.identity, tilt, 0.7f * (1f - steady)) * view;
+            vehicle.CockpitView(view, ref rotation);
             roll = 0f;
         }
     }

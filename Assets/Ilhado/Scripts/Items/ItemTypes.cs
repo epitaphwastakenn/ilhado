@@ -20,7 +20,8 @@ namespace Ilhado
         Explosive,
         Mod,
         Relic,
-        Currency
+        Currency,
+        Attachment
     }
 
     public enum ClothingSlot : byte
@@ -77,34 +78,37 @@ namespace Ilhado
         public ushort item;
         public ushort amount;
         public ushort data;
+        public uint extra;
 
         public static readonly ItemStack empty = default;
 
-        public ItemStack(ushort item, int amount, int data = 0)
+        public ItemStack(ushort item, int amount, int data = 0, uint extra = 0)
         {
             this.item = item;
             this.amount = (ushort)Mathf.Clamp(amount, 0, ushort.MaxValue);
             this.data = (ushort)Mathf.Clamp(data, 0, ushort.MaxValue);
+            this.extra = extra;
         }
 
         public bool isEmpty => item == 0 || amount == 0;
 
         public ItemDefinition definition => Game.items != null ? Game.items.Get(item) : null;
 
-        public ItemStack WithAmount(int value) => new ItemStack(item, value, data);
+        public ItemStack WithAmount(int value) => new ItemStack(item, value, data, extra);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref item);
             serializer.SerializeValue(ref amount);
             serializer.SerializeValue(ref data);
+            serializer.SerializeValue(ref extra);
         }
 
-        public bool Equals(ItemStack other) => item == other.item && amount == other.amount && data == other.data;
+        public bool Equals(ItemStack other) => item == other.item && amount == other.amount && data == other.data && extra == other.extra;
 
         public override bool Equals(object obj) => obj is ItemStack other && Equals(other);
 
-        public override int GetHashCode() => item | amount << 16 ^ data << 8;
+        public override int GetHashCode() => item | amount << 16 ^ data << 8 ^ (int)(extra * 397);
     }
 
     public static class ItemRules

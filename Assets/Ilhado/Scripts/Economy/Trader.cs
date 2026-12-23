@@ -173,7 +173,7 @@ namespace Ilhado
                 Reply(sender, 0, traderName + " não compra isso.");
                 return;
             }
-            int value = Mathf.FloorToInt(catalog.SellValue(definition, stack.amount * ItemLevels.Copies(definition, stack), sellRatio) * ChargeLeft(definition, stack));
+            int value = Mathf.FloorToInt(catalog.SellValue(definition, stack.amount * ItemLevels.Copies(definition, stack), sellRatio) * ChargeLeft(definition, stack) + Attachments.ValueOf(definition, stack.extra) * sellRatio);
             ushort coin = items.IndexOf(coinId);
             ItemDefinition coinDefinition = items.Get(coin);
             if (value <= 0 || coinDefinition == null)

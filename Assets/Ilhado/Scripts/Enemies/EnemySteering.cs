@@ -54,7 +54,7 @@ namespace Ilhado
             routeTimer -= dt;
             float drift = Mathf.Max(1f, distance * 0.12f);
             bool moved = (aim - routeGoal).sqrMagnitude > drift * drift;
-            if (routeTimer <= 0f || (moved || routeVersion != nav.version) && routeTimer < 1.4f)
+            if (routeTimer <= 0f || moved && cornerIndex >= cornerCount || (moved || routeVersion != nav.version) && routeTimer < 1.4f)
             {
                 if (corners == null) corners = new Vector3[40];
                 NavRoute found = nav.FindRoute(position, aim, bodySize, corners, out int count);
@@ -67,12 +67,14 @@ namespace Ilhado
                     routeVersion = nav.version;
                     routeTimer = (found == NavRoute.Complete ? 1.7f : 2.4f) + Random.Range(0f, 0.4f);
                     navEnded = false;
+                    moved = false;
                 }
             }
             if (route == NavRoute.None || cornerCount == 0) return direct;
             while (cornerIndex < cornerCount && Reached(position, corners[cornerIndex], cornerIndex == cornerCount - 1)) cornerIndex++;
+            navEnded = cornerIndex >= cornerCount && !moved;
+            if (moved && cornerIndex >= cornerCount) return direct;
             navigating = true;
-            navEnded = cornerIndex >= cornerCount;
             if (navEnded) return Vector3.zero;
             return Flat(corners[cornerIndex] - position).normalized;
         }

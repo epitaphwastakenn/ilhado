@@ -128,6 +128,7 @@ namespace Ilhado
         int seenVersion = -1;
         Vector3 basePositionNow;
         Quaternion baseRotationNow = Quaternion.identity;
+        readonly MeleePoser meleePoser = new MeleePoser();
 
         bool mirrored => weapon.owner != null && weapon.owner.isLeftHanded;
         float handSide => mirrored ? -1f : 1f;
@@ -317,7 +318,8 @@ namespace Ilhado
             if (mode == HoldMode.Melee)
             {
                 float low = motor == null ? 0 : motor.isSwimming ? 1 : motor.proneBlend;
-                var frame = MeleeMoves.Sample(weapon.heldItem.id, weapon.swingProgress01, weapon.meleeStep, Smooth(sprintWeight), low, weapon.axeInWood);
+                bool artful = weapon.act.art != null;
+                var frame = artful ? meleePoser.Step(weapon.act, false, Smooth(sprintWeight), low, dt) : MeleeMoves.Sample(weapon.heldItem.id, weapon.swingProgress01, weapon.meleeStep, Smooth(sprintWeight), low, weapon.axeInWood);
                 leftVisible = MeleeMoves.View(this, frame);
             }
             SteadySight(adsEase);
@@ -325,7 +327,9 @@ namespace Ilhado
             GlowCannon();
             PunchArms();
             SwimArms();
+            GlideArms(dt);
             PoseReload();
+            PoseLauncher();
             UpdateVisibility();
         }
 
@@ -430,6 +434,7 @@ namespace Ilhado
             {
                 if (mode == HoldMode.Gun) BoltPose(out position, out rotation);
                 HeavyPose(ref position, ref rotation);
+                LauncherPose(ref position, ref rotation);
                 position += reload.position + reload.kick;
                 rotation += reload.euler + reload.kickEuler;
                 return;
@@ -470,7 +475,7 @@ namespace Ilhado
             Mesh mesh = null;
             Material material = defaultMaterial;
             if (holdsGun) mesh = held.viewMesh != null ? held.viewMesh : item.mesh;
-            else if (item != null) mesh = item.mesh;
+            else if (item != null) mesh = held != null && mode == HoldMode.Melee && held.viewMesh != null ? held.viewMesh : item.mesh;
             if (item != null && item.material != null) material = item.material;
             hasMesh = mesh != null && mode != HoldMode.Fists;
             if (weaponFilter != null) weaponFilter.sharedMesh = hasMesh ? mesh : null;
@@ -508,7 +513,7 @@ namespace Ilhado
             weaponPivot.localRotation = Quaternion.identity;
             if (muzzle != null)
             {
-                muzzle.localPosition = held != null && held.isGun ? held.muzzleLocal : new Vector3(0f, 0.05f, 0.3f);
+                muzzle.localPosition = held != null && held.isGun ? held.muzzleTip : new Vector3(0f, 0.05f, 0.3f);
                 muzzle.localRotation = Quaternion.identity;
             }
             if (ejector != null)
@@ -583,8 +588,8 @@ namespace Ilhado
             float sinceThrow = Time.time - throwStart;
             bool thrown = sinceThrow >= weapon.throwWindupTime && sinceThrow < weapon.throwWindupTime + throwHideTime;
             bool fists = mode == HoldMode.Fists;
-            bool right = !hide && (!fists || punchingRight || swimArms);
-            bool left = !hide && (swimArms || (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft));
+            bool right = !hide && (!fists || punchingRight || swimArms || glideArms);
+            bool left = !hide && (swimArms || glideArms || (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft));
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
             SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
             ShowParts(hide);

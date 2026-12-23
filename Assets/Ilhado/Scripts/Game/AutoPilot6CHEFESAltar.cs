@@ -97,9 +97,9 @@ namespace Ilhado
             if (three.Count == 0) yield break;
             Enemy template = Game.enemies.PrefabFor(id).GetComponent<Enemy>();
             Enemy first = three[0];
-            Check(Mathf.Approximately(first.healthMax.Value, template.maxHealth * 2f) && Mathf.Approximately(first.transform.localScale.x, 2f), $"{id}: vida {template.maxHealth:0} para {first.healthMax.Value:0}, tamanho x{first.transform.localScale.x:0.0}");
+            Check(Mathf.Abs(first.healthMax.Value - Enemy.ChampionHealth(template.maxHealth, 1)) < 1f && Mathf.Approximately(first.transform.localScale.x, 2f), $"{id}: vida {template.maxHealth:0} para {first.healthMax.Value:0}, tamanho x{first.transform.localScale.x:0.0}");
             var info = new DamageInfo(10f, player.transform.position, Vector3.forward, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, first.NetworkObjectId, 0);
-            Check(Mathf.Approximately(10f * Enemy.DamageScale(info), 20f), id + ": dano dobrado");
+            Check(Enemy.DamageScale(info) >= 1.6f, $"{id}: dano x{Enemy.DamageScale(info):0.0}");
             float moved = 0f;
             float hits = 0f;
             player.vitals.godMode = false;

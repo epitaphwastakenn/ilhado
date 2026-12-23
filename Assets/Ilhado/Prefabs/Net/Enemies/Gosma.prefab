@@ -187,7 +187,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2504081736218653394
+--- !u!1 &1320145762790823138
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -195,8 +195,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2703121066995751360}
-  - component: {fileID: 5116182562065331070}
+  - component: {fileID: 3458306381132366276}
+  - component: {fileID: 3008558128665825075}
   m_Layer: 9
   m_Name: Pele
   m_TagString: Untagged
@@ -204,13 +204,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2703121066995751360
+--- !u!4 &3458306381132366276
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2504081736218653394}
+  m_GameObject: {fileID: 1320145762790823138}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -219,13 +219,13 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8141431878472108159}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &5116182562065331070
+--- !u!137 &3008558128665825075
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2504081736218653394}
+  m_GameObject: {fileID: 1320145762790823138}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -526,7 +526,7 @@ MonoBehaviour:
   renderers:
   - {fileID: 823267979360384988}
   - {fileID: 7862458599974315770}
-  - {fileID: 5116182562065331070}
+  - {fileID: 3008558128665825075}
   flashMaterial: {fileID: 2100000, guid: 853568398217b6d4ead19eb21bfd6ef1, type: 2}
   model: {fileID: 0}
   outfit: []
@@ -650,7 +650,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.78, g: 1.08, b: 0.92, a: 1}
   - {r: 1.18, g: 0.92, b: 1, a: 1}
-  shown: {fileID: 5116182562065331070}
+  shown: {fileID: 3008558128665825075}
 --- !u!1 &3853397112880095299
 GameObject:
   m_ObjectHideFlags: 0
@@ -745,7 +745,7 @@ Transform:
   m_Children:
   - {fileID: 9043243971688027064}
   - {fileID: 7599602922064214103}
-  - {fileID: 2703121066995751360}
+  - {fileID: 3458306381132366276}
   m_Father: {fileID: 8442598587868618368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8384077529450247463

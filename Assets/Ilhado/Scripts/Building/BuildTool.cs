@@ -93,7 +93,7 @@ namespace Ilhado
             if (!IsSpawned || !IsOwner) return;
             if (player == null) player = GetComponent<PlayerAgent>();
             if (player == null) return;
-            if (!player.isAlive || player.seat != null && player.seat.isLinked)
+            if (!player.isAlive || player.seat != null && player.seat.isBusy)
             {
                 if (mode != BuildMode.None) Cancel();
                 UpdateHammer(true);
@@ -289,7 +289,7 @@ namespace Ilhado
                 Sfx.Play(SfxId.UiMove, 0.6f, 1.2f);
             }
             BuildPiece piece = PieceAt(selectedIndexValue);
-            if (piece == null || piece.mount == MountKind.Wall || (piece.kind != PieceKind.Foundation && piece.kind != PieceKind.Placeable)) return;
+            if (piece == null || piece.mount == MountKind.Wall || (!BuildText.IsFoundation(piece.kind) && piece.kind != PieceKind.Placeable)) return;
             float scroll = GameInput.scroll;
             if (Mathf.Abs(scroll) > 0.01f) fineYaw = Mathf.Repeat(fineYaw + Mathf.Sign(scroll) * fineRotationStep, 360f);
         }
@@ -319,7 +319,7 @@ namespace Ilhado
                 return;
             }
             UpdateDemolishTarget(ray);
-            bool freeRotation = piece.kind == PieceKind.Foundation || piece.kind == PieceKind.Placeable;
+            bool freeRotation = BuildText.IsFoundation(piece.kind) || piece.kind == PieceKind.Placeable;
             float yaw = quarterTurns * 90f + (freeRotation ? fineYaw : 0f);
             if (!building.TrySnap(piece, ray, yaw, player.transform.position, out Vector3 position, out Quaternion rotation))
             {
@@ -332,6 +332,7 @@ namespace Ilhado
                 return;
             }
             bool valid = building.ValidatePlacement(piece, position, rotation, player, mode != BuildMode.Item, out string reason);
+            if (valid && piece.id == Defenses.sentryId) reason = Defenses.PowerNote(position);
             hasPose = true;
             posePosition = position;
             poseRotation = rotation;
@@ -390,7 +391,9 @@ namespace Ilhado
         {
             demolishTarget = null;
             if (mode != BuildMode.Pieces) return;
-            if (StructurePiece.TryGetAimed(ray, demolishRange + 3f, out StructurePiece target) && BuildingSystem.IsAlly(target, player)) demolishTarget = target;
+            StructurePiece.TryGetAimed(ray, demolishRange + 3f, out StructurePiece target);
+            TryGetSoft(ray, ref target);
+            if (target != null && BuildingSystem.IsAlly(target, player)) demolishTarget = target;
             if (demolishTarget != null && GameInput.dropPressed) DemolishRpc(new NetworkObjectReference(demolishTarget.NetworkObject));
         }
 
@@ -481,7 +484,14 @@ namespace Ilhado
                 fittedPosition = new Vector3(float.MaxValue, 0f, 0f);
             }
             ghost.transform.SetPositionAndRotation(position, rotation);
+            if (piece.id == Defenses.wireId && ghost.TryGetComponent(out WireShape wire))
+            {
+                wire.Show(Game.building.WallTopAt(position));
+                ghost.transform.localScale = Game.building.PlacementScale(piece, position, rotation);
+            }
+            else if (piece.group == BuildGroup.Defense) GroundLean.Fit(ghost.transform, piece.id);
             if (piece.kind == PieceKind.Door && Game.building != null) ghost.transform.localScale = Game.building.PlacementScale(piece, position, rotation);
+            if (ghost.lowParts.Length > 0 && Game.building != null) StructurePiece.ShowParts(ghost.lowParts, ghost.tallParts, Game.building.StandsLow(position, rotation));
             if (ghost.stilts.Length > 0 && ((position - fittedPosition).sqrMagnitude > 0.0001f || Quaternion.Angle(rotation, fittedRotation) > 0.1f))
             {
                 BuildingSystem.FitStilts(ghost.stilts);
@@ -575,9 +585,9 @@ namespace Ilhado
             }
             text.Append("<b>").Append(piece.displayName).Append("</b>");
             if (mode != BuildMode.Item) AppendCost(text, piece, separator);
-            if (!valid && !string.IsNullOrEmpty(reason)) text.Append(separator).Append(Colored(reason, UiTheme.bad));
+            if (!string.IsNullOrEmpty(reason)) text.Append(separator).Append(Colored(reason, valid ? UiTheme.accent : UiTheme.bad));
             AddKeyHint(GameInput.FireLabel(), mode == BuildMode.Item ? "coloca" : "constrói");
-            bool flips = BuildText.IsWallLike(piece.kind) || piece.kind == PieceKind.Door;
+            bool flips = BuildText.IsWallLike(piece.kind) && piece.kind != PieceKind.DiagonalWall || piece.kind == PieceKind.Door;
             if (piece.kind != PieceKind.Lock && piece.mount != MountKind.Wall) AddKeyHint(GameInput.KeyLabel(GameButton.Rotate), flips ? "inverte" : "gira");
             if (mode != BuildMode.Pieces) return text.ToString();
             AddKeyHint(GameInput.AimLabel(), "peças");
@@ -635,7 +645,12 @@ namespace Ilhado
         {
             switch (kind)
             {
-                case PieceKind.Foundation: return "Mire no chão ou ao lado de outra fundação";
+                case PieceKind.Foundation:
+                case PieceKind.DiagonalFoundation: return "Mire no chão ou ao lado de outra fundação";
+                case PieceKind.HalfWall: return "Mire na borda de um piso ou em cima de uma parede";
+                case PieceKind.DiagonalWall: return "Mire em um piso ou em cima de uma parede diagonal";
+                case PieceKind.Ramp: return "Mire em um piso, ao lado dele ou em cima de uma parede";
+                case PieceKind.DiagonalFloor: return "Mire no topo das paredes ou ao lado de outro piso";
                 case PieceKind.Wall:
                 case PieceKind.Doorway:
                 case PieceKind.Window: return "Mire na borda de um piso ou em cima de uma parede";

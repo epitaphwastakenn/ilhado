@@ -814,9 +814,23 @@ namespace Ilhado.EditorTools
             return shop;
         }
 
+        static bool IsLegendaryGun(ShopEntry entry) => entry.item.rarity == Rarity.Legendary && entry.item.weapon != null && entry.item.weapon.isGun;
+
+        static void WantAttachments(List<ShopEntry> wanted)
+        {
+            foreach (AttachmentInfo info in Attachments.all)
+            {
+                ItemDefinition part = Item(info.id);
+                if (part != null) wanted.Add(new ShopEntry { item = part, amount = 1, price = part.price });
+            }
+        }
+
         static void SaveShop(ShopCatalog shop, List<ShopEntry> stock)
         {
-            shop.entries = stock.ToArray();
+            List<ShopEntry> wanted = stock.FindAll(IsLegendaryGun);
+            if (stock.Exists(entry => entry.item.weapon != null && entry.item.weapon.isGun)) WantAttachments(wanted);
+            shop.wanted = wanted.ToArray();
+            shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
             BuildKit.SaveAsset(shop, AssetPaths.shopsFolder + "/" + shop.id + ".asset");
         }
 

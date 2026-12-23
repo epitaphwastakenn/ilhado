@@ -38,6 +38,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             instance = this;
+            SpawnSmashed();
             if (!IsServer || Game.save == null) return;
             Game.save.capturing += Capture;
             subscribedSave = true;
@@ -47,6 +48,7 @@ namespace Ilhado
         {
             if (subscribedSave && Game.save != null) Game.save.capturing -= Capture;
             subscribedSave = false;
+            DespawnSmashed();
             if (IsServer) Clear();
             if (instance == this) instance = null;
         }
@@ -61,6 +63,7 @@ namespace Ilhado
             entries.Clear();
             strangers.Clear();
             populated = false;
+            ForgetSmashed();
         }
 
         public Vehicle PrefabOf(string kind)
@@ -107,6 +110,7 @@ namespace Ilhado
                 if (kind == null) continue;
                 entries.Add(new Entry { spot = spot, kind = kind });
             }
+            AddAircraft(spots, pad, saved);
         }
 
         static int SavedPad(IReadOnlyList<VehicleSpot> spots, List<VehicleSave> saved)
@@ -144,6 +148,7 @@ namespace Ilhado
 
         static string KindFor(VehicleSpot spot)
         {
+            if (spot.kind == PoiVehicles.armorSpot) return PoiVehicles.ArmorFor(spot.seed);
             if (spot.kind != "carro" || spot.paint == Swatch.ClothNavy) return spot.kind;
             Biome biome = Game.terrain != null ? Game.terrain.biome : Biome.Island;
             float roll = Roll(spot.seed, 1);
@@ -160,11 +165,12 @@ namespace Ilhado
             float tank = Mathf.Lerp(prefab.freshFuel.x, prefab.freshFuel.y, Roll(entry.spot.seed, 3));
             Vector3 position = entry.spot.position;
             Quaternion rotation = entry.spot.rotation;
-            if (Blocked(entry, position, rotation) && !FindClear(entry, ref position, ref rotation)) return false;
+            if ((entry.spot.seek || Blocked(entry, position, rotation) || Crowded(entry, position, rotation)) && !FindClear(entry, ref position, ref rotation)) return false;
             entry.live = Spawn(entry.kind, position, rotation, entry.spot.paint);
             if (entry.live == null) return false;
             entry.destroyed = false;
             entry.live.ServerSetup(condition * entry.live.maxHealth, tank * entry.live.tankLiters);
+            if (entry.live.armament != null) entry.live.armament.ServerFresh(entry.spot.seed);
             entry.live.spotKey = entry.spot.key;
             return true;
         }
@@ -184,7 +190,7 @@ namespace Ilhado
             if (terrain == null) return false;
             Vehicle prefab = PrefabOf(entry.kind);
             if (prefab == null) return false;
-            float size = Mathf.Max(prefab.shape.extents.x, prefab.shape.extents.z) + 0.4f;
+            float size = prefab.roomNeeded + 0.4f;
             for (int i = 0; i < 40; i++)
             {
                 float angle = Roll(entry.spot.seed, 20 + i) * Mathf.PI * 2f;
@@ -206,28 +212,45 @@ namespace Ilhado
             Vehicle prefab = PrefabOf(kind);
             TerrainGenerator terrain = Game.terrain;
             if (!IsServer || prefab == null || terrain == null) return null;
-            float size = Mathf.Max(prefab.shape.extents.x, prefab.shape.extents.z) + 0.3f;
-            for (int i = 0; i < 60; i++)
+            Vector3 extents = prefab.shape.extents;
+            float tight = Mathf.Max(extents.x, extents.z) + 0.3f;
+            for (int pass = 0; pass < 4; pass++)
             {
-                float side = (i % 2 == 0 ? 1f : -1f) * (i / 2 % 10) * 18f;
-                float distance = size + 2.5f + i / 20 * 6f;
-                Vector3 way = Quaternion.Euler(0f, origin.eulerAngles.y + side, 0f) * Vector3.forward;
-                Vector3 spot = origin.position + way * distance;
-                if (!terrain.IsLand(spot.x, spot.z) || terrain.IsCaveFootprint(spot.x, spot.z)) continue;
-                Vector3 normal = terrain.GetNormal(spot.x, spot.z);
-                if (normal.y < 0.9f) continue;
-                spot.y = terrain.GetHeight(spot.x, spot.z) + 0.05f;
-                Quaternion turn = Quaternion.LookRotation(Vector3.ProjectOnPlane(Quaternion.Euler(0f, origin.eulerAngles.y + 90f, 0f) * Vector3.forward, normal), normal);
-                if (Physics.CheckBox(spot + Vector3.up * (size * 0.5f + 0.7f), new Vector3(size, size * 0.5f, size), turn, Layers.structureMask | Layers.vehicleMask | Layers.worldMask, QueryTriggerInteraction.Ignore)) continue;
-                Vehicle made = Spawn(kind, spot, turn, prefab.paints.Length > 0 ? prefab.paints[Random.Range(0, prefab.paints.Length)] : default);
-                if (made == null) return null;
-                var entry = new Entry { kind = kind, live = made, spot = new VehicleSpot { kind = kind, key = adminKey + System.Guid.NewGuid().ToString("N").Substring(0, 12), position = spot, rotation = turn, seed = Random.Range(0, int.MaxValue), poi = -1 } };
-                entries.Add(entry);
-                made.ServerSetup(made.maxHealth, made.tankLiters);
-                made.spotKey = entry.spot.key;
-                return made;
+                bool roomy = pass % 2 == 0;
+                if (roomy && prefab.roomNeeded <= tight) continue;
+                float size = roomy ? prefab.roomNeeded + 0.3f : tight;
+                Vector3 half = roomy ? new Vector3(size, size * 0.5f, size) : new Vector3(extents.x + 0.3f, extents.y, extents.z + 0.3f);
+                int first = pass < 2 ? 0 : 60;
+                int last = pass < 2 ? 60 : 200;
+                for (int i = first; i < last; i++)
+                {
+                    Vehicle made = TryAdminSpot(kind, prefab, origin, half, size + 2.5f + i / 20 * 6f, (i % 2 == 0 ? 1f : -1f) * (i / 2 % 10) * 18f);
+                    if (made != null) return made;
+                }
             }
             return null;
+        }
+
+        Vehicle TryAdminSpot(string kind, Vehicle prefab, Transform origin, Vector3 half, float distance, float side)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            Vector3 way = Quaternion.Euler(0f, origin.eulerAngles.y + side, 0f) * Vector3.forward;
+            Vector3 spot = origin.position + way * distance;
+            if (!terrain.IsLand(spot.x, spot.z) || terrain.IsCaveFootprint(spot.x, spot.z)) return null;
+            Vector3 normal = terrain.GetNormal(spot.x, spot.z);
+            if (normal.y < 0.9f) return null;
+            spot.y = terrain.GetHeight(spot.x, spot.z) + 0.05f;
+            Quaternion turn = Quaternion.LookRotation(Vector3.ProjectOnPlane(Quaternion.Euler(0f, origin.eulerAngles.y + 90f, 0f) * Vector3.forward, normal), normal);
+            Vector3 middle = turn * new Vector3(prefab.shape.center.x, 0f, prefab.shape.center.z);
+            if (Physics.CheckBox(spot + middle + Vector3.up * (half.y + 0.7f), half, turn, Layers.structureMask | Layers.vehicleMask | Layers.worldMask, QueryTriggerInteraction.Ignore)) return null;
+            Vehicle made = Spawn(kind, spot, turn, prefab.paints.Length > 0 ? prefab.paints[Random.Range(0, prefab.paints.Length)] : default);
+            if (made == null) return null;
+            var entry = new Entry { kind = kind, live = made, spot = new VehicleSpot { kind = kind, key = adminKey + System.Guid.NewGuid().ToString("N").Substring(0, 12), position = spot, rotation = turn, seed = Random.Range(0, int.MaxValue), poi = -1 } };
+            entries.Add(entry);
+            made.ServerSetup(made.maxHealth, made.tankLiters);
+            if (made.armament != null) made.armament.ServerFill();
+            made.spotKey = entry.spot.key;
+            return made;
         }
 
         public Vehicle Spawn(string kind, Vector3 position, Quaternion rotation, Swatch paint)
@@ -273,6 +296,8 @@ namespace Ilhado
                 entry.live.spotKey = state.spot;
                 entry.live.ServerSetup(state.health, state.fuel);
                 entry.live.ServerRestoreStorage(state.storage);
+                entry.live.ServerRestore(state);
+                if (entry.live.armament != null) entry.live.armament.ServerRestore(state.rounds);
             }
         }
 
@@ -286,6 +311,20 @@ namespace Ilhado
             return null;
         }
 
+        public void ServerRenameOwner(string old, string next)
+        {
+            if (!IsServer || string.IsNullOrEmpty(old) || string.IsNullOrEmpty(next) || old == next) return;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                Vehicle live = entries[i].live;
+                if (live != null && live.IsSpawned && live.locked.Value && BuildingSystem.SameName(live.lockOwner.Value.ToString(), old)) live.lockOwner.Value = BuildingSystem.ToFixed32(next);
+            }
+            for (int i = 0; i < strangers.Count; i++)
+            {
+                if (BuildingSystem.SameName(strangers[i].lockOwner, old)) strangers[i].lockOwner = next;
+            }
+        }
+
         void Capture(WorldSave save)
         {
             if (!populated) return;
@@ -297,7 +336,10 @@ namespace Ilhado
                 if (entry.live != null && entry.live.isRunnable)
                 {
                     Vehicle live = entry.live;
-                    save.vehicles.Add(new VehicleSave { kind = entry.kind, spot = entry.spot.key, position = live.SavePosition(), rotation = live.SaveRotation(), health = live.health.Value, fuel = live.fuel.Value, paint = live.paint.Value, storage = live.ServerCaptureStorage() });
+                    var state = new VehicleSave { kind = entry.kind, spot = entry.spot.key, position = live.SavePosition(), rotation = live.SaveRotation(), health = live.health.Value, fuel = live.fuel.Value, paint = live.paint.Value, storage = live.ServerCaptureStorage() };
+                    live.ServerCapture(state);
+                    if (live.armament != null) state.rounds = live.armament.ServerCapture();
+                    save.vehicles.Add(state);
                     continue;
                 }
                 save.vehicles.Add(new VehicleSave { kind = entry.kind, spot = entry.spot.key, position = entry.spot.position, rotation = entry.spot.rotation, destroyed = true, respawnSeconds = Mathf.Max(0f, (float)(entry.returnsAt - Time.timeAsDouble)) });

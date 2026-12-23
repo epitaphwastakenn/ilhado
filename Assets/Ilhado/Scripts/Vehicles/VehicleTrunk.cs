@@ -9,7 +9,7 @@ namespace Ilhado
 
         protected override SfxId openSound => SfxId.CarDoor;
 
-        public override bool CanAccess(PlayerAgent player) => base.CanAccess(player) && vehicle != null && vehicle.isRunnable && vehicle.speed < 2f;
+        public override bool CanAccess(PlayerAgent player) => base.CanAccess(player) && vehicle != null && vehicle.isRunnable && vehicle.speed < 2f && vehicle.IsAllowed(player);
 
         public override bool CanInteract(PlayerAgent viewer) => base.CanInteract(viewer) && vehicle != null && vehicle.isRunnable && !vehicle.isTipped;
 
@@ -17,6 +17,7 @@ namespace Ilhado
         {
             if (vehicle == null) return null;
             if (!vehicle.isRunnable || vehicle.isTipped) return vehicle.GetPrompt(viewer);
+            if (!vehicle.IsAllowed(viewer)) return vehicle.GetPrompt(viewer);
             return "[E] Abrir " + title;
         }
 

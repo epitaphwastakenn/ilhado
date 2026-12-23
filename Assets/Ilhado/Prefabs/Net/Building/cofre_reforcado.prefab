@@ -267,6 +267,8 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
+  lowParts: []
+  tallParts: []
 --- !u!114 &1975722953709826773
 MonoBehaviour:
   m_ObjectHideFlags: 0

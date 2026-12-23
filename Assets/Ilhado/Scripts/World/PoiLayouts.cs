@@ -49,6 +49,9 @@ namespace Ilhado
                 case PoiKind.DeadZone:
                     PoiDeadZone.Build(b, site, owner);
                     break;
+                case PoiKind.Airfield:
+                    PoiAirfield.Build(b, site, owner);
+                    break;
                 default:
                     PoiLandmarks.Landmark(b, site, owner);
                     break;

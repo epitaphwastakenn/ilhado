@@ -1,4 +1,5 @@
 from DEADZONE_props import *
+from ZONAS_carros import bau
 
 theme[0] = 'ilha'
 
@@ -75,8 +76,8 @@ def fuselage(k, z0, z1, radius, center=lambda z: 0.0, sides=24, pitch=0.5, tear=
         z = z0 + (z1 - z0) * i / n
         for s in range(sides):
             if present(i, s) and present(i - 1, s) and (rng.random() < 0.93 or 200 < (s + 0.5) * 360 / sides < 340): continue
-            near = present(i, s) or present(i - 1, s) or present(i + 1, s) or present(i - 2, s) or present(i, s + 1) or present(i, s - 1)
-            if not near: continue
+            pele = lambda q: present(i, q) or present(i - 1, q)
+            if not any(pele(s + q) for q in (-2, -1, 0, 1, 2)): continue
             a, b = Vector(pt(i, s, 0.13)), Vector(pt(i, s + 1, 0.13))
             k.tube(a, b, 0.05, None, 4, 'MetalPlate', (True, True), False)
     for s in range(0, sides, 2):
@@ -196,9 +197,9 @@ def plane(out):
         k.box((0, -0.92, 0), (3.3, 0.1, 11.2), 'ClothNavy', solid=True)
         k.box((0, -0.862, 0), (0.62, 0.012, 11.0), 'ClothBlue')
         for z in (-4.4, -3.2, -2.0, 3.6, 4.7):
-            with k.frame(1.03, -0.87, z, 0, 0, 0): seat_row(k)
-        for z, y in ((-4.2, 0), (3.4, 12)):
-            with k.frame(-1.03, -0.87, z, y): seat_row(k)
+            with k.frame(1.22, -0.87, z, 0, 0, 0): seat_row(k, 2)
+        for z, y in ((-4.2, 0), (3.4, 4)):
+            with k.frame(-1.22, -0.87, z, y): seat_row(k, 2)
         with k.frame(-0.9, -0.5, 0.6, 60, 82, 12): seat_row(k)
         for s in (-1, 1):
             for z in (-3.6, -1.2, 1.3, 3.8):
@@ -206,7 +207,7 @@ def plane(out):
                 loose = z == 1.3
                 k.box((s * 1.24, 1.0 - (0.35 if loose else 0), z), (0.72, 0.42, 2.3), 'Airliner', (0, 0, s * -22 + (26 if loose else 0)), 0.09)
         for i, z in enumerate((-3.4, -2.2, 3.6, 4.6)):
-            for x in (0.7, 1.15):
+            for x in (0.92, 1.25):
                 k.tube((x, 1.0, z), (x + 0.03, 0.28 + 0.1 * (i % 2), z), 0.008, None, 3, 'ClothWhite', (False, False))
                 k.tube((x + 0.03, 0.28 + 0.1 * (i % 2), z), (x + 0.03, 0.18 + 0.1 * (i % 2), z), 0.05, 0.035, 7, 'ClothYellow')
         spot_at(k, 'sala', (0, -0.85, 0), 4, (2.6, 5, 9.6))
@@ -240,8 +241,8 @@ def plane(out):
         spot_at(k, 'sala', (0, -0.85, 4.2), 182, (2.4, 3, 7.0))
         ramp(k, (0, -0.875, 0.2), k.m @ Vector((-0.1, -0.9, -3.0)), 2.1, 'MetalPlateDark')
         g.push(k.m)
-        g.box((0.2, 1.62, 2.4), (0.3, 0.05, 0.5), 'Red')
-        g.box((-0.2, 1.62, 6.4), (0.3, 0.05, 0.5), 'Red')
+        g.box((0.2, 1.8, 2.4), (0.3, 0.05, 0.5), 'Red')
+        g.box((-0.2, 1.8, 6.4), (0.3, 0.05, 0.5), 'Red')
         g.stack.pop()
         light_at(k, (0.0, 1.3, 4.4), 'Red', 5.5, 2.2, 0.75)
     o = k.bake(32)
@@ -317,7 +318,7 @@ def mound():
     k = Kit('vazio')
     for (c, r) in (((0, 0.4, -36.5), (12.6, 7.0, 12.4)), ((-6, 0.4, -41), (7.5, 6.4, 7)), ((5.5, 0.2, -31.5), (7, 5.6, 6.5)), ((3, 3.6, -39), (6, 5.4, 6))): k.blob(c, r, 'BasaltDark', 3, 0)
     k.path([(0.2, 0.9, -27), (0.3, 1.2, -20), (0.4, 1.5, -12), (0.5, 1.8, -4)], [3.2, 2.7, 2.8, 4.2], 14, 'BasaltDark')
-    k.path([(8, -0.8, -38), (14, -0.2, -40.5), (19, 0.9, -41), (27, 1.8, -42.5)], [2.6, 1.9, 1.8, 3.2], 12, 'BasaltDark')
+    k.path([(8, 0.0, -38), (14, 1.0, -40.5), (19, 1.7, -41), (27, 2.2, -42.5)], [2.8, 2.6, 2.6, 3.6], 12, 'BasaltDark')
     hollow = k.bake()
     m = hollow.modifiers.new('r', 'REMESH')
     m.mode, m.voxel_size = 'VOXEL', 0.7
@@ -440,7 +441,7 @@ def cave():
         x, z = math.cos(a) * d, -36.5 + math.sin(a) * d
         top = 0.4 + 6.4 * math.sqrt(max(0, 1 - (d / 12.6) ** 2))
         L = rng.uniform(0.7, 2.2)
-        k.tube((x, top + 0.9, z), (x, top + 0.4 - L, z), 0.3 * L / 1.6 + 0.12, 0.015, 6, rng.choice(('BasaltDark', 'Basalt', 'Cinder')), smooth=False)
+        k.tube((x, top + 2.6, z), (x, top + 0.4 - L, z), 0.42 * L / 1.6 + 0.2, 0.015, 6, rng.choice(('BasaltDark', 'Basalt', 'Cinder')), smooth=False)
     for i, end in enumerate(((2.6, -30.5), (6.8, -37.5), (-6.2, -31.8), (-8.8, -38.5), (-3.8, -46.5), (5.8, -45.4))):
         mid = ((end[0] - 0.6) * 0.5 + (0.8 if i % 2 else -0.8), (end[1] - 42) * 0.5)
         a, b, c = (-0.4, floor + 0.5, -41.0), (mid[0], ground(*mid) + 0.1, mid[1]), (end[0], ground(*end) + 0.08, end[1])
@@ -456,7 +457,7 @@ def cave():
     rubble(k, -9.2, -31, 2.2, 12, ('Basalt', 'BasaltDark', 'BasaltLight'), 12, big=0.8)
     rubble(k, 8.8, -30.6, 2.0, 10, ('Basalt', 'BasaltDark'), 13, big=0.8)
     for i, (x, z, r) in enumerate(((-3.9, -12.6, 1.6), (4.6, -12.3, 1.7), (-3.3, -14.2, 1.5), (4.0, -14.0, 1.4), (-5.6, -14.2, 1.9), (6.4, -13.6, 1.8), (3.7, -10.6, 0.8), (-3.6, -10.6, 0.7), (22.6, -45.4, 1.3), (24.0, -40.0, 1.1), (21.4, -39.0, 0.8))): k.rock(x, ground(x, z) + r * 0.25, z, r, ('Basalt', 'BasaltLight', 'BasaltDark')[i % 3], 30 + i)
-    for i, (x, y, z, r) in enumerate(((-2.5, 3.6, -13.8, 1.0), (3.0, 3.6, -13.7, 1.1), (0.2, 4.5, -14.0, 1.2), (-3.2, 2.3, -13.4, 0.9), (3.6, 2.2, -13.4, 1.0))): k.rock(x, y, z, r, ('BasaltDark', 'Basalt')[i % 2], 50 + i)
+    for i, (x, y, z, r) in enumerate(((-2.5, 3.2, -16.0, 1.5), (3.0, 3.2, -16.0, 1.5), (0.2, 3.9, -16.2, 1.6), (-3.3, 1.8, -15.4, 1.5), (3.7, 1.8, -15.4, 1.5))): k.rock(x, y, z, r, ('BasaltDark', 'Basalt')[i % 2], 50 + i)
     k.bake(38)
     g.bake()
     spot('covil', 2.4, floor, -36.0)
@@ -525,9 +526,9 @@ def camp():
 def outskirts():
     k = Kit('malha;posto')
     g = Kit('brilho;posto')
-    tent(k, -9.5, 48.5, 118, 4.4, 5.6, 2.6)
+    tent(k, -9.5, 48.5, 118, 5.6, 5.6, 2.7)
     table(k, -10.4, low_ground(-10.4, 48.9, 1) + 0.02, 48.9, 118, 1.6, 0.7, loot=0.3)
-    shelf(k, -11.8, low_ground(-11.8, 47.6, 0.6), 47.6, 28, 1.5, 1.7, seed=4)
+    shelf(k, -8.75, low_ground(-8.75, 50.0, 0.6), 50.0, 208, 1.5, 1.7, seed=4)
     spot('sala', -9.5, ground(-9.5, 48.5), 48.5, 118, (3.6, 4, 4.6))
     spot('caixa', -10.9, ground(-10.9, 47.0) + 0.02, 47.0, 28, tag='maleta')
     for x, z, yaw in ((-4.6, 55.4, 8), (4.8, 55.8, -6), (7.6, 54.8, -18), (-7.4, 54.4, 20), (3.1, 50.6, 62)): jersey(k, x, z, yaw)
@@ -537,12 +538,12 @@ def outskirts():
     generator(k, 10.8, 47.6, 24)
     cable(k, [(10.4, ground(10, 47.6) + 0.4, 47.3), (9.4, ground(9.4, 47) + 0.06, 46.6), (8.4, ground(8.4, 47) + 0.3, 47)], 0.03)
     spot('luz', 8.0, ground(8.4, 47) + 6.0, 47.6, 72, (15, 2.6, 2.0), 'Flash')
-    with k.stand(16.0, 48.0, 205, 0.1, 0, 7, r=1.4): truck(k)
+    with k.stand(16.0, 48.0, 205, 0.04, 0, 2, r=1.4): truck(k)
     for i, (a, kind) in enumerate(((-14, 'placa'), (12, 'placa'), (38, 'trefoil'), (66, 'trefoil'), (98, 'trefoil'), (131, 'trefoil'), (160, 'trefoil'), (201, 'trefoil'), (232, 'trefoil'), (262, 'trefoil'), (296, 'trefoil'), (325, 'trefoil'))):
         x, z = math.sin(math.radians(a)) * 60, math.cos(math.radians(a)) * 60
         sign(k, x, z, a, kind, (-1) ** i * (3 + i % 4 * 2))
     ring = lambda a, r=57: (math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r)
-    for a0, a1, b in ((14, 34, 0.15), (34, 52, 0.3), (74, 92, 0.25), (92, 108, 0.5), (122, 140, 0.2), (212, 232, 0.35), (246, 264, 0.2), (282, 300, 0.45), (316, 346, 0.12)):
+    for a0, a1, b in ((14, 34, 0.15), (34, 52, 0.3), (74, 92, 0.25), (92, 108, 0.5), (122, 140, 0.2), (212, 232, 0.35), (246, 264, 0.2), (274, 290, 0.45), (316, 346, 0.12)):
         fence(k, ring(a0), ring(a1), b, int(a0))
     k.bake(35)
     g.bake()
@@ -556,24 +557,7 @@ def outskirts():
     k.bake(35)
 
 
-def truck(k, cab='Airliner', box='HazmatSuit', burnt=False):
-    k.box((0, 0.62, 0.0), (1.9, 0.24, 6.0), 'MetalDark', bevel=0.03)
-    k.box((0, 1.5, 2.1), (2.1, 1.7, 1.7), cab, bevel=0.16)
-    k.box((0, 1.86, 2.96), (1.8, 0.72, 0.06), 'CharLens', (0, -6, 0), 0.05)
-    for s in (-1, 1): k.box((s * 1.06, 1.86, 2.2), (0.03, 0.6, 0.9), 'CharLens', bevel=0.01)
-    k.box((0, 0.9, 3.0), (2.1, 0.34, 0.2), 'MetalPlateDark', bevel=0.05)
-    for s in (-0.75, 0.75): k.box((s, 1.12, 2.98), (0.34, 0.2, 0.06), 'EyeWhite', bevel=0.03)
-    k.box((0, 1.9, -1.0), (2.2, 2.3, 3.9), box, bevel=0.07)
-    for s in (-1, 1):
-        k.box((s * 1.105, 1.6, -1.0), (0.012, 0.32, 3.7), 'Black')
-        with k.frame(s * 1.113, 2.4, -1.0, 90 * s): trefoil(k, 0.44, 'Black')
-    k.box((0.56, 1.9, -2.98), (1.04, 2.1, 0.07), box, (-24, 0, 0), 0.02)
-    k.box((-1.5, 1.9, -3.35), (1.04, 2.1, 0.07), box, (68, 0, 0), 0.02)
-    k.box((0, 1.9, -2.94), (1.9, 2.0, 0.04), 'Black')
-    for s in (-1, 1):
-        for z in (2.0, -1.2, -2.2):
-            with k.frame(s * 0.98, 0.42, z, 90): wheel(k, 0.45, 0.3)
-    k.solid(k.m, [(sx * 1.1, y, z) for sx in (-1, 1) for y in (0.1, 2.9) for z in (-3.0, 3.0)])
+def truck(k): bau(k, 0, 0, 0, 'EyeWhite', 'HazmatSuit', 5, y=0.0)
 
 
 def woods():

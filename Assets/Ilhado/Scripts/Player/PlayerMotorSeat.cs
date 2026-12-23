@@ -8,7 +8,7 @@ namespace Ilhado
         float lookIdle = 10f;
         float seatTurn;
 
-        public bool isSeated => agent != null && agent.seat != null && agent.seat.isSeated;
+        public bool isSeated => agent != null && agent.seat != null && agent.seat.isPosed;
         public float lookIdleTime => lookIdle;
         public float seatYaw => seatTurn;
 
@@ -28,7 +28,7 @@ namespace Ilhado
             ApplyRecoil(dt, alive);
             horizontalVelocity = Vector3.zero;
             verticalVelocity = 0f;
-            localVelocity = agent.seat.vehicle.velocity * 0.12f;
+            localVelocity = agent.seat.rideVelocity * 0.12f;
             speed01 = 0f;
             localGrounded = true;
             localSprinting = false;
@@ -50,6 +50,7 @@ namespace Ilhado
         void BeginSeat()
         {
             seatedBody = true;
+            EndGlide();
             ResetStance();
             body.enabled = false;
             bodyParked = true;
@@ -57,9 +58,9 @@ namespace Ilhado
             pendingPitch = 0f;
             pendingYaw = 0f;
             swimVelocity = Vector3.zero;
-            Transform seat = agent.seat.place.anchor;
+            Transform seat = agent.seat.posture.anchor;
             localYaw = seat.eulerAngles.y;
-            localPitch = agent.cameraRig != null && !agent.cameraRig.ridesInChase ? 3f : agent.seat.vehicle.chasePitch;
+            localPitch = agent.seat.isSitting || agent.cameraRig != null && !agent.cameraRig.ridesInChase ? 3f : agent.seat.vehicle.chasePitch;
             if (agent.buildTool != null && agent.buildTool.isActive) agent.buildTool.Cancel();
         }
 
@@ -70,6 +71,14 @@ namespace Ilhado
             if (body.enabled) return;
             Teleport(transform.position + Vector3.up * 0.2f, localYaw);
         }
+
+        public void Face(float yaw, float pitch)
+        {
+            localYaw = Mathf.Repeat(yaw, 360f);
+            localPitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
+        }
+
+        float SeatLook() => isSeated && agent.cameraRig != null ? agent.cameraRig.gunnerLook : 1f;
 
         public void FollowSeat(PlayerSeat seat, float turn, float dt)
         {
@@ -93,7 +102,7 @@ namespace Ilhado
             if (!isSeated || bodyProxy == null) return false;
             bool alive = agent.vitals == null || agent.vitals.isAlive;
             if (bodyProxy.enabled != alive) bodyProxy.enabled = alive;
-            Transform anchor = agent.seat.place.anchor;
+            Transform anchor = agent.seat.posture.anchor;
             Vector3 low = anchor.position + anchor.up * 0.08f;
             Vector3 high = agent.seat.EyePoint();
             Vector3 axis = high - low;

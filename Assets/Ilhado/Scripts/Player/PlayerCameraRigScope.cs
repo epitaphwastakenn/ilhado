@@ -17,7 +17,7 @@ namespace Ilhado
 
         bool ScopeOpen() => agent != null && agent.weapon != null && agent.weapon.scopeView;
 
-        float FirstPersonRoll() => -agent.motor.lean * leanRoll + agent.motor.slideBlend * slideRoll + agent.motor.slideRush * slideRushRoll + agent.motor.limpWave * limpRoll;
+        float FirstPersonRoll() => -agent.motor.lean * leanRoll + agent.motor.slideBlend * slideRoll + agent.motor.slideRush * slideRushRoll + agent.motor.limpWave * limpRoll + glideTilt;
 
         void ApplyHand()
         {

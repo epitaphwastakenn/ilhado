@@ -25,3 +25,4 @@ MonoBehaviour:
   shellWorldHull: {fileID: 7626363421599333382, guid: 172e3ebcc28a8a94b9293e115c76b8f5, type: 3}
   bulletHole: {fileID: 3245463584864304303, guid: 5924c33b10628b840a27c20953875d04, type: 3}
   impactFlash: {fileID: 0}
+  stuckBolt: {fileID: 6240161897000671284, guid: b90535bd747594042b0ba50f23c39b8b, type: 3}
