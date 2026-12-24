@@ -1,3 +1,11 @@
+# 0.7.2
+- Todos precisam estar na 0.7.2 para jogar juntos. Os mundos da 0.7.1 continuam.
+- Mais FPS em todo lugar, principalmente nas Zonas Mortas e perto de bases grandes.
+- Salvar o mundo não trava mais o jogo.
+- Menos engasgos na primeira luta, em explosões e quando muita coisa cai de uma vez.
+- Peças, portas, baús, postes e veículos parados quase não gastam mais processador.
+- Visual, combate e direção continuam iguais.
+
 # 0.7.1
 - Todos precisam estar na 0.7.1 para jogar juntos. O mapa mudou: comecem um mundo novo.
 - Zonas Mortas refeitas: um lugar gigante por mapa para explorar por dentro, com andares e subsolo.
