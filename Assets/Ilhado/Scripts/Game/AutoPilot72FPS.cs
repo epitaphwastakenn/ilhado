@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel;
+using Unity.Profiling.LowLevel.Unsafe;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -153,6 +155,13 @@ namespace Ilhado
             yield return Wait(2f);
             Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
             List<Stop> stops = Stops();
+            if (Has("-marcas"))
+            {
+                yield return Marks(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             foreach (Stop stop in stops)
             {
                 player.motor.Teleport(stop.point, 0f);
@@ -177,6 +186,55 @@ namespace Ilhado
             yield return Sample("noite", town, 3f, 4f);
             Tell("FIM");
             pilot.Leave();
+        }
+
+        static IEnumerator Marks(List<Stop> stops)
+        {
+            var handles = new List<ProfilerRecorderHandle>();
+            string[] wanted = { "campo", "cidade", "zona dentro 1" };
+            foreach (Stop stop in stops.Where(one => wanted.Any(name => one.name.StartsWith(name))))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Sample("base", stop, 4f, 3f);
+                handles.Clear();
+                ProfilerRecorderHandle.GetAvailable(handles);
+                var timed = new List<ProfilerRecorderHandle>();
+                foreach (ProfilerRecorderHandle handle in handles) if (ProfilerRecorderHandle.GetDescription(handle).UnitType == ProfilerMarkerDataUnit.TimeNanoseconds) timed.Add(handle);
+                var found = new List<(string name, double ms, double calls)>();
+                const int batch = 120;
+                const int frames = 40;
+                for (int from = 0; from < timed.Count; from += batch)
+                {
+                    int size = Mathf.Min(batch, timed.Count - from);
+                    var recorders = new ProfilerRecorder[size];
+                    var sums = new double[size];
+                    var calls = new double[size];
+                    ProfilerRecorderOptions options = ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.WrapAroundWhenCapacityReached | ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.CollectOnlyOnCurrentThread;
+                    for (int i = 0; i < size; i++) recorders[i] = new ProfilerRecorder(timed[from + i], 1, options);
+                    yield return null;
+                    yield return null;
+                    for (int frame = 0; frame < frames; frame++)
+                    {
+                        player.motor.Face(from * 3f, 3f);
+                        for (int i = 0; i < size; i++)
+                        {
+                            if (!recorders[i].Valid || recorders[i].Count == 0) continue;
+                            ProfilerRecorderSample sample = recorders[i].GetSample(0);
+                            sums[i] += sample.Value;
+                            calls[i] += sample.Count;
+                        }
+                        yield return null;
+                    }
+                    for (int i = 0; i < size; i++)
+                    {
+                        ProfilerRecorderDescription about = ProfilerRecorderHandle.GetDescription(timed[from + i]);
+                        if (sums[i] > 0d) found.Add((about.Category.Name + "/" + about.Name, sums[i] / frames / 1e6, calls[i] / frames));
+                        recorders[i].Dispose();
+                    }
+                }
+                Tell($"marcas {stop.name}: {timed.Count} possíveis, {found.Count} usadas");
+                foreach ((string name, double ms, double calls) in found.OrderByDescending(one => one.ms).Take(130)) Tell($"MARCA {stop.name} | {ms:0.000} | {calls:0.0} | {name}");
+            }
         }
 
         static IEnumerator Split(List<Stop> stops)
