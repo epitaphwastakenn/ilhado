@@ -36,6 +36,7 @@ namespace Ilhado
             bool alive = enemy.isAlive;
             bool hostile = alive && !enemy.isBystander;
             bool watching = alive && !hostile && enemy.isWatching;
+            if (ready && !hostile && !watching && !wasHostile && !wasWatching && questionSize <= 0f && alarmSize <= 0f) return;
             Camera view = HudProjection.LocalCamera();
             float distance = view != null ? Vector3.Distance(view.transform.position, transform.position) : float.MaxValue;
             if (ready && distance < visibleRange)
