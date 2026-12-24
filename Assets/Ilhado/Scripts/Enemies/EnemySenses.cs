@@ -83,12 +83,12 @@ namespace Ilhado
                     nearestPlayerPosition = playerPosition;
                     nearestPlayer = player;
                 }
+                bool ordered = player == hunted && distance <= huntRange;
+                if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (returning || dismissed || IsSafe(playerPosition) || IsWarded(playerPosition) || OutsideTrial(playerPosition)) continue;
                 if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;
-                bool ordered = player == hunted && distance <= huntRange;
-                if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (!ordered && !provoked && leashRange > 0f && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
                 bool tracked = player == target;
                 PlayerTrace trace = Game.enemies.TraceOf(player);
