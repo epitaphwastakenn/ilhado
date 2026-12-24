@@ -134,6 +134,7 @@ namespace Ilhado
         public IReadOnlyList<ClaimFlag> claimFlags => flags;
         public IReadOnlyList<Bed> allBeds => beds;
         public int count => pieces.Count;
+        public float lastHitTime { get; private set; } = -1000f;
 
         void Awake()
         {
@@ -302,6 +303,8 @@ namespace Ilhado
         public void UnregisterBed(Bed bed) => beds.Remove(bed);
 
         public void MarkPhysicsDirty() => physicsDirty = true;
+
+        public void NoteHit() => lastHitTime = Time.time;
 
         public void QueryNearby(Vector3 position, float radius, List<StructurePiece> results)
         {

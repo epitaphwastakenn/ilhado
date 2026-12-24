@@ -386,6 +386,7 @@ namespace Ilhado
             if (current < previous - 0.01f && current > 0f && !destroyed)
             {
                 lastHitTime = Time.time;
+                if (Game.building != null) Game.building.NoteHit();
                 wobbleStart = Time.time;
                 wobbleAmount = Mathf.Clamp((previous - current) / Mathf.Max(1f, fullHealth) * 6f, 0.25f, 1f);
                 Stir();

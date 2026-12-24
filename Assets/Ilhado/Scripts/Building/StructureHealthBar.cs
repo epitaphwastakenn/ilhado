@@ -58,9 +58,9 @@ namespace Ilhado
                 Show(target);
             }
             alpha = Mathf.MoveTowards(alpha, target != null ? 1f : 0f, Time.unscaledDeltaTime * fadeSpeed);
-            if (!built) return;
-            group.alpha = alpha;
             bool visible = alpha > 0.001f;
+            if (!built || !visible && !canvas.enabled) return;
+            group.alpha = alpha;
             if (canvas.enabled != visible) canvas.enabled = visible;
             if (shownPiece == null || !visible) return;
             displayed = Mathf.MoveTowards(displayed, shownPiece.health01, Time.unscaledDeltaTime * 1.6f);
@@ -76,12 +76,13 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.isAlive || !UiFocus.inGame || UiFocus.gameplayBlocked) return null;
-            StructurePiece hammered = player.buildTool != null ? player.buildTool.hammerPiece : null;
-            if (!StructurePiece.TryGetAimed(player.AimRay(), aimRange, out StructurePiece piece) && hammered == null) return null;
-            if (hammered != null) piece = hammered;
+            BuildTool tool = player.buildTool;
+            StructurePiece piece = tool != null ? tool.hammerPiece : null;
+            bool working = piece != null || tool != null && tool.isActive;
+            if (!working && (Game.building == null || Time.time - Game.building.lastHitTime >= hitMemory)) return null;
+            if (piece == null && !StructurePiece.TryGetAimed(player.AimRay(), aimRange, out piece)) return null;
             if (piece.secondsSinceHit < hitMemory) return piece;
-            bool tool = player.buildTool != null && (player.buildTool.isActive || player.buildTool.hammerPiece == piece);
-            if (!tool) return null;
+            if (!working) return null;
             return Vector3.Distance(player.eyePosition, piece.center) <= toolRange ? piece : null;
         }
 
