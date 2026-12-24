@@ -213,6 +213,13 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-formas"))
+            {
+                yield return Shapes(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-malha"))
             {
                 yield return Mesh(stops);
@@ -535,6 +542,62 @@ namespace Ilhado
                 yield return Wait(0.4f);
             }
             GameInput.simulatedAim = false;
+        }
+
+        static IEnumerator Shapes(List<Stop> stops)
+        {
+            AutoPilot71MASCARA.Calm();
+            Stop field = stops.First(one => one.name == "campo");
+            string[] kinds = { "cacador", "policial", "bandido", "lobo", "mumia", "zumbi" };
+            foreach (float away in new[] { 26f, 57f })
+            {
+                Vector3 stand = field.point + Vector3.up * 40f;
+                GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                shelf.layer = Layers.world;
+                shelf.transform.position = stand + Vector3.forward * 30f;
+                shelf.transform.localScale = new Vector3(40f, 1f, 80f);
+                player.motor.Teleport(stand + Vector3.up * 0.8f, 0f);
+                yield return Wait(0.5f);
+                var made = new List<Enemy>();
+                for (int i = 0; i < kinds.Length; i++)
+                {
+                    Enemy one = Game.enemies.ServerSpawn(kinds[i], stand + new Vector3((i - 2.5f) * 1.8f, 0.7f, away), 1f, true);
+                    if (one != null) made.Add(one);
+                    else Tell("sem " + kinds[i]);
+                }
+                yield return Wait(1.2f);
+                player.motor.Face(0f, 0f);
+                Time.timeScale = 0f;
+                yield return Wait(0.4f);
+                foreach (bool full in new[] { true, false })
+                {
+                    float threshold = QualitySettings.meshLodThreshold;
+                    var kept = new List<(Renderer, short)>();
+                    foreach (Enemy one in made)
+                    {
+                        if (one == null) continue;
+                        foreach (Renderer skin in one.GetComponentsInChildren<Renderer>())
+                        {
+                            kept.Add((skin, skin.forceMeshLod));
+                            if (full) skin.forceMeshLod = 0;
+                        }
+                    }
+                    yield return Wait(0.3f);
+                    using (ProfilerRecorder count = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count"))
+                    {
+                        yield return null;
+                        yield return null;
+                        Tell($"FORMAS a {away} m {(full ? "inteiras" : "leves")}: {count.LastValue} triângulos, níveis {string.Join(" ", kept.Select(one => one.Item2).Distinct())}");
+                    }
+                    pilot.Shot($"formas_{away:0}_{(full ? "antes" : "depois")}");
+                    yield return Wait(0.4f);
+                    foreach ((Renderer skin, short level) in kept) if (skin != null) skin.forceMeshLod = level;
+                }
+                Time.timeScale = 1f;
+                foreach (Enemy one in made) if (one != null) one.NetworkObject.Despawn(true);
+                Object.Destroy(shelf);
+                yield return Wait(0.5f);
+            }
         }
 
         static IEnumerator Mesh(List<Stop> stops)

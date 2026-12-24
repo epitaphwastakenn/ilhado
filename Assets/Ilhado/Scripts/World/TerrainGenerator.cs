@@ -82,6 +82,15 @@ namespace Ilhado
             mapTexture = null;
         }
 
+        readonly System.Collections.Generic.List<string> laps = new System.Collections.Generic.List<string>();
+        readonly System.Diagnostics.Stopwatch lapClock = new System.Diagnostics.Stopwatch();
+
+        void Lap(string name)
+        {
+            laps.Add($"{name} {lapClock.ElapsedMilliseconds} ms");
+            lapClock.Restart();
+        }
+
         public void GenerateWorld(MapDefinition map, int seed, int requestedGeneration = 0)
         {
             if (map == null)
@@ -105,8 +114,11 @@ namespace Ilhado
             terrainShape = new TerrainShape(shapeSettings, worldSeed);
             beachHeight = terrainShape.beachHeight;
             paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
+            laps.Clear();
+            lapClock.Restart();
             ConfigureGrid(map.size);
             BuildHeights(worldSeed);
+            Lap("relevo");
             PoiGenerator pois = ResolvePois();
             if (pois != null)
             {
@@ -120,15 +132,20 @@ namespace Ilhado
                 }
             }
             PlanClearings(worldSeed, pois);
+            Lap("plano");
             ApplyPatches();
             PlanDeadzone(pois);
             GradeRoads(pois);
+            Lap("estradas");
             PlanCaves(worldSeed, pois);
             PlaceGuest(worldSeed, pois);
             PlaceAnnexes(worldSeed, pois);
+            Lap("cavernas plano");
             BuildTerrain(worldSeed);
+            Lap("terreno");
             ResetObstacles();
             BuildCaves();
+            Lap("cavernas");
             try
             {
                 ScatterAround(worldSeed, pois);
@@ -137,6 +154,7 @@ namespace Ilhado
             {
                 Debug.LogException(exception);
             }
+            Lap("espalhar");
             if (pois != null)
             {
                 try
@@ -148,10 +166,13 @@ namespace Ilhado
                     Debug.LogException(exception);
                 }
             }
+            Lap("lugares");
             BuildWater();
             if (Application.isPlaying) Physics.SyncTransforms();
             isGenerated = true;
             if (prewarmMapResolution > 0 && Game.world != null && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) BuildMapTexture(prewarmMapResolution);
+            Lap("fim");
+            Debug.Log("[Mundo] etapas: " + string.Join(", ", laps));
             lastGenerationMilliseconds = watch.ElapsedMilliseconds;
             Debug.Log($"[Mundo] {map.displayName} (semente {seed}) gerado em {lastGenerationMilliseconds} ms: {nodeList.Count} recursos, {obstacleCount} obstáculos, {terrainChunkCount} blocos de terreno, {terrainTriangleCount} triângulos, {caveLayouts.Count} cavernas ({caveTriangleCount} triângulos, {caveNodeCount} minérios, {caveCrateCount} caixas, {caveLightCount} luzes).");
             GameEvents.RaiseWorldReady();
