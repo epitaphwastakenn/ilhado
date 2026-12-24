@@ -211,20 +211,22 @@ namespace Ilhado
 
         bool TryGround(Vector3 position, float radius, int generation, Outbreak outbreak, float now, bool forced)
         {
-            if (outbreak.grounds >= outbreakGrounds || grounds.Count >= maxGrounds || Sheltered(position) || FlamingGrounds(now) >= maxFlamingGrounds) return false;
+            if (outbreak.grounds >= outbreakGrounds || grounds.Count >= maxGrounds || Sheltered(position)) return false;
             TerrainGenerator terrain = Game.terrain;
             FuelKind fuel = terrain.FuelAt(position.x, position.z);
             if (fuel == FuelKind.None) return false;
             if (!forced && fuel != FuelKind.Grass) return false;
-            if (!Exposed(terrain, position)) return false;
+            int flaming = 0;
             for (int i = 0; i < grounds.Count; i++)
             {
                 GroundBurn other = grounds[i];
+                if (other.flaming && now - other.time < BurnTiming.Flames(other.kind)) flaming++;
                 float dx = other.x - position.x;
                 float dz = other.z - position.z;
                 float gap = other.kind == BurnKind.Scorch || other.kind == BurnKind.Melt ? 0.4f : Mathf.Max(radius, other.radius) * 0.72f;
                 if (dx * dx + dz * dz < gap * gap) return false;
             }
+            if (flaming >= maxFlamingGrounds || !Exposed(terrain, position)) return false;
             BurnKind kind = fuel == FuelKind.Grass ? BurnKind.Grass : fuel == FuelKind.Snow ? BurnKind.Snow : BurnKind.Fuel;
             AddGround(position, radius, kind, now, new GroundState { outbreak = outbreak, generation = generation, nextSpread = now + Random.Range(1.5f, 2.8f) });
             outbreak.grounds++;
