@@ -16,11 +16,13 @@ namespace Ilhado
 
         float blend;
         float clock;
+        bool hidden;
 
         public void OnSpawned()
         {
             blend = 0f;
             clock = 0f;
+            hidden = false;
         }
 
         public void OnDespawned()
@@ -36,6 +38,9 @@ namespace Ilhado
             blend = Mathf.MoveTowards(blend, exposed ? 1f : 0f, Time.deltaTime * 6f);
             Vector3 toView = view.transform.position - center;
             float distance = toView.magnitude;
+            bool unseen = distance >= visibleRange;
+            if (unseen && hidden) return;
+            hidden = unseen;
             Vector3 direction = distance > 0.01f ? toView / distance : Vector3.up;
             float pulse = Mathf.Sin(clock * 9f) * 0.5f + 0.5f;
             float size = radius * Mathf.Lerp(0.85f, 1.1f + pulse * 0.14f, blend);
@@ -49,11 +54,10 @@ namespace Ilhado
         void Paint(Color color)
         {
             if (block == null) block = new MaterialPropertyBlock();
+            block.SetColor(baseColorId, color);
             for (int i = 0; i < renderers.Length; i++)
             {
                 if (renderers[i] == null) continue;
-                renderers[i].GetPropertyBlock(block);
-                block.SetColor(baseColorId, color);
                 renderers[i].SetPropertyBlock(block);
             }
         }
