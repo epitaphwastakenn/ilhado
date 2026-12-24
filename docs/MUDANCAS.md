@@ -1,5 +1,15 @@
 # Mudanças por versão
 
+## 0.7.3
+
+Versão só de desempenho. Todos os jogadores precisam usar a 0.7.3, e os mundos da 0.7.2 continuam normalmente.
+
+- **Sem congelar em PC fraco:** o mapa de caminhos dos inimigos é montado em pedaços pequenos, do mais perto ao mais longe, e só onde algo mudou.
+- **Placa de vídeo mais leve:** a sombra de contato é calculada em meia resolução. Criaturas, pessoas e veículos longe usam modelos mais simples, e construções distantes perdem os detalhes que não dá para ver.
+- **Nível Mínimo e resolução do mundo:** duas opções novas em Configurações > Vídeo. Numa instalação nova, o jogo escolhe o nível de acordo com o computador.
+- **Limite de quadros** funciona mesmo com a sincronização vertical. Com o jogo em segundo plano, ele desacelera sozinho.
+- **Carregamento:** as cidades são montadas usando mais de um núcleo.
+
 ## 0.7.2
 
 Versão só de desempenho. Todos os jogadores precisam usar a 0.7.2, e os mundos da 0.7.1 continuam normalmente.
