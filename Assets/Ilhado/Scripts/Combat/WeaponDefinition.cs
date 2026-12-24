@@ -140,6 +140,7 @@ namespace Ilhado
         [NonSerialized] public bool hasLauncher;
         [NonSerialized] public Vector3 launcherPoint;
         [NonSerialized] public bool hasBipod;
+        [NonSerialized] public float bipodStart;
         [NonSerialized] public bool hasLaser;
 
         public WeaponDefinition original => source != null ? source : this;

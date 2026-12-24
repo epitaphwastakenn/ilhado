@@ -204,7 +204,24 @@ namespace Ilhado
                 bool away = player.model.heldRenderer.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                 Expect(away && !hollow, $"terceira pessoa com a parede nas costas, olhar {look}: corpo escondido {away}, bipe solto {hollow}");
             }
+            yield return EquipFitted(player, "fuzil_m4", Parts("fuzil_m4", "lanca_granadas"));
+            yield return new WaitForSeconds(0.6f);
+            Expect(Seen(Gear(player, false)) && !Hollow(player), "lanca-granadas com a parede nas costas some junto");
             Object.Destroy(back);
+            yield return EquipFitted(player, "awp", Parts("awp", "bipe"));
+            wantAim = true;
+            float scoped = Time.time + 1.4f;
+            bool alone = false;
+            while (Time.time < scoped)
+            {
+                alone |= Hollow(player);
+                yield return null;
+            }
+            Picture("terceira_luneta");
+            Expect(player.weapon.isScoped && !alone, "luneta de tela cheia em terceira pessoa: bipe nao sobra");
+            wantAim = false;
+            yield return new WaitForSeconds(0.5f);
+            yield return EquipFitted(player, "fuzil_m4", Parts("fuzil_m4", "bipe"));
             player.cameraRig.SetThirdPerson(false);
             yield return Face(player, player.eyePosition + Vector3.forward * 20f, 0.8f);
             Expect(!player.weapon.isBraced, "em pe sem apoio: solto");

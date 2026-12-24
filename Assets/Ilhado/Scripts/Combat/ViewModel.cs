@@ -34,6 +34,7 @@ namespace Ilhado
         public float supportHeight = -0.036f;
         public float supportSide = -0.017f;
         public Vector2 supportRange = new Vector2(0.12f, 0.38f);
+        const float bipodGap = 0.075f;
         public Vector3 itemPosition = new Vector3(0.19f, -0.18f, 0.4f);
         public Vector3 itemEuler = new Vector3(0f, -10f, 0f);
         public Vector3 itemHandOffset = new Vector3(0f, 0.03f, 0.035f);
@@ -555,6 +556,7 @@ namespace Ilhado
             {
                 case HoldMode.Gun:
                     float reach = held != null ? Mathf.Clamp(held.muzzleLocal.z * 0.5f, supportRange.x, supportRange.y) : 0.3f;
+                    if (held != null && held.hasBipod) reach = Mathf.Min(reach, held.bipodStart - bipodGap);
                     bool placed = held != null && held.supportPoint != Vector3.zero;
                     leftArm.localPosition = placed ? held.supportPoint : new Vector3(supportSide, supportHeight, reach);
                     leftArm.localRotation = placed ? ReloadMotion.ArmTurn(held.hipPosition, Quaternion.identity, held.supportPoint, held.supportUp, -1) : Quaternion.Euler(supportEuler);

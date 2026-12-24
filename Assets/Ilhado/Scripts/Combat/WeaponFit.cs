@@ -163,6 +163,7 @@ namespace Ilhado
                     break;
                 case Attachments.bipod:
                     weapon.hasBipod = true;
+                    weapon.bipodStart = mount.grip.z;
                     weapon.adsTime *= 1.05f;
                     break;
             }
