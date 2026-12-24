@@ -117,6 +117,8 @@ namespace Ilhado
         public int humCount => hums.Count;
         public int voiceCount { get; private set; }
 
+        static readonly string[] blindHalls = { "turbina", "reator", "piscina", "bacia", "bacia_n", "bacia_o" };
+
         const float chamberReach = 58f;
         const float chamberPeek = 24f;
         const float chamberOpen = 120f;
@@ -257,7 +259,7 @@ namespace Ilhado
             if (chambers.Count == 0) return;
             int inside = RoomAt(eye);
             indoors = inside >= 0;
-            enclosed = indoors && chambers[inside].area.open;
+            enclosed = indoors && biome == Biome.Tundra && System.Array.IndexOf(blindHalls, chambers[inside].area.name) >= 0;
             for (int i = 0; i < chambers.Count; i++)
             {
                 Chamber chamber = chambers[i];
