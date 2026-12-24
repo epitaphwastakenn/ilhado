@@ -131,7 +131,7 @@ namespace Ilhado
         [Rpc(SendTo.Server)]
         void OpeningRpc(RpcParams rpcParams = default)
         {
-            if (opens && ServerAccepts(rpcParams, out _)) gathered.Value = !gathered.Value;
+            if (opens && ServerAccepts(rpcParams, out PlayerAgent player) && InteractSight.ServerReaches(player, GetComponent<FurnitureUse>())) gathered.Value = !gathered.Value;
         }
 
         void OnVariantChanged(byte previous, byte next)

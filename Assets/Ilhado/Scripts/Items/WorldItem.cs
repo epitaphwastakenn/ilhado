@@ -119,7 +119,7 @@ namespace Ilhado
             if (player == null || !player.isAlive || player.inventory == null) return;
             float range = pickupRange + 1f;
             if ((player.transform.position - transform.position).sqrMagnitude > range * range) return;
-            if (GroundLoot.BehindGlass(player.eyePosition, transform.position)) return;
+            if (GroundLoot.BehindGlass(player.eyePosition, transform.position) || !InteractSight.ServerReaches(player, this)) return;
             ItemStack value = stack.Value;
             if (value.isEmpty)
             {

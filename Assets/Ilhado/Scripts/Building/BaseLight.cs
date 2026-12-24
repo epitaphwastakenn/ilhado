@@ -90,7 +90,7 @@ namespace Ilhado
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !CanInteract(player) || Time.time < nextRequestTime) return;
-            if (Vector3.Distance(player.eyePosition, piece != null ? piece.center : transform.position) > interactRange + 1.5f) return;
+            if (Vector3.Distance(player.eyePosition, piece != null ? piece.center : transform.position) > interactRange + 1.5f || !InteractSight.ServerReaches(player, this)) return;
             nextRequestTime = Time.time + 0.2f;
             lit.Value = on;
         }

@@ -74,7 +74,7 @@ namespace Ilhado
         void RequestRightRpc(RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || !isTipped || Time.time < nextRight || !InReach(player, boardRange)) return;
+            if (player == null || !player.isAlive || !isTipped || Time.time < nextRight || !ServerInReach(player)) return;
             nextRight = Time.time + 1f;
             RightSelf();
         }

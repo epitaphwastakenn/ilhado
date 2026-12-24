@@ -168,7 +168,7 @@ namespace Ilhado
             if (rpcParams.Receive.SenderClientId != OwnerClientId || isBusy || agent == null || !agent.isAlive) return;
             if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(vehicleId, out NetworkObject found) || found == null) return;
             Vehicle target = found.GetComponent<Vehicle>();
-            if (target == null || !target.canBoard || !target.InReach(agent, Vehicle.boardRange)) return;
+            if (target == null || !target.canBoard || !target.ServerInReach(agent)) return;
             if (!target.IsAllowed(agent))
             {
                 target.TellLocked(agent);

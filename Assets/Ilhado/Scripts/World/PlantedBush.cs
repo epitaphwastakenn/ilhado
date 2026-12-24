@@ -91,7 +91,7 @@ namespace Ilhado
             Vector3 offset = player.transform.position - transform.position;
             offset.y = 0f;
             float reach = interactReach + 1f;
-            if (offset.sqrMagnitude > reach * reach) return;
+            if (offset.sqrMagnitude > reach * reach || !InteractSight.ServerReaches(player, this)) return;
             ResourceSystem.GiveShown(player, berryItemId, berryAmount, transform.position + Vector3.up * 0.8f);
             ripe.Value = false;
             ripeAt = Time.timeAsDouble + regrowTime;

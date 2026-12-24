@@ -82,6 +82,8 @@ namespace Ilhado
 
         public bool InReach(PlayerAgent player, float range) => player != null && (NearestPoint(player.eyePosition) - player.eyePosition).sqrMagnitude <= range * range;
 
+        public bool ServerInReach(PlayerAgent player) => InReach(player, boardRange) && InteractSight.ServerReaches(player, this);
+
         public virtual float roomNeeded => Mathf.Max(shape.extents.x, shape.extents.z);
 
         public virtual bool isTipped => transform.up.y < 0.35f;

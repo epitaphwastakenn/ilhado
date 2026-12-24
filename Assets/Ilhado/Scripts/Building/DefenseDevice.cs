@@ -64,7 +64,8 @@ namespace Ilhado
         {
             player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !player.isAlive || !isUsable || !BuildingSystem.IsAlly(piece, player)) return false;
-            return Vector3.Distance(player.eyePosition, piece.center) < 5.5f;
+            if (Vector3.Distance(player.eyePosition, piece.center) >= 5.5f) return false;
+            return TryGetComponent(out IInteractable use) ? InteractSight.ServerReaches(player, use) : InteractSight.ServerReaches(player, piece.center, 0.5f);
         }
 
         protected static void Tell(PlayerAgent player, string text, Color color)
