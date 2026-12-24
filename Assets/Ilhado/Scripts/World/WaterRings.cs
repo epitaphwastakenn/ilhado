@@ -14,6 +14,7 @@ namespace Ilhado
         static readonly int shapeId = Shader.PropertyToID("_SeaRingShape");
         static readonly Vector4[] rings = new Vector4[capacity];
         static int count;
+        static bool still;
 
         public static int activeCount => count;
 
@@ -21,6 +22,7 @@ namespace Ilhado
         static void ResetStatics()
         {
             count = 0;
+            still = false;
         }
 
         public static void Add(Vector3 position, float strength)
@@ -41,6 +43,8 @@ namespace Ilhado
                 rings[kept++] = ring;
             }
             count = kept;
+            if (count == 0 && still) return;
+            still = count == 0;
             Shader.SetGlobalVectorArray(ringsId, rings);
             Shader.SetGlobalVector(shapeId, new Vector4(count, 0f, 0f, 0f));
         }
