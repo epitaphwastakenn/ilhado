@@ -58,6 +58,8 @@ namespace Ilhado
     {
         const byte saveVersion = 1;
         const int plantedParent = -3;
+        const double renewBudgetSeconds = 0.001;
+        const double viewBudgetSeconds = 0.0015;
 
         public GameObject viewPrefab;
         public int extraSlots = 220;
@@ -89,6 +91,7 @@ namespace Ilhado
         bool populated;
         bool subscribedSave;
         float tickTimer;
+        int sweepIndex = -1;
         float scanTimer;
 
         public static GroundLoot instance { get; private set; }
@@ -117,6 +120,7 @@ namespace Ilhado
             if (subscribedSave && Game.save != null) Game.save.capturing -= OnCapturing;
             subscribedSave = false;
             populated = false;
+            sweepIndex = -1;
             ClearViews();
             if (viewRoot != null) Destroy(viewRoot.gameObject);
             viewRoot = null;
@@ -159,32 +163,46 @@ namespace Ilhado
                 return;
             }
             tickTimer -= Time.deltaTime;
-            if (tickTimer > 0f) return;
-            tickTimer = 1f;
             double now = Time.timeAsDouble;
-            TickMasks(now);
-            for (int i = 0; i < spots.Count; i++)
+            if (sweepIndex < 0)
             {
-                if (dueTimes[i] > now) continue;
-                Vector3 position = entries[i].position;
-                if (PlayerNear(position, quietRadius))
-                {
-                    dueTimes[i] = now + 20.0;
-                    continue;
-                }
-                if (Physics.CheckSphere(position + Vector3.up * 0.3f, 0.5f, Layers.structureMask, QueryTriggerInteraction.Ignore))
-                {
-                    SetStack(i, ItemStack.empty);
-                    dueTimes[i] = now + 120.0;
-                    continue;
-                }
-                if (KeepsMask(i))
-                {
-                    dueTimes[i] = now + 60.0;
-                    continue;
-                }
-                ServerRoll(i, fillChance);
+                if (tickTimer > 0f) return;
+                tickTimer = 1f;
+                TickMasks(now);
+                sweepIndex = 0;
             }
+            double deadline = Time.realtimeSinceStartupAsDouble + renewBudgetSeconds;
+            bool spent = false;
+            for (; sweepIndex < spots.Count; sweepIndex++)
+            {
+                if (dueTimes[sweepIndex] > now) continue;
+                if (spent) return;
+                if (Renew(sweepIndex, now)) spent = Time.realtimeSinceStartupAsDouble >= deadline;
+            }
+            sweepIndex = -1;
+        }
+
+        bool Renew(int index, double now)
+        {
+            Vector3 position = entries[index].position;
+            if (PlayerNear(position, quietRadius))
+            {
+                dueTimes[index] = now + 20.0;
+                return false;
+            }
+            if (Physics.CheckSphere(position + Vector3.up * 0.3f, 0.5f, Layers.structureMask, QueryTriggerInteraction.Ignore))
+            {
+                SetStack(index, ItemStack.empty);
+                dueTimes[index] = now + 120.0;
+                return true;
+            }
+            if (KeepsMask(index))
+            {
+                dueTimes[index] = now + 60.0;
+                return true;
+            }
+            ServerRoll(index, fillChance);
+            return true;
         }
 
         void Populate()
@@ -432,6 +450,7 @@ namespace Ilhado
             }
             for (int i = 0; i < discarded.Count; i++) Release(discarded[i]);
             int budget = Mathf.Max(1, viewsPerScan);
+            double deadline = Time.realtimeSinceStartupAsDouble + viewBudgetSeconds;
             int total = entries.Count;
             for (int i = 0; i < total && budget > 0; i++)
             {
@@ -442,7 +461,7 @@ namespace Ilhado
                 GroundLootView view = Acquire();
                 views.Add(i, view);
                 view.Show(this, i, entry.stack, entry.position, entry.yaw);
-                budget--;
+                budget = Time.realtimeSinceStartupAsDouble < deadline ? budget - 1 : 0;
             }
             if (budget == 0) scanTimer = 0f;
         }
@@ -519,7 +538,7 @@ namespace Ilhado
                 names.Add(definition != null ? definition.id : string.Empty);
             }
             double now = Time.timeAsDouble;
-            using (var stream = new MemoryStream())
+            using (var stream = new MemoryStream(entries.Count * 24 + 1024))
             using (var writer = new BinaryWriter(stream))
             {
                 writer.Write(saveVersion);
@@ -551,7 +570,7 @@ namespace Ilhado
                     writer.Write((short)parents[i]);
                 }
                 writer.Flush();
-                return Convert.ToBase64String(stream.ToArray());
+                return Convert.ToBase64String(stream.GetBuffer(), 0, (int)stream.Length);
             }
         }
 
