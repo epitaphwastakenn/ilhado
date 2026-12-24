@@ -168,10 +168,13 @@ namespace Ilhado
             gear = null;
         }
 
+        bool restsProne => heldWeapon != null && heldWeapon.hasBipod && motor != null && motor.isProne && !motor.isSwimming && (player.seat == null || !player.seat.isSeated);
+
         void UpdateBrace(WeaponDefinition weapon, bool fitted, float dt)
         {
             bool wanted = false;
-            if (fitted && weapon.hasBipod && motor != null)
+            bool lying = fitted && restsProne;
+            if (!lying && fitted && weapon.hasBipod && motor != null)
             {
                 if (Time.time >= nextBraceCheck)
                 {
@@ -181,7 +184,7 @@ namespace Ilhado
                 wanted = braceFound && !isReloading;
             }
             float before = brace;
-            brace = Mathf.MoveTowards(brace, wanted ? 1f : 0f, dt / 0.2f);
+            brace = lying ? 1f : Mathf.MoveTowards(brace, wanted ? 1f : 0f, dt / 0.2f);
             if (!IsOwner || before > 0.5f == brace > 0.5f) return;
             Sfx.Play(brace > 0.5f ? SfxId.AttachOn : SfxId.AttachOff, 0.35f, 1.3f);
         }
@@ -191,7 +194,6 @@ namespace Ilhado
             Vector3 velocity = motor.velocity;
             if (!motor.isGrounded || motor.isSprinting || new Vector2(velocity.x, velocity.z).sqrMagnitude > 0.5f) return false;
             if (player.seat != null && player.seat.isSeated) return false;
-            if (motor.isProne) return true;
             Vector3 eye = player.eyePosition;
             Vector3 forward = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Vector3.forward;
             const int mask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
