@@ -198,7 +198,7 @@ def skin(p, rings, paint, ends=(None, None)):
     p.merge(bm)
 
 
-venom_streaks = ['VenomDark', 'LeafDark', 'Cactus', 'PalmLeaf', 'Cactus', 'JungleGrass', 'LeafDark', 'JungleLeafDark', 'VenomDark', 'VenomDeep', 'VenomDark']
+venom_streaks = ['VenomDark', 'PricklyPear', 'Cactus', 'JungleGrass', 'JungleGrass', 'LeafDark', 'JungleLeafDark', 'VenomDark', 'VenomDeep', 'JungleLeafDark']
 
 
 def between(keys, z):
@@ -208,19 +208,20 @@ def between(keys, z):
 
 
 def venom_blade(p):
-    rows = [(98, 30, 13), (150, 29.6, 13), (210, 27.6, 12.4), (268, 26, 12), (330, 28.2, 12.6), (400, 31, 13), (500, 31, 13), (588, 30, 12), (630, 25.2, 10.6), (668, 20.4, 8.8), (696, 16, 7), (728, 0.7, 0.5)]
-    widths = [(98, (0.42, 0.14, 0.2, 0.02, 0.2, 0.32, 0.12, 0.1, 0.16, 0.24, 0.1)), (210, (0.3, 0.14, 0.22, 0.05, 0.24, 0.32, 0.12, 0.1, 0.18, 0.26, 0.1)), (310, (0.05, 0.1, 0.2, 0.12, 0.28, 0.4, 0.14, 0.12, 0.2, 0.3, 0.11)), (400, (0.04, 0.08, 0.16, 0.17, 0.28, 0.42, 0.14, 0.12, 0.2, 0.31, 0.11)), (588, (0.04, 0.06, 0.16, 0.2, 0.3, 0.38, 0.14, 0.12, 0.2, 0.29, 0.11)), (668, (0.12, 0.16, 0.12, 0.06, 0.2, 0.34, 0.18, 0.16, 0.24, 0.3, 0.12)), (696, (0.3, 0.3, 0.06, 0.01, 0.06, 0.2, 0.24, 0.2, 0.26, 0.28, 0.1))]
+    rows = [(98, 30, 13), (150, 29.6, 13), (210, 27.8, 12.4), (268, 26, 12), (330, 28.4, 12.6), (400, 31.4, 13), (490, 31.6, 13), (590, 30.6, 12.4), (643, 23.4, 10.2), (696, 16, 7.4), (738, 0.6, 0.5)]
+    widths = [(98, (0.44, 0.06, 0.22, 0.28)), (210, (0.32, 0.12, 0.26, 0.3)), (320, (0.02, 0.24, 0.38, 0.36)), (590, (0.02, 0.3, 0.38, 0.3)), (643, (0.08, 0.24, 0.38, 0.3)), (696, (0.36, 0.08, 0.26, 0.3))]
+    shade = (0.14, 0.14, 0.16, 0.22, 0.24, 0.1)
     rings = []
     for z, wide, half in rows:
-        shares = between(widths, z)
-        cuts = [1 - 2 * sum(shares[:i]) / sum(shares) for i in range(len(shares))]
-        rings.append([(side * half * max(0, 1 - abs(t) ** 2.3) ** 0.62, side * t * wide, z) for side in (1, -1) for t in cuts])
-    skin(p, rings, lambda i, k: venom_streaks[k % 11] if i < len(rows) - 2 else ('VenomDark', 'VenomDeep')[k % 11 > 5], ('VenomDark', 'VenomDark'))
+        shares = [*between(widths, z), *shade]
+        cuts = [1 - sum(shares[:i]) for i in range(len(shares))]
+        rings.append([(side * half * max(0, 1 - abs(t)) ** 0.8, side * t * wide, z) for side in (1, -1) for t in cuts])
+    skin(p, rings, lambda i, k: venom_streaks[k % 10] if i < len(rows) - 2 else ('VenomDark', 'VenomDeep')[k % 10 > 3], ('VenomDark', 'VenomDark'))
 
 
 def venom_grip(p, low, high):
     sides, step, lean = 8, 19, 22
-    reach = [21.5, 20, 21.5, 20]
+    reach = [17, 16.2, 17, 16.2]
     rings, kinds = [], []
     for n in range(-2, int((high - low) / step) + 1):
         for shift, sink, kind in ((0, 0, 'strip'), (10, 0, 'wall'), (12, 1.8, 'groove'), (17, 1.8, 'wall')):
@@ -240,7 +241,7 @@ def venom_guard(p, sections, colors):
 
 
 def presa_venenosa():
-    p = Peca('Corpo', smooth=38)
+    p = Peca('Corpo', smooth=30)
     venom_blade(p)
     venom_grip(p, -100, 48)
     hilt = Peca('Guarda', smooth=16)
@@ -250,7 +251,7 @@ def presa_venenosa():
     venom_guard(hilt, left + right, [[mid, lit, shine], [mid, lit, shine], [dark, mid, lit], [dark, mid, lit], [dark, lit, lit], [mid, lit, shine], [mid, lit, shine]])
     ring = lambda z, r, sides, turn=0: [(math.cos(math.tau * (k + turn) / sides) * r, math.sin(math.tau * (k + turn) / sides) * r, z) for k in range(sides)]
     skin(hilt, [ring(33, 21, 8, 0.5), ring(43, 30, 8, 0.5), ring(62, 31, 8, 0.5), ring(80, 20, 8, 0.5)], lambda i, k: dark, (dark, dark))
-    skin(hilt, [ring(-90, 20, 7), ring(-108, 30, 7), ring(-134, 33, 7), ring(-154, 27, 7), ring(-172, 12, 7)], lambda i, k: [shine if k % 3 == 0 else lit, lit if k % 2 else mid, mid if k % 2 else dark, dark][i], (mid, dark))
+    skin(hilt, [ring(-90, 18, 7), ring(-108, 28, 7), ring(-133, 32, 7), ring(-154, 26, 7), ring(-171, 11, 7)], lambda i, k: [shine if k % 3 == 0 else lit, lit if k % 2 else mid, mid if k % 2 else dark, dark][i], (mid, dark))
     close('presa_venenosa', [stand(p), stand(hilt)], 920)
 
 
