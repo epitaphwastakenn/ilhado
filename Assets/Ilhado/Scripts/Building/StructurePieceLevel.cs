@@ -46,6 +46,7 @@ namespace Ilhado
             if (destroyed) return;
             wobbleStart = Time.time;
             wobbleAmount = amount;
+            Stir();
         }
 
         void WatchLevel()
@@ -79,6 +80,7 @@ namespace Ilhado
             if (destroyed) return;
             popStart = Time.time;
             popFrom = upgradePop;
+            Stir();
             GameObject effect = upgradeFxPrefabs.Length > 0 ? upgradeFxPrefabs[Mathf.Clamp(level.Value - 1, 0, upgradeFxPrefabs.Length - 1)] : repairFxPrefab;
             if (effect != null) Vfx.Spawn(effect, transform.position, transform.rotation);
             Sfx.PlayAt(SfxId.UpgradeMetal, center, 1f, 1f - 0.05f * level.Value);

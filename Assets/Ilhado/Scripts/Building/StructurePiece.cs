@@ -168,6 +168,12 @@ namespace Ilhado
             if (!stiltsFitted) TryFitStilts();
             if (popStart >= 0f || wobbleStart >= 0f || crumbleStart >= 0f) AnimateVisual();
             if (destroyed && IsServer && IsSpawned && Time.time >= despawnTime) NetworkObject.Despawn(true);
+            if (stiltsFitted && !destroyed && popStart < 0f && wobbleStart < 0f && crumbleStart < 0f) enabled = false;
+        }
+
+        void Stir()
+        {
+            if (!enabled) enabled = true;
         }
 
         public void ServerSetup(string owner, int group, float startHealth, int startLevel = 0)
@@ -228,6 +234,7 @@ namespace Ilhado
         {
             if (!IsServer || destroyed) return;
             destroyed = true;
+            Stir();
             despawnTime = Time.time + despawnDelay;
             health.Value = 0f;
             SetCollidersEnabled(false);
@@ -320,6 +327,7 @@ namespace Ilhado
             if (destroyed) return;
             popStart = Time.time;
             popFrom = placePop;
+            Stir();
             if (placeFxPrefab != null) Vfx.Spawn(placeFxPrefab, transform.position, transform.rotation);
             Sfx.PlayAt(SfxId.BuildPlace, center, 0.9f, TierPitch());
         }
@@ -330,6 +338,7 @@ namespace Ilhado
             if (destroyed) return;
             wobbleStart = Time.time;
             wobbleAmount = 0.35f;
+            Stir();
             if (repairFxPrefab != null) Vfx.Spawn(repairFxPrefab, center, transform.rotation);
             Sfx.PlayAt(SfxId.HammerHit, center, 0.8f, 1.1f);
         }
@@ -338,6 +347,7 @@ namespace Ilhado
         void DestroyedFxRpc(bool collapse)
         {
             destroyed = true;
+            Stir();
             SetCollidersEnabled(false);
             if (Game.building != null) Game.building.RefreshAround(this);
             popStart = -1f;
@@ -362,6 +372,7 @@ namespace Ilhado
                 lastHitTime = Time.time;
                 wobbleStart = Time.time;
                 wobbleAmount = Mathf.Clamp((previous - current) / Mathf.Max(1f, fullHealth) * 6f, 0.25f, 1f);
+                Stir();
             }
             UpdateShade(false);
         }
