@@ -227,6 +227,44 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-video"))
+            {
+                Stop street = stops.First(one => one.name == "cidade");
+                player.motor.Teleport(street.point, 0f);
+                yield return Wait(2f);
+                GraphicsOptions.sync.Set(1);
+                yield return Sample("sincronizado sem limite", street, 0.8f, 2f);
+                GraphicsOptions.frameLimit.Set(4);
+                yield return Sample("sincronizado limite " + GraphicsOptions.frameLimit.choice, street, 0.8f, 3f);
+                GraphicsOptions.ResetDefaults();
+                GraphicsOptions.sync.Set(0);
+                foreach (int share in new[] { 5, 2, 0 })
+                {
+                    GraphicsOptions.scale.Set(share);
+                    yield return Sample("mundo a " + GraphicsOptions.scale.choice, street, 0.8f, 2f);
+                    player.motor.Face(20f, 2f);
+                    yield return Wait(0.5f);
+                    pilot.Shot("video_escala_" + share);
+                    yield return Wait(0.3f);
+                }
+                GraphicsOptions.scale.Set(5);
+                foreach (GraphicsPreset level in new[] { GraphicsPreset.High, GraphicsPreset.Low, GraphicsPreset.Minimal })
+                {
+                    GraphicsOptions.Select(level);
+                    player.motor.Face(20f, 2f);
+                    yield return Wait(1.5f);
+                    pilot.Shot("video_nivel_" + level);
+                    yield return Wait(0.3f);
+                }
+                Game.ui.OpenSettings();
+                Game.ui.settings.ShowPage(SettingsPage.Video);
+                yield return Wait(1f);
+                pilot.Shot("video_tela");
+                yield return Wait(0.4f);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-contato"))
             {
                 AutoPilot71MASCARA.Calm();
