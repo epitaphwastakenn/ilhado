@@ -15,6 +15,7 @@ namespace Ilhado
             AutoPilot.ShareMode("zona71Rede");
             AutoPilot71ZDESERTO.Register();
             AutoPilot71FINAL.Register();
+            AutoPilot72FPS.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 

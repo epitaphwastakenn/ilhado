@@ -1,0 +1,210 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [NoAutoStaticsCleanup]
+    public static class AutoPilot72FPS
+    {
+        struct Stop
+        {
+            public string name;
+            public Vector3 point;
+            public bool held;
+        }
+
+        static readonly string[] counterNames = { "Draw Calls Count", "SetPass Calls Count", "Triangles Count", "Shadow Casters Count", "CPU Main Thread Frame Time", "CPU Render Thread Frame Time", "GPU Frame Time" };
+        static readonly string[] counterLabels = { "desenhos", "trocas", "tri", "sombras", "principal", "desenho", "placa" };
+        static readonly List<float> times = new List<float>(8192);
+        static AutoPilot pilot;
+        static PlayerAgent player;
+        static bool running;
+
+        internal static void Register()
+        {
+            running = false;
+            AutoPilot.RegisterMode("fps72", (current, agent, t) =>
+            {
+                if (t < 3f || running) return;
+                running = true;
+                pilot = current;
+                player = agent;
+                pilot.Once("timeout");
+                current.StartCoroutine(Run());
+            });
+        }
+
+        static WaitForSecondsRealtime Wait(float seconds) => new WaitForSecondsRealtime(seconds);
+
+        static bool Has(string flag) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), flag) >= 0;
+
+        static void Tell(string text)
+        {
+            pilot.Note(text);
+            File.AppendAllText(Path.Combine(pilot.shotFolder, "fps.txt"), System.DateTime.Now.ToString("HH:mm:ss.fff") + " " + text + "\n");
+        }
+
+        static IEnumerator Sample(string label, Stop stop, float settle, float seconds)
+        {
+            float yaw = 0f;
+            for (float until = Time.realtimeSinceStartup + settle; Time.realtimeSinceStartup < until;)
+            {
+                Turn(stop, ref yaw, 40f);
+                yield return null;
+            }
+            var recorders = new ProfilerRecorder[counterNames.Length];
+            var sums = new double[counterNames.Length];
+            for (int i = 0; i < recorders.Length; i++) recorders[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, counterNames[i]);
+            times.Clear();
+            yaw = 0f;
+            for (float until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;)
+            {
+                Turn(stop, ref yaw, 360f / seconds);
+                yield return null;
+                times.Add(Time.unscaledDeltaTime);
+                for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) sums[i] += recorders[i].LastValue;
+            }
+            int count = times.Count;
+            float total = times.Sum();
+            times.Sort();
+            string line = $"MEDIDA {label} | {stop.name} | foco {(Application.isFocused ? 1 : 0)} | bichos {Object.FindObjectsByType<Enemy>().Length} | prova {Probe():0.00} | fps {count / total:0} | mediana {times[count / 2] * 1000f:0.00} | p95 {times[Mathf.Min(count - 1, count * 95 / 100)] * 1000f:0.00} | p99 {times[Mathf.Min(count - 1, count * 99 / 100)] * 1000f:0.00} | pior {times[count - 1] * 1000f:0.0}";
+            for (int i = 0; i < recorders.Length; i++)
+            {
+                line += $" | {counterLabels[i]} " + (!recorders[i].Valid ? "?" : i < 4 ? (sums[i] / count).ToString("0") : (sums[i] / count / 1e6).ToString("0.00"));
+                recorders[i].Dispose();
+            }
+            Tell(line);
+        }
+
+        static double Probe()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            float sum = 0f;
+            for (int i = 0; i < 400000; i++) sum += Mathf.Sqrt(i + sum);
+            return sum > 0f ? watch.Elapsed.TotalMilliseconds : 0d;
+        }
+
+        static void Turn(Stop stop, ref float yaw, float speed)
+        {
+            yaw += speed * Time.unscaledDeltaTime;
+            if (stop.held && player.transform.position.y < stop.point.y - 3f) player.motor.Teleport(stop.point, yaw);
+            player.motor.Face(yaw, stop.held ? 22f : 3f);
+        }
+
+        static void Place(List<Stop> stops, PoiKind kind, string name)
+        {
+            PoiInfo best = default;
+            foreach (PoiInfo poi in Game.pois.pois) if (poi.kind == kind && poi.radius > best.radius) best = poi;
+            if (best.radius <= 0f) return;
+            stops.Add(new Stop { name = name, point = Dry(best.position, best.radius * 0.35f) });
+        }
+
+        static Vector3 Dry(Vector3 middle, float reach)
+        {
+            for (int k = 0; k < 40; k++)
+            {
+                Vector3 spot = middle + Quaternion.Euler(0f, k * 47f, 0f) * Vector3.forward * (reach * (0.2f + k / 40f));
+                spot.y = Game.terrain.SurfaceHeight(spot.x, spot.z) + 0.2f;
+                if (!Physics.CheckCapsule(spot + Vector3.up * 0.6f, spot + Vector3.up * 1.6f, 0.5f, Layers.worldMask | Layers.defaultMask, QueryTriggerInteraction.Ignore)) return spot;
+            }
+            middle.y = Game.terrain.SurfaceHeight(middle.x, middle.z) + 0.2f;
+            return middle;
+        }
+
+        static Vector3 Cave()
+        {
+            Vector3 middle = Game.terrain.caves[0].chambers[0].center;
+            middle.y = Game.terrain.GetHeight(middle.x, middle.z) + 0.3f;
+            return middle;
+        }
+
+        static List<Stop> Stops()
+        {
+            var stops = new List<Stop>();
+            stops.Add(new Stop { name = "campo", point = Dry(AutoPilot71FOGO.Field(out float _), 2f) });
+            Place(stops, PoiKind.Town, "cidade");
+            Place(stops, PoiKind.Military, "militar");
+            Place(stops, PoiKind.Airfield, "base aérea");
+            DeadzoneSet set = Deadzone.set;
+            if (set != null)
+            {
+                if (set.entries.Length > 0) stops.Add(new Stop { name = "zona portaria", point = Dry(Deadzone.World(set.entries[0].position + Quaternion.Euler(0f, set.entries[0].yaw, 0f) * Vector3.forward * 14f), 2f) });
+                int inside = 0;
+                foreach (DeadzoneSet.Area area in set.areas.OrderByDescending(one => one.size.x * one.size.z).Take(4)) stops.Add(new Stop { name = "zona dentro " + ++inside + " " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
+            }
+            if (Game.terrain.caves.Count > 0) stops.Add(new Stop { name = "caverna", point = Cave() });
+            stops.Add(new Stop { name = "do alto", point = new Vector3(0f, Game.terrain.SurfaceHeight(0f, 0f) + 110f, -Game.terrain.islandRadius * 0.45f), held = true });
+            return stops;
+        }
+
+        static IEnumerator Run()
+        {
+            player.vitals.godMode = true;
+            AutoPilot71FOGO.Adopt(pilot, player);
+            AutoPilot71MASCARA.Clock(false, 0.4f);
+            GraphicsOptions.sync.Set(0);
+            int full = Game.pixels.presetLabels.Length - 1;
+            Game.pixels.SetPreset(Has("-comFiltro") ? 0 : full);
+            yield return Wait(2f);
+            Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
+            List<Stop> stops = Stops();
+            foreach (Stop stop in stops)
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Sample("base", stop, 3f, 4f);
+            }
+            foreach (Stop stop in stops.Take(2))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Sample("volta", stop, 3f, 4f);
+            }
+            AutoPilot71MASCARA.Calm();
+            yield return Wait(1f);
+            foreach (Stop stop in stops.Where(one => one.name == "cidade" || one.name.StartsWith("zona dentro 1")))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Sample("sem bichos", stop, 2f, 4f);
+            }
+            if (Has("-separar")) yield return Split(stops);
+            Stop town = stops.First(one => one.name == "cidade");
+            AutoPilot71MASCARA.Clock(true, 0.4f);
+            player.motor.Teleport(town.point, 0f);
+            yield return Sample("noite", town, 3f, 4f);
+            Tell("FIM");
+            pilot.Leave();
+        }
+
+        static IEnumerator Split(List<Stop> stops)
+        {
+            string[] wanted = { "campo", "cidade", "zona portaria", "zona dentro 1" };
+            foreach (Stop stop in stops.Where(one => wanted.Any(name => one.name.StartsWith(name))))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Wait(2f);
+                foreach (GraphicsPreset preset in new[] { GraphicsPreset.Low, GraphicsPreset.Medium, GraphicsPreset.Ultra, GraphicsPreset.High })
+                {
+                    GraphicsOptions.Select(preset);
+                    yield return Sample("qualidade " + preset, stop, 1.2f, 2f);
+                }
+                foreach (GraphicsOption option in GraphicsOptions.all.Where(one => one.followsPreset))
+                {
+                    if (option.value == option.levels[0]) continue;
+                    option.Set(option.levels[0]);
+                    yield return Sample("sem " + option.key, stop, 0.8f, 2f);
+                    GraphicsOptions.Select(GraphicsPreset.High);
+                }
+                Game.pixels.SetPreset(0);
+                yield return Sample("filtro 540p", stop, 0.8f, 2f);
+                Game.pixels.SetPreset(Game.pixels.presetLabels.Length - 1);
+                Time.timeScale = 0f;
+                yield return Sample("tempo parado", stop, 0.8f, 2f);
+                Time.timeScale = 1f;
+            }
+        }
+    }
+}
