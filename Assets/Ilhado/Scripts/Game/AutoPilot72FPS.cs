@@ -30,6 +30,15 @@ namespace Ilhado
         internal static void Register()
         {
             running = false;
+            AutoPilot.RegisterMode("base72", (current, agent, t) =>
+            {
+                if (t < 3f || running) return;
+                running = true;
+                pilot = current;
+                player = agent;
+                pilot.Once("timeout");
+                current.StartCoroutine(Fortress());
+            });
             AutoPilot.RegisterMode("salva72", (current, agent, t) =>
             {
                 if (t < 3f || running) return;
@@ -268,6 +277,86 @@ namespace Ilhado
             yield return Sample("noite", town, 3f, 4f);
             Tell("FIM");
             pilot.Leave();
+        }
+
+        static BuildPiece PieceOf(PieceKind kind)
+        {
+            foreach (BuildPiece piece in Game.data.buildCatalog.pieces) if (piece != null && piece.kind == kind && piece.mount == MountKind.Floor) return piece;
+            return null;
+        }
+
+        static IEnumerator Fortress()
+        {
+            player.vitals.godMode = true;
+            GraphicsOptions.sync.Set(0);
+            AutoPilot71FOGO.Adopt(pilot, player);
+            Vector3 site = AutoPilot71FOGO.Field(out float _);
+            float top = site.y + 1f;
+            player.motor.Teleport(site + new Vector3(-22f, 3f, -22f), 45f);
+            yield return Wait(2f);
+            var empty = new Stop { name = "sem base", point = site + new Vector3(-22f, 3f, -22f) };
+            yield return Sample("fortaleza", empty, 2f, 4f);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            int asked = 0;
+            for (int x = 0; x < 10; x++)
+            {
+                for (int z = 0; z < 10; z++)
+                {
+                    Vector3 cell = new Vector3(site.x + x * 3f, top, site.z + z * 3f);
+                    for (int floor = 0; floor < 3; floor++)
+                    {
+                        Vector3 level = cell + Vector3.up * (floor * BuildingSystem.storeyHeight);
+                        Place(floor == 0 ? PieceKind.Foundation : PieceKind.Floor, level, 0f, ref asked);
+                        if (x % 2 == 0) Place(z % 5 == 2 ? PieceKind.Doorway : PieceKind.Wall, level + new Vector3(-1.5f, 0f, 0f), 90f, ref asked);
+                    }
+                }
+                yield return null;
+            }
+            double building = watch.Elapsed.TotalMilliseconds;
+            yield return Wait(3f);
+            Tell($"fortaleza: {Game.building.count} peças de {asked}, montar {building:0} ms");
+            var full = new Stop { name = "com base", point = empty.point };
+            yield return Sample("fortaleza", full, 2f, 6f);
+            float worst = 0f;
+            System.GC.Collect();
+            yield return Wait(0.5f);
+            System.Reflection.FieldInfo due = typeof(SaveSystem).GetField("nextAutosave", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var saves = new List<float>();
+            for (int round = 0; round < 6; round++)
+            {
+                due.SetValue(Game.save, 0f);
+                worst = 0f;
+                for (int i = 0; i < 12; i++)
+                {
+                    yield return null;
+                    worst = Mathf.Max(worst, Time.unscaledDeltaTime * 1000f);
+                }
+                saves.Add(worst);
+                yield return Wait(0.6f);
+            }
+            saves.Sort();
+            Tell($"salvar com a base: pior quadro mediano {saves[saves.Count / 2]:0.0} ms, menor {saves[0]:0.0} ms");
+            watch.Restart();
+            Vector3 heart = new Vector3(site.x + 13f, top + 1f, site.z + 13f);
+            DamageSystem.Explode(heart, 8f, 60f, 4000f, new DamageInfo(60f, heart, Vector3.up, DamageSource.Explosion));
+            double blast = watch.Elapsed.TotalMilliseconds;
+            worst = 0f;
+            for (float until = Time.realtimeSinceStartup + 4f; Time.realtimeSinceStartup < until;)
+            {
+                yield return null;
+                worst = Mathf.Max(worst, Time.unscaledDeltaTime * 1000f);
+            }
+            Tell($"explosão na base: {blast:0} ms na hora, pior quadro depois {worst:0} ms, sobraram {Game.building.count} peças");
+            Tell("FIM");
+            pilot.Leave();
+        }
+
+        static void Place(PieceKind kind, Vector3 position, float yaw, ref int asked)
+        {
+            BuildPiece piece = PieceOf(kind);
+            if (piece == null) return;
+            asked++;
+            Game.building.ServerSpawnFor(piece, position, Quaternion.Euler(0f, yaw, 0f), player);
         }
 
         static IEnumerator Saves()
