@@ -63,6 +63,8 @@ namespace Ilhado
         float forestGoal;
         bool pondNear;
         int voiceCursor;
+        float shownCutoff = openCutoff;
+        float shownPan;
 
         public float sea { get; private set; }
         public float forest { get; private set; }
@@ -132,14 +134,23 @@ namespace Ilhado
             float hush = 1f - 0.6f * VultoDirector.Hush(dt);
             float gain = GameSettings.ambienceVolume * hush;
             for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt);
-            if (loops[(int)Layer.Sea] != null) loops[(int)Layer.Sea].panStereo = seaPan * (1f - indoor);
+            float pan = seaPan * (1f - indoor);
+            if (pan != shownPan && loops[(int)Layer.Sea] != null)
+            {
+                shownPan = pan;
+                loops[(int)Layer.Sea].panStereo = pan;
+            }
             float open = 1f - Mathf.Max(indoor, cave);
             float closed = Mathf.Lerp(indoorCutoff, caveCutoff, cave);
             cutoff = closed * Mathf.Pow(openCutoff / closed, open * open);
-            outdoorFilter.cutoffFrequency = cutoff;
-            for (int i = 0; i < voiceCount; i++)
+            if (cutoff != shownCutoff)
             {
-                if (voices[i].isPlaying && voiceFilters[i].enabled) voiceFilters[i].cutoffFrequency = cutoff;
+                shownCutoff = cutoff;
+                outdoorFilter.cutoffFrequency = cutoff;
+                for (int i = 0; i < voiceCount; i++)
+                {
+                    if (voices[i].isPlaying && voiceFilters[i].enabled) voiceFilters[i].cutoffFrequency = cutoff;
+                }
             }
             if (playing) RunCalls(Game.terrain.biome, night, indoor, cave, gain, dt);
             else if (menu)
@@ -301,9 +312,11 @@ namespace Ilhado
         static void Fade(AudioSource loop, float goal, float dt)
         {
             if (loop == null || loop.clip == null) return;
-            float speed = Mathf.Max(0.02f, Mathf.Abs(goal - loop.volume) * 0.9f);
-            loop.volume = Mathf.MoveTowards(loop.volume, goal, dt * speed);
-            if (loop.volume > 0.0005f)
+            float before = loop.volume;
+            float speed = Mathf.Max(0.02f, Mathf.Abs(goal - before) * 0.9f);
+            float volume = Mathf.MoveTowards(before, goal, dt * speed);
+            if (volume != before) loop.volume = volume;
+            if (volume > 0.0005f)
             {
                 if (loop.isPlaying) return;
                 loop.time = Random.Range(0f, loop.clip.length * 0.95f);

@@ -23,6 +23,7 @@ namespace Ilhado
         float maxRadius = 10f;
         float speed = 10f;
         float fade;
+        float shown = float.NaN;
         bool finished;
         bool active;
 
@@ -49,6 +50,7 @@ namespace Ilhado
             color = tint;
             radius = 0.4f;
             fade = 0f;
+            shown = float.NaN;
             finished = false;
             active = true;
             if (dust != null)
@@ -103,14 +105,15 @@ namespace Ilhado
         void Paint(float value)
         {
             if (renderers == null || renderers.Length == 0) return;
+            value = Mathf.Clamp01(value);
+            if (value == shown) return;
+            shown = value;
             if (block == null) block = new MaterialPropertyBlock();
-            var tint = new Color(color.r, color.g, color.b, Mathf.Clamp01(value));
+            block.SetColor(baseColorId, new Color(color.r, color.g, color.b, value));
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer target = renderers[i];
                 if (target == null) continue;
-                target.GetPropertyBlock(block);
-                block.SetColor(baseColorId, tint);
                 target.SetPropertyBlock(block);
             }
         }

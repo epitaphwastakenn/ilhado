@@ -205,6 +205,8 @@ namespace Ilhado
         float lastFlash = -10f;
         bool flashing;
         Material[][] originalMaterials;
+        Material[][] flashSets;
+        readonly List<Material> worn = new List<Material>();
         Vector3 lastPosition;
         Vector3 smoothedVelocity;
         float stateClock;
@@ -1884,15 +1886,29 @@ namespace Ilhado
             Material flash = library != null ? library.flashMaterial : null;
             if (flash == null || !BossFx.canRender) return;
             flashing = true;
-            if (originalMaterials == null || originalMaterials.Length != renderers.Length) originalMaterials = new Material[renderers.Length][];
+            if (originalMaterials == null || originalMaterials.Length != renderers.Length)
+            {
+                originalMaterials = new Material[renderers.Length][];
+                flashSets = new Material[renderers.Length][];
+            }
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer target = renderers[i];
                 if (target == null) continue;
-                Material[] current = target.sharedMaterials;
-                originalMaterials[i] = current;
-                var replaced = new Material[current.Length];
-                for (int k = 0; k < replaced.Length; k++) replaced[k] = flash;
+                target.GetSharedMaterials(worn);
+                Material[] current = originalMaterials[i];
+                if (current == null || current.Length != worn.Count)
+                {
+                    current = new Material[worn.Count];
+                    originalMaterials[i] = current;
+                    flashSets[i] = new Material[worn.Count];
+                }
+                Material[] replaced = flashSets[i];
+                for (int k = 0; k < replaced.Length; k++)
+                {
+                    current[k] = worn[k];
+                    replaced[k] = flash;
+                }
                 target.sharedMaterials = replaced;
             }
         }
@@ -1906,7 +1922,6 @@ namespace Ilhado
                 Renderer target = renderers[i];
                 Material[] saved = originalMaterials[i];
                 if (target != null && saved != null) target.sharedMaterials = saved;
-                originalMaterials[i] = null;
             }
         }
 

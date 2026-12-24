@@ -215,6 +215,7 @@ namespace Ilhado
             {
                 int index = (cursor + n) % count;
                 Voice voice = pool[index];
+                if (free >= 0 && voice.id != id) continue;
                 if (voice.source == null || (!voice.source.isPlaying && !voice.paused))
                 {
                     if (free < 0) free = index;

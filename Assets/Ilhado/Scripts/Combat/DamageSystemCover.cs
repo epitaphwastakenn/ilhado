@@ -12,6 +12,12 @@ namespace Ilhado
             public readonly Dictionary<Component, int> known = new Dictionary<Component, int>();
         }
 
+        struct Cover
+        {
+            public StructurePiece piece;
+            public bool plant;
+        }
+
         struct BlastTarget
         {
             public IDamageable target;
@@ -30,6 +36,9 @@ namespace Ilhado
         public const float leastStructureHit = 0.02f;
 
         static readonly BlastScratch mainScratch = new BlastScratch();
+        static readonly List<BlastScratch> deepScratch = new List<BlastScratch>();
+        static readonly Dictionary<Collider, Cover> covers = new Dictionary<Collider, Cover>(128);
+        static bool collecting;
         static readonly RaycastHit[] coverHits = new RaycastHit[32];
         static readonly Collider[] touching = new Collider[16];
         static readonly List<Vector3> slabVertices = new List<Vector3>();
@@ -64,7 +73,10 @@ namespace Ilhado
                 scratch.buffer = new Collider[count * 2];
                 count = Physics.OverlapSphereNonAlloc(center, radius, scratch.buffer, explosionMask, QueryTriggerInteraction.Ignore);
             }
+            covers.Clear();
+            collecting = true;
             Collect(blast, scratch, count);
+            collecting = false;
             for (int i = 0; i < scratch.targets.Count; i++)
             {
                 BlastTarget entry = scratch.targets[i];
@@ -79,6 +91,13 @@ namespace Ilhado
                 Apply(entry.target, info);
             }
             if (WorldDoors.instance != null) WorldDoors.instance.ServerBlast(center, radius, blast.structureDamage, blast.template);
+        }
+
+        static BlastScratch ScratchAt(int depth)
+        {
+            if (depth <= 0) return mainScratch;
+            while (deepScratch.Count < depth) deepScratch.Add(new BlastScratch());
+            return deepScratch[depth - 1];
         }
 
         static void Collect(Blast blast, BlastScratch scratch, int count)
@@ -96,10 +115,10 @@ namespace Ilhado
                 IDamageable target = collider.GetComponentInParent<IDamageable>();
                 var component = target as Component;
                 if (component == null || !target.isAlive) continue;
-                bool structure = IsStructure(component);
-                if (structure && blast.sparePieces) continue;
                 if (!scratch.known.TryGetValue(component, out int index))
                 {
+                    bool structure = IsStructure(component);
+                    if (structure ? blast.sparePieces || blast.structureDamage <= 0f : blast.damage <= 0f) continue;
                     index = targets.Count;
                     scratch.known[component] = index;
                     targets.Add(new BlastTarget { target = target, component = component, piece = component as StructurePiece, structure = structure });
@@ -177,9 +196,15 @@ namespace Ilhado
         static bool Shields(Collider collider, StructurePiece target, StructurePiece source)
         {
             if (collider == null) return false;
-            StructurePiece piece = collider.GetComponentInParent<StructurePiece>();
+            if (!collecting || !covers.TryGetValue(collider, out Cover cover))
+            {
+                cover = new Cover { piece = collider.GetComponentInParent<StructurePiece>() };
+                cover.plant = cover.piece == null && collider.GetComponentInParent<ResourceNode>() != null;
+                if (collecting) covers[collider] = cover;
+            }
+            StructurePiece piece = cover.piece;
             if (piece != null) return piece != target && piece != source && piece.isAlive && piece.kind != PieceKind.Placeable;
-            return collider.GetComponentInParent<ResourceNode>() == null;
+            return !cover.plant;
         }
 
         static bool ClearOfSlab(MeshCollider slab, ref Vector3 center)

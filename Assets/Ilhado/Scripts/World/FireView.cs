@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -49,6 +50,8 @@ namespace Ilhado
         public float leanest = 0.45f;
         public Color lightColor = new Color(1f, 0.56f, 0.22f, 1f);
 
+        const double stockBudget = 0.001;
+
         static readonly Color airborne = new Color(1f, 1f, 0f, 1f);
 
         readonly List<Glow> glows = new List<Glow>(64);
@@ -62,6 +65,7 @@ namespace Ilhado
         Vector3 wind;
         float lampTimer;
         float ease = 1f;
+        bool stocked;
 
         public int flameCount => tall != null && wide != null ? tall.particleCount + wide.particleCount : 0;
         public int smokeCount => smoke != null ? smoke.particleCount : 0;
@@ -101,6 +105,92 @@ namespace Ilhado
             system.grounds.OnListChanged += OnGrounds;
             groundsDirty = true;
             StartCoroutine(Warm());
+            StartCoroutine(Stock());
+        }
+
+        IEnumerator Stock()
+        {
+            if (stocked) yield break;
+            stocked = true;
+            while (!Game.worldReady || Game.localPlayer == null) yield return null;
+            yield return null;
+            var shelf = new List<GameObject>(200);
+            ListStock(shelf);
+            var held = new List<GameObject>(24);
+            double begun = Time.realtimeSinceStartupAsDouble;
+            for (int i = 0; i < shelf.Count; i++)
+            {
+                if (i > 0 && shelf[i] != shelf[i - 1]) Shelve(held);
+                GameObject spare = Pools.Spawn(shelf[i], transform.position, Quaternion.identity);
+                spare.SetActive(false);
+                spare.GetComponent<PoolMember>().generation++;
+                held.Add(spare);
+                if (Time.realtimeSinceStartupAsDouble - begun < stockBudget) continue;
+                yield return null;
+                begun = Time.realtimeSinceStartupAsDouble;
+            }
+            Shelve(held);
+        }
+
+        static void Shelve(List<GameObject> held)
+        {
+            for (int i = 0; i < held.Count; i++) Pools.Despawn(held[i]);
+            held.Clear();
+        }
+
+        static void Want(List<GameObject> shelf, GameObject prefab, int amount)
+        {
+            if (prefab == null) return;
+            for (int i = 0; i < amount; i++) shelf.Add(prefab);
+        }
+
+        static void ListStock(List<GameObject> shelf)
+        {
+            CombatLibrary shots = CombatLibrary.instance;
+            if (shots != null)
+            {
+                Want(shelf, shots.tracer != null ? shots.tracer.gameObject : null, 24);
+                Want(shelf, shots.muzzleFlashView, 2);
+                Want(shelf, shots.muzzleFlashWorld, 6);
+                Want(shelf, shots.shellEject, 4);
+                Want(shelf, shots.impactDirt, 5);
+                Want(shelf, shots.impactWood, 3);
+                Want(shelf, shots.impactMetal, 3);
+                Want(shelf, shots.impactFlesh, 4);
+                Want(shelf, shots.sparks, 4);
+                Want(shelf, shots.splash, 2);
+            }
+            ShotFxLibrary marks = ShotFxLibrary.instance;
+            if (marks != null)
+            {
+                Want(shelf, marks.impactStone, 4);
+                Want(shelf, marks.impactSand, 3);
+                Want(shelf, marks.impactSnow, 3);
+                Want(shelf, marks.impactCreature, 6);
+                Want(shelf, marks.flashWorldShotgun, 3);
+                Want(shelf, marks.flashWorldBrake, 3);
+                Want(shelf, marks.shellWorld, 8);
+                Want(shelf, marks.shellWorldHull, 3);
+                Want(shelf, marks.bulletHole, 16);
+            }
+            FireLibrary blasts = FireLibrary.instance;
+            if (blasts != null)
+            {
+                Want(shelf, blasts.blastSmall, 2);
+                Want(shelf, blasts.blastLarge, 2);
+                Want(shelf, blasts.scorch, 4);
+            }
+            BossFx boss = BossFx.instance;
+            if (boss == null) return;
+            Want(shelf, boss.telegraphCircle, 8);
+            Want(shelf, boss.telegraphLine, 4);
+            Want(shelf, boss.telegraphCone, 2);
+            Want(shelf, boss.hazard, 4);
+            Want(shelf, boss.shockwave, 3);
+            Want(shelf, boss.orb, 8);
+            Want(shelf, boss.orbPop, 4);
+            Want(shelf, boss.hit, 4);
+            Want(shelf, boss.dust, 4);
         }
 
         void Unbind()

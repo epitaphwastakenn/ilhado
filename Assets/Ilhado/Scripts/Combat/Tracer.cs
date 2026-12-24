@@ -52,6 +52,13 @@ namespace Ilhado
         Vector3 staticFrom;
         Vector3 staticTo;
         Vector3 travel = Vector3.forward;
+        bool painted;
+        Color paintedTint;
+        float paintedBrightness;
+        bool viewing;
+        Vector3 eye;
+        float slope;
+        int screenHeight = 1;
 
         void Awake()
         {
@@ -67,9 +74,9 @@ namespace Ilhado
         static void Prepare(LineRenderer renderer)
         {
             if (renderer == null) return;
-            renderer.useWorldSpace = true;
-            renderer.positionCount = 0;
-            renderer.enabled = false;
+            if (!renderer.useWorldSpace) renderer.useWorldSpace = true;
+            if (renderer.positionCount != 0) renderer.positionCount = 0;
+            if (renderer.enabled) renderer.enabled = false;
         }
 
         public void OnSpawned()
@@ -211,6 +218,10 @@ namespace Ilhado
 
         void ApplyColor()
         {
+            if (painted && paintedTint.Equals(tint) && paintedBrightness == brightness) return;
+            painted = true;
+            paintedTint = tint;
+            paintedBrightness = brightness;
             Color glow = Vivid(tint);
             Color deep = new Color(glow.r, glow.g * 0.55f, glow.b * 0.4f, 1f);
             Color hot = Color.Lerp(glow, Color.white, 0.35f);
@@ -312,14 +323,15 @@ namespace Ilhado
             float tail = t * tailTravel;
             float shrink = 1f - t;
             Vector3 from = Vector3.Lerp(staticFrom, staticTo, tail);
-            line.positionCount = 2;
+            Look();
+            if (line.positionCount != 2) line.positionCount = 2;
             line.SetPosition(0, from);
             line.SetPosition(1, staticTo);
             Widths(from, staticTo, width * thickness, minPixelWidth, out float startWidth, out float endWidth);
             line.startWidth = startWidth * shrink;
             line.endWidth = endWidth * shrink;
             if (core == null) return;
-            core.positionCount = 2;
+            if (core.positionCount != 2) core.positionCount = 2;
             core.SetPosition(0, from);
             core.SetPosition(1, staticTo);
             Widths(from, staticTo, coreWidth * thickness, coreMinPixel, out startWidth, out endWidth);
@@ -358,20 +370,23 @@ namespace Ilhado
             }
             Vector3 front = drawn[0];
             Vector3 back = drawn[1];
+            Vector3 tail = drawn[n - 1];
             Vector3 direction = front - back;
             if (direction.sqrMagnitude > 0.000001f) travel = direction.normalized;
-            line.positionCount = n;
-            for (int i = 0; i < n; i++) line.SetPosition(i, drawn[n - 1 - i]);
+            System.Array.Reverse(drawn, 0, n);
+            Look();
+            if (line.positionCount != n) line.positionCount = n;
+            line.SetPositions(drawn);
             float pixels = Mathf.Lerp(0.85f, 1.25f, Mathf.InverseLerp(0.9f, 1.9f, thickness)) * emphasis;
-            Widths(drawn[n - 1], front, width * thickness, minPixelWidth * pixels * Mathf.Lerp(0.7f, 1f, brightness), out float startWidth, out float endWidth);
+            Widths(tail, front, width * thickness, minPixelWidth * pixels * Mathf.Lerp(0.7f, 1f, brightness), out float startWidth, out float endWidth);
             line.startWidth = startWidth * 0.45f * fade;
             line.endWidth = endWidth * fade;
             if (!line.enabled) line.enabled = true;
             if (core != null)
             {
-                core.positionCount = n;
-                for (int i = 0; i < n; i++) core.SetPosition(i, drawn[n - 1 - i]);
-                Widths(drawn[n - 1], front, coreWidth * thickness, coreMinPixel * pixels, out startWidth, out endWidth);
+                if (core.positionCount != n) core.positionCount = n;
+                core.SetPositions(drawn);
+                Widths(tail, front, coreWidth * thickness, coreMinPixel * pixels, out startWidth, out endWidth);
                 core.startWidth = startWidth * 0.55f * fade;
                 core.endWidth = endWidth * fade;
                 if (!core.enabled) core.enabled = true;
@@ -387,18 +402,17 @@ namespace Ilhado
                 if (spark.enabled) spark.enabled = false;
                 return;
             }
-            Camera view = View();
-            float distance = view != null ? Vector3.Distance(view.transform.position, front) : 10f;
+            float distance = viewing ? Vector3.Distance(eye, front) : 10f;
             float near = Mathf.Clamp01((distance - 0.8f) / Mathf.Max(0.1f, headFadeDistance));
             if (near <= 0.01f)
             {
                 if (spark.enabled) spark.enabled = false;
                 return;
             }
-            float pixel = PixelSize(view, distance);
+            float pixel = PixelSize(distance);
             float size = Mathf.Clamp(headWidth * thickness, pixel * headMinPixel, pixel * headMaxPixel) * near * Mathf.Lerp(1f, 1.5f, 1f - fade);
             float stretch = Mathf.Max(size * 1.2f, headLength * Mathf.Lerp(0.6f, 1f, thickness * 0.5f));
-            spark.positionCount = 2;
+            if (spark.positionCount != 2) spark.positionCount = 2;
             spark.SetPosition(0, front - travel * stretch);
             spark.SetPosition(1, front + travel * size * 0.35f);
             spark.startWidth = size * 0.55f;
@@ -413,28 +427,26 @@ namespace Ilhado
             if (spark != null && spark.enabled) spark.enabled = false;
         }
 
-        Camera View()
+        void Look()
         {
             PlayerAgent player = Game.localPlayer;
-            return player != null && player.cameraRig != null ? player.cameraRig.worldCamera : null;
+            Camera view = player != null && player.cameraRig != null ? player.cameraRig.worldCamera : null;
+            viewing = view != null;
+            if (!viewing) return;
+            eye = view.transform.position;
+            slope = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            screenHeight = Mathf.Max(1, Game.pixels != null && Game.pixels.renderHeight > 1 ? Game.pixels.renderHeight : fallbackRenderHeight);
         }
 
-        float PixelSize(Camera view, float distance)
-        {
-            if (view == null) return 0.002f * distance;
-            int height = Game.pixels != null && Game.pixels.renderHeight > 1 ? Game.pixels.renderHeight : fallbackRenderHeight;
-            return distance * 2f * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(1, height);
-        }
+        float PixelSize(float distance) => viewing ? distance * 2f * slope / screenHeight : 0.002f * distance;
 
         void Widths(Vector3 tail, Vector3 front, float baseWidth, float minPixels, out float startWidth, out float endWidth)
         {
             startWidth = baseWidth * 0.5f;
             endWidth = baseWidth;
-            Camera view = View();
-            if (view == null) return;
-            Vector3 eye = view.transform.position;
-            startWidth = Mathf.Max(startWidth, PixelSize(view, Vector3.Distance(eye, tail)) * minPixels * 0.75f);
-            endWidth = Mathf.Max(endWidth, PixelSize(view, Vector3.Distance(eye, front)) * minPixels);
+            if (!viewing) return;
+            startWidth = Mathf.Max(startWidth, PixelSize(Vector3.Distance(eye, tail)) * minPixels * 0.75f);
+            endWidth = Mathf.Max(endWidth, PixelSize(Vector3.Distance(eye, front)) * minPixels);
         }
     }
 }
