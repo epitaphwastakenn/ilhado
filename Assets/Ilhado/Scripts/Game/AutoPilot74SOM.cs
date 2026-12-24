@@ -19,6 +19,8 @@ namespace Ilhado
         public static void Register()
         {
             AutoPilot.RegisterMode("salaAbafada", (pilot, player, t) => { if (t > 1f && pilot.Once("salaAbafada")) pilot.StartCoroutine(Run(pilot, player)); });
+            AutoPilot.RegisterMode("salaDupla", (pilot, player, t) => { if (t > 1f && pilot.Once("salaDupla")) pilot.StartCoroutine(Pair(pilot, player)); });
+            AutoPilot.ShareMode("salaDupla");
         }
 
         static void Check(AutoPilot pilot, bool ok, string text) => pilot.Note((ok ? "OK    " : "FALHA ") + text);
@@ -193,6 +195,81 @@ namespace Ilhado
             Object.Destroy(ear);
             SfxPlayer.instance.played -= Catch;
             pilot.Note("resultado salaAbafada terminado");
+            pilot.Leave();
+        }
+
+        static AudioSource Loudest()
+        {
+            AudioSource best = null;
+            foreach (AudioSource source in GunAudio.instance.GetComponentsInChildren<AudioSource>()) if (source.name.StartsWith("Gun_") && source.isPlaying && (best == null || source.volume > best.volume)) best = source;
+            return best;
+        }
+
+        static IEnumerator Listen(AutoPilot pilot, Ear ear, SecretRoomTone tone, string name, float peak, bool sheltering)
+        {
+            SoundSpace.sheltering = sheltering;
+            tone.peak = Mathf.Max(peak, 0.001f);
+            tone.output.time = 30f;
+            yield return new WaitForSeconds(2f);
+            ear.Begin();
+            yield return new WaitForSeconds(9f);
+            Sample sample = ear.End();
+            pilot.Note($"      {name}: {sample.blocks} blocos, meio {Decibels(sample.whole):0.0} dB, notas {Decibels(sample.loud):0.0} dB, acima de 1 kHz {Decibels(sample.high):0.0} dB");
+        }
+
+        static IEnumerator Pair(AutoPilot pilot, PlayerAgent player)
+        {
+            GameSettings.sessionAmbience = 1f;
+            while (SecretVault.instance == null || SecretVault.instance.doorList.Count == 0) yield return null;
+            bool host = player.IsServer;
+            if (host) player.vitals.godMode = true;
+            SecretDoor door = null;
+            foreach (SecretDoor candidate in SecretVault.instance.doorList) if (SecretVault.instance.VoiceOf(candidate) != null && (door == null || SecretVault.VoiceId(candidate.place.tone).EndsWith("Blue"))) door = candidate;
+            string id = SecretVault.VoiceId(door.place.tone);
+            SecretRoomTone tone = SecretVault.instance.VoiceOf(door);
+            Vector3 forward = door.transform.forward;
+            Vector3 middle = door.place.hasRoom ? door.place.roomCenter : door.transform.position - forward * 4.5f;
+            middle.y = door.transform.position.y;
+            Vector3 blast = door.transform.position + forward * 25f + Vector3.up;
+            door.SetOpen(false, true);
+            yield return Stand(player, middle, 3f);
+            Check(pilot, SoundSpace.shelter >= 0.999f, $"{(host ? "anfitrião" : "convidado")} em {id}: isolamento {SoundSpace.shelter:0.00}, teto {SoundSpace.shelterCeiling:0} Hz, dentro {door.IsInside(SoundSpace.ear)}");
+            GunAudio.Blast(blast, 5f, true);
+            yield return new WaitForSeconds(0.25f);
+            AudioSource boom = Loudest();
+            float inside = boom != null ? boom.volume : 0f;
+            float insideCut = boom != null ? CutoffOf(boom) : 0f;
+            door.SetOpen(true, true);
+            yield return Stand(player, door.transform.position + forward * 2.5f, 1.2f);
+            bool same = boom != null && boom.isPlaying;
+            Check(pilot, same && boom.volume > inside * 1.5f && SoundSpace.shelter <= 0f, $"explosão começou dentro com {inside:0.000} ({insideCut:0} Hz) e ao sair ficou {(same ? boom.volume : 0f):0.000} ({(same ? CutoffOf(boom) : 0f):0} Hz), isolamento {SoundSpace.shelter:0.00}");
+            GameInput.SimulatePress(GameButton.Perspective);
+            yield return Stand(player, door.transform.position - forward * 3f, 2f);
+            Check(pilot, !door.IsInside(SoundSpace.ear) || SoundSpace.shelter > 0.2f, $"terceira pessoa {player.cameraRig.isThirdPerson}: ouvido dentro {door.IsInside(SoundSpace.ear)}, isolamento {SoundSpace.shelter:0.00}, próprio corpo {SoundSpace.Veil(player.transform.position):0.00}");
+            GameInput.SimulatePress(GameButton.Perspective);
+            door.SetOpen(false, true);
+            yield return Stand(player, middle, 12f);
+            if (host)
+            {
+                Ear ear = Object.FindAnyObjectByType<AudioListener>().gameObject.AddComponent<Ear>();
+                yield return null;
+                pilot.muted = false;
+                AudioListener.volume = 1f;
+                float peak = tone.peak;
+                yield return Listen(pilot, ear, tone, "antes, com música", id.EndsWith("TundraBlue") ? 0.2f : peak / 1.15f, false);
+                yield return Listen(pilot, ear, tone, "antes, sem música", 0f, false);
+                yield return Listen(pilot, ear, tone, "agora, com música", peak, true);
+                yield return Listen(pilot, ear, tone, "agora, sem música", 0f, true);
+                tone.peak = peak;
+                pilot.muted = true;
+                AudioListener.volume = 0f;
+                yield return new WaitForSeconds(0.3f);
+                Object.Destroy(ear);
+            }
+            float before = SoundSpace.shelter;
+            Game.session.Leave();
+            yield return new WaitForSeconds(4f);
+            Check(pilot, before > 0.99f && Game.localPlayer == null && SoundSpace.shelter <= 0f && SoundSpace.shelterCeiling > 21000f, $"sair do mundo de dentro da sala: isolamento {before:0.00} para {SoundSpace.shelter:0.00}, teto {SoundSpace.shelterCeiling:0} Hz, estado {Game.session.state}");
             pilot.Leave();
         }
 
