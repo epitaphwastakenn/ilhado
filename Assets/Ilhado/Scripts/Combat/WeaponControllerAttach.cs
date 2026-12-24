@@ -64,20 +64,35 @@ namespace Ilhado
             bool shownView = first && viewModel.weaponRenderer != null && viewModel.weaponRenderer.enabled;
             Renderer held = player.model != null ? player.model.heldRenderer : null;
             bool shownWorld = !first && held != null && held.enabled;
-            Drive(viewSight, shownView, dt);
-            Drive(viewUnder, shownView, dt);
-            Drive(viewSide, shownView, dt);
-            Drive(worldUnder, shownWorld, dt);
+            bool open = isBraced && !isReloading;
+            Drive(viewSight, open, dt);
+            Drive(viewUnder, open, dt);
+            Drive(viewSide, open, dt);
+            Drive(worldUnder, open, dt);
+            Drive(worldSide, open, dt);
+            Reveal(worldUnder, shownWorld);
+            Reveal(worldSide, shownWorld);
             if (shownWorld && worldUnder != null) worldUnder.Plant(dt);
-            Drive(worldSide, shownWorld, dt);
             UpdateLaser(weapon, first, shownView, shownWorld);
         }
 
-        void Drive(AttachmentGear gear, bool shown, float dt)
+        public void ShowViewGear(bool shown)
+        {
+            shown &= ownFirstPerson;
+            Reveal(viewSight, shown);
+            Reveal(viewUnder, shown);
+            Reveal(viewSide, shown);
+        }
+
+        static void Reveal(AttachmentGear gear, bool shown)
+        {
+            if (gear != null) gear.Show(shown);
+        }
+
+        void Drive(AttachmentGear gear, bool open, float dt)
         {
             if (gear == null) return;
-            gear.Show(shown);
-            gear.Unfold(isBraced, dt);
+            gear.Unfold(open, dt);
             gear.Cycle(LauncherSlide());
         }
 
@@ -124,6 +139,7 @@ namespace Ilhado
             gear.transform.localScale = place.lossyScale;
             if (parent.gameObject.layer == Layers.player) Layers.Spread(gear.transform, Layers.player);
             gear.Show(false);
+            if (parent.TryGetComponent(out Renderer held)) gear.Shade(held.shadowCastingMode);
             return gear;
         }
 

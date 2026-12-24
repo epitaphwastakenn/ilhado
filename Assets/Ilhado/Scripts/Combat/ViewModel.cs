@@ -593,6 +593,7 @@ namespace Ilhado
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
             SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
             ShowParts(hide);
+            weapon.ShowViewGear(weaponRenderer != null && weaponRenderer.enabled);
             SetVisible(rightArmRenderer, right && armsReady);
             SetVisible(leftArmRenderer, left && armsReady);
         }
