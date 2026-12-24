@@ -106,10 +106,10 @@ TnPoint TnLook(float3 q, float pixel)
         float share = cloud / max(cloud + o.density, 0.0001);
         o.open = lerp(o.open, saturate(ragged * 0.75 + tuft.w * 0.45 - 0.12), share);
         o.slope = lerp(o.slope, (tuft.xy - 0.5) * 1.2, share);
-        o.deck = max(share, smoothstep(0.6, 0.78, k));
+        o.deck = max(share, smoothstep(TN_CLOUD, 0.75, k) * 0.94);
         o.density += cloud * (1.0 - smoothstep(0.93, 1.0, k));
         o.reach = min(o.reach, 5.0);
-        o.pace = clamp(o.pace, 2.8, 7.0);
+        o.pace = clamp(o.pace, 2.4, 6.0);
     }
 
     float bowl = _TnDirt.w * _TnBase.w * _TnBase.w;
@@ -128,11 +128,11 @@ TnPoint TnLook(float3 q, float pixel)
         float heap = puff.z * 0.68 + bit.z * 0.32;
         float girth = (0.42 + 0.95 * gust.r) * sqrt(bowl);
         float dust = saturate((girth * (0.5 + 0.9 * heap) - ring) / 0.34);
-        dust = dust * dust * (3.0 - 2.0 * dust) * (0.25 + 0.75 * heap) * 0.42 * (1.0 - smoothstep(30.0, 62.0, span) * 0.7);
+        dust = dust * dust * (3.0 - 2.0 * dust) * (0.12 + 1.05 * heap * heap) * 0.5 * (1.0 - smoothstep(30.0, 62.0, span) * 0.7);
         float sheet = saturate(1.0 - h / (3.0 + 7.0 * gust.r)) * (1.0 - smoothstep(30.0, 90.0, span + (0.5 - puff.z) * 40.0)) * 0.05 * bowl;
         dust = max(dust, sheet) * smoothstep(-TN_SINK, 1.0, h) * smoothstep(3.0, 13.0, span);
         float share = dust / max(dust + o.density, 0.0001);
-        o.open = lerp(o.open, saturate(0.5 + (puff.w - 0.5) * 0.85 + (bit.w - 0.5) * 0.5), share);
+        o.open = lerp(o.open, saturate(0.5 + (puff.w - 0.5) * 1.05 + (bit.w - 0.5) * 0.6), share);
         o.slope = lerp(o.slope, float2(puff.x * 3.0 - puff.y - 1.0, puff.x * 1.1 + puff.y * 2.1 - 1.6) * 0.42 + (bit.xy - 0.5) * 0.6, share);
         o.dirt = max(o.dirt, share);
         o.rim = lerp(o.rim, max(o.rim, 1.0), share);
@@ -140,7 +140,7 @@ TnPoint TnLook(float3 q, float pixel)
         o.ground = share;
         o.bulge = float2(aside, max(tall, 0.0)) / max(ring, 0.05);
         o.density += dust;
-        o.pace = lerp(o.pace, clamp(0.07 * span, 1.2, 4.5), share);
+        o.pace = lerp(o.pace, clamp(0.052 * span, 1.0, 3.0), share);
         float lid = 11.0 + 23.0 * step(span, 62.0);
         o.reach = min(o.reach, max(r - 108.0 * _TnShape.y, h - 5.0 > lid ? 5.0 : 0.0));
     }
@@ -165,10 +165,10 @@ float3 TnShade(TnPoint o, float3 q, float3 ray, float3 sunWay, float3 sun, float
     float3 mound = float3(away.x * rolled.x, rolled.y, away.y * rolled.x);
     float3 normal = normalize(lerp(wall, mound, o.ground) + across);
     float lit = exp(-1.35 * max(through, 0.0)) * (0.35 + 0.95 * saturate(dot(normal, sunWay) * 0.6 + 0.4));
-    float crease = lerp(0.26, 1.16, smoothstep(0.18, 0.85, o.open));
+    float crease = lerp(0.3, 1.2, smoothstep(0.18, 0.85, o.open));
     float deep = lerp(0.5, 1.0, smoothstep(0.35, 0.95, o.rim));
     float3 tint = lerp(_TnBody.rgb, _TnDirt.rgb, o.dirt);
-    float3 light = sky * (0.62 + 0.34 * normal.y) * lerp(1.0, 0.72, smoothstep(0.2, 0.6, k)) + sun * lit * 1.25;
+    float3 light = sky * (0.74 + 0.1 * o.ground + 0.36 * normal.y) * lerp(1.0, 0.72, smoothstep(0.2, 0.6, k)) + sun * lit * 1.25;
     float facing = saturate(dot(ray, sunWay));
     light += sun * (facing * facing * facing * facing * 0.55 * o.veil * o.veil);
     float3 shaded = tint * light * crease * deep;
