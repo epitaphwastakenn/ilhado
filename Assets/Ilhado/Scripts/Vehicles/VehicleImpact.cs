@@ -9,6 +9,7 @@ namespace Ilhado
         const float runSpeed = 4f;
         const float tossFrom = 6f;
         const float strikeGap = 0.6f;
+        const float leaverSpare = 2f;
         const float bangGap = 0.25f;
         const float ramGap = 0.7f;
         const int victimMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask;
@@ -117,7 +118,7 @@ namespace Ilhado
 
         internal virtual void SpareLeaver(PlayerAgent leaver)
         {
-            if (IsServer && leaver != null && leaver.vitals != null) struck[leaver.vitals] = Time.time + 0.6f;
+            if (IsServer && leaver != null && leaver.vitals != null) struck[leaver.vitals] = Time.time + leaverSpare - strikeGap;
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
