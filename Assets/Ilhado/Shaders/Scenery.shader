@@ -77,5 +77,15 @@ Shader "Hidden/Ilhado/Scenery"
             #pragma fragment RayApplyFrag
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "Profundidade"
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex Vert
+            #pragma fragment DepthFrag
+            ENDHLSL
+        }
     }
 }
