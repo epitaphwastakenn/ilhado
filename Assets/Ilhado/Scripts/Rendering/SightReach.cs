@@ -9,10 +9,10 @@ namespace Ilhado
         const float closedFloor = 95f;
         const float zoomFloor = 0.02f;
 
-        static readonly float[] bodyReach = { 170f, 230f, 320f, 420f };
-        static readonly float[] itemReach = { 80f, 105f, 140f, 190f };
+        static readonly float[] bodyReach = { 125f, 170f, 230f, 320f, 420f };
+        static readonly float[] itemReach = { 55f, 80f, 105f, 140f, 190f };
 
-        static readonly float[] itemShade = { 18f, 26f, 40f, 60f };
+        static readonly float[] itemShade = { 12f, 18f, 26f, 40f, 60f };
 
         readonly float[] reaches = new float[32];
         readonly float[] shades = new float[32];

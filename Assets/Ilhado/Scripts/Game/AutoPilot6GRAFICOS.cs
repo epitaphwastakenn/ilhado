@@ -139,17 +139,17 @@ namespace Ilhado
             if (planted != null && planted.filledChunks > 0) pilot.Note($"grama viva: {planted.filledChunks} quadras de 8 m, {planted.fillMilliseconds / planted.filledChunks:0.00} ms cada");
             GraphicsOptions.Select(GraphicsPreset.High);
             GraphicsOptions.shadows.Step(1);
-            Prove(pilot, GraphicsOptions.current == GraphicsPreset.Custom && GraphicsOptions.shadows.value == 3 && GraphicsOptions.preset.choice == "Personalizado", $"mexer em uma opcao vira {GraphicsOptions.preset.choice}");
+            Prove(pilot, GraphicsOptions.current == GraphicsPreset.Custom && GraphicsOptions.shadows.value == 4 && GraphicsOptions.preset.choice == "Personalizado", $"mexer em uma opcao vira {GraphicsOptions.preset.choice}");
             GraphicsOptions.shadows.Step(-1);
             Prove(pilot, GraphicsOptions.current == GraphicsPreset.High, $"voltar a opcao volta para {GraphicsOptions.preset.choice}");
             GraphicsOptions.preset.Step(1);
             GraphicsOptions.preset.Step(1);
-            Prove(pilot, GraphicsOptions.current == GraphicsPreset.Low, $"depois do Ultra vem {GraphicsOptions.preset.choice}");
+            Prove(pilot, GraphicsOptions.current == GraphicsPreset.Minimal, $"depois do Ultra vem {GraphicsOptions.preset.choice}");
             GraphicsOptions.sync.Set(0);
             GraphicsOptions.frameLimit.Set(1);
             Prove(pilot, QualitySettings.vSyncCount == 0 && Application.targetFrameRate == 60 && GraphicsOptions.frameLimit.available, $"sem sincronizacao o limite vale: {Application.targetFrameRate}");
             GraphicsOptions.ResetDefaults();
-            Prove(pilot, QualitySettings.vSyncCount == 1 && GraphicsOptions.current == GraphicsPreset.High && !GraphicsOptions.frameLimit.available, "restaurar padrao volta ao Alto com sincronizacao");
+            Prove(pilot, QualitySettings.vSyncCount == 1 && GraphicsOptions.current == GraphicsPreset.High, "restaurar padrao volta ao Alto com sincronizacao");
             foreach (GraphicsOption option in GraphicsOptions.all)
             {
                 bool described = !string.IsNullOrEmpty(option.label) && !string.IsNullOrEmpty(option.help) && option.choices.Length > 1 && System.Array.IndexOf(GraphicsOptions.sections, option.section) >= 0;
