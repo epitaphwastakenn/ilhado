@@ -416,8 +416,12 @@ namespace Ilhado
                 StructurePiece near = Game.building.structures.FirstOrDefault(piece => piece != null && piece.isAlive && piece.kind == PieceKind.Placeable && Vector3.Distance(piece.transform.position, player.transform.position) < 5f);
                 if (near != null)
                 {
-                    AutoPilot5ST.Aim(player, near.center);
-                    yield return Wait(0.3f);
+                    if (Game.ui != null) Game.ui.CloseAll();
+                    for (float t = 0f; t < 0.3f && near != null; t += Time.unscaledDeltaTime)
+                    {
+                        AutoPilot5ST.Aim(player, near.center);
+                        yield return null;
+                    }
                     if (near == null) continue;
                     bool inside = player.transform.position.z < near.center.z;
                     string line = $"{near.pieceId} {(inside ? "por dentro" : "por fora")} mira={Current(near.gameObject)}";
