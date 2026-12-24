@@ -150,7 +150,15 @@ namespace Ilhado
             moving = false;
             mood = EnemyMood.Patrol;
             suspicion = 0f;
+            RefreshStatus();
             if (animState.Value != (byte)EnemyAnim.Idle) animState.Value = (byte)EnemyAnim.Idle;
+        }
+
+        bool SleepsOn(float dt)
+        {
+            if (thinkTimer <= dt || dismissed || pendingHit || slowTimer > 0f || frostTimer > 0f || poisonTimer > 0f || !isAlive) return false;
+            thinkTimer -= dt;
+            return true;
         }
 
         float Memory(Vector3 position)

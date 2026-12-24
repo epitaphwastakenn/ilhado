@@ -461,6 +461,7 @@ namespace Ilhado
         void Update()
         {
             if (!IsSpawned) return;
+            if (sleeping && SleepsOn(Time.deltaTime)) return;
             if (animState.Value == (byte)EnemyAnim.Dead) Soften();
             TickPass(Time.deltaTime);
             if (!IsServer) return;
