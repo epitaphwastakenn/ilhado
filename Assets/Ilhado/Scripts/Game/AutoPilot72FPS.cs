@@ -41,6 +41,14 @@ namespace Ilhado
             });
         }
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern System.IntPtr GetCurrentThread();
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool QueryThreadCycleTime(System.IntPtr thread, out ulong cycles);
+
+        static ulong Cycles() => QueryThreadCycleTime(GetCurrentThread(), out ulong cycles) ? cycles : 0;
+
         static WaitForSecondsRealtime Wait(float seconds) => new WaitForSecondsRealtime(seconds);
 
         static bool Has(string flag) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), flag) >= 0;
@@ -64,11 +72,16 @@ namespace Ilhado
             for (int i = 0; i < recorders.Length; i++) recorders[i] = ProfilerRecorder.StartNew(ProfilerCategory.Render, counterNames[i]);
             times.Clear();
             yaw = 0f;
+            var work = new List<float>(4096);
+            ulong before = Cycles();
             for (float until = Time.realtimeSinceStartup + seconds; Time.realtimeSinceStartup < until;)
             {
                 Turn(stop, ref yaw, 360f / seconds);
                 yield return null;
                 times.Add(Time.unscaledDeltaTime);
+                ulong after = Cycles();
+                work.Add((after - before) / 1e6f);
+                before = after;
                 for (int i = 0; i < recorders.Length; i++) if (recorders[i].Valid) sums[i] += recorders[i].LastValue;
             }
             int count = times.Count;
@@ -80,7 +93,8 @@ namespace Ilhado
                 line += $" | {counterLabels[i]} " + (!recorders[i].Valid ? "?" : i < 4 ? (sums[i] / count).ToString("0") : (sums[i] / count / 1e6).ToString("0.00"));
                 recorders[i].Dispose();
             }
-            Tell(line);
+            work.Sort();
+            Tell(line + $" | ciclos {work[count / 2]:0.000} | ciclos25 {work[count / 4]:0.000}");
         }
 
         static double Probe()
