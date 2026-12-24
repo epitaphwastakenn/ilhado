@@ -967,6 +967,8 @@ namespace Ilhado
             groupSyncTimer -= Time.deltaTime;
             if (groupSyncTimer > 0f) return;
             groupSyncTimer = groupSyncInterval;
+            string knownOwner = null;
+            PlayerAgent player = null;
             for (int i = 0; i < pieces.Count; i++)
             {
                 StructurePiece piece = pieces[i];
@@ -974,7 +976,11 @@ namespace Ilhado
                 if (piece.door != null) piece.door.ServerSyncLockGroup();
                 string owner = piece.ownerDisplayName;
                 if (string.IsNullOrEmpty(owner)) continue;
-                PlayerAgent player = Game.FindPlayerByName(owner);
+                if (owner != knownOwner)
+                {
+                    knownOwner = owner;
+                    player = Game.FindPlayerByName(owner);
+                }
                 if (player == null) continue;
                 int group = player.groupId.Value;
                 if (piece.groupId.Value != group) piece.groupId.Value = group;
