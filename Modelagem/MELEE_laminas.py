@@ -185,38 +185,73 @@ def lamina_luz(name, glow, accent):
     close(name, [stand(p), stand(blade)], 1130)
 
 
+def skin(p, rings, paint, ends=(None, None)):
+    bm = bmesh.new()
+    made = [[bm.verts.new(v) for v in ring] for ring in rings]
+    for i in range(1, len(made)):
+        for k in range(len(made[i])):
+            j = (k + 1) % len(made[i])
+            bm.faces.new((made[i - 1][k], made[i - 1][j], made[i][j], made[i][k])).material_index = p.color(paint(i - 1, k))
+    for ring, color in zip((made[0], made[-1]), ends):
+        if color: bm.faces.new(ring).material_index = p.color(color)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    p.merge(bm)
+
+
+venom_streaks = ['VenomDark', 'LeafDark', 'Cactus', 'PalmLeaf', 'Cactus', 'JungleGrass', 'LeafDark', 'JungleLeafDark', 'VenomDark', 'VenomDeep', 'VenomDark']
+
+
+def between(keys, z):
+    for (a, low), (b, high) in zip(keys, keys[1:]):
+        if z <= b: return [x + (y - x) * max(0, (z - a) / (b - a)) for x, y in zip(low, high)]
+    return keys[-1][1]
+
+
+def venom_blade(p):
+    rows = [(98, 30, 13), (150, 29.6, 13), (210, 27.6, 12.4), (268, 26, 12), (330, 28.2, 12.6), (400, 31, 13), (500, 31, 13), (588, 30, 12), (630, 25.2, 10.6), (668, 20.4, 8.8), (696, 16, 7), (728, 0.7, 0.5)]
+    widths = [(98, (0.42, 0.14, 0.2, 0.02, 0.2, 0.32, 0.12, 0.1, 0.16, 0.24, 0.1)), (210, (0.3, 0.14, 0.22, 0.05, 0.24, 0.32, 0.12, 0.1, 0.18, 0.26, 0.1)), (310, (0.05, 0.1, 0.2, 0.12, 0.28, 0.4, 0.14, 0.12, 0.2, 0.3, 0.11)), (400, (0.04, 0.08, 0.16, 0.17, 0.28, 0.42, 0.14, 0.12, 0.2, 0.31, 0.11)), (588, (0.04, 0.06, 0.16, 0.2, 0.3, 0.38, 0.14, 0.12, 0.2, 0.29, 0.11)), (668, (0.12, 0.16, 0.12, 0.06, 0.2, 0.34, 0.18, 0.16, 0.24, 0.3, 0.12)), (696, (0.3, 0.3, 0.06, 0.01, 0.06, 0.2, 0.24, 0.2, 0.26, 0.28, 0.1))]
+    rings = []
+    for z, wide, half in rows:
+        shares = between(widths, z)
+        cuts = [1 - 2 * sum(shares[:i]) / sum(shares) for i in range(len(shares))]
+        rings.append([(side * half * max(0, 1 - abs(t) ** 2.3) ** 0.62, side * t * wide, z) for side in (1, -1) for t in cuts])
+    skin(p, rings, lambda i, k: venom_streaks[k % 11] if i < len(rows) - 2 else ('VenomDark', 'VenomDeep')[k % 11 > 5], ('VenomDark', 'VenomDark'))
+
+
+def venom_grip(p, low, high):
+    sides, step, lean = 8, 19, 22
+    reach = [21.5, 20, 21.5, 20]
+    rings, kinds = [], []
+    for n in range(-2, int((high - low) / step) + 1):
+        for shift, sink, kind in ((0, 0, 'strip'), (10, 0, 'wall'), (12, 1.8, 'groove'), (17, 1.8, 'wall')):
+            around = [(math.tau * k / sides, reach[k % 4] - sink, low + n * step + shift + min(k % 4, 4 - k % 4) / 2 * lean) for k in range(sides)]
+            rings.append([(math.cos(a) * r, math.sin(a) * r, min(high, max(low, z))) for a, r, z in around])
+            kinds.append(kind)
+    lit = ['ClothGreen', 'PineLight', 'PineMid', 'ClothGreen']
+    skin(p, rings, lambda i, k: lit[k % 4] if kinds[i] == 'strip' else 'VenomDeep' if kinds[i] == 'groove' else 'VenomDark')
+
+
+def venom_guard(p, sections, colors):
+    rings = []
+    for (y1, z1), (y2, z2), half in sections:
+        at = lambda k, x: (x, y1 + (y2 - y1) * k, z1 + (z2 - z1) * k)
+        rings.append([at(0, 0), at(0.26, half), at(0.76, half * 0.8), at(1, 0), at(0.76, -half * 0.8), at(0.26, -half)])
+    skin(p, rings, lambda i, k: colors[i][min(k, 5 - k)], (colors[0][0], colors[-1][0]))
+
+
 def presa_venenosa():
-    p = Peca('Corpo', smooth=44)
-    path = spline([(0, 0, 60), (0, -14, 170), (0, -18, 300), (0, -4, 440), (0, 34, 580), (0, 96, 712)], 5)
-    count = len(path)
-    rows = []
-    for i, (x, y, z) in enumerate(path):
-        k = i / (count - 1)
-        w = 33 * (1 - k) ** 0.62 + 1.0
-        rows.append((z, y - w * 1.02, y + w * 0.9, 10.5 * (1 - k) ** 0.7 + 0.5, w * 0.8, w * 0.5))
-    bone = p.color
-    lamina(p, rows, 'Bone', 'ToxicLight', 'ToxicDark')
-    vein = [(x, y + 3, z) for x, y, z in path[2:-7]]
-    for side in (-1, 1):
-        p.sweep('ToxicGlow', [(side * (10.6 * (1 - (i + 2) / (count - 1)) ** 0.7 + 0.3), y, z) for i, (x, y, z) in enumerate(vein)], [0.5, 3.6, 3.8, 3.2, 2.4, 0.4], sides=5, flat=0.7)
-    for i, (at, size) in enumerate(((9, 1.0), (13, 0.85), (17, 0.7))):
-        x, y, z = path[at]
-        w = 33 * (1 - at / (count - 1)) ** 0.62
-        p.sweep('Bone', [(0, y + w * 0.6, z - 14), (0, y + w * 0.6 + 20 * size, z + 2), (0, y + w * 0.6 + 30 * size, z + 30 * size)], [11 * size, 7 * size, 0.4], sides=6, flat=0.55, up=(1, 0, 0))
-    p.lathe([(28, 0, 'ToxicDark'), (28, 19, 'ToxicDark'), (40, 30, 'CactusDark'), (58, 33, 'CactusDark'), (76, 27, 'ToxicDark'), (86, 14, 'ToxicDark'), (86, 0, 'ToxicDark')], sides=10)
-    for side in (-1, 1):
-        p.sweep('CactusDark', spline([(0, side * 14, 52), (0, side * 48, 44), (0, side * 72, 62)], 3), [19, 17, 14, 10], sides=8, flat=0.7, up=(1, 0, 0))
-        p.sweep('Bone', spline([(0, side * 66, 56), (0, side * 84, 82), (0, side * 80, 118), (0, side * 66, 146)], 4), [9, 9, 7, 4, 0.4], sides=7, flat=0.8, up=(1, 0, 0))
-        p.gem(['ToxicGlow'], (side * 27, 0, 56), 7.5, 8, 8, sides=6, waist=1)
-    p.lathe([(-104, 0, 'CactusDark'), (-104, 15, 'CactusDark'), (-40, 17.5, 'CactusDark'), (30, 16, 'CactusDark'), (30, 0, 'CactusDark')], sides=10)
-    for row in range(8):
-        z = -94 + row * 15.5
-        for n in range(6):
-            a = math.tau * (n + (row % 2) * 0.5) / 6
-            with p.under(spin(0, 0, math.degrees(a))): p.gem(['ToxicDark', 'CactusDark'], (0, 16.4, z), 6.4, 9, 9, sides=4, squash=0.5)
-    p.sweep('Bone', spline([(0, 0, -98), (0, 8, -128), (0, 28, -150), (0, 48, -148)], 4), [16, 13, 9, 0.5], sides=8, flat=0.85, up=(1, 0, 0))
-    p.ring('Brass', (0, 0, -103), (0, 0, 1), 19.5, 12, 9, sides=10)
-    close('presa_venenosa', [stand(p)], 920)
+    p = Peca('Corpo', smooth=38)
+    venom_blade(p)
+    venom_grip(p, -100, 48)
+    hilt = Peca('Guarda', smooth=16)
+    dark, mid, lit, shine = 'VenomMoss', 'VenomLime', 'VenomLimeLight', 'ToxicLight'
+    left = [((-122, 137), (-114, 147), 3.5), ((-101, 100), (-93, 125), 11), ((-50, 62), (-43, 110), 17), ((-24, 48), (-24, 114), 30)]
+    right = [((26, 48), (26, 114), 30), ((53, 66), (43, 111), 18), ((96, 107), (89, 130), 12), ((119, 141), (111, 152), 3.5)]
+    venom_guard(hilt, left + right, [[mid, lit, shine], [mid, lit, shine], [dark, mid, lit], [dark, mid, lit], [dark, lit, lit], [mid, lit, shine], [mid, lit, shine]])
+    ring = lambda z, r, sides, turn=0: [(math.cos(math.tau * (k + turn) / sides) * r, math.sin(math.tau * (k + turn) / sides) * r, z) for k in range(sides)]
+    skin(hilt, [ring(33, 21, 8, 0.5), ring(43, 30, 8, 0.5), ring(62, 31, 8, 0.5), ring(80, 20, 8, 0.5)], lambda i, k: dark, (dark, dark))
+    skin(hilt, [ring(-90, 20, 7), ring(-108, 30, 7), ring(-134, 33, 7), ring(-154, 27, 7), ring(-172, 12, 7)], lambda i, k: [shine if k % 3 == 0 else lit, lit if k % 2 else mid, mid if k % 2 else dark, dark][i], (mid, dark))
+    close('presa_venenosa', [stand(p), stand(hilt)], 920)
 
 
 def espada_do_heroi():
