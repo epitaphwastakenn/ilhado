@@ -19,7 +19,7 @@ namespace Ilhado
 
         static SecretRoomTone within;
 
-        public float peak = 0.3f;
+        public float peak = 0.345f;
 
         SecretDoor door;
         AudioSource source;
@@ -33,7 +33,7 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => within = null;
 
-        public static float PeakOf(string id) => id == "SecretRoomTundraBlue" ? 0.2f : id == "SecretRoomDesertRed" ? 0.36f : 0.3f;
+        public static float PeakOf(string id) => id == "SecretRoomTundraBlue" ? 0.32f : id == "SecretRoomDesertRed" ? 0.414f : 0.345f;
 
         public static SecretRoomTone Attach(SecretDoor door, AudioClip clip, float peak)
         {
@@ -101,11 +101,7 @@ namespace Ilhado
             tint = Mathf.Lerp(shutCutoff, doorCutoff, open * near);
             if (inside)
             {
-                Vector3 middle = door.place.hasRoom ? door.place.roomCenter : door.transform.position - door.transform.forward * 4.5f;
-                middle.y = ear.y;
-                Vector3 entry = door.center;
-                entry.y = ear.y;
-                float deep = Mathf.SmoothStep(0f, 1f, Vector3.Distance(ear, entry) / Mathf.Max(1f, Vector3.Distance(entry, middle) * 0.6f));
+                float deep = door.Depth(ear);
                 tint = doorCutoff * Mathf.Pow(roomCutoff / doorCutoff, deep);
                 return Mathf.Lerp(threshold, 1f, deep);
             }
