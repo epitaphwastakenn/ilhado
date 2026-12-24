@@ -31,6 +31,7 @@ namespace Ilhado
         float viewerCheckTimer;
         Bounds sight;
         bool sightKnown;
+        bool stirred;
 
         public static ContainerBase current { get; private set; }
 
@@ -44,6 +45,8 @@ namespace Ilhado
         public bool isOpenLocally => current == this;
         public string displayTitle => string.IsNullOrEmpty(cachedTitle) ? title : cachedTitle;
         public bool isEmpty => IsServer || !IsSpawned ? EnsureGrid().isEmpty : localSnapshot.isEmpty;
+
+        protected virtual bool canRest => false;
 
         protected virtual SfxId openSound => visual != null ? visual.openSfx : SfxId.UiOpen;
 
@@ -69,6 +72,7 @@ namespace Ilhado
                 grid = new InventoryModel.Grid(width, height);
             }
             RefreshTitle();
+            Stir();
         }
 
         public override void OnNetworkDespawn()
@@ -81,8 +85,15 @@ namespace Ilhado
             GameEvents.RaiseContainerClosed();
         }
 
+        protected void Stir()
+        {
+            stirred = true;
+            if (!enabled) enabled = true;
+        }
+
         protected virtual void Update()
         {
+            stirred = false;
             if (!IsSpawned || !IsServer || viewers.Count == 0) return;
             viewerCheckTimer -= Time.deltaTime;
             if (viewerCheckTimer > 0f) return;
@@ -92,9 +103,13 @@ namespace Ilhado
 
         protected virtual void LateUpdate()
         {
-            if (!IsSpawned || !IsServer || grid == null || grid.version == syncedVersion) return;
-            syncedVersion = grid.version;
-            SyncViewers();
+            if (!IsSpawned) return;
+            if (IsServer && grid != null && grid.version != syncedVersion)
+            {
+                syncedVersion = grid.version;
+                SyncViewers();
+            }
+            if (canRest && !stirred && viewers.Count == 0) enabled = false;
         }
 
         public InventoryModel.Grid EnsureGrid()
@@ -117,7 +132,11 @@ namespace Ilhado
             return CanAccess(viewer) ? openPrompt : lockedPrompt;
         }
 
-        public virtual bool CanInteract(PlayerAgent viewer) => IsSpawned && viewer != null && viewer.isAlive;
+        public virtual bool CanInteract(PlayerAgent viewer)
+        {
+            if (visual != null) visual.Stir();
+            return IsSpawned && viewer != null && viewer.isAlive;
+        }
 
         public virtual void Interact(PlayerAgent viewer)
         {
@@ -188,6 +207,7 @@ namespace Ilhado
             {
                 viewers.Add(sender);
                 blindTimes.Add(0f);
+                Stir();
             }
             OpenRpc(ContainerSnapshot.From(grid), RpcTarget.Single(sender, RpcTargetUse.Temp));
         }
