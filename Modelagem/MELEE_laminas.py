@@ -226,6 +226,7 @@ def venom_grip(p, low, high):
     for n in range(-2, int((high - low) / step) + 1):
         for shift, sink, kind in ((0, 0, 'strip'), (10, 0, 'wall'), (12, 1.8, 'groove'), (17, 1.8, 'wall')):
             around = [(math.tau * k / sides, reach[k % 4] - sink, low + n * step + shift + min(k % 4, 4 - k % 4) / 2 * lean) for k in range(sides)]
+            around = [(a, r - 2.6 * min(1, max(0, (14 - z) / 44)), z) for a, r, z in around]
             rings.append([(math.cos(a) * r, math.sin(a) * r, min(high, max(low, z))) for a, r, z in around])
             kinds.append(kind)
     lit = ['ClothGreen', 'PineLight', 'PineMid', 'ClothGreen']
