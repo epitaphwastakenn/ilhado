@@ -20,10 +20,29 @@ namespace Ilhado
             }
         }
 
+        protected override bool canRest => !IsServer || inUse.Value == viewerCount > 0 && stocked.Value != grid.isEmpty;
+
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();
+            inUse.OnValueChanged += OnLookChanged;
+            stocked.OnValueChanged += OnLookChanged;
             if (visual != null) visual.Show(inUse.Value, stocked.Value, true);
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            inUse.OnValueChanged -= OnLookChanged;
+            stocked.OnValueChanged -= OnLookChanged;
+            base.OnNetworkDespawn();
+        }
+
+        void OnLookChanged(bool previous, bool next) => Stir();
+
+        public override InventoryModel.Grid EnsureGrid()
+        {
+            if (IsSpawned) Stir();
+            return base.EnsureGrid();
         }
 
         protected override void Update()
@@ -33,7 +52,7 @@ namespace Ilhado
             if (IsServer)
             {
                 bool used = viewerCount > 0;
-                bool holds = !EnsureGrid().isEmpty;
+                bool holds = !grid.isEmpty;
                 if (inUse.Value != used) inUse.Value = used;
                 if (stocked.Value != holds) stocked.Value = holds;
             }

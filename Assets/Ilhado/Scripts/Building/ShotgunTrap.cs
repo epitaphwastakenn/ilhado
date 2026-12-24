@@ -108,7 +108,7 @@ namespace Ilhado
         void Watch()
         {
             if (!isUsable) return;
-            InventoryModel.Grid grid = box.EnsureGrid();
+            InventoryModel.Grid grid = box.grid ?? box.EnsureGrid();
             ushort shell = Game.items != null ? Game.items.IndexOf(shellId) : (ushort)0;
             if (grid.version != seenVersion)
             {
@@ -125,7 +125,7 @@ namespace Ilhado
             {
                 if (Time.time < firesAt) return;
                 firesAt = -1f;
-                Fire(grid, shell);
+                Fire(box.EnsureGrid(), shell);
                 return;
             }
             if (Time.time < readyAt || Time.time < nextCheck) return;
