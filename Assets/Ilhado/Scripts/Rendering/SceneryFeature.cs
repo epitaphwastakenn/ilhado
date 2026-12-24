@@ -115,7 +115,7 @@ namespace Ilhado
             if (divide == 2 && shared.half.IsValid()) return shared.half;
             var resources = frame.Get<UniversalResourceData>();
             TextureHandle eyes = Sheet(graph, frame.Get<UniversalCameraData>(), "Profundidade", divide, GraphicsFormat.R32_SFloat);
-            Draw(graph, "Profundidade", new PassData { material = material, pass = depthPass }, eyes, resources.cameraDepthTexture, TextureHandle.nullHandle, false);
+            Draw(graph, "Profundidade", new PassData { material = material, pass = depthPass, step = new Vector4(divide, 0f, 0f, 0f) }, eyes, resources.cameraDepthTexture, TextureHandle.nullHandle, false);
             if (divide == 2) shared.half = eyes;
             return eyes;
         }

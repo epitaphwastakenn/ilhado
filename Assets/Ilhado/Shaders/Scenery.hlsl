@@ -24,7 +24,7 @@ float SceneryEye(float2 uv)
 
 float4 DepthFrag(Varyings input) : SV_Target
 {
-    return SceneryFull(input.texcoord);
+    return LinearEyeDepth(LOAD_TEXTURE2D_X_LOD(_CameraDepthTexture, uint2(input.positionCS.xy) * (uint)_SceneryStep.x, 0).r, _ZBufferParams);
 }
 
 float SceneryClear(float eye)

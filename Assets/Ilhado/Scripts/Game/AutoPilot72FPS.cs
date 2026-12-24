@@ -227,6 +227,30 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-contato"))
+            {
+                AutoPilot71MASCARA.Calm();
+                foreach (Stop stop in stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name.StartsWith("zona dentro 1")))
+                {
+                    player.motor.Teleport(stop.point, 0f);
+                    player.motor.Face(20f, 8f);
+                    yield return Wait(2f);
+                    Time.timeScale = 0f;
+                    int kept = GraphicsOptions.occlusion.value;
+                    for (int level = 0; level < 4; level++)
+                    {
+                        GraphicsOptions.occlusion.Set(level);
+                        yield return Wait(0.5f);
+                        pilot.Shot($"contato_{stop.name.Split(' ')[0]}_{level}");
+                        yield return Wait(0.3f);
+                    }
+                    GraphicsOptions.occlusion.Set(kept);
+                    Time.timeScale = 1f;
+                }
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-luneta"))
             {
                 yield return Scope();
