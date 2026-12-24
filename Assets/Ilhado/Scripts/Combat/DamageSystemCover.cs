@@ -96,10 +96,10 @@ namespace Ilhado
                 IDamageable target = collider.GetComponentInParent<IDamageable>();
                 var component = target as Component;
                 if (component == null || !target.isAlive) continue;
-                bool structure = IsStructure(component);
-                if (structure && blast.sparePieces) continue;
                 if (!scratch.known.TryGetValue(component, out int index))
                 {
+                    bool structure = IsStructure(component);
+                    if (structure ? blast.sparePieces || blast.structureDamage <= 0f : blast.damage <= 0f) continue;
                     index = targets.Count;
                     scratch.known[component] = index;
                     targets.Add(new BlastTarget { target = target, component = component, piece = component as StructurePiece, structure = structure });
