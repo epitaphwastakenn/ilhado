@@ -19,7 +19,10 @@ namespace Ilhado
             public Vector4 bulletin;
         }
 
+        const string cardPrefix = "cartao_";
+
         public static readonly string[] tones = { "azul", "amarelo", "vermelho" };
+        static readonly string[] cardIds = Array.ConvertAll(tones, tone => cardPrefix + tone);
 
         public float zoneCardChance = 0.5f;
         public float cityCardChance = 0.25f;
@@ -58,7 +61,11 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => instance = null;
 
-        public static string CardId(string tone) => "cartao_" + tone;
+        public static string CardId(string tone)
+        {
+            for (int i = 0; i < tones.Length; i++) if (tones[i] == tone) return cardIds[i];
+            return cardPrefix + tone;
+        }
 
         public override void OnNetworkSpawn()
         {
