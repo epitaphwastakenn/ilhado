@@ -12,12 +12,16 @@ namespace Ilhado
         const int blizzard = 2;
         const int sand = 3;
         const int roof = 4;
+        const float indoorShare = 0.5f;
 
         readonly AudioSource[] loops = new AudioSource[5];
         readonly AudioLowPassFilter[] filters = new AudioLowPassFilter[5];
         readonly float[] goals = new float[5];
         bool built;
         float shownMuffle = -1f;
+        float shownCeiling = -1f;
+        float shownBeds = 1f;
+        float shownRoof = 1f;
 
         public float VolumeOf(int bed) => loops[bed] != null ? loops[bed].volume : 0f;
 
@@ -34,6 +38,16 @@ namespace Ilhado
             if (playing) Mix(Mathf.Clamp01(Weather.intensity01), indoor, cave);
             float muffle = AmbiencePlayer.instance != null ? AmbiencePlayer.instance.cutoff : 22000f;
             if (indoor > 0.01f && cave < 0.5f) muffle = Mathf.Max(muffle, 900f);
+            float ceiling = SoundSpace.shelterCeiling;
+            muffle = Mathf.Min(muffle, ceiling);
+            if (ceiling != shownCeiling)
+            {
+                shownCeiling = ceiling;
+                filters[roof].cutoffFrequency = ceiling;
+                filters[roof].enabled = ceiling < 20000f;
+            }
+            float quietBeds = SoundSpace.Hush(Mathf.Lerp(1f, indoorShare, indoor));
+            float quietRoof = SoundSpace.Hush(1f);
             if (muffle != shownMuffle)
             {
                 shownMuffle = muffle;
@@ -48,9 +62,9 @@ namespace Ilhado
             {
                 float goal = goals[i] * GameSettings.ambienceVolume;
                 AudioSource loop = loops[i];
-                float before = loop.volume;
-                float volume = Mathf.MoveTowards(before, goal, dt * Mathf.Max(0.03f, Mathf.Abs(goal - before) * 1.4f));
-                if (volume != before) loop.volume = volume;
+                float level = loop.volume / (i == roof ? shownRoof : shownBeds);
+                float volume = Mathf.MoveTowards(level, goal, dt * Mathf.Max(0.03f, Mathf.Abs(goal - level) * 1.4f)) * (i == roof ? quietRoof : quietBeds);
+                if (volume != loop.volume) loop.volume = volume;
                 if (volume > 0.0005f && !loop.isPlaying)
                 {
                     loop.time = Random.Range(0f, loop.clip.length * 0.9f);
@@ -58,11 +72,13 @@ namespace Ilhado
                 }
                 else if (volume <= 0.0005f && goal <= 0f && loop.isPlaying) loop.Stop();
             }
+            shownBeds = quietBeds;
+            shownRoof = quietRoof;
         }
 
         void Mix(float power, float indoor, float cave)
         {
-            float outside = Mathf.Lerp(1f, 0.5f, indoor) * Mathf.Lerp(1f, 0.05f, cave);
+            float outside = Mathf.Lerp(1f, indoorShare, indoor) * Mathf.Lerp(1f, 0.05f, cave);
             switch (Weather.kind)
             {
                 case WeatherKind.Rain:

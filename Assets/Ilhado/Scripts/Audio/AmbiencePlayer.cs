@@ -46,6 +46,7 @@ namespace Ilhado
         const float indoorCutoff = 620f;
         const float caveCutoff = 340f;
         const float senseInterval = 0.5f;
+        const float indoorShare = 0.42f;
 
         public static AmbiencePlayer instance { get; private set; }
 
@@ -65,6 +66,8 @@ namespace Ilhado
         int voiceCursor;
         float shownCutoff = openCutoff;
         float shownPan;
+        float shownHush = 1f;
+        float shownLull = 1f;
 
         public float sea { get; private set; }
         public float forest { get; private set; }
@@ -133,7 +136,10 @@ namespace Ilhado
             seaPan = Mathf.MoveTowards(seaPan, seaPanGoal, dt * 0.8f);
             float hush = 1f - 0.6f * VultoDirector.Hush(dt);
             float gain = GameSettings.ambienceVolume * hush;
-            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt);
+            float quiet = SoundSpace.Hush(Mathf.Lerp(1f, indoorShare, indoor));
+            float lull = SoundSpace.lull;
+            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt, i < (int)Layer.Room ? quiet : i == (int)Layer.Room ? lull : 1f, i < (int)Layer.Room ? shownHush : i == (int)Layer.Room ? shownLull : 1f);
+            shownLull = lull;
             float pan = seaPan * (1f - indoor);
             if (pan != shownPan && loops[(int)Layer.Sea] != null)
             {
@@ -142,7 +148,7 @@ namespace Ilhado
             }
             float open = 1f - Mathf.Max(indoor, cave);
             float closed = Mathf.Lerp(indoorCutoff, caveCutoff, cave);
-            cutoff = closed * Mathf.Pow(openCutoff / closed, open * open);
+            cutoff = Mathf.Min(closed * Mathf.Pow(openCutoff / closed, open * open), SoundSpace.shelterCeiling);
             if (cutoff != shownCutoff)
             {
                 shownCutoff = cutoff;
@@ -151,6 +157,11 @@ namespace Ilhado
                 {
                     if (voices[i].isPlaying && voiceFilters[i].enabled) voiceFilters[i].cutoffFrequency = cutoff;
                 }
+            }
+            if (quiet != shownHush)
+            {
+                for (int i = 0; i < voiceCount; i++) if (voices[i].isPlaying && voiceFilters[i].enabled) voices[i].volume *= quiet / shownHush;
+                shownHush = quiet;
             }
             if (playing) RunCalls(Game.terrain.biome, night, indoor, cave, gain, dt);
             else if (menu)
@@ -174,7 +185,7 @@ namespace Ilhado
         void Mix(Biome biome, float night, float indoor, float cave)
         {
             float day = 1f - night;
-            float outside = Mathf.Lerp(1f, 0.42f, indoor) * Mathf.Lerp(1f, 0.07f, cave);
+            float outside = Mathf.Lerp(1f, indoorShare, indoor) * Mathf.Lerp(1f, 0.07f, cave);
             float leaves = 0.1f;
             switch (biome)
             {
@@ -272,7 +283,7 @@ namespace Ilhado
             call.timer -= dt;
             if (call.timer > 0f) return;
             call.timer = Random.Range(call.minGap, call.maxGap);
-            float volume = call.volume * gain * (call.sheltered ? 1f : Mathf.Lerp(1f, 0.45f, indoor) * Mathf.Lerp(1f, 0.1f, cave));
+            float volume = call.volume * gain * (call.sheltered ? 1f : shownHush * Mathf.Lerp(1f, 0.45f, indoor) * Mathf.Lerp(1f, 0.1f, cave));
             Emit(call, volume);
         }
 
@@ -309,13 +320,12 @@ namespace Ilhado
             lastCall = call.name;
         }
 
-        static void Fade(AudioSource loop, float goal, float dt)
+        static void Fade(AudioSource loop, float goal, float dt, float quiet, float before)
         {
             if (loop == null || loop.clip == null) return;
-            float before = loop.volume;
-            float speed = Mathf.Max(0.02f, Mathf.Abs(goal - before) * 0.9f);
-            float volume = Mathf.MoveTowards(before, goal, dt * speed);
-            if (volume != before) loop.volume = volume;
+            float level = loop.volume / before;
+            float volume = Mathf.MoveTowards(level, goal, dt * Mathf.Max(0.02f, Mathf.Abs(goal - level) * 0.9f)) * quiet;
+            if (volume != loop.volume) loop.volume = volume;
             if (volume > 0.0005f)
             {
                 if (loop.isPlaying) return;

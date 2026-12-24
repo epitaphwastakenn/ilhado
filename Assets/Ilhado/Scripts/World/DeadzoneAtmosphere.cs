@@ -236,7 +236,7 @@ namespace Ilhado
                     hum.loop.fadeIn = 0.8f;
                     hum.loop.fadeOut = 0.8f;
                 }
-                hum.loop.Set(hum.picked, hum.volume, 1f);
+                hum.loop.Set(hum.picked, hum.volume * SoundSpace.lull, 1f);
             }
         }
 
@@ -624,7 +624,7 @@ namespace Ilhado
             float exposure = Deadzone.Exposure01(local.transform.position);
             float rate = Mathf.Lerp(0.8f, 15f, exposure * exposure) * presence;
             clickTimer = -Mathf.Log(Mathf.Max(0.0001f, Random.value)) / Mathf.Max(0.2f, rate);
-            Sfx.Play(SfxId.GeigerTick, 0.6f + 0.4f * exposure, Random.Range(0.94f, 1.07f));
+            Sfx.Play(SfxId.GeigerTick, (0.6f + 0.4f * exposure) * SoundSpace.lull, Random.Range(0.94f, 1.07f));
         }
     }
 }

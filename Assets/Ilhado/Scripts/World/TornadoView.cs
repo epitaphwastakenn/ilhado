@@ -165,7 +165,7 @@ namespace Ilhado
             {
                 nextFlash = Time.time + Mathf.Lerp(Random.Range(1.8f, 6.5f), Random.Range(0.8f, 2.8f), night);
                 flash = Random.Range(0.6f, 1.4f) * Mathf.Lerp(1f, nightFlash, night);
-                if (Random.value < 0.45f) Sfx.PlayAt(SfxId.ThunderFar, Tornado.Middle(180f), 0.55f, Random.Range(0.8f, 0.95f));
+                if (Random.value < 0.45f) Sfx.PlayAt(SfxId.ThunderFar, Tornado.Middle(180f), 0.55f * SoundSpace.lull, Random.Range(0.8f, 0.95f));
             }
             float spark = Mathf.Max(flash * (0.6f + 0.4f * Mathf.Sin(Time.time * 71f)), nightEmber * night);
             float lift = Mathf.Clamp(nightFloor / Mathf.Max(0.001f, Daylight()), 1f, 90f);
@@ -200,8 +200,8 @@ namespace Ilhado
         void Speak()
         {
             float loud = Mathf.Lerp(0.15f, 1f, Tornado.grow) * Tornado.power * (1f - 0.55f * Tornado.rope);
-            roar.Set(true, loud, Mathf.Lerp(0.82f, 1f, Tornado.grow));
-            howl.Set(Tornado.force > 0.02f, loud, 1f + Mathf.Sin(Tornado.time * 0.7f) * 0.05f);
+            roar.Set(true, loud * SoundSpace.lull, Mathf.Lerp(0.82f, 1f, Tornado.grow));
+            howl.Set(Tornado.force > 0.02f, loud * SoundSpace.lull, 1f + Mathf.Sin(Tornado.time * 0.7f) * 0.05f);
         }
 
         void Shake()

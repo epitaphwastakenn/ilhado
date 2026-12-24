@@ -28,6 +28,7 @@ namespace Ilhado
         float nextSense;
         float rock;
         float gain = 1f;
+        float veil = 1f;
         float cutoff = 22000f;
         float distance;
         Vector3 place;
@@ -103,11 +104,12 @@ namespace Ilhado
             transform.position = place;
             float open = Mathf.Clamp01(1f - rock / 24f);
             float muffled = Mathf.Lerp(260f, 5200f, open * open);
-            float tone = phase.state == MoleState.Bore ? muffled : cutoff;
+            float ceiling = veil < 1f ? SoundSpace.shelterCeiling : 22000f;
+            float tone = phase.state == MoleState.Bore ? Mathf.Min(muffled, ceiling) : cutoff;
             float coming = Mathf.Clamp01(age / MolePlan.warning);
             bool alive = phase.state < MoleState.Dead;
             bool outside = phase.state > MoleState.Bore && alive;
-            Loop(Track.Rumble, library.rumble, alive ? Mathf.Lerp(0.55f, 1f, coming) * Carry(distance, 42f, 1.7f) * (outside ? 0.75f : 1f) : 0f, 1f + 0.06f * coming, Mathf.Min(1800f, tone + 500f));
+            Loop(Track.Rumble, library.rumble, alive ? Mathf.Lerp(0.55f, 1f, coming) * Carry(distance, 42f, 1.7f) * (outside ? 0.75f : 1f) * veil : 0f, 1f + 0.06f * coming, Mathf.Min(ceiling, Mathf.Min(1800f, tone + 500f)));
             Loop(Track.Bore, library.bore, alive ? Carry(distance, phase.state == MoleState.Bore ? 17f : 20f, 1.9f) * (phase.state == MoleState.Grind ? 0.45f : phase.state == MoleState.Overload ? 0.3f : 1f) * gain : 0f, 0.92f + 0.12f * coming, tone);
             Loop(Track.Engine, library.engine, outside ? 0.9f * Carry(distance, 24f, 1.7f) * gain : 0f, phase.state == MoleState.Overload ? 1f + 0.45f * phase.age / MolePlan.overload : 1f, tone);
             Loop(Track.Crush, library.crushLoop, outside && Time.time < crushing ? 0.95f * Carry(distance, 22f, 1.7f) * gain : 0f, 1f, tone);
@@ -119,7 +121,7 @@ namespace Ilhado
             float near = Carry(distance, 70f, 1.6f) * gain;
             bool first = !blasted;
             Once(ref blasted, Track.Blast, library.detonate, after, near * power, Mathf.Max(500f, cutoff), true);
-            if (first && blasted) Shot(Track.BlastFar, library.detonateFar, after, Mathf.Clamp01(Carry(distance, 260f, 1.6f) * (1.1f - near)) * power, 1800f);
+            if (first && blasted) Shot(Track.BlastFar, library.detonateFar, after, Mathf.Clamp01(Carry(distance, 260f, 1.6f) * (1.1f - near)) * power * veil, Mathf.Min(1800f, ceiling));
             Once(ref stopped, Track.Stop, library.shutdown, mole.stopped > 0f ? age - mole.stopped : -1f, Carry(distance, 34f, 1.7f) * gain, cutoff, true);
             if (phase.state >= MoleState.Dead) sources[(int)Track.Overload].Stop();
         }
@@ -133,7 +135,12 @@ namespace Ilhado
             gain = 1f;
             cutoff = 22000f;
             rock = distance < 90f ? Rock(head, ear) : distance;
-            if (state == MoleState.Bore) return;
+            veil = SoundSpace.Veil(head);
+            if (state == MoleState.Bore)
+            {
+                gain = veil;
+                return;
+            }
             bool audible = SoundSpace.Resolve(head, 420f, true, out SoundSpace.Heard heard);
             if (audible)
             {
