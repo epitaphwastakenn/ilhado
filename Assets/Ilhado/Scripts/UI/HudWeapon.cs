@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudWeapon : MonoBehaviour, IHudElement
+    public class HudWeapon : MonoBehaviour, IHudElement, IHudLayer
     {
         public float width = 340f;
         public float height = 106f;
@@ -40,6 +40,8 @@ namespace Ilhado
         const float launcherHeight = 40f;
 
         public float visibleHeight => visible ? panel.sizeDelta.y + (launcherRow.gameObject.activeSelf ? launcherHeight + 6f : 0f) : 0f;
+
+        public bool isEmpty => !panel.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

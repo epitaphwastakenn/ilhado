@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class HudGlare : MonoBehaviour, IHudElement
+    public class HudGlare : MonoBehaviour, IHudElement, IHudLayer
     {
         static readonly Color hotColor = new Color(1f, 0.97f, 0.88f, 1f);
         static readonly Color lateColor = new Color(1f, 0.72f, 0.34f, 1f);
@@ -34,6 +34,8 @@ namespace Ilhado
             latest = Mathf.Clamp01(amount);
             pending = Mathf.Max(pending, latest);
         }
+
+        public bool isEmpty => !veil.enabled;
 
         public void Build(Hud owner)
         {

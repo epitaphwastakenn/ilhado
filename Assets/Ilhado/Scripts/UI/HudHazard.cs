@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public partial class HudHazard : MonoBehaviour, IHudElement
+    public partial class HudHazard : MonoBehaviour, IHudElement, IHudLayer
     {
         static readonly Color doseColor = new Color(0.72f, 0.95f, 0.28f, 1f);
         static readonly Color panelColor = new Color(0.07f, 0.09f, 0.04f, 0.76f);
@@ -37,6 +37,8 @@ namespace Ilhado
         public float shown01 => fill != null ? fill.fillAmount : 0f;
         public float visor01 => mask;
         public bool isVisorShown => visor != null && visor.enabled;
+
+        public bool isEmpty => !visor.enabled && !sickness.enabled && group.alpha <= 0f && maskGroup.alpha <= 0f;
 
         public void Build(Hud owner)
         {

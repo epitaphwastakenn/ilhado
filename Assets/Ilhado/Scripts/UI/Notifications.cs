@@ -41,6 +41,7 @@ namespace Ilhado
         Entry lineSource;
         int lineCount;
         bool headless;
+        Canvas canvas;
         readonly List<Entry> entries = new List<Entry>();
         readonly Stack<Entry> pool = new Stack<Entry>();
 
@@ -54,6 +55,7 @@ namespace Ilhado
         public void Build(Hud owner)
         {
             hud = owner;
+            canvas = GetComponent<Canvas>();
             headless = owner != null && owner.headless;
             column = UiKit.CreateRect("Column", transform);
             UiKit.Place(column, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-HudStack.edge, HudStack.edge), new Vector2(width, 10f));
@@ -157,6 +159,8 @@ namespace Ilhado
             slot.Show(!small && entries.Count > 0, 0f);
             UpdateLine(small && entries.Count > 0 && !InviteShown() ? entries[entries.Count - 1] : null);
             if (!small && entries.Count > 0) Arrange(1f - Mathf.Exp(-14f * dt));
+            bool full = entries.Count > 0 || line.group.alpha > 0f;
+            if (canvas != null && canvas.enabled != full) canvas.enabled = full;
         }
 
         bool InviteShown() => hud.groupHints != null && hud.groupHints.shownInvite.Length > 0;

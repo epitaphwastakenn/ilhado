@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudBreath : MonoBehaviour, IHudElement
+    public class HudBreath : MonoBehaviour, IHudElement, IHudLayer
     {
         static readonly Color airColor = new Color(0.62f, 0.9f, 1f, 1f);
         static readonly Color panelColor = new Color(0.05f, 0.1f, 0.13f, 0.72f);
@@ -25,6 +25,8 @@ namespace Ilhado
 
         public float shown01 => fill != null ? fill.fillAmount : 0f;
         public bool isShown => group != null && group.alpha > 0.5f;
+
+        public bool isEmpty => group.alpha <= 0f;
 
         public void Build(Hud owner)
         {

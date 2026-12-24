@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudVehicle : MonoBehaviour, IHudElement
+    public class HudVehicle : MonoBehaviour, IHudElement, IHudLayer
     {
         public float width = 340f;
         public float height = 122f;
@@ -46,6 +46,8 @@ namespace Ilhado
             public Color color;
             public float value = 1f;
         }
+
+        public bool isEmpty => !panel.gameObject.activeSelf && !hintPanel.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

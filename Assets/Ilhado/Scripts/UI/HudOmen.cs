@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudOmen : MonoBehaviour, IHudElement
+    public class HudOmen : MonoBehaviour, IHudElement, IHudLayer
     {
         const float writeSpeed = 34f;
         const float fadeIn = 0.6f;
@@ -31,6 +31,8 @@ namespace Ilhado
 
         public bool isShowing => playing;
         public string text => voice != null ? voice.text : null;
+
+        public bool isEmpty => !root.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

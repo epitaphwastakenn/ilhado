@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudStatus : MonoBehaviour, IHudElement
+    public class HudStatus : MonoBehaviour, IHudElement, IHudLayer
     {
         const float numbSpan = 15f;
 
@@ -21,6 +21,8 @@ namespace Ilhado
         bool shown = true;
         bool numb;
         readonly List<Image> edges = new List<Image>();
+
+        public bool isEmpty => !shown;
 
         public void Build(Hud owner)
         {
