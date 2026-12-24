@@ -119,6 +119,7 @@ namespace Ilhado
         readonly List<StructurePiece> postScratch = new List<StructurePiece>();
         readonly List<CollapseCheck> collapseQueue = new List<CollapseCheck>();
         readonly List<CollapseCheck> dueChecks = new List<CollapseCheck>();
+        readonly HashSet<StructurePiece> heldPieces = new HashSet<StructurePiece>();
         readonly Collider[] overlapBuffer = new Collider[160];
         readonly RaycastHit[] rayBuffer = new RaycastHit[16];
         bool physicsDirty;
@@ -913,6 +914,7 @@ namespace Ilhado
             collapseQueue.RemoveRange(write, collapseQueue.Count - write);
             if (dueChecks.Count == 0) return;
             SyncPhysics();
+            heldPieces.Clear();
             for (int i = 0; i < dueChecks.Count; i++)
             {
                 CollapseCheck check = dueChecks[i];
@@ -924,11 +926,18 @@ namespace Ilhado
                     bool hung = check.doorway && piece.kind == PieceKind.Door && HorizontalDistance(piece.place, check.position) < 0.4f;
                     if (!hung && piece.kind != PieceKind.Placeable) continue;
                     float above = piece.place.y - check.position.y;
-                    if (above < -0.4f || above > check.height) continue;
-                    if (!HasSupport(piece)) piece.ServerDestroy(true);
+                    if (above < -0.4f || above > check.height || heldPieces.Contains(piece)) continue;
+                    if (HasSupport(piece))
+                    {
+                        heldPieces.Add(piece);
+                        continue;
+                    }
+                    piece.ServerDestroy(true);
+                    heldPieces.Clear();
                 }
                 DropLoose(check.position, check.height);
             }
+            heldPieces.Clear();
         }
 
         void WatchGroups(GroupManager groups)
