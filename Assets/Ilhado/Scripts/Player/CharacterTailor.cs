@@ -41,6 +41,7 @@ namespace Ilhado
                 if (influenceCount == start) influences[influenceCount++] = new BoneWeight1 { boneIndex = 0, weight = 1f };
                 influenceCounts[i] = (byte)(influenceCount - start);
             }
+            Level();
         }
 
         public Mesh ToMesh(string name, Bounds bounds, Matrix4x4[] bindposes)
@@ -54,7 +55,14 @@ namespace Ilhado
                 mesh.SetBoneWeights(influenceCounts.GetSubArray(0, vertexCount), influences.GetSubArray(0, influenceCount));
                 mesh.bindposes = bindposes;
             }
-            mesh.SetTriangles(indices, 0, indexCount, 0, false);
+            bool leveled = bindposes != null && ranges.Count > 1;
+            if (leveled)
+            {
+                mesh.SetTriangles(layered, 0, layeredCount, 0, false);
+                mesh.lodCount = ranges.Count;
+                mesh.SetLods(ranges, 0);
+            }
+            else mesh.SetTriangles(indices, 0, indexCount, 0, false);
             mesh.bounds = bounds;
             mesh.UploadMeshData(true);
             return mesh;

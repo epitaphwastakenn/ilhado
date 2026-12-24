@@ -32,6 +32,7 @@ namespace Ilhado
             new SunShadow { distance = 200f, size = 4096, cascades = 4, softness = SoftShadowQuality.High }
         };
 
+        static readonly float[] shapeThresholds = { 4f, 2.5f, 1.5f, 1f, 0.7f };
         static readonly int seaQualityId = Shader.PropertyToID("_SeaQuality");
         static readonly int wellStepsId = Shader.PropertyToID("_WellSteps");
         static readonly float[] wellSteps = { 16f, 24f, 38f, 38f };
@@ -140,6 +141,7 @@ namespace Ilhado
         void Apply()
         {
             QualitySettings.lodBias = GraphicsOptions.viewBias;
+            QualitySettings.meshLodThreshold = shapeThresholds[GraphicsOptions.view.value];
             Pace();
             Shader.SetGlobalFloat(seaQualityId, GraphicsOptions.water.value);
             Shader.SetGlobalFloat(wellStepsId, wellSteps[Mathf.Clamp(GraphicsOptions.Look(GraphicsOptions.sky), 0, wellSteps.Length - 1)]);

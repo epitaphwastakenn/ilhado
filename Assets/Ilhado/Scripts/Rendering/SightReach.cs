@@ -23,6 +23,7 @@ namespace Ilhado
         float lastItem;
 
         public bool suspended;
+        public float detail { get; private set; } = 1f;
 
         public void Adapt(Camera view)
         {
@@ -36,6 +37,7 @@ namespace Ilhado
             float zoom = Mathf.Tan(GameSettings.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(zoomFloor, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad));
             float gain = suspended ? 100f : Mathf.Max(1f, zoom);
             int level = GraphicsOptions.view.value;
+            detail = Mathf.Max(1f, zoom) * Mathf.Clamp(GraphicsOptions.viewBias * 0.5f, 0.5f, 1.5f);
             Limit(view, Mathf.Min(bodyReach[level] * gain, openFar), Mathf.Min(itemReach[level] * gain, openFar));
             float far = suspended ? openFar : FarFor(view.transform.position);
             if (Mathf.Abs(view.farClipPlane - far) > 0.5f) view.farClipPlane = far;
