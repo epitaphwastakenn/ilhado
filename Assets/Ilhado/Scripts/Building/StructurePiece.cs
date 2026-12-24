@@ -57,7 +57,12 @@ namespace Ilhado
         Vector3 visualPosition;
         Quaternion visualRotation = Quaternion.identity;
         Vector3 visualScale = Vector3.one;
+        Vector3 leftPost;
+        Vector3 rightPost;
 
+        public Vector3 place { get; private set; }
+        public Quaternion facing { get; private set; } = Quaternion.identity;
+        public float facingYaw { get; private set; }
         public bool isAlive => !destroyed && health.Value > 0f;
         public bool isDestroyed => destroyed;
         public bool slanted => kind == PieceKind.DiagonalWall || BuildText.IsWallLike(kind) && boundsSize.x > BuildingSystem.cellSize + 0.5f;
@@ -131,8 +136,19 @@ namespace Ilhado
             }
         }
 
+        void NotePlace()
+        {
+            place = transform.position;
+            facing = transform.rotation;
+            facingYaw = facing.eulerAngles.y;
+            Vector3 reach = facing * Vector3.right;
+            leftPost = place + reach * -BuildingSystem.EndOf(this);
+            rightPost = place + reach * BuildingSystem.EndOf(this);
+        }
+
         public override void OnNetworkSpawn()
         {
+            NotePlace();
             health.OnValueChanged += OnHealthChanged;
             ownerName.OnValueChanged += OnOwnerChanged;
             ownerText = ownerName.Value.ToString();
@@ -220,7 +236,7 @@ namespace Ilhado
             return player != null ? player.displayName : null;
         }
 
-        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.EndOf(this) : BuildingSystem.EndOf(this));
+        public Vector3 PostPosition(int end) => end == 0 ? leftPost : rightPost;
 
         public void SetPostSize(int end, float size)
         {

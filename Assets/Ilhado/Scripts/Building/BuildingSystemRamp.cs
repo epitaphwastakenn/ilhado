@@ -13,7 +13,7 @@ namespace Ilhado
 
         public static float RampHeight(StructurePiece ramp, Vector3 point)
         {
-            Vector3 local = Quaternion.Inverse(ramp.transform.rotation) * (point - ramp.transform.position);
+            Vector3 local = Quaternion.Inverse(ramp.facing) * (point - ramp.place);
             return Mathf.Clamp01((local.z + halfCell) / cellSize) * halfRise;
         }
 
@@ -33,8 +33,8 @@ namespace Ilhado
             for (int i = 0; i < nearby.Count; i++)
             {
                 StructurePiece piece = nearby[i];
-                Vector3 origin = piece.transform.position;
-                Quaternion pieceRotation = piece.transform.rotation;
+                Vector3 origin = piece.place;
+                Quaternion pieceRotation = piece.facing;
                 Vector3 forward = pieceRotation * Vector3.forward;
                 if (piece.kind == PieceKind.Ramp)
                 {
@@ -126,8 +126,8 @@ namespace Ilhado
             StructurePiece lower = FindRamp(cell - step, rotation, ally);
             StructurePiece upper = FindRamp(cell + step, rotation, ally);
             if (lower == null && upper == null) return false;
-            if (lower != null && RampAnchored(lower.transform.position, rotation)) return true;
-            if (upper != null && RampAnchored(upper.transform.position, rotation)) return true;
+            if (lower != null && RampAnchored(lower.place, rotation)) return true;
+            if (upper != null && RampAnchored(upper.place, rotation)) return true;
             return RampGrounded(cell, rotation);
         }
 
@@ -149,8 +149,8 @@ namespace Ilhado
             {
                 StructurePiece surface = supportScratch[i];
                 if (!BuildText.IsTriangle(surface.kind) || (ally != null && !IsAlly(surface, ally))) continue;
-                if (Mathf.Abs(surface.transform.position.y - middle.y) > heightTolerance || HorizontalDistance(surface.transform.position, middle) > positionTolerance) continue;
-                if (Vector3.Angle(surface.transform.rotation * new Vector3(1f, 0f, 1f), outward) < 3f && !IsWhole(surface)) return true;
+                if (Mathf.Abs(surface.place.y - middle.y) > heightTolerance || HorizontalDistance(surface.place, middle) > positionTolerance) continue;
+                if (Vector3.Angle(surface.facing * new Vector3(1f, 0f, 1f), outward) < 3f && !IsWhole(surface)) return true;
             }
             return false;
         }
@@ -159,12 +159,13 @@ namespace Ilhado
         {
             SpanOf(kind, cell.y, out float low, out float high);
             QueryNearby(cell, cellSize * 1.5f, slantScratch);
+            float crossing = rotation.eulerAngles.y + 45f;
             for (int i = 0; i < slantScratch.Count; i++)
             {
                 StructurePiece piece = slantScratch[i];
                 if (kind != PieceKind.Ramp && piece.kind != PieceKind.Ramp || !BuildText.IsSurface(piece.kind) && !FillsCell(piece.kind)) continue;
-                if (!SameYaw(rotation.eulerAngles.y + 45f, piece.transform.eulerAngles.y, 90f, 3f)) continue;
-                SpanOf(piece.kind, piece.transform.position.y, out float bottom, out float top);
+                if (!SameYaw(crossing, piece.facingYaw, 90f, 3f)) continue;
+                SpanOf(piece.kind, piece.place.y, out float bottom, out float top);
                 if (low < top - spanMargin && bottom < high - spanMargin && FootprintsOverlap(kind, cell, rotation, piece, 0.06f)) return piece;
             }
             return null;
@@ -174,7 +175,7 @@ namespace Ilhado
         {
             StructurePiece ramp = FindKindAt(PieceKind.Ramp, cell, positionTolerance, heightTolerance, null);
             if (ramp == null || (ally != null && !IsAlly(ramp, ally))) return null;
-            return SameYaw(rotation.eulerAngles.y, ramp.transform.eulerAngles.y, 360f, 3f) ? ramp : null;
+            return SameYaw(rotation.eulerAngles.y, ramp.facingYaw, 360f, 3f) ? ramp : null;
         }
 
         static bool RampGrounded(Vector3 cell, Quaternion rotation)
