@@ -463,10 +463,12 @@ namespace Ilhado
             if (!IsSpawned) return;
             if (sleeping && SleepsOn(Time.deltaTime)) return;
             if (animState.Value == (byte)EnemyAnim.Dead) Soften();
-            TickPass(Time.deltaTime);
+            float dt = Time.deltaTime;
+            if (resting && RestsOn(ref dt)) return;
+            TickPass(dt);
             if (!IsServer) return;
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
-            ServerTick(Time.deltaTime);
+            ServerTick(dt);
             serverMilliseconds += (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000f / System.Diagnostics.Stopwatch.Frequency;
         }
 
@@ -537,6 +539,7 @@ namespace Ilhado
                 if (!special) TrackProgress(dt, desired);
                 Recover(dt);
                 UpdateAnimState();
+                resting = CanRest(position);
             }
             FlushHitFx();
         }

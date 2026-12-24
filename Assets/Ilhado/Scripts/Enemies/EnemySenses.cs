@@ -26,6 +26,8 @@ namespace Ilhado
         const float reactionTime = 0.4f;
         const float chaseMemory = 4.5f;
         const float siegeMemory = 14f;
+        const float restRange = 62f;
+        const float restInterval = 0.05f;
 
         float lastThink;
         float suspicion;
@@ -44,6 +46,8 @@ namespace Ilhado
         float idleLookTimer;
         Vector3 prowlPoint;
         float prowlUntil;
+        bool resting;
+        float rested;
 
         public EnemyMood mood { get; private set; }
         public bool isAwake => !sleeping && lastThink > 0f;
@@ -359,6 +363,32 @@ namespace Ilhado
                 goal = NextProwl(position);
             }
             return !IsSafe(goal);
+        }
+
+        bool RestsOn(ref float dt)
+        {
+            if (IsUntouched())
+            {
+                rested += dt;
+                if (rested < restInterval) return true;
+                dt = rested;
+            }
+            resting = false;
+            rested = 0f;
+            return false;
+        }
+
+        bool CanRest(Vector3 position)
+        {
+            if (nearestPlayerDistance <= restRange || lastThink <= 0f || isChampion || passing || !IsUntouched()) return false;
+            if (moving || windupTimer > 0f || attackHold > 0f || shotsLeft > 0 || staggerTimer > 0f || dodgeTimer > 0f || planarVelocity.sqrMagnitude > 0.0001f) return false;
+            return controller != null && controller.enabled && controller.isGrounded && Flat(transform.position - position).sqrMagnitude < 0.000001f;
+        }
+
+        bool IsUntouched()
+        {
+            if (mood != EnemyMood.Patrol || sleeping || returning || dismissed || pendingHit || isTossed || slowTimer > 0f || frostTimer > 0f || poisonTimer > 0f) return false;
+            return target is null && foe is null && hunted is null && watched is null && bashTarget is null && grudge is null && knockback.sqrMagnitude < 0.0001f && isAlive;
         }
 
         void LookAround(float dt)
