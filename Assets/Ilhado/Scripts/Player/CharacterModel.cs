@@ -148,6 +148,7 @@ namespace Ilhado
         bool initialized;
         bool renderingEnabled;
         bool externallyDriven;
+        bool following;
         bool flashlightOn;
         HoldStyle holdStyle;
         float supportReach = 0.3f;
@@ -232,6 +233,12 @@ namespace Ilhado
 
         void LateUpdate()
         {
+            if (following || externallyDriven && unseen > 0f)
+            {
+                following = false;
+                StepSeen(Time.deltaTime);
+                return;
+            }
             if (!autoAnimate || externallyDriven) return;
             inputVelocity = Vector3.zero;
             inputGrounded = true;
@@ -411,6 +418,19 @@ namespace Ilhado
             actionActive = true;
             actionTime = 0f;
             actionDuration = DurationOf(action);
+        }
+
+        public void Follow(Vector3 worldVelocity, bool sprinting, bool aiming)
+        {
+            EnsureInitialized();
+            externallyDriven = true;
+            following = true;
+            inputVelocity = worldVelocity;
+            inputGrounded = true;
+            inputCrouching = false;
+            inputSprinting = sprinting;
+            inputAiming = aiming;
+            inputPitch = 0f;
         }
 
         public void Animate(

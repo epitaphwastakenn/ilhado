@@ -353,7 +353,7 @@ namespace Ilhado
             }
             bool aiming = enemy.isRanged && (windingUp || lastState == (byte)EnemyAnim.Attack);
             if (enemy.isPolice) CarryGun(aiming);
-            model.Animate(velocity, true, false, speed > enemy.moveSpeed * 0.8f, aiming, 0f, dt);
+            model.Follow(velocity, speed > enemy.moveSpeed * 0.8f, aiming);
             float turn = Mathf.Sin(animTime * 1.7f + noiseSeed);
             visual.localRotation = baseRotation * Quaternion.Euler(strikePulse * 9, aiming ? 0 : turn * 4, windingUp ? -5 : turn * 1.5f);
             visual.localScale = baseScale * SpawnPop();
