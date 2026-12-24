@@ -155,6 +155,18 @@ namespace Ilhado
             yield return Wait(2f);
             Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
             List<Stop> stops = Stops();
+            if (Has("-curto"))
+            {
+                string[] few = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
+                foreach (Stop stop in stops.Where(one => few.Any(start => one.name.StartsWith(start))))
+                {
+                    player.motor.Teleport(stop.point, 0f);
+                    yield return Sample("curto", stop, 2.5f, 3f);
+                }
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-album"))
             {
                 yield return Album(stops);
