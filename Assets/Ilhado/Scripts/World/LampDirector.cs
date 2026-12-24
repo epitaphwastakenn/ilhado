@@ -35,6 +35,11 @@ namespace Ilhado
         const int beamRays = 5;
         const float reliefBias = 0.7f;
         const float snugBias = 1.5f;
+        const float sealedBias = 0f;
+        const float wallDepth = 0.24f;
+        const float roofDepth = 0.13f;
+        const float leafDepth = 0.03f;
+        const float leastHalo = 0.3f;
         const float snugReach = 0.42f;
         const float sunnyBlend = 0.1f;
         const float sunnyGloom = 0.3f;
@@ -387,7 +392,7 @@ namespace Ilhado
             lamp.target.shadows = style;
         }
 
-        static float BiasOf(LampShade lamp) => lamp.target.type != LightType.Point ? beamBias : lamp.snug ? snugBias : reliefBias;
+        static float BiasOf(LampShade lamp) => lamp.target.type != LightType.Point ? beamBias : lamp.roomed ? sealedBias : lamp.snug ? snugBias : reliefBias;
 
         static void Release(LampShade lamp)
         {
@@ -407,7 +412,7 @@ namespace Ilhado
             {
                 Quaternion turn = i == 0 ? Quaternion.identity : Quaternion.Euler(0f, 0f, i * 90f) * Quaternion.Euler(0f, spread, 0f);
                 distances[i] = float.MaxValue;
-                if (!Obstacle(lamp, beam.rotation * turn * Vector3.forward, range, buried, false, out float distance)) continue;
+                if (!Obstacle(lamp, beam.rotation * turn * Vector3.forward, range, buried, false, out float distance, out _)) continue;
                 distances[i] = distance;
                 walls++;
             }
@@ -435,14 +440,16 @@ namespace Ilhado
             int covers = 0;
             int above = 0;
             int around = 0;
+            float reach = float.MaxValue;
             for (int i = 0; i < directions.Length; i++)
             {
                 Vector3 direction = directions[i];
                 distances[i] = float.MaxValue;
                 bool up = direction.y > 0.6f;
                 if (up) above++;
-                if (!Obstacle(lamp, direction, up ? Mathf.Max(range, 12f) : range, buried, true, out float distance)) continue;
+                if (!Obstacle(lamp, direction, up ? Mathf.Max(range, 12f) : range, buried, true, out float distance, out float depth)) continue;
                 if (up) covers++;
+                reach = Mathf.Min(reach, depth);
                 if (distance > range) continue;
                 if (direction.y == 0f && distance < fortReach) around++;
                 distances[i] = distance;
@@ -450,15 +457,18 @@ namespace Ilhado
             }
             System.Array.Sort(distances);
             lamp.sheltered = buried || covers * 2 > above || around >= fortWalls;
+            lamp.roomed = lamp.sheltered && !buried;
             lamp.snug = distances[0] < snugReach;
             if (lamp.holding) lamp.target.shadowBias = BiasOf(lamp);
             lamp.open = !buried && walls < 3;
             lamp.safeRange = walls < 3 ? range : Mathf.Clamp(distances[2], smallestHalo, range);
+            if (lamp.roomed) lamp.safeRange = Mathf.Clamp(lamp.safeRange, Mathf.Min(leastHalo, range), Mathf.Max(leastHalo, reach));
         }
 
-        bool Obstacle(LampShade lamp, Vector3 direction, float reach, bool buried, bool floors, out float distance)
+        bool Obstacle(LampShade lamp, Vector3 direction, float reach, bool buried, bool floors, out float distance, out float depth)
         {
             distance = float.MaxValue;
+            depth = float.MaxValue;
             int count = Physics.RaycastNonAlloc(lamp.position, direction, hits, reach, Layers.groundMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
@@ -466,8 +476,17 @@ namespace Ilhado
                 if (!floors && hits[i].normal.y > 0.7f || !buried && hits[i].normal.y > 0.35f && IsGround(hits[i].collider)) continue;
                 if (hits[i].collider.GetComponentInParent<ResourceNode>() != null) continue;
                 distance = hits[i].distance;
+                depth = hits[i].normal.y > 0.35f ? float.MaxValue : distance * -Vector3.Dot(direction, hits[i].normal) + DepthOf(hits[i]);
             }
             return distance < float.MaxValue;
+        }
+
+        static float DepthOf(RaycastHit hit)
+        {
+            if (hit.normal.y < -0.35f) return roofDepth;
+            StructurePiece piece = hit.collider.GetComponentInParent<StructurePiece>();
+            if (piece == null || BuildText.IsWallLike(piece.kind)) return wallDepth;
+            return piece.kind == PieceKind.Door ? leafDepth : float.MaxValue;
         }
 
         float WallBefore(LampShade lamp)
