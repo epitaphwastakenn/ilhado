@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Ilhado
@@ -30,6 +31,9 @@ namespace Ilhado
 
         WorldSave loaded;
         WorldSave lastWritten;
+        WorldSave writingSave;
+        string writingPath;
+        Task<string> writing;
         string fileStem;
         string worldName;
         long createdTicks;
@@ -71,11 +75,13 @@ namespace Ilhado
 
         void OnDestroy()
         {
+            FinishWrite(false);
             if (Game.save == this) Game.save = null;
         }
 
         void Update()
         {
+            if (writing != null && writing.IsCompleted) FinishWrite(true);
             if (!sessionActive || !contentRestored || !Game.isServer) return;
             float now = Time.unscaledTime;
             if (playerSnapshotInterval > 0f && now >= nextSnapshot)
@@ -86,7 +92,7 @@ namespace Ilhado
             if (autosaveInterval > 0f && now >= nextAutosave)
             {
                 nextAutosave = now + autosaveInterval;
-                if (Write()) GameEvents.Notify("Mundo salvo automaticamente.", UiTheme.textDim);
+                WriteInBackground();
             }
         }
 
@@ -422,6 +428,36 @@ namespace Ilhado
 
         bool Write()
         {
+            if (!Prepare(out WorldSave save, out string path)) return false;
+            return Conclude(save, path, Store(save, savesFolder, path, prettyPrint, backupMinimumAge));
+        }
+
+        void WriteInBackground()
+        {
+            if (!Prepare(out WorldSave save, out string path)) return;
+            string folder = savesFolder;
+            bool pretty = prettyPrint;
+            float minimumAge = backupMinimumAge;
+            writingSave = save;
+            writingPath = path;
+            writing = Task.Run(() => Store(save, folder, path, pretty, minimumAge));
+        }
+
+        void FinishWrite(bool announce)
+        {
+            if (writing == null) return;
+            Task<string> task = writing;
+            WorldSave save = writingSave;
+            writing = null;
+            writingSave = null;
+            if (Conclude(save, writingPath, task.Result) && announce) GameEvents.Notify("Mundo salvo automaticamente.", UiTheme.textDim);
+        }
+
+        bool Prepare(out WorldSave save, out string path)
+        {
+            save = null;
+            path = null;
+            FinishWrite(true);
             if (!sessionActive)
             {
                 lastError = "nenhum mundo aberto.";
@@ -433,12 +469,9 @@ namespace Ilhado
                 return false;
             }
             if (string.IsNullOrEmpty(fileStem)) fileStem = FileStem(worldName);
-            WorldSave save;
-            string json;
             try
             {
                 save = Capture();
-                json = JsonUtility.ToJson(save, prettyPrint);
             }
             catch (Exception exception)
             {
@@ -446,14 +479,38 @@ namespace Ilhado
                 Debug.LogException(exception);
                 return false;
             }
-            string path = MainPath(fileStem);
-            if (!WriteFile(path, json)) return false;
+            path = MainPath(fileStem);
+            return true;
+        }
+
+        bool Conclude(WorldSave save, string path, string error)
+        {
+            if (error != null)
+            {
+                lastError = error;
+                return false;
+            }
             lastWritten = save;
             lastSaveTime = DateTime.Now;
             lastError = null;
             Debug.Log("[Save] Mundo \"" + worldName + "\" salvo: dia " + save.day + ", " + save.players.Count + " jogadores, " + save.structures.Count + " construções (" + path + ").");
             worldSaved?.Invoke(worldName);
             return true;
+        }
+
+        static string Store(WorldSave save, string folder, string path, bool pretty, float minimumAge)
+        {
+            string json;
+            try
+            {
+                json = JsonUtility.ToJson(save, pretty);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                return "erro ao montar o save (" + exception.Message + ").";
+            }
+            return WriteFile(folder, path, json, minimumAge);
         }
 
         WorldSave Capture()
@@ -500,7 +557,7 @@ namespace Ilhado
                 save.bossIntervalDays = config.bossIntervalDays;
             }
             SnapshotPlayers();
-            foreach (PlayerSave record in records.Values) save.players.Add(record);
+            foreach (PlayerSave record in records.Values) save.players.Add(record.Copy());
             save.players.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.OrdinalIgnoreCase));
             GroupSave[] groups = Game.groups != null ? Game.groups.Capture() : null;
             if (groups != null) save.groups.AddRange(groups);
@@ -508,7 +565,7 @@ namespace Ilhado
             List<StructureSave> structures = Game.building != null ? Game.building.CaptureStructures() : null;
             if (structures != null)
             {
-                save.structures = new List<StructureSave>(structures);
+                save.structures = structures;
                 save.structures.AddRange(carriedStructures);
             }
             else if (basis != null) save.structures.AddRange(basis.structures);
@@ -653,6 +710,7 @@ namespace Ilhado
 
         void ResetSession()
         {
+            FinishWrite(false);
             sessionActive = false;
             contentRestored = false;
             loaded = null;
@@ -668,33 +726,31 @@ namespace Ilhado
             carriedStructures.Clear();
         }
 
-        bool WriteFile(string path, string json)
+        static string WriteFile(string folder, string path, string json, float minimumAge)
         {
             string temp = path + tempSuffix;
             string backup = path + backupSuffix;
             try
             {
-                Directory.CreateDirectory(savesFolder);
-                byte[] bytes = new UTF8Encoding(false).GetBytes(json);
+                Directory.CreateDirectory(folder);
                 using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    stream.Write(bytes, 0, bytes.Length);
+                    using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 65536, true)) writer.Write(json);
                     stream.Flush(true);
                 }
                 if (!File.Exists(path))
                 {
                     File.Move(temp, path);
-                    return true;
+                    return null;
                 }
-                bool rotate = !File.Exists(backup) || (DateTime.UtcNow - File.GetLastWriteTimeUtc(path)).TotalSeconds >= backupMinimumAge;
+                bool rotate = !File.Exists(backup) || (DateTime.UtcNow - File.GetLastWriteTimeUtc(path)).TotalSeconds >= minimumAge;
                 ReplaceFile(temp, path, rotate ? backup : null);
-                return true;
+                return null;
             }
             catch (Exception exception)
             {
-                lastError = exception.Message;
                 Debug.LogError("[Save] Falha ao gravar " + path + ": " + exception);
-                return false;
+                return exception.Message;
             }
         }
 

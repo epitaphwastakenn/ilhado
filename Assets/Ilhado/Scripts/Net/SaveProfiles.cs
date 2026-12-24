@@ -131,6 +131,7 @@ namespace Ilhado
 
         void ServerMoveOwnership(string old, string next)
         {
+            FinishWrite(true);
             for (int i = 0; i < carriedStructures.Count; i++) MoveOwner(carriedStructures[i], old, next);
             if (Game.groups != null) Game.groups.ServerRenameMember(old, next);
             if (Game.building != null) Game.building.ServerRenameOwner(old, next);
