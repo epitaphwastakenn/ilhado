@@ -12,6 +12,12 @@ namespace Ilhado
         const float spawnPopDuration = 0.3f;
         const float groundFraction = 0.3f;
         const float farDistance = 140f;
+        const float paceDistance = 50f;
+        const float slowDistance = 90f;
+        const float paceInterval = 1f / 30f;
+        const float slowInterval = 1f / 20f;
+        const float calmDelay = 1f;
+        const float zoomedView = 45f;
         const float statusNotifyInterval = 3f;
 
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
@@ -19,6 +25,8 @@ namespace Ilhado
         static float lastHeadshotSoundTime = -1f;
         static float lastStatusNotify = -10f;
         static MaterialPropertyBlock impactBlock;
+        static int zoomFrame = -1;
+        static bool zoomed;
 
         [System.Serializable]
         public struct Joint
@@ -139,6 +147,9 @@ namespace Ilhado
         float hurtTimer;
         float farTimer;
         bool far;
+        float pace;
+        float waited;
+        float calmTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -147,6 +158,7 @@ namespace Ilhado
             lastHeadshotSoundTime = -1f;
             lastStatusNotify = -10f;
             impactBlock = null;
+            zoomFrame = -1;
         }
 
         void Awake()
@@ -184,6 +196,8 @@ namespace Ilhado
             gaitPhase = Random.value;
             gaitStep = Mathf.FloorToInt(gaitPhase);
             farTimer = 0f;
+            calmTime = 0f;
+            waited = 0f;
             fallSpeed = 0f;
             fallen = 0f;
             if (rig != null) rig.Restart();
@@ -276,11 +290,17 @@ namespace Ilhado
             landPulse = Mathf.MoveTowards(landPulse, 0f, dt * 3f);
             TickToss(dt);
             if (IsFar(dt)) return;
-            if (behaviour != null) behaviour.TickLook(dt);
-            if (model != null) AnimateHumanoid(dt);
-            else AnimateCreature(dt);
-            if (rig != null) rig.Tick(dt);
-            PoseToss();
+            waited += dt;
+            if (IsLively(dt) || waited >= pace)
+            {
+                float step = waited;
+                waited = 0f;
+                if (behaviour != null) behaviour.TickLook(step);
+                if (model != null) AnimateHumanoid(step);
+                else AnimateCreature(step);
+                if (rig != null) rig.Tick(step);
+                PoseToss();
+            }
             ShowStatuses(dt);
             Voice(dt);
         }
@@ -803,7 +823,24 @@ namespace Ilhado
             if (farTimer > 0f) return far;
             farTimer = 0.5f;
             far = !Watched(farDistance, false);
+            pace = far || Watched(paceDistance, false) ? 0f : Watched(slowDistance, false) ? paceInterval : slowInterval;
             return far;
+        }
+
+        bool IsLively(float dt)
+        {
+            bool busy = model != null || windingUp || lastState == (byte)EnemyAnim.Attack || strikePulse > 0f || hitPunch > 0f || toss.active || spawnAge < spawnPopDuration || behaviour != null && !behaviour.isSettled || Zoomed();
+            calmTime = busy ? 0f : calmTime + dt;
+            return calmTime < calmDelay + noiseSeed * 0.001f;
+        }
+
+        static bool Zoomed()
+        {
+            if (zoomFrame == Time.frameCount) return zoomed;
+            zoomFrame = Time.frameCount;
+            Camera view = HudProjection.LocalCamera();
+            zoomed = view != null && view.fieldOfView < zoomedView;
+            return zoomed;
         }
 
         public bool Watched(float range, bool guestsOnly)

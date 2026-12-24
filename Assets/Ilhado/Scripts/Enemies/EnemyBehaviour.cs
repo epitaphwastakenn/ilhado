@@ -7,6 +7,8 @@ namespace Ilhado
     [RequireComponent(typeof(Enemy))]
     public abstract class EnemyBehaviour : NetworkBehaviour
     {
+        const float settleSeconds = 3f;
+
         public NetworkVariable<byte> phase = new NetworkVariable<byte>(0);
 
         protected Enemy enemy;
@@ -22,6 +24,8 @@ namespace Ilhado
             enemy = GetComponent<Enemy>();
             look = GetComponent<EnemyAnimator>();
         }
+
+        public bool isSettled => shown && phase.Value == shownPhase && phaseAge > settleSeconds;
 
         public virtual bool isBusy => phase.Value != 0;
 
