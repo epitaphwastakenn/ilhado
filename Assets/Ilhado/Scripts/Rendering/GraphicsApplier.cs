@@ -46,6 +46,7 @@ namespace Ilhado
         Camera smoothedCamera;
 
         public static GraphicsApplier current { get; private set; }
+        public SightReach sight { get; } = new SightReach();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => current = null;
@@ -190,6 +191,7 @@ namespace Ilhado
             if (view.GetUniversalAdditionalCameraData().renderType == CameraRenderType.Overlay) return;
             bool world = view == watchedPixels.sourceCamera;
             if (world && view != smoothedCamera) ApplySmoothing();
+            if (world) sight.Adapt(view);
             float scale = world ? Oversampling() : 1f;
             if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;
         }
