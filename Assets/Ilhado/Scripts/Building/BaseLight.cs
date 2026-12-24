@@ -30,6 +30,8 @@ namespace Ilhado
         const float smokeReach = 45f;
         const float switchReach = 16f;
         const float douseHaste = 3.5f;
+        const float farReach = 110f;
+        const int farPause = 4;
 
         StructurePiece piece;
         LampShade shade;
@@ -44,6 +46,7 @@ namespace Ilhado
         string lightPrompt;
         string dousePrompt;
         bool headless;
+        bool settled;
 
         public bool isUsable => IsSpawned && (piece == null || piece.isAlive);
         public bool isWarm => isUsable && lit.Value && flame != null;
@@ -133,11 +136,20 @@ namespace Ilhado
             if (loose > 1) piece.ServerDestroy(true);
         }
 
+        bool Dozes()
+        {
+            if (shade.distance <= smokeReach) return false;
+            return !shade.seen && (shade.distance < farReach || (Time.frameCount + (int)seed) % farPause != 0);
+        }
+
         void Update()
         {
             if (IsServer && IsSpawned) HoldOn();
             if (headless || lamp == null || !IsSpawned) return;
             bool alive = piece == null || piece.isAlive;
+            bool steady = alive && level == (lit.Value ? 1f : 0f) && !MoleTremor.active;
+            if (steady && settled) return;
+            settled = steady && swingAngle <= 0f && (!lit.Value || flame == null && flicker <= 0f && sway <= 0f);
             level = Mathf.MoveTowards(level, lit.Value && alive ? 1f : 0f, Time.deltaTime * (lit.Value ? 4f : 7f));
             if (!alive && flame != null && flame.isEmitting) Show(false, false);
             bool on = level > 0.01f;
@@ -151,7 +163,7 @@ namespace Ilhado
             }
             float arc = swingAngle + tremor * 26f;
             if (swing != null && arc > 0f) swing.localRotation = rest * Quaternion.Euler(Mathf.Sin(time * 1.1f + seed) * arc, 0f, Mathf.Sin(time * 0.83f + seed * 1.7f) * arc * 0.7f);
-            if (!on) return;
+            if (!on || steady && Dozes()) return;
             float slow = Mathf.PerlinNoise(time * flickerSpeed * 0.3f, seed);
             float fast = Mathf.PerlinNoise(time * flickerSpeed, seed + 17.3f);
             float glow = 1f + flicker * (slow * 0.65f + fast * 0.35f - 0.5f) * 2f;
