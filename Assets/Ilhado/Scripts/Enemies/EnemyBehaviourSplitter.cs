@@ -107,7 +107,7 @@ namespace Ilhado
         {
             Enter(broken);
             EnemyManager manager = Game.enemies;
-            if (manager == null || string.IsNullOrEmpty(childId)) return;
+            if (manager == null || string.IsNullOrEmpty(childId) || !enemy.isZoneNative && Deadzone.Contains(transform.position, EnemyManager.zoneClearance)) return;
             PlayerAgent prey = info.fromPlayer ? Game.FindPlayer(info.attackerClientId) : NearestPlayer(transform.position, 40f);
             int count = Random.Range(childMin, childMax + 1);
             for (int i = 0; i < count; i++)

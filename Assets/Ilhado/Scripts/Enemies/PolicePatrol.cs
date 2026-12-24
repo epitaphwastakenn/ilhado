@@ -187,6 +187,7 @@ namespace Ilhado
                 node = partner != null ? partner.patrolNode : FarNode();
                 place = partner != null ? partner.transform.position + partner.transform.right : Node(node);
             }
+            if (Deadzone.Contains(place, EnemyManager.zoneClearance)) return;
             Enemy officer = Game.enemies.ServerSpawn(enemyId, place, HealthMultiplier());
             if (officer == null) return;
             officer.ServerAssignCamp(this, center, radius);

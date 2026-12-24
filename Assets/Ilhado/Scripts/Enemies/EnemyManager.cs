@@ -9,6 +9,7 @@ namespace Ilhado
     {
         public const float shotRange = 45f;
         public const float shotRangeMuffled = 15f;
+        public const float zoneClearance = 25f;
 
         public float cellSize = 4f;
         public float roamerInterval = 35f;
@@ -126,7 +127,7 @@ namespace Ilhado
             {
                 Vector3 spot = origin + Quaternion.Euler(0f, bearing + Random.Range(-20f, 20f) * (attempt + 1) * 0.5f, 0f) * Vector3.forward * distance;
                 if (!terrain.IsLand(spot.x, spot.z) || terrain.IsCaveFootprint(spot.x, spot.z) || NearAnyPlayer(spot, distance * 0.7f)) continue;
-                if (Game.pois != null && Game.pois.IsSafeZone(spot)) continue;
+                if (Game.pois != null && Game.pois.IsSafeZone(spot) || Deadzone.Contains(spot, zoneClearance + 2.5f)) continue;
                 int spawned = 0;
                 for (int i = 0; i < count; i++)
                 {
@@ -148,7 +149,7 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive || Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
+                if (player == null || !player.IsSpawned || !player.isAlive || Deadzone.Contains(player.transform.position, 0f) || Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
                 float distance = (player.transform.position - origin).sqrMagnitude;
                 if (distance >= nearest) continue;
                 nearest = distance;
@@ -450,7 +451,7 @@ namespace Ilhado
             {
                 PlayerAgent player = players[i];
                 if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
-                if (Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
+                if (Deadzone.Contains(player.transform.position, 0f) || Game.pois != null && Game.pois.IsSafeZone(player.transform.position)) continue;
                 if (BossBase.IsFighting(player)) continue;
                 preyBuffer.Add(player);
             }
@@ -465,11 +466,11 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
             float keepAway = roamerMinDistance * 0.7f;
-            for (int attempt = 0; attempt < 8; attempt++)
+            for (int attempt = 0; attempt < 16; attempt++)
             {
                 if (!terrain.TrySpawnPoint(around, roamerMinDistance, roamerMaxDistance, out Vector3 point)) continue;
                 if (!terrain.IsLand(point.x, point.z)) continue;
-                if (Game.pois != null && Game.pois.IsSafeZone(point)) continue;
+                if (Game.pois != null && Game.pois.IsSafeZone(point) || Deadzone.Contains(point, zoneClearance + 3.5f)) continue;
                 if (NearAnyPlayer(point, keepAway) || Game.building != null && Game.building.IsBuiltNear(point, 6f)) continue;
                 spot = point;
                 return true;

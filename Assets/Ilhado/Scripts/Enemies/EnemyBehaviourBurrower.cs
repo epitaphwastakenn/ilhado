@@ -150,6 +150,11 @@ namespace Ilhado
             Vector3 step = offset.normalized * Mathf.Min(distance, tunnelSpeed * enemy.speedScale * dt);
             Vector3 next = position + step;
             next.y = SurfaceAt(next);
+            if (enemy.IsShutOut(position, step))
+            {
+                Rise(position);
+                return;
+            }
             if (!SoftGround(next))
             {
                 Vector3 around = Quaternion.Euler(0f, NetworkObjectId % 2 == 0 ? 70f : -70f, 0f) * step;

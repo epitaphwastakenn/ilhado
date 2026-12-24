@@ -302,6 +302,7 @@ namespace Ilhado
         public void ServerPrepare(float healthMultiplier, Vector3 homePosition)
         {
             prepared = true;
+            zoneNative = Deadzone.Contains(homePosition, 0f);
             preparedHealth = Mathf.Max(1f, maxHealth * Mathf.Max(0.05f, healthMultiplier));
             rewardMultiplier = Mathf.Clamp(healthMultiplier, 1f, 3f);
             home = homePosition;

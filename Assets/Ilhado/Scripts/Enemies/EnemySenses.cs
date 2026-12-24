@@ -136,6 +136,7 @@ namespace Ilhado
                 foe = null;
             }
             if (returning && Flat(position - home).magnitude < Mathf.Max(3f, patrolRadius * 0.5f)) returning = false;
+            ShunZone(position);
             ThinkFoe(position, now);
             if (isPolice) ThinkWatch(position, now, elapsed);
             targetReachable = engaged && !isRanged && knowsPrey && CanReachPrey();
@@ -228,7 +229,7 @@ namespace Ilhado
 
         public void Investigate(Vector3 point, bool urgent)
         {
-            if (!IsServer || !isAlive || engaged || returning || dismissed) return;
+            if (!IsServer || !isAlive || engaged || returning || dismissed || IsForbidden(point)) return;
             bool fresh = mood == EnemyMood.Patrol;
             mood = EnemyMood.Suspicious;
             sleeping = false;
@@ -341,7 +342,7 @@ namespace Ilhado
             {
                 prowlUntil = now + Random.Range(16f, 28f);
                 Vector2 blur = Random.insideUnitCircle.normalized * Random.Range(10f, 24f);
-                Vector3 around = nearestPlayer != null && nearestPlayer.isAlive && !IsSafe(nearestPlayer.transform.position) ? nearestPlayer.transform.position : position;
+                Vector3 around = nearestPlayer != null && nearestPlayer.isAlive && !IsSafe(nearestPlayer.transform.position) && !IsForbidden(nearestPlayer.transform.position) ? nearestPlayer.transform.position : position;
                 prowlPoint = around + new Vector3(blur.x, 0f, blur.y);
                 home = position;
             }

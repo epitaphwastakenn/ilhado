@@ -142,7 +142,9 @@ namespace Ilhado
         {
             EnemyManager manager = Game.enemies;
             if (manager == null || string.IsNullOrEmpty(enemyId)) return;
-            Enemy enemy = manager.ServerSpawn(enemyId, FindSpot(), HealthMultiplier());
+            Vector3 spot = FindSpot();
+            if (Deadzone.Contains(spot, EnemyManager.zoneClearance)) return;
+            Enemy enemy = manager.ServerSpawn(enemyId, spot, HealthMultiplier());
             if (enemy == null) return;
             enemy.ServerAssignCamp(this, center, radius);
             members.Add(enemy);
@@ -157,7 +159,7 @@ namespace Ilhado
                 var point = new Vector3(center.x + offset.x, center.y, center.z + offset.y);
                 if (terrain != null && terrain.isGenerated)
                 {
-                    if (!terrain.IsLand(point.x, point.z)) continue;
+                    if (!terrain.IsLand(point.x, point.z) || Deadzone.Contains(point, EnemyManager.zoneClearance)) continue;
                     point.y = terrain.GetHeight(point.x, point.z);
                 }
                 Vector3 bottom = point + Vector3.up * 0.9f;
