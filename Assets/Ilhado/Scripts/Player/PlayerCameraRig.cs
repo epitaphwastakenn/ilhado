@@ -95,7 +95,11 @@ namespace Ilhado
                 worldCamera.enabled = true;
                 worldCamera.fieldOfView = GameSettings.fieldOfView;
             }
-            if (viewModelCamera != null) viewModelCamera.enabled = true;
+            if (viewModelCamera != null)
+            {
+                viewModelCamera.cullingMask = Layers.viewModelMask;
+                viewModelCamera.enabled = true;
+            }
             if (listener == null && worldCamera != null) listener = worldCamera.GetComponent<AudioListener>();
             if (listener != null) listener.enabled = true;
             viewModelShown = true;
@@ -376,6 +380,7 @@ namespace Ilhado
             if (viewModelCamera == null || viewModelShown == visible) return;
             viewModelShown = visible;
             viewModelCamera.cullingMask = visible ? Layers.viewModelMask : 0;
+            viewModelCamera.enabled = visible && isActive;
         }
 
         void SetBodyHidden(bool hidden)
