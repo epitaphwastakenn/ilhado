@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class Nameplates : MonoBehaviour, IHudElement
+    public class Nameplates : MonoBehaviour, IHudElement, IHudLayer
     {
         public float allyRange = 600f;
         public float distanceLabelFrom = 25f;
@@ -31,6 +31,15 @@ namespace Ilhado
         Hud hud;
         RectTransform space;
         readonly List<Plate> plates = new List<Plate>();
+
+        public bool isEmpty
+        {
+            get
+            {
+                for (int i = 0; i < plates.Count; i++) if (plates[i].rect.gameObject.activeSelf) return false;
+                return true;
+            }
+        }
 
         public void Build(Hud owner)
         {

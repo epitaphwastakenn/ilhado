@@ -26,6 +26,8 @@ namespace Ilhado
         {
             public RectTransform rect;
             public bool shown;
+            public float rise;
+            public Vector2 place;
         }
 
         class PoiMark
@@ -44,6 +46,7 @@ namespace Ilhado
             public float width;
             public float away;
             public string measured;
+            public Vector2 place;
         }
 
         Hud hud;
@@ -122,7 +125,7 @@ namespace Ilhado
                     tick = line.rectTransform;
                     UiKit.Place(tick, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(2f, 8f));
                 }
-                ticks.Add(new Mark { rect = tick, shown = true });
+                ticks.Add(new Mark { rect = tick, shown = true, rise = named ? 3f : 0f });
                 tickAngles.Add(angle);
             }
             Image bottomMarker = UiKit.Panel(strip, "CenterBottom", UiTheme.accent, false);
@@ -218,7 +221,7 @@ namespace Ilhado
                     mark.shown = show;
                     mark.rect.gameObject.SetActive(show);
                 }
-                if (show) mark.rect.anchoredPosition = new Vector2(x, mark.rect.sizeDelta.y > 10f ? 3f : 0f);
+                if (show) UiKit.Move(mark.rect, ref mark.place, new Vector2(x, mark.rise));
             }
         }
 
@@ -297,7 +300,7 @@ namespace Ilhado
             if (mark.kind != poi.kind || !mark.shown) mark.diamond.color = MapIntel.KindColor(poi.kind);
             mark.kind = poi.kind;
             mark.wanted = true;
-            mark.rect.anchoredPosition = new Vector2(x, -2f);
+            UiKit.Move(mark.rect, ref mark.place, new Vector2(x, -2f));
             spans.Add(new Vector2(x - markSide, x + width));
             int meters = Mathf.RoundToInt(mark.away);
             if (meters == mark.shownMeters) return;
@@ -325,7 +328,7 @@ namespace Ilhado
                 {
                     Vector3 offset = boss.transform.position - local.transform.position;
                     float x = Mathf.Clamp(BearingTo(boss.transform.position, local.transform.position, heading) * pixels, -limit, limit);
-                    mark.rect.anchoredPosition = new Vector2(x, -2f);
+                    UiKit.Move(mark.rect, ref mark.place, new Vector2(x, -2f));
                     Flip(mark, x > limit - markSpan);
                     bool covered = Touches(mark.flipped ? x - markSpan : x, markSpan);
                     if (mark.compact != covered)
@@ -367,7 +370,7 @@ namespace Ilhado
                 if (distance < 3f || Mathf.Abs(x) > limit) continue;
                 if (used >= allyMarks.Count) allyMarks.Add(CreateAllyMark());
                 PoiMark mark = allyMarks[used++];
-                mark.rect.anchoredPosition = new Vector2(x, -2f);
+                UiKit.Move(mark.rect, ref mark.place, new Vector2(x, -2f));
                 Color color = groups.ColorOf(player);
                 if (mark.diamond.color != color)
                 {
@@ -532,10 +535,10 @@ namespace Ilhado
             float health = Mathf.Clamp01(boss.health01);
             bossIntro = Mathf.Min(1f, bossIntro + dt / 1.2f);
             float shown = Mathf.Min(health, 1f - (1f - bossIntro) * (1f - bossIntro));
-            bossFill.fillAmount = shown;
+            UiKit.Fill(bossFill, shown);
             if (shown >= bossTrailValue) bossTrailValue = shown;
             else bossTrailValue = Mathf.MoveTowards(bossTrailValue, shown, dt * 0.35f);
-            bossTrail.fillAmount = bossTrailValue;
+            UiKit.Fill(bossTrail, bossTrailValue);
         }
 
         void SetBossShown(bool show)

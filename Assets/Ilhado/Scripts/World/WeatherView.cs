@@ -56,6 +56,9 @@ namespace Ilhado
         float frost;
         Transform eye;
         bool ready;
+        readonly float[] driven = new float[7];
+        readonly Vector4[] shownStates = new Vector4[4];
+        readonly bool[] sentStates = new bool[4];
 
         public WeatherRoof roofs => roof;
         public bool isShowing => ready;
@@ -193,29 +196,29 @@ namespace Ilhado
                 else if (desert) sandy = Mathf.Max(sandy, thick * Mathf.Lerp(0.22f, 0.95f, gale));
                 else rainy = thick * Mathf.Lerp(0.22f, 0.7f, gale);
             }
-            Drive(rain, rainy * scale);
-            Drive(rainFar, rainy * scale);
-            Drive(splash, rainy * scale);
-            Drive(snow, snowy * scale);
-            Drive(snowFar, snowy * scale);
-            Drive(sand, sandy * scale);
-            Drive(sandFar, kind == WeatherKind.Sandstorm || gale > 0.05f ? sandy * scale : 0f);
+            Drive(0, rain, rainy * scale);
+            Drive(1, rainFar, rainy * scale);
+            Drive(2, splash, rainy * scale);
+            Drive(3, snow, snowy * scale);
+            Drive(4, snowFar, snowy * scale);
+            Drive(5, sand, sandy * scale);
+            Drive(6, sandFar, kind == WeatherKind.Sandstorm || gale > 0.05f ? sandy * scale : 0f);
             float strength = Mathf.Lerp(0.5f, 1f, now.strength);
             bool past = age >= 0f && now.kind != WeatherKind.Clear;
             float wetness = past && (now.kind == WeatherKind.Rain || now.kind == WeatherKind.Storm) ? WeatherPlan.Wetness(age, now.duration) * strength : 0f;
             float drifts = past ? WeatherPlan.Drifts(age, now.duration) * strength * Mathf.Max(arrive, system.isLive ? 0f : 1f) : 0f;
             float snowCover = now.kind == WeatherKind.Blizzard ? drifts : now.kind == WeatherKind.Snow ? drifts * 0.85f : 0f;
             float sandCover = now.kind == WeatherKind.Sandstorm ? drifts : 0f;
-            Shader.SetGlobalVector(wetId, new Vector4(wetness, rainy, snowCover, sandCover));
+            Push(0, wetId, new Vector4(wetness, rainy, snowCover, sandCover));
             float blowing = kind == WeatherKind.Blizzard || kind == WeatherKind.Sandstorm ? thick : kind == WeatherKind.Snow ? thick * 0.25f : kind == WeatherKind.Tornado && !tundra && !desert ? 0f : gale;
             Vector3 heading = now.direction;
             WeatherLook.dusting = dry && (snowCover > 0.004f || sandCover > 0.004f || blowing > 0.01f);
-            Shader.SetGlobalVector(driftId, new Vector4(blowing, kind == WeatherKind.Sandstorm || kind == WeatherKind.Tornado && desert ? 1f : 0f, heading.x, heading.z));
+            Push(1, driftId, new Vector4(blowing, kind == WeatherKind.Sandstorm || kind == WeatherKind.Tornado && desert ? 1f : 0f, heading.x, heading.z));
             float heat = kind == WeatherKind.Heat ? thick : 0f;
             Toggle(surface, dry && (wetness > 0.004f || snowCover > 0.004f || sandCover > 0.004f || blowing > 0.01f || heat > 0.01f));
             float chill = kind == WeatherKind.Blizzard ? thick * Weather.exposure01 : 0f;
             frost = Mathf.MoveTowards(frost, chill, dt * (chill > frost ? 0.12f : 0.3f));
-            Shader.SetGlobalVector(lensId, new Vector4(frost, kind == WeatherKind.Sandstorm ? thick * Weather.exposure01 : gale * Weather.exposure01, scale, 0f));
+            Push(2, lensId, new Vector4(frost, kind == WeatherKind.Sandstorm ? thick * Weather.exposure01 : gale * Weather.exposure01, scale, 0f));
             bool clouded = WeatherLook.cover > 0.003f || thick > 0.003f;
             Toggle(sky, (clouded || WeatherLook.rainbow > 0.003f) && dry);
             Toggle(air, dry && clouded && kind != WeatherKind.Heat);
@@ -247,13 +250,28 @@ namespace Ilhado
                 Vector3 half = vehicle.shape.extents - new Vector3(0.12f, 0.14f, 0.2f);
                 cabins[slot] = Matrix4x4.Scale(new Vector3(1f / Mathf.Max(0.1f, half.x), 1f / Mathf.Max(0.1f, half.y), 1f / Mathf.Max(0.1f, half.z))) * Matrix4x4.Translate(-vehicle.shape.center) * vehicle.transform.worldToLocalMatrix;
             }
-            Shader.SetGlobalFloat(cabinCountId, count);
+            var amount = new Vector4(count, 0f, 0f, 0f);
+            if (Differs(3, amount)) Shader.SetGlobalFloat(cabinCountId, count);
             if (count > 0) Shader.SetGlobalMatrixArray(cabinsId, cabins);
         }
 
-        void Drive(MeshRenderer target, float amount)
+        bool Differs(int slot, Vector4 wanted)
         {
-            if (target == null) return;
+            if (sentStates[slot] && shownStates[slot] == wanted) return false;
+            sentStates[slot] = true;
+            shownStates[slot] = wanted;
+            return true;
+        }
+
+        void Push(int slot, int id, Vector4 wanted)
+        {
+            if (Differs(slot, wanted)) Shader.SetGlobalVector(id, wanted);
+        }
+
+        void Drive(int slot, MeshRenderer target, float amount)
+        {
+            if (driven[slot] == amount || target == null) return;
+            driven[slot] = amount;
             bool visible = amount > 0.004f;
             if (target.enabled != visible) target.enabled = visible;
             if (visible) materials[target].SetFloat(amountId, amount);
@@ -266,6 +284,7 @@ namespace Ilhado
 
         void HideAll()
         {
+            for (int i = 0; i < driven.Length; i++) driven[i] = 0f;
             foreach (MeshRenderer target in materials.Keys) Toggle(target, false);
             if (volume != null) volume.weight = 0f;
         }

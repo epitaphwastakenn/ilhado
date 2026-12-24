@@ -29,9 +29,13 @@ namespace Ilhado
         public bool isLooted => opened.Value;
         public string tableId => !string.IsNullOrEmpty(lootTableId) ? lootTableId : networkLootTableId.Value.ToString();
 
+        protected override bool canRest => !IsServer || !hasLoot;
+
         public override void OnNetworkSpawn()
         {
             base.OnNetworkSpawn();
+            opened.OnValueChanged += OnLookChanged;
+            emptied.OnValueChanged += OnLookChanged;
             if (IsServer)
             {
                 SyncTableId();
@@ -41,6 +45,15 @@ namespace Ilhado
             }
             if (visual != null) visual.Show(opened.Value, !emptied.Value, true);
         }
+
+        public override void OnNetworkDespawn()
+        {
+            opened.OnValueChanged -= OnLookChanged;
+            emptied.OnValueChanged -= OnLookChanged;
+            base.OnNetworkDespawn();
+        }
+
+        void OnLookChanged(bool previous, bool next) => Stir();
 
         protected override void Update()
         {
@@ -73,6 +86,7 @@ namespace Ilhado
             if (!IsServer || save == null) return;
             ServerRestore(save.items);
             double now = Time.timeAsDouble;
+            Stir();
             hasLoot = true;
             opened.Value = save.opened;
             refillDelay = Mathf.Max(0f, save.refillSeconds);
@@ -86,6 +100,7 @@ namespace Ilhado
 
         public void ServerOpen(PlayerAgent player)
         {
+            Stir();
             SyncTableId();
             if (!hasLoot)
             {

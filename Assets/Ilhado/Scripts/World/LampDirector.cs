@@ -50,6 +50,7 @@ namespace Ilhado
         const int weighsPerFrame = 4;
         const int sampleCount = 7;
         const float weighInterval = 0.15f;
+        const float samplePause = 0.0166f;
         const float sampleReach = 60f;
         const float sampleTurn = 9f;
         const float dimmestHalo = 0.34f;
@@ -70,6 +71,7 @@ namespace Ilhado
         readonly bool[] sampled = new bool[sampleCount];
         Quaternion sampleTurned = Quaternion.identity;
         int sampleCursor;
+        float sampleTimer;
         Vector3 eye;
         Camera viewModelCamera;
         Color bounce = Color.clear;
@@ -120,6 +122,8 @@ namespace Ilhado
 
         static void ReadBudget() => budget = GraphicsOptions.lampBudget;
 
+        void Update() => PoiLamp.TickAll(Time.deltaTime);
+
         void LateUpdate()
         {
             Undim();
@@ -140,7 +144,7 @@ namespace Ilhado
             shadowEdge = pipeline != null ? pipeline.shadowDistance * (1f - pipeline.cascadeBorder) : 96f;
             inside = Game.dayNight != null && Mathf.Max(Game.dayNight.indoor, Game.dayNight.caveDarkness) > indoorShare;
             GeometryUtility.CalculateFrustumPlanes(view, planes);
-            Sample(view);
+            Sample(view, dt);
             Survey();
             Study();
             Choose();
@@ -153,10 +157,13 @@ namespace Ilhado
             sampleTurned = new Quaternion(0f, 0f, 0f, 0f);
         }
 
-        void Sample(Camera view)
+        void Sample(Camera view, float dt)
         {
             Quaternion turn = view.transform.rotation;
             bool all = Quaternion.Angle(turn, sampleTurned) > sampleTurn;
+            sampleTimer -= dt;
+            if (!all && sampleTimer > 0f) return;
+            sampleTimer = Mathf.Max(0f, sampleTimer + samplePause);
             if (all) sampleTurned = turn;
             for (int i = 0; i < (all ? sampleCount : 2); i++)
             {

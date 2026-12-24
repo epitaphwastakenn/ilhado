@@ -45,6 +45,7 @@ namespace Ilhado
         public Vehicle target => candidate;
         public Vector3 winchPoint => simulates && !body.isKinematic ? body.position + body.rotation * winchLocal : transform.TransformPoint(winchLocal);
         public Vector3 winchVelocity => simulates && !body.isKinematic ? body.GetPointVelocity(winchPoint) : velocity;
+        protected override bool isQuiet => base.isQuiet && load.Value == 0 && ReferenceEquals(parting, null);
         protected override bool guidesLanding => cargo == null && candidate == null;
         public override float roomNeeded => Mathf.Max(rotorRadius, base.roomNeeded);
         protected override float hangDepth => cargo != null ? Mathf.Max(0f, reel + held.roofHeight - held.shape.min.y - winchLocal.y + 0.9f) : 0f;

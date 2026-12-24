@@ -110,8 +110,9 @@ namespace Ilhado
         void ShowMask(ItemStack worn, bool near, bool exposed, bool clean, float dt)
         {
             bool wanted = near && !worn.isEmpty;
-            maskGroup.alpha = Mathf.MoveTowards(maskGroup.alpha, wanted ? 1f : 0f, dt * (wanted ? 5f : 2f));
-            maskSlot.Show(maskGroup.alpha > 0f, size.y);
+            float visible = Mathf.MoveTowards(maskGroup.alpha, wanted ? 1f : 0f, dt * (wanted ? 5f : 2f));
+            if (visible != maskGroup.alpha) maskGroup.alpha = visible;
+            maskSlot.Show(visible > 0f, size.y);
             if (!wanted)
             {
                 heardStage = -1;
@@ -122,7 +123,7 @@ namespace Ilhado
             float left01 = Mathf.Clamp01(left / GasMask.life);
             bool low = left <= GasMask.warning;
             bool blink = low && exposed && Mathf.Repeat(clock * (left < 10f ? 4f : 2.2f), 1f) < 0.5f;
-            maskFill.fillAmount = left01;
+            UiKit.Fill(maskFill, left01);
             maskFill.color = blink ? Color.white : GasMask.Tone(left01);
             maskLabel.color = low ? (blink ? Color.white : UiTheme.bad) : clean ? UiTheme.good : UiTheme.text;
             maskClock.color = maskLabel.color;

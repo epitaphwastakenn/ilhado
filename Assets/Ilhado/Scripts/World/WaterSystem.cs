@@ -41,6 +41,9 @@ namespace Ilhado
 
         static readonly int dryId = Shader.PropertyToID("_SeaDry");
 
+        static readonly Vector4[] shown = new Vector4[10];
+        static readonly bool[] sent = new bool[10];
+
         const float clockWrap = 9000f;
         const float clockSnap = 0.75f;
 
@@ -62,6 +65,7 @@ namespace Ilhado
         static void ResetStatics()
         {
             instance = null;
+            System.Array.Clear(sent, 0, sent.Length);
         }
 
         void Awake()
@@ -145,25 +149,33 @@ namespace Ilhado
             DayNightCycle cycle = Game.dayNight;
             float night = cycle != null ? cycle.nightBlend : 0f;
             Shader.SetGlobalVectorArray(swellId, WaterSurface.swellVectors);
-            Shader.SetGlobalVector(dryId, new Vector4(Deadzone.center.x, Deadzone.center.z, Deadzone.exists ? DeadzoneGround.dryReach : -1f, 0f));
+            Send(0, dryId, new Vector4(Deadzone.center.x, Deadzone.center.z, Deadzone.exists ? DeadzoneGround.dryReach : -1f, 0f));
             Shader.SetGlobalVector(surfId, WaterSurface.surfVector);
-            Shader.SetGlobalVector(surfShapeId, new Vector4(WaterSurface.travelPerPeriod, Game.terrain != null ? Game.terrain.boundaryRadius + 60f : 5000f, 0f, 0f));
+            Send(1, surfShapeId, new Vector4(WaterSurface.travelPerPeriod, Game.terrain != null ? Game.terrain.boundaryRadius + 60f : 5000f, 0f, 0f));
             Shader.SetGlobalVector(clockId, new Vector4(time, time, night, 0f));
             Shader.SetGlobalVector(windId, new Vector4(time * 0.9f, time * 0.4f, time * -0.5f, time * 0.85f));
-            Shader.SetGlobalVector(shallowId, look.shallow);
-            Shader.SetGlobalVector(deepId, look.deep);
-            Shader.SetGlobalVector(freshShallowId, look.freshShallow);
-            Shader.SetGlobalVector(freshDeepId, look.freshDeep);
-            Shader.SetGlobalVector(absorbId, look.absorb);
-            Shader.SetGlobalVector(foamTintId, look.foam);
+            Send(2, shallowId, look.shallow);
+            Send(3, deepId, look.deep);
+            Send(4, freshShallowId, look.freshShallow);
+            Send(5, freshDeepId, look.freshDeep);
+            Send(6, absorbId, look.absorb);
+            Send(7, foamTintId, look.foam);
             Shader.SetGlobalVector(lookId, new Vector4(look.shine.x, look.shine.y, look.shine.z, look.shine.w * Mathf.Lerp(1f, look.moonShine, night)));
-            Shader.SetGlobalVector(iceId, new Vector4(look.ice, 0f, 0f, 0f));
+            Send(8, iceId, new Vector4(look.ice, 0f, 0f, 0f));
             Shader.SetGlobalVector(murkId, Vector4.Lerp(look.murk, look.freshMurk, FreshShare()));
-            Shader.SetGlobalVector(murkShapeId, look.murkShape);
+            Send(9, murkShapeId, look.murkShape);
             PlayerAgent player = Game.localPlayer;
             Vector3 diver = player != null ? player.transform.position + Vector3.up * 0.5f : Vector3.zero;
             Shader.SetGlobalVector(diverId, new Vector4(diver.x, diver.y, diver.z, player != null && player.motor != null && player.motor.isInWater ? 1f : 0f));
             PushLight(cycle != null ? cycle.sun : RenderSettings.sun);
+        }
+
+        static void Send(int slot, int id, Vector4 wanted)
+        {
+            if (sent[slot] && shown[slot] == wanted) return;
+            sent[slot] = true;
+            shown[slot] = wanted;
+            Shader.SetGlobalVector(id, wanted);
         }
 
         static void PushLight(Light sun)

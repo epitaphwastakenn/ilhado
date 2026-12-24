@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class KillFeed : MonoBehaviour, IHudElement
+    public class KillFeed : MonoBehaviour, IHudElement, IHudLayer
     {
         public int maxEntries = 5;
         public float lifetime = 8f;
@@ -30,6 +30,8 @@ namespace Ilhado
         RectTransform column;
         readonly List<Entry> entries = new List<Entry>();
         readonly Stack<Entry> pool = new Stack<Entry>();
+
+        public bool isEmpty => entries.Count == 0;
 
         public void Build(Hud owner)
         {

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudWeather : MonoBehaviour, IHudElement
+    public class HudWeather : MonoBehaviour, IHudElement, IHudLayer
     {
         struct Mover
         {
@@ -48,6 +48,8 @@ namespace Ilhado
 
         public bool isShown => alpha > 0.01f;
         public RectTransform panel => root;
+
+        public bool isEmpty => !root.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {
@@ -160,7 +162,7 @@ namespace Ilhado
                 return;
             }
             if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
-            group.alpha = alpha;
+            if (group.alpha != alpha) group.alpha = alpha;
             if (!visible) return;
             if (Weather.kind != shown) Dress(Weather.kind);
             Explain();

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudVignette : MonoBehaviour, IHudElement
+    public class HudVignette : MonoBehaviour, IHudElement, IHudLayer
     {
         public float lowHealth = 0.3f;
         public float indicatorRadius = 180f;
@@ -30,6 +30,16 @@ namespace Ilhado
         float clock;
         float lastHealth = -1f;
         PlayerAgent boundPlayer;
+
+        public bool isEmpty
+        {
+            get
+            {
+                if (hurt.enabled || heal.enabled) return false;
+                for (int i = 0; i < indicators.Length; i++) if (indicators[i].timer > 0f) return false;
+                return true;
+            }
+        }
 
         public void Build(Hud owner)
         {

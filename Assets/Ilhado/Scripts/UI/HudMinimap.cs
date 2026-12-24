@@ -38,6 +38,15 @@ namespace Ilhado
             public Color shownColor;
             public bool shown = true;
             public bool pointing = true;
+            public Vector2 place;
+            public float turn;
+        }
+
+        class Reach
+        {
+            public Image area;
+            public Vector2 place;
+            public float size;
         }
 
         Hud hud;
@@ -53,7 +62,10 @@ namespace Ilhado
         readonly List<Blip> bags = new List<Blip>();
         readonly List<Blip> altars = new List<Blip>();
         readonly List<Blip> bosses = new List<Blip>();
-        readonly List<Image> reaches = new List<Image>();
+        readonly List<Reach> reaches = new List<Reach>();
+        Vector2 northPlace;
+        float mapTurn;
+        float arrowTurn;
         MapDefinition builtMap;
         int builtSeed = int.MinValue;
         MinimapMode mode;
@@ -177,7 +189,14 @@ namespace Ilhado
                 blip.pointing = pointing;
                 blip.pointer.gameObject.SetActive(pointing);
             }
-            if (pointing) blip.pointer.localRotation = Quaternion.Euler(0f, 0f, angle);
+            if (pointing) Turn(blip.pointer, ref blip.turn, angle);
+        }
+
+        static void Turn(RectTransform rect, ref float shown, float angle)
+        {
+            if (Mathf.Abs(shown - angle) < 0.01f) return;
+            shown = angle;
+            rect.localRotation = Quaternion.Euler(0f, 0f, angle);
         }
 
         void Update()
@@ -204,10 +223,10 @@ namespace Ilhado
             Vector2 edge = terrain.WorldToMap01(origin + Vector3.right * viewRadius);
             float half = edge.x - center.x;
             mapImage.uvRect = new Rect(center.x - half, center.y - half, half * 2f, half * 2f);
-            mapRect.localRotation = Quaternion.Euler(0f, 0f, heading);
-            arrow.localRotation = Quaternion.Euler(0f, 0f, heading - facing);
+            Turn(mapRect, ref mapTurn, heading);
+            Turn(arrow, ref arrowTurn, heading - facing);
             float ring = diameter * 0.5f - 11f;
-            north.anchoredPosition = new Vector2(-sine * ring, cosine * ring);
+            UiKit.Move(north, ref northPlace, new Vector2(-sine * ring, cosine * ring));
             UpdatePlaces();
             UpdateAltars();
             UpdateHomes(local);
@@ -251,7 +270,7 @@ namespace Ilhado
                 blip.shown = true;
                 blip.rect.gameObject.SetActive(true);
             }
-            blip.rect.anchoredPosition = new Vector2(x, y);
+            UiKit.Move(blip.rect, ref blip.place, new Vector2(x, y));
             return outside;
         }
 
@@ -282,15 +301,21 @@ namespace Ilhado
             {
                 Image area = UiKit.Panel(mapRect.parent, "Reach", new Color(flagColor.r, flagColor.g, flagColor.b, 0.8f), false);
                 area.sprite = MapIcons.reachSprite;
-                reaches.Add(area);
+                UiKit.Place(area.rectTransform, middle, middle, Vector2.zero, Vector2.zero);
+                reaches.Add(new Reach { area = area });
             }
             float dx = flag.transform.position.x - origin.x;
             float dz = flag.transform.position.z - origin.z;
             var place = new Vector2(dx * cosine - dz * sine, dx * sine + dz * cosine) * scale;
             float size = flag.radius * 2f * scale;
             bool near = place.magnitude < (diameter + size) * 0.5f;
-            UiKit.SetActive(reaches[index], near);
-            if (near) UiKit.Place(reaches[index].rectTransform, middle, middle, place, new Vector2(size, size));
+            Reach reach = reaches[index];
+            UiKit.SetActive(reach.area, near);
+            if (!near) return;
+            UiKit.Move(reach.area.rectTransform, ref reach.place, place);
+            if (reach.size == size) return;
+            reach.size = size;
+            reach.area.rectTransform.sizeDelta = new Vector2(size, size);
         }
 
         void UpdateHomes(PlayerAgent local)
@@ -317,7 +342,7 @@ namespace Ilhado
                 }
             }
             HideFrom(homes, used);
-            for (int i = claimed; i < reaches.Count; i++) UiKit.SetActive(reaches[i], false);
+            for (int i = claimed; i < reaches.Count; i++) UiKit.SetActive(reaches[i].area, false);
         }
 
         void Home(int index, Vector3 position, Color color, string glyph, bool tracked)
