@@ -15,7 +15,8 @@ namespace Ilhado
         public const float bracedSpread = 0.4f;
         const float legSide = 0.02f;
         const float legStart = 0.4f;
-        const float legTop = 0.048f;
+        const float legTop = 0.05f;
+        const float axleHalf = 0.042f;
 
         sealed class Entry
         {
@@ -302,7 +303,8 @@ namespace Ilhado
             {
                 Bounds box = boxes[Root(group, triangles[i])];
                 bool aside = box.min.x > legSide || box.max.x < -legSide;
-                if (aside && box.min.z > legStart && box.max.y < legTop) continue;
+                bool axle = box.min.x < -axleHalf && box.max.x > axleHalf;
+                if ((aside || axle) && box.min.z > legStart && box.max.y < legTop) continue;
                 kept.Add(triangles[i]);
                 kept.Add(triangles[i + 1]);
                 kept.Add(triangles[i + 2]);
