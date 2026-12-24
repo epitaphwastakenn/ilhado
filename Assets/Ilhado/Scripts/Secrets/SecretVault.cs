@@ -24,11 +24,12 @@ namespace Ilhado
         public static readonly string[] tones = { "azul", "amarelo", "vermelho" };
         static readonly string[] cardIds = Array.ConvertAll(tones, tone => cardPrefix + tone);
 
-        public float zoneCardChance = 0.5f;
-        public float cityCardChance = 0.25f;
+        public const float blueShare = 0.44f;
+        public const float yellowShare = 0.35f;
+        public const int zoneCardsMin = 1;
+        public const int zoneCardsMax = 2;
+
         public float bulletinChance = 0.3f;
-        public float blueShare = 0.5f;
-        public float yellowShare = 0.32f;
         public float renewMinMinutes = 45f;
         public float renewMaxMinutes = 60f;
         public float useRange = 4.5f;
@@ -42,6 +43,7 @@ namespace Ilhado
         readonly List<SecretRoomTone> voices = new List<SecretRoomTone>();
         readonly List<int> choices = new List<int>();
         const float lagReach = 7f;
+        const float closeQuiet = 14f;
         Transform root;
         GameObject bulletinView;
         bool subscribedSave;
@@ -268,15 +270,23 @@ namespace Ilhado
             }
             bulletin.Value = Vector4.zero;
             if (doors.Count == 0) return;
-            if (Random.value < zoneCardChance) PlantInZone(loot, Tone());
-            if (Random.value < cityCardChance) PlantInCity(loot, Tone());
+            string tone = Tone();
+            if (!PlantOutside(loot, tone)) Debug.LogWarning("[Segredos] Sorteio sem lugar para o cartão da cidade.");
+            int extras = Deadzone.exists ? Random.Range(zoneCardsMin, zoneCardsMax + 1) : 0;
+            for (int i = 0; i < extras; i++) PlantInZone(loot, Tone(tone));
             if (Random.value < bulletinChance) PlantBulletin(loot);
         }
 
-        string Tone()
+        static string Tone(string avoid = null)
         {
-            float roll = Random.value;
-            return tones[roll < blueShare ? 0 : roll < blueShare + yellowShare ? 1 : 2];
+            string tone;
+            do
+            {
+                float roll = Random.value;
+                tone = tones[roll < blueShare ? 0 : roll < blueShare + yellowShare ? 1 : 2];
+            }
+            while (tone == avoid);
+            return tone;
         }
 
         bool Sheltered(SecretDoor door)
@@ -294,23 +304,81 @@ namespace Ilhado
         public bool PlantInZone(GroundLoot loot, string tone)
         {
             choices.Clear();
-            for (int i = 0; i < SecretSpots.cards.Count; i++) if (SecretSpots.cards[i].tone == tone || SecretSpots.cards[i].tone == SecretSpots.anyTone) choices.Add(i);
-            if (choices.Count == 0) return false;
-            SecretPlace place = SecretSpots.cards[choices[Random.Range(0, choices.Count)]];
-            return loot.ServerPlant(place.position, place.yaw, Game.items.Create(CardId(tone)));
+            for (int pass = 0; pass < 2 && choices.Count == 0; pass++)
+            {
+                for (int i = 0; i < SecretSpots.cards.Count; i++)
+                {
+                    SecretPlace card = SecretSpots.cards[i];
+                    if ((pass > 0 || card.tone == tone || card.tone == SecretSpots.anyTone) && !HasCard(loot, card.position)) choices.Add(i);
+                }
+            }
+            if (choices.Count > 0)
+            {
+                SecretPlace place = SecretSpots.cards[choices[Random.Range(0, choices.Count)]];
+                if (loot.ServerPlant(place.position, place.yaw, Game.items.Create(CardId(tone)))) return true;
+            }
+            for (int i = 0; i < loot.serverSpots.Count; i++) if (Deadzone.Contains(loot.serverSpots[i].position, 0f) && !loot.serverSpots[i].outdoor) choices.Add(i);
+            return PinCard(loot, tone);
         }
 
-        public bool PlantInCity(GroundLoot loot, string tone)
+        public bool PlantOutside(GroundLoot loot, string tone)
         {
-            int spot = CityHouse(loot);
-            if (spot < 0) return false;
-            loot.ServerPin(spot, Game.items.Create(CardId(tone)), renewMaxMinutes * 120f);
-            return true;
+            for (int step = 0; step < 7; step++)
+            {
+                GatherOutside(loot, step);
+                if (PinCard(loot, tone)) return true;
+            }
+            return false;
+        }
+
+        void GatherOutside(GroundLoot loot, int step)
+        {
+            choices.Clear();
+            IReadOnlyList<PoiSite> sites = Game.pois.siteList;
+            for (int i = 0; i < loot.serverSpots.Count; i++)
+            {
+                LootSpot spot = loot.serverSpots[i];
+                if (Deadzone.Contains(spot.position, 0f) || step < 6 && PlayerNear(spot.position, step == 5 ? closeQuiet : cityQuiet)) continue;
+                bool known = spot.poiIndex >= 0 && spot.poiIndex < sites.Count;
+                PoiKind kind = known ? sites[spot.poiIndex].info.kind : PoiKind.Landmark;
+                bool fits = step switch
+                {
+                    0 => known && kind == PoiKind.Town && !spot.outdoor && IsHome(spot),
+                    1 => known && kind == PoiKind.Town && !spot.outdoor,
+                    2 => known && kind == PoiKind.Village && !spot.outdoor,
+                    3 => !spot.outdoor,
+                    _ => true
+                };
+                if (fits) choices.Add(i);
+            }
+        }
+
+        bool PinCard(GroundLoot loot, string tone)
+        {
+            while (choices.Count > 0)
+            {
+                int pick = Random.Range(0, choices.Count);
+                int spot = choices[pick];
+                choices[pick] = choices[choices.Count - 1];
+                choices.RemoveAt(choices.Count - 1);
+                if (IsCard(loot.entries[spot].item) || loot.IsBuiltOver(spot)) continue;
+                loot.ServerPin(spot, Game.items.Create(CardId(tone)), renewMaxMinutes * 120f);
+                return true;
+            }
+            return false;
+        }
+
+        static bool IsHome(LootSpot spot) => spot.tag == LootTag.Bedroom || spot.tag == LootTag.Living || spot.tag == LootTag.Kitchen;
+
+        static bool HasCard(GroundLoot loot, Vector3 position)
+        {
+            for (int i = loot.serverSpots.Count; i < loot.entries.Count; i++) if (IsCard(loot.entries[i].item) && (loot.entries[i].position - position).sqrMagnitude < 0.09f) return true;
+            return false;
         }
 
         public bool PlantBulletin(GroundLoot loot)
         {
-            int spot = CityHouse(loot, true);
+            int spot = CityHouse(loot);
             if (spot < 0) return false;
             loot.ServerPin(spot, ItemStack.empty, renewMaxMinutes * 120f);
             LootSpot place = loot.serverSpots[spot];
@@ -318,7 +386,7 @@ namespace Ilhado
             return true;
         }
 
-        int CityHouse(GroundLoot loot, bool roomy = false)
+        int CityHouse(GroundLoot loot)
         {
             choices.Clear();
             IReadOnlyList<PoiSite> sites = Game.pois.siteList;
@@ -326,8 +394,8 @@ namespace Ilhado
             {
                 LootSpot spot = loot.serverSpots[i];
                 if (spot.outdoor || spot.poiIndex < 0 || spot.poiIndex >= sites.Count || sites[spot.poiIndex].info.kind != PoiKind.Town) continue;
-                if (spot.tag != LootTag.Bedroom && spot.tag != LootTag.Living && spot.tag != LootTag.Kitchen) continue;
-                if (roomy && spot.raised && spot.space < 0.6f) continue;
+                if (!IsHome(spot)) continue;
+                if (spot.raised && spot.space < 0.6f) continue;
                 if (!PlayerNear(spot.position, cityQuiet) && !IsCard(loot.entries[i].item)) choices.Add(i);
             }
             return choices.Count > 0 ? choices[Random.Range(0, choices.Count)] : -1;
