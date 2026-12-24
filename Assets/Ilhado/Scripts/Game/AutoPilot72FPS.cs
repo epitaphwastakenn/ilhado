@@ -155,6 +155,20 @@ namespace Ilhado
             yield return Wait(2f);
             Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
             List<Stop> stops = Stops();
+            if (Has("-cortes"))
+            {
+                yield return Compare(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
+            if (Has("-quem"))
+            {
+                yield return Census(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-marcas"))
             {
                 yield return Marks(stops);
@@ -186,6 +200,73 @@ namespace Ilhado
             yield return Sample("noite", town, 3f, 4f);
             Tell("FIM");
             pilot.Leave();
+        }
+
+        static IEnumerator Compare(List<Stop> stops)
+        {
+            SightReach sight = GraphicsApplier.current.sight;
+            var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria").ToList();
+            DeadzoneSet set = Deadzone.set;
+            foreach (DeadzoneSet.Area area in set.areas.Where(one => !one.open).OrderByDescending(one => one.size.x * one.size.z).Take(14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
+            foreach (Stop stop in places)
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Wait(1.6f);
+                Vector3 inward = Deadzone.center - player.transform.position;
+                float yaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
+                for (int side = 0; side < 2; side++)
+                {
+                    player.motor.Face(yaw + side * 180f, 1f);
+                    yield return Wait(0.35f);
+                    Time.timeScale = 0f;
+                    string title = stop.name.Replace(' ', '_') + "_" + side;
+                    foreach (bool off in new[] { true, false })
+                    {
+                        sight.suspended = off;
+                        yield return null;
+                        yield return null;
+                        times.Clear();
+                        for (int i = 0; i < 24; i++)
+                        {
+                            yield return null;
+                            times.Add(Time.unscaledDeltaTime);
+                        }
+                        times.Sort();
+                        Tell($"CORTE {title} | {(off ? "antes" : "depois")} | {times[12] * 1000f:0.00} ms | alcance {player.cameraRig.worldCamera.farClipPlane:0} | escuro {Deadzone.DarknessAt(player.cameraRig.worldCamera.transform.position):0.00} | névoa {RenderSettings.fogDensity:0.0000}");
+                        pilot.Shot(title + (off ? "_antes" : "_depois"));
+                        yield return Wait(0.25f);
+                    }
+                    Time.timeScale = 1f;
+                }
+            }
+        }
+
+        static IEnumerator Census(List<Stop> stops)
+        {
+            string[] wanted = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
+            foreach (Stop stop in stops.Where(one => wanted.Any(name => one.name.StartsWith(name))))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                yield return Sample("base", stop, 3f, 2f);
+                player.motor.Face(0f, 3f);
+                yield return Wait(0.5f);
+                var groups = new Dictionary<string, (int count, long tris, int casters, int skinned)>();
+                foreach (Renderer one in Object.FindObjectsByType<Renderer>())
+                {
+                    if (!one.enabled || !one.isVisible) continue;
+                    Mesh mesh = one is SkinnedMeshRenderer skin ? skin.sharedMesh : one.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
+                    long tris = 0;
+                    for (int i = 0; mesh != null && i < mesh.subMeshCount; i++) tris += (long)mesh.GetIndexCount(i) / 3;
+                    Transform root = one.transform.root;
+                    Transform parent = one.transform.parent;
+                    string key = root.name + " > " + (parent == null || parent == root ? string.Empty : parent.name.Split('(')[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ' ', '_')) + " [" + one.GetType().Name + "]";
+                    groups.TryGetValue(key, out var known);
+                    groups[key] = (known.count + 1, known.tris + tris, known.casters + (one.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off ? 1 : 0), known.skinned + (one is SkinnedMeshRenderer ? 1 : 0));
+                }
+                foreach (var pair in groups.OrderByDescending(one => one.Value.count).Take(28)) Tell($"QUEM {stop.name} | {pair.Value.count} | tri {pair.Value.tris} | sombra {pair.Value.casters} | {pair.Key}");
+                foreach (var pair in groups.OrderByDescending(one => one.Value.tris).Take(10)) Tell($"PESO {stop.name} | {pair.Value.count} | tri {pair.Value.tris} | sombra {pair.Value.casters} | {pair.Key}");
+                foreach (Light lamp in Object.FindObjectsByType<Light>()) if (lamp.enabled && lamp.shadows != LightShadows.None && lamp.isActiveAndEnabled) Tell($"LUZ {stop.name} | {lamp.type} alcance {lamp.range:0} a {Vector3.Distance(lamp.transform.position, player.transform.position):0} m | {lamp.transform.root.name} > {lamp.name}");
+            }
         }
 
         static IEnumerator Marks(List<Stop> stops)
