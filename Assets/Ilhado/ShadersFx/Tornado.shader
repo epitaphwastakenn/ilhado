@@ -63,7 +63,7 @@ Shader "Ilhado/Tornado"
                 float3 sun = lamp.color * _SunShare;
                 float3 sky = max(SampleSH(half3(0.0, 1.0, 0.0)), 0.0) * _SkyShare + WxSpark(ray) * 0.9;
                 float middle;
-                float4 body = TnMarch(eye, ray, limit, WxDither(i.positionCS.xy), WxPixel(1.0), lerp(1.0, 1.3, _TnEye.y), lamp.direction, sun, sky, middle);
+                float4 body = TnMarch(eye, ray, limit, WxDither(i.positionCS.xy), WxPixel(1.0), lerp(1.0, 1.7, _TnEye.y), lamp.direction, sun, sky, middle);
                 clip(body.a - 0.003);
                 float clear = FxFogShare(middle * _Haze);
                 return half4(lerp(unity_FogColor.rgb * body.a, body.rgb, clear), body.a);

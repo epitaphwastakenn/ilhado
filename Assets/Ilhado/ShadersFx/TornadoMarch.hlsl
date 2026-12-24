@@ -66,7 +66,7 @@ TnPoint TnLook(float3 q, float pixel)
         float4 broad = TN_PUFFS(float2(a * 2.0 - climb * 1.3 + 0.13, a + climb * 2.3 - t * 0.05), lod + 1.3);
         float4 strand = TN_NOISE(float2(b - climb * 0.8, b * 4.0 + climb * 5.6 - t * 0.12), lod + 2.4);
         float4 fine = strand;
-        if (_TnEye.y < 0.5)
+        if (_TnEye.y < 0.75)
         {
             float c = turn + t * 0.23;
             fine = TN_NOISE(float2(c * 2.0 - climb * 1.7 + 0.37, c * 9.0 + climb * 12.4 - t * 0.3), lod + 3.6);
@@ -124,7 +124,8 @@ TnPoint TnLook(float3 q, float pixel)
         float inner = 0.24 * log(max(ring, 0.1));
         float4 gust = TN_NOISE(float2(d * 2.0 + inner + 0.3, 0.37 + inner + t * 0.006), lod);
         float4 puff = TN_PUFFS(float2(d * 3.0 + roll * 1.3 + inner * 1.9, d * -1.0 + roll * 2.3 + inner * 1.2 + t * 0.05), lod + 1.4);
-        float4 bit = TN_PUFFS(float2(e * 6.0 + roll * 2.6 - inner * 3.0 + 0.4, e * -3.0 + roll * 4.6 + inner * 3.4 + t * 0.12), lod + 2.5);
+        float4 bit = float4(0.5, 0.5, 0.46, 0.5);
+        if (_TnEye.y < 0.75) bit = TN_PUFFS(float2(e * 6.0 + roll * 2.6 - inner * 3.0 + 0.4, e * -3.0 + roll * 4.6 + inner * 3.4 + t * 0.12), lod + 2.5);
         float heap = puff.z * 0.68 + bit.z * 0.32;
         float girth = (0.42 + 0.95 * gust.r) * sqrt(bowl);
         float dust = saturate((girth * (0.5 + 0.9 * heap) - ring) / 0.34);
@@ -165,10 +166,14 @@ float3 TnShade(TnPoint o, float3 q, float3 ray, float3 sunWay, float3 sun, float
     float3 mound = float3(away.x * rolled.x, rolled.y, away.y * rolled.x);
     float3 normal = normalize(lerp(wall, mound, o.ground) + across);
     float lit = exp(-1.35 * max(through, 0.0)) * (0.35 + 0.95 * saturate(dot(normal, sunWay) * 0.6 + 0.4));
-    float crease = lerp(0.3, 1.2, smoothstep(0.18, 0.85, o.open));
+    float3 back = normalize(float3(-0.6 * sunWay.x - sunWay.z, 0.35, sunWay.x - 0.6 * sunWay.z));
+    float fill = saturate(dot(normal, back) * 0.65 + 0.35);
+    float shade = 1.0 - saturate(lit * 1.6);
+    float crease = lerp(lerp(0.3, 0.36, shade), lerp(1.2, 1.4, shade), smoothstep(0.18, 0.85, o.open));
     float deep = lerp(0.5, 1.0, smoothstep(0.35, 0.95, o.rim));
     float3 tint = lerp(_TnBody.rgb, _TnDirt.rgb, o.dirt);
     float3 light = sky * (0.74 + 0.1 * o.ground + 0.36 * normal.y) * lerp(1.0, 0.72, smoothstep(0.2, 0.6, k)) + sun * lit * 1.25;
+    light += sky * (0.75 * fill * fill * shade);
     float facing = saturate(dot(ray, sunWay));
     light += sun * (facing * facing * facing * facing * 0.55 * o.veil * o.veil);
     float3 shaded = tint * light * crease * deep;
@@ -206,28 +211,30 @@ float4 TnMarch(float3 eye, float3 ray, float limit, float dither, float pixelRat
     float clear = 1.0;
     float weight = 0.0;
     float knee = _TnShape.w * TN_CLOUD;
-    bool first = true;
+    float last = 0.0;
+    float walked = 0.0;
+    float3 tone = float3(0.0, 0.0, 0.0);
     for (int i = 0; i < TN_STEPS; i++)
     {
         float3 q = from + ray * along;
         TnPoint o = TnLook(q, along * pixelRate);
         o.density *= 0.1 + 0.9 * smoothstep(2.0, 34.0, along);
         float pace = max(o.pace, along * 0.0065) * detail * (1.0 + 0.022 * float(i));
-        if (o.density > 0.0005)
+        bool dense = o.density > 0.0005;
+        if (dense) tone = TnShade(o, q, ray, sunWay, sun, sky);
+        if (dense || last > 0.0)
         {
-            if (first)
-            {
-                pace *= 0.3 + 0.7 * dither;
-                first = false;
-            }
-            pace *= 1.0 + 0.3 * (1.0 - clear) + 0.5 * saturate(1.0 - o.density * pace * 25.0);
-            pace = min(pace, max(far - along, 0.05));
-            float take = 1.0 - exp(-o.density * pace);
-            color += TnShade(o, q, ray, sunWay, sun, sky) * (take * clear);
+            float take = 1.0 - exp(-0.5 * (last + o.density) * min(walked, 2.0 * pace));
+            color += tone * (take * clear);
             weight += take * clear;
             middle += along * take * clear;
             clear *= 1.0 - take;
-            if (clear < 0.03) break;
+            if (clear < 0.03 + 0.04 * _TnEye.y) break;
+        }
+        if (dense)
+        {
+            if (last <= 0.0) pace *= 0.3 + 0.7 * dither;
+            pace *= 1.0 + 0.3 * (1.0 - clear) + 0.5 * saturate(1.0 - o.density * pace * 25.0);
         }
         else
         {
@@ -235,6 +242,9 @@ float4 TnMarch(float3 eye, float3 ray, float limit, float dither, float pixelRat
             if (q.y < knee && ray.y > 0.0) free = min(free, (knee - q.y) / ray.y + 2.0);
             pace = max(pace * lerp(0.6, 1.0, dither), free);
         }
+        last = dense ? o.density : 0.0;
+        pace = min(pace, max(far - along, 0.05));
+        walked = pace;
         along += pace;
         if (along > far) break;
     }

@@ -55,7 +55,6 @@ namespace Ilhado
         const float nightEmber = 0.16f;
         const float nightFlash = 1.5f;
         const float nightDirt = 0.26f;
-        const float plainScale = 0.6f;
 
         readonly List<BurnPlant> plants = new List<BurnPlant>();
         readonly List<(ResourceNode node, float at)> bare = new List<(ResourceNode node, float at)>();
@@ -192,7 +191,7 @@ namespace Ilhado
             Shader.SetGlobalVector(whirlId, new Vector4(foot.x, foot.z, 78f, Tornado.force));
             PlayerAgent player = Game.localPlayer;
             bool roofed = player != null && player.isAlive && (player.seat == null || !player.seat.isLinked);
-            Shader.SetGlobalVector(eyeId, new Vector4(roofed ? (1f - Mathf.Clamp01(Weather.exposure01)) * roomReach : 0f, GraphicsOptions.effectScale < plainScale ? 1f : 0f, flashTurn, flashRise));
+            Shader.SetGlobalVector(eyeId, new Vector4(roofed ? (1f - Mathf.Clamp01(Weather.exposure01)) * roomReach : 0f, Mathf.Clamp01(2f - 2f * GraphicsOptions.effectScale), flashTurn, flashRise));
         }
 
         static float Daylight()
