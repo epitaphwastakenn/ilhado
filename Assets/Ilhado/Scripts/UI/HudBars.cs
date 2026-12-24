@@ -144,7 +144,7 @@ namespace Ilhado
                 thirstWarned = false;
             }
             float extra = vitals.isAlive ? vitals.temporaryHealth.Value : 0f;
-            float barHealth = Mathf.Max(1f, vitals.maxHealth, vitals.health.Value + extra);
+            float barHealth = Mathf.Max(1f, Mathf.Max(vitals.maxHealth, vitals.health.Value + extra));
             float health01 = Mathf.Clamp01(vitals.health.Value / barHealth);
             float total01 = Mathf.Clamp01((vitals.health.Value + extra) / barHealth);
             float food01 = Mathf.Clamp01(vitals.food.Value / Mathf.Max(1f, vitals.maxFood));

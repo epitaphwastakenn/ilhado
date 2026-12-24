@@ -140,7 +140,7 @@ namespace Ilhado
                 float left = Bump(terrain, -headShape.extents.x * 0.85f);
                 float middle = Bump(terrain, 0f);
                 float right = Bump(terrain, headShape.extents.x * 0.85f);
-                rise = Mathf.Max(middle, (left + right) * 0.5f, Mathf.Max(left, right) - 0.25f);
+                rise = Mathf.Max(middle, Mathf.Max((left + right) * 0.5f, Mathf.Max(left, right) - 0.25f));
                 slope = (right - left) / (headShape.extents.x * 1.7f);
             }
             float reach = headShape.max.z - head.localPosition.z - 0.4f;
