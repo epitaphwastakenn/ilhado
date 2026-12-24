@@ -42,6 +42,7 @@ namespace Ilhado
             if (System.Array.IndexOf(args, "-poiCheck") >= 0 || System.Array.IndexOf(args, "-kitShow") >= 0 || System.Array.IndexOf(args, "-poiTour") >= 0) PoiBuild.recordAll = true;
             AutoPilot.RegisterMode("poiCheck", RunCheck);
             RegisterShowModes();
+            AutoPilot74CASAS.Register();
         }
 
         static void RegisterShowModes()
