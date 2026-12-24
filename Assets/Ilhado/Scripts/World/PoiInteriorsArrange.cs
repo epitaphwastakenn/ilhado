@@ -41,7 +41,41 @@ namespace Ilhado
         }
 
         static readonly List<Pending> pending = new List<Pending>();
+        static readonly List<Rect> hidden = new List<Rect>();
         static bool loose;
+
+        sealed class Recorder : System.Random
+        {
+            public System.Random source;
+            public readonly List<double> draws = new List<double>();
+
+            protected override double Sample()
+            {
+                double value = source.NextDouble();
+                draws.Add(value);
+                return value;
+            }
+
+            public override double NextDouble() => Sample();
+
+            public override int Next() => (int)(Sample() * int.MaxValue);
+
+            public override int Next(int max) => (int)(Sample() * max);
+
+            public override int Next(int min, int max) => min + (int)(Sample() * (max - min));
+        }
+
+        static void WallRolled(Layout l, Item item, Vector3 size, Action roll, Action<Vector3, float> build)
+        {
+            if (!FindWall(l, size.x, size.z, size.y, 0f, Mode.Wall, -1, out Spot spot)) return;
+            Later(l, item, spot, size, 0, build);
+            System.Random shared = l.b.random;
+            var recorder = new Recorder { source = shared };
+            l.b.random = recorder;
+            roll();
+            l.b.random = shared;
+            pending[pending.Count - 1].draws = recorder.draws.ToArray();
+        }
 
         static void Later(Layout l, Item item, Spot spot, Vector3 size, int draws, Action<Vector3, float> build)
         {
@@ -70,9 +104,19 @@ namespace Ilhado
         static void Arrange(Layout l)
         {
             if (pending.Count == 0) return;
+            hidden.Clear();
+            for (int i = 0; i < l.placed.Count; i++)
+            {
+                hidden.Add(l.placed[i]);
+                if (l.placedHeights[i] < 0.05f) l.placed[i] = new Rect(dropped, dropped, dropped, dropped);
+            }
             ArrangeKitchen(l);
             ArrangeLiving(l);
             for (int pass = 0; pass < 3 && Loosen(l); pass++) { }
+            for (int i = 0; i < l.placed.Count; i++)
+            {
+                if (l.placedHeights[i] < 0.05f) l.placed[i] = hidden[i];
+            }
             System.Random shared = l.b.random;
             int added = 0;
             for (int i = 0; i < pending.Count; i++)
@@ -238,19 +282,80 @@ namespace Ilhado
                 if (fridge == null || PlaceFridge(l, fridge, counter, stove, fridgeWas)) return;
                 Lift(l, stove);
             }
-            Lift(l, counter);
-            bool fits = KitchenRun(l, counter, stove, fridge, counterWas, fridgeWas);
-            if (!fits)
-            {
-                loose = true;
-                fits = KitchenRun(l, counter, stove, fridge, counterWas, fridgeWas);
-                loose = false;
-            }
-            if (fits) return;
-            Dump(l, "cozinha");
-            Settle(l, counter, counterWas);
             Settle(l, stove, stoveWas);
             if (fridge != null) Settle(l, fridge, fridgeWas);
+            Reshuffle(l, () => KitchenRun(l, counter, stove, fridge, counterWas, fridgeWas), counter, stove, fridge);
+        }
+
+        static void Reshuffle(Layout l, Func<bool> find, params Pending[] main)
+        {
+            var was = new Spot[pending.Count];
+            for (int i = 0; i < was.Length; i++) was[i] = pending[i].spot;
+            for (int pass = 0; pass < 4; pass++)
+            {
+                loose = (pass & 1) == 1;
+                for (int i = 0; i < was.Length; i++)
+                {
+                    if (pass >= 2 || Array.IndexOf(main, pending[i]) >= 0) Lift(l, pending[i]);
+                }
+                bool done = find();
+                for (int i = 0; i < was.Length && done && pass >= 2; i++)
+                {
+                    if (Array.IndexOf(main, pending[i]) < 0) done = Return(l, pending[i], was[i]);
+                }
+                loose = false;
+                if (done) return;
+                for (int i = 0; i < was.Length; i++) Settle(l, pending[i], was[i]);
+            }
+        }
+
+        static bool Return(Layout l, Pending item, Spot was)
+        {
+            if (was.side < 0)
+            {
+                Settle(l, item, was);
+                return Free(l, item, was) || InFront(l, item);
+            }
+            if (Roomy(l, item, was))
+            {
+                Settle(l, item, was);
+                return true;
+            }
+            if (!Closest(l, item, spot => 0.01f + (spot.center - was.center).magnitude, out Spot best)) return false;
+            Settle(l, item, best);
+            return true;
+        }
+
+        static bool Free(Layout l, Pending item, Spot spot)
+        {
+            Rect kept = l.placed[item.index];
+            Lift(l, item);
+            bool clear = Valid(l, spot, item.height, item.depth, 0f, true);
+            for (int i = 0; i < l.placed.Count && clear; i++) clear = l.placedHeights[i] <= 0.05f || !spot.rect.Overlaps(l.placed[i], 0.35f);
+            l.placed[item.index] = kept;
+            return clear;
+        }
+
+        static bool InFront(Layout l, Pending table)
+        {
+            Pending sofa = Waiting(Item.Sofa);
+            if (sofa == null || sofa.spot.side < 0) return false;
+            Vector3 front = Quaternion.Euler(0f, sofa.spot.yaw, 0f) * Vector3.forward;
+            for (float reach = 0.4f; reach < 0.9f; reach += 0.1f)
+            {
+                Spot spot = Flat(table, sofa.spot.center + front * ((sofa.depth + table.depth) * 0.5f + reach), sofa.spot.side >= 2 ? 90f : 0f);
+                if (!Free(l, table, spot)) continue;
+                Settle(l, table, spot);
+                return true;
+            }
+            return false;
+        }
+
+        static Spot Flat(Pending table, Vector3 center, float yaw)
+        {
+            float halfX = (yaw > 0f ? table.depth : table.width) * 0.5f;
+            float halfZ = (yaw > 0f ? table.width : table.depth) * 0.5f;
+            return new Spot { side = -1, yaw = yaw, center = center, rect = new Rect(center.x - halfX, center.x + halfX, center.z - halfZ, center.z + halfZ) };
         }
 
         static bool KitchenRun(Layout l, Pending counter, Pending stove, Pending fridge, Spot counterWas, Spot fridgeWas)
@@ -321,12 +426,12 @@ namespace Ilhado
             Pending screen = Waiting(Item.Tv);
             Pending chair = Waiting(Item.Armchair);
             Pending table = Waiting(Item.CoffeeTable);
-            if (sofa != null && screen != null && !Watching(sofa.spot, screen.spot)) FaceScreen(l, sofa, screen, chair);
+            if (sofa != null && screen != null && !Watching(sofa.spot, screen.spot)) FaceScreen(l, sofa, screen);
             if (chair != null && screen != null && Seen(chair.spot, screen.spot).z < 0.6f) TurnChair(l, chair, sofa, screen);
             if (table != null && sofa != null) TurnTable(l, table, sofa.spot.side >= 2 ? 90f : 0f);
         }
 
-        static void FaceScreen(Layout l, Pending sofa, Pending screen, Pending chair)
+        static void FaceScreen(Layout l, Pending sofa, Pending screen)
         {
             Spot screenWas = screen.spot;
             Spot sofaWas = sofa.spot;
@@ -338,44 +443,17 @@ namespace Ilhado
             }
             Settle(l, screen, screenWas);
             Lift(l, sofa);
-            if (Closest(l, sofa, spot => Watching(spot, screenWas) ? Mathf.Abs(Seen(screenWas, spot).x) : -1f, out best)) Settle(l, sofa, best);
-            else if (!Pair(l, sofa, screen, screenWas))
+            if (Closest(l, sofa, spot => Watching(spot, screenWas) ? Mathf.Abs(Seen(screenWas, spot).x) : -1f, out best))
             {
-                loose = true;
-                bool paired = Pair(l, sofa, screen, screenWas);
-                if (!paired && chair != null)
-                {
-                    Spot chairWas = chair.spot;
-                    Lift(l, chair);
-                    paired = Pair(l, sofa, screen, screenWas);
-                    if (paired && Closest(l, chair, spot => 0.01f + (spot.center - chairWas.center).magnitude, out best)) Settle(l, chair, best);
-                    else
-                    {
-                        paired = false;
-                        Settle(l, chair, chairWas);
-                        Settle(l, screen, screenWas);
-                    }
-                }
-                loose = false;
-                if (!paired) Settle(l, sofa, sofaWas);
-                if (!paired) Dump(l, "sala");
+                Settle(l, sofa, best);
+                return;
             }
+            Settle(l, sofa, sofaWas);
+            Reshuffle(l, () => Pair(l, sofa, screen), sofa, screen);
         }
 
-        static void Dump(Layout l, string n)
+        static bool Pair(Layout l, Pending sofa, Pending screen)
         {
-            var t = new System.Text.StringBuilder($"DUMP {n} {l.b.World(l.room.center)} sala {l.room.x0:0.00} {l.room.x1:0.00} {l.room.z0:0.00} {l.room.z1:0.00} |");
-            foreach (Rect k in l.keepouts) t.Append($" K[{k.x0:0.0} {k.x1:0.0} {k.z0:0.0} {k.z1:0.0}]");
-            foreach (Zone k in l.windows) t.Append($" W[{k.rect.x0:0.0} {k.rect.x1:0.0} {k.rect.z0:0.0} {k.rect.z1:0.0} h{k.maxHeight:0.00}]");
-            for (int i = 0; i < l.placed.Count; i++) t.Append($" P{l.placedSides[i]}h{l.placedHeights[i]:0.00}[{l.placed[i].x0:0.0} {l.placed[i].x1:0.0} {l.placed[i].z0:0.0} {l.placed[i].z1:0.0}]");
-            foreach (Taken k in l.frames) t.Append($" F{k.side}[{k.from:0.0} {k.to:0.0} b{k.bottom:0.00}]");
-            Debug.Log(t.ToString());
-        }
-
-        static bool Pair(Layout l, Pending sofa, Pending screen, Spot screenWas)
-        {
-            Lift(l, sofa);
-            Lift(l, screen);
             for (int side = 0; side < 4; side++)
             {
                 float min = side <= 1 ? l.room.x0 : l.room.z0;
@@ -393,7 +471,6 @@ namespace Ilhado
                     Lift(l, sofa);
                 }
             }
-            Settle(l, screen, screenWas);
             return false;
         }
 
@@ -409,16 +486,9 @@ namespace Ilhado
         static void TurnTable(Layout l, Pending table, float yaw)
         {
             if (Mathf.Abs(Mathf.DeltaAngle(table.spot.yaw, yaw)) < 1f) return;
-            Spot spot = table.spot;
-            float halfX = (yaw > 0f ? table.depth : table.width) * 0.5f;
-            float halfZ = (yaw > 0f ? table.width : table.depth) * 0.5f;
-            spot.yaw = yaw;
-            spot.rect = new Rect(spot.center.x - halfX, spot.center.x + halfX, spot.center.z - halfZ, spot.center.z + halfZ);
-            Spot was = table.spot;
-            Lift(l, table);
-            bool clear = Valid(l, spot, table.height, table.depth, 0f, true);
-            for (int i = 0; i < l.placed.Count && clear; i++) clear = l.placedHeights[i] <= 0.05f || !spot.rect.Overlaps(l.placed[i], 0.35f);
-            Settle(l, table, clear ? spot : was);
+            Spot spot = Flat(table, table.spot.center, yaw);
+            if (Free(l, table, spot)) Settle(l, table, spot);
+            else InFront(l, table);
         }
 
         static bool Closest(Layout l, Pending item, Func<Spot, float> score, out Spot result)

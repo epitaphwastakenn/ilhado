@@ -849,10 +849,10 @@ namespace Ilhado
                     WallLater(l, item, new Vector3(0.72f, 1.85f, 0.68f), 0, Mode.Corner, (s, y) => PoiFurniture.Fridge(b, s, y));
                     return;
                 case Item.Cupboard:
-                    Wall(l, 1.0f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.0f, 1.8f, 0.42f, wood, true, ShelfTheme.Pantry));
+                    WallRolled(l, item, new Vector3(1.0f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.0f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, 1.0f, 1.8f, 0.42f, wood, true, ShelfTheme.Pantry));
                     return;
                 case Item.Bookshelf:
-                    Wall(l, 1.0f, 0.36f, 1.9f, Mode.Wall, (s, y) => PoiFurniture.Books(b, s, y, 1.0f, 1.9f));
+                    WallRolled(l, item, new Vector3(1.0f, 1.9f, 0.36f), () => PoiFurniture.RollBooks(b, 1.0f, 1.9f), (s, y) => PoiFurniture.Books(b, s, y, 1.0f, 1.9f));
                     return;
                 case Item.Dining:
                     {
@@ -919,7 +919,7 @@ namespace Ilhado
                         return;
                     }
                 case Item.Shelf:
-                    Wall(l, 1.2f, 0.42f, 1.8f, Mode.Wall, (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true, ThemeOf(l, spec)));
+                    WallRolled(l, item, new Vector3(1.2f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.2f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true, ThemeOf(l, spec)));
                     return;
                 case Item.Gondola:
                     if (!FindCenter(l, 2.0f, 0.8f, 1.4f, 0.9f, out spot)) return;
