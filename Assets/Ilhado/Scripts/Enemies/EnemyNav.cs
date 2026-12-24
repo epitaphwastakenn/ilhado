@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -18,14 +19,17 @@ namespace Ilhado
         public const float cellSize = 32f;
         const float slimRadius = 0.42f;
         const float mediumRadius = 0.5f;
-        const float slimVoxel = 0.1f;
-        const float wideVoxel = 0.13f;
-        const int tileVoxels = 256;
+        const int slimTile = 224;
+        const int mediumTile = 240;
+        const int wideTile = 208;
+        const float cellMargin = 1.4f;
+        const float cellSlack = 0.02f;
+        const float enemyDelay = 4096f;
+        const int fewWorkers = 3;
         const int convertPerFrame = 300;
         const float wantInterval = 0.4f;
         const float signatureInterval = 0.6f;
         const float forgetSeconds = 90f;
-        const float gatherSeconds = 1.2f;
         const float playerReach = 52f;
         const float enemyReach = 20f;
         const float floorDepth = -40f;
@@ -38,7 +42,10 @@ namespace Ilhado
         sealed class Cell
         {
             public Vector2Int index;
-            public readonly List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>(256);
+            public List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>(256);
+            public readonly int[] taken = new int[3];
+            public int revision;
+            public float near;
             public bool collected;
             public bool stale;
             public float wanted;
@@ -53,16 +60,17 @@ namespace Ilhado
             public NavMeshData data;
             public NavMeshDataInstance instance;
             public AsyncOperation job;
-            public bool stale;
             public bool used;
             public float jobStarted;
-            public readonly List<Cell> covered = new List<Cell>(64);
+            public Cell working;
+            public readonly List<Vector2Int> gone = new List<Vector2Int>(32);
         }
 
         readonly Dictionary<Vector2Int, Cell> cells = new Dictionary<Vector2Int, Cell>(64);
         readonly List<Cell> active = new List<Cell>(64);
         readonly List<Cell> pending = new List<Cell>(32);
-        readonly List<NavMeshBuildSource> merged = new List<NavMeshBuildSource>(8192);
+        readonly List<NavMeshBuildSource> merged = new List<NavMeshBuildSource>(2048);
+        List<NavMeshBuildSource> drafting = new List<NavMeshBuildSource>(256);
         readonly List<NavMeshBuildSource> fixedSources = new List<NavMeshBuildSource>(8);
         readonly Collider[] found = new Collider[6144];
         Cell converting;
@@ -70,7 +78,6 @@ namespace Ilhado
         int foundIndex;
         double queryTotal;
         int queryCount;
-        readonly HashSet<Component> seen = new HashSet<Component>();
         readonly HashSet<Component> doorLeaves = new HashSet<Component>();
         readonly Dictionary<Vector2Int, ulong> signatures = new Dictionary<Vector2Int, ulong>(64);
         readonly Body[] bodies = { new Body(), new Body(), new Body() };
@@ -81,10 +88,8 @@ namespace Ilhado
         int worldSeed;
         MapDefinition worldMap;
         bool alive;
-        bool mergedStale;
         float wantTimer;
         float signatureTimer;
-        float gatherTimer;
         int queryFrame = -1;
         int queries;
         float querySpent;
@@ -101,9 +106,18 @@ namespace Ilhado
         public float worstMerge { get; private set; }
         public int slowSteps { get; private set; }
         public float averageQuery => queryCount > 0 ? (float)(queryTotal / queryCount) : 0f;
-        public bool idle => pending.Count == 0 && converting == null && !Working(bodies[0]) && !Working(bodies[1]) && !Working(bodies[2]);
+        public bool idle => pending.Count == 0 && converting == null && !Working(0) && !Working(1) && !Working(2);
 
-        static bool Working(Body body) => body.used && (body.stale || body.job != null);
+        static bool crowded => JobsUtility.JobWorkerCount < fewWorkers;
+
+        bool Working(int slot)
+        {
+            Body body = bodies[slot];
+            if (!body.used) return false;
+            if (body.job != null || body.gone.Count > 0) return true;
+            for (int i = 0; i < active.Count; i++) if (active[i].collected && active[i].taken[slot] != active[i].revision) return true;
+            return false;
+        }
 
         public void ResetStats()
         {
@@ -128,9 +142,9 @@ namespace Ilhado
                 if (body.data != null) Object.Destroy(body.data);
                 body.data = null;
                 if (alive) NavMesh.RemoveSettings(body.settings.agentTypeID);
-                body.stale = false;
                 body.used = false;
-                body.covered.Clear();
+                body.working = null;
+                body.gone.Clear();
             }
             cells.Clear();
             active.Clear();
@@ -156,20 +170,19 @@ namespace Ilhado
             worldMap = terrain.map;
             float side = (Mathf.Max(terrain.islandRadius, terrain.boundaryRadius) + 8f) * 2f;
             bounds = new Bounds(new Vector3(0f, (floorDepth + ceiling) * 0.5f, 0f), new Vector3(side, ceiling - floorDepth, side));
-            Setup(bodies[0], 0.29f, 1.7f, 0.42f, slimVoxel);
-            Setup(bodies[1], 0.39f, 1.2f, 0.42f, slimVoxel);
-            Setup(bodies[2], 0.62f, 1.9f, 0.45f, wideVoxel);
+            Setup(bodies[0], 0.285f, 1.7f, 0.44f, slimTile);
+            Setup(bodies[1], 0.39f, 1.2f, 0.42f, mediumTile);
+            Setup(bodies[2], 0.61f, 1.9f, 0.47f, wideTile);
             bodies[0].used = true;
             CollectDoors();
             CollectZones();
             alive = true;
-            mergedStale = true;
             wantTimer = 0f;
         }
 
         public static int SizeFor(float radius) => radius <= slimRadius ? 0 : radius <= mediumRadius ? 1 : 2;
 
-        static void Setup(Body body, float radius, float height, float climb, float voxel)
+        static void Setup(Body body, float radius, float height, float climb, int tile)
         {
             body.settings = NavMesh.CreateSettings();
             body.settings.agentRadius = radius;
@@ -178,10 +191,11 @@ namespace Ilhado
             body.settings.agentSlope = 48f;
             body.settings.minRegionArea = 2.6f;
             body.settings.overrideVoxelSize = true;
-            body.settings.voxelSize = voxel;
+            body.settings.voxelSize = cellSize / tile;
             body.settings.overrideTileSize = true;
-            body.settings.tileSize = tileVoxels;
-            body.settings.maxJobWorkers = 2;
+            body.settings.tileSize = tile;
+            body.settings.preserveTilesOutsideBounds = true;
+            body.settings.maxJobWorkers = crowded ? 1u : 2u;
             body.filter = new NavMeshQueryFilter { agentTypeID = body.settings.agentTypeID, areaMask = NavMesh.AllAreas };
             body.data = new NavMeshData(body.settings.agentTypeID);
             body.instance = NavMesh.AddNavMeshData(body.data);
@@ -251,8 +265,6 @@ namespace Ilhado
                 CheckStructures();
             }
             CollectOne();
-            if (pending.Count > 0 || converting != null) gatherTimer += dt;
-            else gatherTimer = gatherSeconds;
             for (int i = 0; i < bodies.Length; i++) Advance(bodies[i], i);
         }
 
@@ -260,16 +272,17 @@ namespace Ilhado
         {
             float now = Time.time;
             List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < active.Count; i++) active[i].near = float.MaxValue;
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player != null && player.IsSpawned && player.isAlive) Want(player.transform.position, playerReach, now);
+                if (player != null && player.IsSpawned && player.isAlive) Want(player.transform.position, playerReach, now, 0f);
             }
             IReadOnlyList<Enemy> enemies = Game.enemies.active;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy enemy = enemies[i];
-                if (enemy != null && enemy.isAlive && enemy.isAwake) Want(enemy.transform.position, enemyReach, now);
+                if (enemy != null && enemy.isAlive && enemy.isAwake) Want(enemy.transform.position, enemyReach, now, enemyDelay);
             }
             for (int i = active.Count - 1; i >= 0; i--)
             {
@@ -279,11 +292,11 @@ namespace Ilhado
                 pending.Remove(cell);
                 if (converting == cell) converting = null;
                 cells.Remove(cell.index);
-                MarkStale();
+                for (int slot = 0; slot < bodies.Length; slot++) if (cell.taken[slot] != 0) bodies[slot].gone.Add(cell.index);
             }
         }
 
-        void Want(Vector3 position, float reach, float now)
+        void Want(Vector3 position, float reach, float now, float delay)
         {
             int minX = Mathf.FloorToInt((position.x - reach) / cellSize);
             int maxX = Mathf.FloorToInt((position.x + reach) / cellSize);
@@ -296,12 +309,15 @@ namespace Ilhado
                     var index = new Vector2Int(x, z);
                     if (!cells.TryGetValue(index, out Cell cell))
                     {
-                        cell = new Cell { index = index };
+                        cell = new Cell { index = index, near = float.MaxValue };
                         cells.Add(index, cell);
                         active.Add(cell);
                         pending.Add(cell);
                     }
                     cell.wanted = now;
+                    float gapX = (x + 0.5f) * cellSize - position.x;
+                    float gapZ = (z + 0.5f) * cellSize - position.z;
+                    cell.near = Mathf.Min(cell.near, gapX * gapX + gapZ * gapZ + delay);
                 }
             }
         }
@@ -374,17 +390,19 @@ namespace Ilhado
             {
                 Collider solid = found[foundIndex];
                 found[foundIndex] = null;
-                if (solid != null && !doorLeaves.Contains(solid)) AddSource(cell.sources, solid);
+                if (solid != null && !doorLeaves.Contains(solid)) AddSource(drafting, solid);
             }
             if (foundIndex >= foundCount)
             {
                 float deep = terrain.seaLevel - 1f;
                 Vector3 center = CellCenter(cell.index);
-                if (!NearDry(center)) cell.sources.Add(Blocker(new Vector3(center.x, deep - 30f, center.z), Quaternion.identity, new Vector3(cellSize, 60f, cellSize)));
+                if (!NearDry(center)) drafting.Add(Blocker(new Vector3(center.x, deep - 30f, center.z), Quaternion.identity, new Vector3(cellSize, 60f, cellSize)));
+                (cell.sources, drafting) = (drafting, cell.sources);
+                drafting.Clear();
                 cell.collected = true;
                 cell.stale = false;
+                cell.revision++;
                 converting = null;
-                MarkStale();
             }
             Slow((float)watch.Elapsed.TotalMilliseconds);
             worstCollect = Mathf.Max(worstCollect, (float)watch.Elapsed.TotalMilliseconds);
@@ -395,13 +413,13 @@ namespace Ilhado
             int pick = 0;
             for (int i = 1; i < pending.Count; i++)
             {
-                if (pending[i].stale && !pending[pick].stale) pick = i;
+                if (pending[i].stale == pending[pick].stale ? pending[i].near < pending[pick].near : pending[i].stale) pick = i;
             }
             converting = pending[pick];
             pending.RemoveAt(pick);
-            converting.sources.Clear();
+            drafting.Clear();
             foundIndex = 0;
-            foundCount = Physics.OverlapBoxNonAlloc(CellCenter(converting.index), new Vector3(cellSize, ceiling - floorDepth, cellSize) * 0.5f, found, Quaternion.identity, solidMask, QueryTriggerInteraction.Ignore);
+            foundCount = Physics.OverlapBoxNonAlloc(CellCenter(converting.index), new Vector3(cellSize * 0.5f + cellMargin, (ceiling - floorDepth) * 0.5f, cellSize * 0.5f + cellMargin), found, Quaternion.identity, solidMask, QueryTriggerInteraction.Ignore);
         }
 
         static bool NearDry(Vector3 center)
@@ -468,28 +486,32 @@ namespace Ilhado
             if (milliseconds > 3f) slowSteps++;
         }
 
-        void MarkStale()
+        Cell Pick(int slot)
         {
-            mergedStale = true;
-            for (int i = 0; i < bodies.Length; i++) bodies[i].stale = true;
-        }
-
-        void Merge()
-        {
-            if (!mergedStale) return;
-            mergedStale = false;
-            merged.Clear();
-            seen.Clear();
-            merged.AddRange(fixedSources);
+            Cell best = null;
             for (int i = 0; i < active.Count; i++)
             {
-                List<NavMeshBuildSource> sources = active[i].sources;
-                for (int k = 0; k < sources.Count; k++)
-                {
-                    if (sources[k].shape == NavMeshBuildSourceShape.Mesh && sources[k].sourceObject == null) Recollect(active[i]);
-                    else if (sources[k].shape != NavMeshBuildSourceShape.Mesh || seen.Add(sources[k].component)) merged.Add(sources[k]);
-                }
+                Cell cell = active[i];
+                if (!cell.collected || cell.taken[slot] == cell.revision) continue;
+                if (best == null || cell.near < best.near) best = cell;
             }
+            return best;
+        }
+
+        bool Gather(Cell cell)
+        {
+            merged.Clear();
+            merged.AddRange(fixedSources);
+            for (int i = 0; i < cell.sources.Count; i++)
+            {
+                if (cell.sources[i].shape == NavMeshBuildSourceShape.Mesh && cell.sources[i].sourceObject == null)
+                {
+                    Recollect(cell);
+                    return false;
+                }
+                merged.Add(cell.sources[i]);
+            }
+            return true;
         }
 
         void Advance(Body body, int slot)
@@ -499,23 +521,35 @@ namespace Ilhado
                 if (!body.job.isDone) return;
                 body.job = null;
                 worstBuild = Mathf.Max(worstBuild, Time.realtimeSinceStartup - body.jobStarted);
-                for (int i = 0; i < body.covered.Count; i++) body.covered[i].ready[slot] = true;
-                body.covered.Clear();
+                if (body.working != null) body.working.ready[slot] = true;
+                body.working = null;
                 version++;
             }
-            if (!body.used || !body.stale || gatherTimer < gatherSeconds) return;
+            if (!body.used) return;
+            bool few = crowded;
+            for (int i = 0; few && i < bodies.Length; i++) if (bodies[i].job != null) return;
+            Cell cell = Pick(slot);
+            Vector2Int index;
             watch.Restart();
-            Merge();
-            worstMerge = Mathf.Max(worstMerge, (float)watch.Elapsed.TotalMilliseconds);
-            body.stale = false;
-            for (int i = 0; i < active.Count; i++)
+            if (cell != null)
             {
-                if (active[i].collected) body.covered.Add(active[i]);
+                index = cell.index;
+                if (!Gather(cell)) return;
+                cell.taken[slot] = cell.revision;
             }
+            else
+            {
+                if (body.gone.Count == 0) return;
+                index = body.gone[body.gone.Count - 1];
+                body.gone.RemoveAt(body.gone.Count - 1);
+                if (cells.ContainsKey(index)) return;
+                merged.Clear();
+            }
+            worstMerge = Mathf.Max(worstMerge, (float)watch.Elapsed.TotalMilliseconds);
+            body.working = cell;
             body.jobStarted = Time.realtimeSinceStartup;
-            body.job = NavMeshBuilder.UpdateNavMeshDataAsync(body.data, body.settings, merged, bounds);
+            body.job = NavMeshBuilder.UpdateNavMeshDataAsync(body.data, body.settings, merged, new Bounds(CellCenter(index), new Vector3(cellSize + cellSlack, bounds.size.y, cellSize + cellSlack)));
             builds++;
-            gatherTimer = 0f;
             Slow((float)watch.Elapsed.TotalMilliseconds);
             worstStart = Mathf.Max(worstStart, (float)watch.Elapsed.TotalMilliseconds);
         }
@@ -524,11 +558,7 @@ namespace Ilhado
         {
             if (!alive) return false;
             var index = new Vector2Int(Mathf.FloorToInt(position.x / cellSize), Mathf.FloorToInt(position.z / cellSize));
-            if (!bodies[size].used)
-            {
-                bodies[size].used = true;
-                bodies[size].stale = true;
-            }
+            bodies[size].used = true;
             return cells.TryGetValue(index, out Cell cell) && cell.ready[size];
         }
 

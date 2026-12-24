@@ -213,6 +213,13 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-malha"))
+            {
+                yield return Mesh(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-luneta"))
             {
                 yield return Scope();
@@ -528,6 +535,54 @@ namespace Ilhado
                 yield return Wait(0.4f);
             }
             GameInput.simulatedAim = false;
+        }
+
+        static IEnumerator Mesh(List<Stop> stops)
+        {
+            EnemyNav nav = Game.enemies.nav;
+            string[] wanted = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
+            var corners = new Vector3[256];
+            foreach (Stop stop in stops.Where(one => wanted.Any(name => one.name.StartsWith(name))))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                nav.ResetStats();
+                int begun = nav.builds;
+                float start = Time.realtimeSinceStartup;
+                float near = 0f;
+                float worst = 0f;
+                yield return Wait(0.5f);
+                worst = 0f;
+                while (Time.realtimeSinceStartup - start < 12f)
+                {
+                    bool ready = nav.Ready(stop.point, 0) & nav.Ready(stop.point, 1) & nav.Ready(stop.point, 2);
+                    if (ready && near == 0f) near = Time.realtimeSinceStartup - start;
+                    if (ready && nav.idle) break;
+                    yield return null;
+                    worst = Mathf.Max(worst, Time.unscaledDeltaTime * 1000f);
+                }
+                float whole = Time.realtimeSinceStartup - start;
+                string line = $"MALHA {stop.name} | perto {near:0.00} s | tudo {whole:0.00} s | montagens {nav.builds - begun} | fontes {nav.sourceCount} | coleta {nav.worstCollect:0.0} | juntar {nav.worstMerge:0.0} | disparo {nav.worstStart:0.0} | montar {nav.worstBuild:0.00} s | pior quadro {worst:0} ms";
+                var random = new System.Random(7);
+                for (int size = 0; size < 3; size++)
+                {
+                    int found = 0;
+                    int full = 0;
+                    int part = 0;
+                    for (int i = 0; i < 160; i++)
+                    {
+                        Vector3 goal = stop.point + new Vector3((float)random.NextDouble() * 70f - 35f, 0f, (float)random.NextDouble() * 70f - 35f);
+                        if (Physics.Raycast(goal + Vector3.up * 2.4f, Vector3.down, out RaycastHit hit, 12f, Layers.groundMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) goal.y = hit.point.y;
+                        if (!nav.Sample(goal, 1.2f, size, out Vector3 close)) continue;
+                        found++;
+                        NavRoute route;
+                        while ((route = nav.FindRoute(stop.point, close, size, corners, out int _)) == NavRoute.Busy) yield return null;
+                        if (route == NavRoute.Complete) full++;
+                        else if (route == NavRoute.Partial) part++;
+                    }
+                    line += $" | corpo {size}: chão {found} rota {full} meia {part}";
+                }
+                Tell(line + $" | rota média {nav.averageQuery:0.00} pior {nav.worstQuery:0.0} ms");
+            }
         }
 
         static IEnumerator Census(List<Stop> stops)
