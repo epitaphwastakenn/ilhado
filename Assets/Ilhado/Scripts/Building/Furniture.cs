@@ -70,7 +70,8 @@ namespace Ilhado
         {
             variant.OnValueChanged += OnVariantChanged;
             gathered.OnValueChanged += OnGatheredChanged;
-            supportTime = Time.time + 8f;
+            Vector3 place = transform.position;
+            supportTime = Time.time + 8f + Mathf.Repeat(place.x * 3.71f + place.y * 5.13f + place.z * 7.37f, supportInterval);
             ShowVariant();
             ShowOpening();
         }
@@ -227,8 +228,19 @@ namespace Ilhado
         void Update()
         {
             if (!IsSpawned) return;
-            if (IsServer) HoldOn();
             if (isClock) Tick();
+            else if (!IsServer || StandsAlone())
+            {
+                enabled = false;
+                return;
+            }
+            if (IsServer) HoldOn();
+        }
+
+        bool StandsAlone()
+        {
+            BuildPiece definition = piece != null ? piece.definition : null;
+            return definition != null && definition.mount == MountKind.Floor;
         }
 
         void HoldOn()
