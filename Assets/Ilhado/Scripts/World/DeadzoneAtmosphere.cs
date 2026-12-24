@@ -127,7 +127,22 @@ namespace Ilhado
         const int lampLimit = 16;
         const float lampFade = 3f;
 
+        const float watchStep = 0.5f;
+        const float watchSeconds = 0.5f;
+        const float watchMargin = 0.75f;
+
         readonly float[] nearLamps = new float[lampLimit];
+        readonly List<int> closeLamps = new List<int>();
+        Vector3[] lampSpots = new Vector3[0];
+        float[] lampGaps = new float[0];
+        bool[] lampLit = new bool[0];
+        Vector3 watchedFrom;
+        float watchTimer;
+        bool gathered;
+        const float beamStep = 0.003f;
+        const float pulseSeconds = 0.05f;
+        float beamPower = -1f;
+        int pulseCursor;
 
         readonly List<Chamber> chambers = new List<Chamber>();
         int[] lampRooms = new int[0];
@@ -168,7 +183,18 @@ namespace Ilhado
             pulses = morePulses.ToArray();
             lampRooms = new int[lamps.Length];
             for (int i = 0; i < hums.Count; i++) hums[i].room = RoomAt(hums[i].point);
-            for (int i = 0; i < lamps.Length; i++) lampRooms[i] = lamps[i].light != null ? RoomAt(lamps[i].light.transform.position) : -1;
+            lampSpots = new Vector3[lamps.Length];
+            lampGaps = new float[lamps.Length];
+            lampLit = new bool[lamps.Length];
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                lampRooms[i] = -1;
+                if (lamps[i].light == null) continue;
+                lampSpots[i] = lamps[i].light.transform.position;
+                lampRooms[i] = RoomAt(lampSpots[i]);
+                lampLit[i] = true;
+                Kindle(i, false);
+            }
         }
 
         void Murmur(Vector3 ear, bool ready, float dt)
@@ -254,13 +280,48 @@ namespace Ilhado
 
         bool Wanted(int lamp) => lamp >= lampRooms.Length || lampRooms[lamp] < 0 || chambers[lampRooms[lamp]].shown;
 
+        void Kindle(int lamp, bool on)
+        {
+            if (lampLit[lamp] == on || lamps[lamp].light == null) return;
+            lampLit[lamp] = on;
+            lamps[lamp].light.enabled = on;
+            if (lamps[lamp].shade != null) lamps[lamp].shade.enabled = on;
+        }
+
+        bool Watch(Vector3 eye, float dt)
+        {
+            watchTimer -= dt;
+            if (watchTimer > 0f && (eye - watchedFrom).sqrMagnitude < watchStep * watchStep) return false;
+            watchTimer = watchSeconds;
+            watchedFrom = eye;
+            return true;
+        }
+
+        void Gather(Vector3 eye)
+        {
+            closeLamps.Clear();
+            float limit = lampRange + watchMargin;
+            for (int i = 0; i < lamps.Length; i++)
+            {
+                if ((lampSpots[i] - eye).sqrMagnitude < limit * limit && Wanted(i) && lamps[i].light != null) closeLamps.Add(i);
+                else Kindle(i, false);
+            }
+        }
+
+        void Douse()
+        {
+            for (int i = 0; i < closeLamps.Count; i++) Kindle(closeLamps[i], false);
+            closeLamps.Clear();
+        }
+
         float LampReach(Vector3 eye)
         {
             int count = 0;
-            for (int i = 0; i < lamps.Length; i++)
+            for (int i = 0; i < closeLamps.Count; i++)
             {
-                if (lamps[i].light == null || !Wanted(i)) continue;
-                float distance = Vector3.Distance(lamps[i].light.transform.position, eye);
+                int lamp = closeLamps[i];
+                float distance = Vector3.Distance(lampSpots[lamp], eye);
+                lampGaps[lamp] = distance;
                 if (distance >= lampRange || count == lampLimit && distance >= nearLamps[count - 1]) continue;
                 int at = count < lampLimit ? count++ : count - 1;
                 while (at > 0 && nearLamps[at - 1] > distance)
@@ -340,9 +401,10 @@ namespace Ilhado
             Tint(eye);
             Drift(motes, eye, presence > 0.25f);
             if (ready) Cull(eye);
-            if (ready) Reveal(eye);
-            if (ready) Well(eye);
-            Glow(eye, outside);
+            bool look = Watch(eye, dt);
+            if (ready && look) Reveal(eye);
+            if (ready && look) Well(eye);
+            Glow(eye, outside, look);
             PlayerAgent local = Game.localPlayer;
             float dose = local != null && local.vitals != null && local.isAlive ? local.vitals.dose01 : 0f;
             if (volume != null) volume.weight = presence * (1f - serene * 0.85f);
@@ -443,7 +505,7 @@ namespace Ilhado
             else if (!wanted && system.isEmitting) system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
-        void Glow(Vector3 eye, float outside)
+        void Glow(Vector3 eye, float outside, bool look)
         {
             bool near = outside < lampRange;
             if (fog != null)
@@ -454,14 +516,19 @@ namespace Ilhado
             }
             float time = Time.time;
             float dark = Dark(Game.dayNight);
+            bool arriving = near && !gathered;
+            if (near && (look || !gathered)) Gather(eye);
+            else if (!near && gathered) Douse();
+            gathered = near;
             float lampReach = near ? LampReach(eye) : 0f;
-            for (int i = 0; i < lamps.Length; i++)
+            for (int k = 0; k < closeLamps.Count; k++)
             {
+                int i = closeLamps[k];
                 Lamp lamp = lamps[i];
                 if (lamp.light == null) continue;
-                float away = near ? Vector3.Distance(lamp.light.transform.position, eye) : lampRange;
-                bool lit = near && Wanted(i) && away < lampReach;
-                if (lamp.light.enabled != lit) lamp.light.enabled = lit;
+                float away = lampGaps[i];
+                bool lit = away < lampReach;
+                Kindle(i, lit);
                 if (!lit) continue;
                 float wave = Mathf.PerlinNoise(time * lamp.speed + i * 7.3f, i * 3.1f);
                 float broken = lamp.flicker > 0.6f && Mathf.PerlinNoise(time * 7f + i, 9.7f) < 0.34f ? 0.08f : 1f;
@@ -470,15 +537,22 @@ namespace Ilhado
             }
             if (block == null) block = new MaterialPropertyBlock();
             float night = Game.dayNight != null ? Game.dayNight.nightBlend : 0f;
-            block.Clear();
-            block.SetFloat(powerId, Mathf.Lerp(0.4f, 1f, night) * (0.9f + 0.1f * Mathf.Sin(time * 1.3f)));
-            for (int i = 0; i < beams.Length; i++) if (beams[i] != null) beams[i].SetPropertyBlock(block);
+            float power = Mathf.Lerp(0.4f, 1f, night) * (0.9f + 0.1f * Mathf.Sin(time * 1.3f));
+            if (beams.Length > 0 && Mathf.Abs(power - beamPower) > beamStep)
+            {
+                beamPower = power;
+                block.Clear();
+                block.SetFloat(powerId, power);
+                for (int i = 0; i < beams.Length; i++) if (beams[i] != null) beams[i].SetPropertyBlock(block);
+            }
             if (pulses.Length == 0 || !near) return;
+            int turn = arriving ? pulses.Length : Mathf.Min(pulses.Length, Mathf.CeilToInt(pulses.Length * Time.deltaTime / pulseSeconds));
             block.Clear();
             block.SetColor(emissionId, Color.white * (Mathf.Lerp(0.62f, 0.5f, night) + 0.13f * Mathf.Sin(time * 1.7f)));
-            for (int i = 0; i < pulses.Length; i++)
+            for (int i = 0; i < turn; i++)
             {
-                if (pulses[i] != null) pulses[i].SetPropertyBlock(block);
+                pulseCursor = (pulseCursor + 1) % pulses.Length;
+                if (pulses[pulseCursor] != null) pulses[pulseCursor].SetPropertyBlock(block);
             }
         }
 
