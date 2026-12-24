@@ -30,6 +30,15 @@ namespace Ilhado
         internal static void Register()
         {
             running = false;
+            AutoPilot.RegisterMode("salva72", (current, agent, t) =>
+            {
+                if (t < 3f || running) return;
+                running = true;
+                pilot = current;
+                player = agent;
+                pilot.Once("timeout");
+                current.StartCoroutine(Saves());
+            });
             AutoPilot.RegisterMode("fps72", (current, agent, t) =>
             {
                 if (t < 3f || running) return;
@@ -235,6 +244,63 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static IEnumerator Saves()
+        {
+            player.vitals.godMode = true;
+            string folder = Game.save.savesFolder;
+            yield return Wait(2f);
+            Game.save.autosaveInterval = 2f;
+            int read = 0;
+            int broken = 0;
+            int most = 0;
+            float worst = 0f;
+            var stamps = new HashSet<long>();
+            float next = 0f;
+            float raise = 0f;
+            for (float until = Time.realtimeSinceStartup + 40f; Time.realtimeSinceStartup < until;)
+            {
+                yield return null;
+                worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                if (Time.realtimeSinceStartup > raise)
+                {
+                    raise = Time.realtimeSinceStartup + 5f;
+                    player.motor.Teleport(Dry(Quaternion.Euler(0f, raise * 40f, 0f) * Vector3.forward * (90f + raise), 6f), 0f);
+                    pilot.Raise(player);
+                }
+                if (Time.realtimeSinceStartup < next) continue;
+                next = Time.realtimeSinceStartup + 0.05f;
+                foreach (string path in Directory.GetFiles(folder, "*.json"))
+                {
+                    string text;
+                    try
+                    {
+                        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var reader = new StreamReader(stream)) text = reader.ReadToEnd();
+                    }
+                    catch (IOException)
+                    {
+                        continue;
+                    }
+                    read++;
+                    stamps.Add(File.GetLastWriteTimeUtc(path).Ticks);
+                    try
+                    {
+                        WorldSave save = JsonUtility.FromJson<WorldSave>(text);
+                        if (save == null || save.players.Count == 0 || !text.TrimEnd().EndsWith("}")) broken++;
+                        else most = Mathf.Max(most, save.structures.Count);
+                    }
+                    catch (System.Exception)
+                    {
+                        broken++;
+                    }
+                }
+            }
+            Tell($"{(broken == 0 && stamps.Count > 10 ? "OK" : "FALHA")} salvar em segundo plano: {stamps.Count} salvamentos, {read} leituras, {broken} pela metade, até {most} peças de {Game.building.count}, pior quadro {worst * 1000f:0} ms");
+            while (Time.realtimeSinceStartup % 2f > 0.05f) yield return null;
+            int pieces = Game.building.count;
+            Tell($"saindo com {pieces} peças");
+            pilot.Leave();
+        }
+
         static IEnumerator Album(List<Stop> stops)
         {
             var moments = new (string name, bool night, float phase)[] { ("dia", false, 0.4f), ("tarde", false, 0.97f), ("noite", true, 0.4f), ("aurora", true, 0.97f) };
@@ -270,16 +336,16 @@ namespace Ilhado
             SightReach sight = GraphicsApplier.current.sight;
             var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria").ToList();
             DeadzoneSet set = Deadzone.set;
-            foreach (DeadzoneSet.Area area in set.areas.Where(one => !one.open).OrderByDescending(one => one.size.x * one.size.z).Take(14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
+            foreach (DeadzoneSet.Area area in set.areas.Where(one => Has("-nevoa") == one.open).OrderByDescending(one => (one.open && Has("-nevoa") ? 1e6f : 0f) + one.size.x * one.size.z).Take(14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
             foreach (Stop stop in places)
             {
                 player.motor.Teleport(stop.point, 0f);
                 yield return Wait(1.6f);
                 Vector3 inward = Deadzone.center - player.transform.position;
                 float yaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
-                for (int side = 0; side < 2; side++)
+                for (int side = 0; side < (Has("-nevoa") ? 4 : 2); side++)
                 {
-                    player.motor.Face(yaw + side * 180f, 1f);
+                    player.motor.Face(yaw + side * (Has("-nevoa") ? 90f : 180f) + (Has("-nevoa") ? 30f : 0f), Has("-nevoa") ? -8f : 1f);
                     yield return Wait(0.35f);
                     Time.timeScale = 0f;
                     string title = stop.name.Replace(' ', '_') + "_" + side;
