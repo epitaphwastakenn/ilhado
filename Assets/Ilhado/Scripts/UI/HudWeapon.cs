@@ -27,6 +27,7 @@ namespace Ilhado
         int shownState = -1;
         int shownVersion = -1;
         float punch;
+        float ammoScale = 1f;
         bool visible;
         RectTransform launcherRow;
         Image launcherIcon;
@@ -207,8 +208,15 @@ namespace Ilhado
             }
             if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.isLoadingRounds ? weapon.reloadFill01 : weapon.reloadProgress01);
             else if (definition.action == WeaponAction.Charge || definition.action == WeaponAction.Spin) ShowPower(weapon, definition);
+            Punch(dt);
+        }
+
+        void Punch(float dt)
+        {
             punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
             float scale = 1f + punch * 0.12f;
+            if (scale == ammoScale) return;
+            ammoScale = scale;
             ammoRect.localScale = new Vector3(scale, scale, 1f);
         }
 
@@ -245,9 +253,7 @@ namespace Ilhado
                 reloadFill.fillAmount = fill;
                 reloadFill.color = venting || level == 0 && fill > 0.75f ? UiTheme.bad : level > 0 ? UiTheme.good : UiTheme.food;
             }
-            punch = Mathf.MoveTowards(punch, 0f, dt * 8f);
-            float scale = 1f + punch * 0.12f;
-            ammoRect.localScale = new Vector3(scale, scale, 1f);
+            Punch(dt);
         }
 
         void PlaceReserve()

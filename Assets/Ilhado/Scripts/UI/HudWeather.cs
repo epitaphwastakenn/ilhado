@@ -162,7 +162,7 @@ namespace Ilhado
                 return;
             }
             if (!root.gameObject.activeSelf) root.gameObject.SetActive(true);
-            group.alpha = alpha;
+            if (group.alpha != alpha) group.alpha = alpha;
             if (!visible) return;
             if (Weather.kind != shown) Dress(Weather.kind);
             Explain();

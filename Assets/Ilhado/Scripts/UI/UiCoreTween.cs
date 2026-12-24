@@ -40,8 +40,9 @@ namespace Ilhado
 
         public void SetHome(Vector2 position)
         {
+            bool moved = home != position;
             home = position;
-            if (!running && target != null) target.anchoredPosition = home;
+            if (!running && target != null && (moved || target.anchoredPosition != home)) target.anchoredPosition = home;
         }
 
         public void In(Vector2 from, float wait = 0f)

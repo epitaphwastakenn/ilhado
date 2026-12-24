@@ -153,7 +153,7 @@ namespace Ilhado
             float stamina01 = Mathf.Clamp01(staminaValue / Mathf.Max(1f, vitals.maxStamina));
             bool alive = vitals.isAlive;
             UpdateRow(health, health01, Mathf.CeilToInt(vitals.health.Value + extra), dt);
-            health.extra.fillAmount = Mathf.MoveTowards(health.extra.fillAmount, extra > 0f ? total01 : 0f, dt * 2.5f);
+            UiKit.Fill(health.extra, Mathf.MoveTowards(health.extra.fillAmount, extra > 0f ? total01 : 0f, dt * 2.5f));
             Color healthText = extra > 0f ? UiTheme.temporaryHealth : UiTheme.text;
             if (health.value.color != healthText) health.value.color = healthText;
             UpdateRow(food, food01, Mathf.CeilToInt(vitals.food.Value), dt);
@@ -174,7 +174,7 @@ namespace Ilhado
         {
             row.displayed = Mathf.MoveTowards(row.displayed, value01, dt * 2.5f);
             if (Mathf.Abs(row.displayed - value01) > 0.25f) row.displayed = value01;
-            row.fill.fillAmount = row.displayed;
+            UiKit.Fill(row.fill, row.displayed);
             if (row.trail != null)
             {
                 if (value01 >= row.trailValue)
@@ -190,7 +190,7 @@ namespace Ilhado
                 {
                     row.trailValue = Mathf.MoveTowards(row.trailValue, value01, dt * trailSpeed);
                 }
-                row.trail.fillAmount = row.trailValue;
+                UiKit.Fill(row.trail, row.trailValue);
             }
             if (value == row.shownValue) return;
             if (row.trail != null && value < row.shownValue) row.trailWait = trailDelay;

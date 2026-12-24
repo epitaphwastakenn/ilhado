@@ -9,6 +9,9 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class UiKit
     {
+        const float finest = 0.04f;
+        const float finestFill = 0.0007f;
+
         static Sprite cachedWhite;
 
         public static TMP_FontAsset font;
@@ -56,6 +59,20 @@ namespace Ilhado
             rect.anchoredPosition = position;
             rect.sizeDelta = size;
             return rect;
+        }
+
+        public static void Move(RectTransform rect, ref Vector2 shown, Vector2 wanted)
+        {
+            if (Mathf.Abs(shown.x - wanted.x) < finest && Mathf.Abs(shown.y - wanted.y) < finest) return;
+            shown = wanted;
+            rect.anchoredPosition = wanted;
+        }
+
+        public static void Fill(Image image, float amount)
+        {
+            float now = image.fillAmount;
+            if (now == amount || amount > 0f && amount < 1f && Mathf.Abs(now - amount) < finestFill) return;
+            image.fillAmount = amount;
         }
 
         public static RectTransform Stretch(RectTransform rect, float left = 0f, float right = 0f, float top = 0f, float bottom = 0f)

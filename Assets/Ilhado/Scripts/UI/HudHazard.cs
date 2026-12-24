@@ -28,6 +28,7 @@ namespace Ilhado
         float shown;
         float mask;
         int adviceKind = -1;
+        float iconTurn;
         readonly HashSet<DeadzoneSet> known = new HashSet<DeadzoneSet>();
         float lookAgain;
         bool warned;
@@ -126,8 +127,9 @@ namespace Ilhado
             if (ready) Warn(player, within, masked);
             shown = Mathf.MoveTowards(shown, dose, dt * Mathf.Max(0.3f, Mathf.Abs(dose - shown) * 5f));
             bool wanted = ready && (within || clean || dose > 0.01f);
-            group.alpha = Mathf.MoveTowards(group.alpha, wanted ? 1f : 0f, dt * (wanted ? 5f : 2f));
-            slot.Show(group.alpha > 0f, size.y);
+            float visible = Mathf.MoveTowards(group.alpha, wanted ? 1f : 0f, dt * (wanted ? 5f : 2f));
+            if (visible != group.alpha) group.alpha = visible;
+            slot.Show(visible > 0f, size.y);
             bool firstPerson = SeesVisor(player);
             bool near = masked && Deadzone.Approaches(player.transform.position, 6f);
             mask = Mathf.MoveTowards(mask, near && firstPerson ? 1f : 0f, dt * 2.6f);
@@ -137,10 +139,15 @@ namespace Ilhado
             if (group.alpha <= 0f) return;
             bool danger = within && !masked;
             bool blink = danger && Mathf.Repeat(clock * (dose > 0.7f ? 5f : 2.6f), 1f) < 0.5f;
-            fill.fillAmount = shown;
+            UiKit.Fill(fill, shown);
             fill.color = dose >= 0.999f ? (blink ? UiTheme.bad : Color.Lerp(UiTheme.bad, Color.white, 0.4f)) : Color.Lerp(doseColor, UiTheme.accent, shown);
             label.color = blink ? UiTheme.bad : UiTheme.text;
-            icon.localRotation = Quaternion.Euler(0f, 0f, danger ? Mathf.Sin(clock * 17f) * 5f : 0f);
+            float tremble = danger ? Mathf.Sin(clock * 17f) * 5f : 0f;
+            if (tremble != iconTurn)
+            {
+                iconTurn = tremble;
+                icon.localRotation = Quaternion.Euler(0f, 0f, tremble);
+            }
             Advise(danger ? (Carries(player) ? 3 : 0) : clean ? 4 : masked && within ? 1 : 2, blink);
         }
 

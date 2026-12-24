@@ -84,7 +84,7 @@ namespace Ilhado
                 foreach (Image edge in edges) edge.color = tone;
             }
             if (numb) remaining = relief;
-            fill.fillAmount = Mathf.Clamp01(remaining / (numb ? numbSpan : Mathf.Max(1f, vitals.brokenLegSeconds)));
+            UiKit.Fill(fill, Mathf.Clamp01(remaining / (numb ? numbSpan : Mathf.Max(1f, vitals.brokenLegSeconds))));
             int seconds = Mathf.CeilToInt(remaining);
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;

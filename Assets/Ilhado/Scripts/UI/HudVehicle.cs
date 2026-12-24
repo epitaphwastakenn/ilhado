@@ -178,7 +178,7 @@ namespace Ilhado
         void Fill(Gauge gauge, float value, float low)
         {
             gauge.value = Mathf.MoveTowards(gauge.value, value, Time.unscaledDeltaTime * 0.8f);
-            gauge.fill.fillAmount = gauge.value;
+            UiKit.Fill(gauge.fill, gauge.value);
             bool alarm = value < low;
             bool blink = alarm && Mathf.Repeat(Time.unscaledTime * 2f, 1f) < 0.5f;
             Color tone = alarm ? UiTheme.bad : gauge.color;
