@@ -4,7 +4,7 @@ namespace Ilhado
 {
     public sealed class SightReach
     {
-        const float closedDark = 0.6f;
+        const float closedDark = 0.72f;
         const float fogOpaque = 2.7f;
         const float closedFloor = 95f;
         const float zoomFloor = 0.02f;
