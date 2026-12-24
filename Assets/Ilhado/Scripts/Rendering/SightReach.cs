@@ -43,7 +43,7 @@ namespace Ilhado
 
         float FarFor(Vector3 eye)
         {
-            if (!RenderSettings.fog || !Deadzone.exists || Deadzone.DarknessAt(eye) < closedDark) return openFar;
+            if (!RenderSettings.fog || !Deadzone.exists || !DeadzoneAtmosphere.enclosed && Deadzone.DarknessAt(eye) < closedDark) return openFar;
             return Mathf.Min(openFar, Mathf.Max(closedFloor, fogOpaque / Mathf.Max(0.0001f, RenderSettings.fogDensity)));
         }
 

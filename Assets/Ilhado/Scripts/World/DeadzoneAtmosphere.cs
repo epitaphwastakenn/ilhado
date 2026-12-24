@@ -158,6 +158,7 @@ namespace Ilhado
         {
             joined.Clear();
             veil = 0f;
+            enclosed = false;
         }
 
         public static void Join(DeadzoneSet set) => joined.Add(set);
@@ -256,6 +257,7 @@ namespace Ilhado
             if (chambers.Count == 0) return;
             int inside = RoomAt(eye);
             indoors = inside >= 0;
+            enclosed = indoors && chambers[inside].area.open;
             for (int i = 0; i < chambers.Count; i++)
             {
                 Chamber chamber = chambers[i];
@@ -361,6 +363,7 @@ namespace Ilhado
 
         public float presence01 => presence;
         public static float veil { get; private set; }
+        public static bool enclosed { get; private set; }
 
         void Start()
         {
@@ -387,6 +390,7 @@ namespace Ilhado
         {
             presence = 0f;
             veil = 0f;
+            enclosed = false;
         }
 
         void Update()
