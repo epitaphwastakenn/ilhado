@@ -20,16 +20,19 @@ namespace Ilhado
 
         const int lampAtlas = 2048;
         const int lampAtlasUltra = 4096;
+        const int restingRate = 45;
         const float smoothPixels = 5200000f;
 
         static readonly SunShadow[] sunShadows =
         {
+            new SunShadow { distance = 35f, size = 1024, cascades = 1 },
             new SunShadow { distance = 50f, size = 1024, cascades = 2 },
             new SunShadow { distance = 80f, size = 2048, cascades = 2 },
             new SunShadow { distance = 120f, size = 2048, cascades = 3, softness = SoftShadowQuality.Medium },
             new SunShadow { distance = 200f, size = 4096, cascades = 4, softness = SoftShadowQuality.High }
         };
 
+        static readonly float[] shapeThresholds = { 4f, 2.5f, 1.5f, 1f, 0.7f };
         static readonly int seaQualityId = Shader.PropertyToID("_SeaQuality");
         static readonly int wellStepsId = Shader.PropertyToID("_WellSteps");
         static readonly float[] wellSteps = { 16f, 24f, 38f, 38f };
@@ -44,6 +47,7 @@ namespace Ilhado
         ShadowsMidtonesHighlights light;
         PixelRenderer watchedPixels;
         Camera smoothedCamera;
+        bool resting;
 
         public static GraphicsApplier current { get; private set; }
         public SightReach sight { get; } = new SightReach();
@@ -120,6 +124,7 @@ namespace Ilhado
 
         void Update()
         {
+            if (resting == Application.isFocused) Pace();
             Light wanted = Game.dayNight != null ? Game.dayNight.sun : null;
             if (wanted != sun)
             {
@@ -136,12 +141,13 @@ namespace Ilhado
         void Apply()
         {
             QualitySettings.lodBias = GraphicsOptions.viewBias;
-            QualitySettings.vSyncCount = GraphicsOptions.sync.value;
-            Application.targetFrameRate = GraphicsOptions.frameTarget;
+            QualitySettings.meshLodThreshold = shapeThresholds[GraphicsOptions.view.value];
+            Pace();
             Shader.SetGlobalFloat(seaQualityId, GraphicsOptions.water.value);
             Shader.SetGlobalFloat(wellStepsId, wellSteps[Mathf.Clamp(GraphicsOptions.Look(GraphicsOptions.sky), 0, wellSteps.Length - 1)]);
             ApplySun();
             ApplySmoothing();
+            if (pipeline != null) pipeline.upscalingFilter = GraphicsOptions.imageScale < 1f ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
             bool shine = GraphicsOptions.glow.value > 0;
             bloom.intensity.overrideState = !shine;
             bloom.intensity.value = 0f;
@@ -150,6 +156,13 @@ namespace Ilhado
             light.active = rich;
             if (pipeline != null) pipeline.additionalLightsShadowmapResolution = GraphicsOptions.lampBudget > 6 ? lampAtlasUltra : lampAtlas;
             if (Game.terrain != null && Game.terrain.isGenerated) Game.terrain.RefreshDetail();
+        }
+
+        void Pace()
+        {
+            resting = !Application.isFocused && !Prefs.inSession;
+            QualitySettings.vSyncCount = resting ? 0 : GraphicsOptions.syncCount;
+            Application.targetFrameRate = resting ? restingRate : GraphicsOptions.frameTarget;
         }
 
         void ApplySun()
@@ -192,8 +205,12 @@ namespace Ilhado
             if (view.GetUniversalAdditionalCameraData().renderType == CameraRenderType.Overlay) return;
             bool world = view == watchedPixels.sourceCamera;
             if (world && view != smoothedCamera) ApplySmoothing();
-            if (world) sight.Adapt(view);
-            float scale = world ? Oversampling() : 1f;
+            if (world)
+            {
+                sight.Adapt(view);
+                FarShapes.Tick(view, sight.detail);
+            }
+            float scale = world ? GraphicsOptions.imageScale < 1f ? GraphicsOptions.imageScale : Oversampling() : 1f;
             if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;
         }
     }

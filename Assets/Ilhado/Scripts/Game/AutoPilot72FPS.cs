@@ -213,6 +213,89 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-formas"))
+            {
+                yield return Shapes(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
+            if (Has("-malha"))
+            {
+                yield return Mesh(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
+            if (Has("-video"))
+            {
+                Stop street = stops.First(one => one.name == "cidade");
+                player.motor.Teleport(street.point, 0f);
+                yield return Wait(2f);
+                GraphicsOptions.sync.Set(1);
+                yield return Sample("sincronizado sem limite", street, 0.8f, 2f);
+                GraphicsOptions.frameLimit.Set(4);
+                yield return Sample("sincronizado limite " + GraphicsOptions.frameLimit.choice, street, 0.8f, 3f);
+                GraphicsOptions.ResetDefaults();
+                GraphicsOptions.sync.Set(0);
+                foreach (int share in new[] { 5, 2, 0 })
+                {
+                    GraphicsOptions.scale.Set(share);
+                    yield return Sample("mundo a " + GraphicsOptions.scale.choice, street, 0.8f, 2f);
+                    player.motor.Face(20f, 2f);
+                    yield return Wait(0.5f);
+                    pilot.Shot("video_escala_" + share);
+                    yield return Wait(0.3f);
+                }
+                GraphicsOptions.scale.Set(5);
+                foreach (GraphicsPreset level in new[] { GraphicsPreset.High, GraphicsPreset.Low, GraphicsPreset.Minimal })
+                {
+                    GraphicsOptions.Select(level);
+                    player.motor.Face(20f, 2f);
+                    yield return Wait(1.5f);
+                    pilot.Shot("video_nivel_" + level);
+                    yield return Wait(0.3f);
+                }
+                Game.ui.OpenSettings();
+                Game.ui.settings.ShowPage(SettingsPage.Video);
+                yield return Wait(1f);
+                pilot.Shot("video_tela");
+                yield return Wait(0.4f);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
+            if (Has("-contato"))
+            {
+                AutoPilot71MASCARA.Calm();
+                foreach (Stop stop in stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name.StartsWith("zona dentro 1")))
+                {
+                    player.motor.Teleport(stop.point, 0f);
+                    player.motor.Face(20f, 8f);
+                    yield return Wait(2f);
+                    Time.timeScale = 0f;
+                    int kept = GraphicsOptions.occlusion.value;
+                    for (int level = 0; level < 4; level++)
+                    {
+                        GraphicsOptions.occlusion.Set(level);
+                        yield return Wait(0.5f);
+                        pilot.Shot($"contato_{stop.name.Split(' ')[0]}_{level}");
+                        yield return Wait(0.3f);
+                    }
+                    GraphicsOptions.occlusion.Set(kept);
+                    Time.timeScale = 1f;
+                }
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
+            if (Has("-luneta"))
+            {
+                yield return Scope();
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-curto"))
             {
                 string[] few = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
@@ -450,9 +533,9 @@ namespace Ilhado
         static IEnumerator Compare(List<Stop> stops)
         {
             SightReach sight = GraphicsApplier.current.sight;
-            var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria").ToList();
+            var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria" || Has("-longe") && (one.name == "militar" || one.name == "base aérea")).ToList();
             DeadzoneSet set = Deadzone.set;
-            foreach (DeadzoneSet.Area area in set.areas.Where(one => Has("-nevoa") == one.open).OrderByDescending(one => (one.open && Has("-nevoa") ? 1e6f : 0f) + one.size.x * one.size.z).Take(14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
+            foreach (DeadzoneSet.Area area in set.areas.Where(one => Has("-nevoa") == one.open).OrderByDescending(one => (one.open && Has("-nevoa") ? 1e6f : 0f) + one.size.x * one.size.z).Take(Has("-longe") ? 0 : 14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
             foreach (Stop stop in places)
             {
                 player.motor.Teleport(stop.point, 0f);
@@ -467,9 +550,10 @@ namespace Ilhado
                     string title = stop.name.Replace(' ', '_') + "_" + side;
                     foreach (bool off in new[] { true, false })
                     {
-                        sight.suspended = off;
-                        yield return null;
-                        yield return null;
+                        sight.suspended = off && !Has("-longe");
+                        FarShapes.suspended = off;
+                        for (int i = 0; i < 16; i++) yield return null;
+                        using ProfilerRecorder count = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
                         times.Clear();
                         for (int i = 0; i < 24; i++)
                         {
@@ -477,12 +561,153 @@ namespace Ilhado
                             times.Add(Time.unscaledDeltaTime);
                         }
                         times.Sort();
-                        Tell($"CORTE {title} | {(off ? "antes" : "depois")} | {times[12] * 1000f:0.00} ms | alcance {player.cameraRig.worldCamera.farClipPlane:0} | escuro {Deadzone.DarknessAt(player.cameraRig.worldCamera.transform.position):0.00} | névoa {RenderSettings.fogDensity:0.0000}");
+                        Tell($"CORTE {title} | {(off ? "antes" : "depois")} | {times[12] * 1000f:0.00} ms | tri {count.LastValue} | alcance {player.cameraRig.worldCamera.farClipPlane:0} | escuro {Deadzone.DarknessAt(player.cameraRig.worldCamera.transform.position):0.00} | névoa {RenderSettings.fogDensity:0.0000}");
                         pilot.Shot(title + (off ? "_antes" : "_depois"));
                         yield return Wait(0.25f);
                     }
                     Time.timeScale = 1f;
                 }
+            }
+        }
+
+        static IEnumerator Scope()
+        {
+            AutoPilot71MASCARA.Calm();
+            Vector3 stand = new Vector3(0f, Game.terrain.SurfaceHeight(0f, 0f) + 60f, -Game.terrain.islandRadius * 0.3f);
+            GameObject perch = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            perch.layer = Layers.world;
+            perch.transform.position = stand;
+            perch.transform.localScale = new Vector3(6f, 1f, 6f);
+            Vector3 far = stand + Vector3.forward * 380f;
+            GameObject shelf = Object.Instantiate(perch);
+            shelf.transform.position = far;
+            player.motor.Teleport(stand + Vector3.up * 0.8f, 0f);
+            yield return AutoPilot71FOGO.Hold("rifle_caca");
+            Enemy target = Game.enemies.ServerSpawn("cacador", far + Vector3.up * 0.7f, 1f, true);
+            yield return Wait(1.5f);
+            Camera view = player.cameraRig.worldCamera;
+            foreach (bool aim in new[] { false, true })
+            {
+                GameInput.simulatedAim = aim;
+                for (float until = Time.realtimeSinceStartup + 2f; Time.realtimeSinceStartup < until;)
+                {
+                    if (target != null)
+                    {
+                        Vector3 way = target.center - view.transform.position;
+                        player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, -Mathf.Asin(way.normalized.y) * Mathf.Rad2Deg);
+                    }
+                    yield return null;
+                }
+                bool seen = target != null && target.GetComponentsInChildren<Renderer>().Any(one => one.enabled && one.isVisible);
+                float away = target != null ? Vector3.Distance(target.transform.position, view.transform.position) : -1f;
+                Tell($"{(seen == aim ? "OK" : "FALHA")} luneta {(aim ? "mirando" : "sem mirar")}: criatura a {away:0} m, zoom {view.fieldOfView:0.0}, alcance {view.layerCullDistances[Layers.enemy]:0} m, desenhada {seen}");
+                pilot.Shot("luneta_" + (aim ? "mira" : "olho"));
+                yield return Wait(0.4f);
+            }
+            GameInput.simulatedAim = false;
+        }
+
+        static IEnumerator Shapes(List<Stop> stops)
+        {
+            AutoPilot71MASCARA.Calm();
+            Stop field = stops.First(one => one.name == "campo");
+            string[] kinds = { "cacador", "policial", "bandido", "lobo", "mumia", "zumbi" };
+            foreach (float away in new[] { 26f, 57f })
+            {
+                Vector3 stand = field.point + Vector3.up * 40f;
+                GameObject shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                shelf.layer = Layers.world;
+                shelf.transform.position = stand + Vector3.forward * 30f;
+                shelf.transform.localScale = new Vector3(40f, 1f, 80f);
+                player.motor.Teleport(stand + Vector3.up * 0.8f, 0f);
+                yield return Wait(0.5f);
+                var made = new List<Enemy>();
+                for (int i = 0; i < kinds.Length; i++)
+                {
+                    Enemy one = Game.enemies.ServerSpawn(kinds[i], stand + new Vector3((i - 2.5f) * 1.8f, 0.7f, away), 1f, true);
+                    if (one != null) made.Add(one);
+                    else Tell("sem " + kinds[i]);
+                }
+                yield return Wait(1.2f);
+                player.motor.Face(0f, 0f);
+                Time.timeScale = 0f;
+                yield return Wait(0.4f);
+                foreach (bool full in new[] { true, false })
+                {
+                    float threshold = QualitySettings.meshLodThreshold;
+                    var kept = new List<(Renderer, short)>();
+                    foreach (Enemy one in made)
+                    {
+                        if (one == null) continue;
+                        foreach (Renderer skin in one.GetComponentsInChildren<Renderer>())
+                        {
+                            kept.Add((skin, skin.forceMeshLod));
+                            if (full) skin.forceMeshLod = 0;
+                        }
+                    }
+                    yield return Wait(0.3f);
+                    using (ProfilerRecorder count = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count"))
+                    {
+                        yield return null;
+                        yield return null;
+                        Tell($"FORMAS a {away} m {(full ? "inteiras" : "leves")}: {count.LastValue} triângulos, níveis {string.Join(" ", kept.Select(one => one.Item2).Distinct())}");
+                    }
+                    pilot.Shot($"formas_{away:0}_{(full ? "antes" : "depois")}");
+                    yield return Wait(0.4f);
+                    foreach ((Renderer skin, short level) in kept) if (skin != null) skin.forceMeshLod = level;
+                }
+                Time.timeScale = 1f;
+                foreach (Enemy one in made) if (one != null) one.NetworkObject.Despawn(true);
+                Object.Destroy(shelf);
+                yield return Wait(0.5f);
+            }
+        }
+
+        static IEnumerator Mesh(List<Stop> stops)
+        {
+            EnemyNav nav = Game.enemies.nav;
+            string[] wanted = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
+            var corners = new Vector3[256];
+            foreach (Stop stop in stops.Where(one => wanted.Any(name => one.name.StartsWith(name))))
+            {
+                player.motor.Teleport(stop.point, 0f);
+                nav.ResetStats();
+                int begun = nav.builds;
+                float start = Time.realtimeSinceStartup;
+                float near = 0f;
+                float worst = 0f;
+                yield return Wait(0.5f);
+                worst = 0f;
+                while (Time.realtimeSinceStartup - start < 12f)
+                {
+                    bool ready = nav.Ready(stop.point, 0) & nav.Ready(stop.point, 1) & nav.Ready(stop.point, 2);
+                    if (ready && near == 0f) near = Time.realtimeSinceStartup - start;
+                    if (ready && nav.idle) break;
+                    yield return null;
+                    worst = Mathf.Max(worst, Time.unscaledDeltaTime * 1000f);
+                }
+                float whole = Time.realtimeSinceStartup - start;
+                string line = $"MALHA {stop.name} | perto {near:0.00} s | tudo {whole:0.00} s | montagens {nav.builds - begun} | fontes {nav.sourceCount} | coleta {nav.worstCollect:0.0} | juntar {nav.worstMerge:0.0} | disparo {nav.worstStart:0.0} | montar {nav.worstBuild:0.00} s | pior quadro {worst:0} ms";
+                var random = new System.Random(7);
+                for (int size = 0; size < 3; size++)
+                {
+                    int found = 0;
+                    int full = 0;
+                    int part = 0;
+                    for (int i = 0; i < 160; i++)
+                    {
+                        Vector3 goal = stop.point + new Vector3((float)random.NextDouble() * 70f - 35f, 0f, (float)random.NextDouble() * 70f - 35f);
+                        if (Physics.Raycast(goal + Vector3.up * 2.4f, Vector3.down, out RaycastHit hit, 12f, Layers.groundMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) goal.y = hit.point.y;
+                        if (!nav.Sample(goal, 1.2f, size, out Vector3 close)) continue;
+                        found++;
+                        NavRoute route;
+                        while ((route = nav.FindRoute(stop.point, close, size, corners, out int _)) == NavRoute.Busy) yield return null;
+                        if (route == NavRoute.Complete) full++;
+                        else if (route == NavRoute.Partial) part++;
+                    }
+                    line += $" | corpo {size}: chão {found} rota {full} meia {part}";
+                }
+                Tell(line + $" | rota média {nav.averageQuery:0.00} pior {nav.worstQuery:0.0} ms");
             }
         }
 

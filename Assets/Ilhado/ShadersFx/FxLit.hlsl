@@ -6,12 +6,15 @@
 float4 _SkyMood;
 float4 _LeafLook;
 
-half FxThrough(float3 positionWS, half3 normalWS, half3 toSun, half leaf)
+half FxThrough(float3 positionWS, half3 normalWS, half3 toSun, half leaf, half near)
 {
-    half3 ray = half3(normalize(positionWS - _WorldSpaceCameraPos));
+    float3 path = positionWS - _WorldSpaceCameraPos;
+    float away = length(path);
+    half3 ray = half3(path / max(away, 0.0001));
     half behind = saturate(dot(ray, toSun));
-    half open = SampleMainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS + float3(toSun) * _LeafLook.z, false), false);
-    open = lerp(open, 1.0, GetMainLightShadowFade(positionWS));
+    half open = near;
+    UNITY_BRANCH
+    if (away < 14.0) open = lerp(SampleMainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS + float3(toSun) * _LeafLook.z, false), false), near, smoothstep(10.0, 14.0, away));
     return leaf * open * (half(_LeafLook.x) * saturate(0.35 - dot(normalWS, toSun)) + half(_LeafLook.y) * behind * behind * behind);
 }
 
@@ -21,7 +24,7 @@ half3 FxLitLeaf(float3 positionWS, half3 normalWS, half3 albedo, float4 position
     Light sun = GetMainLight(TransformWorldToShadowCoord(positionWS, false), true, false);
     light += sun.color * (sun.distanceAttenuation * sun.shadowAttenuation * saturate(dot(normalWS, sun.direction)));
     UNITY_BRANCH
-    if (leaf > 0.01 && _SkyMood.w > 1.5) light += sun.color * half3(1.0, 0.94, 0.5) * FxThrough(positionWS, normalWS, sun.direction, leaf);
+    if (leaf > 0.01 && _SkyMood.w > 1.5) light += sun.color * half3(1.0, 0.94, 0.5) * FxThrough(positionWS, normalWS, sun.direction, leaf, sun.shadowAttenuation);
     #if defined(_ADDITIONAL_LIGHTS)
     InputData inputData = (InputData)0;
     inputData.positionWS = positionWS;

@@ -9,10 +9,10 @@ namespace Ilhado
         const float closedFloor = 95f;
         const float zoomFloor = 0.02f;
 
-        static readonly float[] bodyReach = { 170f, 230f, 320f, 420f };
-        static readonly float[] itemReach = { 80f, 105f, 140f, 190f };
+        static readonly float[] bodyReach = { 125f, 170f, 230f, 320f, 420f };
+        static readonly float[] itemReach = { 55f, 80f, 105f, 140f, 190f };
 
-        static readonly float[] itemShade = { 18f, 26f, 40f, 60f };
+        static readonly float[] itemShade = { 12f, 18f, 26f, 40f, 60f };
 
         readonly float[] reaches = new float[32];
         readonly float[] shades = new float[32];
@@ -23,6 +23,7 @@ namespace Ilhado
         float lastItem;
 
         public bool suspended;
+        public float detail { get; private set; } = 1f;
 
         public void Adapt(Camera view)
         {
@@ -36,6 +37,7 @@ namespace Ilhado
             float zoom = Mathf.Tan(GameSettings.fieldOfView * 0.5f * Mathf.Deg2Rad) / Mathf.Max(zoomFloor, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad));
             float gain = suspended ? 100f : Mathf.Max(1f, zoom);
             int level = GraphicsOptions.view.value;
+            detail = Mathf.Max(1f, zoom) * Mathf.Clamp(GraphicsOptions.viewBias * 0.5f, 0.5f, 1.5f);
             Limit(view, Mathf.Min(bodyReach[level] * gain, openFar), Mathf.Min(itemReach[level] * gain, openFar));
             float far = suspended ? openFar : FarFor(view.transform.position);
             if (Mathf.Abs(view.farClipPlane - far) > 0.5f) view.farClipPlane = far;

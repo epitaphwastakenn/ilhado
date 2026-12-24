@@ -22,6 +22,7 @@ namespace Ilhado.EditorTools
         public static void RebuildWindows()
         {
             ProjectBuilder.BuildAll();
+            MeshDetail.Run();
             ExpansionChecks.Run();
             StorageChecks.Check();
             BuildWindows();
@@ -33,6 +34,7 @@ namespace Ilhado.EditorTools
         [MenuItem("Ilhado/Build Windows (Distribuição)")]
         public static void Distribution()
         {
+            MeshDetail.Run();
             ExpansionChecks.Run();
             BuildDistribution(DistributionFolder(PlayerSettings.bundleVersion));
         }

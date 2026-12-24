@@ -456,8 +456,28 @@ namespace Ilhado
             PoseToss();
         }
 
+        const int shapePace = 12;
+        const float middleReach = 24f;
+        const float roughReach = 55f;
+        static int shapeTurns;
+        readonly int shapeTurn = shapeTurns++ % shapePace;
+        int shapeLevel;
+
+        void Coarsen()
+        {
+            Camera view = Game.pixels != null ? Game.pixels.sourceCamera : null;
+            if (skin == null || view == null || GraphicsApplier.current == null) return;
+            float away = Vector3.Distance(view.transform.position, transform.position) / GraphicsApplier.current.sight.detail;
+            int level = away > roughReach ? 2 : away > middleReach ? 1 : 0;
+            level = skinMesh != null ? Mathf.Min(level, skinMesh.lodCount - 1) : 0;
+            if (level == shapeLevel) return;
+            shapeLevel = level;
+            skin.forceMeshLod = (short)level;
+        }
+
         void StepSeen(float deltaTime)
         {
+            if ((Time.frameCount + shapeTurn) % shapePace == 0) Coarsen();
             float interval = CrowdSight.Interval(transform.position) * paceShare;
             bool lively = isDead || !targetsReady || actionActive || inputAiming || fireKick > 0f || hurtFlinch > 0f;
             if (interval <= unseen + deltaTime || lively && !float.IsPositiveInfinity(interval)) Step(deltaTime);

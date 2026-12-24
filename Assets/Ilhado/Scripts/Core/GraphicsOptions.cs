@@ -11,7 +11,8 @@ namespace Ilhado
         Medium,
         High,
         Ultra,
-        Custom
+        Custom,
+        Minimal
     }
 
     [NoAutoStaticsCleanup]
@@ -21,42 +22,49 @@ namespace Ilhado
         const string presetKey = prefix + "preset";
         const string syncKey = prefix + "vsync";
         const string limitKey = prefix + "limite";
+        const string scaleKey = prefix + "escala";
+        const string versionKey = prefix + "versao";
+        const int version = 1;
 
         public static readonly string[] sections = { "Geral", "Mundo", "Luz", "Imagem", "Tela" };
 
-        static readonly string[] presetNames = { "Baixo", "Médio", "Alto", "Ultra", "Personalizado" };
+        static readonly string[] presetNames = { "Mínimo", "Baixo", "Médio", "Alto", "Ultra", "Personalizado" };
+        static readonly GraphicsPreset[] presetOrder = { GraphicsPreset.Minimal, GraphicsPreset.Low, GraphicsPreset.Medium, GraphicsPreset.High, GraphicsPreset.Ultra, GraphicsPreset.Custom };
+        static readonly string[] scaleNames = { "50%", "60%", "70%", "80%", "90%", "100%" };
+        static readonly float[] imageScales = { 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f };
         static readonly string[] onOff = { "Desligado", "Ligado" };
         static readonly int[] frameLimits = { 30, 60, 75, 90, 120, 144, 165, 240, 0 };
         static readonly string[] frameLimitNames = { "30", "60", "75", "90", "120", "144", "165", "240", "Sem limite" };
         static readonly string[] pixelNames = { "Suave", "Médio", "Forte", "Desligado" };
         static readonly string[] windowNames = { "Janela", "Tela cheia" };
-        static readonly int[] lampBudgets = { 2, 4, 6, 8 };
+        static readonly int[] lampBudgets = { 1, 2, 4, 6, 8 };
         static readonly float[] effectScales = { 0.5f, 0.75f, 1f };
         static readonly float[] grassShares = { 0.35f, 0.7f, 1f, 1f };
-        static readonly float[] viewBiases = { 1.2f, 1.6f, 2f, 3f };
+        static readonly float[] viewBiases = { 0.85f, 1.2f, 1.6f, 2f, 3f };
         static readonly float[] seaLifeShares = { 0.62f, 0.82f, 1f, 1f };
 
-        public static readonly GraphicsOption preset = new GraphicsOption("preset", "Geral", "Qualidade", "Ajusta tudo de uma vez. Mexer em qualquer opção abaixo vira Personalizado.", () => presetNames, () => (int)current, SelectPreset);
+        public static readonly GraphicsOption preset = new GraphicsOption("preset", "Geral", "Qualidade", "Ajusta tudo de uma vez. Mexer em qualquer opção abaixo vira Personalizado.", () => presetNames, () => Array.IndexOf(presetOrder, current), SelectPreset);
 
-        public static readonly GraphicsOption view = Leveled("distancia", "Mundo", "Distância de visão", "Até onde árvores, pedras e casas aparecem com detalhe.", 0, 1, 2, 3, "Curta", "Média", "Longa", "Máxima");
-        public static readonly GraphicsOption grass = Leveled("grama", "Mundo", "Grama e pedrinhas", "Quantidade de grama rasteira, flores e pedrinhas no chão. Arbustos nunca somem.", 0, 1, 2, 3, "Pouca", "Média", "Cheia", "Farta");
-        public static readonly GraphicsOption plants = Leveled("plantas", "Mundo", "Vento nas plantas", "Grama, arbustos e copas das árvores balançam com o vento.", 0, 1, 2, 2, "Nenhum", "Só na grama", "Em tudo");
-        public static readonly GraphicsOption water = Leveled("agua", "Mundo", "Água", "Reflexos, luz no fundo e quanta vida aparece debaixo d'água.", 0, 1, 2, 3, "Simples", "Média", "Alta", "Ultra");
+        public static readonly GraphicsOption view = Leveled("distancia", "Mundo", "Distância de visão", "Até onde árvores, pedras e casas aparecem com detalhe.", 0, 1, 2, 3, 4, "Mínima", "Curta", "Média", "Longa", "Máxima");
+        public static readonly GraphicsOption grass = Leveled("grama", "Mundo", "Grama e pedrinhas", "Quantidade de grama rasteira, flores e pedrinhas no chão. Arbustos nunca somem.", 0, 0, 1, 2, 3, "Pouca", "Média", "Cheia", "Farta");
+        public static readonly GraphicsOption plants = Leveled("plantas", "Mundo", "Vento nas plantas", "Grama, arbustos e copas das árvores balançam com o vento.", 0, 0, 1, 2, 2, "Nenhum", "Só na grama", "Em tudo");
+        public static readonly GraphicsOption water = Leveled("agua", "Mundo", "Água", "Reflexos, luz no fundo e quanta vida aparece debaixo d'água.", 0, 0, 1, 2, 3, "Simples", "Média", "Alta", "Ultra");
 
-        public static readonly GraphicsOption shadows = Leveled("sombras", "Luz", "Sombras do sol", "Nitidez e alcance das sombras. De Altas em diante o contorno fica suave.", 0, 1, 2, 3, "Baixas", "Médias", "Altas", "Ultra");
-        public static readonly GraphicsOption lamps = Leveled("luzes", "Luz", "Luzes com sombra", "Quantas fogueiras, tochas e lanternas fazem sombra ao mesmo tempo.", 0, 1, 2, 3, "2 luzes", "4 luzes", "6 luzes", "8 luzes");
-        public static readonly GraphicsOption occlusion = Leveled("contato", "Luz", "Sombra de contato", "Escurece cantos, frestas e o pé das coisas, para nada parecer solto no chão.", 0, 1, 2, 3, "Desligada", "Leve", "Alta", "Ultra");
-        public static readonly GraphicsOption sky = Leveled("ceu", "Luz", "Céu e atmosfera", "Nuvens, estrelas e cores do entardecer. De Alto em diante, raios de sol entre as árvores.", 0, 1, 2, 3, "Simples", "Médio", "Alto", "Ultra");
+        public static readonly GraphicsOption shadows = Leveled("sombras", "Luz", "Sombras do sol", "Nitidez e alcance das sombras. De Altas em diante o contorno fica suave.", 0, 1, 2, 3, 4, "Mínimas", "Baixas", "Médias", "Altas", "Ultra");
+        public static readonly GraphicsOption lamps = Leveled("luzes", "Luz", "Luzes com sombra", "Quantas fogueiras, tochas e lanternas fazem sombra ao mesmo tempo.", 0, 1, 2, 3, 4, "1 luz", "2 luzes", "4 luzes", "6 luzes", "8 luzes");
+        public static readonly GraphicsOption occlusion = Leveled("contato", "Luz", "Sombra de contato", "Escurece cantos, frestas e o pé das coisas, para nada parecer solto no chão.", 0, 0, 1, 2, 3, "Desligada", "Leve", "Alta", "Ultra");
+        public static readonly GraphicsOption sky = Leveled("ceu", "Luz", "Céu e atmosfera", "Nuvens, estrelas e cores do entardecer. De Alto em diante, raios de sol entre as árvores.", 0, 0, 1, 2, 3, "Simples", "Médio", "Alto", "Ultra");
 
-        public static readonly GraphicsOption smoothing = Leveled("suavizacao", "Imagem", "Suavização", "Tira o serrilhado e o tremido das bordas. Máxima desenha o mundo maior que a tela e pesa mais.", 0, 0, 1, 2, "Desligada", "Leve", "Máxima");
-        public static readonly GraphicsOption glow = Leveled("brilho", "Imagem", "Brilho das luzes", "Fogo, tiros e o sol espalham luz em volta.", 0, 1, 1, 1, "Desligado", "Ligado");
-        public static readonly GraphicsOption effects = Leveled("efeitos", "Imagem", "Efeitos e partículas", "Quantidade de fumaça, faíscas, chuva, neve e poeira.", 0, 1, 2, 2, "Reduzidos", "Médios", "Completos");
+        public static readonly GraphicsOption smoothing = Leveled("suavizacao", "Imagem", "Suavização", "Tira o serrilhado e o tremido das bordas. Máxima desenha o mundo maior que a tela e pesa mais.", 0, 0, 0, 1, 2, "Desligada", "Leve", "Máxima");
+        public static readonly GraphicsOption glow = Leveled("brilho", "Imagem", "Brilho das luzes", "Fogo, tiros e o sol espalham luz em volta.", 0, 0, 1, 1, 1, "Desligado", "Ligado");
+        public static readonly GraphicsOption effects = Leveled("efeitos", "Imagem", "Efeitos e partículas", "Quantidade de fumaça, faíscas, chuva, neve e poeira.", 0, 0, 1, 2, 2, "Reduzidos", "Médios", "Completos");
         public static readonly GraphicsOption pixels = new GraphicsOption("pixels", "Imagem", "Filtro de pixels", "Tamanho dos pixels. Desligado usa a resolução inteira e é o que mais pesa.", PixelChoices, ReadPixels, WritePixels);
 
         public static readonly GraphicsOption window = new GraphicsOption("janela", "Tela", "Modo de tela", "Jogar em janela ou ocupando a tela toda.", () => windowNames, () => fullscreen ? 1 : 0, value => fullscreen = value == 1);
         public static readonly GraphicsOption resolution = new GraphicsOption("resolucao", "Tela", "Resolução", "Tamanho da janela, ou da imagem em tela cheia.", ScreenSizes.Choices, ScreenSizes.Read, ScreenSizes.Write);
         public static readonly GraphicsOption sync = new GraphicsOption("vsync", "Tela", "Sincronização vertical", "Evita a imagem cortada, seguindo o ritmo do monitor.", () => onOff, () => ReadInt(syncKey, 1), value => WriteScreen(syncKey, value));
-        public static readonly GraphicsOption frameLimit = new GraphicsOption("limite", "Tela", "Limite de quadros", "Segura o FPS para o computador esquentar menos. Só vale sem sincronização vertical.", () => frameLimitNames, () => ReadInt(limitKey, frameLimits.Length - 1), value => WriteScreen(limitKey, value), null, () => sync.value == 0);
+        public static readonly GraphicsOption frameLimit = new GraphicsOption("limite", "Tela", "Limite de quadros", "Segura o FPS para a placa de vídeo trabalhar e esquentar bem menos.", () => frameLimitNames, () => ReadInt(limitKey, frameLimits.Length - 1), value => WriteScreen(limitKey, value));
+        public static readonly GraphicsOption scale = new GraphicsOption("escala", "Imagem", "Resolução do mundo", "Desenha o mundo menor e amplia, com menus sempre nítidos. É o que mais alivia a placa de vídeo. Vale com o filtro de pixels desligado.", () => scaleNames, () => ReadInt(scaleKey, scaleNames.Length - 1), value => WriteScreen(scaleKey, value), null, () => ReadPixels() == PixelChoices().Length - 1);
 
         public static readonly GraphicsOption[] all =
         {
@@ -73,6 +81,7 @@ namespace Ilhado
             glow,
             effects,
             pixels,
+            scale,
             window,
             resolution,
             sync,
@@ -104,7 +113,10 @@ namespace Ilhado
         public static float grassShare => grassShares[grass.value];
         public static float viewBias => viewBiases[view.value];
         public static float seaLifeShare => seaLifeShares[water.value];
-        public static int frameTarget => sync.value == 1 || frameLimits[frameLimit.value] == 0 ? -1 : frameLimits[frameLimit.value];
+        public static float imageScale => scale.available ? imageScales[scale.value] : 1f;
+        static bool held => frameLimits[frameLimit.value] > 0 && (sync.value == 0 || frameLimits[frameLimit.value] < Screen.currentResolution.refreshRateRatio.value - 1d);
+        public static int frameTarget => held ? frameLimits[frameLimit.value] : -1;
+        public static int syncCount => held ? 0 : sync.value;
 
         public static bool fullscreen
         {
@@ -124,7 +136,7 @@ namespace Ilhado
             if (Array.IndexOf(args, "-autopilot") < 0) return;
             session = new Dictionary<string, int>();
             int index = Array.IndexOf(args, "-graficos");
-            if (index >= 0 && index + 1 < args.Length && int.TryParse(args[index + 1], out int asked)) session[presetKey] = Mathf.Clamp(asked, 0, 3);
+            if (index >= 0 && index + 1 < args.Length && int.TryParse(args[index + 1], out int asked)) session[presetKey] = Mathf.Clamp(asked, 0, (int)GraphicsPreset.Minimal);
         }
 
         static GraphicsOption Leveled(
@@ -132,6 +144,7 @@ namespace Ilhado
             string section,
             string label,
             string help,
+            int minimal,
             int low,
             int medium,
             int high,
@@ -141,7 +154,7 @@ namespace Ilhado
         {
             int slot = -1;
             int Slot() => slot >= 0 ? slot : slot = System.Array.FindIndex(all, option => option.key == key);
-            return new GraphicsOption(key, section, label, help, () => names, () => ReadLevel(Slot()), value => WriteLevel(Slot(), value), new[] { low, medium, high, ultra });
+            return new GraphicsOption(key, section, label, help, () => names, () => ReadLevel(Slot()), value => WriteLevel(Slot(), value), new[] { minimal, low, medium, high, ultra });
         }
 
         public static void Select(GraphicsPreset chosen)
@@ -157,14 +170,39 @@ namespace Ilhado
         {
             WriteInt(syncKey, 1);
             WriteInt(limitKey, frameLimits.Length - 1);
-            Select(GraphicsPreset.High);
+            WriteInt(scaleKey, scaleNames.Length - 1);
+            Select(Suggested());
+        }
+
+        static GraphicsPreset Suggested()
+        {
+            if (session != null) return GraphicsPreset.High;
+            string card = SystemInfo.graphicsDeviceName.ToLowerInvariant();
+            bool shared = card.Contains("intel") && !card.Contains("arc") || card.Contains("microsoft") || card.Contains("radeon(tm) graphics") || card.Contains("vega") && card.Contains("graphics");
+            int memory = SystemInfo.graphicsMemorySize;
+            if (shared) return SystemInfo.processorCount <= 4 ? GraphicsPreset.Minimal : GraphicsPreset.Low;
+            if (memory < 2200 || SystemInfo.processorCount <= 2) return GraphicsPreset.Low;
+            return memory < 4200 ? GraphicsPreset.Medium : GraphicsPreset.High;
+        }
+
+        static bool Played() => Prefs.HasKey("pixelPreset") || Prefs.HasKey("playerName") || Prefs.HasKey("characterLook") || Prefs.HasKey("fieldOfView") || Prefs.HasKey("masterVolume");
+
+        static void Begin()
+        {
+            if (session != null) return;
+            if (!Prefs.HasKey(presetKey)) WriteInt(presetKey, (int)(Played() ? GraphicsPreset.High : Suggested()));
+            else if (ReadInt(versionKey, 0) < 1)
+            {
+                foreach (string key in new[] { "distancia", "sombras", "luzes" }) if (Prefs.HasKey(prefix + key)) WriteInt(prefix + key, ReadInt(prefix + key, 0) + 1);
+            }
+            WriteInt(versionKey, version);
         }
 
         static void SelectPreset(int index)
         {
-            int last = (int)GraphicsPreset.Custom;
-            if (index == last && current != GraphicsPreset.Custom) index = current == GraphicsPreset.Low ? (int)GraphicsPreset.Ultra : (int)GraphicsPreset.Low;
-            Select((GraphicsPreset)index);
+            GraphicsPreset chosen = presetOrder[index];
+            if (chosen == GraphicsPreset.Custom && current != GraphicsPreset.Custom) chosen = current == GraphicsPreset.Minimal ? GraphicsPreset.Ultra : GraphicsPreset.Minimal;
+            Select(chosen);
         }
 
         static void Load()
@@ -172,7 +210,8 @@ namespace Ilhado
             if (loaded) return;
             loaded = true;
             values = new int[all.Length];
-            loadedPreset = (GraphicsPreset)Mathf.Clamp(ReadInt(presetKey, (int)GraphicsPreset.High), 0, (int)GraphicsPreset.Custom);
+            Begin();
+            loadedPreset = (GraphicsPreset)Mathf.Clamp(ReadInt(presetKey, (int)GraphicsPreset.High), 0, (int)GraphicsPreset.Minimal);
             Fill(loadedPreset == GraphicsPreset.Custom ? GraphicsPreset.High : loadedPreset);
             if (loadedPreset != GraphicsPreset.Custom) return;
             for (int i = 0; i < all.Length; i++)
@@ -185,7 +224,7 @@ namespace Ilhado
         {
             for (int i = 0; i < all.Length; i++)
             {
-                if (all[i].followsPreset) values[i] = all[i].levels[(int)source];
+                if (all[i].followsPreset) values[i] = all[i].levels[Array.IndexOf(presetOrder, source)];
             }
         }
 
@@ -217,11 +256,11 @@ namespace Ilhado
 
         static GraphicsPreset Matching()
         {
-            for (int candidate = 0; candidate < (int)GraphicsPreset.Custom; candidate++)
+            for (int candidate = 0; candidate < presetOrder.Length - 1; candidate++)
             {
                 bool equal = true;
                 for (int i = 0; i < all.Length && equal; i++) equal = !all[i].followsPreset || all[i].levels[candidate] == values[i];
-                if (equal) return (GraphicsPreset)candidate;
+                if (equal) return presetOrder[candidate];
             }
             return GraphicsPreset.Custom;
         }

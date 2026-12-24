@@ -1,3 +1,11 @@
+# 0.7.3
+- Todos precisam estar na 0.7.3 para jogar juntos. Os mundos da 0.7.2 continuam.
+- Computadores com poucos núcleos não congelam mais quando os inimigos procuram caminho.
+- A placa de vídeo trabalha bem menos, com o mesmo visual.
+- Novo nível gráfico Mínimo e opção de resolução do mundo, para PCs fracos.
+- O limite de quadros agora funciona com a sincronização vertical ligada.
+- O mundo carrega um pouco mais rápido.
+
 # 0.7.2
 - Todos precisam estar na 0.7.2 para jogar juntos. Os mundos da 0.7.1 continuam.
 - Mais FPS em todo lugar, principalmente nas Zonas Mortas e perto de bases grandes.

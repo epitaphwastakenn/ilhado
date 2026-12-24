@@ -47,7 +47,7 @@ namespace Ilhado
             presetNote = target.SectionNote();
             OptionRow row = target.Wide(presetHeight, GraphicsOptions.preset.help);
             string[] names = GraphicsOptions.preset.choices;
-            var shown = new string[(int)GraphicsPreset.Custom];
+            var shown = new string[names.Length - 1];
             System.Array.Copy(names, shown, shown.Length);
             presetChoice = MenuWidgets.ChoiceIn(row.control, shown, value => GraphicsOptions.preset.Set(value), 0f, presetHeight, UiTheme.bodySize);
         }
@@ -89,7 +89,7 @@ namespace Ilhado
         {
             if (presetChoice == null) return;
             bool custom = GraphicsOptions.current == GraphicsPreset.Custom;
-            presetChoice.Set(custom ? -1 : (int)GraphicsOptions.current);
+            presetChoice.Set(custom ? -1 : GraphicsOptions.preset.value);
             presetNote.text = custom ? GraphicsOptions.preset.choice : string.Empty;
             for (int i = 0; i < videoRows.Count; i++) Paint(videoRows[i]);
         }

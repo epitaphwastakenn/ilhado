@@ -9,10 +9,22 @@ float4 _ContactShape;
 float4 _ContactTint;
 float4 _ContactReach;
 float4 _SceneryStep;
+float4 _SceneryFine;
+TEXTURE2D_X_FLOAT(_SceneryDepth);
+
+float SceneryFull(float2 uv)
+{
+    return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+}
 
 float SceneryEye(float2 uv)
 {
-    return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+    return SAMPLE_TEXTURE2D_X_LOD(_SceneryDepth, sampler_PointClamp, uv, 0).r;
+}
+
+float4 DepthFrag(Varyings input) : SV_Target
+{
+    return LinearEyeDepth(LOAD_TEXTURE2D_X_LOD(_CameraDepthTexture, uint2(input.positionCS.xy) * (uint)_SceneryStep.x, 0).r, _ZBufferParams);
 }
 
 float SceneryClear(float eye)
@@ -73,8 +85,7 @@ float ContactRing(float2 uv, float3 center, float3 normal, float radius, float s
 float4 ContactFrag(Varyings input) : SV_Target
 {
     float2 uv = input.texcoord;
-    float raw = SampleSceneDepth(uv);
-    float eye = LinearEyeDepth(raw, _ZBufferParams);
+    float eye = SceneryEye(uv);
     if (eye > _ContactReach.y) return 1.0;
     float3 center = SceneryView(uv, eye);
     float3 normal = SceneryNormal(uv, center);
@@ -107,7 +118,24 @@ float4 ContactBlurFrag(Varyings input) : SV_Target
 
 float4 ContactApplyFrag(Varyings input) : SV_Target
 {
-    float value = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, input.texcoord, 0).r;
+    float2 uv = input.texcoord;
+    float value;
+    if (_SceneryFine.x > 0.5)
+    {
+        value = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).r;
+    }
+    else
+    {
+        float eye = SceneryFull(uv);
+        if (eye > _ContactReach.y) return 1.0;
+        float2 middle = (floor(uv / _SceneryStep.xy - 0.5) + 1.0) * _SceneryStep.xy;
+        float4 eyes = GATHER_RED_TEXTURE2D_X(_SceneryDepth, sampler_PointClamp, middle);
+        float4 shades = GATHER_RED_TEXTURE2D_X(_BlitTexture, sampler_PointClamp, middle);
+        float2 share = saturate(uv / _SceneryStep.xy - (floor(uv / _SceneryStep.xy - 0.5) + 0.5));
+        float4 blend = float4((1.0 - share.x) * share.y, share.x * share.y, share.x * (1.0 - share.y), (1.0 - share.x) * (1.0 - share.y));
+        float4 weight = (blend + 0.001) / (0.02 + abs(eyes - eye) / eye);
+        value = dot(shades, weight) / dot(weight, 1.0);
+    }
     return float4(lerp(_ContactTint.rgb, 1.0, value), 1.0);
 }
 
@@ -132,7 +160,7 @@ float4 RayBlurFrag(Varyings input) : SV_Target
 float4 RayApplyFrag(Varyings input) : SV_Target
 {
     float2 uv = input.texcoord;
-    float eye = min(SceneryEye(uv), 400.0);
+    float eye = min(SceneryFull(uv), 400.0);
     float2 grid = uv / _SceneryStep.zw - 0.5;
     float2 cell = floor(grid);
     float2 share = grid - cell;
