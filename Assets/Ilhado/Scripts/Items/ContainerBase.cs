@@ -112,7 +112,7 @@ namespace Ilhado
             if (canRest && !stirred && viewers.Count == 0) enabled = false;
         }
 
-        public InventoryModel.Grid EnsureGrid()
+        public virtual InventoryModel.Grid EnsureGrid()
         {
             if (grid == null) grid = new InventoryModel.Grid(Mathf.Max(1, width), Mathf.Max(1, height));
             return grid;

@@ -85,7 +85,7 @@ namespace Ilhado
         void HoldLocal()
         {
             PlayerAgent player = Game.localPlayer;
-            if (player == null || !player.isAlive || player.motor == null || (player.transform.position - transform.position).sqrMagnitude > 16f) return;
+            if (player == null || !player.isAlive || player.motor == null || (player.transform.position - piece.place).sqrMagnitude > 16f) return;
             if (player.seat != null && player.seat.isBusy) return;
             BoxCollider area = onWall.Value ? wallArea : groundArea;
             Vector3 place = area.transform.InverseTransformPoint(player.transform.position) - area.center;

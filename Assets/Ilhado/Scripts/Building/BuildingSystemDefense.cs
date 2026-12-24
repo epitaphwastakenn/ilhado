@@ -60,15 +60,15 @@ namespace Ilhado
 
         bool FreeTop(StructurePiece wall)
         {
-            Vector3 above = wall.transform.position + Vector3.up * TopOf(wall);
+            Vector3 above = wall.place + Vector3.up * TopOf(wall);
             if (FindWallAt(above, wall) != null) return false;
-            return !Physics.CheckBox(above + Vector3.up * 0.45f, new Vector3(1f, 0.2f, 0.05f), wall.transform.rotation, Layers.structureMask, QueryTriggerInteraction.Ignore);
+            return !Physics.CheckBox(above + Vector3.up * 0.45f, new Vector3(1f, 0.2f, 0.05f), wall.facing, Layers.structureMask, QueryTriggerInteraction.Ignore);
         }
 
         bool TopSurface(StructurePiece wall, out float height)
         {
             height = 0f;
-            Vector3 from = wall.transform.position + Vector3.up * (TopOf(wall) + 0.5f);
+            Vector3 from = wall.place + Vector3.up * (TopOf(wall) + 0.5f);
             int count = Physics.RaycastNonAlloc(from, Vector3.down, rayBuffer, 1.4f, Layers.structureMask, QueryTriggerInteraction.Ignore);
             float closest = float.MaxValue;
             for (int i = 0; i < count; i++)
@@ -114,7 +114,7 @@ namespace Ilhado
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Vector3 along = wire.transform.right * side;
-                    Vector3 end = wire.transform.position + along * wireHalf;
+                    Vector3 end = wire.place + along * wireHalf;
                     Vector3 way = Quaternion.Euler(0f, yaw, 0f) * along;
                     Vector3 middle = end + way * wireHalf;
                     float miss = Mathf.Min(HorizontalDistance(end, cursor), HorizontalDistance(middle, cursor));

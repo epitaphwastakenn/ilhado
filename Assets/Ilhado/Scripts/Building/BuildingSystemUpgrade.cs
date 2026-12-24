@@ -47,7 +47,7 @@ namespace Ilhado
             else if (!piece.hasLevels) reason = "Só construções de metal sobem de nível";
             else if (piece.level.Value >= StructurePiece.maxLevel) reason = "Já está no nível máximo";
             else if (!IsAlly(piece, player)) reason = "Essa construção não é sua";
-            else if (DistanceToBox(player.eyePosition, piece.transform.position, piece.transform.rotation, piece.boundsCenter, piece.boundsSize) > buildRange + (Game.isServer ? serverRangeTolerance : 0f)) reason = "Muito longe";
+            else if (DistanceToBox(player.eyePosition, piece.place, piece.facing, piece.boundsCenter, piece.boundsSize) > buildRange + (Game.isServer ? serverRangeTolerance : 0f)) reason = "Muito longe";
             else if ((Game.isServer ? piece.secondsSinceDamage : piece.secondsSinceHit) < piece.repairDelay) reason = "Sob ataque! Espere alguns segundos";
             else
             {

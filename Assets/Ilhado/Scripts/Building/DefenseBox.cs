@@ -16,6 +16,8 @@ namespace Ilhado
             }
         }
 
+        protected override bool canRest => pressed < 0f && base.canRest;
+
         public override bool Accepts(ItemDefinition item) => owner == null || owner.Takes(item);
 
         public override string refusal => owner != null ? owner.refusal : base.refusal;
@@ -25,7 +27,11 @@ namespace Ilhado
         public override void Interact(PlayerAgent viewer)
         {
             if (owner == null || !owner.switches || !CanAccess(viewer)) base.Interact(viewer);
-            else pressed = Time.time;
+            else
+            {
+                pressed = Time.time;
+                Stir();
+            }
         }
 
         protected override void Update()

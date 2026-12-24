@@ -14,6 +14,7 @@ namespace Ilhado
         public const float halfAngle = 15f;
         const float lift = 24f;
         const float checkInterval = 0.08f;
+        const float longRest = 2f;
         const float fuse = 0.12f;
         const float cooldown = 0.95f;
         const float spread = 4.6f;
@@ -38,6 +39,7 @@ namespace Ilhado
         ItemDefinition gunItem;
         int seenVersion = -1;
         float nextCheck;
+        float phase;
         float readyAt;
         float firesAt = -1f;
         float nextBeam;
@@ -69,6 +71,8 @@ namespace Ilhado
             rounds.OnValueChanged += OnRounds;
             ShowShells();
             readyAt = Time.time + 1.5f;
+            Vector3 place = transform.position;
+            phase = Mathf.Repeat(place.x * 3.7f + place.y * 7.1f + place.z * 5.3f, 1f);
         }
 
         public override void OnNetworkDespawn()
@@ -108,7 +112,7 @@ namespace Ilhado
         void Watch()
         {
             if (!isUsable) return;
-            InventoryModel.Grid grid = box.EnsureGrid();
+            InventoryModel.Grid grid = box.grid ?? box.EnsureGrid();
             ushort shell = Game.items != null ? Game.items.IndexOf(shellId) : (ushort)0;
             if (grid.version != seenVersion)
             {
@@ -125,11 +129,11 @@ namespace Ilhado
             {
                 if (Time.time < firesAt) return;
                 firesAt = -1f;
-                Fire(grid, shell);
+                Fire(box.EnsureGrid(), shell);
                 return;
             }
             if (Time.time < readyAt || Time.time < nextCheck) return;
-            nextCheck = Time.time + checkInterval;
+            nextCheck = Time.time + checkInterval + (Time.time - nextCheck > longRest ? phase * checkInterval : 0f);
             if (!Tripped()) return;
             firesAt = Time.time + fuse;
             TripRpc();

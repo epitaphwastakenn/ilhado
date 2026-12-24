@@ -7,6 +7,7 @@ namespace Ilhado
     public partial class Sentry
     {
         const float seekInterval = 0.18f;
+        const float longRest = 2f;
         const float memory = 1.1f;
         const float warnSeconds = 0.75f;
         const float quietSeconds = 5f;
@@ -75,7 +76,7 @@ namespace Ilhado
         void Seek()
         {
             if (Time.time < nextSeek) return;
-            nextSeek = Time.time + seekInterval;
+            nextSeek = Time.time + seekInterval + (Time.time - nextSeek > longRest ? Mathf.Repeat(seed, 1f) * seekInterval : 0f);
             DamageSystem.SyncPhysics();
             float sight = SightOf(gunItem, gun);
             Component best = null;
