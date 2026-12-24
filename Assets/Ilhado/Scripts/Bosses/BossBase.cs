@@ -1761,6 +1761,7 @@ namespace Ilhado
         {
             if (networkObject == null) return;
             summons.Add(networkObject);
+            if (isTrial && enemy != null) enemy.ServerJoinTrial();
             PlayerAgent prey = currentTarget;
             if (enemy != null && prey != null) enemy.ServerHunt(prey);
             PlaySharedFx(BossSharedFx.Summon, networkObject.transform.position, 1.2f);

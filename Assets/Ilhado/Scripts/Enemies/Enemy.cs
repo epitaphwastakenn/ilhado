@@ -642,7 +642,7 @@ namespace Ilhado
                 windupTimer -= dt * AttackSpeed();
                 if (windupTimer > 0f) return Vector3.zero;
                 windupTimer = 0f;
-                cooldownTimer = attackCooldown;
+                cooldownTimer = RestAfterStrike();
                 attackHold = attackHoldTime;
                 Strike(distance, vertical, direction);
                 return Vector3.zero;
@@ -725,7 +725,7 @@ namespace Ilhado
             byte effect = 0;
             if (poisonDps > 0f && poisonSeconds > 0f)
             {
-                vitals.ApplyPoison(poisonDps, poisonSeconds);
+                vitals.ApplyPoison(isTrial ? poisonDps * trialDamage : poisonDps, poisonSeconds);
                 effect = 1;
             }
             if (slowOnHit > 0f && slowSeconds > 0f)
@@ -756,7 +756,7 @@ namespace Ilhado
                 windupTimer -= dt * AttackSpeed();
                 if (windupTimer > 0f) return Vector3.zero;
                 windupTimer = 0f;
-                cooldownTimer = attackCooldown;
+                cooldownTimer = RestAfterStrike();
                 attackHold = attackHoldTime;
                 HitStructure(direction);
                 return Vector3.zero;

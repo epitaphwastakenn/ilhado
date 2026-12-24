@@ -38,6 +38,7 @@ namespace Ilhado
         {
             trialCenter = center;
             trialRadius = radius;
+            ServerJoinTrial();
             leapWait = Random.Range(2.5f, 6f);
         }
 
@@ -121,9 +122,9 @@ namespace Ilhado
                 case 3:
                     leapClock += dt;
                     ShowPose(EnemyAnim.Idle);
-                    if (leapClock < leapRest) return true;
+                    if (leapClock < TrialRest(leapRest, leapCrouch + leapFlight)) return true;
                     leapStage = 0;
-                    leapWait = Random.Range(5f, 7.5f) - rage * 1.2f;
+                    leapWait = TrialRest(Random.Range(5f, 7.5f) - rage * 1.2f, 0f);
                     return false;
             }
             bool strayed = OutsideTrial(position, 4f);
@@ -185,7 +186,7 @@ namespace Ilhado
             SetSolid(true);
             cooldownTimer = Mathf.Max(cooldownTimer, leapRest);
             LeapLandRpc(leapTo);
-            float power = leapDamage * (1f + rage * 0.2f);
+            float power = leapDamage * (1f + rage * 0.2f) * (isTrial ? trialDamage : 1f);
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {

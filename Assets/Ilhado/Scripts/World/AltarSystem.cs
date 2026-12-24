@@ -420,6 +420,7 @@ namespace Ilhado
                 Vector2 blur = Random.insideUnitCircle * 2.2f;
                 Enemy minion = Game.enemies.ServerSpawnGuest(trial.altar.guardianId, trial.altar.SpawnSpot(i % 3) + new Vector3(blur.x, 0f, blur.y), inside, 60f);
                 if (minion == null) continue;
+                minion.ServerJoinTrial();
                 minion.ServerHunt(inside);
                 trial.minions.Add(minion);
             }

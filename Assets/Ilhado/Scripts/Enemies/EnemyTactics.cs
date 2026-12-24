@@ -129,7 +129,7 @@ namespace Ilhado
 
         void EndBurst()
         {
-            cooldownTimer = attackCooldown * Random.Range(0.85f, 1.25f);
+            cooldownTimer = TrialRest(attackCooldown * Random.Range(0.85f, 1.25f), Mathf.Max(0.1f, attackWindup) + (Mathf.Max(1, burstCount) - 1) * burstInterval);
             if (maneuverTimer > 0f || !engaged) return;
             Vector3 position = transform.position;
             bool pressed = Time.time - lastHurtTime < 3f || health01 < 0.45f;

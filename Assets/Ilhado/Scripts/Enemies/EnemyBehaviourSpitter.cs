@@ -68,7 +68,7 @@ namespace Ilhado
                 }
                 if (phaseClock < puffTime) return true;
                 Enter(0);
-                spitTimer = Random.Range(spitPause.x, spitPause.y);
+                spitTimer = enemy.TrialRest(Random.Range(spitPause.x, spitPause.y), puffTime);
                 if (TryAim(target, out EnemyLobPath path)) ServerLob(path);
                 else spitTimer = 0.8f;
                 return true;
