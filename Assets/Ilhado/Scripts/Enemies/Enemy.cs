@@ -213,6 +213,7 @@ namespace Ilhado
         Vector3 pendingDirection;
         ushort weaponItem;
 
+        public Transform body { get; private set; }
         public bool isAlive => health.Value > 0f && animState.Value != (byte)EnemyAnim.Dead;
         public float health01 => healthMax.Value > 0f ? Mathf.Clamp01(health.Value / healthMax.Value) : 0f;
         public Vector3 center => transform.position + Vector3.up * (height * 0.5f);
@@ -251,6 +252,7 @@ namespace Ilhado
 
         void Awake()
         {
+            body = transform;
             controller = GetComponent<CharacterController>();
             animator = GetComponent<EnemyAnimator>();
             behaviour = GetComponent<EnemyBehaviour>();
@@ -1043,7 +1045,7 @@ namespace Ilhado
             {
                 Enemy other = neighbours[i];
                 if (other == this) continue;
-                Vector3 offset = Flat(position - other.transform.position);
+                Vector3 offset = Flat(position - other.body.position);
                 float reach = Mathf.Max(range, (radius + other.radius) * 1.15f);
                 float sqr = offset.sqrMagnitude;
                 if (sqr >= reach * reach) continue;
