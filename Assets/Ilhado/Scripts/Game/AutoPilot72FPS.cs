@@ -178,6 +178,32 @@ namespace Ilhado
             yield return Wait(2f);
             Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
             List<Stop> stops = Stops();
+            if (Has("-tela"))
+            {
+                foreach (string place in new[] { "cidade", "zona portaria" })
+                {
+                    Stop stop = stops.First(one => one.name == place);
+                    player.motor.Teleport(stop.point, 0f);
+                    yield return Wait(2f);
+                    for (int preset = 0; preset < Game.pixels.presetLabels.Length; preset++)
+                    {
+                        Game.pixels.SetPreset(preset);
+                        yield return Wait(0.6f);
+                        pilot.Shot($"tela_{place.Split(' ')[0]}_{preset}");
+                        yield return Wait(0.3f);
+                    }
+                    Game.ui.OpenInventory();
+                    yield return Wait(0.8f);
+                    pilot.Shot($"tela_{place.Split(' ')[0]}_mochila");
+                    yield return Wait(0.3f);
+                    Game.ui.CloseAll();
+                    yield return Wait(0.5f);
+                }
+                Tell($"câmera da tela {(Game.pixels.screenCamera.enabled ? "ligada" : "desligada")}");
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-curto"))
             {
                 string[] few = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
@@ -250,6 +276,7 @@ namespace Ilhado
             string folder = Game.save.savesFolder;
             yield return Wait(2f);
             Game.save.autosaveInterval = 2f;
+            typeof(SaveSystem).GetField("nextAutosave", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(Game.save, 0f);
             int read = 0;
             int broken = 0;
             int most = 0;
@@ -267,7 +294,7 @@ namespace Ilhado
                     player.motor.Teleport(Dry(Quaternion.Euler(0f, raise * 40f, 0f) * Vector3.forward * (90f + raise), 6f), 0f);
                     pilot.Raise(player);
                 }
-                if (Time.realtimeSinceStartup < next) continue;
+                if (Time.realtimeSinceStartup < next || !Directory.Exists(folder)) continue;
                 next = Time.realtimeSinceStartup + 0.05f;
                 foreach (string path in Directory.GetFiles(folder, "*.json"))
                 {
