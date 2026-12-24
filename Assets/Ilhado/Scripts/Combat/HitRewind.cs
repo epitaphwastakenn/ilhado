@@ -27,6 +27,9 @@ namespace Ilhado
         const float maxShift = 6f;
         const float minShift = 0.03f;
 
+        readonly float[] blendAges = new float[blendSteps];
+        readonly float[] blendWeights = new float[blendSteps];
+
         readonly Dictionary<Component, Track> tracks = new Dictionary<Component, Track>(64);
         readonly Stack<Track> spare = new Stack<Track>(64);
         readonly List<Component> stale = new List<Component>(16);
@@ -34,6 +37,15 @@ namespace Ilhado
         int stamp;
 
         public bool active { get; private set; }
+
+        public HitRewind()
+        {
+            for (int i = 0; i < blendSteps; i++)
+            {
+                blendAges[i] = (i + 0.5f) * blendSpan / blendSteps;
+                blendWeights[i] = Mathf.Exp(-blendAges[i]);
+            }
+        }
 
         public void Clear()
         {
@@ -116,7 +128,7 @@ namespace Ilhado
             Physics.SyncTransforms();
         }
 
-        static bool Seen(Track track, double time, double tick, out Vector3 position)
+        bool Seen(Track track, double time, double tick, out Vector3 position)
         {
             NetworkTransform mover = track.mover;
             if (mover == null || !mover.IsSpawned || !mover.Interpolate) return Sample(track, time, out position);
@@ -127,11 +139,11 @@ namespace Ilhado
             float lag = Mathf.Max(0.001f, mover.PositionMaxInterpolationTime);
             position = Vector3.zero;
             float total = 0f;
+            int step = 0;
             for (int i = 0; i < blendSteps; i++)
             {
-                float age = (i + 0.5f) * blendSpan / blendSteps;
-                if (!Sample(track, shown - age * lag, out Vector3 point)) return false;
-                float weight = Mathf.Exp(-age);
+                if (!Sample(track, shown - blendAges[i] * lag, ref step, out Vector3 point)) return false;
+                float weight = blendWeights[i];
                 position += point * weight;
                 total += weight;
             }
@@ -141,13 +153,20 @@ namespace Ilhado
 
         static bool Sample(Track track, double time, out Vector3 position)
         {
+            int step = 0;
+            return Sample(track, time, ref step, out position);
+        }
+
+        static bool Sample(Track track, double time, ref int step, out Vector3 position)
+        {
             position = Vector3.zero;
             if (track.count == 0) return false;
-            int newer = (track.head - 1 + capacity) % capacity;
+            int newer = (track.head - 1 - step + capacity) % capacity;
             position = track.positions[newer];
-            if (time >= track.times[newer]) return true;
-            for (int i = 1; i < track.count; i++)
+            if (step == 0 && time >= track.times[newer]) return true;
+            for (int i = step + 1; i < track.count; i++)
             {
+                step = i - 1;
                 int older = (newer - 1 + capacity) % capacity;
                 if (time >= track.times[older])
                 {
