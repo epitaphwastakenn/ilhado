@@ -162,6 +162,7 @@ namespace Ilhado
                 pipeline.shadowCascadeCount = setup.cascades;
             }
             if (sun == null) return;
+            sight.Shade(sun);
             bool soft = GraphicsOptions.fresh && setup.softness != SoftShadowQuality.UsePipelineSettings && pipeline != null && pipeline.supportsSoftShadows;
             sun.shadows = soft ? LightShadows.Soft : LightShadows.Hard;
             if (soft) sun.GetUniversalAdditionalLightData().softShadowQuality = setup.softness;

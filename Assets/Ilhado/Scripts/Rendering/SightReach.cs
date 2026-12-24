@@ -12,7 +12,10 @@ namespace Ilhado
         static readonly float[] bodyReach = { 170f, 230f, 320f, 420f };
         static readonly float[] itemReach = { 80f, 105f, 140f, 190f };
 
+        static readonly float[] itemShade = { 18f, 26f, 40f, 60f };
+
         readonly float[] reaches = new float[32];
+        readonly float[] shades = new float[32];
 
         Camera adapted;
         float openFar;
@@ -42,6 +45,13 @@ namespace Ilhado
         {
             if (!RenderSettings.fog || !Deadzone.exists || Deadzone.DarknessAt(eye) < closedDark) return openFar;
             return Mathf.Min(openFar, Mathf.Max(closedFloor, fogOpaque / Mathf.Max(0.0001f, RenderSettings.fogDensity)));
+        }
+
+        public void Shade(Light sun)
+        {
+            if (sun == null) return;
+            shades[Layers.item] = suspended ? 0f : itemShade[GraphicsOptions.shadows.value];
+            sun.layerShadowCullDistances = shades;
         }
 
         void Limit(Camera view, float body, float item)
