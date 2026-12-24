@@ -239,7 +239,7 @@ namespace Ilhado
             inputSprinting = false;
             inputAiming = false;
             inputPitch = 0f;
-            Step(Time.deltaTime);
+            StepSeen(Time.deltaTime);
         }
 
         void EnsureInitialized()
