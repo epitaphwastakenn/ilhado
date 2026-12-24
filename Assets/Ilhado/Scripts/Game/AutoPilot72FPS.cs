@@ -471,9 +471,9 @@ namespace Ilhado
         static IEnumerator Compare(List<Stop> stops)
         {
             SightReach sight = GraphicsApplier.current.sight;
-            var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria").ToList();
+            var places = stops.Where(one => one.name == "campo" || one.name == "cidade" || one.name == "zona portaria" || Has("-longe") && (one.name == "militar" || one.name == "base aérea")).ToList();
             DeadzoneSet set = Deadzone.set;
-            foreach (DeadzoneSet.Area area in set.areas.Where(one => Has("-nevoa") == one.open).OrderByDescending(one => (one.open && Has("-nevoa") ? 1e6f : 0f) + one.size.x * one.size.z).Take(14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
+            foreach (DeadzoneSet.Area area in set.areas.Where(one => Has("-nevoa") == one.open).OrderByDescending(one => (one.open && Has("-nevoa") ? 1e6f : 0f) + one.size.x * one.size.z).Take(Has("-longe") ? 0 : 14)) places.Add(new Stop { name = "sala " + area.name, point = Deadzone.World(area.position + Quaternion.Euler(0f, area.yaw, 0f) * new Vector3(area.size.x * 0.3f, 0.2f, area.size.z * 0.3f)) });
             foreach (Stop stop in places)
             {
                 player.motor.Teleport(stop.point, 0f);
@@ -488,9 +488,10 @@ namespace Ilhado
                     string title = stop.name.Replace(' ', '_') + "_" + side;
                     foreach (bool off in new[] { true, false })
                     {
-                        sight.suspended = off;
-                        yield return null;
-                        yield return null;
+                        sight.suspended = off && !Has("-longe");
+                        FarShapes.suspended = off;
+                        for (int i = 0; i < 16; i++) yield return null;
+                        using ProfilerRecorder count = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
                         times.Clear();
                         for (int i = 0; i < 24; i++)
                         {
@@ -498,7 +499,7 @@ namespace Ilhado
                             times.Add(Time.unscaledDeltaTime);
                         }
                         times.Sort();
-                        Tell($"CORTE {title} | {(off ? "antes" : "depois")} | {times[12] * 1000f:0.00} ms | alcance {player.cameraRig.worldCamera.farClipPlane:0} | escuro {Deadzone.DarknessAt(player.cameraRig.worldCamera.transform.position):0.00} | névoa {RenderSettings.fogDensity:0.0000}");
+                        Tell($"CORTE {title} | {(off ? "antes" : "depois")} | {times[12] * 1000f:0.00} ms | tri {count.LastValue} | alcance {player.cameraRig.worldCamera.farClipPlane:0} | escuro {Deadzone.DarknessAt(player.cameraRig.worldCamera.transform.position):0.00} | névoa {RenderSettings.fogDensity:0.0000}");
                         pilot.Shot(title + (off ? "_antes" : "_depois"));
                         yield return Wait(0.25f);
                     }

@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -28,54 +29,120 @@ namespace Ilhado
 
         static uint Short(float value) => (uint)Mathf.RoundToInt(Mathf.Clamp01(value) * 65535f);
 
-        public void Pack(string name, float cell, List<Mesh> output)
+        sealed class Piece
         {
-            int count = indices.Count / 3;
-            if (count == 0) return;
+            public Packed[] points;
+            public int size;
+            public int[] corners;
+            public int written;
+            public Bounds bounds;
+            public readonly List<MeshLodRange> levels = new List<MeshLodRange>(3);
+
+            public Mesh ToMesh(string name)
+            {
+                var mesh = new Mesh { name = name, indexFormat = size > shortIndexLimit ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                mesh.SetVertexBufferParams(size, packing);
+                mesh.SetVertexBufferData(points, 0, 0, size);
+                mesh.SetTriangles(corners, 0, written, 0, false);
+                mesh.SetSubMesh(0, new SubMeshDescriptor(0, written) { bounds = bounds, firstVertex = 0, vertexCount = size }, MeshUpdateFlags.DontRecalculateBounds);
+                if (levels.Count > 1)
+                {
+                    mesh.lodCount = levels.Count;
+                    mesh.SetLods(levels, 0);
+                }
+                mesh.bounds = bounds;
+                ArrayPool<Packed>.Shared.Return(points);
+                ArrayPool<int>.Shared.Return(corners);
+                return mesh;
+            }
+        }
+
+        public sealed class Packing
+        {
+            readonly Task<List<Piece>> work;
+            readonly string name;
+
+            public Packing(MeshKit kit, string name, float cell, float[] sizes)
+            {
+                this.name = name;
+                int points = kit.vertices.Count;
+                int corners = kit.indices.Count;
+                Vector3[] positions = ArrayPool<Vector3>.Shared.Rent(points);
+                Vector3[] directions = ArrayPool<Vector3>.Shared.Rent(points);
+                Vector2[] tones = ArrayPool<Vector2>.Shared.Rent(points);
+                int[] sources = ArrayPool<int>.Shared.Rent(corners);
+                kit.vertices.CopyTo(positions);
+                kit.normals.CopyTo(directions);
+                kit.uvs.CopyTo(tones);
+                kit.indices.CopyTo(sources);
+                work = Task.Run(() => Prepare(points, corners / 3, cell, sizes, positions, directions, tones, sources));
+            }
+
+            public void Finish(List<Mesh> output)
+            {
+                List<Piece> ready = work.Result;
+                for (int i = 0; i < ready.Count; i++) output.Add(ready[i].ToMesh(name));
+            }
+        }
+
+        public void Pack(string name, float cell, List<Mesh> output, float[] sizes = null)
+        {
+            if (indices.Count >= 3) new Packing(this, name, cell, sizes).Finish(output);
+        }
+
+        static List<Piece> Prepare(
+            int points,
+            int count,
+            float cell,
+            float[] sizes,
+            Vector3[] positions,
+            Vector3[] directions,
+            Vector2[] tones,
+            int[] sources)
+        {
             int[] order = ArrayPool<int>.Shared.Rent(count);
-            int[] remap = ArrayPool<int>.Shared.Rent(vertices.Count);
-            int[] sources = ArrayPool<int>.Shared.Rent(indices.Count);
-            int[] corners = ArrayPool<int>.Shared.Rent(indices.Count);
-            Packed[] raw = ArrayPool<Packed>.Shared.Rent(vertices.Count);
-            Packed[] points = ArrayPool<Packed>.Shared.Rent(vertices.Count);
-            indices.CopyTo(sources);
-            Compress(raw, remap);
+            int[] remap = ArrayPool<int>.Shared.Rent(points);
+            Packed[] raw = ArrayPool<Packed>.Shared.Rent(points);
+            Compress(points, positions, directions, tones, raw, remap);
+            ArrayPool<Vector3>.Shared.Return(positions);
+            ArrayPool<Vector3>.Shared.Return(directions);
+            ArrayPool<Vector2>.Shared.Return(tones);
             List<int> ends = Sort(cell, count, sources, raw, order);
+            var output = new List<Piece>(ends.Count);
             int start = 0;
             for (int i = 0; i < ends.Count; i++)
             {
-                output.Add(Weld(name, order, start, ends[i], sources, raw, remap, points, corners));
+                output.Add(Weld(order, start, ends[i], sources, raw, remap, points, sizes));
                 start = ends[i];
             }
             ArrayPool<int>.Shared.Return(order);
             ArrayPool<int>.Shared.Return(remap);
             ArrayPool<int>.Shared.Return(sources);
-            ArrayPool<int>.Shared.Return(corners);
             ArrayPool<Packed>.Shared.Return(raw);
-            ArrayPool<Packed>.Shared.Return(points);
+            return output;
         }
 
-        void Compress(Packed[] raw, int[] remap)
+        static void Compress(int count, Vector3[] positions, Vector3[] directions, Vector2[] tones, Packed[] raw, int[] remap)
         {
             var normal = new Vector3(float.NaN, 0f, 0f);
             var uv = new Vector2(float.NaN, 0f);
             uint facing = 0;
             uint paint = 0;
-            for (int i = 0; i < vertices.Count; i++)
+            for (int i = 0; i < count; i++)
             {
-                Vector3 direction = normals[i];
+                Vector3 direction = directions[i];
                 if (direction.x != normal.x || direction.y != normal.y || direction.z != normal.z)
                 {
                     normal = direction;
                     facing = Byte(normal.x) | Byte(normal.y) << 8 | Byte(normal.z) << 16;
                 }
-                Vector2 tone = uvs[i];
+                Vector2 tone = tones[i];
                 if (tone.x != uv.x || tone.y != uv.y)
                 {
                     uv = tone;
                     paint = Short(uv.x) | Short(uv.y) << 16;
                 }
-                raw[i] = new Packed { position = vertices[i], normal = facing, paint = paint };
+                raw[i] = new Packed { position = positions[i], normal = facing, paint = paint };
                 remap[i] = -1;
             }
         }
@@ -122,17 +189,18 @@ namespace Ilhado
             return ends;
         }
 
-        static Mesh Weld(
-            string name,
+        static Piece Weld(
             int[] order,
             int from,
             int to,
             int[] sources,
             Packed[] raw,
             int[] remap,
-            Packed[] points,
-            int[] corners)
+            int known,
+            float[] sizes)
         {
+            Packed[] points = ArrayPool<Packed>.Shared.Rent(Mathf.Min(known, (to - from) * 3));
+            int[] corners = ArrayPool<int>.Shared.Rent((to - from) * 3);
             int size = 0;
             int written = 0;
             var low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -149,8 +217,8 @@ namespace Ilhado
                         ref Packed point = ref raw[source];
                         for (int back = size - 1; back >= 0 && back >= size - weldWindow; back--)
                         {
-                            ref Packed known = ref points[back];
-                            if (known.position.x != point.position.x || known.position.y != point.position.y || known.position.z != point.position.z || known.normal != point.normal || known.paint != point.paint) continue;
+                            ref Packed near = ref points[back];
+                            if (near.position.x != point.position.x || near.position.y != point.position.y || near.position.z != point.position.z || near.normal != point.normal || near.paint != point.paint) continue;
                             target = back;
                             break;
                         }
@@ -171,14 +239,11 @@ namespace Ilhado
                 int first = order[i] * 3;
                 for (int k = 0; k < 3; k++) remap[sources[first + k]] = -1;
             }
-            var mesh = new Mesh { name = name, indexFormat = size > shortIndexLimit ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.SetVertexBufferParams(size, packing);
-            mesh.SetVertexBufferData(points, 0, 0, size);
-            mesh.SetTriangles(corners, 0, written, 0, false);
-            var bounds = new Bounds((low + high) * 0.5f, high - low);
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, written) { bounds = bounds, firstVertex = 0, vertexCount = size }, MeshUpdateFlags.DontRecalculateBounds);
-            mesh.bounds = bounds;
-            return mesh;
+            var piece = new Piece { points = points, size = size, bounds = new Bounds((low + high) * 0.5f, high - low) };
+            if (sizes != null && written > leveledAbove * 3) written = Level(points, size, ref corners, written, sizes, piece.levels);
+            piece.corners = corners;
+            piece.written = written;
+            return piece;
         }
     }
 }

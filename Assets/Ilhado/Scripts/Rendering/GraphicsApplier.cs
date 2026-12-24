@@ -205,7 +205,11 @@ namespace Ilhado
             if (view.GetUniversalAdditionalCameraData().renderType == CameraRenderType.Overlay) return;
             bool world = view == watchedPixels.sourceCamera;
             if (world && view != smoothedCamera) ApplySmoothing();
-            if (world) sight.Adapt(view);
+            if (world)
+            {
+                sight.Adapt(view);
+                FarShapes.Tick(view, sight.detail);
+            }
             float scale = world ? GraphicsOptions.imageScale < 1f ? GraphicsOptions.imageScale : Oversampling() : 1f;
             if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;
         }

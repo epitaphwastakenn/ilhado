@@ -150,6 +150,8 @@ namespace Ilhado
         public void BuildStatic()
         {
             if (map == null || terrain == null) return;
+            deferring = true;
+            later.Clear();
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
@@ -192,6 +194,9 @@ namespace Ilhado
                 Debug.LogException(exception);
             }
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
+            deferring = false;
+            for (int i = 0; i < later.Count; i++) later[i]();
+            later.Clear();
             BuildSpawnCandidates();
         }
 
@@ -554,9 +559,13 @@ namespace Ilhado
             contentSpawned = false;
         }
 
+        readonly List<System.Action> later = new List<System.Action>(256);
+        bool deferring;
+
         void ClearAll()
         {
             DespawnServerContent();
+            FarShapes.Clear();
             for (int i = 0; i < staticObjects.Count; i++) Discard(staticObjects[i]);
             staticObjects.Clear();
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
@@ -587,7 +596,21 @@ namespace Ilhado
             if (kit.vertexCount == 0) return null;
             pieces.Clear();
             if (PoiBuild.recordAll) pieces.Add(kit.ToMesh(meshName));
-            else kit.Pack(meshName, shadows && kit.triangleCount > pieceAbove ? pieceSize : 0f, pieces);
+            else
+            {
+                var packing = new MeshKit.Packing(kit, meshName, shadows && kit.triangleCount > pieceAbove ? pieceSize : 0f, shadows ? FarShapes.outsideSizes : null);
+                if (deferring)
+                {
+                    later.Add(() =>
+                    {
+                        pieces.Clear();
+                        packing.Finish(pieces);
+                        for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows);
+                    });
+                    return null;
+                }
+                packing.Finish(pieces);
+            }
             for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows);
             return pieces.Count > 0 ? pieces[0] : null;
         }
@@ -605,14 +628,22 @@ namespace Ilhado
             meshRenderer.sharedMaterial = meshMaterial;
             meshRenderer.shadowCastingMode = shadows ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
             meshRenderer.receiveShadows = true;
+            FarShapes.Add(meshRenderer, mesh, false);
         }
 
         void FinishGlass(Transform parent)
         {
             Material pane = glassMaterial != null ? glassMaterial : material;
             FinishMesh(parent, build.panes, pane, "Vidro", false);
-            Mesh mesh = FinishMesh(parent, build.stained, pane, "Vitral", false);
-            if (mesh == null) return;
+            bool tinted = build.stained.vertexCount > 0;
+            FinishMesh(parent, build.stained, pane, "Vitral", false);
+            if (!tinted) return;
+            if (deferring && !PoiBuild.recordAll) later.Add(() => Tint(parent));
+            else Tint(parent);
+        }
+
+        static void Tint(Transform parent)
+        {
             var block = new MaterialPropertyBlock();
             block.SetColor(baseColorId, new Color(1f, 1f, 1f, stainedAlpha));
             parent.GetChild(parent.childCount - 1).GetComponent<MeshRenderer>().SetPropertyBlock(block);
@@ -633,9 +664,28 @@ namespace Ilhado
 
         void FinishDetail(Transform parent, PoiBuild.Detail detail, Material meshMaterial)
         {
+            if (detail.kit.vertexCount == 0) return;
+            if (deferring && !PoiBuild.recordAll)
+            {
+                var packing = new MeshKit.Packing(detail.kit, "Interior", 0f, FarShapes.insideSizes);
+                Vector3 center = detail.center;
+                float size = detail.size;
+                later.Add(() =>
+                {
+                    pieces.Clear();
+                    packing.Finish(pieces);
+                    ShowDetail(parent, center, size, meshMaterial);
+                });
+                return;
+            }
             pieces.Clear();
             if (PoiBuild.recordAll) pieces.Add(detail.kit.ToMesh("Interior"));
-            else detail.kit.Pack("Interior", 0f, pieces);
+            else detail.kit.Pack("Interior", 0f, pieces, FarShapes.insideSizes);
+            ShowDetail(parent, detail.center, detail.size, meshMaterial);
+        }
+
+        void ShowDetail(Transform parent, Vector3 center, float size, Material meshMaterial)
+        {
             if (pieces.Count == 0) return;
             Mesh mesh = pieces[0];
             mesh.UploadMeshData(!PoiBuild.recordAll);
@@ -643,7 +693,7 @@ namespace Ilhado
             var holder = new GameObject("Interior");
             holder.layer = Layers.world;
             holder.transform.SetParent(parent, false);
-            holder.transform.SetPositionAndRotation(detail.center, Quaternion.identity);
+            holder.transform.SetPositionAndRotation(center, Quaternion.identity);
             var meshObject = new GameObject("Moveis");
             meshObject.layer = Layers.world;
             meshObject.transform.SetParent(holder.transform, false);
@@ -653,9 +703,10 @@ namespace Ilhado
             meshRenderer.sharedMaterial = meshMaterial;
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             meshRenderer.receiveShadows = true;
+            FarShapes.Add(meshRenderer, mesh, true);
             var group = holder.AddComponent<LODGroup>();
             group.localReferencePoint = Vector3.zero;
-            group.size = detail.size;
+            group.size = size;
             group.SetLODs(new[] { new LOD(detailCull, new Renderer[] { meshRenderer }) });
         }
 
