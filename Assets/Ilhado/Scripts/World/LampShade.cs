@@ -9,6 +9,8 @@ namespace Ilhado
     {
         public static readonly List<LampShade> all = new List<LampShade>();
 
+        const float smallest = 0.0004f;
+
         public Light target;
         public float nearPlane = 0.22f;
         public bool beacon;
@@ -83,6 +85,7 @@ namespace Ilhado
 
         public void Shine(float intensity, float reach)
         {
+            if (steered && reach == range && Mathf.Abs(intensity - strength) < smallest) return;
             steered = true;
             strength = intensity;
             range = reach;
