@@ -76,6 +76,7 @@ namespace Ilhado
         public override bool canRun => isRunnable && fuel.Value > 0f && !drowned && !isRotorGone;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && altitude < 2.5f;
         protected override bool canRest => isLanded || isTipped;
+        protected override bool isQuiet => rotor <= 0f && !lights.Value;
 
         bool drowned;
 

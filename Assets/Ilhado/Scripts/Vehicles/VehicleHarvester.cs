@@ -51,6 +51,7 @@ namespace Ilhado
         public Vector3 bladeMiddle => head != null ? head.TransformPoint(bladeCenter) : transform.TransformPoint(headShape.center);
 
         protected override bool alerting => bladesOn;
+        protected override bool isQuiet => whirl <= 0f && !bladesOn;
         protected override Bounds runShape => !isLethal && forwardSpeed > 0f ? headShape : bodyShape;
 
         protected override void Awake()

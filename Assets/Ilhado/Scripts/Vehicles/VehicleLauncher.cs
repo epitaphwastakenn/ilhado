@@ -42,6 +42,7 @@ namespace Ilhado
 
         public float lift01 => lift;
         public bool isErect => lift >= 0.999f;
+        protected override bool isQuiet => !isRunnable || lift == (raised.Value ? 1f : 0f);
         public bool isAnchored => lift > 0.02f || IsSpawned && raised.Value;
 
         public override string hudStatus => !isAnchored ? base.hudStatus : raised.Value ? "Erguido" : "Baixando";
