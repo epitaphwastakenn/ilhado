@@ -14,6 +14,9 @@ namespace Ilhado
         public const float restSpeed = 0.12f;
         public const float boardSpeed = 3f;
         public const float boardRange = 4.5f;
+        const float quietDelay = 4f;
+        const float quietGap = 0.25f;
+        const float quietPace = 0.02f;
 
         public string kind = "carro";
         public string displayName = "Carro";
@@ -56,6 +59,11 @@ namespace Ilhado
         float parkCheck;
         float motionSent;
         VehicleInput idle;
+        float quietTime;
+        float quietDebt;
+        float quietHealth;
+        bool quietLights;
+        VehicleMotion quietMotion;
 
         public PlayerAgent driver => seats.Length > 0 ? seats[0].occupant : null;
         public bool isDriven => driver != null;
@@ -312,6 +320,8 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             float step = Time.deltaTime;
+            if (Stirs()) quietTime = 0f;
+            else if (Dozes(ref step)) return;
             PlayStream(step);
             Track(step);
             float target = engineOn ? 1f : 0f;
@@ -322,6 +332,39 @@ namespace Ilhado
             if (!IsServer) return;
             if (blockade != null && blockade.enabled != isParked) blockade.enabled = isParked;
             if (isParked) CheckGround(step);
+        }
+
+        protected virtual bool isQuiet => true;
+
+        bool Stirs()
+        {
+            if (simulates && !isParked || hasPassengers || isTowed) return true;
+            if (streaming || Time.time - lastSnap < streamHold || spool > 0f || speed > quietPace || !tracked || !isQuiet) return true;
+            VehicleMotion state = motion.Value;
+            float left = health.Value;
+            bool lit = lights.Value;
+            bool same = left == quietHealth && lit == quietLights && state.Equals(quietMotion);
+            quietHealth = left;
+            quietLights = lit;
+            quietMotion = state;
+            if (!same || state.Has(VehicleMotion.flagEngine)) return true;
+            transform.GetPositionAndRotation(out Vector3 position, out Quaternion rotation);
+            return (position - lastPosition).sqrMagnitude > 0.000001f || Mathf.Abs(Quaternion.Dot(rotation, lastRotation)) < 0.999999f;
+        }
+
+        bool Dozes(ref float step)
+        {
+            if (quietTime < quietDelay + Mathf.Repeat(NetworkObjectId * 0.37f, 1f) * quietGap)
+            {
+                quietTime += step;
+                quietDebt = 0f;
+                return false;
+            }
+            quietDebt += step;
+            if (quietDebt < quietGap) return true;
+            step = quietDebt;
+            quietDebt = 0f;
+            return false;
         }
 
         void Track(float step)

@@ -8,6 +8,11 @@ namespace Ilhado
         void Build(Hud hud);
     }
 
+    public interface IHudLayer
+    {
+        bool isEmpty { get; }
+    }
+
     [DisallowMultipleComponent]
     public class Hud : MonoBehaviour
     {
@@ -39,8 +44,15 @@ namespace Ilhado
         public HudBurn burn { get; private set; }
         public HudGains gains { get; private set; }
 
-        readonly List<Canvas> statusCanvases = new List<Canvas>();
-        bool statusHidden;
+        class Layer
+        {
+            public Canvas canvas;
+            public IHudLayer element;
+            public bool status;
+            public bool shown = true;
+        }
+
+        readonly List<Layer> layers = new List<Layer>();
 
         public bool headless => root != null && root.headless;
         public bool isVisible => root != null && root.inGame && !root.headless;
@@ -54,6 +66,7 @@ namespace Ilhado
         {
             root = owner;
             rect = (RectTransform)transform;
+            layers.Clear();
             stack = gameObject.AddComponent<HudStack>();
             stack.Build(this);
             Add<HudGlare>("Glare", rect);
@@ -83,7 +96,6 @@ namespace Ilhado
             groupHints = Add<HudGroup>("GroupHints", owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect);
             Transform noticeLayer = owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect;
             notifications = Add<Notifications>("Notifications", noticeLayer);
-            statusCanvases.Clear();
             AddStatusCanvas(bars);
             AddStatusCanvas(hotbar);
             AddStatusCanvas(weaponPanel);
@@ -98,17 +110,26 @@ namespace Ilhado
 
         void AddStatusCanvas(MonoBehaviour element)
         {
-            if (element != null && element.TryGetComponent(out Canvas canvas)) statusCanvases.Add(canvas);
+            if (element == null || !element.TryGetComponent(out Canvas canvas)) return;
+            for (int i = 0; i < layers.Count; i++)
+            {
+                if (layers[i].canvas != canvas) continue;
+                layers[i].status = true;
+                return;
+            }
+            layers.Add(new Layer { canvas = canvas, status = true });
         }
 
         void LateUpdate()
         {
             bool hide = root != null && root.anyScreenOpen;
-            if (hide == statusHidden) return;
-            statusHidden = hide;
-            for (int i = 0; i < statusCanvases.Count; i++)
+            for (int i = 0; i < layers.Count; i++)
             {
-                if (statusCanvases[i] != null) statusCanvases[i].enabled = !hide;
+                Layer layer = layers[i];
+                bool show = !(hide && layer.status) && (layer.element == null || !layer.element.isEmpty);
+                if (show == layer.shown) continue;
+                layer.shown = show;
+                if (layer.canvas != null) layer.canvas.enabled = show;
             }
         }
 
@@ -135,9 +156,10 @@ namespace Ilhado
         {
             RectTransform child = UiKit.CreateRect(name, parent);
             UiKit.Stretch(child);
-            child.gameObject.AddComponent<Canvas>();
+            Canvas canvas = child.gameObject.AddComponent<Canvas>();
             T element = child.gameObject.AddComponent<T>();
             element.Build(this);
+            if (parent == rect && element is IHudLayer layer) layers.Add(new Layer { canvas = canvas, element = layer });
             return element;
         }
     }

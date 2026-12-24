@@ -91,6 +91,8 @@ namespace Ilhado
         public bool admin;
         public float temporaryHealth;
         public float numb;
+
+        public PlayerSave Copy() => (PlayerSave)MemberwiseClone();
     }
 
     [Serializable]

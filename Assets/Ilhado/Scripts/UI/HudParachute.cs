@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class HudParachute : MonoBehaviour, IHudElement
+    public class HudParachute : MonoBehaviour, IHudElement, IHudLayer
     {
         const float height = 42f;
         const float hintSeconds = 9f;
@@ -41,6 +41,8 @@ namespace Ilhado
             }
             return promptText;
         }
+
+        public bool isEmpty => !panel.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

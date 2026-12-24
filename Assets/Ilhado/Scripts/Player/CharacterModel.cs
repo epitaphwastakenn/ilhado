@@ -148,6 +148,7 @@ namespace Ilhado
         bool initialized;
         bool renderingEnabled;
         bool externallyDriven;
+        bool following;
         bool flashlightOn;
         HoldStyle holdStyle;
         float supportReach = 0.3f;
@@ -215,6 +216,9 @@ namespace Ilhado
         float ponytailAngle;
         float ponytailVelocity;
 
+        float unseen;
+        float paceShare = 1f;
+
         float deadTime;
         int deathStyle;
         float deathSide = 1f;
@@ -229,6 +233,12 @@ namespace Ilhado
 
         void LateUpdate()
         {
+            if (following || externallyDriven && unseen > 0f)
+            {
+                following = false;
+                StepSeen(Time.deltaTime);
+                return;
+            }
             if (!autoAnimate || externallyDriven) return;
             inputVelocity = Vector3.zero;
             inputGrounded = true;
@@ -236,7 +246,7 @@ namespace Ilhado
             inputSprinting = false;
             inputAiming = false;
             inputPitch = 0f;
-            Step(Time.deltaTime);
+            StepSeen(Time.deltaTime);
         }
 
         void EnsureInitialized()
@@ -262,6 +272,7 @@ namespace Ilhado
             if (heldRenderer != null) heldRenderer.enabled = false;
             profile = CharacterProfile.Default();
             blinkTimer = UnityEngine.Random.Range(1.5f, 4f);
+            paceShare = UnityEngine.Random.Range(0.85f, 1f);
             CreateLook();
             RefreshVisibility();
             RefreshLook();
@@ -361,6 +372,7 @@ namespace Ilhado
         {
             EnsureInitialized();
             if (dead == isDead) return;
+            if (dead && unseen > 0f) Step(0f);
             isDead = dead;
             actionActive = false;
             fireKick = 0f;
@@ -408,6 +420,19 @@ namespace Ilhado
             actionDuration = DurationOf(action);
         }
 
+        public void Follow(Vector3 worldVelocity, bool sprinting, bool aiming)
+        {
+            EnsureInitialized();
+            externallyDriven = true;
+            following = true;
+            inputVelocity = worldVelocity;
+            inputGrounded = true;
+            inputCrouching = false;
+            inputSprinting = sprinting;
+            inputAiming = aiming;
+            inputPitch = 0f;
+        }
+
         public void Animate(
             Vector3 worldVelocity,
             bool grounded,
@@ -431,11 +456,37 @@ namespace Ilhado
             PoseToss();
         }
 
+        void StepSeen(float deltaTime)
+        {
+            float interval = CrowdSight.Interval(transform.position) * paceShare;
+            bool lively = isDead || !targetsReady || actionActive || inputAiming || fireKick > 0f || hurtFlinch > 0f;
+            if (interval <= unseen + deltaTime || lively && !float.IsPositiveInfinity(interval)) Step(deltaTime);
+            else PassTime(Mathf.Clamp(deltaTime, 0f, 0.1f));
+        }
+
+        void PassTime(float dt)
+        {
+            unseen = Mathf.Min(unseen + dt, 1f);
+            clock += dt;
+            if (actionActive || fireKick > 0f || hurtFlinch > 0f || squint > 0f)
+            {
+                UpdateTimers(dt);
+                return;
+            }
+            cycleTime += dt;
+            leaveTime += dt;
+        }
+
         void Step(float deltaTime)
         {
             float dt = Mathf.Clamp(deltaTime, 0f, 0.1f);
             clock += dt;
             UpdateTimers(dt);
+            if (unseen > 0f)
+            {
+                dt = Mathf.Min(dt + unseen, 1f);
+                unseen = 0f;
+            }
             UndoSpin();
             OpenCabinArms();
             AlignSeat(dt);

@@ -169,12 +169,13 @@ namespace Ilhado
             for (int i = 0; i < count; i++)
             {
                 Collider candidate = nearby[i];
-                if (candidate == null || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
-                var owner = candidate.GetComponentInParent<IDamageable>() as Component;
-                if (owner == null || System.Array.IndexOf(shocked, owner, 0, visited) >= 0) continue;
+                if (candidate == null) continue;
                 Bounds bounds = candidate.bounds;
                 float distance = (bounds.center - from).sqrMagnitude;
-                if (distance >= best || !ArcReaches(from, bounds)) continue;
+                if (distance >= best || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
+                var owner = candidate.GetComponentInParent<IDamageable>() as Component;
+                if (owner == null || System.Array.IndexOf(shocked, owner, 0, visited) >= 0) continue;
+                if (!ArcReaches(from, bounds)) continue;
                 best = distance;
                 nearest = candidate;
             }

@@ -81,6 +81,7 @@ namespace Ilhado
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && isLandedShown;
         public override float roomNeeded => Mathf.Max(kind == "b2" ? 7.2f : 4f, base.roomNeeded);
         protected override bool canRest => isLanded || isTipped;
+        protected override bool isQuiet => !lights.Value;
         protected override float boundsSlack => outerRoom + 60f;
 
         protected override void Awake()

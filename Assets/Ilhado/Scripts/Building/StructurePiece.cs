@@ -57,7 +57,12 @@ namespace Ilhado
         Vector3 visualPosition;
         Quaternion visualRotation = Quaternion.identity;
         Vector3 visualScale = Vector3.one;
+        Vector3 leftPost;
+        Vector3 rightPost;
 
+        public Vector3 place { get; private set; }
+        public Quaternion facing { get; private set; } = Quaternion.identity;
+        public float facingYaw { get; private set; }
         public bool isAlive => !destroyed && health.Value > 0f;
         public bool isDestroyed => destroyed;
         public bool slanted => kind == PieceKind.DiagonalWall || BuildText.IsWallLike(kind) && boundsSize.x > BuildingSystem.cellSize + 0.5f;
@@ -131,8 +136,19 @@ namespace Ilhado
             }
         }
 
+        void NotePlace()
+        {
+            place = transform.position;
+            facing = transform.rotation;
+            facingYaw = facing.eulerAngles.y;
+            Vector3 reach = facing * Vector3.right;
+            leftPost = place + reach * -BuildingSystem.EndOf(this);
+            rightPost = place + reach * BuildingSystem.EndOf(this);
+        }
+
         public override void OnNetworkSpawn()
         {
+            NotePlace();
             health.OnValueChanged += OnHealthChanged;
             ownerName.OnValueChanged += OnOwnerChanged;
             ownerText = ownerName.Value.ToString();
@@ -168,6 +184,12 @@ namespace Ilhado
             if (!stiltsFitted) TryFitStilts();
             if (popStart >= 0f || wobbleStart >= 0f || crumbleStart >= 0f) AnimateVisual();
             if (destroyed && IsServer && IsSpawned && Time.time >= despawnTime) NetworkObject.Despawn(true);
+            if (stiltsFitted && !destroyed && popStart < 0f && wobbleStart < 0f && crumbleStart < 0f) enabled = false;
+        }
+
+        void Stir()
+        {
+            if (!enabled) enabled = true;
         }
 
         public void ServerSetup(string owner, int group, float startHealth, int startLevel = 0)
@@ -214,7 +236,7 @@ namespace Ilhado
             return player != null ? player.displayName : null;
         }
 
-        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.EndOf(this) : BuildingSystem.EndOf(this));
+        public Vector3 PostPosition(int end) => end == 0 ? leftPost : rightPost;
 
         public void SetPostSize(int end, float size)
         {
@@ -228,6 +250,7 @@ namespace Ilhado
         {
             if (!IsServer || destroyed) return;
             destroyed = true;
+            Stir();
             despawnTime = Time.time + despawnDelay;
             health.Value = 0f;
             SetCollidersEnabled(false);
@@ -320,6 +343,7 @@ namespace Ilhado
             if (destroyed) return;
             popStart = Time.time;
             popFrom = placePop;
+            Stir();
             if (placeFxPrefab != null) Vfx.Spawn(placeFxPrefab, transform.position, transform.rotation);
             Sfx.PlayAt(SfxId.BuildPlace, center, 0.9f, TierPitch());
         }
@@ -330,6 +354,7 @@ namespace Ilhado
             if (destroyed) return;
             wobbleStart = Time.time;
             wobbleAmount = 0.35f;
+            Stir();
             if (repairFxPrefab != null) Vfx.Spawn(repairFxPrefab, center, transform.rotation);
             Sfx.PlayAt(SfxId.HammerHit, center, 0.8f, 1.1f);
         }
@@ -338,6 +363,7 @@ namespace Ilhado
         void DestroyedFxRpc(bool collapse)
         {
             destroyed = true;
+            Stir();
             SetCollidersEnabled(false);
             if (Game.building != null) Game.building.RefreshAround(this);
             popStart = -1f;
@@ -360,8 +386,10 @@ namespace Ilhado
             if (current < previous - 0.01f && current > 0f && !destroyed)
             {
                 lastHitTime = Time.time;
+                if (Game.building != null) Game.building.NoteHit();
                 wobbleStart = Time.time;
                 wobbleAmount = Mathf.Clamp((previous - current) / Mathf.Max(1f, fullHealth) * 6f, 0.25f, 1f);
+                Stir();
             }
             UpdateShade(false);
         }

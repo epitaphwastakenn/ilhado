@@ -35,6 +35,7 @@ namespace Ilhado
         bool open;
         bool filled = true;
         bool contentsShown;
+        bool watched;
         float blend;
         float highlight;
 
@@ -51,11 +52,17 @@ namespace Ilhado
             cached = true;
             container = GetComponent<ContainerBase>();
             piece = GetComponent<StructurePiece>();
+            watched = container != null && container.visual == this;
             for (int i = 0; i < movers.Length; i++)
             {
                 movers[i].restPosition = movers[i].part.localPosition;
                 movers[i].restRotation = movers[i].part.localRotation;
             }
+        }
+
+        public void Stir()
+        {
+            if (!enabled) enabled = true;
         }
 
         public void Show(bool shouldOpen, bool hasItems, bool instant)
@@ -65,6 +72,7 @@ namespace Ilhado
             if (shouldOpen != open)
             {
                 open = shouldOpen;
+                Stir();
                 if (!instant && (!open || !container.isOpenLocally)) Sfx.PlayAt(open ? openSfx : closeSfx, transform.position, open ? 0.6f : 0.4f, pitch);
             }
             if (instant)
@@ -72,6 +80,11 @@ namespace Ilhado
                 blend = open ? 1f : 0f;
                 Pose();
             }
+            ShowContents();
+        }
+
+        void ShowContents()
+        {
             bool shown = filled && (open || blend > 0f);
             if (shown == contentsShown) return;
             contentsShown = shown;
@@ -85,10 +98,15 @@ namespace Ilhado
             {
                 blend = Mathf.MoveTowards(blend, target, Time.deltaTime / Mathf.Max(0.05f, openSeconds));
                 Pose();
+                ShowContents();
             }
             PlayerAgent local = Game.localPlayer;
             bool aimed = local != null && local.interactor != null && local.interactor.canInteract && ReferenceEquals(local.interactor.current, container);
-            if (!aimed && highlight <= 0f) return;
+            if (!aimed && highlight <= 0f)
+            {
+                if (watched && blend == target) enabled = false;
+                return;
+            }
             highlight = Mathf.MoveTowards(highlight, aimed ? 1f : 0f, Time.deltaTime * 6f);
             Tint(highlight * highlightGain * (0.86f + 0.14f * Mathf.Sin(Time.time * 4.5f)));
         }

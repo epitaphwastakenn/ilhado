@@ -46,6 +46,7 @@ namespace Ilhado
         Camera smoothedCamera;
 
         public static GraphicsApplier current { get; private set; }
+        public SightReach sight { get; } = new SightReach();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => current = null;
@@ -161,6 +162,7 @@ namespace Ilhado
                 pipeline.shadowCascadeCount = setup.cascades;
             }
             if (sun == null) return;
+            sight.Shade(sun);
             bool soft = GraphicsOptions.fresh && setup.softness != SoftShadowQuality.UsePipelineSettings && pipeline != null && pipeline.supportsSoftShadows;
             sun.shadows = soft ? LightShadows.Soft : LightShadows.Hard;
             if (soft) sun.GetUniversalAdditionalLightData().softShadowQuality = setup.softness;
@@ -190,6 +192,7 @@ namespace Ilhado
             if (view.GetUniversalAdditionalCameraData().renderType == CameraRenderType.Overlay) return;
             bool world = view == watchedPixels.sourceCamera;
             if (world && view != smoothedCamera) ApplySmoothing();
+            if (world) sight.Adapt(view);
             float scale = world ? Oversampling() : 1f;
             if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;
         }

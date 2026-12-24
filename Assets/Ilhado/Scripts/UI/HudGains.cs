@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudGains : MonoBehaviour, IHudElement
+    public class HudGains : MonoBehaviour, IHudElement, IHudLayer
     {
         const float rowHeight = 36f;
         const float rowGap = 4f;
@@ -63,6 +63,8 @@ namespace Ilhado
 
         public int rowCount => rows.Count;
         public int popCount => pops.Count;
+
+        public bool isEmpty => rows.Count == 0 && pops.Count == 0;
 
         public void Build(Hud owner)
         {

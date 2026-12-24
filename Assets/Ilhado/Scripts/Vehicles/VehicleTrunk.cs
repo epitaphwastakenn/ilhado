@@ -7,6 +7,8 @@ namespace Ilhado
     {
         public Vehicle vehicle;
 
+        protected override bool canRest => true;
+
         protected override SfxId openSound => SfxId.CarDoor;
 
         public override bool CanAccess(PlayerAgent player) => base.CanAccess(player) && vehicle != null && vehicle.isRunnable && vehicle.speed < 2f && vehicle.IsAllowed(player);

@@ -10,6 +10,8 @@ namespace Ilhado
         AudioReverbZone zone;
         float level;
         float cave;
+        float shownLevel = -1f;
+        float shownCave = -1f;
 
         public float amount => level;
         public float caveShare => cave;
@@ -44,7 +46,9 @@ namespace Ilhado
         {
             bool heard = level > 0.001f;
             if (zone.enabled != heard) zone.enabled = heard;
-            if (!heard) return;
+            if (!heard || level == shownLevel && cave == shownCave) return;
+            shownLevel = level;
+            shownCave = cave;
             zone.room = Mathf.RoundToInt(Mathf.Lerp(silence, Mathf.Lerp(-600f, -220f, cave), Mathf.Pow(level, 0.18f)));
             zone.roomHF = Mathf.RoundToInt(Mathf.Lerp(-1000f, -700f, cave));
             zone.decayTime = Mathf.Lerp(0.5f, 2.7f, cave);

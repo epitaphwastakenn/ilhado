@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Ilhado
@@ -49,6 +51,7 @@ namespace Ilhado
         void OnEnable()
         {
             if (screenCamera != null) screenCamera.enabled = true;
+            RenderPipelineManager.beginContextRendering += OnBeginContext;
         }
 
         void Start()
@@ -76,10 +79,24 @@ namespace Ilhado
         {
             FindCamera();
             Refresh();
+            RestScreen();
+        }
+
+        void RestScreen()
+        {
+            if (screenCamera == null) return;
+            bool covered = display != null && display.isActiveAndEnabled && target != null && display.texture == target && sourceCamera != null && sourceCamera.isActiveAndEnabled && screenCamera.targetTexture == null;
+            if (screenCamera.enabled == covered) screenCamera.enabled = !covered;
+        }
+
+        void OnBeginContext(ScriptableRenderContext context, List<Camera> cameras)
+        {
+            if (screenCamera != null && !screenCamera.enabled) SupportedRenderingFeatures.active.rendersUIOverlay = false;
         }
 
         void OnDisable()
         {
+            RenderPipelineManager.beginContextRendering -= OnBeginContext;
             ReleaseTarget();
             if (screenCamera != null) screenCamera.enabled = false;
         }

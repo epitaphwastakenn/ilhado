@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class HudBanner : MonoBehaviour, IHudElement
+    public class HudBanner : MonoBehaviour, IHudElement, IHudLayer
     {
         public float duration = 3.6f;
 
@@ -18,6 +18,8 @@ namespace Ilhado
         HudSlot slot;
         float timer;
         bool pendingWelcome;
+
+        public bool isEmpty => !root.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

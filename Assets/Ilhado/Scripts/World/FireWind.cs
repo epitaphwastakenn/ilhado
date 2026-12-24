@@ -10,6 +10,10 @@ namespace Ilhado
 
         const float strongest = 4.5f;
 
+        static Vector3 felt;
+        static int feltFrame = -1;
+        static int sentFrame = -1;
+
         public static Vector3 At(double time) => Weather.windShare > 0.001f ? Vector3.Lerp(Calm(time), Vector3.ClampMagnitude(Weather.wind, strongest), Weather.windShare) : Calm(time);
 
         static Vector3 Calm(double time)
@@ -21,7 +25,16 @@ namespace Ilhado
             return new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Mathf.Max(0.25f, strength);
         }
 
-        public static Vector3 now => At(Clock());
+        public static Vector3 now
+        {
+            get
+            {
+                if (feltFrame == Time.frameCount) return felt;
+                feltFrame = Time.frameCount;
+                felt = At(Clock());
+                return felt;
+            }
+        }
 
         public static double Clock()
         {
@@ -31,6 +44,8 @@ namespace Ilhado
 
         public static void Upload()
         {
+            if (sentFrame == Time.frameCount) return;
+            sentFrame = Time.frameCount;
             Vector3 wind = now;
             Shader.SetGlobalVector(windId, new Vector4(wind.x, 0f, wind.z, wind.magnitude));
         }

@@ -47,7 +47,11 @@ namespace Ilhado
         {
             TickHold();
             TickRattle();
-            if (!animating) return;
+            if (!animating)
+            {
+                if (!holding && rattle <= 0f) enabled = false;
+                return;
+            }
             angle = Mathf.MoveTowards(angle, targetAngle, openAngle * swingSpeed * Time.deltaTime * (0.35f + 0.65f * Mathf.Abs(targetAngle - angle) / Mathf.Max(1f, openAngle)));
             if (Mathf.Abs(angle - targetAngle) < 0.05f)
             {
@@ -55,6 +59,11 @@ namespace Ilhado
                 animating = false;
             }
             ApplyAngle();
+        }
+
+        void Stir()
+        {
+            if (!enabled) enabled = true;
         }
 
         public void Rattle(float strength)
@@ -66,6 +75,7 @@ namespace Ilhado
                 Sfx.PlayAt(SfxId.DoorLocked, transform.position + Vector3.up * 1.1f, Mathf.Clamp01(strength * 0.9f), Random.Range(0.7f, 0.85f));
             }
             rattle = Mathf.Max(rattle, Mathf.Clamp01(strength));
+            Stir();
         }
 
         void TickRattle()
@@ -103,6 +113,7 @@ namespace Ilhado
             {
                 holding = true;
                 holdStart = Time.time;
+                Stir();
                 return;
             }
             ToggleRpc();
@@ -144,6 +155,7 @@ namespace Ilhado
         {
             targetAngle = current ? openAngle : 0f;
             animating = true;
+            Stir();
             Sfx.PlayAt(current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
             if (Game.building != null) Game.building.MarkPhysicsDirty();
         }

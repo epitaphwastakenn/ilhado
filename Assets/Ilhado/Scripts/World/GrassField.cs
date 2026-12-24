@@ -92,6 +92,10 @@ namespace Ilhado
         int centerZ;
         int cursor;
         float windClock;
+        const float sideRoom = 1f;
+        readonly Plane[] sides = new Plane[6];
+        readonly Vector4[] shownLooks = new Vector4[7];
+        readonly bool[] sentLooks = new bool[7];
 
         public int drawnTufts { get; private set; }
         public int plantedChunks => chunks.Count;
@@ -157,10 +161,37 @@ namespace Ilhado
             windClock += Time.deltaTime * Mathf.Lerp(0.8f, 1.5f, Mathf.InverseLerp(0.3f, 2.2f, power));
             Vector2 way = new Vector2(wind.x, wind.z).normalized;
             Shader.SetGlobalVector(windId, new Vector4(way.x, way.y, windClock % 5000f, moving > 0 ? power : 0f));
-            Shader.SetGlobalFloat(treesId, moving > 1 ? 1f : 0f);
-            Shader.SetGlobalVector(plantLookId, plantLook);
-            Shader.SetGlobalVector(groundLookId, GraphicsOptions.Look(GraphicsOptions.grass) >= 2 ? groundLook : Vector4.zero);
+            Vector4 trees = new Vector4(moving > 1 ? 1f : 0f, 0f, 0f, 0f);
+            if (Differs(0, trees)) Shader.SetGlobalFloat(treesId, trees.x);
+            Push(1, plantLookId, plantLook);
+            Push(2, groundLookId, GraphicsOptions.Look(GraphicsOptions.grass) >= 2 ? groundLook : Vector4.zero);
             PushFeet();
+        }
+
+        bool Differs(int slot, Vector4 wanted)
+        {
+            if (sentLooks[slot] && shownLooks[slot] == wanted) return false;
+            sentLooks[slot] = true;
+            shownLooks[slot] = wanted;
+            return true;
+        }
+
+        void Push(int slot, int id, Vector4 wanted)
+        {
+            if (Differs(slot, wanted)) Shader.SetGlobalVector(id, wanted);
+        }
+
+        bool InSight(Bounds bounds)
+        {
+            Vector3 center = bounds.center;
+            Vector3 half = bounds.extents;
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 normal = sides[i].normal;
+                float room = Mathf.Abs(normal.x) * half.x + Mathf.Abs(normal.y) * half.y + Mathf.Abs(normal.z) * half.z + sideRoom;
+                if (normal.x * center.x + normal.y * center.y + normal.z * center.z + sides[i].distance < -room) return false;
+            }
+            return true;
         }
 
         void PushFeet()
@@ -404,22 +435,25 @@ namespace Ilhado
         {
             int drawn = 0;
             float limit = reach + chunkSize;
-            Shader.SetGlobalVector(lightId, biome == Biome.Tundra ? new Vector4(1.08f, 1.1f, 1.12f, 0f) : islandLight);
-            Shader.SetGlobalVector(tipId, TipOf(false));
-            Shader.SetGlobalVector(reachId, new Vector4(reach * 0.62f, reach, 0f, 0f));
-            Shader.SetGlobalVector(grassLookId, grassLook);
+            Push(3, lightId, biome == Biome.Tundra ? new Vector4(1.08f, 1.1f, 1.12f, 0f) : islandLight);
+            Push(4, tipId, TipOf(false));
+            Push(5, reachId, new Vector4(reach * 0.62f, reach, 0f, 0f));
+            Push(6, grassLookId, grassLook);
+            GeometryUtility.CalculateFrustumPlanes(view, sides);
             var look = new RenderParams(library.tuft) { layer = Layers.world, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, lightProbeUsage = LightProbeUsage.Off };
             foreach (KeyValuePair<long, Chunk> pair in chunks)
             {
                 Chunk chunk = pair.Value;
                 if (chunk.bounds.SqrDistance(eye) > limit * limit) continue;
+                bool seen = InSight(chunk.bounds);
                 look.worldBounds = chunk.bounds;
                 for (int s = 0; s < library.tufts.Length && s < maxShapes; s++)
                 {
                     if (chunk.counts[s] == 0) continue;
+                    drawn += chunk.counts[s];
+                    if (!seen) continue;
                     look.matProps = chunk.blocks[s];
                     Graphics.RenderMeshPrimitives(look, library.tufts[s], 0, chunk.counts[s]);
-                    drawn += chunk.counts[s];
                 }
             }
             drawnTufts = drawn;

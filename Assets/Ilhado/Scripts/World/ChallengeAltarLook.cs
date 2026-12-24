@@ -6,6 +6,9 @@ namespace Ilhado
     public partial class ChallengeAltar
     {
         const float echoRoom = 1.25f;
+        const float lazyRange = 70f;
+        const float lazierRange = 160f;
+        const float freshSeconds = 4f;
 
         static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
@@ -55,6 +58,9 @@ namespace Ilhado
         bool looked;
         byte seenState;
         int moteRate = -1;
+        float lag;
+        float seenDistance;
+        Renderer[] raySkins = new Renderer[0];
 
         void BeginLook()
         {
@@ -66,7 +72,14 @@ namespace Ilhado
             for (int i = 0; i < rings.Length; i++) if (rings[i] != null) rings[i].SetActive(i == skin);
             haloRest = halo.localPosition;
             for (int i = 0; i < crystals.Length && i < 3; i++) crystalRest[i] = crystals[i].localPosition;
-            for (int i = 0; i < rays.Length; i++) rays[i].gameObject.SetActive(false);
+            raySkins = new Renderer[rays.Length];
+            for (int i = 0; i < rays.Length; i++)
+            {
+                raySkins[i] = rays[i].GetComponent<Renderer>();
+                rays[i].gameObject.SetActive(false);
+            }
+            lag = 0f;
+            seenDistance = 0f;
             glow = phase == AltarState.Cooling ? 0f : 1f;
         }
 
@@ -143,7 +156,17 @@ namespace Ilhado
             if (!BossFx.canRender) return;
             clock += dt;
             ShowArena(dt);
-            Animate(dt);
+            lag += dt;
+            if (lag < Patience()) return;
+            Animate(lag);
+            lag = 0f;
+        }
+
+        float Patience()
+        {
+            AltarState now = phase;
+            if (seenDistance < lazyRange || now == AltarState.Summoning || now == AltarState.Active || charge > 0f || phaseTime < freshSeconds) return 0f;
+            return seenDistance < lazierRange ? 0.05f : 0.1f;
         }
 
         void Animate(float dt)
@@ -156,6 +179,7 @@ namespace Ilhado
             Color tint = Color.Lerp(calmColor, angryColor, fury);
             Camera view = HudProjection.LocalCamera();
             float distance = view != null ? BossBase.PlanarDistance(view.transform.position, transform.position) : 0f;
+            seenDistance = distance;
             AnimateBeam(now, summon, distance, tint, dt);
             if (distance > 260f) return;
             spin = Mathf.MoveTowards(spin, now == AltarState.Cooling ? 0f : now == AltarState.Active ? 90f : 28f + summon * 640f + charge01 * 200f, dt * 420f);
@@ -242,7 +266,7 @@ namespace Ilhado
                 float width = (striking ? 0.42f * (flashUntil[i] - Time.time) / strikeFlash : 0.1f + 0.2f * summon) * (0.75f + 0.25f * Mathf.Sin(clock * 37f + i * 1.7f));
                 ray.SetPositionAndRotation(from, Quaternion.LookRotation(way / length));
                 ray.localScale = new Vector3(width, width, length);
-                Shine(ray.GetComponent<Renderer>(), Color.Lerp(tint, Color.white, 0.35f), 3f);
+                Shine(raySkins[i], Color.Lerp(tint, Color.white, 0.35f), 3f);
             }
         }
 

@@ -1,8 +1,11 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     public class PoiLamp : MonoBehaviour
     {
         public Light lamp;
@@ -14,6 +17,8 @@ namespace Ilhado
         public Transform spinner;
         public float spinSpeed;
 
+        static readonly List<PoiLamp> placed = new List<PoiLamp>();
+
         Light[] lights = new Light[0];
         LampShade[] shades = new LampShade[0];
         float[] baseIntensities = new float[0];
@@ -23,6 +28,7 @@ namespace Ilhado
         float checkTimer;
         bool lit = true;
         bool near = true;
+        bool busy;
         const float reach = 110f;
         const float lensRoom = 2.2f;
         const float smokeReach = 60f;
@@ -53,17 +59,31 @@ namespace Ilhado
             enabled = false;
         }
 
-        void Update()
+        void OnEnable() => placed.Add(this);
+
+        void OnDisable() => placed.Remove(this);
+
+        public static void TickAll(float step)
         {
-            checkTimer -= Time.deltaTime;
+            DayNightCycle cycle = Game.dayNight;
+            bool night = cycle != null && cycle.nightBlend > 0.3f;
+            float gloom = Weather.gloom;
+            float glow = cycle != null ? Mathf.Lerp(dayShare, 1f, Mathf.Max(cycle.nightBlend, Mathf.Max(cycle.caveDarkness, gloom))) : 1f;
+            for (int i = 0; i < placed.Count; i++) placed[i].Tick(step, night, gloom, glow);
+        }
+
+        void Tick(float step, bool night, float gloom, float glowing)
+        {
+            checkTimer -= step;
             if (checkTimer <= 0f)
             {
                 checkTimer = 0.5f;
-                SetLit(!nightOnly || (Game.dayNight != null && Game.dayNight.nightBlend > 0.3f) || Weather.gloom > 0.34f + offset * 0.02f);
+                SetLit(!nightOnly || night || gloom > 0.34f + offset * 0.02f);
                 SetNear(Near());
+                busy = lit && (near || blinkInterval > 0f);
             }
-            if (!lit) return;
-            if (spinner != null && spinSpeed != 0f) spinner.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
+            if (!busy) return;
+            if (spinner != null && spinSpeed != 0f) spinner.Rotate(0f, spinSpeed * step, 0f, Space.World);
             bool show = true;
             if (blinkInterval > 0f) show = Mathf.Repeat(Time.time + offset, blinkInterval) < blinkInterval * 0.5f;
             if (show != blinkOn)
@@ -71,13 +91,13 @@ namespace Ilhado
                 blinkOn = show;
                 if (glow != null) glow.enabled = show;
             }
-            float scale = show ? 1f : 0f;
-            if (Game.dayNight != null) scale *= Mathf.Lerp(dayShare, 1f, Mathf.Max(Game.dayNight.nightBlend, Game.dayNight.caveDarkness, Weather.gloom));
+            if (!near) return;
+            float scale = show ? glowing : 0f;
             if (flicker > 0f) scale *= 1f - flicker * Mathf.PerlinNoise(Time.time * 8f + offset, offset);
             for (int i = 0; i < lights.Length; i++)
             {
                 if (shades[i] != null) shades[i].Shine(baseIntensities[i] * scale, baseRanges[i]);
-                else lights[i].intensity = baseIntensities[i] * scale;
+                else if (lights[i] != null) lights[i].intensity = baseIntensities[i] * scale;
             }
             if (flame != null && shades.Length > 0 && shades[0] != null && shades[0].distance < smokeReach) FxLights.Submit(lights[0].transform.position, shades[0].range * 0.6f, lights[0].color, shades[0].strength * 0.7f);
         }
@@ -92,7 +112,17 @@ namespace Ilhado
         {
             if (near == on) return;
             near = on;
-            for (int i = 0; i < lights.Length; i++) lights[i].enabled = on && lit;
+            Switch(on && lit);
+        }
+
+        void Switch(bool on)
+        {
+            for (int i = 0; i < lights.Length; i++)
+            {
+                if (lights[i] == null) continue;
+                lights[i].enabled = on;
+                if (shades[i] != null) shades[i].enabled = on;
+            }
         }
 
         void SetLit(bool on)
@@ -100,7 +130,7 @@ namespace Ilhado
             if (lit == on) return;
             lit = on;
             blinkOn = on;
-            for (int i = 0; i < lights.Length; i++) lights[i].enabled = on && near;
+            Switch(on && near);
             if (glow != null) glow.enabled = on;
             if (flame == null) return;
             if (on) flame.Play(true);

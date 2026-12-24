@@ -70,6 +70,9 @@ namespace Ilhado
         float age;
         float length = 1f;
         float particleRate;
+        float shownFill = float.NaN;
+        float shownEdge = float.NaN;
+        float shownRate = float.NaN;
         bool active;
 
         void Awake()
@@ -98,6 +101,9 @@ namespace Ilhado
             linger = Mathf.Max(0f, data.linger);
             age = 0f;
             active = true;
+            shownFill = float.NaN;
+            shownEdge = float.NaN;
+            shownRate = float.NaN;
             shape = data.shape;
             switch (data.shape)
             {
@@ -229,8 +235,8 @@ namespace Ilhado
                     if (fill != null) fill.localScale = new Vector3(grow, 1f, grow);
                     break;
             }
-            Paint(fillRenderers, fillValue);
-            Paint(edgeRenderers, edgeValue);
+            Paint(fillRenderers, fillValue, ref shownFill);
+            Paint(edgeRenderers, edgeValue, ref shownEdge);
         }
 
         void ApplyShadow()
@@ -239,8 +245,8 @@ namespace Ilhado
             float size = Mathf.Lerp(0.3f, 1f, t * t);
             float gone = age > duration ? 1f - Mathf.Clamp01((age - duration) / flashTime) : 1f;
             if (fill != null) fill.localScale = new Vector3(size, 1f, size);
-            Paint(fillRenderers, Mathf.Lerp(0.25f, 0.72f, t) * gone);
-            Paint(edgeRenderers, 0f);
+            Paint(fillRenderers, Mathf.Lerp(0.25f, 0.72f, t) * gone, ref shownFill);
+            Paint(edgeRenderers, 0f, ref shownEdge);
         }
 
         void ApplyHazard()
@@ -250,24 +256,28 @@ namespace Ilhado
             float visible = Mathf.Min(fadeIn, fadeOut);
             float pulse = Mathf.Sin(age * 3.2f) * 0.5f + 0.5f;
             if (fill != null) fill.localScale = new Vector3(1f + pulse * 0.02f, 1f, 1f + pulse * 0.02f);
-            Paint(fillRenderers, (hazardAlpha + pulse * 0.08f) * visible);
-            Paint(edgeRenderers, edgeAlpha * 0.8f * visible);
+            Paint(fillRenderers, (hazardAlpha + pulse * 0.08f) * visible, ref shownFill);
+            Paint(edgeRenderers, edgeAlpha * 0.8f * visible, ref shownEdge);
             if (particles == null) return;
+            float rate = fadeOut < 1f ? particleRate * fadeOut : particleRate;
+            if (rate == shownRate) return;
+            shownRate = rate;
             ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTime = fadeOut < 1f ? particleRate * fadeOut : particleRate;
+            emission.rateOverTime = rate;
         }
 
-        void Paint(Renderer[] renderers, float alpha)
+        void Paint(Renderer[] renderers, float alpha, ref float shown)
         {
             if (renderers == null || renderers.Length == 0) return;
+            alpha = Mathf.Clamp01(alpha);
+            if (alpha == shown) return;
+            shown = alpha;
             if (block == null) block = new MaterialPropertyBlock();
-            var tint = new Color(color.r, color.g, color.b, Mathf.Clamp01(alpha));
+            block.SetColor(baseColorId, new Color(color.r, color.g, color.b, alpha));
             for (int i = 0; i < renderers.Length; i++)
             {
                 Renderer target = renderers[i];
                 if (target == null) continue;
-                target.GetPropertyBlock(block);
-                block.SetColor(baseColorId, tint);
                 target.SetPropertyBlock(block);
             }
         }

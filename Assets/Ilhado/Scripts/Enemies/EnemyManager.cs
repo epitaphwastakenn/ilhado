@@ -40,12 +40,20 @@ namespace Ilhado
         GameDatabase prefabSource;
         string lastRoamerId;
         int cellFrame = -1;
+        int alive;
         float inverseCell = 0.25f;
         float roamerTimer;
         bool wasNight;
 
         public IReadOnlyList<Enemy> active => enemies;
-        public int aliveCount { get; private set; }
+        public int aliveCount
+        {
+            get
+            {
+                EnsureCells();
+                return alive;
+            }
+        }
         public int roamerCount => roamers.Count;
         public EnemyNav nav { get; } = new EnemyNav();
         public event System.Action<Enemy, Vector3, Vector3> enemyShot;
@@ -86,7 +94,6 @@ namespace Ilhado
 
         void Update()
         {
-            EnsureCells();
             if (!Game.isServer) return;
             TickTraces(Time.deltaTime);
             nav.Tick(Time.deltaTime);
@@ -504,7 +511,7 @@ namespace Ilhado
             for (int i = 0; i < usedCells.Count; i++) cells[usedCells[i]].Clear();
             usedCells.Clear();
             inverseCell = 1f / Mathf.Max(0.5f, cellSize);
-            int alive = 0;
+            alive = 0;
             for (int i = enemies.Count - 1; i >= 0; i--)
             {
                 Enemy enemy = enemies[i];
@@ -516,7 +523,7 @@ namespace Ilhado
                 }
                 if (!enemy.isAlive) continue;
                 alive++;
-                Vector3 position = enemy.transform.position;
+                Vector3 position = enemy.body.position;
                 long key = Key(Mathf.FloorToInt(position.x * inverseCell), Mathf.FloorToInt(position.z * inverseCell));
                 if (!cells.TryGetValue(key, out List<Enemy> cell))
                 {
@@ -526,13 +533,12 @@ namespace Ilhado
                 if (cell.Count == 0) usedCells.Add(key);
                 cell.Add(enemy);
             }
-            aliveCount = alive;
         }
 
         static void TryAdd(Enemy enemy, Vector3 center, float sqr, List<Enemy> results)
         {
             if (enemy == null || !enemy.isAlive) return;
-            Vector3 offset = enemy.transform.position - center;
+            Vector3 offset = enemy.body.position - center;
             if (offset.x * offset.x + offset.z * offset.z <= sqr) results.Add(enemy);
         }
 

@@ -269,7 +269,7 @@ namespace Ilhado
             }
             lookYaw = Mathf.LerpAngle(lookYaw, goal, 1f - Mathf.Exp(-3f * dt));
             visual.localRotation = Quaternion.Euler(0f, lookYaw, 0f);
-            model.Animate(Vector3.zero, true, false, false, false, 0f, dt);
+            model.Follow(Vector3.zero, false, false);
             fidgetTimer -= dt;
             if (fidgetTimer > 0f) return;
             fidgetTimer = Random.Range(6f, 12f);

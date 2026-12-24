@@ -190,7 +190,7 @@ namespace Ilhado
         {
             if (Time.time < nextStock && box.grid != null && box.grid.version == seenVersion) return;
             nextStock = Time.time + stockInterval;
-            InventoryModel.Grid grid = box.EnsureGrid();
+            InventoryModel.Grid grid = box.grid ?? box.EnsureGrid();
             if (grid.version != seenVersion)
             {
                 seenVersion = grid.version;

@@ -37,6 +37,8 @@ namespace Ilhado
         public float nightEyeGlow = 0.55f;
         public float nightHaze = 0.1f;
 
+        const float smallest = 0.00005f;
+
         readonly DayNightColors fallbackColors = new DayNightColors();
         Material skyInstance;
         Material originalSkybox;
@@ -228,17 +230,14 @@ namespace Ilhado
                     if (staged) elevation = MenuStage.current.now.elevation;
                     float glow = 1f - SmoothStep01(setting / 0.62f);
                     sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (dayT - 0.5f) * sunArc, 0f);
-                    sun.color = Color.Lerp(colors.daySun, colors.horizonSun, warmth);
-                    sun.intensity = Mathf.Max(0.0005f, colors.daySunIntensity * Mathf.Lerp(1f, 0.75f, warmth) * glow);
-                    if (staged) sun.intensity *= MenuStage.current.now.gain;
-                    sun.shadowStrength = colors.dayShadowStrength * glow;
+                    float power = Mathf.Max(0.0005f, colors.daySunIntensity * Mathf.Lerp(1f, 0.75f, warmth) * glow);
+                    if (staged) power *= MenuStage.current.now.gain;
+                    Shine(Color.Lerp(colors.daySun, colors.horizonSun, warmth), power, colors.dayShadowStrength * glow);
                 }
                 else
                 {
                     sun.transform.rotation = Quaternion.Euler(moonElevation, colors.sunAzimuth + moonAzimuthOffset + (nightT - 0.5f) * 30f, 0f);
-                    sun.color = colors.nightSun;
-                    sun.intensity = Mathf.Max(0.0005f, colors.nightSunIntensity * moonlight * rising);
-                    sun.shadowStrength = colors.nightShadowStrength;
+                    Shine(colors.nightSun, Mathf.Max(0.0005f, colors.nightSunIntensity * moonlight * rising), colors.nightShadowStrength);
                 }
             }
             Color sky = Color.Lerp(colors.dayAmbientSky, colors.nightAmbientSky * moonTint, dark);
@@ -254,12 +253,16 @@ namespace Ilhado
                 equator *= MenuStage.shade;
                 ground *= MenuStage.shade;
             }
-            RenderSettings.ambientSkyColor = sky * dim;
-            RenderSettings.ambientEquatorColor = equator * dim;
-            RenderSettings.ambientGroundColor = ground * dim;
+            sky *= dim;
+            equator *= dim;
+            ground *= dim;
+            if (Differs(RenderSettings.ambientSkyColor, sky)) RenderSettings.ambientSkyColor = sky;
+            if (Differs(RenderSettings.ambientEquatorColor, equator)) RenderSettings.ambientEquatorColor = equator;
+            if (Differs(RenderSettings.ambientGroundColor, ground)) RenderSettings.ambientGroundColor = ground;
             if (caveVolume != null) caveVolume.weight = caveDarkness;
             float glimmer = blend < 0.5f ? Mathf.Pow(duskSkyExposure, Mathf.Pow(setting, 1.6f)) : duskSkyExposure * (1f - rising);
-            RenderSettings.fogColor = Color.Lerp((colors.nightFog * moonTint).linear, Color.Lerp(colors.dayFog, colors.duskFog, warmth * 0.65f).linear, glimmer).gamma;
+            Color fog = Color.Lerp((colors.nightFog * moonTint).linear, Color.Lerp(colors.dayFog, colors.duskFog, warmth * 0.65f).linear, glimmer).gamma;
+            if (Differs(RenderSettings.fogColor, fog)) RenderSettings.fogColor = fog;
             RenderSettings.fogDensity = Mathf.Lerp(colors.dayFogDensity, colors.nightFogDensity, blend) * (staged ? MenuStage.current.now.air : Game.localPlayer == null ? menuFogScale : 1f);
             TintNight(dark);
             if (skyInstance == null)
@@ -269,12 +272,27 @@ namespace Ilhado
             }
             float exposure = blend < 0.5f ? colors.daySkyExposure * glimmer : colors.nightSkyExposure * moonTint * Mathf.Lerp(0.35f, 1f, rising);
             exposure *= SmoothStep01(Mathf.Abs(blend - 0.5f) / 0.05f);
-            skyInstance.SetColor(skyTintId, Color.Lerp(colors.daySkyTint, colors.nightSkyTint, blend));
-            skyInstance.SetFloat(exposureId, exposure);
-            skyInstance.SetFloat(atmosphereId, Mathf.Lerp(colors.dayAtmosphere, colors.nightAtmosphere, blend));
-            skyInstance.SetColor(groundColorId, (RenderSettings.fogColor.linear * (colors.daySkyExposure / Mathf.Max(0.001f, exposure))).gamma);
+            Dye(skyTintId, Color.Lerp(colors.daySkyTint, colors.nightSkyTint, blend));
+            Dye(groundColorId, (fog.linear * (colors.daySkyExposure / Mathf.Max(0.001f, exposure))).gamma);
+            float air = Mathf.Lerp(colors.dayAtmosphere, colors.nightAtmosphere, blend);
+            if (skyInstance.GetFloat(exposureId) != exposure) skyInstance.SetFloat(exposureId, exposure);
+            if (skyInstance.GetFloat(atmosphereId) != air) skyInstance.SetFloat(atmosphereId, air);
             WeatherLook.Apply(this, colors);
         }
+
+        void Shine(Color color, float power, float shadow)
+        {
+            if (Differs(sun.color, color)) sun.color = color;
+            if (sun.intensity != power) sun.intensity = power;
+            if (sun.shadowStrength != shadow) sun.shadowStrength = shadow;
+        }
+
+        void Dye(int id, Color color)
+        {
+            if (Differs(skyInstance.GetColor(id), color)) skyInstance.SetColor(id, color);
+        }
+
+        static bool Differs(Color now, Color wanted) => Mathf.Abs(now.r - wanted.r) > smallest || Mathf.Abs(now.g - wanted.g) > smallest || Mathf.Abs(now.b - wanted.b) > smallest || Mathf.Abs(now.a - wanted.a) > smallest;
 
         float MoonlightOf(int day)
         {

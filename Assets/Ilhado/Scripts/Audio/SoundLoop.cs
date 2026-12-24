@@ -30,6 +30,13 @@ namespace Ilhado
         bool wanted;
         bool audible;
         bool paused;
+        float shownVolume = -1f;
+        float shownPitch = -1f;
+        float shownWet = -1f;
+        float shownReach = -1f;
+        float shownBlend = -1f;
+        float shownCutoff = 22000f;
+        bool muffled;
 
         public bool isPlaying => wanted;
         public AudioSource output => source;
@@ -87,12 +94,9 @@ namespace Ilhado
                 return;
             }
             float reach = range > 0f ? range : settings.maxDistance;
-            source.pitch = Mathf.Clamp(pitch, 0.05f, 3f);
             if (flat)
             {
-                source.spatialBlend = 0f;
-                source.volume = Mathf.Clamp01(level * volume * baseVolume);
-                source.reverbZoneMix = SoundSpace.earWet;
+                Voice(0f, Mathf.Clamp01(level * volume * baseVolume), SoundSpace.earWet);
                 if (!source.isPlaying) Begin();
                 return;
             }
@@ -107,7 +111,7 @@ namespace Ilhado
                 {
                     gain = heard.gain;
                     speaker.position = heard.position;
-                    filter.cutoffFrequency = Mathf.Min(22000f, heard.cutoff);
+                    Cut(Mathf.Min(22000f, heard.cutoff));
                 }
             }
             gain = Mathf.MoveTowards(gain, audible ? heard.gain : 0f, dt * 3f);
@@ -117,13 +121,50 @@ namespace Ilhado
                 return;
             }
             speaker.position = heard.direct ? transform.position : Vector3.Lerp(speaker.position, heard.position, 1f - Mathf.Exp(-8f * dt));
-            source.spatialBlend = 1f;
-            source.maxDistance = reach;
-            source.reverbZoneMix = heard.wet;
-            source.volume = Mathf.Clamp01(level * volume * baseVolume * gain);
-            filter.cutoffFrequency = Mathf.Lerp(filter.cutoffFrequency, Mathf.Min(22000f, heard.cutoff), 1f - Mathf.Exp(-7f * dt));
-            filter.enabled = filter.cutoffFrequency < 20000f;
+            if (reach != shownReach)
+            {
+                shownReach = reach;
+                source.maxDistance = reach;
+            }
+            Voice(1f, Mathf.Clamp01(level * volume * baseVolume * gain), heard.wet);
+            Cut(Mathf.Lerp(shownCutoff, Mathf.Min(22000f, heard.cutoff), 1f - Mathf.Exp(-7f * dt)));
+            bool closed = shownCutoff < 20000f;
+            if (closed != muffled)
+            {
+                muffled = closed;
+                filter.enabled = closed;
+            }
             if (!source.isPlaying) Begin();
+        }
+
+        void Voice(float blend, float loudness, float wet)
+        {
+            float tone = Mathf.Clamp(pitch, 0.05f, 3f);
+            if (tone != shownPitch)
+            {
+                shownPitch = tone;
+                source.pitch = tone;
+            }
+            if (blend != shownBlend)
+            {
+                shownBlend = blend;
+                source.spatialBlend = blend;
+            }
+            if (loudness != shownVolume)
+            {
+                shownVolume = loudness;
+                source.volume = loudness;
+            }
+            if (wet == shownWet) return;
+            shownWet = wet;
+            source.reverbZoneMix = wet;
+        }
+
+        void Cut(float cutoff)
+        {
+            if (cutoff == shownCutoff) return;
+            shownCutoff = cutoff;
+            filter.cutoffFrequency = cutoff;
         }
 
         void Begin()

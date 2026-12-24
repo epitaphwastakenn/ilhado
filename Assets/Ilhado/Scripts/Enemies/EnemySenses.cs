@@ -26,6 +26,8 @@ namespace Ilhado
         const float reactionTime = 0.4f;
         const float chaseMemory = 4.5f;
         const float siegeMemory = 14f;
+        const float restRange = 62f;
+        const float restInterval = 0.05f;
 
         float lastThink;
         float suspicion;
@@ -44,6 +46,8 @@ namespace Ilhado
         float idleLookTimer;
         Vector3 prowlPoint;
         float prowlUntil;
+        bool resting;
+        float rested;
 
         public EnemyMood mood { get; private set; }
         public bool isAwake => !sleeping && lastThink > 0f;
@@ -79,12 +83,12 @@ namespace Ilhado
                     nearestPlayerPosition = playerPosition;
                     nearestPlayer = player;
                 }
+                bool ordered = player == hunted && distance <= huntRange;
+                if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (returning || dismissed || IsSafe(playerPosition) || IsWarded(playerPosition) || OutsideTrial(playerPosition)) continue;
                 if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;
-                bool ordered = player == hunted && distance <= huntRange;
-                if (!ordered && (aggroRange <= 0f || distance > senseLimit)) continue;
                 if (!ordered && !provoked && leashRange > 0f && Flat(playerPosition - home).magnitude > leashRange + 5f) continue;
                 bool tracked = player == target;
                 PlayerTrace trace = Game.enemies.TraceOf(player);
@@ -150,7 +154,15 @@ namespace Ilhado
             moving = false;
             mood = EnemyMood.Patrol;
             suspicion = 0f;
+            RefreshStatus();
             if (animState.Value != (byte)EnemyAnim.Idle) animState.Value = (byte)EnemyAnim.Idle;
+        }
+
+        bool SleepsOn(float dt)
+        {
+            if (thinkTimer <= dt || dismissed || pendingHit || slowTimer > 0f || frostTimer > 0f || poisonTimer > 0f || !isAlive) return false;
+            thinkTimer -= dt;
+            return true;
         }
 
         float Memory(Vector3 position)
@@ -351,6 +363,32 @@ namespace Ilhado
                 goal = NextProwl(position);
             }
             return !IsSafe(goal);
+        }
+
+        bool RestsOn(ref float dt)
+        {
+            if (IsUntouched())
+            {
+                rested += dt;
+                if (rested < restInterval) return true;
+                dt = rested;
+            }
+            resting = false;
+            rested = 0f;
+            return false;
+        }
+
+        bool CanRest(Vector3 position)
+        {
+            if (nearestPlayerDistance <= restRange || lastThink <= 0f || isChampion || passing || !IsUntouched()) return false;
+            if (moving || windupTimer > 0f || attackHold > 0f || shotsLeft > 0 || staggerTimer > 0f || dodgeTimer > 0f || planarVelocity.sqrMagnitude > 0.0001f) return false;
+            return controller != null && controller.enabled && controller.isGrounded && Flat(transform.position - position).sqrMagnitude < 0.000001f;
+        }
+
+        bool IsUntouched()
+        {
+            if (mood != EnemyMood.Patrol || sleeping || returning || dismissed || pendingHit || isTossed || slowTimer > 0f || frostTimer > 0f || poisonTimer > 0f) return false;
+            return target is null && foe is null && hunted is null && watched is null && bashTarget is null && grudge is null && knockback.sqrMagnitude < 0.0001f && isAlive;
         }
 
         void LookAround(float dt)

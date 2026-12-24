@@ -40,7 +40,7 @@ namespace Ilhado
             StructurePiece surface = hit.collider != null ? hit.collider.GetComponentInParent<StructurePiece>() : null;
             if (surface != null)
             {
-                float baseYaw = surface.transform.eulerAngles.y;
+                float baseYaw = surface.facingYaw;
                 float step = BuildText.IsTriangle(surface.kind) ? 45f : 90f;
                 facing = baseYaw + Mathf.Round(Mathf.DeltaAngle(baseYaw, facing) / step) * step;
             }
@@ -91,7 +91,7 @@ namespace Ilhado
             half[axis] = (reach - mountClear) * 0.5f;
         }
 
-        bool HasMount(StructurePiece piece) => FindMount(MountOf(piece), piece.transform.position, piece.transform.rotation, piece) != null;
+        bool HasMount(StructurePiece piece) => FindMount(MountOf(piece), piece.place, piece.facing, piece) != null;
 
         Collider FindMount(MountKind mount, Vector3 position, Quaternion rotation, StructurePiece ignore)
         {

@@ -1,9 +1,14 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     public static class HudProjection
     {
+        static RectTransform knownSpace;
+        static Canvas knownRoot;
+
         public static Camera LocalCamera()
         {
             PlayerAgent player = Game.localPlayer;
@@ -36,10 +41,18 @@ namespace Ilhado
         {
             local = Vector2.zero;
             if (!WorldToScreen(camera, world, out Vector2 screen)) return false;
-            Canvas canvas = space.GetComponentInParent<Canvas>();
-            if (canvas != null) canvas = canvas.rootCanvas;
+            Canvas canvas = RootOf(space);
             Camera view = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             return RectTransformUtility.ScreenPointToLocalPointInRectangle(space, screen, view, out local);
+        }
+
+        static Canvas RootOf(RectTransform space)
+        {
+            if (knownSpace == space && knownRoot != null) return knownRoot;
+            Canvas canvas = space.GetComponentInParent<Canvas>();
+            knownSpace = space;
+            knownRoot = canvas != null ? canvas.rootCanvas : null;
+            return knownRoot;
         }
 
         public static float Heading(Camera camera, PlayerAgent player)

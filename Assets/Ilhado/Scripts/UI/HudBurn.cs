@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudBurn : MonoBehaviour, IHudElement
+    public class HudBurn : MonoBehaviour, IHudElement, IHudLayer
     {
         enum Advice
         {
@@ -66,6 +66,8 @@ namespace Ilhado
         public string adviceText => string.Join(" ", pairs);
         public float sway01 => sway;
         public float calm01 => calm;
+
+        public bool isEmpty => !layer.enabled && !panel.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {

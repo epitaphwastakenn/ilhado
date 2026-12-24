@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudXRay : MonoBehaviour, IHudElement
+    public class HudXRay : MonoBehaviour, IHudElement, IHudLayer
     {
         public int maxMarkers = 16;
         public float scanInterval = 0.12f;
@@ -54,6 +54,8 @@ namespace Ilhado
         bool anyActive;
         readonly List<Marker> markers = new List<Marker>();
         readonly List<Enemy> enemyBuffer = new List<Enemy>(64);
+
+        public bool isEmpty => !anyActive;
 
         public void Build(Hud owner)
         {

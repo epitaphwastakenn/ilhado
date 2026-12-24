@@ -1,5 +1,18 @@
 # Mudanças por versão
 
+## 0.7.2
+
+Versão só de desempenho. Todos os jogadores precisam usar a 0.7.2, e os mundos da 0.7.1 continuam normalmente.
+
+- **Mais FPS nas Zonas Mortas:** de dentro das salas escuras e dos salões fechados, o jogo não desenha mais o mapa inteiro atrás da parede.
+- **Bases grandes mais leves:** peças, portas, móveis e baús parados não gastam mais processador. Construir, demolir e carregar também ficou mais rápido.
+- **Salvar sem travar:** o salvamento automático é gravado em segundo plano. O arquivo do mundo é o mesmo de antes.
+- **Personagens e inimigos** fora da tela, dormindo ou muito longe custam quase nada.
+- **Lutas com menos engasgos:** balas, impactos e avisos de chefe já ficam prontos ao entrar no mundo, e explosões perto de bases fazem menos contas.
+- **Postes, caixas, altares e veículos estacionados** descansam até alguém chegar perto ou mexer neles.
+- **Tela mais leve:** partes vazias do painel ficam desligadas, e uma câmera extra que só limpava a tela saiu.
+- Criaturas e itens no chão muito longe deixam de ser desenhados. A luneta continua enxergando mais longe.
+
 ## 0.7.1
 
 Todos os jogadores precisam usar a 0.7.1. Os mapas mudaram: um mundo de versão antiga abre com um aviso, e construções podem ficar fora do lugar. O melhor é começar um mundo novo.

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudStatus : MonoBehaviour, IHudElement
+    public class HudStatus : MonoBehaviour, IHudElement, IHudLayer
     {
         const float numbSpan = 15f;
 
@@ -21,6 +21,8 @@ namespace Ilhado
         bool shown = true;
         bool numb;
         readonly List<Image> edges = new List<Image>();
+
+        public bool isEmpty => !shown;
 
         public void Build(Hud owner)
         {
@@ -82,7 +84,7 @@ namespace Ilhado
                 foreach (Image edge in edges) edge.color = tone;
             }
             if (numb) remaining = relief;
-            fill.fillAmount = Mathf.Clamp01(remaining / (numb ? numbSpan : Mathf.Max(1f, vitals.brokenLegSeconds)));
+            UiKit.Fill(fill, Mathf.Clamp01(remaining / (numb ? numbSpan : Mathf.Max(1f, vitals.brokenLegSeconds))));
             int seconds = Mathf.CeilToInt(remaining);
             if (seconds == shownSeconds) return;
             shownSeconds = seconds;

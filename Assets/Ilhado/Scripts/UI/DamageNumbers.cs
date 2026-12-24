@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Ilhado
 {
-    public class DamageNumbers : MonoBehaviour, IHudElement
+    public class DamageNumbers : MonoBehaviour, IHudElement, IHudLayer
     {
         public int capacity = 40;
         public float lifetime = 0.85f;
@@ -45,6 +45,8 @@ namespace Ilhado
         readonly Stack<Number> free = new Stack<Number>();
 
         public int aliveCount => alive.Count;
+
+        public bool isEmpty => alive.Count == 0;
 
         public void Build(Hud owner)
         {

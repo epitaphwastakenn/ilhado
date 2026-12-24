@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudPrompt : MonoBehaviour, IHudElement
+    public class HudPrompt : MonoBehaviour, IHudElement, IHudLayer
     {
         public float promptOffset = -62f;
         public float progressOffset = -122f;
@@ -29,6 +29,8 @@ namespace Ilhado
         int shownVersion = -1;
         bool buildShown;
         HudSlot buildSlot;
+
+        public bool isEmpty => !progressShown && !buildShown && !prompt.rect.gameObject.activeSelf;
 
         public void Build(Hud owner)
         {
