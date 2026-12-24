@@ -50,10 +50,12 @@ namespace Ilhado
         const float leafSeconds = 480f;
         const float farGirth = 1.42f;
         const float roomReach = 11f;
-        const float nightFloor = 0.34f;
+        const float nightFloor = 0.26f;
         const float nightDeck = 2.4f;
         const float nightEmber = 0.16f;
         const float nightFlash = 1.5f;
+        const float nightDirt = 0.26f;
+        const float plainScale = 0.6f;
 
         readonly List<BurnPlant> plants = new List<BurnPlant>();
         readonly List<(ResourceNode node, float at)> bare = new List<(ResourceNode node, float at)>();
@@ -62,6 +64,8 @@ namespace Ilhado
         Material chunks;
         float flash;
         float nextFlash;
+        float flashTurn;
+        float flashRise = 190f;
         float nextStrip;
         float wetness;
         Vector3 mownAt;
@@ -165,13 +169,16 @@ namespace Ilhado
             {
                 nextFlash = Time.time + Mathf.Lerp(Random.Range(1.8f, 6.5f), Random.Range(0.8f, 2.8f), night);
                 flash = Random.Range(0.6f, 1.4f) * Mathf.Lerp(1f, nightFlash, night);
+                flashTurn = Random.Range(0f, Mathf.PI * 2f);
+                flashRise = Random.Range(120f, 225f);
                 if (Random.value < 0.45f) Sfx.PlayAt(SfxId.ThunderFar, Tornado.Middle(180f), 0.55f, Random.Range(0.8f, 0.95f));
             }
             float spark = Mathf.Max(flash * (0.6f + 0.4f * Mathf.Sin(Time.time * 71f)), nightEmber * night);
             float lift = Mathf.Clamp(nightFloor / Mathf.Max(0.001f, Daylight()), 1f, 90f);
             flash = Mathf.MoveTowards(flash, 0f, dt * 3.4f);
             Color body = skin.body.linear * lift;
-            Color dirt = Color.Lerp(skin.dirt.linear, spray.linear, wetness) * lift;
+            Color dirt = Color.Lerp(skin.dirt.linear, spray.linear, wetness);
+            dirt *= lift * Mathf.Lerp(1f, Mathf.Min(1f, nightDirt / Mathf.Max(0.01f, dirt.maxColorComponent)), night);
             Vector3 foot = Tornado.foot;
             Shader.SetGlobalVector(baseId, new Vector4(foot.x, foot.y, foot.z, Tornado.grow));
             float gap = WeatherLook.eye.sqrMagnitude > 0.01f ? Tornado.Distance(WeatherLook.eye) : 0f;
@@ -185,7 +192,7 @@ namespace Ilhado
             Shader.SetGlobalVector(whirlId, new Vector4(foot.x, foot.z, 78f, Tornado.force));
             PlayerAgent player = Game.localPlayer;
             bool roofed = player != null && player.isAlive && (player.seat == null || !player.seat.isLinked);
-            Shader.SetGlobalVector(eyeId, new Vector4(roofed ? (1f - Mathf.Clamp01(Weather.exposure01)) * roomReach : 0f, 0f, 0f, 0f));
+            Shader.SetGlobalVector(eyeId, new Vector4(roofed ? (1f - Mathf.Clamp01(Weather.exposure01)) * roomReach : 0f, GraphicsOptions.effectScale < plainScale ? 1f : 0f, flashTurn, flashRise));
         }
 
         static float Daylight()
