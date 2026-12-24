@@ -120,6 +120,8 @@ namespace Ilhado
 
         static void ReadBudget() => budget = GraphicsOptions.lampBudget;
 
+        void Update() => PoiLamp.TickAll(Time.deltaTime);
+
         void LateUpdate()
         {
             Undim();
