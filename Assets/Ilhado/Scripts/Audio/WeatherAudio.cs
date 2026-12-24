@@ -17,6 +17,7 @@ namespace Ilhado
         readonly AudioLowPassFilter[] filters = new AudioLowPassFilter[5];
         readonly float[] goals = new float[5];
         bool built;
+        float shownMuffle = -1f;
 
         public float VolumeOf(int bed) => loops[bed] != null ? loops[bed].volume : 0f;
 
@@ -33,22 +34,29 @@ namespace Ilhado
             if (playing) Mix(Mathf.Clamp01(Weather.intensity01), indoor, cave);
             float muffle = AmbiencePlayer.instance != null ? AmbiencePlayer.instance.cutoff : 22000f;
             if (indoor > 0.01f && cave < 0.5f) muffle = Mathf.Max(muffle, 900f);
+            if (muffle != shownMuffle)
+            {
+                shownMuffle = muffle;
+                for (int i = 0; i < filters.Length; i++)
+                {
+                    if (i == roof) continue;
+                    filters[i].cutoffFrequency = muffle;
+                    filters[i].enabled = muffle < 20000f;
+                }
+            }
             for (int i = 0; i < loops.Length; i++)
             {
                 float goal = goals[i] * GameSettings.ambienceVolume;
                 AudioSource loop = loops[i];
-                loop.volume = Mathf.MoveTowards(loop.volume, goal, dt * Mathf.Max(0.03f, Mathf.Abs(goal - loop.volume) * 1.4f));
-                if (i != roof)
-                {
-                    filters[i].cutoffFrequency = muffle;
-                    filters[i].enabled = muffle < 20000f;
-                }
-                if (loop.volume > 0.0005f && !loop.isPlaying)
+                float before = loop.volume;
+                float volume = Mathf.MoveTowards(before, goal, dt * Mathf.Max(0.03f, Mathf.Abs(goal - before) * 1.4f));
+                if (volume != before) loop.volume = volume;
+                if (volume > 0.0005f && !loop.isPlaying)
                 {
                     loop.time = Random.Range(0f, loop.clip.length * 0.9f);
                     loop.Play();
                 }
-                else if (loop.volume <= 0.0005f && goal <= 0f && loop.isPlaying) loop.Stop();
+                else if (volume <= 0.0005f && goal <= 0f && loop.isPlaying) loop.Stop();
             }
         }
 

@@ -15,6 +15,8 @@ namespace Ilhado
         float timer;
         float goal = 22000f;
         float heardGain = 1f;
+        float shown = 22000f;
+        bool closed;
 
         public float gain => heardGain;
 
@@ -50,8 +52,16 @@ namespace Ilhado
                 heardGain = audible ? heard.gain * Detour(heard.distance) : 0f;
                 source.reverbZoneMix = source.spatialBlend > 0.5f ? heard.wet : SoundSpace.earWet;
             }
-            filter.cutoffFrequency = Mathf.Lerp(filter.cutoffFrequency, goal, share);
-            filter.enabled = filter.cutoffFrequency < 20000f;
+            float next = Mathf.Lerp(shown, goal, share);
+            if (next != shown)
+            {
+                shown = next;
+                filter.cutoffFrequency = next;
+            }
+            bool muffled = shown < 20000f;
+            if (muffled == closed) return;
+            closed = muffled;
+            filter.enabled = muffled;
         }
 
         float Detour(float path)
