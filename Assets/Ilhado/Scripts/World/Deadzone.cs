@@ -99,13 +99,36 @@ namespace Ilhado
 
         public static float Exposure01(Vector3 point)
         {
-            if (!exists) return 0f;
+            if (!exists || Clean(point)) return 0f;
             return Mathf.Clamp01(Depth(point) / doseDepth) * Height01(point);
         }
 
         public static float Height01(Vector3 point) => exists ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ceiling * 0.5f, ceiling, point.y - center.y)) : 0f;
 
-        public static bool Irradiates(Vector3 point) => Approaches(point, 0f);
+        public static bool Irradiates(Vector3 point) => Approaches(point, 0f) && !Clean(point);
+
+        public static bool Clean(Vector3 point)
+        {
+            for (int i = 0; i < sets.Count; i++)
+            {
+                Shelter shelter = sets[i];
+                if (shelter.set != null && shelter.set.cleans.Length > 0 && shelter.set.CleanAt(shelter.Local(point))) return true;
+            }
+            return false;
+        }
+
+        public static bool Sealed(Vector3 point, float margin)
+        {
+            for (int i = 0; i < sets.Count; i++)
+            {
+                Shelter shelter = sets[i];
+                if (shelter.set == null || shelter.set.cleans.Length + shelter.set.secrets.Length == 0) continue;
+                float x = point.x - shelter.position.x;
+                float z = point.z - shelter.position.z;
+                if (x * x + z * z < shelter.reach * shelter.reach && shelter.set.SealedAt(shelter.Local(point), margin)) return true;
+            }
+            return false;
+        }
 
         public static bool Approaches(Vector3 point, float margin) => Contains(point, margin) && point.y - center.y < ceiling + margin;
 

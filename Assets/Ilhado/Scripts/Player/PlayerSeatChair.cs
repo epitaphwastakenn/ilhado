@@ -90,6 +90,7 @@ namespace Ilhado
             if (Time.time - chairSince < exitDelay || Time.time - exitAsked < 0.3f) return;
             if (!GameInput.interactPressed && !GameInput.jumpPressed && !(walking && walkReleased)) return;
             exitAsked = Time.time;
+            GameInput.SpendInteract();
             StandRpc(agent.motor.yaw);
         }
 

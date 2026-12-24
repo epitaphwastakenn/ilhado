@@ -44,6 +44,32 @@ def enxuga(points, tris, taxa):
     return out
 
 
+def racha(points, tris, campo, limiares):
+    points = list(points)
+    for lim in limiares:
+        valor = [campo(p) - lim for p in points]
+        feitos, out = {}, []
+
+        def corte(a, b):
+            chave = (min(a, b), max(a, b))
+            if chave not in feitos:
+                t = min(0.94, max(0.06, valor[a] / (valor[a] - valor[b])))
+                feitos[chave] = len(points)
+                points.append(Vector(points[a]).lerp(Vector(points[b]), t))
+            return feitos[chave]
+        for t, cor in tris:
+            lado = [valor[i] >= 0 for i in t]
+            if all(lado) or not any(lado):
+                out.append((t, cor))
+                continue
+            k = next(i for i in range(3) if lado[i] != lado[(i + 1) % 3] and lado[i] != lado[(i + 2) % 3])
+            a, b, c = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+            ab, ac = corte(a, b), corte(a, c)
+            out += [((a, ab, ac), cor), ((ab, b, c), cor), ((ab, c, ac), cor)]
+        tris = out
+    return points, tris
+
+
 leve = [1.0]
 
 
@@ -87,6 +113,7 @@ def carcaca(k, x, z, yaw=0, modelo='carro', cor='ClothBlue', queimado=False, bat
         clara, sombra = cor, escuro.get(cor, cor)
         for name, points, tris in modelo_veic(modelo):
             if name == 'Lona' and not lona: continue
+            if name != 'Interior' or queimado: points, tris = racha(points, tris, lambda q: noise.noise(Vector((q.x * 1.1 + seed * 2, q.y * 1.7, q.z * 1.1))), (0.15,) if queimado else (0.27,))
             move = []
             for q in points:
                 p = q.copy()
@@ -110,10 +137,10 @@ def carcaca(k, x, z, yaw=0, modelo='carro', cor='ClothBlue', queimado=False, bat
                     if name == 'Lona': color = {'ClothOlive': 'ClothKhaki'}.get(cor, 'ClothKhaki') if not queimado else 'Rust'
                     elif faixa and faixa[1] < c.y < faixa[2]: color = faixa[0]
                     else: color = clara if color != 'TimberRed' else sombra
-                    if queimado: color = 'Soot' if stain < 0.12 else 'Rust'
+                    if queimado: color = 'Soot' if stain < 0.15 else 'Rust'
                     elif stain > 0.27: color = 'Rust'
                 elif color in ('Flash', 'CrabShell'): color = 'EyeWhite' if not queimado else 'Black'
-                elif queimado: color = 'Soot' if stain < 0.2 else 'Rust' if color not in ('Black', 'Rubber') else 'Black'
+                elif queimado: color = 'Soot' if stain < 0.15 else 'Rust' if color not in ('Black', 'Rubber') else 'Black'
                 try: f = k.bm.faces.new([made[i] for i in t])
                 except ValueError: continue
                 f.material_index = k.slot(color)

@@ -1,0 +1,392 @@
+using System;
+using System.Collections.Generic;
+using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace Ilhado
+{
+    [NoAutoStaticsCleanup]
+    public class SecretVault : NetworkBehaviour
+    {
+        [Serializable]
+        class State
+        {
+            public int doors;
+            public int open;
+            public float left;
+            public Vector4 bulletin;
+        }
+
+        public static readonly string[] tones = { "azul", "amarelo", "vermelho" };
+
+        public float zoneCardChance = 0.5f;
+        public float cityCardChance = 0.25f;
+        public float bulletinChance = 0.3f;
+        public float blueShare = 0.5f;
+        public float yellowShare = 0.32f;
+        public float renewMinMinutes = 45f;
+        public float renewMaxMinutes = 60f;
+        public float useRange = 4.5f;
+        public float quietReach = 14f;
+        public float cityQuiet = 45f;
+
+        public NetworkList<byte> states = new NetworkList<byte>();
+        public NetworkVariable<Vector4> bulletin = new NetworkVariable<Vector4>();
+
+        readonly List<SecretDoor> doors = new List<SecretDoor>();
+        readonly List<SecretRoomTone> voices = new List<SecretRoomTone>();
+        readonly List<int> choices = new List<int>();
+        const float lagReach = 7f;
+        Transform root;
+        GameObject bulletinView;
+        bool subscribedSave;
+        bool started;
+        bool restored;
+        float left;
+        float tickTimer;
+        float lampTimer;
+
+        public static SecretVault instance { get; private set; }
+
+        public IReadOnlyList<SecretDoor> doorList => doors;
+        public bool isRunning => started;
+        public float lastGap { get; private set; }
+        public float renewSeconds => left;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => instance = null;
+
+        public static string CardId(string tone) => "cartao_" + tone;
+
+        public override void OnNetworkSpawn()
+        {
+            instance = this;
+            states.OnListChanged += OnStateChanged;
+            bulletin.OnValueChanged += OnBulletinChanged;
+            GameEvents.worldReady += OnWorldReady;
+            if (IsServer && Game.save != null)
+            {
+                Game.save.capturing += Capture;
+                Game.save.restored += Restore;
+                subscribedSave = true;
+            }
+            if (Game.worldReady) OnWorldReady();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            states.OnListChanged -= OnStateChanged;
+            bulletin.OnValueChanged -= OnBulletinChanged;
+            GameEvents.worldReady -= OnWorldReady;
+            if (subscribedSave && Game.save != null)
+            {
+                Game.save.capturing -= Capture;
+                Game.save.restored -= Restore;
+            }
+            subscribedSave = false;
+            started = false;
+            restored = false;
+            Demolish();
+            if (instance == this) instance = null;
+        }
+
+        public void OnWorldReady()
+        {
+            SecretSpots.Gather();
+            if (IsServer)
+            {
+                states.Clear();
+                for (int i = 0; i < SecretSpots.doors.Count; i++) states.Add(0);
+            }
+            Raise();
+        }
+
+        void Demolish()
+        {
+            doors.Clear();
+            voices.Clear();
+            bulletinView = null;
+            if (root != null) Destroy(root.gameObject);
+            root = null;
+        }
+
+        void Raise()
+        {
+            Demolish();
+            SecretLibrary library = SecretLibrary.instance;
+            if (library == null) return;
+            root = new GameObject("Segredos").transform;
+            for (int i = 0; i < SecretSpots.doors.Count; i++)
+            {
+                SecretPlace place = SecretSpots.doors[i];
+                GameObject prefab = library.DoorFor(place.tone);
+                if (prefab == null) continue;
+                var door = Instantiate(prefab, place.position, Quaternion.Euler(0f, place.yaw, 0f), root).GetComponent<SecretDoor>();
+                door.Setup(i, place);
+                doors.Add(door);
+                AudioClip[] clips = Resources.LoadAll<AudioClip>("FieldAudio/" + VoiceId(place.tone));
+                voices.Add(clips.Length > 0 ? SecretRoomTone.Attach(door, clips[0], SecretRoomTone.PeakOf(VoiceId(place.tone))) : null);
+            }
+            for (int i = 0; i < SecretSpots.papers.Count; i++)
+            {
+                SecretPlace place = SecretSpots.papers[i];
+                Lay(library, place.tone, place.position, place.yaw, place.stand > 0.5f);
+            }
+            ApplyAll();
+            ShowBulletin();
+            Physics.SyncTransforms();
+            if (Game.ui == null || Game.ui.headless) return;
+            for (int i = 0; i < SecretSpots.papers.Count; i++) PaperSheet.Prepare(SecretPapers.Find(SecretSpots.papers[i].tone));
+            PaperSheet.Prepare(SecretPapers.Find(SecretPapers.bulletinId));
+        }
+
+        GameObject Lay(SecretLibrary library, string id, Vector3 position, float yaw, bool upright)
+        {
+            PaperInfo info = SecretPapers.Find(id);
+            GameObject prefab = info != null ? library.PaperFor(info.model) : null;
+            if (prefab == null)
+            {
+                Debug.LogWarning("[Segredos] Documento sem modelo: " + id);
+                return null;
+            }
+            Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
+            GameObject sheet = Instantiate(prefab, position, upright ? facing * Quaternion.Euler(-90f, 180f, 0f) : facing, root);
+            sheet.GetComponent<SecretPaper>().paperId = id;
+            return sheet;
+        }
+
+        void ApplyAll()
+        {
+            for (int i = 0; i < doors.Count; i++)
+            {
+                int index = doors[i].index;
+                bool open = index < states.Count && states[index] != 0;
+                if (open != doors[i].isOpen) doors[i].SetOpen(open, true);
+            }
+        }
+
+        public static string VoiceId(string tone) => "SecretRoom" + (Deadzone.biome == Biome.Tundra ? "Tundra" : Deadzone.biome == Biome.Desert ? "Desert" : "Island") + (tone == tones[0] ? "Blue" : tone == tones[1] ? "Yellow" : "Red");
+
+        public SecretRoomTone VoiceOf(SecretDoor door) => voices[doors.IndexOf(door)];
+
+        SecretDoor DoorAt(int index)
+        {
+            for (int i = 0; i < doors.Count; i++) if (doors[i].index == index) return doors[i];
+            return null;
+        }
+
+        void OnStateChanged(NetworkListEvent<byte> change)
+        {
+            if (change.Type != NetworkListEvent<byte>.EventType.Value)
+            {
+                if (change.Type == NetworkListEvent<byte>.EventType.Full) ApplyAll();
+                return;
+            }
+            SecretDoor door = DoorAt(change.Index);
+            if (door != null) door.SetOpen(change.Value != 0, false);
+        }
+
+        void OnBulletinChanged(Vector4 previous, Vector4 current) => ShowBulletin();
+
+        void ShowBulletin()
+        {
+            if (bulletinView != null) Destroy(bulletinView);
+            bulletinView = null;
+            Vector4 spot = bulletin.Value;
+            if (root == null || spot == Vector4.zero || SecretLibrary.instance == null) return;
+            bulletinView = Lay(SecretLibrary.instance, SecretPapers.bulletinId, spot, spot.w, false);
+        }
+
+        void Update()
+        {
+            if (!IsSpawned) return;
+            lampTimer -= Time.deltaTime;
+            if (lampTimer <= 0f)
+            {
+                lampTimer = 0.4f;
+                PlayerAgent local = Game.localPlayer;
+                Vector3 eye = local != null ? local.eyePosition : new Vector3(0f, -10000f, 0f);
+                for (int i = 0; i < doors.Count; i++) doors[i].ShowLamp(eye);
+            }
+            if (!IsServer) return;
+            tickTimer -= Time.deltaTime;
+            if (tickTimer > 0f) return;
+            tickTimer = 1f;
+            ServerTick();
+        }
+
+        void ServerTick()
+        {
+            WorldState world = Game.world;
+            if (world == null || !world.contentReady || !Game.worldReady || GroundLoot.instance == null || !GroundLoot.instance.isPopulated) return;
+            if (!started)
+            {
+                started = true;
+                if (!restored) ServerRenew();
+                return;
+            }
+            left -= 1f;
+            if (left <= 0f && IsQuiet()) ServerRenew();
+        }
+
+        bool IsQuiet()
+        {
+            for (int i = 0; i < Game.players.Count; i++)
+            {
+                PlayerAgent player = Game.players[i];
+                if (player == null) continue;
+                if (Deadzone.Contains(player.transform.position, quietReach)) return false;
+                for (int d = 0; d < doors.Count; d++) if ((player.transform.position - doors[d].transform.position).sqrMagnitude < cityQuiet * cityQuiet) return false;
+            }
+            return true;
+        }
+
+        public void ServerRenew()
+        {
+            if (!IsServer) return;
+            left = Random.Range(renewMinMinutes, renewMaxMinutes) * 60f;
+            GroundLoot loot = GroundLoot.instance;
+            for (int i = 0; i < tones.Length; i++) loot.ServerUproot(Game.items.IndexOf(CardId(tones[i])), cityQuiet);
+            for (int i = 0; i < doors.Count; i++)
+            {
+                int index = doors[i].index;
+                if (index >= states.Count || states[index] == 0 || Sheltered(doors[i])) continue;
+                states[index] = 0;
+            }
+            foreach (LootCrate crate in FindObjectsByType<LootCrate>(FindObjectsInactive.Exclude))
+            {
+                if (crate.style == CrateStyle.Sealed && crate.viewerCount == 0 && !BehindOpenDoor(crate.transform.position)) crate.ServerRefill();
+            }
+            bulletin.Value = Vector4.zero;
+            if (doors.Count == 0) return;
+            if (Random.value < zoneCardChance) PlantInZone(loot, Tone());
+            if (Random.value < cityCardChance) PlantInCity(loot, Tone());
+            if (Random.value < bulletinChance) PlantBulletin(loot);
+        }
+
+        string Tone()
+        {
+            float roll = Random.value;
+            return tones[roll < blueShare ? 0 : roll < blueShare + yellowShare ? 1 : 2];
+        }
+
+        bool Sheltered(SecretDoor door)
+        {
+            for (int i = 0; i < Game.players.Count; i++) if (Game.players[i] != null && door.IsInside(Game.players[i].transform.position)) return true;
+            return Game.save != null && Game.save.AnyoneAwayAt(door.IsInside);
+        }
+
+        bool BehindOpenDoor(Vector3 position)
+        {
+            for (int i = 0; i < doors.Count; i++) if (doors[i].index < states.Count && states[doors[i].index] != 0 && doors[i].IsInside(position)) return true;
+            return false;
+        }
+
+        public bool PlantInZone(GroundLoot loot, string tone)
+        {
+            choices.Clear();
+            for (int i = 0; i < SecretSpots.cards.Count; i++) if (SecretSpots.cards[i].tone == tone || SecretSpots.cards[i].tone == SecretSpots.anyTone) choices.Add(i);
+            if (choices.Count == 0) return false;
+            SecretPlace place = SecretSpots.cards[choices[Random.Range(0, choices.Count)]];
+            return loot.ServerPlant(place.position, place.yaw, Game.items.Create(CardId(tone)));
+        }
+
+        public bool PlantInCity(GroundLoot loot, string tone)
+        {
+            int spot = CityHouse(loot);
+            if (spot < 0) return false;
+            loot.ServerPin(spot, Game.items.Create(CardId(tone)), renewMaxMinutes * 120f);
+            return true;
+        }
+
+        public bool PlantBulletin(GroundLoot loot)
+        {
+            int spot = CityHouse(loot, true);
+            if (spot < 0) return false;
+            loot.ServerPin(spot, ItemStack.empty, renewMaxMinutes * 120f);
+            LootSpot place = loot.serverSpots[spot];
+            bulletin.Value = new Vector4(place.position.x, place.position.y + 0.005f, place.position.z, place.yaw);
+            return true;
+        }
+
+        int CityHouse(GroundLoot loot, bool roomy = false)
+        {
+            choices.Clear();
+            IReadOnlyList<PoiSite> sites = Game.pois.siteList;
+            for (int i = 0; i < loot.serverSpots.Count; i++)
+            {
+                LootSpot spot = loot.serverSpots[i];
+                if (spot.outdoor || spot.poiIndex < 0 || spot.poiIndex >= sites.Count || sites[spot.poiIndex].info.kind != PoiKind.Town) continue;
+                if (spot.tag != LootTag.Bedroom && spot.tag != LootTag.Living && spot.tag != LootTag.Kitchen) continue;
+                if (roomy && spot.raised && spot.space < 0.6f) continue;
+                if (!PlayerNear(spot.position, cityQuiet) && !IsCard(loot.entries[i].item)) choices.Add(i);
+            }
+            return choices.Count > 0 ? choices[Random.Range(0, choices.Count)] : -1;
+        }
+
+        public static bool IsCard(ushort item)
+        {
+            for (int i = 0; item != 0 && i < tones.Length; i++) if (Game.items.IndexOf(CardId(tones[i])) == item) return true;
+            return false;
+        }
+
+        static bool PlayerNear(Vector3 position, float radius)
+        {
+            for (int i = 0; i < Game.players.Count; i++) if (Game.players[i] != null && (Game.players[i].transform.position - position).sqrMagnitude < radius * radius) return true;
+            return false;
+        }
+
+        [Rpc(SendTo.Server)]
+        public void RequestOpenRpc(byte index, Vector3 eye, RpcParams rpcParams = default) => ServerOpen(index, Game.FindPlayer(rpcParams.Receive.SenderClientId), eye);
+
+        public bool ServerOpen(int index, PlayerAgent player) => player != null && ServerOpen(index, player, player.eyePosition);
+
+        bool ServerOpen(int index, PlayerAgent player, Vector3 eye)
+        {
+            SecretDoor door = DoorAt(index);
+            if (!IsServer || door == null || index >= states.Count || states[index] != 0) return false;
+            if (player == null || !player.isAlive || player.inventory == null) return false;
+            lastGap = (player.eyePosition - eye).magnitude;
+            bool near = lastGap < lagReach && door.Distance(eye) < useRange;
+            if (!near || !door.IsBehind(eye) && !player.inventory.ServerConsume(Game.items.IndexOf(CardId(door.place.tone)), 1))
+            {
+                DenyRpc((byte)index);
+                return false;
+            }
+            states[index] = 1;
+            return true;
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void DenyRpc(byte index)
+        {
+            SecretDoor door = DoorAt(index);
+            if (door != null) door.Deny();
+        }
+
+        void Capture(WorldSave save)
+        {
+            if (!started)
+            {
+                if (Game.save != null && Game.save.current != null) save.secretState = Game.save.current.secretState;
+                return;
+            }
+            var state = new State { doors = states.Count, left = left, bulletin = bulletin.Value };
+            for (int i = 0; i < states.Count; i++) if (states[i] != 0) state.open |= 1 << i;
+            save.secretState = JsonUtility.ToJson(state);
+        }
+
+        void Restore(WorldSave save)
+        {
+            if (!IsServer || string.IsNullOrEmpty(save.secretState)) return;
+            State state = JsonUtility.FromJson<State>(save.secretState);
+            if (state == null || state.doors != states.Count) return;
+            restored = true;
+            left = state.left;
+            bulletin.Value = state.bulletin;
+            for (int i = 0; i < states.Count; i++) if ((state.open & 1 << i) != 0) states[i] = 1;
+        }
+    }
+}

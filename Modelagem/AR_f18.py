@@ -22,7 +22,6 @@ def zones(tag):
 
 
 hull = Hull(rings, zones, 2, [(5, 11, 3)])
-hull.recolor(lambda n, c, m: n == upper and 4.7 < c.z < 5.8 and c.y > 1.97 and abs(c.x) < 0.26, 'ClothBlack')
 hull.inset('vidro', 0.034, 'ClothBlack', 0.004)
 canopy_at = (0, 2.32, 1.14)
 body, inside, frame, glass, screen = Part('Corpo'), Part('Interior'), Part('CanopiArco', canopy_at), Part('Vidro', canopy_at), Part('Tela')
@@ -116,8 +115,9 @@ def on_wing(outline, tone, lift):
 
 for s in (-1, 1): roundel(lambda o, c, l: on_wing(o, c, l), s * 2.55, -0.80, 0.34)
 for s in (-1, 1):
-    hull.decal(body, [(6.1, 1.80), (4.3, 1.98), (3.4, 2.02), (3.4, 1.96), (4.3, 1.90), (6.05, 1.75)], stripe, s, 0.006)
-    hull.decal(body, [(6.0, 1.735), (4.3, 1.88), (3.4, 1.94), (3.4, 1.78), (4.3, 1.74), (5.95, 1.66)], accent, s, 0.006)
+    hull.decal(body, [(6.1, 1.80), (4.3, 1.98), (3.4, 2.02), (3.4, 1.96), (4.3, 1.90), (6.05, 1.75)], stripe, s, 0.012, fine=0.1)
+    hull.decal(body, [(6.0, 1.735), (4.3, 1.88), (3.4, 1.94), (3.4, 1.78), (4.3, 1.74), (5.95, 1.66)], accent, s, 0.012, fine=0.1)
+antiglare(hull, body, 4.76, 5.74, 0.25, 0.17)
 
 def under(x, z, drop=0.0): return hull.low_y(x, z) - drop
 
@@ -137,12 +137,13 @@ loads = [(-4.58, 1.77, -1.45), (4.58, 1.77, -1.45), (-3.30, 1.53, -1.10), (3.30,
 for s in (-1, 1): pass
 parts += [empty('Carga%d' % i, at) for i, at in enumerate(loads)]
 parts += [empty('Farol', (0, 1.1, 4.1)), empty('Fumaca', (0, 2.1, -3.9))]
+shrink(parts, [(0, 0), (0.7, 0.665), (4.7, 3.73)], [(-7.7, -5.75), (0.9, 0.8), (4.8, 4.5), (7.5, 6.3)], (-0.35, 1.0, [(0, 0), (2.3, 2.3), (4.1, 3.4)]), {'TremF': 'TremF', 'TremE': 'TremE', 'TremD': 'TremD', 'Trem0': 'TremF', 'Trem1': 'TremE', 'Trem2': 'TremD'})
 report(parts)
 if 'exporta' in args: export('AR/f18', parts)
 if 'fotos' in args:
-    for i, at in enumerate(loads):
+    for i in range(len(loads)):
         load = Part('Arma%d' % i)
-        (missile if i < 4 else bomb)(load, at)
+        (missile if i < 4 else bomb)(load, U(bpy.data.objects['Carga%d' % i].location))
         load.build()
     for i in (0, 1): bpy.data.objects['Fogo%d' % i].hide_render = 'fogo' not in args
     views = {'a': ((8.0, 3.8, 11.0), (0, 1.9, 0.5), 42), 'b': ((-10.5, 2.4, 1.0), (0, 1.9, 0.4), 60), 'c': ((-7.5, 5.2, -10.5), (0, 1.8, -0.8), 42), 'd': ((0, 2.2, 14), (0, 1.9, 0), 38), 'e': ((0.01, 18, 0.6), (0, 1.0, 0.5), 44), 'f': ((3.9, 3.6, 5.2), (0, 2.1, 2.9), 50), 'g': ((0, 2.50, 3.55), (0, 2.25, 6), 88), 'h': ((-3.4, 1.0, 7.4), (0, 1.6, 2.6), 52), 'i': ((-5.5, 0.5, -5.5), (0, 1.5, -0.5), 62), 'j': ((0, 2.56, 2.19), (0, 2.3, 5), 88)}

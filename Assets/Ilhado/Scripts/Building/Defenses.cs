@@ -49,6 +49,12 @@ namespace Ilhado
 
         public static bool Prey(BossBase boss) => boss != null && boss.IsSpawned && boss.isAlive && !boss.invulnerable.Value && boss.introProgress >= 0.7f;
 
+        public static bool Prey(MoleBody drill, StructurePiece piece)
+        {
+            PlayerAgent caller = Game.FindPlayer(drill.caller);
+            return caller == null || caller.displayName != piece.ownerDisplayName && !BuildingSystem.IsAlly(piece, caller);
+        }
+
         public static bool Allows(DamageInfo info, DamageTargetKind kind, PlayerAgent victim, Component target)
         {
             DefenseDevice device = DeviceOf(info);
@@ -57,7 +63,7 @@ namespace Ilhado
             {
                 case DamageTargetKind.Player: return Hostile(device.piece, victim);
                 case DamageTargetKind.Creature: return Spares(target) == false;
-                case DamageTargetKind.Vehicle: return CarriesFoe(device.piece, target);
+                case DamageTargetKind.Vehicle: return target is MoleBody drill ? Prey(drill, device.piece) : CarriesFoe(device.piece, target);
                 default: return false;
             }
         }

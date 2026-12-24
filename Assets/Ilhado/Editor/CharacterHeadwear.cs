@@ -7,7 +7,6 @@ namespace Ilhado.EditorTools
     {
         public const int hatStyles = 5;
         public const int glassesStyles = 2;
-        public const int maskStyles = 2;
 
         static Influence Head => Influence.One(CharacterBody.head);
 
@@ -332,13 +331,8 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void BuildMask(Sculpt sculpt, int style)
+        public static void BuildMask(Sculpt sculpt)
         {
-            if (style == 1)
-            {
-                GasMask(sculpt);
-                return;
-            }
             var spec = new ShellSpec
             {
                 thetaFrom = -1.78f,
@@ -373,47 +367,6 @@ namespace Ilhado.EditorTools
                 float side = s == 0 ? -1f : 1f;
                 Shapes.Tube(sculpt, new[] { knot, knot + new Vector3(side * 0.03f, -0.05f, -0.012f), knot + new Vector3(side * 0.045f, -0.1f, -0.004f) }, new[] { 0.012f, 0.011f, 0.006f }, 6, Head, CharacterLook.mask, false, true, Vector3.forward);
             }
-        }
-
-        static void GasMask(Sculpt sculpt)
-        {
-            var spec = new ShellSpec
-            {
-                thetaFrom = -1.4f,
-                thetaTo = 1.4f,
-                columns = 30,
-                rows = 10,
-                bottom = theta => Mathf.Lerp(1.415f, 1.47f, CharacterBody.Smooth(0f, 1.4f, Mathf.Abs(theta))),
-                top = theta => Mathf.Lerp(1.66f, 1.62f, CharacterBody.Smooth(0.4f, 1.4f, Mathf.Abs(theta))),
-                thickness = (theta, v) => 0.024f + 0.012f * Mathf.Exp(-theta * theta / 0.08f) * (1f - CharacterBody.Smooth(0.2f, 0.6f, v)),
-                slot = CharacterLook.mask,
-                rimSlot = CharacterLook.maskTrim
-            };
-            HeadShell.Build(sculpt, spec);
-            for (int s = 0; s < 2; s++)
-            {
-                float side = s == 0 ? -1f : 1f;
-                CharacterFace.FacePoint(side * 0.086f, 1.592f, out Vector3 point, out Vector3 normal);
-                Quaternion rotation = Quaternion.LookRotation(normal, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
-                Shapes.Blob(sculpt, point + normal * 0.03f, new Vector3(0.037f, 0.008f, 0.037f), rotation, 2f, 2f, 5, 14, Head, CharacterLook.glass);
-                Shapes.Band(sculpt, new RingSpec(point + normal * 0.031f, normal, 0.039f, 0.039f), Vector3.up, 0.004f, 0.007f, 0.006f, 14, Head, CharacterLook.metalDark);
-            }
-            CharacterFace.FacePoint(0f, 1.478f, out Vector3 mouth, out Vector3 mouthNormal);
-            Vector3 direction = (mouthNormal + Vector3.down * 0.35f).normalized;
-            Shapes.Tube(sculpt, new[] { mouth + direction * 0.02f, mouth + direction * 0.06f, mouth + direction * 0.1f }, new[] { 0.034f, 0.038f, 0.038f }, 14, Head, CharacterLook.maskTrim, false, true, Vector3.up);
-            Shapes.Band(sculpt, new RingSpec(mouth + direction * 0.095f, direction, 0.038f, 0.038f), Vector3.up, 0.002f, 0.006f, 0.01f, 14, Head, CharacterLook.metalDark);
-            var strap = new ShellSpec
-            {
-                thetaFrom = 1.38f,
-                thetaTo = Mathf.PI * 2f - 1.38f,
-                columns = 26,
-                rows = 2,
-                bottom = theta => 1.6f,
-                top = theta => 1.634f,
-                thickness = (theta, v) => 0.008f,
-                slot = CharacterLook.strap
-            };
-            HeadShell.Build(sculpt, strap);
         }
     }
 }

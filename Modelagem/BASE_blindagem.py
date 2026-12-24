@@ -32,6 +32,10 @@ def slab(k, u0, u1, v0, v1, depth, color):
     k.box(((a + b) / 2, (v0 + v1) / 2, 0), (b - a, v1 - v0 - 0.039, depth * 2), color)
 
 
+def seams(k, u, v0, v1):
+    for s in (-1, 1): k.box((s * u, (v0 + v1) / 2, 0), (0.1, v1 - v0, 0.17), iron)
+
+
 def girder(k, u0, u1, v0, v1, depth, color, bevel=0.022):
     k.box(((u0 + u1) / 2, (v0 + v1) / 2, 0), (u1 - u0, v1 - v0, depth * 2), color, bevel)
 
@@ -98,6 +102,7 @@ def wall_two(kind):
                     for u in (a + 0.08, b - 0.08): side.bolt(u, v, 0.18, steel, 0.03, 0.016)
     if kind == 'doorway':
         slab(k, -door_half, door_half, door_top, high, 0.12, iron)
+        seams(k, door_half, door_top + 0.03, high - 0.05)
         for side in faces(k): braced(side, -door_half, door_half, door_top + 0.12, top, True, 1, 1, 0.55)
         frame_opening(k, door_half, low + 0.004, door_top, 0.186, 0.1, steel_dark, False)
         for side in faces(k):
@@ -105,6 +110,8 @@ def wall_two(kind):
     if kind == 'window':
         slab(k, -window_half, window_half, low, window_low, 0.12, iron)
         slab(k, -window_half, window_half, window_high, high, 0.12, iron)
+        seams(k, window_half, low + 0.05, window_low - 0.05)
+        seams(k, window_half, window_high + 0.05, high - 0.05)
         for side in faces(k):
             braced(side, -window_half, window_half, bottom, window_low - 0.1, True, 1, 1, 0.5)
             braced(side, -window_half, window_half, window_high + 0.1, top, True, 1, 1, 0.5)
@@ -153,6 +160,7 @@ def wall_three(kind):
             else: rib(side, u0 + 0.17 if u0 < 0 else u1 - 0.17, bottom, top, 0.18, 4)
     if kind == 'doorway':
         slab(k, -door_half, door_half, door_top, high, 0.112, iron)
+        seams(k, door_half, door_top + 0.03, high - 0.05)
         for side in faces(k): lames(side, -door_half, door_half, door_top + 0.16, top, 1)
         frame_opening(k, door_half, low + 0.004, door_top, 0.192, 0.15, armor_dark, False, 0.03)
         for side in faces(k):
@@ -162,6 +170,8 @@ def wall_three(kind):
     if kind == 'window':
         slab(k, -window_half, window_half, low, window_low, 0.112, iron)
         slab(k, -window_half, window_half, window_high, high, 0.112, iron)
+        seams(k, window_half, low + 0.05, window_low - 0.05)
+        seams(k, window_half, window_high + 0.05, high - 0.05)
         for side in faces(k):
             lames(side, -window_half, window_half, bottom, window_low - 0.13, 1)
             lames(side, -window_half, window_half, window_high + 0.13, top, 1)

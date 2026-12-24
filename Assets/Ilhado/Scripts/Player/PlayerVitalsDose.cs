@@ -21,8 +21,9 @@ namespace Ilhado
         void TickDose(float dt)
         {
             bool inside = Deadzone.Irradiates(transform.position);
-            bool masked = inside && Deadzone.Wearing(agent);
             float exposure = inside ? Deadzone.Exposure01(transform.position) : 0f;
+            bool masked = inside && Deadzone.Wearing(agent);
+            if (masked) agent.inventory.ServerWearMask(dt);
             if (inside && !masked) doseLevel += dt * Mathf.Lerp(0.55f, 1.25f, exposure) / doseSeconds;
             else doseLevel -= dt / (inside ? 8f : 14f);
             doseLevel = Mathf.Clamp01(doseLevel);

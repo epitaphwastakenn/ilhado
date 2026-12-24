@@ -243,10 +243,12 @@ def sound(*names):
 if __name__ == '__main__':
     sys.modules['AUDIO_sons'] = sys.modules['__main__']
     sys.path.insert(0, here)
-    for module in ('AUDIO_sons_armas', 'AUDIO_sons_mundo', 'AUDIO_sons_vozes', 'AUDIO_sons_gravados', 'AUDIO_sons_antigos', 'AUDIO_sons_extras', 'AUDIO_sons_acessorios', 'AUDIO_sons_blindados'):
+    webs = tuple(sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(here, 'AUDIO_sons_web_*.py'))))
+    for module in ('AUDIO_sons_armas', 'AUDIO_sons_mundo', 'AUDIO_sons_vozes', 'AUDIO_sons_gravados', 'AUDIO_sons_antigos', 'AUDIO_sons_extras', 'AUDIO_sons_acessorios', 'AUDIO_sons_blindados', 'AUDIO_sons_mascara', 'AUDIO_sons_fundo', 'AUDIO_sons_instituto', 'AUDIO_sons_tundra', 'AUDIO_sons_meridiano', 'AUDIO_sons_aurora') + webs:
         if os.path.exists(os.path.join(here, module + '.py')):
             __import__(module)
-    wanted = sys.argv[1:] or list(recipes)
+    if not sys.argv[1:]: sys.exit('diga os ids, ou tudo')
+    wanted = list(recipes) if sys.argv[1:] == ['tudo'] else sys.argv[1:]
     done = set()
     for name in wanted:
         if recipes[name] in done:

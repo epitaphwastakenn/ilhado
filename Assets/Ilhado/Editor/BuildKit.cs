@@ -68,12 +68,24 @@ namespace Ilhado.EditorTools
             existing.SetVertices(mesh.vertices);
             existing.SetNormals(mesh.normals);
             existing.SetUVs(0, mesh.uv);
+            if (mesh.GetVertexAttributeDimension(UnityEngine.Rendering.VertexAttribute.TexCoord0) > 2) CopyExtra(mesh, existing, 0);
+            if (mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color)) existing.SetColors(mesh.colors);
+            CopyExtra(mesh, existing, 1);
+            CopyExtra(mesh, existing, 2);
             existing.subMeshCount = mesh.subMeshCount;
             for (int i = 0; i < mesh.subMeshCount; i++) existing.SetTriangles(mesh.GetTriangles(i), i);
             existing.RecalculateBounds();
             EditorUtility.SetDirty(existing);
             Object.DestroyImmediate(mesh);
             return existing;
+        }
+
+        static void CopyExtra(Mesh from, Mesh to, int channel)
+        {
+            if (!from.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0 + channel)) return;
+            var values = new System.Collections.Generic.List<Vector4>();
+            from.GetUVs(channel, values);
+            to.SetUVs(channel, values);
         }
 
         public static Mesh SaveMesh(MeshKit kit, string path)

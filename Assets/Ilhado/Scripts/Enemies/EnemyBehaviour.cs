@@ -25,6 +25,10 @@ namespace Ilhado
 
         public virtual bool isBusy => phase.Value != 0;
 
+        public virtual bool passesPlayers => false;
+
+        public virtual bool holdsCourse => false;
+
         public virtual void ServerBegin() { }
 
         public virtual void Enlarge(float scale) { }
@@ -94,6 +98,32 @@ namespace Ilhado
             return best;
         }
 
+        protected PlayerAgent NearestSeen(Vector3 position, float range, float rise)
+        {
+            PlayerAgent best = null;
+            float limit = range * range;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player == null || !player.IsSpawned || !player.isAlive) continue;
+                Vector3 offset = player.transform.position - position;
+                float distance = offset.sqrMagnitude;
+                if (distance >= limit || Mathf.Abs(offset.y) > rise || IsSheltered(player) || !enemy.Reaches(player)) continue;
+                limit = distance;
+                best = player;
+            }
+            return best;
+        }
+
+        protected void Slim(float width, float tall)
+        {
+            CharacterController frame = GetComponent<CharacterController>();
+            frame.radius = Mathf.Min(frame.radius, width);
+            frame.height = Mathf.Max(frame.radius * 2f + 0.02f, Mathf.Min(frame.height, tall));
+            frame.center = Vector3.up * (frame.height * 0.5f);
+        }
+
         protected static bool InSafeZone(Vector3 position) => Game.pois != null && Game.pois.IsSafeZone(position);
 
         protected static bool IsSheltered(PlayerAgent player) => player == null || InSafeZone(player.transform.position);
@@ -108,7 +138,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return position.y;
-            return Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.seaLevel);
+            return Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.WaterLevelAt(position.x, position.z));
         }
 
         protected static Vector3 GroundBelow(Vector3 position)

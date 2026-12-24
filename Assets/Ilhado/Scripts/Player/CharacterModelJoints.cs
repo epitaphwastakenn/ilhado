@@ -231,7 +231,7 @@ namespace Ilhado
             float second = half.x + half.y + half.z - longest - shortest;
             var seat = new ItemSeat { rotation = rotation, scale = item.gripSize > 0f ? Mathf.Clamp(item.gripSize * 0.62f / Mathf.Max(longest, 0.01f), 0.3f, 1f) : 1f };
             itemSeats[item] = seat;
-            if (AirstrikeRadio.HoldsOrbital(item))
+            if (AirstrikeRadio.HoldsUplink(item))
             {
                 seat.scale = 1f;
                 seat.grip = rotation * AirstrikeRadio.grip;

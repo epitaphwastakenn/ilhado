@@ -77,6 +77,7 @@ namespace Ilhado
         public float voiceInterval = 9f;
         public bool idleVoice = true;
         public bool windupGrowl;
+        public SfxId stepSound = SfxId.StepHeavy;
         public SfxId attackSound = SfxId.EnemyAttack;
         public SfxId voiceSound = SfxId.EnemyGrowl;
         public SfxId aggroSound = SfxId.EnemyGrowl;
@@ -101,6 +102,7 @@ namespace Ilhado
         public bool isDead => dead;
         public float deathSeconds => deathAge;
         public Vector3 deathDirection { get; private set; }
+        public Vector3 hitDirection { get; private set; }
 
         Enemy enemy;
         EnemyBehaviour behaviour;
@@ -560,7 +562,7 @@ namespace Ilhado
             landPulse = 1f;
             float reach = 8f + enemy.radius * 4f;
             if (stepShake > 0f) ShakeNear(stepShake, reach);
-            Sfx.PlayAt(SfxId.StepHeavy, transform.position, Mathf.Clamp01(0.45f + stepShake * 2f), Mathf.Clamp(0.75f + voicePitch * 0.25f, 0.8f, 1.15f), Mathf.Clamp(18f + enemy.radius * 8f, 22f, 40f));
+            Sfx.PlayAt(stepSound, transform.position, Mathf.Clamp01(0.45f + stepShake * 2f), Mathf.Clamp(0.75f + voicePitch * 0.25f, 0.8f, 1.15f), Mathf.Clamp(18f + enemy.radius * 8f, 22f, 40f));
             if (!LocalWithin(reach * 1.8f)) return;
             if (stepVfxPrefab != null) Vfx.Spawn(stepVfxPrefab, transform.position, Quaternion.identity, vfxScale);
         }
@@ -585,7 +587,7 @@ namespace Ilhado
             {
                 visual.localPosition = basePosition + poseOffset + Vector3.down * drop;
                 visual.localRotation = baseRotation * poseTilt;
-                visual.localScale = baseScale;
+                visual.localScale = Vector3.Scale(baseScale, poseScale);
                 return;
             }
             Vector3 restScale = rig != null ? baseScale * rig.size : baseScale;
@@ -631,6 +633,7 @@ namespace Ilhado
             if (dead || enemy == null) return;
             Flash();
             hitPunch = Mathf.Clamp01(0.9f / Mathf.Max(0.1f, enemy.radius));
+            hitDirection = direction;
             if (rig != null) rig.Kick(direction, 5f);
             if (!melee)
             {
@@ -799,9 +802,20 @@ namespace Ilhado
             farTimer -= dt;
             if (farTimer > 0f) return far;
             farTimer = 0.5f;
-            PlayerAgent local = Game.localPlayer;
-            far = local == null || (local.transform.position - transform.position).sqrMagnitude > farDistance * farDistance;
+            far = !Watched(farDistance, false);
             return far;
+        }
+
+        public bool Watched(float range, bool guestsOnly)
+        {
+            if (enemy == null || !enemy.IsServer) return !guestsOnly && LocalWithin(range);
+            for (int i = 0; i < Game.players.Count; i++)
+            {
+                PlayerAgent player = Game.players[i];
+                if (player == null || guestsOnly && player.isLocal) continue;
+                if ((player.transform.position - transform.position).sqrMagnitude <= range * range) return true;
+            }
+            return false;
         }
 
         bool LocalWithin(float range)

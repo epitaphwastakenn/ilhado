@@ -9,15 +9,16 @@ namespace Ilhado
     {
         public float width = 340f;
         public float height = 122f;
-        public float hintSeconds = 9f;
-        const float hintHeight = 42f;
-        const float sideRoom = 404f;
+        const float hintRow = 29f;
+        const float hintPad = 11f;
+        const float hintRefresh = 0.3f;
 
         Hud hud;
         RectTransform panel;
         UiCoreTween tween;
         TextMeshProUGUI nameLabel;
-        float hintRoom;
+        float hintHeight;
+        float nextHint;
         float extraRoom;
         TextMeshProUGUI speedLabel;
         TextMeshProUGUI unitLabel;
@@ -35,7 +36,6 @@ namespace Ilhado
         int shownSeat = -1;
         string shownExtra;
         string shownHint;
-        float hintUntil;
         bool visible;
         bool hinted;
 
@@ -75,13 +75,13 @@ namespace Ilhado
             slot = hud.stack.Add(HudZone.Weapon, panel, 0, UiTheme.gapSmall, tween);
             Image strip = UiKit.Panel(transform, "Hints", UiTheme.panel, false);
             hintPanel = strip.rectTransform;
-            UiKit.Place(hintPanel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 112f), new Vector2(760f, hintHeight));
+            UiKit.Place(hintPanel, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-HudStack.edge, HudStack.edge), new Vector2(width, 40f));
             UiKit.Outline(hintPanel, UiTheme.border, 1f);
-            hintKeys = UiHints.Create(hintPanel);
-            hintKeys.rectTransform.anchoredPosition = new Vector2(0f, 8f);
+            hintKeys = UiHints.Create(hintPanel, 0f, UiTheme.textSoft);
+            UiKit.Stretch(hintKeys.rectTransform, 13f, 13f, hintPad, hintPad);
             hintTween = UiCoreTween.Attach(hintPanel, 0.18f);
             hintTween.Hide();
-            hintSlot = hud.stack.Add(HudZone.Hotbar, hintPanel, 5, UiTheme.gapSmall, hintTween);
+            hintSlot = hud.stack.Add(HudZone.Weapon, hintPanel, 2, UiTheme.gapSmall, hintTween);
         }
 
         Gauge AddGauge(string name, string title, Color color, float bottom)
@@ -103,7 +103,6 @@ namespace Ilhado
             slot.Show(vehicle != null, height);
             hintSlot.Show(hinted, hintHeight);
             if (vehicle == null) return;
-            FitHints();
             int speed = Mathf.RoundToInt(vehicle.displaySpeed);
             if (speed != shownSpeed)
             {
@@ -124,21 +123,24 @@ namespace Ilhado
             }
             Fill(fuel, vehicle.fuel01, 0.15f);
             Fill(body, vehicle.health01, Vehicle.smokeBelow);
-            bool hint = Time.unscaledTime < hintUntil && hud.showGameplay;
+            bool hint = GameSettings.vehicleKeys && hintPairs.Count > 0;
             if (hint == hinted) return;
             hinted = hint;
-            if (hint) hintTween.In(new Vector2(0f, -8f));
-            else hintTween.Out(new Vector2(0f, -8f), true);
+            if (hint) hintTween.In(new Vector2(30f, 0f));
+            else hintTween.Out(new Vector2(30f, 0f), true);
         }
 
-        void FitHints()
+        void ReadHints(Vehicle vehicle, int seat)
         {
-            float room = ((RectTransform)hud.transform).rect.width - sideRoom * 2f - 32f;
-            if (Mathf.Abs(room - hintRoom) < 1f) return;
-            hintRoom = room;
-            float fit = room > 100f ? Mathf.Clamp(room / Mathf.Max(1f, hintKeys.width), 0.7f, 1f) : 1f;
-            hintKeys.rectTransform.localScale = new Vector3(fit, fit, 1f);
-            hintPanel.sizeDelta = new Vector2(hintKeys.width * fit + 32f, hintHeight);
+            if (Time.unscaledTime < nextHint || !GameSettings.vehicleKeys) return;
+            nextHint = Time.unscaledTime + hintRefresh;
+            string text = vehicle.SeatHints(seat);
+            if (text == shownHint) return;
+            shownHint = text;
+            UiHints.Read(text, hintPairs);
+            hintKeys.Set(hintPairs);
+            hintHeight = hintKeys.Fold(width - 26f, hintRow, 10f) - (hintRow - 26f) + hintPad * 2f;
+            hintPanel.sizeDelta = new Vector2(width, hintHeight);
         }
 
         void Show(Vehicle vehicle, PlayerAgent player)
@@ -153,16 +155,9 @@ namespace Ilhado
                 extraLabel.text = string.Empty;
                 fuel.value = vehicle.fuel01;
                 body.value = vehicle.health01;
-                string text = vehicle.SeatHints(player.seat.index);
-                if (text != shownHint)
-                {
-                    shownHint = text;
-                    UiHints.Read(text, hintPairs);
-                    hintKeys.Set(hintPairs);
-                    hintRoom = 0f;
-                }
-                hintUntil = Time.unscaledTime + hintSeconds;
+                nextHint = 0f;
             }
+            if (vehicle != null) ReadHints(vehicle, player.seat.index);
             bool show = vehicle != null;
             if (show == visible) return;
             visible = show;
@@ -175,7 +170,7 @@ namespace Ilhado
             tween.Out(new Vector2(30f, 0f), true);
             if (!hinted) return;
             hinted = false;
-            hintTween.Out(new Vector2(0f, -8f), true);
+            hintTween.Out(new Vector2(30f, 0f), true);
         }
 
         void Fill(Gauge gauge, float value, float low)

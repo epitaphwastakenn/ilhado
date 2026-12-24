@@ -28,7 +28,7 @@ namespace Ilhado
                     if (info.kind == PoiKind.FishingCamp) harbours.Add(info.position);
                 }
             }
-            WaterMap map = WaterMap.Build(heights, verts, step, origin, seaLevel, terrainShape, harbours);
+            WaterMap map = WaterMap.Build(LandHeights(), verts, step, origin, seaLevel, terrainShape, harbours);
             if (waterSystem != null)
             {
                 waterSystem.Rebuild(map, seaLevel, biome);
@@ -75,7 +75,7 @@ namespace Ilhado
             Vector3 d = Vertex(i, j + 1);
             float low = Mathf.Min(Mathf.Min(a.y, b.y), Mathf.Min(c.y, d.y)) - seaLevel;
             float high = Mathf.Max(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y)) - seaLevel;
-            if (low > wetTop || high < wetBottom || IsCaveCell(i, j)) return;
+            if (low > wetTop || high < wetBottom || IsCaveCell(i, j) || DryAt(a.x, a.z)) return;
             if (Mathf.Abs(map.Sample(a.x + step * 0.5f, a.z + step * 0.5f).shore) > wetReach) return;
             int first = points.Count;
             points.Add(a);

@@ -25,6 +25,7 @@ namespace Ilhado
         MaterialPropertyBlock block;
         Mesh mesh;
         Vector4 circle;
+        bool sunken;
 
         public void OnSpawned()
         {
@@ -41,20 +42,22 @@ namespace Ilhado
             if (mesh != null) Destroy(mesh);
         }
 
-        public void Place(Vector3 center, float radius)
+        public void Place(Vector3 center, float radius, bool underground = false)
         {
             transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
             var next = new Vector4(center.x, center.y, center.z, radius);
-            if ((next - circle).sqrMagnitude < 0.0004f || Game.terrain == null) return;
+            if ((next - circle).sqrMagnitude < 0.0004f && sunken == underground || Game.terrain == null) return;
             circle = next;
+            sunken = underground;
             if (mesh == null)
             {
                 mesh = new Mesh { name = "CirculoNoChao" };
                 mesh.MarkDynamic();
                 filter.sharedMesh = mesh;
             }
-            Game.terrain.FillCircle(center, radius, curtain, points, coordinates, indices);
+            if (underground) Game.terrain.FillCaveCircle(center, radius, curtain * 0.3f, points, coordinates, indices);
+            else Game.terrain.FillCircle(center, radius, curtain, points, coordinates, indices);
             mesh.Clear();
             mesh.SetVertices(points);
             mesh.SetUVs(0, coordinates);

@@ -36,6 +36,7 @@ namespace Ilhado
         public HudWeather weather { get; private set; }
         public HudStack stack { get; private set; }
         public HudHazard hazard { get; private set; }
+        public HudBurn burn { get; private set; }
         public HudGains gains { get; private set; }
 
         readonly List<Canvas> statusCanvases = new List<Canvas>();
@@ -55,6 +56,7 @@ namespace Ilhado
             rect = (RectTransform)transform;
             stack = gameObject.AddComponent<HudStack>();
             stack.Build(this);
+            Add<HudGlare>("Glare", rect);
             vignette = Add<HudVignette>("Vignette", rect);
             xray = Add<HudXRay>("XRay", rect);
             nameplates = Add<Nameplates>("Nameplates", rect);
@@ -76,6 +78,7 @@ namespace Ilhado
             vehicle = Add<HudVehicle>("Vehicle", rect);
             weather = Add<HudWeather>("Weather", rect);
             hazard = Add<HudHazard>("Hazard", rect);
+            burn = Add<HudBurn>("Burn", rect);
             gains = Add<HudGains>("Gains", rect);
             groupHints = Add<HudGroup>("GroupHints", owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect);
             Transform noticeLayer = owner.noticesCanvas != null ? owner.noticesCanvas.transform : rect;

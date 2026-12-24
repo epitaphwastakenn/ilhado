@@ -66,6 +66,7 @@ namespace Ilhado
         public static float thick;
         public static float flash;
         public static float rainbow;
+        public static bool dusting;
         public static Vector3 flashPoint;
         public static Vector3 eye;
 
@@ -83,6 +84,7 @@ namespace Ilhado
             thick = 0f;
             flash = 0f;
             rainbow = 0f;
+            dusting = false;
             density = 0f;
             night = 0f;
             daylight = 1f;

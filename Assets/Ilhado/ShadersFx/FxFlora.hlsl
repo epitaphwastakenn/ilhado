@@ -29,6 +29,8 @@ struct FloraInput
     float3 normalOS : NORMAL;
     float2 uv : TEXCOORD0;
     half4 color : COLOR;
+    float4 coat : TEXCOORD1;
+    float4 grain : TEXCOORD2;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -39,7 +41,38 @@ struct FloraVaryings
     float3 positionWS : TEXCOORD1;
     half3 normalWS : TEXCOORD2;
     half4 burn : TEXCOORD3;
+    float4 coat : TEXCOORD4;
+    float4 grain : TEXCOORD5;
+    float3 spot : TEXCOORD6;
 };
+
+half3 FloraBark(half3 albedo, float4 grain)
+{
+    float power = grain.w;
+    float3 step3 = fwidth(grain.xyz);
+    float close = saturate(1.35 - max(step3.x, max(step3.y, step3.z)) * 1.1);
+    float fibre = FxNoise3(grain.xyz) * 0.6 + FxNoise3(grain.xyz * float3(2.3, 2.9, 2.3) + 7.0) * 0.4;
+    if (power < 0.0) return albedo * half(1.0 + power * smoothstep(0.6, 0.67, fibre) * close);
+    float streak = smoothstep(0.3, 0.7, fibre) * 2.0 - 1.0;
+    half3 tone = albedo * half(1.0 + power * streak * close);
+    return tone * lerp(half3(0.97, 0.99, 1.03), half3(1.05, 1.0, 0.94), half(saturate(streak * 0.5 + 0.5)) * half(close));
+}
+
+half FloraCoat(inout half3 albedo, float4 coat, float3 spot)
+{
+    float broad = FxNoise3(spot * 3.1 + 11.0);
+    float middle = FxNoise3(spot * 8.3 + 3.0);
+    float fine = FxNoise3(spot * 23.0 + 17.0);
+    float noise = saturate((broad * 0.64 + middle * 0.28 + fine * 0.08 - 0.5) * 1.9 + 0.5);
+    float level = coat.z * 1.2 - 0.1 - noise;
+    float soft = max(coat.w, fwidth(level));
+    half cover = half(smoothstep(-soft, soft, level));
+    half3 tone = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, coat.xy, 0).rgb * _BaseColor.rgb;
+    half depth = half(saturate(level * 1.6));
+    tone *= half(0.8 + 0.12 * middle + 0.1 * fine) + 0.14 * depth;
+    albedo = lerp(albedo * lerp(1.0, 0.86, cover), tone, cover);
+    return cover;
+}
 
 float3 FloraSway(float3 positionWS, float3 positionOS, half bound)
 {
@@ -109,6 +142,9 @@ FloraVaryings FloraVert(FloraInput v)
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     o.positionCS = TransformWorldToHClip(o.positionWS);
     o.uv = v.uv;
+    o.coat = v.coat;
+    o.grain = v.grain;
+    o.spot = v.positionOS.xyz;
     return o;
 }
 
@@ -117,6 +153,11 @@ half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
     half blaze;
     half burnt = FloraBurnt(i.positionWS, i.burn, blaze);
     half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+    half bare = 1.0;
+    UNITY_BRANCH
+    if (i.grain.w > 2.0) albedo = FloraBark(albedo, float4(i.grain.xyz, i.grain.w - 4.0));
+    UNITY_BRANCH
+    if (i.coat.z > 1.5) bare = 1.0 - FloraCoat(albedo, float4(i.coat.xy, i.coat.z - 2.0, i.coat.w), i.spot);
     half dry = saturate(burnt * 2.2);
     half3 toasted = dot(albedo, half3(0.35, 0.5, 0.15)) * half3(1.25, 0.72, 0.28);
     albedo = lerp(albedo, toasted, dry * 0.85);
@@ -124,7 +165,7 @@ half4 FloraFrag(FloraVaryings i, bool outside : SV_IsFrontFace) : SV_Target
     #if defined(FLORA_TREE)
     if (!outside) albedo = lerp(albedo * 0.4, _Char.rgb, saturate(burnt * 2.0));
     #endif
-    half leaf = saturate((albedo.g - max(albedo.r, albedo.b)) * 9.0) * (1.0 - dry);
+    half leaf = saturate((albedo.g - max(albedo.r, albedo.b)) * 9.0) * (1.0 - dry) * bare;
     half3 color = FxLitLeaf(i.positionWS, normalize(outside ? i.normalWS : -i.normalWS), albedo, i.positionCS, leaf);
     if (blaze > 0.01)
     {
@@ -147,6 +188,9 @@ FloraVaryings FloraShadowVert(FloraInput v)
     #endif
     o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.positionWS, o.normalWS, direction)));
     o.uv = v.uv;
+    o.coat = 0.0;
+    o.grain = 0.0;
+    o.spot = 0.0;
     return o;
 }
 

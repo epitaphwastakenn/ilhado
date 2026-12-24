@@ -11,6 +11,11 @@ namespace Ilhado
         const float touchGap = 0.09f;
         const float waterHover = 1.3f;
         const float tiltShare = 0.45f;
+        const float hurriedSpool = 0.45f;
+        const float hubRoom = 0.3f;
+        const float pilotSpin = 7f;
+        const float looseSpin = 2.4f;
+        const float looseInertia = 6f;
 
         public float cruiseSpeed = 23f;
         public float boostSpeed = 32f;
@@ -40,7 +45,7 @@ namespace Ilhado
         public float rotor { get; private set; }
         public float altitude { get; private set; }
         public bool isLanded { get; private set; } = true;
-        public bool isGliding => IsSpawned && !isLandedShown && !engineOn && rotor > 0.05f;
+        public bool isGliding => IsSpawned && isDriven && !isTowed && !isLandedShown && !engineOn && rotor > 0.05f;
         public bool isLandedShown => IsSpawned && !motion.Value.Has(VehicleMotion.flagAir);
         public Vector3 groundPoint { get; private set; }
         public Vector3 groundNormal { get; private set; } = Vector3.up;
@@ -63,8 +68,11 @@ namespace Ilhado
         bool anchored;
         Vector3 anchor;
         Vector3 pushShown;
+        float rotorTop;
+        bool loose;
 
-        public override float spoolSeconds => spoolTime;
+        public override float spoolSeconds => wasJustDropped ? spoolTime * hurriedSpool : spoolTime;
+        public override float roofHeight => rotorTop;
         public override bool canRun => isRunnable && fuel.Value > 0f && !drowned && !isRotorGone;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && altitude < 2.5f;
         protected override bool canRest => isLanded || isTipped;
@@ -78,7 +86,7 @@ namespace Ilhado
         {
             VehicleMotion next = base.BuildMotion();
             next.flags &= unchecked((byte)~(VehicleMotion.flagEngine | VehicleMotion.flagBrake));
-            if (canRun && (isDriven || !isLanded)) next.flags |= VehicleMotion.flagEngine;
+            if (canRun && isDriven && !isTowed) next.flags |= VehicleMotion.flagEngine;
             if (!isLanded) next.flags |= VehicleMotion.flagAir;
             return next;
         }
@@ -90,6 +98,8 @@ namespace Ilhado
             body.automaticInertiaTensor = false;
             body.inertiaTensor = inertia;
             body.inertiaTensorRotation = Quaternion.identity;
+            body.maxDepenetrationVelocity = 3f;
+            rotorTop = Mathf.Max(shape.max.y, mast != null ? transform.InverseTransformPoint(mast.position).y + hubRoom : 0f);
         }
 
         void Resync()
@@ -104,14 +114,14 @@ namespace Ilhado
             assist = 0f;
             pushShown = Vector3.zero;
             steerFree = false;
-            pad = Vector3.zero;
-            padKnown = false;
-            padTimer = 0f;
-            padScare = false;
-            padMisses = 0;
-            padGivenUp = 0;
-            padStall = 0f;
-            padShift = Vector3.zero;
+        }
+
+        void Settle(bool wanted)
+        {
+            if (loose == wanted) return;
+            loose = wanted;
+            body.maxAngularVelocity = wanted ? looseSpin : pilotSpin;
+            body.inertiaTensor = wanted ? inertia * looseInertia : inertia;
         }
 
         protected override void Simulate()
@@ -123,6 +133,7 @@ namespace Ilhado
             bool fresh = Time.fixedTime - lastSimulated > 0.2f;
             lastSimulated = Time.fixedTime;
             if (fresh) Resync();
+            Settle(!isDriven);
             Probe(position, turn, linear);
             if (fresh) isLanded = touching >= 2 || altitude < 0.15f;
             if (touching == 0) lastFall = linear.y;
@@ -138,15 +149,21 @@ namespace Ilhado
                 else Drop(linear, top);
                 return;
             }
+            if (!isDriven)
+            {
+                if (isLanded) Rest(turn, linear, top);
+                else Fall(turn, linear, top);
+                return;
+            }
             bool powered = canRun && spool > 0.9f;
             bool glide = !isLanded && !canRun;
-            Vector2 move = isDriven ? input.move : Vector2.zero;
-            float lift = isDriven ? Mathf.Clamp(input.lift, -1f, 1f) : 0f;
-            bool boost = isDriven && input.boost;
-            if (isDriven && !steerFree) goalHeading = input.yaw;
+            Vector2 move = input.move;
+            float lift = Mathf.Clamp(input.lift, -1f, 1f);
+            bool boost = input.boost;
+            if (!steerFree) goalHeading = input.yaw;
             if (isLanded)
             {
-                if (!isDriven || !powered || lift < 0.05f)
+                if (!powered || lift < 0.05f)
                 {
                     Rest(turn, linear, top);
                     return;
@@ -159,9 +176,7 @@ namespace Ilhado
                 anchored = false;
             }
             Vector3 flat = new Vector3(linear.x, 0f, linear.z);
-            Vector3 desired;
-            if (isDriven) desired = Wanted(move, lift < -0.05f || glide, boost, glide);
-            else desired = AutoPilotWish(position, flat, ref lift);
+            Vector3 desired = Wanted(move, lift < -0.05f || glide, boost, glide);
             float upward = Vertical(position, linear, flat, lift, boost, glide);
             desired = Restrain(position, flat, desired, glide, ref upward);
             Fly(position, linear, flat, turn, top, desired, upward, glide, dt);
@@ -241,10 +256,6 @@ namespace Ilhado
                 Vector3 origin = position + Vector3.up * 1.9f;
                 if (Physics.SphereCast(origin, 1.25f, way, out RaycastHit hit, reach, groundLayers, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.7f)
                 {
-                    float room = Mathf.Max(0f, hit.distance - rotorRadius + 0.7f);
-                    float allowed = Mathf.Sqrt(2f * 5f * room);
-                    float along = Vector3.Dot(desired, way);
-                    if (!isDriven && along > allowed) desired -= way * (along - allowed);
                     if (!glide && pace > 5f && Vector3.Dot(desired, way) > 0f && !Physics.SphereCast(origin + Vector3.up * 9f, 1.25f, way, out _, reach, groundLayers, QueryTriggerInteraction.Ignore)) blocked = 1f;
                 }
             }

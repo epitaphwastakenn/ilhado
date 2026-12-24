@@ -177,7 +177,7 @@ namespace Ilhado.EditorTools
             return material;
         }
 
-        static void SetTransparent(Material material, Color color)
+        public static void SetTransparent(Material material, Color color)
         {
             SetBaseColor(material, color);
             material.SetFloat("_Surface", 1f);

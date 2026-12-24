@@ -55,6 +55,7 @@ namespace Ilhado
             prompt = "[E] Pegar " + label;
             if (shown.amount > 1) prompt += " x" + shown.amount;
             if (item != null && item.weapon != null && item.weapon.usesAmmo) prompt += " (" + shown.data + "/" + item.weapon.magazineSize + ")";
+            prompt += GasMask.Tag(item, shown);
             return prompt;
         }
 

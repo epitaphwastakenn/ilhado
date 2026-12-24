@@ -32,6 +32,7 @@ def comeca(nome):
     base.reliefs[nome] = cima
     Kit.solids.clear()
     Kit.count = 0
+    getattr(Kit, 'pecas', []).clear()
     covas.clear()
     capas.clear()
     return tema[nome]

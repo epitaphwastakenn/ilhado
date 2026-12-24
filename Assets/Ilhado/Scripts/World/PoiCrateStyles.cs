@@ -21,7 +21,8 @@ namespace Ilhado
         Office,
         Cooler,
         Hazmat,
-        Containment
+        Containment,
+        Sealed
     }
 
     public static class PoiCrateStyles
@@ -35,6 +36,7 @@ namespace Ilhado
             PoiKind kind = sites[spot.poiIndex].info.kind;
             if (spot.military || kind == PoiKind.Military || kind == PoiKind.Airfield) return CrateStyle.Military;
             if (spot.table == PoiDeadZone.coreTable) return CrateStyle.Containment;
+            if (spot.table != null && spot.table.StartsWith(PoiDeadZone.secretTable)) return CrateStyle.Sealed;
             if (spot.table == PoiDeadZone.caseTable || spot.table == PoiDeadZone.districtTable) return CrateStyle.Hazmat;
             if (spot.table == "church") return CrateStyle.Altar;
             if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;

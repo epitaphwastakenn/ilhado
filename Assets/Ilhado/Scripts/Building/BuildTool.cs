@@ -331,6 +331,7 @@ namespace Ilhado
                 ConsumeClick(false);
                 return;
             }
+            piece = building.Fitted(piece, position, rotation);
             bool valid = building.ValidatePlacement(piece, position, rotation, player, mode != BuildMode.Item, out string reason);
             if (valid && piece.id == Defenses.sentryId) reason = Defenses.PowerNote(position);
             hasPose = true;
@@ -473,7 +474,7 @@ namespace Ilhado
 
         void ShowGhost(BuildPiece piece, Vector3 position, Quaternion rotation, bool valid)
         {
-            BuildGhost ghost = GhostFor(piece, selectedIndexValue);
+            BuildGhost ghost = GhostFor(piece, Catalog().IndexOf(piece.id));
             if (ghost == null) return;
             bool switched = activeGhost != ghost;
             if (switched)
@@ -491,7 +492,7 @@ namespace Ilhado
             }
             else if (piece.group == BuildGroup.Defense) GroundLean.Fit(ghost.transform, piece.id);
             if (piece.kind == PieceKind.Door && Game.building != null) ghost.transform.localScale = Game.building.PlacementScale(piece, position, rotation);
-            if (ghost.lowParts.Length > 0 && Game.building != null) StructurePiece.ShowParts(ghost.lowParts, ghost.tallParts, Game.building.StandsLow(position, rotation));
+            if (ghost.lowParts.Length > 0 && Game.building != null) StructurePiece.ShowParts(ghost.lowParts, ghost.tallParts, Game.building.StandsLow(position, rotation, Game.building.TemplateOf(piece).slanted));
             if (ghost.stilts.Length > 0 && ((position - fittedPosition).sqrMagnitude > 0.0001f || Quaternion.Angle(rotation, fittedRotation) > 0.1f))
             {
                 BuildingSystem.FitStilts(ghost.stilts);
@@ -551,7 +552,7 @@ namespace Ilhado
 
         void UpdateHint(BuildPiece piece, bool valid, string reason)
         {
-            int index = piece != null ? selectedIndexValue : -1;
+            int index = piece != null ? Catalog().IndexOf(piece.id) : -1;
             int have = HaveHash(piece);
             if (hintVersion == GameInput.bindingsVersion && index == hintPiece && valid == hintValid && string.Equals(reason, hintReason) && have == hintHave && mode == hintMode && demolishTarget == hintDemolish) return;
             hintVersion = GameInput.bindingsVersion;
@@ -587,7 +588,7 @@ namespace Ilhado
             if (mode != BuildMode.Item) AppendCost(text, piece, separator);
             if (!string.IsNullOrEmpty(reason)) text.Append(separator).Append(Colored(reason, valid ? UiTheme.accent : UiTheme.bad));
             AddKeyHint(GameInput.FireLabel(), mode == BuildMode.Item ? "coloca" : "constrói");
-            bool flips = BuildText.IsWallLike(piece.kind) && piece.kind != PieceKind.DiagonalWall || piece.kind == PieceKind.Door;
+            bool flips = BuildText.IsWallLike(piece.kind) || piece.kind == PieceKind.Door;
             if (piece.kind != PieceKind.Lock && piece.mount != MountKind.Wall) AddKeyHint(GameInput.KeyLabel(GameButton.Rotate), flips ? "inverte" : "gira");
             if (mode != BuildMode.Pieces) return text.ToString();
             AddKeyHint(GameInput.AimLabel(), "peças");
@@ -647,10 +648,10 @@ namespace Ilhado
             {
                 case PieceKind.Foundation:
                 case PieceKind.DiagonalFoundation: return "Mire no chão ou ao lado de outra fundação";
-                case PieceKind.HalfWall: return "Mire na borda de um piso ou em cima de uma parede";
-                case PieceKind.DiagonalWall: return "Mire em um piso ou em cima de uma parede diagonal";
                 case PieceKind.Ramp: return "Mire em um piso, ao lado dele ou em cima de uma parede";
                 case PieceKind.DiagonalFloor: return "Mire no topo das paredes ou ao lado de outro piso";
+                case PieceKind.HalfWall:
+                case PieceKind.DiagonalWall:
                 case PieceKind.Wall:
                 case PieceKind.Doorway:
                 case PieceKind.Window: return "Mire na borda de um piso ou em cima de uma parede";

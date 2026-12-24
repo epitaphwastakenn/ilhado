@@ -215,14 +215,14 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject("PontoLaser");
             var laser = root.AddComponent<LaserDot>();
-            Material dotMaterial = LaserMaterial("PontoLaser", 0f, 9f);
-            Material beamMaterial = LaserMaterial("FeixeLaser", 1f, 2.4f);
+            Material dotMaterial = LaserMaterial("PontoLaser", 0f, 2.6f);
+            Material beamMaterial = LaserMaterial("FeixeLaser", 1f, 1.3f);
             laser.dot = GearMesh(root.transform, "Ponto", WeaponFxMaterials.QuadMesh(), dotMaterial, true, 0).transform;
             LineRenderer beam = BuildKit.NewObject("Feixe", root.transform).AddComponent<LineRenderer>();
             beam.sharedMaterial = beamMaterial;
             beam.useWorldSpace = true;
             beam.positionCount = 2;
-            beam.widthMultiplier = 0.007f;
+            beam.widthMultiplier = 0.0045f;
             beam.textureMode = LineTextureMode.Stretch;
             beam.shadowCastingMode = ShadowCastingMode.Off;
             beam.receiveShadows = false;

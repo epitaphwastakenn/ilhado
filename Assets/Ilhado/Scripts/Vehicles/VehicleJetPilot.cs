@@ -16,6 +16,7 @@ namespace Ilhado
         float dangerTold = -10f;
         float lostTold = -10f;
         int shownMeters = -1;
+        bool shownSafe = true;
         string altitudeText;
         Vector3 homePosition;
         Quaternion homeRotation = Quaternion.identity;
@@ -30,9 +31,11 @@ namespace Ilhado
             PlayerAgent local = Game.localPlayer;
             if (local == null || local.seat == null || local.seat.vehicle != this) return;
             int meters = isLandedShown ? 0 : Mathf.Max(1, Mathf.RoundToInt(altitude));
-            if (meters == shownMeters && altitudeText != null) return;
+            bool safe = GameSettings.safeFlight;
+            if (meters == shownMeters && safe == shownSafe && altitudeText != null) return;
             shownMeters = meters;
-            altitudeText = meters <= 0 ? "No chão" : "Altura " + meters + " m";
+            shownSafe = safe;
+            altitudeText = meters <= 0 ? "No chão" : "Altura " + meters + (safe ? " m" : " m, voo livre");
         }
 
         internal override void OnServerBoarded(PlayerAgent player, int seat)
@@ -49,19 +52,17 @@ namespace Ilhado
 
         public override float SightLift(int seat) => seat > 0 ? 0.62f : 0f;
 
-        static string Tag(string label) => "<b>" + UiKit.Colored("[" + label + "]", UiTheme.accent) + "</b>";
-
         public override string ControlHints(bool pilot)
         {
             if (!pilot) return Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera";
-            return Tag(GameInput.LookKeys()) + " direção   " + Tag(GameInput.ThrottleKeys()) + " motor   " + Tag(GameInput.BoostKey()) + " turbo   " + Key(GameButton.Interact) + " sair";
+            return Tag(GameInput.LookKeys()) + " direção   " + Tag(GameInput.ThrottleKeys()) + " motor   " + Tag(GameInput.BoostKey()) + " turbo   " + Tag(GameInput.AimLabel()) + " olhar em volta   " + (!isLandedShown ? Key(GameButton.Rotate) + " pilotagem segura   " : canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " : string.Empty) + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LampHint() + LockKeyHint();
         }
 
         public override string SeatHints(int seat)
         {
             if (armament == null || !armament.Mans(seat)) return ControlHints(seat == 0);
-            string arms = Tag(GameInput.FireLabel()) + " atirar   " + (armament.CountStations(seat) > 1 ? Key(GameButton.Reload) + " arma   " : string.Empty);
-            return seat == 0 ? arms + ControlHints(true) : arms + Tag(GameInput.LookKeys()) + " mirar   " + Key(GameButton.Interact) + " sair";
+            string arms = Tag(GameInput.FireLabel()) + " atirar   " + ReloadHint(seat);
+            return seat == 0 ? arms + ControlHints(true) : arms + Tag(GameInput.LookKeys()) + " mirar   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair";
         }
 
         public override bool canSwitchSeats => isLandedShown && base.canSwitchSeats;
@@ -119,6 +120,15 @@ namespace Ilhado
             if (!isLost || Time.time - lostTold < 7f) return;
             lostTold = Time.time;
             Say("Fim do mapa: voltando para a terra", UiTheme.accent);
+        }
+
+        void SwitchSafety()
+        {
+            if (isLandedShown || !GameInput.rotatePressed) return;
+            bool safe = !GameSettings.safeFlight;
+            GameSettings.safeFlight = safe;
+            Sfx.Play(SfxId.UiMove, 0.7f, safe ? 1.3f : 0.8f);
+            Say(safe ? "Pilotagem segura ligada" : "Pilotagem segura desligada: o avião não desvia mais de nada", safe ? UiTheme.good : UiTheme.bad);
         }
 
         void KeepHome()
@@ -182,11 +192,12 @@ namespace Ilhado
             else if (isLost) yaw = Mathf.LerpAngle(yaw, heading, follow);
             if (isLeaving && idleTime > 0.2f) pitch = Mathf.MoveTowards(pitch, -climb, 40f * step);
             else if (Mathf.Abs(input.lift) > 0.05f) pitch = Mathf.Lerp(pitch, -climb - input.lift * 6f, follow);
-            else if (danger > 0.35f) pitch = Mathf.MoveTowards(pitch, Mathf.Min(pitch, -climb), 34f * step);
+            else if (danger > 0.35f && GameSettings.safeFlight) pitch = Mathf.MoveTowards(pitch, Mathf.Min(pitch, -climb), 34f * step);
             float lead = Mathf.DeltaAngle(heading, yaw);
             float most = chase ? leadChase : leadCabin;
             if (Mathf.Abs(lead) > most) yaw = heading + Mathf.Sign(lead) * most;
-            pitch = Mathf.Clamp(pitch, -climbLimit - 8f, diveLimit + 8f);
+            bool safe = GameSettings.safeFlight;
+            pitch = Mathf.Clamp(pitch, safe ? -climbLimit - 8f : -freeAngle, safe ? diveLimit + 8f : freeAngle);
         }
 
         public override bool CockpitView(Quaternion view, ref Quaternion rotation)

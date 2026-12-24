@@ -239,7 +239,7 @@ namespace Ilhado
         protected virtual VehicleMotion BuildMotion()
         {
             var next = new VehicleMotion { steer = (sbyte)Mathf.RoundToInt(Mathf.Clamp(input.move.x, -1f, 1f) * 100f), power = (sbyte)Mathf.RoundToInt(Mathf.Clamp(input.move.y, -1f, 1f) * 100f) };
-            if (isDriven && canRun) next.flags |= VehicleMotion.flagEngine;
+            if (isDriven && canRun && !isTowed) next.flags |= VehicleMotion.flagEngine;
             if (isDriven && input.horn && (armament == null || !armament.Mans(0))) next.flags |= VehicleMotion.flagHorn;
             if (input.brake || !isDriven) next.flags |= VehicleMotion.flagBrake;
             return next;
@@ -255,6 +255,7 @@ namespace Ilhado
             {
                 Hang();
                 KeepInside();
+                KeepMomentum();
                 stillTime = 0f;
                 return;
             }

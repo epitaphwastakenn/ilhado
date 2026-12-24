@@ -36,6 +36,8 @@ Shader "Ilhado/WeatherSurface"
             #include "FxLit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
+            TEXTURE2D_X(_WxSilhouette);
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _SnowTint;
                 half4 _SandTint;
@@ -261,6 +263,7 @@ Shader "Ilhado/WeatherSurface"
                         color += Lamps(p, normal, view, uv, puddle > 0.3 ? 160.0 : 26.0) * (puddle * 0.9 + film * 0.55) * clear;
                     }
                 }
+                open *= 1.0 - SAMPLE_TEXTURE2D_X_LOD(_WxSilhouette, sampler_PointClamp, uv, 0.0).r;
                 float snow = _WxWet.z * open;
                 float dust = _WxWet.w * open;
                 float blow = n.y > 0.2 ? _WxDrift.x * open : 0.0;
@@ -271,11 +274,10 @@ Shader "Ilhado/WeatherSurface"
                     float brink = lerp(1.06, 0.5, saturate(_WxWet.z * 1.08));
                     float rim = lerp(0.035, 0.13, smoothstep(0.7, 0.94, n.y));
                     float cap = smoothstep(brink, brink + rim, n.y + (broad.r + fine.g - 1.0) * 0.2) * saturate(snow * 200.0) * open;
-                    float still = max(snow, dust) > 0.004 && eye < 60.0 ? 1.0 - WxBare(p) : 1.0;
-                    color = lerp(color, Fogged(light * _SnowTint.rgb, clear), cap * still * 0.96);
+                    color = lerp(color, Fogged(light * _SnowTint.rgb, clear), cap * 0.96);
                     brink = lerp(1.08, 0.72, saturate(_WxWet.w));
                     float film = smoothstep(brink, brink + rim * 1.25, n.y + (broad.g * 0.55 + fine.r * 0.45 - 0.5) * 0.42) * saturate(dust * 200.0) * open;
-                    color = lerp(color, Fogged(light * _SandTint.rgb, clear), film * still * 0.72);
+                    color = lerp(color, Fogged(light * _SandTint.rgb, clear), film * 0.72);
                     [branch] if (blow > 0.01)
                     {
                         float2 way = _WxWind.xz / max(0.1, _WxWind.w);

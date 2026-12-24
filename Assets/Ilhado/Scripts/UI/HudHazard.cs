@@ -7,12 +7,10 @@ using UnityEngine.UI;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class HudHazard : MonoBehaviour, IHudElement
+    public partial class HudHazard : MonoBehaviour, IHudElement
     {
         static readonly Color doseColor = new Color(0.72f, 0.95f, 0.28f, 1f);
         static readonly Color panelColor = new Color(0.07f, 0.09f, 0.04f, 0.76f);
-        static Sprite visorSprite;
-
         public Vector2 size = new Vector2(330f, 46f);
         public float warnMargin = 24f;
 
@@ -26,7 +24,6 @@ namespace Ilhado
         TextMeshProUGUI advice;
         Image sickness;
         Image visor;
-        Image breath;
         float clock;
         float shown;
         float mask;
@@ -39,16 +36,14 @@ namespace Ilhado
         public bool isShown => group != null && group.alpha > 0.5f;
         public float shown01 => fill != null ? fill.fillAmount : 0f;
         public float visor01 => mask;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => visorSprite = null;
+        public bool isVisorShown => visor != null && visor.enabled;
 
         public void Build(Hud owner)
         {
             hud = owner;
             transform.SetAsFirstSibling();
-            breath = Layer("Breath", new Color(0.86f, 0.93f, 0.9f, 1f), UiCoreStyle.radialSprite);
-            visor = Layer("Visor", Color.white, Visor());
+            visor = Layer("Visor", Color.white, null);
+            DressVisor();
             sickness = Layer("Sickness", new Color(0.42f, 0.62f, 0.08f, 1f), UiCoreStyle.radialSprite);
             Image background = UiKit.Panel(transform, "Radiation", panelColor, false);
             panel = background.rectTransform;
@@ -72,6 +67,7 @@ namespace Ilhado
             rect.pivot = Vector2.zero;
             rect.offsetMin = new Vector2(50f, 7f);
             rect.offsetMax = new Vector2(-12f, 17f);
+            BuildMask();
         }
 
         Image Layer(string layerName, Color color, Sprite sprite)
@@ -105,41 +101,13 @@ namespace Ilhado
             UiKit.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(7f, 7f));
         }
 
-        static Sprite Visor()
-        {
-            if (visorSprite != null) return visorSprite;
-            const int width = 512;
-            const int height = 288;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "VisorMascara", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var pixels = new Color32[width * height];
-            for (int y = 0; y < height; y++)
-            {
-                for (int x = 0; x < width; x++)
-                {
-                    float u = ((x + 0.5f) / width * 2f - 1f) * 1.02f;
-                    float v = (y + 0.5f) / height * 2f - 1f;
-                    float nose = Mathf.Exp(-u * u * 26f) * 0.34f;
-                    float limit = v < 0f ? 0.97f - nose : 0.99f;
-                    float distance = Mathf.Pow(Mathf.Pow(Mathf.Abs(u), 3.6f) + Mathf.Pow(Mathf.Abs(v) / limit, 3.6f), 1f / 3.6f);
-                    float rubber = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.93f, 0.985f, distance));
-                    float shade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 0.96f, distance)) * 0.42f;
-                    float shine = Mathf.Clamp01(1f - Mathf.Abs(distance - 0.945f) / 0.012f) * Mathf.Clamp01(v * 0.8f + 0.35f) * 0.5f;
-                    float gray = Mathf.Lerp(0.02f, 0.1f, shine) + shine * 0.12f;
-                    pixels[y * width + x] = new Color(gray, gray * 1.03f, gray * 0.98f, Mathf.Max(shade, Mathf.Max(rubber, shine)));
-                }
-            }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            visorSprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
-            return visorSprite;
-        }
-
         void Update()
         {
             if (hud == null || !hud.isVisible)
             {
-                Fade(visor, 0f);
-                Fade(breath, 0f);
+                visor.enabled = false;
+                breaking = -1f;
+                mask = 0f;
                 Fade(sickness, 0f);
                 return;
             }
@@ -149,19 +117,20 @@ namespace Ilhado
             PlayerVitals vitals = player != null ? player.vitals : null;
             bool ready = vitals != null && vitals.isAlive && Deadzone.exists;
             bool within = ready && Deadzone.Irradiates(player.transform.position);
-            bool masked = ready && Deadzone.Wearing(player);
+            bool clean = ready && !within && Deadzone.Clean(player.transform.position);
+            ItemStack worn = ItemStack.empty;
+            bool masked = ready && GasMask.TryWorn(player, out worn);
             float dose = ready ? vitals.dose01 : 0f;
             if (ready) Warn(player, within, masked);
             shown = Mathf.MoveTowards(shown, dose, dt * Mathf.Max(0.3f, Mathf.Abs(dose - shown) * 5f));
-            bool wanted = ready && (within || dose > 0.01f);
+            bool wanted = ready && (within || clean || dose > 0.01f);
             group.alpha = Mathf.MoveTowards(group.alpha, wanted ? 1f : 0f, dt * (wanted ? 5f : 2f));
             slot.Show(group.alpha > 0f, size.y);
-            bool firstPerson = player != null && player.cameraRig != null && player.cameraRig.isActive && !player.cameraRig.isThirdPerson;
-            mask = Mathf.MoveTowards(mask, masked && firstPerson && Deadzone.Approaches(player.transform.position, 6f) ? 1f : 0f, dt * 2.6f);
-            float inhale = 0.5f + 0.5f * Mathf.Sin(clock * 1.9f);
-            Fade(visor, Mathf.SmoothStep(0f, 1f, mask));
-            float clear = mask > 0f && player != null ? Mathf.Lerp(1f, 0.07f, DeadzoneAtmosphere.GloomAt(player.transform.position)) : 1f;
-            Fade(breath, mask * (0.03f + 0.06f * inhale * inhale) * clear);
+            bool firstPerson = SeesVisor(player);
+            bool near = masked && Deadzone.Approaches(player.transform.position, 6f);
+            mask = Mathf.MoveTowards(mask, near && firstPerson ? 1f : 0f, dt * 2.6f);
+            ShowMask(worn, near, within, clean, dt);
+            ShowVisor(player, dt);
             Fade(sickness, dose * (dose >= 0.999f ? 0.62f + 0.16f * Mathf.Sin(clock * 5.2f) : 0.42f));
             if (group.alpha <= 0f) return;
             bool danger = within && !masked;
@@ -170,15 +139,16 @@ namespace Ilhado
             fill.color = dose >= 0.999f ? (blink ? UiTheme.bad : Color.Lerp(UiTheme.bad, Color.white, 0.4f)) : Color.Lerp(doseColor, UiTheme.accent, shown);
             label.color = blink ? UiTheme.bad : UiTheme.text;
             icon.localRotation = Quaternion.Euler(0f, 0f, danger ? Mathf.Sin(clock * 17f) * 5f : 0f);
-            Advise(danger ? 0 : masked ? 1 : 2, blink);
+            Advise(danger ? (Carries(player) ? 3 : 0) : clean ? 4 : masked && within ? 1 : 2, blink);
         }
 
         void Advise(int kind, bool blink)
         {
-            advice.color = kind == 0 ? (blink ? Color.white : UiTheme.bad) : kind == 1 ? UiTheme.good : UiTheme.textDim;
+            bool alarm = kind == 0 || kind == 3;
+            advice.color = alarm ? (blink ? Color.white : UiTheme.bad) : kind == 2 ? UiTheme.textDim : UiTheme.good;
             if (kind == adviceKind) return;
             adviceKind = kind;
-            advice.text = kind == 0 ? "Sem máscara de gás" : kind == 1 ? "Máscara protegendo" : "Baixando";
+            advice.text = kind == 0 ? "Sem máscara de gás" : kind == 1 ? "Máscara protegendo" : kind == 3 ? "[" + GameInput.KeyLabel(GameButton.Inventory) + "] Vista outra máscara" : kind == 4 ? "Ar limpo" : "Baixando";
         }
 
         void Warn(PlayerAgent player, bool within, bool masked)
@@ -194,7 +164,8 @@ namespace Ilhado
             if (!near) warned = false;
             if (!near || warned) return;
             warned = true;
-            if (!masked) GameEvents.Notify(Carries(player) ? "Zona Morta à frente. Vista a máscara de gás antes de entrar." : "Zona Morta à frente: a radiação mata em segundos. O comerciante vende máscara de gás.", UiTheme.bad);
+            if (masked) GameEvents.Notify("Zona Morta à frente. Sua máscara aguenta " + GasMask.Clock(GasMask.Left(player.inventory.model.Equipped(EquipSlot.Mask))) + " lá dentro e depois quebra.", UiTheme.accent);
+            else GameEvents.Notify(Carries(player) ? "Zona Morta à frente. Vista a máscara de gás: cada uma aguenta 3 minutos." : "Zona Morta à frente: a radiação mata em segundos. Só dá para entrar com máscara de gás.", UiTheme.bad);
         }
 
         void Discover(Vector3 point)

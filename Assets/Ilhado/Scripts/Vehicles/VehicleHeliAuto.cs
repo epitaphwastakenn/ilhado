@@ -7,67 +7,11 @@ namespace Ilhado
     {
         const float padRadius = 7f;
         const float padSearch = 90;
-        const int padWidest = 5;
-        const float padPatience = 5f;
 
         static readonly List<Obstacle> padObstacles = new List<Obstacle>();
         static readonly Collider[] padHits = new Collider[24];
 
-        Vector3 pad;
-        bool padKnown;
-        float padTimer;
-        bool padScare;
-        int padMisses;
-        int padGivenUp;
-        float padStall;
-        Vector3 padShift;
         bool steerFree;
-
-        Vector3 AutoPilotWish(Vector3 position, Vector3 flat, ref float lift)
-        {
-            if (!canRun)
-            {
-                lift = 0f;
-                return Vector3.zero;
-            }
-            padTimer -= dt;
-            bool stuck = padKnown && flat.sqrMagnitude < 1f && Mathf.Abs(body.linearVelocity.y) < 0.25f;
-            padStall = stuck ? padStall + dt : 0f;
-            if (padStall > padPatience)
-            {
-                padStall = 0f;
-                padScare = true;
-                padGivenUp = Mathf.Min(padGivenUp + 1, padWidest);
-            }
-            if (padScare)
-            {
-                padScare = false;
-                padKnown = false;
-                padTimer = 1.2f;
-                holdHeight = Mathf.Max(holdHeight, position.y + 7f);
-                padShift = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward * (16f + padGivenUp * 14f);
-            }
-            if (padTimer <= 0f && (!padKnown || altitude > 3f))
-            {
-                padTimer = padKnown ? 4f : 0.6f;
-                if (!padKnown || !PadClear(pad, this)) padKnown = FindPad(position + flat * 1.2f + padShift, out pad, this, 1 + padMisses);
-                padMisses = padKnown ? 0 : Mathf.Min(padMisses + 1, padWidest);
-            }
-            if (!padKnown)
-            {
-                lift = 0f;
-                if (padShift != Vector3.zero && padTimer > 0f) return Vector3.zero;
-                Vector3 inland = new Vector3(-position.x, 0f, -position.z);
-                return Vector3.ClampMagnitude(inland * 0.3f, 12f);
-            }
-            Vector3 way = new Vector3(pad.x - position.x, 0f, pad.z - position.z);
-            float away = way.magnitude;
-            if (away > 12f) goalHeading = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
-            lift = away < (altitude < 9f ? 1.9f : 1.1f) && flat.sqrMagnitude < 3f ? -1f : 0f;
-            return Vector3.ClampMagnitude(way * 0.55f, 12f);
-        }
-
-        public string PadReport() => padKnown ? $"clareira a {Vector2.Distance(new Vector2(pad.x, pad.z), new Vector2(transform.position.x, transform.position.z)):0.0} m" : "sem clareira";
 
         bool isHigh => IsSpawned && isRunnable && !isLandedShown && altitude > 1.5f;
 
@@ -79,7 +23,7 @@ namespace Ilhado
                 Survey(transform.position, 70f);
                 isLanded = altitude < 1.5f;
             }
-            if (!isLanded || !isLandedShown || engineOn) rotor = 1f;
+            if (engineOn || IsServer && !isLanded) rotor = 1f;
             SpawnRotor();
         }
 

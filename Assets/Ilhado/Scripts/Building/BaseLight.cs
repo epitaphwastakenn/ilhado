@@ -143,7 +143,14 @@ namespace Ilhado
             bool on = level > 0.01f;
             if (lamp.enabled != on) lamp.enabled = on;
             float time = Time.time;
-            if (swing != null && swingAngle > 0f) swing.localRotation = rest * Quaternion.Euler(Mathf.Sin(time * 1.1f + seed) * swingAngle, 0f, Mathf.Sin(time * 0.83f + seed * 1.7f) * swingAngle * 0.7f);
+            float tremor = MoleTremor.active ? MoleTremor.At(transform.position) : 0f;
+            if (tremor > 0.02f)
+            {
+                float throb = Mathf.PerlinNoise(time * 21f, seed);
+                level = Mathf.Min(level, 1f - tremor * (throb > 0.62f ? 0.85f : 0.25f * throb));
+            }
+            float arc = swingAngle + tremor * 26f;
+            if (swing != null && arc > 0f) swing.localRotation = rest * Quaternion.Euler(Mathf.Sin(time * 1.1f + seed) * arc, 0f, Mathf.Sin(time * 0.83f + seed * 1.7f) * arc * 0.7f);
             if (!on) return;
             float slow = Mathf.PerlinNoise(time * flickerSpeed * 0.3f, seed);
             float fast = Mathf.PerlinNoise(time * flickerSpeed, seed + 17.3f);

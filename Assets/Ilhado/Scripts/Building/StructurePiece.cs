@@ -60,6 +60,7 @@ namespace Ilhado
 
         public bool isAlive => !destroyed && health.Value > 0f;
         public bool isDestroyed => destroyed;
+        public bool slanted => kind == PieceKind.DiagonalWall || BuildText.IsWallLike(kind) && boundsSize.x > BuildingSystem.cellSize + 0.5f;
         public float health01 => maxHealth > 0f ? Mathf.Clamp01(health.Value / fullHealth) : 0f;
         public string ownerDisplayName => ownerText;
         public float secondsSinceDamage => Time.time - lastDamageTime;
@@ -213,7 +214,7 @@ namespace Ilhado
             return player != null ? player.displayName : null;
         }
 
-        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.EndOf(kind) : BuildingSystem.EndOf(kind));
+        public Vector3 PostPosition(int end) => transform.position + transform.right * (end == 0 ? -BuildingSystem.EndOf(this) : BuildingSystem.EndOf(this));
 
         public void SetPostSize(int end, float size)
         {

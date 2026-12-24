@@ -273,6 +273,7 @@ namespace Ilhado
             spin.End();
             EndGlide();
             ForgetThrow();
+            ForgetKnock();
             ResetStance();
             isPlaced = true;
             if (agent != null && agent.cameraRig != null) agent.cameraRig.Snap();
@@ -471,7 +472,8 @@ namespace Ilhado
             }
 
             Vector3 push = BoundaryPush(dt) + WhirlStep(dt);
-            Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push;
+            Vector3 shoved = KnockStep(dt);
+            Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push + shoved;
             Vector3 before = transform.position;
             bool wasGrounded = localGrounded;
             float fallSpeed = -verticalVelocity;
@@ -480,6 +482,7 @@ namespace Ilhado
             if (!grounded && wasGrounded && !jumped && !launched && !localSwimming) grounded = SnapToGround();
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;
             Vector3 displacement = transform.position - before;
+            BlockKnock(shoved, displacement, motion);
             if ((!grounded || stance == PlayerStance.Sliding) && (flags & CollisionFlags.Sides) != 0)
             {
                 var actual = new Vector3(displacement.x / dt, 0f, displacement.z / dt);

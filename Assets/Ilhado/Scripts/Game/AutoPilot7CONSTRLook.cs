@@ -205,6 +205,8 @@ namespace Ilhado
         static void BootGuest()
         {
             string[] args = Environment.GetCommandLineArgs();
+            BootSlantGuest(args);
+            BootVisitor(args);
             int role = Array.IndexOf(args, "-autopilot");
             if (role < 0 || role + 1 >= args.Length || args[role + 1] != "client" || Array.IndexOf(args, "-constr7Mp") < 0) return;
             var holder = new GameObject("[ConstrConvidado]");

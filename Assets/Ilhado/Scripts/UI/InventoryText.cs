@@ -179,7 +179,7 @@ namespace Ilhado
                 case StatId.BouncyBullets: return "Balas quicam " + n + (Mathf.Approximately(v, 1f) ? " vez" : " vezes") + " no cenário";
                 case StatId.ExplosionRadius: return "Explosão de " + n + " m no impacto";
                 case StatId.ExplosionDamagePercent: return "Explosão causa " + n + "% do dano";
-                case StatId.MagneticStrength: return "Balas magnéticas fazem curva até o alvo (força " + n + ")";
+                case StatId.MagneticStrength: return "Balas fazem curva até o alvo (força " + n + "), com −" + InventoryUi.Number((1f - WeaponController.MagneticDamage(v)) * 100f) + "% de dano";
                 case StatId.MagneticRange: return "Atração magnética de até " + n + " m";
                 case StatId.Boomerang: return "As balas voltam como bumerangue";
                 case StatId.SeedBulletChance: return n + "% de chance de plantar frutinhas";
@@ -239,7 +239,7 @@ namespace Ilhado
             sb.Append("<size=8>\n</size>");
             AppendStats(sb, definition, stack, context);
             if (definition.maxStack > 1 && !stack.isEmpty) Line(sb, "Quantidade", stack.amount + " / " + definition.maxStack);
-            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins(definition.price * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
+            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins((stack.isEmpty ? definition.price : Mathf.CeilToInt(definition.price * GasMask.Worth(definition, stack))) * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
             AppendHints(sb, definition, context);
             return sb.ToString().TrimEnd('\n');
         }
@@ -315,8 +315,9 @@ namespace Ilhado
             }
             else if (definition.category == ItemCategory.Explosive)
             {
-                Line(sb, "Uso", AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
+                Line(sb, "Uso", MoleAim.Holds(definition) ? "Mire dentro da caverna e clique" : AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
             }
+            if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
             if (definition.isClothing) AppendClothing(sb, definition);
             if (definition.isConsumable || definition.food != 0f || definition.water != 0f || definition.health != 0f || definition.stamina != 0f) AppendConsumable(sb, definition);
             if (definition.effects != null && definition.effects.Length > 0)

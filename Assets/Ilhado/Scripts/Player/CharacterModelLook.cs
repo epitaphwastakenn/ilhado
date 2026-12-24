@@ -31,6 +31,7 @@ namespace Ilhado
         bool paintChanged;
         bool viewWanted;
         bool viewChanged;
+        int maskWear;
         ViewModel dressedView;
         Vector3 armLeftRest;
         Vector3 armRightRest;
@@ -121,6 +122,14 @@ namespace Ilhado
             QueueLook();
         }
 
+        public void SetMaskWear(int stage)
+        {
+            EnsureInitialized();
+            if (maskWear == stage) return;
+            maskWear = stage;
+            RefreshLook();
+        }
+
         public void SharpenLook(int width)
         {
             EnsureInitialized();
@@ -149,6 +158,7 @@ namespace Ilhado
                 hat = groupVariants[(int)CharacterPartGroup.Hat],
                 glasses = groupVariants[(int)CharacterPartGroup.Glasses],
                 mask = groupVariants[(int)CharacterPartGroup.Mask],
+                maskWear = maskWear,
                 shirtTint = groupTints[(int)CharacterPartGroup.Shirt],
                 pantsTint = groupTints[(int)CharacterPartGroup.Pants],
                 vestTint = groupTints[(int)CharacterPartGroup.Vest],

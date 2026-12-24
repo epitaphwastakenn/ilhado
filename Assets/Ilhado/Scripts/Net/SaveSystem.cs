@@ -522,6 +522,7 @@ namespace Ilhado
                 save.bossState = basis.bossState;
                 save.weatherState = basis.weatherState;
                 save.altarState = basis.altarState;
+                save.moleState = basis.moleState;
                 save.vehiclesKnown = basis.vehiclesKnown;
                 save.vehicles.AddRange(basis.vehicles);
             }
@@ -609,10 +610,10 @@ namespace Ilhado
             position = terrain.ClampToBounds(position);
             float ground = terrain.GetHeight(position.x, position.z);
             if (position.y < ground - 0.5f) position.y = ground + 0.2f;
-            if (position.y > terrain.seaLevel + 0.5f)
+            if (position.y > terrain.WaterLevelAt(position.x, position.z) + 0.5f)
             {
                 Physics.SyncTransforms();
-                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 2400f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = new Vector3(hit.point.x, Mathf.Max(hit.point.y, terrain.seaLevel - 1f), hit.point.z);
+                if (Physics.Raycast(position + Vector3.up * 0.6f, Vector3.down, out RaycastHit hit, 2400f, Layers.groundMask, QueryTriggerInteraction.Ignore) && position.y - hit.point.y > 2.5f) position = new Vector3(hit.point.x, Mathf.Max(hit.point.y, terrain.WaterLevelAt(hit.point.x, hit.point.z) - 1f), hit.point.z);
             }
             return position + Vector3.up * 0.1f;
         }

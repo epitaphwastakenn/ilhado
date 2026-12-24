@@ -21,6 +21,9 @@ namespace Ilhado
         float swing;
         float shakeStart = -1f;
         float shakeAmount;
+        Transform[] shown;
+        float sway;
+        bool easing;
 
         public PoiDoorway doorway { get; private set; }
         public int id => doorway.id;
@@ -51,6 +54,7 @@ namespace Ilhado
         public void SetState(byte next, bool instant)
         {
             if (next == state && !instant) return;
+            Undouble();
             byte previous = state;
             state = next;
             shakeStart = -1f;
@@ -73,6 +77,74 @@ namespace Ilhado
             if (previous != WorldDoors.broken) Sfx.PlayAt(next == WorldDoors.opened ? SfxId.DoorOpen : SfxId.DoorClose, center);
         }
 
+        public void Sway(float share)
+        {
+            if (shown == null && (share <= 0f || enabled || state != WorldDoors.closed)) return;
+            if (shown == null) Double();
+            easing = false;
+            sway = Mathf.Clamp01(share);
+            Show();
+        }
+
+        public void Unsway()
+        {
+            if (shown == null) return;
+            easing = true;
+            enabled = true;
+        }
+
+        public void SwayCorners(List<Vector3> into)
+        {
+            for (int i = 0; i < leaves.Count; i++)
+            {
+                Leaf leaf = leaves[i];
+                Vector3 local = leaf.box.transform.localPosition;
+                for (int k = 0; k < 4; k++)
+                {
+                    Quaternion turn = leaf.pivot.parent.rotation * leaf.closed * Quaternion.Euler(0f, leaf.angle * (k >> 1), 0f);
+                    into.Add(leaf.pivot.position + turn * new Vector3(local.x * 2f, local.y * 2f * (k & 1), 0f));
+                }
+            }
+        }
+
+        void Double()
+        {
+            shown = new Transform[leaves.Count];
+            for (int i = 0; i < leaves.Count; i++)
+            {
+                Leaf leaf = leaves[i];
+                var pivot = new GameObject("Folha");
+                pivot.transform.SetParent(leaf.pivot.parent, false);
+                pivot.transform.SetLocalPositionAndRotation(leaf.pivot.localPosition, leaf.closed);
+                var panel = new GameObject("Folha") { layer = leaf.box.gameObject.layer };
+                panel.transform.SetParent(pivot.transform, false);
+                panel.transform.SetLocalPositionAndRotation(leaf.box.transform.localPosition, leaf.box.transform.localRotation);
+                panel.AddComponent<MeshFilter>().sharedMesh = leaf.box.GetComponent<MeshFilter>().sharedMesh;
+                panel.AddComponent<MeshRenderer>().sharedMaterial = leaf.renderer.sharedMaterial;
+                leaf.renderer.enabled = false;
+                shown[i] = pivot.transform;
+            }
+        }
+
+        void Show()
+        {
+            float eased = sway * sway * (3f - 2f * sway);
+            for (int i = 0; i < shown.Length; i++) shown[i].localRotation = leaves[i].closed * Quaternion.Euler(0f, leaves[i].angle * eased, 0f);
+        }
+
+        void Undouble()
+        {
+            if (shown == null) return;
+            for (int i = 0; i < shown.Length; i++)
+            {
+                Destroy(shown[i].gameObject);
+                leaves[i].renderer.enabled = !isBroken;
+            }
+            shown = null;
+            easing = false;
+            sway = 0f;
+        }
+
         public void Shake(float amount)
         {
             if (isBroken) return;
@@ -83,6 +155,13 @@ namespace Ilhado
 
         void Update()
         {
+            if (easing)
+            {
+                sway = Mathf.MoveTowards(sway, 0f, Time.deltaTime / 1.1f);
+                Show();
+                if (sway > 0f) return;
+                Undouble();
+            }
             float goal = state == WorldDoors.opened ? 1f : 0f;
             bool moving = !Mathf.Approximately(swing, goal);
             if (moving) swing = Mathf.MoveTowards(swing, goal, Time.deltaTime / swingTime);

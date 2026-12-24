@@ -12,7 +12,7 @@ namespace Ilhado
         public static List<string> List()
         {
             var found = new List<string>();
-            foreach (string address in PlayerPrefs.GetString(key, string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (string address in Prefs.GetString(key, string.Empty).Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 if (found.Count < limit && !found.Contains(address)) found.Add(address);
             }
@@ -27,8 +27,8 @@ namespace Ilhado
             found.Remove(address);
             found.Insert(0, address);
             if (found.Count > limit) found.RemoveRange(limit, found.Count - limit);
-            PlayerPrefs.SetString(key, string.Join(";", found));
-            PlayerPrefs.Save();
+            Prefs.SetString(key, string.Join(";", found));
+            Prefs.Save();
         }
     }
 }

@@ -64,7 +64,7 @@ namespace Ilhado
                 case PieceKind.Door: return "Porta";
                 case PieceKind.Lock: return "Tranca";
                 case PieceKind.HalfWall: return "Meia Parede";
-                case PieceKind.DiagonalWall: return "Parede Diagonal";
+                case PieceKind.DiagonalWall: return "Parede";
                 case PieceKind.Ramp: return "Rampa";
                 case PieceKind.DiagonalFloor: return "Piso Diagonal";
                 case PieceKind.DiagonalFoundation: return "Fundação Diagonal";
@@ -92,7 +92,7 @@ namespace Ilhado
             }
         }
 
-        public static int UpgradeCost(PieceKind kind, int level)
+        public static int UpgradeCost(PieceKind kind, int level, bool slanted = false)
         {
             if (level < 0 || level >= StructurePiece.maxLevel) return 0;
             switch (kind)
@@ -101,11 +101,10 @@ namespace Ilhado
                 case PieceKind.Foundation: return level == 0 ? 55 : 155;
                 case PieceKind.Stairs: return level == 0 ? 50 : 145;
                 case PieceKind.Ramp: return level == 0 ? 40 : 120;
-                case PieceKind.HalfWall: return level == 0 ? 22 : 67;
-                case PieceKind.DiagonalWall: return level == 0 ? 58 : 176;
+                case PieceKind.HalfWall: return slanted ? level == 0 ? 29 : 88 : level == 0 ? 22 : 67;
                 case PieceKind.DiagonalFloor: return level == 0 ? 28 : 84;
                 case PieceKind.DiagonalFoundation: return level == 0 ? 35 : 98;
-                default: return level == 0 ? 44 : 134;
+                default: return slanted ? level == 0 ? 58 : 176 : level == 0 ? 44 : 134;
             }
         }
 

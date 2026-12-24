@@ -67,8 +67,8 @@ namespace Ilhado
 
         public static MinimapMode savedMode
         {
-            get => (MinimapMode)Mathf.Clamp(PlayerPrefs.GetInt(modeKey, 0), 0, modeNames.Length - 1);
-            set => PlayerPrefs.SetInt(modeKey, (int)value);
+            get => (MinimapMode)Mathf.Clamp(Prefs.GetInt(modeKey, 0), 0, modeNames.Length - 1);
+            set => Prefs.SetInt(modeKey, (int)value);
         }
 
         public static string ModeName(MinimapMode value) => modeNames[(int)value];

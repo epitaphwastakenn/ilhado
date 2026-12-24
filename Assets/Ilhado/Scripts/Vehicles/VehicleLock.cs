@@ -37,7 +37,8 @@ namespace Ilhado
 
         void BeginInteract()
         {
-            lockPressed = Time.time;
+            PlayerAgent viewer = Game.localPlayer;
+            if (viewer == null || viewer.seat == null || !viewer.seat.justLeft) lockPressed = Time.time;
         }
 
         void TickLockHold()

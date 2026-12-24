@@ -25,6 +25,7 @@ namespace Ilhado
         static readonly int stepId = Shader.PropertyToID("_SceneryStep");
 
         public Shader shader;
+        public Shader silhouette;
         public Color contactTint = new Color(0.2f, 0.22f, 0.34f, 1f);
         public Vector2 contactReach = new Vector2(70f, 130f);
         public Vector4 contactMild = new Vector4(0.8f, 0f, 2.2f, 8f);
@@ -39,6 +40,7 @@ namespace Ilhado
         Material material;
         ContactPass contact;
         RayPass rays;
+        SilhouettePass silhouettes;
 
         public static SceneryFeature current { get; private set; }
 
@@ -47,6 +49,7 @@ namespace Ilhado
             current = this;
             contact = new ContactPass { renderPassEvent = RenderPassEvent.AfterRenderingOpaques };
             rays = new RayPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
+            silhouettes = new SilhouettePass();
         }
 
         protected override void Dispose(bool disposing)
@@ -61,6 +64,12 @@ namespace Ilhado
             Camera view = renderingData.cameraData.camera;
             if (renderingData.cameraData.cameraType != CameraType.Game || renderingData.cameraData.renderType != CameraRenderType.Base) return;
             if (view.clearFlags != CameraClearFlags.Skybox || view.orthographic) return;
+            if (WeatherLook.dusting && silhouette != null)
+            {
+                silhouettes.shader = silhouette;
+                renderer.EnqueuePass(silhouettes);
+            }
+            else SilhouettePass.Clear();
             if (material == null) material = CoreUtils.CreateEngineMaterial(shader);
             int level = GraphicsOptions.Look(GraphicsOptions.occlusion);
             if (level > 0)

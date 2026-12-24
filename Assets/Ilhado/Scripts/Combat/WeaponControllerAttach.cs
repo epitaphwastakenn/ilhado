@@ -8,7 +8,7 @@ namespace Ilhado
         public const float launcherReload = 2.4f;
         public const float launcherSpeed = 46f;
         const float launcherZero = 120f;
-        const float laserSight = 90f;
+        const float laserSight = 60f;
         const float braceReach = 0.95f;
 
         AttachmentGear viewSight;
@@ -122,6 +122,7 @@ namespace Ilhado
             AttachmentGear gear = Instantiate(prefab, parent, false);
             gear.transform.SetLocalPositionAndRotation(place.GetColumn(3), place.rotation);
             gear.transform.localScale = place.lossyScale;
+            if (parent.gameObject.layer == Layers.player) Layers.Spread(gear.transform, Layers.player);
             gear.Show(false);
             return gear;
         }

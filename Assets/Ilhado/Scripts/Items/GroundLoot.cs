@@ -54,9 +54,10 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public class GroundLoot : NetworkBehaviour
+    public partial class GroundLoot : NetworkBehaviour
     {
         const byte saveVersion = 1;
+        const int plantedParent = -3;
 
         public GameObject viewPrefab;
         public int extraSlots = 220;
@@ -161,6 +162,7 @@ namespace Ilhado
             if (tickTimer > 0f) return;
             tickTimer = 1f;
             double now = Time.timeAsDouble;
+            TickMasks(now);
             for (int i = 0; i < spots.Count; i++)
             {
                 if (dueTimes[i] > now) continue;
@@ -174,6 +176,11 @@ namespace Ilhado
                 {
                     SetStack(i, ItemStack.empty);
                     dueTimes[i] = now + 120.0;
+                    continue;
+                }
+                if (KeepsMask(i))
+                {
+                    dueTimes[i] = now + 60.0;
                     continue;
                 }
                 ServerRoll(i, fillChance);
@@ -197,6 +204,7 @@ namespace Ilhado
             {
                 for (int i = 0; i < spots.Count; i++) ServerRoll(i, fillChance);
             }
+            PlanMasks(restored);
             Debug.Log("[Saque] " + spots.Count + " pontos no chão em " + Mathf.RoundToInt(lastCollectMilliseconds) + " ms" + (restored ? " (estado restaurado)." : "."));
         }
 
@@ -342,6 +350,7 @@ namespace Ilhado
         {
             SetStack(index, amount > 0 ? entries[index].stack.WithAmount(amount) : ItemStack.empty);
             if (amount > 0) return;
+            TouchMasks(index);
             if (index < spots.Count) dueTimes[index] = Time.timeAsDouble + Random.Range(respawnMinMinutes, respawnMaxMinutes) * 60f;
             else parents[index] = -1;
         }
@@ -636,6 +645,40 @@ namespace Ilhado
             {
                 Debug.LogWarning("[Saque] Estado salvo dos itens no chão inválido: " + exception.Message);
                 return false;
+            }
+        }
+
+        public bool ServerPlant(Vector3 position, float yaw, ItemStack stack)
+        {
+            if (!IsServer || !populated || stack.isEmpty) return false;
+            int slot = entries.Count - 1;
+            for (int i = spots.Count; i < entries.Count; i++)
+            {
+                if (!entries[i].isEmpty) continue;
+                slot = i;
+                break;
+            }
+            if (slot < spots.Count) return false;
+            parents[slot] = plantedParent;
+            entries[slot] = GroundLootEntry.At(position, yaw).With(stack);
+            return true;
+        }
+
+        public void ServerPin(int index, ItemStack stack, float seconds)
+        {
+            if (!IsServer || index < 0 || index >= spots.Count) return;
+            ClearChildren(index);
+            SetStack(index, stack);
+            dueTimes[index] = Time.timeAsDouble + seconds;
+        }
+
+        public void ServerUproot(ushort item, float quiet)
+        {
+            if (!IsServer || !populated || item == 0) return;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].item != item || PlayerNear(entries[i].position, quiet)) continue;
+                ServerLeave(i, 0);
             }
         }
 

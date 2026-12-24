@@ -133,6 +133,7 @@ namespace Ilhado
             report = null;
             Application.logMessageReceived += OnLog;
             Note($"papel={role} mapa={mapIndex} semente={seed} headless={noShots}");
+            if (AutoPilot71MENU.Watch()) menuPace = 0f;
         }
 
         void OnDestroy()

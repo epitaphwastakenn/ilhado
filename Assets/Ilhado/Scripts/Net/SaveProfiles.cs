@@ -240,6 +240,12 @@ namespace Ilhado
             return false;
         }
 
+        public bool AnyoneAwayAt(Predicate<Vector3> place)
+        {
+            foreach (PlayerSave record in records.Values) if (record.alive && place(record.position) && !IsOnline(record.name, null)) return true;
+            return false;
+        }
+
         string FreeName(string requested)
         {
             string candidate = Fit(requested, string.Empty);

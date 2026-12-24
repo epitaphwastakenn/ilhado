@@ -80,7 +80,7 @@ namespace Ilhado.EditorTools
             BlenderModel model = BlenderModel.Load("DEADZONE/" + theme);
             var lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             var glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
-            var glass = BuildKit.Load<Material>(AssetPaths.paletteGlassMaterial);
+            Material glass = Pane(lit);
             Material crystal = Crystal(lit);
             string folder = meshFolder + "/" + theme;
             BuildKit.EnsureFolder(folder);
@@ -94,6 +94,20 @@ namespace Ilhado.EditorTools
             var details = new List<Renderer>();
             var earth = new List<MeshFilter>();
             var spots = new Dictionary<string, List<DeadzoneSet.Spot>>();
+            var rooms = new Dictionary<string, List<Renderer>>();
+            var furniture = new Dictionary<string, List<Renderer>>();
+            var buried = new HashSet<string>();
+            var closed = new HashSet<string>();
+            foreach (BlenderPart part in model.parts)
+            {
+                string[] fields = part.name.Split(';');
+                if (fields[0] != "area" || fields.Length < 7) continue;
+                string room = fields[1].TrimEnd('*');
+                rooms[room] = new List<Renderer>();
+                furniture[room] = new List<Renderer>();
+                if (!fields[1].EndsWith("*")) closed.Add(room);
+                if (!fields[1].EndsWith("*") && part.pivot.y + Number(fields[4]) < 0.5f) buried.Add(room);
+            }
             GameObject solidHost = BuildKit.NewObject("Solidos", root.transform, Layers.world);
             GameObject lampHost = BuildKit.NewObject("Luzes", root.transform);
             int triangles = 0;
@@ -108,14 +122,21 @@ namespace Ilhado.EditorTools
                         solids.Add(part.ToMesh("Solido" + solids.Count));
                         continue;
                     }
-                    Mesh mesh = BuildKit.SaveMesh(part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
+                    Mesh mesh = BuildKit.SaveMesh(IsRockSkin(kind) ? RockMesh(part, kind + "_" + fields[1], theme) : part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
                     triangles += part.triangles.Length / 3;
                     GameObject piece = BuildKit.NewObject(kind + " " + fields[1], root.transform, Layers.world);
-                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "cristal" ? crystal : lit, kind != "brilho" && kind != "vidro");
+                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "cristal" ? crystal : WellSkin(kind) ?? RockSkin(kind) ?? lit, kind != "brilho" && kind != "vidro" && !IsWellSkin(kind));
                     if (kind == "terra") earth.Add(piece.GetComponent<MeshFilter>());
-                    if (kind == "malha") renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
+                    if (kind == "malha" || IsRockSkin(kind)) renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
                     if (kind == "brilho") pulses.Add(renderer);
-                    if (!landmarks.Contains(fields[1]) && !fields[1].StartsWith("marco")) details.Add(renderer);
+                    string[] path = fields[1].Split('.');
+                    if (rooms.TryGetValue(path[0], out List<Renderer> inside))
+                    {
+                        bool loose = path.Length > 1 && (path[1].StartsWith("moveis") || path[1].EndsWith("_moveis"));
+                        (loose ? furniture[path[0]] : inside).Add(renderer);
+                        if (buried.Contains(path[0]) || (loose || path.Length > 1 && path[1].EndsWith("_moveis_longe")) && closed.Contains(path[0])) renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    }
+                    else if (!landmarks.Contains(fields[1]) && !fields[1].StartsWith("marco")) details.Add(renderer);
                     continue;
                 }
                 if (kind == "casca") shells.Add(fields[1]);
@@ -144,7 +165,7 @@ namespace Ilhado.EditorTools
                     list.Add(spot);
                 }
             }
-            foreach (string shell in shells) solidHost.AddComponent<MeshCollider>().sharedMesh = BuildKit.Load<Mesh>(folder + (shell.StartsWith("cobertura") ? "/terra_" : "/malha_") + shell + ".asset");
+            foreach (string shell in shells) AddShell(solidHost, model, folder, shell);
             if (solids.Count > 0) AttachSolids(solidHost, solids, folder + "/Solidos.asset");
             set.crates = Take(spots, "caixa");
             set.rooms = Take(spots, "sala");
@@ -156,9 +177,22 @@ namespace Ilhado.EditorTools
             set.fires = Take(spots, "fogo");
             set.tops = Take(spots, "mesa");
             set.views = Take(spots, "vista");
+            set.bodies = Take(spots, "corpo");
             set.beams = Take(spots, "feixe");
             set.pits = Take(spots, "cova");
             foreach (DeadzoneSet.Spot pit in set.pits) set.depth = Mathf.Max(set.depth, -pit.position.y);
+            set.doors = Take(spots, "porta");
+            set.cards = Take(spots, "cartao");
+            set.documents = Take(spots, "documento");
+            set.cleans = Take(spots, "limpo");
+            set.secrets = Take(spots, "segredo");
+            set.entries = Take(spots, "entrada");
+            set.leaves = Take(spots, "folha");
+            set.hums = Take(spots, "som");
+            foreach (DeadzoneSet.Spot hum in set.hums) if (!System.Enum.TryParse(hum.kind, out SfxId _)) Debug.LogWarning($"[Builder] Zona Morta {theme}: som desconhecido {hum.kind}");
+            foreach (DeadzoneSet.Spot drip in Take(spots, "gota")) RiseDrops(root.transform, drip, theme, rooms);
+            foreach (DeadzoneSet.Spot shaft in Take(spots, "raios")) RiseLight(root.transform, shaft, theme, rooms);
+            set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new DeadzoneSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*"), skins = rooms[spot.kind.TrimEnd('*')].ToArray(), furniture = furniture[spot.kind.TrimEnd('*')].ToArray() });
             set.earth = earth.ToArray();
             if (main)
             {
@@ -176,7 +210,7 @@ namespace Ilhado.EditorTools
                 set.pulses = pulses.ToArray();
                 set.details = details.ToArray();
             }
-            Debug.Log($"[Builder] Zona Morta {theme}: {triangles} triângulos, {solids.Count} sólidos, {lamps.Count} luzes, {set.crates.Length} caixas, {set.dens.Length} tocas.");
+            Debug.Log($"[Builder] Zona Morta {theme}: {triangles} triângulos, {solids.Count} sólidos, {lamps.Count} luzes, {set.crates.Length} caixas, {set.dens.Length} tocas, {set.areas.Length} áreas, {set.doors.Length} portas, {set.cards.Length} cartões.");
             return BuildKit.SavePrefab(root, prefabFolder + "/" + theme + ".prefab");
         }
 
@@ -219,6 +253,17 @@ namespace Ilhado.EditorTools
             MeshRenderer renderer = BuildKit.AddMesh(host, BuildKit.SaveMesh(mesh, meshFolder + "/" + theme + "/feixe.asset"), BuildKit.SaveAsset(material, AssetPaths.materials + "/Feixe_" + theme + ".mat"), false);
             renderer.receiveShadows = false;
             return renderer;
+        }
+
+        static Material Pane(Material lit)
+        {
+            var material = new Material(lit) { name = "VidroDaZona" };
+            ArtBuilder.SetTransparent(material, new Color(1f, 1f, 1f, 0.13f));
+            material.SetTexture("_EmissionMap", lit.GetTexture("_BaseMap"));
+            material.SetColor("_EmissionColor", new Color(0.16f, 0.16f, 0.16f, 1f));
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            return BuildKit.SaveAsset(material, AssetPaths.materials + "/VidroDaZona.mat");
         }
 
         static Material Crystal(Material lit)

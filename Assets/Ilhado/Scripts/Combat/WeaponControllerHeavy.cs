@@ -241,7 +241,7 @@ namespace Ilhado
                     break;
                 case WeaponAction.Rocket:
                     spec.explosionRadius = Mathf.Max(weapon.explosionRadius, spec.explosionRadius);
-                    spec.explosionDamage += weapon.explosionDamage * StatMultiplier(stats, StatId.DamagePercent);
+                    spec.explosionDamage += weapon.explosionDamage * StatMultiplier(stats, StatId.DamagePercent) * MagneticDamage(spec.homingStrength);
                     spec.girth = 0.1f;
                     break;
             }
@@ -446,6 +446,7 @@ namespace Ilhado
         {
             if (prefab == null) return null;
             HeavyGear gear = Instantiate(prefab, parent, false);
+            if (parent != null && parent.gameObject.layer == Layers.player) Layers.Spread(gear.transform, Layers.player);
             gear.gameObject.SetActive(false);
             return gear;
         }

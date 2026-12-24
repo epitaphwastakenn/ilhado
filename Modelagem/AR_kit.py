@@ -205,13 +205,15 @@ class Hull:
         if sum(U(f.normal).dot(self.near(U(f.calc_center_median()))[1]) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
         part.absorb(bm, [color], angle=60)
 
-    def decal(self, part, outline, color, sign, lift=0.006, axis='x', cuts=2):
+    def decal(self, part, outline, color, sign, lift=0.006, axis='x', cuts=2, fine=None):
         bm = bmesh.new()
         ring = [bm.verts.new((u, v, 0)) for u, v in outline]
         bm.faces.new(ring)
         bmesh.ops.triangulate(bm, faces=bm.faces)
-        for _ in range(cuts):
-            bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > 0.09], cuts=1)
+        for _ in range(7 if fine else cuts):
+            long = [e for e in bm.edges if e.calc_length() > (fine or 0.09)]
+            if not long: break
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1)
             bmesh.ops.triangulate(bm, faces=bm.faces)
         for v in bm.verts:
             u, h = v.co.x, v.co.y
@@ -440,6 +442,11 @@ def lamp(name, at, color, axis, size=1.0):
     return part.build()
 
 
+def antiglare(hull, part, back, front, wide, narrow, color='ClothBlack', lift=0.009):
+    half = [(back, wide), (front - 0.10, narrow), (front - 0.03, narrow * 0.82), (front, narrow * 0.5)]
+    hull.decal(part, half + [(z, -x) for z, x in reversed(half)], color, 1, lift, 'y', fine=0.09)
+
+
 def roundel(put, u, v, r):
     for size, tone, lift in ((1.0, 'ClothNavy', 0.007), (0.74, 'White', 0.011), (0.46, 'Hazard', 0.015)):
         put([(u + math.cos(2 * math.pi * k / 18) * r * size, v + math.sin(2 * math.pi * k / 18) * r * size) for k in range(18)], tone, lift)
@@ -462,6 +469,34 @@ def pose(views, name, which=None, fov=None, size=(960, 540)):
         if which and key not in which: continue
         shoot(os.path.join(out, key + '.png'), *view, size=size)
         print('FOTO', key)
+
+
+def ramp(value, marks):
+    for (a, ha), (b, hb) in zip(marks, marks[1:]):
+        if value <= b or (b, hb) == marks[-1]: return ha + (hb - ha) * (value - a) / (b - a)
+
+
+def shrink(parts, wide, long, tall, rigid):
+    def spot(v):
+        x, y, z = v
+        side = -1 if x < 0 else 1
+        back = 1 - min(1, max(0, (z - tall[0]) / tall[1]))
+        return Vector((side * ramp(abs(x), wide), y + (ramp(y, tall[2]) - y) * back, ramp(z, long)))
+
+    moved = {}
+    for obj in parts:
+        old = U(obj.location)
+        new = spot(old)
+        moved[obj.name] = (old, new)
+        if obj.type == 'MESH' and obj.name not in rigid:
+            for vertex in obj.data.vertices: vertex.co = P(*(spot(old + U(vertex.co)) - new))
+            obj.data.update()
+        obj.location = P(*new)
+    for obj in parts:
+        leader = rigid.get(obj.name)
+        if not leader: continue
+        old, new = moved[leader]
+        obj.location = P(*(new + moved[obj.name][0] - old))
 
 
 def report(parts):

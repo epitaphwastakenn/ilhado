@@ -37,9 +37,9 @@ namespace Ilhado
         float biteTimer;
         float clingHurt;
         PlayerAgent victim;
-        Collider body;
-        Collider ignored;
         Transform fangs;
+
+        public override bool passesPlayers => phase.Value == jumping || phase.Value == clinging;
 
         public override void Enlarge(float scale)
         {
@@ -50,42 +50,7 @@ namespace Ilhado
         protected override void Awake()
         {
             base.Awake();
-            body = GetComponent<Collider>();
             fangs = look.FindPart("presas");
-        }
-
-        public override void OnNetworkSpawn()
-        {
-            base.OnNetworkSpawn();
-            phase.OnValueChanged += OnPhase;
-        }
-
-        public override void OnNetworkDespawn()
-        {
-            phase.OnValueChanged -= OnPhase;
-            Ignore(null);
-            base.OnNetworkDespawn();
-        }
-
-        void OnPhase(byte previous, byte current)
-        {
-            if (current == clinging)
-            {
-                PlayerAgent player = Game.FindPlayer(victimId.Value);
-                Ignore(player != null ? player.GetComponent<CharacterController>() : null);
-            }
-            else if (previous == clinging)
-            {
-                Ignore(null);
-            }
-        }
-
-        void Ignore(Collider other)
-        {
-            if (ignored == other) return;
-            if (ignored != null && body != null) Physics.IgnoreCollision(body, ignored, false);
-            ignored = other;
-            if (ignored != null && body != null) Physics.IgnoreCollision(body, ignored, true);
         }
 
         public override bool ServerSteer(float dt, Vector3 position, out Vector3 desired)

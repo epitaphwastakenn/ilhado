@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [NoAutoStaticsCleanup]
+    public static class PaperStock
+    {
+        public struct Recipe
+        {
+            public Color tone;
+            public float age;
+            public float ragged;
+            public float folds;
+            public float wet;
+            public float grain;
+            public int seed;
+        }
+
+        static Sprite rule;
+
+        public static Sprite ruleSprite
+        {
+            get
+            {
+                if (rule != null) return rule;
+                var texture = new Texture2D(8, 8, TextureFormat.RGBA32, false) { name = "Regua", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var pixels = new Color32[64];
+                for (int i = 0; i < 64; i++) pixels[i] = new Color32(255, 255, 255, (byte)(i % 8 == 0 || i % 8 == 7 || i < 8 || i >= 56 ? 0 : 255));
+                texture.SetPixels32(pixels);
+                texture.Apply(false, true);
+                rule = Sprite.Create(texture, new Rect(0f, 0f, 8f, 8f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(1.5f, 1.5f, 1.5f, 1.5f));
+                return rule;
+            }
+        }
+
+        const float density = 0.45f;
+
+        static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+        static readonly Dictionary<string, Task<Color32[]>> painting = new Dictionary<string, Task<Color32[]>>();
+        static Task queue = Task.CompletedTask;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            cache.Clear();
+            painting.Clear();
+            queue = Task.CompletedTask;
+            rule = null;
+        }
+
+        public static void Prepare(string key, Vector2 size, Recipe recipe)
+        {
+            if (painting.ContainsKey(key) || cache.TryGetValue(key, out Sprite sprite) && sprite != null) return;
+            int width = Mathf.RoundToInt(size.x * density);
+            int height = Mathf.RoundToInt(size.y * density);
+            Task<Color32[]> work = queue.ContinueWith(previous => Paint(width, height, recipe), TaskScheduler.Default);
+            painting[key] = work;
+            queue = work;
+        }
+
+        public static Sprite Get(string key, Vector2 size, Recipe recipe)
+        {
+            if (cache.TryGetValue(key, out Sprite sprite) && sprite != null) return sprite;
+            int width = Mathf.RoundToInt(size.x * density);
+            int height = Mathf.RoundToInt(size.y * density);
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "Papel_" + key, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            bool ready = painting.TryGetValue(key, out Task<Color32[]> work) && work.Status == TaskStatus.RanToCompletion;
+            texture.SetPixels32(ready ? work.Result : Paint(width, height, recipe));
+            painting.Remove(key);
+            texture.Apply(false, true);
+            sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = texture.name;
+            cache[key] = sprite;
+            return sprite;
+        }
+
+        static Color32[] Paint(int width, int height, Recipe recipe)
+        {
+            var pixels = new Color32[width * height];
+            var random = new System.Random(recipe.seed);
+            float shift = recipe.seed * 13.7f;
+            var drops = new Vector3[recipe.wet > 0f ? Mathf.RoundToInt(5 + recipe.wet * 9) : 0];
+            for (int i = 0; i < drops.Length; i++) drops[i] = new Vector3((float)random.NextDouble() * width, (float)random.NextDouble() * height, Mathf.Lerp(7f, 34f, Mathf.Pow((float)random.NextDouble(), 2.2f)));
+            var stain = new Vector3(width * Mathf.Lerp(0.62f, 0.9f, (float)random.NextDouble()), height * Mathf.Lerp(0.08f, 0.3f, (float)random.NextDouble()), width * 0.13f);
+            var brown = new Color(0.46f, 0.31f, 0.14f);
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float broad = Mathf.PerlinNoise(x * 0.011f + shift, y * 0.011f + 3f);
+                    float mid = Mathf.PerlinNoise(x * 0.06f + shift, y * 0.05f + 9f);
+                    uint hash = (uint)(x * 374761393 + y * 668265263 + recipe.seed * 974711);
+                    hash = (hash ^ hash >> 13) * 1274126177u;
+                    float speck = (hash >> 16 & 1023) / 1023f;
+                    float light = 1f + (broad - 0.5f) * 0.075f + (mid - 0.5f) * 0.035f + (speck - 0.5f) * 0.05f * recipe.grain;
+                    float edge = Mathf.Min(Mathf.Min(x, width - 1 - x), Mathf.Min(y, height - 1 - y));
+                    float rag = recipe.ragged * (Mathf.PerlinNoise(x * 0.09f + shift, y * 0.09f) * 5.5f + Mathf.PerlinNoise(x * 0.35f, y * 0.35f + shift) * 2.2f);
+                    float worn = Mathf.Clamp01(1f - (edge - rag) / (width * 0.17f));
+                    float aged = recipe.age * (worn * worn * 0.42f + Mathf.Max(0f, broad - 0.58f) * 0.9f);
+                    if (recipe.folds > 0f)
+                    {
+                        light += Crease(y - height * 0.335f + (mid - 0.5f) * 2f, recipe.folds) + Crease(y - height * 0.668f + (mid - 0.5f) * 2f, recipe.folds);
+                        if (recipe.folds > 0.8f) light += Crease(x - width * 0.5f + (mid - 0.5f) * 2f, recipe.folds);
+                    }
+                    if (recipe.age > 0.55f)
+                    {
+                        float ring = Mathf.Sqrt((x - stain.x) * (x - stain.x) + (y - stain.y) * (y - stain.y)) + (mid - 0.5f) * 5f;
+                        aged += Mathf.Clamp01(1f - Mathf.Abs(ring - stain.z) / 2.6f) * 0.34f * Mathf.Clamp01(broad * 2f) + (ring < stain.z ? 0.05f : 0f);
+                    }
+                    for (int d = 0; d < drops.Length; d++)
+                    {
+                        float dx = x - drops[d].x;
+                        float dy = y - drops[d].y;
+                        float reach = drops[d].z * (0.9f + mid * 0.25f);
+                        float distance = dx * dx + dy * dy;
+                        if (distance > (reach + 3f) * (reach + 3f)) continue;
+                        distance = Mathf.Sqrt(distance);
+                        light -= distance < reach ? 0.06f * recipe.wet : 0f;
+                        light -= Mathf.Clamp01(1f - Mathf.Abs(distance - reach) / 2.2f) * 0.13f * recipe.wet;
+                    }
+                    Color tone = Color.Lerp(recipe.tone * light, brown, Mathf.Clamp01(aged) * 0.6f);
+                    tone.a = Mathf.Clamp01(edge - rag + 0.8f);
+                    pixels[y * width + x] = tone;
+                }
+            }
+            return pixels;
+        }
+
+        static float Crease(float distance, float strength)
+        {
+            float near = Mathf.Abs(distance);
+            if (near > 9f) return 0f;
+            return near < 1.1f ? -0.13f * strength : (distance > 0f ? 0.05f : -0.045f) * strength * (1f - near / 9f);
+        }
+    }
+}

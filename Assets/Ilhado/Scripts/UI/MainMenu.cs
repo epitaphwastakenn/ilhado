@@ -10,11 +10,13 @@ namespace Ilhado
     public class MainMenu : UiScreen, IMenuFocus
     {
         public float columnLeft = 120f;
-        public float columnTop = 410f;
-        public float buttonWidth = 420f;
-        public float buttonHeight = 60f;
-        public float buttonSpacing = 10f;
-        public float panelLeft = 620f;
+        public float titleHeight = 118f;
+        public float buttonWidth = 400f;
+        public float mainButton = 62f;
+        public float sideButton = 54f;
+        public float buttonSpacing = 7f;
+        public float groupSpacing = 24f;
+        public float panelLeft = 740f;
         public float panelWidth = 880f;
         public float hostHeight = 756f;
         public float joinHeight = 736f;
@@ -27,19 +29,32 @@ namespace Ilhado
             Join
         }
 
+        const string remadeVersion = "0.7.1";
         static readonly string[] failureWords = { "falha", "perdida", "recus", "indisponível", "digite", "não foi possível", "desconectado pelo" };
-        static readonly Color buttonNormal = new Color(0.08f, 0.09f, 0.11f, 0.72f);
-        static readonly Color buttonHover = new Color(0.2f, 0.22f, 0.26f, 0.92f);
+        const float plateEdge = 22f;
+        const float titleGap = 134f;
+        const float footerRoom = 128f;
+        static readonly Color plateRest = new Color(0.03f, 0.06f, 0.08f, 0f);
+        static readonly Color plateHover = new Color(0.03f, 0.06f, 0.08f, 0.62f);
+        static readonly Color platePressed = new Color(0.03f, 0.06f, 0.08f, 0.86f);
+        static readonly Color seaShade = new Color(0.015f, 0.045f, 0.065f, 1f);
+        static readonly Color cream = new Color(0.985f, 0.955f, 0.89f, 1f);
 
         readonly List<UiCoreTween> buttonTweens = new List<UiCoreTween>();
         readonly List<GameObject> worldRows = new List<GameObject>();
         readonly StringBuilder builder = new StringBuilder(256);
 
         UiCoreTween titleTween;
+        RectTransform titleBlock;
+        bool greeted;
+        bool built;
+        float columnTop;
         TextMeshProUGUI profileLabel;
         TextMeshProUGUI menuStatus;
         Button hostButton;
         Button joinButton;
+        Button journalButton;
+        bool titleCovered;
         MenuButtonFx hostFx;
         MenuButtonFx joinFx;
         RectTransform hostPanel;
@@ -80,28 +95,30 @@ namespace Ilhado
         protected override void Build()
         {
             UiKit.Stretch(rect);
-            Image shade = UiKit.Panel(rect, "Shade", new Color(0f, 0f, 0f, 0.85f), false);
+            Image shade = UiKit.Panel(rect, "Shade", new Color(seaShade.r, seaShade.g, seaShade.b, 0.74f), false);
             shade.sprite = UiCoreStyle.horizontalFadeSprite;
             RectTransform shadeRect = shade.rectTransform;
             shadeRect.anchorMin = new Vector2(0f, 0f);
             shadeRect.anchorMax = new Vector2(0f, 1f);
             shadeRect.pivot = new Vector2(0f, 0.5f);
             shadeRect.anchoredPosition = Vector2.zero;
-            shadeRect.sizeDelta = new Vector2(1300f, 0f);
-            Image bottomShade = UiKit.Panel(rect, "BottomShade", new Color(0f, 0f, 0f, 0.6f), false);
+            shadeRect.sizeDelta = new Vector2(1060f, 0f);
+            Image bottomShade = UiKit.Panel(rect, "BottomShade", new Color(seaShade.r, seaShade.g, seaShade.b, 0.42f), false);
             bottomShade.sprite = UiCoreStyle.verticalFadeSprite;
             RectTransform bottomRect = bottomShade.rectTransform;
             bottomRect.anchorMin = new Vector2(0f, 0f);
             bottomRect.anchorMax = new Vector2(1f, 0f);
             bottomRect.pivot = new Vector2(0.5f, 0f);
             bottomRect.anchoredPosition = Vector2.zero;
-            bottomRect.sizeDelta = new Vector2(0f, 260f);
+            bottomRect.sizeDelta = new Vector2(0f, 190f);
             BuildTitle();
             BuildColumn();
             BuildFooter();
             BuildHostPanel();
             BuildJoinPanel();
             BuildQuickPanel();
+            built = true;
+            Arrange();
             GameEvents.connectionStatus += OnConnectionStatus;
         }
 
@@ -111,56 +128,94 @@ namespace Ilhado
             base.OnDestroy();
         }
 
+        void OnRectTransformDimensionsChange()
+        {
+            if (built) Arrange();
+        }
+
         void BuildTitle()
         {
-            RectTransform block = UiKit.CreateRect("TitleBlock", rect);
-            UiCoreStyle.TopLeft(block, columnLeft, 100f, 1100f, 250f);
-            if (UiCoreStyle.shadowText == null)
-            {
-                TextMeshProUGUI shadow = UiCoreStyle.Line(UiKit.Label(block, "TitleShadow", "ILHADO", 160f, new Color(0f, 0f, 0f, 0.45f), TextAlignmentOptions.TopLeft));
-                shadow.fontStyle = FontStyles.Bold;
-                shadow.characterSpacing = 6f;
-                UiCoreStyle.TopLeft(shadow.rectTransform, 6f, 7f, 1100f, 180f);
-            }
-            TextMeshProUGUI title = UiCoreStyle.Line(UiCoreStyle.Text(block, "Title", "ILHADO", 160f, Color.white, TextAlignmentOptions.TopLeft));
-            title.fontStyle = FontStyles.Bold;
-            title.characterSpacing = 6f;
-            UiCoreStyle.TopLeft(title.rectTransform, 0f, 0f, 1100f, 180f);
-            Image accent = UiKit.Panel(block, "Accent", UiTheme.accent, false);
-            UiCoreStyle.TopLeft(accent.rectTransform, 10f, 184f, 150f, 6f);
-            TextMeshProUGUI tagline = UiCoreStyle.Line(UiCoreStyle.Text(block, "Tagline", "sobreviva, construa, saqueie", UiTheme.headerSize, new Color(0.88f, 0.9f, 0.94f, 1f), TextAlignmentOptions.TopLeft));
-            UiCoreStyle.TopLeft(tagline.rectTransform, 8f, 202f, 1000f, 44f);
-            titleTween = UiCoreTween.Attach(block, 0.45f);
+            titleBlock = UiKit.CreateRect("TitleBlock", rect);
+            float width = MenuTitle.WidthFor(titleHeight);
+            UiCoreStyle.TopLeft(titleBlock, columnLeft, 0f, width, titleHeight + 100f);
+            RectTransform letters = UiKit.CreateRect("Title", titleBlock);
+            letters.gameObject.AddComponent<Canvas>();
+            var title = letters.gameObject.AddComponent<MenuTitle>();
+            title.color = cream;
+            title.raycastTarget = false;
+            UiCoreStyle.TopLeft(letters, 0f, 0f, width, titleHeight);
+            TextMeshProUGUI tagline = UiCoreStyle.Line(UiCoreStyle.Text(titleBlock, "Tagline", "sobreviva, construa, saqueie", 27f, cream, TextAlignmentOptions.TopLeft));
+            UiCoreStyle.TopLeft(tagline.rectTransform, 0f, titleHeight + 48f, width, 40f);
+            titleTween = UiCoreTween.Attach(titleBlock, 0.4f);
         }
 
         void BuildColumn()
         {
-            float y = columnTop;
-            hostButton = AddMenuButton("Host", "Hospedar", () => ToggleSection(Section.Host), ref y);
-            joinButton = AddMenuButton("Join", "Entrar", () => ToggleSection(Section.Join), ref y);
-            AddMenuButton("Character", "Personagem", OpenCreator, ref y);
-            AddMenuButton("Settings", "Configurações", OpenSettings, ref y);
-            AddMenuButton("Quit", "Sair", Quit, ref y);
+            hostButton = AddMenuButton("Host", "Hospedar", () => ToggleSection(Section.Host), true);
+            joinButton = AddMenuButton("Join", "Entrar", () => ToggleSection(Section.Join), true);
+            AddMenuButton("Character", "Personagem", OpenCreator, false);
+            journalButton = AddMenuButton("Journal", "Arquivos", OpenJournal, false);
+            AddMenuButton("Settings", "Configurações", OpenSettings, false);
+            AddMenuButton("Quit", "Sair", Quit, false);
             hostFx = hostButton.GetComponent<MenuButtonFx>();
             joinFx = joinButton.GetComponent<MenuButtonFx>();
-            profileLabel = UiCoreStyle.Line(UiCoreStyle.Text(rect, "Profile", string.Empty, UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.TopLeft));
-            UiCoreStyle.TopLeft(profileLabel.rectTransform, columnLeft + 4f, y + 10f, buttonWidth + 60f, 30f);
+            profileLabel = UiCoreStyle.Line(UiCoreStyle.Text(rect, "Profile", string.Empty, UiTheme.bodySize, cream, TextAlignmentOptions.TopLeft));
+            UiCoreStyle.TopLeft(profileLabel.rectTransform, columnLeft, 0f, buttonWidth + 60f, 30f);
             menuStatus = UiCoreStyle.Text(rect, "Status", string.Empty, UiTheme.smallSize, UiTheme.accent, TextAlignmentOptions.TopLeft);
-            UiCoreStyle.TopLeft(menuStatus.rectTransform, columnLeft + 4f, y + 44f, buttonWidth + 40f, 60f);
+            UiCoreStyle.TopLeft(menuStatus.rectTransform, columnLeft, 0f, buttonWidth + 40f, 60f);
         }
 
-        Button AddMenuButton(string name, string label, UnityAction action, ref float y)
+        void Arrange()
         {
-            Button button = UiCoreStyle.MenuButton(rect, name, label, action, UiTheme.headerSize);
+            Rect room = rect.rect;
+            if (room.width < 10f || room.height < 10f) return;
+            bool hidden = SecretJournal.isEmpty;
+            journalButton.gameObject.SetActive(!hidden);
+            float top = Mathf.Clamp(room.height * 0.115f, 48f, 132f);
+            titleTween.SetHome(new Vector2(columnLeft, -top));
+            columnTop = top + titleHeight + titleGap;
+            float wanted = mainButton * 2f + sideButton * (hidden ? 3f : 4f) + buttonSpacing * (hidden ? 4f : 5f) + groupSpacing;
+            float squeeze = Mathf.Clamp((room.height - columnTop - footerRoom) / wanted, 0.68f, 1f);
+            float y = columnTop;
+            for (int i = 0; i < buttonTweens.Count; i++)
+            {
+                GameObject item = buttonTweens[i].gameObject;
+                if (hidden && item == journalButton.gameObject) continue;
+                float height = (i < 2 ? mainButton : sideButton) * squeeze;
+                if (i == 2) y += groupSpacing * squeeze;
+                var itemRect = (RectTransform)item.transform;
+                itemRect.sizeDelta = new Vector2(buttonWidth, height);
+                buttonTweens[i].SetHome(new Vector2(columnLeft - plateEdge, -y));
+                y += height + buttonSpacing * squeeze;
+            }
+            profileLabel.rectTransform.anchoredPosition = new Vector2(columnLeft, -y - 16f * squeeze);
+            menuStatus.rectTransform.anchoredPosition = new Vector2(columnLeft, -y - 16f * squeeze - 32f);
+            float left = Mathf.Max(columnLeft + buttonWidth, Mathf.Min(panelLeft, room.width - panelWidth - 40f));
+            titleCovered = left < columnLeft + titleBlock.sizeDelta.x + 16f;
+            float drop = Mathf.Clamp((room.height - hostHeight) * 0.5f - 8f, 0f, 10f);
+            hostTween.SetHome(new Vector2(left, -drop));
+            joinTween.SetHome(new Vector2(left, -drop));
+            quickTween.SetHome(new Vector2(left, -columnTop));
+        }
+
+        Button AddMenuButton(string name, string label, UnityAction action, bool main)
+        {
+            Button button = UiCoreStyle.MenuButton(rect, name, label, action, main ? 38f : 31f);
             ColorBlock colors = button.colors;
-            colors.normalColor = buttonNormal;
-            colors.highlightedColor = buttonHover;
-            colors.selectedColor = buttonHover;
+            colors.normalColor = plateRest;
+            colors.highlightedColor = plateHover;
+            colors.selectedColor = plateHover;
+            colors.pressedColor = platePressed;
+            colors.fadeDuration = 0.18f;
             button.colors = colors;
+            TextMeshProUGUI caption = UiCoreStyle.Caption(button);
+            if (UiCoreStyle.shadowText != null) caption.fontSharedMaterial = UiCoreStyle.shadowText;
+            var fx = button.GetComponent<MenuButtonFx>();
+            fx.animationTime = 0.2f;
+            fx.SetColor(cream);
             var buttonRect = (RectTransform)button.transform;
-            UiCoreStyle.TopLeft(buttonRect, columnLeft, y, buttonWidth, buttonHeight);
-            buttonTweens.Add(UiCoreTween.Attach(buttonRect, 0.24f));
-            y += buttonHeight + buttonSpacing;
+            UiCoreStyle.TopLeft(buttonRect, columnLeft - plateEdge, 0f, buttonWidth, main ? mainButton : sideButton);
+            buttonTweens.Add(UiCoreTween.Attach(buttonRect, 0.3f));
             return button;
         }
 
@@ -254,7 +309,7 @@ namespace Ilhado
         void BuildQuickPanel()
         {
             quickPanel = UiKit.CreateRect("QuickServers", rect);
-            UiCoreStyle.TopLeft(quickPanel, panelLeft, columnTop, 760f, 300f);
+            UiCoreStyle.TopLeft(quickPanel, panelLeft, 0f, 760f, 300f);
             quickTitle = UiCoreStyle.Line(UiCoreStyle.Text(quickPanel, "Title", string.Empty, UiTheme.bodySize, UiTheme.accent, TextAlignmentOptions.TopLeft));
             quickTitle.fontStyle = FontStyles.Bold;
             UiCoreStyle.TopLeft(quickTitle.rectTransform, 2f, 0f, 740f, 32f);
@@ -323,18 +378,27 @@ namespace Ilhado
         {
             transform.SetAsLastSibling();
             RefreshProfile();
+            Arrange();
             Section current = section;
             section = Section.None;
             hostTween.Hide();
             joinTween.Hide();
             quickTween.Hide();
             quickShown = false;
-            if (current == Section.None) titleTween.In(new Vector2(-40f, 0f));
+            titleTween.duration = greeted ? 0.4f : 1.3f;
+            if (current == Section.None || !titleCovered) titleTween.In(new Vector2(0f, greeted ? 0f : -14f));
             else titleTween.Hide();
-            for (int i = 0; i < buttonTweens.Count; i++) buttonTweens[i].In(new Vector2(-60f, 0f), 0.08f + i * 0.045f);
+            for (int i = 0; i < buttonTweens.Count; i++)
+            {
+                if (buttonTweens[i].gameObject == journalButton.gameObject && SecretJournal.isEmpty) continue;
+                buttonTweens[i].duration = greeted ? 0.24f : 0.7f;
+                buttonTweens[i].In(new Vector2(-14f, 0f), greeted ? i * 0.02f : 0.35f + i * 0.09f);
+            }
+            greeted = true;
             if (current != Section.None) ShowSection(current);
             else FocusDefault();
             RefreshPins();
+            if (root != null) root.Named(RefreshProfile);
         }
 
         public void FocusDefault()
@@ -367,8 +431,8 @@ namespace Ilhado
         {
             Section previous = section;
             section = target;
-            if (previous == Section.None && target != Section.None) titleTween.Out(new Vector2(-30f, 0f), false);
-            else if (previous != Section.None && target == Section.None) titleTween.In(new Vector2(-30f, 0f));
+            if (titleCovered && previous == Section.None && target != Section.None) titleTween.Out(new Vector2(-20f, 0f), false);
+            else if (previous != Section.None && target == Section.None && !titleTween.isShown) titleTween.In(new Vector2(-20f, 0f));
             if (previous == Section.Host && target != Section.Host) hostTween.Out(new Vector2(40f, 0f), true);
             if (previous == Section.Join && target != Section.Join) joinTween.Out(new Vector2(40f, 0f), true);
             if (target == Section.Host && previous != Section.Host)
@@ -446,7 +510,7 @@ namespace Ilhado
             TextMeshProUGUI infoLabel = UiCoreStyle.Line(UiKit.Label(rowRect, "Info", builder.ToString(), UiTheme.tinySize, UiTheme.textDim, TextAlignmentOptions.BottomLeft));
             UiKit.Stretch(infoLabel.rectTransform, 14f, 290f, 30f, 7f);
             string worldName = summary.name;
-            Button play = UiCoreStyle.AccentButton(rowRect, "Continue", "Continuar", () => Continue(worldName), UiTheme.smallSize);
+            Button play = UiCoreStyle.AccentButton(rowRect, "Continue", "Continuar", () => Continue(worldName, summary.gameVersion), UiTheme.smallSize);
             UiKit.Place((RectTransform)play.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-126f, 0f), new Vector2(150f, 42f));
             Button remove = UiCoreStyle.Button(rowRect, "Delete", "Apagar", () => Delete(worldName), UiTheme.smallSize);
             UiKit.Place((RectTransform)remove.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f), new Vector2(110f, 42f));
@@ -534,10 +598,19 @@ namespace Ilhado
             config.pvp = pvpToggle.value;
             config.coop = coopToggle.value;
             GameSettings.Save();
-            if (!session.HostNew(config) && string.IsNullOrEmpty(hostStatus.text)) SetStatus(hostStatus, "Não foi possível hospedar o mundo.");
+            root.Named(() =>
+            {
+                if (!session.HostNew(config) && string.IsNullOrEmpty(hostStatus.text)) SetStatus(hostStatus, "Não foi possível hospedar o mundo.");
+            });
         }
 
-        void Continue(string worldName)
+        void Continue(string worldName, string version)
+        {
+            if (!GameVersion.IsNewer(remadeVersion, string.IsNullOrEmpty(version) ? "0.1.0" : version)) Load(worldName);
+            else root.Confirm("O mapa mudou", "Este mundo é de uma versão anterior. A Zona Morta foi refeita e outros lugares do mapa podem ter mudado de posição. Bases e itens continuam salvos, mas uma base pode ficar fora do lugar.", "Abrir assim mesmo", () => Load(worldName));
+        }
+
+        void Load(string worldName)
         {
             SessionManager session = Game.session;
             if (session == null)
@@ -546,7 +619,7 @@ namespace Ilhado
                 return;
             }
             GameSettings.Save();
-            session.HostLoad(worldName);
+            root.Named(() => session.HostLoad(worldName));
         }
 
         void Delete(string worldName)
@@ -587,12 +660,17 @@ namespace Ilhado
             GameSettings.lastAddress = address;
             GameSettings.lastPort = port;
             GameSettings.Save();
-            session.Join(address, port);
+            root.Named(() => session.Join(address, port));
         }
 
         void OpenCreator()
         {
             if (root != null) root.OpenCreator();
+        }
+
+        void OpenJournal()
+        {
+            if (root != null) root.OpenJournal();
         }
 
         void OpenSettings()

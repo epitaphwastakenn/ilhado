@@ -8,6 +8,19 @@ namespace Ilhado
 
         public EnemyBehaviour special => behaviour;
         public bool isStaggered => staggerTimer > 0f;
+        public static bool IsOuterFrame(RaycastHit[] hits, int index, int count)
+        {
+            if (!(hits[index].collider is CharacterController frame) || frame.gameObject.layer != Layers.enemy) return false;
+            for (int i = index + 1; i < count; i++)
+            {
+                Collider next = hits[i].collider;
+                if (next == null) continue;
+                if (next.transform.IsChildOf(frame.transform)) return true;
+                if (next.gameObject.layer != Layers.enemy) return false;
+            }
+            return false;
+        }
+
         public bool isLeaving => returning || dismissed;
         public bool isGrounded => controller != null && controller.enabled && controller.isGrounded;
         public Vector3 facing => Forward();
@@ -52,6 +65,12 @@ namespace Ilhado
             planarVelocity = Flat(velocity);
             verticalSpeed = 0f;
             if (controller == null || !controller.enabled) return CollisionFlags.None;
+            if (IsBarred(transform.position, planarVelocity * dt))
+            {
+                planarVelocity = Vector3.zero;
+                controller.Move(new Vector3(0f, velocity.y * dt, 0f));
+                return CollisionFlags.Sides;
+            }
             return controller.Move(velocity * dt);
         }
 

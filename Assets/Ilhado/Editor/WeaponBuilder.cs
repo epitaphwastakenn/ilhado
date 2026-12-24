@@ -728,7 +728,7 @@ namespace Ilhado.EditorTools
 
         static void BuildMods(Material glow)
         {
-            Mod("mod_balas_magneticas", "Balas Magnéticas", "Suas balas fazem curva em direção a inimigos e jogadores próximos.", Rarity.Epic, glow, new ModEffect(StatId.MagneticStrength, 6f), new ModEffect(StatId.MagneticRange, 12f));
+            Mod("mod_balas_magneticas", "Balas Magnéticas", "Suas balas fazem curva até quem estiver por perto, mas batem com 33% menos força. Cada nível devolve parte do dano.", Rarity.Epic, glow, new ModEffect(StatId.MagneticStrength, 6f), new ModEffect(StatId.MagneticRange, 7f));
             Mod("mod_ricochete", "Ricochete", "Ao acertar um alvo, a bala quica para o próximo alvo por perto.", Rarity.Rare, glow, new ModEffect(StatId.Ricochet, 2f));
             Mod("mod_perfurante", "Perfurante", "As balas atravessam até 2 alvos.", Rarity.Rare, glow, new ModEffect(StatId.Pierce, 2f));
             Mod("mod_bala_explosiva", "Bala Explosiva", "As balas explodem no impacto. Cuidado com a parede na sua cara.", Rarity.Epic, glow, new ModEffect(StatId.ExplosionRadius, 2f), new ModEffect(StatId.ExplosionDamagePercent, 35f));

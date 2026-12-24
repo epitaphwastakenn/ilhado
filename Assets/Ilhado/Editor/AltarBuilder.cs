@@ -19,7 +19,7 @@ namespace Ilhado.EditorTools
         const string sparkMaterialPath = AssetPaths.materials + "/AltarFaisca.mat";
         const string emberMaterialPath = AssetPaths.materials + "/Fx/FxEmberHot.mat";
         const string beamTexturePath = AssetPaths.art + "/AltarFeixe.png";
-        const float pillarRing = 3.85f;
+        const string solidPrefix = "Colisao_";
         const float beamHeight = 95f;
 
         static readonly string[] skins = { "ilha", "tundra", "deserto" };
@@ -143,7 +143,7 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(mesh, meshFolder + "/Feixe.asset");
         }
 
-        static Mesh Merge(string name, BlenderModel model, bool pillars, params string[] parts)
+        static Mesh Merge(string name, BlenderModel model, params string[] parts)
         {
             var points = new List<Vector3>();
             var normals = new List<Vector3>();
@@ -152,20 +152,11 @@ namespace Ilhado.EditorTools
             foreach (string part in parts)
             {
                 BlenderPart source = model.Part(part);
-                int copies = pillars && part == "Pilar" ? 3 : 1;
-                for (int k = 0; k < copies; k++)
-                {
-                    Quaternion turn = part == "Pilar" ? Quaternion.Euler(0f, k * 120f, 0f) : Quaternion.identity;
-                    Vector3 shift = part == "Pilar" ? turn * Vector3.forward * pillarRing : source.pivot;
-                    int first = points.Count;
-                    for (int i = 0; i < source.points.Length; i++)
-                    {
-                        points.Add(turn * source.points[i] + shift);
-                        normals.Add(turn * source.normals[i]);
-                        uvs.Add(source.uvs[i]);
-                    }
-                    for (int i = 0; i < source.triangles.Length; i++) triangles.Add(first + source.triangles[i]);
-                }
+                int first = points.Count;
+                for (int i = 0; i < source.points.Length; i++) points.Add(source.points[i] + source.pivot);
+                normals.AddRange(source.normals);
+                uvs.AddRange(source.uvs);
+                for (int i = 0; i < source.triangles.Length; i++) triangles.Add(first + source.triangles[i]);
             }
             var mesh = new Mesh { name = name, indexFormat = points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(points);
@@ -176,6 +167,20 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(mesh, meshFolder + "/" + name + ".asset");
         }
 
+        static Mesh Single(BlenderModel model, string part) => BuildKit.SaveMesh(model.Part(part).ToMesh(part), meshFolder + "/" + part + ".asset");
+
+        static void Solids(Transform root, BlenderModel model)
+        {
+            Transform holder = BuildKit.NewObject("Colisores", root, Layers.world).transform;
+            foreach (BlenderPart part in model.parts)
+            {
+                if (!part.name.StartsWith(solidPrefix)) continue;
+                var shell = BuildKit.NewObject(part.name, holder, Layers.world).AddComponent<MeshCollider>();
+                shell.convex = true;
+                shell.sharedMesh = Single(model, part.name);
+            }
+        }
+
         static void Altar(Material beam, Material echo, GameObject burst, GameObject release)
         {
             GameObject root = BuildKit.NewObject("ChallengeAltar", null, Layers.world);
@@ -183,21 +188,24 @@ namespace Ilhado.EditorTools
             network.SynchronizeTransform = true;
             var altar = root.AddComponent<ChallengeAltar>();
             altar.stones = new GameObject[skins.Length];
+            altar.rings = new GameObject[skins.Length];
+            altar.halo = BuildKit.NewObject("Anel", root.transform, Layers.world).transform;
             BlenderModel model = null;
             for (int i = 0; i < skins.Length; i++)
             {
                 model = BlenderModel.Load("CHEFES/altar_" + skins[i]);
-                GameObject stone = BuildKit.NewObject("Pedra_" + skins[i], root.transform, Layers.world);
-                Mesh mesh = Merge("Pedra_" + skins[i], model, true, "Base", "Cobertura", "Pedestal", "Pilar");
-                BuildKit.AddMesh(stone, mesh, lit);
-                stone.AddComponent<MeshCollider>().sharedMesh = mesh;
-                stone.SetActive(i == 0);
-                altar.stones[i] = stone;
+                altar.stones[i] = BuildKit.NewObject("Pedra_" + skins[i], root.transform, Layers.world);
+                BuildKit.AddMesh(altar.stones[i], Merge("Pedra_" + skins[i], model, "Pedra", "Cobertura"), lit);
+                altar.stones[i].SetActive(i == 0);
+                BlenderPart band = model.Part("Anel");
+                altar.halo.localPosition = band.pivot;
+                altar.rings[i] = BuildKit.NewObject("Anel_" + skins[i], altar.halo, Layers.world);
+                BuildKit.AddMesh(altar.rings[i], BuildKit.SaveMesh(band.ToMesh("Anel_" + skins[i]), meshFolder + "/Anel_" + skins[i] + ".asset"), lit);
+                altar.rings[i].SetActive(i == 0);
             }
-            altar.floorGlow = BuildKit.AddMesh(BuildKit.NewObject("Canais", root.transform, Layers.world), Merge("Canais", model, false, "Canais", "Nucleo"), glow, false);
-            Mesh runes = BuildKit.SaveMesh(model.Part("Runas").ToMesh("Runas"), meshFolder + "/Runas.asset");
-            BlenderPart gem = model.Part("Cristal");
-            Mesh crystal = BuildKit.SaveMesh(gem.ToMesh("Cristal"), meshFolder + "/Cristal.asset");
+            Solids(root.transform, model);
+            altar.floorGlow = BuildKit.AddMesh(BuildKit.NewObject("Canais", root.transform, Layers.world), Single(model, "Canais"), glow, false);
+            altar.haloGlow = BuildKit.AddMesh(BuildKit.NewObject("AnelRunas", altar.halo, Layers.world), Single(model, "AnelRunas"), glow, false);
             Mesh ray = RayMesh();
             altar.runes = new Renderer[3];
             altar.crystals = new Transform[3];
@@ -205,13 +213,10 @@ namespace Ilhado.EditorTools
             altar.rays = new Transform[3];
             for (int i = 0; i < 3; i++)
             {
-                Quaternion turn = Quaternion.Euler(0f, i * 120f, 0f);
-                GameObject glyphs = BuildKit.NewObject("Runas" + i, root.transform, Layers.world);
-                glyphs.transform.SetLocalPositionAndRotation(turn * Vector3.forward * pillarRing, turn);
-                altar.runes[i] = BuildKit.AddMesh(glyphs, runes, glow, false);
+                altar.runes[i] = BuildKit.AddMesh(BuildKit.NewObject("Runas" + i, root.transform, Layers.world), Single(model, "Runas" + i), glow, false);
                 GameObject jewel = BuildKit.NewObject("Cristal" + i, root.transform, Layers.world);
-                jewel.transform.SetLocalPositionAndRotation(turn * (Vector3.forward * pillarRing + gem.pivot), turn);
-                altar.crystalRenderers[i] = BuildKit.AddMesh(jewel, crystal, glow, false);
+                jewel.transform.localPosition = model.Part("Cristal" + i).pivot;
+                altar.crystalRenderers[i] = BuildKit.AddMesh(jewel, Single(model, "Cristal" + i), glow, false);
                 altar.crystals[i] = jewel.transform;
                 GameObject bolt = BuildKit.NewObject("Raio" + i, root.transform, Layers.world);
                 BuildKit.AddMesh(bolt, ray, glow, false);

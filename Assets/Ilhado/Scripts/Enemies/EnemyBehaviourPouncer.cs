@@ -27,6 +27,8 @@ namespace Ilhado
         float run;
         float hurtCry;
 
+        public override bool passesPlayers => phase.Value == flying;
+
         protected override void Awake()
         {
             base.Awake();
@@ -69,7 +71,7 @@ namespace Ilhado
             float distance = Planar(target.transform.position, position);
             if (distance < pounceRange.x || distance > pounceRange.y || Mathf.Abs(target.transform.position.y - position.y) > 2.6f || !enemy.Reaches(target)) return false;
             Enter(crouching);
-            CryRpc(SfxId.ZombieAggro, 1f, Random.Range(1.4f, 1.6f));
+            CryRpc(SfxId.RipperShriek, 1f, Random.Range(0.96f, 1.05f));
             return true;
         }
 
@@ -98,10 +100,10 @@ namespace Ilhado
                 Vector3 push = Flat(to - from).normalized;
                 if (enemy.Hurt(near, pounceDamage, push, DamageSource.Melee))
                 {
-                    if (near.motor != null) near.motor.AddImpulse(push * 6.5f + Vector3.up * 1.6f);
+                    if (near.motor != null) near.motor.ServerKnock(push * 6.5f + Vector3.up * 1.6f);
                     near.vitals.ApplySlow(30f, 1.1f);
                 }
-                CryRpc(SfxId.ZombieAttack, 1f, 1.35f);
+                CryRpc(SfxId.RipperAttack, 1f, 1f);
                 Land(sprawlTime);
                 return true;
             }
@@ -121,7 +123,7 @@ namespace Ilhado
             if (enemy.health.Value > amount && hurtCry <= 0f)
             {
                 hurtCry = Random.Range(0.9f, 1.8f);
-                CryRpc(SfxId.ZombieHurt, 0.7f, Random.Range(1.25f, 1.45f));
+                CryRpc(SfxId.RipperHurt, 0.9f, Random.Range(0.95f, 1.06f));
             }
             return amount;
         }
@@ -146,16 +148,18 @@ namespace Ilhado
             UndeadPose pose = body.Walk(speed01, 0.15f + run * 0.2f);
             Twitch(ref pose);
             if (run > 0f) pose = UndeadPose.Mix(pose, Gallop(speed01), run);
-            body.Swipe(ref pose, phase.Value == 0 ? look.windup01 : 0f, look.strike01);
+            body.Swipe(ref pose, phase.Value == 0 ? look.windup01 : 0f, phase.Value == 0 ? look.strike01 : 0f);
             body.Flinch(ref pose);
             float sharpness = look.strike01 > 0f ? 30f : 18f;
             switch (phase.Value)
             {
                 case crouching:
                     Crouch(ref pose, Mathf.Clamp01(phaseAge / crouchTime));
+                    body.Blaze(Mathf.Clamp01(phaseAge / crouchTime * 2f));
                     break;
                 case flying:
                     Fly(ref pose);
+                    body.Blaze(1f);
                     sharpness = 26f;
                     break;
                 case sprawled:
@@ -216,6 +220,7 @@ namespace Ilhado
             low.jaw.x = 44f * t;
             low.armL = new Vector3(-20f, 0f, -26f);
             low.armR = new Vector3(-20f, 0f, 26f);
+            low.gripL = low.gripR = 0.7f;
             pose = UndeadPose.Mix(pose, low, t * 1.6f);
         }
 
@@ -233,6 +238,7 @@ namespace Ilhado
             pose.armR = new Vector3(-152f, 0f, 20f);
             pose.foreL = pose.foreR = new Vector3(-14f, 0f, 0f);
             pose.handL = pose.handR = new Vector3(28f, 0f, 0f);
+            pose.gripL = pose.gripR = -0.3f;
             pose.legL = new Vector3(6f, 0f, -8f);
             pose.legR = new Vector3(-24f, 0f, 8f);
             pose.shinL = new Vector3(36f, 0f, 0f);

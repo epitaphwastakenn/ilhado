@@ -152,6 +152,7 @@ As quatro primeiras aparecem na Zona Morta e, bem raramente, em saque militar. O
 - **Nível das melhorias:** duas iguais viram uma mais forte, até o nível 5. Duas de +15% de dano viram uma de +20%.
 - **Projéteis extras** somam dano em gente e criaturas, mas em construções o tiro vale sempre o mesmo.
 - **Ataque do céu**, no comerciante: o **Rádio de Ataque Aéreo** (3500 moedas) chama três aviões, e o **Canhão Orbital** (9000) chama um laser do espaço. Mire no chão, clique e saia de perto.
+- **Ataque em caverna:** a **Toupeira** (6500 moedas) só funciona em cavernas. Aponte o lugar lá dentro ou a entrada fechada, clique e afaste-se: em uns 20 segundos ela estoura a parede, avança e explode. Dois bons atiradores conseguem pará-la.
 
 ### Acessórios
 
@@ -187,7 +188,7 @@ O **lança-granadas** vai em qualquer arma de fogo e usa as granadas da mochila,
 
 ## Bases
 
-Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e peças diagonais de madeira, pedra e metal. Duas fundações diagonais fecham um quadrado, a parede diagonal fecha o lado inclinado, e a meia parede empilha ou vira parapeito. Paredes encaixam em cima de paredes, e destruir a fundação não derruba o resto. Dá para construir dentro de cavernas, trancar a entrada delas e deixar árvores dentro da base.
+Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e peças diagonais de madeira, pedra e metal. Duas fundações diagonais fecham um quadrado, paredes, portas e janelas comuns encaixam no lado inclinado, e a meia parede empilha ou vira parapeito. Paredes encaixam em cima de paredes, e destruir a fundação não derruba o resto. Dá para construir dentro de cavernas, trancar a entrada delas e deixar árvores dentro da base.
 
 | Material | Vida | C4 para derrubar |
 | --- | ---: | ---: |
@@ -247,7 +248,7 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 | Picape | 2 + 2 na caçamba | 8x6 | Os mesmos lugares |
 | Jipe | 4 | 6x4 | Os mesmos lugares, mais comum no Deserto |
 | Caminhão Militar | 2 + 4 na caçamba | 10x8 | Bases militares |
-| Helicóptero | 4 | 6x6 | Heliponto de uma base militar, um por mapa |
+| Helicóptero | 4 | 6x6 | Heliponto de uma base militar, em metade dos mundos |
 | Trator | 1 | 6x4 | Galpão das fazendas. Lento, forte e sobe quase tudo |
 | Colheitadeira | 2 | 8x6 | Ao lado da lavoura, nas fazendas |
 | Helicóptero de Carga | 3 | 9x6 | Base aérea ou perto de uma base militar |
@@ -259,7 +260,7 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 - **Conserto:** segure um **Kit de Reparo** e aperte **F** no veículo. Cada um devolve 30%.
 - **Muito batido**, ele solta fumaça e depois pega fogo. Saia: em uns 14 segundos explode, e a carga cai no chão.
 - **Quem vai de carona** pode atirar, jogar granada, comer e se curar.
-- **Helicóptero:** sem tocar em nada, ele fica parado no ar. O anel no chão avisa se dá para pousar: verde pode, amarelo é ladeira, vermelho não tem espaço ou é água. Sem piloto ele procura uma clareira e pousa, e sem gasolina plana até o chão. Para pular em voo, aperte **F** duas vezes. Bater o casco com força explode e mata todos. Se só o rotor encostar em algo, ele quebra e a máquina cai girando: o Kit de Reparo conserta no chão.
+- **Helicóptero:** sem tocar em nada, ele fica parado no ar. O anel no chão avisa se dá para pousar: verde pode, amarelo é ladeira, vermelho não tem espaço ou é água. Sem gasolina ele plana até o chão. Sem piloto ele cai, então só pule de paraquedas (**F** duas vezes) ou deixe um passageiro assumir o comando. Bater o casco com força explode e mata todos. Se só o rotor encostar em algo, ele quebra e a máquina cai girando: o Kit de Reparo conserta no chão.
 - **Gancho:** pare o Helicóptero de Carga em cima de um veículo e clique para fisgar. Serve em qualquer um, trancado ou com gente dentro. Clique de novo para soltar, de preferência perto do chão: de muito alto a carga explode.
 - **Viaturas** ficam na garagem da delegacia grande, em mundos novos. Levar uma é roubo.
 
@@ -270,6 +271,7 @@ Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na
 - **Decolar:** segure **W**. Ele acelera e sobe sozinho.
 - **Voar:** olhe para onde quer ir. Ele desvia do chão e, se avisar **SUBA!**, olhe para cima. Na beira do mapa ele volta sozinho.
 - **Pousar:** aponte para a pista e segure **S**. A tela mostra onde ela está e quantos metros faltam. Ele alinha, baixa o trem e freia. Um campo plano também serve.
+- **Pilotagem segura:** vem ligada e cuida de desviar do chão. Desligue nas Configurações, ou em voo, para mergulhar em cima de um alvo.
 - **Atirar:** botão esquerdo, e **R** troca entre canhão, mísseis e bombas. O círculo vermelho no chão mostra onde a bomba cai.
 - **Ejetar:** aperte **F** duas vezes. Leve a Mochila com Paraquedas.
 
@@ -291,14 +293,15 @@ Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na
 
 ## Zona Morta
 
-Nos mundos novos ela é uma excursão: oito lugares em volta do núcleo, como hospital, escola, abrigo e mina, e o perigo cresce para o centro. Nos mundos antigos ela continua no mesmo lugar, consertada.
+Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por dentro, com vários andares: a **Perfuração Marulho** na Ilha, a **Usina Aurora** na Tundra e o **Instituto Meridiano** no Deserto. Em volta ficam uma portaria e três lugares menores.
 
-Cada mapa tem uma: um **avião caído** na Ilha, uma **usina destruída** na Tundra e um **laboratório** aberto por uma cratera no Deserto. De longe dá para ver a coluna de luz do núcleo, principalmente à noite.
-
-- **Máscara de gás:** sem ela, a radiação começa a ferir em uns 6 segundos e mata em uns 20. O comerciante vende por 450 moedas. Vista antes de entrar.
+- **Máscara de gás:** sem ela, a radiação começa a ferir em uns 6 segundos e mata em uns 20. Cada máscara aguenta 3 minutos lá dentro (a barra aparece na tela e o visor vai trincando), depois quebra e sai do rosto. Nas salas de ar limpo ela para de gastar. É rara: aparece às vezes em bases militares, e na própria Zona Morta há algumas já usadas perto das ossadas. Leve reserva.
 - **Zumbis:** alguns se fingem de mortos, outros sofrem mutação no meio da briga. O Inchado cospe ácido e explode, e o Estripador dá bote.
-- **Colosso Mutante:** guarda o núcleo. Faça ele bater numa parede para expor o coração.
-- **Saque:** o cofre do núcleo é o melhor lugar do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca. As lâminas de luz também saem daqui.
+- **Criaturas de cada mapa:** animais mutantes na Tundra, coisas do mar fundo na Ilha e visitantes de outro lugar no Deserto. Cada uma tem um ponto fraco.
+- **Salas de ar limpo:** três por lugar principal, com porta selada. Nenhuma criatura entra.
+- **Portas blindadas:** azul, amarela e vermelha. Cada uma pede o cartão da sua cor, que é gasto na abertura. Os cartões são raros: procure na própria zona e nas casas da cidade principal.
+- **Colosso Mutante:** guarda as salas maiores. Faça ele bater numa parede para expor o coração.
+- **Saque:** os cofres selados e o cofre do núcleo são os melhores lugares do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca. As lâminas de luz também saem daqui.
 - Não dá para construir lá dentro.
 
 ## Chefes e altares

@@ -68,9 +68,13 @@ namespace Ilhado
                 PrepareVariants(rule);
                 if (variantStates.Count == 0 || variantStates[0].combineMesh == null) continue;
                 float scale = Mathf.Lerp(rule.minScale, rule.maxScale, PortalRoll(plant.point, 61));
-                Quaternion lean = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, plant.normal), 0.5f);
-                Quaternion turn = lean * Quaternion.Euler(0f, PortalRoll(plant.point, 62) * 360f, 0f);
-                AddCombined(variantStates[0], rule, Matrix4x4.TRS(plant.point - plant.normal * 0.04f, turn, rule.prefab.transform.localScale * scale));
+                float turn = PortalRoll(plant.point, 62) * 360f;
+                Vector3 size = rule.prefab.transform.localScale * scale;
+                ScatterSeat seat = variantStates[0].seat;
+                SeatStyle stance = variantStates[0].stance;
+                stance.surface = true;
+                Matrix4x4 place = seat != null ? Settle(seat, plant.point.x, plant.point.z, turn, size, stance).matrix : Matrix4x4.TRS(plant.point - plant.normal * 0.04f, Quaternion.Euler(0f, turn, 0f), size);
+                AddCombined(variantStates[0], rule, place);
             }
             cavePlants.Clear();
         }

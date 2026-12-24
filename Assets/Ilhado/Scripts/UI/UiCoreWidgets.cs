@@ -334,6 +334,7 @@ namespace Ilhado
             public Image cap;
             public TextMeshProUGUI key;
             public TextMeshProUGUI text;
+            public bool folded;
         }
 
         const float capHeight = 26f;
@@ -344,14 +345,15 @@ namespace Ilhado
         readonly List<Entry> entries = new List<Entry>();
         readonly List<string> shown = new List<string>();
         RectTransform rect;
+        Color tone;
         float align;
 
         public RectTransform rectTransform => rect;
         public float width { get; private set; }
 
-        public static UiHints Create(Transform parent, float alignment = 0.5f)
+        public static UiHints Create(Transform parent, float alignment = 0.5f, Color? words = null)
         {
-            var hints = new UiHints { rect = UiKit.CreateRect("Hints", parent), align = alignment };
+            var hints = new UiHints { rect = UiKit.CreateRect("Hints", parent), align = alignment, tone = words ?? UiTheme.textDim };
             UiCoreStyle.Bottom(hints.rect, capHeight);
             return hints;
         }
@@ -362,7 +364,7 @@ namespace Ilhado
             foreach (string part in tags.Replace(text, string.Empty).Split(new[] { "   " }, StringSplitOptions.RemoveEmptyEntries))
             {
                 string words = part.Trim();
-                int close = words.StartsWith("[") ? words.IndexOf(']') : -1;
+                int close = words.StartsWith("[") ? words.IndexOf(']', Mathf.Min(2, words.Length)) : -1;
                 pairs.Add(close > 1 ? words.Substring(1, close - 1) : string.Empty);
                 pairs.Add(words.Substring(close + 1).Trim());
             }
@@ -407,13 +409,44 @@ namespace Ilhado
             }
         }
 
+        public float Fold(float room, float rowHeight, float gap)
+        {
+            float column = (room + gap) * 0.5f;
+            float y = 0f;
+            int count = shown.Count / 2;
+            for (int i = 0; i < count; i++) entries[i].folded = false;
+            for (int i = 0; i < count; i++)
+            {
+                if (entries[i].folded) continue;
+                Lay(entries[i], 0f, y, room);
+                float next = Mathf.Max(column, entries[i].rect.sizeDelta.x + gap);
+                for (int k = i + 1; k < count; k++)
+                {
+                    if (entries[k].folded || next + entries[k].rect.sizeDelta.x > room + 1f) continue;
+                    Lay(entries[k], next, y, room);
+                    break;
+                }
+                y += rowHeight;
+            }
+            return y;
+        }
+
+        static void Lay(Entry entry, float x, float y, float room)
+        {
+            var corner = new Vector2(0f, 1f);
+            entry.folded = true;
+            UiKit.Place(entry.rect, corner, corner, new Vector2(x, -y), entry.rect.sizeDelta);
+            float fit = Mathf.Min(1f, room / Mathf.Max(1f, entry.rect.sizeDelta.x));
+            entry.rect.localScale = new Vector3(fit, fit, 1f);
+        }
+
         Entry CreateEntry()
         {
             var entry = new Entry { rect = UiKit.CreateRect("Hint", rect) };
             entry.cap = UiCoreStyle.KeyCap(entry.rect, out entry.key);
             var left = new Vector2(0f, 0.5f);
             UiKit.Place(entry.cap.rectTransform, left, left, Vector2.zero, new Vector2(capHeight, capHeight));
-            entry.text = UiCoreStyle.Line(UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize, UiTheme.textDim));
+            entry.text = UiCoreStyle.Line(UiKit.Label(entry.rect, "Text", string.Empty, UiTheme.smallSize, tone));
             UiKit.Place(entry.text.rectTransform, left, left, Vector2.zero, new Vector2(10f, capHeight));
             return entry;
         }

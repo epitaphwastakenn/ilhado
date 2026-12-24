@@ -43,6 +43,7 @@ namespace Ilhado
             Mode("arMissilNet", MissileHost, MissileGuest);
             Mode("telas", Screens, null);
             Mode("parque", Park, null);
+            Register71();
         }
 
         static void Still()

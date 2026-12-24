@@ -201,7 +201,7 @@ namespace Ilhado
         void Keys()
         {
             var saved = new Dictionary<string, string>();
-            foreach (GameInput.Binding binding in GameInput.Bindings) if (PlayerPrefs.HasKey(binding.key)) saved[binding.key] = PlayerPrefs.GetString(binding.key);
+            foreach (GameInput.Binding binding in GameInput.Bindings) if (Prefs.HasKey(binding.key)) saved[binding.key] = Prefs.GetString(binding.key);
             try
             {
                 GameInput.ResetBindings();
@@ -229,7 +229,7 @@ namespace Ilhado
             {
                 GameInput.ResetBindings();
                 foreach (GameInput.Binding binding in GameInput.Bindings) if (saved.TryGetValue(binding.key, out string path)) binding.Set(path);
-                PlayerPrefs.Save();
+                Prefs.Save();
                 GameInput.TakeRepairNotice();
             }
         }

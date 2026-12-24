@@ -185,7 +185,7 @@ namespace Ilhado
                     cards.Add(CreateGroupCard(i, piece));
                     continue;
                 }
-                if (piece.kind == PieceKind.Placeable || piece.kind == PieceKind.Lock) continue;
+                if (piece.kind == PieceKind.Placeable || piece.kind == PieceKind.Lock || piece.prefab != null && piece.prefab.GetComponent<StructurePiece>().slanted) continue;
                 cards.Add(CreateCard(i, piece.id, piece.displayName, piece.tier, piece.maxHealth, piece.icon));
             }
         }

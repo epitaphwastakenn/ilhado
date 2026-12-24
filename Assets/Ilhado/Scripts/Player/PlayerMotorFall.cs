@@ -72,7 +72,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return 0f;
-            return Mathf.InverseLerp(shallowFrom, shallowTo, terrain.seaLevel - transform.position.y);
+            return Mathf.InverseLerp(shallowFrom, shallowTo, terrain.WaterLevelAt(transform.position.x, transform.position.z) - transform.position.y);
         }
     }
 }

@@ -58,7 +58,8 @@ namespace Ilhado.EditorTools
             EditorUtility.CopySerialized(defaults, feature);
             Object.DestroyImmediate(defaults);
             feature.shader = Shader.Find("Hidden/Ilhado/Scenery");
-            if (feature.shader == null) Debug.LogError("[Builder] Shader do cenário não encontrado");
+            feature.silhouette = Shader.Find("Hidden/Ilhado/Silhouette");
+            if (feature.shader == null || feature.silhouette == null) Debug.LogError("[Builder] Shader do cenário não encontrado");
             EditorUtility.SetDirty(feature);
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();

@@ -17,6 +17,8 @@ namespace Ilhado
         TextMeshProUGUI ammoLabel;
         TextMeshProUGUI keyLabel;
         Image levelBadge;
+        Image wearBar;
+        Image wearFill;
         TextMeshProUGUI levelLabel;
         CanvasGroup group;
         Vector2 drawnSize;
@@ -80,6 +82,13 @@ namespace Ilhado
             levelLabel.textWrappingMode = TextWrappingModes.NoWrap;
             UiKit.Stretch(levelLabel.rectTransform);
             levelBadge.gameObject.SetActive(false);
+            wearBar = UiKit.Bar(rectTransform, "Vida", UiTheme.good, out wearFill);
+            wearBar.rectTransform.anchorMin = new Vector2(0f, 0f);
+            wearBar.rectTransform.anchorMax = new Vector2(1f, 0f);
+            wearBar.rectTransform.pivot = new Vector2(0.5f, 0f);
+            wearBar.rectTransform.anchoredPosition = new Vector2(0f, 6f);
+            wearBar.rectTransform.sizeDelta = new Vector2(-10f, 8f);
+            wearBar.gameObject.SetActive(false);
             frame = InventoryUi.Frame(rectTransform, Color.white, 2f);
             frame.enabled = false;
         }
@@ -194,6 +203,11 @@ namespace Ilhado
             bool showLevel = level > 1;
             if (levelBadge.gameObject.activeSelf != showLevel) levelBadge.gameObject.SetActive(showLevel);
             if (showLevel) levelLabel.SetText("Nv {0}", level);
+            bool showWear = GasMask.Is(definition);
+            if (wearBar.gameObject.activeSelf != showWear) wearBar.gameObject.SetActive(showWear);
+            if (!showWear) return;
+            wearFill.fillAmount = GasMask.Left01(stack);
+            wearFill.color = GasMask.Tone(wearFill.fillAmount);
         }
 
         public void SetHotkey(int key)

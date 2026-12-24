@@ -3,8 +3,9 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 from ilhado_blender import reset, export, root
+import BASE_blindagem
 from BASE_kit import Side, spread, border, inset
-from BASE_blindagem import kit, faces, slab, girder, braced, lames, rib, medal, show, build_all, body, low, high, steel, steel_dark, strap, iron, armor, armor_dark, armor_light, brass, brass_dark
+from BASE_blindagem import kit, faces, girder, braced, lames, rib, medal, show, build_all, body, low, high, steel, steel_dark, strap, iron, armor, armor_dark, armor_light, brass, brass_dark
 
 rise, parapet, tall_top = 1.6, 1.16, 1.565
 long_body = math.sqrt(2) * 1.5 - 0.15
@@ -14,11 +15,12 @@ slope = math.atan2(rise, 3.0)
 slope_half = math.hypot(rise, 3.0) / 2
 
 
-def half_two(short):
-    k = kit('mureta_2' if short else 'meiaparede_2')
+def half_two(short, body=body, mark='', drop=0.0):
+    k = kit(('mureta' if short else 'meiaparede') + mark + '_2')
+    k.matrix = k.matrix @ Matrix.Translation((0, -drop, 0))
     bottom = 0.13
     top = parapet - 0.12 if short else tall_top - 0.13
-    slab(k, -body, body, low, top + 0.05, 0.12, iron)
+    k.box((0, (low + top + 0.05) / 2, 0), (body * 2 + 0.104, top + 0.011 - low, 0.24), iron)
     for side in faces(k):
         braced(side, -body, 0, bottom, top, True, 1, 1)
         braced(side, 0, body, bottom, top, True, 1, 1)
@@ -33,14 +35,15 @@ def half_two(short):
     return k
 
 
-def half_three(short):
-    k = kit('mureta_3' if short else 'meiaparede_3')
+def half_three(short, body=body, mark='', drop=0.0):
+    k = kit(('mureta' if short else 'meiaparede') + mark + '_3')
+    k.matrix = k.matrix @ Matrix.Translation((0, -drop, 0))
     bottom = 0.16
     top = parapet - 0.15 if short else tall_top - 0.16
-    slab(k, -body, body, low, top + 0.05, 0.112, iron)
+    k.box((0, (low + top + 0.05) / 2, 0), (body * 2 + 0.104, top + 0.011 - low, 0.224), iron)
     for side in faces(k):
         lames(side, -body, body, bottom, top, 2)
-        for u in (-0.84, 0, 0.84): rib(side, u, bottom, top, 0.2, 2)
+        for u in (-0.84, 0, 0.84) if body < 1.5 else (-1.5, -0.74, 0, 0.74, 1.5): rib(side, u, bottom, top, 0.2, 2)
     girder(k, -body, body, low, bottom, 0.186, armor_dark, 0.034)
     girder(k, -body, body, top, parapet if short else tall_top, 0.216 if short else 0.188, armor_dark, 0.034)
     for side in faces(k):
@@ -113,10 +116,35 @@ def long_three():
         lames(side, -long_body, long_body, bottom, top, 4)
         for u in (-1.5, -0.74, 0.74, 1.5): rib(side, u, bottom, top, 0.2, 4)
         medal(side, 0, (bottom + top) / 2, 0.27, 0.32)
+    caps(k, bottom, top)
     for v0, v1 in ((down, bottom), (top, up)):
         girder(k, -long_body, long_body, v0, v1, 0.186, armor_dark, 0.034)
         for side in faces(k): side.plate(-long_body + 0.03, long_body - 0.03, (v0 + v1) / 2 - 0.022, (v0 + v1) / 2 + 0.022, 0.18, 0.194, 0.008, brass_dark)
     return k
+
+
+def caps(k, bottom, top):
+    for side in faces(k):
+        for s in (-1, 1): side.plate(min(s * (long_body - 0.07), s * long_body), max(s * (long_body - 0.07), s * long_body), bottom, top, 0.1, 0.183, 0.016, armor_dark)
+    return k
+
+
+def wide(make, kind, name):
+    saved = {key: getattr(BASE_blindagem, key) for key in ('body', 'tongue', 'low', 'high')}
+    BASE_blindagem.body, BASE_blindagem.tongue = long_body, long_body + 0.052
+    BASE_blindagem.low, BASE_blindagem.high = low - 0.015, high - 0.015
+    k = make(kind)
+    k.name = name
+    for key, value in saved.items(): setattr(BASE_blindagem, key, value)
+    return k
+
+
+def long_openings():
+    made = []
+    for kind, name in (('doorway', 'batentediagonal'), ('window', 'janeladiagonal')):
+        made += [wide(BASE_blindagem.wall_two, kind, name + '_2'), caps(wide(BASE_blindagem.wall_three, kind, name + '_3'), 0.24, 2.9)]
+    for short in (True, False): made += [half_two(short, long_body, 'diagonal', 0.015), caps(half_three(short, long_body, 'diagonal', 0.015), 0.16, (parapet - 0.15) if short else (tall_top - 0.16))]
+    return made
 
 
 def beam(k, plan, y0, y1, color, bevel):
@@ -302,7 +330,7 @@ def ramp(level):
 def build():
     made = []
     for short in (True, False): made += [half_two(short), half_three(short), half_post_two(short), half_post_three(short)]
-    return made + [long_two(), long_three()] + [tri_floor(2), tri_floor(3), tri_foundation(2), tri_foundation(3), ramp(2), ramp(3)]
+    return made + [long_two(), long_three()] + long_openings() + [tri_floor(2), tri_floor(3), tri_foundation(2), tri_foundation(3), ramp(2), ramp(3)]
 
 
 if __name__ == '__main__':
@@ -325,6 +353,17 @@ if __name__ == '__main__':
             z = (level - 2) * 2.4
             spots += [('mureta_%d' % level, (0, 0, z), 0), ('pilarbaixo_%d' % level, (1.5, 0, z), 0), ('pilarbaixo_%d' % level, (-1.5, 0, z), 0), ('meiaparede_%d' % level, (-3.6, 0, z), 0), ('meiaparede_%d' % level, (-3.6, 1.6, z), 0), ('pilarmeio_%d' % level, (-2.1, 0, z), 0), ('pilarmeio_%d' % level, (-5.1, 0, z), 0), ('pilarmeio_%d' % level, (-5.1, 1.6, z), 0), ('paredediagonal_%d' % level, (-8.2, 0, z), 0), ('pilar_%d' % level, (-10.32, 0, z), 0)]
         show(objects, spots, folder + 'muros.png', (16, 196), 14, 1.25, 1700)
+    if 'vaos' in args:
+        for level in (2, 3):
+            spots = []
+            for i, name in enumerate(('batentediagonal', 'janeladiagonal')):
+                x = i * -4.75
+                spots += [('%s_%d' % (name, level), (x, 0, 0), 0), ('pilar_%d' % level, (x + 2.121, 0, 0), 45), ('pilar_%d' % level, (x - 2.121, 0, 0), 45)]
+            spots += [('porta_%d' % level, (-0.6, 0, 0), 0)]
+            for i, name in enumerate(('muretadiagonal', 'meiaparedediagonal')):
+                post = 'pilarbaixo' if i == 0 else 'pilarmeio'
+                spots += [('%s_%d' % (name, level), (i * -4.75, 0, 3), 0), ('%s_%d' % (post, level), (i * -4.75 + 2.121, 0, 3), 45), ('%s_%d' % (post, level), (i * -4.75 - 2.121, 0, 3), 45)]
+            show(objects, spots, folder + 'vaos%d.png' % level, (16, 196), 22, 1.15, 1700)
     if 'pisos' in args:
         spots = []
         for level in (2, 3):

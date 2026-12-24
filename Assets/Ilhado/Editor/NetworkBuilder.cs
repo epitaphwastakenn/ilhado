@@ -37,6 +37,8 @@ namespace Ilhado.EditorTools
             root.AddComponent<WeatherSystem>();
             root.AddComponent<AdminSystem>();
             root.AddComponent<OrbitalSystem>();
+            root.AddComponent<MoleSystem>();
+            root.AddComponent<SecretVault>();
             VehicleBuilder.Configure(root.AddComponent<VehicleSystem>());
             AltarBuilder.Configure(root.AddComponent<AltarSystem>());
             BuildKit.SavePrefab(root, AssetPaths.worldStatePrefab);

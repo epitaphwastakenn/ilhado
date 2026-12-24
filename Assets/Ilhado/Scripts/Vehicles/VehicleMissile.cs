@@ -176,7 +176,7 @@ namespace Ilhado
             }
             position = next;
             transform.SetPositionAndRotation(position, Quaternion.LookRotation(moving));
-            if (Game.terrain != null && position.y < Game.terrain.seaLevel - 0.3f || age > lifetime || Beyond())
+            if (Game.terrain != null && position.y < Game.terrain.WaterLevelAt(position.x, position.z) - 0.3f || age > lifetime || Beyond())
             {
                 Detonate(position);
                 return;

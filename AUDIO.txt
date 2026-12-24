@@ -190,3 +190,565 @@ https://commons.wikimedia.org/wiki/File:255126_ylearkisto_henkiloauto-tulo-asfal
 Corte e reforço de graves. Usada em: EngineStop.
 
 Os outros sons da 0.6.0 foram sintetizados para o jogo (Modelagem/AUDIO_sons*.py), alguns com camadas das gravações já listadas acima.
+
+0.7.1: música do menu e sons das salas secretas (receita em Modelagem/AUDIO_sons_salas.py).
+Duet guitar to chill !, de Komiku (Komiku Animal Summer Music Camp), CC0: https://archive.org/details/komiku-animal-summer-music-camp
+Usada em: Ambience/Menu/DoisVioloes. Edições: volume e final suavizado.
+Crystal Bowl Meditation 5.24.17, de Gordon Rosenberg, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/): https://archive.org/details/CrystalBowlMeditation5.24.17
+Usada em: SecretRoomIslandRed. Edições: dois trechos emendados, agudos cortados, volume igualado, laço.
+Kind of Aeolian harp (Vilnius), de alas23/sala, domínio público: https://archive.org/details/aporee_50429_57519
+Usada em: SecretRoomTundraRed. Edições: dois trechos emendados, volume igualado, laço.
+Whale Song, da National Oceanic and Atmospheric Administration (NOAA, Estados Unidos), domínio público: https://archive.org/details/WhaleSong_928
+Usada em: SecretRoomTundraBlue. Edições: chamados separados, mais lentos e espaçados, eco, agudos cortados, laço.
+Aeolian Drift, de Jeff Carter, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/): https://archive.org/details/AeolianDrift
+Usada em: SecretRoomDesertRed. Edições: trecho do meio, volume igualado, agudos cortados, laço.
+
+0.7.1: sons novos feitos com gravações, no lugar dos sintetizados (receitas em Modelagem/AUDIO_sons_web*.py).
+Edições em todas: corte, limpeza de ruído, mudança de tom e de velocidade, mistura em camadas, saturação leve, laço e volume igualado.
+
+National Park Service (Estados Unidos), domínio público, com crédito pedido: https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm
+nri-AlligatorEVER1.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-alligator.htm
+Usada em: BulwarkVoice.
+nri-AvalancheDENA.mp3, de NPS: https://www.nps.gov/subjects/sound/avalanche.htm
+Usada em: MoleBreach, MoleDebris.
+nri-PigFrogEvergladesNP.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-pigfrog.htm
+Usada em: FrogCroak.
+yell-DragonsMouth.mp3, de NPS/David Restivo: https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm
+Usada em: GatewayRoom, PoolEcho, RailCreak, TornadoRoar, WellDeep.
+yell-NorrisBlackGrowler.mp3, de NPS/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-blackgrowler.htm
+Usada em: TowerWind.
+yell-YELLElkBullandCows20151018T012.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm
+Usada em: ElkBellow.
+yell-YELLElkChorus150922T04ms01.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm
+Usada em: ElkBellow.
+yell-YELLGrizzlyBearVocalizations20160520Android1.mp3, de NPS/Dan Bergum: https://www.nps.gov/yell/learn/photosmultimedia/grizzlysounds.htm
+Usada em: AlienGrowth, BearHuff, BearRoar, BruteAttack, BruteDeath, BruteVoice, BruteWindup, BulwarkVoice, RipperIdle, TwinBite, ZombieAttack.
+yell-YELLMM8K2005914Bison.mp3, de NPS/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm
+Usada em: BulwarkHurt.
+yell-YELLMM8K2005918Bison.mp3, de NPS/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm
+Usada em: BruteHurt, BulwarkDeath, BulwarkRoar, ElkBellow.
+yell-YELLWolves20160111T20ms2.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm
+Usada em: TwinHowl.
+
+Wikimedia Commons
+Aggressive electric buzzing, de stephan, Public domain: https://commons.wikimedia.org/wiki/File:Aggressive_electric_buzzing.ogg
+Usada em: ContourModel, GatewayRoom, LureOut.
+Assorted gravel rock and stones, de stephan, Public domain: https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg
+Usada em: BruteCrash, BruteSlam, BulwarkSlam, DrillBurst, MoleBlast, MoleBreach, MoleCrack, MoleCrumble, MoleDebris, MutantStep, SlamGround.
+Earthquake, de igel457, Public domain: https://commons.wikimedia.org/wiki/File:Earthquake.ogg
+Usada em: MoleOverload, MoleRumble.
+Explosion-LS100155, de Fg2, Public domain: https://commons.wikimedia.org/wiki/File:Explosion-LS100155.ogg
+Usada em: MoleBreach.
+Explosions-LS100150, de Fg2, Public domain: https://commons.wikimedia.org/wiki/File:Explosions-LS100150.ogg
+Usada em: MissileLaunch, MoleBlast, MoleBreach.
+Heart beats sounds - Glaneur de sons, de Glaneur de sons, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Heart_beats_sounds_-_Glaneur_de_sons.ogg
+Usada em: BurnPulse.
+Howling wind, de Tvabutzku1234, CC0: https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
+Usada em: RoofWind, TornadoHowl, TowerWind.
+Hydraulic lift pushing up, de stephan, Public domain: https://commons.wikimedia.org/wiki/File:Hydraulic_lift_pushing_up.ogg
+Usada em: MissileRise, TurretLoop.
+Kleemann crushing plant Koskela depot, de Antti Leppänen, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Kleemann_crushing_plant_Koskela_depot.opus
+Usada em: MoleBore, MoleRumble.
+Sword 1 (Gravity Sound), de Gravity Sound, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Sword_1_(Gravity_Sound).mp3
+Usada em: ParryClang.
+Sword Clash 2 (Gravity Sound), de Gravity Sound, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Sword_Clash_2_(Gravity_Sound).mp3
+Usada em: ParryClang.
+Sword Swipe (Gravity Sound), de Gravity Sound, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Sword_Swipe_(Gravity_Sound).mp3
+Usada em: SwordHeavy, SwordHit, SwordSwing.
+Tamrock Tiger drilling machine drilling, de Antti Leppänen, CC BY 4.0: https://commons.wikimedia.org/wiki/File:Tamrock_Tiger_drilling_machine_drilling.opus
+Usada em: DrillGrind, MoleBore, MoleRumble.
+WWS Bucketchain, de Work With Sounds / Konrad Gutkowski, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Bucketchain.ogg
+Usada em: ChainRattle.
+WWS IcebreakerKunashipsengine, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_IcebreakerKunashipsengine.ogg
+Usada em: MoleEngine, MoleOverload, MoleStop, PumpHall.
+WWS JohnDeereTractor, de Work With Sounds / Werstas, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_JohnDeereTractor.ogg
+Usada em: TractorDrive.
+WWS Komatsu941Harvester, de Work With Sounds / Werstas, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Komatsu941Harvester.ogg
+Usada em: HarvesterBlades, HarvesterStart.
+WWS SaabJ35DDrakenstartengineandtaxiing, de Work With Sounds / Torsten Nilsson, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_SaabJ35DDrakenstartengineandtaxiing.ogg
+Usada em: MissileLaunch, RocketFly, RotorStart, RotorStop.
+WWS ShipSodekshipssiren, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_ShipSodekshipssiren.ogg
+Usada em: MoleAlarm.
+WWS Shipyardcrane, de Work With Sounds / Torsten Nilsson, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Shipyardcrane.ogg
+Usada em: MoleClang.
+WWS SteamlocomotiveS06-018Steamrelease, de Work With Sounds / Technical Museum of Slovenia, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_SteamlocomotiveS06-018Steamrelease.ogg
+Usada em: MoleSteam.
+WWS Submersiblepump, de Work With Sounds / Technical Museum of Slovenia, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Submersiblepump.ogg
+Usada em: OldPump, PumpHall.
+WWS TractorUrsusC342engine, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_TractorUrsusC342engine.ogg
+Usada em: TractorDrive, TractorIdle.
+WWS Two-chainconveyorinoperation, de Work With Sounds / Technical Museum of Slovenia, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Two-chainconveyorinoperation.ogg
+Usada em: HarvesterBlades, HarvesterGrind, HarvesterStart.
+WWS Waterintakepumpingstation, de Work With Sounds / Technical Museum of Slovenia, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Waterintakepumpingstation.ogg
+Usada em: OldPump, PortholeBreak, PumpHall, TankSpray.
+Whip-sound, de Mike Koenig, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg
+Usada em: BruteLash, HostLash.
+
+Freesound, pelo conjunto FSD50K (Eduardo Fonseca e outros, Music Technology Group, Universitat Pompeu Fabra, CC BY 4.0): https://zenodo.org/records/4060432
+CC0: http://creativecommons.org/publicdomain/zero/1.0/   CC BY 3.0: http://creativecommons.org/licenses/by/3.0/
+amy breaking ice.flac, de Corsica_S, CC BY 3.0: https://freesound.org/s/28658/
+Usada em: BruteSlam, IceCrack, MaskBreak, MaskCrack, MoleCrack, PortholeCrack.
+metal gate 02.aif, de thencamenow, CC BY 3.0: https://freesound.org/s/31231/
+Usada em: DerrickGroan, GatewayRoom, MoleStop, MoleStress, SteelCreak.
+metal gate 07.aif, de thencamenow, CC BY 3.0: https://freesound.org/s/31236/
+Usada em: DerrickGroan, MoleCrush, MoleStress, RailCreak, RoofWind, SteelCreak, TornadoHowl.
+horse snort 2.wav, de ERH, CC BY 3.0: https://freesound.org/s/32043/
+Usada em: ElkSnort.
+flamewind.wav, de scarbelly25, CC0: https://freesound.org/s/33943/
+Usada em: AnchorSwing, BurnLoop, BurnStop, MissileLaunch, RocketFly, SeerBlink, TorchLight.
+Elephant-Grognement.aif, de roubignolle, CC BY 3.0: https://freesound.org/s/35142/
+Usada em: BruteChange, BruteDeath, BruteVoice, BruteWindup, BulwarkDeath, BulwarkRoar, DiverRoar, MutantRoar.
+catfight.WAV, de stomachache, CC0: https://freesound.org/s/45199/
+Usada em: LureScream, RipperDeath, RipperHurt, RipperShriek.
+fuse_burning_48khz.wav, de elonen, CC0: https://freesound.org/s/45650/
+Usada em: BombHiss.
+siren.wav, de IFartInUrGeneralDirection, CC BY 3.0: https://freesound.org/s/46092/
+Usada em: TornadoAlarm.
+Gasmask.wav, de lysander darkstar, CC BY 3.0: https://freesound.org/s/49729/
+Usada em: MaskBreath, MaskBreathHard, SuitBreath.
+water_splash_10shots.wav, de vibe_crc, CC0: https://freesound.org/s/50623/
+Usada em: BlackWaterHall, PoolEcho, TankSpray, WellDeep, WellSkyWind.
+train_wheels_ringing_curve.wav, de uair01, CC BY 3.0: https://freesound.org/s/57786/
+Usada em: RailCreak.
+train_wheels_ringing_speed.wav, de uair01, CC BY 3.0: https://freesound.org/s/57787/
+Usada em: TornadoRoar.
+Moans01.mp3, de dangerbabe, CC BY 3.0: https://freesound.org/s/59560/
+Usada em: HostMoan.
+ruin wind.wav, de Zixem, CC0: https://freesound.org/s/69509/
+Usada em: StormWind, WellSkyWind.
+Lions two.mp3, de Bidone, CC0: https://freesound.org/s/69571/
+Usada em: BruteAttack, BruteCrash, BruteHurt.
+Crack Sequence UnEdited.wav, de JustinBW, CC BY 3.0: https://freesound.org/s/70111/
+Usada em: IceCrack.
+Crack and Stress.wav, de JustinBW, CC BY 3.0: https://freesound.org/s/70112/
+Usada em: IceCrack.
+Chrysler LHS tire squeal 04 (04-25-2009).wav, de audible-edge, CC BY 3.0: https://freesound.org/s/71739/
+Usada em: TireSkid.
+whimpering and barking.mp3, de moffet, CC0: https://freesound.org/s/72579/
+Usada em: TwinYelp.
+Dumpster_Diving.wav, de 1sticky8, CC0: https://freesound.org/s/78484/
+Usada em: MoleCrush, TornadoHowl.
+Bike Flag.wav, de RoofDog, CC0: https://freesound.org/s/78966/
+Usada em: ParachuteWind.
+Grunts.wav, de bennychico11, CC BY 3.0: https://freesound.org/s/80438/
+Usada em: DrownedDeath, HostDeath, ZombieDeath.
+Light Bulb Pops.mp3, de CGEffex, CC BY 3.0: https://freesound.org/s/92643/
+Usada em: LureOut.
+Concrete block hitting the ground.flac, de CGEffex, CC BY 3.0: https://freesound.org/s/93959/
+Usada em: AnchorSlam, BearStep, BruteAttack, BruteCrash, BruteDeath, BruteSlam, BulwarkClang, BulwarkDeath, BulwarkSlam, BulwarkStep, CrabDeath, DiverStep, DrillBurst, DrownedDeath, HammerBlow, HarvesterBlades, HarvesterStart, HostDeath, LureDeath, MoleBlast, MoleBore, MoleBreach, MoleClaw, MoleCrack, MoleDebris, MoleRumble, MoleStop, MutantStep, RipperDeath, SeerDeath, SlamGround, TornadoHowl, TrackLoop, ZombieDeath.
+african_lion.wav, de soundbytez, CC BY 3.0: https://freesound.org/s/97380/
+Usada em: BruteAttack, BruteHurt.
+drilling in concrete wall.wav, de longshot, CC0: https://freesound.org/s/104817/
+Usada em: DrillSpin, MinigunFireLoop, MinigunSpinDown, MinigunSpinLoop, MinigunSpinUp, TurretLoop.
+Nearby explosion with debris.wav, de juskiddink, CC BY 3.0: https://freesound.org/s/108641/
+Usada em: BloaterBurst, BruteSlam, DrillBurst, MoleBreach, SeerBurst, SlamGround, TankBurst.
+horror gate.aif, de Tomlija, CC BY 3.0: https://freesound.org/s/109710/
+Usada em: SteelCreak.
+Card Reader Alarm.wav, de Ryding, CC0: https://freesound.org/s/110133/
+Usada em: CardDeny, HarvesterStart, MissileAlarm, TankRupture, VaultClose, VaultOpen.
+stickwhoosh.wav, de plingativator, CC BY 3.0: https://freesound.org/s/112155/
+Usada em: SwordHeavy, SwordSwing.
+wind_howling_01.wav, de Fasolt, CC0: https://freesound.org/s/113173/
+Usada em: RoofWind.
+Metallic Screech.wav, de astronaut_13579, CC BY 3.0: https://freesound.org/s/117081/
+Usada em: DerrickGroan.
+Estlack_liftB_1.aif, de estlacksensory, CC BY 3.0: https://freesound.org/s/118715/
+Usada em: VaultClose, VaultOpen.
+Estlack_liftB_3.aif, de estlacksensory, CC BY 3.0: https://freesound.org/s/118717/
+Usada em: MissileRise, VaultClose, VaultOpen.
+noisy ventilation fan.WAV, de thedapperdan, CC0: https://freesound.org/s/118767/
+Usada em: OldVent.
+ExplosionBombBlastDistantMuffled_LikeCinematicBoom_1.wav, de zimbot, CC BY 3.0: https://freesound.org/s/120954/
+Usada em: MoleBlast, MoleBlastFar.
+ExplosionBombBlastDistantMuffled_LikeCinematicBoom_4_48k32bit.wav, de zimbot, CC BY 3.0: https://freesound.org/s/121371/
+Usada em: MoleBlastFar.
+Dogs growling.wav, de juskiddink, CC BY 3.0: https://freesound.org/s/121565/
+Usada em: TwinGrowl.
+metal screech and scraping.wav, de Halleck, CC BY 3.0: https://freesound.org/s/121677/
+Usada em: MoleOverload.
+lightbulb_smash.wav, de pillonoise, CC0: https://freesound.org/s/126465/
+Usada em: LureDeath.
+Injured Grunts, de trettfilms, CC0: https://freesound.org/s/128227/
+Usada em: HostHurt.
+Drill_sound.wav, de 1pjladd2, CC0: https://freesound.org/s/128607/
+Usada em: CrabDeath, DrillGrind, DrillSpin, MinigunFireLoop, MinigunSpinDown, MinigunSpinLoop, MinigunSpinUp, MoleOverload.
+ice1.wav, de jwb4, CC0: https://freesound.org/s/135446/
+Usada em: IceCrack, MoleCrack.
+A320 engines running 111228.wav, de LG, CC BY 3.0: https://freesound.org/s/140582/
+Usada em: MoleOverload.
+fuse2.wav, de j1987, CC0: https://freesound.org/s/140715/
+Usada em: BombHiss.
+shotgun sounds, de lensflare8642, CC0: https://freesound.org/s/145209/
+Usada em: AttachOff, AttachOn, CoverClose, CoverOpen, LauncherLoad, RocketLoad, ShellInsert, ShellLoad.
+Sigh1.wav, de tgfcoder, CC0: https://freesound.org/s/146769/
+Usada em: MaskOff.
+chain drop, de satanicupsman, CC0: https://freesound.org/s/147589/
+Usada em: WireSnag.
+.223 gunside automatic.mp3, de cedarstudios, CC0: https://freesound.org/s/148831/
+Usada em: MinigunFireLoop, MinigunShot.
+tiger roar, de videog, CC BY 3.0: https://freesound.org/s/149190/
+Usada em: BruteAttack, MutantRoar.
+tractor idling, de videog, CC0: https://freesound.org/s/149193/
+Usada em: TractorIdle.
+Prison Locks and Doors 4 Door slam.wav, de Dizzy Banjo, CC BY 3.0: https://freesound.org/s/151121/
+Usada em: VaultClose, VaultOpen.
+FireExtinguisher.wav, de Planet-Leader, CC0: https://freesound.org/s/155516/
+Usada em: CrabDeath, FlamerStop, MaskBreak, TankHiss, TankSpray.
+Dog Bark Staffordshire Bullterrier, de Anton, CC BY 3.0: https://freesound.org/s/157322/
+Usada em: TwinBite.
+Guy retching water and gasping for air.wav, de Tonsofpaperbrokenpen, CC0: https://freesound.org/s/157835/
+Usada em: BloaterPuff, BloaterSpit, DrownedRise, DrownedSpit, ZombieRise.
+Dog's Yelping 5, de unfa, CC BY 3.0: https://freesound.org/s/160474/
+Usada em: TwinYelp.
+WAR-TANK, LEOPARD-ACCELERATION, TURBO-Leopard 2A4 engine acceleration, close by-0002.wav, de JoniHeinonen, CC BY 3.0: https://freesound.org/s/161886/
+Usada em: MoleEngine, MoleStop.
+F-35C Liftoff and Fly-by, de qubodup, CC0: https://freesound.org/s/162408/
+Usada em: Missile, MissileLaunch, RocketFly, TornadoHowl, TornadoRoar.
+Jet Plane Wind Noise Loop of a KC-135 Stratotanker 3.flac, de qubodup, CC0: https://freesound.org/s/162415/
+Usada em: ParachuteWind, SlideWind.
+Big Liquid Gurgle Pour Splash FF208.aif, de martinimeniscus, CC0: https://freesound.org/s/162892/
+Usada em: BloaterBurst, DrownedRise, DrownedSpit, FuelPour, PortholeBreak, SuitBreath, TankBurst, TankSpray, ZombieIdle.
+Big Liquid Gurgle Pour Splash FF204.aif, de martinimeniscus, CC0: https://freesound.org/s/162894/
+Usada em: FuelPour.
+DogYelp.wav, de TobiasKosmos, CC BY 3.0: https://freesound.org/s/163280/
+Usada em: TwinYelp.
+GeneratorEngine.wav, de thegreenguerilla, CC BY 3.0: https://freesound.org/s/164306/
+Usada em: GeneratorLoop.
+stonecrushing, de rucisko, CC0: https://freesound.org/s/164747/
+Usada em: AnchorSlam, BearStep, BruteCrash, BruteSlam, BulwarkSlam, DrillBurst, DrillGrind, HarvesterGrind, MoleBlast, MoleBore, MoleBreach, MoleClaw, MoleCrack, MoleCrumble, MoleDebris, MutantStep, SlamGround.
+rolling stones, de rucisko, CC0: https://freesound.org/s/164764/
+Usada em: SandWind, SandstormLoop.
+Water drop 4.wav, de Quistard, CC BY 3.0: https://freesound.org/s/166817/
+Usada em: BlackWaterHall, PoolEcho, WellDeep, WellSkyWind.
+Zombie 20, de missozzy, CC BY 3.0: https://freesound.org/s/169843/
+Usada em: ZombieIdle.
+Bad Pulley.wav, de EnduringAutomotive, CC BY 3.0: https://freesound.org/s/170320/
+Usada em: MoleOverload.
+Cold water splashes on hot plate, de jorickhoofd, CC BY 3.0: https://freesound.org/s/170737/
+Usada em: BurnWater.
+Cold water splash on hot plate 2, de jorickhoofd, CC BY 3.0: https://freesound.org/s/170739/
+Usada em: BurnWater.
+Wet Cough, de unfa, CC BY 3.0: https://freesound.org/s/171396/
+Usada em: SuitBreath.
+Rollercoaster ratchet.wav, de esperar, CC0: https://freesound.org/s/171510/
+Usada em: AttachOff, AttachOn, BeltPull, CylinderClose, CylinderOpen, MaskWarning, MinigunSpinDown.
+surprise_gasps.wav, de esperar, CC0: https://freesound.org/s/171942/
+Usada em: HostAggro.
+Crescendo Burping, de unfa, CC BY 3.0: https://freesound.org/s/172230/
+Usada em: RipperDeath, RipperIdle.
+Metal door closing, locking and leaving, de avakas, CC BY 3.0: https://freesound.org/s/172364/
+Usada em: FlamerStart, LureOut, TankHiss, TankSpray, VaultOpen.
+Ripping Clothes, de altfuture, CC0: https://freesound.org/s/174627/
+Usada em: BruteChange, GunFoley, HostBirth, ParasiteTear, RipperAttack, WireSnag, ZombieMutate, ZombieRise.
+Big elevator going up, de finalCrystine, CC BY 3.0: https://freesound.org/s/176037/
+Usada em: VaultClose, VaultOpen.
+Exploding lightbulb 1, de jorickhoofd, CC BY 3.0: https://freesound.org/s/179265/
+Usada em: SeerBlink, SeerBurst, SeerCast.
+helicopter1.wav, de dwareing, CC0: https://freesound.org/s/181071/
+Usada em: RotorStart, RotorStop.
+Whoosh.wav, de kingsrow, CC0: https://freesound.org/s/181577/
+Usada em: BurnStart.
+Whoosh02.wav, de kingsrow, CC0: https://freesound.org/s/181578/
+Usada em: BurnStart, BurnStop, TorchLight.
+Paper Crumple.wav, de CapsLok, CC0: https://freesound.org/s/181908/
+Usada em: PaperOpen.
+Matches Light Up.wav, de CapsLok, CC0: https://freesound.org/s/181919/
+Usada em: TorchLight.
+Sonic Boom, de qubodup, CC0: https://freesound.org/s/182050/
+Usada em: MoleBlast.
+Windy Explosion.flac, de qubodup, CC0: https://freesound.org/s/182797/
+Usada em: MissileLaunch, MoleBlast, MoleBlastFar.
+Gargle.wav, de sheebee74, CC BY 3.0: https://freesound.org/s/182811/
+Usada em: DiverRoar, DrownedAttack, DrownedDeath, DrownedIdle, DrownedRise, DrownedSpit, LureDeath, LureScream.
+woman humming, de PSsoundproject, CC0: https://freesound.org/s/183565/
+Usada em: LureHum.
+Bonfire Being Lit, de samararaine, CC0: https://freesound.org/s/186374/
+Usada em: BurnStart, BurnStop, FlamerStart, TorchLight.
+Driving Tank Engine.flac, de qubodup, CC0: https://freesound.org/s/187676/
+Usada em: TrackLoop.
+Eery Gate 1, de Motion_S, CC BY 3.0: https://freesound.org/s/188000/
+Usada em: DerrickGroan, SteelCreak.
+Burps.flac, de qubodup, CC BY 3.0: https://freesound.org/s/189313/
+Usada em: BloaterAggro, BloaterHurt, BloaterSwell.
+SlidingDoorOpen.flac, de qubodup, CC BY 3.0: https://freesound.org/s/192062/
+Usada em: VaultClose, VaultOpen.
+BreakingVase03.wav, de kingsrow, CC0: https://freesound.org/s/194683/
+Usada em: JarBreak.
+BreakingVase02.wav, de kingsrow, CC0: https://freesound.org/s/194684/
+Usada em: JarBreak.
+digger engine start and stop.mp3, de soundmary, CC BY 3.0: https://freesound.org/s/194950/
+Usada em: MoleStop.
+metalic clangs and scrapes.mp3, de soundmary, CC BY 3.0: https://freesound.org/s/194995/
+Usada em: MoleClaw, MoleCrush.
+SZ_Zombies_04.wav, de PaulMorek, CC0: https://freesound.org/s/196718/
+Usada em: DrownedIdle, ZombieDeath, ZombieIdle.
+SZ_Zombies_01.wav, de PaulMorek, CC0: https://freesound.org/s/196721/
+Usada em: DrownedDeath, ZombieAggro.
+SZ_Zombies_05.wav, de PaulMorek, CC0: https://freesound.org/s/196723/
+Usada em: DrownedIdle, ZombieIdle.
+Spider_Killed_Foley_01.wav, de dheming, CC BY 3.0: https://freesound.org/s/197447/
+Usada em: BombHiss, BugChitter, HostBirth, ParasiteCall, ParasiteDeath, ParasiteHurt, ParasiteLatch, ParasiteLeap, RipperShriek, SeerHurt.
+Airsoft GBB-r M4, de IlDucci, CC BY 3.0: https://freesound.org/s/198952/
+Usada em: AttachOff, AttachOn, BeltPull, CoverClose, CoverOpen, CylinderClose, CylinderOpen, LauncherLoad, RocketLoad, ShellLoad.
+Crab.wav, de Augdog, CC BY 3.0: https://freesound.org/s/201228/
+Usada em: BugChitter, CrabVoice, HarvesterBlades, HarvesterStart, HostAggro, HostMoan, ParasiteCall, ParasiteDeath, ParasiteIdle, ServerRoom.
+Impacts_Splatter_Pineapple_001.wav, de duckduckpony, CC BY 3.0: https://freesound.org/s/204026/
+Usada em: AcidSplat, BloaterBurst, BruteChange, BruteLash, BulwarkSac, CrabDeath, HarvesterGrind, HostBirth, HostLash, ParasiteDeath, ParasiteLatch, ParasiteTear, SwordHit, VenomBite, VenomBurst, ZombieMutate.
+sw_MalibuOverheadLightSwitch.wav, de jppi_Stu, CC BY 3.0: https://freesound.org/s/206007/
+Usada em: LampSwitch.
+PageRustle, de Tomoyo Ichijouji, CC0: https://freesound.org/s/211246/
+Usada em: PaperClose, PaperOpen.
+strong_wind1.mp3, de Taira Komori, CC BY 3.0: https://freesound.org/s/213037/
+Usada em: ParachuteWind, SandWind, SandstormLoop, SlideWind, StormWind, TornadoRoar.
+Cell door 4.aiff, de kd_jack, CC0: https://freesound.org/s/214232/
+Usada em: VaultClose, VaultOpen.
+Hunger Noises-02.flac, de unfa, CC BY 3.0: https://freesound.org/s/217432/
+Usada em: BloaterIdle.
+not quite human grunts 1, de Halgrimm, CC0: https://freesound.org/s/218893/
+Usada em: BloaterAggro, BloaterAttack, BloaterSwell, DiverRoar, DrownedAttack, DrownedDeath, ZombieAggro, ZombieAttack, ZombieDeath, ZombieHurt, ZombieMutate, ZombieRise.
+human grunts 3, de Halgrimm, CC0: https://freesound.org/s/218895/
+Usada em: BloaterHurt, DrownedAttack, RipperAttack, ZombieAttack, ZombieHurt.
+Raven Call.wav, de filmmt, CC BY 3.0: https://freesound.org/s/219599/
+Usada em: CrowCaw, CrowFlurry.
+kargyraa Throat Singing, de Hjaarlmarch, CC0: https://freesound.org/s/220058/
+Usada em: SeerDeath, SeerHurt, SeerVoice.
+screaming_male_painII.mp3, de GabrielaUPF, CC BY 3.0: https://freesound.org/s/220289/
+Usada em: HostAggro.
+screaming_male_painIII.mp3, de GabrielaUPF, CC BY 3.0: https://freesound.org/s/220293/
+Usada em: HostAggro, RipperDeath, RipperShriek.
+Water Splashes in the River., de Tiger_v15, CC BY 3.0: https://freesound.org/s/223968/
+Usada em: AcidSplat, BloaterBurst, BloaterSpit, BulwarkSac, DiverStep, DrownedAttack, DrownedDeath, DrownedRise, DrownedSpit, PortholeBreak, TankBurst.
+Lion lament, de roman_cgr, CC0: https://freesound.org/s/223978/
+Usada em: BruteAttack, BruteChange, BruteCrash, BruteDeath, BruteHurt, BruteVoice, BruteWindup, MutantRoar.
+Liquid Gore FX, de Moggi, CC BY 3.0: https://freesound.org/s/233589/
+Usada em: AcidSplat, AlienGrowth, BloaterAttack, BloaterBurst, BloaterIdle, BloaterPuff, BloaterSpit, BloaterSwell, BruteChange, BulwarkSac, CrabDeath, CrabVoice, HarvesterGrind, HostAggro, HostBirth, HostDeath, HostHurt, HostMoan, ParasiteDeath, ParasiteDrain, ParasiteIdle, ParasiteLatch, ParasiteTear, VenomBite, VenomBurst, ZombieAttack, ZombieMutate.
+Balloon_Deflate_Quick_Multiple.wav, de Terhen, CC BY 3.0: https://freesound.org/s/234197/
+Usada em: MaskBreak, MaskOff, MaskOn.
+Bonfire Flames, de Electroviolence, CC0: https://freesound.org/s/234548/
+Usada em: BurnLoop.
+Helicopter.wav, de ceberation, CC BY 3.0: https://freesound.org/s/235517/
+Usada em: RotorStart.
+50 Cal MG, de qubodup, CC0: https://freesound.org/s/239138/
+Usada em: MinigunFireLoop, MinigunShot.
+Crow + surrounding.wav, de abhijitchirde, CC0: https://freesound.org/s/241754/
+Usada em: CrowCaw, CrowFlurry.
+Whooshes Whips and Swooshes, de Tiger_v15, CC BY 3.0: https://freesound.org/s/243752/
+Usada em: SwordHeavy, SwordSwing.
+Gas Torch Burn, de OfItAll, CC0: https://freesound.org/s/244230/
+Usada em: BurnLoop.
+fire-whoosh.wav, de hnhnh, CC0: https://freesound.org/s/244926/
+Usada em: BurnStart.
+RatchetStrap_Tightening.wav, de MHockett, CC0: https://freesound.org/s/249159/
+Usada em: DiverBreath, MaskBreath, MaskBreathHard, MaskOff, MaskOn, SuitBreath.
+Monster - Dry.wav, de joshuaempyre, CC BY 3.0: https://freesound.org/s/251279/
+Usada em: ZombieAggro.
+ship engine.wav, de monotraum, CC0: https://freesound.org/s/253606/
+Usada em: MoleEngine, OldPump.
+Wine Glass Sustained Note Bb3, de spectral9, CC0: https://freesound.org/s/256222/
+Usada em: ContourModel, SeerBlink, SeerCharge, SeerDeath, SeerVoice.
+Mask Breathing Sound, de Kodack, CC0: https://freesound.org/s/256519/
+Usada em: DiverBreath, MaskBreath, MaskBreathHard, MaskOn.
+Howling Wind, de Kodack, CC0: https://freesound.org/s/256862/
+Usada em: RoofWind, SandWind, StormWind, TornadoHowl.
+Glass breaking.wav, de speedygonzo, CC BY 3.0: https://freesound.org/s/257642/
+Usada em: LureDeath, MaskCrack, PortholeCrack.
+Boiling Geothermal Mud, de S. Dedalus, CC BY 3.0: https://freesound.org/s/260101/
+Usada em: AlienGrowth.
+Piano Impact FX.wav, de Xinematix, CC BY 3.0: https://freesound.org/s/262439/
+Usada em: PaperFound.
+Dog Growling at Microphone.wav, de va7mjl, CC BY 3.0: https://freesound.org/s/262520/
+Usada em: TwinBite, TwinGrowl.
+metal on concrete, de zaneclampett, CC0: https://freesound.org/s/263619/
+Usada em: AnchorSlam, AnchorSwing, BeltPull, ChainRattle, DiverStep, TrackLoop.
+knives_axes_swords_ring_effect.wav, de mshahen, CC BY 3.0: https://freesound.org/s/267547/
+Usada em: ParryClang.
+computer fan, de Sevin7, CC0: https://freesound.org/s/269744/
+Usada em: ServerRoom.
+Bubbles, Heavy, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/271331/
+Usada em: DiverBreath, DiverRoar, DrownedDeath.
+Old air conditioning unit, de mikemovies, CC0: https://freesound.org/s/273620/
+Usada em: OldVent.
+water drop 3.aif, de beskhu, CC0: https://freesound.org/s/273868/
+Usada em: BlackWaterHall, PoolEcho, WellDeep, WellSkyWind.
+Anvil, de MrAuralization, CC BY 3.0: https://freesound.org/s/274846/
+Usada em: AnchorSlam, DerrickGroan, MaskWarning, ParryClang, TankBurst, TankRupture.
+HDD fan - Ventilator - Atmo, de rfmfilm, CC BY 3.0: https://freesound.org/s/275135/
+Usada em: ServerRoom.
+Air Ventilation Large Lp mono 01, de 2imitk, CC BY 3.0: https://freesound.org/s/279043/
+Usada em: GatewayRoom, OldVent.
+Sea waves in a cave, de Eelke, CC0: https://freesound.org/s/279047/
+Usada em: BlackWaterHall.
+Zombie Moan, de gneube, CC BY 3.0: https://freesound.org/s/315845/
+Usada em: ZombieIdle.
+Water_Paddle_med_017.wav, de EpicWizard, CC0: https://freesound.org/s/316579/
+Usada em: DiveStroke.
+Water_Paddle_med_010.wav, de EpicWizard, CC0: https://freesound.org/s/316593/
+Usada em: DiveStroke.
+Water_Paddle_med_007.wav, de EpicWizard, CC0: https://freesound.org/s/316594/
+Usada em: DiveStroke.
+Jackhammer, de MrAuralization, CC BY 3.0: https://freesound.org/s/317361/
+Usada em: DrillBurst, DrillGrind.
+Grunts.wav, de AbuNijmeh, CC0: https://freesound.org/s/319104/
+Usada em: RipperHurt.
+Index Card Flips (handle business paper mvmt) 02.wav, de cmorris035, CC0: https://freesound.org/s/319154/
+Usada em: PaperClose.
+Ikkuna rikki, kivitys / Windows break, breaking glass, panes, throwing stones at windows, splinters tinkle, de YleArkisto, CC BY 3.0: https://freesound.org/s/320128/
+Usada em: MaskBreak, PortholeBreak, SeerDeath.
+Concrete and Glass breaking in dumpster, de rodincoil, CC0: https://freesound.org/s/321143/
+Usada em: BruteCrash, BruteDeath, BruteSlam, BulwarkDeath, BulwarkSlam, DrillBurst, MoleBreach.
+Sword_Clash (12).wav, de JohnBuhr, CC0: https://freesound.org/s/326782/
+Usada em: GuardBlock, SwordHit.
+Sword_Clash (46).wav, de JohnBuhr, CC0: https://freesound.org/s/326795/
+Usada em: GuardBlock, SwordHit.
+Sword_Clash (50).wav, de JohnBuhr, CC0: https://freesound.org/s/326800/
+Usada em: GuardBlock, ParryClang.
+Sword_Clash (52).wav, de JohnBuhr, CC0: https://freesound.org/s/326802/
+Usada em: WireSnag.
+Sword_Clash (2).wav, de JohnBuhr, CC0: https://freesound.org/s/326841/
+Usada em: ParryClang, SwordHit.
+Sword_Clash (38).wav, de JohnBuhr, CC0: https://freesound.org/s/326851/
+Usada em: SwordHit.
+Diesel engine 1.WAV, de Sandermotions, CC0: https://freesound.org/s/328615/
+Usada em: AuroraReactor.
+Raven call.wav, de dauser, CC0: https://freesound.org/s/328846/
+Usada em: CrowCaw, CrowFlurry.
+Computer_Tower_Fan_Front.wav, de ivolipa, CC0: https://freesound.org/s/329546/
+Usada em: ServerRoom.
+Bowed Bell 03.wav, de soundjoao, CC0: https://freesound.org/s/330136/
+Usada em: SeerBlink, SeerCast, SeerHurt.
+Rubber squeeze 8.wav, de Adam_N, CC0: https://freesound.org/s/330247/
+Usada em: BloaterSwell, MaskOn.
+Beating Wings Dry Sound.wav, de Uzbazur345, CC BY 3.0: https://freesound.org/s/330585/
+Usada em: CrowFlurry.
+Flame Ignition, de hykenfreak, CC BY 3.0: https://freesound.org/s/331621/
+Usada em: BurnStart.
+newspaper_open_point.wav, de rambler52, CC0: https://freesound.org/s/332112/
+Usada em: PaperOpen.
+Agressive_Dog_Barks.wav, de ivolipa, CC0: https://freesound.org/s/332173/
+Usada em: TwinBite.
+Cat fighting sounds (clean), de ebcrosby, CC BY 3.0: https://freesound.org/s/332975/
+Usada em: ParasiteCall, RipperAttack.
+Arrotos Burps.wav, de FOLIAS, CC0: https://freesound.org/s/334136/
+Usada em: BloaterAggro, BloaterAttack, BloaterHurt, BloaterSpit, FrogCroak.
+Intense Sizzling 4, de Yoyodaman234, CC0: https://freesound.org/s/334672/
+Usada em: AcidSplat, BurnStop, VenomBite, VenomBurst.
+Gate-Heavy-OpenClose-WAV.wav, de Omnisis, CC0: https://freesound.org/s/336888/
+Usada em: VaultClose, VaultOpen.
+Various Moans.mp3, de LittleRainySeasons, CC BY 3.0: https://freesound.org/s/337092/
+Usada em: DrownedIdle, HostDeath, HostMoan.
+Steel_On_Steel_Impacts_Many.wav, de mickyman5000, CC0: https://freesound.org/s/340493/
+Usada em: AuroraReactor, CoverClose, CoverOpen, CrabDeath, CylinderClose, DiverStep, DrillSpin, FuelPour, GuardBlock, HammerBlow, HarvesterBlades, HarvesterStart, MinigunSpinUp, MoleClang, MoleClaw, MoleCrush, MoleEngine, MoleOverload, MoleStop, PortholeCrack, RailCreak, ShellLoad, TankBurst, TrackLoop, VaultClose, VaultOpen.
+Electricity 1, de PureAudioNinja, CC0: https://freesound.org/s/341609/
+Usada em: AuroraReactor, SeerCast, SeerCharge, SeerDeath.
+Electricity 4, de PureAudioNinja, CC0: https://freesound.org/s/341612/
+Usada em: SeerCharge.
+cave 02, de rucisko, CC0: https://freesound.org/s/343741/
+Usada em: PaperFound.
+Glass Smash, Bottle, H.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/344269/
+Usada em: JarBreak, MaskBreak.
+Glass Smash, Bottle, E.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/344272/
+Usada em: MaskBreak, PortholeBreak, SeerBurst, SeerDeath.
+Sound Of Strong Wind.mp3, de thearxx08, CC0: https://freesound.org/s/344887/
+Usada em: SandWind, SandstormLoop, StormWind.
+Pig in slop squealing, de mrmunk, CC0: https://freesound.org/s/344972/
+Usada em: ParasiteDeath, ParasiteLeap, ParasiteTear.
+Body fall_03.wav, de Adam_N, CC0: https://freesound.org/s/346693/
+Usada em: DrownedDeath, HostDeath, LureDeath, RipperDeath, SeerDeath, ZombieDeath.
+thunder boom.wav, de cognito perceptu, CC0: https://freesound.org/s/347855/
+Usada em: MoleBlastFar.
+crushing a water bottle, de energyzonesounds, CC0: https://freesound.org/s/350700/
+Usada em: MaskCrack.
+gekko.mp3, de mopedmetzger, CC0: https://freesound.org/s/351301/
+Usada em: BugChitter, ParasiteHurt, ParasiteIdle.
+Howth Wind, de elliotrambach, CC0: https://freesound.org/s/351503/
+Usada em: WellSkyWind.
+Snapping, Wooden Fence, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/352181/
+Usada em: MoleCrush, TornadoHowl.
+Bubbling Mud with Steam, de ProductionNow, CC0: https://freesound.org/s/352904/
+Usada em: AlienGrowth.
+Frog croaking sound effect, de betterchinese, CC0: https://freesound.org/s/354132/
+Usada em: FrogCroak.
+160928_0049 wind.wav, de toiletrolltube, CC0: https://freesound.org/s/361414/
+Usada em: TowerWind, WellDeep.
+Vankilan ulko-ovi / Electrical lock, front door of a prison, buzzer, door open and close, interior, de YleArkisto, CC BY 3.0: https://freesound.org/s/368450/
+Usada em: CardDeny, VaultOpen.
+Stone dropping to ground_northern87, de northern87, CC0: https://freesound.org/s/369981/
+Usada em: BearStep, BulwarkClang, BulwarkDeath, MutantStep.
+foghorn.mp3, de mlppeace, CC0: https://freesound.org/s/371290/
+Usada em: MoleAlarm.
+Loud air condition/ventilator, de askeseverin, CC0: https://freesound.org/s/372548/
+Usada em: AuroraReactor, PoolEcho.
+Crashing Waves into Rocks 1, de amholma, CC0: https://freesound.org/s/376799/
+Usada em: WaveBreak.
+Zombie Breathing Groan, de xSylviaMoonx, CC0: https://freesound.org/s/377337/
+Usada em: RipperIdle.
+CPU Fan and HDD atmosphere, de TRNGLE, CC BY 3.0: https://freesound.org/s/378070/
+Usada em: ServerRoom.
+Asoada impact low tube.wav, de CawawaC, CC0: https://freesound.org/s/378558/
+Usada em: RocketLoad, ShellLoad, SteelCreak.
+Shelling_walnut.wav, de 13FPanska_Cerny_Jan, CC0: https://freesound.org/s/379010/
+Usada em: BulwarkClang, BulwarkSlam, BulwarkStep, CrabDeath, CrabVoice, ParasiteLatch.
+Woman scream.wav, de Vidrik, CC0: https://freesound.org/s/384213/
+Usada em: LureDeath, LureScream, RipperDeath, RipperHurt, RipperShriek.
+Metal sound 9 (knife unsheathed), de giddster, CC0: https://freesound.org/s/387957/
+Usada em: SwordReady.
+Lintu, lentoonlähtö, siivet / Bird, takeoff, wings flapping, a big bird, capercaillie, de YleArkisto, CC BY 3.0: https://freesound.org/s/388973/
+Usada em: CrowFlurry.
+male long sigh- close, de morganveilleux, CC0: https://freesound.org/s/389998/
+Usada em: HostDeath, MaskBreak, ZombieDeath.
+Metal Groan_Steam release.wav, de Cell31_Sound_Productions, CC BY 3.0: https://freesound.org/s/390188/
+Usada em: MoleSteam, MoleStop, MoleStress, TankBurst, TankRupture, VaultClose, VaultOpen.
+Striking and Burning Match 170428_1473.wav, de megashroom, CC0: https://freesound.org/s/390339/
+Usada em: TorchLight.
+20170507_horse.snort.wav, de dobroide, CC BY 3.0: https://freesound.org/s/392307/
+Usada em: ElkSnort.
+Scary old rusty gate squeaking, de ihitokage, CC0: https://freesound.org/s/394673/
+Usada em: DerrickGroan.
+Male Creature Hiss.wav, de columbia23, CC BY 3.0: https://freesound.org/s/395397/
+Usada em: CrabVoice, RipperIdle.
+Welding_Electric Sparks.wav, de weaveofkev, CC0: https://freesound.org/s/396240/
+Usada em: SeerBlink, SeerBurst, SeerCast, SeerCharge.
+Flamethrower, de pugaeme, CC BY 3.0: https://freesound.org/s/396890/
+Usada em: BurnLoop, FlamerStart, FlamerStop.
+Horse Snort.wav, de black_trillium, CC0: https://freesound.org/s/397236/
+Usada em: ElkSnort.
+Wood panel small snap crack prise, de LampEight, CC0: https://freesound.org/s/400653/
+Usada em: MoleCrush.
+Bump against metal plate 02 170704_1197.wav, de klankbeeld, CC BY 3.0: https://freesound.org/s/400832/
+Usada em: AnchorSlam, CrabDeath, DiverStep, GatewayRoom, HarvesterStart, MoleStop, OldVent, PortholeBreak, RailCreak, RoofWind, ShellLoad, TankBurst, TankRupture, TornadoHowl, VaultClose, VaultOpen.
+Construction, Jackhammer Excavator, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/400991/
+Usada em: MoleBore.
+Wood_Bones_Break_Quick_Dry - 04.wav, de LamaMakesMusic, CC0: https://freesound.org/s/403642/
+Usada em: BruteChange, HarvesterGrind, ZombieMutate, ZombieRise.
+Wood_Bones_Break_Quick_Dry - 03.wav, de LamaMakesMusic, CC0: https://freesound.org/s/403643/
+Usada em: BruteChange, HarvesterGrind, ZombieMutate, ZombieRise.
+Wood_Bones_Break_Quick_Dry - 02.wav, de LamaMakesMusic, CC0: https://freesound.org/s/403644/
+Usada em: BruteChange, HarvesterGrind, ZombieMutate, ZombieRise.
+Wood_Bones_Break_Quick_Dry - 01.wav, de LamaMakesMusic, CC0: https://freesound.org/s/403645/
+Usada em: BruteChange, HarvesterGrind, ZombieMutate, ZombieRise.
+Wood_Bones_Break_Slow_Juicy - 02.ogg, de LamaMakesMusic, CC0: https://freesound.org/s/403646/
+Usada em: BruteChange, ZombieMutate, ZombieRise.
+Bottle_Rocket_3.wav, de Duesenbert, CC0: https://freesound.org/s/404434/
+Usada em: Missile.
+Bottle_Rocket_2.wav, de Duesenbert, CC0: https://freesound.org/s/404435/
+Usada em: Missile.
+metal clips and climbing gear handling ext rattling strap dummy victim to gurney for air lift rescue.flac, de kyles, CC0: https://freesound.org/s/405043/
+Usada em: GunFoley.
+sizzle1-water-into-hot-pan.wav, de davidh4976, CC0: https://freesound.org/s/405756/
+Usada em: BurnWater.
+Hissing Sound.wav, de Yin_Yang_Jake007, CC0: https://freesound.org/s/406089/
+Usada em: TankHiss, TankRupture.
+singing bowl - single strike 3, de s-light, CC0: https://freesound.org/s/415138/
+Usada em: PaperFound.
+Hissing.m4a, de TheScarlettWitch89, CC BY 3.0: https://freesound.org/s/415287/
+Usada em: SandWind, SandstormLoop.
+clean wet gulps.wav, de Wizage, CC0: https://freesound.org/s/418853/
+Usada em: ParasiteDrain.
+zombie breath, de derjuli, CC0: https://freesound.org/s/426229/
+Usada em: BloaterIdle, DrownedIdle, SuitBreath, ZombieIdle.
+hunger, de PrdiChlp, CC0: https://freesound.org/s/426954/
+Usada em: BloaterIdle, BloaterPuff.
+male grunt.wav, de lipalearning, CC0: https://freesound.org/s/427972/
+Usada em: HostAggro.
+StartingPowerWasher.wav, de CLaforet, CC0: https://freesound.org/s/434660/
+Usada em: GeneratorLoop, GeneratorStart, GeneratorStop.

@@ -15,6 +15,9 @@ namespace Ilhado
         public int variants = 1;
         public float maxDistance = 60f;
         public float throttleRadius = 2.5f;
+        public SfxId standIn;
+        public float standInPitch;
+        public float tone = 1f;
     }
 
     public static class SfxLibrary

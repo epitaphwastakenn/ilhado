@@ -66,7 +66,7 @@ namespace Ilhado
 
         float waited;
         float readySince = -1f;
-        float menuAngle = 35f;
+        MenuStage menuStage;
         string pendingMessage;
         string refusedVersion;
 
@@ -92,6 +92,7 @@ namespace Ilhado
             if (menuCamera != null) menuCamera.farClipPlane = menuViewDistance;
             Subscribe();
             discovery = gameObject.AddComponent<LanDiscovery>();
+            menuStage = gameObject.AddComponent<MenuStage>();
             Application.quitting += OnQuitting;
         }
 
@@ -587,15 +588,8 @@ namespace Ilhado
             bool show = Game.localPlayer == null;
             if (menuCamera.enabled != show) menuCamera.enabled = show;
             if (menuListener != null && menuListener.enabled != show) menuListener.enabled = show;
-            if (!show || !orbitMenuCamera) return;
-            menuAngle = Mathf.Repeat(menuAngle + menuOrbitSpeed * deltaTime, 360f);
-            MapDefinition map = Game.terrain != null && Game.terrain.isGenerated ? Game.terrain.map : null;
-            float radius = map != null ? map.islandRadius * 1.25f : 160f;
-            float height = map != null ? Mathf.Max(28f, map.maxHeight * 2.6f) : 55f;
-            float focus = map != null ? map.maxHeight * 0.3f : 5f;
-            float radians = menuAngle * Mathf.Deg2Rad;
-            var position = new Vector3(Mathf.Sin(radians) * radius, height, Mathf.Cos(radians) * radius);
-            menuCamera.transform.SetPositionAndRotation(position, Quaternion.LookRotation(new Vector3(0f, focus, 0f) - position, Vector3.up));
+            if (!show) menuStage.Rest();
+            else if (orbitMenuCamera) menuStage.Drive(menuCamera, deltaTime);
         }
 
         static float FacingIsland(Vector3 point)

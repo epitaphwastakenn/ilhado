@@ -13,32 +13,36 @@ namespace Ilhado
 
         static readonly List<Obstacle> stripObstacles = new List<Obstacle>();
 
-        void AddAircraft(IReadOnlyList<VehicleSpot> spots, int pad, List<VehicleSave> saved)
+        static Swatch ArmyPaint(Biome biome) => biome == Biome.Desert ? Swatch.ClothKhaki : biome == Biome.Tundra ? Swatch.ClothWhite : Swatch.ClothOlive;
+
+        static Swatch LoudPaint(Biome biome) => biome == Biome.Desert ? Swatch.ClothYellow : biome == Biome.Tundra ? Swatch.ClothRed : Swatch.ClothOrange;
+
+        static Swatch JetPaint(Biome biome, string jet) => biome == Biome.Desert ? Swatch.ClothKhaki : biome == Biome.Tundra ? Swatch.ClothWhite : jet == "f16" ? Swatch.MetalPlate : Swatch.RockLight;
+
+        void StationHelicopter(IReadOnlyList<VehicleSpot> spots, int world)
         {
-            TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated || Game.pois == null || Game.pois.TryFind(PoiKind.Airfield, out _)) return;
-            Biome biome = terrain.biome;
-            Swatch army = biome == Biome.Desert ? Swatch.ClothKhaki : biome == Biome.Tundra ? Swatch.ClothWhite : Swatch.ClothOlive;
-            bool kept = Keep(gunshipKey, saved, army);
-            if (OtherPad(spots, pad, out VehicleSpot free))
+            Biome biome = Game.terrain.biome;
+            bool gunship = Roll(world, 47) < 0.5f;
+            for (int turn = 0; turn < 2; turn++, gunship = !gunship)
             {
-                if (kept) Rehome(gunshipKey, free.position, free.rotation);
-                else Station("heli_militar", gunshipKey, free.position, free.rotation, army, free.seed);
+                if (gunship && FreePad(spots, out VehicleSpot free) && Station("heli_militar", gunshipKey, free.position, free.rotation, ArmyPaint(biome), free.seed)) return;
+                if (!gunship && NearBase(1, out Vector3 clear) && Station("heli_carga", craneKey, clear, Quaternion.Euler(0f, Roll(world, 91) * 360f, 0f), LoudPaint(biome), world)) return;
             }
-            Swatch loud = biome == Biome.Desert ? Swatch.ClothYellow : biome == Biome.Tundra ? Swatch.ClothRed : Swatch.ClothOrange;
-            kept = Keep(craneKey, saved, loud);
-            if (NearBase(1, out Vector3 clear))
-            {
-                Quaternion turn = Quaternion.Euler(0f, Roll(terrain.seed, 91) * 360f, 0f);
-                if (kept) Rehome(craneKey, clear, turn);
-                else Station("heli_carga", craneKey, clear, turn, loud, terrain.seed);
-            }
-            string jet = Roll(terrain.seed, 92) < 0.5f ? "f16" : "f18";
-            Swatch paint = biome == Biome.Desert ? Swatch.ClothKhaki : biome == Biome.Tundra ? Swatch.ClothWhite : jet == "f16" ? Swatch.MetalPlate : Swatch.RockLight;
-            kept = Keep(jetKey, saved, paint);
-            if (!FindStrip(out Vector3 start, out float yaw)) return;
-            if (kept) Rehome(jetKey, start, Quaternion.Euler(0f, yaw, 0f));
-            else Station(jet, jetKey, start, Quaternion.Euler(0f, yaw, 0f), paint, terrain.seed);
+        }
+
+        void StationJet(int world)
+        {
+            string jet = Roll(world, 92) < 0.5f ? "f16" : "f18";
+            if (FindStrip(out Vector3 start, out float yaw)) Station(jet, jetKey, start, Quaternion.Euler(0f, yaw, 0f), JetPaint(Game.terrain.biome, jet), world);
+        }
+
+        void CollectStationed(IReadOnlyList<VehicleSpot> spots, List<VehicleSave> saved)
+        {
+            if (Game.terrain == null) return;
+            Biome biome = Game.terrain.biome;
+            if (Keep(gunshipKey, saved, ArmyPaint(biome)) && FreePad(spots, out VehicleSpot free)) Rehome(gunshipKey, free.position, free.rotation);
+            if (Keep(craneKey, saved, LoudPaint(biome)) && NearBase(1, out Vector3 clear)) Rehome(craneKey, clear, Quaternion.Euler(0f, Roll(Game.terrain.seed & 0x7fffffff, 91) * 360f, 0f));
+            if (Keep(jetKey, saved, JetPaint(biome, Roll(Game.terrain.seed & 0x7fffffff, 92) < 0.5f ? "f16" : "f18")) && FindStrip(out Vector3 start, out float yaw)) Rehome(jetKey, start, Quaternion.Euler(0f, yaw, 0f));
         }
 
         void Rehome(string key, Vector3 position, Quaternion rotation)
@@ -60,18 +64,18 @@ namespace Ilhado
             return false;
         }
 
-        void Station(string kind, string key, Vector3 position, Quaternion rotation, Swatch paint, int seed)
+        bool Station(string kind, string key, Vector3 position, Quaternion rotation, Swatch paint, int seed)
         {
-            if (PrefabOf(kind) == null) return;
-            entries.Add(new Entry { kind = kind, spot = new VehicleSpot { kind = kind, key = key, position = position, rotation = rotation, paint = paint, seed = seed & 0x7fffffff, poi = -1 } });
+            if (PrefabOf(kind) == null) return false;
+            return Place(new Entry { kind = kind, spot = new VehicleSpot { kind = kind, key = key, position = position, rotation = rotation, paint = paint, seed = seed & 0x7fffffff, poi = -1 } });
         }
 
-        static bool OtherPad(IReadOnlyList<VehicleSpot> spots, int pad, out VehicleSpot free)
+        bool FreePad(IReadOnlyList<VehicleSpot> spots, out VehicleSpot free)
         {
             free = default;
             for (int i = 0; i < spots.Count; i++)
             {
-                if (spots[i].kind != "helicoptero" || i == pad || !PadClear(spots[i])) continue;
+                if (spots[i].kind != "helicoptero" || FindEntry(spots[i].key) != null || !PadClear(spots[i])) continue;
                 free = spots[i];
                 return true;
             }

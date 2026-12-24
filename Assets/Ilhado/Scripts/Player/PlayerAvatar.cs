@@ -158,6 +158,7 @@ namespace Ilhado
                     model.SetClothing(EquipSlot.Hat, Item(visuals.hat));
                     model.SetClothing(EquipSlot.Glasses, Item(visuals.glasses));
                     model.SetClothing(EquipSlot.Mask, Item(visuals.mask));
+                    if (visuals.mask != 0) model.SetMaskWear(visuals.maskWear);
                     model.SetClothing(EquipSlot.Shirt, Item(visuals.shirt));
                     model.SetClothing(EquipSlot.Vest, Item(visuals.vest));
                     model.SetClothing(EquipSlot.Backpack, Item(visuals.backpack));

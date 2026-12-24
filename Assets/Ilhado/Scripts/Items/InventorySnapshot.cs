@@ -114,6 +114,7 @@ namespace Ilhado
         public ushort hat;
         public ushort glasses;
         public ushort mask;
+        public ushort maskWear;
         public ushort shirt;
         public ushort vest;
         public ushort backpack;
@@ -129,6 +130,7 @@ namespace Ilhado
             visuals.hat = Item(model, EquipSlot.Hat);
             visuals.glasses = Item(model, EquipSlot.Glasses);
             visuals.mask = Item(model, EquipSlot.Mask);
+            visuals.maskWear = (ushort)WearOf(model.equipment[(int)EquipSlot.Mask]);
             visuals.shirt = Item(model, EquipSlot.Shirt);
             visuals.vest = Item(model, EquipSlot.Vest);
             visuals.backpack = Item(model, EquipSlot.Backpack);
@@ -155,12 +157,14 @@ namespace Ilhado
 
         public bool Equals(EquipmentVisuals other)
         {
-            return hat == other.hat && glasses == other.glasses && mask == other.mask && shirt == other.shirt && vest == other.vest && backpack == other.backpack && pants == other.pants && relic == other.relic && held == other.held && heldExtra == other.heldExtra;
+            return hat == other.hat && glasses == other.glasses && mask == other.mask && maskWear == other.maskWear && shirt == other.shirt && vest == other.vest && backpack == other.backpack && pants == other.pants && relic == other.relic && held == other.held && heldExtra == other.heldExtra;
         }
 
         public override bool Equals(object obj) => obj is EquipmentVisuals other && Equals(other);
 
-        public override int GetHashCode() => hat ^ glasses << 2 ^ mask << 4 ^ shirt << 6 ^ vest << 8 ^ backpack << 10 ^ pants << 12 ^ relic << 14 ^ held << 16;
+        public override int GetHashCode() => hat ^ glasses << 2 ^ mask << 4 ^ maskWear << 5 ^ shirt << 6 ^ vest << 8 ^ backpack << 10 ^ pants << 12 ^ relic << 14 ^ held << 16;
+
+        static int WearOf(ItemStack mask) => GasMask.Is(mask) ? GasMask.Stage(GasMask.Left(mask)) : 0;
 
         static ushort Item(InventoryModel model, EquipSlot slot)
         {

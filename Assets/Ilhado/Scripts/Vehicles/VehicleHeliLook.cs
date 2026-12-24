@@ -104,13 +104,13 @@ namespace Ilhado
 
         protected override void Animate(float step)
         {
-            bool air = !isLandedShown;
             bool gone = isRotorGone;
-            float goal = gone ? 0f : engineOn ? 1f : air ? 0.74f : 0f;
+            float goal = gone ? 0f : engineOn ? 1f : isGliding ? 0.74f : 0f;
             if (gone) rotor = Mathf.Min(rotor, 0.62f);
-            rotor = Mathf.MoveTowards(rotor, goal, step / (gone ? 5f : goal > rotor ? spoolTime : 8f));
+            rotor = Mathf.MoveTowards(rotor, goal, step / (gone ? 5f : goal > rotor ? spoolSeconds : isRunnable ? 8f : 3f));
             bool near = Near(110f);
             if (!simulates || body.isKinematic) Watch(step, near);
+            if (rotorShield != null && rotorShield.enabled && isWreck) rotorShield.enabled = false;
             TurnRotors(step, near);
             Lamps(near);
             HideSmall();

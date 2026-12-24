@@ -12,7 +12,9 @@ namespace Ilhado
         const float triangleCentre = -0.5f;
         const float spanMargin = 0.1f;
         const float unheldScore = 6f;
-        const float wholeHandicap = 0.3f;
+        const float crossReach = 0.35f;
+        const float crossScore = 1f;
+        const string slantMark = "_diagonal_";
 
         struct FootBox
         {
@@ -24,6 +26,7 @@ namespace Ilhado
         static readonly FootBox[] squareFoot = { new FootBox { half = halfCell } };
         static readonly FootBox[] triangleFoot = { new FootBox { x = -0.75f, z = -0.75f, half = 0.75f }, new FootBox { x = 0.375f, z = -1.125f, half = 0.375f }, new FootBox { x = -1.125f, z = 0.375f, half = 0.375f } };
 
+        readonly Dictionary<BuildPiece, BuildPiece> counterparts = new Dictionary<BuildPiece, BuildPiece>();
         readonly List<StructurePiece> halfScratch = new List<StructurePiece>();
         readonly List<StructurePiece> parapetScratch = new List<StructurePiece>();
         readonly Vector2[] footA = new Vector2[4];
@@ -31,7 +34,7 @@ namespace Ilhado
 
         public static float RiseOf(PieceKind kind) => kind == PieceKind.HalfWall || kind == PieceKind.Ramp ? halfRise : storeyHeight;
 
-        public static float EndOf(PieceKind kind) => kind == PieceKind.DiagonalWall ? diagonalHalf : halfCell;
+        public static float EndOf(StructurePiece wall) => wall.slanted ? diagonalHalf : halfCell;
 
         static float ThicknessOf(PieceKind kind) => BuildText.IsFoundation(kind) ? foundationThickness : floorThickness;
 
@@ -80,25 +83,25 @@ namespace Ilhado
         {
             bool surface = BuildText.IsSurface(kind);
             low = surface ? height - ThicknessOf(kind) : height;
-            high = surface ? height : height + (kind == PieceKind.DiagonalWall ? wallHeight : RiseOf(kind));
+            high = surface ? height : height + (BuildText.IsWallLike(kind) ? Mathf.Min(wallHeight, RiseOf(kind)) : RiseOf(kind));
         }
 
         static bool FillsCell(PieceKind kind) => kind == PieceKind.Stairs || kind == PieceKind.Ramp;
 
-        static bool CanClash(PieceKind a, PieceKind b)
+        static bool CanClash(PieceKind kind, bool slanted, StructurePiece other)
         {
-            if (FillsCell(a)) return FillsCell(b) || BuildText.IsSurface(b) || b == PieceKind.DiagonalWall;
-            return FillsCell(b) && (BuildText.IsSurface(a) || a == PieceKind.DiagonalWall);
+            if (FillsCell(kind)) return FillsCell(other.kind) || BuildText.IsSurface(other.kind) || other.slanted;
+            return FillsCell(other.kind) && (BuildText.IsSurface(kind) || slanted);
         }
 
-        StructurePiece CellTaken(PieceKind kind, Vector3 cell)
+        StructurePiece CellTaken(PieceKind kind, Vector3 cell, bool slanted = false)
         {
             SpanOf(kind, cell.y, out float low, out float high);
             QueryNearby(cell, 0.5f, supportScratch);
             for (int i = 0; i < supportScratch.Count; i++)
             {
                 StructurePiece piece = supportScratch[i];
-                if (!CanClash(kind, piece.kind)) continue;
+                if (!CanClash(kind, slanted, piece)) continue;
                 SpanOf(piece.kind, piece.transform.position.y, out float bottom, out float top);
                 if (low < top - spanMargin && bottom < high - spanMargin) return piece;
             }
@@ -111,8 +114,7 @@ namespace Ilhado
             {
                 case PieceKind.Stairs: return "Tem uma escada no caminho";
                 case PieceKind.Ramp: return "Tem uma rampa no caminho";
-                case PieceKind.DiagonalWall: return "Tem uma parede no caminho";
-                default: return "Tem um piso no caminho";
+                default: return BuildText.IsWallLike(kind) ? "Tem uma parede no caminho" : "Tem um piso no caminho";
             }
         }
 
@@ -168,9 +170,29 @@ namespace Ilhado
             return null;
         }
 
-        StructurePiece FindWallBase(PieceKind kind, Vector3 position, Quaternion rotation, PlayerAgent ally = null)
+        public BuildPiece Fitted(BuildPiece piece, Vector3 position, Quaternion rotation)
         {
-            StructurePiece surface = kind == PieceKind.DiagonalWall ? FindDiagonal(position, rotation, ally) : FindSurfaceEdge(position, rotation, null, ally);
+            if (piece == null || !BuildText.IsWallLike(piece.kind)) return piece;
+            StructurePiece template = TemplateOf(piece);
+            bool slant = IsSlant(position, rotation);
+            if (template == null || template.slanted == slant) return piece;
+            if (counterparts.TryGetValue(piece, out BuildPiece other)) return other;
+            string tier = BuildText.MaterialId(piece.tier);
+            other = catalog.Find(slant ? piece.id.Replace("_" + tier, slantMark + tier) : piece.id.Replace(slantMark, "_")) ?? piece;
+            counterparts[piece] = other;
+            return other;
+        }
+
+        bool IsSlant(Vector3 position, Quaternion rotation)
+        {
+            if (FindDiagonal(position, rotation) != null) return true;
+            StructurePiece below = FindWallBelow(position, rotation);
+            return below != null && below.slanted;
+        }
+
+        StructurePiece FindWallBase(bool slanted, Vector3 position, Quaternion rotation, PlayerAgent ally = null)
+        {
+            StructurePiece surface = slanted ? FindDiagonal(position, rotation, ally) : FindSurfaceEdge(position, rotation, null, ally);
             return surface != null ? surface : FindWallBelow(position, rotation, ally);
         }
 
@@ -193,7 +215,7 @@ namespace Ilhado
                 if (HasEdge(kind, i) && FindWallAt(slot + rotation * edgeDirections[i] * halfCell, null) != null) total++;
             }
             StructurePiece across = FindWallAt(slot, null);
-            if (across != null && across.kind == PieceKind.DiagonalWall && CrossesSurface(kind, rotation.eulerAngles.y, across.transform.eulerAngles.y)) total++;
+            if (across != null && across.slanted && CrossesSurface(kind, rotation.eulerAngles.y, across.transform.eulerAngles.y)) total++;
             return total;
         }
 
@@ -218,7 +240,7 @@ namespace Ilhado
         bool FoundationFits(PieceKind kind, Vector3 slot, Quaternion rotation, bool under)
         {
             if (under ? !FitsTerrain(kind, slot, rotation) : BuildText.IsTriangle(kind) && !TouchesFoundation(kind, slot, rotation)) return false;
-            return SurfaceTaking(kind, slot, rotation) == null && CellTaken(kind, slot) == null;
+            return SurfaceTaking(kind, slot, rotation) == null && CellTaken(kind, slot) == null && SlantClash(kind, slot, rotation) == null;
         }
 
         bool SnapFoundation(PieceKind kind, Ray ray, float yaw, bool hasHit, RaycastHit hit, out Vector3 position, out Quaternion rotation)
@@ -255,10 +277,10 @@ namespace Ilhado
                     ScoreFoundation(kind, origin + forward * cellSize + Vector3.up * halfRise, pieceRotation, ray, hit.distance, true, ref best);
                     continue;
                 }
-                bool wall = BuildText.IsWallLike(piece.kind) && piece.kind != PieceKind.DiagonalWall;
+                bool wall = BuildText.IsWallLike(piece.kind) && !piece.slanted;
                 bool floor = BuildText.IsFloor(piece.kind);
-                if (!wall && !floor && piece.kind != PieceKind.Stairs && piece.kind != PieceKind.DiagonalWall) continue;
-                if (piece.kind == PieceKind.DiagonalWall) pieceRotation *= Quaternion.Euler(0f, 45f, 0f);
+                if (!wall && !floor && piece.kind != PieceKind.Stairs && !piece.slanted) continue;
+                if (piece.slanted) pieceRotation *= Quaternion.Euler(0f, 45f, 0f);
                 for (int storey = floor ? 1 : 0; storey < 2; storey++)
                 {
                     for (int side = -1; side <= 1; side += 2) ScoreFoundation(kind, origin + forward * (wall ? halfCell * side : 0f) + Vector3.down * (storeyHeight * storey), pieceRotation, ray, hit.distance, true, ref best);
@@ -285,7 +307,7 @@ namespace Ilhado
             return true;
         }
 
-        void ScoreDiagonals(StructurePiece support, Ray ray, float limit, float rise, bool onPlane, Vector3 local, ref SnapCandidate best)
+        void ScoreDiagonals(PieceKind kind, StructurePiece support, Ray ray, float limit, bool onPlane, Vector3 local, ref SnapCandidate best)
         {
             Vector3 origin = support.transform.position;
             bool triangle = BuildText.IsTriangle(support.kind);
@@ -297,16 +319,22 @@ namespace Ilhado
                 Quaternion rotation = support.transform.rotation * across;
                 Vector3 normal = rotation * Vector3.forward;
                 float score = float.MaxValue;
-                if (onPlane && InsideFoot(support.kind, local, 0.35f)) score = Mathf.Min(0.6f, Focused(Mathf.Abs(Vector3.Dot(local, across * Vector3.forward)))) + (triangle ? 0f : wholeHandicap);
+                if (onPlane && triangle)
+                {
+                    float along = Mathf.Max(Mathf.Abs(Vector3.Dot(local, across * Vector3.right)) - diagonalHalf, 0f);
+                    float beyond = Vector3.Dot(local, across * Vector3.forward);
+                    score = Focused(Mathf.Sqrt(along * along + beyond * beyond));
+                }
+                else if (onPlane && new Vector2(local.x, local.z).magnitude <= crossReach) score = crossScore + new Vector2(local.x, local.z).magnitude * 0.5f + (1f - Mathf.Abs(Vector3.Dot(normal, view))) * 0.12f;
                 if (triangle && RayPlane(ray, origin, normal, out float distance) && distance <= limit)
                 {
                     Vector3 point = ray.GetPoint(distance);
                     float up = point.y - origin.y;
                     if (Mathf.Abs(Vector3.Dot(point - origin, rotation * Vector3.right)) <= diagonalHalf && up >= 0f && up <= wallHeight) score = Mathf.Min(score, 0.05f);
                 }
-                if (score == float.MaxValue) continue;
-                score += (1f - Mathf.Abs(Vector3.Dot(normal, view))) * 0.12f + HorizontalDistance(ray.origin, origin) * 0.002f;
-                if (score >= best.score || WallOver(origin, rise) != null || CellTaken(PieceKind.DiagonalWall, origin) != null) continue;
+                if (score > 1.35f) continue;
+                score += HorizontalDistance(ray.origin, origin) * 0.002f;
+                if (score >= best.score || WallOver(origin, RiseOf(kind)) != null || CellTaken(kind, origin, true) != null) continue;
                 best = new SnapCandidate { score = score, position = origin, rotation = rotation, under = !triangle };
             }
         }
@@ -337,7 +365,7 @@ namespace Ilhado
 
         bool FloorFits(PieceKind kind, Vector3 cell, Quaternion rotation, bool held)
         {
-            if (SurfaceTaking(kind, cell, rotation) != null || CellTaken(kind, cell) != null) return false;
+            if (SurfaceTaking(kind, cell, rotation) != null || CellTaken(kind, cell) != null || SlantClash(kind, cell, rotation) != null) return false;
             return !held || HasFloorSupport(kind, cell, rotation, null, true);
         }
 
@@ -357,7 +385,7 @@ namespace Ilhado
                 {
                     Vector3 top = origin + Vector3.up * RiseOf(piece.kind);
                     if (piece.kind == PieceKind.HalfWall && WallOver(top, halfRise) != null) continue;
-                    if (piece.kind == PieceKind.DiagonalWall)
+                    if (piece.slanted)
                     {
                         ScoreFloor(kind, ray, limit, top, pieceRotation * Quaternion.Euler(0f, 45f, 0f), ref best);
                         continue;
@@ -454,14 +482,15 @@ namespace Ilhado
             {
                 StructurePiece wall = parapetScratch[i];
                 if (wall.kind != PieceKind.HalfWall || Mathf.Abs(wall.transform.position.y - origin.y) > storeyHeight + heightTolerance) continue;
-                wall.SetLow(StandsLow(wall.transform.position, wall.transform.rotation));
+                wall.SetLow(StandsLow(wall.transform.position, wall.transform.rotation, wall.slanted));
             }
         }
 
-        public bool StandsLow(Vector3 position, Quaternion rotation)
+        public bool StandsLow(Vector3 position, Quaternion rotation, bool slanted)
         {
-            if (FindSurfaceEdge(position, rotation, null) == null) return false;
             Vector3 top = position + Vector3.up * halfRise;
+            if (slanted) return FindDiagonal(position, rotation) != null && WallOver(top, halfRise) == null && FindDiagonal(top, rotation) == null;
+            if (FindSurfaceEdge(position, rotation, null) == null) return false;
             if (WallOver(top, halfRise) != null || FindSurfaceEdge(top, rotation, null) != null) return false;
             QueryNearby(top, halfCell + 0.4f, supportScratch);
             for (int i = 0; i < supportScratch.Count; i++)

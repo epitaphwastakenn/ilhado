@@ -8,8 +8,9 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public partial class VehicleSystem : NetworkBehaviour
     {
-        public const float respawnRange = 60f;
-        public const int respawnDays = 2;
+        public const float respawnRange = 120f;
+        const float sightRange = 400f;
+        public const int respawnDays = 6;
         const string adminKey = "admin-";
 
         public Vehicle[] prefabs = new Vehicle[0];
@@ -81,8 +82,12 @@ namespace Ilhado
             Clear();
             Physics.SyncTransforms();
             bool known = save != null && save.vehiclesKnown;
-            CollectSpots(known ? save.vehicles : null);
-            if (known) Restore(save.vehicles);
+            if (known)
+            {
+                CollectSaved(save.vehicles);
+                Restore(save.vehicles);
+            }
+            else Plan();
             for (int i = 0; i < entries.Count; i++)
             {
                 Entry entry = entries[i];
@@ -94,52 +99,6 @@ namespace Ilhado
             int alive = 0;
             for (int i = 0; i < entries.Count; i++) alive += entries[i].live != null ? 1 : 0;
             Debug.Log("[Veículos] " + alive + " veículos em " + entries.Count + " vagas" + (known ? " (do save)." : "."));
-        }
-
-        void CollectSpots(List<VehicleSave> saved)
-        {
-            IReadOnlyList<VehicleSpot> spots = Game.pois.vehicleSpots;
-            int pad = SavedPad(spots, saved);
-            if (pad < 0) pad = PickPad(spots);
-            for (int i = 0; i < spots.Count; i++)
-            {
-                VehicleSpot spot = spots[i];
-                if (spot.kind == "helicoptero" && i != pad) continue;
-                string kind = KindFor(spot);
-                if (PrefabOf(kind) == null) kind = PrefabOf(spot.kind) != null ? spot.kind : null;
-                if (kind == null) continue;
-                entries.Add(new Entry { spot = spot, kind = kind });
-            }
-            AddAircraft(spots, pad, saved);
-        }
-
-        static int SavedPad(IReadOnlyList<VehicleSpot> spots, List<VehicleSave> saved)
-        {
-            for (int i = 0; saved != null && i < saved.Count; i++)
-            {
-                if (saved[i].kind != "helicoptero") continue;
-                for (int k = 0; k < spots.Count; k++)
-                {
-                    if (spots[k].kind == "helicoptero" && spots[k].key == saved[i].spot) return k;
-                }
-            }
-            return -1;
-        }
-
-        static int PickPad(IReadOnlyList<VehicleSpot> spots)
-        {
-            int best = -1;
-            int first = -1;
-            int score = int.MaxValue;
-            for (int i = 0; i < spots.Count; i++)
-            {
-                if (spots[i].kind != "helicoptero") continue;
-                if (first < 0) first = i;
-                if (!PadClear(spots[i]) || spots[i].seed >= score) continue;
-                score = spots[i].seed;
-                best = i;
-            }
-            return best >= 0 ? best : first;
         }
 
         static bool PadClear(VehicleSpot spot) => Physics.OverlapBoxNonAlloc(spot.position + Vector3.up * 2.2f, new Vector3(3.6f, 1.9f, 4.2f), overlaps, spot.rotation, Layers.structureMask, QueryTriggerInteraction.Ignore) == 0;
@@ -157,7 +116,7 @@ namespace Ilhado
             return roll < jeep + 0.3f ? "picape" : "carro";
         }
 
-        bool SpawnFresh(Entry entry)
+        bool SpawnFresh(Entry entry, bool unseen = false)
         {
             Vehicle prefab = PrefabOf(entry.kind);
             if (prefab == null) return false;
@@ -166,6 +125,7 @@ namespace Ilhado
             Vector3 position = entry.spot.position;
             Quaternion rotation = entry.spot.rotation;
             if ((entry.spot.seek || Blocked(entry, position, rotation) || Crowded(entry, position, rotation)) && !FindClear(entry, ref position, ref rotation)) return false;
+            if (unseen && Noticed(position)) return false;
             entry.live = Spawn(entry.kind, position, rotation, entry.spot.paint);
             if (entry.live == null) return false;
             entry.destroyed = false;
@@ -376,17 +336,23 @@ namespace Ilhado
             for (int i = 0; i < entries.Count; i++)
             {
                 Entry entry = entries[i];
-                if (!entry.destroyed || entry.live != null || Time.timeAsDouble < entry.returnsAt || PlayerNear(entry.spot.position)) continue;
-                if (!SpawnFresh(entry)) entry.returnsAt = Time.timeAsDouble + 120d;
+                if (!entry.destroyed || entry.live != null || Time.timeAsDouble < entry.returnsAt || Noticed(entry.spot.position)) continue;
+                VehicleGroup group = GroupOf(entry.kind);
+                if (CountAlive(group) >= LimitOf(group)) continue;
+                if (!SpawnFresh(entry, true)) entry.returnsAt = Time.timeAsDouble + 120d;
             }
         }
 
-        static bool PlayerNear(Vector3 position)
+        static bool Noticed(Vector3 position)
         {
             for (int i = 0; i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
-                if (player != null && (player.transform.position - position).sqrMagnitude < respawnRange * respawnRange) return true;
+                if (player == null) continue;
+                Vector3 way = position - player.transform.position;
+                float distance = way.magnitude;
+                if (distance < respawnRange) return true;
+                if (distance < sightRange && Vector3.Dot(player.transform.forward, way / distance) > 0.25f) return true;
             }
             return false;
         }

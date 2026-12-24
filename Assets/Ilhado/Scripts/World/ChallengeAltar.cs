@@ -24,6 +24,7 @@ namespace Ilhado
         public const float spawnRing = 8.2f;
         public const float keepOut = 13f;
         public const float arenaRadius = 32f;
+        const float plinthFoot = -0.35f;
 
         static readonly List<ChallengeAltar> registry = new List<ChallengeAltar>();
         public static IReadOnlyList<ChallengeAltar> all => registry;
@@ -184,14 +185,16 @@ namespace Ilhado
             state.Value = (byte)next;
         }
 
+        public static Vector3 SpawnWay(float yaw, int index) => Quaternion.Euler(0f, yaw + 60f + index * 120f, 0f) * Vector3.forward;
+
         public Vector3 SpawnSpot(int index)
         {
-            Vector3 way = transform.rotation * Quaternion.Euler(0f, 60f + index * 120f, 0f) * Vector3.forward;
-            Vector3 spot = transform.position + way * spawnRing;
+            Vector3 spot = transform.position + SpawnWay(transform.eulerAngles.y, index) * spawnRing;
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return spot;
             spot.y = terrain.GetHeight(spot.x, spot.z);
             for (int i = 0; i < 8; i++) spot.y = Mathf.Max(spot.y, terrain.GetHeight(spot.x + Mathf.Cos(i * Mathf.PI * 0.25f) * 2f, spot.z + Mathf.Sin(i * Mathf.PI * 0.25f) * 2f));
+            spot.y = Mathf.Max(spot.y, transform.position.y + plinthFoot);
             return spot;
         }
 

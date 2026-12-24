@@ -140,7 +140,7 @@ namespace Ilhado
                 keys.Add(piece.furniture.variantAction);
             }
             if (!piece.hasLevels || piece.level.Value >= StructurePiece.maxLevel) return;
-            int price = BuildText.UpgradeCost(piece.kind, piece.level.Value);
+            int price = BuildText.UpgradeCost(piece.kind, piece.level.Value, piece.slanted);
             keys.Add("Segure " + GameInput.AimLabel());
             keys.Add("Nível " + (piece.shownLevel + 1) + "  " + Price(price + unit + " (" + material + ")", material >= price) + (reason != null && material >= price ? "  " + UiKit.Colored(reason, UiTheme.bad) : string.Empty));
         }

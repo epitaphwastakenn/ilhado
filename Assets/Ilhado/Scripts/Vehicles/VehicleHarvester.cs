@@ -74,7 +74,7 @@ namespace Ilhado
         {
             string hints = base.ControlHints(pilot);
             if (!pilot) return hints;
-            return "<b>" + UiKit.Colored("[" + GameInput.AimLabel() + "]", UiTheme.accent) + "</b> lâminas   " + hints;
+            return Tag(GameInput.AimLabel()) + " lâminas   " + hints;
         }
 
         internal override void OnServerBoarded(PlayerAgent player, int seat)

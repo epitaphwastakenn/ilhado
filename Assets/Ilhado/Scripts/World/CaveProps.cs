@@ -85,6 +85,12 @@ namespace Ilhado
             public readonly List<Vector3> props = new List<Vector3>();
             public readonly List<CaveBoulder> boulders = new List<CaveBoulder>();
             public readonly List<CaveCollar> collars = new List<CaveCollar>();
+            public readonly List<Collider> solids = new List<Collider>();
+            public readonly List<CaveMark> marks = new List<CaveMark>();
+            public readonly List<CaveTileMesh> tiles = new List<CaveTileMesh>();
+            public int boulderFirst;
+            public int stoneFirst;
+            public int decorFirst;
             public int nodes;
 
             public MeshKit KitAt(Vector3 point) => decor;
@@ -157,7 +163,9 @@ namespace Ilhado
                 if (OnPath(build.layout, point.x, point.z, 1.1f)) continue;
                 point.y = GetHeight(point.x, point.z);
                 float size = build.Range(0.08f, 0.2f);
+                CaveMark mark = Open(build, CavePropKind.Pebble);
                 kit.Blob(point + Vector3.up * (size * 0.15f), new Vector3(size, size * 0.6f, size * 0.85f), 0, 0.3f, build.random.Next(), SpireSwatch(build.layout.rock, build.random));
+                Close(build, mark);
             }
         }
 
@@ -321,6 +329,7 @@ namespace Ilhado
         {
             var center = new Vector2(chamber.center.x, chamber.center.z);
             if (!Spot(build, center, 0.15f, 0.6f, 1.6f, -40f, -2.6f, 1.8f, out Vector3 spot, out Vector3 away)) return;
+            CaveMark mark = Open(build, CavePropKind.Crystal);
             if (chamber.theme == CaveTheme.Mushroom)
             {
                 for (int k = 0; k < 3; k++)
@@ -331,6 +340,7 @@ namespace Ilhado
                     foot.y = GetHeight(foot.x, foot.z);
                     Mushroom(build, foot, build.Range(1.6f, 2.6f), build.Range(0.8f, 1.25f), k == 1 ? Swatch.LichGlow : Swatch.Goo, true);
                 }
+                Close(build, mark);
                 Claim(build, spot, 1.9f);
                 AddObstacle(spot, 1.5f);
                 return;
@@ -345,6 +355,7 @@ namespace Ilhado
                 Crystal(build.glow, spot + offset - Vector3.up * 0.25f, direction, length, length * build.Range(0.12f, 0.17f), k % 3 == 2 ? secondary : primary);
             }
             AddSphere(build, spot + Vector3.up * 1f, 1.1f);
+            Close(build, mark);
             Claim(build, spot, 1.6f);
             AddObstacle(spot, 1.4f);
         }
@@ -354,6 +365,7 @@ namespace Ilhado
             var center = new Vector2(chamber.center.x, chamber.center.z);
             if (!Spot(build, center, 0.45f, 1f, 0.7f * size, -1.5f, -0.2f, 1.5f, out Vector3 spot, out Vector3 away)) return;
             int count = 3 + build.random.Next(4);
+            CaveMark mark = Open(build, CavePropKind.Crystal);
             for (int k = 0; k < count; k++)
             {
                 Vector3 offset = new Vector3(build.Range(-0.35f, 0.35f), 0f, build.Range(-0.35f, 0.35f)) * size;
@@ -362,12 +374,14 @@ namespace Ilhado
                 Crystal(build.glow, spot + offset - Vector3.up * 0.15f, direction, length, length * build.Range(0.13f, 0.2f), k % 3 == 2 ? secondary : primary);
             }
             if (size >= 0.9f) AddSphere(build, spot + Vector3.up * (size * 0.4f), size * 0.42f);
+            Close(build, mark);
             Claim(build, spot, 0.7f * size);
         }
 
         void CrystalAt(CaveBuild build, Vector3 foot, Vector3 away, Swatch color, float size)
         {
             int count = 2 + build.random.Next(3);
+            CaveMark mark = Open(build, CavePropKind.Crystal);
             for (int k = 0; k < count; k++)
             {
                 Vector3 offset = new Vector3(build.Range(-0.25f, 0.25f), 0f, build.Range(-0.25f, 0.25f)) * size;
@@ -375,6 +389,7 @@ namespace Ilhado
                 float length = size * build.Range(0.5f, 1.1f);
                 Crystal(build.glow, foot + offset - Vector3.up * 0.15f, direction, length, length * build.Range(0.13f, 0.19f), color);
             }
+            Close(build, mark);
             Claim(build, foot, 0.5f * size);
         }
 
@@ -391,6 +406,7 @@ namespace Ilhado
             var center = new Vector2(chamber.center.x, chamber.center.z);
             if (!Spot(build, center, 0.4f, 1f, 0.7f, -1.6f, -0.25f, 1.5f, out Vector3 spot, out Vector3 away)) return;
             int count = 3 + build.random.Next(5);
+            CaveMark mark = Open(build, CavePropKind.Crystal);
             Swatch cap = build.Chance(0.18f) ? Swatch.Neon : build.Chance(0.5f) ? Swatch.Goo : Swatch.LichGlow;
             for (int k = 0; k < count; k++)
             {
@@ -399,6 +415,7 @@ namespace Ilhado
                 float height = k == 0 ? build.Range(0.5f, 0.85f) : build.Range(0.18f, 0.5f);
                 Mushroom(build, foot, height, height * build.Range(0.45f, 0.65f), cap, false);
             }
+            Close(build, mark);
             Claim(build, spot, 0.7f);
         }
 
@@ -425,6 +442,7 @@ namespace Ilhado
         void Stalagmite(CaveBuild build, Vector3 foot, float height, float radius)
         {
             Swatch swatch = SpireSwatch(build.layout.rock, build.random);
+            CaveMark mark = Open(build, CavePropKind.Stone);
             CaveShapes.Spire(build.Easel(build.stone, foot, Quaternion.identity), height, radius, swatch, PoiGoods.Seed(foot));
             if (height > 1.1f && build.Chance(0.6f))
             {
@@ -433,6 +451,7 @@ namespace Ilhado
                 CaveShapes.Spire(build.Easel(build.stone, side, Quaternion.identity), height * build.Range(0.35f, 0.6f), radius * 0.55f, swatch, PoiGoods.Seed(side));
             }
             AddCapsule(build, foot, radius * 0.75f, height * 0.85f);
+            Close(build, mark);
             Claim(build, foot, radius + 0.2f);
             if (radius > 0.35f) AddObstacle(foot, radius);
         }
@@ -455,7 +474,9 @@ namespace Ilhado
             Swatch swatch = build.layout.rock == CaveRock.Glacier || (build.layout.rock == CaveRock.Slate && build.Chance(0.4f)) ? (build.Chance(0.5f) ? Swatch.Ice : Swatch.GlacierIce) : SpireSwatch(build.layout.rock, build.random);
             float embed = 0.45f + radius * 0.9f;
             var tip = new Vector3(floorPoint.x, ceiling - length, floorPoint.z);
+            CaveMark mark = Open(build, CavePropKind.Stone);
             CaveShapes.Icicle(build.Easel(swatch == Swatch.Ice || swatch == Swatch.GlacierIce ? build.decor : build.stone, tip, Quaternion.identity), length + embed, radius, swatch, PoiGoods.Seed(tip));
+            Close(build, mark);
         }
 
         static Swatch SpireSwatch(CaveRock rock, System.Random random)
@@ -475,8 +496,10 @@ namespace Ilhado
             SpireSwatch(build.layout.rock, build.random);
             Vector3 center = foot + Vector3.up * (radius * 0.2f);
             int pick = build.random.Next();
+            CaveMark mark = Open(build, CavePropKind.Stone);
             AddBoulder(build, radius < 0.45f ? CaveRockForm.Pebble : (pick & 1) == 0 ? CaveRockForm.Block : CaveRockForm.Shard, center, Quaternion.Euler(0f, pick % 360, 0f), new Vector3(radius, radius * 0.7f, radius * 0.9f), (pick & 1023) / 1024f, false, true);
             if (radius >= 0.35f) AddSphere(build, center, radius * 0.7f);
+            Close(build, mark);
             Claim(build, foot, radius);
         }
 
@@ -503,6 +526,7 @@ namespace Ilhado
             var center = new Vector2(chamber.center.x, chamber.center.z);
             if (!Spot(build, center, 0.1f, 0.55f, 2.4f, -40f, -3.4f, 1.6f, out Vector3 spot, out Vector3 away)) return;
             MeshKit kit = build.KitAt(spot);
+            CaveMark mark = Open(build, CavePropKind.Wood);
             for (int k = 0; k < 9; k++)
             {
                 float angle = k * Mathf.PI * 2f / 9f;
@@ -521,7 +545,9 @@ namespace Ilhado
                 Object.Instantiate(build.context.campfirePrefab, spot + Vector3.up * 0.05f, Quaternion.identity, build.root.transform);
                 caveLightCount++;
             }
+            Close(build, mark);
             Vector3 tangent = new Vector3(-away.z, 0f, away.x);
+            mark = Open(build, CavePropKind.Wood);
             Vector3 bed = spot + away * -1.9f + tangent * 0.4f;
             bed.y = GetHeight(bed.x, bed.z);
             float bedYaw = Mathf.Atan2(tangent.x, tangent.z) * Mathf.Rad2Deg;
@@ -531,19 +557,24 @@ namespace Ilhado
             PoiProps.SleepingBag(rest, new Vector3(0f, 0.1f, 0f), 180f, 1.78f, quilt);
             PoiProps.Lantern(rest, new Vector3(0.66f, 0f, 0.7f));
             CaveShapes.Backpack(rest.Sub(new Vector3(-0.72f, 0f, 0.62f), PoiShapes.Yaw(28f)), quilt);
+            Close(build, mark);
             for (int s = -1; s <= 1; s += 2)
             {
                 Vector3 seat = spot + tangent * (s * 1.55f) + away * 0.4f;
                 seat.y = GetHeight(seat.x, seat.z);
                 float seatYaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
+                mark = Open(build, CavePropKind.Wood);
                 ItemFrame log = build.Easel(kit, seat, Quaternion.Euler(0f, seatYaw, 0f));
                 log.Timber(new Vector3(-0.55f, 0.18f, 0f), new Vector3(0.55f, 0.19f, 0f), 0.2f, 0.185f, 9, Swatch.BarkLight, s + 5);
                 AddSphere(build, seat + Vector3.up * 0.2f, 0.22f);
+                Close(build, mark);
             }
             Vector3 barrel = spot + away * 1.6f - tangent * 1.3f;
             barrel.y = GetHeight(barrel.x, barrel.z);
+            mark = Open(build, CavePropKind.Wood);
             PoiFurniture.Cask(build.Easel(kit, barrel - Vector3.up * 0.03f, Quaternion.identity), Swatch.WoodLight, Swatch.PlankDark);
             AddCapsule(build, barrel, 0.32f, 0.95f);
+            Close(build, mark);
             Claim(build, spot, 2.4f);
             AddObstacle(spot, 1.2f);
             AddObstacle(barrel, 0.4f);
@@ -568,6 +599,7 @@ namespace Ilhado
             Vector3 tangent = new Vector3(-away.z, 0f, away.x);
             float yaw = Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg;
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
+            CaveMark mark = Open(build, CavePropKind.Wood);
             ItemFrame yard = build.Easel(kit, spot, rotation);
             yard.Crate(new Vector3(0f, 0.32f, 0f), Quaternion.identity, new Vector3(0.9f, 0.64f, 0.7f), Swatch.PlankDark);
             Vector3 along = Quaternion.Inverse(rotation) * tangent;
@@ -581,6 +613,7 @@ namespace Ilhado
                 CaveShapes.Ore(build.Easel(kit, nugget, Quaternion.Euler(0f, k * 70f, 0f)), k % 2 == 0, build.random.Next() & 1023);
             }
             AddSphere(build, spot + Vector3.up * 0.5f + tangent * 0.45f, 0.75f);
+            Close(build, mark);
             Claim(build, spot + tangent * 0.45f, 1.5f);
             AddObstacle(spot + tangent * 0.45f, 1.1f);
             Vector3 torch = spot - tangent * 1.4f;
@@ -605,6 +638,7 @@ namespace Ilhado
             Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             MeshKit kit = build.KitAt(center);
             Vector3 middle = (rightFoot + leftFoot) * 0.5f;
+            CaveMark mark = Open(build, CavePropKind.Wood);
             CaveShapes.Prop(build.Easel(kit, rightFoot, rotation), top - rightFoot.y, -1f);
             CaveShapes.Prop(build.Easel(kit, leftFoot, rotation), top - leftFoot.y, 1f);
             CaveShapes.Lintel(build.Easel(kit, new Vector3(middle.x, top, middle.z), rotation), right + left);
@@ -619,6 +653,7 @@ namespace Ilhado
                 Object.Instantiate(build.context.torchPrefab, mount, Quaternion.identity, build.root.transform);
                 caveLightCount++;
             }
+            Close(build, mark, rightFoot, leftFoot);
             return true;
         }
 
@@ -644,9 +679,13 @@ namespace Ilhado
             float scale = build.Range(1f, 1.25f);
             if (!Spot(build, center, 0.4f, 1f, 0.95f * scale, -2.5f, -0.6f, 1.5f, out Vector3 spot, out Vector3 _)) return;
             int nodeId = caveNodeBase + build.index * 1000 + build.nodes;
-            GameObject instance = Object.Instantiate(prefab, spot - Vector3.up * 0.12f, Quaternion.Euler(0f, build.Range(0f, 360f), 0f), build.root.transform);
+            float turn = build.Range(0f, 360f);
+            Vector3 size = prefab.transform.localScale * scale;
+            ScatterSeat seat = ScatterSeat.Of(prefab);
+            Seating seating = seat != null ? Settle(seat, spot.x, spot.z, turn, size, new SeatStyle { follow = 0.8f, sink = 0.08f }) : new Seating { position = spot - Vector3.up * 0.12f, rotation = Quaternion.Euler(0f, turn, 0f) };
+            GameObject instance = Object.Instantiate(prefab, seating.position, seating.rotation, build.root.transform);
             instance.name = prefab.name;
-            instance.transform.localScale = prefab.transform.localScale * scale;
+            instance.transform.localScale = size;
             var node = instance.GetComponent<ResourceNode>();
             node.nodeId = nodeId;
             node.Initialize();
@@ -809,12 +848,16 @@ namespace Ilhado
         {
             const float height = 1.45f;
             MeshKit kit = build.KitAt(foot);
+            CaveMark mark = Open(build, CavePropKind.Wood);
             CaveShapes.TorchPole(build.Easel(kit, foot, Quaternion.identity), height, PoiGoods.Seed(foot));
             AddCapsule(build, foot, 0.12f, height);
             Claim(build, foot, 0.3f);
-            if (build.context.torchPrefab == null) return;
-            Object.Instantiate(build.context.torchPrefab, foot + Vector3.up * (height + 0.06f), Quaternion.identity, build.root.transform);
-            caveLightCount++;
+            if (build.context.torchPrefab != null)
+            {
+                Object.Instantiate(build.context.torchPrefab, foot + Vector3.up * (height + 0.06f), Quaternion.identity, build.root.transform);
+                caveLightCount++;
+            }
+            Close(build, mark);
         }
 
         static void AddSphere(CaveBuild build, Vector3 center, float radius)
@@ -822,6 +865,7 @@ namespace Ilhado
             var sphere = build.rocks.AddComponent<SphereCollider>();
             sphere.center = center;
             sphere.radius = radius;
+            build.solids.Add(sphere);
         }
 
         static void AddCapsule(CaveBuild build, Vector3 foot, float radius, float height)
@@ -831,6 +875,7 @@ namespace Ilhado
             capsule.radius = radius;
             capsule.height = Mathf.Max(height, radius * 2f);
             capsule.center = foot + Vector3.up * (capsule.height * 0.5f);
+            build.solids.Add(capsule);
         }
     }
 }

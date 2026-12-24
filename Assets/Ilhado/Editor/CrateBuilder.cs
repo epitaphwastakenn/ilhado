@@ -43,6 +43,7 @@ namespace Ilhado.EditorTools
             yield return new Design { style = CrateStyle.Cooler, file = "CoolerCrate", title = "Caixa térmica", model = StorageModels.Cooler, pitch = 1.2f };
             yield return new Design { style = CrateStyle.Hazmat, file = "HazmatCrate", title = "Maleta de contenção", model = StorageModels.Hazmat, pitch = 1.05f, seconds = 0.6f, refill = new Vector3(34f, 48f, 60f) };
             yield return new Design { style = CrateStyle.Containment, file = "ContainmentCrate", title = "Cofre do núcleo", masculine = true, model = StorageModels.Containment, pitch = 0.62f, seconds = 1.3f, refill = new Vector3(75f, 100f, 130f) };
+            yield return new Design { style = CrateStyle.Sealed, file = "SealedCrate", title = "Cofre selado", masculine = true, model = SecretBuilder.Crate, pitch = 0.8f, seconds = 0.95f, refill = new Vector3(6000f, 6000f, 6000f) };
         }
 
         public static void Run(Material lit, Material glow)
@@ -88,8 +89,8 @@ namespace Ilhado.EditorTools
             blocker.center = new Vector3(0f, model.size.y * 0.5f, 0f);
             blocker.size = model.size;
             var crate = root.AddComponent<LootCrate>();
-            crate.width = design.style == CrateStyle.Containment ? 9 : design.style == CrateStyle.Military || design.style == CrateStyle.Hazmat ? 7 : 6;
-            crate.height = design.style == CrateStyle.Containment ? 6 : 4;
+            crate.width = design.style == CrateStyle.Containment || design.style == CrateStyle.Sealed ? 9 : design.style == CrateStyle.Military || design.style == CrateStyle.Hazmat ? 7 : 6;
+            crate.height = design.style == CrateStyle.Containment || design.style == CrateStyle.Sealed ? 6 : 4;
             if (design.refill.x > 0f)
             {
                 crate.refillMinMinutes = design.refill.x;

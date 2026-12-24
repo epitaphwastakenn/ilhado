@@ -13,6 +13,7 @@ namespace Ilhado
         public float lobSpeed = 12f;
         public float lobArch = 2.4f;
         public float lobRadius = 2f;
+        public float lobShare = 1f;
         public float lobKnockback;
         public float lobSlow;
         public float lobSlowSeconds;
@@ -59,7 +60,7 @@ namespace Ilhado
 
         protected void ServerLob(EnemyLobPath path)
         {
-            var impact = new EnemyLobImpact { radius = lobRadius, damage = enemy.damage, knockback = lobKnockback, slowPercent = lobSlow, slowSeconds = lobSlowSeconds, poolSeconds = poolSeconds, poolRadius = poolRadius, poolDps = poolDps, source = lobSource, attackerId = enemy.attackerId };
+            var impact = new EnemyLobImpact { radius = lobRadius, damage = enemy.damage * lobShare, knockback = lobKnockback, slowPercent = lobSlow, slowSeconds = lobSlowSeconds, poolSeconds = poolSeconds, poolRadius = poolRadius, poolDps = poolDps, source = lobSource, attackerId = enemy.attackerId };
             EnemyLob.ServerQueue(path.to, path.seconds, impact);
             LobRpc(path);
         }

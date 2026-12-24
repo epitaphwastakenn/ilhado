@@ -764,7 +764,7 @@ namespace Ilhado
                 if (pushCooldown.TryGetValue(id, out float until) && now < until) continue;
                 pushCooldown[id] = now + 0.5f;
                 Vector3 away = distance > 0.01f ? offset / distance : -forward;
-                player.motor.AddImpulse(away * contactPush + Vector3.up * 1.5f);
+                player.motor.ServerKnock(away * contactPush + Vector3.up * 1.5f);
             }
         }
 
@@ -1127,7 +1127,7 @@ namespace Ilhado
             Vector3 direction = push.sqrMagnitude > 0.0001f ? push.normalized : forward;
             DamageInfo info = new DamageInfo(amount, chest, direction, DamageSource.Boss).WithAttacker(AttackerKind.Enemy, NetworkObjectId, 0);
             DamageSystem.Apply(player.vitals, info);
-            if (knockback > 0f && player.motor != null && player.isAlive) player.motor.AddImpulse(direction * knockback + Vector3.up * (knockback * 0.45f));
+            if (knockback > 0f && player.motor != null && player.isAlive) player.motor.ServerKnock(direction * knockback + Vector3.up * (knockback * 0.45f));
             return true;
         }
 

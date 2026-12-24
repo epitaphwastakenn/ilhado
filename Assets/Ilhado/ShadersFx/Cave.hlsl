@@ -5,6 +5,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/PackNormalsTexture.hlsl"
+#include "MoleHole.hlsl"
 
 TEXTURE3D(_CellMap);
 
@@ -164,6 +165,17 @@ CaveVaryings CaveVert(CaveInput v)
 
 half4 CaveFrag(CaveVaryings i) : SV_Target
 {
+    half molten = 0.0;
+    half scald = 1.0;
+    UNITY_BRANCH
+    if (_MoleHoleCount > 0.5)
+    {
+        float heat;
+        float hole = MoleHole(i.positionWS, heat);
+        clip(hole);
+        molten = half(heat);
+        scald = half(lerp(0.42, 1.0, saturate(hole * 1.1 + 0.05)));
+    }
     half3 smoothWS = normalize(i.normalWS);
     half3 facetWS = smoothWS;
     half3 rock = i.color.rgb;
@@ -198,18 +210,26 @@ half4 CaveFrag(CaveVaryings i) : SV_Target
     inputData.bakedGI = lerp(inside, outside, saturate(i.light.x));
 
     SurfaceData surface = (SurfaceData)0;
-    surface.albedo = lerp(i.earth.rgb, rock, stone);
+    surface.albedo = lerp(i.earth.rgb, rock, stone) * scald;
     surface.occlusion = i.color.a;
     surface.alpha = 1.0;
     half4 color = half4(UniversalFragmentPBR(inputData, surface, false, false, false, false, true, false, false));
+    color.rgb += MoleEmber(molten * (0.75 + 0.5 * roll));
     return half4(BlendDistanceFog(color.rgb, i.positionCS), 1.0);
 }
 
 float3 _LightDirection;
 float3 _LightPosition;
 
-float4 CaveShadowVert(CaveInput v) : SV_POSITION
+struct CaveShade
 {
+    float4 positionCS : SV_POSITION;
+    float3 positionWS : TEXCOORD0;
+};
+
+CaveShade CaveShadowVert(CaveInput v)
+{
+    CaveShade o;
     float3 positionWS = TransformObjectToWorld(v.positionOS.xyz);
     float3 normalWS = TransformObjectToWorldNormal(v.normalOS);
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -217,21 +237,26 @@ float4 CaveShadowVert(CaveInput v) : SV_POSITION
     #else
     float3 direction = _LightDirection;
     #endif
-    return ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, direction)));
+    o.positionWS = positionWS;
+    o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, direction)));
+    return o;
 }
 
-half4 CaveShadowFrag() : SV_Target
+half4 CaveShadowFrag(CaveShade i) : SV_Target
 {
+    MoleCut(i.positionWS);
     return 0.0;
 }
 
 half4 CaveDepthFrag(CaveVaryings i) : SV_Target
 {
+    MoleCut(i.positionWS);
     return i.positionCS.z;
 }
 
 half4 CaveNormalsFrag(CaveVaryings i) : SV_Target
 {
+    MoleCut(i.positionWS);
     return half4(half3(PackNormalWSToTexture(normalize(i.normalWS))), 0.0);
 }
 

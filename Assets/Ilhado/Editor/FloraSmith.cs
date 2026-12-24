@@ -13,6 +13,51 @@ namespace Ilhado.EditorTools
 
     public delegate Swatch FloraPaint(Vector3 normal, float along, float speckle);
 
+    public sealed class FloraCoat
+    {
+        public Swatch swatch;
+        public float share = 1f;
+        public float soft = 0.08f;
+        public System.Func<Vector3, Vector3, float> weight;
+
+        public static FloraCoat Lying(Swatch swatch, float from, float to, float share, float soft)
+        {
+            return new FloraCoat { swatch = swatch, share = share, soft = soft, weight = (point, normal) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, normal.y)) };
+        }
+
+        public static FloraCoat Climbing(Swatch swatch, float from, float to, float share, float soft)
+        {
+            return new FloraCoat { swatch = swatch, share = share, soft = soft, weight = (point, normal) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(to, from, point.y)) };
+        }
+    }
+
+    public sealed class FloraBark
+    {
+        public static readonly Vector2 fibres = new Vector2(8f, 0.85f);
+
+        public readonly Swatch main;
+        public readonly float grain;
+        public readonly FloraCoat coat;
+        public readonly Vector2 fibre;
+
+        public FloraBark(Swatch main, float grain, FloraCoat coat = null) : this(main, grain, coat, fibres) { }
+
+        public FloraBark(Swatch main, float grain, FloraCoat coat, Vector2 fibre)
+        {
+            this.main = main;
+            this.grain = grain;
+            this.coat = coat;
+            this.fibre = fibre;
+        }
+    }
+
+    public struct FloraCorner
+    {
+        public Vector3 point;
+        public Vector3 normal;
+        public Vector3 grain;
+    }
+
     public sealed class TubeStyle
     {
         public int sides = 6;
@@ -22,6 +67,21 @@ namespace Ilhado.EditorTools
         public FloraPaint cap;
         public float capStart = -1f;
         public float capEnd = -1f;
+        public Swatch[] rings;
+        public FloraCoat coat;
+        public float grain;
+        public Vector2 fibre = FloraBark.fibres;
+
+        public FloraBark bark
+        {
+            set
+            {
+                paint = FloraSmith.Solid(value.main);
+                coat = value.coat;
+                grain = value.grain;
+                fibre = value.fibre;
+            }
+        }
     }
 
     public sealed class ClumpStyle
@@ -29,6 +89,7 @@ namespace Ilhado.EditorTools
         public float jitter = 0.15f;
         public float flatten = 0.3f;
         public FloraPaint paint;
+        public FloraCoat coat;
     }
 
     public sealed class SkirtStyle
@@ -63,7 +124,12 @@ namespace Ilhado.EditorTools
         static readonly Vector3[] octahedronPoints = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
         static readonly int[] octahedronFaces = { 0, 2, 4, 4, 2, 1, 1, 2, 5, 5, 2, 0, 0, 4, 3, 4, 1, 3, 1, 5, 3, 5, 0, 3 };
 
+        const float coatMark = 2f;
+        const float grainMark = 4f;
+
         public readonly MeshKit kit = new MeshKit();
+        readonly List<Vector4> coats = new List<Vector4>();
+        readonly List<Vector4> grains = new List<Vector4>();
         public readonly bool high;
         public readonly bool far;
         public bool charred;
@@ -102,21 +168,6 @@ namespace Ilhado.EditorTools
             };
         }
 
-        public static FloraPaint Bark(Swatch main, Swatch accent, float accentShare)
-        {
-            return (normal, along, speckle) => speckle < accentShare ? accent : main;
-        }
-
-        public static FloraPaint Snowy(FloraPaint basePaint, Swatch snow, float threshold)
-        {
-            return (normal, along, speckle) => normal.y + (speckle - 0.5f) * 0.3f > threshold ? snow : basePaint(normal, along, speckle);
-        }
-
-        public static FloraPaint Mossy(FloraPaint basePaint, Swatch moss, float threshold, float share)
-        {
-            return (normal, along, speckle) => normal.y > threshold && speckle < share ? moss : basePaint(normal, along, speckle);
-        }
-
         public void Grow(Vector3 point, float radius)
         {
             float horizontal = Mathf.Sqrt(point.x * point.x + point.z * point.z) + radius;
@@ -130,18 +181,72 @@ namespace Ilhado.EditorTools
             if (normal.sqrMagnitude < 1e-12f) return;
             if (Vector3.Dot(normal, (a + b + c) / 3f - interior) < 0f) normal = -normal;
             float speckle = WorldNoise.Hash01(faceCount++, salt, 977);
-            kit.TriangleAround(a, b, c, interior, charred ? Coal(speckle) : paint(normal.normalized, along, speckle));
+            kit.TriangleAround(a, b, c, interior, charred ? Swatch.Soot : paint(normal.normalized, along, speckle));
             float y = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
             if (y > top) top = y;
         }
 
-        static Swatch Coal(float speckle) => speckle < 0.1f ? Swatch.BasaltDark : speckle < 0.32f ? Swatch.Rubber : speckle < 0.56f ? Swatch.Black : Swatch.Soot;
+        void Face(
+            FloraCorner a,
+            FloraCorner b,
+            FloraCorner c,
+            Vector3 interior,
+            float along,
+            FloraPaint paint,
+            FloraCoat coat,
+            float grain)
+        {
+            Vector3 normal = Vector3.Cross(b.point - a.point, c.point - a.point);
+            if (normal.sqrMagnitude < 1e-12f) return;
+            bool turned = Vector3.Dot(normal, (a.point + b.point + c.point) / 3f - interior) < 0f;
+            Pad();
+            int start = kit.vertexCount;
+            Face(a.point, b.point, c.point, interior, along, paint);
+            if (far || kit.vertexCount != start + 3) return;
+            Mark(a, coat, grain);
+            Mark(turned ? c : b, coat, grain);
+            Mark(turned ? b : c, coat, grain);
+        }
+
+        void Mark(FloraCorner corner, FloraCoat coat, float grain)
+        {
+            if (charred)
+            {
+                coat = null;
+                grain = grain != 0f ? 0.42f : 0f;
+            }
+            if (coat == null) coats.Add(Vector4.zero);
+            else
+            {
+                Vector2 uv = Palette.Uv(coat.swatch);
+                coats.Add(new Vector4(uv.x, uv.y, coatMark + Mathf.Clamp01(coat.weight(corner.point, corner.normal) * coat.share), coat.soft));
+            }
+            grains.Add(grain != 0f ? new Vector4(corner.grain.x, corner.grain.y, corner.grain.z, grainMark + grain) : Vector4.zero);
+        }
+
+        void Pad()
+        {
+            while (coats.Count < kit.vertexCount) coats.Add(Vector4.zero);
+            while (grains.Count < kit.vertexCount) grains.Add(Vector4.zero);
+        }
+
+        public bool isCoated => coats.Exists(coat => coat.z > 0f);
+
+        public Mesh ToMesh(string name)
+        {
+            Mesh mesh = kit.ToMesh(name);
+            if (coats.Count == 0) return mesh;
+            Pad();
+            if (coats.Exists(coat => coat.z > 0f)) mesh.SetUVs(1, coats);
+            if (grains.Exists(grain => grain.w > 0f)) mesh.SetUVs(2, grains);
+            return mesh;
+        }
 
         public void Twigs(Vector3 from, float size, int seed)
         {
             if (far) return;
             var random = new System.Random(seed);
-            var style = new TubeStyle { sides = 3 };
+            var style = new TubeStyle { sides = 3, grain = 0.3f };
             int count = size > 1f ? 4 : 3;
             float turn = (float)random.NextDouble() * Mathf.PI * 2f;
             for (int i = 0; i < count; i++)
@@ -162,7 +267,7 @@ namespace Ilhado.EditorTools
 
         void BareTier(Vector3 center, float height, float radius, float phase, SkirtStyle style)
         {
-            var bark = new TubeStyle { sides = 3 };
+            var bark = new TubeStyle { sides = 3, grain = 0.3f };
             int count = far ? 3 : high ? 6 : 4;
             int key = Mathf.RoundToInt(phase * 1000f);
             for (int i = 0; i < count; i++)
@@ -223,7 +328,8 @@ namespace Ilhado.EditorTools
             }
             int count = path.Length;
             int sides = far ? Mathf.Min(4, Mathf.Max(3, style.sides)) : Mathf.Max(3, style.sides);
-            var rings = new Vector3[count * sides];
+            var rings = new FloraCorner[count * sides];
+            float travelled = 0f;
             Vector3 forward = (path[1] - path[0]).normalized;
             Vector3 startForward = forward;
             Vector3 normal = Mathf.Abs(forward.y) < 0.95f ? Vector3.Cross(forward, Vector3.up).normalized : Vector3.Cross(forward, Vector3.right).normalized;
@@ -233,11 +339,13 @@ namespace Ilhado.EditorTools
                 forward.Normalize();
                 normal = Vector3.ProjectOnPlane(normal, forward).normalized;
                 Vector3 binormal = Vector3.Cross(forward, normal);
+                if (i > 0) travelled += Vector3.Distance(path[i - 1], path[i]);
                 for (int s = 0; s < sides; s++)
                 {
                     float angle = style.phase + s * Mathf.PI * 2f / sides;
                     float radius = radii[i] * (style.shape != null ? style.shape(i, angle) : 1f);
-                    rings[i * sides + s] = path[i] + (normal * Mathf.Cos(angle) + binormal * Mathf.Sin(angle)) * radius;
+                    Vector3 outward = normal * Mathf.Cos(angle) + binormal * Mathf.Sin(angle);
+                    rings[i * sides + s] = new FloraCorner { point = path[i] + outward * radius, normal = outward, grain = new Vector3(Mathf.Cos(angle) * radii[i] * style.fibre.x, travelled * style.fibre.y + style.phase * 3f, Mathf.Sin(angle) * radii[i] * style.fibre.x) };
                 }
             }
             for (int i = 0; i < count - 1; i++)
@@ -247,30 +355,61 @@ namespace Ilhado.EditorTools
                 for (int s = 0; s < sides; s++)
                 {
                     int n = (s + 1) % sides;
-                    Vector3 a = rings[i * sides + s];
-                    Vector3 b = rings[i * sides + n];
-                    Vector3 c = rings[(i + 1) * sides + n];
-                    Vector3 d = rings[(i + 1) * sides + s];
-                    Face(a, b, c, interior, along, style.paint);
-                    Face(a, c, d, interior, along, style.paint);
+                    FloraCorner a = rings[i * sides + s];
+                    FloraCorner b = rings[i * sides + n];
+                    FloraCorner c = rings[(i + 1) * sides + n];
+                    FloraCorner d = rings[(i + 1) * sides + s];
+                    Face(a, b, c, interior, along, style.paint, style.coat, style.grain);
+                    Face(a, c, d, interior, along, style.paint, style.coat, style.grain);
                 }
             }
-            FloraPaint capPaint = style.cap ?? style.paint;
-            if (style.capEnd >= 0f && radii[count - 1] > 0.0005f)
+            if (style.capEnd >= 0f && radii[count - 1] > 0.0005f) Cap(rings, (count - 1) * sides, sides, path[count - 1], forward * radii[count - 1], style.capEnd, 1f, style);
+            if (style.capStart >= 0f && radii[0] > 0.0005f) Cap(rings, 0, sides, path[0], startForward * -radii[0], style.capStart, 0f, style);
+        }
+
+        void Cap(
+            FloraCorner[] rings,
+            int first,
+            int sides,
+            Vector3 middle,
+            Vector3 way,
+            float rise,
+            float along,
+            TubeStyle style)
+        {
+            Vector3 apex = middle + way * rise;
+            Vector3 inside = middle - way;
+            FloraPaint paint = style.cap ?? style.paint;
+            bool cut = style.cap != null;
+            FloraCoat coat = cut ? null : style.coat;
+            int bands = style.rings != null && high && !charred ? style.rings.Length : 1;
+            Vector3 facing = way.normalized;
+            for (int band = 0; band < bands; band++)
             {
-                Vector3 end = path[count - 1];
-                Vector3 apex = end + forward * radii[count - 1] * style.capEnd;
-                Vector3 inside = end - forward * radii[count - 1];
-                for (int s = 0; s < sides; s++) Face(rings[(count - 1) * sides + s], rings[(count - 1) * sides + (s + 1) % sides], apex, inside, 1f, capPaint);
-            }
-            if (style.capStart >= 0f && radii[0] > 0.0005f)
-            {
-                Vector3 start = path[0];
-                Vector3 apex = start - startForward * radii[0] * style.capStart;
-                Vector3 inside = start + startForward * radii[0];
-                for (int s = 0; s < sides; s++) Face(rings[s], rings[(s + 1) % sides], apex, inside, 0f, capPaint);
+                float outer = band == 0 ? 0f : Mathf.Pow(band / (float)bands, 1.35f) + 0.06f;
+                float inner = Mathf.Pow((band + 1f) / bands, 1.35f) + 0.06f;
+                FloraPaint tone = bands > 1 ? Solid(style.rings[band]) : paint;
+                for (int s = 0; s < sides; s++)
+                {
+                    FloraCorner a = rings[first + s];
+                    FloraCorner b = rings[first + (s + 1) % sides];
+                    var tip = new FloraCorner { point = apex, normal = facing, grain = (a.grain + b.grain) * 0.5f };
+                    FloraCorner outerA = Between(a, tip, outer);
+                    FloraCorner outerB = Between(b, tip, outer);
+                    if (band == bands - 1)
+                    {
+                        Face(outerA, outerB, tip, inside, along, tone, coat, cut ? 0f : style.grain);
+                        continue;
+                    }
+                    FloraCorner innerA = Between(a, tip, inner);
+                    FloraCorner innerB = Between(b, tip, inner);
+                    Face(outerA, outerB, innerB, inside, along, tone, coat, 0f);
+                    Face(outerA, innerB, innerA, inside, along, tone, coat, 0f);
+                }
             }
         }
+
+        static FloraCorner Between(FloraCorner a, FloraCorner b, float t) => new FloraCorner { point = Vector3.Lerp(a.point, b.point, t), normal = Vector3.Lerp(a.normal, b.normal, t).normalized, grain = Vector3.Lerp(a.grain, b.grain, t) };
 
         public void Clump(Vector3 center, Vector3 radii, ClumpStyle style, int seed) => Clump(center, Quaternion.identity, radii, style, seed);
 
@@ -281,7 +420,7 @@ namespace Ilhado.EditorTools
             IList<Vector3> points = far ? octahedronPoints : SpherePoints(detail);
             IList<int> faces = far ? octahedronFaces : SphereFaces(detail);
             var random = new System.Random(seed);
-            var shaped = new Vector3[points.Count];
+            var shaped = new FloraCorner[points.Count];
             float shrink = far ? 0.9f : 1f;
             Quaternion spin = far ? Quaternion.Euler(25f + (seed & 31), (seed >> 5) % 360, (seed >> 3) % 40) : Quaternion.identity;
             for (int i = 0; i < points.Count; i++)
@@ -289,15 +428,16 @@ namespace Ilhado.EditorTools
                 float scale = (1f + ((float)random.NextDouble() * 2f - 1f) * style.jitter) * shrink;
                 Vector3 offset = Vector3.Scale(spin * points[i] * scale, radii);
                 if (offset.y < 0f) offset.y *= 1f - style.flatten;
-                shaped[i] = center + rotation * offset;
+                Vector3 round = spin * points[i];
+                shaped[i] = new FloraCorner { point = center + rotation * offset, normal = (rotation * new Vector3(round.x / radii.x, round.y / radii.y, round.z / radii.z)).normalized };
             }
             for (int f = 0; f < faces.Count; f += 3)
             {
-                Vector3 a = shaped[faces[f]];
-                Vector3 b = shaped[faces[f + 1]];
-                Vector3 c = shaped[faces[f + 2]];
-                float along = Mathf.Clamp01(((a.y + b.y + c.y) / 3f - (center.y - radii.y)) / Mathf.Max(0.01f, radii.y * 2f));
-                Face(a, b, c, center, along, style.paint);
+                FloraCorner a = shaped[faces[f]];
+                FloraCorner b = shaped[faces[f + 1]];
+                FloraCorner c = shaped[faces[f + 2]];
+                float along = Mathf.Clamp01(((a.point.y + b.point.y + c.point.y) / 3f - (center.y - radii.y)) / Mathf.Max(0.01f, radii.y * 2f));
+                Face(a, b, c, center, along, style.paint, style.coat, 0f);
             }
             Grow(center, Mathf.Max(radii.x, radii.z) * (1f + style.jitter * 0.5f));
         }

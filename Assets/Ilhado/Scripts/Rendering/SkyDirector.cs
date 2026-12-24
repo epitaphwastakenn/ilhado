@@ -70,6 +70,7 @@ namespace Ilhado
         bool covered;
 
         public float cloudCover => cover;
+        static bool aloft => Game.localPlayer == null && (MenuStage.current == null || MenuStage.current.isAloft);
 
         void Awake()
         {
@@ -122,7 +123,7 @@ namespace Ilhado
             Shader.SetGlobalVector(moonId, Pack(moon ? toLamp : Vector3.Slerp(toLamp, MoonAhead(cycle), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lampSwap, 0.5f, night))).normalized, rise * rise * veil));
             Shader.SetGlobalVector(moodId, new Vector4(dark, warmth, shown, level));
             Shader.SetGlobalVector(driftId, new Vector4(drift.x * 0.0011f, drift.y * 0.0011f, (today - 1) * moonCycle / Mathf.Max(1f, cycle.moonCycleDays), Time.time % 3600f));
-            Shader.SetGlobalVector(horizonId, new Vector4(fog.r, fog.g, fog.b, Mathf.Lerp(hazeSharpness, duskHazeSharpness, warmth) * (Game.localPlayer == null ? 0.7f : 1f - 0.6f * Twilight(night))));
+            Shader.SetGlobalVector(horizonId, new Vector4(fog.r, fog.g, fog.b, Mathf.Lerp(hazeSharpness, duskHazeSharpness, warmth) * (aloft ? 1.2f : 1f - 0.6f * Twilight(night))));
             Shader.SetGlobalVector(duskId, Color.Lerp(day, new Color(1f, 0.32f, 0.1f), 0.45f));
             PushClouds(cycle, night, warmth, day, fog);
         }
@@ -162,7 +163,7 @@ namespace Ilhado
             shade *= lull;
             lit *= lull * Mathf.Lerp(0.24f, 1f, OrbitalSky.lamps);
             Shader.SetGlobalVector(litId, new Vector4(lit.r, lit.g, lit.b, 1f));
-            Shader.SetGlobalVector(shadeId, new Vector4(shade.r, shade.g, shade.b, Mathf.Lerp(cloudHaze.x, cloudHaze.y, warmth) * (Game.localPlayer == null ? 2.4f : 1f - 0.6f * twilight)));
+            Shader.SetGlobalVector(shadeId, new Vector4(shade.r, shade.g, shade.b, Mathf.Lerp(cloudHaze.x, cloudHaze.y, warmth) * (aloft ? 2.4f : 1f - 0.6f * twilight)));
             Shader.SetGlobalVector(cloudLookId, cloudLook);
             Shader.SetGlobalVector(glowId, new Vector4(lit.r, lit.g, lit.b, 1f) * 0.86f);
             if (poses.Length == 0 || library.cloud == null) return;
@@ -170,7 +171,7 @@ namespace Ilhado
             if (view == null) return;
             Vector3 eye = view.position;
             float carried = Mathf.Max(0f, eye.y - 12f);
-            bool menu = Game.localPlayer == null;
+            bool menu = aloft;
             float shown = cover * OrbitalSky.calm * (1f - DeadzoneAtmosphere.veil);
             for (int i = 0; i < counts.Length; i++) counts[i] = 0;
             for (int i = 0; i < clouds.Length; i++)

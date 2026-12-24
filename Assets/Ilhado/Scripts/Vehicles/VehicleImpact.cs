@@ -64,6 +64,8 @@ namespace Ilhado
             for (int i = 0; i < forgotten.Count; i++) struck.Remove(forgotten[i]);
         }
 
+        protected virtual bool RamsBoss(BossBase boss, Vector3 point, Vector3 ahead) => false;
+
         void Strike(IDamageable damageable, Component target, PlayerAgent player, Collider part, Vector3 ahead)
         {
             struck[target] = Time.time;
@@ -72,6 +74,7 @@ namespace Ilhado
             Enemy enemy = target.GetComponentInParent<Enemy>();
             if (enemy != null && enemy.isTossed) return;
             Vector3 point = part.bounds.ClosestPoint(center);
+            if (boss != null && RamsBoss(boss, point, ahead)) return;
             if (boss != null) amount = Mathf.Min(amount * 0.4f, 60f);
             else if (enemy != null) amount = Mathf.Min(amount * 0.35f, (enemy.health.Value - 1f) * 0.5f);
             else if (player != null && player.vitals != null) amount = Mathf.Min(6f + speed * 0.9f, (player.vitals.health.Value - 1f) * 0.5f);
@@ -127,6 +130,8 @@ namespace Ilhado
 
         void OnCollisionEnter(Collision contact) => Bang(contact);
 
+        protected bool Loud(float jolt) => jolt >= 2.2f && (Time.time >= nextBang || jolt >= lastJolt + 1.5f);
+
         protected virtual void Bang(Collision contact)
         {
             if (!simulates || body.isKinematic || contact.contactCount == 0) return;
@@ -138,7 +143,7 @@ namespace Ilhado
                 BeginImpact(touch, other, jolt);
                 return;
             }
-            if (jolt < 2.2f || Time.time < nextBang && jolt < lastJolt + 1.5f) return;
+            if (!Loud(jolt)) return;
             nextBang = Time.time + bangGap;
             lastJolt = jolt;
             ulong otherId = other != null && other.IsSpawned ? other.NetworkObjectId : 0;
@@ -155,6 +160,7 @@ namespace Ilhado
             Vehicle other = null;
             if (otherId != 0 && NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(otherId, out NetworkObject found)) found.TryGetComponent(out other);
             if (other == this) other = null;
+            if (HangsWith(other)) return;
             BangFxRpc(point, normal, Mathf.Clamp01(jolt / 16f));
             if (other != null && !crashExplodes && SettledWith(other)) return;
             bool spared = isWhirlSpared;

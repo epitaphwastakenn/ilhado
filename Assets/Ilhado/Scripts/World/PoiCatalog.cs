@@ -16,7 +16,7 @@ namespace Ilhado
 
         public static PoiRule Airfield(Biome biome) => Rule(PoiKind.Airfield, 1, 0.3f, 0.84f, 0f, biome == Biome.Tundra ? "Aeródromo Polar" : biome == Biome.Desert ? "Pista do Escorpião" : "Base Aérea do Cabo");
 
-        public static PoiRule DeadZone(Biome biome) => Rule(PoiKind.DeadZone, 1, 0.34f, 0.8f, 0f, biome == Biome.Tundra ? "Usina Solstício" : biome == Biome.Desert ? "Laboratório 9" : "Queda do Voo 417");
+        public static PoiRule DeadZone(Biome biome) => Rule(PoiKind.DeadZone, 1, 0.34f, 0.8f, 0f, biome == Biome.Tundra ? "Usina Aurora" : biome == Biome.Desert ? "Instituto Meridiano" : "Perfuração Marulho");
 
         static PoiRule[] Island()
         {

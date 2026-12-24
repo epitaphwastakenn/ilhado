@@ -425,7 +425,7 @@ namespace Ilhado
             probe.score = relief * 0.9f;
             if (kind == PoiKind.DeadZone)
             {
-                float raise = Mathf.Max(0f, sea + Mathf.Max(DeadzoneGround.MinimumLevel(settings.biome), WideZone(kind) ? wideZoneLevel : 0f) - probe.level);
+                float raise = Mathf.Max(0f, sea + (WideZone(kind) ? wideZoneLevel : DeadzoneGround.minimumLevel) - probe.level);
                 if (raise > 1.5f + pass * 2f) return false;
                 probe.level += raise;
                 probe.score += raise * 3f;

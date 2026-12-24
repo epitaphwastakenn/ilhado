@@ -244,7 +244,7 @@ namespace Ilhado
         public float boomerangTurnDistance = 36f;
         public float boomerangTurnRate = 620f;
         public float homingTurnRate = 150f;
-        public float homingCone = 35f;
+        public float homingCone = 21f;
         public float homingInterval = 0.05f;
         public float chainRange = 9f;
         public float chainFalloff = 0.45f;
@@ -849,6 +849,7 @@ namespace Ilhado
                 Collider collider = hit.collider;
                 if (collider == null) continue;
                 if (projectile.ignoreRoot != null && (collider.transform.IsChildOf(projectile.ignoreRoot) || Vehicle.Carries(collider, projectile.ignoreRoot))) continue;
+                if (Enemy.IsOuterFrame(hits, i, count)) continue;
                 bool inside = hit.distance <= 0f;
                 var contact = new Contact { collider = collider, point = inside ? projectile.position : hit.point, normal = inside ? -direction : hit.normal, direction = direction };
                 contact.damageable = collider.GetComponentInParent<IDamageable>();
@@ -1160,7 +1161,7 @@ namespace Ilhado
             surface = to;
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
-            float sea = terrain.seaLevel;
+            float sea = terrain.WaterLevelAt(to.x, to.z);
             if (from.y < sea || to.y >= sea) return false;
             float t = (from.y - sea) / Mathf.Max(0.0001f, from.y - to.y);
             surface = Vector3.Lerp(from, to, t);
@@ -1172,7 +1173,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated || normal.y < 0.5f) return false;
             float ground = terrain.GetHeight(point.x, point.z);
-            return Mathf.Abs(point.y - ground) < 0.4f && ground > terrain.seaLevel;
+            return Mathf.Abs(point.y - ground) < 0.4f && ground > terrain.WaterLevelAt(point.x, point.z);
         }
 
         void Splash(Vector3 point)

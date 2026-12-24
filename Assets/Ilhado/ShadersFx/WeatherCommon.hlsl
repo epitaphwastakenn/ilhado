@@ -42,22 +42,6 @@ bool WxInCabin(float3 p)
     return false;
 }
 
-#define WX_BODIES 24
-float4 _WxBodies[WX_BODIES];
-float _WxBodyCount;
-
-float WxBare(float3 p)
-{
-    int count = (int)_WxBodyCount;
-    float near = 0.0;
-    for (int k = 0; k < count; k++)
-    {
-        float2 gap = p.xz - _WxBodies[k].xz;
-        near = max(near, step(dot(gap, gap), _WxBodies[k].w * _WxBodies[k].w) * step(_WxBodies[k].y - 0.3, p.y));
-    }
-    return near > 0.5 ? step(WxRoof(p.xz) + 0.22, p.y) : 0.0;
-}
-
 float4 WxNoise(float2 uv)
 {
     return SAMPLE_TEXTURE2D_LOD(_WxNoise, sampler_LinearRepeat, uv, 0);

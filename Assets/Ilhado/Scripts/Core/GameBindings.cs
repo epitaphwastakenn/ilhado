@@ -89,7 +89,7 @@ namespace Ilhado
         static string ReadKey(string key)
         {
             if (sessionKeys != null) return sessionKeys.TryGetValue(key, out string kept) ? kept : null;
-            return PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            return Prefs.HasKey(key) ? Prefs.GetString(key) : null;
         }
 
         static void WriteKey(string key, string value)
@@ -100,15 +100,15 @@ namespace Ilhado
                 else sessionKeys[key] = value;
                 return;
             }
-            if (value == null) PlayerPrefs.DeleteKey(key);
-            else PlayerPrefs.SetString(key, value);
+            if (value == null) Prefs.DeleteKey(key);
+            else Prefs.SetString(key, value);
         }
 
         static void SaveKeys()
         {
             bindingsVersion++;
             nameCache.Clear();
-            if (sessionKeys == null) PlayerPrefs.Save();
+            if (sessionKeys == null) Prefs.Save();
         }
 
         static void LoadBindings()

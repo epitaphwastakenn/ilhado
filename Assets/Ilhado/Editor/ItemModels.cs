@@ -46,7 +46,10 @@ namespace Ilhado.EditorTools
                 case "ushanka": return Ushanka();
                 case "oculos_sol": return Sunglasses();
                 case "bandana": return Bandana();
-                case "mascara_gas": return GasMask();
+                case "mascara_gas": return Modeled("JOGADOR/mascara_gas");
+                case "cartao_azul":
+                case "cartao_amarelo":
+                case "cartao_vermelho": return SecretBuilder.Card(id);
                 case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
                 case Vehicle.canItem:
                 case "municao_20mm":
@@ -70,6 +73,7 @@ namespace Ilhado.EditorTools
                 case "obus_tanque":
                 case "missil_tatico": return Modeled("TERRA/" + id);
                 case "canhao_orbital": return WeaponModels.OrbitalUplink().Shift(new Vector3(0f, 0.126f, 0f));
+                case "toupeira": return Modeled("CAVERNA/toupeira");
                 default: return Parcel();
             }
         }
@@ -613,24 +617,6 @@ namespace Ilhado.EditorTools
             var dots = new[] { new Vector3(0f, 0.025f, 0f), new Vector3(0.05f, 0.025f, 0.03f), new Vector3(-0.05f, 0.025f, 0.03f), new Vector3(0.02f, 0.025f, -0.05f), new Vector3(-0.025f, 0.025f, 0.08f), new Vector3(0.03f, 0.025f, 0.1f), new Vector3(-0.07f, 0.0135f, -0.04f), new Vector3(0.08f, 0.0135f, -0.04f) };
             for (int i = 0; i < dots.Length; i++) kit.Box(dots[i], Quaternion.Euler(0f, 45f, 0f), new Vector3(0.016f, 0.003f, 0.016f), Swatch.ClothWhite);
             kit.Blob(new Vector3(0f, 0.03f, -0.11f), new Vector3(0.035f, 0.025f, 0.03f), 0, 0.1f, 3, Swatch.ClothRed);
-            return kit;
-        }
-
-        public static MeshKit GasMask()
-        {
-            var kit = new MeshKit();
-            kit.Blob(new Vector3(0f, 0.085f, 0.01f), new Vector3(0.105f, 0.09f, 0.065f), 1, 0.05f, 9, direction => direction.z > 0.55f ? Swatch.ClothBlack : Swatch.ClothOlive);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Cylinder(kit, new Vector3(side * 0.045f, 0.112f, -0.036f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.037f, 0.016f), 10, Swatch.ClothBlack);
-                Cylinder(kit, new Vector3(side * 0.045f, 0.112f, -0.044f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.03f, 0.012f), 10, Swatch.Glass);
-                Rod(kit, new Vector3(side * 0.1f, 0.1f, 0.02f), new Vector3(side * 0.09f, 0.15f, 0.09f), new Vector2(0.02f, 0.006f), Swatch.ClothBlack);
-            }
-            kit.Box(new Vector3(0f, 0.07f, -0.06f), new Vector3(0.05f, 0.03f, 0.03f), Swatch.ClothBlack);
-            Cylinder(kit, new Vector3(0f, 0.045f, -0.06f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.042f, 0.065f), 12, Swatch.MetalLight);
-            Cylinder(kit, new Vector3(0f, 0.045f, -0.09f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.0425f, 0.014f), 12, Swatch.ClothYellow);
-            Cylinder(kit, new Vector3(0f, 0.045f, -0.123f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.045f, 0.012f), 12, Swatch.MetalDark);
-            Cylinder(kit, new Vector3(0f, 0.045f, -0.13f), Quaternion.Euler(-90f, 0f, 0f), new Vector2(0.02f, 0.003f), 8, Swatch.Black);
             return kit;
         }
 

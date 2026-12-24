@@ -64,10 +64,10 @@ namespace Ilhado
             Swatch cloth = desert ? Swatch.ClothKhaki : tundra ? Swatch.ClothWhite : Swatch.ClothOlive;
             Runway(b, owner);
             Apron(b);
-            Hangar(b, owner, V(-44f, 0f, 22f), 28f, 17f, 8.4f, shell, wall, "3");
+            Hangar(b, owner, V(-44f, 0f, 22f), 20f, 14f, 7.2f, shell, wall, "3");
             Hangar(b, owner, V(-20f, 0f, 21.5f), 13.6f, 16f, 6.4f, shell, wall, "2");
             Hangar(b, owner, V(14.5f, 0f, 21.5f), 13.6f, 16f, 6.4f, shell, wall, "1");
-            b.Reserve(V(-44f, 0f, 22f), new Vector2(15.4f, 10f), 0f);
+            b.Reserve(V(-44f, 0f, 22f), new Vector2(11.4f, 8.5f), 0f);
             b.Reserve(V(-20f, 0f, 21.5f), new Vector2(7.8f, 9f), 0f);
             b.Reserve(V(14.5f, 0f, 21.5f), new Vector2(7.8f, 9f), 0f);
             b.Reserve(V(0f, 0f, runwayZ), new Vector2(runwayHalf + 4f, runwayWidth * 0.5f + 5f), 0f);

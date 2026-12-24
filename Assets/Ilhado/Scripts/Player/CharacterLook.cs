@@ -190,6 +190,13 @@ namespace Ilhado
         public const int terryShade = 190;
         public const int gumDark = 191;
         public const int strapWeb = 192;
+        public const int visor = 193;
+        public const int visorShine = 194;
+        public const int visorEdge = 195;
+        public const int crackOne = 196;
+        public const int crackTwo = 197;
+        public const int crackThree = 198;
+        public const int filterBand = 199;
 
         public const int firstGear = 200;
 
@@ -348,7 +355,14 @@ namespace Ilhado
             new Color32(232, 236, 242, 255),
             new Color32(196, 204, 218, 255),
             new Color32(150, 52, 70, 255),
-            new Color32(74, 76, 86, 255)
+            new Color32(74, 76, 86, 255),
+            new Color32(58, 84, 88, 255),
+            new Color32(128, 166, 164, 255),
+            new Color32(34, 48, 54, 255),
+            new Color32(58, 84, 88, 255),
+            new Color32(58, 84, 88, 255),
+            new Color32(58, 84, 88, 255),
+            new Color32(232, 158, 46, 255)
         };
 
         public static Vector2 Uv(int slot)

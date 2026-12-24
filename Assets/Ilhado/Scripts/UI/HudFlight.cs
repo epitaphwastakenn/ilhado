@@ -84,14 +84,14 @@ namespace Ilhado
         void Begin(VehicleHeli next)
         {
             heli = next;
-            int seen = PlayerPrefs.GetInt(lessonsKey, 0);
+            int seen = Prefs.GetInt(lessonsKey, 0);
             teaching = seen < lessonLimit;
             flown = 0f;
             hovered = 0f;
             moved = false;
             boarded = Time.unscaledTime;
             shownLesson = Lesson.None;
-            if (teaching) PlayerPrefs.SetInt(lessonsKey, seen + 1);
+            if (teaching) Prefs.SetInt(lessonsKey, seen + 1);
         }
 
         void Update()

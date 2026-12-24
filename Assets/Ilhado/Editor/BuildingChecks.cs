@@ -167,7 +167,7 @@ namespace Ilhado.EditorTools
             placed.Add(new Placed { piece = piece.prefab.GetComponent<StructurePiece>(), matrix = Matrix4x4.TRS(position, rotation, Vector3.one), position = position, posts = new[] { true, true } });
         }
 
-        static Vector3 PostOf(Placed wall, int end) => wall.matrix.MultiplyPoint3x4(new Vector3(end == 0 ? -BuildingSystem.EndOf(wall.piece.kind) : BuildingSystem.EndOf(wall.piece.kind), 0f, 0f));
+        static Vector3 PostOf(Placed wall, int end) => wall.matrix.MultiplyPoint3x4(new Vector3(end == 0 ? -BuildingSystem.EndOf(wall.piece) : BuildingSystem.EndOf(wall.piece), 0f, 0f));
 
         static void ElectPosts()
         {

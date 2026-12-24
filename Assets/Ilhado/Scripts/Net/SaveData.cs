@@ -46,6 +46,8 @@ namespace Ilhado
         public List<BagSave> bags = new List<BagSave>();
         public int deadzoneAnnexes = -1;
         public int deadzonePlan;
+        public string secretState;
+        public string moleState;
 
         public void Normalize()
         {

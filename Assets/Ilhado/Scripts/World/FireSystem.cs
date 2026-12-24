@@ -180,7 +180,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             Outbreak outbreak = OutbreakFor(position, attacker, now);
             float ground = terrain.SurfaceHeight(position.x, position.z);
-            bool low = Mathf.Abs(position.y - ground) < 1.5f && ground > terrain.seaLevel;
+            bool low = Mathf.Abs(position.y - ground) < 1.5f && ground > terrain.WaterLevelAt(position.x, position.z);
             bool small = radius < 1.3f;
             if (low && small && Random.value < 0.5f) TryGround(position, Random.Range(0.8f, 1.2f), 1, outbreak, now, false);
             if (low && !small)
@@ -435,7 +435,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             float ground = terrain.SurfaceHeight(center.x, center.z);
             float height = center.y - ground;
-            if (height > radius * 0.6f || height < -1.5f || ground < terrain.seaLevel + 0.1f) return;
+            if (height > radius * 0.6f || height < -1.5f || ground < terrain.WaterLevelAt(center.x, center.z) + 0.1f) return;
             float now = clock;
             var outbreak = new Outbreak { attacker = attacker, origin = center, started = now, trees = outbreakTrees / 2, grounds = outbreakGrounds / 2, wild = attacker == DamageInfo.noClient };
             if (grounds.Count < maxGrounds && Exposed(terrain, center) && terrain.FuelAt(center.x, center.z) != FuelKind.None)

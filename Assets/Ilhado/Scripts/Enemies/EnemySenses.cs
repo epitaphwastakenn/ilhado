@@ -59,8 +59,9 @@ namespace Ilhado
             float now = Time.time;
             float elapsed = lastThink > 0f ? Mathf.Clamp(now - lastThink, 0f, 0.6f) : thinkInterval;
             lastThink = now;
+            FeelWard(position);
             if (hunted != null && (!hunted.IsSpawned || !hunted.isAlive)) hunted = null;
-            if (target != null && (!target.IsSpawned || !target.isAlive || IsSafe(target.transform.position))) LoseTarget();
+            if (target != null && (!target.IsSpawned || !target.isAlive || IsSafe(target.transform.position) || IsWarded(target.transform.position))) LoseTarget();
             nearestPlayerDistance = float.MaxValue;
             PlayerAgent best = null;
             float bestScore = float.MaxValue;
@@ -78,7 +79,7 @@ namespace Ilhado
                     nearestPlayerPosition = playerPosition;
                     nearestPlayer = player;
                 }
-                if (returning || dismissed || IsSafe(playerPosition) || OutsideTrial(playerPosition)) continue;
+                if (returning || dismissed || IsSafe(playerPosition) || IsWarded(playerPosition) || OutsideTrial(playerPosition)) continue;
                 if (isPolice && !PoliceWatch.IsWanted(player.OwnerClientId)) continue;
                 bool provoked = player.OwnerClientId == lastAttackerClientId && now - lastAttackedTime < provokeMemory;
                 if (now < ignoreUntil && !provoked) continue;

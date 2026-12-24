@@ -77,7 +77,7 @@ namespace Ilhado
         void OnLocalDamaged(DamageInfo info)
         {
             if (hud == null || !hud.isVisible) return;
-            bool slow = info.source == DamageSource.Hunger || info.source == DamageSource.Thirst || info.source == DamageSource.Poison || info.source == DamageSource.Frost || info.source == DamageSource.Drown || info.source == DamageSource.Radiation;
+            bool slow = info.source == DamageSource.Hunger || info.source == DamageSource.Thirst || info.source == DamageSource.Poison || info.source == DamageSource.Frost || info.source == DamageSource.Drown || info.source == DamageSource.Radiation || info.source == DamageSource.Fire;
             bool windy = info.source == DamageSource.Tornado;
             float strength = windy ? 0.13f : slow ? 0.22f : Mathf.Clamp(0.32f + info.amount / 45f, 0.32f, 0.85f);
             flash = Mathf.Max(flash, strength);

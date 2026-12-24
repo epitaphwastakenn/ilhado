@@ -39,6 +39,8 @@ namespace Ilhado
         static readonly int sourceExposureId = Shader.PropertyToID("_Exposure");
         static readonly int sourceAtmosphereId = Shader.PropertyToID("_AtmosphereThickness");
 
+        static readonly int dryId = Shader.PropertyToID("_SeaDry");
+
         const float clockWrap = 9000f;
         const float clockSnap = 0.75f;
 
@@ -143,6 +145,7 @@ namespace Ilhado
             DayNightCycle cycle = Game.dayNight;
             float night = cycle != null ? cycle.nightBlend : 0f;
             Shader.SetGlobalVectorArray(swellId, WaterSurface.swellVectors);
+            Shader.SetGlobalVector(dryId, new Vector4(Deadzone.center.x, Deadzone.center.z, Deadzone.exists ? DeadzoneGround.dryReach : -1f, 0f));
             Shader.SetGlobalVector(surfId, WaterSurface.surfVector);
             Shader.SetGlobalVector(surfShapeId, new Vector4(WaterSurface.travelPerPeriod, Game.terrain != null ? Game.terrain.boundaryRadius + 60f : 5000f, 0f, 0f));
             Shader.SetGlobalVector(clockId, new Vector4(time, time, night, 0f));

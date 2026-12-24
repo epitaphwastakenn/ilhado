@@ -228,7 +228,7 @@ namespace Ilhado
             if (gathered != null) parts.Add(gathered);
             int recipe = RecipeFor(item);
             if (recipe >= 0) parts.Add("Fabrique " + OnStation(Game.data.crafting.Get(recipe).station));
-            string places = LootPlaces(item);
+            string places = GasMask.Is(item) ? "Bases militares, raramente" : LootPlaces(item);
             if (places != null) parts.Add(places);
             if (SoldHere(item)) parts.Add("Comerciante");
             return parts.Count > 0 ? string.Join(" · ", parts) : "Saque pelo mapa";

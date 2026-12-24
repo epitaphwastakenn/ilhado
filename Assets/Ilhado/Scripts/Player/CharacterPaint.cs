@@ -13,6 +13,7 @@ namespace Ilhado
         public int hat;
         public int glasses;
         public int mask;
+        public int maskWear;
         public Color shirtTint;
         public Color pantsTint;
         public Color vestTint;
@@ -119,6 +120,7 @@ namespace Ilhado
             Tinted(colors, CharacterLook.hat, CharacterLook.hatTrim, -1, wear.hatTint);
             Tinted(colors, CharacterLook.glasses, CharacterLook.glassesTrim, -1, wear.glassesTint);
             Tinted(colors, CharacterLook.mask, CharacterLook.maskTrim, -1, wear.maskTint);
+            Cracks(colors, wear.maskWear);
         }
 
         static void Tinted(Color32[] colors, int main, int trim, int dark, Color color)
@@ -126,6 +128,14 @@ namespace Ilhado
             colors[main] = color;
             colors[trim] = CharacterLook.Shade(color, 0.76f);
             if (dark >= 0) colors[dark] = CharacterLook.Shade(color, 0.58f);
+        }
+
+        static void Cracks(Color32[] colors, int stage)
+        {
+            Color broken = CharacterLook.Tint(colors[CharacterLook.visorShine], 0.55f);
+            colors[CharacterLook.crackOne] = stage >= 1 ? broken : (Color)colors[CharacterLook.visor];
+            colors[CharacterLook.crackTwo] = stage >= 2 ? broken : (Color)colors[CharacterLook.visor];
+            colors[CharacterLook.crackThree] = stage >= 3 ? broken : (Color)colors[CharacterLook.visor];
         }
 
         static Color SockTrim(Color sock) => sock.grayscale > 0.55f ? CharacterLook.Shade(sock, 0.62f) : CharacterLook.Tint(sock, 0.55f);

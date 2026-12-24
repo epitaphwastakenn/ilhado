@@ -191,7 +191,7 @@ namespace Ilhado
         bool BelowWater()
         {
             TerrainGenerator terrain = Game.terrain;
-            return terrain != null && terrain.isGenerated && transform.position.y < terrain.seaLevel - (impact ? 0f : 1.5f);
+            return terrain != null && terrain.isGenerated && transform.position.y < terrain.WaterLevelAt(transform.position.x, transform.position.z) - (impact ? 0f : 1.5f);
         }
 
         void OnCollisionEnter(Collision collision)

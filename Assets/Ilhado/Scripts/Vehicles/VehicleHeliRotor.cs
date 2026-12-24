@@ -8,6 +8,11 @@ namespace Ilhado
         const float strikeRotor = 0.3f;
         const float fallShare = 0.3f;
         const float wetCrash = 1.4f;
+        const float looseLift = 0.1f;
+        const float spunLift = 0.5f;
+        const float flareHeight = 3.5f;
+        const float flareSink = 2.2f;
+        const float flareLift = 1.25f;
 
         static readonly float[] stubs = { 0.3f, 0.62f, 0.18f, 0.42f };
 
@@ -51,7 +56,7 @@ namespace Ilhado
         void ShowRotor()
         {
             bool gone = isRotorGone;
-            if (rotorShield != null) rotorShield.enabled = !gone;
+            if (rotorShield != null) rotorShield.enabled = !gone && !isWreck;
             if (gone == rotorShown) return;
             rotorShown = gone;
             for (int i = 0; i < blades.Length; i++) blades[i].localScale = new Vector3(1f, 1f, gone ? stubs[i % stubs.Length] : 1f);
@@ -115,6 +120,31 @@ namespace Ilhado
                 RotorShard piece = Instantiate(shard, mast.position + way * 1.8f, Quaternion.LookRotation(way, transform.up));
                 piece.Launch(velocity * 0.6f + way * Random.Range(9f, 17f) + Vector3.up * Random.Range(3f, 9f));
             }
+        }
+
+        void Fall(Quaternion turn, Vector3 linear, Vector3 top)
+        {
+            heading = turn.eulerAngles.y;
+            goalHeading = heading;
+            headingRate = 0f;
+            holdHeight = body.position.y;
+            pushShown = Vector3.zero;
+            climbRamp = 1f;
+            anchored = false;
+            steerFree = false;
+            assist = 0f;
+            Vector3 flat = new Vector3(linear.x, 0f, linear.z);
+            bool flares = altitude < flareHeight && linear.y < -flareSink && rotor > 0.5f;
+            body.AddForce(Vector3.up * (Mathf.Abs(Physics.gravity.y) * (flares ? rotor * flareLift : Mathf.Lerp(looseLift, spunLift, rotor))) - flat * 0.18f, ForceMode.Acceleration);
+            Vector3 nose = Vector3.ProjectOnPlane(turn * Vector3.forward, Vector3.up).normalized;
+            Vector3 lean = (Vector3.up + nose * 0.3f * Mathf.InverseLerp(2f, 9f, altitude)).normalized;
+            body.AddTorque(Vector3.Cross(top, lean) * 3f - body.angularVelocity * 1.3f, ForceMode.Acceleration);
+            bool still = linear.sqrMagnitude < 0.25f && altitude < 2f;
+            landTimer = still ? landTimer + dt : 0f;
+            if (landTimer < 1f && (touching < 2 || linear.sqrMagnitude > 4f)) return;
+            touchdown = Mathf.Max(0f, -lastFall);
+            isLanded = true;
+            landTimer = 0f;
         }
 
         void Drop(Vector3 linear, Vector3 top)

@@ -351,8 +351,8 @@ namespace Ilhado.EditorTools
             rigid.linearDamping = 0f;
             rigid.angularDamping = 0.05f;
             jet.crashExplodes = true;
-            jet.crashSpeed = 9f;
-            jet.gentleSpeed = 4.5f;
+            jet.crashSpeed = 22f;
+            jet.gentleSpeed = 5f;
             jet.crashWear = 0.5f;
             jet.blastRadius = 8f;
             jet.blastDamage = 170f;
@@ -495,8 +495,8 @@ namespace Ilhado.EditorTools
             jet.tankSeconds = 420f;
             jet.topSpeed = jet.boostSpeed;
             jet.centerOfMass = new Vector3(0f, 1.6f, 0f);
-            jet.shape = new Bounds(new Vector3(0f, 1.65f, 0.5f), new Vector3(1.9f, 2.1f, 9.4f));
-            jet.chaseDistance = 14.5f;
+            jet.shape = new Bounds(new Vector3(0f, 1.65f, 0.7f), new Vector3(1.9f, 2.1f, 7.6f));
+            jet.chaseDistance = 12.5f;
             jet.chaseHeight = 3f;
             jet.chasePitch = 6f;
             jet.legFolds = new[] { new Vector3(88f, 0f, 0f), new Vector3(-86f, 0f, 34f), new Vector3(-86f, 0f, -34f) };
@@ -504,25 +504,25 @@ namespace Ilhado.EditorTools
             jet.flaps = Moving(forge, falconPaints, FalconSwaps(), "FlapE", "FlapD");
             jet.rudders = Moving(forge, falconPaints, FalconSwaps(), "Leme");
             Burners(forge, jet, 1);
-            forge.Chassis(null, new Vector3(0f, 1.7f, 3.4f), new Vector3(1f, 0.86f, 5.4f), 0.3f);
-            forge.Chassis(null, new Vector3(0f, 1.7f, -2f), new Vector3(1.4f, 1.1f, 6.2f), 0.35f);
-            forge.Chassis(null, new Vector3(0f, 1.02f, 0.6f), new Vector3(1f, 0.6f, 3.4f), 0.16f);
-            forge.Chassis(null, new Vector3(0f, 3.2f, -3.9f), new Vector3(0.18f, 2.2f, 1.7f), 0.06f);
-            forge.Chassis(null, new Vector3(0f, 2.45f, 1.6f), new Vector3(0.76f, 0.8f, 2.6f), 0.24f);
-            for (int side = -1; side <= 1; side += 2) Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 0.5f, 1.64f, 0.8f), new Vector3(side * 0.5f, 1.84f, 0.8f), new Vector3(side * 0.5f, 1.64f, -2.6f), new Vector3(side * 0.5f, 1.84f, -2.6f), new Vector3(side * 4f, 1.66f, -1.6f), new Vector3(side * 4f, 1.76f, -1.6f), new Vector3(side * 4f, 1.66f, -2.6f), new Vector3(side * 4f, 1.76f, -2.6f));
-            forge.Hull("Nariz", new Vector3(0f, 1.7f, 4f), new Vector3(0.86f, 0.8f, 4.4f));
-            forge.Hull("Corpo", new Vector3(0f, 1.72f, -1.6f), new Vector3(1.45f, 1.1f, 7f));
-            forge.Hull("Entrada", new Vector3(0f, 0.96f, 0.6f), new Vector3(1f, 0.5f, 3.6f));
-            forge.Hull("Asas", new Vector3(0f, 1.72f, -1.5f), new Vector3(7.6f, 0.16f, 2.1f));
-            forge.Hull("Leme", new Vector3(0f, 3.2f, -3.9f), new Vector3(0.16f, 2.1f, 1.5f));
+            forge.Chassis(null, new Vector3(0f, 1.7f, 2.84f), new Vector3(0.96f, 0.86f, 4.36f), 0.3f);
+            forge.Chassis(null, new Vector3(0f, 1.7f, -1.31f), new Vector3(1.32f, 1.1f, 4.7f), 0.35f);
+            forge.Chassis(null, new Vector3(0f, 1.02f, 0.7f), new Vector3(0.96f, 0.6f, 2.94f), 0.16f);
+            forge.Chassis(null, new Vector3(0f, 2.77f, -2.8f), new Vector3(0.16f, 1.34f, 1.24f), 0.06f);
+            forge.Chassis(null, new Vector3(0f, 2.45f, 1.51f), new Vector3(0.72f, 0.8f, 2.44f), 0.24f);
+            for (int side = -1; side <= 1; side += 2) Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 0.48f, 1.64f, 0.7f), new Vector3(side * 0.48f, 1.84f, 0.7f), new Vector3(side * 0.48f, 1.64f, -1.86f), new Vector3(side * 0.48f, 1.84f, -1.86f), new Vector3(side * 3.2f, 1.66f, -1.14f), new Vector3(side * 3.2f, 1.76f, -1.14f), new Vector3(side * 3.2f, 1.66f, -1.86f), new Vector3(side * 3.2f, 1.76f, -1.86f));
+            forge.Hull("Nariz", new Vector3(0f, 1.7f, 3.4f), new Vector3(0.82f, 0.8f, 3.4f));
+            forge.Hull("Corpo", new Vector3(0f, 1.72f, -0.94f), new Vector3(1.36f, 1.1f, 5.45f));
+            forge.Hull("Entrada", new Vector3(0f, 0.96f, 0.7f), new Vector3(0.96f, 0.5f, 3.1f));
+            forge.Hull("Asas", new Vector3(0f, 1.72f, -1.05f), new Vector3(6.1f, 0.16f, 1.5f));
+            forge.Hull("Leme", new Vector3(0f, 2.78f, -2.8f), new Vector3(0.16f, 1.26f, 1.1f));
             Pilot(forge, jet);
             VehicleMissile guided = VehicleMissileBuilder.Guided();
             VehicleMissile bomb = VehicleMissileBuilder.Bomb();
             Transform[] rails = Rails(forge, 0, 4);
             Transform[] racks = Rails(forge, 4, 2);
-            forge.Arm(new VehicleTurret[0], Cannon(forge.Point("Canhao", new Vector3(-0.6f, 2f, 2f)), 240), Guided(0, 4, Reversed(rails), Stores(rails, guided, 1f), guided), Bombs(2, 0.4f, Reversed(racks), Stores(racks, bomb, 1f), bomb));
+            forge.Arm(new VehicleTurret[0], Cannon(forge.Point("Canhao", new Vector3(-0.6f, 2f, 2f)), 240), Guided(0, 4, Reversed(rails), Stores(rails, guided, 0.85f), guided), Bombs(2, 0.4f, Reversed(racks), Stores(racks, bomb, 0.85f), bomb));
             jet.chaseAnchor = forge.Point("MiraCamera", new Vector3(0f, 2.7f, -0.6f));
-            Finish(forge, jet, new Vector3(0f, 1.7f, -4.4f), 1f, new Vector3(-4f, 1.7f, -2.7f), new Vector3(4f, 1.7f, -2.7f));
+            Finish(forge, jet, new Vector3(0f, 1.7f, -3.1f), 1f, new Vector3(-3.2f, 1.7f, -1.93f), new Vector3(3.2f, 1.7f, -1.93f));
         }
 
         static void BuildHornet()
@@ -540,8 +540,8 @@ namespace Ilhado.EditorTools
             jet.topSpeed = jet.boostSpeed;
             jet.inertia = new Vector3(13000f, 15000f, 5600f);
             jet.centerOfMass = new Vector3(0f, 1.6f, 0f);
-            jet.shape = new Bounds(new Vector3(0f, 1.65f, 0.7f), new Vector3(2.4f, 2.1f, 10.4f));
-            jet.chaseDistance = 16f;
+            jet.shape = new Bounds(new Vector3(0f, 1.65f, 0.95f), new Vector3(2.3f, 2.1f, 8.5f));
+            jet.chaseDistance = 13.5f;
             jet.chaseHeight = 3f;
             jet.chasePitch = 6f;
             jet.legFolds = new[] { new Vector3(-88f, 0f, 0f), new Vector3(86f, 0f, 26f), new Vector3(86f, 0f, -26f) };
@@ -549,18 +549,18 @@ namespace Ilhado.EditorTools
             jet.flaps = Moving(forge, hornetPaints, HornetSwaps(), "FlapE", "FlapD");
             jet.rudders = Moving(forge, hornetPaints, HornetSwaps(), "LemeE", "LemeD");
             Burners(forge, jet, 2);
-            forge.Chassis(null, new Vector3(0f, 1.7f, 4f), new Vector3(1f, 0.86f, 5.8f), 0.3f);
-            forge.Chassis(null, new Vector3(0f, 1.7f, -2.4f), new Vector3(2.2f, 1.1f, 6.6f), 0.35f);
-            forge.Chassis(null, new Vector3(0f, 2.5f, 2.8f), new Vector3(0.76f, 0.8f, 3.6f), 0.24f);
+            forge.Chassis(null, new Vector3(0f, 1.7f, 3.45f), new Vector3(0.96f, 0.86f, 4.9f), 0.3f);
+            forge.Chassis(null, new Vector3(0f, 1.7f, -1.71f), new Vector3(1.98f, 1.1f, 5.03f), 0.35f);
+            forge.Chassis(null, new Vector3(0f, 2.5f, 2.6f), new Vector3(0.72f, 0.8f, 3.42f), 0.24f);
             for (int side = -1; side <= 1; side += 2)
             {
-                Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 0.5f, 1.8f, 1.6f), new Vector3(side * 0.5f, 1.98f, 1.6f), new Vector3(side * 0.5f, 1.8f, -2.3f), new Vector3(side * 0.5f, 1.98f, -2.3f), new Vector3(side * 4.55f, 1.72f, -1.1f), new Vector3(side * 4.55f, 1.82f, -1.1f), new Vector3(side * 4.55f, 1.72f, -2.1f), new Vector3(side * 4.55f, 1.82f, -2.1f));
-                Solid(forge, side < 0 ? "DerivaE" : "DerivaD", new Vector3(side * 0.62f, 2.1f, -1.8f), new Vector3(side * 0.8f, 2.1f, -1.8f), new Vector3(side * 0.62f, 2.1f, -4f), new Vector3(side * 0.8f, 2.1f, -4f), new Vector3(side * 1.3f, 4f, -3.4f), new Vector3(side * 1.42f, 4f, -3.4f), new Vector3(side * 1.3f, 4f, -4.4f), new Vector3(side * 1.42f, 4f, -4.4f));
-                forge.Hull("Deriva", new Vector3(side * 1.05f, 3.05f, -3.35f), new Vector3(0.16f, 1.95f, 1.6f), Quaternion.Euler(0f, 0f, -side * 20f));
+                Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 0.48f, 1.8f, 1.46f), new Vector3(side * 0.48f, 1.98f, 1.46f), new Vector3(side * 0.48f, 1.8f, -1.64f), new Vector3(side * 0.48f, 1.98f, -1.64f), new Vector3(side * 3.62f, 1.72f, -0.72f), new Vector3(side * 3.62f, 1.82f, -0.72f), new Vector3(side * 3.62f, 1.72f, -1.48f), new Vector3(side * 3.62f, 1.82f, -1.48f));
+                Solid(forge, side < 0 ? "DerivaE" : "DerivaD", new Vector3(side * 0.59f, 2.1f, -1.26f), new Vector3(side * 0.74f, 2.1f, -1.26f), new Vector3(side * 0.59f, 2.1f, -2.93f), new Vector3(side * 0.74f, 2.1f, -2.93f), new Vector3(side * 1.12f, 3.34f, -2.48f), new Vector3(side * 1.22f, 3.34f, -2.48f), new Vector3(side * 1.12f, 3.34f, -3.24f), new Vector3(side * 1.22f, 3.34f, -3.24f));
+                forge.Hull("Deriva", new Vector3(side * 0.93f, 2.7f, -2.44f), new Vector3(0.16f, 1.34f, 1.22f), Quaternion.Euler(0f, 0f, -side * 22f));
             }
-            forge.Hull("Nariz", new Vector3(0f, 1.7f, 4.6f), new Vector3(0.86f, 0.8f, 4.8f));
-            forge.Hull("Corpo", new Vector3(0f, 1.72f, -1.8f), new Vector3(2.3f, 1.1f, 7.6f));
-            forge.Hull("Asas", new Vector3(0f, 1.82f, -1.2f), new Vector3(8.8f, 0.16f, 2f));
+            forge.Hull("Nariz", new Vector3(0f, 1.7f, 4f), new Vector3(0.82f, 0.8f, 3.94f));
+            forge.Hull("Corpo", new Vector3(0f, 1.72f, -1.16f), new Vector3(2.06f, 1.1f, 6f));
+            forge.Hull("Asas", new Vector3(0f, 1.82f, -0.8f), new Vector3(7f, 0.16f, 1.52f));
             Pilot(forge, jet);
             VehicleSeat mate = forge.Seat("Copiloto", "Banco1", new Vector3(0f, 1.8f, 2.06f), 0f, 13f, false);
             mate.viewLimit = 120f;
@@ -569,17 +569,17 @@ namespace Ilhado.EditorTools
             Transform[] tips = Rails(forge, 0, 2);
             Transform[] rails = Rails(forge, 2, 2);
             Transform[] racks = Rails(forge, 4, 4);
-            Transform eye = Holder("Sensor", forge.body, new Vector3(0f, 1.3f, 3f));
+            Transform eye = Holder("Sensor", forge.body, new Vector3(0f, 1.3f, 2.79f));
             Transform tilt = Holder("SensorAltura", eye, eye.position);
-            var sensor = new VehicleTurret { seat = 1, yaw = eye, pitch = tilt, sight = Holder("SensorMira", forge.body, new Vector3(0f, 2.56f, 2.2f)), yawLimits = new Vector2(-180f, 180f), pitchLimits = new Vector2(-80f, 70f), yawSpeed = 300f, pitchSpeed = 240f, zoomFov = 20f };
-            VehicleStation own = Guided(0, 2, Reversed(tips), Stores(tips, guided, 1f), guided);
-            VehicleStation his = Guided(1, 2, Reversed(rails), Stores(rails, guided, 1f), guided);
+            var sensor = new VehicleTurret { seat = 1, yaw = eye, pitch = tilt, sight = Holder("SensorMira", forge.body, new Vector3(0f, 2.56f, 2.03f)), yawLimits = new Vector2(-180f, 180f), pitchLimits = new Vector2(-80f, 70f), yawSpeed = 300f, pitchSpeed = 240f, zoomFov = 20f };
+            VehicleStation own = Guided(0, 2, Reversed(tips), Stores(tips, guided, 0.85f), guided);
+            VehicleStation his = Guided(1, 2, Reversed(rails), Stores(rails, guided, 0.85f), guided);
             his.turret = 0;
             his.lockAngle = 9f;
             his.turnRate = 150f;
-            forge.Arm(new[] { sensor }, Cannon(forge.Point("Canhao", new Vector3(0f, 2f, 6.4f)), 300), own, Bombs(4, 0.35f, Reversed(racks), Stores(racks, bomb, 1f), bomb), his);
+            forge.Arm(new[] { sensor }, Cannon(forge.Point("Canhao", new Vector3(0f, 2f, 6.4f)), 300), own, Bombs(4, 0.35f, Reversed(racks), Stores(racks, bomb, 0.85f), bomb), his);
             jet.chaseAnchor = forge.Point("MiraCamera", new Vector3(0f, 2.7f, -0.4f));
-            Finish(forge, jet, new Vector3(0f, 1.7f, -4.8f), 0.93f, new Vector3(-4.55f, 1.77f, -2.3f), new Vector3(4.55f, 1.77f, -2.3f));
+            Finish(forge, jet, new Vector3(0f, 1.7f, -3.55f), 0.93f, new Vector3(-3.62f, 1.77f, -1.64f), new Vector3(3.62f, 1.77f, -1.64f));
         }
 
         static void BuildGhost()
@@ -603,29 +603,29 @@ namespace Ilhado.EditorTools
             jet.topSpeed = jet.boostSpeed;
             jet.inertia = new Vector3(60000f, 120000f, 90000f);
             jet.centerOfMass = new Vector3(0f, 1.6f, 0f);
-            jet.shape = new Bounds(new Vector3(0f, 1.95f, 0f), new Vector3(7f, 1.9f, 8.6f));
-            jet.chaseDistance = 24f;
-            jet.chaseHeight = 4f;
+            jet.shape = new Bounds(new Vector3(0f, 1.7f, 0f), new Vector3(4.6f, 1.7f, 5.4f));
+            jet.chaseDistance = 16f;
+            jet.chaseHeight = 3.4f;
             jet.chasePitch = 9f;
             jet.legFolds = new[] { new Vector3(88f, 0f, 0f), new Vector3(-88f, 0f, 0f), new Vector3(-88f, 0f, 0f) };
             jet.bayDoors = Moving(forge, ghostPaints, plain, "PortaBombaE", "PortaBombaD");
             jet.bayStation = 0;
-            Solid(forge, "Centro", new Vector3(0f, 1.6f, 4.3f), new Vector3(-3.4f, 1.55f, 2.1f), new Vector3(3.4f, 1.55f, 2.1f), new Vector3(-3.4f, 2f, 1.4f), new Vector3(3.4f, 2f, 1.4f), new Vector3(-1f, 2.9f, 1.6f), new Vector3(1f, 2.9f, 1.6f), new Vector3(0f, 1.12f, 1.8f), new Vector3(-3.4f, 1.3f, 0f), new Vector3(3.4f, 1.3f, 0f), new Vector3(-3.6f, 1.6f, -4.2f), new Vector3(3.6f, 1.6f, -4.2f), new Vector3(0f, 1.6f, -4.4f), new Vector3(0f, 1.1f, -1.5f));
+            Solid(forge, "Centro", new Vector3(0f, 1.42f, 2.7f), new Vector3(-1.2f, 1.4f, 1.9f), new Vector3(1.2f, 1.4f, 1.9f), new Vector3(0f, 1.02f, 1.1f), new Vector3(-2.1f, 1.22f, 0f), new Vector3(2.1f, 1.22f, 0f), new Vector3(0f, 0.98f, -0.9f), new Vector3(-2.2f, 1.4f, -2.6f), new Vector3(2.2f, 1.4f, -2.6f), new Vector3(-2.2f, 1.75f, 0.7f), new Vector3(2.2f, 1.75f, 0.7f), new Vector3(0f, 2.1f, 1.95f), new Vector3(-0.7f, 2.6f, 0.7f), new Vector3(0.7f, 2.6f, 0.7f), new Vector3(-0.7f, 2.52f, -0.3f), new Vector3(0.7f, 2.52f, -0.3f), new Vector3(0f, 1.9f, -1.7f));
             for (int side = -1; side <= 1; side += 2)
             {
-                Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 3f, 1.4f, 2.3f), new Vector3(side * 3f, 1.95f, 1.6f), new Vector3(side * 3f, 1.5f, -3.6f), new Vector3(side * 3f, 1.75f, -3.6f), new Vector3(side * 10.8f, 1.55f, -2.8f), new Vector3(side * 10.8f, 1.7f, -2.8f), new Vector3(side * 10.2f, 1.55f, -5f), new Vector3(side * 10.2f, 1.7f, -5f));
-                forge.Hull("Asa", new Vector3(side * 6.7f, 1.64f, -1.75f), new Vector3(9f, 0.34f, 2.9f), Quaternion.Euler(0f, side * 33f, 0f));
+                Solid(forge, side < 0 ? "AsaE" : "AsaD", new Vector3(side * 1.9f, 1.22f, 1.43f), new Vector3(side * 1.9f, 1.72f, 1f), new Vector3(side * 1.9f, 1.32f, -2.2f), new Vector3(side * 1.9f, 1.54f, -2.2f), new Vector3(side * 6.7f, 1.36f, -1.74f), new Vector3(side * 6.7f, 1.49f, -1.74f), new Vector3(side * 6.33f, 1.36f, -3.1f), new Vector3(side * 6.33f, 1.49f, -3.1f));
+                forge.Hull("Asa", new Vector3(side * 4.15f, 1.44f, -1.08f), new Vector3(5.6f, 0.3f, 1.8f), Quaternion.Euler(0f, side * 33f, 0f));
             }
-            forge.Hull("Corpo", new Vector3(0f, 1.75f, -0.4f), new Vector3(6.4f, 0.95f, 5.6f));
-            forge.Hull("Nariz", new Vector3(0f, 1.6f, 3f), new Vector3(2.6f, 0.6f, 1.8f));
-            forge.Hull("Cabine", new Vector3(0f, 2.5f, 0.2f), new Vector3(2f, 0.9f, 2.4f));
+            forge.Hull("Corpo", new Vector3(0f, 1.5f, -0.25f), new Vector3(4.2f, 0.85f, 3.5f));
+            forge.Hull("Nariz", new Vector3(0f, 1.42f, 1.85f), new Vector3(1.6f, 0.55f, 1.1f));
+            forge.Hull("Cabine", new Vector3(0f, 2.2f, 0.3f), new Vector3(1.9f, 0.86f, 2f));
             Pilot(forge, jet);
-            forge.Seat("Copiloto", "Banco1", new Vector3(0.42f, 1.9f, 1.52f), 0f, 13f, false);
+            forge.Seat("Copiloto", "Banco1", new Vector3(0.42f, 1.55f, 0.56f), 0f, 13f, false);
             VehicleMissile bomb = VehicleMissileBuilder.Bomb();
             forge.Arm(new VehicleTurret[0], Bombs(16, 0.16f, Rails(forge, 0, 4), new GameObject[0], bomb));
-            forge.Trunk("Carga do bombardeiro", 6, 4, new Vector3(0f, 1.35f, -2.6f), new Vector3(1.6f, 0.4f, 0.8f));
-            jet.chaseAnchor = forge.Point("MiraCamera", new Vector3(0f, 3.2f, -1.6f));
-            Finish(forge, jet, new Vector3(0f, 1.9f, -2.4f), 0.72f, new Vector3(-10.7f, 1.62f, -4.6f), new Vector3(10.7f, 1.62f, -4.6f));
+            forge.Trunk("Carga do bombardeiro", 6, 4, new Vector3(0f, 1.2f, -1.7f), new Vector3(1.4f, 0.4f, 0.7f));
+            jet.chaseAnchor = forge.Point("MiraCamera", new Vector3(0f, 2.9f, -1.1f));
+            Finish(forge, jet, new Vector3(0f, 1.6f, -1.5f), 0.72f, new Vector3(-6.63f, 1.42f, -2.85f), new Vector3(6.63f, 1.42f, -2.85f));
         }
     }
 }

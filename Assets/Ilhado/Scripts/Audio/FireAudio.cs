@@ -8,6 +8,7 @@ namespace Ilhado
     {
         static AudioClip crackle;
         static AudioClip roar;
+        static AudioClip thump;
 
         public static AudioClip Crackle()
         {
@@ -22,6 +23,44 @@ namespace Ilhado
         {
             if (roar == null) roar = Loop("SfxIncendio", 4409, 26, 0.75f, 320f, 0.2f, 0.85f);
             return roar;
+        }
+
+        public static AudioClip Thump()
+        {
+            if (thump != null) return thump;
+            var recipe = new SfxRecipe { name = "SfxPulsoDoFogo", peak = 0.95f };
+            recipe.layers = new[]
+            {
+                new SfxLayer { wave = SfxWave.Sine, frequency = 74f, slide = -6f, minFrequency = 34f, attack = 0.004f, sustain = 0.05f, decay = 0.2f, decayPower = 2, punch = 0.5f, gain = 1f, seed = 3 },
+                new SfxLayer { wave = SfxWave.Sine, frequency = 60f, slide = -5f, minFrequency = 30f, delay = 0.17f, attack = 0.004f, sustain = 0.04f, decay = 0.18f, decayPower = 2, punch = 0.3f, gain = 0.6f, seed = 5 },
+                new SfxLayer { wave = SfxWave.Noise, frequency = 44100f, attack = 0.02f, sustain = 0.03f, decay = 0.3f, decayPower = 2, lowPass = 520f, highPass = 60f, gain = 0.4f, seed = 7 }
+            };
+            thump = SfxSynth.CreateClip(recipe);
+            return thump;
+        }
+
+        public static bool Recorded(SfxId id)
+        {
+            AudioClip[] clips = SfxPlayer.instance != null ? SfxPlayer.instance.ClipsOf(id) : null;
+            return clips != null && clips.Length > 0 && clips[0] != null && clips[0].hideFlags == HideFlags.None;
+        }
+
+        public static void PlayThump(float volume)
+        {
+            if (Recorded(SfxId.BurnPulse))
+            {
+                Sfx.Play(SfxId.BurnPulse, volume);
+                return;
+            }
+            FireLibrary library = FireLibrary.instance;
+            if (library == null || library.speaker == null || Thump() == null) return;
+            GameObject holder = Pools.Spawn(library.speaker, Vector3.zero, Quaternion.identity);
+            var source = holder.GetComponent<AudioSource>();
+            source.clip = Thump();
+            source.spatialBlend = 0f;
+            source.volume = volume;
+            source.Play();
+            Pools.DespawnAfter(holder, source.clip.length + 0.1f);
         }
 
         static AudioClip Loop(
@@ -83,6 +122,7 @@ namespace Ilhado
         {
             crackle = null;
             roar = null;
+            thump = null;
         }
     }
 }

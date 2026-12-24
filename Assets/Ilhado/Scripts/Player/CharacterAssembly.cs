@@ -22,6 +22,7 @@ namespace Ilhado
         {
             vertexCount = 0;
             indexCount = 0;
+            rigidParts.Clear();
         }
 
         public static bool HasFeet(in CharacterWear wear) => wear.pants < 0 || wear.pants == 1;
@@ -45,7 +46,7 @@ namespace Ilhado
                 Add(CharacterPartGroup.EyeRight, eyes);
                 if (!patch) Add(CharacterPartGroup.EyeLeft, eyes);
             }
-            Add(CharacterPartGroup.Brows, profile[Trait.Brows]);
+            if (!gas) Add(CharacterPartGroup.Brows, profile[Trait.Brows]);
             int nose = profile[Trait.Nose];
             if (!mask)
             {
@@ -59,7 +60,10 @@ namespace Ilhado
             first = vertexCount;
             Add(!hat ? CharacterPartGroup.Hair : flaps ? CharacterPartGroup.HairUnderFlaps : CharacterPartGroup.HairUnderHat, profile[Trait.Hair]);
             if (wear.backpack >= 0) Tuck(first, packTops[Mathf.Clamp(wear.backpack, 0, packTops.Length - 1)]);
+            if (gas) PressUnderMask(first);
+            first = vertexCount;
             Add(!mask ? CharacterPartGroup.Beard : gas ? CharacterPartGroup.BeardUnderGas : CharacterPartGroup.BeardUnderCloth, profile[Trait.Beard]);
+            if (gas) PressUnderMask(first);
             if (HasFeet(wear))
             {
                 int sock = profile[Trait.Socks];
@@ -84,9 +88,10 @@ namespace Ilhado
             Add(CharacterPartGroup.Backpack, wear.backpack);
             if (wear.backpack >= 0) Add(CharacterPartGroup.Straps, wear.backpack * 2 + (wear.vest >= 0 ? 1 : 0));
             Add(CharacterPartGroup.Hat, wear.hat);
-            Add(CharacterPartGroup.Glasses, wear.glasses);
+            if (!gas) Add(CharacterPartGroup.Glasses, wear.glasses);
             first = vertexCount;
-            Add(CharacterPartGroup.Mask, wear.mask);
+            if (gas) AddGasMask(profile[Trait.Hair]);
+            else Add(CharacterPartGroup.Mask, wear.mask);
             if (wear.mask == 0 && System.Array.IndexOf(napeHairs, profile[Trait.Hair]) >= 0) HideKnot(first);
             for (int i = 0; extras != null && i < extras.Count; i++) Append(extras[i], Vector3.zero);
             Reshape(CharacterMorph.For(profile));
@@ -232,6 +237,7 @@ namespace Ilhado
             if (!morph.active) return;
             for (int i = 0; i < vertexCount; i++)
             {
+                if (MoveRigid(i, morph)) continue;
                 PieceSkin skin = default;
                 for (int k = i * 4; k < i * 4 + 4; k++)
                 {

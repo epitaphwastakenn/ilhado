@@ -64,6 +64,7 @@ namespace Ilhado
         public static float HeightAt(float x, float z)
         {
             if (map == null) return level;
+            if (Game.terrain != null && Game.terrain.DryAt(x, z)) return level - 1000f;
             WaterPoint point = map.Sample(x, z);
             float d = point.shore;
             float rough = point.open * point.beach;

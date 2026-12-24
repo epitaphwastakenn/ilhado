@@ -41,7 +41,8 @@ namespace Ilhado
             if (surface != null)
             {
                 float baseYaw = surface.transform.eulerAngles.y;
-                facing = baseYaw + Mathf.Round(Mathf.DeltaAngle(baseYaw, facing) / 90f) * 90f;
+                float step = BuildText.IsTriangle(surface.kind) ? 45f : 90f;
+                facing = baseYaw + Mathf.Round(Mathf.DeltaAngle(baseYaw, facing) / step) * step;
             }
             rotation = Quaternion.Euler(0f, facing + yaw, 0f);
             return true;

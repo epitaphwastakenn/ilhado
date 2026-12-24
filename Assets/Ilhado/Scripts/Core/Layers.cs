@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Ilhado
 {
     public static class Layers
@@ -29,6 +31,11 @@ namespace Ilhado
         public const int interactMask = defaultMask | worldMask | structureMask | itemMask | enemyMask | vehicleHullMask;
         public const int buildBlockMask = defaultMask | worldMask | structureMask | playerMask | enemyMask | bossMask | vehicleHullMask;
         public const int cameraBlockMask = defaultMask | worldMask | structureMask;
+
+        public static void Spread(Transform root, int layer)
+        {
+            foreach (Transform part in root.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = layer;
+        }
 
         public static string NameOf(int layer)
         {

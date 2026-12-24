@@ -270,7 +270,7 @@ namespace Ilhado
         public float SurfaceHeight(float x, float z)
         {
             int cell = CaveCell(x, z);
-            if (cell < 0) return GetHeight(x, z);
+            if (cell < 0) return DryAt(x, z) ? Mathf.Max(GetHeight(x, z), Deadzone.center.y) : GetHeight(x, z);
             float top = Interpolate(surfaceHeights, x, z);
             if ((caveCellFlags[cell] & caveOpenFlag) != 0 && caveLayouts[caveCellOwner[cell] - 1].Distance(new Vector3(x, top, z)) < 0f) return GetHeight(x, z);
             return top;
@@ -453,6 +453,7 @@ namespace Ilhado
             caveCrateCount = 0;
             caveLightCount = 0;
             cavePlants.Clear();
+            caveProps.Clear();
             caveRockTriangles = 0;
             caveDecorTriangles = 0;
             if (caveLayouts.Count == 0) return;
@@ -497,7 +498,7 @@ namespace Ilhado
             {
                 AddCaveSurface(builds[c], surfaces[c], paints[c], planes[c]);
                 AddCaveColliders(builds[c], solids[c], colliderMeshes, colliders);
-                FinishCave(builds[c]);
+                RegisterCaveProps(builds[c], surfaces[c], FinishCave(builds[c]));
                 caveDecorTriangles += builds[c].decor.triangleCount + builds[c].stone.triangleCount;
                 foreach (CaveBoulder boulder in builds[c].boulders) caveRockTriangles += boulder.shape.triangles.Length / 3;
             }
@@ -553,7 +554,12 @@ namespace Ilhado
             }
             for (int tile = 0; tile < count; tile++)
             {
-                if (rockTiles[tile] != null) AddCaveTile(build, stone != null ? tiles.Rock(rockTiles[tile]) : tiles.Earth(rockTiles[tile], this), "Rocha " + tile, stone != null ? stone : groundMaterial);
+                if (rockTiles[tile] != null)
+                {
+                    Mesh mesh = stone != null ? tiles.Rock(rockTiles[tile]) : tiles.Earth(rockTiles[tile], this);
+                    AddCaveTile(build, mesh, "Rocha " + tile, stone != null ? stone : groundMaterial);
+                    build.tiles.Add(new CaveTileMesh { mesh = mesh, triangles = rockTiles[tile] });
+                }
                 if (earthTiles[tile] != null) AddCaveTile(build, tiles.Earth(earthTiles[tile], this), "Chao " + tile, groundMaterial);
             }
             caveTriangleCount += triangles.Count / 3;
@@ -606,9 +612,9 @@ namespace Ilhado
             meshRenderer.receiveShadows = true;
         }
 
-        void FinishCave(CaveBuild build)
+        Mesh FinishCave(CaveBuild build)
         {
-            if (build.glow.vertexCount == 0) return;
+            if (build.glow.vertexCount == 0) return null;
             Mesh mesh = build.glow.ToMesh("CavernaBrilho");
             ownedAssets.Add(mesh);
             var holder = new GameObject("Brilho");
@@ -619,6 +625,7 @@ namespace Ilhado
             meshRenderer.sharedMaterial = build.context.glowMaterial != null ? build.context.glowMaterial : terrainMaterial;
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
+            return mesh;
         }
 
         static Swatch CaveFloorSwatch(CaveRock rock, float depth, float roll, float tone)
@@ -646,6 +653,7 @@ namespace Ilhado
         void ClearCaves()
         {
             caveLayouts.Clear();
+            caveProps.Clear();
             surfaceHeights = null;
             caveCellOwner = null;
             caveCellFlags = null;

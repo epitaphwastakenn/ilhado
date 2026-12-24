@@ -15,6 +15,7 @@ namespace Ilhado.EditorTools
         const float slopeAngle = 28.072487f;
         const float slopeLength = 3.4f;
         const float diagonalBody = BuildingSystem.diagonalHalf - 0.15f;
+        const float diagonalReach = BuildingSystem.diagonalHalf + BuildingSystem.wallHalfLength - BuildingSystem.halfCell;
         const float tallTop = BuildingSystem.halfRise + bodyBottom;
         const float copingHeight = 0.085f;
 
@@ -25,7 +26,10 @@ namespace Ilhado.EditorTools
         static void AddShapes(List<Spec> specs, BuildTier tier, Context context)
         {
             specs.Add(HalfWallSpec(tier, context));
-            specs.Add(DiagonalWallSpec(tier, context));
+            specs.Add(DiagonalWallSpec(tier, PieceKind.DiagonalWall, context));
+            specs.Add(DiagonalWallSpec(tier, PieceKind.Doorway, context));
+            specs.Add(DiagonalWallSpec(tier, PieceKind.Window, context));
+            specs.Add(DiagonalHalfWallSpec(tier, context));
             specs.Add(DiagonalFoundationSpec(tier, context));
             specs.Add(DiagonalFloorSpec(tier, context));
             specs.Add(RampSpec(tier, context));
@@ -47,19 +51,33 @@ namespace Ilhado.EditorTools
                 debris = "meia",
                 puff = "poeira_linha",
                 iconEuler = new Vector3(14f, -32f, 0f),
-                visual = (parts, ctx) => HalfWallVisual(parts, ctx, tier),
-                colliders = HalfWallColliders
+                visual = (parts, ctx) => HalfWallVisual(parts, ctx, tier, false),
+                colliders = (root, parts) => HalfWallColliders(root, parts, BuildingSystem.wallHalfLength)
             };
         }
 
-        static Spec DiagonalWallSpec(BuildTier tier, Context context)
+        static Spec DiagonalHalfWallSpec(BuildTier tier, Context context)
         {
+            Spec spec = HalfWallSpec(tier, context);
+            spec.id = "meia_parede_diagonal_" + TierKey(tier);
+            spec.cost = TierCost(context, tier, 13, 20, 15);
+            spec.boundsSize = new Vector3(BuildingSystem.diagonalHalf * 2f, BuildingSystem.parapetTop, BuildingSystem.wallThickness);
+            spec.debris = "meiadiagonal";
+            spec.puff = "poeira_diagonal";
+            spec.visual = (parts, ctx) => HalfWallVisual(parts, ctx, tier, true);
+            spec.colliders = (root, parts) => HalfWallColliders(root, parts, diagonalReach);
+            return spec;
+        }
+
+        static Spec DiagonalWallSpec(BuildTier tier, PieceKind kind, Context context)
+        {
+            Spec straight = WallSpec(tier, kind, context);
             return new Spec
             {
-                id = "parede_diagonal_" + TierKey(tier),
-                displayName = "Parede Diagonal de " + BuildText.TierName(tier),
-                description = "Fecha o lado comprido dos pisos diagonais. Também divide um piso inteiro de canto a canto." + UpgradeNote(tier),
-                kind = PieceKind.DiagonalWall,
+                id = straight.id.Replace("_" + TierKey(tier), "_diagonal_" + TierKey(tier)),
+                displayName = straight.displayName,
+                description = straight.description,
+                kind = kind,
                 tier = tier,
                 maxHealth = TierHealth(tier),
                 cost = TierCost(context, tier, 26, 40, 29),
@@ -68,8 +86,8 @@ namespace Ilhado.EditorTools
                 debris = "diagonal",
                 puff = "poeira_diagonal",
                 iconEuler = new Vector3(14f, -32f, 0f),
-                visual = (parts, ctx) => DiagonalWallVisual(parts, ctx, tier),
-                colliders = (root, parts) => WallBox(root, 0f, (BuildingSystem.diagonalHalf + BuildingSystem.wallHalfLength - BuildingSystem.halfCell) * 2f, colliderBottom, colliderTop)
+                visual = (parts, ctx) => DiagonalWallVisual(parts, ctx, tier, kind),
+                colliders = (root, parts) => WallColliders(root, kind, diagonalReach)
             };
         }
 
@@ -167,18 +185,20 @@ namespace Ilhado.EditorTools
             return holder;
         }
 
-        static void HalfWallVisual(Parts parts, Context context, BuildTier tier)
+        static void HalfWallVisual(Parts parts, Context context, BuildTier tier, bool slanted)
         {
+            string mark = slanted ? "diagonal" : string.Empty;
+            float corner = slanted ? BuildingSystem.diagonalHalf : BuildingSystem.halfCell;
             GameObject low = ShapeHolder(parts, parts.visual, "Baixa");
             GameObject tall = ShapeHolder(parts, parts.visual, "Alta");
-            ShapePart(parts, context, low.transform, "Corpo", "mureta", tier, () => HalfWallKit(tier, true));
-            ShapePart(parts, context, tall.transform, "Corpo", "meiaparede", tier, () => HalfWallKit(tier, false));
+            ShapePart(parts, context, low.transform, "Corpo", "mureta" + mark, tier, () => HalfWallKit(tier, true, slanted));
+            ShapePart(parts, context, tall.transform, "Corpo", "meiaparede" + mark, tier, () => HalfWallKit(tier, false, slanted));
             parts.lowParts.Add(low);
             parts.tallParts.Add(tall);
             for (int end = 0; end < 2; end++)
             {
                 GameObject post = ShapeHolder(parts, parts.visual, "Pilar" + end);
-                post.transform.localPosition = new Vector3(end == 0 ? -BuildingSystem.halfCell : BuildingSystem.halfCell, 0f, 0f);
+                post.transform.localPosition = new Vector3(end == 0 ? -corner : corner, 0f, 0f);
                 GameObject lowPost = ShapeHolder(parts, post.transform, "Baixo");
                 GameObject tallPost = ShapeHolder(parts, post.transform, "Alto");
                 ShapePart(parts, context, lowPost.transform, "Pilar", "pilarbaixo", tier, () => HalfPostKit(tier, true));
@@ -190,18 +210,19 @@ namespace Ilhado.EditorTools
             StructurePiece.ShowParts(parts.lowParts.ToArray(), parts.tallParts.ToArray(), parts.ghost);
         }
 
-        static void HalfWallColliders(GameObject root, Parts parts)
+        static void HalfWallColliders(GameObject root, Parts parts, float reach)
         {
-            float length = BuildingSystem.wallHalfLength * 2f;
+            float length = reach * 2f;
             WallBox(root, 0f, length, colliderBottom, BuildingSystem.parapetTop);
             GameObject top = BuildKit.NewObject("Topo", root.transform, Layers.structure);
             WallBox(top, 0f, length, BuildingSystem.parapetTop - 0.02f, BuildingSystem.halfRise + colliderBottom);
             parts.tallParts.Add(top);
         }
 
-        static void DiagonalWallVisual(Parts parts, Context context, BuildTier tier)
+        static void DiagonalWallVisual(Parts parts, Context context, BuildTier tier, PieceKind kind)
         {
-            ShapePart(parts, context, parts.visual, "Corpo", "paredediagonal", tier, () => DiagonalWallKit(tier));
+            string shape = kind == PieceKind.Doorway ? "batentediagonal" : kind == PieceKind.Window ? "janeladiagonal" : "paredediagonal";
+            ShapePart(parts, context, parts.visual, "Corpo", shape, tier, () => WallKit(tier, kind, diagonalBody, diagonalDrop));
             for (int end = 0; end < 2; end++)
             {
                 Mesh mesh = CachedMesh(context, "pilar_" + TierKey(tier), () => PostKit(tier));
@@ -273,16 +294,18 @@ namespace Ilhado.EditorTools
 
         static Swatch CoreOf(BuildTier tier) => tier == BuildTier.Wood ? Swatch.PlankDark : tier == BuildTier.Stone ? Swatch.ConcreteDark : Swatch.MetalPlateDark;
 
-        static MeshKit HalfWallKit(BuildTier tier, bool low)
+        static MeshKit HalfWallKit(BuildTier tier, bool low, bool slanted)
         {
-            var kit = new MeshKit();
-            var random = new System.Random((low ? 1301 : 1201) + (int)tier * 31);
+            var kit = new MeshKit { matrix = Matrix4x4.Translate(Vector3.down * (slanted ? diagonalDrop : 0f)) };
+            var random = new System.Random((low ? 1301 : 1201) + (int)tier * 31 + (slanted ? 7 : 0));
+            float reach = slanted ? diagonalBody : bodyHalf;
             float thickness = BuildingSystem.wallThickness;
             float top = low ? BuildingSystem.parapetTop - copingHeight * 0.5f : tallTop;
-            Panel(kit, random, tier, new Rect(-bodyHalf, bodyBottom, bodyHalf * 2f, top - bodyBottom));
+            if (tier == BuildTier.Stone) Seams(kit, tier, reach + 0.02f, bodyBottom + 0.03f, top - 0.03f);
+            Panel(kit, random, tier, new Rect(-reach, bodyBottom, reach * 2f, top - bodyBottom));
             Swatch trim = TrimOf(tier);
-            if (low) kit.Box(new Vector3(0f, BuildingSystem.parapetTop - copingHeight * 0.5f, 0f), new Vector3(bodyHalf * 2f, copingHeight, thickness + 0.12f), trim);
-            else kit.Box(new Vector3(0f, tallTop - 0.05f, 0f), new Vector3(bodyHalf * 2f, 0.1f, thickness + 0.034f), trim);
+            if (low) kit.Box(new Vector3(0f, BuildingSystem.parapetTop - copingHeight * 0.5f, 0f), new Vector3(reach * 2f, copingHeight, thickness + 0.12f), trim);
+            else kit.Box(new Vector3(0f, tallTop - 0.05f, 0f), new Vector3(reach * 2f, 0.1f, thickness + 0.034f), trim);
             return kit;
         }
 
@@ -308,16 +331,6 @@ namespace Ilhado.EditorTools
                 if (!low) kit.Box(new Vector3(0f, top - (tier == BuildTier.Wood ? 0.3f : 0.12f), 0f), new Vector3(width + 0.03f, 0.1f, width + 0.03f), band);
             }
             if (low) kit.Box(new Vector3(0f, top + 0.03f, 0f), new Vector3(width + 0.09f, 0.075f, width + 0.09f), band);
-            return kit;
-        }
-
-        static MeshKit DiagonalWallKit(BuildTier tier)
-        {
-            var kit = new MeshKit();
-            var random = new System.Random(1401 + (int)tier * 31);
-            kit.matrix = Matrix4x4.Translate(Vector3.down * diagonalDrop);
-            Panel(kit, random, tier, new Rect(-diagonalBody, bodyBottom, diagonalBody * 2f, bodyTop - bodyBottom));
-            kit.matrix = Matrix4x4.identity;
             return kit;
         }
 

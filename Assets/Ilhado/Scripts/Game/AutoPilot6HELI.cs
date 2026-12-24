@@ -201,7 +201,7 @@ namespace Ilhado
             {
                 VehicleHeli heli = fleet[i];
                 bool fine = heli != null && heli.isLanded && heli.health01 > 0.8f;
-                Expect(pilot, fine, $"sozinho {i} de {starts[i]:0}: {(heli != null ? $"em {heli.transform.position:0} altura={heli.altitude:0.0} água={heli.overWater} vida={heli.health.Value:0} {heli.PadReport()}" : "sumiu")}, pousou aos {landed[i]:0.0} s");
+                Expect(pilot, fine, $"sozinho {i} de {starts[i]:0}: {(heli != null ? $"em {heli.transform.position:0} altura={heli.altitude:0.0} água={heli.overWater} vida={heli.health.Value:0}" : "sumiu")}, pousou aos {landed[i]:0.0} s");
             }
             Close(pilot);
         }
@@ -331,7 +331,7 @@ namespace Ilhado
                 float began = Time.time;
                 yield return new WaitForSeconds(0.5f);
                 yield return Until(() => heli.isLanded, 45f);
-                Expect(pilot, heli.isLanded && Tilt(heli) < 16f, $"pousa sozinho em {Time.time - began:0}s: toque={heli.touchdown:0.0} vida={heli.health.Value:0} em {heli.transform.position:0} altura={heli.altitude:0.0} água={heli.overWater} {heli.PadReport()}");
+                Expect(pilot, heli.isLanded && Tilt(heli) < 16f, $"pousa sozinho em {Time.time - began:0}s: toque={heli.touchdown:0.0} vida={heli.health.Value:0} em {heli.transform.position:0} altura={heli.altitude:0.0} água={heli.overWater}");
             }
             Close(pilot);
         }

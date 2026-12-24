@@ -11,6 +11,8 @@ namespace Ilhado
         const float strayShare = 0.2f;
 
         float jumpAsked = -10f;
+        float swapAsked = -10f;
+        bool warnedAlone;
         float shownHealth = 1f;
         bool warnedGlide;
         int shownMeters = -1;
@@ -35,17 +37,16 @@ namespace Ilhado
         public override string SeatHints(int seat)
         {
             if (armament == null || !armament.Mans(seat)) return base.SeatHints(seat);
-            string arms = "<b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> atirar   ";
-            string swap = canSwitchSeats ? Key(GameButton.Rotate) + " lugar   " : string.Empty;
-            return seat == 0 ? arms + swap + FlightHints(false) : base.SeatHints(seat);
+            string arms = Tag(GameInput.FireLabel()) + " atirar   " + ReloadHint(seat);
+            string swap = canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " : string.Empty;
+            return seat == 0 ? arms + swap + FlightHints() : base.SeatHints(seat);
         }
 
-        public override string ControlHints(bool pilot) => pilot ? FlightHints(true) : base.ControlHints(false);
+        public override string ControlHints(bool pilot) => pilot ? FlightHints() : base.ControlHints(false);
 
-        string FlightHints(bool turning)
+        string FlightHints()
         {
-            string Tag(string label) => "<b>" + UiKit.Colored("[" + label + "]", UiTheme.accent) + "</b>";
-            return Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + (turning ? Tag(GameInput.LookKeys()) + " virar   " : string.Empty) + Tag(GameInput.BoostKey()) + " acelerar   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LockKeyHint();
+            return Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + Tag(GameInput.LookKeys()) + " virar   " + Tag(GameInput.BoostKey()) + " acelerar   " + Tag(GameInput.AimLabel()) + " olhar em volta   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LampHint() + LockKeyHint();
         }
 
         void Readout()
@@ -71,10 +72,25 @@ namespace Ilhado
 
         public override bool ConfirmExit()
         {
-            if (isLandedShown && altitude < 1.5f || altitude < 1.2f) return true;
+            if (isLow) return true;
             if (Time.time - jumpAsked < jumpConfirm) return true;
             jumpAsked = Time.time;
-            Say(GameInput.FillKeys("Você está no ar! Aperte {Interact} de novo para pular"), UiTheme.accent);
+            Say(GameInput.FillKeys(drivenHere ? "Sem piloto o helicóptero cai! Aperte {Interact} de novo para pular" : "Você está no ar! Aperte {Interact} de novo para pular"), UiTheme.accent);
+            Sfx.Play(SfxId.UiError, 0.6f);
+            return false;
+        }
+
+        bool isLow => isLandedShown && altitude < 1.5f || altitude < 1.2f;
+
+        protected override bool lacksPilot => isRunnable && !isRotorGone && !isTowed && !isLandedShown && !isDriven;
+
+        public override bool canSwitchSeats => base.canSwitchSeats || seats.Length > 1 && lacksPilot;
+
+        public override bool ConfirmSwitch(int seat)
+        {
+            if (seat != 0 || isLow || Time.time - swapAsked < jumpConfirm) return true;
+            swapAsked = Time.time;
+            Say(GameInput.FillKeys("Sem piloto o helicóptero cai! Aperte {Rotate} de novo para trocar de lugar"), UiTheme.accent);
             Sfx.Play(SfxId.UiError, 0.6f);
             return false;
         }
@@ -107,6 +123,9 @@ namespace Ilhado
         void Alerts()
         {
             Readout();
+            bool alone = lacksPilot && altitude > 3f && Game.localPlayer != null && Game.localPlayer.seat != null && Game.localPlayer.seat.vehicle == this;
+            if (alone && !warnedAlone) Warn(GameInput.FillKeys("Sem piloto! Aperte {Rotate} para assumir o comando"), UiTheme.bad);
+            warnedAlone = alone;
             if (!drivenHere)
             {
                 shownHealth = 1f;

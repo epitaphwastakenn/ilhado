@@ -6,6 +6,7 @@ TEXTURE2D(_SeaFoam);
 TEXTURE2D(_SeaRipple);
 
 float4 _SeaMapRect;
+float4 _SeaDry;
 float4 _SeaSwell[4];
 float4 _SeaSurf;
 float4 _SeaSurfShape;
@@ -29,6 +30,11 @@ struct SeaPoint
     float swash;
     float energy;
 };
+
+float SeaDryGap(float2 p)
+{
+    return distance(p, _SeaDry.xy) - _SeaDry.z;
+}
 
 float4 SeaMapAt(float2 p)
 {

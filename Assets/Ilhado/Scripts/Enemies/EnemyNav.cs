@@ -89,6 +89,7 @@ namespace Ilhado
         int queries;
         float querySpent;
 
+        public bool opensWards { get; set; }
         public int version { get; private set; }
         public int cellCount => active.Count;
         public int sourceCount => merged.Count;
@@ -202,12 +203,25 @@ namespace Ilhado
         void CollectZones()
         {
             fixedSources.Clear();
+            IReadOnlyList<Deadzone.Shelter> shelters = Deadzone.shelters;
+            for (int i = 0; i < shelters.Count && !opensWards; i++)
+            {
+                if (shelters[i].set == null) continue;
+                foreach (DeadzoneSet.Spot room in shelters[i].set.cleans) fixedSources.Add(Ward(shelters[i], room));
+                foreach (DeadzoneSet.Spot room in shelters[i].set.secrets) fixedSources.Add(Ward(shelters[i], room));
+            }
             if (Game.pois == null || !Game.pois.TryFind(PoiKind.Trader, out PoiInfo trader)) return;
             float zone = Game.pois.safeZoneRadius + 0.6f;
             const int slabs = 6;
             float half = Mathf.Cos(Mathf.PI * 0.5f / slabs) * zone;
             float width = Mathf.Sin(Mathf.PI * 0.5f / slabs) * zone;
             for (int i = 0; i < slabs; i++) fixedSources.Add(Blocker(trader.position, Quaternion.Euler(0f, i * 180f / slabs, 0f), new Vector3(width * 2f, 80f, half * 2f)));
+        }
+
+        static NavMeshBuildSource Ward(Deadzone.Shelter shelter, DeadzoneSet.Spot room)
+        {
+            Vector3 middle = room.position + Vector3.up * (room.size.y * 0.5f - 0.2f);
+            return Blocker(shelter.World(middle), Quaternion.Euler(0f, shelter.yaw + room.yaw, 0f), new Vector3(room.size.x, room.size.y + 0.4f, room.size.z));
         }
 
         static NavMeshBuildSource Blocker(Vector3 center, Quaternion rotation, Vector3 size)
@@ -316,6 +330,15 @@ namespace Ilhado
                 signatures.TryGetValue(index, out ulong total);
                 signatures[index] = total + mark;
             }
+            IReadOnlyList<SecretDoor> vaults = SecretVault.instance != null ? SecretVault.instance.doorList : null;
+            for (int i = 0; vaults != null && i < vaults.Count; i++)
+            {
+                if (!vaults[i].isOpen || vaults[i].isMoving) continue;
+                Vector3 position = vaults[i].transform.position;
+                var index = new Vector2Int(Mathf.FloorToInt(position.x / cellSize), Mathf.FloorToInt(position.z / cellSize));
+                signatures.TryGetValue(index, out ulong total);
+                signatures[index] = total + Mix((ulong)vaults[i].index + 991UL);
+            }
             for (int i = 0; i < active.Count; i++)
             {
                 Cell cell = active[i];
@@ -357,7 +380,7 @@ namespace Ilhado
             {
                 float deep = terrain.seaLevel - 1f;
                 Vector3 center = CellCenter(cell.index);
-                cell.sources.Add(Blocker(new Vector3(center.x, deep - 30f, center.z), Quaternion.identity, new Vector3(cellSize, 60f, cellSize)));
+                if (!NearDry(center)) cell.sources.Add(Blocker(new Vector3(center.x, deep - 30f, center.z), Quaternion.identity, new Vector3(cellSize, 60f, cellSize)));
                 cell.collected = true;
                 cell.stale = false;
                 converting = null;
@@ -379,6 +402,14 @@ namespace Ilhado
             converting.sources.Clear();
             foundIndex = 0;
             foundCount = Physics.OverlapBoxNonAlloc(CellCenter(converting.index), new Vector3(cellSize, ceiling - floorDepth, cellSize) * 0.5f, found, Quaternion.identity, solidMask, QueryTriggerInteraction.Ignore);
+        }
+
+        static bool NearDry(Vector3 center)
+        {
+            if (!Deadzone.exists) return false;
+            float x = Mathf.Max(0f, Mathf.Abs(center.x - Deadzone.center.x) - cellSize * 0.5f);
+            float z = Mathf.Max(0f, Mathf.Abs(center.z - Deadzone.center.z) - cellSize * 0.5f);
+            return x * x + z * z < DeadzoneGround.dryReach * DeadzoneGround.dryReach;
         }
 
         static Vector3 CellCenter(Vector2Int index) => new Vector3((index.x + 0.5f) * cellSize, (floorDepth + ceiling) * 0.5f, (index.y + 0.5f) * cellSize);
@@ -455,7 +486,8 @@ namespace Ilhado
                 List<NavMeshBuildSource> sources = active[i].sources;
                 for (int k = 0; k < sources.Count; k++)
                 {
-                    if (sources[k].shape != NavMeshBuildSourceShape.Mesh || seen.Add(sources[k].component)) merged.Add(sources[k]);
+                    if (sources[k].shape == NavMeshBuildSourceShape.Mesh && sources[k].sourceObject == null) Recollect(active[i]);
+                    else if (sources[k].shape != NavMeshBuildSourceShape.Mesh || seen.Add(sources[k].component)) merged.Add(sources[k]);
                 }
             }
         }

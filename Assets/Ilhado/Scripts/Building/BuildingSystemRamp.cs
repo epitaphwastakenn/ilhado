@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
@@ -7,6 +8,8 @@ namespace Ilhado
         const float rampReach = halfCell + 0.2f;
         const float roofAim = 1f;
         const int rampSlices = 3;
+
+        readonly List<StructurePiece> slantScratch = new List<StructurePiece>();
 
         public static float RampHeight(StructurePiece ramp, Vector3 point)
         {
@@ -53,8 +56,13 @@ namespace Ilhado
                         ScoreRamp(ray, limit, contact, cell + Vector3.down * halfRise, pieceRotation, facing, 0.05f, ref best);
                         ScoreRamp(ray, limit, contact, cell, pieceRotation, facing, 0.2f, ref best);
                     }
+                    if (!BuildText.IsTriangle(piece.kind) || IsWhole(piece)) continue;
+                    Quaternion outward = pieceRotation * Quaternion.Euler(0f, 45f, 0f);
+                    Vector3 beyond = origin + outward * Vector3.forward * halfCell;
+                    ScoreRamp(ray, limit, contact, beyond + Vector3.down * halfRise, outward, facing, 0.05f, ref best);
+                    ScoreRamp(ray, limit, contact, beyond, outward, facing, 0.2f, ref best);
                 }
-                else if (BuildText.IsWallLike(piece.kind) && piece.kind != PieceKind.DiagonalWall)
+                else if (BuildText.IsWallLike(piece.kind) && !piece.slanted)
                 {
                     Vector3 top = origin + Vector3.up * RiseOf(piece.kind);
                     if (WallOver(top, halfRise) != null) continue;
@@ -105,7 +113,7 @@ namespace Ilhado
             {
                 Quaternion rotation = cellRotation * Turn(turn);
                 float away = Mathf.Abs(Mathf.DeltaAngle(rotation.eulerAngles.y, facing));
-                if (away >= closest || !RampSupported(cell, rotation)) continue;
+                if (away >= closest || !RampSupported(cell, rotation) || SlantClash(PieceKind.Ramp, cell, rotation) != null) continue;
                 closest = away;
                 best = new SnapCandidate { score = score, position = cell, rotation = rotation };
             }
@@ -128,7 +136,38 @@ namespace Ilhado
             if (FindSurfaceAt(cell, rotation, null, ally, true) != null) return true;
             Vector3 low = LowEdge(cell, rotation);
             if (FindSurfaceEdge(low, rotation, null, ally) != null || FindWallBelow(low, rotation, ally) != null) return true;
-            return FindSurfaceEdge(HighEdge(cell, rotation), rotation, null, ally) != null;
+            Vector3 high = HighEdge(cell, rotation);
+            if (FindSurfaceEdge(high, rotation, null, ally) != null) return true;
+            Vector3 forward = rotation * Vector3.forward;
+            return FindOpenSlant(low, forward, ally) || FindOpenSlant(high, -forward, ally);
+        }
+
+        bool FindOpenSlant(Vector3 middle, Vector3 outward, PlayerAgent ally)
+        {
+            QueryNearby(middle, 0.4f, supportScratch);
+            for (int i = 0; i < supportScratch.Count; i++)
+            {
+                StructurePiece surface = supportScratch[i];
+                if (!BuildText.IsTriangle(surface.kind) || (ally != null && !IsAlly(surface, ally))) continue;
+                if (Mathf.Abs(surface.transform.position.y - middle.y) > heightTolerance || HorizontalDistance(surface.transform.position, middle) > positionTolerance) continue;
+                if (Vector3.Angle(surface.transform.rotation * new Vector3(1f, 0f, 1f), outward) < 3f && !IsWhole(surface)) return true;
+            }
+            return false;
+        }
+
+        StructurePiece SlantClash(PieceKind kind, Vector3 cell, Quaternion rotation)
+        {
+            SpanOf(kind, cell.y, out float low, out float high);
+            QueryNearby(cell, cellSize * 1.5f, slantScratch);
+            for (int i = 0; i < slantScratch.Count; i++)
+            {
+                StructurePiece piece = slantScratch[i];
+                if (kind != PieceKind.Ramp && piece.kind != PieceKind.Ramp || !BuildText.IsSurface(piece.kind) && !FillsCell(piece.kind)) continue;
+                if (!SameYaw(rotation.eulerAngles.y + 45f, piece.transform.eulerAngles.y, 90f, 3f)) continue;
+                SpanOf(piece.kind, piece.transform.position.y, out float bottom, out float top);
+                if (low < top - spanMargin && bottom < high - spanMargin && FootprintsOverlap(kind, cell, rotation, piece, 0.06f)) return piece;
+            }
+            return null;
         }
 
         StructurePiece FindRamp(Vector3 cell, Quaternion rotation, PlayerAgent ally)
@@ -162,7 +201,7 @@ namespace Ilhado
         bool CheckRamp(Vector3 position, Quaternion rotation, PlayerAgent player, out string reason)
         {
             reason = null;
-            StructurePiece clash = CellTaken(PieceKind.Ramp, position);
+            StructurePiece clash = CellTaken(PieceKind.Ramp, position) ?? SlantClash(PieceKind.Ramp, position, rotation);
             if (clash != null)
             {
                 reason = ClashText(clash.kind);

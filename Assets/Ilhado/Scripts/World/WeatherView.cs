@@ -43,14 +43,6 @@ namespace Ilhado
         static readonly int cabinsId = Shader.PropertyToID("_WxCabins");
         static readonly int cabinCountId = Shader.PropertyToID("_WxCabinCount");
 
-        const int bodyLimit = 24;
-        const float bodyReach = 60f;
-        static readonly int bodiesId = Shader.PropertyToID("_WxBodies");
-        static readonly int bodyCountId = Shader.PropertyToID("_WxBodyCount");
-
-        readonly Vector4[] bodies = new Vector4[bodyLimit];
-        readonly float[] bodyRanks = new float[bodyLimit];
-        int bodyCount;
         readonly Matrix4x4[] cabins = new Matrix4x4[cabinLimit];
         readonly float[] cabinRanks = new float[cabinLimit];
         readonly Dictionary<MeshRenderer, Material> materials = new Dictionary<MeshRenderer, Material>();
@@ -103,7 +95,6 @@ namespace Ilhado
             Shader.SetGlobalVector(driftId, Vector4.zero);
             Shader.SetGlobalVector(lensId, Vector4.zero);
             Shader.SetGlobalFloat(cabinCountId, 0f);
-            Shader.SetGlobalFloat(bodyCountId, 0f);
         }
 
         public Material Find(string layer)
@@ -172,6 +163,7 @@ namespace Ilhado
             bool shown = eye != null && terrain != null && terrain.isGenerated && Game.world != null;
             if (!shown)
             {
+                WeatherLook.dusting = false;
                 HideAll();
                 return;
             }
@@ -217,6 +209,7 @@ namespace Ilhado
             Shader.SetGlobalVector(wetId, new Vector4(wetness, rainy, snowCover, sandCover));
             float blowing = kind == WeatherKind.Blizzard || kind == WeatherKind.Sandstorm ? thick : kind == WeatherKind.Snow ? thick * 0.25f : kind == WeatherKind.Tornado && !tundra && !desert ? 0f : gale;
             Vector3 heading = now.direction;
+            WeatherLook.dusting = dry && (snowCover > 0.004f || sandCover > 0.004f || blowing > 0.01f);
             Shader.SetGlobalVector(driftId, new Vector4(blowing, kind == WeatherKind.Sandstorm || kind == WeatherKind.Tornado && desert ? 1f : 0f, heading.x, heading.z));
             float heat = kind == WeatherKind.Heat ? thick : 0f;
             Toggle(surface, dry && (wetness > 0.004f || snowCover > 0.004f || sandCover > 0.004f || blowing > 0.01f || heat > 0.01f));
@@ -232,62 +225,6 @@ namespace Ilhado
             if (!needed) return;
             roof.Tick(position, eye.forward, dt);
             FindCabins(position);
-            FindBodies(position, snowCover > 0.004f || sandCover > 0.004f);
-        }
-
-        void FindBodies(Vector3 position, bool dusted)
-        {
-            bodyCount = 0;
-            if (dusted)
-            {
-                IReadOnlyList<BossBase> bosses = BossBase.all;
-                for (int i = 0; i < bosses.Count; i++)
-                {
-                    if (bosses[i] != null) AddBody(bosses[i].transform.position, bosses[i].radius * 1.35f, position);
-                }
-                for (int i = 0; i < Game.players.Count; i++)
-                {
-                    PlayerAgent player = Game.players[i];
-                    if (player != null) AddBody(player.transform, 0.62f, position);
-                }
-                IReadOnlyList<Enemy> enemies = Game.enemies != null ? Game.enemies.active : null;
-                for (int i = 0; enemies != null && i < enemies.Count; i++)
-                {
-                    if (enemies[i] != null) AddBody(enemies[i].transform, Mathf.Max(0.55f, enemies[i].radius * 1.2f), position);
-                }
-            }
-            Shader.SetGlobalFloat(bodyCountId, bodyCount);
-            if (bodyCount > 0) Shader.SetGlobalVectorArray(bodiesId, bodies);
-        }
-
-        int Farthest(float rank)
-        {
-            int slot = -1;
-            for (int k = 0; k < bodyLimit; k++)
-            {
-                if (bodyRanks[k] <= rank) continue;
-                rank = bodyRanks[k];
-                slot = k;
-            }
-            return slot;
-        }
-
-        void AddBody(Transform body, float reach, Vector3 position)
-        {
-            Vector3 feet = body.position;
-            if ((feet - position).sqrMagnitude > bodyReach * bodyReach) return;
-            AddBody(feet, reach, position);
-            AddBody(feet + body.forward * (reach * 0.8f), reach, position);
-        }
-
-        void AddBody(Vector3 feet, float reach, Vector3 position)
-        {
-            float rank = (feet - position).sqrMagnitude;
-            if (rank > bodyReach * bodyReach) return;
-            int slot = bodyCount < bodyLimit ? bodyCount++ : Farthest(rank);
-            if (slot < 0) return;
-            bodyRanks[slot] = rank;
-            bodies[slot] = new Vector4(feet.x, feet.y, feet.z, reach);
         }
 
         void FindCabins(Vector3 position)

@@ -164,7 +164,7 @@ class Kit:
         out = bmesh.ops.convex_hull(self.bm, input=vs)
         faces = [g for g in out['geom'] if isinstance(g, bmesh.types.BMFace)]
         for f in faces: f.material_index = self.slot(color)
-        bmesh.ops.delete(self.bm, geom=[g for g in out['geom_interior'] + out['geom_unused'] if isinstance(g, bmesh.types.BMVert) and g.is_valid], context='VERTS')
+        bmesh.ops.delete(self.bm, geom=list({g for g in out['geom_interior'] + out['geom_unused'] if isinstance(g, bmesh.types.BMVert) and g.is_valid}), context='VERTS')
         self.closed([f for f in faces if f.is_valid])
         if solid: self.solid(self.m, points)
 
@@ -251,13 +251,21 @@ class Kit:
     def bake(self, smooth_angle=None, weld=0.0):
         if len(self.bm.faces) == 0: return None
         if weld > 0: bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=weld)
+        if self.name.startswith('rocha'):
+            smooth_angle = None
+            for f in self.bm.faces: f.smooth = False
         self.bm.transform(flip)
         bmesh.ops.reverse_faces(self.bm, faces=self.bm.faces)
         mesh = bpy.data.meshes.new(self.name)
+        liso = self.bm.faces.layers.int.get('liso')
+        if liso and smooth_angle is not None:
+            limite = math.radians(smooth_angle)
+            for f in self.bm.faces: f.smooth = True
+            for e in self.bm.edges: e.smooth = len(e.link_faces) == 2 and (e.calc_face_angle(0) <= limite or all(f[liso] for f in e.link_faces) and e.calc_face_angle(0) < 1.4)
         self.bm.to_mesh(mesh)
         self.bm.free()
         for name in self.slots: mesh.materials.append(swatch(name))
-        if smooth_angle is not None:
+        if smooth_angle is not None and not liso:
             mesh.shade_smooth()
             mesh.set_sharp_from_angle(angle=math.radians(smooth_angle))
         obj = bpy.data.objects.new(self.name, mesh)

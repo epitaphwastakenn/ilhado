@@ -10,6 +10,10 @@ namespace Ilhado
 
         public virtual bool canSwitchSeats => armament != null && seats.Length > 1;
 
+        protected virtual bool lacksPilot => false;
+
+        public virtual bool ConfirmSwitch(int seat) => true;
+
         public virtual string WeaponBlock(int station) => null;
 
         public virtual bool InRange(int station, Vector3 point) => true;
@@ -82,6 +86,7 @@ namespace Ilhado
 
         public int NextSeat(int from)
         {
+            if (lacksPilot && from != 0) return 0;
             bool crew = from == 0 || armament != null && armament.Mans(from);
             for (int i = 1; i <= seats.Length; i++)
             {
@@ -101,12 +106,12 @@ namespace Ilhado
 
         public virtual string SeatHints(int seat)
         {
-            string hints = seat > 0 && seat < seats.Length && !seats[seat].armed ? Key(GameButton.Interact) + " descer   " + Key(GameButton.Perspective) + " câmera" : ControlHints(seat == 0);
+            string hints = seat > 0 && seat < seats.Length && !seats[seat].armed ? Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera" : ControlHints(seat == 0);
             if (armament == null || !armament.Mans(seat)) return canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " + hints : hints;
-            string fire = "<b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> atirar   <b>" + UiKit.Colored("[" + GameInput.AimLabel() + "]", UiTheme.accent) + "</b> mira   " + Key(GameButton.Reload) + (armament.CountStations(seat) > 1 ? " trocar arma   " : " carregar   ");
+            string fire = Tag(GameInput.FireLabel()) + " atirar   " + Tag(GameInput.AimLabel()) + " mira   " + ReloadHint(seat);
             string swap = canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " : string.Empty;
-            string leave = Key(GameButton.Interact) + " descer   " + Key(GameButton.Perspective) + " câmera";
-            return seat == 0 ? fire + swap + Key(GameButton.Jump) + " freio   " + leave : fire + swap + leave;
+            string leave = Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera";
+            return seat == 0 ? fire + DriveHints() + swap + leave + LampHint() : fire + swap + leave;
         }
     }
 }

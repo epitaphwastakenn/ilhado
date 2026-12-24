@@ -14,7 +14,7 @@ namespace Ilhado
         public float blockRadius = 30f;
         public CrateStyle style;
 
-        public NetworkVariable<FixedString32Bytes> networkLootTableId = new NetworkVariable<FixedString32Bytes>();
+        public NetworkVariable<FixedString64Bytes> networkLootTableId = new NetworkVariable<FixedString64Bytes>();
         public NetworkVariable<bool> opened = new NetworkVariable<bool>();
         public NetworkVariable<bool> emptied = new NetworkVariable<bool>();
 
@@ -138,7 +138,7 @@ namespace Ilhado
         {
             if (string.IsNullOrEmpty(lootTableId) || lootTableId == syncedTableId) return;
             syncedTableId = lootTableId;
-            networkLootTableId.Value = ItemText.Fixed32(lootTableId);
+            networkLootTableId.Value = ItemText.Fixed64(lootTableId);
         }
     }
 }

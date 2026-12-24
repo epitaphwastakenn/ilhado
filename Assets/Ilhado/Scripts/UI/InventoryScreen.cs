@@ -58,6 +58,7 @@ namespace Ilhado
         object containerToken;
         bool dirty = true;
         bool pending;
+        public bool awaitsServer => pending;
         bool batching;
         bool subscribed;
         bool heldValid;

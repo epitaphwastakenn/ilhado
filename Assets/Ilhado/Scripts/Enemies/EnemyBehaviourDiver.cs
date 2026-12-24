@@ -118,6 +118,8 @@ namespace Ilhado
             return true;
         }
 
+        public override bool passesPlayers => phase.Value == diving;
+
         void CrashOrClimb(CollisionFlags touched)
         {
             bool wall = (touched & CollisionFlags.Sides) != 0 && !struck;
@@ -208,7 +210,7 @@ namespace Ilhado
             struck = true;
             Vector3 push = Flat(diveDirection).normalized;
             if (!enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee)) return;
-            if (victim.motor != null) victim.motor.AddImpulse(push * enemy.hitKnockback + Vector3.up * 1.2f);
+            if (victim.motor != null) victim.motor.ServerKnock(push * enemy.hitKnockback + Vector3.up * 1.2f);
             CryRpc(SfxId.EnemyAttack, 0.9f, 1.5f);
             Enter(climbing);
         }

@@ -46,6 +46,7 @@ namespace Ilhado.EditorTools
             library.strikeCircle = StrikeCircle();
             library.speaker = Speaker();
             library.closeFire = CloseFire();
+            library.burnScreen = FireMaterials.burnScreen;
             BuildKit.SaveAsset(library, libraryPath);
             Orbital();
             AssetDatabase.SaveAssets();

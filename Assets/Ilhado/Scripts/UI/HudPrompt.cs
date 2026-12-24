@@ -69,9 +69,10 @@ namespace Ilhado
         void UpdatePrompt(PlayerAgent player)
         {
             PlayerInteractor interactor = player != null ? player.interactor : null;
-            string text = HudParachute.Prompt(player);
+            string text = EnemyBehaviourParasite.Prompt(player);
+            if (string.IsNullOrEmpty(text)) text = HudParachute.Prompt(player);
             if (string.IsNullOrEmpty(text)) text = interactor != null ? interactor.currentPrompt : null;
-            if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt;
+            if (player != null && string.IsNullOrEmpty(text)) text = AirstrikeRadio.prompt ?? MoleAim.prompt;
             bool show = !string.IsNullOrEmpty(text);
             if (show && (text != shownPrompt || promptVersion != GameInput.bindingsVersion))
             {

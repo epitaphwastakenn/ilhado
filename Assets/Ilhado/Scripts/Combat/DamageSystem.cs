@@ -79,7 +79,7 @@ namespace Ilhado
             piece = null;
             if (target == null) return DamageTargetKind.None;
             if (target is WorldDoor) return DamageTargetKind.Structure;
-            if (target is Vehicle || target.gameObject.layer == Layers.vehicleHull) return DamageTargetKind.Vehicle;
+            if (target is Vehicle || target is MoleBody || target.gameObject.layer == Layers.vehicleHull) return DamageTargetKind.Vehicle;
             piece = target as StructurePiece;
             if (piece == null) piece = target.GetComponentInParent<StructurePiece>();
             if (piece != null) return DamageTargetKind.Structure;
@@ -265,6 +265,9 @@ namespace Ilhado
                     return true;
                 case Vehicle vehicle:
                     health = vehicle.health.Value;
+                    return true;
+                case MoleBody mole:
+                    health = MoleSystem.instance != null ? MoleSystem.instance.HullOf(mole.seed) : 0f;
                     return true;
                 case WorldDoor door:
                     health = WorldDoors.instance != null ? WorldDoors.instance.Health(door.id) : 0f;

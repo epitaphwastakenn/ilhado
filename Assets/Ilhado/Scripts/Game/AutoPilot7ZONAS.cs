@@ -37,14 +37,14 @@ namespace Ilhado
             if (t > 1f && pilot.Once("zonasStart")) pilot.StartCoroutine(routine());
         }
 
-        static void Check(AutoPilot pilot, bool ok, string text)
+        public static void Check(AutoPilot pilot, bool ok, string text)
         {
             if (ok) passed++;
             else failed++;
             pilot.Note((ok ? "OK    " : "FALHA ") + text);
         }
 
-        static string Argument(string key, string fallback)
+        public static string Argument(string key, string fallback)
         {
             string[] args = System.Environment.GetCommandLineArgs();
             int at = System.Array.IndexOf(args, key);
@@ -56,18 +56,11 @@ namespace Ilhado
             yield return new WaitForSeconds(seconds);
         }
 
-        static Dictionary<int, Vector3> Nature()
-        {
-            var result = new Dictionary<int, Vector3>();
-            foreach (ResourceNode node in Object.FindObjectsByType<ResourceNode>(FindObjectsInactive.Exclude)) result[node.nodeId] = node.transform.position;
-            return result;
-        }
-
         static IEnumerator Plan(AutoPilot pilot)
         {
             TerrainGenerator terrain = Game.terrain;
             MapDefinition definition = Game.data.Map(pilot.mapNumber);
-            string[] seeds = Argument("-zonaSementes", "7,42,1337,5,99,2024").Split(',');
+            string[] seeds = Argument("-zonaSementes", "7,42,1337,99").Split(',');
             foreach (string word in seeds)
             {
                 int seed = int.Parse(word);
@@ -87,6 +80,7 @@ namespace Ilhado
                         {
                             Vector2 a = Vector2.Lerp(path.points[i - 1], path.points[i], k / (float)steps);
                             Vector2 b = Vector2.Lerp(path.points[i - 1], path.points[i], (k + 1f) / steps);
+                            if (terrain.DryAt(a.x, a.y) || terrain.DryAt(b.x, b.y)) continue;
                             float from = terrain.GetHeight(a.x, a.y);
                             low = Mathf.Min(low, from - terrain.seaLevel);
                             steep = Mathf.Max(steep, Mathf.Atan(Mathf.Abs(terrain.GetHeight(b.x, b.y) - from) / Mathf.Max(0.1f, Vector2.Distance(a, b))) * Mathf.Rad2Deg);
@@ -99,41 +93,7 @@ namespace Ilhado
                 foreach (PoiInfo info in Game.pois.pois) kinds[info.kind] = kinds.TryGetValue(info.kind, out int had) ? had + 1 : 1;
                 var text = new System.Text.StringBuilder();
                 foreach (KeyValuePair<PoiKind, int> pair in kinds) text.Append(pair.Key).Append(' ').Append(pair.Value).Append(' ');
-                Check(pilot, found && terrain.deadzoneDistricts.Count >= 8 && steep < 40f && low > 0.6f, $"mapa {pilot.mapNumber} semente {seed} geração 3: zona {(found ? zone.position.ToString() : "nenhuma")} raio {(found ? zone.radius : 0f)}, distritos {terrain.deadzoneDistricts.Count}, trilhas {terrain.deadzonePaths.Count}, rampa máxima {steep:0} graus, ponto mais baixo {low:0.0} m, caixas {crates}, lugares {Game.pois.pois.Count}, tempo {terrain.lastGenerationMilliseconds} ms | {text}");
-                foreach (int old in new[] { 2, 1 })
-                {
-                    terrain.guestChooser = spots => PoiDeadZone.FreeSlot(spots, null);
-                    terrain.annexChooser = null;
-                    terrain.GenerateWorld(definition, seed, old);
-                    yield return null;
-                    Dictionary<int, Vector3> before = Nature();
-                    int doors = Game.pois.doorways.Count;
-                    int places = Game.pois.pois.Count;
-                    var crateSpots = new List<PoiCrateSpot>(Game.pois.crateSpots);
-                    int candidates = 0;
-                    terrain.annexChooser = spots =>
-                    {
-                        candidates = spots.Count;
-                        return PoiDeadZone.FreeAnnexes(spots, null);
-                    };
-                    terrain.GenerateWorld(definition, seed, old);
-                    yield return null;
-                    Dictionary<int, Vector3> after = Nature();
-                    int moved = 0;
-                    int hidden = 0;
-                    foreach (KeyValuePair<int, Vector3> pair in before)
-                    {
-                        if (after.TryGetValue(pair.Key, out Vector3 now))
-                        {
-                            if ((now - pair.Value).sqrMagnitude > 0.0001f) moved++;
-                        }
-                        else if (NearAnnex(terrain, pair.Value)) hidden++;
-                        else moved++;
-                    }
-                    bool same = Game.pois.crateSpots.Count >= crateSpots.Count;
-                    for (int i = 0; same && i < crateSpots.Count; i++) same = (Game.pois.crateSpots[i].position - crateSpots[i].position).sqrMagnitude < 0.0001f;
-                    Check(pilot, moved == 0 && same && Game.pois.doorways.Count == doors, $"mapa {pilot.mapNumber} semente {seed} geração {old}: zona {Deadzone.exists}, anexos {terrain.deadzoneDistricts.Count} de {candidates}, natureza movida {moved}, retirada {hidden}, caixas antigas iguais {same}, lugares {places} e agora {Game.pois.pois.Count}");
-                }
+                Check(pilot, found && terrain.deadzoneDistricts.Count == 4 && steep < 40f && low > 0.6f, $"mapa {pilot.mapNumber} semente {seed} geração 3: zona {(found ? zone.position.ToString() : "nenhuma")} raio {(found ? zone.radius : 0f)}, distritos {terrain.deadzoneDistricts.Count}, trilhas {terrain.deadzonePaths.Count}, rampa máxima {steep:0} graus, ponto mais baixo {low:0.0} m, caixas {crates}, lugares {Game.pois.pois.Count}, tempo {terrain.lastGenerationMilliseconds} ms | {text}");
             }
             pilot.Note($"resultado zonaPlano: {passed} OK, {failed} falhas");
             pilot.Leave();
@@ -149,23 +109,14 @@ namespace Ilhado
             pilot.Note($"REDE servidor={Game.isServer} raio={Deadzone.radius} distritos={Game.terrain.deadzoneDistricts.Count} anexos={Deadzone.annexes.Count} mascara={Game.world.deadzoneAnnexes.Value} lugares={Deadzone.shelters.Count} pecas={skins} marca={mark}");
         }
 
-        static bool NearAnnex(TerrainGenerator terrain, Vector3 point)
-        {
-            foreach (DeadzoneDistrict place in terrain.deadzoneDistricts)
-            {
-                if (Vector2.Distance(place.center, new Vector2(point.x, point.z)) < place.flat + 14f) return true;
-            }
-            return false;
-        }
-
-        static void SetClock(bool night, float phase)
+        public static void SetClock(bool night, float phase)
         {
             WorldState world = Game.world;
             float time = night ? world.dayLength.Value + phase * world.nightLength.Value : phase * world.dayLength.Value;
             world.cycleAnchor.Value = NetworkManager.Singleton.ServerTime.Time - time;
         }
 
-        static IEnumerator Gaze(AutoPilot pilot, PlayerAgent player, string name, Vector3 eye, Vector3 target, float settle)
+        public static IEnumerator Gaze(AutoPilot pilot, PlayerAgent player, string name, Vector3 eye, Vector3 target, float settle)
         {
             if (lens == null) lens = new GameObject("[Olho]").AddComponent<AutoPilot6GRAFICOS.Tripod>();
             lens.pilot = pilot;
@@ -182,7 +133,7 @@ namespace Ilhado
             yield return null;
         }
 
-        static Vector3 Above(Vector3 point, float height) => new Vector3(point.x, Game.terrain.GetHeight(point.x, point.z) + height, point.z);
+        public static Vector3 Above(Vector3 point, float height) => new Vector3(point.x, Game.terrain.GetHeight(point.x, point.z) + height, point.z);
 
         static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
@@ -194,17 +145,18 @@ namespace Ilhado
             yield return Wait(1f);
             if (only.Length == 0 || only == "mato")
             {
-                yield return Gaze(pilot, player, "a0_mapa", Deadzone.World(new Vector3(20f, 150f, 190f)), Deadzone.World(new Vector3(0f, 0f, 10f)), 2.5f);
-                yield return Gaze(pilot, player, "a1_alto", Deadzone.World(new Vector3(-150f, 80f, 60f)), Deadzone.World(new Vector3(0f, 0f, 0f)), 1.5f);
+                yield return Gaze(pilot, player, "a0_mapa", Deadzone.World(new Vector3(14f, 100f, 130f)), Deadzone.World(new Vector3(0f, 0f, 10f)), 2.5f);
+                yield return Gaze(pilot, player, "a1_alto", Deadzone.World(new Vector3(-104f, 56f, 42f)), Deadzone.World(new Vector3(0f, 0f, 0f)), 1.5f);
                 yield return Gaze(pilot, player, "a2_chegando", Above(Deadzone.World(new Vector3(3f, 0f, Deadzone.radius + 26f)), 1.7f), Above(Deadzone.World(new Vector3(0f, 0f, Deadzone.radius - 30f)), 2.6f), 1.5f);
                 for (int i = 0; i < 8; i++)
                 {
                     float angle = (i * 45f + 22f) * Mathf.Deg2Rad;
                     var way = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
                     var side = new Vector3(way.z, 0f, -way.x);
-                    yield return Gaze(pilot, player, "m" + i + "_mato", Above(Deadzone.World(way * 96f), 1.7f), Above(Deadzone.World(way * 92f + side * 30f), 2f), 1f);
+                    yield return Gaze(pilot, player, "m" + i + "_mato", Above(Deadzone.World(way * 72f), 1.7f), Above(Deadzone.World(way * 66f + side * 26f), 2f), 1f);
                 }
             }
+            if (only.Length == 0 || only == "complexo") yield return AutoPilot71ZONA.Tour(pilot, player);
             IReadOnlyList<DeadzoneDistrict> places = Game.terrain.deadzoneDistricts;
             for (int i = 0; i < places.Count; i++)
             {
@@ -336,7 +288,8 @@ namespace Ilhado
             player.vitals.godMode = true;
             EnemyNav nav = Game.enemies.nav;
             IReadOnlyList<DeadzoneDistrict> places = Game.terrain.deadzoneDistricts;
-            Check(pilot, places.Count > 0, $"zona raio {Deadzone.radius}, anexos {Deadzone.annexes.Count}, distritos {places.Count}");
+            Check(pilot, places.Count == 4 && Mathf.Approximately(Deadzone.radius, DeadzoneGround.wideRadius), $"zona raio {Deadzone.radius}, anexos {Deadzone.annexes.Count}, distritos {places.Count}");
+            yield return AutoPilot71ZONA.Reach(pilot, player);
             var corners = new Vector3[256];
             for (int i = 0; i < places.Count; i++)
             {

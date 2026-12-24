@@ -197,7 +197,7 @@ namespace Ilhado
                 Vector3 chest = player.transform.position + Vector3.up;
                 if (Physics.Linecast(leapTo + Vector3.up * 1.2f, chest, blockMask, QueryTriggerInteraction.Ignore)) continue;
                 Vector3 push = away > 0.1f ? Flat(offset).normalized : Forward();
-                if (Hurt(player, power * Mathf.Lerp(1f, 0.6f, away / leapRadius), push, DamageSource.Boss) && player.isAlive && player.motor != null) player.motor.AddImpulse(push * 6f + Vector3.up * 3.5f);
+                if (Hurt(player, power * Mathf.Lerp(1f, 0.6f, away / leapRadius), push, DamageSource.Boss) && player.isAlive && player.motor != null) player.motor.ServerKnock(push * 6f + Vector3.up * 3.5f);
             }
             CrushAround();
         }
@@ -239,6 +239,8 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void LeapWarnRpc(Vector3 landing)
         {
+            leapPassFrom = Time.time + leapCrouch;
+            leapPassUntil = leapPassFrom + leapFlight + 0.25f;
             BossFx.ShowTelegraph(new BossTelegraphData { shape = BossTelegraphShape.Circle, origin = landing, size = leapRadius, seconds = leapCrouch + leapFlight, color = leapColor });
             Sfx.PlayAt(SfxId.BossWarning, center, 0.5f, 1.25f, 70f);
         }

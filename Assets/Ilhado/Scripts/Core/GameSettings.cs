@@ -16,49 +16,74 @@ namespace Ilhado
 
         public static float mouseSensitivity
         {
-            get => PlayerPrefs.GetFloat("mouseSensitivity", 1f);
-            set => PlayerPrefs.SetFloat("mouseSensitivity", Mathf.Clamp(value, 0.1f, 5f));
+            get => Prefs.GetFloat("mouseSensitivity", 1f);
+            set => Prefs.SetFloat("mouseSensitivity", Mathf.Clamp(value, 0.1f, 5f));
         }
 
         public static float fieldOfView
         {
-            get => PlayerPrefs.GetFloat("fieldOfView", 80f);
-            set => PlayerPrefs.SetFloat("fieldOfView", Mathf.Clamp(value, 60f, 100f));
+            get => Prefs.GetFloat("fieldOfView", 80f);
+            set => Prefs.SetFloat("fieldOfView", Mathf.Clamp(value, 60f, 100f));
         }
 
         public static int pixelPreset
         {
-            get => PlayerPrefs.GetInt("pixelPreset", -1);
-            set => PlayerPrefs.SetInt("pixelPreset", value);
+            get => Prefs.GetInt("pixelPreset", -1);
+            set => Prefs.SetInt("pixelPreset", value);
         }
 
         public static float masterVolume
         {
-            get => PlayerPrefs.GetFloat("masterVolume", 0.8f);
-            set => PlayerPrefs.SetFloat("masterVolume", Mathf.Clamp01(value));
+            get => Prefs.GetFloat("masterVolume", 0.8f);
+            set => Prefs.SetFloat("masterVolume", Mathf.Clamp01(value));
         }
 
         public static float ambienceVolume
         {
-            get => PlayerPrefs.GetFloat("ambienceVolume", 1f);
-            set => PlayerPrefs.SetFloat("ambienceVolume", Mathf.Clamp01(value));
+            get => sessionAmbience ?? Prefs.GetFloat("ambienceVolume", 1f);
+            set => Prefs.SetFloat("ambienceVolume", Mathf.Clamp01(value));
+        }
+
+        public static float musicVolume
+        {
+            get => Prefs.GetFloat("musicVolume", 0.5f);
+            set => Prefs.SetFloat("musicVolume", Mathf.Clamp01(value));
+        }
+
+        public static bool vehicleKeys
+        {
+            get => Prefs.GetInt("vehicleKeys", 1) == 1;
+            set => Prefs.SetInt("vehicleKeys", value ? 1 : 0);
         }
 
         public static bool thirdPerson
         {
-            get => PlayerPrefs.GetInt("thirdPerson", 0) == 1;
-            set => PlayerPrefs.SetInt("thirdPerson", value ? 1 : 0);
+            get => Prefs.GetInt("thirdPerson", 0) == 1;
+            set => Prefs.SetInt("thirdPerson", value ? 1 : 0);
         }
 
         public static bool? sessionLeftHanded { get; set; }
+        public static float? sessionAmbience { get; set; }
 
         public static bool leftHanded
         {
-            get => sessionLeftHanded ?? PlayerPrefs.GetInt("leftHanded", 0) == 1;
+            get => sessionLeftHanded ?? Prefs.GetInt("leftHanded", 0) == 1;
             set
             {
                 if (sessionLeftHanded.HasValue) sessionLeftHanded = value;
-                else PlayerPrefs.SetInt("leftHanded", value ? 1 : 0);
+                else Prefs.SetInt("leftHanded", value ? 1 : 0);
+            }
+        }
+
+        public static bool? sessionSafeFlight { get; set; }
+
+        public static bool safeFlight
+        {
+            get => sessionSafeFlight ?? Prefs.GetInt("safeFlight", 1) == 1;
+            set
+            {
+                if (sessionSafeFlight.HasValue) sessionSafeFlight = value;
+                else Prefs.SetInt("safeFlight", value ? 1 : 0);
             }
         }
 
@@ -69,35 +94,42 @@ namespace Ilhado
         {
             sessionPlayerName = null;
             sessionLeftHanded = null;
+            sessionAmbience = null;
+            sessionSafeFlight = null;
             sessionLooks = null;
         }
 
         public static void KeepLooksInSession() => sessionLooks = new Dictionary<string, string>();
 
-        static string ReadLook(string key) => sessionLooks != null && sessionLooks.TryGetValue(key, out string text) ? text : PlayerPrefs.GetString(key, string.Empty);
+        static string ReadLook(string key) => sessionLooks != null && sessionLooks.TryGetValue(key, out string text) ? text : Prefs.GetString(key, string.Empty);
 
         static void WriteLook(string key, string text)
         {
             if (sessionLooks != null) sessionLooks[key] = text;
-            else PlayerPrefs.SetString(key, text);
+            else Prefs.SetString(key, text);
         }
 
         public static string playerName
         {
-            get => sessionPlayerName ?? PlayerPrefs.GetString("playerName", "Sobrevivente");
-            set => PlayerPrefs.SetString("playerName", Clean(value, 20, "Sobrevivente"));
+            get => sessionPlayerName ?? Prefs.GetString("playerName", "Sobrevivente");
+            set
+            {
+                string clean = Clean(value, 20, "Sobrevivente");
+                if (sessionPlayerName != null) sessionPlayerName = clean;
+                else Prefs.SetString("playerName", clean);
+            }
         }
 
         public static string lastAddress
         {
-            get => PlayerPrefs.GetString("lastAddress", string.Empty);
-            set => PlayerPrefs.SetString("lastAddress", Clean(value, 64, "127.0.0.1"));
+            get => Prefs.GetString("lastAddress", string.Empty);
+            set => Prefs.SetString("lastAddress", Clean(value, 64, "127.0.0.1"));
         }
 
         public static ushort lastPort
         {
-            get => (ushort)Mathf.Clamp(PlayerPrefs.GetInt("lastPort", defaultPort), 1024, 65535);
-            set => PlayerPrefs.SetInt("lastPort", Mathf.Clamp(value, 1024, 65535));
+            get => (ushort)Mathf.Clamp(Prefs.GetInt("lastPort", defaultPort), 1024, 65535);
+            set => Prefs.SetInt("lastPort", Mathf.Clamp(value, 1024, 65535));
         }
 
         public static CharacterProfile profile
@@ -105,7 +137,7 @@ namespace Ilhado
             get
             {
                 if (CharacterProfile.TryDecode(ReadLook(lookKey), out CharacterProfile saved)) return saved;
-                return PlayerPrefs.HasKey(oldLookKey) ? CharacterProfile.FromLegacy(PlayerPrefs.GetInt(oldLookKey)) : CharacterProfile.Default();
+                return Prefs.HasKey(oldLookKey) ? CharacterProfile.FromLegacy(Prefs.GetInt(oldLookKey)) : CharacterProfile.Default();
             }
             set => WriteLook(lookKey, value.Sanitized().Encode());
         }
@@ -114,7 +146,7 @@ namespace Ilhado
 
         public static void SetLookPreset(int slot, CharacterProfile preset) => WriteLook(presetKey + slot, preset.Sanitized().Encode());
 
-        public static void Save() => PlayerPrefs.Save();
+        public static void Save() => Prefs.Save();
 
         static string Clean(string value, int maxLength, string fallback)
         {

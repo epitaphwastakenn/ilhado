@@ -25,6 +25,7 @@ namespace Ilhado
         public GameObject strikeCircle;
         public GameObject speaker;
         public GameObject closeFire;
+        public Material burnScreen;
 
         public static FireLibrary instance
         {

@@ -96,7 +96,7 @@ class World:
                 continue
             add(p.points, p.tris, view_points, view_tris)
             owners += [(kind + ' ' + p.fields[1], p.colors[p.paint[t[0]]]) for t in p.tris]
-            if p.fields[1] in shells and kind == ('terra' if p.fields[1].startswith('cobertura') else 'malha'): add(p.points, p.tris, solid_points, solid_tris)
+            if p.fields[1] in shells and kind in ('terra', 'malha', 'rocha'): add(p.points, p.tris, solid_points, solid_tris)
         self.solid = BVHTree.FromPolygons(solid_points, solid_tris)
         self.view = BVHTree.FromPolygons(view_points, view_tris)
         self.view_points, self.view_tris, self.owners = view_points, view_tris, owners
@@ -194,7 +194,9 @@ class World:
         for _ in range(count // 4):
             a, d = rng.random() * math.tau, self.reach * rng.uniform(0.2, 1.1)
             x, z = math.cos(a) * d, math.sin(a) * d
-            eyes.append(Vector((x, self.ground(x, z) + rng.uniform(4, 26), z)))
+            eye = Vector((x, max(0.0, self.ground(x, z)) + rng.uniform(4, 26), z))
+            cima = self.view.ray_cast(eye, Vector((0, 1, 0)), 45)
+            if cima[0] is None or self.normals[cima[2]].y <= 0: eyes.append(eye)
         clusters = defaultdict(lambda: [0, set(), Vector()])
         total = 0
         for n_eye, eye in enumerate(eyes):
@@ -273,6 +275,24 @@ class World:
             links[v].add(u)
         parity = Vector((0.31, 0.9, 0.17)).normalized()
         stack = [home]
+        while stack:
+            g = stack.pop()
+            for o in links[g]:
+                if o not in touching:
+                    touching.add(o)
+                    stack.append(o)
+        for g in [g for g in groups if g not in touching]:
+            for n in groups[g]:
+                a, b, c = (points[i] for i in self.view_tris[n])
+                for p, q in ((a, b), (b, c), (c, a)):
+                    m = min(40, int((q - p).length / 0.05) + 1)
+                    for t in range(m):
+                        for hit in tree.find_nearest_range(p.lerp(q, t / m), 0.02):
+                            o = find(ids[self.view_tris[hit[2]][0]])
+                            if o != g:
+                                links[g].add(o)
+                                links[o].add(g)
+        stack = list(touching)
         while stack:
             g = stack.pop()
             for o in links[g]:

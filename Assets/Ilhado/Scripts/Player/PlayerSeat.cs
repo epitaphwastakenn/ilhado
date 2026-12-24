@@ -12,6 +12,7 @@ namespace Ilhado
         public const float eyeForward = 0.13f;
         public const float eyeHeight = hipDrop + eyeRise;
         const float exitDelay = 0.45f;
+        const float boardPause = 0.35f;
         const float safeExitSpeed = 6f;
         const float groundReach = 3.5f;
 
@@ -26,7 +27,9 @@ namespace Ilhado
         float lastYaw;
         bool yawKnown;
         float exitAsked = -10f;
+        float leftAt = -10f;
 
+        public bool justLeft => Time.time - leftAt < boardPause;
         public bool isLinked => link.Value.isTaken;
         public bool isSeated => vehicle != null && place != null && place.anchor != null;
         public bool isDriver => isSeated && index == 0;
@@ -61,7 +64,9 @@ namespace Ilhado
                 Resolve();
                 return;
             }
-            if (was) Land(next);
+            if (!was) return;
+            leftAt = Time.time;
+            Land(next);
         }
 
         void Land(SeatLink next)
@@ -117,12 +122,13 @@ namespace Ilhado
             if (index == 0 && GameInput.flashlightPressed) vehicle.ToggleLights();
             if (vehicle.canSwitchSeats && Time.time - since > 0.3f && GameInput.rotatePressed)
             {
-                SwitchRpc(vehicle.CurrentPose());
+                if (vehicle.ConfirmSwitch(index)) SwitchRpc(vehicle.CurrentPose());
                 return;
             }
             if (index == 0 && vehicle.pilotLocksWithReload && GameInput.reloadPressed) vehicle.AskLock();
             if (Time.time - since < exitDelay || !GameInput.interactPressed || Time.time - exitAsked < 0.3f) return;
             exitAsked = Time.time;
+            GameInput.SpendInteract();
             if (vehicle.ConfirmExit()) RequestExitRpc(vehicle.CurrentPose());
         }
 

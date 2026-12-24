@@ -43,7 +43,7 @@ namespace Ilhado
         float surfaceHeight;
         float surfaceRise;
 
-        float WaterHeight(Vector3 position) => WaterSurface.isReady ? WaterSurface.HeightAt(position) : Game.terrain != null ? Game.terrain.seaLevel : 0f;
+        float WaterHeight(Vector3 position) => WaterSurface.isReady ? WaterSurface.HeightAt(position) : Game.terrain != null ? Game.terrain.WaterLevelAt(position.x, position.z) : 0f;
 
         float FloorBelow(Vector3 position)
         {
@@ -64,7 +64,7 @@ namespace Ilhado
                 return;
             }
             Vector3 position = transform.position;
-            float level = terrain.seaLevel;
+            float level = terrain.WaterLevelAt(position.x, position.z);
             float depth = level - position.y;
             float surface = WaterHeight(position);
             bool swam = localSwimming;

@@ -15,19 +15,16 @@ namespace Ilhado
             public float tick;
             public ulong attacker;
             public int generation;
-            public bool warned;
         }
 
         const float burnTick = 0.5f;
         const float contactDamage = 4f;
         const float contactSeconds = 3f;
-        const float warnPause = 30f;
 
         public int maxBodies = 40;
 
         readonly List<BodyState> bodyStates = new List<BodyState>();
         readonly List<StructurePiece> nearPieces = new List<StructurePiece>();
-        readonly Dictionary<ulong, float> warnings = new Dictionary<ulong, float>();
         float contactTimer;
 
         static DamageInfo Heat(float amount, Vector3 point, ulong attacker)
@@ -91,8 +88,8 @@ namespace Ilhado
         static bool Submerged(Vector3 feet)
         {
             TerrainGenerator terrain = Game.terrain;
-            if (terrain == null || !terrain.isGenerated || feet.y > terrain.seaLevel - 0.25f) return false;
-            return terrain.GetHeight(feet.x, feet.z) < terrain.seaLevel - 0.2f;
+            if (terrain == null || !terrain.isGenerated || feet.y > terrain.WaterLevelAt(feet.x, feet.z) - 0.25f) return false;
+            return terrain.GetHeight(feet.x, feet.z) < terrain.WaterLevelAt(feet.x, feet.z) - 0.2f;
         }
 
         void TickBodies(float dt)
@@ -124,7 +121,6 @@ namespace Ilhado
                 state.tick -= dt;
                 if (state.tick > 0f) continue;
                 state.tick += burnTick;
-                Warn(state);
                 if (state.target is StructurePiece piece) Creep(state, piece);
                 DamageSystem.Apply(target, Heat(state.damagePerSecond * burnTick, Middle(state.target), state.attacker));
             }
@@ -152,16 +148,6 @@ namespace Ilhado
             Vector3 velocity = motor.velocity;
             velocity.y = 0f;
             return Mathf.Max(soaked, velocity.sqrMagnitude > 0.2f ? 5f : 2f);
-        }
-
-        void Warn(BodyState state)
-        {
-            if (state.warned) return;
-            state.warned = true;
-            var vitals = state.target as PlayerVitals;
-            if (vitals == null || (warnings.TryGetValue(vitals.OwnerClientId, out float last) && Time.time - last < warnPause)) return;
-            warnings[vitals.OwnerClientId] = Time.time;
-            if (Game.chat != null) Game.chat.ServerNotify(vitals.OwnerClientId, "Você está pegando fogo! Corra para a água ou deite e role no chão.", UiTheme.bad);
         }
 
         void Creep(BodyState state, StructurePiece piece)

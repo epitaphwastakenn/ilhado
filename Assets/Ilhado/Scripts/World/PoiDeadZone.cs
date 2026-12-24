@@ -8,6 +8,7 @@ namespace Ilhado
         public const string coreTable = "crate_core";
         public const string caseTable = "crate_deadzone";
         public const string districtTable = "crate_district";
+        public const string secretTable = "crate_secreto_";
         const float baseGap = 60f;
         const float tightGap = 26f;
         const float sleeperGap = 25f;
@@ -29,7 +30,6 @@ namespace Ilhado
             GameObject prefab = library != null ? library.SetFor(b.biome) : null;
             Furnish(b, owner, prefab, site.info.position, site.yaw, DeadzoneGround.radius);
             bool wide = Deadzone.wide;
-            owner.AddLootRoom(new PoiLootRoom { poiIndex = b.poiIndex, tag = LootTag.Deadzone, center = site.info.position, yaw = site.yaw, half = new Vector2(DeadzoneGround.radius * 0.86f, DeadzoneGround.radius * 0.86f), spots = 14, outdoor = true });
             if (!wide) return;
             IReadOnlyList<DeadzoneDistrict> places = b.terrain.deadzoneDistricts;
             for (int i = 0; i < places.Count; i++) Furnish(b, owner, places[i].prefab, places[i].position, places[i].yaw, places[i].flat + 6f);
@@ -49,7 +49,7 @@ namespace Ilhado
             for (int i = 0; i < set.crates.Length; i++)
             {
                 DeadzoneSet.Spot spot = set.crates[i];
-                owner.AddCrateSpot(b.poiIndex, b.World(spot.position), b.yaw + CrateYaw(set, spot), false, spot.kind == "nucleo" ? coreTable : set.flat > 0f && set.danger < 2 ? districtTable : caseTable);
+                owner.AddCrateSpot(b.poiIndex, b.World(spot.position), b.yaw + spot.yaw, false, TableOf(set, spot));
             }
             for (int i = 0; i < set.rooms.Length; i++)
             {
@@ -61,6 +61,7 @@ namespace Ilhado
                 DeadzoneSet.Spot top = set.tops[i];
                 owner.AddLootTop(new PoiLootTop { poiIndex = b.poiIndex, center = b.World(top.position), yaw = b.yaw + top.yaw, half = new Vector2(top.size.x * 0.5f, top.size.z * 0.5f) });
             }
+            for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++)
             {
@@ -68,6 +69,34 @@ namespace Ilhado
                 if (!System.Enum.TryParse(mark.kind, out Swatch swatch)) swatch = Swatch.ConcreteDark;
                 if (mark.size.y > 0f) b.MarkRound(mark.position, mark.size.x * 0.5f, swatch);
                 else b.Mark(mark.position, mark.size.x, mark.size.z, mark.yaw, swatch);
+            }
+        }
+
+        static string TableOf(DeadzoneSet set, DeadzoneSet.Spot spot)
+        {
+            if (spot.kind == "nucleo") return coreTable;
+            if (spot.kind == "medica") return "crate_pharmacy";
+            if (spot.kind.StartsWith("secreto")) return secretTable + (spot.kind.Length > 8 ? spot.kind.Substring(8) : set.ToneOf(spot.position));
+            return set != Deadzone.set && set.danger < 2 ? districtTable : caseTable;
+        }
+
+        static void Hang(PoiBuild b, PoiGenerator owner, DeadzoneSet.Spot leaf)
+        {
+            Quaternion facing = Quaternion.Euler(0f, leaf.yaw, 0f);
+            Vector3 outward = facing * Vector3.forward;
+            Vector3 along = facing * Vector3.right;
+            float width = leaf.size.x;
+            float height = leaf.size.y;
+            bool clean = leaf.kind == "limpa";
+            bool metal = clean || leaf.kind == "metal";
+            bool wide = width > 1.45f;
+            int doorway = owner.AddDoorway(new PoiDoorway { poiIndex = b.poiIndex, position = b.World(leaf.position), rotation = Quaternion.LookRotation(b.WorldDirection(outward), Vector3.up), width = width, height = height, military = metal, interior = true, airtight = clean });
+            float leafWidth = wide ? width * 0.5f - PoiDoors.gap * 1.5f : width - PoiDoors.gap * 2f;
+            for (int side = 0; side < (wide ? 2 : 1); side++)
+            {
+                Vector3 toward = side == 0 ? along : -along;
+                Vector3 hinge = leaf.position - toward * (width * 0.5f - PoiDoors.gap) + Vector3.up * PoiDoors.gap;
+                owner.AddDoorLeaf(new PoiDoorLeaf { doorway = doorway, hinge = b.World(hinge), along = b.WorldDirection(toward), outward = b.WorldDirection(outward), width = leafWidth, height = height - PoiDoors.gap * 2f, swatch = clean ? Swatch.LabWhite : metal ? Swatch.MetalPlateDark : Swatch.WoodDark, metal = metal, seal = wide ? PoiDoors.gap * 1.5f : 0f, strip = wide && side == 0 });
             }
         }
 
@@ -121,21 +150,39 @@ namespace Ilhado
             return true;
         }
 
-        static float CrateYaw(DeadzoneSet set, DeadzoneSet.Spot spot)
+        public static float FaceOpen(Vector3 position, float yaw)
         {
-            Vector3 toward = Vector3.zero;
-            float nearest = 12f;
-            for (int i = 0; i < set.rooms.Length; i++)
+            const float quarterCost = 1.2f;
+            const float backShare = 0.25f;
+            float best = yaw;
+            float most = float.MinValue;
+            for (int i = 0; i < 4; i++)
             {
-                Vector3 offset = set.rooms[i].position - spot.position;
-                if (Mathf.Abs(offset.y) > 2.5f) continue;
-                offset.y = 0f;
-                if (offset.magnitude >= nearest) continue;
-                nearest = offset.magnitude;
-                toward = offset;
+                float turned = yaw + (i == 1 ? 180f : i == 2 ? 90f : i == 3 ? 270f : 0f);
+                Quaternion facing = Quaternion.Euler(0f, turned, 0f);
+                float score = Room(position, facing * Vector3.back, facing * Vector3.right) - Room(position, facing * Vector3.forward, facing * Vector3.right) * backShare - (i > 1 ? quarterCost : 0f);
+                if (score <= most + 0.05f) continue;
+                most = score;
+                best = turned;
             }
-            bool outward = Vector3.Dot(Quaternion.Euler(0f, spot.yaw, 0f) * Vector3.forward, toward) < 0f;
-            return outward ? spot.yaw : spot.yaw + 180f;
+            return best;
+        }
+
+        static float Room(Vector3 position, Vector3 way, Vector3 side)
+        {
+            const float reach = 2.4f;
+            const float step = 1f;
+            float room = reach;
+            for (int s = -1; s <= 1; s++)
+            {
+                for (int h = 0; h < 2; h++)
+                {
+                    Vector3 from = position + side * (s * 0.4f) + Vector3.up * (h == 0 ? 0.35f : 0.95f);
+                    if (Physics.Raycast(from, way, out RaycastHit hit, reach, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) room = Mathf.Min(room, hit.distance);
+                }
+            }
+            bool floor = Physics.Raycast(position + way * step + Vector3.up * 0.6f, Vector3.down, 1.1f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+            return floor || room < step ? room : 0.2f;
         }
 
         public static int FreeSlot(IReadOnlyList<Vector3> spots, WorldSave save)

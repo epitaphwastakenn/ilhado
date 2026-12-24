@@ -99,6 +99,7 @@ namespace Ilhado
             string text = "[E] Pegar " + ItemText.NameOf(item);
             if (value.amount > 1) text += " x" + value.amount;
             if (item != null && item.weapon != null && item.weapon.usesAmmo) text += " (" + value.data + "/" + item.weapon.magazineSize + ")";
+            text += GasMask.Tag(item, value);
             prompt = text;
             return prompt;
         }

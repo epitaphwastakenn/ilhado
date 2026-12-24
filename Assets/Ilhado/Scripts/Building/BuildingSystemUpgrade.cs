@@ -51,7 +51,7 @@ namespace Ilhado
             else if ((Game.isServer ? piece.secondsSinceDamage : piece.secondsSinceHit) < piece.repairDelay) reason = "Sob ataque! Espere alguns segundos";
             else
             {
-                int price = BuildText.UpgradeCost(piece.kind, piece.level.Value);
+                int price = BuildText.UpgradeCost(piece.kind, piece.level.Value, piece.slanted);
                 int have = CountMaterial(player, piece.tier);
                 if (have < price) reason = MissingMetal(price - have);
             }
@@ -70,7 +70,7 @@ namespace Ilhado
             }
             if (!CanUpgrade(piece, player, out reason)) return false;
             ushort material = Game.items.IndexOf(BuildText.MaterialId(piece.tier));
-            if (!player.inventory.ServerConsume(material, BuildText.UpgradeCost(piece.kind, piece.level.Value)))
+            if (!player.inventory.ServerConsume(material, BuildText.UpgradeCost(piece.kind, piece.level.Value, piece.slanted)))
             {
                 reason = "Sem metal suficiente";
                 return false;
@@ -98,7 +98,7 @@ namespace Ilhado
         static void RefundLevels(StructurePiece piece, PlayerAgent player, float fraction)
         {
             int spent = 0;
-            for (int i = 0; i < piece.level.Value; i++) spent += BuildText.UpgradeCost(piece.kind, i);
+            for (int i = 0; i < piece.level.Value; i++) spent += BuildText.UpgradeCost(piece.kind, i, piece.slanted);
             int amount = Mathf.FloorToInt(spent * Mathf.Clamp01(fraction));
             if (amount > 0) ResourceSystem.Give(player, BuildText.MaterialId(piece.tier), amount);
         }

@@ -16,7 +16,8 @@ namespace Ilhado
         Vehicles,
         Places,
         Players,
-        Server
+        Server,
+        Vulto
     }
 
     public partial class AdminScreen : UiScreen
@@ -120,12 +121,15 @@ namespace Ilhado
             TextMeshProUGUI footer = UiKit.Label(window, "Aviso", "Tudo que é feito aqui aparece no chat para todos.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Left);
             UiCoreStyle.Bottom(footer.rectTransform, footerHeight);
             footer.rectTransform.offsetMin = new Vector2(UiTheme.gapLarge, 0f);
+            BuildVulto(side, body, title, footer);
             AdminSystem.changed += MarkStale;
         }
 
         protected override void OnDestroy()
         {
             AdminSystem.changed -= MarkStale;
+            VultoOrders.changed -= MarkStale;
+            ListenKeys(false);
             base.OnDestroy();
         }
 
@@ -174,7 +178,7 @@ namespace Ilhado
 
         protected override void OnOpened()
         {
-            if (!AdminSystem.localAdmin)
+            if (!canOpen)
             {
                 Close();
                 return;
@@ -182,12 +186,14 @@ namespace Ilhado
             InventoryUi.FitWindow(window, host, new Vector2(windowWidth, windowHeight), 40f);
             Collect();
             if (!targetChosen && Game.localPlayer != null) target = Game.localPlayer.OwnerClientId;
+            ListenKeys(true);
             ShowPage(page);
             Sfx.Play(SfxId.UiOpen, 0.5f);
         }
 
         protected override void OnClosed()
         {
+            ListenKeys(false);
             UiCoreStyle.ClearSelection();
             Sfx.Play(SfxId.UiClose, 0.45f);
         }
@@ -195,7 +201,7 @@ namespace Ilhado
         void Update()
         {
             if (!isOpen) return;
-            if (!AdminSystem.localAdmin)
+            if (!canOpen)
             {
                 Close();
                 return;
@@ -207,11 +213,12 @@ namespace Ilhado
             RefreshTarget();
             RefreshPlayers();
             RefreshServer();
+            RefreshVulto();
         }
 
         public void ShowPage(AdminPage next)
         {
-            page = next;
+            page = AllowedPage(next);
             for (int i = 0; i < nav.Count; i++) nav[i].Paint(i == (int)page);
             bool items = page == AdminPage.Items;
             bool creatures = page == AdminPage.Creatures;
@@ -231,6 +238,7 @@ namespace Ilhado
             UiKit.Stretch(listArea, 0f, 0f, top, 0f);
             search.SetTextWithoutNotify(string.Empty);
             stale = true;
+            ShowVulto();
             if (list) FillTiles();
         }
 

@@ -223,7 +223,7 @@ namespace Ilhado
         public override string SeatHints(int seat)
         {
             if (armament == null || !armament.Mans(seat)) return base.SeatHints(seat);
-            return "<b>" + UiKit.Colored("[" + GameInput.AimLabel() + "]", UiTheme.accent) + "</b> escolher alvo   <b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> lançar   " + Key(GameButton.Reload) + " carregar   " + Key(GameButton.Rotate) + " trocar de lugar   " + Key(GameButton.Interact) + " descer";
+            return Tag(GameInput.AimLabel()) + " escolher alvo   " + Tag(GameInput.FireLabel()) + " lançar   " + Key(GameButton.Reload) + " carregar   " + (seat == 0 ? DriveHints() : string.Empty) + Key(GameButton.Rotate) + " trocar de lugar   " + Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera" + (seat == 0 ? LampHint() : string.Empty);
         }
     }
 }

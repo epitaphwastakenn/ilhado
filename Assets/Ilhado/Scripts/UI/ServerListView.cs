@@ -97,7 +97,7 @@ namespace Ilhado
                 return;
             }
             Sfx.Play(SfxId.UiConfirm, 0.6f);
-            session.Join(server.address, server.info.gamePort);
+            Game.ui.Named(() => session.Join(server.address, server.info.gamePort));
         }
 
         void ShowSearching(float seconds)

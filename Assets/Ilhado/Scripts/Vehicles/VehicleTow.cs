@@ -9,7 +9,7 @@ namespace Ilhado
     {
         const float towStiffness = 0.24f;
         const float towPullLimit = 26f;
-        const float towAirDrag = 0.5f;
+        const float towAirDrag = 1.1f;
         const float towUpright = 15f;
         const float towSteady = 5f;
         const float towWeight = 5f;
@@ -24,13 +24,20 @@ namespace Ilhado
 
         VehicleHeliCarga tower;
         float unhooked = -10f;
+        ulong droppedBy;
 
         protected virtual bool simulatesTowed => false;
 
         public bool isTowed => IsSpawned && towedBy.Value != 0;
-        bool Hung(float jolt) => isTowed || jolt < softDrop && Time.time - unhooked < softTime;
+        bool Hung(float jolt) => isTowed || jolt < softDrop && wasJustDropped;
         public VehicleHeliCarga carrier => isTowed ? Carrier() : null;
-        public Vector3 roofPoint => transform.TransformPoint(new Vector3(shape.center.x, shape.max.y, shape.center.z));
+        public virtual float roofHeight => shape.max.y;
+        public Vector3 roofPoint => transform.TransformPoint(new Vector3(shape.center.x, roofHeight, shape.center.z));
+        protected bool wasJustDropped => Time.time - unhooked < softTime;
+
+        bool HangsWith(Vehicle other) => other != null && (LinkedTo(other) || other.LinkedTo(this));
+
+        bool LinkedTo(Vehicle other) => isTowed ? towedBy.Value == other.NetworkObjectId : wasJustDropped && droppedBy == other.NetworkObjectId;
 
         VehicleHeliCarga Carrier()
         {
@@ -92,7 +99,9 @@ namespace Ilhado
                 if (next != null) next.PassBy(this, false);
                 return;
             }
-            if (before != null) before.PassBy(this, true);
+            unhooked = Time.time;
+            droppedBy = previous;
+            if (before != null) before.LetGo(this);
             if (simulates) Wake();
         }
 
@@ -100,7 +109,6 @@ namespace Ilhado
         {
             if (!IsServer) return;
             towedBy.Value = by != null ? by.NetworkObjectId : 0;
-            if (by == null) unhooked = Time.time;
             if (by != null)
             {
                 TellOccupants("Vocês foram fisgados pelo helicóptero de carga!", UiTheme.bad);
@@ -127,7 +135,7 @@ namespace Ilhado
             Vector3 way = hang - heart;
             float distance = way.magnitude;
             Vector3 along = distance > 0.01f ? way / distance : Vector3.up;
-            float length = by.HangLength(this) + Mathf.Max(0.3f, shape.max.y - centerOfMass.y);
+            float length = by.HangLength(this) + Mathf.Max(0.3f, roofHeight - centerOfMass.y);
             Vector3 linear = body.linearVelocity;
             Vector3 lead = by.winchVelocity;
             Vector3 drift = linear - lead;

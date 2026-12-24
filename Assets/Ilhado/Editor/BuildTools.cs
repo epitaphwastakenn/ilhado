@@ -164,6 +164,7 @@ namespace Ilhado.EditorTools
 
         static void Build(string destination, BuildOptions options)
         {
+            if (Resources.Load<GameObject>("Vulto") == null) VultoBuilder.Run();
             var buildOptions = new BuildPlayerOptions { scenes = new[] { AssetPaths.gameScene }, locationPathName = destination, target = BuildTarget.StandaloneWindows64, options = options };
             BuildReport report = BuildPipeline.BuildPlayer(buildOptions);
             if (report.summary.result != BuildResult.Succeeded) throw new Exception($"[Build] Falhou: {report.summary.result} ({report.summary.totalErrors} erros)");

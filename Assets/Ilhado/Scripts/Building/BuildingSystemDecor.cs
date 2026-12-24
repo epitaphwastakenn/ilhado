@@ -60,7 +60,7 @@ namespace Ilhado
             StructurePiece wall = surface != null ? surface.GetComponentInParent<StructurePiece>() : null;
             if (wall == null || !BuildText.IsWallLike(wall.kind)) return 0f;
             Vector3 local = wall.transform.InverseTransformPoint(position);
-            if (Mathf.Abs(local.x) + template.boundsSize.x * 0.5f > halfCell - postReach) return wall.tier == BuildTier.Metal ? 0.052f : 0.036f;
+            if (Mathf.Abs(local.x) + template.boundsSize.x * 0.5f > EndOf(wall) - postReach) return wall.tier == BuildTier.Metal ? 0.052f : 0.036f;
             float low = local.y + template.boundsCenter.y - template.boundsSize.y * 0.5f;
             float high = low + template.boundsSize.y;
             bool batten = low < 0.8f && high > 0.64f || low < 2.36f && high > 2.2f;

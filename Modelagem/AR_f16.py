@@ -23,7 +23,6 @@ def zones(tag):
 
 
 hull = Hull(rings, zones, 2, [(5, 11, 3)])
-hull.recolor(lambda n, c, m: n == upper and 3.55 < c.z < 4.75 and c.y > 1.98 and abs(c.x) < 0.27, 'ClothBlack')
 hull.inset('vidro', 0.034, 'ClothBlack', 0.004)
 canopy_at = (0, 2.3, 0.2)
 body, inside, frame, glass, screen = Part('Corpo'), Part('Interior'), Part('CanopiArco', canopy_at), Part('Vidro', canopy_at), Part('Tela')
@@ -114,20 +113,21 @@ def on_wing(outline, tone, lift, sign):
 
 for s in (-1, 1): roundel(lambda o, c, l: on_wing(o, c, l, 1), s * 2.35, -1.35, 0.33)
 
+antiglare(hull, body, 3.60, 4.70, 0.27, 0.20)
 teeth = 'White'
 for s in (-1, 1):
     jaw = [(5.62, 1.60), (5.2, 1.64), (4.55, 1.62), (3.9, 1.55), (3.62, 1.44), (3.85, 1.36), (4.5, 1.42), (5.15, 1.50)]
-    hull.decal(body, [(z, y) for z, y in jaw], 'Velvet', s, 0.005)
+    hull.decal(body, [(z, y) for z, y in jaw], 'Velvet', s, 0.010, fine=0.05)
     for k in range(6):
         t = k / 6
         z0, z1 = 5.42 - t * 1.62, 5.42 - (t + 0.13) * 1.62
         y0 = 1.625 - max(0, t - 0.35) * 0.09
-        hull.decal(body, [(z0, y0), (z1, y0 - 0.004), ((z0 + z1) / 2, y0 - 0.085)], teeth, s, 0.009, cuts=1)
+        hull.decal(body, [(z0, y0), (z1, y0 - 0.004), ((z0 + z1) / 2, y0 - 0.085)], teeth, s, 0.017, fine=0.05)
         b0 = 1.475 - t * 0.075
-        hull.decal(body, [(z0 - 0.12, b0), (z1 - 0.12, b0 - 0.012), ((z0 + z1) / 2 - 0.12, b0 + 0.065)], teeth, s, 0.009, cuts=1)
-    hull.decal(body, [(4.98 + math.cos(2 * math.pi * k / 14) * 0.13, 1.80 + math.sin(2 * math.pi * k / 14) * 0.062) for k in range(14)], 'White', s, 0.006, cuts=1)
-    hull.decal(body, [(5.0 + math.cos(2 * math.pi * k / 10) * 0.045, 1.80 + math.sin(2 * math.pi * k / 10) * 0.045) for k in range(10)], 'Black', s, 0.010, cuts=1)
-    hull.decal(body, [(4.80, 1.875), (4.82, 1.845), (5.14, 1.80), (5.16, 1.83)], 'Black', s, 0.012, cuts=1)
+        hull.decal(body, [(z0 - 0.12, b0), (z1 - 0.12, b0 - 0.012), ((z0 + z1) / 2 - 0.12, b0 + 0.065)], teeth, s, 0.017, fine=0.05)
+    hull.decal(body, [(4.98 + math.cos(2 * math.pi * k / 14) * 0.13, 1.80 + math.sin(2 * math.pi * k / 14) * 0.062) for k in range(14)], 'White', s, 0.010, fine=0.05)
+    hull.decal(body, [(5.0 + math.cos(2 * math.pi * k / 10) * 0.045, 1.80 + math.sin(2 * math.pi * k / 10) * 0.045) for k in range(10)], 'Black', s, 0.016, fine=0.05)
+    hull.decal(body, [(4.80, 1.875), (4.82, 1.845), (5.14, 1.80), (5.16, 1.83)], 'Black', s, 0.022, fine=0.05)
 
 def under(x, z): return hull.low_y(x, z)
 
@@ -143,12 +143,12 @@ parts += [empty('Banco0', seat_at), empty('Banco0PeE', (-0.14, 1.46, 2.12)), emp
 parts += [empty('Canhao', (gun[0] - 0.02, 2.0, 2.0)), empty('Trem0', (0, 0, 1.45)), empty('Trem1', (-1.02, 0, -1.0)), empty('Trem2', (1.02, 0, -1.0))]
 parts += [empty('Carga%d' % i, at) for i, at in enumerate([(-4.03, 1.705, -2.0), (4.03, 1.705, -2.0), (-2.95, 1.40, -1.75), (2.95, 1.40, -1.75), (-1.95, 1.32, -1.25), (1.95, 1.32, -1.25)])]
 parts += [empty('Farol', (0, 0.72, 1.6)), empty('Fumaca', (0, 2.1, -3.6))]
+shrink(parts, [(0, 0), (0.6, 0.57), (4.1, 3.27)], [(-7.5, -5.4), (0.1, 0.1), (3.4, 3.2), (6.95, 5.6)], (-0.75, 0.8, [(0, 0), (2.3, 2.3), (4.4, 3.5)]), {'TremF': 'TremF', 'TremE': 'TremE', 'TremD': 'TremD', 'Trem0': 'TremF', 'Trem1': 'TremE', 'Trem2': 'TremD'})
 report(parts)
 if 'exporta' in args: export('AR/f16', parts)
 if 'fotos' in args:
     keep = [Part('Missil%d' % i) for i in range(6)]
-    for i, at in enumerate([(-4.03, 1.705, -2.0), (4.03, 1.705, -2.0), (-2.95, 1.40, -1.75), (2.95, 1.40, -1.75)]): missile(keep[i], at)
-    for i, at in ((4, (-1.95, 1.32, -1.25)), (5, (1.95, 1.32, -1.25))): bomb(keep[i], at)
+    for i, load in enumerate(keep): (missile if i < 4 else bomb)(load, U(bpy.data.objects['Carga%d' % i].location))
     for k in keep: k.build()
     bpy.data.objects['Fogo0'].hide_render = 'fogo' not in args
     views = {'a': ((7.5, 3.6, 9.5), (0, 1.9, 0.3), 42), 'b': ((-9.5, 2.4, 1.5), (0, 1.9, 0.2), 52), 'c': ((-7.5, 5.2, -9.5), (0, 1.8, -0.6), 42), 'd': ((0, 2.2, 13), (0, 1.9, 0), 38), 'e': ((0.01, 17, 0.4), (0, 1.0, 0.3), 42), 'f': ((3.6, 3.4, 3.4), (0, 2.1, 1.7), 45), 'g': ((0, 2.50, 1.68), (0, 2.25, 4), 88), 'h': ((-3.4, 1.3, 7.4), (0, 1.6, 3.4), 45), 'i': ((-5.5, 0.6, -4.5), (0, 1.5, -0.5), 60)}

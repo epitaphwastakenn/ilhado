@@ -60,6 +60,14 @@ namespace Ilhado
             new CaveTint { dark = Tint(Swatch.RedRockDark), middle = Tint(Swatch.RedRock), light = Tint(Swatch.Sandstone), ledge = Tint(Swatch.DesertSandDark), floorNear = Tint(Swatch.DesertSandDark), floorFar = Tint(Swatch.Clay), path = Tint(Swatch.Sandstone), ledgeShare = 0.55f, layers = 1f, glow = 1f }
         };
 
+        public static void CaveTones(CaveRock rock, out Color dark, out Color middle, out Color light)
+        {
+            CaveTint tint = caveTints[(int)rock];
+            dark = tint.dark;
+            middle = tint.middle;
+            light = tint.light;
+        }
+
         static Color Tint(Swatch swatch) => Palette.ColorOf(swatch);
 
         static Color Blend(Swatch from, Swatch to, float share) => Color.Lerp(Tint(from), Tint(to), share);
@@ -183,6 +191,8 @@ namespace Ilhado
             CaveTint tint = caveTints[(int)layout.rock];
             int start = surface.vertices.Count;
             var swatches = new List<Vector2>(kit.vertexCount);
+            if (stony) build.stoneFirst = surface.triangles.Count;
+            else build.decorFirst = surface.triangles.Count;
             kit.CopyTo(surface.vertices, surface.normals, swatches, surface.triangles);
             for (int i = 0; i < swatches.Count; i++)
             {

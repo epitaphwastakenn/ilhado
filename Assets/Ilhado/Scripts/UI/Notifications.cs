@@ -81,6 +81,8 @@ namespace Ilhado
                 existing.age = Mathf.Min(existing.age, 0.15f);
                 existing.life = Duration(text);
                 existing.label.text = Counted(existing);
+                existing.height = HeightOf(existing.label, existing.label.text);
+                existing.rect.sizeDelta = new Vector2(width, existing.height);
                 return;
             }
             Entry entry = pool.Count > 0 ? pool.Pop() : Create(column);
@@ -92,7 +94,7 @@ namespace Ilhado
             entry.placed = false;
             Paint(entry, color);
             entry.label.text = text;
-            entry.height = Mathf.Max(38f, UiCoreStyle.Measure(entry.label, text, width - textSide * 2f).y + 18f);
+            entry.height = HeightOf(entry.label, text);
             entry.rect.sizeDelta = new Vector2(width, entry.height);
             entry.group.alpha = 0f;
             entry.rect.SetAsLastSibling();
@@ -100,6 +102,8 @@ namespace Ilhado
             entries.Add(entry);
             while (entries.Count > Mathf.Max(1, maxEntries)) Release(0);
         }
+
+        float HeightOf(TextMeshProUGUI label, string text) => Mathf.Max(38f, UiCoreStyle.Measure(label, text, width - textSide * 2f).y + 18f);
 
         static string Counted(Entry entry) => entry.count > 1 ? entry.text + "  " + UiKit.Colored("×" + entry.count, UiTheme.textDim) : entry.text;
 

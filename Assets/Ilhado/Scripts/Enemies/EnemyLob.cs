@@ -127,7 +127,7 @@ namespace Ilhado
                 push = push.sqrMagnitude > 0.01f ? push.normalized : Vector3.forward;
                 if (!Hit(victim, shot.impact.damage, push, shot.impact)) continue;
                 if (shot.impact.slowPercent > 0f) victim.vitals.ApplySlow(shot.impact.slowPercent, shot.impact.slowSeconds);
-                if (shot.impact.knockback > 0f && victim.motor != null) victim.motor.AddImpulse(push * shot.impact.knockback);
+                if (shot.impact.knockback > 0f && victim.motor != null) victim.motor.ServerKnock(push * shot.impact.knockback);
             }
             if (shot.impact.poolSeconds <= 0f) return;
             pools.Add(new Pool { point = shot.point, until = Time.time + shot.impact.poolSeconds, next = Time.time + poolTick, impact = shot.impact });

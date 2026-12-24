@@ -172,7 +172,17 @@ namespace Ilhado
                 planted.RemoveAt(0);
                 if (oldest != null && oldest.IsSpawned) oldest.Despawn(true);
             }
-            GameObject instance = Instantiate(prefab, new Vector3(position.x, ground, position.z), Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            float turn = Random.Range(0f, 360f);
+            var place = new Vector3(position.x, ground, position.z);
+            Quaternion facing = Quaternion.Euler(0f, turn, 0f);
+            ScatterSeat seat = ScatterSeat.Of(prefab);
+            if (seat != null)
+            {
+                TerrainGenerator.Seating seating = terrain.Settle(seat, position.x, position.z, turn, Vector3.one, new TerrainGenerator.SeatStyle { follow = 0.8f, sink = 0.04f });
+                place = seating.position;
+                facing = seating.rotation;
+            }
+            GameObject instance = Instantiate(prefab, place, facing);
             var networkObject = instance.GetComponent<NetworkObject>();
             if (networkObject == null)
             {

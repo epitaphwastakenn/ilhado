@@ -10,102 +10,198 @@ namespace Ilhado
         public const string bloaterId = "zumbi_inchado";
         public const string bruteId = "mutante_brutal";
 
-        const float denSpread = 5f;
-        const float leash = 78f;
         const float furnitureHeight = 0.3f;
+        const float wakeRange = 34f;
+        const float outpostWakeRange = 64f;
+        const float sleepRange = 74f;
+        const float crowdRange = 24f;
+        const float openViewRange = 46f;
+        const float viewRange = 90f;
+        const float outpostDistance = 40f;
+        const float coverSpread = 5f;
+        const float closeRange = 8f;
+        const float storeyWeight = 2.2f;
+        const float leash = 46f;
+        const float lairLeash = 40f;
+        const float surroundings = 46f;
+        const float regrowSeconds = 240f;
+        const float tickSeconds = 0.3f;
+        const int crowd = 26;
+        const int coverTries = 4;
+        const int callsPerTick = 3;
 
-        static readonly string[] cast = { walkerId, walkerId, bloaterId, walkerId, runnerId, walkerId, walkerId, runnerId, walkerId, bloaterId, walkerId, runnerId, walkerId, walkerId, runnerId, walkerId, bloaterId, walkerId };
+        public sealed class Seat
+        {
+            public string enemyId;
+            public Vector3 den;
+            public float spread;
+            public bool lair;
+            public bool outpost;
+            public Enemy enemy;
+            public bool placed;
+            public bool cleared;
+        }
 
-        readonly List<Vector3> dens = new List<Vector3>();
-        readonly List<Vector3> lairs = new List<Vector3>();
-        readonly Dictionary<int, Enemy> seats = new Dictionary<int, Enemy>();
-        readonly Dictionary<int, float> vacant = new Dictionary<int, float>();
-        public float bruteRespawn = 900f;
+        readonly List<Seat> seats = new List<Seat>();
+        float tickTimer;
+        float quietSeconds;
+        int turn;
 
-        public int seatCount => count;
+        public int seatCount => seats.Count;
+        public IReadOnlyList<Seat> places => seats;
+        public int awakeCount { get; private set; }
 
         public static DeadzoneHorde CreateFor(PoiSite site)
         {
             if (Game.enemies == null || Game.enemies.PrefabFor(walkerId) == null) return null;
-            DeadzoneHorde horde = Make<DeadzoneHorde>("Horda da Zona Morta", site.info.position, DeadzoneGround.radius, cast, cast.Length);
-            horde.respawnMin = 40f;
-            horde.respawnMax = 75f;
-            horde.blockRadius = 0f;
-            horde.alertRadius = 17f;
-            DeadzoneSet set = Deadzone.set;
-            if (set != null)
+            DeadzoneHorde horde = Make<DeadzoneHorde>("Criaturas da Zona Morta", site.info.position, Deadzone.radius, new[] { walkerId }, 0);
+            horde.alertRadius = 14f;
+            IReadOnlyList<Deadzone.Shelter> shelters = Deadzone.shelters;
+            for (int i = 0; i < shelters.Count; i++)
             {
-                for (int i = 0; i < set.dens.Length; i++) horde.dens.Add(Deadzone.World(set.dens[i].position));
-                for (int i = 0; i < set.lairs.Length; i++) horde.lairs.Add(Deadzone.World(set.lairs[i].position));
+                DeadzoneSet set = shelters[i].set;
+                if (set == null) continue;
+                for (int k = 0; k < set.dens.Length; k++) horde.Settle(shelters[i], set.dens[k], false);
+                for (int k = 0; k < set.lairs.Length; k++) horde.Settle(shelters[i], set.lairs[k], true);
             }
-            for (int i = 0; horde.dens.Count < 6; i++)
-            {
-                float angle = i * 1.05f;
-                horde.dens.Add(site.info.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * DeadzoneGround.radius * 0.5f);
-            }
-            horde.count = cast.Length + Mathf.Max(1, horde.lairs.Count);
-            horde.Fill();
             return horde;
         }
 
-        string RoleOf(int seat) => seat < cast.Length ? cast[seat] : bruteId;
-
-        protected override void SpawnOne(string enemyId)
+        public static string Resolve(string kind, bool lair)
         {
-            int seat = NextSeat();
-            if (seat < 0) return;
-            string role = RoleOf(seat);
-            bool brute = role == bruteId;
-            Vector3 den = brute && lairs.Count > 0 ? lairs[(seat - cast.Length) % lairs.Count] : dens[seat % dens.Count];
-            if (!brute && Watched(den)) den = QuietDen(den);
-            if (Watched(den))
+            string id = kind;
+            if (kind == "corredor") id = runnerId;
+            else if (kind == "inchado") id = bloaterId;
+            else if (kind == "brutal") id = bruteId;
+            if (!string.IsNullOrEmpty(id) && Game.enemies.PrefabFor(id) != null) return id;
+            return lair && Game.enemies.PrefabFor(bruteId) != null ? bruteId : walkerId;
+        }
+
+        void Settle(Deadzone.Shelter shelter, DeadzoneSet.Spot spot, bool lair)
+        {
+            int amount = lair ? 1 : Mathf.Clamp(Mathf.RoundToInt(spot.size.y), 1, 6);
+            string id = Resolve(spot.kind, lair);
+            for (int i = 0; i < amount; i++) seats.Add(new Seat { enemyId = id, den = shelter.World(spot.position), spread = Mathf.Clamp(spot.size.x, 0.6f, 8f), lair = lair, outpost = Deadzone.Distance(shelter.position) > outpostDistance });
+        }
+
+        void LateUpdate()
+        {
+            if (!Game.isServer || Game.world == null || seats.Count == 0) return;
+            tickTimer -= Time.deltaTime;
+            if (tickTimer > 0f) return;
+            tickTimer = tickSeconds;
+            quietSeconds = Visited() ? 0f : quietSeconds + tickSeconds;
+            bool regrown = quietSeconds >= regrowSeconds;
+            awakeCount = 0;
+            for (int i = 0; i < seats.Count; i++) if (Review(seats[i], regrown)) awakeCount++;
+            if (quietSeconds > 0f) return;
+            int calls = 0;
+            for (int i = 0; i < seats.Count && calls < callsPerTick; i++)
             {
-                if (vacant.TryGetValue(seat, out float _)) vacant[seat] = Time.time + 12f;
-                return;
+                turn = (turn + 1) % seats.Count;
+                if (!Ready(seats[turn])) continue;
+                if (Rouse(seats[turn])) return;
+                calls++;
             }
-            Enemy enemy = Game.enemies.ServerSpawn(role, SpotNear(den, brute ? 1.5f : denSpread), HealthMultiplier(), true);
-            if (enemy == null) return;
-            enemy.ServerAssignCamp(this, den, brute ? 9f : 13f);
-            enemy.leashRange = leash;
-            seats[seat] = enemy;
-            vacant.Remove(seat);
+        }
+
+        bool Visited()
+        {
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i] != null && players[i].isAlive && Deadzone.Distance(players[i].transform.position) < Deadzone.radius + surroundings) return true;
+            }
+            return false;
+        }
+
+        bool Review(Seat seat, bool regrown)
+        {
+            if (seat.placed)
+            {
+                bool there = seat.enemy != null && seat.enemy.IsSpawned;
+                if (!there || !seat.enemy.isAlive)
+                {
+                    seat.placed = false;
+                    seat.cleared = true;
+                    seat.enemy = null;
+                }
+                else if (seat.enemy.target == null && Nearest(seat.enemy.transform.position, seat.outpost) > sleepRange && Nearest(seat.den, seat.outpost) > sleepRange)
+                {
+                    Forget(seat.enemy);
+                    seat.enemy.NetworkObject.Despawn(true);
+                    seat.enemy = null;
+                    seat.placed = false;
+                }
+            }
+            if (regrown) seat.cleared = false;
+            return seat.placed;
+        }
+
+        bool Ready(Seat seat)
+        {
+            if (seat.placed || seat.cleared) return false;
+            float nearest = Nearest(seat.den, seat.outpost);
+            return nearest <= (seat.outpost ? outpostWakeRange : wakeRange) && nearest >= closeRange && (awakeCount < crowd || nearest <= crowdRange);
+        }
+
+        static bool Cover(Seat seat, out Vector3 point)
+        {
+            point = SpotNear(seat.den, seat.spread);
+            if (seat.outpost && Nearest(seat.den, true) > openViewRange || !Seen(point)) return true;
+            for (int attempt = 0; attempt < coverTries && !seat.lair; attempt++)
+            {
+                point = SpotNear(seat.den, Mathf.Max(seat.spread, coverSpread));
+                if (Nearest(point, seat.outpost) >= closeRange && !Seen(point)) return true;
+            }
+            return false;
+        }
+
+        bool Rouse(Seat seat)
+        {
+            if (!Cover(seat, out Vector3 point)) return false;
+            Enemy enemy = Game.enemies.ServerSpawn(seat.enemyId, point, HealthMultiplier(), true);
+            if (enemy == null)
+            {
+                seat.cleared = true;
+                return true;
+            }
+            enemy.ServerAssignCamp(this, seat.den, seat.lair ? 6f : Mathf.Max(3f, seat.spread * 1.5f));
+            enemy.leashRange = seat.lair ? lairLeash : leash;
+            seat.enemy = enemy;
+            seat.placed = true;
             Enlist(enemy);
+            return true;
         }
 
-        int NextSeat()
+        static float Nearest(Vector3 point, bool outpost)
         {
-            for (int i = 0; i < count; i++)
+            float best = float.MaxValue;
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
             {
-                bool taken = seats.TryGetValue(i, out Enemy enemy) && enemy != null && enemy.IsSpawned && enemy.isAlive;
-                if (taken) continue;
-                if (!seats.ContainsKey(i)) return i;
-                if (!vacant.TryGetValue(i, out float free)) vacant[i] = free = Time.time + (RoleOf(i) == bruteId ? bruteRespawn : 0f);
-                if (Time.time >= free) return i;
+                PlayerAgent player = players[i];
+                if (player == null || !player.isAlive) continue;
+                Vector3 offset = player.transform.position - point;
+                if (!outpost) offset.y *= storeyWeight;
+                best = Mathf.Min(best, offset.magnitude);
             }
-            return -1;
+            return best;
         }
 
-        static bool Watched(Vector3 den)
+        static bool Seen(Vector3 feet)
         {
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player != null && player.isAlive && (player.transform.position - den).sqrMagnitude < 26f * 26f) return true;
+                if (player == null || !player.isAlive || (player.transform.position - feet).sqrMagnitude > viewRange * viewRange) continue;
+                if (Clear(player.eyePosition, feet + Vector3.up * 1.7f) || Clear(player.eyePosition, feet + Vector3.up * 0.6f)) return true;
             }
             return false;
         }
 
-        Vector3 QuietDen(Vector3 fallback)
-        {
-            int start = Random.Range(0, dens.Count);
-            for (int i = 0; i < dens.Count; i++)
-            {
-                Vector3 den = dens[(start + i) % dens.Count];
-                if (!Watched(den)) return den;
-            }
-            return fallback;
-        }
+        static bool Clear(Vector3 eye, Vector3 point) => !Physics.Linecast(eye, point, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
 
         public static Vector3 SpotNear(Vector3 den, float spread)
         {
@@ -114,7 +210,8 @@ namespace Ilhado
                 Vector2 offset = Random.insideUnitCircle * spread;
                 Vector3 point = den + new Vector3(offset.x, 0f, offset.y);
                 if (!Physics.Raycast(point + Vector3.up * 1.6f, Vector3.down, out RaycastHit hit, 4.2f, Layers.groundMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.75f) continue;
-                if (hit.point.y > Mathf.Max(den.y, Game.terrain.GetHeight(hit.point.x, hit.point.z)) + furnitureHeight) continue;
+                if (Mathf.Abs(hit.point.y - den.y) > furnitureHeight + 0.5f || hit.point.y > den.y + furnitureHeight) continue;
+                if (Physics.Linecast(den + Vector3.up * 1.2f, hit.point + Vector3.up * 1.2f, Layers.worldMask, QueryTriggerInteraction.Ignore)) continue;
                 Vector3 bottom = hit.point + Vector3.up * 0.75f;
                 if (Physics.CheckCapsule(bottom, bottom + Vector3.up * 1f, 0.5f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) continue;
                 return hit.point;

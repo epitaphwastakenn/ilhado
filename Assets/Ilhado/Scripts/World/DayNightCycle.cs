@@ -49,6 +49,7 @@ namespace Ilhado
         public float indoor => enclosure.indoor;
         public EnclosureProbe shelter => enclosure;
         public float moonlight { get; private set; } = 1f;
+        static bool staged => Game.localPlayer == null && MenuStage.current != null && MenuStage.current.isReady;
         public float nightBlend { get; private set; }
         public float dayProgress { get; private set; }
         public bool isNight { get; private set; }
@@ -165,7 +166,7 @@ namespace Ilhado
                 return;
             }
             night = false;
-            phase = Mathf.Clamp01(backdropPhase + Mathf.Sin(Time.unscaledTime * 0.03f) * 0.02f);
+            phase = staged ? MenuStage.phase : backdropPhase;
             dayLength = WorldConfig.defaultDayLength;
             nightLength = WorldConfig.defaultNightLength;
         }
@@ -212,6 +213,7 @@ namespace Ilhado
             float nightT = night ? phase : (firstHalf ? 1f : 0f);
             float arc = Mathf.Sin(dayT * Mathf.PI);
             float warmth = 1f - SmoothStep01(arc / 0.4f);
+            if (staged) warmth = Mathf.Max(warmth, MenuStage.warmth);
             float blend = nightBlend;
             float setting = Mathf.Clamp01(blend * 2f);
             float rising = SmoothStep01(blend * 2f - 1f);
@@ -223,10 +225,12 @@ namespace Ilhado
                 if (blend < 0.5f)
                 {
                     float elevation = Mathf.Lerp(Mathf.Lerp(sunriseElevation, noonElevation, arc), setElevation, setting);
+                    if (staged) elevation = MenuStage.current.now.elevation;
                     float glow = 1f - SmoothStep01(setting / 0.62f);
-                    sun.transform.rotation = Quaternion.Euler(elevation, colors.sunAzimuth + (dayT - 0.5f) * sunArc, 0f);
+                    sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (dayT - 0.5f) * sunArc, 0f);
                     sun.color = Color.Lerp(colors.daySun, colors.horizonSun, warmth);
                     sun.intensity = Mathf.Max(0.0005f, colors.daySunIntensity * Mathf.Lerp(1f, 0.75f, warmth) * glow);
+                    if (staged) sun.intensity *= MenuStage.current.now.gain;
                     sun.shadowStrength = colors.dayShadowStrength * glow;
                 }
                 else
@@ -243,13 +247,20 @@ namespace Ilhado
             caveAmbient = sky * 0.25f + equator * 0.5f + ground * 0.25f;
             float room = Mathf.Lerp(1f, Mathf.Lerp(indoorDayAmbient, indoorNightAmbient, blend), indoor * (1f - caveDarkness));
             float dim = Mathf.Lerp(1f, caveAmbientFloor, caveDarkness) * room;
+            if (staged)
+            {
+                dim *= MenuStage.current.now.ambient;
+                sky *= MenuStage.shade;
+                equator *= MenuStage.shade;
+                ground *= MenuStage.shade;
+            }
             RenderSettings.ambientSkyColor = sky * dim;
             RenderSettings.ambientEquatorColor = equator * dim;
             RenderSettings.ambientGroundColor = ground * dim;
             if (caveVolume != null) caveVolume.weight = caveDarkness;
             float glimmer = blend < 0.5f ? Mathf.Pow(duskSkyExposure, Mathf.Pow(setting, 1.6f)) : duskSkyExposure * (1f - rising);
             RenderSettings.fogColor = Color.Lerp((colors.nightFog * moonTint).linear, Color.Lerp(colors.dayFog, colors.duskFog, warmth * 0.65f).linear, glimmer).gamma;
-            RenderSettings.fogDensity = Mathf.Lerp(colors.dayFogDensity, colors.nightFogDensity, blend) * (Game.localPlayer == null ? menuFogScale : 1f);
+            RenderSettings.fogDensity = Mathf.Lerp(colors.dayFogDensity, colors.nightFogDensity, blend) * (staged ? MenuStage.current.now.air : Game.localPlayer == null ? menuFogScale : 1f);
             TintNight(dark);
             if (skyInstance == null)
             {

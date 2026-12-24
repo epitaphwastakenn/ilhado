@@ -45,7 +45,11 @@ namespace Ilhado
         const byte fireAccepted = 0;
         const byte fireFree = 1;
         const byte fireRejected = 2;
-        const float defaultMagneticRange = 10f;
+        const float defaultMagneticRange = 6f;
+        const float magneticFirst = 6f;
+        const float magneticLast = 14f;
+        const float magneticLeastDamage = 0.67f;
+        const float magneticMostDamage = 0.85f;
 
         public CombatLibrary library;
         public float pressBufferTime = 0.14f;
@@ -1458,6 +1462,7 @@ namespace Ilhado
             if (swingTime > now + 1.0) swingTime = now + 1.0;
             if (swingTime - serverLastMelee < SwingDuration(melee) * rateTolerance) return;
             serverLastMelee = swingTime;
+            if (EnemyBehaviourParasite.ServerSwing(player)) return;
             direction.Normalize();
             DamageSystem.SyncPhysics();
             if (!TraceMelee(player.eyePosition, direction, melee.meleeRange, out RaycastHit hit, out MeleeSurface surface, out Component target)) return;
@@ -1676,13 +1681,13 @@ namespace Ilhado
         {
             if (weapon.ignoresMods) stats = null;
             bool straight = weapon.hitscan;
-            float magnetic = straight ? 0f : StatValue(stats, StatId.MagneticStrength);
+            float magnetic = straight || weapon.weaponClass == WeaponClass.Melee || weapon.action == WeaponAction.Stream ? 0f : StatValue(stats, StatId.MagneticStrength);
             float magneticRange = StatValue(stats, StatId.MagneticRange);
             int boomerang = straight ? 0 : Mathf.Clamp(StatInt(stats, StatId.Boomerang), 0, 1);
             float speedMultiplier = StatMultiplier(stats, StatId.ProjectileSpeedPercent);
             if (magnetic > 0f) speedMultiplier *= 0.72f;
             if (boomerang > 0) speedMultiplier *= 0.62f;
-            float damage = weapon.damage * StatMultiplier(stats, StatId.DamagePercent);
+            float damage = weapon.damage * StatMultiplier(stats, StatId.DamagePercent) * MagneticDamage(magnetic);
             float speed = Mathf.Max(5f, weapon.projectileSpeed * speedMultiplier);
             Vector3 forward = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
             var spec = new ProjectileSpec
@@ -1719,6 +1724,8 @@ namespace Ilhado
             };
             return weapon.isHeavy ? ShapeHeavy(weapon, stats, spec) : spec;
         }
+
+        public static float MagneticDamage(float strength) => strength <= 0f ? 1f : Mathf.Lerp(magneticLeastDamage, magneticMostDamage, Mathf.InverseLerp(magneticFirst, magneticLast, strength));
 
         public static ShotPattern BuildPattern(WeaponDefinition weapon, PlayerStats stats, int seed, float spread, float fan, bool doubled)
         {

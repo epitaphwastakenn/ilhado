@@ -166,6 +166,13 @@ namespace Ilhado.EditorTools
                     }
                 }
             }
+            foreach (string frame in tierKeys)
+            {
+                foreach (string leaf in tierKeys)
+                {
+                    for (int turn = 0; turn < 4; turn += 2) list.Add(new Placement { first = "batentediagonal_" + frame, second = "porta_" + leaf, firstMatrix = Matrix4x4.identity, secondMatrix = MatrixOf(new Pose { turn = turn }, OffsetOf("porta")) });
+                }
+            }
             var anchor = new Vector3(BuildingSystem.doorWidth - 0.17f, 1.28f, 0f);
             foreach (string tier in tierKeys)
             {

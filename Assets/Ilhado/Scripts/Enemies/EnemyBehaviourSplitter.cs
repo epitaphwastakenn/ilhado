@@ -97,7 +97,7 @@ namespace Ilhado
                 if (victim == null || !victim.isAlive || IsSheltered(victim) || Planar(victim.transform.position, point) > slamRadius || Mathf.Abs(victim.transform.position.y - point.y) > 1.6f || Blocked(point, victim)) continue;
                 Vector3 push = Flat(victim.transform.position - point);
                 push = push.sqrMagnitude > 0.01f ? push.normalized : enemy.facing;
-                if (enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee) && victim.motor != null) victim.motor.AddImpulse(push * enemy.hitKnockback + Vector3.up * 2f);
+                if (enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee) && victim.motor != null) victim.motor.ServerKnock(push * enemy.hitKnockback + Vector3.up * 2f);
             }
         }
 

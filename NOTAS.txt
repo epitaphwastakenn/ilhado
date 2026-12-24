@@ -1,3 +1,17 @@
+# 0.7.1
+- Todos precisam estar na 0.7.1 para jogar juntos. O mapa mudou: comecem um mundo novo.
+- Zonas Mortas refeitas: um lugar gigante por mapa para explorar por dentro, com andares e subsolo.
+- Portas blindadas que só abrem com o cartão da cor certa. Os cartões são raros.
+- 13 criaturas novas nas Zonas Mortas, diferentes em cada mapa, e os mortos refeitos.
+- Máscara de gás nova. Cada uma dura 3 minutos lá dentro e quebra: leve reserva.
+- Toupeira: uma máquina que fura a montanha para atacar bases em cavernas.
+- Veículos muito mais raros, com limite no mapa. As teclas ficam na tela.
+- Jatos menores e mais fáceis de pousar. A pilotagem segura pode ser desligada.
+- Paredes, portas e janelas comuns agora encaixam no chão diagonal.
+- Balas magnéticas mais fracas, laser discreto e fogo na tela de verdade.
+- Altares de desafio consertados: ninguém fica mais preso nas pedras.
+- Mais de 200 sons novos, gravados de verdade.
+
 # 0.7.0
 - Todos precisam estar na 0.7.0 para jogar juntos. Os mundos antigos continuam.
 - Tanque, blindado, caminhão de mísseis, caças, bombardeiro e helicóptero com gancho.

@@ -18,6 +18,8 @@ namespace Ilhado
         float nextRequestTime;
         float nextLockedFeedback;
         bool animating;
+        float rattle;
+        float rattleSeed;
 
         public bool isOpen => open.Value;
 
@@ -44,6 +46,7 @@ namespace Ilhado
         void Update()
         {
             TickHold();
+            TickRattle();
             if (!animating) return;
             angle = Mathf.MoveTowards(angle, targetAngle, openAngle * swingSpeed * Time.deltaTime * (0.35f + 0.65f * Mathf.Abs(targetAngle - angle) / Mathf.Max(1f, openAngle)));
             if (Mathf.Abs(angle - targetAngle) < 0.05f)
@@ -52,6 +55,26 @@ namespace Ilhado
                 animating = false;
             }
             ApplyAngle();
+        }
+
+        public void Rattle(float strength)
+        {
+            if (hinge == null || animating) return;
+            if (rattle < 0.05f)
+            {
+                rattleSeed = Random.Range(0f, 90f);
+                Sfx.PlayAt(SfxId.DoorLocked, transform.position + Vector3.up * 1.1f, Mathf.Clamp01(strength * 0.9f), Random.Range(0.7f, 0.85f));
+            }
+            rattle = Mathf.Max(rattle, Mathf.Clamp01(strength));
+        }
+
+        void TickRattle()
+        {
+            if (rattle <= 0f) return;
+            rattle = Mathf.MoveTowards(rattle, 0f, Time.deltaTime * 1.1f);
+            if (animating || hinge == null) return;
+            float swing = (Mathf.PerlinNoise(Time.time * 17f, rattleSeed) - 0.5f) * rattle * (open.Value ? 9f : 2.6f);
+            hinge.localRotation = Quaternion.Euler(0f, angle + swing, 0f);
         }
 
         public string GetPrompt(PlayerAgent viewer)

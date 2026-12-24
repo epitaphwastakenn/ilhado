@@ -1,5 +1,44 @@
 # Mudanças por versão
 
+## 0.7.1
+
+Todos os jogadores precisam usar a 0.7.1. Os mapas mudaram: um mundo de versão antiga abre com um aviso, e construções podem ficar fora do lugar. O melhor é começar um mundo novo.
+
+### Zonas Mortas
+
+- **Refeitas do zero.** Em vez de vários lugares soltos, cada mapa tem um lugar principal enorme e contínuo, com cerca de 50 salas em vários andares: a Perfuração Marulho na Ilha, a Usina Aurora na Tundra e o Instituto Meridiano no Deserto. Em volta ficam uma portaria e três lugares pequenos.
+- **Um terço menores no mapa**, com destroços, trincheiras e torres visíveis de longe.
+- **Portas blindadas** azuis, amarelas e vermelhas, que só abrem com o cartão da cor certa. O cartão é gasto na porta.
+- **Salas de ar limpo:** três por lugar principal. Lá a máscara para de gastar e criaturas não entram.
+- **Máscara de gás nova**, que cobre o rosto todo. Dura 3 minutos, o visor vai trincando e ela quebra. Ficou rara e saiu do comerciante.
+- **13 criaturas novas**, próprias de cada mapa, e os quatro mortos-vivos refeitos.
+
+### Veículos
+
+- **Bem mais raros**, com limite no mapa inteiro. Os guardados contam no limite, e um novo só volta depois de 6 dias.
+- **Jatos menores**, principalmente o B-2, e mais fáceis de pousar: raspar a asa ou bater em folha não explode mais.
+- **Pilotagem segura** dos jatos virou opção. Desligada, dá para jogar o jato em cima de um chefe.
+- **Helicóptero sem piloto não liga mais sozinho:** ele cai. Um passageiro pode assumir o comando.
+- **Gancho:** o veículo carregado fica desligado e não briga mais com quem carrega.
+- **Teclas do veículo** sempre na tela, com opção para esconder. Sair não faz mais entrar de novo.
+
+### Base e combate
+
+- **Toupeira** (6500 moedas): marque um ponto dentro de uma caverna e ela fura a montanha, avança esmagando a base e explode. Quem defende sente o chão tremer antes e pode tentar destruí-la.
+- **Chão diagonal** aceita parede, meia parede, porta, janela e rampa comuns. A peça "Parede Diagonal" saiu do menu.
+- **Balas magnéticas:** 33% menos dano no primeiro nível e 15% no último, com alcance menor.
+- **Mira laser** bem mais discreta para os outros.
+- **Pegar fogo** toma a tela e mostra como apagar.
+- **Criaturas que saltam** não arrastam mais ninguém pelo mapa.
+
+### Mundo e telas
+
+- **Altares de desafio** refeitos, sem pedra oca e sem lugar para ficar preso.
+- **Plantas, pedras e minérios** não flutuam mais nas ladeiras. Musgo, neve e casca das árvores ganharam cores suaves.
+- **Neve** não cobre mais o corpo de quem deita.
+- **Apelido:** quem ainda não escolheu um nome escolhe ao abrir o jogo.
+- **Mais de 200 sons** trocados por gravações de verdade.
+
 ## 0.7.0
 
 Todos os jogadores precisam usar a 0.7.0. Os mundos antigos continuam de onde pararam, com o mesmo terreno; a base aérea, as fazendas com porteira larga e as Zonas Mortas gigantes só aparecem em mundos novos.

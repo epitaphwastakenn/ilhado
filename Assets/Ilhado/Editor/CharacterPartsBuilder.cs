@@ -148,7 +148,8 @@ namespace Ilhado.EditorTools
             Each(CharacterPartGroup.Straps, 0, CharacterClothes.strapVariants, CharacterClothes.BuildStraps);
             Each(CharacterPartGroup.Hat, 0, CharacterHeadwear.hatStyles, CharacterHeadwear.BuildHat);
             Each(CharacterPartGroup.Glasses, 0, CharacterHeadwear.glassesStyles, CharacterHeadwear.BuildGlasses);
-            Each(CharacterPartGroup.Mask, 0, CharacterHeadwear.maskStyles, CharacterHeadwear.BuildMask);
+            Put(CharacterPartGroup.Mask, 0, CharacterHeadwear.BuildMask);
+            for (int i = 0; i < CharacterGasMask.count; i++) pieces.Add(new Piece { group = CharacterPartGroup.Mask, variant = i + 1, mesh = CharacterGasMask.Build(i, bindposes) });
             Put(CharacterPartGroup.ViewArmRight, 0, s => CharacterArms.BuildArm(s, 1f), viewCrease);
             Put(CharacterPartGroup.ViewArmLeft, 0, s => CharacterArms.BuildArm(s, -1f), viewCrease);
             Put(CharacterPartGroup.ViewCuffRight, 0, s => CharacterArms.BuildCuff(s, 1f), viewCrease);

@@ -1,13 +1,44 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     public static class DeadzoneLitter
     {
-        const int scatterTarget = 300;
+        const int scatterTarget = 120;
         const float cellSize = 44f;
         const float pathGap = 2.4f;
+        const int groupTarget = 21;
+        const float bigSize = 2.8f;
+        const int towerTarget = 6;
+        const int smallShift = 100;
+
+        struct Piece
+        {
+            public string name;
+            public Vector2 spot;
+            public float yaw;
+
+            public Piece(string name, float x, float z, float yaw)
+            {
+                this.name = name;
+                spot = new Vector2(x, z);
+                this.yaw = yaw;
+            }
+        }
+
+        static readonly Piece[][] groups =
+        {
+            new[] { new Piece("trincheira", 0f, 0f, 0f), new Piece("trincheira", 7.4f, -1.2f, 14f), new Piece("ourico", -1.5f, 6.2f, 20f), new Piece("ourico", 5.4f, 5.6f, 70f), new Piece("caixotes", -4.6f, -3.4f, 40f), new Piece("ossada_b", 2.2f, -3f, 110f), new Piece("barris", 6.2f, -5f, 0f) },
+            new[] { new Piece("arvore_a", 0f, 0f, 0f), new Piece("arvore_b", 3.8f, 1.6f, 80f), new Piece("arvore_a", -3f, 3.4f, 200f), new Piece("arvore_c", 1.4f, 4.8f, 40f), new Piece("arvore_b", -4.6f, -1.8f, 130f), new Piece("arvore_c", 1.8f, -3.4f, 300f), new Piece("tronco", -1.4f, -4.8f, 60f), new Piece("arvore_a", 6.4f, -1.8f, 10f) },
+            new[] { new Piece("estrada_carro_a", 0f, 0f, 20f), new Piece("estrada_picape", 6f, 1.6f, -38f), new Piece("estrada_barreira", -1.6f, 5.4f, 6f), new Piece("estrada_barreira", 3f, 6f, -10f), new Piece("estrada_malas", 2.8f, -3.8f, 0f), new Piece("barris", -4.8f, -1.6f, 0f) },
+            new[] { new Piece("arvore_b", 0f, 0f, 0f), new Piece("arvore_a", -4.2f, 1.4f, 70f), new Piece("arvore_c", 3.2f, -2.6f, 20f), new Piece("arvore_b", 4.8f, 3.4f, 150f), new Piece("pedras_b", 0.6f, 5.2f, 0f), new Piece("arvore_a", -2.4f, -4.4f, 240f), new Piece("arvore_c", -6f, 5.4f, 90f), new Piece("neve", 4f, 8f, 0f) },
+            new[] { new Piece("cratera", 0f, 0f, 0f), new Piece("cratera", -5.4f, 5.2f, 140f), new Piece("tronco", 5.8f, -2.4f, 70f), new Piece("pedras_b", 3.6f, 5.4f, 0f), new Piece("estrada_tombado", -5.6f, -3.4f, 35f) },
+            new[] { new Piece("abrigo", 0f, 0f, 160f), new Piece("abrigo", 6.4f, 0.8f, 205f), new Piece("caixotes", -4.8f, 1f, 15f), new Piece("cova", 0.4f, -5.6f, 0f), new Piece("barris", 5f, -4.4f, 70f), new Piece("trincheira", 2.4f, 6.4f, 0f) },
+            new[] { new Piece("ourico", 0f, 0f, 0f), new Piece("ourico", 4.4f, 0.6f, 50f), new Piece("ourico", -4.4f, 0.4f, 110f), new Piece("estrada_barreira", 2.2f, -3.4f, 0f), new Piece("estrada_barreira", -2.6f, -3.2f, 8f), new Piece("estrada_caminhao", 0.4f, -8f, 84f) }
+        };
 
         struct Kind
         {
@@ -40,12 +71,14 @@ namespace Ilhado
                     if (Drop(b, site, roadside[i], point, yaw, cells, taken)) n++;
                 }
             }
+            Dictionary<string, Kind> named = Names(place.litter);
+            Gather(b, site, named, random, cells, taken);
             float total = 0f;
             for (int i = 0; i < wild.Count; i++) total += wild[i].set.weight;
             for (int n = 0, attempt = 0; n < scatterTarget && attempt < scatterTarget * 5 && total > 0f; attempt++)
             {
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-                float reach = Mathf.Sqrt(Mathf.Lerp(66f * 66f, 134f * 134f, (float)random.NextDouble()));
+                float reach = Mathf.Sqrt(Mathf.Lerp(58f * 58f, 89f * 89f, (float)random.NextDouble()));
                 float pick = (float)random.NextDouble() * total;
                 float yaw = (float)random.NextDouble() * 360f;
                 Vector2 point = site.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * reach;
@@ -64,9 +97,55 @@ namespace Ilhado
             for (int i = 0; prefabs != null && i < prefabs.Length; i++)
             {
                 DeadzoneSet set = prefabs[i] != null ? prefabs[i].GetComponent<DeadzoneSet>() : null;
-                if (set != null && set.weight < 0f == roadside) result.Add(new Kind { prefab = prefabs[i], set = set });
+                if (set != null && set.weight != 0f && set.weight < 0f == roadside) result.Add(new Kind { prefab = prefabs[i], set = set });
             }
             return result;
+        }
+
+        static Dictionary<string, Kind> Names(GameObject[] prefabs)
+        {
+            var result = new Dictionary<string, Kind>();
+            for (int i = 0; prefabs != null && i < prefabs.Length; i++)
+            {
+                DeadzoneSet set = prefabs[i] != null ? prefabs[i].GetComponent<DeadzoneSet>() : null;
+                if (set != null) result[prefabs[i].name.Substring(prefabs[i].name.IndexOf("_l_", System.StringComparison.Ordinal) + 3)] = new Kind { prefab = prefabs[i], set = set };
+            }
+            return result;
+        }
+
+        static void Gather(PoiBuild b, PoiSite site, Dictionary<string, Kind> named, System.Random random, Dictionary<Vector2Int, DeadzoneSet> cells, List<Vector3> taken)
+        {
+            if (named.TryGetValue("vigia", out Kind tower))
+            {
+                for (int i = 0; i < towerTarget; i++)
+                {
+                    float angle = (i + 0.5f) * 360f / towerTarget;
+                    for (int attempt = 0; attempt < 8; attempt++)
+                    {
+                        float turn = angle + Next(random, -4f, 4f) * attempt;
+                        Vector2 point = Ring(site, turn, DeadzoneGround.wideRadius - 7f - Next(random, 0f, 2f));
+                        if (!Open(b.terrain, site, point, tower.set.flat, taken)) continue;
+                        if (Drop(b, site, tower, point, site.yaw + turn + 180f, cells, taken)) break;
+                    }
+                }
+            }
+            int first = random.Next(groups.Length);
+            for (int i = 0; i < groupTarget; i++)
+            {
+                Piece[] group = groups[(first + i) % groups.Length];
+                float angle = (i + Next(random, 0.2f, 0.8f)) * 360f / groupTarget;
+                Vector2 middle = Ring(site, angle, i % 2 == 0 ? Next(random, 77f, 83f) : Next(random, 64f, 70f));
+                float outward = site.yaw + angle;
+                float radians = outward * Mathf.Deg2Rad;
+                var ahead = new Vector2(Mathf.Sin(radians), Mathf.Cos(radians));
+                var side = new Vector2(ahead.y, -ahead.x);
+                for (int k = 0; k < group.Length; k++)
+                {
+                    if (!named.TryGetValue(group[k].name, out Kind kind)) continue;
+                    Vector2 point = middle + side * group[k].spot.x + ahead * group[k].spot.y;
+                    if (Open(b.terrain, site, point, kind.set.flat, taken)) Drop(b, site, kind, point, outward + group[k].yaw, cells, taken);
+                }
+            }
         }
 
         static float Next(System.Random random, float from, float to) => Mathf.Lerp(from, to, (float)random.NextDouble());
@@ -74,7 +153,7 @@ namespace Ilhado
         static bool Open(TerrainGenerator terrain, PoiSite site, Vector2 point, float reach, List<Vector3> taken)
         {
             float distance = Vector2.Distance(point, site.center);
-            if (distance < DeadzoneGround.radius + 1f + reach || distance > DeadzoneGround.wideRadius - 4f - reach) return false;
+            if (distance < DeadzoneGround.flat + 0.5f + reach || distance > DeadzoneGround.wideRadius - 4f - reach) return false;
             IReadOnlyList<DeadzoneDistrict> places = terrain.deadzoneDistricts;
             for (int i = 0; i < places.Count; i++)
             {
@@ -112,14 +191,16 @@ namespace Ilhado
 
         static void Settle(PoiBuild b, PoiSite site, GameObject prefab, Vector3 position, Quaternion rotation, Dictionary<Vector2Int, DeadzoneSet> cells)
         {
-            var index = new Vector2Int(Mathf.FloorToInt((position.x - site.center.x) / cellSize), Mathf.FloorToInt((position.z - site.center.y) / cellSize));
+            bool small = Size(prefab) < bigSize;
+            var index = new Vector2Int(Mathf.FloorToInt((position.x - site.center.x) / cellSize) + (small ? smallShift : 0), Mathf.FloorToInt((position.z - site.center.y) / cellSize));
             if (!cells.TryGetValue(index, out DeadzoneSet cell))
             {
                 var host = new GameObject("Entulho " + index.x + " " + index.y) { layer = Layers.world };
                 host.transform.SetParent(b.root, false);
-                host.transform.position = new Vector3(site.center.x + (index.x + 0.5f) * cellSize, site.level, site.center.y + (index.y + 0.5f) * cellSize);
+                host.transform.position = new Vector3(site.center.x + (index.x - (small ? smallShift : 0) + 0.5f) * cellSize, site.level, site.center.y + (index.y + 0.5f) * cellSize);
                 cells[index] = cell = host.AddComponent<DeadzoneSet>();
                 cell.flat = cellSize * 0.4f;
+                cell.weight = small ? 1f : 0f;
             }
             GameObject instance = Object.Instantiate(prefab, position, rotation, cell.transform);
             DeadzoneSet own = instance.GetComponent<DeadzoneSet>();
@@ -131,6 +212,13 @@ namespace Ilhado
                 Vector3 trunk = instance.transform.TransformPoint(own.solids[i].position);
                 b.terrain.AddObstacle(trunk, own.solids[i].size.x);
             }
+        }
+
+        static float Size(GameObject prefab)
+        {
+            float size = 0f;
+            foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>(true)) if (filter.sharedMesh != null) size = Mathf.Max(size, filter.sharedMesh.bounds.size.magnitude);
+            return size;
         }
 
         static T[] Join<T>(T[] first, T[] second)

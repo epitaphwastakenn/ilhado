@@ -113,9 +113,9 @@ namespace Ilhado
             hints = UiHints.Create(root);
             hints.rectTransform.anchoredPosition = new Vector2(0f, 9f);
             tooltip = ItemTooltip.Create(root);
-            category = (CraftingCategory)Mathf.Clamp(PlayerPrefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
-            onlyReady = PlayerPrefs.GetInt(readyKey, 0) == 1;
-            onlyNear = PlayerPrefs.GetInt(nearKey, 0) == 1;
+            category = (CraftingCategory)Mathf.Clamp(Prefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
+            onlyReady = Prefs.GetInt(readyKey, 0) == 1;
+            onlyNear = Prefs.GetInt(nearKey, 0) == 1;
         }
 
         void OnDestroy()
@@ -321,7 +321,7 @@ namespace Ilhado
             root.gameObject.SetActive(true);
             Assemble();
             EnsureRows();
-            category = (CraftingCategory)Mathf.Clamp(PlayerPrefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
+            category = (CraftingCategory)Mathf.Clamp(Prefs.GetInt(categoryKey, 0), 0, CraftingGuide.categoryCount - 1);
             station = null;
             openedAt = from;
             if (from != null && from.kind != CraftingStationKind.Hand)
@@ -428,7 +428,7 @@ namespace Ilhado
         public void PickCategory(int value)
         {
             category = (CraftingCategory)value;
-            if (station == null) PlayerPrefs.SetInt(categoryKey, value);
+            if (station == null) Prefs.SetInt(categoryKey, value);
             FiltersChanged();
         }
 
@@ -448,14 +448,14 @@ namespace Ilhado
         public void ToggleReady()
         {
             onlyReady = !onlyReady;
-            PlayerPrefs.SetInt(readyKey, onlyReady ? 1 : 0);
+            Prefs.SetInt(readyKey, onlyReady ? 1 : 0);
             FiltersChanged();
         }
 
         public void ToggleNear()
         {
             onlyNear = !onlyNear;
-            PlayerPrefs.SetInt(nearKey, onlyNear ? 1 : 0);
+            Prefs.SetInt(nearKey, onlyNear ? 1 : 0);
             FiltersChanged();
         }
 
@@ -476,9 +476,9 @@ namespace Ilhado
             onlyNear = false;
             searchText = "";
             search.SetTextWithoutNotify("");
-            PlayerPrefs.SetInt(categoryKey, 0);
-            PlayerPrefs.SetInt(readyKey, 0);
-            PlayerPrefs.SetInt(nearKey, 0);
+            Prefs.SetInt(categoryKey, 0);
+            Prefs.SetInt(readyKey, 0);
+            Prefs.SetInt(nearKey, 0);
             FiltersChanged();
         }
 

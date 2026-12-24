@@ -55,6 +55,7 @@ namespace Ilhado
         public DeathScreen death { get; private set; }
         public LoadingScreen loading { get; private set; }
         public MenuDialog dialog { get; private set; }
+        public NameScreen naming { get; private set; }
         public Hud hud { get; private set; }
         public InventoryScreen inventory { get; private set; }
         public TraderScreen trader { get; private set; }
@@ -64,6 +65,8 @@ namespace Ilhado
         public DoorLockScreen doorLock { get; private set; }
         public AttachmentScreen attachments { get; private set; }
         public AdminScreen admin { get; private set; }
+        public JournalScreen journal { get; private set; }
+        public PaperScreen paper { get; private set; }
 
         public UiMode mode { get; private set; } = UiMode.Menu;
         public bool headless { get; private set; }
@@ -182,7 +185,10 @@ namespace Ilhado
             mainMenu = CreateScreen<MainMenu>(menuCanvas, "MainMenu");
             creator = CreateScreen<CharacterCreator>(menuCanvas, "CharacterCreator");
             settings = CreateScreen<SettingsScreen>(menuCanvas, "Settings");
+            journal = CreateScreen<JournalScreen>(menuCanvas, "Journal");
+            paper = CreateScreen<PaperScreen>(menuCanvas, "Paper");
             dialog = CreateScreen<MenuDialog>(menuCanvas, "Dialog");
+            naming = CreateScreen<NameScreen>(menuCanvas, "Naming");
             loading = CreateScreen<LoadingScreen>(loadingCanvas, "Loading");
         }
 
@@ -425,7 +431,7 @@ namespace Ilhado
             return null;
         }
 
-        bool ModalOpen() => IsOpen(pause) || IsOpen(settings) || IsOpen(creator) || IsOpen(dialog) || IsOpen(death) || IsOpen(mainMenu) || IsOpen(loading);
+        bool ModalOpen() => IsOpen(pause) || IsOpen(settings) || IsOpen(creator) || IsOpen(dialog) || IsOpen(journal) || IsOpen(paper) || IsOpen(death) || IsOpen(mainMenu) || IsOpen(loading);
 
         bool AnyGameScreenOpen() => IsOpen(inventory) || IsOpen(trader) || IsOpen(map) || IsOpen(buildMenu) || IsOpen(group) || IsOpen(doorLock) || IsOpen(attachments) || IsOpen(admin);
 
@@ -461,7 +467,7 @@ namespace Ilhado
         public void ToggleAdmin()
         {
             if (mode != UiMode.Game || isTyping || ModalOpen()) return;
-            if (!AdminSystem.localAdmin)
+            if (!AdminScreen.canOpen)
             {
                 Notify("Só admins abrem o painel. Quem hospeda pode te dar acesso.", UiTheme.textDim);
                 return;
@@ -494,6 +500,16 @@ namespace Ilhado
             Close(settings);
             Close(dialog);
             CloseGameScreens(keep);
+        }
+
+        public void Named(Action action)
+        {
+            if (naming == null || headless || !NameScreen.isNeeded) action?.Invoke();
+            else naming.Ask(() =>
+            {
+                if (mainMenu != null) mainMenu.RefreshProfile();
+                action?.Invoke();
+            });
         }
 
         public void ShowMainMenu()
@@ -610,6 +626,19 @@ namespace Ilhado
         public void OpenSettings()
         {
             Open(settings);
+        }
+
+        public void OpenJournal()
+        {
+            Open(journal);
+        }
+
+        public void OpenPaper(string id, bool fresh)
+        {
+            if (paper == null) return;
+            CloseChat();
+            CloseGameScreens(null);
+            paper.Show(id, fresh);
         }
 
         public void OpenCreator()

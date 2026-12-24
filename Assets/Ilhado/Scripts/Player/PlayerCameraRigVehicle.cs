@@ -20,7 +20,7 @@ namespace Ilhado
         Vector3 rideVelocity;
         Quaternion rideRotation = Quaternion.identity;
 
-        public bool ridesInChase => sessionChase ?? (SaveFolders.isAutopilot || PlayerPrefs.GetInt(chaseKey, 1) != 0);
+        public bool ridesInChase => sessionChase ?? (SaveFolders.isAutopilot || Prefs.GetInt(chaseKey, 1) != 0);
 
         PlayerSeat ridingSeat => agent != null && agent.seat != null && agent.seat.isSeated ? agent.seat : null;
 
@@ -29,7 +29,7 @@ namespace Ilhado
             if (!riding) return ridingSeat != null;
             chosenThirdPerson = !chosenThirdPerson;
             if (SaveFolders.isAutopilot) sessionChase = chosenThirdPerson;
-            else PlayerPrefs.SetInt(chaseKey, chosenThirdPerson ? 1 : 0);
+            else Prefs.SetInt(chaseKey, chosenThirdPerson ? 1 : 0);
             rideRoom = 1f;
             firstPersonKnown = false;
             return true;

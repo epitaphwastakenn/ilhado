@@ -24,8 +24,7 @@ namespace Ilhado.EditorTools
         public int fillers;
         public float split;
         public ClumpStyle leaves;
-        public FloraPaint bark;
-        public FloraPaint rootPaint;
+        public FloraBark bark;
     }
 
     public sealed class PalmShape
@@ -67,7 +66,7 @@ namespace Ilhado.EditorTools
         public FloraPaint needles;
         public FloraPaint snow;
         public FloraPaint under;
-        public FloraPaint bark;
+        public FloraBark bark;
     }
 
     public sealed class BirchShape
@@ -91,7 +90,7 @@ namespace Ilhado.EditorTools
         public float reach = 1.6f;
         public float lean = 0.12f;
         public bool twigs = true;
-        public FloraPaint bark;
+        public FloraBark bark;
     }
 
     public sealed class RockShape
@@ -104,6 +103,7 @@ namespace Ilhado.EditorTools
         public float jitter = 0.22f;
         public bool slab;
         public FloraPaint paint;
+        public FloraCoat coat;
     }
 
     public static class FloraModels
@@ -174,20 +174,19 @@ namespace Ilhado.EditorTools
                 sides = sides,
                 phase = lobePhase,
                 shape = (ring, angle) => lobed ? (ring <= 1 ? 1f + flare * Lobe(angle, lobes, lobePhase) : ring == 2 ? 1f + 0.4f * flare * Lobe(angle, lobes, lobePhase) : 1f) : (ring <= 1 ? 1f + flare * 0.35f : 1f),
-                paint = shape.bark,
+                bark = shape.bark,
                 capEnd = 0.4f
             });
             s.stemTop = path[path.Length - 1];
             s.stemRadius = shape.radius;
             s.trunk = Mathf.Max(s.trunk, shape.radius * (1f + shape.flare * 0.8f));
-            FloraPaint rootPaint = shape.rootPaint ?? shape.bark;
             for (int r = 0; r < shape.roots; r++)
             {
                 float angle = lobePhase + r * Mathf.PI * 2f / shape.roots + Range(random, -0.25f, 0.25f);
                 float reach = shape.radius * Range(random, 2.3f, 3.1f);
                 Vector3 direction = Flat(angle);
                 Vector3[] root = { direction * (shape.radius * 0.3f) + Vector3.up * (shape.radius * 0.7f), direction * (reach * 0.5f) + Vector3.up * 0.14f, direction * reach + Vector3.down * 0.3f };
-                if (!s.far) s.Tube(root, new[] { shape.radius * 0.42f, shape.radius * 0.24f, shape.radius * 0.05f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, paint = rootPaint });
+                if (!s.far) s.Tube(root, new[] { shape.radius * 0.42f, shape.radius * 0.24f, shape.radius * 0.05f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, bark = shape.bark });
                 s.trunk = Mathf.Max(s.trunk, reach * 0.72f);
             }
             var frame = new TreeFrame { angle = leanAngle, lean = leanDirection, wiggle = wiggleDirection };
@@ -239,7 +238,7 @@ namespace Ilhado.EditorTools
                 Vector3 end = start + direction * length;
                 Vector3 middle = start + direction * (length * 0.5f) + Vector3.up * (length * 0.07f);
                 float baseRadius = TrunkRadius(shape, y) * 0.55f;
-                if (s.high || baseRadius > 0.12f) s.Tube(new[] { start, middle, end }, new[] { baseRadius, baseRadius * 0.62f, baseRadius * 0.3f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, paint = shape.bark });
+                if (s.high || baseRadius > 0.12f) s.Tube(new[] { start, middle, end }, new[] { baseRadius, baseRadius * 0.62f, baseRadius * 0.3f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, bark = shape.bark });
                 frame.clumps.Add((end + Vector3.up * (size * 0.22f), size, seed));
             }
         }
@@ -265,11 +264,11 @@ namespace Ilhado.EditorTools
                 Vector3 a = fork + direction * (length * 0.35f);
                 Vector3 b2 = a + Vector3.Lerp(direction, bendUp, 0.5f) * (length * 0.35f);
                 Vector3 end = b2 + bendUp * (length * 0.3f);
-                s.Tube(new[] { fork, a, b2, end }, new[] { limbRadius, limbRadius * 0.82f, limbRadius * 0.6f, limbRadius * 0.38f }, new TubeStyle { sides = s.high ? 8 : 5, phase = angle, paint = shape.bark });
+                s.Tube(new[] { fork, a, b2, end }, new[] { limbRadius, limbRadius * 0.82f, limbRadius * 0.6f, limbRadius * 0.38f }, new TubeStyle { sides = s.high ? 8 : 5, phase = angle, bark = shape.bark });
                 clumps.Add((end + Vector3.up * (size * 0.3f), size, seed));
                 Vector3 sideDirection = Heading(sideAngle, 0.35f);
                 Vector3 sideEnd = a + sideDirection * (length * 0.55f) + Vector3.up * (length * 0.12f);
-                if (s.high) s.Tube(new[] { a, (a + sideEnd) * 0.5f + Vector3.up * 0.2f, sideEnd }, new[] { limbRadius * 0.45f, limbRadius * 0.3f, limbRadius * 0.14f }, new TubeStyle { sides = 5, phase = sideAngle, paint = shape.bark });
+                if (s.high) s.Tube(new[] { a, (a + sideEnd) * 0.5f + Vector3.up * 0.2f, sideEnd }, new[] { limbRadius * 0.45f, limbRadius * 0.3f, limbRadius * 0.14f }, new TubeStyle { sides = 5, phase = sideAngle, bark = shape.bark });
                 clumps.Add((sideEnd + Vector3.up * (sideSize * 0.25f), sideSize, sideSeed));
             }
         }
@@ -367,7 +366,7 @@ namespace Ilhado.EditorTools
                 sides = s.high ? (lobed ? 15 : 7) : 5,
                 phase = lobePhase,
                 shape = (ring, angle) => lobed ? (ring <= 1 ? 1f + flare * Lobe(angle, 5, lobePhase) : ring == 2 ? 1f + 0.35f * flare * Lobe(angle, 5, lobePhase) : 1f) : (ring <= 1 ? 1f + flare * 0.3f : 1f),
-                paint = shape.bark
+                bark = shape.bark
             });
             s.trunk = r * (1f + shape.flare * 0.8f);
             s.stemTop = Vector3.up * (shape.height * 0.6f);
@@ -407,8 +406,8 @@ namespace Ilhado.EditorTools
                 path[i] = Bend(y, shape.height, shape.lean, leanDirection, wiggleDirection);
                 radii[i] = shape.radius * Mathf.Lerp(1.08f, 0.32f, y / trunkTop);
             }
-            FloraPaint bark = (normal, along, speckle) => along < 0.12f ? (speckle < 0.55f ? Swatch.BirchMark : Swatch.BarkGray) : speckle < 0.2f ? Swatch.BirchMark : Swatch.BirchBark;
-            s.Tube(path, radii, new TubeStyle { sides = s.high ? 7 : 5, phase = leanAngle, paint = bark, capEnd = 0.5f });
+            var bark = new FloraBark(Swatch.BirchBark, -0.7f, FloraCoat.Climbing(Swatch.BarkGray, 0f, 1.3f, 0.85f, 0.12f), new Vector2(3.4f, 13f));
+            s.Tube(path, radii, new TubeStyle { sides = s.high ? 7 : 5, phase = leanAngle, bark = bark, capEnd = 0.5f });
             s.trunk = shape.radius * 1.2f;
             s.stemTop = path[5];
             s.stemRadius = shape.radius * 1.05f;
@@ -424,7 +423,7 @@ namespace Ilhado.EditorTools
                 int seed = random.Next();
                 Vector3 start = Bend(y, shape.height, shape.lean, leanDirection, wiggleDirection);
                 Vector3 end = start + Heading(angle, lift) * length;
-                if (s.high) s.Tube(new[] { start, (start + end) * 0.5f + Vector3.up * 0.1f, end }, new[] { 0.055f, 0.035f, 0.015f }, new TubeStyle { sides = 4, phase = angle, paint = FloraSmith.Solid(Swatch.BarkGray) });
+                if (s.high) s.Tube(new[] { start, (start + end) * 0.5f + Vector3.up * 0.1f, end }, new[] { 0.055f, 0.035f, 0.015f }, new TubeStyle { sides = 4, phase = angle, bark = new FloraBark(Swatch.BarkGray, 0.15f) });
                 clumps.Add((end + Vector3.up * (size * 0.1f), size, seed));
             }
             Vector3 crownTop = Bend(trunkTop, shape.height, shape.lean, leanDirection, wiggleDirection);
@@ -453,11 +452,11 @@ namespace Ilhado.EditorTools
                 path[i] = Bend(y, shape.height, shape.lean, leanDirection, wiggleDirection);
                 radii[i] = shape.radius * Mathf.Lerp(i == 1 ? 1.2f : 1f, 0.18f, y / shape.height);
             }
-            s.Tube(path, radii, new TubeStyle { sides = s.high ? 7 : 5, phase = leanAngle, paint = shape.bark, capEnd = 1.2f });
+            s.Tube(path, radii, new TubeStyle { sides = s.high ? 7 : 5, phase = leanAngle, bark = shape.bark, capEnd = 1.2f });
             s.trunk = shape.radius * 1.25f;
             s.stemTop = path[4];
             s.stemRadius = shape.radius;
-            var twig = new TubeStyle { sides = 3, paint = shape.bark };
+            var twig = new TubeStyle { sides = 3, bark = shape.bark };
             for (int b = 0; b < shape.branches; b++)
             {
                 float u = (b + Range(random, 0.15f, 0.85f)) / shape.branches;
@@ -473,7 +472,7 @@ namespace Ilhado.EditorTools
                 Vector3 end = start + direction * length;
                 Vector3 middle = start + direction * (length * 0.5f) + Vector3.up * (length * 0.12f);
                 float baseRadius = Mathf.Max(0.05f, shape.radius * Mathf.Lerp(0.55f, 0.32f, u));
-                s.Tube(new[] { start, middle, end }, new[] { baseRadius, baseRadius * 0.6f, baseRadius * 0.15f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, paint = shape.bark });
+                s.Tube(new[] { start, middle, end }, new[] { baseRadius, baseRadius * 0.6f, baseRadius * 0.15f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, bark = shape.bark });
                 s.Grow(end, 0f);
                 if (!s.high || !shape.twigs) continue;
                 Vector3 forkStart = Vector3.Lerp(start, end, 0.55f);
@@ -487,7 +486,7 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void Snag(FloraSmith s, int seed, float height, float radius, FloraPaint bark)
+        public static void Snag(FloraSmith s, int seed, float height, float radius, FloraBark bark)
         {
             var random = new System.Random(seed);
             float leanAngle = Range(random, 0f, Mathf.PI * 2f);
@@ -497,12 +496,12 @@ namespace Ilhado.EditorTools
             var jag = new float[16];
             for (int i = 0; i < jag.Length; i++) jag[i] = Range(random, 0f, 1f);
             int sides = s.high ? 8 : 5;
-            s.Tube(path, radii, new TubeStyle { sides = sides, phase = leanAngle, paint = bark, capEnd = 0.6f, shape = (ring, angle) => ring == 4 ? 0.6f + jag[Mathf.Abs(Mathf.RoundToInt(angle * 7f)) % jag.Length] * 0.8f : 1f });
+            s.Tube(path, radii, new TubeStyle { sides = sides, phase = leanAngle, bark = bark, capEnd = 0.6f, shape = (ring, angle) => ring == 4 ? 0.6f + jag[Mathf.Abs(Mathf.RoundToInt(angle * 7f)) % jag.Length] * 0.8f : 1f });
             s.trunk = radius * 1.2f;
             s.stemTop = path[4];
             s.stemRadius = radius;
             int stubs = s.high ? 12 : 0;
-            var stub = new TubeStyle { sides = 4, paint = bark };
+            var stub = new TubeStyle { sides = 4, bark = bark };
             for (int i = 0; i < 12; i++)
             {
                 float y = Mathf.Lerp(0.3f, 0.92f, (i + Range(random, 0f, 1f)) / 12f) * height;
@@ -520,13 +519,15 @@ namespace Ilhado.EditorTools
         public static void Joshua(FloraSmith s, int seed, float trunk, float radius, int depth)
         {
             var random = new System.Random(seed);
-            FloraPaint bark = (normal, along, speckle) => speckle < 0.28f ? Swatch.DryBush : Swatch.BarkGray;
-            s.Tube(new[] { Vector3.down * 0.5f, Vector3.up * 0.02f, Vector3.up * (trunk * 0.5f), Vector3.up * trunk }, new[] { radius * 1.25f, radius * 1.2f, radius, radius * 0.85f }, new TubeStyle { sides = s.high ? 7 : 5, paint = bark });
+            var bark = new FloraBark(Swatch.BarkGray, 0.24f, Husk(0.42f));
+            s.Tube(new[] { Vector3.down * 0.5f, Vector3.up * 0.02f, Vector3.up * (trunk * 0.5f), Vector3.up * trunk }, new[] { radius * 1.25f, radius * 1.2f, radius, radius * 0.85f }, new TubeStyle { sides = s.high ? 7 : 5, bark = bark });
             s.trunk = radius * 1.3f;
             s.stemTop = Vector3.up * trunk;
             s.stemRadius = radius * 1.1f;
             JoshuaLimb(new Growth { smith = s, random = random, depth = depth }, Vector3.up * trunk, Vector3.up, 0.9f, radius * 0.85f, 0);
         }
+
+        static FloraCoat Husk(float share) => new FloraCoat { swatch = Swatch.DryBush, share = share, soft = 0.12f, weight = (point, normal) => 1f };
 
         static void JoshuaLimb(Growth grow, Vector3 start, Vector3 direction, float length, float radius, int level)
         {
@@ -539,8 +540,8 @@ namespace Ilhado.EditorTools
             int seed = random.Next();
             Vector3 end = start + direction * length;
             Vector3 middle = start + direction * (length * 0.5f) + Flat(bendAngle) * (length * 0.08f);
-            FloraPaint bark = (normal, along, speckle) => along > 0.55f && speckle < 0.5f ? Swatch.DryBush : Swatch.BarkGray;
-            s.Tube(new[] { start, middle, end }, new[] { radius, radius * 0.9f, radius * 0.8f }, new TubeStyle { sides = s.high ? 6 : 4, phase = bendAngle, paint = bark });
+            var bark = new FloraBark(Swatch.BarkGray, 0.24f, Husk(0.56f));
+            s.Tube(new[] { start, middle, end }, new[] { radius, radius * 0.9f, radius * 0.8f }, new TubeStyle { sides = s.high ? 6 : 4, phase = bendAngle, bark = bark });
             bool tip = level >= depth || (level >= 1 && leaf < 0.22f);
             if (tip)
             {
@@ -570,10 +571,10 @@ namespace Ilhado.EditorTools
         {
             var random = new System.Random(seed);
             float yaw = Range(random, 0f, Mathf.PI * 2f);
-            FloraPaint bark = FloraSmith.Bark(Swatch.BarkGray, Swatch.BarkDark, 0.25f);
+            var bark = new FloraBark(Swatch.BarkGray, 0.24f);
             float radius = 0.2f + height * 0.012f;
             float fork = height * 0.38f;
-            s.Tube(new[] { Vector3.down * 0.5f, Vector3.up * 0.02f, Vector3.up * (fork * 0.5f), Vector3.up * fork }, new[] { radius * 1.2f, radius * 1.15f, radius, radius * 0.88f }, new TubeStyle { sides = s.high ? 7 : 5, phase = yaw, paint = bark });
+            s.Tube(new[] { Vector3.down * 0.5f, Vector3.up * 0.02f, Vector3.up * (fork * 0.5f), Vector3.up * fork }, new[] { radius * 1.2f, radius * 1.15f, radius, radius * 0.88f }, new TubeStyle { sides = s.high ? 7 : 5, phase = yaw, bark = bark });
             s.trunk = radius * 1.25f;
             s.stemTop = Vector3.up * fork;
             s.stemRadius = radius;
@@ -588,7 +589,7 @@ namespace Ilhado.EditorTools
                 Vector3 start = Vector3.up * (fork - 0.1f);
                 Vector3 end = Flat(angle) * reach + Vector3.up * crownY;
                 Vector3 middle = Vector3.Lerp(start, end, 0.5f) + Flat(angle) * (reach * 0.12f);
-                s.Tube(new[] { start, middle, end }, new[] { radius * 0.7f, radius * 0.5f, radius * 0.3f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, paint = bark });
+                s.Tube(new[] { start, middle, end }, new[] { radius * 0.7f, radius * 0.5f, radius * 0.3f }, new TubeStyle { sides = s.high ? 5 : 3, phase = angle, bark = bark });
                 centers.Add(end + Vector3.up * 0.25f);
                 if (s.charred) s.Twigs(end, spread * 0.34f, seed + l * 5);
             }
@@ -744,10 +745,10 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void Twigs(FloraSmith s, int seed, float size, FloraPaint bark)
+        public static void Twigs(FloraSmith s, int seed, float size, Swatch light, Swatch dark)
         {
             var random = new System.Random(seed);
-            var style = new TubeStyle { sides = 3, paint = bark };
+            var style = new TubeStyle { sides = 3 };
             for (int i = 0; i < 4; i++)
             {
                 float angle = Range(random, 0f, Mathf.PI * 2f);
@@ -757,6 +758,7 @@ namespace Ilhado.EditorTools
                 Vector3 start = offset - heading * (length * 0.5f) + Vector3.up * 0.03f;
                 Vector3 end = offset + heading * (length * 0.5f) + Vector3.up * 0.05f;
                 style.phase = angle;
+                style.paint = FloraSmith.Solid(i % 2 == 0 ? dark : light);
                 s.Tube(new[] { start, end }, new[] { 0.035f * size, 0.02f * size }, style);
                 s.Grow(end, 0f);
             }
@@ -797,7 +799,60 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void Log(FloraSmith s, int seed, float length, float radius, FloraPaint bark)
+        static readonly Swatch[] growthRings = { Swatch.RootDark, Swatch.PlankLight, Swatch.WoodLight, Swatch.PlankLight, Swatch.PlankDark };
+
+        static void SnowRidge(FloraSmith s, Vector3[] path, float[] radii, System.Random random)
+        {
+            int stations = s.high ? 10 : 6;
+            int arcs = s.high ? 6 : 4;
+            FloraPaint snow = (normal, along, speckle) => normal.y < 0.25f ? Swatch.SnowMid : Swatch.Snow;
+            float from = Range(random, 0.03f, 0.08f);
+            float gap = Range(random, 0.42f, 0.56f);
+            foreach (Vector2 span in new[] { new Vector2(from, gap), new Vector2(gap + Range(random, 0.05f, 0.09f), Range(random, 0.9f, 0.97f)) })
+            {
+                var grid = new Vector3[(stations + 1) * (arcs + 1)];
+                var middles = new Vector3[stations + 1];
+                for (int i = 0; i <= stations; i++)
+                {
+                    float u = i / (float)stations;
+                    float at = Mathf.Lerp(span.x, span.y, u) * (path.Length - 1);
+                    int k = Mathf.Min((int)at, path.Length - 2);
+                    Vector3 middle = Vector3.Lerp(path[k], path[k + 1], at - k);
+                    float radius = Mathf.Lerp(radii[k], radii[k + 1], at - k);
+                    Vector3 way = (path[k + 1] - path[k]).normalized;
+                    Vector3 side = Vector3.Cross(way, Vector3.up).normalized;
+                    Vector3 up = Vector3.Cross(side, way).normalized;
+                    float swell = Mathf.Sqrt(Mathf.Max(0f, Mathf.Sin(u * Mathf.PI)));
+                    float left = (0.45f + 0.65f * swell) * (0.8f + 0.4f * WorldNoise.Hash01(i, Mathf.RoundToInt(span.x * 1000f), 71));
+                    float right = (0.45f + 0.65f * swell) * (0.8f + 0.4f * WorldNoise.Hash01(i, Mathf.RoundToInt(span.x * 1000f), 73));
+                    float thick = radius * 0.05f + 0.085f * swell * (0.8f + 0.4f * WorldNoise.Hash01(i, Mathf.RoundToInt(span.x * 1000f), 79));
+                    middles[i] = middle;
+                    for (int a = 0; a <= arcs; a++)
+                    {
+                        float across = a * 2f / arcs - 1f;
+                        float angle = across * (across < 0f ? left : right);
+                        float rise = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(across * Mathf.PI * 0.5f)), 0.6f) * swell;
+                        float distance = Mathf.Lerp(radius * 0.86f, radius + thick, rise);
+                        grid[i * (arcs + 1) + a] = middle + (up * Mathf.Cos(angle) + side * Mathf.Sin(angle)) * distance;
+                    }
+                }
+                for (int i = 0; i < stations; i++)
+                {
+                    for (int a = 0; a < arcs; a++)
+                    {
+                        Vector3 p = grid[i * (arcs + 1) + a];
+                        Vector3 q = grid[i * (arcs + 1) + a + 1];
+                        Vector3 r = grid[(i + 1) * (arcs + 1) + a + 1];
+                        Vector3 t = grid[(i + 1) * (arcs + 1) + a];
+                        Vector3 interior = (middles[i] + middles[i + 1]) * 0.5f;
+                        s.Face(p, q, r, interior, 0.5f, snow);
+                        s.Face(p, r, t, interior, 0.5f, snow);
+                    }
+                }
+            }
+        }
+
+        public static void Log(FloraSmith s, int seed, float length, float radius, FloraBark bark, bool snowy = false)
         {
             var random = new System.Random(seed);
             var path = new Vector3[5];
@@ -808,15 +863,15 @@ namespace Ilhado.EditorTools
                 path[i] = new Vector3((t - 0.5f) * length, radius * 0.6f + Mathf.Sin(t * Mathf.PI) * Range(random, -0.04f, 0.06f), Mathf.Sin(t * Mathf.PI) * Range(random, -0.12f, 0.12f));
                 radii[i] = radius * Mathf.Lerp(1f, 0.82f, t);
             }
-            FloraPaint cut = (normal, along, speckle) => speckle < 0.2f ? Swatch.RootDark : Swatch.PlankLight;
-            s.Tube(path, radii, new TubeStyle { sides = s.high ? 8 : 5, phase = Range(random, 0f, 1f), paint = bark, cap = cut, capStart = 0.08f, capEnd = 0.08f });
+            FloraPaint cut = FloraSmith.Solid(Swatch.PlankLight);
+            s.Tube(path, radii, new TubeStyle { sides = s.high ? 10 : 6, phase = Range(random, 0f, 1f), bark = bark, cap = cut, rings = growthRings, capStart = 0.08f, capEnd = 0.08f });
             float stubA = Range(random, 0.2f, 0.45f);
             float stubB = Range(random, 0.55f, 0.8f);
             float yawA = Range(random, -0.6f, 0.6f);
             float yawB = Range(random, 2.5f, 3.6f);
             if (s.high)
             {
-                var stub = new TubeStyle { sides = 4, paint = bark, cap = cut, capEnd = 0.1f };
+                var stub = new TubeStyle { sides = 4, bark = bark, cap = cut, capEnd = 0.1f };
                 foreach (var (at, yaw) in new[] { (stubA, yawA), (stubB, yawB) })
                 {
                     Vector3 root = new Vector3((at - 0.5f) * length, radius * 0.6f, 0f);
@@ -824,18 +879,20 @@ namespace Ilhado.EditorTools
                     s.Tube(new[] { root, tip }, new[] { radius * 0.32f, radius * 0.24f }, stub);
                 }
             }
+            if (snowy) SnowRidge(s, path, radii, random);
             s.trunk = radius;
         }
 
-        public static void Stump(FloraSmith s, int seed, float radius, float height, FloraPaint bark)
+        public static void Stump(FloraSmith s, int seed, float radius, float height, FloraBark bark, bool snowy = false)
         {
             var random = new System.Random(seed);
             float phase = Range(random, 0f, Mathf.PI * 2f);
             bool lobed = s.high;
             Vector3[] path = { Vector3.down * 0.4f, Vector3.up * 0.02f, Vector3.up * (height * 0.35f), Vector3.up * height };
             float[] radii = { radius * 1.3f, radius * 1.28f, radius * 1.06f, radius };
-            FloraPaint cut = (normal, along, speckle) => speckle < 0.16f ? Swatch.RootDark : Swatch.PlankLight;
-            s.Tube(path, radii, new TubeStyle { sides = s.high ? 12 : 6, phase = phase, shape = (ring, angle) => lobed && ring <= 1 ? 1f + 0.35f * Lobe(angle, 4, phase) : 1f, paint = bark, cap = cut, capEnd = 0.05f });
+            FloraPaint cut = FloraSmith.Solid(Swatch.PlankLight);
+            s.Tube(path, radii, new TubeStyle { sides = s.high ? 15 : 6, phase = phase, shape = (ring, angle) => lobed && ring <= 1 ? 1f + 0.42f * Lobe(angle, 5, phase) : 1f, bark = bark, cap = cut, rings = growthRings, capEnd = 0.05f });
+            if (snowy) s.Clump(new Vector3(radius * 0.1f, height + 0.02f, radius * -0.08f), new Vector3(radius * 0.9f, 0.15f, radius * 0.84f), new ClumpStyle { jitter = 0.07f, flatten = 0.75f, paint = (normal, along, speckle) => normal.y < 0.3f ? Swatch.SnowMid : Swatch.Snow }, seed + 9);
             s.trunk = radius * 1.35f;
         }
 
@@ -844,7 +901,7 @@ namespace Ilhado.EditorTools
             var random = new System.Random(shape.seed);
             float yaw = Range(random, 0f, 360f);
             Quaternion rotation = Quaternion.Euler(shape.slab ? 180f : 0f, yaw, 0f);
-            var style = new ClumpStyle { jitter = shape.jitter, flatten = shape.slab ? 0.7f : 0.55f, paint = shape.paint };
+            var style = new ClumpStyle { jitter = shape.jitter, flatten = shape.slab ? 0.7f : 0.55f, paint = shape.paint, coat = shape.coat };
             float size = shape.size;
             var radii = new Vector3(size * shape.stretch, size * shape.height, size);
             s.Clump(Vector3.up * (radii.y * (shape.slab ? 0.42f : 0.55f)), rotation, radii, style, shape.seed);

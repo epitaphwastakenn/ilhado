@@ -31,6 +31,8 @@ namespace Ilhado
         };
 
         static readonly int seaQualityId = Shader.PropertyToID("_SeaQuality");
+        static readonly int wellStepsId = Shader.PropertyToID("_WellSteps");
+        static readonly float[] wellSteps = { 16f, 24f, 38f, 38f };
 
         UniversalRenderPipelineAsset source;
         UniversalRenderPipelineAsset pipeline;
@@ -136,6 +138,7 @@ namespace Ilhado
             QualitySettings.vSyncCount = GraphicsOptions.sync.value;
             Application.targetFrameRate = GraphicsOptions.frameTarget;
             Shader.SetGlobalFloat(seaQualityId, GraphicsOptions.water.value);
+            Shader.SetGlobalFloat(wellStepsId, wellSteps[Mathf.Clamp(GraphicsOptions.Look(GraphicsOptions.sky), 0, wellSteps.Length - 1)]);
             ApplySun();
             ApplySmoothing();
             bool shine = GraphicsOptions.glow.value > 0;

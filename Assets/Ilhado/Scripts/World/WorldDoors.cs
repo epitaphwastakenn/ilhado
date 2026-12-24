@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.Scripting.LifecycleManagement;
@@ -11,6 +12,8 @@ namespace Ilhado
         public const byte closed = 0;
         public const byte opened = 1;
         public const byte broken = 2;
+
+        const float resealDelay = 3f;
 
         public float doorHealth = 60f;
         public float interactRange = 3.5f;
@@ -131,8 +134,23 @@ namespace Ilhado
             if (Vector3.Distance(player.eyePosition, door.center) > interactRange + 1.5f) return false;
             nextToggle[doorId] = Time.time + toggleDelay;
             states[doorId] = states[doorId] == opened ? closed : opened;
+            if (door.doorway.airtight && states[doorId] == opened) StartCoroutine(Reseal(door));
             return true;
         }
+
+        IEnumerator Reseal(WorldDoor door)
+        {
+            var wait = new WaitForSeconds(0.5f);
+            float since = Time.time;
+            while (door != null && Has(door.id) && states[door.id] == opened)
+            {
+                if (Crowded(door)) since = Time.time;
+                else if (Time.time - since > resealDelay) states[door.id] = closed;
+                yield return wait;
+            }
+        }
+
+        static bool Crowded(WorldDoor door) => Physics.CheckSphere(door.center, door.doorway.width * 0.5f + 0.7f, Layers.playerMask | Layers.enemyMask, QueryTriggerInteraction.Ignore);
 
         public void ServerDamage(WorldDoor door, DamageInfo info)
         {
@@ -203,7 +221,7 @@ namespace Ilhado
 
         public bool ServerPush(WorldDoor door, Enemy enemy)
         {
-            if (!IsServer || door == null || enemy == null || !Has(door.id) || states[door.id] != closed) return false;
+            if (!IsServer || door == null || enemy == null || !Has(door.id) || states[door.id] != closed || door.doorway.airtight) return false;
             int doorId = door.id;
             float now = Time.time;
             if (!pressures.TryGetValue(doorId, out Pressure pressure) || now - pressure.last > 1.5f) pressure = new Pressure { since = now, nextHit = now + enemyHitDelay * 0.5f };
@@ -259,7 +277,7 @@ namespace Ilhado
             {
                 int doorId = save.doors[i] / 4;
                 byte state = (byte)(save.doors[i] % 4);
-                if (doorId < 0 || doorId >= states.Count || state > broken) continue;
+                if (doorId < 0 || doorId >= states.Count || state > broken || Game.pois.doorways[doorId].airtight) continue;
                 states[doorId] = state;
             }
         }

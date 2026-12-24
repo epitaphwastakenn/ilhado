@@ -46,7 +46,16 @@ namespace Ilhado
 
         readonly HashSet<ulong> struck = new HashSet<ulong>();
 
+        const float headAhead = 0.4f;
+        const float heartAhead = 0.47f;
+        const float trunkSlide = 0.6f;
+
+        static readonly Vector3 humpOffset = new Vector3(0f, 0.08f, -0.475f);
+
         UndeadBody body;
+        BoxCollider hump;
+        CapsuleCollider trunk;
+        Vector3 trunkRest;
         Vector3 headCenter;
         float headRadius;
         float baseSpeed;
@@ -57,6 +66,7 @@ namespace Ilhado
         float hurtCry;
         float open;
         float anger;
+        int stride;
 
         byte act => (byte)(phase.Value & 15);
         bool enraged => phase.Value >= raging;
@@ -68,6 +78,10 @@ namespace Ilhado
             headCenter = enemy.headCenter;
             headRadius = enemy.headRadius;
             baseSpeed = enemy.moveSpeed;
+            Slim(0.54f, 2f);
+            hump = GetComponentInChildren<BoxCollider>(true);
+            trunk = GetComponentInChildren<CapsuleCollider>(true);
+            if (trunk != null) trunkRest = trunk.center;
         }
 
         public override bool isBusy => phase.Value != 0 && phase.Value != raging;
@@ -104,9 +118,13 @@ namespace Ilhado
             bool wild = value >= raging;
             enemy.moveSpeed = wild ? baseSpeed * 1.3f : baseSpeed;
             bool bare = wild || (value & 15) == stunned;
+            body.weakSpot = bare ? heart : null;
             enemy.headCenter = bare ? heartCenter : headCenter;
             enemy.headRadius = bare ? heartRadius : headRadius;
         }
+
+        public override bool passesPlayers => act == charging;
+        public override bool holdsCourse => act == charging;
 
         void Step(byte value) => Enter((byte)(value | (enraged ? raging : 0)));
 
@@ -116,8 +134,7 @@ namespace Ilhado
             BossFx.Spawn(slamVfx, point + Vector3.up * 0.1f, Quaternion.identity, 1.5f);
             BossFx.LaunchShockwave(point + Vector3.up * 0.08f, slamRadius * 1.15f, 11f, new Color(0.62f, 0.95f, 0.28f, 1f));
             BossFx.Shake(point, 26f, 0.62f);
-            Sfx.PlayAt(SfxId.RockBreak, point, 1f, 0.72f);
-            Sfx.PlayAt(SfxId.MutantStep, point, 1f, 0.8f);
+            Sfx.PlayAt(SfxId.BruteSlam, point);
         }
 
         public override bool ServerSteer(float dt, Vector3 position, out Vector3 desired)
@@ -172,7 +189,7 @@ namespace Ilhado
                 Step(slamming);
                 slamWait = Random.Range(slamPause.x, slamPause.y) + slamWindup;
                 WarnRpc(slamPoint + Vector3.up * 0.05f, slamRadius, slamWindup * (enraged ? 0.8f : 1f), new Color(0.75f, 1f, 0.25f, 1f));
-                CryRpc(SfxId.MutantRoar, 0.55f, 1.15f);
+                CryRpc(SfxId.BruteWindup, 1f, 1f);
                 return true;
             }
             if (sees && enraged && distance > slamRange * 0.7f && distance <= lashRange && slamWait <= 0.6f)
@@ -180,13 +197,13 @@ namespace Ilhado
                 struck.Clear();
                 Step(lashing);
                 slamWait = Mathf.Max(slamWait, 0.9f);
-                CryRpc(SfxId.Whoosh, 1f, 0.6f);
+                CryRpc(SfxId.BruteLash, 1f, 1f);
                 return true;
             }
             if (!sees || chargeWait > 0f || distance < chargeRange.x || distance > chargeRange.y || !Clear(position, target.transform.position)) return false;
             chargeWait = Random.Range(chargePause.x, chargePause.y) * (enraged ? 0.7f : 1f);
             Step(bracing);
-            CryRpc(SfxId.MutantRoar, 1f, 0.92f);
+            CryRpc(SfxId.MutantRoar, 1f, 0.96f);
             return true;
         }
 
@@ -210,18 +227,18 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || !player.isAlive || struck.Contains(player.OwnerClientId)) continue;
+                if (player == null || !player.isAlive || IsSheltered(player) || struck.Contains(player.OwnerClientId)) continue;
                 Vector3 offset = player.transform.position - position;
-                if (Mathf.Abs(offset.y) > 2.4f || Flat(offset).magnitude > enemy.radius + 1f || Vector3.Dot(Flat(offset), chargeDirection) < -0.2f) continue;
+                if (Mathf.Abs(offset.y) > 2.4f || Flat(offset).magnitude > enemy.radius + 1f || Vector3.Dot(Flat(offset), chargeDirection) < -0.2f || !enemy.Reaches(player)) continue;
                 struck.Add(player.OwnerClientId);
-                if (enemy.Hurt(player, chargeDamage, chargeDirection, DamageSource.Melee) && player.motor != null) player.motor.AddImpulse(chargeDirection * 12f + Vector3.up * 5f);
-                CryRpc(SfxId.ZombieAttack, 1f, 0.7f);
+                if (enemy.Hurt(player, chargeDamage, chargeDirection, DamageSource.Melee) && player.motor != null) player.motor.ServerKnock(chargeDirection * 12f + Vector3.up * 5f);
+                CryRpc(SfxId.BruteAttack, 1f, 1f);
             }
             bool blocked = Physics.SphereCast(position + Vector3.up * 1.4f, 0.6f, chargeDirection, out RaycastHit hit, enemy.radius + 0.7f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore) && hit.normal.y < 0.55f;
             if (blocked && phaseClock > 0.25f)
             {
                 Step(stunned);
-                CryRpc(SfxId.RockBreak, 1f, 0.6f);
+                CryRpc(SfxId.BruteCrash, 1f, 1f);
                 return Vector3.zero;
             }
             if (phaseClock >= chargeTime)
@@ -242,10 +259,10 @@ namespace Ilhado
                 if (player == null || !player.isAlive || IsSheltered(player)) continue;
                 Vector3 offset = player.transform.position - point;
                 float distance = Flat(offset).magnitude;
-                if (distance > slamRadius || Mathf.Abs(offset.y) > 2f) continue;
+                if (distance > slamRadius || Mathf.Abs(offset.y) > 2f || !enemy.Reaches(player)) continue;
                 Vector3 push = distance > 0.1f ? Flat(offset) / distance : enemy.facing;
                 float weight = Mathf.Lerp(1f, 0.6f, distance / slamRadius);
-                if (enemy.Hurt(player, slamDamage * weight, push, DamageSource.Melee) && player.motor != null) player.motor.AddImpulse(push * 7.5f + Vector3.up * 4.5f);
+                if (enemy.Hurt(player, slamDamage * weight, push, DamageSource.Melee) && player.motor != null) player.motor.ServerKnock(push * 7.5f + Vector3.up * 4.5f);
             }
         }
 
@@ -260,7 +277,7 @@ namespace Ilhado
                 Vector3 offset = player.transform.position - position;
                 if (Mathf.Abs(offset.y) > 2.6f || Flat(offset).magnitude > lashRange + 0.5f || Vector3.Angle(Flat(offset), enemy.facing) > 65f || !enemy.Reaches(player)) continue;
                 Vector3 push = Vector3.Cross(Vector3.up, enemy.facing);
-                if (enemy.Hurt(player, lashDamage, push, DamageSource.Melee) && player.motor != null) player.motor.AddImpulse(push * 6f + Vector3.up * 2.5f);
+                if (enemy.Hurt(player, lashDamage, push, DamageSource.Melee) && player.motor != null) player.motor.ServerKnock(push * 6f + Vector3.up * 2.5f);
             }
         }
 
@@ -273,13 +290,13 @@ namespace Ilhado
             if (hurtCry <= 0f && left > 0f)
             {
                 hurtCry = Random.Range(2.4f, 4.5f);
-                CryRpc(SfxId.ZombieHurt, 0.9f, Random.Range(0.5f, 0.58f));
+                CryRpc(SfxId.BruteHurt, 0.9f, Random.Range(0.95f, 1.05f));
             }
             if (enraged || left > enemy.healthMax.Value * 0.5f) return amount;
             Enter(changing | raging);
             chargeWait = 3f;
             slamWait = changeTime + 0.4f;
-            CryRpc(SfxId.MutantRoar, 1f, 0.72f);
+            CryRpc(SfxId.BruteChange, 1f, 1f);
             return Mathf.Min(amount, enemy.health.Value - enemy.healthMax.Value * 0.35f);
         }
 
@@ -310,6 +327,7 @@ namespace Ilhado
             }
             float speed01 = Mathf.Clamp01(look.planarVelocity.magnitude / Mathf.Max(0.1f, enemy.moveSpeed));
             anger = Mathf.MoveTowards(anger, speed01 > 0.6f ? 1f : 0f, dt * 1.5f);
+            Stomp(speed01);
             UndeadPose pose = body.Walk(speed01, anger * 0.5f);
             pose.armR = Vector3.Lerp(new Vector3(-pose.hips.x - pose.torso.x - pose.chest.x + 4f, 0f, 10f), pose.armR, 0.25f);
             pose.foreR = new Vector3(-8f, 0f, 0f);
@@ -348,7 +366,28 @@ namespace Ilhado
                     body.Swipe(ref pose, look.windup01, look.strike01);
                     break;
             }
+            if (act != 0) body.Blaze(act == slamming || act == bracing || act == charging || act == changing || act == lashing ? 1f : 0f);
             body.Show(pose, sharpness, dt);
+            CarryShells();
+        }
+
+        void CarryShells()
+        {
+            if (hump == null || trunk == null) return;
+            float lean = Mathf.Clamp(enemy.headCenter.z - (body.weakSpot != null ? heartAhead : headAhead), -trunkSlide, 0f);
+            if (Mathf.Abs(trunk.center.z - trunkRest.z - lean) > 0.01f) trunk.center = trunkRest + Vector3.forward * lean;
+            Vector3 center = hump.transform.InverseTransformPoint(body.head.position + body.chest.rotation * humpOffset);
+            if ((hump.center - center).sqrMagnitude > 0.0001f) hump.center = center;
+        }
+
+        void Stomp(float speed01)
+        {
+            int planted = Mathf.FloorToInt(look.gait);
+            if (planted == stride) return;
+            stride = planted;
+            if (speed01 < 0.15f || !LocalNear(42f)) return;
+            Sfx.PlayAt(SfxId.MutantStep, transform.position, act == charging ? 1f : 0.7f, Random.Range(0.96f, 1.04f));
+            BossFx.Shake(transform.position, 15f, act == charging ? 0.2f : 0.1f);
         }
 
         void Raise(ref UndeadPose pose, float t)

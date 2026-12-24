@@ -9,8 +9,11 @@ namespace Ilhado
         MenuSlider fieldOfView;
         MenuChoice hand;
         MenuChoice minimap;
+        MenuToggle safeFlight;
+        MenuChoice vehicleKeys;
         MenuSlider volume;
         MenuSlider ambience;
+        MenuSlider music;
 
         void BuildGame(OptionPage target)
         {
@@ -20,6 +23,9 @@ namespace Ilhado
             fieldOfView.slider.wholeNumbers = true;
             target.Section("Personagem");
             hand = target.Choice("Mão dominante", string.Empty, new[] { "Esquerda", "Direita" }, value => GameSettings.leftHanded = value == 0);
+            target.Section("Veículos");
+            safeFlight = target.Toggle("Pilotagem segura", "O avião desvia do chão sozinho e ajuda no pouso. Desligada, dá para mergulhar em cima de um alvo. No ar também dá para trocar: a tecla aparece na lista do veículo.", value => GameSettings.safeFlight = value);
+            vehicleKeys = target.Choice("Mostrar teclas do veículo", string.Empty, new[] { "Não", "Sim" }, value => GameSettings.vehicleKeys = value == 1);
             target.Section("Tela de jogo");
             minimap = target.Choice("Minimapa", string.Empty, new[] { HudMinimap.ModeName(MinimapMode.Rotating), HudMinimap.ModeName(MinimapMode.North), HudMinimap.ModeName(MinimapMode.Off) }, OnMinimap);
         }
@@ -29,6 +35,7 @@ namespace Ilhado
             target.Section("Volume");
             volume = target.Slider("Geral", string.Empty, new Vector2(0f, 1f), OnVolume);
             ambience = target.Slider("Ambiente", "Vento, mar, pássaros e grilos.", new Vector2(0f, 1f), OnAmbience);
+            music = target.Slider("Música", "A música do menu inicial.", new Vector2(0f, 1f), OnMusic);
         }
 
         void Sync()
@@ -38,8 +45,11 @@ namespace Ilhado
             fieldOfView.slider.SetValueWithoutNotify(GameSettings.fieldOfView);
             volume.slider.SetValueWithoutNotify(GameSettings.masterVolume);
             ambience.slider.SetValueWithoutNotify(GameSettings.ambienceVolume);
+            music.slider.SetValueWithoutNotify(GameSettings.musicVolume);
             hand.Set(GameSettings.leftHanded ? 0 : 1);
             minimap.Set((int)HudMinimap.savedMode);
+            safeFlight.Set(GameSettings.safeFlight);
+            vehicleKeys.Set(GameSettings.vehicleKeys ? 1 : 0);
             syncing = false;
             ShowValues();
             SyncVideo();
@@ -51,6 +61,7 @@ namespace Ilhado
             fieldOfView.valueLabel.SetText("{0:0}°", GameSettings.fieldOfView);
             volume.valueLabel.SetText("{0:0}%", GameSettings.masterVolume * 100f);
             ambience.valueLabel.SetText("{0:0}%", GameSettings.ambienceVolume * 100f);
+            music.valueLabel.SetText("{0:0}%", GameSettings.musicVolume * 100f);
         }
 
         void OnSensitivity(float value)
@@ -89,6 +100,13 @@ namespace Ilhado
             ShowValues();
         }
 
+        void OnMusic(float value)
+        {
+            if (syncing) return;
+            GameSettings.musicVolume = value;
+            ShowValues();
+        }
+
         void ResetPage()
         {
             switch (page)
@@ -97,6 +115,7 @@ namespace Ilhado
                     GameSettings.mouseSensitivity = 1f;
                     GameSettings.fieldOfView = 80f;
                     GameSettings.leftHanded = false;
+                    GameSettings.vehicleKeys = true;
                     OnMinimap((int)MinimapMode.Rotating);
                     break;
                 case SettingsPage.Video:
@@ -105,6 +124,7 @@ namespace Ilhado
                 case SettingsPage.Sound:
                     GameSettings.masterVolume = 0.8f;
                     GameSettings.ambienceVolume = 1f;
+                    GameSettings.musicVolume = 0.5f;
                     AudioListener.volume = GameSettings.masterVolume;
                     break;
                 default:

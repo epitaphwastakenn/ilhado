@@ -22,6 +22,7 @@ namespace Ilhado
             GameObject prefab = heavy ? library.blastHeavy : large ? library.blastLarge : library.blastSmall;
             if (ground.water && library.blastWater != null && large) prefab = library.blastWater;
             Vector3 origin = ground.near ? Vector3.Lerp(position, ground.point + ground.normal * 0.15f, large ? 0.7f : 0f) : position;
+            VultoDirector.Blast(position, radius);
             Vector3 up = ground.near && !ground.water ? Vector3.Slerp(Vector3.up, ground.normal, 0.6f) : Vector3.up;
             GameObject instance = Pools.Spawn(prefab, origin, Quaternion.FromToRotation(Vector3.up, up));
             if (instance == null) return;
@@ -36,7 +37,7 @@ namespace Ilhado
             var ground = new BlastGround { point = position, normal = Vector3.up, surface = ShotSurface.Dirt };
             TerrainGenerator terrain = Game.terrain;
             bool world = terrain != null && terrain.isGenerated;
-            if (world && terrain.GetHeight(position.x, position.z) < terrain.seaLevel - 0.15f && position.y < terrain.seaLevel + 1.6f)
+            if (world && terrain.GetHeight(position.x, position.z) < terrain.WaterLevelAt(position.x, position.z) - 0.15f && position.y < terrain.seaLevel + 1.6f)
             {
                 ground.near = true;
                 ground.water = true;

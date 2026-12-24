@@ -227,9 +227,11 @@ namespace Ilhado.EditorTools
             return BuildKit.SavePrefab(root, vfxFolder + "/" + name + ".prefab");
         }
 
-        GameObject SaveProp(string name, MeshKit kit, bool shadows)
+        GameObject SaveProp(string name, MeshKit kit, bool shadows) => SaveProp(name, kit.ToMesh(name), shadows);
+
+        GameObject SaveProp(string name, Mesh model, bool shadows)
         {
-            Mesh mesh = BuildKit.SaveMesh(kit, meshFolder + "/" + name + ".asset");
+            Mesh mesh = BuildKit.SaveMesh(model, meshFolder + "/" + name + ".asset");
             GameObject root = BuildKit.NewObject(name, null, Layers.world);
             BuildKit.AddMesh(root, mesh, lit, shadows);
             return root;

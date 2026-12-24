@@ -939,21 +939,23 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
-        static MeshKit WallKit(BuildTier tier, PieceKind kind)
+        static MeshKit WallKit(BuildTier tier, PieceKind kind, float length = bodyHalf, float drop = 0f)
         {
-            var kit = new MeshKit();
-            var random = new System.Random(505 + (int)tier * 31 + (int)kind * 7);
-            float length = bodyHalf;
+            var kit = new MeshKit { matrix = Matrix4x4.Translate(Vector3.down * drop) };
+            var random = new System.Random((drop > 0f ? 1401 : 505) + (int)tier * 31 + (int)kind * 7);
             float bottom = bodyBottom;
             float height = bodyTop - bodyBottom;
             float door = BuildingSystem.doorWidth * 0.5f;
             float window = BuildingSystem.windowWidth * 0.5f;
+            if (tier == BuildTier.Stone) Seams(kit, tier, length + 0.02f, bottom + 0.03f, bodyTop - 0.03f);
             switch (kind)
             {
                 case PieceKind.Doorway:
                     Panel(kit, random, tier, new Rect(-length, bottom, length - door, height));
                     Panel(kit, random, tier, new Rect(door, bottom, length - door, height));
                     Panel(kit, random, tier, new Rect(-door, BuildingSystem.doorHeight, door * 2f, bodyTop - BuildingSystem.doorHeight));
+                    Seams(kit, tier, door, BuildingSystem.doorHeight + 0.03f, bodyTop - 0.03f);
+                    kit.matrix = Matrix4x4.identity;
                     OpeningFrame(kit, tier, new Rect(-door, 0f, door * 2f, BuildingSystem.doorHeight), false);
                     break;
                 case PieceKind.Window:
@@ -961,6 +963,9 @@ namespace Ilhado.EditorTools
                     Panel(kit, random, tier, new Rect(window, bottom, length - window, height));
                     Panel(kit, random, tier, new Rect(-window, bottom, window * 2f, BuildingSystem.windowBottom - bottom));
                     Panel(kit, random, tier, new Rect(-window, BuildingSystem.windowTop, window * 2f, bodyTop - BuildingSystem.windowTop));
+                    Seams(kit, tier, window, bottom + 0.03f, BuildingSystem.windowBottom - 0.03f);
+                    Seams(kit, tier, window, BuildingSystem.windowTop + 0.03f, bodyTop - 0.03f);
+                    kit.matrix = Matrix4x4.identity;
                     OpeningFrame(kit, tier, new Rect(-window, BuildingSystem.windowBottom, window * 2f, BuildingSystem.windowTop - BuildingSystem.windowBottom), true);
                     WindowBars(kit, tier);
                     break;
@@ -969,6 +974,11 @@ namespace Ilhado.EditorTools
                     break;
             }
             return kit;
+        }
+
+        static void Seams(MeshKit kit, BuildTier tier, float x, float bottom, float top)
+        {
+            for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(side * x, (bottom + top) * 0.5f, 0f), new Vector3(0.1f, top - bottom, BuildingSystem.wallThickness * 0.6f), CoreOf(tier));
         }
 
         static void Panel(MeshKit kit, System.Random random, BuildTier tier, Rect region)
@@ -1113,17 +1123,16 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void WallColliders(GameObject root, PieceKind kind)
+        static void WallColliders(GameObject root, PieceKind kind, float length = BuildingSystem.wallHalfLength)
         {
-            float length = BuildingSystem.wallHalfLength;
             switch (kind)
             {
                 case PieceKind.Doorway:
-                    SideColliders(root, BuildingSystem.doorWidth * 0.5f);
+                    SideColliders(root, BuildingSystem.doorWidth * 0.5f, length);
                     WallBox(root, 0f, BuildingSystem.doorWidth, BuildingSystem.doorHeight, colliderTop);
                     break;
                 case PieceKind.Window:
-                    SideColliders(root, BuildingSystem.windowWidth * 0.5f);
+                    SideColliders(root, BuildingSystem.windowWidth * 0.5f, length);
                     WallBox(root, 0f, BuildingSystem.windowWidth, colliderBottom, BuildingSystem.windowBottom);
                     WallBox(root, 0f, BuildingSystem.windowWidth, BuildingSystem.windowTop, colliderTop);
                     break;
@@ -1133,9 +1142,8 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void SideColliders(GameObject root, float opening)
+        static void SideColliders(GameObject root, float opening, float length)
         {
-            float length = BuildingSystem.wallHalfLength;
             float width = length - opening;
             for (int side = -1; side <= 1; side += 2) WallBox(root, side * (opening + width * 0.5f), width, colliderBottom, colliderTop);
         }
@@ -1593,10 +1601,10 @@ namespace Ilhado.EditorTools
 
         static void BuildVfx(Context context)
         {
-            var shapes = new[] { "parede", "laje", "bloco", "pequeno", "porta", "meia", "diagonal", "triangulo", "rampa" };
-            var centers = new[] { new Vector3(0f, 1.5f, 0f), new Vector3(0f, -0.25f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(0f, 0.4f, 0f), new Vector3(0f, 1.1f, 0f), new Vector3(0f, 0.6f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(-0.6f, -0.25f, -0.6f), new Vector3(0f, 0.6f, 0.2f) };
-            var sizes = new[] { new Vector3(3f, 3f, 0.4f), new Vector3(3f, 0.5f, 3f), new Vector3(2.6f, 3f, 2.6f), new Vector3(1f, 0.8f, 1f), new Vector3(1.2f, 2.2f, 0.2f), new Vector3(3f, 1.2f, 0.4f), new Vector3(4.2f, 3f, 0.4f), new Vector3(1.8f, 0.5f, 1.8f), new Vector3(3f, 1.2f, 2.6f) };
-            var counts = new[] { 42, 46, 52, 18, 22, 24, 50, 28, 46 };
+            var shapes = new[] { "parede", "laje", "bloco", "pequeno", "porta", "meia", "diagonal", "triangulo", "rampa", "meiadiagonal" };
+            var centers = new[] { new Vector3(0f, 1.5f, 0f), new Vector3(0f, -0.25f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(0f, 0.4f, 0f), new Vector3(0f, 1.1f, 0f), new Vector3(0f, 0.6f, 0f), new Vector3(0f, 1.5f, 0f), new Vector3(-0.6f, -0.25f, -0.6f), new Vector3(0f, 0.6f, 0.2f), new Vector3(0f, 0.6f, 0f) };
+            var sizes = new[] { new Vector3(3f, 3f, 0.4f), new Vector3(3f, 0.5f, 3f), new Vector3(2.6f, 3f, 2.6f), new Vector3(1f, 0.8f, 1f), new Vector3(1.2f, 2.2f, 0.2f), new Vector3(3f, 1.2f, 0.4f), new Vector3(4.2f, 3f, 0.4f), new Vector3(1.8f, 0.5f, 1.8f), new Vector3(3f, 1.2f, 2.6f), new Vector3(4.2f, 1.2f, 0.4f) };
+            var counts = new[] { 42, 46, 52, 18, 22, 24, 50, 28, 46, 32 };
             foreach (BuildTier tier in tiers)
             {
                 for (int i = 0; i < shapes.Length; i++)

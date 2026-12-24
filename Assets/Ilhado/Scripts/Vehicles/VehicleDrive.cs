@@ -34,11 +34,19 @@ namespace Ilhado
 
         public virtual string ControlHints(bool pilot)
         {
-            string leave = Key(GameButton.Interact) + " descer";
+            string leave = Key(GameButton.Interact) + " sair";
             string view = Key(GameButton.Perspective) + " câmera";
-            if (!pilot) return leave + "   " + view + "   armas funcionam daqui";
-            return Key(GameButton.Jump) + " freio de mão   " + leave + "   " + view + "   " + Key(GameButton.Flashlight) + " faróis   <b>" + UiKit.Colored("[" + GameInput.FireLabel() + "]", UiTheme.accent) + "</b> buzina" + LockKeyHint();
+            if (!pilot) return leave + "   " + view + "   dá para atirar daqui";
+            return DriveHints() + leave + "   " + view + LampHint() + "   " + Tag(GameInput.FireLabel()) + " buzina" + LockKeyHint();
         }
+
+        protected static string DriveHints() => Tag(GameInput.MoveKeys()) + " dirigir   " + Key(GameButton.Jump) + " freio de mão   ";
+
+        protected string LampHint() => headlights.Length > 0 || lampsOn != null ? "   " + Key(GameButton.Flashlight) + " faróis" : string.Empty;
+
+        protected string ReloadHint(int seat) => Key(GameButton.Reload) + (armament.CountStations(seat) > 1 ? " trocar arma   " : " carregar   ");
+
+        protected static string Tag(string label) => "<b>" + UiKit.Colored("[" + label + "]", UiTheme.accent) + "</b>";
 
         public virtual bool ConfirmExit() => true;
 

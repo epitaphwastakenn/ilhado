@@ -88,7 +88,7 @@ namespace Ilhado
                 if (victim == null || !victim.isAlive || Planar(victim.transform.position, strikePoint) > strikeRadius || Mathf.Abs(victim.transform.position.y - strikePoint.y) > 1.6f || !enemy.Reaches(victim)) continue;
                 Vector3 push = Flat(victim.transform.position - transform.position).normalized;
                 if (!enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee)) continue;
-                if (victim.motor != null) victim.motor.AddImpulse(push * enemy.hitKnockback + Vector3.up * 2f);
+                if (victim.motor != null) victim.motor.ServerKnock(push * enemy.hitKnockback + Vector3.up * 2f);
             }
             if (Game.building == null || !Physics.Raycast(enemy.center, enemy.facing, out RaycastHit hit, strikeReach + 0.6f, Layers.structureMask, QueryTriggerInteraction.Ignore)) return;
             StructurePiece piece = hit.collider.GetComponentInParent<StructurePiece>();

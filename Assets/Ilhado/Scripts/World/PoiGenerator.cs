@@ -401,7 +401,11 @@ namespace Ilhado
 
         public string CrateTableId(PoiCrateSpot spot)
         {
-            if (!string.IsNullOrEmpty(spot.table)) return map.id + "_" + spot.table;
+            if (!string.IsNullOrEmpty(spot.table))
+            {
+                string own = map.id + "_" + spot.table;
+                return spot.table.StartsWith(PoiDeadZone.secretTable) && (Game.data == null || Game.data.FindLoot(own) == null) ? map.id + "_" + PoiDeadZone.coreTable : own;
+            }
             PoiKind kind = sites[spot.poiIndex].info.kind;
             string general = map.LootTableFor(kind);
             if (spot.military || kind == PoiKind.Military || kind == PoiKind.Airfield || kind == PoiKind.BossArena || PoiLoot.IsCave(spot, sites)) return general;
@@ -456,6 +460,7 @@ namespace Ilhado
         void SpawnCrate(PoiCrateSpot spot)
         {
             if (spot.poiIndex < 0 || spot.poiIndex >= sites.Count) return;
+            if (sites[spot.poiIndex].info.kind == PoiKind.DeadZone) spot.yaw = PoiDeadZone.FaceOpen(spot.position, spot.yaw);
             CrateStyle style = PoiCrateStyles.Choose(this, spot, sites);
             GameObject prefab = (int)style < cratePrefabs.Length ? cratePrefabs[(int)style] : lootCratePrefab;
             if (prefab == null) return;
@@ -507,11 +512,6 @@ namespace Ilhado
             if (site.layout == TerrainGenerator.annexLayout) return;
             DeadzoneHorde horde = DeadzoneHorde.CreateFor(site);
             if (horde != null) camps.Add(horde);
-            for (int i = 0; i < terrain.deadzoneDistricts.Count; i++)
-            {
-                DeadzoneOutpost post = DeadzoneOutpost.CreateFor(terrain.deadzoneDistricts[i]);
-                if (post != null) camps.Add(post);
-            }
         }
 
         string[] CampEnemies(PoiSite site)

@@ -121,7 +121,7 @@ namespace Ilhado
             PushWind();
             TerrainGenerator terrain = Game.terrain;
             Camera view = Game.pixels != null ? Game.pixels.sourceCamera : null;
-            if (library == null || library.tuft == null || library.tufts.Length == 0 || terrain == null || !terrain.isGenerated || view == null || Game.localPlayer == null) return;
+            if (library == null || library.tuft == null || library.tufts.Length == 0 || terrain == null || !terrain.isGenerated || view == null || Game.localPlayer == null && (MenuStage.current == null || MenuStage.current.isAloft)) return;
             int wanted = GraphicsOptions.Look(GraphicsOptions.grass);
             if (wanted != level || generation != terrain.generation) Restart(wanted, terrain);
             if (level == 0) return;
@@ -334,7 +334,7 @@ namespace Ilhado
                     if (dead) size *= 1.45f;
                     else if (!island) size *= 0.9f;
                     if (IsMown(x, z)) size *= mownSize;
-                    sorted[shape].Add(new Tuft { position = new Vector3(x, ground - 0.015f, z), yaw = Unit(gx, gz, 6) * 6.2831853f, size = size, tone = Unit(gx, gz, 7), slope = new Vector2(-normal.x / normal.y, -normal.z / normal.y) });
+                    sorted[shape].Add(new Tuft { position = new Vector3(x, ground - 0.035f, z), yaw = Unit(gx, gz, 6) * 6.2831853f, size = size, tone = Unit(gx, gz, 7), slope = new Vector2(-normal.x / normal.y, -normal.z / normal.y) });
                     bottom = Mathf.Min(bottom, ground);
                     top = Mathf.Max(top, ground);
                 }

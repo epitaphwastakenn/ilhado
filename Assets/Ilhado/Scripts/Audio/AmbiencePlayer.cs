@@ -124,10 +124,13 @@ namespace Ilhado
                 }
                 Mix(Game.terrain.biome, night, indoor, cave);
             }
+            bool menu = !playing && MenuMusic.InMenu();
+            if (menu) Shore();
             sea = Mathf.MoveTowards(sea, seaGoal, dt * 0.4f);
             forest = Mathf.MoveTowards(forest, forestGoal, dt * 0.4f);
             seaPan = Mathf.MoveTowards(seaPan, seaPanGoal, dt * 0.8f);
-            float gain = GameSettings.ambienceVolume;
+            float hush = 1f - 0.6f * VultoDirector.Hush(dt);
+            float gain = GameSettings.ambienceVolume * hush;
             for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt);
             if (loops[(int)Layer.Sea] != null) loops[(int)Layer.Sea].panStereo = seaPan * (1f - indoor);
             float open = 1f - Mathf.Max(indoor, cave);
@@ -139,6 +142,22 @@ namespace Ilhado
                 if (voices[i].isPlaying && voiceFilters[i].enabled) voiceFilters[i].cutoffFrequency = cutoff;
             }
             if (playing) RunCalls(Game.terrain.biome, night, indoor, cave, gain, dt);
+            else if (menu)
+            {
+                Run(birds, true, 0f, 0f, gain, dt);
+                Run(doves, true, 0f, 0f, gain, dt);
+                Run(gulls, true, 0f, 0f, gain, dt);
+            }
+        }
+
+        void Shore()
+        {
+            seaGoal = 0.85f;
+            seaPanGoal = 0f;
+            forestGoal = 0.6f;
+            goals[(int)Layer.SoftWind] = 0.16f;
+            goals[(int)Layer.Leaves] = 0.06f;
+            goals[(int)Layer.Sea] = 0.23f * sea;
         }
 
         void Mix(Biome biome, float night, float indoor, float cave)
@@ -187,7 +206,7 @@ namespace Ilhado
                     float reach = seaSteps[s];
                     float px = ear.x + x * reach;
                     float pz = ear.z + z * reach;
-                    if (terrain.GetHeight(px, pz) > level || terrain.shape.InPond(px, pz, 6f)) continue;
+                    if (terrain.GetHeight(px, pz) > level || terrain.DryAt(px, pz) || terrain.shape.InPond(px, pz, 6f)) continue;
                     nearest = Mathf.Min(nearest, reach);
                     float weight = 1f / reach;
                     pull += new Vector3(x, 0f, z) * weight;
@@ -296,7 +315,7 @@ namespace Ilhado
         static Vector3 Ear()
         {
             PlayerAgent player = Game.localPlayer;
-            if (player == null) return Vector3.zero;
+            if (player == null) return Game.session != null && Game.session.menuCamera != null ? Game.session.menuCamera.transform.position : Vector3.zero;
             return player.cameraRig != null ? player.cameraRig.eyePosition : player.transform.position + Vector3.up * 1.6f;
         }
 

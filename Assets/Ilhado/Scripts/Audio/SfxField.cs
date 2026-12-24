@@ -78,9 +78,31 @@ namespace Ilhado
                 case SfxId.ThunderFar: return new SfxSettings { volume = 0.8f, pitchVariance = 0.08f, minInterval = 0.4f, maxVoices = 3, priority = 5, maxDistance = 3500f };
                 case SfxId.GeigerTick: return new SfxSettings { volume = 0.35f, pitchVariance = 0.05f, maxVoices = 6, priority = 4, maxDistance = 8f };
                 case SfxId.DeadzoneDrone: return new SfxSettings { volume = 0.45f, priority = 6, maxDistance = 160f };
+                case SfxId.WellSkyWind: return new SfxSettings { volume = 0.6f, priority = 6, maxDistance = 14f };
+                case SfxId.WellDeep:
+                case SfxId.BlackWaterHall:
+                case SfxId.PumpHall: return new SfxSettings { volume = 0.6f, priority = 5, maxDistance = 30f };
+                case SfxId.DerrickGroan: return new SfxSettings { volume = 0.6f, priority = 5, maxDistance = 45f };
+                case SfxId.AuroraReactor:
+                case SfxId.RoofWind:
+                case SfxId.PoolEcho:
+                case SfxId.TowerWind:
+                case SfxId.OldPump:
+                case SfxId.ContourModel:
+                case SfxId.SteelCreak: return new SfxSettings { volume = 0.7f, priority = 4, maxDistance = 40f };
+                case SfxId.GatewayRoom:
+                case SfxId.AlienGrowth:
+                case SfxId.ServerRoom:
+                case SfxId.OldVent:
+                case SfxId.SandWind:
+                case SfxId.RailCreak: return new SfxSettings { volume = 0.7f, priority = 4, maxDistance = 40f };
                 case SfxId.Siren: return new SfxSettings { volume = 0.6f, minInterval = 2f, maxVoices = 1, priority = 5, maxDistance = 450f };
                 case SfxId.MaskOn:
                 case SfxId.MaskOff: return new SfxSettings { volume = 0.6f, minInterval = 0.2f, maxVoices = 1, priority = 4, maxDistance = 10f };
+                case SfxId.MaskCrack: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 2, priority = 6, maxDistance = 8f };
+                case SfxId.MaskBreak: return new SfxSettings { volume = 0.85f, pitchVariance = 0.03f, minInterval = 0.2f, maxVoices = 3, priority = 7, maxDistance = 30f };
+                case SfxId.MaskWarning: return new SfxSettings { volume = 0.55f, minInterval = 1f, maxVoices = 1, priority = 6, maxDistance = 8f };
+                case SfxId.MaskBreathHard:
                 case SfxId.MaskBreath: return new SfxSettings { volume = 0.4f, priority = 5, maxDistance = 7f };
                 case SfxId.ZombieIdle: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.15f, maxVoices = 4, priority = 2, maxDistance = 26f };
                 case SfxId.ZombieAggro: return new SfxSettings { volume = 0.72f, pitchVariance = 0.06f, minInterval = 0.12f, maxVoices = 4, priority = 4, maxDistance = 48f };
@@ -88,6 +110,22 @@ namespace Ilhado
                 case SfxId.ZombieHurt: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.12f, maxVoices = 3, priority = 3, maxDistance = 28f };
                 case SfxId.ZombieDeath: return new SfxSettings { volume = 0.75f, pitchVariance = 0.06f, minInterval = 0.08f, maxVoices = 4, priority = 3, maxDistance = 34f };
                 case SfxId.MutantRoar: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.4f, maxVoices = 2, priority = 5, maxDistance = 110f };
+                case SfxId.TwinGrowl: return new SfxSettings { volume = 0.62f, pitchVariance = 0.06f, minInterval = 0.2f, maxVoices = 3, priority = 3, maxDistance = 34f };
+                case SfxId.TwinBite: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.06f, maxVoices = 4, priority = 4, maxDistance = 28f };
+                case SfxId.TwinHowl: return new SfxSettings { volume = 0.8f, pitchVariance = 0.03f, minInterval = 0.8f, maxVoices = 2, priority = 5, maxDistance = 130f };
+                case SfxId.TwinYelp: return new SfxSettings { volume = 0.62f, pitchVariance = 0.06f, minInterval = 0.12f, maxVoices = 3, priority = 3, maxDistance = 38f };
+                case SfxId.ElkBellow: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 6, maxDistance = 130f };
+                case SfxId.ElkSnort: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.15f, maxVoices = 3, priority = 4, maxDistance = 42f };
+                case SfxId.CrowCaw: return new SfxSettings { volume = 0.6f, pitchVariance = 0.08f, minInterval = 0.07f, maxVoices = 5, priority = 3, maxDistance = 55f };
+                case SfxId.CrowFlurry: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 3, priority = 4, maxDistance = 45f };
+                case SfxId.SuitBreath: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 3, priority = 3, maxDistance = 22f };
+                case SfxId.TankHiss: return new SfxSettings { volume = 0.7f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 4, maxDistance = 34f };
+                case SfxId.TankSpray: return new SfxSettings { volume = 0.72f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 4, maxDistance = 34f };
+                case SfxId.TankRupture: return new SfxSettings { volume = 0.9f, pitchVariance = 0.03f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 60f };
+                case SfxId.TankBurst: return new SfxSettings { volume = 1f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 4, priority = 7, maxDistance = 190f };
+                case SfxId.BearRoar: return new SfxSettings { volume = 1f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 150f };
+                case SfxId.BearHuff: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 3, priority = 5, maxDistance = 48f };
+                case SfxId.BearStep: return new SfxSettings { volume = 0.8f, pitchVariance = 0.06f, minInterval = 0.06f, maxVoices = 4, priority = 4, maxDistance = 48f };
                 case SfxId.MutantStep: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 3, maxDistance = 42f };
                 case SfxId.AltarStart:
                 case SfxId.AltarWin: return new SfxSettings { volume = 0.75f, minInterval = 0.5f, maxVoices = 2, priority = 6, maxDistance = 130f };
@@ -104,6 +142,11 @@ namespace Ilhado
                 case SfxId.ParachuteFold: return new SfxSettings { volume = 0.55f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 3, maxDistance = 25f };
                 case SfxId.ParachuteTear: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 6, maxDistance = 120f };
                 case SfxId.ParachuteWind: return new SfxSettings { volume = 0.55f, priority = 5, maxDistance = 45f };
+                case SfxId.BurnStart:
+                case SfxId.BurnStop:
+                case SfxId.BurnWater: return new SfxSettings { volume = 0.65f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 20f };
+                case SfxId.BurnPulse: return new SfxSettings { volume = 0.9f, minInterval = 0.2f, maxVoices = 2, priority = 6, maxDistance = 10f };
+                case SfxId.BurnLoop: return new SfxSettings { volume = 0.6f, priority = 6, maxDistance = 20f };
                 case SfxId.FireCrackle: return new SfxSettings { volume = 0.6f, priority = 3, maxDistance = 18f };
                 case SfxId.SwordSwing: return new SfxSettings { volume = 0.5f, pitchVariance = 0.04f, minInterval = 0.04f, maxVoices = 4, priority = 3, maxDistance = 20f };
                 case SfxId.SwordHeavy: return new SfxSettings { volume = 0.62f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 3, priority = 4, maxDistance = 28f };
@@ -139,6 +182,105 @@ namespace Ilhado
                 case SfxId.GeneratorLoop: return new SfxSettings { volume = 0.42f, priority = 4, maxDistance = 42f };
                 case SfxId.GeneratorStop: return new SfxSettings { volume = 0.6f, minInterval = 0.1f, maxVoices = 2, priority = 4, maxDistance = 38f };
                 case SfxId.WireSnag: return new SfxSettings { volume = 0.6f, pitchVariance = 0.06f, minInterval = 0.06f, maxVoices = 4, priority = 4, maxDistance = 28f };
+                case SfxId.VaultOpen:
+                case SfxId.VaultClose: return new SfxSettings { volume = 0.95f, minInterval = 0.2f, maxVoices = 2, priority = 6, maxDistance = 60f };
+                case SfxId.CardDeny: return new SfxSettings { volume = 0.6f, minInterval = 0.25f, maxVoices = 2, priority = 5, maxDistance = 22f };
+                case SfxId.PaperOpen:
+                case SfxId.PaperClose: return new SfxSettings { volume = 0.5f, pitchVariance = 0.05f, minInterval = 0.05f, maxVoices = 2, priority = 5, unscaled = true };
+                case SfxId.PaperFound: return new SfxSettings { volume = 0.5f, minInterval = 0.5f, maxVoices = 1, priority = 6, unscaled = true };
+                case SfxId.DrownedIdle: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.15f, priority = 2, maxDistance = 24f };
+                case SfxId.DrownedRise: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.1f, priority = 5, maxDistance = 36f };
+                case SfxId.DrownedAttack: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.08f, priority = 3, maxDistance = 28f };
+                case SfxId.DrownedSpit: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.1f, priority = 4, maxDistance = 34f };
+                case SfxId.DrownedDeath: return new SfxSettings { volume = 0.75f, pitchVariance = 0.06f, minInterval = 0.08f, priority = 3, maxDistance = 32f };
+                case SfxId.LureHum: return new SfxSettings { volume = 0.6f, pitchVariance = 0.02f, minInterval = 1f, maxVoices = 2, priority = 4, maxDistance = 46f };
+                case SfxId.LureOut: return new SfxSettings { volume = 0.8f, pitchVariance = 0.03f, minInterval = 0.1f, maxVoices = 3, priority = 5, maxDistance = 40f };
+                case SfxId.LureScream: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 6, maxDistance = 60f };
+                case SfxId.LureDeath: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 2, priority = 4, maxDistance = 44f };
+                case SfxId.DrillSpin: return new SfxSettings { volume = 0.75f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 5, maxDistance = 48f };
+                case SfxId.DrillGrind: return new SfxSettings { volume = 0.6f, priority = 5, maxDistance = 34f };
+                case SfxId.DrillBurst: return new SfxSettings { volume = 0.95f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 70f };
+                case SfxId.CrabVoice: return new SfxSettings { volume = 0.65f, pitchVariance = 0.07f, minInterval = 0.15f, maxVoices = 3, priority = 3, maxDistance = 32f };
+                case SfxId.CrabDeath: return new SfxSettings { volume = 0.9f, pitchVariance = 0.03f, minInterval = 0.2f, maxVoices = 2, priority = 5, maxDistance = 60f };
+                case SfxId.DiverBreath: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.4f, maxVoices = 2, priority = 4, maxDistance = 26f };
+                case SfxId.DiverStep: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 4, maxDistance = 38f };
+                case SfxId.DiverRoar: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.4f, maxVoices = 2, priority = 6, maxDistance = 75f };
+                case SfxId.AnchorSwing: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 3, priority = 5, maxDistance = 34f };
+                case SfxId.AnchorSlam: return new SfxSettings { volume = 0.95f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 75f };
+                case SfxId.ChainRattle: return new SfxSettings { volume = 0.65f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 3, priority = 4, maxDistance = 36f };
+                case SfxId.PortholeCrack: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 5, maxDistance = 36f };
+                case SfxId.PortholeBreak: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, minInterval = 0.2f, maxVoices = 2, priority = 6, maxDistance = 60f };
+                case SfxId.ParasiteIdle: return new SfxSettings { volume = 0.55f, pitchVariance = 0.06f, minInterval = 0.15f, maxVoices = 4, priority = 2, maxDistance = 24f };
+                case SfxId.ParasiteCall: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 40f };
+                case SfxId.ParasiteLeap: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 4, priority = 4, maxDistance = 34f };
+                case SfxId.ParasiteLatch: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 24f };
+                case SfxId.ParasiteDrain: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 3, priority = 5, maxDistance = 18f };
+                case SfxId.ParasiteTear: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 28f };
+                case SfxId.ParasiteHurt: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.08f, maxVoices = 4, priority = 3, maxDistance = 28f };
+                case SfxId.ParasiteDeath: return new SfxSettings { volume = 0.75f, pitchVariance = 0.06f, minInterval = 0.08f, maxVoices = 4, priority = 3, maxDistance = 34f };
+                case SfxId.HostMoan: return new SfxSettings { volume = 0.6f, pitchVariance = 0.06f, minInterval = 0.2f, maxVoices = 4, priority = 2, maxDistance = 28f };
+                case SfxId.HostAggro: return new SfxSettings { volume = 0.72f, pitchVariance = 0.05f, minInterval = 0.15f, maxVoices = 4, priority = 4, maxDistance = 46f };
+                case SfxId.HostLash: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.08f, maxVoices = 4, priority = 4, maxDistance = 32f };
+                case SfxId.HostHurt: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.12f, maxVoices = 3, priority = 3, maxDistance = 28f };
+                case SfxId.HostDeath: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 4, priority = 3, maxDistance = 34f };
+                case SfxId.HostBirth: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 3, priority = 5, maxDistance = 34f };
+                case SfxId.SeerVoice: return new SfxSettings { volume = 0.55f, pitchVariance = 0.05f, minInterval = 0.3f, maxVoices = 3, priority = 3, maxDistance = 34f };
+                case SfxId.SeerCharge: return new SfxSettings { volume = 0.75f, pitchVariance = 0.03f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 55f };
+                case SfxId.SeerCast: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 4, priority = 6, maxDistance = 70f };
+                case SfxId.SeerBurst: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.04f, maxVoices = 5, priority = 5, maxDistance = 60f };
+                case SfxId.SeerBlink: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.05f, maxVoices = 4, priority = 6, maxDistance = 48f };
+                case SfxId.SeerHurt: return new SfxSettings { volume = 0.6f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 3, priority = 3, maxDistance = 32f };
+                case SfxId.SeerDeath: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.2f, maxVoices = 2, priority = 5, maxDistance = 60f };
+                case SfxId.BulwarkVoice: return new SfxSettings { volume = 0.65f, pitchVariance = 0.04f, minInterval = 0.4f, maxVoices = 3, priority = 3, maxDistance = 42f };
+                case SfxId.BulwarkRoar: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 6, maxDistance = 110f };
+                case SfxId.BulwarkStep: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 3, priority = 3, maxDistance = 40f };
+                case SfxId.BulwarkClang: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.04f, maxVoices = 5, priority = 4, maxDistance = 48f };
+                case SfxId.BulwarkSlam: return new SfxSettings { volume = 0.95f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 80f };
+                case SfxId.BulwarkSac: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 3, priority = 6, maxDistance = 60f };
+                case SfxId.BulwarkHurt: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 3, priority = 3, maxDistance = 44f };
+                case SfxId.BulwarkDeath: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, minInterval = 0.5f, maxVoices = 2, priority = 6, maxDistance = 110f };
+                case SfxId.MoleRumble: return new SfxSettings { volume = 0.9f, priority = 7, maxDistance = 160f };
+                case SfxId.MoleBore: return new SfxSettings { volume = 0.95f, priority = 7, maxDistance = 90f };
+                case SfxId.MoleEngine: return new SfxSettings { volume = 0.85f, priority = 7, maxDistance = 90f };
+                case SfxId.MoleCrush: return new SfxSettings { volume = 0.85f, priority = 6, maxDistance = 80f };
+                case SfxId.MoleAlarm: return new SfxSettings { volume = 0.8f, priority = 7, maxDistance = 120f };
+                case SfxId.MoleCrack: return new SfxSettings { volume = 0.85f, pitchVariance = 0.06f, minInterval = 0.05f, maxVoices = 4, priority = 6, maxDistance = 70f };
+                case SfxId.MoleBreach: return new SfxSettings { volume = 1f, pitchVariance = 0.02f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 220f };
+                case SfxId.MoleClaw: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 4, priority = 6, maxDistance = 70f };
+                case SfxId.MoleStress: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.4f, maxVoices = 2, priority = 5, maxDistance = 60f };
+                case SfxId.MoleClang: return new SfxSettings { volume = 0.7f, pitchVariance = 0.06f, minInterval = 0.04f, maxVoices = 5, priority = 4, maxDistance = 60f };
+                case SfxId.MoleSteam: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.08f, maxVoices = 4, priority = 5, maxDistance = 50f };
+                case SfxId.MoleOverload: return new SfxSettings { volume = 1f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 160f };
+                case SfxId.MoleBlast: return new SfxSettings { volume = 1f, pitchVariance = 0.02f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 260f };
+                case SfxId.MoleBlastFar: return new SfxSettings { volume = 0.9f, pitchVariance = 0.02f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 1200f };
+                case SfxId.MoleDebris: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.2f, maxVoices = 3, priority = 5, maxDistance = 70f };
+                case SfxId.MoleCrumble: return new SfxSettings { volume = 0.5f, pitchVariance = 0.08f, minInterval = 0.06f, maxVoices = 5, priority = 3, maxDistance = 26f };
+                case SfxId.MoleStop: return new SfxSettings { volume = 0.9f, minInterval = 0.5f, maxVoices = 2, priority = 7, maxDistance = 100f };
+                case SfxId.ZombieRise: return new SfxSettings { volume = 0.8f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 34f, standIn = SfxId.ZombieAggro, standInPitch = 0.85f };
+                case SfxId.ZombieMutate: return new SfxSettings { volume = 0.85f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 4, priority = 5, maxDistance = 60f, standIn = SfxId.MutantRoar, standInPitch = 1.38f };
+                case SfxId.RipperIdle: return new SfxSettings { volume = 0.6f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 2, maxDistance = 26f, standIn = SfxId.ZombieIdle, standInPitch = 1.32f };
+                case SfxId.RipperShriek: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 5, maxDistance = 55f, standIn = SfxId.ZombieAggro, standInPitch = 1.5f };
+                case SfxId.RipperAttack: return new SfxSettings { volume = 0.72f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 30f, standIn = SfxId.ZombieAttack, standInPitch = 1.33f };
+                case SfxId.RipperHurt: return new SfxSettings { volume = 0.6f, pitchVariance = 0.07f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 28f, standIn = SfxId.ZombieHurt, standInPitch = 1.35f };
+                case SfxId.RipperDeath: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 34f, standIn = SfxId.ZombieDeath, standInPitch = 1.32f };
+                case SfxId.BloaterIdle: return new SfxSettings { volume = 0.62f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 2, maxDistance = 28f, standIn = SfxId.ZombieIdle, standInPitch = 0.62f };
+                case SfxId.BloaterAggro: return new SfxSettings { volume = 0.72f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 44f, standIn = SfxId.ZombieAggro, standInPitch = 0.62f };
+                case SfxId.BloaterAttack: return new SfxSettings { volume = 0.72f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 30f, standIn = SfxId.ZombieAttack, standInPitch = 0.62f };
+                case SfxId.BloaterPuff: return new SfxSettings { volume = 0.8f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 4, priority = 5, maxDistance = 44f, standIn = SfxId.ZombieAggro, standInPitch = 0.62f };
+                case SfxId.BloaterSpit: return new SfxSettings { volume = 0.85f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 44f, standIn = SfxId.Spit, standInPitch = 0.6f };
+                case SfxId.AcidSplat: return new SfxSettings { volume = 0.75f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 40f, standIn = SfxId.KillGoo, standInPitch = 1.1f };
+                case SfxId.BloaterSwell: return new SfxSettings { volume = 0.85f, pitchVariance = 0.03f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 48f, standIn = SfxId.MutantRoar, standInPitch = 1.55f };
+                case SfxId.BloaterBurst: return new SfxSettings { volume = 0.95f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 70f, standIn = SfxId.KillGoo, standInPitch = 0.6f };
+                case SfxId.BloaterHurt: return new SfxSettings { volume = 0.65f, pitchVariance = 0.06f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 30f, standIn = SfxId.ZombieHurt, standInPitch = 0.65f };
+                case SfxId.BruteVoice: return new SfxSettings { volume = 0.7f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 40f, standIn = SfxId.ZombieIdle, standInPitch = 0.5f };
+                case SfxId.BruteAttack: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 4, maxDistance = 42f, standIn = SfxId.ZombieAttack, standInPitch = 0.6f };
+                case SfxId.BruteWindup: return new SfxSettings { volume = 0.7f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 4, priority = 5, maxDistance = 55f, standIn = SfxId.MutantRoar, standInPitch = 1.15f };
+                case SfxId.BruteSlam: return new SfxSettings { volume = 0.95f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 90f, standIn = SfxId.RockBreak, standInPitch = 0.72f };
+                case SfxId.BruteCrash: return new SfxSettings { volume = 0.9f, pitchVariance = 0.04f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 70f, standIn = SfxId.RockBreak, standInPitch = 0.6f };
+                case SfxId.BruteChange: return new SfxSettings { volume = 0.95f, pitchVariance = 0.02f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 110f, standIn = SfxId.MutantRoar, standInPitch = 0.72f };
+                case SfxId.BruteLash: return new SfxSettings { volume = 0.8f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 5, maxDistance = 40f, standIn = SfxId.Whoosh, standInPitch = 0.6f };
+                case SfxId.BruteHurt: return new SfxSettings { volume = 0.75f, pitchVariance = 0.05f, minInterval = 0.1f, maxVoices = 4, priority = 3, maxDistance = 44f, standIn = SfxId.ZombieHurt, standInPitch = 0.54f };
+                case SfxId.BruteDeath: return new SfxSettings { volume = 0.95f, pitchVariance = 0.03f, minInterval = 0.1f, maxVoices = 2, priority = 6, maxDistance = 90f, standIn = SfxId.ZombieDeath, standInPitch = 0.6f };
                 default: return new SfxSettings();
             }
         }

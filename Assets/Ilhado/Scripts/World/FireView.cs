@@ -114,6 +114,7 @@ namespace Ilhado
         {
             Unbind();
             EndGround();
+            if (close != null) Destroy(close.gameObject);
             if (current == this) current = null;
         }
 
@@ -133,6 +134,7 @@ namespace Ilhado
             EmitGrounds(now, dt);
             EmitTrees(now, dt);
             EmitBodies(now, dt);
+            UpdateSelf(dt);
             EmitHearths(dt);
             UpdateLamps(dt);
             UpdateVoices(dt);
@@ -159,10 +161,10 @@ namespace Ilhado
 
         float Detail(float distance, float reach) => distance > reach ? 0f : (Mathf.Clamp01(1.15f - distance / (reach * 0.75f)) * 0.8f + 0.2f) * ease;
 
-        void Flame(Vector3 position, float width, float life, bool low, float push, bool rooted = false)
+        void Flame(Vector3 position, float width, float life, bool low, float push, bool rooted = false, Vector3 drift = default)
         {
             var emit = new ParticleSystem.EmitParams { position = position, startLifetime = life, applyShapeToPosition = false };
-            emit.velocity = new Vector3(wind.x * 0.18f, push, wind.z * 0.18f);
+            emit.velocity = new Vector3(wind.x * 0.18f, push, wind.z * 0.18f) + drift;
             emit.startSize3D = low ? new Vector3(width * 1.9f, width * 0.95f, width) : new Vector3(width, width * 2f, width);
             emit.startColor = rooted ? Color.white : airborne;
             (low ? wide : tall).Emit(emit, 1);

@@ -11,6 +11,13 @@ namespace Ilhado
         const float probeReach = 0.45f;
         const float approachHeight = 46f;
         const float warnRoom = 90f;
+        const float freeAngle = 84f;
+        const float hardTouch = 13f;
+        const float guideReach = 330f;
+        const float guideHeight = 75f;
+        const float rollBrake = 9f;
+        const float coastTime = 3f;
+        const float restTime = 0.8f;
 
         public float cruiseSpeed = 50f;
         public float fastSpeed = 64f;
@@ -46,6 +53,7 @@ namespace Ilhado
         public bool isApproaching { get; private set; }
         public bool isLost { get; private set; }
         public bool isLeaving { get; private set; }
+        public bool isGuided { get; private set; }
         public float danger { get; private set; }
         public Vector3 aim { get; private set; } = Vector3.forward;
 
@@ -59,6 +67,7 @@ namespace Ilhado
         float takeoff = -10f;
         float lastSimulated = -10f;
         float landedAt = -10f;
+        float stuckTime;
         Vector3 course = Vector3.forward;
         Vector3 groundUp = Vector3.up;
         Vector3 shove;
@@ -70,7 +79,7 @@ namespace Ilhado
         public override float spoolSeconds => 1.3f;
         public override bool canRun => isRunnable && fuel.Value > 0f && !wasWet;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && isLandedShown;
-        public override float roomNeeded => Mathf.Max(kind == "b2" ? 11f : 4.6f, base.roomNeeded);
+        public override float roomNeeded => Mathf.Max(kind == "b2" ? 7.2f : 4f, base.roomNeeded);
         protected override bool canRest => isLanded || isTipped;
         protected override float boundsSlack => outerRoom + 60f;
 
@@ -88,7 +97,7 @@ namespace Ilhado
         {
             VehicleMotion next = base.BuildMotion();
             next.flags &= unchecked((byte)~(VehicleMotion.flagEngine | VehicleMotion.flagBrake));
-            if (isDriven && canRun) next.flags |= VehicleMotion.flagEngine;
+            if (isDriven && canRun && !isTowed) next.flags |= VehicleMotion.flagEngine;
             if (!isLanded) next.flags |= VehicleMotion.flagAir;
             if (isBoosting) next.flags |= VehicleMotion.flagSlide;
             if (isStalling) next.flags |= VehicleMotion.flagStall;
@@ -133,6 +142,9 @@ namespace Ilhado
                 isStalling = false;
                 return;
             }
+            bool stuck = !isLanded && !isDriven && altitude < 1.2f && linear.sqrMagnitude < 1f;
+            stuckTime = stuck ? stuckTime + dt : 0f;
+            if (stuckTime > restTime) isLanded = true;
             if (isLanded) Taxi(position, turn, linear);
             else Soar(position, turn, linear);
         }
@@ -198,6 +210,7 @@ namespace Ilhado
             isLeaving = false;
             isStalling = false;
             isApproaching = false;
+            isGuided = false;
             danger = 0f;
             sinking = 0f;
             climb = -Mathf.DeltaAngle(0f, turn.eulerAngles.x);
@@ -205,7 +218,7 @@ namespace Ilhado
             if (touching == 0 && gapMean > 0.5f)
             {
                 if (wasWet) return;
-                if (Mathf.Abs(pace) > stallSpeed * 0.8f) Lift(false);
+                if (linear.magnitude > stallSpeed * 0.8f) Lift(false);
                 else isLanded = altitude < 1.2f;
                 return;
             }
@@ -221,7 +234,7 @@ namespace Ilhado
             if (push > 0.05f) change = Mathf.Min((hurry ? boostSpeed : fastSpeed) - along, thrust * (hurry ? 1.5f : 1f) * push * dt);
             else if (isDriven && input.move.y < -0.05f && along > 0.6f) change = -Mathf.Min(along, wheelBrake * dt);
             else if (push < -0.05f) change = Mathf.Max(-3.6f - along, -5f * dt);
-            else change = -Mathf.Sign(along) * Mathf.Min(Mathf.Abs(along), (isDriven ? 3.2f : 9f) * dt);
+            else change = -Mathf.Sign(along) * Mathf.Min(Mathf.Abs(along), (isDriven && !(GameSettings.safeFlight && landedAt > 0f) ? 3.2f : rollBrake) * dt);
             along += change;
             across = Mathf.MoveTowards(across, 0f, 26f * dt);
             pace = along;
@@ -234,6 +247,7 @@ namespace Ilhado
             headingRate = Mathf.MoveTowards(headingRate, wanted, 240f * dt);
             course = ahead;
             aim = ahead;
+            if (push > 0.05f && Time.fixedTime > landedAt + 0.6f) landedAt = -10f;
             bool leave = powered && along > liftSpeed && (push > 0.05f || input.lift > 0.05f) && Time.fixedTime - landedAt > 0.6f;
             if (leave)
             {
@@ -253,7 +267,7 @@ namespace Ilhado
             isLanded = false;
             takeoff = powered ? Time.fixedTime : -10f;
             Vector3 linear = body.linearVelocity;
-            pace = Mathf.Max(0f, Mathf.Abs(pace));
+            pace = Mathf.Max(Mathf.Abs(pace), linear.magnitude);
             course = linear.sqrMagnitude > 4f ? linear.normalized : body.rotation * Vector3.forward;
             heading = body.rotation.eulerAngles.y;
             climb = Mathf.Max(powered ? 5f : 0f, climb);
@@ -280,7 +294,11 @@ namespace Ilhado
             isBoosting = powered && input.boost && move.y > -0.1f;
             bool slowing = isDriven && move.y < -0.1f;
             float goalYaw = heading;
-            float goalClimb = powered ? climb : -9f;
+            bool coasting = !isDriven && Time.time - pilotedAt < coastTime;
+            float goalClimb = powered || coasting ? climb : isDriven || pace < stallSpeed ? -9f : -diveLimit;
+            bool safe = isDriven && GameSettings.safeFlight;
+            float highest = safe ? climbLimit : freeAngle;
+            float lowest = safe ? diveLimit : freeAngle;
             if (isDriven && !steerFree)
             {
                 goalYaw = input.yaw;
@@ -290,9 +308,11 @@ namespace Ilhado
             if (Mathf.Abs(move.x) > 0.08f) goalYaw = heading + move.x * 80f;
             if (lift > 0.05f) goalClimb = Mathf.Max(goalClimb, 12f) + 22f * lift;
             else if (lift < -0.05f) goalClimb = Mathf.Min(goalClimb, 0f) + 26f * lift;
-            goalClimb = Mathf.Clamp(goalClimb, -diveLimit, climbLimit);
-            isApproaching = isDriven && altitude < approachHeight && (slowing || !powered || pace < gearSpeed && Time.fixedTime - takeoff > 6f);
-            bool leaving = powered && Time.fixedTime - takeoff < 7f && altitude < 24f;
+            goalClimb = Mathf.Clamp(goalClimb, -lowest, highest);
+            isGuided = safe && powered && !isBoosting && move.y < 0.1f && goalClimb < 1f && Time.fixedTime - takeoff > 8f && Lined(position);
+            slowing |= isGuided;
+            isApproaching = isDriven && altitude < approachHeight && (slowing || !powered || safe && pace < gearSpeed && Time.fixedTime - takeoff > 6f);
+            bool leaving = powered && Time.fixedTime - takeoff < (safe ? 7f : 2.5f) && altitude < 24f;
             isLeaving = leaving;
             if (leaving) goalClimb = Mathf.Max(goalClimb, lift < -0.05f ? 2f : 13f);
             else if (isApproaching && slowing && goalClimb > -4f && lift < 0.05f) goalClimb = Mathf.Min(goalClimb, 1f) - 5f;
@@ -300,12 +320,12 @@ namespace Ilhado
             KeepIn(position, ref goalYaw);
             float top = ceiling - position.y;
             goalClimb = Mathf.Min(goalClimb, top * 0.8f);
-            goalClimb = AvoidGround(position, goalClimb, lift, leaving);
+            goalClimb = AvoidGround(position, goalClimb, lift, leaving, safe);
             float steady = Mathf.Clamp01(pace / Mathf.Max(1f, stallSpeed));
             float hold = steady * steady;
             isStalling = pace < stallSpeed && !leaving;
             if (isStalling) goalClimb = Mathf.Min(goalClimb, Mathf.Lerp(-28f, 6f, hold));
-            if (!powered) goalClimb = Mathf.Min(goalClimb, Mathf.Lerp(-14f, 24f, Mathf.InverseLerp(stallSpeed, fastSpeed, pace)));
+            if (!powered && !coasting) goalClimb = Mathf.Min(goalClimb, Mathf.Lerp(-14f, 24f, Mathf.InverseLerp(stallSpeed, fastSpeed, pace)));
 
             float grip = Mathf.Lerp(0.45f, 1f, hold) * Mathf.Lerp(1f, 0.8f, Mathf.InverseLerp(fastSpeed, boostSpeed, pace));
             float most = turnRate * grip;
@@ -315,7 +335,7 @@ namespace Ilhado
             float rise = climbRate * grip * (danger > 0.5f ? 1.7f : 1f);
             float wantedClimb = Mathf.Clamp((goalClimb - climb) * agility, -rise, rise);
             climbNow = Mathf.MoveTowards(climbNow, wantedClimb, 260f * dt);
-            climb = Mathf.Clamp(climb + climbNow * dt, -diveLimit - 10f, climbLimit + 10f);
+            climb = Mathf.Clamp(climb + climbNow * dt, -Mathf.Min(lowest + 10f, freeAngle), Mathf.Min(highest + 10f, freeAngle));
 
             float slope = Mathf.Sin(climb * Mathf.Deg2Rad);
             float goalPace = isBoosting ? boostSpeed : slowing ? slowSpeed : move.y > 0.1f ? fastSpeed : isApproaching && !leaving ? Mathf.Min(pace, cruiseSpeed) : cruiseSpeed;
@@ -343,7 +363,9 @@ namespace Ilhado
             body.linearVelocity = next + Vector3.up * (9.81f * dt);
             if (touching == 0 || leaving && Time.fixedTime - takeoff < 1.2f || next.y > 0.6f) return;
             bool flat = groundUp.y > 0.86f && Mathf.Abs(bank) < 40f && !wasWet;
-            if (flat && -next.y < gentleTouch) Touchdown(position, -next.y);
+            if (!flat || !isDriven && pace > stallSpeed || -next.y > hardTouch) return;
+            if (-next.y > gentleTouch) ReportCrash(gentleSpeed + (-next.y - gentleTouch) * 1.6f, position, groundUp);
+            Touchdown(position, -next.y);
         }
 
         void KeepIn(Vector3 position, ref float goalYaw)
@@ -358,7 +380,7 @@ namespace Ilhado
             if (isLost) goalYaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
         }
 
-        float AvoidGround(Vector3 position, float goal, float lift, bool leaving)
+        float AvoidGround(Vector3 position, float goal, float lift, bool leaving, bool safe)
         {
             TerrainGenerator terrain = Game.terrain;
             danger = 0f;
@@ -386,7 +408,20 @@ namespace Ilhado
             if (need <= goal) return goal;
             if (isApproaching && !leaving && need < climb + 2f) return need;
             danger = Mathf.InverseLerp(0f, 22f, need - climb);
+            if (!safe) return goal;
             return Mathf.Min(need + 3f, climbLimit);
+        }
+
+        bool Lined(Vector3 position)
+        {
+            if (altitude > guideHeight || !AirStrip.Nearest(position, heading, out AirStrip.Line line)) return false;
+            Vector3 way = line.start - position;
+            way.y = 0f;
+            if (way.sqrMagnitude > guideReach * guideReach || Mathf.Abs(Mathf.DeltaAngle(heading, line.yaw)) > 32f) return false;
+            Quaternion turn = Quaternion.Euler(0f, line.yaw, 0f);
+            float ahead = Vector3.Dot(way, turn * Vector3.forward);
+            float aside = Mathf.Abs(Vector3.Dot(way, turn * Vector3.right));
+            return ahead > -line.length * 0.5f && aside < 14f + Mathf.Max(0f, ahead) * 0.3f;
         }
 
         void AlignRunway(Vector3 position, ref float goalYaw, float stick)

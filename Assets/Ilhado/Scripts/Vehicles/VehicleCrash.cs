@@ -67,11 +67,14 @@ namespace Ilhado
         }
 
         protected float carriedSpeed => carried.magnitude;
+        protected Vector3 carriedVelocity => carried;
 
         float Jolt(Collision contact, ContactPoint touch, Vehicle other)
         {
-            float jolt = Mathf.Max(contact.impulse.magnitude / Mathf.Max(1f, body.mass), (body.linearVelocity - carried).magnitude);
-            return crashExplodes && other == null ? Mathf.Max(jolt, -Vector3.Dot(carried, touch.normal)) : jolt;
+            if (isTowed) return Mathf.Max(0f, -Vector3.Dot(carried, touch.normal));
+            float change = (body.linearVelocity - carried).magnitude;
+            if (crashExplodes && other == null) return Mathf.Max(change, -Vector3.Dot(carried, touch.normal));
+            return Mathf.Max(contact.impulse.magnitude / Mathf.Max(1f, body.mass), change);
         }
 
         protected virtual float CrashWear(float jolt)
@@ -100,9 +103,14 @@ namespace Ilhado
             }
         }
 
+        protected virtual void OnServerCrash()
+        {
+        }
+
         public void ServerCrash()
         {
             if (!IsServer || !isRunnable) return;
+            OnServerCrash();
             crashed = true;
             health.Value = 0f;
             Blow();

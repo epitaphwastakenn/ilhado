@@ -97,6 +97,20 @@ namespace Ilhado
             looseCount = 0;
         }
 
+        public void EachDecor(System.Action<Mesh, Matrix4x4> visit)
+        {
+            for (int b = 0; b < buckets.Count; b++)
+            {
+                for (int index = 0; index < buckets[b].chunks.Length; index++)
+                {
+                    foreach (List<CombineInstance> spots in new[] { buckets[b].chunks[index], buckets[b].loose[index] })
+                    {
+                        for (int k = 0; spots != null && k < spots.Count; k++) visit(spots[k].mesh, spots[k].transform);
+                    }
+                }
+            }
+        }
+
         static bool IsLoose(Mesh mesh)
         {
             Bounds bounds = mesh.bounds;

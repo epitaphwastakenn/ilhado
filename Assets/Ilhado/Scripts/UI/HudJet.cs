@@ -16,6 +16,7 @@ namespace Ilhado
             Fly,
             Fight,
             Land,
+            Guided,
             Brake
         }
 
@@ -122,13 +123,13 @@ namespace Ilhado
         void Begin(VehicleJet next)
         {
             jet = next;
-            int seen = SaveFolders.isAutopilot ? 0 : PlayerPrefs.GetInt(lessonsKey, 0);
+            int seen = SaveFolders.isAutopilot ? 0 : Prefs.GetInt(lessonsKey, 0);
             teaching = seen < lessonLimit;
             flown = 0f;
             landedOnce = false;
             boarded = Time.unscaledTime;
             shownLesson = Lesson.None;
-            if (teaching && !SaveFolders.isAutopilot) PlayerPrefs.SetInt(lessonsKey, seen + 1);
+            if (teaching && !SaveFolders.isAutopilot) Prefs.SetInt(lessonsKey, seen + 1);
         }
 
         void LateUpdate()
@@ -219,6 +220,7 @@ namespace Ilhado
                 return teaching && Time.unscaledTime - boarded > lessonWait && jet.canRun ? Lesson.Run : Lesson.None;
             }
             flown += step;
+            if (jet.isGuided) return Lesson.Guided;
             if (!teaching || landedOnce) return Lesson.None;
             if (flown < 9f) return flown > 1.5f ? Lesson.Fly : Lesson.None;
             if (flown < 16f) return Lesson.Fight;
@@ -248,6 +250,7 @@ namespace Ilhado
                 case Lesson.Fly: return "Olhe para onde quer ir: o avião vai atrás";
                 case Lesson.Fight: return Key(GameInput.BoostKey()) + " turbo, " + Key(GameInput.AimLabel()) + " olhar em volta, " + Key(GameInput.KeyLabel(GameButton.Reload)) + " trocar de arma";
                 case Lesson.Land: return "Para pousar: aponte para a pista e segure " + Key(GameInput.BackKey());
+                case Lesson.Guided: return "Descendo para a pista. " + Key(GameInput.ForwardKey()) + " desiste do pouso";
                 case Lesson.Brake: return "Segure " + Key(GameInput.BackKey()) + " para frear";
                 default: return string.Empty;
             }

@@ -190,7 +190,7 @@ namespace Ilhado
             terrainShape.Sample(x, z, out TerrainTraits traits);
             if (traits.volcanic > 0.5f) return Refuse(4);
             float mean = sum / count;
-            level = Mathf.Max(mean, seaLevel + DeadzoneGround.MinimumLevel(biome));
+            level = Mathf.Max(mean, seaLevel + DeadzoneGround.minimumLevel);
             if (level - mean > 6f) return Refuse(5);
             penalty += (maximum - minimum) * 1.6f + (level - mean) * 4f;
             for (int r = 0; r < roads.Count; r++)
@@ -232,21 +232,35 @@ namespace Ilhado
         {
             float size = worldGeneration >= 3 ? DeadzoneGround.wideRadius : DeadzoneGround.radius;
             Deadzone.Place(site.info.position, size, site.yaw, biome);
-            EachZoneVertex(site, DeadzoneGround.reach, (index, x, z, distance) => heights[index] += DeadzoneGround.Relief(biome, x, z) * DeadzoneGround.Cover(distance));
+            DeadzoneSet set = MainSet();
+            if (set != null && set.pits.Length > 0) EachZoneVertex(site, DeadzoneGround.dryReach, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
             PaintZone(site.center, size);
+        }
+
+        public bool DryAt(float x, float z)
+        {
+            if (!Deadzone.exists) return false;
+            Vector3 middle = Deadzone.center;
+            return Sq(x - middle.x) + Sq(z - middle.z) < DeadzoneGround.dryReach * DeadzoneGround.dryReach;
+        }
+
+        public float WaterLevelAt(float x, float z) => DryAt(x, z) ? seaLevel - 1000f : seaLevel;
+
+        float[] LandHeights()
+        {
+            if (!Deadzone.exists) return heights;
+            var land = (float[])heights.Clone();
+            var place = new PoiSite { yaw = Deadzone.yaw, info = new PoiInfo { position = Deadzone.center } };
+            EachZoneVertex(place, DeadzoneGround.dryReach, (index, x, z, distance) => land[index] = Mathf.Max(land[index], seaLevel + 3f));
+            return land;
         }
 
         void TintDeadzone()
         {
             if (!Deadzone.exists) return;
             Vector3 center = Deadzone.center;
-            float radians = Deadzone.yaw * Mathf.Deg2Rad;
-            float cos = Mathf.Cos(radians);
-            float sin = Mathf.Sin(radians);
-            float reach = DeadzoneGround.reach + 8f;
-            if (Deadzone.wide) reach = DeadzoneGround.wideRadius + 20f;
+            float reach = Deadzone.radius + 20f;
             for (int i = 0; i < annexSites.Count; i++) reach = Mathf.Max(reach, Deadzone.Distance(annexSites[i].info.position) + annexSites[i].info.radius + annexHalo + 6f);
-            bool spread = Deadzone.wide || annexSites.Count > 0;
             int minI = Mathf.Clamp(Mathf.FloorToInt((center.x - reach - origin) / step), 0, cells - 1);
             int maxI = Mathf.Clamp(Mathf.FloorToInt((center.x + reach - origin) / step), 0, cells - 1);
             int minJ = Mathf.Clamp(Mathf.FloorToInt((center.z - reach - origin) / step), 0, cells - 1);
@@ -257,21 +271,16 @@ namespace Ilhado
                 {
                     float x = origin + (i + 0.5f) * step;
                     float z = origin + (j + 0.5f) * step;
-                    float dx = x - center.x;
-                    float dz = z - center.z;
                     int cell = j * cells + i;
                     Vector3 own = groundColors[cell];
                     float noise = paintNoise.Sample01(x * 0.045f + 91f, z * 0.045f + 17f);
                     float detail = paintNoise.Sample01(x * 0.19f + 5f, z * 0.19f + 77f);
                     var natural = new Color(own.x, own.y, own.z);
-                    if (spread)
-                    {
-                        var point = new Vector2(x, z);
-                        float weight = WideWeight(point, noise);
-                        float worn = 1f - DeadzoneGround.Step(-0.4f, 1.8f, DeadzonePathDistance(point) + (detail - 0.5f) * 1.4f);
-                        if (weight > 0f || worn > 0f) natural = DeadzoneGround.WideTint(biome, natural, noise, detail, weight, worn * 0.85f);
-                    }
-                    Color tinted = DeadzoneGround.Tint(biome, dx * cos - dz * sin, dx * sin + dz * cos, natural, noise, detail);
+                    var point = new Vector2(x, z);
+                    float weight = WideWeight(point, noise);
+                    float worn = 1f - DeadzoneGround.Step(-0.4f, 1.8f, DeadzonePathDistance(point) + (detail - 0.5f) * 1.4f);
+                    if (weight <= 0f && worn <= 0f) continue;
+                    Color tinted = DeadzoneGround.WideTint(biome, natural, noise, detail, weight, worn * 0.85f);
                     groundColors[cell] = new Vector3(tinted.r, tinted.g, tinted.b);
                 }
             });

@@ -201,6 +201,7 @@ namespace Ilhado
         float poisonTick;
         ulong poisonSource = DamageInfo.noClient;
         float deathTimer;
+        bool corpseSettled;
         bool dismissed;
         float dismissTimer;
         float rewardMultiplier = 1f;
@@ -332,7 +333,7 @@ namespace Ilhado
         public void ServerAlert(PlayerAgent player)
         {
             if (!IsServer || !isAlive || player == null || !player.isAlive || engaged || returning || dismissed) return;
-            if (IsSafe(player.transform.position)) return;
+            if (IsSafe(player.transform.position) || IsWarded(player.transform.position)) return;
             suspect = player;
             suspicion = Mathf.Max(suspicion, 0.8f);
             Vector2 blur = Random.insideUnitCircle * 2.5f;
@@ -461,6 +462,7 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             if (animState.Value == (byte)EnemyAnim.Dead) Soften();
+            TickPass(Time.deltaTime);
             if (!IsServer) return;
             long started = System.Diagnostics.Stopwatch.GetTimestamp();
             ServerTick(Time.deltaTime);
@@ -472,6 +474,7 @@ namespace Ilhado
             if (dt <= 0f) return;
             if (!isAlive)
             {
+                if (!corpseSettled) SettleCorpse(dt);
                 deathTimer -= dt;
                 if (deathTimer <= 0f && NetworkObject != null && NetworkObject.IsSpawned) NetworkObject.Despawn(true);
                 return;
@@ -520,7 +523,7 @@ namespace Ilhado
                 else if (bashTarget != null) desired = Bash(dt, position);
                 else if (engaged) desired = isRanged ? Shoot(dt, position) : Chase(dt, position);
                 else desired = Wander(dt, position);
-                if (desired.sqrMagnitude > 0.0001f) desired = AvoidWalls(position, desired, dt);
+                if (desired.sqrMagnitude > 0.0001f && !(special && behaviour.holdsCourse)) desired = AvoidWalls(position, desired, dt);
                 desired += Separation(position) * (moveSpeed * (navigating ? 0.6f : 1f));
                 if (!navigating) desired = AvoidObstacles(position, desired);
                 if (dodgeTimer > 0f)
@@ -584,6 +587,11 @@ namespace Ilhado
             if (dismissed) return;
             PlayerAgent attacker = Game.FindPlayer(clientId);
             if (attacker == null || !attacker.isAlive || IsSafe(attacker.transform.position)) return;
+            if (IsWarded(attacker.transform.position))
+            {
+                Withdraw();
+                return;
+            }
             if (returning && (leashRange <= 0f || Flat(attacker.transform.position - home).magnitude <= leashRange + 20f)) returning = false;
             if (target != null || returning) return;
             if (foe != null) SetFoe(null);
@@ -645,7 +653,7 @@ namespace Ilhado
                 return Vector3.zero;
             }
             Vector3 step = Travel(position, believed, dt);
-            if (navigating && navEnded || distance < 0.8f)
+            if (navigating && navEnded || distance < 0.8f && Mathf.Abs(vertical) < 2.2f)
             {
                 if (!knows && target != null && route != NavRoute.Partial)
                 {
@@ -718,7 +726,7 @@ namespace Ilhado
                 vitals.ApplySlow(Fraction(slowOnHit) * 100f, slowSeconds);
                 effect = 2;
             }
-            if (hitKnockback > 0f && victim.motor != null) victim.motor.AddImpulse(direction * hitKnockback + Vector3.up * (hitKnockback * 0.3f));
+            if (hitKnockback > 0f && victim.motor != null) victim.motor.ServerKnock(direction * hitKnockback + Vector3.up * (hitKnockback * 0.3f));
             if (effect != 0) StatusNoticeRpc(effect, RpcTarget.Single(victim.OwnerClientId, RpcTargetUse.Temp));
         }
 
@@ -1080,7 +1088,7 @@ namespace Ilhado
             knockback = Vector3.Lerp(knockback, Vector3.zero, 1f - Mathf.Exp(-knockbackDecay * dt));
             Vector3 step = KeepOnLand(position, (planarVelocity + knockback + perchSlide) * dt);
             perchSlide = Vector3.zero;
-            if (step.sqrMagnitude > 0f && !IsSafe(position) && IsSafe(position + step * 8f))
+            if (step.sqrMagnitude > 0f && (!IsSafe(position) && IsSafe(position + step * 8f) || IsBarred(position, step)))
             {
                 step = Vector3.zero;
                 planarVelocity = Vector3.zero;
@@ -1132,7 +1140,7 @@ namespace Ilhado
 
         static bool Walkable(TerrainGenerator terrain, Vector3 point)
         {
-            if (terrain.GetHeight(point.x, point.z) <= terrain.seaLevel - 1.1f) return false;
+            if (terrain.GetHeight(point.x, point.z) <= terrain.WaterLevelAt(point.x, point.z) - 1.1f) return false;
             return !terrain.IsCaveFootprint(point.x, point.z) || terrain.IsInsideCave(point + Vector3.up);
         }
 
@@ -1140,7 +1148,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return 1f;
-            return terrain.GetHeight(position.x, position.z) < terrain.seaLevel - 0.2f ? 0.65f : 1f;
+            return terrain.GetHeight(position.x, position.z) < terrain.WaterLevelAt(position.x, position.z) - 0.2f ? 0.65f : 1f;
         }
 
         void Turn(float dt)
@@ -1229,7 +1237,7 @@ namespace Ilhado
             }
             float ground = terrain.GetHeight(position.x, position.z);
             if (position.y > ground - 4f) return;
-            Place(new Vector3(position.x, Mathf.Max(ground, terrain.seaLevel) + 0.3f, position.z));
+            Place(new Vector3(position.x, Mathf.Max(ground, terrain.WaterLevelAt(position.x, position.z)) + 0.3f, position.z));
         }
 
         void Place(Vector3 position)
@@ -1351,6 +1359,17 @@ namespace Ilhado
             if (behaviour != null) behaviour.ServerDied(info);
             DiedFxRpc(center, info.direction);
             if (camp != null) camp.Forget(this);
+        }
+
+        void SettleCorpse(float dt)
+        {
+            Vector3 position = transform.position;
+            bool found = Physics.Raycast(position + Vector3.up * 0.3f, Vector3.down, out RaycastHit hit, 40f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+            float gap = found ? position.y - hit.point.y : 0f;
+            corpseSettled = moveStyle == MoveStyle.Fly || gap < 0.05f;
+            if (corpseSettled) return;
+            verticalSpeed = Mathf.Max(Mathf.Min(verticalSpeed, 0f) + gravity * dt, -30f);
+            transform.position = position + Vector3.down * Mathf.Min(gap, -verticalSpeed * dt);
         }
 
         PlayerAgent ResolveKiller(DamageInfo info)

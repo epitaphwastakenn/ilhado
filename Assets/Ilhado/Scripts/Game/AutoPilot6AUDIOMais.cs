@@ -54,7 +54,7 @@ namespace Ilhado
         {
             player.vitals.godMode = true;
             yield return new WaitForSeconds(1.5f);
-            GameSettings.ambienceVolume = 0f;
+            GameSettings.sessionAmbience = 0f;
             tally.Clear();
             SfxPlayer.instance.played += Tally;
             Vector3 home = player.transform.position;

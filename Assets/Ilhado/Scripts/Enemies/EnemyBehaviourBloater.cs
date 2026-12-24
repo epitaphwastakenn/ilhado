@@ -83,14 +83,14 @@ namespace Ilhado
             if (distance < swellRange && enemy.health01 < 0.55f)
             {
                 Enter(swelling);
-                CryRpc(SfxId.MutantRoar, 0.7f, 1.55f);
+                CryRpc(SfxId.BloaterSwell, 1f, 1f);
                 WarnRpc(GroundBelow(position) + Vector3.up * 0.05f, burstRadius, swellTime, lobColor);
                 return true;
             }
             if (spitTimer > 0f || distance < nearRange) return false;
             enemy.Face(target.transform.position - position);
             Enter(puffing);
-            CryRpc(SfxId.ZombieAggro, 0.9f, 0.62f);
+            CryRpc(SfxId.BloaterPuff, 1f, 1f);
             return true;
         }
 
@@ -99,7 +99,7 @@ namespace Ilhado
             if (gurgle <= 0f && enemy.health.Value > amount)
             {
                 gurgle = Random.Range(1.2f, 2.4f);
-                CryRpc(SfxId.ZombieHurt, 0.8f, Random.Range(0.6f, 0.7f));
+                CryRpc(SfxId.BloaterHurt, 0.9f, Random.Range(0.95f, 1.05f));
             }
             return amount;
         }
@@ -125,8 +125,7 @@ namespace Ilhado
             Telegraph(BossTelegraphShape.Hazard, point, pool, burstPool, lobColor);
             BossFx.Spawn(burstVfx, point + Vector3.up * 1.05f, Quaternion.identity, 1f);
             BossFx.Shake(point, 16f, 0.4f);
-            Sfx.PlayAt(SfxId.KillGoo, point, 1f, 0.6f);
-            Sfx.PlayAt(SfxId.SplashBig, point, 0.8f, 0.85f);
+            Sfx.PlayAt(SfxId.BloaterBurst, point);
         }
 
         protected override void Animate(float dt)
@@ -145,6 +144,7 @@ namespace Ilhado
             {
                 float t = Mathf.Clamp01(phaseAge / puffTime);
                 float fill = Mathf.Clamp01(t / 0.8f);
+                body.Blaze(0.45f + fill);
                 goal = 1f + 0.24f * fill * fill + Mathf.Sin(Time.time * 34f) * 0.012f * fill;
                 pose.hips.x -= 6f * fill;
                 pose.torso.x -= 12f * fill;
@@ -158,6 +158,8 @@ namespace Ilhado
             {
                 float t = Mathf.Clamp01(phaseAge / swellTime);
                 goal = 1f + 0.42f * t + Mathf.Sin(Time.time * 44f) * 0.03f * t;
+                body.Blaze(1f);
+                pose.gripL = pose.gripR = -0.4f * t;
                 pose.torso.x -= 16f * t;
                 pose.chest.x -= 20f * t;
                 pose.head = new Vector3(-40f * t, Mathf.Sin(Time.time * 38f) * 8f * t, 0f);

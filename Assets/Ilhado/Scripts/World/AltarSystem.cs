@@ -55,6 +55,8 @@ namespace Ilhado
         const float volleySeconds = 4.6f;
         const int maxWaves = 6;
         const int maxMinions = 8;
+        const float plinthLip = 0.08f;
+        const float plinthDrop = 1.55f;
 
         static readonly string[] islandGuardians = { "gosma", "pulga", "brutamonte", "pirata", "sapo_cuspidor", "caranguejo_escudeiro", "morcegao" };
         static readonly string[] tundraGuardians = { "lobo", "yeti_jovem", "gosma_gelo", "cacador", "aranha_gelo", "assombracao" };
@@ -180,14 +182,14 @@ namespace Ilhado
                 var spot = new Vector3((float)Math.Cos(angle) * distance, 0f, (float)Math.Sin(angle) * distance);
                 float apart = attempt < 5000 ? spacing : attempt < 9000 ? 110f : 72f;
                 float level = attempt < 2500 ? 0.45f : attempt < 6000 ? 0.8f : 1.3f;
-                if (!Fits(ref spot, spots, apart, level)) continue;
+                if (!Fits(ref spot, spots, apart, level, attempt < 9000 ? 10.8f : 7.6f)) continue;
                 spots.Add(spot);
-                Raise(spot, (float)random.NextDouble() * 360f, order[(spots.Count - 1) % order.Count], 0);
+                Raise(spot, OpenYaw(spot, (float)random.NextDouble() * 360f), order[(spots.Count - 1) % order.Count], 0);
             }
             Debug.Log($"[Altares] {spots.Count} altares erguidos.");
         }
 
-        bool Fits(ref Vector3 spot, List<Vector3> others, float apart, float level)
+        bool Fits(ref Vector3 spot, List<Vector3> others, float apart, float level, float clearing)
         {
             TerrainGenerator terrain = Game.terrain;
             for (int i = 0; i < others.Count; i++) if (BossBase.PlanarDistance(others[i], spot) < apart) return false;
@@ -196,28 +198,28 @@ namespace Ilhado
             if (Game.pois != null && (Game.pois.IsInsidePoi(spot, 25f) || BossBase.PlanarDistance(Game.pois.bossArena, spot) < 110f)) return false;
             float low = height;
             float high = height;
-            for (int ring = 0; ring < 2; ring++)
+            for (int ring = 0; ring < 3; ring++)
             {
-                float radius = ring == 0 ? 5f : 9f;
+                float radius = ring == 0 ? 2.6f : ring == 1 ? 5.2f : 8.4f;
                 for (int i = 0; i < 12; i++)
                 {
                     float x = spot.x + Mathf.Cos(i * Mathf.PI / 6f) * radius;
                     float z = spot.z + Mathf.Sin(i * Mathf.PI / 6f) * radius;
                     float at = terrain.GetHeight(x, z);
                     if (at < terrain.seaLevel + 0.8f || terrain.IsCaveFootprint(x, z) || terrain.PaintAt(x, z) != GroundStyle.None) return false;
-                    if (ring == 0)
+                    if (ring < 2)
                     {
                         low = Mathf.Min(low, at);
                         high = Mathf.Max(high, at);
                     }
-                    else if (Mathf.Abs(at - height) > level * 2.4f)
+                    else if (high - at > plinthDrop || at - high > level)
                     {
                         return false;
                     }
                 }
             }
             if (high - low > level) return false;
-            terrain.QueryObstacles(spot, 6f, obstacles);
+            terrain.QueryObstacles(spot, clearing, obstacles);
             if (obstacles.Count > 0) return false;
             if (Game.building != null)
             {
@@ -226,8 +228,28 @@ namespace Ilhado
                 pieces.Clear();
                 if (taken) return false;
             }
-            spot.y = Mathf.Lerp(low, high, 0.75f);
+            spot.y = high - plinthLip;
             return true;
+        }
+
+        float OpenYaw(Vector3 spot, float yaw)
+        {
+            float best = yaw;
+            int fewest = int.MaxValue;
+            for (int i = 0; i < 24 && fewest > 0; i++)
+            {
+                float turned = yaw + i * 5f;
+                int blocked = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    Game.terrain.QueryObstacles(spot + ChallengeAltar.SpawnWay(turned, k) * ChallengeAltar.spawnRing, 1.8f, obstacles);
+                    blocked += obstacles.Count;
+                }
+                if (blocked >= fewest) continue;
+                fewest = blocked;
+                best = turned;
+            }
+            return best;
         }
 
         void Raise(Vector3 position, float yaw, string enemyId, int readyDay)
@@ -236,7 +258,7 @@ namespace Ilhado
             ChallengeAltar altar = spawned.GetComponent<ChallengeAltar>();
             altar.ServerSetup(enemyId, readyDay);
             spawned.GetComponent<NetworkObject>().Spawn(true);
-            for (int i = 0; i < 3; i++) Game.terrain.AddObstacle(position + Quaternion.Euler(0f, yaw + i * 120f, 0f) * Vector3.forward * 3.85f, 1.1f);
+            for (int i = 0; i < 3; i++) Game.terrain.AddObstacle(position + Quaternion.Euler(0f, yaw + i * 120f, 0f) * Vector3.forward * 3.85f, 1.25f);
             Game.terrain.AddObstacle(position, 1.2f);
         }
 

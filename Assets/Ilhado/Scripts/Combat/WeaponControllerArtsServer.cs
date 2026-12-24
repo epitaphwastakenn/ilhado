@@ -144,6 +144,7 @@ namespace Ilhado
             serverMove = move;
             serverMoveIndex = index;
             serverHit = hit;
+            if (EnemyBehaviourParasite.ServerSwing(player)) return;
             direction.Normalize();
             DamageSystem.SyncPhysics();
             bool remote = OwnerClientId != NetworkManager.ServerClientId;

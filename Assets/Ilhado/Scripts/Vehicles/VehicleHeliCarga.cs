@@ -11,6 +11,9 @@ namespace Ilhado
         const float reelSpeed = 3.4f;
         const float heaviest = 9000f;
         const int operatorSeat = 2;
+        const float partTime = 0.5f;
+        const float partGap = 1.4f;
+        const float partLimit = 8f;
 
         public Transform winch;
         public TowRope cable;
@@ -24,6 +27,8 @@ namespace Ilhado
         readonly HashSet<Vehicle> passed = new HashSet<Vehicle>();
         Vehicle held;
         Vehicle candidate;
+        Vehicle parting;
+        float partedAt;
         float reel = -1f;
         float wantedReel;
         float searchTimer;
@@ -42,7 +47,7 @@ namespace Ilhado
         public Vector3 winchVelocity => simulates && !body.isKinematic ? body.GetPointVelocity(winchPoint) : velocity;
         protected override bool guidesLanding => cargo == null && candidate == null;
         public override float roomNeeded => Mathf.Max(rotorRadius, base.roomNeeded);
-        protected override float hangDepth => cargo != null ? Mathf.Max(0f, reel + held.shape.size.y - winchLocal.y + 0.9f) : 0f;
+        protected override float hangDepth => cargo != null ? Mathf.Max(0f, reel + held.roofHeight - held.shape.min.y - winchLocal.y + 0.9f) : 0f;
 
         public bool worksWinch
         {
@@ -93,6 +98,49 @@ namespace Ilhado
             }
         }
 
+        public void LetGo(Vehicle other)
+        {
+            if (other == null || !passed.Contains(other)) return;
+            if (parting != null && parting != other) PassBy(parting, true);
+            parting = other;
+            partedAt = Time.time;
+        }
+
+        void Separate()
+        {
+            if (ReferenceEquals(parting, null)) return;
+            float since = Time.time - partedAt;
+            if (parting != null && parting.towedBy.Value != NetworkObjectId)
+            {
+                if (since < partTime) return;
+                Vector3 gap = transform.position - parting.transform.position;
+                bool apart = new Vector2(gap.x, gap.z).magnitude > roomNeeded + parting.roomNeeded || gap.y > parting.roofHeight + partGap || gap.y < -roofHeight - partGap;
+                if (!apart && since < partLimit) return;
+                if (!apart && Overlaps(parting))
+                {
+                    partedAt = Time.time - partLimit + partTime;
+                    return;
+                }
+                PassBy(parting, true);
+            }
+            parting = null;
+        }
+
+        bool Overlaps(Vehicle other)
+        {
+            for (int i = 0; i < chassis.Length; i++)
+            {
+                for (int k = 0; k < other.chassis.Length; k++)
+                {
+                    Collider mine = chassis[i];
+                    Collider theirs = other.chassis[k];
+                    if (mine == null || theirs == null || !mine.enabled || !theirs.enabled || !mine.bounds.Intersects(theirs.bounds)) continue;
+                    if (Physics.ComputePenetration(mine, mine.transform.position, mine.transform.rotation, theirs, theirs.transform.position, theirs.transform.rotation, out _, out _)) return true;
+                }
+            }
+            return false;
+        }
+
         public override Vector3 SavePosition()
         {
             Vehicle hanging = cargo;
@@ -115,6 +163,7 @@ namespace Ilhado
         {
             if (IsServer) ServerRelease(false);
             passed.Clear();
+            parting = null;
             base.OnNetworkDespawn();
         }
 
@@ -124,6 +173,7 @@ namespace Ilhado
             if (IsServer) Supervise();
             if (cargo == null) reel = -1f;
             Burden();
+            Separate();
             bool works = worksWinch;
             if (works && !worked) HudHook.Show(this);
             worked = works;
@@ -175,7 +225,7 @@ namespace Ilhado
                 if (searchTimer <= 0f)
                 {
                     searchTimer = searchGap;
-                    candidate = isLandedShown ? null : FindCatch();
+                    candidate = isLandedShown || isTowed ? null : FindCatch();
                 }
             }
             if (!GameInput.firePressed || Time.time - asked < 0.4f) return;
@@ -225,7 +275,7 @@ namespace Ilhado
 
         public bool ServerCatch(Vehicle other)
         {
-            if (!IsServer || load.Value != 0 || !Catchable(other)) return false;
+            if (!IsServer || load.Value != 0 || isTowed || !Catchable(other)) return false;
             if (other is VehicleHeliCarga crane) crane.ServerRelease(false);
             load.Value = other.NetworkObjectId;
             other.ServerHang(this);
@@ -273,11 +323,10 @@ namespace Ilhado
 
         public override string ControlHints(bool pilot)
         {
-            string Tag(string label) => "<b>" + UiKit.Colored("[" + label + "]", UiTheme.accent) + "</b>";
-            if (pilot) return Tag(GameInput.FireLabel()) + " fisgar   " + Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + Tag(GameInput.BoostKey()) + " acelerar   " + Key(GameButton.Interact) + " sair";
+            if (pilot) return Tag(GameInput.FireLabel()) + " fisgar   " + Tag(GameInput.RiseLabel()) + " subir   " + Tag(GameInput.CrouchLabel()) + " descer   " + Tag(GameInput.MoveKeys()) + " voar   " + Tag(GameInput.LookKeys()) + " virar   " + Tag(GameInput.BoostKey()) + " acelerar   " + Tag(GameInput.AimLabel()) + " olhar em volta   " + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LampHint() + LockKeyHint();
             PlayerAgent local = Game.localPlayer;
             if (local == null || local.seat == null || local.seat.index != operatorSeat) return base.ControlHints(false);
-            return Tag(GameInput.FireLabel()) + " fisgar e soltar   " + Key(GameButton.Interact) + " descer   " + Key(GameButton.Perspective) + " câmera";
+            return Tag(GameInput.FireLabel()) + " fisgar e soltar   " + Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera";
         }
     }
 }

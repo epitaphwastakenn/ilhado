@@ -245,14 +245,14 @@ namespace Ilhado
 
         static int ReadInt(string key, int fallback)
         {
-            if (session == null) return PlayerPrefs.GetInt(key, fallback);
+            if (session == null) return Prefs.GetInt(key, fallback);
             return session.TryGetValue(key, out int value) ? value : fallback;
         }
 
         static void WriteInt(string key, int value)
         {
             if (session != null) session[key] = value;
-            else PlayerPrefs.SetInt(key, value);
+            else Prefs.SetInt(key, value);
         }
     }
 }

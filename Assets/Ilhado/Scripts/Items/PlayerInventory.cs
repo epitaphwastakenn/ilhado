@@ -634,6 +634,7 @@ namespace Ilhado
         {
             structureDirty = false;
             heldDataDirty = false;
+            maskDataDirty = false;
             if (heldSlot.Value != 0 && heldStack.isEmpty) heldSlot.Value = 0;
             flushedStructure = model.structureVersion;
             flushedVersion = model.version;
@@ -652,15 +653,22 @@ namespace Ilhado
         {
             flushedVersion = model.version;
             bool heldOnly = heldDataDirty;
+            bool maskOnly = maskDataDirty;
             heldDataDirty = false;
+            maskDataDirty = false;
+            if (visualsDirty) UpdateVisuals();
             if (IsOwner)
             {
                 RaiseOwnerChanged();
                 return;
             }
             ItemLocation location = heldLocation;
-            if (heldOnly && !location.isNone) HeldDataRpc(location, heldStack.data);
-            else SyncRpc(model.ToSnapshot());
+            if (!heldOnly && !maskOnly || heldOnly && location.isNone) SyncRpc(model.ToSnapshot());
+            else
+            {
+                if (heldOnly) HeldDataRpc(location, heldStack.data);
+                if (maskOnly) MaskDataRpc(model.Equipped(EquipSlot.Mask).data);
+            }
             changed?.Invoke();
         }
 

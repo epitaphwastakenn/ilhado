@@ -280,6 +280,13 @@ namespace Ilhado
             EnsureInitialized();
             if (!GroupFor(slot, out CharacterPartGroup group, out int variantCount)) return;
             int index = (int)group;
+            if (slot == EquipSlot.Mask && item == null)
+            {
+                if (groupVariants[index] < 0) return;
+                groupVariants[index] = -1;
+                RefreshVisibility();
+                return;
+            }
             int variant = item != null ? StyleFor(item, variantCount) : -1;
             Color tint = item != null ? (Color)item.tint : Color.white;
             if (groupVariants[index] == variant && groupTints[index] == tint) return;

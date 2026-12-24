@@ -31,6 +31,8 @@ namespace Ilhado.EditorTools
         public static Material circle;
         public static Material vapor;
         public static Material closeFlame;
+        public static Material handFlame;
+        public static Material burnScreen;
         public static Material hearth;
         public static Material hearthBed;
         public static Material blades;
@@ -106,6 +108,16 @@ namespace Ilhado.EditorTools
             closeFlame.SetFloat("_NearTo", 0.01f);
             closeFlame.SetFloat("_Softness", 0.02f);
             closeFlame.SetFloat("_Ahead", 0f);
+            handFlame = Flame("FxFlameHands", FxTextures.flame);
+            handFlame.SetFloat("_NearFrom", 0.08f);
+            handFlame.SetFloat("_NearTo", 0.2f);
+            handFlame.SetFloat("_Ahead", 0.03f);
+            handFlame.SetFloat("_Free", 1f);
+            handFlame.SetFloat("_GlowGain", 1.35f);
+            handFlame.SetFloat("_Smoke", 0.12f);
+            burnScreen = Create("Ilhado/BurnScreen", "FxBurnScreen");
+            burnScreen.SetTexture("_Tall", FxTextures.flame);
+            burnScreen.SetTexture("_Wide", FxTextures.wall);
             blast = Save(blast);
             smoke = Save(smoke);
             drift = Save(drift);
@@ -124,6 +136,8 @@ namespace Ilhado.EditorTools
             circle = Save(circle);
             vapor = Save(vapor);
             closeFlame = Save(closeFlame);
+            handFlame = Save(handFlame);
+            burnScreen = Save(burnScreen);
             hearth = Save(hearth);
             hearthBed = Save(hearthBed);
             torch = Save(torch);

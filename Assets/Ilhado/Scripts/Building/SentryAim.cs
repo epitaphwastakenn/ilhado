@@ -99,6 +99,12 @@ namespace Ilhado
                 BossBase boss = bosses[i];
                 if (Defenses.Prey(boss)) Weigh(boss, boss.center, boss.transform.position + Vector3.up * (boss.height * 0.8f), sight + boss.radius, -boss.radius, from, ref best, ref bestPoint, ref bestScore);
             }
+            MoleSystem drills = MoleSystem.instance;
+            for (int i = 0; drills != null && i < drills.visible.Count; i++)
+            {
+                MoleBody drill = drills.visible[i].body;
+                if (drill != null && drill.isAlive && Defenses.Prey(drill, piece)) Weigh(drill, drill.center, drill.center + Vector3.up * 1.2f, sight + MoleRig.radius, -9f, from, ref best, ref bestPoint, ref bestScore);
+            }
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {
@@ -179,6 +185,10 @@ namespace Ilhado
                     point += boss.center - targetCenter;
                     speed = boss.velocity;
                     break;
+                case MoleBody drill:
+                    point += drill.center - targetCenter;
+                    speed = drill.velocity;
+                    break;
                 case PlayerAgent player:
                     point += player.eyePosition - targetCenter;
                     speed = player.motor != null ? player.motor.velocity : Vector3.zero;
@@ -200,6 +210,7 @@ namespace Ilhado
             {
                 case Enemy enemy: targetCenter = enemy.center; break;
                 case BossBase boss: targetCenter = boss.center; break;
+                case MoleBody drill: targetCenter = drill.center; break;
                 case PlayerAgent player: targetCenter = player.eyePosition; break;
             }
         }

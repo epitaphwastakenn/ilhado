@@ -124,13 +124,13 @@ Dez armas brancas com combos, golpes carregados, guarda e aparar. Tem espada, al
 
 ## Zona Morta
 
-Um avião caído, uma usina destruída, um laboratório partido ao meio. Em volta, hospital, escola, abrigos e túneis para uma tarde inteira de exploração. Sem máscara de gás você não dura meio minuto lá dentro. Com ela, ainda faltam os zumbis e os mutantes que guardam o melhor saque do jogo.
+Uma estação de perfuração na Ilha, uma usina nuclear na Tundra, um instituto de pesquisa no Deserto. Cada uma é um lugar só, enorme, com cerca de 50 salas em vários andares, criaturas próprias e portas blindadas que pedem o cartão certo. A máscara de gás dura 3 minutos e quebra: leve reserva, ache as salas de ar limpo e não se perca.
 
-| Ilha | Tundra | Deserto |
+| Perfuração Marulho | Usina Aurora | Instituto Meridiano |
 | :---: | :---: | :---: |
-| ![Posto de quarentena](docs/zona-ilha.jpg) | ![Cemitério de carros](docs/zona-tundra.jpg) | ![Entrada da zona no Deserto](docs/zona-deserto.jpg) |
+| ![Perfuração Marulho](docs/zona-ilha.jpg) | ![Usina Aurora](docs/zona-tundra.jpg) | ![Instituto Meridiano](docs/zona-deserto.jpg) |
 
-![Um mutante na escola abandonada](docs/zona-escola.jpg)
+![Dentro de uma Zona Morta](docs/zona-dentro.jpg)
 
 ## A cidade tem lei
 
@@ -160,6 +160,12 @@ Siga o feixe roxo no céu e chame três inimigos gigantes. Sozinho é quase suic
 Para quando C4 não resolve: marque o alvo, corra e olhe para o céu. Dá para ver do outro lado do mapa.
 
 ![O canhão orbital visto do mar](docs/orbital.jpg)
+
+## Toupeira
+
+Base em caverna não é mais segura. Marque um ponto lá dentro e uma máquina gigante fura a montanha, estoura a parede e avança até explodir.
+
+![A Toupeira avançando na caverna](docs/toupeira.jpg)
 
 ## Quando anoitece, fica escuro mesmo
 

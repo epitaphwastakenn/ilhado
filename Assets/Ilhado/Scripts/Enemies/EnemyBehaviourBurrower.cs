@@ -39,6 +39,7 @@ namespace Ilhado
         float rumbleTimer;
 
         public bool isBuried => phase.Value == tunnelling || phase.Value == warning;
+        public override bool passesPlayers => isBuried;
 
         public override void Enlarge(float scale)
         {
@@ -82,7 +83,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
             float ground = terrain.GetHeight(position.x, position.z);
-            if (ground < terrain.seaLevel - 0.1f || Mathf.Abs(position.y - ground) > 0.6f || terrain.IsCaveFootprint(position.x, position.z)) return false;
+            if (ground < terrain.WaterLevelAt(position.x, position.z) - 0.1f || Mathf.Abs(position.y - ground) > 0.6f || terrain.IsCaveFootprint(position.x, position.z)) return false;
             Vector3 top = new Vector3(position.x, ground + 1.1f, position.z);
             return !Physics.CheckSphere(top, 0.35f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
         }
@@ -192,7 +193,7 @@ namespace Ilhado
                 Vector3 push = Flat(victim.transform.position - position);
                 push = push.sqrMagnitude > 0.01f ? push.normalized : enemy.facing;
                 if (!enemy.Hurt(victim, eruptDamage, push, DamageSource.Melee)) continue;
-                if (victim.motor != null) victim.motor.AddImpulse(push * 2.5f + Vector3.up * eruptLift);
+                if (victim.motor != null) victim.motor.ServerKnock(push * 2.5f + Vector3.up * eruptLift);
             }
         }
 

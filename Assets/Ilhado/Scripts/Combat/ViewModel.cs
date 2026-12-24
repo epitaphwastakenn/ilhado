@@ -260,7 +260,7 @@ namespace Ilhado
             float crouchPose = Smooth(crouchWeight) * (1f - adsEase) * (1f - sprintPose) * (1f - reload.pose);
             float usePose = Smooth(useWeight);
 
-            bool uplink = AirstrikeRadio.HoldsOrbital(weapon.heldItem);
+            bool uplink = AirstrikeRadio.HoldsUplink(weapon.heldItem);
             Vector3 targetPosition = sprintOffset * sprintPose + crouchOffset * crouchPose + (uplink ? uplinkOffset : useOffset) * usePose;
             Vector3 targetRotation = sprintRotation * sprintPose + crouchRotation * crouchPose + (uplink ? uplinkRotation : useRotation) * usePose;
             if (usePose > 0.01f)

@@ -409,6 +409,44 @@ namespace Ilhado
                     }
                 }
             }
+            if (All("gas"))
+            {
+                Sheet sheet = Add("mascara", 330, 330, 16);
+                string[] hats = { string.Empty, "bone", "gorro", "capacete", "chapeu_cowboy", "ushanka" };
+                for (int side = 0; side < 2; side++)
+                {
+                    for (int i = 0; i < CharacterTraits.CountOf(Trait.Hair); i++)
+                    {
+                        CharacterProfile profile = CharacterProfile.Default();
+                        profile[Trait.Hair] = (byte)i;
+                        profile[Trait.HairColor] = (byte)(i % CharacterTraits.CountOf(Trait.HairColor));
+                        profile[Trait.FaceShape] = (byte)(i % 10);
+                        profile[Trait.Beard] = (byte)(i % 3 == 1 ? i % CharacterTraits.CountOf(Trait.Beard) : 0);
+                        profile[Trait.Skin] = (byte)(i % 7);
+                        profile[Trait.FaceGear] = (byte)(i % 4 == 3 ? i % CharacterTraits.CountOf(Trait.FaceGear) : 0);
+                        profile[Trait.Earrings] = (byte)(i % 5 == 2 ? 1 + i % 4 : 0);
+                        Cell(sheet, profile, side == 0 ? headFront : headBack, Only(EquipSlot.Mask, "mascara_gas"));
+                    }
+                }
+                for (int h = 1; h < hats.Length; h++)
+                {
+                    for (int i = 0; i < 16; i++)
+                    {
+                        CharacterProfile profile = CharacterProfile.Default();
+                        profile[Trait.Hair] = (byte)(i * 2 + h % 2);
+                        profile[Trait.HairColor] = (byte)(i % 5);
+                        profile[Trait.FaceShape] = (byte)((i + h) % 10);
+                        ItemDefinition hat = Game.items.Find(hats[h]);
+                        Action<CharacterModel> mask = Only(EquipSlot.Mask, "mascara_gas");
+                        Cell(sheet, profile, i % 4 == 3 ? headBack : i % 4 == 2 ? new PortraitFrame(80f, 3f, 0f, 1.62f, 0.86f) : headFront, model =>
+                        {
+                            mask(model);
+                            model.SetClothing(EquipSlot.Hat, hat);
+                            model.SetClothing(EquipSlot.Glasses, Game.items.Find("oculos_sol"));
+                        });
+                    }
+                }
+            }
             if (All("shapes"))
             {
                 Sheet sheet = Add("formatos", 400, 400, 10);

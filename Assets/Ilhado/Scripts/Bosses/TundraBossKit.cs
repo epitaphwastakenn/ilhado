@@ -73,7 +73,7 @@ namespace Ilhado
         public static void Knock(PlayerAgent player, Vector3 impulse)
         {
             if (player == null || player.motor == null || !player.isAlive) return;
-            player.motor.AddImpulse(impulse);
+            player.motor.ServerKnock(impulse);
         }
 
         public static void Slow(PlayerAgent player, float percent, float seconds)

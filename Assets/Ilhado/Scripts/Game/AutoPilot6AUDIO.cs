@@ -95,7 +95,7 @@ namespace Ilhado
             yield return new WaitForSeconds(1.5f);
             tap = pilot.gameObject.AddComponent<MixTap>();
             AudioListener.volume = 1f;
-            GameSettings.ambienceVolume = 0f;
+            GameSettings.sessionAmbience = 0f;
             SfxPlayer.instance.played += OnPlayed;
             int empty = 0;
             foreach (SfxId id in System.Enum.GetValues(typeof(SfxId)))
@@ -148,7 +148,7 @@ namespace Ilhado
             Check("parede", open.gain >= 0.9f && trunk.gain > 0.85f && thin.gain < 0.55f && thick.gain < thin.gain, $"aberto={open.gain:F2} tronco={trunk.gain:F2} parede={thin.gain:F2}/{thin.cutoff:F0}Hz rocha={thick.gain:F2}/{thick.cutoff:F0}Hz");
             yield return Caves(terrain);
             yield return Go(home);
-            GameSettings.ambienceVolume = 0.8f;
+            GameSettings.sessionAmbience = 0.8f;
             WeatherAudio weather = SfxPlayer.instance.GetComponent<WeatherAudio>();
             foreach (WeatherKind kind in new[] { WeatherKind.Storm, WeatherKind.Blizzard, WeatherKind.Sandstorm })
             {
@@ -162,7 +162,7 @@ namespace Ilhado
             }
             Weather.Clear();
             Cue("motor e rotor");
-            GameSettings.ambienceVolume = 0f;
+            GameSettings.sessionAmbience = 0f;
             SoundLoop engine = SoundLoop.Attach(null, SfxId.EngineDrive);
             engine.transform.position = Ahead(8f);
             engine.Play();

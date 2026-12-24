@@ -157,6 +157,12 @@ namespace Ilhado
             }
         }
 
+        protected void Credit(DamageInfo info)
+        {
+            lastBlow = info;
+            lastBlowTime = Time.time;
+        }
+
         protected void ServerWear(float amount)
         {
             if (!IsServer || !isRunnable || amount <= 0f) return;

@@ -32,7 +32,9 @@ namespace Ilhado
         public static Vector3 target => point;
         public static bool isValid => blockedText == null;
 
-        public static bool Holds(ItemDefinition item) => item != null && (item.id == AirstrikeSystem.itemId || HoldsOrbital(item));
+        public static bool Holds(ItemDefinition item) => item != null && (item.id == AirstrikeSystem.itemId || HoldsUplink(item));
+
+        public static bool HoldsUplink(ItemDefinition item) => HoldsOrbital(item) || MoleAim.Holds(item);
 
         public static bool HoldsOrbital(ItemDefinition item) => item != null && item.id == OrbitalSystem.itemId;
 
@@ -41,6 +43,7 @@ namespace Ilhado
             AirstrikeSystem system = AirstrikeSystem.instance;
             OrbitalSystem satellite = OrbitalSystem.instance;
             if (player == null || system == null || satellite == null || blocked) return false;
+            if (player.weapon != null && MoleAim.Holds(player.weapon.heldItem)) return MoleAim.Aim(player, false);
             bool upward = player.weapon != null && HoldsOrbital(player.weapon.heldItem);
             if (upward != orbital) shownDistance = -1;
             orbital = upward;
@@ -66,6 +69,7 @@ namespace Ilhado
         public static void Calling()
         {
             text = null;
+            MoleAim.Calling();
             if (Time.time < callUntil) Draw(true);
         }
 

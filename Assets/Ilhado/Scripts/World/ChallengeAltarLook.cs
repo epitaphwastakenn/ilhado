@@ -5,6 +5,8 @@ namespace Ilhado
 {
     public partial class ChallengeAltar
     {
+        const float echoRoom = 1.25f;
+
         static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int baseMapId = Shader.PropertyToID("_BaseMap");
@@ -12,6 +14,9 @@ namespace Ilhado
         static readonly Color angryColor = new Color(1f, 0.16f, 0.12f, 1f);
 
         public GameObject[] stones = new GameObject[0];
+        public GameObject[] rings = new GameObject[0];
+        public Transform halo;
+        public Renderer haloGlow;
         public Renderer floorGlow;
         public Renderer[] runes = new Renderer[0];
         public Transform[] crystals = new Transform[0];
@@ -31,6 +36,9 @@ namespace Ilhado
 
         MaterialPropertyBlock block;
         readonly Vector3[] crystalRest = new Vector3[3];
+        Vector3 haloRest;
+        float haloTurn;
+        float haloDroop;
         readonly float[] crystalGlow = new float[3];
         GameObject echo;
         string echoId;
@@ -55,6 +63,8 @@ namespace Ilhado
             Biome biome = Game.world != null && Game.world.map != null ? Game.world.map.biome : Biome.Island;
             int skin = biome == Biome.Tundra ? 1 : biome == Biome.Desert ? 2 : 0;
             for (int i = 0; i < stones.Length; i++) if (stones[i] != null) stones[i].SetActive(i == skin);
+            for (int i = 0; i < rings.Length; i++) if (rings[i] != null) rings[i].SetActive(i == skin);
+            haloRest = halo.localPosition;
             for (int i = 0; i < crystals.Length && i < 3; i++) crystalRest[i] = crystals[i].localPosition;
             for (int i = 0; i < rays.Length; i++) rays[i].gameObject.SetActive(false);
             glow = phase == AltarState.Cooling ? 0f : 1f;
@@ -163,6 +173,7 @@ namespace Ilhado
                 Shine(runes[i], tint, Mathf.Max(0.04f, crystalGlow[i] * wave));
             }
             Shine(floorGlow, tint, Mathf.Max(0.04f, glow));
+            AnimateHalo(now, summon, tint, dt);
             AnimateRays(now, summon, tint);
             AnimateParticles(now, summon);
             if (lamp != null)
@@ -179,6 +190,17 @@ namespace Ilhado
             rumbleTimer = Mathf.Lerp(0.42f, 0.14f, summon);
             BossFx.Shake(transform.position, 34f, 0.05f + summon * 0.13f);
             Sfx.PlayAt(SfxId.Zap, crystals[Random.Range(0, crystals.Length)].position, 0.25f + summon * 0.4f, 0.6f + summon * 0.7f);
+        }
+
+        void AnimateHalo(AltarState now, float summon, Color tint, float dt)
+        {
+            haloTurn = Mathf.Repeat(haloTurn - spin * 0.22f * dt, 360f);
+            haloDroop = Mathf.MoveTowards(haloDroop, now == AltarState.Cooling ? 1f : 0f, dt * 0.7f);
+            float bob = Mathf.Sin(clock * 0.9f) * 0.06f * (1f - haloDroop);
+            float quake = summon * summon * 0.025f;
+            halo.localPosition = haloRest + new Vector3(Mathf.Sin(clock * 41f) * quake, lift * 0.24f + bob - haloDroop * 0.3f, Mathf.Sin(clock * 47f) * quake);
+            halo.localRotation = Quaternion.Euler(haloDroop * 7f, haloTurn, haloDroop * 4f);
+            Shine(haloGlow, tint, Mathf.Max(0.04f, glow));
         }
 
         void AnimateBeam(AltarState now, float summon, float distance, Color tint, float dt)
@@ -243,7 +265,9 @@ namespace Ilhado
         {
             bool wanted = now == AltarState.Idle && distance < 120f;
             if (wanted && (echo == null || echoId != guardianId)) BuildEcho();
-            echoSize = Mathf.MoveTowards(echoSize, wanted ? 1f + charge01 * 0.25f : 0f, dt * 2.2f);
+            Camera view = HudProjection.LocalCamera();
+            bool crowded = view != null && distance < echoRoom && Mathf.Abs(view.transform.position.y - echoHolder.position.y - 1f) < echoRoom + 0.8f;
+            echoSize = Mathf.MoveTowards(echoSize, !wanted || crowded ? 0f : 1f + charge01 * 0.25f, dt * (crowded ? 6f : 2.2f));
             if (echo == null) return;
             if (echoSize <= 0f && !wanted)
             {

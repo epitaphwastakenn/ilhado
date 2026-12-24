@@ -95,9 +95,9 @@ namespace Ilhado
             TickGuests();
         }
 
-        public Enemy ServerSpawnGuest(string enemyId, Vector3 position, PlayerAgent prey, float seconds)
+        public Enemy ServerSpawnGuest(string enemyId, Vector3 position, PlayerAgent prey, float seconds, bool exact = false)
         {
-            Enemy enemy = ServerSpawn(enemyId, position, 1f);
+            Enemy enemy = ServerSpawn(enemyId, position, 1f, exact);
             if (enemy == null) return null;
             if (prey != null)
             {
@@ -364,7 +364,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             float ground = position.y;
-            if (terrain != null && terrain.isGenerated) ground = Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.seaLevel - 0.6f);
+            if (terrain != null && terrain.isGenerated) ground = Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.WaterLevelAt(position.x, position.z) - 0.6f);
             var top = new Vector3(position.x, ground + 2.5f, position.z);
             if (Physics.Raycast(top, Vector3.down, out RaycastHit hit, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) ground = hit.point.y;
             return new Vector3(position.x, ground + 0.05f, position.z);

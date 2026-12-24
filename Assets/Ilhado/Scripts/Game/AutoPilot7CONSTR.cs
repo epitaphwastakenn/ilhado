@@ -43,6 +43,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("constr7Rev", (owner, agent, t) => Begin(owner, agent, t, Review));
             AutoPilot.RegisterMode("constr7Mp", (owner, agent, t) => { if (Game.isServer) Begin(owner, agent, t, Together); });
             AutoPilot.ShareMode("constr7Mp");
+            RegisterSlants();
         }
 
         static void Begin(AutoPilot owner, PlayerAgent agent, float t, Func<IEnumerator> routine)
@@ -156,6 +157,7 @@ namespace Ilhado
                 spot.y = high;
                 if (low < Game.terrain.seaLevel + 1f || high - low > 3f || Physics.CheckSphere(spot + new Vector3(4f, 4f, 0f), 13f, Layers.worldMask | Layers.defaultMask) && nodes.Count == 0) continue;
                 if (Game.pois != null && Game.pois.pois.Any(poi => Vector2.Distance(new Vector2(poi.position.x, poi.position.z), new Vector2(spot.x, spot.z)) < poi.radius + 30f)) continue;
+                if (ChallengeAltar.Near(spot, ChallengeAltar.keepOut + 14f)) continue;
                 int trees = 0;
                 for (int n = 0; n < nodes.Count; n++)
                 {
@@ -236,7 +238,6 @@ namespace Ilhado
             Vector3 eye = At(0f, 1.6f, -0.6f);
             Build("parede no cateto de trás", "parede_madeira", eye, At(cell, 0.05f, -half + 0.1f), 0f, At(cell, 0f, -half), 0f, 180f);
             Build("parede diagonal no lado comprido", "parede_diagonal_madeira", eye, At(cell - 0.2f, 0.02f, -0.1f), 0f, At(cell, 0f, 0f), 45f, 180f);
-            Refuse("parede comum não entra no lado comprido", "parede_madeira", At(cell, 0f, 0f), 45f);
             Refuse("parede comum não entra na borda que não existe", "parede_madeira", At(cell, 0f, half), 0f);
             Refuse("parede diagonal virada para o lado errado", "parede_diagonal_madeira", At(cell, 0f, 0f), 135f);
             Build("parede diagonal em cima de parede diagonal", "parede_diagonal_madeira", eye, At(cell, 2.9f, 0f), 0f, At(cell, storey, 0f), 45f, 180f);
@@ -428,7 +429,7 @@ namespace Ilhado
             int refused = 0;
             var reasons = new Dictionary<string, int>();
             string sample = string.Empty;
-            string[] all = { "fundacao_madeira", "parede_madeira", "piso_madeira", "escada_madeira", "meia_parede_madeira", "parede_diagonal_madeira", "fundacao_diagonal_madeira", "piso_diagonal_madeira", "rampa_madeira", "batente_madeira" };
+            string[] all = { "fundacao_madeira", "parede_madeira", "piso_madeira", "escada_madeira", "meia_parede_madeira", "parede_diagonal_madeira", "fundacao_diagonal_madeira", "piso_diagonal_madeira", "rampa_madeira", "batente_madeira", "janela_madeira" };
             for (int i = 0; i < 1600 && Game.building.count < 120; i++)
             {
                 string id = all[random.Next(all.Length)];
@@ -469,7 +470,7 @@ namespace Ilhado
         static bool Clash(StructurePiece a, StructurePiece b)
         {
             if (BuildText.IsWallLike(a.kind) && BuildText.IsWallLike(b.kind)) return false;
-            if (a.kind == PieceKind.DiagonalWall && BuildText.IsSurface(b.kind) || b.kind == PieceKind.DiagonalWall && BuildText.IsSurface(a.kind)) return false;
+            if (a.slanted && BuildText.IsSurface(b.kind) || b.slanted && BuildText.IsSurface(a.kind)) return false;
             foreach (Collider first in a.colliders)
             {
                 foreach (Collider second in b.colliders)

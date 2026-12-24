@@ -23,6 +23,8 @@ namespace Ilhado
             public Material combineMaterial;
             public Material material;
             public bool loose;
+            public ScatterSeat seat;
+            public SeatStyle stance;
         }
 
         struct Canopy
@@ -267,31 +269,40 @@ namespace Ilhado
                     if (queryBuffer.Count > 0) continue;
                 }
                 if (spacingCell > 0f && !IsSpaced(x, z, rule.minSpacing, spacingCell)) continue;
-                Quaternion rotation = rule.alignToNormal ? Quaternion.FromToRotation(Vector3.up, normal) : Quaternion.identity;
-                if (rule.randomYaw) rotation *= Quaternion.Euler(0f, yaw, 0f);
-                if (rule.tilt > 0f) rotation = Quaternion.AngleAxis((lean - 0.5f) * 2f * rule.tilt, Quaternion.Euler(0f, yaw * 1.7f, 0f) * Vector3.right) * rotation;
-                float baseY;
-                if (rule.alignToNormal) baseY = ground - rule.sink * scale;
-                else if (blocking && footprint > 0.2f) baseY = LowestGround(x, z, footprint * 0.85f, axis, reachAlong) - rule.sink;
-                else baseY = ground - (Mathf.Min(0.8f, Mathf.Tan(Mathf.Min(slope, 60f) * Mathf.Deg2Rad) * Mathf.Max(0.25f, rule.obstacleRadius * scale)) + rule.sink);
-                var position = new Vector3(x, baseY, z);
                 float stretchY = 1f + (stretch - 0.5f) * 2f * rule.heightJitter;
                 Vector3 prefabScale = variant.prefab.transform.localScale;
                 var scale3 = new Vector3(prefabScale.x * scale, prefabScale.y * scale * stretchY, prefabScale.z * scale);
+                Seating seating;
+                if (state.seat != null)
+                {
+                    seating = Settle(state.seat, x, z, rule.randomYaw ? yaw : 0f, scale3, state.stance);
+                    if (!seating.fits) continue;
+                }
+                else
+                {
+                    Quaternion rotation = rule.alignToNormal ? Quaternion.FromToRotation(Vector3.up, normal) : Quaternion.identity;
+                    if (rule.randomYaw) rotation *= Quaternion.Euler(0f, yaw, 0f);
+                    if (rule.tilt > 0f) rotation = Quaternion.AngleAxis((lean - 0.5f) * 2f * rule.tilt, Quaternion.Euler(0f, yaw * 1.7f, 0f) * Vector3.right) * rotation;
+                    float baseY;
+                    if (rule.alignToNormal) baseY = ground - rule.sink * scale;
+                    else if (blocking) baseY = LowestGround(x, z, footprint * 0.95f, axis, reachAlong) - rule.sink;
+                    else baseY = ground - (Mathf.Min(0.8f, Mathf.Tan(Mathf.Min(slope, 60f) * Mathf.Deg2Rad) * Mathf.Max(0.25f, rule.obstacleRadius * scale)) + rule.sink);
+                    seating = new Seating { position = new Vector3(x, baseY, z), rotation = rotation, scale = scale3 };
+                }
                 bool hushed = Hushed(x, z);
                 if (hushed)
                 {
                     if (blocking) MuteFootprint(x, ground, z, footprint, axis, reachAlong);
                 }
-                else if (state.combineMesh != null) AddCombined(state, rule, Matrix4x4.TRS(position, rotation, scale3));
+                else if (state.combineMesh != null) AddCombined(state, rule, seating.matrix);
                 else if (scatterBackdrop)
                 {
-                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, Matrix4x4.TRS(position, rotation, scale3), null);
+                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, null);
                 }
                 else
                 {
-                    ResourceNode node = PlaceInstance(variant.prefab, position, rotation, scale3, (ruleIndex + 1) * nodeIdStride + attempt);
-                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, Matrix4x4.TRS(position, rotation, scale3), node);
+                    ResourceNode node = PlaceInstance(variant.prefab, seating.position, seating.rotation, scale3, (ruleIndex + 1) * nodeIdStride + attempt);
+                    if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node);
                     else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));
                 }
                 if (spacingCell > 0f) spacing[SpacingKey(Mathf.FloorToInt(x / spacingCell), Mathf.FloorToInt(z / spacingCell))] = new Vector2(x, z);
@@ -346,6 +357,12 @@ namespace Ilhado
             var state = new VariantState { variant = variant, isNode = variant.prefab.GetComponent<ResourceNode>() != null };
             var renderer = variant.prefab.GetComponent<MeshRenderer>();
             if (renderer != null) state.material = variant.farMesh != null ? terrainMaterial : renderer.sharedMaterial;
+            ScatterSeat seat = ScatterSeat.Of(variant.prefab);
+            if (seat != null && seat.kind != SeatKind.Rooted)
+            {
+                state.seat = seat;
+                state.stance = StanceOf(rule, seat.kind);
+            }
             if (!rule.combine || state.isNode) return state;
             var filter = variant.prefab.GetComponent<MeshFilter>();
             if (filter == null || renderer == null || filter.sharedMesh == null || renderer.sharedMaterial == null) return state;

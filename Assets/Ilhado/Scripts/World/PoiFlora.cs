@@ -112,10 +112,23 @@ namespace Ilhado
                 var group = prefab.GetComponent<LODGroup>();
                 if (light && group != null && group.GetLODs().Length > 1 && group.GetLODs()[1].renderers.Length > 0) filter = group.GetLODs()[1].renderers[0].GetComponent<MeshFilter>();
                 Mesh mesh = filter != null ? filter.sharedMesh : null;
-                if (mesh != null && mesh.isReadable) sprout = new Sprout { points = mesh.vertices, normals = mesh.normals, paints = mesh.uv, order = mesh.triangles, bounds = mesh.bounds };
+                if (mesh != null && mesh.isReadable) sprout = new Sprout { points = mesh.vertices, normals = mesh.normals, paints = Paints(mesh), order = mesh.triangles, bounds = mesh.bounds };
             }
             sprouts[key] = sprout;
             return sprout;
+        }
+
+        static Vector2[] Paints(Mesh mesh)
+        {
+            Vector2[] paints = mesh.uv;
+            var coats = new List<Vector4>();
+            mesh.GetUVs(1, coats);
+            for (int i = 0; coats.Count == paints.Length && i + 2 < paints.Length; i += 3)
+            {
+                if ((coats[i].z + coats[i + 1].z + coats[i + 2].z) / 3f < 2.5f) continue;
+                for (int k = 0; k < 3; k++) paints[i + k] = new Vector2(coats[i].x, coats[i].y);
+            }
+            return paints;
         }
 
         public static bool Plant(

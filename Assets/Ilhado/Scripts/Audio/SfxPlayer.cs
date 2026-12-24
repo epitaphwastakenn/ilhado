@@ -60,6 +60,7 @@ namespace Ilhado
             if (GetComponent<AmbiencePlayer>() == null) gameObject.AddComponent<AmbiencePlayer>();
             if (GetComponent<SoundReverb>() == null) gameObject.AddComponent<SoundReverb>();
             if (GetComponent<WeatherAudio>() == null) gameObject.AddComponent<WeatherAudio>();
+            if (GetComponent<MenuMusic>() == null) gameObject.AddComponent<MenuMusic>();
         }
 
         void Start()
@@ -129,7 +130,7 @@ namespace Ilhado
             source.clip = clip;
             source.volume = Mathf.Clamp01(volume * entry.volume * (spatial ? heard.gain : 1f));
             float variance = entry.pitchVariance > 0f ? Random.Range(-entry.pitchVariance, entry.pitchVariance) : 0f;
-            source.pitch = Mathf.Clamp(pitch * (1f + variance), 0.05f, 3f);
+            source.pitch = Mathf.Clamp(pitch * entry.tone * (1f + variance), 0.05f, 3f);
             source.priority = Mathf.Clamp(128 - entry.priority * 16, 0, 256);
             source.reverbZoneMix = entry.unscaled ? 0f : spatial ? heard.wet : SoundSpace.earWet;
             if (spatial)
@@ -308,6 +309,11 @@ namespace Ilhado
                 SfxSettings entry = SfxLibrary.SettingsOf(id);
                 settings[i] = entry;
                 var samples = Resources.LoadAll<AudioClip>("FieldAudio/" + id);
+                if (samples.Length == 0 && entry.standInPitch > 0f)
+                {
+                    samples = Resources.LoadAll<AudioClip>("FieldAudio/" + entry.standIn);
+                    entry.tone = entry.standInPitch;
+                }
                 if (samples.Length > 0)
                 {
                     foreach (AudioClip sample in samples)

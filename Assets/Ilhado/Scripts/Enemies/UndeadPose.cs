@@ -22,6 +22,8 @@ namespace Ilhado
         public Vector3 shinR;
         public Vector3 footR;
         public Vector3 offset;
+        public float gripL;
+        public float gripR;
         public float tilt;
         public float roll;
         public float ground;
@@ -48,9 +50,40 @@ namespace Ilhado
             p.shinR += (b.shinR - a.shinR) * t;
             p.footR += (b.footR - a.footR) * t;
             p.offset += (b.offset - a.offset) * t;
+            p.gripL += (b.gripL - a.gripL) * t;
+            p.gripR += (b.gripR - a.gripR) * t;
             p.tilt += (b.tilt - a.tilt) * t;
             p.roll += (b.roll - a.roll) * t;
             p.ground += (b.ground - a.ground) * t;
+            return p;
+        }
+
+        static Vector3 Across(Vector3 turn) => new Vector3(turn.x, -turn.y, -turn.z);
+
+        public UndeadPose Mirrored()
+        {
+            UndeadPose p = this;
+            p.hips = Across(hips);
+            p.torso = Across(torso);
+            p.chest = Across(chest);
+            p.head = Across(head);
+            p.jaw = Across(jaw);
+            p.armL = Across(armR);
+            p.foreL = Across(foreR);
+            p.handL = Across(handR);
+            p.armR = Across(armL);
+            p.foreR = Across(foreL);
+            p.handR = Across(handL);
+            p.legL = Across(legR);
+            p.shinL = Across(shinR);
+            p.footL = Across(footR);
+            p.legR = Across(legL);
+            p.shinR = Across(shinL);
+            p.footR = Across(footL);
+            p.gripL = gripR;
+            p.gripR = gripL;
+            p.offset.x = -offset.x;
+            p.roll = -roll;
             return p;
         }
 

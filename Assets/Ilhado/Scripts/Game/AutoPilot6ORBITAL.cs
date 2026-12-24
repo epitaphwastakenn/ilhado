@@ -13,6 +13,7 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void RegisterOrbital()
         {
+            RegisterMole();
             Mode("o6Look", OrbitalLook);
             Mode("o6Siege", OrbitalSiege);
             Mode("o6Base", OrbitalBase);

@@ -49,5 +49,6 @@ namespace Ilhado
         public float height;
         public bool military;
         public bool interior;
+        public bool airtight;
     }
 }

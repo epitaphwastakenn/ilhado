@@ -143,19 +143,27 @@ namespace Ilhado.EditorTools
 
         static GameObject CloseFire()
         {
-            GameObject root = BuildKit.NewObject("FogoNosOlhos");
-            FxSpec licks = FlameSpec("Linguas", true, new Vector2(0.2f, 0.34f), new Vector2(0.45f, 0.85f), 13f);
-            licks.material = FireMaterials.closeFlame;
+            GameObject root = BuildKit.NewObject("FogoNosBracos");
+            var close = root.AddComponent<BurnClose>();
+            FxSpec licks = FlameSpec("Linguas", false, Vector2.one, Vector2.one, 0f);
+            licks.material = FireMaterials.handFlame;
             licks.world = false;
-            licks.play = false;
-            licks.shape = ParticleSystemShapeType.Box;
-            licks.shapeTurn = Vector3.zero;
-            licks.shapeScale = new Vector3(1.25f, 0.02f, 0.08f);
-            licks.position = new Vector3(0f, -0.43f, 0.62f);
             licks.upright = false;
-            FxParticles.Add(root.transform, licks);
-            FxParticles.Add(root.transform, new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, world = false, rate = 9f, life = new Vector2(0.4f, 0.9f), speed = new Vector2(0.1f, 0.3f), size = new Vector2(0.008f, 0.016f), shape = ParticleSystemShapeType.Box, shapeScale = new Vector3(1f, 0.02f, 0.05f), position = new Vector3(0f, -0.4f, 0.6f), rise = new Vector2(0.4f, 0.9f), noise = 0.25f, noiseScale = 2f, noiseSpeed = 0.7f, fade = EmberFade(), maxSize = 0.02f });
-            return BuildKit.SavePrefab(root, prefabFolder + "/FogoNosOlhos.prefab");
+            licks.limit = 90;
+            licks.layer = Layers.viewModel;
+            close.licks = FxParticles.Add(root.transform, licks);
+            close.sparks = FxParticles.Add(root.transform, new FxSpec { name = "Brasas", kind = FxKind.Glow, material = FireMaterials.ember, loop = true, world = false, rate = 16f, life = new Vector2(0.5f, 1.1f), speed = new Vector2(0.05f, 0.25f), size = new Vector2(0.004f, 0.01f), shape = ParticleSystemShapeType.Box, shapeScale = new Vector3(0.9f, 0.1f, 0.3f), position = new Vector3(0f, -0.4f, 0.6f), rise = new Vector2(0.35f, 0.9f), noise = 0.3f, noiseScale = 2f, noiseSpeed = 0.7f, fade = EmberFade(), maxSize = 0.02f, layer = Layers.viewModel });
+            GameObject holder = BuildKit.NewObject("Clarao", root.transform);
+            holder.transform.localPosition = new Vector3(0.02f, -0.42f, 0.3f);
+            var light = holder.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.5f, 0.17f, 1f);
+            light.range = 2.4f;
+            light.intensity = 0f;
+            light.shadows = LightShadows.None;
+            light.enabled = false;
+            close.glow = light;
+            return BuildKit.SavePrefab(root, prefabFolder + "/FogoNosBracos.prefab");
         }
 
         static GameObject CharredTree()

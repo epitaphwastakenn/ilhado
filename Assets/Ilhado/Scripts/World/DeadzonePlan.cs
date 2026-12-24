@@ -41,14 +41,14 @@ namespace Ilhado
     public partial class TerrainGenerator
     {
         public const string annexLayout = "anexo";
-        const float padBlend = 12f;
+        const float padBlend = 7f;
         const float annexBlend = 9f;
         const float annexHalo = 16f;
         const float pathStep = 2.5f;
         const float steepest = 0.42f;
         const int annexAttempts = 900;
-        static readonly float[] wideAngles = { 45f, 315f, 90f, 270f, 135f, 225f, 180f };
-        static readonly float[] wideMouths = { 62f, 118f, 242f, 298f };
+        const float placeDrift = 0.8f;
+        static readonly float[] placeAngles = { 90f, 180f, 270f };
 
         readonly List<DeadzoneDistrict> zoneDistricts = new List<DeadzoneDistrict>();
         readonly List<DeadzonePath> zonePaths = new List<DeadzonePath>();
@@ -79,7 +79,7 @@ namespace Ilhado
         public float DeadGrass(float x, float z, float thick)
         {
             var point = new Vector2(x, z);
-            if (Vector2.Distance(point, new Vector2(Deadzone.center.x, Deadzone.center.z)) < DeadzoneGround.radius + 1f) return 0f;
+            if (Vector2.Distance(point, new Vector2(Deadzone.center.x, Deadzone.center.z)) < DeadzoneGround.flat + 1f) return 0f;
             for (int i = 0; i < zonePuddles.Count; i++)
             {
                 if (Vector2.Distance(point, new Vector2(zonePuddles[i].x, zonePuddles[i].y)) < zonePuddles[i].z) return 0f;
@@ -107,7 +107,7 @@ namespace Ilhado
             for (int i = 0; prefabs != null && i < prefabs.Length; i++)
             {
                 DeadzoneSet set = prefabs[i] != null ? prefabs[i].GetComponent<DeadzoneSet>() : null;
-                if (set != null && set.gate == gate) result.Add(new DeadzoneDistrict { prefab = prefabs[i], set = set, flat = set.flat, danger = set.danger, host = i });
+                if (set != null && set.gate == gate && set.flat <= DeadzoneGround.placeFlat + 0.1f) result.Add(new DeadzoneDistrict { prefab = prefabs[i], set = set, flat = set.flat, danger = set.danger, host = i });
             }
             return result;
         }
@@ -137,16 +137,8 @@ namespace Ilhado
                 int other = random.Next(i + 1);
                 (types[i], types[other]) = (types[other], types[i]);
             }
-            types.Sort((a, b) => a.danger != b.danger ? a.danger.CompareTo(b.danger) : 0);
-            if (gates.Count > 0) Settle(site, gates[random.Next(gates.Count)], 0f, 104f, 0f);
-            bool mirrored = random.Next(2) == 1;
-            for (int i = 0; i < types.Count && i < wideAngles.Length; i++)
-            {
-                float angle = mirrored ? 360f - wideAngles[i] : wideAngles[i];
-                bool far = Mathf.Abs(Mathf.Repeat(angle, 90f) - 45f) < 1f;
-                float reach = (far ? 110f : 98f) + ((float)random.NextDouble() * 2f - 1f) * 3f;
-                Settle(site, types[i], angle + ((float)random.NextDouble() * 2f - 1f) * 4f, reach, ((float)random.NextDouble() * 2f - 1f) * 10f);
-            }
+            if (gates.Count > 0) Settle(site, gates[random.Next(gates.Count)], 0f, DeadzoneGround.placeReach, 0f);
+            for (int i = 0; types.Count > 0 && i < placeAngles.Length; i++) Settle(site, types[i % types.Count], placeAngles[i] + ((float)random.NextDouble() * 2f - 1f) * 9f, DeadzoneGround.placeReach + ((float)random.NextDouble() * 2f - 1f) * 1.5f, ((float)random.NextDouble() * 2f - 1f) * 10f);
             for (int i = 0; i < zoneDistricts.Count; i++) Pad(zoneDistricts[i], padBlend);
             PlanWidePaths(site, gates.Count > 0);
             for (int i = 0; i < zonePaths.Count; i++) CarvePath(site, zonePaths[i]);
@@ -170,7 +162,7 @@ namespace Ilhado
                     count++;
                 }
             }
-            district.position = new Vector3(center.x, Mathf.Max(sum / count, seaLevel + 1.6f + district.set.depth), center.y);
+            district.position = new Vector3(center.x, Mathf.Max(Mathf.Clamp(sum / count, site.level - placeDrift, site.level + placeDrift), seaLevel + 1.6f + district.set.depth), center.y);
             zoneDistricts.Add(district);
         }
 
@@ -199,14 +191,21 @@ namespace Ilhado
                 Vector2 point = district.center + front * (district.flat + 1f) - site.center;
                 ring.Add(new Vector2(Mathf.Repeat(Mathf.Atan2(point.x, point.y) * Mathf.Rad2Deg - site.yaw, 360f), point.magnitude));
             }
+            DeadzoneSet main = MainSet();
+            float frontReach = DeadzoneGround.flat - 8f;
+            for (int i = 0; main != null && i < main.entries.Length; i++)
+            {
+                Vector3 entry = main.entries[i].position;
+                if (Mathf.Abs(Mathf.Atan2(entry.x, entry.z) * Mathf.Rad2Deg) < 25f) frontReach = Mathf.Min(frontReach, new Vector2(entry.x, entry.z).magnitude + 1.5f);
+            }
             if (gate)
             {
                 DeadzoneDistrict post = zoneDistricts[0];
                 AddZonePath(5f, site.center + ZonePoint(site, 0f, DeadzoneGround.wideRadius + 6f), post.center + post.forward * (post.flat - 2f));
-                AddZonePath(5f, post.center - post.forward * (post.flat - 2f), site.center + ZonePoint(site, 0f, DeadzoneGround.radius - 4f));
+                AddZonePath(5f, post.center - post.forward * (post.flat - 2f), site.center + ZonePoint(site, 0f, frontReach));
             }
-            else AddZonePath(5f, site.center + ZonePoint(site, 0f, DeadzoneGround.wideRadius + 6f), site.center + ZonePoint(site, 0f, DeadzoneGround.radius - 4f));
-            if (ring.Count < 2) return;
+            else AddZonePath(5f, site.center + ZonePoint(site, 0f, DeadzoneGround.wideRadius + 6f), site.center + ZonePoint(site, 0f, frontReach));
+            if (ring.Count == 0) return;
             var ordered = new List<Vector2>(ring);
             ordered.Sort((a, b) => a.x.CompareTo(b.x));
             for (int i = 0; i < ordered.Count; i++)
@@ -214,37 +213,47 @@ namespace Ilhado
                 Vector2 from = ordered[i];
                 Vector2 to = ordered[(i + 1) % ordered.Count];
                 float turn = Mathf.Repeat(to.x - from.x, 360f);
-                if (turn > 100f) continue;
+                if (turn > 125f || ordered.Count < 2) continue;
                 var path = new DeadzonePath();
                 int count = Mathf.Max(3, Mathf.RoundToInt(turn / 7f));
                 for (int k = 0; k <= count; k++)
                 {
                     float t = k / (float)count;
                     float swell = Mathf.Sin(t * Mathf.PI) * (3f + 2f * Mathf.Sin(i * 2.4f)) + Mathf.Sin(t * Mathf.PI * 3f + i) * Mathf.Sin(t * Mathf.PI) * 1.6f;
-                    path.points.Add(site.center + ZonePoint(site, from.x + turn * t, Mathf.Lerp(from.y, to.y, t) + swell));
+                    path.points.Add(site.center + ZonePoint(site, from.x + turn * t, Mathf.Min(Mathf.Lerp(from.y, to.y, t) + swell, DeadzoneGround.wideRadius - 6f)));
                 }
                 zonePaths.Add(path);
             }
-            for (int m = 0; m < wideMouths.Length; m++)
+            for (int m = 0; main != null && m < main.entries.Length; m++)
             {
-                int pick = -1;
-                float near = 40f;
-                for (int i = 0; i < ordered.Count; i++)
+                Vector3 entry = main.entries[m].position;
+                float reach = new Vector2(entry.x, entry.z).magnitude;
+                float angle = Mathf.Atan2(entry.x, entry.z) * Mathf.Rad2Deg;
+                if (Mathf.Abs(angle) < 25f) continue;
+                float yaw = main.entries[m].yaw * Mathf.Deg2Rad;
+                var outer = new Vector2(entry.x + Mathf.Sin(yaw) * 6f, entry.z + Mathf.Cos(yaw) * 6f);
+                int pick = 0;
+                for (int i = 1; i < ordered.Count; i++) if (Mathf.Abs(Mathf.DeltaAngle(ordered[i].x, angle)) < Mathf.Abs(Mathf.DeltaAngle(ordered[pick].x, angle))) pick = i;
+                float leave = Mathf.Atan2(outer.x, outer.y) * Mathf.Rad2Deg;
+                float ringReach = Mathf.Max(DeadzoneGround.flat + 3f, outer.magnitude);
+                float turn = Mathf.DeltaAngle(leave, ordered[pick].x);
+                var path = new DeadzonePath { width = Mathf.Clamp(main.entries[m].size.x, 2.8f, 5f) };
+                path.points.Add(site.center + ZonePoint(site, angle, reach));
+                path.points.Add(site.center + ZonePoint(site, leave, outer.magnitude));
+                int count = Mathf.Max(2, Mathf.RoundToInt(Mathf.Abs(turn) / 9f));
+                for (int k = 1; k <= count; k++)
                 {
-                    float gap = Mathf.Abs(Mathf.DeltaAngle(ordered[i].x, wideMouths[m]));
-                    if (gap >= near) continue;
-                    near = gap;
-                    pick = i;
-                }
-                if (pick < 0) continue;
-                var path = new DeadzonePath { width = 2.8f };
-                for (int k = 0; k <= 4; k++)
-                {
-                    float t = k / 4f;
-                    path.points.Add(site.center + ZonePoint(site, Mathf.LerpAngle(wideMouths[m], ordered[pick].x, t * t), Mathf.Lerp(DeadzoneGround.radius - 6f, ordered[pick].y, t)));
+                    float t = k / (float)count;
+                    path.points.Add(site.center + ZonePoint(site, leave + turn * t, Mathf.Lerp(ringReach, ordered[pick].y, t * t)));
                 }
                 zonePaths.Add(path);
             }
+        }
+
+        DeadzoneSet MainSet()
+        {
+            GameObject prefab = DeadzoneLibrary.instance != null ? DeadzoneLibrary.instance.SetFor(biome) : null;
+            return prefab != null ? prefab.GetComponent<DeadzoneSet>() : null;
         }
 
         void AddZonePath(float width, Vector2 from, Vector2 to)
@@ -473,7 +482,7 @@ namespace Ilhado
         float WideWeight(Vector2 point, float noise)
         {
             float ragged = (noise - 0.5f) * 18f;
-            float weight = Deadzone.wide ? 1f - DeadzoneGround.Step(DeadzoneGround.wideRadius - 14f, DeadzoneGround.wideRadius + 8f, Vector2.Distance(point, new Vector2(Deadzone.center.x, Deadzone.center.z)) + ragged) : 0f;
+            float weight = Deadzone.wide ? 1f - DeadzoneGround.Step(DeadzoneGround.wideRadius - 14f, DeadzoneGround.wideRadius + 8f, Vector2.Distance(point, new Vector2(Deadzone.center.x, Deadzone.center.z)) + ragged) : 1f - DeadzoneGround.Step(50f, 67f, Vector2.Distance(point, new Vector2(Deadzone.center.x, Deadzone.center.z)) + ragged);
             for (int i = 0; i < annexSites.Count; i++)
             {
                 float flat = annexSites[i].info.radius;

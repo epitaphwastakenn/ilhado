@@ -7,8 +7,8 @@ namespace Ilhado
         const float gearSeconds = 1.5f;
         const float bayHold = 1.6f;
         const float gunSwing = 9f;
-        const float groundCrash = 20f;
-        const float airCrash = 9f;
+        const float groundCrash = 24f;
+        const float airCrash = 22f;
         const float gunFocus = 420f;
 
         public Transform canopy;
@@ -100,6 +100,7 @@ namespace Ilhado
             if (IsServer) KeepHome();
             crashSpeed = isLandedShown ? groundCrash : airCrash;
             Alerts();
+            if (drivenHere) SwitchSafety();
             if (drivenHere) AimGun();
             if (sound != null) sound.Tick(this, step);
             if (!CombatLibrary.canRender) return;

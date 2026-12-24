@@ -55,6 +55,7 @@ namespace Ilhado
         static bool ready;
         static int simulatedPresses;
         static int simulatedHolds;
+        static int interactSpentFrame = -1;
 
         public static Vector2 simulatedMove;
         public static bool simulatedFire;
@@ -79,7 +80,7 @@ namespace Ilhado
 
         public static bool jumpPressed => GameplayPressed(GameButton.Jump);
         public static bool reloadPressed => GameplayPressed(GameButton.Reload);
-        public static bool interactPressed => GameplayPressed(GameButton.Interact);
+        public static bool interactPressed => Time.frameCount != interactSpentFrame && GameplayPressed(GameButton.Interact);
         public static bool perspectivePressed => GameplayPressed(GameButton.Perspective);
         public static bool buildPressed => GameplayPressed(GameButton.Build);
         public static bool dropPressed => GameplayPressed(GameButton.Drop);
@@ -137,6 +138,8 @@ namespace Ilhado
 
         static bool InvitePressed(InputAction action) => action.WasPressedThisFrame() && !(UiFocus.isActive && action.activeControl != null && action.activeControl.device is Gamepad);
 
+        public static void SpendInteract() => interactSpentFrame = Time.frameCount;
+
         public static void SimulatePress(GameButton button) => simulatedPresses |= 1 << (int)button;
 
         public static void SimulateHold(GameButton button, bool held)
@@ -164,6 +167,7 @@ namespace Ilhado
         {
             DisposeActions();
             ClearSimulation();
+            interactSpentFrame = -1;
             sessionKeys = null;
             usingPad = false;
             nameCache.Clear();

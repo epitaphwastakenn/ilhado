@@ -62,6 +62,9 @@ namespace Ilhado.EditorTools
             BuildBandido();
             BuildNightCreatures();
             BuildUndead();
+            BuildAbyss();
+            BuildInstituto();
+            BuildZonaTundra();
             BuildPolicial();
             BuildTrader();
             BuildShops();
@@ -658,8 +661,8 @@ namespace Ilhado.EditorTools
             RareAmmo(ilhaStock);
             Special(ilhaStock);
             Sell(ilhaStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(ilhaStock, MoleSystem.itemId, 1, 6500);
             Sell(ilhaStock, OrbitalSystem.itemId, 1, 9000);
-            Sell(ilhaStock, Deadzone.maskId, 1, 450);
             SaveShop(ilha, ilhaStock);
 
             ShopCatalog tundra = NewShop("shop_tundra", "Nina", "Esquenta as mãos aí! Munição, comida quente e ferramenta boa.");
@@ -684,8 +687,8 @@ namespace Ilhado.EditorTools
             RareAmmo(tundraStock);
             Special(tundraStock);
             Sell(tundraStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(tundraStock, MoleSystem.itemId, 1, 6500);
             Sell(tundraStock, OrbitalSystem.itemId, 1, 9000);
-            Sell(tundraStock, Deadzone.maskId, 1, 450);
             SaveShop(tundra, tundraStock);
 
             ShopCatalog deserto = NewShop("shop_deserto", "Omar", "Bem-vindo ao bazar, amigo! Aqui tudo tem preço.");
@@ -710,8 +713,8 @@ namespace Ilhado.EditorTools
             RareAmmo(desertoStock);
             Special(desertoStock);
             Sell(desertoStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(desertoStock, MoleSystem.itemId, 1, 6500);
             Sell(desertoStock, OrbitalSystem.itemId, 1, 9000);
-            Sell(desertoStock, Deadzone.maskId, 1, 450);
             SaveShop(deserto, desertoStock);
         }
 
