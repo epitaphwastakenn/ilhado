@@ -1043,13 +1043,13 @@ namespace Ilhado
                 for (int i = 0; i < count; i++)
                 {
                     Collider candidate = nearby[i];
-                    if (candidate == null || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
+                    if (candidate == null) continue;
+                    Vector3 center = candidate.bounds.center;
+                    float distance = (center - from).sqrMagnitude;
+                    if (distance >= bestDistance || !IsTarget(candidate, spec, shooter, null) || DamageSystem.IsImmune(candidate, shooter)) continue;
                     IDamageable damageable = candidate.GetComponentInParent<IDamageable>();
                     Component component = damageable as Component;
                     if (component == null || Contains(component, visited)) continue;
-                    Vector3 center = candidate.bounds.center;
-                    float distance = (center - from).sqrMagnitude;
-                    if (distance >= bestDistance) continue;
                     bestDistance = distance;
                     best = component;
                     bestTarget = damageable;
