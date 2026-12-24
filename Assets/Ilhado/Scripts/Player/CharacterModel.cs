@@ -215,6 +215,9 @@ namespace Ilhado
         float ponytailAngle;
         float ponytailVelocity;
 
+        float unseen;
+        float paceShare = 1f;
+
         float deadTime;
         int deathStyle;
         float deathSide = 1f;
@@ -262,6 +265,7 @@ namespace Ilhado
             if (heldRenderer != null) heldRenderer.enabled = false;
             profile = CharacterProfile.Default();
             blinkTimer = UnityEngine.Random.Range(1.5f, 4f);
+            paceShare = UnityEngine.Random.Range(0.85f, 1f);
             CreateLook();
             RefreshVisibility();
             RefreshLook();
@@ -361,6 +365,7 @@ namespace Ilhado
         {
             EnsureInitialized();
             if (dead == isDead) return;
+            if (dead && unseen > 0f) Step(0f);
             isDead = dead;
             actionActive = false;
             fireKick = 0f;
@@ -431,11 +436,37 @@ namespace Ilhado
             PoseToss();
         }
 
+        void StepSeen(float deltaTime)
+        {
+            float interval = CrowdSight.Interval(transform.position) * paceShare;
+            bool lively = isDead || !targetsReady || actionActive || inputAiming || fireKick > 0f || hurtFlinch > 0f;
+            if (interval <= unseen + deltaTime || lively && !float.IsPositiveInfinity(interval)) Step(deltaTime);
+            else PassTime(Mathf.Clamp(deltaTime, 0f, 0.1f));
+        }
+
+        void PassTime(float dt)
+        {
+            unseen = Mathf.Min(unseen + dt, 1f);
+            clock += dt;
+            if (actionActive || fireKick > 0f || hurtFlinch > 0f || squint > 0f)
+            {
+                UpdateTimers(dt);
+                return;
+            }
+            cycleTime += dt;
+            leaveTime += dt;
+        }
+
         void Step(float deltaTime)
         {
             float dt = Mathf.Clamp(deltaTime, 0f, 0.1f);
             clock += dt;
             UpdateTimers(dt);
+            if (unseen > 0f)
+            {
+                dt = Mathf.Min(dt + unseen, 1f);
+                unseen = 0f;
+            }
             UndoSpin();
             OpenCabinArms();
             AlignSeat(dt);
