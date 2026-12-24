@@ -713,7 +713,6 @@ namespace Ilhado
         void ResetSession()
         {
             FinishWrite(false);
-            snapshotsLeft = 0;
             sessionActive = false;
             contentRestored = false;
             loaded = null;
