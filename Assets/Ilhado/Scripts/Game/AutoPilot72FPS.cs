@@ -155,6 +155,13 @@ namespace Ilhado
             yield return Wait(2f);
             Tell($"tela {Screen.width}x{Screen.height} modo {Screen.fullScreenMode} filtro {Game.pixels.presetLabel} imagem {Game.pixels.presetName} qualidade {GraphicsOptions.current} sincronia {QualitySettings.vSyncCount} geracao {Game.terrain.lastGenerationMilliseconds} ms placa {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType}");
             List<Stop> stops = Stops();
+            if (Has("-album"))
+            {
+                yield return Album(stops);
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-cortes"))
             {
                 yield return Compare(stops);
@@ -200,6 +207,36 @@ namespace Ilhado
             yield return Sample("noite", town, 3f, 4f);
             Tell("FIM");
             pilot.Leave();
+        }
+
+        static IEnumerator Album(List<Stop> stops)
+        {
+            var moments = new (string name, bool night, float phase)[] { ("dia", false, 0.4f), ("tarde", false, 0.97f), ("noite", true, 0.4f), ("aurora", true, 0.97f) };
+            string[] wanted = { "campo", "cidade", "base aérea", "zona portaria", "zona dentro 1", "zona dentro 2", "zona dentro 3" };
+            foreach ((string name, bool night, float phase) in moments)
+            {
+                AutoPilot71MASCARA.Clock(night, phase);
+                yield return Wait(4f);
+                foreach (Stop stop in stops.Where(one => wanted.Any(start => one.name.StartsWith(start)) && (name == "dia" || name == "noite" || !one.name.StartsWith("zona dentro"))))
+                {
+                    AutoPilot71MASCARA.Clock(night, phase);
+                    AutoPilot71MASCARA.Calm();
+                    player.motor.Teleport(stop.point, 0f);
+                    player.motor.Face(20f, 2f);
+                    yield return Wait(2.2f);
+                    string title = name + "_" + stop.name.Split(' ')[0] + (stop.name.Contains(' ') ? "_" + string.Join("", stop.name.Split(' ').Skip(1).Take(2)) : string.Empty);
+                    pilot.Shot(title);
+                    yield return Wait(0.3f);
+                    if (name != "dia" && name != "noite") continue;
+                    player.motor.Face(200f, 2f);
+                    yield return null;
+                    yield return null;
+                    pilot.Shot(title + "_giro0");
+                    yield return Wait(1f);
+                    pilot.Shot(title + "_giro1");
+                    yield return Wait(0.3f);
+                }
+            }
         }
 
         static IEnumerator Compare(List<Stop> stops)
