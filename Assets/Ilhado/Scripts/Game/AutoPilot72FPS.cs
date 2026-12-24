@@ -213,6 +213,13 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            if (Has("-luneta"))
+            {
+                yield return Scope();
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             if (Has("-curto"))
             {
                 string[] few = { "campo", "cidade", "zona portaria", "zona dentro 1", "zona dentro 3" };
@@ -484,6 +491,43 @@ namespace Ilhado
                     Time.timeScale = 1f;
                 }
             }
+        }
+
+        static IEnumerator Scope()
+        {
+            AutoPilot71MASCARA.Calm();
+            Vector3 stand = new Vector3(0f, Game.terrain.SurfaceHeight(0f, 0f) + 60f, -Game.terrain.islandRadius * 0.3f);
+            GameObject perch = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            perch.layer = Layers.world;
+            perch.transform.position = stand;
+            perch.transform.localScale = new Vector3(6f, 1f, 6f);
+            Vector3 far = stand + Vector3.forward * 380f;
+            GameObject shelf = Object.Instantiate(perch);
+            shelf.transform.position = far;
+            player.motor.Teleport(stand + Vector3.up * 0.8f, 0f);
+            yield return AutoPilot71FOGO.Hold("rifle_caca");
+            Enemy target = Game.enemies.ServerSpawn("cacador", far + Vector3.up * 0.7f, 1f, true);
+            yield return Wait(1.5f);
+            Camera view = player.cameraRig.worldCamera;
+            foreach (bool aim in new[] { false, true })
+            {
+                GameInput.simulatedAim = aim;
+                for (float until = Time.realtimeSinceStartup + 2f; Time.realtimeSinceStartup < until;)
+                {
+                    if (target != null)
+                    {
+                        Vector3 way = target.center - view.transform.position;
+                        player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, -Mathf.Asin(way.normalized.y) * Mathf.Rad2Deg);
+                    }
+                    yield return null;
+                }
+                bool seen = target != null && target.GetComponentsInChildren<Renderer>().Any(one => one.enabled && one.isVisible);
+                float away = target != null ? Vector3.Distance(target.transform.position, view.transform.position) : -1f;
+                Tell($"{(seen == aim ? "OK" : "FALHA")} luneta {(aim ? "mirando" : "sem mirar")}: criatura a {away:0} m, zoom {view.fieldOfView:0.0}, alcance {view.layerCullDistances[Layers.enemy]:0} m, desenhada {seen}");
+                pilot.Shot("luneta_" + (aim ? "mira" : "olho"));
+                yield return Wait(0.4f);
+            }
+            GameInput.simulatedAim = false;
         }
 
         static IEnumerator Census(List<Stop> stops)
