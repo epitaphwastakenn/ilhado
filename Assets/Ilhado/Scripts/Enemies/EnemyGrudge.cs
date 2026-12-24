@@ -32,7 +32,12 @@ namespace Ilhado
             float distance = flat.magnitude;
             if (distance > grudgeReach || target != null && Flat(target.transform.position - position).magnitude < distance + 1.5f) return;
             Vector3 contact = grudge.center - flat.normalized * Mathf.Min(0.3f, distance);
-            if (BehindWall(grudge, contact)) return;
+            if (BehindWall(grudge, contact, out StructurePiece cover, out Vector3 at))
+            {
+                if (!BuildingSystem.CommonEnemyCanBreak(cover)) return;
+                grudge = cover;
+                contact = at;
+            }
             bashTarget = grudge;
             bashPoint = contact;
             bashContact = contact;

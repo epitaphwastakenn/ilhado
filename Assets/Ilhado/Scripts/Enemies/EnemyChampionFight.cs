@@ -216,6 +216,8 @@ namespace Ilhado
             }
             if (Game.building == null) return;
             Game.building.QueryNearby(leapTo, leapRadius, leapPieces);
+            Vector3 above = leapTo + Vector3.up * 1.2f;
+            leapPieces.RemoveAll(piece => piece == null || !DamageSystem.Exposed(above, piece));
             for (int i = leapPieces.Count - 1; i >= 0; i--)
             {
                 StructurePiece piece = i < leapPieces.Count ? leapPieces[i] : null;

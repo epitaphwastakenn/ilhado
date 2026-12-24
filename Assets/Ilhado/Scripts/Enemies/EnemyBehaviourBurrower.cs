@@ -189,7 +189,7 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent victim = players[i];
-                if (victim == null || !victim.isAlive || IsSheltered(victim) || Planar(victim.transform.position, position) > eruptRadius || Mathf.Abs(victim.transform.position.y - position.y) > 1.7f) continue;
+                if (victim == null || !victim.isAlive || IsSheltered(victim) || Planar(victim.transform.position, position) > eruptRadius || Mathf.Abs(victim.transform.position.y - position.y) > 1.7f || !enemy.Reaches(victim)) continue;
                 Vector3 push = Flat(victim.transform.position - position);
                 push = push.sqrMagnitude > 0.01f ? push.normalized : enemy.facing;
                 if (!enemy.Hurt(victim, eruptDamage, push, DamageSource.Melee)) continue;
