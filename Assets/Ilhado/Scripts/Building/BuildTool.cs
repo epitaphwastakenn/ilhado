@@ -58,6 +58,16 @@ namespace Ilhado
         int hintHave = -1;
         BuildMode hintMode;
         StructurePiece hintDemolish;
+        const float previewRest = 0.1f;
+        BuildPiece previewPiece;
+        float previewTime = -1000f;
+        float previewYaw;
+        int previewIndex;
+        int previewChanges;
+        int previewItems;
+        Ray previewRay;
+        Vector3 previewFeet;
+        Vector3 previewEye;
 
         public bool isActive => mode != BuildMode.None;
         public bool isPlacingItem => mode == BuildMode.Item;
@@ -302,6 +312,7 @@ namespace Ilhado
             {
                 HideGhost();
                 hasPose = false;
+                previewTime = -1000f;
                 UpdateHint(null, false, piece == null ? "Escolha uma peça  ·  " + GameInput.AimLabel() + " abre o menu" : null);
                 return;
             }
@@ -310,6 +321,7 @@ namespace Ilhado
                 HideGhost();
                 hasPose = false;
                 fireWasHeld = true;
+                previewTime = -1000f;
                 return;
             }
             Ray ray = player.AimRay();
@@ -318,14 +330,24 @@ namespace Ilhado
                 UpdateLockPreview(building, piece, ray);
                 return;
             }
-            UpdateDemolishTarget(ray);
             bool freeRotation = BuildText.IsFoundation(piece.kind) || piece.kind == PieceKind.Placeable;
             float yaw = quarterTurns * 90f + (freeRotation ? fineYaw : 0f);
+            if (PreviewHolds(building, ray, yaw))
+            {
+                AskDemolish();
+                if (hasPose && activeGhost != null) activeGhost.Pulse(Time.time);
+                UpdateHint(previewPiece, lastValid, lastReason);
+                ConsumeClick(false);
+                return;
+            }
+            NotePreview(building, ray, yaw);
+            UpdateDemolishTarget(ray);
             if (!building.TrySnap(piece, ray, yaw, player.transform.position, out Vector3 position, out Quaternion rotation))
             {
                 HideGhost();
                 hasPose = false;
                 lastValid = false;
+                previewPiece = piece;
                 lastReason = piece.mount != MountKind.Floor ? BuildText.MountHint(piece.mount) : NoTargetText(piece.kind);
                 UpdateHint(piece, false, lastReason);
                 ConsumeClick(false);
@@ -335,6 +357,7 @@ namespace Ilhado
             bool valid = building.ValidatePlacement(piece, position, rotation, player, mode != BuildMode.Item, out string reason);
             if (valid && piece.id == Defenses.sentryId) reason = Defenses.PowerNote(position);
             hasPose = true;
+            previewPiece = piece;
             posePosition = position;
             poseRotation = rotation;
             lastValid = valid;
@@ -347,6 +370,27 @@ namespace Ilhado
                 else Sfx.Play(SfxId.UiError, 0.5f);
             }
         }
+
+        bool PreviewHolds(BuildingSystem building, Ray ray, float yaw)
+        {
+            if (Time.time - previewTime >= previewRest || GameInput.fireHeld && !fireWasHeld) return false;
+            if (previewIndex != selectedIndexValue || previewYaw != yaw || previewChanges != building.changes || previewItems != ItemsVersion()) return false;
+            return previewRay.origin.Equals(ray.origin) && previewRay.direction.Equals(ray.direction) && previewFeet.Equals(player.transform.position) && previewEye.Equals(player.eyePosition);
+        }
+
+        void NotePreview(BuildingSystem building, Ray ray, float yaw)
+        {
+            previewTime = Time.time;
+            previewIndex = selectedIndexValue;
+            previewYaw = yaw;
+            previewChanges = building.changes;
+            previewItems = ItemsVersion();
+            previewRay = ray;
+            previewFeet = player.transform.position;
+            previewEye = player.eyePosition;
+        }
+
+        int ItemsVersion() => player.inventory != null && player.inventory.model != null ? player.inventory.model.version : 0;
 
         void UpdateLockPreview(BuildingSystem building, BuildPiece piece, Ray ray)
         {
@@ -395,6 +439,11 @@ namespace Ilhado
             StructurePiece.TryGetAimed(ray, demolishRange + 3f, out StructurePiece target);
             TryGetSoft(ray, ref target);
             if (target != null && BuildingSystem.IsAlly(target, player)) demolishTarget = target;
+            AskDemolish();
+        }
+
+        void AskDemolish()
+        {
             if (demolishTarget != null && GameInput.dropPressed) DemolishRpc(new NetworkObjectReference(demolishTarget.NetworkObject));
         }
 
@@ -567,6 +616,7 @@ namespace Ilhado
 
         void ResetHint()
         {
+            previewTime = -1000f;
             hintPiece = -2;
             hintHave = -1;
             hintReason = null;

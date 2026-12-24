@@ -134,6 +134,7 @@ namespace Ilhado
         public IReadOnlyList<ClaimFlag> claimFlags => flags;
         public IReadOnlyList<Bed> allBeds => beds;
         public int count => pieces.Count;
+        public int changes { get; private set; }
         public float lastHitTime { get; private set; } = -1000f;
 
         void Awake()
@@ -209,7 +210,7 @@ namespace Ilhado
             }
             bucket.Add(new Placed { piece = piece, x = position.x, z = position.z });
             hashKeys[piece] = key;
-            physicsDirty = true;
+            MarkPhysicsDirty();
             RefreshAround(piece);
             MarkGround(piece);
         }
@@ -230,6 +231,7 @@ namespace Ilhado
                 break;
             }
             Forget(key, piece);
+            MarkPhysicsDirty();
             RefreshAround(piece);
             MarkGround(piece);
         }
@@ -302,7 +304,11 @@ namespace Ilhado
 
         public void UnregisterBed(Bed bed) => beds.Remove(bed);
 
-        public void MarkPhysicsDirty() => physicsDirty = true;
+        public void MarkPhysicsDirty()
+        {
+            physicsDirty = true;
+            changes++;
+        }
 
         public void NoteHit() => lastHitTime = Time.time;
 
@@ -704,7 +710,7 @@ namespace Ilhado
             if (door != null && !fresh) door.ServerRestoreLock(state);
             StorageBox box = instance.GetComponent<StorageBox>();
             if (box != null && !fresh) box.ServerRestore(state);
-            physicsDirty = true;
+            MarkPhysicsDirty();
             return structure;
         }
 
