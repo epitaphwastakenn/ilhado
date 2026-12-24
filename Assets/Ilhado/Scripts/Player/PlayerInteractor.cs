@@ -108,7 +108,7 @@ namespace Ilhado
                     break;
                 }
                 IInteractable interactable = Resolve(hitCollider);
-                if (interactable != null && !BehindGlass(interactable, eye, hits[i].point)) return interactable;
+                if (interactable != null && !BehindGlass(interactable, eye, hits[i].point) && (Pointed(interactable, eye, hits[i].point, hitCollider) || InteractSight.Reaches(eye, interactable))) return interactable;
                 if (!hitCollider.isTrigger) break;
             }
             return FindNearby(eye, ray.direction);
@@ -126,10 +126,11 @@ namespace Ilhado
                 Collider nearbyCollider = nearby[i];
                 if (nearbyCollider == null || nearbyCollider.transform.IsChildOf(self)) continue;
                 IInteractable interactable = Resolve(nearbyCollider);
-                if (interactable == null || BehindGlass(interactable, origin, nearbyCollider.bounds.center)) continue;
+                if (interactable == null) continue;
                 Vector3 toTarget = nearbyCollider.bounds.center - origin;
                 float score = toTarget.sqrMagnitude < 0.0001f ? 1f : Vector3.Dot(toTarget.normalized, forward);
                 if (score <= bestScore || ((interactable is BaseLight || interactable is FurnitureUse) && score < lampMinDot)) continue;
+                if (BehindGlass(interactable, origin, nearbyCollider.bounds.center) || !InteractSight.Reaches(origin, interactable)) continue;
                 bestScore = score;
                 best = interactable;
             }
@@ -138,10 +139,11 @@ namespace Ilhado
 
         static bool BehindGlass(IInteractable interactable, Vector3 eye, Vector3 point)
         {
-            if (interactable is ContainerBase container) return !ContainerSight.Sees(eye, container);
             if (!(interactable is GroundLootView || interactable is WorldItem)) return false;
             return GroundLoot.GlassBetween(eye, point) || GroundLoot.BehindGlass(eye, ((Component)interactable).transform.position);
         }
+
+        static bool Pointed(IInteractable interactable, Vector3 eye, Vector3 point, Collider hit) => !(interactable is ContainerBase || interactable is GroundLootView || interactable is SecretPaper || interactable is WorldItem) && InteractSight.ReachesPoint(eye, interactable, point, hit.bounds.center);
 
         IInteractable Resolve(Collider hitCollider)
         {

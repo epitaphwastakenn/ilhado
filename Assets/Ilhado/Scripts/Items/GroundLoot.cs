@@ -400,12 +400,22 @@ namespace Ilhado
             int count = Physics.RaycastNonAlloc(eye, delta / length, sightHits, length, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (sightHits[i].distance > length - 0.3f) continue;
                 Collider hit = sightHits[i].collider;
+                if (hit.gameObject.layer == Layers.structure && Between(hit, sightHits[i].normal, eye, point)) return true;
+                if (sightHits[i].distance > length - 0.3f) continue;
                 if (hit is BoxCollider && (hit.ClosestPoint(point) - point).sqrMagnitude < 0.0144f) continue;
                 return true;
             }
             return false;
+        }
+
+        static bool Between(Collider hit, Vector3 normal, Vector3 eye, Vector3 point)
+        {
+            if (Mathf.Abs(normal.y) > 0.5f) return false;
+            Vector3 back = eye - point;
+            if (!hit.Raycast(new Ray(point, back), out _, back.magnitude)) return false;
+            StructurePiece piece = hit.GetComponentInParent<StructurePiece>();
+            return piece != null && piece.isAlive && piece.kind != PieceKind.Placeable;
         }
 
         static bool PlayerNear(Vector3 position, float radius)
