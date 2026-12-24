@@ -18,6 +18,7 @@ namespace Ilhado
         const float size = 128f;
         const float slide = 9f;
         const float refresh = 1.6f;
+        const float bareRefresh = 8f;
         const float emptyHeight = -1000f;
 
         static readonly int mapId = Shader.PropertyToID("_WxRoof");
@@ -38,6 +39,7 @@ namespace Ilhado
         int structureCount = -1;
         int placeCount = -1;
         bool drawn;
+        bool sheltered;
 
         public int drawCount { get; private set; }
         public bool isReady => drawn;
@@ -117,13 +119,13 @@ namespace Ilhado
                 Collect(terrain, Game.pois);
             }
             structureCount = structures;
-            timer = refresh;
             if (moved || !drawn)
             {
                 float grid = size / resolution * 8f;
                 corner = new Vector2(Mathf.Round(wanted.x / grid) * grid, Mathf.Round(wanted.y / grid) * grid);
             }
             Draw();
+            timer = sheltered ? refresh : bareRefresh;
         }
 
         void Draw()
@@ -138,6 +140,7 @@ namespace Ilhado
             buffer.SetGlobalVector(drawAreaId, area);
             Vector2 far = corner + Vector2.one * size;
             drawCount = 0;
+            sheltered = false;
             for (int i = 0; i < slabs.Count; i++)
             {
                 Slab slab = slabs[i];
@@ -189,6 +192,7 @@ namespace Ilhado
                 if (piece == null) continue;
                 Vector3 position = piece.transform.position;
                 if (position.x < corner.x - 4f || position.z < corner.y - 4f || position.x > far.x + 4f || position.z > far.y + 4f) continue;
+                sheltered = true;
                 if (!pieces.TryGetValue(piece, out MeshFilter[] filters))
                 {
                     filters = piece.GetComponentsInChildren<MeshFilter>();
