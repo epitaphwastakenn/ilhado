@@ -14,6 +14,7 @@ namespace Ilhado
         public bool sightRail;
         public bool bridge;
         public bool onCover;
+        public bool ownBipod;
         public bool compact;
         public float sightScale;
         public float bridgeScale;
@@ -77,8 +78,8 @@ namespace Ilhado
             { "fuzil_m4", Long(optics, tips, launcher | grips | bipod, 83f, 30f, false, 1f, 6f, 290f, -31f, 52f, 340f) },
             { "fuzil_dmr", Long(optics, tips, launcher | grips | bipod, 87f, 30f, false, 1.35f, 7f, 330f, -31f, 52f, 420f) },
             { "metralhadora", Cover(Long(glass, brake | compensator | hider, launcher | grips | bipod, 113f, 60f, false, 1.2f, 6f, 340f, -30f, 40f, 400f)) },
-            { "awp", Long(optics, tips, launcher | bipod, 95f, 30f, false, 1.2f, 7f, 320f, -31f, 40f, 360f) },
-            { "sniper_50", Long(optics, tips, launcher | bipod, 101f, 30f, true, 1.6f, 19f, 340f, -33f, 50f, 360f) },
+            { "awp", Legged(Long(optics, tips, launcher | bipod, 95f, 30f, false, 1.2f, 7f, 320f, -31f, 40f, 360f)) },
+            { "sniper_50", Legged(Long(optics, tips, launcher | bipod, 101f, 30f, true, 1.6f, 19f, 340f, -33f, 50f, 360f)) },
             { "railgun", Long(optics, 0, launcher | bipod, 111f, 20f, false, 1f, 8f, 535f, -37f, 60f, 200f) },
             { "lanca_chamas", Heavy(-1f, 470f, -30f, 50f, 330f) },
             { "minigun", Heavy(-13f, 338f, -60f, 46f, 262f) },
@@ -185,6 +186,12 @@ namespace Ilhado
         static WeaponMount Cover(WeaponMount mount)
         {
             mount.onCover = true;
+            return mount;
+        }
+
+        static WeaponMount Legged(WeaponMount mount)
+        {
+            mount.ownBipod = true;
             return mount;
         }
 

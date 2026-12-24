@@ -13,6 +13,9 @@ namespace Ilhado
         public const float ironRelief = 0.17f;
         public const float bracedRecoil = 0.28f;
         public const float bracedSpread = 0.4f;
+        const float legSide = 0.02f;
+        const float legStart = 0.4f;
+        const float legTop = 0.048f;
 
         sealed class Entry
         {
@@ -201,6 +204,8 @@ namespace Ilhado
             byte sight = Attachments.Code(extra, AttachSlot.Sight);
             bool bare = library.TryBare(item.id, out BareGun gun) && gun.body != null && sight != 0;
             Mesh body = bare ? gun.body : weapon.viewMesh != null ? weapon.viewMesh : item.mesh;
+            bool replaced = mount.ownBipod && weapon.hasBipod;
+            if (replaced) body = WithoutLegs(body);
             pieces.Clear();
             fixtures.Clear();
             Add(body, Matrix4x4.identity);
@@ -246,10 +251,12 @@ namespace Ilhado
             }
             Mesh held = weapon.boltMesh != null || weapon.parts.Length > 0 ? Combine(item.id + "_segurada") : weapon.viewMesh;
             weapon.worldMesh = weapon.boltMesh != null ? null : held;
+            Mesh full = null;
             if (!bare)
             {
+                full = replaced ? WithoutLegs(item.mesh) : item.mesh;
                 pieces.Clear();
-                Add(item.mesh, Matrix4x4.identity);
+                Add(full, Matrix4x4.identity);
                 pieces.AddRange(fixtures);
             }
             for (int i = 0; i < Attachments.slotCount; i++)
@@ -260,6 +267,54 @@ namespace Ilhado
             }
             entry.whole = Combine(item.id + "_completa");
             pieces.Clear();
+            if (!replaced) return;
+            Object.Destroy(body);
+            if (full != null) Object.Destroy(full);
+        }
+
+        static Mesh WithoutLegs(Mesh source)
+        {
+            Vector3[] vertices = source.vertices;
+            int[] triangles = source.triangles;
+            var group = new int[vertices.Length];
+            var seen = new Dictionary<Vector3, int>(vertices.Length);
+            for (int i = 0; i < group.Length; i++)
+            {
+                if (!seen.TryGetValue(vertices[i], out group[i])) seen[vertices[i]] = group[i] = i;
+            }
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                int first = Root(group, triangles[i]);
+                group[Root(group, triangles[i + 1])] = first;
+                group[Root(group, triangles[i + 2])] = first;
+            }
+            var boxes = new Dictionary<int, Bounds>();
+            foreach (int corner in triangles)
+            {
+                int root = Root(group, corner);
+                if (!boxes.TryGetValue(root, out Bounds box)) box = new Bounds(vertices[corner], Vector3.zero);
+                box.Encapsulate(vertices[corner]);
+                boxes[root] = box;
+            }
+            var kept = new List<int>(triangles.Length);
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                Bounds box = boxes[Root(group, triangles[i])];
+                bool aside = box.min.x > legSide || box.max.x < -legSide;
+                if (aside && box.min.z > legStart && box.max.y < legTop) continue;
+                kept.Add(triangles[i]);
+                kept.Add(triangles[i + 1]);
+                kept.Add(triangles[i + 2]);
+            }
+            Mesh mesh = Object.Instantiate(source);
+            mesh.triangles = kept.ToArray();
+            return mesh;
+        }
+
+        static int Root(int[] group, int index)
+        {
+            while (group[index] != index) index = group[index] = group[group[index]];
+            return index;
         }
 
         static void Seat(WeaponDefinition weapon, in WeaponMount mount, in AttachmentModel model, byte code)
