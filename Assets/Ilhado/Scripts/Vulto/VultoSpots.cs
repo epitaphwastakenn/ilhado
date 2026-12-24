@@ -86,9 +86,11 @@ namespace Ilhado
 
         static Vector3 Turn(float yaw) => Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
 
-        bool Ask(Vector3 aim, List<Vector3> feet, int first, int count, float reach)
+        bool Ask(Vector3 aim, List<Vector3> feet, int first, int count, float reach) => Ask(aim, feet, first, count, reach, Foreseen(aim));
+
+        bool Ask(Vector3 aim, List<Vector3> feet, int first, int count, float reach, Vector3 shift)
         {
-            ticket = lens.Ask(viewer.view, aim, feet, first, count, 0f, null, reach, 1f, Foreseen(aim));
+            ticket = lens.Ask(viewer.view, aim, feet, first, count, 0f, null, reach, 1f, shift);
             waiting = ticket > 0;
             nextAsk = Time.time + rest;
             if (!waiting) refusal = "lente ocupada";
