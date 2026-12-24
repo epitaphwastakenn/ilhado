@@ -323,10 +323,10 @@ namespace Ilhado
             {
                 StructurePiece piece = pieces[i];
                 if (piece == null || !piece.isAlive) continue;
-                Vector3 position = piece.transform.position;
+                Vector3 position = piece.place;
                 var index = new Vector2Int(Mathf.FloorToInt(position.x / cellSize), Mathf.FloorToInt(position.z / cellSize));
                 ulong mark = Mix(piece.NetworkObjectId + 1UL);
-                if (piece.kind == PieceKind.Door && piece.TryGetComponent(out Door door) && door.open.Value) mark = Mix(mark + 77UL);
+                if (piece.kind == PieceKind.Door && piece.door != null && piece.door.open.Value) mark = Mix(mark + 77UL);
                 signatures.TryGetValue(index, out ulong total);
                 signatures[index] = total + mark;
             }
