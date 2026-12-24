@@ -41,6 +41,7 @@ namespace Ilhado
         float sessionStartTime;
         float nextAutosave;
         float nextSnapshot;
+        int snapshotsLeft;
         bool sessionActive;
         bool contentRestored;
         int worldGeneration;
@@ -87,8 +88,9 @@ namespace Ilhado
             if (playerSnapshotInterval > 0f && now >= nextSnapshot)
             {
                 nextSnapshot = now + playerSnapshotInterval;
-                SnapshotPlayers();
+                snapshotsLeft = tracked.Count;
             }
+            if (snapshotsLeft > 0) SnapshotAt(--snapshotsLeft);
             if (autosaveInterval > 0f && now >= nextAutosave)
             {
                 nextAutosave = now + autosaveInterval;
@@ -677,16 +679,16 @@ namespace Ilhado
 
         void SnapshotPlayers()
         {
-            for (int i = tracked.Count - 1; i >= 0; i--)
-            {
-                PlayerAgent player = tracked[i];
-                if (player == null)
-                {
-                    tracked.RemoveAt(i);
-                    continue;
-                }
-                if (player.IsSpawned) CapturePlayer(player);
-            }
+            snapshotsLeft = 0;
+            for (int i = tracked.Count - 1; i >= 0; i--) SnapshotAt(i);
+        }
+
+        void SnapshotAt(int index)
+        {
+            if (index >= tracked.Count) return;
+            PlayerAgent player = tracked[index];
+            if (player == null) tracked.RemoveAt(index);
+            else if (player.IsSpawned) CapturePlayer(player);
         }
 
         bool IsTracked(PlayerAgent player)
@@ -711,6 +713,7 @@ namespace Ilhado
         void ResetSession()
         {
             FinishWrite(false);
+            snapshotsLeft = 0;
             sessionActive = false;
             contentRestored = false;
             loaded = null;
