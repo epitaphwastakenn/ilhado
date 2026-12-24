@@ -297,7 +297,7 @@ namespace Ilhado
             if (!Game.isServer || radius <= 0f) return;
             if (broadcast) FireSystem.ServerBlast(center, radius, structureDamage, template);
             Physics.SyncTransforms();
-            BlastScratch scratch = explodeDepth > 0 ? new BlastScratch() : mainScratch;
+            BlastScratch scratch = ScratchAt(explodeDepth);
             explodeDepth++;
             try
             {
@@ -306,6 +306,8 @@ namespace Ilhado
             finally
             {
                 explodeDepth--;
+                collecting = false;
+                covers.Clear();
                 scratch.targets.Clear();
                 scratch.known.Clear();
             }
