@@ -65,6 +65,9 @@ namespace Ilhado
         bool masked;
         SoundLoop drone;
         float droneLevel = 1f;
+        const float hushSeconds = 0.2f;
+        float hushTimer;
+        bool hushed;
         SoundLoop breath;
         SoundLoop gasp;
         float strain;
@@ -569,7 +572,12 @@ namespace Ilhado
         {
             if (local == null) return false;
             Vector3 point = local.transform.position + Vector3.up;
-            foreach (Deadzone.Shelter shelter in Deadzone.shelters) if (shelter.set != null && shelter.set.SecretAt(shelter.Local(point))) return true;
+            IReadOnlyList<Deadzone.Shelter> places = Deadzone.shelters;
+            for (int i = 0; i < places.Count; i++)
+            {
+                Deadzone.Shelter place = places[i];
+                if (place.set != null && place.set.SecretAt(place.Local(point))) return true;
+            }
             return false;
         }
 
@@ -577,7 +585,13 @@ namespace Ilhado
         {
             bool alive = local != null && local.isAlive;
             bool near = outside < 60f;
-            droneLevel = Mathf.MoveTowards(droneLevel, near && Hushed(local) ? 0.12f : 1f, dt * 0.16f);
+            hushTimer -= dt;
+            if (hushTimer <= 0f)
+            {
+                hushTimer = hushSeconds;
+                hushed = near && Hushed(local);
+            }
+            droneLevel = Mathf.MoveTowards(droneLevel, near && hushed ? 0.12f : 1f, dt * 0.16f);
             if (drone != null) drone.Set(near, droneLevel, 1f);
             bool wearing = alive && Deadzone.Wearing(local);
             if (wearing != masked)
