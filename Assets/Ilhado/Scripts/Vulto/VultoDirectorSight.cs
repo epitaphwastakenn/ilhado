@@ -19,11 +19,11 @@ namespace Ilhado
         const float airLeast = 0.2f;
         const float creditMost = 0.2f;
 
-        static readonly Need scopeNeed = new Need { seconds = 0.3f, share = 0.3f, pixels = 45, pace = 1f };
-        static readonly Need farNeed = new Need { seconds = 0.4f, share = 0.24f, pixels = 18, pace = 2f };
-        static readonly Need caveNeed = new Need { seconds = 0.3f, share = 0.22f, pixels = 30, pace = 2f };
-        static readonly Need briskNeed = new Need { seconds = 0.12f, share = 0.16f, pixels = 40, pace = 3.5f };
-        static readonly Need flashNeed = new Need { seconds = 0.05f, share = 0.26f, pixels = 60, pace = 2f };
+        static readonly Need scopeNeed = new Need { seconds = 0.3f, share = 0.3f, pixels = 40, pace = 1f };
+        static readonly Need farNeed = new Need { seconds = 0.4f, share = 0.24f, pixels = 10, pace = 2f };
+        static readonly Need caveNeed = new Need { seconds = 0.3f, share = 0.22f, pixels = 20, pace = 2f };
+        static readonly Need briskNeed = new Need { seconds = 0.12f, share = 0.16f, pixels = 28, pace = 3.5f };
+        static readonly Need flashNeed = new Need { seconds = 0.05f, share = 0.26f, pixels = 30, pace = 2f };
 
         float regard;
         float credit;
@@ -134,7 +134,7 @@ namespace Ilhado
             lastPort = port;
             ported = true;
             if (!steady || !insideNow || Air(way.magnitude) < airLeast) return 0f;
-            if (spot.kind == VultoKind.Cave && actor.darkStrength > 0.6f) return 0f;
+            if (spot.kind == VultoKind.Cave && actor.darkStrength > 0.5f && Depth() > Mathf.Lerp(spot.darkFrom, spot.darkFull, 0.5f)) return 0f;
             if (spot.kind == VultoKind.Lightning && WeatherLook.flash < 0.25f) return 0f;
             bool aiming = viewer.agent != null && viewer.agent.weapon != null && viewer.agent.weapon.scopeView;
             if (aiming || spot.kind == VultoKind.Scope && !spot.bare) return viewer.scoped && port.magnitude < circle ? 1f : 0f;

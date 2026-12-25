@@ -62,7 +62,7 @@ namespace Ilhado
                 if (!Ask(stand + Vector3.up * 1.4f, line, 0, count, Vector3.Distance(viewer.eye, stand) + 8f)) yield break;
                 while (Pending()) yield return null;
                 if (!Take()) yield break;
-                if (shares[0] < 0.34f || pixels[0] < 20)
+                if (shares[0] < 0.34f || pixels[0] < 30)
                 {
                     tally[shares[0] < 0.34f ? 2 : 3]++;
                     continue;

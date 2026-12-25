@@ -99,9 +99,9 @@ namespace Ilhado
                 if (!Ask(stand + Vector3.up * 1.1f, line, 0, count, reach)) yield break;
                 while (Pending()) yield return null;
                 if (!Take()) yield break;
-                if (!given.HasValue && (shares[0] < (plain ? 0.78f : 0.88f) || pixels[0] < (plain ? 22 : 40)))
+                if (!given.HasValue && (shares[0] < (plain ? 0.78f : 0.88f) || pixels[0] < (plain ? 28 : 130)))
                 {
-                    tally[pixels[0] < 22 ? 4 : 5]++;
+                    tally[pixels[0] < (plain ? 28 : 130) ? 4 : 5]++;
                     continue;
                 }
                 System.Array.Copy(pixels, keptPixels, count);
@@ -252,7 +252,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             float lead = viewer.turn > 4f ? 1f : viewer.turn < -4f ? -1f : Chance(0.5f) ? 1f : -1f;
-            float far = Mathf.Min(scopeFar, 42f * viewer.zoom);
+            float far = Mathf.Min(scopeFar, 36f * viewer.zoom);
             Vector3 way = Turn(viewer.yaw + lead * (viewer.halfWide + Range(1.2f, 15f)));
             float distance = Range(scopeNear, far);
             stand = viewer.eye + way * distance;
