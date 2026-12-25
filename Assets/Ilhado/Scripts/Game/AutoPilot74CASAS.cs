@@ -55,6 +55,7 @@ namespace Ilhado
             next = 0f;
             total = 0;
             AutoPilot.RegisterMode("casasCheck", Run);
+            AutoPilot.ShareMode("casasCheck");
         }
 
         static void Run(AutoPilot pilot, PlayerAgent player, float t)

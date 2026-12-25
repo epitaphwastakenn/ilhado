@@ -121,6 +121,7 @@ namespace Ilhado
                 Spot was = item.spot;
                 Reshuffle(l, 2, 3, () => Refit(l, item, was), item);
             }
+            Thin(l);
             Pending table = Waiting(Item.CoffeeTable);
             Pending sofa = Waiting(Item.Sofa);
             if (table != null && sofa != null) TurnTable(l, table, sofa.spot.side >= 2 ? 90f : 0f);
@@ -143,6 +144,33 @@ namespace Ilhado
             }
             l.b.random = shared;
             pending.Clear();
+        }
+
+        static bool Optional(Item item) => item == Item.Plant || item == Item.Lamp || item == Item.Armchair;
+
+        static void Thin(Layout l)
+        {
+            Pending sofa = Waiting(Item.Sofa);
+            Pending screen = Waiting(Item.Tv);
+            if (sofa != null && screen != null && !Watching(sofa.spot, screen.spot))
+            {
+                Lift(l, screen);
+                pending.Remove(screen);
+                screen = null;
+            }
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                Pending item = pending[i];
+                if (item.item != Item.Plant && item.item != Item.Lamp || !InTheWay(l, item.spot.rect, item.index)) continue;
+                Lift(l, item);
+                pending.RemoveAt(i);
+            }
+            Pending chair = Waiting(Item.Armchair);
+            if (chair == null) return;
+            bool hides = screen != null && Front(screen.spot.rect, screen.spot.side).Overlaps(chair.spot.rect, -0.02f);
+            if (!hides && !Covered(l, Front(chair.spot.rect, chair.spot.side), chair.index, sofa != null ? sofa.index : -1)) return;
+            Lift(l, chair);
+            pending.Remove(chair);
         }
 
         static void Lift(Layout l, Pending item)
@@ -188,11 +216,11 @@ namespace Ilhado
             }
         }
 
-        static bool Covered(Layout l, Rect front, int self)
+        static bool Covered(Layout l, Rect front, int self, int friend = -1)
         {
             for (int i = 0; i < l.placed.Count; i++)
             {
-                if (i != self && l.placedHeights[i] > 0.45f && front.Overlaps(l.placed[i], -0.02f)) return true;
+                if (i != self && i != friend && l.placedHeights[i] > 0.45f && front.Overlaps(l.placed[i], -0.02f)) return true;
             }
             return false;
         }
@@ -309,7 +337,7 @@ namespace Ilhado
             for (int pass = from; pass < to; pass++)
             {
                 loose = pass == 1 || pass >= 3;
-                careless = pass == 4;
+                careless = pass >= 4;
                 for (int i = 0; i < was.Length; i++)
                 {
                     if (pass >= 2 || Array.IndexOf(main, pending[i]) >= 0) Lift(l, pending[i]);
@@ -317,11 +345,15 @@ namespace Ilhado
                 bool done = find();
                 for (int i = 0; i < was.Length && done && pass >= 2; i++)
                 {
-                    if (Array.IndexOf(main, pending[i]) < 0) done = Return(l, pending[i], was[i]);
+                    if (Array.IndexOf(main, pending[i]) < 0) done = Return(l, pending[i], was[i]) || pass == 5 && Optional(pending[i].item);
                 }
                 loose = false;
                 careless = false;
-                if (done) return;
+                if (done)
+                {
+                    pending.RemoveAll(item => l.placedSides[item.index] < 0 && Optional(item.item));
+                    return;
+                }
                 for (int i = 0; i < was.Length; i++) Settle(l, pending[i], was[i]);
             }
         }
@@ -464,7 +496,7 @@ namespace Ilhado
                 return;
             }
             Settle(l, sofa, sofaWas);
-            Reshuffle(l, 0, 5, () => Pair(l, sofa, screen), sofa, screen);
+            Reshuffle(l, 0, 6, () => Pair(l, sofa, screen), sofa, screen);
         }
 
         static bool Pair(Layout l, Pending sofa, Pending screen)
