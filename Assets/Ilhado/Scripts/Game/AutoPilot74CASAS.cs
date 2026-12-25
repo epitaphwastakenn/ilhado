@@ -21,6 +21,7 @@ namespace Ilhado
             public Quaternion turn;
             public float top;
             public float low;
+            public readonly List<Piece> boxes = new List<Piece>();
             public Vector3 front => turn * Vector3.forward;
             public Vector3 side => turn * Vector3.right;
         }
@@ -96,12 +97,14 @@ namespace Ilhado
             flaws.Clear();
             int rooms = 0;
             int pieces = 0;
+            int print = 17;
             var names = new SortedDictionary<string, int>();
             IReadOnlyList<PoiRecord> records = Game.pois.buildRecords;
             for (int r = 0; r < records.Count; r++)
             {
                 PoiRecord record = records[r];
                 List<Piece> all = Pieces(record);
+                foreach (Piece piece in all) print = Print(print, piece);
                 for (int i = 0; i < record.rooms.Count; i++)
                 {
                     PoiRoomRecord room = record.rooms[i];
@@ -136,6 +139,8 @@ namespace Ilhado
             string gold = "OURO mapa=" + run.x + " semente=" + run.y + " " + AutoPilot5Gold.Describe();
             pilot.Note(gold + $" geracao={Game.terrain.lastGenerationMilliseconds}ms");
             report.AppendLine(gold);
+            report.AppendLine($"DISPOSICAO mapa={run.x} semente={run.y} {print:x8}");
+            Look(pilot, run);
             int limit = Numbers("-casasFotos", 0)[0];
             var shown = new Dictionary<string, int>();
             foreach (Flaw flaw in flaws)
@@ -176,6 +181,7 @@ namespace Ilhado
                 var half = new Vector3(Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x), Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y), Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
                 low[part.group] = Vector3.Min(low[part.group], center - half);
                 high[part.group] = Vector3.Max(high[part.group], center + half);
+                if (part.role == PartRole.Collider) piece.boxes.Add(new Piece { turn = piece.turn, center = piece.turn * center, half = half, low = center.y - half.y, top = center.y + half.y });
             }
             var list = new List<Piece>();
             foreach (KeyValuePair<int, Piece> pair in found)
@@ -240,7 +246,7 @@ namespace Ilhado
                     Piece other = pieces[k];
                     if (other.name == "Tapete" || other.name == "Quadro" || piece.low > other.top - touch || other.low > piece.top - touch) continue;
                     if ((name == "Mesa" && other.name == "Cadeira" || name == "Cadeira" && other.name == "Mesa") || (name == "Escrivaninha" && other.name == "CadeiraEscritorio")) continue;
-                    if (Overlap(piece, other) > 0.05f) Add("moveis atravessados: " + name + " e " + other.name, label + $" {Overlap(piece, other):0.00}", room, piece);
+                    if (Overlap(piece, other) > 0.05f && (name != "Banqueta" || Pierces(other, piece)) && (other.name != "Banqueta" || Pierces(piece, other))) Add("moveis atravessados: " + name + " e " + other.name, label + $" {Overlap(piece, other):0.00}", room, piece);
                 }
                 if (name == "Cadeira" || name == "CadeiraEscritorio") Chair(label, room, pieces, piece, name == "Cadeira" ? "Mesa" : "Escrivaninha");
                 if (name == "Televisao") Screen(label, room, pieces, piece);
@@ -383,6 +389,40 @@ namespace Ilhado
                 least = Mathf.Min(least, reach - Mathf.Abs(Vector3.Dot(b.center - a.center, axis)));
             }
             return least;
+        }
+
+        static int Print(int hash, Piece piece)
+        {
+            hash = WorldNoise.Combine(hash, WorldNoise.StableHash(piece.name));
+            hash = WorldNoise.Combine(hash, Mathf.RoundToInt(piece.center.x * 50f));
+            hash = WorldNoise.Combine(hash, Mathf.RoundToInt(piece.center.z * 50f));
+            hash = WorldNoise.Combine(hash, Mathf.RoundToInt(piece.half.x * 50f));
+            return WorldNoise.Combine(hash, Mathf.RoundToInt(piece.turn.eulerAngles.y) % 360);
+        }
+
+        static bool Pierces(Piece furniture, Piece stool)
+        {
+            foreach (Piece box in furniture.boxes)
+            {
+                if (box.low < stool.top - touch && stool.low < box.top - touch && Overlap(box, stool) > 0.02f) return true;
+            }
+            return furniture.boxes.Count == 0;
+        }
+
+        static void Look(AutoPilot pilot, Vector2Int run)
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            int at = System.Array.IndexOf(args, "-casasOlhar");
+            if (at < 0 || at + 1 >= args.Length) return;
+            string[] views = args[at + 1].Split(';');
+            for (int i = 0; i < views.Length; i++)
+            {
+                string[] text = views[i].Split(',');
+                var values = new float[8];
+                for (int k = 0; k < values.Length && k < text.Length; k++) float.TryParse(text[k], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out values[k]);
+                if (values[0] != run.x || values[1] != run.y) continue;
+                AutoPilot5Q.Photo(pilot, $"olhar_{run.x}_{run.y}_{i}", new Vector3(values[2], values[3], values[4]), new Vector3(values[5], values[6], values[7]), 82f, 960, 540);
+            }
         }
 
         static float Reach(Piece piece, Vector3 axis) => Mathf.Abs(Vector3.Dot(piece.side, axis)) * piece.half.x + Mathf.Abs(Vector3.Dot(piece.front, axis)) * piece.half.z;
