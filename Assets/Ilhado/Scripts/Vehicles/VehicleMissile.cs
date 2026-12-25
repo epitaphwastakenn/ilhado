@@ -93,6 +93,7 @@ namespace Ilhado
         bool shownKnown;
         bool warned;
         bool whistling;
+        float loudness;
         GroundCircle circle;
 
         double clock => NetworkManager != null ? NetworkManager.ServerTime.Time : 0d;
@@ -143,6 +144,7 @@ namespace Ilhado
         {
             if (whistle == null || whistling) return;
             whistling = true;
+            loudness = whistle.volume;
             whistle.clip = StrikeAudio.Whistle();
             whistle.Play();
         }
@@ -286,6 +288,7 @@ namespace Ilhado
                 shown = place;
             }
             shown = guided ? Vector3.Lerp(shown + heading * Time.deltaTime, place, 1f - Mathf.Exp(-10f * Time.deltaTime)) : place;
+            if (whistling) whistle.volume = loudness * SoundSpace.Veil(shown);
             transform.SetPositionAndRotation(shown, heading.sqrMagnitude > 0.001f ? Quaternion.LookRotation(heading) : transform.rotation);
             if (body != null && spin != 0f) body.localRotation = Quaternion.Euler(0f, 0f, Time.time * spin);
         }
