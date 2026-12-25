@@ -484,6 +484,12 @@ namespace Ilhado
             ShelfTheme theme,
             int seed)
         {
+            RollGoods(b, width);
+            if (!empty) PoiGoods.Fill(f, shelf, width, depth, clearance, theme, seed);
+        }
+
+        static void RollGoods(PoiBuild b, float width)
+        {
             float cursor = -width * 0.5f;
             int guard = 0;
             while (cursor < width * 0.5f - 0.06f && guard++ < 40)
@@ -499,7 +505,33 @@ namespace Ilhado
                 b.Skip(b.Chance(0.4f) ? 1 : 2);
                 cursor += w + 0.015f;
             }
-            if (!empty) PoiGoods.Fill(f, shelf, width, depth, clearance, theme, seed);
+        }
+
+        public static void RollShelf(PoiBuild b, float width, float height)
+        {
+            int levels = Mathf.Max(2, Mathf.RoundToInt(height / 0.42f));
+            for (int k = 0; k < levels; k++) RollGoods(b, width - 0.16f);
+        }
+
+        public static void RollBooks(PoiBuild b, float width, float height)
+        {
+            int levels = Mathf.Max(2, Mathf.RoundToInt(height / 0.38f));
+            for (int k = 0; k < levels; k++)
+            {
+                float cursor = -width * 0.5f + 0.06f;
+                while (cursor < width * 0.5f - 0.1f)
+                {
+                    float w = b.Range(0.035f, 0.07f);
+                    b.Range(0.18f, 0.27f);
+                    if (b.Chance(0.12f))
+                    {
+                        cursor += 0.08f;
+                        continue;
+                    }
+                    PoiStyles.Fabric(b);
+                    cursor += w;
+                }
+            }
         }
 
         public static void Books(PoiBuild b, Vector3 position, float yaw, float width, float height)
