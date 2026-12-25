@@ -43,6 +43,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("poiCheck", RunCheck);
             RegisterShowModes();
             AutoPilot74CASAS.Register();
+            AutoPilot75COLISAO.Register();
         }
 
         static void RegisterShowModes()

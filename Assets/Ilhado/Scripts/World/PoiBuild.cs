@@ -379,7 +379,7 @@ namespace Ilhado
             Quaternion world = frameRotation * rotation;
             GameObject host = HostFor(world, Layers.world);
             var box = host.AddComponent<BoxCollider>();
-            box.center = Quaternion.Inverse(world) * World(center);
+            box.center = Quaternion.Inverse(host.transform.rotation) * World(center);
             box.size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
             NotePanel(box);
             if (record == null) return;
@@ -389,16 +389,24 @@ namespace Ilhado
         public void Barrier(Vector3 center, Quaternion rotation, Vector3 size)
         {
             Quaternion world = frameRotation * rotation;
-            var box = HostFor(world, Layers.pane).AddComponent<BoxCollider>();
-            box.center = Quaternion.Inverse(world) * World(center);
+            GameObject host = HostFor(world, Layers.pane);
+            var box = host.AddComponent<BoxCollider>();
+            box.center = Quaternion.Inverse(host.transform.rotation) * World(center);
             box.size = size;
+        }
+
+        static bool Alike(Quaternion a, Quaternion b)
+        {
+            float side = Quaternion.Dot(a, b) < 0f ? -1f : 1f;
+            var gap = new Vector4(a.x - b.x * side, a.y - b.y * side, a.z - b.z * side, a.w - b.w * side);
+            return gap.sqrMagnitude < 1e-10f;
         }
 
         GameObject HostFor(Quaternion world, int layer)
         {
             for (int i = 0; i < hosts.Count; i++)
             {
-                if (hosts[i].layer == layer && Quaternion.Angle(hosts[i].rotation, world) < 0.01f) return hosts[i].host;
+                if (hosts[i].layer == layer && Alike(hosts[i].rotation, world)) return hosts[i].host;
             }
             var host = new GameObject("Colisor");
             host.layer = layer;
