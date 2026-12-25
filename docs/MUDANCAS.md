@@ -6,7 +6,7 @@ Versão de consertos pedidos por quem joga. Todos os jogadores precisam usar a 0
 
 - **Paredes de verdade:** baú, bancada, cama, porta, veículo e item no chão só respondem com o caminho livre. Vale para parede, piso, teto e porta fechada. Inimigos batem na parede do caminho, não no que está atrás dela.
 - **Casa sem fresta de luz:** peças de madeira, pedra e metal foram vedadas, e a sombra das lâmpadas não atravessa mais a parede.
-- **Cartões:** todo sorteio põe um cartão fora da Zona Morta, de preferência na cidade principal, e mais um ou dois dentro dela. As chances ficaram em 40% azul, 34% amarelo e 26% vermelho.
+- **Cartões:** todo sorteio põe um cartão fora da Zona Morta, de preferência na cidade principal, e mais um ou dois dentro dela. No geral, cerca de 38% são azuis, 36% amarelos e 26% vermelhos.
 - **Salas de cartão:** música mais alta. Lá dentro, chuva, vento, tiros e criaturas de fora ficam abafados.
 - **Bipé:** some junto com a arma quando a câmera encosta no corpo, a mão não atravessa mais as pernas dele, e deitado conta sempre como apoiado. Em pé e agachado continua precisando de apoio.
 - **Móveis das casas e prédios:** fogão na linha da bancada, TV de frente para o sofá, e nada tapando porta, armário ou tela.
