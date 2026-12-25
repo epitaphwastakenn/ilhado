@@ -115,7 +115,7 @@ namespace Ilhado
             shelterCeiling = openCutoff * Mathf.Pow(shelterCutoff / openCutoff, next);
         }
 
-        public static float Hush(float already) => Mathf.Lerp(1f, shelterAmbience / Mathf.Max(already, shelterAmbience), shelter);
+        public static float Hush(float already) => Mathf.Lerp(1f, shelterAmbience / Mathf.Max(already, shelterAmbience), shelter) * EarVeil.ambience;
 
         public static float Veil(Vector3 source) => shelter <= 0f || chamber == null || chamber.Owns(source) ? 1f : Mathf.Lerp(1f, shelterGain, shelter);
 

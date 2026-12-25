@@ -9,7 +9,7 @@ namespace Ilhado
 {
     public partial class AdminScreen
     {
-        const float playerRowHeight = 104f;
+        const float playerRowHeight = 156f;
         const float serverRowHeight = 58f;
 
         sealed class PlayerRow
@@ -23,6 +23,8 @@ namespace Ilhado
             public Button fly;
             public Button grant;
             public ulong client;
+            public TextMeshProUGUI fame;
+            public Button clearBounty;
         }
 
         sealed class SwitchRow
@@ -63,7 +65,22 @@ namespace Ilhado
             row.god = RowButton(row, "Modo deus", AdminAction.God, ref x, 140f);
             row.fly = RowButton(row, "Voar", AdminAction.Fly, ref x, 104f);
             row.grant = RowButton(row, "Dar painel", AdminAction.Grant, ref x, 170f);
+            x = 16f;
+            FameButton(row, "-25", AdminAction.Reputation, -25, ref x, 70f);
+            FameButton(row, "+25", AdminAction.Reputation, 25, ref x, 70f);
+            FameButton(row, "Zerar", AdminAction.ClearReputation, 1, ref x, 90f);
+            row.clearBounty = FameButton(row, "Tirar recompensa", AdminAction.ClearBounty, 1, ref x, 180f);
+            row.fame = UiCoreStyle.Line(UiKit.Label(row.rect, "Reputacao", string.Empty, UiTheme.smallSize, UiTheme.textSoft));
+            UiCoreStyle.TopLeft(row.fame.rectTransform, x + UiTheme.gapSmall, 102f, 460f, UiTheme.buttonHeight);
             return row;
+        }
+
+        static Button FameButton(PlayerRow row, string text, AdminAction action, int amount, ref float x, float width)
+        {
+            Button button = UiCoreStyle.Button(row.rect, text, text, () => AdminSystem.Ask(action, string.Empty, amount, row.client), UiTheme.smallSize);
+            UiCoreStyle.TopLeft((RectTransform)button.transform, x, 102f, width, UiTheme.buttonHeight);
+            x += width + UiTheme.gapSmall;
+            return button;
         }
 
         static Button RowButton(PlayerRow row, string text, AdminAction action, ref float x, float width)
@@ -102,6 +119,10 @@ namespace Ilhado
             InventoryUi.SetText(row.title, all ? "Todos" : UiCoreStyle.Escape(player.displayName) + (self ? " (você)" : string.Empty));
             InventoryUi.SetText(row.note, all ? players.Count + (players.Count == 1 ? " jogador" : " jogadores") : (host ? "Anfitrião · " : admin ? "Admin · " : string.Empty) + (player.isAlive ? Mathf.CeilToInt(player.vitals.health.Value) + " de vida" : "Morto"));
             InventoryUi.SetColor(row.note, admin ? UiTheme.accent : UiTheme.textDim);
+            int fame = all ? 0 : player.reputation.Value;
+            int prize = all ? players.Sum(one => one.bounty.Value) : player.bounty.Value;
+            InventoryUi.SetText(row.fame, all ? "Reputação de todos" : "Reputação " + UiKit.Colored(Reputation.Signed(fame), Reputation.ColorOf(fame)) + " · " + Reputation.TierName(fame) + (prize > 0 ? " · " + UiKit.Colored("Recompensa " + prize, UiTheme.accent) : string.Empty));
+            row.clearBounty.interactable = prize > 0;
             row.goTo.interactable = !all && !self;
             row.bring.interactable = all ? players.Count > 1 : !self;
             PaintSwitch(row.god, all ? players.Count > 0 && players.TrueForAll(one => AdminSystem.Has(one, AdminMark.God)) : AdminSystem.Has(player, AdminMark.God));

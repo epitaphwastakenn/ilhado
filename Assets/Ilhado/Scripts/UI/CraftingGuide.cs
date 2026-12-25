@@ -18,13 +18,14 @@ namespace Ilhado
         Explosives,
         Materials,
         Decoration,
-        Defense
+        Defense,
+        Relics
     }
 
     [NoAutoStaticsCleanup]
     public static class CraftingGuide
     {
-        public const int categoryCount = 12;
+        public const int categoryCount = 13;
         const float worthyShare = 0.05f;
 
         static Sprite cachedArrow;
@@ -59,6 +60,7 @@ namespace Ilhado
                 case CraftingCategory.Materials: return "Materiais";
                 case CraftingCategory.Decoration: return "Decoração";
                 case CraftingCategory.Defense: return "Defesa";
+                case CraftingCategory.Relics: return "Super relíquias";
                 default: return "Tudo";
             }
         }
@@ -78,6 +80,7 @@ namespace Ilhado
                 case CraftingCategory.Materials: return "corda";
                 case CraftingCategory.Decoration: return "poltrona";
                 case CraftingCategory.Defense: return "sentinela";
+                case CraftingCategory.Relics: return "super_reliquia_ilha";
                 default: return "martelo";
             }
         }
@@ -103,6 +106,7 @@ namespace Ilhado
                 case "Comida": return CraftingCategory.Food;
                 case "Explosivos": return CraftingCategory.Explosives;
                 case "Materiais": return CraftingCategory.Materials;
+                case "Relíquias": return CraftingCategory.Relics;
             }
             switch (recipe.result.category)
             {
@@ -224,6 +228,8 @@ namespace Ilhado
         {
             if (item == null) return "";
             var parts = new List<string>();
+            string boss = BossOf(item);
+            if (boss != null) return "Baú de chefe: " + boss;
             string gathered = Gathered(item.id);
             if (gathered != null) parts.Add(gathered);
             int recipe = RecipeFor(item);
@@ -232,6 +238,25 @@ namespace Ilhado
             if (places != null) parts.Add(places);
             if (SoldHere(item)) parts.Add("Comerciante");
             return parts.Count > 0 ? string.Join(" · ", parts) : "Saque pelo mapa";
+        }
+
+        public static bool BelongsHere(CraftingRecipe recipe)
+        {
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            if (recipe.result.category != ItemCategory.Relic || map == null || map.bosses == null) return true;
+            string piece = recipe.ingredients[0].item.id;
+            return System.Array.Exists(map.bosses, boss => "reliquia_" + boss == piece);
+        }
+
+        static string BossOf(ItemDefinition item)
+        {
+            GameObject[] prefabs = item.category == ItemCategory.Relic && Game.data != null ? Game.data.bossPrefabs : null;
+            for (int i = 0; prefabs != null && i < prefabs.Length; i++)
+            {
+                BossBase boss = prefabs[i] != null ? prefabs[i].GetComponent<BossBase>() : null;
+                if (boss != null && boss.relicItemId == item.id) return boss.displayName;
+            }
+            return null;
         }
 
         static string Gathered(string id)

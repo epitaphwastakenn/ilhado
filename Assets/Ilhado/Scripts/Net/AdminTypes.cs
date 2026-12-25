@@ -28,7 +28,10 @@ namespace Ilhado
         ClearEnemies,
         ClearBosses,
         Save,
-        Unlock
+        Unlock,
+        Reputation,
+        ClearReputation,
+        ClearBounty
     }
 
     [Flags]

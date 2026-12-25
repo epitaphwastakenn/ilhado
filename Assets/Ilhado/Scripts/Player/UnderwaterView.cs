@@ -39,6 +39,7 @@ namespace Ilhado
             isUnder = false;
             muffle = 0f;
             Apply(0f);
+            if (filter != null) filter.enabled = false;
         }
 
         void OnDestroy()
@@ -50,7 +51,12 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null || !WaterSurface.isReady) return;
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            if (!WaterSurface.isReady)
+            {
+                Strain(0f);
+                return;
+            }
             float dt = Time.deltaTime;
             if (brewing == null) brewing = Task.Run(() => SfxWater.DeepLoop(SfxSynth.sampleRate, loopSeconds));
             Vector3 eye = transform.position;
@@ -64,12 +70,7 @@ namespace Ilhado
         void Apply(float dt)
         {
             float deep = Mathf.Clamp01(depth / 9f);
-            if (filter != null)
-            {
-                bool wanted = muffle > 0.001f;
-                if (filter.enabled != wanted) filter.enabled = wanted;
-                if (wanted) filter.cutoffFrequency = openCutoff * Mathf.Pow(Mathf.Lerp(shallowCutoff, deepCutoff, deep) / openCutoff, muffle);
-            }
+            Strain(deep);
             if (volume == null && muffle > 0f && template != null && brewing != null && brewing.IsCompleted) CreateView();
             if (volume != null) volume.weight = muffle;
             if (loop != null)
@@ -80,6 +81,14 @@ namespace Ilhado
                 else if (muffle <= 0f && loop.isPlaying) loop.Stop();
             }
             Drift();
+        }
+
+        void Strain(float deep)
+        {
+            if (filter == null) return;
+            bool wanted = muffle > 0.001f || EarVeil.isActive;
+            if (filter.enabled != wanted) filter.enabled = wanted;
+            if (wanted) filter.cutoffFrequency = Mathf.Min(EarVeil.cutoff, openCutoff * Mathf.Pow(Mathf.Lerp(shallowCutoff, deepCutoff, deep) / openCutoff, muffle));
         }
 
         void Drift()

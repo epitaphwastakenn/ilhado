@@ -32,6 +32,7 @@ namespace Ilhado.EditorTools
                 Step("WeaponBuilder", WeaponBuilder.Run);
                 Step("BuildingBuilder", BuildingBuilder.Run);
                 Step("BossBuilder", BossBuilder.Run);
+                Step("SuperRelicBuilder", SuperRelicBuilder.Build);
                 Step("ItemDatabaseBuilder", ItemDatabaseBuilder.Run);
                 Step("IconBuilder", IconBuilder.Run);
                 Step("LootBuilder", LootBuilder.Run);
@@ -42,6 +43,7 @@ namespace Ilhado.EditorTools
                 Step("SecretBuilder", SecretBuilder.Run);
                 Step("MenuBuilder", MenuBuilder.Run);
                 Step("PlayerBuilder", PlayerBuilder.Run);
+                Step("CosmeticBuilder", CosmeticBuilder.Build);
                 Step("EnemyBuilder", EnemyBuilder.Run);
                 Step("VehicleBuilder", VehicleBuilder.Run);
                 Step("RenderBuilder", RenderBuilder.Run);

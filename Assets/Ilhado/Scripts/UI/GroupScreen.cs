@@ -8,18 +8,20 @@ namespace Ilhado
     public class GroupScreen : UiScreen
     {
         const float windowWidth = 1080f;
-        const float windowHeight = 720f;
+        const float windowHeight = 720f + ReputationBar.height;
         const float rowHeight = 54f;
         const float inviteCooldown = 6f;
         const float columnGap = 24f;
         const float coopHeight = 58f;
         const int shownInvites = 2;
+        const float bodyTop = UiCoreStyle.headerHeight + ReputationBar.height + UiTheme.gapLarge;
 
         class Row
         {
             public RectTransform rect;
             public Image background;
             public Image dot;
+            public Image skull;
             public TextMeshProUGUI name;
             public TextMeshProUGUI status;
             public Button primary;
@@ -55,6 +57,7 @@ namespace Ilhado
         Button renameButton;
         RectTransform coopRow;
         MenuToggle coopToggle;
+        ReputationBar reputation;
         int nameGroup;
         int signature;
         float nextPoll;
@@ -76,7 +79,9 @@ namespace Ilhado
             createButton = HeaderButton(header, UiCoreStyle.AccentButton(header, "Criar", "Criar grupo", CreateGroup, UiTheme.smallSize));
             leaveButton = HeaderButton(header, UiCoreStyle.Button(header, "Sair", "Sair do grupo", LeaveGroup, UiTheme.smallSize));
             float column = (windowWidth - UiTheme.gapLarge * 2f - columnGap) * 0.5f;
-            float height = windowHeight - UiCoreStyle.headerHeight - coopHeight - UiTheme.gapLarge * 2f;
+            float height = windowHeight - bodyTop - coopHeight - UiTheme.gapLarge;
+            reputation = ReputationBar.Create(window);
+            UiCoreStyle.TopLeft(reputation.rect, 2f, UiCoreStyle.headerHeight, windowWidth - 4f, ReputationBar.height);
             RectTransform left = Box("SeuGrupo", "Membros", UiTheme.gapLarge, 0f, column, height);
             membersContent = ListArea(left, 34f, rowHeight);
             nameRow = UiKit.CreateRect("Nome", left);
@@ -125,7 +130,7 @@ namespace Ilhado
             float height)
         {
             RectTransform rect = UiKit.CreateRect(name, window);
-            UiCoreStyle.TopLeft(rect, x, UiCoreStyle.headerHeight + UiTheme.gapLarge + y, width, height);
+            UiCoreStyle.TopLeft(rect, x, bodyTop + y, width, height);
             UiCoreStyle.Section(rect, "Secao", title, 0f, width);
             return rect;
         }
@@ -176,6 +181,7 @@ namespace Ilhado
         void Poll()
         {
             nextPoll = Time.unscaledTime + 0.25f;
+            reputation.Refresh();
             int current = ComputeSignature();
             if (current == signature) return;
             signature = current;
@@ -211,6 +217,7 @@ namespace Ilhado
                     hash = hash * 31 + player.groupId.Value;
                     hash = hash * 31 + player.playerName.Value.GetHashCode();
                     hash = hash * 31 + (player.isAlive ? 7 : 11);
+                    hash = hash * 31 + player.bounty.Value;
                 }
                 if (groups != null && groups.pendingInvites != null)
                 {
@@ -267,6 +274,7 @@ namespace Ilhado
                     member.status.color = agent == null ? UiTheme.textDim : agent.isAlive ? UiTheme.good : UiTheme.bad;
                     member.dot.color = agent == null || !agent.isAlive ? UiTheme.textDim : groups.ColorOf(agent);
                     member.primary.gameObject.SetActive(leader && !self && !coop);
+                    Wanted(member, agent);
                 }
             }
             int others = 0;
@@ -306,6 +314,7 @@ namespace Ilhado
                     row.status.text = "Sem grupo";
                     row.status.color = UiTheme.textDim;
                 }
+                Wanted(row, player);
                 row.dot.color = sameGroup ? UiTheme.good : theirGroup > 0 ? UiTheme.info : UiTheme.textDim;
                 row.primaryLabel.text = sameGroup ? "Aliado" : cooling ? "Convidado" : "Convidar";
                 InventoryUi.SetInteractable(row.primary, ready && !entering && !sameGroup && !cooling);
@@ -337,10 +346,20 @@ namespace Ilhado
             invitesContent.sizeDelta = new Vector2(0f, invites * (rowHeight + 4f) + 4f);
             UiKit.SetActive(invitesBox, invites > 0);
             float used = invites > 0 ? 34f + Mathf.Min(invites, shownInvites) * (rowHeight + 4f) + UiTheme.gapLarge : 0f;
-            float all = windowHeight - UiCoreStyle.headerHeight - coopHeight - UiTheme.gapLarge * 2f;
-            playersBox.anchoredPosition = new Vector2(playersBox.anchoredPosition.x, -UiCoreStyle.headerHeight - UiTheme.gapLarge - used);
+            float all = windowHeight - bodyTop - coopHeight - UiTheme.gapLarge;
+            playersBox.anchoredPosition = new Vector2(playersBox.anchoredPosition.x, -bodyTop - used);
             playersBox.sizeDelta = new Vector2(playersBox.sizeDelta.x, all - used);
             playersEmpty.enabled = others == 0;
+        }
+
+        static void Wanted(Row row, PlayerAgent player)
+        {
+            int prize = player != null && player.isIdentified ? player.bounty.Value : 0;
+            row.skull.enabled = prize > 0;
+            row.dot.enabled = prize <= 0;
+            if (prize <= 0) return;
+            row.status.text = "Recompensa: " + InventoryUi.Thousands(prize) + " moedas";
+            row.status.color = UiTheme.accent;
         }
 
         Row RowAt(List<Row> rows, int index, RectTransform content, bool withButton)
@@ -368,6 +387,10 @@ namespace Ilhado
             row.dot = UiKit.Panel(row.rect, "Ponto", UiTheme.textDim, false);
             row.dot.sprite = MapIcons.circleSprite;
             UiKit.Place(row.dot.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(16f, 0f), new Vector2(12f, 12f));
+            row.skull = UiKit.Icon(row.rect, "Caveira", UiIcons.Get(UiIcon.Skull));
+            row.skull.color = UiTheme.accent;
+            row.skull.enabled = false;
+            UiKit.Place(row.skull.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(22f, 0f), new Vector2(26f, 26f));
             row.name = InventoryUi.Text(row.rect, "", UiTheme.smallSize, UiTheme.text, new Vector2(42f, -7f), new Vector2(240f, 22f));
             row.name.fontStyle = FontStyles.Bold;
             row.name.textWrappingMode = TextWrappingModes.NoWrap;

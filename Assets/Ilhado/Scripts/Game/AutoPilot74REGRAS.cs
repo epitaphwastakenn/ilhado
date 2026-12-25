@@ -12,6 +12,7 @@ namespace Ilhado
 
         public static void Register()
         {
+            AutoPilot76REPUTA.Register();
             Mode("regras74Cartoes", Cards);
             Mode("regras74Zona", Zone);
             Mode("regras74Saida", Exits);

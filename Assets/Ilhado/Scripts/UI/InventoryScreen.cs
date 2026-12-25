@@ -841,7 +841,7 @@ namespace Ilhado
                 case EquipSlot.Mod1:
                 case EquipSlot.Mod2:
                 case EquipSlot.Mod3: return "Melhorias achadas em caixas ou compradas no comerciante.";
-                case EquipSlot.Relic: return "Relíquias saem dos baús dos chefes. Só uma pode ser usada por vez.";
+                case EquipSlot.Relic: return "Relíquias saem dos baús dos chefes. Só uma pode ser usada por vez. Junte todas as do mapa na bancada para criar uma super relíquia.";
                 default: return "Arraste uma peça de roupa deste tipo para cá.";
             }
         }

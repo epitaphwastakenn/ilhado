@@ -516,6 +516,12 @@ namespace Ilhado
             title = UiCoreStyle.SectionText(rect, "Title", string.Empty);
         }
 
+        public void Allow(bool on, string heading)
+        {
+            if (title.text != heading) title.text = heading;
+            for (int i = 0; i < count; i++) if (buttons[i].interactable != on) buttons[i].interactable = on;
+        }
+
         public Button ButtonAt(int position) => position >= 0 && position < count ? buttons[position] : null;
 
         public float Show(string heading, string[] names, float width)

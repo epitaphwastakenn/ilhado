@@ -12,7 +12,7 @@ namespace Ilhado.EditorTools
             foreach (MapLoot map in maps)
             {
                 Biome biome = map.id == "tundra" ? Biome.Tundra : map.id == "deserto" ? Biome.Desert : Biome.Island;
-                foreach (string enemyId in AltarSystem.GuardiansOf(biome)) yield return Champion(enemyId, map, context);
+                foreach (string enemyId in AltarSystem.GuardiansOf(biome)) yield return WithClothes(Champion(enemyId, map, context), enemyId);
             }
         }
 

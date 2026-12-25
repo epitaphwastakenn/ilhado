@@ -39,6 +39,7 @@ namespace Ilhado
             GameEvents.bossAnnounced += OnBossAnnounced;
             GameEvents.bossDefeated += OnBossDefeated;
             GameEvents.localPlayerReady += OnLocalPlayerReady;
+            Reputation.newsReceived += OnBountyNews;
         }
 
         void OnDestroy()
@@ -46,6 +47,7 @@ namespace Ilhado
             GameEvents.bossAnnounced -= OnBossAnnounced;
             GameEvents.bossDefeated -= OnBossDefeated;
             GameEvents.localPlayerReady -= OnLocalPlayerReady;
+            Reputation.newsReceived -= OnBountyNews;
         }
 
         public void Show(string heading, string detail, Color color)
@@ -83,6 +85,23 @@ namespace Ilhado
             if (hud == null || !hud.isVisible) return;
             string detail = string.IsNullOrEmpty(killer) ? "O baú do chefe está esperando..." : "Golpe final de " + killer + ". O baú do chefe está esperando...";
             Show((string.IsNullOrEmpty(bossName) ? "CHEFE" : bossName.ToUpperInvariant()) + " FOI DERROTADO", detail, dayColor);
+        }
+
+        void OnBountyNews(BountyNews news)
+        {
+            if (hud == null || !hud.isVisible) return;
+            string coins = InventoryUi.Thousands(news.amount) + " MOEDAS";
+            string target = UiCoreStyle.Escape(news.target);
+            if (!news.paid)
+            {
+                if (news.targetIsLocal) Show("SUA CABEÇA VALE " + coins, "Quem matar você recebe na hora. Cuidado com quem chega perto.", bossColor);
+                else Show("RECOMPENSA: " + coins, "pela cabeça de " + target, UiTheme.accent);
+                Sfx.Play(SfxId.Coin, 0.7f, 0.8f);
+                return;
+            }
+            if (news.killerIsLocal) Show("VOCÊ RECEBEU " + coins, "pela cabeça de " + target, UiTheme.accent);
+            else Show("RECOMPENSA PAGA", UiCoreStyle.Escape(news.killer) + " recebeu " + InventoryUi.Thousands(news.amount) + " moedas " + (news.targetIsLocal ? "pela sua cabeça" : "pela cabeça de " + target), UiTheme.accent);
+            if (news.killerIsLocal) Sfx.Play(SfxId.Coin);
         }
 
         void Update()

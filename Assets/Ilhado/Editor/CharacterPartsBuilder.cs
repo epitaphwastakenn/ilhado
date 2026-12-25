@@ -130,6 +130,8 @@ namespace Ilhado.EditorTools
             Each(CharacterPartGroup.Hair, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, false));
             Each(CharacterPartGroup.HairUnderHat, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, true));
             Each(CharacterPartGroup.HairUnderFlaps, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, true, true));
+            Each(CharacterPartGroup.CosmeticHair, 1, CharacterSpecialHair.styleCount + 1, (s, i) => CharacterSpecialHair.Build(s, i, false));
+            Each(CharacterPartGroup.CosmeticHairUnderHat, 1, CharacterSpecialHair.styleCount + 1, (s, i) => CharacterSpecialHair.Build(s, i, true));
             Each(CharacterPartGroup.Beard, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i));
             Each(CharacterPartGroup.BeardUnderCloth, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i, 1));
             Each(CharacterPartGroup.BeardUnderGas, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i, 2));
@@ -141,21 +143,16 @@ namespace Ilhado.EditorTools
             Each(CharacterPartGroup.WristRight, 1, CharacterTraits.CountOf(Trait.WristRight), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterAccessories.BodyArm(1f)));
             Each(CharacterPartGroup.WristLeft, 1, CharacterTraits.CountOf(Trait.WristLeft), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterAccessories.BodyArm(-1f)));
             Each(CharacterPartGroup.Ring, 1, CharacterTraits.CountOf(Trait.Ring), CharacterAccessories.BuildBodyRing);
-            Each(CharacterPartGroup.Shirt, 0, CharacterClothes.shirtStyles, CharacterClothes.BuildShirt);
-            Each(CharacterPartGroup.Pants, 0, CharacterClothes.pantsStyles, CharacterClothes.BuildPants);
-            Each(CharacterPartGroup.Vest, 0, CharacterClothes.vestStyles, CharacterClothes.BuildVest);
-            Each(CharacterPartGroup.Backpack, 0, CharacterClothes.backpackStyles, CharacterClothes.BuildBackpack);
-            Each(CharacterPartGroup.Straps, 0, CharacterClothes.strapVariants, CharacterClothes.BuildStraps);
-            Each(CharacterPartGroup.Hat, 0, CharacterHeadwear.hatStyles, CharacterHeadwear.BuildHat);
-            Each(CharacterPartGroup.Glasses, 0, CharacterHeadwear.glassesStyles, CharacterHeadwear.BuildGlasses);
-            Put(CharacterPartGroup.Mask, 0, CharacterHeadwear.BuildMask);
+            CharacterWardrobe.Collect(bindposes, (group, variant, mesh) => pieces.Add(new Piece { group = group, variant = variant, mesh = mesh }));
+            Each(CharacterPartGroup.Shirt, CharacterGarments.costume, CharacterGarments.costume + CharacterClothes.costumeShirts, (s, i) => CharacterClothes.BuildCostumeShirt(s, i - CharacterGarments.costume));
+            Each(CharacterPartGroup.Pants, CharacterGarments.costume, CharacterGarments.costume + CharacterClothes.costumePants, (s, i) => CharacterClothes.BuildCostumePants(s, i - CharacterGarments.costume));
+            CharacterGearModels.Collect(bindposes, (group, variant, mesh) => pieces.Add(new Piece { group = group, variant = variant, mesh = mesh }), (group, variant, build) => Put(group, variant, build));
             for (int i = 0; i < CharacterGasMask.count; i++) pieces.Add(new Piece { group = CharacterPartGroup.Mask, variant = i + 1, mesh = CharacterGasMask.Build(i, bindposes) });
             Put(CharacterPartGroup.ViewArmRight, 0, s => CharacterArms.BuildArm(s, 1f), viewCrease);
             Put(CharacterPartGroup.ViewArmLeft, 0, s => CharacterArms.BuildArm(s, -1f), viewCrease);
-            Put(CharacterPartGroup.ViewCuffRight, 0, s => CharacterArms.BuildCuff(s, 1f), viewCrease);
-            Put(CharacterPartGroup.ViewCuffLeft, 0, s => CharacterArms.BuildCuff(s, -1f), viewCrease);
             Each(CharacterPartGroup.ViewWristRight, 1, CharacterTraits.CountOf(Trait.WristRight), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(1f)), viewCrease);
             Each(CharacterPartGroup.ViewWristLeft, 1, CharacterTraits.CountOf(Trait.WristLeft), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(-1f)), viewCrease);
+            foreach (OutfitMesh outfit in CharacterOutfits.Load(bindposes)) pieces.Add(new Piece { group = outfit.group, variant = outfit.variant, mesh = outfit.mesh });
             return pieces;
         }
     }

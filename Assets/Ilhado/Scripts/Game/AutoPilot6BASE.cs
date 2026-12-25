@@ -38,6 +38,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("base6", (owner, agent, t) => Begin(owner, agent, t, Rules));
             AutoPilot.RegisterMode("base6Caves", (owner, agent, t) => Begin(owner, agent, t, Caves));
             AutoPilot.RegisterMode("base6Mp", (owner, agent, t) => { if (Game.isServer) Begin(owner, agent, t, Together); });
+            AutoPilot.RegisterMode("bandeira76", (owner, agent, t) => Begin(owner, agent, t, Banner));
             AutoPilot.RegisterMode("base6Look", (owner, agent, t) => Begin(owner, agent, t, Look));
         }
 

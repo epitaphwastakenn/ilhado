@@ -44,6 +44,7 @@ namespace Ilhado
             RegisterShowModes();
             AutoPilot74CASAS.Register();
             AutoPilot75COLISAO.Register();
+            AutoPilot76LODGRAN.Register();
         }
 
         static void RegisterShowModes()

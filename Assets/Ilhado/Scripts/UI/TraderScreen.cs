@@ -13,6 +13,7 @@ namespace Ilhado
         const float rowHeight = 76f;
         const float rowGap = 5f;
         const float tabsHeight = 48f;
+        const float fameHeight = 58f;
         const float sellRate = 0.4f;
         const float maxDistance = 8f;
 
@@ -25,6 +26,7 @@ namespace Ilhado
             public TextMeshProUGUI detail;
             public TextMeshProUGUI amount;
             public TextMeshProUGUI price;
+            public TextMeshProUGUI oldPrice;
             public Image coin;
             public Button primary;
             public Button secondary;
@@ -66,6 +68,15 @@ namespace Ilhado
         int coins;
         int sellCount;
         float statusUntil;
+        RectTransform famePanel;
+        Image fameStripe;
+        Image fameSkull;
+        TextMeshProUGUI fameTitle;
+        TextMeshProUGUI fameNote;
+        int shownFame = int.MinValue;
+        int shownBounty = int.MinValue;
+        bool shownPvp;
+        bool shownRest;
 
         public Trader currentTrader => trader;
 
@@ -91,6 +102,7 @@ namespace Ilhado
             statusLabel = UiCoreStyle.HeaderNote(barRect, "", UiTheme.textDim);
             scroll = UiCoreStyle.ScrollArea(window, "Lista", out content);
             UiKit.Stretch((RectTransform)scroll.transform, UiTheme.gapLarge, UiTheme.gapSmall, UiCoreStyle.headerHeight + tabsHeight + UiTheme.gap, UiTheme.gapLarge);
+            BuildFame();
             emptyLabel = UiKit.Label(window, "Vazio", "", UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center);
             UiKit.Place(emptyLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(800f, 80f));
             emptyLabel.enabled = false;
@@ -101,6 +113,53 @@ namespace Ilhado
                 GameEvents.localInventoryChanged += HandleInventoryChanged;
             }
         }
+
+        void BuildFame()
+        {
+            famePanel = UiKit.Panel(window, "Reputacao", UiTheme.row, false).rectTransform;
+            UiCoreStyle.TopLeft(famePanel, UiTheme.gapLarge, UiCoreStyle.headerHeight + tabsHeight + UiTheme.gap, windowWidth - UiTheme.gapLarge * 2f, fameHeight);
+            fameStripe = UiKit.Panel(famePanel, "Faixa", UiTheme.good, false);
+            UiCoreStyle.LeftStripe(fameStripe.rectTransform, 4f);
+            fameSkull = UiKit.Icon(famePanel, "Caveira", UiIcons.Get(UiIcon.Skull));
+            fameSkull.color = UiTheme.bad;
+            UiKit.Place(fameSkull.rectTransform, new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(34f, 0f), new Vector2(36f, 36f));
+            fameTitle = UiCoreStyle.Line(UiKit.Label(famePanel, "Titulo", string.Empty, UiTheme.smallSize, UiTheme.text));
+            fameTitle.fontStyle = FontStyles.Bold;
+            fameNote = UiCoreStyle.Line(UiKit.Label(famePanel, "Nota", string.Empty, UiTheme.tinySize, UiTheme.textSoft));
+        }
+
+        void ShowFame()
+        {
+            PlayerAgent player = Game.localPlayer;
+            shownFame = player != null ? player.reputation.Value : 0;
+            shownBounty = player != null ? player.bounty.Value : 0;
+            shownPvp = DamageSystem.pvpEnabled;
+            shownRest = Game.localPlayer != null && Game.localPlayer.bountyRests.Value;
+            int discount = Reputation.Discount(shownFame);
+            bool visible = discount > 0 && !selling;
+            bool risky = visible && shownFame < 0 && shownPvp;
+            UiKit.SetActive(famePanel, visible);
+            UiKit.Stretch((RectTransform)scroll.transform, UiTheme.gapLarge, UiTheme.gapSmall, UiCoreStyle.headerHeight + tabsHeight + UiTheme.gap + (visible ? fameHeight + UiTheme.gapSmall : 0f), UiTheme.gapLarge);
+            if (!visible) return;
+            fameStripe.color = Reputation.ColorOf(shownFame);
+            fameSkull.enabled = risky;
+            float left = risky ? 66f : 20f;
+            UiKit.Stretch(fameTitle.rectTransform, left, 14f, 8f, 26f);
+            UiKit.Stretch(fameNote.rectTransform, left, 14f, 32f, 6f);
+            fameTitle.text = UiKit.Colored(discount + "% de desconto", UiTheme.good) + "   " + Reputation.TierName(shownFame) + " (" + Reputation.Signed(shownFame) + " de reputação)";
+            if (!risky) fameNote.text = shownFame > 0 ? "Sua boa fama abre portas por aqui." : "O preço do medo.";
+            else if (shownBounty > 0) fameNote.text = "Já há uma recompensa de " + InventoryUi.Thousands(shownBounty) + " moedas pela sua cabeça.";
+            else if (shownRest) fameNote.text = "Acabaram de cobrar a sua cabeça. Por enquanto ninguém anuncia outra recompensa.";
+            else fameNote.text = "Risco: " + UiKit.Colored(Mathf.RoundToInt(Reputation.BountyRisk(shownFame) * 100f) + "% de chance por compra", UiTheme.bad) + " de anunciarem " + UiKit.Colored(InventoryUi.Thousands(Reputation.BountyValue(shownFame)) + " moedas", InventoryUi.coinColor) + " pela sua cabeça.";
+        }
+
+        bool FameChanged()
+        {
+            PlayerAgent player = Game.localPlayer;
+            return player != null && (player.reputation.Value != shownFame || player.bounty.Value != shownBounty || DamageSystem.pvpEnabled != shownPvp || player.bountyRests.Value != shownRest);
+        }
+
+        int CostOf(Row row, int quantity) => trader != null ? trader.PriceFor(Game.localPlayer, row.index, quantity) : row.value * quantity;
 
         protected override void OnDestroy()
         {
@@ -167,6 +226,7 @@ namespace Ilhado
                 statusUntil = 0f;
                 statusLabel.text = "";
             }
+            if (FameChanged()) dirty = true;
             AnimateRows(buyRows, buyRows.Count);
             AnimateRows(sellRows, sellCount);
         }
@@ -268,6 +328,12 @@ namespace Ilhado
             row.price.fontStyle = FontStyles.Bold;
             row.price.textWrappingMode = TextWrappingModes.NoWrap;
             UiKit.Place(row.price.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(130f, 30f));
+            if (buying)
+            {
+                row.oldPrice = UiCoreStyle.Line(UiKit.Label(row.rect, "PrecoAntigo", "", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right));
+                row.oldPrice.fontStyle = FontStyles.Strikethrough;
+                UiKit.Place(row.oldPrice.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(90f, 26f));
+            }
             ItemDefinition money = Game.items != null ? Game.items.Find("coin") : null;
             row.coin = UiKit.Icon(row.rect, "Moeda", money != null ? money.icon : null);
             UiKit.Place(row.coin.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-300f, 0f), new Vector2(30f, 30f));
@@ -313,6 +379,7 @@ namespace Ilhado
             purse.Refresh();
             buyTab.SetSelected(!selling);
             sellTab.SetSelected(selling);
+            ShowFame();
             if (selling) BuildSellRows(inventory);
             else UpdateBuyRows();
             Layout();
@@ -323,9 +390,13 @@ namespace Ilhado
             for (int i = 0; i < buyRows.Count; i++)
             {
                 Row row = buyRows[i];
+                int full = trader != null ? trader.BuyPrice(row.index, 1) : row.value;
+                row.value = CostOf(row, 1);
                 bool one = coins >= row.value;
-                bool five = coins >= row.value * 5;
+                bool five = coins >= CostOf(row, 5);
                 ShowPrice(row);
+                InventoryUi.SetText(row.oldPrice, full > row.value ? InventoryUi.Thousands(full) : string.Empty);
+                row.oldPrice.rectTransform.anchoredPosition = new Vector2(row.coin.rectTransform.anchoredPosition.x - 36f, 0f);
                 row.price.color = one ? InventoryUi.coinColor : UiTheme.bad;
                 row.waiting = false;
                 InventoryUi.SetInteractable(row.primary, one);
@@ -427,7 +498,7 @@ namespace Ilhado
             if (trader == null || row.waiting) return;
             if (!selling)
             {
-                int cost = row.value * quantity;
+                int cost = CostOf(row, quantity);
                 if (coins < cost)
                 {
                     Status("Moedas insuficientes: faltam " + InventoryUi.Coins(cost - coins), true);

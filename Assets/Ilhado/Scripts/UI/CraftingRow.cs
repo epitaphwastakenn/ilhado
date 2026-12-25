@@ -218,7 +218,7 @@ namespace Ilhado
             for (int i = 0; i < cells.Length; i++)
             {
                 Cell cell = cells[i];
-                cell.have = model != null ? model.CountInPages(cell.item) : 0;
+                cell.have = model != null ? CraftingRecipe.Carried(model, cell.ingredient.item, cell.item) : 0;
                 bool enough = cell.have >= cell.ingredient.amount;
                 InventoryUi.SetText(cell.amount, (cell.have > 999 ? "999+" : cell.have.ToString()) + "/" + cell.ingredient.amount);
                 InventoryUi.SetColor(cell.amount, enough ? UiTheme.good : UiTheme.bad);

@@ -5,6 +5,7 @@ namespace Ilhado
 {
     public sealed partial class CharacterAssembly
     {
+        const int gasMask = 1;
         const float maskEdge = 1.33f;
         const float pressedHair = 0.004f;
 
@@ -61,12 +62,14 @@ namespace Ilhado
             return false;
         }
 
-        void PressUnderMask(int first)
+        void PressUnderMask(int first) => PressHair(first, vertexCount, pressedHair, 0f);
+
+        void PressHair(int first, int last, float limit, float crest)
         {
-            for (int i = first; i < vertexCount; i++)
+            for (int i = first; i < last; i++)
             {
                 Vector3 p = positions[i];
-                if (p.y < 1.36f || p.y > 1.76f || p.z < -0.02f) continue;
+                if (p.y < 1.36f || p.y > Mathf.Max(1.76f, crest + 0.03f) || p.z < -0.02f) continue;
                 Vector4 section = HeadSection(p.y);
                 float x = p.x / section.x;
                 float z = (p.z - section.w) / section.y;
@@ -74,13 +77,13 @@ namespace Ilhado
                 float size = new Vector2(p.x, p.z - section.w).magnitude;
                 if (ratio < 1f || size < 0.01f) continue;
                 float depth = size * (1f - 1f / ratio);
-                if (depth <= pressedHair) continue;
+                if (depth <= limit) continue;
                 float around = Mathf.Abs(Mathf.Atan2(Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x), section.z * 0.5f), Mathf.Sign(z) * Mathf.Pow(Mathf.Abs(z), section.z * 0.5f)));
-                float top = MaskTop(around);
+                float top = crest > 0f ? crest : MaskTop(around);
                 float bottom = Mathf.Lerp(1.404f, 1.462f, Ease(0.5f, maskEdge, around));
                 float hold = (1f - Ease(maskEdge - 0.1f, maskEdge + 0.1f, around)) * (1f - Ease(top - 0.004f, top + 0.042f, p.y)) * Ease(bottom - 0.04f, bottom + 0.004f, p.y);
                 if (hold <= 0f) continue;
-                float shrink = 1f - (depth - pressedHair) * hold / size;
+                float shrink = 1f - (depth - limit) * hold / size;
                 positions[i] = new Vector3(p.x * shrink, p.y, section.w + (p.z - section.w) * shrink);
             }
         }

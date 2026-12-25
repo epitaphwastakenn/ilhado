@@ -138,6 +138,7 @@ namespace Ilhado
             CollectSeats();
             Say($"lugares {seats.Count}, tela {player.cameraRig.worldCamera.pixelWidth}x{player.cameraRig.worldCamera.pixelHeight}, campo {player.cameraRig.worldCamera.fieldOfView:0}");
             if (Has("-vultoPeso")) StartScale();
+            pilot.StartCoroutine(Overhear(pilot));
             yield return run();
             SayScale();
             VultoEye lens = VultoDirector.current.eye;

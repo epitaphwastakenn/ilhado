@@ -35,6 +35,13 @@ namespace Ilhado
             return MaxCraftable(model, database) >= Mathf.Max(1, times);
         }
 
+        public static int Carried(InventoryModel model, ItemDefinition item, ushort index)
+        {
+            int count = model.CountInPages(index);
+            ItemStack worn = model.equipment[(int)EquipSlot.Relic];
+            return item != null && item.category == ItemCategory.Relic && worn.item == index ? count + worn.amount : count;
+        }
+
         public int MaxCraftable(InventoryModel model, ItemDatabase database)
         {
             if (model == null || database == null || result == null || ingredients == null) return 0;
@@ -45,7 +52,7 @@ namespace Ilhado
                 if (ingredient == null || ingredient.item == null || ingredient.amount <= 0) continue;
                 ushort index = database.IndexOf(ingredient.item);
                 if (index == 0) return 0;
-                best = Mathf.Min(best, model.CountInPages(index) / ingredient.amount);
+                best = Mathf.Min(best, Carried(model, ingredient.item, index) / ingredient.amount);
             }
             return best == int.MaxValue ? 0 : best;
         }

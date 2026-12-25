@@ -170,6 +170,8 @@ namespace Ilhado
             if (kind == DamageTargetKind.Player) info.amount *= Enemy.TrialScale(info);
             if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
             if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
+            if (kind == DamageTargetKind.Player) Reputation.ReportHurt(info, victim);
+            else if (kind == DamageTargetKind.Vehicle) Reputation.ReportHurt(info, component as Vehicle);
             bool nested = applyDepth > 0;
             bool tracked = TryReadHealth(target, out float before);
             applyDepth++;

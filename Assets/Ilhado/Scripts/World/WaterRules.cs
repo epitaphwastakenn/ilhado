@@ -57,7 +57,7 @@ namespace Ilhado
                 case ItemCategory.Material: return item.id == "madeira" || item.id == "corda" || item.id == "pano";
                 case ItemCategory.Food: return item.id != "enlatado" && item.id != "ensopado" && item.id != "chocolate";
                 case ItemCategory.Drink: return item.id != "refrigerante";
-                case ItemCategory.Clothing: return item.clothingSlot != ClothingSlot.Vest && item.id != "capacete";
+                case ItemCategory.Clothing: return item.id == "colete_salva_vidas" || item.clothingSlot != ClothingSlot.Vest && item.armor < 10f;
                 case ItemCategory.Placeable: return item.id == null || item.id.IndexOf("metal", System.StringComparison.Ordinal) < 0 && item.id.IndexOf("cofre", System.StringComparison.Ordinal) < 0;
                 default: return true;
             }

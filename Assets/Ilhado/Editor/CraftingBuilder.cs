@@ -70,7 +70,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina" }, null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina" }.Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -163,6 +163,7 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "armadilha_escopeta", 1, defense, ("madeira", 20), ("metal", 22), ("corda", 2));
             yield return Recipe(anvil, "gerador", 1, defense, ("metal", 55), ("corda", 3), ("galao_gasolina", 1));
             yield return Recipe(anvil, "sentinela", 1, defense, ("metal", 90), ("corda", 4), ("polvora", 10));
+            foreach (SuperRelicBuilder.Design design in SuperRelicBuilder.designs) yield return Recipe(bench, design.id, 1, "Relíquias", design.bosses.Select(boss => ("reliquia_" + boss, 1)).ToArray());
         }
 
         static IEnumerable<RecipeDraft> DecorDrafts()

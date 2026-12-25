@@ -65,6 +65,7 @@ namespace Ilhado
         CraftingDetail detail;
         ItemTooltip tooltip;
         CraftingDatabase builtFor;
+        MapDefinition builtMap;
         CraftingCategory category;
         CraftingStationKind? station;
         CraftingRow selected;
@@ -248,8 +249,10 @@ namespace Ilhado
         void EnsureRows()
         {
             CraftingDatabase database = Game.data != null ? Game.data.crafting : null;
-            if (database == builtFor) return;
+            MapDefinition map = Game.world != null ? Game.world.map : null;
+            if (database == builtFor && map == builtMap) return;
             builtFor = database;
+            builtMap = map;
             selected = null;
             detail.Show(null);
             for (int i = 0; i < rows.Count; i++) Destroy(rows[i].gameObject);
@@ -259,7 +262,7 @@ namespace Ilhado
             for (int i = 0; database != null && i < database.count; i++)
             {
                 CraftingRecipe recipe = database.Get(i);
-                if (!Complete(recipe)) continue;
+                if (!Complete(recipe) || !CraftingGuide.BelongsHere(recipe)) continue;
                 CraftingRow row = CraftingRow.Create(content, i, recipe);
                 row.chosen = Select;
                 row.submitted = Submit;

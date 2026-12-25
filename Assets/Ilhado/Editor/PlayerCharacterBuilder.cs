@@ -61,12 +61,15 @@ namespace Ilhado.EditorTools
             return model;
         }
 
+        public static void RefreshLibrary() => SaveLibrary(true);
+
         public static void RefreshBody()
         {
             SaveLibrary(true);
             AssetDatabase.SaveAssets();
             BuildTools.BuildWindows();
         }
+
 
         static TextAsset SaveLibrary(bool rebuild)
         {

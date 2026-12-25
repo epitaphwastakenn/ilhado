@@ -159,6 +159,7 @@ namespace Ilhado
                 if (booth.model == null) continue;
                 booth.model.autoAnimate = false;
                 booth.model.closeUp = true;
+                booth.model.stillShot = true;
                 booth.model.SharpenLook(CharacterTailor.crowdWidth);
                 booths[i] = booth;
             }

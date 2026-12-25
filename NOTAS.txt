@@ -1,3 +1,14 @@
+# 0.7.6
+- Todos precisam estar na 0.7.6 para jogar juntos. Os mundos da 0.7.5 continuam.
+- Reputação: quem ataca primeiro perde, quem se defende ganha. Fama boa ou ruim dá desconto na loja.
+- Recompensa: comprar com desconto de fama ruim pode pôr sua cabeça a prêmio. Quem matar você recebe na hora.
+- Super relíquias: junte todas as relíquias de um mapa na bancada e faça uma só, com quase todos os efeitos.
+- Roupas refeitas e 37 peças novas: forças especiais, ladrão, terno, poncho, kilt e muito mais.
+- Cosméticos no editor de personagem: 50 peças e 6 efeitos. Ligue e desligue cada um no inventário.
+- Granadas com peso: quicam pouco, param, deixam rastro e avisam na tela quando estão perto.
+- Jogadores não aparecem mais deformados quando você chega perto.
+- Bandeira: ninguém vê mais o círculo nem o aviso do território dos outros.
+
 # 0.7.5
 - Todos precisam estar na 0.7.5 para jogar juntos. Os mundos da 0.7.4 continuam.
 - Colisão das casas consertada: em algumas vilas, paredes e móveis bloqueavam até 1 metro fora do lugar.

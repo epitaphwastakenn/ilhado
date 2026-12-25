@@ -92,23 +92,55 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static void Sneaker(Sculpt sculpt, float side)
+        public static void Sneaker(Sculpt sculpt, float side) => Low(sculpt, side, CharacterLook.strap, CharacterLook.sole, CharacterLook.lace);
+
+        public static void DarkSneaker(Sculpt sculpt, float side) => Low(sculpt, side, CharacterLook.combatDark, CharacterLook.combatPlate, CharacterLook.polishedShoe);
+
+        static void Low(Sculpt sculpt, float side, int slot, int sole, int lace)
         {
-            Sculpt upper = Upper(side, 0.0085f, 0.128f, CharacterLook.strap);
+            Sculpt upper = Upper(side, 0.0085f, 0.128f, slot);
             sculpt.Append(upper);
-            Sole(sculpt, side, 0.027f, 0.0135f, CharacterLook.sole);
-            Laces(sculpt, upper, side, 3, CharacterLook.lace);
+            Sole(sculpt, side, 0.027f, 0.0135f, sole);
+            Laces(sculpt, upper, side, 3, lace);
         }
 
-        public static void Boot(Sculpt sculpt, float side)
+        public static void DressShoe(Sculpt sculpt, float side) => Polished(sculpt, side, CharacterLook.polishedShoe, CharacterLook.polishedSole);
+
+        static Sculpt Polished(Sculpt sculpt, float side, int slot, int sole)
         {
-            Sculpt upper = Upper(side, 0.0125f, 0.226f, CharacterLook.leather);
+            Sculpt upper = Upper(side, 0.0075f, 0.124f, slot);
             sculpt.Append(upper);
-            Sole(sculpt, side, 0.033f, 0.0185f, CharacterLook.leatherDark);
-            Laces(sculpt, upper, side, 3, CharacterLook.leatherDark);
+            Sole(sculpt, side, 0.019f, 0.0105f, sole);
+            Laces(sculpt, upper, side, 2, slot);
+            return upper;
+        }
+
+        public static void BuckleShoe(Sculpt sculpt, float side)
+        {
+            Sculpt upper = Polished(sculpt, side, CharacterLook.polishedShoe, CharacterLook.black);
+            if (!upper.Hit(new Vector3(side * Middle, 0.3f, 0.106f), Vector3.down, false, out Vector3 at, out Vector3 normal)) return;
+            Vector3 up = normal.y < 0f ? -normal : normal;
+            Quaternion turn = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.forward, up), up);
+            Influence foot = Influence.One(CharacterBody.Foot(side));
+            Shapes.Blob(sculpt, at + up * 0.003f, new Vector3(0.024f, 0.0045f, 0.0165f), turn, 4f, 3f, 4, 12, foot, CharacterLook.metalLight);
+            Shapes.Blob(sculpt, at + up * 0.0045f, new Vector3(0.0135f, 0.0045f, 0.0085f), turn, 4f, 3f, 4, 12, foot, CharacterLook.polishedShoe);
+        }
+
+        public static void Boot(Sculpt sculpt, float side) => High(sculpt, side, CharacterLook.leather, CharacterLook.leatherDark);
+
+        public static void CombatBoot(Sculpt sculpt, float side) => High(sculpt, side, CharacterLook.polishedShoe, CharacterLook.combatDark);
+
+        public static void WorkBoot(Sculpt sculpt, float side) => High(sculpt, side, CharacterLook.polishedSole, CharacterLook.polishedShoe);
+
+        static void High(Sculpt sculpt, float side, int slot, int trim)
+        {
+            Sculpt upper = Upper(side, 0.0125f, 0.226f, slot);
+            sculpt.Append(upper);
+            Sole(sculpt, side, 0.033f, 0.0185f, trim);
+            Laces(sculpt, upper, side, 3, trim);
             RingSpec cuff = CharacterBody.legRings[CharacterBody.ankleRing - 1].Mirrored(side);
             cuff.center.y = 0.222f;
-            Shapes.Band(sculpt, cuff, Vector3.forward, 0.002f, 0.0185f, 0.0115f, CharacterBody.legSides, CharacterBody.LegInfluence(side, CharacterBody.ankleRing - 1), CharacterLook.leatherDark);
+            Shapes.Band(sculpt, cuff, Vector3.forward, 0.002f, 0.0185f, 0.0115f, CharacterBody.legSides, CharacterBody.LegInfluence(side, CharacterBody.ankleRing - 1), trim);
         }
 
         public static void Sandal(Sculpt sculpt, float side)

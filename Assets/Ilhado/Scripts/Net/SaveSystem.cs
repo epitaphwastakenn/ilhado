@@ -609,6 +609,9 @@ namespace Ilhado
                 record.numb = vitals.numbRemaining;
             }
             record.groupId = player.groupId.Value;
+            record.reputation = player.reputation.Value;
+            record.bounty = player.bounty.Value;
+            record.bountyRest = player.bountyRest;
             record.admin = AdminSystem.Has(player, AdminMark.Admin);
             InventorySave inventory = null;
             PlayerInventory items = player.inventory;
@@ -630,6 +633,7 @@ namespace Ilhado
         bool Apply(PlayerAgent player, PlayerSave save)
         {
             if (save.admin && AdminSystem.instance != null) AdminSystem.instance.ServerRestoreAdmin(player);
+            player.ServerRestoreReputation(save);
             if (!save.alive || save.health <= 0.5f)
             {
                 if (Game.session != null) Game.session.PlaceAtRespawn(player, true);

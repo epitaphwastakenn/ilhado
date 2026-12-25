@@ -18,6 +18,7 @@ namespace Ilhado
         {
             Game.data = this;
             Game.items = items;
+            _ = CosmeticLibrary.instance;
         }
 
         void OnDestroy()

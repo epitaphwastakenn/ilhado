@@ -322,7 +322,7 @@ namespace Ilhado
             if (definition.isConsumable || definition.food != 0f || definition.water != 0f || definition.health != 0f || definition.stamina != 0f) AppendConsumable(sb, definition);
             if (definition.effects != null && definition.effects.Length > 0)
             {
-                string hex = definition.category == ItemCategory.Relic ? relicHex : goodHex;
+                string hex = definition.category == ItemCategory.Relic ? relicHex : definition.isClothing && definition.effects[0].value < 0f ? badHex : goodHex;
                 ItemLevels.Collect(definition, ItemLevels.Level(definition, stack), effectBuffer);
                 foreach (ModEffect effect in effectBuffer) Bullet(sb, Effect(effect), hex);
                 if (definition.isUpgrade && HelpsMelee(definition)) Bullet(sb, "Também vale nos golpes corpo a corpo", infoHex);
@@ -353,6 +353,8 @@ namespace Ilhado
                     break;
                 case ItemCategory.Relic:
                     Line(sb, "Equipar", "No espaço de relíquia");
+                    string merged = RecipesUsing(definition);
+                    if (merged.Length > 0) Line(sb, "Junte todas", "Na bancada, com as outras do mapa: " + merged);
                     break;
             }
         }

@@ -668,7 +668,7 @@ namespace Ilhado
                 }
                 int pieces = Mathf.Clamp(Mathf.FloorToInt((clearance - 0.12f) / 0.045f), 1, 2 + Mathf.FloorToInt(Pick(seed, i * 5 + 3) * 3f));
                 f.Folded(foot, new Vector2(Mathf.Min(0.28f, pitch - 0.04f), Mathf.Min(0.26f, depth)), pieces, seed + i * 53);
-                if (roll > 0.7f) f.Upright(garments[Mathf.FloorToInt(Pick(seed, i * 5 + 4) * garments.Length)], foot + new Vector3(0f, pieces * 0.048f, 0f), 180f, 0.8f, hideUnder);
+                if (roll > 0.7f) f.Upright(garments[Mathf.FloorToInt(Pick(seed, i * 5 + 4) * garments.Length)], foot + new Vector3(0f, pieces * 0.048f, 0f), 180f, 0.42f, hideUnder);
             }
         }
 

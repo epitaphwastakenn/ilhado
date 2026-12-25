@@ -13,6 +13,7 @@ namespace Ilhado
         public bool tall;
         public bool posed;
         public bool bare;
+        public bool isCosmetic;
         public Trait[] hidden = new Trait[0];
 
         public const Trait none = (Trait)255;
@@ -24,11 +25,12 @@ namespace Ilhado
     {
         public string title;
         public PortraitFrame icon;
+        public bool isCosmetic;
         public CatalogTab[] tabs;
     }
 
     [NoAutoStaticsCleanup]
-    public static class CharacterCatalog
+    public static partial class CharacterCatalog
     {
         public static readonly PortraitFrame wholeBody = new PortraitFrame(20f, 4f, 0f, 0.95f, 2.2f);
         static readonly PortraitFrame wholeHead = new PortraitFrame(18f, 3f, 0f, 1.6f, 0.95f);
@@ -61,6 +63,7 @@ namespace Ilhado
             for (int i = 0; i < tab.hidden.Length; i++) profile[tab.hidden[i]] = tab.hidden[i] == Trait.Hair ? shaved : (byte)0;
             if (tab.main == Trait.Streaks && (profile[Trait.Hair] == 0 || profile[Trait.Hair] == shaved)) profile[Trait.Hair] = shortHair;
             if (!tab.posed) profile[Trait.Pose] = 0;
+            ClearCosmetics(tab, ref profile);
             return profile;
         }
 
@@ -226,7 +229,8 @@ namespace Ilhado
                     title = "Jeito",
                     icon = Shot(30f, 1.25f, 1.2f),
                     tabs = new[] { manner }
-                }
+                },
+                CosmeticSection()
             };
         }
     }

@@ -75,6 +75,7 @@ namespace Ilhado
             nameplates = Add<Nameplates>("Nameplates", rect);
             damageNumbers = Add<DamageNumbers>("DamageNumbers", rect);
             crosshair = Add<Crosshair>("Crosshair", rect);
+            Add<HudGrenade>("Grenade", rect);
             prompt = Add<HudPrompt>("Prompt", rect);
             compass = Add<HudCompass>("Compass", rect);
             banner = Add<HudBanner>("Banner", rect);
@@ -85,6 +86,7 @@ namespace Ilhado
             hotbar = Add<Hotbar>("Hotbar", rect);
             weaponPanel = Add<HudWeapon>("Weapon", rect);
             status = Add<HudStatus>("Status", rect);
+            HudBounty bounty = Add<HudBounty>("Bounty", rect);
             minimap = Add<HudMinimap>("Minimap", rect);
             breath = Add<HudBreath>("Breath", rect);
             Add<HudParachute>("Parachute", rect);
@@ -100,6 +102,7 @@ namespace Ilhado
             AddStatusCanvas(hotbar);
             AddStatusCanvas(weaponPanel);
             AddStatusCanvas(status);
+            AddStatusCanvas(bounty);
             AddStatusCanvas(compass);
             AddStatusCanvas(minimap);
             AddStatusCanvas(breath);

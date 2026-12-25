@@ -159,7 +159,7 @@ namespace Ilhado
             UpdateRow(food, food01, Mathf.CeilToInt(vitals.food.Value), dt);
             UpdateRow(water, water01, Mathf.CeilToInt(vitals.water.Value), dt);
             UpdateRow(stamina, stamina01, Mathf.CeilToInt(staminaValue), dt);
-            float armorValue = player.stats != null ? player.stats.Get(StatId.DamageReductionPercent) : 0f;
+            float armorValue = player.stats != null ? Mathf.Min(player.stats.Get(StatId.DamageReductionPercent), (1f - vitals.minimumDamageMultiplier) * 100f) : 0f;
             SetArmorVisible(armorValue > 0.5f);
             if (armorShown) UpdateRow(armor, Mathf.Clamp01(armorValue / 100f), Mathf.RoundToInt(armorValue), dt, true);
             bool critical = alive && total01 < lowHealth;

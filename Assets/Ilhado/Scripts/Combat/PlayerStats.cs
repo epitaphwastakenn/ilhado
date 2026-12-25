@@ -54,7 +54,9 @@ namespace Ilhado
             if (item == null) return;
             if (slot <= (int)EquipSlot.Pants)
             {
-                if (item.isClothing) pending[(int)StatId.DamageReductionPercent] += Mathf.Max(0f, item.armor);
+                if (!item.isClothing) return;
+                pending[(int)StatId.DamageReductionPercent] += Mathf.Max(0f, item.armor);
+                for (int i = 0; item.effects != null && i < item.effects.Length; i++) pending[(int)item.effects[i].stat] += item.effects[i].value;
                 return;
             }
             if (slot < (int)EquipSlot.Mod1 || slot > (int)EquipSlot.Relic || !item.isUpgrade || item.effects == null) return;

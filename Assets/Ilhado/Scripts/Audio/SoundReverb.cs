@@ -6,12 +6,16 @@ namespace Ilhado
     public class SoundReverb : MonoBehaviour
     {
         const float silence = -10000f;
+        const float brightness = 5000f;
+        const float veiledHigh = -6000f;
+        const float veiledRoom = -1400f;
 
         AudioReverbZone zone;
         float level;
         float cave;
         float shownLevel = -1f;
         float shownCave = -1f;
+        float shownVeil = -1f;
 
         public float amount => level;
         public float caveShare => cave;
@@ -46,11 +50,14 @@ namespace Ilhado
         {
             bool heard = level > 0.001f;
             if (zone.enabled != heard) zone.enabled = heard;
-            if (!heard || level == shownLevel && cave == shownCave) return;
+            float veil = Mathf.InverseLerp(1f, 0f, EarVeil.ambience);
+            if (!heard || level == shownLevel && cave == shownCave && veil == shownVeil) return;
+            shownVeil = veil;
             shownLevel = level;
             shownCave = cave;
-            zone.room = Mathf.RoundToInt(Mathf.Lerp(silence, Mathf.Lerp(-600f, -220f, cave), Mathf.Pow(level, 0.18f)));
-            zone.roomHF = Mathf.RoundToInt(Mathf.Lerp(-1000f, -700f, cave));
+            zone.room = Mathf.RoundToInt(Mathf.Max(silence, Mathf.Lerp(silence, Mathf.Lerp(-600f, -220f, cave), Mathf.Pow(level, 0.18f)) + veiledRoom * veil));
+            zone.roomHF = Mathf.RoundToInt(Mathf.Lerp(Mathf.Lerp(-1000f, -700f, cave), veiledHigh, veil));
+            zone.HFReference = Mathf.Min(brightness, EarVeil.cutoff * 2f);
             zone.decayTime = Mathf.Lerp(0.5f, 2.7f, cave);
             zone.decayHFRatio = Mathf.Lerp(0.7f, 0.55f, cave);
             zone.reflections = Mathf.RoundToInt(Mathf.Lerp(-700f, -350f, cave));

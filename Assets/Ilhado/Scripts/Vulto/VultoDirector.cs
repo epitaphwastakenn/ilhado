@@ -22,6 +22,7 @@ namespace Ilhado
         const float rareSeconds = 45f;
         const float restSeconds = 11f;
         const float easyWait = 10f;
+        const float shortestHush = 1.5f;
         const double sliceSeconds = 0.00015;
         const double orderSlice = 0.0009;
         const double rehearseSeconds = 0.002;
@@ -44,7 +45,8 @@ namespace Ilhado
         static System.Action<VultoState> orderReport;
         static float orderUntil;
         static float hushUntil;
-        static float hush;
+        static Vector3 hushPlace;
+        static bool hushed;
 
         readonly VultoViewer viewer = new VultoViewer();
         readonly VultoEye lens = new VultoEye();
@@ -93,7 +95,9 @@ namespace Ilhado
             orderReport = null;
             orderUntil = 0f;
             hushUntil = 0f;
-            hush = 0f;
+            hushPlace = Vector3.zero;
+            hushed = false;
+            EarVeil.Clear();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -128,11 +132,27 @@ namespace Ilhado
             if (current != null && !acting && !current.natural) current.Calm(true);
         }
 
-        public static float Hush(float dt)
+        void Hush()
         {
-            if (hush <= 0f && Time.time >= hushUntil) return 0f;
-            hush = Time.time < hushUntil ? Mathf.MoveTowards(hush, 1f, dt / 0.9f) : Mathf.MoveTowards(hush, 0f, dt / 3f);
-            return hush * hush * (3f - 2f * hush);
+            bool shown = isBusy && actor != null;
+            if (!shown && !hushed && !EarVeil.isActive) return;
+            if (!Present(out PlayerAgent player, out Camera camera))
+            {
+                hushed = false;
+                hushUntil = 0f;
+                EarVeil.Clear();
+                return;
+            }
+            float now = Time.unscaledTime;
+            if (shown)
+            {
+                hushPlace = actor.transform.position + Vector3.up * 1.2f;
+                hushUntil = Mathf.Max(hushUntil, now + (hushed ? 0.1f : shortestHush));
+            }
+            hushed = shown;
+            bool present = player.isAlive && now < hushUntil;
+            float angle = present ? Vector3.Angle(camera.transform.forward, hushPlace - camera.transform.position) : 0f;
+            EarVeil.Feel(present, angle, Mathf.Min(Time.unscaledDeltaTime, 0.1f));
         }
 
         static void Settle(VultoState state)
@@ -173,6 +193,7 @@ namespace Ilhado
             GameEvents.hitConfirmed -= OnHit;
             Interrupted();
             Drop();
+            EarVeil.Clear();
             if (lens.isAlive) lens.Close();
             VultoMemory.Save();
             if (current == this) current = null;
@@ -232,6 +253,12 @@ namespace Ilhado
         }
 
         void LateUpdate()
+        {
+            Step();
+            Hush();
+        }
+
+        void Step()
         {
             if (mode == Mode.Idle && Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + (warmed ? 1f : 0.1f);

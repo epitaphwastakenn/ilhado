@@ -20,11 +20,17 @@ namespace Ilhado
         Screen,
         Sound,
         Keyboard,
-        Pad
+        Pad,
+        Skull,
+        Outfit,
+        Hair,
+        Hat,
+        Back,
+        Waist
     }
 
     [NoAutoStaticsCleanup]
-    public static class UiIcons
+    public static partial class UiIcons
     {
         const int size = 64;
 
@@ -77,6 +83,12 @@ namespace Ilhado
                 case UiIcon.Screen: return Screen(p);
                 case UiIcon.Sound: return Sound(p);
                 case UiIcon.Keyboard: return Keyboard(p);
+                case UiIcon.Skull: return Skull(p);
+                case UiIcon.Outfit: return Outfit(p);
+                case UiIcon.Hair: return Hair(p);
+                case UiIcon.Hat: return Hat(p);
+                case UiIcon.Back: return Back(p);
+                case UiIcon.Waist: return Waist(p);
                 default: return Pad(p);
             }
         }
@@ -129,6 +141,15 @@ namespace Ilhado
             float keys = 1f;
             for (int i = 0; i < 4; i++) keys = Mathf.Min(keys, Mathf.Min(Box(p, -0.51f + i * 0.34f, 0.2f, 0.1f, 0.1f, 0.02f), Box(p, -0.51f + i * 0.34f, -0.2f, i == 1 || i == 2 ? 0.2f : 0.1f, 0.1f, 0.02f)));
             return Mathf.Min(frame, keys);
+        }
+
+        static float Skull(Vector2 p)
+        {
+            var side = new Vector2(Mathf.Abs(p.x), p.y);
+            float head = Mathf.Min(Circle(new Vector2(p.x * 0.94f, p.y), 0f, 0.2f, 0.62f), Box(p, 0f, -0.48f, 0.36f, 0.3f, 0.12f));
+            float holes = Mathf.Min(Circle(side, 0.27f, 0.08f, 0.18f), Triangle(p, new Vector2(0f, -0.1f), new Vector2(-0.1f, -0.29f), new Vector2(0.1f, -0.29f)));
+            holes = Mathf.Min(holes, Line(side, 0.13f, -0.56f, 0.13f, -0.86f) - 0.045f);
+            return Mathf.Max(head, -holes);
         }
 
         static float Pad(Vector2 p)

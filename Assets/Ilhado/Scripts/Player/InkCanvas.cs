@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace Ilhado
 {
+    public delegate Color32 InkDye(float across, float along, Color32 under);
+
     public sealed class InkCanvas
     {
         const int curveSteps = 12;
@@ -423,6 +425,26 @@ namespace Ilhado
             {
                 int start = (bottom + row) * atlasWidth + left;
                 for (int i = start; i < start + width; i++) pixels[i] = color;
+            }
+        }
+
+        public void Dye(InkDye dye, float from, float to, bool coarse = false)
+        {
+            int grain = coarse && atlasWidth >= CharacterLook.atlasWidth ? 2 : 1;
+            int low = Row(from);
+            int high = Row(to);
+            for (int row = low; row < high; row += grain)
+            {
+                int start = (bottom + row) * atlasWidth + left;
+                float along = (row + grain * 0.5f - originY) / unitY;
+                for (int c = 0; c < width; c += grain)
+                {
+                    Color32 ink = dye((c + grain * 0.5f - originX) / inner - 0.5f, along, pixels[start + c]);
+                    for (int i = 0; i < grain && row + i < high; i++)
+                    {
+                        for (int k = 0; k < grain && c + k < width; k++) pixels[start + i * atlasWidth + c + k] = ink;
+                    }
+                }
             }
         }
 

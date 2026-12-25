@@ -39,9 +39,9 @@ namespace Ilhado
             {
                 preview.textureWidth = 360;
                 preview.textureHeight = 720;
-                preview.cameraDistance = 4.6f;
+                preview.cameraDistance = 4.85f;
                 preview.cameraHeight = 1.15f;
-                preview.lookHeight = 1f;
+                preview.lookHeight = 1.07f;
                 preview.origin.y = -550f;
                 preview.yaw = 20f;
                 preview.idleSpinSpeed = 0f;

@@ -21,6 +21,8 @@ namespace Ilhado
             public TextMeshProUGUI distanceLabel;
             public Image healthBack;
             public Image healthFill;
+            public Image bounty;
+            public int shownBounty;
             public PlayerAgent player;
             public string shownName;
             public int shownDistance = int.MinValue;
@@ -62,6 +64,9 @@ namespace Ilhado
             UiKit.Place(plate.distanceLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, -2f), new Vector2(120f, 18f));
             plate.healthBack = UiKit.Bar(plate.rect, "Health", UiTheme.good, out plate.healthFill);
             UiKit.Place(plate.healthBack.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 2f), new Vector2(76f, 7f));
+            plate.bounty = UiKit.Icon(plate.rect, "Bounty", UiIcons.Get(UiIcon.Skull));
+            plate.bounty.color = UiTheme.accent;
+            plate.bounty.enabled = false;
             plate.rect.gameObject.SetActive(false);
             plates.Add(plate);
             return plate;
@@ -139,6 +144,7 @@ namespace Ilhado
         {
             plate.player = player;
             plate.shownName = null;
+            plate.shownBounty = -1;
             plate.shownDistance = int.MinValue;
             plate.alpha = 0f;
             plate.group.alpha = 0f;
@@ -148,10 +154,14 @@ namespace Ilhado
         void Present(Plate plate, PlayerAgent player, Vector2 position, float distance)
         {
             string name = player.displayName;
-            if (name != plate.shownName)
+            int bounty = player.bounty.Value;
+            if (name != plate.shownName || bounty != plate.shownBounty)
             {
+                plate.shownBounty = bounty;
                 plate.shownName = name;
                 plate.nameLabel.text = UiCoreStyle.Escape(name);
+                plate.bounty.enabled = bounty > 0;
+                if (bounty > 0) UiKit.Place(plate.bounty.rectTransform, new Vector2(0.5f, 0f), new Vector2(1f, 0.5f), new Vector2(UiCoreStyle.Measure(plate.nameLabel, plate.nameLabel.text).x * -0.5f - 5f, 24f), new Vector2(22f, 22f));
             }
             plate.rect.anchoredPosition = position;
             float scale = Mathf.Lerp(1f, 0.7f, Mathf.InverseLerp(20f, 200f, distance));

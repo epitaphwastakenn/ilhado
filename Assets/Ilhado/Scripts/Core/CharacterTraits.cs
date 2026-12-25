@@ -53,7 +53,16 @@ namespace Ilhado
         Ring,
         Metal,
         Pose,
-        Voice
+        Voice,
+        CosmeticOutfit,
+        CosmeticHair,
+        CosmeticHat,
+        CosmeticBack,
+        CosmeticWaist,
+        HatEffect,
+        BackEffect,
+        WaistEffect,
+        CosmeticsOff
     }
 
     public sealed class TraitOptions
@@ -103,7 +112,7 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class CharacterTraits
     {
-        public const int count = (int)Trait.Voice + 1;
+        public const int count = (int)Trait.CosmeticsOff + 1;
         public const int naturalSkins = 15;
         public const int naturalHairColors = 14;
         public const int naturalEyeColors = 8;
@@ -355,6 +364,7 @@ namespace Ilhado
             list[(int)Trait.Metal] = new TraitOptions("Metal", metalNames, metalColors);
             list[(int)Trait.Pose] = new TraitOptions("Jeito", new[] { "Natural", "Confiante", "Durão", "Tímido", "Elétrico", "Sentinela", "Zumbi", "Dançante", "Pensativo", "Folgado", "Cansado", "Pistoleiro" });
             list[(int)Trait.Voice] = new TraitOptions("Voz", new[] { "Normal", "Gigante", "Muito grave", "Grave", "Aguda", "Muito aguda", "Esquilo" }, new[] { 1, 2, 3, 0, 4, 5, 6 });
+            Cosmetics.AddOptions(list);
             return list;
         }
 

@@ -8,7 +8,7 @@ namespace Ilhado
     public struct CharacterProfile : INetworkSerializeByMemcpy, IEquatable<CharacterProfile>
     {
         public const byte formatVersion = 2;
-        public const int capacity = 56;
+        public const int capacity = 64;
 
         [SerializeField] ulong block0;
         [SerializeField] ulong block1;
@@ -17,6 +17,7 @@ namespace Ilhado
         [SerializeField] ulong block4;
         [SerializeField] ulong block5;
         [SerializeField] ulong block6;
+        [SerializeField] ulong block7;
 
         public byte this[Trait trait]
         {
@@ -102,7 +103,7 @@ namespace Ilhado
 
         public bool Equals(CharacterProfile other)
         {
-            return block0 == other.block0 && block1 == other.block1 && block2 == other.block2 && block3 == other.block3 && block4 == other.block4 && block5 == other.block5 && block6 == other.block6;
+            return block0 == other.block0 && block1 == other.block1 && block2 == other.block2 && block3 == other.block3 && block4 == other.block4 && block5 == other.block5 && block6 == other.block6 && block7 == other.block7;
         }
 
         public override bool Equals(object obj) => obj is CharacterProfile other && Equals(other);
@@ -117,6 +118,7 @@ namespace Ilhado
             hash = (hash ^ block4) * 1099511628211UL;
             hash = (hash ^ block5) * 1099511628211UL;
             hash = (hash ^ block6) * 1099511628211UL;
+            hash = (hash ^ block7) * 1099511628211UL;
             return (int)(hash ^ hash >> 32);
         }
 
@@ -131,7 +133,8 @@ namespace Ilhado
                 case 3: return (byte)(block3 >> shift);
                 case 4: return (byte)(block4 >> shift);
                 case 5: return (byte)(block5 >> shift);
-                default: return (byte)(block6 >> shift);
+                case 6: return (byte)(block6 >> shift);
+                default: return (byte)(block7 >> shift);
             }
         }
 
@@ -160,8 +163,11 @@ namespace Ilhado
                 case 5:
                     block5 = block5 & clear | bits;
                     break;
-                default:
+                case 6:
                     block6 = block6 & clear | bits;
+                    break;
+                default:
+                    block7 = block7 & clear | bits;
                     break;
             }
         }

@@ -209,6 +209,7 @@ namespace Ilhado
             {
                 sight.Adapt(view);
                 FarShapes.Tick(view, sight.detail);
+                CharacterShapes.Tick(view);
             }
             float scale = world ? GraphicsOptions.imageScale < 1f ? GraphicsOptions.imageScale : Oversampling() : 1f;
             if (!Mathf.Approximately(pipeline.renderScale, scale)) pipeline.renderScale = scale;

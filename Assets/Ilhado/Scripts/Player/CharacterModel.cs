@@ -61,7 +61,12 @@ namespace Ilhado
         ViewRing,
         ViewCuffRight,
         ViewCuffLeft,
-        Straps
+        Straps,
+        CosmeticOutfit,
+        CosmeticHair,
+        CosmeticHairUnderHat,
+        ViewSleeveRight,
+        ViewSleeveLeft
     }
 
     [Serializable]
@@ -298,6 +303,7 @@ namespace Ilhado
                 RefreshVisibility();
                 return;
             }
+            if (slot == EquipSlot.Relic) DressSuperRelic(item);
             int variant = item != null ? StyleFor(item, variantCount) : -1;
             Color tint = item != null ? (Color)item.tint : Color.white;
             if (groupVariants[index] == variant && groupTints[index] == tint) return;
@@ -357,6 +363,7 @@ namespace Ilhado
                 if (part != null) part.shadowCastingMode = mode;
             }
             if (skin != null) skin.shadowCastingMode = mode;
+            ShadeCosmetics();
             if (heldRenderer == null) return;
             heldRenderer.shadowCastingMode = mode;
             foreach (AttachmentGear gear in heldRenderer.GetComponentsInChildren<AttachmentGear>(true)) gear.Shade(mode);
@@ -458,27 +465,8 @@ namespace Ilhado
             PoseToss();
         }
 
-        const int shapePace = 12;
-        const float middleReach = 24f;
-        const float roughReach = 55f;
-        const float wideView = 0.577f;
-        static int shapeTurns;
-        readonly int shapeTurn = shapeTurns++ % shapePace;
-
-        void Coarsen()
-        {
-            if (skin == null) return;
-            Camera view = Game.pixels != null ? Game.pixels.sourceCamera : null;
-            float away = 0f;
-            if (!closeUp && view != null && GraphicsApplier.current != null) away = Vector3.Distance(view.transform.position, transform.position) * Mathf.Min(1f, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / wideView) / GraphicsApplier.current.sight.detail;
-            int level = away > roughReach ? 2 : away > middleReach ? 1 : 0;
-            level = skinMesh != null ? Mathf.Min(level, skinMesh.lodCount - 1) : 0;
-            if (level != skin.forceMeshLod) skin.forceMeshLod = (short)level;
-        }
-
         void StepSeen(float deltaTime)
         {
-            if ((Time.frameCount + shapeTurn) % shapePace == 0) Coarsen();
             float interval = CrowdSight.Interval(transform.position) * paceShare;
             bool lively = isDead || !targetsReady || actionActive || inputAiming || fireKick > 0f || hurtFlinch > 0f;
             if (interval <= unseen + deltaTime || lively && !float.IsPositiveInfinity(interval)) Step(deltaTime);
@@ -519,6 +507,7 @@ namespace Ilhado
                 SettleJoints();
                 UpdateEyes(dt);
                 UpdateRelic();
+                TendCosmetics(dt);
                 return;
             }
             Vector3 local = transform.InverseTransformDirection(inputVelocity);
@@ -590,6 +579,7 @@ namespace Ilhado
             SettleJoints();
             PoseCabinArms();
             SpinBody();
+            TendCosmetics(dt);
         }
 
         float CurrentStride() => Mathf.Lerp(Mathf.Lerp(walkStride, runStride, sprintBlend) * Mathf.Lerp(1f, 0.7f, crouchBlend), 0.85f, proneBlend);
@@ -971,7 +961,9 @@ namespace Ilhado
         void UpdatePonytail(float dt)
         {
             if (ponytail == null) return;
-            float target = Mathf.Clamp(-smoothedVelocity.z * 6f - airBlend * 18f, -55f, 25f) - crouchBlend * 10f;
+            float nod = head != null ? Mathf.DeltaAngle(0f, head.localEulerAngles.x) : 0f;
+            float hang = nod < 0f ? -nod * 0.85f : -nod * 0.25f;
+            float target = Mathf.Clamp(smoothedVelocity.z * 5f + airBlend * 18f + hang, -8f, 72f);
             float springDt = Mathf.Min(dt, 0.05f);
             ponytailVelocity += ((target - ponytailAngle) * 90f - ponytailVelocity * 9f) * springDt;
             ponytailAngle += ponytailVelocity * springDt;
@@ -981,6 +973,11 @@ namespace Ilhado
         void UpdateRelic()
         {
             if (relicAnchor == null || groupVariants[(int)CharacterPartGroup.Relic] < 0) return;
+            if (carriesSuperRelic)
+            {
+                FloatSuperRelic();
+                return;
+            }
             float angle = clock * 1.6f;
             relicAnchor.localPosition = new Vector3(Mathf.Cos(angle) * 0.42f, 2.02f + Mathf.Sin(clock * 2.4f) * 0.07f, Mathf.Sin(angle) * 0.42f);
             relicAnchor.localRotation = Quaternion.Euler(clock * 40f, clock * 90f, 0f);
@@ -1133,35 +1130,35 @@ namespace Ilhado
             {
                 case EquipSlot.Hat:
                     group = CharacterPartGroup.Hat;
-                    variantCount = 5;
+                    variantCount = CharacterHeadgear.hatCount;
                     return true;
                 case EquipSlot.Glasses:
                     group = CharacterPartGroup.Glasses;
-                    variantCount = 2;
+                    variantCount = CharacterHeadgear.glassesCount;
                     return true;
                 case EquipSlot.Mask:
                     group = CharacterPartGroup.Mask;
-                    variantCount = 2;
+                    variantCount = CharacterHeadgear.maskCount;
                     return true;
                 case EquipSlot.Shirt:
                     group = CharacterPartGroup.Shirt;
-                    variantCount = 3;
+                    variantCount = CharacterGarments.shirtCount;
                     return true;
                 case EquipSlot.Vest:
                     group = CharacterPartGroup.Vest;
-                    variantCount = 2;
+                    variantCount = CharacterGarments.vestCount;
                     return true;
                 case EquipSlot.Backpack:
                     group = CharacterPartGroup.Backpack;
-                    variantCount = 4;
+                    variantCount = CharacterHeadgear.packCount;
                     return true;
                 case EquipSlot.Pants:
                     group = CharacterPartGroup.Pants;
-                    variantCount = 3;
+                    variantCount = CharacterGarments.pantsCount;
                     return true;
                 case EquipSlot.Relic:
                     group = CharacterPartGroup.Relic;
-                    variantCount = 1;
+                    variantCount = 2;
                     return true;
                 default:
                     group = CharacterPartGroup.Body;

@@ -13,13 +13,16 @@ namespace Ilhado.EditorTools
         public const int supersample = 4;
         public const string iconMeshSuffix = "_icone.asset";
 
-        public static void Run()
+        public static void Run() => Run(null);
+
+        public static void Run(ICollection<string> ids)
         {
             Texture2D palette = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetPaths.paletteTexture);
             BuildKit.EnsureFolder(AssetPaths.icons);
             int rendered = 0;
             foreach (ItemDefinition item in Items())
             {
+                if (ids != null && !ids.Contains(item.id)) continue;
                 if (item.mesh == null)
                 {
                     Debug.LogWarning($"[Builder] Item \"{item.id}\" sem malha; ícone não gerado.");

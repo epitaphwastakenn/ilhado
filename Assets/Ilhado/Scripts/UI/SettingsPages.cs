@@ -89,7 +89,7 @@ namespace Ilhado
         {
             if (syncing) return;
             GameSettings.masterVolume = value;
-            AudioListener.volume = GameSettings.masterVolume;
+            AudioListener.volume = GameSettings.masterVolume * EarVeil.gain;
             ShowValues();
         }
 
@@ -125,7 +125,7 @@ namespace Ilhado
                     GameSettings.masterVolume = 0.8f;
                     GameSettings.ambienceVolume = 1f;
                     GameSettings.musicVolume = 0.5f;
-                    AudioListener.volume = GameSettings.masterVolume;
+                    AudioListener.volume = GameSettings.masterVolume * EarVeil.gain;
                     break;
                 default:
                     GameInput.ResetBindings(page == SettingsPage.Pad);

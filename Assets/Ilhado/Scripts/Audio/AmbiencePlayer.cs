@@ -67,6 +67,7 @@ namespace Ilhado
         float shownCutoff = openCutoff;
         float shownPan;
         float shownHush = 1f;
+        float shownVeil = 1f;
         float shownLull = 1f;
 
         public float sea { get; private set; }
@@ -134,12 +135,13 @@ namespace Ilhado
             sea = Mathf.MoveTowards(sea, seaGoal, dt * 0.4f);
             forest = Mathf.MoveTowards(forest, forestGoal, dt * 0.4f);
             seaPan = Mathf.MoveTowards(seaPan, seaPanGoal, dt * 0.8f);
-            float hush = 1f - 0.6f * VultoDirector.Hush(dt);
-            float gain = GameSettings.ambienceVolume * hush;
+            float gain = GameSettings.ambienceVolume;
+            float veil = EarVeil.ambience;
             float quiet = SoundSpace.Hush(Mathf.Lerp(1f, indoorShare, indoor));
-            float lull = SoundSpace.lull;
-            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt, i < (int)Layer.Room ? quiet : i == (int)Layer.Room ? lull : 1f, i < (int)Layer.Room ? shownHush : i == (int)Layer.Room ? shownLull : 1f);
+            float lull = SoundSpace.lull * veil;
+            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt, i < (int)Layer.Room ? quiet : i == (int)Layer.Room ? lull : veil, i < (int)Layer.Room ? shownHush : i == (int)Layer.Room ? shownLull : shownVeil);
             shownLull = lull;
+            shownVeil = veil;
             float pan = seaPan * (1f - indoor);
             if (pan != shownPan && loops[(int)Layer.Sea] != null)
             {

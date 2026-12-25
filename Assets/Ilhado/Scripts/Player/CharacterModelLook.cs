@@ -17,6 +17,8 @@ namespace Ilhado
         public bool rushLook { get; set; }
         public bool closeUp { get; set; }
         public bool lookReady { get; private set; }
+        public bool isCrowd { get; private set; }
+        public int shapeLevel { get; private set; }
         public bool lookBusy => lookQueued || pendingLook != null;
         public int lookWidth { get; private set; }
         public float heightScale { get; private set; } = 1f;
@@ -55,7 +57,8 @@ namespace Ilhado
             restLegs = legLengths;
             if (!renderingEnabled || skin == null) return;
             CharacterLibrary.Load(library);
-            if (lookWidth == 0) lookWidth = GetComponentInParent<Enemy>(true) != null ? CharacterTailor.crowdWidth : CharacterTailor.playerWidth;
+            isCrowd = GetComponentInParent<Enemy>(true) != null;
+            if (lookWidth == 0) lookWidth = isCrowd ? CharacterTailor.crowdWidth : CharacterTailor.playerWidth;
             GatherGear();
             Material source = skin.sharedMaterial != null ? skin.sharedMaterial : heldMaterial;
             if (source == null) return;
@@ -63,6 +66,14 @@ namespace Ilhado
             lookMaterial.SetColor(baseColorId, Color.white);
             skin.sharedMaterial = lookMaterial;
             skin.enabled = false;
+            if (isCrowd) CharacterShapes.Add(this);
+        }
+
+        public void Shape(int level)
+        {
+            level = skinMesh != null ? Mathf.Min(level, skinMesh.lodCount - 1) : 0;
+            shapeLevel = level;
+            if (skin.forceMeshLod != level) skin.forceMeshLod = (short)level;
         }
 
         void GatherGear()
@@ -79,7 +90,7 @@ namespace Ilhado
 
         public void WearGear(Mesh[] pieces, bool coversHair)
         {
-            const int unseenHat = 9;
+            const int unseenHat = 99;
             EnsureInitialized();
             gear = pieces;
             GatherGear();
@@ -89,7 +100,9 @@ namespace Ilhado
 
         void OnDestroy()
         {
+            if (isCrowd) CharacterShapes.Remove(this);
             if (pendingLook != null) pendingLook.cancelled = true;
+            DropCosmetics();
             Discard(lookMaterial);
             Discard(lookTexture);
             Discard(skinMesh);
@@ -174,7 +187,8 @@ namespace Ilhado
         {
             lookQueued = false;
             if (lookMaterial == null || !meshChanged && !paintChanged && !viewChanged) return;
-            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted || rushLook, width = lookWidth, deliver = TakeLook };
+            if (Cosmetics.Any(profile)) _ = CosmeticLibrary.instance;
+            var order = new CharacterTailor.Order { profile = profile, wear = CurrentWear(), extras = gearPieces, wantsMesh = meshChanged, wantsPaint = paintChanged, wantsView = viewChanged, urgent = viewWanted || rushLook, width = lookWidth, leveled = isCrowd, deliver = TakeLook };
             if (pendingLook != null)
             {
                 pendingLook.cancelled = true;
@@ -209,8 +223,9 @@ namespace Ilhado
                 Discard(skinMesh);
                 skinMesh = order.body.ToMesh("CharacterLook", skinBounds, FitBones(order.profile, morph));
                 skin.sharedMesh = skinMesh;
-                Coarsen();
+                Shape(0);
                 skin.localBounds = skinBounds;
+                DressCosmetics(order.profile);
             }
             if (order.wantsPaint)
             {

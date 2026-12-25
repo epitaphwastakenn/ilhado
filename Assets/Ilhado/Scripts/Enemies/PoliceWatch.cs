@@ -50,6 +50,7 @@ namespace Ilhado
             warned.Clear();
             briefTimer = 0f;
             PolicePatrol.Forget();
+            Reputation.ResetSession();
         }
 
         public static bool IsWanted(ulong clientId)
@@ -202,6 +203,7 @@ namespace Ilhado
             for (int i = 0; i < Game.players.Count; i++)
             {
                 PlayerAgent player = Game.players[i];
+                if (player != null && player.IsSpawned) player.RefreshBountyRest();
                 if (player == null || !player.IsSpawned || !player.isAlive || briefed.Contains(player.OwnerClientId) || PolicePatrol.StationAt(player.transform.position) == null) continue;
                 briefed.Add(player.OwnerClientId);
                 if (Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, "Delegacia: pegar coisas em pé chama a polícia. Agachado, só se alguém vir.", UiTheme.accent);

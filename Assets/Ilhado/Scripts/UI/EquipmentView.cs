@@ -12,6 +12,7 @@ namespace Ilhado
         const float slotStep = 119f;
         const float hotbarSize = 68f;
         const float edge = 16f;
+        const float portraitHeight = 445f;
 
         readonly InventorySlot[] slots = new InventorySlot[13];
         readonly InventorySlot[] hotbar = new InventorySlot[10];
@@ -20,6 +21,10 @@ namespace Ilhado
         TextMeshProUGUI armorValue;
         MenuPreview preview;
         RawImage portrait;
+        CosmeticsPanel cosmetics;
+
+        public CosmeticsPanel cosmeticsPanel => cosmetics;
+        public MenuPreview portraitPreview => preview;
 
         public static EquipmentView Create(RectTransform column, InventoryScreen owner)
         {
@@ -84,12 +89,27 @@ namespace Ilhado
         void BuildPortrait()
         {
             var frame = UiKit.Panel(body, "Personagem", new Color(.185f, .219f, .254f, .72f), false).rectTransform;
-            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, 445f));
+            UiKit.Place(frame, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0, -14), new Vector2(width - (edge + slotSize + 14f) * 2f, portraitHeight));
             InventoryUi.Frame(frame, UiTheme.border, 1f);
             var image = UiKit.CreateRect("Modelo", frame);
-            UiKit.Stretch(image);
             portrait = image.gameObject.AddComponent<RawImage>();
             image.gameObject.AddComponent<MenuDragArea>().dragged += dx => preview?.Drag(dx);
+            cosmetics = CosmeticsPanel.Create(frame);
+            cosmetics.changed += RefreshPortrait;
+            cosmetics.resized += FitPortrait;
+            FitPortrait();
+        }
+
+        void FitPortrait()
+        {
+            const float frameWidth = width - (edge + slotSize + 14f) * 2f;
+            float room = portraitHeight - cosmetics.height;
+            UiKit.Place(portrait.rectTransform, new Vector2(.5f, 1f), new Vector2(.5f, 1f), Vector2.zero, new Vector2(frameWidth * room / portraitHeight, room));
+        }
+
+        void RefreshPortrait()
+        {
+            if (preview != null && preview.target != null) preview.Apply(InventoryBridge.LocalProfile());
         }
 
         void ShowModel(ItemStack[] equipment)

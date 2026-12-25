@@ -132,6 +132,7 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             if (lookWaiting && Time.time - lastProfileUpdate >= profileGap) ApplyLook(waitingLook);
+            TendSwitches();
             if (!IsOwner) return;
             ShareHand();
             if (!profileSubmitted && Game.world != null && Game.world.worldKey.Value.Length > 0 && (PlayerMotor.SessionWorldReady() || Time.time - spawnTime > profileFallbackDelay)) SubmitProfile();

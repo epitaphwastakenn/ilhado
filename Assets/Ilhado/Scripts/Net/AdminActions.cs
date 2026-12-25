@@ -46,7 +46,7 @@ namespace Ilhado
                     if (Game.save.SaveSilently()) return "salvou o mundo.";
                     problem = "Falha ao salvar: " + Game.save.lastError;
                     return null;
-                default: return OnPlayers(actor, action, target, out problem);
+                default: return OnPlayers(actor, action, amount, target, out problem);
             }
         }
 
@@ -64,7 +64,7 @@ namespace Ilhado
 
         string NameTargets(PlayerAgent actor, ulong target) => target == everyone ? "todos" : targets[0] == actor ? "si mesmo" : targets[0].displayName;
 
-        string OnPlayers(PlayerAgent actor, AdminAction action, ulong target, out string problem)
+        string OnPlayers(PlayerAgent actor, AdminAction action, int amount, ulong target, out string problem)
         {
             problem = "Esse jogador não está mais no servidor.";
             if (!Collect(target)) return null;
@@ -126,6 +126,29 @@ namespace Ilhado
                         return null;
                     }
                     return "trouxe " + who + " para perto.";
+                }
+                case AdminAction.Reputation:
+                    amount = Mathf.Clamp(amount, -Reputation.limit * 2, Reputation.limit * 2);
+                    foreach (PlayerAgent player in targets) player.ServerSetReputation(player.reputation.Value + amount);
+                    return target == everyone ? "mudou a reputação de todos em " + Reputation.Signed(amount) + "." : "mudou a reputação de " + who + " para " + Reputation.Signed(only.reputation.Value) + ".";
+                case AdminAction.ClearReputation:
+                    foreach (PlayerAgent player in targets) player.ServerSetReputation(0);
+                    return "zerou a reputação de " + who + ".";
+                case AdminAction.ClearBounty:
+                {
+                    int cleared = 0;
+                    foreach (PlayerAgent player in targets)
+                    {
+                        if (player.bounty.Value <= 0) continue;
+                        player.ServerSetBounty(0, 0f);
+                        cleared++;
+                    }
+                    if (cleared == 0)
+                    {
+                        problem = "Ninguém aí tem recompensa pela cabeça.";
+                        return null;
+                    }
+                    return "tirou a recompensa pela cabeça de " + who + ".";
                 }
                 case AdminAction.Grant:
                     if (actor.OwnerClientId != NetworkManager.ServerClientId)

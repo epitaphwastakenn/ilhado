@@ -27,6 +27,9 @@ namespace Ilhado
         public ParticleSystem fireLoop;
         public Light glow;
         public LightFlash blink;
+        public ParticleSystem flare;
+        public TrailRenderer streak;
+        public float shownScale = 1f;
         public float fuseTime = 3f;
         public float explosionRadius = 5f;
         public float explosionDamage = 90f;
@@ -39,8 +42,8 @@ namespace Ilhado
         public float igniteTimeout = 8f;
         public float stickOffset = 0.035f;
         public float glowIntensity = 2.5f;
-        public float spinSpeed = 14f;
-        public float bounceSoundInterval = 0.15f;
+        public float spinSpeed = 9f;
+        public float bounceSoundInterval = 0.07f;
 
         public NetworkVariable<byte> state = new NetworkVariable<byte>(flying);
         public NetworkVariable<double> detonateTime = new NetworkVariable<double>(0.0);
@@ -86,6 +89,7 @@ namespace Ilhado
         {
             if (body != null) body.isKinematic = !IsServer;
             BeginImpact();
+            BeginMotion();
             if (IsServer)
             {
                 double now = NetworkManager.ServerTime.Time;
@@ -93,7 +97,7 @@ namespace Ilhado
                 if (body != null)
                 {
                     body.linearVelocity = launchVelocity;
-                    body.angularVelocity = Random.onUnitSphere * spinSpeed;
+                    body.angularVelocity = LaunchSpin();
                 }
             }
             nextBeep = 0.0;
@@ -104,6 +108,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             state.OnValueChanged -= OnStateChanged;
+            armed.Remove(this);
         }
 
         void OnStateChanged(byte previous, byte current)
@@ -118,6 +123,7 @@ namespace Ilhado
                 if (current == flying && !trail.isPlaying) trail.Play();
                 else if (current != flying && trail.isPlaying) trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
+            if (streak != null) streak.emitting = current == flying;
             if (current != burning || burningShown) return;
             burningShown = true;
             if (visual != null) visual.SetActive(false);
@@ -134,20 +140,24 @@ namespace Ilhado
             if (!IsSpawned) return;
             double now = NetworkManager.ServerTime.Time;
             UpdateEffects(now);
+            GrowVisual();
+            if (flare != null && flare.isPlaying) FaceFlare();
             if (IsServer) ServerUpdate(now);
         }
 
         void UpdateEffects(double now)
         {
-            if (kind == ExplosiveKind.Sticky && !exploded)
+            if (kind != ExplosiveKind.Fire && !exploded && !IsLauncherRound(now))
             {
                 double left = detonateTime.Value - now;
                 if (left > 0.0 && now >= nextBeep)
                 {
                     float urgency = 1f - Mathf.Clamp01((float)(left / Mathf.Max(0.1f, fuseTime)));
-                    nextBeep = now + Mathf.Lerp(1f, 0.11f, urgency * urgency);
-                    Sfx.PlayAt(SfxId.C4Beep, transform.position, 0.8f, 1f + urgency * 0.35f);
+                    bool sticky = kind == ExplosiveKind.Sticky;
+                    nextBeep = now + Mathf.Lerp(sticky ? 1f : 0.45f, sticky ? 0.11f : 0.08f, urgency * urgency);
+                    if (sticky) Sfx.PlayAt(SfxId.C4Beep, transform.position, 0.8f, 1f + urgency * 0.35f);
                     if (blink != null) blink.Play();
+                    if (flare != null) Flash();
                 }
             }
             if (kind == ExplosiveKind.Fire && state.Value == burning && glow != null)
@@ -214,10 +224,12 @@ namespace Ilhado
                     Ignite(point, normal);
                     break;
                 default:
-                    if (Time.time >= nextBounceSound && collision.relativeVelocity.sqrMagnitude > 4f)
+                    float hit = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal));
+                    Grip(normal, hit);
+                    if (Time.time >= nextBounceSound && hit > 0.7f)
                     {
                         nextBounceSound = Time.time + bounceSoundInterval;
-                        BounceFxRpc(point, Mathf.Clamp01(collision.relativeVelocity.magnitude / 12f));
+                        BounceFxRpc(point, Mathf.Clamp01(hit / 9f));
                     }
                     break;
             }
@@ -328,7 +340,7 @@ namespace Ilhado
         void BounceFxRpc(Vector3 point, float strength)
         {
             if (!CombatLibrary.canRender) return;
-            Sfx.PlayAt(SfxId.MeleeHit, point, 0.25f + strength * 0.35f, Random.Range(1.6f, 1.9f));
+            Sfx.PlayAt(SfxId.ImpactMetal, point, 0.12f + strength * 0.88f, Random.Range(0.95f, 1.05f) * Mathf.Lerp(1.15f, 0.8f, strength));
         }
     }
 }

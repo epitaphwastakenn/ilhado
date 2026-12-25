@@ -102,6 +102,8 @@ namespace Ilhado
 
         public static Vector3 SeptumOffset(int nose) => nose >= 0 && nose < septums.Length ? septums[nose] : Vector3.zero;
 
+        public static bool Has(CharacterPartGroup group, int variant) => data != null && entries.ContainsKey(Key(group, variant));
+
         public static CharacterPiece Find(CharacterPartGroup group, int variant)
         {
             int key = Key(group, variant);

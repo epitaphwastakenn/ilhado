@@ -401,6 +401,7 @@ namespace Ilhado
 
         void Die(DamageInfo info)
         {
+            Reputation.ServerKilled(info, agent);
             deathTime = Time.time;
             dying = true;
             alive.Value = false;

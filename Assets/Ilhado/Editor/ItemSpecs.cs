@@ -32,6 +32,7 @@ namespace Ilhado.EditorTools
         public float gripSize;
         public Vector3 gripOffset;
         public Vector3 gripEuler;
+        public ModEffect[] effects = new ModEffect[0];
 
         public string folder => category.ToString();
 
@@ -100,6 +101,12 @@ namespace Ilhado.EditorTools
             return this;
         }
 
+        public ItemSpec Burden(float percent)
+        {
+            effects = new[] { new ModEffect(StatId.MoveSpeedPercent, -percent) };
+            return this;
+        }
+
         public ItemSpec Look(Swatch color, int style)
         {
             tint = color;
@@ -146,15 +153,15 @@ namespace Ilhado.EditorTools
                 Spec("bandagem", "Bandagem", ItemCategory.Medical, Rarity.Common, "Faixa limpa para estancar sangramentos. Cura 50% da vida em 2 segundos e dá para usar correndo.").Stack(5, 20).Eat(0f, 0f, 50f, 0f).Use(2f).View(36f, -30f).Grip(0.10f, 0f, 0.032f, 0.02f, 0f, 30f, 0f),
                 Spec("kit_medico", "Kit Médico", ItemCategory.Medical, Rarity.Uncommon, "Kit de primeiros socorros completo. Cura 100% da vida e conserta perna quebrada em 2 segundos. Dá para usar correndo.").Size(2, 2).Stack(2, 90).Eat(0f, 0f, 100f, 0f).Use(2f).View(36f, -30f).Grip(0.17f, 0f, 0.048f, 0.03f, 0f, 180f, 0f),
                 Spec("analgesico", "Analgésico", ItemCategory.Medical, Rarity.Uncommon, "Comprimidos fortes. Não curam: dão vida temporária, que some em um minuto, e 15 segundos sem sentir a perna quebrada.").Stack(5, 35).Numb(40f, 15f).Use(1.5f).View(28f, -30f).Grip(0.10f, 0f, 0.040f, 0.02f, -8f, 180f, 0f),
-                Spec("camiseta", "Camiseta", ItemCategory.Clothing, Rarity.Common, "Camiseta amarela da seleção. Bolsos pequenos, coração grande.").Size(2, 2).Stack(1, 40).Wear(ClothingSlot.Shirt, 3, 2, 0f).Look(Swatch.ClothYellow, 0).View(58f, -28f),
-                Spec("jaqueta", "Jaqueta", ItemCategory.Clothing, Rarity.Uncommon, "Jaqueta de couro grossa. Protege um pouco e tem bons bolsos.").Size(2, 2).Stack(1, 120).Wear(ClothingSlot.Shirt, 4, 3, 5f).Look(Swatch.Leather, 1).View(58f, -28f),
-                Spec("moletom", "Moletom", ItemCategory.Clothing, Rarity.Common, "Moletom confortável com bolso canguru.").Size(2, 2).Stack(1, 80).Wear(ClothingSlot.Shirt, 4, 2, 0f).Look(Swatch.ClothGray, 2).View(58f, -28f),
-                Spec("calca_jeans", "Calça Jeans", ItemCategory.Clothing, Rarity.Common, "Calça jeans resistente com bolsos de verdade.").Size(2, 2).Stack(1, 50).Wear(ClothingSlot.Pants, 3, 2, 0f).Look(Swatch.Denim, 0).View(58f, -28f),
-                Spec("bermuda", "Bermuda", ItemCategory.Clothing, Rarity.Common, "Bermuda de praia. Fresquinha, mas guarda pouca coisa.").Size(2, 2).Stack(1, 30).Wear(ClothingSlot.Pants, 2, 2, 0f).Look(Swatch.ClothBlue, 1).View(58f, -28f),
-                Spec("calca_cargo", "Calça Cargo", ItemCategory.Clothing, Rarity.Uncommon, "Calça cheia de bolsos laterais. Cabe muita tralha.").Size(2, 2).Stack(1, 140).Wear(ClothingSlot.Pants, 4, 3, 0f).Look(Swatch.ClothKhaki, 2).View(58f, -28f),
-                Spec("colete_tatico", "Colete Tático", ItemCategory.Clothing, Rarity.Rare, "Colete com placas e porta-carregadores. 20% de proteção.").Size(2, 2).Stack(1, 400).Wear(ClothingSlot.Vest, 4, 3, 20f).Look(Swatch.ClothOlive, 0).View(58f, -28f),
-                Spec("colete_policia", "Colete da Polícia", ItemCategory.Clothing, Rarity.Rare, "Colete à prova de balas. 30% de proteção, poucos bolsos.").Size(2, 2).Stack(1, 450).Wear(ClothingSlot.Vest, 3, 2, 30f).Look(Swatch.ClothNavy, 1).View(58f, -28f),
-                Spec("mochila_pequena", "Mochila Pequena", ItemCategory.Clothing, Rarity.Uncommon, "Mochila escolar. Melhor que andar com tudo nas mãos.").Size(3, 2).Stack(1, 150).Wear(ClothingSlot.Backpack, 5, 4, 0f).Look(Swatch.ClothRed, 0).View(16f, -32f),
+                Spec("camiseta", "Camiseta", ItemCategory.Clothing, Rarity.Common, "Camiseta amarela da seleção. Bolsos pequenos, coração grande.").Size(2, 2).Stack(1, 40).Wear(ClothingSlot.Shirt, 3, 2, 0f).Look(Swatch.ClothYellow, 0).View(8f, -24f),
+                Spec("jaqueta", "Jaqueta", ItemCategory.Clothing, Rarity.Uncommon, "Jaqueta de couro grossa. Protege um pouco e tem bons bolsos.").Size(2, 2).Stack(1, 120).Wear(ClothingSlot.Shirt, 4, 3, 5f).Look(Swatch.Leather, 1).View(8f, -24f),
+                Spec("moletom", "Moletom", ItemCategory.Clothing, Rarity.Common, "Moletom confortável com bolso canguru.").Size(2, 2).Stack(1, 80).Wear(ClothingSlot.Shirt, 4, 2, 0f).Look(Swatch.ClothGray, 2).View(8f, -24f),
+                Spec("calca_jeans", "Calça Jeans", ItemCategory.Clothing, Rarity.Common, "Calça jeans resistente com bolsos de verdade.").Size(2, 2).Stack(1, 50).Wear(ClothingSlot.Pants, 3, 2, 0f).Look(Swatch.Denim, 0).View(8f, -24f),
+                Spec("bermuda", "Bermuda", ItemCategory.Clothing, Rarity.Common, "Bermuda de praia. Fresquinha, mas guarda pouca coisa.").Size(2, 2).Stack(1, 30).Wear(ClothingSlot.Pants, 2, 2, 0f).Look(Swatch.ClothBlue, 1).View(8f, -24f),
+                Spec("calca_cargo", "Calça Cargo", ItemCategory.Clothing, Rarity.Uncommon, "Calça cheia de bolsos laterais. Cabe muita tralha.").Size(2, 2).Stack(1, 140).Wear(ClothingSlot.Pants, 4, 3, 0f).Look(Swatch.ClothKhaki, 2).View(8f, -24f),
+                Spec("colete_tatico", "Colete Tático", ItemCategory.Clothing, Rarity.Rare, "Colete com placas e porta-carregadores. 20% de proteção.").Size(2, 2).Stack(1, 400).Wear(ClothingSlot.Vest, 4, 3, 20f).Look(Swatch.ClothOlive, 0).View(8f, -24f),
+                Spec("colete_policia", "Colete da Polícia", ItemCategory.Clothing, Rarity.Rare, "Colete à prova de balas. 30% de proteção, poucos bolsos.").Size(2, 2).Stack(1, 450).Wear(ClothingSlot.Vest, 3, 2, 30f).Look(Swatch.ClothNavy, 1).View(8f, -24f),
+                Spec("mochila_pequena", "Mochila Pequena", ItemCategory.Clothing, Rarity.Uncommon, "Pequena e valente. Melhor que andar com tudo nas mãos.").Size(3, 2).Stack(1, 150).Wear(ClothingSlot.Backpack, 5, 4, 0f).Look(Swatch.ClothRed, 0).View(16f, -32f),
                 Spec("mochila_militar", "Mochila Militar", ItemCategory.Clothing, Rarity.Rare, "Mochila do exército, robusta e espaçosa.").Size(3, 3).Stack(1, 500).Wear(ClothingSlot.Backpack, 6, 6, 0f).Look(Swatch.ClothOlive, 1).View(16f, -32f),
                 Spec("mochila_viagem", "Mochila de Viagem", ItemCategory.Clothing, Rarity.Epic, "Mochila de trilha gigante. Cabe a casa inteira.").Size(3, 3).Stack(1, 700).Wear(ClothingSlot.Backpack, 8, 6, 0f).Look(Swatch.ClothOrange, 2).View(12f, -32f),
                 Spec("bone", "Boné", ItemCategory.Clothing, Rarity.Common, "Protege do sol. De bala, nem tanto.").Stack(1, 25).Wear(ClothingSlot.Hat, 0, 0, 0f).Look(Swatch.ClothBlue, 0).View(34f, -24f),
@@ -165,6 +172,24 @@ namespace Ilhado.EditorTools
                 Spec("oculos_sol", "Óculos de Sol", ItemCategory.Clothing, Rarity.Common, "Óculos estilo aviador. Puro estilo.").Stack(1, 40).Wear(ClothingSlot.Glasses, 0, 0, 0f).Look(Swatch.ClothBlack, 0).View(18f, -24f),
                 Spec("bandana", "Bandana", ItemCategory.Clothing, Rarity.Common, "Bandana vermelha para cobrir o rosto e esconder a identidade.").Stack(1, 20).Wear(ClothingSlot.Mask, 0, 0, 0f).Look(Swatch.ClothRed, 0).View(58f, -28f),
                 Spec("mascara_gas", "Máscara de Gás", ItemCategory.Clothing, Rarity.Rare, "Filtra o ar da Zona Morta por 3 minutos. Depois o visor quebra e ela sai do rosto. 5% de proteção.").Size(2, 1).Stack(1, 200).Wear(ClothingSlot.Mask, 0, 0, 5f).Look(Swatch.ClothOlive, 1).View(14f, -28f),
+                Spec("capacete_tatico", "Capacete de Forças Especiais", ItemCategory.Clothing, Rarity.Epic, "Abafador, trilho e cara de poucos amigos. 17% de proteção.").Size(2, 2).Stack(1, 900).Wear(ClothingSlot.Hat, 0, 0, 17f).Look(Swatch.LeadGray, 5).View(24f, -28f),
+                Spec("touca_ladrao", "Touca de Ladrão", ItemCategory.Clothing, Rarity.Common, "Discreta como quem entra pela janela. Zero proteção, muita má intenção.").Stack(1, 30).Wear(ClothingSlot.Hat, 0, 0, 0f).Look(Swatch.ClothBlack, 6).View(34f, -24f),
+                Spec("capacete_obra", "Capacete de Obra", ItemCategory.Clothing, Rarity.Uncommon, "Segura tijolo, coco e bronca do mestre de obras. 8% de proteção.").Size(2, 2).Stack(1, 100).Wear(ClothingSlot.Hat, 0, 0, 8f).Look(Swatch.MechaYellow, 7).View(34f, -24f),
+                Spec("chapeu_palha", "Chapéu de Palha", ItemCategory.Clothing, Rarity.Common, "Sombra de sobra e cheiro de roça. As abelhas adoram.").Size(2, 1).Stack(1, 40).Wear(ClothingSlot.Hat, 0, 0, 0f).Look(Swatch.Hay, 8).View(28f, -14f),
+                Spec("boina", "Boina", ItemCategory.Clothing, Rarity.Uncommon, "Torta de propósito. Ninguém discute com quem usa boina.").Stack(1, 60).Wear(ClothingSlot.Hat, 0, 0, 0f).Look(Swatch.TimberRed, 9).View(30f, 24f),
+                Spec("bandana_cabeca", "Bandana de Cabeça", ItemCategory.Clothing, Rarity.Common, "Segura o cabelo e a pose de roqueiro.").Stack(1, 25).Wear(ClothingSlot.Hat, 0, 0, 0f).Look(Swatch.AirlinerTeal, 10).View(34f, -24f),
+                Spec("capacete_moto", "Capacete de Moto", ItemCategory.Clothing, Rarity.Rare, "Deixa qualquer um mais rápido, na opinião de quem usa. 12% de proteção.").Size(2, 2).Stack(1, 300).Wear(ClothingSlot.Hat, 0, 0, 12f).Look(Swatch.HullRed, 11).View(16f, -28f),
+                Spec("oculos_aviador", "Óculos de Aviador Antigo", ItemCategory.Clothing, Rarity.Uncommon, "Couro, latão e nenhuma hora de voo.").Stack(1, 90).Wear(ClothingSlot.Glasses, 0, 0, 0f).Look(Swatch.Leather, 1).View(24f, -20f),
+                Spec("oculos_taticos", "Óculos Táticos", ItemCategory.Clothing, Rarity.Rare, "Poeira não entra. Bom senso também não. Combina com o capacete das forças especiais.").Stack(1, 160).Wear(ClothingSlot.Glasses, 0, 0, 0f).Look(Swatch.LeadGray, 2).View(24f, -20f),
+                Spec("oculos_redondos", "Óculos Redondos", ItemCategory.Clothing, Rarity.Common, "Não melhora a mira, mas melhora o argumento.").Stack(1, 45).Wear(ClothingSlot.Glasses, 0, 0, 0f).Look(Swatch.ClothBrown, 3).View(18f, -24f),
+                Spec("balaclava", "Balaclava", ItemCategory.Clothing, Rarity.Uncommon, "Só os olhos de fora. Esquenta o rosto e esfria a conversa. 1% de proteção.").Stack(1, 80).Wear(ClothingSlot.Mask, 0, 0, 1f).Look(Swatch.ClothBlack, 7).View(14f, -28f),
+                Spec("mascara_ladrao", "Máscara de Ladrão", ItemCategory.Clothing, Rarity.Common, "Disfarce clássico: ninguém reconhece, todo mundo desconfia.").Stack(1, 35).Wear(ClothingSlot.Mask, 0, 0, 0f).Look(Swatch.ClothBlack, 8).View(24f, -20f),
+                Spec("mascara_solda", "Máscara de Solda", ItemCategory.Clothing, Rarity.Rare, "Segura faísca, estilhaço e papo furado. 3% de proteção.").Size(2, 1).Stack(1, 220).Wear(ClothingSlot.Mask, 0, 0, 3f).Look(Swatch.LeadGray, 9).View(14f, -28f),
+                Spec("mochila_assalto", "Mochila de Assalto", ItemCategory.Clothing, Rarity.Rare, "Compacta e com placa nas costas. Pouco espaço, 2% de proteção.").Size(2, 3).Stack(1, 420).Wear(ClothingSlot.Backpack, 4, 4, 2f).Look(Swatch.LeadGray, 4).View(16f, -32f),
+                Spec("saco_ladrao", "Saco de Ladrão", ItemCategory.Clothing, Rarity.Epic, "Cabe a casa inteira e a do vizinho. Zero proteção, e o peso atrasa a fuga.").Size(3, 3).Stack(1, 900).Wear(ClothingSlot.Backpack, 8, 7, 0f).Burden(6f).Look(Swatch.ClothBlack, 5).View(16f, -32f),
+                Spec("mochila_escolar", "Mochila Escolar", ItemCategory.Clothing, Rarity.Common, "Lanche, caderno e munição. O bolso sorri por você.").Size(2, 2).Stack(1, 100).Wear(ClothingSlot.Backpack, 4, 4, 0f).Look(Swatch.ClothBlue, 6).View(16f, -32f),
+                Spec("cesto_vime", "Cesto de Vime", ItemCategory.Clothing, Rarity.Uncommon, "Feito para levar pão. Aceita granada sem reclamar.").Size(3, 3).Stack(1, 200).Wear(ClothingSlot.Backpack, 5, 5, 0f).Look(Swatch.LogLight, 7).View(22f, -32f),
+                Spec("bolsa_tiracolo", "Bolsa a Tiracolo", ItemCategory.Clothing, Rarity.Common, "De couro, atravessada no peito. Pequena, mas cheia de charme.").Size(2, 2).Stack(1, 70).Wear(ClothingSlot.Backpack, 4, 3, 0f).Look(Swatch.Leather, 8).View(20f, -28f),
                 Spec("cartao_azul", "Cartão Azul", ItemCategory.Misc, Rarity.Rare, "Crachá de acesso. Abre uma porta azul e fica preso no leitor.").Stack(1, 0).View(64f, -24f),
                 Spec("cartao_amarelo", "Cartão Amarelo", ItemCategory.Misc, Rarity.Epic, "Crachá de acesso. Abre uma porta amarela e fica preso no leitor.").Stack(1, 0).View(64f, -24f),
                 Spec("cartao_vermelho", "Cartão Vermelho", ItemCategory.Misc, Rarity.Legendary, "Crachá de acesso. Abre uma porta vermelha e fica preso no leitor.").Stack(1, 0).View(64f, -24f),
@@ -180,6 +205,25 @@ namespace Ilhado.EditorTools
                 Spec("missil_guiado", "Míssil Guiado", ItemCategory.Material, Rarity.Epic, "Persegue o alvo travado. Serve nos caças e no helicóptero militar: chegue perto e interaja para carregar.").Size(3, 1).Stack(1, 420).View(14f, -68f),
                 Spec("bomba_aerea", "Bomba Aérea", ItemCategory.Material, Rarity.Epic, "Cai em linha reta e abre um buraco enorme. Serve nos aviões: chegue perto e interaja para carregar.").Size(3, 2).Stack(1, 480).View(16f, -62f),
                 Spec("mochila_paraquedas", "Mochila com Paraquedas", ItemCategory.Clothing, Rarity.Epic, "Mochila do exército com um paraquedas dobrado em cima, que ocupa cinco casas. Caindo de muito alto, é só abrir e planar. Ele se dobra sozinho no pouso.").Size(3, 3).Stack(1, 850).Wear(ClothingSlot.Backpack, 6, 6, 0f).Reserve(5).Look(Swatch.ClothOlive, 3).View(16f, -32f),
+                Spec("blusa_combate", "Blusa de Combate", ItemCategory.Clothing, Rarity.Rare, "Tecido grosso e cotoveleira. 4% de proteção e quase nenhum bolso: quem veste não veio fazer compras.").Size(2, 2).Stack(1, 260).Wear(ClothingSlot.Shirt, 2, 1, 4f).Look(Swatch.OliveDark, 3).View(8f, -24f),
+                Spec("calca_combate", "Calça de Combate", ItemCategory.Clothing, Rarity.Rare, "Camuflada, com joelheira dura e coldre na coxa. 2% de proteção. Ajoelhar no cascalho virou passeio.").Size(2, 2).Stack(1, 260).Wear(ClothingSlot.Pants, 2, 2, 2f).Look(Swatch.OliveDark, 3).View(8f, -24f),
+                Spec("colete_pesado", "Colete Pesado", ItemCategory.Clothing, Rarity.Epic, "Placa na frente, placa atrás e placa onde ninguém pensou. 32% de proteção e lugar para um chiclete.").Size(2, 2).Stack(1, 900).Wear(ClothingSlot.Vest, 2, 1, 32f).Look(Swatch.ClothBlack, 2).View(8f, -24f),
+                Spec("casaco_ladrao", "Casaco Suspeito", ItemCategory.Clothing, Rarity.Uncommon, "Preto, comprido e cheio de bolsos por dentro. O relógio já veio com ele, juro.").Size(2, 2).Stack(1, 320).Wear(ClothingSlot.Shirt, 5, 4, 0f).Look(Swatch.ClothBlack, 4).View(8f, -24f),
+                Spec("calca_larga", "Calça de Muambeiro", ItemCategory.Clothing, Rarity.Uncommon, "Larga e com bolso em cima de bolso. Se alguém perguntar, sempre foi tudo seu.").Size(2, 2).Stack(1, 240).Wear(ClothingSlot.Pants, 5, 3, 0f).Look(Swatch.SteelGrayDark, 4).View(8f, -24f),
+                Spec("bolsa_ladrao", "Colete de Gatuno", ItemCategory.Clothing, Rarity.Rare, "Bolsos na frente, sacola atrás e um pé de cabra de brinde. Carrega muito e não protege nada.").Size(2, 2).Stack(1, 380).Wear(ClothingSlot.Vest, 6, 3, 0f).Look(Swatch.ClothBrown, 3).View(8f, -24f),
+                Spec("camisa_xadrez", "Camisa Xadrez", ItemCategory.Clothing, Rarity.Common, "Flanela de lenhador, quentinha e amaciada. Barba não inclusa.").Size(2, 2).Stack(1, 70).Wear(ClothingSlot.Shirt, 4, 2, 0f).Look(Swatch.ClothRed, 5).View(8f, -24f),
+                Spec("camisa_florida", "Camisa Florida", ItemCategory.Clothing, Rarity.Common, "Para quem naufragou, mas decidiu chamar de férias.").Size(2, 2).Stack(1, 55).Wear(ClothingSlot.Shirt, 3, 2, 0f).Look(Swatch.AirlinerTeal, 6).View(8f, -24f),
+                Spec("regata", "Regata", ItemCategory.Clothing, Rarity.Common, "Ventilação máxima, bolso mínimo. O protetor solar fica por sua conta.").Size(2, 2).Stack(1, 25).Wear(ClothingSlot.Shirt, 2, 2, 0f).Look(Swatch.ClothWhite, 7).View(8f, -24f),
+                Spec("terno", "Terno com Gravata", ItemCategory.Clothing, Rarity.Uncommon, "Reunião às nove, tiroteio às dez. O lenço continua dobrado até depois da explosão.").Size(2, 2).Stack(1, 220).Wear(ClothingSlot.Shirt, 3, 3, 0f).Look(Swatch.SteelGrayDark, 8).View(8f, -24f),
+                Spec("macacao", "Blusa de Mecânico", ItemCategory.Clothing, Rarity.Common, "Cheira a óleo e a serviço bem feito. Com a Calça de Mecânico, vira um macacão completo.").Size(2, 2).Stack(1, 90).Wear(ClothingSlot.Shirt, 4, 2, 0f).Look(Swatch.RoofBlue, 9).View(8f, -24f),
+                Spec("casaco_inverno", "Casacão de Inverno", ItemCategory.Clothing, Rarity.Uncommon, "Tão estofado que até tombo dói menos. 3% de proteção e capuz com pelinho.").Size(2, 2).Stack(1, 180).Wear(ClothingSlot.Shirt, 4, 3, 3f).Look(Swatch.HullRed, 10).View(8f, -24f),
+                Spec("poncho", "Poncho", ItemCategory.Clothing, Rarity.Common, "Um cobertor com furo para a cabeça. Estilo, sombra e um certo mistério.").Size(2, 2).Stack(1, 75).Wear(ClothingSlot.Shirt, 3, 3, 0f).Look(Swatch.ClothBrown, 11).View(8f, -24f),
+                Spec("calca_social", "Calça Social", ItemCategory.Clothing, Rarity.Common, "Vinco perfeito até no fim do mundo. Boa para casamento, enterro e fuga.").Size(2, 2).Stack(1, 60).Wear(ClothingSlot.Pants, 2, 2, 0f).Look(Swatch.SteelGrayDark, 5).View(8f, -24f),
+                Spec("calca_macacao", "Calça de Mecânico", ItemCategory.Clothing, Rarity.Common, "Chave no bolso, estopa pendurada e remendo no joelho. Completa a Blusa de Mecânico.").Size(2, 2).Stack(1, 90).Wear(ClothingSlot.Pants, 4, 2, 0f).Look(Swatch.RoofBlue, 6).View(8f, -24f),
+                Spec("calca_moletom", "Calça de Moletom", ItemCategory.Clothing, Rarity.Common, "No papel, é para treinar. Na prática, é para o sofá.").Size(2, 2).Stack(1, 45).Wear(ClothingSlot.Pants, 3, 2, 0f).Look(Swatch.ClothGray, 7).View(8f, -24f),
+                Spec("kilt", "Kilt", ItemCategory.Clothing, Rarity.Uncommon, "Não é saia. Em dia de vento, boa sorte.").Size(2, 2).Stack(1, 95).Wear(ClothingSlot.Pants, 3, 2, 0f).Look(Swatch.ClothRed, 8).View(8f, -24f),
+                Spec("colete_cacador", "Colete de Caçador", ItemCategory.Clothing, Rarity.Uncommon, "Cartuchos no peito e um bolsão nas costas. 6% de proteção e cara de quem conhece a mata.").Size(2, 2).Stack(1, 220).Wear(ClothingSlot.Vest, 5, 2, 6f).Look(Swatch.ClothKhaki, 4).View(8f, -24f),
+                Spec("colete_salva_vidas", "Colete Salva-Vidas", ItemCategory.Clothing, Rarity.Uncommon, "Laranja para ser visto de longe, inclusive por quem atira. 8% de proteção, porque espuma também é placa.").Size(2, 2).Stack(1, 130).Wear(ClothingSlot.Vest, 2, 2, 8f).Look(Swatch.ClothOrange, 5).View(8f, -24f),
             };
         }
 

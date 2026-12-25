@@ -1,5 +1,20 @@
 # Mudanças por versão
 
+## 0.7.6
+
+Versão para dar motivo ao PvP e para se vestir melhor. Todos os jogadores precisam usar a 0.7.6, e os mundos da 0.7.5 continuam.
+
+- **Reputação:** vai de -200 a +200 e fica salva por mundo. Matar alguém tendo atacado primeiro tira 10, matar quem atacou você dá 10, e matar alguém procurado pela polícia dá 5. A mesma vítima só conta de novo depois de 10 minutos. Aparece na tela de grupo.
+- **Desconto na loja:** 5%, 10%, 20% ou 30% ao chegar em 25, 50, 100 ou 150 de reputação, boa ou ruim. Materiais de construção não entram.
+- **Recompensa:** cada compra com desconto de fama ruim tem de 10% a 50% de chance de pôr a sua cabeça a prêmio, valendo de 50 a 400 moedas. Quem matar recebe na hora, sem mudar a própria reputação.
+- **Super relíquias:** com todas as relíquias de um mapa, a bancada faz a Coroa da Maré Viva, o Coração da Nevasca ou o Sol do Faraó, que juntam quase todos os efeitos. Quem usa carrega a relíquia girando sobre a cabeça, e ela cai com a morte.
+- **Roupas:** 19 peças refeitas e 37 novas. Forças especiais protegem mais e guardam pouco. Roupas de ladrão guardam muito e não protegem nada.
+- **Cosméticos:** 10 trajes, 10 cabelos, 10 chapéus, 10 peças de costas e 10 de cintura, com 6 efeitos para os acessórios. Escondem a roupa de verdade sem tirar proteção nem espaço, e a máscara de gás sempre aparece.
+- **Granadas:** mais pesadas, com um quique curto, rastro, luz que acelera antes de explodir e aviso na tela com a direção. Dano e raio não mudaram.
+- **Personagem deformado:** jogadores não usam mais a versão simplificada, nem de longe.
+- **Bandeira:** o círculo e o aviso de território só existiam para mostrar a base dos outros, então saíram. O seu círculo continua aparecendo para você e o seu grupo.
+- **Conserto:** o rabo de cavalo não entra mais no pescoço ao correr.
+
 ## 0.7.5
 
 Consertos urgentes. Todos os jogadores precisam usar a 0.7.5, e os mundos da 0.7.4 continuam.

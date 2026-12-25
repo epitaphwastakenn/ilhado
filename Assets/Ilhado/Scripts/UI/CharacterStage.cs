@@ -146,6 +146,12 @@ namespace Ilhado
         public void Wear(string[] outfit)
         {
             if (character == null) return;
+            Dress(character, outfit);
+            Soften();
+        }
+
+        public static void Dress(CharacterModel target, string[] outfit)
+        {
             for (EquipSlot slot = EquipSlot.Hat; slot <= EquipSlot.Relic; slot++)
             {
                 ItemDefinition worn = null;
@@ -154,9 +160,8 @@ namespace Ilhado
                     ItemDefinition item = Game.items.Find(outfit[i]);
                     if (item != null && item.isClothing && ItemRules.SlotFor(item.clothingSlot) == slot) worn = item;
                 }
-                character.SetClothing(slot, worn);
+                target.SetClothing(slot, worn);
             }
-            Soften();
         }
 
         void Soften()

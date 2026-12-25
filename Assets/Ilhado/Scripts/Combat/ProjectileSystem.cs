@@ -329,6 +329,7 @@ namespace Ilhado
             {
                 Projectile instant = Create(spec, spec.origin, false);
                 ResolveInstant(ref instant, true);
+                if (spec.attackerKind == AttackerKind.Player) Reputation.ReportShot(spec.ownerClientId, spec.origin, instant.position);
                 return;
             }
             if (serverProjectiles.Count >= maxProjectiles) return;
@@ -714,9 +715,13 @@ namespace Ilhado
             float limit = projectile.curved ? curveStepLength : maxStepLength;
             int steps = Mathf.Clamp(Mathf.CeilToInt(projectile.velocity.magnitude * dt / limit), 1, 16);
             float step = dt / steps;
-            Vector3 before = server ? Vector3.zero : RenderPosition(projectile);
+            Vector3 before = server ? projectile.position : RenderPosition(projectile);
             for (int s = 0; s < steps && projectile.alive; s++) Step(ref projectile, step, server);
-            if (server) return;
+            if (server)
+            {
+                if (projectile.spec.attackerKind == AttackerKind.Player) Reputation.ReportShot(projectile.spec.ownerClientId, before, projectile.position);
+                return;
+            }
             Vector3 after = RenderPosition(projectile);
             TrailSegment(projectile.spec, before, after, projectile.lead);
             if (!projectile.alive) return;

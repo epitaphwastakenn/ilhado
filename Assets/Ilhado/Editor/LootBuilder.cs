@@ -59,8 +59,8 @@ namespace Ilhado.EditorTools
             var context = new Context { index = IndexItems() };
             foreach (MapLoot map in Maps())
             {
-                foreach (LootTag tag in System.Enum.GetValues(typeof(LootTag))) Save(Themed(map, tag, context));
-                foreach (string kind in kinds) Save(Crate(map, kind, context));
+                foreach (LootTag tag in System.Enum.GetValues(typeof(LootTag))) Save(WithClothes(Themed(map, tag, context), map, tag));
+                foreach (string kind in kinds) Save(WithClothes(Crate(map, kind, context), map, kind));
                 Save(Enemy(map, context));
             }
             foreach (Draft prize in ChampionPrizes(context)) Save(prize);
@@ -861,6 +861,7 @@ namespace Ilhado.EditorTools
 
         static void Save(Draft draft)
         {
+            ShareHeadgear(draft);
             var table = ScriptableObject.CreateInstance<LootTable>();
             table.name = draft.id;
             table.id = draft.id;

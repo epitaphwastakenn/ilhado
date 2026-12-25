@@ -75,6 +75,8 @@ namespace Ilhado
         float iconTimer;
         bool thumbsStale;
         bool wasAsking;
+        System.Action<CharacterModel> undress;
+        System.Action<CharacterModel> dressCasual;
 
         public CatalogSection[] sections => CharacterCatalog.sections;
         public CharacterProfile current => profile;
@@ -92,6 +94,8 @@ namespace Ilhado
             content = UiKit.CreateRect("Content", rect);
             UiKit.Stretch(content);
             openTabs = new int[sections.Length];
+            undress = model => CharacterStage.Dress(model, null);
+            dressCasual = model => CharacterStage.Dress(model, casualOutfit);
             BuildHeader();
             BuildSections();
             BuildOptions();
@@ -565,6 +569,17 @@ namespace Ilhado
             for (int i = 0; i < tab.colors.Length; i++) colorRows[i].Show(tab.colors[i], optionWidth - 28f, CharacterCatalog.Missing(tab.colors[i], tab, profile));
         }
 
+        void RefreshCosmetic(CatalogTab open)
+        {
+            CharacterCatalog.TrySlot(open.main, out CosmeticSlot slot);
+            int picked = profile[open.main];
+            TraitOptions options = CharacterTraits.Of(open.main);
+            CreatorCard card = picked > 0 ? CardFor(picked) : null;
+            for (int i = 0; i < shownCards; i++) cards[i].Bind(cards[i].option, options.names[cards[i].option]);
+            if (card != null && Cosmetics.IsOff(profile, slot)) card.Bind(picked, options.names[picked] + " (desligado)");
+            if (open.hasExtra) extraRow.Allow(picked > 0, picked > 0 ? "Efeito especial" : "Efeito especial: escolha um acessório primeiro");
+        }
+
         void RefreshChoices()
         {
             CatalogTab open = tab;
@@ -578,14 +593,17 @@ namespace Ilhado
                     if (options.OptionAt(i) == profile[open.extra]) extraRow.SetChosen(i);
                 }
             }
+            if (open.hasExtra && !open.isCosmetic) extraRow.Allow(true, CharacterTraits.Of(open.extra).title);
+            if (open.isCosmetic) RefreshCosmetic(open);
             undoButton.interactable = past.Count > 0;
-            if (stage != null) stage.Apply(profile);
+            if (stage != null) stage.Apply(CharacterCatalog.OnStage(open, profile));
         }
 
         public void Choose(Trait trait, int option)
         {
             CharacterProfile next = profile;
             next[trait] = (byte)option;
+            if (CharacterCatalog.TrySlot(trait, out CosmeticSlot slot)) next = Cosmetics.Switched(next, slot, true);
             Change(next);
             if (trait == Trait.Voice) Sfx.Play(SfxId.PlayerHurt, 0.75f, CharacterTraits.VoicePitch(option));
             if (trait == Trait.Pose && stage != null && stage.model != null) stage.model.ShowIdle();
@@ -638,7 +656,7 @@ namespace Ilhado
 
         public void Randomize()
         {
-            Change(CharacterProfile.RandomStyle(random));
+            Change(CharacterCatalog.KeepCosmetics(profile, CharacterProfile.RandomStyle(random)));
         }
 
         public void Undo()
@@ -699,10 +717,10 @@ namespace Ilhado
             return value;
         }
 
-        void Ask(CreatorCard card, CharacterProfile shown, PortraitFrame frame, bool posed)
+        void Ask(CreatorCard card, CharacterProfile shown, PortraitFrame frame, bool posed, bool clothed = false)
         {
             if (portraits == null) return;
-            var request = new CharacterPortraits.Request { profile = shown, frame = frame, target = card.Target(PixelScale() * 2f), posed = posed, finished = card.Reveal };
+            var request = new CharacterPortraits.Request { profile = shown, frame = frame, target = card.Target(PixelScale() * 2f), posed = posed, dress = clothed ? dressCasual : undress, finished = card.Reveal };
             card.Await(request);
             portraits.Ask(request);
         }
@@ -724,7 +742,7 @@ namespace Ilhado
                 if (same && (card.hasPicture || card.isWaiting)) continue;
                 CharacterProfile shown = key;
                 shown[open.main] = (byte)card.option;
-                Ask(card, shown, open.thumb, open.posed);
+                Ask(card, shown, CharacterCatalog.ThumbFor(open, card.option), open.posed, open.isCosmetic);
             }
         }
 
@@ -736,16 +754,17 @@ namespace Ilhado
             for (int i = 0; i < sectionCards.Length; i++)
             {
                 frames[i] = sections[i].icon;
-                targets[i] = sectionCards[i].Target(PixelScale() * 2f);
+                targets[i] = sections[i].isCosmetic ? null : sectionCards[i].Target(PixelScale() * 2f);
             }
-            var request = new CharacterPortraits.Request { profile = Still(profile), frames = frames, targets = targets, finished = RevealIcons };
-            for (int i = 0; i < sectionCards.Length; i++) sectionCards[i].Await(request);
+            var request = new CharacterPortraits.Request { profile = CharacterCatalog.Plain(Still(profile)), frames = frames, targets = targets, dress = undress, finished = RevealIcons };
+            for (int i = 0; i < sectionCards.Length; i++) if (!sections[i].isCosmetic) sectionCards[i].Await(request);
             portraits.Ask(request);
+            for (int i = 0; i < sections.Length; i++) if (sections[i].isCosmetic) Ask(sectionCards[i], CharacterCatalog.Showcase(Still(profile)), sections[i].icon, false, true);
         }
 
         void RevealIcons(CharacterPortraits.Request done)
         {
-            for (int i = 0; i < sectionCards.Length; i++) sectionCards[i].Reveal(done);
+            for (int i = 0; i < sectionCards.Length; i++) if (!sections[i].isCosmetic) sectionCards[i].Reveal(done);
         }
 
         void Leave()

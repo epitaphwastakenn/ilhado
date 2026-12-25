@@ -62,6 +62,28 @@ namespace Ilhado.EditorTools
             WeaponChecks.Run();
         }
 
+        public static void RunExplosives()
+        {
+            if (FireMaterials.hearth == null) FireMaterials.Run();
+            Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
+            Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);
+            CombatLibrary library = LoadLibrary();
+            PhysicsMaterial bounce = GrenadeSurface();
+            PhysicsMaterial sticky = StickySurface();
+            WeaponVfx.Grenade(ExplosiveMesh("granada"), lit, bounce, ExplosiveWeapon("granada"), library);
+            WeaponVfx.C4(ExplosiveMesh("c4"), lit, sticky, ExplosiveWeapon("c4"), library);
+            WeaponVfx.Molotov(ExplosiveMesh("molotov"), lit, particle, sticky, ExplosiveWeapon("molotov"), library);
+            AssetDatabase.SaveAssets();
+        }
+
+        static Mesh ExplosiveMesh(string id) => BuildKit.Load<Mesh>(meshFolder + "/" + id + ".asset");
+
+        static WeaponDefinition ExplosiveWeapon(string id) => BuildKit.Load<WeaponDefinition>(AssetPaths.weaponsFolder + "/" + id + ".asset");
+
+        static PhysicsMaterial GrenadeSurface() => WeaponVfx.SavePhysics("GrenadeBounce", 0.25f, 0.75f);
+
+        static PhysicsMaterial StickySurface() => WeaponVfx.SavePhysics("ExplosiveStick", 0f, 0.9f);
+
         public static CombatLibrary LoadLibrary() => AssetDatabase.LoadAssetAtPath<CombatLibrary>(libraryPath);
 
         public static void Configure(ProjectileSystem system)
@@ -679,8 +701,8 @@ namespace Ilhado.EditorTools
 
         static void BuildExplosives(Material lit, Material particle, CombatLibrary library)
         {
-            PhysicsMaterial bounce = WeaponVfx.SavePhysics("GrenadeBounce", 0.38f, 0.55f);
-            PhysicsMaterial sticky = WeaponVfx.SavePhysics("ExplosiveStick", 0f, 0.9f);
+            PhysicsMaterial bounce = GrenadeSurface();
+            PhysicsMaterial sticky = StickySurface();
 
             Mesh mesh = SaveMesh(WeaponModels.Grenade(), "granada");
             WeaponDefinition weapon = NewThrowable(18f, 3f, new Vector3(5f, 90f, 120f));

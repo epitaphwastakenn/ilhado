@@ -80,6 +80,7 @@ namespace Ilhado
             if (!saved.alive || saved.health <= 0.5f)
             {
                 ServerMoveOwnership(old, name);
+                if (saved.reputation != 0 || saved.bounty > 0) target.ServerRestoreReputation(saved);
                 Notify(target, "O host passou para você tudo que era de \"" + old + "\": construções, camas, trancas e grupo.", UiTheme.good);
                 return "Pronto: as construções, camas, trancas e o grupo de \"" + old + "\" agora são de \"" + name + "\". A mochila estava vazia, porque ele saiu morto.";
             }

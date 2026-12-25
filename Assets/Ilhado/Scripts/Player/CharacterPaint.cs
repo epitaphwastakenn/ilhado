@@ -14,6 +14,11 @@ namespace Ilhado
         public int glasses;
         public int mask;
         public int maskWear;
+        public int outfit;
+        public int specialHair;
+        public byte hairRule;
+        public bool bulky;
+        public float tuckTop;
         public Color shirtTint;
         public Color pantsTint;
         public Color vestTint;
@@ -44,13 +49,14 @@ namespace Ilhado
         static InkCanvas canvas => threadCanvas ?? (threadCanvas = new InkCanvas());
         static Color32[] slots => threadSlots ?? (threadSlots = new Color32[CharacterLook.slotCount]);
 
-        public static void Paint(Color32[] pixels, int width, int height, in CharacterProfile profile, in CharacterWear wear)
+        public static void Paint(Color32[] pixels, int width, int height, in CharacterProfile profile, in CharacterWear worn)
         {
+            CharacterWear wear = CharacterCover.Over(profile, worn);
             FillSlots(slots, profile, wear);
             CharacterLook.PaintPalette(pixels, width, height, slots);
             PaintStrands(pixels, width, height, profile);
             canvas.Begin(pixels, width, height, CharacterLook.headRegion);
-            PaintHead(profile);
+            PaintHead(CharacterCover.Scalp(profile, wear));
             canvas.Begin(pixels, width, height, CharacterLook.torsoRegion);
             PaintTorso(profile, wear);
             canvas.Begin(pixels, width, height, CharacterLook.armRightRegion);
@@ -63,12 +69,13 @@ namespace Ilhado
             PaintLeg(profile, wear, false);
         }
 
-        public static void PaintView(Color32[] pixels, int width, int height, in CharacterProfile profile, in CharacterWear wear)
+        public static void PaintView(Color32[] pixels, int width, int height, in CharacterProfile profile, in CharacterWear worn)
         {
+            CharacterWear wear = CharacterCover.Over(profile, worn);
             FillSlots(slots, profile, wear);
             CharacterLook.PaintPalette(pixels, width, height, slots);
             CharacterWear bare = wear;
-            if (bare.shirt == 0) bare.shirt = -1;
+            if (CharacterGarments.ShowsWrist(bare.shirt)) bare.shirt = -1;
             canvas.Begin(pixels, width, height, CharacterLook.viewRightRegion);
             PaintArm(profile, bare, true, viewSleeve);
             canvas.Begin(pixels, width, height, CharacterLook.viewLeftRegion);
@@ -249,7 +256,7 @@ namespace Ilhado
         {
             Color skin = profile.skin;
             canvas.Flood(skin);
-            if (wear.shirt < 0)
+            if (CharacterGarments.ShowsChest(wear.shirt))
             {
                 PaintBodyMarks(profile, 8009, 0.98f, 1.34f);
                 PaintBuild(profile, skin);
@@ -261,14 +268,16 @@ namespace Ilhado
             if (wear.pants < 0) PaintBriefs(profile, skin);
             canvas.ClearClip();
             if (wear.pants >= 0) canvas.Flood(wear.pantsTint, 0f, beltTop);
-            if (wear.shirt >= 0) canvas.Flood(wear.shirtTint, beltTop, 2f);
+            PaintPantsCloth(wear);
+            PaintShirtCloth(wear);
+            CoverWithOutfit(wear.outfit, torso);
         }
 
         static void PaintArm(in CharacterProfile profile, in CharacterWear wear, bool right, float sleeve)
         {
             Color skin = profile.skin;
             canvas.Flood(skin);
-            if (wear.shirt <= 0)
+            if (CharacterGarments.ShowsWrist(wear.shirt))
             {
                 PaintBodyMarks(profile, right ? 8101 : 8207, 0.02f, 0.46f);
                 PaintArmHair(profile);
@@ -279,14 +288,15 @@ namespace Ilhado
                 canvas.slide = 0f;
             }
             if (wear.shirt < 0) return;
-            canvas.Flood(wear.shirtTint, wear.shirt == 0 ? sleeve : sleeve == viewSleeve ? viewSleeve : 0f, 2f);
+            PaintSleeveCloth(wear, sleeve == viewSleeve);
+            CoverWithOutfit(wear.outfit, arm);
         }
 
         static void PaintLeg(in CharacterProfile profile, in CharacterWear wear, bool right)
         {
             Color skin = profile.skin;
             canvas.Flood(skin);
-            if (wear.pants < 0 || wear.pants == 1)
+            if (CharacterGarments.ShowsLegs(wear.pants))
             {
                 PaintBodyMarks(profile, right ? 8301 : 8403, 0.14f, 0.6f);
                 PaintLegHair(profile);
@@ -294,7 +304,8 @@ namespace Ilhado
             PaintSock(profile, right);
             if (wear.pants < 0) PaintLegWear(profile, skin, right);
             canvas.ClearClip();
-            if (wear.pants >= 0) canvas.Flood(wear.pantsTint, wear.pants == 1 ? shortsHem : -1f, 2f);
+            PaintLegCloth(wear);
+            CoverWithOutfit(wear.outfit, leg);
         }
     }
 }

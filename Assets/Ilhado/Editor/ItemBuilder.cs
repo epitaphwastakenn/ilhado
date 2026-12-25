@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEditor;
 using UnityEngine;
@@ -12,10 +13,21 @@ namespace Ilhado.EditorTools
         {
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             foreach (ItemSpec spec in ItemSpecs.All()) BuildItem(spec, lit);
+            CharacterGearModels.SaveIconMeshes();
             BuildWorldItem(lit);
             BuildGroundLoot(lit);
             BuildDeathBag(lit);
             CrateBuilder.Run(lit, BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial));
+            AssetDatabase.SaveAssets();
+        }
+
+        public static void RunOnly(ICollection<string> ids)
+        {
+            Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
+            foreach (ItemSpec spec in ItemSpecs.All())
+            {
+                if (ids.Contains(spec.id)) BuildItem(spec, lit);
+            }
             AssetDatabase.SaveAssets();
         }
 
@@ -24,6 +36,7 @@ namespace Ilhado.EditorTools
         static ItemDefinition BuildItem(ItemSpec spec, Material lit)
         {
             Mesh mesh = BuildKit.SaveMesh(ItemModels.Build(spec.id), meshFolder + "/" + spec.id + ".asset");
+            if (ClothItemModels.Has(spec.id)) BuildKit.SaveMesh(ClothItemModels.Hanging(spec.id), meshFolder + "/" + spec.id + IconBuilder.iconMeshSuffix);
             string path = ItemPath(spec);
             var existing = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
             var item = ScriptableObject.CreateInstance<ItemDefinition>();
@@ -65,7 +78,7 @@ namespace Ilhado.EditorTools
             item.numbSeconds = spec.numbSeconds;
             item.spawnPrefab = null;
             item.placeKey = string.Empty;
-            item.effects = new ModEffect[0];
+            item.effects = spec.effects;
             return BuildKit.SaveAsset(item, path);
         }
 

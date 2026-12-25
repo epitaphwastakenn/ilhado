@@ -52,7 +52,7 @@ namespace Ilhado
         }
     }
 
-    public static class CharacterLook
+    public static partial class CharacterLook
     {
         public const int size = 16;
         public const int slotCount = size * size;
@@ -416,6 +416,10 @@ namespace Ilhado
             for (int i = 0; i < fixedSwatches.Length && firstFixed + i < colors.Length; i++) colors[firstFixed + i] = Palette.ColorOf(fixedSwatches[i]);
             for (int i = 0; i < extraColors.Length && firstExtra + i < colors.Length; i++) colors[firstExtra + i] = extraColors[i];
             for (int i = 0; i < gearSwatches.Length && firstGear + i < colors.Length; i++) colors[firstGear + i] = Palette.ColorOf(gearSwatches[i]);
+            for (int i = 0; i < clothColors.Length && i < clothLimit; i++) colors[firstCloth + i] = clothColors[i];
+            for (int i = 0; i < headgearColors.Length && i < headgearLimit; i++) colors[firstHeadgear + i] = headgearColors[i];
+            for (int i = 0; i < outfitColors.Length && i < outfitLimit; i++) colors[firstOutfit + i] = outfitColors[i];
+            for (int i = 0; i < specialHairColors.Length && i < specialHairLimit; i++) colors[firstSpecialHair + i] = specialHairColors[i];
         }
 
         public static int SlotOf(Swatch swatch)

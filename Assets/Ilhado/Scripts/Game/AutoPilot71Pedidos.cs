@@ -59,6 +59,7 @@ namespace Ilhado
             GameEvents.chatReceived += entry => heard.Add("chat: " + entry.text);
             GameEvents.notified += (text, color) => heard.Add("aviso: " + text);
             pilot.StartCoroutine(script);
+            if (VultoDirector.current != null) pilot.StartCoroutine(AutoPilot7APARECE.Overhear(pilot));
         }
 
         static void Run(AutoPilot owner, PlayerAgent player, float t)

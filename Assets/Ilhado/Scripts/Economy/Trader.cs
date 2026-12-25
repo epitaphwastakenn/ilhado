@@ -7,7 +7,7 @@ namespace Ilhado
 {
     public class Trader : NetworkBehaviour, IInteractable
     {
-        const string coinId = "coin";
+        public const string coinId = "coin";
 
         public string shopId;
         public float tradeRange = 6.5f;
@@ -101,6 +101,19 @@ namespace Ilhado
 
         public int BuyPrice(int entryIndex, int quantity) => catalog != null ? catalog.BuyPrice(entryIndex, quantity) : 0;
 
+        public int PriceFor(PlayerAgent customer, int entryIndex, int quantity)
+        {
+            int full = BuyPrice(entryIndex, quantity);
+            int discount = customer != null ? Reputation.Discount(customer.reputation.Value) : 0;
+            if (discount <= 0 || full <= 0) return full;
+            ShopEntry entry = catalog.Get(entryIndex);
+            if (entry.item.category == ItemCategory.Material) return full;
+            long units = (long)entry.amount * quantity;
+            int price = (int)(((long)full * (100 - discount) + 99) / 100);
+            int resale = SellPrice(entry.item, units > int.MaxValue ? int.MaxValue : (int)units);
+            return Mathf.Clamp(price, Mathf.Min(resale, full), full);
+        }
+
         public bool CanSell(ItemDefinition item) => catalog != null && item != null && catalog.Buys(item);
 
         public int SellPrice(ItemDefinition item, int amount) => catalog != null ? catalog.SellValue(item, amount, sellRatio) : 0;
@@ -133,7 +146,7 @@ namespace Ilhado
                 return;
             }
             int count = Mathf.Clamp(quantity, 1, Mathf.Max(1, maxQuantity));
-            int price = catalog.BuyPrice(entryIndex, count);
+            int price = PriceFor(player, entryIndex, count);
             PlayerInventory inventory = player.inventory;
             int owned = inventory.ServerCount(coin);
             if (owned < price)
@@ -151,6 +164,7 @@ namespace Ilhado
             string text = "Comprou " + units + "x " + entry.item.displayName + " por " + price + " moedas.";
             if (dropped) text += " Sem espaço: parte caiu no chão.";
             Reply(sender, 1, text);
+            if (price < catalog.BuyPrice(entryIndex, count)) Reputation.ServerTempt(player);
         }
 
         [Rpc(SendTo.Server)]
@@ -212,7 +226,7 @@ namespace Ilhado
             return null;
         }
 
-        static bool Give(PlayerAgent player, ushort item, ItemDefinition definition, int units)
+        public static bool Give(PlayerAgent player, ushort item, ItemDefinition definition, int units)
         {
             int stackSize = Mathf.Max(1, definition.maxStack);
             int data = definition.weapon != null && definition.weapon.isGun ? definition.weapon.magazineSize : 0;
@@ -223,7 +237,7 @@ namespace Ilhado
                 int chunk = Mathf.Min(units, stackSize);
                 units -= chunk;
                 var stack = new ItemStack(item, chunk, data);
-                int left = player.inventory.ServerAdd(stack);
+                int left = player.inventory != null && player.isAlive ? player.inventory.ServerAdd(stack) : chunk;
                 if (left <= 0) continue;
                 dropped = true;
                 WorldItem.ServerSpawn(stack.WithAmount(left), dropPoint);

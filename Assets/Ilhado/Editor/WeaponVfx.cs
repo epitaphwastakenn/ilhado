@@ -46,6 +46,8 @@ namespace Ilhado.EditorTools
     {
         public const string vfxFolder = AssetPaths.localPrefabs + "/Vfx";
         public const string explosiveFolder = AssetPaths.netPrefabs + "/Explosives";
+        const float thrownScale = 1.6f;
+        const float grenadeScale = 2f;
         public const string viewModelRigPath = AssetPaths.localPrefabs + "/Weapons/ViewModelRig.prefab";
         public const string physicsFolder = AssetPaths.data + "/Physics";
         public const string shotFxPath = AssetPaths.root + "/Resources/" + ShotFxLibrary.resourcePath + ".asset";
@@ -490,12 +492,22 @@ namespace Ilhado.EditorTools
             sync.SyncScaleY = false;
             sync.SyncScaleZ = false;
             sync.Interpolate = true;
+            sync.UseQuaternionSynchronization = true;
+            sync.UseUnreliableDeltas = true;
+            sync.PositionThreshold = 0.004f;
+            sync.RotAngleThreshold = 0.5f;
+            sync.PositionInterpolationType = NetworkTransform.InterpolationTypes.LegacyLerp;
+            sync.RotationInterpolationType = NetworkTransform.InterpolationTypes.LegacyLerp;
+            sync.PositionLerpSmoothing = true;
+            sync.RotationLerpSmoothing = true;
+            sync.PositionMaxInterpolationTime = 0.06f;
+            sync.RotationMaxInterpolationTime = 0.08f;
             var body = root.AddComponent<Rigidbody>();
             body.mass = mass;
             body.linearDamping = 0.05f;
             body.angularDamping = 0.5f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
-            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             body.isKinematic = true;
             var explosive = root.AddComponent<Explosive>();
             explosive.kind = kind;
@@ -503,17 +515,52 @@ namespace Ilhado.EditorTools
             GameObject visual = BuildKit.NewObject("Visual", root.transform, Layers.item);
             BuildKit.AddMesh(visual, mesh, lit, true);
             explosive.visual = visual;
+            explosive.shownScale = thrownScale;
             return root;
+        }
+
+        static void Mark(GameObject root, Explosive explosive, Color streak, float width, float seconds)
+        {
+            var trail = BuildKit.NewObject("Rastro", root.transform, Layers.item).AddComponent<TrailRenderer>();
+            trail.sharedMaterial = WeaponFxMaterials.TracerGlow();
+            trail.time = seconds;
+            trail.minVertexDistance = 0.08f;
+            trail.widthMultiplier = width;
+            trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.35f, 0.6f), new Keyframe(1f, 0f));
+            trail.startColor = streak;
+            trail.endColor = new Color(streak.r, streak.g, streak.b, 0f);
+            trail.shadowCastingMode = ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            trail.emitting = false;
+            explosive.streak = trail;
+        }
+
+        static void Signal(GameObject root, Explosive explosive, Vector3 at)
+        {
+            Light lamp = FlashLight(root.transform, 2.6f, 3f, new Color(1f, 0.15f, 0.1f, 1f), 0.12f);
+            lamp.transform.localPosition = at;
+            LightFlash flash = lamp.GetComponent<LightFlash>();
+            flash.playOnEnable = false;
+            flash.scaleRangeWithTransform = false;
+            explosive.blink = flash;
+            ParticleSystem flare = Burst(root.transform, WeaponFxMaterials.Glow(), new WeaponBurst { name = "Led", material = WeaponFxMaterials.Glow(), layer = Layers.item, count = 1, local = true, lifetime = new Vector2(0.15f, 0.15f), speed = Vector2.zero, size = new Vector2(0.45f, 0.45f), colorA = Swatch.Red, colorB = Swatch.Red, shapeRadius = 0.001f, position = at });
+            ParticleSystem.MainModule main = flare.main;
+            main.playOnAwake = false;
+            explosive.flare = flare;
         }
 
         public static GameObject Grenade(Mesh mesh, Material lit, PhysicsMaterial bounce, WeaponDefinition weapon, CombatLibrary library)
         {
             GameObject root = ExplosiveRoot("Granada", mesh, lit, ExplosiveKind.Grenade, 0.45f);
             var shape = root.AddComponent<SphereCollider>();
-            shape.radius = 0.045f;
+            shape.radius = 0.042f * grenadeScale;
             shape.sharedMaterial = bounce;
             Explosive explosive = root.GetComponent<Explosive>();
             Configure(explosive, weapon, library);
+            explosive.shownScale = grenadeScale;
+            Mark(root, explosive, new Color(1f, 0.78f, 0.36f, 0.9f), 0.09f, 0.6f);
+            Signal(root, explosive, new Vector3(0f, 0.062f * grenadeScale, 0f));
+            BuildKit.SetLayerRecursively(root, Layers.item);
             return BuildKit.SavePrefab(root, explosiveFolder + "/Granada.prefab");
         }
 
@@ -521,18 +568,14 @@ namespace Ilhado.EditorTools
         {
             GameObject root = ExplosiveRoot("C4", mesh, lit, ExplosiveKind.Sticky, 0.6f);
             var shape = root.AddComponent<BoxCollider>();
-            shape.center = new Vector3(0f, 0.025f, 0f);
-            shape.size = new Vector3(0.16f, 0.05f, 0.1f);
+            shape.center = new Vector3(0f, 0.025f, 0f) * thrownScale;
+            shape.size = new Vector3(0.16f, 0.05f, 0.1f) * thrownScale;
             shape.sharedMaterial = sticky;
             Explosive explosive = root.GetComponent<Explosive>();
             Configure(explosive, weapon, library);
             explosive.stickOffset = 0.008f;
-            Light blink = FlashLight(root.transform, 2.6f, 3f, new Color(1f, 0.15f, 0.1f, 1f), 0.12f);
-            blink.transform.localPosition = new Vector3(-0.012f, 0.09f, 0f);
-            LightFlash flash = blink.GetComponent<LightFlash>();
-            flash.playOnEnable = false;
-            flash.scaleRangeWithTransform = false;
-            explosive.blink = flash;
+            Mark(root, explosive, new Color(1f, 0.5f, 0.38f, 0.9f), 0.09f, 0.6f);
+            Signal(root, explosive, new Vector3(-0.012f, 0.08f, 0f) * thrownScale);
             BuildKit.SetLayerRecursively(root, Layers.item);
             return BuildKit.SavePrefab(root, explosiveFolder + "/C4.prefab");
         }
@@ -541,17 +584,18 @@ namespace Ilhado.EditorTools
         {
             GameObject root = ExplosiveRoot("Molotov", mesh, lit, ExplosiveKind.Fire, 0.7f);
             var shape = root.AddComponent<CapsuleCollider>();
-            shape.radius = 0.036f;
-            shape.height = 0.26f;
+            shape.radius = 0.036f * thrownScale;
+            shape.height = 0.26f * thrownScale;
             shape.direction = 1;
-            shape.center = new Vector3(0f, 0.02f, 0f);
+            shape.center = new Vector3(0f, 0.02f, 0f) * thrownScale;
             shape.sharedMaterial = sticky;
             Explosive explosive = root.GetComponent<Explosive>();
             Configure(explosive, weapon, library);
             explosive.burnDuration = 6f;
             explosive.burnDps = 12f;
             explosive.burnStructureDps = 40f;
-            explosive.trail = FireBuilder.TorchLoop(root.transform, new Vector3(0f, 0.13f, 0f), 0.2f, Layers.item);
+            Mark(root, explosive, new Color(1f, 0.62f, 0.25f, 0.75f), 0.09f, 0.4f);
+            explosive.trail = FireBuilder.TorchLoop(root.transform, new Vector3(0f, 0.13f, 0f) * thrownScale, 0.2f * thrownScale, Layers.item);
             explosive.fireLoop = FireBuilder.PoolFire(root.transform, 2.9f, Layers.item);
             GameObject glowObject = BuildKit.NewObject("Glow", root.transform, Layers.item);
             glowObject.transform.localPosition = new Vector3(0f, 1.1f, 0f);

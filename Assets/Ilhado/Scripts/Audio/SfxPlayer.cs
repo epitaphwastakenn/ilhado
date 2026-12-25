@@ -69,7 +69,7 @@ namespace Ilhado
 
         void Start()
         {
-            if (instance == this) AudioListener.volume = GameSettings.masterVolume;
+            if (instance == this) AudioListener.volume = GameSettings.masterVolume * EarVeil.gain;
         }
 
         void Update()
@@ -125,7 +125,7 @@ namespace Ilhado
         public void SetMasterVolume(float value)
         {
             GameSettings.masterVolume = value;
-            AudioListener.volume = GameSettings.masterVolume;
+            AudioListener.volume = GameSettings.masterVolume * EarVeil.gain;
         }
 
         void Trigger(SfxId id, float volume, float pitch, bool spatial, Vector3 position, float range)

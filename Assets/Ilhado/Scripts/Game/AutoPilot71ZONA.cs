@@ -17,8 +17,15 @@ namespace Ilhado
             AutoPilot71FINAL.Register();
             AutoPilot72FPS.Register();
             AutoPilot74SOM.Register();
+            AutoPilot76COSMBASE.Register();
             AutoPilot74REGRAS.Register();
             AutoPilot74PAREDE.Register();
+            AutoPilot76SUPER.Register();
+            AutoPilot76CHAPEU.Register();
+            AutoPilot76COSTAS.Register();
+            AutoPilot76EFEITO.Register();
+            AutoPilot76TRAJE.Register();
+            AutoPilot76CORPO.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 

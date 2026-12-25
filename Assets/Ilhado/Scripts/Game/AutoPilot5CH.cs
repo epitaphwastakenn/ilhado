@@ -56,6 +56,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("lookLine", RunLine);
             AutoPilot.RegisterMode("lookPlay", RunPlay);
             AutoPilot.RegisterMode("lookNet", RunNet);
+            AutoPilot76CABECA.Register();
             string[] args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, "-lookNet") < 0 || System.Array.IndexOf(args, "client") < 0) return;
             var watcher = new GameObject("[Cliente do visual]");

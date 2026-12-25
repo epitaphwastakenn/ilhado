@@ -403,7 +403,6 @@ namespace Ilhado
             actor.gazePoint = viewer.eye;
             Watch(dt);
             Behold(dt);
-            Quiet();
             if (Startled()) return;
             if (!walking && Bumped())
             {
@@ -487,13 +486,6 @@ namespace Ilhado
                 outline.Add(shade.position - along - across);
             }
             return viewer.Outside(outline, margin);
-        }
-
-        void Quiet()
-        {
-            if (spot.kind == VultoKind.Glimpse || spot.kind == VultoKind.Lightning) return;
-            bool near = insideNow || viewer.Aside(actor.transform.position) < viewer.halfWide + (viewer.scoped ? 3f : 14f);
-            if (near) hushUntil = Time.time + 2f;
         }
 
         bool Startled()
@@ -901,7 +893,6 @@ namespace Ilhado
             traced?.Invoke("saiu " + reason, actor);
             bool happened = Happened();
             VultoKind kind = spot.kind;
-            if (spot.kind != VultoKind.Glimpse && spot.kind != VultoKind.Lightning && happened) hushUntil = Time.time + 2f;
             Release();
             if (!happened)
             {

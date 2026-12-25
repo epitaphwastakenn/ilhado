@@ -144,7 +144,7 @@ namespace Ilhado
         public static CharacterProfile LocalProfile()
         {
             PlayerAgent player = Game.localPlayer;
-            if (player != null && player.IsSpawned) return player.profile.Value;
+            if (player != null && player.IsSpawned) return player.shownProfile;
             return GameSettings.profile;
         }
 

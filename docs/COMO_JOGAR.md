@@ -25,6 +25,25 @@ O mundo fica salvo no computador de quem hospeda, a cada 5 minutos e ao sair. Pa
 - Sem co-op, abra o grupo (**P**, a aba Grupo do inventário ou o botão na pausa) e convide pela lista. Quem não é do seu grupo não tem nome nem marca na tela. Quem recebe aceita com **Y** ou recusa com **N**.
 - Aliados não se ferem (nem com granada ou molotov), abrem as portas e caixas uns dos outros, constroem no mesmo território e aparecem no minimapa, na bússola e no mapa. O líder pode dar nome ao grupo e remover alguém.
 
+### Reputação e recompensa
+
+Sua reputação vai de -200 a +200, fica salva em cada mundo e aparece na tela de grupo.
+
+| O que aconteceu | Reputação |
+| --- | --- |
+| Você atacou primeiro e matou | -10 |
+| A pessoa atacou você primeiro e você matou | +10 |
+| Você matou alguém procurado pela polícia | +5 (ou +15, se ela atacou primeiro) |
+| Você matou alguém com recompensa | não muda, e você recebe as moedas |
+
+- Tiro que passa raspando também conta como ataque. A mesma vítima só conta de novo depois de 10 minutos.
+- **Desconto na loja:** 5% a partir de 25, 10% a partir de 50, 20% a partir de 100 e 30% a partir de 150, com fama boa ou ruim. Materiais não entram.
+- **Recompensa:** com fama ruim, cada compra com desconto pode pôr a sua cabeça a prêmio, de 50 a 400 moedas. Todo mundo fica sabendo.
+
+### Cosméticos
+
+No editor de personagem, a seção **Cosméticos** tem trajes, cabelos, chapéus, costas e cintura. Chapéu, costas e cintura aceitam um efeito especial. No inventário, o painel **Cosméticos** liga e desliga cada um. Eles escondem a roupa que você achou, mas a proteção e o espaço dela continuam valendo.
+
 ## Controles
 
 Todas as teclas podem ser trocadas em **Configurações → Teclado e mouse** ou **Controle**. Clique na tecla e aperte a nova: Esc cancela e Delete deixa sem tecla. Se ela já for de outra ação, o jogo pergunta antes de trocar.
@@ -203,7 +222,7 @@ Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e p
 - **Ataque aéreo** derruba uma base de pedra e deixa o metal nível 1 por um fio. **Canhão orbital** derruba tudo num círculo de 10 m de raio, até metal nível 3. Nenhum dos dois atravessa a rocha de uma caverna.
 - **Baús, cofres e camas** só quebram depois da parede que está na frente. Se o chão embaixo de um baú cair, ele e o que tinha dentro vão para uma mochila no chão.
 - **Trancas:** cadeado ou teclado com senha, em qualquer porta. Sem tranca, portas de pedra e metal só abrem para você e seu grupo.
-- **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno aparece no chão e o círculo no mapa.
+- **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno no chão e o círculo no mapa só aparecem para você e seu grupo: quem é de fora não vê nada.
 - **Invadindo:** com PvP ligado, um batente vazio na base dos outros aceita a sua porta. Cama com dono não pode ser tomada.
 - **Onde guardar:** armário tem mais espaço e menos vida, cofre tem menos espaço e muita vida.
 
@@ -322,6 +341,10 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Deserto | Verme da Areia | Dente do Verme: balas quicam e pulam de alvo em alvo |
 | Deserto | Mecha Bandido | Motor do Mecha: tudo vira automático, pente dobrado, bala explosiva |
 | Deserto | Faraó Lich | Olho do Faraó: vê inimigos através das paredes, rouba vida, plana |
+
+### Super relíquias
+
+Com todas as relíquias de um mapa, a Bancada de Trabalho faz uma super relíquia, que junta quase todos os efeitos delas: **Coroa da Maré Viva** (ilha), **Coração da Nevasca** (tundra) e **Sol do Faraó** (deserto). Ela gira sobre a cabeça de quem usa e cai com a morte.
 
 ### Altares de desafio
 

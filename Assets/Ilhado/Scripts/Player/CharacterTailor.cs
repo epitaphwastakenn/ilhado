@@ -14,7 +14,7 @@ namespace Ilhado
         NativeArray<BoneWeight1> influences;
         int influenceCount;
 
-        public void Seal()
+        public void Seal(bool leveled)
         {
             if (!influenceCounts.IsCreated || influenceCounts.Length < vertexCount)
             {
@@ -41,7 +41,8 @@ namespace Ilhado
                 if (influenceCount == start) influences[influenceCount++] = new BoneWeight1 { boneIndex = 0, weight = 1f };
                 influenceCounts[i] = (byte)(influenceCount - start);
             }
-            Level();
+            if (leveled) Level();
+            else ranges.Clear();
         }
 
         public Mesh ToMesh(string name, Bounds bounds, Matrix4x4[] bindposes)
@@ -95,6 +96,7 @@ namespace Ilhado
             public bool wantsPaint;
             public bool wantsView;
             public bool urgent;
+            public bool leveled;
             public int width;
             public Func<Order, bool> deliver;
             public Texture2D paint;
@@ -243,7 +245,7 @@ namespace Ilhado
             {
                 order.body = RentAssembly();
                 order.body.Build(order.profile, order.wear, order.extras);
-                order.body.Seal();
+                order.body.Seal(order.leveled);
             }
             if (order.wantsPaint)
             {
