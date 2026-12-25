@@ -37,8 +37,8 @@ namespace Ilhado
             var component = target as Component;
             if (component == null) return false;
             if (target is ContainerBase container) return ContainerSight.Sees(eye, container);
-            if (target is GroundLootView || target is SecretPaper) return !GroundLoot.Blocked(eye, component.transform.position);
-            if (target is WorldItem && !GroundLoot.Blocked(eye, component.transform.position)) return true;
+            if (target is GroundLootView || target is SecretPaper) return !GroundLoot.Hidden(eye, component.transform.position);
+            if (target is WorldItem && !GroundLoot.Hidden(eye, component.transform.position)) return true;
             Transform self = component.transform;
             Bounds zone = default;
             if (target is SecretDoorUse use && use.door != null) self = use.door.transform;

@@ -119,6 +119,7 @@ namespace Ilhado
             float radius = Mathf.Max(0.05f, proximityRadius);
             int count = Physics.OverlapSphereNonAlloc(origin + forward * radius, radius, nearby, Layers.interactMask, QueryTriggerInteraction.Collide);
             IInteractable best = null;
+            IInteractable walled = null;
             float bestScore = proximityMinDot;
             Transform self = agent.transform;
             for (int i = 0; i < count; i++)
@@ -126,11 +127,15 @@ namespace Ilhado
                 Collider nearbyCollider = nearby[i];
                 if (nearbyCollider == null || nearbyCollider.transform.IsChildOf(self)) continue;
                 IInteractable interactable = Resolve(nearbyCollider);
-                if (interactable == null) continue;
+                if (interactable == null || ReferenceEquals(interactable, walled)) continue;
                 Vector3 toTarget = nearbyCollider.bounds.center - origin;
                 float score = toTarget.sqrMagnitude < 0.0001f ? 1f : Vector3.Dot(toTarget.normalized, forward);
                 if (score <= bestScore || ((interactable is BaseLight || interactable is FurnitureUse) && score < lampMinDot)) continue;
-                if (BehindGlass(interactable, origin, nearbyCollider.bounds.center) || !InteractSight.Reaches(origin, interactable)) continue;
+                if (BehindGlass(interactable, origin, nearbyCollider.bounds.center) || !InteractSight.Reaches(origin, interactable))
+                {
+                    walled = interactable;
+                    continue;
+                }
                 bestScore = score;
                 best = interactable;
             }
