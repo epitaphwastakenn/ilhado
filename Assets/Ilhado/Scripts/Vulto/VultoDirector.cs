@@ -384,7 +384,11 @@ namespace Ilhado
                 Drop();
                 return;
             }
-            if (natural && orderOpen) natural = false;
+            if (natural && orderOpen)
+            {
+                natural = false;
+                nextTry = 0f;
+            }
             if (!natural && !orderOpen || natural && Game.world.daysUntilBoss == 0)
             {
                 Drop();
@@ -427,7 +431,9 @@ namespace Ilhado
             if (alive) return;
             search = null;
             nextTry = Time.time + (natural ? 0.2f : 0.05f);
-            if (spots.success) Arm();
+            if (!spots.success) return;
+            if (Shown(spots.found)) Arm();
+            else if (natural) nextTry = Time.time + 3f;
         }
 
         VultoKind NextKind()
@@ -459,6 +465,7 @@ namespace Ilhado
 
         bool Feasible(VultoKind kind)
         {
+            if (IsFar(kind) && IsNight()) return false;
             switch (kind)
             {
                 case VultoKind.Any: return false;

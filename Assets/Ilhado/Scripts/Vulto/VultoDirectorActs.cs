@@ -906,7 +906,7 @@ namespace Ilhado
             if (!happened)
             {
                 mode = Mode.Seek;
-                nextTry = Time.time + (natural ? 4f : 0.4f);
+                nextTry = Time.time + (brushed > brushSeconds ? natural ? brushRest : brushPause : natural ? 4f : 0.4f);
                 return;
             }
             mode = Mode.Idle;
