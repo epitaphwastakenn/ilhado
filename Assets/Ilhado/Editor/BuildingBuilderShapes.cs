@@ -158,7 +158,7 @@ namespace Ilhado.EditorTools
         {
             if (context.shapes == null) context.shapes = new Armor(shapeModel);
             if (context.shapes.meshes.TryGetValue(name, out Mesh mesh)) return mesh;
-            mesh = BuildKit.SaveMesh(context.shapes.model.Part(name).ToMesh(name), meshFolder + "/" + name + ".asset");
+            mesh = BuildKit.SaveMesh(SealArmor(context.shapes.model.Part(name), name), meshFolder + "/" + name + ".asset");
             context.shapes.meshes[name] = mesh;
             return mesh;
         }

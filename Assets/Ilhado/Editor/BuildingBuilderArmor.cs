@@ -22,7 +22,7 @@ namespace Ilhado.EditorTools
         {
             if (context.armor == null) context.armor = new Armor(armorModel);
             if (context.armor.meshes.TryGetValue(name, out Mesh mesh)) return mesh;
-            mesh = BuildKit.SaveMesh(context.armor.model.Part(name).ToMesh(name), meshFolder + "/" + name + ".asset");
+            mesh = BuildKit.SaveMesh(SealArmor(context.armor.model.Part(name), name), meshFolder + "/" + name + ".asset");
             context.armor.meshes[name] = mesh;
             return mesh;
         }
