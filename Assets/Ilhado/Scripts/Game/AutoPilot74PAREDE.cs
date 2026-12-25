@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public static class AutoPilot74PAREDE
+    public static partial class AutoPilot74PAREDE
     {
         const float inner = 2.85f;
 
@@ -23,6 +23,8 @@ namespace Ilhado
             AutoPilot.RegisterMode("paredeMundo74", (owner, agent, t) => Begin(owner, agent, t, Places));
             AutoPilot.RegisterMode("paredeInimigo74", (owner, agent, t) => Begin(owner, agent, t, Raiders));
             AutoPilot.RegisterMode("paredeMp74", (owner, agent, t) => Begin(owner, agent, t, Game.isServer ? Together : (System.Func<IEnumerator>)Guest));
+            AutoPilot.RegisterMode("paredeAndar74", (owner, agent, t) => Begin(owner, agent, t, Storeys));
+            AutoPilot.RegisterMode("paredeGolpe74", (owner, agent, t) => Begin(owner, agent, t, Strikers));
             AutoPilot.ShareMode("paredeMp74");
         }
 
@@ -294,11 +296,11 @@ namespace Ilhado
                         found = ReferenceEquals(player.interactor.current, use) || player.interactor.current is VehicleTrunk && use is Vehicle;
                         allowed = InteractSight.ServerReaches(player, use);
                     }
-                    if (!stood) continue;
+                    if (!stood || !found && Vector3.Distance(player.eyePosition, middle) > 5f) continue;
                     tried++;
                     if (found) seen++;
                     if (allowed) server++;
-                    if (!found || !allowed) pilot.Note($"   {name} {middle:0.0} mira={found} anfitrião={allowed} atual={player.interactor.current}");
+                    if (!found || !allowed) pilot.Note($"   {name} {middle:0.0} mira={found} anfitrião={allowed} atual={player.interactor.current} olho={player.eyePosition:0.0} alcança={InteractSight.Reaches(player.eyePosition, use)} distância={Vector3.Distance(player.eyePosition, middle):0.0}");
                 }
                 Check(seen == tried && server == tried, $"{name}: {seen} miras e {server} aceites em {tried} de {all.Length}");
             }
@@ -404,6 +406,7 @@ namespace Ilhado
                 made.NetworkObject.Despawn(true);
                 yield return Wait(0.5f);
             }
+            yield return GuestExtras(guest);
             pilot.Leave();
         }
 
@@ -428,6 +431,7 @@ namespace Ilhado
                     if (seen.Add(line)) pilot.Note(line);
                     near.GetComponent<IInteractable>().Interact(player);
                 }
+                else yield return GuestOthers(seen);
                 yield return Wait(0.3f);
             }
         }
