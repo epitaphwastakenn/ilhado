@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Ilhado
 {
@@ -30,6 +31,11 @@ namespace Ilhado
             if (visible == value) return;
             visible = value;
             for (int i = 0; i < renderers.Length; i++) renderers[i].enabled = value;
+        }
+
+        public void Shade(ShadowCastingMode mode)
+        {
+            for (int i = 0; i < renderers.Length; i++) renderers[i].shadowCastingMode = mode;
         }
 
         public void Unfold(bool wanted, float dt)

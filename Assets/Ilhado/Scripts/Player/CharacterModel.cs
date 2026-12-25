@@ -357,7 +357,9 @@ namespace Ilhado
                 if (part != null) part.shadowCastingMode = mode;
             }
             if (skin != null) skin.shadowCastingMode = mode;
-            if (heldRenderer != null) heldRenderer.shadowCastingMode = mode;
+            if (heldRenderer == null) return;
+            heldRenderer.shadowCastingMode = mode;
+            foreach (AttachmentGear gear in heldRenderer.GetComponentsInChildren<AttachmentGear>(true)) gear.Shade(mode);
         }
 
         public void SetFlashlight(bool on)

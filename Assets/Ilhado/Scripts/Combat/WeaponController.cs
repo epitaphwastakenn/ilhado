@@ -751,7 +751,7 @@ namespace Ilhado
                 spread += weapon.moveSpread * Mathf.Clamp01(speed / Mathf.Max(0.1f, moveSpreadSpeed)) * Mathf.Lerp(1f, adsMovePenalty, ads);
                 spread *= motor.stanceSpread;
             }
-            spread += weapon.airSpread * airWeight;
+            if (!restsProne) spread += weapon.airSpread * airWeight;
             spread += bloom * Mathf.Lerp(1f, adsBloomFactor, ads);
             if (weapon.hasBipod) spread *= Mathf.Lerp(1f, WeaponFit.bracedSpread, brace01);
             PlayerStats bonus = StatsFor(weapon);
@@ -761,7 +761,7 @@ namespace Ilhado
         protected virtual float StanceRecoil(PlayerMotor motor)
         {
             if (motor == null) return 1f;
-            if (!motor.isGrounded && !motor.isSwimming) return airRecoil;
+            if (!motor.isGrounded && !motor.isSwimming && !restsProne) return airRecoil;
             Vector3 velocity = motor.velocity;
             float moving = Mathf.Clamp01(new Vector2(velocity.x, velocity.z).magnitude / Mathf.Max(0.1f, moveSpreadSpeed));
             float stance = 1f;

@@ -64,20 +64,35 @@ namespace Ilhado
             bool shownView = first && viewModel.weaponRenderer != null && viewModel.weaponRenderer.enabled;
             Renderer held = player.model != null ? player.model.heldRenderer : null;
             bool shownWorld = !first && held != null && held.enabled;
-            Drive(viewSight, shownView, dt);
-            Drive(viewUnder, shownView, dt);
-            Drive(viewSide, shownView, dt);
-            Drive(worldUnder, shownWorld, dt);
+            bool open = isBraced && !isReloading;
+            Drive(viewSight, open, dt);
+            Drive(viewUnder, open, dt);
+            Drive(viewSide, open, dt);
+            Drive(worldUnder, open, dt);
+            Drive(worldSide, open, dt);
+            Reveal(worldUnder, shownWorld);
+            Reveal(worldSide, shownWorld);
             if (shownWorld && worldUnder != null) worldUnder.Plant(dt);
-            Drive(worldSide, shownWorld, dt);
             UpdateLaser(weapon, first, shownView, shownWorld);
         }
 
-        void Drive(AttachmentGear gear, bool shown, float dt)
+        public void ShowViewGear(bool shown)
+        {
+            shown &= ownFirstPerson;
+            Reveal(viewSight, shown);
+            Reveal(viewUnder, shown);
+            Reveal(viewSide, shown);
+        }
+
+        static void Reveal(AttachmentGear gear, bool shown)
+        {
+            if (gear != null) gear.Show(shown);
+        }
+
+        void Drive(AttachmentGear gear, bool open, float dt)
         {
             if (gear == null) return;
-            gear.Show(shown);
-            gear.Unfold(isBraced, dt);
+            gear.Unfold(open, dt);
             gear.Cycle(LauncherSlide());
         }
 
@@ -124,6 +139,7 @@ namespace Ilhado
             gear.transform.localScale = place.lossyScale;
             if (parent.gameObject.layer == Layers.player) Layers.Spread(gear.transform, Layers.player);
             gear.Show(false);
+            if (parent.TryGetComponent(out Renderer held)) gear.Shade(held.shadowCastingMode);
             return gear;
         }
 
@@ -152,10 +168,13 @@ namespace Ilhado
             gear = null;
         }
 
+        bool restsProne => heldWeapon != null && heldWeapon.hasBipod && motor != null && motor.isProne && !motor.isSwimming && (player.seat == null || !player.seat.isSeated);
+
         void UpdateBrace(WeaponDefinition weapon, bool fitted, float dt)
         {
             bool wanted = false;
-            if (fitted && weapon.hasBipod && motor != null)
+            bool lying = fitted && restsProne;
+            if (!lying && fitted && weapon.hasBipod && motor != null)
             {
                 if (Time.time >= nextBraceCheck)
                 {
@@ -165,7 +184,7 @@ namespace Ilhado
                 wanted = braceFound && !isReloading;
             }
             float before = brace;
-            brace = Mathf.MoveTowards(brace, wanted ? 1f : 0f, dt / 0.2f);
+            brace = lying ? 1f : Mathf.MoveTowards(brace, wanted ? 1f : 0f, dt / 0.2f);
             if (!IsOwner || before > 0.5f == brace > 0.5f) return;
             Sfx.Play(brace > 0.5f ? SfxId.AttachOn : SfxId.AttachOff, 0.35f, 1.3f);
         }
@@ -175,7 +194,6 @@ namespace Ilhado
             Vector3 velocity = motor.velocity;
             if (!motor.isGrounded || motor.isSprinting || new Vector2(velocity.x, velocity.z).sqrMagnitude > 0.5f) return false;
             if (player.seat != null && player.seat.isSeated) return false;
-            if (motor.isProne) return true;
             Vector3 eye = player.eyePosition;
             Vector3 forward = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Vector3.forward;
             const int mask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
