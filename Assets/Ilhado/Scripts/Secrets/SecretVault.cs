@@ -317,6 +317,7 @@ namespace Ilhado
                 SecretPlace place = SecretSpots.cards[choices[Random.Range(0, choices.Count)]];
                 if (loot.ServerPlant(place.position, place.yaw, Game.items.Create(CardId(tone)))) return true;
             }
+            choices.Clear();
             for (int i = 0; i < loot.serverSpots.Count; i++) if (Deadzone.Contains(loot.serverSpots[i].position, 0f) && !loot.serverSpots[i].outdoor) choices.Add(i);
             return PinCard(loot, tone);
         }
