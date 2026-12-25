@@ -557,7 +557,7 @@ namespace Ilhado
 
         static bool Quit(bool done, float age, VultoKind kind)
         {
-            if (done || VultoDirector.current.shownSeconds < 0.6f) return done;
+            if (done || !VultoDirector.current.isNoticed) return done;
             var witness = new GameObject("[Testemunha]").AddComponent<Witness>();
             Object.DontDestroyOnLoad(witness.gameObject);
             witness.before = VultoMemory.sightings;
