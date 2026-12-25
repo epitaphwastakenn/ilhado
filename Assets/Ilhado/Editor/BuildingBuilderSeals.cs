@@ -13,8 +13,9 @@ namespace Ilhado.EditorTools
         const float slabRibWidth = 0.012f;
         const float lipPlace = 1.503f;
         const float lipMiddle = -0.115f;
-        const float rampLipMiddle = -0.055f;
+        const float rampLipMiddle = -0.046f;
         const float lipHeight = 0.07f;
+        const float rampLipHeight = 0.088f;
         const float tongue = 0.052f;
         const float coreDepth = 0.04f;
         const float coreLift = 0.012f;
@@ -97,7 +98,7 @@ namespace Ilhado.EditorTools
                     SlabRibs(kit, -0.122f, 0.1f, slanted, core);
                     SlabCore(kit, slanted, -0.15f, coreDepth, core);
                     SealEdges(kit, slanted, core);
-                    EdgeLips(kit, slanted, lipMiddle, rim);
+                    EdgeLips(kit, slanted, lipMiddle, lipHeight, rim);
                     break;
                 case "parede":
                     WallCore(kit, slanted, bodyTop, core);
@@ -125,7 +126,7 @@ namespace Ilhado.EditorTools
                     break;
                 case "rampa":
                     SlopeBox(kit, new Vector3(0f, -0.16f, 0.12f), new Vector3(2.7f, coreDepth, 2.84f), core);
-                    EdgeLips(kit, false, rampLipMiddle, rim);
+                    EdgeLips(kit, false, rampLipMiddle, rampLipHeight, rim);
                     break;
             }
         }
@@ -181,7 +182,7 @@ namespace Ilhado.EditorTools
             else EdgeStrips(kit, swatch);
         }
 
-        static void EdgeLips(MeshKit kit, bool triangle, float y, Swatch swatch)
+        static void EdgeLips(MeshKit kit, bool triangle, float y, float height, Swatch swatch)
         {
             const float thick = 0.06f;
             const float place = lipPlace - thick * 0.5f;
@@ -189,11 +190,11 @@ namespace Ilhado.EditorTools
             for (int side = triangle ? 2 : 0; side < 4; side++)
             {
                 Quaternion rotation = Quaternion.Euler(0f, side * 90f, 0f);
-                kit.Box(rotation * new Vector3(0f, y - side % 2 * 0.006f, place), rotation, new Vector3(length, lipHeight, thick), swatch);
+                kit.Box(rotation * new Vector3(0f, y - side % 2 * 0.006f, place), rotation, new Vector3(length, height, thick), swatch);
             }
             if (!triangle) return;
             var turn = Quaternion.Euler(0f, 45f, 0f);
-            kit.Box(turn * new Vector3(0f, y, 0.003f - thick * 0.5f), turn, new Vector3(BuildingSystem.diagonalHalf * 2f - 0.2f, lipHeight, thick), swatch);
+            kit.Box(turn * new Vector3(0f, y, 0.003f - thick * 0.5f), turn, new Vector3(BuildingSystem.diagonalHalf * 2f - 0.2f, height, thick), swatch);
         }
 
         static void EdgeStrips(MeshKit kit, Swatch swatch)
