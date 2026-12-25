@@ -1,5 +1,12 @@
 # Mudanças por versão
 
+## 0.7.5
+
+Consertos urgentes. Todos os jogadores precisam usar a 0.7.5, e os mundos da 0.7.4 continuam.
+
+- **Colisão das casas:** casas da mesma vila viradas quase para o mesmo lado dividiam o mesmo ângulo de colisão, e paredes e móveis bloqueavam até 1 metro fora do lugar. Agora cada uma usa o próprio ângulo.
+- **Personagem deformado:** a versão simplificada, feita para ver de longe, aparecia de perto e no editor de personagem. Agora ela só entra a distância.
+
 ## 0.7.4
 
 Versão de consertos pedidos por quem joga. Todos os jogadores precisam usar a 0.7.4, e os mundos da 0.7.3 continuam. Nesses mundos, o saque do chão é sorteado de novo uma vez, porque os móveis mudaram de lugar.
