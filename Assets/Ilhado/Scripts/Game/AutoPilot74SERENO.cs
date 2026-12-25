@@ -74,7 +74,7 @@ namespace Ilhado
             Say($"achados: tapados {hidden.Count}, abertos {open.Count}");
             Check(hidden.Count > 0 && open.Count > 0, "ha lugares dos dois tipos");
             for (int i = 0; i < hidden.Count; i++) yield return Trying("copa", i, hidden[i], false);
-            for (int i = 0; i < open.Count; i++) yield return Trying("aberto", i, open[i], true);
+            for (int i = 0; i < open.Count; i++) yield return Trying("aberto", i, open[i], !Has("-vultoNoite"));
             for (int i = 0; i < open.Count; i++) yield return Trying("borda", i, open[i], false);
             for (int i = 0; i < open.Count; i++) yield return Trying("corrida", i, open[i], false);
             wantAim = false;
@@ -141,6 +141,17 @@ namespace Ilhado
             }
             bool noticed = found >= 0f;
             Check(noticed == counts, $"{manner} {index}: {(noticed ? "contou" : "nao contou")}, a {Vector3.Distance(place.stand, Eye().transform.position):0} m, raio livre {place.rays}/17 por {rays:0.00} s (regra antiga {(rays > 0.06f ? "contaria" : "nao contaria")}), imagem {place.share:0.00} antes e {share:0.00} no maximo, {director.lastPixels} px na lente, diferenca real {most} px (forca {force}, em {seen} de {checks}), somado {director.regarded:0.00} s, do primeiro raio ate contar {(noticed ? found - inside : 0f):0.00} s");
+            if (manner == "copa" && !noticed)
+            {
+                bool stayed = director.figure != null;
+                goalYaw = straight + 20f;
+                for (int i = 0; i < 60 && director.figure != null; i++)
+                {
+                    Aim(60f);
+                    yield return null;
+                }
+                Check(stayed && director.figure == null, $"{manner} {index}: tapado, sai assim que a mira se afasta 20 graus");
+            }
             director.Unstage();
             yield return null;
         }
