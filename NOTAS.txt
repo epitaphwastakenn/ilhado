@@ -1,3 +1,8 @@
+# 0.7.5
+- Todos precisam estar na 0.7.5 para jogar juntos. Os mundos da 0.7.4 continuam.
+- Colisão das casas consertada: em algumas vilas, paredes e móveis bloqueavam até 1 metro fora do lugar.
+- Rosto, cabelo, mãos e pés não aparecem mais deformados no editor de personagem nem de perto no jogo.
+
 # 0.7.4
 - Todos precisam estar na 0.7.4 para jogar juntos. Os mundos da 0.7.3 continuam.
 - Tornado refeito: funil com volume, faixas em espiral e poeira na base.

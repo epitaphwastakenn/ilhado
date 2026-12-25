@@ -158,6 +158,7 @@ namespace Ilhado
                 var booth = new Booth { body = body, model = body.GetComponentInChildren<CharacterModel>(true) };
                 if (booth.model == null) continue;
                 booth.model.autoAnimate = false;
+                booth.model.closeUp = true;
                 booth.model.SharpenLook(CharacterTailor.crowdWidth);
                 booths[i] = booth;
             }

@@ -58,7 +58,7 @@ namespace Ilhado
                 modelObject = Instantiate(prefab, origin, Quaternion.Euler(0f, yaw, 0f), transform);
                 modelObject.name = "PreviewModel";
                 character = modelObject.GetComponentInChildren<CharacterModel>(true);
-                if (character != null) character.rushLook = true;
+                if (character != null) character.rushLook = character.closeUp = true;
             }
             var cameraObject = new GameObject("PreviewCamera");
             cameraObject.transform.SetParent(transform, false);
