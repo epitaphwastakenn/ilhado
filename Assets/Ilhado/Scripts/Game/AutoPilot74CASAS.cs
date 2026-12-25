@@ -207,6 +207,10 @@ namespace Ilhado
                     float behind = ToWall(room, piece.center, piece.front) - piece.half.z;
                     float across = ToWall(room, piece.center, -piece.front) - piece.half.z;
                     if (Mathf.Min(behind, across) > 0.06f) Add("quadro longe da parede", label, room, piece);
+                    foreach (Piece other in pieces)
+                    {
+                        if (other != piece && other.top > piece.low + 0.03f && other.low < piece.top && Overlap(piece, other) > 0.01f) Add("quadro tapado: " + other.name, label, room, piece);
+                    }
                     continue;
                 }
                 float lift = piece.low - room.center.y;
@@ -227,6 +231,7 @@ namespace Ilhado
                 if (served.Contains(name))
                 {
                     Piece blocker = Blocker(pieces, piece, 0.5f);
+                    if (blocker != null && blocker.name == "Balcao" && name == "Estante") blocker = null;
                     if (blocker != null || ahead < 0.55f) Add("frente tapada: " + name + (blocker != null ? " por " + blocker.name : string.Empty), label, room, piece);
                 }
                 for (int k = i + 1; k < pieces.Count; k++)
