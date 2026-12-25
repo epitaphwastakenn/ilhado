@@ -14,8 +14,9 @@ namespace Ilhado
         {
             DefenseDevice device = Defenses.DeviceOf(info);
             if (device == null || device.piece == null || isRanged || isPolice || isChampion || dismissed) return;
-            grudge = device.piece;
             grudgeUntil = Time.time + grudgeSeconds;
+            if (bashTarget != null && bashTarget == grudge) return;
+            grudge = device.piece;
         }
 
         void TakeGrudge(Vector3 position)

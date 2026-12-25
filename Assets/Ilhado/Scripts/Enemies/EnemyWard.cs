@@ -9,6 +9,10 @@ namespace Ilhado
         const float zoneMargin = 8f;
         const float zoneCompany = 90f;
 
+        const float skirtSeconds = 4f;
+
+        float skirtUntil;
+        float skirtSide = 1f;
         bool nearWard;
         bool nearZone;
         bool zoneNative;
@@ -36,6 +40,20 @@ namespace Ilhado
             Vector3 ahead = position + step + step.normalized * wardLead;
             if (nearWard && !Deadzone.Sealed(position, 0f) && Deadzone.Sealed(ahead, 0f)) return true;
             return nearZone && !returning && !Deadzone.Contains(position, 0f) && Deadzone.Contains(ahead, 0f);
+        }
+
+        Vector3 Skirt(Vector3 position, Vector3 step)
+        {
+            if (!nearZone || returning) return Vector3.zero;
+            float reach = Flat(step).magnitude;
+            var outward = new Vector3(Deadzone.Depth(position + Vector3.left * 0.5f) - Deadzone.Depth(position + Vector3.right * 0.5f), 0f, Deadzone.Depth(position + Vector3.back * 0.5f) - Deadzone.Depth(position + Vector3.forward * 0.5f));
+            if (reach < 0.0001f || outward.sqrMagnitude < 0.0001f) return Vector3.zero;
+            outward.Normalize();
+            var along = new Vector3(-outward.z, 0f, outward.x);
+            if (Time.time > skirtUntil) skirtSide = Vector3.Dot(along, step) < 0f ? -1f : 1f;
+            skirtUntil = Time.time + skirtSeconds;
+            Vector3 slide = KeepOnLand(position, (along * skirtSide + outward * 0.15f).normalized * reach);
+            return IsBarred(position, slide) || !IsSafe(position) && IsSafe(position + slide * 8f) ? Vector3.zero : slide;
         }
 
         void ShunZone(Vector3 position)

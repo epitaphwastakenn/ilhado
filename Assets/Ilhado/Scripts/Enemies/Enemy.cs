@@ -1114,8 +1114,8 @@ namespace Ilhado
             perchSlide = Vector3.zero;
             if (step.sqrMagnitude > 0f && (!IsSafe(position) && IsSafe(position + step * 8f) || IsBarred(position, step)))
             {
-                step = Vector3.zero;
-                planarVelocity = Vector3.zero;
+                step = IsBarred(position, step) ? Skirt(position, step) : Vector3.zero;
+                planarVelocity = dt > 0f ? Flat(step) / dt : Vector3.zero;
                 knockback = Vector3.zero;
             }
             if (controller.isGrounded)

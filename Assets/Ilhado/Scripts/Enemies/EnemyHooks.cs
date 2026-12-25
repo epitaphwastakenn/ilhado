@@ -67,8 +67,9 @@ namespace Ilhado
             if (controller == null || !controller.enabled) return CollisionFlags.None;
             if (IsBarred(transform.position, planarVelocity * dt))
             {
-                planarVelocity = Vector3.zero;
-                controller.Move(new Vector3(0f, velocity.y * dt, 0f));
+                Vector3 slide = Skirt(transform.position, planarVelocity * dt);
+                planarVelocity = dt > 0f ? slide / dt : Vector3.zero;
+                controller.Move(new Vector3(slide.x, velocity.y * dt, slide.z));
                 return CollisionFlags.Sides;
             }
             return controller.Move(velocity * dt);
