@@ -183,6 +183,8 @@ namespace Ilhado
             l.openFailures = 0;
             l.lastSide = -1;
             pending.Clear();
+            stands.Clear();
+            beds.Clear();
             for (int side = 0; side < 4; side++)
             {
                 if (!Touches(plan, room, side)) continue;
@@ -555,7 +557,7 @@ namespace Ilhado
                             near = openReached[nj * width + ni];
                         }
                     }
-                    if (!near && ++lost >= 4) return false;
+                    if (!near && ++lost >= pocket) return false;
                 }
             }
             return true;
@@ -807,7 +809,8 @@ namespace Ilhado
                         Commit(l, spot, 0.88f);
                         PoiFurniture.Bed(b, Floor(l, spot.center), spot.yaw, width, PoiStyles.Fabric(b), wood);
                         var frame = new ItemFrame(b, Floor(l, spot.center), spot.yaw);
-                        for (int side = -1; side <= 1; side += 2) PoiFurniture.Nightstand(b, frame.At(new Vector3(side * (width * 0.5f + 0.26f), 0f, -0.84f)), spot.yaw, wood);
+                        for (int side = -1; side <= 1; side += 2) stands.Add(new Stand { at = frame.At(new Vector3(side * (width * 0.5f + 0.26f), 0f, -0.84f)), yaw = spot.yaw, wood = wood });
+                        beds.Add(new BedPlace { index = l.placed.Count - 1, body = Narrow(spot, width + 0.08f) });
                         return;
                     }
                 case Item.Wardrobe:
@@ -826,7 +829,6 @@ namespace Ilhado
                         {
                             if (FindWall(l, length, 0.62f, 0.9f, 0f, Mode.Corner, -1, out spot))
                             {
-                                float fitted = length;
                                 Later(l, item, spot, new Vector3(length, 0.9f, 0.62f), 0, (s, y) => PoiFurniture.KitchenCounter(b, s, y, fitted, b.biome == Biome.Desert ? Swatch.AdobeLight : Swatch.PlasterCream, b.biome == Biome.Tundra ? Swatch.WoodDark : Swatch.FloorTile));
                                 return;
                             }
@@ -849,10 +851,10 @@ namespace Ilhado
                     WallLater(l, item, new Vector3(0.72f, 1.85f, 0.68f), 0, Mode.Corner, (s, y) => PoiFurniture.Fridge(b, s, y));
                     return;
                 case Item.Cupboard:
-                    WallRolled(l, item, new Vector3(1.0f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.0f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, 1.0f, 1.8f, 0.42f, wood, true, ShelfTheme.Pantry));
+                    WallRolled(l, item, new Vector3(1.0f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.0f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, fitted, 1.8f, 0.42f, wood, true, ShelfTheme.Pantry));
                     return;
                 case Item.Bookshelf:
-                    WallRolled(l, item, new Vector3(1.0f, 1.9f, 0.36f), () => PoiFurniture.RollBooks(b, 1.0f, 1.9f), (s, y) => PoiFurniture.Books(b, s, y, 1.0f, 1.9f));
+                    WallRolled(l, item, new Vector3(1.0f, 1.9f, 0.36f), () => PoiFurniture.RollBooks(b, 1.0f, 1.9f), (s, y) => PoiFurniture.Books(b, s, y, fitted, 1.9f));
                     return;
                 case Item.Dining:
                     {
@@ -919,7 +921,7 @@ namespace Ilhado
                         return;
                     }
                 case Item.Shelf:
-                    WallRolled(l, item, new Vector3(1.2f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.2f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true, ThemeOf(l, spec)));
+                    WallRolled(l, item, new Vector3(1.2f, 1.8f, 0.42f), () => PoiFurniture.RollShelf(b, 1.2f, 1.8f), (s, y) => PoiFurniture.Shelf(b, s, y, fitted, 1.8f, 0.42f, room.kind == RoomKind.Shop ? Swatch.MetalLight : wood, true, ThemeOf(l, spec)));
                     return;
                 case Item.Gondola:
                     if (!FindCenter(l, 2.0f, 0.8f, 1.4f, 0.9f, out spot)) return;
