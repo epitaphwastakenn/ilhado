@@ -52,7 +52,7 @@ namespace Ilhado
             var source = holder.GetComponent<AudioSource>();
             source.clip = orbital ? Uplink() : Call();
             source.spatialBlend = own ? 0f : 1f;
-            source.volume = own ? 0.55f : 0.8f;
+            source.volume = own ? 0.55f : 0.8f * SoundSpace.Veil(position);
             source.Play();
             Pools.DespawnAfter(holder, source.clip.length + 0.1f);
         }

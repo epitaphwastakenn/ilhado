@@ -122,6 +122,7 @@ namespace Ilhado.EditorTools
             foreach (string folder in new[] { meshFolder, itemMeshFolder, prefabFolder, ghostFolder, vfxFolder, iconFolder, placeableFolder }) BuildKit.EnsureFolder(folder);
             LoadRubble(context);
             BuildVfx(context);
+            previews.Clear();
             var specs = new List<Spec>();
             foreach (BuildTier tier in tiers)
             {
@@ -158,6 +159,7 @@ namespace Ilhado.EditorTools
             AddDefenses(pieces, context);
             BuildingSettle.Run(context.meshes);
             RecutDiagonals(context);
+            SealMeshes(context);
             var catalog = ScriptableObject.CreateInstance<BuildCatalog>();
             catalog.pieces = pieces.ToArray();
             catalog.ghostValidMaterial = context.ghostValid;
@@ -297,7 +299,7 @@ namespace Ilhado.EditorTools
         static GameObject AddPart(Parts parts, Transform parent, string name, Mesh mesh, Material material)
         {
             GameObject part = BuildKit.NewObject(name, parent, parts.ghost ? ghostLayer : Layers.structure);
-            MeshRenderer renderer = BuildKit.AddMesh(part, mesh, parts.ghost ? parts.material : material, !parts.ghost);
+            MeshRenderer renderer = BuildKit.AddMesh(part, parts.ghost ? PreviewOf(mesh) : mesh, parts.ghost ? parts.material : material, !parts.ghost);
             if (parts.ghost) renderer.receiveShadows = false;
             return part;
         }
@@ -1094,10 +1096,10 @@ namespace Ilhado.EditorTools
             for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(opening.center.x + side * (opening.width * 0.5f + 0.034f), (bottom + jambTop) * 0.5f, 0f), new Vector3(0.068f + frameInset * 2f, jambTop - bottom, thickness), trim);
             kit.Box(new Vector3(opening.center.x, jambTop + 0.056f, 0f), new Vector3(opening.width + 0.16f, 0.112f, thickness + 0.012f), trim);
             if (sill) kit.Box(new Vector3(opening.center.x, opening.yMin - 0.024f, 0f), new Vector3(opening.width + 0.24f, 0.072f, thickness + 0.1f), trim);
-            else kit.Box(new Vector3(opening.center.x, 0f, 0f), new Vector3(opening.width, 0.03f, thickness - 0.04f), trim);
+            else kit.Box(new Vector3(opening.center.x, 0f, 0f), new Vector3(opening.width, sillTop * 2f, thickness - 0.04f), trim);
             if (sill) return;
-            for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(opening.center.x + side * (opening.width * 0.5f - 0.013f), opening.yMax * 0.5f, 0f), new Vector3(0.05f, opening.yMax, 0.02f), trim);
-            kit.Box(new Vector3(opening.center.x, opening.yMax - 0.013f, 0f), new Vector3(opening.width, 0.05f, 0.026f), trim);
+            for (int side = -1; side <= 1; side += 2) kit.Box(new Vector3(opening.center.x + side * (opening.width * 0.5f - 0.013f), opening.yMax * 0.5f, 0f), new Vector3(0.05f, opening.yMax, stopDepth), trim);
+            kit.Box(new Vector3(opening.center.x, opening.yMax - 0.013f, 0f), new Vector3(opening.width, 0.05f, stopDepth - 0.012f), trim);
         }
 
         static void WindowBars(MeshKit kit, BuildTier tier)
@@ -1317,13 +1319,13 @@ namespace Ilhado.EditorTools
                 kit.Box(new Vector3(middle.x, 1.66f, 0f), new Vector3(0.38f, 0.06f, 0.075f), Swatch.Black);
                 return kit;
             }
-            kit.Box(middle, new Vector3(width - 0.02f, height - 0.02f, 0.05f), Swatch.PlankDark);
+            kit.Box(middle, new Vector3(width - 0.02f, height - 0.02f, 0.066f), Swatch.PlankDark);
             const int planks = 4;
             float plank = width / planks;
             for (int i = 0; i < planks; i++)
             {
                 float top = 0.02f + height - Range(random, 0f, 0.02f);
-                kit.Box(new Vector3(x0 + plank * (i + 0.5f), (0.02f + top) * 0.5f, 0f), new Vector3(plank - 0.026f, top - 0.02f, 0.07f), Pick(random, Swatch.PlankLight, Swatch.WoodLight));
+                kit.Box(new Vector3(x0 + plank * (i + 0.5f), (0.02f + top) * 0.5f, 0f), new Vector3(plank - 0.026f, top - 0.02f, 0.08f), Pick(random, Swatch.PlankLight, Swatch.WoodLight));
             }
             for (int face = -1; face <= 1; face += 2)
             {

@@ -56,7 +56,7 @@ namespace Ilhado
         void ServiceRpc(RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || !InReach(player, boardRange)) return;
+            if (player == null || !player.isAlive || !ServerInReach(player)) return;
             ItemDefinition held = ServiceItem(player);
             if (held == null || !player.inventory.ServerConsume(Game.items.IndexOf(held), 1)) return;
             bool pour = held.id == canItem;

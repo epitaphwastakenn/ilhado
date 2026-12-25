@@ -20,6 +20,11 @@ namespace Ilhado
             public int firstFrame = -1;
             public int lastFrame = -1;
             public int most;
+            public int vivid;
+            public float gleam;
+            public float regard;
+            public float share;
+            public int pixels;
             public int beganFrame;
             public int gaps;
             public float distance;
@@ -97,7 +102,7 @@ namespace Ilhado
                 if (outcome == null || actor == null || !VultoDirector.current.isBusy) return;
                 bool measured = placedNow || Time.frameCount % 1 == 0;
                 if (!measured) return;
-                int count = Differ(actor, out int _);
+                int count = Differ(actor, out int vivid);
                 if (placedNow)
                 {
                     outcome.placed = Mathf.Max(outcome.placed, count);
@@ -116,6 +121,11 @@ namespace Ilhado
                     outcome.seenFrames++;
                     outcome.nearest = Mathf.Min(outcome.nearest, Vector3.Distance(actor.transform.position, Eye().transform.position));
                     outcome.most = Mathf.Max(outcome.most, count);
+                    outcome.vivid = Mathf.Max(outcome.vivid, vivid);
+                    outcome.gleam = Mathf.Max(outcome.gleam, VultoDirector.current.gleaming);
+                    outcome.regard = Mathf.Max(outcome.regard, VultoDirector.current.regarded);
+                    outcome.share = Mathf.Max(outcome.share, VultoDirector.current.lastShare);
+                    outcome.pixels = Mathf.Max(outcome.pixels, VultoDirector.current.lastPixels);
                 }
                 if (filming && outcome.firstFrame >= 0 && (Time.frameCount - outcome.firstFrame) % filmEvery == 0 && filmed < 48)
                 {
@@ -279,6 +289,7 @@ namespace Ilhado
             foreach (VultoKind kind in Chosen())
             {
                 outcomes.Clear();
+                if (Has("-vultoNoite")) Clock(true, 0.4f);
                 if (kind == VultoKind.Scope && !VultoDirector.plain) yield return Scope(6f);
                 if (kind == VultoKind.Lightning)
                 {
@@ -294,7 +305,7 @@ namespace Ilhado
                     judge.filmEvery = (int)Number("-vultoPasso", kind == VultoKind.Glimpse || kind == VultoKind.Window ? 2 : kind == VultoKind.Lightning ? 1 : 15);
                     yield return Watch(kind, list[(i + skip) % list.Count], limit, outcome, true);
                     outcomes.Add(outcome);
-                    if (outcome.placed >= 0) Say($"  {kind} {i:00} {outcome.label}: a {outcome.distance:0} m, posto {outcome.placed} px, visto {outcome.seenFrames} quadros ({outcome.gaps} falhas), maximo {outcome.most} px, saiu por {outcome.ending} com {outcome.removed} px (forca {outcome.strongest}), vel {outcome.speed:0.0}, trecho {outcome.length:0.0} m, aconteceu {outcome.happened}, tempos {string.Join(" ", outcome.times.ConvertAll(time => time.ToString("0.00")))}");
+                    if (outcome.placed >= 0) Say($"  {kind} {i:00} {outcome.label}: a {outcome.distance:0} m, posto {outcome.placed} px, visto {outcome.seenFrames} quadros ({outcome.gaps} falhas), maximo {outcome.most} px de forca {outcome.vivid} com luz {outcome.gleam:0.000}, somado {outcome.regard:0.00} s com {outcome.share:0.00} e {outcome.pixels} px, saiu por {outcome.ending} com {outcome.removed} px (forca {outcome.strongest}), vel {outcome.speed:0.0}, trecho {outcome.length:0.0} m, aconteceu {outcome.happened}, tempos {string.Join(" ", outcome.times.ConvertAll(time => time.ToString("0.00")))}");
                     else Say($"  {kind} {i:00} {outcome.label}: nada ({VultoDirector.current.places.refusal}; contas {string.Join(" ", VultoDirector.current.places.tally)})");
                     System.Array.Clear(VultoDirector.current.places.tally, 0, 8);
                     if (outcome.placed < 0 && Has("-vultoConta"))
@@ -557,7 +568,7 @@ namespace Ilhado
 
         static bool Quit(bool done, float age, VultoKind kind)
         {
-            if (done || VultoDirector.current.shownSeconds < 0.6f) return done;
+            if (done || !VultoDirector.current.isNoticed) return done;
             var witness = new GameObject("[Testemunha]").AddComponent<Witness>();
             Object.DontDestroyOnLoad(witness.gameObject);
             witness.before = VultoMemory.sightings;

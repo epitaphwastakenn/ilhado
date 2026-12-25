@@ -339,6 +339,16 @@ namespace Ilhado
 
         public void AddLootTop(PoiLootTop top) => tops.Add(top);
 
+        public void SortLootTops(int from, int to)
+        {
+            for (int i = from; i < tops.Count && to < from; i++, to++)
+            {
+                PoiLootTop top = tops[i];
+                tops.RemoveAt(i);
+                tops.Insert(to, top);
+            }
+        }
+
         public void AddLootDoor(Vector3 position) => lootDoorList.Add(position);
 
         public void AddWallArt(Vector3 position) => wallArtList.Add(position);

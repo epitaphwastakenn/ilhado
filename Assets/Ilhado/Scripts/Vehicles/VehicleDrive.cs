@@ -50,6 +50,8 @@ namespace Ilhado
 
         public virtual bool ConfirmExit() => true;
 
+        public virtual bool isAircraft => false;
+
         public virtual bool Ejects(int seat) => false;
 
         public virtual bool CockpitView(Quaternion view, ref Quaternion rotation) => false;
@@ -74,7 +76,7 @@ namespace Ilhado
         void RequestRightRpc(RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || !isTipped || Time.time < nextRight || !InReach(player, boardRange)) return;
+            if (player == null || !player.isAlive || !isTipped || Time.time < nextRight || !ServerInReach(player)) return;
             nextRight = Time.time + 1f;
             RightSelf();
         }

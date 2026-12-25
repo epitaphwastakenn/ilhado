@@ -67,6 +67,7 @@ namespace Ilhado
         const float huntRange = 170f;
         const float bulletGravity = 9.81f;
         const int blockMask = Layers.worldMask | Layers.structureMask | Layers.defaultMask;
+        const int reachMask = blockMask | 1 << Layers.pane;
         const int walkMask = blockMask | Layers.vehicleHullMask;
         const float giveUpSeconds = 24f;
         const float weakSpotRange = 9f;
@@ -75,7 +76,7 @@ namespace Ilhado
         static readonly List<Enemy> neighbours = new List<Enemy>(32);
         static readonly List<Obstacle> obstacles = new List<Obstacle>(16);
         static readonly List<ItemStack> lootBuffer = new List<ItemStack>(16);
-        static readonly Collider[] overlapBuffer = new Collider[24];
+        static readonly Collider[] overlapBuffer = new Collider[48];
         static readonly RaycastHit[] coverHits = new RaycastHit[16];
         static readonly List<StructurePiece> weakSpots = new List<StructurePiece>();
 
@@ -302,6 +303,7 @@ namespace Ilhado
         public void ServerPrepare(float healthMultiplier, Vector3 homePosition)
         {
             prepared = true;
+            zoneNative = Deadzone.Contains(homePosition, 0f);
             preparedHealth = Mathf.Max(1f, maxHealth * Mathf.Max(0.05f, healthMultiplier));
             rewardMultiplier = Mathf.Clamp(healthMultiplier, 1f, 3f);
             home = homePosition;
@@ -641,7 +643,7 @@ namespace Ilhado
                 windupTimer -= dt * AttackSpeed();
                 if (windupTimer > 0f) return Vector3.zero;
                 windupTimer = 0f;
-                cooldownTimer = attackCooldown;
+                cooldownTimer = RestAfterStrike();
                 attackHold = attackHoldTime;
                 Strike(distance, vertical, direction);
                 return Vector3.zero;
@@ -712,8 +714,8 @@ namespace Ilhado
         {
             Vector3 from = transform.position + Vector3.up * Mathf.Clamp(height * 0.6f, 0.3f, 1.5f);
             Vector3 feet = victim.transform.position;
-            if (!Physics.Linecast(from, feet + Vector3.up * 1.1f, blockMask, QueryTriggerInteraction.Ignore)) return true;
-            return !Physics.Linecast(from, feet + Vector3.up * 1.6f, blockMask, QueryTriggerInteraction.Ignore);
+            if (!Physics.Linecast(from, feet + Vector3.up * 1.1f, reachMask, QueryTriggerInteraction.Ignore)) return true;
+            return !Physics.Linecast(from, feet + Vector3.up * 1.6f, reachMask, QueryTriggerInteraction.Ignore);
         }
 
         void AfterHit(PlayerAgent victim, Vector3 direction)
@@ -724,7 +726,7 @@ namespace Ilhado
             byte effect = 0;
             if (poisonDps > 0f && poisonSeconds > 0f)
             {
-                vitals.ApplyPoison(poisonDps, poisonSeconds);
+                vitals.ApplyPoison(isTrial ? poisonDps * trialDamage : poisonDps, poisonSeconds);
                 effect = 1;
             }
             if (slowOnHit > 0f && slowSeconds > 0f)
@@ -755,7 +757,7 @@ namespace Ilhado
                 windupTimer -= dt * AttackSpeed();
                 if (windupTimer > 0f) return Vector3.zero;
                 windupTimer = 0f;
-                cooldownTimer = attackCooldown;
+                cooldownTimer = RestAfterStrike();
                 attackHold = attackHoldTime;
                 HitStructure(direction);
                 return Vector3.zero;
@@ -763,11 +765,7 @@ namespace Ilhado
             if (cooldownTimer > 0f) cooldownTimer -= dt * AttackSpeed();
             else if (distance <= reach && staggerTimer <= 0f)
             {
-                if (BehindWall(bashTarget, bashContact))
-                {
-                    DropBash();
-                    return Vector3.zero;
-                }
+                if (!ClearBash()) return Vector3.zero;
                 windupTimer = Mathf.Max(0.05f, attackWindup);
                 return Vector3.zero;
             }
@@ -776,13 +774,8 @@ namespace Ilhado
 
         void HitStructure(Vector3 direction)
         {
+            if (bashTarget == null || !bashTarget.IsSpawned || !bashTarget.isAlive || !ClearBash()) return;
             StructurePiece piece = bashTarget;
-            if (piece == null || !piece.IsSpawned || !piece.isAlive) return;
-            if (BehindWall(piece, bashContact))
-            {
-                DropBash();
-                return;
-            }
             var info = new DamageInfo(damage * structureDamageMultiplier * (isChampion ? championPower : 1f), bashPoint, direction, DamageSource.Melee).WithAttacker(AttackerKind.Enemy, attackerId, 0);
             piece.ApplyDamage(info);
             blockedTime = 0f;
@@ -797,21 +790,46 @@ namespace Ilhado
             bestApproach = float.MaxValue;
         }
 
-        bool BehindWall(StructurePiece piece, Vector3 contact)
+        bool BehindWall(StructurePiece piece, Vector3 contact, out StructurePiece cover, out Vector3 at)
         {
+            cover = null;
+            at = contact;
             if (BuildText.IsFoundation(piece.kind)) return false;
+            bool loose = piece.kind == PieceKind.Placeable;
             Vector3 from = transform.position + Vector3.up * Mathf.Clamp(height * 0.6f, 0.3f, 1.5f);
-            Vector3 offset = contact - from;
+            Vector3 offset = (loose ? Vector3.MoveTowards(contact, piece.center, 0.15f) : contact) - from;
             float distance = offset.magnitude - 0.05f;
             if (distance <= 0f) return false;
-            int count = Physics.RaycastNonAlloc(from, offset.normalized, coverHits, distance, Layers.structureMask, QueryTriggerInteraction.Ignore);
+            int count = Physics.RaycastNonAlloc(from, offset.normalized, coverHits, distance, loose ? reachMask : Layers.structureMask, QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue;
+            bool blocked = false;
             for (int i = 0; i < count; i++)
             {
-                StructurePiece cover = coverHits[i].collider.GetComponentInParent<StructurePiece>();
-                if (cover == null || cover == piece || !cover.isAlive || BuildingSystem.CommonEnemyCanBreak(cover)) continue;
-                if (cover.kind == PieceKind.Door || BuildText.IsWallLike(cover.kind)) return true;
+                RaycastHit hit = coverHits[i];
+                if (hit.distance >= nearest) continue;
+                StructurePiece found = hit.collider.GetComponentInParent<StructurePiece>();
+                if (found != null ? found == piece || !found.isAlive || found.kind == PieceKind.Placeable || !loose && found.kind != PieceKind.Door && !BuildText.IsWallLike(found.kind) : !loose || !BuildingSystem.IsBarrier(hit.collider)) continue;
+                nearest = hit.distance;
+                blocked = true;
+                cover = found;
+                at = hit.point;
             }
-            return false;
+            return blocked;
+        }
+
+        bool ClearBash()
+        {
+            if (!BehindWall(bashTarget, bashContact, out StructurePiece cover, out Vector3 at)) return true;
+            if (!BuildingSystem.CommonEnemyCanBreak(cover))
+            {
+                DropBash();
+                return false;
+            }
+            if (bashTarget == grudge) grudge = cover;
+            bashTarget = cover;
+            bashPoint = at;
+            bashContact = at;
+            return true;
         }
 
         bool FindBashTarget()
@@ -832,7 +850,7 @@ namespace Ilhado
                 if (piece == null || !piece.IsSpawned || !piece.isAlive || !BuildingSystem.CommonEnemyCanBreak(piece) || !OwnedByTarget(piece)) continue;
                 Vector3 contact = hit.ClosestPoint(origin);
                 float distance = (contact - origin).sqrMagnitude;
-                if (distance >= best || BehindWall(piece, contact)) continue;
+                if (distance >= best || BehindWall(piece, contact, out _, out _)) continue;
                 best = distance;
                 choice = piece;
                 choicePoint = contact;
@@ -1096,8 +1114,8 @@ namespace Ilhado
             perchSlide = Vector3.zero;
             if (step.sqrMagnitude > 0f && (!IsSafe(position) && IsSafe(position + step * 8f) || IsBarred(position, step)))
             {
-                step = Vector3.zero;
-                planarVelocity = Vector3.zero;
+                step = IsBarred(position, step) ? Skirt(position, step, Mathf.Max(Flat(step).magnitude, Flat(desired).magnitude * speedScale * dt)) : Vector3.zero;
+                planarVelocity = dt > 0f ? Flat(step) / dt : Vector3.zero;
                 knockback = Vector3.zero;
             }
             if (controller.isGrounded)

@@ -94,7 +94,7 @@ namespace Ilhado
             if (player == null || !player.isAlive || !isUsable) return;
             if (Time.time < nextRequestTime) return;
             nextRequestTime = Time.time + 0.5f;
-            if (Vector3.Distance(player.eyePosition, transform.position) > interactRange + 1.5f) return;
+            if (Vector3.Distance(player.eyePosition, transform.position) > interactRange + 1.5f || !InteractSight.ServerReaches(player, this)) return;
             if (piece != null && !BuildingSystem.IsAlly(piece, player)) return;
             if (assignedText.Length > 0) return;
             if (Game.building != null) Game.building.ServerAssignBed(this, player.displayName);

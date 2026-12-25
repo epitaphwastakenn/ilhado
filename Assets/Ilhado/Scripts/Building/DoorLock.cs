@@ -218,7 +218,7 @@ namespace Ilhado
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !player.isAlive || piece == null || !piece.isAlive || !isLocked) return null;
-            if (Vector3.Distance(player.eyePosition, piece.center) > interactRange + 1.5f) return null;
+            if (Vector3.Distance(player.eyePosition, piece.center) > interactRange + 1.5f || !InteractSight.ServerReaches(player, this)) return null;
             return ownerOnly && !IsLockOwner(player) ? null : player;
         }
 

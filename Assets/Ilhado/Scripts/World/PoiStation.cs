@@ -223,7 +223,8 @@ namespace Ilhado
                         Row(l, 0, room.x0 + 0.22f, 1.2f, 0.34f, 1.75f, 4, (s, y) => PoiFurniture.WeaponRack(b, s, y));
                         Row(l, 3, room.z1 - 1.72f, 1.2f, 0.42f, 1.8f, 1, (s, y) => PoiFurniture.Shelf(b, s, y, 1.2f, 1.8f, 0.42f, Swatch.MetalLight, true, ShelfTheme.Tools));
                         Row(l, 3, room.z0 + 1.55f, 1.2f, 0.34f, 1.75f, 2, (s, y) => PoiFurniture.WeaponRack(b, s, y));
-                        Row(l, 2, room.z0 + 2.4f, 0.5f, 0.5f, 1.9f, 5, (s, y) => PoiFurniture.Locker(b, s, y, Swatch.ClothNavy));
+                        int lockers = Mathf.Clamp(Mathf.FloorToInt((room.depth - 2.4f - 0.34f - 0.5f) / 0.5f), 0, 5);
+                        Row(l, 2, room.z0 + 2.4f, 0.5f, 0.5f, 1.9f, lockers, (s, y) => PoiFurniture.Locker(b, s, y, Swatch.ClothNavy));
                         Island(l, new Vector3(room.center.x + 0.15f, 0f, room.z0 + 3.2f), 0.95f, 2f, 0f, 0.95f, (s, y) => AmmoTable(b, s, 2f));
                         return true;
                     }

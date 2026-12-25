@@ -92,6 +92,21 @@ namespace Ilhado
             return local.z < 0f && local.z > -9f && Mathf.Abs(local.x) < 7f && Mathf.Abs(local.y) < 4f;
         }
 
+        public float Depth(Vector3 ear)
+        {
+            Vector3 middle = place.hasRoom ? place.roomCenter : transform.position - transform.forward * 4.5f;
+            middle.y = ear.y;
+            Vector3 entry = center;
+            entry.y = ear.y;
+            return Mathf.SmoothStep(0f, 1f, Vector3.Distance(ear, entry) / Mathf.Max(1f, Vector3.Distance(entry, middle) * 0.6f));
+        }
+
+        public bool Owns(Vector3 point)
+        {
+            const float touch = 0.3f;
+            return IsInside(point) || (point - center).sqrMagnitude < touch * touch || reader != null && (point - reader.transform.position).sqrMagnitude < touch * touch;
+        }
+
         public float Distance(Vector3 point)
         {
             Vector3 local = Quaternion.Inverse(transform.rotation) * (point - transform.position);

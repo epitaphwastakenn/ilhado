@@ -167,6 +167,7 @@ namespace Ilhado
             if (device ? !Defenses.Allows(info, kind, victim, component) : !CanDamage(info, kind, victim, piece) || kind == DamageTargetKind.Creature && !Enemy.CanHurtCreature(info, component)) return false;
             if (device && kind == DamageTargetKind.Player) info.amount *= Defenses.DeviceOf(info).playerDamage;
             info.amount *= Enemy.DamageScale(info);
+            if (kind == DamageTargetKind.Player) info.amount *= Enemy.TrialScale(info);
             if (kind == DamageTargetKind.Player && info.fromPlayer) info.amount *= PvpDamage.Scale(info, victim);
             if (kind == DamageTargetKind.Player && info.attackerKind == AttackerKind.Enemy) RememberAttacker(info.attackerClientId);
             bool nested = applyDepth > 0;

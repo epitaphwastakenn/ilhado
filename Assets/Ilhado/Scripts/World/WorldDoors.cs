@@ -122,7 +122,8 @@ namespace Ilhado
         public void RequestToggleRpc(ushort doorId, RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            ServerToggle(doorId, player);
+            WorldDoor door = Has(doorId) && Game.pois != null ? Game.pois.DoorAt(doorId) : null;
+            if (door != null && InteractSight.ServerReaches(player, door)) ServerToggle(doorId, player);
         }
 
         public bool ServerToggle(int doorId, PlayerAgent player)

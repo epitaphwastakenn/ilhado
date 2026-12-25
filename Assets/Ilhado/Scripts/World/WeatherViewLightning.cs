@@ -178,7 +178,7 @@ namespace Ilhado
                 if (Time.time < rumbles[i].at) continue;
                 Rumble rumble = rumbles[i];
                 rumbles.RemoveAt(i);
-                Sfx.PlayAt(rumble.near ? SfxId.ThunderNear : SfxId.ThunderFar, rumble.point, rumble.volume, Random.Range(0.92f, 1.06f));
+                Sfx.PlayAt(rumble.near ? SfxId.ThunderNear : SfxId.ThunderFar, rumble.point, rumble.volume * SoundSpace.lull, Random.Range(0.92f, 1.06f));
             }
         }
 

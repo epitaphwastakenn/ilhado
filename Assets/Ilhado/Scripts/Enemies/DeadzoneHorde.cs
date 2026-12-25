@@ -166,6 +166,7 @@ namespace Ilhado
                 seat.cleared = true;
                 return true;
             }
+            enemy.ServerJoinZone();
             enemy.ServerAssignCamp(this, seat.den, seat.lair ? 6f : Mathf.Max(3f, seat.spread * 1.5f));
             enemy.leashRange = seat.lair ? lairLeash : leash;
             seat.enemy = enemy;

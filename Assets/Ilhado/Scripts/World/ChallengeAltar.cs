@@ -174,7 +174,7 @@ namespace Ilhado
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !player.isAlive || phase != AltarState.Idle || Day() < readyDay.Value) return;
-            if ((player.transform.position - transform.position).magnitude > reach + 2f) return;
+            if ((player.transform.position - transform.position).magnitude > reach + 2f || !InteractSight.ServerReaches(player, this)) return;
             if (AltarSystem.instance != null) AltarSystem.instance.ServerActivate(this, player);
         }
 

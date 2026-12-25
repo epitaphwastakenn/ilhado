@@ -128,7 +128,7 @@ namespace Ilhado
             if (Time.time < nextRequestTime) return;
             nextRequestTime = Time.time + 0.25f;
             Vector3 middle = transform.position + Vector3.up * (BuildingSystem.doorHeight * 0.5f);
-            if (Vector3.Distance(player.eyePosition, middle) > interactRange + 1.5f) return;
+            if (Vector3.Distance(player.eyePosition, middle) > interactRange + 1.5f || !InteractSight.ServerReaches(player, this)) return;
             if (!IsAllowed(player))
             {
                 LockedRpc(RpcTarget.Single(sender, RpcTargetUse.Temp));

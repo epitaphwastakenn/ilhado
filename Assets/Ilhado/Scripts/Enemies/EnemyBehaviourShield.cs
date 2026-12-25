@@ -65,11 +65,11 @@ namespace Ilhado
             if (target == null) return false;
             Vector3 offset = Flat(target.transform.position - position);
             float distance = offset.magnitude;
-            if (distance > strikeRange) return false;
+            if (distance > strikeRange || !enemy.Reaches(target)) return false;
             enemy.Face(offset);
             if (distance < strikeRange * 0.45f) desired = -offset.normalized * (enemy.moveSpeed * 0.5f);
             bool facingTarget = Vector3.Angle(enemy.facing, offset) < 35f;
-            if (pause > 0f || enemy.isStaggered || !facingTarget || !enemy.Reaches(target)) return true;
+            if (pause > 0f || enemy.isStaggered || !facingTarget) return true;
             strikePoint = GroundBelow(position + enemy.facing * Mathf.Min(strikeReach, distance));
             Enter(raising);
             WarnRpc(strikePoint, strikeRadius, raiseTime, dangerColor);
@@ -79,7 +79,7 @@ namespace Ilhado
         void Slam()
         {
             Enter(stuck);
-            pause = strikePause;
+            pause = enemy.isTrial ? enemy.TrialRest(Mathf.Max(strikePause, stuckTime), raiseTime) : strikePause;
             SlamRpc(strikePoint);
             var players = Game.players;
             for (int i = 0; i < players.Count; i++)

@@ -16,6 +16,9 @@ namespace Ilhado
             AutoPilot71ZDESERTO.Register();
             AutoPilot71FINAL.Register();
             AutoPilot72FPS.Register();
+            AutoPilot74SOM.Register();
+            AutoPilot74REGRAS.Register();
+            AutoPilot74PAREDE.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 

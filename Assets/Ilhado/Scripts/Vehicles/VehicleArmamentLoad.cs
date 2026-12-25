@@ -51,7 +51,7 @@ namespace Ilhado
         void LoadRpc(RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || !Serves(player)) return;
+            if (player == null || !player.isAlive || !Serves(player) || !(player.seat != null && player.seat.vehicle == vehicle) && !vehicle.ServerInReach(player)) return;
             int total = 0;
             string name = null;
             for (int i = 0; i < stations.Length; i++)

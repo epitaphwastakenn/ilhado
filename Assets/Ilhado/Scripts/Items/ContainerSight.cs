@@ -56,6 +56,11 @@ namespace Ilhado
             {
                 if (!hits[i].collider.transform.IsChildOf(self)) return false;
             }
+            count = Physics.RaycastNonAlloc(eye, delta / -length, hits, length, Layers.structureMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (!hits[i].collider.transform.IsChildOf(self)) return false;
+            }
             return true;
         }
     }

@@ -34,6 +34,7 @@ namespace Ilhado
         Vector3 to;
         float leapSeconds;
         float leapTimer = 0.25f;
+        float launchedAt;
         float biteTimer;
         float clingHurt;
         PlayerAgent victim;
@@ -92,7 +93,8 @@ namespace Ilhado
             Vector3 feet = target.transform.position;
             leapSeconds = Mathf.Clamp(Vector3.Distance(feet, from) / leapSpeed, 0.35f, 0.95f);
             to = GroundBelow(feet + Vector3.ClampMagnitude(Flat(PlayerVelocity(target)) * (leapSeconds * 0.55f), 3f)) + Vector3.up * 0.1f;
-            leapTimer = Random.Range(leapPause.x, leapPause.y);
+            leapTimer = enemy.TrialRest(Random.Range(leapPause.x, leapPause.y), crouchTime);
+            launchedAt = Time.time;
             Enter(jumping);
         }
 
@@ -120,7 +122,7 @@ namespace Ilhado
             {
                 Vector3 chest = near.transform.position + Vector3.up * 1.1f;
                 Vector3 offset = chest - enemy.center;
-                if (Flat(offset).magnitude < grabRange && Mathf.Abs(offset.y) < 1.4f)
+                if (Flat(offset).magnitude < grabRange && Mathf.Abs(offset.y) < 1.4f && enemy.Reaches(near))
                 {
                     Grab(near);
                     return;
@@ -141,7 +143,7 @@ namespace Ilhado
                 Drop(direction, 5f);
                 return;
             }
-            clingFree[id] = Time.time + clingTime + playerCooldown;
+            clingFree[id] = Time.time + clingTime + enemy.TrialRest(playerCooldown, clingTime);
             victim = player;
             victimId.Value = id;
             clingHurt = 0f;
@@ -163,9 +165,10 @@ namespace Ilhado
             enemy.FaceNow(-ahead);
             biteTimer -= dt;
             if (biteTimer > 0f) return;
-            biteTimer = biteInterval;
+            float pause = enemy.TrialRest(biteInterval, 0f);
+            biteTimer = pause;
             if (!enemy.Hurt(victim, biteDamage, -ahead, DamageSource.Melee)) return;
-            victim.vitals.ApplySlow(clingSlow, biteInterval + 0.15f);
+            victim.vitals.ApplySlow(clingSlow, pause + 0.15f);
             CryRpc(SfxId.EnemyAttack, 0.6f, 1.8f);
         }
 
@@ -176,7 +179,7 @@ namespace Ilhado
             enemy.Relocate(new Vector3(transform.position.x, Mathf.Max(feet.y + 0.05f, transform.position.y - 0.6f), transform.position.z));
             Enter(dazed);
             enemy.Shove(Flat(direction).normalized * speed);
-            leapTimer = Random.Range(leapPause.x, leapPause.y) + 1f;
+            leapTimer = enemy.TrialRest(Random.Range(leapPause.x, leapPause.y) + 1f, crouchTime + Time.time - launchedAt);
         }
 
         public override float ServerFilterDamage(DamageInfo info, float amount)

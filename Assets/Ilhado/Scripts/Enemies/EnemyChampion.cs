@@ -8,11 +8,15 @@ namespace Ilhado
         public const float championSize = 2f;
         const float championPoison = 1.3f;
         const float spectreShare = 0.65f;
+        public const float trialDamage = 0.85f;
+        public const float trialDelay = 1.2f;
 
         public NetworkVariable<byte> champion = new NetworkVariable<byte>(0);
 
         bool pendingChampion;
         bool enlarged;
+
+        public bool isTrial { get; private set; }
 
         public bool isChampion => champion.Value != 0;
         public float championPower => isRanged ? 1.6f : Mathf.Clamp(34f * Mathf.Clamp(attackCooldown / 1.5f, 0.65f, 1f) / Mathf.Max(1f, damage), 2f, 4.5f) * (1f + rage * 0.15f) * (behaviour is EnemyBehaviourSpectre ? spectreShare : 1f);
@@ -25,6 +29,12 @@ namespace Ilhado
             pendingChampion = true;
             transform.localScale = Vector3.one * championSize;
         }
+
+        public void ServerJoinTrial() => isTrial = true;
+
+        public float TrialRest(float rest, float strike) => isTrial ? rest * trialDelay + strike * (trialDelay - 1f) : rest;
+
+        float RestAfterStrike() => TrialRest(attackCooldown, Mathf.Max(0.05f, attackWindup));
 
         void BeginChampion()
         {
@@ -69,6 +79,15 @@ namespace Ilhado
             if (info.attackerKind != AttackerKind.Enemy || info.source == DamageSource.Boss) return 1f;
             Enemy source = FromAttacker(info);
             return source != null && source.isChampion ? source.championPower : 1f;
+        }
+
+        public static float TrialScale(DamageInfo info)
+        {
+            if (info.attackerKind != AttackerKind.Enemy || info.attackerClientId == DamageInfo.noClient) return 1f;
+            NetworkManager network = NetworkManager.Singleton;
+            if (network == null || network.SpawnManager == null || !network.SpawnManager.SpawnedObjects.TryGetValue(info.attackerClientId, out NetworkObject source) || source == null) return 1f;
+            if (source.TryGetComponent(out Enemy enemy)) return enemy.isTrial && info.source != DamageSource.Boss ? trialDamage : 1f;
+            return source.TryGetComponent(out BossBase boss) && boss.isTrial ? trialDamage : 1f;
         }
 
         void DropChampionPrize(ItemDatabase items, Vector3 origin, float luck, ref int index)

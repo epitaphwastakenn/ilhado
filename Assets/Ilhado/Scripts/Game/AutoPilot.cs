@@ -48,7 +48,7 @@ namespace Ilhado
         int seed = 42;
         float duration = 95f;
         float timeLimit = 300f;
-        bool muted = true;
+        internal bool muted = true;
         bool noShots;
         bool gallery;
         bool tour;

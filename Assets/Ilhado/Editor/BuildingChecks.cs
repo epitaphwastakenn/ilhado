@@ -42,6 +42,8 @@ namespace Ilhado.EditorTools
             BuildTools.BuildWindows();
         }
 
+        public static void Audit() => Report(Run);
+
         static void Report(Action check)
         {
             try

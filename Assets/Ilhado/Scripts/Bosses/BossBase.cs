@@ -1727,7 +1727,9 @@ namespace Ilhado
             if (!IsServer || !IsSpawned || !isAlive || Game.enemies == null || string.IsNullOrEmpty(enemyId)) return null;
             PruneSummons();
             if (summons.Count >= maxSummons) return null;
-            Enemy enemy = Game.enemies.ServerSpawn(enemyId, Ground(ClampToLeash(position)), SummonHealth());
+            Vector3 spot = Ground(ClampToLeash(position));
+            if (Deadzone.Contains(spot, EnemyManager.zoneClearance)) return null;
+            Enemy enemy = Game.enemies.ServerSpawn(enemyId, spot, SummonHealth());
             if (enemy == null) return null;
             Track(enemy.NetworkObject, enemy);
             return enemy;
@@ -1759,6 +1761,7 @@ namespace Ilhado
         {
             if (networkObject == null) return;
             summons.Add(networkObject);
+            if (isTrial && enemy != null) enemy.ServerJoinTrial();
             PlayerAgent prey = currentTarget;
             if (enemy != null && prey != null) enemy.ServerHunt(prey);
             PlaySharedFx(BossSharedFx.Summon, networkObject.transform.position, 1.2f);

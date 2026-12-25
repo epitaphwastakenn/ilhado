@@ -63,6 +63,9 @@ namespace Ilhado
             public float volume;
             public float fadeAt = -1f;
             public float fadeLength;
+            public Vector3 origin;
+            public float freeCutoff;
+            public float veil = 1f;
         }
 
         class Emitter
@@ -129,6 +132,9 @@ namespace Ilhado
         float nextPrune;
         bool frozen;
         float launchWet;
+        Vector3 launchFrom;
+        float launchCutoff;
+        float shownShelter;
 
         public int activeVoices
         {
@@ -200,6 +206,7 @@ namespace Ilhado
                 frozen = freeze;
                 Freeze(freeze);
             }
+            Refresh();
             float now = Time.unscaledTime;
             for (int i = 0; i < voices.Length; i++)
             {
@@ -214,6 +221,25 @@ namespace Ilhado
                 voice.source.volume = voice.volume * (1f - t);
             }
             if (now >= nextPrune) Prune(now);
+        }
+
+        void Refresh()
+        {
+            if (SoundSpace.shelter == shownShelter) return;
+            shownShelter = SoundSpace.shelter;
+            double now = AudioSettings.dspTime;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                Voice voice = voices[i];
+                if (voice.end <= now || voice.source.spatialBlend < 0.5f) continue;
+                float veil = SoundSpace.Veil(voice.origin);
+                voice.volume *= veil / voice.veil;
+                voice.veil = veil;
+                if (voice.fadeAt < 0f) voice.source.volume = voice.volume;
+                float cutoff = veil < 1f ? Mathf.Min(voice.freeCutoff, SoundSpace.shelterCeiling) : voice.freeCutoff;
+                voice.filter.enabled = cutoff < 20000f;
+                voice.filter.cutoffFrequency = cutoff;
+            }
         }
 
         void Freeze(bool freeze)
@@ -335,16 +361,19 @@ namespace Ilhado
         void PlayShot(GunVoice gun, Vector3 position, float pitch, int emitter, float loudness, bool tail)
         {
             if (!SoundSpace.Listen()) return;
+            Vector3 source = position;
             Profile profile = profiles[(int)gun];
             float range = profile.range * Mathf.Clamp(loudness, 0.3f, 1.5f);
             if (!SoundSpace.Resolve(position, range, true, out SoundSpace.Heard heard)) return;
             float distance = heard.distance;
             position = heard.position;
             launchWet = heard.wet;
+            launchFrom = source;
             float gain = Gain(distance, range, referenceDistance) * Mathf.Min(1f, loudness) * heard.gain;
             if (gain <= 0.003f) return;
             double delay = Delay(distance);
             float cutoff = Mathf.Min(Cutoff(distance), heard.cutoff);
+            launchCutoff = Mathf.Min(Cutoff(distance), heard.freeCutoff);
             float blend = profile.hasFar ? Smooth(farBlendStart, farBlendEnd, distance) : 0f;
             float nearWeight = Mathf.Cos(blend * Mathf.PI * 0.5f);
             float farWeight = Mathf.Sin(blend * Mathf.PI * 0.5f);
@@ -372,10 +401,12 @@ namespace Ilhado
             float distance = heard.distance;
             position = heard.position;
             launchWet = heard.wet;
+            launchFrom = origin;
             float gain = Gain(distance, range, large ? explosionReference : referenceDistance) * (large ? 1f : 0.5f) * heard.gain;
             if (gain <= 0.003f) return;
             double delay = Delay(distance);
             float cutoff = Mathf.Min(Cutoff(distance), heard.cutoff);
+            launchCutoff = Mathf.Min(Cutoff(distance), heard.freeCutoff);
             float pitch = Random.Range(0.94f, 1.06f) * (large ? Mathf.Lerp(1.08f, 0.8f, Mathf.InverseLerp(3f, 7f, radius)) : 1.3f);
             int emitter = Mathf.RoundToInt(origin.x * 0.5f) * 73856093 ^ Mathf.RoundToInt(origin.z * 0.5f) * 19349663;
             float blend = large ? Smooth(70f, 320f, distance) : 0f;
@@ -393,7 +424,10 @@ namespace Ilhado
             if (distance >= shellRange) return;
             float gain = volume * (1f - distance / shellRange);
             launchWet = SoundSpace.earWet;
-            Launch(hull ? SfxId.ShellHull : SfxId.ShellBrass, 0, 0, false, true, position, gain, Random.Range(0.92f, 1.1f), 22000f, 0f, Mathf.Max(0f, delay));
+            launchFrom = position;
+            launchCutoff = 22000f;
+            float veil = SoundSpace.Veil(position);
+            Launch(hull ? SfxId.ShellHull : SfxId.ShellBrass, 0, 0, false, true, position, gain * veil, Random.Range(0.92f, 1.1f), veil < 1f ? SoundSpace.shelterCeiling : 22000f, 0f, Mathf.Max(0f, delay));
         }
 
         Voice Retrigger(
@@ -466,6 +500,9 @@ namespace Ilhado
             voice.start = begin;
             voice.end = begin + clip.length / Mathf.Max(0.05f, source.pitch) + 0.05;
             voice.volume = level;
+            voice.origin = launchFrom;
+            voice.freeCutoff = spatial ? launchCutoff : 22000f;
+            voice.veil = spatial ? SoundSpace.Veil(launchFrom) : 1f;
             voice.fadeAt = -1f;
             voice.paused = false;
             return voice;

@@ -380,25 +380,26 @@ namespace Ilhado
             int zone = 0;
             int city = 0;
             int papers = 0;
-            int outside = 0;
+            int fewest = int.MaxValue;
             var colors = new int[3];
             for (int i = 0; i < rounds; i++)
             {
                 vault.ServerRenew();
                 if (vault.bulletin.Value != Vector4.zero) papers++;
+                int laid = city;
                 for (int k = 0; k < loot.entries.Count; k++)
                 {
                     GroundLootEntry entry = loot.entries[k];
                     if (!SecretVault.IsCard(entry.item)) continue;
                     colors[System.Array.FindIndex(SecretVault.tones, tone => Game.items.IndexOf(SecretVault.CardId(tone)) == entry.item)]++;
                     if (k >= loot.serverSpots.Count) zone++;
-                    else if (Game.pois.siteList[loot.serverSpots[k].poiIndex].info.kind == PoiKind.Town) city++;
-                    else outside++;
+                    else city++;
                 }
+                fewest = Mathf.Min(fewest, city - laid);
             }
             float total = Mathf.Max(1, zone + city);
-            Check(pilot, Mathf.Abs(zone / (float)rounds - 0.5f) < 0.09f && Mathf.Abs(city / (float)rounds - 0.25f) < 0.08f && outside == 0, $"sorteio em {rounds} renovações: zona {zone * 100f / rounds:0}%, casa da cidade {city * 100f / rounds:0}%, fora {outside}");
-            Check(pilot, Mathf.Abs(colors[0] / total - 0.5f) < 0.09f && Mathf.Abs(colors[2] / total - 0.18f) < 0.08f, $"cores: azul {colors[0] * 100f / total:0}%, amarelo {colors[1] * 100f / total:0}%, vermelho {colors[2] * 100f / total:0}%");
+            Check(pilot, fewest >= 1 && Mathf.Abs(zone / (float)rounds - 1.5f) < 0.12f, $"sorteio em {rounds} renovações: zona {zone / (float)rounds:0.00} por sorteio, fora da zona {city / (float)rounds:0.00}, no mínimo {fewest}");
+            Check(pilot, colors[0] > colors[1] && colors[1] > colors[2] && colors[2] / total > 0.22f, $"cores: azul {colors[0] * 100f / total:0}%, amarelo {colors[1] * 100f / total:0}%, vermelho {colors[2] * 100f / total:0}%");
             Check(pilot, papers > 0, $"boletim numa casa em {papers * 100f / rounds:0}% das renovações");
         }
 

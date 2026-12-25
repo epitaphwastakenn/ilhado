@@ -98,6 +98,7 @@ namespace Ilhado
 
         public IReadOnlyList<LootSpot> serverSpots => spots;
         public bool isPopulated => populated;
+        public bool wasRestored { get; private set; }
         public int viewCount => views.Count;
         public float lastCollectMilliseconds { get; private set; }
         public float scanMilliseconds { get; private set; }
@@ -212,6 +213,7 @@ namespace Ilhado
             Array.Clear(tables, 0, tables.Length);
             WorldSave saved = Game.save != null ? Game.save.current : null;
             bool restored = saved != null && TryRestore(saved.groundLoot);
+            wasRestored = restored;
             if (!restored)
             {
                 PoiLootSpots.Collect(Game.pois, Game.terrain, Game.world.seed.Value, spots);
@@ -388,7 +390,9 @@ namespace Ilhado
 
         public static bool BehindGlass(Vector3 eye, Vector3 item) => GlassBetween(eye, item + Vector3.up * 0.1f) || GlassBetween(eye, item + Vector3.up * 0.45f);
 
-        public static bool Blocked(PlayerAgent viewer, Vector3 item) => viewer == null || Blocked(viewer.eyePosition, item);
+        public static bool Blocked(PlayerAgent viewer, Vector3 item) => viewer == null || Hidden(viewer.eyePosition, item);
+
+        public static bool Hidden(Vector3 eye, Vector3 item) => Blocked(eye, item) || Overhead(eye, item);
 
         public static bool Blocked(Vector3 eye, Vector3 item)
         {
@@ -400,12 +404,37 @@ namespace Ilhado
             int count = Physics.RaycastNonAlloc(eye, delta / length, sightHits, length, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (sightHits[i].distance > length - 0.3f) continue;
                 Collider hit = sightHits[i].collider;
+                if (hit.gameObject.layer == Layers.structure && Between(hit, sightHits[i].normal, eye, point)) return true;
+                if (sightHits[i].distance > length - 0.3f) continue;
                 if (hit is BoxCollider && (hit.ClosestPoint(point) - point).sqrMagnitude < 0.0144f) continue;
                 return true;
             }
             return false;
+        }
+
+        public static bool Overhead(Vector3 eye, Vector3 item)
+        {
+            Vector3 delta = item + Vector3.up * 0.1f - eye;
+            if (delta.y < 0.1f) return false;
+            float length = delta.magnitude;
+            int count = Physics.RaycastNonAlloc(eye, delta / length, sightHits, length, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (sightHits[i].normal.y > -0.5f) continue;
+                StructurePiece piece = sightHits[i].collider.GetComponentInParent<StructurePiece>();
+                if (piece != null ? piece.isAlive && piece.kind != PieceKind.Placeable : delta.y > 1f) return true;
+            }
+            return false;
+        }
+
+        static bool Between(Collider hit, Vector3 normal, Vector3 eye, Vector3 point)
+        {
+            if (Mathf.Abs(normal.y) > 0.5f) return false;
+            Vector3 back = eye - point;
+            if (!hit.Raycast(new Ray(point, back), out _, back.magnitude)) return false;
+            StructurePiece piece = hit.GetComponentInParent<StructurePiece>();
+            return piece != null && piece.isAlive && piece.kind != PieceKind.Placeable;
         }
 
         static bool PlayerNear(Vector3 position, float radius)
@@ -670,18 +699,23 @@ namespace Ilhado
         public bool ServerPlant(Vector3 position, float yaw, ItemStack stack)
         {
             if (!IsServer || !populated || stack.isEmpty) return false;
-            int slot = entries.Count - 1;
+            int slot = -1;
             for (int i = spots.Count; i < entries.Count; i++)
             {
-                if (!entries[i].isEmpty) continue;
-                slot = i;
-                break;
+                if (entries[i].isEmpty)
+                {
+                    slot = i;
+                    break;
+                }
+                if (parents[i] >= 0) slot = i;
             }
-            if (slot < spots.Count) return false;
+            if (slot < 0) return false;
             parents[slot] = plantedParent;
             entries[slot] = GroundLootEntry.At(position, yaw).With(stack);
             return true;
         }
+
+        public bool IsBuiltOver(int index) => Occupied(entries[index].position);
 
         public void ServerPin(int index, ItemStack stack, float seconds)
         {

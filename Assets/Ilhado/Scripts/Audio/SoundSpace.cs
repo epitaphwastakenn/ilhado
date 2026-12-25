@@ -15,6 +15,8 @@ namespace Ilhado
             public float cutoff;
             public float wet;
             public bool direct;
+            public float freeGain;
+            public float freeCutoff;
         }
 
         const float openCutoff = 22000f;
@@ -29,10 +31,18 @@ namespace Ilhado
         const float bendScale = 1.35f;
         const float crossCaveRange = 100f;
         const float carryRange = 120f;
+        const float shelterSeconds = 1f;
+        const float shelterCutoff = 480f;
+        const float shelterAmbience = 0.22f;
+        const float shelterGain = 0.4f;
+        const float shelterLull = 0.5f;
+        const float gapSeal = 0.35f;
+        const float deepSeal = 0.92f;
 
         static int earFrame = -1;
         static bool earKnown;
         static float echoUntil;
+        static SecretDoor chamber;
 
         public static Vector3 ear { get; private set; }
         public static int earCave { get; private set; } = -1;
@@ -41,6 +51,10 @@ namespace Ilhado
         public static float roomWet { get; private set; }
         public static bool distantEcho => Time.unscaledTime < echoUntil;
         public static int rayCount { get; private set; }
+        public static float shelter { get; private set; }
+        public static float shelterCeiling { get; private set; } = openCutoff;
+        public static float lull => Mathf.Lerp(1f, shelterLull, shelter);
+        internal static bool sheltering { get; set; } = true;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -54,6 +68,10 @@ namespace Ilhado
             earWet = 0f;
             roomWet = 0f;
             rayCount = 0;
+            chamber = null;
+            shelter = 0f;
+            shelterCeiling = openCutoff;
+            sheltering = true;
         }
 
         public static bool Listen()
@@ -62,8 +80,14 @@ namespace Ilhado
             earFrame = Time.frameCount;
             Vector3 position = Vector3.zero;
             earKnown = GunAudio.instance != null && GunAudio.instance.TryListener(out position);
-            if (!earKnown) return false;
+            if (!earKnown)
+            {
+                Enclose(null, 0f);
+                return false;
+            }
             ear = position;
+            SecretDoor room = sheltering ? RoomOf(position) : null;
+            Enclose(room, room == null ? 0f : Mathf.Lerp(1f, Mathf.Lerp(gapSeal, deepSeal, room.Depth(position)), Mathf.SmoothStep(0f, 1f, room.openness)));
             earCave = CaveOf(position, out float depth);
             earDepth = depth;
             DayNightCycle cycle = Game.dayNight;
@@ -72,11 +96,50 @@ namespace Ilhado
             return true;
         }
 
+        static SecretDoor RoomOf(Vector3 point)
+        {
+            SecretVault vault = SecretVault.instance;
+            if (vault == null) return null;
+            IReadOnlyList<SecretDoor> doors = vault.doorList;
+            for (int i = 0; i < doors.Count; i++) if (doors[i] != null && doors[i].IsInside(point)) return doors[i];
+            return null;
+        }
+
+        static void Enclose(SecretDoor room, float goal)
+        {
+            if (room != null) chamber = room;
+            float next = Mathf.MoveTowards(shelter, goal, Time.deltaTime / shelterSeconds);
+            if (next <= 0f) chamber = null;
+            if (next == shelter) return;
+            shelter = next;
+            shelterCeiling = openCutoff * Mathf.Pow(shelterCutoff / openCutoff, next);
+        }
+
+        public static float Hush(float already) => Mathf.Lerp(1f, shelterAmbience / Mathf.Max(already, shelterAmbience), shelter);
+
+        public static float Veil(Vector3 source) => shelter <= 0f || chamber == null || chamber.Owns(source) ? 1f : Mathf.Lerp(1f, shelterGain, shelter);
+
+        public static void Shelter(Vector3 source, ref Heard heard)
+        {
+            float veil = Veil(source);
+            heard.gain = heard.freeGain * veil;
+            heard.cutoff = veil < 1f ? Mathf.Min(heard.freeCutoff, shelterCeiling) : heard.freeCutoff;
+        }
+
         public static bool Resolve(Vector3 source, float range, out Heard heard) => Resolve(source, range, range >= carryRange, out heard);
 
         public static bool Carries(float range) => range >= carryRange;
 
         public static bool Resolve(Vector3 source, float range, bool carries, out Heard heard)
+        {
+            bool audible = Trace(source, range, carries, out heard);
+            heard.freeGain = heard.gain;
+            heard.freeCutoff = heard.cutoff;
+            if (audible) Shelter(source, ref heard);
+            return audible;
+        }
+
+        static bool Trace(Vector3 source, float range, bool carries, out Heard heard)
         {
             heard = new Heard { position = source, gain = 1f, cutoff = openCutoff, direct = true };
             if (!Listen()) return true;
