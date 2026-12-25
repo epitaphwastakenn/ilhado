@@ -35,6 +35,16 @@ namespace Ilhado
             new Inside { name = "fogueira", id = "fogueira", place = new Vector3(0.3f, 0f, -0.9f) }
         };
 
+        static readonly Inside[] extras =
+        {
+            new Inside { name = "abajur", id = "abajur", place = new Vector3(-2.55f, 0f, 1.6f) },
+            new Inside { name = "luminaria", id = "luminaria_pe", place = new Vector3(2.45f, 0f, -0.5f) },
+            new Inside { name = "lustre", id = "lustre", place = new Vector3(-1.5f, 3f, 1.4f) },
+            new Inside { name = "poste", id = "poste_madeira", place = new Vector3(-1f, 0f, -1.2f) }
+        };
+
+        static bool Flag(string flag) => Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0;
+
         static void RegisterSealed()
         {
             Mode("luzFresta", Sealed);
@@ -74,6 +84,15 @@ namespace Ilhado
             Put(ramps ? "rampa" : "piso", half, storey, -half, ramps ? 270f : 0f);
             Put("piso", -half, storey, half, 0f);
             Put("piso_diagonal", half, storey, half, 0f);
+            if (!Flag("-frestaAndar")) return list;
+            foreach (float x in new[] { -half, half }) Put("parede", x, storey, -half * 2f, 0f);
+            Put("parede", half * 2f, storey, -half, 90f);
+            Put("parede_diagonal", half, storey, half, 45f);
+            Put("parede", -half, storey, half * 2f, 0f);
+            foreach (float z in new[] { -half, half }) Put("parede", -half * 2f, storey, z, 90f);
+            foreach (float x in new[] { -half, half }) Put("piso", x, storey * 2f, -half, 0f);
+            Put("piso", -half, storey * 2f, half, 0f);
+            Put("piso_diagonal", half, storey * 2f, half, 0f);
             return list;
         }
 
@@ -195,7 +214,10 @@ namespace Ilhado
             string[] budgets = Argument("-frestaSombras", "3,0").Split(',');
             string only = Argument("-frestaLuz", string.Empty);
             bool ramps = Array.IndexOf(Environment.GetCommandLineArgs(), "-frestaRampa") >= 0;
-            List<Glimpse> views = Glimpses(site);
+            Vector3 upstairs = Flag("-frestaAndar") ? Vector3.up * storey : Vector3.zero;
+            List<Glimpse> views = Glimpses(site + upstairs);
+            if (upstairs.y > 0f) views.AddRange(Glimpses(site));
+            if (upstairs.y > 0f) views.Add(new Glimpse { name = "embaixo", from = site + new Vector3(-2.4f, 1.7f, 2.3f), look = site + new Vector3(1.6f, 1.3f, -2f) });
             foreach (string name in tiers)
             {
                 int level = name.EndsWith("3") ? 2 : name.EndsWith("2") ? 1 : 0;
@@ -203,10 +225,10 @@ namespace Ilhado
                 yield return new WaitForSeconds(0.6f);
                 var all = new List<Light>();
                 var lamps = new List<StructurePiece>();
-                foreach (Inside inside in insides)
+                foreach (Inside inside in Flag("-frestaExtra") ? extras : insides)
                 {
                     if (only.Length > 0 && Array.IndexOf(only.Split(','), inside.name) < 0) continue;
-                    StructurePiece piece = Raise(inside.id, site + inside.place, inside.yaw);
+                    StructurePiece piece = Raise(inside.id, site + upstairs + inside.place, inside.yaw);
                     lamps.Add(piece);
                     all.Add(piece.GetComponentInChildren<Light>());
                 }
@@ -232,7 +254,7 @@ namespace Ilhado
                     foreach (Light light in all) light.enabled = true;
                     yield return new WaitForEndOfFrame();
                     Seek($"{name}_s{budgetName}_todas", all.ToArray(), views, true);
-                    Rooms($"{name}_s{budgetName}", site, all);
+                    Rooms($"{name}_s{budgetName}", site + upstairs, all);
                 }
                 foreach (StructurePiece piece in lamps) if (piece != null) piece.NetworkObject.Despawn(true);
                 foreach (StructurePiece piece in house) if (piece != null) piece.NetworkObject.Despawn(true);
