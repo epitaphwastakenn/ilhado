@@ -309,7 +309,12 @@ namespace Ilhado
         DrillCore,
         MangeGlow,
         AlienGlowMid,
-        AlienGlowDeep
+        AlienGlowDeep,
+        VenomDeep,
+        VenomDark,
+        VenomMoss,
+        VenomLime,
+        VenomLimeLight
     }
 
     public static class Palette
@@ -624,7 +629,12 @@ namespace Ilhado
             new Color32(255, 196, 96, 255),
             new Color32(24, 142, 226, 255),
             new Color32(58, 206, 160, 255),
-            new Color32(24, 118, 112, 255)
+            new Color32(24, 118, 112, 255),
+            new Color32(14, 48, 18, 255),
+            new Color32(24, 76, 28, 255),
+            new Color32(36, 78, 8, 255),
+            new Color32(68, 148, 12, 255),
+            new Color32(98, 194, 24, 255)
         };
 
         public static int count => colors.Length;

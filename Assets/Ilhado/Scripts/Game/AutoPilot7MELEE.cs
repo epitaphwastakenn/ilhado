@@ -14,6 +14,7 @@ namespace Ilhado
         static void RegisterBlades()
         {
             AutoPilot.RegisterMode("m7Fotos", (pilot, player, t) => Drive(pilot, player, t, BladePictures));
+            AutoPilot.RegisterMode("v74Espada", (pilot, player, t) => Drive(pilot, player, t, VenomPictures));
             AutoPilot.RegisterMode("m7Teste", (pilot, player, t) => Drive(pilot, player, t, BladeTest));
             AutoPilot.RegisterMode("m7Mundo", (pilot, player, t) => Drive(pilot, player, t, BladeWorld));
             AutoPilot.RegisterMode("m7Rede", (pilot, player, t) => Drive(pilot, player, t, BladeNet));
