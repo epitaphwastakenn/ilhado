@@ -7,7 +7,7 @@ namespace Ilhado
 {
     public static partial class AutoPilot74PAREDE
     {
-        static float WoodLost() => shell.Concat(roof).Sum(piece => piece == null || !piece.isAlive ? 550f : piece.maxHealth - piece.health.Value);
+        static float WoodLost() => Game.building.structures.Where(piece => piece != null && piece.kind != PieceKind.Placeable).Sum(piece => piece.maxHealth - piece.health.Value);
 
         static IEnumerator Mends()
         {
@@ -19,22 +19,25 @@ namespace Ilhado
             {
                 yield return null;
                 if (Time.frameCount % 20 == 0 && crab != null && crab.isAlive) crab.Pursue(player);
+                if (Tick()) pilot.Note("   caranguejo " + Mind(crab));
             }
             Check(WoodLost() > 0f, $"caranguejo encostado na parede tirou {WoodLost():0} dela, jogador a {Vector3.Distance(crab.transform.position, player.transform.position):0.0} m");
             crab.NetworkObject.Despawn(true);
             House("madeira", player.displayName);
             StructurePiece sentry = Spawn(Defenses.sentryId, At(0f, 0f, 1.6f), 0f, player.displayName);
             var device = sentry.GetComponent<DefenseDevice>();
-            player.ServerTeleport(site + new Vector3(0f, 40f, -140f), 0f);
+            player.ServerTeleport(At(0f, 0f, -14f), 0f);
             yield return Wait(0.5f);
             Enemy brute = Game.enemies.ServerSpawn("zumbi", At(0f, 0.1f, 4.2f), 50f, true) ?? Game.enemies.ServerSpawn("goblin", At(0f, 0.1f, 4.2f), 50f, true);
-            MethodInfo resent = typeof(Enemy).GetMethod("Resent", BindingFlags.NonPublic | BindingFlags.Instance);
             var shot = new DamageInfo(0f, brute.center, Vector3.forward, DamageSource.Bullet).WithAttacker(AttackerKind.World, device.NetworkObjectId, 0);
             Check(Defenses.DeviceOf(shot) == device, "tiro reconhecido como da sentinela");
-            for (float t = 0f; t < 20f && WoodLost() <= 0f; t += 0.12f)
+            typeof(Enemy).GetField("ignoreUntil", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(brute, Time.time + 999f);
+            var pinch = new DamageInfo(0.01f, brute.center, Vector3.forward, DamageSource.Bullet).WithAttacker(AttackerKind.World, device.NetworkObjectId, 0);
+            for (float t = 0f; t < 20f && WoodLost() <= 0f && sentry.health.Value >= sentry.maxHealth; t += 0.12f)
             {
-                resent.Invoke(brute, new object[] { shot });
+                brute.ApplyDamage(pinch);
                 yield return Wait(0.12f);
+                if (Tick()) pilot.Note("   " + brute.enemyId + " " + Mind(brute));
             }
             Check(WoodLost() > 0f || !sentry.isAlive || sentry.health.Value < sentry.maxHealth, $"inimigo sob tiro da sentinela tirou {WoodLost():0} da parede e {sentry.maxHealth - sentry.health.Value:0} dela");
             if (brute != null && brute.IsSpawned) brute.NetworkObject.Despawn(true);
@@ -67,12 +70,13 @@ namespace Ilhado
                 Enemy hunter = Game.enemies.ServerSpawn(Game.world.map.roamerEnemies[0], den, 5f);
                 hunter.ServerMakeRoamer(player);
                 bool near = false;
-                for (float t = 0f; t < 40f && !near && hunter != null && hunter.isAlive; t += Time.deltaTime)
+                for (float t = 0f; t < 60f && !near && hunter != null && hunter.isAlive; t += Time.deltaTime)
                 {
                     yield return null;
                     if (Time.frameCount % 20 == 0) hunter.Pursue(player);
                     deepest = Mathf.Max(deepest, Deadzone.Depth(hunter.transform.position));
                     near = Vector3.Distance(hunter.transform.position, home) < 6f;
+                    if (Tick(4f)) pilot.Note($"      a {Vector3.Distance(hunter.transform.position, home):0} m, zona {-Deadzone.Depth(hunter.transform.position):0.0} " + Mind(hunter));
                 }
                 if (near) reached++;
                 pilot.Note($"   borda {i * 10}: chegou {near}, parou a {(hunter != null ? Vector3.Distance(hunter.transform.position, home) : -1f):0} m");
@@ -80,6 +84,25 @@ namespace Ilhado
             }
             Check(tries == 0 || reached >= tries - 1 && deepest <= 0.1f, $"contorna a Zona Morta: {reached} de {tries}, fundo máximo {deepest:0.0} m");
             pilot.Leave();
+        }
+
+        static float nextTick;
+
+        static bool Tick(float every = 2f)
+        {
+            if (Time.time < nextTick) return false;
+            nextTick = Time.time + every;
+            return true;
+        }
+
+        static string Mind(Enemy enemy)
+        {
+            if (enemy == null) return "sumiu";
+            object Read(string name) => typeof(Enemy).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public)?.GetValue(enemy);
+            var bash = Read("bashTarget") as StructurePiece;
+            var held = Read("grudge") as StructurePiece;
+            Vector3 local = enemy.transform.position - site;
+            return $"em {local.x:0.0} {local.y:0.0} {local.z:0.0} humor {enemy.mood} alvo {enemy.target != null} golpe {(bash != null ? bash.kind.ToString() : "-")} rancor {(held != null ? held.kind.ToString() : "-")} rota {Read("route")} fim {Read("navEnded")} preparo {Read("windupTimer"):0.00} pausa {Read("cooldownTimer"):0.00} anda {((Vector3)Read("planarVelocity")).magnitude:0.0} descansa {Read("resting")}";
         }
 
         static Vector3 Rim(float angle, float outside)

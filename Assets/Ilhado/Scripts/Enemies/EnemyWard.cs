@@ -42,10 +42,9 @@ namespace Ilhado
             return nearZone && !returning && !Deadzone.Contains(position, 0f) && Deadzone.Contains(ahead, 0f);
         }
 
-        Vector3 Skirt(Vector3 position, Vector3 step)
+        Vector3 Skirt(Vector3 position, Vector3 step, float reach)
         {
             if (!nearZone || returning) return Vector3.zero;
-            float reach = Flat(step).magnitude;
             var outward = new Vector3(Deadzone.Depth(position + Vector3.left * 0.5f) - Deadzone.Depth(position + Vector3.right * 0.5f), 0f, Deadzone.Depth(position + Vector3.back * 0.5f) - Deadzone.Depth(position + Vector3.forward * 0.5f));
             if (reach < 0.0001f || outward.sqrMagnitude < 0.0001f) return Vector3.zero;
             outward.Normalize();
