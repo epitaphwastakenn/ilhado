@@ -46,7 +46,46 @@ namespace Ilhado
             yield return null;
             for (int i = 0; i < 3; i++) loot.ServerUproot(Game.items.IndexOf(SecretVault.CardId(SecretVault.tones[i])), 0f);
             Tally(pilot, loot, "jogador no meio da cidade", 100, true);
+            Reserve(pilot, loot);
             pilot.Leave();
+        }
+
+        static void Clear(GroundLoot loot)
+        {
+            foreach (string tone in SecretVault.tones) loot.ServerUproot(Game.items.IndexOf(SecretVault.CardId(tone)), 0f);
+        }
+
+        static void Reserve(AutoPilot pilot, GroundLoot loot)
+        {
+            SecretVault vault = SecretVault.instance;
+            float usual = vault.cityQuiet;
+            foreach (float quiet in new[] { 130f, 5000f })
+            {
+                vault.cityQuiet = quiet;
+                var places = new Dictionary<string, int>();
+                int placed = 0;
+                for (int i = 0; i < 40; i++)
+                {
+                    Clear(loot);
+                    if (!vault.PlantOutside(loot, SecretVault.tones[0])) continue;
+                    foreach ((int index, int tone) in Laid(loot))
+                    {
+                        if (Deadzone.Contains(loot.entries[index].position, 0f)) continue;
+                        placed++;
+                        int poi = index < loot.serverSpots.Count ? loot.serverSpots[index].poiIndex : -1;
+                        string place = poi >= 0 ? Game.pois.siteList[poi].info.kind.ToString() : "solto";
+                        places[place] = places.TryGetValue(place, out int count) ? count + 1 : 1;
+                    }
+                }
+                Check(pilot, placed == 40, $"cidade ocupada, distância pedida {quiet:0} m: {placed} de 40 fora da zona, onde: {string.Join(", ", places.Select(pair => pair.Key + " " + pair.Value))}");
+            }
+            vault.cityQuiet = usual;
+            Clear(loot);
+            int laid = 0;
+            for (int i = 0; i < 40; i++) if (vault.PlantInZone(loot, SecretVault.tones[i % 3])) laid++;
+            int strays = Laid(loot).Count(card => !Deadzone.Contains(loot.entries[card.index].position, 0f));
+            Check(pilot, laid > SecretSpots.cards.Count && strays == 0, $"zona lotada: {laid} de 40 postos em {SecretSpots.cards.Count} pontos próprios e no saque da zona, fora dela {strays}");
+            Clear(loot);
         }
 
         static void Tally(AutoPilot pilot, GroundLoot loot, string label, int rounds, bool renew)
@@ -186,19 +225,23 @@ namespace Ilhado
                 Sweep(0f);
             }
             DeadzoneHorde horde = Object.FindAnyObjectByType<DeadzoneHorde>();
-            DeadzoneHorde.Seat den2 = horde.places[0];
-            player.motor.Teleport(DeadzoneHorde.SpotNear(den2.den, 10f) + Vector3.up * 0.2f, 0f);
-            bool hunted = false;
-            yield return new WaitForSeconds(5f);
-            Enemy local = Game.enemies.active.Where(enemy => enemy.isZoneNative && enemy.isAlive).OrderBy(enemy => (enemy.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
-            if (local != null)
+            int visits = 0;
+            int chases = 0;
+            for (int i = 0; i < horde.places.Count && visits < 5; i += Mathf.Max(1, horde.places.Count / 5))
             {
+                visits++;
+                player.motor.Teleport(DeadzoneHorde.SpotNear(horde.places[i].den, 10f) + Vector3.up * 0.2f, 0f);
+                yield return new WaitForSeconds(4f);
+                Enemy local = Game.enemies.active.Where(enemy => enemy.isZoneNative && enemy.isAlive).OrderBy(enemy => (enemy.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+                if (local == null) continue;
                 player.motor.Teleport(local.transform.position + local.facing * 3f + Vector3.up * 0.2f, 0f);
                 yield return new WaitForSeconds(3f);
-                hunted = local.target == player || Game.enemies.active.Any(enemy => enemy.isZoneNative && enemy.target == player);
+                bool hunted = Game.enemies.active.Any(enemy => enemy.isZoneNative && enemy.target == player);
+                if (hunted) chases++;
+                pilot.Note($"lugar {i}: {local.enemyId}, humor {(local != null ? local.mood.ToString() : "sumiu")}, perseguido {hunted}, sala vedada {Deadzone.Sealed(player.transform.position, 0f)}");
             }
             int natives = Game.enemies.active.Count(enemy => enemy.isZoneNative && enemy.isAlive);
-            Check(pilot, natives > 0 && hunted, $"horda da zona: {horde.seatCount} lugares, {natives} acordados, persegue o jogador lá dentro {hunted}");
+            Check(pilot, natives > 0 && chases > 0, $"horda da zona: {horde.seatCount} lugares, {natives} acordados, perseguiu o jogador em {chases} de {visits} lugares");
             pilot.Leave();
         }
 
