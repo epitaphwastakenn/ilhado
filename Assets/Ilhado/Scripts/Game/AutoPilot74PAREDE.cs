@@ -25,6 +25,8 @@ namespace Ilhado
             AutoPilot.RegisterMode("paredeMp74", (owner, agent, t) => Begin(owner, agent, t, Game.isServer ? Together : (System.Func<IEnumerator>)Guest));
             AutoPilot.RegisterMode("paredeAndar74", (owner, agent, t) => Begin(owner, agent, t, Storeys));
             AutoPilot.RegisterMode("paredeGolpe74", (owner, agent, t) => Begin(owner, agent, t, Strikers));
+            AutoPilot.RegisterMode("consertos74", (owner, agent, t) => Begin(owner, agent, t, Mends));
+            AutoPilot.RegisterMode("cartoesAbrir74", (owner, agent, t) => Begin(owner, agent, t, Cards));
             AutoPilot.ShareMode("paredeMp74");
         }
 
