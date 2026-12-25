@@ -98,6 +98,7 @@ namespace Ilhado
 
         public IReadOnlyList<LootSpot> serverSpots => spots;
         public bool isPopulated => populated;
+        public bool wasRestored { get; private set; }
         public int viewCount => views.Count;
         public float lastCollectMilliseconds { get; private set; }
         public float scanMilliseconds { get; private set; }
@@ -212,6 +213,7 @@ namespace Ilhado
             Array.Clear(tables, 0, tables.Length);
             WorldSave saved = Game.save != null ? Game.save.current : null;
             bool restored = saved != null && TryRestore(saved.groundLoot);
+            wasRestored = restored;
             if (!restored)
             {
                 PoiLootSpots.Collect(Game.pois, Game.terrain, Game.world.seed.Value, spots);

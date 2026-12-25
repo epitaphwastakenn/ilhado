@@ -234,6 +234,7 @@ namespace Ilhado
             {
                 started = true;
                 if (!restored) ServerRenew();
+                else if (!GroundLoot.instance.wasRestored) PlantAll(GroundLoot.instance);
                 return;
             }
             left -= 1f;
@@ -268,6 +269,11 @@ namespace Ilhado
             {
                 if (crate.style == CrateStyle.Sealed && crate.viewerCount == 0 && !BehindOpenDoor(crate.transform.position)) crate.ServerRefill();
             }
+            PlantAll(loot);
+        }
+
+        void PlantAll(GroundLoot loot)
+        {
             bulletin.Value = Vector4.zero;
             if (doors.Count == 0) return;
             string tone = Tone();
