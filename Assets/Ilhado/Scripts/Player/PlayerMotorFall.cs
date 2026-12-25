@@ -8,7 +8,11 @@ namespace Ilhado
         const float shallowFrom = 0.25f;
         const float shallowTo = 1.3f;
 
+        const float exitDropLimit = 7f;
+
         bool softLanding;
+        bool exitSoft;
+        float exitFrom;
         bool thrown;
         float thrownFrom;
 
@@ -21,7 +25,13 @@ namespace Ilhado
             else SoftenLandingRpc();
         }
 
-        internal void SoftenExit() => softLanding = true;
+        internal void SoftenExit()
+        {
+            exitSoft = true;
+            exitFrom = transform.position.y;
+        }
+
+        bool SparesExit() => exitSoft && exitFrom - transform.position.y < exitDropLimit;
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         void SoftenLandingRpc()
@@ -39,6 +49,7 @@ namespace Ilhado
         void ForgetThrow()
         {
             softLanding = false;
+            exitSoft = false;
             thrown = false;
         }
 
@@ -55,7 +66,9 @@ namespace Ilhado
 
         void ReportLanding(float height, PlayerStats stats)
         {
-            if (softLanding || agent == null || agent.vitals == null) return;
+            bool spared = SparesExit();
+            exitSoft = false;
+            if (softLanding || spared || agent == null || agent.vitals == null) return;
             if (stats != null && stats.Has(StatId.NoFallDamage)) return;
             height = OwnDrop(height);
             float wet = WetShare();
@@ -64,7 +77,7 @@ namespace Ilhado
 
         void ReportPlunge(float speed)
         {
-            if (!simulating || softLanding || spin.active || agent == null || agent.vitals == null) return;
+            if (!simulating || softLanding || SparesExit() || spin.active || agent == null || agent.vitals == null) return;
             if (agent.stats != null && agent.stats.Has(StatId.NoFallDamage)) return;
             float height = OwnDrop(Mathf.Min(fallPeak - transform.position.y, speed * speed / (2f * Mathf.Abs(gravity))));
             if (PlayerVitals.LandingDamage(height, 1f, 100f) > 0f) agent.vitals.ReportFallRpc(height, 1f);
