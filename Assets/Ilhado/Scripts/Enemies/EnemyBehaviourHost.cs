@@ -130,6 +130,7 @@ namespace Ilhado
             PlayerAgent prey = NearestPlayer(transform.position, 30f);
             Enemy child = prey != null ? Game.enemies.ServerSpawnGuest(childId, spot, prey, guestSeconds, true) : null;
             if (child == null) return;
+            if (enemy.isZoneNative) child.ServerJoinZone();
             child.ServerFace(prey.transform.position - spot);
             child.ServerHunt(prey);
         }

@@ -21,6 +21,8 @@ namespace Ilhado
             else SoftenLandingRpc();
         }
 
+        internal void SoftenExit() => softLanding = true;
+
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         void SoftenLandingRpc()
         {

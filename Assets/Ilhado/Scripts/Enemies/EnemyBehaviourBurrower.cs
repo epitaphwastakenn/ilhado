@@ -32,6 +32,7 @@ namespace Ilhado
         public Transform mound;
 
         float surfaceTimer = 1.4f;
+        float sankAt;
         bool erupted;
         Transform leftJaw;
         Transform rightJaw;
@@ -108,7 +109,7 @@ namespace Ilhado
                     if (!erupted) Bite(position);
                     if (phaseClock < eruptTime) return true;
                     Enter(surfaced);
-                    surfaceTimer = Random.Range(surfaceTime.x, surfaceTime.y);
+                    surfaceTimer = enemy.TrialRest(Random.Range(surfaceTime.x, surfaceTime.y), Time.time - sankAt);
                     enemy.HoldAttack(0.5f);
                     return true;
             }
@@ -125,6 +126,7 @@ namespace Ilhado
             if (surfaceTimer > 0f || enemy.isStaggered) return false;
             bool wants = target != null ? Planar(aim, position) > 2.2f && SoftGround(aim) : enemy.isRoamer && !enemy.isAlerted && enemy.Trail(position, out Vector3 goal) && Planar(goal, position) > prowlRange;
             if (!wants || !SoftGround(position)) return false;
+            sankAt = Time.time;
             Enter(sinking);
             CryRpc(SfxId.Burrow, 0.8f, 1.35f);
             BurstRpc(position, 0.7f);
@@ -148,6 +150,11 @@ namespace Ilhado
                 return;
             }
             Vector3 step = offset.normalized * Mathf.Min(distance, tunnelSpeed * enemy.speedScale * dt);
+            if (enemy.IsShutOut(position, step))
+            {
+                Rise(position);
+                return;
+            }
             Vector3 next = position + step;
             next.y = SurfaceAt(next);
             if (!SoftGround(next))

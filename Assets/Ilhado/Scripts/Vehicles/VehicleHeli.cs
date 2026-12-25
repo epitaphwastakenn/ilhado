@@ -73,6 +73,7 @@ namespace Ilhado
 
         public override float spoolSeconds => wasJustDropped ? spoolTime * hurriedSpool : spoolTime;
         public override float roofHeight => rotorTop;
+        public override bool isAircraft => true;
         public override bool canRun => isRunnable && fuel.Value > 0f && !drowned && !isRotorGone;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && altitude < 2.5f;
         protected override bool canRest => isLanded || isTipped;

@@ -87,6 +87,7 @@ namespace Ilhado
                 BossBase boss = Spawn(prefab, position, center, 1f, 1f, 1f, true);
                 if (boss == null) continue;
                 spawned++;
+                boss.ServerJoinTrial();
                 if (prey != null) boss.SetTarget(prey);
             }
             return spawned;

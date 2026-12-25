@@ -77,6 +77,7 @@ namespace Ilhado
         bool wasWet;
 
         public override float spoolSeconds => 1.3f;
+        public override bool isAircraft => true;
         public override bool canRun => isRunnable && fuel.Value > 0f && !wasWet;
         public override bool canBoard => isRunnable && !isTipped && speed < boardSpeed && isLandedShown;
         public override float roomNeeded => Mathf.Max(kind == "b2" ? 7.2f : 4f, base.roomNeeded);

@@ -670,18 +670,23 @@ namespace Ilhado
         public bool ServerPlant(Vector3 position, float yaw, ItemStack stack)
         {
             if (!IsServer || !populated || stack.isEmpty) return false;
-            int slot = entries.Count - 1;
+            int slot = -1;
             for (int i = spots.Count; i < entries.Count; i++)
             {
-                if (!entries[i].isEmpty) continue;
-                slot = i;
-                break;
+                if (entries[i].isEmpty)
+                {
+                    slot = i;
+                    break;
+                }
+                if (parents[i] >= 0) slot = i;
             }
-            if (slot < spots.Count) return false;
+            if (slot < 0) return false;
             parents[slot] = plantedParent;
             entries[slot] = GroundLootEntry.At(position, yaw).With(stack);
             return true;
         }
+
+        public bool IsBuiltOver(int index) => Occupied(entries[index].position);
 
         public void ServerPin(int index, ItemStack stack, float seconds)
         {

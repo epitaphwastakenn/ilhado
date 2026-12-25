@@ -22,6 +22,7 @@ namespace Ilhado
         Vector3 velocity;
         Vector3 diveDirection;
         float diveTimer;
+        float divedAt;
         float orbitSign = 1f;
         float roofTimer;
         float roof;
@@ -93,7 +94,11 @@ namespace Ilhado
                     break;
                 case climbing:
                     wanted = Flat(diveDirection) * (climbSpeed * 0.9f) + Vector3.up * climbSpeed;
-                    if (position.y > SurfaceAt(position) + altitude * 0.85f || phaseClock > 2.2f) Enter(circling);
+                    if (position.y > SurfaceAt(position) + altitude * 0.85f || phaseClock > 2.2f)
+                    {
+                        diveTimer += enemy.TrialRest(0f, Time.time - divedAt);
+                        Enter(circling);
+                    }
                     break;
                 case dazed:
                     wanted = Vector3.down * 6f;
@@ -188,7 +193,8 @@ namespace Ilhado
 
         void BeginDive(PlayerAgent target, Vector3 position)
         {
-            diveTimer = Random.Range(divePause.x, divePause.y);
+            diveTimer = enemy.TrialRest(Random.Range(divePause.x, divePause.y), screechTime);
+            divedAt = Time.time;
             if (!enemy.Reaches(target))
             {
                 Enter(circling);

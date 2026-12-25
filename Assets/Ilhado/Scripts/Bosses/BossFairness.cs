@@ -26,6 +26,12 @@ namespace Ilhado
         string lastMove;
         int moveStreak;
         BossWeakSpot weakSpot;
+        const float longestCycle = 12f;
+        float cycleFrom = -1f;
+
+        public bool isTrial { get; private set; }
+
+        public void ServerJoinTrial() => isTrial = true;
 
         public string currentMove => lastMove;
         public int currentStreak => moveStreak;
@@ -57,6 +63,7 @@ namespace Ilhado
             moveStreak = lastMove == id ? moveStreak + 1 : 1;
             lastMove = id;
             moveCount++;
+            if (cycleFrom < 0f) cycleFrom = Time.time;
         }
 
         protected bool CanRepeat(string id) => lastMove != id || moveStreak < maxRepeats;
@@ -70,8 +77,11 @@ namespace Ilhado
         protected IEnumerator Recover(float seconds, float enragedSeconds)
         {
             exposed.Value = true;
-            yield return Wait(inPhaseTwo ? Mathf.Max(minRecoveryEnraged, enragedSeconds) : Mathf.Max(minRecovery, seconds));
+            float rest = inPhaseTwo ? Mathf.Max(minRecoveryEnraged, enragedSeconds) : Mathf.Max(minRecovery, seconds);
+            if (isTrial) rest += (Mathf.Min(longestCycle, Time.time - cycleFrom) + rest) * (Enemy.trialDelay - 1f);
+            yield return Wait(rest);
             exposed.Value = false;
+            cycleFrom = Time.time;
         }
 
         public static bool IsFighting(PlayerAgent player)

@@ -59,7 +59,7 @@ namespace Ilhado
                 case airborne:
                     return true;
                 case settled:
-                    if (phaseClock >= settleTime) Enter(0);
+                    if (phaseClock >= enemy.TrialRest(settleTime, gatherTime + airTime)) Enter(0);
                     return true;
             }
             if (target == null || slamTimer > 0f || enemy.isStaggered || !enemy.isGrounded) return false;
@@ -82,7 +82,7 @@ namespace Ilhado
             Vector3 goal = Vector3.Lerp(from, to, t) + Vector3.up * (4f * slamHeight * t * (1f - t));
             enemy.Glide((goal - position) / Mathf.Max(dt, 0.0001f), dt);
             if (t < 1f) return true;
-            slamTimer = Random.Range(slamPause.x, slamPause.y);
+            slamTimer = enemy.TrialRest(Random.Range(slamPause.x, slamPause.y), gatherTime + airTime);
             Enter(settled);
             Land(Planar(transform.position, to) < 1.6f ? to : transform.position);
             return true;
@@ -107,7 +107,7 @@ namespace Ilhado
         {
             Enter(broken);
             EnemyManager manager = Game.enemies;
-            if (manager == null || string.IsNullOrEmpty(childId)) return;
+            if (manager == null || string.IsNullOrEmpty(childId) || !enemy.isZoneNative && Deadzone.Contains(transform.position, EnemyManager.zoneClearance)) return;
             PlayerAgent prey = info.fromPlayer ? Game.FindPlayer(info.attackerClientId) : NearestPlayer(transform.position, 40f);
             int count = Random.Range(childMin, childMax + 1);
             for (int i = 0; i < count; i++)
@@ -115,6 +115,7 @@ namespace Ilhado
                 Vector3 offset = Quaternion.Euler(0f, 360f * i / count + Random.Range(-20f, 20f), 0f) * Vector3.forward;
                 Enemy child = manager.ServerSpawnGuest(childId, transform.position + offset * 0.55f, prey, 45f);
                 if (child == null) continue;
+                if (enemy.isTrial) child.ServerJoinTrial();
                 child.FaceNow(offset);
                 child.Shove(offset * 7f);
             }

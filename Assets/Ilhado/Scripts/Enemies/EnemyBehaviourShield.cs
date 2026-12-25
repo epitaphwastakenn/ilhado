@@ -79,7 +79,7 @@ namespace Ilhado
         void Slam()
         {
             Enter(stuck);
-            pause = strikePause;
+            pause = enemy.isTrial ? enemy.TrialRest(Mathf.Max(strikePause, stuckTime), raiseTime) : strikePause;
             SlamRpc(strikePoint);
             var players = Game.players;
             for (int i = 0; i < players.Count; i++)

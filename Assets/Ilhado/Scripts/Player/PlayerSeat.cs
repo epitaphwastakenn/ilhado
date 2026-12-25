@@ -58,6 +58,7 @@ namespace Ilhado
         {
             if (previous.vehicle == next.vehicle && previous.seat == next.seat) return;
             bool was = previous.isTaken;
+            Vehicle ride = vehicle;
             Unbind();
             if (next.isTaken)
             {
@@ -66,14 +67,15 @@ namespace Ilhado
             }
             if (!was) return;
             leftAt = Time.time;
-            Land(next);
+            Land(next, ride);
         }
 
-        void Land(SeatLink next)
+        void Land(SeatLink next, Vehicle ride)
         {
             if (!IsOwner || agent.motor == null || !next.placed) return;
             agent.motor.Teleport(next.exit, next.exitYaw);
             if (next.push.sqrMagnitude > 0.01f) agent.motor.AddImpulse(next.push);
+            if (ride != null && !ride.isAircraft && NearGround(next.exit)) agent.motor.SoftenExit();
         }
 
         void Resolve()
@@ -226,7 +228,7 @@ namespace Ilhado
             Vector3 push = ejected ? new Vector3(moving.x, 0f, moving.z) * 0.4f + Vector3.up * 16f : fast > safeExitSpeed * 0.5f ? new Vector3(moving.x, 0f, moving.z) * 0.55f + Vector3.up * Mathf.Min(3f, fast * 0.18f) : Vector3.zero;
             link.Value = new SeatLink { placed = true, exit = point, exitYaw = left.transform.eulerAngles.y, push = push };
             if (seat == 0) left.ServerTakeBack(pose);
-            if (agent.isAlive && !ejected && fast > safeExitSpeed && agent.vitals != null && NearGround(point)) agent.vitals.ApplyDamage(new DamageInfo(Mathf.Min(45f, (fast - safeExitSpeed) * 2.6f), point, Vector3.down, DamageSource.Fall));
+            if (left.isAircraft && agent.isAlive && !ejected && fast > safeExitSpeed && agent.vitals != null && NearGround(point)) agent.vitals.ApplyDamage(new DamageInfo(Mathf.Min(45f, (fast - safeExitSpeed) * 2.6f), point, Vector3.down, DamageSource.Fall));
             return point;
         }
 

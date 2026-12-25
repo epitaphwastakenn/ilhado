@@ -50,6 +50,8 @@ namespace Ilhado
 
         public virtual bool ConfirmExit() => true;
 
+        public virtual bool isAircraft => false;
+
         public virtual bool Ejects(int seat) => false;
 
         public virtual bool CockpitView(Quaternion view, ref Quaternion rotation) => false;
