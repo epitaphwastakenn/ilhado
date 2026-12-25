@@ -469,22 +469,25 @@ namespace Ilhado
         {
             distance = float.MaxValue;
             depth = float.MaxValue;
+            float solid = float.MaxValue;
             int count = Physics.RaycastNonAlloc(lamp.position, direction, hits, reach, Layers.groundMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (hits[i].distance >= distance || (lamp.body != null && hits[i].collider.transform.IsChildOf(lamp.body))) continue;
+                if (hits[i].distance >= solid || (lamp.body != null && hits[i].collider.transform.IsChildOf(lamp.body))) continue;
                 if (!floors && hits[i].normal.y > 0.7f || !buried && hits[i].normal.y > 0.35f && IsGround(hits[i].collider)) continue;
                 if (hits[i].collider.GetComponentInParent<ResourceNode>() != null) continue;
-                distance = hits[i].distance;
-                depth = hits[i].normal.y > 0.35f ? float.MaxValue : distance * -Vector3.Dot(direction, hits[i].normal) + DepthOf(hits[i]);
+                distance = Mathf.Min(distance, hits[i].distance);
+                StructurePiece piece = hits[i].collider.GetComponentInParent<StructurePiece>();
+                if (piece != null && (piece.kind == PieceKind.Placeable || piece.kind == PieceKind.Lock)) continue;
+                solid = hits[i].distance;
+                depth = hits[i].normal.y > 0.35f ? float.MaxValue : solid * -Vector3.Dot(direction, hits[i].normal) + DepthOf(hits[i], piece);
             }
             return distance < float.MaxValue;
         }
 
-        static float DepthOf(RaycastHit hit)
+        static float DepthOf(RaycastHit hit, StructurePiece piece)
         {
             if (hit.normal.y < -0.35f) return roofDepth;
-            StructurePiece piece = hit.collider.GetComponentInParent<StructurePiece>();
             if (piece == null || BuildText.IsWallLike(piece.kind)) return wallDepth;
             return piece.kind == PieceKind.Door ? leafDepth : float.MaxValue;
         }
