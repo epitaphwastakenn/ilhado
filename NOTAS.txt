@@ -1,3 +1,17 @@
+# 0.7.4
+- Todos precisam estar na 0.7.4 para jogar juntos. Os mundos da 0.7.3 continuam.
+- Tornado refeito: funil com volume, faixas em espiral e poeira na base.
+- Presa Venenosa com modelo novo.
+- Casas e prédios arrumados: fogão na bancada, TV de frente para o sofá, nada tapado.
+- A luz de dentro da sua casa não vaza mais pelas frestas.
+- Ninguém mais abre baú, bancada ou porta através da parede, e inimigos também não.
+- Bipé consertado: não flutua mais na tela, e deitado conta sempre como apoiado.
+- Todo sorteio põe um cartão na cidade e um ou dois na Zona Morta. O vermelho segue raro.
+- Sair de carro andando não machuca mais.
+- Inimigos comuns não entram mais na Zona Morta.
+- Pilares: inimigos com 15% menos dano e golpes 20% mais espaçados.
+- Música das salas de cartão mais alta, e o barulho de fora fica abafado lá dentro.
+
 # 0.7.3
 - Todos precisam estar na 0.7.3 para jogar juntos. Os mundos da 0.7.2 continuam.
 - Computadores com poucos núcleos não congelam mais quando os inimigos procuram caminho.

@@ -1,5 +1,21 @@
 # Mudanças por versão
 
+## 0.7.4
+
+Versão de consertos pedidos por quem joga. Todos os jogadores precisam usar a 0.7.4, e os mundos da 0.7.3 continuam. Nesses mundos, o saque do chão é sorteado de novo uma vez, porque os móveis mudaram de lugar.
+
+- **Paredes de verdade:** baú, bancada, cama, porta, veículo e item no chão só respondem com o caminho livre. Vale para parede, piso, teto e porta fechada. Inimigos batem na parede do caminho, não no que está atrás dela.
+- **Casa sem fresta de luz:** peças de madeira, pedra e metal foram vedadas, e a sombra das lâmpadas não atravessa mais a parede.
+- **Cartões:** todo sorteio põe um cartão fora da Zona Morta, de preferência na cidade principal, e mais um ou dois dentro dela. As chances ficaram em 40% azul, 34% amarelo e 26% vermelho.
+- **Salas de cartão:** música mais alta. Lá dentro, chuva, vento, tiros e criaturas de fora ficam abafados.
+- **Bipé:** some junto com a arma quando a câmera encosta no corpo, a mão não atravessa mais as pernas dele, e deitado conta sempre como apoiado. Em pé e agachado continua precisando de apoio.
+- **Móveis das casas e prédios:** fogão na linha da bancada, TV de frente para o sofá, e nada tapando porta, armário ou tela.
+- **Tornado:** funil com volume e relevo, faixas em espiral, saia de poeira e nuvem no topo.
+- **Presa Venenosa:** modelo e ícone novos.
+- **Veículos:** sair andando de um veículo de terra não machuca. Pular de aeronave no alto e cair de penhasco continuam machucando.
+- **Zona Morta:** inimigos comuns não nascem nem entram nela.
+- **Desafio dos pilares:** inimigos causam 15% menos dano e esperam 20% mais entre os golpes.
+
 ## 0.7.3
 
 Versão só de desempenho. Todos os jogadores precisam usar a 0.7.3, e os mundos da 0.7.2 continuam normalmente.
