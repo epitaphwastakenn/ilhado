@@ -59,7 +59,7 @@ namespace Ilhado
                 case airborne:
                     return true;
                 case settled:
-                    if (phaseClock >= settleTime) Enter(0);
+                    if (phaseClock >= enemy.TrialRest(settleTime, gatherTime + airTime)) Enter(0);
                     return true;
             }
             if (target == null || slamTimer > 0f || enemy.isStaggered || !enemy.isGrounded) return false;
