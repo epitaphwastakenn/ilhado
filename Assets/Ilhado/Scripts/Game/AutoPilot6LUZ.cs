@@ -50,6 +50,7 @@ namespace Ilhado
             Mode("luzFarol", Lighthouse);
             Mode("luzGiro", Turn);
             RegisterProofs();
+            RegisterSealed();
             BootGuest();
         }
 
