@@ -22,7 +22,7 @@ namespace Ilhado
         public void RequestFuelRpc(Vector3 pump, ulong vehicleId, RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || Game.pois == null || (player.eyePosition - pump).sqrMagnitude > 25f) return;
+            if (player == null || !player.isAlive || Game.pois == null || (player.eyePosition - pump).sqrMagnitude > 25f || !InteractSight.ServerReaches(player, pump + Vector3.up * 0.6f, 0.9f)) return;
             if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(vehicleId, out NetworkObject found) || !found.TryGetComponent(out Vehicle vehicle)) return;
             bool real = false;
             IReadOnlyList<Vector3> pumps = Game.pois.fuelPumps;

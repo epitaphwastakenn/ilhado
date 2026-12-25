@@ -212,7 +212,7 @@ namespace Ilhado
             PlayerAgent victim = NearestPlayer(position, 4f);
             if (victim == null || IsSheltered(victim)) return;
             Vector3 chest = victim.transform.position + Vector3.up * 1f;
-            if ((chest - enemy.center).sqrMagnitude > hitRange * hitRange) return;
+            if ((chest - enemy.center).sqrMagnitude > hitRange * hitRange || !enemy.Reaches(victim)) return;
             struck = true;
             Vector3 push = Flat(diveDirection).normalized;
             if (!enemy.Hurt(victim, enemy.damage, push, DamageSource.Melee)) return;

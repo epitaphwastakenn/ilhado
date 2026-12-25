@@ -415,7 +415,13 @@ namespace Ilhado
         }
 
         [Rpc(SendTo.Server)]
-        public void RequestOpenRpc(byte index, Vector3 eye, RpcParams rpcParams = default) => ServerOpen(index, Game.FindPlayer(rpcParams.Receive.SenderClientId), eye);
+        public void RequestOpenRpc(byte index, Vector3 eye, RpcParams rpcParams = default)
+        {
+            SecretDoor door = DoorAt(index);
+            SecretDoorUse use = door != null ? door.GetComponentInChildren<SecretDoorUse>() : null;
+            if (use == null || InteractSight.Reaches(eye, use)) ServerOpen(index, Game.FindPlayer(rpcParams.Receive.SenderClientId), eye);
+            else DenyRpc(index);
+        }
 
         public bool ServerOpen(int index, PlayerAgent player) => player != null && ServerOpen(index, player, player.eyePosition);
 

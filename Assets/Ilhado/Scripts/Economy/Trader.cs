@@ -207,7 +207,7 @@ namespace Ilhado
                 Reply(clientId, 0, traderName + " está fechado.");
                 return null;
             }
-            if (InRange(player)) return player;
+            if (InRange(player) && InteractSight.ServerReaches(player, this)) return player;
             Reply(clientId, 0, "Chegue mais perto de " + traderName + " para negociar.");
             return null;
         }

@@ -198,7 +198,8 @@ namespace Ilhado
         public void RequestInteractNodeRpc(int nodeId, RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null) return;
+            ResourceNode node = GetNode(nodeId);
+            if (player == null || node == null || !InteractSight.ServerReaches(player, node.center, 0.6f)) return;
             ServerHarvestBerries(nodeId, player);
         }
 

@@ -72,7 +72,7 @@ namespace Ilhado
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !player.isAlive || player.seat == null || !isRunnable || locked.Value == wanted || Time.time < nextLock) return;
             bool aboard = player.seat.isSeated && player.seat.vehicle == this;
-            if (!aboard && (player.seat.isLinked || !InReach(player, boardRange))) return;
+            if (!aboard && (player.seat.isLinked || !ServerInReach(player))) return;
             nextLock = Time.time + 0.3f;
             if (!IsAllowed(player))
             {

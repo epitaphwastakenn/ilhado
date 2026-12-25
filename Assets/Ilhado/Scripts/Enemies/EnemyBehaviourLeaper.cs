@@ -122,7 +122,7 @@ namespace Ilhado
             {
                 Vector3 chest = near.transform.position + Vector3.up * 1.1f;
                 Vector3 offset = chest - enemy.center;
-                if (Flat(offset).magnitude < grabRange && Mathf.Abs(offset.y) < 1.4f)
+                if (Flat(offset).magnitude < grabRange && Mathf.Abs(offset.y) < 1.4f && enemy.Reaches(near))
                 {
                     Grab(near);
                     return;

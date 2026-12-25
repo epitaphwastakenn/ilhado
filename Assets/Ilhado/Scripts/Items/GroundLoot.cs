@@ -388,7 +388,9 @@ namespace Ilhado
 
         public static bool BehindGlass(Vector3 eye, Vector3 item) => GlassBetween(eye, item + Vector3.up * 0.1f) || GlassBetween(eye, item + Vector3.up * 0.45f);
 
-        public static bool Blocked(PlayerAgent viewer, Vector3 item) => viewer == null || Blocked(viewer.eyePosition, item);
+        public static bool Blocked(PlayerAgent viewer, Vector3 item) => viewer == null || Hidden(viewer.eyePosition, item);
+
+        public static bool Hidden(Vector3 eye, Vector3 item) => Blocked(eye, item) || Overhead(eye, item);
 
         public static bool Blocked(Vector3 eye, Vector3 item)
         {
@@ -400,12 +402,37 @@ namespace Ilhado
             int count = Physics.RaycastNonAlloc(eye, delta / length, sightHits, length, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
-                if (sightHits[i].distance > length - 0.3f) continue;
                 Collider hit = sightHits[i].collider;
+                if (hit.gameObject.layer == Layers.structure && Between(hit, sightHits[i].normal, eye, point)) return true;
+                if (sightHits[i].distance > length - 0.3f) continue;
                 if (hit is BoxCollider && (hit.ClosestPoint(point) - point).sqrMagnitude < 0.0144f) continue;
                 return true;
             }
             return false;
+        }
+
+        public static bool Overhead(Vector3 eye, Vector3 item)
+        {
+            Vector3 delta = item + Vector3.up * 0.1f - eye;
+            if (delta.y < 0.1f) return false;
+            float length = delta.magnitude;
+            int count = Physics.RaycastNonAlloc(eye, delta / length, sightHits, length, Layers.worldMask | Layers.defaultMask | Layers.structureMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (sightHits[i].normal.y > -0.5f) continue;
+                StructurePiece piece = sightHits[i].collider.GetComponentInParent<StructurePiece>();
+                if (piece != null ? piece.isAlive && piece.kind != PieceKind.Placeable : delta.y > 1f) return true;
+            }
+            return false;
+        }
+
+        static bool Between(Collider hit, Vector3 normal, Vector3 eye, Vector3 point)
+        {
+            if (Mathf.Abs(normal.y) > 0.5f) return false;
+            Vector3 back = eye - point;
+            if (!hit.Raycast(new Ray(point, back), out _, back.magnitude)) return false;
+            StructurePiece piece = hit.GetComponentInParent<StructurePiece>();
+            return piece != null && piece.isAlive && piece.kind != PieceKind.Placeable;
         }
 
         static bool PlayerNear(Vector3 position, float radius)
