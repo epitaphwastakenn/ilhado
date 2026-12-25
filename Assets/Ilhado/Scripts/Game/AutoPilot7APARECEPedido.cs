@@ -96,7 +96,7 @@ namespace Ilhado
                     if (outcome.placed > 0 || outcome.removed > 0 && outcome.ending != "recuo" && outcome.ending != "clarao") dirty++;
                     var text = new System.Text.StringBuilder();
                     foreach (KeyValuePair<string, float> pair in moods) text.Append($" {pair.Key}={pair.Value:0}s");
-                    Say($"  {manner} {i:00} {seat.label}: {(happened ? "aconteceu" : "nada")} em {spent:0.0} s, {got}, a {outcome.distance:0} m, posto {outcome.placed} px, visto {outcome.seenFrames} quadros, maximo {outcome.most} px, mais perto {outcome.nearest:0} m, saiu por {outcome.ending} com {outcome.removed} px; humor{text}; contas {string.Join(" ", director.places.tally)}; lente cheia {director.eye.crowded} vazia {director.eye.blank} falha {director.eye.broken}, {director.places.refusal}, eu em {player.transform.position}");
+                    Say($"  {manner} {i:00} {seat.label}: {(happened ? "aconteceu" : "nada")} em {spent:0.0} s, {got}, a {outcome.distance:0} m, posto {outcome.placed} px, visto {outcome.seenFrames} quadros, maximo {outcome.most} px, mais perto {outcome.nearest:0} m, saiu por {outcome.ending} com {outcome.removed} px, somado {director.regarded:0.00} s, lente {director.lastShare:0.00} e {director.lastPixels} px; humor{text}; contas {string.Join(" ", director.places.tally)}; lente cheia {director.eye.crowded} vazia {director.eye.blank} falha {director.eye.broken}, {director.places.refusal}, eu em {player.transform.position}");
                     if (chase && outcome.nearest < 12f) Say("    diario:" + director.diary);
                     VultoDirector.Cancel();
                     yield return null;

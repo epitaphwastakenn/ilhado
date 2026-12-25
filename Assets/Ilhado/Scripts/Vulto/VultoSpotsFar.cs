@@ -99,10 +99,39 @@ namespace Ilhado
                 if (!Ask(stand + Vector3.up * 1.1f, line, 0, count, reach)) yield break;
                 while (Pending()) yield return null;
                 if (!Take()) yield break;
-                if (!given.HasValue && (shares[0] < (plain ? 0.78f : 0.88f) || pixels[0] < (plain ? 22 : 40)))
+                if (!given.HasValue && (shares[0] < (plain ? 0.78f : 0.88f) || pixels[0] < (plain ? 28 : 130)))
                 {
-                    tally[pixels[0] < 22 ? 4 : 5]++;
+                    tally[pixels[0] < (plain ? 28 : 130) ? 4 : 5]++;
                     continue;
+                }
+                System.Array.Copy(pixels, keptPixels, count);
+                if (!given.HasValue && !plain)
+                {
+                    float share = shares[0];
+                    int seen = pixels[0];
+                    Vector3 from = askedEye;
+                    bool open = true;
+                    for (int k = 0; open && k < openSteps.Length + 1; k++)
+                    {
+                        while (Resting()) yield return null;
+                        around.Clear();
+                        around.Add(stand);
+                        if (k == openSteps.Length) Beside(stand);
+                        if (!Ask(stand + Vector3.up * 1.1f, around, 0, around.Count, reach, k < openSteps.Length ? Shifted(stand, openSteps[k]) : Vector3.zero)) yield break;
+                        while (Pending()) yield return null;
+                        if (!Take()) yield break;
+                        for (int i = 0; open && i < around.Count; i++) open = shares[i] >= (i == 0 ? openShare : besideShare);
+                    }
+                    shares[0] = share;
+                    pixels[0] = seen;
+                    askedEye = from;
+                    for (int i = 1; i < count; i++) pixels[i] = keptPixels[i];
+                    if (!open)
+                    {
+                        tally[7]++;
+                        refusal = "folhas perto";
+                        continue;
+                    }
                 }
                 tally[1]++;
                 bool outer = !given.HasValue;
@@ -186,6 +215,28 @@ namespace Ilhado
             }
         }
 
+        const float openShare = 0.72f;
+        const float besideShare = 0.6f;
+        static readonly Vector2[] openSteps = { new Vector2(-3f, 0f), new Vector2(3f, 0f), new Vector2(0f, 3.5f) };
+        readonly List<Vector3> around = new List<Vector3>(4);
+
+        void Beside(Vector3 stand)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, Flat(stand - viewer.eye).normalized);
+            around.Add(stand + side * 1.2f);
+            around.Add(stand - side * 1.2f);
+        }
+
+        Vector3 Shifted(Vector3 stand, Vector2 step)
+        {
+            Vector3 ahead = Flat(stand - viewer.eye).normalized;
+            Vector3 move = Vector3.Cross(Vector3.up, ahead) * step.x + ahead * step.y;
+            TerrainGenerator terrain = Game.terrain;
+            float here = terrain.SurfaceHeight(viewer.eye.x, viewer.eye.z);
+            if (viewer.eye.y - here < 2.4f) move.y = Mathf.Clamp(terrain.SurfaceHeight(viewer.eye.x + move.x, viewer.eye.z + move.z) - here, -1.5f, 1.5f);
+            return move;
+        }
+
         bool indoors;
         readonly int[] keptPixels = new int[VultoEye.poseLimit];
 
@@ -201,12 +252,12 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             float lead = viewer.turn > 4f ? 1f : viewer.turn < -4f ? -1f : Chance(0.5f) ? 1f : -1f;
-            float far = Mathf.Min(scopeFar, 42f * viewer.zoom);
+            float far = Mathf.Min(scopeFar, 36f * viewer.zoom);
             Vector3 way = Turn(viewer.yaw + lead * (viewer.halfWide + Range(1.2f, 15f)));
             float distance = Range(scopeNear, far);
             stand = viewer.eye + way * distance;
             stand.y = terrain.SurfaceHeight(stand.x, stand.z);
-            if (stand.y < terrain.seaLevel + 0.2f || terrain.GetNormal(stand.x, stand.z).y < 0.93f || terrain.IsCaveFootprint(stand.x, stand.z)) return false;
+            if (stand.y < terrain.seaLevel + 0.2f || terrain.GetNormal(stand.x, stand.z).y < 0.93f || terrain.IsCaveFootprint(stand.x, stand.z) || VultoDirector.Air(distance) < 0.3f) return false;
             float rise = Mathf.Atan2(stand.y - viewer.eye.y, distance) - Mathf.Asin(Mathf.Clamp(viewer.forward.y, -1f, 1f));
             if (Mathf.Abs(rise) * Mathf.Rad2Deg > viewer.halfTall + 10f || !viewer.Clear(stand + Vector3.up * 1.3f)) return false;
             if (!Ground(stand, 3f, 2f, out RaycastHit hit) || hit.normal.y < 0.93f || !Dry(hit.point) || Homely(hit.point)) return false;

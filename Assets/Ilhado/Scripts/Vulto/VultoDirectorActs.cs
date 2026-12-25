@@ -5,7 +5,6 @@ namespace Ilhado
 {
     public sealed partial class VultoDirector
     {
-        const float noticeTime = 0.4f;
         const float probeGap = 0.12f;
         const float probeMargin = 0.03f;
         const float hurryPace = 2.8f;
@@ -58,8 +57,6 @@ namespace Ilhado
         int clearCount;
         int glanceTicket;
         int fitting;
-        float glance;
-        int beheld;
         float nextGlance;
 
         internal VultoSpot act => spot;
@@ -303,9 +300,8 @@ namespace Ilhado
             rushed = false;
             alarmed = pressed = false;
             nextDeeper = 0f;
-            probe = hiddenProbes = glanceTicket = 0;
-            glance = nextGlance = 0f;
-            beheld = 0;
+            probe = hiddenProbes = 0;
+            Unlearn();
             nextProbe = 0f;
             noticed = false;
             flashCount = 0;
@@ -393,7 +389,6 @@ namespace Ilhado
             if (spot.kind == VultoKind.Lightning) return;
             alarmed = true;
             if (brisk) pace = Mathf.Max(pace, 3.3f);
-            noticed |= clearNow || seenTime > 0.1f;
             walking = true;
         }
 
@@ -407,12 +402,12 @@ namespace Ilhado
             float dt = Time.deltaTime;
             actor.gazePoint = viewer.eye;
             Watch(dt);
+            Behold(dt);
             Quiet();
             if (Startled()) return;
             if (!walking && Bumped())
             {
                 walking = true;
-                noticed |= clearNow;
                 pace = spot.speed * 1.6f;
             }
             if (mode == Mode.Leave && spot.kind != VultoKind.Glimpse && spot.kind != VultoKind.Window && spot.kind != VultoKind.Cave) Hurry(dt);
@@ -568,7 +563,6 @@ namespace Ilhado
         void Pass(float dt)
         {
             if (Rewind()) return;
-            Glance();
             if (firstSeen >= 0f && Time.time - firstSeen < dt * 1.5f && spot.ambush) pace = Mathf.Clamp((spot.hiddenFrom - 0.3f - arc) / 0.56f, 1.3f, 3.2f);
             if (seenTime > 0.42f) pace = Mathf.MoveTowards(pace, 3.4f, dt * 5f);
             Follow(dt, false);
@@ -599,18 +593,11 @@ namespace Ilhado
 
         void Stare(float dt)
         {
-            bool centred = clearNow && viewer.scoped && viewer.Aside(actor.transform.position + Vector3.up) < viewer.halfTall * 0.82f;
             unscopedTime = viewer.scoped ? 0f : unscopedTime + dt;
-            if (centred) lookTime += dt;
-            if (!noticed && lookTime > 0.06f)
-            {
-                noticed = true;
-                lookTime = 0f;
-                traced?.Invoke("achado", actor);
-            }
             if (!noticed)
             {
-                if (Unseen(0.2f) && (!viewer.scoped || Time.time - beganAt > 50f || viewer.Aside(actor.transform.position) > viewer.halfWide + 28f)) Vanish("fora");
+                if (veiledTime > veiledLimit && Unseen(0.5f)) Vanish("fora");
+                else if (Unseen(0.2f) && (!viewer.scoped || Time.time - beganAt > 50f || viewer.Aside(actor.transform.position) > viewer.halfWide + 28f)) Vanish("fora");
                 else if (unscopedTime > 2f) walking = true;
             }
             else
@@ -620,7 +607,7 @@ namespace Ilhado
                     Vanish("fora");
                     return;
                 }
-                if (!walking && (lookTime > patienceTime || Time.time - firstSeen > patienceTime + 2.5f)) walking = CoverHolds();
+                if (!walking && (lookTime > patienceTime || Time.time - noticedAt > patienceTime + 2.5f)) walking = CoverHolds();
             }
             if (actor == null) return;
             if (!walking) return;
@@ -670,21 +657,6 @@ namespace Ilhado
 
         bool brisk => spot.kind == VultoKind.Glimpse || spot.kind == VultoKind.Window;
 
-        void Glance()
-        {
-            if (glanceTicket > 0)
-            {
-                if (!lens.Ready(glanceTicket)) return;
-                glance = lens.Take(glanceTicket, probeShares, probePixels, out int _, out Vector3 _) ? lens.shapeShare : 0f;
-                glanceTicket = 0;
-                nextGlance = Time.time + (brisk ? 0.02f : 0.3f);
-                if (glance > 0.12f) beheld++;
-            }
-            if (Time.time < nextGlance || !(brisk ? insideNow : clearNow)) return;
-            Vector3 middle = actor.transform.position + Vector3.up * 1.1f;
-            glanceTicket = lens.Ask(viewer.view, middle, body, 0, 0, 0f, actor, Vector3.Distance(viewer.eye, middle) + 4f);
-        }
-
         void Hurry(float dt)
         {
             Vector3 toward = actor.transform.position - viewer.eye;
@@ -716,18 +688,7 @@ namespace Ilhado
         void Watchful(float dt)
         {
             bool coming = Emerge(dt);
-            float aside = viewer.Aside(actor.transform.position + Vector3.up * 1.2f);
-            Glance();
             Hurry(dt);
-            bool seen = clearCount >= 2 && glance > 0.16f;
-            bool looked = seen && aside < (viewer.scoped ? viewer.halfTall * 0.85f : 15f);
-            if (looked) lookTime += dt;
-            else if (seen) lookTime += dt * 0.4f;
-            if (!noticed && lookTime > noticeTime)
-            {
-                noticed = true;
-                traced?.Invoke("achado", actor);
-            }
             float distance = viewer.Near(actor.transform.position);
             if (coming) return;
             pressed = distance < Danger(spot.hiddenFrom - arc);
@@ -743,7 +704,7 @@ namespace Ilhado
                     return;
                 }
             }
-            if (!noticed && (pressed || Time.time - beganAt > 100f) && Unseen(0.5f) || distance < 30f && outTime > 0.15f && Unseen(0.5f) || outTime > (noticed ? 2.2f : natural ? 15f : 8f) && Unseen(0.5f))
+            if (!noticed && (pressed || Time.time - beganAt > 100f || veiledTime > veiledLimit) && Unseen(0.5f) || distance < 30f && outTime > 0.15f && Unseen(0.5f) || outTime > (noticed ? 2.2f : natural ? 15f : 8f) && Unseen(0.5f))
             {
                 Vanish("fora");
                 return;
@@ -757,13 +718,11 @@ namespace Ilhado
         void Descend(float dt)
         {
             if (Rewind()) return;
-            Glance();
             Vector3 toward = spot.mouth - viewer.eye;
             float distance = toward.magnitude;
             float closing = distance > 0.1f ? Vector3.Dot(viewer.drift, toward / distance) : 0f;
             rushed = closing > 2.5f && distance < 60f;
             pace = Mathf.MoveTowards(pace, rushed || alarmed ? 2.6f : spot.speed, dt * 4f);
-            if (!noticed && seenTime > 0.25f) noticed = true;
             Follow(dt, false);
             Gather(dt);
             if (firstSeen >= 0f && outTime > 1.6f && Unseen(0.5f))
@@ -928,17 +887,7 @@ namespace Ilhado
             for (int i = 0; i < trail.Count; i++) spot.Extend(trail[i]);
         }
 
-        bool Happened()
-        {
-            switch (spot.kind)
-            {
-                case VultoKind.Scope:
-                case VultoKind.Balcony:
-                case VultoKind.Ridge: return noticed;
-                case VultoKind.Lightning: return firstSeen >= 0f;
-                default: return beheld > 0;
-            }
-        }
+        bool Happened() => noticed;
 
         void Interrupted()
         {
@@ -957,7 +906,7 @@ namespace Ilhado
             if (!happened)
             {
                 mode = Mode.Seek;
-                nextTry = Time.time + (natural ? 4f : 0.4f);
+                nextTry = Time.time + (brushed > brushSeconds ? natural ? brushRest : brushPause : natural ? 4f : 0.4f);
                 return;
             }
             mode = Mode.Idle;

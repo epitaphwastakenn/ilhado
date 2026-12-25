@@ -57,6 +57,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("vultoNatural", (current, agent, t) => Drive(current, agent, t, Natural));
             AutoPilot.RegisterMode("vultoLente", (current, agent, t) => Drive(current, agent, t, Lens));
             AutoPilot.RegisterMode("vultoReacao", (current, agent, t) => Drive(current, agent, t, React));
+            RegisterMore();
         }
 
         static void Drive(AutoPilot current, PlayerAgent agent, float t, System.Func<IEnumerator> run)
