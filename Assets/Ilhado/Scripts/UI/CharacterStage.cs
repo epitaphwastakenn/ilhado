@@ -48,6 +48,7 @@ namespace Ilhado
             body.name = "StageModel";
             character = body.GetComponentInChildren<CharacterModel>(true);
             character.rushLook = true;
+            character.closeUp = true;
             lens = PortraitRig.AddCamera(transform, -20f);
             PortraitRig.AddLights(transform, lights);
             current = goal = new PortraitFrame(20f, 4f, 0f, 0.98f, 2.3f);

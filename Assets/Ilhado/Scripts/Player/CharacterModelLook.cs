@@ -15,6 +15,7 @@ namespace Ilhado
 
         public Material viewMaterial { get; private set; }
         public bool rushLook { get; set; }
+        public bool closeUp { get; set; }
         public bool lookReady { get; private set; }
         public bool lookBusy => lookQueued || pendingLook != null;
         public int lookWidth { get; private set; }
@@ -208,6 +209,7 @@ namespace Ilhado
                 Discard(skinMesh);
                 skinMesh = order.body.ToMesh("CharacterLook", skinBounds, FitBones(order.profile, morph));
                 skin.sharedMesh = skinMesh;
+                Coarsen();
                 skin.localBounds = skinBounds;
             }
             if (order.wantsPaint)

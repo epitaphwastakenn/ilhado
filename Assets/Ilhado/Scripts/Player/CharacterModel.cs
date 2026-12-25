@@ -461,20 +461,19 @@ namespace Ilhado
         const int shapePace = 12;
         const float middleReach = 24f;
         const float roughReach = 55f;
+        const float wideView = 0.577f;
         static int shapeTurns;
         readonly int shapeTurn = shapeTurns++ % shapePace;
-        int shapeLevel;
 
         void Coarsen()
         {
+            if (skin == null) return;
             Camera view = Game.pixels != null ? Game.pixels.sourceCamera : null;
-            if (skin == null || view == null || GraphicsApplier.current == null) return;
-            float away = Vector3.Distance(view.transform.position, transform.position) / GraphicsApplier.current.sight.detail;
+            float away = 0f;
+            if (!closeUp && view != null && GraphicsApplier.current != null) away = Vector3.Distance(view.transform.position, transform.position) * Mathf.Min(1f, Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad) / wideView) / GraphicsApplier.current.sight.detail;
             int level = away > roughReach ? 2 : away > middleReach ? 1 : 0;
             level = skinMesh != null ? Mathf.Min(level, skinMesh.lodCount - 1) : 0;
-            if (level == shapeLevel) return;
-            shapeLevel = level;
-            skin.forceMeshLod = (short)level;
+            if (level != skin.forceMeshLod) skin.forceMeshLod = (short)level;
         }
 
         void StepSeen(float deltaTime)
