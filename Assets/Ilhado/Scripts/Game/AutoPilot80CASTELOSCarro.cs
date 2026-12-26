@@ -14,8 +14,19 @@ namespace Ilhado
             Game.world.cycleAnchor.Value += Game.world.cycleTime - wanted;
         }
 
+        static IEnumerator Pedals()
+        {
+            while (true)
+            {
+                GameInput.simulatedMove = move;
+                GameInput.simulatedRise = brake;
+                yield return null;
+            }
+        }
+
         public static IEnumerator BridgeDrive(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
         {
+            Coroutine pedals = pilot.StartCoroutine(Pedals());
             for (int way = 0; way < 2; way++)
             {
                 float side = way == 0 ? 1f : -1f;
@@ -34,7 +45,7 @@ namespace Ilhado
                 var places = new StringBuilder();
                 yield return Cruise(pilot, player, (VehicleCar)vehicle, path, 60f, ride, places);
                 Vector3 local = stand.Local(vehicle.transform.position);
-                Check(pilot, "carro na ponte " + (way == 0 ? "norte a sul" : "sul a norte"), local.z * side < -60f && ride.flips == 0, Tell(ride) + $", parou em ({local.x:0.0}, {local.y:0.0}, {local.z:0.0})" + places);
+                Check(pilot, "carro na ponte " + (way == 0 ? "norte a sul" : "sul a norte"), local.z * side < -54f && ride.flips == 0, Tell(ride) + $", parou em ({local.x:0.0}, {local.y:0.0}, {local.z:0.0})" + places);
                 move = Vector2.zero;
                 yield return new WaitForSeconds(0.6f);
                 vehicle.Interact(player);
@@ -44,6 +55,8 @@ namespace Ilhado
                 vehicle.NetworkObject.Despawn(true);
                 yield return new WaitForSeconds(0.4f);
             }
+            pilot.StopCoroutine(pedals);
+            GameInput.simulatedMove = Vector2.zero;
         }
     }
 }

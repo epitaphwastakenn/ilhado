@@ -207,8 +207,11 @@ namespace Ilhado
             }
             pilot.Note($"{(low && back && worst < 0.5f ? "OK" : "FALHA")} elevador: desceu {low}, subiu {back}, maior folga do pé ao piso {worst:0.00} m, sem chão por {loose:0.0} s");
             player.motor.Face(lift.transform.eulerAngles.y, 0f);
-            GameInput.simulatedMove = new Vector2(0f, 1f);
-            yield return new WaitForSeconds(1.4f);
+            for (float step = 0f; step < 1.4f; step += Time.deltaTime)
+            {
+                GameInput.simulatedMove = new Vector2(0f, 1f);
+                yield return null;
+            }
             GameInput.simulatedMove = Vector2.zero;
             Vector3 out_ = Quaternion.Inverse(lift.transform.rotation) * (player.transform.position - lift.transform.position);
             pilot.Note($"{(out_.z > 1.5f && Mathf.Abs(player.transform.position.y - lift.topLevel) < 0.6f ? "OK" : "FALHA")} saída do elevador em cima: andou {out_.z:0.0} m, altura {player.transform.position.y - lift.topLevel:0.00}");
@@ -255,7 +258,7 @@ namespace Ilhado
             player.ServerTeleport(stand.World(new Vector3(17.5f, -4.6f, -18f)), stand.yaw + 180f);
             yield return new WaitForSeconds(1.5f);
             pilot.Note($"na capela: nadando {player.motor.isSwimming}, mergulhado {player.motor.isDiving}, olho a {player.motor.eyeDepth:0.00} m");
-            yield return Swim(pilot, player, stand, new[] { new Vector3(17.5f, -6.0f, -25.4f), new Vector3(17.5f, -8.7f, -25.0f), new Vector3(17.5f, -9.9f, -22f), new Vector3(17.5f, -12.2f, -18.6f), new Vector3(17.5f, -13.2f, -16.2f), new Vector3(17.5f, -12.9f, -14.4f) }, "cripta");
+            yield return Swim(pilot, player, stand, new[] { new Vector3(17.5f, -6.4f, -26.4f), new Vector3(17.5f, -7.9f, -25.6f), new Vector3(17.5f, -9.1f, -23.8f), new Vector3(17.5f, -11.2f, -20.6f), new Vector3(17.5f, -12.9f, -18f), new Vector3(17.5f, -13.2f, -16.2f), new Vector3(17.5f, -12.9f, -14.4f) }, "cripta");
             pilot.Shot("cripta_embaixo");
             yield return null;
             GameInput.simulatedRise = true;
