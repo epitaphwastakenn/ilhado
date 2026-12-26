@@ -323,7 +323,7 @@ namespace Ilhado.EditorTools
             Color thin = Color.Lerp(air.fogColor, Color.white, 0.2f);
             air.fog = FxParticles.Add(air.transform, new FxSpec { name = "NeblinaBaixa", kind = FxKind.Volume, material = BuildKit.Load<Material>(AssetPaths.materials + "/Fx/FxSmokeDrift.mat"), loop = true, prewarm = true, rate = 2.6f, limit = 48, duration = 10f, life = new Vector2(12f, 18f), speed = new Vector2(0f, 0.12f), size = new Vector2(6f, 10f), aspect = 0.26f, turn = new Vector2(-6f, 6f), mirror = true, spin = new Vector2(-1.5f, 1.5f), shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), radius = 50f, position = new Vector3(0f, 0.7f, 0f), rise = new Vector2(0f, 0.02f), colorA = thick, colorB = thin, framePower = 0.9f, startFrame = new Vector2(0.3f, 0.45f), frameSpan = 0.35f, fade = FxParticles.Alpha((0f, 0f), (0.25f, 0.22f), (0.7f, 0.19f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.8f), (1f, 1.3f)), noise = 0.25f, noiseScale = 0.08f, noiseSpeed = 0.1f, fireLight = 0f, fudge = 6f, maxSize = 1.4f });
             air.motes = Motes(air.transform, biome);
-            air.volume = Mood(air.transform, "Ar_" + theme, cavern ? -12f : tundra ? -34f : desert ? -22f : -26f, Color.Lerp(Color.white, air.lightTint, 0.6f), 0.3f, 0.22f, 6f);
+            air.volume = Mood(air.transform, "Ar_" + theme, cavern ? -2f : tundra ? -34f : desert ? -22f : -26f, Color.Lerp(Color.white, air.lightTint, cavern ? 0.15f : 0.6f), cavern ? 0.25f : 0.3f, cavern ? 0.16f : 0.22f, 6f);
             air.sickness = Mood(air.transform, "Enjoo", -46f, new Color(0.84f, 1f, 0.66f), 0.46f, 0.85f, 7f);
         }
 

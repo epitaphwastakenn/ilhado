@@ -435,9 +435,15 @@ namespace Ilhado
 
         static float Dark(DayNightCycle cycle) => cycle != null ? 1f - Mathf.Pow(1f - cycle.nightBlend, 1.8f) : 0f;
 
-        float AmbientLift() => biome == Biome.Cavern ? 2f : 1f;
+        float AmbientLift() => biome == Biome.Cavern ? 2.25f : 1f;
 
-        float GlowLift() => biome == Biome.Cavern ? 2.1f : 1f;
+        Color AmbientCast() => biome == Biome.Cavern ? new Color(0.92f, 0.86f, 0.74f) : lightTint;
+
+        Color DeepSheen(Color sheen) => biome == Biome.Cavern ? new Color(0.5f, 0.4f, 0.42f) : sheen;
+
+        float LampFloor() => biome == Biome.Cavern ? 0.8f : 0f;
+
+        float GlowLift() => biome == Biome.Cavern ? 2.6f : 1f;
 
         Color Sheen() => biome == Biome.Tundra ? new Color(0.3f, 0.76f, 0.95f) : biome == Biome.Desert ? new Color(0.92f, 0.8f, 0.34f) : biome == Biome.Cavern ? new Color(0.95f, 0.24f, 0.3f) : new Color(0.46f, 0.95f, 0.3f);
 
@@ -453,9 +459,9 @@ namespace Ilhado
             float amount = presence * 0.88f;
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, haze, amount);
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, Mathf.Lerp(fogDensity, caveDensity, cave), amount);
-            Color filter = Color.Lerp(Color.white, lightTint, presence * (1f - cave * 0.75f)) * Mathf.Lerp(1f, 1.3f * AmbientLift(), presence);
+            Color filter = Color.Lerp(Color.white, AmbientCast(), presence * (1f - cave * 0.75f)) * Mathf.Lerp(1f, 1.3f * AmbientLift(), presence);
             float dim = Mathf.Lerp(1f, 0.34f, cave * presence);
-            Color lift = sheen * (nightAmbient * presence * Mathf.Max(dark, cave)) + closedLight * (presence * dark * cave);
+            Color lift = Color.Lerp(sheen, DeepSheen(sheen), cave) * (nightAmbient * presence * Mathf.Max(dark, cave)) + closedLight * (presence * dark * cave);
             RenderSettings.ambientSkyColor = RenderSettings.ambientSkyColor * filter * dim + lift;
             RenderSettings.ambientEquatorColor = RenderSettings.ambientEquatorColor * filter * dim + lift;
             RenderSettings.ambientGroundColor = RenderSettings.ambientGroundColor * filter * dim + lift * 0.7f;
@@ -530,6 +536,7 @@ namespace Ilhado
             }
             float time = Time.time;
             float dark = Dark(Game.dayNight);
+            float dim = Mathf.Max(dark, LampFloor());
             bool arriving = near && !gathered;
             if (near && (look || !gathered)) Gather(eye);
             else if (!near && gathered) Douse();
@@ -546,7 +553,7 @@ namespace Ilhado
                 if (!lit) continue;
                 float wave = Mathf.PerlinNoise(time * lamp.speed + i * 7.3f, i * 3.1f);
                 float broken = lamp.flicker > 0.6f && Mathf.PerlinNoise(time * 7f + i, 9.7f) < 0.34f ? 0.08f : 1f;
-                float force = Mathf.Lerp(1f, nightLamps, Mathf.Max(dark, i < shelter.Length ? shelter[i] : 0f));
+                float force = Mathf.Lerp(1f, nightLamps, Mathf.Max(dim, i < shelter.Length ? shelter[i] : 0f));
                 lamp.light.intensity = lamp.intensity * force * Mathf.Clamp01((lampReach - away) / lampFade) * (1f - lamp.flicker * wave * 0.8f) * broken * (lamp.shade != null ? lamp.shade.gain : 1f);
             }
             if (block == null) block = new MaterialPropertyBlock();
