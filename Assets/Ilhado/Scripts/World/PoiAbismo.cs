@@ -68,8 +68,6 @@ namespace Ilhado
             {
                 AbismoSet.Skin skin = set.skins[i];
                 if (skin.renderer == null) continue;
-                Mesh mesh = skin.renderer.GetComponent<MeshFilter>().sharedMesh;
-                FarShapes.Add(skin.renderer, mesh, skin.layer == AbismoSet.furnitureLayer);
                 if (skin.layer == AbismoSet.shellLayer) continue;
                 Bounds room = skin.renderer.bounds;
                 float reach = skin.layer == AbismoSet.detailLayer ? AbismoReach.detailReach : AbismoReach.furnitureReach;

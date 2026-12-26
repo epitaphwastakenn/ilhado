@@ -15,7 +15,14 @@ namespace Ilhado
     {
         readonly List<TerrainAnchor> anchors = new List<TerrainAnchor>();
 
-        public IReadOnlyList<TerrainAnchor> caveAnchors => anchors;
+        public IReadOnlyList<TerrainAnchor> caveAnchors
+        {
+            get
+            {
+                if (biome == Biome.Cavern && anchors.Count == 0) CavernAnchors();
+                return anchors;
+            }
+        }
 
         void BuildAnchors()
         {

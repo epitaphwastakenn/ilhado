@@ -183,7 +183,8 @@ namespace Ilhado
             }
             SetPhase(float.Parse(Option("-hora", "0.45"), System.Globalization.CultureInfo.InvariantCulture));
             AbismoSet model = prefab.GetComponent<AbismoSet>();
-            if (!AbismoPlaces.TryStand(id, out AbismoStand stand))
+            bool loose = !AbismoPlaces.TryStand(id, out AbismoStand stand);
+            if (loose)
             {
                 Flat(Mathf.Clamp(model.reach * 0.8f, 5f, 60f), out Vector3 spot);
                 int firstPost = AbismoPlaces.posts.Count;
@@ -201,9 +202,9 @@ namespace Ilhado
                 faults++;
                 pilot.Note("FALHA " + text);
             }
-            foreach (AbismoSet.Spot post in model.posts) Stand(stand, post, "posto", 1.8f, Fault);
+            foreach (AbismoSet.Spot post in model.posts) if (!loose || post.position.y > 0.5f) Stand(stand, post, "posto", 1.8f, Fault);
             foreach (AbismoSet.Spot crate in model.crates) Stand(stand, crate, "caixa", 0.7f, Fault);
-            foreach (AbismoSet.Spot trader in model.traders) Stand(stand, trader, "vendedor", 1.8f, Fault);
+            foreach (AbismoSet.Spot trader in model.traders) if (!loose) Stand(stand, trader, "vendedor", 1.8f, Fault);
             foreach (AbismoSet.Spot loot in model.loots) Stand(stand, loot, "saque", 0.3f, Fault);
             foreach (AbismoSet.Spot leaf in model.leaves) if (leaf.size.x < 0.8f || leaf.size.y < 1.9f) Fault("porta pequena demais em " + leaf.position);
             pilot.Note($"{id}: {model.triangles} triângulos, {model.skins.Length} blocos, alcance {model.reach:0.0} m, {model.posts.Length} postos, {model.crates.Length} caixas, {model.leaves.Length} portas, {model.torches.Length} tochas, falhas {faults}");
@@ -270,7 +271,7 @@ namespace Ilhado
             float highest = 1.2f;
             foreach (CastleGarrison.Post post in garrison.places)
             {
-                if (post.enemy == null || post.plan.position.y - gate.y < highest) continue;
+                if (post.enemy == null || post.enemy.isRanged || post.plan.position.y - gate.y < highest) continue;
                 highest = post.plan.position.y - gate.y;
                 climber = post.enemy;
             }

@@ -11,6 +11,7 @@ namespace Ilhado.EditorTools
 
         public static void Run()
         {
+            if (FireMaterials.flora == null) FireMaterials.Run();
             Material lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             Material glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             Material particle = BuildKit.Load<Material>(AssetPaths.particleMaterial);

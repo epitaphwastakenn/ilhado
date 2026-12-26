@@ -50,11 +50,13 @@ namespace Ilhado
             public Vector2 center;
             public float reach;
             public float level;
+            public bool cut;
         }
 
         const float lakeReach = 152f;
         const float bayReach = 92f;
         const float isletReach = 34f;
+        const float lakeLimit = 400f;
         const float plainLevel = 4.6f;
         const float trailHalf = 8f;
         const float wallStart = 592f;
@@ -62,15 +64,16 @@ namespace Ilhado
         const float wallReach = 64f;
         const float chasmHalf = 19.5f;
         const float chasmFloor = 6f;
-        const float bridgeCalm = 52f;
+        const float bridgeCalm = 64f;
+        const float chasmStraight = 80f;
         const float sitePad = 7f;
         const float warpReach = 14f;
         const float mesaBend = 19f;
         const float mesaChip = 5.5f;
         const float strataHeight = 7.5f;
         const float strataDepth = 0.82f;
-        const float anchorStep = 14f;
-        const float anchorDrop = 17f;
+        const float anchorStep = 3.5f;
+        const float anchorDrop = 16f;
         const int anchorSides = 18;
 
         static readonly CavernSite[] noSites = new CavernSite[0];
@@ -94,6 +97,7 @@ namespace Ilhado
         Vector2 nadirHeart;
         Vector2 castleHeart;
         Vector2 bridgeHeart;
+        Vector2 chasmWay;
 
         public IReadOnlyList<CavernSite> cavernSites => caverns;
         public IReadOnlyList<CavernDraft> cavernDrafts => drafts;
@@ -165,7 +169,6 @@ namespace Ilhado
             CavernStreams();
             CavernPlaces();
             CavernPonds();
-            CavernAnchors();
         }
 
         void CavernAnchors()
@@ -173,14 +176,22 @@ namespace Ilhado
             for (int i = 0; i < mesas.Count; i++)
             {
                 Mesa mesa = mesas[i];
-                if (mesa.level < 26f) continue;
-                float reach = mesa.radius + anchorStep;
+                if (mesa.level < 21f) continue;
                 for (int k = 0; k < anchorSides; k++)
                 {
                     Vector2 direction = Polar(k * Mathf.PI * 2f / anchorSides + mesa.phase, 1f);
-                    Vector2 foot = mesa.center + direction * reach;
-                    if (foot.magnitude > wallStart - 60f || mesa.level + seaLevel - Sample(foot.x, foot.y) < anchorDrop) continue;
-                    AddAnchor(foot, -direction, mesa.level, reach);
+                    float before = float.MaxValue;
+                    for (float reach = mesa.radius * 0.7f; reach < mesa.radius + 66f; reach += anchorStep)
+                    {
+                        Vector2 foot = mesa.center + direction * reach;
+                        if (foot.magnitude > wallStart - 70f) break;
+                        float ground = Sample(foot.x, foot.y);
+                        bool level = before - ground < 1f;
+                        before = ground;
+                        if (!level || mesa.level + seaLevel - ground < anchorDrop) continue;
+                        AddAnchor(foot, -direction, mesa.level, reach);
+                        break;
+                    }
                 }
             }
         }
@@ -280,17 +291,34 @@ namespace Ilhado
             Climb(-187f, -187f, 3f, -214f, -214f, 3f, -232f, -232f, 3.2f, -240f, -250f, 4.4f, -244f, -268f, 5.6f);
             causeway = trails[trails.Count - 1];
             trails.Remove(causeway);
-            Vector2[] line = { Plan(100f, 640f), Plan(98.6f, 540f), Plan(100f, 440f), Plan(101.4f, 350f), Plan(99f, 285f), Plan(98f, 236f) };
-            var floors = new List<float> { 7f, 6.5f, 6f, 5.4f, 4.8f, 4.4f };
-            var controls = new List<Vector2>();
-            for (int i = 0; i < line.Length; i++) controls.Add(PlacePlan(line[i]));
+            Vector2 along = (Plan(101.4f, 350f) - Plan(98.6f, 540f)).normalized * chasmStraight;
+            chasmWay = (PlacePlan(Plan(100f, 440f) + along) - PlacePlan(Plan(100f, 440f) - along)).normalized;
+            var controls = new List<Vector2> { PlacePlan(Plan(100f, 640f)) };
+            var floors = new List<float> { 7f };
+            AddStraight(controls, 16);
+            for (int i = 1; i < controls.Count; i++) floors.Add(chasmFloor);
+            controls.Add(PlacePlan(Plan(99f, 285f)));
+            floors.Add(4.8f);
+            controls.Add(PlacePlan(Plan(98f, 236f)));
+            floors.Add(4.4f);
             chasm = Lay(controls, floors, 5f);
+        }
+
+        void AddStraight(List<Vector2> controls, int steps)
+        {
+            Vector2 middle = PlacePlan(Plan(100f, 440f));
+            for (int i = 0; i <= steps; i++) controls.Add(middle + chasmWay * Mathf.Lerp(-chasmStraight, chasmStraight, i / (float)steps));
         }
 
         void Flow(params float[] values)
         {
             var controls = new List<Vector2>();
             for (int i = 0; i + 1 < values.Length; i += 2) controls.Add(PlacePlan(new Vector2(values[i], values[i + 1])));
+            Flow(controls);
+        }
+
+        void Flow(List<Vector2> controls)
+        {
             var bed = new Spine(controls, 5f);
             streamBeds.Add(bed);
             streams.Add(bed.points);
@@ -298,8 +326,12 @@ namespace Ilhado
 
         void CavernStreams()
         {
-            Vector2 a = Plan(99f, 610f), b = Plan(100f, 440f), c = Plan(101f, 350f), d = Plan(99f, 285f), e = Plan(97f, 210f), f = Plan(95f, 104f);
-            Flow(a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y, e.x, e.y, f.x, f.y);
+            var gorge = new List<Vector2> { PlacePlan(Plan(99f, 610f)) };
+            AddStraight(gorge, 16);
+            gorge.Add(PlacePlan(Plan(99f, 285f)));
+            gorge.Add(PlacePlan(Plan(97f, 210f)));
+            gorge.Add(PlacePlan(Plan(95f, 104f)));
+            Flow(gorge);
             Flow(-206f, 566f, -176f, 480f, -146f, 424f, -128f, 372f, -112f, 326f, -92f, 262f, -74f, 200f, -58f, 138f, -42f, 98f);
             Flow(-330f, -500f, -296f, -420f, -272f, -348f, -258f, -292f, -232f, -252f, -200f, -226f);
         }
@@ -319,6 +351,17 @@ namespace Ilhado
             cavernGates.Add(yaws);
         }
 
+        void Straighten(int index)
+        {
+            CavernSite bridge = caverns[index];
+            float yaw = Mathf.Atan2(-chasmWay.y, chasmWay.x) * Mathf.Rad2Deg;
+            if (Mathf.Abs(Mathf.DeltaAngle(yaw, bridge.yaw)) > 90f) yaw += 180f;
+            bridge.yaw = Mathf.Repeat(yaw, 360f);
+            caverns[index] = bridge;
+            cavernGates[index][0] = yaw;
+            cavernGates[index][1] = yaw + 180f;
+        }
+
         void Lift(float angle, float distance, float radius, float top)
         {
             Vector2 plan = Plan(angle, distance);
@@ -331,6 +374,7 @@ namespace Ilhado
             Site("cidadela", 0f, 440f, 80f, 92f, 0f, 357f);
             Site("geodo", 55f, 430f, 120f, 46f);
             Site("ponte", 100f, 440f, 60f, 48f, 444f, -13f, 422f, -139f);
+            Straighten(caverns.Count - 1);
             Site("nadir", 145f, 430f, 94f, 20f, 308f, -277f);
             Site("ferro", 185f, 450f, 60f, 38f, 8f, -409f);
             Site("afundado", 225f, 265f, 60f, 3f, -232f, -232f);
@@ -340,7 +384,7 @@ namespace Ilhado
             Site("mercador", 291f, 412f, 28f, 17f, -358f, 130f);
             for (int i = 1; i < caverns.Count; i++)
             {
-                if (caverns[i].radius < 100f && caverns[i].id != "afundado") pads.Add(new Pad { center = caverns[i].center, reach = caverns[i].radius + sitePad, level = caverns[i].level - seaLevel });
+                if (caverns[i].radius < 100f && caverns[i].id != "afundado") pads.Add(new Pad { center = caverns[i].center, reach = caverns[i].radius + sitePad, level = caverns[i].level - seaLevel, cut = caverns[i].id == "ponte" });
             }
             TryCavernSite("afundado", out sunken);
             TryCavernSite("geodo", out CavernSite heart);
@@ -392,6 +436,7 @@ namespace Ilhado
             float calm = 1f;
             float pad = 0f;
             float padLevel = 0f;
+            bool cut = false;
             for (int i = 0; i < pads.Count; i++)
             {
                 Pad site = pads[i];
@@ -404,14 +449,16 @@ namespace Ilhado
                 if (away > 0.4f) continue;
                 pad = 1f - SmoothStep01(away / 0.4f);
                 padLevel = site.level;
+                cut = site.cut;
             }
             height += (Undulation(x, z) + Outcrop(x, z)) * rough * calm;
-            if (pad > 0f) height = Mathf.Lerp(height, padLevel, pad);
+            if (cut) height = Mathf.Lerp(height, padLevel, pad);
             height = CarveChasm(x, z, height, ref traits);
             height = CarveStreams(x, z, height, ref traits);
             height = FollowTrails(x, z, height);
             height = CarveLake(x, z, radius, height, ref traits);
-            float wall = radius > wallStart - wallReach - 30f ? SmoothStep01((radius - wallStart - Bulge(x, z)) / 22f) : 0f;
+            if (pad > 0f && !cut) height = Mathf.Lerp(height, padLevel, pad);
+            float wall = radius > wallStart + 58f ? 1f : radius > wallStart - wallReach - 30f ? SmoothStep01((radius - wallStart - Bulge(x, z)) / 22f) : 0f;
             if (wall > 0f) height += wall * (wallRise + noise.Sample(x * 0.03f + 61f, z * 0.03f + 12f) * 6f) + Mathf.Max(0f, radius - wallStart - 22f) * 0.45f;
             traits.mountain = wall;
             Tint(x, z, height, ref traits);
@@ -541,6 +588,7 @@ namespace Ilhado
 
         float CarveLake(float x, float z, float radius, float height, ref TerrainTraits traits)
         {
+            if (radius > lakeLimit) return height;
             float ragged = noise.Sample(x * 0.014f + coastOffset.x, z * 0.014f + coastOffset.y) * 9f + noise.Sample(x * 0.05f + coastOffset.y, z * 0.05f + coastOffset.x) * 2.5f;
             float cove = noise.Sample(x * 0.0082f + coastOffset.y + 19f, z * 0.0082f + coastOffset.x + 43f) * 30f + noise.Sample(x * 0.025f + coastOffset.x + 7f, z * 0.025f + coastOffset.y + 5f) * 8f;
             float lake = radius - lakeReach + ragged + cove;
