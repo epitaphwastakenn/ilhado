@@ -170,7 +170,7 @@ namespace Ilhado
         {
             Hud hud = Game.ui != null ? Game.ui.hud : null;
             VehicleStation station = arms != null && arms.IsSpawned && hud != null && hud.isVisible ? arms.current : null;
-            bool show = station != null;
+            bool show = station != null && station.kind != VehicleWeaponKind.BallisticMissile;
             if (show != visible)
             {
                 visible = show;

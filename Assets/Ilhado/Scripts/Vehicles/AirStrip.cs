@@ -7,7 +7,7 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class AirStrip
     {
-        const float approachReach = 430f;
+        const float approachReach = 650f;
 
         public struct Line
         {
@@ -55,6 +55,25 @@ namespace Ilhado
                 found = line;
             }
             return best < approachReach;
+        }
+
+        public static bool On(Vector3 position, float heading, out float left)
+        {
+            left = 0f;
+            for (int i = 0; i < lines.Count; i++)
+            {
+                Line line = lines[i];
+                float turned = Mathf.Abs(Mathf.DeltaAngle(heading, line.yaw));
+                if (turned > 30f && turned < 150f || Mathf.Abs(position.y - line.start.y) > 4f) continue;
+                Quaternion turn = Quaternion.Euler(0f, line.yaw, 0f);
+                Vector3 way = position - line.start;
+                float along = Vector3.Dot(way, turn * Vector3.forward);
+                float span = line.length;
+                if (Mathf.Abs(Vector3.Dot(way, turn * Vector3.right)) > line.width * 0.5f + 3f || along < -20f || along > span + 20f) continue;
+                left = turned < 90f ? span - along : along;
+                return true;
+            }
+            return false;
         }
 
         public static bool Closest(Vector3 position, out Line found)

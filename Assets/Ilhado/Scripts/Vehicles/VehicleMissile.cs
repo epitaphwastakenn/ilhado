@@ -75,6 +75,7 @@ namespace Ilhado
         [NonSerialized] public NetworkVariable<MissileFlight> flight = new NetworkVariable<MissileFlight>();
 
         static readonly RaycastHit[] hits = new RaycastHit[16];
+        static readonly List<VehicleMissile> airborne = new List<VehicleMissile>();
 
         VehicleArmament source;
         VehicleStation station;
@@ -95,6 +96,11 @@ namespace Ilhado
         bool whistling;
         float loudness;
         GroundCircle circle;
+
+        public static IReadOnlyList<VehicleMissile> flying => airborne;
+        public float secondsLeft => Mathf.Max(0f, flight.Value.duration - (float)(clock - flight.Value.time));
+
+        public static float FlightSeconds(float distance) => Mathf.Clamp(6.5f + distance / 62f, 7.5f, 18f);
 
         double clock => NetworkManager != null ? NetworkManager.ServerTime.Time : 0d;
 
@@ -123,7 +129,7 @@ namespace Ilhado
             made.moving = kind == VehicleWeaponKind.DumbBomb ? carried : carried + direction * Mathf.Min(24f, made.station.speed);
             float distance = Vector3.Distance(origin, point);
             float apex = kind == VehicleWeaponKind.DumbBomb ? made.gravity : Mathf.Clamp(distance * 0.42f, 70f, 230f);
-            float duration = Mathf.Clamp(6.5f + distance / 62f, 7.5f, 18f);
+            float duration = FlightSeconds(distance);
             made.wanted = new MissileFlight { kind = kind, origin = origin, velocity = kind == VehicleWeaponKind.BallisticMissile ? direction : made.moving, target = point, time = made.born, duration = duration, apex = apex };
             made.NetworkObject.Spawn(true);
             if (kind == VehicleWeaponKind.GuidedMissile && locked != 0 && from.NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(locked, out NetworkObject hunted) && hunted.TryGetComponent(out Vehicle prey)) prey.WarnMissile();
@@ -133,6 +139,7 @@ namespace Ilhado
         public override void OnNetworkSpawn()
         {
             if (IsServer) flight.Value = wanted;
+            airborne.Add(this);
             shownKnown = false;
             if (!CombatLibrary.canRender) return;
             for (int i = 0; i < flames.Length; i++) flames[i].Play(false);
@@ -151,6 +158,7 @@ namespace Ilhado
 
         public override void OnNetworkDespawn()
         {
+            airborne.Remove(this);
             if (wake != null && CombatLibrary.canRender) wake.OnDespawned();
             if (circle != null) Pools.Despawn(circle.gameObject);
             circle = null;

@@ -13,22 +13,20 @@ namespace Ilhado
         const float warnRoom = 90f;
         const float freeAngle = 84f;
         const float hardTouch = 13f;
-        const float guideReach = 330f;
-        const float guideHeight = 75f;
-        const float rollBrake = 9f;
+        const float rollBrake = 14f;
         const float coastTime = 3f;
         const float restTime = 0.8f;
 
         public float cruiseSpeed = 50f;
         public float fastSpeed = 64f;
         public float boostSpeed = 84f;
-        public float slowSpeed = 26f;
-        public float stallSpeed = 19f;
+        public float slowSpeed = 22f;
+        public float stallSpeed = 16f;
         public float liftSpeed = 25f;
         public float gearSpeed = 38f;
         public float thrust = 15f;
-        public float airBrake = 12f;
-        public float wheelBrake = 15f;
+        public float airBrake = 18f;
+        public float wheelBrake = 22f;
         public float turnRate = 64f;
         public float climbRate = 48f;
         public float bankLimit = 68f;
@@ -212,7 +210,7 @@ namespace Ilhado
             isLeaving = false;
             isStalling = false;
             isApproaching = false;
-            isGuided = false;
+            DropGuide();
             danger = 0f;
             sinking = 0f;
             climb = -Mathf.DeltaAngle(0f, turn.eulerAngles.x);
@@ -230,13 +228,14 @@ namespace Ilhado
             float across = Vector3.Dot(linear, side);
             bool powered = canRun && isDriven && spool > 0.9f;
             float push = powered ? input.move.y : 0f;
+            push = Settled(push, powered);
             bool hurry = powered && input.boost && push > 0.1f;
             isBoosting = hurry;
             float change;
             if (push > 0.05f) change = Mathf.Min((hurry ? boostSpeed : fastSpeed) - along, thrust * (hurry ? 1.5f : 1f) * push * dt);
-            else if (isDriven && input.move.y < -0.05f && along > 0.6f) change = -Mathf.Min(along, wheelBrake * dt);
-            else if (push < -0.05f) change = Mathf.Max(-3.6f - along, -5f * dt);
-            else change = -Mathf.Sign(along) * Mathf.Min(Mathf.Abs(along), (isDriven && !(GameSettings.safeFlight && landedAt > 0f) ? 3.2f : rollBrake) * dt);
+            else if (isDriven && input.move.y < -0.05f && along > 0.6f) change = -Mathf.Min(along, Mathf.Max(wheelBrake, StripBrake(position, along)) * dt);
+            else if (push < -0.05f && !brakeKept) change = Mathf.Max(-3.6f - along, -5f * dt);
+            else change = -Mathf.Sign(along) * Mathf.Min(Mathf.Abs(along), (isDriven && !(GameSettings.safeFlight && rolledOut) ? 3.2f : Mathf.Max(rollBrake, StripBrake(position, along))) * dt);
             along += change;
             across = Mathf.MoveTowards(across, 0f, 26f * dt);
             pace = along;
@@ -267,6 +266,7 @@ namespace Ilhado
         void Lift(bool powered)
         {
             isLanded = false;
+            rolledOut = false;
             takeoff = powered ? Time.fixedTime : -10f;
             Vector3 linear = body.linearVelocity;
             pace = Mathf.Max(Mathf.Abs(pace), linear.magnitude);
@@ -281,6 +281,9 @@ namespace Ilhado
         {
             isLanded = true;
             landedAt = Time.fixedTime;
+            throttleKept = true;
+            brakeKept = true;
+            rolledOut = true;
             isStalling = false;
             headingRate = 0f;
             TouchRpc(position, Mathf.Clamp01(sink / 6f));
@@ -311,14 +314,16 @@ namespace Ilhado
             if (lift > 0.05f) goalClimb = Mathf.Max(goalClimb, 12f) + 22f * lift;
             else if (lift < -0.05f) goalClimb = Mathf.Min(goalClimb, 0f) + 26f * lift;
             goalClimb = Mathf.Clamp(goalClimb, -lowest, highest);
-            isGuided = safe && powered && !isBoosting && move.y < 0.1f && goalClimb < 1f && Time.fixedTime - takeoff > 8f && Lined(position);
-            slowing |= isGuided;
-            isApproaching = isDriven && altitude < approachHeight && (slowing || !powered || safe && pace < gearSpeed && Time.fixedTime - takeoff > 6f);
+            bool hops = isDriven && Hops(move.y, lift);
+            isGuided = Guide(position, goalYaw, goalClimb, safe && !hops && powered && !isBoosting && move.y < 0.1f && lift < 0.05f && Time.fixedTime - takeoff > 8f);
+            slowing |= isGuided || hops;
+            isApproaching = isGuided || isDriven && altitude < approachHeight && (slowing || !powered || safe && pace < gearSpeed && Time.fixedTime - takeoff > 6f);
             bool leaving = powered && Time.fixedTime - takeoff < (safe ? 7f : 2.5f) && altitude < 24f;
             isLeaving = leaving;
             if (leaving) goalClimb = Mathf.Max(goalClimb, lift < -0.05f ? 2f : 13f);
-            else if (isApproaching && slowing && goalClimb > -4f && lift < 0.05f) goalClimb = Mathf.Min(goalClimb, 1f) - 5f;
-            if (isApproaching && !leaving) AlignRunway(position, ref goalYaw, move.x);
+            else if (isApproaching && slowing && !isGuided && goalClimb > -4f && lift < 0.05f) goalClimb = Mathf.Min(goalClimb, 1f) - 5f;
+            if (isGuided) Glide(position, ref goalYaw, ref goalClimb, move.x);
+            else if (isApproaching && !leaving) AlignRunway(position, ref goalYaw, move.x);
             KeepIn(position, ref goalYaw);
             float top = ceiling - position.y;
             goalClimb = Mathf.Min(goalClimb, top * 0.8f);
@@ -340,8 +345,8 @@ namespace Ilhado
             climb = Mathf.Clamp(climb + climbNow * dt, -Mathf.Min(lowest + 10f, freeAngle), Mathf.Min(highest + 10f, freeAngle));
 
             float slope = Mathf.Sin(climb * Mathf.Deg2Rad);
-            float goalPace = isBoosting ? boostSpeed : slowing ? slowSpeed : move.y > 0.1f ? fastSpeed : isApproaching && !leaving ? Mathf.Min(pace, cruiseSpeed) : cruiseSpeed;
-            float change = powered ? Mathf.Clamp((goalPace - pace) * 1.1f, -airBrake * (slowing ? 1.25f : 0.8f), thrust * (isBoosting ? 1.6f : 1f)) - slope * 4.5f : -slope * 9.81f - 0.9f - (slowing ? 5f : 0f);
+            float goalPace = hops ? 0f : isBoosting ? boostSpeed : isGuided && move.y > -0.1f ? GlidePace() : slowing ? slowSpeed : move.y > 0.1f ? fastSpeed : isApproaching && !leaving ? Mathf.Min(pace, cruiseSpeed) : cruiseSpeed;
+            float change = powered ? Mathf.Clamp((goalPace - pace) * (slowing ? 1.6f : 1.1f), -airBrake * (slowing ? 1.25f : 0.8f), thrust * (isBoosting ? 1.6f : 1f)) - slope * (slowing ? 1.5f : 4.5f) : -slope * 9.81f - 0.9f - (slowing ? 5f : 0f);
             pace = Mathf.Clamp(pace + change * dt, 3f, boostSpeed * 1.12f);
             sinking = isStalling ? Mathf.Min(sinking + (1f - hold) * 9.81f * dt, 26f) : Mathf.MoveTowards(sinking, 0f, 16f * dt);
 
@@ -351,7 +356,7 @@ namespace Ilhado
             Vector3 next = course * pace + Vector3.down * sinking + shove;
             if (isApproaching && !isStalling || leaving)
             {
-                float most01 = 1.5f + altitude * 0.34f;
+                float most01 = 2.6f + altitude * 0.42f;
                 if (next.y < -most01) next.y = Mathf.Lerp(next.y, -most01, Mathf.InverseLerp(0.7f, 0.9f, steady));
             }
             float room = isApproaching ? Mathf.InverseLerp(1f, 9f, altitude) : 1f;
@@ -412,18 +417,6 @@ namespace Ilhado
             danger = Mathf.InverseLerp(0f, 22f, need - climb);
             if (!safe) return goal;
             return Mathf.Min(need + 3f, climbLimit);
-        }
-
-        bool Lined(Vector3 position)
-        {
-            if (altitude > guideHeight || !AirStrip.Nearest(position, heading, out AirStrip.Line line)) return false;
-            Vector3 way = line.start - position;
-            way.y = 0f;
-            if (way.sqrMagnitude > guideReach * guideReach || Mathf.Abs(Mathf.DeltaAngle(heading, line.yaw)) > 32f) return false;
-            Quaternion turn = Quaternion.Euler(0f, line.yaw, 0f);
-            float ahead = Vector3.Dot(way, turn * Vector3.forward);
-            float aside = Mathf.Abs(Vector3.Dot(way, turn * Vector3.right));
-            return ahead > -line.length * 0.5f && aside < 14f + Mathf.Max(0f, ahead) * 0.3f;
         }
 
         void AlignRunway(Vector3 position, ref float goalYaw, float stick)

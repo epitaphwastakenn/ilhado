@@ -299,6 +299,7 @@ namespace Ilhado
             nextSlowUpdate = 0f;
             refreshNames = true;
             tabs.Refresh();
+            StartTargeting();
             if (!root.switchingTab) Sfx.Play(SfxId.UiOpen, 0.5f);
         }
 
@@ -491,11 +492,13 @@ namespace Ilhado
         public void OnBeginDrag(PointerEventData eventData)
         {
             panning = eventData.button == PointerEventData.InputButton.Left && TryViewportLocal(eventData.pressPosition, out Vector2 pressLocal);
+            dragged = false;
         }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (!panning) return;
+            TrackPointer(eventData.position);
+            if (!panning || HoldsDrag(eventData)) return;
             if (!InventoryUi.ScreenToLocal(viewport, eventData.position, eventCamera, out Vector2 now)) return;
             if (!InventoryUi.ScreenToLocal(viewport, eventData.position - eventData.delta, eventCamera, out Vector2 before)) return;
             Vector2 delta = (now - before) / (viewSize * zoom);
@@ -510,12 +513,14 @@ namespace Ilhado
 
         public void OnPointerMove(PointerEventData eventData)
         {
+            TrackPointer(eventData.position);
             UpdateCursor(eventData.position);
         }
 
         bool TryViewportLocal(Vector2 screenPosition, out Vector2 local)
         {
             if (!InventoryUi.ScreenToLocal(viewport, screenPosition, eventCamera, out local)) return false;
+            local -= viewport.rect.center;
             float half = viewSize * 0.5f;
             return Mathf.Abs(local.x) <= half && Mathf.Abs(local.y) <= half;
         }

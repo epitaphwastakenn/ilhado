@@ -18,6 +18,7 @@ namespace Ilhado.EditorTools
         [MenuItem("Ilhado/Veículos/Montar aeronaves")]
         public static void Run()
         {
+            if (FireMaterials.flame == null) FireMaterials.Run();
             Try("heli_militar", BuildGunship);
             Try("heli_carga", BuildCrane);
             Try("f16", BuildFalcon);
@@ -592,7 +593,7 @@ namespace Ilhado.EditorTools
             jet.cruiseSpeed = 42f;
             jet.fastSpeed = 50f;
             jet.boostSpeed = 60f;
-            jet.slowSpeed = 25f;
+            jet.slowSpeed = 21f;
             jet.thrust = 12f;
             jet.turnRate = 33f;
             jet.climbRate = 27f;

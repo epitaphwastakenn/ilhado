@@ -3,6 +3,17 @@ using UnityEngine;
 
 namespace Ilhado
 {
+    public enum LaunchHold : byte
+    {
+        None,
+        Towed,
+        Target,
+        Roof,
+        Tipped,
+        Moving,
+        Raising
+    }
+
     public class VehicleLauncher : VehicleCar
     {
         const float still = 0.45f;
@@ -11,6 +22,8 @@ namespace Ilhado
         const float skyGap = 0.4f;
         const float skyReach = 60f;
         const float missileWidth = 0.55f;
+        const float takeOverSpeed = 2.5f;
+        const float takeOverTime = 2f;
 
         public Transform legs;
         public float legDrop = 0.44f;
@@ -38,9 +51,14 @@ namespace Ilhado
         float skyCheck;
         bool covered;
         bool arrived;
+        int crewSeat = -1;
+        float takingOver = -1f;
         static readonly RaycastHit[] roofs = new RaycastHit[12];
 
         public float lift01 => lift;
+        public float farLimit => armament != null && armament.stations.Length > 0 ? armament.stations[0].range : 0f;
+        public bool isHalted => speed < still && !isTipped && !isTowed;
+        public LaunchHold hold => isTowed ? LaunchHold.Towed : !aimed.Value ? LaunchHold.Target : UnderRoof() ? LaunchHold.Roof : isErect && raised.Value ? LaunchHold.None : isTipped ? LaunchHold.Tipped : speed >= still ? LaunchHold.Moving : LaunchHold.Raising;
         public bool isErect => lift >= 0.999f;
         protected override bool isQuiet => !isRunnable || lift == (raised.Value ? 1f : 0f);
         public bool isAnchored => lift > 0.02f || IsSpawned && raised.Value;
@@ -84,6 +102,7 @@ namespace Ilhado
             if (arrived && armament != null && armament.turrets.Length > 0) armament.turrets[0].pitchNow = Swing();
             arrived = false;
             if (IsServer) Deploy();
+            Crew();
             bool up = raised.Value && isRunnable;
             float before = lift;
             if (isRunnable) lift = Mathf.MoveTowards(lift, up ? 1f : 0f, step / Mathf.Max(0.1f, up ? raiseSeconds : lowerSeconds));
@@ -93,6 +112,41 @@ namespace Ilhado
             if (pump == null && !moving) return;
             if (pump == null) pump = SoundLoop.Attach(rodEnd != null ? rodEnd : transform, SfxId.MissileRise, 70f);
             pump.Set(moving, 0.8f, up ? 1f : 0.88f);
+        }
+
+        void Crew()
+        {
+            if (armament == null) return;
+            int seat = armament.localSeat;
+            if (seat != crewSeat)
+            {
+                crewSeat = seat;
+                if (seat >= 0) HudLauncher.Show(this);
+            }
+            if (seat < 0) return;
+            if (armament.Mans(seat))
+            {
+                if (takingOver > Time.time && Game.ui != null && Game.ui.map != null) Game.ui.map.BeginTargeting(this);
+                takingOver = -1f;
+                return;
+            }
+            bool aim = GameInput.aimHeld;
+            bool pressed = aim && !aimWas;
+            aimWas = aim;
+            if (pressed && seat == 0 && isRunnable) TakeOver();
+        }
+
+        void TakeOver()
+        {
+            string refusal = !seats[armament.stations[0].seat].isFree ? "Quem escolhe o alvo é o operador, no banco ao lado" : speed > takeOverSpeed ? "Pare o caminhão para assumir os mísseis" : null;
+            if (refusal != null)
+            {
+                Sfx.Play(SfxId.UiError, 0.6f);
+                GameEvents.Notify(refusal, UiTheme.accent);
+                return;
+            }
+            takingOver = Time.time + takeOverTime;
+            Game.localPlayer.seat.AskSwitch();
         }
 
         void Pose()
@@ -150,12 +204,16 @@ namespace Ilhado
 
         public override string WeaponBlock(int station)
         {
-            if (isTowed) return "Pendurado";
-            if (!aimed.Value) return "Escolha o alvo";
-            if (UnderRoof()) return "Tem algo em cima";
-            if (isErect && raised.Value) return null;
-            if (isTipped) return "Tombado";
-            if (speed >= still) return "Pare o caminhão";
+            switch (hold)
+            {
+                case LaunchHold.Towed: return "Pendurado";
+                case LaunchHold.Target: return "Escolha o alvo";
+                case LaunchHold.Roof: return "Tem algo em cima";
+                case LaunchHold.Tipped: return "Tombado";
+                case LaunchHold.Moving: return "Pare o caminhão";
+                case LaunchHold.Raising: break;
+                default: return null;
+            }
             int percent = Mathf.RoundToInt(lift * 100f);
             if (percent != shownPercent)
             {
@@ -186,11 +244,12 @@ namespace Ilhado
             return true;
         }
 
-        public string Refusal(Vector3 point)
+        public string Refusal(Vector3 point, bool brief = false)
         {
-            if (FlatDistance(point) < nearLimit) return "Perto demais: o alvo tem que ficar a mais de " + Mathf.RoundToInt(nearLimit) + " m do caminhão";
-            if (armament != null && FlatDistance(point) > armament.stations[0].range) return "Longe demais para o míssil";
-            return StrikePlan.Blocked(point, blastCircle, "Perto demais do comerciante: ninguém atira ali");
+            float distance = FlatDistance(point);
+            if (distance < nearLimit) return brief ? "perto demais" : "Perto demais: o alvo tem que ficar a mais de " + Mathf.RoundToInt(nearLimit) + " m do caminhão";
+            if (armament != null && distance > farLimit) return brief ? "longe demais" : "Longe demais: o míssil alcança " + Mathf.RoundToInt(farLimit) + " m";
+            return StrikePlan.Blocked(point, blastCircle, brief ? "área do comerciante" : "Perto demais do comerciante: ninguém atira ali");
         }
 
         [Rpc(SendTo.Server)]
@@ -223,8 +282,8 @@ namespace Ilhado
 
         public override string SeatHints(int seat)
         {
-            if (armament == null || !armament.Mans(seat)) return base.SeatHints(seat);
-            return Tag(GameInput.AimLabel()) + " escolher alvo   " + Tag(GameInput.FireLabel()) + " lançar   " + Key(GameButton.Reload) + " carregar   " + (seat == 0 ? DriveHints() : string.Empty) + Key(GameButton.Rotate) + " trocar de lugar   " + Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera" + (seat == 0 ? LampHint() : string.Empty);
+            if (armament == null || !armament.Mans(seat)) return seat == 0 && armament != null && seats[armament.stations[0].seat].isFree ? Tag(GameInput.AimLabel()) + " assumir os mísseis   " + base.SeatHints(seat) : base.SeatHints(seat);
+            return Tag(GameInput.AimLabel()) + " escolher alvo   " + Tag(GameInput.FireLabel()) + " lançar   " + Key(GameButton.Reload) + " carregar   " + (seat == 0 ? DriveHints() : string.Empty) + Key(GameButton.Rotate) + (seats[0].isFree ? " ir para o volante   " : " trocar de lugar   ") + Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera" + (seat == 0 ? LampHint() : string.Empty);
         }
     }
 }

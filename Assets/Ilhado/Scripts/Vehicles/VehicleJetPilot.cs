@@ -55,7 +55,7 @@ namespace Ilhado
         public override string ControlHints(bool pilot)
         {
             if (!pilot) return Key(GameButton.Interact) + " sair   " + Key(GameButton.Perspective) + " câmera";
-            return Tag(GameInput.LookKeys()) + " direção   " + Tag(GameInput.ThrottleKeys()) + " motor   " + Tag(GameInput.BoostKey()) + " turbo   " + Tag(GameInput.AimLabel()) + " olhar em volta   " + (!isLandedShown ? Key(GameButton.Rotate) + " pilotagem segura   " : canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " : string.Empty) + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LampHint() + LockKeyHint();
+            return Tag(GameInput.LookKeys()) + " direção   " + Tag(GameInput.ThrottleKeys()) + " motor/freio   " + Tag(GameInput.BoostKey()) + " turbo   " + Tag(GameInput.AimLabel()) + " olhar em volta   " + (!isLandedShown ? Key(GameButton.Rotate) + " pilotagem segura   " : canSwitchSeats ? Key(GameButton.Rotate) + " trocar de lugar   " : string.Empty) + Key(GameButton.Perspective) + " câmera   " + Key(GameButton.Interact) + " sair" + LampHint() + LockKeyHint();
         }
 
         public override string SeatHints(int seat)

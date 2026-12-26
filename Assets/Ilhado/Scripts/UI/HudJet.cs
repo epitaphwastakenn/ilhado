@@ -26,6 +26,13 @@ namespace Ilhado
         const float lessonHeight = 42f;
         const float edgeRoom = 90f;
         const float lowRoom = 130f;
+        const int gateCount = 4;
+        const float gateStep = 95f;
+        const float gateSlope = 0.105f;
+        const float gateRadius = 9f;
+        const float touchRadius = 7f;
+        const float wordRise = 82f;
+        const float labelRise = 8f;
 
         static HudJet instance;
 
@@ -40,6 +47,16 @@ namespace Ilhado
         RectTransform strip;
         CanvasGroup stripGroup;
         TextMeshProUGUI stripLabel;
+        Image stripDot;
+        TextMeshProUGUI wordLabel;
+        Image wordBack;
+        RectTransform touch;
+        CanvasGroup touchGroup;
+        Image touchRing;
+        readonly RectTransform[] gates = new RectTransform[gateCount];
+        readonly CanvasGroup[] gateGroups = new CanvasGroup[gateCount];
+        readonly Image[] gateRings = new Image[gateCount];
+        GlideState shownGlide = GlideState.None;
         CanvasGroup lessonGroup;
         HudSlot lessonSlot;
         RectTransform lessonPanel;
@@ -99,16 +116,25 @@ namespace Ilhado
             alertLabel = UiCoreStyle.OutlinedText(alert, "Texto", string.Empty, UiTheme.titleSize, UiTheme.bad, TextAlignmentOptions.Center);
             alertLabel.fontStyle = FontStyles.Bold;
             UiKit.Stretch(alertLabel.rectTransform);
+            for (int i = 0; i < gateCount; i++) gates[i] = Ring(transform, "Portal", 40f, UiTheme.good, 0f, out gateGroups[i], out gateRings[i]);
+            touch = Ring(transform, "Toque", 40f, UiTheme.good, 7f, out touchGroup, out touchRing);
             strip = UiKit.CreateRect("Pista", transform);
             UiKit.Place(strip, middle, middle, Vector2.zero, new Vector2(180f, 40f));
             stripGroup = strip.gameObject.AddComponent<CanvasGroup>();
             stripGroup.alpha = 0f;
-            Image dot = UiKit.Panel(strip, "Ponto", UiTheme.good, false);
-            dot.sprite = UiCoreStyle.circleSprite;
-            UiKit.Place(dot.rectTransform, middle, middle, new Vector2(0f, -12f), new Vector2(9f, 9f));
+            stripDot = UiKit.Panel(strip, "Ponto", UiTheme.good, false);
+            stripDot.sprite = UiCoreStyle.circleSprite;
+            UiKit.Place(stripDot.rectTransform, middle, middle, new Vector2(0f, -12f), new Vector2(9f, 9f));
             stripLabel = UiCoreStyle.OutlinedText(strip, "Texto", string.Empty, UiTheme.smallSize, UiTheme.good, TextAlignmentOptions.Center);
             stripLabel.fontStyle = FontStyles.Bold;
-            UiKit.Place(stripLabel.rectTransform, middle, middle, new Vector2(0f, 8f), new Vector2(180f, 24f));
+            UiKit.Place(stripLabel.rectTransform, middle, middle, new Vector2(0f, labelRise), new Vector2(180f, 24f));
+            wordBack = UiKit.Panel(strip, "Fundo", new Color(0.03f, 0.04f, 0.05f, 0.72f), false);
+            wordBack.transform.SetAsFirstSibling();
+            UiKit.Place(wordBack.rectTransform, middle, middle, new Vector2(0f, wordRise), new Vector2(150f, 62f));
+            wordBack.enabled = false;
+            wordLabel = UiCoreStyle.OutlinedText(strip, "Palavra", string.Empty, UiTheme.headerSize, UiTheme.good, TextAlignmentOptions.Center);
+            wordLabel.fontStyle = FontStyles.Bold;
+            UiKit.Place(wordLabel.rectTransform, middle, middle, new Vector2(0f, wordRise + 11f), new Vector2(460f, 36f));
             Image panel = UiKit.Panel(transform, "Licao", UiTheme.panel, false);
             lessonPanel = panel.rectTransform;
             UiKit.Place(lessonPanel, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(420f, lessonHeight));
@@ -184,10 +210,24 @@ namespace Ilhado
             AirStrip.Line line = default;
             bool wanted = flying && !jet.isLanded && flown > 8f && AirStrip.Closest(jet.transform.position, out line);
             stripGroup.alpha = Mathf.MoveTowards(stripGroup.alpha, wanted ? 0.95f : 0f, step * 4f);
+            GlideState state = wanted ? jet.glide : GlideState.None;
+            Path(camera, state, step);
             if (!wanted || camera == null) return;
             var space = (RectTransform)transform;
             Vector3 position = jet.transform.position;
-            Vector3 near = (line.start - position).sqrMagnitude < (line.end - position).sqrMagnitude ? line.start : line.end;
+            Vector3 near = state != GlideState.None ? jet.touchPoint : (line.start - position).sqrMagnitude < (line.end - position).sqrMagnitude ? line.start : line.end;
+            if (state != shownGlide)
+            {
+                shownGlide = state;
+                wordLabel.text = Word(state);
+                wordLabel.color = Tint(state);
+                bool told = state != GlideState.None;
+                stripDot.enabled = !told;
+                wordBack.enabled = told;
+                if (told) wordBack.rectTransform.sizeDelta = new Vector2(Mathf.Max(150f, UiCoreStyle.Measure(wordLabel, wordLabel.text).x + 32f), 62f);
+                stripLabel.rectTransform.anchoredPosition = new Vector2(0f, told ? wordRise - 16f : labelRise);
+                stripLabel.color = told ? UiTheme.text : UiTheme.good;
+            }
             int meters = Mathf.RoundToInt(Vector3.Distance(position, near) / 10f) * 10;
             if (meters != shownMeters)
             {
@@ -207,6 +247,63 @@ namespace Ilhado
             strip.anchoredPosition = over > 1f ? at / over : at;
         }
 
+        static string Word(GlideState state)
+        {
+            switch (state)
+            {
+                case GlideState.Low: return "BAIXO";
+                case GlideState.Good: return "BOM";
+                case GlideState.High: return "ALTO";
+                case GlideState.Over: return "ALTO DEMAIS: dê a volta";
+                case GlideState.Aside: return "ALINHE COM A PISTA";
+                default: return string.Empty;
+            }
+        }
+
+        static Color Tint(GlideState state) => state == GlideState.Low || state == GlideState.Over ? UiTheme.bad : state == GlideState.High || state == GlideState.Aside ? UiTheme.accent : UiTheme.good;
+
+        void Path(Camera camera, GlideState state, float step)
+        {
+            bool shown = state != GlideState.None && camera != null;
+            Color tint = Tint(state);
+            var space = (RectTransform)transform;
+            Vector3 spot = shown ? jet.touchPoint : Vector3.zero;
+            Vector3 back = shown ? Quaternion.Euler(0f, jet.stripYaw, 0f) * Vector3.back : Vector3.back;
+            float away = shown ? Vector3.Dot(jet.transform.position - spot, back) : 0f;
+            Circle(touch, touchGroup, touchRing, shown && away > 12f, camera, space, spot, touchRadius, 1f, tint, step);
+            for (int i = 0; i < gateCount; i++)
+            {
+                float distance = (i + 1) * gateStep;
+                bool ahead = shown && away > distance + 25f;
+                Circle(gates[i], gateGroups[i], gateRings[i], ahead, camera, space, spot + back * distance + Vector3.up * (distance * gateSlope), gateRadius, 0.85f, tint, step);
+            }
+        }
+
+        static void Circle(
+            RectTransform mark,
+            CanvasGroup group,
+            Image ring,
+            bool wanted,
+            Camera camera,
+            RectTransform space,
+            Vector3 world,
+            float radius,
+            float alpha,
+            Color tint,
+            float step
+        )
+        {
+            Vector2 at = Vector2.zero;
+            bool seen = wanted && HudProjection.WorldToLocal(camera, space, world, out at);
+            group.alpha = Mathf.MoveTowards(group.alpha, seen ? alpha : 0f, step * 4f);
+            if (!seen) return;
+            mark.anchoredPosition = at;
+            float depth = Mathf.Max(1f, camera.transform.InverseTransformPoint(world).z);
+            float size = Mathf.Clamp(radius / (depth * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad)) * space.rect.height, 18f, 170f);
+            mark.sizeDelta = new Vector2(size, size);
+            if (ring.color != tint) ring.color = tint;
+        }
+
         Lesson Next(float step)
         {
             if (jet.isLanded)
@@ -222,6 +319,7 @@ namespace Ilhado
             flown += step;
             if (jet.isGuided) return Lesson.Guided;
             if (!teaching || landedOnce) return Lesson.None;
+            if (flown > 16f && jet.glide != GlideState.None) return Lesson.Land;
             if (flown < 9f) return flown > 1.5f ? Lesson.Fly : Lesson.None;
             if (flown < 16f) return Lesson.Fight;
             return flown > 30f && flown < 44f ? Lesson.Land : Lesson.None;
@@ -249,9 +347,9 @@ namespace Ilhado
                 case Lesson.Run: return "Segure " + Key(GameInput.ForwardKey()) + ": ele acelera e decola sozinho";
                 case Lesson.Fly: return "Olhe para onde quer ir: o avião vai atrás";
                 case Lesson.Fight: return Key(GameInput.BoostKey()) + " turbo, " + Key(GameInput.AimLabel()) + " olhar em volta, " + Key(GameInput.KeyLabel(GameButton.Reload)) + " trocar de arma";
-                case Lesson.Land: return "Para pousar: aponte para a pista e segure " + Key(GameInput.BackKey());
-                case Lesson.Guided: return "Descendo para a pista. " + Key(GameInput.ForwardKey()) + " desiste do pouso";
-                case Lesson.Brake: return "Segure " + Key(GameInput.BackKey()) + " para frear";
+                case Lesson.Land: return "Para pousar: solte " + Key(GameInput.ForwardKey()) + " e aponte para a pista";
+                case Lesson.Guided: return "Pousando: mantenha a pista na tela. " + Key(GameInput.ForwardKey()) + " desiste";
+                case Lesson.Brake: return "Freando. " + Key(GameInput.BackKey()) + " freia mais forte";
                 default: return string.Empty;
             }
         }

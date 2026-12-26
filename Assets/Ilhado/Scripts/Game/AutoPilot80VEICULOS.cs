@@ -4,6 +4,8 @@ namespace Ilhado
     {
         public static void Register()
         {
+            AutoPilot7AR.Register80();
+            AutoPilot7TERRA.Register80();
         }
     }
 }

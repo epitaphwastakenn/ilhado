@@ -190,6 +190,11 @@ namespace Ilhado
             return true;
         }
 
+        public void AskSwitch()
+        {
+            if (IsOwner && isSeated && vehicle.canSwitchSeats && vehicle.ConfirmSwitch(index)) SwitchRpc(vehicle.CurrentPose());
+        }
+
         [Rpc(SendTo.Server)]
         void SwitchRpc(VehiclePose pose, RpcParams rpcParams = default)
         {
