@@ -252,6 +252,9 @@ namespace Ilhado
             Vector3 aim = castle.bellPoint - player.eyePosition;
             player.motor.Face(Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg, -Mathf.Asin(aim.normalized.y) * Mathf.Rad2Deg);
             yield return new WaitForSeconds(0.4f);
+            Vector3 bell = castle.bellPoint - player.eyePosition;
+            player.motor.Face(Mathf.Atan2(bell.x, bell.z) * Mathf.Rad2Deg, -Mathf.Asin(bell.normalized.y) * Mathf.Rad2Deg);
+            yield return new WaitForSeconds(0.2f);
             pilot.Shot("no_sino");
             pilot.Note("aviso na tela: " + (player.interactor != null ? player.interactor.currentPrompt : "sem"));
             GameInput.SimulatePress(GameButton.Interact);

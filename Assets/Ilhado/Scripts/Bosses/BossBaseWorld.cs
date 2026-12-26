@@ -64,6 +64,8 @@ namespace Ilhado
         float lastPushTime = -10f;
         float nextCrushFx;
         float embeddedTime;
+        Vector3 freeSpot;
+        float freeLeft;
 
         protected virtual bool ownsHeight => false;
         protected virtual float bodyClearance => Mathf.Clamp(height * 0.12f, 0.9f, 1.6f);
@@ -981,6 +983,7 @@ namespace Ilhado
         void WorldTick(float dt)
         {
             if (!worldAware) return;
+            SlideFree(dt);
             bool moving = movedFrame >= Time.frameCount - 1;
             if (!isAirborne && !moving) Settle(dt);
             growTimer -= dt;
@@ -1019,7 +1022,7 @@ namespace Ilhado
                 Vector3 position = transform.position;
                 SupportAt(position, Feet());
                 Fit fit = Body(position, Feet(), forward, false, inside, 1f);
-                embeddedTime = fit == Fit.Blocked ? embeddedTime + crushInterval : 0f;
+                embeddedTime = fit == Fit.Blocked && freeLeft <= 0f ? embeddedTime + crushInterval : 0f;
                 if (embeddedTime > 1f) Unstick();
                 for (int i = 0; i < inside.Count; i++) damaged += Crush(inside[i], amount, ref contact);
                 if (hoverHeight < 0.05f)
@@ -1040,10 +1043,30 @@ namespace Ilhado
             embeddedTime = 0f;
             Vector3 position = transform.position;
             if (!TryStandSpot(position, arena, 16f, false, false, forward, out Vector3 spot) && !TryStandSpot(position, arena, 16f, false, true, forward, out spot)) return;
-            transform.position = spot + Vector3.up * hoverHeight;
+            freeSpot = spot + Vector3.up * hoverHeight;
+            freeLeft = 2.5f;
             fallSpeed = 0f;
             settleTimer = 0f;
             blockedTime = 0f;
+        }
+
+        void SlideFree(float dt)
+        {
+            if (freeLeft <= 0f) return;
+            freeLeft -= dt;
+            if (isAirborne || keeled)
+            {
+                freeLeft = 0f;
+                return;
+            }
+            Vector3 here = transform.position;
+            var goal = new Vector3(freeSpot.x, here.y, freeSpot.z);
+            Vector3 next = Vector3.MoveTowards(here, goal, Mathf.Max(moveSpeed * 1.3f, 7f) * dt);
+            bool there = (goal - next).sqrMagnitude < 0.0001f;
+            next.y = there ? freeSpot.y : Mathf.Max(GroundHeight(next) + hoverHeight, Mathf.MoveTowards(here.y, freeSpot.y, 6f * dt));
+            transform.position = next;
+            movedFrame = Time.frameCount;
+            if (there) freeLeft = 0f;
         }
 
         int Crush(StructurePiece piece, float amount, ref Vector3 contact)

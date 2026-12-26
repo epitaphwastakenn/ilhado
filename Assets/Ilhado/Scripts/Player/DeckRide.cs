@@ -8,7 +8,7 @@ namespace Ilhado
         const float probeDrop = 0.5f;
         const float airReach = 4.5f;
         const float flatEnough = 0.5f;
-        const float longestJump = 5f;
+        const float longestJump = 16f;
 
         static readonly RaycastHit[] hits = new RaycastHit[24];
 
