@@ -21,7 +21,7 @@ namespace Ilhado
 
         Vector3 WhirlStep(float dt)
         {
-            if (!Tornado.isLive || agent == null || agent.vitals == null || !agent.vitals.isAlive || agent.vitals.godMode && !isTossed)
+            if (!Tornado.isLive || detached || agent == null || agent.vitals == null || !agent.vitals.isAlive || agent.vitals.godMode && !isTossed)
             {
                 whirling = false;
                 return Vector3.zero;

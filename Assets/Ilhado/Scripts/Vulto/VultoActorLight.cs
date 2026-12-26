@@ -67,11 +67,7 @@ namespace Ilhado
             block.SetVector(rimId, rimPack);
             block.SetVector(axisId, axis);
             block.SetVector(hazeId, new Vector4(Game.dayNight != null ? Game.dayNight.nightBlend * 1.6f : 0f, 0f, 0f, 0f));
-            for (int i = 0; i < skins.Length; i++)
-            {
-                Drape(i, block);
-                skins[i].SetPropertyBlock(block);
-            }
+            if (stageBlend <= 0f) Paint();
             Vector3 stub = Vector3.up * 0.04f;
             Cover(0, rig.hips.position, rig.chest.position, 0.145f);
             Cover(1, rig.chest.position, rig.neck.position - Vector3.up * 0.1f, 0.165f);
@@ -84,6 +80,11 @@ namespace Ilhado
             Cover(8, rig.freeFore.position, rig.freeHand.position - Vector3.up * 0.1f, 0.036f);
             Cover(9, rig.arm.position, rig.fore.position, 0.05f);
             Cover(10, rig.fore.position, rig.hand.position, 0.038f);
+            if (stageBlend > 0f)
+            {
+                Illuminate();
+                return;
+            }
             block.SetVectorArray(fromId, limbFrom);
             block.SetVectorArray(toId, limbTo);
             block.SetVector(castId, new Vector4(cast.x, cast.y, cast.z, 0.62f * Mathf.Clamp01(day * 1.2f) * shadow));
@@ -101,6 +102,15 @@ namespace Ilhado
             const float length = 4.6f;
             rig.shade.SetPositionAndRotation(ground - flat * (length * 0.5f - 0.9f), Quaternion.LookRotation(flat));
             rig.shade.localScale = new Vector3(1.9f, 2.4f, length);
+        }
+
+        void Paint()
+        {
+            for (int i = 0; i < skins.Length; i++)
+            {
+                Drape(i, block);
+                skins[i].SetPropertyBlock(block);
+            }
         }
 
         public void Drape(int part, MaterialPropertyBlock target)

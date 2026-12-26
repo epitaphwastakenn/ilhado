@@ -98,6 +98,8 @@ namespace Ilhado
             hushPlace = Vector3.zero;
             hushed = false;
             EarVeil.Clear();
+            EarVeil.Shut(0f);
+            VultoScene.ResetStatics();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -108,11 +110,12 @@ namespace Ilhado
             DontDestroyOnLoad(holder);
             holder.AddComponent<VultoDirector>();
             holder.AddComponent<VultoMenu>();
+            holder.AddComponent<VultoScene>();
         }
 
         public static bool Force(VultoKind kind, System.Action<VultoState> report)
         {
-            if (current == null || Game.localPlayer == null || !Game.worldReady) return false;
+            if (current == null || Game.localPlayer == null || !Game.worldReady || VultoScene.isPlaying) return false;
             Cancel();
             orderOpen = true;
             orderKind = kind;
@@ -260,6 +263,7 @@ namespace Ilhado
 
         void Step()
         {
+            if (VultoScene.isPlaying) return;
             if (mode == Mode.Idle && Time.unscaledTime < nextTick) return;
             nextTick = Time.unscaledTime + (warmed ? 1f : 0.1f);
             if (!warmed) Warm();
@@ -324,7 +328,7 @@ namespace Ilhado
             if (parts == null)
             {
                 parts = new List<System.RuntimeMethodHandle>(512);
-                foreach (System.Type type in new[] { typeof(VultoDirector), typeof(VultoSpots), typeof(VultoSpot), typeof(VultoViewer), typeof(VultoEye), typeof(VultoActor), typeof(VultoDark), typeof(VultoMemory) })
+                foreach (System.Type type in new[] { typeof(VultoDirector), typeof(VultoSpots), typeof(VultoSpot), typeof(VultoViewer), typeof(VultoEye), typeof(VultoActor), typeof(VultoDark), typeof(VultoMemory), typeof(VultoScene), typeof(VultoStage), typeof(VultoShards), typeof(VultoSceneSound) })
                 {
                     Collect(type);
                     foreach (System.Type inner in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic)) Collect(inner);
@@ -441,6 +445,11 @@ namespace Ilhado
             {
                 if (Time.time < nextTry) return;
                 searching = NextKind();
+                if (searching == VultoKind.Break)
+                {
+                    Lurk();
+                    return;
+                }
                 if (!Feasible(searching)) return;
                 spots.focus = natural && VultoMemory.sightings >= 2 && VultoMemory.Grave(world, out Vector3 grave) ? grave : (Vector3?)null;
                 spots.rest = natural ? 0.1f : 0.02f;

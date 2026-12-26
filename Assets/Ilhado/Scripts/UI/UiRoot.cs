@@ -331,6 +331,7 @@ namespace Ilhado
 
         void HandleInput()
         {
+            if (UiFocus.captive) return;
             if (settings != null && settings.editingBindings) return;
             if (GameInput.pausePressed) HandleEscape();
             if (mode != UiMode.Game || isTyping || UiCoreStyle.IsEditingText()) return;
@@ -367,7 +368,7 @@ namespace Ilhado
 
         public void HandleEscape()
         {
-            if (escapeFrame == Time.frameCount) return;
+            if (escapeFrame == Time.frameCount || UiFocus.captive) return;
             escapeFrame = Time.frameCount;
             ChatBox chat = hud != null ? hud.chat : null;
             if (chat != null)
@@ -466,7 +467,7 @@ namespace Ilhado
 
         public void ToggleAdmin()
         {
-            if (mode != UiMode.Game || isTyping || ModalOpen()) return;
+            if (mode != UiMode.Game || isTyping || UiFocus.captive || ModalOpen()) return;
             if (!AdminScreen.canOpen)
             {
                 Notify("Só admins abrem o painel. Quem hospeda pode te dar acesso.", UiTheme.textDim);
@@ -489,7 +490,7 @@ namespace Ilhado
 
         bool CanShowGameScreen()
         {
-            if (mode != UiMode.Game) return false;
+            if (mode != UiMode.Game || UiFocus.captive) return false;
             return !IsOpen(death) && !IsOpen(mainMenu);
         }
 

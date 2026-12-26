@@ -295,6 +295,12 @@ namespace Ilhado
 
         static IEnumerator Sit(Seat seat)
         {
+            if (VultoScene.isPlaying)
+            {
+                yield return new WaitForSeconds(0.4f);
+                VultoScene.current.Stop();
+                yield return null;
+            }
             player.ServerTeleport(seat.feet + Vector3.up * 0.05f, seat.yaw);
             yaw = goalYaw = seat.yaw;
             pitch = goalPitch = 0f;

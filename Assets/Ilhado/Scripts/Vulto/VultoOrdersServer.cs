@@ -120,7 +120,7 @@ namespace Ilhado
             byte[] nonce = gate.nonce;
             gate.nonce = null;
             if (nonce == null || Time.realtimeSinceStartup > gate.nonceUntil || number <= gate.counter) return;
-            if (action > (byte)VultoAction.Status || kind > (byte)VultoKind.Cave) return;
+            if (action > (byte)VultoAction.Status || kind > (byte)VultoKind.Break) return;
             if (!VultoKey.Verify(Payload(nonce, sender, owner, number, (VultoAction)action, (VultoKind)kind, target), signature))
             {
                 gate.tokens = Mathf.Max(0f, gate.tokens - forgedCost);

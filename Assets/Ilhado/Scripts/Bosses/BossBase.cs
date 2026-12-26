@@ -701,7 +701,7 @@ namespace Ilhado
 
         public bool IsValidTarget(PlayerAgent player)
         {
-            if (player == null || !player.IsSpawned || !player.isAlive) return false;
+            if (player == null || !player.IsSpawned || !player.isAlive || player.vitals.isAway) return false;
             Vector3 position = player.transform.position;
             if (PlanarDistance(position, arena) > aggroRange || Sulking(position)) return false;
             return Game.pois == null || !Game.pois.IsSafeZone(position);

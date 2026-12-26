@@ -1074,3 +1074,6 @@ Dragon Spit Fire 1 WAV, de OGsoundFX, CC BY 3.0: https://freesound.org/s/423009/
 Usada em: DragonBreath.
 Hammer hitting an anvil, de draftcraft, CC0: https://freesound.org/s/434339/
 Usada em: MinerPick.
+
+0.8.0 — Ambientes internos: cortes, filtros, mudanças de tom, eco e mixagens novas feitos só com gravações já creditadas acima (mesmos autores e licenças).
+Gravações usadas: BreakStone, IceCrack, InventoryMove, MoleBlastFar, MoleCrack, MoleDebris, PortholeBreak, RainRoof, RockBreak, RoofWind, StepHard, VaultClose, VaultOpen, WellSkyWind.

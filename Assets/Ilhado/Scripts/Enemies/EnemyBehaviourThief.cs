@@ -79,7 +79,7 @@ namespace Ilhado
 
         bool Steal(PlayerAgent victim)
         {
-            if (victim.inventory == null || Game.items == null || victim.vitals == null || victim.vitals.godMode && stolen > 0) return false;
+            if (victim.inventory == null || Game.items == null || victim.vitals == null || victim.vitals.isAway || victim.vitals.godMode && stolen > 0) return false;
             ushort coin = Game.items.IndexOf("coin");
             int owned = victim.inventory.ServerCount(coin);
             int amount = Mathf.Min(owned, Mathf.Clamp(Mathf.CeilToInt(owned * coinShare - 0.001f), coinFloor, coinCeiling));

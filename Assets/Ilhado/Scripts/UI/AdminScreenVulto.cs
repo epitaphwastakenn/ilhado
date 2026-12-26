@@ -15,8 +15,8 @@ namespace Ilhado
         const float vultoGoneSeconds = 120f;
         const int vultoCleanFrames = 6;
 
-        static readonly string[] vultoNames = { "Qualquer", "Vulto", "Janela", "Raio", "Luneta", "Sacada", "Montanha", "Caverna" };
-        static readonly string[] vultoHints = { "O que der certo primeiro, onde a pessoa estiver.", "Bem perto, entre árvores, esquinas e portas.", "Pela janela de uma casa, vista do lado de fora.", "Em lugar aberto, só com raios no céu.", "De longe, com mira de 4x ou mais.", "Na sacada de um prédio, vista da rua ou de outro prédio.", "No topo de um morro, contra o céu.", "Na boca de uma caverna sem base por perto." };
+        static readonly string[] vultoNames = { "Qualquer", "Vulto", "Janela", "Raio", "Luneta", "Sacada", "Montanha", "Caverna", "Encontro" };
+        static readonly string[] vultoHints = { "O que der certo primeiro, onde a pessoa estiver.", "Bem perto, entre árvores, esquinas e portas.", "Pela janela de uma casa, vista do lado de fora.", "Em lugar aberto, só com raios no céu.", "De longe, com mira de 4x ou mais.", "Na sacada de um prédio, vista da rua ou de outro prédio.", "No topo de um morro, contra o céu.", "Na boca de uma caverna sem base por perto.", "Logo atrás da pessoa. Quando ela virar e olhar, começa." };
 
         sealed class VultoRow
         {

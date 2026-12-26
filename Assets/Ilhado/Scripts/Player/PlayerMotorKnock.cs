@@ -26,7 +26,7 @@ namespace Ilhado
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
         void KnockRpc(Vector3 velocityChange)
         {
-            if (isSeated || !IsFinite(velocityChange)) return;
+            if (isSeated || detached || !IsFinite(velocityChange)) return;
             var flat = new Vector3(velocityChange.x, 0f, velocityChange.z);
             float strongest = Mathf.Min(knockLimit, Mathf.Max(knock.magnitude, flat.magnitude));
             knock = Vector3.ClampMagnitude(knock + flat, strongest);

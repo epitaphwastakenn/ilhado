@@ -19,7 +19,7 @@ namespace Ilhado
         void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || UiFocus.typing || !Game.isOnline || UiCoreStyle.IsEditingText()) return;
+            if (keyboard == null || UiFocus.typing || UiFocus.captive || !Game.isOnline || UiCoreStyle.IsEditingText()) return;
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.IsSpawned) return;
             if (keyboard.f1Key.wasPressedThisFrame && Game.ui != null) Game.ui.ToggleAdmin();

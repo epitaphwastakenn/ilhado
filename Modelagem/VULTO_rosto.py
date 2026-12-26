@@ -42,6 +42,10 @@ class Fissure:
 class Lip:
     def __init__(self, half, k):
         self.kind, self.cut, self.bone, self.tint, self.k = 'cone', False, 'cabeca', None, k
+        half = np.array(half, float)
+        dense = np.linspace(0, half[-1, 0], 26)
+        mirrored = np.concatenate([half[:0:-1] * (-1, 1, 1, 1), half])
+        half = [(x, *row) for x, row in zip(dense, curve(mirrored, dense))]
         line = [(-x, y, z, r) for x, y, z, r in half[:0:-1]] + half
         self.parts = [Shape('cone', {'a': vec(*a[:3]), 'b': vec(*b[:3]), 'ra': a[3], 'rb': b[3]}, 0, 'cabeca') for a, b in zip(line, line[1:])]
         self.data = {'a': vec(*line[0][:3]), 'b': vec(*line[-1][:3]), 'ra': 0.004, 'rb': 0.004}
@@ -177,7 +181,7 @@ def face_tone(points, look):
     mix(np.exp(-((x - 0.028) / 0.014) ** 2 - ((y - 1.7865) / 0.0040) ** 2) * (z > 0.03), (0.330, 0.245, 0.225), 0.40)
     level = look['sobrancelha'] + 0.0010 * smoothstep(0.016, 0.034, x) - 0.0046 * smoothstep(0.036, 0.054, x)
     half = 0.0044 - 0.0020 * smoothstep(0.030, 0.053, x)
-    strand = 0.72 + 0.5 * noise((x * 0.75 + (y - 1.81) * 0.9) * 900, 7) * noise((x - y) * 520, 8)
+    strand = 0.60 + 0.46 * noise((x * 0.62 + (y - 1.81) * 1.05) * 430, 7) + 0.16 * noise((x * 0.80 + (y - 1.81) * 0.8) * 760, 8)
     brow = np.exp(-np.abs((y - level) / half) ** 2.4) * smoothstep(0.0095, 0.0165, x + 0.002 * noise(y * 900, 9)) * (1 - smoothstep(0.046, 0.054, x)) * (z > 0.03)
     mix(brow * strand, (0.050, 0.037, 0.031), look['peso'])
     beard = smoothstep(1.757, 1.735, y) * (1 - smoothstep(1.694, 1.672, y) * 0.7) * smoothstep(-0.01, 0.03, z)
@@ -234,7 +238,7 @@ def build(body, look, count=17000):
         brow = (np.abs(x - 0.0310) < 0.0245) & (np.abs(y - look['sobrancelha']) < 0.0075) & (z > 0.030)
         nose = (x < 0.019) & (np.abs(y - 1.7590) < 0.0120) & (z > 0.075)
         edge = (np.abs(hairline(p)) < 0.0075) & (y > 1.735)
-        return np.where(mouth, 0.0016, np.where(sight, 0.0013, np.where(brow, 0.0017, np.where(nose, 0.0020, np.where(edge, 0.0021, size)))))
+        return np.where(mouth, 0.00085, np.where(sight, 0.00080, np.where(brow, 0.00085, np.where(nose, 0.0012, np.where(edge, 0.0014, size)))))
 
     def settle(p):
         for _ in range(3): p = p - np.clip(head.value(p), -0.0015, 0.0015)[:, None] * head.gradient(p, 0.0006)

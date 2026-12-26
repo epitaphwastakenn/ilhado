@@ -295,6 +295,8 @@ namespace Ilhado
             beganAt = Time.time;
             firstSeen = lastSeen = kickAt = -1f;
             seenTime = lookTime = outTime = unscopedTime = stuckTime = coverless = exposed = 0f;
+            ForgetReach();
+            if (VultoScene.current != null && viewer.view != null) VultoScene.current.Foresee(viewer.view.aspect);
             deeper = 0;
             seeking = false;
             rushed = false;
@@ -403,6 +405,16 @@ namespace Ilhado
             actor.gazePoint = viewer.eye;
             Watch(dt);
             Behold(dt);
+            if (spot.kind == VultoKind.Break)
+            {
+                Lurking(dt);
+                return;
+            }
+            if (Reached(dt))
+            {
+                Shatter();
+                return;
+            }
             if (Startled()) return;
             if (!walking && Bumped())
             {

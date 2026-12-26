@@ -109,7 +109,13 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            float dt = Mathf.Min(Time.deltaTime, onStage ? 0.1f : 0.05f) * tempo;
+            if (dt > 0.05f)
+            {
+                dt *= 0.5f;
+                Advance(dt);
+                if (shown) Watch(dt);
+            }
             Advance(dt);
             if (!shown) return;
             Watch(dt);
@@ -121,6 +127,7 @@ namespace Ilhado
         {
             velocity = Vector3.zero;
             wantedYaw = heading;
+            turning = false;
         }
 
         public void Walk(Vector3 speed, float bodyYaw)
@@ -128,6 +135,7 @@ namespace Ilhado
             bool started = !moving && !shown && Flat(speed).sqrMagnitude > 0.001f;
             velocity = speed;
             wantedYaw = bodyYaw;
+            turning = false;
             if (started) Warm();
         }
 

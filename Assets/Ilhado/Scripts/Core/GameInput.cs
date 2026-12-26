@@ -138,7 +138,7 @@ namespace Ilhado
         public static string acceptLabel => LabelOf(acceptAction);
         public static string declineLabel => LabelOf(declineAction);
 
-        static bool InvitePressed(InputAction action) => action.WasPressedThisFrame() && !(UiFocus.isActive && action.activeControl != null && action.activeControl.device is Gamepad);
+        static bool InvitePressed(InputAction action) => action.WasPressedThisFrame() && !UiFocus.captive && !(UiFocus.isActive && action.activeControl != null && action.activeControl.device is Gamepad);
 
         public static void SpendInteract() => interactSpentFrame = Time.frameCount;
 

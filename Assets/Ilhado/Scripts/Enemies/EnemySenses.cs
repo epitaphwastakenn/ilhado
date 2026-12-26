@@ -65,7 +65,7 @@ namespace Ilhado
             lastThink = now;
             FeelWard(position);
             if (hunted != null && (!hunted.IsSpawned || !hunted.isAlive)) hunted = null;
-            if (target != null && (!target.IsSpawned || !target.isAlive || IsSafe(target.transform.position) || IsWarded(target.transform.position))) LoseTarget();
+            if (target != null && (!target.IsSpawned || !target.isAlive || target.vitals.isAway || IsSafe(target.transform.position) || IsWarded(target.transform.position))) LoseTarget();
             nearestPlayerDistance = float.MaxValue;
             PlayerAgent best = null;
             float bestScore = float.MaxValue;
@@ -74,7 +74,7 @@ namespace Ilhado
             for (int i = 0; i < players.Count; i++)
             {
                 PlayerAgent player = players[i];
-                if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified) continue;
+                if (player == null || !player.IsSpawned || !player.isAlive || !player.isIdentified || player.vitals.isAway) continue;
                 Vector3 playerPosition = player.transform.position;
                 float distance = Vector3.Distance(position, playerPosition);
                 if (distance < nearestPlayerDistance)

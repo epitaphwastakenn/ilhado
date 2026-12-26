@@ -11,9 +11,10 @@ namespace Ilhado
 
         public static bool inGame;
         public static bool typing;
+        public static bool captive;
 
         public static bool isActive => owners.Count > 0;
-        public static bool gameplayBlocked => owners.Count > 0 || typing;
+        public static bool gameplayBlocked => owners.Count > 0 || typing || captive;
 
         public static void Push(object owner)
         {
@@ -48,6 +49,7 @@ namespace Ilhado
             owners.Clear();
             inGame = false;
             typing = false;
+            captive = false;
         }
     }
 }

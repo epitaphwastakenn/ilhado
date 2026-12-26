@@ -62,7 +62,7 @@ namespace Ilhado
 
         void Update()
         {
-            if (presetHotkey)
+            if (presetHotkey && !UiFocus.captive)
             {
                 Keyboard keyboard = Keyboard.current;
                 if (keyboard != null && keyboard.f2Key.wasPressedThisFrame)

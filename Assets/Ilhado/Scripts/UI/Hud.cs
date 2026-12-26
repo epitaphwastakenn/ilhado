@@ -57,7 +57,7 @@ namespace Ilhado
 
         public bool headless => root != null && root.headless;
         public bool isVisible => root != null && root.inGame && !root.headless;
-        public bool showGameplay => isVisible && !UiFocus.isActive;
+        public bool showGameplay => isVisible && !UiFocus.isActive && !UiFocus.captive;
         public bool canSpeak => isVisible && !root.anyScreenOpen;
         public bool tabbedScreen => root.inventory != null && root.inventory.isOpen || root.map != null && root.map.isOpen || root.group != null && root.group.isOpen;
         public float noticeCenter => tabbedScreen ? 150f : 0f;

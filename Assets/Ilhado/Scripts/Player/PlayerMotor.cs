@@ -156,6 +156,11 @@ namespace Ilhado
                 WaitForPlacement(dt);
                 return;
             }
+            if (pinned)
+            {
+                Hang();
+                return;
+            }
             if (SeatStep(dt, alive)) return;
             if (FlyStep(dt, alive)) return;
             bool control = alive && agent != null;
@@ -294,7 +299,7 @@ namespace Ilhado
 
         void ApplyImpulse(Vector3 velocityChange)
         {
-            if (!IsFinite(velocityChange)) return;
+            if (!IsFinite(velocityChange) || detached) return;
             velocityChange = Vector3.ClampMagnitude(velocityChange, 40f);
             if (gliding)
             {
@@ -316,6 +321,7 @@ namespace Ilhado
 
         void ApplySlowLocal(float percent, float seconds)
         {
+            if (detached) return;
             percent = Mathf.Clamp(percent, 0f, 90f);
             if (Time.time >= slowUntil || percent >= slowPercent)
             {

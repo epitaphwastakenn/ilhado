@@ -53,7 +53,7 @@ namespace Ilhado
         public float stamina01 => Mathf.Clamp01(currentStamina / Mathf.Max(1f, maxStamina));
         public float brokenLegRemaining => IsSpawned && NetworkManager != null ? Mathf.Max(0f, (float)(brokenLegUntil.Value - NetworkManager.ServerTime.Time)) : 0f;
         public bool isLegBroken => brokenLegUntil.Value > 0.0 && alive.Value && brokenLegRemaining > 0f;
-        public bool isProtected => IsServer && Time.timeAsDouble < protectedUntil;
+        public bool isProtected => IsServer && (away || Time.timeAsDouble < protectedUntil);
         public float lastDamageTime { get; private set; } = -100f;
         public float deathTime { get; private set; } = -100f;
 
@@ -135,7 +135,7 @@ namespace Ilhado
         {
             if (!IsServer || !IsSpawned || !alive.Value) return;
             bool debug = info.source == DamageSource.Debug;
-            if (!debug && godMode) return;
+            if (!debug && (godMode || away)) return;
             if (!debug && agent != null && !agent.isIdentified) return;
             if (!debug && isProtected && IsAttack(info.source)) return;
             if (float.IsNaN(info.amount) || float.IsInfinity(info.amount) || info.amount <= 0f) return;
@@ -185,7 +185,7 @@ namespace Ilhado
 
         public void ServerBreakLeg(float seconds)
         {
-            if (!IsServer || !alive.Value || float.IsNaN(seconds) || seconds <= 0.1f) return;
+            if (!IsServer || !alive.Value || away || float.IsNaN(seconds) || seconds <= 0.1f) return;
             double until = NetworkManager.ServerTime.Time + Mathf.Min(seconds, brokenLegSeconds);
             if (until > brokenLegUntil.Value) brokenLegUntil.Value = until;
         }
@@ -254,7 +254,7 @@ namespace Ilhado
 
         public void ApplyPoison(float dps, float seconds)
         {
-            if (!IsServer || !alive.Value || dps <= 0f || seconds <= 0f) return;
+            if (!IsServer || !alive.Value || away || dps <= 0f || seconds <= 0f) return;
             poisonDps = Mathf.Max(poisonDps, dps);
             poisonUntil = Mathf.Max(poisonUntil, Time.time + Mathf.Min(seconds, 30f));
         }
@@ -331,6 +331,7 @@ namespace Ilhado
             if (!Mathf.Approximately(maxHealthValue.Value, max)) maxHealthValue.Value = max;
             if (!alive.Value) return;
             if (health.Value > max) health.Value = max;
+            if (TickAway()) return;
             FadeRelief(dt);
             if (godMode) return;
             PlayerStats stats = agent != null ? agent.stats : null;

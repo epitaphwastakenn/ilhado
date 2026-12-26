@@ -25,7 +25,8 @@ namespace Ilhado
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         void TossRpc(Vector3 velocity)
         {
-            if (isSeated) return;
+            if (isSeated || IsOwner && detached && !pinned) return;
+            detached = pinned = false;
             spin.Begin(velocity);
             if (!IsOwner) return;
             if (agent.buildTool != null && agent.buildTool.isActive) agent.buildTool.Cancel();

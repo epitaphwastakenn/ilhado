@@ -32,11 +32,11 @@ namespace Ilhado
             Quaternion root = transform.rotation;
             Vector3 origin = transform.position;
             Vector3 up = Vector3.up;
-            origin.y -= sink + 0.014f * Mathf.SmoothStep(0f, 1f, gait);
-            Quaternion gaze = Quaternion.Euler(-lookPitch, lookYaw, 0f);
+            origin.y -= sink + 0.014f * Mathf.SmoothStep(0f, 1f, gait) * (onStage ? 1f - Rise() : 1f);
+            Quaternion gaze = Quaternion.Euler(-lookPitch - headTurn.y, lookYaw + headTurn.x, headTilt);
             Quaternion chestTurn = Quaternion.Euler(-lookPitch * 0.05f, lookYaw * 0.12f, 0f);
             Quaternion spineTurn = Quaternion.Euler(0f, lookYaw * 0.05f, 0f);
-            Quaternion neckTurn = Quaternion.Euler(-lookPitch * 0.32f, lookYaw * 0.5f, 0f);
+            Quaternion neckTurn = Quaternion.Euler(-lookPitch * 0.32f - headTurn.y * 0.3f, lookYaw * 0.5f + headTurn.x * 0.45f, headTilt * 0.4f);
             rig.hips.SetPositionAndRotation(origin + root * restHips, root);
             Vector3 spine = restHips + (restSpine - restHips);
             Vector3 chest = spine + spineTurn * (restChest - restSpine);

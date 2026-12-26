@@ -130,7 +130,7 @@ namespace Ilhado
 
         protected static bool InSafeZone(Vector3 position) => Game.pois != null && Game.pois.IsSafeZone(position);
 
-        protected static bool IsSheltered(PlayerAgent player) => player == null || InSafeZone(player.transform.position);
+        protected static bool IsSheltered(PlayerAgent player) => player == null || player.vitals.isAway || InSafeZone(player.transform.position);
 
         protected static Vector3 Flat(Vector3 value) => new Vector3(value.x, 0f, value.z);
 

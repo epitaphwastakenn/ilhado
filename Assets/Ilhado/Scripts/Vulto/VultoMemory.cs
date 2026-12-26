@@ -280,6 +280,7 @@ namespace Ilhado
 
         public static void Record(ulong world, int day, VultoKind kind)
         {
+            if ((int)kind >= kindCount) kind = VultoKind.Scope;
             Load();
             int slot = Find(world);
             Track track = tracks[slot];

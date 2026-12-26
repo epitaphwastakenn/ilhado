@@ -3,6 +3,7 @@
 
 #include "FxCommon.hlsl"
 #include "VultoBones.hlsl"
+#include "VultoStage.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
     float4 _KeyColor;
@@ -14,8 +15,6 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 
 float4 _VultoKey;
-float4 _VultoRim;
-float4 _VultoAxis;
 float4 _VultoHaze;
 
 struct Attributes
@@ -42,6 +41,7 @@ Varyings VultoVert(Attributes v)
     Varyings o;
     float3 local = v.positionOS.xyz;
     float3 way = v.normalOS;
+    VultoGlance(local, way, v.look.x * (1.0 - _Canopy));
     VultoBend(local, way, v.joints, v.shares);
     o.positionWS = TransformObjectToWorld(local);
     o.normalWS = TransformObjectToWorldNormal(way);
@@ -65,6 +65,10 @@ half VultoCover(float3 positionWS)
 
 half4 VultoFrag(Varyings i) : SV_Target
 {
+    VultoClip(i.positionWS);
+    half4 staged = 0.0;
+    [branch] if (_VultoStage.x > 0.0) staged = VultoStaged(i.positionWS, i.normalWS, i.color, i.look, half(_Canopy), i.positionCS.xy);
+    [branch] if (_VultoStage.x >= 1.0) return staged;
     half3 normal = half3(normalize(i.normalWS));
     half3 view = half3(normalize(_WorldSpaceCameraPos - i.positionWS));
     half3 key = half3(_VultoKey.xyz);
@@ -110,11 +114,13 @@ half4 VultoFrag(Varyings i) : SV_Target
     color = BlendDistanceFog(color, i.positionCS);
     half edge = 1.0 - facing;
     color += half3(unity_FogColor.rgb) * (edge * edge * half(_VultoHaze.x) * (1.0 - FxFogShare(i.positionCS.w)));
+    color = lerp(color, staged.rgb, half(_VultoStage.x));
     return half4(color, 1.0);
 }
 
 half4 VultoDepth(Varyings i) : SV_Target
 {
+    VultoClip(i.positionWS);
     return i.positionCS.z;
 }
 

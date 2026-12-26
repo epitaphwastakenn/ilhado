@@ -76,6 +76,13 @@ namespace Ilhado
                     filmed = 0;
                 }
                 else if (text == "achado") outcome.caught = true;
+                else if (text == "quebra")
+                {
+                    outcome.ending = text;
+                    outcome.removed = 0;
+                    outcome.endings.Add(text);
+                    outcome.firstFrame = -1;
+                }
                 else if (text.StartsWith("saiu"))
                 {
                     outcome.ending = text.Substring(5);

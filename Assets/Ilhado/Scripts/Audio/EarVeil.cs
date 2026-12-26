@@ -18,12 +18,17 @@ namespace Ilhado
         const float leaveSeconds = 2.6f;
         const float turnRate = 9f;
 
+        const float leastGain = 0.0001f;
+
         static float presence;
         static float depth;
+        static float veil = 1f;
+        static float calm = 1f;
+        static float shut;
 
         public static float cutoff { get; private set; } = openCutoff;
         public static float gain { get; private set; } = 1f;
-        public static float ambience { get; private set; } = 1f;
+        public static float ambience => calm * Mathf.Max(leastGain, 1f - shut);
         public static bool isActive => presence > 0f;
 
         public static void Feel(bool present, float angle, float dt)
@@ -42,7 +47,7 @@ namespace Ilhado
             }
             float share = Mathf.SmoothStep(0f, 1f, presence);
             cutoff = openCutoff * Mathf.Pow(wideCutoff * Mathf.Pow(deepCutoff / wideCutoff, depth) / openCutoff, share);
-            ambience = Mathf.Lerp(1f, Mathf.Lerp(wideAmbience, deepAmbience, depth), share);
+            calm = Mathf.Lerp(1f, Mathf.Lerp(wideAmbience, deepAmbience, depth), share);
             Turn(Mathf.Lerp(1f, Mathf.Lerp(wideGain, deepGain, depth), share));
         }
 
@@ -51,15 +56,23 @@ namespace Ilhado
             presence = 0f;
             depth = 0f;
             cutoff = openCutoff;
-            ambience = 1f;
+            calm = 1f;
             Turn(1f);
+        }
+
+        public static void Shut(float share)
+        {
+            shut = Mathf.Clamp01(share);
+            Turn(veil);
         }
 
         static void Turn(float wanted)
         {
-            if (wanted == gain) return;
-            AudioListener.volume *= wanted / gain;
-            gain = wanted;
+            veil = wanted;
+            float total = Mathf.Max(leastGain, veil * (1f - shut));
+            if (total == gain) return;
+            AudioListener.volume *= total / gain;
+            gain = total;
         }
     }
 }

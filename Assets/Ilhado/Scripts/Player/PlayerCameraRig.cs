@@ -44,6 +44,7 @@ namespace Ilhado
         public float deathOrbitSpeed = 9f;
 
         public bool isActive { get; private set; }
+        public bool held { get; set; }
         public bool isThirdPerson => (chosenThirdPerson || agent != null && agent.motor != null && agent.motor.isTossed) && !ScopeOpen();
         public bool isDeathCamera { get; private set; }
         public float trauma { get; private set; }
@@ -207,7 +208,7 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            if (!isActive || agent == null || agent.motor == null) return;
+            if (!isActive || held || agent == null || agent.motor == null) return;
             float dt = Time.deltaTime;
             ApplyHand();
             if (VehicleView(dt)) return;

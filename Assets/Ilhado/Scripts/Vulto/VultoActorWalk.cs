@@ -110,9 +110,9 @@ namespace Ilhado
             moving = speed > 0.03f || Flat(velocity).sqrMagnitude > 0.001f;
             gait = Mathf.MoveTowards(gait, moving ? 1f : 0f, dt / 0.45f);
             float yaw = LookYaw(out float pitch);
-            float target = moving ? wantedYaw : heading;
+            float target = moving || turning ? wantedYaw : heading;
             if (gazes) target += Overturn(Mathf.DeltaAngle(target, transform.eulerAngles.y + yaw), pitch);
-            heading = Mathf.SmoothDampAngle(heading, target, ref turnSpeed, 0.26f, 120f, dt);
+            if (dt > 0f) heading = Mathf.SmoothDampAngle(heading, target, ref turnSpeed, turnTime, turnRate, dt);
             Vector3 position = transform.position + pace * dt;
             if (moving) position.y = Mathf.Lerp(position.y, Ground(position).y, 1f - Mathf.Exp(-9f * dt));
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, heading, 0f));
@@ -177,6 +177,7 @@ namespace Ilhado
                         foot.swing = -1f;
                         foot.lift = 0f;
                         foot.from = goal;
+                        stepped?.Invoke(moving);
                     }
                 }
                 else
@@ -213,6 +214,7 @@ namespace Ilhado
         Vector3 Ground(Vector3 spot)
         {
             float level = transform.position.y;
+            if (onStage) return new Vector3(spot.x, level, spot.z);
             if (Physics.Raycast(new Vector3(spot.x, level + reachUp, spot.z), Vector3.down, out RaycastHit hit, reachUp * 2f, Layers.groundMask, QueryTriggerInteraction.Ignore) && Mathf.Abs(hit.point.y - level) < stepLimit) return hit.point;
             return new Vector3(spot.x, level, spot.z);
         }
@@ -220,7 +222,7 @@ namespace Ilhado
         void Watch(float dt)
         {
             float yaw = LookYaw(out float pitch);
-            float share = 1f - Mathf.Exp(-16f * dt);
+            float share = 1f - Mathf.Exp(-gazePace * dt);
             lookYaw = Mathf.Lerp(lookYaw, Mathf.Clamp(yaw, -yawLimit, yawLimit), share);
             lookPitch = Mathf.Lerp(lookPitch, Mathf.Clamp(pitch, -pitchLimit, pitchLimit), share);
             float wanted = WantedTilt(pitch, out float side);
@@ -240,6 +242,7 @@ namespace Ilhado
 
         float Roof()
         {
+            if (onStage) return 0f;
             Vector3 from = transform.position + Vector3.up * 2.35f;
             int hits = Physics.Raycast(from, Vector3.up, roofReach, Layers.groundMask, QueryTriggerInteraction.Ignore) ? 2 : 0;
             for (int i = 0; i < 6; i++)
