@@ -12,7 +12,7 @@ def casa(nome, meia_w, meia_d, alto=10.0):
 
 def base_pedra(b, cx, t, y0=0.15, cor='CastleStoneDark', piso='lajota', chao='CastleStoneDark', fundo=0.6):
     fita(b, ret(*cx), y0 - fundo - 0.01, fundo, 0.12, cor, desl=t / 2, solido=True)
-    laje(b, *cx, y0, 0.45, chao, piso=piso, sem_teto=True)
+    laje(b, *cresce(cx, t / 2, t / 2, t / 2, t / 2), y0, 0.45, chao, piso=piso, sem_teto=True)
 
 
 def quarto(b, x, y, z, yaw, seed=1, cor='CastleBannerDark', w=1.25):
@@ -38,8 +38,8 @@ def casa_padeiro(b, v=0):
     chamine_casa(b, -3.0, -3.1, y1, 11.4, 1.1, 0.8, seed=v, teto=y1 + 3.6)
     placa_loja(b, -3.75, 2.75, 4.15, 0, 'pao')
     cozinha_forno(b, -2.9, y0, -2.55, 0, 2.5)
-    b.k.tijolo(-3.4, y0 + 2.1, -3.65, -2.4, y1 - 0.26, -2.9, 'CastleStone', sem='tbc')
-    prateleira(b, 0.6, y0 + 1.15, -3.62, 0, 2.2, 3, 'potes', 3)
+    b.k.tijolo(-3.4, y0 + 2.1, -3.65, -2.4, y1 - 0.26, -2.9, 'CastleStone', sem='tc')
+    prateleira(b, -0.35, y0 + 1.15, -3.62, 0, 1.9, 3, 'potes', 3)
     mesa_longa(b, -0.4, y0, -0.7, 90, 2.4, 1.0, False, 2)
     for i, (x, z) in enumerate(((-0.6, -1.4), (-0.2, -0.9), (-0.55, -0.35))): b.m.blob((x, y0 + 0.86, z), (0.17, 0.09, 0.13), 'PlasterCream', 0, smooth=True)
     for i, (x, z, s) in enumerate(((3.75, 2.3, 1.0), (3.2, 2.75, 0.9), (3.85, 3.1, 1.05))): saco(b, x, y0, z, i * 40, s, 'Canvas')
@@ -134,7 +134,8 @@ def casa_tecela(b, v=0):
     for i, (x, z, c) in enumerate(((-2.8, -1.2, 'CastleBanner'), (-1.7, -1.4, 'CastleRoof'))): tina(b, x, y0, z, 0.48, 0.66, c)
     cesto(b, 1.0, y0, 1.1, 'la', 1.2, 1)
     cesto(b, -0.3, y0, -0.9, 'la', 1.1, 2)
-    varal_roupa(b, (-3.2, y0 + 2.6, -0.6), (1.6, y0 + 2.6, -0.6), 4, 0.12)
+    varal_roupa(b, (-3.34, y0 + 2.6, -0.6), (0.9, y0 + 2.6, -0.6), 4, 0.12)
+    amarra(b, (0.9, y0 + 2.6, -0.6), (1, 0, 0))
     lanterna_dentro(b, -0.4, y1 - 0.98, 1.4, alcance=8, forca=2.0)
     escada_casa(b, 2.6, 2.05, 180, y0, y1, 1.2, ('madeira', None))
     guarda_dentro(b, [(vao[0], vao[3]), (vao[0], vao[2])], y1)
@@ -184,7 +185,7 @@ def casa_botica(b, v=0):
     guarda_dentro(b, [(vao1[0], vao1[3]), (vao1[1] + 0.1, vao1[3])], y1)
     escrivaninha(b, 0.6, y1, 1.6, 180, 1.6, 7)
     cadeira(b, 0.6, y1, 0.8, 0, almofada='CastleBanner')
-    estante_livros(b, 0.0, y1, -3.45, 0, 1.5, 2.1, seed=8)
+    estante_livros(b, -0.85, y1, -3.45, 0, 1.5, 2.1, seed=8)
     globo(b, -0.9, y1, 3.2, 0.34)
     luz(b, 1.15, y1 + 1.8, 2.8, 'TorchGlow', 7, 1.6, 0.1)
     lanterna_dentro(b, -0.7, y2 - 0.98, -0.4, alcance=7, forca=1.6)
@@ -220,7 +221,7 @@ def casa_simples(b, v=0):
     escada_casa(b, 2.45, 1.85, 180, y0, y1, 1.15, ('madeira', None), 0.22)
     guarda_dentro(b, [(vao[0], vao[3]), (vao[0], vao[2])], y1)
     mesa_redonda(b, -1.4, y0, 0.9, seed=3 + v)
-    prateleira(b, -1.0, y0 + 1.1, -2.62, 0, 1.7, 2, 'potes', 6)
+    prateleira(b, 0.05, y0 + 1.1, -2.62, 0, 1.6, 2, 'potes', 6)
     quarto(b, -2.3, y0, -1.9, 90, 11, 'ClothBrown')
     barril(b, 0.35, y0, -2.3)
     lenha(b, -2.75, y0, 1.9, 90, 1.0, 0.7, 0.4)
@@ -350,7 +351,7 @@ def casa_pescador(b, v=0):
     placa_loja(b, -3.2, 2.7, 3.45, 0, 'peixe')
     barco(b, -1.2, y0 + 0.28, 0.2, 0, 4.2, 1.3, 'CastleRoof', roll=0, camada='m')
     for z in (-0.9, 1.3): b.m.tijolo(-1.9, y0, z - 0.09, -0.5, y0 + 0.3, z + 0.09, 'WoodDark', sem='b')
-    rede_pesca(b, 1.6, y0 + 2.4, -2.9, 0, 2.6, 1.5, 2)
+    rede_pesca(b, 1.6, y0 + 2.4, -2.935, 0, 2.6, 1.5, 2)
     peixes_varal(b, (0.8, 1.2), (3.3, 1.2), y0 + 2.35, 7, 3)
     for i, (x, z) in enumerate(((2.9, -2.3), (3.0, 2.4))): barril(b, x, y0, z, 0, 0.95, aberto=i == 1, liquido='DeepSkin')
     mesa_longa(b, 2.6, y0, 0.1, 90, 1.9, 0.8, False, 9)
@@ -398,7 +399,7 @@ def casa_guarda(b, v=0):
     with interno(b): muro(b, (0.7, 1.6), (3.66, 1.6), y0, y1 - y0 - 0.32, 0.24, [], fora='sala', dentro='sala', seed=5)
     cama_palha(b, 2.8, y0, -2.6, 90)
     cama_palha(b, 2.8, y0, 0.3, 90)
-    correntes_parede(b, 3.6, y0 + 1.8, -1.4, -90)
+    correntes_parede(b, 3.64, y0 + 1.8, -2.75, -90)
     mesa_redonda(b, -0.7, y0, -1.9, seed=9, posta=True)
     jogo_cartas(b, -0.7, y0 + 0.77, -1.9)
     suporte_armas(b, 2.3, y0, 2.9, 180, 2.0, 3)
@@ -415,7 +416,7 @@ def casa_guarda(b, v=0):
     escudo(b, 0, 4.9, 4.09, 0, 0.8)
     sala(b, -0.8, y0, 0.6, 3.0, 5.2, 3, 'Police')
     sala(b, -0.4, y1, 0.0, 4.2, 6.0, 3, 'Armory')
-    caixa(b, 2.6, y1, -3.1, 0, 'vila')
+    caixa(b, 2.6, y1, -2.95, 0, 'vila')
     saque(b, 0.6, y2, 2.4, 0, 'Hunting', 0.8)
 
 
@@ -424,7 +425,7 @@ def estabulo(b, v=0):
     telha = ('palha', 'telha_madeira', 'musgo')[v % 3]
     cx = (-5.4, 5.4, -3.4, 3.4)
     calcada(b, ret(-5.6, 5.6, -3.6, 4.4), 0.05, 'Mud', ('Hay', 'HayDark', 'Soil', 'Mud'), chance=0.3)
-    volume_pedra(b, cx, 0.0, 1.3, 0.45, [V('f', 0, 10.4, 0.0, 1.31, 'nada')], dentro='sala', seed=91 + v, cunhal=0)
+    volume_pedra(b, cx, 0.0, 1.3, 0.45, [V('f', 0, 10.4, 0.0, 1.31, 'nada')], dentro='sala', seed=91 + v, cunhal=0, topo='CastleStoneLight')
     postes = [(-5.4, 3.4), (-1.8, 3.4), (1.8, 3.4), (5.4, 3.4)]
     for x, z in postes:
         b.k.tijolo(x - 0.15, 0, z - 0.15, x + 0.15, 3.3, z + 0.15, 'WoodDark', sem='bc')
@@ -433,7 +434,7 @@ def estabulo(b, v=0):
         for s in (-1, 1):
             if -5.3 < x + s * 0.8 < 5.3: b.d.tube((x + s * 0.1, 2.45, z), (x + s * 0.85, 3.2, z), 0.08, None, 4, 'WoodDark', (False, False), twist=math.pi / 4)
     tab = estilo('tabua', base='PlankDark', tinta=0.6)
-    for a, c in (((-5.4, -3.4), (-5.4, 3.4)), ((5.4, 3.4), (5.4, -3.4)), ((5.4, -3.4), (-5.4, -3.4))): muro(b, a, c, 1.3, 2.0, 0.16, [(math.dist(a, c) / 2, 0.9, 2.0, 2.8, 'vao')], fora=tab, dentro=tab, seed=92, tampa=False)
+    for a, c in (((-5.4, -3.4), (-5.4, 3.4)), ((5.4, 3.4), (5.4, -3.4)), ((5.4, -3.4), (-5.4, -3.4))): muro(b, a, c, 1.3, 2.0, 0.16, [(math.dist(a, c) / 2, 0.9, 2.0, 2.8, 'vao')], fora=tab, dentro=tab, seed=92)
     b.k.tijolo(-5.6, 3.15, 3.25, 5.6, 3.45, 3.55, 'WoodDark')
     for s in (-1, 1): b.k.tijolo(s * 5.4 - 0.13, 3.15, -3.55, s * 5.4 + 0.13, 3.45, 3.55, 'WoodDark')
     cobertura(b, cx, 3.4, 4.0, 'x', telha, 0.6, 0.18, tab, seed=19 + v, janela_oitao=(1.0, 0.7, 1.7), dentro=tab, caibros=2.7, trancas=False)

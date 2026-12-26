@@ -1,3 +1,4 @@
+import ABISMO_moveis as MOV
 from ABISMO_kit import *
 
 escuras = ('WoodDark', 'RoofShingleDark', 'RootDark')
@@ -64,11 +65,11 @@ def ripa(b, p, q, w, z, sai, cor, camada='k', lados=True):
         for (x0, y0), (x1, y1) in ((f[0], f[1]), (f[2], f[3])): b.d.quad((x0, y0, z), (x1, y1, z), (x1, y1, s), (x0, y0, s), tom(cor))
 
 
-def reta(b, u0, v0, u1, v1, z, sai, cor, camada='k'):
+def reta(b, u0, v0, u1, v1, z, sai, cor, camada='k', junta=''):
     if u1 - u0 < 0.02 or v1 - v0 < 0.02: return
     s = z + sai
     getattr(b, camada).quad((u0, v0, s), (u1, v0, s), (u1, v1, s), (u0, v1, s), cor)
-    b.d.tijolo(u0, v0, z, u1, v1, s, tom(cor), sem='tfbc' if v1 - v0 > (u1 - u0) * 2 else 'tfed' if u1 - u0 > (v1 - v0) * 2 else 'tf')
+    b.d.tijolo(u0, v0, z, u1, v1, s, tom(cor), sem=('tfbc' if v1 - v0 > (u1 - u0) * 2 else 'tfed' if u1 - u0 > (v1 - v0) * 2 else 'tf') + junta)
 
 
 def painel(b, u0, u1, v0, v1, z, sai, cor, desenho, larg=0.13):
@@ -103,12 +104,12 @@ def trama(b, cx, y0, h, t, furos=(), cor='WoodDark', lados='fdte', sai=0.05, lar
         meus = sorted((u_de(cx, s, f['p']) - f['w'] / 2, u_de(cx, s, f['p']) + f['w'] / 2, f['lo'], f['hi'], f['tipo']) for f in furos if f['s'] == s)
         z, e = t / 2, t / 2 + sai
         with na_parede(b, cx, s, y0):
-            corta = lambda v0, v1: sorted({-e, L + e} | {q for p0, p1, lo, hi, k in meus if lo < v1 - 0.02 and hi > v0 + 0.02 for q in (p0, p1)})
+            corta = lambda v0, v1, r: sorted({-t / 2 - r, L + t / 2 + r} | {q for p0, p1, lo, hi, k in meus if lo < v1 - 0.02 and hi > v0 + 0.02 for q in (p0, p1)})
             aberto = lambda u, v: any(p0 < u < p1 and lo < v < hi for p0, p1, lo, hi, k in meus)
             alturas = [f for f in meus if f[2] > 0.4]
             regua = meio if meio is not None else (min(f[2] for f in alturas) - 0.17 if alturas else h * 0.42)
             for v0, v1, r in ((0.0, larg * 1.15, sai * 1.25), (regua, regua + larg * 0.8, sai * 0.9), (h - larg * 0.95, h, sai * 1.15)):
-                q = corta(v0, v1)
+                q = corta(v0, v1, r)
                 for u0, u1 in zip(q, q[1:]):
                     if u1 - u0 > 0.05 and not aberto((u0 + u1) / 2, (v0 + v1) / 2): reta(b, u0, v0, u1, v1, z, r, cor)
             fixos = [0.0, L] + [q for p0, p1, lo, hi, k in meus for q in (p0 - larg / 2, p1 + larg / 2)]
@@ -124,10 +125,11 @@ def trama(b, cx, y0, h, t, furos=(), cor='WoodDark', lados='fdte', sai=0.05, lar
                 p, q = u - larg / 2, u + larg / 2
                 if u < 0.06: p, q = -e, larg * 1.1 - e
                 if u > L - 0.06: p, q = L + e - larg * 1.1, L + e
+                junta = ('e' if u < 0.06 else 'd' if u > L - 0.06 else '') if len(lados) == 4 else ''
                 tapa = sorted((lo, hi) for p0, p1, lo, hi, k in meus if p0 < q - 0.03 and p1 > p + 0.03)
                 v = larg * 1.15
                 for lo, hi in tapa + [(h - larg * 0.95, 9)]:
-                    if lo > v + 0.08: reta(b, p, v, q, lo, z, sai, cor)
+                    if lo > v + 0.08: reta(b, p, v, q, lo, z, sai, cor, junta=junta)
                     v = max(v, hi)
             n = 0
             for u0, u1 in zip(postes, postes[1:]):
@@ -287,7 +289,7 @@ def balcao_casa(b, u, w, lo, hi, t, cor='WoodDark', toldo=None, coisas='pao', se
             with b.frame(0, 0, 0, volta):
                 for s in (-1, 1): reta(b, min(s * w / 2, s * (w / 2 + 0.14)), lo, max(s * w / 2, s * (w / 2 + 0.14)), hi, m, 0.07, cor, 'd')
                 reta(b, -w / 2 - 0.22, hi, w / 2 + 0.22, hi + 0.18, m, 0.09, cor, 'd')
-        b.k.tijolo(-w / 2 - 0.12, lo - 0.09, -m - 0.12, w / 2 + 0.12, lo, m + sai, 'PlankLight', sem='')
+        b.k.tijolo(-w / 2 - 0.12, lo - 0.09, -m - 0.12, w / 2 + 0.12, lo + 0.012, m + sai, 'PlankLight', sem='')
         b.solido(-w / 2 - 0.12, lo - 0.09, -m - 0.12, w / 2 + 0.12, lo, m + sai)
         for s in (-1, 1): b.d.tube((s * (w / 2 - 0.15), lo - 0.09, m + sai - 0.08), (s * (w / 2 - 0.15), lo - 0.6, m), 0.05, None, 4, cor, (False, False), twist=math.pi / 4)
         n = max(2, round(w / 0.62))
@@ -396,7 +398,7 @@ def cobertura(b, cx, y, h, eixo='x', e='ardosia', beiral=0.5, t=0.28, reboco='re
     for x, z, yaw, L, on in pontas:
         if not on: continue
         with b.frame(x, 0, z, yaw):
-            b.k.tijolo(-L / 2 - t / 2 - 0.05, parede_ate - 0.02, -t / 2, L / 2 + t / 2 + 0.05, y + 0.02, t / 2 + 0.05, cor, sem='c')
+            b.k.tijolo(-L / 2 - t / 2 - 0.05, parede_ate - 0.02, -t / 2 - 0.015, L / 2 + t / 2 + 0.05, y + 0.02, t / 2 + 0.05, cor, sem='c')
             b.solido(-L / 2, parede_ate, -t / 2, L / 2, y, t / 2)
         if frontal: frontao(b, x, y, z, yaw, L, h, t, cor, furo_=(0.0, w, lo, hi) if janela_oitao else None, trancas=trancas)
         if janela_oitao:
@@ -407,8 +409,8 @@ telhas = {'telha': estilo('telha', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, rele
 
 
 def cumeeira(b, x0, x1, z0, z1, y, eixo, beiral, abas, cor):
-    a = (x0 if eixo == 'x' else z0) - (beiral if abas[0 if eixo == 'x' else 1] else 0) - 0.03
-    c = (x1 if eixo == 'x' else z1) + (beiral if abas[1 if eixo == 'x' else 0] else 0) + 0.03
+    a = (x0 if eixo == 'x' else z0) - (beiral if abas[0 if eixo == 'x' else 1] else 0) - 0.07
+    c = (x1 if eixo == 'x' else z1) + (beiral if abas[1 if eixo == 'x' else 0] else 0) + 0.07
     m = (z0 + z1) / 2 if eixo == 'x' else (x0 + x1) / 2
     n = max(2, round((c - a) / 0.75))
     for i in range(n):
@@ -436,7 +438,7 @@ def assoalho(b, cx, y, furos=(), t=0.26, cor='PlankDark', vigas='x', passo=0.95,
     x0, x1, z0, z1 = cx
     with interno(b): laje(b, x0 + folga, x1 - folga, z0 + folga, z1 - folga, y, t, cor, furos, 'WoodDark', 'WoodDark', piso='tabua', seed=seed)
     if vigas:
-        for a, c, d, e in viga_livre(x0 + 0.2, x1 - 0.2, z0 + 0.2, z1 - 0.2, furos, vigas): vigamento(b, a, c, d, e, y - t, vigas, passo, 0.18, 0.15, 'RoofShingleDark', 'm')
+        for a, c, d, e in viga_livre(x0 + 0.2, x1 - 0.2, z0 + 0.2, z1 - 0.2, furos, vigas): vigamento(b, a, c, d, e, y - t, vigas, passo, 0.168, 0.15, 'RoofShingleDark', 'm')
 
 
 def viga_livre(x0, x1, z0, z1, furos, eixo):
@@ -452,7 +454,7 @@ def guarda_madeira(b, pts, y, h=0.95, cor='WoodDark', claro='WoodLight', passo=0
         L = math.hypot(cx - ax, cz - az)
         if L < 0.1: continue
         with b.frame(ax, y, az, vento((ax, az), (cx, cz))):
-            k.tijolo(-0.05, h - 0.09, -0.06, L + 0.05, h, 0.06, claro)
+            k.tijolo(-0.04, h - 0.09, -0.055, L + 0.04, h, 0.055, claro)
             k.tijolo(0, 0.08, -0.035, L, 0.15, 0.035, cor, sem='ed')
             n = max(1, round(L / passo))
             for i in range(n): k.tijolo(L * (i + 0.5) / n - 0.03, 0.15, -0.025, L * (i + 0.5) / n + 0.03, h - 0.09, 0.025, cor, sem='bc')
@@ -469,7 +471,47 @@ def guarda_dentro(b, pts, y, **op):
 
 
 def lanterna_dentro(b, x, y, z, **op):
+    p = b.mat @ Vector((x, y + 0.4, z))
+    teto = raio(p, Vector((0, 1, 0)))
+    if teto: op['haste'] = max(0.05, teto + 0.012)
     with interno(b): lanterna(b, x, y, z, 0, 'teto', **op)
+
+
+def encosta(b, x, y, z, yaw, w, alto, longe=0.3):
+    m = b.mat @ at(x, y, z, yaw)
+    d = (m.to_3x3() @ Vector((0, 0, -1))).normalized()
+    ds = [raio(m @ Vector((w * u, v, 0.1)), d, 0.1 + longe) for u in (-0.42, -0.2, 0.0, 0.2, 0.42) for v in (0.05, alto)]
+    ds = [q for q in ds if q]
+    if not ds: return x, z
+    a, s = math.radians(yaw), min(ds) - 0.1 - 0.004
+    return x - math.sin(a) * s, z - math.cos(a) * s
+
+
+def prateleira(b, x, y, z, yaw=0, w=1.8, niveis=2, *resto, **op):
+    x, z = encosta(b, x, y, z, yaw, w, (niveis - 1) * 0.42 + 0.03)
+    MOV.prateleira(b, x, y, z, yaw, w, niveis, *resto, **op)
+
+
+def cozinha_forno(b, x, y, z, yaw=0, w=2.4, **op):
+    x, z = encosta(b, x, y, z, yaw, w, 0.8)
+    MOV.cozinha_forno(b, x, y, z, yaw, w, **op)
+
+
+def amarra(b, p, fora):
+    p = b.mat @ Vector(p)
+    fora = (b.mat.to_3x3() @ Vector(fora)).normalized()
+    alto, lado = raio(p, Vector((0, 1, 0)), 3.0), raio(p, fora, 1.2)
+    if not alto and not lado: return
+    q = p + (fora * (lado + 0.01) if lado and (not alto or lado < alto) else Vector((0, alto + 0.01, 0)))
+    if (q - p).length > 0.03: b.m.path([b.mat.inverted() @ p, b.mat.inverted() @ q], 0.012, 3, 'Rope', smooth=False)
+
+
+def amarrado(f):
+    def novo(b, a, c, y, *resto, **op):
+        p, q = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
+        for u, v in ((p, q), (q, p)): amarra(b, u, u - v)
+        f(b, a, c, y, *resto, **op)
+    return novo
 
 
 def trapeira(b, x, y, z, yaw, k, w=1.25, h=1.35, cume=0.75, e='ardosia', fora='reboco_creme', cor='WoodDark', aceso=True, seed=1, beiral=0.28):
@@ -487,21 +529,21 @@ def trapeira(b, x, y, z, yaw, k, w=1.25, h=1.35, cume=0.75, e='ardosia', fora='r
             f = [(s * m, 0, 0.05), (s * m, h, 0.05), (s * m, h, -h * k)]
             b.k.tri(*(f if s < 0 else f[::-1]), estilo(fora)['base'])
             p = [(s * (m + 0.24), h - 0.24 * cume / m, beiral), (s * (m + 0.24), h - 0.24 * cume / m, -(h - 0.24 * cume / m) * k), (0, h + cume, -(h + cume) * k), (0, h + cume, beiral)]
-            agua(b, *(p if s > 0 else [p[1], p[0], p[3], p[2]]), e, 0.08, None, False, seed + s)
+            agua(b, *(p if s > 0 else [p[1], p[0], p[3], p[2]]), e, 0.08, 'forro', False, seed + s)
             b.d.quad(*[(px, py - 0.02, beiral - 0.01) for px, py in ((0, h + cume), (s * (m + 0.24), h - 0.24 * cume / m), (s * (m + 0.24), h - 0.24 * cume / m - 0.16), (0, h + cume - 0.22))][::-1 if s > 0 else 1], cor)
 
 
 def galeria(b, cx, s, y, u0, u1, sai=1.2, cor='WoodDark', telha=None, h=2.5, pes=True, guarda=True, vao=None):
     with na_parede(b, cx, s, y):
-        b.k.tijolo(u0, -0.16, 0.0, u1, 0.0, sai, 'PlankDark', sem='t')
+        b.k.tijolo(u0, -0.26, 0.0, u1, 0.0, sai, 'PlankDark', sem='t')
         n = max(3, round((u1 - u0) / 0.32))
         for i in range(0, n, 2): b.d.quad((u0 + (u1 - u0) * i / n, 0.006, 0.02), (u0 + (u1 - u0) * i / n, 0.006, sai - 0.02), (u0 + (u1 - u0) * (i + 1) / n, 0.006, sai - 0.02), (u0 + (u1 - u0) * (i + 1) / n, 0.006, 0.02), 'WoodLight')
-        b.solido(u0, -0.16, 0, u1, 0, sai)
+        b.solido(u0, -0.26, 0, u1, 0, sai)
         m = max(2, round((u1 - u0) / 1.6))
         for i in range(m + 1):
             u = u0 + 0.08 + (u1 - u0 - 0.16) * i / m
-            b.d.tijolo(u - 0.07, -0.34, 0, u + 0.07, -0.16, sai - 0.04, cor, sem='t')
-            if pes: b.d.tube((u, -0.3, sai - 0.12), (u, -1.15, 0.03), 0.07, None, 4, cor, (False, False), twist=math.pi / 4)
+            b.d.tijolo(u - 0.07, -0.42, 0, u + 0.07, -0.26, sai - 0.04, cor, sem='t')
+            if pes: b.d.tube((u, -0.38, sai - 0.12), (u, -1.2, 0.03), 0.07, None, 4, cor, (False, False), twist=math.pi / 4)
             if telha: b.d.tijolo(u - 0.07, 0, sai - 0.16, u + 0.07, h, sai - 0.02, cor, sem='bc')
         if guarda:
             trechos = [(u0, u1)] if not vao else [(u0, vao[0]), (vao[1], u1)]
@@ -815,8 +857,8 @@ def vaso(b, x, y, z, s=1.0, cor='RoofTileDark', planta=True, seed=1, brilho=None
     rng = random.Random(seed)
     n = 8
     anel = lambda r, h: [(x + math.cos(math.tau * i / n) * r * s, y + h * s, z + math.sin(math.tau * i / n) * r * s) for i in range(n)]
-    b.d.rings([anel(0.16, 0), anel(0.24, 0.22), anel(0.22, 0.38), anel(0.26, 0.42)], cor, (False, False), True)
-    b.d.pol(anel(0.23, 0.38)[::-1], 'Soil')
+    b.d.rings([anel(0.16, 0), anel(0.24, 0.22), anel(0.22, 0.38), anel(0.26, 0.42), anel(0.215, 0.42), anel(0.21, 0.36)], cor, (False, False), True)
+    b.d.pol(anel(0.215, 0.38)[::-1], 'Soil')
     if planta:
         for i in range(7):
             a, r = i * 2.4, rng.uniform(0.1, 0.32)
@@ -853,7 +895,7 @@ def cesto(b, x, y, z, coisa='cogumelo', s=1.0, seed=1, camada='m'):
     anel = lambda r, h: [(x + math.cos(math.tau * i / n) * r * s, y + h * s, z + math.sin(math.tau * i / n) * r * s) for i in range(n)]
     k.rings([anel(0.17, 0), anel(0.24, 0.24)], 'Hay', (True, False))
     k.rings([anel(0.25, 0.21), anel(0.25, 0.27)], 'HayDark', (False, False))
-    k.pol(anel(0.22, 0.2)[::-1], 'HayDark')
+    k.pol(anel(0.246, 0.235)[::-1], 'HayDark')
     cores = dict(cogumelo=('FungusCap', 'MushroomCream', 'FungusCapDark'), pao=('PlasterOchre', 'ScorpionAmber'), vela=('MushroomCream', 'PlasterWhite'), peixe=('PlasterSky', 'DeepSkin'), pedra=('CavernRockLight', 'GeodePurple'), la=('ClothWhite', 'CastleBanner', 'CastleRoof'))[coisa]
     for i in range(4): k.blob((x + math.cos(i * 1.7) * 0.1 * s, y + (0.23 + rng.random() * 0.05) * s, z + math.sin(i * 1.7) * 0.1 * s), rng.uniform(0.08, 0.105) * s, rng.choice(cores), 0)
 
@@ -1017,6 +1059,7 @@ def alambique(b, x, y, z, yaw=0, cor='CopperWorn', brilho='LumeTeal'):
         k.tube((0.6, 0.2, 0), (0.6, 0.28, 0), 0.03, None, 6, 'GlacierIce')
 
 
+@amarrado
 def ervas(b, a, c, y, n=7, seed=1, cores=('CavernMoss', 'CavernGrass', 'FungusCapDark', 'DryBush', 'CavernMossDark')):
     rng = random.Random(seed)
     a, c = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
@@ -1093,6 +1136,7 @@ def rede_pesca(b, x, y, z, yaw=0, w=2.0, h=1.5, seed=1, cor='Rope'):
         for i in range(0, nx + 1, 2): b.m.blob(pt(i, 0), 0.05, 'TimberRed' if i % 4 else 'CastleRoof', 0)
 
 
+@amarrado
 def peixes_varal(b, a, c, y, n=6, seed=1):
     rng = random.Random(seed)
     a, c = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
@@ -1175,6 +1219,7 @@ def oriel(b, cx, s, p, y, w=2.0, sai=0.85, h=2.4, fora='reboco_creme', cor='Wood
             b.k.pol([(x, 0.0, z) for x, z in pol], chao or 'PlankDark')
             b.k.pol([(x, -0.22, z) for x, z in pol[::-1]], 'WoodDark')
             b.casco([(x, yy, z) for x, z in pol for yy in (-0.22, 0.0)])
+            for p0, p1 in zip(pol, pol[1:]): b.k.quad((p0[0], -0.22, p0[1]), (p1[0], -0.22, p1[1]), (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]), cor)
             fundo = [(x * 0.35, 0.02 + z * 0.25) for x, z in pol]
             for i in range(3):
                 a, d = pol[i], pol[i + 1]
@@ -1336,6 +1381,7 @@ def paraquedas_toldo(b, x0, x1, y0, z0, y1, z1, cores=('JumpOrange', 'ClothWhite
             corda(b, (x, y1, z1), (x + (0.7 if x > 0 else -0.7) * (abs(x) > 0.6), 0.05, z1 + 0.8), 0.014, 0.05)
 
 
+@amarrado
 def pendurados(b, a, c, y, n=6, seed=1, coisas=('lanterna', 'panela', 'corda', 'cesto', 'presunto')):
     rng = random.Random(seed)
     a, c = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))

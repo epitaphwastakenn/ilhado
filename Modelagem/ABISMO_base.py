@@ -1,6 +1,7 @@
 import os, re, shutil, subprocess
 import DEADZONE_base as alicerce
 from DEADZONE_base import *
+from mathutils.bvhtree import BVHTree
 
 blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
 pasta = 'ABISMO/'
@@ -184,6 +185,17 @@ def dentro_de(pts, x, z):
     return ok
 
 
+def raio(p, d, alcance=8.0):
+    perto = None
+    for q in blocos.values():
+        for tag in 'kdm':
+            k = q.kits.get(tag)
+            if not k or not k.bm.is_valid or not k.bm.faces: continue
+            r = BVHTree.FromBMesh(k.bm).ray_cast(p, d, alcance)
+            if r[0] is not None and (perto is None or r[3] < perto): perto = r[3]
+    return perto
+
+
 def ruido(*p): return noise.noise(Vector((*p, 0.0)[:3]))
 
 
@@ -234,7 +246,7 @@ def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
                 w = rng.uniform(*e['pedra'])
                 p, q = max(u, a), min(u + w, c)
                 if c - q < 0.3: q = c
-                u += w
+                u = c if q == c else u + w
                 if q - p < 0.22: continue
                 campo = ruido((p + q) * 0.09 + semente, (lo + hi) * 0.13, semente * 0.37) + 0.5
                 sorte = rng.random()
@@ -397,7 +409,9 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                 y = vs[j]
                 x0, x1, w0, w1 = uf[i], uf[k2 + 1], ud[i], ud[k2 + 1]
                 if baixo:
-                    if not any(f['tipo'] == 'rosacea' and abs(f['c'] - (us[i] + us[k2 + 1]) / 2) < f['w'] / 2 and abs(f['lo'] - y) < 0.01 for f in fs): k.quad((x0, y, m), (x1, y, m), (w1, y, -m), (w0, y, -m), corte_topo if j == Q else ef['vao'])
+                    if not any(f['tipo'] == 'rosacea' and abs(f['c'] - (us[i] + us[k2 + 1]) / 2) < f['w'] / 2 and abs(f['lo'] - y) < 0.01 for f in fs):
+                        if j < Q: y -= 0.006
+                        k.quad((x0, y, m), (x1, y, m), (w1, y, -m), (w0, y, -m), corte_topo if j == Q else ef['vao'])
                 else:
                     meio_u = (us[i] + us[k2 + 1]) / 2
                     if not any(f['tipo'] in arcos and abs(f['c'] - meio_u) < f['w'] / 2 and abs(f['hi'] - y) < 0.01 for f in fs): k.quad((x0, y, m), (w0, y, -m), (w1, y, -m), (x1, y, m), ef['vao'])
@@ -568,7 +582,7 @@ def reveste(b, p, e, rng, seed=1, camada='d'):
             w = rng.uniform(*e['pedra']) / L
             u0, u1 = max(0.0, u), min(1.0, u + w)
             if 1 - u1 < 0.3 / L: u1 = 1.0
-            u += w
+            u = 2.0 if u1 == 1.0 else u + w
             if (u1 - u0) * L < 0.25: continue
             sorte = rng.random()
             campo = ruido((p[0].x + u0 * L) * 0.12 + seed, r * 0.4, p[0].z * 0.1) + 0.5

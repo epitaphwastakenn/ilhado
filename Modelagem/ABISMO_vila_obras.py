@@ -11,7 +11,7 @@ def vila_capela(b, v=0):
     fs += [furo(s * x, z, 1.7, 2.1, 6.5, 'vitral', **vit) for s in (-1, 1) for z in (3.0, -3.0, -8.6)]
     fs += [furo(0, -16.0, 2.0, 1.9, 5.0, 'vitral', **vit), furo(4.1, -14.0, 1.6, 1.9, 5.0, 'vitral', **vit), furo(-4.1, -14.0, 1.6, 1.9, 5.0, 'vitral', **vit), furo(x, -10.9, 1.25, y0, y0 + 2.35, 'porta', folha=True)]
     paredes(b, nave, y0, 8.0, t, fs, fora='castelo', dentro='nobre', cunhal=0.7, musgo=1.2, seed=5)
-    fita(b, desloca(horario(nave), 0.0), -0.7, 1.35, 0.22, 'CastleStoneDark', desl=t / 2)
+    fita(b, desloca(horario(nave), 0.0), -0.7, 0.99, 0.22, 'CastleStoneDark', desl=t / 2)
     fita(b, nave, 8.05, 0.3, 0.16, 'CastleStoneLight', True, 'k', desl=t / 2)
     fita(b, nave, 1.55, 0.18, 0.1, 'CastleStoneLight', True, 'd', desl=t / 2)
     laje_pol(b, nave, y0, 0.5, 'CastleStoneDark')
@@ -28,7 +28,7 @@ def vila_capela(b, v=0):
     telhado(b, -x, x, -12.0, 6.0, 8.35, 6.4, 'z', telhas['ardosia'], 0.55, 'castelo', 0.7, (), (), 5, False, (False, True), 'liso')
     for s in (-1, 1):
         q = [(s * x, 8.3), (s * 3.2, 8.3), (s * 3.2, 8.35 + 2.0 * 6.4 / x)]
-        b.k.tri(*[(u, w, 6.0) for u, w in (q if s < 0 else q[::-1])], 'CastleStone')
+        b.k.tri(*[(u, w, 5.97) for u, w in (q if s < 0 else q[::-1])], 'CastleStone')
         b.casco([(u, w, d) for u, w in q for d in (5.7, 6.0)])
     remate(b, 0, 14.7, -12.45, 1.6)
     cumeeira(b, -x, x, -12.0, 6.0, 14.75, 'z', 0.5, (False, True), 'CastleRoof')
@@ -67,7 +67,7 @@ def torre_capela(b, y0):
     balaustrada(b, [(4.0, cz - 0.1), (4.0, cz - 4.0), (-4.0, cz - 4.0), (-4.0, cz + 4.0)], 20.4)
     balaustrada(b, [(-0.95, 6.12), (0.95, 6.12)], 4.9, cheia=True)
     folhas_portao(b, 0, y0, z1 - 0.3, 0, 2.6, 3.7, -80)
-    torre(b, m + 2.2, cz + 1.15, 2.5, 0.0, 23.0, 0.52, 8, furos=[dict(furo(0, 0, 0.2, y, y + 1.2, 'seteira'), ang=a) for y, a in ((2.0, 90), (6.4, 45), (10.6, 90), (15.2, 90), (18.6, 45))] + [dict(furo(0, 0, 1.25, y, y + 2.3, 'ogiva', ornado=False), ang=-90) for y in (4.9, 9.0, 13.0, 20.4)] + [dict(furo(0, 0, 1.25, y0, y0 + 2.3, 'porta', folha=True), ang=0)], topo='cone', h_telhado=5.0, pe=dict(alto=1.5, sai=0.4, fundo=0.8), frisos=(8.84, 12.84), seed=12)
+    torre(b, m + 2.2, cz + 1.15, 2.5, 0.0, 23.0, 0.52, 8, furos=[dict(furo(0, 0, 0.2, y, y + 1.2, 'seteira'), ang=a) for y, a in ((2.0, 90), (6.4, 45), (10.6, 90), (15.2, 90), (18.6, 45))] + [dict(furo(0, 0, 1.3, y, y + 2.33, 'ogiva', ornado=False), ang=-90) for y in (4.9, 9.0, 13.0, 20.4)] + [dict(furo(0, 0, 1.25, y0, y0 + 2.3, 'porta', folha=True), ang=0)], topo='cone', h_telhado=5.0, pe=dict(alto=1.5, sai=0.4, fundo=0.8), frisos=(8.84, 12.84), seed=12)
     escada_torre(b, m + 2.2, cz + 1.15, 1.98, [y0, 4.9, 9.0, 13.0, 20.4], sentido=1, porta=[0, -90, -90, -90, -90])
     piso_redondo(b, m + 2.2, cz + 1.15, 2.0, y0, 0.3, 'CastleStoneDark', 12)
     candeia(b, 0, 20.4, cz, 2.3, 6.0, s=1.62, colunas=6)
@@ -105,7 +105,7 @@ def cantos_rosa(b, x, y, z, r, t):
             quina = lambda u, w: (x + (r if u > x + 0.01 else -r if u < x - 0.01 else 0), y + (r if w > y + 0.01 else -r if w < y - 0.01 else 0))
             e = (x + math.copysign(r, a[0] + c[0] - 2 * x), y + math.copysign(r, a[1] + c[1] - 2 * y))
             f = [(a[0], a[1], zz), (c[0], c[1], zz), (e[0], e[1], zz)]
-            b.k.tri(*(f if s < 0 else f[::-1]), 'CastleStone')
+            b.k.tri(*(f if s > 0 else f[::-1]), 'CastleStone')
         for i in range(n):
             a, c = p(i, r), p(i + 1, r)
             if s > 0: b.k.quad((a[0], a[1], z - m), (c[0], c[1], z - m), (c[0], c[1], z + m), (a[0], a[1], z + m), 'StoneBlock')
@@ -149,7 +149,7 @@ def casa_mestre(b, v=0):
     fs += [furo(5.6, 2.7, 1.2, y0, y0 + 2.3, 'ogiva', ornado=False), furo(5.6, 2.7, 1.2, y1, y1 + 2.3, 'ogiva', ornado=False)]
     paredes(b, ret(*cx), y0, y2 - y0, t, fs, fora='castelo', dentro=[(1.5, 'lambri'), (None, 'interno_creme')], cunhal=0.8, musgo=0.7, seed=121)
     fora_ = ret(-5.95, 5.95, -4.65, 4.65)
-    fita(b, fora_, -0.6, 1.1, 0.2, 'CastleStoneDark', solido=False)
+    fita(b, fora_, -0.6, 0.89, 0.2, 'CastleStoneDark', solido=False)
     for y in (y1 - 0.15, y2 - 0.25): fita(b, fora_, y, 0.26, 0.14, 'CastleStoneLight', True, 'k')
     vao = (-5.2, -3.8, -3.9, 0.3)
     assoalho(b, (-5.35, 5.35, -4.05, 4.05), y1, [vao], 0.3, vigas='x', passo=1.2, seed=5)
@@ -158,7 +158,7 @@ def casa_mestre(b, v=0):
     laje(b, -5.3, 5.3, -4.0, 4.0, y2 + 0.06, 0.2, 'PlankDark', teto='PlankDark')
     chamine(b, -4.4, y2 + 1.2, -2.6, 5.2, 1.3, 0.9, estilo('castelo', fiada=0.5), 0, 2)
     b.marca('fumaca', '', -4.4, y2 + 7.0, -2.6, 0, 0.6, 5)
-    torre(b, 7.2, 2.7, 2.35, 0.0, 13.4, 0.55, 8, furos=[dict(furo(0, 0, 0.9, y, y + 1.5, 'janela', **jan), ang=a) for y, a in ((1.6, 45), (5.3, 90), (8.6, 45), (8.6, 135), (11.0, 90), (11.0, 0), (11.0, 180), (11.0, -90))] + [dict(furo(0, 0, 1.2, y, y + 2.3, 'ogiva', ornado=False), ang=-90) for y in (y0, y1)], topo='cone', h_telhado=5.6, pe=dict(alto=1.4, sai=0.4, fundo=0.8), frisos=(3.95, 7.2, 10.2), bandeira='CastleBanner', seed=14)
+    torre(b, 7.2, 2.7, 2.35, 0.0, 13.4, 0.55, 8, furos=[dict(furo(0, 0, 0.9, y, y + 1.5, 'janela', **jan), ang=a) for y, a in ((1.6, 45), (5.3, 90), (8.6, 45), (8.6, 135), (11.0, 90), (11.0, 0), (11.0, 180), (11.0, -90))] + [dict(furo(0, 0, 1.25, y, y + 2.33, 'ogiva', ornado=False), ang=-90) for y in (y0, y1)], topo='cone', h_telhado=5.6, pe=dict(alto=1.4, sai=0.4, fundo=0.8), frisos=(3.95, 7.2, 10.2), bandeira='CastleBanner', seed=14)
     piso_redondo(b, 7.2, 2.7, 1.82, y0, 0.4, 'CastleStoneDark', 12)
     escada_torre(b, 7.2, 2.7, 1.82, [y0, y1, 10.4], sentido=1, porta=[-90, -90, 90])
     for i in range(2):
@@ -241,12 +241,13 @@ def vila_estalagem(b, v=0):
     for i, q in enumerate((-1.9, -0.6, 0.9, 2.2)): caneco(b, q, y0 + 1.12, -2.0, ('HollowSteel', 'WoodDark')[i % 2], 1.1)
     for i, q in enumerate((-1.8, -0.7, 0.4, 1.5, 2.6)): banqueta(b, q, y0, -1.25, 0.7, seed=i)
     with interno(b):
-        muro(b, (3.4, -4.75), (3.4, -0.6), y0, y1 - y0 - 0.3, 0.2, [(3.2, 1.2, y0, y0 + 2.2, 'vao')], fora='interno_creme', dentro='interno_creme', seed=3)
+        muro(b, (3.4, -4.75), (3.4, -0.6), y0, y1 - y0 - 0.3, 0.2, [(1.55, 1.2, y0, y0 + 2.2, 'vao')], fora='interno_creme', dentro='interno_creme', seed=3)
         muro(b, (3.4, -0.6), (6.95, -0.6), y0, y1 - y0 - 0.3, 0.2, [(1.9, 1.4, y0 + 1.1, y0 + 2.1, 'vao')], fora='interno_creme', dentro='interno_creme', seed=4)
     cozinha_forno(b, 5.4, y0, -4.0, 0, 2.2)
     mesa_longa(b, 5.5, y0, -1.8, 0, 2.0, 0.8, False, 32)
     cesto(b, 5.0, y0 + 0.8, -1.8, 'cogumelo', 0.9, 8)
     carnes(b, 5.4, y0 + 2.7, -2.4, 0, 2.2, 5, 3)
+    for q in (4.35, 6.45): amarra(b, (q, y0 + 2.7, -2.4), (0, 1, 0))
     mesa_redonda(b, -1.6, y0, 1.2, 0.72, seed=41, bancos=4)
     mesa_redonda(b, 1.6, y0, 2.6, 0.72, seed=42, bancos=4)
     mesa_redonda(b, 4.4, y0, 1.6, 0.66, seed=43, bancos=3)
@@ -281,7 +282,7 @@ def vila_estalagem(b, v=0):
     sala(b, 5.2, y0, -2.6, 3.2, 3.6, 3, 'Kitchen')
     for x in (-3.6, 0.1, 4.6): sala(b, x, y1, -3.1, 3.0, 3.0, 2, 'Bedroom')
     caixa(b, 6.4, y1, -2.2, -90, 'vila')
-    saque(b, 2.6, y0, -4.1, 0, 'Kitchen', 0.9)
+    saque(b, 2.2, y0, -4.0, 0, 'Kitchen', 0.9)
 
 
 @casa('vila_ferraria', 5.8, 5.0, 9.6)
@@ -364,10 +365,11 @@ def vila_loja(b, v=0):
     livro_aberto(b, -0.9, y0 + 1.07, -0.95, 0, 0.9)
     vela_solta(b, -1.7, y0 + 1.07, -1.05, 0.2, 0.05)
     for i in range(12): b.m.tube((0.35 + (i % 4) * 0.07, y0 + 1.07 + (i // 4) * 0.012, -0.98 + (i % 3) * 0.05), (0.35 + (i % 4) * 0.07, y0 + 1.082 + (i // 4) * 0.012, -0.98 + (i % 3) * 0.05), 0.032, None, 6, 'Coin')
-    for x, q in ((-3.6, 'potes'), (-1.2, 'pocoes'), (1.2, 'livros')): prateleira(b, x + 0.2, y0 + 0.55, -3.93, 0, 2.2, 4, q, 61 + round(x))
-    suporte_armas(b, -4.55, y0, 1.6, 90, 2.0, 8)
+    for x, q in ((-1.5, 'pocoes'), (1.0, 'livros')): prateleira(b, x + 0.2, y0 + 0.55, -3.93, 0, 2.2, 4, q, 61 + round(x))
+    prateleira(b, -4.93, y0 + 0.55, -3.2, 90, 1.1, 4, 'potes', 57)
+    suporte_armas(b, -4.55, y0, 2.35, 90, 2.0, 8)
     armadura(b, 4.3, y0, 3.2, -135, arma='alabarda', capa='CastleBanner')
-    globo(b, -4.3, y0, 3.3, 0.36)
+    globo(b, -3.3, y0, 3.65, 0.36)
     bau(b, 2.0, y0, 3.5, 180, 1.0, 62, True)
     caixa_mer(b, 4.4, y0, 1.6, -80, 0.95, 0.55, 0.6, 'JumpOrange')
     caixa_mer(b, 4.45, y0 + 0.55, 1.6, -95, 0.8, 0.42, 0.5, 'LabTeal')
@@ -411,7 +413,7 @@ def vila_moinho(b, v=0):
     cobertura(b, c2, y2 + 2.2, 4.6, 'z', 'ardosia', 0.6, reboco='reboco', seed=43, janela_oitao=(0.8, 1.0, 1.9), caibros=2.0)
     with b.frame(0, y2 + 2.0, 4.4):
         b.k.tijolo(-0.12, 0, -0.4, 0.12, 0.24, 1.5, 'WoodDark')
-        b.d.tube((0, -0.05, 1.3), (0, -1.6, 1.3), 0.02, None, 4, 'Rope', (False, False))
+        b.d.tube((0, 0.02, 1.3), (0, -1.8, 1.3), 0.02, None, 4, 'Rope', (False, False))
         saco(b, 0, -2.3, 1.3, 0, 0.9)
     b.k.tijolo(-0.9, y2 - 0.12, 4.35, 0.9, y2, 5.35, 'PlankDark')
     b.solido(-0.9, y2 - 0.12, 4.35, 0.9, y2, 5.35)
@@ -435,6 +437,7 @@ def vila_moinho(b, v=0):
     guarda_dentro(b, [(vao1[1], vao1[3]), (vao1[0] - 0.1, vao1[3])], y1)
     moenda(b, 0.6, y1, 0.4)
     engrenagem(b, -0.05 + 0.65, y1 + 2.35, 0.4, 0, 0.7, 0.14, 14, 'y')
+    b.m.tube((0.6, y1 + 0.9, 0.4), (0.6, y2 - 0.25, 0.4), 0.08, None, 8, 'WoodDark')
     for i, (x, z) in enumerate(((2.9, -2.8), (2.2, -3.0), (3.0, 2.6))): saco(b, x, y1, z, i * 70, 1.0)
     escada_casa(b, -1.49, -2.75, 0, y1, y2, 1.2, ('madeira', 'madeira'))
     guarda_dentro(b, [(vao2[1], vao2[3]), (vao2[1], vao2[2])], y2)

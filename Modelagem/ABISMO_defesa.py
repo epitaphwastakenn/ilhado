@@ -382,7 +382,7 @@ def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, cama
         for i in range(n):
             j = (i + 1) % n
             b.k.quad(fora[i], fora[j], topo[j], topo[i], 'CastleStoneDark')
-            b.k.quad(dentro[j], dentro[i], fundo[i], fundo[j], 'SlateDark')
+            b.k.quad(dentro[i], dentro[j], fundo[j], fundo[i], 'SlateDark')
             alvenaria(b.d, (fora[i][0], fora[i][2]), (fora[j][0], fora[j][2]), 0.0, 0.84, 0.21, (0.26, 0.4), ('CastleStone', 'StoneBlock', 'CastleStoneDark'), i + 3, 0.03)
             a, c = anel(r + 0.07, 0.85), anel(r - 0.3, 0.85)
             a2, c2 = anel(r + 0.07, 0.98), anel(r - 0.3, 0.98)
@@ -414,7 +414,7 @@ def fonte(b, x, y, z, r=2.4, cor='CastleStoneLight', agua_='LumeCyan', andares=2
                 j = (i + 1) % n
                 b.k.quad(a[i], a[j], c[j], c[i], cor)
                 b.k.quad(c[i], c[j], d[j], d[i], 'CastleStone')
-                b.k.quad(d[j], d[i], e[i], e[j], 'CastleStoneDark')
+                b.k.quad(d[i], d[j], e[j], e[i], 'CastleStoneDark')
             if pe < 0.9: b.k.pol(list(reversed(a)), 'CastleStoneDark')
             b.g.pol(anel(raio - borda * 1.1, y0 + h * 0.78), agua_)
         bacia(r, 0, 0.62, 0.3, 1.03)
@@ -465,7 +465,9 @@ def portaria(b, x, z, yaw, y0=0.0, vao=4.2, alto=5.2, fundo=8.0, r=3.6, h=13.0, 
         if estandartes:
             for s in (-1, 1): estandarte(b, s * (vao / 2 + folga * 0.5 + r * 0.24), y0 + h_meio - 0.9, m, 0, 0.9, 3.6, bandeira or 'CastleBanner', seed=seed + s)
             escudo(b, 0, y0 + h_meio - 2.1, m + 0.03, 0, 1.25)
-        for s in (-1, 1): tocha(b, s * (vao / 2 + 0.75), y0 + 2.5, m + 0.02, 0, 10, seed=seed + s)
+        for s in (-1, 1):
+            perto = raio(b.mat @ Vector((s * (vao / 2 + 0.75), y0 + 2.4, m + 0.4)), (b.mat.to_3x3() @ Vector((0, 0, -1))).normalized(), 1.4)
+            tocha(b, s * (vao / 2 + 0.75), y0 + 2.5, m + 0.4 - perto + 0.006 if perto else m + 0.02, 0, 10, seed=seed + s)
         luz(b, 0, y0 + alto - 1.2, 0, 'TorchGlow', 9, 1.6, 0.1)
 
 

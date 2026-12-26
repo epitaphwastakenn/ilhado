@@ -1170,6 +1170,7 @@ def estatua(b, x, y, z, yaw=0, s=1.6, arma='espada', cor='CastleStoneLight', bas
                     for j in range(3):
                         a, c, d, e = pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)
                         k.quad(e, d, c, a, cor)
+                        k.quad(a, c, d, e, tom(cor))
             if arma == 'espada': lamina(b, 0, 1.02, 0.3, 0, 180, 0, 1.0, 0.07, cor, cor, cor, camada, 0.2)
             elif arma == 'lanca': haste(b, -0.02, 0.0, 0.3, 0, 0, 0, 'lanca', 2.1, camada, cor)
             elif arma == 'lume':
@@ -1416,6 +1417,9 @@ def carroca(b, x, y, z, yaw=0, carga='barris', quebrada=False, cor='PlankDark'):
                 for i, zz in enumerate((-0.8, 0.0)): barril(b, -0.3 + 0.55 * (i % 2), 0.0, zz, 20 * i, 0.9)
                 saco(b, 0.3, 0, -0.85, 30)
             elif carga == 'feno': feno(b, 0, 0.02, -0.1, 0.85, 90, False)
+        if not quebrada:
+            k.tube((-0.92, 0.62, 0.1), (0.92, 0.62, 0.1), 0.05, None, 6, 'WoodDark')
+            for s in (-1, 1): k.tijolo(s * 0.5 - 0.06, 0.55, 0.0, s * 0.5 + 0.06, 0.7, 0.2, 'WoodDark')
         for s in (-1, 1):
             with b.frame(s * 0.92, 0.62 if not (quebrada and s > 0) else 0.2, 0.1, 90, 0, 0 if not (quebrada and s > 0) else 70): roda(b, 0, 0, 0, 0.62)
         b.solido(-0.8, 0.3, -1.3, 0.8, 1.2, 1.3)
@@ -1440,8 +1444,8 @@ def barraca_mercado(b, x, y, z, yaw=0, w=2.8, d=1.8, pano=('CastleBanner', 'Clot
     with b.frame(x, y, z, yaw):
         k = b.m
         for sx in (-1, 1):
-            k.tijolo(sx * w / 2 - 0.05, 0, d / 2 - 0.05, sx * w / 2 + 0.05, 2.15, d / 2 + 0.05, 'WoodDark', sem='b')
-            k.tijolo(sx * w / 2 - 0.05, 0, -d / 2 - 0.05, sx * w / 2 + 0.05, 2.65, -d / 2 + 0.05, 'WoodDark', sem='b')
+            k.tijolo(sx * w / 2 - 0.05, 0, d / 2 - 0.05, sx * w / 2 + 0.05, 2.19, d / 2 + 0.05, 'WoodDark', sem='b')
+            k.tijolo(sx * w / 2 - 0.05, 0, -d / 2 - 0.05, sx * w / 2 + 0.05, 2.685, -d / 2 + 0.05, 'WoodDark', sem='b')
         n = max(4, round(w / 0.4))
         for i in range(n):
             a, c = -w / 2 - 0.12 + (w + 0.24) * i / n, -w / 2 - 0.12 + (w + 0.24) * (i + 1) / n

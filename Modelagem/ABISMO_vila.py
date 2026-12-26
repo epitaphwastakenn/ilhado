@@ -78,7 +78,7 @@ def arvore_cogumelo(b, x, y, z, h=6.0, r=2.4, seed=1, cor='FungusCap', escuro='F
     n = 12
     anel = lambda q, v, onda=0.0: [topo + Vector((math.cos(math.tau * i / n) * q * (1 + onda * math.sin(i * 2.3 + seed)), v + onda * r * 0.5 * math.cos(i * 1.7 + seed), math.sin(math.tau * i / n) * q * (1 + onda * math.sin(i * 2.3 + seed)))) for i in range(n)]
     b.k.rings([anel(r, 0.0, 0.05), anel(r * 0.96, r * 0.2, 0.04), anel(r * 0.72, r * 0.46, 0.02), anel(r * 0.38, r * 0.62), anel(0.05, r * 0.68)], lambda i, k: escuro if (k * 5 + i * 3 + seed) % 7 == 0 else cor, (False, False), True)
-    b.g.rings([anel(r * 0.98, 0.0, 0.05), anel(r * 0.52, r * 0.1), anel(h * 0.07, r * 0.02)], lambda i, k: brilho if (k + i) % 2 else 'LumeTeal', (False, False), False, True)
+    b.g.rings([anel(r, 0.0, 0.05), anel(r * 0.52, r * 0.1), anel(h * 0.07, r * 0.02)], lambda i, k: brilho if (k + i) % 2 else 'LumeTeal', (False, False), False, True)
     for i in range(7):
         q, u = rng.random() * math.tau, rng.uniform(0.25, 0.8)
         b.d.blob(topo + Vector((math.cos(q) * r * u, r * (0.68 - 0.52 * u * u) + 0.02, math.sin(q) * r * u)), (0.2, 0.07, 0.2), 'MushroomCream', 0, smooth=True)
@@ -122,7 +122,7 @@ def parapeito(b, pts, y, h=1.05, t=0.34, cor='CastleStone', topo='CastleStoneLig
                     m = max(1, round((a - u) / pilares))
                     for i in range(m + 1):
                         q = u + (a - u) * i / m
-                        b.d.tijolo(q - 0.24, -0.02, -0.24, q + 0.24, h + 0.12, 0.24, cor, sem='b', topo=topo)
+                        b.d.tijolo(q - 0.225, -0.02, -0.225, q + 0.225, h + 0.12, 0.225, cor, sem='b', topo=topo)
                     rng = random.Random(round(ax * 5 + az * 3))
                     for i in range(max(1, round((a - u) / 1.4))):
                         if rng.random() < 0.45: continue
@@ -166,7 +166,11 @@ def muralha():
     e = estilo('forte', fiada=1.2, pedra=(1.6, 3.4), tinta=0.2, relevo=0.24)
     for k, pts in enumerate(oeste):
         for i, (a, c) in enumerate(zip(pts, pts[1:])): muro(b, a, c, -1.4, 6.0, 2.2, [], fora=e, dentro=estilo('castelo', fiada=1.1, pedra=(1.4, 3.0), tinta=0.18, relevo=0.1), seed=30 + k * 7 + i, musgo=1.4, topo='CastleStoneDark')
-        ameias(b, pts, 4.6, 0.87, 0.46, 0.85, 0.9, 1.4, 0.9, fechado=False, seed=k + 3, falhas=0.04)
+        portas_ = ((-23.74, 64.08), (8.0, -67.86))
+        for i, (a, c) in enumerate(zip(pts, pts[1:])):
+            v = (Vector(c) - Vector(a)).normalized()
+            p, q = Vector(a) + v * (0 if a in portas_ else 2.55), Vector(c) - v * (0 if c in portas_ else 2.55)
+            ameias(b, [tuple(p), tuple(q)], 4.6, 0.87, 0.46, 0.85, 0.9, 1.4, 0.9, fechado=False, seed=k * 5 + i + 3, falhas=0.04)
         for a, c in zip(pts, pts[1:]): guarda_madeira(b, [(a[0] + (c[0] - a[0]) * t + q[0], a[1] + (c[1] - a[1]) * t + q[1]) for t in (0.08, 0.92) for q in [(Vector((c[1] - a[1], a[0] - c[0])).normalized() * 0.98)[:]]], 4.6, passo=0.9)
     leste = [(8.2, 67.4)] + muro_leste + [(23.74, -64.08)]
     alt = {0: t1, 1: t1, 2: t1, 3: t2, 4: t2, 5: t2, 6: t1, 7: t1}
@@ -196,7 +200,7 @@ def muralha():
             saidas = [f['ang'] for f in fs if f['tipo'] == 'vao']
             primeira = saidas[0] if len(saidas) < 2 or (saidas[1] - saidas[0]) % 360 <= 190 else saidas[1]
             escada_torre(b, x, z, r - 0.62, [0.05, 4.6], sentido=1, porta=[perto, primeira])
-            caixa(b, *ponto3(x, 4.6, z, perto + 200, r - 1.3), (perto + 20) % 360, 'vila') if i in (0, 3) else saque(b, *ponto3(x, 4.6, z, perto + 200, r - 1.4), 0, 'Hunting', 0.7)
+            caixa(b, *ponto3(x, 4.6, z, primeira + 27, r - 1.25), (primeira + 207) % 360, 'vila') if i in (0, 3) else saque(b, *ponto3(x, 4.6, z, primeira + 27, r - 1.3), 0, 'Hunting', 0.5)
             lanterna_dentro(b, x, 6.9, z, alcance=6, forca=1.4, haste=1.0)
     estilos.update(antes)
     return b
@@ -314,11 +318,14 @@ def praca():
     for x, z in ((-43, 6), (-43, -6), (-33, 0.0 + 4.2), (-13.6, -4.4), (-14.6, 5.2), (3.4, 9.6), (3.4, -9.6)): poste_lume(b, x, 0, z, 90 if x < -20 else -90, 3.3, 11, 2.0, x in (-43, -33))
     carroca(b, -8.4, 0.03, -14.4, 60, 'barris')
     for x, z, yaw in ((-36.6, 5.6, 30), (-17.0, -14.6, 0)): caixote(b, x, 0.03, z, yaw, 0.8, coisa='FungusCap', aberto=True)
-    pontos = [(-20, 6.4, 20.0), (-37, 6.2, 21.4), (-30.5, 6.6, -20.4), (-14, 6.6, -20.4), (-41, 6.4, -21.6), (12.8, 6.8, 9.5), (12.8, 6.8, -9.5), (-11.6, 7.4, 18.4)]
+    pontos = [(-20, 6.18, 21.97), (-37, 6.0, 22.04), (-30.03, 6.29, -21.37), (-14, 6.37, -21.42), (-41, 6.33, -21.95), (13.55, 6.8, 9.5), (13.55, 6.8, -9.5), (-11.6, 7.4, 18.4)]
     alto = (fx, 7.4, 0)
     b.k.tube((fx, 3.9, 0), (fx, 7.6, 0), 0.06, 0.04, 6, 'MetalDark')
+    for z in (-9.5, 9.5):
+        b.d.tube((13.55, t1, z), (13.55, 6.9, z), 0.07, 0.05, 6, 'WoodDark')
+        b.solido(13.47, t1, z - 0.08, 13.63, 6.9, z + 0.08)
     for i, p in enumerate(pontos): varal_luzes(b, p, alto, 1.2, 1.9, seed=i + 3, s=1.25)
-    bandeirolas(b, (-10.4, 6.0, 18.8), (-5.6, 5.4, 24.8), 0.5)
+    bandeirolas(b, (-10.4, 6.0, 18.8), (-3.88, 5.3, 24.58), 0.5)
     return b
 
 
@@ -427,10 +434,12 @@ def enfeites():
     ponte_madeira(b, (0.7, 3.42, 50.5), (4.4, t1, 50.5), 1.5)
     ponte_madeira(b, (3.05, 3.42, 39.5), (4.9, t1, 39.5), 1.5)
     arco_da_candeia(b)
-    for p, q, s in (((-8.6, 5.6, 52.6), (-18.6, 5.2, 54.6), 1), ((-8.0, 6.4, 41.5), (-19.8, 6.0, 41.0), 2), ((-3.9, 5.8, 30.6), (-14.4, 5.4, 31.6), 3), ((11.6, 5.4, -31), (3.6, 4.4, -37.4), 4), ((15.2, 6.4, -46.8), (7.2, 4.2, -46.8), 5), ((16.0, 9.6, 41.0), (25.0, 9.2, 43.2), 6), ((16.4, 9.4, 50.4), (25.0, 9.2, 49.6), 7), ((-30.6, 5.8, -22.0), (-37.4, 5.8, -22.2), 8)): varal_luzes(b, p, q, 0.8, 1.3, seed=s + 20, s=1.15)
-    for p, q, s in (((17.4, 8.4, 33.4), (26.0, 8.6, 27.6), 3), ((-31.4, 5.2, 21.4), (-25.6, 5.4, 23.4), 5), ((-37.0, 6.2, -31.4), (-30.6, 6.4, -31.0), 7), ((25.0, 8.6, 52.4), (16.8, 8.2, 57.6), 9)): varal_roupa(b, p, q, s)
-    bandeirolas(b, (-9.6, 6.2, 47.0), (-19.0, 5.6, 48.6), 0.6)
-    bandeirolas(b, (11.4, 6.0, -36.0), (7.6, 4.6, -40.0), 0.3)
+    for p, q, s in (((-9.42, 5.53, 52.6), (-19.0, 5.2, 54.6), 1), ((-7.44, 6.33, 41.5), (-20.32, 6.15, 41.0), 2), ((-3.8, 5.8, 30.65), (-14.54, 5.39, 31.62), 3), ((12.04, 5.63, -31.02), (3.66, 4.33, -37.33), 4), ((15.36, 6.46, -46.97), (6.27, 3.69, -47.34), 5), ((16.03, 9.6, 41.0), (25.42, 9.19, 42.94), 6), ((16.28, 9.38, 50.42), (25.48, 9.19, 49.56), 7), ((-30.0, 6.12, -21.56), (-37.6, 5.84, -22.27), 8)): varal_luzes(b, p, q, 0.8, 1.3, seed=s + 20, s=1.15)
+    for p, q, s in (((16.8, 8.37, 34.32), (26.05, 8.61, 27.65), 3), ((-31.95, 5.51, 21.97), (-25.46, 5.39, 23.4), 5), ((-37.55, 6.2, -31.33), (-29.56, 6.26, -31.0), 7), ((25.43, 8.61, 52.12), (16.42, 8.32, 57.4), 9)): varal_roupa(b, p, q, s)
+    b.d.tube((-19.0, -0.1, 54.6), (-19.0, 5.3, 54.6), 0.08, 0.055, 6, 'WoodDark')
+    b.solido(-19.09, 0, 54.51, -18.91, 5.3, 54.69)
+    bandeirolas(b, (-9.72, 6.32, 46.94), (-20.13, 6.3, 42.8), 0.6)
+    bandeirolas(b, (12.05, 5.75, -36.01), (5.95, 3.91, -40.05), 0.3)
     poco(b, -39.6, 0, 47.6)
     poco(b, 41.0, t1, 47.4, telha='telha')
     carroca(b, -21.8, 0, 54.6, 200, 'sacos')
@@ -463,7 +472,7 @@ def arco_da_candeia(b):
     alt = lambda t: t1 + (5.3 - t1) * t + 1.1 * math.sin(math.pi * t) * 0.8
     w = 1.35
     d = (c - a).normalized()
-    s = Vector((-d.y, d.x))
+    s = Vector((d.y, -d.x))
     L = (c - a).length
     baixo = lambda t: alt(t) - 0.55 - (2.6 * (abs(t * 2 - 1.12)) ** 3.2 if t < 0.92 else 3.0)
     for i in range(n):
@@ -495,7 +504,7 @@ def arco_da_candeia(b):
     m = a + d * L * 0.5
     ym = alt(0.5)
     for k in (-1, 1):
-        with b.frame(m.x + s.x * w * k, ym - 0.75, m.y + s.y * w * k, 0 if k > 0 else 180): escudo(b, 0, 0.35, 0.03, 0 if s.y * k > 0 else 180, 0.8)
+        with b.frame(m.x + s.x * w * k, ym - 0.75, m.y + s.y * w * k, 0 if k > 0 else 180): escudo(b, 0, 0.35, 0.03, 0, 0.8)
         lanterna(b, m.x + s.x * (w + 0.05) * k + d.x * 2.4, ym - 0.9, m.y + s.y * (w + 0.05) * k + d.y * 2.4, 0 if s.y * k > 0 else 180, 'parede', alcance=9, forca=1.7)
 
 

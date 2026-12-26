@@ -105,7 +105,7 @@ def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, see
             w = rng.uniform(*e['pedra']) / larg
             u0, u1 = max(0.0, u), min(1.0, u + w)
             if 1 - u1 < 0.25 / larg: u1 = 1.0
-            u += w
+            u = 2.0 if u1 == 1.0 else u + w
             if (u1 - u0) * larg < 0.12: continue
             sorte = rng.random()
             if sorte > e['tinta'] + e['relevo']: continue
@@ -113,7 +113,7 @@ def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, see
             z = max(0.018, e['alto'] * rng.uniform(0.7, 1.4)) if sorte < e['relevo'] else 0.018
             a, c, d, f = ponto(u0, v0, z), ponto(u1, v0, z), ponto(u1, v1, 0.012), ponto(u0, v1, 0.012)
             b.d.quad(a, c, d, f, cor)
-            if z > 0.03: b.d.quad(ponto(u0, v0, 0), ponto(u1, v0, 0), c, a, tom(cor) if cor in sombras else 'CastleRoofDark')
+            if z > 0.03 or r == 0: b.d.quad(ponto(u0, v0, 0), ponto(u1, v0, 0), c, a, tom(cor) if cor in sombras else 'CastleRoofDark')
 
 
 def remate(b, x, y, z, h=1.6, cor='AgedGold', bandeira=None, seed=1, yaw=0):
@@ -271,14 +271,15 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
                     b.k.quad((a0, v0, m), (a1, v0, m), (c1, v1, m), (c0, v1, m), ef['base'])
                     b.k.quad((a1, v0, -m), (a0, v0, -m), (c0, v1, -m), (c1, v1, -m), ed['base'])
                 b.casco([(p, v, zz) for p, v in ((a0, v0), (a1, v0), (c1, v1), (c0, v1)) for zz in (-m, m)])
-                if abs(a0 - c0) > 0.01: b.k.quad((a0, v0, -m), (a0, v0, m), (c0, v1, m), (c0, v1, -m), ef['base'])
-                if abs(a1 - c1) > 0.01: b.k.quad((a1, v0, m), (a1, v0, -m), (c1, v1, -m), (c1, v1, m), ef['base'])
+                if abs(a0 - c0) > 0.01: b.k.quad((a0, v0 - 0.02, -m), (a0, v0 - 0.02, m), (c0, v1 - 0.02, m), (c0, v1 - 0.02, -m), ef['base'])
+                if abs(a1 - c1) > 0.01: b.k.quad((a1, v0 - 0.02, m), (a1, v0 - 0.02, -m), (c1, v1 - 0.02, -m), (c1, v1 - 0.02, m), ef['base'])
         if f:
             m = t / 2
             for u, s in ((f['c'] - f['w'] / 2, 1), (f['c'] + f['w'] / 2, -1)):
                 q = [(u, f['lo'], m), (u, f['lo'], -m), (u, f['hi'], -m), (u, f['hi'], m)]
                 b.k.quad(*(q if s > 0 else q[::-1]), ef['vao'])
             b.k.quad((f['c'] - f['w'] / 2, f['lo'], m), (f['c'] + f['w'] / 2, f['lo'], m), (f['c'] + f['w'] / 2, f['lo'], -m), (f['c'] - f['w'] / 2, f['lo'], -m), ef['vao'])
+            b.k.quad((f['c'] - f['w'] / 2, f['hi'], -m), (f['c'] + f['w'] / 2, f['hi'], -m), (f['c'] + f['w'] / 2, f['hi'], m), (f['c'] - f['w'] / 2, f['hi'], m), ef['vao'])
 
         def livre(lo, hi):
             a = lado(hi) - 0.05
