@@ -64,12 +64,12 @@ def hollow_fall():
         breath = low(high(web('fsd_389998', 0.4, 1.7, 0.75, 0.4), 250), 3200)
         put(x, rises(hollow(breath, 0.8)[:n(1.4)], (0, 0), (0.15, 1), (1, 0)), 0, 0.3)
         put(x, rises(reverse(glass(1.1, 1.3)) * np.linspace(1, 0.1, n(1.1)), (0, 0), (0.1, 1), (1, 0)), 0, 0.14)
-        at = 0.12
+        at = 0.0
         for i in range(10):
             piece = (pans, plated, lambda j, p: clang(j, p, 0.5))[(i + k) % 3]
             put(x, piece(i * 2 + k, A.rng.uniform(0.75, 1.05) if i else 0.7), at, (1.0 if i < 3 else 0.75) * np.exp(-max(0, at - 0.45) / 0.8) * A.rng.uniform(0.6, 1))
             at += A.rng.uniform(0.05, 0.13) + 0.028 * i
-        put(x, thud(0.35, 78, 0.07), 0.18, 0.7)
+        put(x, thud(0.35, 78, 0.07), 0.0, 0.7)
         put(x, mail(k, 0.7, 0.5), 0.3, 0.4)
         for i in range(6): put(x, high(hit('fsd_340533', drums[i * 2 + k % 2], 0.12, 2.2 + 0.1 * i), 700), 1.25 + 0.42 * (1 - 0.72 ** i), 0.2 * 0.8 ** i)
         out.append(drive(unit(x), 1.5))

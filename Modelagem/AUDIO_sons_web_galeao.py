@@ -77,12 +77,21 @@ def chain(k, length=0.5, pitch=0.6):
     return web('fsd_147589', drops[k % 13] - 0.12, drops[k % 13] + length * pitch, pitch, 0, 0.12)
 
 
+drums = (0.21, 0.73, 1.2, 1.67, 2.1, 2.55, 3.02, 3.51, 3.94, 4.42, 4.87, 5.33)
+rods = (0.8, 1.38, 2.0, 2.57, 3.13, 3.68, 4.23, 5.82, 6.48)
+
+
+def link(k, pitch=1.0):
+    if k % 3 == 2: return high(hit('fsd_340493', rods[k % 9], 0.11, pitch * 0.9), 260)
+    return high(hit('fsd_340533', drums[(k * 5) % 12], 0.1, pitch * 1.25), 240)
+
+
 def links(length, count, pitch=(0.42, 0.7), k=0, slack=0.0):
     x = blank(length)
-    for i in range(count):
-        at = length * (i / count) ** (1 + slack) * 0.92
-        put(x, chain(k + i, 0.45, A.rng.uniform(*pitch)), at, A.rng.uniform(0.5, 1))
-        put(x, high(hit('fsd_340493', (0.8, 1.38, 2.0, 2.57, 3.13, 3.68, 4.23, 5.82, 6.48)[(i + k) % 9], 0.24, A.rng.uniform(0.5, 0.85)), 180), at + 0.02, A.rng.uniform(0.2, 0.6))
+    for i in range(count): put(x, chain(k + i, 0.3, A.rng.uniform(*pitch) * 1.3), length * (i / count) ** (1 + slack) * 0.92, A.rng.uniform(0.15, 0.4))
+    for i in range(count * 2):
+        at = length * ((i + A.rng.uniform(-0.35, 0.35)) / (count * 2)) ** (1 + slack) * 0.94 if i else 0.0
+        put(x, link(i + k, A.rng.uniform(*pitch) * 1.6), at, A.rng.uniform(0.35, 1.0))
     return x
 
 

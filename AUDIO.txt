@@ -760,11 +760,11 @@ National Park Service (Estados Unidos), domínio público, com crédito pedido: 
 nri-AlligatorEVER1.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-alligator.htm
 Usada em: DragonRoar, ForemanRoar.
 nri-HumpbackGLBA.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-humpback-whale.htm
-Usada em: FungusHeal, MedusaCall, MedusaFloat.
+Usada em: AbismoNoite, FungusHeal, Gemido, MedusaCall, MedusaFloat.
 nri-KillerWhaleGLBA.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-orca.htm
 Usada em: MedusaCall.
 nri-PigFrogEvergladesNP.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-pigfrog.htm
-Usada em: FungusGrunt.
+Usada em: Coaxo, FungusGrunt.
 nri-cannon.mp3, de NPS: https://www.nps.gov/subjects/sound/sounds-cannon.htm
 Usada em: GalleonCannon.
 yell-ElkBugle1.mp3, de NPS & MSU Acoustic Atlas/Jennifer Jerrett: https://www.nps.gov/yell/learn/photosmultimedia/sounds-elk.htm
@@ -776,13 +776,25 @@ Wikimedia Commons
 Assorted gravel rock and stones, de stephan, Public domain: https://commons.wikimedia.org/wiki/File:Assorted_gravel_rock_and_stones.ogg
 Usada em: ForemanSlam, FortressStep, MinerPick, StalactiteFall, VoidBurst.
 Howling wind, de Tvabutzku1234, CC0: https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
-Usada em: BatSwarm, DragonBreath, GalleonBell, GalleonCannon, GalleonChain, GalleonRoar, LumeDraft, StagAurora, VoidPull.
+Usada em: AbismoNoite, ArDoAbismo, BatSwarm, Bosque, DragonBreath, GalleonBell, GalleonCannon, GalleonChain, GalleonRoar, LumeDraft, SecretRoomCavernBlue, StagAurora, VoidPull.
+Lamentation.III.Karsamstag, de Membeth, CC0: https://commons.wikimedia.org/wiki/File:Lamentation.III.Karsamstag.ogg
+Usada em: Canto.
+Resonant Bodies - Resonant Bodies I - 03 Abundant Decay, de Resonant Bodies, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Resonant_Bodies_-_Resonant_Bodies_I_-_03_Abundant_Decay.flac
+Usada em: PedraEArco.
+Resonant Bodies - Resonant Bodies I - 05 Grain of Wood, Crumbling Castle, de Resonant Bodies, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Resonant_Bodies_-_Resonant_Bodies_I_-_05_Grain_of_Wood,_Crumbling_Castle.flac
+Usada em: SalaoOco.
+Stone age mill, de hokuspokus, Public domain: https://commons.wikimedia.org/wiki/File:Stone_age_mill.ogg
+Usada em: Salao.
 WWS Crane, de Work With Sounds / Technical Museum of Slovenia, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Crane.ogg
 Usada em: LiftMotor.
 WWS Quern-stones, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Quern-stones.ogg
-Usada em: FortressRoar, FortressStep.
+Usada em: FortressRoar, FortressStep, Gemido.
 WWS ShipSodekshipsbell, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_ShipSodekshipsbell.ogg
 Usada em: GalleonBell.
+WWS TowerclockfromtheHolyTrinityChurchinGdask, de Work With Sounds / Museum of Municipal Engineering, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_TowerclockfromtheHolyTrinityChurchinGdask.ogg
+Usada em: Salao.
+WWS Waterwheel, de Work With Sounds / Torsten Nilsson, CC BY 4.0: https://commons.wikimedia.org/wiki/File:WWS_Waterwheel.ogg
+Usada em: Vila.
 
 Freesound, pelo conjunto FSD50K (Eduardo Fonseca e outros, Music Technology Group, Universitat Pompeu Fabra, CC BY 4.0): https://zenodo.org/records/4060432
 CC0: http://creativecommons.org/publicdomain/zero/1.0/   CC BY 3.0: http://creativecommons.org/licenses/by/3.0/
@@ -792,10 +804,16 @@ Usada em: SpiderWeb.
 Usada em: FungusPuff.
 Sticky Tape Unroll and Cut.wav, de digifishmusic, CC BY 3.0: https://freesound.org/s/30654/
 Usada em: SpiderWeb.
+20070224.soft.frogs.flac, de dobroide, CC BY 3.0: https://freesound.org/s/31580/
+Usada em: Bosque.
 44_black_powder.wav, de Jon285, CC0: https://freesound.org/s/34708/
 Usada em: ShardShot.
+Lake Euramoo Frogs.mp3, de digifishmusic, CC BY 3.0: https://freesound.org/s/38574/
+Usada em: Bosque.
+stream1.wav, de jaava73, CC0: https://freesound.org/s/43152/
+Usada em: Bosque.
 Bats Hunting For Insects 8X Slower.wav, de digifishmusic, CC BY 3.0: https://freesound.org/s/43823/
-Usada em: BatDrop, BatSwarm.
+Usada em: BatDrop, BatSwarm, Bosque, Revoada.
 Moans01.mp3, de dangerbabe, CC BY 3.0: https://freesound.org/s/59560/
 Usada em: GalleonRoar, MinerMoan.
 Arrow_woosh__twang_01.wav, de strangely_gnarled, CC BY 3.0: https://freesound.org/s/72208/
@@ -804,38 +822,44 @@ Thunderstrikes very close.wav, de jus, CC BY 3.0: https://freesound.org/s/75721/
 Usada em: MedusaBolt.
 SFX_MAGIC_FIREBALL_001.wav, de JoelAudio, CC BY 3.0: https://freesound.org/s/77691/
 Usada em: LumeCast, RelicEcho, TomeFall, VoidBurst, VoidCast.
+Tibetan Chant reversed.wav, de Razzvio, CC BY 3.0: https://freesound.org/s/79648/
+Usada em: SecretRoomCavernRed.
 pots n pans 10.aif, de volivieri, CC BY 3.0: https://freesound.org/s/80128/
-Usada em: ForemanRoar, HollowCall, HollowFall, KingRoar, MinerMoan.
+Usada em: Coaxo, ForemanRoar, HollowCall, HollowFall, KingRoar, MinerMoan.
 pots n pans 14.aif, de volivieri, CC BY 3.0: https://freesound.org/s/80132/
 Usada em: HollowFall.
 pots n pans n trashcan 01.aif, de volivieri, CC BY 3.0: https://freesound.org/s/80135/
 Usada em: HollowFall.
 Concrete block hitting the ground.flac, de CGEffex, CC BY 3.0: https://freesound.org/s/93959/
-Usada em: CrystalBreak, DragonCrystal, DrawbridgeMove, ForemanSlam, FortressRoar, FortressStep, GeodeHit, KingStep, MinerPick, StagDash, StagEcho, StalactiteFall.
+Usada em: CrystalBreak, Desabamento, DragonCrystal, DrawbridgeMove, ForemanSlam, FortressRoar, FortressStep, GeodeHit, KingStep, MinerPick, Pedrinha, StagDash, StagEcho, StalactiteFall.
+Opening and closing metal filing cabinet drawer.flac, de CGEffex, CC BY 3.0: https://freesound.org/s/94173/
+Usada em: Salao.
 african_lion.wav, de soundbytez, CC BY 3.0: https://freesound.org/s/97380/
 Usada em: DragonRoar, FortressRoar, KingRoar.
 stickwhoosh.wav, de plingativator, CC BY 3.0: https://freesound.org/s/112155/
 Usada em: CrowbarSwing, DragonWing, FortressBallista, GeodeSwing, KingBlade, KingChain, StagDash, StagEcho.
+wind_howling_01.wav, de Fasolt, CC0: https://freesound.org/s/113173/
+Usada em: Castelo.
 metal side impacts hollow.wav, de Halleck, CC BY 3.0: https://freesound.org/s/121678/
-Usada em: HollowFall, HollowStep, HollowSwing.
+Usada em: HollowFall, HollowStep, HollowSwing, Salao.
 cupboard-twang1.aif, de alienistcog, CC0: https://freesound.org/s/124430/
-Usada em: CrossbowLoad, CrossbowShot, FortressBallista, GalleonCannon, GalleonCreak, ShardLoad.
+Usada em: CrossbowLoad, CrossbowShot, FortressBallista, GalleonCannon, GalleonCreak, ShardLoad, Tabuleta.
 Leather.wav, de romulofs, CC0: https://freesound.org/s/127555/
 Usada em: BowDraw.
 aaronsiler_musket 3.wav, de aaronsiler, CC BY 3.0: https://freesound.org/s/128979/
 Usada em: ShardShot.
 CaveRiverFall-04.mp3, de jpdeglet69, CC0: https://freesound.org/s/130369/
-Usada em: Waterfall.
+Usada em: QuedasLonge, Waterfall.
 Medieval Bell D3, de wuola, CC0: https://freesound.org/s/144493/
-Usada em: BellHit, CastleBell, FortressBell, GalleonBell, RelicBell.
+Usada em: BellHit, CastleBell, FortressBell, GalleonBell, RelicBell, SinoLonge.
 Medieval Bell D4, de wuola, CC0: https://freesound.org/s/144494/
 Usada em: BellHit, FortressBell, RelicBell.
 Medieval Bell C4, de wuola, CC0: https://freesound.org/s/144495/
-Usada em: CastleBell, KingBlade, RelicGuard.
+Usada em: CastleBell, KingBlade, RelicGuard, SinoLonge.
 Effect-LeatherSqueak-001.wav, de D W, CC BY 3.0: https://freesound.org/s/145034/
 Usada em: BowDraw, CrossbowLoad, TomeOpen.
 chain drop, de satanicupsman, CC0: https://freesound.org/s/147589/
-Usada em: DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBallista, GalleonChain, HollowCall, HollowFall, HollowShield, HollowStep, HollowSwing, KingChain, KingRoar, KingStep.
+Usada em: DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBallista, GalleonChain, HollowCall, HollowFall, HollowShield, HollowStep, HollowSwing, KingChain, KingRoar, KingStep, Salao.
 tiger roar, de videog, CC BY 3.0: https://freesound.org/s/149190/
 Usada em: DragonRoar, KingRoar.
 gong bash resonance, de hiddenpersuader, CC0: https://freesound.org/s/155461/
@@ -843,13 +867,17 @@ Usada em: KingRoar.
 gong bash high resonance, de hiddenpersuader, CC0: https://freesound.org/s/155462/
 Usada em: MedusaPulse, VoidBurst, VoidCast.
 gong bash time stretched fft, de hiddenpersuader, CC0: https://freesound.org/s/155463/
-Usada em: VoidPull.
+Usada em: SecretRoomCavernRed, VoidPull, ZumbidoNadir.
 CHAIR,_WOODEN_SQUEAKS2.wav, de rightpurdy, CC0: https://freesound.org/s/159645/
-Usada em: BowDraw, CrossbowLoad, DrawbridgeMove, GalleonCreak, GalleonRoar, LiftMotor.
+Usada em: BowDraw, CrossbowLoad, DrawbridgeMove, GalleonCreak, GalleonRoar, LiftMotor, Salao, Tabuleta.
+Tunnel 2 Impulse-Response reverb closeby high-pitch clap, de jorickhoofd, CC BY 3.0: https://freesound.org/s/160135/
+Usada em: AbismoNoite, ArDoAbismo, Bosque, Canto, Coaxo, Desabamento, Esporo, Gemido, GotaLonge, Lago, Lume, Pedrinha, QuedasLonge, Revoada, SecretRoomCavernBlue, SecretRoomCavernRed, SecretRoomCavernYellow, SinoLonge, Tabuleta, Vila, ZumbidoNadir.
 Church Bell, de CosmicEmbers, CC BY 3.0: https://freesound.org/s/160689/
 Usada em: CastleBell, FortressBell, RelicBell.
+IR clap small Hexagonic Chapel lo-pitch, de jorickhoofd, CC BY 3.0: https://freesound.org/s/161588/
+Usada em: Castelo, PedraEArco, Salao, SalaoOco.
 stonecrushing, de rucisko, CC0: https://freesound.org/s/164747/
-Usada em: CrystalCrawl, DragonRoar, ForemanSlam, FortressRoar, FortressStep, MinerPick, StalactiteFall, VoidBurst, VoidPull.
+Usada em: CrystalCrawl, Desabamento, DragonRoar, ForemanSlam, FortressRoar, FortressStep, Gemido, MinerPick, Pedrinha, StalactiteFall, VoidBurst, VoidPull, ZumbidoNadir.
 Rollercoaster ratchet.wav, de esperar, CC0: https://freesound.org/s/171510/
 Usada em: LiftMotor.
 Freesound_backwards_02.wav, de AlienXXX, CC BY 3.0: https://freesound.org/s/174955/
@@ -878,12 +906,14 @@ glass_shard_bounce_2.ogg, de C_Rogers, CC0: https://freesound.org/s/203378/
 Usada em: CrystalBreak, CrystalCrawl, DragonBreath, DragonCrystal, DragonRoar, DragonWing, GeodeHit, MinerPick, ShardShot, StalactiteFall, VoidBurst.
 glass_shard_bounce.ogg, de C_Rogers, CC0: https://freesound.org/s/203379/
 Usada em: CrystalBreak, CrystalCrawl, DragonBreath, DragonCrystal, DragonRoar, DragonWing, GeodeHit, LumeHit, MinerPick, ShardLoad, ShardShot, StalactiteFall, VoidBurst.
+Candle flicker/ blown out x4, de peridactyloptrix, CC0: https://freesound.org/s/204531/
+Usada em: Vila.
 filling_can1.wav, de sam_tura, CC0: https://freesound.org/s/211504/
 Usada em: FuelFill.
 Magic Wand Glitter, de qubodup, CC BY 3.0: https://freesound.org/s/211624/
 Usada em: CrossbowShot, LumeCast, LumeHit, RelicGuard, TomeOpen.
 strong_wind1.mp3, de Taira Komori, CC BY 3.0: https://freesound.org/s/213037/
-Usada em: LumeDraft.
+Usada em: ArDoAbismo, LumeDraft.
 Glass Shards 1, de unfa, CC BY 3.0: https://freesound.org/s/221529/
 Usada em: CrystalBreak, CrystalCharge, DragonBreath, DragonCrystal, DragonWing, GeodeHit, MinerPick, ShardShot, StalactiteFall, VoidBurst.
 Fire Ball Release, de CTCollab, CC BY 3.0: https://freesound.org/s/223611/
@@ -894,6 +924,8 @@ Lion lament, de roman_cgr, CC0: https://freesound.org/s/223978/
 Usada em: ForemanRoar.
 Liquid Gore FX, de Moggi, CC BY 3.0: https://freesound.org/s/233589/
 Usada em: FuelFill, FungusGrunt.
+Water dripping in cave, de lebcraftlp, CC BY 3.0: https://freesound.org/s/240607/
+Usada em: Castelo, GotaLonge, SecretRoomCavernBlue.
 Whooshes Whips and Swooshes, de Tiger_v15, CC BY 3.0: https://freesound.org/s/243752/
 Usada em: BatDrop, CrowbarSwing, GeodeSwing, HollowSwing, KingBlade, SpiderWeb.
 Wing Flap (Flag Flapping) 4a, de ani_music, CC0: https://freesound.org/s/244976/
@@ -908,22 +940,32 @@ queen-mary-2_NY-1.wav, de skitchscharff, CC0: https://freesound.org/s/252867/
 Usada em: FortressRoar, GalleonRoar.
 ship engine.wav, de monotraum, CC0: https://freesound.org/s/253606/
 Usada em: GeneratorBigLoop.
+choir Domine, miserere nobis 140928.wav, de klankbeeld, CC BY 3.0: https://freesound.org/s/255319/
+Usada em: SecretRoomCavernYellow.
 Wine Glass Sustained Note Bb3, de spectral9, CC0: https://freesound.org/s/256222/
-Usada em: CrystalCharge, CrystalHum, DragonBreath, FungusHeal, GeodeSwing, HollowFall, LumeCast, LumeDraft, LumeHit, MedusaCall, MedusaFloat, MedusaPulse, NadirEcho, NadirPulse, RelicEcho, RelicGuard, StagAurora, StagCall, StagEcho, TomeFall, TomeOpen, VoidCast, VoidPull.
+Usada em: AbismoNoite, ArDoAbismo, CrystalCharge, CrystalHum, DragonBreath, FungusHeal, GeodeSwing, HollowFall, Lume, LumeCast, LumeDraft, LumeHit, MedusaCall, MedusaFloat, MedusaPulse, NadirEcho, NadirPulse, RelicEcho, RelicGuard, SecretRoomCavernRed, StagAurora, StagCall, StagEcho, TomeFall, TomeOpen, VoidCast, VoidPull, ZumbidoNadir.
+Howling Wind, de Kodack, CC0: https://freesound.org/s/256862/
+Usada em: Castelo, SecretRoomCavernYellow.
 Whiteboard marker writing.wav, de PickleJones, CC0: https://freesound.org/s/257016/
 Usada em: MapMark.
 Glass breaking.wav, de speedygonzo, CC BY 3.0: https://freesound.org/s/257642/
 Usada em: CrystalBreak.
+bolivar_waves_underwater.flac, de wjoojoo, CC BY 3.0: https://freesound.org/s/258376/
+Usada em: Lago.
 knives_axes_swords_ring_effect.wav, de mshahen, CC BY 3.0: https://freesound.org/s/267547/
 Usada em: HollowSwing, KingBlade.
 Short-Fireball-Woosh.flac, de wjl, CC0: https://freesound.org/s/267887/
 Usada em: LumeCast, RelicBell, RelicEcho, TomeFall, VoidBurst, VoidCast.
 Bubbles, Heavy, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/271331/
-Usada em: FungusHeal, MedusaCall, MedusaFloat, MedusaPulse.
+Usada em: Bosque, FungusHeal, MedusaCall, MedusaFloat, MedusaPulse.
+Water Drips/drops, de acmkyne, CC0: https://freesound.org/s/273331/
+Usada em: GotaLonge, Lago.
 inhale/exhale.wav, de superEGsonic, CC0: https://freesound.org/s/273979/
-Usada em: MinerMoan.
+Usada em: Esporo, MinerMoan.
 Anvil, de MrAuralization, CC BY 3.0: https://freesound.org/s/274846/
-Usada em: CrossbowLoad, CrowbarHit, CrystalBreak, CrystalCharge, CrystalCrawl, DragonCrystal, DragonWing, FungusHeal, GeodeHit, GeodeSwing, LumeCast, LumeHit, MedusaBolt, MinerMoan, MinerPick, RelicEcho, ShardLoad, ShardShot, SpiderHiss, StagCall, StagDash, StagEcho, TomeFall, TomeOpen, VoidBurst.
+Usada em: AbismoNoite, CrowbarHit, CrystalBreak, CrystalCharge, CrystalCrawl, DragonCrystal, DragonWing, Esporo, FungusHeal, GeodeHit, GeodeSwing, Lume, LumeCast, LumeHit, MedusaBolt, MinerMoan, MinerPick, RelicEcho, ShardLoad, ShardShot, SpiderHiss, StagCall, StagDash, StagEcho, TomeFall, TomeOpen, VoidBurst.
+Sea waves in a cave, de Eelke, CC0: https://freesound.org/s/279047/
+Usada em: Lago.
 Zombie Moan, de gneube, CC BY 3.0: https://freesound.org/s/315845/
 Usada em: MinerMoan.
 gong.aiff, de benjaminharveydesign, CC0: https://freesound.org/s/316642/
@@ -935,7 +977,7 @@ Usada em: DragonRoar.
 Felt tip pen drawing arrow 03.wav, de elliottmoo, CC0: https://freesound.org/s/321134/
 Usada em: MapMark.
 Reverse_Horse_Neigh 01.wav, de n_audioman, CC BY 3.0: https://freesound.org/s/321697/
-Usada em: NadirEcho.
+Usada em: NadirEcho, ZumbidoNadir.
 Hammer and anvil, de Duasun, CC0: https://freesound.org/s/321889/
 Usada em: CrowbarHit.
 Sword_Clash (12).wav, de JohnBuhr, CC0: https://freesound.org/s/326782/
@@ -950,36 +992,38 @@ Sword_Clash (2).wav, de JohnBuhr, CC0: https://freesound.org/s/326841/
 Usada em: BellHit, HollowStep.
 Sword_Clash (38).wav, de JohnBuhr, CC0: https://freesound.org/s/326851/
 Usada em: BellHit, HollowShield, HollowStep.
+Wind_Heulen_Wind howling_2.mp3, de Jeffreys2, CC0: https://freesound.org/s/327771/
+Usada em: Castelo, Vila.
 Diesel engine 1.WAV, de Sandermotions, CC0: https://freesound.org/s/328615/
 Usada em: GeneratorBigLoop.
 Ice break, de humanoide7000, CC0: https://freesound.org/s/329744/
-Usada em: CrystalBreak, CrystalCharge, CrystalCrawl, DragonBreath, DragonCrystal, DragonRoar, GeodeHit, MinerMoan, ShardLoad, SpiderHiss, StagDash, StagEcho.
+Usada em: Bosque, CrystalBreak, CrystalCharge, CrystalCrawl, DragonBreath, DragonCrystal, DragonRoar, GeodeHit, MinerMoan, ShardLoad, SpiderHiss, StagDash, StagEcho.
 Arrotos Burps.wav, de FOLIAS, CC0: https://freesound.org/s/334136/
 Usada em: FungusGrunt.
 Gate-Heavy-OpenClose-WAV.wav, de Omnisis, CC0: https://freesound.org/s/336888/
-Usada em: FortressRoar, GalleonChain, KingChain.
+Usada em: FortressRoar, GalleonChain, KingChain, Salao.
 Steel_On_Steel_Impacts_Many.wav, de mickyman5000, CC0: https://freesound.org/s/340493/
-Usada em: CrossbowLoad, CrossbowShot, CrowbarHit, DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBallista, GalleonChain, GeneratorBigLoop, KingChain, KingRoar, ShardLoad.
+Usada em: CrossbowLoad, CrossbowShot, CrowbarHit, DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBallista, GalleonChain, GeneratorBigLoop, KingChain, KingRoar, Salao, ShardLoad.
 Metallic_Barrel_Hits_Various.wav, de mickyman5000, CC0: https://freesound.org/s/340496/
-Usada em: CastleBell, DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBell, HollowCall, HollowFall, HollowShield, HollowStep, KingChain, KingRoar, KingStep, MinerMoan, NadirPulse, RelicGuard.
+Usada em: CastleBell, Coaxo, DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBell, HollowCall, HollowFall, HollowShield, HollowStep, KingChain, KingRoar, KingStep, MinerMoan, NadirPulse, RelicGuard.
 Metallic_Barrel_Hits_Various_2.wav, de mickyman5000, CC0: https://freesound.org/s/340533/
-Usada em: CastleBell, DrawbridgeMove, ForemanSlam, FortressBell, HollowFall, HollowShield, HollowStep, KingChain, KingStep, NadirPulse, RelicGuard.
+Usada em: CastleBell, DrawbridgeMove, ForemanRoar, ForemanSlam, FortressBallista, FortressBell, GalleonChain, HollowFall, HollowShield, HollowStep, KingChain, KingRoar, KingStep, NadirPulse, RelicGuard, Salao.
 Electricity 1, de PureAudioNinja, CC0: https://freesound.org/s/341609/
-Usada em: CrystalHum, MinerMoan, NadirPulse.
+Usada em: CrystalHum, MinerMoan, NadirPulse, ZumbidoNadir.
 Waterfall - Reflected from Cave Wall, de Yoyodaman234, CC0: https://freesound.org/s/348826/
-Usada em: Waterfall.
+Usada em: QuedasLonge, Waterfall.
 CannonFireFromAlamance.wav, de CLaforet, CC BY 3.0: https://freesound.org/s/351963/
 Usada em: GalleonCannon.
 Snapping, Wooden Fence, A.wav, de InspectorJ, CC BY 3.0: https://freesound.org/s/352181/
-Usada em: BowDraw, CrossbowLoad, FortressBallista, StalactiteFall.
+Usada em: BowDraw, FortressBallista, StalactiteFall.
 Cruise Ship Horn, 3x, de Kinoton, CC0: https://freesound.org/s/352374/
-Usada em: FortressRoar, GalleonRoar.
+Usada em: FortressRoar, GalleonRoar, Gemido.
 Ship Bell Single Ring, de Sojan, CC0: https://freesound.org/s/353233/
 Usada em: BellHit, GalleonBell.
 scheuren_champignons.wav, de dutchlady, CC0: https://freesound.org/s/360793/
 Usada em: FungusGrunt, FungusPuff.
 generator small 01, de DiscoveryME, CC0: https://freesound.org/s/367175/
-Usada em: GeneratorBigLoop.
+Usada em: GeneratorBigLoop, GeneratorQuietLoop.
 VSH-24-knuckle-thump-metal pipe-long.wav, de newagesoup, CC0: https://freesound.org/s/369094/
 Usada em: HollowShield.
 Tuba - sustain - E#2 (Tuba3_sus_F1_v1_rr1_Mid.wav), de Samulis, CC0: https://freesound.org/s/374256/
@@ -987,17 +1031,19 @@ Usada em: HollowCall.
 Tuba - sustain - A#2 (Tuba3_sus_A#1_v2_rr1_Mid.wav), de Samulis, CC0: https://freesound.org/s/374259/
 Usada em: HollowCall.
 Dissonant Choir Rise 001, de RensvdMeijs, CC BY 3.0: https://freesound.org/s/376671/
-Usada em: KingRoar, VoidCast.
+Usada em: KingRoar, SecretRoomCavernRed, VoidCast.
 Flapping Foley, de bbrocer, CC0: https://freesound.org/s/381954/
-Usada em: BatDrop, BatSwarm.
+Usada em: BatDrop, BatSwarm, Revoada.
 Huge Waterfall, de deleted_user_7146007, CC0: https://freesound.org/s/383732/
-Usada em: Waterfall.
+Usada em: ArDoAbismo, QuedasLonge, Waterfall.
 Filling bucket with water, de XiiiSamples, CC0: https://freesound.org/s/384181/
 Usada em: FuelFill.
 male long sigh- close, de morganveilleux, CC0: https://freesound.org/s/389998/
 Usada em: HollowFall.
 Metal Groan_Steam release.wav, de Cell31_Sound_Productions, CC BY 3.0: https://freesound.org/s/390188/
-Usada em: ForemanRoar.
+Usada em: ForemanRoar, Gemido.
+060516 lake biwa.mp3, de pflanigan, CC0: https://freesound.org/s/390287/
+Usada em: Lago.
 Arrows Fly By.mp3, de DigPro120, CC0: https://freesound.org/s/394004/
 Usada em: BowShot, CrossbowShot, LumeCast.
 Female Creature Hiss.wav, de columbia23, CC BY 3.0: https://freesound.org/s/395396/
@@ -1009,9 +1055,21 @@ Usada em: LumeHit, MedusaBolt, NadirPulse, StagAurora.
 Flamethrower, de pugaeme, CC BY 3.0: https://freesound.org/s/396890/
 Usada em: DragonBreath.
 Windchime soft, de Vendarro, CC0: https://freesound.org/s/399538/
-Usada em: LumeDraft.
+Usada em: LumeDraft, Tabuleta, Vila.
+Campfire 2_01.aif, de bobv2, CC0: https://freesound.org/s/400900/
+Usada em: Vila.
+Eerie Wind, de BenjaminNelan, CC0: https://freesound.org/s/410369/
+Usada em: ArDoAbismo.
 creaking sailing boat.wav, de jimsim, CC BY 3.0: https://freesound.org/s/411087/
-Usada em: GalleonCreak, GalleonRoar.
+Usada em: GalleonCreak, GalleonRoar, Salao, Vila.
+Refrigerator Hum, de p0lter, CC0: https://freesound.org/s/413566/
+Usada em: GeneratorQuietLoop.
+Harp Melody 10.wav, de luckylittleraven, CC0: https://freesound.org/s/415388/
+Usada em: SecretRoomCavernBlue.
+Harp Melody 9.wav, de luckylittleraven, CC0: https://freesound.org/s/415394/
+Usada em: SecretRoomCavernBlue.
+Harp Melody Lovely Resonance 2.wav, de luckylittleraven, CC0: https://freesound.org/s/415397/
+Usada em: SecretRoomCavernBlue.
 Dragon Spit Fire 1 WAV, de OGsoundFX, CC BY 3.0: https://freesound.org/s/423009/
 Usada em: DragonBreath.
 Hammer hitting an anvil, de draftcraft, CC0: https://freesound.org/s/434339/

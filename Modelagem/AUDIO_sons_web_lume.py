@@ -155,17 +155,16 @@ def crossbow_shot():
 @sound('CrossbowLoad')
 def crossbow_load():
     out = []
-    for k in range(2):
-        x = blank(1.5)
-        for i in range(7): put(x, high(web('fsd_181634', 7.35 + 0.0 * i + 0.115 * (i % 6), 7.44 + 0.115 * (i % 6), 0.6 + 0.02 * i, 0, 0.02), 200), 0.05 + 0.105 * i, 0.45 + 0.05 * i)
-        put(x, rises(high(web('fsd_145034', (3.45, 0.4)[k], (4.0, 0.9)[k], 0.7), 250), (0, 0), (0.7, 1), (1, 0)), 0.05, 0.5)
-        put(x, squeak(k + 1, 0.55), 0.3, 0.2)
-        put(x, hit('fsd_340493', (3.68, 4.23)[k], 0.25, 0.9), 0.85, 0.6)
-        put(x, hit('fsd_124430', (4.0, 6.85)[k], 0.14, 1.2), 0.85, 0.5)
-        put(x, high(hit('fsd_352181', 1.18, 0.12, 1.0), 150), 1.12, 0.35)
-        put(x, tink(k, 1.0, 0.3), 1.13, 0.12)
+    for k in range(4):
+        x = blank(0.62)
+        for i in range(5):
+            put(x, soft(high(web('fsd_181634', 7.35 + 0.115 * ((i + k) % 6), 7.44 + 0.115 * ((i + k) % 6), 0.55 + 0.03 * i, 0, 0.02), 180), 2600, 0.6), 0.075 * i, 0.55 + 0.09 * i)
+            put(x, hit('fsd_340493', (3.68, 4.23)[i % 2], 0.06, 1.5), 0.075 * i, 0.16)
+        put(x, rises(high(web('fsd_145034', (3.45, 0.4, 3.7, 0.55)[k], (3.85, 0.85, 4.1, 0.95)[k], 0.75), 220)[:n(0.5)], (0, 0), (0.6, 1), (1, 0)), 0.02, 0.45)
+        put(x, squeak(k, 0.5)[:n(0.35)], 0.08, 0.2)
+        put(x, low(hit('fsd_124430', (4.0, 6.85, 16.65, 19.83)[k], 0.1, 1.0), 1600), 0.37, 0.4)
         out.append(x)
-    save('CrossbowLoad', out, level=0.19, fade=0.2)
+    save('CrossbowLoad', out, level=0.19, fade=0.12)
 
 
 @sound('ShardShot')
@@ -276,26 +275,26 @@ def crowbar_hit():
 def relic_echo():
     out = []
     for k in range(3):
-        x = blank(1.1)
+        x = blank(0.9)
         p = (1.0, 1.08, 0.93)[k]
-        put(x, rises(reverse(trim(tink(k, 0.75 * p, 0.9), 0.35, 0.3)), (0, 0), (1, 1)), 0, 0.35)
-        put(x, high(low(voice(k, 0.5, 0.8), 1800), 130), 0.3, 0.35)
-        put(x, notes(0.8, (0.75 * p, 0.56 * p), 0.05, 0.5, k), 0.32, 0.8)
-        put(x, rises(glass(0.7, 0.56 * p), (0, 0.4), (0.1, 1), (1, 0)), 0.32, 0.3)
-        out.append(room(low(unit(x), 3600), 0.9, 0.3, 3000)[:n(1.6)])
+        put(x, high(low(voice(k, 0.5, 0.8), 1800), 130), 0, 0.35)
+        put(x, notes(0.8, (0.75 * p, 0.56 * p), 0.05, 0.5, k), 0, 0.8)
+        put(x, rises(glass(0.7, 0.56 * p), (0, 0.4), (0.1, 1), (1, 0)), 0, 0.3)
+        out.append(room(low(unit(x), 3600), 0.9, 0.3, 3000)[:n(1.4)])
     save('RelicEcho', out, level=0.17, fade=0.5)
 
 
 @sound('RelicGuard')
 def relic_guard():
     out = []
-    for k in range(2):
-        x = blank(1.8)
-        for i, p in enumerate((0.5, 0.75, 1.0)): put(x, rises(glass(1.0, p * (1, 1.06)[k], 2 * i + 1), (0, 0), (0.5, 1), (1, 0)), 0.1 * i, 0.4)
-        put(x, trim(web('fsd_144495', 0.0, 2.5, (0.9, 0.95)[k]), 1.2, 1.0), 0.45, 0.35)
-        put(x, clang(k + 1, 0.8, 0.5), 0.45, 0.16)
-        put(x, low(hit('fsd_186374', 1.36, 0.25, 0.8), 700), 0.45, 0.4)
-        put(x, glint(k + 2, 0.9, 1.0), 0.42, 0.16)
+    for k in range(3):
+        x = blank(1.5)
+        p = (1.0, 1.04, 0.97)[k]
+        put(x, trim(web('fsd_144495', 0.0, 2.5, 0.9 * p), 1.2, 1.0), 0, 0.5)
+        put(x, clang(k + 1, 0.9, 0.35), 0, 0.2)
+        put(x, high(low(hit('fsd_186374', 1.36, 0.2, 1.0), 1200), 90), 0, 0.4)
+        for i, q in enumerate((0.5, 0.75, 1.0)): put(x, rises(glass(1.2, q * p, 2 * i + 1), (0, 0.5), (0.12, 1), (1, 0)), 0.03 * i, 0.32)
+        put(x, glint(k + 2, 0.9, 1.0), 0.02, 0.16)
         out.append(x)
     save('RelicGuard', out, level=0.18, fade=0.6)
 
