@@ -51,12 +51,13 @@ namespace Ilhado
             for (int i = 0; i < set.vehicles.Length; i++) Vehicle(b, owner, set.vehicles[i]);
             for (int i = 0; i < set.pockets.Length; i++) AirPockets.Add(b.World(set.pockets[i].position), b.yaw + set.pockets[i].yaw, set.pockets[i].size);
             for (int i = 0; i < set.movers.Length; i++) Mover(b, set.movers[i]);
-            for (int i = 0; i < set.lifts.Length; i++) Lift(b, set.lifts[i]);
+            for (int i = 0; i < set.lifts.Length; i++) if (!string.IsNullOrEmpty(set.lifts[i].kind)) Lift(b, set.lifts[i]);
             for (int i = 0; i < set.smokes.Length; i++) AbismoSmoke.Add(b.root, b.World(set.smokes[i].position), Mathf.Max(0.4f, set.smokes[i].size.x), Mathf.Max(3f, set.smokes[i].size.y));
             yield return LoadPause.slice;
             if (depth >= deepest) yield break;
             for (int i = 0; i < set.lifts.Length; i++)
             {
+                if (!string.IsNullOrEmpty(set.lifts[i].kind)) continue;
                 b.Frame(position, yaw);
                 yield return LoadPause.Run(AbismoLift.Raise(b, owner, set.lifts[i], depth));
             }
@@ -107,7 +108,6 @@ namespace Ilhado
             CastleMotion.Bring(moving, (CastleMove)Mathf.Clamp(Mathf.RoundToInt(spot.size.x), 0, 4), spot.size.y, spot.size.z);
         }
 
-        static void Skins(AbismoSet set)
         public static void Skins(AbismoSet set)
         {
             for (int i = 0; i < set.skins.Length; i++)

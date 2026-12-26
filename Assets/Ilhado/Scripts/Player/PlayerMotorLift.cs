@@ -12,6 +12,8 @@ namespace Ilhado
             Vector3 step = CastleLift.Ride(transform.position, localGrounded, dt);
             onLift = step.y != 0f;
             return step;
+        }
+
         public bool canBeCarried => simulating && isPlaced && !isSeated && !isFlying && body != null && body.enabled;
 
         public void Carry(Vector3 step)

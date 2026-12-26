@@ -290,10 +290,6 @@ namespace Ilhado
 
         protected virtual bool TakesFlash(Renderer candidate) => true;
 
-        protected virtual void OnHitShown(Vector3 point, bool critical)
-        {
-        }
-
         protected abstract IEnumerator ServerBrain();
 
         protected virtual void ClientAnimate(float dt)
@@ -503,9 +499,7 @@ namespace Ilhado
             float stride = Mathf.Sin(stepPhase) * speed;
             float breath = Mathf.Sin(clock * (inPhaseTwo ? 3.7f : 2.3f));
             float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal || this is DragaoGeodo ? 0f : 1.5f;
-            if (this is VermeAreia || this is FaraoLich) stride = Mathf.Sin(clock * 2.6f) * .75f;
             if (keeled) sway = 0f;
-            float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal ? 0f : 1.5f;
             if (this is VermeAreia || this is FaraoLich || floats) stride = Mathf.Sin(clock * 2.6f) * .75f;
             float hit = Mathf.Sin(impact * Mathf.PI) * impact;
             impact = Mathf.Max(0, impact - dt * 4.2f);

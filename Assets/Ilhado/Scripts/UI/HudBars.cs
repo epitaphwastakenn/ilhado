@@ -69,8 +69,6 @@ namespace Ilhado
             water = CreateRow("Agua", "Água", UiTheme.water, false);
             stamina = CreateRow("Estamina", "Estamina", UiTheme.stamina, false);
             armor = CreateRow("Protecao", "Proteção", UiTheme.armor, false);
-            SetArmorVisible(false);
-            armor = CreateRow("Armadura", "Armadura", UiTheme.armor, false);
             guard = CreateRow("Guarda", "Guarda", guardColor, true);
             ShowRows(false, false);
             GameEvents.localDamaged += OnLocalDamaged;

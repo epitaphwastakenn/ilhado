@@ -10,7 +10,7 @@ namespace Ilhado.EditorTools
         static readonly Color nadirDust = new Color(0.36f, 0.29f, 0.3f, 1f);
         static readonly Color nadirSteel = new Color(1f, 0.74f, 0.36f, 1f);
         static readonly Color lumeTone = new Color(0.5f, 0.9f, 1f, 1f);
-        static readonly Color lumePale = new Color(0.92f, 1f, 1f, 1f);
+        static readonly Color nadirLight = new Color(0.92f, 1f, 1f, 1f);
 
         static Mesh[] nadirShards;
 
@@ -248,7 +248,7 @@ namespace Ilhado.EditorTools
         {
             GameObject root = BuildKit.NewObject("VermeCospe");
             NadirGlare(root.transform, 1.5f, 0.12f, 0.9f, lumeTone);
-            NadirSparks(root.transform, 20, new Vector2(3f, 10f), new Vector2(0.03f, 0.07f), 0.35f, 0.08f, 0.5f, lumeTone, lumePale, ParticleSystemShapeType.Cone, 22f);
+            NadirSparks(root.transform, 20, new Vector2(3f, 10f), new Vector2(0.03f, 0.07f), 0.35f, 0.08f, 0.5f, lumeTone, nadirLight, ParticleSystemShapeType.Cone, 22f);
             NadirRing(root.transform, "Anel", false, 0.2f, 1.6f, 0.2f, 0.6f, lumeTone);
             NadirFlash(root.transform, 6f, 3f, 0.14f, lumeTone);
             return SaveVfx(root, 0.6f);
@@ -279,7 +279,7 @@ namespace Ilhado.EditorTools
             GameObject root = BuildKit.NewObject("VermeApaga");
             NadirGlare(root.transform, 2.2f, 0.2f, 0.9f, lumeTone);
             NadirRing(root.transform, "Anel", false, 0.3f, 2.8f, 0.34f, 0.7f, lumeTone);
-            NadirSparks(root.transform, 44, new Vector2(1.5f, 7f), new Vector2(0.03f, 0.08f), 1.1f, 0.15f, 0.7f, lumeTone, lumePale);
+            NadirSparks(root.transform, 44, new Vector2(1.5f, 7f), new Vector2(0.03f, 0.08f), 1.1f, 0.15f, 0.7f, lumeTone, nadirLight);
             NadirFlash(root.transform, 8f, 4f, 0.4f, lumeTone);
             return SaveVfx(root, 1.4f);
         }
@@ -287,13 +287,13 @@ namespace Ilhado.EditorTools
         static GameObject SeedPrefab()
         {
             GameObject land = Burst("SementeFinca", 0.5f, 6, 2.2f, 0.07f, Swatch.BasaltDark, Swatch.NadirCrust, 1.5f, 60f, 0.1f);
-            NadirSparks(land.transform, 9, new Vector2(1f, 4f), new Vector2(0.02f, 0.05f), 0.35f, 0.06f, 1f, lumeTone, lumePale);
+            NadirSparks(land.transform, 9, new Vector2(1f, 4f), new Vector2(0.02f, 0.05f), 0.35f, 0.06f, 1f, lumeTone, nadirLight);
             GameObject burst = BuildKit.NewObject("SementeEstoura");
             NadirGlare(burst.transform, 3f, 0.18f, 1f, lumeTone);
-            NadirGlare(burst.transform, 1.3f, 0.12f, 1f, lumePale);
+            NadirGlare(burst.transform, 1.3f, 0.12f, 1f, nadirLight);
             NadirRing(burst.transform, "Onda", true, 0.4f, 4f, 0.32f, 0.9f, lumeTone);
             NadirRing(burst.transform, "Casca", false, 0.4f, 3.2f, 0.22f, 0.16f, lumeTone);
-            NadirSparks(burst.transform, 40, new Vector2(3f, 10f), new Vector2(0.03f, 0.08f), 0.55f, 0.15f, 0.8f, lumeTone, lumePale);
+            NadirSparks(burst.transform, 40, new Vector2(3f, 10f), new Vector2(0.03f, 0.08f), 0.55f, 0.15f, 0.8f, lumeTone, nadirLight);
             NadirSplinters(burst.transform, 2, 10, new Vector2(2f, 7f), new Vector2(0.5f, 0.9f), new Vector2(0.7f, 1.4f), 0.12f, 1.4f);
             NadirFlash(burst.transform, 9f, 5f, 0.3f, lumeTone);
             GameObject root = BuildKit.NewObject("SementeDeLume");
@@ -301,7 +301,7 @@ namespace Ilhado.EditorTools
             var seed = root.AddComponent<EnemySeedVisual>();
             seed.body = body.transform;
             seed.shine = body.transform.GetChild(0).GetComponent<Renderer>();
-            seed.trail = FxParticles.Add(root.transform, new FxSpec { name = "Rastro", kind = FxKind.Glow, material = AlienFx("FxSparkHot"), loop = true, ratePerMeter = 9f, limit = 140, life = new Vector2(0.2f, 0.5f), speed = new Vector2(0.1f, 0.6f), size = new Vector2(0.04f, 0.11f), colorA = lumeTone, colorB = lumePale, radius = 0.08f, fade = FxParticles.Alpha((0f, 1f), (0.4f, 0.7f), (1f, 0f)), maxSize = 0.12f });
+            seed.trail = FxParticles.Add(root.transform, new FxSpec { name = "Rastro", kind = FxKind.Glow, material = AlienFx("FxSparkHot"), loop = true, ratePerMeter = 9f, limit = 140, life = new Vector2(0.2f, 0.5f), speed = new Vector2(0.1f, 0.6f), size = new Vector2(0.04f, 0.11f), colorA = lumeTone, colorB = nadirLight, radius = 0.08f, fade = FxParticles.Alpha((0f, 1f), (0.4f, 0.7f), (1f, 0f)), maxSize = 0.12f });
             seed.lamp = NadirLight(root.transform, Vector3.up * 0.15f, 4.5f, 1.5f, lumeTone);
             seed.landVfx = SaveVfx(land, 0.7f);
             seed.burstVfx = SaveVfx(burst, 1.6f);

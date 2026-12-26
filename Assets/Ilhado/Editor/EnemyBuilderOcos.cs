@@ -12,8 +12,8 @@ namespace Ilhado.EditorTools
         const string hollowMaterials = AssetPaths.materials + "/Fx";
         const string hollowMap = "abismo";
 
-        static readonly Color lumePale = new Color(0.82f, 0.98f, 1f, 1f);
-        static readonly Color lumeCyan = new Color(0.36f, 0.86f, 1f, 1f);
+        static readonly Color hollowPale = new Color(0.82f, 0.98f, 1f, 1f);
+        static readonly Color hollowCyan = new Color(0.36f, 0.86f, 1f, 1f);
         static readonly Color lumeBlue = new Color(0.16f, 0.46f, 1f, 1f);
         static readonly Color steelSpark = new Color(1f, 0.82f, 0.5f, 1f);
         static readonly string[] hollowPieces = { "quadril", "tronco", "peito", "ombreiraE", "ombreiraD", "bracoE", "bracoD", "antebracoE", "antebracoD", "maoE", "maoD", "coxaE", "coxaD", "canelaE", "canelaD", "peE", "peD", "cabeca", "arma", "escudo", "haste", "arco", "besta" };
@@ -150,7 +150,7 @@ namespace Ilhado.EditorTools
 
         static void LumeMotes(Transform parent, string name, int count, float rate, Vector2 rise, Vector2 size, Vector2 life, float radius, float noise)
         {
-            FxParticles.Add(parent, new FxSpec { name = name, kind = FxKind.Glow, material = AlienFx("FxEmberHot"), count = count, rate = rate, duration = 0.6f, life = life, speed = new Vector2(0.05f, 0.5f), size = size, colorA = lumePale, colorB = lumeCyan, radius = radius, rise = rise, noise = noise, noiseScale = 0.8f, noiseSpeed = 0.7f, fade = FxParticles.Alpha((0f, 0f), (0.12f, 1f), (0.6f, 0.8f), (1f, 0f)), maxSize = 0.05f });
+            FxParticles.Add(parent, new FxSpec { name = name, kind = FxKind.Glow, material = AlienFx("FxEmberHot"), count = count, rate = rate, duration = 0.6f, life = life, speed = new Vector2(0.05f, 0.5f), size = size, colorA = hollowPale, colorB = hollowCyan, radius = radius, rise = rise, noise = noise, noiseScale = 0.8f, noiseSpeed = 0.7f, fade = FxParticles.Alpha((0f, 0f), (0.12f, 1f), (0.6f, 0.8f), (1f, 0f)), maxSize = 0.05f });
         }
 
         static void LumeRing(Transform parent, string name, float from, float to, float life, float alpha, Color tone, float delay = 0f)
@@ -186,7 +186,7 @@ namespace Ilhado.EditorTools
             holder.transform.localPosition = position;
             var light = holder.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = lumeCyan;
+            light.color = hollowCyan;
             light.range = range;
             light.intensity = power;
             light.shadows = LightShadows.None;
@@ -197,15 +197,15 @@ namespace Ilhado.EditorTools
         {
             GameObject hit = BuildKit.NewObject("OcoAcerto");
             LumeSparks(hit.transform, "Aco", 8, new Vector2(2f, 6f), new Vector2(0.018f, 0.04f), 0.32f, 0.03f, 1.2f, steelSpark, Color.white, 38f);
-            LumeSparks(hit.transform, "Lume", 5, new Vector2(1f, 3f), new Vector2(0.025f, 0.05f), 0.4f, 0.05f, 0.1f, lumePale, lumeCyan);
-            LumeGlare(hit.transform, 0.35f, 0.08f, 0.7f, lumePale);
+            LumeSparks(hit.transform, "Lume", 5, new Vector2(1f, 3f), new Vector2(0.025f, 0.05f), 0.4f, 0.05f, 0.1f, hollowPale, hollowCyan);
+            LumeGlare(hit.transform, 0.35f, 0.08f, 0.7f, hollowPale);
             hollowHit = SaveVfx(hit, 0.6f);
 
             GameObject burst = BuildKit.NewObject("OcoDesmonta");
-            LumeGlare(burst.transform, 2.1f, 0.2f, 0.9f, lumeCyan);
-            LumeSparks(burst.transform, "Faiscas", 26, new Vector2(1.5f, 6.5f), new Vector2(0.03f, 0.075f), 0.8f, 0.25f, 0.6f, lumePale, lumeCyan);
+            LumeGlare(burst.transform, 2.1f, 0.2f, 0.9f, hollowCyan);
+            LumeSparks(burst.transform, "Faiscas", 26, new Vector2(1.5f, 6.5f), new Vector2(0.03f, 0.075f), 0.8f, 0.25f, 0.6f, hollowPale, hollowCyan);
             LumeMotes(burst.transform, "Fagulhas", 14, 0f, new Vector2(0.3f, 1.4f), new Vector2(0.03f, 0.06f), new Vector2(0.8f, 1.9f), 0.4f, 0.8f);
-            LumeFlash(burst.transform, Vector3.up * 0.2f, 7f, 3.4f, 0.3f, lumeCyan);
+            LumeFlash(burst.transform, Vector3.up * 0.2f, 7f, 3.4f, 0.3f, hollowCyan);
             hollowBurst = SaveVfx(burst, 1.9f);
 
             GameObject clang = BuildKit.NewObject("OcoEscudo");
@@ -221,18 +221,18 @@ namespace Ilhado.EditorTools
             wisp.world = true;
             FxParticles.Add(soul.transform, wisp);
             LumeMotes(soul.transform, "Fagulhas", 12, 20f, new Vector2(1f, 3.2f), new Vector2(0.03f, 0.07f), new Vector2(0.9f, 2.2f), 0.12f, 0.7f);
-            LumeFlash(soul.transform, Vector3.up * 0.4f, 6f, 2.2f, 0.7f, lumeCyan);
+            LumeFlash(soul.transform, Vector3.up * 0.4f, 6f, 2.2f, 0.7f, hollowCyan);
             hollowSoul = SaveVfx(soul, 2.4f);
 
             GameObject bold = BuildKit.NewObject("OcoCoragem");
             LumeMotes(bold.transform, "Fagulhas", 16, 18f, new Vector2(0.8f, 2f), new Vector2(0.03f, 0.065f), new Vector2(0.6f, 1.3f), 0.45f, 0.4f);
-            LumeGlare(bold.transform, 1.5f, 0.3f, 0.6f, lumeCyan);
+            LumeGlare(bold.transform, 1.5f, 0.3f, 0.6f, hollowCyan);
             hollowBold = SaveVfx(bold, 1.4f);
 
             GameObject quake = Burst("OcoPancada", 0.8f, 20, 3.2f, 0.16f, Swatch.StoneDust, Swatch.CastleStoneDark, 1.1f, 78f, 0.6f);
             AddBits(quake, Swatch.CastleStone, Swatch.CastleStoneDark, 9, 0.09f, 3.4f);
-            LumeRing(quake.transform, "Onda", 0.3f, 2.1f, 0.3f, 0.8f, lumeCyan);
-            LumeFlash(quake.transform, Vector3.up * 0.3f, 6f, 2.4f, 0.22f, lumeCyan);
+            LumeRing(quake.transform, "Onda", 0.3f, 2.1f, 0.3f, 0.8f, hollowCyan);
+            LumeFlash(quake.transform, Vector3.up * 0.3f, 6f, 2.4f, 0.22f, hollowCyan);
             hollowQuake = SaveVfx(quake, 0.9f);
         }
 
@@ -426,7 +426,7 @@ namespace Ilhado.EditorTools
             trail.minVertexDistance = 0.05f;
             trail.widthMultiplier = width;
             trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.4f, 0.7f), new Keyframe(1f, 0.1f));
-            trail.startColor = new Color(lumePale.r, lumePale.g, lumePale.b, 0.95f);
+            trail.startColor = new Color(hollowPale.r, hollowPale.g, hollowPale.b, 0.95f);
             trail.endColor = new Color(lumeBlue.r, lumeBlue.g, lumeBlue.b, 0f);
             trail.shadowCastingMode = ShadowCastingMode.Off;
             trail.receiveShadows = false;
@@ -582,14 +582,14 @@ namespace Ilhado.EditorTools
             trail.minVertexDistance = 0.12f;
             trail.widthMultiplier = bolt ? 0.16f : 0.13f;
             trail.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.3f, 0.6f), new Keyframe(1f, 0f));
-            trail.startColor = lumePale;
+            trail.startColor = hollowPale;
             trail.endColor = new Color(lumeBlue.r, lumeBlue.g, lumeBlue.b, 0f);
             trail.shadowCastingMode = ShadowCastingMode.Off;
             trail.receiveShadows = false;
             trail.emitting = false;
             GameObject hit = BuildKit.NewObject(name + "Acerto");
-            LumeGlare(hit.transform, 0.5f, 0.1f, 0.9f, lumePale);
-            LumeSparks(hit.transform, "Lume", 12, new Vector2(1.5f, 5f), new Vector2(0.02f, 0.05f), 0.4f, 0.03f, 1f, lumePale, lumeCyan, 48f);
+            LumeGlare(hit.transform, 0.5f, 0.1f, 0.9f, hollowPale);
+            LumeSparks(hit.transform, "Lume", 12, new Vector2(1.5f, 5f), new Vector2(0.02f, 0.05f), 0.4f, 0.03f, 1f, hollowPale, hollowCyan, 48f);
             var arrow = root.AddComponent<HollowArrow>();
             arrow.trail = trail;
             arrow.hitVfx = SaveVfx(hit, 0.6f);
@@ -629,8 +629,8 @@ namespace Ilhado.EditorTools
             mind.arrowPrefab = HollowArrowPrefab("FlechaOca", 0.8f, false);
             mind.boltPrefab = HollowArrowPrefab("ViroteOco", 0.42f, true);
             GameObject loose = BuildKit.NewObject("ArqueiroSolta");
-            LumeGlare(loose.transform, 0.7f, 0.09f, 0.8f, lumePale);
-            LumeSparks(loose.transform, "Lume", 8, new Vector2(2f, 7f), new Vector2(0.02f, 0.045f), 0.26f, 0.03f, 0.2f, lumePale, lumeCyan, 16f);
+            LumeGlare(loose.transform, 0.7f, 0.09f, 0.8f, hollowPale);
+            LumeSparks(loose.transform, "Lume", 8, new Vector2(2f, 7f), new Vector2(0.02f, 0.045f), 0.26f, 0.03f, 0.2f, hollowPale, hollowCyan, 16f);
             mind.looseVfx = SaveVfx(loose, 0.5f);
             AddHitCapsule(enemy, new Vector3(0f, 0.82f, 0f), 0.3f, 1.62f, 1);
             SaveEnemy(enemy, "ArqueiroOco");
@@ -674,16 +674,16 @@ namespace Ilhado.EditorTools
                 new HollowBlow { clip = "investida", seconds = 1.75f, aim = 0.4f, hit = new Vector2(0.46f, 0.66f), step = new Vector2(0.46f, 0.64f), stride = 4.4f, reach = 2.45f, width = 0.4f, damage = 30f, push = 7f, range = new Vector2(3.1f, 6.4f), cone = 22f, weight = 1.5f, rest = 1.1f, pause = 6f, bare = true, sign = HollowSign.Lane, signReach = 6f }
             };
             GameObject order = BuildKit.NewObject("CapitaoOrdem");
-            LumeRing(order.transform, "Onda", 1f, 30f, 0.9f, 0.85f, lumeCyan);
-            LumeRing(order.transform, "Onda2", 0.6f, 22f, 0.95f, 0.5f, lumePale, 0.12f);
+            LumeRing(order.transform, "Onda", 1f, 30f, 0.9f, 0.85f, hollowCyan);
+            LumeRing(order.transform, "Onda2", 0.6f, 22f, 0.95f, 0.5f, hollowPale, 0.12f);
             LumeMotes(order.transform, "Fagulhas", 40, 30f, new Vector2(0.8f, 3f), new Vector2(0.04f, 0.09f), new Vector2(0.8f, 1.8f), 2.4f, 0.6f);
-            LumeFlash(order.transform, Vector3.up * 2.4f, 16f, 5f, 0.7f, lumeCyan);
+            LumeFlash(order.transform, Vector3.up * 2.4f, 16f, 5f, 0.7f, hollowCyan);
             mind.orderVfx = SaveVfx(order, 1.9f);
             GameObject plant = Burst("CapitaoFinca", 0.9f, 30, 5f, 0.24f, Swatch.StoneDust, Swatch.CastleStoneDark, 0.9f, 84f, 0.9f);
             AddBits(plant, Swatch.CastleStone, Swatch.CastleStoneDark, 14, 0.13f, 5f);
-            LumeRing(plant.transform, "Onda", 0.8f, 9.4f, 0.42f, 0.9f, lumeCyan);
-            LumeSparks(plant.transform, "Lume", 26, new Vector2(3f, 9f), new Vector2(0.03f, 0.07f), 0.5f, 0.4f, 0.6f, lumePale, lumeCyan);
-            LumeFlash(plant.transform, Vector3.up * 0.6f, 11f, 5f, 0.35f, lumeCyan);
+            LumeRing(plant.transform, "Onda", 0.8f, 9.4f, 0.42f, 0.9f, hollowCyan);
+            LumeSparks(plant.transform, "Lume", 26, new Vector2(3f, 9f), new Vector2(0.03f, 0.07f), 0.5f, 0.4f, 0.6f, hollowPale, hollowCyan);
+            LumeFlash(plant.transform, Vector3.up * 0.6f, 11f, 5f, 0.35f, hollowCyan);
             mind.plantVfx = SaveVfx(plant, 1.1f);
             mind.banners = new[] { HollowBannerPrefab("a"), HollowBannerPrefab("b") };
             mind.threads = new LineRenderer[5];
@@ -694,8 +694,8 @@ namespace Ilhado.EditorTools
                 thread.useWorldSpace = true;
                 thread.positionCount = 9;
                 thread.widthMultiplier = 0.09f;
-                thread.startColor = lumePale;
-                thread.endColor = lumeCyan;
+                thread.startColor = hollowPale;
+                thread.endColor = hollowCyan;
                 thread.numCapVertices = 2;
                 thread.shadowCastingMode = ShadowCastingMode.Off;
                 thread.receiveShadows = false;
@@ -754,7 +754,7 @@ namespace Ilhado.EditorTools
             banner.plates = plates.ToArray();
             banner.fade = hollowFade;
             banner.lamp = LumeLamp(pole.transform, Vector3.up * 3.1f, 8f, 2f);
-            banner.motes = FxParticles.Add(pole.transform, new FxSpec { name = "Fagulhas", kind = FxKind.Glow, material = AlienFx("FxEmberHot"), loop = true, rate = 6f, life = new Vector2(0.9f, 2f), speed = new Vector2(0.05f, 0.3f), size = new Vector2(0.03f, 0.06f), colorA = lumePale, colorB = lumeCyan, radius = 0.12f, position = Vector3.up * 3f, rise = new Vector2(0.3f, 1f), noise = 0.5f, noiseScale = 0.8f, noiseSpeed = 0.6f, fade = FxParticles.Alpha((0f, 0f), (0.2f, 1f), (1f, 0f)), maxSize = 0.04f });
+            banner.motes = FxParticles.Add(pole.transform, new FxSpec { name = "Fagulhas", kind = FxKind.Glow, material = AlienFx("FxEmberHot"), loop = true, rate = 6f, life = new Vector2(0.9f, 2f), speed = new Vector2(0.05f, 0.3f), size = new Vector2(0.03f, 0.06f), colorA = hollowPale, colorB = hollowCyan, radius = 0.12f, position = Vector3.up * 3f, rise = new Vector2(0.3f, 1f), noise = 0.5f, noiseScale = 0.8f, noiseSpeed = 0.6f, fade = FxParticles.Alpha((0f, 0f), (0.2f, 1f), (1f, 0f)), maxSize = 0.04f });
             return BuildKit.SavePrefab(root, vfxFolder + "/" + root.name + ".prefab");
         }
     }

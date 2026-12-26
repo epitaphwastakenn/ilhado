@@ -155,7 +155,6 @@ namespace Ilhado
                 case 2: return new[] { "mecha_bandido", "escorpiao_imperador", "verme_areia", "farao_lich" };
                 case 3: return new[] { "dragao_geodo", "rei_oco", "medusa_lume", "fortaleza_viva" };
                 default: return new[] { "arvore_ancia", "caranguejo_colossal", "rei_gosma", "galeao_maldito" };
-                case 3: return Game.world != null && Game.world.map != null && Game.world.map.bosses.Length > 0 ? Game.world.map.bosses : new[] { "rei_oco" };
             }
         }
 
