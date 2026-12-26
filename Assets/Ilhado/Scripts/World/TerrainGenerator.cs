@@ -422,6 +422,7 @@ namespace Ilhado
             plan.Advance();
             yield return LoadPause.Run(Dismantle(terrainObject));
             yield return LoadPause.Run(Dismantle(caveRoot));
+            yield return LoadPause.Run(Dismantle(ceilingRoot));
             EnsurePropsRoot();
             for (int i = propsRoot.childCount - 1; i >= 0; i--) yield return LoadPause.Run(Dismantle(propsRoot.GetChild(i).gameObject));
             for (int i = ownedAssets.Count - 1; i >= 0; i--)

@@ -234,7 +234,8 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     [branch] if (_SeaQuality > 0.5) caustic = SeaCaustics(floorPoint.xz + sunSlide.xz * below, saturate(below * 0.25) * 2.0 + dist * 0.02);
     float causticFade = saturate(below * 2.2) * exp(-below * 0.34) * shadow * saturate(_SeaSunDirection.y * 3.0) * saturate(SeaLuma(_SeaSun.rgb));
     scene *= 1.0 + caustic * causticFade * _SeaLook.x;
-    float3 water = scene * SeaTransmit(path * 0.55, below) + SeaScatter(below, path, light, fresh);
+    bool hollow = _CavernAir.x > 0.5;
+    float3 water = scene * SeaTransmit(path * 0.55, below) + (hollow ? CavernDepths(i.position, below, path, _SeaFreshDeep.rgb * light, _SeaFreshShallow.rgb * light) : SeaScatter(below, path, light, fresh));
 
     water += _SeaShallow.rgb * light * (sea.face * _SeaLook.y * 1.5 * saturate(below * 1.5));
     float lift = saturate((sea.height - SEA_LEVEL) * 1.9 + 0.12);
@@ -248,7 +249,15 @@ float3 SeaAbove(SeaSurfaceInput i, float noise)
     float3 ray = reflect(-view, flatNormal);
     ray.y = abs(ray.y) + 0.01 + 0.2 * smoothstep(12.0, 160.0, dist);
     ray = normalize(ray);
-    float3 mirrored = SkyMirror(ray, _SeaSunDirection.xyz);
+    float3 mirrored;
+    [branch] if (hollow)
+    {
+        float3 bounce = reflect(-view, flatNormal);
+        bounce.y = abs(bounce.y) + 0.003;
+        mirrored = CavernMirror(i.position, normalize(bounce), 2.5);
+        fresnel = min(0.03 + 0.97 * pow(1.0 - facing, 4.2), 0.86);
+    }
+    else mirrored = SkyMirror(ray, _SeaSunDirection.xyz);
     [branch] if (fresnel > 0.045 && _SeaQuality > 0.5)
     {
         float4 hit = SeaReflect(i.position, ray, noise);

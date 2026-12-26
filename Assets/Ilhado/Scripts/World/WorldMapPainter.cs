@@ -90,6 +90,7 @@ namespace Ilhado
                     pixels[index] = color;
                 }
             });
+            if (terrain.biome == Biome.Cavern) DrawCavern(terrain, pixels, size, half, pixel);
             if (network != null && network.lines.Count > 0) DrawNetwork(network, pixels, size, half, pixel);
             else DrawRoads(terrain.roadSegments, pixels, size, half, pixel, terrain.biome);
             DrawMarks(marks, pixels, size, half, pixel);

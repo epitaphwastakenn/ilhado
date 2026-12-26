@@ -44,6 +44,7 @@ namespace Ilhado
         ContactPass contact;
         RayPass rays;
         SilhouettePass silhouettes;
+        CavernAirPass cavern;
 
         public static SceneryFeature current { get; private set; }
 
@@ -53,6 +54,7 @@ namespace Ilhado
             contact = new ContactPass { renderPassEvent = RenderPassEvent.AfterRenderingOpaques };
             rays = new RayPass { renderPassEvent = RenderPassEvent.AfterRenderingTransparents };
             silhouettes = new SilhouettePass();
+            cavern = new CavernAirPass();
         }
 
         protected override void Dispose(bool disposing)
@@ -73,6 +75,11 @@ namespace Ilhado
                 renderer.EnqueuePass(silhouettes);
             }
             else SilhouettePass.Clear();
+            if (CavernSky.active && CavernLibrary.instance != null && CavernLibrary.instance.air != null)
+            {
+                cavern.Prepare(CavernLibrary.instance.air, view);
+                renderer.EnqueuePass(cavern);
+            }
             if (material == null) material = CoreUtils.CreateEngineMaterial(shader);
             int level = GraphicsOptions.Look(GraphicsOptions.occlusion);
             if (level > 0)

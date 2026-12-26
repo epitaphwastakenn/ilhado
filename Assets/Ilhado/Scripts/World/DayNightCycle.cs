@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 namespace Ilhado
 {
     [DefaultExecutionOrder(-150)]
-    public class DayNightCycle : MonoBehaviour
+    public partial class DayNightCycle : MonoBehaviour
     {
         static readonly int skyTintId = Shader.PropertyToID("_SkyTint");
         static readonly int exposureId = Shader.PropertyToID("_Exposure");
@@ -212,13 +212,18 @@ namespace Ilhado
         void Apply(bool night, float phase)
         {
             DayNightColors colors = ActiveColors();
+            if (roofed)
+            {
+                ApplyCavern(colors);
+                return;
+            }
+            CavernSky.Leave();
             bool firstHalf = phase < 0.5f;
             float dayT = night ? (firstHalf ? 1f : 0f) : phase;
             float nightT = night ? phase : (firstHalf ? 1f : 0f);
             float arc = Mathf.Sin(dayT * Mathf.PI);
             float warmth = 1f - SmoothStep01(arc / 0.4f);
             if (staged) warmth = Mathf.Max(warmth, MenuStage.warmth);
-            if (roofed) warmth = 0f;
             float blend = nightBlend;
             float setting = Mathf.Clamp01(blend * 2f);
             float rising = SmoothStep01(blend * 2f - 1f);
@@ -231,9 +236,8 @@ namespace Ilhado
                 {
                     float elevation = Mathf.Lerp(Mathf.Lerp(sunriseElevation, noonElevation, arc), setElevation, setting);
                     if (staged) elevation = MenuStage.current.now.elevation;
-                    if (roofed) elevation = noonElevation;
                     float glow = 1f - SmoothStep01(setting / 0.62f);
-                    sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (roofed ? 0f : (dayT - 0.5f) * sunArc), 0f);
+                    sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (dayT - 0.5f) * sunArc, 0f);
                     float power = Mathf.Max(0.0005f, colors.daySunIntensity * Mathf.Lerp(1f, 0.75f, warmth) * glow);
                     if (staged) power *= MenuStage.current.now.gain;
                     Shine(Color.Lerp(colors.daySun, colors.horizonSun, warmth), power, colors.dayShadowStrength * glow);

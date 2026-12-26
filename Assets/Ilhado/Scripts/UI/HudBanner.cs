@@ -62,6 +62,7 @@ namespace Ilhado
         void OnLocalPlayerReady(PlayerAgent player)
         {
             pendingWelcome = true;
+            CavernRegions.Forget();
         }
 
         void ShowWelcome()
@@ -107,6 +108,7 @@ namespace Ilhado
         void Update()
         {
             if (pendingWelcome && hud != null && hud.isVisible) ShowWelcome();
+            if (timer <= 0f && hud != null && hud.canSpeak && CavernSky.active && Game.localPlayer != null && Game.localPlayer.isAlive && CavernRegions.Greet(Game.localPlayer.transform.position, Time.deltaTime, out string region, out string about, out Color tone)) Show(region, about, tone);
             if (timer <= 0f || hud == null) return;
             bool turn = hud.stack.Claim(slot, hud.canSpeak);
             slot.Show(turn, 96f);

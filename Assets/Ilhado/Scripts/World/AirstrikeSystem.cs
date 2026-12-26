@@ -101,7 +101,7 @@ namespace Ilhado
             string blocked = StrikePlan.Blocked(target);
             if (blocked != null) return blocked;
             if (IsBusy(player.OwnerClientId)) return "Você já tem um ataque aéreo a caminho";
-            if (strikes.Count + calls.Count >= maxStrikes) return "Todos os aviões estão no ar. Tente daqui a pouco";
+            if (strikes.Count + calls.Count >= maxStrikes) return CavernSky.active ? "O teto já está caindo em outros lugares. Tente daqui a pouco" : "Todos os aviões estão no ar. Tente daqui a pouco";
             target.y = Mathf.Max(Game.terrain.SurfaceHeight(target.x, target.z), Game.terrain.seaLevel);
             calls.Add(new Call { client = player.OwnerClientId, target = target, at = clock + callSeconds });
             CallRpc(player.OwnerClientId);

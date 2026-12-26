@@ -56,7 +56,15 @@ Shader "Ilhado/Water"
                 surface.uv = GetNormalizedScreenSpaceUV(input.positionCS);
                 float noise = WaterNoise(input.positionCS.xy);
                 if (!front) return float4(SeaCeiling(surface, noise), 1.0);
-                float3 sea = BlendDistanceFog(SeaAbove(surface, noise), input.positionCS);
+                float3 sea = SeaAbove(surface, noise);
+                [branch] if (_CavernAir.x > 0.5)
+                {
+                    float3 way = input.positionWS - _WorldSpaceCameraPos;
+                    float range = max(length(way), 0.001);
+                    float4 air = CavernBreath(_WorldSpaceCameraPos, way / range, range, input.positionWS);
+                    sea = sea * air.a + air.rgb;
+                }
+                sea = BlendDistanceFog(sea, input.positionCS);
                 float2 away = abs(input.positionWS.xz - _WorldSpaceCameraPos.xz);
                 return float4(lerp(sea, unity_FogColor.rgb, smoothstep(1500.0, 2900.0, max(away.x, away.y))), 1.0);
             }

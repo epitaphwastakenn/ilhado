@@ -186,12 +186,17 @@ namespace Ilhado
                 if (tone < 0.34f) return Swatch.CavernRockDark;
                 return roll < 0.1f ? Swatch.GeodePurple : tone < 0.62f ? Swatch.CavernRock : Swatch.CavernRockLight;
             }
-            if (fungus) return tone < 0.42f ? Swatch.CavernMossDark : tone < 0.74f ? Swatch.CavernMoss : Swatch.CavernGrass;
-            if (traits.plateau > 0.4f) return tone < 0.4f ? Swatch.CavernRock : tone < 0.7f ? Swatch.CavernRockLight : Swatch.CavernMoss;
-            float meadow = Patch(x, z, 0.0085f, 23f) + Jitter(shade, 0.1f);
-            if (meadow > 0.52f && slope < 27f) return roll < 0.66f ? Swatch.CavernGrass : roll < 0.9f ? Swatch.CavernMoss : Swatch.CavernGrassTip;
-            if (meadow < 0.36f) return tone < 0.5f ? Swatch.CavernRock : tone < 0.76f ? Swatch.CavernRockLight : Swatch.CavernMossDark;
-            return tone < 0.45f ? Swatch.CavernMossDark : tone < 0.8f ? Swatch.CavernMoss : Swatch.CavernRock;
+            float trail = Mathf.Abs(noise.Sample(x * 0.0112f + 311f, z * 0.0112f + 97f)) + Jitter(roll, 0.05f);
+            if (fungus)
+            {
+                if (trail < 0.05f) return roll < 0.5f ? Swatch.CavernRock : Swatch.CavernMossDark;
+                return tone < 0.46f ? Swatch.CavernMossDark : tone < 0.78f ? Swatch.CavernMoss : Swatch.CavernGrass;
+            }
+            if (traits.plateau > 0.4f) return tone < 0.4f ? Swatch.CavernRock : tone < 0.7f ? Swatch.CavernRockLight : Swatch.CavernMossDark;
+            float meadow = Patch(x, z, 0.0085f, 23f) + Jitter(shade, 0.1f) - Mathf.Max(0f, slope - 14f) * 0.012f;
+            if (trail < 0.075f || meadow < 0.42f) return tone < 0.42f ? Swatch.CavernRockDark : tone < 0.72f ? Swatch.CavernRock : Swatch.CavernRockLight;
+            if (meadow > 0.6f) return roll < 0.5f ? Swatch.CavernMoss : roll < 0.88f ? Swatch.CavernGrass : Swatch.CavernMossDark;
+            return tone < 0.55f ? Swatch.CavernMossDark : tone < 0.86f ? Swatch.CavernMoss : Swatch.CavernRock;
         }
 
         float duneLeeX => shape.duneLee.x;

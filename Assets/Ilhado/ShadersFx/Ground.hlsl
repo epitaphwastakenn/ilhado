@@ -2,6 +2,7 @@
 #define ILHADO_GROUND
 
 #include "FxLit.hlsl"
+#include "CavernGround.hlsl"
 
 TEXTURE2D(_BaseMap);
 SAMPLER(sampler_BaseMap);
@@ -26,6 +27,7 @@ struct GroundVaryings
     float2 uv : TEXCOORD0;
     float3 positionWS : TEXCOORD1;
     half3 normalWS : TEXCOORD2;
+    float3 away : TEXCOORD3;
 };
 
 float3 _LightDirection;
@@ -38,6 +40,7 @@ GroundVaryings GroundVert(GroundInput v)
     o.normalWS = half3(TransformObjectToWorldNormal(v.normalOS));
     o.positionCS = TransformWorldToHClip(o.positionWS);
     o.uv = v.uv;
+    o.away = o.positionWS - _WorldSpaceCameraPos;
     return o;
 }
 
@@ -85,8 +88,11 @@ half4 GroundFrag(GroundVaryings i) : SV_Target
     half3 normal = normalize(i.normalWS);
     half sparkle = 0.0;
     UNITY_BRANCH
-    if (_GroundLook.x > 0.0) GroundDress(i.positionWS, albedo, normal, sparkle);
+    if (_GroundCave.x > 0.0) CavernGround(i.positionWS, i.away, albedo, normal);
+    else if (_GroundLook.x > 0.0) GroundDress(i.positionWS, albedo, normal, sparkle);
     half3 color = FxLit(i.positionWS, normal, albedo, i.positionCS);
+    UNITY_BRANCH
+    if (_GroundCave.x > 0.0) color += albedo * half3(CavernShine(i.positionWS, normal));
     color += color * (sparkle * 1.6);
     return half4(FxOpaqueFog(color, i.positionCS), 1.0);
 }
@@ -103,6 +109,7 @@ GroundVaryings GroundShadowVert(GroundInput v)
     #endif
     o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.positionWS, o.normalWS, direction)));
     o.uv = v.uv;
+    o.away = 0.0;
     return o;
 }
 

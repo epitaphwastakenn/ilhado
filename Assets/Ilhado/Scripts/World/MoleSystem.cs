@@ -150,7 +150,7 @@ namespace Ilhado
         public string Survey(Vector3 spot, Vector3 caller, out Vector3 floor, out CaveLayout cave, out MoleRoute route)
         {
             route = default;
-            if (!MoleScout.Settle(spot, out floor, out cave)) return "Só funciona debaixo da terra: marque dentro de uma caverna";
+            if (!MoleScout.Settle(spot, out floor, out cave)) return CavernSky.active ? "A Toupeira precisa de rocha em volta: marque dentro de uma gruta" : "Só funciona debaixo da terra: marque dentro de uma caverna";
             string blocked = MoleScout.Blocked(floor, cave) ?? Busy(cave);
             if (blocked != null) return blocked;
             return MoleScout.Find(cave, floor, caller, out route) ? null : "A rocha em volta é fina demais. Marque outro ponto";

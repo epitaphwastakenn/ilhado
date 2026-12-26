@@ -87,6 +87,7 @@ namespace Ilhado
                 show.rig.Begin(show.strike, age);
             }
             if (show.rig != null) show.rig.Pose(age);
+            if (CavernSky.active) CavernRoof.Burn(show.strike, age);
             FireLibrary fire = FireLibrary.instance;
             if (age < OrbitalPlan.stop + 0.4f)
             {
@@ -134,7 +135,7 @@ namespace Ilhado
                 return;
             }
             int slot = Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(offset.x, offset.z) * Mathf.Rad2Deg, 360f) / 45f) % 8;
-            GameEvents.Notify("Canhão orbital mirando a " + Mathf.RoundToInt(distance / 10f) * 10 + " m, ao " + compass[slot] + "! Olhe para o céu!", UiTheme.bad);
+            GameEvents.Notify("Canhão orbital mirando a " + Mathf.RoundToInt(distance / 10f) * 10 + " m, ao " + compass[slot] + (CavernSky.active ? "! Olhe para o teto!" : "! Olhe para o céu!"), UiTheme.bad);
         }
     }
 }

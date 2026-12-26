@@ -255,25 +255,58 @@ namespace Ilhado
 
         static void Veil(PoiBuild b)
         {
-            using (b.Group("Véu", PartRole.Structure))
+            b.MarkRound(Vector3.zero, 13f, Swatch.LumeBlue);
+            b.MarkRound(Vector3.zero, 7f, Swatch.LumeWhite);
+            Vector2 toward = b.terrain.shape.PlanToWorld(300f, 100f).normalized;
+            Vector3 behind = b.World(Vector3.zero) - new Vector3(toward.x, 0f, toward.y) * 21.6f;
+            Vector3 local = Quaternion.Inverse(b.rotation) * (behind - b.origin);
+            Vector3 spot = b.OnGround(local.x, local.z);
+            b.Crate(spot, Mathf.Atan2(-local.x, -local.z) * Mathf.Rad2Deg, "crate_nobre");
+            DrillColumn(b, b.terrain.CeilingAt(b.origin.x, b.origin.z) - b.origin.y);
+        }
+
+        static void DrillColumn(PoiBuild b, float roof)
+        {
+            const float x = 4.6f;
+            const float z = -3.4f;
+            const float link = 9.5f;
+            using (b.Group("Coluna da sonda", PartRole.Structure))
             {
-                for (int i = 0; i < 11; i++)
+                float top = roof + 34f;
+                for (int i = 0; i < 10; i++)
                 {
-                    float angle = i * Mathf.PI * 2f / 11f;
-                    float height = 74f + 18f * Mathf.Sin(i * 1.9f);
-                    var foot = V(Mathf.Sin(angle) * 9.4f, -3f, Mathf.Cos(angle) * 8f);
-                    int start = b.glow.triangleCount;
-                    b.glow.Prism(foot, 6.2f, 4.4f, height * 0.62f, 5, i % 2 == 0 ? Swatch.VeilBlue : Swatch.LumeBlueDeep);
-                    b.glow.Prism(V(foot.x, -3f + height * 0.62f, foot.z), 4.4f, 1.3f, height * 0.38f, 5, i % 3 == 0 ? Swatch.LumeBlue : Swatch.VeilBlue);
+                    float low = top - (i + 1) * link;
+                    b.Cylinder(V(x, low, z), 1.25f, link - 0.9f, 10, i % 3 == 1 ? Swatch.MetalPlate : Swatch.MetalPlateDark);
+                    b.Cylinder(V(x, low + link - 1.1f, z), 1.75f, 1.2f, 10, i % 2 == 0 ? Swatch.Rust : Swatch.MetalDark);
+                    for (int k = 0; k < 4; k++) b.Box(V(x + Mathf.Cos(k * 1.5708f) * 1.8f, low + link - 0.5f, z + Mathf.Sin(k * 1.5708f) * 1.8f), Quaternion.Euler(0f, -k * 90f, 0f), V(0.35f, 0.7f, 0.5f), Swatch.MetalDark);
                 }
-                b.glow.Prism(V(0f, 58f, 1f), 9.4f, 6.6f, 26f, 8, Swatch.VeilDeep);
-                b.glow.Prism(V(0f, 84f, 2f), 6.6f, 0.6f, 20f, 8, Swatch.VeilBlue);
-                b.Collide(V(0f, 45f, 0f), V(22f, 96f, 20f));
+                float tip = top - 10f * link;
+                b.Cylinder(V(x, tip - 6f, z), 1.9f, 6f, 10, Swatch.MetalPlateDark);
+                for (int k = 0; k < 4; k++) b.Box(V(x + Mathf.Cos(k * 1.5708f + 0.4f) * 2.1f, tip - 3f, z + Mathf.Sin(k * 1.5708f + 0.4f) * 2.1f), Quaternion.Euler(14f, -k * 90f - 23f, 0f), V(1.1f, 5.4f, 0.5f), Swatch.Rust);
+                for (int k = 0; k < 3; k++)
+                {
+                    float angle = k * 2.0944f;
+                    b.Rod(V(x + Mathf.Cos(angle) * 0.9f, tip - 6.2f, z + Mathf.Sin(angle) * 0.9f), V(x + Mathf.Cos(angle) * 1.9f, tip - 9.4f, z + Mathf.Sin(angle) * 1.9f), 1.3f, 0.5f, 7, Swatch.MetalDark, k);
+                }
+                b.Cylinder(V(x, roof - 9f, z), 4.2f, 0.4f, 14, Swatch.MetalPlateDark);
+                for (int k = 0; k < 14; k++)
+                {
+                    float angle = k * Mathf.PI / 7f;
+                    b.Rod(V(x + Mathf.Cos(angle) * 4.1f, roof - 8.6f, z + Mathf.Sin(angle) * 4.1f), V(x + Mathf.Cos(angle) * 4.1f, roof - 7.4f, z + Mathf.Sin(angle) * 4.1f), 0.07f, 0.07f, 4, Swatch.Rust, k);
+                }
+                float[] ropes = { 31f, 47f, 22f, 58f, 38f };
+                for (int k = 0; k < ropes.Length; k++)
+                {
+                    float angle = k * 1.2566f + 0.5f;
+                    float reach = 3.4f + k % 2 * 1.7f;
+                    var from = V(x + Mathf.Cos(angle) * reach, roof + 6f, z + Mathf.Sin(angle) * reach);
+                    b.Rod(from, from + V(Mathf.Cos(angle) * 1.4f, -ropes[k], Mathf.Sin(angle) * 1.4f), 0.13f, 0.1f, 5, Swatch.MetalDark, k + 9);
+                }
+                b.Glow(V(x, tip - 1.2f, z + 2.05f), Quaternion.identity, V(0.8f, 0.8f, 0.4f), Swatch.NadirRed);
+                b.Glow(V(x, tip - 1.2f, z - 2.05f), Quaternion.identity, V(0.8f, 0.8f, 0.4f), Swatch.NadirRed);
+                b.Glow(V(x + 2.05f, tip - 1.2f, z), Quaternion.identity, V(0.4f, 0.8f, 0.8f), Swatch.NadirRed);
+                b.Glow(V(x - 2.05f, tip - 1.2f, z), Quaternion.identity, V(0.4f, 0.8f, 0.8f), Swatch.NadirRed);
             }
-            b.Obstacle(Vector3.zero, 4f);
-            b.MarkRound(Vector3.zero, 11f, Swatch.LumeBlue);
-            float roof = b.terrain.CeilingAt(b.origin.x, b.origin.z) - b.origin.y;
-            using (b.Group("Coluna da sonda", PartRole.Structure)) b.Cylinder(V(6f, roof - 34f, -4f), 1.3f, 44f, 8, Swatch.MetalPlateDark);
         }
 
         static void Geode(PoiBuild b, Vector3 foot, float size, float yaw)

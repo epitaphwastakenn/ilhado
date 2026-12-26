@@ -29,6 +29,7 @@ namespace Ilhado.EditorTools
                 Step("MoleBuilder", MoleBuilder.Run);
                 Step("WeatherBuilder", WeatherBuilder.Run);
                 Step("SceneryBuilder", SceneryBuilder.Run);
+                Step("CavernBuilder", CavernBuilder.Run);
                 Step("WeaponBuilder", WeaponBuilder.Run);
                 Step("BuildingBuilder", BuildingBuilder.Run);
                 Step("BossBuilder", BossBuilder.Run);

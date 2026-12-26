@@ -97,7 +97,7 @@ namespace Ilhado
             {
                 path = null;
                 bool inside = Game.terrain != null && Game.terrain.IsInsideCave(view.position);
-                refusal = inside ? "Longe demais: chegue mais perto" : "Só funciona debaixo da terra: marque dentro de uma caverna";
+                refusal = inside ? "Longe demais: chegue mais perto" : CavernSky.active ? "A Toupeira precisa de rocha em volta: marque dentro de uma gruta" : "Só funciona debaixo da terra: marque dentro de uma caverna";
                 return;
             }
             stand = player.transform.position;

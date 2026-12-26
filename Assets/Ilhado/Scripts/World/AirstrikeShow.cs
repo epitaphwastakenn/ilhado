@@ -13,6 +13,8 @@ namespace Ilhado
             public readonly StrikePlane[] planes = new StrikePlane[StrikePlan.planeCount];
             public readonly FallingBomb[] bombs = new FallingBomb[StrikePlan.bombCount];
             public readonly Vector3[] grounds = new Vector3[StrikePlan.bombCount];
+            public readonly CavernSpike[] spikes = new CavernSpike[StrikePlan.bombCount];
+            public readonly bool[] fallen = new bool[StrikePlan.bombCount];
             public bool warned;
             public bool seen;
         }
@@ -39,6 +41,7 @@ namespace Ilhado
         {
             if (show.circle != null) Pools.Despawn(show.circle.gameObject);
             show.circle = null;
+            DropSpikes(show);
             for (int i = 0; i < show.planes.Length; i++)
             {
                 if (show.planes[i] != null) Pools.Despawn(show.planes[i].gameObject);
@@ -103,6 +106,11 @@ namespace Ilhado
                 Pools.Despawn(show.circle.gameObject);
                 show.circle = null;
             }
+            if (CavernSky.active)
+            {
+                AnimateCavern(show, age);
+                return;
+            }
             for (int i = 0; i < show.planes.Length; i++)
             {
                 if (show.planes[i] == null)
@@ -148,12 +156,12 @@ namespace Ilhado
             if (player == null || age > StrikePlan.firstImpact) return;
             if (player.OwnerClientId == show.strike.caller)
             {
-                GameEvents.Notify("Rádio: \"Alvo marcado! Três aviões a caminho. Saia de baixo!\"", UiTheme.accent);
+                GameEvents.Notify(CavernSky.active ? "Rádio: \"Alvo marcado! Sem céu para avião: vamos derrubar o teto. Saia de baixo!\"" : "Rádio: \"Alvo marcado! Três aviões a caminho. Saia de baixo!\"", UiTheme.accent);
                 return;
             }
             Vector3 offset = player.transform.position - show.strike.target;
             offset.y = 0f;
-            if (offset.magnitude < StrikePlan.radius + 30f) GameEvents.Notify("Ataque aéreo chegando! Saia do círculo vermelho!", UiTheme.bad);
+            if (offset.magnitude < StrikePlan.radius + 30f) GameEvents.Notify(CavernSky.active ? "O teto está rachando! Saia do círculo vermelho!" : "Ataque aéreo chegando! Saia do círculo vermelho!", UiTheme.bad);
         }
     }
 }

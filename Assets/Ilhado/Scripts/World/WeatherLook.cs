@@ -61,6 +61,8 @@ namespace Ilhado
             new Tone { fog = new Color(0.74f, 0.53f, 0.33f), density = 0.0013f, sun = 0.34f, sunTint = new Color(1f, 0.78f, 0.5f), shadow = 0.5f, ambient = 0.68f, ambientTint = new Color(1.12f, 0.92f, 0.68f), grey = 0.6f, low = new Color(0.86f, 0.62f, 0.38f), high = new Color(0.33f, 0.2f, 0.12f), clouds = 1f, dark = 0.6f, bright = 0.45f, haze = 7f, exposure = 0f, contrast = 6f, saturation = -2f, temperature = 9f }
         };
 
+        static readonly Tone hollowMist = new Tone { fog = new Color(0.15f, 0.34f, 0.4f), density = 0.0085f, sun = 0.72f, sunTint = Color.white, shadow = 0.6f, ambient = 1f, ambientTint = new Color(0.96f, 1.02f, 1.03f), grey = 0.1f, low = new Color(0.15f, 0.34f, 0.4f), high = new Color(0.05f, 0.12f, 0.16f), dark = 1f, bright = 1f, haze = 30f };
+
         public static WeatherKind kind;
         public static float cover;
         public static float thick;
@@ -92,7 +94,7 @@ namespace Ilhado
             Rest();
         }
 
-        public static Tone ToneOf(WeatherKind which) => which == WeatherKind.Tornado ? tornadoTones[Game.terrain != null ? Mathf.Clamp((int)Game.terrain.biome, 0, tornadoTones.Length - 1) : 0] : tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
+        public static Tone ToneOf(WeatherKind which) => CavernSky.active ? which == WeatherKind.Clear ? tones[0] : hollowMist : which == WeatherKind.Tornado ? tornadoTones[Game.terrain != null ? Mathf.Clamp((int)Game.terrain.biome, 0, tornadoTones.Length - 1) : 0] : tones[Mathf.Clamp((int)which, 0, tones.Length - 1)];
 
         static void Rest()
         {
