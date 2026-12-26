@@ -230,6 +230,9 @@ def flecha(f):
 soterrado = [-0.35]
 
 
+pe_muro = [None]
+
+
 def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
     if e['tinta'] <= 0 and e['relevo'] <= 0 or u1 - u0 < 0.3 or v1 - v0 < 0.25: return
     base_y = (k.m @ Vector((u0, 0, z))).y
@@ -253,10 +256,13 @@ def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
                 forte = e['relevo'] * min(1.6, max(0.0, campo * 2.2 - 0.35))
                 verde = musgo > 0 and lo < musgo and rng.random() < 0.16 * (1 - lo / musgo)
                 cor = 'MossRock' if verde else rng.choice(e['raros']) if rng.random() < 0.1 else rng.choice(e['tons'])
+                tapada = lado > 0 and em_pe and pe_muro[0] is not None and base_y + lo < pe_muro[0]
                 if sorte < forte:
                     alto = e['alto'] * rng.uniform(0.6, 1.25)
+                    if tapada: continue
                     k.almofada(p + m, q - m, lo + m, hi - m, z, alto, alto * 0.95, lado, cor)
                 elif sorte < forte + e['tinta'] or verde:
+                    if tapada: continue
                     s = z + lado * 0.012
                     if lado > 0: k.quad((p + m, lo + m, s), (q - m, lo + m, s), (q - m, hi - m, s), (p + m, hi - m, s), cor)
                     else: k.quad((p + m, lo + m, s), (p + m, hi - m, s), (q - m, hi - m, s), (q - m, lo + m, s), cor)
@@ -295,7 +301,8 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
             alvo = max(0.0, min(h, round((alvo + rng.uniform(-0.25, 0.25)) / 0.36) * 0.36))
             if alvo < h - 0.05: cortes.append((L * i / n, L * (i + 1) / n, alvo, h + 1.0))
         for f in fs:
-            if any(p < f['c'] + f['w'] / 2 and q > f['c'] - f['w'] / 2 and lo < f['hi'] + 0.1 for p, q, lo, _ in cortes): f['tipo'] = 'vao'
+            lado_, cima_ = (0.0, 0.1) if f['tipo'] in soltos else (0.3, 0.3)
+            if any(p < f['c'] + f['w'] / 2 + lado_ and q > f['c'] - f['w'] / 2 - lado_ and lo < f['hi'] + cima_ for p, q, lo, _ in cortes): f['tipo'] = 'vao'
     elif tampa: h -= 0.008
     us, vs = {0.0, L}, {0.0, h}
     for f in fs:
@@ -741,19 +748,18 @@ def tapados():
             if frente < 0.95 and lado > 0.1 and alto_ > 0.12: print('TAPA %s (%s) em (%.1f %.1f %.1f) cobre %s (%s) em (%.1f %.1f %.1f): %.2f m de lado, %.2f m de alto' % (quem, bloco_, *p, tipo, muro_, *q, lado, alto_))
 
 
-def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
-    if remata:
-        import ABISMO_remata
-        kits = [k for b in blocos.values() for tag, k in b.kits.items() if tag in ('k', 'd', 'm', 'g', 'mg') and len(k.bm.faces)]
-        ABISMO_remata.avessos(kits, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avessos_%s.json' % nome))
-        ABISMO_remata.separa(kits)
 def remenda(*nomes):
     if '-exporta' not in args(): return
     fora = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
     subprocess.run([shutil.which('python') or 'python', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ABISMO_remenda.py'), *nomes], env=fora, check=True)
 
 
-def fecha(nome, alisa=34, exporta=True, **dados):
+def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
+    if remata:
+        import ABISMO_remata
+        kits = [k for b in blocos.values() for tag, k in b.kits.items() if tag in ('k', 'd', 'm', 'g', 'mg') and len(k.bm.faces)]
+        ABISMO_remata.avessos(kits, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avessos_%s.json' % nome))
+        ABISMO_remata.separa(kits)
     for b in blocos.values():
         for tag, k in list(b.kits.items()):
             if len(k.bm.faces) == 0:

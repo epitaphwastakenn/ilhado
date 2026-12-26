@@ -392,6 +392,7 @@ def cobertura(b, cx, y, h, eixo='x', e='ardosia', beiral=0.5, t=0.28, reboco='re
     if caibros:
         with interno(b): tesouras(b, x0, x1, z0, z1, y, h, eixo, caibros)
     testeira(b, x0, x1, z0, z1, y, h, eixo, beiral, cor, abas, ponta=ponta)
+    frechal(b, x0, x1, z0, z1, parede_ate, y, h, eixo, tw or t, cor)
     cxm, czm = (x0 + x1) / 2, (z0 + z1) / 2
     if eixo == 'x': pontas = ((x0, czm, -90, z1 - z0, abas[0]), (x1, czm, 90, z1 - z0, abas[1]))
     else: pontas = ((cxm, z1, 0, x1 - x0, abas[0]), (cxm, z0, 180, x1 - x0, abas[1]))
@@ -403,6 +404,22 @@ def cobertura(b, cx, y, h, eixo='x', e='ardosia', beiral=0.5, t=0.28, reboco='re
         if frontal: frontao(b, x, y, z, yaw, L, h, t, cor, furo_=(0.0, w, lo, hi) if janela_oitao else None, trancas=trancas)
         if janela_oitao:
             with b.frame(x, y, z, yaw): janela_casa(b, 0, w, lo, hi, t, cor, seed=seed)
+
+
+def frechal(b, x0, x1, z0, z1, baixo, y, h, eixo, t, cor='WoodDark'):
+    if eixo == 'z':
+        with b.frame((x0 + x1) / 2, 0, (z0 + z1) / 2, 90): frechal(b, -(z1 - z0) / 2, (z1 - z0) / 2, -(x1 - x0) / 2, (x1 - x0) / 2, baixo, y, h, 'x', t, cor)
+        return
+    cz, meia = (z0 + z1) / 2, (z1 - z0) / 2
+    alto = lambda d: y + h * (1 - d / meia) - 0.09 * math.hypot(h, meia) / meia
+    dentro, fora = meia - t / 2 - 0.03, meia + t / 2 + 0.02
+    baixo -= 0.03
+    for s in (-1, 1):
+        p = [(baixo, dentro), (baixo, fora), (max(baixo + 0.01, alto(fora)), fora), (alto(dentro), dentro)]
+        for (ya, da), (yc, dc) in zip(p, p[1:] + p[:1]):
+            q = [(x0, ya, cz + s * da), (x1, ya, cz + s * da), (x1, yc, cz + s * dc), (x0, yc, cz + s * dc)]
+            b.k.quad(*(q if s > 0 else q[::-1]), cor)
+        b.casco([(x, v, cz + s * d) for x in (x0, x1) for v, d in p])
 
 
 telhas = {'telha': estilo('telha', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'ardosia': estilo('ardosia', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.32), 'telha_madeira': estilo('telha_madeira', fiada=0.6, pedra=(0.6, 1.3), tinta=0.55, relevo=0.32), 'ardosia_escura': estilo('ardosia_escura', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'palha': estilo('palha', base='DryBush', tons=('DryBush', 'HayDark', 'KhakiDark', 'DryBush'), raros=('DiverCanvasDark', 'MossRock'), topo='DiverCanvasDark', fiada=0.85, pedra=(1.4, 3.0), tinta=0.4, relevo=0.42, alto=0.08)}
@@ -783,7 +800,12 @@ def rua(b, pts, larg, y=0.03, base='CastleStoneDark', tons=('CastleStone', 'Ston
                 fora = (q - p).normalized()
                 w = Vector((-fora.y, fora.x)) * 0.16 * s
                 f = [(p.x - w.x, y + 0.03, p.y - w.y), (p.x + w.x, y + 0.03, p.y + w.y), (q.x + w.x, y + 0.03, q.y + w.y), (q.x - w.x, y + 0.03, q.y - w.y)]
-                b.d.quad(*(f if s < 0 else f[::-1]), guia)
+                b.d.quad(*(f if s > 0 else f[::-1]), guia)
+                for (u, v), lado in (((f[0], f[3]), -1), ((f[1], f[2]), 1)):
+                    q0, q1 = Vector(u), Vector(v)
+                    r = [q0, q1, q1 - Vector((0, 0.1, 0)), q0 - Vector((0, 0.1, 0))]
+                    if (r[1] - r[0]).cross(r[2] - r[0]).dot(Vector((w.x, 0, w.y)) * lado) < 0: r = r[::-1]
+                    b.d.quad(*r, guia)
     m = max(1, round(total / pedra_[0]))
     for i in range(m):
         s0, s1 = total * i / m, total * (i + 1) / m
@@ -799,7 +821,7 @@ def rua(b, pts, larg, y=0.03, base='CastleStoneDark', tons=('CastleStone', 'Ston
             p = [c0 + l0 * (u0 * w + g), c0 + l0 * (u1 * w - g), c1 + l1 * (u1 * w - g), c1 + l1 * (u0 * w + g)]
             dd = (c1 - c0).normalized() * g
             p = [p[0] + dd, p[1] + dd, p[2] - dd, p[3] - dd]
-            b.d.quad(*[(q.x, y + 0.012, q.y) for q in p][::-1], rng.choice(tons))
+            b.d.quad(*[(q.x, y + 0.012, q.y) for q in p], rng.choice(tons))
     return total
 
 
@@ -1392,6 +1414,9 @@ def pendurados(b, a, c, y, n=6, seed=1, coisas=('lanterna', 'panela', 'corda', '
         h = rng.uniform(0.12, 0.35)
         b.m.tube(p, p - Vector((0, h, 0)), 0.01, None, 3, 'Rope', (False, False))
         z = p - Vector((0, h, 0))
+        if q in ('panela', 'cesto'):
+            raio, desce = (0.145, 0.0) if q == 'panela' else (0.15, 0.09)
+            for s in range(3): b.m.tube(z + Vector((0, 0.1, 0)), z + Vector((math.cos(math.tau * s / 3) * raio, -desce, math.sin(math.tau * s / 3) * raio)), 0.007, None, 3, 'Rope', (False, False))
         if q == 'lanterna':
             with interno(b): lanterninha(b, z.x, z.y, z.z, 1.1, rng.choice(('TorchGlow', 'LumeCyan', 'GeodePink', 'Flash')), rng.randrange(3))
         elif q == 'panela':

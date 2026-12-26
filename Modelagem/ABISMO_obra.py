@@ -576,14 +576,21 @@ def torre(b, x, z, r, y0, y1, t=0.8, n=None, giro=0.0, furos=(), fora='castelo',
     eixo = poligono(x, z, (r - t / 2) / math.cos(math.pi / n), n, giro)
     casca = poligono(x, z, r / math.cos(math.pi / n), n, giro)
     fs = []
+    fim_pe = y0 + pe.get('alto', 2.0) if pe else None
     for f in furos:
+        if f['tipo'] not in soltos:
+            meio = giro + round((f['ang'] - giro) * n / 360) * 360 / n
+            if abs(r * math.tan(math.radians(f['ang'] - meio))) + f['w'] / 2 + 0.2 > r * math.tan(math.pi / n): f = dict(f, ang=meio)
         px, pz = ponto_em(x, z, f['ang'], r - t / 2)
-        fs.append(dict(f, x=px, z=pz))
+        falta = fim_pe + 0.16 - f['lo'] if pe and f['tipo'] not in soltos else 0.0
+        fs.append(dict(f, x=px, z=pz, lo=f['lo'] + falta, hi=f['hi'] + falta) if falta > 0 else dict(f, x=px, z=pz))
     ruinas = {i: ruina for i in range(n)} if ruina else {}
     if ruina and not callable(ruina):
         perfil = ruina
         ruinas = {i: [(0, np_interp(i / n, perfil)), (1, np_interp((i + 1) / n, perfil))] for i in range(n)}
+    pe_muro[0] = (b.d.m @ Vector((x, fim_pe, z))).y if pe else None
     paredes(b, eixo, y0, y1 - y0, t, fs, fora=fora, dentro=dentro, seed=seed, ruinas=ruinas, musgo=musgo, pula=pula, solido=solido, tampa=bool(ruina) or topo == 'nada')
+    pe_muro[0] = None
     if pe: talude(b, casca, y0 - pe.get('fundo', 0.0), y0 + pe.get('alto', 2.0), pe.get('sai', 0.7), pe.get('e', 'fundacao'), seed=seed, abre=[(f['x'], f['z'], f['w'] + 0.7) for f in fs if f['lo'] < y0 + 0.5 and f['tipo'] in soltos] + list(pe.get('abre', ())))
     for f in frisos: friso_torre(b, casca, f, y0, ruinas if ruina and not callable(ruina) else {})
     if ruina: return casca

@@ -147,6 +147,10 @@ def forra(nome):
 
 
 if __name__ == '__main__':
-    for nome in sys.argv[1:]:
-        for volta in range(3): print(nome, 'mesmo plano: %d lugares, %d pontos afastados' % separa('ABISMO/' + nome), flush=True)
-        for volta in range(2): print(nome, 'avesso: %d lugares, %d faces forradas' % forra('ABISMO/' + nome), flush=True)
+    so_avesso = '-avesso' in sys.argv
+    for nome in [a for a in sys.argv[1:] if a[0] != '-']:
+        for volta in range(0 if so_avesso else 3): print(nome, 'mesmo plano: %d lugares, %d pontos afastados' % separa('ABISMO/' + nome), flush=True)
+        for volta in range(6):
+            lugares, faces = forra('ABISMO/' + nome)
+            print(nome, 'avesso: %d lugares, %d faces forradas' % (lugares, faces), flush=True)
+            if faces < 20: break

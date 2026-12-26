@@ -29,6 +29,9 @@ Gravidade 3 é o que o dono notaria andando, 2 é visível de perto, 1 é aviso.
 
 "Visto" quer dizer: há linha livre até um olho a 1,6 m de um ponto onde dá para andar. Os pontos saem dos colisores (`solido`, `casca`, `terra`) por caminhada a partir de fora e das marcas.
 
+## Acabamento depois de exportar
+A Cidadela sai com `ABISMO_remata` (planos e avessos dentro do Blender) e depois `python Modelagem/ABISMO_remenda.py -avesso cidadela`. As outras peças levam `python Modelagem/ABISMO_remenda.py <peça>`.
+
 ## Conferir com imagem, sem o jogo
 ```
 python Modelagem/ABISMO_detector_foto.py capela,ponte vazado Logs/v.jpg 16 2       16 sorteados de gravidade 2 ou mais

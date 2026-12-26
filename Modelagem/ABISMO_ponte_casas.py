@@ -88,7 +88,7 @@ def passadico():
     laje(b, -x, x, z0, z1, y, 0.36, 'PlankDark', piso='tabua', teto='WoodDark', seed=31)
     for z in (z0 + 0.15, z1 - 0.15): b.k.tijolo(-x, y - 0.6, z - 0.15, x, y - 0.36, z + 0.15, 'WoodDark')
     for s in (-1, 1):
-        for z in (z0 + 0.15, z1 - 0.15): b.k.tube((s * (x + 0.35), y - 2.0, z), (s * (x - 1.7), y - 0.5, z), 0.13, None, 4, 'WoodDark', (False, False), False, twist=math.pi / 4)
+        for z in (z0 + 0.15, z1 - 0.15): b.k.tube((s * (x + 0.12), y - 1.8, z), (s * (x - 1.7), y - 0.5, z), 0.13, None, 4, 'WoodDark', (False, False), False, twist=math.pi / 4)
     for (a, c), sinal in ((((-x, z1 - 0.12), (x, z1 - 0.12)), 1), (((x, z0 + 0.12), (-x, z0 + 0.12)), -1)):
         furos = [furo(u, a[1], 1.15, y + 0.85, y + 1.95, 'vazia' if u == 0 else 'janela_arco', coluna=False, **madeira) for u in (-2.1, 0, 2.1)]
         muro(b, a, c, y, 2.3, 0.24, [dict(f, c=f['x'] + x if sinal > 0 else x - f['x']) for f in furos], fora='reboco_creme', dentro='reboco', seed=32 + sinal)

@@ -307,7 +307,7 @@ def casa_par(b, v=0):
     for q in (-3.2, 0.0, 3.2): trapeira(b, q, y1 + 3.5, 3.45, 0, 4.0 / 4.5, e=telha, fora=reboco, seed=9 + round(q))
     chamine_casa(b, -4.6, -2.9, y1, 10.9, 1.1, 0.75, seed=v + 12, teto=y1 + 3.2)
     placa_loja(b, -2.4, 2.75, 3.65, 0, 'chave' if v % 2 else 'caneca')
-    with b.frame(0, 0, 1.2): lanterna(b, 0, y1 - 1.35, 0, 0, 'teto', alcance=8, forca=1.8, haste=0.4)
+    with b.frame(0, 0, 1.2): lanterna(b, 0, y1 - 1.35, 0, 0, 'teto', alcance=8, forca=1.8, haste=0.76)
     for i, (x, z, d) in enumerate(((-4.9, -2.5, False), (-3.9, -2.6, False), (-4.5, -1.6, False), (-2.7, -2.6, True))): barril(b, x, y0, z, 20 * i, 1.0, deitado=d)
     mesa_longa(b, -4.6, y0, 1.0, 90, 2.2, 0.9, False, 6)
     lanterna_dentro(b, -3.9, y1 - 0.98, 0.0, alcance=7, forca=1.7)

@@ -12,6 +12,7 @@ pol1 = frente1 + muro_leste
 pol2 = frente2 + [(68, 30), (77, 12), (78, -10), (68, -32)]
 rua_principal = [(-16.6, 71), (-15.4, 62), (-14.5, 52), (-11, 38), (-6, 24), (-1.5, 12), (0, 0), (1.5, -12), (6, -26), (10.5, -40), (14.5, -54), (15.8, -63), (16.8, -71)]
 rua_cima = [(20, 60), (21, 48), (21.5, 34), (23, 20), (24, 8), (24, -8), (26, -20), (32, -34), (38, -42)]
+ruelas = [([(43, 9.5), (46, 14), (52, 17.4), (58, 18.6)], 3.2), ([(43, -9.5), (46, -14), (52, -17)], 2.6)]
 casas_vila = [
     ('casa_tecela', -4.8, 50.5, -90, 0, 0), ('casa_alta', -2.4, 39.5, -90, 0, 0), ('casa_padeiro', 0.8, 28.3, -90, 0, 0),
     ('casa_velas', 16.4, -33.5, -90, 0, 0), ('casa_botica', 20.2, -45.8, -90, 0, 0),
@@ -33,8 +34,8 @@ def quadra(nome):
 def convexos(pol): return [[pol[i] for i in t] for t in tessellate_polygon([[Vector((p[0], p[1], 0)) for p in pol]])]
 
 
-def terreno_alto(pol, y, folga=3.7, fora=(), passo=3.0):
-    dentro_ = lambda x, z: dentro_de(pol, x, z) and all(dentro_de(pol, x + math.cos(a) * folga, z + math.sin(a) * folga) for a in [math.tau * i / 12 for i in range(12)]) and not any(f[0] - folga < x < f[1] + folga and f[2] - folga < z < f[3] + folga for f in fora)
+def terreno_alto(pol, y, folga=3.7, fora=(), passo=3.0, sobe=-0.14, limite=16, vale=None):
+    dentro_ = lambda x, z: dentro_de(pol, x, z) and all(dentro_de(pol, x + math.cos(a) * folga, z + math.sin(a) * folga) for a in [math.tau * i / 12 for i in range(12)]) and not any(f[0] - folga < x < f[1] + folga and f[2] - folga < z < f[3] + folga for f in fora) and (vale is None or vale(x, z))
     x0, x1, z0, z1 = min(p[0] for p in pol), max(p[0] for p in pol), min(p[1] for p in pol), max(p[1] for p in pol)
     M, N = int((x1 - x0) / passo), int((z1 - z0) / passo)
     cheio = [[all(dentro_(x0 + (i + a) * passo, z0 + (j + c) * passo) for a in (0, 1) for c in (0, 1)) for j in range(N)] for i in range(M)]
@@ -52,18 +53,56 @@ def terreno_alto(pol, y, folga=3.7, fora=(), passo=3.0):
                     area_ = (i1 - i + 1) * larg
                     if melhor is None or area_ > melhor[0]: melhor = (area_, i, i1, j, j + larg - 1)
                     i1 += 1
-        if not melhor or melhor[0] < 3 or len(caixas) > 16: break
+        if not melhor or melhor[0] < 3 or len(caixas) > limite: break
         _, a, c, d, e = melhor
         for i in range(a, c + 1):
             for j in range(d, e + 1): cheio[i][j] = False
         caixas.append((x0 + a * passo, x0 + (c + 1) * passo, z0 + d * passo, z0 + (e + 1) * passo))
     b = quadra('terracos')
-    for a, c, d, e in caixas: b.marca('cova', '', (a + c) / 2, y - 0.14, (d + e) / 2, 0, (c - a) / 2, 0.1, (e - d) / 2)
+    for a, c, d, e in caixas: b.marca('cova', '', (a + c) / 2, y + sobe, (d + e) / 2, 0, (c - a) / 2, 0.1, (e - d) / 2)
     return caixas
+
+
+def na_rua(x, z, folga):
+    p = Vector((x, z))
+    for linha, larg in ruelas + [(rua_cima, 4.4)]:
+        for a, c in zip(linha, linha[1:]):
+            a, c = Vector(a), Vector(c)
+            t = max(0, min(1, (p - a).dot(c - a) / (c - a).length_squared))
+            if (a.lerp(c, t) - p).length < larg / 2 + folga: return True
+    return False
+
+
+def gramado(b, pol, y, seed=1, terraco=None, fora=(), lado=1.15, tons=('CavernMossDark', 'CavernMoss', 'CavernMoss', 'CavernGrass')):
+    rng = random.Random(seed)
+    x0, x1, z0, z1 = min(p[0] for p in pol), max(p[0] for p in pol), min(p[1] for p in pol), max(p[1] for p in pol)
+    M, N = math.ceil((x1 - x0) / lado) + 2, math.ceil((z1 - z0) / lado) + 2
+    grade = [[(x0 + (i - 1 + rng.uniform(-0.3, 0.3)) * lado, y, z0 + (j - 1 + rng.uniform(-0.3, 0.3)) * lado) for j in range(N + 1)] for i in range(M + 1)]
+    cheio = set()
+    for i in range(M):
+        for j in range(N):
+            x, z = x0 + (i - 0.5) * lado, z0 + (j - 0.5) * lado
+            r = lado * (0.9 * ruido(x * 0.31 + seed, z * 0.31, 2.7) + 0.15)
+            if all(dentro_de(pol, x + math.cos(a) * r, z + math.sin(a) * r) for a in (0, math.pi / 2, math.pi, math.pi * 1.5)): cheio.add((i, j))
+    for i, j in sorted(cheio):
+        x, z = x0 + (i - 0.5) * lado, z0 + (j - 0.5) * lado
+        campo = ruido(x * 0.16 + seed * 3, z * 0.16, 5.3) * 1.1 + 0.5 + rng.uniform(-0.09, 0.09)
+        b.k.quad(grade[i][j], grade[i][j + 1], grade[i + 1][j + 1], grade[i + 1][j], tons[max(0, min(len(tons) - 1, int(campo * len(tons))))])
+        if perto_de_algo(x, z, -1.2) or na_rua(x, z, 0.5): continue
+        borda = sum((i + a, j + c) not in cheio for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if borda and rng.random() < 0.55: capim(b, x, y, z, 0.7, rng.randint(4, 8), seed * 100 + i * 31 + j, rng.uniform(0.26, 0.42))
+        elif not borda and rng.random() < 0.16: capim(b, x, y, z, 0.6, rng.randint(3, 6), seed * 100 + i * 31 + j, rng.uniform(0.2, 0.36))
+        if borda and rng.random() < 0.28:
+            r = rng.uniform(0.12, 0.26)
+            b.d.blob((x + rng.uniform(-0.4, 0.4), y + r * 0.25, z + rng.uniform(-0.4, 0.4)), (r, r * 0.6, r * rng.uniform(0.7, 1.1)), rng.choice(('CavernRock', 'CastleStoneDark', 'CavernRockLight')), 0)
+    if terraco:
+        longe = [(math.cos(math.tau * i / 12) * 3.7, math.sin(math.tau * i / 12) * 3.7) for i in range(12)]
+        terreno_alto(pol, y, 0.35, fora, 1.0, 0.045, 5, lambda x, z: not na_rua(x, z, 0.6) and all(dentro_de(terraco, x + p, z + q) for p, q in longe))
 
 
 def piso_terraco(b, pol, y, cor, t=0.5, vazios=()):
     b.k.pol([(p[0], y, p[1]) for p in horario(pol)], cor)
+    b.k.pol([(p[0], y - t, p[1]) for p in horario(pol)[::-1]], 'CavernRock')
     for tri in convexos(pol): b.casco([(p[0], yy, p[1]) for p in tri for yy in (y - t, y)])
 
 
@@ -238,10 +277,9 @@ def terracos():
     rua(c, rua_cima, 4.4, t1 + 0.03, seed=5, pedra_=(0.6, 0.46))
     calcada(c, [(13.4, -14.6), (13.4, 14.6), (26.8, 12.5), (26.8, -12.5)], t1 + 0.02, 'CastleStoneDark', seed=6, lado=(1.0, 0.8), chance=0.55)
     calcada(c, [(36.4, -12), (36.4, 12), (41.5, 9), (41.5, -9)], t2 + 0.02, 'CastleStoneDark', seed=7, chance=0.6)
-    rua(c, [(43, 9.5), (46, 14), (52, 17.4), (58, 18.6)], 3.2, t2 + 0.03, seed=8, pedra_=(0.6, 0.46))
-    rua(c, [(43, -9.5), (46, -14), (52, -17)], 2.6, t2 + 0.03, seed=9, pedra_=(0.6, 0.46))
-    for pol, cor in (([(15, 21), (20, 22), (18.6, 32), (13, 31)], 'CavernMoss'), ([(38, 52), (50, 43), (42, 36.6), (36.5, 41)], 'CavernMoss'), ([(26, -30), (24, -24), (17.4, -21), (15, -16.8), (21.5, -17.4)], 'CavernMoss'), ([(39, -53), (52, -42), (50, -36.4), (40, -39)], 'CavernMossDark')): c.k.pol([(p[0], t1 + 0.025, p[1]) for p in horario(pol)], cor)
-    for pol, cor in (([(47, -20), (62, -33), (74, -12), (72, -9), (47, -9.4)], 'CavernMoss'), ([(62, 20), (72, 14), (73, 8.5), (60, 8.8)], 'CavernMoss')): c.k.pol([(p[0], t2 + 0.025, p[1]) for p in horario(pol)], cor)
+    for i, (pts, larg) in enumerate(ruelas): rua(c, pts, larg, t2 + 0.03, seed=8 + i, pedra_=(0.6, 0.46))
+    for pol in ([(15, 21), (20, 22), (18.6, 32), (13, 31)], [(38, 52), (50, 43), (42, 36.6), (36.5, 41)], [(26, -30), (24, -24), (17.4, -21), (15, -16.8), (21.5, -17.4)], [(39, -53), (52, -42), (50, -36.4), (40, -39)]): gramado(c, pol, t1 + 0.025, round(pol[0][0]), pol1, adegas)
+    for pol in ([(47, -20), (62, -33), (74, -12), (72, -9), (47, -9.4)], [(62, 20), (72, 14), (73, 8.5), (60, 8.8)]): gramado(c, pol, t2 + 0.025, round(pol[0][0]), pol2)
     return b
 
 
@@ -537,7 +575,7 @@ def ruas():
     rua(c, [(-28.6, 20), (-28.8, 32), (-32, 38), (-38, 42)], 3.6, 0.034, seed=11)
     rua(c, [(-34.2, -20), (-34, -32), (-36, -40)], 3.6, 0.034, seed=12)
     rua(c, [(4.8, -31.5), (-8, -33.6), (-12, -39), (-13, -48)], 3.2, 0.034, seed=13)
-    for pol, cor in (([(-26, 42), (-18.4, 42), (-19, 60), (-27, 58)], 'Mud'), ([(-62, -26), (-49, -44), (-37, -37), (-46, -31)], 'CavernMoss'), ([(-60, 30), (-50, 45), (-41, 46), (-39, 34), (-50, 31)], 'CavernMoss'), ([(-30, -60), (-6, -65), (3, -52), (-4, -49), (-30, -44)], 'CavernMossDark'), ([(4.4, -17), (12, -17), (18.4, -28.4), (9.6, -26)], 'CavernMoss')): c.k.pol([(p[0], 0.022, p[1]) for p in horario(pol)], cor)
+    pedras_soltas(c, [(-26, 42), (-18.4, 42), (-19, 60), (-27, 58)], 0.022, 0.3, [], 5, 1.4, ('Mud', 'Mud', 'Soil', 'CavernRock'))
     return c
 
 
