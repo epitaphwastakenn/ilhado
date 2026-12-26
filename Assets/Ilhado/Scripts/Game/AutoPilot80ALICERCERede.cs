@@ -19,6 +19,7 @@ namespace Ilhado
         }
 
         internal static string World()
+        public static string World()
         {
             TerrainGenerator terrain = Game.terrain;
             double roof = 0d;
