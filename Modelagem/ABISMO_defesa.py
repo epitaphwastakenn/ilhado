@@ -269,9 +269,9 @@ def lareira(b, x, y, z, yaw=0, w=2.4, h=3.2, sai=0.75, acesa=True, cor='CastleSt
         topo = teto or h
         p = [(-w / 2, alto + 0.32, 0), (w / 2, alto + 0.32, 0), (w / 2, alto + 0.32, sai), (-w / 2, alto + 0.32, sai)]
         q = [(-w * 0.28, topo, 0), (w * 0.28, topo, 0), (w * 0.28, topo, sai * 0.5), (-w * 0.28, topo, sai * 0.5)]
-        k.quad(p[3], p[2], q[2], q[3], 'CastleStone')
-        k.quad(p[2], p[1], q[1], q[2], 'CastleStone')
-        k.quad(p[0], p[3], q[3], q[0], 'CastleStone')
+        for f in ((p[3], p[2], q[2], q[3]), (p[2], p[1], q[1], q[2]), (p[0], p[3], q[3], q[0])):
+            k.quad(*f, 'CastleStone')
+            reveste(b, f, dict(estilo('sala'), relevo=0.3, fiada=0.36, pedra=(0.4, 0.9)), random.Random(7), 3)
         b.solido(-w / 2, alto, 0, w / 2, min(topo, alto + 1.6), sai * 0.7)
         k.quad((-boca / 2, 0, 0.015), (boca / 2, 0, 0.015), (boca / 2, alto, 0.015), (-boca / 2, alto, 0.015), 'Soot')
         k.quad((-boca / 2, 0.02, 0), (-boca / 2, 0.02, sai + 0.35), (boca / 2, 0.02, sai + 0.35), (boca / 2, 0.02, 0), 'CastleStoneDark')
@@ -282,7 +282,7 @@ def lareira(b, x, y, z, yaw=0, w=2.4, h=3.2, sai=0.75, acesa=True, cor='CastleSt
             for i in range(9): b.g.blob((math.cos(i * 2.4) * boca * 0.24, 0.07, sai * 0.45 + math.sin(i * 2.4) * 0.14), 0.075, 'Ember' if i % 3 else 'Fire', 0)
             for i, (u, s) in enumerate(((0.0, 2.0), (-0.22, 1.5), (0.24, 1.4))): chama(b, u, 0.2, sai * 0.45, s, 'g', i + 2)
             b.marca('tocha', '', 0, 0.9, sai + 0.35, 0, 11)
-        if brasao: escudo(b, 0, alto + 0.32 + (topo - alto) * 0.4, sai * 0.72, 0, 0.75, camada=camada, inclina=8)
+        if brasao: escudo(b, 0, alto + 0.32 + (topo - alto - 0.32) * 0.46, sai * 0.77 + 0.02, 0, 0.72, camada=camada, inclina=-math.degrees(math.atan2(sai * 0.5, topo - alto - 0.32)))
 
 
 def escudo(b, x, y, z, yaw=0, s=0.6, cor='CastleBanner', segunda='CastleRoof', orla='AgedGold', emblema='AgedGold', camada='d', inclina=0, tipo='lume'):

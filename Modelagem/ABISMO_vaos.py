@@ -174,7 +174,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
     with b.frame(f['c'], 0, 0):
         if tipo in arcos: timpanos(b, f, t, ef, ed, solido, lados)
         if tipo == 'vao': return
-        ornado = f.get('ornado', True)
+        ornado = f.get('ornado', not cor.startswith(('Wood', 'Plank', 'Roof')))
         for volta, letra, c, e in ((0, 'f', cor, ef), (180, 'd', dentro_cor, ed)):
             if letra not in lados: continue
             with b.frame(0, 0, 0, volta):

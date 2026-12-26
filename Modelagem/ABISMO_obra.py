@@ -607,3 +607,56 @@ def escada_torre(b, x, z, ri, niveis, ang=0.0, sentido=1, larg=1.6, n=None, giro
         a = fim + sentido * patamar
     if estreita: b.k.tube((x, niveis[0], z), (x, niveis[-1] + (1.0 if ultimo else 0.0), z), r0 + 0.02, None, 10, 'CastleStone', (False, True), solid=True)
     return chegadas
+
+
+def enxaimel(b, pts, y0, h, t=0.3, furos=(), passo=1.25, cor='WoodDark', sai=0.05, larg=0.2, diagonais=0.45, travessa=None, seed=1, pula=(), camada='d', dentro=False):
+    rng = random.Random(seed)
+    pts = horario(pts)
+    n, k = len(pts), getattr(b, camada)
+    for i in range(n):
+        if i in pula: continue
+        a, c = pts[i], pts[(i + 1) % n]
+        L = math.dist(a, c)
+        d = (Vector(c) - Vector(a)).normalized()
+        vaos = []
+        for f in furos:
+            v = Vector((f['x'], f['z'])) - Vector(a)
+            u = v.dot(d)
+            if (v - d * u).length < t + 0.5 and -0.1 < u < L + 0.1: vaos.append((u - f['w'] / 2, u + f['w'] / 2, f['lo'], f['hi']))
+        for lado in ((0, 1) if dentro else (0,)):
+            with b.frame(*((a[0], y0, a[1], vento(a, c)) if lado == 0 else (c[0], y0, c[1], vento(c, a)))):
+                z = t / 2
+                vs = vaos if lado == 0 else [(L - q, L - p, lo, hi) for p, q, lo, hi in vaos]
+                e = t / 2 + sai if lado == 0 else -t / 2
+                livre = lambda u0, u1, v0, v1: not any(p < u1 - 0.02 and q > u0 + 0.02 and lo - y0 < v1 - 0.02 and hi - y0 > v0 + 0.02 for p, q, lo, hi in vs)
+                for yy in ((0.0, h - larg) if travessa is None else (0.0, travessa, h - larg)):
+                    cortes = sorted({-e, L + e} | {q for p, w, lo, hi in vs if lo - y0 < yy + larg and hi - y0 > yy for q in (p, w)})
+                    for p, q in zip(cortes, cortes[1:]):
+                        if q - p > 0.1 and livre(p, q, yy, yy + larg): k.tijolo(p, yy, z - 0.01, q, yy + larg, z + sai, cor, sem='t')
+                m = max(1, round(L / passo))
+                us = sorted({L * j / m for j in range(m + 1)} | {q for p, w, lo, hi in vs for q in (p - larg / 2, w + larg / 2)})
+                limpo = []
+                for u in us:
+                    if limpo and u - limpo[-1] < larg * 1.6: continue
+                    limpo.append(u)
+                for u in limpo:
+                    p, q = u - larg / 2, u + larg / 2
+                    if u < 0.05: p, q = -e, larg - e
+                    if u > L - 0.05: p, q = L + e - larg, L + e
+                    blocos_ = [(lo - y0, hi - y0) for x0, x1, lo, hi in vs if x0 < q - 0.03 and x1 > p + 0.03]
+                    v = larg
+                    for lo, hi in sorted(blocos_):
+                        if lo > v + 0.1: k.tijolo(p, v, z - 0.01, q, lo, z + sai + 0.004, cor, sem='tbc')
+                        v = max(v, hi)
+                    if v < h - larg - 0.1: k.tijolo(p, v, z - 0.01, q, h - larg, z + sai + 0.004, cor, sem='tbc')
+                for p, q in zip(limpo, limpo[1:]):
+                    if q - p < 0.55 or rng.random() > diagonais or not livre(p, q, larg, h - larg): continue
+                    v0, v1 = larg, (travessa or h - larg)
+                    if rng.random() < 0.5: p, q = q, p
+                    dd = Vector((q - p, v1 - v0)).normalized()
+                    o = Vector((-dd.y, dd.x)) * larg * 0.42
+                    f = [(p + o.x, v0 + o.y), (p - o.x, v0 - o.y), (q - o.x, v1 - o.y), (q + o.x, v1 + o.y)]
+                    if sum(f[j - 1][0] * f[j][1] - f[j][0] * f[j - 1][1] for j in range(4)) < 0: f = f[::-1]
+                    s = z + sai * 0.8
+                    k.pol([(x, y, s) for x, y in f], cor)
+                    for (x0, w0), (x1, w1) in zip(f, f[1:] + f[:1]): k.quad((x0, w0, z), (x1, w1, z), (x1, w1, s), (x0, w0, s), cor)
