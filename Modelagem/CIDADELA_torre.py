@@ -126,7 +126,7 @@ def recheio():
     for x, z in ((-1.4, -4.6), (-1.6, 3.6)): caixote(b, cx + x, n3, cz + z, 14, 0.75, aberto=True, coisa='AgedGold')
     trono(b, cx - 4.4, n3, cz + 1.9, 90, 0.7, degraus=0, cristal=None, pano='ClothNavy')
     caixa(b, cx - 5.0, n3, cz - 3.0, 90, 'nobre')
-    caixa(b, cx - 3.4, n3, cz + 4.6, 180, 'nobre')
+    caixa(b, cx - 3.6, n3, cz + 4.6, 180, 'nobre')
     caixa_mer(b, cx + 3.4, n3, cz - 3.8, 30)
     caixa_mer(b, cx + 4.2, n3, cz - 3.2, 80)
     refletor(b, cx + 2.6, n3, cz - 1.4, 280, 2.0, alcance=11)

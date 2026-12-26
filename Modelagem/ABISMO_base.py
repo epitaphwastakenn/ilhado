@@ -727,7 +727,12 @@ def tapados():
             if frente < 0.95 and lado > 0.1 and alto_ > 0.12: print('TAPA %s (%s) em (%.1f %.1f %.1f) cobre %s (%s) em (%.1f %.1f %.1f): %.2f m de lado, %.2f m de alto' % (quem, bloco_, *p, tipo, muro_, *q, lado, alto_))
 
 
-def fecha(nome, alisa=34, exporta=True, **dados):
+def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
+    if remata:
+        import ABISMO_remata
+        kits = [k for b in blocos.values() for tag, k in b.kits.items() if tag in ('k', 'd', 'm', 'g', 'mg') and len(k.bm.faces)]
+        ABISMO_remata.avessos(kits, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avessos_%s.json' % nome))
+        ABISMO_remata.separa(kits)
     for b in blocos.values():
         for tag, k in list(b.kits.items()):
             if len(k.bm.faces) == 0:

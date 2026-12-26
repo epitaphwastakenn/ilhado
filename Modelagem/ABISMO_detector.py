@@ -24,6 +24,7 @@ class Detector:
         self.c = Cena(nome)
         self.nome = nome
         self.achados = []
+        self.avessos = []
         c = self.c
         self.volta = np.full(len(c.T), -2, np.int64)
         self.volta[c.de] = np.arange(len(c.de))
@@ -87,7 +88,7 @@ class Detector:
         tris = self.meus[~c.vidro[self.meus] & (c.area[self.meus] > 1.5e-4)]
         tri, p, a = c.amostras(tris, 5.0, 20)
         n = -c.N[tri]
-        t, q = c.vista.raios(p + n * 0.0004, n, 0.02, lado=-1, qualquer=True)
+        t, q = c.vista.raios(p - n * 0.0006, n, 0.021, lado=-1, qualquer=True, ignora=self.volta[tri])
         f = q < 0
         tri, p, a, n = tri[f], p[f], a[f], n[f]
         v, olho = c.visivel(p, n, folga=0.0006)
@@ -111,6 +112,7 @@ class Detector:
             if L[ids].min() > 9: g = min(g, 2) if area > 0.5 else 1
             fundo = 'aparece o vazio' if longe > 50 else 'aparece o que está %.1f m atrás' % longe
             lado = 'por baixo' if n[ids][:, 1].mean() < -0.6 else 'por cima' if n[ids][:, 1].mean() > 0.6 else 'pelo lado'
+            if g > 1: self.avessos += [[*c.T[q].mean(axis=0).round(3).tolist(), *c.N[q].round(3).tolist(), c.T[q].round(4).tolist(), c.cores[c.cor[q]]] for q in np.unique(tri[ids])]
             self.anota('vazado', g, p[i], 'face que falta vista %s, %.2f m2, %s' % (lado, area, fundo), area, tri[ids], olho[i], n[i])
 
     def ligacoes(self):
@@ -348,8 +350,9 @@ class Detector:
                 fundo = float(min(np.ptp(q[:, 0]) + 0.01, 0.9))
                 self.anota('atravessa', 3 if len(tris) > 8 else 2, p + (0, 0.3, 0), 'baú/caixa "%s" com coisa dentro dele (%d raios, %.2f m de largura)' % (m['tag'], len(tris), fundo), fundo, tris, self.olho_de(p))
             self.encosta(m, self.abre_livre(p, m['yaw']) if morta else m['yaw'])
-            tras, quem_t = self.livre(p + gira(np.array((0, 0, 0.33)), m['yaw']), m['yaw'], (-0.4, 0, 0.4), (0.3, 0.6, 0.95), 2.4)
-            frente, quem_f = self.livre(p + gira(np.array((0, 0, -0.33)), m['yaw']), m['yaw'] + 180, (-0.4, 0, 0.4), (0.3, 0.6, 0.95), 2.4)
+            saque = m['yaw'] if morta else m['yaw'] + 180
+            tras, quem_t = self.livre(p + gira(np.array((0, 0, 0.33)), saque), saque, (-0.4, 0, 0.4), (0.3, 0.6, 0.95), 2.4)
+            frente, quem_f = self.livre(p + gira(np.array((0, 0, -0.33)), saque), saque + 180, (-0.4, 0, 0.4), (0.3, 0.6, 0.95), 2.4)
             if morta:
                 giro = self.abre_livre(p, m['yaw'])
                 frente, quem_f = self.livre(p + gira(np.array((0, 0, -0.33)), giro), giro + 180, (-0.4, 0, 0.4), (0.3, 0.6, 0.95), 2.4)
@@ -710,6 +713,8 @@ def uma(pedido):
     with open(os.path.join(saida, curto + '.txt'), 'w', encoding='utf8') as f:
         f.write('%s: %d triângulos, %d achados (graves %d)\n' % (nome, (d.c.dono == 0).sum(), len(d.achados), sum(a['gravidade'] == 3 for a in d.achados)))
         for a in d.achados: f.write('%4d %-10s g%d %s %s | %s | %s\n' % (a['id'], rotulos[a['classe']], a['gravidade'], tx(a['p']), a['texto'], a['parte'], a['cor']))
+    if 'vazado' in quais:
+        with open(os.path.join(saida, curto + '_avessos.json'), 'w', encoding='utf8') as f: json.dump(d.avessos, f)
     conta = Counter((a['classe'], a['gravidade']) for a in d.achados)
     print('%-28s %6d tri %5.0f s  %s  %s' % (nome, (d.c.dono == 0).sum(), time.time() - t, ' '.join('%s %d/%d' % (k, conta[k, 3], sum(conta[k, g] for g in (1, 2, 3))) for k in quais), max(tempos.items(), key=lambda q: q[1])))
     sys.stdout.flush()

@@ -168,7 +168,7 @@ def recheio():
     folhas_soltas(b, 28.0, nobre, -13.6, 1.4, 14, 5)
     papel(b, 34.0, nobre + 0.785, -9.8, 180, 'abismo_cronica')
     papel(b, 24.6, nobre + 1.2, -10.6, 160, 'abismo_reino')
-    caixa(b, 35.4, nobre, -25.0, -60, 'castelo')
+    caixa(b, 33.8, nobre, -23.4, -60, 'castelo')
     caixa(b, 18.6, n1, -13.0, 90, 'castelo')
     for x, z, y, tag, g in ((21.0, -8.8, nobre + 0.82, 'Office', 1), (29.6, -23.6, nobre, 'Office', 0), (36.0, -20.0, n1, 'Office', 0), (24.0, -25.6, n1, 'General', 0)): saque(b, x, y, z, 0, tag, 0.4, g)
     posto(b, 27.5, nobre, -9.2, 0, 'armadura_oca', 14)

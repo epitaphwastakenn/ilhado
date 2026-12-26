@@ -279,7 +279,7 @@ def masmorra():
     suporte_armas(b, x1 - 0.26, chao, 6.0, 270, 2.0, 7)
     for z, g, x in ((9.4, 270, x1 - 0.26), (1.6, 270, x1 - 0.26), (-6.4, 270, x1 - 0.26), (-15.0, 270, x1 - 0.26)): tocha(b, x, chao + 2.6, z, g, 10)
     luz(b, -41.0, chao + 2.6, -2.4, 'TorchGlow', 8, 1.3, 0.12)
-    caixa(b, x0 + 1.4, chao, 11.6, 90, 'castelo')
+    caixa(b, x0 + 2.6, chao, 7.0, 0, 'castelo')
     papel(b, x1 - 2.5, chao + 0.82, -0.6, 90, 'abismo_celas')
     saque(b, x0 + 3.4, chao, -9.6, 0, 'General', 0.5), saque(b, x1 - 2.6, chao + 0.82, -1.6, 0, 'Tools', 0.3, 1)
     posto(b, x1 - 4.6, chao, -4.6, 270, 'armadura_oca', 14), posto(b, x1 - 4.8, chao, 7.4, 180, 'lanceiro_oco', 14)

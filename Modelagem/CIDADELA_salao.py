@@ -269,7 +269,7 @@ def trono_sala():
     mer(b, 'esqueleto', 8.6, nobre, -21.0, 200, 3, pose='encostado', roupa='jaleco')
     papel(b, 9.8, nobre + 0.79, -19.1, -90, 'abismo_trono')
     papel(b, 1.6, nobre + 0.82, trono_z - 0.4, 20, 'abismo_rei')
-    caixa(b, 11.6, nobre, -27.4, -45, 'nobre')
+    caixa(b, 12.0, nobre, -25.2, -90, 'nobre')
     caixa(b, -11.8, nobre, -16.4, 90, 'castelo')
     for x, z, tag in ((-10.4, -20.2, 'General'), (10.6, -20.4, 'Office'), (-4.2, -19.0, 'Church')): saque(b, x, nobre, z, 0, tag, 0.6)
     posto(b, 0, nobre, -17.2, 0, 'capitao_oco', 20)

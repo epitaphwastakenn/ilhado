@@ -112,7 +112,7 @@ if __name__ == '__main__':
         for nome, faixa in (('0', (-6, 4)), ('1', (4.1, 11.5)), ('2', (11.6, 18.5)), ('3', (18.6, 60))): ABISMO_anda.desenha_mapa(vistos, os.path.join(shots, 'cidadela', 'anda_%s.png' % nome), 3, faixa)
         raise SystemExit
     grava_vistas()
-    fecha('cidadela', exporta='exporta' in pedidos)
+    fecha('cidadela', exporta='exporta' in pedidos, remata=True)
     print('MONTOU em %.1f s' % (time.time() - t))
     fotos = [a for a in pedidos if a in vistas] + [v for a in pedidos if a.endswith('_*') for v in vistas if v.startswith(a[:-1])]
     if fotos:

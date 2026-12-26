@@ -477,6 +477,7 @@ def balista(b, x, y, z, yaw=0, s=1.0, armada=True):
             k.tube((q * 0.75, 0.15, 0.7), (q * 0.35, 1.0, 0.1), 0.08, None, 4, 'WoodDark')
             k.tube((q * 0.75, 0.15, -0.8), (q * 0.35, 1.0, 0.0), 0.08, None, 4, 'WoodDark')
         k.tijolo(-0.75, 0.05, -0.1, 0.75, 0.2, 0.1, 'PlankDark')
+        k.tijolo(-0.44, 0.93, -0.12, 0.44, 1.05, 0.22, 'WoodDark')
         with b.frame(0, 1.12, 0, 0, -9):
             k.tijolo(-0.14, -0.1, -1.6, 0.14, 0.1, 1.7, 'PlankDark')
             k.tijolo(-0.05, 0.1, -1.4, 0.05, 0.14, 1.7, 'MetalDark')
@@ -485,6 +486,7 @@ def balista(b, x, y, z, yaw=0, s=1.0, armada=True):
                 k.tube((q * 1.65, 0.1, 0.75), (0, 0.13, -0.9 if armada else 0.7), 0.014, None, 3, 'Rope', (False, False))
                 k.tube((q * 0.28, 0.1, -1.35), (q * 0.42, 0.1, -1.35), 0.2, None, 7, 'WoodDark')
             k.tijolo(-0.22, -0.16, 1.1, 0.22, 0.26, 1.38, 'MetalDark')
+            k.tube((-0.3, 0.1, -1.35), (0.3, 0.1, -1.35), 0.05, None, 5, 'MetalDark', (False, False))
             if armada:
                 k.tube((0, 0.18, -0.85), (0, 0.18, 1.75), 0.03, None, 5, 'WoodLight')
                 k.tube((0, 0.18, 1.75), (0, 0.18, 2.1), 0.07, 0.003, 4, 'HollowSteel')
