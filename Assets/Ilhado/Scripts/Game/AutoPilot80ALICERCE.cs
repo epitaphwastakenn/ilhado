@@ -19,6 +19,7 @@ namespace Ilhado
             }
             AutoPilot6VEIC.RegisterCavern();
             AutoPilot80ALICERCERede.Register();
+            AutoPilot80ALICERCEEscada.Register();
         }
 
         static void Mode(string flag, System.Func<AutoPilot, PlayerAgent, IEnumerator> run)
