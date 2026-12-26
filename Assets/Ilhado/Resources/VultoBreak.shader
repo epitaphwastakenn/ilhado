@@ -68,11 +68,6 @@ Shader "Hidden/Ilhado/VultoBreak"
                 float c = Look(uv + float2(-side.x, side.y));
                 float d = Look(uv + float2(side.x, -side.y));
                 float e = Look(uv + float2(-side.x, -side.y));
-                if (_BreakBody.w > 0.5)
-                {
-                    float most = max(a, max(max(b, c), max(d, e)));
-                    return most;
-                }
                 float near = min(a, min(min(b, c), min(d, e)));
                 near = near <= 0.0 ? 12.0 : near;
                 near = near < 40.0 ? near : 40.0 + 25.0 * log2(near / 40.0);
@@ -141,7 +136,7 @@ Shader "Hidden/Ilhado/VultoBreak"
                 size = d <= 0.0 ? 0.0 : size;
                 float3 world = heart + (local + turned * (thick * v.corner.z)) * size;
                 o.positionCS = v.kind.z > 0.5 && s < 0.004 ? float4(0.0, 0.0, 0.0, 0.0) : TransformWorldToHClip(world);
-                float sunk = 0.6 * (1.0 - smoothstep(0.0, 0.9, s)) * (1.0 - _BreakBody.w);
+                float sunk = 0.6 * (1.0 - smoothstep(0.0, 0.9, s));
                 float4 below = TransformWorldToHClip(world + normalize(world - _WorldSpaceCameraPos) * sunk);
                 o.positionCS.z = below.w > 0.01 && o.positionCS.w > 0.01 ? below.z / below.w * o.positionCS.w : o.positionCS.z;
                 o.uv = corner;
@@ -155,7 +150,6 @@ Shader "Hidden/Ilhado/VultoBreak"
 
             half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
-                if (_BreakBody.w > 0.5) clip(SAMPLE_TEXTURE2D_LOD(_BreakDepth, sampler_PointClamp, i.uv, 0).r - 1e-4);
                 half3 color = SAMPLE_TEXTURE2D_LOD(_BreakImage, sampler_LinearClamp, i.uv, 0).rgb;
                 half solid = max(i.tone.z, i.tone.w);
                 color = color * lerp(i.tone.x, lerp(0.34, 0.12, i.tone.w), solid) * i.tone.y;
@@ -181,40 +175,6 @@ Shader "Hidden/Ilhado/VultoBreak"
             {
                 float raw = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_PointClamp, i.texcoord, 0).r;
                 return LinearEyeDepth(raw, _ZBufferParams);
-            }
-            ENDHLSL
-        }
-
-        Pass
-        {
-            Name "Hands"
-            Tags { "LightMode" = "VultoHands" }
-            Cull Off
-            ZTest LEqual
-            ZWrite On
-
-            HLSLPROGRAM
-            #pragma vertex HandVert
-            #pragma fragment HandFrag
-
-            struct HandVaryings
-            {
-                float4 positionCS : SV_POSITION;
-                float depth : TEXCOORD0;
-            };
-
-            HandVaryings HandVert(float3 positionOS : POSITION)
-            {
-                HandVaryings o;
-                float3 world = TransformObjectToWorld(positionOS);
-                o.positionCS = TransformWorldToHClip(world);
-                o.depth = -TransformWorldToView(world).z;
-                return o;
-            }
-
-            float4 HandFrag(HandVaryings i) : SV_Target
-            {
-                return max(i.depth, 0.05);
             }
             ENDHLSL
         }

@@ -59,12 +59,10 @@ namespace Ilhado
         readonly VultoSceneTune tune;
         readonly DepthPass pass;
         Material breaking;
-        Material handling;
         Material empty;
         Material halo;
         Camera eye;
         Camera world;
-        Camera arms;
         Canvas canvas;
         RawImage view;
         RawImage held;
@@ -72,11 +70,9 @@ namespace Ilhado
         RenderTexture picture;
         RenderTexture heldImage;
         RenderTexture cleanImage;
-        RenderTexture handImage;
         RTHandle depthImage;
         Mesh sheet;
         MeshRenderer shardSkin;
-        MeshRenderer handSkin;
         MeshRenderer haloSkin;
         VultoShards shards;
         VultoActor actor;
@@ -85,15 +81,11 @@ namespace Ilhado
         bool hasDepth;
         bool blind;
         bool hudOff;
-        bool handsTaken;
         int worldMask;
         CameraClearFlags worldClear;
         Color worldColor;
 
         public Transform lens => eye.transform;
-        internal RenderTexture hands => handImage;
-        internal RenderTexture depths => depthImage;
-        internal RenderTexture clean => cleanImage;
         public Vector3 captureEye { get; private set; }
         public Quaternion captureLook { get; private set; }
         public float captureFov { get; private set; }
@@ -105,7 +97,6 @@ namespace Ilhado
         public Vector4 source;
         public float pool;
         public float breakAge = -1f;
-        public bool isShattering => shardSkin != null && shardSkin.enabled;
 
         public VultoStage(GameObject holder, VultoSceneTune tune)
         {
@@ -116,22 +107,19 @@ namespace Ilhado
 
         public static bool Supported() => SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && Resources.Load<Shader>("VultoVoid") != null && Resources.Load<Shader>("VultoBreak") != null && Resources.Load<Shader>("VultoHalo") != null;
 
-        public bool Build(Camera worldCamera, Camera armsCamera, VultoActor figure, VultoShards pieces)
+        public bool Build(Camera worldCamera, VultoActor figure, VultoShards pieces)
         {
             world = worldCamera;
-            arms = armsCamera;
             actor = figure;
             shards = pieces;
             PixelRenderer pixels = Game.pixels;
             if (pixels == null || pixels.target == null) return false;
             breaking = Paint("VultoBreak");
-            handling = Paint("VultoBreak");
             empty = Paint("VultoVoid");
             halo = Paint("VultoHalo");
             if (breaking == null || empty == null || halo == null) return false;
             heldImage = Copy(pixels.target, "Parado");
             cleanImage = Copy(pixels.target, "Limpo");
-            handImage = new RenderTexture(pixels.target.width, pixels.target.height, 24, RenderTextureFormat.RFloat) { name = "Maos", filterMode = FilterMode.Point };
             depthImage = RTHandles.Alloc(depthWidth, depthHeight, GraphicsFormat.R32_SFloat, name: "Fundo", filterMode: FilterMode.Point);
             Reframe();
             BuildEye();
@@ -232,7 +220,6 @@ namespace Ilhado
             Skin("Vazio", sheet, empty).enabled = true;
             haloSkin = Skin("Halo", sheet, halo);
             shardSkin = Skin("Cacos", null, breaking);
-            handSkin = Skin("CacosMaos", null, handling);
         }
 
         MeshRenderer Skin(string name, Mesh mesh, Material material)
@@ -277,40 +264,14 @@ namespace Ilhado
             captureFov = world.fieldOfView;
             held.enabled = true;
             held.color = Color.white;
-            TakeHands();
             wantsDepth = true;
             hasDepth = false;
-        }
-
-        void TakeHands()
-        {
-            handsTaken = false;
-            if (arms == null || !arms.enabled || arms.cullingMask == 0) return;
-            var commands = new CommandBuffer { name = "Maos" };
-            commands.SetRenderTarget(handImage);
-            commands.ClearRenderTarget(true, true, Color.clear);
-            commands.SetViewProjectionMatrices(arms.worldToCameraMatrix, arms.projectionMatrix);
-            Transform root = Game.localPlayer != null && Game.localPlayer.cameraRig != null ? Game.localPlayer.cameraRig.transform : arms.transform;
-            foreach (Renderer part in root.GetComponentsInChildren<Renderer>(false))
-            {
-                if (!part.enabled || part.gameObject.layer != Layers.viewModel || part is ParticleSystemRenderer || part is TrailRenderer || part is LineRenderer) continue;
-                int count = part.sharedMaterials.Length;
-                for (int i = 0; i < count; i++)
-                {
-                    Material skin = part.sharedMaterials[i];
-                    if (skin == null || skin.renderQueue > 2500) continue;
-                    commands.DrawRenderer(part, handling, i, 2);
-                }
-                handsTaken = true;
-            }
-            Graphics.ExecuteCommandBuffer(commands);
-            commands.Release();
         }
 
         public bool Clean()
         {
             Graphics.CopyTexture(Game.pixels.target, cleanImage);
-            wantsDepth = false;
+            wantsDepth = !hasDepth;
             return hasDepth;
         }
 
@@ -328,15 +289,9 @@ namespace Ilhado
             shards.Finish();
             if (shards.mesh != null)
             {
-                Dress(breaking, cleanImage, hasDepth ? depthImage : null, false, heart);
+                Dress(heart);
                 shardSkin.GetComponent<MeshFilter>().sharedMesh = shards.mesh;
                 shardSkin.enabled = true;
-                if (handsTaken)
-                {
-                    Dress(handling, heldImage, handImage, true, heart);
-                    handSkin.GetComponent<MeshFilter>().sharedMesh = shards.mesh;
-                    handSkin.enabled = true;
-                }
             }
             breakAge = -1f;
             Age();
@@ -344,7 +299,7 @@ namespace Ilhado
             eye.enabled = true;
         }
 
-        void Dress(Material material, Texture image, Texture depth, bool hands, Vector3 heart)
+        void Dress(Vector3 heart)
         {
             Quaternion turn = captureLook;
             float tall = Mathf.Tan(captureFov * 0.5f * Mathf.Deg2Rad);
@@ -355,21 +310,21 @@ namespace Ilhado
             Vector3 local = Quaternion.Inverse(turn) * (heart - captureEye);
             float ahead = Mathf.Max(0.2f, local.z);
             var middle = new Vector2(Mathf.Clamp(local.x / (ahead * tall * aspect) * 0.5f + 0.5f, -0.3f, 1.3f), Mathf.Clamp(local.y / (ahead * tall) * 0.5f + 0.5f, -0.3f, 1.3f));
-            material.SetTexture(imageId, image);
-            material.SetTexture(depthId, depth != null ? depth : Texture2D.blackTexture);
-            material.SetVector(eyeId, captureEye);
-            material.SetVector(lowId, low);
-            material.SetVector(rightId, right);
-            material.SetVector(upId, up);
-            material.SetVector(heartId, new Vector4(middle.x, middle.y, aspect, 0f));
+            breaking.SetTexture(imageId, cleanImage);
+            breaking.SetTexture(depthId, hasDepth ? (Texture)depthImage : Texture2D.blackTexture);
+            breaking.SetVector(eyeId, captureEye);
+            breaking.SetVector(lowId, low);
+            breaking.SetVector(rightId, right);
+            breaking.SetVector(upId, up);
+            breaking.SetVector(heartId, new Vector4(middle.x, middle.y, aspect, 0f));
             Vector3 axis = (heart - captureEye).normalized;
-            material.SetVector(axisId, new Vector4(axis.x, axis.y, axis.z, Mathf.Lerp(1f, tune.breakNight, Gloom())));
-            material.SetVector(bodyId, new Vector4(shards.cell.x, shards.cell.y, tune.breakThick * shards.cell.y * tall * 2f, hands ? 1f : 0f));
-            material.SetVector(plateId, hands ? new Vector4(tune.breakPlate.x * 5f, tune.breakPlate.y * 0.6f, tune.breakPlate.z * 2f, tune.breakPlate.w * 0.4f) : tune.breakPlate);
-            material.SetVector(shardId, hands ? new Vector4(0f, tune.breakShard.y * 0.5f, tune.breakShard.z, tune.breakShard.w * 1.5f) : tune.breakShard);
-            material.SetVector(reachId, new Vector4(farthest, tune.breakGap, tune.breakEnd, hands ? 0.35f : tune.breakDim));
+            breaking.SetVector(axisId, new Vector4(axis.x, axis.y, axis.z, Mathf.Lerp(1f, tune.breakNight, Gloom())));
+            breaking.SetVector(bodyId, new Vector4(shards.cell.x, shards.cell.y, tune.breakThick * shards.cell.y * tall * 2f, 0f));
+            breaking.SetVector(plateId, tune.breakPlate);
+            breaking.SetVector(shardId, tune.breakShard);
+            breaking.SetVector(reachId, new Vector4(farthest, tune.breakGap, tune.breakEnd, tune.breakDim));
             Vector3 lit = (turn * new Vector3(-0.35f, 0.75f, -0.55f)).normalized;
-            material.SetVector(lightId, new Vector4(lit.x, lit.y, lit.z, tune.breakGlint));
+            breaking.SetVector(lightId, new Vector4(lit.x, lit.y, lit.z, tune.breakGlint));
         }
 
         static float Gloom()
@@ -383,8 +338,6 @@ namespace Ilhado
             Vector4 time = tune.breakTime;
             time.x = breakAge;
             breaking.SetVector(timeId, time);
-            time.w *= 0.4f;
-            handling.SetVector(timeId, time);
         }
 
         public void Fade(float share)
@@ -413,10 +366,6 @@ namespace Ilhado
                 Age();
                 if (breakAge > tune.breakEnd + 2.2f) shardSkin.enabled = false;
             }
-            if (handSkin.enabled)
-            {
-                if (breakAge > 3f) handSkin.enabled = false;
-            }
             haloSkin.enabled = door.open > 0f && door.power > 0f;
         }
 
@@ -429,10 +378,8 @@ namespace Ilhado
             lighting.span = new Vector4(door.along.x, door.along.y, door.along.z, door.height * 0.5f);
             lighting.gate = new Vector4(door.normal.x, door.normal.y, door.normal.z, -Vector3.Dot(door.normal, door.corner));
             lighting.gateFrom = new Vector4(door.corner.x, door.corner.y, door.corner.z, width);
-            lighting.gateAlong = new Vector4(door.along.x, door.along.y, door.along.z, lit || gated ? door.height : 0f);
+            lighting.gateAlong = new Vector4(door.along.x, door.along.y, door.along.z, lit ? door.height : 0f);
         }
-
-        public bool gated;
 
         void OnBegin(ScriptableRenderContext context, Camera camera)
         {
@@ -490,17 +437,16 @@ namespace Ilhado
             listening = false;
             Open();
             ShowHud();
-            foreach (RenderTexture image in new[] { picture, heldImage, cleanImage, handImage })
+            foreach (RenderTexture image in new[] { picture, heldImage, cleanImage })
             {
                 if (image == null) continue;
                 image.Release();
                 Object.Destroy(image);
             }
-            picture = heldImage = cleanImage = handImage = null;
+            picture = heldImage = cleanImage = null;
             depthImage?.Release();
             depthImage = null;
             CoreUtils.Destroy(breaking);
-            CoreUtils.Destroy(handling);
             CoreUtils.Destroy(empty);
             CoreUtils.Destroy(halo);
             if (sheet != null) Object.Destroy(sheet);

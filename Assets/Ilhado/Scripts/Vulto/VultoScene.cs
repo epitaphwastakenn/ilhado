@@ -34,7 +34,6 @@ namespace Ilhado
         internal float seconds => clock;
         internal string beat { get; private set; } = string.Empty;
         internal VultoActor figure => actor;
-        internal VultoStage platform => stage;
 
         internal static void ResetStatics()
         {
@@ -110,7 +109,7 @@ namespace Ilhado
             clock = 0f;
             backdrop = false;
             realStart = Time.realtimeSinceStartup;
-            if (!stage.Build(world, agent.cameraRig.viewModelCamera, actor, shards))
+            if (!stage.Build(world, actor, shards))
             {
                 Stop();
                 return false;
