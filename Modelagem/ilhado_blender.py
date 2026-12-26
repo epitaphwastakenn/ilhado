@@ -2,7 +2,7 @@ import bpy, math, os, re, struct
 from mathutils import Matrix, Vector
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-glowing = {'Fire', 'Ember', 'Neon', 'Electric', 'Magic', 'LichGlow', 'Flash', 'Xp', 'AlienGlowMid', 'AlienGlowDeep', 'DrillHot', 'DrillCore'}
+glowing = {'Fire', 'Ember', 'Neon', 'Electric', 'Magic', 'LichGlow', 'Flash', 'Xp', 'AlienGlowMid', 'AlienGlowDeep', 'DrillHot', 'DrillCore', 'LumeWhite', 'LumeCyan', 'LumeBlue', 'LumeTeal', 'LumeViolet', 'VeilBlue', 'HollowGlow', 'FungusGlow', 'NadirRed', 'GeodePink', 'TorchGlow', 'BorealGreen', 'BorealPink', 'GhostGlow'}
 
 
 def load_palette():

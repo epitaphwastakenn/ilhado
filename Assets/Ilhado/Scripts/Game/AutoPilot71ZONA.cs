@@ -30,6 +30,37 @@ namespace Ilhado
             AutoPilot77SISTEMA.Register();
             AutoPilot76CORPO.Register();
             AutoPilot77SILHUETA.Register();
+            AutoPilot80REGRAS.Register();
+            AutoPilot80ITENS.Register();
+            AutoPilot80VEICULOS.Register();
+            AutoPilot80MARCAS.Register();
+            AutoPilot80CARGA.Register();
+            AutoPilot80ESTRADA.Register();
+            AutoPilot80CORPO.Register();
+            AutoPilot80CENA.Register();
+            AutoPilot80HISTORIA.Register();
+            AutoPilot80GALEAO.Register();
+            AutoPilot80CERVO.Register();
+            AutoPilot80ALICERCE.Register();
+            AutoPilot80MUNDO.Register();
+            AutoPilot80CIDADELA.Register();
+            AutoPilot80CASTELOS.Register();
+            AutoPilot80VILA.Register();
+            AutoPilot80FLORA.Register();
+            AutoPilot80NADIR.Register();
+            AutoPilot80REI.Register();
+            AutoPilot80DRAGAO.Register();
+            AutoPilot80MEDUSA.Register();
+            AutoPilot80FORTALEZA.Register();
+            AutoPilot80OCOS.Register();
+            AutoPilot80BICHOS.Register();
+            AutoPilot80NADIRBICHOS.Register();
+            AutoPilot80LAMINAS.Register();
+            AutoPilot80MAGIA.Register();
+            AutoPilot80RELIQUIAS.Register();
+            AutoPilot80SAQUE.Register();
+            AutoPilot80SONS.Register();
+            AutoPilot80FILME.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 

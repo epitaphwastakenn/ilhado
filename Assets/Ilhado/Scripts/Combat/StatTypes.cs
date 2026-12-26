@@ -51,7 +51,13 @@ namespace Ilhado
         NoFallDamage,
         GatherPercent,
         ElectricBullets,
-        FireBullets
+        FireBullets,
+        HollowGuard,
+        GhostCannon,
+        EchoShot,
+        GeodeBurst,
+        JellyFloat,
+        BellToll
     }
 
     [Serializable]

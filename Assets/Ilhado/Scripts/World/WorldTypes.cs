@@ -6,7 +6,8 @@ namespace Ilhado
     {
         Island,
         Tundra,
-        Desert
+        Desert,
+        Cavern
     }
 
     public enum PoiKind
