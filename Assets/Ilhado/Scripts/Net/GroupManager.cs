@@ -587,6 +587,8 @@ namespace Ilhado
             }
         }
 
+        public int GroupOf(string playerName) => FindGroupOf(playerName);
+
         int FindGroupOf(string playerName)
         {
             if (string.IsNullOrEmpty(playerName)) return 0;

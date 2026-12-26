@@ -50,6 +50,12 @@ namespace Ilhado
             set => Prefs.SetFloat("musicVolume", Mathf.Clamp01(value));
         }
 
+        public static bool worldMarks
+        {
+            get => Prefs.GetInt("worldMarks", 1) == 1;
+            set => Prefs.SetInt("worldMarks", value ? 1 : 0);
+        }
+
         public static bool vehicleKeys
         {
             get => Prefs.GetInt("vehicleKeys", 1) == 1;

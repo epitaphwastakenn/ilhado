@@ -20,6 +20,7 @@ namespace Ilhado
         public RectTransform rect { get; private set; }
         public HudVignette vignette { get; private set; }
         public HudXRay xray { get; private set; }
+        public HudMarks marks { get; private set; }
         public Nameplates nameplates { get; private set; }
         public DamageNumbers damageNumbers { get; private set; }
         public Crosshair crosshair { get; private set; }
@@ -72,6 +73,7 @@ namespace Ilhado
             Add<HudGlare>("Glare", rect);
             vignette = Add<HudVignette>("Vignette", rect);
             xray = Add<HudXRay>("XRay", rect);
+            marks = Add<HudMarks>("Marks", rect);
             nameplates = Add<Nameplates>("Nameplates", rect);
             damageNumbers = Add<DamageNumbers>("DamageNumbers", rect);
             crosshair = Add<Crosshair>("Crosshair", rect);

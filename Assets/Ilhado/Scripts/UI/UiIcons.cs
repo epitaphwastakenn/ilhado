@@ -30,7 +30,20 @@ namespace Ilhado
         Jacket,
         Pants,
         Shoes,
-        Chest
+        Chest,
+        Flag,
+        House,
+        Loot,
+        Car,
+        Pick,
+        Target,
+        Alert,
+        Pin,
+        PinEdge,
+        Follow,
+        Share,
+        Trash,
+        Edit
     }
 
     [NoAutoStaticsCleanup]
@@ -97,6 +110,19 @@ namespace Ilhado
                 case UiIcon.Pants: return Pants(p);
                 case UiIcon.Shoes: return Shoes(p);
                 case UiIcon.Chest: return Chest(p);
+                case UiIcon.Flag: return Flag(p);
+                case UiIcon.House: return House(p);
+                case UiIcon.Loot: return Loot(p);
+                case UiIcon.Car: return Car(p);
+                case UiIcon.Pick: return Pick(p);
+                case UiIcon.Target: return Target(p);
+                case UiIcon.Alert: return Alert(p);
+                case UiIcon.Pin: return Pin(p);
+                case UiIcon.PinEdge: return Pin(p) - 0.085f;
+                case UiIcon.Follow: return Follow(p);
+                case UiIcon.Share: return Share(p);
+                case UiIcon.Trash: return Trash(p);
+                case UiIcon.Edit: return Edit(p);
                 default: return Pad(p);
             }
         }

@@ -584,6 +584,7 @@ namespace Ilhado
                 save.moleState = basis.moleState;
                 save.vehiclesKnown = basis.vehiclesKnown;
                 save.vehicles.AddRange(basis.vehicles);
+                save.marks.AddRange(basis.marks);
             }
             RaiseCapturing(save);
             save.Normalize();

@@ -12,7 +12,7 @@ namespace Ilhado
         Off
     }
 
-    public class HudMinimap : MonoBehaviour, IHudElement
+    public partial class HudMinimap : MonoBehaviour, IHudElement
     {
         const string modeKey = "minimapMode";
         static readonly string[] modeNames = { "Gira com você", "Norte fixo", "Desligado" };
@@ -113,6 +113,7 @@ namespace Ilhado
             letter.fontStyle = FontStyles.Bold;
             north = letter.rectTransform;
             UiKit.Place(north, middle, middle, Vector2.zero, new Vector2(24f, 22f));
+            north.SetSiblingIndex(overlay.GetSiblingIndex());
             Image self = UiKit.Panel(root, "Self", UiTheme.accent, false);
             self.sprite = MapIcons.arrowSprite;
             arrow = self.rectTransform;
@@ -231,6 +232,7 @@ namespace Ilhado
             UpdateAltars();
             UpdateHomes(local);
             UpdateBags(local);
+            UpdateMarks();
             UpdateAllies(local);
             UpdateBoss();
         }

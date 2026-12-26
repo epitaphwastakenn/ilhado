@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudCompass : MonoBehaviour, IHudElement
+    public partial class HudCompass : MonoBehaviour, IHudElement
     {
         public float stripWidth = 660f;
         public float stripHeight = 46f;
@@ -201,6 +201,7 @@ namespace Ilhado
             spans.Clear();
             UpdateBossMarks(player, heading);
             UpdateAllies(player, heading);
+            UpdateMapMarks(player, heading);
             UpdatePois(player, heading);
             UpdateClock();
             UpdateStatus(player, dt);

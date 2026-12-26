@@ -40,6 +40,7 @@ namespace Ilhado
         {
             if (launcher == null || root == null) return;
             aiming = launcher;
+            ClosePanel(true);
             root.OpenMap();
             if (!isOpen) aiming = null;
         }
@@ -235,10 +236,11 @@ namespace Ilhado
 
         public void OnPointerClick(PointerEventData eventData)
         {
+            if (MarkClick(eventData)) return;
             TerrainGenerator terrain = Game.terrain;
             if (aiming == null || closeAt > 0f || eventData.dragging && dragged || eventData.button != PointerEventData.InputButton.Left || terrain == null || !terrain.isGenerated) return;
             if (!TryViewportLocal(eventData.dragging ? eventData.pressPosition : eventData.position, out Vector2 local)) return;
-            ChooseTarget(terrain.Map01ToWorld(center + local / (viewSize * zoom)));
+            ChooseTarget(SnapToMark(local, terrain.Map01ToWorld(center + local / (viewSize * zoom))));
         }
 
         public void ChooseTarget(Vector3 point)

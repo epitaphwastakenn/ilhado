@@ -33,6 +33,7 @@ namespace Ilhado
             { "Recarregar", "No volante, tranca ou destranca o veículo." },
             { "Largar ou demolir", "Construindo, recolhe móveis e demole peças." },
             { "Lanterna", "No carro, liga os faróis." },
+            { "Marcar lugar", "Segure olhando para um lugar e solte. Seu grupo vê a marca por 1 minuto." },
             { "Girar peça", "Só vale construindo, por isso pode dividir a tecla com Inclinar." }
         };
 

@@ -49,6 +49,7 @@ namespace Ilhado
         public string secretState;
         public string moleState;
         public int zoneRamp = -1;
+        public List<MarkSave> marks = new List<MarkSave>();
 
         public void Normalize()
         {
@@ -70,6 +71,8 @@ namespace Ilhado
             if (worldKey == null) worldKey = string.Empty;
             if (bags == null) bags = new List<BagSave>();
             bags.RemoveAll(bag => bag == null || bag.items == null || bag.items.isEmpty);
+            if (marks == null) marks = new List<MarkSave>();
+            marks.RemoveAll(mark => mark == null || mark.id <= 0 || string.IsNullOrEmpty(mark.owner));
         }
     }
 

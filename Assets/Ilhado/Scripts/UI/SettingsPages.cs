@@ -9,6 +9,7 @@ namespace Ilhado
         MenuSlider fieldOfView;
         MenuChoice hand;
         MenuChoice minimap;
+        MenuChoice worldMarks;
         MenuToggle safeFlight;
         MenuChoice vehicleKeys;
         MenuSlider volume;
@@ -28,6 +29,7 @@ namespace Ilhado
             vehicleKeys = target.Choice("Mostrar teclas do veículo", string.Empty, new[] { "Não", "Sim" }, value => GameSettings.vehicleKeys = value == 1);
             target.Section("Tela de jogo");
             minimap = target.Choice("Minimapa", string.Empty, new[] { HudMinimap.ModeName(MinimapMode.Rotating), HudMinimap.ModeName(MinimapMode.North), HudMinimap.ModeName(MinimapMode.Off) }, OnMinimap);
+            worldMarks = target.Choice("Marcações no cenário", string.Empty, new[] { "Não", "Sim" }, value => GameSettings.worldMarks = value == 1);
         }
 
         void BuildSound(OptionPage target)
@@ -48,6 +50,7 @@ namespace Ilhado
             music.slider.SetValueWithoutNotify(GameSettings.musicVolume);
             hand.Set(GameSettings.leftHanded ? 0 : 1);
             minimap.Set((int)HudMinimap.savedMode);
+            worldMarks.Set(GameSettings.worldMarks ? 1 : 0);
             safeFlight.Set(GameSettings.safeFlight);
             vehicleKeys.Set(GameSettings.vehicleKeys ? 1 : 0);
             syncing = false;
@@ -116,6 +119,7 @@ namespace Ilhado
                     GameSettings.fieldOfView = 80f;
                     GameSettings.leftHanded = false;
                     GameSettings.vehicleKeys = true;
+                    GameSettings.worldMarks = true;
                     OnMinimap((int)MinimapMode.Rotating);
                     break;
                 case SettingsPage.Video:

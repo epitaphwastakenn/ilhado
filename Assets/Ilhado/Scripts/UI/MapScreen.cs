@@ -17,7 +17,7 @@ namespace Ilhado
         const float minZoom = 1f;
         const float maxZoom = 8f;
         const int gridDivisions = 8;
-        const float buttonsWidth = 240f;
+        const float buttonsWidth = 384f;
         const float buttonsHeight = 58f;
 
         class Marker
@@ -187,6 +187,8 @@ namespace Ilhado
             UiKit.Place((RectTransform)zoomOut.transform, corner, corner, new Vector2(-58f, 10f), new Vector2(UiTheme.buttonHeight, UiTheme.buttonHeight));
             Button zoomIn = UiCoreStyle.IconButton(viewport, "Mais", UiIcon.Plus, () => ZoomBy(1.6f, Vector2.zero), 18f);
             UiKit.Place((RectTransform)zoomIn.transform, corner, corner, new Vector2(-10f, 10f), new Vector2(UiTheme.buttonHeight, UiTheme.buttonHeight));
+            BuildMarkButton();
+            BuildPanel();
         }
 
         void BuildSidebar()
@@ -207,8 +209,10 @@ namespace Ilhado
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Military), MapIntel.KindGlyph(PoiKind.Military), "Base militar", index++);
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.DeadZone), MapIntel.KindGlyph(PoiKind.DeadZone), "Zona Morta", index++);
             Legend(side, MapIcons.circleSprite, MapIntel.KindColor(PoiKind.Airfield), MapIntel.KindGlyph(PoiKind.Airfield), "Base aérea", index++);
+            Legend(side, UiIcons.Get(UiIcon.Pin), MarkStyle.ColorOf(0), "", "Marcação", index++);
             float y = legendTop + (index + 1) / 2 * legendStep + UiTheme.gapLarge;
-            UiCoreStyle.Section(side, "Locais", "Locais", y, width);
+            float marksTop = y;
+            placesSection = UiCoreStyle.Section(side, "Locais", "Locais", y, width);
             listScroll = InventoryUi.ScrollArea(side, "Lista", out listContent);
             RectTransform listRect = (RectTransform)listScroll.transform;
             listRect.anchorMin = new Vector2(0f, 0f);
@@ -216,6 +220,7 @@ namespace Ilhado
             listRect.pivot = new Vector2(0.5f, 0.5f);
             listRect.offsetMin = Vector2.zero;
             listRect.offsetMax = new Vector2(0f, -y - 34f);
+            BuildMarkList(side, width, marksTop);
         }
 
         const float legendTop = 36f;
@@ -306,6 +311,7 @@ namespace Ilhado
         protected override void OnClosed()
         {
             panning = false;
+            ClosePanel(true);
             EndTargeting();
             if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
             focusMarker = null;
@@ -439,11 +445,16 @@ namespace Ilhado
         void FocusPoi(int index)
         {
             if (index < 0 || index >= poiMarkers.Count || Game.terrain == null) return;
-            targetCenter = Game.terrain.WorldToMap01(poiMarkers[index].world);
+            Focus(poiMarkers[index]);
+        }
+
+        void Focus(Marker marker)
+        {
+            targetCenter = Game.terrain.WorldToMap01(marker.world);
             targetZoom = Mathf.Max(targetZoom, 2.6f);
             targetCenter = ClampCenter(targetCenter, targetZoom);
             if (focusMarker != null) focusMarker.rect.localScale = Vector3.one;
-            focusMarker = poiMarkers[index];
+            focusMarker = marker;
             focusUntil = Time.unscaledTime + 2.2f;
             Sfx.Play(SfxId.UiMove, 0.45f);
         }
@@ -483,7 +494,7 @@ namespace Ilhado
 
         public void OnScroll(PointerEventData eventData)
         {
-            if (!TryViewportLocal(eventData.position, out Vector2 local)) return;
+            if (OverPanel(eventData.position) || !TryViewportLocal(eventData.position, out Vector2 local)) return;
             float amount = eventData.scrollDelta.y;
             if (Mathf.Approximately(amount, 0f)) return;
             ZoomBy(amount > 0f ? 1.3f : 1f / 1.3f, local);
@@ -491,7 +502,7 @@ namespace Ilhado
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            panning = eventData.button == PointerEventData.InputButton.Left && TryViewportLocal(eventData.pressPosition, out Vector2 pressLocal);
+            panning = eventData.button == PointerEventData.InputButton.Left && !OverPanel(eventData.pressPosition) && TryViewportLocal(eventData.pressPosition, out Vector2 pressLocal);
             dragged = false;
         }
 
@@ -583,6 +594,7 @@ namespace Ilhado
                 nextSlowUpdate = Time.unscaledTime + 0.5f;
                 UpdateHeader();
                 UpdatePoiList();
+                UpdateMarkRows();
                 RefreshBed();
                 refreshNames = true;
             }
@@ -647,6 +659,7 @@ namespace Ilhado
             UpdateAllies(terrain, local);
             UpdateAltars(terrain);
             UpdateBosses(terrain, time);
+            UpdateMarks(terrain, time);
             ArrangeLabels();
             refreshNames = false;
             if (focusMarker == null) return;
@@ -671,7 +684,9 @@ namespace Ilhado
             foreach (Marker marker in bagMarkers) Occupy(marker);
             foreach (Marker marker in poiMarkers) Occupy(marker);
             Occupy(bedMarker);
+            OccupyMarks();
             foreach (Marker marker in bossMarkers) SeatLabel(marker);
+            SeatMarkLabels();
             foreach (Marker marker in poiMarkers) SeatLabel(marker);
             foreach (Marker marker in altarMarkers) SeatLabel(marker);
             SeatLabel(bedMarker);
