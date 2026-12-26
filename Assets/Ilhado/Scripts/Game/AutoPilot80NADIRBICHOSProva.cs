@@ -152,7 +152,7 @@ namespace Ilhado
             Clear();
             yield return new WaitForSeconds(0.3f);
             miner = Place("mineiro_cristal", Inside(0f, -2.4f), Inside(0f, -5f));
-            other = Place("mineiro_cristal", Inside(1.7f, -1.4f), Inside(0f, -5f));
+            other = Place("mineiro_cristal", Inside(0.6f, 0.4f), Inside(0f, -5f));
             health = prey.vitals.health.Value = prey.vitals.maxHealth;
             yield return new WaitForSeconds(0.4f);
             Wound(miner, 500f, false, prey);

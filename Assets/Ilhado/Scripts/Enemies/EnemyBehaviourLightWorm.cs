@@ -348,18 +348,18 @@ namespace Ilhado
                 }
                 else if (kind == 1)
                 {
-                    if (!Physics.Raycast(feet + Vector3.up * Random.Range(1.2f, 2.3f), way, out RaycastHit wall, spotRange.y, Layers.worldMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(wall.normal.y) > 0.35f || wall.distance < 2.2f) continue;
+                    if (!Physics.Raycast(feet + Vector3.up * Random.Range(1.2f, 2.3f), way, out RaycastHit wall, spotRange.y * 1.35f, Layers.worldMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(wall.normal.y) > 0.35f || wall.distance < 2.2f) continue;
                     candidate = wall.point;
                     outward = wall.normal;
-                    bonus = 3f;
+                    bonus = 3.8f;
                 }
                 else
                 {
                     Vector3 below = feet + way * Random.Range(1.5f, spotRange.y * 0.7f);
-                    if (!Physics.Raycast(below + Vector3.up * 0.8f, Vector3.up, out RaycastHit roof, 5.4f, Layers.worldMask, QueryTriggerInteraction.Ignore) || roof.normal.y > -0.85f || roof.distance < 1.7f) continue;
+                    if (!Physics.Raycast(below + Vector3.up * 0.8f, Vector3.up, out RaycastHit roof, 7.2f, Layers.worldMask, QueryTriggerInteraction.Ignore) || roof.normal.y > -0.85f || roof.distance < 1.7f) continue;
                     candidate = roof.point;
                     outward = Vector3.down;
-                    bonus = 3.4f;
+                    bonus = 3.9f;
                 }
                 if (!Usable(candidate, outward) || !Clear(candidate + outward * (1.1f * size), chest)) continue;
                 float gap = Vector3.Distance(candidate, chest);

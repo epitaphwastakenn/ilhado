@@ -584,25 +584,22 @@ namespace Ilhado
             bool dark = phase.Value == blackout;
             if (dark) amount *= blackoutWeakness;
             if (!info.critical) return amount * (dark ? 0.85f : shell);
-            if (dark) return amount;
-            lampHurt += amount;
             bool bare = glass.Value >= 3;
+            if (bare && !dark) amount *= bareLamp;
+            if (dark || amount >= enemy.health.Value) return amount;
+            lampHurt += amount;
             if (!bare)
             {
                 byte stage = (byte)Mathf.Min(3, Mathf.FloorToInt(lampHurt / lampHealth * 3f));
                 if (stage > glass.Value) glass.Value = stage;
                 if (stage >= 3) Darken();
             }
-            else
+            else if (!blacked && lampHurt > lampHealth * 1.25f)
             {
-                amount *= bareLamp;
-                if (!blacked && lampHurt > lampHealth * 1.25f)
-                {
-                    blacked = true;
-                    Darken();
-                }
+                blacked = true;
+                Darken();
             }
-            return phase.Value == blackout ? Mathf.Min(amount, enemy.health.Value - 1f) : amount;
+            return amount;
         }
 
         void Darken()
