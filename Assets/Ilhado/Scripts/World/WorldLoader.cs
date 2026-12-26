@@ -18,8 +18,10 @@ namespace Ilhado
     public sealed class WorldLoader : MonoBehaviour
     {
         const float screenBudget = 28f;
+        const float screenLimit = 55f;
         const float menuBudget = 9f;
         const float creep = 0.06f;
+        const float longFrame = 90f;
 
         readonly System.Diagnostics.Stopwatch frame = new System.Diagnostics.Stopwatch();
         readonly System.Diagnostics.Stopwatch whole = new System.Diagnostics.Stopwatch();
@@ -39,6 +41,9 @@ namespace Ilhado
         public bool isOpening => isRunning && (queued ? nextRequest.complete : request.complete);
         public MapDefinition map => queued ? nextRequest.map : request.map;
         public float longestFrame { get; private set; }
+        readonly System.Text.StringBuilder slowFrames = new System.Text.StringBuilder();
+        double worked;
+        float overhead;
 
         void Awake() => instance = this;
 
@@ -89,7 +94,8 @@ namespace Ilhado
             }
             else if (Time.frameCount > startedFrame + 1) Watch();
             LoadAssets.Pump();
-            Work(request.complete ? screenBudget : menuBudget);
+            Work(request.complete ? Mathf.Clamp(overhead * 2.5f, screenBudget, screenLimit) : menuBudget);
+            worked = frame.Elapsed.TotalMilliseconds;
             plan.Creep(creep);
             if (run.isDone) Conclude();
         }
@@ -102,6 +108,8 @@ namespace Ilhado
             done = nextDone;
             nextDone = null;
             longestFrame = 0f;
+            slowFrames.Clear();
+            overhead = 0f;
             startedFrame = Time.frameCount;
             TerrainGenerator terrain = Game.terrain;
             terrain.guestChooser = request.guestChooser;
@@ -116,8 +124,9 @@ namespace Ilhado
         void Watch()
         {
             float spent = Time.unscaledDeltaTime * 1000f;
-            if (spent <= longestFrame) return;
-            longestFrame = spent;
+            overhead = Mathf.Lerp(overhead, Mathf.Clamp(spent - (float)worked, 0f, 60f), 0.15f);
+            if (spent > longFrame) slowFrames.Append(plan.current).Append(' ').Append(spent.ToString("0")).Append(" (").Append(worked.ToString("0")).Append("); ");
+            longestFrame = Mathf.Max(longestFrame, spent);
         }
 
         void Work(float budget)
@@ -145,7 +154,7 @@ namespace Ilhado
             memory.Release();
             bool fine = ended.error == null && Game.worldReady;
             if (ended.error != null) Debug.LogException(ended.error);
-            Debug.Log($"[Mundo] carregamento {(request.complete ? "do mundo" : "do menu")}: {whole.ElapsedMilliseconds} ms em {Time.frameCount - startedFrame + 1} quadros ({ended.worked:0} ms de trabalho), maior quadro {longestFrame:0} ms, C# {GC.GetTotalMemory(false) / 1048576} MB, passos longos: {ended.slowSteps}");
+            Debug.Log($"[Mundo] carregamento {(request.complete ? "do mundo" : "do menu")}: {whole.ElapsedMilliseconds} ms em {Time.frameCount - startedFrame + 1} quadros ({ended.worked:0} ms de trabalho), maior quadro {longestFrame:0} ms, C# {GC.GetTotalMemory(false) / 1048576} MB, passos longos: {ended.slowSteps} quadros longos: {slowFrames}");
             ended.Dispose();
             if (!request.complete) LoadAssets.Prepare();
             Action<bool> callback = done;

@@ -85,6 +85,7 @@ namespace Ilhado
 
         LoadPlan plan = new LoadPlan();
         bool fresh;
+        bool played;
         readonly List<Behaviour> sleepers = new List<Behaviour>();
 
         public WorldTicket ticket { get; set; }
@@ -145,11 +146,21 @@ namespace Ilhado
             maxHeight = Mathf.Max(4f, map.maxHeight);
             int worldSeed = WorldNoise.Combine(seed, WorldNoise.StableHash(map.id));
             var shapeSettings = new TerrainShapeSettings { biome = map.biome, islandRadius = islandRadius, boundaryRadius = boundaryRadius, maxHeight = maxHeight, seaLevel = seaLevel };
-            terrainShape = new TerrainShape(shapeSettings, worldSeed);
+            yield return LoadPause.Work(() => terrainShape = new TerrainShape(shapeSettings, worldSeed));
             beachHeight = terrainShape.beachHeight;
             paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
             ConfigureGrid(map.size);
-            if (biome == Biome.Cavern) yield return LoadPause.Run(AbismoLibrary.Prepare());
+            if (biome == Biome.Cavern)
+            {
+                plan.Rename(LoadStep.Relief, "Descendo pelo poço");
+                plan.Rename(LoadStep.Caves, "Fechando o teto da caverna");
+                plan.Rename(LoadStep.Plants, "Semeando os fungos");
+                plan.Rename(LoadStep.Cover, "Acendendo os cristais");
+                plan.Rename(LoadStep.Places, "Erguendo os castelos");
+                plan.Rename(LoadStep.Ways, "Assentando os caminhos");
+                plan.Rename(LoadStep.Water, "Enchendo o lago");
+                yield return LoadPause.Run(AbismoLibrary.Prepare());
+            }
             plan.Begin(LoadStep.Relief);
             yield return LoadPause.Work(() => BuildHeights(worldSeed));
             plan.Paint(Vector2.zero, extent, TileState.Relief);
@@ -196,6 +207,7 @@ namespace Ilhado
             isGenerated = true;
             WakeAll();
             fresh = complete;
+            played = complete;
             plan.Finish();
             Debug.Log("[Mundo] etapas: " + plan.laps);
             lastGenerationMilliseconds = watch.ElapsedMilliseconds;
@@ -434,7 +446,8 @@ namespace Ilhado
             ClearGenerated();
             plan.Advance();
             yield return LoadPause.nextFrame;
-            yield return LoadPause.Wait(Resources.UnloadUnusedAssets());
+            if (played) yield return LoadPause.Wait(Resources.UnloadUnusedAssets());
+            played = false;
             yield return LoadPause.Run(LoadMemory.Collect());
         }
 

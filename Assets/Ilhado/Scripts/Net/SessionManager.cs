@@ -14,6 +14,8 @@ namespace Ilhado
         public const int protocolVersion = 1;
         const string payloadTag = "ILHADO";
         const string askMark = "?";
+        const string waitMark = "aguarde";
+        const float waitPause = 1f;
         const int maxPayloadBytes = 512;
         const int connectionTagLength = 16;
 
@@ -68,6 +70,7 @@ namespace Ilhado
         const float calmStep = 0.05f;
         const float calmPatience = 2.5f;
         const int calmTarget = 5;
+        const int askLimit = 3;
 
         float waited;
         float calmClock;
@@ -80,6 +83,10 @@ namespace Ilhado
         bool hasTicket;
         bool asking;
         bool joinPending;
+        bool silent;
+        bool early;
+        float joinAfter;
+        int askRounds;
         string pendingMessage;
         string refusedVersion;
 
@@ -139,7 +146,7 @@ namespace Ilhado
                 backdropPending = false;
                 GenerateBackdrop();
             }
-            if (joinPending && !manager.IsListening && !manager.ShutdownInProgress)
+            if (joinPending && Time.unscaledTime >= joinAfter && !manager.IsListening && !manager.ShutdownInProgress)
             {
                 joinPending = false;
                 if (!Dial()) ReturnToMenu("Falha ao conectar: não deu para falar com " + joinAddress + ".");
@@ -644,6 +651,10 @@ namespace Ilhado
             worldSpawnDelay = 0;
             pendingMessage = null;
             asking = false;
+            silent = false;
+            early = false;
+            joinAfter = 0f;
+            askRounds = 0;
             hasTicket = false;
             joinPending = false;
             choices = null;
@@ -788,6 +799,11 @@ namespace Ilhado
                 hasTicket = true;
                 return;
             }
+            if (asking && !leaveRequested && NetText.StripReasonMarker(manager.DisconnectReason) == waitMark)
+            {
+                early = true;
+                return;
+            }
             if (string.IsNullOrEmpty(pendingMessage)) pendingMessage = DescribeDisconnect(manager.DisconnectReason);
         }
 
@@ -802,6 +818,24 @@ namespace Ilhado
             {
                 asking = false;
                 LoadInvitation();
+                return;
+            }
+            if (asking && early && !leaveRequested && !quitting)
+            {
+                early = false;
+                pendingMessage = null;
+                joinPending = true;
+                joinAfter = Time.unscaledTime + waitPause;
+                Status("O host está terminando de abrir o mundo...");
+                return;
+            }
+            if (asking && silent && !leaveRequested && !quitting && askRounds < askLimit - 1)
+            {
+                askRounds++;
+                silent = false;
+                pendingMessage = null;
+                joinPending = true;
+                Status("Ninguém respondeu ainda. O host pode estar abrindo o mundo; tentando de novo...");
                 return;
             }
             FinishSession();
@@ -872,7 +906,7 @@ namespace Ilhado
             bool returning = asks && tagsByClient.ContainsValue(tag);
             if (!returning && manager.ConnectedClientsIds.Count + approvedPending.Count >= limit) return "servidor cheio (" + limit + " jogadores).";
             if (!asks) return null;
-            return Game.world != null && Game.world.isReady ? Game.world.ticket.Write() : "o host ainda está abrindo o mundo, tente de novo em instantes.";
+            return Game.world != null && Game.world.isReady ? Game.world.ticket.Write() : waitMark;
         }
 
         string DescribeDisconnect(string reason)
@@ -891,6 +925,7 @@ namespace Ilhado
             bool refused = text.IndexOf("disconnected by server", StringComparison.OrdinalIgnoreCase) >= 0;
             if (wasConnected) return refused ? "Você foi desconectado pelo host." : "Conexão perdida.";
             if (refused) return "Falha ao conectar: o host recusou a conexão (versões diferentes do jogo?).";
+            silent = true;
             return "Falha ao conectar: ninguém respondeu. Confira o IP, a porta " + joinPort + " e se o mundo já terminou de abrir.";
         }
 

@@ -74,6 +74,75 @@ namespace Ilhado
             ceilingRoot = null;
         }
 
+        IEnumerator<LoadPause> BuildCeiling(int worldSeed)
+        {
+            if (ceilingHeights == null) yield break;
+            ceilingRoot = new GameObject("Teto") { layer = Layers.world };
+            ceilingRoot.transform.SetParent(transform, false);
+            int side = (ceilingVerts - 1 + ceilingTile - 1) / ceilingTile;
+            var rock = new MeshKit[side * side];
+            var stars = new MeshKit[side * side];
+            yield return LoadPause.Work(() => FillCeiling(worldSeed, rock, stars, side));
+            var meshes = new List<Mesh>();
+            var colliders = new List<MeshCollider>();
+            PoiGenerator pois = ResolvePois();
+            Material lit = pois != null && pois.material != null ? pois.material : terrainMaterial;
+            Material glow = pois != null && pois.glowMaterial != null ? pois.glowMaterial : lit;
+            plan.Begin(LoadStep.Caves, rock.Length);
+            for (int tile = 0; tile < rock.Length; tile++)
+            {
+                plan.Advance();
+                if (rock[tile].vertexCount == 0) continue;
+                var holder = new GameObject("Teto " + tile) { layer = Layers.world };
+                holder.transform.SetParent(ceilingRoot.transform, false);
+                ShowCeiling(holder, rock[tile], lit, "Teto");
+                if (stars[tile].vertexCount > 0)
+                {
+                    var lights = new GameObject("Estrelas") { layer = Layers.world };
+                    lights.transform.SetParent(holder.transform, false);
+                    ShowCeiling(lights, stars[tile], glow, "Estrelas");
+                }
+                Mesh solid = CeilingSolid(tile % side, tile / side);
+                if (solid == null) continue;
+                ownedAssets.Add(solid);
+                var body = new GameObject("Colisor") { layer = Layers.world };
+                body.transform.SetParent(holder.transform, false);
+                var meshCollider = body.AddComponent<MeshCollider>();
+                meshCollider.cookingOptions = colliderCooking;
+                ceilingColliders.Add(meshCollider);
+                meshes.Add(solid);
+                colliders.Add(meshCollider);
+                yield return LoadPause.slice;
+            }
+            yield return LoadPause.Run(BakeColliders(meshes, colliders));
+        }
+
+        void FillCeiling(int worldSeed, MeshKit[] rock, MeshKit[] stars, int side)
+        {
+            Parallel.For(0, side * side, tile =>
+            {
+                rock[tile] = new MeshKit();
+                stars[tile] = new MeshKit();
+                CeilingFaces(rock[tile], tile % side, tile / side);
+            });
+            HangStalactites(worldSeed, rock, side);
+            LightStars(worldSeed, stars, side);
+        }
+
+        void ShowCeiling(GameObject holder, MeshKit kit, Material material, string name)
+        {
+            Mesh mesh = kit.ToMesh(name);
+            mesh.UploadMeshData(true);
+            ownedAssets.Add(mesh);
+            holder.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var shown = holder.AddComponent<MeshRenderer>();
+            shown.sharedMaterial = material;
+            shown.shadowCastingMode = ShadowCastingMode.Off;
+            shown.receiveShadows = false;
+        }
+
+        Vector3 CeilingVertex(int i, int j) => new Vector3(ceilingOrigin + i * ceilingStep, ceilingHeights[j * ceilingVerts + i], ceilingOrigin + j * ceilingStep);
+
         bool CeilingCell(int i, int j)
         {
             float x = ceilingOrigin + (i + 0.5f) * ceilingStep;

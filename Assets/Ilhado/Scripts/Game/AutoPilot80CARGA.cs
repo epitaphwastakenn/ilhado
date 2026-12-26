@@ -64,7 +64,10 @@ namespace Ilhado
 
         static IEnumerator Single(AutoPilot pilot)
         {
-            Tell(pilot, "MARCA mapa=" + Game.world.mapIndex.Value + " semente=" + Game.world.seed.Value + " geracao=" + Game.world.worldGeneration.Value + " zona=" + Game.world.deadzoneSlot.Value + " anexos=" + Game.world.deadzoneAnnexes.Value + " " + Print(null));
+            StringBuilder dump = Has("-detalhe") ? new StringBuilder() : null;
+            Tell(pilot, "MARCA mapa=" + Game.world.mapIndex.Value + " semente=" + Game.world.seed.Value + " geracao=" + Game.world.worldGeneration.Value + " zona=" + Game.world.deadzoneSlot.Value + " anexos=" + Game.world.deadzoneAnnexes.Value + " " + Print(dump));
+            if (dump != null) File.WriteAllText(Path.Combine(pilot.shotFolder, Game.isServer ? "cena.txt" : "cena_cliente.txt"), dump.ToString());
+            pilot.Note("MEMORIA C# em uso " + System.GC.GetTotalMemory(true) / 1048576 + " MB, nativa " + UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576 + " MB");
             if (!Game.isServer) yield break;
             for (float until = Time.realtimeSinceStartup + 70f; Time.realtimeSinceStartup < until && Has("-comVisita");) yield return null;
             pilot.Leave();
@@ -204,7 +207,7 @@ namespace Ilhado
         static ulong Walk(Transform at, ulong hash, ref int count, StringBuilder dump, int depth)
         {
             count++;
-            ulong own = Add(Add(Add(Add(Add(Fresh(), at.name), at.localPosition), at.localRotation), at.localScale), at.gameObject.layer * 2 + (at.gameObject.activeSelf ? 1 : 0));
+            ulong own = Add(Add(Add(Add(Add(Fresh(), at.name), at.localPosition), at.name == "Dobradica" ? Quaternion.identity : at.localRotation), at.localScale), at.gameObject.layer * 2 + (at.gameObject.activeSelf ? 1 : 0));
             if (at.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null) own = Add(own, Shape(filter.sharedMesh));
             if (at.TryGetComponent(out Renderer renderer)) own = Add(Add(own, renderer.sharedMaterial != null ? renderer.sharedMaterial.name : null), (int)renderer.shadowCastingMode);
             foreach (Collider collider in at.GetComponents<Collider>())
@@ -218,7 +221,7 @@ namespace Ilhado
             if (at.TryGetComponent(out LODGroup group)) own = Add(Add(own, group.size), group.lodCount);
             if (at.TryGetComponent(out ResourceNode node)) own = Add(own, node.nodeId);
             if (at.TryGetComponent(out Light light)) own = Add(Add(own, light.range), light.intensity > 0f);
-            dump?.AppendLine(new string(' ', depth) + at.name + " " + own.ToString("x16"));
+            dump?.AppendLine(new string(' ', depth) + at.name + " " + own.ToString("x16") + (at.name == "Dobradica" ? " " + at.localEulerAngles.ToString("0.00") : string.Empty));
             hash = Add(Add(hash, (int)own), (int)(own >> 32));
             for (int i = 0; i < at.childCount; i++) hash = Walk(at.GetChild(i), hash, ref count, dump, depth + 1);
             return Add(hash, at.childCount);

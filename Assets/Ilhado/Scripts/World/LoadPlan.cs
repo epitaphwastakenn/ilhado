@@ -61,6 +61,7 @@ namespace Ilhado
 
         public readonly List<LoadTile> tiles = new List<LoadTile>();
         readonly float[] weights = new float[entries.Length];
+        readonly string[] labels = new string[entries.Length];
         readonly StringBuilder report = new StringBuilder();
         readonly System.Diagnostics.Stopwatch clock = new System.Diagnostics.Stopwatch();
         float total;
@@ -71,14 +72,20 @@ namespace Ilhado
         int step = -1;
 
         public float progress { get; private set; }
-        public string label => step < 0 ? string.Empty : entries[step].label;
+        public string label => step < 0 ? string.Empty : labels[step];
         public LoadStep current => (LoadStep)Mathf.Max(0, step);
         public string laps => report.ToString();
 
         public LoadPlan()
         {
-            for (int i = 0; i < entries.Length; i++) SetWeight((LoadStep)i, entries[i].weight);
+            for (int i = 0; i < entries.Length; i++)
+            {
+                SetWeight((LoadStep)i, entries[i].weight);
+                labels[i] = entries[i].label;
+            }
         }
+
+        public void Rename(LoadStep step, string label) => labels[(int)step] = label;
 
         public void SetWeight(LoadStep step, float weight)
         {

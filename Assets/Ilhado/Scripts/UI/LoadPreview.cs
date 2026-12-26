@@ -17,6 +17,7 @@ namespace Ilhado
         static readonly Color roadTone = new Color(0.8f, 0.74f, 0.62f);
         static readonly Color coreTone = new Color(1f, 0.97f, 0.88f);
         static readonly Color ringTone = new Color(0.98f, 0.72f, 0.22f);
+        static readonly Color dotTone = new Color(1f, 0.84f, 0.46f);
         static readonly Color rimTone = new Color(0.16f, 0.12f, 0.06f);
 
         readonly Color[] wanted = new Color[side * side];
@@ -33,6 +34,7 @@ namespace Ilhado
         int cursor;
         bool grown;
         bool moving;
+        float glint;
 
         public void Build(RectTransform rect)
         {
@@ -76,6 +78,7 @@ namespace Ilhado
                 grown = true;
                 Grow(terrain);
             }
+            if (plan.current < LoadStep.Plan && states[0] == 0) Shimmer(dt);
             Reveal();
             if (!moving) return;
             moving = false;
@@ -88,6 +91,13 @@ namespace Ilhado
                 shown[i] = Color.Lerp(shown[i], wanted[i], fade);
             }
             Upload();
+        }
+
+        void Shimmer(float dt)
+        {
+            glint += dt * 46f;
+            for (; glint >= 1f; glint--) heat[Random.Range(0, heat.Length)] = 0.34f;
+            moving = true;
         }
 
         static bool Near(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.006f;
@@ -113,6 +123,7 @@ namespace Ilhado
                 for (int i = 0; i < wanted.Length; i++)
                 {
                     Vector2 spot = Spot(terrain, i);
+                    if (Buried(terrain, spot)) continue;
                     float height = terrain.GetHeight(spot.x, spot.y) - terrain.seaLevel;
                     land[i] = height > 0.2f;
                     float rise = Mathf.Clamp01(height / Mathf.Max(1f, terrain.maxHeight));
@@ -141,16 +152,25 @@ namespace Ilhado
                     }
                     float gap = Mathf.Max(Mathf.Abs(offset.x), Mathf.Abs(offset.y)) / size;
                     float edge = Mathf.Round(reach / size * 0.8f);
-                    if (gap <= edge - 0.5f || edge < 1f && gap <= 0.5f) Set(index, coreTone, 5);
+                    if (edge < 1.5f)
+                    {
+                        if (gap <= 0.5f) Set(index, dotTone, 5);
+                        else if (gap <= 1.5f) Set(index, Color.Lerp(wanted[index], rimTone, 0.6f), 3);
+                        continue;
+                    }
+                    if (gap <= edge - 0.5f) Set(index, coreTone, 5);
                     else if (gap <= edge + 0.5f) Set(index, ringTone, 4);
                     else if (gap <= edge + 1.5f) Set(index, Color.Lerp(wanted[index], rimTone, 0.55f), 3);
                 }
             }
         }
 
+        static bool Buried(TerrainGenerator terrain, Vector2 spot) => terrain.map != null && terrain.map.biome == Biome.Cavern && spot.sqrMagnitude > terrain.boundaryRadius * terrain.boundaryRadius;
+
         Color Ground(TerrainGenerator terrain, int index)
         {
             Vector2 spot = Spot(terrain, index);
+            if (Buried(terrain, spot)) return empty;
             DayNightColors colors = terrain.map != null && terrain.map.colors != null ? terrain.map.colors : new DayNightColors();
             float height = terrain.GetHeight(spot.x, spot.y) - terrain.seaLevel;
             if (height <= 0.2f) return Color.Lerp(colors.mapShallow, colors.mapDeep, Mathf.Clamp01(-height / 7f)) * 0.82f;

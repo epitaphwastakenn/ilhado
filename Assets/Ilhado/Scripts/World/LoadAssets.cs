@@ -13,6 +13,7 @@ namespace Ilhado
         static ResourceRequest current;
         static bool prepared;
         static bool hasPlaces;
+        static bool urgent;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -22,6 +23,7 @@ namespace Ilhado
             current = null;
             prepared = false;
             hasPlaces = false;
+            urgent = false;
         }
 
         public static void Prepare()
@@ -39,27 +41,66 @@ namespace Ilhado
 
         public static void Pump()
         {
-            if (current == null || !current.isDone) return;
-            UnityEngine.Object asset = current.asset;
-            kept.Add(asset);
-            if (asset is DeadzoneLibrary places) DeadzoneLibrary.Keep(places);
-            hasPlaces = true;
-            current = waiting.Count > 0 ? waiting.Dequeue()() : null;
+            if (current != null)
+            {
+                if (!current.isDone) return;
+                UnityEngine.Object asset = current.asset;
+                kept.Add(asset);
+                if (asset is DeadzoneLibrary places) DeadzoneLibrary.Keep(places);
+                current = null;
+                hasPlaces = true;
+            }
+            if (!urgent && waiting.Count > 0) current = waiting.Dequeue()();
         }
 
         public static IEnumerator<LoadPause> Places()
         {
             Prepare();
+            ThreadPriority before = Hurry();
+            try
+            {
+                while (!hasPlaces) yield return LoadPause.nextFrame;
+            }
+            finally
+            {
+                Relax(before);
+            }
+        }
+
+        public static IEnumerator<LoadPause> Urgent<T>(string path, Action<T> found) where T : UnityEngine.Object
+        {
+            ThreadPriority before = Hurry();
+            try
+            {
+                while (current != null) yield return LoadPause.nextFrame;
+                ResourceRequest request = Resources.LoadAsync<T>(path);
+                while (!request.isDone) yield return LoadPause.nextFrame;
+                found(request.asset as T);
+            }
+            finally
+            {
+                Relax(before);
+            }
+        }
+
+        static ThreadPriority Hurry()
+        {
+            urgent = true;
             ThreadPriority before = Application.backgroundLoadingPriority;
             Application.backgroundLoadingPriority = ThreadPriority.High;
-            while (!hasPlaces) yield return LoadPause.nextFrame;
+            return before;
+        }
+
+        static void Relax(ThreadPriority before)
+        {
+            urgent = false;
             Application.backgroundLoadingPriority = before;
         }
 
         public static IEnumerator<LoadPause> Settle()
         {
             Prepare();
-            while (current != null) yield return LoadPause.nextFrame;
+            while (current != null || waiting.Count > 0) yield return LoadPause.nextFrame;
         }
     }
 }

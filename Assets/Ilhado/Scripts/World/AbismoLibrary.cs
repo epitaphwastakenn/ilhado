@@ -37,9 +37,7 @@ namespace Ilhado
         {
             if (!indexed && cached == null && !searched)
             {
-                ResourceRequest request = Resources.LoadAsync<AbismoLibrary>(resourcePath);
-                yield return LoadPause.Wait(request);
-                cached = request.asset as AbismoLibrary;
+                yield return LoadPause.Run(LoadAssets.Urgent<AbismoLibrary>(resourcePath, loaded => cached = loaded));
                 searched = true;
             }
             Index();
