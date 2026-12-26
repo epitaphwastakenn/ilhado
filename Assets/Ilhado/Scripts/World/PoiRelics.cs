@@ -494,6 +494,9 @@ namespace Ilhado
         {
             const Swatch stone = Swatch.StoneBlock;
             const Swatch dark = Swatch.StoneBlockDark;
+            bool cave = f.b.biome == Biome.Cavern;
+            Swatch moss = cave ? Swatch.CavernMoss : Swatch.TreantMoss;
+            Swatch damp = cave ? Swatch.CavernMossDark : Swatch.MossGreen;
             f.Block(V(0f, 0.1f, 0f), V(1.96f, 0.8f, 1.96f), 0.06f, dark);
             f.Block(V(0f, 0.58f, 0f), V(1.6f, 0.2f, 1.6f), 0.05f, stone);
             using (f.Piece(stone))
@@ -525,20 +528,20 @@ namespace Ilhado
             {
                 if (!broken)
                 {
-                    f.Cushion(V(0f, height + 0.3f, 0f), V(1.46f, 0.2f, 1.46f), 0.08f, Swatch.TreantMoss, Swatch.MossGreen, Swatch.LeafDark);
+                    f.Cushion(V(0f, height + 0.3f, 0f), V(1.46f, 0.2f, 1.46f), 0.08f, moss, damp, cave ? Swatch.CavernMossDark : Swatch.LeafDark);
                     for (int i = 0; i < 7; i++)
                     {
                         Quaternion turn = PoiShapes.Yaw(i * 51f + seed % 30);
                         float drop = 0.4f + PoiGoods.Pick(seed, i + 80) * 0.9f;
                         float x = (PoiGoods.Pick(seed, i + 90) - 0.5f) * 0.9f;
                         Quaternion face = PoiShapes.Yaw((i % 4) * 90f);
-                        f.Shape(V(0f, height + 0.3f, 0f) + face * V(x, 0f, 0.7f), face, 0.05f, 0f, i % 2 == 0 ? Swatch.TreantMoss : Swatch.MossGreen, stackalloc Vector2[] { new Vector2(-0.16f, 0f), new Vector2(-0.12f, -drop * 0.6f), new Vector2(-0.02f, -drop), new Vector2(0.06f, -drop * 0.55f), new Vector2(0.17f, 0f) });
+                        f.Shape(V(0f, height + 0.3f, 0f) + face * V(x, 0f, 0.7f), face, 0.05f, 0f, i % 2 == 0 ? moss : damp, stackalloc Vector2[] { new Vector2(-0.16f, 0f), new Vector2(-0.12f, -drop * 0.6f), new Vector2(-0.02f, -drop), new Vector2(0.06f, -drop * 0.55f), new Vector2(0.17f, 0f) });
                     }
                 }
                 for (int i = 0; i < 4; i++)
                 {
                     float angle = i * 1.6f + PoiGoods.Pick(seed, i + 100);
-                    PoiFlora.Tuft(f, V(Mathf.Cos(angle) * 1.1f, -0.02f, Mathf.Sin(angle) * 1.1f), 0.42f, 0.24f, Swatch.LeafLight, Swatch.LeafMid, seed + i);
+                    PoiFlora.Tuft(f, V(Mathf.Cos(angle) * 1.1f, -0.02f, Mathf.Sin(angle) * 1.1f), 0.42f, 0.24f, cave ? Swatch.CavernGrassTip : Swatch.LeafLight, cave ? Swatch.CavernGrass : Swatch.LeafMid, seed + i);
                 }
             }
         }
