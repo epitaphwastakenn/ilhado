@@ -1,5 +1,7 @@
 from ZM_arq import *
+import ZM_arq
 
+ZM_arq.escada_inteira[0] = True
 T, A1, A2, S1, S2, S3 = 0.15, 5.2, 10.25, -5.0, -10.0, -15.0
 eixo_core = (0.0, -20.5)
 lado_core, corte_core, topo_core = 13.6, 7.97, 11.5

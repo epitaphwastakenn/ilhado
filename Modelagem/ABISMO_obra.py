@@ -109,7 +109,7 @@ def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, see
             sorte = rng.random()
             if sorte > e['tinta'] + e['relevo']: continue
             cor = rng.choice(e['raros']) if rng.random() < 0.12 else rng.choice(e['tons'])
-            z = e['alto'] * rng.uniform(0.7, 1.4) if sorte < e['relevo'] else 0.018
+            z = max(0.018, e['alto'] * rng.uniform(0.7, 1.4)) if sorte < e['relevo'] else 0.018
             a, c, d, f = ponto(u0, v0, z), ponto(u1, v0, z), ponto(u1, v1, 0.012), ponto(u0, v1, 0.012)
             b.d.quad(a, c, d, f, cor)
             if z > 0.03: b.d.quad(ponto(u0, v0, 0), ponto(u1, v0, 0), c, a, tom(cor) if cor in sombras else 'CastleRoofDark')

@@ -103,7 +103,7 @@ def container_mer(b, x, y, z, yaw=0, cor='AirlinerTeal', comp=6.0, aberto=True, 
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
         for s in (-1, 1):
-            b.k.tijolo(min(s * w / 2, s * (w / 2 - t)), 0.12, -comp / 2, max(s * w / 2, s * (w / 2 - t)), h - 0.1, comp / 2, cor, sem='bc')
+            b.k.tijolo(min(s * (w / 2 - 0.006), s * (w / 2 - t)), 0.12, -comp / 2 + 0.006, max(s * (w / 2 - 0.006), s * (w / 2 - t)), h - 0.1, comp / 2 - 0.006, cor, sem='bc')
             n = 14
             for i in range(n):
                 if i % 2: continue
@@ -115,10 +115,10 @@ def container_mer(b, x, y, z, yaw=0, cor='AirlinerTeal', comp=6.0, aberto=True, 
         b.k.tijolo(-w / 2, h - 0.12, -comp / 2, w / 2, h, comp / 2, tom(cor) if cor in sombras else cor)
         b.solido(-w / 2, 0, -comp / 2, w / 2, 0.14, comp / 2)
         b.solido(-w / 2, h - 0.12, -comp / 2, w / 2, h, comp / 2)
-        b.k.tijolo(-w / 2, 0.12, -comp / 2, w / 2, h - 0.1, -comp / 2 + t, cor, sem='bc')
+        b.k.tijolo(-w / 2 + 0.006, 0.12, -comp / 2 + 0.006, w / 2 - 0.006, h - 0.1, -comp / 2 + t, cor, sem='bc')
         b.solido(-w / 2, 0, -comp / 2, w / 2, h, -comp / 2 + 0.12)
         for sx in (-1, 1):
-            for sz in (-1, 1): b.d.tijolo(sx * w / 2 - 0.09, 0, sz * comp / 2 - 0.09, sx * w / 2 + 0.09, h + 0.02, sz * comp / 2 + 0.09, 'SteelGrayDark')
+            for sz in (-1, 1): b.d.quina(sx * w / 2 - 0.09, -0.004, sz * comp / 2 - 0.09, sx * w / 2 + 0.09, h + 0.02, sz * comp / 2 + 0.09, 'SteelGrayDark', ch=0.016, eixo=1)
         for s in (-1, 1):
             giro_ = (100 if s > 0 else -100) if aberto and (s > 0 or rng.random() < 0.5) else 0
             with b.frame(s * (w / 2 - 0.04), 0, comp / 2, giro_ * 1):

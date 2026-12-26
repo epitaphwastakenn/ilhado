@@ -183,11 +183,27 @@ class Kit:
                 faces.append(f)
         for end, wanted in ((0, caps[0]), (-1, caps[1])):
             if not wanted: continue
-            f = self.bm.faces.new(rows[end])
+            f = self.bm.faces.new(rows[end][::-1] if end == 0 else rows[end])
             f.material_index = self.slot(colors(0 if end == 0 else len(rows) - 2, 0) if callable(colors) else colors)
             faces.append(f)
-        self.closed(faces, inside_out)
+        lado = self.volume([[v.co for v in row] for row in rows])
+        if lado == 0: self.closed(faces, inside_out)
+        elif (lado < 0) != inside_out:
+            for f in faces: f.normal_flip()
         return faces
+
+    def volume(self, rows):
+        o = rows[0][0].copy()
+        rows = [[p - o for p in row] for row in rows]
+        n, soma, escala = len(rows[0]), 0.0, 0.0
+        for a, b in zip(rows, rows[1:]):
+            for k in range(n):
+                p, q, r, s = a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]
+                soma += p.dot(q.cross(r)) + p.dot(r.cross(s))
+                escala = max(escala, p.length, r.length)
+        for row, sinal in ((rows[0], -1), (rows[-1], 1)):
+            for q, r in zip(row[1:], row[2:]): soma += sinal * row[0].dot(q.cross(r))
+        return 0 if abs(soma) < escala ** 3 * 1e-7 or abs(soma) < 1e-12 else soma
 
     def rise(self, faces):
         for f in faces:

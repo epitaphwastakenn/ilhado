@@ -552,17 +552,19 @@ def varal_luzes(b, p, q, folga=0.7, passo=1.5, cores=('TorchGlow', 'Flash', 'Tor
 
 
 def bandeirolas(b, p, q, folga=0.6, passo=0.42, cores=('CastleBanner', 'AgedGold', 'CastleRoof', 'ClothWhite'), seed=1):
+    rng = random.Random(seed)
     p, q = Vector(p), Vector(q)
     L = (q - p).length
     n = max(3, round(L / passo))
     pos = lambda t: p.lerp(q, t) - Vector((0, folga * 4 * t * (1 - t), 0))
-    b.d.path([pos(i / 8) for i in range(9)], 0.012, 3, 'Rope', smooth=False)
+    m = max(8, min(24, n))
+    b.d.path([pos(i / m) for i in range(m + 1)], 0.012, 4, 'Rope', smooth=False)
     for i in range(n):
-        a, c = pos((i + 0.12) / n), pos((i + 0.88) / n)
-        f = [a, c, (a + c) / 2 - Vector((0, 0.3, 0))]
+        a, c = pos((i + 0.14) / n), pos((i + 0.86) / n)
+        w = (c - a).length / 2
         cor = cores[i % len(cores)]
-        b.d.pol(f, cor)
-        b.d.pol(f[::-1], tom(cor))
+        pano_no_fio(b.d, a, c, [(-w, 0.012), (w, 0.012), (w * 0.94, -0.05), (0, -0.33), (-w * 0.94, -0.05)], 0.004, cor, None, rng.uniform(-0.05, 0.05))
+        pano_no_fio(b.d, a, c, [(-w - 0.004, 0.018), (w + 0.004, 0.018), (w + 0.004, -0.034), (-w - 0.004, -0.034)], 0.016, tom(cor))
 
 
 def varal_roupa(b, p, q, seed=1, folga=0.35):
@@ -570,18 +572,31 @@ def varal_roupa(b, p, q, seed=1, folga=0.35):
     p, q = Vector(p), Vector(q)
     L = (q - p).length
     pos = lambda t: p.lerp(q, t) - Vector((0, folga * 4 * t * (1 - t), 0))
-    b.d.path([pos(i / 6) for i in range(7)], 0.012, 3, 'Rope', smooth=False)
+    m = max(8, round(L / 0.6))
+    b.d.path([pos(i / m) for i in range(m + 1)], 0.012, 4, 'Rope', smooth=False)
     u = 0.35
     while u < L - 0.7:
-        w, h = rng.uniform(0.35, 0.75), rng.uniform(0.45, 0.95)
+        tipo = rng.choice(('camisa', 'calca', 'lencol', 'toalha', 'vestido', 'meia'))
+        w = {'camisa': 0.62, 'calca': 0.44, 'lencol': rng.uniform(0.8, 1.0), 'toalha': 0.42, 'vestido': 0.5, 'meia': 0.16}[tipo]
+        if u + w > L - 0.2: break
         cor = rng.choice(('ClothWhite', 'Canvas', 'CastleBannerDark', 'ClothNavy', 'KhakiLight', 'PlasterSky', 'ClothBrown'))
-        a, c = pos(u / L), pos(min(1, (u + w) / L))
+        a, c = pos(u / L), pos((u + w) / L)
+        l, y = w / 2, 0.012
+        forma = {
+            'camisa': [(-0.3 * w, y), (0.3 * w, y), (l, -0.12), (l * 0.86, -0.26), (0.3 * w, -0.17), (0.31 * w, -0.66), (-0.31 * w, -0.66), (-0.3 * w, -0.17), (-l * 0.86, -0.26), (-l, -0.12)],
+            'calca': [(-l, y), (l, y), (l * 1.02, -0.8), (l * 0.3, -0.8), (0, -0.26), (-l * 0.3, -0.8), (-l * 1.02, -0.8)],
+            'lencol': [(-l, y), (l, y), (l, -0.86), (0, -0.9), (-l, -0.85)],
+            'toalha': [(-l, y), (l, y), (l, -0.6), (-l, -0.6)],
+            'vestido': [(-0.28 * w, y), (0.28 * w, y), (0.34 * w, -0.14), (0.26 * w, -0.34), (l, -0.9), (-l, -0.9), (-0.26 * w, -0.34), (-0.34 * w, -0.14)],
+            'meia': [(-l, y), (l * 0.5, y), (l * 0.5, -0.24), (l * 1.4, -0.32), (l * 1.2, -0.4), (-l * 0.7, -0.36)]}[tipo]
+        ar = rng.uniform(-0.12, 0.12)
+        pano_no_fio(b.d, a, c, forma, 0.006, cor, None, ar)
+        if tipo == 'toalha': pano_no_fio(b.d, a, c, [(-l - 0.003, -0.52), (l + 0.003, -0.52), (l + 0.003, -0.603), (-l - 0.003, -0.603)], 0.0135, tom(cor) if tom(cor) != cor else 'KhakiLight', None, ar)
         d = (c - a).normalized()
-        fora = Vector((-d.z, 0, d.x)) * rng.uniform(-0.14, 0.14)
-        m = [a, c, c - Vector((0, h, 0)) + fora, a - Vector((0, h * rng.uniform(0.92, 1.05), 0)) + fora * 0.6]
-        b.d.quad(*m[::-1], cor)
-        b.d.quad(*m, tom(cor))
-        u += w + rng.uniform(0.12, 0.4)
+        for s in ((-0.26, 0.26) if tipo != 'meia' else (0,)):
+            e = (a + c) / 2 + d * w * s
+            b.d.quina(e.x - 0.011, e.y - 0.045, e.z - 0.02, e.x + 0.011, e.y + 0.035, e.z + 0.02, 'WoodLight')
+        u += w + rng.uniform(0.12, 0.35)
 
 
 simbolos = {}
@@ -595,8 +610,7 @@ def simbolo(nome):
 
 
 def chapa(k, pts, z, cor, esp=0.02):
-    for s in (1, -1):
-        k.pol([(x, y, z + esp * s) for x, y in (pts if s > 0 else pts[::-1])], cor)
+    k.chapa(pts, z - esp, z + esp, cor)
 
 
 def roda_pts(cx, cy, r, n=10, giro=0.0, rx=1.0): return [(cx + math.cos(giro + math.tau * i / n) * r * rx, cy + math.sin(giro + math.tau * i / n) * r) for i in range(n)]
@@ -682,8 +696,8 @@ def placa_loja(b, x, y, z, yaw, qual, s=1.0, cor='WoodDark', braco=1.0):
         m, w = braco * 0.62, 0.42 * s
         for d in (-w * 0.7, w * 0.7): k.tube((0, 0.21, m + d), (0, -0.02, m + d), 0.01, None, 3, 'MetalDark', (False, False))
         with b.frame(0, -0.02 - 0.42 * s, m, 90, 0, 0, s):
-            chapa(k, [(-0.44, -0.4), (0.44, -0.4), (0.44, 0.34), (0.3, 0.42), (-0.3, 0.42), (-0.44, 0.34)], 0, cor, 0.016)
-            chapa(k, [(-0.39, -0.35), (0.39, -0.35), (0.39, 0.31), (0.27, 0.37), (-0.27, 0.37), (-0.39, 0.31)], 0, 'PlankLight', 0.019)
+            chapa(k, [(-0.44, -0.4), (0.44, -0.4), (0.44, 0.34), (0.3, 0.42), (-0.3, 0.42), (-0.44, 0.34)], 0, cor, 0.011)
+            chapa(k, [(-0.39, -0.35), (0.39, -0.35), (0.39, 0.31), (0.27, 0.37), (-0.27, 0.37), (-0.39, 0.31)], 0, 'PlankLight', 0.0158)
             simbolos[qual](k, b.g, 0)
 
 
@@ -846,9 +860,13 @@ def cesto(b, x, y, z, coisa='cogumelo', s=1.0, seed=1, camada='m'):
 
 def banco_rua(b, x, y, z, yaw=0, w=1.8, cor='CastleStoneLight'):
     with b.frame(x, y, z, yaw):
-        b.d.tijolo(-w / 2, 0.38, -0.24, w / 2, 0.48, 0.24, cor)
-        for s in (-1, 1): b.d.tijolo(s * (w / 2 - 0.28) - 0.12, 0, -0.18, s * (w / 2 - 0.28) + 0.12, 0.38, 0.18, 'CastleStone', sem='bc')
-        b.solido(-w / 2, 0, -0.24, w / 2, 0.48, 0.24)
+        k = b.d
+        escura = tom(cor) if tom(cor) != cor else 'CastleStone'
+        k.box((0, 0.425, 0), (w, 0.115, 0.48), cor, bevel=0.022)
+        k.quina(-w / 2 + 0.07, 0.33, -0.17, w / 2 - 0.07, 0.372, 0.17, escura, ch=0.012, eixo=0)
+        for s in (-1, 1):
+            with b.frame(s * (w / 2 - 0.32), 0, 0, 90): k.chapa([(-0.2, 0), (0.2, 0), (0.2, 0.07), (0.13, 0.12), (0.105, 0.2), (0.13, 0.27), (0.17, 0.335), (-0.17, 0.335), (-0.13, 0.27), (-0.105, 0.2), (-0.13, 0.12), (-0.2, 0.07)], -0.085, 0.085, escura, ch=0.014)
+        b.solido(-w / 2, 0, -0.22, w / 2, 0.48, 0.22)
 
 
 def poste_lume(b, x, y, z, yaw=0, h=3.1, alcance=10.0, forca=2.0, dupla=False, cor='TorchGlow', luz_=True):
@@ -913,14 +931,14 @@ def tear(b, x, y, z, yaw=0, cor='CastleBanner', seed=1):
         k = b.m
         w, d, h = 1.7, 1.5, 1.75
         for sx in (-1, 1):
-            for sz in (-1, 1): k.tijolo(sx * w / 2 - 0.05, 0, sz * d / 2 - 0.05, sx * w / 2 + 0.05, h if sz < 0 else 1.0, sz * d / 2 + 0.05, 'WoodDark', sem='b')
-            k.tijolo(sx * w / 2 - 0.04, 0.85, -d / 2, sx * w / 2 + 0.04, 0.95, d / 2, 'WoodDark')
-            k.tijolo(sx * w / 2 - 0.04, 0.15, -d / 2, sx * w / 2 + 0.04, 0.23, d / 2, 'WoodDark')
+            for sz in (-1, 1): k.quina(sx * w / 2 - 0.05, 0, sz * d / 2 - 0.05, sx * w / 2 + 0.05, h - 0.02 if sz < 0 else 1.0, sz * d / 2 + 0.05, 'WoodDark', sem='b', ch=0.014, eixo=1)
+            k.quina(sx * w / 2 - 0.035, 0.85, -d / 2, sx * w / 2 + 0.035, 0.95, d / 2, 'PlankDark', sem='tf', ch=0.012, eixo=2)
+            k.quina(sx * w / 2 - 0.035, 0.15, -d / 2, sx * w / 2 + 0.035, 0.23, d / 2, 'PlankDark', sem='tf', ch=0.012, eixo=2)
         k.tube((-w / 2, 0.92, d / 2), (w / 2, 0.92, d / 2), 0.08, None, 8, 'WoodLight')
         k.tube((-w / 2, 0.92, -d / 2), (w / 2, 0.92, -d / 2), 0.1, None, 8, 'WoodLight')
-        k.tijolo(-w / 2 - 0.05, h - 0.1, -d / 2 - 0.05, w / 2 + 0.05, h, -d / 2 + 0.05, 'WoodLight')
+        k.quina(-w / 2 - 0.09, h - 0.1, -d / 2 - 0.065, w / 2 + 0.09, h, -d / 2 + 0.065, 'WoodLight', ch=0.016, eixo=0)
         k.quad((-w / 2 + 0.12, 1.0, d / 2), (w / 2 - 0.12, 1.0, d / 2), (w / 2 - 0.12, 0.99, 0.05), (-w / 2 + 0.12, 0.99, 0.05), cor)
-        for i in range(3): k.quad((-w / 2 + 0.12, 1.003, d / 2 - 0.12 - i * 0.2), (w / 2 - 0.12, 1.003, d / 2 - 0.12 - i * 0.2), (w / 2 - 0.12, 1.001, d / 2 - 0.18 - i * 0.2), (-w / 2 + 0.12, 1.001, d / 2 - 0.18 - i * 0.2), 'AgedGold')
+        for i in range(3): k.quad((-w / 2 + 0.12, 1.012, d / 2 - 0.12 - i * 0.2), (w / 2 - 0.12, 1.012, d / 2 - 0.12 - i * 0.2), (w / 2 - 0.12, 1.009, d / 2 - 0.18 - i * 0.2), (-w / 2 + 0.12, 1.009, d / 2 - 0.18 - i * 0.2), 'AgedGold')
         for i in range(12):
             u = -w / 2 + 0.16 + (w - 0.32) * i / 11
             k.quad((u - 0.008, 0.99, 0.05), (u + 0.008, 0.99, 0.05), (u + 0.008, 0.99, -d / 2), (u - 0.008, 0.99, -d / 2), 'Rope')
@@ -1012,31 +1030,51 @@ def ervas(b, a, c, y, n=7, seed=1, cores=('CavernMoss', 'CavernGrass', 'FungusCa
 def barco(b, x, y, z, yaw=0, comp=3.4, w=1.15, cor='WoodDark', dentro_='PlankDark', roll=0, remos=True, camada='d', solido=True):
     with b.frame(x, y, z, yaw, 0, roll):
         k = getattr(b, camada)
+        fator = lambda t: max(0.0, math.sin(math.pi * min(1.0, 0.16 + t * 0.84))) ** 0.6 if t < 0.999 else 0.0
+        sobe = lambda t: 0.26 * max(0.0, t - 0.45) ** 2 * 3.3 + 0.1 * max(0.0, 0.4 - t) ** 2 * 6
         n = 7
-        sec = []
-        for i in range(n):
-            t = i / (n - 1)
-            u = (t - 0.5) * comp
-            f = math.sin(math.pi * min(1, max(0.02, t * 0.94 + 0.03))) ** 0.62
-            sobe = 0.18 * abs(t - 0.5) ** 2 * 4
-            sec.append((u, w / 2 * f, sobe))
-        for (u0, a0, s0), (u1, a1, s1) in zip(sec, sec[1:]):
-            for s in (-1, 1):
-                f0, f1 = [(s * a0 * 0.45, 0.02 + s0 * 0.5, u0), (s * a0 * 0.9, 0.26 + s0, u0), (s * a0, 0.52 + s0, u0)], [(s * a1 * 0.45, 0.02 + s1 * 0.5, u1), (s * a1 * 0.9, 0.26 + s1, u1), (s * a1, 0.52 + s1, u1)]
-                for j in range(2):
-                    q = (f0[j], f1[j], f1[j + 1], f0[j + 1])
-                    k.quad(*(q if s < 0 else q[::-1]), cor if j else tom(cor))
-                    q = [Vector(p) * 1.0 - Vector((s * 0.05, -0.03, 0)) for p in q]
-                    k.quad(*(q[::-1] if s < 0 else q), dentro_)
-                q = (f0[2], f1[2], (s * (a1 - 0.07), 0.53 + s1, u1), (s * max(0, a0 - 0.07), 0.53 + s0, u0))
-                k.quad(*(q if s < 0 else q[::-1]), 'WoodLight')
-            k.quad((-a0 * 0.45, 0.06 + s0 * 0.5, u0), (-a1 * 0.45, 0.06 + s1 * 0.5, u1), (a1 * 0.45, 0.06 + s1 * 0.5, u1), (a0 * 0.45, 0.06 + s0 * 0.5, u0), dentro_)
-            k.quad((a0 * 0.45, 0.02 + s0 * 0.5, u0), (a1 * 0.45, 0.02 + s1 * 0.5, u1), (-a1 * 0.45, 0.02 + s1 * 0.5, u1), (-a0 * 0.45, 0.02 + s0 * 0.5, u0), tom(cor))
-        for t in (-0.18, 0.2): k.tijolo(-w * 0.44, 0.36, t * comp - 0.12, w * 0.44, 0.41, t * comp + 0.12, 'WoodLight')
-        if remos:
-            for s in (-1, 1):
-                k.tube((s * 0.12, 0.44, -comp * 0.3), (s * 0.3, 0.5, comp * 0.36), 0.022, None, 5, 'WoodLight')
-                k.tijolo(s * 0.3 - 0.07, 0.48, comp * 0.34, s * 0.3 + 0.07, 0.51, comp * 0.34 + 0.42, 'WoodLight')
+
+        def costela(t, folga):
+            a, s, u = max(0.022, w / 2 * fator(t)) - folga, sobe(t), (t - 0.5) * comp
+            a = max(0.004, a)
+            return [(-a, 0.52 + s, u), (-a * 0.93, 0.27 + s * 0.9, u), (-a * 0.5, 0.03 + s * 0.55 + folga, u), (a * 0.5, 0.03 + s * 0.55 + folga, u), (a * 0.93, 0.27 + s * 0.9, u), (a, 0.52 + s, u)]
+        ts = [i / (n - 1) for i in range(n)]
+        fora, dentro__ = [costela(t, 0.0) for t in ts], [costela(min(t, 0.975), 0.045) for t in ts]
+        dentro__[0] = [(p[0], p[1], p[2] + 0.05) for p in dentro__[0]]
+        for i in range(n - 1):
+            for j in range(5):
+                a, c, d, e = fora[i][j], fora[i + 1][j], fora[i + 1][j + 1], fora[i][j + 1]
+                k.quad(a, e, d, c, cor if j in (0, 4) else tom(cor))
+                a, c, d, e = dentro__[i][j], dentro__[i + 1][j], dentro__[i + 1][j + 1], dentro__[i][j + 1]
+                k.quad(a, c, d, e, dentro_ if (i + j) % 2 else 'WoodDark' if dentro_ != 'WoodDark' else 'PlankDark')
+            for j, s in ((0, -1), (5, 1)):
+                a, c, d, e = [Vector(p) for p in (fora[i][j], fora[i + 1][j], dentro__[i + 1][j], dentro__[i][j])]
+                lado = Vector((s * 0.028, 0, 0))
+                sec = lambda f, g: [f + lado - Vector((0, 0.045, 0)), f + lado + Vector((0, 0.012, 0)), g - lado * 0.4 + Vector((0, 0.012, 0)), g - lado * 0.4 - Vector((0, 0.045, 0))]
+                k.rings([sec(a, e), sec(c, d)], 'WoodLight', (i == 0, i == n - 2))
+        k.pol(fora[0][::-1], cor)
+        k.pol(dentro__[0], dentro_)
+        k.quina(-w / 2 * fator(0) - 0.02, 0.5 + sobe(0), -comp / 2 - 0.022, w / 2 * fator(0) + 0.02, 0.56 + sobe(0), -comp / 2 + 0.055, 'WoodLight', ch=0.012, eixo=0)
+        topo = 0.52 + sobe(1.0)
+        k.rings([[(sx * 0.03, yy, u + sz * 0.03) for sx, sz in ((-1, -1), (1, -1), (0.4, 1), (-0.4, 1))] for yy, u in ((0.1, comp * 0.44), (0.3, comp / 2 + 0.0), (topo, comp / 2 + 0.03), (topo + 0.14, comp / 2 + 0.05))], 'WoodLight')
+        k.rings([[(sx * 0.024, yy - dy, u) for sx, dy in ((-1, 0), (1, 0), (1, 0.05), (-1, 0.05))] for yy, u in ((0.04 + sobe(0) * 0.55, -comp / 2 - 0.01), (0.035, -comp * 0.25), (0.035, comp * 0.12), (0.16, comp * 0.45))], tom(cor))
+        for t in (0.2, 0.5, 0.74):
+            a = w / 2 * fator(t) - 0.02
+            k.quina(-a, 0.36 + sobe(t), (t - 0.5) * comp - 0.13, a, 0.405 + sobe(t), (t - 0.5) * comp + 0.13, 'WoodLight', sem='ed', ch=0.012, eixo=0)
+        for t in (0.33, 0.62):
+            p = costela(t, 0.04)
+            for q, r in zip(p, p[1:]): k.viga(q, r, 0.05, 0.032, 'WoodDark' if dentro_ != 'WoodDark' else 'PlankDark', sem='tf')
+        k.argola((0, topo - 0.12, comp / 2 + 0.065), 0.045, 0.01, 'MetalDark', 7, 'x')
+        for s in (-1, 1):
+            t = 0.56
+            a, u = w / 2 * fator(t), (t - 0.5) * comp
+            k.viga((s * (a + 0.0), 0.5 + sobe(t), u - 0.045), (s * (a + 0.0), 0.62 + sobe(t), u - 0.05), 0.018, 0.018, 'MetalDark')
+            k.viga((s * (a + 0.0), 0.5 + sobe(t), u + 0.045), (s * (a + 0.0), 0.62 + sobe(t), u + 0.05), 0.018, 0.018, 'MetalDark')
+            if remos:
+                p, q = Vector((s * 0.16, 0.43, -comp * 0.3)), Vector((s * 0.24, 0.45 + sobe(0.74), comp * 0.34))
+                k.path([p, p.lerp(q, 0.12), p.lerp(q, 0.14), q], (0.018, 0.018, 0.026, 0.024), 5, 'WoodLight', smooth=False)
+                d = (q - p).normalized()
+                with b.frame(q.x, q.y, q.z, math.degrees(math.atan2(d.x, d.z)), -math.degrees(math.asin(d.y))): k.rings([[(sx * r, sy * 0.012, zz) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for r, zz in ((0.02, -0.05), (0.062, 0.06), (0.072, 0.24), (0.055, 0.3))], 'PlankLight')
         if solido: b.casco([(s * w * 0.48, 0.52, u) for s in (-1, 1) for u in (-comp * 0.32, comp * 0.32)] + [(0, 0.65, -comp / 2), (0, 0.65, comp / 2)] + [(s * 0.2, 0, u) for s in (-1, 1) for u in (-comp * 0.34, comp * 0.34)])
 
 
@@ -1059,15 +1097,17 @@ def peixes_varal(b, a, c, y, n=6, seed=1):
     rng = random.Random(seed)
     a, c = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
     d = (c - a).normalized()
-    b.m.path([a, c], 0.014, 4, 'WoodDark', smooth=False)
+    fora = Vector((-d.z, 0, d.x))
+    k = b.m
+    k.path([a, c], 0.014, 4, 'WoodDark', smooth=False)
     for i in range(n):
         p = a.lerp(c, (i + 0.5) / n)
-        h, w = rng.uniform(0.32, 0.48), rng.uniform(0.07, 0.1)
-        f = [(0, 0), (w * 0.5, -0.05), (w, -h * 0.5), (w * 0.35, -h * 0.85), (w * 0.8, -h), (-w * 0.8, -h), (-w * 0.35, -h * 0.85), (-w, -h * 0.5), (-w * 0.5, -0.05)]
-        q = [p + d * u + Vector((0, v - 0.03, 0)) for u, v in f]
+        h, w = rng.uniform(0.32, 0.48), rng.uniform(0.06, 0.085)
         cor = rng.choice(('DeepSkin', 'PlasterSky', 'DeepPale'))
-        b.m.pol(q, cor)
-        b.m.pol(q[::-1], cor)
+        linhas = [[p + d * u * r + fora * v * g + Vector((0, t * h - 0.02, 0)) for u, v in ((1, 0), (0.45, 0.8), (-0.45, 0.8), (-1, 0), (-0.45, -0.8), (0.45, -0.8))] for r, g, t in ((0.015, 0.012, 0.0), (w * 0.62, w * 0.42, -0.14), (w, w * 0.5, -0.42), (w * 0.55, w * 0.3, -0.72), (w * 0.2, w * 0.14, -0.86), (w * 0.95, w * 0.08, -1.0))]
+        k.rings(linhas, lambda i_, s: tom(cor) if i_ in (0, 4) else cor)
+        for s in (-1, 1): k.blob(tuple(p + fora * s * w * 0.36 + d * w * 0.1 + Vector((0, -0.12 * h, 0))), 0.012, 'Soot', 0)
+        k.path([p + Vector((0, 0.016, 0)), p - Vector((0, 0.03, 0))], 0.006, 3, 'Rope', smooth=False)
 
 
 def roda_oleiro(b, x, y, z, yaw=0):
@@ -1454,3 +1494,14 @@ def anda_por(nome, inicio, terreno):
     with open('anda_%s.txt' % nome, 'w', encoding='utf8') as f: f.write(texto)
     print('ANDA', nome, {k: len(v) for k, v in volta[2].items()} or 'tudo alcancado')
     return volta
+
+
+def pano_no_fio(k, a, c, pts, esp, cor, borda=None, vento_=0.0):
+    a, c = Vector(a), Vector(c)
+    d = (c - a).normalized()
+    fora = Vector((-d.z, 0, d.x)).normalized()
+    meio = (a + c) / 2
+    if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) < 0: pts = pts[::-1]
+    fundo = max(1e-3, -min(v for _, v in pts))
+    faz = lambda s: [meio + d * u + Vector((0, v, 0)) + fora * (s * esp + vento_ * (max(0.0, -v) / fundo) ** 1.6 + 0.018 * math.sin(u * 9 + v * 5) * min(1.0, -v * 3 if v < 0 else 0)) for u, v in pts]
+    k.rings([faz(-1), faz(1)], cor)

@@ -655,7 +655,7 @@ namespace Ilhado
         void SpawnCrate(PoiCrateSpot spot)
         {
             if (spot.poiIndex < 0 || spot.poiIndex >= sites.Count) return;
-            if (sites[spot.poiIndex].info.kind == PoiKind.DeadZone) spot.yaw = PoiDeadZone.FaceOpen(spot.position, spot.yaw);
+            if (sites[spot.poiIndex].info.kind == PoiKind.DeadZone || terrain.biome == Biome.Cavern) spot.yaw = PoiDeadZone.FaceOpen(spot.position, spot.yaw);
             CrateStyle style = PoiCrateStyles.Choose(this, spot, sites);
             GameObject prefab = (int)style < cratePrefabs.Length ? cratePrefabs[(int)style] : lootCratePrefab;
             if (prefab == null) return;

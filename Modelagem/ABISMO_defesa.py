@@ -16,12 +16,17 @@ def tocha(b, x, y, z, yaw=0, alcance=9.0, acesa=True, seed=1):
     with b.frame(x, y, z, yaw):
         na_parede(b, 'tocha', 0.2, -0.4, 0.3)
         k = b.d
-        k.tijolo(-0.07, -0.42, 0.0, 0.07, 0.06, 0.035, 'MetalDark', sem='t')
-        k.tube((0, -0.3, 0.02), (0, -0.12, 0.2), 0.022, None, 4, 'MetalDark', (False, False))
-        k.tube((0, -0.42, 0.16), (0, 0.1, 0.26), 0.032, 0.045, 6, 'WoodDark')
-        k.tube((0, 0.02, 0.245), (0, 0.17, 0.275), 0.055, 0.1, 6, 'MetalDark', (True, False))
-        k.tube((0, 0.08, 0.255), (0, 0.15, 0.27), 0.06, 0.085, 6, 'Soot')
+        k.chapa([(-0.055, -0.46), (0.055, -0.46), (0.075, -0.34), (0.075, 0.0), (0.045, 0.07), (0, 0.11), (-0.045, 0.07), (-0.075, 0.0), (-0.075, -0.34)], 0.0, 0.026, 'MetalDark')
+        for v in (-0.36, 0.0): k.cravo(0, v, 0.026, 0.02, 0.013, 'z', cor='AgedGoldDark')
+        k.path([(0, -0.3, 0.02), (0, -0.31, 0.1), (0, -0.24, 0.17)], 0.02, 3, 'MetalDark', (False, False), False)
+        k.path([(0, -0.03, 0.02), (0, -0.05, 0.12), (0, -0.02, 0.185)], 0.02, 3, 'MetalDark', (False, False), False)
+        with b.frame(0, -0.13, 0.205, 0, 11):
+            for h in (-0.1, 0.11): k.torneia([(0.036, -0.02), (0.06, 0), (0.036, 0.02)], 'MetalDark', 6, (0, h, 0), tampas=(False, False), liso=False)
+            k.torneia([(0.02, -0.34), (0.03, -0.24), (0.042, 0.19)], 'WoodDark', 6, tampas=(True, False), liso=False)
+            k.torneia([(0.046, 0.15), (0.064, 0.18), (0.112, 0.295), (0.104, 0.31), (0.07, 0.245)], 'MetalDark', 7, tampas=(True, False), liso=False)
+            k.torneia([(0.075, 0.24), (0.05, 0.325)], 'Soot', 6, tampas=(False, True), liso=False)
         if acesa:
+            for i in range(2): b.g.blob((math.cos(i * 1.7) * 0.045, 0.165, 0.262 + math.sin(i * 1.7) * 0.045), 0.03, ('Ember', 'Fire')[i % 2], 0)
             chama(b, 0, 0.1, 0.265, 1.0, 'pv', seed)
             b.marca('tocha', '', 0, 0.17, 0.27, 0, alcance)
 
@@ -314,24 +319,46 @@ def estandarte(b, x, y, z, yaw=0, w=1.1, h=3.2, cor='CastleBanner', faixa='AgedG
         na_parede(b, 'estandarte', w, -h, 0)
         k = getattr(b, camada)
         if vara:
-            k.tube((-w / 2 - 0.16, 0, 0.12), (w / 2 + 0.16, 0, 0.12), 0.035, None, 6, 'WoodDark')
-            for s in (-1, 1): k.blob((s * (w / 2 + 0.18), 0, 0.12), 0.065, 'AgedGold', 0)
-            for s in (-0.3, 0.3): k.tube((s * w, 0.02, 0.0), (s * w, 0.02, 0.12), 0.02, None, 4, 'MetalDark', (False, False))
-        n, m = 4, 5
-        onda = lambda i, j: 0.12 + 0.045 * math.sin(i * 1.7 + seed) * (j / m) + 0.03 * math.sin(j * 1.3 + seed * 2)
-        fim = [h * (1 - (0.14 if ponta == 'v' and i in (1, 3) else 0.0) - (0.26 if ponta == 'v' and i == 2 else 0) - rng.random() * rasgado) for i in range(n + 1)]
-        pt = lambda i, j: (-w / 2 + w * i / n, -fim[i] * j / m, onda(i, j))
+            k.torneia([(0.028, -w / 2 - 0.16), (0.034, 0), (0.028, w / 2 + 0.16)], 'WoodDark', 7, (0, 0, 0.12), 'x', liso=False)
+            for s in (-1, 1): k.torneia([(0.03, 0), (0.06, 0.03), (0.05, 0.07), (0.022, 0.09), (0.004, 0.15)] if s > 0 else [(0.004, -0.15), (0.022, -0.09), (0.05, -0.07), (0.06, -0.03), (0.03, 0)], 'AgedGold', 7, (s * (w / 2 + 0.14), 0, 0.12), 'x', liso=False)
+            for s in (-0.3, 0.3):
+                k.chapa([(s * w - 0.035, -0.09), (s * w + 0.035, -0.09), (s * w + 0.035, 0.07), (s * w - 0.035, 0.07)], 0.0, 0.016, 'MetalDark')
+                k.path([(s * w, -0.05, 0.012), (s * w, -0.06, 0.09), (s * w, -0.045, 0.125), (s * w, 0.0, 0.165)], 0.014, 4, 'MetalDark', (False, True), False)
+        n, m, e = 4, 4, 0.007
+        fim = []
+        for i in range(n + 1):
+            t = abs(i / n * 2 - 1)
+            corte = 0.26 * (1 - t) if ponta == 'v' else 0.0
+            fim.append(h * (1 - corte - rng.random() * rasgado * (0.4 if i in (0, n) else 0.7)))
+
+        def pt(u, v, q=0.0):
+            i = min(n - 1, int(u * n))
+            f = u * n - i
+            baixo = fim[i] * (1 - f) + fim[i + 1] * f
+            onda = 0.03 * math.cos(u * math.pi * 3.0 + seed) * (0.35 + 0.65 * v) + 0.022 * v * math.sin(v * 3.1 + seed * 2)
+            return (-w / 2 + w * u, -baixo * v, 0.12 + 0.036 * (1 if v == 0 else 0.0) + onda * (0 if v == 0 else 1) + q)
+        us, vs = [i / n for i in range(n + 1)], [j / m for j in range(m + 1)]
         for i in range(n):
             for j in range(m):
-                a, c0, d, e = pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j)
-                k.quad(a, c0, d, e, cor)
-                k.quad(e, d, c0, a, tom(cor))
-        for s in (0, n):
-            for j in range(m):
-                a, c0 = pt(s, j), pt(s, j + 1)
-                u = 0.09 if s == 0 else -0.09
-                k.quad((a[0], a[1], a[2] + 0.008), (c0[0], c0[1], c0[2] + 0.008), (c0[0] + u, c0[1], c0[2] + 0.008), (a[0] + u, a[1], a[2] + 0.008), faixa) if s == 0 else k.quad((a[0] + u, a[1], a[2] + 0.008), (c0[0] + u, c0[1], c0[2] + 0.008), (c0[0], c0[1], c0[2] + 0.008), (a[0], a[1], a[2] + 0.008), faixa)
-        if emblema: emblema_lume(k, 0, -h * 0.36, 0.2, w * 0.36, faixa)
+                a, c0, d, g = pt(us[i], vs[j], e), pt(us[i], vs[j + 1], e), pt(us[i + 1], vs[j + 1], e), pt(us[i + 1], vs[j], e)
+                k.quad(a, c0, d, g, cor)
+                a, c0, d, g = pt(us[i], vs[j], -e), pt(us[i], vs[j + 1], -e), pt(us[i + 1], vs[j + 1], -e), pt(us[i + 1], vs[j], -e)
+                k.quad(g, d, c0, a, tom(cor))
+            k.quad(pt(us[i], 1, -e), pt(us[i + 1], 1, -e), pt(us[i + 1], 1, e), pt(us[i], 1, e), tom(faixa) if rasgado == 0 else tom(cor))
+        for j in range(m):
+            for u, s in ((0.0, 1), (1.0, -1)):
+                q = [pt(u, vs[j], -e), pt(u, vs[j + 1], -e), pt(u, vs[j + 1], e), pt(u, vs[j], e)]
+                k.quad(*(q if s > 0 else q[::-1]), tom(faixa))
+                l = 0.085 / w
+                a, c0 = (u, u + l) if s > 0 else (u - l, u)
+                f = e + 0.009
+                k.quad(pt(a, vs[j], f), pt(a, vs[j + 1], f), pt(c0, vs[j + 1], f), pt(c0, vs[j], f), faixa)
+        if rasgado == 0:
+            for i in range(n):
+                a, c0 = Vector(pt(us[i], 1, e + 0.0125)), Vector(pt(us[i + 1], 1, e + 0.0125))
+                sobe = Vector((0, 0.085, 0))
+                k.quad(a, c0, c0 + sobe, a + sobe, faixa)
+        if emblema: emblema_lume(k, 0, -h * 0.36, 0.12 + e + 0.045, w * 0.34, faixa)
 
 
 def mastro(b, x, y, z, h=6.0, yaw=0, cor='CastleBanner', solto=True):
@@ -345,6 +372,7 @@ def mastro(b, x, y, z, h=6.0, yaw=0, cor='CastleBanner', solto=True):
 
 
 def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, camada='d', brilha=True):
+    from ABISMO_marcenaria import alvenaria
     with b.frame(x, y, z):
         n = 10
         anel = lambda raio, yy: [(math.sin(math.tau * i / n) * raio, yy, math.cos(math.tau * i / n) * raio) for i in range(n)]
@@ -355,7 +383,7 @@ def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, cama
             j = (i + 1) % n
             b.k.quad(fora[i], fora[j], topo[j], topo[i], 'CastleStoneDark')
             b.k.quad(dentro[j], dentro[i], fundo[i], fundo[j], 'SlateDark')
-            reveste(b, [fora[i], fora[j], topo[j], topo[i]], dict(estilo('escuro'), pedra=(0.3, 0.6), fiada=0.28, relevo=0.5), rng, i)
+            alvenaria(b.d, (fora[i][0], fora[i][2]), (fora[j][0], fora[j][2]), 0.0, 0.84, 0.21, (0.26, 0.4), ('CastleStone', 'StoneBlock', 'CastleStoneDark'), i + 3, 0.03)
             a, c = anel(r + 0.07, 0.85), anel(r - 0.3, 0.85)
             a2, c2 = anel(r + 0.07, 0.98), anel(r - 0.3, 0.98)
             b.k.quad(a[i], a[j], a2[j], a2[i], 'CastleStoneLight')
@@ -363,13 +391,16 @@ def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, cama
             b.k.quad(c[j], c[i], c2[i], c2[j], 'CastleStoneLight')
         (b.g if brilha else b.k).pol([(p[0], 0.4, p[2]) for p in anel(r - 0.24, 0)], agua_)
         b.casco([p for q in (anel(r, 0), anel(r + 0.05, 0.98)) for p in q])
-        for s in (-1, 1): b.d.tijolo(s * (r - 0.08) - 0.08, 0.95, -0.08, s * (r - 0.08) + 0.08, 2.5, 0.08, 'WoodDark')
-        b.d.tube((-r, 1.75, 0), (r + 0.25, 1.75, 0), 0.09, None, 7, 'WoodLight')
+        for s in (-1, 1): b.d.quina(s * (r - 0.08) - 0.08, 0.95, -0.08, s * (r - 0.08) + 0.08, 2.5, 0.08, 'WoodDark', sem='b', ch=0.018, eixo=1)
+        b.d.torneia([(0.05, -r - 0.06), (0.05, -r * 0.7), (0.1, -r * 0.68), (0.1, r * 0.68), (0.05, r * 0.7), (0.05, r + 0.25)], 'WoodLight', 8, (0, 1.75, 0), 'x', liso=False)
+        for i in range(6): b.d.torneia([(0.095, -0.03), (0.118, 0), (0.095, 0.03)], 'Rope', 8, (-0.12 + i * 0.056, 1.75, 0), 'x', (False, False), False)
         b.d.path([(r + 0.25, 1.75, 0), (r + 0.25, 1.45, 0), (r + 0.5, 1.45, 0)], 0.03, 4, 'MetalDark', smooth=False)
         telhado(b, -r - 0.15, r + 0.15, -0.8, 0.8, 2.45, 0.8, 'x', telha, 0.2, ponta=False, seed=5)
         if balde:
             b.d.tube((0.1, 1.72, 0), (0.1, 1.28, 0), 0.015, None, 4, 'Rope', (False, False))
-            b.d.tube((0.1, 1.0, 0), (0.1, 1.28, 0), 0.13, 0.16, 8, 'WoodDark', (True, False))
+            b.d.torneia([(0.12, 1.0), (0.155, 1.27), (0.135, 1.27), (0.11, 1.06)], 'WoodDark', 9, (0.1, 0, 0), liso=False)
+            for h in (1.05, 1.2): b.d.torneia([(0.128 + (h - 1.0) * 0.13 - 0.004, h - 0.016), (0.128 + (h - 1.0) * 0.13 + 0.004, h), (0.128 + (h - 1.0) * 0.13 - 0.001, h + 0.016)], 'MetalDark', 9, (0.1, 0, 0), tampas=(False, False), liso=False)
+            b.d.path([(-0.05, 1.26, 0), (0.0, 1.4, 0), (0.1, 1.45, 0), (0.2, 1.4, 0), (0.25, 1.26, 0)], 0.009, 4, 'MetalDark', smooth=False)
 
 
 def fonte(b, x, y, z, r=2.4, cor='CastleStoneLight', agua_='LumeCyan', andares=2, estatua=False, luz_=True):
@@ -462,14 +493,17 @@ def balista(b, x, y, z, yaw=0, s=1.0, armada=True):
 
 def sino(b, x, y, z, r=0.9, cor='AgedGold', viga=2.4):
     k = b.d
-    n = 12
-    anel = lambda q, h: [(x + math.cos(math.tau * i / n) * r * q, y + h * r, z + math.sin(math.tau * i / n) * r * q) for i in range(n)]
-    k.rings([anel(1.0, 0), anel(0.92, 0.18), anel(0.66, 0.7), anel(0.58, 1.15), anel(0.36, 1.42), anel(0.1, 1.5)], lambda i, q: 'AgedGoldDark' if i == 0 else cor, (False, True), True)
-    k.rings([anel(0.95, 0.0), anel(0.6, 0.7), anel(0.5, 1.15)], 'AgedGoldDark', (False, True), True, True)
-    k.tube((x, y + r * 1.0, z), (x + 0.1, y - 0.12, z), 0.04, 0.05, 5, 'MetalDark')
-    k.blob((x + 0.1, y - 0.12, z), 0.12, 'MetalDark', 0)
-    k.tijolo(x - viga / 2, y + r * 1.5, z - 0.12, x + viga / 2, y + r * 1.5 + 0.26, z + 0.12, 'WoodDark')
-    k.tube((x, y + r * 1.45, z), (x, y + r * 1.62, z), 0.1, None, 5, 'MetalDark')
+    n = 14
+    with b.frame(x, y, z, 0, 0, 0, r):
+        k.torneia([(0.94, 0.02), (1.0, 0.0), (1.02, 0.04), (0.96, 0.14), (0.84, 0.32), (0.7, 0.6), (0.62, 0.9), (0.585, 1.12), (0.5, 1.3), (0.34, 1.42), (0.12, 1.48)], lambda i, q: 'AgedGoldDark' if i in (0, 1, 2) and cor == 'AgedGold' else tom(cor) if i in (0, 1, 2) else cor, n, tampas=(False, True))
+        k.rings([[(math.cos(math.tau * (i + 0.5) / n) * q, h, math.sin(math.tau * (i + 0.5) / n) * q) for i in range(n)] for q, h in ((0.94, 0.02), (0.78, 0.3), (0.56, 0.9), (0.44, 1.2))], tom(cor), (False, True), True, True)
+        for h, q in ((0.42, 0.79), (0.5, 0.75), (1.08, 0.595), (1.16, 0.58)): k.torneia([(q - 0.012, h - 0.02), (q + 0.028, h), (q - 0.03, h + 0.02)], 'AgedGoldDark' if cor == 'AgedGold' else tom(cor), n, tampas=(False, False), liso=False)
+        for g in (0, 90):
+            with b.frame(0, 0, 0, g): k.path([(-0.13, 1.45, 0), (-0.15, 1.58, 0), (0, 1.68, 0), (0.15, 1.58, 0), (0.13, 1.45, 0)], 0.045, 5, tom(cor), smooth=False)
+    k.torneia([(0.03, 0.1), (0.035, r * 1.1)], 'MetalDark', 6, (x, y, z), liso=False)
+    k.torneia([(0.04, -0.2), (0.1, -0.15), (0.13, -0.05), (0.09, 0.06), (0.03, 0.12)], 'MetalDark', 8, (x, y, z), liso=False)
+    k.quina(x - viga / 2, y + r * 1.5 + 0.04, z - 0.13, x + viga / 2, y + r * 1.5 + 0.34, z + 0.13, 'WoodDark', ch=0.03, eixo=0)
+    for s in (-1, 1): k.rings([[(x + s * 0.24 + q, yy, zz) for yy, zz in ((y + r * 1.5 - 0.03, z - 0.17), (y + r * 1.5 - 0.03, z + 0.17), (y + r * 1.5 + 0.38, z + 0.17), (y + r * 1.5 + 0.38, z - 0.17))] for q in (-0.045, 0.045)], 'MetalDark')
 
 
 def andaime(b, x, y, z, yaw=0, h=9.0, w=5.4, d=1.9, cor='SteelGrayLight', deque='PlankLight'):
@@ -657,3 +691,6 @@ def lapide(b, linhas, x, y, z, yaw=0, h=0.3, w=None, cor='CastleStoneLight', let
                 p, q = Vector((u + rng.uniform(-0.1, 0.1), yy + rng.uniform(-0.25, 0.1) * h)), Vector((u + rng.uniform(-0.16, 0.16), yy + rng.uniform(0.5, 1.0) * h))
                 o = Vector(((q - p).y, -(q - p).x)).normalized() * 0.014
                 b.d.pol([(v.x, v.y, 0.09) for v in (p + o, q + o, q - o, p - o)][::-1], 'CastleStoneDark')
+
+
+import ABISMO_marcenaria

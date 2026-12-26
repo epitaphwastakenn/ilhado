@@ -1,13 +1,14 @@
 from ZM_deserto_rastros import *
 import ZM_molde
-from ZM_molde import trecho
+from ZM_molde import trecho, letras
 from ZM_moveis import tom
 from ZM_natureza import familias, lente, ramo, de_frente
 import ZM_deserto_pecas as P
 
 nobres = {'cabeca_rei', 'vela_eterna', 'mostrador_elevador', 'maquete_cidadela', 'estilhaco', 'haste_sonda', 'trono', 'carro_queimado', 'helicoptero_caido', 'container', 'lustre_lume', 'relogio'}
 atravessa = {'cadeira_leve', 'cadeira_giratoria', 'vaso_seco', 'computador_antigo', 'biombo', 'cadeira', 'lixeira'}
-leveza = [False]
+leveza, dieta = [False], [0.0095]
+leves = {'trilho', 'banco_vestiario', 'esqueleto', 'cadeira_leve'}
 molda_antes = ZM_molde.molda
 bloco_cheio, caixa_cheia, barra_cheia, torno_cheio, cano_cheio = ZM_molde.Peca.bloco, ZM_molde.Peca.caixa, ZM_molde.Peca.barra, ZM_molde.Peca.torno, ZM_molde.Peca.cano
 
@@ -15,13 +16,14 @@ bloco_cheio, caixa_cheia, barra_cheia, torno_cheio, cano_cheio = ZM_molde.Peca.b
 def molda_nadir(nome, desenha, seed, variacao):
     antes = leveza[0]
     leveza[0] = nome not in nobres
+    dieta[0] = 0.028 if nome in leves else 0.0095
     try: m = molda_antes(nome, desenha, seed, variacao)
-    finally: leveza[0] = antes
+    finally: leveza[0], dieta[0] = antes, 0.0095
     if nome in atravessa: m.solidos = []
     return m
 
 
-def quina(ch): return 0.0 if leveza[0] and ch < 0.028 else ch
+def quina(ch): return 0.0 if leveza[0] and ch < dieta[0] else ch
 
 
 def bloco_leve(self, x0, y0, z0, x1, y1, z1, cor, ch=0.0, em='k', topo=None, base=None): return bloco_cheio(self, x0, y0, z0, x1, y1, z1, cor, quina(ch), em, topo, base)
@@ -36,15 +38,15 @@ def barra_leve(self, a, b, w, h, cor, ch=0.0, em='k', giro=0.0): return barra_ch
 def torno_leve(self, perfil, cor, lados=12, c=(0, 0, 0), eixo='y', tampas=(True, True), em='k', liso=True, volta=1.0, inicio=0.0):
     if leveza[0] and volta == 1.0:
         maior = max(r for r, _ in perfil)
-        lados = min(lados, 5 if maior < 0.035 else 7 if maior < 0.09 else 9 if maior < 0.3 else 14 if maior < 0.9 else lados)
+        lados = min(lados, 6 if maior < 0.035 else 8 if maior < 0.09 else 12 if maior < 0.3 else 16 if maior < 0.9 else lados)
     return torno_cheio(self, perfil, cor, lados, c, eixo, tampas, em, liso, volta, inicio)
 
 
 def cano_leve(self, pts, r, cor, lados=6, curva=0.0, tampas=(True, True), em='k', liso=True, fechado=False, achata=1.0):
     if leveza[0]:
         maior = max(r) if hasattr(r, '__len__') else r
-        lados = min(lados, 3 if maior < 0.0105 else 4 if maior < 0.03 else 6 if maior < 0.07 else 8)
-        if maior < 0.03: curva = 0.0
+        lados = min(lados, 4 if maior < 0.0105 else 5 if maior < 0.03 else 6 if maior < 0.07 else 8)
+        if maior < 0.012: curva = 0.0
     return cano_cheio(self, pts, r, cor, lados, curva, tampas, em, liso, fechado, achata)
 
 
@@ -52,6 +54,24 @@ ZM_molde.molda = molda_nadir
 ZM_molde.Peca.bloco, ZM_molde.Peca.caixa, ZM_molde.Peca.barra, ZM_molde.Peca.torno, ZM_molde.Peca.cano = bloco_leve, caixa_leve, barra_leve, torno_leve, cano_leve
 familias.update({'LumeBlue': ('LumeBlue', 'LumeBlueDeep', 'LumeCyan'), 'LumeCyan': ('LumeCyan', 'LumeBlue', 'LumeWhite'), 'LumeViolet': ('LumeViolet', 'VeilDeep', 'LumeCyan'), 'NadirCrust': ('NadirCrust', 'NadirRedDark', 'NadirRed')})
 P.mv.sombra.update({'HollowSteel': 'HollowSteelDark', 'AgedGold': 'AgedGoldDark', 'CastleBanner': 'CastleBannerDark', 'CastleRoof': 'CastleRoofDark', 'CastleStone': 'CastleStoneDark', 'CastleStoneLight': 'CastleStone', 'PlankDark': 'CharLeatherDark', 'PlankLight': 'PlankDark', 'Velvet': 'CharMouth', 'Concrete': 'ConcreteDark', 'NadirCrust': 'Black', 'LumeTeal': 'VerdigrisDark', 'PlasterOchre': 'BrassDark'})
+
+
+def largura_texto(texto, h): return letras(texto, 0.012)[2] * h / 0.70
+
+
+def placa_de(p, texto, c, h, cor='Brass', letra='CharLeatherDark', borda=0.6, fundo=0.012, limite=None, em='k', parafuso=None, afasta=0.0055):
+    linhas = [texto] if isinstance(texto, str) else list(texto)
+    w = max(largura_texto(t, h) for t in linhas)
+    if limite and w + h * borda * 2 > limite:
+        h *= limite / (w + h * borda * 2)
+        w = max(largura_texto(t, h) for t in linhas)
+    lx, ly = w / 2 + h * borda, (len(linhas) * 1.5 - 0.5) * h / 2 + h * borda * 0.85
+    x, y, z = c
+    p.bloco(x - lx, y - ly, z - 0.004, x + lx, y + ly, z + fundo, cor, min(0.006, fundo * 0.45))
+    for i, t in enumerate(linhas): p.texto(t, (x, y + ((len(linhas) - 1) / 2 - i) * 1.5 * h, z + fundo + afasta), h, letra, em)
+    if parafuso:
+        for s in (-1, 1): p.torno([(h * 0.13, 0), (h * 0.09, 0.004)], parafuso, 5, (x + s * (lx - h * 0.26), y, z + fundo), 'z', (False, True), liso=False)
+    return lx * 2, ly * 2
 
 
 def eixos(d):
@@ -472,7 +492,7 @@ def espada_mesa(p, rng, comp=1.0, etiqueta=True, cor='HollowSteel', guarda='Aged
 @peca
 def escudo_chao(p, rng, s=0.62, cor='CastleBanner', segunda='CastleRoof', tipo='encostado', etiqueta=False):
     if tipo == 'parede': escudo_em(p, 0, 0, 0.05 * s + 0.01, s, (0, 0, 0), cor, segunda)
-    elif tipo == 'mesa': escudo_em(p, 0, 0.045, 0, s, (0, 90, 0), cor, segunda)
+    elif tipo == 'mesa': escudo_em(p, 0, 0.03, 0, s, (0, -90, 0), cor, segunda)
     else: escudo_em(p, 0, 0.7 * s, 0.02 + 0.13 * s, s, (0, -12, 0), cor, segunda)
     if etiqueta and tipo == 'mesa':
         with p.frame(0.36, 0.0, 0.3, 24): p.bloco(-0.035, 0, -0.055, 0.035, 0.007, 0.055, 'KhakiLight')
@@ -555,15 +575,20 @@ def tapecaria(p, rng, w=4.2, h=2.6, tipo='rei', fundo='CastleRoofDark', moldura=
 
 @peca
 def pedestal(p, rng, h=0.95, w=0.62, cor='CharLeatherDark', topo='Velvet', placa=''):
-    p.bloco(-w / 2 - 0.05, 0, -w / 2 - 0.05, w / 2 + 0.05, 0.08, w / 2 + 0.05, 'Black', 0.01)
-    p.bloco(-w / 2, 0.08, -w / 2, w / 2, h - 0.05, w / 2, cor, 0.012)
-    p.bloco(-w / 2 - 0.03, h - 0.05, -w / 2 - 0.03, w / 2 + 0.03, h, w / 2 + 0.03, 'AgedGoldDark', 0.01)
-    p.bloco(-w / 2 + 0.03, h - 0.005, -w / 2 + 0.03, w / 2 - 0.03, h + 0.0075, w / 2 - 0.03, topo)
-    if placa:
-        p.bloco(-w * 0.36, h * 0.6, w / 2 - 0.002, w * 0.36, h * 0.6 + 0.14, w / 2 + 0.012, 'Brass')
-        p.texto(placa, (0, h * 0.6 + 0.07, w / 2 + 0.0185), 0.055, 'CharLeatherDark', largura=w * 0.66)
+    a = w / 2
+    p.bloco(-a - 0.05, 0, -a - 0.05, a + 0.05, min(0.08, h * 0.45), a + 0.05, 'Black', 0.014)
+    if h > 0.4:
+        p.bloco(-a - 0.02, 0.075, -a - 0.02, a + 0.02, 0.12, a + 0.02, 'AgedGoldDark', 0.012)
+        p.bloco(-a, 0.115, -a, a, h - 0.09, a, cor, 0.016)
+        p.bloco(-a - 0.015, h - 0.095, -a - 0.015, a + 0.015, h - 0.05, a + 0.015, 'Black', 0.012)
+        for g in range(4):
+            with p.frame(0, 0, 0, g * 90): p.bloco(-a + 0.07, 0.19, a - 0.004, a - 0.07, h - 0.165, a + 0.008, P.mv.tom(cor) if P.mv.tom(cor) != cor else 'PlankDark', 0.006)
+    else: p.bloco(-a, min(0.08, h * 0.45) - 0.005, -a, a, h - 0.045, a, cor, 0.012)
+    p.bloco(-a - 0.035, h - 0.052, -a - 0.035, a + 0.035, h, a + 0.035, 'AgedGoldDark', 0.014)
+    p.bloco(-a + 0.03, h - 0.005, -a + 0.03, a - 0.03, h + 0.0075, a - 0.03, topo)
+    if placa: placa_de(p, placa, (0, h * 0.66, a + 0.008), 0.05, 'Brass', 'Black', 0.55, 0.012, limite=w * 1.0, parafuso='AgedGoldDark')
     p.ponto('tampo', 0, h + 0.008, 0)
-    p.solido(-w / 2 - 0.03, 0, -w / 2 - 0.03, w / 2 + 0.03, h, w / 2 + 0.03)
+    p.solido(-a - 0.03, 0, -a - 0.03, a + 0.03, h, a + 0.03)
 
 
 @trecho
@@ -725,7 +750,8 @@ def placa_nadir(p, rng, texto='MUSEU DO REINO', sub='', h=0.2, cor='ClothNavy', 
     w = w or maior + h * 1.7
     alto = h * (1.2 + 1.45 * len(linhas)) + (h * 0.85 if sub else 0)
     p.bloco(-w / 2, -alto / 2, 0, w / 2, alto / 2, 0.035, cor, 0.008)
-    p.bloco(-w / 2, -alto / 2, 0.03, w / 2, -alto / 2 + 0.018, 0.0415, 'AgedGold')
+    for y0, y1 in ((-alto / 2 + 0.014, -alto / 2 + 0.032), (alto / 2 - 0.032, alto / 2 - 0.014)): p.bloco(-w / 2 + 0.016, y0, 0.03, w / 2 - 0.016, y1, 0.0405, 'AgedGold')
+    for s in (-1, 1): p.torno([(0.013, 0), (0.013, 0.004), (0.007, 0.008)], 'MetalLight', 6, (s * (w / 2 - 0.045), 0, 0.034), 'z', (False, True), liso=False)
     y = alto / 2 - h * 1.15
     for t in linhas:
         p.texto(t, (0, y, 0.0415), h, letra, 'g' if luminosa else 'k', largura=w - h * 0.6)

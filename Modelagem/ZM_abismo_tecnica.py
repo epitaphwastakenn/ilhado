@@ -1,4 +1,4 @@
-from ZM_abismo_pecas import *
+from ZM_abismo_moveis import *
 
 cores_lume = {'azul': 'LumeCyan', 'fundo': 'LumeBlue', 'vermelho': 'NadirRed', 'vazio': None}
 
@@ -58,7 +58,7 @@ def painel_subidas(p, rng, w=3.3, h=1.9):
         y = h / 2 - 0.42 - (i + 0.5) * alto
         for x0, x1 in ((-w / 2 + 0.08, -w / 2 + 1.55), (-w / 2 + 1.62, w / 2 - 0.95), (w / 2 - 0.88, w / 2 - 0.08)): p.bloco(x0, y - alto * 0.42, 0.11, x1, y + alto * 0.42, 0.1265, 'Black')
         p.texto(hora, (w / 2 - 0.48, y, 0.133), alto * 0.5, 'Hazard')
-        p.texto('INSTITUTO', (0.34, y, 0.133), alto * 0.46, 'EyeWhite')
+        p.texto('INSTITUTO', (0.335, y, 0.133), alto * 0.46, 'EyeWhite', largura=w - 2.57 - 0.08)
         p.texto(estado, (-w / 2 + 0.81, y, 0.133), alto * 0.46, 'LightBladeRed' if ruim else 'EyeWhite', 'g' if ruim else 'k', largura=1.32)
 
 
@@ -126,8 +126,8 @@ def malote(p, rng):
     p.torno([(0.075, 0.625), (0.09, 0.645), (0.09, 0.665), (0.075, 0.685)], 'Rope', 8, tampas=(False, False))
     with p.frame(0, 0.3, 0.284, 0, -8):
         p.bloco(-0.15, -0.075, 0.0, 0.15, 0.075, 0.012, 'Paper')
-        p.texto('MALOTE', (0, 0.022, 0.0135), 0.05, 'ClothNavy', largura=0.26)
-        p.texto('PRA CIMA, C-2', (0, -0.036, 0.0135), 0.026, 'Black', largura=0.26)
+        p.texto('MALOTE', (0, 0.022, 0.0175), 0.05, 'ClothNavy', largura=0.26)
+        p.texto('PRA CIMA, C-2', (0, -0.036, 0.0175), 0.026, 'Black', largura=0.26)
     for x, z, a, c in ((0.36, 0.2, 24, 'Paper'), (0.3, 0.38, -36, 'KhakiLight'), (-0.32, 0.3, 70, 'EyeWhite')):
         with p.frame(x, 0, z, a): p.bloco(-0.11, 0.002, -0.07, 0.11, 0.008, 0.07, c)
     p.soltos = True
@@ -263,30 +263,49 @@ def estante_fitas(p, rng, w=2.0, h=2.2, d=0.34, niveis=5, falta=0.12, cor='Steel
 
 @peca
 def sinoptico(p, rng, w=5.2, h=2.3, ligado=True):
-    p.bloco(-w / 2, -h / 2, 0, w / 2, h / 2, 0.1, 'MetalPlateDark', 0.02)
-    p.bloco(-w / 2 + 0.06, -h / 2 + 0.06, 0.09, w / 2 - 0.06, h / 2 - 0.06, 0.107, 'CharLens')
-    z, em = 0.1135, 'g' if ligado else 'k'
-    X, Y = lambda f: (f - 0.5) * w, lambda f: (f - 0.5) * h
-    def r(x0, x1, y0, y1, cor, e='k', dz=0.0): para_frente(p, [(-x0, y0, z + dz), (-x1, y0, z + dz), (-x1, y1, z + dz), (-x0, y1, z + dz)], cor, e)
-    r(X(0.03), X(0.62), Y(0.86), Y(0.872), 'OliveLight')
-    r(X(0.03), X(0.62), Y(0.60), Y(0.612), 'CavernRockLight')
-    r(X(0.03), X(0.62), Y(0.16), Y(0.172), 'LumeTeal', em)
-    for f in (0.10, 0.52): r(X(f), X(f) + 0.02, Y(0.612), Y(0.86), 'CavernRock')
-    p.texto('SUPERFÍCIE', (-X(0.11), Y(0.92), z), h * 0.036, 'EyeWhite')
-    p.texto('TETO  400 M', (-X(0.52), Y(0.65), z), h * 0.036, 'EyeWhite')
-    p.texto('LAGO', (-X(0.08), Y(0.115), z), h * 0.036, 'EyeWhite')
-    r(X(0.30), X(0.30) + 0.05, Y(0.40), Y(0.92), 'Red', em, 0.0065)
-    for i in range(7): r(X(0.30) - 0.03, X(0.30) + 0.08, Y(0.44 + i * 0.068), Y(0.45 + i * 0.068), 'EyeWhite', 'k', 0.013)
-    p.texto('412', (-X(0.355), Y(0.42), z), h * 0.06, 'LightBladeRed', em)
-    para_frente(p, [(-X(a), Y(b), z) for a, b in ((0.40, 0.175), (0.44, 0.40), (0.48, 0.175))], 'VeilBlue', em)
-    r(X(0.55), X(0.60), Y(0.175), Y(0.26), 'NadirRed', em)
-    p.texto('NADIR', (-X(0.575), Y(0.30), z), h * 0.04, 'EyeWhite')
-    r(X(0.575), X(0.575) + 0.018, Y(0.36), Y(0.60), 'LumeBlueDeep')
-    for i in range(6):
-        y = Y(0.84 - i * 0.12)
-        r(X(0.67), X(0.95), y - h * 0.035, y + h * 0.035, 'MechaGray')
-        r(X(0.675), X(0.675 + (0.27, 0.1, 0.08, 0.05, 0.03, 0.004)[i]), y - h * 0.022, y + h * 0.022, 'NadirRed' if i % 2 == 0 else 'LumeCyan', em, 0.0065)
-    for i in range(18): r(X(0.67) + i * w * 0.0158, X(0.67) + i * w * 0.0158 + 0.045, Y(0.08), Y(0.08) + 0.045, ('NadirRed', 'NadirRed', 'Hazard', 'NadirRedDark')[(i * 7) % 4], em if i % 4 != 3 else 'k')
+    b = 0.075
+    p.bloco(-w / 2, -h / 2, 0, w / 2, h / 2, 0.07, 'MetalPlateDark', 0.012)
+    for x0, y0, x1, y1 in ((-w / 2, -h / 2, w / 2, -h / 2 + b), (-w / 2, h / 2 - b, w / 2, h / 2), (-w / 2, -h / 2 + b, -w / 2 + b, h / 2 - b), (w / 2 - b, -h / 2 + b, w / 2, h / 2 - b)): p.bloco(x0, y0, 0.05, x1, y1, 0.125, 'SteelGrayDark', 0.016)
+    for i in range(max(3, round(w / 0.8))):
+        x = -w / 2 + b / 2 + (w - b) * i / (max(3, round(w / 0.8)) - 1)
+        for s in (-1, 1): p.torno([(0.016, 0), (0.01, 0.008)], 'MetalLight', 6, (x, s * (h / 2 - b / 2), 0.125), 'z', (False, True), liso=False)
+    W, H, z, em = w - 2 * b, h - 2 * b, 0.0785, 'g' if ligado else 'k'
+    p.bloco(-W / 2, -H / 2, 0.06, W / 2, H / 2, 0.0735, 'CharLens')
+    X, Y = lambda f: W / 2 - f * W, lambda f: -H / 2 + f * H
+    tinta = lambda c: c if ligado else 'SteelGrayDark'
+
+    def fio(pts, cor, g=0.016, e=em, n=0):
+        for a, c in zip(pts, pts[1:]): p.barra((X(a[0]), Y(a[1]), z + n * 0.005), (X(c[0]), Y(c[1]), z + n * 0.005), g, 0.005, cor, em=e)
+
+    def cheio(pts, cor, n=0, e='k'): frente(p, [(X(x), Y(y), z + 0.001 + n * 0.005) for x, y in pts], cor, e)
+    p.bloco(X(0.66) - 0.012, Y(0.05), 0.07, X(0.66) + 0.012, Y(0.95), 0.086, 'SteelGrayDark')
+    ab = [(0.05, 0.16), (0.04, 0.3), (0.09, 0.46), (0.2, 0.58), (0.33, 0.62), (0.47, 0.6), (0.57, 0.52), (0.62, 0.38), (0.62, 0.16)]
+    cheio(ab, 'DeepBlue')
+    fio([(0.03, 0.84), (0.63, 0.84)], tinta('OliveLight'), 0.02)
+    fio(ab, tinta('LumeTeal'), 0.02, n=1)
+    fio([(0.05, 0.16), (0.62, 0.16)], tinta('LumeCyan'), 0.03, n=2)
+    cheio([(0.285, 0.165), (0.345, 0.165), (0.332, 0.45), (0.315, 0.52), (0.298, 0.45)], tinta('LumeBlue'), 2, em)
+    cheio([(0.305, 0.165), (0.325, 0.165), (0.32, 0.38), (0.315, 0.44), (0.31, 0.38)], tinta('LumeWhite'), 3, em)
+    for x, y in ((0.09, 0.2), (0.125, 0.23), (0.16, 0.21)): cheio([(x - 0.012, y), (x + 0.012, y), (x + 0.012, y + 0.07), (x, y + 0.12), (x - 0.012, y + 0.07)], tinta('BlossomYellow'), 2, em)
+    fio([(0.21, 0.66), (0.21, 0.9)], tinta('NadirRed'), 0.034, n=2)
+    cheio([(0.196, 0.66), (0.224, 0.66), (0.21, 0.605)], tinta('NadirRed'), 2, em)
+    fio([(0.53, 0.29), (0.53, 0.84)], tinta('EyeWhite'), 0.018, n=1)
+    p.bloco(X(0.53) - 0.05, Y(0.5) - 0.06, z, X(0.53) + 0.05, Y(0.5) + 0.06, z + 0.014, tinta('Hazard'), em=em)
+    cheio([(0.48, 0.19), (0.58, 0.19), (0.58, 0.28), (0.48, 0.28)], tinta('NadirRed'), 2, em)
+    t = H * 0.052
+    for texto, x, y, cor in (('SUPERFÍCIE', 0.1, 0.92, 'EyeWhite'), ('POÇO 2', 0.29, 0.92, 'NadirRed'), ('412 M', 0.29, 0.75, 'NadirRed'), ('ELEVADOR 1', 0.53, 0.92, 'EyeWhite'), ('NADIR', 0.53, 0.105, 'EyeWhite'), ('LAGO', 0.315, 0.105, 'LumeCyan'), ('CANDEIA', 0.125, 0.105, 'BlossomYellow'), ('O VÉU', 0.4, 0.4, 'LumeCyan')): p.texto(texto, (X(x), Y(y), z + 0.0155), t, tinta(cor) if ligado else 'SteelGrayLight', em)
+    nomes = ('BOMBA 1', 'BOMBA 2', 'BOMBA 3', 'AR', 'LUME', 'PORTAS')
+    for i, nome in enumerate(nomes):
+        y = Y(0.875 - i * 0.125)
+        p.texto(nome, (X(0.735), y, z + 0.002), t * 0.82, 'EyeWhite', largura=W * 0.095)
+        p.bloco(X(0.965), y - H * 0.034, 0.07, X(0.795), y + H * 0.034, 0.08, 'MechaGray')
+        f = (0.95, 0.4, 0.62, 0.2, 0.88, 0.05)[i]
+        p.bloco(X(0.8) - (X(0.8) - X(0.96)) * f, y - H * 0.022, 0.078, X(0.8), y + H * 0.022, 0.0855, tinta('NadirRed' if i % 3 != 1 else 'LumeCyan'), em=em)
+    n = 14
+    for i in range(n):
+        x = X(0.685 + 0.28 * i / (n - 1))
+        p.torno([(H * 0.018, 0), (H * 0.018, 0.01), (H * 0.011, 0.015)], tinta(('NadirRed', 'NadirRed', 'Hazard', 'ToxicGlow')[(i * 7) % 4]), 7, (x, Y(0.09), 0.072), 'z', (False, True), em if i % 4 != 3 else 'k', liso=False)
+    p.soltos = True
 
 
 def roupa_pendurada(p, cor, rng):
@@ -489,8 +508,8 @@ def vela_eterna(p, rng, h=0.114):
     p.bloco(0.13, 0.957, -0.006, 0.155, 1.3, 0.006, 'WoodLight')
     for i in range(12): p.face([(0.13 if i % 3 else 0.122, 0.99 + i * 0.024, 0.0125), (0.142, 0.99 + i * 0.024, 0.0125), (0.142, 0.994 + i * 0.024, 0.0125), (0.13 if i % 3 else 0.122, 0.994 + i * 0.024, 0.0125)], 'Black')
     p.barra((0.142, y, 0.01), (0.06, y, 0.004), 0.004, 0.004, 'HullRed')
-    p.bloco(-0.13, 0.62, 0.268, 0.13, 0.74, 0.292, 'Brass')
-    p.texto('ACESA EM 09/06/1987', (0, 0.68, 0.2985), 0.024, 'CharLeatherDark')
+    p.bloco(-0.09, 0.6, 0.2, 0.09, 0.75, 0.285, 'PlankDark')
+    placa_de(p, ('ACESA EM', '09/06/1987'), (0, 0.675, 0.285), 0.034, 'Brass', 'Black', 0.5, 0.01, parafuso='AgedGoldDark')
     p.luz(0, 1.75, 0, 'TorchGlow', 7.5, 2.4, 0.18, 1.6)
     p.casco([(math.cos(math.tau * i / 8) * r, yy, math.sin(math.tau * i / 8) * r) for i in range(8) for r, yy in ((0.5, 0), (0.3, 1.6))])
     p.soltos = True
@@ -529,13 +548,22 @@ def registrador(p, rng, cor='PlasterMint', papel=True):
 
 @peca
 def monte_papel(p, rng, r=1.0, h=0.55, voltas=26, larg=0.42):
-    lente(p, rng, r * 0.86, h * 0.72, 'WinterShade', 11, ((1.0, 0.0), (0.9, 0.3), (0.62, 0.72), (0.3, 1.0)), 0.18)
+    camadas = max(5, round(h / 0.07))
+    for i in range(camadas):
+        t = i / (camadas - 1)
+        q, n = r * (0.92 - 0.72 * t ** 1.2), 10
+        y0, y1 = h * 0.86 * i / camadas, h * 0.86 * (i + 1) / camadas + 0.004
+        fase, dx, dz = rng.random(), rng.uniform(-0.05, 0.05) * r, rng.uniform(-0.05, 0.05) * r
+        anel = lambda f, y: [(dx + math.cos(math.tau * (s + fase) / n) * q * f * (1 + 0.13 * math.sin(s * 2.3 + i)), y + 0.012 * math.sin(s * 3.1 + i), dz + math.sin(math.tau * (s + fase) / n) * q * f * (1 + 0.13 * math.cos(s * 1.7 + i))) for s in range(n)]
+        p.aneis([anel(1.0, y0), anel(1.03, (y0 + y1) / 2), anel(0.97, y1)], ('Paper', 'KhakiLight', 'EyeWhite')[i % 3], (i == 0, True))
     for i in range(voltas):
-        a, q = rng.random() * math.tau, r * 0.84 * math.sqrt(rng.random())
-        base = h * 0.72 * max(0.0, 1 - (q / (r * 0.9)) ** 2)
-        with p.frame(math.cos(a) * q, base, math.sin(a) * q, rng.uniform(0, 360), rng.uniform(-14, 14), rng.uniform(-12, 12)):
-            s, m = rng.uniform(0.13, 0.24), rng.randint(4, 6)
-            fita_papel(p, [(0, 0.012 + (s * (0.35 + 0.65 * rng.random()) if k % 2 else 0.0), (k / (m * 2) - 0.5) * s * m * 0.78) for k in range(m * 2 + 1)], larg)
+        a, q = i * 2.399 + rng.uniform(-0.2, 0.2), r * 0.98 * math.sqrt((i + 0.5) / voltas)
+        base = h * 0.86 * (1 - max(0.0, (q / r - 0.2) / 0.76) ** (1 / 1.2)) if q > r * 0.2 else h * 0.86
+        s, m = rng.uniform(0.1, 0.17), rng.randint(3, 5)
+        with p.frame(math.cos(a) * q, max(0.004, base), math.sin(a) * q, rng.uniform(0, 360), rng.uniform(-6, 6), 0):
+            sobe = 0.02 + 0.03 * rng.random()
+            linhas = [(0, 0.012 + (sobe if k % 2 else 0.0), (k / m - 0.5) * s * m) for k in range(m + 1)]
+            fita_papel(p, linhas, larg * rng.uniform(0.6, 0.95))
     p.soltos = True
 
 
@@ -672,8 +700,10 @@ def lembrancas(p, rng, w=1.8, h=1.9):
                     p.bloco(-0.075, 0, -0.004, 0.075, 0.11, 0.004, 'EyeWhite')
                     p.bloco(-0.066, 0.01, 0.002, 0.066, 0.1, 0.0105, ('LumeBlueDeep', 'VeilDeep', 'CastleRoof')[i % 3])
                     p.face([(-0.014, 0.015, 0.017), (0.014, 0.015, 0.017), (0, 0.08, 0.017)], 'LumeCyan')
-    p.bloco(-0.3, 0.3, 0.248, 0.3, 0.5, 0.262, 'EyeWhite')
-    p.texto('ESTIVE EM NADIR', (0, 0.4, 0.2685), 0.055, 'ClothNavy')
+    for i in range(4): p.bloco(-w / 2 + 0.05 + i * (w - 0.1) / 4 + 0.02, 0.1, 0.244, -w / 2 + 0.05 + (i + 1) * (w - 0.1) / 4 - 0.02, 0.68, 0.262, 'CastleRoofDark', 0.01)
+    p.bloco(-w / 2 - 0.01, 0, -0.26, w / 2 + 0.01, 0.075, 0.268, 'Black')
+    placa_de(p, 'ESTIVE EM NADIR', (0, 0.42, 0.262), 0.075, 'EyeWhite', 'ClothNavy', parafuso='Brass')
+    p.bloco(-w / 2 - 0.03, 0.72, -0.26, w / 2 + 0.03, 0.748, 0.278, 'AgedGoldDark', 0.008)
     p.solido(-w / 2, 0, -0.27, w / 2, 0.8, 0.27)
     p.solido(-w / 2, 0.8, -0.27, w / 2, h + 0.3, -0.1)
     p.soltos = True
@@ -696,20 +726,115 @@ def dias_sem_subir(p, rng, dias='044'):
 
 @peca
 def corte_caverna(p, rng, w=2.8, h=2.2):
-    p.bloco(-w / 2, -h / 2, 0, w / 2, h / 2, 0.035, 'PlankDark', 0.008)
-    p.bloco(-w / 2 + 0.05, -h / 2 + 0.05, 0.03, w / 2 - 0.05, h / 2 - 0.05, 0.0415, 'KhakiLight')
-    X, Y = lambda x: -(x - 0.5) * (w - 0.24), lambda y: (y - 0.5) * (h - 0.24)
-    camadas_ = [
-        [([(0, 0.84), (1, 0.84), (1, 1), (0, 1)], 'PlasterSky'), ([(0, 0.0), (1, 0.0), (1, 0.84), (0, 0.84)], 'CavernRock')],
-        [([(0.18, 0.84), (0.42, 0.84), (0.36, 0.89), (0.3, 0.92), (0.24, 0.88)], 'JungleGrassDark'), ([(0.55, 0.84), (0.95, 0.84), (0.95, 0.87), (0.55, 0.87)], 'WaterDeep'), ([(0.05, 0.1), (0.95, 0.1), (0.97, 0.22), (0.92, 0.36), (0.8, 0.46), (0.62, 0.53), (0.45, 0.54), (0.28, 0.51), (0.13, 0.42), (0.04, 0.26)], 'CastleRoofDark')],
-        [([(0.24, 0.1), (0.62, 0.1), (0.6, 0.135), (0.26, 0.135)], 'LumeTeal'), ([(0.06, 0.1), (0.24, 0.1), (0.24, 0.2), (0.14, 0.27), (0.07, 0.25)], 'CavernRockDark'), ([(0.62, 0.1), (0.94, 0.1), (0.95, 0.24), (0.84, 0.21), (0.66, 0.16)], 'CavernRockDark')],
-        [([(0.40, 0.135), (0.47, 0.135), (0.455, 0.27), (0.435, 0.34), (0.415, 0.27)], 'VeilBlue'), ([(0.78, 0.2), (0.86, 0.2), (0.86, 0.24), (0.78, 0.24)], 'EyeWhite'), ([(0.294, 0.40), (0.302, 0.40), (0.302, 0.95), (0.294, 0.95)], 'HullRed'), ([(0.816, 0.24), (0.822, 0.24), (0.822, 0.70), (0.816, 0.70)], 'EyeWhite')]]
-    for x, y, s in ((0.13, 0.26, 1.0), (0.17, 0.235, 0.7)):
-        camadas_[3].append(([(x - 0.012 * s, y), (x + 0.012 * s, y), (x + 0.012 * s, y + 0.07 * s), (x - 0.012 * s, y + 0.07 * s)], 'CastleStoneLight'))
-        camadas_[3].append(([(x - 0.017 * s, y + 0.07 * s), (x + 0.017 * s, y + 0.07 * s), (x, y + 0.11 * s)], 'CastleBanner'))
-    for i, lista in enumerate(camadas_):
-        for pts, cor in lista: para_frente(p, [(X(x), Y(y), 0.048 + i * 0.0065) for x, y in pts], cor)
-    for nome, x, y in (('POÇO 2', 0.37, 0.7), ('412 M', 0.36, 0.42), ('O VÉU', 0.53, 0.24), ('NADIR', 0.82, 0.17), ('CANDEIA', 0.17, 0.39), ('ELEVADOR 1', 0.9, 0.6)): p.texto(nome, (X(x), Y(y), 0.074), 0.066, 'EyeWhite')
+    b = 0.1 if w > 3.4 else 0.075
+    p.bloco(-w / 2 + 0.01, -h / 2 + 0.01, 0, w / 2 - 0.01, h / 2 - 0.01, 0.03, 'WoodDark')
+    for x0, y0, x1, y1 in ((-w / 2, -h / 2, w / 2, -h / 2 + b), (-w / 2, h / 2 - b, w / 2, h / 2), (-w / 2, -h / 2 + b - 0.01, -w / 2 + b, h / 2 - b + 0.01), (w / 2 - b, -h / 2 + b - 0.01, w / 2, h / 2 - b + 0.01)): p.bloco(x0, y0, 0.0, x1, y1, 0.078, 'PlankDark', 0.02)
+    for x0, y0, x1, y1 in ((-w / 2 + b - 0.004, -h / 2 + b - 0.004, w / 2 - b + 0.004, -h / 2 + b + 0.014), (-w / 2 + b - 0.004, h / 2 - b - 0.014, w / 2 - b + 0.004, h / 2 - b + 0.004), (-w / 2 + b - 0.004, -h / 2 + b, -w / 2 + b + 0.014, h / 2 - b), (w / 2 - b - 0.014, -h / 2 + b, w / 2 - b + 0.004, h / 2 - b)): p.bloco(x0, y0, 0.03, x1, y1, 0.062, 'AgedGold')
+    W, H, passo, z0 = w - 2 * b, h - 2 * b, 0.0041, 0.034
+    postos = []
+
+    def nivel(x0, y0, x1, y1):
+        m = 1 + max([-1] + [n for a, c, d, e, n in postos if a < x1 - 0.004 and d > x0 + 0.004 and c < y1 - 0.004 and e > y0 + 0.004])
+        postos.append((x0, y0, x1, y1, m))
+        return z0 + passo * m
+
+    def pinta(pts, cor, em='k'):
+        us, vs = [q[0] for q in pts], [q[1] for q in pts]
+        z = nivel(min(us), min(vs), max(us), max(vs))
+        return frente(p, [(u, v, z) for u, v in pts], cor, em)
+
+    def escreve(texto, u, v, t, cor, largura=None):
+        l = largura_texto(texto, t)
+        if largura and l > largura: t, l = t * largura / l, largura
+        p.texto(texto, (u, v, nivel(u - l / 2, v - t * 0.6, u + l / 2, v + t * 0.6)), t, cor)
+        return l
+    margem = 0.03 * W
+    q = lambda pts, cor, n, em='k': pinta([(W / 2 - x * W, -H / 2 + y * H) for x, y in pts], cor, em)
+    q([(0, 0), (1, 0), (1, 1), (0, 1)], 'PlasterCream', 0)
+    mx, my = margem / W, margem / H
+    cx0, cx1, cy0, cy1 = mx, 1 - mx, 0.125, 0.86
+    X, Y = lambda x: cx0 + (cx1 - cx0) * x, lambda y: cy0 + (cy1 - cy0) * y
+    d = lambda pts, cor, n, em='k': q([(X(min(1, max(0, x))), Y(min(1, max(0, y)))) for x, y in pts], cor, n, em)
+    q([(cx0 - 0.006, cy0 - 0.008), (cx1 + 0.006, cy0 - 0.008), (cx1 + 0.006, cy1 + 0.008), (cx0 - 0.006, cy1 + 0.008)], 'ClothNavy', 1)
+    chao = 0.8
+    d([(0, chao), (1, chao), (1, 1), (0, 1)], 'PlasterPeach', 2)
+    d([(0, chao), (1, chao), (1, 0.9), (0, 0.9)], 'PlasterOchre', 3)
+    for i in range(7):
+        a0, a1 = math.pi * (i + 0.24) / 7, math.pi * (i + 0.76) / 7
+        c, r = (0.52, chao), 0.62
+        d([c, (c[0] + math.cos(a1) * r, chao + math.sin(a1) * r), (c[0] + math.cos(a0) * r, chao + math.sin(a0) * r)] if i not in (0, 6) else [c, (c[0] + math.cos(a1) * r * 0.75, chao + math.sin(a1) * r * 0.3), (c[0] + math.cos(a0) * r * 0.75, chao + math.sin(a0) * r * 0.3)], 'PlasterCream', 4)
+    d([(0.52 + math.cos(math.pi * i / 10) * 0.075, chao + math.sin(math.pi * i / 10) * 0.075 * W * (cx1 - cx0) / (H * (cy1 - cy0))) for i in range(11)], 'JumpOrange', 5)
+    d([(0, chao), (0.36, chao), (0.3, 0.86), (0.24, 0.93), (0.19, 0.9), (0.13, 0.965), (0.06, 0.89), (0, 0.92)], 'JungleGrassDark', 6)
+    d([(0.13, 0.965), (0.165, 0.927), (0.14, 0.915), (0.118, 0.925), (0.1, 0.935)], 'EyeWhite', 7)
+    d([(0.68, chao), (0.72, 0.835), (0.86, 0.85), (1, 0.835), (1, chao)], 'JungleGrass', 6)
+    d([(0.36, chao), (0.68, chao), (0.68, chao + 0.014), (0.36, chao + 0.014)], 'WaterDeep', 6)
+    d([(0, 0.8), (1, 0.8), (1, 0.0), (0, 0.0)], 'CharLeatherDark', 2)
+    onda = lambda y, f, a: [(i / 12, y + math.sin(i * 1.3 + f) * a) for i in range(13)]
+    for y, f, cor, n in ((0.8, 0, 'BarkLight', 3), (0.745, 1.0, 'WoodDark', 4), (0.68, 2.2, 'BarkDark', 5), (0.6, 0.4, 'CharLeatherDark', 6)):
+        topo_ = onda(y, f, 0.0 if y == 0.8 else 0.012)
+        d(topo_ + [(1, y - 0.09), (0, y - 0.09)], cor, n)
+    for x, y, r in ((0.06, 0.7, 0.016), (0.42, 0.71, 0.013), (0.63, 0.66, 0.017), (0.95, 0.72, 0.014), (0.47, 0.63, 0.012), (0.9, 0.61, 0.012), (0.12, 0.61, 0.014)): d([(x + math.cos(math.tau * i / 6 + x * 9) * r, y + math.sin(math.tau * i / 6 + x * 9) * r * 1.3) for i in range(6)], 'CavernRockLight', 7)
+    abobada = [(0.03, 0.06), (0.97, 0.06), (0.985, 0.2), (0.95, 0.33), (0.86, 0.43), (0.72, 0.51), (0.55, 0.545), (0.4, 0.54), (0.24, 0.5), (0.11, 0.4), (0.03, 0.27), (0.015, 0.16)]
+    d([(0.5 + (x - 0.5) * 1.015, 0.3 + (y - 0.3) * 1.045) for x, y in abobada], 'CavernRock', 8)
+    d(abobada, 'DeepBlue', 9)
+    for i, (u, l) in enumerate(((0.2, 0.05), (0.31, 0.07), (0.6, 0.06), (0.67, 0.045), (0.76, 0.06), (0.14, 0.04))):
+        y = 0.505 - 1.15 * (u - 0.47) ** 2 + 0.03
+        d([(u - 0.016, y + 0.012), (u + 0.016, y + 0.012), (u + 0.002, y - l)], 'CavernRock', 10)
+    for r, cor, n in ((0.2, 'CastleRoofDark', 10), (0.13, 'CastleRoof', 11)): d([(0.47 + math.cos(math.tau * i / 14) * r, 0.3 + math.sin(math.tau * i / 14) * r * 1.02) for i in range(14)], cor, n)
+    d([(0.47 - 0.055, 0.12), (0.47 + 0.055, 0.12), (0.47 + 0.04, 0.44), (0.47, 0.52), (0.47 - 0.04, 0.44)], 'LumeBlueDeep', 13)
+    d([(0.47 - 0.034, 0.12), (0.47 + 0.034, 0.12), (0.47 + 0.024, 0.4), (0.47, 0.475), (0.47 - 0.024, 0.4)], 'LumeBlue', 14)
+    d([(0.47 - 0.013, 0.12), (0.47 + 0.013, 0.12), (0.47 + 0.009, 0.36), (0.47, 0.43), (0.47 - 0.009, 0.36)], 'LumeWhite', 15)
+    d([(0.22, 0.06), (0.75, 0.06), (0.73, 0.125), (0.25, 0.125)], 'AquaDeep', 14)
+    for i in range(4): d([(0.47 - 0.1 + i * 0.02, 0.116 - i * 0.014), (0.47 + 0.1 - i * 0.02, 0.116 - i * 0.014), (0.47 + 0.094 - i * 0.02, 0.109 - i * 0.014), (0.47 - 0.094 + i * 0.02, 0.109 - i * 0.014)], 'LumeCyan', 16)
+    d([(0.02, 0.06), (0.29, 0.06), (0.27, 0.13), (0.235, 0.16), (0.21, 0.205), (0.1, 0.215), (0.05, 0.19), (0.016, 0.17)], 'CavernMossDark', 16)
+    casa_ = lambda x, y, l, a, t, cor: (d([(x - l, y), (x + l, y), (x + l, y + a), (x - l, y + a)], 'CastleStoneLight', 17), d([(x - l * 1.3, y + a), (x + l * 1.3, y + a), (x, y + a + t)], cor, 18), d([(x - l * 0.35, y + a * 0.35), (x + l * 0.35, y + a * 0.35), (x + l * 0.35, y + a * 0.75), (x - l * 0.35, y + a * 0.75)], 'BlossomYellow', 18))
+    for x, y, l, a, t, cor in ((0.075, 0.195, 0.014, 0.045, 0.035, 'CastleBanner'), (0.115, 0.205, 0.018, 0.055, 0.042, 'CastleRoof'), (0.152, 0.205, 0.0115, 0.105, 0.055, 'CastleBanner'), (0.188, 0.2, 0.016, 0.04, 0.035, 'CastleBanner'), (0.222, 0.165, 0.013, 0.036, 0.03, 'CastleRoof')): casa_(x, y, l, a, t, cor)
+    d([(0.66, 0.06), (0.985, 0.06), (0.985, 0.2), (0.95, 0.225), (0.76, 0.215), (0.72, 0.17), (0.69, 0.13)], 'CavernRockDark', 16)
+    d([(0.765, 0.213), (0.925, 0.213), (0.925, 0.27), (0.765, 0.27)], 'EyeWhite', 17)
+    d([(0.76, 0.268), (0.93, 0.268), (0.93, 0.281), (0.76, 0.281)], 'HullRed', 18)
+    for i in range(5): d([(0.777 + i * 0.03, 0.232), (0.795 + i * 0.03, 0.232), (0.795 + i * 0.03, 0.254), (0.777 + i * 0.03, 0.254)], 'ClothNavy' if i != 2 else 'BlossomYellow', 18)
+    d([(0.845, 0.281), (0.861, 0.281), (0.861, 0.83), (0.845, 0.83)], 'Black', 15)
+    for i in range(9): d([(0.842, 0.31 + i * 0.058), (0.864, 0.31 + i * 0.058), (0.864, 0.316 + i * 0.058), (0.842, 0.316 + i * 0.058)], 'AgedGold', 16)
+    d([(0.838, 0.44), (0.868, 0.44), (0.868, 0.5), (0.838, 0.5)], 'JumpOrange', 17)
+    d([(0.843, 0.462), (0.863, 0.462), (0.863, 0.488), (0.843, 0.488)], 'BlossomYellow', 18)
+    d([(0.79, 0.838), (0.916, 0.838), (0.916, 0.885), (0.79, 0.885)], 'EyeWhite', 8)
+    d([(0.785, 0.884), (0.921, 0.884), (0.853, 0.93)], 'HullRed', 9)
+    for i in range(3): d([(0.805 + i * 0.037, 0.85), (0.823 + i * 0.037, 0.85), (0.823 + i * 0.037, 0.872), (0.805 + i * 0.037, 0.872)], 'ClothNavy', 9)
+    d([(0.302, 0.46), (0.314, 0.46), (0.314, 0.83), (0.302, 0.83)], 'HullRed', 15)
+    d([(0.298, 0.46), (0.318, 0.46), (0.308, 0.428)], 'MetalLight', 16)
+    for s in (-1, 1): d([(0.308 + s * 0.032, 0.815), (0.308 + s * 0.026, 0.815), (0.308 + s * 0.002, 0.935), (0.308 + s * 0.008, 0.935)], 'MetalDark', 14)
+    d([(0.288, 0.862), (0.328, 0.862), (0.328, 0.868), (0.288, 0.868)], 'MetalDark', 15)
+    alto = min(0.036 * h, 0.105) if w > 3.4 else 0.034 * h
+
+    def etiqueta(texto, x, y, cor='PlasterCream', letra='ClothNavy', f=1.0):
+        t = alto * f
+        l, a = largura_texto(texto, t) / 2 + t * 0.5, t * 0.95
+        px, py = W / 2 - X(x) * W, -H / 2 + Y(y) * H
+        px = max(-W / 2 + margem + l + 0.012, min(W / 2 - margem - l - 0.012, px))
+        g = t * 0.13
+        for e, c in ((0, letra), (g, cor)): pinta([(px - l + e, py - a + e), (px + l - e, py - a + e), (px + l - e, py + a - e), (px - l + e, py + a - e)], c)
+        escreve(texto, px, py, t, letra)
+    etiqueta('POÇO 2', 0.4, 0.755)
+    etiqueta('412 M', 0.395, 0.6, 'HullRed', 'EyeWhite', 1.15)
+    etiqueta('ELEVADOR 1', 0.72, 0.62)
+    etiqueta('INSTITUTO', 0.7, 0.905)
+    etiqueta('CANDEIA', 0.13, 0.42)
+    etiqueta('O VÉU', 0.585, 0.385)
+    etiqueta('NADIR', 0.845, 0.135, 'ClothNavy', 'PlasterCream', 1.15)
+    etiqueta('LAGO', 0.47, 0.035 + 0.02, 'AquaDeep', 'EyeWhite', 0.9)
+    for i in range(5):
+        y = 0.8 - i * 0.18
+        d([(0.0, y - 0.003), (0.022, y - 0.003), (0.022, y + 0.003), (0.0, y + 0.003)], 'PlasterCream', 12)
+        if i == 1: escreve('100 M', W / 2 - X(0.065) * W, -H / 2 + Y(y) * H, alto * 0.8, 'PlasterCream')
+    ht = H * 0.075
+    lt = escreve('ESTAÇÃO NADIR', 0, -H / 2 + 0.935 * H, ht, 'HullRed', W * 0.8)
+    for s in (-1, 1):
+        a, c = s * (lt / 2 + 0.03 * W), s * (W / 2 - margem)
+        if abs(c) - abs(a) > 0.08:
+            for y in (0.922, 0.946): pinta([(a, -H / 2 + y * H - 0.006), (c, -H / 2 + y * H - 0.006), (c, -H / 2 + y * H + 0.006), (a, -H / 2 + y * H + 0.006)], 'ClothNavy')
+    q([(cx0 - 0.006, 0.028), (cx1 + 0.006, 0.028), (cx1 + 0.006, 0.1), (cx0 - 0.006, 0.1)], 'HullRed', 1)
+    escreve('INSTITUTO MERIDIANO  ·  CORTE DO TERRENO', 0, -H / 2 + 0.064 * H, H * 0.036, 'PlasterCream', W * 0.88)
+    p.soltos = True
 
 
 @peca

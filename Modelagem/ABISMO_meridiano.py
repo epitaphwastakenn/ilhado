@@ -1,23 +1,24 @@
 from ABISMO_vila_foto import *
-from ZM_molde import letras
-
-
-def escrita(b, texto, x, y, z, yaw=0, h=0.3, cor='EyeWhite', camada='d', largura=None, grosso=0.012, pitch=0):
-    verts, faces, w, alto = letras(texto, grosso)
-    s = h / 0.70
-    if largura and w * s > largura: s = largura / w
-    with b.frame(x, y, z, yaw, pitch):
-        k = getattr(b, camada)
-        for f in faces: k.pol([(-(verts[i][0] - w / 2) * s, (verts[i][1] - 0.35) * s, 0) for i in f[::-1]], cor)
+from ABISMO_marcenaria import escrita, medida_texto
 
 
 def placa_mer(b, texto, x, y, z, yaw=0, w=1.4, h=0.42, cor='LabTeal', letra='EyeWhite', camada='d', sub=None, borda='LabWhite'):
+    alto = h * (0.3 if sub else 0.4)
+    folga = 0.2 + h * 0.1
+    cabe = max(medida_texto(texto, alto), medida_texto(sub, h * 0.17) if sub else 0) + folga
+    if cabe > w * 1.3:
+        alto *= w * 1.3 / cabe
+        cabe = w * 1.3
+    w = max(w, cabe)
     with b.frame(x, y, z, yaw):
         k = getattr(b, camada)
-        k.tijolo(-w / 2, -h / 2, -0.02, w / 2, h / 2, 0.012, borda)
-        k.tijolo(-w / 2 + 0.03, -h / 2 + 0.03, 0.012, w / 2 - 0.03, h / 2 - 0.03, 0.018, cor, sem='t')
-        escrita(b, texto, 0, h * 0.14 if sub else 0, 0.022, 0, h * (0.32 if sub else 0.42), letra, camada, w - 0.16)
-        if sub: escrita(b, sub, 0, -h * 0.24, 0.022, 0, h * 0.17, letra, camada, w - 0.16)
+        k.chapa([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], -0.02, 0.014, borda, ch=0.008)
+        k.quina(-w / 2 + 0.034, -h / 2 + 0.034, 0.012, w / 2 - 0.034, h / 2 - 0.034, 0.02, cor, sem='tb')
+        k.quina(-w / 2 + 0.034, -h / 2 + 0.034, 0.019, w / 2 - 0.034, -h / 2 + 0.034 + h * 0.07, 0.0245, 'JumpOrange', sem='t')
+        for sx in (-1, 1):
+            for sy in (-1, 1): k.cravo(sx * (w / 2 - 0.06), sy * (h / 2 - 0.06) + (h * 0.05 if sy < 0 else 0), 0.02, 0.013, 0.006, 'z', cor='MetalLight')
+        escrita(b, texto, 0, h * 0.15 if sub else h * 0.035, 0.0255, 0, alto, letra, camada, w - folga + 0.02)
+        if sub: escrita(b, sub, 0, -h * 0.2, 0.0255, 0, h * 0.17, letra, camada, w - folga + 0.02)
 
 
 def mastro_antena(b, x, y, z, h=7.0, pratos=1, luz_='NadirRed', seed=1, estais=True):
@@ -57,23 +58,44 @@ def cabo_aereo(b, p, q, folga=0.8, r=0.022, cor='Rubber', camada='d', n=8):
 
 def poste_cabo(b, x, y, z, h=5.0, yaw=0):
     with b.frame(x, y, z, yaw):
-        b.k.tube((0, 0, 0), (0, h, 0), 0.07, 0.055, 6, 'SteelGrayDark')
-        b.d.tijolo(-0.5, h - 0.35, -0.04, 0.5, h - 0.27, 0.04, 'SteelGrayLight')
-        for s in (-1, 0, 1): b.d.tube((s * 0.42, h - 0.27, 0), (s * 0.42, h - 0.12, 0), 0.035, None, 5, 'LabWhite')
-        b.d.tijolo(-0.16, 1.2, 0.05, 0.16, 1.65, 0.2, 'JumpOrange')
-        b.d.tijolo(-0.24, 0, -0.24, 0.24, 0.2, 0.24, 'Concrete', sem='b')
+        b.k.torneia([(0.075, 0.1), (0.068, h * 0.4), (0.055, h)], 'SteelGrayDark', 7, liso=False)
+        k = b.d
+        k.torneia([(0.055, h - 0.01), (0.07, h), (0.03, h + 0.05)], 'MetalDark', 7, liso=False)
+        k.quina(-0.52, h - 0.36, -0.045, 0.52, h - 0.27, 0.045, 'SteelGrayLight', ch=0.012, eixo=0)
+        for s in (-1, 1): k.viga((s * 0.36, h - 0.33, 0), (0, h - 0.72, 0), 0.03, 0.03, 'SteelGrayLight')
+        for yy in (h - 0.72, h - 0.315): k.torneia([(0.062, -0.035), (0.082, -0.03), (0.082, 0.03), (0.062, 0.035)], 'MetalDark', 7, (0, yy, 0), tampas=(False, False), liso=False)
+        for s in (-1, 0, 1): k.torneia([(0.018, 0), (0.018, 0.03), (0.045, 0.04), (0.032, 0.075), (0.045, 0.085), (0.03, 0.13), (0.012, 0.15)], 'LabWhite', 7, (s * 0.42, h - 0.272, 0) if s else (0, h + 0.03, 0), liso=False)
+        k.quina(-0.17, 1.2, 0.055, 0.17, 1.66, 0.21, 'JumpOrange', ch=0.014, eixo=1)
+        k.quina(-0.14, 1.24, 0.2, 0.14, 1.62, 0.222, 'Rust', sem='t', eixo=1)
+        k.chapa([(-0.05, 1.37), (0.05, 1.37), (0, 1.47)], 0.219, 0.228, 'Hazard')
+        k.quina(0.08, 1.36, 0.22, 0.11, 1.45, 0.242, 'MetalLight', ch=0.004, eixo=1)
+        for yy in (1.28, 1.58): k.torneia([(0.07, -0.02), (0.084, -0.015), (0.084, 0.015), (0.07, 0.02)], 'MetalDark', 7, (0, yy, 0), tampas=(False, False), liso=False)
+        k.path([(0.0, 1.21, 0.13), (0.02, 0.9, 0.11), (0.0, 0.25, 0.1), (0.05, 0.16, 0.12)], 0.016, 4, 'Rubber', smooth=False)
+        k.quina(-0.24, 0, -0.24, 0.24, 0.16, 0.24, 'Concrete', sem='b', ch=0.03, eixo=1)
+        k.torneia([(0.14, 0.155), (0.14, 0.185), (0.08, 0.21)], 'MetalDark', 7, tampas=(False, False), liso=False)
         b.solido(-0.1, 0, -0.1, 0.1, h, 0.1)
 
 
 def sensor(b, x, y, z, yaw=0, s=1.0, cor='LumeCyan'):
     with b.frame(x, y, z, yaw, 0, 0, s):
+        k = b.d
         for i in range(3):
             a = math.tau * i / 3 + 0.4
-            b.d.tube((math.cos(a) * 0.42, 0, math.sin(a) * 0.42), (0, 1.0, 0), 0.016, None, 4, 'MetalDark', (False, False))
-        b.d.box((0, 1.12, 0), (0.24, 0.26, 0.2), 'JumpOrange', bevel=0.02)
-        b.d.tube((0, 1.14, 0.1), (0, 1.14, 0.3), 0.06, 0.075, 8, 'MetalDark')
-        b.g.tijolo(-0.07, 1.16, -0.106, 0.07, 1.22, -0.1, cor, sem='f')
-        b.g.blob((0.09, 1.28, 0), 0.02, 'LightBladeRed', 0)
+            p = lambda r, yy: (math.cos(a) * r, yy, math.sin(a) * r)
+            k.viga(p(0.42, 0.012), p(0.21, 0.52), 0.024, 0.018, 'MetalDark')
+            k.viga(p(0.225, 0.48), p(0.03, 0.95), 0.034, 0.026, 'JumpOrange')
+            k.torneia([(0.026, 0), (0.026, 0.016), (0.012, 0.04)], 'Rubber', 5, p(0.42, 0), liso=False)
+        k.torneia([(0.05, 0.9), (0.055, 0.95), (0.03, 0.97), (0.03, 1.0)], 'MetalDark', 7, liso=False)
+        k.box((0, 1.12, 0), (0.25, 0.25, 0.2), 'JumpOrange', bevel=0.022)
+        for g in (-1, 1): k.quina(g * 0.125 - 0.012, 1.05, -0.05, g * 0.125 + 0.012, 1.19, 0.05, 'MetalDark')
+        k.torneia([(0.07, 0.095), (0.07, 0.17), (0.058, 0.18), (0.058, 0.26), (0.078, 0.29), (0.078, 0.33), (0.062, 0.33), (0.055, 0.29)], 'MetalDark', 9, (0, 1.13, 0), 'z', liso=False)
+        b.g.torneia([(0.0555, 0.286), (0.03, 0.3)], cor, 9, (0, 1.13, 0), 'z', liso=False)
+        k.quina(-0.085, 1.09, -0.112, 0.085, 1.215, -0.095, 'MetalDark', sem='f')
+        b.g.tijolo(-0.07, 1.14, -0.118, 0.07, 1.2, -0.111, cor, sem='f')
+        for i in range(3): k.quina(-0.06 + i * 0.045, 1.102, -0.12, -0.035 + i * 0.045, 1.122, -0.11, ('HullRed', 'Hazard', 'LabWhite')[i], sem='f')
+        k.torneia([(0.009, 1.24), (0.009, 1.3)], 'MetalLight', 5, (0.08, 0, -0.03), liso=False)
+        b.g.blob((0.08, 1.31, -0.03), 0.02, 'LightBladeRed', 0)
+        k.path([(-0.05, 1.235, -0.03), (-0.045, 1.29, -0.03), (-0.045, 1.29, 0.05), (-0.05, 1.235, 0.05)], 0.01, 4, 'Rubber', smooth=False)
 
 
 def carcaca_trailer(b, w=6.4, d=2.4, h=2.35, piso=0.62, cor='LabWhite', faixa='AirlinerTeal', porta_x=1.4, nome='MERIDIANO'):

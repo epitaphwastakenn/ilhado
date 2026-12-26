@@ -56,7 +56,7 @@ def haste_sonda(p, rng):
     with p.frame(meio.x, meio.y, meio.z + 0.24, 0, 0, 0):
         p.bloco(-1.15, -0.36, -0.03, 1.15, 0.36, 0.03, 'EyeWhite', 0.01)
         p.bloco(-1.15, -0.36, 0.025, 1.15, -0.27, 0.0365, 'HullRed')
-        p.texto('MARULHO', (0.0, 0.1, 0.0365), 0.36, 'HullRed')
+        placa_de(p, 'MARULHO', (0.0, 0.1, 0.03), 0.3, 'EyeWhite', 'HullRed', fundo=0.02, limite=2.1, parafuso='MetalDark')
         p.texto('412 M', (0.0, -0.17, 0.0365), 0.15, 'Black')
         for s in (-0.5, 0.5): p.barra((s * 0.5, 0, -0.02), (s * 0.1, 0.0, -0.22), 0.05, 0.05, 'MetalDark')
     preso = ponto(0.6)

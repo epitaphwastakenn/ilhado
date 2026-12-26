@@ -484,7 +484,11 @@ def cobre(nome, pingadeira='ConcreteDark'):
     return s
 
 
+escada_inteira = [False]
+
+
 def escadaria(k, x, z, yaw, y0, y1, w=1.5, cor='Concrete', lado='ConcreteDark', friso_='Hazard', guardas=(True, True), corrimao_='MetalPlateDark', passo=0.27, base=None, macica=False, degraus=None, laje=0.24):
+    if escada_inteira[0]: return escadaria_fechada(k, x, z, yaw, y0, y1, w, cor, lado, friso_, guardas, corrimao_, passo, macica, degraus, laje)
     n = degraus or max(2, math.ceil((y1 - y0) / 0.185))
     r = (y1 - y0) / n
     comp = n * passo
@@ -516,6 +520,77 @@ def escadaria(k, x, z, yaw, y0, y1, w=1.5, cor='Concrete', lado='ConcreteDark', 
         for s, liga in zip((-1, 1), guardas):
             if liga: corre(k, [(s * (w / 2 - 0.06), r, passo * 0.5 + 0.017), (s * (w / 2 - 0.06), y1 - y0, comp - passo * 0.5 + 0.017)], corrimao_)
     return comp
+
+
+def escadaria_fechada(k, x, z, yaw, y0, y1, w, cor, lado, friso_, guardas, corrimao_, passo, macica, degraus, laje):
+    n = degraus or max(2, math.ceil((y1 - y0) / 0.185))
+    alto = y1 - y0
+    r, comp, nariz, piso_ = alto / n, n * passo, 0.028, 0.045
+    fundo_ = 0.3
+    sobe = alto / comp
+    with k.frame(x, y0, z, yaw):
+        meia = w / 2
+        base = -0.03
+        perfil = [(0.0, base)]
+        for i in range(n): perfil += [(i * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.004), ((i + 1) * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.004)]
+        if macica: baixo = [(comp, base)]
+        else:
+            folga = fundo_ / math.cos(math.atan(sobe))
+            z0 = (folga + base) / sobe
+            baixo = [(comp, alto - folga)] + ([(z0, base)] if z0 > 0.02 else [])
+        contorno = perfil + baixo
+        limpo = [contorno[0]]
+        for q in contorno[1:]:
+            if abs(q[0] - limpo[-1][0]) + abs(q[1] - limpo[-1][1]) > 1e-5: limpo.append(q)
+        tri = tessellate_polygon([[Vector((q[0], q[1], 0)) for q in limpo]])
+        aneis = {s: [k.vert((s * meia, q[1], q[0])) for q in limpo] for s in (-1, 1)}
+        faces = []
+        for s in (-1, 1):
+            for t in tri:
+                try: f = k.bm.faces.new([aneis[s][q] for q in t])
+                except ValueError: continue
+                f.material_index = k.slot(lado)
+                f.normal_update()
+                if f.normal.dot(k.m.to_3x3() @ Vector((s, 0, 0))) < 0: f.normal_flip()
+        m = len(limpo)
+        for i in range(m):
+            a, b = i, (i + 1) % m
+            f = k.bm.faces.new((aneis[-1][a], aneis[1][a], aneis[1][b], aneis[-1][b]))
+            f.material_index = k.slot(lado)
+            faces.append(f)
+        centro = Vector((0, 0, 0))
+        for i, f in enumerate(faces):
+            (za, ya), (zb, yb) = limpo[i], limpo[(i + 1) % m]
+            area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(limpo, limpo[1:] + limpo[:1]))
+            fora = Vector((0, -(zb - za), yb - ya)) * (1 if area > 0 else -1)
+            f.normal_update()
+            if f.normal.dot(k.m.to_3x3() @ fora) < 0: f.normal_flip()
+        for i in range(n):
+            y, a, b = (i + 1) * r, i * passo, (i + 1) * passo
+            ultimo = i == n - 1
+            fim = b - 0.006 if ultimo else b + 0.004
+            k.box((0, y - piso_ / 2, (a - nariz + fim) / 2), (w + 0.012, piso_, fim - a + nariz), cor, bevel=0.0)
+            if friso_:
+                k.box((0, y - 0.004, a - nariz + 0.032), (w - 0.1, 0.018, 0.045), friso_)
+        ancho = 0.035
+        for s in (-1, 1):
+            q = [(0.007, r * 0.35), (comp - passo * 0.6, alto - r * 0.65), (comp - passo * 0.6, alto - r * 0.65 - 0.17), (0.007, max(base, r * 0.35 - 0.17))]
+            if not macica: k.hull([(s * (meia + e), yy, zz) for zz, yy in q for e in (-0.005, 0.012)], tom_escada(lado))
+        k.solid(k.m, [(s * w / 2, yy, zz) for s in (-1, 1) for yy, zz in ((-0.02, -passo * 0.6), (alto, comp - passo * 0.45), (alto, comp), (max(-0.02, alto - 0.5), comp), (-0.02, 0.5))])
+        for s, liga in zip((-1, 1), guardas):
+            if not liga: continue
+            p, q = (s * (meia - 0.075), r, passo * 0.5 + 0.017), (s * (meia - 0.075), alto, comp - passo * 0.5 + 0.017)
+            corre(k, [p, q], corrimao_)
+            L = Vector(q) - Vector(p)
+            quantos = max(1, round(L.length / 1.15))
+            for i in range(quantos + 1):
+                c = Vector(p) + L * i / quantos
+                k.box((c.x, c.y + 0.008, c.z), (0.11, 0.022, 0.11), corrimao_, bevel=0.006)
+            for c in (p, q): k.blob((c[0], c[1] + 1.0, c[2]), 0.034, corrimao_, 0, smooth=True)
+    return comp
+
+
+def tom_escada(cor): return {'Concrete': 'ConcreteDark', 'ConcreteDark': 'MetalPlateDark', 'SteelGrayDark': 'MetalDark', 'MetalPlateDark': 'MetalDark'}.get(cor, cor)
 
 
 def corre(k, pontos, cor='MetalPlateDark', h=1.0, meio=True, passo=1.15, solido=True, raio=0.026, rodape_=None):

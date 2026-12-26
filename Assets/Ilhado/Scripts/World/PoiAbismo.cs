@@ -141,7 +141,7 @@ namespace Ilhado
             for (int i = 0; i < set.crates.Length; i++)
             {
                 AbismoSet.Spot crate = set.crates[i];
-                owner.AddCrateSpot(b.poiIndex, b.World(crate.position), b.yaw + crate.yaw, crate.kind == "militar", TableOf(crate.kind));
+                owner.AddCrateSpot(b.poiIndex, b.World(crate.position), b.yaw + crate.yaw + 180f, crate.kind == "militar", TableOf(crate.kind));
             }
             for (int i = 0; i < set.rooms.Length; i++)
             {

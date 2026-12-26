@@ -50,10 +50,15 @@ def letreiro_lume(p, rng, texto='ESTAÇÃO NADIR', h=1.0, cor='LumeCyan', fundo=
 
 @peca
 def poste_nadir(p, rng, h=5.2, aceso=False, cor='CastleRoofDark'):
-    p.torno([(0.17, -0.3), (0.17, 0.25), (0.085, 0.4), (0.06, h - 0.3)], cor, 8)
-    p.cano([(0, h - 0.35, 0), (0, h + 0.1, 0.35), (0, h + 0.05, 0.9)], 0.045, cor, 6)
-    p.torno([(0.05, h + 0.08), (0.3, h - 0.02), (0.32, h - 0.08), (0.26, h - 0.08)], cor, 10, (0, 0, 0.95))
-    p.torno([(0.2, h - 0.1), (0.18, h - 0.2), (0.05, h - 0.26)], 'TorchGlow' if aceso else 'EyeWhite', 9, (0, 0, 0.95), em='g' if aceso else 'k')
+    p.torno([(0.24, -0.3), (0.24, 0.05), (0.21, 0.08), (0.17, 0.09), (0.17, 0.55), (0.13, 0.62), (0.1, 0.66), (0.085, 1.2), (0.06, h - 0.32)], lambda i, s: 'Concrete' if i < 3 else cor, 10, liso=False)
+    for i in range(4): p.torno([(0.022, 0.05), (0.022, 0.1), (0.012, 0.11)], 'MetalLight', 6, (math.cos(i * 1.571 + 0.78) * 0.2, 0, math.sin(i * 1.571 + 0.78) * 0.2), liso=False)
+    p.bloco(-0.07, 0.2, 0.145, 0.07, 0.48, 0.182, mv.tom(cor), 0.008)
+    p.torno([(0.012, 0), (0.012, 0.01)], 'MetalLight', 6, (0.045, 0.34, 0.182), 'z', liso=False)
+    for y in (1.2, h - 0.34): p.torno([(0.084 if y < 2 else 0.062, y - 0.04), (0.105 if y < 2 else 0.082, y - 0.03), (0.105 if y < 2 else 0.082, y + 0.03), (0.084 if y < 2 else 0.062, y + 0.04)], 'AgedGoldDark', 10, liso=False)
+    p.cano([(0, h - 0.38, 0), (0, h + 0.02, 0.12), (0, h + 0.14, 0.42), (0, h + 0.1, 0.9)], (0.056, 0.05, 0.045, 0.042), cor, 8)
+    p.cano([(0, h - 0.75, 0.04), (0, h - 0.35, 0.3), (0, h + 0.1, 0.5)], 0.018, cor, 5)
+    p.torno([(0.05, h + 0.17), (0.075, h + 0.13), (0.09, h + 0.06), (0.3, h - 0.02), (0.33, h - 0.05), (0.33, h - 0.085), (0.3, h - 0.09), (0.26, h - 0.05)], cor, 14, (0, 0, 0.95), liso=False)
+    p.torno([(0.2, h - 0.06), (0.19, h - 0.16), (0.13, h - 0.24), (0.04, h - 0.27)], 'TorchGlow' if aceso else 'EyeWhite', 10, (0, 0, 0.95), em='g' if aceso else 'k')
     p.solido(-0.12, 0, -0.12, 0.12, 3, 0.12)
     if aceso: p.luz(0, h - 0.8, 1.0, 'TorchGlow', 14, 2.6, 0.3, 5)
     p.soltos = True
@@ -105,11 +110,24 @@ def titulo_solto(x, z, yaw, texto, sub):
 
 @peca
 def totem(p, rng, texto='ESTAÇÃO', sub='', w=2.6):
-    for s in (-1, 1): p.bloco(s * (w / 2 - 0.2) - 0.05, -0.3, -0.05, s * (w / 2 - 0.2) + 0.05, 1.1, 0.05, 'SteelGrayDark')
-    p.bloco(-w / 2, 1.1, -0.05, w / 2, 1.9, 0.05, 'ClothNavy', 0.015)
-    p.texto(texto, (0, 1.6, 0.0565), 0.15, 'EyeWhite', largura=w - 0.3)
-    p.texto(sub, (0, 1.32, 0.0565), 0.15, 'AgedGold', largura=w - 0.3)
+    t = 0.17
+    precisa = max(largura_texto(texto, t), largura_texto(sub, t * 0.85) if sub else 0) + 0.4
+    if precisa > w:
+        t *= max(0.7, w / precisa)
+        w = max(w, (precisa - 0.4) * t / 0.17 + 0.4)
+    for s in (-1, 1):
+        x = s * (w / 2 - 0.12)
+        p.bloco(x - 0.055, -0.3, -0.1, x + 0.055, 2.02, 0.01, 'SteelGrayDark', 0.014)
+        p.bloco(x - 0.065, 2.015, -0.11, x + 0.065, 2.045, 0.02, 'MetalDark', 0.01)
+        p.bloco(x - 0.12, 0.0, -0.165, x + 0.12, 0.05, 0.075, 'Concrete', 0.014)
+        for y in (1.25, 1.75): p.bloco(x - 0.045, y - 0.03, -0.002, x + 0.045, y + 0.03, 0.028, 'MetalLight', 0.005)
+    p.bloco(-w / 2, 1.1, 0.02, w / 2, 1.9, 0.065, 'ClothNavy', 0.014)
+    p.bloco(-w / 2 + 0.035, 1.8, 0.055, w / 2 - 0.035, 1.865, 0.073, 'AgedGold', 0.004)
+    p.bloco(-w / 2 + 0.035, 1.13, 0.055, w / 2 - 0.035, 1.145, 0.073, 'AgedGold')
+    p.texto(texto, (0, 1.62 if sub else 1.47, 0.0715), t, 'EyeWhite', largura=w - 0.3)
+    if sub: p.texto(sub, (0, 1.32, 0.0715), t * 0.85, 'AgedGold', largura=w - 0.3)
     p.solido(-w / 2, 0, -0.08, w / 2, 1.9, 0.08)
+    p.soltos = True
 
 
 @peca

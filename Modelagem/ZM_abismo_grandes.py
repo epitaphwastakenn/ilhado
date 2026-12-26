@@ -185,17 +185,40 @@ def bolo(p, rng, r=0.3):
 @trecho
 def faixa_festa(p, rng, pontos=((0, 0, 0), (4, 0, 0)), texto='FELIZ ANIVERSÁRIO', cai=0.35):
     a, b = Vector(pontos[0]), Vector(pontos[1])
-    n = len(texto)
-    d = (b - a) / (n + 1)
+    L = (b - a).length
     linha = lambda t: a.lerp(b, t) - Vector((0, cai * 4 * t * (1 - t), 0))
-    p.cano([linha(i / 12) for i in range(13)], 0.008, 'Rope', 3)
+    p.cano([linha(i / 16) for i in range(17)], 0.011, 'Rope', 4)
     yaw = math.degrees(math.atan2(-(b - a).z, (b - a).x)) + 180
-    for i, c in enumerate(texto):
+    passo = min(0.4, L / (len(texto) + 1.5))
+    cores = ('CastleBanner', 'AgedGold', 'CastleRoof', 'PaintGreen')
+    letra = {'AgedGold': 'CharLeatherDark'}
+    meio = [((len(texto) - 1) / 2 - i) * passo / L + 0.5 for i in range(len(texto))]
+
+    def bandeira(t, w, h, cor, c, rabo):
+        q, r = linha(t), linha(min(1.0, t + 0.01))
+        inclina = math.degrees(math.atan2(r.y - q.y, 0.01 * L))
+        with p.frame(q.x, q.y, q.z, yaw + 180, 0, inclina * 0.8 + rng.uniform(-3, 3)):
+            p.bloco(-w + 0.004, -0.034, -0.016, w - 0.004, 0.018, 0.016, mv.tom(cor), 0.0)
+            pol = [(-w, -0.02), (w, -0.02), (w, -h), (0, -h + rabo), (-w, -h)] if rabo > 0 else [(-w, -0.02), (w, -0.02), (0, -h)]
+            p.prisma(pol, 'z', -0.006, 0.006, cor)
+            if c:
+                for s in (0, 180):
+                    with p.frame(0, 0, 0, s): p.texto(c, (0, -h * 0.47, 0.0115), h * 0.52, letra.get(cor, 'EyeWhite'), largura=w * 1.6)
+    k = 0
+    for t, c in zip(meio, texto):
         if c == ' ': continue
-        q = linha((i + 1) / (n + 1))
-        with p.frame(q.x, q.y - 0.16, q.z, yaw + 180, 0, rng.uniform(-5, 5)):
-            w = d.length * 0.46
-            p.bloco(-w, -0.16, -0.004, w, 0.16, 0.004, ('CastleBanner', 'AgedGold', 'CastleRoof', 'PaintGreen')[i % 4])
+        bandeira(t, passo * 0.42, 0.42, cores[k % 4], c, 0.07)
+        k += 1
+    for sinal in (-1, 1):
+        t = min(meio) if sinal < 0 else max(meio)
+        k = 0
+        while True:
+            t += sinal * 0.36 / L
+            if not 0.02 < t < 0.98: break
+            bandeira(t, 0.135, 0.3, cores[(k + 2) % 4], '', 0)
+            k += 1
+    for q in (a, b):
+        p.torno([(0.035, 0), (0.035, 0.012), (0.012, 0.016), (0.012, 0.03)], 'MetalLight', 7, tuple(q - Vector((0, 0.015, 0))), liso=False)
     p.soltos = True
 
 
@@ -213,18 +236,40 @@ def varal(p, rng, w=3.0, n=6):
 
 @peca
 def britador(p, rng, cor='CastleRoof'):
+    escuro = mv.tom(cor)
     for sx in (-1, 1):
-        for sz in (-1, 1): p.bloco(sx * 1.25 - 0.13, 0, sz * 0.95 - 0.13, sx * 1.25 + 0.13, 2.1, sz * 0.95 + 0.13, 'MetalPlateDark', 0.02)
-    p.bloco(-1.45, 2.0, -1.15, 1.45, 3.1, 1.15, cor, 0.04)
-    p.aneis([[(sx * w, y, sz * w * 0.8) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, w in ((3.1, 1.0), (4.2, 1.75), (4.24, 1.68), (3.2, 0.92))], 'SteelGrayLight', (True, True))
-    p.aneis([[(sx * w, y, sz * w * 0.8) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y, w in ((1.35, 0.42), (2.0, 0.8))], 'SteelGrayDark', (True, True))
+        for sz in (-1, 1):
+            p.bloco(sx * 1.25 - 0.13, 0.05, sz * 0.95 - 0.13, sx * 1.25 + 0.13, 2.05, sz * 0.95 + 0.13, 'MetalPlateDark', 0.022)
+            p.bloco(sx * 1.25 - 0.22, 0, sz * 0.95 - 0.22, sx * 1.25 + 0.22, 0.06, sz * 0.95 + 0.22, 'MetalDark', 0.015)
+            for q in (-1, 1): p.torno([(0.03, 0), (0.03, 0.03), (0.02, 0.04)], 'MetalLight', 6, (sx * 1.25 + q * 0.17, 0.06, sz * 0.95 + q * 0.17), liso=False)
+        p.barra((sx * 1.25, 0.35, -0.9), (sx * 1.25, 1.85, 0.9), 0.09, 0.07, 'MetalDark')
+        p.barra((sx * 1.25, 1.85, -0.9), (sx * 1.25, 0.35, 0.9), 0.07, 0.09, 'MetalDark')
+    for sz in (-1, 1): p.barra((-1.2, 1.7, sz * 0.95), (1.2, 1.7, sz * 0.95), 0.12, 0.14, 'MetalPlateDark', 0.012)
+    p.bloco(-1.45, 2.0, -1.15, 1.45, 3.02, 1.15, cor, 0.045)
+    p.bloco(-1.52, 2.98, -1.22, 1.52, 3.12, 1.22, escuro, 0.03)
+    p.bloco(-1.52, 1.98, -1.22, 1.52, 2.1, 1.22, escuro, 0.03)
+    for x in (-0.95, 0.95):
+        for s in (-1, 1): p.bloco(x - 0.05, 2.08, s * 1.15 - 0.05, x + 0.05, 3.0, s * 1.15 + 0.05, escuro, 0.012)
+    def caixa_(y, wx, wz, c=0.16): return [(-wx + c, y, -wz), (wx - c, y, -wz), (wx, y, -wz + c), (wx, y, wz - c), (wx - c, y, wz), (-wx + c, y, wz), (-wx, y, wz - c), (-wx, y, -wz + c)]
+    p.aneis([caixa_(3.1, 1.0, 0.82), caixa_(4.12, 1.72, 1.36), caixa_(4.12, 1.8, 1.44), caixa_(4.26, 1.8, 1.44), caixa_(4.26, 1.66, 1.3), caixa_(3.6, 1.24, 0.98)], lambda i, s: 'SteelGrayLight' if i == 0 else 'Hazard' if i in (1, 2, 3) and s % 2 == 0 else 'SteelGrayDark' if i in (1, 2, 3) else 'SteelGrayDark', (True, True))
     for s in (-1, 1):
-        p.torno([(0.95, s * 1.62 - 0.1), (1.02, s * 1.62 - 0.08), (1.02, s * 1.62 + 0.08), (0.95, s * 1.62 + 0.1)], 'HullRed', 20, (0, 2.55, 0), 'x', liso=False)
-        p.torno([(0.3, s * 1.62 - 0.16), (0.3, s * 1.62 + 0.16)], 'MetalDark', 10, (0, 2.55, 0), 'x')
-    p.cano([(-1.8, 2.55, 0), (1.8, 2.55, 0)], 0.09, 'MetalLight', 8)
-    p.bloco(-1.46, 2.35, 1.14, 1.46, 2.75, 1.165, 'Hazard')
-    p.texto('PERIGO', (0, 2.55, 1.1715), 0.26, 'Black')
-    for i in range(5): p.k.rock(rng.uniform(-0.8, 0.8), 4.1, rng.uniform(-0.6, 0.6), rng.uniform(0.25, 0.42), 'CavernRockDark' if i % 2 else 'CavernRock', i + 3, False)
+        for x in (-0.6, 0.0, 0.6): p.barra((x * 0.85, 3.12, s * 0.84), (x * 1.35, 4.12, s * 1.4), 0.07, 0.06, 'SteelGrayDark')
+        for z in (-0.4, 0.4): p.barra((s * 1.02, 3.12, z * 0.8), (s * 1.76, 4.12, z * 1.35), 0.06, 0.07, 'SteelGrayDark')
+    monte_pedras(p, rng, 1.42, 1.12, 3.72, 0.78, 26, ('CavernRock', 'CavernRockLight', 'SlateRock', 'CavernRockDark'), (0.19, 0.36), 0.35)
+    p.aneis([caixa_(1.2, 0.42, 0.32, 0.06), caixa_(1.2, 0.46, 0.36, 0.06), caixa_(1.42, 0.46, 0.36, 0.06), caixa_(2.0, 0.85, 0.68, 0.1)], 'SteelGrayDark', (True, True))
+    for s in (-1, 1):
+        x = s * 1.66
+        p.torno([(0.78, x - 0.08), (1.0, x - 0.1), (1.03, x - 0.07), (1.03, x + 0.07), (1.0, x + 0.1), (0.78, x + 0.08), (0.78, x - 0.08)], 'HullRed', 20, (0, 2.55, 0), 'x', (False, False), liso=False)
+        for i in range(6):
+            a = math.tau * i / 6 + 0.2
+            p.barra((x, 2.55 + math.cos(a) * 0.14, math.sin(a) * 0.14), (x, 2.55 + math.cos(a) * 0.82, math.sin(a) * 0.82), 0.09, 0.13, 'HullRed')
+        p.torno([(0.13, x - 0.17), (0.2, x - 0.14), (0.2, x + 0.14), (0.13, x + 0.17)], 'MetalDark', 10, (0, 2.55, 0), 'x', liso=False)
+        p.torno([(0.26, s * 1.45 - 0.06), (0.26, s * 1.45 + 0.06)], 'MetalDark', 10, (0, 2.55, 0), 'x', liso=False)
+    p.cano([(-1.88, 2.55, 0), (1.88, 2.55, 0)], 0.09, 'MetalLight', 8)
+    placa_de(p, 'PERIGO', (0, 2.56, 1.15), 0.27, 'Hazard', 'Black', fundo=0.03, parafuso='MetalDark')
+    p.bloco(-0.75, 2.05, -1.95, 0.05, 2.12, -1.15, 'MetalDark', 0.012)
+    p.torno([(0.24, -0.72), (0.28, -0.68), (0.28, -0.08), (0.2, -0.04), (0.06, -0.02), (0.06, 0.1)], 'PaintGreen', 12, (0, 2.4, -1.6), 'x', liso=False)
+    for i in range(5): p.torno([(0.285, 0), (0.3, 0.01), (0.3, 0.03), (0.285, 0.04)], 'PaintGreen', 12, (-0.6 + i * 0.1, 2.4, -1.6), 'x', (False, False), liso=False)
     p.solido(-1.45, 2.0, -1.15, 1.45, 4.2, 1.15)
     for sx in (-1, 1): p.solido(sx * 1.25 - 0.14, 0, -1.1, sx * 1.25 + 0.14, 2.1, 1.1)
     p.soltos = True
@@ -237,25 +282,59 @@ def esteira(p, rng, pontos=((0, 0.6, 0), (0, 2.6, 6)), w=0.8, cor='CastleRoof', 
     comp = math.hypot(d.x, d.z)
     yaw, inclina = math.degrees(math.atan2(d.x, d.z)), math.degrees(math.atan2(d.y, comp))
     L_ = d.length
+    escuro = mv.tom(cor)
+    m = w / 2
     with p.frame(a.x, a.y, a.z, yaw, -inclina):
-        for s in (-1, 1): p.bloco(s * (w / 2 + 0.05) - 0.04, -0.16, -0.2, s * (w / 2 + 0.05) + 0.04, 0.06, L_ + 0.2, cor)
-        p.bloco(-w / 2, -0.03, -0.1, w / 2, 0.0, L_ + 0.1, 'Rubber')
-        p.bloco(-w / 2, -0.2, -0.1, w / 2, -0.17, L_ + 0.1, 'Rubber')
-        for z in (0, L_): p.torno([(0.1, -w / 2), (0.1, w / 2)], 'MetalLight', 10, (0, -0.1, z), 'x')
+        for s in (-1, 1):
+            x = s * (m + 0.07)
+            p.bloco(x - 0.018, -0.2, -0.16, x + 0.018, 0.0, L_ + 0.16, cor, 0.0)
+            for y in (-0.2, 0.0): p.bloco(x - 0.02 if s > 0 else x - 0.05, y - 0.014, -0.166, x + 0.05 if s > 0 else x + 0.02, y + 0.014, L_ + 0.166, escuro)
+            p.aneis([[(s * (m + 0.02), 0.0, z), (s * (m + 0.05), 0.0, z), (s * (m + 0.17), 0.17, z), (s * (m + 0.14), 0.185, z)] for z in (0.25, L_ - 0.35)], escuro)
+            n = max(2, round(L_ / 1.1))
+            for i in range(n): p.bloco(x - 0.028 if s > 0 else x - 0.045, -0.19, L_ * (i + 0.5) / n - 0.03, x + 0.042 if s > 0 else x + 0.028, -0.01, L_ * (i + 0.5) / n + 0.03, escuro)
+            for z in (0.0, L_): p.bloco(x - 0.04, -0.17, z - 0.1, x + 0.055 * (1 if s > 0 else 1), -0.03, z + 0.1, 'MetalDark', 0.012)
+        calha = lambda z, y: [(-m, y + 0.075, z), (-m * 0.62, y + 0.004, z), (m * 0.62, y + 0.004, z), (m, y + 0.075, z), (m, y + 0.055, z), (m * 0.6, y - 0.018, z), (-m * 0.6, y - 0.018, z), (-m, y + 0.055, z)]
+        n = max(3, round(L_ / 0.9))
+        linhas = [[(q[0], -0.0 + (q[1]) * 0.25 + 0.006, q[2]) for q in calha(0.0, 0.0)]] + [calha(0.35 + (L_ - 0.7) * i / n, 0.0) for i in range(n + 1)] + [[(q[0], q[1] * 0.25 + 0.006, q[2]) for q in calha(L_, 0.0)]]
+        p.aneis(linhas, 'Rubber')
+        p.bloco(-m, -0.212, -0.02, m, -0.196, L_ + 0.02, 'Rubber')
+        for z in (0, L_):
+            p.torno([(0.095, -m), (0.095, m)], 'Rubber', 12, (0, -0.1, z), 'x', liso=False)
+            p.torno([(0.032, -m - 0.14), (0.032, m + 0.14)], 'MetalLight', 7, (0, -0.1, z), 'x', liso=False)
         n = max(2, int(L_ / 1.1))
-        for i in range(n): p.torno([(0.05, -w / 2), (0.05, w / 2)], 'MetalLight', 6, (0, -0.09, (i + 0.5) * L_ / n), 'x')
-        for i in range(int(L_ * 1.6)):
-            z, x, r = rng.uniform(0.1, L_ - 0.1), rng.uniform(-w * 0.3, w * 0.3), rng.uniform(0.09, 0.2)
-            c = 'CavernRockDark' if rng.random() < 0.6 else 'CavernRock' if carga == 'rocha' else 'NadirCrust'
-            p.bola((x, r * 0.6, z), (r, r * 0.8, r), c, 0, liso=False)
-            if rng.random() < 0.3: lasca(p, rng, (x, r * 0.5, z), (rng.uniform(-1, 1), 1, rng.uniform(-1, 1)), 0.05, 0.3, 'LumeBlue' if carga == 'rocha' else 'NadirCrust', 'LumeBlueDeep' if carga == 'rocha' else 'NadirRedDark', 'LumeCyan' if carga == 'rocha' else 'NadirRed', 1)
+        for i in range(n):
+            z = (i + 0.5) * L_ / n
+            p.torno([(0.036, -m * 0.6), (0.036, m * 0.6)], 'MetalLight', 7, (0, -0.056, z), 'x', liso=False)
+            for s in (-1, 1): p.cano([(s * m * 0.62, -0.05, z), (s * m * 1.02, 0.018, z)], 0.034, 'MetalLight', 7, liso=False)
+            p.bloco(-m - 0.05, -0.12, z - 0.025, m + 0.05, -0.09, z + 0.025, 'MetalDark')
+        p.bloco(m + 0.12, -0.24, L_ - 0.32, m + 0.4, 0.04, L_ + 0.0, 'PaintGreen', 0.03)
+        p.torno([(0.13, 0), (0.14, 0.02), (0.14, 0.34), (0.1, 0.38)], 'PaintGreen', 10, (m + 0.26, -0.1, L_ - 0.68), 'z', liso=False)
+        nomes = ('CavernRock', 'CavernRockLight', 'SlateRock', 'CavernRockDark') if carga == 'rocha' else ('NadirCrust', 'CavernRockDark', 'NadirRedDark')
+        z = 0.45
+        while z < L_ - 0.4:
+            t = rng.uniform(0.07, 0.17)
+            x = rng.uniform(-1, 1) * max(0.02, m * 0.62 - t * 0.6)
+            pedra_solta(p, rng, (x, t * 0.55 + 0.012, z), t, rng.choice(nomes))
+            if rng.random() < 0.6: pedra_solta(p, rng, (-x * 0.8, 0.055, z + rng.uniform(-0.12, 0.12)), t * 0.55, rng.choice(nomes))
+            if rng.random() < 0.28: lasca(p, rng, (x, t * 0.8, z), (rng.uniform(-0.6, 0.6), 1, rng.uniform(-0.6, 0.6)), 0.045, 0.24, 'LumeBlue' if carga == 'rocha' else 'NadirCrust', 'LumeBlueDeep' if carga == 'rocha' else 'NadirRedDark', 'LumeCyan' if carga == 'rocha' else 'NadirRed')
+            z += rng.uniform(0.2, 0.42)
     if pes:
         n = max(2, int(L_ / 2.6) + 1)
         for i in range(n):
             q = a.lerp(b, (i + 0.3) / n)
-            u = Vector((d.z, 0, -d.x)).normalized() * (w / 2 + 0.05)
+            u = Vector((d.z, 0, -d.x)).normalized() * (w / 2 + 0.07)
             if q.y - piso < 0.35: continue
-            for s in (-1, 1): p.barra(tuple(q + u * s - Vector((0, 0.1, 0))), (q.x + u.x * s * 1.25, piso, q.z + u.z * s * 1.25), 0.08, 0.08, 'MetalPlateDark')
+            pe = [(q.x + u.x * s * 1.3, piso, q.z + u.z * s * 1.3) for s in (-1, 1)]
+            topo = [tuple(q + u * s - Vector((0, 0.12, 0))) for s in (-1, 1)]
+            for s in (0, 1):
+                p.barra(topo[s], pe[s], 0.08, 0.08, 'MetalPlateDark', 0.01)
+                p.bloco(pe[s][0] - 0.11, piso, pe[s][2] - 0.11, pe[s][0] + 0.11, piso + 0.025, pe[s][2] + 0.11, 'MetalDark')
+            alto = q.y - 0.12 - piso
+            meio = lambda s, t: tuple(Vector(pe[s]).lerp(Vector(topo[s]), t))
+            p.barra(meio(0, 0.3), meio(1, 0.3), 0.05, 0.05, 'MetalPlateDark')
+            if alto > 0.9:
+                p.barra(meio(0, 0.32), meio(1, 0.88), 0.04, 0.04, 'MetalPlateDark')
+                p.barra(meio(1, 0.32), meio(0, 0.88), 0.04, 0.04, 'MetalPlateDark')
     n = Vector((d.z, 0, -d.x)).normalized() * (w / 2 + 0.08)
     p.casco([tuple(q + n * s + Vector((0, yy, 0))) for q in (a, b) for s in (-1, 1) for yy in (-0.25, 0.1)])
     p.soltos = True
@@ -317,13 +396,25 @@ def altar_acordo(p, rng, w=2.8):
 
 @peca
 def leitoril(p, rng, cor='PlankDark'):
-    p.bloco(-0.26, 0, -0.2, 0.26, 0.07, 0.2, cor, 0.012)
-    p.bloco(-0.05, 0.07, -0.05, 0.05, 1.02, 0.05, cor)
+    escuro = mv.tom(cor)
+    for g in (0, 90):
+        with p.frame(0, 0, 0, g):
+            q = 1.0 if g == 0 else 0.82
+            p.prisma([(-0.29 * q, 0), (-0.19 * q, 0), (-0.14 * q, 0.028), (0.14 * q, 0.028), (0.19 * q, 0), (0.29 * q, 0), (0.29 * q, 0.05), (0.21 * q, 0.08), (0.1, 0.12 - 0.004 * (g > 0)), (-0.1, 0.12 - 0.004 * (g > 0)), (-0.21 * q, 0.08), (-0.29 * q, 0.05)], 'z', -0.042, 0.042, escuro)
+    p.torno([(0.07, 0.11), (0.08, 0.14), (0.052, 0.18), (0.046, 0.3), (0.064, 0.36), (0.072, 0.42), (0.062, 0.48), (0.042, 0.55), (0.04, 0.82), (0.062, 0.86), (0.062, 0.9), (0.042, 0.94), (0.055, 1.05)], cor, 10, liso=False)
+    p.torno([(0.074, 0.408), (0.08, 0.416), (0.08, 0.428), (0.074, 0.436)], 'AgedGoldDark', 10, tampas=(False, False), liso=False)
+    for s in (-1, 1): p.prisma([(-0.2, 1.17), (0.2, 0.92), (0.16, 0.9), (0.04, 0.84), (-0.04, 0.84), (-0.2, 1.02)], 'x', s * 0.16 - 0.016, s * 0.16 + 0.016, escuro)
+    p.bloco(-0.17, 0.9, -0.03, 0.17, 0.95, 0.03, escuro, 0.01)
     with p.frame(0, 1.08, 0, 0, 32):
-        p.bloco(-0.36, -0.02, -0.27, 0.36, 0.02, 0.27, cor, 0.01)
-        p.bloco(-0.36, 0.02, 0.24, 0.36, 0.055, 0.27, cor)
-        p.ponto('papel', 0, 0.026, 0.0)
+        p.bloco(-0.36, -0.022, -0.27, 0.36, 0.018, 0.27, cor, 0.012)
+        for s in (-1, 1): p.bloco(s * 0.352 - 0.02, -0.028, -0.278, s * 0.352 + 0.02, 0.034, 0.278, escuro, 0.01)
+        p.bloco(-0.38, -0.028, 0.25, 0.38, 0.062, 0.284, escuro, 0.012)
+        p.bloco(-0.335, -0.028, -0.284, 0.335, 0.034, -0.25, escuro, 0.01)
+        for s in (-1, 1): p.torno([(0.02, 0), (0.02, 0.006), (0.008, 0.016)], 'AgedGold', 8, (s * 0.3, 0.018, 0.284), 'z', (False, True), liso=False)
+        p.bloco(-0.3, 0.017, -0.22, 0.3, 0.0215, 0.22, 'CastleBannerDark')
+        p.ponto('papel', 0, 0.0265, 0.0)
     p.solido(-0.3, 0, -0.24, 0.3, 1.25, 0.24)
+    p.soltos = True
 
 
 @peca
@@ -377,6 +468,18 @@ def mesa_comando(p, rng, w=3.0, cor='LabTeal', ligado=True):
             if i % 3 == 1: p.barra((x, 0, 0), (x, 0.04, 0.09), 0.02, 0.02, 'EyeWhite')
             else:
                 for k in range(3): p.bloco(x - 0.05, -0.12 + k * 0.08, 0.0, x + 0.05, -0.07 + k * 0.08, 0.014, ('EyeWhite', 'SteelGrayLight', 'HullRed')[(i + k) % 3])
+    p.bloco(-w / 2 - 0.02, 0, -0.4, w / 2 + 0.02, 0.09, 0.33, 'Black', 0.01)
+    for i in range(n):
+        x = (i - (n - 1) / 2) * w / n
+        l = w / n * 0.45
+        with p.frame(x, 0.09, 0.303, 0, 3.1):
+            p.bloco(-l, 0.02, -0.01, l, 0.6, 0.014, escuro if i % 2 else cor, 0.008)
+            for s in (-1, 1): p.torno([(0.012, 0), (0.008, 0.006)], 'MetalLight', 6, (s * (l - 0.03), 0.57, 0.014), 'z', (False, True), liso=False)
+            if i % 2 == 0: p.bloco(-0.07, 0.5, 0.012, 0.07, 0.525, 0.034, 'MetalLight', 0.006)
+            else:
+                for q in range(4): p.bloco(-l * 0.6, 0.1 + q * 0.05, 0.012, l * 0.6, 0.122 + q * 0.05, 0.0185, 'MetalDark')
+    for s in (-1, 1): p.prisma([(-0.44, 0.0), (0.32, 0.0), (0.36, 0.74), (0.5, 0.78), (0.48, 0.84), (-0.02, 0.94), (-0.18, 1.28), (-0.44, 1.28)], 'x', s * (w / 2 + 0.035) - 0.022, s * (w / 2 + 0.035) + 0.022, escuro, encolhe=0.008)
+    p.barra((-w / 2 + 0.02, 0.772, 0.475), (w / 2 - 0.02, 0.772, 0.475), 0.035, 0.035, 'Black', 0.01)
     p.solido(-w / 2, 0, -0.42, w / 2, 1.2, 0.42)
     p.ponto('tampo', w * 0.4, 0.83, 0.3)
     p.soltos = True
