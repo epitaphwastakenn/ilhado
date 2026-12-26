@@ -313,6 +313,11 @@ namespace Ilhado
             if (!world && art.viewSupport > 0f) frame.support = Mathf.Lerp(art.viewSupport, -0.2f, ((frame.rotation * Vector3.forward).y - 0.58f) * 4f);
             frame.slide = world ? art.slide : art.viewSlide;
             frame.both = art.support != 0f;
+            if (world && !frame.both)
+            {
+                Vector3 points = frame.rotation * Vector3.forward;
+                frame.grip += new Vector3(0.12f, -0.02f, -0.05f) * (Mathf.Clamp01(points.y * 1.5f - 0.35f) * Mathf.Clamp01(0.55f - points.z * 1.4f));
+            }
             frame.hips = frame.turn * 0.35f;
             return frame;
         }

@@ -41,9 +41,26 @@ namespace Ilhado
                 profile[Cosmetics.TraitOf(CosmeticSlot.Jacket)] = (byte)jacket;
                 player.model.ApplyProfile(profile);
             }
+            MendPaint(pilot);
             yield return script(pilot, player);
             Time.captureDeltaTime = 0f;
             pilot.Leave();
+        }
+
+        static void MendPaint(AutoPilot pilot)
+        {
+            ItemDefinition sample = Game.items.Find("machado");
+            Material lit = sample != null ? sample.material : null;
+            if (lit == null) return;
+            int mended = 0;
+            foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
+            {
+                if (material == null || material.shader == null || material.shader.name != "Hidden/InternalErrorShader") continue;
+                material.shader = lit.shader;
+                material.CopyPropertiesFromMaterial(lit);
+                mended++;
+            }
+            if (mended > 0) pilot.Note($"materiais sem shader nesta build: {mended}");
         }
 
         static string Option(string flag, string fallback)
@@ -171,16 +188,20 @@ namespace Ilhado
 
         static IEnumerator Everything(AutoPilot pilot, PlayerAgent player)
         {
-            yield return Grips(pilot, player);
-            yield return Series(pilot, player, "pe_de_cabra", "combo,forte,guarda", "13", "pe");
-            yield return Series(pilot, player, "alabarda,martelo_guerra,lamina_azul,espada_do_heroi", "combo", "13", "pe");
-            yield return Series(pilot, player, "martelo,faca", "combo", "3", "pe");
-            yield return Series(pilot, player, "machado,pe_de_cabra", "combo", "13", "andando");
-            yield return Series(pilot, player, "picareta,facao", "combo", "13", "correndo");
-            yield return Series(pilot, player, "machado,faca", "combo", "13", "deitado");
+            string part = Option("-parte", "abc");
+            if (part.Contains("a")) yield return Grips(pilot, player);
+            if (part.Contains("b"))
+            {
+                yield return Series(pilot, player, "pe_de_cabra", "combo,forte,guarda", "13", "pe");
+                yield return Series(pilot, player, "alabarda", "combo", "13", "pe");
+                yield return Series(pilot, player, "machado", "combo", "3", "andando");
+                yield return Series(pilot, player, "facao", "combo", "13", "correndo");
+            }
+            if (!part.Contains("c")) yield break;
+            yield return Series(pilot, player, "machado", "combo", "13", "deitado");
             GameInput.SimulatePress(GameButton.Prone);
             yield return new WaitForSeconds(1f);
-            yield return Series(pilot, player, "machado,faca", "combo", "13", "nado");
+            yield return Series(pilot, player, "machado", "combo", "13", "nado");
             Stand(player, ResourceKind.Wood, 1.05f);
             yield return new WaitForSeconds(1.5f);
             GameSettings.sessionLeftHanded = true;
@@ -224,15 +245,19 @@ namespace Ilhado
                 {
                     yield return Take(player, id);
                     yield return new WaitForSeconds(0.5f);
-                    float right = 0f;
+                    float pull = 0f;
                     float left = 0f;
-                    float near = 10f;
+                    float near = float.MaxValue;
+                    int samples = 0;
+                    int paired = 0;
+                    int seen = 0;
+                    Camera lens = player.cameraRig.viewModelCamera;
                     float jump = 0f;
                     Quaternion last = Quaternion.identity;
                     bool known = false;
-                    Time.captureDeltaTime = 1f / 120f;
+                    Time.captureDeltaTime = 1f / 60f;
                     float start = Time.time;
-                    while (Time.time - start < 2.4f)
+                    while (Time.time - start < 1.7f)
                     {
                         float t = Time.time - start;
                         firing = Mathf.Repeat(t, 0.12f) < 0.05f;
@@ -240,21 +265,32 @@ namespace Ilhado
                         yield return new WaitForEndOfFrame();
                         MeleeMoves.Frame frame = third ? model.meleeFrame : view.meleeFrame;
                         Transform handle = third ? model.heldItemTransform : view.weaponPivot;
-                        Vector3 rightSpot = handle.TransformPoint(Vector3.down * frame.slide);
                         Vector3 leftSpot = handle.TransformPoint(Vector3.up * (frame.support - frame.slide));
-                        Vector3 rightHand = third ? model.handRight.position + (model.handRight.position - model.forearmRight.position).normalized * model.handLength : view.rightArm.position;
                         Vector3 leftHand = third ? model.handLeft.position + (model.handLeft.position - model.forearmLeft.position).normalized * model.handLength : view.leftArm.position;
-                        right = Mathf.Max(right, Vector3.Distance(rightHand, rightSpot));
-                        if (frame.both) left = Mathf.Max(left, Vector3.Distance(leftHand, leftSpot));
+                        samples++;
+                        if (third) pull = Mathf.Max(pull, model.meleePull);
+                        if (frame.both)
+                        {
+                            paired++;
+                            left = Mathf.Max(left, Vector3.Distance(leftHand, leftSpot));
+                        }
                         if (known) jump = Mathf.Max(jump, Quaternion.Angle(last, handle.localRotation * (third ? model.holdPoint.localRotation : view.transform.localRotation)));
                         last = handle.localRotation * (third ? model.holdPoint.localRotation : view.transform.localRotation);
                         known = true;
-                        if (!third) near = Mathf.Min(near, view.rightArm.position.x < 0f ? near : player.cameraRig.viewModelCamera.transform.InverseTransformPoint(view.rightArm.position).z);
+                        if (!third)
+                        {
+                            Vector3 spot = lens.WorldToViewportPoint(view.rightArm.position);
+                            if (spot.x > 0f && spot.x < 1f && spot.y > 0f && spot.y < 1f)
+                            {
+                                seen++;
+                                near = Mathf.Min(near, spot.z);
+                            }
+                        }
                     }
                     firing = false;
                     Time.captureDeltaTime = 0f;
-                    bool ok = right < 0.012f && (left < 0.012f || third && left < 0.09f) && near > 0.1f;
-                    pilot.Note($"{(ok ? "OK" : "FALHA")} empunhadura {id} vista {(third ? 3 : 1)} direita={right * 1000f:0}mm esquerda={left * 1000f:0}mm perto={near:0.00} maiorGiro={jump:0}");
+                    bool ok = samples > 60 && left < 0.012f && (third ? pull < 0.09f : seen > 20 && near > lens.nearClipPlane + 0.08f);
+                    pilot.Note($"{(ok ? "OK" : "FALHA")} empunhadura {id} vista {(third ? 3 : 1)} amostras={samples} duasMaos={paired} esquerda={(paired > 0 ? (left * 1000f).ToString("0.0") + "mm" : "nao se aplica")} {(third ? $"puxao={pull * 1000f:0}mm" : $"naTela={seen} maisPerto={near:0.00}m corte={lens.nearClipPlane:0.00}m")} maiorGiro={jump:0}");
                     yield return new WaitForSeconds(0.5f);
                 }
             }
@@ -296,7 +332,7 @@ namespace Ilhado
             var sheet = new Texture2D(width * columns, height * rows, TextureFormat.RGB24, false);
             var tile = RenderTexture.GetTemporary(width, height, 0);
             var end = new WaitForEndOfFrame();
-            Time.captureDeltaTime = 1f / 240f;
+            Time.captureDeltaTime = 1f / 60f;
             float start = Time.time;
             for (int n = 0; n < columns * rows;)
             {

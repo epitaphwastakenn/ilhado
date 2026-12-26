@@ -12,6 +12,7 @@ namespace Ilhado
         bool spun;
 
         internal MeleeMoves.Frame meleeFrame => swingFrame;
+        internal float meleePull { get; private set; }
 
         bool artful => meleeAct != null && meleeAct.art != null && holdStyle == HoldStyle.Melee && MeleeArts.Of(heldItem) == meleeAct.art;
 
@@ -64,6 +65,13 @@ namespace Ilhado
         }
 
         void AlignHands(ref Vector3 rightWorld)
+        {
+            Vector3 wanted = rightWorld;
+            KeepReach(ref rightWorld);
+            meleePull = Vector3.Distance(wanted, rightWorld);
+        }
+
+        void KeepReach(ref Vector3 rightWorld)
         {
             float reach = (armLengths.x + armLengths.y + handLength) * .998f;
             Vector3 right = armRight.position;

@@ -101,11 +101,11 @@ namespace Ilhado
                 guard = Pose(0.21f, -0.1f, 0.42f, 26f, -78f, -8f),
                 combo = new[]
                 {
-                    With(Slash("Pancada", 218f, 0.6f, 1f, 2.4f, 95f), move => { move.wind = 0.3f; move.contact = 0.42f; move.reach = 0.17f; move.cone = 22f; move.push = 3.5f; move.daze = 0.4f; move.stop = 0.075f; move.targets = 3; }),
+                    With(Slash("Pancada", 212f, 0.6f, 1f, 2.4f, 95f), move => { move.wind = 0.3f; move.contact = 0.42f; move.reach = 0.14f; move.to = 40f; move.center = new Vector3(0.09f, -0.13f, 0.47f); move.cone = 22f; move.push = 3.5f; move.daze = 0.4f; move.stop = 0.075f; move.targets = 3; }),
                     With(Slash("Revés", 18f, 0.58f, 1f, 2.4f, 95f), move => { move.wind = 0.3f; move.contact = 0.42f; move.reach = 0.17f; move.cone = 22f; move.push = 3.5f; move.daze = 0.4f; move.stop = 0.075f; move.pitch = 1.06f; move.targets = 3; }),
-                    With(Slash("Martelada", 262f, 0.74f, 1.55f, 2.4f, 60f), move => { move.wind = 0.34f; move.contact = 0.46f; move.follow = 0.6f; move.next = 0.7f; move.from = -96f; move.to = 26f; move.reach = 0.13f; move.cone = 8f; move.center = new Vector3(0.06f, -0.12f, 0.48f); move.turn = 14f; move.push = 5f; move.daze = 0.8f; move.stop = 0.11f; move.pitch = 0.88f; move.targets = 2; })
+                    With(Slash("Martelada", 262f, 0.74f, 1.55f, 2.4f, 60f), move => { move.wind = 0.34f; move.contact = 0.46f; move.follow = 0.6f; move.next = 0.7f; move.from = -96f; move.to = 13f; move.reach = 0.12f; move.cone = 10f; move.center = new Vector3(0.07f, -0.1f, 0.48f); move.turn = 14f; move.push = 5f; move.daze = 0.8f; move.stop = 0.11f; move.pitch = 0.88f; move.targets = 2; })
                 },
-                heavy = With(Slash("Arrombada", 236f, 0.8f, 2.5f, 2.6f, 80f), move => { move.wind = 0.3f; move.contact = 0.44f; move.follow = 0.6f; move.from = -100f; move.to = 44f; move.reach = 0.17f; move.cone = 14f; move.lunge = 6f; move.push = 8f; move.daze = 1.2f; move.stop = 0.14f; move.cost = 13f; move.pitch = 0.78f; move.targets = 3; }),
+                heavy = With(Slash("Arrombada", 236f, 0.8f, 2.5f, 2.6f, 80f), move => { move.wind = 0.3f; move.contact = 0.44f; move.follow = 0.6f; move.from = -100f; move.to = 26f; move.reach = 0.14f; move.cone = 14f; move.center = new Vector3(0.08f, -0.11f, 0.48f); move.lunge = 6f; move.push = 8f; move.daze = 1.2f; move.stop = 0.14f; move.cost = 13f; move.pitch = 0.78f; move.targets = 3; }),
                 sprint = With(Slash("Rasteira", 188f, 0.6f, 1.45f, 2.5f, 120f), move => { move.lunge = 6.5f; move.center = new Vector3(0.03f, -0.26f, 0.44f); move.cone = 4f; move.push = 4f; move.daze = 1f; move.stop = 0.08f; move.cost = 9f; move.targets = 3; }),
                 air = With(Plunge("Cravada", 0.62f, 1.9f, 1.7f), move => move.stop = 0.1f),
                 hint = "Firme e sem frescura: três pancadas que travam o alvo. Segure para arrombar qualquer guarda."
@@ -192,7 +192,7 @@ namespace Ilhado
                 {
                     With(Thrust("Ponta", 0.62f, 1f, 3.9f), move => { move.lunge = 3f; move.stop = 0.07f; }),
                     With(Thrust("Ponta dupla", 0.56f, 1f, 3.9f), move => { move.lunge = 3f; move.stop = 0.07f; move.pitch = 1.08f; }),
-                    With(Slash("Ceifada", 184f, 0.86f, 1.5f, 3.8f, 150f), move => { move.reach = 0.16f; move.center = new Vector3(0.04f, -0.2f, 0.34f); move.push = 6f; move.daze = 0.5f; move.stop = 0.1f; move.pitch = 0.88f; move.targets = 8; })
+                    With(Slash("Ceifada", 184f, 0.86f, 1.5f, 3.8f, 150f), move => { move.from = -58f; move.to = 50f; move.reach = 0.12f; move.center = new Vector3(0.05f, -0.2f, 0.36f); move.push = 6f; move.daze = 0.5f; move.stop = 0.1f; move.pitch = 0.88f; move.targets = 8; })
                 },
                 heavy = With(Slash("Machadada", 266f, 0.92f, 2.8f, 3.9f, 44f), move => { move.from = -94f; move.to = 24f; move.reach = 0.12f; move.cone = 6f; move.center = new Vector3(0.05f, -0.12f, 0.36f); move.turn = 12f; move.lunge = 4f; move.push = 5f; move.daze = 1.3f; move.stop = 0.15f; move.cost = 16f; move.pitch = 0.78f; move.targets = 4; }),
                 sprint = With(Thrust("Carga de lança", 0.74f, 2f, 4.3f), move => { move.lunge = 12f; move.targets = 6; move.push = 9f; move.daze = 0.8f; move.stop = 0.08f; move.cost = 12f; }),
