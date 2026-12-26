@@ -161,6 +161,7 @@ namespace Ilhado
         double serverLastShot = -10.0;
         float serverReloadUntil;
         ItemLocation serverReloadLocation;
+        ushort serverReloadItem;
         ushort serverHeldItem;
         ushort serverHeldData;
         ItemLocation serverHeldLocation;
@@ -433,6 +434,7 @@ namespace Ilhado
                 {
                     serverReloadUntil = Time.time + weapon.reloadTime / Mathf.Max(0.1f, StatMultiplier(stats, StatId.ReloadSpeedPercent)) * serverReloadShare;
                     serverReloadLocation = location;
+                    serverReloadItem = inventory.heldStack.item;
                 }
             }
             serverHeldItem = stack.isEmpty ? (ushort)0 : stack.item;
@@ -1337,7 +1339,7 @@ namespace Ilhado
             ItemDefinition item = Game.items != null ? Game.items.Get(held.item) : null;
             WeaponDefinition weapon = WeaponFit.Of(item, held.extra);
             if (weapon == null || !weapon.usesAmmo) return fireRejected;
-            if (Time.time < serverReloadUntil && SameLocation(inventory.heldLocation, serverReloadLocation)) return fireRejected;
+            if (Time.time < serverReloadUntil && held.item == serverReloadItem && SameLocation(inventory.heldLocation, serverReloadLocation)) return fireRejected;
             if (WaterRules.BlocksShot(player)) return fireRejected;
             if (!IsFinite(data.origin) || !IsFinite(data.direction) || data.direction.sqrMagnitude < 0.0001f) return fireRejected;
             double now = NetworkManager.ServerTime.Time;

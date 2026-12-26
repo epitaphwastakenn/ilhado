@@ -33,8 +33,11 @@ namespace Ilhado
             guest.inventory.ServerClear();
             guest.inventory.ServerAdd(Game.items.Create("mochila_viagem", 1));
             guest.inventory.ServerAddOrDrop(Game.items.Create(relicId, 1));
+            DebugCheats.Give(guest, "fuzil_ak", 1);
+            DebugCheats.Give(guest, "municao_762", 180);
             yield return Until(() => guest.vitals.hollowGuard.Value >= 50f, 14f);
             Check(pilot, guest.vitals.hollowGuard.Value == 50f, $"escudo do visitante no anfitrião: {guest.vitals.hollowGuard.Value}");
+            yield return Until(() => !guest.vitals.isProtected, 14f);
             guest.vitals.godMode = false;
             guest.vitals.ServerHeal(500f);
             float health = guest.vitals.health.Value;
@@ -48,7 +51,11 @@ namespace Ilhado
             ReiOco boss = Raise(pilot, arena, false);
             if (boss == null) yield break;
             boss.scripted = "correntes";
-            yield return Until(() => boss.currentMove != null, 14f);
+            for (float t = 0f; t < 14f && boss.currentMove == null; t += Time.deltaTime)
+            {
+                boss.SetTarget(guest);
+                yield return null;
+            }
             yield return Until(() => boss.animState.Value == (byte)HollowAct.ChainWindup, 6f);
             guest.vitals.godMode = false;
             boss.SetTarget(guest);
@@ -106,7 +113,7 @@ namespace Ilhado
         static IEnumerator NetGuest(AutoPilot pilot, PlayerAgent player)
         {
             bool sees = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
-            yield return Until(() => !Locate(player, relicId).isNone, 60f);
+            yield return Until(() => !Locate(player, relicId).isNone || player.inventory.model.equipment[(int)EquipSlot.Relic].item == Game.items.IndexOf(relicId), 60f);
             yield return Wear(player, relicId);
             Check(pilot, player.inventory.model.equipment[(int)EquipSlot.Relic].item == Game.items.IndexOf(relicId), "visitante vestiu a Coroa Oca");
             yield return Until(() => player.vitals.hollowGuard.Value >= 50f, 14f);

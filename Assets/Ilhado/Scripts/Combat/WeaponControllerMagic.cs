@@ -169,7 +169,7 @@ namespace Ilhado
 
         void WeaveVoid(WeaponDefinition weapon, float dt, float time, bool held, bool pressed)
         {
-            if (pressed && voidFlies)
+            if (voidFlies && magicSince < 0f && time <= pressBufferUntil)
             {
                 pressBufferUntil = -1f;
                 voidUntil = -1f;

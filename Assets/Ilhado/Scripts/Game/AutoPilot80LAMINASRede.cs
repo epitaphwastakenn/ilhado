@@ -36,6 +36,9 @@ namespace Ilhado
         {
             player.vitals.godMode = true;
             other.vitals.godMode = true;
+            Game.world.SetPvp(false);
+            player.vitals.spawnProtection = 0f;
+            other.vitals.spawnProtection = 0f;
             player.motor.Teleport(feet + new Vector3(5f, 0.1f, 2f), 270f);
             yield return new WaitForSeconds(7f);
             wantAim = false;
@@ -55,6 +58,7 @@ namespace Ilhado
                 other.vitals.godMode = true;
                 float[] start = group.ConvertAll(one => one.health.Value).ToArray();
                 float reach = Flat(group[0].transform.position - other.transform.position);
+                other.inventory.ServerClear();
                 DebugCheats.Give(other, id, 1);
                 int warmest = 0;
                 bool dizzy = false;
@@ -145,7 +149,7 @@ namespace Ilhado
                 int slot = player.inventory.model.Equipped(EquipSlot.Secondary).item == index ? 2 : player.inventory.model.Equipped(EquipSlot.Primary).item == index ? 1 : 3;
                 if (slot == 3) player.inventory.RequestBindHotbarRpc(3, index);
                 yield return new WaitForSeconds(0.3f);
-                player.inventory.RequestSelectRpc((byte)slot);
+                if (player.inventory.heldSlot.Value != slot) player.inventory.RequestSelectRpc((byte)slot);
                 limit = Time.time + 4f;
                 while (Time.time < limit && (player.weapon.heldItem == null || player.weapon.heldItem.id != id || player.weapon.drawProgress01 < 1f)) yield return null;
                 MeleeAct act = player.weapon.act;

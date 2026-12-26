@@ -39,6 +39,8 @@ namespace Ilhado
                 pilot.Leave();
                 yield break;
             }
+            yield return Until(() => guest.isIdentified, 60f);
+            DebugCheats.Give(guest, "bandagem", 1);
             yield return Until(() => guest.inventory != null && guest.inventory.heldSlot.Value == readySlot, 120f);
             Check(pilot, guest.inventory.heldSlot.Value == readySlot, "convidado terminou de carregar");
             yield return new WaitForSeconds(2f);
@@ -99,9 +101,37 @@ namespace Ilhado
             boss.ServerVanish();
             yield return new WaitForSeconds(1f);
             guest.ServerTeleport(Ground(arena + new Vector3(0f, 0f, -13f)) + Vector3.up * 0.3f, 0f);
-            for (int i = 0; i < 4; i++) Game.enemies.ServerSpawn("gosma", Ground(arena + new Vector3(i * 3f - 4.5f, 0f, -4f)), 6f);
+            var prey = new System.Collections.Generic.List<Enemy>();
+            for (int i = 0; i < 4; i++) prey.Add(Game.enemies.ServerSpawn("gosma", Ground(arena + new Vector3(i * 3f - 4.5f, 0f, -4f)), 6f));
+            float whole = 0f;
+            foreach (Enemy one in prey) if (one != null) whole += one.health.Value;
+            float left = whole;
+            float nearest = 999f;
+            bool relic = false;
             Game.projectiles.jellySparks = 0;
-            yield return new WaitForSeconds(16f);
+            int armed = 0;
+            int aloft = 0;
+            int spent = 0;
+            int magazine = 0;
+            float close = Time.time + 13f;
+            while (Time.time < close && guest != null && guest.IsSpawned)
+            {
+                if (guest.weapon.isGunHeld) armed++;
+                if (guest.motor.isAloft) aloft++;
+                relic |= guest.stats.Has(StatId.JellyFloat);
+                left = 0f;
+                foreach (Enemy one in prey)
+                {
+                    if (one == null || !one.IsSpawned) continue;
+                    left += Mathf.Max(0f, one.health.Value);
+                    if (one.isAlive) nearest = Mathf.Min(nearest, Vector3.Distance(one.transform.position, guest.transform.position));
+                }
+                int now = guest.inventory.heldStack.data;
+                if (now < magazine) spent += magazine - now;
+                magazine = now;
+                yield return null;
+            }
+            pilot.Note($"convidado no anfitrião: armado {armed} quadros, no ar {aloft}, balas {spent}, relíquia={relic}, gosmas {whole:0} para {left:0} de vida, a mais perto a {nearest:0.0} m");
             Check(pilot, Game.projectiles.jellySparks > 0, $"faíscas da relíquia do convidado: {Game.projectiles.jellySparks}, saltos {Game.projectiles.jellyLeaps}");
             pilot.Note("OK fim do anfitrião");
             pilot.Leave();
@@ -110,6 +140,10 @@ namespace Ilhado
         static IEnumerator NetGuest(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            ushort ready = Game.items.IndexOf("bandagem");
+            yield return Until(() => player.inventory.model.Count(ready) > 0, 60f);
+            player.inventory.RequestBindHotbarRpc(readySlot, ready);
+            yield return new WaitForSeconds(0.5f);
             player.inventory.RequestSelectRpc(readySlot);
             yield return Until(() => Alive() != null, 90f);
             MedusaLume boss = Alive();
@@ -144,7 +178,8 @@ namespace Ilhado
             }
             Check(pilot, danced && mirrored && most >= 5, $"convidado viu ciranda={danced} três sinos={mirrored} filhotes={most}");
             GameInput.SimulateHold(GameButton.Jump, false);
-            yield return new WaitForSeconds(3f);
+            pilot.EquipAll(player);
+            yield return new WaitForSeconds(2f);
             GameInput.SimulatePress(GameButton.Hotbar1);
             yield return new WaitForSeconds(1.5f);
             if (player.weapon != null && !player.weapon.isGunHeld) GameInput.SimulatePress(GameButton.Hotbar2);
@@ -181,6 +216,7 @@ namespace Ilhado
             GameInput.SimulateHold(GameButton.Jump, false);
             Check(pilot, slowest > -4f && slowest < -0.5f, $"convidado flutuou, pior queda {slowest:0.0} m/s");
             pilot.Note("OK fim do convidado");
+            pilot.Leave();
         }
     }
 }

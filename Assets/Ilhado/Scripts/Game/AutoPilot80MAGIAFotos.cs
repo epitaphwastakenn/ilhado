@@ -135,6 +135,7 @@ namespace Ilhado
             float until = Time.time + hold;
             Press(player);
             wantFire = true;
+            GameInput.simulatedFire = true;
             while (Time.time < until) yield return null;
         }
 

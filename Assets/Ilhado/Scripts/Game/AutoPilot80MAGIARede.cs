@@ -81,7 +81,8 @@ namespace Ilhado
                 }
                 yield return new WaitForSeconds(1f);
                 bool shown = !weapon.isMagic || power > 0.9f && (weapon.magic != MagicKind.Lume || orbs == 3) && (weapon.magic != MagicKind.Void || pits > 0);
-                Expect(casts > 0 && plate.hits > 0 && shown, $"{gun} na mao do visitante: {casts} disparos vistos, {plate.hits} acertos no servidor ({plate.total:0} de dano), preparo visto {power:0.00}, lumes vistos {orbs}");
+                bool blind = !weapon.isMagic && !CombatLibrary.canRender;
+                Expect((casts > 0 || blind) && plate.hits > 0 && shown, $"{gun} na mao do visitante: {casts} disparos vistos, {plate.hits} acertos no servidor ({plate.total:0} de dano), preparo visto {power:0.00}, lumes vistos {orbs}");
             }
             yield return Hand(player, "cajado_lume");
             player.ServerTeleport(feet + new Vector3(0f, 0.1f, 24f), 180f);

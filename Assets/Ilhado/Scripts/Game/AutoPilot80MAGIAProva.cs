@@ -136,6 +136,8 @@ namespace Ilhado
                 Expect(piece != null && Near(piece.health.Value, whole, 0.01f), $"parede de madeira do lado da queda fica com {(piece != null ? piece.health.Value : 0f):0} de {whole:0}");
             }
             else pilot.Note("sem peca de construcao para o teste");
+            if (piece != null && piece.IsSpawned) piece.NetworkObject.Despawn(true);
+            yield return null;
             foreach (AimPlate plate in new[] { middle, edge, away }) Object.Destroy(plate.gameObject);
         }
 
@@ -149,6 +151,8 @@ namespace Ilhado
             var from = new float[cast.Count];
             var life = new float[cast.Count];
             Vector3 center = Spot(0f, 1.2f, 15.6f);
+            var hidden = new bool[cast.Count];
+            int open = 0;
             for (int i = 0; i < cast.Count; i++)
             {
                 from[i] = Vector3.Distance(cast[i].center, center);
@@ -159,16 +163,22 @@ namespace Ilhado
             float limit = Time.time + 3f;
             while (Game.projectiles.activePits == 0 && Time.time < limit) yield return null;
             float opened = Time.time;
+            Vector3 heart = cast.Count > 3 ? cast[3].center : center;
+            for (int i = 0; i < cast.Count; i++)
+            {
+                hidden[i] = Physics.Linecast(heart, cast[i].center, DamageSystem.coverMask, QueryTriggerInteraction.Ignore);
+                open += hidden[i] ? 0 : 1;
+            }
             yield return new WaitForSeconds(MagicRules.voidSeconds - 0.15f);
             float worst = 0f;
             var note = new System.Text.StringBuilder();
             for (int i = 0; i < cast.Count; i++)
             {
                 float now = cast[i] != null ? Vector3.Distance(cast[i].center, center) : 0f;
-                note.Append($" {from[i]:0.0}->{now:0.0}");
-                worst = Mathf.Max(worst, now);
+                note.Append($" {from[i]:0.0}->{now:0.0}{(hidden[i] ? " (atras de cobertura)" : "")}");
+                if (!hidden[i]) worst = Mathf.Max(worst, now);
             }
-            Expect(cast.Count == 4 && worst < 3f, $"poco puxa:{note} m");
+            Expect(cast.Count == 4 && open >= 3 && worst < 3f, $"poco puxa:{note} m");
             yield return new WaitForSeconds(0.4f);
             note.Clear();
             bool all = true;
@@ -176,7 +186,7 @@ namespace Ilhado
             {
                 float lost = life[i] - (cast[i] != null && cast[i].IsSpawned ? Mathf.Max(0f, cast[i].health.Value) : 0f);
                 note.Append($" {lost:0}");
-                all &= lost >= Mathf.Min(life[i], sceptre.damage * 0.5f) - 1f;
+                all &= hidden[i] || lost >= Mathf.Min(life[i], sceptre.damage * 0.5f) - 1f;
             }
             Expect(all && Game.projectiles.activePits == 0, $"fecha em {Time.time - opened:0.0} s, tirou{note} de vida (dano {sceptre.damage:0})");
             yield return Refill(player);

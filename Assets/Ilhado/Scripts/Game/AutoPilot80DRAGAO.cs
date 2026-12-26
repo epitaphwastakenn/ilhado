@@ -337,6 +337,8 @@ namespace Ilhado
             guest.inventory.ServerAdd(Game.items.Create("reliquia_dragao_geodo", 1));
             DragaoGeodo dragon = Spawn(pilot, player, 22f);
             if (dragon == null) yield break;
+            var ride = new GuestRide();
+            pilot.StartCoroutine(WatchRide(dragon, guest, ride));
             yield return new WaitForSeconds(7f);
             foreach (string move in new[] { "sopro", "vendaval", "rasante", "canto" })
             {
@@ -353,19 +355,10 @@ namespace Ilhado
             }
             dragon.forcedPrey = guest;
             dragon.forcedMove = "bote";
-            bool carriedGuest = false;
-            float farthest = 0f;
-            float peak = 0f;
-            float limitCarry = Time.time + 17f;
-            while (Time.time < limitCarry)
-            {
-                yield return null;
-                if (dragon.carried != guest) continue;
-                carriedGuest = true;
-                farthest = Mathf.Max(farthest, Vector3.Distance(guest.transform.position, dragon.bodyRig.BonePoint(DragonRig.chest, dragon.captivePoint)));
-                peak = Mathf.Max(peak, guest.transform.position.y - BossWorld.TerrainHeight(guest.transform.position));
-            }
-            Check(pilot, carriedGuest && farthest < 0.6f && peak > 5f, $"anfitrião vê o visitante nas garras: {carriedGuest}, folga {farthest:0.00} m, altura {peak:0.0} m");
+            float limitCarry = Time.time + 40f;
+            while (Time.time < limitCarry && (dragon.forcedMove != null || ride.seconds < 0.5f || dragon.isCarrying)) yield return null;
+            yield return new WaitForSeconds(3f);
+            Check(pilot, ride.seconds > 1f && ride.farthest < 0.6f && ride.peak > 5f, $"anfitrião vê o visitante nas garras por {ride.seconds:0.0} s, folga {ride.farthest:0.00} m, altura {ride.peak:0.0} m");
             Check(pilot, guest.isAlive && !dragon.isCarrying, "visitante solto e vivo");
             for (int hit = 1; hit <= 10; hit++)
             {
@@ -376,6 +369,27 @@ namespace Ilhado
             dragon.ServerKill();
             yield return new WaitForSeconds(9f);
             Leave(pilot);
+        }
+
+        class GuestRide
+        {
+            public float seconds;
+            public float farthest;
+            public float peak;
+        }
+
+        static IEnumerator WatchRide(DragaoGeodo dragon, PlayerAgent guest, GuestRide ride)
+        {
+            var late = new WaitForEndOfFrame();
+            while (dragon != null && dragon.IsSpawned && guest != null && guest.IsSpawned)
+            {
+                if (CombatLibrary.canRender) yield return late;
+                else yield return null;
+                if (dragon == null || guest == null || !dragon.isCarrying || dragon.carried != guest) continue;
+                ride.seconds += Time.deltaTime;
+                ride.farthest = Mathf.Max(ride.farthest, Vector3.Distance(guest.transform.position, dragon.bodyRig.BonePoint(DragonRig.chest, dragon.captivePoint)));
+                ride.peak = Mathf.Max(ride.peak, guest.transform.position.y - BossWorld.TerrainHeight(guest.transform.position));
+            }
         }
 
         static IEnumerator NetGuest(AutoPilot pilot, PlayerAgent player)

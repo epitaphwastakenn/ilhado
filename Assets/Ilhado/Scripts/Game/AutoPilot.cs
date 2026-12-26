@@ -311,6 +311,7 @@ namespace Ilhado
             if (session.state == SessionState.Menu)
             {
                 if (wasInGame && Once("lost")) Note("voltou ao menu durante o teste");
+                if (wasInGame) stageClock += dt;
                 if (!wasInGame && clock > 4f && clock >= joinRetryAt)
                 {
                     joinRetryAt = clock + 10f;

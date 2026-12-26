@@ -425,8 +425,9 @@ namespace Ilhado
             bool rang = false;
             float health = castle.health01;
             int heard = 0;
-            while (Time.time < limit && !rang)
+            while (Time.time < limit && !rang && guest != null)
             {
+                castle.SetTarget(guest);
                 if (castle.animState.Value == 6) FortalezaViva.forcedMove = "nada";
                 rang = castle.animState.Value == 18;
                 if (heard < 12 && Time.time > limit - 38f + heard * 3f) pilot.Note($"convidado visto pelo anfitrião em {castle.Locate(guest.transform.position)}, estado {castle.animState.Value}, {++heard}");
@@ -440,6 +441,13 @@ namespace Ilhado
         }
 
         static IEnumerator Guest(AutoPilot pilot, PlayerAgent player)
+        {
+            yield return GuestClimb(pilot, player);
+            yield return new WaitForSeconds(2f);
+            pilot.Leave();
+        }
+
+        static IEnumerator GuestClimb(AutoPilot pilot, PlayerAgent player)
         {
             float limit = Time.time + 80f;
             FortalezaViva castle = null;
