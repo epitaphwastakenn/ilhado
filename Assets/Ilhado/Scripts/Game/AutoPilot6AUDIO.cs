@@ -251,7 +251,7 @@ namespace Ilhado
             Check("passo no morro ouvido da caverna", Count(() => Sfx.PlayAt(SfxId.StepHeavy, above)) == 0, "não desce pela rocha");
         }
 
-        sealed class MixTap : MonoBehaviour
+        internal sealed class MixTap : MonoBehaviour
         {
             readonly List<float> samples = new List<float>(48000 * 2 * 90);
             int channels = 2;

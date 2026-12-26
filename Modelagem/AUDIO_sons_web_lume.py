@@ -96,13 +96,13 @@ def tome_fall():
 def void_cast():
     out = []
     for k in range(3):
-        x = blank(1.4)
+        x = blank(1.15)
         p = (1.0, 0.94, 1.06)[k]
-        put(x, rises(reverse(trim(high(web('fsd_155462', 0.05, 3.0, 2.0 * p), 60), 0.42, 0.4)), (0, 0), (0.9, 1), (1, 0.5)), 0, 0.6)
-        put(x, thud(0.7, 62 * p, 0.14), 0.36, 1.0)
-        put(x, voice(k + 1, 0.8, 0.5), 0.32, 0.8)
-        put(x, rises(low(glass(1.0, 0.31 * p) + glass(1.0, 0.327 * p), 1800), (0, 0), (0.3, 1), (1, 0)), 0.3, 0.5)
-        put(x, rises(ghost('fsd_376671', 15 + k, 17 + k, 0.7, 0.4, 150, 2600)[:n(1.0)], (0, 0), (0.4, 1), (1, 0)), 0.3, 0.3)
+        put(x, trim(high(web('fsd_155462', 0.05, 3.0, 2.0 * p), 60), 0.9, 0.8), 0, 0.5)
+        put(x, thud(0.7, 76 * p, 0.1), 0.0, 0.7)
+        put(x, high(voice(k + 1, 0.8, 0.6), 70), 0.0, 0.8)
+        put(x, rises(low(glass(1.0, 0.31 * p) + glass(1.0, 0.327 * p), 1800), (0, 0.4), (0.15, 1), (1, 0)), 0.0, 0.5)
+        put(x, rises(ghost('fsd_376671', 15 + k, 17 + k, 0.7, 0.4, 150, 2600)[:n(1.0)], (0, 0), (0.3, 1), (1, 0)), 0.0, 0.3)
         out.append(drive(unit(x), 1.5))
     save('VoidCast', out, level=0.27, fade=0.5)
 

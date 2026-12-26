@@ -381,6 +381,7 @@ namespace Ilhado
                 haze.simulationSpace = ParticleSystemSimulationSpace.World;
             }
             drone = SoundLoop.Attach(transform, SfxId.DeadzoneDrone);
+            if (Deadzone.biome == Biome.Cavern) drone.clip = Resources.Load<AudioClip>("Ambience/Loops/ZumbidoNadir");
             drone.transform.localPosition = set != null ? set.core + Vector3.up * 2f : Vector3.up * 2f;
             drone.fadeIn = 1.5f;
             drone.fadeOut = 2f;

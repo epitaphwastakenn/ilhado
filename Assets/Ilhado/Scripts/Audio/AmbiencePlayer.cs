@@ -17,7 +17,14 @@ namespace Ilhado
             Sea,
             Leaves,
             Room,
-            Cave
+            Cave,
+            HollowAir,
+            HollowNight,
+            Lake,
+            Falls,
+            Grove,
+            Town,
+            Castle
         }
 
         class Call
@@ -33,13 +40,15 @@ namespace Ilhado
             public float maxHeight = 7f;
             public float pitchVariance = 0.06f;
             public bool sheltered;
+            public bool aimed;
             public float timer;
             public bool ready;
             public int last = -1;
         }
 
-        static readonly string[] loopNames = { "VentoLeve", "ArDaNoite", "VentoGelado", "VentoSeco", "Mar", "Folhas", "Interior", "Caverna" };
-        const int layerCount = 8;
+        static readonly string[] loopNames = { "VentoLeve", "ArDaNoite", "VentoGelado", "VentoSeco", "Mar", "Folhas", "Interior", "Caverna", "ArDoAbismo", "AbismoNoite", "Lago", "QuedasLonge", "Bosque", "Vila", "Castelo" };
+        const int layerCount = 15;
+        const int commonLayers = 8;
         const int voiceCount = 4;
         const int seaDirections = 12;
         const float openCutoff = 22000f;
@@ -57,6 +66,8 @@ namespace Ilhado
         static readonly float[] seaSteps = { 6f, 16f, 30f, 48f, 70f, 98f, 132f };
         AudioLowPassFilter outdoorFilter;
         Call birds, doves, gulls, owls, crickets, frogs, gusts, ice, sand, creaks, knocks, drips, breaths;
+        Call farDrips, pebbles, slides, glints, colonies, groans, farBells, croaks, spores, halls, chants, boards;
+        bool hollowLoaded;
         float senseTimer;
         float seaGoal;
         float seaPan;
@@ -76,6 +87,7 @@ namespace Ilhado
         public int callCount { get; private set; }
         public string lastCall { get; private set; } = string.Empty;
         public float VolumeOf(Layer layer) => loops[(int)layer] != null ? loops[(int)layer].volume : 0f;
+        static bool Outer(int layer) => layer < (int)Layer.Room || layer > (int)Layer.Cave && layer != (int)Layer.Castle;
         public bool HasClip(Layer layer) => loops[(int)layer] != null && loops[(int)layer].clip != null;
         public float LengthOf(Layer layer) => HasClip(layer) ? loops[(int)layer].clip.length : 0f;
 
@@ -95,7 +107,7 @@ namespace Ilhado
             }
             GameObject outdoor = Holder("AmbienteFora");
             GameObject inside = Holder("AmbienteDentro");
-            for (int i = 0; i < layerCount; i++) loops[i] = CreateLoop(i < (int)Layer.Room ? outdoor : inside, loopNames[i]);
+            for (int i = 0; i < layerCount; i++) loops[i] = CreateLoop(Outer(i) ? outdoor : inside, i < commonLayers ? loopNames[i] : null);
             outdoorFilter = Filter(outdoor);
             for (int i = 0; i < voiceCount; i++)
             {
@@ -139,7 +151,7 @@ namespace Ilhado
             float veil = EarVeil.ambience;
             float quiet = SoundSpace.Hush(Mathf.Lerp(1f, indoorShare, indoor));
             float lull = SoundSpace.lull * veil;
-            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt, i < (int)Layer.Room ? quiet : i == (int)Layer.Room ? lull : veil, i < (int)Layer.Room ? shownHush : i == (int)Layer.Room ? shownLull : shownVeil);
+            for (int i = 0; i < layerCount; i++) Fade(loops[i], goals[i] * gain, dt, Outer(i) ? quiet : i == (int)Layer.Cave ? veil : lull, Outer(i) ? shownHush : i == (int)Layer.Cave ? shownVeil : shownLull);
             shownLull = lull;
             shownVeil = veil;
             float pan = seaPan * (1f - indoor);
@@ -202,9 +214,8 @@ namespace Ilhado
                     leaves = 0.03f;
                     break;
                 case Biome.Cavern:
-                    goals[(int)Layer.NightAir] = 0.1f * outside;
-                    leaves = 0f;
-                    break;
+                    Hollow(night, indoor, outside);
+                    return;
                 default:
                     goals[(int)Layer.SoftWind] = 0.25f * day * outside;
                     goals[(int)Layer.NightAir] = 0.34f * night * outside;
@@ -213,12 +224,44 @@ namespace Ilhado
             goals[(int)Layer.Leaves] = leaves * (0.12f + 0.88f * forest) * Mathf.Lerp(1f, 0.55f, night) * outside;
             goals[(int)Layer.Sea] = 0.23f * sea * outside;
             goals[(int)Layer.Room] = 0.44f * indoor;
-            goals[(int)Layer.Cave] = Mathf.Max(0.5f * cave, biome == Biome.Cavern ? 0.2f * outside : 0f);
+            goals[(int)Layer.Cave] = 0.5f * cave;
+        }
+
+        void Hollow(float night, float indoor, float outside)
+        {
+            if (!hollowLoaded) Fetch();
+            float calm = outside * (1f - 0.7f * CavernSound.blight);
+            goals[(int)Layer.HollowAir] = Mathf.Lerp(0.24f, 0.32f, CavernSound.loft) * Mathf.Lerp(1f, 0.8f, night) * outside;
+            goals[(int)Layer.HollowNight] = 0.22f * night * calm;
+            goals[(int)Layer.Lake] = 0.26f * sea * calm;
+            goals[(int)Layer.Falls] = Mathf.Lerp(0.08f, 0.13f, CavernSound.loft) * calm;
+            goals[(int)Layer.Grove] = 0.26f * CavernSound.grove * Mathf.Lerp(0.5f, 1f, night) * calm;
+            goals[(int)Layer.Town] = 0.24f * CavernSound.town * calm;
+            goals[(int)Layer.Castle] = 0.4f * indoor * CavernSound.castle;
+            goals[(int)Layer.Room] = 0.44f * indoor * (1f - CavernSound.castle);
+        }
+
+        void Fetch()
+        {
+            hollowLoaded = true;
+            for (int i = commonLayers; i < layerCount; i++)
+            {
+                AudioSource loop = loops[i];
+                string clipName = loopNames[i];
+                ResourceRequest request = Resources.LoadAsync<AudioClip>("Ambience/Loops/" + clipName);
+                request.completed += _ =>
+                {
+                    if (loop == null) return;
+                    loop.clip = request.asset as AudioClip;
+                    if (loop.clip == null) Debug.LogWarning("[Ambiente] Sem laço " + clipName);
+                };
+            }
         }
 
         void Sense(Vector3 ear)
         {
             TerrainGenerator terrain = Game.terrain;
+            CavernSound.Sense(ear);
             forestGoal = terrain.ForestAt(ear.x, ear.z);
             float level = terrain.seaLevel;
             float nearest = float.MaxValue;
@@ -259,19 +302,34 @@ namespace Ilhado
             bool island = biome == Biome.Island;
             bool woods = forest > 0.2f;
             if (Weather.intensity01 > 0.35f && Weather.kind != WeatherKind.Clear && Weather.kind != WeatherKind.Heat && Weather.kind != WeatherKind.Fog) bright = dark = false;
+            bool hollow = biome == Biome.Cavern;
+            if (hollow) bright = dark = false;
             Run(birds, island && bright && open, indoor, cave, gain, dt);
             Run(doves, island && bright && open && woods, indoor, cave, gain, dt);
             Run(gulls, island && bright && open && sea > 0.3f, indoor, cave, gain, dt);
-            Run(owls, dark && open && woods && biome != Biome.Desert && biome != Biome.Cavern, indoor, cave, gain, dt);
-            Run(crickets, dark && open && biome != Biome.Tundra && biome != Biome.Cavern, indoor, cave, gain, dt);
-            Run(frogs, dark && open && pondNear && biome != Biome.Tundra && biome != Biome.Cavern, indoor, cave, gain, dt);
+            Run(owls, dark && open && woods && biome != Biome.Desert, indoor, cave, gain, dt);
+            Run(crickets, dark && open && biome != Biome.Tundra, indoor, cave, gain, dt);
+            Run(frogs, dark && open && pondNear && biome != Biome.Tundra, indoor, cave, gain, dt);
             Run(gusts, open && biome == Biome.Tundra, indoor, cave, gain, dt);
             Run(ice, open && biome == Biome.Tundra, indoor, cave, gain, dt);
             Run(sand, open && biome == Biome.Desert, indoor, cave, gain, dt);
             Run(creaks, indoor > 0.7f, indoor, cave, gain, dt);
             Run(knocks, indoor > 0.7f, indoor, cave, gain, dt);
-            Run(drips, cave > 0.35f || biome == Biome.Cavern && indoor < 0.5f, indoor, cave, gain, dt);
+            Run(drips, cave > 0.35f, indoor, cave, gain, dt);
             Run(breaths, cave > 0.6f, indoor, cave, gain, dt);
+            bool wild = hollow && CavernSound.blight < 0.5f;
+            Run(farDrips, wild, indoor, cave, gain, dt);
+            Run(pebbles, wild, indoor, cave, gain, dt);
+            Run(slides, hollow, indoor, cave, gain, dt);
+            Run(glints, wild, indoor, cave, gain, dt);
+            Run(colonies, wild && CavernSound.town < 0.5f, indoor, cave, gain, dt);
+            Run(groans, hollow, indoor, cave, gain, dt);
+            Run(farBells, wild && CavernSound.castle < 0.5f, indoor, cave, gain, dt);
+            Run(croaks, wild && CavernSound.grove > 0.4f, indoor, cave, gain * Mathf.Lerp(0.5f, 1f, night), dt);
+            Run(spores, wild && CavernSound.grove > 0.4f, indoor, cave, gain, dt);
+            Run(halls, hollow && indoor > 0.6f && CavernSound.castle > 0.6f, indoor, cave, gain, dt);
+            Run(chants, hollow && indoor > 0.6f && CavernSound.castle > 0.6f, indoor, cave, gain, dt);
+            Run(boards, wild && CavernSound.town > 0.5f && indoor < 0.5f, indoor, cave, gain, dt);
         }
 
         void Run(Call call, bool allowed, float indoor, float cave, float gain, float dt)
@@ -309,7 +367,7 @@ namespace Ilhado
             }
             if (slot < 0) return;
             voiceCursor = (slot + 1) % voiceCount;
-            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float angle = call.aimed ? CavernSound.BellAngle(Ear()) + Random.Range(-0.12f, 0.12f) : Random.Range(0f, Mathf.PI * 2f);
             float distance = Random.Range(call.minDistance, call.maxDistance);
             Vector3 offset = new Vector3(Mathf.Sin(angle) * distance, Random.Range(call.minHeight, call.maxHeight), Mathf.Cos(angle) * distance);
             AudioSource voice = voices[slot];
@@ -374,7 +432,7 @@ namespace Ilhado
             var loop = holder.AddComponent<AudioSource>();
             loop.playOnAwake = false;
             loop.loop = true;
-            loop.clip = Resources.Load<AudioClip>("Ambience/Loops/" + clipName);
+            loop.clip = clipName != null ? Resources.Load<AudioClip>("Ambience/Loops/" + clipName) : null;
             loop.volume = 0f;
             loop.spatialBlend = 0f;
             loop.bypassReverbZones = true;
@@ -412,7 +470,19 @@ namespace Ilhado
             knocks = new Call { name = "Estalo", volume = 0.3f, minGap = 35f, maxGap = 110f, minDistance = 3f, maxDistance = 9f, minHeight = -1f, maxHeight = 2.5f, sheltered = true };
             drips = new Call { name = "Gota", volume = 0.13f, minGap = 6f, maxGap = 24f, minDistance = 4f, maxDistance = 20f, minHeight = -1f, maxHeight = 2f, pitchVariance = 0.12f, sheltered = true };
             breaths = new Call { name = "Sopro", volume = 0.24f, minGap = 45f, maxGap = 130f, minDistance = 8f, maxDistance = 24f, sheltered = true };
-            var calls = new[] { birds, doves, gulls, owls, crickets, frogs, gusts, ice, sand, creaks, knocks, drips, breaths };
+            farDrips = new Call { name = "GotaLonge", volume = 0.17f, minGap = 5f, maxGap = 19f, minDistance = 8f, maxDistance = 34f, minHeight = -1f, maxHeight = 5f, pitchVariance = 0.14f };
+            pebbles = new Call { name = "Pedrinha", volume = 0.15f, minGap = 35f, maxGap = 110f, minDistance = 14f, maxDistance = 38f, minHeight = 2f, maxHeight = 16f, pitchVariance = 0.1f };
+            slides = new Call { name = "Desabamento", volume = 0.3f, minGap = 150f, maxGap = 380f, minDistance = 40f, maxDistance = 58f, minHeight = 4f, maxHeight = 24f, pitchVariance = 0.08f };
+            glints = new Call { name = "Lume", volume = 0.12f, minGap = 22f, maxGap = 75f, minDistance = 14f, maxDistance = 44f, minHeight = 3f, maxHeight = 22f, pitchVariance = 0.1f };
+            colonies = new Call { name = "Revoada", volume = 0.14f, minGap = 70f, maxGap = 200f, minDistance = 26f, maxDistance = 52f, minHeight = 14f, maxHeight = 34f, pitchVariance = 0.08f };
+            groans = new Call { name = "Gemido", volume = 0.26f, minGap = 170f, maxGap = 420f, minDistance = 34f, maxDistance = 56f, minHeight = -4f, maxHeight = 12f, pitchVariance = 0.05f };
+            farBells = new Call { name = "SinoLonge", volume = 0.2f, minGap = 210f, maxGap = 520f, minDistance = 44f, maxDistance = 56f, minHeight = 10f, maxHeight = 20f, pitchVariance = 0.01f, aimed = true };
+            croaks = new Call { name = "Coaxo", volume = 0.15f, minGap = 7f, maxGap = 26f, minDistance = 9f, maxDistance = 36f, minHeight = -1.4f, maxHeight = 1f, pitchVariance = 0.12f };
+            spores = new Call { name = "Esporo", volume = 0.15f, minGap = 16f, maxGap = 48f, minDistance = 7f, maxDistance = 26f, minHeight = 0f, maxHeight = 8f, pitchVariance = 0.12f };
+            halls = new Call { name = "Salao", volume = 0.26f, minGap = 24f, maxGap = 80f, minDistance = 8f, maxDistance = 24f, minHeight = -1f, maxHeight = 6f, pitchVariance = 0.06f, sheltered = true };
+            chants = new Call { name = "Canto", volume = 0.2f, minGap = 190f, maxGap = 460f, minDistance = 20f, maxDistance = 34f, minHeight = -3f, maxHeight = 3f, pitchVariance = 0.02f, sheltered = true };
+            boards = new Call { name = "Tabuleta", volume = 0.18f, minGap = 14f, maxGap = 46f, minDistance = 7f, maxDistance = 22f, minHeight = 0.5f, maxHeight = 3.5f, pitchVariance = 0.07f };
+            var calls = new[] { farDrips, pebbles, slides, glints, colonies, groans, farBells, croaks, spores, halls, chants, boards, birds, doves, gulls, owls, crickets, frogs, gusts, ice, sand, creaks, knocks, drips, breaths };
             AudioClip[] all = Resources.LoadAll<AudioClip>("Ambience/OneShots");
             var found = new System.Collections.Generic.List<AudioClip>();
             foreach (Call call in calls)

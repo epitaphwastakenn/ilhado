@@ -38,6 +38,9 @@ namespace Ilhado
         const float shelterLull = 0.5f;
         const float gapSeal = 0.35f;
         const float deepSeal = 0.92f;
+        const float vastWet = 0.24f;
+        const float vastFarWet = 0.85f;
+        const float vastReach = 130f;
 
         static int earFrame = -1;
         static bool earKnown;
@@ -49,6 +52,8 @@ namespace Ilhado
         public static float earDepth { get; private set; }
         public static float earWet { get; private set; }
         public static float roomWet { get; private set; }
+        public static float vast { get; private set; }
+        public static float hall { get; private set; }
         public static bool distantEcho => Time.unscaledTime < echoUntil;
         public static int rayCount { get; private set; }
         public static float shelter { get; private set; }
@@ -67,6 +72,8 @@ namespace Ilhado
             earDepth = 0f;
             earWet = 0f;
             roomWet = 0f;
+            vast = 0f;
+            hall = 0f;
             rayCount = 0;
             chamber = null;
             shelter = 0f;
@@ -91,7 +98,11 @@ namespace Ilhado
             earCave = CaveOf(position, out float depth);
             earDepth = depth;
             DayNightCycle cycle = Game.dayNight;
-            roomWet = cycle != null ? cycle.indoor * 0.28f : 0f;
+            float inside = cycle != null ? cycle.indoor : 0f;
+            bool hollow = CavernSound.here && earCave < 0;
+            vast = hollow ? 1f - inside : 0f;
+            hall = hollow ? inside * CavernSound.castle : 0f;
+            roomWet = hollow ? Mathf.Lerp(vastWet, 0.28f + 0.16f * CavernSound.castle, inside) : inside * 0.28f;
             earWet = earCave >= 0 ? Mathf.Lerp(0.25f, 0.85f, depth / 14f) : roomWet;
             return true;
         }
@@ -150,7 +161,7 @@ namespace Ilhado
             if (sourceCave < 0 && earCave < 0)
             {
                 Block(point, carries, ref heard);
-                heard.wet = roomWet;
+                heard.wet = vast > 0f ? Mathf.Lerp(roomWet, vastFarWet, vast * heard.distance / vastReach) : roomWet;
                 return true;
             }
             if (sourceCave == earCave)
