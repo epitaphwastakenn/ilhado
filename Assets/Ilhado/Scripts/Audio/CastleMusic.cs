@@ -26,6 +26,7 @@ namespace Ilhado
         float wait;
         bool here;
         int piece = -1;
+        float hurtAt = -100f;
 
         public static CastleMusic instance { get; private set; }
 
@@ -51,14 +52,18 @@ namespace Ilhado
             source.spatialBlend = 0f;
             source.bypassReverbZones = true;
             source.priority = 12;
+            GameEvents.localDamaged += Hurt;
         }
 
         void OnDestroy()
         {
+            GameEvents.localDamaged -= Hurt;
             if (instance == this) instance = null;
         }
 
         public void Hurry() => wait = 0f;
+
+        void Hurt(DamageInfo info) => hurtAt = Time.time;
 
         void Update()
         {
@@ -89,7 +94,7 @@ namespace Ilhado
         {
             PlayerAgent player = Game.localPlayer;
             if (player == null || !player.isAlive || !CavernSound.here || CavernSound.castle < 0.95f) return false;
-            if (Time.time - player.vitals.lastDamageTime < calmAfterHurt || BossBase.all.Count > 0) return false;
+            if (Time.time - hurtAt < calmAfterHurt || BossBase.all.Count > 0) return false;
             return Game.dayNight != null && Game.dayNight.indoor > 0.4f || CavernSound.throne > 0.95f;
         }
 

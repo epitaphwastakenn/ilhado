@@ -137,9 +137,9 @@ namespace Ilhado
             {
                 if (shutters[i] == null) continue;
                 float side = i % 2 == 0 ? -1f : 1f;
-                shutters[i].localRotation = Quaternion.Euler(0f, side * ((i < 2 ? 0f : peek * 28f) + Mathf.Abs(rattle)), 0f);
+                shutters[i].localRotation = Quaternion.Euler(0f, side * (Mathf.Max(i < 2 ? 0f : peek * 28f, since < 0f ? 0f : 34f * Mathf.Clamp01(since / 1.6f)) + Mathf.Abs(rattle)), 0f);
             }
-            Glow(0.32f * beat, Mathf.Max(peek * 1.5f, awake * 0.8f), awake);
+            Glow(Mathf.Max(0.32f * beat, awake * 0.6f), Mathf.Max(peek * 1.5f, awake * 1.2f), awake * 1.2f);
         }
 
         void Spy(PlayerAgent local, bool present, float distance, float dt)

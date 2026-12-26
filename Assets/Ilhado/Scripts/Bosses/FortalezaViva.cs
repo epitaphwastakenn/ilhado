@@ -121,6 +121,8 @@ namespace Ilhado
         protected override float deathBlast => 1.4f;
         protected override bool flashesWhole => false;
         public override bool isLurking => animState.Value == stateSleep;
+        public override bool unmarked => isLurking;
+        protected override bool burstsInDeath => false;
         protected override RavagePose ravagePose => new RavagePose(stateRear, stateSlam, fxSlam, 1.6f, SfxId.FortressStep);
 
         protected override void OnBossSpawned()

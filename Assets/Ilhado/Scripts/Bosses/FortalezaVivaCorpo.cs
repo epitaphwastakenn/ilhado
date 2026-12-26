@@ -201,7 +201,7 @@ namespace Ilhado
             UpdateTolls();
             Crumbs(state);
             DeathBeats(state);
-            headCenter = transform.InverseTransformPoint(openness > 0.5f ? heart.position : bellPoint);
+            headCenter = transform.InverseTransformPoint(openness > 0.5f ? heart.TransformPoint(new Vector3(0f, 0.4f, 0f)) : bellPoint);
             headRadius = openness > 0.5f ? 1.45f : 1.5f;
             if (IsServer && isAlive && !isIntro) ServerWatch(dt);
             RideLocal(state, dt);
