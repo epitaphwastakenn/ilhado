@@ -20,7 +20,7 @@ Rodar de novo **sobrescreve** os assets gerados (pastas Art, Meshes, Prefabs, Da
 | `SetupBuilder`, `ArtBuilder` | Configurações do projeto, paleta e materiais |
 | `ItemBuilder`, `WeaponBuilder`, `BuildingBuilder`, `BossBuilder` | Itens, armas, mods, peças de construção, chefes e relíquias |
 | `ItemDatabaseBuilder`, `IconBuilder`, `LootBuilder`, `CraftingBuilder` | Banco de itens, ícones, tabelas de saque e receitas |
-| `WorldBuilder`, `CaveBuilder`, `DeadzoneBuilder`, `AltarBuilder` | Os 3 mapas, props, cavernas, Zonas Mortas e altares |
+| `WorldBuilder`, `CaveBuilder`, `CavernBuilder`, `AbismoBuilder`, `DeadzoneBuilder`, `AltarBuilder` | Os 4 mapas, props, cavernas, castelos e vila do Abismo, Zonas Mortas e altares |
 | `VehicleBuilder`, `VehicleHeliBuilder`, `LampBuilder` | Veículos, helicóptero e luzes de base |
 | `PlayerBuilder`, `EnemyBuilder` | Jogador, personagem, inimigos, comerciante e lojas |
 | `WeatherBuilder`, `SceneryBuilder`, `WaterBuilder`, `FireBuilder` | Clima, céu e grama, água, fogo e explosões |
