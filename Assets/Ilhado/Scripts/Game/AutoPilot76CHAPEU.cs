@@ -10,6 +10,7 @@ namespace Ilhado
     {
         const string fileFlag = "-chapeus76Arquivo";
         const float gap = 1.05f;
+        const int firstSpecialHair = 32;
 
         static readonly byte[] firstHairs = { 9, 17, 28, 7, 23, 8, 11, 3, 20, 14 };
         static readonly byte[] secondHairs = { 5, 5, 0, 0, 7, 15, 5, 5, 0, 26 };
@@ -28,7 +29,15 @@ namespace Ilhado
                 yield break;
             }
             List<Mesh> hats = Read(args[at + 1]);
-            pilot.Note((hats.Count == CosmeticHats.names.Length - 1 ? "OK " : "FALHA ") + hats.Count + " chapéus lidos");
+            var numbers = new int[hats.Count];
+            bool known = hats.Count > 0;
+            for (int i = 0; i < numbers.Length; i++) known &= int.TryParse(hats[i].name.Replace("chapeu", ""), out numbers[i]) && numbers[i] > 0 && numbers[i] < CosmeticHats.names.Length && numbers[i] < CosmeticHats.hairRules.Length;
+            pilot.Note((known ? "OK " : "FALHA ") + hats.Count + " chapéus lidos");
+            if (!known)
+            {
+                pilot.Leave();
+                yield break;
+            }
             var dolls = new List<CharacterModel>();
             Transform center = player.transform;
             Vector3 way = center.forward;
@@ -50,21 +59,28 @@ namespace Ilhado
                 hat.AddComponent<MeshRenderer>().sharedMaterial = model.heldMaterial;
                 dolls.Add(model);
                 Bounds bounds = hats[i].bounds;
-                pilot.Note($"{CosmeticHats.names[i + 1]}: {hats[i].triangles.Length / 3} triângulos, de {bounds.min} a {bounds.max}");
+                pilot.Note($"{CosmeticHats.names[numbers[i]]}: {hats[i].triangles.Length / 3} triângulos, de {bounds.min} a {bounds.max}");
             }
             var random = new System.Random(76);
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = 0; pass < 3; pass++)
             {
                 for (int i = 0; i < dolls.Count; i++)
                 {
                     CharacterProfile profile = CharacterProfile.Random(random);
-                    profile[Trait.Hair] = pass == 0 ? firstHairs[i] : secondHairs[i];
+                    byte rule = CosmeticHats.hairRules[numbers[i]];
+                    profile[Trait.Hair] = rule == CosmeticHats.hidesHair ? (byte)0 : pass == 1 ? secondHairs[i % secondHairs.Length] : firstHairs[i % firstHairs.Length];
                     profile[Trait.HairColor] = (byte)((i * 5 + 1 + pass * 3) % CharacterTraits.naturalHairColors);
                     profile[Trait.Ears] = (byte)(pass == 0 ? 0 : 5);
+                    if (pass == 2)
+                    {
+                        if (rule != CosmeticHats.hidesHair) profile[Trait.Hair] = (byte)(firstSpecialHair + i % 10);
+                        profile[Trait.CosmeticBack] = (byte)(i % 10 + 1);
+                    }
                     profile[Trait.FaceShape] = 0;
                     dolls[i].ApplyProfile(profile);
-                    if (pass > 0) Equip(dolls[i], i);
-                    dolls[i].WearGear(null, CosmeticHats.hairRules[i + 1] != CosmeticHats.keepsHair);
+                    if (pass == 1) Equip(dolls[i], i);
+                    if (pass == 2) dolls[i].SetClothing(EquipSlot.Backpack, null);
+                    dolls[i].WearGear(null, rule != CosmeticHats.keepsHair);
                 }
                 float limit = Time.time + 12f;
                 bool ready = false;

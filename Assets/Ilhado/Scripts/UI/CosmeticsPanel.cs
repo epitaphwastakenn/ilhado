@@ -10,18 +10,22 @@ namespace Ilhado
     [DisallowMultipleComponent]
     public sealed class CosmeticsPanel : MonoBehaviour
     {
-        const float barHeight = 38f;
-        const float rowHeight = 36f;
+        const float barHeight = 36f;
+        const float rowHeight = 43f;
         const float rowGap = 3f;
         const float inset = 5f;
+        const float switchScale = 0.76f;
+        const int slotTotal = 8;
+        const int columns = 2;
+        const int lines = slotTotal / columns;
 
         static bool opened;
 
-        readonly Button[] rows = new Button[Cosmetics.slotCount];
-        readonly Image[] rowIcons = new Image[Cosmetics.slotCount];
-        readonly Image[] barIcons = new Image[Cosmetics.slotCount];
-        readonly TextMeshProUGUI[] names = new TextMeshProUGUI[Cosmetics.slotCount];
-        readonly UiSwitch[] switches = new UiSwitch[Cosmetics.slotCount];
+        readonly Button[] rows = new Button[slotTotal];
+        readonly Image[] rowIcons = new Image[slotTotal];
+        readonly Image[] barIcons = new Image[slotTotal];
+        readonly TextMeshProUGUI[] names = new TextMeshProUGUI[slotTotal];
+        readonly UiSwitch[] switches = new UiSwitch[slotTotal];
 
         RectTransform rect;
         RectTransform list;
@@ -32,7 +36,7 @@ namespace Ilhado
         public event Action changed;
         public event Action resized;
 
-        public float height => barHeight + (opened ? rows.Length * (rowHeight + rowGap) + inset : 0f);
+        public float height => barHeight + (opened ? lines * (rowHeight + rowGap) + inset : 0f);
         public bool isOpen => opened;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -61,8 +65,8 @@ namespace Ilhado
             var middle = new Vector2(1f, 0.5f);
             for (int i = 0; i < barIcons.Length; i++)
             {
-                barIcons[i] = UiKit.Icon(barRect, "Icone" + i, UiIcons.Of((CosmeticSlot)i));
-                UiKit.Place(barIcons[i].rectTransform, middle, middle, new Vector2(-38f - (barIcons.Length - 1 - i) * 25f, 0f), new Vector2(20f, 20f));
+                barIcons[i] = UiKit.Icon(barRect, "Icone" + i, UiIcons.Of(Cosmetics.shown[i]));
+                UiKit.Place(barIcons[i].rectTransform, middle, middle, new Vector2(-38f - (barIcons.Length - 1 - i) * 21f, 0f), new Vector2(18f, 18f));
             }
             chevron = UiKit.Icon(barRect, "Seta", UiIcons.Get(UiIcon.Up));
             UiKit.Place(chevron.rectTransform, middle, middle, new Vector2(-10f, 0f), new Vector2(18f, 18f));
@@ -74,23 +78,27 @@ namespace Ilhado
 
         void BuildRow(int index)
         {
-            Button row = UiCoreStyle.Button(list, "Espaco" + (CosmeticSlot)index, string.Empty, () => Press((CosmeticSlot)index));
+            Button row = UiCoreStyle.Button(list, "Espaco" + Cosmetics.shown[index], string.Empty, () => Press(Cosmetics.shown[index]));
             var rowRect = (RectTransform)row.transform;
-            rowRect.anchorMin = new Vector2(0f, 1f);
-            rowRect.anchorMax = Vector2.one;
+            int column = index / lines;
+            rowRect.anchorMin = new Vector2(column / (float)columns, 1f);
+            rowRect.anchorMax = new Vector2((column + 1f) / columns, 1f);
             rowRect.pivot = new Vector2(0.5f, 1f);
-            rowRect.anchoredPosition = new Vector2(0f, -index * (rowHeight + rowGap));
-            rowRect.sizeDelta = new Vector2(0f, rowHeight);
+            rowRect.anchoredPosition = new Vector2(column == 0 ? -rowGap * 0.25f : rowGap * 0.25f, -(index % lines) * (rowHeight + rowGap));
+            rowRect.sizeDelta = new Vector2(-rowGap * 0.5f, rowHeight);
             rows[index] = row;
-            rowIcons[index] = UiKit.Icon(rowRect, "Icone", UiIcons.Of((CosmeticSlot)index));
-            UiKit.Place(rowIcons[index].rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(9f, 0f), new Vector2(22f, 22f));
+            rowIcons[index] = UiKit.Icon(rowRect, "Icone", UiIcons.Of(Cosmetics.shown[index]));
+            UiKit.Place(rowIcons[index].rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(20f, 20f));
             names[index] = UiKit.Label(rowRect, "Nome", string.Empty, UiTheme.smallSize, UiTheme.text, TextAlignmentOptions.Left);
-            CreatorStyle.FitText(names[index], UiTheme.tinySize * 0.85f, UiTheme.smallSize);
-            UiKit.Stretch(names[index].rectTransform, 40f, 64f, 0f, 0f);
+            CreatorStyle.FitText(names[index], 14f, Mathf.Max(14f, UiTheme.tinySize));
+            names[index].textWrappingMode = TextWrappingModes.Normal;
+            UiKit.Stretch(names[index].rectTransform, 31f, 45f, 1f, 1f);
             switches[index] = UiSwitch.Create(rowRect);
+            switches[index].rect.localScale = Vector3.one * switchScale;
+            switches[index].rect.anchoredPosition = new Vector2(-6f, 0f);
         }
 
-        public Button RowFor(CosmeticSlot slot) => rows[(int)slot];
+        public Button RowFor(CosmeticSlot slot) => rows[Array.IndexOf(Cosmetics.shown, slot)];
 
         public void Open(bool on)
         {
@@ -127,18 +135,18 @@ namespace Ilhado
             bool first = !known;
             known = true;
             shown = now;
-            for (int i = 0; i < rows.Length; i++) Paint((CosmeticSlot)i);
+            for (int i = 0; i < rows.Length; i++) Paint(i);
             if (!first) changed?.Invoke();
         }
 
-        void Paint(CosmeticSlot slot)
+        void Paint(int index)
         {
-            int index = (int)slot;
+            CosmeticSlot slot = Cosmetics.shown[index];
             Trait trait = Cosmetics.TraitOf(slot);
             int picked = shown[trait];
             bool on = Cosmetics.Worn(shown, slot) > 0;
             TraitOptions options = CharacterTraits.Of(trait);
-            names[index].text = picked > 0 ? options.names[picked] : options.title + ": nenhum";
+            names[index].text = picked > 0 ? options.names[picked] : options.title + ": " + options.names[0].ToLowerInvariant();
             names[index].color = on ? UiTheme.text : UiTheme.textDim;
             rows[index].interactable = picked > 0;
             UiKit.SetActive(switches[index].rect, picked > 0);

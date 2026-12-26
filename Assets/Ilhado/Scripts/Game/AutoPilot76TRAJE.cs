@@ -22,8 +22,15 @@ namespace Ilhado
         {
             CharacterProfile profile = CharacterProfile.Default();
             profile[Trait.Body] = (byte)body;
-            profile[Trait.CosmeticOutfit] = (byte)outfit;
+            profile[Trait.CosmeticTop] = (byte)outfit;
+            CosmeticMigration.Apply(ref profile);
             return profile;
+        }
+
+        static bool Ready(CharacterProfile profile)
+        {
+            foreach (CosmeticSlot slot in Cosmetics.shown) if (Cosmetics.IsCloth(slot) && profile[Cosmetics.TraitOf(slot)] > 0 && CharacterLibrary.Find(CharacterCover.GroupOf(slot), profile[Cosmetics.TraitOf(slot)]) == null) return false;
+            return true;
         }
 
         static void Step(CharacterModel model, float time, Vector3 velocity, bool crouch = false, bool sprint = false, bool aim = false)
@@ -71,7 +78,7 @@ namespace Ilhado
             yield return null;
             string file = Argument("-pecas");
             if (file != null) CharacterLibrary.Load(File.ReadAllBytes(file));
-            for (int i = 1; i <= outfits; i++) pilot.Note((CharacterLibrary.Find(CharacterPartGroup.CosmeticOutfit, i) != null && CharacterLibrary.Find(CharacterPartGroup.ViewSleeveRight, i) != null && CharacterLibrary.Find(CharacterPartGroup.ViewSleeveLeft, i) != null ? "OK    " : "FALHA ") + "traje e mangas " + i + " na biblioteca");
+            for (int i = 1; i <= outfits; i++) pilot.Note((Ready(Dressed(i, 0)) ? "OK    " : "FALHA ") + "peças do conjunto " + i + " na biblioteca");
             var stand = new List<CharacterPortraits.Request>();
             var moves = new List<CharacterPortraits.Request>();
             var bodies = new List<CharacterPortraits.Request>();

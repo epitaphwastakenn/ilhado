@@ -19,7 +19,7 @@ namespace Ilhado
         static CharacterProfile With(int hair)
         {
             CharacterProfile profile = CharacterProfile.Default();
-            profile[Trait.CosmeticHair] = (byte)hair;
+            profile[Trait.Hair] = (byte)(CharacterTraits.plainHairs - 1 + hair);
             profile[Trait.HairColor] = tints[hair - 1];
             return profile;
         }
@@ -42,8 +42,8 @@ namespace Ilhado
             int missing = 0;
             for (int i = 1; i <= 10; i++)
             {
-                if (CharacterLibrary.Find(CharacterPartGroup.CosmeticHair, i) == null) missing++;
-                if (CharacterLibrary.Find(CharacterPartGroup.CosmeticHairUnderHat, i) == null) missing++;
+                if (CharacterLibrary.Find(CharacterPartGroup.Hair, CharacterTraits.plainHairs - 1 + i) == null) missing++;
+                if (CharacterLibrary.Find(CharacterPartGroup.HairUnderHat, CharacterTraits.plainHairs - 1 + i) == null) missing++;
             }
             Check(pilot, missing == 0, $"20 peças de cabelo na biblioteca ({missing} faltando)");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-semFolha") < 0) yield return Sheet(pilot);

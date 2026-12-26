@@ -123,10 +123,12 @@ namespace Ilhado
             canvas.Oval(0f, 0f, 0.75f, 1.05f);
             canvas.Fill(CharacterLook.Shade(skin, 0.68f));
             if (body != 2 && body != 3 && body != 5) return;
+            bool feminine = CharacterSilhouette.IsFeminine(profile);
+            if (feminine && body == 5) return;
             for (int k = -1; k <= 1; k += 2)
             {
                 canvas.At(0f, 1.2f, 0.01f, 0f, k < 0);
-                canvas.Curve(0.5f, 1.1f, 1f, 2.2f, 2.4f, -0.4f, 7f, -2f, 12f, -1f, 15f, 2.4f);
+                if (!feminine) canvas.Curve(0.5f, 1.1f, 1f, 2.2f, 2.4f, -0.4f, 7f, -2f, 12f, -1f, 15f, 2.4f);
                 if (body == 5) continue;
                 canvas.Line(0.55f, 1.2f, -7.2f, 6f, -7f);
                 canvas.Line(0.55f, 1.2f, -11.2f, 6f, -11f);
@@ -488,6 +490,7 @@ namespace Ilhado
         static void PaintTop(in CharacterProfile profile)
         {
             int top = profile[Trait.Top];
+            if (CharacterSilhouette.NeedsTop(profile)) PaintSportTop(profile);
             if (top == 0) return;
             Color fabric = profile.ColorOf(Trait.UnderwearColor);
             Color detail = profile.ColorOf(Trait.PatternColor);
@@ -495,9 +498,7 @@ namespace Ilhado
             switch (top)
             {
                 case 1:
-                    Fabric(profile, 1.105f, 1.25f);
-                    Straps(fabric, 1.24f, 4.4f, 9.5f);
-                    canvas.Flood(detail, 1.105f, 1.127f);
+                    PaintSportTop(profile);
                     return;
                 case 2:
                     Fabric(profile, beltTop, 1.245f);
@@ -582,6 +583,13 @@ namespace Ilhado
                     canvas.ClearClip();
                     return;
             }
+        }
+
+        static void PaintSportTop(in CharacterProfile profile)
+        {
+            Fabric(profile, 1.105f, 1.25f);
+            Straps(profile.ColorOf(Trait.UnderwearColor), 1.24f, 4.4f, 9.5f);
+            canvas.Flood(profile.ColorOf(Trait.PatternColor), 1.105f, 1.127f);
         }
 
         static void Straps(Color color, float from, float width, float spread)

@@ -129,9 +129,7 @@ namespace Ilhado.EditorTools
             Each(CharacterPartGroup.EarsUnderHat, 0, CharacterTraits.CountOf(Trait.Ears), (s, i) => CharacterFace.BuildEars(s, i, true));
             Each(CharacterPartGroup.Hair, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, false));
             Each(CharacterPartGroup.HairUnderHat, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, true));
-            Each(CharacterPartGroup.HairUnderFlaps, 1, CharacterTraits.CountOf(Trait.Hair), (s, i) => CharacterHair.Build(s, i, true, true));
-            Each(CharacterPartGroup.CosmeticHair, 1, CharacterSpecialHair.styleCount + 1, (s, i) => CharacterSpecialHair.Build(s, i, false));
-            Each(CharacterPartGroup.CosmeticHairUnderHat, 1, CharacterSpecialHair.styleCount + 1, (s, i) => CharacterSpecialHair.Build(s, i, true));
+            Each(CharacterPartGroup.HairUnderFlaps, 1, CharacterTraits.plainHairs, (s, i) => CharacterHair.Build(s, i, true, true));
             Each(CharacterPartGroup.Beard, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i));
             Each(CharacterPartGroup.BeardUnderCloth, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i, 1));
             Each(CharacterPartGroup.BeardUnderGas, 1, CharacterTraits.CountOf(Trait.Beard), (s, i) => CharacterHair.BuildBeard(s, i, 2));
@@ -152,7 +150,7 @@ namespace Ilhado.EditorTools
             Put(CharacterPartGroup.ViewArmLeft, 0, s => CharacterArms.BuildArm(s, -1f), viewCrease);
             Each(CharacterPartGroup.ViewWristRight, 1, CharacterTraits.CountOf(Trait.WristRight), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(1f)), viewCrease);
             Each(CharacterPartGroup.ViewWristLeft, 1, CharacterTraits.CountOf(Trait.WristLeft), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(-1f)), viewCrease);
-            foreach (OutfitMesh outfit in CharacterOutfits.Load(bindposes)) pieces.Add(new Piece { group = outfit.group, variant = outfit.variant, mesh = outfit.mesh });
+            foreach (ClothMesh cloth in CharacterPieces.Load(bindposes)) pieces.Add(new Piece { group = cloth.group, variant = cloth.variant, mesh = cloth.mesh });
             return pieces;
         }
     }

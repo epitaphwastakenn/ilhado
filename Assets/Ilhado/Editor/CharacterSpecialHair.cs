@@ -102,7 +102,7 @@ namespace Ilhado.EditorTools
                 case 1: Gale(sculpt, underHat); break;
                 case 2: Twins(sculpt, underHat); break;
                 case 3: Ringlets(sculpt, underHat); break;
-                case 4: Silver(sculpt, underHat); break;
+                case 4: Sidelong(sculpt, underHat); break;
                 case 5: Topknot(sculpt, underHat); break;
                 case 6: Warrior(sculpt, underHat); break;
                 case 7: Flame(sculpt, underHat); break;

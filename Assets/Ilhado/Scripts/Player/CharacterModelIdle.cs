@@ -256,6 +256,24 @@ namespace Ilhado
                     pose.footRight = new Vector3(0.045f, 0f, 0.05f);
                     pose.footLeft = new Vector3(-0.03f, 0f, -0.02f);
                     break;
+                case 12:
+                    float swayed = Mathf.SmoothStep(-1f, 1f, Mathf.PingPong(t / 9f, 1f)) * 0.25f + 0.75f;
+                    pose.hips = new Vector3(0.026f * swayed, -0.008f, 0.004f);
+                    pose.hipsTurn = new Vector3(0f, -7f * swayed, 4.5f * swayed);
+                    pose.torsoTurn = new Vector3(-2.5f + breath * 1.1f, 6f * swayed, -5.5f * swayed);
+                    pose.headTurn = new Vector3(-2f, Look(t, 11.8f, 16f), 3.5f * swayed);
+                    pose.right = new Vector3(0.246f, 0.93f, -0.02f);
+                    pose.left = new Vector3(-0.312f, 0.705f + breath * 0.003f, 0.035f);
+                    pose.rightBend = new Vector3(1f, 0f, -0.7f);
+                    pose.leftBend = new Vector3(-0.35f, -0.2f, -1f);
+                    pose.Hands(waistShape, limpShape);
+                    pose.fingersRight = new Vector3(-0.09f, -0.42f, 0.9f);
+                    pose.palmRight = new Vector3(-0.97f, 0f, -0.14f);
+                    pose.rightWeight = 1f;
+                    pose.leftWeight = 0.7f;
+                    pose.footRight = new Vector3(-0.012f, 0f, -0.012f);
+                    pose.footLeft = new Vector3(-0.012f, 0f, 0.055f);
+                    break;
                 case 11:
                     float twitch = 0.014f * Wave(t, 0.23f) * Pulse(t, 2.9f, 0.7f);
                     pose.hips = new Vector3(0f, -0.055f, -0.015f);
@@ -292,7 +310,7 @@ namespace Ilhado
         Vector3 OnBody(Vector3 point)
         {
             CharacterMorph morph = CharacterMorph.For(profile);
-            if (morph.active && point.y < 1.4f) point = morph.Point(point, new PieceSkin { torso = 1f });
+            if (point.y < 1.4f) point = morph.Point(point, new PieceSkin { torso = 1f });
             return transform.InverseTransformPoint(torso.TransformPoint(point - hipsRest - torsoRest));
         }
 

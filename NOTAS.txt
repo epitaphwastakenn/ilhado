@@ -1,3 +1,13 @@
+# 0.7.7
+- Todos precisam estar na 0.7.7 para jogar juntos. Os mundos da 0.7.6 continuam.
+- Cosméticos agora são peças avulsas: 24 camisas, 18 jaquetas, 20 calças e 16 calçados que combinam entre si.
+- Cada peça de roupa tem a cor original e mais 22 cores. O botão Combinar sorteia um conjunto.
+- Mais 10 chapéus, 10 peças de costas e 10 de cintura, e um espaço novo de peito com 12 peças.
+- Silhueta feminina, masculina ou neutra, em todos os tipos de corpo.
+- Corpo mais limpo: cintura e pernas agora são uma linha só.
+- Os 10 cabelos especiais viraram cortes normais, com a cor e as mechas que você quiser.
+- Quem usava um traje fica com as peças equivalentes.
+
 # 0.7.6
 - Todos precisam estar na 0.7.6 para jogar juntos. Os mundos da 0.7.5 continuam.
 - Reputação: quem ataca primeiro perde, quem se defende ganha. Fama boa ou ruim dá desconto na loja.

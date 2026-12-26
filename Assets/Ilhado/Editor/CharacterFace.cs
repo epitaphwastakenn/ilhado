@@ -465,6 +465,17 @@ namespace Ilhado.EditorTools
                 case 13:
                     Stroke(sculpt, 0.0016f, 0.0052f, Eyes, CharacterLook.lash, x - 0.036f, eyeHeight - 0.012f, 0.0034f, x - 0.028f, eyeHeight + 0.002f, 0.0052f, x - 0.015f, eyeHeight + 0.0125f, 0.0062f, x, eyeHeight + 0.0165f, 0.0064f, x + 0.015f, eyeHeight + 0.0125f, 0.0062f, x + 0.028f, eyeHeight + 0.002f, 0.0052f, x + 0.036f, eyeHeight - 0.012f, 0.0034f);
                     return;
+                case 19:
+                    form = Form(side, 0.083f, 0.037f, 0.0305f, 5f, 0.62f);
+                    Sclera(sculpt, form, CharacterLook.eyeWhite);
+                    Pupils(sculpt, form, -0.0015f, 0f, 0.0255f, 1.14f, 0.0135f);
+                    Spark(sculpt, form, 0.0088f, 0.0125f, 0.0064f);
+                    Spark(sculpt, form, -0.0078f, -0.0115f, 0.0032f);
+                    LashLine(sculpt, form, 0.03f, 1.03f, 0.0018f, 0.0046f, 0.0018f, CharacterLook.lash);
+                    LashLine(sculpt, form, 0.2f, 0.88f, 0.0006f, 0.0012f, 0.001f, CharacterLook.eyelidEdge, t => form.Upper(t) + 0.0095f);
+                    Lash(sculpt, form, 0.97f, 0.0165f, 1.15f, 0.0036f);
+                    Lash(sculpt, form, 0.87f, 0.0135f, 0.85f, 0.003f);
+                    return;
                 case 14:
                     form = Form(side, 0.086f, 0.05f, 0.047f);
                     Sclera(sculpt, form, CharacterLook.eyeWhite);
@@ -602,6 +613,9 @@ namespace Ilhado.EditorTools
                         break;
                     case 13:
                         break;
+                    case 14:
+                        Stroke(sculpt, 0.0012f, 0.0052f, Head, slot, k * 0.05f, b + 0.002f, 0.005f, k * 0.07f, b + 0.0085f, 0.0064f, k * 0.092f, b + 0.0115f, 0.0058f, k * 0.112f, b + 0.0075f, 0.0044f, k * 0.128f, b - 0.0015f, 0.0018f);
+                        break;
                     default:
                         Feature(sculpt, k * (e + 0.002f), b, new Vector3(0.036f, 0.0115f, 0.0105f), 0.0062f, k * 3f, Head, slot);
                         break;
@@ -692,6 +706,8 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static float SmileLift(float s) => 0.0055f * (2f * s - 1f) * (2f * s - 1f);
+
         public static void BuildMouth(Sculpt sculpt, int style)
         {
             const float m = mouthHeight;
@@ -768,6 +784,11 @@ namespace Ilhado.EditorTools
                             Tooth(sculpt, x, m + (row == 0 ? 0.0066f : -0.0066f), 0.0058f, 0.0058f, 0.0058f, slot);
                         }
                     }
+                    return;
+                case 16:
+                    Relief(sculpt, 0f, m + 0.0008f, 0.05f, s => Arch(s, 1f) * (0.0098f - 0.003f * Mathf.Exp(-(s - 0.5f) * (s - 0.5f) / 0.006f)) + SmileLift(s), s => -0.001f + SmileLift(s), 0.0072f, 0.45f, 12, 5, Head, CharacterLook.lipLow);
+                    Relief(sculpt, 0f, m - 0.0008f, 0.042f, s => 0.001f + SmileLift(s), s => -0.0122f * Arch(s, 0.72f) + SmileLift(s), 0.0086f, 0.45f, 12, 5, Head, CharacterLook.lipLow);
+                    Stroke(sculpt, 0.0052f, 0.002f, Head, line, -0.0275f, m + 0.0062f, 0.0008f, -0.014f, m + 0.0014f, 0.0015f, 0f, m - 0.0002f, 0.0016f, 0.014f, m + 0.0014f, 0.0015f, 0.0275f, m + 0.0062f, 0.0008f);
                     return;
                 case 15:
                     Line(sculpt, line, 0.034f, 0.0058f, 0.0042f, x => 0.001f + 0.0045f * x * x + 0.0025f * x);

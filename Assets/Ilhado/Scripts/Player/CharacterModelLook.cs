@@ -225,7 +225,7 @@ namespace Ilhado
                 skin.sharedMesh = skinMesh;
                 Shape(0);
                 skin.localBounds = skinBounds;
-                DressCosmetics(order.profile);
+                DressCosmetics(order.profile, order.body.chestLift);
             }
             if (order.wantsPaint)
             {

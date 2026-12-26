@@ -476,7 +476,7 @@ namespace Ilhado
         {
             if (count == 0) return;
             current = profile[trait];
-            Color matched = trait == Trait.EyeColorLeft ? profile.eyes : profile.hair;
+            Color matched = trait == Trait.EyeColorLeft ? profile.eyes : CharacterCatalog.IsClothColor(trait) && CharacterCatalog.TrySlot(trait, out CosmeticSlot slot) ? CosmeticTints.Original(slot, profile[Cosmetics.TraitOf(slot)]) : profile.hair;
             for (int i = 0; i < count; i++)
             {
                 Color color = options.ColorAt(i, matched);

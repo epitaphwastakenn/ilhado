@@ -15,6 +15,7 @@ namespace Ilhado
             public CharacterModel model;
             public MeshRenderer back;
             public MeshRenderer waist;
+            public MeshRenderer chest;
             public int variant;
         }
 
@@ -25,9 +26,10 @@ namespace Ilhado
         public static void Register()
         {
             AutoPilot.RegisterMode("costasFotos", (pilot, player, t) => { if (t > 1f && pilot.Once("costasFotos")) pilot.StartCoroutine(Photos(pilot, player)); });
+            AutoPilot77COSTAS2.Register();
         }
 
-        static string Argument(string key)
+        internal static string Argument(string key)
         {
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, key);
@@ -38,7 +40,7 @@ namespace Ilhado
 
         static Vector3 ReadPoint(BinaryReader reader) => new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
 
-        static Mesh ReadMesh(string path)
+        internal static Mesh ReadMesh(string path)
         {
             using var reader = new BinaryReader(File.OpenRead(path));
             reader.ReadBytes(12);
@@ -73,7 +75,7 @@ namespace Ilhado
             return mesh;
         }
 
-        static MeshRenderer Attach(CharacterModel model, Transform bone, Vector3 joint, Mesh mesh)
+        internal static MeshRenderer Attach(CharacterModel model, Transform bone, Vector3 joint, Mesh mesh)
         {
             var go = new GameObject(mesh.name);
             go.transform.SetParent(bone, false);
@@ -84,7 +86,7 @@ namespace Ilhado
             return part;
         }
 
-        static void Floor(Vector3 center, Transform frame, Material material)
+        internal static void Floor(Vector3 center, Transform frame, Material material)
         {
             var go = new GameObject("Piso de teste");
             Vector3 x = frame.right * 12f;
@@ -104,6 +106,15 @@ namespace Ilhado
             model.Animate(speed, true, stance == 2, stance == 1, false, 0f, dt);
         }
 
+        static void Lean(Doll doll, bool prone)
+        {
+            if (CosmeticMotion.Of(CosmeticSlot.Back, doll.variant) != CosmeticSway.None) return;
+            float tall = Mathf.InverseLerp(1.4f, 1.55f, doll.back.GetComponent<MeshFilter>().sharedMesh.bounds.max.y);
+            Quaternion turn = Quaternion.Euler(prone ? -20f * tall : 0f, 0f, 0f);
+            var pivot = new Vector3(0f, 1f, -0.2f);
+            doll.back.transform.SetLocalPositionAndRotation(pivot - new Vector3(0f, 0.88f, 0f) - turn * pivot, turn);
+        }
+
         static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
             string folder = Argument("-costasPasta");
@@ -111,6 +122,7 @@ namespace Ilhado
             Transform frame = player.transform;
             Vector3 center = frame.position + Vector3.up * 45f;
             var dolls = new List<Doll>();
+            int first = int.TryParse(Argument("-costasDe"), out int from) ? from : 1;
             for (int i = 0; i < 10; i++)
             {
                 Vector3 spot = center + frame.right * ((i % perRow - 2) * gap) + frame.forward * (i / perRow * -4.5f + 2f);
@@ -118,7 +130,7 @@ namespace Ilhado
                 stand.transform.SetPositionAndRotation(spot, Quaternion.LookRotation(frame.forward));
                 GameObject body = UnityEngine.Object.Instantiate(ui.previewPrefab, stand.transform);
                 body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                var doll = new Doll { stand = stand, model = body.GetComponentInChildren<CharacterModel>(true), variant = i + 1 };
+                var doll = new Doll { stand = stand, model = body.GetComponentInChildren<CharacterModel>(true), variant = first + i };
                 CharacterProfile profile = CharacterProfile.Default();
                 profile[Trait.Hair] = (byte)(1 + i % 5);
                 doll.model.ApplyProfile(profile);
@@ -126,12 +138,15 @@ namespace Ilhado
                 doll.model.SetClothing(EquipSlot.Pants, Game.items.Find("calca_cargo"));
                 if (i % 3 == 2) doll.model.SetClothing(EquipSlot.Vest, Game.items.Find("colete_tatico"));
                 string number = doll.variant.ToString("00") + ".bytes";
+                string waistNumber = File.Exists(Path.Combine(folder, "cintura_" + number)) ? number : (i + 1).ToString("00") + ".bytes";
                 Mesh back = ReadMesh(Path.Combine(folder, "costas_" + number));
-                Mesh waist = ReadMesh(Path.Combine(folder, "cintura_" + number));
+                Mesh waist = ReadMesh(Path.Combine(folder, "cintura_" + waistNumber));
                 doll.back = Attach(doll.model, doll.model.torso, new Vector3(0f, 0.88f, 0f), back);
                 doll.waist = Attach(doll.model, doll.model.hips, new Vector3(0f, 0.8f, 0f), waist);
-                bool named = doll.variant < CosmeticBacks.names.Length && CosmeticBacks.sways.Length == CosmeticBacks.names.Length && CosmeticWaists.pivots.Length == CosmeticWaists.names.Length;
-                pilot.Note((named && back.triangles.Length <= 10800 && waist.triangles.Length <= 10800 ? "OK    " : "FALHA ") + $"{CosmeticBacks.names[doll.variant]}: {back.triangles.Length / 3} triângulos ({back.name}); {CosmeticWaists.names[doll.variant]}: {waist.triangles.Length / 3} triângulos ({waist.name})");
+                string chestPath = Path.Combine(folder, "peito_" + (i + 1).ToString("00") + ".bytes");
+                if (File.Exists(chestPath)) doll.chest = Attach(doll.model, doll.model.torso, new Vector3(0f, 0.88f, 0f), ReadMesh(chestPath));
+                bool named = doll.variant < CosmeticBacks.names.Length && CosmeticBacks.pivots.Length == CosmeticBacks.names.Length && CosmeticBacks.sways.Length == CosmeticBacks.names.Length && CosmeticWaists.pivots.Length == CosmeticWaists.names.Length;
+                pilot.Note((named && back.triangles.Length <= 10800 && waist.triangles.Length <= 10800 ? "OK    " : "FALHA ") + $"{CosmeticBacks.names[doll.variant]}: {back.triangles.Length / 3} triângulos ({back.name}); cintura {waistNumber}: {waist.triangles.Length / 3} triângulos ({waist.name})");
                 dolls.Add(doll);
             }
             Floor(center, frame, dolls[0].model.heldMaterial);
@@ -139,6 +154,7 @@ namespace Ilhado
             for (int stance = 0; stance < stances.Length; stance++)
             {
                 if (stance == 4) foreach (Doll doll in dolls) doll.model.SetHeldItem(Game.items.Find("fuzil_ak"));
+                foreach (Doll doll in dolls) Lean(doll, stance == 3);
                 for (float time = 0f; time < (stance == 4 ? 1.5f : 1.1f); time += Time.deltaTime)
                 {
                     foreach (Doll doll in dolls) Pose(doll, stance, Time.deltaTime);
@@ -151,6 +167,7 @@ namespace Ilhado
                     {
                         doll.back.enabled = set != 1;
                         doll.waist.enabled = set != 0;
+                        if (doll.chest != null) doll.chest.enabled = set == 2;
                     }
                     string kind = set == 0 ? "costas" : set == 1 ? "cintura" : "juntos";
                     for (int row = 0; row < 2; row++)
@@ -159,7 +176,7 @@ namespace Ilhado
                         Vector3 middle = center + frame.forward * (row * -4.5f + 2f) + Vector3.up * (stance == 3 ? 0.4f : stance == 2 ? 0.75f : 1f);
                         Vector3 side = stance == 1 ? frame.right * 2.2f : stance == 3 ? frame.right * 2.6f + Vector3.up * 1.4f : frame.right * 0.9f;
                         pilot.DroneShot(kind + "_" + stances[stance] + "_" + row, middle - frame.forward * 5.4f + side + Vector3.up * 0.9f, middle, 42f, 400f);
-                        if (set == 1 && stance == 0 || set == 0 && stance == 0) pilot.DroneShot(kind + "_frente_" + row, middle + frame.forward * 5.4f + side + Vector3.up * 0.4f, middle, 42f, 400f);
+                        if (stance == 0) pilot.DroneShot(kind + "_frente_" + row, middle + frame.forward * 5.4f + side + Vector3.up * 0.4f, middle, 42f, 400f);
                     }
                     foreach (Doll doll in dolls) doll.stand.SetActive(true);
                     yield return null;

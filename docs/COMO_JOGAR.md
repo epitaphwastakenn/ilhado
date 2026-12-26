@@ -40,9 +40,13 @@ Sua reputação vai de -200 a +200, fica salva em cada mundo e aparece na tela d
 - **Desconto na loja:** 5% a partir de 25, 10% a partir de 50, 20% a partir de 100 e 30% a partir de 150, com fama boa ou ruim. Materiais não entram.
 - **Recompensa:** com fama ruim, cada compra com desconto pode pôr a sua cabeça a prêmio, de 50 a 400 moedas. Todo mundo fica sabendo.
 
+### Corpo
+
+Na seção **Corpo** do editor, a primeira aba é a **Silhueta**: masculina, feminina ou neutra. Ela combina com os 7 tipos de corpo e com qualquer altura, e todas as roupas acompanham.
+
 ### Cosméticos
 
-No editor de personagem, a seção **Cosméticos** tem trajes, cabelos, chapéus, costas e cintura. Chapéu, costas e cintura aceitam um efeito especial. No inventário, o painel **Cosméticos** liga e desliga cada um. Eles escondem a roupa que você achou, mas a proteção e o espaço dela continuam valendo.
+No editor de personagem, a seção **Cosméticos** tem camisas, jaquetas, calças, calçados, chapéus, peito, costas e cintura, e tudo combina com tudo. Cada roupa pode ficar na cor original ou na cor que você escolher, e o botão **Combinar** sorteia um conjunto. Chapéu, peito, costas e cintura aceitam um efeito especial. No inventário, o painel **Cosméticos** liga e desliga cada um. Eles escondem a roupa que você achou, mas a proteção e o espaço dela continuam valendo. Os cabelos especiais ficam em **Cabelo**, junto dos outros cortes, e usam a cor e as mechas que você escolher.
 
 ## Controles
 

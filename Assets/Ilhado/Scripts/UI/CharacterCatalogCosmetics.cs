@@ -7,23 +7,29 @@ namespace Ilhado
 
         public static bool TrySlot(Trait trait, out CosmeticSlot slot)
         {
-            slot = CosmeticSlot.Outfit;
+            slot = CosmeticSlot.Top;
             if (trait >= Trait.HatEffect && trait <= Trait.WaistEffect) slot = CosmeticSlot.Hat + (trait - Trait.HatEffect);
-            else if (trait >= Trait.CosmeticOutfit && trait <= Trait.CosmeticWaist) slot = (CosmeticSlot)(trait - Trait.CosmeticOutfit);
+            else if (trait >= Trait.CosmeticTop && trait <= Trait.CosmeticWaist) slot = (CosmeticSlot)(trait - Trait.CosmeticTop);
+            else if (trait >= Trait.CosmeticJacket && trait <= Trait.CosmeticShoes) slot = CosmeticSlot.Jacket + (trait - Trait.CosmeticJacket);
+            else if (trait == Trait.CosmeticChest || trait == Trait.ChestEffect) slot = CosmeticSlot.Chest;
+            else if (trait == Trait.TopColor) slot = CosmeticSlot.Top;
+            else if (trait >= Trait.JacketColor && trait <= Trait.ShoesColor) slot = CosmeticSlot.Jacket + (trait - Trait.JacketColor);
             else return false;
             return true;
         }
 
+        public static bool IsClothColor(Trait trait) => trait >= Trait.TopColor && trait <= Trait.ShoesColor;
+
         static void Bare(ref CharacterProfile profile)
         {
-            for (Trait trait = Trait.CosmeticOutfit; trait <= Trait.CosmeticsOff; trait++) profile[trait] = 0;
+            for (Trait trait = Trait.CosmeticTop; trait <= Trait.ChestEffect; trait++) profile[trait] = 0;
         }
 
         static void ClearCosmetics(CatalogTab tab, ref CharacterProfile profile)
         {
-            int hair = Cosmetics.Worn(profile, CosmeticSlot.Hair);
+            byte dye = tab.isCosmetic && tab.colors.Length > 0 ? profile[tab.colors[0]] : (byte)0;
             Bare(ref profile);
-            if (tab.isCosmetic && tab.main != Trait.CosmeticHair && tab.main != Trait.CosmeticOutfit) profile[Trait.CosmeticHair] = (byte)hair;
+            if (dye > 0) profile[tab.colors[0]] = dye;
         }
 
         public static CharacterProfile Plain(CharacterProfile profile)
@@ -43,14 +49,22 @@ namespace Ilhado
 
         public static CharacterProfile KeepCosmetics(CharacterProfile from, CharacterProfile to)
         {
-            for (Trait trait = Trait.CosmeticOutfit; trait <= Trait.CosmeticsOff; trait++) to[trait] = from[trait];
+            for (Trait trait = Trait.CosmeticTop; trait <= Trait.ChestEffect; trait++) to[trait] = from[trait];
             return to;
+        }
+
+        static bool IsBehind(int waist)
+        {
+            const int firstNew = 11;
+            if (waist < firstNew) return System.Array.IndexOf(waistsBehind, waist) >= 0;
+            return CosmeticLibrary.instance != null && CosmeticLibrary.Has(CosmeticSlot.Waist, waist) && CosmeticLibrary.instance.Piece(CosmeticSlot.Waist, waist).bounds.center.z < -0.06f;
         }
 
         public static PortraitFrame ThumbFor(CatalogTab tab, int option)
         {
             PortraitFrame frame = tab.thumb;
-            if (tab.main == Trait.CosmeticWaist && System.Array.IndexOf(waistsBehind, option) >= 0) frame.yaw += behind;
+            if (tab.main == Trait.CosmeticWaist && IsBehind(option)) frame.yaw += behind;
+            if (tab.main == Trait.Hair && option >= CharacterTraits.plainHairs) frame = Shot(26f, 1.64f, 1.16f);
             return frame;
         }
 
@@ -58,8 +72,8 @@ namespace Ilhado
         {
             if (tab.isCosmetic || !Cosmetics.Any(profile)) return profile;
             bool head = tab.main == Trait.Hair || tab.main == Trait.Streaks || tab.main == Trait.FaceGear || System.Array.IndexOf(tab.hidden, Trait.Hair) >= 0;
-            if (head) profile = Without(Without(profile, CosmeticSlot.Hat), CosmeticSlot.Hair);
-            if (tab.bare) profile = Without(Without(Without(profile, CosmeticSlot.Outfit), CosmeticSlot.Back), CosmeticSlot.Waist);
+            if (head) profile = Without(profile, CosmeticSlot.Hat);
+            for (int i = 0; tab.bare && i < Cosmetics.shown.Length; i++) if (Cosmetics.shown[i] != CosmeticSlot.Hat) profile = Without(profile, Cosmetics.shown[i]);
             return profile;
         }
 
@@ -73,10 +87,18 @@ namespace Ilhado
             return tab;
         }
 
+        static CatalogTab Cloth(string title, CosmeticSlot slot, PortraitFrame thumb, PortraitFrame focus)
+        {
+            CatalogTab tab = Special(title, slot, thumb, focus);
+            tab.colors = new[] { Cosmetics.ColorOf(slot) };
+            return tab;
+        }
+
         static CatalogSection CosmeticSection()
         {
-            CatalogTab outfits = Special("Trajes", CosmeticSlot.Outfit, Shot(22f, 0.985f, 2.12f), wholeBody);
-            outfits.tall = true;
+            CatalogTab pants = Cloth("Calças", CosmeticSlot.Pants, Shot(24f, 0.52f, 1.16f), Shot(24f, 0.6f, 1.5f));
+            CatalogTab shoes = Cloth("Calçados", CosmeticSlot.Shoes, Shot(38f, 0.13f, 0.52f, 0f, 14f), Shot(34f, 0.24f, 0.85f, 0f, 8f));
+            shoes.shortLegs = true;
             return new CatalogSection
             {
                 title = "Cosméticos",
@@ -84,13 +106,32 @@ namespace Ilhado
                 isCosmetic = true,
                 tabs = new[]
                 {
-                    outfits,
-                    Special("Cabelos", CosmeticSlot.Hair, Shot(26f, 1.64f, 1.16f), Shot(26f, 1.6f, 1.36f)),
+                    Cloth("Camisas", CosmeticSlot.Top, Shot(22f, 1.08f, 0.98f), Shot(22f, 1.1f, 1.4f)),
+                    Cloth("Jaquetas", CosmeticSlot.Jacket, Shot(22f, 1.02f, 1.12f), Shot(22f, 1.05f, 1.5f)),
+                    pants,
+                    shoes,
                     Special("Chapéus", CosmeticSlot.Hat, Shot(24f, 1.77f, 1.14f), Shot(24f, 1.7f, 1.4f)),
+                    Special("Peito", CosmeticSlot.Chest, Shot(16f, 1.17f, 0.74f), Shot(16f, 1.18f, 1.1f)),
                     Special("Costas", CosmeticSlot.Back, Shot(behind + 26f, 1.18f, 1.5f), Shot(behind + 26f, 1.08f, 2f)),
                     Special("Cintura", CosmeticSlot.Waist, Shot(34f, 0.92f, 0.98f), Shot(34f, 0.95f, 1.6f))
                 }
             };
+        }
+
+        public static CharacterProfile Combine(CharacterProfile profile, System.Random random)
+        {
+            byte[] calm = { 2, 3, 4, 14, 19, 20, 21 };
+            byte accent = (byte)random.Next(1, CharacterTraits.CountOf(Trait.TopColor));
+            byte Dye() => random.NextDouble() < 0.5 ? (byte)0 : random.NextDouble() < 0.45 ? accent : calm[random.Next(calm.Length)];
+            foreach (CosmeticSlot slot in Cosmetics.shown)
+            {
+                if (!Cosmetics.IsCloth(slot)) continue;
+                bool worn = slot != CosmeticSlot.Jacket || random.NextDouble() < 0.6;
+                profile[Cosmetics.TraitOf(slot)] = worn ? (byte)random.Next(1, CharacterTraits.CountOf(Cosmetics.TraitOf(slot))) : (byte)0;
+                profile[Cosmetics.ColorOf(slot)] = worn ? Dye() : (byte)0;
+                profile = Cosmetics.Switched(profile, slot, true);
+            }
+            return profile;
         }
     }
 }

@@ -211,7 +211,7 @@ namespace Ilhado
         {
             if (model == null || enemy == null) return;
             var random = new System.Random(enemy.lookSeed);
-            CharacterProfile look = CharacterProfile.Random(random);
+            CharacterProfile look = CharacterSilhouette.Varied(CharacterProfile.Random(random), enemy.lookSeed);
             if (enemy.isPolice) look.hairColor = (byte)(look.hairColor % 6);
             if (costumes.Length > 0) PutOn(costumes[random.Next(costumes.Length)], ref look);
             model.ApplyProfile(look);

@@ -66,7 +66,14 @@ namespace Ilhado
         CosmeticHair,
         CosmeticHairUnderHat,
         ViewSleeveRight,
-        ViewSleeveLeft
+        ViewSleeveLeft,
+        Shoes,
+        CosmeticTop,
+        CosmeticTopSnug,
+        CosmeticJacket,
+        CosmeticPants,
+        CosmeticPantsSnug,
+        CosmeticShoes
     }
 
     [Serializable]

@@ -638,6 +638,16 @@ namespace Ilhado.EditorTools
             return kit;
         }
 
+        static CharacterProfile TundraTrader() => new CharacterProfile { skinTone = 0, hairStyle = 4, hairColor = 4, eyeColor = 2, beard = 0, face = 1, [Trait.Body] = 6, [Trait.Height] = 2, [Trait.Eyes] = 7, [Trait.Freckles] = 2, [Trait.Blush] = 2, [Trait.Lips] = 1, [Trait.Silhouette] = CharacterSilhouette.feminine };
+
+        public static void RefreshTraders()
+        {
+            var tundra = BuildKit.Load<ShopCatalog>(AssetPaths.shopsFolder + "/shop_tundra.asset");
+            tundra.traderProfile = TundraTrader();
+            EditorUtility.SetDirty(tundra);
+            AssetDatabase.SaveAssets();
+        }
+
         static void BuildShops()
         {
             ShopCatalog ilha = NewShop("shop_ilha", "Zé", "Peixe fresco, bala barata e conversa fiada! Chega mais.");
@@ -667,7 +677,7 @@ namespace Ilhado.EditorTools
             SaveShop(ilha, ilhaStock);
 
             ShopCatalog tundra = NewShop("shop_tundra", "Nina", "Esquenta as mãos aí! Munição, comida quente e ferramenta boa.");
-            tundra.traderProfile = new CharacterProfile { skinTone = 0, hairStyle = 4, hairColor = 4, eyeColor = 2, beard = 0, face = 1, [Trait.Body] = 6, [Trait.Height] = 2, [Trait.Eyes] = 7, [Trait.Freckles] = 2, [Trait.Blush] = 2, [Trait.Lips] = 1 };
+            tundra.traderProfile = TundraTrader();
             tundra.traderOutfit = Wardrobe(Item("ushanka"), Item("casaco_inverno"), Item("calca_cargo"));
             tundra.traderHeldItem = Item("machado");
             var tundraStock = new List<ShopEntry>();

@@ -110,29 +110,27 @@ namespace Ilhado.EditorTools
             Bow(sculpt, On(62f, 58f, 0.075f), new Vector3(0.72f, -0.66f, 0.1f).normalized, new Vector3(0.6f, 0.72f, 0f).normalized, 0.17f, 0f, CharacterLook.satin, CharacterLook.satinShade, OnHead);
         }
 
-        static readonly Tones silvery = new Tones(CharacterLook.silverDeep, CharacterLook.silverShade, CharacterLook.silver, CharacterLook.silverLight);
-
-        static void Silver(Sculpt sculpt, bool underHat)
+        static void Sidelong(Sculpt sculpt, bool underHat)
         {
-            Skull(sculpt, 1.742f, 1.712f, 1.625f, 1.5f, 0.018f, CharacterLook.silverDeep, CharacterLook.silverDeep);
+            Skull(sculpt, 1.742f, 1.712f, 1.625f, 1.5f, 0.018f, CharacterLook.strandShade, CharacterLook.strandDeep);
             Cut sweep = grooved.Shape(0.6f, 0.46f, 1.7f).Tone(0.16f, 0.62f);
-            for (int i = -2; i <= 2; i++) Feather(sculpt, 180f + i * 29f, 14f, 48f, i * 3f - 4f, 0.028f, 0.04f, 0.14f, 0.05f, silvery, sweep, Nape);
-            for (int i = 0; i < 4; i++) Feather(sculpt, 180f + (i - 1.5f) * 36f, 62f, 58f, (i - 1.5f) * 4f - 6f, 0.05f, 0.05f, 0.18f, 0.06f, silvery, sweep, OnHead);
-            Blade(sculpt, 0.12f, 0.055f, silvery, sweep, Chest, On(-60f, 48f, 0.01f), On(-76f, 26f, 0.045f), new Vector3(-0.288f, 1.58f, 0.05f), new Vector3(-0.272f, 1.44f, 0.09f), new Vector3(-0.236f, 1.31f, 0.185f), new Vector3(-0.24f, 1.17f, 0.215f));
-            Blade(sculpt, 0.12f, 0.045f, silvery, sweep, OnHead, On(36f, 46f, 0.006f), On(58f, 30f, 0.03f), On(82f, 18f, 0.032f), On(106f, 3f, 0.034f), On(122f, -8f, 0.05f));
-            Blade(sculpt, 0.15f, 0.055f, silvery, sweep, OnHead, On(32f, 66f, 0.008f), On(60f, 48f, 0.044f), On(86f, 34f, 0.05f), On(110f, 20f, 0.05f), On(130f, 8f, 0.1f));
-            Blade(sculpt, 0.13f, 0.052f, silvery, sweep, OnHead, On(30f, 64f, 0.012f), On(-14f, 58f, 0.05f), On(-46f, 38f, 0.056f), On(-62f, 10f, 0.044f), On(-66f, -18f, 0.036f), On(-62f, -36f, 0.032f));
-            Blade(sculpt, 0.155f, 0.058f, silvery, sweep, OnHead, On(32f, 62f, 0.014f), On(2f, 54f, 0.06f), On(-26f, 34f, 0.066f), On(-41f, 6f, 0.05f), On(-43f, -22f, 0.038f), On(-35f, -42f, 0.034f));
-            Blade(sculpt, 0.14f, 0.055f, silvery, sweep, OnHead, On(33f, 58f, 0.014f), On(12f, 45f, 0.06f), On(-6f, 24f, 0.062f), On(-19f, -2f, 0.046f), On(-22f, -20f, 0.036f), On(-15f, -34f, 0.034f));
-            Blade(sculpt, 0.085f, 0.045f, silvery, sweep, OnHead, On(36f, 54f, 0.012f), On(24f, 38f, 0.046f), On(11f, 20f, 0.046f), On(7f, 5f, 0.034f));
+            for (int i = -2; i <= 2; i++) Feather(sculpt, 180f + i * 29f, 14f, 48f, i * 3f - 4f, 0.028f, 0.04f, 0.14f, 0.05f, natural, sweep, Nape);
+            for (int i = 0; i < 4; i++) Feather(sculpt, 180f + (i - 1.5f) * 36f, 62f, 58f, (i - 1.5f) * 4f - 6f, 0.05f, 0.05f, 0.18f, 0.06f, natural, sweep, OnHead);
+            Blade(sculpt, 0.12f, 0.055f, natural, sweep, Chest, On(-60f, 48f, 0.01f), On(-76f, 26f, 0.045f), new Vector3(-0.288f, 1.58f, 0.05f), new Vector3(-0.272f, 1.44f, 0.09f), new Vector3(-0.236f, 1.31f, 0.185f), new Vector3(-0.24f, 1.17f, 0.215f));
+            Blade(sculpt, 0.12f, 0.045f, natural, sweep, OnHead, On(36f, 46f, 0.006f), On(58f, 30f, 0.03f), On(82f, 18f, 0.032f), On(106f, 3f, 0.034f), On(122f, -8f, 0.05f));
+            Blade(sculpt, 0.15f, 0.055f, natural, sweep, OnHead, On(32f, 66f, 0.008f), On(60f, 48f, 0.044f), On(86f, 34f, 0.05f), On(110f, 20f, 0.05f), On(130f, 8f, 0.1f));
+            Blade(sculpt, 0.13f, 0.052f, natural, sweep, OnHead, On(30f, 64f, 0.012f), On(-14f, 58f, 0.05f), On(-46f, 38f, 0.056f), On(-62f, 10f, 0.044f), On(-66f, -18f, 0.036f), On(-62f, -36f, 0.032f));
+            Blade(sculpt, 0.155f, 0.058f, natural, sweep, OnHead, On(32f, 62f, 0.014f), On(2f, 54f, 0.06f), On(-26f, 34f, 0.066f), On(-41f, 6f, 0.05f), On(-43f, -22f, 0.038f), On(-35f, -42f, 0.034f));
+            Blade(sculpt, 0.14f, 0.055f, natural, sweep, OnHead, On(33f, 58f, 0.014f), On(12f, 45f, 0.06f), On(-6f, 24f, 0.062f), On(-19f, -2f, 0.046f), On(-22f, -20f, 0.036f), On(-15f, -34f, 0.034f));
+            Blade(sculpt, 0.085f, 0.045f, natural, sweep, OnHead, On(36f, 54f, 0.012f), On(24f, 38f, 0.046f), On(11f, 20f, 0.046f), On(7f, 5f, 0.034f));
             if (underHat) Flatten(sculpt);
             Pin(sculpt, 66f, underHat ? 9f : 31f, underHat ? 0.034f : 0.066f, 52f, 0.1f, 0.018f, CharacterLook.satinShade);
             Pin(sculpt, 66f, underHat ? 9f : 31f, underHat ? 0.038f : 0.07f, -38f, 0.1f, 0.018f, CharacterLook.satinShade);
             if (underHat) return;
             Cut spike = grooved.Shape(0.8f, 0.24f, 1.4f).Tone(0.26f, 0.66f).Full(0.7f);
-            Spike(sculpt, 170f, 78f, new Vector3(-0.1f, 2.03f, -0.2f), 0.13f, 0.06f, silvery, spike, OnHead);
-            Spike(sculpt, 120f, 66f, new Vector3(0.2f, 1.98f, -0.22f), 0.13f, 0.06f, silvery, spike, OnHead);
-            Spike(sculpt, -110f, 62f, new Vector3(-0.29f, 1.92f, -0.18f), 0.13f, 0.06f, silvery, spike, OnHead);
+            Spike(sculpt, 170f, 78f, new Vector3(-0.1f, 2.03f, -0.2f), 0.13f, 0.06f, natural, spike, OnHead);
+            Spike(sculpt, 120f, 66f, new Vector3(0.2f, 1.98f, -0.22f), 0.13f, 0.06f, natural, spike, OnHead);
+            Spike(sculpt, -110f, 62f, new Vector3(-0.29f, 1.92f, -0.18f), 0.13f, 0.06f, natural, spike, OnHead);
         }
 
         static void Topknot(Sculpt sculpt, bool underHat)
@@ -237,9 +235,9 @@ namespace Ilhado.EditorTools
         static void Flame(Sculpt sculpt, bool underHat)
         {
             Skull(sculpt, 1.74f, 1.712f, 1.64f, 1.56f, 0.005f, CharacterLook.strandDeep, CharacterLook.strandDeep);
-            var outer = new Tones(CharacterLook.ember, CharacterLook.emberDeep, CharacterLook.ember, CharacterLook.flame);
-            var middle = new Tones(CharacterLook.ember, CharacterLook.ember, CharacterLook.flame, CharacterLook.flameLight);
-            var inner = new Tones(CharacterLook.flame, CharacterLook.flame, CharacterLook.flameLight, CharacterLook.flameTip);
+            var outer = new Tones(CharacterLook.strandDeep, CharacterLook.strandDeep, CharacterLook.strandShade, CharacterLook.strandLight);
+            var middle = new Tones(CharacterLook.strandShade, CharacterLook.strandShade, CharacterLook.strand, CharacterLook.flameLight);
+            var inner = new Tones(CharacterLook.strand, CharacterLook.strand, CharacterLook.flameLight, CharacterLook.flameTip);
             Cut tongue = grooved.Shape(0.7f, 0.3f, 1.35f).Tone(0.3f, 0.66f).Full(0.8f);
             Cut trail = grooved.Shape(0.6f, 0.36f, 1.4f).Tone(0.34f, 0.68f).Full(0.6f);
             for (int j = 0; j < 3 && !underHat; j++)

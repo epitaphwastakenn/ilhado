@@ -25,16 +25,15 @@ namespace Ilhado
             pieceStarts.Clear();
         }
 
-        public static bool HasFeet(in CharacterWear wear) => CharacterGarments.BareFeet(wear.pants);
+        public static bool HasFeet(in CharacterWear wear) => wear.cosmeticShoes == 0 ? CharacterGarments.BareFeet(wear.shoes) : CosmeticFits.Shoes(wear.cosmeticShoes).bareFoot;
 
         public void Build(in CharacterProfile profile, in CharacterWear worn, List<CharacterPiece> extras)
         {
             const int noHair = -1;
-            const int shortHair = 1;
             Clear();
             CharacterWear wear = CharacterCover.Over(profile, worn);
             bool hat = wear.hat >= 0 || wear.hairRule != CosmeticHats.keepsHair;
-            int hair = wear.specialHair > 0 || wear.hairRule == CosmeticHats.hidesHair ? noHair : profile[Trait.Hair];
+            int hair = wear.hairRule == CosmeticHats.hidesHair ? noHair : profile[Trait.Hair];
             bool flaps = WearHeadgear(wear);
             bool mask = maskFit.mouth;
             bool gas = wear.mask == gasMask;
@@ -46,7 +45,7 @@ namespace Ilhado
             if (shades && eyes == 12) eyes = 1;
             bool geared = extras != null && extras.Count > 0;
             AddBody(wear, geared);
-            GloveHands(wear.outfit);
+            GloveHands(CharacterGarments.Glove(wear));
             if (!gas)
             {
                 Add(CharacterPartGroup.EyeRight, eyes);
@@ -64,10 +63,9 @@ namespace Ilhado
             if (!flaps) Add(hat ? CharacterPartGroup.EarsUnderHat : CharacterPartGroup.Ears, ears);
             float poke = CoverEars(first, ears, hair);
             first = vertexCount;
-            if (hair != noHair) Add(!hat ? CharacterPartGroup.Hair : flaps ? CharacterPartGroup.HairUnderFlaps : CharacterPartGroup.HairUnderHat, hair);
-            else if (wear.hairRule != CosmeticHats.hidesHair) AddSpecialHair(wear.specialHair, hat);
+            if (hair != noHair) Add(!hat ? CharacterPartGroup.Hair : flaps && CharacterLibrary.Has(CharacterPartGroup.HairUnderFlaps, hair) ? CharacterPartGroup.HairUnderFlaps : CharacterPartGroup.HairUnderHat, hair);
             if (wear.backpack >= 0) Tuck(first, CharacterHeadgear.PackTop(wear.backpack));
-            else if (wear.tuckTop > 0f) Tuck(first, wear.tuckTop, wear.outfit > 0 ? 0.03f : 0f);
+            else if (wear.tuckTop > 0f) Tuck(first, wear.tuckTop, wear.cosmeticJacket > 0 ? 0.03f : 0f);
             if (gas) PressUnderMask(first);
             first = vertexCount;
             Add(!mask ? CharacterPartGroup.Beard : gas ? CharacterPartGroup.BeardUnderGas : CharacterPartGroup.BeardUnderCloth, profile[Trait.Beard]);
@@ -78,42 +76,30 @@ namespace Ilhado
                 Add(CharacterPaint.HasSock(sock, true) ? CharacterPartGroup.SockRight : CharacterPartGroup.FootRight, 0);
                 Add(CharacterPaint.HasSock(sock, false) ? CharacterPartGroup.SockLeft : CharacterPartGroup.FootLeft, 0);
             }
-            if (wear.pants < 0) Add(CharacterPartGroup.Underwear, profile[Trait.Underwear]);
+            if (wear.pants < 0 && wear.cosmeticPants == 0) Add(CharacterPartGroup.Underwear, profile[Trait.Underwear]);
             if (!flaps) AddMirrored(CharacterPartGroup.Earrings, profile[Trait.Earrings], CharacterLibrary.LobeOffset(ears) + new Vector3(poke, 0f, 0f));
             AddPiercing(profile[Trait.Piercing], nose, mask, gas, shades);
             bool gearFits = gear == 2 || gear == 5 ? !mask : gear == 6 || gear == 7 ? !hat : !shades && !gas;
             if (gearFits) Add(CharacterPartGroup.FaceGear, gear);
             AddNecklace(profile[Trait.Necklace], wear);
-            if (CharacterGarments.ShowsWrist(wear.shirt))
+            if (CharacterGarments.BareWrists(wear))
             {
                 Add(CharacterPartGroup.WristRight, profile[Trait.WristRight]);
                 Add(CharacterPartGroup.WristLeft, profile[Trait.WristLeft]);
             }
             Add(CharacterPartGroup.Ring, profile[Trait.Ring]);
-            if (wear.outfit > 0) Add(CharacterPartGroup.CosmeticOutfit, wear.outfit);
-            else
-            {
-                Add(CharacterPartGroup.Shirt, CharacterGarments.ShirtPiece(wear, geared));
-                Add(CharacterPartGroup.Pants, CharacterGarments.PantsPiece(wear, geared));
-                Add(CharacterPartGroup.Vest, wear.vest);
-            }
+            AddCloth(wear, geared);
             Add(CharacterPartGroup.Backpack, wear.backpack);
             if (wear.backpack >= 0) AddStraps(wear);
             Add(CharacterPartGroup.Hat, wear.hat);
             AddHeadgearExtras(wear);
             if (!gas) Add(CharacterPartGroup.Glasses, wear.glasses);
             first = vertexCount;
-            if (gas) AddGasMask(hair == noHair && wear.hairRule != CosmeticHats.hidesHair ? shortHair : Mathf.Max(0, hair));
+            if (gas) AddGasMask(Mathf.Max(0, hair));
             else Add(CharacterPartGroup.Mask, wear.mask);
             if (wear.mask == 0 && hair != noHair && System.Array.IndexOf(napeHairs, (byte)hair) >= 0) HideKnot(first);
             for (int i = 0; extras != null && i < extras.Count; i++) Append(extras[i], Vector3.zero);
             Reshape(CharacterMorph.For(profile));
-        }
-
-        void AddSpecialHair(int variant, bool covered)
-        {
-            bool shorter = covered && CharacterLibrary.Has(CharacterPartGroup.CosmeticHairUnderHat, variant);
-            Add(shorter ? CharacterPartGroup.CosmeticHairUnderHat : CharacterPartGroup.CosmeticHair, variant);
         }
 
         float CoverEars(int first, int ears, int hair)
@@ -156,10 +142,10 @@ namespace Ilhado
         void AddNecklace(int necklace, in CharacterWear wear)
         {
             const int choker = 6;
-            if (necklace != choker && (!CharacterGarments.OpenNeck(wear.shirt) || wear.vest >= 0)) return;
+            if (necklace != choker && !CharacterGarments.ShowsNeck(wear)) return;
             int first = vertexCount;
             Add(CharacterPartGroup.Necklace, necklace);
-            if (wear.shirt < 0 || necklace == choker) return;
+            if (wear.shirt < 0 && wear.cosmeticTop == 0 || necklace == choker) return;
             for (int i = first; i < vertexCount; i++)
             {
                 Vector3 p = positions[i];
@@ -238,10 +224,8 @@ namespace Ilhado
             Clear();
             CharacterWear wear = CharacterCover.Over(profile, worn);
             Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, 0);
-            if (wear.outfit > 0) AddSleeve(wear.outfit, right);
-            else if (!CharacterGarments.ShowsWrist(wear.shirt)) Add(right ? CharacterPartGroup.ViewCuffRight : CharacterPartGroup.ViewCuffLeft, wear.shirt);
-            else Add(right ? CharacterPartGroup.ViewWristRight : CharacterPartGroup.ViewWristLeft, profile[right ? Trait.WristRight : Trait.WristLeft]);
-            float thickness = CharacterMorph.Body(profile[Trait.Body]).lowerArm;
+            AddViewCloth(profile, wear, right);
+            float thickness = CharacterMorph.For(profile).body.lowerArm;
             if (thickness == 1f) return;
             Vector3 elbow = CharacterLook.viewElbow.normalized;
             Vector3 wrist = CharacterLook.viewWrist;
@@ -261,7 +245,6 @@ namespace Ilhado
 
         void Reshape(CharacterMorph morph)
         {
-            if (!morph.active) return;
             for (int i = 0; i < vertexCount; i++)
             {
                 if (MoveRigid(i, morph)) continue;

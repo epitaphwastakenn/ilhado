@@ -17,6 +17,7 @@ namespace Ilhado
         public Mesh[] backs = new Mesh[0];
         public Mesh[] waists = new Mesh[0];
         public GameObject[] effects = new GameObject[0];
+        public Mesh[] chests = new Mesh[0];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -45,7 +46,7 @@ namespace Ilhado
 
         public static float BackTop(int variant) => variant < backTops.Length ? backTops[variant] : 0f;
 
-        Mesh[] Pieces(CosmeticSlot slot) => slot == CosmeticSlot.Hat ? hats : slot == CosmeticSlot.Back ? backs : waists;
+        Mesh[] Pieces(CosmeticSlot slot) => slot == CosmeticSlot.Hat ? hats : slot == CosmeticSlot.Back ? backs : slot == CosmeticSlot.Chest ? chests : waists;
 
         public Mesh Piece(CosmeticSlot slot, int variant) => Pieces(slot)[variant];
 
@@ -54,7 +55,7 @@ namespace Ilhado
         void Survey()
         {
             var found = new int[Cosmetics.slotCount];
-            for (CosmeticSlot slot = CosmeticSlot.Hat; slot <= CosmeticSlot.Waist; slot++)
+            foreach (CosmeticSlot slot in Cosmetics.rigid)
             {
                 Mesh[] pieces = Pieces(slot);
                 for (int i = 1; i < pieces.Length; i++) if (pieces[i] != null) found[(int)slot] |= 1 << i;

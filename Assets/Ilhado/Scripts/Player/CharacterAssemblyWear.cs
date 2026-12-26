@@ -9,12 +9,13 @@ namespace Ilhado
             int start = vertexCount;
             int first = indexCount;
             Add(CharacterPartGroup.Body, 0);
-            if (wear.outfit > 0 || wear.shirt < 0 && wear.pants < 0 || CharacterGarments.IsCostume(wear, geared)) return;
+            BodyCover cover = CharacterGarments.Cover(wear);
+            if (!cover.any || CharacterGarments.IsCostume(wear, geared)) return;
             int kept = first;
             for (int i = first; i < indexCount; i += 3)
             {
                 bool hidden = true;
-                for (int k = 0; k < 3 && hidden; k++) hidden = CharacterGarments.Hides(wear, uvs[indices[i + k]], positions[indices[i + k]]);
+                for (int k = 0; k < 3 && hidden; k++) hidden = CharacterGarments.Hides(cover, uvs[indices[i + k]], positions[indices[i + k]]);
                 if (hidden) continue;
                 indices[kept] = indices[i];
                 indices[kept + 1] = indices[i + 1];
@@ -57,8 +58,8 @@ namespace Ilhado
         void AddStraps(in CharacterWear wear)
         {
             int first = vertexCount;
-            Add(CharacterPartGroup.Straps, wear.backpack * 2 + (wear.vest >= 0 || wear.bulky ? 1 : 0));
-            float lift = wear.outfit > 0 ? 0f : CharacterGarments.StrapLift(wear);
+            Add(CharacterPartGroup.Straps, wear.backpack * 2 + (wear.vest >= 0 || wear.cosmeticJacket > 0 ? 1 : 0));
+            float lift = CharacterGarments.StrapLift(wear);
             if (lift <= 0f) return;
             float flank = wear.vest >= 0 ? 0.35f : 1f;
             for (int i = first; i < vertexCount; i++)

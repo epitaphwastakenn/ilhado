@@ -31,11 +31,16 @@ namespace Ilhado
         public float chinForward;
         public float puff;
         public float bones;
+        public float soft;
     }
 
     public struct CharacterMorph
     {
         const float probe = 0.004f;
+        const float cleanLow = 0.55f;
+        const float cleanHigh = 0.92f;
+        const float legLow = 0.6f;
+        const float legHigh = 0.7f;
 
         public BodyShape body;
         public FaceShape face;
@@ -45,10 +50,13 @@ namespace Ilhado
         {
             int build = profile[Trait.Body];
             int head = profile[Trait.FaceShape];
-            return new CharacterMorph { body = Body(build), face = Face(head, build), active = build != 0 || head != 0 };
+            int silhouette = profile[Trait.Silhouette];
+            FaceShape face = Face(head, build);
+            CharacterSilhouette.Soften(ref face, silhouette);
+            return new CharacterMorph { body = CharacterSilhouette.Shape(Body(build), build, silhouette), face = face, active = build != 0 || head != 0 || silhouette != 0 };
         }
 
-        public static BodyShape Body(int type)
+        static BodyShape Body(int type)
         {
             switch (type)
             {
@@ -112,11 +120,34 @@ namespace Ilhado
 
         public Vector3 LegShift(float side) => new Vector3(side * body.legOut, 0f, 0f);
 
+        static Vector3 Clean(Vector3 p)
+        {
+            if (p.y <= cleanLow || p.y >= cleanHigh) return p;
+            float across = Mathf.Abs(p.x);
+            float half = p.y < 0.745f ? Mathf.Lerp(0.242f, 0.222f, (p.y - 0.7f) / 0.045f) : Mathf.Lerp(0.222f, 0.234f, (p.y - 0.745f) / 0.115f);
+            float spare = Mathf.Clamp01(1f - (across - half - 0.016f) / 0.03f) * (1f - Rise(0.17f, 0.22f, Mathf.Abs(p.z)));
+            float push = 0.0215f * Rise(0.697f, 0.748f, p.y) * (1f - Rise(0.735f, 0.9f, p.y)) * Rise(0.06f, 0.2f, across) * spare;
+            float front = Mathf.Clamp01(p.z / 0.06f);
+            float z = p.z;
+            if (front > 0f)
+            {
+                z += front * 0.009f * Bell(p.y, 0.695f, 0.055f) * Rise(0.03f, 0.09f, across) * (1f - Rise(0.15f, 0.24f, across));
+                z += front * 0.026f * Bell(p.y, 0.7f, 0.036f) * Bell(across, 0f, 0.05f) * Mathf.Clamp01(1f - (p.z - 0.06f) / 0.035f);
+            }
+            return new Vector3(p.x + Mathf.Sign(p.x) * push, p.y, z);
+        }
+
+        static Vector3 Calm(Vector3 normal, Vector3 point, float share)
+        {
+            float calm = 0.85f * Bell(point.y, 0.715f, 0.045f) * Bell(point.x, 0f, 0.075f) * share * Rise(0f, 0.45f, Mathf.Abs(normal.z));
+            return Vector3.Lerp(normal, new Vector3(point.x * 1.2f, -0.1f, normal.z < 0f ? -1f : 1f).normalized, calm).normalized;
+        }
+
         Vector3 Torso(Vector3 p)
         {
             float chest = Rise(1.07f, 1.21f, p.y) * (1f - Rise(1.32f, 1.375f, p.y));
             float waist = Bell(p.y, 1.03f, 0.105f);
-            float hip = Bell(p.y, 0.835f, 0.105f);
+            float hip = p.y < 0.835f ? 1f : Bell(p.y, 0.835f, 0.105f);
             float belly = Bell(p.y, 1.015f, 0.13f);
             float front = Mathf.Clamp01(p.z / 0.15f);
             float back = Mathf.Clamp01(-p.z / 0.15f);
@@ -124,9 +155,13 @@ namespace Ilhado
             float z = p.z + front * (body.chestFront * chest + body.bellyFront * belly) - back * (body.backOut * (chest + waist * 0.6f) + body.hipBack * hip);
             float across = Mathf.Abs(p.x);
             if (body.pecs > 0f) z += front * body.pecs * Bell(across, 0.105f, 0.075f) * Bell(p.y, 1.24f, 0.055f);
-            if (body.bust > 0f) z += front * body.bust * Bell(across, 0.09f, 0.056f) * Bell(p.y, 1.212f, 0.05f);
-            if (body.hipBack > 0f) z -= back * body.hipBack * 0.6f * Bell(across, 0.095f, 0.06f) * Bell(p.y, 0.82f, 0.06f);
-            return Neck(new Vector3(x, p.y, z));
+            if (body.bust > 0f) z += front * body.bust * (1f - Rise(0.055f, 0.185f, across)) * (1f - 0.2f * Bell(across, 0f, 0.04f)) * Bell(p.y, 1.2f, p.y > 1.2f ? 0.078f : 0.058f);
+            if (body.hipBack > 0f) z -= back * body.hipBack * 0.6f * Bell(across, 0.095f, 0.06f) * Bell(p.y, 0.82f, p.y < 0.82f ? 0.085f : 0.06f);
+            float low = 1f - Rise(0.64f, 0.86f, p.y);
+            if (low <= 0f) return Neck(new Vector3(x, p.y, z));
+            Vector3 leg = Limb(p, p.x < 0f ? -1f : 1f);
+            float near = Rise(0f, 0.05f, across);
+            return new Vector3(Mathf.Lerp(x, p.x + (leg.x - p.x) * near, low), p.y, Mathf.Lerp(z, leg.z, low));
         }
 
         Vector3 Neck(Vector3 p)
@@ -146,6 +181,12 @@ namespace Ilhado
         }
 
         Vector3 Leg(Vector3 p, float side)
+        {
+            if (p.y <= legLow) return Limb(p, side);
+            return p.y >= legHigh ? Torso(p) : Vector3.Lerp(Limb(p, side), Torso(p), Rise(legLow, legHigh, p.y));
+        }
+
+        Vector3 Limb(Vector3 p, float side)
         {
             float scale = Mathf.Lerp(body.calf, body.thigh, Rise(0.34f, 0.58f, p.y));
             if (p.y < 0.16f) scale = Mathf.Lerp(1f + (body.calf - 1f) * 0.35f, scale, Rise(0.09f, 0.16f, p.y));
@@ -181,11 +222,20 @@ namespace Ilhado
                 x += Mathf.Sign(p.x) * (bone - hollow) * 0.7f;
                 z += (bone - hollow) * 0.7f + 0.01f * Bell(p.y, 1.642f, 0.022f) * front * Bell(across, 0.07f, 0.1f);
             }
+            if (face.soft != 0f)
+            {
+                float corner = face.soft * Rise(0.1f, 0.24f, across) * Mathf.Clamp01(p.z / 0.16f) * Rise(1.38f, 1.42f, p.y) * (1f - Rise(1.47f, 1.6f, p.y));
+                x -= Mathf.Sign(p.x) * corner * 0.8f;
+                z -= corner;
+            }
             return Neck(new Vector3(x, y, z));
         }
 
         public Vector3 Point(Vector3 p, in PieceSkin skin)
         {
+            float lower = skin.torso + skin.legLeft + skin.legRight;
+            if (lower > 0f) p += (Clean(p) - p) * lower;
+            if (!active) return p;
             Vector3 result = p;
             if (skin.torso > 0f) result += (Torso(p) - p) * skin.torso;
             if (skin.head > 0f) result += (Head(p) - p) * skin.head;
@@ -198,6 +248,10 @@ namespace Ilhado
 
         public void Apply(ref Vector3 point, ref Vector3 normal, in PieceSkin skin)
         {
+            float lower = skin.torso + skin.legLeft + skin.legRight;
+            bool cleaned = lower > 0f && point.y > cleanLow && point.y < cleanHigh;
+            if (!active && !cleaned) return;
+            Vector3 start = point;
             Vector3 along = Mathf.Abs(normal.y) < 0.9f ? new Vector3(-normal.z, 0f, normal.x) : new Vector3(0f, normal.z, -normal.y);
             along = along.normalized * probe;
             Vector3 other = Vector3.Cross(normal, along);
@@ -208,6 +262,7 @@ namespace Ilhado
             point = moved;
             float length = turned.magnitude;
             if (length > 1e-9f) normal = turned / length;
+            if (cleaned) normal = Calm(normal, start, lower);
         }
     }
 

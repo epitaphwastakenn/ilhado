@@ -1,37 +1,20 @@
 using Unity.Scripting.LifecycleManagement;
-using UnityEngine;
 
 namespace Ilhado
 {
-    public sealed class OutfitFit
-    {
-        public int shirt = 1;
-        public int pants = 0;
-        public bool bulky = true;
-        public byte hairRule = CosmeticHats.keepsHair;
-        public Color top = Color.white;
-        public Color bottom = Color.white;
-    }
-
     [NoAutoStaticsCleanup]
-    public static partial class CharacterCover
+    public static class CharacterCover
     {
-        static readonly OutfitFit plainFit = new OutfitFit();
-
-        static OutfitFit FitOf(int outfit) => outfit < outfitFits.Length && outfitFits[outfit] != null ? outfitFits[outfit] : plainFit;
-
         public static CharacterWear Over(in CharacterProfile profile, CharacterWear wear)
         {
+            wear.shoes = wear.pants;
             if (!Cosmetics.Any(profile)) return wear;
-            int outfit = Cosmetics.Worn(profile, CosmeticSlot.Outfit);
-            if (outfit > 0 && CharacterLibrary.Has(CharacterPartGroup.CosmeticOutfit, outfit)) Dress(ref wear, outfit);
-            int hair = Cosmetics.Worn(profile, CosmeticSlot.Hair);
-            if (hair > 0 && CharacterLibrary.Has(CharacterPartGroup.CosmeticHair, hair)) wear.specialHair = hair;
+            Dress(profile, ref wear);
             int hat = Cosmetics.Worn(profile, CosmeticSlot.Hat);
             if (CosmeticLibrary.Has(CosmeticSlot.Hat, hat))
             {
                 wear.hat = -1;
-                if (hat < CosmeticHats.hairRules.Length && CosmeticHats.hairRules[hat] > wear.hairRule) wear.hairRule = CosmeticHats.hairRules[hat];
+                if (hat < CosmeticHats.hairRules.Length) wear.hairRule = CosmeticHats.hairRules[hat];
             }
             int back = Cosmetics.Worn(profile, CosmeticSlot.Back);
             if (!CosmeticLibrary.Has(CosmeticSlot.Back, back)) return wear;
@@ -40,24 +23,48 @@ namespace Ilhado
             return wear;
         }
 
-        public static CharacterProfile Scalp(CharacterProfile profile, in CharacterWear wear)
+        public static CharacterPartGroup GroupOf(CosmeticSlot slot)
         {
-            const byte shortHair = 1;
-            if (wear.specialHair > 0) profile[Trait.Hair] = shortHair;
-            return profile;
+            switch (slot)
+            {
+                case CosmeticSlot.Jacket: return CharacterPartGroup.CosmeticJacket;
+                case CosmeticSlot.Pants: return CharacterPartGroup.CosmeticPants;
+                case CosmeticSlot.Shoes: return CharacterPartGroup.CosmeticShoes;
+                default: return CharacterPartGroup.CosmeticTop;
+            }
         }
 
-        static void Dress(ref CharacterWear wear, int outfit)
+        static int Cloth(in CharacterProfile profile, CosmeticSlot slot)
         {
-            OutfitFit fit = FitOf(outfit);
-            wear.outfit = outfit;
-            wear.bulky = fit.bulky;
-            wear.shirt = fit.shirt;
-            wear.pants = fit.pants;
-            wear.vest = -1;
-            wear.shirtTint = fit.top;
-            wear.pantsTint = fit.bottom;
-            wear.hairRule = fit.hairRule;
+            int variant = Cosmetics.Worn(profile, slot);
+            return variant > 0 && CharacterLibrary.Has(GroupOf(slot), variant) ? variant : 0;
+        }
+
+        static void Dress(in CharacterProfile profile, ref CharacterWear wear)
+        {
+            wear.cosmeticTop = Cloth(profile, CosmeticSlot.Top);
+            wear.cosmeticJacket = Cloth(profile, CosmeticSlot.Jacket);
+            wear.cosmeticPants = Cloth(profile, CosmeticSlot.Pants);
+            wear.cosmeticShoes = Cloth(profile, CosmeticSlot.Shoes);
+            if (wear.cosmeticTop > 0)
+            {
+                wear.shirt = -1;
+                wear.vest = -1;
+                wear.shirtTint = CosmeticTints.ColorOf(profile, CosmeticSlot.Top);
+            }
+            if (wear.cosmeticJacket > 0)
+            {
+                wear.vest = -1;
+                wear.jacketTint = CosmeticTints.ColorOf(profile, CosmeticSlot.Jacket);
+            }
+            if (wear.cosmeticPants > 0)
+            {
+                wear.pants = -1;
+                wear.pantsTint = CosmeticTints.ColorOf(profile, CosmeticSlot.Pants);
+            }
+            if (wear.cosmeticShoes == 0) return;
+            wear.shoes = -1;
+            wear.shoesTint = CosmeticTints.ColorOf(profile, CosmeticSlot.Shoes);
         }
     }
 }

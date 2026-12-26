@@ -14,13 +14,17 @@ namespace Ilhado
         public int glasses;
         public int mask;
         public int maskWear;
-        public int outfit;
-        public int specialHair;
+        public int shoes;
+        public int cosmeticTop;
+        public int cosmeticJacket;
+        public int cosmeticPants;
+        public int cosmeticShoes;
         public byte hairRule;
-        public bool bulky;
         public float tuckTop;
         public Color shirtTint;
         public Color pantsTint;
+        public Color jacketTint;
+        public Color shoesTint;
         public Color vestTint;
         public Color backpackTint;
         public Color hatTint;
@@ -29,7 +33,7 @@ namespace Ilhado
 
         public static CharacterWear None()
         {
-            return new CharacterWear { shirt = -1, pants = -1, vest = -1, backpack = -1, hat = -1, glasses = -1, mask = -1, shirtTint = Color.white, pantsTint = Color.white, vestTint = Color.white, backpackTint = Color.white, hatTint = Color.white, glassesTint = Color.white, maskTint = Color.white };
+            return new CharacterWear { shirt = -1, pants = -1, vest = -1, backpack = -1, hat = -1, glasses = -1, mask = -1, shoes = -1, shirtTint = Color.white, pantsTint = Color.white, vestTint = Color.white, backpackTint = Color.white, hatTint = Color.white, glassesTint = Color.white, maskTint = Color.white };
         }
     }
 
@@ -56,7 +60,7 @@ namespace Ilhado
             CharacterLook.PaintPalette(pixels, width, height, slots);
             PaintStrands(pixels, width, height, profile);
             canvas.Begin(pixels, width, height, CharacterLook.headRegion);
-            PaintHead(CharacterCover.Scalp(profile, wear));
+            PaintHead(profile);
             canvas.Begin(pixels, width, height, CharacterLook.torsoRegion);
             PaintTorso(profile, wear);
             canvas.Begin(pixels, width, height, CharacterLook.armRightRegion);
@@ -120,8 +124,13 @@ namespace Ilhado
             Color sock = profile.ColorOf(Trait.SocksColor);
             colors[CharacterLook.sock] = sock;
             colors[CharacterLook.sockTrim] = SockTrim(sock);
-            Tinted(colors, CharacterLook.shirt, CharacterLook.shirtTrim, CharacterLook.shirtDark, wear.shirtTint);
-            Tinted(colors, CharacterLook.pants, CharacterLook.pantsTrim, CharacterLook.pantsDark, wear.pantsTint);
+            if (wear.cosmeticTop > 0) Dyed(colors, CharacterLook.shirt, CosmeticSlot.Top, wear.cosmeticTop, wear.shirtTint);
+            else Tinted(colors, CharacterLook.shirt, CharacterLook.shirtTrim, CharacterLook.shirtDark, wear.shirtTint);
+            if (wear.cosmeticPants > 0) Dyed(colors, CharacterLook.pants, CosmeticSlot.Pants, wear.cosmeticPants, wear.pantsTint);
+            else Tinted(colors, CharacterLook.pants, CharacterLook.pantsTrim, CharacterLook.pantsDark, wear.pantsTint);
+            Dyed(colors, CharacterLook.jacket, CosmeticSlot.Jacket, wear.cosmeticJacket, wear.jacketTint);
+            Dyed(colors, CharacterLook.shoes, CosmeticSlot.Shoes, wear.cosmeticShoes, wear.shoesTint);
+            HairTips(colors, profile);
             Tinted(colors, CharacterLook.vest, CharacterLook.vestTrim, -1, wear.vestTint);
             Tinted(colors, CharacterLook.backpack, CharacterLook.backpackTrim, -1, wear.backpackTint);
             Tinted(colors, CharacterLook.hat, CharacterLook.hatTrim, -1, wear.hatTint);
@@ -135,6 +144,30 @@ namespace Ilhado
             colors[main] = color;
             colors[trim] = CharacterLook.Shade(color, 0.76f);
             if (dark >= 0) colors[dark] = CharacterLook.Shade(color, 0.58f);
+        }
+
+        static void Dyed(Color32[] colors, int main, CosmeticSlot slot, int variant, Color color)
+        {
+            colors[main] = color;
+            colors[main + 1] = CosmeticTints.Trim(slot, variant, color);
+            colors[main + 2] = CosmeticTints.Dark(slot, variant, color);
+        }
+
+        static void HairTips(Color32[] colors, in CharacterProfile profile)
+        {
+            const int tips = 1;
+            const int fade = 2;
+            const int rainbow = 9;
+            int pattern = profile[Trait.Streaks];
+            Color streak = profile.ColorOf(Trait.StreakColor);
+            Color tip = pattern == tips || pattern == fade ? streak : profile.hair;
+            colors[CharacterLook.flameLight] = CharacterLook.Tint(tip, 0.3f);
+            colors[CharacterLook.flameTip] = CharacterLook.Tint(tip, 0.6f);
+            if (pattern == 0 || pattern == rainbow) return;
+            colors[CharacterLook.cherryDeep] = CharacterLook.Shade(streak, 0.55f);
+            colors[CharacterLook.cherryShade] = CharacterLook.Shade(streak, 0.76f);
+            colors[CharacterLook.cherry] = streak;
+            colors[CharacterLook.cherryLight] = CharacterLook.Tint(streak, 0.16f);
         }
 
         static void Cracks(Color32[] colors, int stage)
@@ -170,7 +203,10 @@ namespace Ilhado
             int band = Mathf.RoundToInt(32 * scale);
             Color hair = profile.hair;
             Color streak = profile.ColorOf(Trait.StreakColor);
+            const int splitHair = 40;
+            const int half = 5;
             int pattern = profile[Trait.Streaks];
+            if (pattern == half && profile[Trait.Hair] == splitHair) pattern = 0;
             for (int row = 0; row < band; row++)
             {
                 float tip = Mathf.Clamp01(((row + 0.5f) / band * 32f - CharacterLook.margin) / (32f - CharacterLook.margin * 2f));
@@ -265,19 +301,19 @@ namespace Ilhado
                 PaintBackTattoo(profile);
                 PaintTop(profile);
             }
-            if (wear.pants < 0) PaintBriefs(profile, skin);
+            if (wear.pants < 0 && wear.cosmeticPants == 0) PaintBriefs(profile, skin);
             canvas.ClearClip();
             if (wear.pants >= 0) canvas.Flood(wear.pantsTint, 0f, beltTop);
             PaintPantsCloth(wear);
             PaintShirtCloth(wear);
-            CoverWithOutfit(wear.outfit, torso);
+            CoverTorso(wear);
         }
 
         static void PaintArm(in CharacterProfile profile, in CharacterWear wear, bool right, float sleeve)
         {
             Color skin = profile.skin;
             canvas.Flood(skin);
-            if (CharacterGarments.ShowsWrist(wear.shirt))
+            if (CharacterGarments.BareWrists(wear))
             {
                 PaintBodyMarks(profile, right ? 8101 : 8207, 0.02f, 0.46f);
                 PaintArmHair(profile);
@@ -287,9 +323,8 @@ namespace Ilhado
                 PaintArmTattoo(profile, right);
                 canvas.slide = 0f;
             }
-            if (wear.shirt < 0) return;
-            PaintSleeveCloth(wear, sleeve == viewSleeve);
-            CoverWithOutfit(wear.outfit, arm);
+            if (wear.shirt >= 0) PaintSleeveCloth(wear, sleeve == viewSleeve);
+            CoverArm(wear, sleeve == viewSleeve);
         }
 
         static void PaintLeg(in CharacterProfile profile, in CharacterWear wear, bool right)
@@ -302,10 +337,10 @@ namespace Ilhado
                 PaintLegHair(profile);
             }
             PaintSock(profile, right);
-            if (wear.pants < 0) PaintLegWear(profile, skin, right);
+            if (wear.pants < 0 && wear.cosmeticPants == 0) PaintLegWear(profile, skin, right);
             canvas.ClearClip();
             PaintLegCloth(wear);
-            CoverWithOutfit(wear.outfit, leg);
+            CoverLeg(wear);
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Ilhado
         const int longestPast = 60;
 
         static readonly PortraitFrame presetFrame = new PortraitFrame(20f, 3f, 0f, 1.6f, 0.92f);
+        static readonly string[] summerOutfit = { "camiseta", "bermuda" };
         static readonly string[] outfitNames = { "Sem roupa", "Com roupa", "Equipado" };
 
         readonly List<CreatorCard> cards = new List<CreatorCard>();
@@ -60,6 +61,7 @@ namespace Ilhado
         RectTransform viewBar;
         RectTransform presetList;
         Button undoButton;
+        Button combineButton;
         Button saveButton;
 
         CharacterStage stage;
@@ -77,6 +79,7 @@ namespace Ilhado
         bool wasAsking;
         System.Action<CharacterModel> undress;
         System.Action<CharacterModel> dressCasual;
+        System.Action<CharacterModel> dressSummer;
 
         public CatalogSection[] sections => CharacterCatalog.sections;
         public CharacterProfile current => profile;
@@ -96,6 +99,7 @@ namespace Ilhado
             openTabs = new int[sections.Length];
             undress = model => CharacterStage.Dress(model, null);
             dressCasual = model => CharacterStage.Dress(model, casualOutfit);
+            dressSummer = model => CharacterStage.Dress(model, summerOutfit);
             BuildHeader();
             BuildSections();
             BuildOptions();
@@ -216,6 +220,8 @@ namespace Ilhado
             UiKit.Place((RectTransform)randomButton.transform, Vector2.zero, Vector2.zero, new Vector2(margin, 22f), new Vector2(sectionWidth, 54f));
             undoButton = UiCoreStyle.Button(content, "Undo", "Desfazer", Undo);
             UiKit.Place((RectTransform)undoButton.transform, Vector2.zero, Vector2.zero, new Vector2(margin + sectionWidth + gap, 22f), new Vector2(170f, 54f));
+            combineButton = UiCoreStyle.Button(content, "Combine", "Combinar", Combine);
+            UiKit.Place((RectTransform)combineButton.transform, Vector2.zero, Vector2.zero, new Vector2(margin + sectionWidth + gap + 182f, 22f), new Vector2(170f, 54f));
             saveButton = UiCoreStyle.AccentButton(content, "Save", "Salvar", Save);
             UiKit.Place((RectTransform)saveButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-margin, 22f), new Vector2(240f, 54f));
             Button backButton = UiCoreStyle.Button(content, "Back", "Voltar", Leave);
@@ -372,6 +378,7 @@ namespace Ilhado
         {
             sectionIndex = Mathf.Clamp(index, 0, sections.Length - 1);
             for (int i = 0; i < sectionCards.Length; i++) sectionCards[i].SetChosen(i == sectionIndex);
+            UiKit.SetActive(combineButton, sections[sectionIndex].isCosmetic);
             CatalogTab[] tabs = sections[sectionIndex].tabs;
             while (tabButtons.Count < tabs.Length)
             {
@@ -485,7 +492,7 @@ namespace Ilhado
                 card.reached += reached => ScrollTo(reached, false);
                 cards.Add(card);
             }
-            int columns = Mathf.Max(1, Mathf.FloorToInt((width + cardGap) / (cardWidth + cardGap)));
+            int columns = open.columns > 0 ? open.columns : Mathf.Max(1, Mathf.FloorToInt((width + cardGap) / (cardWidth + cardGap)));
             float side = (width - cardGap * (columns - 1)) / columns;
             float tall = open.tall ? side * 1.62f + captionHeight : side * 0.94f + captionHeight;
             for (int i = 0; i < cards.Count; i++)
@@ -603,6 +610,7 @@ namespace Ilhado
         {
             CharacterProfile next = profile;
             next[trait] = (byte)option;
+            if (trait == Trait.Silhouette) next = CharacterSilhouette.Suited(next, profile[Trait.Silhouette]);
             if (CharacterCatalog.TrySlot(trait, out CosmeticSlot slot)) next = Cosmetics.Switched(next, slot, true);
             Change(next);
             if (trait == Trait.Voice) Sfx.Play(SfxId.PlayerHurt, 0.75f, CharacterTraits.VoicePitch(option));
@@ -657,6 +665,12 @@ namespace Ilhado
         public void Randomize()
         {
             Change(CharacterCatalog.KeepCosmetics(profile, CharacterProfile.RandomStyle(random)));
+        }
+
+        public void Combine()
+        {
+            Change(CharacterCatalog.Combine(profile, random));
+            LookAt(CharacterCatalog.wholeBody);
         }
 
         public void Undo()
@@ -720,7 +734,7 @@ namespace Ilhado
         void Ask(CreatorCard card, CharacterProfile shown, PortraitFrame frame, bool posed, bool clothed = false)
         {
             if (portraits == null) return;
-            var request = new CharacterPortraits.Request { profile = shown, frame = frame, target = card.Target(PixelScale() * 2f), posed = posed, dress = clothed ? dressCasual : undress, finished = card.Reveal };
+            var request = new CharacterPortraits.Request { profile = shown, frame = frame, target = card.Target(PixelScale() * 2f), posed = posed, dress = !clothed ? undress : tab.shortLegs ? dressSummer : dressCasual, finished = card.Reveal };
             card.Await(request);
             portraits.Ask(request);
         }

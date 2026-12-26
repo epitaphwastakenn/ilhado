@@ -54,7 +54,7 @@ namespace Ilhado
         Metal,
         Pose,
         Voice,
-        CosmeticOutfit,
+        CosmeticTop,
         CosmeticHair,
         CosmeticHat,
         CosmeticBack,
@@ -62,7 +62,17 @@ namespace Ilhado
         HatEffect,
         BackEffect,
         WaistEffect,
-        CosmeticsOff
+        CosmeticsOff,
+        CosmeticJacket,
+        CosmeticPants,
+        CosmeticShoes,
+        TopColor,
+        JacketColor,
+        PantsColor,
+        ShoesColor,
+        CosmeticChest,
+        ChestEffect,
+        Silhouette
     }
 
     public sealed class TraitOptions
@@ -112,8 +122,9 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class CharacterTraits
     {
-        public const int count = (int)Trait.CosmeticsOff + 1;
+        public const int count = (int)Trait.Silhouette + 1;
         public const int naturalSkins = 15;
+        public const int plainHairs = 32;
         public const int naturalHairColors = 14;
         public const int naturalEyeColors = 8;
 
@@ -249,6 +260,8 @@ namespace Ilhado
             new Color32(218, 170, 62, 255)
         };
 
+        internal static TraitOptions ClothColors() => new TraitOptions("Cor", fabricNames, fabricColors, "Original");
+
         static readonly Color32[] patternColors = Moved(fabricColors, 1);
         static readonly string[] patternNames = Moved(fabricNames, 1);
         static readonly Color32[] paintColors = Moved(fabricColors, 2);
@@ -307,19 +320,20 @@ namespace Ilhado
             list[(int)Trait.FaceShape] = new TraitOptions("Formato do rosto", new[] { "Padrão", "Redondo", "Quadrado", "Fino", "Coração", "Comprido", "Queixudo", "Bochechudo", "Pera", "Ossudo" });
             list[(int)Trait.Ears] = new TraitOptions("Orelhas", new[] { "Normais", "Pequenas", "Grandes", "De abano", "Pontudas", "Élficas", "Caídas", "Rasgada" });
             list[(int)Trait.Nose] = new TraitOptions("Nariz", new[] { "Botão", "Batata", "Comprido", "Arrebitado", "Adunco", "Largo", "Fino", "Boxeador", "Bolota", "Pontudo", "Achatado", "Sem nariz" });
-            list[(int)Trait.Mouth] = new TraitOptions("Boca", new[] { "Neutra", "Sorrisão", "Brava", "Sorriso", "De canto", "Triste", "Espantada", "Dentuça", "Banguela", "Linguaruda", "Biquinho", "Carnuda", "Vampiro", "Dentes cerrados", "Dentes de ouro", "Matinho" });
+            list[(int)Trait.Mouth] = new TraitOptions("Boca", new[] { "Neutra", "Sorrisão", "Brava", "Sorriso", "De canto", "Triste", "Espantada", "Dentuça", "Banguela", "Linguaruda", "Biquinho", "Carnuda", "Vampiro", "Dentes cerrados", "Dentes de ouro", "Matinho", "Delicada" });
             list[(int)Trait.Lips] = new TraitOptions("Batom", lipNames, lipColors);
-            list[(int)Trait.Eyes] = new TraitOptions("Formato dos olhos", new[] { "Clássicos", "Redondos", "Amendoados", "Puxados", "Sonolentos", "Determinados", "Tristonhos", "Cílios longos", "Cansados", "Miúdos", "Felinos", "Brilhantes", "Esbugalhados", "Risonhos", "Assustados", "Vazios", "Estrelados", "Apaixonados", "Nocauteado" });
+            list[(int)Trait.Eyes] = new TraitOptions("Formato dos olhos", new[] { "Clássicos", "Redondos", "Amendoados", "Puxados", "Sonolentos", "Determinados", "Tristonhos", "Cílios longos", "Cansados", "Miúdos", "Felinos", "Brilhantes", "Esbugalhados", "Risonhos", "Assustados", "Vazios", "Estrelados", "Apaixonados", "Nocauteado", "Delicados" });
             list[(int)Trait.EyeColor] = new TraitOptions("Cor dos olhos", eyeColorNames, eyeColorValues);
             list[(int)Trait.EyeColorLeft] = new TraitOptions("Olho esquerdo", eyeColorNames, eyeColorValues, "Igual ao direito");
             list[(int)Trait.EyeMakeup] = new TraitOptions("Maquiagem dos olhos", new[] { "Nenhuma", "Delineado", "Gatinho", "Sombra rosa", "Sombra azul", "Sombra roxa", "Esfumado", "Borrada" });
-            list[(int)Trait.Brows] = new TraitOptions("Sobrancelhas", new[] { "Padrão", "Arqueadas", "Bravas", "Grossas", "Finas", "Monocelha", "Tristes", "Falhada", "Retas", "Cheias", "Desconfiada", "Pontinhos", "Raio", "Nenhuma" });
+            list[(int)Trait.Brows] = new TraitOptions("Sobrancelhas", new[] { "Padrão", "Arqueadas", "Bravas", "Grossas", "Finas", "Monocelha", "Tristes", "Falhada", "Retas", "Cheias", "Desconfiada", "Pontinhos", "Raio", "Nenhuma", "Suaves" });
             list[(int)Trait.BrowColor] = new TraitOptions("Cor da sobrancelha", hairColorNames, hairColorValues, "Igual ao cabelo");
             list[(int)Trait.Hair] = new TraitOptions("Cabelo", new[]
             {
                 "Careca", "Curto", "Moicano", "Longo", "Rabo de cavalo", "Black power", "Raspado", "Topete", "Tigela", "Chanel", "Bagunçado", "Espetado",
                 "Coque alto", "Dois coques", "Maria-chiquinha", "Trança", "Duas tranças", "Dreads", "Nagô", "Cacheado", "Cacheado longo", "Ondulado de lado",
-                "Undercut", "Social", "Para trás", "Mullet", "Moicano punk", "Franja no olho", "Repicado", "Calvo", "Samurai", "Palmeirinha"
+                "Undercut", "Social", "Para trás", "Mullet", "Moicano punk", "Franja no olho", "Repicado", "Calvo", "Samurai", "Palmeirinha",
+                "Espetado de herói", "Maria-chiquinha longa", "Cachos em espiral", "Franja lateral", "Coque com hashis", "Rabo alto de guerreiro", "Moicano de fogo", "Nuvem fofa", "Diabrete meio a meio", "Longo com fitas"
             });
             list[(int)Trait.HairColor] = new TraitOptions("Cor do cabelo", hairColorNames, hairColorValues);
             list[(int)Trait.Streaks] = new TraitOptions("Mechas", new[] { "Sem mechas", "Pontas", "Degradê", "Mechas finas", "Mecha frontal", "Metade", "Raízes", "Faixas", "Costeletas", "Arco-íris" });
@@ -362,8 +376,9 @@ namespace Ilhado
             list[(int)Trait.WristLeft] = new TraitOptions("Pulso esquerdo", wrists);
             list[(int)Trait.Ring] = new TraitOptions("Anel", new[] { "Nenhum", "Aliança", "Pedra vermelha", "Pedra verde", "Caveira", "Sinete" });
             list[(int)Trait.Metal] = new TraitOptions("Metal", metalNames, metalColors);
-            list[(int)Trait.Pose] = new TraitOptions("Jeito", new[] { "Natural", "Confiante", "Durão", "Tímido", "Elétrico", "Sentinela", "Zumbi", "Dançante", "Pensativo", "Folgado", "Cansado", "Pistoleiro" });
+            list[(int)Trait.Pose] = new TraitOptions("Jeito", new[] { "Natural", "Confiante", "Durão", "Tímido", "Elétrico", "Sentinela", "Zumbi", "Dançante", "Pensativo", "Folgado", "Cansado", "Pistoleiro", "Leve" });
             list[(int)Trait.Voice] = new TraitOptions("Voz", new[] { "Normal", "Gigante", "Muito grave", "Grave", "Aguda", "Muito aguda", "Esquilo" }, new[] { 1, 2, 3, 0, 4, 5, 6 });
+            list[(int)Trait.Silhouette] = CharacterSilhouette.Options();
             Cosmetics.AddOptions(list);
             return list;
         }

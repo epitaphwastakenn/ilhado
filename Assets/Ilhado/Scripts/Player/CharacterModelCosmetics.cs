@@ -19,6 +19,7 @@ namespace Ilhado
             public float amount;
             public float leanable;
             public float lean;
+            public float raised;
             public Vector3 joint;
             public Vector3 pivot;
             public Vector3 angle;
@@ -39,7 +40,7 @@ namespace Ilhado
         const float tallTo = 1.55f;
         const float proneLean = 20f;
         const float tailTuck = 58f;
-        const float capeLift = 11f;
+        const float capeLift = 20f;
 
         static readonly Vector3 leanPivot = new Vector3(0f, 1f, -0.2f);
 
@@ -49,7 +50,7 @@ namespace Ilhado
 
         CosmeticPart Worn(CosmeticSlot slot)
         {
-            CosmeticPart part = cosmetics != null ? cosmetics[slot - CosmeticSlot.Hat] : null;
+            CosmeticPart part = cosmetics != null ? cosmetics[Cosmetics.RigidIndex(slot)] : null;
             return part != null && part.variant > 0 ? part : null;
         }
 
@@ -57,31 +58,42 @@ namespace Ilhado
 
         public GameObject CosmeticGlow(CosmeticSlot slot) => Worn(slot)?.glow;
 
-        void DressCosmetics(in CharacterProfile value)
+        void DressCosmetics(in CharacterProfile value, float chestLift)
         {
             cosmeticsWorn = false;
             if (cosmetics == null && !Cosmetics.Any(value)) return;
             CosmeticLibrary source = CosmeticLibrary.instance;
             if (source == null) return;
-            if (cosmetics == null) cosmetics = new CosmeticPart[Cosmetics.slotCount - (int)CosmeticSlot.Hat];
-            for (CosmeticSlot slot = CosmeticSlot.Hat; slot <= CosmeticSlot.Waist; slot++)
+            if (cosmetics == null) cosmetics = new CosmeticPart[Cosmetics.rigid.Length];
+            foreach (CosmeticSlot slot in Cosmetics.rigid)
             {
                 int variant = Cosmetics.Worn(value, slot);
-                Transform bone = slot == CosmeticSlot.Hat ? head : slot == CosmeticSlot.Back ? torso : hips;
+                Transform bone = slot == CosmeticSlot.Hat ? head : slot == CosmeticSlot.Waist ? hips : torso;
                 if (!CosmeticLibrary.Has(slot, variant) || bone == null) variant = 0;
-                ref CosmeticPart part = ref cosmetics[slot - CosmeticSlot.Hat];
+                ref CosmeticPart part = ref cosmetics[Cosmetics.RigidIndex(slot)];
                 if (variant == 0)
                 {
                     if (part != null) Strip(part);
                     continue;
                 }
                 if (part == null) part = CreatePart(slot, bone);
-                Fit(part, slot, variant, source.Piece(slot, variant), value);
+                Fit(part, slot, variant, source.Piece(slot, variant), value, slot == CosmeticSlot.Chest ? chestLift : 0f);
                 Light(part, Cosmetics.WornEffect(value, slot), source);
                 cosmeticsWorn = true;
             }
+            RaiseCape(source);
             ShadeCosmetics();
             ShowGlow(cosmeticsWorn && WantsGlow());
+        }
+
+        void RaiseCape(CosmeticLibrary source)
+        {
+            CosmeticPart back = Worn(CosmeticSlot.Back);
+            if (back == null) return;
+            back.raised = 0f;
+            if (back.sway != CosmeticSway.Cape) return;
+            CosmeticPart waist = Worn(CosmeticSlot.Waist);
+            back.raised = waist == null ? 0f : waist.sway == CosmeticSway.Tail ? capeLift : CosmeticFitter.CapeRoom(source.Piece(CosmeticSlot.Back, back.variant), CosmeticMotion.Pivot(CosmeticSlot.Back, back.variant), source.Piece(CosmeticSlot.Waist, waist.variant));
         }
 
         CosmeticPart CreatePart(CosmeticSlot slot, Transform bone)
@@ -94,11 +106,11 @@ namespace Ilhado
             return part;
         }
 
-        static void Fit(CosmeticPart part, CosmeticSlot slot, int variant, Mesh piece, in CharacterProfile value)
+        static void Fit(CosmeticPart part, CosmeticSlot slot, int variant, Mesh piece, in CharacterProfile value, float lift)
         {
-            int key = CosmeticFitter.KeyFor(slot, variant, value);
+            int key = CosmeticFitter.KeyFor(slot, variant, value, lift);
             if (part.variant == variant && part.key == key) return;
-            Mesh mesh = CosmeticFitter.Rent(key, slot, piece, value);
+            Mesh mesh = CosmeticFitter.Rent(key, slot, piece, value, lift);
             if (part.variant > 0) CosmeticFitter.Return(part.key);
             part.angle = part.speed = Vector3.zero;
             part.variant = variant;
@@ -239,8 +251,8 @@ namespace Ilhado
                     break;
             }
             target *= part.amount;
-            if (tailUnderCape && part.sway == CosmeticSway.Tail) target = new Vector3(-tailTuck + target.x * 0.3f, target.y * 0.3f, 0f);
-            if (tailUnderCape && part.sway == CosmeticSway.Cape) target.x = Mathf.Max(target.x, capeLift);
+            if (tailUnderCape && part.belt && part.sway == CosmeticSway.Tail) target = new Vector3(-tailTuck + target.x * 0.3f, target.y * 0.3f, 0f);
+            if (part.raised > 0f) target.x = Mathf.Max(target.x, part.raised);
             part.speed += ((target - part.angle) * 90f - part.speed * 11f) * dt;
             part.angle += part.speed * dt;
             if (part.sway == CosmeticSway.Cape && part.angle.x < 0f)

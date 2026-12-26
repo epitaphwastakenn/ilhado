@@ -37,6 +37,7 @@ namespace Ilhado.EditorTools
                 int corners = reader.ReadInt32();
                 add(group, variant, Read(data, reader.ReadInt32(), vertices, corners, group, variant, bindposes));
             }
+            for (int i = 0; i < shoes.Length; i++) add(CharacterPartGroup.Shoes, i, Pair(i, bindposes));
         }
 
         static Mesh Read(byte[] data, int offset, int vertices, int corners, CharacterPartGroup group, int variant, Matrix4x4[] bindposes)
@@ -55,7 +56,6 @@ namespace Ilhado.EditorTools
                 skin.Add(new BoneWeight { boneIndex0 = reader.ReadByte(), boneIndex1 = reader.ReadByte(), boneIndex2 = reader.ReadByte(), boneIndex3 = reader.ReadByte(), weight0 = reader.ReadByte() / 255f, weight1 = reader.ReadByte() / 255f, weight2 = reader.ReadByte() / 255f, weight3 = reader.ReadByte() / 255f });
             }
             for (int i = 0; i < corners; i++) triangles.Add(reader.ReadUInt16());
-            if (group == CharacterPartGroup.Pants) AddShoes(variant % CharacterGarments.covered, bindposes, points, normals, uvs, skin, triangles);
             var mesh = new Mesh { name = group + variant.ToString() };
             mesh.SetVertices(points);
             mesh.SetNormals(normals);
@@ -66,26 +66,11 @@ namespace Ilhado.EditorTools
             return mesh;
         }
 
-        static void AddShoes(
-            int pants,
-            Matrix4x4[] bindposes,
-            List<Vector3> points,
-            List<Vector3> normals,
-            List<Vector2> uvs,
-            List<BoneWeight> skin,
-            List<int> triangles
-        )
+        static Mesh Pair(int pants, Matrix4x4[] bindposes)
         {
             var sculpt = new Sculpt();
             for (int side = -1; side <= 1; side += 2) shoes[pants](sculpt, side);
-            Mesh pair = sculpt.ToMesh("Calcado", bindposes, true, crease);
-            int start = points.Count;
-            points.AddRange(pair.vertices);
-            normals.AddRange(pair.normals);
-            uvs.AddRange(pair.uv);
-            skin.AddRange(pair.boneWeights);
-            foreach (int corner in pair.triangles) triangles.Add(start + corner);
-            UnityEngine.Object.DestroyImmediate(pair);
+            return sculpt.ToMesh(CharacterPartGroup.Shoes + pants.ToString(), bindposes, true, crease);
         }
     }
 }

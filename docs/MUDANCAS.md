@@ -1,5 +1,17 @@
 # Mudanças por versão
 
+## 0.7.7
+
+Versão de personagem. Todos os jogadores precisam usar a 0.7.7, e os mundos da 0.7.6 continuam.
+
+- **Roupas cosméticas avulsas:** o traje inteiro saiu. No lugar há camisa, jaqueta, calça e calçado, que combinam entre si e com as roupas achadas no jogo. São 78 peças, incluindo as dos trajes antigos.
+- **Cores:** cada peça de roupa tem a cor original e mais 22. O botão **Combinar** sorteia um conjunto.
+- **Mais acessórios:** chapéus, costas e cintura passam de 10 para 20 cada, e o espaço novo de peito tem 12. Dá para usar os quatro ao mesmo tempo, cada um com o seu efeito.
+- **Silhueta:** masculina, feminina ou neutra, na primeira aba de Corpo, com os 7 tipos de corpo. Há olhos, sobrancelha, boca e jeito novos.
+- **Corpo mais limpo:** o degrau entre o quadril e a coxa e a sombra da virilha sumiram, com qualquer roupa.
+- **Cabelos:** os 10 especiais viraram cortes normais e seguem a cor e as mechas do personagem.
+- **Personagens salvos:** quem usava traje ou cabelo especial fica com as peças equivalentes.
+
 ## 0.7.6
 
 Versão para dar motivo ao PvP e para se vestir melhor. Todos os jogadores precisam usar a 0.7.6, e os mundos da 0.7.5 continuam.

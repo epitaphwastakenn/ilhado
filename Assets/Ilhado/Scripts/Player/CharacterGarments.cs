@@ -11,6 +11,30 @@ namespace Ilhado
         Tartan
     }
 
+    public struct BodyCover
+    {
+        public bool any;
+        public bool hips;
+        public float frontLow;
+        public float frontHigh;
+        public float backLow;
+        public float backHigh;
+        public float leg;
+        public float arm;
+
+        public void Chest(float low, float front, float back)
+        {
+            if (front > low)
+            {
+                frontLow = Mathf.Min(frontLow, low);
+                frontHigh = Mathf.Max(frontHigh, front);
+            }
+            if (back <= low) return;
+            backLow = Mathf.Min(backLow, low);
+            backHigh = Mathf.Max(backHigh, back);
+        }
+    }
+
     public static class CharacterGarments
     {
         public const int shirtCount = 12;
@@ -28,6 +52,7 @@ namespace Ilhado
         public const float kiltHem = 0.505f;
         public const float kiltScale = 0.5f;
         public const float kiltGirth = 0.72f;
+        public const int firstJacketView = 100;
 
         const float noSleeve = 9f;
 
@@ -57,41 +82,115 @@ namespace Ilhado
 
         public static ClothPattern PantsPattern(int pants) => pants == 3 ? ClothPattern.Camo : pants == kilt ? ClothPattern.Tartan : ClothPattern.Plain;
 
-        public static bool IsCostume(in CharacterWear wear, bool geared) => geared && wear.vest < 0 && wear.shirt < 3 && wear.pants < 3;
+        public static bool IsArmBone(int bone) => bone >= 6 && bone <= 11 || bone == 18 || bone == 19 || bone >= 22 && bone <= 31;
+
+        public static int JacketView(int jacket) => firstJacketView + jacket;
+
+        public static bool JacketSleeve(int jacket) => jacket > 0 && !CosmeticFits.Jacket(jacket).plates && CharacterLibrary.Has(CharacterPartGroup.ViewSleeveRight, JacketView(jacket));
+
+        static bool TopSleeve(int top) => top > 0 && CharacterLibrary.Has(CharacterPartGroup.ViewSleeveRight, top);
+
+        public static bool BareWrists(in CharacterWear wear) => ShowsWrist(wear.shirt) && !JacketSleeve(wear.cosmeticJacket) && !TopSleeve(wear.cosmeticTop);
+
+        public static bool ShowsNeck(in CharacterWear wear)
+        {
+            if (wear.vest >= 0 || wear.cosmeticJacket > 0 && !CosmeticFits.Jacket(wear.cosmeticJacket).openNeck) return false;
+            return wear.cosmeticTop > 0 ? CosmeticFits.Top(wear.cosmeticTop).openNeck : OpenNeck(wear.shirt);
+        }
+
+        public static int Glove(in CharacterWear wear)
+        {
+            int jacket = wear.cosmeticJacket > 0 ? CosmeticFits.Jacket(wear.cosmeticJacket).glove : -1;
+            return jacket >= 0 || wear.cosmeticTop == 0 ? jacket : CosmeticFits.Top(wear.cosmeticTop).glove;
+        }
+
+        static bool HighWaist(in CharacterWear wear) => wear.cosmeticPants > 0 && CosmeticFits.Pants(wear.cosmeticPants).highWaist;
+
+        public static bool SnugTop(in CharacterWear wear)
+        {
+            const int sailorTop = 3;
+            const int pleatedSkirt = 3;
+            return wear.cosmeticJacket > 0 || HighWaist(wear) && !(wear.cosmeticTop == sailorTop && wear.cosmeticPants == pleatedSkirt);
+        }
+
+        public static bool UnderHem(in CharacterWear wear)
+        {
+            if (wear.cosmeticJacket > 0 && CosmeticFits.Jacket(wear.cosmeticJacket).low < 0.9f) return true;
+            if (wear.cosmeticTop > 0) return !SnugTop(wear) && CosmeticFits.Top(wear.cosmeticTop).low < 0.95f;
+            return wear.shirt >= 0 && wear.shirt != coverall && wear.shirt != poncho;
+        }
+
+        public static bool IsCostume(in CharacterWear wear, bool geared) => geared && wear.cosmeticTop == 0 && wear.cosmeticJacket == 0 && wear.cosmeticPants == 0 && wear.vest < 0 && wear.shirt < 3 && wear.pants < 3;
 
         public static int ShirtPiece(in CharacterWear wear, bool geared)
         {
             if (wear.shirt < 0) return -1;
             if (IsCostume(wear, geared)) return wear.shirt + costume;
-            return geared || wear.vest >= 0 || wear.shirt == poncho && (wear.backpack >= 0 || wear.tuckTop > 0f) ? wear.shirt + covered : wear.shirt;
+            return geared || wear.vest >= 0 || wear.cosmeticJacket > 0 || HighWaist(wear) || wear.shirt == poncho && (wear.backpack >= 0 || wear.tuckTop > 0f) ? wear.shirt + covered : wear.shirt;
         }
 
         public static int PantsPiece(in CharacterWear wear, bool geared)
         {
             if (wear.pants < 0) return -1;
             if (IsCostume(wear, geared)) return wear.pants + costume;
-            return wear.shirt >= 0 && wear.shirt != coverall && wear.shirt != poncho ? wear.pants + covered : wear.pants;
+            return UnderHem(wear) ? wear.pants + covered : wear.pants;
         }
 
-        public static float StrapLift(in CharacterWear wear) => wear.vest >= 0 ? At(vestLifts, wear.vest) : wear.shirt >= 0 ? At(shirtLifts, wear.shirt) : 0f;
+        public static float StrapLift(in CharacterWear wear)
+        {
+            if (wear.cosmeticJacket > 0) return CosmeticFits.Jacket(wear.cosmeticJacket).lift;
+            return wear.cosmeticTop > 0 ? CosmeticFits.Top(wear.cosmeticTop).lift : RealLift(wear);
+        }
 
-        public static bool Hides(in CharacterWear wear, Vector2 uv, Vector3 point)
+        static float RealLift(in CharacterWear wear) => wear.vest >= 0 ? At(vestLifts, wear.vest) : wear.shirt >= 0 ? At(shirtLifts, wear.shirt) : 0f;
+
+        static float Under(float end) => end > 1f ? noSleeve : end > 0.1f ? end + 0.09f : 0.05f;
+
+        public static BodyCover Cover(in CharacterWear wear)
+        {
+            const float never = 9f;
+            var cover = new BodyCover { hips = wear.pants >= 0, leg = wear.pants >= 0 ? At(legCovers, wear.pants) : never, arm = never, frontLow = never, backLow = never };
+            if (wear.shirt >= 0)
+            {
+                cover.Chest(1f, At(frontCovers, wear.shirt), At(backCovers, wear.shirt));
+                if (wear.shirt != poncho) cover.arm = Under(SleeveEnd(wear.shirt));
+            }
+            if (wear.cosmeticTop > 0)
+            {
+                ClothFit top = CosmeticFits.Top(wear.cosmeticTop);
+                cover.Chest(Mathf.Max(1f, top.low + 0.06f), top.front, top.back);
+                cover.arm = Under(TopSleeve(wear.cosmeticTop) ? 0f : top.sleeve);
+            }
+            if (wear.cosmeticJacket > 0)
+            {
+                ClothFit jacket = CosmeticFits.Jacket(wear.cosmeticJacket);
+                cover.Chest(Mathf.Max(1f, jacket.low + 0.06f), jacket.front, jacket.back);
+                if (JacketSleeve(wear.cosmeticJacket)) cover.arm = Mathf.Min(cover.arm, jacket.armFrom);
+            }
+            if (wear.cosmeticPants > 0)
+            {
+                ClothFit pants = CosmeticFits.Pants(wear.cosmeticPants);
+                cover.hips = !pants.loose;
+                cover.leg = pants.loose ? never : pants.leg + 0.08f;
+            }
+            cover.any = cover.hips || cover.leg < never || cover.arm < never || cover.frontLow < never || cover.backLow < never;
+            return cover;
+        }
+
+        public static bool Hides(in BodyCover cover, Vector2 uv, Vector3 point)
         {
             float x = uv.x * CharacterLook.atlasWidth;
             float y = uv.y * CharacterLook.atlasHeight;
             if (y < CharacterLook.torsoRegion.height)
             {
                 if (x < CharacterLook.torsoRegion.x) return false;
-                if (point.y < 0.95f) return wear.pants >= 0;
-                if (wear.shirt < 0 || point.y < 1f) return false;
+                if (point.y < 0.95f) return cover.hips;
                 bool front = point.z > 0f && Mathf.Abs(point.x) < 0.12f;
-                return point.y < At(front ? frontCovers : backCovers, wear.shirt);
+                return front ? point.y >= cover.frontLow && point.y < cover.frontHigh : point.y >= cover.backLow && point.y < cover.backHigh;
             }
             if (x >= CharacterLook.paletteX) return false;
-            if (x >= CharacterLook.legRightRegion.x) return wear.pants >= 0 && Along(CharacterLook.legRightRegion, y) > At(legCovers, wear.pants);
-            if (wear.shirt < 0 || wear.shirt == poncho) return false;
-            float end = SleeveEnd(wear.shirt);
-            return Along(CharacterLook.armRightRegion, y) > (end > 0f ? end + 0.09f : 0.05f);
+            if (x >= CharacterLook.legRightRegion.x) return Along(CharacterLook.legRightRegion, y) > cover.leg;
+            return Along(CharacterLook.armRightRegion, y) > cover.arm;
         }
 
         static float Along(in LookRegion region, float y) => region.low + (y - region.y - CharacterLook.margin) / (region.height - CharacterLook.margin * 2f) * (region.high - region.low);

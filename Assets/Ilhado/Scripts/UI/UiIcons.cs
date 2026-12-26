@@ -26,7 +26,11 @@ namespace Ilhado
         Hair,
         Hat,
         Back,
-        Waist
+        Waist,
+        Jacket,
+        Pants,
+        Shoes,
+        Chest
     }
 
     [NoAutoStaticsCleanup]
@@ -89,6 +93,10 @@ namespace Ilhado
                 case UiIcon.Hat: return Hat(p);
                 case UiIcon.Back: return Back(p);
                 case UiIcon.Waist: return Waist(p);
+                case UiIcon.Jacket: return Jacket(p);
+                case UiIcon.Pants: return Pants(p);
+                case UiIcon.Shoes: return Shoes(p);
+                case UiIcon.Chest: return Chest(p);
                 default: return Pad(p);
             }
         }

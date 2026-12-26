@@ -31,8 +31,6 @@ namespace Ilhado
                 case CharacterPartGroup.Hair:
                 case CharacterPartGroup.HairUnderHat:
                 case CharacterPartGroup.HairUnderFlaps:
-                case CharacterPartGroup.CosmeticHair:
-                case CharacterPartGroup.CosmeticHairUnderHat:
                     return hatFit.hair != HairFit.Hidden && !maskFit.hood;
                 case CharacterPartGroup.Ears:
                 case CharacterPartGroup.EarsUnderHat:
@@ -54,7 +52,7 @@ namespace Ilhado
             }
         }
 
-        static bool IsHair(CharacterPartGroup group) => group == CharacterPartGroup.Hair || group == CharacterPartGroup.HairUnderHat || group == CharacterPartGroup.HairUnderFlaps || group == CharacterPartGroup.CosmeticHair || group == CharacterPartGroup.CosmeticHairUnderHat;
+        static bool IsHair(CharacterPartGroup group) => group == CharacterPartGroup.Hair || group == CharacterPartGroup.HairUnderHat || group == CharacterPartGroup.HairUnderFlaps;
 
         void AddHeadgearExtras(in CharacterWear wear)
         {

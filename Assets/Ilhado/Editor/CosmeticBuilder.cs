@@ -25,6 +25,7 @@ namespace Ilhado.EditorTools
             library.hats = Pieces(CosmeticSlot.Hat, CosmeticHats.names.Length, CosmeticHatModels.Build);
             library.backs = Pieces(CosmeticSlot.Back, CosmeticBacks.names.Length, CosmeticBackModels.Build);
             library.waists = Pieces(CosmeticSlot.Waist, CosmeticWaists.names.Length, CosmeticWaistModels.Build);
+            library.chests = Pieces(CosmeticSlot.Chest, CosmeticChests.names.Length, CosmeticChestModels.Build);
             library.effects = new GameObject[CosmeticEffects.names.Length];
             int glows = 0;
             for (int i = 1; i < library.effects.Length; i++)
@@ -34,7 +35,7 @@ namespace Ilhado.EditorTools
             }
             BuildKit.SaveAsset(library, libraryPath);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Builder] Cosméticos: " + Count(library.hats) + " chapéus, " + Count(library.backs) + " costas, " + Count(library.waists) + " cintura, " + glows + " efeitos");
+            Debug.Log("[Builder] Cosméticos: " + Count(library.hats) + " chapéus, " + Count(library.backs) + " costas, " + Count(library.waists) + " cintura, " + Count(library.chests) + " peito, " + glows + " efeitos");
         }
 
         static int Count(Mesh[] pieces)

@@ -23,8 +23,8 @@ namespace Ilhado
         {
             CharacterProfile profile = CharacterProfile.Default();
             profile[Trait.Body] = (byte)body;
-            for (CosmeticSlot slot = CosmeticSlot.Outfit; slot <= CosmeticSlot.Waist; slot++) profile[Cosmetics.TraitOf(slot)] = (byte)variant;
-            for (CosmeticSlot slot = CosmeticSlot.Hat; slot <= CosmeticSlot.Waist; slot++) profile[Cosmetics.EffectOf(slot)] = (byte)effect;
+            foreach (CosmeticSlot slot in Cosmetics.shown) profile[Cosmetics.TraitOf(slot)] = (byte)variant;
+            foreach (CosmeticSlot slot in Cosmetics.rigid) profile[Cosmetics.EffectOf(slot)] = (byte)effect;
             return profile;
         }
 
@@ -65,22 +65,59 @@ namespace Ilhado
             var random = new System.Random(76);
             int wrong = 0;
             int turned = 0;
+            int longest = 0;
             for (int i = 0; i < 3000; i++)
             {
                 CharacterProfile old = CharacterProfile.RandomStyle(random);
+                old[Trait.Silhouette] = CharacterSilhouette.masculine;
                 var bytes = new byte[(int)Trait.Voice + 2];
-                bytes[0] = CharacterProfile.formatVersion;
+                bytes[0] = CharacterProfile.outfitVersion;
                 for (int k = 0; k <= (int)Trait.Voice; k++) bytes[k + 1] = old[(Trait)k];
                 if (!CharacterProfile.TryDecode(Convert.ToBase64String(bytes), out CharacterProfile read) || !read.Equals(old) || Cosmetics.Any(read) || read[Trait.CosmeticsOff] != 0) wrong++;
                 CharacterProfile full = CharacterCatalog.KeepCosmetics(Dressed(1 + random.Next(10), random.Next(7)), old);
-                full[Trait.CosmeticsOff] = (byte)random.Next(32);
+                full[Trait.CosmeticsOff] = (byte)random.Next(256);
+                foreach (CosmeticSlot slot in Cosmetics.shown) if (Cosmetics.IsCloth(slot)) full[Cosmetics.ColorOf(slot)] = (byte)random.Next(23);
+                longest = Mathf.Max(longest, full.Encode().Length);
                 if (!CharacterProfile.TryDecode(full.Encode(), out CharacterProfile back) || !back.Equals(full)) turned++;
             }
             Check(pilot, wrong == 0, $"3000 perfis no texto da 0.7.5 abrem iguais e sem cosmético ({wrong} errados)");
             Check(pilot, turned == 0, $"3000 perfis com cosméticos salvos e lidos iguais ({turned} errados)");
+            Check(pilot, longest <= 128, $"texto do perfil cabe no limite ({longest} de 128)");
+            CheckMigration(pilot);
         }
 
-        static bool There(CosmeticSlot slot, int i) => slot == CosmeticSlot.Outfit ? CharacterLibrary.Has(CharacterPartGroup.CosmeticOutfit, i) : slot == CosmeticSlot.Hair ? CharacterLibrary.Has(CharacterPartGroup.CosmeticHair, i) : CosmeticLibrary.Has(slot, i);
+        static CharacterProfile Old(int outfit, int hair, int off)
+        {
+            CharacterProfile old = CharacterProfile.Default();
+            old[Trait.CosmeticTop] = (byte)outfit;
+            old[Trait.CosmeticHair] = (byte)hair;
+            old[Trait.CosmeticHat] = 3;
+            old[Trait.CosmeticsOff] = (byte)off;
+            var bytes = new byte[(int)Trait.CosmeticsOff + 2];
+            bytes[0] = CharacterProfile.outfitVersion;
+            for (int k = 0; k <= (int)Trait.CosmeticsOff; k++) bytes[k + 1] = old[(Trait)k];
+            return CharacterProfile.TryDecode(Convert.ToBase64String(bytes), out CharacterProfile read) ? read : default;
+        }
+
+        static void CheckMigration(AutoPilot pilot)
+        {
+            int[] expected = { 0, 1011, 2022, 3033, 144, 4055, 5266, 377, 6080, 7498, 8509 };
+            int wrong = 0;
+            for (int i = 1; i <= 10; i++)
+            {
+                CharacterProfile on = Old(i, i, 0);
+                CharacterProfile off = Old(i, i, 3);
+                int pants = on[Trait.CosmeticPants];
+                int code = on[Trait.CosmeticTop] * 1000 + on[Trait.CosmeticJacket] * 100 + (pants % 10) * 10 + on[Trait.CosmeticShoes];
+                bool ok = code == expected[i] && on[Trait.CosmeticHat] == 3 && on[Trait.Hair] == 31 + i && on[Trait.CosmeticHair] == 0 && on[Trait.CosmeticsOff] == 0;
+                foreach (CosmeticSlot slot in Cosmetics.shown) ok &= !Cosmetics.IsCloth(slot) || Cosmetics.Worn(off, slot) == 0;
+                ok &= off[Trait.CosmeticPants] == pants && off[Trait.Hair] == 1 && Cosmetics.Worn(off, CosmeticSlot.Hat) == 3;
+                if (!ok) wrong++;
+            }
+            Check(pilot, wrong == 0 && Old(10, 0, 0)[Trait.CosmeticPants] == 10, $"trajes e cabelos especiais da 0.7.6 viram peças e cortes, ligados e desligados ({wrong} errados)");
+        }
+
+        static bool There(CosmeticSlot slot, int i) => Cosmetics.IsCloth(slot) ? CharacterLibrary.Has(CharacterCover.GroupOf(slot), i) : CosmeticLibrary.Has(slot, i);
 
         static void CheckCover(AutoPilot pilot)
         {
@@ -96,7 +133,7 @@ namespace Ilhado
             int missing = 0;
             for (int i = 1; i <= 10; i++)
             {
-                for (CosmeticSlot slot = CosmeticSlot.Outfit; slot <= CosmeticSlot.Waist; slot++)
+                foreach (CosmeticSlot slot in Cosmetics.shown)
                 {
                     CharacterProfile profile = CharacterProfile.Default();
                     profile[Cosmetics.TraitOf(slot)] = (byte)i;
@@ -104,12 +141,14 @@ namespace Ilhado
                     bool there = There(slot, i);
                     if (!there) missing++;
                     bool ok = seen.mask == 1 && seen.glasses == 1;
-                    ok &= (seen.outfit == i && seen.vest == -1) == (there && slot == CosmeticSlot.Outfit);
+                    ok &= (seen.vest == -1) == (there && (slot == CosmeticSlot.Top || slot == CosmeticSlot.Jacket));
+                    ok &= (seen.shirt == -1) == (there && slot == CosmeticSlot.Top);
+                    ok &= (seen.pants == -1) == (there && slot == CosmeticSlot.Pants);
+                    ok &= (seen.shoes == -1) == (there && slot == CosmeticSlot.Shoes);
                     ok &= seen.hat == (there && slot == CosmeticSlot.Hat ? -1 : 3);
                     ok &= seen.backpack == (there && slot == CosmeticSlot.Back ? -1 : 2);
-                    ok &= seen.specialHair == (there && slot == CosmeticSlot.Hair ? i : 0);
                     CharacterWear off = CharacterCover.Over(Cosmetics.Switched(profile, slot, false), real);
-                    ok &= off.hat == 3 && off.backpack == 2 && off.outfit == 0 && off.vest == 1 && off.specialHair == 0;
+                    ok &= off.hat == 3 && off.backpack == 2 && off.shirt == 2 && off.pants == 2 && off.shoes == 2 && off.vest == 1;
                     if (!ok) wrong++;
                 }
             }
@@ -118,6 +157,7 @@ namespace Ilhado
 
         static IEnumerator Rules(AutoPilot pilot, PlayerAgent player)
         {
+            AutoPilot77SISTEMA.LoadPieces();
             _ = CosmeticLibrary.instance;
             CheckFormat(pilot);
             CheckCover(pilot);
@@ -134,13 +174,13 @@ namespace Ilhado
                 bool same = Worth(player) == before;
                 bool bodies = true;
                 int draws = 0;
-                for (CosmeticSlot slot = CosmeticSlot.Hat; slot <= CosmeticSlot.Waist; slot++)
+                foreach (CosmeticSlot slot in Cosmetics.rigid)
                 {
                     MeshRenderer body = player.model.CosmeticBody(slot);
                     bodies &= There(slot, i) == (body != null && body.enabled);
                     if (body != null) draws += body.sharedMaterials.Length;
                 }
-                Check(pilot, same && bodies && draws <= 3 && player.model.profile.Equals(wanted) && player.model.CurrentWear().mask == 1, $"combinação {i}: item real continua valendo, {draws} desenhos a mais");
+                Check(pilot, same && bodies && draws <= 4 && player.model.profile.Equals(wanted) && player.model.CurrentWear().mask == 1, $"combinação {i}: item real continua valendo, {draws} desenhos a mais");
             }
             player.model.SetFirstPersonMode(true);
             yield return new WaitForSeconds(0.4f);
@@ -155,7 +195,7 @@ namespace Ilhado
             Check(pilot, !player.model.glowShown && (hat == null || hat.enabled), "morto: peça fica no corpo e o efeito apaga");
             player.model.SetDead(false);
             yield return Reach(pilot, player);
-            for (CosmeticSlot slot = CosmeticSlot.Outfit; slot <= CosmeticSlot.Waist; slot++)
+            foreach (CosmeticSlot slot in Cosmetics.shown)
             {
                 player.SwitchCosmetic(slot, false);
                 bool guess = Cosmetics.IsOff(player.shownProfile, slot);
@@ -164,7 +204,7 @@ namespace Ilhado
             }
             yield return Settle(player, player.profile.Value);
             bool clean = true;
-            for (CosmeticSlot slot = CosmeticSlot.Hat; slot <= CosmeticSlot.Waist; slot++) clean &= player.model.CosmeticBody(slot) == null;
+            foreach (CosmeticSlot slot in Cosmetics.rigid) clean &= player.model.CosmeticBody(slot) == null;
             Check(pilot, clean && Worth(player) == before, "tudo desligado: nenhuma peça no boneco e item real igual");
             for (int i = 0; i < 12; i++) player.SwitchCosmetic(CosmeticSlot.Hat, i % 2 == 0);
             player.SwitchCosmetic(CosmeticSlot.Hat, true);
@@ -172,7 +212,7 @@ namespace Ilhado
             Check(pilot, !Cosmetics.IsOff(player.profile.Value, CosmeticSlot.Hat), "cliques rápidos terminam no último pedido");
             CharacterProfile.TryDecode(GameSettings.profile.Encode(), out CharacterProfile again);
             yield return Send(player, again);
-            Check(pilot, player.profile.Value.Equals(again) && again[Trait.CosmeticsOff] == 27, "o perfil salvo, enviado de novo, mantém ligados e desligados");
+            Check(pilot, player.profile.Value.Equals(again) && again[Trait.CosmeticsOff] == 251, "o perfil salvo, enviado de novo, mantém ligados e desligados");
             pilot.Leave();
         }
 
@@ -200,6 +240,7 @@ namespace Ilhado
 
         static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
+            AutoPilot77SISTEMA.LoadPieces();
             CharacterCreator creator = Game.ui.creator;
             creator.Open();
             creator.ShowSection(creator.sections.Length - 1);
@@ -208,10 +249,14 @@ namespace Ilhado
             {
                 creator.OpenTab(i);
                 creator.Choose(tabs[i].main, 1 + i);
+                if (tabs[i].colors.Length > 0 && i != 1) creator.Choose(tabs[i].colors[0], 5 + i * 3);
                 if (tabs[i].hasExtra) creator.Choose(tabs[i].extra, 1 + i);
                 yield return Ready(creator);
                 pilot.Shot("editor_" + i);
             }
+            creator.Combine();
+            yield return Ready(creator);
+            pilot.Shot("editor_combinar");
             CharacterProfile chosen = creator.current;
             creator.Randomize();
             Check(pilot, CharacterCatalog.KeepCosmetics(creator.current, chosen).Equals(chosen), "aleatório não mexe nos cosméticos");
@@ -230,11 +275,11 @@ namespace Ilhado
             panel.Open(true);
             yield return new WaitForSeconds(1f);
             pilot.Shot("inventario_aberto");
-            panel.RowFor(CosmeticSlot.Outfit).onClick.Invoke();
+            panel.RowFor(CosmeticSlot.Top).onClick.Invoke();
             panel.RowFor(CosmeticSlot.Hat).onClick.Invoke();
             yield return new WaitForSeconds(1.2f);
             pilot.Shot("inventario_desligado");
-            Check(pilot, Cosmetics.Worn(player.profile.Value, CosmeticSlot.Hat) == 0 && Cosmetics.Worn(player.profile.Value, CosmeticSlot.Outfit) == 0, "botões do inventário desligam traje e chapéu");
+            Check(pilot, Cosmetics.Worn(player.profile.Value, CosmeticSlot.Hat) == 0 && Cosmetics.Worn(player.profile.Value, CosmeticSlot.Top) == 0, "botões do inventário desligam camisa e chapéu");
             Game.ui.CloseAll();
             pilot.Leave();
         }
@@ -242,11 +287,12 @@ namespace Ilhado
         static CharacterProfile Mixed(int outfit, int hair, int hat, int back, int waist, int effect, int body = 0)
         {
             CharacterProfile look = Dressed(0, effect, body);
-            look[Trait.CosmeticOutfit] = (byte)outfit;
+            look[Trait.CosmeticTop] = (byte)outfit;
             look[Trait.CosmeticHair] = (byte)hair;
             look[Trait.CosmeticHat] = (byte)hat;
             look[Trait.CosmeticBack] = (byte)back;
             look[Trait.CosmeticWaist] = (byte)waist;
+            CosmeticMigration.Apply(ref look);
             return look;
         }
 
@@ -360,6 +406,8 @@ namespace Ilhado
         {
             bool host = Game.isServer;
             CharacterProfile mine = Dressed(host ? 3 : 7, host ? 2 : 5);
+            mine[Trait.JacketColor] = (byte)(host ? 5 : 9);
+            mine[Trait.Hair] = (byte)(host ? 38 : 40);
             GameSettings.profile = mine;
             player.SubmitProfile();
             PlayerAgent other = null;
@@ -373,14 +421,15 @@ namespace Ilhado
             if (other == null) yield break;
             int theirs = host ? 7 : 3;
             yield return new WaitForSeconds(3f);
-            Check(pilot, other.profile.Value[Trait.CosmeticHat] == theirs && other.profile.Value[Trait.HatEffect] == (host ? 5 : 2) && player.profile.Value.Equals(mine), "vejo as peças e o efeito do outro");
+            Check(pilot, other.profile.Value[Trait.CosmeticHat] == theirs && other.profile.Value[Trait.HatEffect] == (host ? 5 : 2) && other.profile.Value[Trait.JacketColor] == (host ? 9 : 5) && other.profile.Value[Trait.CosmeticChest] == theirs && other.profile.Value[Trait.Hair] == (host ? 40 : 38) && player.profile.Value.Equals(mine), "vejo as peças e o efeito do outro");
             yield return new WaitForSeconds(2f);
             player.SwitchCosmetic(CosmeticSlot.Hat, false);
             player.SwitchCosmetic(CosmeticSlot.Back, false);
+            player.SwitchCosmetic(CosmeticSlot.Chest, false);
             yield return new WaitForSeconds(5f);
             CharacterProfile seen = other.model.profile;
-            Check(pilot, Cosmetics.Worn(seen, CosmeticSlot.Hat) == 0 && Cosmetics.Worn(seen, CosmeticSlot.Back) == 0 && Cosmetics.Worn(seen, CosmeticSlot.Waist) == theirs, "chapéu e costas do outro sumiram para mim, cintura ficou");
-            Check(pilot, player.profile.Value[Trait.CosmeticsOff] == 12, "o anfitrião aceitou o meu desligar");
+            Check(pilot, Cosmetics.Worn(seen, CosmeticSlot.Hat) == 0 && Cosmetics.Worn(seen, CosmeticSlot.Back) == 0 && Cosmetics.Worn(seen, CosmeticSlot.Chest) == 0 && Cosmetics.Worn(seen, CosmeticSlot.Jacket) == theirs && Cosmetics.Worn(seen, CosmeticSlot.Waist) == theirs, "chapéu, costas e peito do outro sumiram para mim, cintura e jaqueta ficaram");
+            Check(pilot, player.profile.Value[Trait.CosmeticsOff] == 14, "o anfitrião aceitou o meu desligar");
             yield return new WaitForSeconds(5f);
             player.SwitchCosmetic(CosmeticSlot.Hat, true);
             yield return new WaitForSeconds(4f);

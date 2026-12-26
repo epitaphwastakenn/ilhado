@@ -398,6 +398,11 @@ namespace Ilhado.EditorTools
 
         public static void Build(Sculpt sculpt, int style, bool underHat, bool flaps = false)
         {
+            if (style >= CharacterTraits.plainHairs)
+            {
+                CharacterSpecialHair.Build(sculpt, style - CharacterTraits.plainHairs + 1, underHat);
+                return;
+            }
             Shape(sculpt, style, underHat);
             if (underHat) Flatten(sculpt, 0, flaps, style == 29 ? 0.05f : 0f);
         }

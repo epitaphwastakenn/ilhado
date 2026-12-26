@@ -14,6 +14,8 @@ namespace Ilhado
         public bool posed;
         public bool bare;
         public bool isCosmetic;
+        public bool shortLegs;
+        public int columns;
         public Trait[] hidden = new Trait[0];
 
         public const Trait none = (Trait)255;
@@ -37,6 +39,8 @@ namespace Ilhado
         public static readonly PortraitFrame closeFace = new PortraitFrame(12f, 2f, 0f, 1.585f, 0.72f);
 
         public static readonly CatalogSection[] sections = Create();
+
+        const int noBrows = 13;
 
         static readonly int[] ownColorPaints = { 4, 6, 8, 13, 15, 16 };
 
@@ -69,6 +73,7 @@ namespace Ilhado
 
         public static string Missing(Trait color, CatalogTab tab, in CharacterProfile profile)
         {
+            if (IsClothColor(color)) return profile[tab.main] == 0 ? "Escolha uma peça para usar a cor" : null;
             switch (color)
             {
                 case Trait.StreakColor:
@@ -80,7 +85,7 @@ namespace Ilhado
                 case Trait.BeardColor:
                     return profile[Trait.Beard] == 0 ? "Escolha uma barba para usar a cor" : null;
                 case Trait.BrowColor:
-                    return profile[Trait.Brows] == CharacterTraits.CountOf(Trait.Brows) - 1 ? "Escolha uma sobrancelha para usar a cor" : null;
+                    return profile[Trait.Brows] == noBrows ? "Escolha uma sobrancelha para usar a cor" : null;
                 case Trait.PaintColor:
                     if (profile[Trait.FacePaint] == 0) return "Escolha uma pintura para usar a cor";
                     return System.Array.IndexOf(ownColorPaints, profile[Trait.FacePaint]) >= 0 ? "Esta pintura já tem as próprias cores" : null;
@@ -112,6 +117,9 @@ namespace Ilhado
 
         static CatalogSection[] Create()
         {
+            CatalogTab silhouette = Bare(Tab("Silhueta", Trait.Silhouette, Shot(20f, 0.965f, 2.02f), wholeBody));
+            silhouette.tall = true;
+            silhouette.columns = 3;
             CatalogTab build = Tab("Tipo", Trait.Body, Shot(22f, 0.985f, 2.12f), wholeBody);
             build.tall = true;
             build.extra = Trait.Height;
@@ -128,6 +136,7 @@ namespace Ilhado
                     icon = Shot(22f, 0.985f, 2.05f),
                     tabs = new[]
                     {
+                        silhouette,
                         build,
                         Bare(Tab("Pele", Trait.Skin, wholeHead, wholeBody)),
                         Without(Bare(Tab("Pelos", Trait.BodyHair, Shot(14f, 1.1f, 0.92f), Shot(14f, 1.08f, 1.25f))), Trait.Beard, Trait.Top, Trait.TattooChest)
