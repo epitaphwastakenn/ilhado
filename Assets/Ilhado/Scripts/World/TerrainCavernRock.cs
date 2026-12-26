@@ -82,13 +82,7 @@ namespace Ilhado
             }
             IReadOnlyList<CavernDraft> drafts = terrainShape.cavernDrafts;
             for (int i = 0; i < drafts.Count; i++) KeepClear(drafts[i].center, drafts[i].radius);
-            for (int i = 0; i < escapes.Count; i++)
-            {
-                Vector2 center = escapes[i].center;
-                float foot = Mathf.Max(GetHeight(center.x, center.y), seaLevel);
-                KeepClear(center, escapes[i].radius);
-                CavernUpdraft.Raise(ceilingRoot.transform, new Vector3(center.x, foot, center.y), escapes[i].radius, Mathf.Max(4f, escapes[i].top - foot));
-            }
+            for (int i = 0; i < escapes.Count; i++) KeepClear(escapes[i].center, escapes[i].radius);
             RaiseVeil(library, shown, meshes, colliders);
             yield return LoadPause.slice;
             if (shown)
@@ -101,6 +95,8 @@ namespace Ilhado
             PlaceHums();
             yield return LoadPause.Run(BakeColliders(meshes, colliders));
         }
+
+        public IReadOnlyList<CavernDraft> cavernEscapes => escapes;
 
         void KeepClear(Vector2 center, float radius)
         {

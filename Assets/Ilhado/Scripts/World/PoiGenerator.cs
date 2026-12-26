@@ -242,36 +242,55 @@ namespace Ilhado
             holder.transform.SetParent(transform, false);
             staticObjects.Add(holder);
             Physics.SyncTransforms();
+            foreach (CavernDraft escape in terrain.cavernEscapes)
+            {
+                Vector3 floor = PocketFloor(escape);
+                CavernUpdraft.Raise(holder.transform, floor, escape.radius, Mathf.Max(4f, escape.top - floor.y));
+            }
             foreach (CavernDraft draft in terrain.shape.cavernDrafts)
             {
                 if (IsInsidePoi(new Vector3(draft.center.x, 0f, draft.center.y), 1f)) continue;
-                Vector3 foot = OpenColumn(draft);
-                if (draft.top - foot.y > 6f) CavernUpdraft.Raise(holder.transform, foot, draft.radius, draft.top - foot.y);
+                if (OpenColumn(draft, out Vector3 foot) && draft.top - foot.y > 6f) CavernUpdraft.Raise(holder.transform, foot, draft.radius, draft.top - foot.y);
             }
         }
 
-        Vector3 OpenColumn(CavernDraft draft)
+        Vector3 PocketFloor(CavernDraft escape)
         {
             Vector3 best = Vector3.zero;
-            float most = -1f;
-            for (int i = 0; i < 33; i++)
+            for (int i = 0; i < 25; i++)
             {
-                float turn = i * 0.7854f;
-                float reach = i == 0 ? 0f : 1.5f * ((i - 1) / 8 + 1);
-                float x = draft.center.x + Mathf.Cos(turn) * reach;
-                float z = draft.center.y + Mathf.Sin(turn) * reach;
-                var foot = new Vector3(x, Mathf.Max(terrain.GetHeight(x, z), terrain.seaLevel), z);
-                float tall = Mathf.Max(1f, draft.top - foot.y);
-                Vector3 chest = foot + Vector3.up * 1.4f;
-                float open = Physics.CheckSphere(chest, 0.8f, Layers.groundMask, QueryTriggerInteraction.Ignore) ? 0f : 1f;
-                if (open > 0f && Physics.SphereCast(chest, 0.8f, Vector3.up, out RaycastHit above, tall, Layers.groundMask, QueryTriggerInteraction.Ignore)) open = above.distance / tall;
-                if (open > 0f && Physics.Raycast(chest + Vector3.up * tall, Vector3.down, out RaycastHit below, tall, Layers.groundMask, QueryTriggerInteraction.Ignore)) open = Mathf.Min(open, 0.9f * below.distance / tall);
-                if (open <= most + 0.05f) continue;
-                most = open;
-                best = foot;
-                if (open >= 1f) break;
+                float turn = i * Mathf.PI / 4f;
+                float reach = i == 0 ? 0f : 0.8f * ((i - 1) / 8 + 1);
+                float x = escape.center.x + Mathf.Cos(turn) * reach;
+                float z = escape.center.y + Mathf.Sin(turn) * reach;
+                float ground = Mathf.Max(terrain.GetHeight(x, z), terrain.seaLevel);
+                float drop = escape.top + 2f - ground;
+                if (drop > 0f && Physics.Raycast(new Vector3(x, escape.top + 2f, z), Vector3.down, out RaycastHit hit, drop, Layers.worldMask, QueryTriggerInteraction.Ignore)) ground = Mathf.Max(ground, hit.point.y);
+                var floor = new Vector3(x, ground, z);
+                if (i == 0) best = floor;
+                if (ground > best.y + 1f || Physics.CheckCapsule(floor + Vector3.up * 0.75f, floor + Vector3.up * 1.6f, 0.45f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                return floor;
             }
             return best;
+        }
+
+        bool OpenColumn(CavernDraft draft, out Vector3 foot)
+        {
+            foot = Vector3.zero;
+            float level = Mathf.Max(terrain.GetHeight(draft.center.x, draft.center.y), terrain.seaLevel);
+            for (int i = 0; i < 97; i++)
+            {
+                float turn = i * Mathf.PI / 8f;
+                float reach = i == 0 ? 0f : 2.5f * ((i - 1) / 16 + 1);
+                float x = draft.center.x + Mathf.Cos(turn) * reach;
+                float z = draft.center.y + Mathf.Sin(turn) * reach;
+                foot = new Vector3(x, Mathf.Max(terrain.GetHeight(x, z), terrain.seaLevel), z);
+                if (Mathf.Abs(foot.y - level) > 5f) continue;
+                Vector3 chest = foot + Vector3.up * 1.4f;
+                if (Physics.CheckSphere(chest, 0.5f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
+                if (!Physics.SphereCast(chest, 0.5f, Vector3.up, out _, Mathf.Max(1f, draft.top - chest.y), Layers.groundMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
         }
 
         IEnumerator<LoadPause> LayOut(PoiSite site)

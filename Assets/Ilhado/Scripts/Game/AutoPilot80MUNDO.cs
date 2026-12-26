@@ -176,6 +176,8 @@ namespace Ilhado
                 Vector3 foot = draft.transform.position;
                 player.ServerTeleport(foot + Vector3.up * 0.3f, 0f);
                 yield return new WaitForSeconds(0.4f);
+                player.vitals.ServerHeal(1000f);
+                yield return null;
                 float from = player.transform.position.y;
                 float health = player.vitals.health.Value;
                 float peak = from;
@@ -212,7 +214,17 @@ namespace Ilhado
                 float end = player.transform.position.y;
                 bool okay = took > 0f && still && end > foot.y + draft.height * 0.45f && player.vitals.health.Value > health - 1f;
                 if (okay) fine++;
-                pilot.Note($"{(okay ? "OK    " : "FALHA ")}corrente {i} em ({foot.x:0}, {foot.y:0}, {foot.z:0}) altura {draft.height:0.0}: subiu {peak - from:0.0} m em {took:0.0} s, parou em {hover:0.0}, terminou {end - foot.y:0.0} m acima do pé, patamar {best - foot.y:0.0}, vida {health:0} > {player.vitals.health.Value:0}");
+                string over = Physics.SphereCast(foot + Vector3.up * 1.4f, 0.5f, Vector3.up, out RaycastHit roof, draft.height, Layers.groundMask, QueryTriggerInteraction.Ignore) ? $"{roof.collider.name} a {roof.distance + 1.4f:0.0} m" : "livre";
+                string foe = "ninguém";
+                float close = 70f;
+                foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None))
+                {
+                    float gap = Vector3.Distance(enemy.transform.position, player.transform.position);
+                    if (gap >= close) continue;
+                    close = gap;
+                    foe = $"{enemy.name} a {gap:0} m";
+                }
+                pilot.Note($"{(okay ? "OK    " : "FALHA ")}corrente {i} em ({foot.x:0}, {foot.y:0}, {foot.z:0}) altura {draft.height:0.0}: subiu {peak - from:0.0} m em {took:0.0} s, parou em {hover:0.0}, terminou {end - foot.y:0.0} m acima do pé, patamar {best - foot.y:0.0}, vida {health:0} > {player.vitals.health.Value:0}, coluna {over}, perto {foe}");
             }
             pilot.Note($"{(fine == count ? "OK" : "FALHA")} correntes {fine} de {count}");
         }
