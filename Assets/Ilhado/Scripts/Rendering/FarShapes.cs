@@ -42,7 +42,7 @@ namespace Ilhado
         public static void Add(Renderer renderer, Mesh mesh, bool inside)
         {
             if (mesh.lodCount < 2) return;
-            shapes.Add(new Shape { renderer = renderer, bounds = mesh.bounds, first = inside ? insideFirst : outsideFirst, second = inside ? insideSecond : outsideSecond, last = mesh.lodCount - 1 });
+            shapes.Add(new Shape { renderer = renderer, bounds = renderer.bounds, first = inside ? insideFirst : outsideFirst, second = inside ? insideSecond : outsideSecond, last = mesh.lodCount - 1 });
             renderer.forceMeshLod = 0;
         }
 

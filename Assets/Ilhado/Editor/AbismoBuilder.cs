@@ -16,9 +16,11 @@ namespace Ilhado.EditorTools
         const string prefabFolder = AssetPaths.localPrefabs + "/Abismo";
         const string libraryPath = AssetPaths.root + "/Resources/" + AbismoLibrary.resourcePath + ".asset";
         const string draftPath = prefabFolder + "/_Corrente.prefab";
+        const string smokePath = prefabFolder + "/_Fumaca.prefab";
         const float blockSize = 20f;
         const float blockSpan = 34f;
         static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "cristal", "terra" };
+        static readonly HashSet<string> twins = new HashSet<string> { "vila" };
 
         struct BlockKey
         {
@@ -45,14 +47,19 @@ namespace Ilhado.EditorTools
             var library = ScriptableObject.CreateInstance<AbismoLibrary>();
             library.name = AbismoLibrary.resourcePath;
             library.draft = Draft();
+            library.smoke = Smoke();
             var pieces = new List<GameObject>();
             string source = BlenderModel.folder + "/" + modelFolder;
             string[] files = Directory.Exists(source) ? Directory.GetFiles(source, "*.bytes") : new string[0];
             System.Array.Sort(files, string.CompareOrdinal);
             foreach (string file in files)
             {
-                GameObject piece = Attempt(Path.GetFileNameWithoutExtension(file));
-                if (piece != null) pieces.Add(piece);
+                string id = Path.GetFileNameWithoutExtension(file);
+                GameObject piece = Attempt(id, false);
+                if (piece == null) continue;
+                pieces.Add(piece);
+                GameObject twin = twins.Contains(id) ? Attempt(id, true) : null;
+                if (twin != null) pieces.Add(twin);
             }
             library.pieces = pieces.ToArray();
             BuildKit.SaveAsset(library, libraryPath);
@@ -60,11 +67,11 @@ namespace Ilhado.EditorTools
             Debug.Log($"[Builder] Abismo: {pieces.Count} de {files.Length} peças prontas.");
         }
 
-        static GameObject Attempt(string id)
+        static GameObject Attempt(string id, bool mirrored)
         {
             try
             {
-                return BuildPiece(id);
+                return BuildPiece(id, mirrored);
             }
             catch (System.Exception error)
             {
@@ -74,12 +81,14 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static GameObject BuildPiece(string id)
+        static GameObject BuildPiece(string id, bool mirrored)
         {
             BlenderModel model = BlenderModel.Load(modelFolder + "/" + id);
-            string folder = meshFolder + "/" + id;
+            if (mirrored) Mirror(model);
+            string saved = mirrored ? id + AbismoLibrary.mirrorSuffix : id;
+            string folder = meshFolder + "/" + saved;
             BuildKit.EnsureFolder(folder);
-            GameObject root = BuildKit.NewObject(id, null, Layers.world);
+            GameObject root = BuildKit.NewObject(saved, null, Layers.world);
             var set = root.AddComponent<AbismoSet>();
             set.id = id;
             set.title = id;
@@ -119,6 +128,7 @@ namespace Ilhado.EditorTools
                 if (kind == "distrito" && fields[1].Length > 0) set.title = fields[1];
                 if (fields.Length < 7) continue;
                 var spot = new AbismoSet.Spot { kind = fields[1], position = part.pivot, yaw = Number(fields[2]), size = new Vector3(Number(fields[3]), Number(fields[4]), Number(fields[5])) };
+                if (mirrored && kind != "luz") spot.yaw = -spot.yaw;
                 if (kind == "luz")
                 {
                     Lamp(lamps, spot);
@@ -134,6 +144,7 @@ namespace Ilhado.EditorTools
             }
             AddSolids(root, solids, folder);
             AddBlocks(set, root.transform, blocks, folder);
+            foreach (AbismoSet.Spot spin in Take(spots, "gira")) if (AbismoSpin.Attach(set, root.transform, spin, mirrored) == 0) Debug.LogWarning($"[Builder] Abismo {id}: giro sem bloco \"{spin.kind}\".");
             set.earth = earth.ToArray();
             set.crates = Take(spots, "caixa");
             set.rooms = Take(spots, "sala");
@@ -157,12 +168,25 @@ namespace Ilhado.EditorTools
             set.pockets = Take(spots, "seco");
             set.lifts = Take(spots, "elevador");
             set.movers = Take(spots, "movel");
+            set.smokes = Take(spots, "fumaca");
+            set.returns = Take(spots, "volta");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             Take(spots, "distrito");
             foreach (string kind in spots.Keys) Debug.LogWarning($"[Builder] Abismo {id}: marcador desconhecido \"{kind}\" ({spots[kind].Count}).");
             Check(id, set);
             Debug.Log($"[Builder] Abismo {id}: {set.triangles} triângulos em {set.skins.Length} blocos, {solids.Count} sólidos, alcance {set.reach:0.0} m, {set.crates.Length} caixas, {set.rooms.Length} salas, {set.loots.Length} saques, {set.posts.Length} postos, {set.leaves.Length} portas, {set.torches.Length} tochas, {set.pieces.Length} peças dentro.");
-            return BuildKit.SavePrefab(root, prefabFolder + "/" + id + ".prefab");
+            return BuildKit.SavePrefab(root, prefabFolder + "/" + saved + ".prefab");
+        }
+
+        static void Mirror(BlenderModel model)
+        {
+            foreach (BlenderPart part in model.parts)
+            {
+                part.pivot.x = -part.pivot.x;
+                for (int i = 0; i < part.points.Length; i++) part.points[i].x = -part.points[i].x;
+                for (int i = 0; i < part.normals.Length; i++) part.normals[i].x = -part.normals[i].x;
+                for (int t = 0; t < part.triangles.Length; t += 3) (part.triangles[t + 1], part.triangles[t + 2]) = (part.triangles[t + 2], part.triangles[t + 1]);
+            }
         }
 
         static void Check(string id, AbismoSet set)
@@ -334,6 +358,14 @@ namespace Ilhado.EditorTools
             lamp.nightOnly = false;
             lamp.lamp = light;
             lamp.flicker = Mathf.Clamp01(spot.yaw * 0.01f);
+        }
+
+        static ParticleSystem Smoke()
+        {
+            GameObject root = BuildKit.NewObject("Fumaca");
+            Material drift = AssetDatabase.LoadAssetAtPath<Material>(AssetPaths.materials + "/Fx/FxSmokeDrift.mat");
+            FxParticles.Add(root.transform, new FxSpec { name = "Baforadas", kind = FxKind.Volume, material = drift != null ? drift : BuildKit.Load<Material>(AssetPaths.particleMaterial), loop = true, limit = 260, duration = 5f, life = new Vector2(4f, 6f), size = new Vector2(0.8f, 1.2f), turn = new Vector2(0f, 360f), mirror = true, spin = new Vector2(-12f, 12f), framePower = 0.9f, startFrame = new Vector2(0.1f, 0.3f), frameSpan = 0.6f, fade = FxParticles.Alpha((0f, 0f), (0.12f, 1f), (0.55f, 0.6f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.55f), (0.35f, 1.5f), (1f, 3.1f)), noise = 0.16f, noiseScale = 0.3f, noiseSpeed = 0.2f, fireLight = 0.5f, maxSize = 1.2f });
+            return BuildKit.SavePrefab(root, smokePath).GetComponentInChildren<ParticleSystem>(true);
         }
 
         static GameObject Draft()

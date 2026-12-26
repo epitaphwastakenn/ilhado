@@ -8,6 +8,7 @@ namespace Ilhado
     public class AbismoLibrary : ScriptableObject
     {
         public const string resourcePath = "Abismo";
+        public const string mirrorSuffix = "_espelho";
 
         static readonly Dictionary<string, GameObject> byId = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, AbismoSet> sets = new Dictionary<string, AbismoSet>();
@@ -17,6 +18,7 @@ namespace Ilhado
 
         public GameObject[] pieces = new GameObject[0];
         public GameObject draft;
+        public ParticleSystem smoke;
 
         public static AbismoLibrary instance
         {
@@ -94,6 +96,15 @@ namespace Ilhado
                 found.Add(other);
             }
             return found.ToArray();
+        }
+
+        public static GameObject Choose(string id, int seed, bool mirrored)
+        {
+            GameObject[] variants = Variants(id);
+            if (variants.Length == 0) return null;
+            GameObject piece = variants[Mathf.Abs(seed) % variants.Length];
+            GameObject twin = mirrored ? PieceFor(piece.name + mirrorSuffix) : null;
+            return twin != null ? twin : piece;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

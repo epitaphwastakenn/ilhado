@@ -12,7 +12,7 @@ namespace Ilhado
 
         public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner, GameObject[] variants)
         {
-            GameObject piece = variants[Mathf.Abs(site.seed) % variants.Length];
+            GameObject piece = AbismoLibrary.Choose(site.layout, site.seed, b.terrain.shape.cavernMirrored);
             yield return LoadPause.Run(Furnish(b, owner, piece, site.info.position, site.yaw, 0));
             b.Frame(site.info.position, site.yaw);
         }
@@ -52,8 +52,14 @@ namespace Ilhado
             for (int i = 0; i < set.pockets.Length; i++) AirPockets.Add(b.World(set.pockets[i].position), b.yaw + set.pockets[i].yaw, set.pockets[i].size);
             for (int i = 0; i < set.movers.Length; i++) Mover(b, set.movers[i]);
             for (int i = 0; i < set.lifts.Length; i++) Lift(b, set.lifts[i]);
+            for (int i = 0; i < set.smokes.Length; i++) AbismoSmoke.Add(b.root, b.World(set.smokes[i].position), Mathf.Max(0.4f, set.smokes[i].size.x), Mathf.Max(3f, set.smokes[i].size.y));
             yield return LoadPause.slice;
             if (depth >= deepest) yield break;
+            for (int i = 0; i < set.lifts.Length; i++)
+            {
+                b.Frame(position, yaw);
+                yield return LoadPause.Run(AbismoLift.Raise(b, owner, set.lifts[i], depth));
+            }
             for (int i = 0; i < set.pieces.Length; i++)
             {
                 AbismoSet.Spot child = set.pieces[i];
@@ -102,6 +108,7 @@ namespace Ilhado
         }
 
         static void Skins(AbismoSet set)
+        public static void Skins(AbismoSet set)
         {
             for (int i = 0; i < set.skins.Length; i++)
             {
@@ -186,6 +193,11 @@ namespace Ilhado
             var host = new GameObject("Som " + hum.kind);
             host.transform.SetParent(b.root, false);
             host.transform.position = b.World(hum.position);
+            if (id == SfxId.CastleBell)
+            {
+                host.AddComponent<AbismoBell>().Setup(hum.size.x > 0.5f ? hum.size.x : 200f, hum.size.y > 0.01f ? hum.size.y : 0.8f);
+                return;
+            }
             host.AddComponent<AbismoHum>().Setup(id, hum.size.x > 0.5f ? hum.size.x : 14f, hum.size.y > 0.01f ? hum.size.y : 0.5f);
         }
 

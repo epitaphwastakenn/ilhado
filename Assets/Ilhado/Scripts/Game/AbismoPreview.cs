@@ -59,7 +59,9 @@ namespace Ilhado
                 string id = Path.GetFileNameWithoutExtension(file);
                 if (wanted != null && System.Array.IndexOf(wanted, id) < 0) continue;
                 float began = Time.realtimeSinceStartup;
-                pieces.Add(Build(id, Read(file), owner, shelf.transform));
+                List<Part> parts = Read(file);
+                pieces.Add(Build(id, id, parts, owner, shelf.transform, false));
+                if (id == "vila") pieces.Add(Build(id, id + AbismoLibrary.mirrorSuffix, Mirror(parts), owner, shelf.transform, true));
                 report.Add($"prévia {id} lida do disco em {Time.realtimeSinceStartup - began:0.0} s");
             }
             AbismoLibrary.Add(pieces);
@@ -123,9 +125,21 @@ namespace Ilhado
             return child;
         }
 
-        static GameObject Build(string id, List<Part> parts, PoiGenerator owner, Transform shelf)
+        static List<Part> Mirror(List<Part> parts)
         {
-            GameObject root = Child(id, shelf);
+            foreach (Part part in parts)
+            {
+                part.pivot.x = -part.pivot.x;
+                for (int i = 0; i < part.points.Length; i++) part.points[i].x = -part.points[i].x;
+                for (int i = 0; i < part.normals.Length; i++) part.normals[i].x = -part.normals[i].x;
+                for (int t = 0; t < part.triangles.Length; t += 3) (part.triangles[t + 1], part.triangles[t + 2]) = (part.triangles[t + 2], part.triangles[t + 1]);
+            }
+            return parts;
+        }
+
+        static GameObject Build(string id, string label, List<Part> parts, PoiGenerator owner, Transform shelf, bool mirrored)
+        {
+            GameObject root = Child(label, shelf);
             var set = root.AddComponent<AbismoSet>();
             set.id = id;
             set.title = id;
@@ -157,6 +171,7 @@ namespace Ilhado
                 if (kind == "casca") shells.Add(fields[1]);
                 if (fields.Length < 7) continue;
                 var spot = new AbismoSet.Spot { kind = fields[1], position = part.pivot, yaw = Number(fields[2]), size = new Vector3(Number(fields[3]), Number(fields[4]), Number(fields[5])) };
+                if (mirrored && kind != "luz") spot.yaw = -spot.yaw;
                 if (kind == "luz")
                 {
                     Lamp(lamps, spot);
@@ -167,6 +182,7 @@ namespace Ilhado
             }
             foreach (string shell in shells) if (named.TryGetValue(shell, out Part part)) Child("Casca", root.transform).AddComponent<MeshCollider>().sharedMesh = Whole(part);
             Skins(set, root.transform, blocks, owner);
+            foreach (AbismoSet.Spot spin in Take(spots, "gira")) AbismoSpin.Attach(set, root.transform, spin, mirrored);
             set.earth = earth.ToArray();
             set.crates = Take(spots, "caixa");
             set.rooms = Take(spots, "sala");
@@ -190,6 +206,8 @@ namespace Ilhado
             set.pockets = Take(spots, "seco");
             set.lifts = Take(spots, "elevador");
             set.movers = Take(spots, "movel");
+            set.smokes = Take(spots, "fumaca");
+            set.returns = Take(spots, "volta");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             return root;
         }

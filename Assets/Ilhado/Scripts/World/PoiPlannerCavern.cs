@@ -88,7 +88,8 @@ namespace Ilhado
             yaw = 0f;
             level = 0f;
             PoiSite town = sites.Find(site => site.cavern == "vila");
-            AbismoSet set = town != null ? AbismoLibrary.SetFor(town.layout) : null;
+            GameObject piece = town != null ? AbismoLibrary.Choose(town.layout, town.seed, terrain.shape.cavernMirrored) : null;
+            AbismoSet set = piece != null ? piece.GetComponent<AbismoSet>() : null;
             if (set is null || set.traders.Length == 0) return false;
             AbismoSet.Spot stall = set.traders[0];
             Vector3 place = town.info.position + Quaternion.Euler(0f, town.yaw, 0f) * stall.position;

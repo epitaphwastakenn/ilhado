@@ -176,10 +176,10 @@ namespace Ilhado
             IReadOnlyList<PoiSite> sites = pois.siteList;
             for (int i = 0; i < sites.Count; i++)
             {
-                GameObject[] variants = AbismoLibrary.Variants(sites[i].layout);
-                if (variants.Length == 0) continue;
                 PoiSite site = sites[i];
-                AbismoSet set = variants[Mathf.Abs(site.seed) % variants.Length].GetComponent<AbismoSet>();
+                GameObject piece = AbismoLibrary.Choose(site.layout, site.seed, terrainShape.cavernMirrored);
+                if (piece == null) continue;
+                AbismoSet set = piece.GetComponent<AbismoSet>();
                 if (set == null || set.pits.Length == 0) continue;
                 EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
             }

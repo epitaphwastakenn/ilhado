@@ -111,8 +111,8 @@ namespace Ilhado
                 Small(PoiKind.Landmark, "aqueduto", 24f, 0.34f, 0.86f, "Aqueduto Partido"),
                 Small(PoiKind.Landmark, "necropole", 22f, 0.4f, 0.9f, "Necrópole da Encosta"),
                 Small(PoiKind.Landmark, "circulo", 16f, 0.32f, 0.88f, "Roda de Pedra"),
-                Small(PoiKind.Landmark, "santuario", 11f, 0.32f, 0.88f, "Santuário das Três Velas", "Santuário Partido"),
-                Small(PoiKind.Outpost, "torre_vigia", 14f, 0.34f, 0.9f, "Torre da Vigília", "Torre Rachada"),
+                Each(PoiKind.Landmark, new[] { "santuario", "santuario_partido" }, 11f, 0.32f, 0.88f, "Santuário das Três Velas", "Santuário Partido"),
+                Each(PoiKind.Outpost, new[] { "torre_vigia", "torre_rachada" }, 14f, 0.34f, 0.9f, "Torre da Vigília", "Torre Rachada"),
                 Small(PoiKind.Outpost, "posto_meridiano", 22f, 0.36f, 0.88f, "Posto Meridiano 7"),
                 Small(PoiKind.Outpost, "mina", 22f, 0.4f, 0.9f, "Boca da Mina"),
                 Small(PoiKind.Outpost, "moinho", 18f, 0.3f, 0.7f, "Moinho d'Água"),
@@ -120,12 +120,20 @@ namespace Ilhado
                 Small(PoiKind.Cabin, "capela", 15f, 0.32f, 0.88f, "Capela das Candeias"),
                 new PoiRule { kind = PoiKind.Camp, count = CavernWilds.nests.Length, minReach = 0.3f, maxReach = 0.9f, names = new[] { "Colônia dos Morcegos", "Ninho de Cristal", "Roda dos Cogumelões", "Toca das Aranhas", "Fosso de Lume" }, layouts = CavernWilds.nests },
                 Small(PoiKind.SurvivorCamp, "escavadores", 16f, 0.3f, 0.9f, "Acampamento de Escavadores", "Barracas do Poço 2", "Fogueira dos Perdidos")
+                Each(PoiKind.Camp, new[] { "covil_morcegos", "ninho_cristal", "roda_cogumelos", "toca_aranhas", "fosso_lume" }, 0f, 0.3f, 0.9f, "Colônia dos Morcegos", "Ninho de Cristal", "Roda dos Cogumelões", "Toca das Aranhas", "Fosso de Lume"),
+                Each(PoiKind.SurvivorCamp, new[] { "escavadores", "escavadores_poco", "escavadores_perdidos" }, 16f, 0.3f, 0.9f, "Acampamento de Escavadores", "Barracas do Poço 2", "Fogueira dos Perdidos"),
+                Small(PoiKind.Landmark, "caravana", 14f, 0.3f, 0.88f, "Comboio Parado")
             };
         }
 
         static PoiRule Small(PoiKind kind, string layout, float footprint, float near, float far, params string[] names)
         {
             return new PoiRule { kind = kind, count = names.Length, minReach = near, maxReach = far, footprint = footprint, names = names, layouts = new[] { layout } };
+        }
+
+        static PoiRule Each(PoiKind kind, string[] layouts, float footprint, float near, float far, params string[] names)
+        {
+            return new PoiRule { kind = kind, count = names.Length, minReach = near, maxReach = far, footprint = footprint, names = names, layouts = layouts };
         }
 
         static PoiRule Rule(PoiKind kind, int count, float near, float far, float spacing, params string[] names)
