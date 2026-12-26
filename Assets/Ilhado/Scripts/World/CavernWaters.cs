@@ -52,6 +52,8 @@ namespace Ilhado
         const float bedLift = 0.55f;
         const float halfStream = 3.1f;
 
+        static float Bank(Vector2 spot, int seed, int salt) => halfStream * (0.84f + 0.4f * Mathf.PerlinNoise(spot.x * 0.09f + salt * 13.7f + seed % 97, spot.y * 0.09f + salt * 5.3f));
+
         static float Next(System.Random random, float low, float high) => low + (float)random.NextDouble() * (high - low);
 
         public static void Plan(CavernGround ground, Func<float, float, float> roof, List<CavernCascade> cascades)
@@ -167,6 +169,10 @@ namespace Ilhado
                 int steps = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(line[i], line[i + 1]) / stride));
                 for (int k = 0; k < steps; k++) spots.Add(Vector2.Lerp(line[i], line[i + 1], k / (float)steps));
             }
+            for (int pass = 0; pass < 8; pass++)
+            {
+                for (int i = 1; i + 1 < spots.Count; i++) spots[i] = (spots[i - 1] + spots[i] * 2f + spots[i + 1]) * 0.25f;
+            }
             float level = float.MaxValue;
             float run = 0f;
             int rows = 0;
@@ -174,7 +180,7 @@ namespace Ilhado
             for (int i = 0; i + 1 < spots.Count; i++)
             {
                 Vector2 spot = spots[i];
-                Vector2 way = (spots[Mathf.Min(spots.Count - 1, i + 2)] - spots[Mathf.Max(0, i - 2)]).normalized;
+                Vector2 way = (spots[Mathf.Min(spots.Count - 1, i + 3)] - spots[Mathf.Max(0, i - 3)]).normalized;
                 var side = new Vector2(-way.y, way.x);
                 float bed = ground.height(spot.x, spot.y);
                 if (bed < ground.shape.seaLevel - 0.7f) break;
@@ -186,10 +192,12 @@ namespace Ilhado
                 float steep = i == 0 ? 0f : Mathf.Clamp01((before - level) / stride * 1.3f);
                 run += i == 0 ? 0f : Mathf.Sqrt(stride * stride + (before - level) * (before - level));
                 path.Add(new Vector3(spot.x, level, spot.y));
+                float left = Bank(spot, ground.seed, 5);
+                float right = Bank(spot, ground.seed, 9);
                 for (int column = 0; column <= columns; column++)
                 {
                     float k = column / (float)columns * 2f - 1f;
-                    Vector2 point = spot + side * (k * halfStream);
+                    Vector2 point = spot + side * (k * (k < 0f ? left : right));
                     kit.Point(new Vector3(point.x, level - Mathf.Abs(k) * 0.05f, point.y), new Color(Mathf.Min(0.92f, steep), i < 5 ? 0.8f - i * 0.14f : steep * 0.6f, 0f, hidden ? 0f : 0.9f), new Vector4(k * halfStream, run, k * 0.94f, 0f));
                 }
                 rows++;

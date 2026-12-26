@@ -51,7 +51,7 @@ namespace Ilhado
             sky = new Color(0.23f, 0.35f, 0.43f),
             equator = new Color(0.18f, 0.31f, 0.38f),
             ground = new Color(0.13f, 0.25f, 0.3f),
-            hazeLow = new Vector3(0.0036f, 0.02f, 0.03f),
+            hazeLow = new Vector3(0.003f, 0.0145f, 0.023f),
             hazeHigh = new Vector3(0.001f, 0.0032f, 0.0066f),
             hazeHeights = new Vector2(4f, 95f),
             mist = new Vector3(0.012f, 0.072f, 0.093f),
@@ -101,13 +101,13 @@ namespace Ilhado
 
         public static readonly CavernGlow[] glows =
         {
-            new CavernGlow { site = "veu", offset = new Vector3(0f, 52f, 0f), radius = 54f, squash = 1f, shine = 5f, day = new Vector3(0.01f, 0.066f, 0.15f), night = new Vector3(0.013f, 0.024f, 0.09f) },
-            new CavernGlow { site = "veu", offset = new Vector3(0f, 4f, 0f), radius = 150f, squash = 2.6f, shine = 2f, day = new Vector3(0.004f, 0.046f, 0.058f), night = new Vector3(0.004f, 0.015f, 0.036f) },
-            new CavernGlow { site = "vila", offset = new Vector3(0f, 7f, 0f), radius = 20f, squash = 1f, shine = 1.6f, day = new Vector3(0.11f, 0.047f, 0.011f), night = new Vector3(0.15f, 0.06f, 0.013f) },
+            new CavernGlow { site = "veu", offset = new Vector3(0f, 52f, 0f), radius = 48f, squash = 1f, shine = 7f, day = new Vector3(0.0075f, 0.05f, 0.122f), night = new Vector3(0.012f, 0.021f, 0.084f) },
+            new CavernGlow { site = "veu", offset = new Vector3(0f, 4f, 0f), radius = 150f, squash = 2.6f, shine = 4f, day = new Vector3(0.0018f, 0.023f, 0.031f), night = new Vector3(0.0022f, 0.009f, 0.022f) },
+            new CavernGlow { site = "vila", offset = new Vector3(0f, 7f, 0f), radius = 20f, squash = 1f, shine = 3f, day = new Vector3(0.07f, 0.03f, 0.007f), night = new Vector3(0.095f, 0.038f, 0.008f) },
             new CavernGlow { site = "cidadela", offset = new Vector3(0f, 20f, 0f), radius = 44f, squash = 1f, shine = 1.6f, day = new Vector3(0.016f, 0.026f, 0.034f), night = new Vector3(0.026f, 0.022f, 0.034f) },
-            new CavernGlow { site = "nadir", offset = new Vector3(0f, 8f, 0f), radius = 52f, squash = 1f, shine = 2f, day = new Vector3(0.085f, 0.007f, 0.01f), night = new Vector3(0.11f, 0.008f, 0.014f) },
+            new CavernGlow { site = "nadir", offset = new Vector3(0f, 8f, 0f), radius = 46f, squash = 1f, shine = 4.4f, day = new Vector3(0.043f, 0.0035f, 0.005f), night = new Vector3(0.056f, 0.004f, 0.007f) },
             new CavernGlow { site = "bosque", offset = new Vector3(0f, 6f, 0f), radius = 70f, squash = 1.4f, shine = 2.2f, day = new Vector3(0.004f, 0.038f, 0.022f), night = new Vector3(0.005f, 0.055f, 0.034f) },
-            new CavernGlow { site = "geodo", offset = new Vector3(0f, 12f, 0f), radius = 62f, squash = 1.4f, shine = 2.4f, day = new Vector3(0.03f, 0.008f, 0.052f), night = new Vector3(0.05f, 0.012f, 0.082f) },
+            new CavernGlow { site = "geodo", offset = new Vector3(0f, 12f, 0f), radius = 62f, squash = 1.4f, shine = 3.6f, day = new Vector3(0.022f, 0.0055f, 0.037f), night = new Vector3(0.035f, 0.0085f, 0.057f) },
             new CavernGlow { site = "ferro", offset = new Vector3(0f, 12f, 0f), radius = 26f, squash = 1f, shine = 1.4f, day = new Vector3(0.02f, 0.028f, 0.032f), night = new Vector3(0.036f, 0.04f, 0.042f) },
             new CavernGlow { site = "ponte", offset = new Vector3(0f, 10f, 0f), radius = 20f, squash = 1f, shine = 1.2f, day = new Vector3(0.03f, 0.016f, 0.007f), night = new Vector3(0.05f, 0.025f, 0.009f) },
             new CavernGlow { site = "afundado", offset = new Vector3(0f, 3f, 0f), radius = 30f, squash = 1.6f, shine = 1.6f, day = new Vector3(0.003f, 0.036f, 0.042f), night = new Vector3(0.005f, 0.036f, 0.056f) }

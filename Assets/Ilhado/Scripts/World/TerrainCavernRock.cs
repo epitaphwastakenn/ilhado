@@ -80,10 +80,13 @@ namespace Ilhado
                 if (solid != null) ceilingColliders.Add(AddSolid(solid, "Teto colisor", meshes, colliders));
                 yield return LoadPause.slice;
             }
+            IReadOnlyList<CavernDraft> drafts = terrainShape.cavernDrafts;
+            for (int i = 0; i < drafts.Count; i++) KeepClear(drafts[i].center, drafts[i].radius);
             for (int i = 0; i < escapes.Count; i++)
             {
                 Vector2 center = escapes[i].center;
                 float foot = Mathf.Max(GetHeight(center.x, center.y), seaLevel);
+                KeepClear(center, escapes[i].radius);
                 CavernUpdraft.Raise(ceilingRoot.transform, new Vector3(center.x, foot, center.y), escapes[i].radius, Mathf.Max(4f, escapes[i].top - foot));
             }
             RaiseVeil(library, shown, meshes, colliders);
@@ -97,6 +100,15 @@ namespace Ilhado
             }
             PlaceHums();
             yield return LoadPause.Run(BakeColliders(meshes, colliders));
+        }
+
+        void KeepClear(Vector2 center, float radius)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                Vector2 spot = center + new Vector2(k < 2 ? k * 2 - 1 : 0, k < 2 ? 0 : k * 2 - 5) * (radius * 0.5f);
+                AddObstacle(new Vector3(spot.x, GetHeight(spot.x, spot.y), spot.y), radius);
+            }
         }
 
         CavernGround OpenGround(int worldSeed)
