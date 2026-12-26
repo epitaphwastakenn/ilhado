@@ -49,6 +49,7 @@ namespace Ilhado
             AutoPilot80VILA.Register();
             AutoPilot80FLORA.Register();
             AutoPilot80NADIR.Register();
+            AutoPilot80OLHOS.Register();
             AutoPilot80REI.Register();
             AutoPilot80DRAGAO.Register();
             AutoPilot80MEDUSA.Register();
