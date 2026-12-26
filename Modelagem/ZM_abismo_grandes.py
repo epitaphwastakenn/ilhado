@@ -467,7 +467,7 @@ def mesa_comando(p, rng, w=3.0, cor='LabTeal', ligado=True):
             x = (i - (n * 3 - 1) / 2) * (w - 0.2) / (n * 3)
             if i % 3 == 1: p.barra((x, 0, 0), (x, 0.04, 0.09), 0.02, 0.02, 'EyeWhite')
             else:
-                for k in range(3): p.bloco(x - 0.05, -0.12 + k * 0.08, 0.0, x + 0.05, -0.07 + k * 0.08, 0.014, ('EyeWhite', 'SteelGrayLight', 'HullRed')[(i + k) % 3])
+                for k in range(2): p.bloco(x - 0.05, -0.1 + k * 0.11, 0.0, x + 0.05, -0.03 + k * 0.11, 0.014, ('EyeWhite', 'SteelGrayLight', 'HullRed')[(i + k) % 3])
     p.bloco(-w / 2 - 0.02, 0, -0.4, w / 2 + 0.02, 0.09, 0.33, 'Black', 0.01)
     for i in range(n):
         x = (i - (n - 1) / 2) * w / n

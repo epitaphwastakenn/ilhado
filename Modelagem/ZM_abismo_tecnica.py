@@ -150,7 +150,7 @@ def prateleira_quatro(p, rng):
 
 @peca
 def luneta(p, rng, cor='LabTeal'):
-    p.torno([(0.24, 0), (0.24, 0.03), (0.09, 0.07), (0.065, 0.1), (0.055, 1.02), (0.085, 1.06), (0.085, 1.12)], 'SteelGrayDark', 12)
+    p.torno([(0.24, 0), (0.24, 0.03), (0.09, 0.07), (0.065, 0.1), (0.055, 1.1), (0.085, 1.14), (0.085, 1.2)], 'SteelGrayDark', 12)
     with p.frame(0, 1.32, 0, rng.uniform(-14, 14), 6):
         p.aneis([[(sx * a, sy * b + c, z) for sx, sy in ((-1, -0.7), (-0.7, -1), (0.7, -1), (1, -0.7), (1, 0.7), (0.7, 1), (-0.7, 1), (-1, 0.7))] for z, a, b, c in ((-0.26, 0.1, 0.08, 0.02), (-0.18, 0.18, 0.14, 0.0), (0.16, 0.2, 0.15, 0.0), (0.27, 0.17, 0.11, 0.0))], cor)
         for s in (-1, 1):
@@ -402,7 +402,7 @@ def berco_cilindros(p, rng, n=5, niveis=2, estados='aafva', comp=1.5, r=0.2):
     for i in range(n * niveis):
         e = estados[i % len(estados)]
         if e == '-': continue
-        x, y = (i % n - (n - 1) / 2) * passo, 0.18 + (i // n) * alto + r * 1.12
+        x, y = (i % n - (n - 1) / 2) * passo, 0.18 + (i // n) * alto + r * 0.96
         c = (x, y, 0)
         for s in (-1, 1): p.torno([(r * 1.1, s * comp * 0.5 - 0.09), (r * 1.1, s * comp * 0.5 + 0.09)], 'SteelGrayDark', 10, c, 'z')
         if e in mapa: p.torno([(r * 0.78, -comp * 0.42), (r * 0.78, comp * 0.42)], mapa[e], 8, c, 'z', em='g')
@@ -933,5 +933,5 @@ def tanque_lume(p, rng, h=6.4, r=1.5, estado='azul', nivel=0.7):
 
 catalogo['cadeira_giratoria'] = cadeira_leve
 nobres.add('vagonete')
-inteiras.update({'malote', 'prateleira_quatro', 'vagonete', 'cadeira_leve', 'mostrador_elevador', 'painel_subidas', 'lugar_na_fila', 'tela_projecao', 'sinoptico', 'cesto_roupa', 'quadro_lampadas', 'cilindro_lume', 'vela_eterna', 'registrador', 'monte_papel', 'mural_velas', 'mesa_luz', 'decalque', 'raiox_elmo', 'lembrancas', 'dias_sem_subir', 'corte_caverna', 'relogio_ponto', 'mesa_dupla', 'tubo_lume', 'projetor'})
+inteiras.update({'malote', 'prateleira_quatro', 'cadeira_leve', 'mostrador_elevador', 'painel_subidas', 'lugar_na_fila', 'tela_projecao', 'sinoptico', 'cesto_roupa', 'quadro_lampadas', 'cilindro_lume', 'vela_eterna', 'registrador', 'monte_papel', 'mural_velas', 'mesa_luz', 'decalque', 'raiox_elmo', 'lembrancas', 'dias_sem_subir', 'corte_caverna', 'relogio_ponto', 'mesa_dupla', 'tubo_lume', 'projetor'})
 Kit.entram |= {'tubo_lume', 'escora', 'monte_papel', 'amarras', 'trilho_teto'}

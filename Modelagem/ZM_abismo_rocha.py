@@ -265,6 +265,8 @@ def macico(x, y, z):
     f = np.minimum(f, vala)
     torre_ = np.maximum(np.abs(x) - 5.0, 11.4 - z) + 0.3 * ruido(x, y, z, 0.4, 43)
     f = np.where(y > 8.4, np.minimum(f, torre_), f)
+    janelas_ = np.maximum.reduce([10.9 + 0.8 * np.maximum(0.0, y - 14.4) - z, np.abs(x + 2.8) - 17.8, 9.4 - y]) + 0.25 * ruido(x, y, z, 0.5, 44)
+    f = np.minimum(f, janelas_)
     longe_do_core = np.hypot(x, z - eixo_core[1])
     f = np.maximum(f, np.where(longe_do_core > 14.9, (escombro(x, z) - y) * 0.9, -40.0))
     raio = np.hypot(x, z)

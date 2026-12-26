@@ -118,7 +118,7 @@ def elevador():
     crosta(1.5, y, 13.9, 0, seed=8, r=0.9)
     cacho(2.0, y, 13.6, 0, seed=4, h=1.2, n=6)
     P.papeis(0.4, y, 16.2, 0, r=0.9, n=6, seed=8)
-    obra('placa', 0, y + 2.2, 13.07, 0, texto='SUBIDA 38 MIN\nMÁSCARA NO ROSTO', cor='ClothNavy', h=0.1)
+    obra('placa', 0, y + 2.2, 13.032, 0, texto='SUBIDA 38 MIN\nMÁSCARA NO ROSTO', cor='ClothNavy', h=0.1)
 
 
 @quarto
@@ -151,7 +151,7 @@ def museu():
         else:
             poe('pedestal', x, y, 31.75, 180, h=0.16, w=0.8, topo='PlankDark')
             P.pegadas(x, y, 31.0, 180, passos=9, cor='CavernRockDark', curva=-0.35)
-            obra('placa', x, y + 0.42, 31.1, 180, texto='SAIU PARA ANDAR', cor='EyeWhite', letra='Black', h=0.07, montagem='parede')
+            obra('placa', x, y + 0.238, 31.56, 180, texto='SAIU PARA ANDAR', cor='EyeWhite', letra='Black', h=0.07, montagem='parede')
     poe('vitrine_alta', -31.8, y, 30.4, 90, seed=1, w=2.0, d=1.0, texto='ELMOS', fundo='CastleBannerDark')
     for i, z in enumerate((29.8, 30.4, 31.0)): elmo(-31.86, y + 0.388, z, 90, seed=i, coroa=i == 1, etiqueta=False, cor='HollowSteelDark' if i == 2 else 'HollowSteel')
     poe('vitrine_alta', -31.8, y, 20.6, 90, seed=2, w=2.0, d=1.0, texto='LÂMINAS', fundo='CastleBannerDark', quebrada=True)

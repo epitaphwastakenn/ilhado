@@ -45,9 +45,12 @@ def marcas():
 
 
 def luzes():
-    def q(sala_, x, z, *resto, **op): lampada(sala_, x, z, *resto, **op)
-    q('saguao', 11.6, 28.0, A1 - 0.42, 'TorchGlow', 9, 1.9, 0.2, 1.5)
-    q('saguao', -5.6, 20.6, A1 - 0.42, 'TorchGlow', 9, 2.0, 0.1, 1.5)
+    def q(sala_, x, z, *resto, **op):
+        lampada(sala_, x, z, *resto, **op)
+        s = salas[sala_]
+        if resto and op.get('tipo') == 'industrial' and s.topo - resto[0] > 0.05: kit('malha', s.grupo).tube((x, resto[0] - 0.02, z), (x, s.topo + 0.02, z), 0.02, None, 5, 'MetalDark')
+    q('saguao', 11.6, 28.0, A1 - 0.36, 'TorchGlow', 9, 1.9, 0.2, 1.5)
+    q('saguao', -5.6, 20.6, A1 - 0.36, 'TorchGlow', 9, 2.0, 0.1, 1.5)
     brilha(6.8, 2.6, 31.2, 10, 2.8, 'NadirRed', 0.35, 0.7)
     brilha(-1.4, T + 2.7, 15.5, 7, 1.8, 'TorchGlow', 0.64, 6)
     q('seguranca', 17.4, 29.6, cor='Flash', alcance=9, forca=1.9, pisca=0.6, ritmo=7)

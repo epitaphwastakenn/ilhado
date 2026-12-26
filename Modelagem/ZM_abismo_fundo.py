@@ -131,7 +131,7 @@ def capela():
             for s in (-1, 1):
                 if (z, s) != (4.2, 1): K.banco_capela(b, s * 1.55, 0.06, z, 180, w=1.7, quebrado=(z, s) == (2.6, 1))
     m = poe('altar_acordo', cx, y + 0.06, cz + d - 1.4, 180, seed=1, w=2.5)
-    poe('leitoril', cx - 1.75, y + 0.06, cz + 5.7, 160, seed=1)
+    poe('leitoril', cx - 2.3, y + 0.06, cz + 4.85, 160, seed=1)
     q = m.ponto('mesa')
     papel['abismo_azul'] = (q[0], q[1] + 0.004, q[2], 170, 0)
     poe('numeros', cx, y + 0.5, cz - 0.262, 180, w=3.9, h=3.2, n=10, inicio=11, evita=((-1.3, 1.3, -1, 2.9),), seed=2)
@@ -540,7 +540,7 @@ def acordo():
     poe('cadeira_vazia', -8.6, y, 25.2, 270, seed=3)
     q = m.ponto('papel')
     papel['abismo_vermelho'] = (q[0], q[1] + 0.005, q[2], 90, 0)
-    poe('relevo_acordo', -6.04, y, 25.2, 270, seed=1)
+    poe('relevo_acordo', -6.002, y, 25.2, 270, seed=1)
     for i in range(13):
         a = math.tau * i / 13 + 0.2
         rr = 2.35 + 0.5 * math.sin(i * 2.3)

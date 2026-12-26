@@ -1,7 +1,7 @@
 from ZM_abismo_pecas import *
 
 mv = P.mv
-P.alivia.__defaults__ = (0.018,)
+P.alivia.__defaults__ = (0.042,)
 
 
 def frente(p, pts, cor, em='k'):
@@ -58,8 +58,7 @@ def maquina_lanche(p, rng, cor='HullRed', caida=False, acesa=False):
             x = x0 + 0.075 + j * (x1 - x0 - 0.15) / 3
             p.bloco(x - 0.026, y - 0.015, f - 0.065, x + 0.026, y + 0.007, f - 0.0605, 'Paper')
             c, tipo = produtos[(i * 2 + (j > 1) + rng.randrange(2) * 4) % 8]
-            resto = rng.choice((0, 1, 2, 2))
-            p.aneis([[(x + math.cos(k * 1.57) * 0.05 + a * 0.004, y + 0.058 + math.sin(k * 1.57) * 0.05 + c, f - 0.235 + k * 0.02) for a, c in ((-1, 0), (1, 0), (0, 0.006))] for k in range(8)], 'MetalLight')
+            resto = rng.choice((0, 1, 1, 2))
             for k in range(resto):
                 z = f - 0.115 - k * 0.075
                 if tipo == 'lata': p.torno([(0.03, 0), (0.034, 0.012), (0.034, 0.1), (0.028, 0.115)], c, 8, (x, y + 0.005, z), liso=True)
@@ -202,7 +201,7 @@ def vagonete(p, rng, cor='MechaYellow', carga=None, bitola=0.6, tombado=False):
             for y in (0.27, 0.54): p.torno([(0.016, 0), (0.01, 0.01)] if sx > 0 else [(0.01, -0.01), (0.016, 0)], 'MetalLight', 5, (sx * (0.472 + 0.05 * (y - 0.22) / 0.38 + 0.0), base + y, z), 'x', (sx < 0, sx > 0), liso=False)
     cores = {'terra': ('Mud', 'Dirt', 'BarkDark'), 'cristal': ('SlateRock', 'SlateDark', 'Basalt')}.get(carga, ('BasaltLight', 'SlateRock', 'Basalt', 'BasaltDark'))
     cheia = carga is not None
-    monte_pedras(p, rng, 0.4 if cheia else 0.29, 0.62 if cheia else 0.5, base + (0.44 if cheia else 0.1), 0.28 if cheia else 0.13, 13 if cheia else 9, cores, (0.09, 0.15) if cheia else (0.055, 0.11), 0.5 if carga == 'cristal' else 0.22)
+    monte_pedras(p, rng, 0.4 if cheia else 0.29, 0.62 if cheia else 0.5, base + (0.44 if cheia else 0.1), 0.28 if cheia else 0.13, 9 if cheia else 5, cores, (0.09, 0.15) if cheia else (0.055, 0.11), 0.5 if carga == 'cristal' else 0.22)
     p.soltos = True
     if tombado: p.tomba(0, 0, 96)
 
@@ -216,19 +215,17 @@ def banco_espera(p, rng, n=4, cor='JumpOrange', w=0.56):
         p.barra((x, 0.03, 0.2), (x, 0.34, -0.02), 0.05, 0.035, 'MetalDark', 0.008)
         p.barra((x, 0.03, -0.24), (x, 0.34, -0.05), 0.05, 0.035, 'MetalDark', 0.008)
         p.bloco(x - 0.032, 0.012, -0.3, x + 0.032, 0.045, 0.28, 'MetalDark', 0.01)
-        for z in (-0.27, 0.25): p.torno([(0.032, 0), (0.026, 0.015)], 'Rubber', 7, (x, 0, z), liso=False)
+        for z in (-0.27, 0.25): p.bloco(x - 0.03, 0, z - 0.03, x + 0.03, 0.014, z + 0.03, 'Rubber')
     for i in range(n):
         x = (i - (n - 1) / 2) * w
         linhas = []
         for z, y in ((0.285, 0.415), (0.255, 0.445), (-0.11, 0.435), (-0.21, 0.5), (-0.3, 0.88)): linhas.append([(x + u * (w / 2 - 0.028), y + 0.03 * abs(u) ** 2 * (1 if z > -0.2 else 0.2), z + (0.03 * abs(u) ** 2 if z < -0.2 else 0)) for u in (-1, 0, 1)])
         p.folha(linhas, cor, 0.022, avesso=mv.tom(cor))
-        p.bloco(x - 0.1, 0.38, -0.085, x + 0.1, 0.42, 0.055, 'MetalDark')
-        p.barra((x, 0.39, -0.1), (x, 0.43, -0.285), 0.06, 0.02, 'MetalDark')
-        p.barra((x, 0.42, -0.275), (x, 0.66, -0.31), 0.06, 0.018, 'MetalDark')
+        p.barra((x, 0.36, -0.06), (x, 0.66, -0.29), 0.06, 0.018, 'MetalDark')
     for i in range(n + 1):
         x = (i - n / 2) * w
         if i in (0, n) or i % 2 == 0:
-            p.cano([(x, 0.37, -0.05), (x, 0.52, -0.2), (x, 0.625, -0.17), (x, 0.635, 0.16)], 0.016, 'MetalLight', 5, 0.03)
+            p.cano([(x, 0.37, -0.05), (x, 0.52, -0.2), (x, 0.625, -0.17), (x, 0.635, 0.16)], 0.016, 'MetalLight', 4)
             p.bloco(x - 0.026, 0.632, -0.12, x + 0.026, 0.66, 0.19, 'Black', 0.009)
     p.casco([(s * total / 2, y, z) for s in (-1, 1) for y, z in ((0, 0.26), (0, -0.28), (0.45, 0.26), (0.88, -0.3), (0.5, -0.12))])
     p.soltos = True
@@ -300,5 +297,5 @@ def relogio(p, rng, r=0.19, cor='EyeWhite', aro='ClothBlack'):
 
 
 for nome_ in ('relogio', 'maquina_lanche', 'bebedouro', 'quadro_mapa', 'vagonete', 'banco_espera', 'lixeira', 'coifa', 'foco_cirurgico'): setattr(P, nome_, catalogo[nome_])
-nobres.update({'maquina_lanche', 'quadro_mapa', 'corte_caverna', 'sinoptico', 'faixa_festa', 'esteira', 'britador'})
-P.inteiras.update({'relogio', 'maquina_lanche', 'bebedouro', 'quadro_mapa', 'vagonete', 'banco_espera', 'lixeira', 'coifa', 'foco_cirurgico'})
+nobres.update({'faixa_festa'})
+P.inteiras.update({'relogio', 'maquina_lanche', 'bebedouro', 'quadro_mapa', 'lixeira', 'coifa', 'foco_cirurgico'})

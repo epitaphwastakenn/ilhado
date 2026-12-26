@@ -532,7 +532,7 @@ def escadaria_fechada(k, x, z, yaw, y0, y1, w, cor, lado, friso_, guardas, corri
         meia = w / 2
         base = -0.03
         perfil = [(0.0, base)]
-        for i in range(n): perfil += [(i * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.004), ((i + 1) * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.004)]
+        for i in range(n): perfil += [(i * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.025), ((i + 1) * passo, (i + 1) * r - piso_ if i < n - 1 else (i + 1) * r - 0.025)]
         if macica: baixo = [(comp, base)]
         else:
             folga = fundo_ / math.cos(math.atan(sobe))
@@ -571,7 +571,7 @@ def escadaria_fechada(k, x, z, yaw, y0, y1, w, cor, lado, friso_, guardas, corri
             fim = b - 0.006 if ultimo else b + 0.004
             k.box((0, y - piso_ / 2, (a - nariz + fim) / 2), (w + 0.012, piso_, fim - a + nariz), cor, bevel=0.0)
             if friso_:
-                k.box((0, y - 0.004, a - nariz + 0.032), (w - 0.1, 0.018, 0.045), friso_)
+                plana(k, [(-meia + 0.05, y + 0.006, a - nariz + 0.01), (meia - 0.05, y + 0.006, a - nariz + 0.01), (meia - 0.05, y + 0.006, a - nariz + 0.055), (-meia + 0.05, y + 0.006, a - nariz + 0.055)], friso_, (0, 1, 0))
         ancho = 0.035
         for s in (-1, 1):
             q = [(0.007, r * 0.35), (comp - passo * 0.6, alto - r * 0.65), (comp - passo * 0.6, alto - r * 0.65 - 0.17), (0.007, max(base, r * 0.35 - 0.17))]
@@ -585,7 +585,7 @@ def escadaria_fechada(k, x, z, yaw, y0, y1, w, cor, lado, friso_, guardas, corri
             quantos = max(1, round(L.length / 1.15))
             for i in range(quantos + 1):
                 c = Vector(p) + L * i / quantos
-                k.box((c.x, c.y + 0.008, c.z), (0.11, 0.022, 0.11), corrimao_, bevel=0.006)
+                k.box((c.x, c.y + 0.008, c.z), (0.11, 0.022, 0.11), corrimao_)
             for c in (p, q): k.blob((c[0], c[1] + 1.0, c[2]), 0.034, corrimao_, 0, smooth=True)
     return comp
 

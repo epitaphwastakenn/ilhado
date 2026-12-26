@@ -14,24 +14,25 @@ def forra(v, cor='MetalPlateDark'):
         k.solid(k.m, [(sx * (w + 0.1), yy, sz * (p + 0.1)) for sx in (-1, 1) for yy in (lo - 0.3, lo) for sz in (-1, 1)])
 
 
-def torre_escada(nome, niveis, entrada=1.5, vira=False, cor='Concrete', aberto_em_cima=False):
+def torre_escada(nome, niveis, entrada=1.5, vira=False, cor='Concrete', aberto_em_cima=False, espelha=False):
     s = salas[nome]
     k = kit('malha', s.grupo)
     x0, x1, z0, z1 = s.caixa
     larg, fundo_ = x1 - x0, z1 - z0
     w = (larg - 0.2) / 2
     with k.frame((x0 + x1) / 2, 0, z1 if vira else z0, 180 if vira else 0):
-        p = (w + 0.2) / 2
+        p = (w + 0.2) / 2 * (-1 if espelha else 1)
+        dentro_, fora_ = ((True, False), (False, True)) if espelha else ((False, True), (True, False))
         for n, (y0, y1) in enumerate(zip(niveis, niveis[1:])):
             meio = (y0 + y1) / 2
             degraus = 14
             comp = degraus * 0.27
-            escadaria(k, -p, entrada, 0, y0, meio, w, cor, 'ConcreteDark', 'Hazard', (False, True), degraus=degraus)
-            bloco(k, (-larg / 2, meio - 0.24, entrada + comp), (larg / 2, meio, fundo_), cor, topo=cor, base_='ConcreteDark')
-            with k.frame(p, 0, entrada + comp, 180): escadaria(k, 0, 0, 0, meio, y1, w, cor, 'ConcreteDark', 'Hazard', (True, False), degraus=degraus)
+            escadaria(k, -p, entrada, 0, y0, meio, w, cor, 'ConcreteDark', 'Hazard', dentro_, degraus=degraus)
+            bloco(k, (-larg / 2, meio - 0.3, entrada + comp), (larg / 2, meio, fundo_), cor, topo=cor, base_='ConcreteDark')
+            with k.frame(p, 0, entrada + comp, 180): escadaria(k, 0, 0, 0, meio, y1, w, cor, 'ConcreteDark', 'Hazard', fora_, degraus=degraus)
             ultimo = n == len(niveis) - 2
-            if not (ultimo and aberto_em_cima): bloco(k, (-larg / 2, y1 - 0.24, 0), (larg / 2, y1, entrada), cor, topo=cor, base_='ConcreteDark')
-            if ultimo and not aberto_em_cima: corre(k, [(-larg / 2 + 0.06, y1, entrada - 0.06), (0.02, y1, entrada - 0.06)], 'Hazard')
+            if not (ultimo and aberto_em_cima): bloco(k, (-larg / 2, y1 - 0.3, 0), (larg / 2, y1, entrada), cor, topo=cor, base_='ConcreteDark')
+            if ultimo and not aberto_em_cima: corre(k, [(larg / 2 - 0.06, y1, entrada - 0.06), (-0.02, y1, entrada - 0.06)] if espelha else [(-larg / 2 + 0.06, y1, entrada - 0.06), (0.02, y1, entrada - 0.06)], 'Hazard')
 
 
 def guarda_vidro(k, v, pontos, cor='Brass', h=1.05):
@@ -55,7 +56,7 @@ def saguao():
     for a, b in (((-10.36, 22.74), (10.16, 22.74)), ((10.16, 22.74), (10.16, 33.44)), ((10.16, 33.44), (12.985, 33.44)), ((-10.36, 24.44), (-10.36, 22.74))): viga(k, a, b, A1 + 0.03, 0.44, 0.09, 'Brass')
     guarda_vidro(k, v, [(-10.44, A1, 24.3), (-10.44, A1, 22.62), (10.28, A1, 22.62), (10.28, A1, 33.3), (12.94, A1, 33.3)])
     comp = 28 * 0.3
-    escadaria(k, -11.7, 24.4 + comp, 180, T, A1, 2.5, 'CastleStoneLight', 'Concrete', 'Brass', (True, True), 'Brass', 0.3, degraus=28)
+    escadaria(k, -11.75, 24.4 + comp, 180, T, A1, 2.5, 'CastleStoneLight', 'Concrete', 'Brass', (True, True), 'Brass', 0.3, degraus=28)
     for x, z in ((-8.4, 22.1), (8.4, 22.1), (10.6, 27.6), (10.6, 32.6)): coluna(k, x, z, T, A1 - e, 0.5, 'CastleStoneLight', 'CavernRockDark')
     for x in (-8.4, 8.4): coluna(k, x, 34.2, T, 8.55, 0.46, 'Concrete', 'CavernRockDark')
     for z in (21.0, 25.4, 29.8, 34.0):
@@ -179,7 +180,7 @@ def nucleo():
         with k.frame(x, 0, z, yaw): k.box((0, (S3 + alto) / 2, 0.12), (0.8, alto - S3 + 0.04, 0.66), 'ConcreteDark', bevel=0.05, solid=True)
     larg, y = 2.2, S2
     corta = {2: (0.62, 1.0), 6: (0.0, 0.32)}
-    faixa_varanda(k, (2, 3, 4, 5, 6), S2 - 0.007, larg, 0.16, 'MetalPlate', 'MetalPlateDark', True, corta)
+    faixa_varanda(k, (2, 3, 4, 5, 6), S2 - 0.007, larg, 0.3, 'MetalPlate', 'MetalPlateDark', True, corta)
     for i in (3, 4, 5):
         a, b = Vector((cantos[i][0], 0, cantos[i][1])), Vector((cantos[(i + 1) % n][0], 0, cantos[(i + 1) % n][1]))
         c, d = dentro_[(i + 1) % n], dentro_[i]
@@ -200,8 +201,8 @@ def nucleo():
     escadaria(k, -12.62, -26.0, 0, S3, S2, 1.7, 'MetalPlate', 'MetalPlateDark', 'Hazard', (False, True), 'Hazard', degraus=28)
     for z in (-23.4, -20.4): coluna(k, -12.1, z, S3, S3 + (z + 26) * 0.66 - 0.5, 0.18, 'MetalPlateDark', 'MetalPlateDark')
 
-    bloco(k, (3.6, S1 - 0.2, -13.4), (5.5, S1, -6.8), 'MetalPlateDark', topo='MetalPlate', base_='MetalDark')
-    bloco(k, (1.9, S1 - 0.24, -16.6), (6.9, S1, -13.4), 'MetalPlateDark', topo='MetalPlate', base_='MetalDark')
+    bloco(k, (3.6, S1 - 0.3, -13.4), (5.5, S1, -6.8), 'MetalPlateDark', topo='MetalPlate', base_='MetalDark')
+    bloco(k, (1.9, S1 - 0.3, -16.6), (6.9, S1, -13.4), 'MetalPlateDark', topo='MetalPlate', base_='MetalDark')
     for x, z, (px, pz) in ((3.7, -13.6, (3.7, -6.95)), (5.4, -13.6, (5.4, -6.95)), (2.0, -16.5, (1.2, -6.95)), (6.8, -16.5, (9.6, -10.9))): k.tube((x, S1 - 0.1, z), (px, S1 + 4.4, pz), 0.05, None, 5, 'SteelGrayDark')
     corre(k, [(3.66, S1, -7.0), (3.66, S1, -13.44), (1.96, S1, -13.44), (1.96, S1, -16.54), (3.2, S1, -16.54)], 'Hazard', rodape_='MetalPlateDark')
     corre(k, [(5.6, S1, -16.54), (6.84, S1, -16.54), (6.84, S1, -13.44), (5.44, S1, -13.44), (5.44, S1, -7.0)], 'Hazard', rodape_='MetalPlateDark')
@@ -299,18 +300,18 @@ def tampo(k):
 def capela_sala():
     k = kit('malha', 'capela')
     y = S1
-    bloco(k, (9.4, y - 0.18, 12.2), (15.6, y, 15.0), 'SteelGrayDark', topo='MetalPlate', base_='SteelGrayDark')
+    bloco(k, (9.4, y - 0.3, 12.2), (15.6, y, 15.0), 'SteelGrayDark', topo='MetalPlate', base_='SteelGrayDark')
     n, passo = 15, 0.27
     meio = (S1 + S2 - 0.4) / 2
     comp = n * passo
     escadaria(k, 15.6 + comp, 13.0, 270, meio, S1, 1.5, 'MetalPlate', 'SteelGrayDark', 'Hazard', (True, True), 'SteelGrayLight', degraus=n, laje=0.18)
-    bloco(k, (15.6 + comp, meio - 0.18, 12.2), (21.4, meio, 16.6), 'SteelGrayDark', topo='MetalPlate', base_='SteelGrayDark')
+    bloco(k, (15.6 + comp, meio - 0.3, 12.2), (21.4, meio, 16.6), 'SteelGrayDark', topo='MetalPlate', base_='SteelGrayDark')
     escadaria(k, 15.6, 15.8, 90, S2 - 0.4, meio, 1.5, 'MetalPlate', 'SteelGrayDark', 'Hazard', (True, True), 'SteelGrayLight', degraus=n, laje=0.18)
     corre(k, [(9.46, y, 12.3), (9.46, y, 14.94), (15.54, y, 14.94), (15.54, y, 13.84)], 'SteelGrayLight', rodape_='SteelGrayDark')
     corre(k, [(15.6 + comp + 0.06, meio, 13.9), (15.6 + comp + 0.06, meio, 14.9)], 'SteelGrayLight', rodape_='SteelGrayDark')
     corre(k, [(15.6 + comp + 0.1, meio, 16.54), (21.34, meio, 16.54)], 'SteelGrayLight', rodape_='SteelGrayDark')
-    for x, z in ((9.6, 14.8), (15.4, 14.8)): coluna(k, x, z, S2 - 0.4, y - 0.18, 0.18, 'SteelGrayDark', 'SteelGrayDark')
-    for x, z in ((19.9, 16.4), (21.2, 16.4)): coluna(k, x, z, S2 - 0.4, meio - 0.18, 0.18, 'SteelGrayDark', 'SteelGrayDark')
+    for x, z in ((9.6, 14.8), (15.4, 14.8)): coluna(k, x, z, S2 - 0.4, y - 0.3, 0.18, 'SteelGrayDark', 'SteelGrayDark')
+    for x, z in ((19.9, 16.4), (21.2, 16.4)): coluna(k, x, z, S2 - 0.4, meio - 0.3, 0.18, 'SteelGrayDark', 'SteelGrayDark')
 
 
 def plano():
@@ -363,8 +364,8 @@ def terraco():
     p((x0 + 0.13, z1 - 0.45), (x0 + 0.13, 24.4))
     p((x0 + 0.13, 22.2), (x0 + 0.13, 17.75))
     escadaria(k, x0 - 0.8, 24.3 + 28 * 0.3 - 0.2, 180, 0.05, A1, 1.6, 'Concrete', 'ConcreteDark', 'Hazard', (False, True), 'SteelGrayDark', 0.3, degraus=28, macica=True)
-    bloco(k, (x0 - 1.6, A1 - 0.3, 22.2), (x0 - 0.004, A1, 24.08), 'Concrete', topo='ConcreteDark')
-    bloco(k, (x0 - 1.6, -0.6, 22.25), (x0 - 1.3, A1 - 0.3, 24.0), 'ConcreteDark')
+    bloco(k, (x0 - 1.6, A1 - 0.3, 22.2), (x0 - 0.004, A1, 24.1), 'Concrete', topo='ConcreteDark')
+    bloco(k, (x0 - 1.6, -0.6, 22.25), (x0 - 1.3, A1 - 0.3, 24.1), 'ConcreteDark')
     corre(k, [(x0 - 1.54, A1, 24.1), (x0 - 1.54, A1, 22.26), (x0 - 0.1, A1, 22.26)], 'SteelGrayDark')
 
 
@@ -552,7 +553,7 @@ def arquitetura(rocha_=True):
     torre_fora()
     torre_escada('escada_a', [S2, S1, T, A1, A2], 1.5, True)
     torre_escada('escada_b', [S2, S1, T, A1], 1.5, True)
-    torre_escada('escada_c', [S3, S2, S1, T], 1.5, True)
+    torre_escada('escada_c', [S3, S2, S1, T], 1.5, True, espelha=True)
     nucleo()
     capela_sala()
     plano()

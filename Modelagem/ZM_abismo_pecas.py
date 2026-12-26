@@ -8,7 +8,7 @@ import ZM_deserto_pecas as P
 nobres = {'cabeca_rei', 'vela_eterna', 'mostrador_elevador', 'maquete_cidadela', 'estilhaco', 'haste_sonda', 'trono', 'carro_queimado', 'helicoptero_caido', 'container', 'lustre_lume', 'relogio'}
 atravessa = {'cadeira_leve', 'cadeira_giratoria', 'vaso_seco', 'computador_antigo', 'biombo', 'cadeira', 'lixeira'}
 leveza, dieta = [False], [0.0095]
-leves = {'trilho', 'banco_vestiario', 'esqueleto', 'cadeira_leve'}
+leves = {'trilho', 'pedra_numerada', 'estante_livros', 'balcao_lampadas', 'leitoril', 'retrato_rei', 'esqueleto', 'berco_cilindros', 'bomba_lume', 'poltronas', 'cesto_roupa', 'banco_vestiario', 'esqueleto', 'cadeira_leve', 'banco_espera', 'maquina_lanche', 'vagonete', 'mesa_comando', 'sinoptico', 'britador', 'esteira', 'quadro_mapa', 'corte_caverna', 'poste_nadir', 'computador_antigo', 'bebedouro', 'relogio', 'escora', 'mesa_lab', 'beliche', 'lixeira', 'chuveiro', 'cama_hospital', 'mesa_refeitorio', 'pia', 'mesa_escritorio', 'bancada_inox', 'armario_metal', 'prateleira_industrial'}
 molda_antes = ZM_molde.molda
 bloco_cheio, caixa_cheia, barra_cheia, torno_cheio, cano_cheio = ZM_molde.Peca.bloco, ZM_molde.Peca.caixa, ZM_molde.Peca.barra, ZM_molde.Peca.torno, ZM_molde.Peca.cano
 
@@ -16,7 +16,7 @@ bloco_cheio, caixa_cheia, barra_cheia, torno_cheio, cano_cheio = ZM_molde.Peca.b
 def molda_nadir(nome, desenha, seed, variacao):
     antes = leveza[0]
     leveza[0] = nome not in nobres
-    dieta[0] = 0.028 if nome in leves else 0.0095
+    dieta[0] = 0.028 if nome in leves else 0.0205
     try: m = molda_antes(nome, desenha, seed, variacao)
     finally: leveza[0], dieta[0] = antes, 0.0095
     if nome in atravessa: m.solidos = []
@@ -38,14 +38,15 @@ def barra_leve(self, a, b, w, h, cor, ch=0.0, em='k', giro=0.0): return barra_ch
 def torno_leve(self, perfil, cor, lados=12, c=(0, 0, 0), eixo='y', tampas=(True, True), em='k', liso=True, volta=1.0, inicio=0.0):
     if leveza[0] and volta == 1.0:
         maior = max(r for r, _ in perfil)
-        lados = min(lados, 6 if maior < 0.035 else 8 if maior < 0.09 else 12 if maior < 0.3 else 16 if maior < 0.9 else lados)
+        if maior < 0.022 and max(h for _, h in perfil) - min(h for _, h in perfil) < 0.03: return
+        lados = min(lados, 5 if maior < 0.035 else 7 if maior < 0.09 else 10 if maior < 0.3 else 14 if maior < 0.9 else lados)
     return torno_cheio(self, perfil, cor, lados, c, eixo, tampas, em, liso, volta, inicio)
 
 
 def cano_leve(self, pts, r, cor, lados=6, curva=0.0, tampas=(True, True), em='k', liso=True, fechado=False, achata=1.0):
     if leveza[0]:
         maior = max(r) if hasattr(r, '__len__') else r
-        lados = min(lados, 4 if maior < 0.0105 else 5 if maior < 0.03 else 6 if maior < 0.07 else 8)
+        lados = min(lados, 4 if maior < 0.03 else 6 if maior < 0.07 else 8)
         if maior < 0.012: curva = 0.0
     return cano_cheio(self, pts, r, cor, lados, curva, tampas, em, liso, fechado, achata)
 
@@ -507,7 +508,7 @@ def estandarte(p, rng, w=1.2, h=3.2, cor='CastleBanner', faixa='AgedGold', rasga
         for s in (-0.3, 0.3): p.cano([(s * w, 0.02, 0.0), (s * w, 0.02, 0.12)], 0.014, 'MetalDark', 4)
     n, m = 6, 6
     fim = [h * (1 - 0.16 * (1 - abs(2 * i / n - 1)) - rng.random() * rasgado) for i in range(n + 1)]
-    linhas = [[((i / n - 0.5) * w, -fim[i] * j / m, 0.12 + 0.03 * math.sin(i * 1.6 + 1) * (j / m) + 0.016 * math.sin(j * 1.3 + i)) for i in range(n + 1)] for j in range(m + 1)]
+    linhas = [[((i / n - 0.5) * w, -fim[i] * j / m, 0.12 + 0.024 * math.sin(i * 1.6 + 1) * (j / m) * (2 * i / n - 1) ** 2) for i in range(n + 1)] for j in range(m + 1)]
     p.folha(linhas, cor, 0.01, avesso=tom(cor))
     for lado in (0, n):
         s = 1 if lado == 0 else -1
@@ -516,8 +517,8 @@ def estandarte(p, rng, w=1.2, h=3.2, cor='CastleBanner', faixa='AgedGold', rasga
             f = p.face([(a[0], a[1], a[2] + 0.012), (b[0], b[1], b[2] + 0.012), (b[0] + s * 0.08, b[1], b[2] + 0.014), (a[0] + s * 0.08, a[1], a[2] + 0.014)], faixa)
             f.normal_update()
             if f.normal.dot(p.m.to_3x3() @ Vector((0, 0, 1))) < 0: f.normal_flip()
-    if tipo == 'lume': emblema_lume(p, 0, -h * 0.36, 0.172, w * 0.32, faixa)
-    else: clausulas(p, 0, -h * 0.42, 0.172, w * 0.2, faixa, 2.5, vertical=True)
+    if tipo == 'lume': emblema_lume(p, 0, -h * 0.36, 0.139, w * 0.32, faixa)
+    else: clausulas(p, 0, -h * 0.42, 0.139, w * 0.2, faixa, 2.5, vertical=True)
     p.soltos = True
 
 
