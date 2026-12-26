@@ -254,7 +254,7 @@ namespace Ilhado
         {
             Vector3 best = Vector3.zero;
             float most = -1f;
-            for (int i = 0; i < 25; i++)
+            for (int i = 0; i < 33; i++)
             {
                 float turn = i * 0.7854f;
                 float reach = i == 0 ? 0f : 1.5f * ((i - 1) / 8 + 1);
@@ -263,7 +263,9 @@ namespace Ilhado
                 var foot = new Vector3(x, Mathf.Max(terrain.GetHeight(x, z), terrain.seaLevel), z);
                 float tall = Mathf.Max(1f, draft.top - foot.y);
                 Vector3 chest = foot + Vector3.up * 1.4f;
-                float open = Physics.CheckSphere(chest, 0.8f, Layers.worldMask, QueryTriggerInteraction.Ignore) ? 0f : Physics.SphereCast(chest, 0.8f, Vector3.up, out RaycastHit hit, tall, Layers.worldMask, QueryTriggerInteraction.Ignore) ? hit.distance / tall : 1f;
+                float open = Physics.CheckSphere(chest, 0.8f, Layers.groundMask, QueryTriggerInteraction.Ignore) ? 0f : 1f;
+                if (open > 0f && Physics.SphereCast(chest, 0.8f, Vector3.up, out RaycastHit above, tall, Layers.groundMask, QueryTriggerInteraction.Ignore)) open = above.distance / tall;
+                if (open > 0f && Physics.Raycast(chest + Vector3.up * tall, Vector3.down, out RaycastHit below, tall, Layers.groundMask, QueryTriggerInteraction.Ignore)) open = Mathf.Min(open, 0.9f * below.distance / tall);
                 if (open <= most + 0.05f) continue;
                 most = open;
                 best = foot;
