@@ -177,7 +177,7 @@ namespace Ilhado
             Follow(nose, noseGroup, air && !armed, camera, space, air ? from + jet.transform.forward * 320f : from, step);
             Follow(goal, goalGroup, air, camera, space, air ? from + jet.aim * 320f : from, step);
             if (!air) return;
-            Color tint = jet.danger > 0.45f || jet.isStalling ? UiTheme.bad : UiTheme.accent;
+            Color tint = jet.danger > 0.45f && !jet.isGuided || jet.isStalling ? UiTheme.bad : UiTheme.accent;
             if (noseRing.color != tint) noseRing.color = tint;
         }
 
@@ -193,7 +193,7 @@ namespace Ilhado
             string text = null;
             if (flying && !jet.isLanded)
             {
-                if (jet.danger > 0.45f) text = "SUBA!";
+                if (jet.danger > 0.45f && !jet.isGuided) text = "SUBA!";
                 else if (jet.isStalling) text = "Devagar demais: acelere";
                 else if (!jet.canRun) text = "Sem motor: plane até o chão";
                 else if (jet.isLost) text = "Voltando para a terra";

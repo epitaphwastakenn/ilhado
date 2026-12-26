@@ -27,7 +27,7 @@ namespace Ilhado
         const float stopRoom = 10f;
         const float spareRoom = 30f;
         const float overlap = 6f;
-        const float hillRoom = 9f;
+        const float hillRoom = 15f;
         const int hillLooks = 14;
         const float gunPause = 3f;
         const float stripBrake = 30f;
@@ -144,7 +144,7 @@ namespace Ilhado
                 float left = distance * (1f - share);
                 if (left < 30f) break;
                 float ground = terrain.GetHeight(position.x + way.x * share, position.z + way.z * share);
-                float room = Mathf.Min(hillRoom, left * 0.07f);
+                float room = Mathf.Clamp(left * 0.12f - 4f, 1.5f, hillRoom);
                 need = Mathf.Max(need, Mathf.Atan2(ground + room - position.y, distance * share) * Mathf.Rad2Deg);
             }
             return Mathf.Min(need, 22f);

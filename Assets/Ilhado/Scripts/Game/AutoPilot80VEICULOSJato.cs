@@ -181,8 +181,9 @@ namespace Ilhado
             }
             Check(pilot, kind + " lado " + side + " W desiste do pouso", jet.isRunnable && !jet.isLanded && jet.altitude > 12f && jet.health01 > 0.89f, $"comprometido {committed}, mínimo {low:0.0} m, depois {jet.altitude:0} m a {jet.pace:0} m/s, vida {jet.health01:0.00}");
             yield return Drop71(player, jet);
-            yield return Fly71(pilot, player, kind, line.start - way * 200f + Vector3.up * 26f, along, 40f, made => jet = made);
-            yield return Glance80(player, jet, touch, () => jet.isLanded, 25f);
+            yield return Fly71(pilot, player, kind, line.start - way * 330f + Vector3.up * 52f, along, 46f, made => jet = made);
+            yield return Glance80(player, jet, touch, () => jet.isLanded, 32f);
+            bool down = jet.isLanded;
             player.motor.Face(line.yaw, -4f);
             move = new Vector2(0f, 1f);
             bool rose = false;
@@ -195,7 +196,7 @@ namespace Ilhado
             float pace = jet.speed;
             move = Vector2.zero;
             yield return new WaitForSeconds(0.4f);
-            Check(pilot, kind + " lado " + side + " W no toque não decola de novo", !rose && pace < 2f && jet.health01 > 0.9f, $"subiu {rose}, {pace:0.0} m/s");
+            Check(pilot, kind + " lado " + side + " W no toque não decola de novo", down && !rose && pace < 2f && jet.health01 > 0.9f, $"pousou {down}, subiu {rose}, {pace:0.0} m/s");
             yield return Drop71(player, jet);
         }
 

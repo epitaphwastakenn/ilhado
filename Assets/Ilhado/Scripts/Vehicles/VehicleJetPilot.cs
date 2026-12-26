@@ -112,7 +112,7 @@ namespace Ilhado
                 Sfx.Play(SfxId.Notify, 0.8f, 0.8f);
             }
             shownHealth = hull;
-            if (danger > 0.45f && Time.time - dangerTold > 0.42f)
+            if (danger > 0.45f && !isGuided && Time.time - dangerTold > 0.42f)
             {
                 dangerTold = Time.time;
                 Sfx.Play(SfxId.C4Beep, 0.5f, 1.15f);

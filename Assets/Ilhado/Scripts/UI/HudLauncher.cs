@@ -32,7 +32,7 @@ namespace Ilhado
         const float width = 340f;
         const float height = 172f;
         const float stepTop = 50f;
-        const float edgeRoom = 70f;
+        const float edgeRoom = 120f;
         const float topRoom = 150f;
         const float lowRoom = 190f;
         const float originRoom = 30f;
