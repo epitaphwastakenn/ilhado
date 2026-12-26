@@ -219,11 +219,12 @@ namespace Ilhado
             if (indices.Length < triangles) System.Array.Resize(ref indices, Mathf.Max(triangles, indices.Length * 2, 32768));
         }
 
-        public void BuildView(in CharacterProfile profile, in CharacterWear worn, bool right)
+        public void BuildView(in CharacterProfile profile, in CharacterWear worn, bool right, int shape = 0)
         {
             Clear();
             CharacterWear wear = CharacterCover.Over(profile, worn);
-            Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, 0);
+            Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, shape);
+            if (shape > 0) GlovePalm(CharacterGarments.Glove(wear));
             viewArmCount = vertexCount;
             AddViewCloth(profile, wear, right);
             float thickness = CharacterMorph.For(profile).body.lowerArm;

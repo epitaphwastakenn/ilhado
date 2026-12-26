@@ -23,7 +23,8 @@ namespace Ilhado
         void StickBolt(ProjectileSpec spec, Collider collider, Component target, Vector3 point, Vector3 direction)
         {
             ShotFxLibrary fx = ShotFxLibrary.instance;
-            if (fx == null || fx.stuckBolt == null || collider == null || !IsBow(spec)) return;
+            StuckBolt model = StuckModel(spec, fx);
+            if (model == null || collider == null || !IsBow(spec)) return;
             PlayerAgent local = Game.localPlayer;
             if (target != null && local != null && target.transform.IsChildOf(local.transform)) return;
             StuckBolt previous = stuckBolts[boltCursor];
@@ -32,9 +33,9 @@ namespace Ilhado
             while (parent != null && !IsEven(parent.lossyScale)) parent = parent.parent;
             float uniform = parent != null ? parent.lossyScale.x : 1f;
             Quaternion rotation = Quaternion.LookRotation(direction, Mathf.Abs(direction.y) > 0.95f ? Vector3.forward : Vector3.up) * Quaternion.Euler(0f, 0f, Random.Range(-25f, 25f));
-            StuckBolt bolt = Pools.Spawn(fx.stuckBolt, point + direction * (target != null ? 0.15f : 0.07f), rotation, parent);
+            StuckBolt bolt = Pools.Spawn(model, point + direction * (target != null ? 0.15f : 0.07f), rotation, parent);
             if (bolt == null) return;
-            bolt.transform.localScale = fx.stuckBolt.transform.localScale / uniform;
+            bolt.transform.localScale = model.transform.localScale / uniform;
             bolt.holder = target != null ? target.GetComponentInParent<PlayerAgent>() : null;
             stuckBolts[boltCursor] = bolt;
             boltCursor = (boltCursor + 1) % boltCapacity;

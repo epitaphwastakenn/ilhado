@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class HudWeapon : MonoBehaviour, IHudElement, IHudLayer
+    public partial class HudWeapon : MonoBehaviour, IHudElement, IHudLayer
     {
         public float width = 340f;
         public float height = 106f;
@@ -76,6 +76,7 @@ namespace Ilhado
             reloadRect.sizeDelta = new Vector2(-28f, 8f);
             reloadBack.gameObject.SetActive(false);
             BuildLauncher();
+            BuildEnergy();
             tween = UiCoreTween.Attach(panel, 0.14f);
             tween.Hide();
         }
@@ -93,6 +94,7 @@ namespace Ilhado
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (definition == null) UpdateFuel(player.inventory, item);
+            else if (definition.isMagic) UpdateMagic(weapon, definition, dt);
             else if (definition.isEnergy) UpdateEnergy(weapon, dt);
             else UpdateGun(weapon, definition, dt);
         }
@@ -164,6 +166,8 @@ namespace Ilhado
             modeLabel.color = UiTheme.textDim;
             reloadBack.gameObject.SetActive(false);
             reloadFill.color = UiTheme.accent;
+            notchedFor = null;
+            if (item.weapon == null || !item.weapon.isMagic) HideEnergy();
         }
 
         void UpdateGun(WeaponController weapon, WeaponDefinition definition, float dt)
@@ -303,6 +307,7 @@ namespace Ilhado
                 case WeaponAction.Rocket: return "QUATRO TUBOS";
                 case WeaponAction.Beam: return "NUNCA RECARREGA";
             }
+            if (weapon.reloadStyle == ReloadStyle.Crank) return "MANIVELA";
             switch (weapon.fireMode)
             {
                 case FireMode.Auto: return "AUTOMÁTICA";

@@ -62,6 +62,11 @@ namespace Ilhado
         void Expire(ref Projectile projectile, bool server)
         {
             projectile.alive = false;
+            if (projectile.spec.magic == voidShot)
+            {
+                Swallow(ref projectile, projectile.position, server);
+                return;
+            }
             if (server && projectile.spec.heavy is rocketShot or shellShot) ServerDetonate(projectile.spec, projectile.position);
         }
 

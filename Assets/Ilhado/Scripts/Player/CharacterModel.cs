@@ -99,7 +99,8 @@ namespace Ilhado
             Consumable,
             Medical,
             Carry,
-            Cannon
+            Cannon,
+            Magic
         }
 
         const int groupCount = 14;
@@ -354,6 +355,7 @@ namespace Ilhado
             if (reloadSplit) JoinParts();
             SetHeldBolt(item);
             FitHeavyMesh(item);
+            FitMagicMesh();
             supportReach = ComputeSupportReach(item, item != null ? item.mesh : null);
             supportHeights = SupportProfile(item, heldGun, supportReach);
             UpdateHeldVisibility();
@@ -422,7 +424,7 @@ namespace Ilhado
                 case AvatarAction.Fire:
                     fireKick = 1f;
                     cycleTime = 0f;
-                    bowSpent = heldGun != null && heldGun.reloadStyle == ReloadStyle.Bow;
+                    bowSpent = ReloadMotion.ShowsEmpty(heldGun) && heldGun.magazineSize <= 1;
                     return;
                 case AvatarAction.Hurt:
                     hurtFlinch = 1f;
@@ -658,6 +660,9 @@ namespace Ilhado
                     break;
                 case HoldStyle.Cannon:
                     PoseCannon();
+                    break;
+                case HoldStyle.Magic:
+                    PoseMagicHands(dt);
                     break;
                 case HoldStyle.Melee:
                     ApplySwing();
@@ -1097,6 +1102,8 @@ namespace Ilhado
                         return HoldStyle.Throwable;
                     case WeaponClass.Cannon:
                         return HoldStyle.Cannon;
+                    case WeaponClass.Magic:
+                        return HoldStyle.Magic;
                     default:
                         return HoldStyle.Rifle;
                 }

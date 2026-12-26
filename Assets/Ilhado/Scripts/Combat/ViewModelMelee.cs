@@ -128,7 +128,7 @@ namespace Ilhado
 
         void ShowHands(bool right, bool left)
         {
-            bool fighting = mode == HoldMode.Melee || mode == HoldMode.Fists;
+            bool fighting = mode == HoldMode.Melee || mode == HoldMode.Fists || fineHands;
             PlayerAgent player = weapon.owner;
             CharacterModel model = player != null ? player.model : null;
             bool ready = (right || left) && model != null && model.viewMaterial != null && model.ViewSleeve(1) != null;
@@ -141,16 +141,19 @@ namespace Ilhado
         void ShowHand(int index, Transform arm, MeshRenderer rigid, bool shown, CharacterModel model)
         {
             JointedHand hand = hands[index];
+            bool spread = false;
             if (shown)
             {
                 if (hand == null) hands[index] = hand = Joint(arm, rigid);
                 int side = index == 1 ? 1 : -1;
+                Mesh open = fineHands ? model.ViewPalm(side, side > 0 ? rightShape : leftShape) : null;
+                spread = open != null;
                 Wear(hand.sleeve, model.ViewSleeve(side), model.viewMaterial);
-                Wear(hand.palm, MeleeHand.Mesh(handleSize, side, mirrored), model.viewMaterial);
+                Wear(hand.palm, spread ? open : MeleeHand.Mesh(HandleOf(side), side, mirrored), model.viewMaterial);
                 hand.forearm.localRotation = hand.bend;
             }
             if (hand == null) return;
-            if (hand.sleeve.enabled != shown) hand.sleeve.enabled = shown;
+            if (hand.sleeve.enabled != (shown && !spread)) hand.sleeve.enabled = shown && !spread;
             if (hand.palm.enabled != shown) hand.palm.enabled = shown;
         }
 

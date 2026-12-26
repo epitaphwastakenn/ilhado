@@ -58,6 +58,9 @@ namespace Ilhado
                 case ReloadStyle.Belt:
                     MarkBelt(weapon, empty, ref list);
                     break;
+                case ReloadStyle.Crank:
+                    MarkCrank(ref list);
+                    break;
                 default:
                     if (weapon.weaponClass == WeaponClass.Pistol) MarkPistol(empty, ref list);
                     else MarkRifle(weapon, empty, ref list);
@@ -131,8 +134,12 @@ namespace Ilhado
                 case ReloadStyle.Rockets:
                     volume = 1f;
                     break;
+                case ReloadStyle.Pour:
+                    if (order.empty) list.Add((loaded + pace.close * 0.6f) / whole, SfxId.BoltClose, 0.8f, 1.25f);
+                    pitch = 0.96f;
+                    break;
             }
-            SfxId feed = weapon.reloadStyle == ReloadStyle.Rockets ? SfxId.RocketLoad : SfxId.ShellInsert;
+            SfxId feed = weapon.reloadStyle == ReloadStyle.Rockets ? SfxId.RocketLoad : weapon.reloadStyle == ReloadStyle.Pour ? SfxId.ShardLoad : SfxId.ShellInsert;
             for (int i = 0; i < rounds; i++) list.Add(pace.Seat(i) / whole, feed, volume, pitch + 0.02f * (i % 3));
         }
 

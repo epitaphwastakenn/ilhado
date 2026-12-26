@@ -46,14 +46,17 @@ namespace Ilhado.EditorTools
             bareGuns.Clear();
             Dictionary<string, ItemDefinition> ammo = BuildAmmo();
             BuildArsenalAmmo(ammo);
+            BuildMagicAmmo(ammo);
             BuildGuns(ammo);
             BuildArsenal(ammo);
+            BuildMagic(ammo);
             BuildMelee();
             BuildBlades();
             BuildAbismoBlades();
             CombatLibrary library = BuildLibrary(particle, BuildFists());
             SpecialShotBuilder.Run();
             ArsenalVfx.Run();
+            ArsenalVfx.RunMagia();
             MeleeVfx.Run();
             MeleeVfx.RunAbismo();
             BuildExplosives(lit, particle, library);

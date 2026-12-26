@@ -15,7 +15,8 @@ namespace Ilhado
         Melee,
         Tool,
         Throwable,
-        Cannon
+        Cannon,
+        Magic
     }
 
     public enum FireMode : byte
@@ -130,6 +131,12 @@ namespace Ilhado
         public float coneAngle;
         public float burnDps;
 
+        public MagicKind magic;
+        public Vector2 energyCost = new Vector2(0.1f, 0.1f);
+        public float energyRate = 0.15f;
+        public float energyRest = 0.6f;
+        public byte rebounds;
+
         [NonSerialized] public uint fitted;
         [NonSerialized] public WeaponDefinition source;
         [NonSerialized] public float sightZoom;
@@ -147,7 +154,8 @@ namespace Ilhado
         public Vector3 muzzleTip => muzzleLocal + Vector3.forward * muzzleReach;
         public bool isGun => weaponClass != WeaponClass.Melee && weaponClass != WeaponClass.Tool && weaponClass != WeaponClass.Throwable;
         public bool isEnergy => weaponClass == WeaponClass.Cannon;
-        public bool usesAmmo => isGun && !isEnergy;
+        public bool isMagic => weaponClass == WeaponClass.Magic;
+        public bool usesAmmo => isGun && !isEnergy && !isMagic;
         public bool isHeavy => action != WeaponAction.Normal;
         public bool isChannelled => action == WeaponAction.Beam || action == WeaponAction.Stream;
     }

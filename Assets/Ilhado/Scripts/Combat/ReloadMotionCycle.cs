@@ -17,13 +17,15 @@ namespace Ilhado
         public static float CycleLength(WeaponDefinition weapon, float interval)
         {
             if (weapon == null) return 0f;
+            if (weapon.reloadStyle == ReloadStyle.Pour) return Mathf.Min(interval, recockTo + 0.06f);
             return weapon.fireMode == FireMode.Pump ? StrokeStart(interval) + StrokeTime(interval) : blowback + blowforward;
         }
 
         public static void Cycle(WeaponDefinition weapon, float since, float interval, bool loaded, ReloadFrame frame)
         {
             if (weapon == null || since < 0f || since > CycleLength(weapon, interval)) return;
-            if (weapon.fireMode == FireMode.Pump) Stroke(weapon, (since - StrokeStart(interval)) / StrokeTime(interval), frame);
+            if (weapon.reloadStyle == ReloadStyle.Pour) Recock(weapon, since, loaded, frame);
+            else if (weapon.fireMode == FireMode.Pump) Stroke(weapon, (since - StrokeStart(interval)) / StrokeTime(interval), frame);
             else if (loaded) Blow(weapon, since, frame);
         }
 
@@ -33,7 +35,7 @@ namespace Ilhado
             int bolt = Find(weapon, PartKind.Bolt);
             if (bolt >= 0) frame.parts[bolt].squash = Mathf.Lerp(1f, OpenBolt(weapon.parts[bolt]), open);
             int slide = Find(weapon, PartKind.Slide);
-            if (slide < 0 || weapon.reloadStyle == ReloadStyle.Bow || weapon.fireMode == FireMode.Bolt) return;
+            if (slide < 0 || weapon.reloadStyle is ReloadStyle.Bow or ReloadStyle.Crank || weapon.fireMode == FireMode.Bolt) return;
             bool moves = weapon.weaponClass == WeaponClass.Pistol || weapon.parts[slide].grip.x > 0f;
             if (moves) frame.parts[slide].shift = weapon.parts[slide].travel * open;
         }

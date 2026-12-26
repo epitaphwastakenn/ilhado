@@ -39,6 +39,8 @@ namespace Ilhado
         public byte heavy;
         public int shot;
         public uint extra;
+        public byte magic;
+        public Vector3 guide;
         public float structureShare;
         public float blastShare;
         public bool isSurplus;
@@ -80,6 +82,8 @@ namespace Ilhado
             serializer.SerializeValue(ref girth);
             serializer.SerializeValue(ref heavy);
             serializer.SerializeValue(ref extra);
+            serializer.SerializeValue(ref magic);
+            if (magic > 0) serializer.SerializeValue(ref guide);
         }
     }
 
@@ -200,6 +204,7 @@ namespace Ilhado
             public Component earlierTarget;
             public float lag;
             public Collider homingTarget;
+            public Collider prey;
             public Transform ignoreRoot;
             public Tracer tracer;
             public PlasmaBolt bolt;
@@ -583,10 +588,12 @@ namespace Ilhado
             projectile.turnDistance = spec.boomerang > 0 ? Mathf.Clamp(spec.range * 0.5f, 6f, boomerangTurnDistance) : 0f;
             projectile.ignoreRoot = ShooterRoot(spec);
             projectile.whizzed = spec.attackerKind == AttackerKind.Player && spec.ownerClientId == Game.localClientId;
+            if (spec.magic > 0) Enchant(ref projectile);
             if (!visual) return projectile;
             projectile.renderOffset = renderOrigin - spec.origin;
             if (projectile.renderOffset.sqrMagnitude > 16f) projectile.renderOffset = Vector3.zero;
             projectile.lead = strength >= 1f;
+            if (spec.magic > 0 && Conjure(ref projectile, flare)) return projectile;
             if (spec.plasma > 0 || spec.heavy == rocketShot)
             {
                 projectile.bolt = spec.heavy == rocketShot ? SpawnRocket(spec, spec.origin + projectile.renderOffset) : SpawnPlasma(spec, spec.origin + projectile.renderOffset);
@@ -650,6 +657,7 @@ namespace Ilhado
             if (IsServer && Game.players.Count > 1 && NetworkManager != null) rewind.Record(NetworkManager.ServerTime.Time);
             if (afflictions.Count > 0) TickAfflictions(Mathf.Min(Time.deltaTime, 0.1f));
             TickSpecial();
+            TickMagic();
             if (serverProjectiles.Count == 0 && visualProjectiles.Count == 0) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (dt <= 0f) return;
@@ -772,6 +780,11 @@ namespace Ilhado
 
         void Steer(ref Projectile projectile, float dt)
         {
+            if (projectile.spec.magic == lumeShot)
+            {
+                Bend(ref projectile, dt);
+                return;
+            }
             if (projectile.returning)
             {
                 if (projectile.passedOwner || projectile.ignoreRoot == null) return;
@@ -884,6 +897,11 @@ namespace Ilhado
 
         void HitCreature(ref Projectile projectile, Contact contact, bool server)
         {
+            if (projectile.spec.magic == voidShot)
+            {
+                Swallow(ref projectile, contact.point - contact.direction * 0.4f, server);
+                return;
+            }
             Component target = contact.target;
             Vector3 point = contact.point;
             Vector3 direction = contact.direction;
@@ -924,12 +942,18 @@ namespace Ilhado
             }
             if (projectile.ricochetLeft > 0 && Ricochet(ref projectile, point, target, server)) return;
             if (!server) StickBolt(projectile.spec, contact.collider, target, point, direction);
+            else if (projectile.spec.magic == quarrelShot) LightFuse(projectile.spec, contact.collider, point);
             projectile.position = point;
             projectile.alive = false;
         }
 
         void HitSurface(ref Projectile projectile, Contact contact, bool server)
         {
+            if (projectile.spec.magic == voidShot)
+            {
+                Swallow(ref projectile, contact.point + contact.normal * 1.1f, server);
+                return;
+            }
             StructurePiece piece = contact.piece;
             Vector3 point = contact.point;
             Vector3 normal = contact.normal;
@@ -944,7 +968,7 @@ namespace Ilhado
             if (server && projectile.spec.burnDps > 0f && contact.damageable == null) IgniteFoliage(contact.collider, point, projectile.spec);
             if (!server)
             {
-                if (projectile.spec.plasma == 0 && projectile.spec.heavy != rocketShot) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
+                if (projectile.spec.plasma == 0 && projectile.spec.heavy != rocketShot && projectile.spec.magic != lumeShot && projectile.spec.magic != shardShot) SurfaceEffect(contact.collider, piece, point, normal, projectile.spec);
                 SpecialImpact(projectile.spec, point, normal, projectile.lead);
             }
             if (projectile.bouncesLeft > 0)
@@ -953,12 +977,13 @@ namespace Ilhado
                 projectile.velocity = Vector3.Reflect(projectile.velocity, normal) * bounceKeep;
                 projectile.position = point + normal * 0.03f;
                 projectile.lastTarget = null;
-                if (!server) PlayRicochet(point);
+                if (!server) Rebound(projectile, point, normal);
                 return;
             }
             if (projectile.spec.explosionRadius > 0f) Burst(projectile, point + normal * 0.1f, server);
             if (projectile.spec.seed && IsTerrain(point, normal)) PlantSeed(point, server);
             if (!server) StickBolt(projectile.spec, contact.collider, null, point, direction);
+            else if (projectile.spec.magic == quarrelShot) LightFuse(projectile.spec, contact.collider, point);
             projectile.position = point;
             projectile.alive = false;
         }

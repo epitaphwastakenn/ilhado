@@ -241,6 +241,8 @@ namespace Ilhado
             if (lib == null) return null;
             GameObject fallback = view ? lib.muzzleFlashView : lib.muzzleFlashWorld;
             if (weapon == null || fx == null) return fallback;
+            GameObject conjured = weapon.magic != MagicKind.None && MagicLibrary.instance != null ? MagicLibrary.instance.FlashOf(weapon.magic, view) : null;
+            if (conjured != null) return conjured;
             GunVoice voice = GunAudio.VoiceOf(weapon);
             GameObject special = null;
             if (voice == GunVoice.Shotgun) special = view ? fx.flashViewShotgun : fx.flashWorldShotgun;

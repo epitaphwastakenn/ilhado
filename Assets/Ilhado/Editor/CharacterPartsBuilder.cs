@@ -148,6 +148,8 @@ namespace Ilhado.EditorTools
             for (int i = 0; i < CharacterGasMask.count; i++) pieces.Add(new Piece { group = CharacterPartGroup.Mask, variant = i + 1, mesh = CharacterGasMask.Build(i, bindposes) });
             Put(CharacterPartGroup.ViewArmRight, 0, s => CharacterArms.BuildArm(s, 1f), viewCrease);
             Put(CharacterPartGroup.ViewArmLeft, 0, s => CharacterArms.BuildArm(s, -1f), viewCrease);
+            Each(CharacterPartGroup.ViewArmRight, 1, 3, (s, i) => CharacterOpenArms.Build(s, 1f, i), skinCrease);
+            Each(CharacterPartGroup.ViewArmLeft, 1, 3, (s, i) => CharacterOpenArms.Build(s, -1f, i), skinCrease);
             Each(CharacterPartGroup.ViewWristRight, 1, CharacterTraits.CountOf(Trait.WristRight), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(1f)), viewCrease);
             Each(CharacterPartGroup.ViewWristLeft, 1, CharacterTraits.CountOf(Trait.WristLeft), (s, i) => CharacterAccessories.BuildWrist(s, i, CharacterArms.Frame(-1f)), viewCrease);
             foreach (ClothMesh cloth in CharacterPieces.Load(bindposes)) pieces.Add(new Piece { group = cloth.group, variant = cloth.variant, mesh = cloth.mesh });

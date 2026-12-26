@@ -39,7 +39,9 @@ namespace Ilhado
         Belt,
         Tank,
         Rockets,
-        None
+        None,
+        Crank,
+        Pour
     }
 
     [Serializable]

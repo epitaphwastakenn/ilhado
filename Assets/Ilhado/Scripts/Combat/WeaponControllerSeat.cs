@@ -7,7 +7,7 @@ namespace Ilhado
             PlayerSeat seat = player != null ? player.seat : null;
             if (seat == null || !seat.isPosed) return false;
             if (!seat.canShoot) return true;
-            if (isGunHeld) return false;
+            if (isGunHeld) return holdsMagic;
             return heldItem == null || !heldItem.isConsumable && heldItem.category != ItemCategory.Explosive;
         }
     }

@@ -255,6 +255,7 @@ namespace Ilhado
             shotEchoes.Clear();
             blowEchoes.Clear();
             ClearArtFx();
+            ClearMagic();
         }
 
         public override void OnDestroy()
@@ -263,6 +264,7 @@ namespace Ilhado
             DestroyScope();
             ClearAttachments();
             ClearArtFx();
+            ClearMagic();
             if (runtimeFists != null) Destroy(runtimeFists);
             base.OnDestroy();
         }
@@ -305,6 +307,7 @@ namespace Ilhado
             TickAbismo();
             UpdateBusterFx();
             UpdateHeavyFx();
+            UpdateMagicFx();
             UpdateAttachments(Time.deltaTime);
         }
 
@@ -397,6 +400,7 @@ namespace Ilhado
             CancelBolt();
             CancelCharge();
             CancelHeavy();
+            CancelMagic();
         }
 
         float DrawDuration()
@@ -525,6 +529,12 @@ namespace Ilhado
             if (weapon.isEnergy)
             {
                 UpdateBuster(weapon, time, blocked, drawn);
+                currentSpread = Mathf.Lerp(currentSpread, ComputeSpread(weapon), 1f - Mathf.Exp(-spreadSmoothing * dt));
+                return;
+            }
+            if (weapon.isMagic)
+            {
+                UpdateMagic(weapon, dt, time, blocked, drawn);
                 currentSpread = Mathf.Lerp(currentSpread, ComputeSpread(weapon), 1f - Mathf.Exp(-spreadSmoothing * dt));
                 return;
             }
@@ -1250,7 +1260,7 @@ namespace Ilhado
             float fov = AimFieldOfView(ads);
             ZoomLook(fov);
             motor.fovMultiplier = fov / Mathf.Max(1f, cachedFov) * (1f + fovKick * Mathf.Lerp(1f, 0.6f, ads));
-            motor.moveMultiplier = Mathf.Lerp(CarryMultiplier(heldWeapon), heldWeapon.adsMoveMultiplier, ads) * HeavyPace(heldWeapon);
+            motor.moveMultiplier = Mathf.Lerp(CarryMultiplier(heldWeapon), heldWeapon.adsMoveMultiplier, ads) * HeavyPace(heldWeapon) * MagicPace(heldWeapon);
         }
 
         void ResetMotorModifiers()
@@ -1691,8 +1701,10 @@ namespace Ilhado
                 hitscan = straight,
                 electric = (byte)Mathf.Clamp(StatInt(stats, StatId.ElectricBullets), 0, 3),
                 burnDps = Mathf.Clamp(StatValue(stats, StatId.FireBullets), 0f, 50f),
-                extra = weapon.fitted
+                extra = weapon.fitted,
+                magic = weapon.magic == MagicKind.Quarrel || weapon.magic == MagicKind.Shard ? (byte)weapon.magic : (byte)0
             };
+            if (!straight) spec.bounces = (byte)Mathf.Clamp(spec.bounces + weapon.rebounds, 0, 12);
             return weapon.isHeavy ? ShapeHeavy(weapon, stats, spec) : spec;
         }
 
@@ -1758,7 +1770,7 @@ namespace Ilhado
             }
         }
 
-        public static float FlashScale(WeaponDefinition weapon) => ClassFlash(weapon.weaponClass) * weapon.flashScale;
+        public static float FlashScale(WeaponDefinition weapon) => (weapon.magic == MagicKind.Quarrel ? 1f : ClassFlash(weapon.weaponClass)) * weapon.flashScale;
 
         static float ClassFlash(WeaponClass weaponClass)
         {
@@ -1770,6 +1782,7 @@ namespace Ilhado
                 case WeaponClass.Sniper: return 1.5f;
                 case WeaponClass.Lmg: return 1.1f;
                 case WeaponClass.Bow:
+                case WeaponClass.Magic:
                 case WeaponClass.Cannon: return 0f;
                 default: return 1f;
             }
@@ -1781,6 +1794,7 @@ namespace Ilhado
             switch (weapon.weaponClass)
             {
                 case WeaponClass.Bow:
+                case WeaponClass.Magic:
                 case WeaponClass.Cannon: return false;
                 case WeaponClass.Pistol: return weapon.magazineSize > 6;
                 case WeaponClass.Shotgun: return weapon.fireMode == FireMode.Pump;

@@ -147,11 +147,13 @@ namespace Ilhado
                     if (weapon.parts[i].kind == PartKind.Round) frame.parts[i].visible = tube++ < ammo;
                 }
             }
+            if (weapon.reloadStyle == ReloadStyle.Pour) RestCharge(weapon, ammo, frame);
             if (ammo <= 0) Spend(weapon, frame);
         }
 
         static void Spend(WeaponDefinition weapon, ReloadFrame frame)
         {
+            if (weapon.reloadStyle == ReloadStyle.Crank) SpendCrank(weapon, frame);
             int slide = Find(weapon, PartKind.Slide);
             if (weapon.reloadStyle == ReloadStyle.Bow)
             {
@@ -223,6 +225,12 @@ namespace Ilhado
                     break;
                 case ReloadStyle.Rockets:
                     Rockets(now);
+                    break;
+                case ReloadStyle.Crank:
+                    Crank(now);
+                    break;
+                case ReloadStyle.Pour:
+                    Pour(now);
                     break;
                 case ReloadStyle.None:
                     break;

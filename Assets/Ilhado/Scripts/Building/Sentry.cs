@@ -60,7 +60,7 @@ namespace Ilhado
         public WeaponDefinition weapon => IsServer ? gun : shownWeapon;
         public override string killerName => gunItem != null ? "uma sentinela com " + gunItem.displayName : "uma sentinela";
         public override bool switches => true;
-        public override string refusal => "Na sentinela só cabem armas de fogo e munição.";
+        public override string refusal => "Na sentinela só cabem armas de fogo e munição. Arma mágica só obedece a uma mão viva.";
         public override float playerDamage => PvpDamage.multiplier * (gun != null ? gun.pvpScale : 1f);
 
         void Awake()
@@ -97,7 +97,7 @@ namespace Ilhado
 
         public override bool Takes(ItemDefinition item) => item != null && (item.category == ItemCategory.Ammo || IsGun(item));
 
-        static bool IsGun(ItemDefinition item) => item != null && item.weapon != null && item.weapon.isGun;
+        static bool IsGun(ItemDefinition item) => item != null && item.weapon != null && item.weapon.isGun && !item.weapon.isMagic;
 
         public override string Prompt(PlayerAgent viewer)
         {

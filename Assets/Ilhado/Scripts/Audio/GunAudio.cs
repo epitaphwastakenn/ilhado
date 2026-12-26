@@ -21,7 +21,9 @@ namespace Ilhado
         Rocket,
         Suppressed,
         Tank,
-        Autocannon
+        Autocannon,
+        SiegeBow,
+        Shards
     }
 
     [DisallowMultipleComponent]
@@ -94,7 +96,9 @@ namespace Ilhado
             new Profile(SfxId.RocketLaunch, SfxId.RocketLaunch, SfxId.GunShotgunFar, SfxId.GunTailLarge, 450f),
             new Profile(SfxId.GunSuppressedClose, SfxId.GunSuppressedNear, SfxId.GunSuppressedNear, SfxId.GunSuppressedNear, 75f),
             new Profile(SfxId.TankShot, SfxId.TankShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 1100f),
-            new Profile(SfxId.AutocannonShot, SfxId.AutocannonShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 900f)
+            new Profile(SfxId.AutocannonShot, SfxId.AutocannonShot, SfxId.GunFiftyFar, SfxId.GunTailLarge, 900f),
+            new Profile(SfxId.CrossbowShot, SfxId.CrossbowShot, SfxId.CrossbowShot, SfxId.CrossbowShot, 60f),
+            new Profile(SfxId.ShardShot, SfxId.ShardShot, SfxId.GunShotgunFar, SfxId.GunTailLarge, 420f)
         };
 
         public static GunAudio instance { get; private set; }

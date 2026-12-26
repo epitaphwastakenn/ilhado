@@ -95,6 +95,7 @@ namespace Ilhado
             UpdateNameAnchor(alive, dt);
             UpdateSlide(dt, alive);
             if (agent.weapon != null) agent.weapon.LateArts();
+            if (agent.weapon != null) agent.weapon.LateMagic();
             if (!agent.IsOwner) RemoteSounds(dt, alive);
         }
 
@@ -199,6 +200,7 @@ namespace Ilhado
             model.boltProgress = alive && agent.weapon != null ? agent.weapon.boltProgress01 : 0f;
             model.cannonCharging = alive && agent.weapon != null && agent.weapon.showsCharge;
             model.heavyPower = alive && agent.weapon != null ? agent.weapon.heavy01 : 0f;
+            model.magicPower = alive && agent.weapon != null ? agent.weapon.magic01 : 0f;
             model.bowEmpty = agent.weapon != null && agent.weapon.bowEmpty;
             model.rocketsLeft = agent.weapon != null ? agent.weapon.rocketsSeen : int.MaxValue;
             model.meleeAct = alive && agent.weapon != null ? agent.weapon.act : null;

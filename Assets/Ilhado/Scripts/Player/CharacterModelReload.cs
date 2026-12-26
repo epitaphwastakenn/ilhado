@@ -19,7 +19,7 @@ namespace Ilhado
         float bowReadyUntil;
 
         public bool bowEmpty { get; set; }
-        bool bowSlack => bowSpent || bowEmpty && Time.time > bowReadyUntil && heldGun != null && heldGun.reloadStyle == ReloadStyle.Bow;
+        bool bowSlack => bowSpent || bowEmpty && Time.time > bowReadyUntil && ReloadMotion.ShowsEmpty(heldGun);
 
         bool isReloading => actionActive && actionTime >= 0f && currentAction == AvatarAction.Reload && heldItem != null && heldItem == reloadItem && heldGun != null;
 
@@ -78,10 +78,11 @@ namespace Ilhado
         {
             bool pistol = holdStyle == HoldStyle.Pistol;
             reloadPosed = true;
-            Vector3 station = poseChest + poseAim * (pistol ? new Vector3(-0.01f, -0.02f, 0.36f) : new Vector3(0.05f, -0.1f, 0.27f));
+            bool standing = heldGun.reloadStyle == ReloadStyle.Pour;
+            Vector3 station = standing ? poseChest + new Vector3(0.04f, -0.46f, 0.32f) : poseChest + poseAim * (pistol ? new Vector3(-0.01f, -0.02f, 0.36f) : new Vector3(0.05f, -0.1f, 0.27f));
             poseGrip = Vector3.Lerp(poseGrip, station, reload.pose) + poseAim * reload.kick;
-            Quaternion tilt = Quaternion.Euler(new Vector3(reload.euler.x * 0.8f, reload.euler.y * 0.5f, reload.euler.z * 0.9f) + reload.kickEuler);
-            poseRotation = Quaternion.Slerp(poseRotation, poseAim, reload.pose) * tilt;
+            Quaternion tilt = Quaternion.Euler(new Vector3(reload.euler.x * (standing ? 0.86f : 0.8f), reload.euler.y * 0.5f, reload.euler.z * 0.9f) + reload.kickEuler);
+            poseRotation = Quaternion.Slerp(poseRotation, standing ? Quaternion.identity : poseAim, reload.pose) * tilt;
             poseLeftItem = reload.left.From(poseLeftItem);
             poseLeftBend = Vector3.Lerp(poseLeftBend, new Vector3(-0.75f, -0.75f, -0.05f), reload.left.weight);
             if (reload.left.stow <= 0f) return;

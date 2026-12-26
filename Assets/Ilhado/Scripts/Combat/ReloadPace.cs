@@ -58,7 +58,8 @@ namespace Ilhado
             if (weapon == null || !weapon.usesAmmo || weapon.ammoItem == null) return false;
             switch (weapon.reloadStyle)
             {
-                case ReloadStyle.Shells: return true;
+                case ReloadStyle.Shells:
+                case ReloadStyle.Pour: return true;
                 case ReloadStyle.Rockets: return ReloadMotion.Find(weapon, PartKind.Round) >= 0;
                 case ReloadStyle.Break: return ReloadMotion.Find(weapon, PartKind.Barrels) >= 0;
                 case ReloadStyle.Cylinder: return ReloadMotion.Find(weapon, PartKind.Cylinder) >= 0;
@@ -73,6 +74,7 @@ namespace Ilhado
             switch (weapon.reloadStyle)
             {
                 case ReloadStyle.Rockets: return new ReloadPace(whole, capacity, 0.5f, 0.42f, 0.42f, 0.55f, 0.8f);
+                case ReloadStyle.Pour: return new ReloadPace(whole, capacity, 0.42f, 0.55f, 0.42f, 0.7f, 1f);
                 case ReloadStyle.Break: return new ReloadPace(whole, capacity, 0.62f, 0.46f, 0.46f, 0.36f, 0.7f);
                 case ReloadStyle.Cylinder: return new ReloadPace(whole, capacity, 0.72f, 0.36f, 0.36f, 0.38f, 0.75f);
                 case ReloadStyle.TopLoad: return new ReloadPace(whole, capacity, 0.52f, 0.46f, 0.46f, 0.5f, 0.64f);

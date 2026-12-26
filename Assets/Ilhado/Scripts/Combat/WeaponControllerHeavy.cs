@@ -78,7 +78,7 @@ namespace Ilhado
             get
             {
                 WeaponDefinition weapon = heldWeapon;
-                if (weapon == null || weapon.reloadStyle != ReloadStyle.Bow) return false;
+                if (!ReloadMotion.ShowsEmpty(weapon)) return false;
                 return IsOwner ? ammoInMagazine <= 0 : shownLoad.Value == 1;
             }
         }
@@ -99,7 +99,7 @@ namespace Ilhado
         {
             int value = 0;
             if (weapon != null && weapon.action == WeaponAction.Rocket) value = Mathf.Clamp(ammoInMagazine, 0, 254) + 1;
-            else if (weapon != null && (weapon.action == WeaponAction.Beam || weapon.reloadStyle == ReloadStyle.Bow) && ammoInMagazine <= 0) value = 1;
+            else if (weapon != null && (weapon.action == WeaponAction.Beam || ReloadMotion.ShowsEmpty(weapon)) && ammoInMagazine <= 0) value = 1;
             if (IsSpawned && shownLoad.Value != value) shownLoad.Value = (byte)value;
         }
 

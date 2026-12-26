@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Ilhado
 {
-    public class Crosshair : MonoBehaviour, IHudElement
+    public partial class Crosshair : MonoBehaviour, IHudElement
     {
         public float armLength = 12f;
         public float armThickness = 2f;
@@ -74,6 +74,7 @@ namespace Ilhado
             }
             gap = minGap;
             PlaceArms(minGap);
+            BuildPips();
             GameEvents.hitConfirmed += OnHitConfirmed;
         }
 
@@ -131,8 +132,9 @@ namespace Ilhado
             bool gun = definition != null && definition.isGun;
             bool thirdPerson = player.cameraRig != null && player.cameraRig.isThirdPerson;
             bool building = player.buildTool != null && player.buildTool.isActive;
-            float aim = gun && !thirdPerson && !definition.isEnergy && definition.action != WeaponAction.Beam ? Mathf.Clamp01(weapon.aimBlend) : 0f;
-            float armsAlpha = gun && !building ? 1f - aim : 0f;
+            ShowPips(weapon, building ? null : definition, dt);
+            float aim = gun && !thirdPerson && !definition.isEnergy && !definition.isMagic && definition.action != WeaponAction.Beam ? Mathf.Clamp01(weapon.aimBlend) : 0f;
+            float armsAlpha = gun && !building && definition.magic != MagicKind.Fall ? 1f - aim : 0f;
             if (!Mathf.Approximately(armsGroup.alpha, armsAlpha)) armsGroup.alpha = armsAlpha;
             float dotAlpha = 1f - aim;
             if (!Mathf.Approximately(dotGroup.alpha, dotAlpha)) dotGroup.alpha = dotAlpha;

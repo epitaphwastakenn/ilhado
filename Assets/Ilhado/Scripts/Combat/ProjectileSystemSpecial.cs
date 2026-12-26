@@ -53,6 +53,7 @@ namespace Ilhado
         {
             discharges.Clear();
             strikes.Clear();
+            ReleaseMagic();
             if (sparkTrail != null) Destroy(sparkTrail.gameObject);
             if (emberTrail != null) Destroy(emberTrail.gameObject);
         }
@@ -212,6 +213,7 @@ namespace Ilhado
         void SpecialImpact(ProjectileSpec spec, Vector3 point, Vector3 normal, bool lead)
         {
             SpecialShotLibrary fx = SpecialShotLibrary.instance;
+            if (spec.magic > 0) MagicImpact(spec, point, normal);
             if (fx == null) return;
             if (spec.plasma > 0)
             {

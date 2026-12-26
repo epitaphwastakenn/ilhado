@@ -114,6 +114,7 @@ namespace Ilhado
             Discard(viewMeshLeft);
             Discard(viewSleeveRight);
             Discard(viewSleeveLeft);
+            DropPalms();
         }
 
         static void Discard(Object target)
@@ -321,6 +322,7 @@ namespace Ilhado
             viewMeshLeft = mirrored ? order.viewRight.Flipped().ToMesh("CharacterViewLeft", viewBounds, null) : order.viewLeft.ToMesh("CharacterViewLeft", viewBounds, null);
             viewSleeveRight = (mirrored ? order.viewLeft : order.viewRight).ToSleeve("MangaDireita", 1, viewBounds);
             viewSleeveLeft = (mirrored ? order.viewRight : order.viewLeft).ToSleeve("MangaEsquerda", -1, viewBounds);
+            TakePalms(order);
             viewTexture = order.viewPaint;
             order.viewPaint = null;
             if (viewMaterial == null) viewMaterial = new Material(lookMaterial) { name = "CharacterView" };

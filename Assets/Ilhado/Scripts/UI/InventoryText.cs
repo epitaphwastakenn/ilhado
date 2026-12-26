@@ -102,6 +102,9 @@ namespace Ilhado
 
         public static string WeaponName(WeaponDefinition weapon)
         {
+            if (weapon.isMagic) return "Arma mágica";
+            if (weapon.magic == MagicKind.Shard) return "Arcabuz";
+            if (weapon.magic == MagicKind.Quarrel) return "Besta de cerco";
             switch (weapon.action)
             {
                 case WeaponAction.Beam:
@@ -126,6 +129,7 @@ namespace Ilhado
                 case WeaponClass.Melee: return "Corpo a corpo";
                 case WeaponClass.Tool: return "Ferramenta";
                 case WeaponClass.Cannon: return "Canhão de braço";
+                case WeaponClass.Magic: return "Arma mágica";
                 default: return "Arremessável";
             }
         }
@@ -308,7 +312,8 @@ namespace Ilhado
             WeaponDefinition weapon = definition.weapon;
             if (weapon != null)
             {
-                if (weapon.isEnergy) AppendEnergy(sb, weapon);
+                if (weapon.isMagic) AppendMagic(sb, weapon);
+                else if (weapon.isEnergy) AppendEnergy(sb, weapon);
                 else if (weapon.isGun)
                 {
                     AppendGun(sb, WeaponFit.Of(definition, stack.extra), stack);
@@ -450,10 +455,41 @@ namespace Ilhado
             if (weapon.ignoresMods) Bullet(sb, "Melhorias não mudam nada nesta arma", infoHex);
         }
 
+        static void AppendMagic(StringBuilder sb, WeaponDefinition weapon)
+        {
+            int casts = MagicRules.CastsIn(weapon, 1f);
+            string whole = InventoryUi.Number(Mathf.Round(10f / weapon.energyRate) * 0.1f) + " s";
+            switch (weapon.magic)
+            {
+                case MagicKind.Lume:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage) + "</b> por lume, ou <b>" + InventoryUi.Number(weapon.damage * weapon.chargeDamage.x) + " × 3</b> segurando");
+                    Line(sb, "Disparo", "Toque para um, segure para juntar até três");
+                    Line(sb, "Voo", "Curva atrás do que está na mira");
+                    break;
+                case MagicKind.Fall:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage) + "</b> no meio do círculo");
+                    Line(sb, "Raio", InventoryUi.Number(weapon.explosionRadius) + " m");
+                    Line(sb, "Disparo", "Segure para marcar o chão e solte. Cai em " + InventoryUi.Number(MagicRules.fallSeconds) + " s");
+                    break;
+                case MagicKind.Void:
+                    Line(sb, "Dano", "<b>" + InventoryUi.Number(weapon.damage) + "</b> quando se fecha");
+                    Line(sb, "Puxa", "A até " + InventoryUi.Number(MagicRules.voidReach) + " m, por " + InventoryUi.Number(MagicRules.voidSeconds) + " s");
+                    Line(sb, "Raio", InventoryUi.Number(weapon.explosionRadius) + " m");
+                    Line(sb, "Disparo", "Segure e solte. Toque de novo para abrir no ar");
+                    break;
+            }
+            Line(sb, "Energia", casts + " usos, cheia de novo em " + whole);
+            Line(sb, "Munição", "Nenhuma, enche sozinha");
+            Line(sb, "Alcance", InventoryUi.Number(Mathf.Round(weapon.range)) + " m");
+            if (weapon.magic == MagicKind.Lume && weapon.headshotMultiplier > 1f) Line(sb, "Na cabeça", "×" + InventoryUi.Number(weapon.headshotMultiplier));
+            Bullet(sb, "Não machuca construções", infoHex);
+            Bullet(sb, "Não serve em sentinela", infoHex);
+        }
+
         static string ReloadText(WeaponDefinition weapon)
         {
             string time = InventoryUi.Number(weapon.reloadTime) + " s";
-            return weapon.magazineSize > 1 && ReloadPace.Singles(weapon) ? time + " <color=" + dimHex + "><nobr>(" + (weapon.reloadStyle == ReloadStyle.Rockets ? "um" : "uma") + " por vez)</nobr></color>" : time;
+            return weapon.magazineSize > 1 && ReloadPace.Singles(weapon) ? time + " <color=" + dimHex + "><nobr>(" + (weapon.reloadStyle is ReloadStyle.Rockets or ReloadStyle.Pour ? "um" : "uma") + " por vez)</nobr></color>" : time;
         }
 
         static void AppendGun(StringBuilder sb, WeaponDefinition weapon, ItemStack stack)
@@ -466,6 +502,8 @@ namespace Ilhado
             string damage = InventoryUi.Number(weapon.damage);
             if (weapon.pellets > 1) damage += " × " + weapon.pellets + " projéteis";
             Line(sb, "Dano", "<b>" + damage + "</b>");
+            if (weapon.magic == MagicKind.Quarrel) Line(sb, "Estouro de luz", "<b>" + InventoryUi.Number(weapon.explosionDamage) + "</b> em " + InventoryUi.Number(weapon.explosionRadius) + " m, um instante depois de cravar");
+            if (weapon.rebounds > 0) Line(sb, "Quique", weapon.rebounds == 1 ? "Uma vez em pedra e parede" : weapon.rebounds + " vezes em pedra e parede");
             string rate = weapon.fireMode == FireMode.Auto || weapon.fireMode == FireMode.Burst ? InventoryUi.Number(weapon.fireRate) + " tiros/s" : "até " + InventoryUi.Number(weapon.fireRate) + " tiros/s";
             Line(sb, "Disparo", FireModeName(weapon.fireMode) + " · " + rate);
             string magazine = weapon.magazineSize.ToString();

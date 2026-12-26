@@ -180,6 +180,7 @@ namespace Ilhado
                 LayOnBody(handLeft, idle.fingersLeft, idle.palmLeft, -1f);
             }
             LayOnHolster();
+            LayMagic();
             palmRight = handRight.position - handRight.up * handLength;
             palmLeft = handLeft.position - handLeft.up * handLength;
             Extend(handRight, rightShape, 1f);
@@ -195,7 +196,7 @@ namespace Ilhado
 
         void SeatItem()
         {
-            if (!holdsItem || holdPoint == null || handRight == null || holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Melee) return;
+            if (!holdsItem || holdPoint == null || handRight == null || holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Magic || holdStyle == HoldStyle.Melee) return;
             if (SeatCan()) return;
             ItemSeat seat = SeatOf(heldItem, heldFilter.sharedMesh, heldFilter.transform.localRotation);
             Transform held = heldFilter.transform;
@@ -379,6 +380,7 @@ namespace Ilhado
             if (holsterBlend > 0.01f) return HandShape.Lerp(FreeShape(), triggerShape, holsterBlend);
             if (actionActive && Punching() || fistsRaised > 0.3f && holdStyle == HoldStyle.None) return fistShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handRight, idleBlend);
+            if (rightPalmTurn > 0f && holdsMagic) return HandShape.Lerp(FreeShape(), spellShape, magicBlend);
             if (holdsItem)
             {
                 switch (holdStyle)
@@ -388,6 +390,7 @@ namespace Ilhado
                     case HoldStyle.Cannon:
                         return HandShape.Lerp(triggerShape, holdShape, RightAway() * 1.6f);
                     case HoldStyle.Melee:
+                    case HoldStyle.Magic:
                         return gripShape;
                     default:
                         return itemGirth < 0.036f ? HandShape.Lerp(gripShape, holdShape, Mathf.InverseLerp(0.014f, 0.036f, itemGirth)) : HandShape.Lerp(holdShape, wideShape, Mathf.InverseLerp(0.036f, 0.075f, itemGirth));
@@ -400,6 +403,7 @@ namespace Ilhado
         {
             if (seatDrives) return gripShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handLeft, idleBlend);
+            if (leftPalmTurn > 0f && holdsMagic) return HandShape.Lerp(FreeShape(), MagicLeftShape(), leftPalmTurn * magicBlend);
             if (holdsItem && reloadPosed) return HandShape.Lerp(supportShape, holdShape, Mathf.Max(reload.left.weight, reload.left.stow) * 1.5f);
             if (holdsItem && leftAttach > 0.5f) return holdStyle == HoldStyle.Melee || can != null && can.twoHands ? gripShape : supportShape;
             if (actionActive && Punching() || fistsRaised > 0.3f && holdStyle == HoldStyle.None) return fistShape;
@@ -422,6 +426,7 @@ namespace Ilhado
         {
             if (support && can != null) return can.twoHands ? holdPoint.up : holdPoint.right;
             if (holdStyle == HoldStyle.Melee || support && holdStyle != HoldStyle.Pistol) return busy > 0f ? Vector3.Slerp(holdPoint.forward, holdPoint.up, busy) : holdPoint.forward;
+            if (holdStyle == HoldStyle.Magic) return holdPoint.rotation * staffShaft;
             if (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon) return (holdPoint.up + holdPoint.forward * 0.28f).normalized;
             if (can != null && !can.twoHands) return holdPoint.forward;
             return holdPoint.up;

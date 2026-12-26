@@ -104,6 +104,7 @@ namespace Ilhado
             public CharacterAssembly body;
             public CharacterAssembly viewRight;
             public CharacterAssembly viewLeft;
+            public readonly CharacterAssembly[] palms = new CharacterAssembly[4];
             public Color32[] pixels;
             public Color32[] viewPixels;
             public volatile bool cancelled;
@@ -258,6 +259,11 @@ namespace Ilhado
             order.viewRight.BuildView(order.profile, order.wear, true);
             order.viewLeft = RentAssembly();
             order.viewLeft.BuildView(order.profile, order.wear, false);
+            for (int i = 0; i < order.palms.Length && CharacterLibrary.Has(CharacterPartGroup.ViewArmRight, 1); i++)
+            {
+                order.palms[i] = RentAssembly();
+                order.palms[i].BuildView(order.profile, order.wear, i < 2, 1 + i % 2);
+            }
             order.viewPixels = RentSheet(playerWidth);
             CharacterPaint.PaintView(order.viewPixels, playerWidth, playerWidth * 3 / 4, order.profile, order.wear);
             Shrink(order.viewPixels, playerWidth, playerWidth * 3 / 4);
@@ -333,6 +339,7 @@ namespace Ilhado
                 Return(ref order.body);
                 Return(ref order.viewRight);
                 Return(ref order.viewLeft);
+                for (int i = 0; i < order.palms.Length; i++) Return(ref order.palms[i]);
                 Return(ref order.pixels, order.width);
                 Return(ref order.viewPixels, playerWidth);
             }
@@ -341,7 +348,7 @@ namespace Ilhado
         static void Return(ref CharacterAssembly assembly)
         {
             if (assembly == null) return;
-            if (assemblies.Count < 6) assemblies.Push(assembly);
+            if (assemblies.Count < 8) assemblies.Push(assembly);
             else assembly.Release();
             assembly = null;
         }
