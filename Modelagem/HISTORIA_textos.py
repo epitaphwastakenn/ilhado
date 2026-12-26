@@ -131,9 +131,13 @@ def write(entries):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    source = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8-sig'))
-    entries = source if isinstance(source, list) else source.get('papers') or source.get('documentos') or []
-    banned = [w.strip() for w in Path(sys.argv[2]).read_text(encoding='utf-8').splitlines() if w.strip()] if len(sys.argv) > 2 else []
+    entries, banned = [], []
+    for name in sys.argv[1:]:
+        text = Path(name).read_text(encoding='utf-8-sig')
+        if name.endswith('.json'):
+            source = json.loads(text)
+            entries += source if isinstance(source, list) else source.get('papers') or source.get('documentos') or []
+        else: banned += [w.strip() for w in text.splitlines() if w.strip()]
     errors, notes = check(entries, banned)
     for note in notes: print('AVISO', note)
     for error in errors: print('ERRO', error)

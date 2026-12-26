@@ -28,5 +28,17 @@
   "abismo_vila": { "maps": ["abismo"], "sites": ["Vila Candeia"], "tags": ["Office"] },
   "abismo_ferro": { "maps": ["abismo"], "sites": ["Terraço de Ferro"], "tags": ["Military"] },
   "abismo_nicho": { "maps": ["abismo"], "sites": ["Necrópole"], "tags": ["Church"] },
-  "abismo_posto": { "maps": ["abismo"], "sites": ["Posto"], "tags": ["Office"] }
+  "abismo_posto": { "maps": ["abismo"], "sites": ["Posto"], "tags": ["Office"] },
+  "abismo_acordo": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Office"] },
+  "abismo_catalogo": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Office"] },
+  "abismo_cripta": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Church"] },
+  "abismo_trono": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Camp"] },
+  "abismo_conselho": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Office"] },
+  "abismo_celas": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Police"] },
+  "abismo_cozinha": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Kitchen"] },
+  "abismo_ferreiro": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Tools"] },
+  "abismo_farol": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Camp"] },
+  "abismo_sino": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Church"] },
+  "abismo_andaime": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Camp"] },
+  "abismo_ultimo": { "maps": ["abismo"], "sites": ["Cidadela"], "tags": ["Camp"] }
 }

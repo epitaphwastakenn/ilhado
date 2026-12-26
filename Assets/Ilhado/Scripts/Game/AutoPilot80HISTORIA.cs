@@ -24,7 +24,9 @@ namespace Ilhado
             AutoPilot.RegisterMode("historia80Lugar", (pilot, player, t) => Begin(pilot, t, () => Places(pilot, player)));
             AutoPilot.RegisterMode("historia80Volta", (pilot, player, t) => Begin(pilot, t, () => Reloaded(pilot)));
             AutoPilot.RegisterMode("historia80Rede", (pilot, player, t) => Begin(pilot, t, () => Share(pilot, player)));
+            AutoPilot.RegisterMode("historia80Fixos", (pilot, player, t) => Begin(pilot, t, () => Fixed(pilot, player)));
             AutoPilot.ShareMode("historia80Rede");
+            AutoPilot.ShareMode("historia80Fixos");
         }
 
         static void Begin(AutoPilot pilot, float t, Func<IEnumerator> routine)
@@ -108,14 +110,14 @@ namespace Ilhado
             {
                 yield return Resize(pilot, size.x, size.y);
                 string tag = size.y + "_";
-                foreach (int amount in new[] { 1, 7, 48 })
+                foreach (int amount in new[] { 1, 7, SecretPapers.all.Length })
                 {
                     SecretJournal.Forget();
                     int learned = 0;
                     for (int i = 0; i < SecretPapers.coreIds.Count && learned < amount; i++) if (SecretJournal.Learn(SecretPapers.coreIds[i])) learned++;
                     int others = amount > 13 ? amount - 1 : amount;
                     for (int i = 0; i < SecretPapers.all.Length && learned < others; i++) if (SecretJournal.Learn(SecretPapers.all[i].id)) learned++;
-                    if (amount == 48) yield return new WaitForSeconds(2f);
+                    if (amount > 13) yield return new WaitForSeconds(2f);
                     float started = Time.realtimeSinceStartup;
                     Game.ui.OpenJournal();
                     Canvas.ForceUpdateCanvases();
@@ -125,7 +127,7 @@ namespace Ilhado
                     yield return null;
                     Button[] sheets = Sheets();
                     Check(pilot, sheets.Length == amount, $"{tag}{sheets.Length} folhas de {amount}, {spent:0} ms para abrir");
-                    if (amount == 48) yield return Walk(pilot, tag, sheets);
+                    if (amount > 13) yield return Walk(pilot, tag, sheets);
                     Game.ui.CloseAll();
                     yield return null;
                 }
@@ -142,6 +144,7 @@ namespace Ilhado
             Check(pilot, window.InverseTransformPoint(corners[0]).y > window.rect.yMin && window.InverseTransformPoint(corners[1]).y < window.rect.yMax, tag + "janela inteira dentro da tela");
             UiCoreStyle.Select(sheets[0]);
             yield return null;
+            int foot = (sheets.Length - 1) / 5 * 5;
             int hidden = 0;
             int moves = 0;
             GameObject last = null;
@@ -155,15 +158,15 @@ namespace Ilhado
                 if (!InView((RectTransform)EventSystem.current.currentSelectedGameObject.transform)) hidden++;
                 if (moves == 4)
                 {
-                    pilot.Shot(tag + "48_b_meio");
+                    pilot.Shot(tag + sheets.Length + "_b_meio");
                     yield return null;
                 }
             }
-            Check(pilot, hidden == 0 && last == sheets[45].gameObject, $"{tag}controle desce até a última fila em {moves} passos, {hidden} vezes fora da vista");
-            for (int i = 0; i < 2; i++) ExecuteEvents.Execute(EventSystem.current.currentSelectedGameObject, new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Right, moveVector = Vector2.right }, ExecuteEvents.moveHandler);
+            Check(pilot, hidden == 0 && last == sheets[foot].gameObject, $"{tag}controle desce até a última fila em {moves} passos, {hidden} vezes fora da vista");
+            for (int i = foot; i < sheets.Length - 1; i++) ExecuteEvents.Execute(EventSystem.current.currentSelectedGameObject, new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Right, moveVector = Vector2.right }, ExecuteEvents.moveHandler);
             yield return new WaitForSeconds(0.4f);
-            Check(pilot, EventSystem.current.currentSelectedGameObject == sheets[47].gameObject, tag + "controle chega à última folha");
-            pilot.Shot(tag + "48_c_fim");
+            Check(pilot, EventSystem.current.currentSelectedGameObject == sheets[sheets.Length - 1].gameObject, tag + "controle chega à última folha");
+            pilot.Shot(tag + sheets.Length + "_c_fim");
             yield return null;
             sheets[40].onClick.Invoke();
             yield return new WaitForSeconds(0.6f);
@@ -304,6 +307,47 @@ namespace Ilhado
             yield return new WaitForSeconds(2f);
             Check(pilot, vault.placed.Count != first && Drawn() == vault.placed.Count, $"renovação chega ao convidado: {first} para {vault.placed.Count}, desenhados {Drawn()}");
             pilot.Note("FIM " + Listing());
+            pilot.Leave();
+        }
+
+        static IEnumerator Fixed(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            player.vitals.godMode = true;
+            yield return Running();
+            yield return new WaitForSeconds(2f);
+            Biome biome = Game.world.map.biome;
+            SecretPlace[] places = SecretSpots.papers.ToArray();
+            pilot.Note("FIXOS " + string.Join(" | ", places.OrderBy(place => place.tone, StringComparer.Ordinal).ThenBy(place => place.position.x).Select(place => $"{place.tone} {place.position.x:0.00} {place.position.y:0.00} {place.position.z:0.00} {Mathf.Repeat(place.yaw, 360f):0}")));
+            pilot.Note("SORTEADOS " + Listing());
+            string prefix = biome == Biome.Cavern ? "abismo_" : biome == Biome.Tundra ? "tundra_" : biome == Biome.Desert ? "deserto_" : "ilha_";
+            string[] absent = SecretPapers.all.Where(info => info.id.StartsWith(prefix) && !places.Any(place => place.tone == info.id) && !SecretVault.instance.placed.ToEnumerable().Any(paper => paper.id == info.id)).Select(info => info.id).ToArray();
+            Check(pilot, absent.Length == 0, $"{places.Length} fixos, {SecretVault.instance.placed.Count} sorteados, sem lugar: {string.Join(", ", absent)}");
+            string[] twice = places.GroupBy(place => place.tone).Where(group => group.Count() > 1).Select(group => group.Key).ToArray();
+            Check(pilot, twice.Length == 0, "sem papel repetido " + string.Join(", ", twice));
+            if (Game.isServer && Game.ui.headless)
+            {
+                while (Game.players.Count < 2) yield return null;
+                while (Game.players.Count > 1) yield return null;
+                pilot.Leave();
+                yield break;
+            }
+            SecretJournal.Forget();
+            foreach (SecretPlace place in places)
+            {
+                SecretPaper sheet = Object.FindObjectsByType<SecretPaper>(FindObjectsInactive.Exclude).FirstOrDefault(one => one.paperId == place.tone && (one.transform.position - place.position).sqrMagnitude < 0.0001f);
+                Vector3 way = Quaternion.Euler(0f, place.yaw, 0f) * Vector3.forward;
+                Vector3 eye = place.position + (place.stand > 0.5f ? way * 1.1f + Vector3.up * 0.1f : Vector3.up * 0.9f - way * 0.7f);
+                yield return AutoPilot7ZONAS.Gaze(pilot, player, "x_" + place.tone, eye, place.position, 1.2f);
+                player.motor.Teleport(eye + player.transform.position - player.eyePosition, place.yaw);
+                bool seen = sheet != null && sheet.GetPrompt(player) == "[E] Ler";
+                if (seen) sheet.Interact(player);
+                yield return null;
+                Check(pilot, seen && SecretJournal.Knows(place.tone), $"{place.tone}: {(sheet == null ? "sem folha" : seen ? "lê" : "tapado")}");
+                Game.ui.CloseAll();
+                yield return null;
+            }
+            SecretJournal.Forget();
             pilot.Leave();
         }
     }
