@@ -237,6 +237,7 @@ namespace Ilhado
             }
             stageClock += dt;
             float t = stageClock;
+            AutoPilotFilme.Watch(this, t);
             if (meleeTest)
             {
                 RunMeleeTest(player, t);
@@ -329,6 +330,7 @@ namespace Ilhado
             }
             stageClock += dt;
             float t = stageClock;
+            AutoPilotFilme.Watch(this, t);
             if (meleeTest)
             {
                 if (Once("listen"))
@@ -939,6 +941,27 @@ namespace Ilhado
 
         bool offscreen;
         RenderTexture capture;
+
+        internal RenderTexture picture => capture;
+
+        internal void Fit(int width, int height)
+        {
+            if (Screen.width != width || Screen.height != height) Screen.SetResolution(width, height, FullScreenMode.Windowed);
+        }
+
+        internal bool Fits(int width, int height)
+        {
+            if (!offscreen || capture == null) return false;
+            if (capture.width == width && capture.height == height) return true;
+            if (Screen.width != width || Screen.height != height) return false;
+            RenderTexture before = capture;
+            capture = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            capture.Create();
+            Game.pixels.screenCamera.targetTexture = capture;
+            before.Release();
+            Destroy(before);
+            return false;
+        }
 
         // A minimized swap chain may never present. Composite the same canvases into a texture.
         void ConfigureCapture()
