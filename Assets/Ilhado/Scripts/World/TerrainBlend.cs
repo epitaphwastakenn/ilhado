@@ -14,6 +14,7 @@ namespace Ilhado
         Material groundMaterial;
 
         public Texture groundColorTexture => groundMaterial != null ? groundMaterial.mainTexture : null;
+        public Material groundSkin => groundMaterial;
 
         void BlendGround()
         {

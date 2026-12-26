@@ -109,6 +109,12 @@ namespace Ilhado
 
         void ReadFootprint(bool grow)
         {
+            if (keeled)
+            {
+                footCenter = Vector2.zero;
+                footHalf = keelHalf;
+                return;
+            }
             Collider[] parts = footParts;
             var min = new Vector2(float.MaxValue, float.MaxValue);
             var max = new Vector2(float.MinValue, float.MinValue);
@@ -238,6 +244,7 @@ namespace Ilhado
         public bool MoveTowards(Vector3 point, float speedMultiplier, float dt)
         {
             if (!IsServer) return false;
+            if (keeled) return SailTowards(point, speedMultiplier, dt);
             Vector3 position = transform.position;
             Vector3 delta = point - position;
             delta.y = 0f;

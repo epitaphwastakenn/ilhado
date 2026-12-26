@@ -214,6 +214,7 @@ namespace Ilhado
                 case StatId.GeodeBurst: return "Crava um cristal por acerto; o 5º estoura todos com " + n + "% do dano somado, em 4 m";
                 case StatId.FireBullets: return "Incendeia: " + n + " de dano por segundo durante 4 s";
                 case StatId.EchoShot: return "Cada tiro ou golpe se repete 0,4 s depois com " + n + "% do dano";
+                case StatId.GhostCannon: return "A cada " + WeaponController.cannonEvery + " acertos, um canhão fantasma dispara no alvo (" + n + " de dano ou mais)";
                 default: return effect.stat + " " + Signed(v);
             }
         }

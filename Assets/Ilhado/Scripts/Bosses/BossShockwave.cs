@@ -7,6 +7,7 @@ namespace Ilhado
     public class BossShockwave : MonoBehaviour, IPoolable
     {
         const float dustLinger = 1.1f;
+        const float eye = 6f;
 
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         static MaterialPropertyBlock block;
@@ -46,9 +47,9 @@ namespace Ilhado
             transform.SetPositionAndRotation(center + Vector3.up * 0.05f, Quaternion.identity);
             transform.localScale = Vector3.one;
             maxRadius = Mathf.Max(1f, maximum);
-            speed = Mathf.Max(1f, waveSpeed);
+            speed = waveSpeed < 0f ? Mathf.Min(-1f, waveSpeed) : Mathf.Max(1f, waveSpeed);
             color = tint;
-            radius = 0.4f;
+            radius = waveSpeed < 0f ? maxRadius : 0.4f;
             fade = 0f;
             shown = float.NaN;
             finished = false;
@@ -69,8 +70,8 @@ namespace Ilhado
             float dt = Time.deltaTime;
             if (!finished)
             {
-                radius = Mathf.Min(maxRadius, radius + speed * dt);
-                if (radius >= maxRadius)
+                radius = Mathf.Clamp(radius + speed * dt, 0.4f, maxRadius);
+                if (speed > 0f ? radius >= maxRadius : radius <= eye)
                 {
                     finished = true;
                     if (dust != null) dust.Stop(true, ParticleSystemStopBehavior.StopEmitting);
@@ -98,7 +99,7 @@ namespace Ilhado
                 shape.radius = Mathf.Max(0.1f, radius);
             }
             float visible = finished ? 1f - Mathf.Clamp01(fade / Mathf.Max(0.01f, fadeTime)) : 1f;
-            float closing = Mathf.Clamp01((maxRadius - radius) / Mathf.Max(1f, maxRadius * 0.15f));
+            float closing = speed < 0f ? Mathf.Clamp01((radius - eye) / 3f) : Mathf.Clamp01((maxRadius - radius) / Mathf.Max(1f, maxRadius * 0.15f));
             Paint(alpha * visible * Mathf.Lerp(0.55f, 1f, closing));
         }
 

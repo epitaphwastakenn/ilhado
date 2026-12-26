@@ -159,6 +159,8 @@ namespace Ilhado
             if (enemy == null) enemy = target.GetComponentInParent<Enemy>();
             if (enemy != null) return enemy.guns != null && enemy.guns.Length > 0 ? ShotSurface.Flesh : ShotSurface.Creature;
             if (target is MechaBandido || target.GetComponentInParent<MechaBandido>() != null) return ShotSurface.Metal;
+            if (target is GalleonAnchor || target.GetComponentInParent<GalleonAnchor>() != null) return ShotSurface.Metal;
+            if (target is GaleaoMaldito || target.GetComponentInParent<GaleaoMaldito>() != null) return ShotSurface.Wood;
             if (target is ArvoreAncia || target.GetComponentInParent<ArvoreAncia>() != null) return ShotSurface.Wood;
             if (target is GolemCrystal || target is GolemGelo || target.GetComponentInParent<GolemCrystal>() != null || target.GetComponentInParent<GolemGelo>() != null) return ShotSurface.Stone;
             if (target is GeodeCrystal || target is DragaoGeodo || target.GetComponentInParent<GeodeCrystal>() != null || target.GetComponentInParent<DragaoGeodo>() != null) return ShotSurface.Stone;

@@ -154,7 +154,7 @@ namespace Ilhado
                 case 1: return new[] { "golem_gelo", "lobo_alfa", "yeti_tita", "cervo_boreal" };
                 case 2: return new[] { "mecha_bandido", "escorpiao_imperador", "verme_areia", "farao_lich" };
                 case 3: return new[] { "dragao_geodo", "rei_oco", "medusa_lume", "fortaleza_viva" };
-                default: return new[] { "arvore_ancia", "caranguejo_colossal", "rei_gosma" };
+                default: return new[] { "arvore_ancia", "caranguejo_colossal", "rei_gosma", "galeao_maldito" };
             }
         }
 

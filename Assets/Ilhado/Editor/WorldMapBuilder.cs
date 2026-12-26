@@ -59,7 +59,7 @@ namespace Ilhado.EditorTools
                 new NightSpawn("caranguejo_escudeiro", 4, 0.9f, 1, 2, 4),
                 new NightSpawn("brutamonte", 6, 0.6f, 1, 1, 2)
             };
-            map.bosses = new[] { "rei_gosma", "caranguejo_colossal", "arvore_ancia" };
+            map.bosses = new[] { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "galeao_maldito" };
             map.shopId = "shop_ilha";
             map.colors = IlhaColors();
             return map;

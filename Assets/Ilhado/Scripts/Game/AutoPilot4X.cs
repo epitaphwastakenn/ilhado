@@ -483,7 +483,7 @@ namespace Ilhado
             }
             for (int i = waves.Count - 1; i >= 0; i--)
             {
-                if ((now - waves[i].startedAt) * waves[i].speed > waves[i].max + 3f) waves.RemoveAt(i);
+                if ((now - waves[i].startedAt) * Mathf.Abs(waves[i].speed) > waves[i].max + 3f) waves.RemoveAt(i);
             }
         }
 
@@ -578,7 +578,7 @@ namespace Ilhado
                 if (wave.jumped) continue;
                 float distance = BossBase.PlanarDistance(feet, wave.center);
                 if (distance > wave.max + 1f) continue;
-                float front = 0.4f + (now - wave.startedAt) * wave.speed;
+                float front = (wave.speed < 0f ? wave.max : 0.4f) + (now - wave.startedAt) * wave.speed;
                 float arrival = (distance - front) / wave.speed;
                 if (arrival > 0.16f + wave.jumpError || arrival < -0.2f || now - wave.startedAt < 0.3f) continue;
                 wave.jumped = true;

@@ -202,6 +202,7 @@ namespace Ilhado
             }
             if (!landed || structure || kind == DamageTargetKind.Vehicle || attacker.stats == null || attacker.vitals == null || !attacker.isAlive) return landed;
             if (!nested && (info.source == DamageSource.Bullet || info.source == DamageSource.Melee) && attacker.weapon != null && attacker.stats.Has(StatId.GeodeBurst) && !IgnoresMods(info.weaponItem)) attacker.weapon.ServerPlantGeode(component, info, dealt);
+            if (!nested && attacker.weapon != null) attacker.weapon.ServerCountCannon(component, info, dealt);
             float heal = 0f;
             if (!nested && (info.source == DamageSource.Bullet || info.source == DamageSource.Melee)) heal += lifeOnHit >= 0f ? lifeOnHit : attacker.stats.Get(StatId.LifeOnHit);
             if (killed && !IgnoresMods(info.weaponItem)) heal += attacker.stats.Get(StatId.LifeOnKill);
@@ -265,6 +266,9 @@ namespace Ilhado
                     return true;
                 case GolemCrystal crystal:
                     health = crystal.health.Value;
+                    return true;
+                case GalleonAnchor anchor:
+                    health = anchor.life;
                     return true;
                 case StructurePiece piece:
                     health = piece.health.Value;

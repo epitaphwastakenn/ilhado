@@ -72,6 +72,7 @@ namespace Ilhado.EditorTools
             BossBuilderDesert.Run();
             BossBuilderCervo.Run();
             BossBuilderDragao.Run();
+            BossBuilderGaleao.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Builder] Chefes: {AllBossPrefabs().Length} prefabs de chefe.");
         }
@@ -412,6 +413,7 @@ namespace Ilhado.EditorTools
             Relic("mecha_bandido", "Motor do Mecha", "Ainda ronca e cheira a óleo queimado. Transforma qualquer arma em automática, dobra o pente e faz cada bala explodir. O que pode dar errado?", Stat(StatId.AutoFire, 1f), Stat(StatId.ExplosionRadius, 3f), Stat(StatId.ExplosionDamagePercent, 60f), Stat(StatId.MagazinePercent, 100f));
             Relic("farao_lich", "Olho do Faraó", "Vê através das paredes, rouba vida a cada acerto, deixa você planar como um espírito e solta raios entre os inimigos. A maldição vem de brinde.", Stat(StatId.XRayRange, 40f), Stat(StatId.LifeOnHit, 6f), Stat(StatId.Glide, 1f), Stat(StatId.ChainLightning, 2f));
             Relic("cervo_boreal", "Galhada Boreal", "Um par de galhos com um pedaço do céu preso no meio. Cada tiro e cada golpe se repetem sozinhos um instante depois, como um eco colorido. De brinde, você pula feito cervo e cai sem se machucar.", Stat(StatId.EchoShot, 30f), Stat(StatId.JumpHeightPercent, 35f), Stat(StatId.NoFallDamage, 1f));
+            Relic("galeao_maldito", "Bússola do Galeão", "A agulha não aponta para o norte: aponta para quem te deve. A cada seis acertos, de tiro ou de lâmina, um canhão fantasma surge atrás de você e cobra a dívida. Ela também fareja moedas e tesouros.", Stat(StatId.GhostCannon, 60f), Stat(StatId.LootLuckPercent, 40f), Stat(StatId.CoinLuckPercent, 60f));
         }
 
         static ModEffect Stat(StatId stat, float value) => new ModEffect(stat, value);
@@ -433,7 +435,7 @@ namespace Ilhado.EditorTools
             item.price = 5000;
             item.mesh = mesh;
             item.material = glow;
-            item.iconEuler = new Vector3(22f, -30f, 0f);
+            item.iconEuler = bossId == "galeao_maldito" ? new Vector3(26f, 152f, 0f) : new Vector3(22f, -30f, 0f);
             item.effects = effects;
             string path = relicFolder + "/" + id + ".asset";
             ItemDefinition existing = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);

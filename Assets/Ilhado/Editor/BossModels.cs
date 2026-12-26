@@ -172,6 +172,9 @@ namespace Ilhado.EditorTools
                 case "mecha_bandido":
                     RelicEngine(kit);
                     break;
+                case "galeao_maldito":
+                    BlenderModel.Load("CHEFOES/galeao_itens").Part("Bussola").AddTo(kit, Vector3.zero);
+                    break;
                 case "cervo_boreal":
                     BlenderModel.Load("CHEFOES/cervo_reliquia").AddTo(kit);
                     break;

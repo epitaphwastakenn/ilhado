@@ -353,6 +353,7 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Ilha | Rei Gosma | Coroa do Rei Gosma: tiro se divide em dois, balas fazem curva e grudam |
 | Ilha | Caranguejo Colossal | Carapaça Colossal: muito menos dano recebido e devolve pancada |
 | Ilha | Árvore Anciã | Semente Ancestral: regeneração, tiro vira arbusto, corta árvore rápido |
+| Ilha | Galeão Maldito | Bússola do Galeão: a cada 6 acertos, um canhão fantasma atira no alvo; mais moedas e mais sorte no saque |
 | Tundra | Yeti Titã | Coração do Yeti: balas congelam, mais vida, menos fome |
 | Tundra | Lobo Alfa Fantasma | Uivo do Alfa: muito mais velocidade, pulo duplo, vida por abate |
 | Tundra | Golem de Gelo | Núcleo de Gelo: balas atravessam 4 alvos, mais rápidas e fortes |

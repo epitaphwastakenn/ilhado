@@ -487,6 +487,7 @@ namespace Ilhado
             float breath = Mathf.Sin(clock * (inPhaseTwo ? 3.7f : 2.3f));
             float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal || this is DragaoGeodo ? 0f : 1.5f;
             if (this is VermeAreia || this is FaraoLich) stride = Mathf.Sin(clock * 2.6f) * .75f;
+            if (keeled) sway = 0f;
             float hit = Mathf.Sin(impact * Mathf.PI) * impact;
             impact = Mathf.Max(0, impact - dt * 4.2f);
             rig.localRotation = Quaternion.Euler(.55f * breath - hit * 4, hit * impactSide * 5, sway * (stride - weightShift));
