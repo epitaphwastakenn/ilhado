@@ -10,6 +10,7 @@ namespace Ilhado
         const float skyLimit = 20f;
         const float skyHeight = 210f;
         const float skyRoof = 8f;
+        const float skyClear = 0.2f;
         const float skyLeast = 12f;
         const float skyDistance = 150f;
         const int skyDraws = 14;
@@ -76,7 +77,7 @@ namespace Ilhado
                 Vector3 spot = Game.session.SpawnPointFor(agent);
                 if (Deadzone.exists && Deadzone.Contains(spot, 40f)) continue;
                 float room = skyHeight;
-                if (Physics.Raycast(spot + Vector3.up * 2f, Vector3.up, out RaycastHit hit, skyHeight + skyRoof, Layers.groundMask, QueryTriggerInteraction.Ignore)) room = Mathf.Min(skyHeight, hit.distance + 2f - skyRoof);
+                if (Physics.Raycast(spot + Vector3.up * 2f, Vector3.up, out RaycastHit hit, skyHeight + skyRoof, Layers.groundMask, QueryTriggerInteraction.Ignore)) room = Mathf.Min(skyHeight, hit.distance + 2f - Mathf.Max(skyRoof, hit.distance * skyClear));
                 if (room < skyLeast) continue;
                 float apart = new Vector2(spot.x - old.x, spot.z - old.z).magnitude;
                 float worth = Mathf.Min(1f, room / skyHeight) + (apart > skyDistance ? 1f : apart / skyDistance * 0.5f);
