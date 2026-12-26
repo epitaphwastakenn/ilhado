@@ -198,6 +198,9 @@ def cruzeiro():
     som(b, 1.0, 13, -26, 'CrystalHum', 26, 0.5)
 
 
+sopro = (-3.2, nobre, -18.4)
+
+
 def passeios():
     b = bloco('salao_frente')
     for lado in (-1, 1):
@@ -214,10 +217,12 @@ def passeios():
         with b.frame(lado * (nave_x + 2.1), passeio - 0.2, 4.4, 90 * lado): b.k.pol([(-1.2, 0, 0), (1.2, 0, 0), (1.2, -2.4, -1.7), (-1.2, -2.4, -1.7)][::-1], 'CastleStoneLight')
         posto(b, lado * (nave_x + 1.0), passeio, -9.0, 0, 'arqueiro_oco', 9)
     c = bloco('cupula')
-    piso_redondo(c, 0, trono_z, 6.95, nave_topo, 0.45, 'CastleStoneDark', 16, (92, 128, 0.0), r0=5.5, teto='CastleStone')
-    piso_redondo(c, 0, trono_z, 7.3, nave_topo + 0.02, 0.3, 'CastleStoneDark', 24, (68, 22, 0.0), r0=6.2)
-    corrente(c, 4.4, nobre, -18.6, 2.1, 28.6)
-    c.g.pol([(4.4 + math.sin(math.tau * i / 12) * 1.5, nobre + 0.03, -18.6 + math.cos(math.tau * i / 12) * 1.4) for i in range(12)], 'LumeCyan')
+    for de, ate, r0, r1, sobe in ((94, 294, 5.5, 6.95, 0), (346, 406, 5.5, 6.95, 0), (286, 354, 6.35, 7.3, 0.02), (28, 112, 6.45, 7.3, 0.02)):
+        m = max(1, round((ate - de) / 20))
+        for i in range(m): setor(c, 0, trono_z, r0, r1, de + (ate - de) * i / m, de + (ate - de) * (i + 1) / m, nave_topo + sobe, 0.45, 'CastleStoneDark', teto='CastleStone', lados='d' + ('a' if i == 0 else '') + ('b' if i == m - 1 else ''))
+    corrente(c, *sopro, 2.1, 28.6)
+    c.g.pol([(sopro[0] + math.sin(math.tau * i / 12) * 1.5, nobre + 0.03, sopro[2] + math.cos(math.tau * i / 12) * 1.5) for i in range(12)], 'LumeCyan')
+    for i in range(7): cristais(c, sopro[0] + math.sin(i * 0.9 + 2.4) * 2.35, nobre, sopro[2] + math.cos(i * 0.9 + 2.4) * 2.35, 0.32, 0.5 + (i % 3) * 0.45, 5, seed=230 + i) if i not in (2, 3) else None
     caixa(c, -4.2, nave_topo, trono_z - 4.5, 40, 'nobre')
     som(b, 0, passeio + 2, -4.0, 'RoofWind', 22, 0.4)
     papel(c, -5.6, nave_topo + 0.02, trono_z + 2.6, 100, 'abismo_cupula')
@@ -241,6 +246,7 @@ def trono_sala():
         estatua(b, lado * 10.2, nobre, trono_z - 5.6, 0, 2.5, 'espada' if lado < 0 else 'lanca', h_base=1.6)
     runas(c, 'NADA ACABA', 0, nobre + 5.2, fundo_z + 0.47, 0, 0.9, brilha='LumeCyan', traco=0.11)
     for i in range(3): lustre(s, 0, 21.5 - (i == 1) * 0.8, 2.6 - i * 6.2, 1.9, 14, 11.5 + (i == 1) * 0.8, 17, 3.0, dois=True)
+    for z in (2.0, -4.6, -11.2): luz(s, 0, nobre + 6.2, z, 'TorchGlow', 17, 4.4, 0.05)
     rng = random.Random(31)
     for i in range(16):
         a, d = rng.uniform(0, math.tau), rng.uniform(1.8, 6.4)
@@ -263,12 +269,11 @@ def trono_sala():
     mer(b, 'esqueleto', 8.6, nobre, -21.0, 200, 3, pose='encostado', roupa='jaleco')
     papel(b, 9.8, nobre + 0.79, -19.1, -90, 'abismo_trono')
     papel(b, 1.6, nobre + 0.82, trono_z - 0.4, 20, 'abismo_rei')
-    caixa(b, -7.0, nobre, -27.2, 60, 'nobre')
     caixa(b, 11.6, nobre, -27.4, -45, 'nobre')
     caixa(b, -11.8, nobre, -16.4, 90, 'castelo')
     for x, z, tag in ((-10.4, -20.2, 'General'), (10.6, -20.4, 'Office'), (-4.2, -19.0, 'Church')): saque(b, x, nobre, z, 0, tag, 0.6)
     posto(b, 0, nobre, -17.2, 0, 'capitao_oco', 20)
-    for x, z, yaw in ((-3.6, -18.6, 20), (3.6, -18.6, -20)): posto(b, x, nobre, z, yaw, 'armadura_oca', 16)
+    for x, z, yaw in ((-6.3, -17.4, 40), (3.6, -18.6, -20)): posto(b, x, nobre, z, yaw, 'armadura_oca', 16)
     m = bloco('salao_o'), bloco('salao_l')
     for q, lado in zip(m, (-1, 1)):
         x = lado * (nave_x + 2.9)
@@ -279,7 +284,8 @@ def trono_sala():
         saque(q, x + 0.2, nobre + 0.82, -11.2, 90, 'Bar', 0.3, 1)
         posto(q, lado * (nave_x + 2.8), nobre, -4.6, 180, 'armadura_oca', 14)
         posto(q, lado * (nave_x + 1.2), n1, -8.6, -90 * lado, 'arqueiro_oco', 10)
-        caixa(q, lado * (lado_x - 1.1), n1, 2.6, -90 * lado, 'castelo')
+        if lado < 0: caixa(q, lado * (lado_x - 1.1), n1, 2.6, -90 * lado, 'castelo')
+        else: bau(q, lado * (lado_x - 1.1), n1, 2.6, -90 * lado, 1.1, 40)
         banco(q, lado * 11.6, n1, -2.0, 90, 2.4)
         escudos_parede(q, lado * (lado_x - 0.46), n1 + 3.1, -6.3, -90 * lado, 2, 1.5)
         estandarte(q, lado * (lado_x - 0.46), n1 + 5.4, -1.2, -90 * lado, 1.2, 3.6, 'CastleRoof', seed=4)

@@ -14,6 +14,7 @@ def chama(b, x, y, z, s=1.0, camada='pv', seed=1):
 
 def tocha(b, x, y, z, yaw=0, alcance=9.0, acesa=True, seed=1):
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'tocha', 0.2, -0.4, 0.3)
         k = b.d
         k.tijolo(-0.07, -0.42, 0.0, 0.07, 0.06, 0.035, 'MetalDark', sem='t')
         k.tube((0, -0.3, 0.02), (0, -0.12, 0.2), 0.022, None, 4, 'MetalDark', (False, False))
@@ -256,6 +257,7 @@ def chamine(b, x, y, z, h=2.4, w=0.9, d=0.7, e='castelo', yaw=0, vasos=2, fumo=F
 
 def lareira(b, x, y, z, yaw=0, w=2.4, h=3.2, sai=0.75, acesa=True, cor='CastleStoneLight', brasao=True, teto=None, camada='d'):
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'lareira', w, 0, h)
         k = getattr(b, camada)
         boca, alto = w * 0.62, 1.35
         for s in (-1, 1):
@@ -309,6 +311,7 @@ def emblema_lume(k, x, y, z, s, cor='AgedGold'):
 def estandarte(b, x, y, z, yaw=0, w=1.1, h=3.2, cor='CastleBanner', faixa='AgedGold', vara=True, rasgado=0.0, seed=1, camada='d', emblema=True, ponta='v'):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'estandarte', w, -h, 0)
         k = getattr(b, camada)
         if vara:
             k.tube((-w / 2 - 0.16, 0, 0.12), (w / 2 + 0.16, 0, 0.12), 0.035, None, 6, 'WoodDark')
@@ -501,27 +504,112 @@ def andaime(b, x, y, z, yaw=0, h=9.0, w=5.4, d=1.9, cor='SteelGrayLight', deque=
             b.d.tube((w / 2, yy - r, d), (0, yy, d), 0.022, None, 4, cor, (False, False))
 
 
-def tenda(b, x, y, z, yaw=0, w=3.0, comp=4.0, h=2.3, cor='JumpOrange', aberta=True):
+def tenda(b, x, y, z, yaw=0, w=3.0, comp=4.0, h=2.3, cor='JumpOrange', aberta=True, dentro=True, seed=1):
     with b.frame(x, y, z, yaw):
-        k = b.m
-        p = [(-w / 2, 0), (-w / 2 + 0.12, 1.5), (0, h), (w / 2 - 0.12, 1.5), (w / 2, 0)]
-        for (x0, y0), (x1, y1) in zip(p, p[1:]):
-            q = [(x0, y0, comp / 2), (x0, y0, -comp / 2), (x1, y1, -comp / 2), (x1, y1, comp / 2)]
-            cc = cor if y1 > 1.6 or y0 > 1.6 else 'LabWhite'
-            k.quad(*q, cc)
-            k.quad(*q[::-1], tom(cc))
-        for zz, fecha_ in ((-comp / 2, True), (comp / 2, not aberta)):
-            for s in (1, -1):
-                f = [(u, v, zz) for u, v in p]
-                if fecha_: k.pol(f[::s], 'LabWhite')
-                else:
-                    k.pol([(-w / 2, 0, zz), (-w / 2 + 0.55, 0, zz), (-w / 2 + 0.2, 1.45, zz), (-w / 2 + 0.12, 1.5, zz)][::s], 'LabWhite')
-                    k.pol([(w / 2 - 0.55, 0, zz), (w / 2, 0, zz), (w / 2 - 0.12, 1.5, zz), (w / 2 - 0.2, 1.45, zz)][::s], 'LabWhite')
-            for (x0, y0), (x1, y1) in zip(p, p[1:]): k.tube((x0, y0, zz), (x1, y1, zz), 0.03, None, 4, 'MetalDark', (False, False))
+        k, rng = b.m, random.Random(seed)
+        beira, m = 1.55, comp / 2
+
+        def pano(q, c, avesso=None):
+            k.pol(q, c), k.pol(q[::-1], avesso or tom(c))
+
+        n = max(2, round(comp / 1.3))
         for s in (-1, 1):
-            corda(b, (s * w / 2, 1.4, comp / 2), (s * (w / 2 + 0.9), 0, comp / 2 + 0.5), 0.012, 0, 'Rope', 1, 'm')
-            b.solido(s * w / 2 - 0.08, 0, -comp / 2, s * w / 2 + 0.08, 1.6, comp / 2)
-        b.solido(-w / 2, 0, -comp / 2 - 0.05, w / 2, 1.6, -comp / 2 + 0.05)
+            parede = lambda v, zz: (s * (w / 2 - 0.09 * v / beira), v, zz)
+            for i in range(n):
+                z0, z1 = -m + comp * i / n, -m + comp * (i + 1) / n
+                for v0, v1, c in ((0, 0.36, cor), (0.36, beira, 'LabWhite')): pano([parede(v0, z0), parede(v0, z1), parede(v1, z1), parede(v1, z0)][::-s], c, 'Canvas')
+                k.tube((s * (w / 2 + 0.005), 0, z0), (s * (w / 2 - 0.085), beira, z0), 0.018, None, 4, 'MetalDark', (False, False))
+            zc = -m + comp * (n // 2 + 0.5) / n
+            k.tijolo(min(s * (w / 2 - 0.07), s * (w / 2 - 0.02)), 0.72, zc - 0.36, max(s * (w / 2 - 0.07), s * (w / 2 - 0.02)), 1.22, zc + 0.36, 'DeepBlue')
+            for i in range(n):
+                z0, z1 = -m - 0.3 + (comp + 0.6) * i / n, -m - 0.3 + (comp + 0.6) * (i + 1) / n
+                e = s * (w / 2 + 0.24)
+                pano([(e, beira - 0.13, z0), (0, h, z0), (0, h, z1), (e, beira - 0.13, z1)][::s], cor if i % 2 == 0 else tom(cor), 'Canvas')
+                pano([(e, beira - 0.13, z0), (e, beira - 0.13, z1), (e, beira - 0.3, (z0 + z1) / 2)][::s], cor)
+            for zz in (-m, 0, m):
+                corda(b, (s * (w / 2 + 0.24), beira - 0.13, zz), (s * (w / 2 + 1.15), 0.02, zz * 1.12), 0.011, 0, 'Rope', 1, 'm')
+                k.tube((s * (w / 2 + 1.1), 0.16, zz * 1.12), (s * (w / 2 + 1.2), 0, zz * 1.12), 0.022, None, 4, 'MetalDark')
+            b.solido(s * w / 2 - 0.08, 0, -m, s * w / 2 + 0.08, 1.7, m)
+        k.tube((0, h + 0.01, -m - 0.42), (0, h + 0.01, m + 0.42), 0.035, None, 5, 'MetalDark')
+        empena = [(-w / 2, 0), (w / 2, 0), (w / 2 - 0.09, beira), (0, h - 0.02), (-w / 2 + 0.09, beira)]
+        k.pol([(u, v, -m) for u, v in empena[::-1]], 'LabWhite'), k.pol([(u, v, -m + 0.01) for u, v in empena], 'Canvas')
+        k.pol([(u, v, -m - 0.008) for u, v in ((-w / 2, 0), (-w / 2 + 0.02, 0.36), (w / 2 - 0.02, 0.36), (w / 2, 0))], cor)
+        if not aberta: k.pol([(u, v, m) for u, v in empena], 'LabWhite')
+        else:
+            for s in (-1, 1):
+                aba = [(s * w / 2, 0), (s * 0.66, 0), (s * 0.46, 1.72), (0, 1.72), (0, h - 0.02), (s * (w / 2 - 0.09), beira)]
+                k.pol([(u, v, m) for u, v in aba[::-s]], 'LabWhite'), k.pol([(u, v, m - 0.01) for u, v in aba[::s]], 'Canvas')
+                k.tube((s * 0.76, 0.04, m + 0.07), (s * 0.55, 1.66, m + 0.05), 0.085, 0.06, 6, 'LabWhite')
+                k.tube((s * 0.69, 0.66, m + 0.07), (s * 0.68, 0.74, m + 0.07), 0.1, None, 6, cor, (False, False))
+                b.solido(min(s * w / 2, s * 0.62), 0, m - 0.05, max(s * w / 2, s * 0.62), 1.7, m + 0.05)
+        k.pol([(u, 0.025, v) for u, v in ((-w / 2 + 0.05, m + 0.5), (w / 2 - 0.05, m + 0.5), (w / 2 - 0.05, -m + 0.05), (-w / 2 + 0.05, -m + 0.05))], 'Canvas')
+        b.solido(-w / 2, 0, -m - 0.05, w / 2, 1.7, -m + 0.05)
+        if dentro and aberta:
+            u = -w / 2 + 0.52
+            for zz in (-m + 0.35, -m + 1.95): k.tube((u - 0.34, 0, zz), (u + 0.34, 0.4, zz), 0.018, None, 4, 'MetalDark'), k.tube((u + 0.34, 0, zz), (u - 0.34, 0.4, zz), 0.018, None, 4, 'MetalDark')
+            k.box((u, 0.44, -m + 1.15), (0.74, 0.09, 1.9), 'ClothOlive', bevel=0.03), k.box((u, 0.53, -m + 0.42), (0.5, 0.12, 0.32), 'ClothWhite', bevel=0.04), k.box((u, 0.52, -m + 1.5), (0.78, 0.08, 1.1), 'ClothNavy', bevel=0.03)
+            b.solido(u - 0.37, 0, -m + 0.2, u + 0.37, 0.5, -m + 2.1)
+            caixa_da_tenda = (w / 2 - 0.5, -m + 0.55)
+            k.box((caixa_da_tenda[0], 0.26, caixa_da_tenda[1]), (0.62, 0.52, 0.5), cor, bevel=0.03), b.mg.box((caixa_da_tenda[0], 0.66, caixa_da_tenda[1]), (0.13, 0.2, 0.13), 'TorchGlow', bevel=0.02), k.box((caixa_da_tenda[0], 0.79, caixa_da_tenda[1]), (0.17, 0.05, 0.17), 'MetalDark', bevel=0.01)
+            luz(b, 0.1, 1.5, -m + 1.0, 'TorchGlow', 7, 1.6, 0.03)
+
+
+def pavilhao(b, x, y, z, yaw=0, r=2.8, h=5.0, cores=('CastleBanner', 'CastleStoneLight'), topo='AgedGold', seed=1, alcance=9.0):
+    with b.frame(x, y, z, yaw):
+        k, n, alto_ = b.d, 12, 2.25
+        q = lambda i, raio, v: (math.sin(math.tau * i / n) * raio, v, math.cos(math.tau * i / n) * raio)
+        for i in range(n):
+            c = cores[i % 2]
+            if i not in (0, n - 1):
+                f = [q(i, r, 0), q(i, r * 0.985, alto_), q(i + 1, r * 0.985, alto_), q(i + 1, r, 0)]
+                k.pol(f[::-1], c), k.pol(f, tom(c))
+                b.casco([q(j, raio, v) for j in (i, i + 1) for raio in (r - 0.05, r + 0.05) for v in (0, alto_)])
+            meio, ponta = [q(j, r * 0.42, alto_ + (h - alto_) * 0.52) for j in (i, i + 1)], (0, h, 0)
+            e0, e1 = q(i, r + 0.22, alto_ - 0.05), q(i + 1, r + 0.22, alto_ - 0.05)
+            for f in ([e0, e1, meio[1], meio[0]], [meio[0], meio[1], ponta]): k.pol(f, c), k.pol(f[::-1], tom(c))
+            d = q(i + 0.5, r + 0.24, alto_ - 0.45)
+            k.pol([e1, e0, d], cores[(i + 1) % 2]), k.pol([e0, e1, d], tom(cores[(i + 1) % 2]))
+        for s, i in ((1, 1), (-1, n - 1)):
+            a = q(i, r, 0)
+            k.tube((a[0], 0.04, a[2]), (a[0] * 0.98, alto_ - 0.05, a[2] * 0.98), 0.13, 0.09, 6, cores[1] if s > 0 else cores[0])
+            k.tube((a[0], 1.0, a[2]), (a[0], 1.12, a[2]), 0.16, None, 6, topo, (False, False))
+        k.tube((0, 0, 0), (0, h + 0.5, 0), 0.06, None, 6, 'WoodDark')
+        k.blob((0, h + 0.55, 0), 0.13, topo, 1)
+        k.pol([(0, h + 1.15, 0), (0.95, h + 0.98, 0), (0, h + 0.78, 0)], cores[0]), k.pol([(0, h + 0.78, 0), (0.95, h + 0.98, 0), (0, h + 1.15, 0)], tom(cores[0]))
+        k.tube((0, h + 0.5, 0), (0, h + 1.2, 0), 0.03, None, 5, 'WoodDark')
+        for i in range(0, n, 2):
+            p, g = q(i + 0.5, r + 0.2, alto_ - 0.1), q(i + 0.5, r + 1.5, 0)
+            corda(b, p, g, 0.014, 0, 'Rope', 1, 'd'), k.tube((g[0], 0.2, g[2]), (g[0] * 1.03, 0, g[2] * 1.03), 0.03, None, 4, 'WoodDark')
+        b.m.pol([q(i, r - 0.3, 0.03) for i in range(n)], 'CastleRoof'), b.m.pol([q(i, r - 0.75, 0.036) for i in range(n)], 'CastleBannerDark')
+        luz(b, 0, 2.4, 0.5, 'TorchGlow', alcance, 2.0, 0.08)
+
+
+def picadeiro(b, x, z, r=7.5, y=0.0, abre=(0, 180), seed=1, n=16):
+    rng = random.Random(seed)
+    borda = [(math.sin(math.tau * i / 22) * r * rng.uniform(0.9, 0.99), math.cos(math.tau * i / 22) * r * rng.uniform(0.9, 0.99)) for i in range(22)]
+    with b.frame(x, y, z):
+        b.d.pol([(u, 0.03, v) for u, v in borda], 'Sandstone')
+        for i in range(5):
+            a, d, q = rng.random() * math.tau, r * rng.uniform(0.1, 0.55), rng.uniform(1.0, 2.0)
+            b.d.pol([(math.cos(a) * d + math.sin(math.tau * j / 9) * q * rng.uniform(0.7, 1.1), 0.036 + i * 0.002, math.sin(a) * d + math.cos(math.tau * j / 9) * q * rng.uniform(0.7, 1.1)) for j in range(9)], ('SandstoneDark', 'Sand')[i % 2])
+        pos = lambda g, raio=r: (math.sin(math.radians(g)) * raio, math.cos(math.radians(g)) * raio)
+        for i in range(n):
+            g0, g1 = i * 360 / n, (i + 1) * 360 / n
+            p, q = pos(g0), pos(g1)
+            b.d.tube((p[0], 0, p[1]), (p[0], 1.15, p[1]), 0.075, 0.06, 5, 'WoodDark')
+            if any(abs(((g0 + g1) / 2 - a + 180) % 360 - 180) < 190 / n for a in abre): continue
+            for v in (0.5, 0.95): b.d.tube((p[0], v + rng.uniform(-0.05, 0.05), p[1]), (q[0], v + rng.uniform(-0.05, 0.05), q[1]), 0.045, None, 4, rng.choice(('WoodLight', 'PlankDark')), (False, False))
+            b.casco([(c[0] * f, v, c[1] * f) for c in (p, q) for f in (0.99, 1.01) for v in (0, 1.05)])
+
+
+def pilha_lenha(b, x, y, z, yaw=0, n=5, linhas=3, comp=1.5, seed=1):
+    rng = random.Random(seed)
+    with b.frame(x, y, z, yaw):
+        for j in range(linhas):
+            for i in range(n - j):
+                u, v, r = (i - (n - j - 1) / 2) * 0.27, 0.13 + j * 0.235, rng.uniform(0.115, 0.14)
+                b.m.tube((u, v, -comp / 2 + rng.uniform(-0.08, 0.08)), (u, v, comp / 2 + rng.uniform(-0.08, 0.08)), r, None, 6, rng.choice(('WoodDark', 'BarkDark', 'PlankDark')))
+        b.solido(-n * 0.135, 0, -comp / 2, n * 0.135, linhas * 0.24, comp / 2)
 
 
 runas_ = {

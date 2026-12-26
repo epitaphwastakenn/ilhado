@@ -2,7 +2,7 @@ import os, re
 import DEADZONE_base as alicerce
 from DEADZONE_base import *
 
-blocos, avisos, solidos_de, escritos, sem_texto = {}, [], [], set(), []
+blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
 pasta = 'ABISMO/'
 
 estilos = {
@@ -116,6 +116,8 @@ def comeca():
     blocos.clear()
     avisos.clear()
     sem_texto.clear()
+    aberturas.clear()
+    encostados.clear()
     Kit.solids.clear()
     Kit.count = 0
     getattr(Kit, 'pecas', []).clear()
@@ -271,6 +273,8 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
         f['lo'], f['hi'] = f['lo'] - y0, f['hi'] - y0
         if f['c'] - f['w'] / 2 < -0.01 or f['c'] + f['w'] / 2 > L + 0.01: fala('FURO FORA DO MURO', b.nome, tuple(round(q, 1) for q in (*a, *c)), f['tipo'], round(f['c'], 2), 'de', round(L, 2))
         fs.append(f)
+    u = Vector(((c[0] - a[0]) / L, 0, (c[1] - a[1]) / L))
+    for f in fs: aberturas.append((b.mat @ Vector((a[0] + u.x * f['c'], y0 + (f['lo'] + f['hi']) / 2, a[1] + u.z * f['c'])), (b.mat.to_3x3() @ u).normalized(), f['w'] / 2, (f['hi'] - f['lo']) / 2, f['tipo'], b.nome))
     cortes = []
     if ruina:
         n = max(2, round(L / 0.72))
@@ -704,6 +708,19 @@ def piso_redondo(b, x, z, r, y, t=0.3, cor='CastleStoneDark', n=16, furo_=None, 
         pavimento(b, x - r, x + r, z - r, z + r, y, dict(pisos[piso], lado=(1.5, 0.3), chance=0.7) if piso == 'tabua' else dict(pisos[piso], lado=(0.8, 0.8)), seed=round(x * 3 + y), dentro=livre)
 
 
+def na_parede(b, quem, w, baixo, cima): encostados.append((b.mat @ Vector((0, (baixo + cima) / 2, 0)), (b.mat.to_3x3() @ Vector((1, 0, 0))).normalized(), w / 2, (cima - baixo) / 2, quem, b.nome))
+
+
+def tapados():
+    for p, d, w, h, quem, bloco_ in encostados:
+        for q, u, w2, h2, tipo, muro_ in aberturas:
+            v = p - q
+            if abs(v.x) + abs(v.z) > 9 or abs(d.dot(u)) < 0.92: continue
+            frente = abs(v.dot(Vector((u.z, 0, -u.x))))
+            lado, alto_ = w + w2 - abs(v.dot(u)), h + h2 - abs(v.y)
+            if frente < 0.95 and lado > 0.1 and alto_ > 0.12: print('TAPA %s (%s) em (%.1f %.1f %.1f) cobre %s (%s) em (%.1f %.1f %.1f): %.2f m de lado, %.2f m de alto' % (quem, bloco_, *p, tipo, muro_, *q, lado, alto_))
+
+
 def fecha(nome, alisa=34, exporta=True, **dados):
     for b in blocos.values():
         for tag, k in list(b.kits.items()):
@@ -712,6 +729,7 @@ def fecha(nome, alisa=34, exporta=True, **dados):
                 continue
             k.bake(alisa if tag in ('k', 'd', 'm') else 24 if tag in ('c', 'mc') else None)
     solids_to_objects()
-    if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto'))])
+    if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'corpo;'))])
+    tapados()
     for a in dict.fromkeys(avisos): print('AVISO', a)
     if sem_texto: print('PAPEIS AINDA SEM TEXTO', ' '.join(dict.fromkeys(sem_texto)))

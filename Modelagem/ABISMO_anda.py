@@ -118,14 +118,14 @@ def confere(inicio, cova=None, terreno=88.0, mostra=True, fora=()):
     mapa = {}
     for i, j, h in vistos: mapa.setdefault((i, j), []).append(h)
 
-    def chega(x, y, z, raio):
+    def chega(x, y, z, raio, alcance=1.35):
         n = int(raio / passo) + 1
         i0, j0 = round(x / passo), round(z / passo)
         melhor = None
         for i in range(i0 - n, i0 + n + 1):
             for j in range(j0 - n, j0 + n + 1):
                 for h in mapa.get((i, j), ()):
-                    if abs(h - y) > 1.35: continue
+                    if abs(h - y) > alcance: continue
                     d = math.hypot(i * passo - x, j * passo - z)
                     if d <= raio and (melhor is None or d < melhor): melhor = d
         return melhor
@@ -135,7 +135,7 @@ def confere(inicio, cova=None, terreno=88.0, mostra=True, fora=()):
         c = o.name.split(';')
         if c[0] not in ('posto', 'caixa', 'saque', 'papel', 'folha', 'vendedor'): continue
         p = Vector((-o.location.x, o.location.z, -o.location.y))
-        d = chega(p.x, p.y, p.z, 0.75 if c[0] == 'posto' else 1.7)
+        d = chega(p.x, p.y, p.z, 0.75 if c[0] == 'posto' else 1.7, 2.0 if c[0] == 'papel' and float(c[3]) > 0.5 else 1.35)
         if d is None: ruins.setdefault(c[0], []).append((c[1], round(p.x, 1), round(p.y, 1), round(p.z, 1)))
         if c[0] == 'posto' and a.dentro(p.x, p.y + 0.9, p.z): ruins.setdefault('posto dentro de solido', []).append((c[1], round(p.x, 1), round(p.y, 1), round(p.z, 1)))
         if c[0] in ('posto', 'caixa', 'saque'):

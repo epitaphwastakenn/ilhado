@@ -12,6 +12,10 @@ namespace Ilhado
         const float storeyWeight = 1.4f;
         const int crowd = 24;
         const int callsPerTick = 2;
+        const float swapGap = 26f;
+        const float plainSight = 22f;
+        const float farSight = 80f;
+        const float shySeconds = 4f;
 
         public sealed class Post
         {
@@ -19,11 +23,11 @@ namespace Ilhado
             public Enemy enemy;
             public bool placed;
             public float empty;
+            public float watched;
         }
 
         readonly List<Post> posts = new List<Post>();
         float tickTimer;
-        int turn;
 
         public IReadOnlyList<Post> places => posts;
         public int awakeCount { get; private set; }
@@ -70,17 +74,76 @@ namespace Ilhado
             tickTimer = tickSeconds;
             awakeCount = 0;
             for (int i = 0; i < posts.Count; i++) if (Review(posts[i])) awakeCount++;
-            int calls = 0;
-            for (int i = 0; i < posts.Count && calls < callsPerTick && awakeCount < crowd; i++)
+            for (int call = 0; call < callsPerTick; call++)
             {
-                turn = (turn + 1) % posts.Count;
-                Post post = posts[turn];
-                if (post.placed || post.empty > 0f) continue;
-                float nearest = Nearest(post.plan.position);
-                if (nearest > wakeRange) continue;
-                Stand(post);
-                calls++;
+                Post next = Waiting(out float near);
+                if (next == null) break;
+                if (awakeCount >= crowd)
+                {
+                    Post spare = Spare(near);
+                    if (spare == null) break;
+                    Dismiss(spare);
+                    awakeCount--;
+                }
+                Stand(next);
+                awakeCount++;
             }
+        }
+
+        Post Waiting(out float near)
+        {
+            Post found = null;
+            near = wakeRange;
+            for (int i = 0; i < posts.Count; i++)
+            {
+                Post post = posts[i];
+                if (post.placed || post.empty > 0f) continue;
+                float away = Nearest(post.plan.position);
+                if (away >= near) continue;
+                if (away < plainSight && post.watched < shySeconds && Seen(post.plan.position))
+                {
+                    post.watched += tickSeconds;
+                    continue;
+                }
+                near = away;
+                found = post;
+            }
+            return found;
+        }
+
+        Post Spare(float near)
+        {
+            Post found = null;
+            float best = near + swapGap;
+            for (int i = 0; i < posts.Count; i++)
+            {
+                Post post = posts[i];
+                if (!post.placed || post.enemy == null || post.enemy.target != null) continue;
+                float away = Nearest(post.enemy.transform.position);
+                if (away <= best || away < farSight && Seen(post.enemy.transform.position)) continue;
+                best = away;
+                found = post;
+            }
+            return found;
+        }
+
+        static bool Seen(Vector3 point)
+        {
+            List<PlayerAgent> players = Game.players;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerAgent player = players[i];
+                if (player != null && player.isAlive && !Physics.Linecast(player.eyePosition, point + Vector3.up * 1.2f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return true;
+            }
+            return false;
+        }
+
+        void Dismiss(Post post)
+        {
+            Forget(post.enemy);
+            post.enemy.NetworkObject.Despawn(true);
+            post.enemy = null;
+            post.placed = false;
         }
 
         bool Review(Post post)
@@ -100,10 +163,7 @@ namespace Ilhado
                 return false;
             }
             if (post.enemy.target != null || Nearest(post.enemy.transform.position) < sleepRange || Nearest(post.plan.position) < sleepRange) return true;
-            Forget(post.enemy);
-            post.enemy.NetworkObject.Despawn(true);
-            post.enemy = null;
-            post.placed = false;
+            Dismiss(post);
             return false;
         }
 
@@ -123,6 +183,7 @@ namespace Ilhado
             enemy.leashRange = Mathf.Max(8f, post.plan.leash);
             post.enemy = enemy;
             post.placed = true;
+            post.watched = 0f;
             Enlist(enemy);
         }
 

@@ -86,6 +86,7 @@ def recheio():
             banco_capela(b, x0 + 7.0 + i * 1.9, chao, zm + s * 2.9, 90 + (12 if (i, s) == (4, -1) else 0), 2.9, quebrado=(i, s) == (4, -1))
     entulho(b, x0 + 12.6, chao, zm + 3.0, 1.2, 9, 0.6, 5)
     for x, y in ((31.0, 7.6), (38.4, 7.6)): lustre(b, x, y, zm, 1.3, 10, 4.6, 14, 2.3)
+    for x in (28.6, 34.8, 41.0): luz(b, x, chao + 4.4, zm, 'TorchGlow', 13, 2.6, 0.05)
     for s in (-1, 1):
         castical(b, x1 - 1.4, chao, zm + s * 2.4, 5, alto=True, alcance=7)
         castical(b, x1 - 1.4, chao, zm + s * 3.4, 5, alto=True)

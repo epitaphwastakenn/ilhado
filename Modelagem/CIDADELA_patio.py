@@ -1,4 +1,5 @@
 from CIDADELA_planta import *
+import ABISMO_base
 from CIDADELA_alto import chao
 from CIDADELA_saber import corrimao_madeira
 from CIDADELA_muralha import escada_adarve
@@ -69,7 +70,7 @@ def quartel_():
     tapete(m, -63.6, -60.8, -5.0, 14.0, y1, 'CastleBannerDark')
     lanterna(m, -62.0, 8.4, -1.0, 0, 'teto', haste=0.4, alcance=10), lanterna(m, -62.0, 8.4, 10.6, 0, 'teto', haste=0.4, alcance=10)
     cama(m, -66.6, y1, 23.6, 90, 1.5, 'CastleBanner', rica=True), escrivaninha(m, -58.4, y1, 24.6, 180, 1.7, 15), cadeira(m, -58.4, y1, 23.6, 0, alta=True, almofada='CastleBanner')
-    estante_livros(m, -61.8, y1, 17.8, 0, 1.6, 2.2, seed=77), tapecaria(m, -62.0, y1 + 3.4, qz1 + 0.15, 180, 2.0, 2.2, 'castelo', 'CastleBannerDark')
+    estante_livros(m, -62.75, y1, 17.76, 0, 1.5, 2.2, seed=77), tapecaria(m, -62.0, y1 + 3.4, qz1 + 0.15, 180, 2.0, 2.2, 'castelo', 'CastleBannerDark')
     velas(m, -57.9, y1 + 0.8, 24.7, 4, 0.12, 3, alcance=7)
     lustre(m, -62.4, 8.5, 21.6, 1.0, 8, 0.5, 13, 2.2)
     tapete(m, -65.6, -59.8, 20.0, 24.0, y1, 'CastleRoof', eixo='x')
@@ -173,7 +174,10 @@ def subida():
         caixa_mer(b, 3.8, 0, 0.6, 20), caixa_mer(b, 4.4, 0, 1.4, 80), mer(b, 'caixote', -4.2, 0, 1.0, 30, 7)
         refletor(b, -3.6, 0, -1.4, 20, 2.0, alcance=11)
         papel(b, -2.8, 1.5, -0.06, 180, 'abismo_andaime', 1), saque(b, 4.6, 0, -0.6, 0, 'Tools', 0.6)
-    corrente(bloco('andaime'), *(lambda v: (v[0], -16.0, v[1]))(no_eixo(a, c, 0.85, 14.0)), 3.0, 31.0)
+    fx, fz = no_eixo(a, c, 0.78, 7.4)
+    corrente(bloco('andaime'), fx, -0.3, fz, 2.5, 17.5)
+    poca(b, fx, 0.02, fz, 1.9, 'LumeTeal', seed=9)
+    for i in range(7): cristais(b, fx + math.sin(i * 0.9) * 2.6, 0, fz + math.cos(i * 0.9) * 2.6, 0.5, 1.1 + (i % 3) * 0.5, 5, seed=240 + i, alcance=9 if i == 3 else 0)
 
 
 def pateo():
@@ -190,15 +194,20 @@ def pateo():
     for x, z, g in ((-34, 50, 20), (-39, 47, 70), (-30.4, 53.6, 340)): boneco_treino(b, x, 0, z, g)
     for x, z in ((-50.6, 44.0), (-53.6, 41.2)): alvo(b, x, 0, z, 130)
     suporte_armas(b, -27.4, 0, 57.8, 180, 2.6, 91), suporte_armas(b, -31.0, 0, 57.8, 180, 2.6, 92)
-    braseiro(b, -34.6, 0, 43.4, 1.1, 13), braseiro(b, 17.6, 0, 47.4, 1.1, 13), braseiro(b, -20.6, 0, 30.4, 1.1, 13), braseiro(b, 52.6, 0, 7.4, 1.1, 13), braseiro(b, -52.0, 0, -30.0, 1.1, 13), braseiro(b, 52.6, 0, -28.6, 1.1, 13)
+    braseiro(b, -25.6, 0, 43.4, 1.1, 13), braseiro(b, 17.6, 0, 47.4, 1.1, 13), braseiro(b, -20.6, 0, 30.4, 1.1, 13), braseiro(b, 52.6, 0, 7.4, 1.1, 13), braseiro(b, -52.0, 0, -30.0, 1.1, 13), braseiro(b, 52.6, 0, -28.6, 1.1, 13)
     poco(b, -24.0, 0, 38.0)
+    picadeiro(b, -36.0, 48.0, 6.9, abre=(100, 235), seed=4)
+    pavilhao(b, 34.0, 0, 51.0, 250, 2.9, 5.2, seed=1), pavilhao(b, 41.6, 0, 47.6, 235, 2.1, 4.0, ('CastleRoof', 'CastleStoneLight'), seed=2, alcance=7)
+    pilha_lenha(b, -54.6, 0, 25.4, 0, 6, 4, seed=3), pilha_lenha(b, 56.4, 0, -1.6, 90, 5, 3, seed=5)
+    for x0, x1, z0, z1, s in ((-28.6, -9.8, 45.6, 48.4, 21), (-54.6, -7.0, 20.6, 23.4, 22)): pavimento(b, x0, x1, z0, z1, 0.03, dict(ABISMO_base.pisos['patio'], chance=0.62), seed=s)
+    for x, z, s in ((-62.0, 42.6, 61), (57.6, 41.6, 62), (-62.6, -30.0, 63)): cogumelos(b, x, 0, z, 1.9, 6, 2.1, s, alcance=9)
     carroca(b, 12.6, 0, 54.4, 250, 'barris'), carroca(b, -13.6, 0, 53.8, 120, 'feno', True)
     for x, z, g in ((15.6, 56.6, 0), (16.5, 56.2, 30), (-16.8, 57.0, 10), (50.2, 1.6, 0), (50.3, 2.6, 40), (-51.6, 27.4, 10)): barril(b, x, 0, z, g)
     for x, z, g, a in ((-18.0, 56.8, 12, False), (18.4, 55.4, 40, True), (51.0, 0.0, 10, False), (-51.0, 28.8, 5, True)): caixote(b, x, 0, z, g, 0.85, aberto=a, coisa='HayDark')
     for x, z, r, s in ((-12.0, 30.0, 1.6, 1), (14.8, 24.0, 1.4, 2), (-44.0, 24.0, 1.8, 3), (49.4, 16.0, 1.5, 4), (-52.6, -14.0, 1.6, 5), (52.0, -16.0, 1.4, 6), (-58, -36, 1.7, 7), (58, -38, 1.7, 8), (20, 20, 1.3, 9)): musgo(b, x, 0, z, r, s + 100, tufos=9)
     for x, z, s in ((-49.8, 20.0, 71), (49.8, -9.0, 72), (-60.0, -44.0, 73), (59.0, -46.0, 74)): cristais(b, x, 0, z, 1.0, 2.2, 7, seed=s, alcance=9)
     for x, z, s in ((-54.0, -40.0, 1), (54.4, -35.0, 2), (-14.6, 15.8, 3), (16.4, 15.8, 4)): cogumelos(b, x, 0, z, 0.8, 7, 0.55, s + 40, alcance=6)
-    caixa(b, -58.0, 0, -46.6, 40, 'castelo'), caixa(b, 57.0, 0, -47.0, 320, 'castelo'), caixa(b, 13.6, 0, 15.8, 0, 'castelo')
+    caixa(b, -58.0, 0, -46.6, 40, 'castelo')
     saque(b, 17.6, 0, 56.6, 0, 'General', 0.6), saque(b, -28.6, 0, 55.6, 0, 'Armory', 0.6), saque(b, -52.4, 0, 30.2, 0, 'General', 0.6)
     for x, z, g, q in ((-4.4, 57.0, 0, 'lanceiro_oco'), (4.4, 57.0, 0, 'lanceiro_oco'), (-8.0, 46.0, 30, 'armadura_oca'), (9.4, 40.6, 330, 'armadura_oca'), (-33.0, 46.0, 60, 'armadura_oca'), (-37.0, 52.0, 120, 'armadura_oca'), (20.0, 50.0, 300, 'capitao_oco'), (-53.0, -22.0, 0, 'armadura_oca'), (53.4, -22.0, 0, 'armadura_oca'), (52.0, 10.0, 300, 'armadura_oca')): posto(b, x, 0, z, g, q, 22)
 
@@ -245,5 +254,5 @@ def patio_():
 
 
 vistas = {
-    'p_entrada': ((1.6, 1.7, 58.0), (0, 13, 14), 15), 'p_oeste': ((-22, 1.7, 56), (-56, 5, 20), 17), 'p_quartel': ((-57.4, chao + 1.7, 3.0), (-65, chao + 1.6, 9), 16), 'p_cozinha': ((-57.4, chao + 1.7, 24.6), (-66, chao + 1.6, 17), 16), 'p_dorme': ((-60.0, 6.4, 16.4), (-63.6, 5.8, -4), 16),
+    'p_entrada': ((1.6, 1.7, 58.0), (0, 13, 14), 15), 'p_oeste': ((-22, 1.7, 56), (-56, 5, 20), 17), 'p_leste': ((14, 1.7, 56), (40, 3.0, 48), 18), 'p_quartel': ((-57.4, chao + 1.7, 3.0), (-65, chao + 1.6, 9), 16), 'p_cozinha': ((-57.4, chao + 1.7, 24.6), (-66, chao + 1.6, 17), 16), 'p_dorme': ((-60.0, 6.4, 16.4), (-63.6, 5.8, -4), 16),
     'p_capitao': ((-57.0, 6.4, 18.6), (-65, 5.6, 24.6), 16), 'p_estabulo': ((50, 1.7, 14), (66, 3, 22), 18), 'p_ferraria': ((54.6, 1.7, -4.6), (67, 2.0, -9), 18), 'p_brecha': ((56, 1.7, 6), (74, 3.6, 7), 18), 'p_brecha2': ((88, 1.7, 14), (72, 4, 6), 18), 'p_andaime': ((-88, 1.7, 22), (-76, 5, 6), 18), 'p_adarve': ((-52, 10.7, 55.4), (-10, 10.4, 62), 18)}

@@ -7,6 +7,8 @@ namespace Ilhado
     {
         const int deepest = 4;
         const float lightReach = 15f;
+        const float torchStrength = 8f;
+        const float fireStrength = 11f;
 
         public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner, GameObject[] variants)
         {
@@ -24,7 +26,7 @@ namespace Ilhado
             yield return LoadPause.slice;
             AbismoPlaces.stands.Add(new AbismoStand { id = set.id, set = set, position = position, yaw = yaw, poi = b.poiIndex });
             Skins(set);
-            foreach (PoiLamp lamp in instance.GetComponentsInChildren<PoiLamp>(true)) lamp.local = true;
+            foreach (PoiLamp lamp in instance.GetComponentsInChildren<PoiLamp>(true)) lamp.Belong(0f, 0f);
             for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);
             Loot(b, owner, set);
             for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
@@ -39,7 +41,7 @@ namespace Ilhado
                 AbismoPlaces.papers.Add(new SecretPlace { tone = paper.kind, position = b.World(paper.position), yaw = b.yaw + paper.yaw, stand = paper.size.x });
             }
             for (int i = 0; i < set.torches.Length; i++) Torch(b, owner, set.torches[i]);
-            for (int i = 0; i < set.fires.Length; i++) b.Place(owner.campfirePrefab, set.fires[i].position, set.fires[i].yaw);
+            for (int i = 0; i < set.fires.Length; i++) Fire(b, owner, set.fires[i]);
             for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
             for (int i = 0; i < set.drafts.Length; i++) CavernUpdraft.Raise(b.root, b.World(set.drafts[i].position), Mathf.Max(1.5f, set.drafts[i].size.x), Mathf.Max(4f, set.drafts[i].size.y));
             for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
@@ -125,11 +127,13 @@ namespace Ilhado
         {
             GameObject instance = b.Place(owner.torchPrefab, torch.position, torch.yaw);
             if (instance == null) return;
-            if (instance.TryGetComponent(out PoiLamp lamp)) lamp.local = true;
-            var light = instance.GetComponentInChildren<Light>(true);
-            if (light == null) return;
-            light.range = torch.size.x > 0.5f ? torch.size.x : lightReach;
-            if (torch.size.y > 0.05f) light.intensity = torch.size.y;
+            if (instance.TryGetComponent(out PoiLamp lamp)) lamp.Belong(torch.size.y > 0.05f ? torch.size.y : torchStrength, torch.size.x > 0.5f ? torch.size.x : lightReach);
+        }
+
+        static void Fire(PoiBuild b, PoiGenerator owner, AbismoSet.Spot fire)
+        {
+            GameObject instance = b.Place(owner.campfirePrefab, fire.position, fire.yaw);
+            if (instance != null && instance.TryGetComponent(out PoiLamp lamp)) lamp.Belong(fireStrength, 0f);
         }
 
         static void Mark(PoiBuild b, AbismoSet.Spot mark)

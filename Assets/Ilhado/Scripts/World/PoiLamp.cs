@@ -16,7 +16,6 @@ namespace Ilhado
         public float blinkInterval;
         public Transform spinner;
         public float spinSpeed;
-        [System.NonSerialized] public bool local;
 
         static readonly List<PoiLamp> placed = new List<PoiLamp>();
 
@@ -33,9 +32,11 @@ namespace Ilhado
         const float reach = 110f;
         const float roomReach = 52f;
         const float fadeSpan = 12f;
+        const float hallStrength = 3.4f;
         const float lensRoom = 2.2f;
         const float smokeReach = 60f;
         bool blinkOn = true;
+        bool local;
 
         void Awake()
         {
@@ -60,6 +61,16 @@ namespace Ilhado
             for (int i = 0; i < lights.Length; i++) lights[i].enabled = false;
             if (flame != null) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             enabled = false;
+        }
+
+        public void Belong(float strength, float range)
+        {
+            local = true;
+            for (int i = 0; i < lights.Length; i++)
+            {
+                baseIntensities[i] = strength > 0f ? strength : baseIntensities[i] * hallStrength;
+                if (range > 0f) baseRanges[i] = range;
+            }
         }
 
         void OnEnable() => placed.Add(this);

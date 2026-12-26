@@ -346,6 +346,7 @@ def haste(b, x, y, z, yaw=0, pitch=0, roll=0, tipo='lanca', comp=2.4, camada='m'
 def suporte_armas(b, x, y, z, yaw=0, w=2.0, seed=1, cheio=0.8):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'suporte de armas', w, 0, 1.5)
         k = b.m
         for s in (-1, 1):
             k.tijolo(s * w / 2 - 0.05, 0, 0.02, s * w / 2 + 0.05, 1.55, 0.12, 'WoodDark', sem='b')
@@ -364,6 +365,7 @@ def suporte_armas(b, x, y, z, yaw=0, w=2.0, seed=1, cheio=0.8):
 def escudos_parede(b, x, y, z, yaw=0, n=3, passo=1.1, seed=1):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'escudos', (n - 1) * passo + 0.6, -0.35, 0.35)
         for i in range(n):
             u = (i - (n - 1) / 2) * passo
             for s in (-1, 1): lamina(b, u + s * 0.38, -0.36, 0.05, 0, 0, s * 45, 1.0)
@@ -430,6 +432,7 @@ def livros(b, x0, x1, y, z0, z1, h=0.32, seed=1, cheio=0.85, camada='m'):
 
 def estante_livros(b, x, y, z, yaw=0, w=1.8, h=2.6, d=0.42, cheio=0.85, cor='WoodDark', seed=1, escada_=False, topo=True, dupla=False):
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'estante', w, 0, h)
         k = b.m
         for s in (-1, 1): k.tijolo(s * w / 2 - 0.04, 0, 0, s * w / 2 + 0.04, h, d, cor, sem='b' if dupla else 'bt')
         k.quad((-w / 2, 0, 0.02 if not dupla else d / 2), (w / 2, 0, 0.02 if not dupla else d / 2), (w / 2, h, 0.02 if not dupla else d / 2), (-w / 2, h, 0.02 if not dupla else d / 2), 'RoofShingleDark')
@@ -573,6 +576,7 @@ def caldeirao(b, x, y, z, s=1.0, tripe=True, cheio='CastleBannerDark', fogo=True
 def prateleira(b, x, y, z, yaw=0, w=1.8, niveis=2, coisas='potes', seed=1, d=0.3, passo=0.42):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'prateleira', w, 0, niveis * passo)
         k = b.m
         for i in range(niveis):
             yy = i * passo
@@ -595,6 +599,7 @@ def prateleira(b, x, y, z, yaw=0, w=1.8, niveis=2, coisas='potes', seed=1, d=0.3
 
 def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'forno', w, 0, 1.9)
         k, rng = b.d, random.Random(5)
         b.k.tijolo(-w / 2, 0, 0, w / 2, 0.95, 1.5, 'CastleStone', sem='bt')
         reveste(b, [(-w / 2, 0, 1.5), (w / 2, 0, 1.5), (w / 2, 0.95, 1.5), (-w / 2, 0.95, 1.5)], estilo('sala', relevo=0.5, fiada=0.32, pedra=(0.3, 0.7)), rng)
@@ -782,6 +787,7 @@ def tapete(b, x0, x1, z0, z1, y, cor='CastleBanner', borda='AgedGold', eixo='z',
 
 def tapecaria(b, x, y, z, yaw=0, w=2.6, h=2.8, tema='veu', cor='CastleRoof', borda='AgedGold', seed=1):
     with b.frame(x, y, z, yaw):
+        na_parede(b, 'tapecaria', w, -h, 0)
         k = b.m
         k.tube((-w / 2 - 0.15, 0.03, 0.06), (w / 2 + 0.15, 0.03, 0.06), 0.035, None, 5, 'WoodDark')
         k.tijolo(-w / 2, -h, 0.03, w / 2, 0, 0.05, borda, sem='t')
@@ -829,6 +835,7 @@ def cortina(b, x, y, z, yaw=0, w=1.4, h=3.0, cor='CastleBanner', aberta=0.0, see
 def quadro(b, x, y, z, yaw=0, w=1.0, h=1.3, tema='retrato', seed=1, torto=0):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw, 0, torto):
+        na_parede(b, 'quadro', w, -h / 2, h / 2)
         k = b.m
         k.tijolo(-w / 2, -h / 2, 0.0, w / 2, h / 2, 0.05, 'AgedGold', sem='t')
         f = lambda pts, zz, c: k.pol([(u, v, 0.05 + zz) for u, v in pts], c)

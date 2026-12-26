@@ -15,7 +15,7 @@ def cascos():
     muro(b, (x1, z1), (x1, z0), alto - 0.4, 22 - alto + 0.4, t, leste, fora=[(14.6, 'castelo'), (None, 'paredao')], dentro=[(n1, 'sala'), (None, 'reboco')], seed=302, pontas=(0.4, 0.4))
     sul = [dict(c=5.0, w=1.5, lo=n1, hi=n1 + 2.6, tipo='arco'), dict(c=13.0, w=1.4, lo=n1 + 1.2, hi=n1 + 4.8, tipo='janela'), dict(c=17.6, w=1.4, lo=n1 + 1.2, hi=n1 + 4.8, tipo='janela'), dict(c=11.4, w=1.4, lo=nobre, hi=nobre + 2.6, tipo='porta', folha=True), dict(c=18.0, w=1.3, lo=nobre + 3.0, hi=nobre + 5.0, tipo='janela_arco'), dict(c=5.4, w=1.2, lo=nobre + 3.0, hi=nobre + 5.0, tipo='grade')]
     muro(b, (x1, z0), (x0, z0), alto - 0.4, 22 - alto + 0.4, t, sul, fora=[(14.6, 'castelo'), (None, 'paredao')], dentro=[(n1, 'sala'), (None, 'reboco')], seed=303, pontas=(0.4, 0.4))
-    oeste = [dict(c=z, w=1.4, lo=nobre + 1.2, hi=nobre + 4.6, tipo='janela') for z in (17.4,)] + [dict(c=z, w=1.4, lo=n1 + 1.1, hi=n1 + 4.8, tipo='janela') for z in (4.2, 13.6, 18.2)]
+    oeste = [dict(c=z, w=1.3, lo=nobre + 1.2, hi=nobre + 4.6, tipo='janela') for z in (14.2, 20.2)] + [dict(c=z, w=1.4, lo=n1 + 1.1, hi=n1 + 4.8, tipo='janela') for z in (4.2, 13.6, 18.2)]
     muro(b, (x0, z0), (x0, z1), alto - 0.4, 22 - alto + 0.4, t, oeste, fora=[(14.6, 'castelo'), (None, 'paredao')], dentro=[(n1, 'sala'), (None, 'reboco')], seed=304, pontas=(0.4, 0.4))
     c = ret(x0, x1, z0, z1)
     for i in range(4): cunhais(b, c[i - 1], c[i], c[(i + 1) % 4], alto - 0.3, 21.7, t, 1.1)
@@ -58,7 +58,7 @@ def terreo():
     banco(b, -29.8, nobre, -21.6, 90, 3.6, tomba=True), banco(b, -32.2, nobre, -21.6, 90, 3.6)
     for i, (x, z) in enumerate(((-31.2, -20.9), (-30.8, -21.3), (-31.0, -20.5))): b.m.blob((x, nobre + 0.88, z), (0.2, 0.08, 0.11), ('HayDark', 'WoodLight')[i % 2], 1)
     saco(b, -33.0, nobre, -18.6, 15, 1.3), b.m.tijolo(-32.72, nobre + 0.34, -18.72, -32.6, nobre + 0.54, -18.5, 'ClothNavy')
-    prateleira(b, -27.6, nobre + 1.7, z0 + 0.42, 0, 2.2, 3, seed=5)
+    prateleira(b, -30.8, nobre + 1.7, z0 + 0.42, 0, 2.2, 3, seed=5)
     for i, (x, z, g, a) in enumerate(((-26.6, -20.4, 0, False), (-26.5, -21.2, 30, True), (-26.6, -18.0, 0, False))): barril(b, x, nobre, z, g, 1.0, aberto=a, liquido='AquaDeep')
     for x, z, d in ((-36.6, -17.0, False), (-36.2, -17.8, True), (-35.6, -16.8, False)): saco(b, x, nobre, z, x * 40, 1.1, deitado=d)
     caixote(b, -28.0, nobre, -26.6, 8, 0.8, aberto=True, coisa='FungusCap')
@@ -74,7 +74,7 @@ def terreo():
     for i, (x, z) in enumerate(((-24.8, -18.0), (-24.8, -19.0), (-24.7, -21.0))): caixote(c, x, nobre, z, i * 9, 0.85, coisa='HayDark', aberto=i == 1)
     prateleira(c, -21.2, nobre + 1.2, meio_z - 0.26, 180, 2.0, 3, seed=9)
     for i in range(3): saco(c, -21.2 - i * 0.6, nobre, -25.0 + (i % 2) * 0.4, i * 50)
-    tocha(c, -23.4, nobre + 2.8, meio_z - 0.27, 180, 8)
+    tocha(c, -24.7, nobre + 2.6, meio_z - 0.27, 180, 8)
     saque(c, -22.4, nobre, -19.6, 0, 'Market', 0.5)
     caixa(c, -24.4, nobre, -24.0, 60, 'castelo')
     corrimao_madeira(c, (-20.55, -27.4), (-20.55, -20.2), nobre)
@@ -151,10 +151,10 @@ def andar_real():
     d = bloco('gabinete')
     escrivaninha(d, -22.0, n1, -24.2, 0, 2.2, 5)
     cadeira(d, -22.0, n1, -25.4, 0, almofada='CastleBanner', alta=True, bracos=True)
-    estantes(d, -26.55, -22.6, 90, 4.0, n1, 3.2, seed=41)
+    estantes(d, -26.55, -19.8, 90, 3.4, n1, 3.2, seed=41), estantes(d, -26.55, -25.4, 90, 1.7, n1, 3.2, seed=43)
     estantes(d, -21.0, meio_z - 1.85, 180, 3.8, n1, 3.2, seed=42)
     globo(d, -18.6, n1, -19.2, 0.62, 5)
-    armila(d, -25.4, n1, -26.6, 0.6)
+    armila(d, -19.0, n1, -24.6, 0.55)
     tapete(d, -24.6, -19.4, -23.4, -20.0, n1, 'CastleBanner', eixo='x')
     quadro(d, x1 - 0.42, n1 + 2.8, -21.0, 270, 1.6, 2.0, 'veu', 4)
     lustre(d, -22.0, n1 + 4.2, -22.0, 1.1, 8, 0.5, 12, 2.0)
@@ -279,6 +279,6 @@ def aposentos_():
 
 
 vistas = {
-    'q_cozinha': ((-26.6, nobre + 1.7, -17.0), (-34.5, nobre + 1.4, -23.6), 17), 'q_criados': ((-18.4, nobre + 1.7, -7.4), (-33, nobre + 1.6, -11.6), 17), 'q_quarto': ((-28.0, n1 + 1.7, -7.4), (-34.6, n1 + 1.4, -13.4), 16),
-    'q_banho': ((-28.0, n1 + 1.7, -20.0), (-34.6, n1 + 1.5, -24.6), 16), 'q_gabinete': ((-18.2, n1 + 1.7, -25.6), (-25.4, n1 + 1.5, -19.4), 16), 'q_ante': ((-18.0, n1 + 1.7, -12.0), (-25, n1 + 2.0, -9.4), 16), 'q_sotao': ((-19.6, 23.7, -8.0), (-31, 23.2, -22), 17),
+    'q_cozinha': ((-26.6, nobre + 1.7, -17.0), (-34.5, nobre + 1.4, -23.6), 17), 'q_criados': ((-20.4, nobre + 1.7, -8.6), (-34, nobre + 1.6, -11.2), 16), 'q_quarto': ((-28.0, n1 + 1.7, -7.4), (-34.6, n1 + 1.4, -13.4), 16),
+    'q_banho': ((-28.0, n1 + 1.7, -20.0), (-34.6, n1 + 1.5, -24.6), 16), 'q_gabinete': ((-19.8, n1 + 1.7, -26.8), (-25.6, n1 + 1.3, -19.0), 16), 'q_ante': ((-18.0, n1 + 1.7, -12.0), (-25, n1 + 2.0, -9.4), 16), 'q_sotao': ((-19.6, 23.7, -8.0), (-31, 23.2, -22), 17),
     'q_fora': ((-46, alto + 1.7, 12), (-28, 20, -10), 17), 'q_ante2': ((-26.4, n1 + 1.7, -7.2), (-19, n1 + 2.4, -15.6), 16), 'q_despensa': ((-25.0, nobre + 1.7, -16.6), (-20.8, nobre + 0.9, -25), 18)}
