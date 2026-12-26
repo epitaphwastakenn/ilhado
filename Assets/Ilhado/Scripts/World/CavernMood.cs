@@ -73,12 +73,12 @@ namespace Ilhado
 
         public static readonly CavernMood low = new CavernMood
         {
-            sun = new Color(0.5f, 0.52f, 1f),
-            sunPower = 0.5f,
+            sun = new Color(0.56f, 0.66f, 1f),
+            sunPower = 0.8f,
             shadow = 0.86f,
-            sky = new Color(0.17f, 0.22f, 0.36f),
-            equator = new Color(0.135f, 0.185f, 0.32f),
-            ground = new Color(0.1f, 0.15f, 0.27f),
+            sky = new Color(0.21f, 0.29f, 0.43f),
+            equator = new Color(0.165f, 0.24f, 0.37f),
+            ground = new Color(0.12f, 0.19f, 0.31f),
             hazeLow = new Vector3(0.0032f, 0.0082f, 0.022f),
             hazeHigh = new Vector3(0.0009f, 0.0018f, 0.0052f),
             hazeHeights = new Vector2(4f, 95f),
