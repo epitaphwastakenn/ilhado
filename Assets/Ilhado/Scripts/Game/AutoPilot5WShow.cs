@@ -38,7 +38,7 @@ namespace Ilhado
                 float distance = 60f + i * 0.06f;
                 var position = new Vector3(Mathf.Cos(i * 2.39996f) * distance, 0f, Mathf.Sin(i * 2.39996f) * distance);
                 position.y = Game.terrain.GetHeight(position.x, position.z);
-                if (position.y < 4f || !OpenGround(position, i * 47f % 360f)) continue;
+                if (position.y < 4f || NearHaven(position) || !OpenGround(position, i * 47f % 360f)) continue;
                 stagePosition = position;
                 stageYaw = i * 47f % 360f;
                 break;
@@ -46,6 +46,16 @@ namespace Ilhado
             player.vitals.godMode = true;
             player.motor.Teleport(stagePosition + Vector3.up * 0.2f, stageYaw);
             yield return new WaitForSeconds(2f);
+        }
+
+        static bool NearHaven(Vector3 position)
+        {
+            if (Game.pois == null) return false;
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int z = -1; z <= 1; z++) if (Game.pois.IsSafeZone(position + new Vector3(x * 26f, 0f, z * 26f))) return true;
+            }
+            return false;
         }
 
         static Vector3 OnStage(float x, float y, float z)

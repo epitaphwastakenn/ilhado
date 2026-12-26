@@ -147,10 +147,11 @@ namespace Ilhado
             WeaponDefinition sceptre = player.weapon.heldWeapon;
             yield return Refill(player);
             var cast = new List<Enemy>();
-            yield return Crowd("mumia", cast, new Vector2(-4f, 16f), new Vector2(4f, 16f), new Vector2(0f, 20f), new Vector2(0.4f, 15.4f));
+            yield return Crowd("mumia", cast, new Vector2(4f, 16f), new Vector2(-4f, 16f), new Vector2(0f, 20f), new Vector2(0.4f, 15.4f));
             var from = new float[cast.Count];
             var life = new float[cast.Count];
             Vector3 center = Spot(0f, 1.2f, 15.6f);
+            int solid = ~(Layers.enemyMask | Layers.playerMask);
             var hidden = new bool[cast.Count];
             int open = 0;
             for (int i = 0; i < cast.Count; i++)
@@ -163,10 +164,15 @@ namespace Ilhado
             float limit = Time.time + 3f;
             while (Game.projectiles.activePits == 0 && Time.time < limit) yield return null;
             float opened = Time.time;
-            Vector3 heart = cast.Count > 3 ? cast[3].center : center;
+            var shown = Object.FindAnyObjectByType<MagicPit>();
+            Vector3 heart = shown != null ? shown.transform.position : cast.Count > 3 ? cast[3].center : center;
+            pilot.Note($"poco a {Vector3.Distance(heart, center):0.0} m do meio, {heart.y - Game.terrain.GetHeight(heart.x, heart.z):0.0} m acima do chao");
             for (int i = 0; i < cast.Count; i++)
             {
-                hidden[i] = Physics.Linecast(heart, cast[i].center, DamageSystem.coverMask, QueryTriggerInteraction.Ignore);
+                Vector3 way = heart - cast[i].center;
+                Vector3 low = cast[i].transform.position + Vector3.up * 0.55f;
+                hidden[i] = Physics.SphereCast(cast[i].center, 0.3f, way.normalized, out RaycastHit block, way.magnitude, solid, QueryTriggerInteraction.Ignore) || Physics.SphereCast(low, 0.3f, way.normalized, out block, way.magnitude, solid, QueryTriggerInteraction.Ignore);
+                if (hidden[i]) pilot.Note($"entre o bicho {i} e o poco: {block.collider.name} a {block.distance:0.0} m");
                 open += hidden[i] ? 0 : 1;
             }
             yield return new WaitForSeconds(MagicRules.voidSeconds - 0.15f);
@@ -241,8 +247,12 @@ namespace Ilhado
             Physics.SyncTransforms();
             plate.Clear();
             yield return Face(player, hall + new Vector3(9.9f, 1.6f, 5.5f), 0.8f);
-            yield return Trigger(player);
-            yield return new WaitForSeconds(0.6f);
+            for (int i = 0; i < 2; i++)
+            {
+                yield return Trigger(player, 6f);
+                yield return new WaitForSeconds(0.6f);
+                yield return Face(player, hall + new Vector3(9.9f, 1.6f, 5.5f), 0.8f);
+            }
             Expect(plate.hits > 0, $"estilhacos quicam na parede e voltam: {plate.hits} acertos na chapa do outro lado, {plate.total:0.0} de dano");
             Object.Destroy(GameObject.Find("Quina"));
             Object.Destroy(plate.gameObject);

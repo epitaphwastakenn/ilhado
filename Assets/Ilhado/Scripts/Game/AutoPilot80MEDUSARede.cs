@@ -104,7 +104,12 @@ namespace Ilhado
             var prey = new System.Collections.Generic.List<Enemy>();
             for (int i = 0; i < 4; i++) prey.Add(Game.enemies.ServerSpawn("gosma", Ground(arena + new Vector3(i * 3f - 4.5f, 0f, -4f)), 6f));
             float whole = 0f;
-            foreach (Enemy one in prey) if (one != null) whole += one.health.Value;
+            foreach (Enemy one in prey)
+            {
+                if (one == null) continue;
+                one.moveSpeed = 0f;
+                whole += one.health.Value;
+            }
             float left = whole;
             float nearest = 999f;
             bool relic = false;
@@ -179,6 +184,8 @@ namespace Ilhado
             Check(pilot, danced && mirrored && most >= 5, $"convidado viu ciranda={danced} três sinos={mirrored} filhotes={most}");
             GameInput.SimulateHold(GameButton.Jump, false);
             pilot.EquipAll(player);
+            GameSettings.thirdPerson = false;
+            player.cameraRig.SetThirdPerson(false);
             yield return new WaitForSeconds(2f);
             GameInput.SimulatePress(GameButton.Hotbar1);
             yield return new WaitForSeconds(1.5f);
@@ -187,6 +194,7 @@ namespace Ilhado
             pilot.Note($"convidado: relíquia={player.stats.Has(StatId.JellyFloat)} arma={player.weapon.isGunHeld}");
             float end = Time.time + 9f;
             float slowest = 0f;
+            float nextShot = 0f;
             while (Time.time < end)
             {
                 Enemy prey = null;
@@ -208,11 +216,14 @@ namespace Ilhado
                     Vector3 way = prey.center - player.eyePosition;
                     player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, -Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg);
                 }
-                GameInput.simulatedFire = !player.motor.isGrounded && prey != null && Mathf.Repeat(Time.time, 0.3f) < 0.15f;
+                if (!player.motor.isGrounded && prey != null && Time.time > nextShot)
+                {
+                    nextShot = Time.time + 0.3f;
+                    GameInput.simulatedFireFrame = Time.frameCount;
+                }
                 if (player.motor.isFloating) slowest = Mathf.Min(slowest, player.motor.velocity.y);
                 yield return null;
             }
-            GameInput.simulatedFire = false;
             GameInput.SimulateHold(GameButton.Jump, false);
             Check(pilot, slowest > -4f && slowest < -0.5f, $"convidado flutuou, pior queda {slowest:0.0} m/s");
             pilot.Note("OK fim do convidado");
