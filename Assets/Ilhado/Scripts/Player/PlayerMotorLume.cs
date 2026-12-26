@@ -30,7 +30,7 @@ namespace Ilhado
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         void LumeLiftRpc(float speed, float seconds)
         {
-            if (isSeated || isGliding || isTossed) return;
+            if (isSeated || isGliding || isTossed || IsOwner && detached) return;
             tideUntil = Time.time + seconds;
             if (!IsOwner || localSwimming) return;
             ResetStance();

@@ -12,6 +12,7 @@ namespace Ilhado
         const float longest = 70f;
         const float skyWait = 4f;
         const float tossWait = 3f;
+        const float skyLeap = 6f;
 
         internal static VultoScene current { get; private set; }
         internal static System.Action<string> traced;

@@ -348,7 +348,10 @@ namespace Ilhado
             while (t < tune.lastDark || !there && t < skyWait)
             {
                 t += step;
-                if (!there && (player.transform.position - old).sqrMagnitude > 9f)
+                Vector3 now = player.transform.position;
+                bool leapt = (now - old).sqrMagnitude > skyLeap * skyLeap;
+                old = now;
+                if (!there && leapt)
                 {
                     there = true;
                     player.motor.pinned = true;
