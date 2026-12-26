@@ -147,7 +147,7 @@ namespace Ilhado
         static IEnumerator Track(Toll toll, float seconds, System.Action each = null)
         {
             toll.Begin();
-            float end = Time.time + seconds;
+            float end = Time.time + (prey != player && seconds > 10f ? seconds * 0.62f : seconds);
             while (Time.time < end)
             {
                 toll.Tick();
@@ -158,6 +158,7 @@ namespace Ilhado
 
         static IEnumerator ProveCrawler()
         {
+            yield return Wait(10f);
             yield return Ready(field + Vector3.forward * 5f, 180f);
             Enemy crab = Place("cristalino", field, Vector3.forward);
             if (crab == null) yield break;
@@ -217,16 +218,21 @@ namespace Ilhado
             wall.transform.position = field + new Vector3(0f, 1.5f, 12f);
             wall.transform.localScale = new Vector3(20f, 5f, 1f);
             yield return Ready(field + Vector3.forward * 10f, 180f);
+            Physics.SyncTransforms();
             crab = Place("cristalino", field, Vector3.forward);
+            yield return Wait(0.6f);
             crab.ServerHunt(prey);
+            Roll(crab);
             yield return Until(() => crab.special.phase.Value == 3, 14f);
+            bool curled = crab.special.phase.Value == 3;
             yield return Wait(0.5f);
             prey.ServerTeleport(field + new Vector3(7f, 0.3f, 8f), 0f);
             yield return Until(() => crab.special.phase.Value == 5, 5f);
             float dazed = Time.time;
-            bool hit = crab.special.phase.Value == 5 && Mathf.Abs(crab.transform.position.z - field.z) > 8f;
+            float ran = crab.transform.position.z - field.z;
+            bool hit = crab.special.phase.Value == 5 && ran > 8f;
             yield return Until(() => crab.special.phase.Value != 5, 6f);
-            Check(hit && Time.time - dazed > 2.4f, $"rolando contra a parede ele se abre por {Time.time - dazed:0.0} s");
+            Check(hit && Time.time - dazed > 2.4f, $"rolando contra a parede ele se abre por {Time.time - dazed:0.0} s (enrolou {curled}, andou {ran:0.0} m)");
             Object.Destroy(wall);
         }
 

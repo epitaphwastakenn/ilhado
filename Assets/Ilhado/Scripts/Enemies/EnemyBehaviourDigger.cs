@@ -14,8 +14,8 @@ namespace Ilhado
 
         public Vector2 throwRange = new Vector2(7f, 21f);
         public Vector2 throwPause = new Vector2(13f, 20f);
-        public float throwTime = 1.15f;
-        public float throwMark = 0.62f;
+        public float throwTime = 1.45f;
+        public float throwMark = 0.9f;
         public float hidePatience = 1.6f;
         public float throwSpeed = 13f;
         public float throwArch = 2.2f;

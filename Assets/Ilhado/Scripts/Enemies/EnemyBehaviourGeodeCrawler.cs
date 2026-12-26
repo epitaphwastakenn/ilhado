@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using Unity.Netcode;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     [RequireComponent(typeof(BeastBody))]
     public class EnemyBehaviourGeodeCrawler : EnemyBehaviour
     {
@@ -20,6 +22,9 @@ namespace Ilhado
 
         static readonly int baseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
+        static readonly Color shardLight = new Color(1f, 0.46f, 0.82f);
+        static readonly Color shardDark = new Color(0.52f, 0.3f, 0.96f);
+        static readonly List<ParticleSystem> painted = new List<ParticleSystem>(6);
         static readonly Color[] tones = { Color.white, new Color(0.46f, 1.62f, 1.2f), new Color(1.08f, 1.4f, 0.42f), new Color(0.66f, 0.98f, 1.26f), Color.white };
 
         public float shardHealth = 24f;
@@ -88,6 +93,7 @@ namespace Ilhado
         float crawl;
         float size = 1f;
 
+        Color tone => tones[enemy.lookSeed / 7 % tones.Length];
         public int brokenCount => Count(broken.Value);
         public override bool passesPlayers => phase.Value == rolling;
         public override bool holdsCourse => phase.Value == rolling;
@@ -116,7 +122,7 @@ namespace Ilhado
             if (IsServer) broken.Value = 0;
             broken.OnValueChanged += OnBroken;
             OnBroken(0, broken.Value);
-            Tint(tones[enemy.lookSeed / 7 % tones.Length]);
+            Tint(tone);
         }
 
         public override void OnNetworkDespawn()
@@ -137,6 +143,27 @@ namespace Ilhado
             block.SetColor(emissionId, source.GetColor(emissionId) * tone);
             crystals.SetPropertyBlock(block);
         }
+
+        void Burst(GameObject prefab, Vector3 at, Quaternion turn, float scale)
+        {
+            GameObject shown = BossFx.Spawn(prefab, at, turn, scale);
+            if (shown == null) return;
+            Color light = Solid(shardLight * tone);
+            Color dark = Solid(shardDark * tone);
+            shown.GetComponentsInChildren(true, painted);
+            for (int i = 0; i < painted.Count; i++)
+            {
+                ParticleSystem.MainModule main = painted[i].main;
+                string part = painted[i].name;
+                if (part == "Lascas") main.startColor = new ParticleSystem.MinMaxGradient(light, dark);
+                else if (part == "Cacos") main.startColor = new ParticleSystem.MinMaxGradient(Color.Lerp(light, Color.white, 0.5f), light);
+                else if (part == "Brilhos") main.startColor = new ParticleSystem.MinMaxGradient(Color.white, light);
+                else if (part == "Clarao") main.startColor = new ParticleSystem.MinMaxGradient(light, Color.Lerp(light, Color.white, 0.4f));
+            }
+            painted.Clear();
+        }
+
+        static Color Solid(Color value) => new Color(Mathf.Clamp01(value.r), Mathf.Clamp01(value.g), Mathf.Clamp01(value.b), 1f);
 
         public override void Enlarge(float scale)
         {
@@ -465,7 +492,7 @@ namespace Ilhado
         {
             Sfx.PlayAt(SfxId.CrystalBreak, from, 1f, 0.85f);
             BossFx.Shake(from, 13f, 0.25f);
-            BossFx.Spawn(flareVfx, from, Quaternion.LookRotation(facing), size);
+            Burst(flareVfx, from, Quaternion.LookRotation(facing), size);
             if (!BossFx.canRender || dartPrefab == null) return;
             for (int i = 0; i < shards.Length; i++)
             {
@@ -475,7 +502,7 @@ namespace Ilhado
                 EnemyDart dart = Pools.Spawn(dartPrefab, start, Quaternion.LookRotation(toward));
                 if (dart == null) continue;
                 dart.transform.localScale = Vector3.one * size;
-                dart.Launch(toward * shardSpeed, EnemyVolley.Reach(start, toward, shardReach) / shardSpeed, tones[enemy.lookSeed / 7 % tones.Length]);
+                dart.Launch(toward * shardSpeed, EnemyVolley.Reach(start, toward, shardReach) / shardSpeed, tone);
             }
         }
 
@@ -484,7 +511,7 @@ namespace Ilhado
         {
             if (index >= shards.Length) return;
             Vector3 at = shards[index].position;
-            BossFx.Spawn(breakVfx, at, direction.sqrMagnitude > 0.01f ? Quaternion.LookRotation(direction) : Quaternion.identity, size);
+            Burst(breakVfx, at, direction.sqrMagnitude > 0.01f ? Quaternion.LookRotation(direction) : Quaternion.identity, size);
             Sfx.PlayAt(SfxId.CrystalBreak, at, 1f, Random.Range(0.95f, 1.12f));
             if (LocalNear(8f)) BossFx.Shake(at, 9f, 0.12f);
         }
@@ -492,7 +519,8 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void ShatterRpc(byte left)
         {
-            for (int i = 0; i < shards.Length; i++) if ((left & 1 << i) != 0) BossFx.Spawn(breakVfx, shards[i].position, shards[i].rotation, size);
+            for (int i = 0; i < shards.Length; i++) if ((left & 1 << i) != 0) Burst(breakVfx, shards[i].position, shards[i].rotation, size);
+            Burst(flareVfx, enemy.center, Quaternion.identity, size);
             Sfx.PlayAt(SfxId.CrystalBreak, enemy.center, 1f, 0.7f);
         }
 
@@ -500,7 +528,7 @@ namespace Ilhado
         void ChipRpc(Vector3 point, Vector3 normal, float pitch)
         {
             Vector3 at = (point - enemy.center).sqrMagnitude < 9f * size * size ? point : enemy.center;
-            BossFx.Spawn(chipVfx, at, normal.sqrMagnitude > 0.01f ? Quaternion.LookRotation(normal) : Quaternion.identity, 1f);
+            Burst(chipVfx, at, normal.sqrMagnitude > 0.01f ? Quaternion.LookRotation(normal) : Quaternion.identity, 1f);
             Sfx.PlayAt(SfxId.CrystalBreak, at, 0.4f, pitch * Random.Range(1.35f, 1.6f));
             body.Kick(-normal, 2f);
         }
@@ -508,7 +536,7 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void CrashRpc(Vector3 point, Vector3 normal)
         {
-            BossFx.Spawn(crashVfx, point, Quaternion.LookRotation(normal), size);
+            Burst(crashVfx, point, Quaternion.LookRotation(normal), size);
             BossFx.Shake(point, 18f, 0.42f);
             Sfx.PlayAt(SfxId.RockBreak, point, 1f, 1.05f);
             Sfx.PlayAt(SfxId.CrystalBreak, point, 0.9f, 0.8f);

@@ -80,11 +80,8 @@ namespace Ilhado.EditorTools
             Sounds(look, SfxId.CrystalCrawl, 0.85f, 7f, SfxId.CrystalCrawl, SfxId.CrystalBreak);
             look.deathShake = 0.12f;
             GameObject death = BuildKit.NewObject("CristalinoMorte");
-            Splinters(death.transform, "Lascas", 26, 6.5f, 0.2f, geodeRose, geodeViolet, 1.4f, 0.4f);
-            Splinters(death.transform, "Pedras", 14, 4.5f, 0.22f, Hue(Swatch.CavernRockLight), Hue(Swatch.CavernRockDark), 1.5f, 0.4f, true);
-            Glints(death.transform, "Brilhos", 34, 5.5f, 0.14f, Color.white, geodeRose, 0.3f, 0.4f, false, 1.2f);
-            Mist(death.transform, "Poeira", 8, 2f, new Vector2(0.5f, 0.9f), cavernDust, 0.5f, 0.4f, 0f, new Vector2(0.8f, 1.5f));
-            Flare(death.transform, geodeRose, 3.4f, 0.3f);
+            Splinters(death.transform, "Pedras", 22, 5f, 0.24f, Hue(Swatch.CavernRockLight), Hue(Swatch.CavernRockDark), 1.5f, 0.4f, true);
+            Mist(death.transform, "Poeira", 9, 2.2f, new Vector2(0.5f, 1f), cavernDust, 0.55f, 0.4f, 0f, new Vector2(0.8f, 1.5f));
             GameObject hit = BuildKit.NewObject("CristalinoAcerto");
             Splinters(hit.transform, "Pedrinhas", 5, 2.6f, 0.07f, Hue(Swatch.CavernRockLight), Hue(Swatch.CavernRock), 1.4f, 0.03f, true);
             Effects(enemy, SaveVfx(hit, 0.8f), SaveVfx(death, 1.4f));
@@ -424,10 +421,10 @@ namespace Ilhado.EditorTools
             enemy.aggroRange = 30f;
             enemy.leashRange = 58f;
             enemy.guns = Guns(
-                DiggerGun("smg", 7.5f, 4f, 4, 0.1f, 21f, 170f, 0.6f, 1.9f, DropOf("municao_9mm", 10, 20, 0.7f)),
-                DiggerGun("escopeta_pump", 6.5f, 6f, 1, 0.2f, 14f, 140f, 0.75f, 1.9f, DropOf("cartucho_12", 3, 7, 0.65f), 6),
+                DiggerGun("smg", 6f, 5f, 4, 0.1f, 21f, 165f, 0.7f, 2.2f, DropOf("municao_9mm", 10, 20, 0.7f)),
+                DiggerGun("escopeta_pump", 6f, 6.5f, 1, 0.2f, 14f, 140f, 0.8f, 2.1f, DropOf("cartucho_12", 3, 7, 0.65f), 6),
                 DiggerGun("rifle_alavanca", 15f, 1.8f, 2, 0.45f, 30f, 220f, 0.85f, 2.2f, DropOf("municao_44", 3, 8, 0.65f)),
-                DiggerGun("carabina_9mm", 11f, 2f, 3, 0.24f, 28f, 200f, 0.7f, 1.9f, DropOf("municao_9mm", 10, 18, 0.7f)));
+                DiggerGun("carabina_9mm", 9.5f, 2.4f, 3, 0.24f, 28f, 195f, 0.75f, 2.2f, DropOf("municao_9mm", 10, 18, 0.7f)));
             EnemyAnimator animator = enemy.GetComponent<EnemyAnimator>();
             animator.costumes = new[]
             {

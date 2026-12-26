@@ -42,6 +42,8 @@ namespace Ilhado
         const int tries = 260;
         const float apart = 62f;
         const float roofReach = 30f;
+        const int colonyLeast = 3;
+        const int colonyMost = 5;
         const int solidMask = Layers.worldMask;
 
         static readonly Pack[] packs =
@@ -78,11 +80,50 @@ namespace Ilhado
             if (terrain == null || terrain.shape == null || terrain.biome != Biome.Cavern) return null;
             var random = new System.Random(WorldNoise.Combine(terrain.seed, 8023));
             var hearts = new List<Vector3>();
+            Colonies(terrain, random, hearts, planned);
             for (int i = 0; i < packs.Length; i++)
             {
                 for (int group = 0; group < packs[i].groups; group++) Settle(packs[i], owner, terrain, random, hearts, planned);
             }
             return CastleGarrison.CreateWild(planned);
+        }
+
+        static void Colonies(TerrainGenerator terrain, System.Random random, List<Vector3> hearts, List<AbismoPost> planned)
+        {
+            IReadOnlyList<CaveLayout> caves = terrain.caves;
+            int wanted = (caves.Count + 1) / 2;
+            int first = caves.Count > 0 ? random.Next(caves.Count) : 0;
+            for (int i = 0; i < caves.Count && wanted > 0; i++)
+            {
+                CaveChamber hall = Hall(caves[(first + i * 2 + i * 2 / Mathf.Max(1, caves.Count)) % caves.Count]);
+                if (hall == null) continue;
+                int count = random.Next(colonyLeast, colonyMost + 1);
+                int placed = 0;
+                for (int k = 0; k < count * 8 && placed < count; k++)
+                {
+                    float angle = Next(random, 0f, Mathf.PI * 2f);
+                    float reach = Mathf.Sqrt((float)random.NextDouble()) * 0.62f;
+                    Vector3 point = hall.center + new Vector3(Mathf.Cos(angle) * hall.radiusX * reach, 1.6f, Mathf.Sin(angle) * hall.radiusZ * reach);
+                    if (!Physics.Raycast(point, Vector3.down, out RaycastHit floor, 4.5f, solidMask, QueryTriggerInteraction.Ignore) || !Roofed(floor.point)) continue;
+                    planned.Add(new AbismoPost { enemyId = "morcego_lume", position = floor.point, yaw = Next(random, 0f, 360f), leash = 38f, poi = -1 });
+                    placed++;
+                }
+                if (placed == 0) continue;
+                hearts.Add(hall.center);
+                wanted--;
+            }
+        }
+
+        static CaveChamber Hall(CaveLayout cave)
+        {
+            CaveChamber best = null;
+            for (int i = 0; i < cave.chambers.Count; i++)
+            {
+                CaveChamber chamber = cave.chambers[i];
+                if (chamber.pocket || chamber.height < 3.6f || best != null && chamber.radiusX * chamber.radiusZ <= best.radiusX * best.radiusZ) continue;
+                best = chamber;
+            }
+            return best;
         }
 
         static void Settle(Pack pack, PoiGenerator owner, TerrainGenerator terrain, System.Random random, List<Vector3> hearts, List<AbismoPost> planned)
