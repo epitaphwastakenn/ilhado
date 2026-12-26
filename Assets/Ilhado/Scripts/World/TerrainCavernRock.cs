@@ -28,6 +28,7 @@ namespace Ilhado
         readonly List<CavernCascade> cascades = new List<CavernCascade>();
         readonly List<Vector4> worldPillars = new List<Vector4>();
         readonly List<Vector4> worldArches = new List<Vector4>();
+        readonly List<CavernDraft> escapes = new List<CavernDraft>();
 
         public IReadOnlyList<CavernCascade> cavernFalls => cascades;
         public IReadOnlyList<Vector4> cavernPillars => worldPillars;
@@ -78,6 +79,12 @@ namespace Ilhado
                 Mesh solid = CeilingSolid(tile % side, tile / side);
                 if (solid != null) ceilingColliders.Add(AddSolid(solid, "Teto colisor", meshes, colliders));
                 yield return LoadPause.slice;
+            }
+            for (int i = 0; i < escapes.Count; i++)
+            {
+                Vector2 center = escapes[i].center;
+                float foot = Mathf.Max(GetHeight(center.x, center.y), seaLevel);
+                CavernUpdraft.Raise(ceilingRoot.transform, new Vector3(center.x, foot, center.y), escapes[i].radius, Mathf.Max(4f, escapes[i].top - foot));
             }
             RaiseVeil(library, shown, meshes, colliders);
             yield return LoadPause.slice;
@@ -168,6 +175,7 @@ namespace Ilhado
                 int j = Mathf.Clamp(Mathf.FloorToInt(z / cragTile) + cragSide / 2, 0, cragSide - 1);
                 return crags[j * cragSide + i];
             }
+            CavernEscape.Find(ground, crags, escapes);
             CavernVault.Curtain(ground, worldSeed, CeilingAt, CragAt);
             CavernArches.Raise(ground, worldSeed, CragAt, worldArches);
             CavernVault.Pillars(ground, worldSeed, CeilingAt, CragAt, worldPillars, worldArches);
