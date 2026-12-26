@@ -507,7 +507,7 @@ def posto_meridiano(v=0):
     b.marca('folha', 'ferro', -1.0, y0 + 0.012, 2.8, 0, 1.14, 2.16)
     f = mer(b, 'mesa_escritorio', -4.6, y0, -1.9, 0, 4, itens=('papel', 'telefone', 'computador'))
     mer(b, 'computador_antigo', *f.ponto('computador'), 0, 5, quebrado=True)
-    papel(b, -3.0, y0 + 0.775, -1.95, 15, 'abismo_posto', 0)
+    papel(b, -2.57, y0 + 0.775, -1.95, 188, 'abismo_posto', 0)
     mesa_campo(b, -2.6, y0, -1.95, 0, 1.7, 0.75, 0.76, ('radio', 'cafe'), 5)
     mer(b, 'cadeira_giratoria', -4.4, y0, -0.8, 160, 4, caida=False)
     mer(b, 'cadeira', -2.0, y0, -0.6, 40, 6, caida=True)

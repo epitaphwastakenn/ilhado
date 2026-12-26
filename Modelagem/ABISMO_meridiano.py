@@ -131,7 +131,7 @@ def vila_trailer(b, v=0):
     f = mer(b, 'mesa_escritorio', -1.7, p, -0.72, 0, 3, itens=('papel', 'telefone', 'computador'), w=1.8, d=0.65)
     mer(b, 'computador_antigo', *f.ponto('computador'), 0, ligado=True, tela='LumeCyan')
     mer(b, 'cadeira_giratoria', -1.7, p, 0.1, 190, 2, cor='ClothOlive')
-    papel(b, -2.35, p + 0.765, -0.62, 12, 'abismo_vila', 0)
+    papel(b, -2.35, p + 0.765, -0.62, 192, 'abismo_vila', 0)
     mer(b, 'cama_ferro', 2.55, p, -0.45, 0, 4, manta='ClothOlive')
     mer(b, 'quadro_avisos', 0.4, p + 1.05, -1.14, 0, 3, titulo='CANDEIA', fios=True)
     prateleira(b, -2.7, p + 1.0, 0.95, 180, 0.8, 2, 'pocoes', 9)
