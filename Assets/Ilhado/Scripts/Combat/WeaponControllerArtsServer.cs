@@ -232,6 +232,7 @@ namespace Ilhado
             ProjectileSpec spec = BuildSpec(weapon, heldIndex, stats, point, transform.forward, OwnerClientId);
             spec.shot = shot;
             Game.projectiles.ServerMeleeHit(target, point, amount, spec, bursts);
+            ServerEchoBlow(target, point, amount);
         }
 
         void ServerScrape(MeleeMove move, Vector3 direction)

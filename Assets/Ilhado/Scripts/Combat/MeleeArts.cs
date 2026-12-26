@@ -140,6 +140,7 @@ namespace Ilhado
                 case StatId.PoisonDps:
                 case StatId.FrostSlowPercent:
                 case StatId.ChainLightning:
+                case StatId.EchoShot:
                 case StatId.LifeOnHit:
                 case StatId.LifeOnKill:
                 case StatId.ElectricBullets:

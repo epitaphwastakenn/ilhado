@@ -117,8 +117,8 @@ namespace Ilhado
             float veil = Weather.kind == WeatherKind.Clear || Weather.kind == WeatherKind.Heat ? 1f : 1f - Weather.intensity01 * 0.9f;
             Color fog = RenderSettings.fogColor.linear;
             int today = Game.world != null && Game.world.IsSpawned ? Mathf.Max(1, Game.world.day.Value) : 1;
-            veil *= OrbitalSky.lamps;
-            float shown = cover * OrbitalSky.calm * (1f - DeadzoneAtmosphere.veil);
+            veil *= OrbitalSky.lamps * (1f - BorealSky.gloom * 0.92f);
+            float shown = cover * OrbitalSky.calm * BorealSky.opening * (1f - DeadzoneAtmosphere.veil);
             Shader.SetGlobalVector(sunId, Pack(toSun, shine * veil));
             Shader.SetGlobalVector(moonId, Pack(moon ? toLamp : Vector3.Slerp(toLamp, MoonAhead(cycle), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lampSwap, 0.5f, night))).normalized, rise * rise * veil));
             Shader.SetGlobalVector(moodId, new Vector4(dark, warmth, shown, level));
@@ -162,7 +162,8 @@ namespace Ilhado
             float twilight = Twilight(night);
             float lull = 1f - 0.5f * twilight;
             shade *= lull;
-            lit *= lull * Mathf.Lerp(0.24f, 1f, OrbitalSky.lamps);
+            lit *= lull * Mathf.Lerp(0.24f, 1f, OrbitalSky.lamps) * Mathf.Lerp(1f, 0.09f, BorealSky.gloom);
+            lit += BorealSky.shine;
             Shader.SetGlobalVector(litId, new Vector4(lit.r, lit.g, lit.b, 1f));
             Shader.SetGlobalVector(shadeId, new Vector4(shade.r, shade.g, shade.b, Mathf.Lerp(cloudHaze.x, cloudHaze.y, warmth) * (aloft ? 2.4f : 1f - 0.6f * twilight)));
             Shader.SetGlobalVector(cloudLookId, cloudLook);
@@ -173,7 +174,7 @@ namespace Ilhado
             Vector3 eye = view.position;
             float carried = Mathf.Max(0f, eye.y - 12f);
             bool menu = aloft;
-            float shown = cover * OrbitalSky.calm * (1f - DeadzoneAtmosphere.veil);
+            float shown = cover * OrbitalSky.calm * BorealSky.opening * (1f - DeadzoneAtmosphere.veil);
             for (int i = 0; i < counts.Length; i++) counts[i] = 0;
             for (int i = 0; i < clouds.Length; i++)
             {

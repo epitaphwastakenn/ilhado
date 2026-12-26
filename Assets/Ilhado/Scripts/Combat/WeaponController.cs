@@ -252,6 +252,8 @@ namespace Ilhado
             ClearAttachments();
             pendingHits.Clear();
             crescents.Clear();
+            shotEchoes.Clear();
+            blowEchoes.Clear();
             ClearArtFx();
         }
 
@@ -298,6 +300,7 @@ namespace Ilhado
                 WatchSwing(Time.deltaTime);
             }
             if (crescents.Count > 0) ServerWaves(Time.deltaTime);
+            if (shotEchoes.Count > 0 || blowEchoes.Count > 0) ServerEchoes();
             if (IsServer) MeleeVenom.ServerTick();
             UpdateBusterFx();
             UpdateHeavyFx();
@@ -1345,6 +1348,7 @@ namespace Ilhado
                 inventory.ServerSetHeldData(remaining);
             }
             if (!ServerHeavy(weapon, spec, shotTime)) ServerLaunch(spec, pattern, shotTime, now);
+            ServerEchoShot(weapon, spec, pattern);
             return free ? fireFree : fireAccepted;
         }
 

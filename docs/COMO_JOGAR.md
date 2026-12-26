@@ -346,6 +346,7 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Tundra | Yeti Titã | Coração do Yeti: balas congelam, mais vida, menos fome |
 | Tundra | Lobo Alfa Fantasma | Uivo do Alfa: muito mais velocidade, pulo duplo, vida por abate |
 | Tundra | Golem de Gelo | Núcleo de Gelo: balas atravessam 4 alvos, mais rápidas e fortes |
+| Tundra | Cervo Boreal | Galhada Boreal: cada tiro ou golpe se repete com 30% do dano, pulo mais alto, sem dano de queda |
 | Deserto | Escorpião Imperador | Ferrão Imperial: tiro envenena, mais dano, ricochete |
 | Deserto | Verme da Areia | Dente do Verme: balas quicam e pulam de alvo em alvo |
 | Deserto | Mecha Bandido | Motor do Mecha: tudo vira automático, pente dobrado, bala explosiva |

@@ -151,7 +151,7 @@ namespace Ilhado
         {
             switch (map)
             {
-                case 1: return new[] { "golem_gelo", "lobo_alfa", "yeti_tita" };
+                case 1: return new[] { "golem_gelo", "lobo_alfa", "yeti_tita", "cervo_boreal" };
                 case 2: return new[] { "mecha_bandido", "escorpiao_imperador", "verme_areia", "farao_lich" };
                 default: return new[] { "arvore_ancia", "caranguejo_colossal", "rei_gosma" };
             }

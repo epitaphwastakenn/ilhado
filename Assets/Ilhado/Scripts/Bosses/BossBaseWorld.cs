@@ -102,7 +102,7 @@ namespace Ilhado
         {
             byte state = animState.Value;
             if (state != animIdle && state != animMove) return;
-            if (isIntro || isAirborne || footParts == null) return;
+            if (isIntro || isAirborne || footParts == null || !growsFootprint) return;
             ReadFootprint(true);
         }
 

@@ -53,6 +53,7 @@ namespace Ilhado
                 case EscorpiaoImperador _: return new[] { new Pose(2, 0.9f, "ferrao_arma"), new Pose(3, 0.25f, "ferrao"), new Pose(4, 0.8f, "garra_arma"), new Pose(5, 0.3f, "garra"), new Pose(8, 0.3f, "emerge"), new Pose(9, 0.7f, "invoca"), new Pose(10, 0.7f, "furia") };
                 case MechaBandido _: return new[] { new Pose(2, 0.7f, "misseis_arma"), new Pose(3, 0.4f, "misseis"), new Pose(4, 0.7f, "metralha_arma"), new Pose(5, 0.5f, "metralha"), new Pose(6, 0.8f, "pisada_arma"), new Pose(7, 0.2f, "pisada"), new Pose(8, 0.5f, "torretas"), new Pose(9, 0.6f, "furia") };
                 case FaraoLich _: return new[] { new Pose(4, 0.7f, "orbes"), new Pose(5, 0.8f, "mumias"), new Pose(6, 0.8f, "maldicao_arma"), new Pose(7, 0.25f, "maldicao"), new Pose(8, 0.9f, "escuridao"), new Pose(9, 0.8f, "furia") };
+                case CervoBoreal _: return new[] { new Pose(2, 1.1f, "investida_arma"), new Pose(3, 0.5f, "investida"), new Pose(4, 0.4f, "freada"), new Pose(5, 0.9f, "cortina_arma"), new Pose(6, 0.7f, "cortina"), new Pose(7, 0.8f, "pisada_arma"), new Pose(8, 0.3f, "pisada"), new Pose(9, 0.7f, "raios"), new Pose(11, 0.9f, "coroa"), new Pose(12, 1.4f, "cansado"), new Pose(13, 0.9f, "empina"), new Pose(14, 0.8f, "brama") };
                 default: return new Pose[0];
             }
         }
@@ -278,6 +279,9 @@ namespace Ilhado
                     break;
                 case EscorpiaoImperador scorpion:
                     for (int i = 0; i < scorpion.legs.Length; i++) Add(soles, scorpion.legs[i], new Vector3(i < 4 ? -5.57f : 5.57f, -2.81f, 1.6f - i % 4 * 1.1f));
+                    break;
+                case CervoBoreal stag:
+                    for (int i = 0; i < 4; i++) soles.Add(stag.body.Sole(i));
                     break;
                 case CaranguejoColossal crab:
                     for (int i = 0; i < crab.legs.Length; i++) Add(soles, crab.legs[i], new Vector3(i < 4 ? -3.98f : 3.98f, -4.62f, 0.02f));

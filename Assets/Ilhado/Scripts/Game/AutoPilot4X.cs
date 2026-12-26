@@ -508,6 +508,12 @@ namespace Ilhado
                     sprint = away.magnitude / walkSpeed + 0.3f > left;
                     busy = true;
                 }
+                else if (current is CervoBoreal stag && stag.SafeStep(feet, out Vector3 gap))
+                {
+                    move = gap.sqrMagnitude > 0.5f ? gap.normalized : Vector3.zero;
+                    sprint = gap.magnitude > 3f;
+                    busy = true;
+                }
                 else if (SafeCircle(feet, out Vector3 shelter))
                 {
                     move = shelter;

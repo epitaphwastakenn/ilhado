@@ -70,6 +70,7 @@ namespace Ilhado.EditorTools
             AssetDatabase.SaveAssets();
             BossBuilderTundra.Run();
             BossBuilderDesert.Run();
+            BossBuilderCervo.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Builder] Chefes: {AllBossPrefabs().Length} prefabs de chefe.");
         }
@@ -409,6 +410,7 @@ namespace Ilhado.EditorTools
             Relic("verme_areia", "Dente do Verme", "Um dente do tamanho de um braço. As balas quicam em tudo, pulam de alvo em alvo e saem do cano bem mais rápido. Fio dental não incluso.", Stat(StatId.BouncyBullets, 3f), Stat(StatId.Ricochet, 3f), Stat(StatId.FireRatePercent, 25f));
             Relic("mecha_bandido", "Motor do Mecha", "Ainda ronca e cheira a óleo queimado. Transforma qualquer arma em automática, dobra o pente e faz cada bala explodir. O que pode dar errado?", Stat(StatId.AutoFire, 1f), Stat(StatId.ExplosionRadius, 3f), Stat(StatId.ExplosionDamagePercent, 60f), Stat(StatId.MagazinePercent, 100f));
             Relic("farao_lich", "Olho do Faraó", "Vê através das paredes, rouba vida a cada acerto, deixa você planar como um espírito e solta raios entre os inimigos. A maldição vem de brinde.", Stat(StatId.XRayRange, 40f), Stat(StatId.LifeOnHit, 6f), Stat(StatId.Glide, 1f), Stat(StatId.ChainLightning, 2f));
+            Relic("cervo_boreal", "Galhada Boreal", "Um par de galhos com um pedaço do céu preso no meio. Cada tiro e cada golpe se repetem sozinhos um instante depois, como um eco colorido. De brinde, você pula feito cervo e cai sem se machucar.", Stat(StatId.EchoShot, 30f), Stat(StatId.JumpHeightPercent, 35f), Stat(StatId.NoFallDamage, 1f));
         }
 
         static ModEffect Stat(StatId stat, float value) => new ModEffect(stat, value);

@@ -7,7 +7,7 @@ namespace Ilhado
         public const int lineCount = 3;
         const int stride = 8;
 
-        static readonly string[] bossIds = { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "yeti_tita", "lobo_alfa", "golem_gelo", "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich" };
+        static readonly string[] bossIds = { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "yeti_tita", "lobo_alfa", "golem_gelo", "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich", "cervo_boreal" };
 
         static readonly string[][] lines =
         {
@@ -20,7 +20,8 @@ namespace Ilhado
             new[] { "Olhem onde pisam. Hoje a noite tem ferrão.", "Uma picada basta. Eu trouxe várias.", "Esta noite o meu império cresce, um túmulo de cada vez." },
             new[] { "Não façam barulho. Não que vá adiantar.", "Sinto cada passo de vocês daqui de baixo.", "Hoje à noite, o chão vai abrir a boca." },
             new[] { "Motor quente, munição cheia. Hoje a noite é minha, bando de sucata!", "Podem guardar as moedas. Depois eu pego dos bolsos.", "Testando, testando... alvo de hoje: todo mundo." },
-            new[] { "Dormi três mil anos. Quem me acordou não vai dormir hoje.", "Preparem as faixas. Esta noite tem vaga na pirâmide.", "O sol se põe, e a sorte de vocês vai junto." }
+            new[] { "Dormi três mil anos. Quem me acordou não vai dormir hoje.", "Preparem as faixas. Esta noite tem vaga na pirâmide.", "O sol se põe, e a sorte de vocês vai junto." },
+            new[] { "Quando o céu ficar verde, vocês já vão ter passado da hora de ir embora.", "Eu corro uma vez. O que vem depois de mim corre de novo.", "Olhem para cima esta noite. É a última coisa bonita que eu mostro." }
         };
 
         public static int bossCount => bossIds.Length;

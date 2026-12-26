@@ -274,6 +274,10 @@ namespace Ilhado
 
         protected virtual bool pushesPlayers => true;
 
+        protected virtual bool growsFootprint => true;
+
+        protected virtual bool Blinks(Renderer part) => true;
+
         protected abstract IEnumerator ServerBrain();
 
         protected virtual void ClientAnimate(float dt)
@@ -340,7 +344,7 @@ namespace Ilhado
             if (initialized) return;
             initialized = true;
             var found = new List<Renderer>(GetComponentsInChildren<Renderer>(true));
-            found.RemoveAll(item => item == null || item is ParticleSystemRenderer || item is TrailRenderer || item is LineRenderer);
+            found.RemoveAll(item => item == null || item is ParticleSystemRenderer || item is TrailRenderer || item is LineRenderer || !Blinks(item));
             renderers = found.ToArray();
             tints = new Color[renderers.Length];
             for (int i = 0; i < tints.Length; i++) tints[i] = Color.white;
@@ -481,7 +485,7 @@ namespace Ilhado
             stepPhase += velocity.magnitude * dt * Mathf.PI / Mathf.Max(1, height * .32f);
             float stride = Mathf.Sin(stepPhase) * speed;
             float breath = Mathf.Sin(clock * (inPhaseTwo ? 3.7f : 2.3f));
-            float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : 1.5f;
+            float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal ? 0f : 1.5f;
             if (this is VermeAreia || this is FaraoLich) stride = Mathf.Sin(clock * 2.6f) * .75f;
             float hit = Mathf.Sin(impact * Mathf.PI) * impact;
             impact = Mathf.Max(0, impact - dt * 4.2f);
@@ -1937,7 +1941,7 @@ namespace Ilhado
             target.SetPropertyBlock(block);
         }
 
-        void PlayArrival()
+        protected virtual void PlayArrival()
         {
             BossFx library = BossFx.instance;
             Vector3 position = transform.position;

@@ -107,7 +107,7 @@ namespace Ilhado.EditorTools
                 new NightSpawn("duende_corneteiro", 4, 0.9f, 1, 1, 2),
                 new NightSpawn("yeti_jovem", 6, 0.6f, 1, 1, 2)
             };
-            map.bosses = new[] { "yeti_tita", "lobo_alfa", "golem_gelo" };
+            map.bosses = new[] { "yeti_tita", "lobo_alfa", "golem_gelo", "cervo_boreal" };
             map.shopId = "shop_tundra";
             map.colors = TundraColors();
             return map;
