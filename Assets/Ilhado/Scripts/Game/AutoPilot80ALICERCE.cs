@@ -11,6 +11,12 @@ namespace Ilhado
             Mode("abismoPlano", Plans);
             Mode("abismoFotos", Photos);
             Mode("abismoPeca", Piece);
+            Mode("abismoOuros", Golds);
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-abismoOuros") >= 0)
+            {
+                PoiBuild.recordAll = true;
+                Deadzone.guestsAllowed = false;
+            }
             AutoPilot6VEIC.RegisterCavern();
             AutoPilot80ALICERCERede.Register();
         }
@@ -100,19 +106,53 @@ namespace Ilhado
 
         static Vector3 Over(Vector2 point, float up) => new Vector3(point.x, Mathf.Max(Game.terrain.GetHeight(point.x, point.y), 0f) + up, point.y);
 
+        static IEnumerator Golds(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            foreach (string part in Option("-geracoes", "3,2,1").Split(','))
+            {
+                int generation = int.Parse(part);
+                for (int run = 0; run < 9; run++)
+                {
+                    int map = run / 3;
+                    int seed = run % 3 == 0 ? 7 : run % 3 == 1 ? 42 : 1337;
+                    Game.terrain.GenerateWorld(Game.data.Map(map), seed, generation);
+                    yield return new WaitForSeconds(1.5f);
+                    string line = $"OURO{generation} mapa={map} semente={seed} " + AutoPilot5Gold.Describe();
+                    pilot.Note(line);
+                    Debug.Log(line);
+                }
+            }
+            pilot.Leave();
+        }
+
+        public static IEnumerator Everything(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            yield return Album(pilot, player, string.Empty, 0.45f, string.Empty);
+            yield return Album(pilot, player, "acdefim", 1.5f, "_noite");
+            foreach (string id in Option("-pecas", "cidadela").Split(',')) yield return Inspect(pilot, player, id);
+            yield return AutoPilot6VEIC.Travels(pilot, player);
+        }
+
+        static float Hour() => float.Parse(Option("-hora", "0.45"), System.Globalization.CultureInfo.InvariantCulture);
+
         static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            yield return Album(pilot, player, Option("-so", string.Empty), Hour(), string.Empty);
+            pilot.Leave();
+        }
+
+        static IEnumerator Album(AutoPilot pilot, PlayerAgent player, string only, float phase, string mark)
+        {
             player.vitals.godMode = true;
             TerrainShape shape = Game.terrain.shape;
             if (shape.cavernSites.Count == 0)
             {
                 pilot.Note("FALHA este mapa não é o abismo");
-                pilot.Leave();
                 yield break;
             }
-            string only = Option("-so", string.Empty);
-            float phase = float.Parse(Option("-hora", "0.45"), System.Globalization.CultureInfo.InvariantCulture);
             SetPhase(phase);
             yield return new WaitForSeconds(2f);
             Game.dayNight.Refresh();
@@ -139,12 +179,11 @@ namespace Ilhado
                 if (only.Length > 0 && !only.Contains(view.name.Substring(0, 1))) continue;
                 player.ServerTeleport(view.eye, 0f);
                 yield return new WaitForSeconds(0.7f);
-                pilot.DroneShot(view.name, view.eye, view.look, view.fov, 1000f);
+                pilot.DroneShot(view.name + mark, view.eye, view.look, view.fov, 1000f);
                 yield return null;
             }
             if (only.Length == 0 || only.Contains("z")) Top(pilot);
-            pilot.Note("OK fotos " + views.Count);
-            pilot.Leave();
+            pilot.Note("OK fotos " + (only.Length > 0 ? only : views.Count.ToString()) + mark);
         }
 
         static bool Flat(float radius, out Vector3 spot)
@@ -172,16 +211,20 @@ namespace Ilhado
         static IEnumerator Piece(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            yield return Inspect(pilot, player, Option("-abismoPeca", string.Empty));
+            pilot.Leave();
+        }
+
+        static IEnumerator Inspect(AutoPilot pilot, PlayerAgent player, string id)
+        {
             player.vitals.godMode = true;
-            string id = Option("-abismoPeca", string.Empty);
             GameObject prefab = AbismoLibrary.PieceFor(id);
             if (prefab == null)
             {
                 pilot.Note("FALHA peça desconhecida \"" + id + "\", prontas: " + (AbismoLibrary.instance != null ? string.Join(", ", System.Array.ConvertAll(AbismoLibrary.instance.pieces, piece => piece.name)) : "nenhuma, rode AbismoBuilder.Run"));
-                pilot.Leave();
                 yield break;
             }
-            SetPhase(float.Parse(Option("-hora", "0.45"), System.Globalization.CultureInfo.InvariantCulture));
+            SetPhase(Hour());
             AbismoSet model = prefab.GetComponent<AbismoSet>();
             bool loose = !AbismoPlaces.TryStand(id, out AbismoStand stand);
             if (loose)
@@ -229,7 +272,6 @@ namespace Ilhado
             }
             yield return Garrison(pilot, player, stand, model);
             pilot.Note(faults == 0 ? "OK peça " + id : "FALHA peça " + id + " com " + faults + " problemas");
-            pilot.Leave();
         }
 
         static void Stand(AbismoStand stand, AbismoSet.Spot spot, string kind, float tall, System.Action<string> fault)
@@ -267,30 +309,61 @@ namespace Ilhado
                 else pilot.Note($"   {post.plan.enemyId} fora do posto por {gap:0.0} m, altura {post.enemy.transform.position.y - post.plan.position.y:0.0}");
             }
             pilot.Note($"guarda de pé no posto {standing} de {garrison.places.Count}, acordados {garrison.awakeCount}");
-            Enemy climber = null;
-            float highest = 1.2f;
-            foreach (CastleGarrison.Post post in garrison.places)
+            yield return Stairs(pilot, player, garrison);
+        }
+
+        static IEnumerator Stairs(AutoPilot pilot, PlayerAgent player, CastleGarrison garrison)
+        {
+            var pairs = new List<(int guard, int floor, float drop)>();
+            for (int i = 0; i < garrison.places.Count; i++)
             {
                 if (post.enemy == null || post.enemy.isRanged || post.plan.position.y - gate.y < highest) continue;
                 if (post.enemy == null || post.enemy.special is EnemyBehaviourHollowArcher || post.plan.position.y - gate.y < highest) continue;
                 highest = post.plan.position.y - gate.y;
                 climber = post.enemy;
+                Vector3 high = garrison.places[i].plan.position;
+                int best = -1;
+                float reach = 34f;
+                for (int k = 0; k < garrison.places.Count; k++)
+                {
+                    Vector3 low = garrison.places[k].plan.position;
+                    float drop = high.y - low.y;
+                    float gap = new Vector2(high.x - low.x, high.z - low.z).magnitude;
+                    if (drop < 3f || drop > 16f || gap >= reach) continue;
+                    reach = gap;
+                    best = k;
+                }
+                if (best >= 0) pairs.Add((i, best, high.y - garrison.places[best].plan.position.y));
             }
-            if (climber == null) yield break;
-            climber.ServerHunt(player);
-            climber.ServerAlert(player);
-            climber.leashRange = 0f;
-            float from = climber.transform.position.y;
-            float low = from;
-            for (float wait = 0f; wait < 40f && climber != null && climber.isAlive; wait += 0.5f)
+            pairs.Sort((x, y) => y.drop.CompareTo(x.drop));
+            int tried = 0;
+            int arrived = 0;
+            for (int p = 0; p < pairs.Count && tried < 5; p += Mathf.Max(1, pairs.Count / 9))
             {
-                climber.ServerHunt(player);
-                low = Mathf.Min(low, climber.transform.position.y);
-                if (Vector3.Distance(climber.transform.position, player.transform.position) < 4f) break;
-                yield return new WaitForSeconds(0.5f);
+                CastleGarrison.Post post = garrison.places[pairs[p].guard];
+                Vector3 floor = garrison.places[pairs[p].floor].plan.position;
+                player.ServerTeleport(floor + Vector3.up * 0.2f, 0f);
+                yield return new WaitForSeconds(5f);
+                Enemy guard = post.enemy;
+                if (guard == null || !guard.isAlive || guard.isRanged) continue;
+                foreach (CastleGarrison.Post other in garrison.places) if (other.enemy != null && other.enemy != guard && (other.enemy.transform.position - floor).sqrMagnitude < 400f) other.enemy.ServerKill();
+                tried++;
+                float height = guard.transform.position.y - floor.y;
+                float clock = 0f;
+                guard.leashRange = 0f;
+                while (clock < 50f && guard != null && guard.isAlive && Vector3.Distance(guard.transform.position, player.transform.position) > 4f)
+                {
+                    guard.ServerHunt(player);
+                    guard.ServerAlert(player);
+                    clock += 0.5f;
+                    yield return new WaitForSeconds(0.5f);
+                }
+                float left = guard != null ? Vector3.Distance(guard.transform.position, player.transform.position) : 99f;
+                bool fine = left <= 4f;
+                if (fine) arrived++;
+                pilot.Note($"   {(fine ? "desceu" : "NAO DESCEU")} {post.plan.enemyId} de {height:0.0} m em {clock:0} s, parou a {left:0.0} m, altura {(guard != null ? guard.transform.position.y - floor.y : 0f):0.0}");
             }
-            float left = climber != null ? Vector3.Distance(climber.transform.position, player.transform.position) : -1f;
-            pilot.Note($"{(left >= 0f && left < 6f ? "OK" : "FALHA")} descida pela escada: saiu de {from - gate.y:0.0} m, chegou a {low - gate.y:0.0} m, parou a {left:0.0} m do jogador");
+            pilot.Note($"{(tried > 0 && arrived == tried ? "OK" : "FALHA")} guardas que desceram a escada: {arrived} de {tried}");
         }
 
         static void SetPhase(float phase)

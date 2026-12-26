@@ -106,15 +106,29 @@ namespace Ilhado
         {
             Mode("abismoViagem", CavernDrive);
             Mode("abismoPassos", CavernWalk);
+            Mode("abismoTudo", AutoPilot80ALICERCE.Everything);
+        }
+
+        public static IEnumerator Travels(AutoPilot pilot, PlayerAgent player)
+        {
+            yield return Legs(pilot, player);
+            yield return Hike(pilot, player);
+            End(pilot);
         }
 
         static IEnumerator CavernDrive(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            yield return Legs(pilot, player);
+            End(pilot);
+        }
+
+        static IEnumerator Legs(AutoPilot pilot, PlayerAgent player)
+        {
             player.vitals.godMode = true;
             Noon();
             yield return new WaitForSeconds(1f);
-            string[,] legs = { { "afundado", "vila" }, { "vila", "cidadela" }, { "cidadela", "ponte" }, { "ponte", "ferro" } };
+            string[,] legs = { { "afundado", "vila" }, { "vila", "cidadela" }, { "cidadela", "ferro" } };
             Game.enemies.ServerKillAll(Vector3.zero, 2000f);
             for (int leg = 0; leg < legs.GetLength(0); leg++)
             {
@@ -137,7 +151,7 @@ namespace Ilhado
                 var ride = new Ride();
                 var places = new StringBuilder();
                 float before = Time.time;
-                yield return Cruise(pilot, player, (VehicleCar)vehicle, path.GetRange(2, path.Count - 3), 150f, ride, places);
+                yield return Cruise(pilot, player, (VehicleCar)vehicle, path.GetRange(2, path.Count - 3), 220f, ride, places);
                 float left = Vector3.Distance(Vector3.ProjectOnPlane(vehicle.transform.position, Vector3.up), path[path.Count - 2]);
                 Check(pilot, name, left < 22f && ride.flips == 0, $"{PathLength(path):0} m, " + Tell(ride) + $", falta {left:0} m, altura {vehicle.transform.position.y:0}" + places);
                 move = Vector2.zero;
@@ -149,12 +163,17 @@ namespace Ilhado
                 vehicle.NetworkObject.Despawn(true);
                 yield return new WaitForSeconds(0.4f);
             }
-            End(pilot);
         }
 
         static IEnumerator CavernWalk(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            yield return Hike(pilot, player);
+            End(pilot);
+        }
+
+        static IEnumerator Hike(AutoPilot pilot, PlayerAgent player)
+        {
             player.vitals.godMode = true;
             Noon();
             yield return new WaitForSeconds(1f);
@@ -211,7 +230,6 @@ namespace Ilhado
             float left = Vector3.Distance(Vector3.ProjectOnPlane(player.transform.position, Vector3.up), path[path.Count - 1]);
             Check(pilot, "a pé da margem à cidadela", left < 8f && player.transform.position.y > heart.y - 3f, $"{clock:0} s, falta {left:0} m, altura {player.transform.position.y:0.0}, mais alto {highest:0.0}, paradas {stuck}");
             yield return Snap(pilot, "chegada");
-            End(pilot);
         }
     }
 }

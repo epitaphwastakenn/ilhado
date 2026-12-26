@@ -48,9 +48,10 @@ def torre_de_vigia(teste=False):
 
 
 if __name__ == '__main__':
-    print('chegadas', torre_de_vigia(True))
-    fecha('teste_torre')
-    print('chegadas', torre_de_vigia())
+    if '-teste' in args():
+        torre_de_vigia(True)
+        fecha('teste_torre')
+    torre_de_vigia()
     fecha('torre_vigia')
     acende_materiais()
     chao_foto()
