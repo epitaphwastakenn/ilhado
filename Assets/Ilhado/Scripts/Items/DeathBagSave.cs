@@ -44,7 +44,7 @@ namespace Ilhado
                     ItemStack stack = item != null ? Game.items.Create(item.id, item.amount, item.data, (uint)item.extra) : default;
                     if (!stack.isEmpty) stacks.Add(stack);
                 }
-                DeathBag bag = ServerSpawn(entry.position + Vector3.down * 0.4f, stacks, entry.owner);
+                DeathBag bag = ServerSpawn((Game.terrain != null ? Game.terrain.OntoLiftedGround(entry.position, 0.4f) : entry.position) + Vector3.down * 0.4f, stacks, entry.owner);
                 if (bag != null) bag.spawnTime = Time.timeAsDouble - (bag.lifetimeMinutes * 60f - entry.left);
             }
         }

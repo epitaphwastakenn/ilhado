@@ -250,7 +250,8 @@ namespace Ilhado
                     entries.Add(entry);
                 }
                 entry.kind = kind;
-                entry.live = Spawn(kind, state.position, state.rotation, entry.spot.paint);
+                Vector3 place = Game.terrain != null ? Game.terrain.OntoLiftedGround(state.position, 2f) : state.position;
+                entry.live = Spawn(kind, place, state.rotation, entry.spot.paint);
                 if (entry.live == null) continue;
                 entry.live.paint.Value = (byte)Mathf.Clamp(state.paint, 0, 255);
                 entry.live.spotKey = state.spot;

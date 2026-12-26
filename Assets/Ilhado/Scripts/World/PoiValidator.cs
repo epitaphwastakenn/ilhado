@@ -17,7 +17,7 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static partial class PoiValidator
     {
-        public static readonly string[] categories = { "zfight", "overlap", "floating", "door", "window", "unreachable", "crate", "tree", "buried", "terrainFloor", "gap", "hole", "doorSwing" };
+        public static readonly string[] categories = { "zfight", "overlap", "floating", "door", "window", "unreachable", "crate", "tree", "buried", "terrainFloor", "gap", "hole", "doorSwing", "roadStep" };
 
         struct Shape
         {
@@ -84,6 +84,7 @@ namespace Ilhado
                 Watertight(context);
                 DoorSwings(context, pois);
             }
+            RoadSteps(pois, terrain, issues);
             return issues;
         }
 

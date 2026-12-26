@@ -244,7 +244,7 @@ namespace Ilhado
             }
             Status("Gerando o mundo...");
             WorldTicket ticket = invitation;
-            loader.Begin(new LoadRequest { ticket = ticket, map = map, complete = true, guestChooser = spots => ticket.deadzoneSlot, annexChooser = spots => ticket.deadzoneAnnexes }, fine =>
+            loader.Begin(new LoadRequest { ticket = ticket, map = map, complete = true, guestChooser = spots => ticket.deadzoneSlot, annexChooser = spots => ticket.deadzoneAnnexes, rampChooser = lengths => ticket.zoneRamp }, fine =>
             {
                 if (!fine)
                 {
@@ -428,7 +428,7 @@ namespace Ilhado
             }
             var ticket = new WorldTicket { mapIndex = config.mapIndex, seed = config.seed, worldGeneration = config.worldGeneration };
             HostChoices chosen = choices;
-            loader.Begin(new LoadRequest { ticket = ticket, map = Game.data.Map(config.mapIndex), complete = true, guestChooser = chosen.ChooseDeadzone, annexChooser = chosen.ChooseAnnexes }, fine =>
+            loader.Begin(new LoadRequest { ticket = ticket, map = Game.data.Map(config.mapIndex), complete = true, guestChooser = chosen.ChooseDeadzone, annexChooser = chosen.ChooseAnnexes, rampChooser = chosen.ChooseRamp }, fine =>
             {
                 if (!fine)
                 {
@@ -437,6 +437,7 @@ namespace Ilhado
                 }
                 ticket.deadzoneSlot = chosen.deadzoneSlot;
                 ticket.deadzoneAnnexes = chosen.deadzoneAnnexes;
+                ticket.zoneRamp = chosen.zoneRamp;
                 Game.terrain.ticket = ticket;
                 OpenHost();
             });

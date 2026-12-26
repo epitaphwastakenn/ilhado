@@ -25,6 +25,10 @@ namespace Ilhado
 
         public NetworkVariable<FixedString64Bytes> worldKey = new NetworkVariable<FixedString64Bytes>();
 
+        readonly NetworkVariable<int> zoneRamp = new NetworkVariable<int>(-1);
+
+        public int zoneRampLength => zoneRamp.Value;
+
         static readonly string[] twoDigits = BuildTwoDigits();
 
         WorldConfig pendingConfig;
@@ -187,6 +191,7 @@ namespace Ilhado
             choices = Game.session != null && Game.session.choices != null ? Game.session.choices : new HostChoices(Game.save != null ? Game.save.current : null);
             deadzoneSlot.Value = choices.deadzoneSlot;
             deadzoneAnnexes.Value = choices.deadzoneAnnexes;
+            zoneRamp.Value = choices.zoneRamp;
             pvp.Value = clean.pvp;
             coop.Value = clean.coop;
             dayLength.Value = clean.dayLength;
@@ -215,6 +220,7 @@ namespace Ilhado
             float started = Time.realtimeSinceStartup;
             Game.terrain.guestChooser = ChooseDeadzone;
             Game.terrain.annexChooser = ChooseAnnexes;
+            Game.terrain.rampChooser = ChooseRamp;
             try
             {
                 Game.terrain.GenerateWorld(definition, seed.Value, worldGeneration.Value);
@@ -233,11 +239,18 @@ namespace Ilhado
             save.deadzoneSlot = deadzoneSlot.Value;
             save.deadzoneAnnexes = deadzoneAnnexes.Value;
             save.deadzonePlan = choices != null ? choices.annexPlan : 0;
+            save.zoneRamp = zoneRamp.Value;
+        }
+
+        int ChooseRamp(IReadOnlyList<int> lengths)
+        {
+            if (IsServer) zoneRamp.Value = choices.ChooseRamp(lengths);
+            return zoneRamp.Value;
         }
 
         HostChoices choices;
 
-        public WorldTicket ticket => new WorldTicket { mapIndex = mapIndex.Value, seed = seed.Value, worldGeneration = worldGeneration.Value, deadzoneSlot = deadzoneSlot.Value, deadzoneAnnexes = deadzoneAnnexes.Value, worldName = worldNameText };
+        public WorldTicket ticket => new WorldTicket { mapIndex = mapIndex.Value, seed = seed.Value, worldGeneration = worldGeneration.Value, deadzoneSlot = deadzoneSlot.Value, deadzoneAnnexes = deadzoneAnnexes.Value, zoneRamp = zoneRamp.Value, worldName = worldNameText };
 
         int ChooseAnnexes(IReadOnlyList<DeadzoneDistrict> spots)
         {

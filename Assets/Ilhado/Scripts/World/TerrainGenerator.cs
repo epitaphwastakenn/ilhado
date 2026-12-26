@@ -175,6 +175,7 @@ namespace Ilhado
             plan.Advance();
             yield return LoadPause.Run(PlaceGuest(worldSeed, pois));
             PlaceAnnexes(worldSeed, pois);
+            LiftZoneRoad();
             yield return LoadPause.slice;
             plan.Begin(LoadStep.Ground);
             yield return LoadPause.Run(BuildTerrain(worldSeed));

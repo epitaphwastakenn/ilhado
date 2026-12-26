@@ -126,6 +126,32 @@ namespace Ilhado
             return mark;
         }
 
+        public static int FreeRamp(IReadOnlyList<int> lengths, WorldSave save)
+        {
+            if (save == null) return lengths[0];
+            AltarSaveList altars = !string.IsNullOrEmpty(save.altarState) ? JsonUtility.FromJson<AltarSaveList>(save.altarState) : null;
+            for (int i = 0; i < lengths.Count; i++)
+            {
+                if (IsRampFree(lengths[i], save, altars)) return lengths[i];
+            }
+            return -2;
+        }
+
+        static bool IsRampFree(int length, WorldSave save, AltarSaveList altars)
+        {
+            const float structureRoom = 3f;
+            const float altarRoom = 9f;
+            for (int i = 0; i < save.structures.Count; i++)
+            {
+                if (Game.terrain.RampTouches(length, save.structures[i].position.x, save.structures[i].position.z, structureRoom)) return false;
+            }
+            for (int i = 0; altars != null && altars.altars != null && i < altars.altars.Count; i++)
+            {
+                if (Game.terrain.RampTouches(length, altars.altars[i].position.x, altars.altars[i].position.z, altarRoom)) return false;
+            }
+            return true;
+        }
+
         static bool HasAltar(DeadzoneDistrict spot, AltarSaveList list)
         {
             for (int i = 0; list != null && list.altars != null && i < list.altars.Count; i++)

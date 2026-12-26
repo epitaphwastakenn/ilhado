@@ -313,6 +313,12 @@ namespace Ilhado
                     else baseY = ground - (Mathf.Min(0.8f, Mathf.Tan(Mathf.Min(slope, 60f) * Mathf.Deg2Rad) * Mathf.Max(0.25f, rule.obstacleRadius * scale)) + rule.sink);
                     seating = new Seating { position = new Vector3(x, baseY, z), rotation = rotation, scale = scale3 };
                 }
+                if (groundLift != null)
+                {
+                    float lift = LiftUnder(x, z, blocking ? footprint : 0f);
+                    ground += lift;
+                    seating.position.y += lift;
+                }
                 bool hushed = Hushed(x, z);
                 if (hushed)
                 {

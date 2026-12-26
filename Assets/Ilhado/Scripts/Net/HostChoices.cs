@@ -10,6 +10,7 @@ namespace Ilhado
         public int deadzoneSlot { get; private set; } = -1;
         public int deadzoneAnnexes { get; private set; } = -1;
         public int annexPlan { get; private set; }
+        public int zoneRamp { get; private set; } = -1;
 
         public HostChoices(WorldSave save)
         {
@@ -17,6 +18,13 @@ namespace Ilhado
             if (save == null) return;
             deadzoneSlot = save.deadzoneSlot;
             deadzoneAnnexes = save.deadzoneAnnexes;
+            zoneRamp = save.zoneRamp;
+        }
+
+        public int ChooseRamp(IReadOnlyList<int> lengths)
+        {
+            if (zoneRamp == -1) zoneRamp = PoiDeadZone.FreeRamp(lengths, save);
+            return zoneRamp;
         }
 
         public int ChooseDeadzone(IReadOnlyList<Vector3> spots)

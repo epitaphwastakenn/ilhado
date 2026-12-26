@@ -13,13 +13,17 @@ namespace Ilhado
         void GradeRoads(PoiGenerator pois)
         {
             roadHeights = null;
+            ForgetRamp();
             roadNetwork = worldGeneration >= 2 && pois != null ? pois.roadNetwork : null;
             if (roadNetwork == null || roadNetwork.lines.Count == 0) return;
             var guards = new List<RoadGuard>();
             for (int i = 0; i < pois.pois.Count; i++) guards.Add(new RoadGuard { site = i, center = new Vector2(pois.pois[i].position.x, pois.pois[i].position.z), radius = pois.pois[i].radius * 0.94f });
-            var bed = new RoadBed(roadNetwork, guards);
-            bed.Solve(GetHeight, seaLevel + beachHeight * 0.7f + 0.7f);
+            var bed = new RoadBed(roadNetwork, guards, worldGeneration >= leveledRoads);
+            float floor = seaLevel + beachHeight * 0.7f + 0.7f;
+            bed.Solve(GetHeight, floor);
+            float[] bare = PrepareRoads(pois, floor);
             roadHeights = bed.Stamp(heights, verts, step, origin);
+            PlanRoadLift(bare, guards, floor);
         }
 
         public float RoadHeight(float x, float z) => roadHeights != null ? Interpolate(roadHeights, x, z) : GetHeight(x, z);

@@ -48,6 +48,7 @@ namespace Ilhado
         public int deadzonePlan;
         public string secretState;
         public string moleState;
+        public int zoneRamp = -1;
 
         public void Normalize()
         {

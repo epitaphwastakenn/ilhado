@@ -11,6 +11,7 @@ namespace Ilhado
         public bool complete;
         public Func<IReadOnlyList<Vector3>, int> guestChooser;
         public Func<IReadOnlyList<DeadzoneDistrict>, int> annexChooser;
+        public Func<IReadOnlyList<int>, int> rampChooser;
     }
 
     [DefaultExecutionOrder(-145)]
@@ -105,6 +106,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             terrain.guestChooser = request.guestChooser;
             terrain.annexChooser = request.annexChooser;
+            terrain.rampChooser = request.rampChooser;
             whole.Restart();
             memory.Hold();
             Application.backgroundLoadingPriority = request.complete ? ThreadPriority.BelowNormal : ThreadPriority.Low;
