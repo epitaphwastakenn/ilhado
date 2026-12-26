@@ -66,6 +66,7 @@ namespace Ilhado
         float embeddedTime;
 
         protected virtual bool ownsHeight => false;
+        protected virtual bool ShapesFootprint(Collider part) => true;
 
         public float climbHeight => stepHeight > 0f ? stepHeight : Mathf.Clamp(height * 0.42f, 2.2f, 8.5f);
         public bool isAirborne => Time.time < airborneUntil;
@@ -117,7 +118,7 @@ namespace Ilhado
             for (int i = 0; i < parts.Length; i++)
             {
                 Collider part = parts[i];
-                if (part == null || part.isTrigger) continue;
+                if (part == null || part.isTrigger || !ShapesFootprint(part)) continue;
                 Vector3 center;
                 Vector3 extents;
                 switch (part)

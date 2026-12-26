@@ -86,6 +86,8 @@ namespace Ilhado
         public Vector3 errandTarget => errandPoint;
         public IReadOnlyList<Vector3> currentRoute => route;
 
+        protected virtual bool fliesMarch => false;
+
         protected virtual RavagePose ravagePose => new RavagePose(animIdle, animIdle, -1);
 
         public void ServerMarkEvent()
@@ -297,7 +299,10 @@ namespace Ilhado
             bestGap = float.MaxValue;
             stuckTimer = 0f;
             repathAt = Time.time + repathSeconds;
-            return BossRoute.Find(transform.position, goal, route);
+            if (!fliesMarch) return BossRoute.Find(transform.position, goal, route);
+            route.Clear();
+            route.Add(goal);
+            return true;
         }
 
         bool ErrandHolds()

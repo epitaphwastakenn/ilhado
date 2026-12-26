@@ -361,6 +361,7 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Deserto | Verme da Areia | Dente do Verme: balas quicam e pulam de alvo em alvo |
 | Deserto | Mecha Bandido | Motor do Mecha: tudo vira automático, pente dobrado, bala explosiva |
 | Deserto | Faraó Lich | Olho do Faraó: vê inimigos através das paredes, rouba vida, plana |
+| Abismo | Dragão Geodo | Coração de Geodo: cada acerto crava um cristal e o quinto estoura todos, mais dano na cabeça, sem dano de queda |
 
 ### Super relíquias
 

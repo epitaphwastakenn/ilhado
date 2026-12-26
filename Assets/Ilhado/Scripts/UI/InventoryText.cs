@@ -211,6 +211,7 @@ namespace Ilhado
                 case StatId.NoFallDamage: return "Sem dano de queda";
                 case StatId.GatherPercent: return Signed(v) + "% de coleta de recursos";
                 case StatId.ElectricBullets: return "O choque salta para até " + n + (Mathf.Approximately(v, 1f) ? " alvo" : " alvos") + " e deixa lento";
+                case StatId.GeodeBurst: return "Crava um cristal por acerto; o 5º estoura todos com " + n + "% do dano somado, em 4 m";
                 case StatId.FireBullets: return "Incendeia: " + n + " de dano por segundo durante 4 s";
                 case StatId.EchoShot: return "Cada tiro ou golpe se repete 0,4 s depois com " + n + "% do dano";
                 default: return effect.stat + " " + Signed(v);

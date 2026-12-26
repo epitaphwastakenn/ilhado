@@ -54,6 +54,7 @@ namespace Ilhado
                 case MechaBandido _: return new[] { new Pose(2, 0.7f, "misseis_arma"), new Pose(3, 0.4f, "misseis"), new Pose(4, 0.7f, "metralha_arma"), new Pose(5, 0.5f, "metralha"), new Pose(6, 0.8f, "pisada_arma"), new Pose(7, 0.2f, "pisada"), new Pose(8, 0.5f, "torretas"), new Pose(9, 0.6f, "furia") };
                 case FaraoLich _: return new[] { new Pose(4, 0.7f, "orbes"), new Pose(5, 0.8f, "mumias"), new Pose(6, 0.8f, "maldicao_arma"), new Pose(7, 0.25f, "maldicao"), new Pose(8, 0.9f, "escuridao"), new Pose(9, 0.8f, "furia") };
                 case CervoBoreal _: return new[] { new Pose(2, 1.1f, "investida_arma"), new Pose(3, 0.5f, "investida"), new Pose(4, 0.4f, "freada"), new Pose(5, 0.9f, "cortina_arma"), new Pose(6, 0.7f, "cortina"), new Pose(7, 0.8f, "pisada_arma"), new Pose(8, 0.3f, "pisada"), new Pose(9, 0.7f, "raios"), new Pose(11, 0.9f, "coroa"), new Pose(12, 1.4f, "cansado"), new Pose(13, 0.9f, "empina"), new Pose(14, 0.8f, "brama") };
+                case DragaoGeodo _: return new[] { new Pose(2, 1.6f, "sopro_arma"), new Pose(3, 0.5f, "sopro"), new Pose(4, 2.2f, "vendaval_arma"), new Pose(5, 0.2f, "vendaval"), new Pose(6, 0.9f, "decola"), new Pose(12, 1.2f, "cansado"), new Pose(14, 1.4f, "caido"), new Pose(15, 0.7f, "pancada_arma"), new Pose(16, 0.2f, "pancada"), new Pose(19, 0.8f, "rugido") };
                 default: return new Pose[0];
             }
         }
@@ -345,6 +346,7 @@ namespace Ilhado
         static Bounds Measure(BossBase boss)
         {
             var bounds = new Bounds(boss.transform.position + Vector3.up * boss.height * 0.5f, Vector3.one);
+            if (boss is DragaoGeodo) bounds.Encapsulate(new Bounds(boss.transform.position + Vector3.up * 6.4f, new Vector3(17f, 12.8f, 22f)));
             foreach (MeshRenderer part in boss.visual.GetComponentsInChildren<MeshRenderer>())
             {
                 if (part.enabled) bounds.Encapsulate(part.bounds);

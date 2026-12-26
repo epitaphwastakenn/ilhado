@@ -71,6 +71,7 @@ namespace Ilhado.EditorTools
             BossBuilderTundra.Run();
             BossBuilderDesert.Run();
             BossBuilderCervo.Run();
+            BossBuilderDragao.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Builder] Chefes: {AllBossPrefabs().Length} prefabs de chefe.");
         }

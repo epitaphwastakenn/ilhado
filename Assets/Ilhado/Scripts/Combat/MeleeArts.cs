@@ -143,6 +143,7 @@ namespace Ilhado
                 case StatId.EchoShot:
                 case StatId.LifeOnHit:
                 case StatId.LifeOnKill:
+                case StatId.GeodeBurst:
                 case StatId.ElectricBullets:
                 case StatId.FireBullets: return true;
                 default: return false;
