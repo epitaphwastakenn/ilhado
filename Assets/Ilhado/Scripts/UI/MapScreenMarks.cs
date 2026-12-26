@@ -50,7 +50,7 @@ namespace Ilhado
         int markVersion = -1;
         bool markDirty;
         int hoveredMark = -1;
-        Vector2 pointerAt = new Vector2(-10000f, -10000f);
+        Vector2 markPointer = new Vector2(-10000f, -10000f);
 
         public override bool closeOnEscape => !panelOpen;
         public int shownMarks { get; private set; }
@@ -128,7 +128,7 @@ namespace Ilhado
                 for (int i = 0; i < count; i++) Dress(markMarkers[i], marks.visible[i], marks);
                 BuildMarkRows(marks);
             }
-            hoveredMark = panelOpen || isTargeting || panning ? -1 : HitMark(pointerAt);
+            hoveredMark = panelOpen || isTargeting || panning ? -1 : HitMark(markPointer);
             shownMarks = 0;
             for (int i = 0; i < markMarkers.Count; i++)
             {
@@ -217,9 +217,9 @@ namespace Ilhado
             return true;
         }
 
-        void TrackPointer(Vector2 screenPosition)
+        void TrackMarks(Vector2 screenPosition)
         {
-            if (!TryViewportLocal(screenPosition, out pointerAt)) pointerAt = new Vector2(-10000f, -10000f);
+            if (!TryViewportLocal(screenPosition, out markPointer)) markPointer = new Vector2(-10000f, -10000f);
         }
 
         public void MarkHere()

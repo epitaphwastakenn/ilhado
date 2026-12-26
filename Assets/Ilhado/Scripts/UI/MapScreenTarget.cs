@@ -224,6 +224,7 @@ namespace Ilhado
         {
             pointerAt = position;
             pointerKnown = true;
+            TrackMarks(position);
         }
 
         bool HoldsDrag(PointerEventData eventData)
