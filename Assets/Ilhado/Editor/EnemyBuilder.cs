@@ -65,6 +65,7 @@ namespace Ilhado.EditorTools
             BuildAbyss();
             BuildInstituto();
             BuildZonaTundra();
+            BuildZonaAbismo();
             BuildCaverna();
             BuildPolicial();
             BuildTrader();

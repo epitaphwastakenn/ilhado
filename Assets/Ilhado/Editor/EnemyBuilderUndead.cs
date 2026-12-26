@@ -8,7 +8,7 @@ namespace Ilhado.EditorTools
     public static partial class EnemyBuilder
     {
         const string undeadMeshes = meshFolder + "/ZonaMorta";
-        static readonly string[] undeadThemes = { "ilha", "tundra", "deserto" };
+        static readonly string[] undeadThemes = { "ilha", "tundra", "deserto", "abismo" };
 
         static GameObject bloodVfx;
         static GameObject fallVfx;

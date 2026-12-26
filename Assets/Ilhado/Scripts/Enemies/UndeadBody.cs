@@ -25,6 +25,8 @@ namespace Ilhado
         static readonly int emissionId = Shader.PropertyToID("_EmissionColor");
         static readonly Color eyeSkin = new Color(0.42f, 0.6f, 0.3f);
         static readonly Color eyeCalm = new Color(0.5f, 1f, 0.32f);
+        static readonly Color eyeLume = new Color(0.9f, 1.05f, 38f);
+        static readonly Color gemCalm = new Color(0.95f, 0.95f, 0.95f);
         static readonly Color eyeFury = new Color(1.7f, 0.06f, 0.05f);
         static readonly Color eyeSinged = new Color(0.5f, 0.07f, 0.04f);
         static readonly Color[] tones = { Color.white, new Color(0.9f, 0.96f, 0.9f), new Color(1f, 0.95f, 0.89f), new Color(0.88f, 0.92f, 1f), new Color(0.84f, 0.84f, 0.82f), new Color(1f, 1f, 0.94f) };
@@ -103,6 +105,8 @@ namespace Ilhado
         float grown = -1f;
         float heat;
         float shownHeat = -1f;
+        bool lume;
+        bool[] gems = new bool[0];
         float strikeSide = 1f;
         int attack;
         bool winding;
@@ -120,6 +124,8 @@ namespace Ilhado
             ankle = look.visual.InverseTransformPoint(footL.position).y;
             clothTurn = new Vector2[cloths.Length];
             clothSpeed = new Vector2[cloths.Length];
+            gems = new bool[eyes.Length];
+            for (int i = 0; i < gems.Length; i++) gems[i] = eyes[i] != null && eyes[i].name.StartsWith("brilho");
             current.ground = 1f;
         }
 
@@ -136,6 +142,7 @@ namespace Ilhado
         {
             seed = number % 997 * 0.731f;
             side = (number / 7 & 1) == 0 ? 1f : -1f;
+            lume = biome == Biome.Cavern;
             size = 1f + variety * ((number / 11 % 101) * 0.02f - 1f);
             look.poseScale = Vector3.one * size;
             falling = false;
@@ -502,13 +509,14 @@ namespace Ilhado
             if (Mathf.Abs(key - shownHeat) < 0.03f) return;
             shownHeat = key;
             float burn = Mathf.Clamp01(hot * 2.5f);
-            Color color = Color.Lerp(eyeCalm, eyeFury, burn) * strength;
+            Color color = Color.Lerp(lume ? eyeLume : eyeCalm, eyeFury, burn) * strength;
+            Color gem = lume ? Color.Lerp(gemCalm, eyeFury, burn) * Mathf.Max(strength, 0.35f) : color;
             for (int i = 0; i < eyes.Length; i++)
             {
                 Renderer eye = eyes[i];
                 if (!eye.gameObject.activeSelf) continue;
                 eye.GetPropertyBlock(block);
-                block.SetColor(emissionId, color);
+                block.SetColor(emissionId, gems[i] ? gem : color);
                 block.SetColor(baseColorId, Color.Lerp(eyeSkin, eyeSinged, burn));
                 eye.SetPropertyBlock(block);
             }

@@ -505,6 +505,12 @@ heads = [
     dict(eyes=(1, 0), hair=None, grin=-1),
     dict(hair='ClothGray', style='coque', nose='nariz')]
 
+
+def abismo(kind):
+    import BNADIR_mortos
+    return tuple(BNADIR_mortos.looks[kind].items())
+
+
 def esguio(body, tone='RotPale'):
     q, at = body.m, body.at
     m = Massa(0.0108, 0.04)
@@ -688,7 +694,7 @@ def corredor(only=None, which=None):
     body = Morto('corredor', hip=0.93, knee=0.5, ankle=0.1, waist=1.04, chest=1.19, neck=1.43, top=1.86, shoulder=(0.17, 1.365, -0.01), elbow=(0.255, 1.06, -0.03), wrist=(0.275, 0.735, 0.0), stance=0.09)
     for i, make in enumerate((lambda: rasgado(body, 3, True), lambda: rasgado(body, 6, hair='WolfDark', style='longo', eyes=(1, 0.8)), lambda: mordaca(body, 9))):
         if not only or i in only: body.wear('h%d' % i, *make(), kind='cabeca')
-    for name, make in (('todos0', macacao_rasgado), ('ilha0', marujo), ('tundra_deserto0', camisa_forca), ('deserto0', cobaia_solta)):
+    for name, make in (('todos0', macacao_rasgado), ('ilha0', marujo), ('tundra_deserto0', camisa_forca), ('deserto0', cobaia_solta), *abismo('corredor')):
         if not which or name in which: body.wear(name, *make(body))
     return body
 
@@ -893,7 +899,7 @@ def inchado(only=None, which=None):
     body.bone('barriga', (0, 1.08, 0.02), 'tronco')
     for i, spec in enumerate((dict(hair=None, eyes=(0.7, 1.15)), dict(hair='CharFurDark', style='monge', nose='nariz', eyes=(1.1, 0)), dict(hair='WoodDark', style='ralo', nose='torto', eyes=(0.8, 1), grin=1))):
         if not only or i in only: body.wear('h%d' % i, *papada(body, 11 + i, **spec), kind='cabeca')
-    for name, make in (('todos0', cozinheiro), ('tundra_deserto0', tecnico), ('ilha_deserto0', vigia)):
+    for name, make in (('todos0', cozinheiro), ('tundra_deserto0', tecnico), ('ilha_deserto0', vigia), *abismo('inchado')):
         if not which or name in which: body.wear(name, *make(body))
     return body
 
@@ -909,9 +915,9 @@ def zumbi(only=None, which=None):
     for i, spec in enumerate(heads):
         if only and i not in only: continue
         body.wear('h%d' % i, *head(body, seed=i + 1, scale=0.96, **spec), kind='cabeca')
-    for name, make in looks.items():
+    for name, make in (*looks.items(), *abismo('zumbi')):
         if which and name not in which: continue
-        body.wear(name, *make(body), sealed=make in (sondador, capa, operador, casaco, guarda, traje))
+        body.wear(name, *make(body), sealed=make in (sondador, capa, operador, casaco, guarda, traje) or make.__name__ in ('mineiro_turno', 'vigia_museu'))
     return body
 
 
@@ -1082,7 +1088,7 @@ def massa_bruta(body, dress, arm, seed):
     pile, glow = m.mesh(4200), Pile()
     coracao(pile, glow, body)
     placas(pile, body)
-    p, g = marreta(body, arm, seed)
+    p, g = arm(body, seed) if callable(arm) else marreta(body, arm, seed)
     pile.join(p)
     glow.join(g)
     for i in range(8):
@@ -1212,7 +1218,7 @@ def brutal(only=None, which=None):
     for name, p in (('tentaculoA', (0.32, 2.12, -0.32)), ('tentaculoB', (-0.3, 2.1, -0.34)), ('tentaculoC', (0.14, 1.9, -0.34)), ('tentaculoD', (-0.16, 1.78, -0.3))): body.bone(name, p, 'peito')
     for i, spec in enumerate((dict(hair=None, ears=(0, 1)), dict(hair=None, ears=(0, 0), mask=True), dict(hair='CharFurDark', style='falho', eyes=(1, 0.7), ears=(1, 0), grin=1))):
         if not only or i in only: body.wear('h%d' % i, *carranca(body, 21 + i, **spec), kind='cabeca')
-    for name, make in (('ilha0', bruto_conves), ('tundra0', bruto_reator), ('deserto0', bruto_cobaia)):
+    for name, make in (('ilha0', bruto_conves), ('tundra0', bruto_reator), ('deserto0', bruto_cobaia), *abismo('brutal')):
         if not which or name in which: body.wear(name, *make(body))
     return body
 
@@ -1247,7 +1253,7 @@ def show(body, label, poses=({}, walk), gap=0.95, size=(1800, 620), lens=50, far
 if __name__ == '__main__':
     from DEADZONE_base import args
     options = args()
-    wanted = [o for o in options if o in looks] or list(looks)
+    wanted = [o for o in options if o in looks or o[:-1] == 'abismo'] or list(looks)
     if 'exporta' in options:
         for name, make, extra in (('zumbi', zumbi, sprouts), ('corredor', corredor, None), ('inchado', inchado, None), ('brutal', brutal, tentaculos)):
             if len(options) > 1 and name not in options: continue

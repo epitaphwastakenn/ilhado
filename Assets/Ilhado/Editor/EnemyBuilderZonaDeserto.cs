@@ -100,7 +100,7 @@ namespace Ilhado.EditorTools
             return SaveVfx(root, 0.9f);
         }
 
-        static Dictionary<string, Transform> AddAlien(Enemy enemy, string file, string[] lower)
+        static Dictionary<string, Transform> AddAlien(Enemy enemy, string file, string[] lower, Material shine = null, string folder = alienMeshes, Dictionary<string, Renderer> loose = null)
         {
             BlenderModel model = BlenderModel.Load("BICHOS/" + file);
             GameObject visual = BuildKit.NewObject("Visual", enemy.transform, Layers.enemy);
@@ -135,16 +135,22 @@ namespace Ilhado.EditorTools
                 if (part.triangles.Length == 0) continue;
                 string[] fields = part.name.Split(';');
                 bool bright = fields[0] == "brilho";
-                Mesh mesh = SaveSkin(part, pivots, alienMeshes + "/" + file + "_" + fields[1] + (bright ? "_brilho" : "") + ".asset");
+                bool single = !bright && fields[0] != "corpo";
+                Mesh mesh = SaveSkin(part, pivots, folder + "/" + file + "_" + (single ? fields[0] + "_" : "") + fields[1] + (bright ? "_brilho" : "") + ".asset");
                 GameObject piece = BuildKit.NewObject(part.name.Replace(';', ' '), visual.transform, Layers.enemy);
                 var renderer = piece.AddComponent<SkinnedMeshRenderer>();
                 renderer.sharedMesh = mesh;
-                renderer.sharedMaterial = bright ? alienGlow : lit;
+                renderer.sharedMaterial = bright || single ? shine != null ? shine : alienGlow : lit;
                 renderer.rootBone = visual.transform;
                 renderer.bones = System.Array.ConvertAll(part.bones, bone => bones[bone]);
                 renderer.quality = SkinQuality.Bone4;
-                renderer.shadowCastingMode = bright ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                renderer.shadowCastingMode = bright || single ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 renderer.localBounds = new Bounds(Vector3.up * enemy.height * 0.5f, new Vector3(enemy.height * 2f + 1f, enemy.height * 2f, enemy.height * 2f + 1.2f));
+                if (single)
+                {
+                    if (loose != null) loose[part.name] = renderer;
+                    continue;
+                }
                 if (bright) shines.Add(renderer);
                 if (!looks.TryGetValue(fields[1], out List<Renderer> worn)) looks[fields[1]] = worn = new List<Renderer>();
                 worn.Add(renderer);
