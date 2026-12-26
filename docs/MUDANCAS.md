@@ -36,7 +36,7 @@ A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto p
 ### Combate, veículos e telas
 
 - **Corpo a corpo:** jeito de segurar e golpes refeitos em espadas, facas, machados, picaretas e martelos, em primeira e terceira pessoa. O **Pé de Cabra** é novo.
-- **Marcações no mapa:** até 20 por jogador, com nome, 8 ícones e 8 cores, só suas ou do grupo. Aparecem no mapa, no minimapa, na bússola e no cenário. Segure **H** para um aviso rápido.
+- **Marcações no mapa:** até 20 por jogador, com nome, 8 ícones e 8 cores, só suas ou do grupo. Aparecem no mapa, no minimapa e na bússola. Segure **H** para um aviso rápido.
 - **Jato:** desce, freia e alinha com a pista com muito mais facilidade. No ar continua igual.
 - **Caminhão de Mísseis:** o míssil cai onde você clicou, e a tela explica cada passo.
 - **Carregamento gradual:** o mundo é montado aos poucos, com porcentagem na tela e o mapa se formando.

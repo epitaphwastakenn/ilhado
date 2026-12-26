@@ -19,6 +19,7 @@ namespace Ilhado
             AutoPilot.RegisterMode("l8Retrato", (pilot, player, t) => Drive(pilot, player, t, AbismoPortraits));
             AutoPilot.RegisterMode("l8Rede", (pilot, player, t) => Drive(pilot, player, t, AbismoNet));
             AutoPilot.ShareMode("l8Rede");
+            RegisterHands();
         }
 
         static IEnumerator Rest(float seconds)

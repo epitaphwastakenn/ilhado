@@ -39,6 +39,7 @@ namespace Ilhado
         public Vector3 itemPosition = new Vector3(0.19f, -0.18f, 0.4f);
         public Vector3 itemEuler = new Vector3(0f, -10f, 0f);
         public Vector3 itemHandOffset = new Vector3(0f, 0.03f, 0.035f);
+        const float fistFront = 0.03f;
         public float itemFitSize = 0.17f;
         public Vector3 fistEuler = new Vector3(8f, 0f, 0f);
         public Vector3 punchShoulder = new Vector3(0.24f, -0.34f, -0.14f);
@@ -504,9 +505,17 @@ namespace Ilhado
                 rotation = Quaternion.Euler(item.gripEuler);
                 grip += item.gripOffset;
             }
+            else if (item != null && item.category == ItemCategory.Placeable) grip.z += Clearance(bounds, rotation, scale);
             weaponPivot.localScale = Vector3.one * scale;
             weaponPivot.localRotation = rotation;
             weaponPivot.localPosition = grip - rotation * (AirstrikeRadio.Holds(item) ? AirstrikeRadio.grip : bounds.center) * scale;
+        }
+
+        float Clearance(Bounds bounds, Quaternion rotation, float scale)
+        {
+            Vector3 half = bounds.extents * scale;
+            float depth = Mathf.Abs((rotation * Vector3.right).z) * half.x + Mathf.Abs((rotation * Vector3.up).z) * half.y + Mathf.Abs((rotation * Vector3.forward).z) * half.z;
+            return Mathf.Max(0f, depth + fistFront - itemHandOffset.z);
         }
 
         void PlaceArms(WeaponDefinition held)

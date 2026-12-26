@@ -30,9 +30,9 @@ O mundo fica salvo no computador de quem hospeda, a cada 5 minutos e ao sair. Pa
 - **Criar:** no mapa (**M**), clique com o botão direito num lugar. Dê um nome, escolha um dos 8 ícones e das 8 cores e salve. O botão **Marcar aqui** marca onde você está e funciona com o controle. Cada jogador tem até 20.
 - **Mudar ou apagar:** clique na marcação no mapa, ou no lápis da lista ao lado.
 - **Mostrar para o grupo:** ligado, seus aliados veem a marcação também. Desligado, só você. Quem sai do grupo deixa de ver.
-- **Seguir:** a marcação escolhida aparece de qualquer distância e fica presa na borda do minimapa e da bússola. As outras aparecem no cenário até uns 400 m.
-- **Aviso rápido:** segure **H** olhando para um lugar e solte. O grupo ouve um toque e vê o ponto por 1 minuto. Cada jogador tem um por vez.
-- As marcações ficam salvas com o mundo. Para tirar do cenário: **Configurações → Jogo → Marcações no cenário**.
+- **Seguir:** a marcação escolhida aparece de qualquer distância e fica presa na borda do minimapa e da bússola.
+- **Aviso rápido:** segure **H** olhando para um lugar e solte. O grupo ouve um toque e vê o ponto no mapa, no minimapa e na bússola por 1 minuto. Cada jogador tem um por vez.
+- As marcações ficam salvas com o mundo. Elas só aparecem no mapa, no minimapa e na bússola, nunca soltas na tela.
 
 ### Reputação e recompensa
 

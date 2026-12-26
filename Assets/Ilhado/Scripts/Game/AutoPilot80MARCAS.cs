@@ -251,13 +251,11 @@ namespace Ilhado
             yield return Wait(1.2f);
             Check(Game.ui.hud.minimap.visibleMarks >= 3, "minimapa mostra " + Game.ui.hud.minimap.visibleMarks);
             Check(Game.ui.hud.compass.visibleMarks >= 3, "bússola mostra " + Game.ui.hud.compass.visibleMarks);
-            Check(Game.ui.hud.marks.visibleCount >= 4, "cenário mostra " + Game.ui.hud.marks.visibleCount);
             pilot.Shot("f01_cenario");
             yield return Wait(0.3f);
             player.motor.Face(12f, 6f);
             GameInput.SimulateHold(GameButton.Mark, true);
             yield return Wait(0.6f);
-            Check(Game.ui.hud.marks.isAiming, "segurar a tecla mostra a mira da marca");
             pilot.Shot("f02_segurando");
             Vector3 aimed = player.cameraRig.AimPoint(1000f);
             yield return Wait(0.2f);
@@ -301,10 +299,6 @@ namespace Ilhado
             pilot.Shot("f08_opcao");
             yield return Wait(0.3f);
             Game.ui.CloseAll();
-            GameSettings.worldMarks = false;
-            yield return Wait(0.6f);
-            Check(Game.ui.hud.marks.visibleCount <= 1, "opção desligada esconde as marcações");
-            GameSettings.worldMarks = true;
             yield return Wait(Mathf.Max(0f, quick != null ? quick.data.until - marks.clock + 0.6f : 0f));
             Check(marks.visible.All(view => !view.isQuick), "marca rápida some em 60 s");
             End("marcasFotos80");

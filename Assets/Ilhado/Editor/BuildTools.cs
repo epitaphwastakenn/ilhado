@@ -29,7 +29,11 @@ namespace Ilhado.EditorTools
         }
 
         [MenuItem("Ilhado/Build Windows (Dev)")]
-        public static void BuildWindows() => Build(windowsBuildPath, BuildOptions.Development);
+        public static void BuildWindows()
+        {
+            MittenCheck.Run();
+            Build(windowsBuildPath, BuildOptions.Development);
+        }
 
         [MenuItem("Ilhado/Build Windows (Distribuição)")]
         public static void Distribution()

@@ -5,18 +5,6 @@ namespace Ilhado
 {
     public sealed partial class CharacterAssembly
     {
-        void GlovePalm(int glove)
-        {
-            if (glove < 0) return;
-            Vector2 skin = CharacterLook.Uv(CharacterLook.skin);
-            Vector2 nail = CharacterLook.Uv(CharacterLook.nail);
-            Vector2 cloth = CharacterLook.Uv(glove);
-            for (int i = 0; i < vertexCount; i++)
-            {
-                if ((uvs[i] - skin).sqrMagnitude < 1e-7f || (uvs[i] - nail).sqrMagnitude < 1e-7f) uvs[i] = cloth;
-            }
-        }
-
         public Mesh ToPalm(string name, int side, Bounds bounds)
         {
             var corners = new List<int>(indexCount);

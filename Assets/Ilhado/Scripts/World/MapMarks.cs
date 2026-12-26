@@ -399,6 +399,14 @@ namespace Ilhado
             while (start < chosen.Count);
         }
 
+        static string QuickNotice(View view)
+        {
+            if (view.mine) return "Lugar marcado no mapa.";
+            PlayerAgent local = Game.localPlayer;
+            string away = local != null ? " a " + Mathf.RoundToInt(Vector3.Distance(local.transform.position, view.position)) + " m" : string.Empty;
+            return view.owner + " marcou um lugar" + away + ". Veja no mapa e na bússola.";
+        }
+
         void Apply()
         {
             previous.Clear();
@@ -417,6 +425,7 @@ namespace Ilhado
                 views.Add(view);
                 if (known != null || !received) continue;
                 if (data.isQuick || view.mine) Sfx.Play(SfxId.MapMark, view.mine ? 0.7f : 1f, data.isQuick ? 1f : 1.1f);
+                if (data.isQuick) GameEvents.Notify(QuickNotice(view), MarkStyle.quickColor);
                 if (!view.mine || data.isQuick || data.id <= followNewestAfter) continue;
                 followNewestAfter = int.MaxValue;
                 SetFollowed(data.id);

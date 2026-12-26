@@ -5,16 +5,12 @@ namespace Ilhado
 {
     public sealed partial class MeleeHand
     {
-        const int fingerSides = 8;
-        const int palmSides = 14;
-        const float fingerGap = 0.0187f;
+        const int palmSides = 28;
         const float bendStart = -0.016f;
         const float bendEnd = 0.05f;
 
-        static readonly float[] fingerHeights = { 0.0288f, 0.0097f, -0.0093f, -0.0274f };
-        static readonly float[] fingerSizes = { 0.0099f, 0.0102f, 0.0098f, 0.0088f };
-        static readonly float[] knuckleReach = { 0.0372f, 0.0392f, 0.0378f, 0.0348f };
-        static readonly float[] fingerTurns = { 22f, 27f, 25f, 19f };
+        static readonly Vector3[] fistCenters = { new Vector3(0.0052f, -0.0045f, -0.031f), new Vector3(0.0036f, -0.0018f, -0.0185f), new Vector3(0.0028f, 0f, -0.004f), new Vector3(0.0024f, 0f, 0.014f), new Vector3(0.0024f, 0f, 0.0275f), new Vector3(0.0024f, 0f, 0.037f), new Vector3(0.0024f, 0f, 0.043f), new Vector3(0.0024f, 0f, 0.0464f) };
+        static readonly Vector3[] fistSizes = { new Vector3(0.0314f, 0.0342f, 2.5f), new Vector3(0.0348f, 0.0394f, 2.7f), new Vector3(0.0368f, 0.042f, 2.8f), new Vector3(0.0372f, 0.0424f, 2.8f), new Vector3(0.0356f, 0.0406f, 2.7f), new Vector3(0.0316f, 0.0364f, 2.6f), new Vector3(0.0246f, 0.0294f, 2.5f), new Vector3(0.0142f, 0.0184f, 2.3f) };
 
         public readonly List<Vector3> points = new List<Vector3>(640);
         public readonly List<Vector3> normals = new List<Vector3>(640);
@@ -42,9 +38,8 @@ namespace Ilhado
 
         public MeleeHand(float handle, int side)
         {
-            Palm();
-            for (int i = 0; i < fingerHeights.Length; i++) Finger(i, handle);
-            Thumb(handle);
+            Mitten(handle);
+            Thumb();
             Smooth();
             if (side > 0) return;
             for (int i = 0; i < points.Count; i++)
@@ -57,70 +52,34 @@ namespace Ilhado
 
         static Vector3 Flip(Vector3 value) => new Vector3(-value.x, value.y, value.z);
 
-        void Palm()
+        void Mitten(float handle)
         {
             int from = Ring(new Vector3(0.0182f, -0.0279f, -0.1126f), new Vector3(-0.155f, 0.25f, 0.95f), 0.0262f, 0.0254f, palmSides, 2.3f);
             from = Bridge(from, Ring(new Vector3(0.0105f, -0.0158f, -0.066f), new Vector3(-0.155f, 0.25f, 0.95f), 0.0268f, 0.0258f, palmSides, 2.3f), palmSides);
             from = Bridge(from, Ring(new Vector3(0.0078f, -0.0095f, -0.0455f), new Vector3(-0.04f, 0.2f, 0.97f), 0.0276f, 0.0276f, palmSides, 2.3f), palmSides);
-            from = Bridge(from, Ring(new Vector3(0.0102f, -0.0042f, -0.0325f), new Vector3(0.12f, 0.08f, 1f), 0.0262f, 0.0322f, palmSides, 2.5f), palmSides);
-            from = Bridge(from, Ring(new Vector3(0.0185f, -0.0006f, -0.0165f), new Vector3(0.3f, 0f, 1f), 0.0202f, 0.0366f, palmSides, 2.7f), palmSides);
-            from = Bridge(from, Ring(new Vector3(0.0262f, 0.0006f, 0.0005f), new Vector3(0.25f, 0f, 1f), 0.0148f, 0.0378f, palmSides, 2.8f), palmSides);
-            from = Bridge(from, Ring(new Vector3(0.0292f, 0.0008f, 0.0118f), new Vector3(0.05f, 0f, 1f), 0.0112f, 0.0364f, palmSides, 2.8f), palmSides);
-            Cap(from, palmSides, new Vector3(0.0285f, 0.0008f, 0.0185f));
+            float grow = Mathf.Max(1f, (handle + 0.0145f) / 0.037f);
+            for (int i = 0; i < fistCenters.Length; i++)
+            {
+                if (i > 0 && i < 6) from = Fist(from, Vector3.Lerp(fistCenters[i - 1], fistCenters[i], 0.5f), Vector3.Lerp(fistSizes[i - 1], fistSizes[i], 0.5f), grow);
+                from = Fist(from, fistCenters[i], fistSizes[i], grow);
+            }
+            Cap(from, palmSides, new Vector3(0.0024f, 0f, 0.0476f));
         }
 
-        void Finger(int index, float handle)
+        int Fist(int from, Vector3 center, Vector3 size, float grow) => Bridge(from, Ring(center, Vector3.forward, size.x * grow, size.y, palmSides, size.z), palmSides);
+
+        void Thumb()
         {
-            float size = fingerSizes[index];
-            float around = handle + size * 0.86f;
-            Vector3 knuckle = At(fingerTurns[index], knuckleReach[index] - 0.003f);
-            Vector3 first = At(74f + index * 1.5f, around * 1.24f);
-            Vector3 second = At(143f - index * 2f, around * 1.2f);
-            Vector3 third = At(203f - index * 3f, around * 1.04f);
-            Vector3 tip = At(236f - index * 4f, around * 0.94f);
-            float height = fingerHeights[index];
-            Vector3 lift = Vector3.up * height;
-            Vector3 root = new Vector3(0.0245f, height * 0.94f, -0.008f);
-            int from = Ring(root, knuckle + lift - root, size * 0.8f, size * 0.86f, fingerSides, 2.2f);
-            from = Bridge(from, Ring(Vector3.Lerp(root, knuckle + lift, 0.72f), knuckle + lift - root, size * 1.02f, size * 1.0f, fingerSides, 2.3f), fingerSides);
-            from = Bridge(from, Ring(knuckle + lift, first - root, size * 1.24f, size * 1.08f, fingerSides, 2.2f), fingerSides);
-            from = Limb(from, knuckle, first, lift, size, 0.98f, 1.06f);
-            from = Limb(from, first, second, lift, size, 0.94f, 1.0f);
-            from = Limb(from, second, third, lift, size, 0.9f, 0.9f);
-            from = Bridge(from, Ring(tip + lift, tip - third, size * 0.62f, size * 0.68f, fingerSides, 2.1f), fingerSides);
-            Cap(from, fingerSides, tip + lift + (tip - third).normalized * size * 0.34f);
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector3 point = points[i];
+                if (point.x > -0.012f) continue;
+                float high = (point.y - 0.0125f) / 0.0145f;
+                float reach = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.036f, -0.01f, point.z)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.013f, 0.031f, point.z)));
+                point.x -= 0.0075f * Mathf.Exp(-high * high) * reach;
+                points[i] = point;
+            }
         }
-
-        int Limb(int from, Vector3 start, Vector3 end, Vector3 lift, float size, float waist, float joint)
-        {
-            Vector3 along = end - start;
-            from = Bridge(from, Ring(start + along * 0.3f + lift, along, size * waist, size * waist, fingerSides, 2.3f), fingerSides);
-            from = Bridge(from, Ring(start + along * 0.78f + lift, along, size * waist, size * waist, fingerSides, 2.3f), fingerSides);
-            Vector3 turned = Vector3.Cross(end, Vector3.up) * -1f;
-            Vector3 way = (along.normalized + turned.normalized * 0.7f).normalized;
-            return Bridge(from, Ring(end + lift, way, size * joint, size, fingerSides, 2.3f), fingerSides);
-        }
-
-        void Thumb(float handle)
-        {
-            float outer = handle + 0.0265f;
-            float open = Mathf.InverseLerp(0.004f, 0.015f, handle);
-            Vector3 root = new Vector3(0.006f, 0.0095f, -0.038f);
-            Vector3 ball = Vector3.Lerp(new Vector3(-0.0125f, 0.0225f, -0.0255f), new Vector3(-0.0135f, 0.0245f, -0.0265f), open);
-            Vector3 bend = Vector3.Lerp(new Vector3(-0.0285f, 0.0205f, -0.0065f), new Vector3(-outer * 0.79f, 0.0295f, -0.0085f), open);
-            Vector3 middle = Vector3.Lerp(new Vector3(-0.0315f, 0.0105f, 0.0135f), new Vector3(-outer * 0.9f, 0.0205f, 0.0125f), open);
-            Vector3 tip = Vector3.Lerp(new Vector3(-0.0195f, 0.0025f, 0.0305f), new Vector3(-outer * 0.69f, 0.0095f, 0.0325f), open);
-            int from = Ring(root, ball - root, 0.0125f, 0.0135f, fingerSides, 2.2f);
-            from = Bridge(from, Ring(ball, bend - root, 0.0132f, 0.014f, fingerSides, 2.2f), fingerSides);
-            from = Bridge(from, Ring(Vector3.Lerp(ball, bend, 0.6f), bend - ball, 0.0112f, 0.0116f, fingerSides, 2.2f), fingerSides);
-            from = Bridge(from, Ring(bend, middle - ball, 0.0114f, 0.0117f, fingerSides, 2.2f), fingerSides);
-            from = Bridge(from, Ring(Vector3.Lerp(bend, middle, 0.55f), middle - bend, 0.0101f, 0.0107f, fingerSides, 2.2f), fingerSides);
-            from = Bridge(from, Ring(middle, tip - bend, 0.0098f, 0.0108f, fingerSides, 2.2f), fingerSides);
-            from = Bridge(from, Ring(Vector3.Lerp(middle, tip, 0.72f), tip - middle, 0.0079f, 0.0092f, fingerSides, 2.2f), fingerSides);
-            Cap(from, fingerSides, tip);
-        }
-
-        static Vector3 At(float turn, float reach) => new Vector3(Mathf.Cos(turn * Mathf.Deg2Rad) * reach, 0f, Mathf.Sin(turn * Mathf.Deg2Rad) * reach);
 
         int Ring(Vector3 center, Vector3 axis, float wide, float high, int sides, float power)
         {

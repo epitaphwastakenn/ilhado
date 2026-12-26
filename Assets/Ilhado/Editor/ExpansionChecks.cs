@@ -96,6 +96,7 @@ namespace Ilhado.EditorTools
                     Check(shape.pondCount > 0 && map.islandRadius >= 176 * Mathf.Sqrt(3), map.id);
                 }
             }
+            MittenCheck.Run();
             Debug.Log("[Check] Expansion OK");
         }
     }
