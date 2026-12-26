@@ -233,6 +233,7 @@ namespace Ilhado
             if (weapon == null) return;
             ProjectileSpec spec = BuildSpec(weapon, heldIndex, stats, point, transform.forward, OwnerClientId);
             spec.shot = shot;
+            spec.jelly = ProjectileSystem.JellySpark(player, stats);
             Game.projectiles.ServerMeleeHit(target, point, amount, spec, bursts);
             ServerEchoBlow(target, point, amount);
         }

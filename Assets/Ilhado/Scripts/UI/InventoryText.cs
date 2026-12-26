@@ -207,6 +207,7 @@ namespace Ilhado
                 case StatId.JumpHeightPercent: return Signed(v) + "% de altura do pulo";
                 case StatId.ExtraJumps: return "+" + n + (Mathf.Approximately(v, 1f) ? " pulo no ar" : " pulos no ar");
                 case StatId.Glide: return "Planar: segure " + GameInput.KeyLabel(GameButton.Jump) + " enquanto cai";
+                case StatId.JellyFloat: return "Flutuar: segure " + GameInput.KeyLabel(GameButton.Jump) + " no ar. Tiros e golpes dados no ar soltam faísca em até 3 inimigos";
                 case StatId.HungerReductionPercent: return "−" + n + "% de fome";
                 case StatId.ThirstReductionPercent: return "−" + n + "% de sede";
                 case StatId.StaminaPercent: return Signed(v) + "% de estamina";

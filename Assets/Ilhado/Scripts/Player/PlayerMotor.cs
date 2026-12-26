@@ -478,6 +478,7 @@ namespace Ilhado
                 if (!jumped) verticalVelocity = Mathf.Max(verticalVelocity - fall * dt, -maxFallSpeed);
                 if (glide && verticalVelocity < -glideFallSpeed) verticalVelocity = -glideFallSpeed;
             }
+            FloatStep(stats, control, dt);
 
             RideDraft(dt);
             Vector3 push = BoundaryPush(dt) + WhirlStep(dt);
@@ -668,6 +669,7 @@ namespace Ilhado
             eyeDepth = WaterHeight(position) - (position.y + currentEyeHeight);
             AdvanceStroke(raw.magnitude * dt, dt, isSwimming);
             TrackRemoteStance(dt);
+            TrackRemoteFloat(dt);
             UpdateBody(dt);
             if (body == null) return;
             bool solid = alive && !isSeated;

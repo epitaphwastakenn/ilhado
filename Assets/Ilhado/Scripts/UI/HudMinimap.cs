@@ -418,7 +418,7 @@ namespace Ilhado
             int used = 0;
             for (int i = 0; i < list.Count; i++)
             {
-                if (list[i] == null || !list[i].IsSpawned || !list[i].isAlive) continue;
+                if (list[i] == null || !list[i].IsSpawned || !list[i].isAlive || list[i].unmarked) continue;
                 Blip blip = BlipAt(bosses, used++, MapIcons.circleSprite, 26f, bossColor, "!");
                 Track(blip, list[i].transform.position);
                 blip.icon.rectTransform.localScale = Vector3.one * (1f + 0.12f * Mathf.Sin(clock * 5f));

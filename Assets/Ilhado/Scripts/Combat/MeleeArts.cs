@@ -146,6 +146,7 @@ namespace Ilhado
                 case StatId.GeodeBurst:
                 case StatId.ElectricBullets:
                 case StatId.GhostCannon:
+                case StatId.JellyFloat:
                 case StatId.FireBullets: return true;
                 default: return false;
             }

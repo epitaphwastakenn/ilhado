@@ -183,6 +183,7 @@ namespace Ilhado
             bool doubled = ServerDouble(data.pellets > SetSize(weapon, stats) * SplitCount(weapon, stats));
             ShotPattern pattern = BuildPattern(weapon, stats, data.seed, spread, pelletFan, doubled);
             ProjectileSpec spec = PlasmaSpec(weapon, held.item, stats, ServerOrigin(data.origin), data.direction.normalized, OwnerClientId, level);
+            spec.jelly = ProjectileSystem.JellySpark(player, weapon.ignoresMods ? null : stats);
             ServerLaunch(spec, pattern, shotTime, now);
         }
 

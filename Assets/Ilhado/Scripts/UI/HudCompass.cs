@@ -324,7 +324,7 @@ namespace Ilhado
             {
                 PoiMark mark = bossMarks[i];
                 BossBase boss = i < bosses.Count ? bosses[i] : null;
-                bool show = boss != null && boss.IsSpawned && boss.isAlive;
+                bool show = boss != null && boss.IsSpawned && boss.isAlive && !boss.unmarked;
                 if (show)
                 {
                     Vector3 offset = boss.transform.position - local.transform.position;

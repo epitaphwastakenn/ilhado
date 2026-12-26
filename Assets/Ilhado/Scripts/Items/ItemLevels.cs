@@ -53,6 +53,7 @@ namespace Ilhado
                 case StatId.Boomerang:
                 case StatId.AutoFire:
                 case StatId.Glide:
+                case StatId.JellyFloat:
                 case StatId.ElectricBullets:
                     return effect.value;
                 case StatId.ExtraPellets:

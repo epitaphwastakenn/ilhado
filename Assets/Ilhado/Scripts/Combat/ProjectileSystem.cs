@@ -44,6 +44,7 @@ namespace Ilhado
         public float structureShare;
         public float blastShare;
         public bool isSurplus;
+        public byte jelly;
 
         public float structurePart => structureShare > 0f ? structureShare : 1f;
         public float blastPart => blastShare > 0f ? blastShare : 1f;
@@ -921,6 +922,7 @@ namespace Ilhado
                 {
                     ApplyStatuses(target, projectile.spec);
                     ApplySpecial(target, point, projectile.damage * falloff, projectile.spec);
+                    ReleaseJelly(target, point, amount, projectile.spec);
                 }
             }
             else

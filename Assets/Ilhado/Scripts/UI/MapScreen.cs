@@ -741,7 +741,7 @@ namespace Ilhado
             for (int i = 0; i < bosses.Count; i++)
             {
                 BossBase boss = bosses[i];
-                if (boss == null || !boss.IsSpawned || !boss.isAlive) continue;
+                if (boss == null || !boss.IsSpawned || !boss.isAlive || boss.unmarked) continue;
                 if (used >= bossMarkers.Count)
                 {
                     Marker created = CreateMarker(dynamicLayer, MapIcons.circleSprite, 34f, new Color(0.9f, 0.12f, 0.16f, 1f), "!", "Chefe");

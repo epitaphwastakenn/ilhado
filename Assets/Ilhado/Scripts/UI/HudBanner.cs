@@ -17,6 +17,7 @@ namespace Ilhado
         TextMeshProUGUI subtitle;
         HudSlot slot;
         float timer;
+        float length;
         bool pendingWelcome;
 
         public bool isEmpty => !root.gameObject.activeSelf;
@@ -50,13 +51,14 @@ namespace Ilhado
             Reputation.newsReceived -= OnBountyNews;
         }
 
-        public void Show(string heading, string detail, Color color)
+        public void Show(string heading, string detail, Color color, float seconds = 0f)
         {
             title.text = heading;
             title.color = color;
             subtitle.text = detail;
             subtitle.color = Color.Lerp(color, Color.white, 0.55f);
-            timer = duration;
+            length = seconds > 0f ? seconds : duration;
+            timer = length;
         }
 
         void OnLocalPlayerReady(PlayerAgent player)
@@ -123,7 +125,7 @@ namespace Ilhado
                 root.gameObject.SetActive(false);
                 return;
             }
-            float elapsed = duration - timer;
+            float elapsed = length - timer;
             float enter = Mathf.Clamp01(elapsed / 0.25f);
             float exit = Mathf.Clamp01(timer / 0.8f);
             group.alpha = Mathf.Min(enter, exit);

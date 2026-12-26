@@ -119,7 +119,7 @@ namespace Ilhado
             for (int i = 0; bosses != null && i < bosses.Count; i++)
             {
                 BossBase boss = bosses[i];
-                if (boss == null || !boss.IsSpawned || !boss.isAlive) continue;
+                if (boss == null || !boss.IsSpawned || !boss.isAlive || boss.unmarked) continue;
                 float distance = Mathf.Max(0f, Vector3.Distance(origin, boss.transform.position) - boss.radius);
                 if (distance <= range) Consider(boss, TargetKind.Boss, distance);
             }

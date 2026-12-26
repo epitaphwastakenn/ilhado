@@ -10,6 +10,7 @@ namespace Ilhado
         {
             if (!IsServer || target == null || target is Vehicle || target is StructurePiece || target is WorldDoor) return;
             ApplyStatuses(target, spec);
+            ReleaseJelly(target, point, amount, spec);
             if (spec.burnDps > 0f) Ignite(target, spec);
             int links = Mathf.Max(spec.electric, spec.chain);
             if (links > 0)

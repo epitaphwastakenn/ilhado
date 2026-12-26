@@ -273,6 +273,14 @@ namespace Ilhado
         }
 
         protected virtual bool pushesPlayers => true;
+        protected virtual bool floats => false;
+        protected virtual bool breaksGround => true;
+        public virtual bool unmarked => false;
+        protected bool isFlashing => flashTimer > 0f;
+
+        protected virtual void OnHitShown(Vector3 point, bool critical)
+        {
+        }
 
         protected virtual bool growsFootprint => true;
 
@@ -368,7 +376,7 @@ namespace Ilhado
                 retargetTimer = 0f;
                 StartCoroutine(BrainLoop());
             }
-            if (introDuration > 0f && introProgress < 0.5f) PlayArrival();
+            if (introDuration > 0f && introProgress < 0.5f && breaksGround) PlayArrival();
             try
             {
                 OnBossSpawned();
@@ -488,6 +496,8 @@ namespace Ilhado
             float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal || this is DragaoGeodo ? 0f : 1.5f;
             if (this is VermeAreia || this is FaraoLich) stride = Mathf.Sin(clock * 2.6f) * .75f;
             if (keeled) sway = 0f;
+            float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal ? 0f : 1.5f;
+            if (this is VermeAreia || this is FaraoLich || floats) stride = Mathf.Sin(clock * 2.6f) * .75f;
             float hit = Mathf.Sin(impact * Mathf.PI) * impact;
             impact = Mathf.Max(0, impact - dt * 4.2f);
             rig.localRotation = Quaternion.Euler(.55f * breath - hit * 4, hit * impactSide * 5, sway * (stride - weightShift));
@@ -2109,6 +2119,7 @@ namespace Ilhado
                 flashTimer = critical ? 0.1f : 0.06f;
             }
             if (library != null) BossFx.Spawn(library.hit, point, Quaternion.identity, critical ? 2.2f : 1.4f);
+            OnHitShown(point, critical);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

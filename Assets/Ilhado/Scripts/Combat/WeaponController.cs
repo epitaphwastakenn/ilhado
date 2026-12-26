@@ -1352,6 +1352,7 @@ namespace Ilhado
             bool doubled = ServerDouble(data.pellets > SetSize(weapon, stats) * SplitCount(weapon, stats));
             ShotPattern pattern = BuildPattern(weapon, stats, data.seed, spread, fan, doubled);
             ProjectileSpec spec = BuildSpec(weapon, held.item, stats, origin, direction, OwnerClientId);
+            spec.jelly = ProjectileSystem.JellySpark(player, weapon.ignoresMods ? null : stats);
             bool free = StatsFor(weapon) != null && Random.value * 100f < stats.Get(StatId.FreeAmmoChance);
             if (!free && !AdminSystem.endlessAmmo)
             {

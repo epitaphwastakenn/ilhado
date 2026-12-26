@@ -73,6 +73,7 @@ namespace Ilhado.EditorTools
             BossBuilderCervo.Run();
             BossBuilderDragao.Run();
             BossBuilderGaleao.Run();
+            BossBuilderMedusa.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Builder] Chefes: {AllBossPrefabs().Length} prefabs de chefe.");
         }
@@ -414,6 +415,7 @@ namespace Ilhado.EditorTools
             Relic("farao_lich", "Olho do Faraó", "Vê através das paredes, rouba vida a cada acerto, deixa você planar como um espírito e solta raios entre os inimigos. A maldição vem de brinde.", Stat(StatId.XRayRange, 40f), Stat(StatId.LifeOnHit, 6f), Stat(StatId.Glide, 1f), Stat(StatId.ChainLightning, 2f));
             Relic("cervo_boreal", "Galhada Boreal", "Um par de galhos com um pedaço do céu preso no meio. Cada tiro e cada golpe se repetem sozinhos um instante depois, como um eco colorido. De brinde, você pula feito cervo e cai sem se machucar.", Stat(StatId.EchoShot, 30f), Stat(StatId.JumpHeightPercent, 35f), Stat(StatId.NoFallDamage, 1f));
             Relic("galeao_maldito", "Bússola do Galeão", "A agulha não aponta para o norte: aponta para quem te deve. A cada seis acertos, de tiro ou de lâmina, um canhão fantasma surge atrás de você e cobra a dívida. Ela também fareja moedas e tesouros.", Stat(StatId.GhostCannon, 60f), Stat(StatId.LootLuckPercent, 40f), Stat(StatId.CoinLuckPercent, 60f));
+            Relic("medusa_lume", "Sino da Medusa", "O sino que a Medusa engoliu ainda balança sozinho. Segure o pulo no ar e uma campânula de luz desce você devagar; enquanto seus pés não tocarem o chão, cada tiro ou golpe solta uma faísca que salta entre os inimigos. Não pendure na porta de casa.", Stat(StatId.JellyFloat, 1f), Stat(StatId.JumpHeightPercent, 40f), Stat(StatId.ExtraJumps, 1f));
         }
 
         static ModEffect Stat(StatId stat, float value) => new ModEffect(stat, value);
