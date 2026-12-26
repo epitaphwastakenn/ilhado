@@ -1,0 +1,217 @@
+from ABISMO_base import *
+
+quentes = ('TorchGlow', 'TorchGlow', 'Fire', 'Flash')
+
+
+def pedra(k, pts, z, alto, chanfro, cor, borda=None):
+    c = Vector((sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)))
+    topo = []
+    for i, p in enumerate(pts):
+        d = c - Vector(p)
+        topo.append(Vector(p) + d.normalized() * min(chanfro * 1.4, d.length * 0.35))
+    k.pol([(p.x, p.y, z + alto) for p in topo], cor)
+    n = len(pts)
+    for i in range(n):
+        a, d, e, f = pts[i], pts[(i + 1) % n], topo[(i + 1) % n], topo[i]
+        k.quad((a[0], a[1], z), (d[0], d[1], z), (e.x, e.y, z + alto), (f.x, f.y, z + alto), borda or cor)
+
+
+def aro_faixa(k, caminho, z, larg, sai, cor, pontas=True):
+    fora = abre_fita(caminho, larg)
+    escuro = tom(cor)
+    for i in range(len(caminho) - 1):
+        p, q, r, s = caminho[i], caminho[i + 1], fora[i + 1], fora[i]
+        k.quad((p[0], p[1], z + sai), (q[0], q[1], z + sai), (r[0], r[1], z + sai), (s[0], s[1], z + sai), cor)
+        k.quad((s[0], s[1], z + sai), (r[0], r[1], z + sai), (r[0], r[1], z), (s[0], s[1], z), cor)
+        k.quad((p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], z + sai), (p[0], p[1], z + sai), cor)
+    if pontas:
+        for i, s in ((0, 1), (len(caminho) - 1, -1)):
+            p, q = caminho[i], fora[i]
+            v = [(p[0], p[1], z), (p[0], p[1], z + sai), (q[0], q[1], z + sai), (q[0], q[1], z)]
+            k.quad(*(v if s < 0 else v[::-1]), escuro)
+
+
+def caminho_vao(f, n=None):
+    w, lo, hi, s = f['w'], f['lo'], f['hi'], flecha(f)
+    if s <= 0: return [(-w / 2, lo), (-w / 2, hi), (w / 2, hi), (w / 2, lo)]
+    curva = curva_arco(arcos[f['tipo']], w, s, n or passos_arco(w))
+    return [(-w / 2, lo)] + [(x, hi - s + y) for x, y in curva] + [(w / 2, lo)]
+
+
+def passos_arco(w): return 2 if w < 0.8 else 3 if w < 2.2 else 5 if w < 4 else 7
+
+
+def timpanos(b, f, t, ef, ed, solido, lados):
+    w, hi, s = f['w'], f['hi'], flecha(f)
+    curva = [(x, hi - s + y) for x, y in curva_arco(arcos[f['tipo']], w, s, passos_arco(w))]
+    n, m, k = len(curva) // 2, t / 2, b.k
+    for i in range(len(curva) - 1):
+        p, q = curva[i], curva[i + 1]
+        x = -w / 2 if i < n else w / 2
+        if 'f' in lados: k.tri((x, hi, m), (p[0], p[1], m), (q[0], q[1], m), ef['base'])
+        if 'd' in lados: k.tri((x, hi, -m), (q[0], q[1], -m), (p[0], p[1], -m), ed['base'])
+        k.quad((p[0], p[1], m), (p[0], p[1], -m), (q[0], q[1], -m), (q[0], q[1], m), ef['vao'])
+    if solido:
+        for x, pontos in ((-w / 2, curva[:n + 1]), (w / 2, curva[n:])):
+            meio = pontos[len(pontos) // 2]
+            for a, c in ((pontos[0], meio), (meio, pontos[-1])):
+                if abs((a[0] - x) * (c[1] - hi) - (c[0] - x) * (a[1] - hi)) > 0.004: b.casco([(q[0], q[1], z) for q in ((x, hi), a, c) for z in (-m, m)])
+
+
+def ombreiras(k, f, z, larg, sai, cor, rng, base=True):
+    w, lo, s = f['w'], f['lo'], flecha(f)
+    mola = f['hi'] - s
+    n = max(2, round((mola - lo) / 0.42))
+    h = (mola - lo) / n
+    for lado in (-1, 1):
+        for j in range(n):
+            l = larg * (1.55 if j % 2 else 1.0)
+            x0, x1 = sorted((lado * w / 2, lado * (w / 2 + l)))
+            pedra(k, [(x0, lo + j * h + 0.012), (x1, lo + j * h + 0.012), (x1, lo + (j + 1) * h - 0.012), (x0, lo + (j + 1) * h - 0.012)], z, sai * (1.0 if j % 2 else 1.25), 0.03, cor if (j + (lado > 0)) % 2 else rng.choice((cor, 'CastleStone' if cor != 'CastleStone' else 'StoneDust')))
+
+
+def aduelas(k, f, z, larg, sai, cor, rng, chave='AgedGold'):
+    w, s = f['w'], flecha(f)
+    mola = f['hi'] - s
+    n = max(5, round((w + s * 1.4) / 0.42)) | 1
+    fino = curva_arco(arcos[f['tipo']], w, s, 24)
+    comp = [0.0]
+    for p, q in zip(fino, fino[1:]): comp.append(comp[-1] + math.dist(p, q))
+    em = lambda d: next((Vector(fino[i]).lerp(Vector(fino[i + 1]), (d - comp[i]) / max(1e-6, comp[i + 1] - comp[i])) for i in range(len(fino) - 1) if comp[i + 1] >= d - 1e-6), Vector(fino[-1]))
+    centro = Vector((0, -w * 0.12))
+    for i in range(n):
+        a, c = em(comp[-1] * i / n), em(comp[-1] * (i + 1) / n)
+        meio = i == n // 2
+        g = (c - a).normalized() * 0.01
+        a, c = a + g, c - g
+        l = larg * (1.42 if meio else 1.0 if i % 2 else 1.16)
+        fa, fc = (a - centro).normalized(), (c - centro).normalized()
+        pts = [a, c, c + fc * l, a + fa * l]
+        pedra(k, [(p.x, p.y + mola) for p in pts], z, sai * (1.7 if meio else 1.0 if i % 2 else 1.2), 0.03, chave if meio and chave else cor if i % 2 else ('CastleStone' if cor != 'CastleStone' else 'StoneDust'))
+
+
+def soleira(k, f, z, sai, cor, alto=0.16, extra=0.18):
+    w, lo = f['w'], f['lo']
+    k.tijolo(-w / 2 - extra, lo - alto, z - 0.02, w / 2 + extra, lo, z + sai, cor, sem='t')
+
+
+def barras(k, f, t, cor='MetalDark', passo=0.2, z=0.0, horizontais=True, grosso=0.02):
+    w, lo, hi, s = f['w'], f['lo'], f['hi'], flecha(f)
+    curva = curva_arco(arcos[f['tipo']], w, s, 8) if s > 0 else None
+
+    def alto(x):
+        if not curva: return hi
+        for (a, y), (c, yy) in zip(curva, curva[1:]):
+            if a - 1e-6 <= x <= c + 1e-6: return hi - s + y + (yy - y) * (x - a) / max(1e-6, c - a)
+        return hi - s
+    n = max(1, round(w / passo))
+    for i in range(1, n):
+        x = -w / 2 + w * i / n
+        k.tijolo(x - grosso, lo, z - grosso, x + grosso, alto(x), z + grosso, cor, sem='bc')
+    if horizontais:
+        m = max(1, round((hi - s - lo) / 0.55))
+        for j in range(1, m + 1):
+            y = lo + (hi - s - lo) * j / m
+            k.tijolo(-w / 2, y - grosso, z - grosso * 1.3, w / 2, y + grosso, z + grosso * 1.3, cor, sem='ed')
+
+
+def vidro_de(b, f, z, cor_fora, cor_dentro, falta=0.0, rng=None, em='g', dentro_em='g'):
+    caminho = caminho_vao(f)
+    w, lo, hi, s = f['w'], f['lo'], f['hi'], flecha(f)
+    if falta <= 0:
+        getattr(b, em).pol([(x, y, z) for x, y in reversed(caminho)], cor_fora) if cor_fora else None
+        getattr(b, dentro_em).pol([(x, y, z - 0.03) for x, y in caminho], cor_dentro) if cor_dentro else None
+        return
+    nx, ny = max(2, round(w / 0.45)), max(2, round((hi - s - lo) / 0.5))
+    for i in range(nx):
+        for j in range(ny):
+            if rng.random() < falta: continue
+            x0, x1, y0, y1 = -w / 2 + w * i / nx, -w / 2 + w * (i + 1) / nx, lo + (hi - s - lo) * j / ny, lo + (hi - s - lo) * (j + 1) / ny
+            pts = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
+            if rng.random() < 0.4: pts = [pts[q] for q in rng.choice(((0, 1, 2), (0, 1, 3), (1, 2, 3)))]
+            b.v.pol(pts, 'Glass')
+            b.v.pol(pts[::-1], 'Glass')
+
+
+def vitral(b, f, z, rng, cores=('LumeBlue', 'LumeCyan', 'VeilBlue', 'LumeViolet', 'TorchGlow'), chumbo='CastleRoofDark'):
+    w, lo, hi, s = f['w'], f['lo'], f['hi'], flecha(f)
+    mola = hi - s
+    curva = [(x, mola + y) for x, y in curva_arco('ogiva', w, s, 6)]
+    colunas = max(2, round(w / 0.7))
+    altura = lambda x: next((y + (yy - y) * (x - a) / max(1e-6, c - a) for (a, y), (c, yy) in zip(curva, curva[1:]) if a - 1e-6 <= x <= c + 1e-6), mola)
+    for i in range(colunas):
+        x0, x1 = -w / 2 + w * i / colunas, -w / 2 + w * (i + 1) / colunas
+        xm = (x0 + x1) / 2
+        limite = min(altura(x0), altura(x1))
+        n = max(2, round((limite - lo) / (w / colunas * 1.15)))
+        h = (limite - lo) / n
+        for j in range(n):
+            y0, y1 = lo + j * h, lo + (j + 1) * h
+            ym = (y0 + y1) / 2
+            c0, c1 = cores[(i + j) % len(cores)], cores[(i * 2 + j + 2) % len(cores)]
+            for zz, vira in ((z + 0.02, False), (z - 0.02, True)):
+                losango = [(xm, y0, zz), (x1, ym, zz), (xm, y1, zz), (x0, ym, zz)]
+                b.g.pol(losango[::-1] if vira else losango, c0)
+                for q in ([(x0, y0, zz), (xm, y0, zz), (x0, ym, zz)], [(xm, y0, zz), (x1, y0, zz), (x1, ym, zz)], [(x1, ym, zz), (x1, y1, zz), (xm, y1, zz)], [(xm, y1, zz), (x0, y1, zz), (x0, ym, zz)]): b.g.pol(q[::-1] if vira else q, c1)
+        topo = sorted({x0, x1, xm} | {x for x, y in curva if x0 < x < x1})
+        if max(altura(x) for x in topo) - limite > 0.03:
+            pts = [(x0, limite), (x1, limite)] + [(x, altura(x)) for x in reversed(topo)]
+            limpo = [p for q, p in enumerate(pts) if q == 0 or math.dist(p, pts[q - 1]) > 0.02]
+            if len(limpo) > 2 and math.dist(limpo[0], limpo[-1]) < 0.02: limpo.pop()
+            if len(limpo) > 2:
+                b.g.pol([(x, y, z + 0.02) for x, y in limpo], cores[(i + n) % len(cores)])
+                b.g.pol([(x, y, z - 0.02) for x, y in reversed(limpo)], cores[(i + n) % len(cores)])
+        if i > 0: b.k.tijolo(x0 - 0.045, lo, z - 0.07, x0 + 0.045, altura(x0), z + 0.07, chumbo, sem='bc')
+    m = max(1, round((mola - lo) / 1.6))
+    for j in range(1, m + 1): b.k.tijolo(-w / 2, lo + (mola - lo) * j / m - 0.035, z - 0.055, w / 2, lo + (mola - lo) * j / m + 0.035, z + 0.055, chumbo, sem='ed')
+
+
+def acaba(b, f, t, ef, ed, rng, solido, lados):
+    tipo, w, lo, hi, m = f['tipo'], f['w'], f['lo'], f['hi'], t / 2
+    grande = tipo in ('portal', 'portao')
+    cor = f.get('cor', ef['moldura'])
+    dentro_cor = f.get('cor_dentro', ed['moldura'])
+    with b.frame(f['c'], 0, 0):
+        if tipo in arcos: timpanos(b, f, t, ef, ed, solido, lados)
+        if tipo == 'vao': return
+        ornado = f.get('ornado', True)
+        for volta, letra, c, e in ((0, 'f', cor, ef), (180, 'd', dentro_cor, ed)):
+            if letra not in lados: continue
+            with b.frame(0, 0, 0, volta):
+                if tipo in ('porta', 'arco', 'ogiva', 'portal', 'portao'):
+                    larg = f.get('larg', 0.46 if grande else 0.24)
+                    sai = 0.13 if grande else 0.07
+                    if not ornado or letra == 'd' and not grande: aro_faixa(b.d, caminho_vao(f), m, larg * 0.75, 0.05, c)
+                    else:
+                        ombreiras(b.d, f, m, larg, sai, c, rng)
+                        if tipo in arcos: aduelas(b.d, f, m, larg * 1.15, sai, c, rng, f.get('chave', 'AgedGold' if grande else None))
+                        else:
+                            pedra(b.d, [(-w / 2 - larg * 1.5, hi + 0.01), (w / 2 + larg * 1.5, hi + 0.01), (w / 2 + larg * 1.5, hi + 0.36), (-w / 2 - larg * 1.5, hi + 0.36)], m, sai * 1.3, 0.04, c)
+                            if f.get('timpano'):
+                                q = dict(tipo='ogiva', w=w + larg * 2, lo=hi, hi=hi + 0.36 + w * 0.62, flecha=w * 0.62)
+                                aduelas(b.d, q, m, larg * 0.8, sai, c, rng, 'AgedGold')
+                        if grande:
+                            q = dict(f, w=w + larg * 2.3, hi=hi + larg * 1.3)
+                            aro_faixa(b.d, caminho_vao(q, 6), m, 0.16, sai * 1.6, 'CastleStoneDark' if c != 'CastleStoneDark' else 'CastleStone')
+                elif tipo in ('janela', 'janela_arco', 'vazia', 'quebrada', 'vitral'):
+                    larg = f.get('larg', min(0.24, 0.1 + w * 0.09))
+                    aro_faixa(b.d, caminho_vao(f), m, larg, 0.07 if letra == 'f' else 0.045, c)
+                    soleira(b.d, f, m, 0.17 if letra == 'f' else 0.08, c, 0.14, larg + 0.05)
+                    if letra == 'f' and ornado and w > 1.0: aro_faixa(b.d, caminho_vao(dict(f, w=w + larg * 2 + 0.02, hi=hi + larg, lo=hi - flecha(f) - 0.25), 4), m, 0.1, 0.14, ef['base'] if ef['base'] != c else 'CastleStoneDark')
+                elif tipo in ('seteira', 'grade'):
+                    aro_faixa(b.d, caminho_vao(f), m, 0.13 if tipo == 'seteira' else 0.16, 0.05, c)
+        if tipo in ('janela', 'janela_arco'):
+            aceso = f.get('aceso', True)
+            vidro_de(b, f, 0.03, f.get('vidro', rng.choice(quentes)) if aceso else None, f.get('vidro_dentro', 'LumeBlueDeep' if aceso else None))
+            if not aceso:
+                for k, ordem in ((b.k, 1), (b.k, -1)): k.pol([(x, y, 0.02 * ordem) for x, y in caminho_vao(f)[::-ordem]], f.get('escuro', 'CastleRoofDark'))
+            barras(b.d, f, t, 'MetalDark', max(0.24, w / 4), 0.03, True, 0.018)
+            if w > 0.95: b.d.tijolo(-0.05, lo, -0.04, 0.05, hi - 0.02, 0.1, cor, sem='bc')
+        elif tipo == 'quebrada':
+            vidro_de(b, f, 0.02, None, None, f.get('falta', 0.55), rng)
+            barras(b.d, f, t, 'MetalDark', max(0.3, w / 3), 0.02, True, 0.018)
+        elif tipo == 'vitral': vitral(b, f, 0.0, rng, f.get('cores', ('LumeBlue', 'LumeCyan', 'VeilBlue', 'LumeViolet', 'TorchGlow')))
+        elif tipo == 'grade': barras(b.d, f, t, 'MetalDark', 0.17, 0, True, 0.022)
+        elif tipo == 'vazia' and w > 1.1 and f.get('coluna', True): b.k.tijolo(-0.07, lo, -0.1, 0.07, hi - 0.03, 0.1, cor, sem='bc')
+        if solido and tipo in ('janela', 'janela_arco', 'quebrada', 'vitral', 'grade', 'seteira') and not f.get('passa'): b.solido(-w / 2, lo, -0.06, w / 2, hi, 0.06)
+        if f.get('folha'): b.marca('folha', 'madeira' if f['folha'] is True else f['folha'], 0, lo + 0.012, f.get('folha_z', 0.0), f.get('folha_yaw', 0), w - 0.06, hi - lo - 0.05)
