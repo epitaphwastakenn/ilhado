@@ -272,6 +272,7 @@ namespace Ilhado
             foreach (CastleGarrison.Post post in garrison.places)
             {
                 if (post.enemy == null || post.enemy.isRanged || post.plan.position.y - gate.y < highest) continue;
+                if (post.enemy == null || post.enemy.special is EnemyBehaviourHollowArcher || post.plan.position.y - gate.y < highest) continue;
                 highest = post.plan.position.y - gate.y;
                 climber = post.enemy;
             }

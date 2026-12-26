@@ -79,11 +79,17 @@ namespace Ilhado
         [NonSerialized] public float gazeWeight;
         [NonSerialized] public Vector3 gazePoint;
         [NonSerialized] public bool still;
+        [NonSerialized] public float brace;
+        [NonSerialized] public float cadence = -1f;
 
         AlienClips clips;
         AlienClips.Clip idle;
         AlienClips.Clip walk;
         AlienClips.Clip run;
+        AlienClips.Clip braceIdle;
+        AlienClips.Clip braceWalk;
+        float braceTime;
+        float braced;
         EnemyAnimator look;
         Vector3[] rests;
         Material[] glowing;
@@ -148,6 +154,8 @@ namespace Ilhado
             side = (seed / 7 & 1) == 0 ? 1f : -1f;
             now = before = default;
             still = false;
+            brace = braced = 0f;
+            cadence = -1f;
             shown = -1f;
             slope = slopeGoal = Vector3.up;
             Untangle();
@@ -159,6 +167,22 @@ namespace Ilhado
         public void Untangle()
         {
             for (int i = 0; i < chains.Length; i++) if (chains[i].speeds != null) for (int k = 0; k < chains[i].bones.Length; k++) chains[i].speeds[k] = new Vector3(float.NaN, 0f, 0f);
+        }
+
+        public bool Has(string clip) => clips.Find(clip) != null;
+
+        public void Gait(string idleName, string walkName)
+        {
+            idle = clips.Find(idleName) ?? idle;
+            walk = clips.Find(walkName) ?? walk;
+            idleTime = Mathf.Repeat(idleTime, idle.seconds);
+        }
+
+        public void Stance(string idleName, string walkName)
+        {
+            braceIdle = clips.Find(idleName);
+            braceWalk = clips.Find(walkName);
+            braceTime = idleTime;
         }
 
         public float Length(string name)
@@ -209,12 +233,15 @@ namespace Ilhado
                 scales[i] = Vector3.one;
             }
             Mix(idle, idleTime / idle.seconds, 1f, false);
+            float ready = braceIdle != null && braceWalk != null ? Ease(braced) : 0f;
             if (stirring > 0.001f)
             {
                 float quick = run == null ? 0f : walk == null ? 1f : Mathf.InverseLerp(walkSpeed, Mathf.Max(walkSpeed + 0.1f, runSpeed * 0.75f), pace);
-                if (quick < 1f) Mix(walk, gait, stirring, false);
+                if (quick < 1f && ready < 1f) Mix(walk, gait, stirring, false);
+                if (ready > 0f) MixReady(ready);
                 if (quick > 0f) Mix(run, gait, quick >= 1f ? stirring : quick * stirring, false);
             }
+            else if (ready > 0f) Mix(braceIdle, braceTime / braceIdle.seconds, ready, false);
             if (before.clip != null && before.weight > 0f) Mix(before.clip, before.time / before.clip.seconds, Ease(before.weight), before.upper);
             if (now.clip != null) Mix(now.clip, now.time / now.clip.seconds, Ease(now.weight), now.upper);
             for (int i = 0; i < bones.Length; i++)
@@ -229,6 +256,13 @@ namespace Ilhado
             Gaze(dt);
             if (near) Sway(Mathf.Min(dt, 0.033f));
             Glow();
+        }
+
+        void MixReady(float ready)
+        {
+            float moved = ready * stirring;
+            if (moved < 1f) Mix(braceIdle, braceTime / braceIdle.seconds, ready * (1f - stirring) / (1f - moved), false);
+            Mix(braceWalk, gait, moved, false);
         }
 
         static Vector3 CameraPoint()
@@ -248,15 +282,19 @@ namespace Ilhado
         void Locomotion(float dt)
         {
             idleTime = Mathf.Repeat(idleTime + dt, idle.seconds);
+            if (braceIdle != null) braceTime = Mathf.Repeat(braceTime + dt, braceIdle.seconds);
+            braced = Mathf.MoveTowards(braced, brace, dt * 3.4f);
             float speed = still || look.isDead ? 0f : look.planarVelocity.magnitude;
             pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-9f * dt));
             stirring = Mathf.MoveTowards(stirring, speed > 0.25f ? Mathf.Clamp01(speed / (walkSpeed * 0.6f)) : 0f, dt * 6f);
             if (speed <= 0.05f) return;
             float slow = walk != null ? walk.stride : run.stride;
+            if (braceWalk != null) slow = Mathf.Lerp(slow, braceWalk.stride, braced);
             float fast = run != null ? run.stride : slow;
             float stride = Mathf.Lerp(slow, fast, Mathf.InverseLerp(walkSpeed, Mathf.Max(walkSpeed + 0.1f, runSpeed * 0.75f), pace));
             float last = gait;
             gait = Mathf.Repeat(gait + (reversed ? -speed : speed) * dt / Mathf.Max(0.1f, stride), 1f);
+            if (cadence >= 0f) gait = Mathf.Repeat(gait + Mathf.DeltaAngle(gait * 360f, cadence * 360f) / 360f * Mathf.Min(1f, dt * 3f), 1f);
             if (near && stirring > 0.3f) Report(run != null && (walk == null || pace > (walkSpeed + runSpeed * 0.75f) * 0.5f) ? run : walk, last, gait, reversed);
         }
 
@@ -411,6 +449,8 @@ namespace Ilhado
                 }
             }
         }
+
+        public void Shine() => Glow();
 
         void Glow()
         {

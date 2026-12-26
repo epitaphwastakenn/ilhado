@@ -8,6 +8,8 @@ namespace Ilhado
 
         public EnemyBehaviour special => behaviour;
         public bool isStaggered => staggerTimer > 0f;
+        public float staggerLeft => staggerTimer;
+        public float planarSpeed => planarVelocity.magnitude;
         public static bool IsOuterFrame(RaycastHit[] hits, int index, int count)
         {
             if (!(hits[index].collider is CharacterController frame) || frame.gameObject.layer != Layers.enemy) return false;
@@ -46,6 +48,11 @@ namespace Ilhado
         }
 
         public void HoldAttack(float seconds) => cooldownTimer = Mathf.Max(cooldownTimer, seconds);
+
+        public void DropInterest()
+        {
+            if (IsServer && isAlerted) EndInterest();
+        }
 
         public void Daze(float seconds)
         {
