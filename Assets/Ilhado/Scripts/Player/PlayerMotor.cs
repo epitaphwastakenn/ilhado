@@ -80,6 +80,7 @@ namespace Ilhado
         public float currentEyeHeight { get; private set; }
         public float slowMultiplier => Time.time < slowUntil ? Mathf.Clamp01(1f - slowPercent / 100f) : 1f;
         public bool respawnPending => Time.time < respawnPendingUntil;
+        public CharacterController frame => body;
 
         PlayerAgent agent;
         CharacterController body;

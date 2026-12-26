@@ -24,6 +24,10 @@ namespace Ilhado
         Transform[] shown;
         float sway;
         bool easing;
+        float askedAt = -10f;
+        float passUntil;
+        Collider[] boxes;
+        readonly DoorPass pass = new DoorPass();
 
         public PoiDoorway doorway { get; private set; }
         public int id => doorway.id;
@@ -55,6 +59,8 @@ namespace Ilhado
         {
             if (next == state && !instant) return;
             Undouble();
+            pass.End();
+            passUntil = !instant && next == WorldDoors.opened && Time.time - askedAt < DoorPass.askWindow ? Time.time + DoorPass.openerSeconds : 0f;
             byte previous = state;
             state = next;
             shakeStart = -1f;
@@ -174,14 +180,26 @@ namespace Ilhado
             }
             Pose(shake);
             if (!Mathf.Approximately(swing, goal)) return;
+            pass.Tick(false);
             if (!isBroken && leaves.Count > 0 && !leaves[0].box.enabled)
             {
                 if (Occupied()) return;
                 for (int i = 0; i < leaves.Count; i++) leaves[i].box.enabled = true;
+                if (Time.time < passUntil) pass.Begin(Boxes(), passUntil - Time.time);
                 MarkMoved();
             }
-            if (shakeStart < 0f) enabled = false;
+            if (shakeStart < 0f && !pass.isActive) enabled = false;
         }
+
+        Collider[] Boxes()
+        {
+            if (boxes != null && boxes.Length == leaves.Count) return boxes;
+            boxes = new Collider[leaves.Count];
+            for (int i = 0; i < boxes.Length; i++) boxes[i] = leaves[i].box;
+            return boxes;
+        }
+
+        void OnDestroy() => pass.End();
 
         bool Occupied()
         {
@@ -215,6 +233,7 @@ namespace Ilhado
         public void Interact(PlayerAgent viewer)
         {
             if (!CanInteract(viewer)) return;
+            askedAt = Time.time;
             WorldDoors.instance.RequestToggleRpc((ushort)id);
         }
 

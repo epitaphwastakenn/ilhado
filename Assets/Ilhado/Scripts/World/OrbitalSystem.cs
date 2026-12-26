@@ -31,7 +31,7 @@ namespace Ilhado
         const float shelterDepth = 2f;
 
         public float tickSeconds = 0.2f;
-        public float siegeDamage = 8000f;
+        public float siegeDamage = 6000f;
         public float siegeEdge = 2.5f;
         public float siegeFocus = 3.2f;
         public float coreRadius = 3.6f;

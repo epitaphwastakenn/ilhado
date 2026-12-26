@@ -152,7 +152,7 @@ namespace Ilhado
 
         public static void Dress(CharacterModel target, string[] outfit)
         {
-            for (EquipSlot slot = EquipSlot.Hat; slot <= EquipSlot.Relic; slot++)
+            for (EquipSlot slot = EquipSlot.Hat; slot <= EquipSlot.Pants; slot++)
             {
                 ItemDefinition worn = null;
                 for (int i = 0; outfit != null && Game.items != null && i < outfit.Length; i++)

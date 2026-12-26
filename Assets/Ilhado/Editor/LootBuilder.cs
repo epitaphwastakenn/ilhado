@@ -544,9 +544,6 @@ namespace Ilhado.EditorTools
                     Ammo(t, 15f, 0.5f, 1f, forbidden);
                     Guns(t, 7f, heavy, map);
                     Ammo(t, 12f, 0.6f, 1f, heavy);
-                    Add(t, "radio_aereo", 1, 1, 3f);
-                    Add(t, "toupeira", 1, 1, 1.6f);
-                    Add(t, "canhao_orbital", 1, 1, 1.2f);
                     Add(t, "c4", 1, 2, 7f);
                     Add(t, "kit_medico", 1, 2, 10f);
                     Add(t, "mochila_viagem", 1, 1, 4f);
@@ -563,15 +560,12 @@ namespace Ilhado.EditorTools
                     break;
                 case "crate_secreto_azul":
                     t.rolls = new Vector2Int(5, 6);
-                    Guns(t, 16f, forbidden, map);
-                    Guns(t, 13f, heavy, map);
+                    Guns(t, 18f, forbidden, map);
+                    Guns(t, 16f, heavy, map);
                     Ammo(t, 13f, 0.7f, 1f, forbidden, heavy);
-                    Add(t, "c4", 1, 3, 9f);
+                    Add(t, "c4", 1, 3, 13f);
                     Add(t, "kit_medico", 2, 3, 7f);
                     Add(t, "coin", 220, 420, 8f);
-                    Add(t, "radio_aereo", 1, 1, 6f);
-                    Add(t, "toupeira", 1, 1, 3f);
-                    Add(t, "canhao_orbital", 1, 1, 2f);
                     Group(t, 11f, rareMods, 1, 1);
                     Group(t, 13f, epicMods, 1, 1);
                     Blades(t, 5f, 1.2f);
@@ -580,15 +574,14 @@ namespace Ilhado.EditorTools
                     break;
                 case "crate_secreto_amarelo":
                     t.rolls = new Vector2Int(6, 7);
-                    Guns(t, 22f, forbidden, map);
+                    Guns(t, 24f, forbidden, map);
                     Guns(t, 10f, heavy, map);
                     Ammo(t, 12f, 0.8f, 1f, forbidden, heavy);
-                    Add(t, "c4", 2, 4, 9f);
+                    Add(t, "c4", 2, 4, 11f);
                     Add(t, "kit_medico", 2, 3, 5f);
                     Add(t, "coin", 420, 760, 8f);
-                    Add(t, "radio_aereo", 1, 1, 10f);
-                    Add(t, "toupeira", 1, 1, 6f);
-                    Add(t, "canhao_orbital", 1, 1, 5f);
+                    Add(t, "radio_aereo", 1, 1, 12f);
+                    Add(t, "toupeira", 1, 1, 7f);
                     Group(t, 5f, rareMods, 1, 1);
                     Group(t, 19f, epicMods, 1, 1);
                     Blades(t, 10f, 2.6f);

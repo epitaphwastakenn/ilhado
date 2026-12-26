@@ -237,7 +237,7 @@ namespace Ilhado
             Check(drill != null, "sistema pronto");
             if (drill == null) yield break;
             SetClock(false, 0.4f);
-            float[] strengths = { 1600f, 3500f, 5000f, 7000f };
+            float[] strengths = { 1600f, 3500f, 5250f, 7000f };
             foreach (bool tight in new[] { false, true })
             {
                 string place = tight ? "túnel" : "salão";
@@ -272,8 +272,9 @@ namespace Ilhado
                 for (int i = 0; i < runs.Count; i++)
                 {
                     pilot.Note($"{place} vida {strengths[i]:0}: {crushedCounts[i]} de {bases[i].Count} esmagadas antes da explosão");
-                    Tally(place + $" vida {strengths[i]:0} no fim", bases[i], strengths[i], out int alive, out float _, out float most);
-                    if (strengths[i] < 5200f) Check(alive <= bases[i].Count / 5, $"{place}: base de vida {strengths[i]:0} cai");
+                    Tally(place + $" vida {strengths[i]:0} no fim", bases[i], strengths[i], out int alive, out float least, out float most);
+                    if (strengths[i] < 4900f) Check(alive <= bases[i].Count / 5, $"{place}: base de vida {strengths[i]:0} cai");
+                    else Check(alive == bases[i].Count && least * strengths[i] > strengths[i] - drill.siegeDamage - 1f, $"{place}: base de vida {strengths[i]:0} fica de pé e nenhuma peça perde mais de {drill.siegeDamage:0}, a mais ferida tem {least * strengths[i]:0}");
                     Clean(bases[i]);
                 }
                 drill.moles.Clear();

@@ -110,7 +110,7 @@ namespace Ilhado
             if (!GameInput.RawHeld(GameButton.Interact))
             {
                 holding = false;
-                ToggleRpc();
+                AskToggle();
                 return;
             }
             if (Time.time - holdStart < holdSeconds) return;
@@ -300,8 +300,17 @@ namespace Ilhado
         {
             if (Game.ui != null && Game.ui.doorLock != null) Game.ui.doorLock.ShowResult(this, right);
             Sfx.Play(right ? SfxId.UiConfirm : SfxId.UiError, 0.8f);
+            if (right && !changed) PassCode();
             if (!right) GameEvents.Notify("Código errado", UiTheme.bad);
             else GameEvents.Notify(changed ? "Código salvo" : "Código certo: esta porta vai lembrar de você", UiTheme.good);
+        }
+
+        void PassCode()
+        {
+            askedAt = Time.time;
+            if (!open.Value || Time.time - openedAt > DoorPass.askWindow) return;
+            pass.Begin(leaves, DoorPass.openerSeconds);
+            Stir();
         }
 
         [Rpc(SendTo.ClientsAndHost)]

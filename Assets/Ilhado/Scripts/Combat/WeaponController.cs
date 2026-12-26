@@ -1653,7 +1653,7 @@ namespace Ilhado
             float speedMultiplier = StatMultiplier(stats, StatId.ProjectileSpeedPercent);
             if (magnetic > 0f) speedMultiplier *= 0.72f;
             if (boomerang > 0) speedMultiplier *= 0.62f;
-            float damage = weapon.damage * StatMultiplier(stats, StatId.DamagePercent) * MagneticDamage(magnetic);
+            float damage = weapon.damage * StatMultiplier(stats, StatId.DamagePercent) * MagnetShare(stats, magnetic);
             float speed = Mathf.Max(5f, weapon.projectileSpeed * speedMultiplier);
             Vector3 forward = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.forward;
             var spec = new ProjectileSpec
@@ -1690,6 +1690,8 @@ namespace Ilhado
             };
             return weapon.isHeavy ? ShapeHeavy(weapon, stats, spec) : spec;
         }
+
+        static float MagnetShare(PlayerStats stats, float strength) => stats != null && stats.steadyMagnet ? 1f : MagneticDamage(strength);
 
         public static float MagneticDamage(float strength) => strength <= 0f ? 1f : Mathf.Lerp(magneticLeastDamage, magneticMostDamage, Mathf.InverseLerp(magneticFirst, magneticLast, strength));
 

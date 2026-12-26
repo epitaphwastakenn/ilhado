@@ -129,7 +129,6 @@ namespace Ilhado
         public Transform holdPoint;
         public MeshFilter heldFilter;
         public MeshRenderer heldRenderer;
-        public Transform relicAnchor;
         public Light flashlight;
         public Material heldMaterial;
         public CharacterPart[] parts = new CharacterPart[0];
@@ -310,7 +309,6 @@ namespace Ilhado
                 RefreshVisibility();
                 return;
             }
-            if (slot == EquipSlot.Relic) DressSuperRelic(item);
             int variant = item != null ? StyleFor(item, variantCount) : -1;
             Color tint = item != null ? (Color)item.tint : Color.white;
             if (groupVariants[index] == variant && groupTints[index] == tint) return;
@@ -514,7 +512,6 @@ namespace Ilhado
                 RelaxHands(dt);
                 SettleJoints();
                 UpdateEyes(dt);
-                UpdateRelic();
                 TendCosmetics(dt);
                 return;
             }
@@ -580,7 +577,6 @@ namespace Ilhado
             PoseLegs();
             UpdateEyes(dt);
             UpdatePonytail(dt);
-            UpdateRelic();
             if (flashlight != null && flashlight.enabled) flashlight.transform.rotation = transform.rotation * Quaternion.Euler(pitchSmoothed, 0f, 0f);
             EndMirror();
             TradeFingers();
@@ -979,19 +975,6 @@ namespace Ilhado
             ponytail.localRotation = Quaternion.Euler(ponytailAngle, 0f, Mathf.Sin(gaitPhase * tau) * 8f * gaitAmount);
         }
 
-        void UpdateRelic()
-        {
-            if (relicAnchor == null || groupVariants[(int)CharacterPartGroup.Relic] < 0) return;
-            if (carriesSuperRelic)
-            {
-                FloatSuperRelic();
-                return;
-            }
-            float angle = clock * 1.6f;
-            relicAnchor.localPosition = new Vector3(Mathf.Cos(angle) * 0.42f, 2.02f + Mathf.Sin(clock * 2.4f) * 0.07f, Mathf.Sin(angle) * 0.42f);
-            relicAnchor.localRotation = Quaternion.Euler(clock * 40f, clock * 90f, 0f);
-        }
-
         void UpdateHeldVisibility()
         {
             if (heldRenderer == null) return;
@@ -1164,10 +1147,6 @@ namespace Ilhado
                 case EquipSlot.Pants:
                     group = CharacterPartGroup.Pants;
                     variantCount = CharacterGarments.pantsCount;
-                    return true;
-                case EquipSlot.Relic:
-                    group = CharacterPartGroup.Relic;
-                    variantCount = 2;
                     return true;
                 default:
                     group = CharacterPartGroup.Body;

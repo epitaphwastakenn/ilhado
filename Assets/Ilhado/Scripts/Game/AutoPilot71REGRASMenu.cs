@@ -90,6 +90,34 @@ namespace Ilhado
             yield return Leaned(player);
         }
 
+        static void Steady(PlayerStats stats, InventoryModel model, ItemDefinition mod, string id)
+        {
+            ItemDefinition relic = Game.items.Find(id);
+            foreach (bool both in new[] { false, true })
+            {
+                model.equipment[(int)EquipSlot.Mod1] = both ? new ItemStack(Game.items.IndexOf(mod), 1, 0) : ItemStack.empty;
+                model.equipment[(int)EquipSlot.Relic] = new ItemStack(Game.items.IndexOf(relic), 1, 0);
+                stats.Recalculate(model);
+                bool right = stats.steadyMagnet;
+                string text = string.Empty;
+                foreach (string gun in new[] { "pistola", "fuzil_ak", "escopeta_pump", "besta", "bazuca_quadrupla" })
+                {
+                    ItemDefinition item = Game.items.Find(gun);
+                    ProjectileSpec bare = WeaponController.BuildSpec(item.weapon, 1, null, Vector3.zero, Vector3.forward, 0);
+                    ProjectileSpec with = WeaponController.BuildSpec(item.weapon, 1, stats, Vector3.zero, Vector3.forward, 0);
+                    float share = (with.damage + with.explosionDamage) / Mathf.Max(0.01f, bare.damage + bare.explosionDamage);
+                    right &= Mathf.Abs(share - 1f) < 0.01f && (item.weapon.hitscan || with.homingStrength > 0f);
+                    text += $" {gun} {share:0.000} força {with.homingStrength:0.#};";
+                }
+                Check(right, $"{id}{(both ? " com a melhoria" : "")} teleguia sem perder dano:{text}");
+            }
+            string tip = InventoryText.Stats(relic).Replace("\n", " | ");
+            Check(tip.Contains("sem perder dano") && !tip.Contains("% de dano;"), "texto: " + tip);
+            model.equipment[(int)EquipSlot.Relic] = ItemStack.empty;
+            stats.Recalculate(model);
+            Check(!stats.steadyMagnet, "sem a relíquia a melhoria volta a cobrar dano");
+        }
+
         static IEnumerator Magnet()
         {
             ItemDefinition mod = Game.items.Find("mod_balas_magneticas");
@@ -118,6 +146,7 @@ namespace Ilhado
                 pilot.Note(InventoryText.Effect(new ModEffect(StatId.MagneticStrength, stats.Get(StatId.MagneticStrength))) + " | " + InventoryText.Effect(new ModEffect(StatId.MagneticRange, stats.Get(StatId.MagneticRange))));
             }
             pilot.Note(mod.description);
+            foreach (string id in new[] { "reliquia_rei_gosma", "super_reliquia_ilha" }) Steady(stats, model, mod, id);
             yield return null;
         }
     }

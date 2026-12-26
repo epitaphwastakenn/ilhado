@@ -82,6 +82,7 @@ namespace Ilhado
                 BlastTarget entry = scratch.targets[i];
                 if (entry.share <= 0f || entry.component == null || !entry.target.isAlive) continue;
                 float amount = AirstrikeSystem.Limit(entry.component, (entry.structure ? blast.structureDamage : blast.damage) * entry.share);
+                if (entry.piece != null && blast.pieceLimit != null) amount = blast.pieceLimit(entry.piece, amount);
                 if (amount < (entry.structure ? leastStructureHit : 0.5f)) continue;
                 Vector3 push = entry.point - center;
                 DamageInfo info = blast.template;

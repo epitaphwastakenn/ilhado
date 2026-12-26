@@ -241,7 +241,7 @@ namespace Ilhado
                     break;
                 case WeaponAction.Rocket:
                     spec.explosionRadius = Mathf.Max(weapon.explosionRadius, spec.explosionRadius);
-                    spec.explosionDamage += weapon.explosionDamage * StatMultiplier(stats, StatId.DamagePercent) * MagneticDamage(spec.homingStrength);
+                    spec.explosionDamage += weapon.explosionDamage * StatMultiplier(stats, StatId.DamagePercent) * MagnetShare(stats, spec.homingStrength);
                     spec.girth = 0.1f;
                     break;
             }

@@ -19,6 +19,11 @@ namespace Ilhado
         InventoryScreen screen;
         RectTransform body;
         TextMeshProUGUI armorValue;
+        TextMeshProUGUI armorLimit;
+        InventoryHover armorHover;
+        PlayerVitals wearer;
+        float clothingArmor;
+        float paintedArmor = -1f;
         MenuPreview preview;
         RawImage portrait;
         CosmeticsPanel cosmetics;
@@ -56,6 +61,13 @@ namespace Ilhado
             armorValue = UiKit.Label(armorBox.rectTransform, "Valor", "0%", UiTheme.headerSize, UiTheme.armor, TextAlignmentOptions.Center);
             armorValue.fontStyle = FontStyles.Bold;
             UiKit.Stretch(armorValue.rectTransform, 2f, 2f, 20f, 0f);
+            armorLimit = UiKit.Label(armorBox.rectTransform, "Limite", "máximo", UiTheme.tinySize, UiTheme.accent, TextAlignmentOptions.Bottom);
+            UiKit.Stretch(armorLimit.rectTransform, 2f, 2f, 0f, 6f);
+            armorLimit.gameObject.SetActive(false);
+            armorBox.raycastTarget = true;
+            armorHover = InventoryHover.Attach(armorBox.gameObject, 0);
+            armorHover.entered = (source, eventData) => screen.ShowTip(source, ArmorTip(), UiTheme.armor, eventData.position);
+            armorHover.exited = source => screen.HideTooltip(source);
             float inner = width - edge * 2f;
             float weaponWidth = (inner - 14f) * 0.5f;
             InventoryUi.SectionLabel(body, "Armas", new Vector2(edge, -492f), inner);
@@ -127,7 +139,6 @@ namespace Ilhado
             preview.Apply(InventoryBridge.LocalProfile());
             foreach (EquipSlot slot in InventoryRules.clothingSlots)
                 preview.model.SetClothing(slot, equipment[(int)slot].definition);
-            preview.model.SetClothing(EquipSlot.Relic, equipment[(int)EquipSlot.Relic].definition);
         }
 
         void OnDisable()
@@ -141,6 +152,10 @@ namespace Ilhado
         {
             if (preview != null) Destroy(preview.gameObject);
         }
+
+        public string armorText => armorValue.text + (armorLimit.gameObject.activeSelf ? " " + armorLimit.text : string.Empty);
+
+        public void HoverArmor() => screen.ShowTip(armorHover, ArmorTip(), UiTheme.armor, RectTransformUtility.WorldToScreenPoint(InventoryUi.EventCamera(body), armorValue.rectTransform.position));
 
         public InventorySlot SlotFor(EquipSlot slot) => slots[(int)slot];
 
@@ -158,7 +173,9 @@ namespace Ilhado
                 ushort item = key < bindings.Length ? (ushort)bindings[key] : (ushort)0;
                 hotbar[key].BindHotkey(item, InventoryBridge.Count(inventory, item), heldKey == key);
             }
-            PaintArmor(equipment);
+            SumClothes(equipment);
+            wearer = inventory != null ? inventory.GetComponent<PlayerVitals>() : null;
+            PaintArmor();
             ShowModel(equipment);
         }
 
@@ -200,18 +217,43 @@ namespace Ilhado
             }
         }
 
-        void PaintArmor(ItemStack[] equipment)
+        void Update() => PaintArmor();
+
+        void SumClothes(ItemStack[] equipment)
         {
-            float armor = 0f;
+            clothingArmor = 0f;
             for (int i = 0; i < InventoryRules.clothingSlots.Length; i++)
             {
                 int index = (int)InventoryRules.clothingSlots[i];
                 ItemDefinition definition = index < equipment.Length ? equipment[index].definition : null;
                 if (definition == null) continue;
-                armor += Mathf.Max(0f, definition.armor);
+                clothingArmor += Mathf.Max(0f, definition.armor);
             }
+        }
+
+        void PaintArmor()
+        {
+            float total = wearer != null ? wearer.armorTotal : clothingArmor;
+            if (Mathf.Approximately(total, paintedArmor)) return;
+            paintedArmor = total;
+            float armor = wearer != null ? wearer.shownArmor : total;
             InventoryUi.SetText(armorValue, Mathf.RoundToInt(armor) + "%");
             armorValue.color = armor > 0f ? UiTheme.armor : UiTheme.textDim;
+            bool capped = wearer != null && total >= wearer.armorCap - 0.01f;
+            armorLimit.gameObject.SetActive(capped);
+            UiKit.Stretch(armorValue.rectTransform, 2f, 2f, 20f, capped ? 16f : 0f);
+        }
+
+        public string ArmorTip()
+        {
+            string dim = "<color=" + InventoryUi.Hex(UiTheme.textDim) + ">";
+            float total = wearer != null ? wearer.armorTotal : clothingArmor;
+            float limit = wearer != null ? wearer.armorCap : 100f;
+            string text = "<b>Proteção: " + Mathf.RoundToInt(Mathf.Min(total, limit)) + "%</b>\n" + dim + "Roupas</color> " + InventoryUi.Number(clothingArmor) + "%";
+            if (total > clothingArmor + 0.01f) text += "\n" + dim + "Relíquia e efeitos</color> " + InventoryUi.Number(total - clothingArmor) + "%";
+            if (total > limit + 0.01f) text += "\n" + dim + "Soma</color> " + InventoryUi.Number(total) + "%" + dim + ", mas só " + InventoryUi.Number(limit) + "% contam</color>";
+            text += "\n" + dim + (total >= limit - 0.01f ? "Você está no máximo de " + InventoryUi.Number(limit) + "%. Mais roupa com proteção não diminui mais o dano." : "Reduz o dano de tiros, golpes, explosões, fogo, gelo, chefes e veículos. O máximo é " + InventoryUi.Number(limit) + "%.") + "</color>";
+            return text;
         }
     }
 }

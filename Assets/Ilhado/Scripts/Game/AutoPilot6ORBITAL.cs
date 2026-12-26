@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -364,14 +365,45 @@ namespace Ilhado
                     worst = Mathf.Min(worst, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime));
                     yield return null;
                 }
-                Tally($"canhão orbital em metal de {strength:0}", pieces, strength, out int left, out float _, out float _);
+                Tally($"canhão orbital em metal de {strength:0}", pieces, strength, out int left, out float least, out float most01);
                 pilot.Note($"metade caiu {half:0.0} s depois do disparo, no máximo {most} peças num quadro, pior quadro {worst:0} fps");
-                Check(left == 0, $"canhão orbital derruba metal de {strength:0}");
+                if (strength < 6000f) Check(left == 0, $"canhão orbital derruba metal de {strength:0}");
+                else
+                {
+                    Check(left == pieces.Count && least * strength > 650f && most01 * strength < 1231f, $"metal nível 3 fica todo de pé com {least * strength:0} a {most01 * strength:0} de vida");
+                    Demolish(pieces, site);
+                }
                 Clean(pieces);
                 orbit.strikes.Clear();
                 yield return new WaitForSeconds(1f);
             }
+            List<StructurePiece> fresh = Bunker(site, BuildTier.Metal, 2, 7000f);
+            yield return new WaitForSeconds(0.5f);
+            StructurePiece solid = fresh.First(piece => piece.kind == PieceKind.Wall);
+            Charge(solid, site);
+            Charge(solid, site);
+            Check(solid.isAlive && solid.health.Value > 5600f, $"dois C4 sem orbital mal arranham o nível 3: sobrou {solid.health.Value:0}");
+            Clean(fresh);
             Check(!orbit.isBusy, "satélite livre de novo");
+        }
+
+        static void Charge(StructurePiece wall, Vector3 site)
+        {
+            Vector3 normal = wall.transform.forward;
+            if (Vector3.Dot(normal, wall.transform.position - site) < 0f) normal = -normal;
+            Vector3 point = wall.transform.position + Vector3.up * 1.2f + normal * 0.15f;
+            var template = new DamageInfo(0f, point, Vector3.up, DamageSource.Explosion).WithAttacker(AttackerKind.World, DamageInfo.noClient, 0);
+            DamageSystem.Explode(point + normal * 0.185f, 3.5f, 150f, 650f, template);
+        }
+
+        static void Demolish(List<StructurePiece> pieces, Vector3 site)
+        {
+            StructurePiece wall = pieces.First(piece => piece.kind == PieceKind.Wall);
+            float before = wall.health.Value;
+            Charge(wall, site);
+            Check(wall.isAlive, $"orbital mais 1 C4 não abre a parede: {before:0} para {wall.health.Value:0}");
+            Charge(wall, site);
+            Check(!wall.isAlive, "orbital mais 2 C4 abre a parede");
         }
 
         static IEnumerator OrbitalItem()

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Unity.Netcode;
 using Unity.Scripting.LifecycleManagement;
@@ -42,6 +43,7 @@ namespace Ilhado
             public float structureDamage;
             public DamageInfo template;
             public bool sparePieces;
+            public Func<StructurePiece, float, float> pieceLimit;
         }
 
         public const float headHeight = 1.42f;
@@ -294,7 +296,8 @@ namespace Ilhado
             float structureDamage,
             DamageInfo template,
             bool broadcast,
-            bool sparePieces
+            bool sparePieces,
+            Func<StructurePiece, float, float> pieceLimit = null
         )
         {
             if (!Game.isServer || radius <= 0f) return;
@@ -304,7 +307,7 @@ namespace Ilhado
             explodeDepth++;
             try
             {
-                Detonate(new Blast { center = center, radius = radius, damage = damage, structureDamage = structureDamage, template = template, sparePieces = sparePieces }, scratch);
+                Detonate(new Blast { center = center, radius = radius, damage = damage, structureDamage = structureDamage, template = template, sparePieces = sparePieces, pieceLimit = pieceLimit }, scratch);
             }
             finally
             {

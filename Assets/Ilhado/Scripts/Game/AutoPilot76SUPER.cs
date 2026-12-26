@@ -88,6 +88,7 @@ namespace Ilhado
             yield return new WaitForSeconds(0.6f);
             Check(pilot, inventory.visuals.Value.relic == Game.items.IndexOf(SuperId), "super equipada e visível para os outros");
             CompareStats(pilot, player, super, "equipada");
+            Check(pilot, BareHead(player, out string crown), "nada desenhado sobre a cabeça com a super: " + crown);
             Game.ui.ShowTab(ScreenTab.Inventory);
             yield return new WaitForSeconds(1f);
             pilot.Shot("c_mochila");
@@ -99,7 +100,7 @@ namespace Ilhado
             Game.save.CapturePlayer(player);
             inventory.ServerClear();
             yield return new WaitForSeconds(0.4f);
-            Check(pilot, !player.stats.Has(super.effects[0].stat) && !player.avatar.model.carriesSuperRelic, "sem a super os efeitos e o emblema somem");
+            Check(pilot, !player.stats.Has(super.effects[0].stat) && player.avatar.model.parts.All(part => part.group != CharacterPartGroup.Relic || part.renderer == null || !part.renderer.enabled), "sem a super os efeitos somem");
             inventory.ServerRestore(saved);
             yield return new WaitForSeconds(0.4f);
             Check(pilot, saved.items.Any(entry => entry.id == SuperId) && inventory.model.equipment[(int)EquipSlot.Relic].item == Game.items.IndexOf(SuperId), "salvou por id e voltou equipada");
@@ -113,6 +114,16 @@ namespace Ilhado
             Object.Destroy(bench.gameObject);
             pilot.Note("fim super76");
             pilot.Leave();
+        }
+
+        static bool BareHead(PlayerAgent player, out string detail)
+        {
+            CharacterModel model = player.avatar.model;
+            int drawn = model.parts.Count(part => part.group == CharacterPartGroup.Relic && part.renderer != null && part.renderer.enabled);
+            int floating = model.GetComponentsInChildren<Transform>(true).Count(part => part.name.StartsWith("SuperReliquia") || part.name == "RelicOrb");
+            float name = player.avatar.nameAnchor != null ? player.avatar.nameAnchor.localPosition.y : 0f;
+            detail = $"{drawn} peças de relíquia à vista, {floating} no modelo, nome a {name:0.00} m (normal {player.avatar.nameHeight:0.00})";
+            return drawn == 0 && floating == 0 && name <= player.avatar.nameHeight + 0.02f;
         }
 
         static ItemLocation FindOf(InventoryModel model, ushort item)
@@ -161,7 +172,7 @@ namespace Ilhado
             Vector3 side = player.transform.right;
             pilot.DroneShot("e_perto", feet + ahead * 3.2f + side * 1.2f + Vector3.up * 2f, feet + Vector3.up * 1.85f, 48f, 600f);
             yield return new WaitForSeconds(1.5f);
-            pilot.DroneShot("f_emblema", feet + ahead * 1.9f + side * 0.6f + Vector3.up * 2.6f, feet + Vector3.up * 2.5f, 48f, 600f);
+            pilot.DroneShot("f_cabeca", feet + ahead * 1.9f + side * 0.6f + Vector3.up * 2.6f, feet + Vector3.up * 2.5f, 48f, 600f);
             pilot.DroneShot("g_longe", feet + ahead * 45f + Vector3.up * 3f, feet + Vector3.up * 2f, 30f, 600f);
             WorldItem.ServerSpawn(Game.items.Create(SuperId, 1), feet + ahead * 1.4f + Vector3.up * 0.6f);
             yield return new WaitForSeconds(1.2f);
@@ -195,7 +206,7 @@ namespace Ilhado
             Ingredient[] ingredients = Game.data.crafting.Get(Game.data.crafting.IndexOf(SuperId)).ingredients;
             foreach (Ingredient ingredient in ingredients) guest.inventory.ServerAddOrDrop(Game.items.Create(ingredient.item.id, 1));
             CraftingStation bench = Bench(guest);
-            limit = Time.time + 25f;
+            limit = Time.time + 70f;
             while (Count(guest, SuperId) == 0 && Time.time < limit)
             {
                 bench.transform.position = guest.transform.position + new Vector3(1.2f, 0f, 0.4f);
@@ -205,7 +216,7 @@ namespace Ilhado
             limit = Time.time + 10f;
             while (guest.inventory.visuals.Value.relic != Game.items.IndexOf(SuperId) && Time.time < limit) yield return null;
             yield return new WaitForSeconds(0.6f);
-            Check(pilot, guest.avatar.model.carriesSuperRelic, "anfitrião vê o emblema da super no visitante");
+            Check(pilot, BareHead(guest, out string crown), "anfitrião não vê nada sobre a cabeça do visitante: " + crown);
             CompareStats(pilot, guest, Game.items.Find(SuperId), "visitante no anfitrião");
             yield return new WaitForSeconds(6f);
             pilot.Leave();
@@ -214,8 +225,10 @@ namespace Ilhado
         static IEnumerator NetGuest(AutoPilot pilot, PlayerAgent player)
         {
             float limit = Time.time + 40f;
-            while ((Other(player) == null || !Other(player).avatar.model.carriesSuperRelic) && Time.time < limit) yield return null;
-            Check(pilot, Other(player) != null && Other(player).avatar.model.carriesSuperRelic, "visitante que entrou depois vê o emblema no anfitrião");
+            while ((Other(player) == null || Other(player).inventory.visuals.Value.relic != Game.items.IndexOf(SuperId)) && Time.time < limit) yield return null;
+            yield return new WaitForSeconds(1f);
+            string crown = "sem anfitrião";
+            Check(pilot, Other(player) != null && Other(player).inventory.visuals.Value.relic == Game.items.IndexOf(SuperId) && BareHead(Other(player), out crown), "visitante recebe a super do anfitrião e não vê nada sobre a cabeça dele: " + crown);
             CraftingRecipe recipe = Game.data.crafting.Get(Game.data.crafting.IndexOf(SuperId));
             while (recipe.MaxCraftable(player.inventory.model, Game.items) < 1 && Time.time < limit) yield return null;
             Check(pilot, recipe.MaxCraftable(player.inventory.model, Game.items) == 1, "visitante recebeu todas as relíquias e a receita conta a equipada");

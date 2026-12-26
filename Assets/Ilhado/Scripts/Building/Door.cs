@@ -20,12 +20,18 @@ namespace Ilhado
         bool animating;
         float rattle;
         float rattleSeed;
+        float askedAt = -10f;
+        float openedAt = -10f;
+        Collider[] leaves;
+        readonly DoorPass pass = new DoorPass();
 
         public bool isOpen => open.Value;
+        public bool isPassable => pass.isActive;
 
         void Awake()
         {
             piece = GetComponent<StructurePiece>();
+            if (hinge != null) leaves = hinge.GetComponentsInChildren<Collider>(true);
         }
 
         public override void OnNetworkSpawn()
@@ -40,6 +46,7 @@ namespace Ilhado
         public override void OnNetworkDespawn()
         {
             open.OnValueChanged -= OnOpenChanged;
+            pass.End();
             DespawnLock();
         }
 
@@ -47,9 +54,10 @@ namespace Ilhado
         {
             TickHold();
             TickRattle();
+            pass.Tick(animating);
             if (!animating)
             {
-                if (!holding && rattle <= 0f) enabled = false;
+                if (!holding && rattle <= 0f && !pass.isActive) enabled = false;
                 return;
             }
             angle = Mathf.MoveTowards(angle, targetAngle, openAngle * swingSpeed * Time.deltaTime * (0.35f + 0.65f * Mathf.Abs(targetAngle - angle) / Mathf.Max(1f, openAngle)));
@@ -116,6 +124,12 @@ namespace Ilhado
                 Stir();
                 return;
             }
+            AskToggle();
+        }
+
+        void AskToggle()
+        {
+            askedAt = Time.time;
             ToggleRpc();
         }
 
@@ -155,6 +169,8 @@ namespace Ilhado
         {
             targetAngle = current ? openAngle : 0f;
             animating = true;
+            openedAt = current ? Time.time : -10f;
+            pass.Begin(leaves, current && Time.time - askedAt < DoorPass.askWindow ? DoorPass.openerSeconds : 0f);
             Stir();
             Sfx.PlayAt(current ? SfxId.DoorOpen : SfxId.DoorClose, transform.position + Vector3.up * 1.1f);
             if (Game.building != null) Game.building.MarkPhysicsDirty();

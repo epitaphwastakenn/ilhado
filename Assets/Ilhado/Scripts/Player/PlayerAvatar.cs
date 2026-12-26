@@ -6,7 +6,6 @@ namespace Ilhado
     public class PlayerAvatar : MonoBehaviour
     {
         public Transform nameAnchor;
-        const float superRelicNameLift = 0.9f;
 
         public float nameHeight = 2.2f;
         public float crouchNameHeight = 1.7f;
@@ -160,7 +159,6 @@ namespace Ilhado
                     model.SetClothing(EquipSlot.Vest, Item(visuals.vest));
                     model.SetClothing(EquipSlot.Backpack, Item(visuals.backpack));
                     model.SetClothing(EquipSlot.Pants, Item(visuals.pants));
-                    model.SetClothing(EquipSlot.Relic, Item(visuals.relic));
                 }
             }
             ItemDefinition held = HeldItem(inventory);
@@ -254,7 +252,6 @@ namespace Ilhado
         {
             if (nameAnchor == null) return;
             float target = !alive ? deadNameHeight : agent.motor == null ? nameHeight : agent.motor.isProne ? proneNameHeight : agent.motor.isCrouching || agent.motor.isSliding ? crouchNameHeight : nameHeight;
-            if (alive && model != null && model.carriesSuperRelic) target += superRelicNameLift;
             Vector3 local = nameAnchor.localPosition;
             local.y = Mathf.Lerp(local.y, target, 1f - Mathf.Exp(-10f * dt));
             nameAnchor.localPosition = local;

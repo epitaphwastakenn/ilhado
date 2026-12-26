@@ -64,7 +64,7 @@ namespace Ilhado
         void Burst(MoleData mole, MolePath path, Run run)
         {
             Vector3 point = path.At(1.6f);
-            DamageSystem.Explode(point, 5.5f * mole.scale, burstDamage, 420f, Template(mole, point), false);
+            DamageSystem.Explode(point, 5.5f * mole.scale, burstDamage, 420f, Template(mole, point), false, false, (piece, amount) => Spend(run, piece, amount));
         }
 
         void Grind(MoleData mole, MolePath path, Run run, MolePhase phase, float now)
@@ -75,7 +75,7 @@ namespace Ilhado
             Vector3 front = path.At(nose);
             Vector3 rear = path.At(Mathf.Max(-0.5f, phase.tip - 3.2f * mole.scale));
             DamageInfo template = Template(mole, front);
-            int broken = DamageSystem.ServerCrush(rear, front, radius, crushDamage, template, out Vector3 place, out bool metal);
+            int broken = DamageSystem.ServerCrush(rear, front, radius, template, piece => Spend(run, piece, siegeDamage), out Vector3 place, out bool metal);
             if (broken > 0) CrushRpc(mole.seed, place, metal, (byte)Mathf.Min(broken, 200));
             Clear(rear, front, radius + 0.4f);
             Maul(mole, path, run, phase, now);
@@ -158,11 +158,19 @@ namespace Ilhado
             return allowed;
         }
 
+        float Spend(Run run, StructurePiece piece, float amount)
+        {
+            run.spent.TryGetValue(piece, out float spent);
+            float allowed = Mathf.Clamp(siegeDamage - spent, 0f, amount);
+            if (allowed > 0f) run.spent[piece] = spent + allowed;
+            return allowed;
+        }
+
         void Detonate(MoleData mole, MolePath path, Run run)
         {
             Vector3 center = path.At(path.run - 1.6f * mole.scale);
             DamageInfo template = Template(mole, center);
-            DamageSystem.ServerSiegeCave(center, MolePlan.blastRadius + siegeEdge, siegeDamage, template, point => SiegeShare(center, point));
+            DamageSystem.ServerSiegeCave(center, MolePlan.blastRadius + siegeEdge, template, piece => Spend(run, piece, siegeDamage * SiegeShare(center, piece.center)));
             DamageSystem.Explode(center, blastReach, blastDamage, doorDamage, template, false, true);
             Kindle(mole, center);
         }
@@ -190,7 +198,7 @@ namespace Ilhado
         {
             float tip = MolePlan.Phase(mole, path.run, mole.stopped).tip;
             Vector3 center = path.At(Mathf.Max(0.5f, tip - 2f * mole.scale));
-            DamageSystem.Explode(center, 6f, 80f, 260f, Template(mole, center), false);
+            DamageSystem.Explode(center, 6f, 80f, 260f, Template(mole, center), false, false, (piece, amount) => Spend(run, piece, amount));
         }
 
         public bool ServerHurt(int seed, DamageInfo info, bool head)

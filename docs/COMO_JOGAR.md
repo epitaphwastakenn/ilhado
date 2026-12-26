@@ -223,7 +223,8 @@ Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e p
 
 - **Martelo na mão:** o botão esquerdo conserta, gastando material. Segurar o botão direito sobe o nível do metal: somando tudo, uma parede no nível 3 custa 200 de metal e uma porta, 150.
 - **Sem explosivo:** só machado fere madeira e só picareta fere pedra, bem devagar. Metal só cede com explosivo ou chefe.
-- **Ataque aéreo** derruba uma base de pedra e deixa o metal nível 1 por um fio. **Canhão orbital** derruba tudo num círculo de 10 m de raio, até metal nível 3. Nenhum dos dois atravessa a rocha de uma caverna.
+- **Ataque aéreo** derruba uma base de pedra e deixa o metal nível 1 por um fio. **Canhão orbital** derruba quase tudo num círculo de 10 m de raio: só o metal nível 3 inteiro fica de pé, com uns 1000 de vida, e aí são precisos mais 2 C4 para abrir uma parede. Nenhum dos dois atravessa a rocha de uma caverna.
+- **Toupeira** bate 50% mais forte que o ataque aéreo, contando a broca e a explosão: derruba metal nível 1, deixa o nível 2 por um fio e tira 70% do nível 3.
 - **Baús, cofres e camas** só quebram depois da parede que está na frente. Se o chão embaixo de um baú cair, ele e o que tinha dentro vão para uma mochila no chão.
 - **Trancas:** cadeado ou teclado com senha, em qualquer porta. Sem tranca, portas de pedra e metal só abrem para você e seu grupo.
 - **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno no chão e o círculo no mapa só aparecem para você e seu grupo: quem é de fora não vê nada.
@@ -326,7 +327,7 @@ Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por de
 - **Zumbis:** alguns se fingem de mortos, outros sofrem mutação no meio da briga. O Inchado cospe ácido e explode, e o Estripador dá bote.
 - **Criaturas de cada mapa:** animais mutantes na Tundra, coisas do mar fundo na Ilha e visitantes de outro lugar no Deserto. Cada uma tem um ponto fraco.
 - **Salas de ar limpo:** três por lugar principal, com porta selada. Nenhuma criatura entra.
-- **Portas blindadas:** azul, amarela e vermelha. Cada uma pede o cartão da sua cor, que é gasto na abertura. Os cartões são raros: procure na própria zona e nas casas da cidade principal.
+- **Portas blindadas:** azul, amarela e vermelha. Cada uma pede o cartão da sua cor, que é gasto na abertura. Os cartões são raros: procure na própria zona e nas casas da cidade principal. A sala azul tem armas pesadas e mais C4. A amarela tem armas melhores, C4, rádio de ataque aéreo e Toupeira. Só a vermelha tem o Canhão Orbital.
 - **Colosso Mutante:** guarda as salas maiores. Faça ele bater numa parede para expor o coração.
 - **Saque:** os cofres selados e o cofre do núcleo são os melhores lugares do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca. As lâminas de luz também saem daqui.
 - Não dá para construir lá dentro.
@@ -352,7 +353,7 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 
 ### Super relíquias
 
-Com todas as relíquias de um mapa, a Bancada de Trabalho faz uma super relíquia, que junta quase todos os efeitos delas: **Coroa da Maré Viva** (ilha), **Coração da Nevasca** (tundra) e **Sol do Faraó** (deserto). Ela gira sobre a cabeça de quem usa e cai com a morte.
+Com todas as relíquias de um mapa, a Bancada de Trabalho faz uma super relíquia, que junta quase todos os efeitos delas: **Coroa da Maré Viva** (ilha), **Coração da Nevasca** (tundra) e **Sol do Faraó** (deserto). Ela não aparece no corpo de quem usa e cai com a morte.
 
 ### Altares de desafio
 

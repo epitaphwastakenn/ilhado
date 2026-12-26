@@ -21,6 +21,7 @@ namespace Ilhado
             public bool finished;
             public string owner;
             public readonly Dictionary<BossBase, float> dealt = new Dictionary<BossBase, float>();
+            public readonly Dictionary<StructurePiece, float> spent = new Dictionary<StructurePiece, float>();
             public readonly Dictionary<Component, float> touched = new Dictionary<Component, float>();
         }
 
@@ -40,13 +41,12 @@ namespace Ilhado
         public float hull = 1800f;
         public float headArmor = 0.55f;
         public float explosiveScale = 3f;
-        public float crushDamage = 12000f;
         public float drillDamage = 85f;
         public float sideDamage = 14f;
         public float burstDamage = 90f;
         public float blastDamage = 260f;
         public float blastReach = 13f;
-        public float siegeDamage = 5400f;
+        public float siegeDamage = 4950f;
         public float siegeEdge = 3f;
         public float doorDamage = 260f;
         public float creatureScale = 3f;

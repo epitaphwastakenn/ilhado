@@ -821,6 +821,12 @@ namespace Ilhado
             tooltip.ShowText(slot, "<b>" + slot.caption + "</b>\n<color=" + InventoryUi.Hex(UiTheme.textDim) + ">" + SlotHint(slot.slot) + "</color>", UiTheme.border, pointer);
         }
 
+        public void ShowTip(object source, string text, Color color, Vector2 position)
+        {
+            pointer = position;
+            if (!isDragging && !contextMenu.isOpen) tooltip.ShowText(source, text, color, position);
+        }
+
         public void OnSlotExit(InventorySlot slot)
         {
             if (tooltip != null) tooltip.HideFor(slot);

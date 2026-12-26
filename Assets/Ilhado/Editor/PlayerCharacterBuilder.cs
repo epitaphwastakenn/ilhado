@@ -55,7 +55,6 @@ namespace Ilhado.EditorTools
             model.library = SaveLibrary(layer == 0);
             model.skin = AddSkin(rig);
             BuildHeld(rig, model);
-            BuildRelic(rig, model);
             BuildFlashlight(rig, model);
             model.parts = rig.parts.ToArray();
             return model;
@@ -133,21 +132,6 @@ namespace Ilhado.EditorTools
             model.holdPoint = holdObject.transform;
             model.heldFilter = held.GetComponent<MeshFilter>();
             model.heldRenderer = renderer;
-        }
-
-        static void BuildRelic(Rig r, CharacterModel model)
-        {
-            GameObject anchor = BuildKit.NewObject("Relic", r.bones[CharacterBody.rig], r.layer);
-            anchor.transform.localPosition = new Vector3(0.42f, 2.02f, 0f);
-            var kit = new MeshKit();
-            kit.Box(Vector3.zero, Quaternion.Euler(45f, 0f, 45f), new Vector3(0.12f, 0.12f, 0.12f), Swatch.LichGlow);
-            kit.Box(Vector3.zero, Quaternion.Euler(0f, 45f, 0f), new Vector3(0.08f, 0.16f, 0.08f), Swatch.Gold);
-            Mesh mesh = BuildKit.SaveMesh(kit, meshFolder + "/RelicOrb.asset");
-            GameObject orb = BuildKit.NewObject("RelicOrb", anchor.transform, r.layer);
-            MeshRenderer renderer = BuildKit.AddMesh(orb, mesh, r.glow != null ? r.glow : r.lit, false);
-            renderer.enabled = false;
-            r.parts.Add(new CharacterPart { renderer = renderer, group = CharacterPartGroup.Relic, variant = 0, look = false });
-            model.relicAnchor = anchor.transform;
         }
 
         static void BuildFlashlight(Rig r, CharacterModel model)

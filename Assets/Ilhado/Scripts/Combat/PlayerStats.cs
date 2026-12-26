@@ -12,7 +12,11 @@ namespace Ilhado
         readonly float[] pending = new float[statCount];
         readonly List<ModEffect> effects = new List<ModEffect>();
 
+        bool steadyPending;
+
         public event Action changed;
+
+        public bool steadyMagnet { get; private set; }
 
         public float armor => Get(StatId.DamageReductionPercent);
 
@@ -33,6 +37,7 @@ namespace Ilhado
         public void Recalculate(InventoryModel model)
         {
             Array.Clear(pending, 0, pending.Length);
+            steadyPending = false;
             ItemStack[] equipment = model != null ? model.equipment : null;
             if (equipment != null)
             {
@@ -44,6 +49,7 @@ namespace Ilhado
         public void Clear()
         {
             Array.Clear(pending, 0, pending.Length);
+            steadyPending = false;
             Commit();
         }
 
@@ -65,6 +71,7 @@ namespace Ilhado
             {
                 int stat = (int)effects[i].stat;
                 if (stat >= pending.Length) continue;
+                if (item.category == ItemCategory.Relic && effects[i].stat == StatId.MagneticStrength && effects[i].value > 0f) steadyPending = true;
                 if (effects[i].stat == StatId.DoubleShotEvery && pending[stat] > 0f) pending[stat] = Mathf.Min(pending[stat], effects[i].value);
                 else pending[stat] += effects[i].value;
             }
@@ -72,7 +79,8 @@ namespace Ilhado
 
         void Commit()
         {
-            bool different = false;
+            bool different = steadyMagnet != steadyPending;
+            steadyMagnet = steadyPending;
             for (int i = 0; i < values.Length; i++)
             {
                 if (Mathf.Approximately(values[i], pending[i])) continue;

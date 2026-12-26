@@ -42,6 +42,9 @@ namespace Ilhado
         public bool godMode { get; set; }
         public bool isAlive => alive.Value;
         public float maxHealth => IsServer ? ComputeMaxHealth() : Mathf.Max(1f, maxHealthValue.Value);
+        public float armorCap => (1f - minimumDamageMultiplier) * 100f;
+        public float armorTotal => agent != null && agent.stats != null ? Mathf.Max(0f, agent.stats.armor) : 0f;
+        public float shownArmor => Mathf.Min(armorTotal, armorCap);
         public float maxStamina => baseMaxStamina * (agent != null && agent.stats != null ? Mathf.Max(0.2f, agent.stats.Multiplier(StatId.StaminaPercent)) : 1f);
         public float currentStamina => IsSpawned && IsOwner ? localStamina : stamina.Value;
         public float health01 => Mathf.Clamp01(health.Value / Mathf.Max(1f, maxHealth));
