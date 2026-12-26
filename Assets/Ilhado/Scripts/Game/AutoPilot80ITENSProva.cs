@@ -329,7 +329,7 @@ namespace Ilhado
             PlayerAgent guest = null;
             for (float left = 100f; left > 0f && guest == null; left -= Time.deltaTime)
             {
-                foreach (PlayerAgent agent in Game.players) if (agent != player && agent.IsSpawned && !string.IsNullOrEmpty(agent.displayName)) guest = agent;
+                foreach (PlayerAgent agent in Game.players) if (agent != player && agent.IsSpawned && agent.isIdentified) guest = agent;
                 yield return null;
             }
             if (guest == null)
