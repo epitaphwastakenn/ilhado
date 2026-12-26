@@ -338,51 +338,8 @@ namespace Ilhado
             punchingLeft = active && side == 0;
             punchingRight = active && side == 1;
             if (mode == HoldMode.Fists) PoseFists(Time.deltaTime);
-            else if (mode == HoldMode.Item && punchingLeft) PoseFist(leftArm, -1f, t);
-        }
-
-        void PoseFist(Transform arm, float side, float t)
-        {
-            if (arm == null) return;
-            PunchFrame(t, out Vector3 position, out float roll);
-            position.x *= side;
-            var shoulder = new Vector3(punchShoulder.x * side, punchShoulder.y, punchShoulder.z);
-            Quaternion rotation = Quaternion.LookRotation(position - shoulder, Vector3.up) * Quaternion.Euler(0f, 0f, roll * side);
-            Quaternion inverse = Quaternion.Inverse(baseRotationNow);
-            arm.localPosition = inverse * (position - basePositionNow);
-            arm.localRotation = inverse * rotation;
-        }
-
-        void PunchFrame(float t, out Vector3 position, out float roll)
-        {
-            float contact = WeaponController.punchContact;
-            float hold = contact + punchHold;
-            if (t < punchWindup)
-            {
-                float k = 1f - (1f - t / punchWindup) * (1f - t / punchWindup);
-                position = Vector3.Lerp(punchRest, punchCocked, k);
-                roll = Mathf.Lerp(-18f, -10f, k);
-                return;
-            }
-            if (t < contact)
-            {
-                float u = (t - punchWindup) / Mathf.Max(0.001f, contact - punchWindup);
-                float k = 1f - (1f - u) * (1f - u) * (1f - u);
-                position = Vector3.Lerp(punchCocked, punchExtended, k);
-                roll = Mathf.Lerp(-10f, punchRoll, k);
-                return;
-            }
-            if (t < hold)
-            {
-                float u = (t - contact) / Mathf.Max(0.001f, hold - contact);
-                position = punchExtended + punchSettle * Mathf.Sin(u * Mathf.PI * 0.5f);
-                roll = punchRoll;
-                return;
-            }
-            float r = Mathf.Clamp01((t - hold) / Mathf.Max(0.001f, 1f - hold));
-            float e = r * r;
-            position = Vector3.Lerp(punchExtended + punchSettle, punchRest, e);
-            roll = Mathf.Lerp(punchRoll, -18f, e);
+            else if (mode == HoldMode.Item && punchingLeft) PoseLeftFist(Time.deltaTime);
+            else fistPoser.Forget();
         }
 
         float PunchReach(float t)
@@ -594,9 +551,9 @@ namespace Ilhado
             SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
             ShowParts(hide);
             weapon.ShowViewGear(weaponRenderer != null && weaponRenderer.enabled);
-            bool jointed = ShowHands(right && armsReady, left && armsReady);
-            SetVisible(rightArmRenderer, right && armsReady && !jointed);
-            SetVisible(leftArmRenderer, left && armsReady && !jointed);
+            ShowHands(right && armsReady, left && armsReady);
+            SetVisible(rightArmRenderer, right && armsReady && !rightJointed);
+            SetVisible(leftArmRenderer, left && armsReady && !leftJointed);
         }
 
         static void SetVisible(Renderer target, bool visible)

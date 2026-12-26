@@ -67,7 +67,7 @@ namespace Ilhado
         void UpdateIdle(float dt)
         {
             int style = profile[Trait.Pose];
-            bool calm = style != 0 && !handOnHolster && holdStyle == HoldStyle.None && !actionActive && inputGrounded && !inputCrouching && !inputSprinting && !inputAiming && !swimming && gaitAmount < 0.06f && proneBlend <= 0f && slideBlend <= 0f && Mathf.Abs(lean) < 0.05f && limpBlend < 0.1f;
+            bool calm = style != 0 && !handOnHolster && holdStyle == HoldStyle.None && !actionActive && fistsRaised < 0.05f && inputGrounded && !inputCrouching && !inputSprinting && !inputAiming && !swimming && gaitAmount < 0.06f && proneBlend <= 0f && slideBlend <= 0f && Mathf.Abs(lean) < 0.05f && limpBlend < 0.1f;
             stillTime = calm ? stillTime + dt : 0f;
             idleBlend = stillTime > idleDelay ? Approach(idleBlend, 1f, 5f, dt) : Settle(Approach(idleBlend, 0f, 15f, dt), false);
             if (idleBlend <= 0f)

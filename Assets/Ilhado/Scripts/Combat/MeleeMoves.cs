@@ -19,6 +19,7 @@ namespace Ilhado
             public float weight;
             public float spin;
             public bool both;
+            public bool body;
         }
 
         public static Frame Pose(float x, float y, float z, float lift, float yaw, float roll) => new Frame { grip = new Vector3(x, y, z), rotation = Quaternion.Euler(-lift, yaw, roll) };
@@ -41,7 +42,8 @@ namespace Ilhado
                 slide = Mathf.LerpUnclamped(a.slide, b.slide, move),
                 weight = Mathf.LerpUnclamped(a.weight, b.weight, move),
                 spin = Mathf.LerpUnclamped(a.spin, b.spin, move),
-                both = a.both || b.both
+                both = a.both || b.both,
+                body = a.body || b.body
             };
         }
 
@@ -92,6 +94,12 @@ namespace Ilhado
             bodySpeed = Vector4.zero;
             hold = new Vector3(last.support - target.support, last.slide - target.slide, last.weight - target.weight);
             holdSpeed = Vector3.zero;
+        }
+
+        public void Throw(float pace, float spring)
+        {
+            gripSpeed = grip * (-pace * spring);
+            turnSpeed = turn * (-pace * spring * 1.08f);
         }
 
         public MeleeMoves.Frame Ease(MeleeMoves.Frame target, float pace, float dt)

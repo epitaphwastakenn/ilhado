@@ -75,6 +75,8 @@ namespace Ilhado
         public float chargeTime = 0.65f;
         public float support;
         public float slide;
+        public float viewSupport = float.NaN;
+        public float viewSlide;
         public float carry = 50f;
         public MeleeMoves.Frame rest;
         public MeleeMoves.Frame run;
@@ -85,6 +87,7 @@ namespace Ilhado
         public float parry = 0.24f;
         public float guardPace = 0.62f;
         public bool deflects;
+        public bool blunt;
         public bool venom;
         public bool wave;
         public int glow = -1;

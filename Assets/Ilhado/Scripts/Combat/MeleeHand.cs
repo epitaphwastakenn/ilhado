@@ -20,13 +20,14 @@ namespace Ilhado
         public readonly List<Vector3> normals = new List<Vector3>(640);
         public readonly List<int> corners = new List<int>(3200);
 
-        public static float Bend(Vector3 point, int side)
+        public static float Bend(Vector3 point, int side, bool cloth = false)
         {
             Vector3 wrist = CharacterLook.viewWrist;
             Vector3 elbow = CharacterLook.viewElbow.normalized;
             wrist.x *= side;
             elbow.x *= side;
-            float k = Mathf.InverseLerp(bendStart, bendEnd, Vector3.Dot(point - wrist, elbow));
+            float along = Vector3.Dot(point - wrist, elbow);
+            float k = cloth ? Mathf.InverseLerp(-0.034f, 0.006f, along) : Mathf.InverseLerp(bendStart, bendEnd, along);
             return k * k * (3f - 2f * k);
         }
 
@@ -58,7 +59,8 @@ namespace Ilhado
 
         void Palm()
         {
-            int from = Ring(new Vector3(0.0105f, -0.0158f, -0.066f), new Vector3(-0.155f, 0.25f, 0.95f), 0.0268f, 0.0258f, palmSides, 2.3f);
+            int from = Ring(new Vector3(0.0182f, -0.0279f, -0.1126f), new Vector3(-0.155f, 0.25f, 0.95f), 0.0262f, 0.0254f, palmSides, 2.3f);
+            from = Bridge(from, Ring(new Vector3(0.0105f, -0.0158f, -0.066f), new Vector3(-0.155f, 0.25f, 0.95f), 0.0268f, 0.0258f, palmSides, 2.3f), palmSides);
             from = Bridge(from, Ring(new Vector3(0.0078f, -0.0095f, -0.0455f), new Vector3(-0.04f, 0.2f, 0.97f), 0.0276f, 0.0276f, palmSides, 2.3f), palmSides);
             from = Bridge(from, Ring(new Vector3(0.0102f, -0.0042f, -0.0325f), new Vector3(0.12f, 0.08f, 1f), 0.0262f, 0.0322f, palmSides, 2.5f), palmSides);
             from = Bridge(from, Ring(new Vector3(0.0185f, -0.0006f, -0.0165f), new Vector3(0.3f, 0f, 1f), 0.0202f, 0.0366f, palmSides, 2.7f), palmSides);
@@ -81,7 +83,7 @@ namespace Ilhado
             Vector3 root = new Vector3(0.0245f, height * 0.94f, -0.008f);
             int from = Ring(root, knuckle + lift - root, size * 0.8f, size * 0.86f, fingerSides, 2.2f);
             from = Bridge(from, Ring(Vector3.Lerp(root, knuckle + lift, 0.72f), knuckle + lift - root, size * 1.02f, size * 1.0f, fingerSides, 2.3f), fingerSides);
-            from = Bridge(from, Ring(knuckle + lift, first - root, size * 1.1f, size * 1.05f, fingerSides, 2.3f), fingerSides);
+            from = Bridge(from, Ring(knuckle + lift, first - root, size * 1.24f, size * 1.08f, fingerSides, 2.2f), fingerSides);
             from = Limb(from, knuckle, first, lift, size, 0.98f, 1.06f);
             from = Limb(from, first, second, lift, size, 0.94f, 1.0f);
             from = Limb(from, second, third, lift, size, 0.9f, 0.9f);
@@ -102,11 +104,12 @@ namespace Ilhado
         void Thumb(float handle)
         {
             float outer = handle + 0.0265f;
+            float open = Mathf.InverseLerp(0.004f, 0.015f, handle);
             Vector3 root = new Vector3(0.006f, 0.0095f, -0.038f);
-            Vector3 ball = new Vector3(-0.0135f, 0.0245f, -0.0265f);
-            Vector3 bend = new Vector3(-outer * 0.83f, 0.0305f, -0.0085f);
-            Vector3 middle = new Vector3(-outer * 0.96f, 0.0235f, 0.0115f);
-            Vector3 tip = new Vector3(-outer * 0.75f, 0.0125f, 0.0325f);
+            Vector3 ball = Vector3.Lerp(new Vector3(-0.0125f, 0.0225f, -0.0255f), new Vector3(-0.0135f, 0.0245f, -0.0265f), open);
+            Vector3 bend = Vector3.Lerp(new Vector3(-0.0285f, 0.0205f, -0.0065f), new Vector3(-outer * 0.79f, 0.0295f, -0.0085f), open);
+            Vector3 middle = Vector3.Lerp(new Vector3(-0.0315f, 0.0105f, 0.0135f), new Vector3(-outer * 0.9f, 0.0205f, 0.0125f), open);
+            Vector3 tip = Vector3.Lerp(new Vector3(-0.0195f, 0.0025f, 0.0305f), new Vector3(-outer * 0.69f, 0.0095f, 0.0325f), open);
             int from = Ring(root, ball - root, 0.0125f, 0.0135f, fingerSides, 2.2f);
             from = Bridge(from, Ring(ball, bend - root, 0.0132f, 0.014f, fingerSides, 2.2f), fingerSides);
             from = Bridge(from, Ring(Vector3.Lerp(ball, bend, 0.6f), bend - ball, 0.0112f, 0.0116f, fingerSides, 2.2f), fingerSides);

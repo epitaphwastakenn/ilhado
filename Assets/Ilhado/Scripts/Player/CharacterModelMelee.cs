@@ -33,8 +33,20 @@ namespace Ilhado
             }
             if (ownSwing == null) ownSwing = new MeleeSwing();
             if (meleeSwing == null) ownSwing.Tick(dt);
-            swingFrame = meleePoser.Step(MeleeTools.Of(heldItem.id), meleeSwing ?? ownSwing, sprintBlend, low, dt);
+            swingFrame = meleePoser.Step(MeleeTools.Of(heldItem.id), meleeSwing ?? ownSwing, true, sprintBlend, low, dt);
         }
+
+        void SamplePunch()
+        {
+            swingFrame = default;
+            if (!actionActive || currentAction != AvatarAction.PunchLeft && currentAction != AvatarAction.PunchRight) return;
+            float t = actionProgress;
+            float drive = t < WeaponController.punchContact ? Smooth(Mathf.InverseLerp(0.08f, WeaponController.punchContact, t)) : 1f - Smooth(Mathf.InverseLerp(WeaponController.punchContact + 0.12f, 1f, t));
+            swingFrame.step = drive * 0.6f;
+            swingFrame.hips = PunchTwist(t, currentAction == AvatarAction.PunchLeft ? 1f : -1f) * 0.4f;
+        }
+
+        float SwingFree() => seated ? 0f : (1f - gaitAmount) * (1f - proneBlend) * (1f - swimBlend) * (1f - airBlend) * (1f - slideBlend) * (1f - crouchBlend * 0.6f);
 
         void UndoSpin()
         {
@@ -75,25 +87,24 @@ namespace Ilhado
 
         void ApplySwing()
         {
-            var grip = swingFrame.grip;
-            bool both = swingFrame.both;
             float weight = swingFrame.weight;
-            float low = Mathf.Max(proneBlend, swimBlend);
-            grip.x = grip.x * (both ? .72f : 1) - .085f;
-            float overhead = Mathf.Clamp01((swingFrame.rotation * Vector3.forward).y * 3 - 2);
-            grip.y += overhead * weight * .164f * (1 - low) + swimBlend * .186f;
-            grip.y += Mathf.Lerp(-.045f, .142f, weight) + .135f * low * (1 - weight);
-            grip.z = grip.z * (both ? .65f : .84f) + .025f;
+            MeleeBody.Hold(swingFrame, Mathf.Max(proneBlend, swimBlend), swimBlend, out Vector3 grip, out Vector3 right, out Vector3 left);
             grip.y += .024f * gaitAmount * Mathf.Sin(gaitPhase * tau) * (1 - weight);
             var aim = Quaternion.Slerp(Quaternion.identity, poseAim, Mathf.Lerp(.35f, 1, weight));
             poseGrip = poseChest + aim * grip;
             poseRotation = aim * swingFrame.rotation;
-            poseRightBend = new Vector3(.63f, -.6f, -.55f);
+            poseRightBend = right;
             if (heldFilter != null) heldFilter.transform.localPosition = Vector3.forward * swingFrame.slide;
-            if (!both) return;
+            if (!swingFrame.both)
+            {
+                float busy = weight * weight * 0.85f * (1f - Mathf.Max(proneBlend, swimBlend));
+                poseLeft = Vector3.Lerp(poseLeft, poseChest + MeleeBody.Balance(swingFrame), busy);
+                poseLeftBend = Vector3.Lerp(poseLeftBend, new Vector3(-0.8f, -0.5f, -0.4f), busy);
+                return;
+            }
             poseLeftOnItem = true;
             poseLeftItem = Vector3.forward * swingFrame.support;
-            poseLeftBend = new Vector3(-.64f, -.7f, -.36f);
+            poseLeftBend = left;
         }
     }
 }

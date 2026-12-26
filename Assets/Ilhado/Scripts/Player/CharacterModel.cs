@@ -224,6 +224,8 @@ namespace Ilhado
         float blinkTimer = 3f;
         float blinkTime;
         float squint;
+        float fistsTime;
+        float fistsRaised;
         float ponytailAngle;
         float ponytailVelocity;
 
@@ -433,6 +435,7 @@ namespace Ilhado
             actionTime = 0f;
             actionDuration = DurationOf(action);
             if (action == AvatarAction.Swing) StartOwnSwing();
+            else if (action == AvatarAction.PunchLeft || action == AvatarAction.PunchRight) fistsTime = 1.2f;
         }
 
         public void Follow(Vector3 worldVelocity, bool sprinting, bool aiming)
@@ -543,8 +546,12 @@ namespace Ilhado
             float hipDrop = crouchDrop * crouchBlend + landDip;
             hips.localPosition = hipsRest + new Vector3(sway * 0.018f * gaitAmount, bob - hipDrop, 0f);
             if (holdStyle == HoldStyle.Melee) SampleSwing(dt);
+            else SamplePunch();
+            float swingFree = SwingFree();
+            hips.localPosition += MeleeBody.Hips(swingFrame) * swingFree;
             float pelvisTwist = sway * 7f * gaitAmount * (1f - crouchBlend * 0.5f);
-            hips.localRotation = Quaternion.Euler(0f, pelvisTwist, 0f);
+            float swingTwist = swingFrame.hips * (1f - Mathf.Max(proneBlend, swimBlend));
+            hips.localRotation = Quaternion.Euler(0f, pelvisTwist + swingTwist, 0f);
 
             float forward01 = Mathf.Clamp(smoothedVelocity.z / 7f, -0.5f, 1.2f);
             float lean = forward01 * Mathf.Lerp(5f, 14f, sprintBlend) + crouchBlend * 16f;
@@ -552,7 +559,7 @@ namespace Ilhado
             float pitchShare = (holding ? 0.32f : 0.24f) * (1f - sprintBlend) * (1f - swimBlend);
             float torsoPitch = lean + pitchSmoothed * pitchShare + Mathf.Sin(clock * 2.1f) * 0.8f - hurtFlinch * 12f + PunchLean();
             float styleTwist = (holdStyle == HoldStyle.Rifle ? 32f : holdStyle == HoldStyle.Pistol ? 6f : 0f) * (1f - sprintBlend) * (1f - proneBlend);
-            float torsoYaw = -pelvisTwist * 1.4f + styleTwist + ActionTwist();
+            float torsoYaw = -pelvisTwist * 1.4f + styleTwist + ActionTwist() - swingTwist;
             float torsoRoll = -smoothedVelocity.x * 1.2f + hurtFlinch * hurtSide * 7f;
             torso.SetLocalPositionAndRotation(torsoRest, Quaternion.Euler(torsoPitch, torsoYaw, torsoRoll));
             PoseStanceBody(sway);
@@ -599,6 +606,8 @@ namespace Ilhado
             cycleTime += dt;
             leaveTime += dt;
             hurtFlinch = Mathf.MoveTowards(hurtFlinch, 0f, dt * 3.5f);
+            fistsTime = Mathf.MoveTowards(fistsTime, 0f, dt);
+            fistsRaised = Approach(fistsRaised, fistsTime > 0f && holdStyle == HoldStyle.None ? 1f : 0f, fistsTime > 0f ? 18f : 7f, dt);
             squint = Mathf.MoveTowards(squint, 0f, dt);
             UpdateHeldVisibility();
         }
@@ -670,6 +679,7 @@ namespace Ilhado
                     break;
                 default:
                     if (actionActive && Punching()) ApplyPunch(t, currentAction == AvatarAction.PunchLeft);
+                    else if (fistsRaised > 0.005f) ApplyPunch(1f, false);
                     break;
             }
             if (holdStyle == HoldStyle.Carry && actionActive && Punching()) ApplyPunch(t, currentAction == AvatarAction.PunchLeft);
@@ -831,7 +841,7 @@ namespace Ilhado
             Vector3 guardLeft = new Vector3(chestX - 0.13f, poseChest.y + 0.03f, poseChest.z + 0.2f);
             Vector3 jab = new Vector3(chestX, poseChest.y, poseChest.z) + aim * new Vector3(left ? -0.04f : 0.04f, 0.1f, 0.6f);
             Vector3 cocked = left ? guardLeft + new Vector3(-0.02f, -0.03f, -0.05f) : guardRight + new Vector3(0.02f, -0.03f, -0.05f);
-            float ready = Smooth(Mathf.InverseLerp(0f, 0.12f, t)) * (1f - Smooth(Mathf.InverseLerp(0.82f, 1f, t)));
+            float ready = Mathf.Max(fistsRaised, Smooth(Mathf.InverseLerp(0f, 0.12f, t)) * (1f - Smooth(Mathf.InverseLerp(0.82f, 1f, t))));
             float strike;
             if (t < 0.12f) strike = 0f;
             else if (t < contact) strike = 1f - (1f - Mathf.InverseLerp(0.12f, contact, t)) * (1f - Mathf.InverseLerp(0.12f, contact, t));
@@ -878,16 +888,16 @@ namespace Ilhado
             if (!actionActive || currentAction != AvatarAction.PunchLeft && currentAction != AvatarAction.PunchRight) return 0f;
             float t = actionProgress;
             float contact = WeaponController.punchContact;
-            if (t < contact) return 8f * Smooth(Mathf.InverseLerp(0.1f, contact, t));
-            return 8f * (1f - Smooth(Mathf.InverseLerp(contact + 0.1f, 1f, t)));
+            if (t < contact) return 11f * Smooth(Mathf.InverseLerp(0.1f, contact, t));
+            return 11f * (1f - Smooth(Mathf.InverseLerp(contact + 0.1f, 1f, t)));
         }
 
         static float PunchTwist(float t, float direction)
         {
             float contact = WeaponController.punchContact;
-            if (t < 0.12f) return -direction * 8f * Smooth(t / 0.12f);
-            if (t < contact) return direction * Mathf.Lerp(-8f, 24f, Smooth(Mathf.InverseLerp(0.12f, contact, t)));
-            return direction * 24f * (1f - Smooth(Mathf.InverseLerp(contact + 0.1f, 1f, t)));
+            if (t < 0.12f) return -direction * 14f * Smooth(t / 0.12f);
+            if (t < contact) return direction * Mathf.Lerp(-14f, 32f, Smooth(Mathf.InverseLerp(0.12f, contact, t)));
+            return direction * 32f * (1f - Smooth(Mathf.InverseLerp(contact + 0.1f, 1f, t)));
         }
 
         float HeadActionPitch()
@@ -935,6 +945,12 @@ namespace Ilhado
             }
             var bendHint = new Vector3(side * 0.12f, 0f, 1f);
             float footPitch = toe + (side > 0f ? 25f * crouchBlend * (1f - gaitAmount) : 0f);
+            float swingFree = SwingFree();
+            if (swingFree > 0.001f)
+            {
+                target += MeleeBody.Foot(swingFrame, side) * swingFree;
+                footPitch += MeleeBody.Heel(swingFrame, side) * swingFree;
+            }
             PoseStanceLeg(side, phase, ref target, ref bendHint, ref footPitch);
             PoseIdleLeg(side, ref target, ref footPitch);
             PoseSwimLeg(side, rest, ref target, ref bendHint, ref footPitch);

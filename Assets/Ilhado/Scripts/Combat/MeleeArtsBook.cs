@@ -24,10 +24,12 @@ namespace Ilhado
                 { "lamina_verde", LightBlade(1, green, 0.94f) },
                 { "lamina_vermelha", LightBlade(2, red, 0.86f) },
                 { "presa_venenosa", VenomFang() },
-                { "espada_do_heroi", HeroSword() }
+                { "espada_do_heroi", HeroSword() },
+                { "pe_de_cabra", Crowbar() }
             };
             foreach (MeleeArt art in book.Values)
             {
+                if (float.IsNaN(art.viewSupport)) art.viewSupport = art.support;
                 foreach (MeleeMove move in art.combo) move.Settle();
                 art.heavy.Settle();
                 art.sprint.Settle();
@@ -58,8 +60,8 @@ namespace Ilhado
                 guardPace = 0.8f,
                 chargeTime = 0.45f,
                 voice = 1.14f,
-                rest = Pose(0.19f, -0.19f, 0.39f, 46f, -10f, -34f),
-                run = Pose(0.17f, -0.23f, 0.33f, 26f, -46f, -50f),
+                rest = Pose(0.19f, -0.17f, 0.4f, 46f, -10f, -34f),
+                run = Pose(0.18f, -0.185f, 0.36f, 26f, -46f, -50f),
                 guard = Pose(0.21f, -0.09f, 0.4f, 34f, -76f, -24f),
                 combo = new[]
                 {
@@ -75,6 +77,40 @@ namespace Ilhado
             };
         }
 
+        static MeleeArt Crowbar()
+        {
+            return new MeleeArt
+            {
+                name = "Pé de Cabra",
+                bladeFrom = 0.2f,
+                bladeTo = 0.43f,
+                parry = 0.27f,
+                block = 0.65f,
+                guardPace = 0.8f,
+                chargeTime = 0.55f,
+                blunt = true,
+                swing = SfxId.CrowbarSwing,
+                heavySwing = SfxId.CrowbarSwing,
+                hit = SfxId.CrowbarHit,
+                hot = new Color(0.86f, 0.97f, 1f, 0.3f),
+                cold = new Color(0.3f, 0.7f, 0.74f, 0f),
+                trailLife = 0.1f,
+                rest = Pose(0.19f, -0.165f, 0.43f, 54f, -20f, -40f),
+                run = Pose(0.17f, -0.21f, 0.36f, 26f, -46f, -56f),
+                guard = Pose(0.21f, -0.1f, 0.42f, 26f, -78f, -8f),
+                combo = new[]
+                {
+                    With(Slash("Pancada", 218f, 0.6f, 1f, 2.4f, 95f), move => { move.wind = 0.3f; move.contact = 0.42f; move.reach = 0.17f; move.cone = 22f; move.push = 3.5f; move.daze = 0.4f; move.stop = 0.075f; move.targets = 3; }),
+                    With(Slash("Revés", 18f, 0.58f, 1f, 2.4f, 95f), move => { move.wind = 0.3f; move.contact = 0.42f; move.reach = 0.17f; move.cone = 22f; move.push = 3.5f; move.daze = 0.4f; move.stop = 0.075f; move.pitch = 1.06f; move.targets = 3; }),
+                    With(Slash("Martelada", 262f, 0.74f, 1.55f, 2.4f, 60f), move => { move.wind = 0.34f; move.contact = 0.46f; move.follow = 0.6f; move.next = 0.7f; move.from = -96f; move.to = 26f; move.reach = 0.13f; move.cone = 8f; move.center = new Vector3(0.06f, -0.12f, 0.48f); move.turn = 14f; move.push = 5f; move.daze = 0.8f; move.stop = 0.11f; move.pitch = 0.88f; move.targets = 2; })
+                },
+                heavy = With(Slash("Arrombada", 236f, 0.8f, 2.5f, 2.6f, 80f), move => { move.wind = 0.3f; move.contact = 0.44f; move.follow = 0.6f; move.from = -100f; move.to = 44f; move.reach = 0.17f; move.cone = 14f; move.lunge = 6f; move.push = 8f; move.daze = 1.2f; move.stop = 0.14f; move.cost = 13f; move.pitch = 0.78f; move.targets = 3; }),
+                sprint = With(Slash("Rasteira", 188f, 0.6f, 1.45f, 2.5f, 120f), move => { move.lunge = 6.5f; move.center = new Vector3(0.03f, -0.26f, 0.44f); move.cone = 4f; move.push = 4f; move.daze = 1f; move.stop = 0.08f; move.cost = 9f; move.targets = 3; }),
+                air = With(Plunge("Cravada", 0.62f, 1.9f, 1.7f), move => move.stop = 0.1f),
+                hint = "Firme e sem frescura: três pancadas que travam o alvo. Segure para arrombar qualquer guarda."
+            };
+        }
+
         static MeleeArt LongSword()
         {
             return new MeleeArt
@@ -85,8 +121,8 @@ namespace Ilhado
                 bladeTo = 0.88f,
                 parry = 0.27f,
                 block = 0.75f,
-                rest = Pose(0.15f, -0.21f, 0.4f, 48f, -8f, -24f),
-                run = Pose(0.13f, -0.25f, 0.35f, 34f, -52f, -44f),
+                rest = Pose(0.16f, -0.18f, 0.42f, 48f, -8f, -24f),
+                run = Pose(0.15f, -0.2f, 0.38f, 34f, -50f, -44f),
                 guard = Pose(0.22f, -0.12f, 0.42f, 34f, -70f, -20f),
                 combo = new[]
                 {
@@ -116,8 +152,8 @@ namespace Ilhado
                 chargeTime = 0.9f,
                 voice = 0.8f,
                 trailLife = 0.18f,
-                rest = Pose(0.17f, -0.25f, 0.4f, 58f, 4f, -30f),
-                run = Pose(0.17f, -0.26f, 0.34f, 66f, -20f, -36f),
+                rest = Pose(0.18f, -0.2f, 0.44f, 58f, 2f, -30f),
+                run = Pose(0.18f, -0.21f, 0.4f, 52f, -40f, -36f),
                 guard = Pose(0.22f, -0.15f, 0.44f, 38f, -66f, -14f),
                 combo = new[]
                 {
@@ -140,6 +176,7 @@ namespace Ilhado
                 carry = 64f,
                 slide = 0.5f,
                 support = 0.34f,
+                viewSupport = 0.2f,
                 bladeFrom = 0.8f,
                 bladeTo = 1.2f,
                 parry = 0.2f,
@@ -171,18 +208,21 @@ namespace Ilhado
                 carry = 58f,
                 slide = 0.18f,
                 support = 0.2f,
+                viewSlide = -0.05f,
+                viewSupport = -0.19f,
                 bladeFrom = 0.58f,
                 bladeTo = 0.78f,
                 parry = 0.18f,
                 block = 0.7f,
+                blunt = true,
                 guardPace = 0.55f,
                 chargeTime = 0.85f,
                 voice = 0.86f,
                 hit = SfxId.HammerBlow,
                 hot = new Color(1f, 0.92f, 0.78f, 0.42f),
                 cold = new Color(0.9f, 0.7f, 0.45f, 0f),
-                rest = Pose(0.17f, -0.25f, 0.34f, 52f, 0f, -32f),
-                run = Pose(0.17f, -0.26f, 0.3f, 60f, -18f, -36f),
+                rest = Pose(0.18f, -0.19f, 0.42f, 52f, -4f, -32f),
+                run = Pose(0.18f, -0.2f, 0.4f, 46f, -38f, -40f),
                 guard = Pose(0.22f, -0.17f, 0.38f, 32f, -66f, -24f),
                 combo = new[]
                 {
@@ -218,8 +258,8 @@ namespace Ilhado
                 hot = new Color(color.r, color.g, color.b, 0.95f),
                 cold = new Color(color.r * 0.7f, color.g * 0.7f, color.b * 0.7f, 0f),
                 trailLife = 0.2f,
-                rest = Pose(0.14f, -0.2f, 0.4f, 56f, -18f, -16f),
-                run = Pose(0.17f, -0.25f, 0.32f, -18f, 38f, -30f),
+                rest = Pose(0.16f, -0.175f, 0.42f, 56f, -16f, -16f),
+                run = Pose(0.18f, -0.205f, 0.39f, 28f, -58f, -34f),
                 guard = Pose(0.2f, -0.14f, 0.44f, 40f, -68f, -8f),
                 combo = new[]
                 {
@@ -253,7 +293,7 @@ namespace Ilhado
                 cold = new Color(0.16f, 0.6f, 0.12f, 0f),
                 trailLife = 0.2f,
                 rest = Pose(0.19f, -0.18f, 0.38f, 36f, -30f, -52f),
-                run = Pose(0.2f, -0.24f, 0.3f, -14f, 40f, -70f),
+                run = Pose(0.19f, -0.175f, 0.36f, 26f, -52f, -62f),
                 guard = Pose(0.22f, -0.09f, 0.4f, 24f, -78f, -34f),
                 combo = new[]
                 {
@@ -288,8 +328,8 @@ namespace Ilhado
                 hot = new Color(0.6f, 0.92f, 1f, 0.8f),
                 cold = new Color(0.25f, 0.5f, 1f, 0f),
                 trailLife = 0.2f,
-                rest = Pose(0.15f, -0.2f, 0.4f, 50f, -12f, -26f),
-                run = Pose(0.17f, -0.25f, 0.32f, 24f, -50f, -46f),
+                rest = Pose(0.17f, -0.175f, 0.42f, 50f, -10f, -26f),
+                run = Pose(0.18f, -0.19f, 0.38f, 30f, -48f, -46f),
                 guard = Pose(0.21f, -0.13f, 0.43f, 38f, -68f, -14f),
                 combo = new[]
                 {

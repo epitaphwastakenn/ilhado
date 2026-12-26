@@ -109,7 +109,7 @@ namespace Ilhado
         {
             if (ribbon == null) return;
             MeleeArt art = act.art;
-            float slide = art != null && space == null ? art.slide : 0f;
+            float slide = art == null ? 0f : space == null ? art.slide : art.viewSlide;
             Vector3 root = hand.TransformPoint(Vector3.forward * (slide + (art != null ? Mathf.Lerp(art.bladeFrom, art.bladeTo, 0.25f) : 0.2f)));
             Vector3 tip = hand.TransformPoint(Vector3.forward * (slide + (art != null ? art.bladeTo : 0.9f)));
             if (space != null)
@@ -140,7 +140,7 @@ namespace Ilhado
             bool first = cameraRig != null && !cameraRig.isThirdPerson && viewModel != null;
             Transform hand = first ? viewModel.transform : player.model != null ? player.model.holdPoint : null;
             if (hand == null) return;
-            GameObject glint = Vfx.Spawn(library.chargeGlint, hand.TransformPoint(Vector3.forward * (act.art.bladeTo * 0.8f + (first ? 0f : act.art.slide))), Quaternion.identity, first ? 0.6f : 1f, hand);
+            GameObject glint = Vfx.Spawn(library.chargeGlint, hand.TransformPoint(Vector3.forward * (act.art.bladeTo * 0.8f + (first ? act.art.viewSlide : act.art.slide))), Quaternion.identity, first ? 0.6f : 1f, hand);
             if (glint == null) return;
             foreach (Transform part in glint.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = first ? Layers.viewModel : 0;
         }
@@ -164,10 +164,7 @@ namespace Ilhado
             if (lib != null) ProjectileSystem.SpawnEffect(wood ? lib.impactWood : surface == MeleeSurface.Metal ? lib.impactMetal : lib.impactDirt, point, normal, 1f);
             if (library != null && (act.art.deflects || !wood)) ProjectileSystem.SpawnEffect(act.art.deflects ? library.lightSpark : library.cutSpark, point, normal, 1f);
             Sfx.PlayAt(act.art.deflects ? SfxId.LightHit : wood ? SfxId.ChopWood : SfxId.GuardBlock, point, 0.6f, Random.Range(1.05f, 1.25f));
-            act.hold = Mathf.Max(act.hold, 0.035f);
-            if (!IsOwner) return;
-            impacted?.Invoke(0.4f);
-            if (cameraRig != null) cameraRig.AddShake(0.07f);
+            Scrape(IsOwner);
         }
 
         void GroundFx(MeleeMove move, Vector3 feet, Vector3 forward, float power, bool own)

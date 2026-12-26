@@ -149,6 +149,7 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "picareta", 1, "Ferramentas", ("madeira", 3), ("metal", 3));
             yield return Recipe(anvil, "faca", 1, "Armas", ("metal", 2));
             yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
+            yield return Recipe(anvil, "pe_de_cabra", 1, "Armas", ("metal", 6), ("pano", 1));
             yield return Recipe(anvil, "cofre_metal", 1, "Construção", ("metal", 70), ("cadeado", 1));
             yield return Recipe(anvil, "cofre_reforcado", 1, "Construção", ("metal", 120), ("teclado", 1));
             yield return Recipe(anvil, "armario_reforcado", 1, "Construção", ("metal", 110), ("teclado", 1));

@@ -6,14 +6,15 @@ namespace Ilhado
     {
         const float palmSlant = 20f;
         const float palmFlex = 24f;
-        const float easyBend = 38f;
-        const float stiffBend = 66f;
+        const float easyBend = 34f;
+        const float stiffBend = 60f;
         const float rollPace = 46f;
 
         static readonly Vector3 restHand = new Vector3(0.19f, -0.22f, 0.44f);
-        static readonly Vector3 restElbow = new Vector3(0.34f, -0.43f, 0.03f);
+        static readonly Vector3 restElbow = new Vector3(0.385f, -0.375f, 0.03f);
         static readonly Vector3 restElbowLeft = new Vector3(-0.2f, -0.52f, 0.08f);
         static readonly Vector3 followRight = new Vector3(0.42f, 0.42f, 0.3f);
+        static readonly Vector3 crossing = new Vector3(-0.45f, -0.75f, 0.85f);
         static readonly Vector3 followLeft = new Vector3(0.5f, 0.3f, 0.3f);
 
         public Quaternion palm;
@@ -24,7 +25,8 @@ namespace Ilhado
         public static Vector3 Elbow(Vector3 hand, int side, Vector3 shift)
         {
             Vector3 moved = hand - new Vector3(side > 0 ? restHand.x : 0.02f, restHand.y, restHand.z);
-            return (side > 0 ? restElbow + Vector3.Scale(moved, followRight) : restElbowLeft + Vector3.Scale(moved, followLeft)) + shift;
+            if (side < 0) return restElbowLeft + Vector3.Scale(moved, followLeft) + shift;
+            return restElbow + Vector3.Scale(moved, followRight) + crossing * Mathf.Max(0f, 0.07f - hand.x) + shift;
         }
 
         public void Forget() => ready = false;

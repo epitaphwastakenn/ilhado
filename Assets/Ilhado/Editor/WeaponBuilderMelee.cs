@@ -8,6 +8,7 @@ namespace Ilhado.EditorTools
         static void BuildBlades()
         {
             Material shine = ArsenalVfx.BladeMaterial();
+            Blade(new ItemInfo("pe_de_cabra", "Pé de Cabra", "Aço pintado, gancho numa ponta e cunha na outra. Abre porta emperrada, caixote e cabeça de gosma, com a mesma cara de paisagem.", Rarity.Common, new Vector2Int(1, 3), 130), NewMelee(WeaponClass.Melee, 42f, 2.4f, 2.4f, 0.05f), 1.1f, shine);
             Blade(new ItemInfo("espada_curta", "Espada Curta", "Lâmina larga de legionário. Quatro golpes ligeiros, um giro no fim e a melhor janela para aparar.", Rarity.Uncommon, new Vector2Int(1, 3), 260), NewMelee(WeaponClass.Melee, 38f, 2.3f, 3.3f, 0.05f), 1.1f, shine);
             Blade(new ItemInfo("espada_longa", "Espada Longa", "Duas mãos, três cortes limpos. Segure o golpe para um corte cheio que derruba qualquer um.", Rarity.Uncommon, new Vector2Int(1, 4), 420), NewMelee(WeaponClass.Melee, 58f, 2.7f, 2.5f, 0.05f), 1.05f, shine);
             Blade(new ItemInfo("montante", "Montante", "Mais alto que muita gente. Lento, mas varre tudo em volta. Segure para virar um redemoinho.", Rarity.Rare, new Vector2Int(2, 5), 900), NewMelee(WeaponClass.Melee, 88f, 3.2f, 1.7f, 0.05f), 0.72f, shine);

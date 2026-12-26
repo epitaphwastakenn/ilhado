@@ -30,18 +30,18 @@ namespace Ilhado
             mesh.SetNormals(hand.normals);
             mesh.SetUVs(0, uvs);
             mesh.SetTriangles(hand.corners, 0);
-            Joint(mesh, hand.points, side);
+            Joint(mesh, hand.points, side, int.MaxValue);
             mesh.UploadMeshData(true);
             meshes[key] = mesh;
             return mesh;
         }
 
-        public static void Joint(Mesh mesh, IReadOnlyList<Vector3> points, int side)
+        public static void Joint(Mesh mesh, IReadOnlyList<Vector3> points, int side, int cloth)
         {
             var weights = new BoneWeight[points.Count];
             for (int i = 0; i < weights.Length; i++)
             {
-                float bend = Bend(points[i], side);
+                float bend = Bend(points[i], side, i >= cloth);
                 weights[i] = new BoneWeight { boneIndex0 = 0, boneIndex1 = 1, weight0 = 1f - bend, weight1 = bend };
             }
             Vector3 wrist = CharacterLook.viewWrist;
@@ -86,7 +86,7 @@ namespace Ilhado
             mesh.SetNormals(normals, 0, vertexCount);
             mesh.SetUVs(0, uvs, 0, vertexCount);
             mesh.SetTriangles(kept, 0);
-            MeleeHand.Joint(mesh, new System.ArraySegment<Vector3>(positions, 0, vertexCount), side);
+            MeleeHand.Joint(mesh, new System.ArraySegment<Vector3>(positions, 0, vertexCount), side, viewArmCount);
             mesh.bounds = bounds;
             mesh.UploadMeshData(true);
             return mesh;

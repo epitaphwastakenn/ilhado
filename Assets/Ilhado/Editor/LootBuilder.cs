@@ -236,6 +236,7 @@ namespace Ilhado.EditorTools
                     Add(t, "analgesico", 1, 1, 7f);
                     Add(t, "kit_medico", 1, 1, 2.5f);
                     Add(t, "taco", 1, 1, 9f);
+                    Add(t, "pe_de_cabra", 1, 1, 6f);
                     Add(t, "bone", 1, 1, 5f);
                     Add(t, "oculos_sol", 1, 1, 4f);
                     Add(t, "coin", 5, 20, 12f);
@@ -295,6 +296,7 @@ namespace Ilhado.EditorTools
                     break;
                 case LootTag.Tools:
                     Add(t, "martelo", 1, 1, 12f);
+                    Add(t, "pe_de_cabra", 1, 1, 9f);
                     Add(t, "machado", 1, 1, 9f);
                     Add(t, "picareta", 1, 1, 8f);
                     Add(t, "facao", 1, 1, 4f);
@@ -316,6 +318,7 @@ namespace Ilhado.EditorTools
                     Add(t, "picareta", 1, 1, 5f);
                     Add(t, "machado", 1, 1, 4f);
                     Add(t, "taco", 1, 1, 4f);
+                    Add(t, "pe_de_cabra", 1, 1, 8f);
                     Add(t, "corda", 1, 3, 10f);
                     Add(t, "pano", 2, 5, 11f);
                     Add(t, "madeira", 3, 8, 9f);
@@ -453,6 +456,7 @@ namespace Ilhado.EditorTools
                     Add(t, "metal", 4, 10, 8f);
                     Add(t, "granada", 1, 2, 5f);
                     Add(t, "c4", 1, 1, 1.2f);
+                    Add(t, "pe_de_cabra", 1, 1, 3f);
                     Add(t, "colete_tatico", 1, 1, 2.4f);
                     Add(t, "capacete", 1, 1, 2.4f);
                     Add(t, "mochila_viagem", 1, 1, 1f);
@@ -530,6 +534,7 @@ namespace Ilhado.EditorTools
                     Ammo(t, 22f, 0.3f, 0.6f, police);
                     Add(t, "colete_policia", 1, 1, 9f);
                     Add(t, "taco", 1, 1, 9f);
+                    Add(t, "pe_de_cabra", 1, 1, 6f);
                     Add(t, "bandagem", 2, 4, 15f);
                     Add(t, "analgesico", 1, 2, 9f);
                     Add(t, "kit_medico", 1, 1, 7f);
@@ -718,6 +723,7 @@ namespace Ilhado.EditorTools
                     Add(t, "corda", 2, 5, 14f);
                     Add(t, "madeira", 5, 12, 12f);
                     Add(t, "martelo", 1, 1, 10f);
+                    Add(t, "pe_de_cabra", 1, 1, 9f);
                     Add(t, "machado", 1, 1, 9f);
                     Add(t, "picareta", 1, 1, 9f);
                     Add(t, "facao", 1, 1, 4f);
@@ -767,6 +773,7 @@ namespace Ilhado.EditorTools
                     if (kind == "gasstation") Add(t, "molotov", 1, 2, 10f);
                     if (kind == "gasstation") Add(t, "galao_gasolina", 1, 1, 24f);
                     if (kind == "gasstation") Add(t, "kit_reparo", 1, 1, 12f);
+                    if (kind == "gasstation") Add(t, "pe_de_cabra", 1, 1, 12f);
                     if (kind == "farm") Add(t, "galao_gasolina", 1, 1, 7f);
                     Add(t, "machado", 1, 1, 9f);
                     Add(t, "picareta", 1, 1, 8f);

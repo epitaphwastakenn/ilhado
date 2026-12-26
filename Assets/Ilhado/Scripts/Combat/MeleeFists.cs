@@ -71,8 +71,8 @@ namespace Ilhado
         const float stayShare = 0.12f;
 
         static readonly Hand down = new Hand(0.2f, -0.46f, 0.22f, 0.3f, -0.7f, 0f, -20f);
-        static readonly Hand lead = new Hand(0.115f, -0.128f, 0.43f, 0.235f, -0.42f, 0.13f, -28f);
-        static readonly Hand rear = new Hand(0.14f, -0.15f, 0.37f, 0.27f, -0.42f, 0.08f, -24f);
+        static readonly Hand lead = new Hand(0.118f, -0.108f, 0.415f, 0.235f, -0.42f, 0.13f, -28f);
+        static readonly Hand rear = new Hand(0.142f, -0.126f, 0.365f, 0.27f, -0.42f, 0.08f, -24f);
         static readonly Hand cocked = new Hand(0.185f, -0.15f, 0.29f, 0.33f, -0.34f, -0.08f, -6f);
         static readonly Hand thrown = new Hand(0.016f, -0.032f, 0.6f, 0.2f, -0.24f, 0.2f, 84f);
         static readonly Hand past = new Hand(-0.012f, -0.05f, 0.62f, 0.17f, -0.23f, 0.22f, 92f);

@@ -17,6 +17,7 @@ namespace Ilhado
             nextMeleeTime = time + blowLength;
             BeginSwing(swingDuration, true, blowLength);
             swing.Land(MeleeSurface.Metal, 0.03f);
+            tapping = true;
             PlayAction(AvatarAction.Swing);
             return true;
         }

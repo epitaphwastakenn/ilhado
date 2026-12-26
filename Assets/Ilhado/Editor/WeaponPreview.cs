@@ -190,14 +190,14 @@ namespace Ilhado.EditorTools
                     var poser = new MeleePoser();
                     var swing = new MeleeSwing();
                     MeleeMoves.Frame frame = default;
-                    for (int i = 0; i < 240; i++) frame = poser.Step(tool, swing, sprint, low, step);
+                    for (int i = 0; i < 240; i++) frame = poser.Step(tool, swing, false, sprint, low, step);
                     swing.Begin((byte)(row < steps ? row : 0), MeleeSwing.Contact(duration), MeleeSwing.Length(duration), false);
                     for (int n = 0; n < marks.Length; n++)
                     {
                         while (swing.active && swing.progress < marks[n])
                         {
                             swing.Tick(step);
-                            frame = poser.Step(tool, swing, sprint, low, step);
+                            frame = poser.Step(tool, swing, false, sprint, low, step);
                         }
                         rig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                         rig.leftArm.gameObject.SetActive(rig.Place(frame));

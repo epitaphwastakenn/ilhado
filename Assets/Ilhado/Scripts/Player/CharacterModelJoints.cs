@@ -377,7 +377,7 @@ namespace Ilhado
         {
             if (seatDrives) return gripShape;
             if (holsterBlend > 0.01f) return HandShape.Lerp(FreeShape(), triggerShape, holsterBlend);
-            if (actionActive && Punching()) return fistShape;
+            if (actionActive && Punching() || fistsRaised > 0.3f && holdStyle == HoldStyle.None) return fistShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handRight, idleBlend);
             if (holdsItem)
             {
@@ -402,7 +402,7 @@ namespace Ilhado
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handLeft, idleBlend);
             if (holdsItem && reloadPosed) return HandShape.Lerp(supportShape, holdShape, Mathf.Max(reload.left.weight, reload.left.stow) * 1.5f);
             if (holdsItem && leftAttach > 0.5f) return holdStyle == HoldStyle.Melee || can != null && can.twoHands ? gripShape : supportShape;
-            if (actionActive && Punching()) return fistShape;
+            if (actionActive && Punching() || fistsRaised > 0.3f && holdStyle == HoldStyle.None) return fistShape;
             if (actionActive && currentAction == AvatarAction.Reload || holdsItem && holdStyle == HoldStyle.Medical && actionActive) return holdShape;
             return FreeShape();
         }

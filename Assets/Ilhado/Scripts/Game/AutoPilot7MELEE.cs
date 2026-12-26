@@ -7,7 +7,7 @@ namespace Ilhado
 {
     public static partial class AutoPilot5W
     {
-        static readonly string[] allBlades = { "espada_curta", "espada_longa", "montante", "alabarda", "martelo_guerra", "lamina_azul", "lamina_verde", "lamina_vermelha", "presa_venenosa", "espada_do_heroi" };
+        static readonly string[] allBlades = { "espada_curta", "espada_longa", "montante", "alabarda", "martelo_guerra", "lamina_azul", "lamina_verde", "lamina_vermelha", "presa_venenosa", "espada_do_heroi", "pe_de_cabra" };
         static readonly MethodInfo beginMove = typeof(WeaponController).GetMethod("BeginMove", BindingFlags.Instance | BindingFlags.NonPublic);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

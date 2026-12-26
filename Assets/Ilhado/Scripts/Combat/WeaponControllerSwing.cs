@@ -6,10 +6,12 @@ namespace Ilhado
     {
         const float whooshShare = 0.62f;
         const float chainMemory = 0.14f;
+        const float clickMemory = 0.3f;
 
         SlashRibbon viewStreak;
         SlashRibbon worldStreak;
         float lastSwing = -10f;
+        bool tapping;
 
         internal MeleeTool toolHeld => heldTool;
         internal float sincePunch => punchSide < 0 ? 100f : Time.time - swingStart;
@@ -26,6 +28,7 @@ namespace Ilhado
         void BeginSwing(float duration, bool goesOn, float whole = 0f)
         {
             whooshed = false;
+            tapping = false;
             bool fists = punchSide >= 0;
             float length = fists ? duration * 0.9f : whole > 0f ? whole - 0.03f : MeleeSwing.Length(duration);
             swing.Begin(meleeStep, fists ? length * punchContact : MeleeSwing.Contact(duration), length, goesOn);
@@ -33,9 +36,16 @@ namespace Ilhado
 
         void RunSwing(WeaponDefinition melee)
         {
-            swing.chained = GameInput.fireHeld && !fireLocked;
+            if (GameInput.fireHeld && !fireLocked) lastSwing = Time.time;
+            swing.chained = Time.time - lastSwing < clickMemory;
             swing.Tick(Time.deltaTime);
             Whoosh(true);
+            if (tapping && swing.strikes)
+            {
+                tapping = false;
+                impacted?.Invoke(0.55f);
+                if (cameraRig != null) cameraRig.Punch(BlowPush() * 0.6f);
+            }
             if (!swingPending || swing.active && !swing.strikes) return;
             swingPending = false;
             if (!IsSpawned || !player.isAlive || melee == null) return;

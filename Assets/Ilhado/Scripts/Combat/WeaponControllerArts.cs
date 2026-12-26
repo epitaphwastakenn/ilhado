@@ -239,11 +239,47 @@ namespace Ilhado
             for (int i = 0; i < count; i++) FoeFx(touches[i].point, -direction, act.art, move.heavy || strengthened, true);
             if (IsSpawned) StrikeRpc((byte)act.index, (byte)hit, direction, charge, NetworkManager != null ? NetworkManager.ServerTime.Time : 0.0);
             if (move.radius > 0f || move.ring) GroundFx(move, transform.position, transform.forward, act.charge01, true);
-            if (count == 0) return;
+            if (count == 0)
+            {
+                Whiff(move, direction);
+                return;
+            }
+            if (act.art.blunt && move.shape != MeleeShape.Spin) act.Clash();
             act.hold = move.stop * (count > 2 ? 1.25f : 1f) * (move.heavy ? Mathf.Lerp(0.75f, 1.1f, act.charge01) : 1f);
             impacted?.Invoke(move.heavy ? 0.5f : 0.3f);
-            if (cameraRig != null) cameraRig.AddShake(move.heavy ? 0.24f : 0.085f + move.stop * 0.5f);
+            if (cameraRig != null)
+            {
+                cameraRig.AddShake(move.heavy ? 0.2f : 0.07f + move.stop * 0.45f);
+                cameraRig.Punch(MovePush(move) * (move.heavy ? 1.9f : 1.15f));
+            }
             if (strengthened) strongUntil = 0f;
+        }
+
+        void Whiff(MeleeMove move, Vector3 direction)
+        {
+            bool scrapes = move.shape != MeleeShape.Spin && TraceMelee(player.eyePosition, direction, Mathf.Min(move.range, heldWeapon.meleeRange), out _, out MeleeSurface surface, out _) && surface != MeleeSurface.Flesh && surface != MeleeSurface.Leaves;
+            if (scrapes) Scrape(true);
+            else if (cameraRig != null) cameraRig.Punch(MovePush(move) * (move.heavy ? 0.9f : 0.45f));
+        }
+
+        void Scrape(bool own)
+        {
+            if (act.clash) return;
+            act.Clash();
+            act.hold = Mathf.Max(act.hold, 0.045f);
+            if (!own) return;
+            impacted?.Invoke(0.55f);
+            if (cameraRig == null) return;
+            cameraRig.AddShake(0.07f);
+            if (act.move != null) cameraRig.Punch(MovePush(act.move));
+        }
+
+        Vector3 MovePush(MeleeMove move)
+        {
+            if (move.shape == MeleeShape.Thrust) return new Vector3(-0.7f, -0.3f * handSide, 0.2f * handSide);
+            float heading = move.travel * Mathf.Deg2Rad;
+            float across = Mathf.Cos(heading) * handSide;
+            return new Vector3(-Mathf.Sin(heading) * 1.1f, across * 0.9f, -across * 0.6f);
         }
 
         void RaiseGuard(bool up)

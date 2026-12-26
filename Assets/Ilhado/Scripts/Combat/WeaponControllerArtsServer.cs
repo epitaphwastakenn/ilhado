@@ -428,7 +428,9 @@ namespace Ilhado
         {
             if (act.art == null) return;
             FoeFx(point, normal, act.art, strong, false);
-            if (act.move != null) act.hold = Mathf.Max(act.hold, act.move.stop * 0.8f);
+            if (act.move == null) return;
+            if (act.art.blunt && act.move.shape != MeleeShape.Spin) act.Clash();
+            act.hold = Mathf.Max(act.hold, act.move.stop * 0.8f);
         }
 
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]

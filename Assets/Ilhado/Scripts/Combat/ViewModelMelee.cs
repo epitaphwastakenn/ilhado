@@ -15,12 +15,15 @@ namespace Ilhado
 
         const float swayKept = 0.12f;
         const float fistsLinger = 1.15f;
+        const float closedHand = 0.004f;
 
         readonly MeleePoser meleePoser = new MeleePoser();
         readonly MeleeFists fistPoser = new MeleeFists();
         readonly JointedHand[] hands = new JointedHand[2];
         readonly MeleeGrip[] grips = new MeleeGrip[2];
         bool fistsUp;
+        bool rightJointed;
+        bool leftJointed;
         float handleSize = 0.018f;
 
         internal MeleeMoves.Frame meleeFrame { get; private set; }
@@ -37,13 +40,13 @@ namespace Ilhado
             grips[0].Forget();
             grips[1].Forget();
             fistsUp = false;
-            handleSize = weapon.heldItem != null ? MeleeTools.Handle(weapon.heldItem.id) : 0f;
+            handleSize = mode == HoldMode.Melee ? MeleeTools.Handle(weapon.heldItem.id) : closedHand;
         }
 
         void PoseMelee(Vector3 sway, Vector3 swayTurn, float dt)
         {
             float low = motor == null ? 0f : motor.isSwimming ? 1f : motor.proneBlend;
-            MeleeMoves.Frame frame = weapon.act.art != null ? meleePoser.Step(weapon.act, false, Smooth(sprintWeight), low, dt) : meleePoser.Step(weapon.toolHeld ?? MeleeTools.Of(weapon.heldItem.id), weapon.swing, Smooth(sprintWeight), low, dt);
+            MeleeMoves.Frame frame = weapon.act.art != null ? meleePoser.Step(weapon.act, false, Smooth(sprintWeight), low, dt) : meleePoser.Step(weapon.toolHeld ?? MeleeTools.Of(weapon.heldItem.id), weapon.swing, false, Smooth(sprintWeight), low, dt);
             meleeFrame = frame;
             leftVisible = Place(frame, sway, swayTurn, kickPosition, kickRotation);
         }
@@ -94,6 +97,12 @@ namespace Ilhado
             PlaceFist(leftArm, -1, fistPoser.left, sway);
         }
 
+        void PoseLeftFist(float dt)
+        {
+            fistPoser.Step(weapon.swing, 0, true, dt);
+            PlaceFist(leftArm, -1, fistPoser.left, kickPosition);
+        }
+
         void PlaceFist(Transform arm, int side, MeleeFists.Hand hand, Vector3 sway)
         {
             Quaternion inverse = Quaternion.Inverse(transform.localRotation);
@@ -115,15 +124,16 @@ namespace Ilhado
             Bend(1, Quaternion.identity);
         }
 
-        bool ShowHands(bool right, bool left)
+        void ShowHands(bool right, bool left)
         {
-            bool jointed = (mode == HoldMode.Melee || mode == HoldMode.Fists) && (right || left);
+            bool fighting = mode == HoldMode.Melee || mode == HoldMode.Fists;
             PlayerAgent player = weapon.owner;
             CharacterModel model = player != null ? player.model : null;
-            if (jointed) jointed = model != null && model.viewMaterial != null && model.ViewSleeve(1) != null;
-            ShowHand(1, rightArm, rightArmRenderer, jointed && right, model);
-            ShowHand(0, leftArm, leftArmRenderer, jointed && left, model);
-            return jointed;
+            bool ready = (right || left) && model != null && model.viewMaterial != null && model.ViewSleeve(1) != null;
+            rightJointed = ready && right && fighting;
+            leftJointed = ready && left && (fighting || mode == HoldMode.Item && punchingLeft);
+            ShowHand(1, rightArm, rightArmRenderer, rightJointed, model);
+            ShowHand(0, leftArm, leftArmRenderer, leftJointed, model);
         }
 
         void ShowHand(int index, Transform arm, MeshRenderer rigid, bool shown, CharacterModel model)
