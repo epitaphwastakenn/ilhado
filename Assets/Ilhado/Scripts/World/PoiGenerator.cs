@@ -241,12 +241,35 @@ namespace Ilhado
             var holder = new GameObject("Correntes de lume");
             holder.transform.SetParent(transform, false);
             staticObjects.Add(holder);
+            Physics.SyncTransforms();
             foreach (CavernDraft draft in terrain.shape.cavernDrafts)
             {
                 if (IsInsidePoi(new Vector3(draft.center.x, 0f, draft.center.y), 1f)) continue;
-                float foot = Mathf.Max(terrain.GetHeight(draft.center.x, draft.center.y), terrain.seaLevel);
-                if (draft.top - foot > 6f) CavernUpdraft.Raise(holder.transform, new Vector3(draft.center.x, foot, draft.center.y), draft.radius, draft.top - foot);
+                Vector3 foot = OpenColumn(draft);
+                if (draft.top - foot.y > 6f) CavernUpdraft.Raise(holder.transform, foot, draft.radius, draft.top - foot.y);
             }
+        }
+
+        Vector3 OpenColumn(CavernDraft draft)
+        {
+            Vector3 best = Vector3.zero;
+            float most = -1f;
+            for (int i = 0; i < 25; i++)
+            {
+                float turn = i * 0.7854f;
+                float reach = i == 0 ? 0f : 1.5f * ((i - 1) / 8 + 1);
+                float x = draft.center.x + Mathf.Cos(turn) * reach;
+                float z = draft.center.y + Mathf.Sin(turn) * reach;
+                var foot = new Vector3(x, Mathf.Max(terrain.GetHeight(x, z), terrain.seaLevel), z);
+                float tall = Mathf.Max(1f, draft.top - foot.y);
+                Vector3 chest = foot + Vector3.up * 1.4f;
+                float open = Physics.CheckSphere(chest, 0.8f, Layers.worldMask, QueryTriggerInteraction.Ignore) ? 0f : Physics.SphereCast(chest, 0.8f, Vector3.up, out RaycastHit hit, tall, Layers.worldMask, QueryTriggerInteraction.Ignore) ? hit.distance / tall : 1f;
+                if (open <= most + 0.05f) continue;
+                most = open;
+                best = foot;
+                if (open >= 1f) break;
+            }
+            return best;
         }
 
         IEnumerator<LoadPause> LayOut(PoiSite site)
