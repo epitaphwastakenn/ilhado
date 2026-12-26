@@ -40,6 +40,17 @@ namespace Ilhado
             new[] { new Piece("ourico", 0f, 0f, 0f), new Piece("ourico", 4.4f, 0.6f, 50f), new Piece("ourico", -4.4f, 0.4f, 110f), new Piece("estrada_barreira", 2.2f, -3.4f, 0f), new Piece("estrada_barreira", -2.6f, -3.2f, 8f), new Piece("estrada_caminhao", 0.4f, -8f, 84f) }
         };
 
+        static readonly Piece[][] cavernGroups =
+        {
+            new[] { new Piece("ruina", 0f, 0f, 0f), new Piece("arco", 6.2f, 1.2f, 24f), new Piece("estatua", -4.6f, 3.6f, 30f), new Piece("cavaleiro", 2.2f, 4.6f, 110f), new Piece("cavaleiro", -1.8f, -3.6f, 250f), new Piece("estrada_marco", 4.6f, -3.2f, 0f), new Piece("ruina", -7.4f, -1.6f, 78f) },
+            new[] { new Piece("espinho_a", 0f, 0f, 0f), new Piece("espinho_b", 3.6f, 1.8f, 80f), new Piece("crosta", -3.8f, 2.6f, 200f), new Piece("espinho_b", 1.2f, 4.9f, 40f), new Piece("crosta", 4.4f, -3.2f, 130f), new Piece("espinho_b", -2.6f, -3.6f, 300f), new Piece("espinho_a", -6.8f, -1.4f, 160f) },
+            new[] { new Piece("estalagmite_b", 0f, 0f, 0f), new Piece("estalagmite_a", -4.4f, 1.6f, 70f), new Piece("estalagmite_c", 3.6f, -2.4f, 20f), new Piece("estalagmite_a", 5.2f, 3.4f, 150f), new Piece("pedras_b", 0.4f, 5.6f, 0f), new Piece("lume_a", -2.4f, -4.6f, 240f), new Piece("cogumelo_b", -6.2f, 5.2f, 90f) },
+            new[] { new Piece("abrigo", 0f, 0f, 160f), new Piece("abrigo", 6.4f, 0.8f, 205f), new Piece("caixotes", -4.8f, 1f, 15f), new Piece("estrada_malas", 0.4f, -4.6f, 0f), new Piece("barris", 5f, -4.4f, 70f), new Piece("cova", -4.4f, -4.6f, 0f), new Piece("ossada", 2.6f, 4.2f, 60f) },
+            new[] { new Piece("tubo", 0f, 0f, 0f), new Piece("tubo", 0.6f, 6.4f, 6f), new Piece("tubo", -0.4f, -6.4f, 184f), new Piece("crosta", 4.6f, 1.6f, 60f), new Piece("barris", -4.2f, 3f, 30f), new Piece("ossada_b", 3.4f, -4f, 130f) },
+            new[] { new Piece("cogumelo_a", 0f, 0f, 0f), new Piece("cogumelo_b", 3.6f, 1.4f, 50f), new Piece("cogumelo_a", -4f, 2.8f, 110f), new Piece("capim", 1.8f, -2.8f, 0f), new Piece("cogumelo_b", -2.4f, -3.8f, 200f), new Piece("lume_b", 4.6f, -3.6f, 0f), new Piece("capim", 0.4f, 4.4f, 84f) },
+            new[] { new Piece("trincheira", 0f, 0f, 0f), new Piece("trincheira", 7.2f, -1.2f, 14f), new Piece("ourico", -1.5f, 5.8f, 20f), new Piece("ourico", 5.2f, 5.2f, 70f), new Piece("caixotes", -5f, -3.4f, 40f), new Piece("ossada_b", 2.2f, -3f, 110f), new Piece("cavaleiro", 1.4f, 8.6f, 180f) }
+        };
+
         struct Kind
         {
             public GameObject prefab;
@@ -133,10 +144,11 @@ namespace Ilhado
                     }
                 }
             }
-            int first = random.Next(groups.Length);
+            Piece[][] scenes = b.terrain.biome == Biome.Cavern ? cavernGroups : groups;
+            int first = random.Next(scenes.Length);
             for (int i = 0; i < groupTarget; i++)
             {
-                Piece[] group = groups[(first + i) % groups.Length];
+                Piece[] group = scenes[(first + i) % scenes.Length];
                 float angle = (i + Next(random, 0.2f, 0.8f)) * 360f / groupTarget;
                 Vector2 middle = Ring(site, angle, i % 2 == 0 ? Next(random, 77f, 83f) : Next(random, 64f, 70f));
                 float outward = site.yaw + angle;

@@ -441,7 +441,7 @@ def ergue(nome):
     c = s.cor
     paredes(s)
     if s.chao: tampas(s, s.y, s.furos_chao, c['piso'], True, c.get('ladrilho'), c.get('junta'), c.get('piso2'))
-    if s.teto: tampas(s, s.topo, s.furos_teto, c['teto'], False, c.get('forro'), c.get('forro_junta'), None, 0.25, ralos=getattr(s, 'bolsos', ()))
+    if s.teto: tampas(s, s.topo, s.furos_teto, c['teto'], False, c.get('forro'), c.get('forro_junta'), None, 0.25, c.get('teto_casco', True), getattr(s, 'bolsos', ()))
     if c.get('rodape') and not s.externa: friso(s, s.y - 0.01, s.y + 0.13, 0.022, c['rodape'])
     if c.get('cornija') and not s.externa: friso(s, s.topo - 0.12, s.topo + 0.02, 0.06, c['cornija'])
     if c.get('barra') and not s.externa: friso(s, s.y + c['barra'][0], s.y + c['barra'][1], 0.034, c['barra'][2])

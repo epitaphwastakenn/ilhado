@@ -441,7 +441,7 @@ def confere(molde, chao=True, folga=0.004):
         plana = len(faces) == 1 or all(abs(q[0].dot(planos[0][0])) > 0.9999 for q in planos)
         if dobrada: achados.append('normal trocada na ilha %d %s' % (n, faces[0][1]))
         if aberta and not plana and len(aberta) > 8: achados.append('ilha aberta %d %s arestas %d perto de %s' % (n, faces[0][1], len(aberta), tuple(round(c, 2) for c in verts[aberta[0][0]])))
-        if not aberta and volume < 0: achados.append('ilha virada %d %s' % (n, faces[0][1]))
+        if not aberta and volume < 0: achados.append('ilha virada %d %s perto de %s' % (n, faces[0][1], tuple(round(c, 2) for c in verts[faces[0][0][0]])))
         usados = sorted({i for f in faces for i in f[0]})
         pts = [verts[i] for i in usados]
         lo = Vector([min(q[i] for q in pts) for i in range(3)])

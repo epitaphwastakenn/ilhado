@@ -8,7 +8,7 @@ namespace Ilhado.EditorTools
     public static partial class DeadzoneBuilder
     {
         const int rockBlends = 3;
-        static readonly float[] rockLayers = { 0.18f, 0.3f, 1f };
+        static readonly float[] rockLayers = { 0.18f, 0.3f, 1f, 0.22f };
 
         static bool IsRockSkin(string kind) => kind == "rocha";
 

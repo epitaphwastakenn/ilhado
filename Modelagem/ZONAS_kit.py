@@ -7,7 +7,8 @@ covas, capas, relevos = [], [], []
 R = 24.0
 tema = {'ilha': dict(fora='PlasterCream', dentro='PlasterWhite', faixa='PlasterOchre', piso='PlankDark', telha='RoofTileDark', metal='ClothOlive', aviso='Hazard', pedra='Basalt', pedra2='BasaltLight', casca='AshBark', terra='Mud', pano='LifeVest'),
         'tundra': dict(fora='Concrete', dentro='PlasterWhite', faixa='LabTeal', piso='FloorTile', telha='RoofSlate', metal='ClothKhaki', aviso='HullRed', pedra='SlateRock', pedra2='TundraRock', casca='AshBark', terra='Gravel', pano='ClothOlive'),
-        'deserto': dict(fora='AdobeLight', dentro='PlasterCream', faixa='JumpOrange', piso='Concrete', telha='RoofShingleDark', metal='Sandstone', aviso='JumpOrange', pedra='RedRock', pedra2='Sandstone', casca='Soot', terra='Clay', pano='JumpOrange')}
+        'deserto': dict(fora='AdobeLight', dentro='PlasterCream', faixa='JumpOrange', piso='Concrete', telha='RoofShingleDark', metal='Sandstone', aviso='JumpOrange', pedra='RedRock', pedra2='Sandstone', casca='Soot', terra='Clay', pano='JumpOrange'),
+        'abismo': dict(fora='Concrete', dentro='PlasterCream', faixa='ClothNavy', piso='CastleStoneLight', telha='CastleRoofDark', metal='SteelGrayDark', aviso='Hazard', pedra='CavernRock', pedra2='CavernRockLight', casca='FungusStem', terra='CavernRockDark', pano='CastleRoof')}
 
 
 def buraco(x, z):

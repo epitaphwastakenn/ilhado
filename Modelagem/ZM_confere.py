@@ -7,10 +7,10 @@ import ilhado_blender
 pasta = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, pasta)
 exportar = ilhado_blender.export
-mapas = ('ilha', 'tundra', 'deserto')
+mapas = ('ilha', 'tundra', 'deserto', 'abismo')
 entram = {'entulho_teto', 'neve_monte', 'gelo', 'gelo_da_queda', 'cristal', 'crescimento', 'fungo', 'alga', 'tubulacao', 'duto_ar', 'trilho'}
 opcoes, totais = set(), []
-criaturas = {'': (), 'comum': ('zumbi', 'corredor', 'inchado', 'brutal'), 'deserto': ('parasita', 'cientista', 'vidente', 'couracado'), 'tundra': ('lobo_mutante', 'alce_mutante', 'corvos_mutantes', 'liquidador', 'urso_mutante'), 'ilha': ('afogado', 'lanterna', 'caranguejo_broca', 'mergulhador')}
+criaturas = {'': (), 'comum': ('zumbi', 'corredor', 'inchado', 'brutal'), 'deserto': ('parasita', 'cientista', 'vidente', 'couracado'), 'tundra': ('lobo_mutante', 'alce_mutante', 'corvos_mutantes', 'liquidador', 'urso_mutante'), 'ilha': ('afogado', 'lanterna', 'caranguejo_broca', 'mergulhador'), 'abismo': ('mineiro_cristal', 'eco_nadir', 'verme_lume', 'capataz')}
 
 
 def unity(v): return Vector((-v[0], v[2], -v[1]))

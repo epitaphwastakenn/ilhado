@@ -82,7 +82,7 @@ def retangulo(k, eixo, plano, lado, u0, u1, y0, y1, cor):
     pts = [(plano, y0, u0), (plano, y0, u1), (plano, y1, u1), (plano, y1, u0)] if eixo == 'x' else [(u0, y0, plano), (u1, y0, plano), (u1, y1, plano), (u0, y1, plano)]
     f = k.face(pts, cor)
     f.normal_update()
-    if f.normal.dot(Vector((lado, 0, 0)) if eixo == 'x' else Vector((0, 0, lado))) < 0: f.normal_flip()
+    if f.normal.dot(k.m.to_3x3() @ (Vector((lado, 0, 0)) if eixo == 'x' else Vector((0, 0, lado)))) < 0: f.normal_flip()
 
 
 def manga(k, eixo, a, b, c, w, lo, hi, cor, piso=None):
@@ -93,7 +93,7 @@ def manga(k, eixo, a, b, c, w, lo, hi, cor, piso=None):
         f = k.face([P(*p) for p in pts], q)
         f.normal_update()
         alvo = Vector((0, sobe, vai)) if eixo == 'x' else Vector((vai, sobe, 0))
-        if f.normal.dot(alvo) < 0: f.normal_flip()
+        if f.normal.dot(k.m.to_3x3() @ alvo) < 0: f.normal_flip()
 
 
 def vazamentos(malhas, olhos, raios=160, seed=3, alcance=70, margem=0.012):
