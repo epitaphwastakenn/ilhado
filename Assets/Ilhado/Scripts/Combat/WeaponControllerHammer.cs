@@ -4,8 +4,8 @@ namespace Ilhado
 {
     public partial class WeaponController
     {
-        public float blowLength => swingAnimationLength;
-        public float blowContact => swingAnimationLength * swingContact;
+        public float blowLength => Mathf.Min(0.6f, swingDuration * 0.9f);
+        public float blowContact => MeleeSwing.Contact(swingDuration);
 
         public bool StartBlow()
         {
@@ -13,10 +13,10 @@ namespace Ilhado
             if (!IsOwner || heldWeapon == null || activeMelee != heldWeapon || swingPending || time < drawUntil || time < nextMeleeTime) return false;
             punchSide = -1;
             meleeStep = (byte)(time - swingStart > blowLength + 0.45f ? 0 : (meleeStep + 1) % 2);
-            axeInWood = false;
             swingStart = time;
             nextMeleeTime = time + blowLength;
-            Sfx.Play(SfxId.Swing, 0.5f, 1f);
+            BeginSwing(swingDuration, true, blowLength);
+            swing.Land(MeleeSurface.Metal, 0.03f);
             PlayAction(AvatarAction.Swing);
             return true;
         }

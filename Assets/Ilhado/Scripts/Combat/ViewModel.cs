@@ -129,7 +129,6 @@ namespace Ilhado
         int seenVersion = -1;
         Vector3 basePositionNow;
         Quaternion baseRotationNow = Quaternion.identity;
-        readonly MeleePoser meleePoser = new MeleePoser();
 
         bool mirrored => weapon.owner != null && weapon.owner.isLeftHanded;
         float handSide => mirrored ? -1f : 1f;
@@ -316,19 +315,14 @@ namespace Ilhado
             Vector3 kick = new Vector3(kickPosition.x * kickSpan, kickPosition.y * kickSpan, kickPosition.z);
             transform.localPosition = basePosition + (offsetPosition + actionPosition) * motion + kick + bobOffset + breathOffset;
             transform.localRotation = Quaternion.Euler(baseRotation + (offsetRotation + actionRotation) * motion + kickRotation + bobRotation + breathRotation);
-            if (mode == HoldMode.Melee)
-            {
-                float low = motor == null ? 0 : motor.isSwimming ? 1 : motor.proneBlend;
-                bool artful = weapon.act.art != null;
-                var frame = artful ? meleePoser.Step(weapon.act, false, Smooth(sprintWeight), low, dt) : MeleeMoves.Sample(weapon.heldItem.id, weapon.swingProgress01, weapon.meleeStep, Smooth(sprintWeight), low, weapon.axeInWood);
-                leftVisible = MeleeMoves.View(this, frame);
-            }
+            if (mode == HoldMode.Melee) PoseMelee(offsetPosition + bobOffset + breathOffset, offsetRotation + bobRotation + breathRotation, dt);
             SteadySight(adsEase);
             PoseBolt();
             GlowCannon();
             PunchArms();
             SwimArms();
             GlideArms(dt);
+            SettleHands();
             PoseReload();
             PoseLauncher();
             UpdateVisibility();
@@ -341,9 +335,8 @@ namespace Ilhado
             bool active = side >= 0 && t > 0f;
             punchingLeft = active && side == 0;
             punchingRight = active && side == 1;
-            if (mode != HoldMode.Fists && mode != HoldMode.Item) return;
-            if (punchingLeft) PoseFist(leftArm, -1f, t);
-            if (punchingRight && mode == HoldMode.Fists) PoseFist(rightArm, 1f, t);
+            if (mode == HoldMode.Fists) PoseFists(Time.deltaTime);
+            else if (mode == HoldMode.Item && punchingLeft) PoseFist(leftArm, -1f, t);
         }
 
         void PoseFist(Transform arm, float side, float t)
@@ -485,8 +478,10 @@ namespace Ilhado
             SetPartMeshes(held);
             PlaceWeapon(item, held, mesh);
             PlaceArms(held);
-            offsetPosition = drawOffset;
-            offsetRotation = drawRotation;
+            bool melee = mode == HoldMode.Melee;
+            offsetPosition = melee ? Vector3.zero : drawOffset;
+            offsetRotation = melee ? Vector3.zero : drawRotation;
+            EnterMelee();
             offsetPositionVelocity = Vector3.zero;
             offsetRotationVelocity = Vector3.zero;
             kickPosition = Vector3.zero;
@@ -590,14 +585,15 @@ namespace Ilhado
             float sinceThrow = Time.time - throwStart;
             bool thrown = sinceThrow >= weapon.throwWindupTime && sinceThrow < weapon.throwWindupTime + throwHideTime;
             bool fists = mode == HoldMode.Fists;
-            bool right = !hide && (!fists || punchingRight || swimArms || glideArms);
-            bool left = !hide && (swimArms || glideArms || (fists ? punchingLeft : leftVisible || mode == HoldMode.Item && punchingLeft));
+            bool right = !hide && (!fists || fistsUp || swimArms || glideArms);
+            bool left = !hide && (swimArms || glideArms || (fists ? fistsUp : leftVisible || mode == HoldMode.Item && punchingLeft));
             SetVisible(weaponRenderer, !hide && hasMesh && !thrown);
             SetVisible(boltRenderer, !hide && boltFilter != null && boltFilter.sharedMesh != null);
             ShowParts(hide);
             weapon.ShowViewGear(weaponRenderer != null && weaponRenderer.enabled);
-            SetVisible(rightArmRenderer, right && armsReady);
-            SetVisible(leftArmRenderer, left && armsReady);
+            bool jointed = ShowHands(right && armsReady, left && armsReady);
+            SetVisible(rightArmRenderer, right && armsReady && !jointed);
+            SetVisible(leftArmRenderer, left && armsReady && !jointed);
         }
 
         static void SetVisible(Renderer target, bool visible)

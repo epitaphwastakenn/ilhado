@@ -54,6 +54,10 @@ namespace Ilhado
         AudioListener listener;
         readonly RaycastHit[] hits = new RaycastHit[24];
         float shakeSeed;
+        const float punchPace = 21f;
+        const float punchKick = 57f;
+        Vector3 punchTurn;
+        Vector3 punchSpeed;
         float dipOffset;
         float dipVelocity;
         float currentFov;
@@ -132,6 +136,11 @@ namespace Ilhado
             trauma = Mathf.Clamp01(trauma + amount);
         }
 
+        public void Punch(Vector3 push)
+        {
+            punchSpeed += push * punchKick;
+        }
+
         public void ShakeAtLeast(float amount)
         {
             if (amount > trauma) trauma = Mathf.Clamp01(amount);
@@ -204,6 +213,7 @@ namespace Ilhado
             if (VehicleView(dt)) return;
             trauma = Mathf.Max(0f, trauma - shakeDecay * dt);
             float springDt = Mathf.Min(dt, 0.05f);
+            StepPunch(dt);
             dipVelocity += (-dipOffset * landingDipStiffness - dipVelocity * landingDipDamping) * springDt;
             dipOffset = Mathf.Clamp(dipOffset + dipVelocity * springDt, -0.3f, 0.1f);
             bool alive = IsAlive();
@@ -353,6 +363,14 @@ namespace Ilhado
 
         bool IsAlive() => agent == null || agent.vitals == null || agent.vitals.isAlive || (agent.motor != null && agent.motor.respawnPending);
 
+        void StepPunch(float dt)
+        {
+            float fade = Mathf.Exp(-punchPace * dt);
+            Vector3 pull = (punchSpeed + punchTurn * punchPace) * dt;
+            punchTurn = (punchTurn + pull) * fade;
+            punchSpeed = (punchSpeed - pull * punchPace) * fade;
+        }
+
         Quaternion ShakeRotation(float roll)
         {
             float amount = trauma * maxShakeAngle;
@@ -360,7 +378,8 @@ namespace Ilhado
             float x = amount * (Mathf.PerlinNoise(shakeSeed, time) * 2f - 1f);
             float y = amount * (Mathf.PerlinNoise(shakeSeed + 31.7f, time) * 2f - 1f);
             float z = amount * 0.6f * (Mathf.PerlinNoise(shakeSeed + 67.3f, time) * 2f - 1f);
-            return Quaternion.Euler(x, y, z + roll);
+            float share = isThirdPerson ? 0.45f : 1f;
+            return Quaternion.Euler(x + punchTurn.x * share, y + punchTurn.y * share, z + roll + punchTurn.z * share);
         }
 
         void UpdateFov(float dt, bool alive)

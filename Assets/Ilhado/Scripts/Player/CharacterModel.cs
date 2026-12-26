@@ -434,6 +434,7 @@ namespace Ilhado
             actionActive = true;
             actionTime = 0f;
             actionDuration = DurationOf(action);
+            if (action == AvatarAction.Swing) StartOwnSwing();
         }
 
         public void Follow(Vector3 worldVelocity, bool sprinting, bool aiming)
@@ -692,7 +693,7 @@ namespace Ilhado
 
             float sharpness = actionActive ? handSharpness * 2.2f : handSharpness;
             float blend = targetsReady ? 1f - Mathf.Exp(-sharpness * dt) : 1f;
-            if (holdStyle == HoldStyle.Melee && (actionActive || artful)) blend = 1f;
+            if (holdStyle == HoldStyle.Melee) blend = 1f;
             rightTarget = Vector3.Lerp(rightTarget, poseGrip, blend);
             itemRotation = Quaternion.Slerp(itemRotation, poseRotation, blend);
             rightBend = Vector3.Lerp(rightBend, poseRightBend, blend);
@@ -854,7 +855,7 @@ namespace Ilhado
 
         float ActionTwist()
         {
-            if (artful) return swingFrame.turn;
+            if (holdStyle == HoldStyle.Melee) return swingFrame.turn;
             if (!actionActive) return 0f;
             float t = actionProgress;
             switch (currentAction)
@@ -864,7 +865,7 @@ namespace Ilhado
                     return PunchTwist(t, currentAction == AvatarAction.PunchLeft ? 1f : -1f);
                 case AvatarAction.Swing:
                     if (holdStyle == HoldStyle.None) return PunchTwist(t, -1f);
-                    return holdStyle == HoldStyle.Melee ? swingFrame.turn : 0f;
+                    return 0f;
                 case AvatarAction.Throw:
                     if (t < 0.42f) return Smooth(t / 0.42f) * 30f;
                     if (t < 0.6f) return Mathf.Lerp(30f, -25f, Smooth((t - 0.42f) / 0.18f));
@@ -876,7 +877,7 @@ namespace Ilhado
 
         float PunchLean()
         {
-            if (artful) return swingFrame.lean * (1f - Mathf.Max(proneBlend, swimBlend));
+            if (holdStyle == HoldStyle.Melee) return swingFrame.lean * (1f - Mathf.Max(proneBlend, swimBlend));
             if (!actionActive || currentAction != AvatarAction.PunchLeft && currentAction != AvatarAction.PunchRight) return 0f;
             float t = actionProgress;
             float contact = WeaponController.punchContact;

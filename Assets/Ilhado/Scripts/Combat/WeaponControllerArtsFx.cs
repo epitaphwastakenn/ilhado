@@ -33,6 +33,7 @@ namespace Ilhado
             if (worldRibbon != null) Destroy(worldRibbon.gameObject);
             viewRibbon = null;
             worldRibbon = null;
+            ClearStreaks();
         }
 
         void WearArt(MeleeLibrary library)
@@ -56,7 +57,7 @@ namespace Ilhado
 
         internal void LateArts()
         {
-            if (act.art == null && viewRibbon == null && worldRibbon == null) return;
+            if (act.art == null && heldTool == null && viewRibbon == null && worldRibbon == null && viewStreak == null && worldStreak == null) return;
             MeleeLibrary library = MeleeLibrary.instance;
             if (library == null || !CombatLibrary.canRender) return;
             bool armed = act.art != null && player != null && player.isAlive;
@@ -66,6 +67,7 @@ namespace Ilhado
             CharacterModel model = player != null ? player.model : null;
             bool held = armed && model != null && model.heldRenderer != null && model.heldRenderer.enabled && model.heldItem == heldItem;
             bool full = act.art == null || !act.art.wave || player != null && player.vitals != null && player.vitals.health01 >= waveHealth;
+            LateStreak(library, model, first, model != null && model.heldRenderer != null && model.heldRenderer.enabled && model.heldItem == heldItem, dt);
             float effort = act.move == null ? 0f : act.charging ? act.charge01 * 0.8f : act.cutting ? 1f : 0.3f;
             if (viewGlow != null)
             {

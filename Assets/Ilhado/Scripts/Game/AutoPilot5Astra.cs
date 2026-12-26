@@ -66,7 +66,7 @@ namespace Ilhado
             other.weapon.actionPlayed += action =>
             {
                 if (action != AvatarAction.Swing) return;
-                valid &= other.weapon.meleeStep == swings % 3 && other.model.meleeStep == other.weapon.meleeStep;
+                valid &= other.weapon.meleeStep == swings % 3 && other.weapon.swing.step == other.weapon.meleeStep;
                 swings++;
                 if (swings == 3) pilot.Note($"{(valid ? "OK" : "FALHA")} combo remoto 0/1/2, golpes={swings}");
             };
@@ -179,7 +179,7 @@ namespace Ilhado
             const int width = 480;
             const int height = 270;
             var tile = RenderTexture.GetTemporary(width, height, 0);
-            float[] marks = { 0, .12f, .22f, .32f, .4f, WeaponController.swingContact, .535f, .67f, .8f, .955f };
+            float[] marks = { 0, .08f, .16f, .24f, .3f, .345f, .42f, .52f, .7f, .955f };
             var strip = new Texture2D(width * marks.Length, height, TextureFormat.RGB24, false);
             var profile = new Texture2D(strip.width, height, TextureFormat.RGB24, false);
             int checks = 0;
@@ -226,7 +226,7 @@ namespace Ilhado
                     }
                     int count = id == "faca" ? 3 : id.EndsWith("_pedra") ? 1 : 2;
                     float previousDelta = Time.captureDeltaTime;
-                    Time.captureDeltaTime = Mathf.Min(.6f, weapon.swingDuration * .9f) / 80;
+                    Time.captureDeltaTime = MeleeSwing.Length(weapon.swingDuration) / 80;
                     for (int step = 0; step < count; step++)
                     {
                         string name = $"{id}_{pass + 1}p_{step}";
@@ -248,7 +248,7 @@ namespace Ilhado
                             }
                             firing = false;
                             started = true;
-                            var frame = MeleeMoves.Sample(id, t, step, 0, 0, false);
+                            MeleeMoves.Frame frame = third ? model.meleeFrame : view.meleeFrame;
                             if (third)
                             {
                                 var right = model.handRight;
@@ -256,11 +256,11 @@ namespace Ilhado
                                 gap = Mathf.Max(gap, Vector3.Distance(center, model.heldItemTransform.TransformPoint(Vector3.down * frame.slide)));
                                 var hand = model.handLeft;
                                 var palm = hand.position + (hand.position - model.forearmLeft.position).normalized * model.handLength;
-                                if (frame.support > 0) gap = Mathf.Max(gap, Vector3.Distance(palm, model.heldItemTransform.TransformPoint(Vector3.up * (frame.support - frame.slide))));
+                                if (frame.both) gap = Mathf.Max(gap, Vector3.Distance(palm, model.heldItemTransform.TransformPoint(Vector3.up * (frame.support - frame.slide))));
                             }
                             else
                             {
-                                if (frame.support > 0) gap = Mathf.Max(gap, Vector3.Distance(view.leftArm.position, view.weaponPivot.TransformPoint(Vector3.up * (frame.support - frame.slide))));
+                                if (frame.both) gap = Mathf.Max(gap, Vector3.Distance(view.leftArm.position, view.weaponPivot.TransformPoint(Vector3.up * (frame.support - frame.slide))));
                                 gap = Mathf.Max(gap, Vector3.Distance(view.rightArm.position, view.weaponPivot.TransformPoint(Vector3.down * frame.slide)));
                                 var bounds = view.weaponFilter.sharedMesh.bounds;
                                 for (int i = 0; i < 8; i++)
@@ -270,7 +270,7 @@ namespace Ilhado
                                 }
                             }
                             if (t < marks[n]) continue;
-                            if (marks[n] == WeaponController.swingContact) contact = t;
+                            if (contact <= 0f && weapon.swing.strikes) contact = weapon.swing.contact01;
                             var previous = RenderTexture.active;
                             Graphics.Blit(Game.pixels.screenCamera.targetTexture, tile);
                             RenderTexture.active = tile;
@@ -335,7 +335,7 @@ namespace Ilhado
                     else
                     {
                         float previousDelta = Time.captureDeltaTime;
-                        Time.captureDeltaTime = Mathf.Min(.6f, weapon.swingDuration * .9f) / 80;
+                        Time.captureDeltaTime = MeleeSwing.Length(weapon.swingDuration) / 80;
                         limit = Time.time + 1.65f;
                         firing = true;
                         bool started = false;

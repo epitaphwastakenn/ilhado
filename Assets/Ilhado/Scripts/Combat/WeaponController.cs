@@ -71,7 +71,6 @@ namespace Ilhado
         public float serverReloadShare = 0.75f;
         public float maxOriginDistance = 6f;
         public float closestConverge = 0.6f;
-        public const float swingContact = .45f;
         public const float punchContact = .32f;
         bool blade => heldItem != null && (heldItem.id == "faca" || heldItem.id == "facao");
         public float meleeRadius = 0.35f;
@@ -129,8 +128,10 @@ namespace Ilhado
         float useDuration = 1f;
         float nextUseTime;
         internal byte meleeStep { get; private set; }
-        internal bool axeInWood { get; private set; }
         float swingStart = -10f;
+        internal readonly MeleeSwing swing = new MeleeSwing();
+        MeleeTool heldTool;
+        bool whooshed;
         double swingServerTime;
         float nextMeleeTime;
         float aimBufferUntil = -1f;
@@ -294,6 +295,7 @@ namespace Ilhado
             {
                 WatchReload(Time.deltaTime);
                 WatchArts(Time.deltaTime);
+                WatchSwing(Time.deltaTime);
             }
             if (crescents.Count > 0) ServerWaves(Time.deltaTime);
             if (IsServer) MeleeVenom.ServerTick();
@@ -333,6 +335,7 @@ namespace Ilhado
             heldVersionValue++;
             CancelBolt();
             TakeUpArt();
+            TakeUpTool();
             if (IsOwner) OnOwnerHeldChanged();
         }
 
@@ -378,6 +381,7 @@ namespace Ilhado
             aimBufferUntil = -1f;
             aimLocked = true;
             swingStart = -10f;
+            swing.Stop();
             punchSide = -1;
             throwPending = false;
             burstLeft = 0;
@@ -972,13 +976,7 @@ namespace Ilhado
             }
             WeaponDefinition melee = activeMelee;
             bool fists = melee != null && heldWeapon == null;
-            float contact = punchSide >= 0 ? punchContact : swingContact;
-            if (swingPending && time >= swingStart + swingAnimationLength * contact)
-            {
-                swingPending = false;
-                if (IsSpawned && player.isAlive && melee != null)
-                    MeleeRpc(AimDirection(melee.meleeRange), swingServerTime);
-            }
+            RunSwing(melee);
             if (blocked)
             {
                 fireLocked = true;
@@ -1028,33 +1026,20 @@ namespace Ilhado
             punchSide = hand;
             nextMeleeTime = time + SwingDuration(melee);
             swingPending = true;
-            if (!fists)
-            {
-                int count = heldItem.id == "faca" ? 3 : 2;
-                meleeStep = (byte)(time - swingStart > SwingDuration(melee) + .45f ? 0 : (meleeStep + 1) % count);
-                axeInWood = false;
-            }
+            if (!fists) meleeStep = (byte)(time - swingStart > SwingDuration(melee) + .45f ? 0 : (meleeStep + 1) % heldTool.blows.Length);
             swingStart = time;
             swingServerTime = NetworkManager != null ? NetworkManager.ServerTime.Time : 0.0;
-            Sfx.Play(blade ? SfxId.BladeSwing : SfxId.Swing, .7f, fists ? (hand == 0 ? 1.16f : 1.08f) : melee.meleeRate > 1.8f ? 1.12f : .93f);
+            BeginSwing(SwingDuration(melee), held);
             PlayAction(fists ? (hand == 0 ? AvatarAction.PunchLeft : AvatarAction.PunchRight) : AvatarAction.Swing);
         }
 
-        float swingAnimationLength => Mathf.Min(.6f, swingDuration * .9f);
-
         float SwingDuration(WeaponDefinition melee) => melee != null ? 1f / Mathf.Max(0.2f, melee.meleeRate) : 0.5f;
 
-        float SwingProgress()
-        {
-            float duration = swingAnimationLength;
-            float elapsed = Time.time - swingStart;
-            return elapsed < 0f || elapsed > duration ? 0f : Mathf.Clamp01(elapsed / duration);
-        }
+        float SwingProgress() => swing.progress;
 
         Vector3 AimDirection(float reach)
         {
-            Camera view = cameraRig != null ? cameraRig.worldCamera : null;
-            Vector3 forward = view != null ? view.transform.forward : player != null ? player.AimRay().direction : transform.forward;
+            Vector3 forward = player != null ? player.AimRay().direction : transform.forward;
             if (cameraRig == null || !cameraRig.isThirdPerson) return forward;
             Vector3 to = cameraRig.AimPoint(Mathf.Max(reach, 2f) + 6f) - Eye();
             return to.sqrMagnitude > 0.25f && Vector3.Dot(to, forward) > 0f ? to.normalized : forward;
@@ -1525,15 +1510,8 @@ namespace Ilhado
         [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
         void MeleeFxRpc(Vector3 point, Vector3 normal, MeleeSurface surface, SfxId sound, bool ownEffect)
         {
-            if (surface == MeleeSurface.Wood)
-            {
-                axeInWood = true;
-                if (player != null && player.model != null) player.model.axeInWood = true;
-            }
             if (!ownEffect) PlayMeleeImpact(point, normal, surface, IsOwner, sound);
-            if (!IsOwner) return;
-            impacted?.Invoke(surface == MeleeSurface.Flesh ? .8f : 1f);
-            if (cameraRig != null) cameraRig.AddShake(surface == MeleeSurface.Flesh ? .062f : .038f);
+            LandSwing(surface, IsOwner);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -1589,21 +1567,9 @@ namespace Ilhado
         void ActionFxRpc(AvatarAction action, byte step)
         {
             if (action == AvatarAction.Swing) meleeStep = (byte)(step % 3);
+            ShowSwing(action);
             actionPlayed?.Invoke(action);
-            Vector3 position = transform.position + Vector3.up * 1.3f;
-            switch (action)
-            {
-                case AvatarAction.Swing:
-                    Sfx.PlayAt(blade ? SfxId.BladeSwing : SfxId.Swing, position, 0.6f, Random.Range(0.9f, 1.1f));
-                    break;
-                case AvatarAction.PunchLeft:
-                case AvatarAction.PunchRight:
-                    Sfx.PlayAt(SfxId.Swing, position, 0.55f, Random.Range(1.05f, 1.18f));
-                    break;
-                case AvatarAction.Throw:
-                    Sfx.PlayAt(SfxId.Throw, position, 0.8f, 1f);
-                    break;
-            }
+            if (action == AvatarAction.Throw) Sfx.PlayAt(SfxId.Throw, transform.position + Vector3.up * 1.3f, 0.8f, 1f);
         }
 
         public void ServerSendHitConfirm(HitConfirm hit)

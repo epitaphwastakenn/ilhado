@@ -167,7 +167,7 @@ namespace Ilhado.EditorTools
             var camera = Stage(out var sun, out var rig, out var arms, out var look);
             const int tileWidth = 384;
             const int tileHeight = 216;
-            float[] marks = { 0, .12f, .22f, .32f, .4f, WeaponController.swingContact, .535f, .67f, .8f, .955f };
+            float[] marks = { 0, .08f, .16f, .24f, .3f, .345f, .42f, .52f, .7f, .955f };
             var texture = new RenderTexture(tileWidth, tileHeight, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             camera.targetTexture = texture;
             camera.aspect = (float)tileWidth / tileHeight;
@@ -180,13 +180,27 @@ namespace Ilhado.EditorTools
                 rig.weaponFilter.sharedMesh = mesh;
                 rig.rightArm.gameObject.SetActive(true);
                 var sheet = new Texture2D(tileWidth * 5, tileHeight * 2 * (steps + 2), TextureFormat.RGB24, false);
+                MeleeTool tool = MeleeTools.Of(id);
                 for (int row = 0; row < steps + 2; row++)
                 {
+                    const float step = 1f / 240f;
+                    float duration = id == "faca" ? 0.455f : id == "facao" || id == "martelo" ? 0.625f : 0.8f;
+                    float sprint = row == steps + 1 ? 1f : 0f;
+                    float low = row == steps ? 1f : 0f;
+                    var poser = new MeleePoser();
+                    var swing = new MeleeSwing();
+                    MeleeMoves.Frame frame = default;
+                    for (int i = 0; i < 240; i++) frame = poser.Step(tool, swing, sprint, low, step);
+                    swing.Begin((byte)(row < steps ? row : 0), MeleeSwing.Contact(duration), MeleeSwing.Length(duration), false);
                     for (int n = 0; n < marks.Length; n++)
                     {
+                        while (swing.active && swing.progress < marks[n])
+                        {
+                            swing.Tick(step);
+                            frame = poser.Step(tool, swing, sprint, low, step);
+                        }
                         rig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                        var frame = MeleeMoves.Sample(id, marks[n], row < steps ? row : 0, row == steps + 1 ? 1 : 0, row == steps ? 1 : 0, false);
-                        rig.leftArm.gameObject.SetActive(MeleeMoves.View(rig, frame));
+                        rig.leftArm.gameObject.SetActive(rig.Place(frame));
                         camera.Render();
                         var previous = RenderTexture.active;
                         RenderTexture.active = texture;

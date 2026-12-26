@@ -224,6 +224,7 @@ namespace Ilhado
             Clear();
             CharacterWear wear = CharacterCover.Over(profile, worn);
             Add(right ? CharacterPartGroup.ViewArmRight : CharacterPartGroup.ViewArmLeft, 0);
+            viewArmCount = vertexCount;
             AddViewCloth(profile, wear, right);
             float thickness = CharacterMorph.For(profile).body.lowerArm;
             if (thickness == 1f) return;

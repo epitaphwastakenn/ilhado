@@ -127,14 +127,16 @@ namespace Ilhado
                 else close.sparks.Stop(false, ParticleSystemStopBehavior.StopEmitting);
             }
             if (!lit || hands == null || !hands.isActiveAndEnabled) return;
-            Lick(hands.rightArmRenderer, 1f, 38f, 0.09f, dt);
-            Lick(hands.leftArmRenderer, -1f, 38f, 0.09f, dt);
-            if (player.weapon == null || player.weapon.aimBlend < 0.2f) Lick(hands.weaponRenderer, 0f, 5f, 0.055f, dt);
+            LickArm(hands.rightArmRenderer, hands.rightForearm, hands.rightHandShown, 1f, dt);
+            LickArm(hands.leftArmRenderer, hands.leftForearm, hands.leftHandShown, -1f, dt);
+            if (player.weapon == null || player.weapon.aimBlend < 0.2f) Lick(hands.weaponRenderer, hands.weaponRenderer.transform, hands.weaponRenderer.enabled, 0f, 5f, 0.055f, dt);
         }
 
         static bool InSight(Vector3 local) => local.z > handNear && Mathf.Abs(local.y) < local.z * 0.56f && Mathf.Abs(local.x) < local.z * 0.95f;
 
-        static Vector3 Skin(MeshRenderer skin, float side)
+        void LickArm(MeshRenderer rigid, Transform forearm, bool shown, float side, float dt) => Lick(rigid, rigid != null && !rigid.enabled && forearm != null ? forearm : rigid != null ? rigid.transform : null, shown, side, 38f, 0.09f, dt);
+
+        static Vector3 Skin(MeshRenderer skin, bool jointed, float side)
         {
             if (side == 0f)
             {
@@ -143,14 +145,14 @@ namespace Ilhado
             }
             Vector3 along = CharacterLook.viewElbow.normalized;
             Vector3 around = Vector3.ProjectOnPlane(Random.onUnitSphere + Vector3.up * 0.5f, along).normalized;
-            Vector3 spot = CharacterLook.viewWrist + along * Random.Range(-0.07f, 0.34f) + around * 0.038f;
+            Vector3 spot = (jointed ? Vector3.zero : CharacterLook.viewWrist) + along * Random.Range(-0.07f, 0.34f) + around * 0.038f;
             spot.x *= side;
             return spot;
         }
 
-        void Lick(MeshRenderer skin, float side, float rate, float width, float dt)
+        void Lick(MeshRenderer skin, Transform place, bool shown, float side, float rate, float width, float dt)
         {
-            if (skin == null || !skin.enabled || !skin.gameObject.activeInHierarchy) return;
+            if (skin == null || place == null || !shown || !skin.gameObject.activeInHierarchy) return;
             int count = Count(rate * selfPower * dt);
             if (count == 0) return;
             Transform view = close.transform;
@@ -158,7 +160,7 @@ namespace Ilhado
             for (int i = 0; i < count; i++)
             {
                 Vector3 local = Vector3.zero;
-                for (int attempt = 0; attempt < 4 && !InSight(local); attempt++) local = view.InverseTransformPoint(skin.transform.TransformPoint(Skin(skin, side)));
+                for (int attempt = 0; attempt < 4 && !InSight(local); attempt++) local = view.InverseTransformPoint(place.TransformPoint(Skin(skin, place != skin.transform, side)));
                 if (!InSight(local)) continue;
                 local *= 0.95f;
                 float size = width * Random.Range(0.7f, 1.5f) * (0.6f + 0.4f * selfPower) * Mathf.Clamp(local.z / 0.42f, 0.6f, 1.4f);

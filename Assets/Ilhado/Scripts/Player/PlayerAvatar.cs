@@ -121,11 +121,6 @@ namespace Ilhado
         void OnActionPlayed(AvatarAction action)
         {
             if (model == null) return;
-            if (action == AvatarAction.Swing)
-            {
-                model.meleeStep = subscribedWeapon.meleeStep;
-                model.axeInWood = false;
-            }
             model.PlayAction(action);
         }
 
@@ -208,6 +203,7 @@ namespace Ilhado
             model.bowEmpty = agent.weapon != null && agent.weapon.bowEmpty;
             model.rocketsLeft = agent.weapon != null ? agent.weapon.rocketsSeen : int.MaxValue;
             model.meleeAct = alive && agent.weapon != null ? agent.weapon.act : null;
+            model.meleeSwing = alive && agent.weapon != null ? agent.weapon.swing : null;
             model.seat = alive ? agent.seat : null;
             model.groundNormal = motor.groundNormal;
             model.groundGap = motor.groundGap;

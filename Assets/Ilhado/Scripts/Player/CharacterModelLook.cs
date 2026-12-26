@@ -26,6 +26,8 @@ namespace Ilhado
         Mesh skinMesh;
         Mesh viewMeshRight;
         Mesh viewMeshLeft;
+        Mesh viewSleeveRight;
+        Mesh viewSleeveLeft;
         Texture2D viewTexture;
         List<CharacterPiece> gearPieces;
         CharacterTailor.Order pendingLook;
@@ -110,6 +112,8 @@ namespace Ilhado
             Discard(viewTexture);
             Discard(viewMeshRight);
             Discard(viewMeshLeft);
+            Discard(viewSleeveRight);
+            Discard(viewSleeveLeft);
         }
 
         static void Discard(Object target)
@@ -297,6 +301,8 @@ namespace Ilhado
             return true;
         }
 
+        internal Mesh ViewSleeve(int side) => side > 0 ? viewSleeveRight : viewSleeveLeft;
+
         void Assign(MeshRenderer target, Mesh mesh)
         {
             if (target == null) return;
@@ -308,9 +314,13 @@ namespace Ilhado
         {
             Discard(viewMeshRight);
             Discard(viewMeshLeft);
+            Discard(viewSleeveRight);
+            Discard(viewSleeveLeft);
             Discard(viewTexture);
             viewMeshRight = mirrored ? order.viewLeft.Flipped().ToMesh("CharacterViewRight", viewBounds, null) : order.viewRight.ToMesh("CharacterViewRight", viewBounds, null);
             viewMeshLeft = mirrored ? order.viewRight.Flipped().ToMesh("CharacterViewLeft", viewBounds, null) : order.viewLeft.ToMesh("CharacterViewLeft", viewBounds, null);
+            viewSleeveRight = (mirrored ? order.viewLeft : order.viewRight).ToSleeve("MangaDireita", 1, viewBounds);
+            viewSleeveLeft = (mirrored ? order.viewRight : order.viewLeft).ToSleeve("MangaEsquerda", -1, viewBounds);
             viewTexture = order.viewPaint;
             order.viewPaint = null;
             if (viewMaterial == null) viewMaterial = new Material(lookMaterial) { name = "CharacterView" };

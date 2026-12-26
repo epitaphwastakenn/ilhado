@@ -9,7 +9,7 @@ namespace Ilhado
         static readonly Color green = new Color(0.2f, 0.95f, 0.36f, 1f);
         static readonly Color red = new Color(1f, 0.16f, 0.12f, 1f);
 
-        static MeleeMoves.Frame Pose(float x, float y, float z, float lift, float yaw, float roll) => new MeleeMoves.Frame { grip = new Vector3(x, y, z), rotation = Quaternion.Euler(-lift, yaw, roll) };
+        static MeleeMoves.Frame Pose(float x, float y, float z, float lift, float yaw, float roll) => MeleeMoves.Pose(x, y, z, lift, yaw, roll);
 
         static Dictionary<string, MeleeArt> Compose()
         {

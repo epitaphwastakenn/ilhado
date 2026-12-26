@@ -70,42 +70,222 @@ namespace Ilhado
 
     public sealed class MeleePoser
     {
-        MeleeMoves.Frame now;
-        MeleeMoves.Frame start;
+        enum Stage
+        {
+            Rest,
+            Wind,
+            Strike,
+            Linger,
+            Return,
+            Charge,
+            Guard
+        }
+
+        const float drawPace = 12f;
+
+        MeleeGlide glide;
         MeleeArt art;
+        MeleeTool tool;
+        Stage stage;
         int serial = -1;
-        float guard;
         float clock;
+        float jolt;
+        float joltClock;
+        bool struck;
+
+        public void Forget()
+        {
+            art = null;
+            tool = null;
+            jolt = 0f;
+        }
+
+        void Enter(MeleeMoves.Frame drawn, MeleeMoves.Frame rest, int now)
+        {
+            serial = now;
+            stage = Stage.Rest;
+            struck = false;
+            jolt = 0f;
+            glide.Snap(drawn);
+            glide.Catch(rest, 0f);
+        }
+
+        public MeleeMoves.Frame Step(MeleeTool next, MeleeSwing swing, float sprint, float low, float dt)
+        {
+            clock += dt;
+            art = null;
+            MeleeMoves.Frame rest = MeleeMoves.Blend(next.rest, next.run, sprint * (1f - low));
+            if (low > 0f) rest = MeleeMoves.Blend(rest, next.low, low);
+            if (tool != next)
+            {
+                tool = next;
+                Enter(next.draw, rest, swing.serial);
+            }
+            MeleeBlow blow = next.Blow(swing.step, low);
+            float wind = swing.contact * blow.wind;
+            float end = swing.contact + (swing.struck ? blow.back : blow.after);
+            Stage now = !swing.active ? Stage.Rest : swing.elapsed < wind ? Stage.Wind : swing.elapsed < end ? Stage.Strike : Stage.Return;
+            MeleeMoves.Frame target = rest;
+            float pace = 4.8f / wind;
+            if (now == Stage.Wind)
+            {
+                float k = swing.elapsed / wind;
+                target = blow.top;
+                target.grip += blow.sweep * Mathf.Sin(k * Mathf.PI);
+                target.rotation *= Quaternion.Euler(-4f * k * k, 0f, 0f);
+                target.weight = 0.75f;
+            }
+            else if (now == Stage.Strike) target = Strike(blow, swing, wind);
+            else if (now == Stage.Return)
+            {
+                if (swing.chained && low <= 0f && sprint < 0.5f) target = next.ready;
+                pace = blow.loose;
+            }
+            else
+            {
+                target = Breathe(target, next.heft);
+                pace = stage == Stage.Rest ? next.drawPace : blow.loose;
+            }
+            bool turned = serial != swing.serial || now == Stage.Return && stage == Stage.Strike || now == Stage.Rest && stage != Stage.Rest || swing.struck && !struck && swing.elapsed > swing.contact + 0.004f;
+            if (turned) glide.Catch(target, serial != swing.serial ? 0.5f : swing.struck ? 0.4f : 0.9f);
+            if (swing.struck && !struck)
+            {
+                jolt = 1f;
+                joltClock = 0f;
+            }
+            serial = swing.serial;
+            struck = swing.struck;
+            stage = now;
+            MeleeMoves.Frame frame = glide.Ease(target, pace, dt);
+            return jolt > 0f ? Shiver(frame, dt) : frame;
+        }
+
+        MeleeMoves.Frame Breathe(MeleeMoves.Frame frame, float heft)
+        {
+            float slow = clock * 1.55f;
+            frame.grip += new Vector3(Mathf.Sin(slow * 0.5f) * 0.0022f, Mathf.Sin(slow) * 0.0026f, 0f) * (0.6f + heft);
+            frame.rotation = Quaternion.Euler(Mathf.Sin(slow - 0.7f) * 0.7f * (0.5f + heft), Mathf.Sin(slow * 0.5f - 0.5f) * 0.8f * (0.5f + heft), 0f) * frame.rotation;
+            return frame;
+        }
+
+        static MeleeMoves.Frame Strike(MeleeBlow blow, MeleeSwing swing, float wind)
+        {
+            if (swing.elapsed < swing.contact)
+            {
+                float k = Mathf.InverseLerp(wind, swing.contact, swing.elapsed);
+                MeleeMoves.Frame top = blow.top;
+                top.rotation *= Quaternion.Euler(-4f, 0f, 0f);
+                MeleeMoves.Frame falling = MeleeMoves.Curve(top, blow.hit, blow.bow, Mathf.Pow(k, blow.rush), Mathf.Pow(k, blow.lag));
+                falling.weight = 1f;
+                return falling;
+            }
+            float past = swing.elapsed - swing.contact;
+            if (swing.struck)
+            {
+                float r = Mathf.Clamp01(past / blow.back);
+                r = r * (2f - r);
+                MeleeMoves.Frame back = MeleeMoves.Curve(blow.hit, blow.bounce, Vector3.zero, r, r);
+                back.weight = 1f - r * 0.4f;
+                return back;
+            }
+            float f = 1f - Mathf.Pow(1f - Mathf.Clamp01(past / blow.after), 2.2f);
+            MeleeMoves.Frame gone = MeleeMoves.Curve(blow.hit, blow.through, blow.past, f, f);
+            gone.weight = 1f;
+            return gone;
+        }
+
+        MeleeMoves.Frame Shiver(MeleeMoves.Frame frame, float dt)
+        {
+            joltClock += dt;
+            jolt = Mathf.Exp(-joltClock * 17f);
+            float wave = Mathf.Sin(joltClock * 118f) * jolt;
+            frame.rotation *= Quaternion.Euler(wave * 2.1f, Mathf.Sin(joltClock * 87f + 1f) * jolt * 1.1f, 0f);
+            frame.grip += new Vector3(0f, wave * 0.0022f, -jolt * 0.004f);
+            if (jolt < 0.01f) jolt = 0f;
+            return frame;
+        }
 
         public MeleeMoves.Frame Step(MeleeAct act, bool world, float sprint, float low, float dt)
         {
             clock += dt;
-            guard = Mathf.Lerp(guard, act.guarding ? 1f : 0f, 1f - Mathf.Exp(-22f * dt));
-            MeleeMoves.Frame rest = world ? MeleeMoves.Blend(Carry(act.art.rest, act.art.carry, 40f, new Vector3(0.1f, 0f, 0f)), Carry(act.art.run, 24f, 62f, new Vector3(0.1f, 0.02f, 0f)), sprint * (1f - guard)) : MeleeMoves.Blend(act.art.rest, act.art.run, sprint * (1f - guard));
+            tool = null;
+            MeleeArt next = act.art;
+            MeleeMove move = act.move;
+            MeleeMoves.Frame rest = world ? MeleeMoves.Blend(Carry(next.rest, next.carry, 40f, new Vector3(0.1f, 0f, 0f)), Carry(next.run, 24f, 62f, new Vector3(0.1f, 0.02f, 0f)), sprint) : MeleeMoves.Blend(next.rest, next.run, sprint);
             rest = MeleeMoves.Blend(rest, Low(), low);
+            if (art != next)
+            {
+                art = next;
+                Enter(Drawn(rest, world), rest, act.serial);
+            }
+            Stage now = move == null ? act.guarding ? Stage.Guard : Stage.Rest : act.charging ? Stage.Charge : act.progress < move.wind ? Stage.Wind : act.progress < move.follow ? Stage.Strike : act.progress < move.next ? Stage.Linger : Stage.Return;
+            MeleeMoves.Frame target = rest;
+            float pace = 12f;
+            float wind = move == null ? 0f : 5.6f / Mathf.Max(0.05f, move.wind * act.length);
+            switch (now)
+            {
+                case Stage.Guard:
+                    target = Shield(act, world);
+                    pace = 27f;
+                    break;
+                case Stage.Charge:
+                    target = Ready(act, world);
+                    pace = 15f;
+                    break;
+                case Stage.Wind:
+                    float k = act.progress / move.wind;
+                    target = Draw(move, 1f + 0.05f * k, world);
+                    target.weight = 0.8f;
+                    pace = Mathf.Clamp(wind, 14f, 60f);
+                    break;
+                case Stage.Strike:
+                    target = Strike(move, act.progress, world);
+                    target.weight = 1f;
+                    pace = Mathf.Clamp(wind, 14f, 60f);
+                    break;
+                case Stage.Linger:
+                    target = Settle(move, act.progress, world);
+                    target.weight = 0.9f;
+                    pace = 16f;
+                    break;
+                case Stage.Return:
+                    pace = Mathf.Clamp(5.5f / Mathf.Max(0.05f, (1f - move.next) * act.length), 11f, 20f);
+                    break;
+                default:
+                    if (!world) target = Breathe(rest, 0.4f);
+                    pace = stage == Stage.Rest ? drawPace : 13f;
+                    break;
+            }
+            bool blow = now == Stage.Wind || now == Stage.Strike || now == Stage.Linger;
+            bool before = stage == Stage.Wind || stage == Stage.Strike || stage == Stage.Linger;
+            if (now != stage && !(blow && before) || serial != act.serial) glide.Catch(target, now == Stage.Guard ? 0.3f : 0.8f);
+            serial = act.serial;
+            stage = now;
+            target.support = next.support * (world || next.support < 0f ? 1f : 0.45f);
+            target.both = next.support != 0f;
+            target.slide = world ? next.slide : 0f;
+            target.hips = target.turn * 0.35f;
+            MeleeMoves.Frame frame = glide.Ease(target, pace, dt);
+            if (now == Stage.Strike || now == Stage.Linger) frame.spin = target.spin;
+            else frame.spin = 0f;
+            return frame;
+        }
+
+        static MeleeMoves.Frame Drawn(MeleeMoves.Frame rest, bool world)
+        {
+            MeleeMoves.Frame drawn = MeleeMoves.Pose(0.02f, world ? -0.4f : -0.46f, 0.26f, -42f, -38f, 30f);
+            drawn.support = rest.support;
+            drawn.slide = rest.slide;
+            return drawn;
+        }
+
+        static MeleeMoves.Frame Shield(MeleeAct act, bool world)
+        {
             MeleeMoves.Frame shield = world ? Carry(act.art.guard, 20f, -78f, new Vector3(0.05f, 0.02f, 0f)) : act.art.guard;
             shield.weight = 0.6f;
             shield.grip += new Vector3(0f, -0.02f, -0.07f) * act.shock;
             shield.rotation = shield.rotation * Quaternion.Euler(-14f * act.shock, 9f * act.shock, 0f);
-            rest = MeleeMoves.Blend(rest, shield, guard);
-            if (art != act.art)
-            {
-                art = act.art;
-                now = rest;
-                serial = act.serial;
-            }
-            if (serial != act.serial)
-            {
-                serial = act.serial;
-                start = now;
-            }
-            if (act.move == null) now = MeleeMoves.Blend(now, rest, 1f - Mathf.Exp(-17f * dt));
-            else if (act.charging) now = MeleeMoves.Blend(now, Ready(act, world), 1f - Mathf.Exp(-13f * dt));
-            else now = Follow(act.move, act.progress, start, rest, world);
-            now.support = act.art.support * (world || act.art.support < 0f ? 1f : 0.45f);
-            now.both = act.art.support != 0f;
-            now.slide = world ? act.art.slide : 0f;
-            return now;
+            return shield;
         }
 
         static MeleeMoves.Frame Carry(MeleeMoves.Frame frame, float lift, float yaw, Vector3 shift)
@@ -121,9 +301,8 @@ namespace Ilhado
 
         MeleeMoves.Frame Ready(MeleeAct act, bool world)
         {
-            MeleeMove heavy = act.art.heavy;
-            MeleeMoves.Frame frame = Draw(heavy, world);
             float power = act.charge01;
+            MeleeMoves.Frame frame = Draw(act.art.heavy, 1f + 0.08f * power, world);
             float shake = 0.0032f * power * power;
             frame.grip += new Vector3(Mathf.Sin(clock * 71f), Mathf.Sin(clock * 83f + 1.7f), Mathf.Sin(clock * 59f)) * shake;
             frame.turn *= Mathf.Lerp(0.7f, 1.15f, power);
@@ -131,45 +310,41 @@ namespace Ilhado
             return frame;
         }
 
-        static MeleeMoves.Frame Draw(MeleeMove move, bool world) => move.shape == MeleeShape.Thrust ? Stab(move, 0f, world) : Cut(move, move.from, world);
+        static MeleeMoves.Frame Draw(MeleeMove move, float far, bool world) => move.shape == MeleeShape.Thrust ? Stab(move, (1f - far) * 1.2f, world) : Cut(move, move.from * far, world);
 
-        static MeleeMoves.Frame Follow(MeleeMove move, float t, MeleeMoves.Frame start, MeleeMoves.Frame rest, bool world)
+        static MeleeMoves.Frame Settle(MeleeMove move, float t, bool world)
         {
-            if (t < move.wind)
-            {
-                float k = t / move.wind;
-                MeleeMoves.Frame ready = Draw(move, world);
-                ready.weight = 0.8f;
-                return MeleeMoves.Blend(start, ready, 1f - (1f - k) * (1f - k));
-            }
-            if (t < move.follow)
-            {
-                MeleeMoves.Frame cut = Strike(move, t, world);
-                cut.weight = 1f;
-                return cut;
-            }
-            MeleeMoves.Frame last = Strike(move, move.follow, world);
-            last.weight = 1f;
+            float k = Mathf.InverseLerp(move.follow, 1f, t);
+            k = 1f - Mathf.Exp(-k * 9f);
+            MeleeMoves.Frame last = move.shape == MeleeShape.Thrust ? Stab(move, 1f - 0.16f * k, world) : Cut(move, move.to * (1f + 0.09f * k), world);
             last.spin = 0f;
-            float back = (t - move.follow) / (1f - move.follow);
-            return MeleeMoves.Blend(last, rest, back * back * (3f - 2f * back));
+            last.step = 1f;
+            return last;
         }
 
         static MeleeMoves.Frame Strike(MeleeMove move, float t, bool world)
         {
+            MeleeMoves.Frame frame = Sweep(move, t, world);
+            frame.step = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(move.wind, move.contact, t));
+            return frame;
+        }
+
+        static MeleeMoves.Frame Sweep(MeleeMove move, float t, bool world)
+        {
+            const float lead = 1.05f;
             if (move.shape == MeleeShape.Thrust)
             {
                 float reach = t < move.contact ? Mathf.InverseLerp(move.wind, move.contact, t) : 1f;
-                return Stab(move, reach * reach * (3f - 2f * reach), world);
+                return Stab(move, Mathf.Lerp((1f - lead) * 1.2f, 1f, reach * reach * (3f - 2f * reach)), world);
             }
             if (move.shape == MeleeShape.Spin)
             {
                 float k = Mathf.InverseLerp(move.wind, move.follow, t);
                 float total = move.to - move.from + 360f * (move.hits - 1);
                 if (!world) return Cut(move, move.from + total * k, false);
-                float lead = Mathf.Clamp01(k * 6f);
+                float early = Mathf.Clamp01(k * 6f);
                 float tail = Mathf.Clamp01((k - 0.86f) / 0.14f);
-                MeleeMoves.Frame body = Cut(move, Mathf.Lerp(Mathf.Lerp(move.from, -24f, lead), move.to, tail), true);
+                MeleeMoves.Frame body = Cut(move, Mathf.Lerp(Mathf.Lerp(move.from, -24f, early), move.to, tail), true);
                 float whole = 360f * Mathf.Max(1, move.hits);
                 body.spin = (Mathf.Cos(move.travel * Mathf.Deg2Rad) < 0f ? -1f : 1f) * whole * (k * k * (3f - 2f * k));
                 return body;
@@ -177,7 +352,7 @@ namespace Ilhado
             if (t < move.contact)
             {
                 float k = Mathf.InverseLerp(move.wind, move.contact, t);
-                return Cut(move, move.from * (1f - Mathf.Pow(k, 1.7f)), world);
+                return Cut(move, move.from * lead * (1f - Mathf.Pow(k, 1.7f)), world);
             }
             float after = Mathf.InverseLerp(move.contact, move.follow, t);
             return Cut(move, move.to * (1f - (1f - after) * (1f - after)), world);
