@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
@@ -7,7 +8,7 @@ namespace Ilhado
         public const float half = 26f;
         const float height = 3.2f;
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             PoiLayouts.Home(b, site);
             bool desert = b.biome == Biome.Desert;
@@ -30,6 +31,7 @@ namespace Ilhado
             b.Mark(new Vector3(0f, 0f, -half), half * 2f, 0.9f, top);
             b.Mark(new Vector3(-half, 0f, 0f), 0.9f, half * 2f, top);
             b.Mark(new Vector3(half, 0f, 0f), 0.9f, half * 2f, top);
+            yield return LoadPause.slice;
             for (int corner = 0; corner < 4; corner++)
             {
                 float sx = corner % 2 == 0 ? -1f : 1f;
@@ -40,6 +42,7 @@ namespace Ilhado
                 b.Reserve(tower + new Vector3(-sx * 4.2f, 0f, sx * 0.84f), new Vector2(2.8f, 0.7f), 0f);
                 b.Reserve(tower, new Vector2(1.9f, 1.9f), 0f);
             }
+            yield return LoadPause.slice;
             var headquarters = new BuildingSpec { kind = BuildingKind.Office, width = 11f, depth = 8.4f, crates = 3, military = true };
             headquarters.style = PoiStyles.Civic(b, desert ? Swatch.Sandstone : tundra ? Swatch.PlasterCream : Swatch.PlasterWhite, desert ? Swatch.SandstoneDark : Swatch.ClothNavy, desert ? Swatch.SandstoneDark : Swatch.RoofSlate);
             if (desert)
@@ -48,7 +51,8 @@ namespace Ilhado
                 headquarters.style.roofKind = RoofKind.Flat;
             }
             headquarters.style.snow = tundra;
-            PoiLayouts.Place(b, site, new Vector3(0f, 0f, -17f), 0f, headquarters);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, new Vector3(0f, 0f, -17f), 0f, headquarters, new BuildingResult()));
+            yield return LoadPause.slice;
             var bunker = new BuildingSpec { kind = BuildingKind.Bunker, width = 8.4f, depth = 6.6f, crates = 2, military = true };
             bunker.style = PoiStyles.Civic(b, desert ? Swatch.SandstoneDark : Swatch.Concrete, Swatch.MetalDark, Swatch.ConcreteDark);
             bunker.style.finish = WallFinish.Concrete;
@@ -58,8 +62,9 @@ namespace Ilhado
             bunker.style.floorAlt = Swatch.Concrete;
             bunker.style.inner = Swatch.Concrete;
             bunker.style.foundation = Swatch.ConcreteDark;
-            PoiLayouts.Place(b, site, new Vector3(-15.4f, 0f, -15.6f), 0f, bunker);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, new Vector3(-15.4f, 0f, -15.6f), 0f, bunker, new BuildingResult()));
             b.Reserve(new Vector3(-15.4f, 0f, -15.6f), new Vector2(6.4f, 5.4f), 0f);
+            yield return LoadPause.slice;
             for (int side = -1; side <= 1; side += 2)
             {
                 var barracks = new BuildingSpec { kind = BuildingKind.Barracks, width = 12f, depth = 6.8f, crates = 2, military = true };
@@ -70,8 +75,10 @@ namespace Ilhado
                 barracks.style.snow = tundra;
                 barracks.style.floor = Swatch.PlankDark;
                 barracks.style.floorAlt = Swatch.WoodDark;
-                PoiLayouts.Place(b, site, new Vector3(side * 16.4f, 0f, 0.6f), side < 0 ? 90f : -90f, barracks);
+                yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, new Vector3(side * 16.4f, 0f, 0.6f), side < 0 ? 90f : -90f, barracks, new BuildingResult()));
+                yield return LoadPause.slice;
             }
+            yield return LoadPause.slice;
             var garage = new BuildingSpec { kind = BuildingKind.Warehouse, width = 12.4f, depth = 9.6f, crates = 2, military = true };
             garage.style = PoiStyles.Civic(b, desert ? Swatch.SandstoneDark : Swatch.Concrete, Swatch.MetalPlateDark, desert ? Swatch.Sandstone : Swatch.MetalPlateDark);
             garage.style.finish = desert ? WallFinish.Adobe : WallFinish.Concrete;
@@ -80,10 +87,11 @@ namespace Ilhado
             garage.style.snow = tundra;
             garage.style.floor = Swatch.Concrete;
             garage.style.floorAlt = Swatch.ConcreteDark;
-            PoiLayouts.Place(b, site, new Vector3(14.4f, 0f, -15.6f), 0f, garage);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, new Vector3(14.4f, 0f, -15.6f), 0f, garage, new BuildingResult()));
             PoiLayouts.Home(b, site);
             PoiStructures.Helipad(b, new Vector3(-13.4f, 0f, 13.8f), 0f, 9f);
             b.Reserve(new Vector3(-13.4f, 0f, 13.8f), new Vector2(4.8f, 4.8f), 0f);
+            yield return LoadPause.slice;
             var heavy = new Vector3(15.2f, 0f, 13.4f);
             int draw = PoiGoods.Seed(b, heavy);
             bool outside = b.terrain.worldGeneration < 3 || PoiVehicles.ArmorFor(draw) == PoiVehicles.launcher;
@@ -105,6 +113,7 @@ namespace Ilhado
                 PoiProps.LampPost(b, new Vector3(side * 5.2f, 0f, half - 8.6f), side * -90f, owner.lampPrefab);
                 b.ReserveRound(new Vector3(side * 5.2f, 0f, half - 8.6f), 0.5f);
             }
+            yield return LoadPause.slice;
             PoiProps.Flag(b, new Vector3(0f, 0f, 2f), 9f, desert ? Swatch.ClothGreen : tundra ? Swatch.ClothRed : Swatch.ClothBlue);
             b.ReserveRound(new Vector3(0f, 0f, 2f), 0.6f);
             for (int k = 0; k < 6; k++)
@@ -115,6 +124,7 @@ namespace Ilhado
                 PoiProps.Sandbags(b, new Vector3(Mathf.Sin(a0), 0f, Mathf.Cos(a0)) * 3.2f + new Vector3(0f, 0f, 2f), new Vector3(Mathf.Sin(a1), 0f, Mathf.Cos(a1)) * 3.2f + new Vector3(0f, 0f, 2f), 2, cloth);
             }
             b.ReserveRound(new Vector3(0f, 0f, 2f), 3.6f);
+            yield return LoadPause.slice;
             Vector3 generator = new Vector3(-6.8f, 0f, -11.4f);
             if (b.TryReserve(generator, new Vector2(1.2f, 0.8f), 90f, 0.3f)) PoiStructures.Generator(b, generator, 90f);
             Vector3 barrels = new Vector3(21.6f, 0f, -8.4f);
@@ -129,6 +139,7 @@ namespace Ilhado
             if (b.TryReserve(tent, new Vector2(2.3f, 3f), 90f, 0.3f)) PoiProps.BigTent(b, tent, 90f, cloth);
             if (b.terrain.worldGeneration < 3) PoiVehicles.ArmorOutside(b, new Vector3(-10f, 0f, half + 8f), 90f, cloth, PoiGoods.Seed(b, new Vector3(-10f, 0f, half + 8f)));
             else if (outside) PoiVehicles.ArmorOutside(b, new Vector3(-10f, 0f, half + 8f), 90f, cloth, draw);
+            yield return LoadPause.slice;
             Special(b, desert, tundra, cloth);
             for (int k = 0; k < 3; k++)
             {

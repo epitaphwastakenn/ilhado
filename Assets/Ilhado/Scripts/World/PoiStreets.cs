@@ -363,17 +363,23 @@ namespace Ilhado
             return best < float.MaxValue;
         }
 
-        public static bool PlaceLot(PoiBuild b, PoiSite site, StreetPlan plan, LotSpec lot, Vector2 near, float limit)
+        public static IEnumerator<LoadPause> PlaceLot(PoiBuild b, PoiSite site, StreetPlan plan, LotSpec lot, Vector2 near, float limit, LotTally tally = null)
         {
-            if (!Find(b, plan, lot.building.width * 0.5f + lot.side, PoiLots.Depth(lot), near, limit, out Vector3 front, out float yaw)) return false;
-            PoiLots.Build(b, site, front, yaw, lot);
+            if (!Find(b, plan, lot.building.width * 0.5f + lot.side, PoiLots.Depth(lot), near, limit, out Vector3 front, out float yaw)) yield break;
+            yield return LoadPause.Run(PoiLots.Steps(b, site, front, yaw, lot));
             PoiLayouts.Home(b, site);
-            return true;
+            if (tally != null) tally.count++;
         }
 
-        public static int Fill(PoiBuild b, PoiSite site, StreetPlan plan, System.Func<PoiBuild, LotSpec> choose, float limit, int maximum)
+        public static IEnumerator<LoadPause> Fill(
+            PoiBuild b,
+            PoiSite site,
+            StreetPlan plan,
+            System.Func<PoiBuild, LotSpec> choose,
+            float limit,
+            int maximum,
+            LotTally tally)
         {
-            int total = 0;
             int offset = b.Next(0, plan.lines.Count);
             for (int k = 0; k < plan.lines.Count; k++)
             {
@@ -388,12 +394,11 @@ namespace Ilhado
                     Vector3 from = line.Point(reverse ? length : 0f, line.front, side);
                     Vector3 to = line.Point(reverse ? 0f : length, line.front, side);
                     from += (to - from).normalized * Mathf.Min(skip, length * 0.2f);
-                    total += PoiLots.Frontage(b, site, from, to, line.FacingRoad(side), choose, limit, maximum - total);
+                    yield return LoadPause.Run(PoiLots.Frontage(b, site, from, to, line.FacingRoad(side), choose, limit, maximum - tally.count, tally));
                     PoiLayouts.Home(b, site);
-                    if (total >= maximum) return total;
+                    if (tally.count >= maximum) yield break;
                 }
             }
-            return total;
         }
 
         public static bool ClearOfEntrances(PoiBuild b, Vector3 local, float margin)

@@ -383,7 +383,7 @@ namespace Ilhado
             if (mode == UiMode.Loading)
             {
                 SessionManager session = Game.session;
-                if (session != null && session.state == SessionState.Connecting) session.Leave();
+                if (session != null && (session.state == SessionState.Connecting || session.state == SessionState.Starting && WorldLoader.instance != null && WorldLoader.instance.isOpening)) session.Leave();
                 return;
             }
             UiScreen top = TopScreen();

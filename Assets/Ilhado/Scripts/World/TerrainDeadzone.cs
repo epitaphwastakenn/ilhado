@@ -59,12 +59,12 @@ namespace Ilhado
             }
         }
 
-        void PlaceGuest(int worldSeed, PoiGenerator pois)
+        IEnumerator<LoadPause> PlaceGuest(int worldSeed, PoiGenerator pois)
         {
-            if (worldGeneration != 1 || pois == null || guestChooser == null || !Deadzone.guestsAllowed || Deadzone.exists) return;
-            CollectGuestSpots(worldSeed, pois);
+            if (worldGeneration != 1 || pois == null || guestChooser == null || !Deadzone.guestsAllowed || Deadzone.exists) yield break;
+            yield return LoadPause.Work(() => CollectGuestSpots(worldSeed, pois));
             guestSlot = guestChooser(guestSpots);
-            if (guestSlot < 0 || guestSlot >= guestSpots.Count) return;
+            if (guestSlot < 0 || guestSlot >= guestSpots.Count) yield break;
             Vector3 spot = guestSpots[guestSlot];
             guestHost = guestHosts[guestSlot];
             naturalHeights = (float[])heights.Clone();
@@ -74,7 +74,7 @@ namespace Ilhado
             guestSite.info = new PoiInfo { index = guestHost >= 0 ? guestHost : pois.pois.Count, kind = PoiKind.DeadZone, name = rule.names[0], position = spot, radius = DeadzoneGround.radius };
             Flatten(new TerrainPatch { center = guestSite.center, flatRadius = DeadzoneGround.flat, blend = guestBlend, height = spot.y, flatten = true });
             StampDeadzone(guestSite);
-            if (surfaceHeights == null) return;
+            if (surfaceHeights == null) yield break;
             EachZoneVertex(guestSite, DeadzoneGround.reach + step, (index, x, z, distance) => surfaceHeights[index] = heights[index]);
         }
 
@@ -301,12 +301,12 @@ namespace Ilhado
             if (filter.TryGetComponent(out MeshRenderer skin)) skin.sharedMaterial = groundMaterial;
         }
 
-        void ScatterAround(int worldSeed, PoiGenerator pois)
+        IEnumerator<LoadPause> ScatterAround(int worldSeed, PoiGenerator pois)
         {
             if (naturalHeights == null)
             {
-                Scatter(worldSeed, pois);
-                return;
+                yield return LoadPause.Run(Scatter(worldSeed, pois));
+                yield break;
             }
             float[] stamped = heights;
             byte[] painted = paint;
@@ -314,7 +314,7 @@ namespace Ilhado
             paint = naturalPaint;
             try
             {
-                Scatter(worldSeed, pois);
+                yield return LoadPause.Run(Scatter(worldSeed, pois));
             }
             finally
             {

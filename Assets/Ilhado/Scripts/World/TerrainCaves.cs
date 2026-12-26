@@ -39,7 +39,7 @@ namespace Ilhado
         public int caveDecorTriangles { get; private set; }
         public long caveMilliseconds { get; private set; }
 
-        partial void PlanCaves(int worldSeed, PoiGenerator pois)
+        void PlanCaves(int worldSeed, PoiGenerator pois)
         {
             caveLayouts.Clear();
             caveRects.Clear();
@@ -446,7 +446,7 @@ namespace Ilhado
             points.Add(c);
         }
 
-        partial void BuildCaves()
+        IEnumerator<LoadPause> BuildCaves()
         {
             caveTriangleCount = 0;
             caveNodeCount = 0;
@@ -456,7 +456,7 @@ namespace Ilhado
             caveProps.Clear();
             caveRockTriangles = 0;
             caveDecorTriangles = 0;
-            if (caveLayouts.Count == 0) return;
+            if (caveLayouts.Count == 0) yield break;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             caveRoot = new GameObject("Cavernas");
             caveRoot.layer = Layers.world;
@@ -465,10 +465,14 @@ namespace Ilhado
             PoiGenerator pois = ResolvePois();
             var context = new CaveContext(this, pois);
             var builds = new CaveBuild[caveLayouts.Count];
+            plan.Begin(LoadStep.Caves, builds.Length * 3f + 4f);
             for (int c = 0; c < builds.Length; c++)
             {
                 builds[c] = context.Begin(caveLayouts[c], c);
-                DecorateCave(builds[c]);
+                yield return LoadPause.slice;
+                yield return LoadPause.Run(DecorateCave(builds[c]));
+                plan.Advance();
+                yield return LoadPause.slice;
             }
             var surfaces = new CaveSurface[builds.Length];
             var paints = new CavePaint[builds.Length];
@@ -476,33 +480,42 @@ namespace Ilhado
             var planes = new CavePlanes[builds.Length];
             var ground = new CaveGround(this);
             var meshers = new CaveMesher[builds.Length];
-            Parallel.For(0, builds.Length, c =>
+            yield return LoadPause.Work(() => Parallel.For(0, builds.Length, c =>
             {
                 meshers[c] = new CaveMesher(caveLayouts[c], ground, caveRects[c], step, origin);
                 if (worldGeneration < 2) solids[c] = meshers[c].Build(null);
                 surfaces[c] = meshers[c].Build(builds[c].collars);
                 solids[c] ??= surfaces[c];
-            });
-            for (int c = 0; c < builds.Length; c++) HangFromLip(builds[c], meshers[c]);
-            Parallel.For(0, builds.Length, c =>
+            }));
+            plan.Advance(2f);
+            for (int c = 0; c < builds.Length; c++)
+            {
+                HangFromLip(builds[c], meshers[c]);
+                yield return LoadPause.slice;
+            }
+            yield return LoadPause.Work(() => Parallel.For(0, builds.Length, c =>
             {
                 paints[c] = PaintSurface(builds[c], meshers[c], surfaces[c], caveRects[c]);
                 planes[c] = new CavePlanes(surfaces[c], paints[c], surfaces[c].triangles.Count);
                 AppendBoulders(builds[c], surfaces[c], paints[c]);
                 AppendDecor(builds[c], builds[c].stone, true, surfaces[c], paints[c]);
                 AppendDecor(builds[c], builds[c].decor, false, surfaces[c], paints[c]);
-            });
+            }));
+            plan.Advance(2f);
             var colliderMeshes = new List<Mesh>();
             var colliders = new List<MeshCollider>();
             for (int c = 0; c < builds.Length; c++)
             {
-                AddCaveSurface(builds[c], surfaces[c], paints[c], planes[c]);
-                AddCaveColliders(builds[c], solids[c], colliderMeshes, colliders);
+                yield return LoadPause.Run(AddCaveSurface(builds[c], surfaces[c], paints[c], planes[c]));
+                plan.Advance();
+                yield return LoadPause.Run(AddCaveColliders(builds[c], solids[c], colliderMeshes, colliders));
                 RegisterCaveProps(builds[c], surfaces[c], FinishCave(builds[c]));
                 caveDecorTriangles += builds[c].decor.triangleCount + builds[c].stone.triangleCount;
                 foreach (CaveBoulder boulder in builds[c].boulders) caveRockTriangles += boulder.shape.triangles.Length / 3;
+                plan.Advance();
+                yield return LoadPause.slice;
             }
-            BakeColliders(colliderMeshes, colliders);
+            yield return LoadPause.Run(BakeColliders(colliderMeshes, colliders));
             caveMilliseconds = watch.ElapsedMilliseconds;
         }
 
@@ -528,7 +541,7 @@ namespace Ilhado
             return tz * tilesX + tx;
         }
 
-        void AddCaveSurface(CaveBuild build, CaveSurface surface, CavePaint paint, CavePlanes planes)
+        IEnumerator<LoadPause> AddCaveSurface(CaveBuild build, CaveSurface surface, CavePaint paint, CavePlanes planes)
         {
             List<Vector3> vertices = surface.vertices;
             List<int> triangles = surface.triangles;
@@ -561,11 +574,12 @@ namespace Ilhado
                     build.tiles.Add(new CaveTileMesh { mesh = mesh, triangles = rockTiles[tile] });
                 }
                 if (earthTiles[tile] != null) AddCaveTile(build, tiles.Earth(earthTiles[tile], this), "Chao " + tile, groundMaterial);
+                yield return LoadPause.slice;
             }
             caveTriangleCount += triangles.Count / 3;
         }
 
-        void AddCaveColliders(CaveBuild build, CaveSurface surface, List<Mesh> colliderMeshes, List<MeshCollider> colliders)
+        IEnumerator<LoadPause> AddCaveColliders(CaveBuild build, CaveSurface surface, List<Mesh> colliderMeshes, List<MeshCollider> colliders)
         {
             List<Vector3> vertices = surface.vertices;
             List<int> triangles = surface.triangles;
@@ -596,6 +610,7 @@ namespace Ilhado
                 meshCollider.cookingOptions = colliderCooking;
                 colliderMeshes.Add(mesh);
                 colliders.Add(meshCollider);
+                yield return LoadPause.slice;
             }
         }
 

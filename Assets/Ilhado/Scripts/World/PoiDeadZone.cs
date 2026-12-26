@@ -15,25 +15,30 @@ namespace Ilhado
         const float annexBaseGap = 34f;
         const float annexAltarGap = 40f;
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             DeadzoneLibrary library = DeadzoneLibrary.instance;
             if (site.layout == TerrainGenerator.annexLayout)
             {
                 GameObject[] districts = library != null ? library.PlacesFor(b.biome).districts : null;
-                if (districts == null || site.theme < 0 || site.theme >= districts.Length) return;
+                if (districts == null || site.theme < 0 || site.theme >= districts.Length) yield break;
                 Furnish(b, owner, districts[site.theme], site.info.position, site.yaw, site.info.radius + 16f);
-                return;
+                yield break;
             }
             b.Frame(site.info.position, site.yaw);
             b.MarkRound(Vector3.zero, 5f, Swatch.Poison);
             GameObject prefab = library != null ? library.SetFor(b.biome) : null;
             Furnish(b, owner, prefab, site.info.position, site.yaw, DeadzoneGround.radius);
+            yield return LoadPause.slice;
             bool wide = Deadzone.wide;
-            if (!wide) return;
+            if (!wide) yield break;
             IReadOnlyList<DeadzoneDistrict> places = b.terrain.deadzoneDistricts;
-            for (int i = 0; i < places.Count; i++) Furnish(b, owner, places[i].prefab, places[i].position, places[i].yaw, places[i].flat + 6f);
-            DeadzoneLitter.Scatter(b, site, library.PlacesFor(b.biome));
+            for (int i = 0; i < places.Count; i++)
+            {
+                Furnish(b, owner, places[i].prefab, places[i].position, places[i].yaw, places[i].flat + 6f);
+                yield return LoadPause.slice;
+            }
+            yield return LoadPause.Run(DeadzoneLitter.Scatter(b, site, library.PlacesFor(b.biome)));
             b.Frame(site.info.position, site.yaw);
         }
 
@@ -43,6 +48,7 @@ namespace Ilhado
             GameObject instance = b.Place(prefab, Vector3.zero, 0f);
             DeadzoneSet set = instance != null ? instance.GetComponent<DeadzoneSet>() : null;
             if (set == null) return;
+            b.terrain.Hold(instance.GetComponent<DeadzoneAtmosphere>());
             Deadzone.Adopt(set, position, yaw, reach);
             DeadzoneAtmosphere.Join(set);
             for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);

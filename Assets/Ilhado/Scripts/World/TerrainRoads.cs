@@ -26,7 +26,7 @@ namespace Ilhado
 
         public void ForgetRoadHeights() => roadHeights = null;
 
-        public void AddRoadColliders(Transform parent, List<Vector3> points, List<int> triangles)
+        public IEnumerator<LoadPause> AddRoadColliders(Transform parent, List<Vector3> points, List<int> triangles)
         {
             const float cell = 96f;
             var groups = new SortedDictionary<int, List<int>>();
@@ -68,8 +68,9 @@ namespace Ilhado
                 meshCollider.cookingOptions = colliderCooking;
                 meshes.Add(mesh);
                 colliders.Add(meshCollider);
+                yield return LoadPause.slice;
             }
-            BakeColliders(meshes, colliders);
+            yield return LoadPause.Run(BakeColliders(meshes, colliders));
         }
 
         bool RoadWithin(Vector2 point, float margin)

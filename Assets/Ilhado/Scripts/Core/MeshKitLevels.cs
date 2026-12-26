@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,10 +17,10 @@ namespace Ilhado
         {
             ranges.Add(new MeshLodRange((uint)0, (uint)written));
             int slots = Mathf.NextPowerOfTwo(size * 2);
-            int[] parent = ArrayPool<int>.Shared.Rent(size);
-            int[] table = ArrayPool<int>.Shared.Rent(slots);
-            Vector3[] low = ArrayPool<Vector3>.Shared.Rent(size);
-            Vector3[] high = ArrayPool<Vector3>.Shared.Rent(size);
+            int[] parent = Stash<int>.Rent(size);
+            int[] table = Stash<int>.Rent(slots);
+            Vector3[] low = Stash<Vector3>.Rent(size);
+            Vector3[] high = Stash<Vector3>.Rent(size);
             System.Array.Clear(table, 0, slots);
             for (int i = 0; i < size; i++)
             {
@@ -53,9 +52,9 @@ namespace Ilhado
                 int start = end;
                 if (corners.Length < end + before)
                 {
-                    int[] wider = ArrayPool<int>.Shared.Rent(end + before);
+                    int[] wider = Stash<int>.Rent(end + before);
                     System.Array.Copy(corners, wider, end);
-                    ArrayPool<int>.Shared.Return(corners);
+                    Stash<int>.Return(corners);
                     corners = wider;
                 }
                 for (int i = 0; i < written; i += 3)
@@ -76,10 +75,10 @@ namespace Ilhado
                 ranges.Add(new MeshLodRange((uint)start, (uint)count));
                 before = count;
             }
-            ArrayPool<int>.Shared.Return(parent);
-            ArrayPool<int>.Shared.Return(table);
-            ArrayPool<Vector3>.Shared.Return(low);
-            ArrayPool<Vector3>.Shared.Return(high);
+            Stash<int>.Return(parent);
+            Stash<int>.Return(table);
+            Stash<Vector3>.Return(low);
+            Stash<Vector3>.Return(high);
             return end;
         }
     }

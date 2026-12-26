@@ -46,7 +46,7 @@ namespace Ilhado
             public DeadzoneSet set;
         }
 
-        public static void Scatter(PoiBuild b, PoiSite site, DeadzoneLibrary.Place place)
+        public static IEnumerator<LoadPause> Scatter(PoiBuild b, PoiSite site, DeadzoneLibrary.Place place)
         {
             var random = new System.Random(WorldNoise.Combine(site.seed, 33391));
             var taken = new List<Vector3>();
@@ -69,10 +69,12 @@ namespace Ilhado
                     if (roadside[i].set.danger == 1) yaw = Mathf.Atan2(-side.x, -side.y) * Mathf.Rad2Deg + Next(random, -14f, 14f);
                     if (!Open(b.terrain, site, point, roadside[i].set.flat, taken)) continue;
                     if (Drop(b, site, roadside[i], point, yaw, cells, taken)) n++;
+                    yield return LoadPause.slice;
                 }
             }
             Dictionary<string, Kind> named = Names(place.litter);
             Gather(b, site, named, random, cells, taken);
+            yield return LoadPause.slice;
             float total = 0f;
             for (int i = 0; i < wild.Count; i++) total += wild[i].set.weight;
             for (int n = 0, attempt = 0; n < scatterTarget && attempt < scatterTarget * 5 && total > 0f; attempt++)
@@ -86,8 +88,10 @@ namespace Ilhado
                 while (kind < wild.Count - 1 && pick > wild[kind].set.weight) pick -= wild[kind++].set.weight;
                 if (!Open(b.terrain, site, point, wild[kind].set.flat, taken)) continue;
                 if (Drop(b, site, wild[kind], point, yaw, cells, taken)) n++;
+                yield return LoadPause.slice;
             }
             Border(b, site, place.border, random, cells);
+            yield return LoadPause.slice;
             foreach (DeadzoneSet cell in cells.Values) DeadzoneAtmosphere.Join(cell);
         }
 

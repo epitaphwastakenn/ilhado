@@ -26,17 +26,23 @@ namespace Ilhado
             }
         }
 
-        public static void Build(PoiBuild b, RoadNetwork network, IReadOnlyList<PoiSite> sites)
+        public static IEnumerator<LoadPause> Build(PoiBuild b, RoadNetwork network, IReadOnlyList<PoiSite> sites)
         {
             Look look = LookFor(b.biome);
-            for (int j = 0; j < network.joints.Count; j++) Crossing(b, network, sites, j, look);
+            for (int j = 0; j < network.joints.Count; j++)
+            {
+                Crossing(b, network, sites, j, look);
+                yield return LoadPause.slice;
+            }
             for (int i = 0; i < network.lines.Count; i++)
             {
                 RoadLine line = network.lines[i];
                 if (line.site >= 0) continue;
                 if (line.startSite >= 0 && sites[line.startSite].streets != null) Welcome(b, network, line, 0f, sites[line.startSite], look);
                 if (line.endSite >= 0 && sites[line.endSite].streets != null) Welcome(b, network, line, line.length, sites[line.endSite], look);
+                yield return LoadPause.slice;
                 if (line.kind == RoadClass.Highway) Sides(b, network, line);
+                yield return LoadPause.slice;
             }
             for (int i = 0; i < network.caps.Count; i++) Turn(b, network.caps[i]);
         }

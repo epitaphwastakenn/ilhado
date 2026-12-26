@@ -1,4 +1,3 @@
-using System.Buffers;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -51,8 +50,8 @@ namespace Ilhado
                     mesh.SetLods(levels, 0);
                 }
                 mesh.bounds = bounds;
-                ArrayPool<Packed>.Shared.Return(points);
-                ArrayPool<int>.Shared.Return(corners);
+                Stash<Packed>.Return(points);
+                Stash<int>.Return(corners);
                 return mesh;
             }
         }
@@ -62,15 +61,18 @@ namespace Ilhado
             readonly Task<List<Piece>> work;
             readonly string name;
 
+            public Task task => work;
+            public bool isDone => work.IsCompleted;
+
             public Packing(MeshKit kit, string name, float cell, float[] sizes)
             {
                 this.name = name;
                 int points = kit.vertices.Count;
                 int corners = kit.indices.Count;
-                Vector3[] positions = ArrayPool<Vector3>.Shared.Rent(points);
-                Vector3[] directions = ArrayPool<Vector3>.Shared.Rent(points);
-                Vector2[] tones = ArrayPool<Vector2>.Shared.Rent(points);
-                int[] sources = ArrayPool<int>.Shared.Rent(corners);
+                Vector3[] positions = Stash<Vector3>.Rent(points);
+                Vector3[] directions = Stash<Vector3>.Rent(points);
+                Vector2[] tones = Stash<Vector2>.Rent(points);
+                int[] sources = Stash<int>.Rent(corners);
                 kit.vertices.CopyTo(positions);
                 kit.normals.CopyTo(directions);
                 kit.uvs.CopyTo(tones);
@@ -78,10 +80,18 @@ namespace Ilhado
                 work = Task.Run(() => Prepare(points, corners / 3, cell, sizes, positions, directions, tones, sources));
             }
 
+            public int count => work.Result.Count;
+
             public void Finish(List<Mesh> output)
             {
-                List<Piece> ready = work.Result;
-                for (int i = 0; i < ready.Count; i++) output.Add(ready[i].ToMesh(name));
+                for (int i = 0; i < count; i++) output.Add(Take(i));
+            }
+
+            public Mesh Take(int index)
+            {
+                Mesh mesh = work.Result[index].ToMesh(name);
+                work.Result[index] = null;
+                return mesh;
             }
         }
 
@@ -100,13 +110,13 @@ namespace Ilhado
             Vector2[] tones,
             int[] sources)
         {
-            int[] order = ArrayPool<int>.Shared.Rent(count);
-            int[] remap = ArrayPool<int>.Shared.Rent(points);
-            Packed[] raw = ArrayPool<Packed>.Shared.Rent(points);
+            int[] order = Stash<int>.Rent(count);
+            int[] remap = Stash<int>.Rent(points);
+            Packed[] raw = Stash<Packed>.Rent(points);
             Compress(points, positions, directions, tones, raw, remap);
-            ArrayPool<Vector3>.Shared.Return(positions);
-            ArrayPool<Vector3>.Shared.Return(directions);
-            ArrayPool<Vector2>.Shared.Return(tones);
+            Stash<Vector3>.Return(positions);
+            Stash<Vector3>.Return(directions);
+            Stash<Vector2>.Return(tones);
             List<int> ends = Sort(cell, count, sources, raw, order);
             var output = new List<Piece>(ends.Count);
             int start = 0;
@@ -115,10 +125,10 @@ namespace Ilhado
                 output.Add(Weld(order, start, ends[i], sources, raw, remap, points, sizes));
                 start = ends[i];
             }
-            ArrayPool<int>.Shared.Return(order);
-            ArrayPool<int>.Shared.Return(remap);
-            ArrayPool<int>.Shared.Return(sources);
-            ArrayPool<Packed>.Shared.Return(raw);
+            Stash<int>.Return(order);
+            Stash<int>.Return(remap);
+            Stash<int>.Return(sources);
+            Stash<Packed>.Return(raw);
             return output;
         }
 
@@ -156,7 +166,7 @@ namespace Ilhado
                 ends.Add(count);
                 return ends;
             }
-            int[] owner = ArrayPool<int>.Shared.Rent(count);
+            int[] owner = Stash<int>.Rent(count);
             var cells = new Dictionary<Vector2Int, int>();
             var last = new Vector2Int(int.MinValue, 0);
             int current = 0;
@@ -185,7 +195,7 @@ namespace Ilhado
                 ends[i] = total;
             }
             for (int i = 0; i < count; i++) order[next[owner[i]]++] = i;
-            ArrayPool<int>.Shared.Return(owner);
+            Stash<int>.Return(owner);
             return ends;
         }
 
@@ -199,8 +209,8 @@ namespace Ilhado
             int known,
             float[] sizes)
         {
-            Packed[] points = ArrayPool<Packed>.Shared.Rent(Mathf.Min(known, (to - from) * 3));
-            int[] corners = ArrayPool<int>.Shared.Rent((to - from) * 3);
+            Packed[] points = Stash<Packed>.Rent(Mathf.Min(known, (to - from) * 3));
+            int[] corners = Stash<int>.Rent((to - from) * 3);
             int size = 0;
             int written = 0;
             var low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);

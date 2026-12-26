@@ -13,6 +13,7 @@ namespace Ilhado
     {
         public const int protocolVersion = 1;
         const string payloadTag = "ILHADO";
+        const string askMark = "?";
         const int maxPayloadBytes = 512;
         const int connectionTagLength = 16;
 
@@ -64,9 +65,21 @@ namespace Ilhado
         const float entryShield = 10f;
         const float guestPatience = 60f;
 
+        const float calmStep = 0.05f;
+        const float calmPatience = 2.5f;
+        const int calmTarget = 5;
+
         float waited;
+        float calmClock;
+        float longestEntry;
+        int calmFrames;
         float readySince = -1f;
         MenuStage menuStage;
+        WorldLoader loader;
+        WorldTicket invitation;
+        bool hasTicket;
+        bool asking;
+        bool joinPending;
         string pendingMessage;
         string refusedVersion;
 
@@ -77,6 +90,9 @@ namespace Ilhado
         public bool isHosting => hosting && manager != null && manager.IsHost;
         public bool isWorldContentReady => worldContentReady;
         public LanDiscovery discovery { get; private set; }
+        public HostChoices choices { get; private set; }
+        public bool isAsking => asking;
+        public string worldLabel => hosting ? config.worldName : hasTicket ? invitation.worldName : string.Empty;
         public static string versionText => Version();
 
         public event Action<SessionState> stateChanged;
@@ -92,6 +108,7 @@ namespace Ilhado
             if (menuCamera != null) menuCamera.farClipPlane = menuViewDistance;
             Subscribe();
             discovery = gameObject.AddComponent<LanDiscovery>();
+            loader = gameObject.AddComponent<WorldLoader>();
             menuStage = gameObject.AddComponent<MenuStage>();
             Application.quitting += OnQuitting;
         }
@@ -121,6 +138,11 @@ namespace Ilhado
             {
                 backdropPending = false;
                 GenerateBackdrop();
+            }
+            if (joinPending && !manager.IsListening && !manager.ShutdownInProgress)
+            {
+                joinPending = false;
+                if (!Dial()) ReturnToMenu("Falha ao conectar: não deu para falar com " + joinAddress + ".");
             }
             if (state == SessionState.Starting && worldSpawnDelay > 0)
             {
@@ -187,31 +209,61 @@ namespace Ilhado
             joinPort = port;
             joinAddress = target;
             ResetSessionFlags();
-            PrepareTransport(target, port, null);
-            PrepareConfig();
+            loader.Cancel();
+            asking = true;
             SetState(SessionState.Connecting);
             Status("Conectando a " + target + ":" + port + "...");
-            bool started;
+            if (Dial()) return true;
+            asking = false;
+            ReturnToMenu("Falha ao conectar: endereço inválido (" + target + ").");
+            return false;
+        }
+
+        bool Dial()
+        {
+            PrepareTransport(joinAddress, joinPort, null);
+            PrepareConfig();
             try
             {
-                started = manager.StartClient();
+                return manager.StartClient();
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception);
-                started = false;
+                return false;
             }
-            if (started) return true;
-            SetState(SessionState.Menu);
-            pendingMessage = null;
-            Status("Falha ao conectar: endereço inválido (" + target + ").");
-            return false;
+        }
+
+        void LoadInvitation()
+        {
+            MapDefinition map = Game.data != null && invitation.mapIndex >= 0 && invitation.mapIndex < Game.data.maps.Length ? Game.data.maps[invitation.mapIndex] : null;
+            if (map == null || Game.terrain == null)
+            {
+                ReturnToMenu("Falha ao conectar: este jogo não tem o mapa do host.");
+                return;
+            }
+            Status("Gerando o mundo...");
+            WorldTicket ticket = invitation;
+            loader.Begin(new LoadRequest { ticket = ticket, map = map, complete = true, guestChooser = spots => ticket.deadzoneSlot, annexChooser = spots => ticket.deadzoneAnnexes }, fine =>
+            {
+                if (!fine)
+                {
+                    ReturnToMenu("Falha ao gerar o mundo. Veja o log.");
+                    return;
+                }
+                Game.terrain.ticket = ticket;
+                joinPending = true;
+                waited = 0f;
+                Status("Entrando no mundo...");
+            });
         }
 
         public void Leave()
         {
             if (state == SessionState.Menu || state == SessionState.Leaving) return;
             leaveRequested = true;
+            loader.Cancel();
+            joinPending = false;
             bool server = manager != null && manager.IsServer;
             if (server && worldContentReady && Game.save != null) Game.save.SaveWorld();
             SetState(SessionState.Leaving);
@@ -307,7 +359,7 @@ namespace Ilhado
 
         public void OnWorldSpawned(WorldState world)
         {
-            if (state == SessionState.Connecting) Status("Gerando o mundo...");
+            if (state == SessionState.Connecting) Status("Recebendo o mundo...");
         }
 
         public void OnWorldContentReady(WorldState world)
@@ -346,6 +398,8 @@ namespace Ilhado
             return true;
         }
 
+        static bool loopbackOnly => Array.IndexOf(Environment.GetCommandLineArgs(), "-loopback") >= 0;
+
         bool StartHosting(WorldConfig worldConfig)
         {
             if (worldStatePrefab == null || Game.data == null || Game.data.Map(worldConfig.mapIndex) == null)
@@ -357,10 +411,42 @@ namespace Ilhado
             config = worldConfig;
             hosting = true;
             ResetSessionFlags();
-            PrepareTransport("127.0.0.1", port, System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-loopback") >= 0 ? "127.0.0.1" : "0.0.0.0");
+            PrepareTransport("127.0.0.1", port, loopbackOnly ? "127.0.0.1" : "0.0.0.0");
             PrepareConfig();
             SetState(SessionState.Starting);
+            choices = new HostChoices(Game.save != null ? Game.save.current : null);
+            if (!NetAddresses.IsFree(port, loopbackOnly))
+            {
+                ReturnToMenu("Falha ao hospedar: a porta " + port + " pode estar em uso (outro Ilhado aberto?).");
+                return false;
+            }
             Status("Gerando o mundo...");
+            if (Game.terrain == null)
+            {
+                OpenHost();
+                return true;
+            }
+            var ticket = new WorldTicket { mapIndex = config.mapIndex, seed = config.seed, worldGeneration = config.worldGeneration };
+            HostChoices chosen = choices;
+            loader.Begin(new LoadRequest { ticket = ticket, map = Game.data.Map(config.mapIndex), complete = true, guestChooser = chosen.ChooseDeadzone, annexChooser = chosen.ChooseAnnexes }, fine =>
+            {
+                if (!fine)
+                {
+                    ReturnToMenu("Falha ao gerar o mundo. Veja o log.");
+                    return;
+                }
+                ticket.deadzoneSlot = chosen.deadzoneSlot;
+                ticket.deadzoneAnnexes = chosen.deadzoneAnnexes;
+                Game.terrain.ticket = ticket;
+                OpenHost();
+            });
+            return true;
+        }
+
+        void OpenHost()
+        {
+            waited = 0f;
+            Status("Abrindo o mundo...");
             bool started;
             try
             {
@@ -375,14 +461,9 @@ namespace Ilhado
             {
                 worldSpawnDelay = 2;
                 Debug.Log("[Sessão] Hospedando \"" + config.worldName + "\" na porta " + port + " (mapa " + config.mapIndex + ", semente " + config.seed + ").");
-                return true;
+                return;
             }
-            hosting = false;
-            SetState(SessionState.Menu);
-            pendingMessage = null;
-            if (Game.save != null) Game.save.EndSession();
-            Status("Falha ao hospedar: a porta " + port + " pode estar em uso (outro Ilhado aberto?).");
-            return false;
+            ReturnToMenu("Falha ao hospedar: a porta " + port + " pode estar em uso (outro Ilhado aberto?).");
         }
 
         void PrepareTransport(string address, ushort targetPort, string listenAddress)
@@ -400,7 +481,7 @@ namespace Ilhado
             if (networkConfig != null)
             {
                 networkConfig.ConnectionApproval = true;
-                networkConfig.ConnectionData = BuildPayload(hosting ? string.Empty : joinAddress, joinPort);
+                networkConfig.ConnectionData = BuildPayload(hosting ? string.Empty : joinAddress, joinPort, asking);
             }
             manager.ConnectionApprovalCallback = ApproveConnection;
         }
@@ -469,10 +550,16 @@ namespace Ilhado
 
         void UpdateLoading()
         {
+            if (loader.isRunning || joinPending)
+            {
+                waited = 0f;
+                return;
+            }
             bool ready = Game.localPlayer != null && Game.world != null && Game.world.isReady;
             if (ready && !hosting && Game.localPlayer.motor != null && Game.localPlayer.motor.isPlaced) placedLocally = true;
             if (ready && placedLocally)
             {
+                if (!IsCalm()) return;
                 EnterGame();
                 return;
             }
@@ -492,8 +579,19 @@ namespace Ilhado
             Leave();
         }
 
+        bool IsCalm()
+        {
+            calmClock += Mathf.Min(Time.unscaledDeltaTime, longestStep);
+            longestEntry = Mathf.Max(longestEntry, Time.unscaledDeltaTime);
+            calmFrames = Time.unscaledDeltaTime < calmStep ? calmFrames + 1 : 0;
+            if (calmClock > calmPatience) return true;
+            bool stocked = !hosting || GroundLoot.instance == null || GroundLoot.instance.isPopulated;
+            return stocked && calmFrames >= calmTarget;
+        }
+
         void EnterGame()
         {
+            Debug.Log("[Sessão] Dentro do mundo; acomodação de " + Mathf.RoundToInt(calmClock * 1000f) + " ms, maior quadro " + Mathf.RoundToInt(longestEntry * 1000f) + " ms.");
             readySince = -1f;
             SetState(SessionState.InGame);
             if (!hosting)
@@ -540,8 +638,14 @@ namespace Ilhado
             worldContentReady = false;
             placedLocally = false;
             readySince = -1f;
+            calmClock = longestEntry = 0f;
+            calmFrames = 0;
             worldSpawnDelay = 0;
             pendingMessage = null;
+            asking = false;
+            hasTicket = false;
+            joinPending = false;
+            choices = null;
             namesByClient.Clear();
             tagsByClient.Clear();
             identifiedPlayers.Clear();
@@ -571,22 +675,18 @@ namespace Ilhado
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null || Game.terrain == null || Game.data == null) return;
             MapDefinition map = Game.data.Map(0);
             if (map == null) return;
-            try
+            loader.Begin(new LoadRequest { ticket = new WorldTicket { seed = backdropSeed, worldGeneration = SaveMigration.adaptedGeneration }, map = map }, fine =>
             {
-                Game.terrain.GenerateWorld(map, backdropSeed, SaveMigration.adaptedGeneration);
-                if (Game.dayNight != null) Game.dayNight.Refresh();
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-            }
+                if (fine && Game.dayNight != null) Game.dayNight.Refresh();
+            });
         }
 
         void UpdateMenuCamera(float deltaTime)
         {
             if (menuCamera == null) return;
             bool show = Game.localPlayer == null;
-            if (menuCamera.enabled != show) menuCamera.enabled = show;
+            bool render = show && !loader.isOpening && state != SessionState.Starting && state != SessionState.Connecting;
+            if (menuCamera.enabled != render) menuCamera.enabled = render;
             if (menuListener != null && menuListener.enabled != show) menuListener.enabled = show;
             if (!show) menuStage.Rest();
             else if (orbitMenuCamera) menuStage.Drive(menuCamera, deltaTime);
@@ -682,6 +782,11 @@ namespace Ilhado
                 Debug.Log("[Sessão] Cliente " + clientId + " desconectado" + (string.IsNullOrEmpty(name) ? "." : " (" + name + ")."));
                 return;
             }
+            if (asking && !leaveRequested && WorldTicket.TryRead(NetText.StripReasonMarker(manager.DisconnectReason), out invitation))
+            {
+                hasTicket = true;
+                return;
+            }
             if (string.IsNullOrEmpty(pendingMessage)) pendingMessage = DescribeDisconnect(manager.DisconnectReason);
         }
 
@@ -692,6 +797,12 @@ namespace Ilhado
 
         void HandleClientStopped(bool wasHost)
         {
+            if (asking && hasTicket && !leaveRequested && !quitting)
+            {
+                asking = false;
+                LoadInvitation();
+                return;
+            }
             FinishSession();
         }
 
@@ -715,7 +826,7 @@ namespace Ilhado
                 response.Approved = true;
                 return;
             }
-            string rejection = Rejection(request.Payload, request.ClientNetworkId, out string tag);
+            string rejection = Rejection(request.Payload, request.ClientNetworkId, out string tag, out bool asks);
             if (rejection == null)
             {
                 response.Approved = true;
@@ -726,6 +837,11 @@ namespace Ilhado
             response.Approved = false;
             response.CreatePlayerObject = false;
             response.Reason = NetText.reasonMarker + rejection;
+            if (asks)
+            {
+                Debug.Log("[Sessão] O cliente " + request.ClientNetworkId + " perguntou qual é o mundo.");
+                return;
+            }
             Debug.Log("[Sessão] Conexão recusada (cliente " + request.ClientNetworkId + "): " + rejection);
         }
 
@@ -743,17 +859,19 @@ namespace Ilhado
             manager.DisconnectClient(lost);
         }
 
-        string Rejection(byte[] payload, ulong newcomer, out string tag)
+        string Rejection(byte[] payload, ulong newcomer, out string tag, out bool asks)
         {
-            if (!ParsePayload(payload, out string version, out tag)) return "cliente incompatível com este host.";
+            if (!ParsePayload(payload, out string version, out tag, out asks)) return "cliente incompatível com este host.";
             string hostVersion = Version();
             if (version != hostVersion) return "versão diferente do host (host " + hostVersion + ", você " + version + "). Usem a mesma versão do jogo.";
             if (state == SessionState.Leaving || manager.ShutdownInProgress) return "o host está fechando o mundo.";
             if (tag.Length != connectionTagLength) return "cliente incompatível com este host.";
-            DropLostConnection(newcomer, tag);
+            if (!asks) DropLostConnection(newcomer, tag);
             int limit = Mathf.Max(1, maxPlayers);
-            if (manager.ConnectedClientsIds.Count + approvedPending.Count >= limit) return "servidor cheio (" + limit + " jogadores).";
-            return null;
+            bool returning = asks && tagsByClient.ContainsValue(tag);
+            if (!returning && manager.ConnectedClientsIds.Count + approvedPending.Count >= limit) return "servidor cheio (" + limit + " jogadores).";
+            if (!asks) return null;
+            return Game.world != null && Game.world.isReady ? Game.world.ticket.Write() : "o host ainda está abrindo o mundo, tente de novo em instantes.";
         }
 
         string DescribeDisconnect(string reason)
@@ -777,14 +895,15 @@ namespace Ilhado
 
         static string Version() => protocolVersion + "-" + Application.version;
 
-        static byte[] BuildPayload(string address, ushort port)
+        static byte[] BuildPayload(string address, ushort port, bool asks)
         {
-            string text = payloadTag + "|" + Version() + "|" + PlayerIdentity.ConnectionTag(address, port) + "|" + NetText.CleanPlayerName(GameSettings.playerName);
+            string text = payloadTag + "|" + Version() + "|" + PlayerIdentity.ConnectionTag(address, port) + "|" + (asks ? askMark : string.Empty) + "|" + NetText.CleanPlayerName(GameSettings.playerName);
             return Encoding.UTF8.GetBytes(text);
         }
 
-        static bool ParsePayload(byte[] payload, out string version, out string tag)
+        static bool ParsePayload(byte[] payload, out string version, out string tag, out bool asks)
         {
+            asks = false;
             version = string.Empty;
             tag = string.Empty;
             if (payload == null || payload.Length == 0 || payload.Length > maxPayloadBytes) return false;
@@ -797,10 +916,12 @@ namespace Ilhado
             {
                 return false;
             }
-            string[] parts = text.Split(new[] { '|' }, 4);
+            string[] parts = text.Split(new[] { '|' }, 5);
             if (parts.Length < 3 || parts[0] != payloadTag) return false;
             version = parts[1];
-            if (parts.Length == 4) tag = parts[2];
+            if (parts.Length < 5) return true;
+            tag = parts[2];
+            asks = parts[3] == askMark;
             return true;
         }
     }

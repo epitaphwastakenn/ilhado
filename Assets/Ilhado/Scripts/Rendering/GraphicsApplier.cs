@@ -48,6 +48,7 @@ namespace Ilhado
         PixelRenderer watchedPixels;
         Camera smoothedCamera;
         bool resting;
+        bool loading;
 
         public static GraphicsApplier current { get; private set; }
         public SightReach sight { get; } = new SightReach();
@@ -124,7 +125,7 @@ namespace Ilhado
 
         void Update()
         {
-            if (resting == Application.isFocused) Pace();
+            if (resting == Application.isFocused || loading != isLoading) Pace();
             Light wanted = Game.dayNight != null ? Game.dayNight.sun : null;
             if (wanted != sun)
             {
@@ -158,9 +159,18 @@ namespace Ilhado
             if (Game.terrain != null && Game.terrain.isGenerated) Game.terrain.RefreshDetail();
         }
 
+        static bool isLoading => WorldLoader.instance != null && WorldLoader.instance.isOpening;
+
         void Pace()
         {
+            loading = isLoading;
             resting = !Application.isFocused && !Prefs.inSession;
+            if (loading)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                return;
+            }
             QualitySettings.vSyncCount = resting ? 0 : GraphicsOptions.syncCount;
             Application.targetFrameRate = resting ? restingRate : GraphicsOptions.frameTarget;
         }

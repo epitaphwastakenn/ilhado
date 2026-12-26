@@ -25,6 +25,19 @@ namespace Ilhado
             return cached;
         }
 
+        public static bool IsFree(ushort port, bool loopback)
+        {
+            try
+            {
+                using (var probe = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp)) probe.Bind(new IPEndPoint(loopback ? IPAddress.Loopback : IPAddress.Any, port));
+                return true;
+            }
+            catch (SocketException)
+            {
+                return false;
+            }
+        }
+
         public static bool IsGameVpn(string address) => address != null && address.StartsWith("26.", StringComparison.Ordinal);
 
         public static bool IsOtherVpn(string address) => address != null && address.StartsWith("25.", StringComparison.Ordinal);

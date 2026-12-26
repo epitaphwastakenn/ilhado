@@ -38,6 +38,13 @@ namespace Ilhado
             }
         }
 
+        public static void Keep(DeadzoneLibrary loaded)
+        {
+            if (loaded == null) return;
+            cached = loaded;
+            searched = true;
+        }
+
         public GameObject SetFor(Biome biome) => (int)biome < sets.Length ? sets[(int)biome] : null;
 
         public Place PlacesFor(Biome biome) => (int)biome < places.Length ? places[(int)biome] : default;

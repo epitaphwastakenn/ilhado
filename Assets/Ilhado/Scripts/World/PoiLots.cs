@@ -27,6 +27,11 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
+    public sealed class LotTally
+    {
+        public int count;
+    }
+
     public static class PoiLots
     {
         static readonly List<LotInfo> built = new List<LotInfo>();
@@ -64,17 +69,17 @@ namespace Ilhado
             return true;
         }
 
-        public static BuildingResult Build(PoiBuild b, PoiSite site, Vector3 front, float yaw, LotSpec lot)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, Vector3 front, float yaw, LotSpec lot)
         {
             float half = lot.building.width * 0.5f + lot.side;
             float depth = Depth(lot);
             float porch = Porch(lot);
             Vector3 center = At(front, yaw, 0f, -(lot.setback + porch + lot.building.depth * 0.5f));
-            BuildingResult result = PoiLayouts.Place(b, site, center, yaw, lot.building);
+            var result = new BuildingResult();
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, center, yaw, lot.building, result));
             b.Reserve(At(front, yaw, 0f, -depth * 0.5f), new Vector2(half, depth * 0.5f), yaw);
             built.Add(new LotInfo { front = front, yaw = yaw, halfWidth = half, depth = depth, building = result, hasDrive = HasDrive(lot), driveX = half - lot.side * 0.5f });
             if (lot.yard) Yard(b, site, front, yaw, lot, result);
-            return result;
         }
 
         static bool HasDrive(LotSpec lot) => lot.yard && lot.driveway && lot.side > 3.2f;
@@ -94,7 +99,7 @@ namespace Ilhado
             return lot;
         }
 
-        public static int Frontage(
+        public static IEnumerator<LoadPause> Frontage(
             PoiBuild b,
             PoiSite site,
             Vector3 from,
@@ -102,17 +107,18 @@ namespace Ilhado
             float yaw,
             System.Func<PoiBuild, LotSpec> choose,
             float limit,
-            int maximum = int.MaxValue)
+            int maximum,
+            LotTally tally)
         {
             Vector3 span = to - from;
             span.y = 0f;
             float length = span.magnitude;
-            if (length < 6f) return 0;
+            if (length < 6f) yield break;
             Vector3 direction = span / length;
             float cursor = 0f;
             int count = 0;
             int misses = 0;
-            if (maximum <= 0) return 0;
+            if (maximum <= 0) yield break;
             LotSpec lot = choose(b);
             while (cursor < length && misses < 60 && count < maximum)
             {
@@ -137,12 +143,13 @@ namespace Ilhado
                     misses++;
                     continue;
                 }
-                Build(b, site, front, yaw, lot);
+                yield return LoadPause.Run(Steps(b, site, front, yaw, lot));
                 count++;
+                tally.count++;
+                yield return LoadPause.slice;
                 cursor += width;
                 lot = choose(b);
             }
-            return count;
         }
 
         static void Yard(PoiBuild b, PoiSite site, Vector3 front, float yaw, LotSpec lot, BuildingResult result)

@@ -1,24 +1,36 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
 {
     public static class PoiLayouts
     {
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             b.Frame(site.info.position, site.yaw);
             Driveways(b, site, owner);
             switch (site.info.kind)
             {
-                case PoiKind.Town:
-                    PoiTown.Build(b, site, owner);
-                    break;
-                case PoiKind.Village:
-                    PoiVillage.Build(b, site, owner);
-                    break;
-                case PoiKind.Farm:
-                    PoiFarm.Build(b, site, owner);
-                    break;
+                case PoiKind.Town: return PoiTown.Steps(b, site, owner);
+                case PoiKind.Village: return PoiVillage.Steps(b, site, owner);
+                case PoiKind.DeadZone: return PoiDeadZone.Steps(b, site, owner);
+                case PoiKind.Military: return PoiMilitary.Steps(b, site, owner);
+                case PoiKind.Airfield: return PoiAirfield.Steps(b, site, owner);
+                case PoiKind.Farm: return PoiFarm.Steps(b, site, owner);
+                default: return Whole(b, site, owner);
+            }
+        }
+
+        static IEnumerator<LoadPause> Whole(PoiBuild b, PoiSite site, PoiGenerator owner)
+        {
+            Build(b, site, owner);
+            yield break;
+        }
+
+        static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        {
+            switch (site.info.kind)
+            {
                 case PoiKind.Cabin:
                     Cabin(b, site, owner);
                     break;
@@ -34,9 +46,6 @@ namespace Ilhado
                 case PoiKind.GasStation:
                     GasStation(b, site, owner);
                     break;
-                case PoiKind.Military:
-                    PoiMilitary.Build(b, site, owner);
-                    break;
                 case PoiKind.Camp:
                     PoiCamps.Enemy(b, site, owner);
                     break;
@@ -45,12 +54,6 @@ namespace Ilhado
                     break;
                 case PoiKind.BossArena:
                     PoiLandmarks.Arena(b, site, owner);
-                    break;
-                case PoiKind.DeadZone:
-                    PoiDeadZone.Build(b, site, owner);
-                    break;
-                case PoiKind.Airfield:
-                    PoiAirfield.Build(b, site, owner);
                     break;
                 default:
                     PoiLandmarks.Landmark(b, site, owner);
@@ -90,6 +93,13 @@ namespace Ilhado
 
         public static BuildingResult Place(PoiBuild b, PoiSite site, Vector3 local, float localYaw, BuildingSpec spec)
         {
+            var result = new BuildingResult();
+            LoadRun.Finish(PlaceSteps(b, site, local, localYaw, spec, result));
+            return result;
+        }
+
+        public static IEnumerator<LoadPause> PlaceSteps(PoiBuild b, PoiSite site, Vector3 local, float localYaw, BuildingSpec spec, BuildingResult result)
+        {
             Home(b, site);
             float yaw = site.yaw + localYaw;
             Quaternion turn = Quaternion.Euler(0f, localYaw, 0f);
@@ -98,9 +108,8 @@ namespace Ilhado
             float extra = spec.kind == BuildingKind.Church ? 3.6f : 0f;
             if (extra > 0f) center += turn * new Vector3(0f, 0f, extra * 0.5f);
             b.Reserve(center, half + new Vector2(0f, extra * 0.5f + (spec.porch || spec.style.porch ? 1.2f : 0.4f)), localYaw);
-            BuildingResult result = PoiBuildings.Build(b, b.World(local), yaw, spec);
+            yield return LoadPause.Run(PoiBuildings.Steps(b, b.World(local), yaw, spec, result));
             Home(b, site);
-            return result;
         }
 
         static void Outpost(PoiBuild b, PoiSite site, PoiGenerator owner)

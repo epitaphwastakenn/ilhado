@@ -40,7 +40,6 @@ namespace Ilhado
             BlurGround(kinds, groundBlurPasses, false);
             VaryGround(kinds);
             TintDeadzone();
-            UploadGround();
         }
 
         void BlurGround(byte[] kinds, int pass, bool keepEdges)

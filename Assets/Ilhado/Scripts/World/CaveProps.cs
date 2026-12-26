@@ -104,12 +104,24 @@ namespace Ilhado
             public bool Chance(float probability) => random.NextDouble() < probability;
         }
 
-        void DecorateCave(CaveBuild build)
+        IEnumerator<LoadPause> DecorateCave(CaveBuild build)
         {
             CaveLayout layout = build.layout;
-            for (int c = 0; c < layout.chambers.Count; c++) DecorateChamber(build, layout.chambers[c], c);
-            for (int t = 0; t < layout.tunnels.Count; t++) DecorateTunnel(build, layout.tunnels[t]);
-            for (int m = 0; m < layout.mouths.Count; m++) DecorateMouth(build, layout.mouths[m], m);
+            for (int c = 0; c < layout.chambers.Count; c++)
+            {
+                DecorateChamber(build, layout.chambers[c], c);
+                yield return LoadPause.slice;
+            }
+            for (int t = 0; t < layout.tunnels.Count; t++)
+            {
+                DecorateTunnel(build, layout.tunnels[t]);
+                yield return LoadPause.slice;
+            }
+            for (int m = 0; m < layout.mouths.Count; m++)
+            {
+                DecorateMouth(build, layout.mouths[m], m);
+                yield return LoadPause.slice;
+            }
         }
 
         void DecorateChamber(CaveBuild build, CaveChamber chamber, int index)

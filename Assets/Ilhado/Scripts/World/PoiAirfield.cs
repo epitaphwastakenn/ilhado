@@ -54,7 +54,7 @@ namespace Ilhado
             for (int i = 0; i < 5; i++) Spot(0f, 16f + i * 6f, 4.4f, GroundStyle.Road);
         }
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             PoiLayouts.Home(b, site);
             bool desert = b.biome == Biome.Desert;
@@ -63,9 +63,13 @@ namespace Ilhado
             Swatch wall = desert ? Swatch.Sandstone : Swatch.Concrete;
             Swatch cloth = desert ? Swatch.ClothKhaki : tundra ? Swatch.ClothWhite : Swatch.ClothOlive;
             Runway(b, owner);
+            yield return LoadPause.slice;
             Apron(b);
+            yield return LoadPause.slice;
             Hangar(b, owner, V(-44f, 0f, 22f), 20f, 14f, 7.2f, shell, wall, "3");
+            yield return LoadPause.slice;
             Hangar(b, owner, V(-20f, 0f, 21.5f), 13.6f, 16f, 6.4f, shell, wall, "2");
+            yield return LoadPause.slice;
             Hangar(b, owner, V(14.5f, 0f, 21.5f), 13.6f, 16f, 6.4f, shell, wall, "1");
             b.Reserve(V(-44f, 0f, 22f), new Vector2(11.4f, 8.5f), 0f);
             b.Reserve(V(-20f, 0f, 21.5f), new Vector2(7.8f, 9f), 0f);
@@ -73,17 +77,22 @@ namespace Ilhado
             b.Reserve(V(0f, 0f, runwayZ), new Vector2(runwayHalf + 4f, runwayWidth * 0.5f + 5f), 0f);
             b.Reserve(V(-15f, 0f, -3f), new Vector2(49f, 17f), 0f);
             b.Reserve(V(0f, 0f, 28f), new Vector2(3.6f, 14.6f), 0f);
+            yield return LoadPause.slice;
             Tower(b, owner, V(31f, 0f, 23f), wall, tundra);
             b.Reserve(V(31f, 0f, 23f), new Vector2(5f, 5f), 0f);
-            Barracks(b, site, desert, tundra);
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Barracks(b, site, desert, tundra));
             PoiLayouts.Home(b, site);
             Pad(b, V(44f, 0f, 1f), 11f);
             Pad(b, V(61f, 0f, 0f), 14.5f);
             b.Reserve(V(44f, 0f, 1f), new Vector2(6.6f, 6.6f), 0f);
             b.Reserve(V(61f, 0f, 0f), new Vector2(8.4f, 8.4f), 0f);
+            yield return LoadPause.slice;
             Planes(b);
             Fuel(b, cloth);
+            yield return LoadPause.slice;
             Yard(b, site, owner, wall, cloth, desert, tundra);
+            yield return LoadPause.slice;
             Perimeter(b, owner, wall, desert);
         }
 
@@ -447,7 +456,7 @@ namespace Ilhado
             f.Lathe(V(midX + 1.6f, deck + tall + 0.28f, midZ - 1.6f), 14, stackalloc Spin[] { new Spin(0.12f, 0f, Swatch.MetalDark), new Spin(0.1f, 0.6f, Swatch.MetalDark), new Spin(0.72f, 0.72f, Swatch.White), new Spin(0.78f, 0.98f, Swatch.White), new Spin(0.5f, 1.2f, Swatch.White), new Spin(0f, 1.3f, Swatch.White) });
         }
 
-        static void Barracks(PoiBuild b, PoiSite site, bool desert, bool tundra)
+        static IEnumerator<LoadPause> Barracks(PoiBuild b, PoiSite site, bool desert, bool tundra)
         {
             var spec = new BuildingSpec { kind = BuildingKind.Barracks, width = 12f, depth = 6.8f, crates = 2, military = true };
             spec.style = PoiStyles.Civic(b, desert ? Swatch.Sandstone : tundra ? Swatch.TimberRed : Swatch.MetalPlate, Swatch.White, desert ? Swatch.SandstoneDark : Swatch.MetalPlateDark);
@@ -457,7 +466,7 @@ namespace Ilhado
             spec.style.snow = tundra;
             spec.style.floor = Swatch.PlankDark;
             spec.style.floorAlt = Swatch.WoodDark;
-            PoiLayouts.Place(b, site, V(51f, 0f, 26f), 180f, spec);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, V(51f, 0f, 26f), 180f, spec, new BuildingResult()));
         }
 
         static void Planes(PoiBuild b)

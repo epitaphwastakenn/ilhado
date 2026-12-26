@@ -6,8 +6,12 @@ namespace Ilhado
 {
     public class LoadingScreen : UiScreen
     {
-        public float tipInterval = 6f;
-        public int dotCount = 10;
+        const float tipInterval = 7f;
+        const int dotCount = 10;
+        const float mapSide = 432f;
+        const float worldShare = 0.95f;
+        const int grainWidth = 64;
+        const int grainHeight = 36;
 
         static readonly string[] tips =
         {
@@ -43,17 +47,27 @@ namespace Ilhado
             "Aperte {Reload} enquanto arrasta um item para girá-lo no inventário."
         };
 
+        RectTransform content;
+        RectTransform mapGroup;
+        RectTransform waitGroup;
+        TextMeshProUGUI placeLabel;
+        TextMeshProUGUI percentLabel;
         TextMeshProUGUI titleLabel;
         TextMeshProUGUI statusLabel;
         TextMeshProUGUI tipLabel;
-        TextMeshProUGUI cancelLabel;
-        RectTransform spinner;
+        RectTransform cancelGroup;
+        Image barFill;
         Image[] dots;
-        RectTransform content;
+        LoadPreview preview;
+        Texture2D grain;
         string lastStatus = string.Empty;
         string shownTitle;
+        string shownPlace;
+        float shownProgress;
+        float tail;
         float tipTimer;
         float spin;
+        int shownPercent = -1;
         int tipIndex;
 
         public override bool capturesFocus => false;
@@ -61,39 +75,106 @@ namespace Ilhado
 
         protected override void Build()
         {
+            var middle = new Vector2(0.5f, 0.5f);
             UiKit.Stretch(rect);
             UiCoreStyle.Backdrop(rect);
+            BuildGrain();
             content = UiKit.CreateRect("Content", rect);
-            UiKit.Place(content, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 360f));
-            TextMeshProUGUI brand = UiCoreStyle.Line(UiCoreStyle.Text(content, "Brand", "ILHADO", 64f, UiTheme.text, TextAlignmentOptions.Center));
+            UiKit.Place(content, middle, middle, new Vector2(0f, 8f), new Vector2(1200f, 760f));
+            placeLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Place", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center));
+            UiKit.Place(placeLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 32f));
+            BuildMap(middle);
+            BuildWait(middle);
+            titleLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", string.Empty, UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Center));
+            statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Status", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center));
+            BuildTip();
+            BuildCancel();
+            GameEvents.connectionStatus += OnConnectionStatus;
+        }
+
+        void BuildGrain()
+        {
+            grain = new Texture2D(grainWidth, grainHeight, TextureFormat.RGBA32, false) { name = "FundoCarregando", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[grainWidth * grainHeight];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float roll = WorldNoise.Hash01(i % grainWidth, i / grainWidth, 80);
+                float broad = Mathf.PerlinNoise(i % grainWidth * 0.11f + 3f, i / grainWidth * 0.11f + 9f);
+                pixels[i] = new Color(0.55f, 0.72f, 0.85f, Mathf.Clamp01(roll * 0.022f + (broad - 0.4f) * 0.07f));
+            }
+            grain.SetPixels32(pixels);
+            grain.Apply(false, true);
+            RectTransform holder = UiKit.CreateRect("Grain", rect);
+            UiKit.Stretch(holder);
+            holder.SetSiblingIndex(1);
+            RawImage image = holder.gameObject.AddComponent<RawImage>();
+            image.texture = grain;
+            image.raycastTarget = false;
+        }
+
+        void BuildMap(Vector2 middle)
+        {
+            mapGroup = UiKit.CreateRect("World", content);
+            UiKit.Stretch(mapGroup);
+            percentLabel = UiCoreStyle.Line(UiCoreStyle.Text(mapGroup, "Percent", "0%", 68f, UiTheme.text, TextAlignmentOptions.Center));
+            percentLabel.fontStyle = FontStyles.Bold;
+            UiKit.Place(percentLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(500f, 84f));
+            Image frame = UiKit.Panel(mapGroup, "Frame", new Color(0.02f, 0.025f, 0.032f, 1f), false);
+            UiKit.Place(frame.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -136f), new Vector2(mapSide + 20f, mapSide + 20f));
+            UiKit.Outline(frame.rectTransform, new Color(1f, 1f, 1f, 0.16f), 2f);
+            RectTransform picture = UiKit.CreateRect("Map", frame.transform);
+            UiKit.Place(picture, middle, middle, Vector2.zero, new Vector2(mapSide, mapSide));
+            preview = picture.gameObject.AddComponent<LoadPreview>();
+            preview.Build(picture);
+            Image bar = UiKit.Bar(mapGroup, "Bar", UiTheme.accent, out barFill);
+            UiKit.Place(bar.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -(136f + mapSide + 32f)), new Vector2(mapSide + 20f, 10f));
+        }
+
+        void BuildWait(Vector2 middle)
+        {
+            waitGroup = UiKit.CreateRect("Wait", content);
+            UiKit.Stretch(waitGroup);
+            TextMeshProUGUI brand = UiCoreStyle.Line(UiCoreStyle.Text(waitGroup, "Brand", "ILHADO", 64f, UiTheme.text, TextAlignmentOptions.Center));
             brand.fontStyle = FontStyles.Bold;
             brand.characterSpacing = 12f;
-            UiKit.Place(brand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1200f, 80f));
-            spinner = UiKit.CreateRect("Spinner", content);
-            UiKit.Place(spinner, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(64f, 64f));
-            dots = new Image[Mathf.Max(3, dotCount)];
+            UiKit.Place(brand.rectTransform, middle, middle, new Vector2(0f, 150f), new Vector2(1200f, 80f));
+            RectTransform spinner = UiKit.CreateRect("Spinner", waitGroup);
+            UiKit.Place(spinner, middle, middle, new Vector2(0f, 40f), new Vector2(64f, 64f));
+            dots = new Image[dotCount];
             for (int i = 0; i < dots.Length; i++)
             {
                 float angle = i * Mathf.PI * 2f / dots.Length;
                 Image dot = UiKit.Panel(spinner, "Dot" + i, UiTheme.accent, false);
                 dot.sprite = UiCoreStyle.circleSprite;
-                UiKit.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * 26f, new Vector2(9f, 9f));
+                UiKit.Place(dot.rectTransform, middle, middle, new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * 26f, new Vector2(9f, 9f));
                 dots[i] = dot;
             }
-            titleLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Title", string.Empty, UiTheme.headerSize, UiTheme.text, TextAlignmentOptions.Center));
-            UiKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1200f, 44f));
-            statusLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Status", string.Empty, UiTheme.bodySize, UiTheme.textDim, TextAlignmentOptions.Center));
-            UiKit.Place(statusLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(1200f, 32f));
-            cancelLabel = UiCoreStyle.Line(UiCoreStyle.Text(content, "Cancel", "O mundo é gerado no seu computador: a tela pode parar por até um minuto. Esc para cancelar.", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Center));
-            UiKit.Place(cancelLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(1200f, 28f));
-            tipLabel = UiCoreStyle.Text(rect, "Tip", string.Empty, UiTheme.bodySize, UiTheme.textSoft, TextAlignmentOptions.Center);
-            UiKit.Place(tipLabel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1300f, 70f));
-            GameEvents.connectionStatus += OnConnectionStatus;
+        }
+
+        void BuildTip()
+        {
+            RectTransform group = UiKit.CreateRect("Tip", rect);
+            UiKit.Place(group, Vector2.zero, Vector2.zero, new Vector2(56f, 44f), new Vector2(560f, 118f));
+            Image mark = UiKit.Panel(group, "Mark", UiTheme.accent, false);
+            UiKit.Place(mark.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(4f, 118f));
+            TextMeshProUGUI caption = UiCoreStyle.SectionText(group, "Caption", "Dica");
+            UiKit.Place(caption.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, 0f), new Vector2(300f, 22f));
+            tipLabel = UiCoreStyle.Text(group, "Text", string.Empty, 19f, UiTheme.textSoft, TextAlignmentOptions.TopLeft);
+            UiKit.Place(tipLabel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(20f, -28f), new Vector2(540f, 90f));
+        }
+
+        void BuildCancel()
+        {
+            cancelGroup = UiKit.CreateRect("Cancel", rect);
+            UiKit.Place(cancelGroup, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-56f, 44f), new Vector2(360f, 32f));
+            TextMeshProUGUI label = UiCoreStyle.Line(UiCoreStyle.Text(cancelGroup, "Label", "<b>Esc</b>  cancelar", UiTheme.smallSize, UiTheme.textDim, TextAlignmentOptions.Right));
+            UiKit.Stretch(label.rectTransform);
         }
 
         protected override void OnDestroy()
         {
             GameEvents.connectionStatus -= OnConnectionStatus;
+            if (grain != null) Destroy(grain);
             base.OnDestroy();
         }
 
@@ -106,10 +187,14 @@ namespace Ilhado
         {
             transform.SetAsLastSibling();
             shownTitle = null;
+            shownPlace = null;
+            shownProgress = 0f;
+            shownPercent = -1;
+            tail = 0f;
             tipIndex = Random.Range(0, tips.Length);
             tipTimer = tipInterval;
             ShowTip();
-            Refresh();
+            Refresh(0f);
         }
 
         void ShowTip() => tipLabel.text = GameInput.FillKeys(tips[tipIndex]);
@@ -117,12 +202,6 @@ namespace Ilhado
         void Update()
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            spin += dt * 8f;
-            for (int i = 0; i < dots.Length; i++)
-            {
-                float phase = Mathf.Repeat(spin - i, dots.Length) / dots.Length;
-                dots[i].canvasRenderer.SetAlpha(Mathf.Lerp(1f, 0.15f, phase));
-            }
             tipTimer -= dt;
             if (tipTimer <= 0f)
             {
@@ -130,45 +209,96 @@ namespace Ilhado
                 tipIndex = (tipIndex + 1) % tips.Length;
                 ShowTip();
             }
-            Refresh();
+            Refresh(dt);
         }
 
-        void Refresh()
+        void Spin(float dt)
+        {
+            spin += dt * 8f;
+            for (int i = 0; i < dots.Length; i++)
+            {
+                float phase = Mathf.Repeat(spin - i, dots.Length) / dots.Length;
+                dots[i].canvasRenderer.SetAlpha(Mathf.Lerp(1f, 0.15f, phase));
+            }
+        }
+
+        void Measure(WorldLoader loader, bool building, float dt)
+        {
+            if (!building) tail += (1f - tail) * (1f - Mathf.Exp(-1.1f * dt));
+            float target = building ? loader.plan.progress * worldShare : worldShare + (0.99f - worldShare) * tail;
+            shownProgress = Mathf.Max(shownProgress, Mathf.Lerp(shownProgress, target, 1f - Mathf.Exp(-9f * dt)));
+            UiKit.Fill(barFill, shownProgress);
+            int percent = Mathf.Clamp(Mathf.FloorToInt(shownProgress * 100f + 0.02f), 0, 99);
+            if (percent != shownPercent)
+            {
+                shownPercent = percent;
+                percentLabel.text = percent + "%";
+            }
+            preview.Tick(loader.plan, dt);
+        }
+
+        void Refresh(float dt)
         {
             SessionManager session = Game.session;
+            WorldLoader loader = WorldLoader.instance;
             SessionState state = session != null ? session.state : SessionState.InGame;
+            bool building = loader != null && loader.isOpening;
+            bool entering = !building && shownProgress > 0f && state != SessionState.Leaving && state != SessionState.Menu;
             string title;
             string status = string.Empty;
-            bool cancellable = false;
-            switch (state)
+            string place = session != null ? session.worldLabel : string.Empty;
+            bool cancellable = building || state == SessionState.Connecting;
+            if (building)
             {
-                case SessionState.Connecting:
-                    bool built = Game.world != null && Game.world.isReady;
-                    title = built ? "Entrando no mundo..." : "Conectando...";
-                    status = built ? "Recebendo o que já aconteceu por aqui..." : lastStatus;
-                    cancellable = true;
-                    break;
-                case SessionState.Starting:
-                    title = "Criando o mundo...";
-                    status = lastStatus;
-                    break;
-                case SessionState.Leaving:
-                    title = "Saindo...";
-                    status = lastStatus;
-                    break;
-                default:
-                    title = Game.world == null || !Game.worldReady ? "Gerando o mundo..." : "Entrando no mundo...";
-                    MapDefinition map = Game.world != null ? Game.world.map : null;
-                    if (map != null) status = map.displayName;
-                    break;
+                title = loader.plan.label.Length > 0 ? loader.plan.label : "Preparando";
+                if (loader.map != null) place = string.IsNullOrEmpty(place) ? loader.map.displayName : loader.map.displayName + "  ·  " + place;
             }
+            else if (entering)
+            {
+                title = Game.world != null && Game.world.isReady ? "Entrando no mundo" : state == SessionState.Connecting ? "Conectando de novo" : "Abrindo o mundo";
+                place = shownPlace;
+            }
+            else if (state == SessionState.Connecting)
+            {
+                title = "Perguntando ao host qual é o mundo...";
+                status = lastStatus;
+            }
+            else
+            {
+                title = state == SessionState.Leaving ? "Saindo..." : "Entrando no mundo...";
+                status = state == SessionState.Leaving ? lastStatus : string.Empty;
+            }
+            bool map = building || entering;
+            if (map) Measure(loader, building, dt);
+            else Spin(dt);
+            Arrange(map);
             if (title != shownTitle)
             {
                 shownTitle = title;
                 titleLabel.text = title;
             }
+            if (place != shownPlace)
+            {
+                shownPlace = place;
+                placeLabel.text = place;
+            }
             if (statusLabel.text != status) statusLabel.text = status;
-            if (cancelLabel.gameObject.activeSelf != cancellable) cancelLabel.gameObject.SetActive(cancellable);
+            if (cancelGroup.gameObject.activeSelf != cancellable) cancelGroup.gameObject.SetActive(cancellable);
+        }
+
+        bool arranged;
+        bool mapShown;
+
+        void Arrange(bool map)
+        {
+            if (arranged && mapShown == map) return;
+            arranged = true;
+            mapShown = map;
+            mapGroup.gameObject.SetActive(map);
+            waitGroup.gameObject.SetActive(!map);
+            float line = map ? -(136f + mapSide + 32f + 26f) : -410f;
+            UiKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, line), new Vector2(1200f, 40f));
+            UiKit.Place(statusLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, line - 46f), new Vector2(1200f, 32f));
         }
     }
 }

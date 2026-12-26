@@ -15,7 +15,7 @@ namespace Ilhado
 
         public float waterMilliseconds { get; private set; }
 
-        void BuildWater()
+        IEnumerator<LoadPause> BuildWater()
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
             EnsureWater();
@@ -28,13 +28,18 @@ namespace Ilhado
                     if (info.kind == PoiKind.FishingCamp) harbours.Add(info.position);
                 }
             }
-            WaterMap map = WaterMap.Build(LandHeights(), verts, step, origin, seaLevel, terrainShape, harbours);
+            plan.Begin(LoadStep.Water, 4f);
+            WaterMap map = null;
+            yield return LoadPause.Work(() => map = WaterMap.Build(LandHeights(), verts, step, origin, seaLevel, terrainShape, harbours));
+            plan.Advance();
             if (waterSystem != null)
             {
                 waterSystem.Rebuild(map, seaLevel, biome);
-                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) BuildWetSand(map, waterSystem.sandMaterial);
+                yield return LoadPause.slice;
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) yield return LoadPause.Run(BuildWetSand(map, waterSystem.sandMaterial));
             }
             else WaterSurface.Assign(map, seaLevel);
+            plan.Advance();
             waterMilliseconds = (float)watch.Elapsed.TotalMilliseconds;
         }
 
@@ -46,9 +51,9 @@ namespace Ilhado
             return x * x + z * z <= reach * reach;
         }
 
-        void BuildWetSand(WaterMap map, Material material)
+        IEnumerator<LoadPause> BuildWetSand(WaterMap map, Material material)
         {
-            if (material == null || terrainObject == null) return;
+            if (material == null || terrainObject == null) yield break;
             var points = new List<Vector3>();
             var indices = new List<int>();
             int chunksPerSide = (cells + chunkCells - 1) / chunkCells;
@@ -63,6 +68,7 @@ namespace Ilhado
                         for (int i = cx * chunkCells; i < Mathf.Min(cells, (cx + 1) * chunkCells); i++) AddWetCell(map, i, j, points, indices);
                     }
                     if (indices.Count > 0) AddWetChunk(points, indices, material);
+                    yield return LoadPause.slice;
                 }
             }
         }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ilhado
@@ -15,7 +16,7 @@ namespace Ilhado
     {
         static Vector3 Side(float m, float x, float z) => new Vector3(x * m, 0f, z);
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             PoiLayouts.Home(b, site);
             float m = (site.ordinal + (site.seed & 1)) % 2 == 0 ? 1f : -1f;
@@ -24,8 +25,9 @@ namespace Ilhado
             b.Reserve(new Vector3(0f, 0f, radius * 0.55f), new Vector2(2.6f, radius * 0.45f), 0f);
             BuildingStyle style = PoiStyles.House(b);
             var house = new BuildingSpec { kind = BuildingKind.House, width = b.Range(8.6f, 10f), depth = b.Range(6.8f, 7.8f), crates = 2, style = style, porch = b.biome != Biome.Desert };
-            PoiLayouts.Place(b, site, Side(m, -9.5f, swap ? -4.5f : 7.5f), m * 90f, house);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, Side(m, -9.5f, swap ? -4.5f : 7.5f), m * 90f, house, new BuildingResult()));
             PoiLayouts.Home(b, site);
+            yield return LoadPause.slice;
             var barn = new BuildingSpec { kind = BuildingKind.Barn, width = 10.4f, depth = 12.6f, crates = 2 };
             Swatch[] paints = { Swatch.TimberRed, Swatch.PlasterWhite, Swatch.PaintGreen };
             barn.style = PoiStyles.Civic(b, b.biome == Biome.Desert ? Swatch.AdobeLight : paints[site.ordinal % paints.Length], Swatch.White, b.biome == Biome.Desert ? Swatch.MetalPlate : site.ordinal % 2 == 0 ? Swatch.RoofSlate : Swatch.RoofShingle);
@@ -36,14 +38,17 @@ namespace Ilhado
             barn.style.floorAlt = Swatch.WoodDark;
             barn.style.pitch = 32f;
             if (b.biome == Biome.Desert) barn.style.roofKind = RoofKind.Shed;
-            PoiLayouts.Place(b, site, Side(m, 9.5f, swap ? 6f : -3f), m * -90f, barn);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, Side(m, 9.5f, swap ? 6f : -3f), m * -90f, barn, new BuildingResult()));
             PoiLayouts.Home(b, site);
+            yield return LoadPause.slice;
             float siloZ = swap ? -4f : 6.5f;
             Vector3 silo = Side(m, 18.2f, siloZ);
             if (b.TryReserve(silo, new Vector2(2.6f, 2.6f), 0f, 0.2f)) PoiStructures.Silo(b, silo, 2.2f, b.Range(8f, 10f), b.biome == Biome.Desert ? Swatch.MetalLight : Swatch.MetalPlate);
             Vector3 silo2 = Side(m, 18.2f, siloZ + (swap ? -5.7f : 5.7f));
             if (b.biome != Biome.Desert && site.ordinal % 3 != 2 && b.TryReserve(silo2, new Vector2(2.2f, 2.2f), 0f, 0.2f)) PoiStructures.Silo(b, silo2, 1.8f, b.Range(6.5f, 8f), Swatch.MetalLight);
+            yield return LoadPause.slice;
             Fields(b, site, m);
+            yield return LoadPause.slice;
             Yard(b, site, owner, m, swap);
         }
 

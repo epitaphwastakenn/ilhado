@@ -13,6 +13,7 @@ namespace Ilhado
         public const float phase = 0.075f;
         public static readonly Color shade = new Color(0.9f, 0.98f, 1.12f, 1f);
         const float dissolve = 2.6f;
+        const float arrival = 1.8f;
         const float orbitShare = 0.5f;
         const float floating = 0.05f;
 
@@ -25,6 +26,7 @@ namespace Ilhado
         Vector3 campSpot;
         Vector3 campFacing;
         bool campPlanned;
+        int sights;
         int composed = -1;
         int index;
         float clock;
@@ -75,6 +77,9 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             bool ready = terrain != null && terrain.isGenerated && terrain.map != null;
+            if (sights == 0) sights = view.cullingMask;
+            int mask = ready ? sights : 0;
+            if (view.cullingMask != mask) view.cullingMask = mask;
             if (ready && terrain.generation != composed && Game.world == null && Game.session.state == SessionState.Menu) Compose(terrain);
             else if (views.Count > 0 && (!ready || terrain.generation != composed)) Rest();
             if (views.Count == 0) return;
@@ -145,7 +150,7 @@ namespace Ilhado
             }
             if (far > 90f) views.Add(pier);
             orbit = 38f;
-            Show(0, 0f);
+            Show(0, arrival);
         }
 
         static MenuView Aloft() => new MenuView { name = "alto", lens = 46f, seconds = 36f, elevation = 15f, gain = 1.25f, ambient = 0.86f, air = 0.3f, aloft = true };

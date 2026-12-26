@@ -10,13 +10,23 @@ namespace Ilhado
         const float majorContour = 50f;
         const float reliefScale = 1.5f;
 
-        public static Texture2D Paint(TerrainGenerator terrain, int resolution)
+        public static Texture2D Paint(TerrainGenerator terrain, int resolution, bool readable = true)
         {
             int size = Mathf.Clamp(resolution, 64, 2048);
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            texture.name = "MapaMundo";
-            texture.wrapMode = TextureWrapMode.Clamp;
-            texture.filterMode = FilterMode.Bilinear;
+            Color32[] pixels = Pixels(terrain, size, Game.pois != null ? Game.pois.roadNetwork : null, Game.pois != null ? Game.pois.mapMarks : null);
+            return Upload(pixels, size, readable);
+        }
+
+        public static Texture2D Upload(Color32[] pixels, int size, bool readable)
+        {
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { name = "MapaMundo", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, !readable);
+            return texture;
+        }
+
+        public static Color32[] Pixels(TerrainGenerator terrain, int size, RoadNetwork network, IReadOnlyList<PoiMapMark> marks)
+        {
             var pixels = new Color32[size * size];
             var heights = new float[size * size];
             float world = terrain.mapWorldSize;
@@ -80,14 +90,11 @@ namespace Ilhado
                     pixels[index] = color;
                 }
             });
-            RoadNetwork network = Game.pois != null ? Game.pois.roadNetwork : null;
             if (network != null && network.lines.Count > 0) DrawNetwork(network, pixels, size, half, pixel);
             else DrawRoads(terrain.roadSegments, pixels, size, half, pixel, terrain.biome);
-            if (Game.pois != null) DrawMarks(Game.pois.mapMarks, pixels, size, half, pixel);
+            DrawMarks(marks, pixels, size, half, pixel);
             DrawCaves(terrain.caves, pixels, size, half, pixel);
-            texture.SetPixels32(pixels);
-            texture.Apply(false, false);
-            return texture;
+            return pixels;
         }
 
         static void DrawRoads(IReadOnlyList<RoadSegment> roads, Color32[] pixels, int size, float half, float pixel, Biome biome)

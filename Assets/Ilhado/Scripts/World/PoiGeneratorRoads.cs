@@ -8,31 +8,44 @@ namespace Ilhado
     {
         const float roadPiece = 96f;
 
-        void BuildRoads()
+        IEnumerator<LoadPause> BuildRoads(LoadPlan plan)
         {
             RoadNetwork network = terrain.roadMap;
             if (network == null || network.lines.Count == 0)
             {
                 BuildOldEnds();
-                return;
+                yield break;
             }
             var roads = new GameObject("Estradas");
             roads.layer = Layers.world;
             roads.transform.SetParent(transform, false);
             staticObjects.Add(roads);
             var ribbon = new RoadRibbon(network, terrain.RoadHeight, terrain.seed);
-            ribbon.Build();
             var surface = new MeshKit();
-            surface.Weave(ribbon.vertices.ToArray(), ribbon.normals.ToArray(), ribbon.uvs.ToArray(), ribbon.indices.ToArray(), Vector3.zero);
-            ShowPieces(roads.transform, surface, material != null ? material : terrain.terrainMaterial, "Pista", false);
-            terrain.AddRoadColliders(roads.transform, ribbon.solidVertices, ribbon.solidIndices);
+            yield return LoadPause.Work(() =>
+            {
+                ribbon.Build();
+                surface.Weave(ribbon.vertices.ToArray(), ribbon.normals.ToArray(), ribbon.uvs.ToArray(), ribbon.indices.ToArray(), Vector3.zero);
+            });
+            plan.Advance();
+            Material skin = material != null ? material : terrain.terrainMaterial;
+            yield return LoadPause.Run(ShowPieces(roads.transform, surface, skin, "Pista", false));
+            plan.Advance();
+            yield return LoadPause.Run(terrain.AddRoadColliders(roads.transform, ribbon.solidVertices, ribbon.solidIndices));
+            plan.Advance();
             build.Begin(this, terrain, -1, map.biome, WorldNoise.Combine(terrain.seed, 60607), roads.transform);
             build.Frame(Vector3.zero, 0f);
-            RoadDressing.Build(build, network, sites);
-            ShowPieces(roads.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Beira", true);
-            ShowPieces(roads.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+            yield return LoadPause.Run(RoadDressing.Build(build, network, sites));
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(ShowPieces(roads.transform, build.kit, skin, "Beira", true));
+            plan.Advance();
+            yield return LoadPause.Run(ShowPieces(roads.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false));
             build.FinishFine();
-            for (int d = 0; d < build.details.Count; d++) FinishDetail(roads.transform, build.details[d], material != null ? material : terrain.terrainMaterial);
+            for (int d = 0; d < build.details.Count; d++)
+            {
+                FinishDetail(roads.transform, build.details[d], skin);
+                yield return LoadPause.slice;
+            }
             terrain.ForgetRoadHeights();
         }
 
@@ -45,15 +58,19 @@ namespace Ilhado
             build.Begin(this, terrain, -1, map.biome, WorldNoise.Combine(terrain.seed, 60611), ends.transform);
             build.Frame(Vector3.zero, 0f);
             if (RoadOldEnds.Build(build, terrain, sites) == 0) return;
-            ShowPieces(ends.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Ponta", false);
+            LoadRun.Finish(ShowPieces(ends.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Ponta", false));
         }
 
-        void ShowPieces(Transform parent, MeshKit kit, Material pieceMaterial, string pieceName, bool shadows)
+        IEnumerator<LoadPause> ShowPieces(Transform parent, MeshKit kit, Material pieceMaterial, string pieceName, bool shadows)
         {
-            if (kit.vertexCount == 0) return;
-            pieces.Clear();
-            kit.Pack(pieceName, roadPiece, pieces);
-            for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], pieceMaterial, pieceName, shadows);
+            if (kit.triangleCount == 0) yield break;
+            var packing = new MeshKit.Packing(kit, pieceName, roadPiece, null);
+            yield return LoadPause.Wait(packing.task);
+            for (int i = 0; i < packing.count; i++)
+            {
+                Show(parent, packing.Take(i), pieceMaterial, pieceName, shadows);
+                yield return LoadPause.slice;
+            }
         }
     }
 }

@@ -54,7 +54,7 @@ namespace Ilhado
             }
         }
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             PoiLots.Reset();
             PoiStreets.Begin();
@@ -65,14 +65,23 @@ namespace Ilhado
             PoiStreets.Reserve(b, plan);
             Streets(b, plan, look);
             Caps(b, plan, look);
-            Plaza(b, site, owner, plan, look);
-            bool station = b.terrain.worldGeneration >= 2 && Station(b, site, owner, plan, look, limit);
-            Tower(b, site, plan, limit);
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Plaza(b, site, owner, plan, look));
+            yield return LoadPause.slice;
+            var stations = new LotTally();
+            if (b.terrain.worldGeneration >= 2) yield return LoadPause.Run(Station(b, site, owner, plan, look, limit, stations));
+            bool station = stations.count > 0;
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Tower(b, site, plan, limit));
+            yield return LoadPause.slice;
             GasStation(b, site, owner, plan, limit);
-            Market(b, site, plan, look, limit);
-            Center(b, site, plan, limit, station);
-            PoiStreets.Fill(b, site, plan, HouseLot, limit, int.MaxValue);
-            PoiStreets.Fill(b, site, plan, b.biome == Biome.Desert ? SmallHouseLot : NarrowLot, limit + 1.5f, 10);
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Market(b, site, plan, look, limit));
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Center(b, site, plan, limit, station));
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(PoiStreets.Fill(b, site, plan, HouseLot, limit, int.MaxValue, new LotTally()));
+            yield return LoadPause.Run(PoiStreets.Fill(b, site, plan, b.biome == Biome.Desert ? SmallHouseLot : NarrowLot, limit + 1.5f, 10, new LotTally()));
             Furniture(b, site, owner, plan);
             PoiLayouts.Home(b, site);
         }
@@ -240,7 +249,7 @@ namespace Ilhado
             else PoiDecor.Boardwalk(b, center, alongZ ? 0f : 90f, width, to - from, 0.2f);
         }
 
-        static void Plaza(PoiBuild b, PoiSite site, PoiGenerator owner, StreetPlan plan, Look look)
+        static IEnumerator<LoadPause> Plaza(PoiBuild b, PoiSite site, PoiGenerator owner, StreetPlan plan, Look look)
         {
             const float half = 14f;
             const float deep = 24f;
@@ -283,10 +292,10 @@ namespace Ilhado
             BuildingSpec church = ChurchSpec(b, 9.6f, 15f);
             church.plainAltar = true;
             church.crates = 2;
-            PoiLayouts.Place(b, site, new Vector3(m * (back + 18.3f), 0f, z), toRoad, church);
+            yield return LoadPause.Run(PoiLayouts.PlaceSteps(b, site, new Vector3(m * (back + 18.3f), 0f, z), toRoad, church, new BuildingResult()));
             PoiLayouts.Home(b, site);
             float grave = z + (b.Chance(0.5f) ? 1f : -1f) * 12.6f;
-            if (!b.TryReserve(new Vector3(m * (back + 18.5f), 0f, grave), new Vector2(7f, 4.4f), 0f, 0.1f)) return;
+            if (!b.TryReserve(new Vector3(m * (back + 18.5f), 0f, grave), new Vector2(7f, 4.4f), 0f, 0.1f)) yield break;
             PoiChurch.Graveyard(b, PoiLayouts.Local(b, m * (back + 18.5f), grave), 13f, 8f, grave > z ? 180f : 0f);
         }
 
@@ -364,19 +373,20 @@ namespace Ilhado
             return spec;
         }
 
-        static bool PlaceTower(PoiBuild b, PoiSite site, StreetPlan plan, TowerSpec spec, Vector2 near, float setback, float limit)
+        static IEnumerator<LoadPause> PlaceTower(PoiBuild b, PoiSite site, StreetPlan plan, TowerSpec spec, Vector2 near, float setback, float limit, LotTally tally)
         {
             float half = spec.width * 0.5f + 0.9f;
             float depth = setback + spec.depth + 1.4f;
-            if (!PoiStreets.Find(b, plan, half, depth, near, limit, out Vector3 front, out float yaw)) return false;
+            if (!PoiStreets.Find(b, plan, half, depth, near, limit, out Vector3 front, out float yaw)) yield break;
             Vector3 center = PoiLots.At(front, yaw, 0f, -setback - spec.depth * 0.5f);
-            BuildingResult result = PoiTower.Build(b, b.World(center), site.yaw + yaw, spec);
+            var result = new BuildingResult();
+            yield return LoadPause.Run(PoiTower.Steps(b, b.World(center), site.yaw + yaw, spec, result));
             PoiLayouts.Home(b, site);
             PoiLots.Claim(b, front, yaw, half, depth, result);
-            return true;
+            tally.count++;
         }
 
-        static void Tower(PoiBuild b, PoiSite site, StreetPlan plan, float limit)
+        static IEnumerator<LoadPause> Tower(PoiBuild b, PoiSite site, StreetPlan plan, float limit)
         {
             float other = -plan.plaza;
             Vector2[] spots = { new Vector2(other * edge, plan.plazaZ + b.Range(-4f, 4f)), new Vector2(other * edge, plan.rowA + 17f), new Vector2(other * edge, plan.rowB - 17f), new Vector2(plan.plaza * edge, (plan.gasEnd < 0 ? plan.rowA : plan.rowB) - plan.gasEnd * 17f) };
@@ -384,11 +394,13 @@ namespace Ilhado
             TowerSpec spec = TowerFor(b, true);
             for (int k = 0; k < spots.Length; k++)
             {
-                if (PlaceTower(b, site, plan, spec, spots[(pick + k) % spots.Length], 2.6f, limit)) return;
+                var tally = new LotTally();
+                yield return LoadPause.Run(PlaceTower(b, site, plan, spec, spots[(pick + k) % spots.Length], 2.6f, limit, tally));
+                if (tally.count > 0) yield break;
             }
         }
 
-        static bool Station(PoiBuild b, PoiSite site, PoiGenerator owner, StreetPlan plan, Look look, float limit)
+        static IEnumerator<LoadPause> Station(PoiBuild b, PoiSite site, PoiGenerator owner, StreetPlan plan, Look look, float limit, LotTally tally)
         {
             Vector4[] sizes = { new Vector4(18f, 13f, 7.4f, 1.2f), new Vector4(17f, 12.6f, 6.6f, 0.8f), new Vector4(16f, 12f, 5.8f, 0.7f), new Vector4(15f, 11.6f, 5.2f, 0.6f) };
             Vector2 near = new Vector2(-plan.plaza * edge, plan.plazaZ + b.Range(-8f, 8f));
@@ -407,13 +419,13 @@ namespace Ilhado
                 lot.setback = sizes[k].z;
                 lot.side = sizes[k].w;
                 lot.back = 1.4f;
-                if (!PoiStreets.PlaceLot(b, site, plan, lot, near, limit)) continue;
+                yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, lot, near, limit, tally));
+                if (tally.count == 0) continue;
                 LotInfo info = PoiLots.lots[PoiLots.lots.Count - 1];
                 Forecourt(b, owner, info, lot, look);
-                return true;
+                yield break;
             }
             Debug.LogWarning("[Mundo] Sem espaço para a delegacia grande em " + site.info.name + ".");
-            return false;
         }
 
         static void Forecourt(PoiBuild b, PoiGenerator owner, LotInfo info, LotSpec lot, Look look)
@@ -435,7 +447,7 @@ namespace Ilhado
             PoiStreets.Taken(b, PoiLots.At(info.front, info.yaw, width * 0.5f - 3f, 1f), 4f);
         }
 
-        static void Center(PoiBuild b, PoiSite site, StreetPlan plan, float limit, bool station)
+        static IEnumerator<LoadPause> Center(PoiBuild b, PoiSite site, StreetPlan plan, float limit, bool station)
         {
             var heart = new Vector2(0f, plan.plazaZ);
             var program = new List<int> { 0, 1, 2, 3, 4, 5, 6, 7 };
@@ -451,22 +463,23 @@ namespace Ilhado
                 switch (program[i])
                 {
                     case 0:
-                        if (!station) PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Police, 10.4f, 8.2f, Swatch.PlasterWhite, Swatch.ClothNavy, Swatch.RoofSlate), near, limit);
+                        if (!station) yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Police, 10.4f, 8.2f, Swatch.PlasterWhite, Swatch.ClothNavy, Swatch.RoofSlate), near, limit));
                         break;
                     case 1:
-                        PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Clinic, 10.6f, 8.4f, Swatch.PlasterWhite, Swatch.Red, Swatch.RoofSlate), near, limit);
+                        yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, CivicLot(b, BuildingKind.Clinic, 10.6f, 8.4f, Swatch.PlasterWhite, Swatch.Red, Swatch.RoofSlate), near, limit));
                         break;
                     case 2:
-                        PoiStreets.PlaceLot(b, site, plan, BarLot(b), near, limit);
+                        yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, BarLot(b), near, limit));
                         break;
                     case 3:
                     case 4:
-                        PoiStreets.PlaceLot(b, site, plan, ShopLot(b), near, limit);
+                        yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, ShopLot(b), near, limit));
                         break;
                     default:
-                        PlaceTower(b, site, plan, TowerFor(b, false), near, 1.8f, limit);
+                        yield return LoadPause.Run(PlaceTower(b, site, plan, TowerFor(b, false), near, 1.8f, limit, new LotTally()));
                         break;
                 }
+                yield return LoadPause.slice;
             }
         }
 
@@ -531,7 +544,7 @@ namespace Ilhado
             return new LotSpec { building = spec, setback = b.Range(1.8f, 2.6f), side = b.Range(1.1f, 1.6f), back = 1.3f, yard = true, fence = false };
         }
 
-        static void Market(PoiBuild b, PoiSite site, StreetPlan plan, Look look, float limit)
+        static IEnumerator<LoadPause> Market(PoiBuild b, PoiSite site, StreetPlan plan, Look look, float limit)
         {
             var spec = new BuildingSpec { kind = BuildingKind.Shop, width = 15f, depth = 11f, crates = 3 };
             spec.style = PoiStyles.Civic(b, b.biome == Biome.Desert ? Swatch.AdobeLight : Swatch.PlasterCream, Swatch.ClothRed, b.biome == Biome.Desert ? Swatch.AdobeDark : Swatch.MetalPlate);
@@ -539,7 +552,9 @@ namespace Ilhado
             if (b.biome == Biome.Tundra) spec.style.snow = true;
             var lot = new LotSpec { building = spec, setback = 14f, side = 1.5f, back = 1.6f, yard = false };
             var near = new Vector2((b.Chance(0.5f) ? 1f : -1f) * edge, -plan.gasEnd * 57f);
-            if (!PoiStreets.PlaceLot(b, site, plan, lot, near, limit) || !look.paved) return;
+            var tally = new LotTally();
+            yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, lot, near, limit, tally));
+            if (tally.count == 0 || !look.paved) yield break;
             LotInfo info = PoiLots.lots[PoiLots.lots.Count - 1];
             Parking(b, info.front, info.yaw, 15f, lot.setback - 0.7f, look);
         }

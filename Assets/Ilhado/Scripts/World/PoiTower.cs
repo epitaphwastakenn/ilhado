@@ -59,13 +59,24 @@ namespace Ilhado
 
         public static BuildingResult Build(PoiBuild b, Vector3 position, float yaw, TowerSpec spec)
         {
+            var result = new BuildingResult();
+            LoadRun.Finish(Steps(b, position, yaw, spec, result));
+            return result;
+        }
+
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, Vector3 position, float yaw, TowerSpec spec, BuildingResult result)
+        {
             b.Frame(position, yaw);
             BuildingStyle style = spec.style;
             b.guarded = false;
             int doorwaysBefore = b.owner.doorways.Count;
             int lootBefore = b.owner.lootRooms.Count;
             BuildingPlan ground = Shell(b, spec, style);
-            var result = new BuildingResult { position = position, yaw = yaw, width = spec.width, depth = spec.depth, floorY = ground.floorY };
+            result.position = position;
+            result.yaw = yaw;
+            result.width = spec.width;
+            result.depth = spec.depth;
+            result.floorY = ground.floorY;
             var plans = new List<BuildingPlan>();
             float stairEnd = -ground.innerZ + landing + run;
             float roofY = ground.floorY + spec.floors * storey;
@@ -86,7 +97,9 @@ namespace Ilhado
                     plan.group = root;
                     Rooms(plan, spec, k, stairEnd);
                     plans.Add(plan);
-                    using (b.Group("Predio andar " + (k + 1), PartRole.Structure, root)) Storey(b, plan, spec, k, stairEnd, result, ref crates);
+                    using (b.Group("Predio andar " + (k + 1), PartRole.Structure, root)) yield return LoadPause.Run(Storey(b, plan, spec, k, stairEnd, result, crates));
+                    if (crates > 0 && (k % 2 == 1 || k == 0)) crates--;
+                    yield return LoadPause.slice;
                 }
                 using (b.Group("Predio terraco", PartRole.Structure, root)) Terrace(b, ground, spec, style, roofY, stairEnd);
                 Belts(b, ground, spec, roofY);
@@ -98,14 +111,14 @@ namespace Ilhado
                 b.Mark(Vector3.zero, spec.width * 0.5f, spec.depth * 0.5f, spec.belt);
             }
             result.roofTop = roofY + hutHeight + 0.3f;
+            yield return LoadPause.slice;
             TerraceProps(b, ground, spec, roofY);
             if (b.owner.doorways.Count == doorwaysBefore) RegisterDoors(b, plans, roofY, stairEnd);
             if (b.owner.lootRooms.Count == lootBefore) RegisterLoot(b, plans);
             Route(b, plans, spec, roofY, stairEnd);
-            return result;
         }
 
-        static void Storey(PoiBuild b, BuildingPlan plan, TowerSpec spec, int level, float stairEnd, BuildingResult result, ref int crates)
+        static IEnumerator<LoadPause> Storey(PoiBuild b, BuildingPlan plan, TowerSpec spec, int level, float stairEnd, BuildingResult result, int crates)
         {
             BuildingStyle style = spec.style;
             if (level == 0)
@@ -130,9 +143,13 @@ namespace Ilhado
             var interior = new BuildingSpec { kind = plan.kind, width = spec.width, depth = spec.depth, style = style };
             if (level == 0) PoiBuildings.Entrances(b, plan, style, interior, result);
             int budget = crates > 0 && (level % 2 == 1 || level == 0) ? 1 : 0;
-            crates -= budget;
+            yield return LoadPause.slice;
             b.BeginDetail();
-            for (int i = 0; i < plan.rooms.Count; i++) PoiInteriors.Furnish(b, plan, plan.rooms[i], style, interior, ref budget, false);
+            for (int i = 0; i < plan.rooms.Count; i++)
+            {
+                PoiInteriors.Furnish(b, plan, plan.rooms[i], style, interior, ref budget, false);
+                yield return LoadPause.slice;
+            }
             b.EndDetail(new Vector3(0f, plan.floorY + 1.4f, 0f), Mathf.Max(spec.width, spec.depth) + 1f);
             PoiLoot.Building(b, plan, interior);
         }

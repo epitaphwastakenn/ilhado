@@ -86,22 +86,22 @@ namespace Ilhado
             return bottom + (top - bottom) * fz;
         }
 
-        void Scatter(int worldSeed, PoiGenerator pois)
+        IEnumerator<LoadPause> Scatter(int worldSeed, PoiGenerator pois)
         {
             scatterInstanceCount = 0;
             scatterDecorCount = 0;
             scatterDecorVertices = 0;
             scatterChecksum = 17;
             ForgetDetail();
-            if (map.scatter == null) return;
+            if (map.scatter == null) yield break;
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            scatterBackdrop = Application.isPlaying && Game.world == null;
             EnsurePropsRoot();
-            PrepareForestMask(worldSeed);
+            yield return LoadPause.Work(() => PrepareForestMask(worldSeed));
             scatterMaskMilliseconds = watch.ElapsedMilliseconds;
             var farHolder = new GameObject("FlorestasDistantes");
             farHolder.transform.SetParent(propsRoot, false);
             farForest = farHolder.AddComponent<FarForest>();
+            farForest.enabled = false;
             farForest.Begin(extent, farHandover);
             ResetCanopy();
             hasTrader = false;
@@ -112,21 +112,31 @@ namespace Ilhado
                 traderReach = pois.safeZoneRadius;
             }
             float placeRadius = Mathf.Min(islandRadius, boundaryRadius);
+            float wanted = 0f;
+            for (int r = 0; r < map.scatter.Length; r++) wanted += Expected(map.scatter[r]);
+            plan.Begin(LoadStep.Plants, wanted);
+            float reached = 0f;
             for (int r = 0; r < map.scatter.Length; r++)
             {
                 ScatterRule rule = map.scatter[r];
                 if (rule == null || rule.count <= 0) continue;
                 if (rule.prefab == null && (rule.variants == null || rule.variants.Length == 0)) continue;
-                ScatterOne(rule, r, new System.Random(WorldNoise.Combine(worldSeed, 1000 + r)), placeRadius, pois);
+                yield return LoadPause.Run(ScatterOne(rule, r, new System.Random(WorldNoise.Combine(worldSeed, 1000 + r)), placeRadius, pois));
+                reached += Expected(rule);
+                plan.Reach(reached);
             }
             DressCaves();
+            yield return LoadPause.slice;
             long combineStart = watch.ElapsedMilliseconds;
-            farForest.Finish();
-            BuildCombined();
+            plan.Begin(LoadStep.Cover, farForest.chunkCount * 2f + buckets.Count * chunkCount);
+            yield return LoadPause.Run(farForest.Finish(plan));
+            yield return LoadPause.Run(BuildCombined());
             scatterCombineMilliseconds = watch.ElapsedMilliseconds - combineStart;
             scatterMilliseconds = watch.ElapsedMilliseconds;
             canopyCells = null;
         }
+
+        float Expected(ScatterRule rule) => rule == null || scatterBackdrop && rule.combine ? 0f : Mathf.Max(0, rule.count);
 
         public void PrepareForestMask(int worldSeed)
         {
@@ -188,9 +198,9 @@ namespace Ilhado
             }
         }
 
-        void ScatterOne(ScatterRule rule, int ruleIndex, System.Random random, float placeRadius, PoiGenerator pois)
+        IEnumerator<LoadPause> ScatterOne(ScatterRule rule, int ruleIndex, System.Random random, float placeRadius, PoiGenerator pois)
         {
-            if (scatterBackdrop && rule.combine) return;
+            if (scatterBackdrop && rule.combine) yield break;
             spacing.Clear();
             PrepareVariants(rule);
             float spacingCell = rule.minSpacing > 0.05f ? rule.minSpacing * 0.7071f : 0f;
@@ -200,11 +210,18 @@ namespace Ilhado
             float clusterOffsetZ = ruleIndex * 7.3f + 5.9f;
             bool masked = rule.forestMin > 0f || rule.forestMax < 1f;
             bool sampled = rule.forestMin > 0f && CollectCells(rule.forestMin - rule.forestFade, rule.forestMax + rule.forestFade);
-            if (sampled && candidateCells.Count == 0) return;
+            if (sampled && candidateCells.Count == 0) yield break;
             int placed = 0;
             int maxAttempts = Mathf.Min(nodeIdStride - 1, rule.count * Mathf.Max(1, rule.attempts) + 100);
+            int counted = 0;
             for (int attempt = 0; attempt < maxAttempts && placed < rule.count; attempt++)
             {
+                if ((attempt & 31) == 31)
+                {
+                    plan.Advance(placed - counted);
+                    counted = placed;
+                    yield return LoadPause.slice;
+                }
                 float x;
                 float z;
                 if (sampled)
@@ -577,7 +594,7 @@ namespace Ilhado
             scatterDecorCount++;
         }
 
-        void BuildCombined()
+        IEnumerator<LoadPause> BuildCombined()
         {
             looseShare = GraphicsOptions.grassShare;
             for (int b = 0; b < buckets.Count; b++)
@@ -586,6 +603,8 @@ namespace Ilhado
                 {
                     if (buckets[b].chunks[index] != null) BuildCombined(buckets[b], buckets[b].chunks[index], false);
                     if (buckets[b].loose[index] != null) BuildCombined(buckets[b], buckets[b].loose[index], true);
+                    if (index % chunkCount == chunkCount - 1) plan.Advance();
+                    yield return LoadPause.slice;
                 }
             }
             RefreshCover();

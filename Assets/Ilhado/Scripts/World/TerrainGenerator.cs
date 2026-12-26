@@ -82,23 +82,56 @@ namespace Ilhado
             mapTexture = null;
         }
 
-        readonly System.Collections.Generic.List<string> laps = new System.Collections.Generic.List<string>();
-        readonly System.Diagnostics.Stopwatch lapClock = new System.Diagnostics.Stopwatch();
+        LoadPlan plan = new LoadPlan();
+        bool fresh;
+        readonly List<Behaviour> sleepers = new List<Behaviour>();
 
-        void Lap(string name)
+        public WorldTicket ticket { get; set; }
+
+        public void Hold(Behaviour behaviour)
         {
-            laps.Add($"{name} {lapClock.ElapsedMilliseconds} ms");
-            lapClock.Restart();
+            if (behaviour == null || !behaviour.enabled) return;
+            behaviour.enabled = false;
+            sleepers.Add(behaviour);
+        }
+
+        void WakeAll()
+        {
+            for (int i = 0; i < sleepers.Count; i++) if (sleepers[i] != null) sleepers[i].enabled = true;
+            sleepers.Clear();
+        }
+
+        public bool Take(WorldTicket wanted)
+        {
+            if (!fresh || !isGenerated || !ticket.Matches(wanted)) return false;
+            fresh = false;
+            return true;
         }
 
         public void GenerateWorld(MapDefinition map, int seed, int requestedGeneration = 0)
         {
+            LoadRun.Finish(GenerateSteps(map, seed, requestedGeneration, !Application.isPlaying || Game.world != null, new LoadPlan(), false));
+        }
+
+        public IEnumerator<LoadPause> GenerateSteps(MapDefinition map, int seed, int requestedGeneration, bool complete, LoadPlan loadPlan, bool gradual)
+        {
             if (map == null)
             {
                 Debug.LogWarning("[Mundo] GenerateWorld chamado sem mapa.");
-                return;
+                yield break;
             }
             var watch = System.Diagnostics.Stopwatch.StartNew();
+            plan = loadPlan;
+            fresh = false;
+            scatterBackdrop = !complete;
+            PoiGenerator pois = ResolvePois();
+            bool placing = pois != null;
+            if (gradual)
+            {
+                plan.Begin(LoadStep.Clean, 3f);
+                if (complete) LoadAssets.Prepare();
+                yield return LoadPause.Run(CleanSteps(pois));
+            }
             ClearGenerated();
             this.map = map;
             this.seed = seed;
@@ -114,65 +147,47 @@ namespace Ilhado
             terrainShape = new TerrainShape(shapeSettings, worldSeed);
             beachHeight = terrainShape.beachHeight;
             paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
-            laps.Clear();
-            lapClock.Restart();
             ConfigureGrid(map.size);
-            BuildHeights(worldSeed);
-            Lap("relevo");
-            PoiGenerator pois = ResolvePois();
-            if (pois != null)
-            {
-                try
-                {
-                    pois.Plan(map, seed, this);
-                }
-                catch (System.Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-            }
-            PlanClearings(worldSeed, pois);
-            Lap("plano");
-            ApplyPatches();
+            plan.Begin(LoadStep.Relief);
+            yield return LoadPause.Work(() => BuildHeights(worldSeed));
+            plan.Paint(Vector2.zero, extent, TileState.Relief);
+            plan.Begin(LoadStep.Plan, 4f);
+            if (placing) yield return LoadPause.Try(pois.PlanSteps(map, seed, this));
+            plan.Reach(3f);
+            yield return LoadPause.Work(() => PlanClearings(worldSeed, placing ? pois : null));
+            plan.Begin(LoadStep.Roads, 4f);
+            yield return LoadPause.Work(ApplyPatches);
+            plan.Advance();
+            if (gradual && complete) yield return LoadPause.Run(LoadAssets.Places());
             PlanDeadzone(pois);
-            GradeRoads(pois);
-            Lap("estradas");
-            PlanCaves(worldSeed, pois);
-            PlaceGuest(worldSeed, pois);
+            yield return LoadPause.slice;
+            yield return LoadPause.Work(() => GradeRoads(placing ? pois : null));
+            plan.Begin(LoadStep.CavePlan, 2f);
+            yield return LoadPause.Work(() => PlanCaves(worldSeed, placing ? pois : null));
+            plan.Advance();
+            yield return LoadPause.Run(PlaceGuest(worldSeed, pois));
             PlaceAnnexes(worldSeed, pois);
-            Lap("cavernas plano");
-            BuildTerrain(worldSeed);
-            Lap("terreno");
+            yield return LoadPause.slice;
+            plan.Begin(LoadStep.Ground);
+            yield return LoadPause.Run(BuildTerrain(worldSeed));
             ResetObstacles();
-            BuildCaves();
-            Lap("cavernas");
-            try
-            {
-                ScatterAround(worldSeed, pois);
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogException(exception);
-            }
-            Lap("espalhar");
-            if (pois != null)
-            {
-                try
-                {
-                    pois.BuildStatic();
-                }
-                catch (System.Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-            }
-            Lap("lugares");
-            BuildWater();
+            yield return LoadPause.Run(BuildCaves());
+            yield return LoadPause.Try(ScatterAround(worldSeed, pois));
+            if (placing) yield return LoadPause.Try(pois.BuildSteps(plan));
+            yield return LoadPause.Run(BuildWater());
             if (Application.isPlaying) Physics.SyncTransforms();
+            yield return LoadPause.slice;
+            if (complete && Application.isPlaying && prewarmMapResolution > 0 && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) yield return LoadPause.Run(PaintMap(prewarmMapResolution));
+            plan.Advance();
+            canopyCells = null;
+            StashShelf.Drop();
+            if (gradual && complete) yield return LoadPause.Run(LoadAssets.Settle());
+            if (gradual) yield return LoadPause.Run(LoadMemory.Collect());
             isGenerated = true;
-            if (prewarmMapResolution > 0 && Game.world != null && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null) BuildMapTexture(prewarmMapResolution);
-            Lap("fim");
-            Debug.Log("[Mundo] etapas: " + string.Join(", ", laps));
+            WakeAll();
+            fresh = complete;
+            plan.Finish();
+            Debug.Log("[Mundo] etapas: " + plan.laps);
             lastGenerationMilliseconds = watch.ElapsedMilliseconds;
             Debug.Log($"[Mundo] {map.displayName} (semente {seed}) gerado em {lastGenerationMilliseconds} ms: {nodeList.Count} recursos, {obstacleCount} obstáculos, {terrainChunkCount} blocos de terreno, {terrainTriangleCount} triângulos, {caveLayouts.Count} cavernas ({caveTriangleCount} triângulos, {caveNodeCount} minérios, {caveCrateCount} caixas, {caveLightCount} luzes).");
             GameEvents.RaiseWorldReady();
@@ -327,10 +342,26 @@ namespace Ilhado
             resolution = Mathf.Clamp(resolution, 64, 2048);
             if (mapTexture != null && mapTextureGeneration == generation && mapTextureResolution == resolution) return mapTexture;
             if (mapTexture != null) DestroyAsset(mapTexture);
-            mapTexture = WorldMapPainter.Paint(this, resolution);
+            KeepMap(WorldMapPainter.Paint(this, resolution, false), resolution);
+            return mapTexture;
+        }
+
+        void KeepMap(Texture2D texture, int resolution)
+        {
+            mapTexture = texture;
             mapTextureGeneration = generation;
             mapTextureResolution = resolution;
-            return mapTexture;
+        }
+
+        IEnumerator<LoadPause> PaintMap(int resolution)
+        {
+            resolution = Mathf.Clamp(resolution, 64, 2048);
+            RoadNetwork network = Game.pois != null ? Game.pois.roadNetwork : null;
+            IReadOnlyList<PoiMapMark> marks = Game.pois != null ? Game.pois.mapMarks : null;
+            Color32[] pixels = null;
+            yield return LoadPause.Work(() => pixels = WorldMapPainter.Pixels(this, resolution, network, marks));
+            KeepMap(WorldMapPainter.Upload(pixels, resolution, false), resolution);
+            yield return LoadPause.slice;
         }
 
         public Vector2 WorldToMap01(Vector3 world) => new Vector2((world.x - origin) / extent, (world.z - origin) / extent);
@@ -374,9 +405,45 @@ namespace Ilhado
             index = j * verts + i;
         }
 
+        IEnumerator<LoadPause> CleanSteps(PoiGenerator pois)
+        {
+            isGenerated = false;
+            if (pois != null) yield return LoadPause.Run(pois.ClearSteps());
+            plan.Advance();
+            yield return LoadPause.Run(Dismantle(terrainObject));
+            yield return LoadPause.Run(Dismantle(caveRoot));
+            EnsurePropsRoot();
+            for (int i = propsRoot.childCount - 1; i >= 0; i--) yield return LoadPause.Run(Dismantle(propsRoot.GetChild(i).gameObject));
+            for (int i = ownedAssets.Count - 1; i >= 0; i--)
+            {
+                if (ownedAssets[i] != null) DestroyImmediate(ownedAssets[i]);
+                if (i % 8 == 0) yield return LoadPause.slice;
+            }
+            ownedAssets.Clear();
+            ClearGenerated();
+            plan.Advance();
+            yield return LoadPause.nextFrame;
+            yield return LoadPause.Wait(Resources.UnloadUnusedAssets());
+            yield return LoadPause.Run(LoadMemory.Collect());
+        }
+
+        public static IEnumerator<LoadPause> Dismantle(GameObject target)
+        {
+            if (target == null) yield break;
+            Transform root = target.transform;
+            if (root.childCount > 3)
+            {
+                for (int i = root.childCount - 1; i >= 0; i--) yield return LoadPause.Run(Dismantle(root.GetChild(i).gameObject));
+            }
+            DestroyImmediate(target);
+            yield return LoadPause.slice;
+        }
+
         void ClearGenerated()
         {
             isGenerated = false;
+            fresh = false;
+            sleepers.Clear();
             nodes.Clear();
             nodeList.Clear();
             patches.Clear();

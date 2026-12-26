@@ -61,7 +61,7 @@ namespace Ilhado
             treeCount++;
         }
 
-        public void Finish()
+        public IEnumerator<LoadPause> Finish(LoadPlan plan)
         {
             grid = null;
             for (int i = 0; i < chunks.Count; i++)
@@ -81,7 +81,10 @@ namespace Ilhado
                 lodGroup.RecalculateBounds();
                 float threshold = Mathf.Clamp(assumedLodBias * lodGroup.size / (referenceViewSpan * handover), 0.001f, 0.99f);
                 lodGroup.SetLODs(new[] { new LOD(threshold, new Renderer[0]), new LOD(0.0001f, new Renderer[] { renderer }) });
+                plan.Advance(2f);
+                yield return LoadPause.slice;
             }
+            enabled = true;
         }
 
         void Update()

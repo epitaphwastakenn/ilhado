@@ -38,10 +38,6 @@ namespace Ilhado
         public int terrainChunkCount { get; private set; }
         public int terrainTriangleCount { get; private set; }
 
-        partial void PlanCaves(int worldSeed, PoiGenerator pois);
-
-        partial void BuildCaves();
-
         void BuildHeights(int worldSeed)
         {
             float jitterFloor = seaLevel + beachHeight + 0.4f;
@@ -62,21 +58,27 @@ namespace Ilhado
             terrainShape.Roughen(heights, verts, step, origin);
         }
 
-        void BuildTerrain(int worldSeed)
+        IEnumerator<LoadPause> BuildTerrain(int worldSeed)
         {
             var painter = new TerrainPainter(terrainShape, paintNoise);
             float skipRadius = boundaryRadius + step * 4f;
             float skipSquared = skipRadius * skipRadius;
             int rollSeed = WorldNoise.Combine(worldSeed, 202);
-            Parallel.For(0, cells, j =>
+            yield return LoadPause.Work(() =>
             {
-                for (int i = 0; i < cells; i++) PaintCell(painter, i, j, rollSeed, skipSquared);
+                Parallel.For(0, cells, j =>
+                {
+                    for (int i = 0; i < cells; i++) PaintCell(painter, i, j, rollSeed, skipSquared);
+                });
+                BlendGround();
             });
-            BlendGround();
+            UploadGround();
+            yield return LoadPause.slice;
             int chunksPerSide = (cells + chunkCells - 1) / chunkCells;
             var chunks = new ChunkData[chunksPerSide * chunksPerSide];
             float colliderRadius = boundaryRadius + 60f;
-            Parallel.For(0, chunks.Length, index => chunks[index] = BuildChunk(index % chunksPerSide, index / chunksPerSide, colliderRadius));
+            yield return LoadPause.Work(() => Parallel.For(0, chunks.Length, index => chunks[index] = BuildChunk(index % chunksPerSide, index / chunksPerSide, colliderRadius)));
+            plan.Begin(LoadStep.Ground, chunks.Length);
             terrainObject = new GameObject("Terreno");
             terrainObject.layer = Layers.world;
             terrainObject.transform.SetParent(transform, false);
@@ -84,9 +86,12 @@ namespace Ilhado
             var colliders = new List<MeshCollider>();
             terrainChunkCount = 0;
             terrainTriangleCount = 0;
+            float side = chunkCells * step;
             for (int index = 0; index < chunks.Length; index++)
             {
                 ChunkData data = chunks[index];
+                chunks[index] = null;
+                plan.Advance();
                 if (data == null) continue;
                 var chunk = new GameObject("Bloco " + (index % chunksPerSide) + "," + (index / chunksPerSide));
                 chunk.layer = Layers.world;
@@ -120,26 +125,35 @@ namespace Ilhado
                     colliderMeshes.Add(colliderMesh);
                     colliders.Add(meshCollider);
                 }
+                plan.Paint(new Vector2(origin + (index % chunksPerSide + 0.5f) * side, origin + (index / chunksPerSide + 0.5f) * side), side * 0.5f, TileState.Ground);
+                yield return LoadPause.slice;
             }
-            BakeColliders(colliderMeshes, colliders);
+            yield return LoadPause.Run(BakeColliders(colliderMeshes, colliders));
             vertexTraits = null;
             groundNormals = null;
         }
 
-        static void BakeColliders(List<Mesh> meshes, List<MeshCollider> colliders)
+        static IEnumerator<LoadPause> BakeColliders(List<Mesh> meshes, List<MeshCollider> colliders)
         {
-            if (meshes.Count == 0) return;
-            var ids = new NativeArray<EntityId>(meshes.Count, Allocator.TempJob);
+            if (meshes.Count == 0) yield break;
+            var ids = new NativeArray<EntityId>(meshes.Count, Allocator.Persistent);
+            JobHandle job = default;
             try
             {
                 for (int i = 0; i < meshes.Count; i++) ids[i] = meshes[i].GetEntityId();
-                new ColliderBakeJob { meshes = ids, options = colliderCooking }.Schedule(ids.Length, 1).Complete();
+                job = new ColliderBakeJob { meshes = ids, options = colliderCooking }.Schedule(ids.Length, 1);
+                yield return LoadPause.Wait(job);
             }
             finally
             {
+                job.Complete();
                 ids.Dispose();
             }
-            for (int i = 0; i < colliders.Count; i++) colliders[i].sharedMesh = meshes[i];
+            for (int i = 0; i < colliders.Count; i++)
+            {
+                colliders[i].sharedMesh = meshes[i];
+                yield return LoadPause.slice;
+            }
         }
 
         void PaintCell(TerrainPainter painter, int i, int j, int rollSeed, float skipSquared)

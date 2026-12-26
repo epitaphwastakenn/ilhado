@@ -32,6 +32,7 @@ namespace Ilhado
         float pendingCycleTime;
         bool configurePending;
         bool serverContentPending;
+        bool sitesOpened;
         bool lastNight;
         int lastDay;
         bool phaseTracking;
@@ -183,8 +184,9 @@ namespace Ilhado
             mapIndex.Value = clean.mapIndex;
             seed.Value = clean.seed;
             worldGeneration.Value = clean.worldGeneration;
-            deadzoneSlot.Value = Game.save != null && Game.save.current != null ? Game.save.current.deadzoneSlot : -1;
-            deadzoneAnnexes.Value = Game.save != null && Game.save.current != null ? Game.save.current.deadzoneAnnexes : -1;
+            choices = Game.session != null && Game.session.choices != null ? Game.session.choices : new HostChoices(Game.save != null ? Game.save.current : null);
+            deadzoneSlot.Value = choices.deadzoneSlot;
+            deadzoneAnnexes.Value = choices.deadzoneAnnexes;
             pvp.Value = clean.pvp;
             coop.Value = clean.coop;
             dayLength.Value = clean.dayLength;
@@ -204,6 +206,12 @@ namespace Ilhado
                 isReady = true;
                 return;
             }
+            if (Game.terrain.Take(ticket))
+            {
+                isReady = true;
+                return;
+            }
+            Debug.Log("[Mundo] o mundo não estava pronto; gerando de uma vez.");
             float started = Time.realtimeSinceStartup;
             Game.terrain.guestChooser = ChooseDeadzone;
             Game.terrain.annexChooser = ChooseAnnexes;
@@ -224,31 +232,31 @@ namespace Ilhado
         {
             save.deadzoneSlot = deadzoneSlot.Value;
             save.deadzoneAnnexes = deadzoneAnnexes.Value;
-            save.deadzonePlan = annexPlan;
+            save.deadzonePlan = choices != null ? choices.annexPlan : 0;
         }
 
-        int annexPlan;
+        HostChoices choices;
+
+        public WorldTicket ticket => new WorldTicket { mapIndex = mapIndex.Value, seed = seed.Value, worldGeneration = worldGeneration.Value, deadzoneSlot = deadzoneSlot.Value, deadzoneAnnexes = deadzoneAnnexes.Value, worldName = worldNameText };
 
         int ChooseAnnexes(IReadOnlyList<DeadzoneDistrict> spots)
         {
-            if (!IsServer) return deadzoneAnnexes.Value;
-            WorldSave save = Game.save != null ? Game.save.current : null;
-            annexPlan = PoiDeadZone.PlanMark(spots);
-            if (deadzoneAnnexes.Value == -1 || save == null || save.deadzonePlan != annexPlan) deadzoneAnnexes.Value = PoiDeadZone.FreeAnnexes(spots, save);
+            if (IsServer) deadzoneAnnexes.Value = choices.ChooseAnnexes(spots);
             return deadzoneAnnexes.Value;
         }
 
         int ChooseDeadzone(IReadOnlyList<Vector3> spots)
         {
-            if (IsServer && deadzoneSlot.Value == -1) deadzoneSlot.Value = PoiDeadZone.FreeSlot(spots, Game.save != null ? Game.save.current : null);
+            if (IsServer) deadzoneSlot.Value = choices.ChooseDeadzone(spots);
             return deadzoneSlot.Value;
         }
 
         void SpawnServerContent()
         {
-            serverContentPending = false;
-            if (Game.pois != null)
+            if (!sitesOpened)
             {
+                sitesOpened = true;
+                if (Game.pois == null) return;
                 try
                 {
                     Game.pois.SpawnServerContent();
@@ -257,7 +265,9 @@ namespace Ilhado
                 {
                     Debug.LogException(exception);
                 }
+                return;
             }
+            serverContentPending = false;
             if (Game.save != null)
             {
                 try

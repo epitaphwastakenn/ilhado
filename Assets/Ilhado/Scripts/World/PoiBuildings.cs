@@ -180,12 +180,22 @@ namespace Ilhado
 
         public static BuildingResult Build(PoiBuild b, Vector3 position, float yaw, BuildingSpec spec)
         {
+            var result = new BuildingResult();
+            LoadRun.Finish(Steps(b, position, yaw, spec, result));
+            return result;
+        }
+
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, Vector3 position, float yaw, BuildingSpec spec, BuildingResult result)
+        {
             b.Frame(position, yaw);
             b.guarded = Guarded(b, spec);
             BuildingStyle style = spec.style;
             BuildingPlan plan = Plan(b, spec, style);
             style = PoiLinings.Choose(b, style, spec.kind, spec.military, plan.floorY);
-            var result = new BuildingResult { position = position, yaw = yaw, width = plan.width, depth = plan.depth };
+            result.position = position;
+            result.yaw = yaw;
+            result.width = plan.width;
+            result.depth = plan.depth;
             using (b.Group(Name(spec.kind), PartRole.Structure))
             {
                 result.group = b.group;
@@ -194,8 +204,10 @@ namespace Ilhado
                 Floor(b, plan, style);
                 Corners(b, plan, style);
                 Walls(b, plan, style);
+                yield return LoadPause.slice;
                 Partitions(b, plan, style);
                 Roof(b, plan, style);
+                yield return LoadPause.slice;
                 if (style.chimney && !spec.noChimney && plan.chimneySide != 0) Chimney(b, plan, style);
                 Entrances(b, plan, style, spec, result);
                 Extras(b, plan, style, spec);
@@ -206,8 +218,13 @@ namespace Ilhado
                     RoomPlan room = plan.rooms[i];
                     b.Room(new Vector3((room.x0 + room.x1) * 0.5f, plan.floorY, (room.z0 + room.z1) * 0.5f), new Vector2(room.width * 0.5f, room.depth * 0.5f), room.name);
                 }
+                yield return LoadPause.slice;
                 b.BeginDetail();
-                for (int i = 0; i < plan.rooms.Count; i++) PoiInteriors.Furnish(b, plan, plan.rooms[i], style, spec, ref crates, i == plan.rooms.Count - 1);
+                for (int i = 0; i < plan.rooms.Count; i++)
+                {
+                    PoiInteriors.Furnish(b, plan, plan.rooms[i], style, spec, ref crates, i == plan.rooms.Count - 1);
+                    yield return LoadPause.slice;
+                }
                 b.EndDetail(new Vector3(0f, plan.floorY + 1.4f, 0f), Mathf.Max(plan.width, plan.depth) + 1f);
                 PoiLoot.Building(b, plan, spec);
                 Obstacles(b, plan);
@@ -215,7 +232,6 @@ namespace Ilhado
             }
             result.floorY = plan.floorY;
             result.roofTop = plan.roofTop;
-            return result;
         }
 
         static bool Guarded(PoiBuild b, BuildingSpec spec) => spec.kind == BuildingKind.Barracks || spec.kind == BuildingKind.Bunker || b.site != null && (b.site.info.kind == PoiKind.Military || b.site.info.kind == PoiKind.Airfield);

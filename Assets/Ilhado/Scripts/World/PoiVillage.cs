@@ -60,7 +60,7 @@ namespace Ilhado
             }
         }
 
-        public static void Build(PoiBuild b, PoiSite site, PoiGenerator owner)
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner)
         {
             PoiLots.Reset();
             PoiStreets.Begin();
@@ -70,24 +70,35 @@ namespace Ilhado
             Theme theme = ThemeFor(b.biome, TradeOf(b.biome, site.ordinal));
             PoiStreets.Reserve(b, plan);
             Vector2 heart = Square(b, site, owner, plan, theme, limit);
-            if (theme.church) Church(b, site, plan, theme, heart, limit);
-            Works(b, site, plan, theme, heart, limit);
+            yield return LoadPause.slice;
+            if (theme.church) yield return LoadPause.Run(Church(b, site, plan, theme, heart, limit));
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(Works(b, site, plan, theme, heart, limit));
+            yield return LoadPause.slice;
             LotSpec shop = PoiTown.ShopLot(b);
             shop.setback = 1.6f;
             shop.side = 2f;
             Dress(b, ref shop.building.style, theme);
-            PoiStreets.PlaceLot(b, site, plan, shop, heart, limit);
+            yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, shop, heart, limit));
+            yield return LoadPause.slice;
             if (theme.trade == VillageTrade.Fishing || theme.trade == VillageTrade.Mining || theme.trade == VillageTrade.Lumber)
             {
                 LotSpec bar = PoiTown.BarLot(b);
                 Dress(b, ref bar.building.style, theme);
-                PoiStreets.PlaceLot(b, site, plan, bar, heart, limit);
+                yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, bar, heart, limit));
             }
-            PoiStreets.Fill(b, site, plan, x => RuralHouse(x, theme), limit, theme.houses);
+            yield return LoadPause.slice;
+            yield return LoadPause.Run(PoiStreets.Fill(b, site, plan, x => RuralHouse(x, theme), limit, theme.houses, new LotTally()));
             int missing = theme.houses + 2 - PoiLots.lots.Count;
-            if (missing > 0) missing -= PoiStreets.Fill(b, site, plan, x => SmallHouse(x, theme), limit + 1.5f, missing);
-            for (int k = 0; k < missing; k++) PoiStreets.PlaceLot(b, site, plan, SmallHouse(b, theme), new Vector2(b.Range(-30f, 30f), b.Range(-30f, 30f)), limit + 1.5f);
+            if (missing > 0)
+            {
+                var extra = new LotTally();
+                yield return LoadPause.Run(PoiStreets.Fill(b, site, plan, x => SmallHouse(x, theme), limit + 1.5f, missing, extra));
+                missing -= extra.count;
+            }
+            for (int k = 0; k < missing; k++) yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, SmallHouse(b, theme), new Vector2(b.Range(-30f, 30f), b.Range(-30f, 30f)), limit + 1.5f));
             PoiLayouts.Home(b, site);
+            yield return LoadPause.slice;
             PoiStreets.Lamps(b, plan, 21f, owner.lampPrefab);
             Surroundings(b, site, plan, theme, limit);
         }
@@ -172,7 +183,7 @@ namespace Ilhado
             }
         }
 
-        static void Church(PoiBuild b, PoiSite site, StreetPlan plan, Theme theme, Vector2 heart, float limit)
+        static IEnumerator<LoadPause> Church(PoiBuild b, PoiSite site, StreetPlan plan, Theme theme, Vector2 heart, float limit)
         {
             BuildingSpec church = PoiTown.ChurchSpec(b, theme.trade == VillageTrade.Church ? b.Range(8.8f, 9.6f) : b.Range(8.2f, 8.6f), theme.trade == VillageTrade.Church ? b.Range(13f, 14.4f) : b.Range(11.4f, 12.2f));
             if (theme.trade == VillageTrade.Farming && b.biome == Biome.Tundra) church.style.wall = Swatch.PlasterCream;
@@ -181,14 +192,17 @@ namespace Ilhado
             if (theme.trade == VillageTrade.Mining) church.style.wall = Swatch.AdobeLight;
             church.crates = 1;
             var lot = new LotSpec { building = church, setback = 6.6f, side = 1.6f, back = 1.4f };
-            if (!PoiStreets.PlaceLot(b, site, plan, lot, heart, limit))
+            var tally = new LotTally();
+            yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, lot, heart, limit, tally));
+            if (tally.count == 0)
             {
                 lot.setback = 5.6f;
                 lot.side = 0.9f;
                 lot.back = 0.8f;
                 lot.building.width = 8.2f;
                 lot.building.depth = 11.2f;
-                if (!PoiStreets.PlaceLot(b, site, plan, lot, Vector2.zero, limit + 1.5f)) return;
+                yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, lot, Vector2.zero, limit + 1.5f, tally));
+                if (tally.count == 0) yield break;
             }
             IReadOnlyList<LotInfo> lots = PoiLots.lots;
             LotInfo info = lots[lots.Count - 1];
@@ -199,11 +213,11 @@ namespace Ilhado
                 if (new Vector2(grave.x, grave.z).magnitude > limit - 5f) continue;
                 if (!b.TryReserve(grave, new Vector2(3.9f, 5.1f), info.yaw, 0.2f)) continue;
                 PoiChurch.Graveyard(b, PoiLayouts.Local(b, grave.x, grave.z), 6.6f, 9f, info.yaw);
-                return;
+                yield break;
             }
         }
 
-        static void Works(PoiBuild b, PoiSite site, StreetPlan plan, Theme theme, Vector2 heart, float limit)
+        static IEnumerator<LoadPause> Works(PoiBuild b, PoiSite site, StreetPlan plan, Theme theme, Vector2 heart, float limit)
         {
             switch (theme.trade)
             {
@@ -217,7 +231,7 @@ namespace Ilhado
                         barn.style.floor = Swatch.PlankDark;
                         barn.style.floorAlt = Swatch.WoodDark;
                         barn.style.pitch = 32f;
-                        PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = barn, setback = 4.4f, side = 1.6f, back = 1.4f }, -heart + new Vector2(b.Range(-20f, 20f), b.Range(-20f, 20f)), limit);
+                        yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = barn, setback = 4.4f, side = 1.6f, back = 1.4f }, -heart + new Vector2(b.Range(-20f, 20f), b.Range(-20f, 20f)), limit));
                         break;
                     }
                 case VillageTrade.Lumber:
@@ -250,7 +264,7 @@ namespace Ilhado
                             hut.style.chimney = false;
                             hut.style.porch = false;
                             hut.style.flowerBoxes = false;
-                            PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = hut, setback = 5.2f, side = 1.6f, back = 2f }, new Vector2(b.Range(-30f, 30f), b.Range(-30f, 30f)), limit);
+                            yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = hut, setback = 5.2f, side = 1.6f, back = 2f }, new Vector2(b.Range(-30f, 30f), b.Range(-30f, 30f)), limit));
                             IReadOnlyList<LotInfo> lots = PoiLots.lots;
                             if (lots.Count == 0) continue;
                             LotInfo info = lots[lots.Count - 1];
@@ -265,7 +279,7 @@ namespace Ilhado
                         Dress(b, ref store.style, theme);
                         store.style.porch = false;
                         store.style.shutters = false;
-                        PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = store, setback = 3.4f, side = 1.4f, back = 1.6f }, new Vector2(b.Range(-24f, 24f), b.Range(-24f, 24f)), limit);
+                        yield return LoadPause.Run(PoiStreets.PlaceLot(b, site, plan, new LotSpec { building = store, setback = 3.4f, side = 1.4f, back = 1.6f }, new Vector2(b.Range(-24f, 24f), b.Range(-24f, 24f)), limit));
                         break;
                     }
             }

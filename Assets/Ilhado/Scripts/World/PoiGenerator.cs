@@ -114,14 +114,14 @@ namespace Ilhado
             ReleasePatrol();
         }
 
-        public void Plan(MapDefinition map, int seed, TerrainGenerator terrain)
+        public IEnumerator<LoadPause> PlanSteps(MapDefinition map, int seed, TerrainGenerator terrain)
         {
             ClearAll();
             this.map = map;
             this.terrain = terrain;
-            if (map == null || terrain == null || map.pois == null) return;
+            if (map == null || terrain == null || map.pois == null) yield break;
             var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0, generation = terrain.worldGeneration };
-            planner.Plan(map.pois, settings, terrain);
+            yield return LoadPause.Work(() => planner.Plan(map.pois, settings, terrain));
             for (int i = 0; i < planner.warnings.Count; i++) Debug.LogWarning("[Mundo] " + planner.warnings[i] + " em " + map.id + ".");
             for (int i = 0; i < planner.sites.Count; i++)
             {
@@ -147,11 +147,43 @@ namespace Ilhado
             poiList.Add(site.info);
         }
 
-        public void BuildStatic()
+        public IEnumerator<LoadPause> BuildSteps(LoadPlan plan)
         {
-            if (map == null || terrain == null) return;
+            if (map == null || terrain == null) yield break;
+            float effort = 0f;
+            for (int i = 0; i < sites.Count; i++) effort += Effort(sites[i].info.kind);
+            plan.Begin(LoadStep.Places, effort);
             deferring = true;
             later.Clear();
+            try
+            {
+                yield return LoadPause.Run(RaiseSites(plan));
+            }
+            finally
+            {
+                deferring = false;
+                later.Clear();
+            }
+        }
+
+        static float Effort(PoiKind kind)
+        {
+            switch (kind)
+            {
+                case PoiKind.Town: return 10f;
+                case PoiKind.DeadZone: return 6f;
+                case PoiKind.Village: return 5f;
+                case PoiKind.Airfield: return 4f;
+                case PoiKind.Military: return 4f;
+                case PoiKind.Farm: return 2f;
+                default: return 1f;
+            }
+        }
+
+        IEnumerator<LoadPause> RaiseSites(LoadPlan plan)
+        {
+            Material skin = material != null ? material : terrain.terrainMaterial;
+            float raised = 0f;
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
@@ -163,41 +195,80 @@ namespace Ilhado
                 build.site = site;
                 PoiRecord record = PoiBuild.recordAll ? new PoiRecord { poiIndex = i, name = site.info.name, kind = site.info.kind } : null;
                 build.record = record;
-                try
-                {
-                    PoiLayouts.Build(build, site, this);
-                    PoiLoot.Outdoor(build, site, this);
-                    if (site.info.kind == PoiKind.Farm) PoiFarm.Park(build, site);
-                }
-                catch (System.Exception exception)
-                {
-                    Debug.LogException(exception);
-                }
-                Mesh opaque = FinishMesh(poiRoot.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Malha", true);
+                plan.Promise(raised + Effort(site.info.kind) * 0.9f);
+                yield return LoadPause.Try(LayOut(site));
+                yield return LoadPause.slice;
+                Mesh opaque = FinishMesh(poiRoot.transform, build.kit, skin, "Malha", true);
+                yield return LoadPause.slice;
                 Mesh lit = FinishMesh(poiRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+                yield return LoadPause.slice;
                 FinishGlass(poiRoot.transform);
+                yield return LoadPause.slice;
                 FinishDoors(poiRoot.transform);
+                yield return LoadPause.slice;
                 build.FinishFine();
-                for (int d = 0; d < build.details.Count; d++) FinishDetail(poiRoot.transform, build.details[d], material != null ? material : terrain.terrainMaterial);
+                for (int d = 0; d < build.details.Count; d++)
+                {
+                    FinishDetail(poiRoot.transform, build.details[d], skin);
+                    yield return LoadPause.slice;
+                }
                 FinishPatches(poiRoot.transform);
-                if (record == null) continue;
-                record.opaque = opaque;
-                record.glow = lit;
-                records.Add(record);
+                if (record != null)
+                {
+                    record.opaque = opaque;
+                    record.glow = lit;
+                    records.Add(record);
+                }
+                raised += Effort(site.info.kind);
+                plan.Reach(raised);
+                plan.Paint(site.center, site.info.radius, TileState.Built);
+                yield return LoadPause.Run(ShowPacked(waitingLimit));
             }
-            try
-            {
-                BuildRoads();
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogException(exception);
-            }
+            yield return LoadPause.Run(ShowPacked(0));
+            plan.Begin(LoadStep.Ways, 5f);
+            yield return LoadPause.Try(BuildRoads(plan));
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
-            deferring = false;
-            for (int i = 0; i < later.Count; i++) later[i]();
-            later.Clear();
+            yield return LoadPause.Run(ShowPacked(0));
             BuildSpawnCandidates();
+            yield return LoadPause.slice;
+        }
+
+        IEnumerator<LoadPause> LayOut(PoiSite site)
+        {
+            yield return LoadPause.Run(PoiLayouts.Steps(build, site, this));
+            PoiLoot.Outdoor(build, site, this);
+            if (site.info.kind == PoiKind.Farm) PoiFarm.Park(build, site);
+        }
+
+        IEnumerator<LoadPause> ShowPacked(int allowed)
+        {
+            while (later.Count > 0)
+            {
+                Deferred next = later.Peek();
+                if (next.packing != null && !next.packing.isDone)
+                {
+                    if (later.Count <= allowed) yield break;
+                    yield return LoadPause.Wait(next.packing.task);
+                }
+                later.Dequeue();
+                if (next.packing == null) Tint(next.parent);
+                else if (next.inside)
+                {
+                    pieces.Clear();
+                    next.packing.Finish(pieces);
+                    ShowDetail(next.parent, next.center, next.size, next.material);
+                }
+                else
+                {
+                    int count = next.packing.count;
+                    for (int i = 0; i < count; i++)
+                    {
+                        Show(next.parent, next.packing.Take(i), next.material, next.name, next.shadows);
+                        yield return LoadPause.slice;
+                    }
+                }
+                yield return LoadPause.slice;
+            }
         }
 
         public PoiRecord BuildExtra(string name, Vector3 position, int seed, System.Action<PoiBuild> layout)
@@ -569,8 +640,37 @@ namespace Ilhado
             contentSpawned = false;
         }
 
-        readonly List<System.Action> later = new List<System.Action>(256);
+        struct Deferred
+        {
+            public Transform parent;
+            public MeshKit.Packing packing;
+            public Material material;
+            public string name;
+            public bool shadows;
+            public bool inside;
+            public Vector3 center;
+            public float size;
+        }
+
+        const int waitingLimit = 24;
+
+        readonly Queue<Deferred> later = new Queue<Deferred>(64);
         bool deferring;
+
+        public IEnumerator<LoadPause> ClearSteps()
+        {
+            DespawnServerContent();
+            FarShapes.Clear();
+            for (int i = staticObjects.Count - 1; i >= 0; i--) yield return LoadPause.Run(TerrainGenerator.Dismantle(staticObjects[i]));
+            staticObjects.Clear();
+            for (int i = ownedMeshes.Count - 1; i >= 0; i--)
+            {
+                if (ownedMeshes[i] != null) DestroyImmediate(ownedMeshes[i]);
+                if (i % 8 == 0) yield return LoadPause.slice;
+            }
+            ownedMeshes.Clear();
+            ClearAll();
+        }
 
         void ClearAll()
         {
@@ -611,12 +711,7 @@ namespace Ilhado
                 var packing = new MeshKit.Packing(kit, meshName, shadows && kit.triangleCount > pieceAbove ? pieceSize : 0f, shadows ? FarShapes.outsideSizes : null);
                 if (deferring)
                 {
-                    later.Add(() =>
-                    {
-                        pieces.Clear();
-                        packing.Finish(pieces);
-                        for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows);
-                    });
+                    later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, name = meshName, shadows = shadows });
                     return null;
                 }
                 packing.Finish(pieces);
@@ -648,7 +743,7 @@ namespace Ilhado
             bool tinted = build.stained.vertexCount > 0;
             FinishMesh(parent, build.stained, pane, "Vitral", false);
             if (!tinted) return;
-            if (deferring && !PoiBuild.recordAll) later.Add(() => Tint(parent));
+            if (deferring && !PoiBuild.recordAll) later.Enqueue(new Deferred { parent = parent });
             else Tint(parent);
         }
 
@@ -678,14 +773,7 @@ namespace Ilhado
             if (deferring && !PoiBuild.recordAll)
             {
                 var packing = new MeshKit.Packing(detail.kit, "Interior", 0f, FarShapes.insideSizes);
-                Vector3 center = detail.center;
-                float size = detail.size;
-                later.Add(() =>
-                {
-                    pieces.Clear();
-                    packing.Finish(pieces);
-                    ShowDetail(parent, center, size, meshMaterial);
-                });
+                later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, inside = true, center = detail.center, size = detail.size });
                 return;
             }
             pieces.Clear();
