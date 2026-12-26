@@ -15,6 +15,10 @@ namespace Ilhado
         const float peekStep = 0.55f;
         const int peekTries = 4;
         const float watchSeconds = 7f;
+        const float lookoutStep = 0.4f;
+        const int lookoutTries = 12;
+        const float viewReach = 16f;
+        const float viewWanted = 62f;
 
         [Serializable]
         public class Bow
@@ -89,7 +93,50 @@ namespace Ilhado
             body.Stance(bow.ready, bow.step);
         }
 
-        protected override void Settle() => enemy.leashRange = Mathf.Max(enemy.leashRange, shootRange);
+        protected override float slack => 0.18f;
+
+        protected override void Settle()
+        {
+            enemy.leashRange = Mathf.Max(enemy.leashRange, shootRange);
+            Vector3 position = transform.position;
+            Vector3 ahead = enemy.facing;
+            Vector3 side = new Vector3(ahead.z, 0f, -ahead.x);
+            Vector3 choice = position;
+            float best = Outlook(position, ahead);
+            for (int i = 0; i < lookoutTries && best < viewWanted; i++)
+            {
+                float shift = (i / 2 + 1) * lookoutStep * (i % 2 == 0 ? 1f : -1f);
+                if (!Footed(position, position + side * shift, out Vector3 spot)) continue;
+                float view = Outlook(spot, ahead);
+                if (view <= best + 4f) continue;
+                best = view;
+                choice = spot;
+            }
+            if (choice == position) return;
+            enemy.Rehome(choice);
+            enemy.Relocate(choice);
+        }
+
+        static float Outlook(Vector3 position, Vector3 ahead)
+        {
+            Vector3 eye = position + Vector3.up * eyeHeight;
+            float total = 0f;
+            for (int i = -2; i <= 2; i++)
+            {
+                Vector3 way = Quaternion.AngleAxis(i * 9f, Vector3.up) * ahead + Vector3.down * 0.12f;
+                total += Physics.Raycast(eye, way, out RaycastHit hit, viewReach, HollowArrow.solidMask, QueryTriggerInteraction.Ignore) ? hit.distance : viewReach;
+            }
+            return total;
+        }
+
+        static bool Footed(Vector3 from, Vector3 spot, out Vector3 floor)
+        {
+            floor = spot;
+            if (!Physics.Raycast(spot + Vector3.up, Vector3.down, out RaycastHit hit, 1.6f, Layers.groundMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - from.y) > 0.5f) return false;
+            floor = hit.point;
+            if (Physics.CheckCapsule(spot + Vector3.up * 0.7f, spot + Vector3.up * 1.6f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return false;
+            return !Physics.Linecast(from + Vector3.up, floor + Vector3.up, Layers.groundMask, QueryTriggerInteraction.Ignore);
+        }
 
         protected override bool Keep(float dt, Vector3 position, out Vector3 desired)
         {
@@ -190,10 +237,8 @@ namespace Ilhado
             {
                 Vector3 spot = position + side * ((i + 1) / 2 * peekStep * (i % 2 == 0 ? 1f : -1f));
                 if (Planar(spot, enemy.home) > Mathf.Max(2.6f, enemy.patrolRadius)) continue;
-                if (!Physics.Raycast(spot + Vector3.up, Vector3.down, out RaycastHit floor, 1.6f, Layers.groundMask, QueryTriggerInteraction.Ignore) || Mathf.Abs(floor.point.y - position.y) > 0.5f) continue;
-                if (Physics.CheckCapsule(spot + Vector3.up * 0.7f, spot + Vector3.up * 1.6f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
-                if (!Clear(floor.point + Vector3.up * eyeHeight, target)) continue;
-                perch = floor.point;
+                if (!Footed(position, spot, out Vector3 floor) || !Clear(floor + Vector3.up * eyeHeight, target)) continue;
+                perch = floor;
                 perched = true;
                 return;
             }

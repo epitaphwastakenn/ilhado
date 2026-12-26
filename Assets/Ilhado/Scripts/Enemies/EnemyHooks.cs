@@ -49,6 +49,11 @@ namespace Ilhado
 
         public void HoldAttack(float seconds) => cooldownTimer = Mathf.Max(cooldownTimer, seconds);
 
+        public void Rehome(Vector3 point)
+        {
+            if (IsServer) home = point;
+        }
+
         public void DropInterest()
         {
             if (IsServer && isAlerted) EndInterest();

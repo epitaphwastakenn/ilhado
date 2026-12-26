@@ -220,10 +220,10 @@ namespace Ilhado
                 }
             }
             yield return new WaitForSeconds(1.2f);
-            pilot.DroneShot("fila_paz", stage + new Vector3(0f, 2.2f, -10.5f), stage + Vector3.up * 1.4f, 44f, 700f);
+            pilot.DroneShot("fila_paz", stage + new Vector3(0f, 2.3f, -12.5f), stage + Vector3.up * 1.4f, 46f, 700f);
             foreach (Enemy enemy in row) enemy.special.ServerStage(EnemyBehaviourHollow.ready);
             yield return new WaitForSeconds(1f);
-            pilot.DroneShot("fila_guarda", stage + new Vector3(0f, 2.2f, -10.5f), stage + Vector3.up * 1.4f, 44f, 700f);
+            pilot.DroneShot("fila_guarda", stage + new Vector3(0f, 2.3f, -12.5f), stage + Vector3.up * 1.4f, 46f, 700f);
             pilot.DroneShot("fila_lado", stage + new Vector3(10.5f, 2.4f, -5.5f), stage + new Vector3(1f, 1.2f, 0f), 44f, 700f);
             pilot.DroneShot("fila_tras", stage + new Vector3(0f, 2.6f, 10.5f), stage + Vector3.up * 1.3f, 44f, 700f);
             foreach (Enemy enemy in row) if (enemy != null && enemy.IsSpawned) enemy.NetworkObject.Despawn(true);
@@ -275,6 +275,7 @@ namespace Ilhado
                     if (only != null && only != blow.clip) continue;
                     Enemy enemy = Statue(id, stage, 90f, look);
                     var hollow = (EnemyBehaviourHollow)enemy.special;
+                    if (blow.bare) hollow.marks.Value = (byte)(hollow.rank == HollowRank.Captain ? 8 : 2);
                     hollow.ServerStage(EnemyBehaviourHollow.ready);
                     yield return new WaitForSeconds(0.7f);
                     hollow.ServerStage((byte)(EnemyBehaviourHollow.firstBlow + k));

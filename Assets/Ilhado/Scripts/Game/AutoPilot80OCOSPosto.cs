@@ -136,7 +136,7 @@ namespace Ilhado
                 yield return null;
             }
             GameInput.simulatedMove = Vector2.zero;
-            Check(true, $"arqueiros com o jogador andando de lado: {HollowVolley.hits - hits} acertos e {HollowVolley.misses - misses} erros em 14 s");
+            Check(HollowVolley.misses > misses, $"arqueiros com o jogador andando de lado: {HollowVolley.hits - hits} acertos e {HollowVolley.misses - misses} erros em 14 s");
 
             yield return Shelter(guards);
             yield return Climb(guards, top);
@@ -152,6 +152,9 @@ namespace Ilhado
             Vector3 cover = Ground(stage + Vector3.back * 17f);
             Stone(cover + Vector3.up * 1f, new Vector3(4f, 2.8f, 0.5f), Swatch.CastleStone);
             Physics.SyncTransforms();
+            player.ServerTeleport(Ground(cover + Vector3.right * 5f) + Vector3.up * 0.1f, 0f);
+            yield return Until(() => guards[0].target != null && guards[1].target != null, 12f);
+            Check(guards[0].target != null, "arqueiro vê o jogador antes de ele se esconder");
             player.ServerTeleport(cover + Vector3.back * 1.3f + Vector3.up * 0.1f, 0f);
             yield return new WaitForSeconds(1.2f);
             int hits = HollowVolley.hits;
@@ -172,7 +175,7 @@ namespace Ilhado
                 }
                 yield return null;
             }
-            Check(Volleys(guards) == volleys || lofted > 0, $"atrás do muro: {Volleys(guards) - volleys} flechas, só por cima ({(lofted > 0 ? "com" : "sem")} tiro alto), {HollowVolley.hits - hits} acertos no jogador parado");
+            Check(lofted > 0, $"atrás do muro: {Volleys(guards) - volleys} flechas, {(lofted > 0 ? "com" : "sem")} tiro por cima, {HollowVolley.hits - hits} acertos no jogador parado");
         }
 
         static int Volleys(List<Enemy> guards)

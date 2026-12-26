@@ -74,12 +74,12 @@ namespace Ilhado.EditorTools
         static void HollowMaterials()
         {
             var shine = new Material(glow) { name = "OcoBrilho" };
-            shine.SetColor("_BaseColor", new Color(0.4f, 0.4f, 0.4f, 1f));
-            shine.SetColor("_EmissionColor", new Color(1.5f, 1.65f, 1.75f, 1f));
+            shine.SetColor("_BaseColor", new Color(0.06f, 0.06f, 0.06f, 1f));
+            shine.SetColor("_EmissionColor", new Color(0.62f, 1.3f, 1.75f, 1f));
             hollowGlow = BuildKit.SaveAsset(shine, AssetPaths.materials + "/OcoBrilho.mat");
             var edge = new Material(glow) { name = "OcoFio" };
-            edge.SetColor("_BaseColor", new Color(0.5f, 0.5f, 0.5f, 1f));
-            edge.SetColor("_EmissionColor", new Color(1.5f, 1.7f, 1.8f, 1f));
+            edge.SetColor("_BaseColor", new Color(0.08f, 0.08f, 0.08f, 1f));
+            edge.SetColor("_EmissionColor", new Color(0.85f, 1.5f, 1.9f, 1f));
             hollowEdge = BuildKit.SaveAsset(edge, AssetPaths.materials + "/OcoFio.mat");
             Material fade = HollowShader("Ilhado/LumeFade", "LumeFade");
             fade.SetTexture("_BaseMap", BuildKit.Load<Texture2D>(AssetPaths.paletteTexture));
@@ -505,7 +505,7 @@ namespace Ilhado.EditorTools
                 new HollowBlow { clip = "corte", seconds = 1.5f, aim = 0.38f, hit = new Vector2(0.475f, 0.565f), step = new Vector2(0.41f, 0.53f), stride = 0.75f, reach = 2.35f, arc = 58f, damage = 21f, push = 3.2f, range = new Vector2(0f, 2.35f), cone = 45f, weight = 1f, rest = 1f, guard = new Vector2(0.16f, 0.86f), next = 1, chain = 0.5f, shielded = true },
                 new HollowBlow { clip = "reves", seconds = 1.3f, aim = 0.32f, hit = new Vector2(0.42f, 0.55f), step = new Vector2(0.36f, 0.5f), stride = 0.6f, reach = 2.35f, arc = 72f, damage = 18f, push = 4f, range = new Vector2(0f, 2.6f), cone = 70f, weight = 0f, rest = 1.35f, guard = new Vector2(0f, 0.8f), shielded = true },
                 new HollowBlow { clip = "estocada", seconds = 1.2f, aim = 0.45f, hit = new Vector2(0.51f, 0.6f), step = new Vector2(0.46f, 0.56f), stride = 0.85f, reach = 2.75f, width = 0.26f, damage = 16f, push = 2.2f, range = new Vector2(1.2f, 2.75f), cone = 24f, weight = 0.9f, rest = 0.95f, guard = new Vector2(0.46f, 0.72f), shielded = true },
-                new HollowBlow { clip = "escudada", seconds = 1.15f, aim = 0.43f, hit = new Vector2(0.49f, 0.6f), step = new Vector2(0.43f, 0.56f), stride = 1.2f, reach = 1.85f, arc = 48f, damage = 9f, push = 8.5f, lift = 2f, range = new Vector2(0f, 1.7f), cone = 42f, weight = 1.1f, rest = 0.7f, pause = 5f, guard = new Vector2(2f, 2f), next = 0, chain = 0.3f, shielded = true },
+                new HollowBlow { clip = "escudada", seconds = 1.15f, aim = 0.43f, hit = new Vector2(0.49f, 0.6f), step = new Vector2(0.43f, 0.56f), stride = 1.2f, reach = 1.85f, arc = 48f, damage = 9f, push = 8.5f, lift = 2f, range = new Vector2(0f, 1.7f), cone = 42f, weight = 1.1f, rest = 0.7f, pause = 5f, guard = new Vector2(2f, 2f), next = 0, chain = 0.3f, shielded = true, plain = true },
                 new HollowBlow { clip = "corte2", seconds = 1.45f, aim = 0.4f, hit = new Vector2(0.485f, 0.58f), step = new Vector2(0.42f, 0.55f), stride = 1f, reach = 2.55f, arc = 60f, damage = 26f, push = 4.5f, range = new Vector2(0f, 2.6f), cone = 45f, weight = 1f, rest = 0.85f, bare = true }
             };
             mind.shatterVfx = HollowShatter();
@@ -550,7 +550,7 @@ namespace Ilhado.EditorTools
                 new HollowBlow { clip = "estocada", seconds = 1.5f, aim = 0.44f, hit = new Vector2(0.5f, 0.6f), step = new Vector2(0.45f, 0.55f), stride = 0.7f, reach = 3.55f, width = 0.24f, damage = 23f, push = 4f, range = new Vector2(1.6f, 3.6f), cone = 22f, weight = 1.2f, rest = 1.05f, sign = HollowSign.Lane },
                 new HollowBlow { clip = "varrida", seconds = 1.75f, aim = 0.36f, hit = new Vector2(0.47f, 0.62f), step = new Vector2(0.42f, 0.56f), stride = 0.5f, reach = 2.9f, arc = 82f, damage = 19f, push = 6f, lift = 1.6f, range = new Vector2(0f, 2.7f), cone = 85f, weight = 0.75f, rest = 1.2f, pause = 4.5f, sign = HollowSign.Cone },
                 new HollowBlow { clip = "talho", seconds = 2.6f, aim = 0.28f, hit = new Vector2(0.4f, 0.44f), step = new Vector2(0.34f, 0.4f), stride = 0.6f, ahead = 1.85f, reach = 1.3f, arc = 180f, damage = 32f, push = 5f, lift = 2.6f, range = new Vector2(1.4f, 2.9f), cone = 26f, weight = 0.7f, rest = 0.7f, pause = 9f, lonely = true, sign = HollowSign.Ring, quake = true },
-                new HollowBlow { clip = "coronhada", seconds = 1f, aim = 0.34f, hit = new Vector2(0.44f, 0.56f), step = new Vector2(0.38f, 0.52f), stride = 0.4f, reach = 1.75f, arc = 52f, damage = 9f, push = 7.5f, lift = 1.8f, range = new Vector2(0f, 1.35f), cone = 60f, weight = 1.8f, rest = 0.5f, pause = 3f }
+                new HollowBlow { clip = "coronhada", seconds = 1f, aim = 0.34f, hit = new Vector2(0.44f, 0.56f), step = new Vector2(0.38f, 0.52f), stride = 0.4f, reach = 1.75f, arc = 52f, damage = 9f, push = 7.5f, lift = 1.8f, range = new Vector2(0f, 1.35f), cone = 60f, weight = 1.8f, rest = 0.5f, pause = 3f, plain = true }
             };
             AddHitCapsule(enemy, new Vector3(0f, 0.82f, 0f), 0.32f, 1.62f, 1);
             HollowTrail(enemy, bones["arma"], 1.72f, 0.6f, 0.17f);
@@ -667,7 +667,7 @@ namespace Ilhado.EditorTools
             {
                 new HollowBlow { clip = "corte", seconds = 1.45f, aim = 0.4f, hit = new Vector2(0.485f, 0.58f), step = new Vector2(0.42f, 0.55f), stride = 0.9f, reach = 2.7f, arc = 60f, damage = 26f, push = 4f, range = new Vector2(0f, 2.7f), cone = 45f, weight = 1f, rest = 1f, next = 1, chain = 0.6f, shielded = true },
                 new HollowBlow { clip = "reves", seconds = 1.25f, aim = 0.32f, hit = new Vector2(0.43f, 0.56f), step = new Vector2(0.37f, 0.51f), stride = 0.7f, reach = 2.7f, arc = 74f, damage = 23f, push = 5f, range = new Vector2(0f, 2.9f), cone = 70f, weight = 0f, rest = 1.25f, shielded = true },
-                new HollowBlow { clip = "bate_haste", seconds = 1.65f, aim = 0.3f, hit = new Vector2(0.45f, 0.5f), step = new Vector2(2f, 2f), ahead = 0.2f, reach = 3f, arc = 180f, damage = 16f, push = 8.5f, lift = 2.6f, range = new Vector2(0f, 2.6f), cone = 180f, weight = 0.8f, rest = 0.9f, pause = 7f, shielded = true, sign = HollowSign.Ring, quake = true },
+                new HollowBlow { clip = "bate_haste", seconds = 1.65f, aim = 0.3f, hit = new Vector2(0.45f, 0.5f), step = new Vector2(2f, 2f), ahead = 0.2f, reach = 3f, arc = 180f, damage = 16f, push = 8.5f, lift = 2.6f, range = new Vector2(0f, 2.6f), cone = 180f, weight = 0.8f, rest = 0.9f, pause = 7f, shielded = true, sign = HollowSign.Ring, quake = true, plain = true },
                 new HollowBlow { clip = "duelo1", seconds = 1.3f, aim = 0.4f, hit = new Vector2(0.46f, 0.58f), step = new Vector2(0.4f, 0.54f), stride = 1f, reach = 2.95f, arc = 78f, damage = 26f, push = 4f, range = new Vector2(0f, 3f), cone = 50f, weight = 1.2f, rest = 1f, next = 4, chain = 0.85f, bare = true },
                 new HollowBlow { clip = "duelo2", seconds = 1.1f, aim = 0.3f, hit = new Vector2(0.42f, 0.56f), step = new Vector2(0.36f, 0.5f), stride = 0.9f, reach = 2.95f, arc = 74f, damage = 24f, push = 4f, range = new Vector2(0f, 3.3f), cone = 80f, weight = 0f, rest = 1f, next = 5, chain = 0.7f, bare = true },
                 new HollowBlow { clip = "duelo3", seconds = 2.7f, aim = 0.26f, hit = new Vector2(0.37f, 0.41f), step = new Vector2(0.3f, 0.37f), stride = 1.1f, ahead = 1.8f, reach = 1.55f, arc = 180f, damage = 37f, push = 6f, lift = 3f, range = new Vector2(1f, 3.6f), cone = 30f, weight = 0.5f, rest = 0.6f, pause = 5f, bare = true, sign = HollowSign.Ring, quake = true },

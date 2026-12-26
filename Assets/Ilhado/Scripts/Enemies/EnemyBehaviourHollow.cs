@@ -53,6 +53,7 @@ namespace Ilhado
         public HollowSign sign;
         public float signReach;
         public bool quake;
+        public bool plain;
         [NonSerialized] public float wait;
     }
 
@@ -129,6 +130,7 @@ namespace Ilhado
         bool shook;
         bool fallen;
         bool freed;
+        bool dark;
         bool bashing;
         float boldUntil;
         float quiet;
@@ -175,10 +177,17 @@ namespace Ilhado
             base.OnNetworkSpawn();
             fallen = false;
             freed = false;
+            Glow(true);
             remains.Stop();
             gear.Dress(enemy.lookSeed);
             shownMarks = 255;
             body.Stance(readyClip, readyWalk);
+        }
+
+        void Glow(bool on)
+        {
+            dark = !on;
+            for (int i = 0; i < body.shines.Length; i++) if (body.shines[i].enabled != on) body.shines[i].enabled = on;
         }
 
         public virtual void Wear(int chosen)
@@ -290,6 +299,8 @@ namespace Ilhado
             return fighting;
         }
 
+        protected virtual float slack => 0.65f;
+
         protected virtual void Settle() { }
 
         bool Rouse(byte now, float distance)
@@ -363,12 +374,16 @@ namespace Ilhado
         {
             desired = Vector3.zero;
             if (enemy.mood != EnemyMood.Patrol || enemy.isLeaving || enemy.isRoamer || enemy.patrolRadius > statuePatrol && (enemy.lookSeed / 11 & 3) == 0) return false;
-            if (Flat(enemy.home - position).magnitude > 0.65f || Mathf.Abs(enemy.home.y - position.y) > storeyGap)
+            Vector3 gap = Flat(enemy.home - position);
+            float far = gap.magnitude;
+            float rise = Mathf.Abs(enemy.home.y - position.y);
+            if (far > slack || rise > storeyGap)
             {
                 PlayerAgent near = phase.Value == ready ? Menace(dt, position) : null;
-                desired = enemy.Guide(position, enemy.home, dt) * (near != null ? guardPace : 1.3f);
+                float pace = near != null ? guardPace : far > 6f ? 2.2f : 1.3f;
+                desired = far < 1.4f && rise < 0.6f ? gap / Mathf.Max(0.01f, far) * Mathf.Min(pace, 0.3f + far * 2f) : enemy.Guide(position, enemy.home, dt) * pace;
                 if (near != null) enemy.Face(near.transform.position - position);
-                else if (desired.sqrMagnitude > 0.01f) enemy.Face(desired);
+                else enemy.Face(far > 0.9f && desired.sqrMagnitude > 0.01f ? desired : post);
                 return true;
             }
             enemy.Face(post);
@@ -681,7 +696,7 @@ namespace Ilhado
                 bool after = t > blow.hit.y;
                 shine += after ? 0f : charge * charge * 1.5f + (t > blow.aim ? 0.5f : 0f);
                 edge = after ? Mathf.Clamp01(1f - (t - blow.hit.y) * 7f) * 2.6f : charge * 1.7f + (t > blow.aim ? 1.6f + Mathf.Sin(Time.time * 60f) * 0.25f : 0f);
-                cutting = t > blow.hit.x - 0.07f && t < blow.hit.y + 0.05f;
+                cutting = !blow.plain && t > blow.hit.x - 0.07f && t < blow.hit.y + 0.05f;
             }
             else if (now == dazed || now == opened) shine = 0.25f + Mathf.PerlinNoise(Time.time * 13f, enemy.lookSeed % 31) * 0.55f;
             else if (now == waking || now == calling) shine = Mathf.Lerp(0.3f, 2.1f, Mathf.SmoothStep(0f, 1f, phaseAge / 0.45f)) - Mathf.Clamp01((phaseAge - 0.6f) * 1.6f);
@@ -745,6 +760,7 @@ namespace Ilhado
             }
             body.shine = age < 0.84f ? 1f + age * 1.5f + Mathf.Sin(age * 50f) * 0.3f : Mathf.Max(0f, 1.6f - (age - 0.84f) * 3.4f);
             body.Shine();
+            if (body.shine <= 0f && !dark) Glow(false);
             if (age > fadeFrom) gear.Vanish(Mathf.Clamp01((age - fadeFrom) / fadeSeconds));
         }
     }
