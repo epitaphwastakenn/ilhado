@@ -286,6 +286,14 @@ namespace Ilhado
 
         protected virtual bool Blinks(Renderer part) => true;
 
+        protected virtual bool burstsInDeath => true;
+
+        protected virtual bool TakesFlash(Renderer candidate) => true;
+
+        protected virtual void OnHitShown(Vector3 point, bool critical)
+        {
+        }
+
         protected abstract IEnumerator ServerBrain();
 
         protected virtual void ClientAnimate(float dt)
@@ -353,6 +361,7 @@ namespace Ilhado
             initialized = true;
             var found = new List<Renderer>(GetComponentsInChildren<Renderer>(true));
             found.RemoveAll(item => item == null || item is ParticleSystemRenderer || item is TrailRenderer || item is LineRenderer || !Blinks(item));
+            found.RemoveAll(item => item == null || item is ParticleSystemRenderer || item is TrailRenderer || item is LineRenderer || !TakesFlash(item));
             renderers = found.ToArray();
             tints = new Color[renderers.Length];
             for (int i = 0; i < tints.Length; i++) tints[i] = Color.white;
@@ -2129,7 +2138,7 @@ namespace Ilhado
             BossFx library = BossFx.instance;
             float scale = Mathf.Max(1f, radius * 0.45f);
             if (deathFxIndex >= 0 && fx != null && deathFxIndex < fx.Length) BossFx.Spawn(fx[deathFxIndex], position, Quaternion.identity, scale);
-            if (library != null) BossFx.Spawn(library.death, position, Quaternion.identity, scale);
+            if (library != null && burstsInDeath) BossFx.Spawn(library.death, position, Quaternion.identity, scale);
             BossFx.Sound(SfxId.BossDeath, position, 1f, roarPitch, library != null ? library.soundRange : 230f);
             BossFx.Shake(position, 90f, 0.9f);
         }

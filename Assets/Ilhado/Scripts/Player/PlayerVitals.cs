@@ -144,12 +144,13 @@ namespace Ilhado
             if (!debug && agent != null && agent.seat != null && agent.seat.isSeated) amount = agent.seat.vehicle.ShieldOccupant(info, amount);
             if (!debug && agent != null && agent.weapon != null) amount = WeaponController.ServerWard(agent, info, agent.weapon.ServerGuard(info, amount));
             if (amount <= 0f || !alive.Value) return;
-            health.Value = Mathf.Max(0f, health.Value - AbsorbDamage(amount));
+            float pierced = AbsorbHollow(info, amount);
+            health.Value = Mathf.Max(0f, health.Value - AbsorbDamage(pierced));
             lastDamageTime = Time.time;
             regenCredit = 0f;
             info.amount = amount;
             if (info.source == DamageSource.Frost) ApplySlow(30f, 2f);
-            DamagedRpc(info);
+            if (pierced > 0f) DamagedRpc(info);
             if (health.Value <= 0f)
             {
                 Die(info);
@@ -333,6 +334,7 @@ namespace Ilhado
             if (health.Value > max) health.Value = max;
             if (TickAway()) return;
             FadeRelief(dt);
+            TickHollow();
             if (godMode) return;
             PlayerStats stats = agent != null ? agent.stats : null;
             float hungerScale = stats != null ? stats.Reduction(StatId.HungerReductionPercent, 0.2f) : 1f;
@@ -412,6 +414,7 @@ namespace Ilhado
             dying = false;
             health.Value = 0f;
             ClearRelief();
+            ClearHollow();
             poisonDps = 0f;
             poisonDebt = 0f;
             starveDebt = 0f;

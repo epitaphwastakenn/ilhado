@@ -169,6 +169,9 @@ namespace Ilhado.EditorTools
                 case "verme_areia":
                     RelicTooth(kit);
                     break;
+                case "rei_oco":
+                    BlenderModel.Load("CHEFOES/reliquia_rei_oco").AddTo(kit);
+                    break;
                 case "mecha_bandido":
                     RelicEngine(kit);
                     break;

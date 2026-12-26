@@ -163,6 +163,7 @@ namespace Ilhado
             }
             if (SeatStep(dt, alive)) return;
             if (HeldStep(dt, alive)) return;
+            if (GripStep(dt, alive)) return;
             if (FlyStep(dt, alive)) return;
             bool control = alive && agent != null;
             if (control) Look(dt);

@@ -39,17 +39,24 @@ namespace Ilhado
             UiKit.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 16f), new Vector2(1500f, 28f));
             hintGroup = hint.gameObject.AddComponent<CanvasGroup>();
             GameEvents.localDamaged += OnLocalDamaged;
+            GameEvents.guardStruck += OnGuardStruck;
         }
 
         protected override void OnDestroy()
         {
             GameEvents.localDamaged -= OnLocalDamaged;
+            GameEvents.guardStruck -= OnGuardStruck;
             base.OnDestroy();
         }
 
         void OnLocalDamaged(DamageInfo damage)
         {
             if (isOpen && (damage.attackerKind == AttackerKind.Enemy || damage.attackerKind == AttackerKind.Player)) Close();
+        }
+
+        void OnGuardStruck(Vector3 direction, HollowGuardEvent what)
+        {
+            if (isOpen && what != HollowGuardEvent.Ready) Close();
         }
 
         public void Show(string id, bool isFresh)

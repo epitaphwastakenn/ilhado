@@ -12,6 +12,7 @@ namespace Ilhado
 
         static readonly Color hurtColor = new Color(0.85f, 0.05f, 0.04f, 1f);
         static readonly Color healColor = new Color(0.3f, 0.95f, 0.4f, 1f);
+        static readonly Color guardColor = new Color(0.3f, 0.82f, 1f, 1f);
 
         class Indicator
         {
@@ -24,9 +25,11 @@ namespace Ilhado
         Hud hud;
         Image hurt;
         Image heal;
+        Image guard;
         Indicator[] indicators;
         float flash;
         float healFlash;
+        float guardFlash;
         float clock;
         float lastHealth = -1f;
         PlayerAgent boundPlayer;
@@ -35,7 +38,7 @@ namespace Ilhado
         {
             get
             {
-                if (hurt.enabled || heal.enabled) return false;
+                if (hurt.enabled || heal.enabled || guard.enabled || guardFlash > 0f) return false;
                 for (int i = 0; i < indicators.Length; i++) if (indicators[i].timer > 0f) return false;
                 return true;
             }
@@ -52,6 +55,10 @@ namespace Ilhado
             heal.sprite = UiCoreStyle.radialSprite;
             UiKit.Stretch(heal.rectTransform);
             heal.enabled = false;
+            guard = UiKit.Panel(transform, "Guard", guardColor, false);
+            guard.sprite = UiCoreStyle.radialSprite;
+            UiKit.Stretch(guard.rectTransform);
+            guard.enabled = false;
             indicators = new Indicator[Mathf.Max(1, indicatorCount)];
             for (int i = 0; i < indicators.Length; i++)
             {
@@ -65,17 +72,20 @@ namespace Ilhado
                 indicators[i] = indicator;
             }
             GameEvents.localDamaged += OnLocalDamaged;
+            GameEvents.guardStruck += OnGuardStruck;
         }
 
         void OnDestroy()
         {
             GameEvents.localDamaged -= OnLocalDamaged;
+            GameEvents.guardStruck -= OnGuardStruck;
         }
 
         public void Clear()
         {
             flash = 0f;
             healFlash = 0f;
+            guardFlash = 0f;
             if (indicators == null) return;
             for (int i = 0; i < indicators.Length; i++)
             {
@@ -92,7 +102,18 @@ namespace Ilhado
             float strength = windy ? 0.13f : slow ? 0.22f : Mathf.Clamp(0.32f + info.amount / 45f, 0.32f, 0.85f);
             flash = Mathf.Max(flash, strength);
             if (slow || windy || info.source == DamageSource.Fall) return;
-            Vector3 direction = info.direction;
+            Point(info.direction, hurtColor);
+        }
+
+        void OnGuardStruck(Vector3 direction, HollowGuardEvent what)
+        {
+            if (hud == null || !hud.isVisible) return;
+            guardFlash = Mathf.Max(guardFlash, what == HollowGuardEvent.Broken ? 0.75f : what == HollowGuardEvent.Ready ? 0.34f : 0.42f);
+            if (what != HollowGuardEvent.Ready) Point(direction, guardColor);
+        }
+
+        void Point(Vector3 direction, Color color)
+        {
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) return;
             Indicator slot = indicators[0];
@@ -102,6 +123,7 @@ namespace Ilhado
             }
             slot.direction = -direction.normalized;
             slot.timer = indicatorTime;
+            slot.image.color = color;
             slot.image.enabled = true;
         }
 
@@ -127,13 +149,16 @@ namespace Ilhado
                     float danger = 1f - health01 / Mathf.Max(0.01f, lowHealth);
                     pulse = (0.18f + 0.25f * danger) * (0.65f + 0.35f * Mathf.Sin(clock * 6f));
                 }
-                if (lastHealth >= 0f && health > lastHealth + 4f && vitals.isAlive) healFlash = Mathf.Max(healFlash, 0.3f);
-                lastHealth = health;
+                float body = health - vitals.hollowGuard.Value;
+                if (lastHealth >= 0f && body > lastHealth + 4f && vitals.isAlive) healFlash = Mathf.Max(healFlash, 0.3f);
+                lastHealth = body;
             }
             flash = Mathf.MoveTowards(flash, 0f, dt * 1.8f);
             healFlash = Mathf.MoveTowards(healFlash, 0f, dt * 1.2f);
+            guardFlash = Mathf.MoveTowards(guardFlash, 0f, dt * 1.5f);
             SetAlpha(hurt, visible ? Mathf.Clamp01(Mathf.Max(flash, pulse)) : 0f);
             SetAlpha(heal, visible ? healFlash : 0f);
+            SetAlpha(guard, visible ? guardFlash : 0f);
             UpdateIndicators(player, visible, dt);
         }
 

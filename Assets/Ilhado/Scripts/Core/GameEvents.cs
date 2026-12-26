@@ -65,6 +65,8 @@ namespace Ilhado
         public static event Action<string, Vector3> bossAnnounced;
         public static event Action<string, string> bossDefeated;
         public static event Action<string> nightOmen;
+        public static event Action<string, Color> proclaimed;
+        public static event Action<Vector3, HollowGuardEvent> guardStruck;
         public static event Action<int, bool> dayPhaseChanged;
         public static event Action<string> connectionStatus;
         public static event Action sessionEnded;
@@ -88,6 +90,8 @@ namespace Ilhado
         public static void RaiseBossAnnounced(string bossName, Vector3 position) => bossAnnounced?.Invoke(bossName, position);
         public static void RaiseBossDefeated(string bossName, string killer) => bossDefeated?.Invoke(bossName, killer);
         public static void RaiseNightOmen(string line) => nightOmen?.Invoke(line);
+        public static void Proclaim(string line, Color color) => proclaimed?.Invoke(line, color);
+        public static void RaiseGuardStruck(Vector3 direction, HollowGuardEvent what) => guardStruck?.Invoke(direction, what);
         public static void RaiseDayPhaseChanged(int day, bool night) => dayPhaseChanged?.Invoke(day, night);
         public static void RaiseConnectionStatus(string status) => connectionStatus?.Invoke(status);
         public static void RaiseSessionEnded() => sessionEnded?.Invoke();
@@ -113,6 +117,8 @@ namespace Ilhado
             bossAnnounced = null;
             bossDefeated = null;
             nightOmen = null;
+            proclaimed = null;
+            guardStruck = null;
             dayPhaseChanged = null;
             connectionStatus = null;
             sessionEnded = null;

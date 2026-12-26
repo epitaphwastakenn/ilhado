@@ -7,7 +7,7 @@ namespace Ilhado
         public const int lineCount = 3;
         const int stride = 8;
 
-        static readonly string[] bossIds = { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "yeti_tita", "lobo_alfa", "golem_gelo", "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich", "cervo_boreal", "dragao_geodo", "galeao_maldito", "medusa_lume" };
+        static readonly string[] bossIds = { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "yeti_tita", "lobo_alfa", "golem_gelo", "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich", "cervo_boreal", "dragao_geodo", "galeao_maldito", "medusa_lume", "rei_oco" };
 
         static readonly string[][] lines =
         {
@@ -24,7 +24,8 @@ namespace Ilhado
             new[] { "Quando o céu ficar verde, vocês já vão ter passado da hora de ir embora.", "Eu corro uma vez. O que vem depois de mim corre de novo.", "Olhem para cima esta noite. É a última coisa bonita que eu mostro." },
             new[] { "Sabem aquelas estrelas no teto? Uma delas está olhando para vocês.", "Tirem a mão dos cristais. Eu sinto falta de cada um.", "Hoje a pedra respira. Escutem as asas antes de verem os dentes." },
             new[] { "Içar velas. Esta noite a maré sobe em terra firme.", "Faltam marujos a bordo. Hoje eu recruto.", "Se ouvirem o sino, não corram para a praia. Eu não venho de lá." },
-            new[] { "Quando o sino tocar, ninguém mais vai sentir o chão.", "Eu desço devagar. Vocês é que vão subir.", "Hoje toda a luz é minha. Procurem a sombra, se acharem." }
+            new[] { "Quando o sino tocar, ninguém mais vai sentir o chão.", "Eu desço devagar. Vocês é que vão subir.", "Hoje toda a luz é minha. Procurem a sombra, se acharem." },
+            new[] { "Perdi o corpo e guardei a coroa. Hoje eu procuro um corpo do meu tamanho.", "Quando eu mandar, ajoelhem. Quem fica de pé perde a cabeça, e eu sei bem como é.", "O trono está vazio. A armadura saiu para andar." }
         };
 
         public static int bossCount => bossIds.Length;

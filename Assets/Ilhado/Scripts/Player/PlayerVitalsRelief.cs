@@ -13,7 +13,7 @@ namespace Ilhado
         public NetworkVariable<float> temporaryHealth = new NetworkVariable<float>(0f);
         public NetworkVariable<double> numbUntil = new NetworkVariable<double>(0.0);
 
-        public float effectiveHealth => health.Value + temporaryHealth.Value;
+        public float effectiveHealth => health.Value + temporaryHealth.Value + hollowGuard.Value;
         public float numbRemaining => IsSpawned && NetworkManager != null ? Mathf.Max(0f, (float)(numbUntil.Value - NetworkManager.ServerTime.Time)) : 0f;
         public bool isNumb => numbUntil.Value > 0.0 && alive.Value && numbRemaining > 0f;
 

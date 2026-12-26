@@ -36,10 +36,14 @@ namespace Ilhado
         Row water;
         Row stamina;
         Row armor;
+        Row guard;
         Vector2 home;
         float shake;
         float clock;
         bool armorShown = true;
+        bool guardShown;
+        static readonly Color guardColor = new Color(0.47f, 0.92f, 1f, 1f);
+        static readonly Color guardRestColor = new Color(0.3f, 0.46f, 0.56f, 1f);
         bool hungerWarned;
         bool thirstWarned;
         PlayerAgent boundPlayer;
@@ -66,6 +70,9 @@ namespace Ilhado
             stamina = CreateRow("Estamina", "Estamina", UiTheme.stamina, false);
             armor = CreateRow("Protecao", "Proteção", UiTheme.armor, false);
             SetArmorVisible(false);
+            armor = CreateRow("Armadura", "Armadura", UiTheme.armor, false);
+            guard = CreateRow("Guarda", "Guarda", guardColor, true);
+            ShowRows(false, false);
             GameEvents.localDamaged += OnLocalDamaged;
         }
 
@@ -102,22 +109,26 @@ namespace Ilhado
             return row;
         }
 
-        void SetArmorVisible(bool visible)
+        void ShowRows(bool withArmor, bool withGuard)
         {
-            if (armorShown == visible) return;
-            armorShown = visible;
-            armor.rect.gameObject.SetActive(visible);
-            int count = visible ? 5 : 4;
+            if (armorShown == withArmor && guardShown == withGuard) return;
+            armorShown = withArmor;
+            guardShown = withGuard;
+            armor.rect.gameObject.SetActive(withArmor);
+            guard.rect.gameObject.SetActive(withGuard);
+            int count = 4 + (withArmor ? 1 : 0) + (withGuard ? 1 : 0);
             height = 12f * 2f + count * rowHeight + (count - 1) * rowSpacing;
             panel.sizeDelta = new Vector2(width, height);
-            Row[] rows = { health, food, water, stamina, armor };
+            Row[] rows = { health, guard, food, water, stamina, armor };
+            int place = 0;
             for (int i = 0; i < rows.Length; i++)
             {
+                if (rows[i] == guard && !withGuard) continue;
                 RectTransform rowRect = rows[i].rect;
                 rowRect.anchorMin = new Vector2(0f, 1f);
                 rowRect.anchorMax = new Vector2(1f, 1f);
                 rowRect.pivot = new Vector2(0.5f, 1f);
-                rowRect.anchoredPosition = new Vector2(0f, -12f - i * (rowHeight + rowSpacing));
+                rowRect.anchoredPosition = new Vector2(0f, -12f - place++ * (rowHeight + rowSpacing));
                 rowRect.sizeDelta = new Vector2(-24f, rowHeight);
             }
         }
@@ -160,7 +171,9 @@ namespace Ilhado
             UpdateRow(water, water01, Mathf.CeilToInt(vitals.water.Value), dt);
             UpdateRow(stamina, stamina01, Mathf.CeilToInt(staminaValue), dt);
             float armorValue = vitals.shownArmor;
-            SetArmorVisible(armorValue > 0.5f);
+            float guardMax = vitals.hollowMax;
+            ShowRows(armorValue > 0.5f, guardMax > 0.5f);
+            if (guardShown) UpdateGuard(vitals, guardMax, dt);
             if (armorShown) UpdateRow(armor, Mathf.Clamp01(armorValue / 100f), Mathf.RoundToInt(armorValue), dt, true);
             bool critical = alive && total01 < lowHealth;
             health.fill.color = critical && Mathf.Repeat(clock * 3f, 1f) < 0.5f ? Color.Lerp(health.color, Color.white, 0.4f) : health.color;
@@ -168,6 +181,17 @@ namespace Ilhado
             Warn(water, water01, alive);
             if (alive) CheckNeeds(food01, water01);
             UpdateShake(dt);
+        }
+
+        void UpdateGuard(PlayerVitals vitals, float max, float dt)
+        {
+            float held = vitals.hollowGuard.Value;
+            bool resting = held <= 0f;
+            float wait = vitals.hollowWait;
+            UpdateRow(guard, resting ? 1f - wait / PlayerVitals.hollowDelay : Mathf.Clamp01(held / max), resting ? -1 : Mathf.CeilToInt(held), dt);
+            Color fill = resting ? guardRestColor : guardColor;
+            if (guard.fill.color != fill) guard.fill.color = fill;
+            if (resting) guard.value.SetText("{0} s", Mathf.CeilToInt(wait));
         }
 
         void UpdateRow(Row row, float value01, int value, float dt, bool percent = false)

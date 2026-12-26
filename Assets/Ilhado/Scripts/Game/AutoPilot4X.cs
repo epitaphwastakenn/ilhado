@@ -494,7 +494,16 @@ namespace Ilhado
             bool busy = false;
             Vector3 move = Vector3.zero;
             bool sprint = false;
-            if (dodging)
+            bool duck = false;
+            Vector3 advised = Vector3.zero;
+            bool warned = dodging && current is ReiOco king && king.Advise(feet, out advised, out duck);
+            GameInput.simulatedCrouch = duck;
+            if (warned && (duck || !Danger(feet, now, 0.7f, out _)))
+            {
+                move = duck ? Vector3.zero : advised;
+                busy = true;
+            }
+            else if (dodging)
             {
                 JumpWaves(now, feet);
                 JumpBeam(feet);

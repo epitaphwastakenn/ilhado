@@ -39,9 +39,15 @@ namespace Ilhado
         {
             if (asset == null) return null;
             if (loaded.TryGetValue(asset, out AlienClips known)) return known;
-            var made = new AlienClips();
-            using (var reader = new BinaryReader(new MemoryStream(asset.bytes))) made.Read(reader);
+            AlienClips made = From(asset.bytes);
             loaded[asset] = made;
+            return made;
+        }
+
+        public static AlienClips From(byte[] data)
+        {
+            var made = new AlienClips();
+            using (var reader = new BinaryReader(new MemoryStream(data))) made.Read(reader);
             return made;
         }
 

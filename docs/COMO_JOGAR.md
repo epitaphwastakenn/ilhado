@@ -365,6 +365,7 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Deserto | Faraó Lich | Olho do Faraó: vê inimigos através das paredes, rouba vida, plana |
 | Abismo | Dragão Geodo | Coração de Geodo: cada acerto crava um cristal e o quinto estoura todos, mais dano na cabeça, sem dano de queda |
 | Abismo | Medusa do Lume | Sino da Medusa: pula mais alto e duas vezes, desce flutuando, e tiro ou golpe dado no ar solta faísca |
+| Abismo | Rei Oco | Coroa Oca: escudo de 50 que apanha no seu lugar e volta depois de 10 s sem levar dano, mais dano na cabeça, sem dano de queda |
 
 ### Super relíquias
 

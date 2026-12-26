@@ -68,6 +68,8 @@ namespace Ilhado
         protected virtual bool ownsHeight => false;
         protected virtual bool ShapesFootprint(Collider part) => true;
 
+        protected virtual bool Treads(Collider part) => true;
+
         public float climbHeight => stepHeight > 0f ? stepHeight : Mathf.Clamp(height * 0.42f, 2.2f, 8.5f);
         public bool isAirborne => Time.time < airborneUntil;
         public bool standingOnTerrain => Feet() <= GroundHeight(transform.position) + 0.35f;
@@ -125,6 +127,7 @@ namespace Ilhado
             {
                 Collider part = parts[i];
                 if (part == null || part.isTrigger || !ShapesFootprint(part)) continue;
+                if (part == null || part.isTrigger || !Treads(part)) continue;
                 Vector3 center;
                 Vector3 extents;
                 switch (part)
@@ -868,9 +871,11 @@ namespace Ilhado
             return false;
         }
 
+        protected virtual Vector3 chestCenter => transform.position;
+
         public Vector3 ChestSpot()
         {
-            Vector3 at = transform.position;
+            Vector3 at = chestCenter;
             if (!BossWorld.ready) return at;
             Vector3 home = arena;
             for (float ring = 0f; ring <= 24.01f; ring += 2f)
@@ -908,7 +913,7 @@ namespace Ilhado
         {
             Vector3 start = transform.position;
             Vector3 end = landing + Vector3.up * hoverHeight;
-            float arc = ClearArc(start, end, arcHeight);
+            float arc = UnderRoof(start, end, ClearArc(start, end, arcHeight));
             float duration = Mathf.Max(0.05f, seconds);
             float timer = 0f;
             fallSpeed = 0f;
@@ -930,6 +935,20 @@ namespace Ilhado
             movedFrame = Time.frameCount;
             settleTimer = 0f;
             ImpactWorld(end - Vector3.up * hoverHeight, radius * 0.95f, 1f);
+        }
+
+        float UnderRoof(Vector3 start, Vector3 end, float arc)
+        {
+            TerrainGenerator terrain = Game.terrain;
+            if (terrain == null || !terrain.hasCeiling) return arc;
+            for (int i = 1; i < 10; i++)
+            {
+                float t = i / 10f;
+                Vector3 point = Vector3.Lerp(start, end, t);
+                float room = terrain.CeilingAt(point.x, point.z) - point.y - height - 1.5f;
+                arc = Mathf.Min(arc, Mathf.Max(1f, room / (4f * t * (1f - t))));
+            }
+            return arc;
         }
 
         float ClearArc(Vector3 start, Vector3 end, float arcHeight)

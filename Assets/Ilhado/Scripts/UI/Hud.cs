@@ -82,6 +82,8 @@ namespace Ilhado
             compass = Add<HudCompass>("Compass", rect);
             banner = Add<HudBanner>("Banner", rect);
             omen = Add<HudOmen>("Omen", rect);
+            Add<HudDecree>("Decree", rect);
+            Add<HudCaptive>("Captive", rect);
             killFeed = Add<KillFeed>("KillFeed", rect);
             chat = Add<ChatBox>("Chat", rect);
             bars = Add<HudBars>("Vitals", rect);
