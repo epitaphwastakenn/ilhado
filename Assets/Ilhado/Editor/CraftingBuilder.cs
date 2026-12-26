@@ -70,7 +70,7 @@ namespace Ilhado.EditorTools
             {
                 if (!bare.Contains(id)) throw new System.InvalidOperationException("[Builder] Fabricação: um jogador pelado não consegue chegar em " + id);
             }
-            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina" }.Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
+            HashSet<string> looted = Closure(drafts, new[] { "madeira", "pedra", "pano", "polvora", "carne_crua", "camiseta", "peixe", "milho", "cogumelo", "cenoura", "agua", "galao_gasolina", "supressor" }.Concat(SuperRelicBuilder.Pieces()).ToArray(), null);
             string[] stuck = drafts.Where(draft => !looted.Contains(draft.result) || !Usable(draft, looted)).Select(draft => draft.id).ToArray();
             if (stuck.Length > 0) throw new System.InvalidOperationException("[Builder] Fabricação: receitas inalcançáveis " + string.Join(", ", stuck));
             Debug.Log("[Check] Fabricação: só com madeira e pedra do mapa" + log + "; com pano, pólvora e carne achados, todas as " + drafts.Length + " receitas são alcançáveis");
@@ -151,6 +151,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(anvil, "facao", 1, "Armas", ("metal", 4), ("pano", 1));
             yield return Recipe(anvil, "cofre_metal", 1, "Construção", ("metal", 70), ("cadeado", 1));
             yield return Recipe(anvil, "cofre_reforcado", 1, "Construção", ("metal", 120), ("teclado", 1));
+            yield return Recipe(anvil, "armario_reforcado", 1, "Construção", ("metal", 110), ("teclado", 1));
+            yield return Recipe(anvil, FuelCan.largeId, 1, "Ferramentas", (FuelCan.smallId, 4));
             yield return Recipe(anvil, "braseiro", 1, "Construção", ("metal", 14), ("madeira", 6));
             yield return Recipe(CraftingStationKind.Campfire, "carne_assada", 1, "Comida", ("carne_crua", 1));
             yield return Recipe(CraftingStationKind.Campfire, "peixe_assado", 1, "Comida", ("peixe", 1));
@@ -162,6 +164,12 @@ namespace Ilhado.EditorTools
             yield return Recipe(bench, "arame_farpado", 2, defense, ("metal", 8), ("madeira", 6));
             yield return Recipe(bench, "armadilha_escopeta", 1, defense, ("madeira", 20), ("metal", 22), ("corda", 2));
             yield return Recipe(anvil, "gerador", 1, defense, ("metal", 55), ("corda", 3), ("galao_gasolina", 1));
+            yield return Recipe(anvil, "gerador_silencioso", 1, defense, ("gerador", 1), ("supressor", 1));
+            yield return Recipe(anvil, "gerador_industrial", 1, defense, ("gerador", 4));
+            yield return Recipe(anvil, "gerador_industrial_silencioso", 1, defense, ("gerador_industrial", 1), ("supressor", 1));
+            RecipeDraft four = Recipe(anvil, "gerador_industrial_silencioso", 1, defense, ("gerador_silencioso", 4));
+            four.id = "gerador_industrial_silencioso_4";
+            yield return four;
             yield return Recipe(anvil, "sentinela", 1, defense, ("metal", 90), ("corda", 4), ("polvora", 10));
             foreach (SuperRelicBuilder.Design design in SuperRelicBuilder.designs) yield return Recipe(bench, design.id, 1, "Relíquias", design.bosses.Select(boss => ("reliquia_" + boss, 1)).ToArray());
         }

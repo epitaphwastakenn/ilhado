@@ -846,6 +846,8 @@ namespace Ilhado.EditorTools
             SellHeadgear(shop.id, stock);
             List<ShopEntry> wanted = stock.FindAll(IsLegendaryGun);
             if (stock.Exists(entry => entry.item.weapon != null && entry.item.weapon.isGun)) WantAttachments(wanted);
+            ItemDefinition drum = Item(FuelCan.largeId);
+            if (drum != null && stock.Exists(entry => entry.item.id == FuelCan.smallId)) wanted.Add(new ShopEntry { item = drum, amount = 1, price = drum.price });
             shop.wanted = wanted.ToArray();
             shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
             BuildKit.SaveAsset(shop, AssetPaths.shopsFolder + "/" + shop.id + ".asset");

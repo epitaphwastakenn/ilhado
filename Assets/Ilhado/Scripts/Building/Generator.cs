@@ -7,7 +7,6 @@ namespace Ilhado
 {
     public class Generator : DefenseDevice, IInteractable
     {
-        const float litersPerMinute = 1f;
         const float syncStep = 0.25f;
         const float needleSweep = 144f;
         const float shake = 0.0032f;
@@ -15,6 +14,12 @@ namespace Ilhado
         const float nightGlow = 0.6f;
 
         public float tankLiters = 60f;
+        public float litersPerMinute = 0.67f;
+        public float powerRange = 20f;
+        public bool muffled;
+        public float voiceVolume = 1f;
+        public Transform fan;
+        public Transform flap;
         public Transform body;
         public Transform needle;
         public MeshFilter[] lamps = new MeshFilter[0];
@@ -36,6 +41,10 @@ namespace Ilhado
         LampShade shade;
         Vector3 bodyRest;
         Quaternion needleRest = Quaternion.identity;
+        Quaternion fanRest = Quaternion.identity;
+        Quaternion flapRest = Quaternion.identity;
+        float fanTurn;
+        float flapLift;
         float serverFuel;
         float nextRequest;
         float power;
@@ -45,6 +54,7 @@ namespace Ilhado
         bool headless;
 
         public bool isRunning => isUsable && running.Value && fuel.Value > 0f;
+        public float room => IsServer ? tankLiters - serverFuel : tankLiters - fuel.Value;
         public float fuel01 => tankLiters > 0f ? Mathf.Clamp01(fuel.Value / tankLiters) : 0f;
         public override string killerName => "um gerador";
 
@@ -53,6 +63,8 @@ namespace Ilhado
             headless = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
             if (body != null) bodyRest = body.localPosition;
             if (needle != null) needleRest = needle.localRotation;
+            if (fan != null) fanRest = fan.localRotation;
+            if (flap != null) flapRest = flap.localRotation;
             if (linkTemplate != null) linkTemplate.gameObject.SetActive(false);
             if (lamp == null) return;
             if (headless) lamp.enabled = false;
@@ -90,9 +102,25 @@ namespace Ilhado
 
         public override void ServerReturn(PlayerAgent player)
         {
-            int cans = Mathf.FloorToInt(serverFuel / Vehicle.canLiters);
-            for (int i = 0; i < cans; i++) player.inventory.ServerAddOrDrop(new ItemStack(CanItem(), 1));
+            if (serverFuel < 0.1f || player == null || player.inventory == null) return;
+            float saved = FuelCan.ServerStore(player.inventory, serverFuel);
+            serverFuel = 0f;
+            if (saved >= 1f) Tell(player, FuelCan.Whole(saved) + " L do gerador voltaram para os seus galões.", UiTheme.good);
         }
+
+        public void ServerPour(float liters)
+        {
+            if (!IsServer || liters <= 0f) return;
+            serverFuel = Mathf.Min(tankLiters, serverFuel + liters);
+            fuel.Value = serverFuel;
+        }
+
+        public void ServerSwitch(bool on)
+        {
+            if (IsServer) running.Value = on && serverFuel > 0f;
+        }
+
+        public bool ServerWelcomes(PlayerAgent player) => player != null && player.isAlive && isUsable && BuildingSystem.IsAlly(piece, player) && Vector3.Distance(player.eyePosition, piece.center) < 5.5f && InteractSight.ServerReaches(player, this);
 
         public void ServerSet(float liters, bool on)
         {
@@ -102,21 +130,26 @@ namespace Ilhado
             running.Value = on && serverFuel > 0f;
         }
 
-        ushort CanItem() => Game.items != null ? Game.items.IndexOf(Vehicle.canItem) : (ushort)0;
-
         bool Pours(PlayerAgent viewer)
         {
-            if (viewer == null || viewer.inventory == null || viewer.inventory.model == null || fuel.Value > tankLiters - 1f) return false;
-            ushort can = CanItem();
-            if (can == 0) return false;
-            if (viewer.inventory.heldStack.item == can) return true;
-            return fuel.Value < 1f && viewer.inventory.model.Count(can) > 0;
+            PlayerInventory inventory = viewer != null ? viewer.inventory : null;
+            if (inventory == null || inventory.model == null) return false;
+            if (inventory.fuelJob == FuelJob.Generator) return true;
+            if (fuel.Value > tankLiters - 1f) return false;
+            if (FuelCan.Is(inventory.heldStack)) return inventory.TryFuelCan(true, out _, out _);
+            return fuel.Value < 1f && FuelCan.TryBest(inventory.model, true, out _, out _);
+        }
+
+        string TimeLeft()
+        {
+            int minutes = Mathf.CeilToInt(fuel.Value / Mathf.Max(0.01f, litersPerMinute));
+            return minutes < 90 ? minutes + " min" : (minutes / 60) + "h" + (minutes % 60).ToString("00");
         }
 
         public override string Prompt(PlayerAgent viewer)
         {
-            string tank = " (" + Mathf.CeilToInt(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L)";
-            if (Pours(viewer)) return "[E] Abastecer o gerador" + tank;
+            string tank = " (" + FuelCan.Whole(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L" + (fuel.Value > 0f ? ", " + TimeLeft() : "") + ")";
+            if (Pours(viewer)) return (viewer.inventory.isFueling ? "[E] Parar de abastecer" : "[E] Abastecer o gerador") + tank;
             if (fuel.Value <= 0f) return "Gerador sem gasolina: traga um galão";
             return (running.Value ? "[E] Desligar o gerador" : "[E] Ligar o gerador") + tank;
         }
@@ -127,7 +160,9 @@ namespace Ilhado
 
         public void Interact(PlayerAgent viewer)
         {
-            if (CanInteract(viewer)) UseRpc(!running.Value);
+            if (!CanInteract(viewer)) return;
+            if (Pours(viewer)) viewer.inventory.AskFuel(FuelJob.Generator, this, default);
+            else UseRpc(!running.Value);
         }
 
         [Rpc(SendTo.Server)]
@@ -135,26 +170,17 @@ namespace Ilhado
         {
             if (Time.time < nextRequest || !Accepts(rpcParams, out PlayerAgent player)) return;
             nextRequest = Time.time + 0.25f;
-            if (Pours(player))
-            {
-                if (!player.inventory.ServerConsume(CanItem(), 1)) return;
-                bool empty = serverFuel <= 0f;
-                serverFuel = Mathf.Min(tankLiters, serverFuel + Vehicle.canLiters);
-                fuel.Value = serverFuel;
-                if (empty) running.Value = true;
-                PourFxRpc();
-                Tell(player, "Gerador: " + Mathf.RoundToInt(serverFuel) + " de " + Mathf.RoundToInt(tankLiters) + " L", UiTheme.good);
-                return;
-            }
             if (serverFuel > 0f) running.Value = wanted;
         }
 
-        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        void PourFxRpc() => Sfx.PlayAt(SfxId.FuelPour, transform.position + Vector3.up * 0.8f, 0.8f, Random.Range(0.96f, 1.04f));
-
         void OnRunning(bool previous, bool next)
         {
-            Sfx.PlayAt(next ? SfxId.GeneratorStart : SfxId.GeneratorStop, transform.position + Vector3.up * 0.4f, 0.9f);
+            if (muffled)
+            {
+                if (next) Sfx.PlayAt(SfxId.GunSuppressedClose, smoke != null ? smoke.transform.position : transform.position, 0.45f, 0.72f, voice != null ? voice.range : 8f);
+                if (next && smoke != null && !headless) smoke.Emit(9);
+            }
+            else Sfx.PlayAt(next ? SfxId.GeneratorStart : SfxId.GeneratorStop, transform.position + Vector3.up * 0.4f, 0.9f, tankLiters > 100f ? 0.82f : 1f);
             if (smoke == null || headless) return;
             if (next) smoke.Play();
             else smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
@@ -188,9 +214,10 @@ namespace Ilhado
             float dt = Time.deltaTime;
             bool live = isRunning;
             power = Mathf.MoveTowards(power, live ? 1f : 0f, dt * (live ? 1.6f : 1.1f));
-            if (voice != null) voice.Set(live, 1f, Mathf.Lerp(0.6f, 1f, power));
+            if (voice != null) voice.Set(live, voiceVolume, Mathf.Lerp(0.6f, 1f, power));
             if (smoke != null && !live && smoke.isEmitting) smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            if (body != null) body.localPosition = power > 0.01f ? bodyRest + new Vector3(Mathf.Sin(Time.time * 83f), Mathf.Abs(Mathf.Sin(Time.time * 97f)), Mathf.Sin(Time.time * 71f)) * (shake * power) : bodyRest;
+            if (body != null) body.localPosition = power > 0.01f ? bodyRest + new Vector3(Mathf.Sin(Time.time * 83f), Mathf.Abs(Mathf.Sin(Time.time * 97f)), Mathf.Sin(Time.time * 71f)) * (muffled ? shake * 0.35f * power : shake * power) : bodyRest;
+            Stir(dt);
             if (needle != null && Mathf.Abs(shownFuel - fuel01) > 0.001f)
             {
                 shownFuel = shownFuel < 0f ? fuel01 : Mathf.MoveTowards(shownFuel, fuel01, dt * 0.6f);
@@ -213,12 +240,25 @@ namespace Ilhado
             ShowLinks(dt);
         }
 
+        void Stir(float dt)
+        {
+            if (power <= 0.001f && flapLift <= 0.001f) return;
+            if (fan != null)
+            {
+                fanTurn = Mathf.Repeat(fanTurn + dt * power * 1500f, 360f);
+                fan.localRotation = fanRest * Quaternion.Euler(fanTurn, 0f, 0f);
+            }
+            if (flap == null) return;
+            flapLift = Mathf.MoveTowards(flapLift, power > 0.4f ? 0.62f + 0.38f * Mathf.PerlinNoise(Time.time * 17f, 3.1f) : 0f, dt * 9f);
+            flap.localRotation = flapRest * Quaternion.Euler(0f, 0f, flapLift * -58f);
+        }
+
         public static bool Planning(PlayerAgent player)
         {
             if (player == null || !player.isAlive) return false;
             BuildTool tool = player.buildTool;
             BuildPiece chosen = tool != null ? tool.selected : null;
-            if (chosen != null && (chosen.id == Defenses.generatorId || chosen.id == Defenses.sentryId)) return true;
+            if (chosen != null && (Defenses.RangeOf(chosen) > 0f || chosen.id == Defenses.sentryId)) return true;
             if (tool != null && tool.hammerPiece != null && tool.hammerPiece.device != null) return true;
             return player.interactor != null && (player.interactor.current is Generator || player.interactor.current is DefenseBox box && box.piece != null && box.piece.device is Sentry);
         }
@@ -226,7 +266,7 @@ namespace Ilhado
         void ShowLinks(float dt)
         {
             PlayerAgent viewer = Game.localPlayer;
-            bool wanted = isRunning && viewer != null && (viewer.transform.position - transform.position).sqrMagnitude < 2500f && Planning(viewer);
+            bool wanted = isRunning && viewer != null && (viewer.transform.position - transform.position).sqrMagnitude < (powerRange + 30f) * (powerRange + 30f) && Planning(viewer);
             linkShown = Mathf.MoveTowards(linkShown, wanted ? 1f : 0f, dt * 5f);
             int used = 0;
             if (linkShown > 0f && linkTemplate != null)

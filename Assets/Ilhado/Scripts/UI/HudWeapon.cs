@@ -85,14 +85,15 @@ namespace Ilhado
             PlayerAgent player = Game.localPlayer;
             WeaponController weapon = player != null && hud != null && hud.isVisible ? player.weapon : null;
             ItemDefinition item = weapon != null && player.isAlive && !(player.seat != null && player.seat.isPosed && !player.seat.canShoot) ? weapon.heldItem : null;
-            if (item != null && (item.weapon == null || !item.weapon.isGun && !item.weapon.isEnergy)) item = null;
+            if (item != null && !FuelCan.Is(item) && (item.weapon == null || !item.weapon.isGun && !item.weapon.isEnergy)) item = null;
             SetVisible(item != null);
             if (item == null) return;
             if (item != shownItem) Bind(item);
             ShowLauncher(weapon);
             WeaponDefinition definition = item.weapon;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (definition.isEnergy) UpdateEnergy(weapon, dt);
+            if (definition == null) UpdateFuel(player.inventory, item);
+            else if (definition.isEnergy) UpdateEnergy(weapon, dt);
             else UpdateGun(weapon, definition, dt);
         }
 
@@ -159,7 +160,7 @@ namespace Ilhado
             shownState = -1;
             nameLabel.text = item.displayName;
             nameLabel.color = item.rarity == Rarity.Common ? UiTheme.text : ItemRules.RarityColor(item.rarity);
-            modeLabel.text = ModeName(item.weapon);
+            modeLabel.text = item.weapon != null ? ModeName(item.weapon) : string.Empty;
             modeLabel.color = UiTheme.textDim;
             reloadBack.gameObject.SetActive(false);
             reloadFill.color = UiTheme.accent;
@@ -209,6 +210,35 @@ namespace Ilhado
             if (state == 1) reloadFill.fillAmount = Mathf.Clamp01(weapon.isLoadingRounds ? weapon.reloadFill01 : weapon.reloadProgress01);
             else if (definition.action == WeaponAction.Charge || definition.action == WeaponAction.Spin) ShowPower(weapon, definition);
             Punch(dt);
+        }
+
+        void UpdateFuel(PlayerInventory inventory, ItemDefinition item)
+        {
+            if (inventory == null) return;
+            ItemStack stack = inventory.heldStack;
+            float left01 = FuelCan.Left01(item, stack);
+            int liters = FuelCan.Whole(FuelCan.Left(item, stack));
+            int capacity = Mathf.RoundToInt(FuelCan.Capacity(item));
+            if (liters != shownAmmo || capacity != shownReserve)
+            {
+                shownAmmo = liters;
+                shownReserve = capacity;
+                ammoLabel.SetText("{0}", liters);
+                reserveLabel.SetText("/ {0} L", capacity);
+                PlaceReserve();
+                ammoLabel.color = liters <= 0 ? UiTheme.bad : left01 <= 0.25f ? UiTheme.food : UiTheme.text;
+                reserveLabel.color = UiTheme.textDim;
+            }
+            int state = inventory.isPouring ? 21 : inventory.isFillingCan ? 22 : liters <= 0 ? 23 : 24;
+            if (state != shownState)
+            {
+                shownState = state;
+                modeLabel.text = state == 21 ? "DESPEJANDO" : state == 22 ? "ENCHENDO" : state == 23 ? "VAZIO" : "GASOLINA";
+                modeLabel.color = state == 23 ? UiTheme.bad : state == 24 ? UiTheme.textDim : UiTheme.accent;
+            }
+            if (!reloadBack.gameObject.activeSelf) reloadBack.gameObject.SetActive(true);
+            reloadFill.fillAmount = left01;
+            reloadFill.color = FuelCan.Tone(left01);
         }
 
         void Punch(float dt)

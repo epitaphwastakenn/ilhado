@@ -196,6 +196,7 @@ namespace Ilhado
         void SeatItem()
         {
             if (!holdsItem || holdPoint == null || handRight == null || holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon || holdStyle == HoldStyle.Melee) return;
+            if (SeatCan()) return;
             ItemSeat seat = SeatOf(heldItem, heldFilter.sharedMesh, heldFilter.transform.localRotation);
             Transform held = heldFilter.transform;
             Vector3 inward = Quaternion.Inverse(holdPoint.rotation) * (handRight.rotation * Vector3.left);
@@ -400,7 +401,7 @@ namespace Ilhado
             if (seatDrives) return gripShape;
             if (idleBlend > 0f) return HandShape.Lerp(FreeShape(), idle.handLeft, idleBlend);
             if (holdsItem && reloadPosed) return HandShape.Lerp(supportShape, holdShape, Mathf.Max(reload.left.weight, reload.left.stow) * 1.5f);
-            if (holdsItem && leftAttach > 0.5f) return holdStyle == HoldStyle.Melee ? gripShape : supportShape;
+            if (holdsItem && leftAttach > 0.5f) return holdStyle == HoldStyle.Melee || can != null && can.twoHands ? gripShape : supportShape;
             if (actionActive && Punching()) return fistShape;
             if (actionActive && currentAction == AvatarAction.Reload || holdsItem && holdStyle == HoldStyle.Medical && actionActive) return holdShape;
             return FreeShape();
@@ -419,8 +420,10 @@ namespace Ilhado
 
         Vector3 HandleAxis(float busy, bool support)
         {
+            if (support && can != null) return can.twoHands ? holdPoint.up : holdPoint.right;
             if (holdStyle == HoldStyle.Melee || support && holdStyle != HoldStyle.Pistol) return busy > 0f ? Vector3.Slerp(holdPoint.forward, holdPoint.up, busy) : holdPoint.forward;
             if (holdStyle == HoldStyle.Rifle || holdStyle == HoldStyle.Pistol || holdStyle == HoldStyle.Cannon) return (holdPoint.up + holdPoint.forward * 0.28f).normalized;
+            if (can != null && !can.twoHands) return holdPoint.forward;
             return holdPoint.up;
         }
 

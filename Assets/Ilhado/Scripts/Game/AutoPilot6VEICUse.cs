@@ -140,8 +140,8 @@ namespace Ilhado
             yield return Hold(player, Vehicle.canItem);
             string prompt = car.GetPrompt(player);
             car.Interact(player);
-            yield return new WaitForSeconds(0.5f);
-            Check(pilot, "galao abastece", car.fuel.Value > 24f && player.inventory.ServerCount(Game.items.IndexOf(Vehicle.canItem)) == 0 && !player.seat.isLinked, "aviso \"" + prompt + "\", tanque 5 -> " + car.fuel.Value.ToString("F1"));
+            yield return new WaitForSeconds(4.5f);
+            Check(pilot, "galao abastece", car.fuel.Value > 34f && player.inventory.ServerCount(Game.items.IndexOf(Vehicle.canItem)) == 1 && FuelCan.Left(player.inventory.heldStack) < 0.1f && !player.seat.isLinked, "aviso \"" + prompt + "\", tanque 5 -> " + car.fuel.Value.ToString("F1"));
             yield return Hold(player, Vehicle.kitItem);
             float hull = car.health.Value;
             prompt = car.GetPrompt(player);

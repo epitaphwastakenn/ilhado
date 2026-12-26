@@ -11,8 +11,8 @@ namespace Ilhado.EditorTools
                 BlenderModel.Load(air).AddTo(kit);
                 return kit;
             }
-            if (id != Vehicle.canItem && id != Vehicle.kitItem) return null;
-            BlenderModel.Load(id == Vehicle.canItem ? "VEIC/galao" : "VEIC/kit").AddTo(kit);
+            if (!FuelCan.Is(id) && id != Vehicle.kitItem) return null;
+            BlenderModel.Load(id == FuelCan.smallId ? "VEIC/galao" : id == FuelCan.largeId ? "VEIC/galao_industrial" : "VEIC/kit").AddTo(kit);
             return kit;
         }
     }

@@ -209,7 +209,7 @@ namespace Ilhado
         static float ChargeLeft(ItemDefinition definition, ItemStack stack)
         {
             WeaponDefinition weapon = definition.weapon;
-            return weapon != null && weapon.action == WeaponAction.Beam ? Mathf.Clamp01(stack.data / (float)Mathf.Max(1, weapon.magazineSize)) : GasMask.Worth(definition, stack);
+            return weapon != null && weapon.action == WeaponAction.Beam ? Mathf.Clamp01(stack.data / (float)Mathf.Max(1, weapon.magazineSize)) : GasMask.Worth(definition, stack) * FuelCan.Worth(definition, stack);
         }
 
         PlayerAgent Customer(ulong clientId)

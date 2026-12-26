@@ -30,6 +30,7 @@ namespace Ilhado
         float age;
         string prompt;
         ItemStack promptStack;
+        FuelGauge gauge;
 
         public static IReadOnlyList<WorldItem> all => active;
 
@@ -99,7 +100,7 @@ namespace Ilhado
             string text = "[E] Pegar " + ItemText.NameOf(item);
             if (value.amount > 1) text += " x" + value.amount;
             if (item != null && item.weapon != null && item.weapon.usesAmmo) text += " (" + value.data + "/" + item.weapon.magazineSize + ")";
-            text += GasMask.Tag(item, value);
+            text += GasMask.Tag(item, value) + FuelCan.Tag(item, value);
             prompt = text;
             return prompt;
         }
@@ -165,7 +166,7 @@ namespace Ilhado
         void OnStackChanged(ItemStack previous, ItemStack current)
         {
             prompt = null;
-            if (previous.item != current.item || previous.extra != current.extra) ApplyVisual(current);
+            if (previous.item != current.item || previous.extra != current.extra || previous.data != current.data && FuelCan.Is(current)) ApplyVisual(current);
         }
 
         void ApplyVisual(ItemStack value)
@@ -183,6 +184,7 @@ namespace Ilhado
             if (meshRenderer != null) meshRenderer.sharedMaterial = item != null && item.material != null ? item.material : defaultMaterial;
             if (mesh == null) return;
             Bounds bounds = ItemPose.Place(meshFilter.transform, item, mesh);
+            FuelGauge.Show(ref gauge, meshRenderer, item, FuelCan.Left01(item, value));
             if (Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down, out RaycastHit hit, 0.5f, Layers.groundMask, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.7f && visual != null) visual.localRotation = Quaternion.Inverse(transform.rotation) * Quaternion.FromToRotation(Vector3.up, hit.normal) * transform.rotation;
             if (pickupCollider == null) return;
             float height = Mathf.Max(bounds.size.y + 0.06f, 0.25f);

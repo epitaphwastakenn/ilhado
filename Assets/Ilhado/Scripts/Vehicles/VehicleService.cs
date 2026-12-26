@@ -5,9 +5,8 @@ namespace Ilhado
 {
     public abstract partial class Vehicle
     {
-        public const string canItem = "galao_gasolina";
+        public const string canItem = FuelCan.smallId;
         public const string kitItem = "kit_reparo";
-        public const float canLiters = 20f;
         public const float kitShare = 0.3f;
 
         public VehicleTrunk trunk;
@@ -22,32 +21,37 @@ namespace Ilhado
         bool Serves(ItemDefinition held)
         {
             if (held == null || !isRunnable) return false;
-            if (held.id == canItem) return fuel.Value < tankLiters - 1f;
             return held.id == kitItem && health.Value < maxHealth - 1f;
         }
 
-        public static bool IsService(ItemDefinition item) => item != null && (item.id == canItem || item.id == kitItem);
+        public static bool IsService(ItemDefinition item) => item != null && (item.id == kitItem || FuelCan.Is(item));
 
-        ItemDefinition ServiceItem(PlayerAgent player)
+        bool TakesFuel(PlayerAgent player)
         {
-            ItemDefinition held = HeldBy(player);
-            if (Serves(held)) return held;
-            if (!isRunnable || fuel.Value >= 1f || player == null || player.inventory == null || player.inventory.model == null || Game.items == null) return null;
-            ItemDefinition can = Game.items.Find(canItem);
-            return can != null && player.inventory.model.Count(Game.items.IndexOf(can)) > 0 ? can : null;
+            PlayerInventory inventory = player != null ? player.inventory : null;
+            if (inventory == null || inventory.model == null || !isRunnable || tankLiters <= 0f) return false;
+            if (inventory.fuelJob == FuelJob.Vehicle) return true;
+            if (fuel.Value >= tankLiters - 1f) return false;
+            ItemStack held = inventory.heldStack;
+            if (FuelCan.Is(held)) return inventory.TryFuelCan(true, out _, out _);
+            return fuel.Value < 1f && !Serves(HeldBy(player)) && FuelCan.TryBest(inventory.model, true, out _, out _);
         }
 
         string ServicePrompt(PlayerAgent viewer)
         {
-            ItemDefinition held = ServiceItem(viewer);
-            if (held == null) return armament != null ? armament.LoadPrompt(viewer) : null;
-            if (held.id == canItem) return "[E] Abastecer (" + Mathf.FloorToInt(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L)";
+            if (TakesFuel(viewer)) return (viewer.inventory.isFueling ? "[E] Parar de abastecer (" : "[E] Abastecer (") + FuelCan.Whole(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L)";
+            if (!Serves(HeldBy(viewer))) return armament != null ? armament.LoadPrompt(viewer) : null;
             return "[E] Consertar (" + Mathf.RoundToInt(health01 * 100f) + "%)";
         }
 
         bool TryService(PlayerAgent viewer)
         {
-            if (ServiceItem(viewer) == null) return armament != null && armament.TryLoad(viewer);
+            if (TakesFuel(viewer))
+            {
+                viewer.inventory.AskFuel(FuelJob.Vehicle, this, default);
+                return true;
+            }
+            if (!Serves(HeldBy(viewer))) return armament != null && armament.TryLoad(viewer);
             ServiceRpc();
             return true;
         }
@@ -57,13 +61,11 @@ namespace Ilhado
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
             if (player == null || !player.isAlive || !ServerInReach(player)) return;
-            ItemDefinition held = ServiceItem(player);
-            if (held == null || !player.inventory.ServerConsume(Game.items.IndexOf(held), 1)) return;
-            bool pour = held.id == canItem;
-            if (pour) ServerFill(canLiters);
-            else ServerRepair(maxHealth * kitShare);
-            ServiceFxRpc(player.eyePosition, pour);
-            Tell(player, pour ? "Tanque: " + Mathf.RoundToInt(fuel.Value) + " de " + Mathf.RoundToInt(tankLiters) + " L" : displayName + ": " + Mathf.RoundToInt(health01 * 100f) + "% inteiro", UiTheme.good);
+            ItemDefinition held = HeldBy(player);
+            if (!Serves(held) || !player.inventory.ServerConsume(Game.items.IndexOf(held), 1)) return;
+            ServerRepair(maxHealth * kitShare);
+            ServiceFxRpc(player.eyePosition, false);
+            Tell(player, displayName + ": " + Mathf.RoundToInt(health01 * 100f) + "% inteiro", UiTheme.good);
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]

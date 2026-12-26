@@ -764,13 +764,13 @@ namespace Ilhado
             if (slot < firstBindableSlot || slot > hotbarSize) return false;
             ushort item = hotbar[slot - 1];
             if (item == 0) return false;
-            if (preferred.kind == LocationKind.Page && preferred.page < pageCount && pages[preferred.page].TryGetAt(preferred.x, preferred.y, out GridItem current) && current.stack.item == item)
+            if (preferred.kind == LocationKind.Page && preferred.page < pageCount && pages[preferred.page].TryGetAt(preferred.x, preferred.y, out GridItem current) && current.stack.item == item && !FuelCan.RunsDry(this, current.stack))
             {
                 location = ItemLocation.AtPage((InventoryPage)preferred.page, current.x, current.y, current.rotated);
                 stack = current.stack;
                 return true;
             }
-            return TryFind(item, out location, out stack);
+            return FuelCan.TryBest(this, item, true, out location, out stack) || TryFind(item, out location, out stack);
         }
 
         public bool TryFind(ushort item, out ItemLocation location, out ItemStack stack)

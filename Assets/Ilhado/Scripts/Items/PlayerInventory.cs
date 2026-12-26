@@ -105,6 +105,7 @@ namespace Ilhado
         {
             if (!IsSpawned) return;
             if (IsServer && useItem != 0 && Time.timeAsDouble >= useEnd) ServerFinishUse();
+            UpdateFuel();
             if (!IsServer && useItem != 0 && Time.timeAsDouble > useEnd + 3.0) useItem = 0;
             if (IsOwner) OwnerInput();
         }
@@ -455,8 +456,8 @@ namespace Ilhado
             int crafted = 0;
             while (crafted < times && recipe.HasIngredients(model, database, 1))
             {
-                if (!ConsumeIngredients(recipe, database)) break;
-                ServerAddOrDrop(new ItemStack(result, produced));
+                if (!ConsumeIngredients(recipe, database, out float liters)) break;
+                ServerAddOrDrop(new ItemStack(result, produced, FuelCan.Is(recipe.result) ? FuelCan.Used(recipe.result, liters) : 0));
                 crafted++;
             }
             structureDirty = true;
@@ -537,13 +538,20 @@ namespace Ilhado
             UseDoneRpc(item);
         }
 
-        bool ConsumeIngredients(CraftingRecipe recipe, ItemDatabase database)
+        bool ConsumeIngredients(CraftingRecipe recipe, ItemDatabase database, out float liters)
         {
+            liters = 0f;
             for (int i = 0; i < recipe.ingredients.Length; i++)
             {
                 Ingredient ingredient = recipe.ingredients[i];
                 if (ingredient == null || ingredient.item == null || ingredient.amount <= 0) continue;
-                if (!model.Remove(database.IndexOf(ingredient.item), ingredient.amount)) return false;
+                ushort index = database.IndexOf(ingredient.item);
+                if (FuelCan.Is(ingredient.item))
+                {
+                    if (!FuelCan.ServerSpend(model, index, ingredient.amount, FuelCan.Is(recipe.result), out float spent)) return false;
+                    liters += spent;
+                }
+                else if (!model.Remove(index, ingredient.amount)) return false;
             }
             return true;
         }
@@ -635,6 +643,7 @@ namespace Ilhado
             structureDirty = false;
             heldDataDirty = false;
             maskDataDirty = false;
+            fuelDirtyAt = ItemLocation.none;
             if (heldSlot.Value != 0 && heldStack.isEmpty) heldSlot.Value = 0;
             flushedStructure = model.structureVersion;
             flushedVersion = model.version;
@@ -654,8 +663,11 @@ namespace Ilhado
             flushedVersion = model.version;
             bool heldOnly = heldDataDirty;
             bool maskOnly = maskDataDirty;
+            ItemLocation fuelAt = fuelDirtyAt;
+            bool fuelOnly = !fuelAt.isNone && model.TryGet(fuelAt, out _);
             heldDataDirty = false;
             maskDataDirty = false;
+            fuelDirtyAt = ItemLocation.none;
             if (visualsDirty) UpdateVisuals();
             if (IsOwner)
             {
@@ -663,11 +675,12 @@ namespace Ilhado
                 return;
             }
             ItemLocation location = heldLocation;
-            if (!heldOnly && !maskOnly || heldOnly && location.isNone) SyncRpc(model.ToSnapshot());
+            if (!heldOnly && !maskOnly && !fuelOnly || heldOnly && location.isNone) SyncRpc(model.ToSnapshot());
             else
             {
                 if (heldOnly) HeldDataRpc(location, heldStack.data);
                 if (maskOnly) MaskDataRpc(model.Equipped(EquipSlot.Mask).data);
+                if (fuelOnly && model.TryGet(fuelAt, out ItemStack can)) HeldDataRpc(fuelAt, can.data);
             }
             changed?.Invoke();
         }

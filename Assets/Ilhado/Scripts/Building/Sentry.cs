@@ -107,7 +107,7 @@ namespace Ilhado
                 case SentryState.Off: return "[E] Abrir a sentinela, desligada" + hint;
                 case SentryState.NoPower:
                     Generator near = Defenses.NearestGenerator(plug);
-                    if (near == null) return "[E] Abrir a sentinela, sem energia: ponha um gerador a até " + Defenses.powerRange.ToString("0") + " m";
+                    if (near == null) return "[E] Abrir a sentinela, sem energia: ponha um gerador por perto (alcança 20 m, o industrial 40 m)";
                     return "[E] Abrir a sentinela, sem energia: " + (near.fuel.Value > 0f ? "ligue o gerador" : "gerador sem gasolina");
                 case SentryState.NoGun: return "[E] Abrir a sentinela, sem arma" + hint;
                 case SentryState.NoAmmo: return "[E] Abrir a sentinela, sem " + AmmoName() + hint;

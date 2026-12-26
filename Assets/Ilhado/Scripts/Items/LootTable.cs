@@ -47,6 +47,7 @@ namespace Ilhado
                 int data = 0;
                 WeaponDefinition weapon = entry.item.weapon;
                 if (weapon != null && weapon.isGun) data = Mathf.Clamp(Mathf.RoundToInt(weapon.magazineSize * UnityEngine.Random.Range(0.15f, 0.7f)), 1, Mathf.Max(1, weapon.magazineSize));
+                else if (FuelCan.Is(entry.item)) data = FuelCan.LootData(entry.item);
                 int perStack = entry.item.maxStack > 1 ? amount : 1;
                 int stacks = entry.item.maxStack > 1 ? 1 : amount;
                 for (int s = 0; s < stacks; s++) results.Add(new ItemStack(index, perStack, data));

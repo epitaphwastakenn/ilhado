@@ -669,6 +669,7 @@ namespace Ilhado
                     poseGrip = poseChest + new Vector3(0.18f, -0.24f, 0.25f);
                     poseRotation = Quaternion.Euler(-15f, 0f, 0f);
                     poseRightBend = new Vector3(0.16f, -1f, -0.45f);
+                    PoseCan(shoulderRight, dt);
                     if (actionActive && currentAction == AvatarAction.Use) ApplyUse(t);
                     break;
                 default:

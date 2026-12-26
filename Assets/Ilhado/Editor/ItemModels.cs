@@ -62,7 +62,8 @@ namespace Ilhado.EditorTools
                 case "cartao_amarelo":
                 case "cartao_vermelho": return SecretBuilder.Card(id);
                 case "radio_aereo": return WeaponModels.FieldRadio().Shift(new Vector3(0f, 0.126f, 0f));
-                case Vehicle.canItem:
+                case FuelCan.smallId:
+                case FuelCan.largeId:
                 case "municao_20mm":
                 case "missil_guiado":
                 case "bomba_aerea":

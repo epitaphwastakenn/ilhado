@@ -136,7 +136,7 @@ Fica na aba **Fabricação** do inventário, ou aperte **F** numa estação. A e
 | Em qualquer lugar | Bandagem, pano, corda, taco, fogueira, tochas e a própria Bancada de Trabalho |
 | **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo, móveis, arame farpado, armadilha de escopeta e as outras estações |
 | **Bancada de Armas** | Munição, granada, C4 e a montagem dos acessórios de arma |
-| **Bigorna** | Martelo, machado, picareta, facas, cofres, braseiro, gerador e sentinela |
+| **Bigorna** | Martelo, machado, picareta, facas, cofres, armário reforçado, braseiro, galão industrial, geradores e sentinela |
 | **Fogueira ou Fogão** | Carne, peixe e milho assados, espeto de cogumelo e ensopado |
 
 Cada linha mostra os materiais, a estação e o resultado, e o que dá para fazer vem primeiro. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade, **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
@@ -228,7 +228,7 @@ Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e p
 - **Trancas:** cadeado ou teclado com senha, em qualquer porta. Sem tranca, portas de pedra e metal só abrem para você e seu grupo.
 - **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno no chão e o círculo no mapa só aparecem para você e seu grupo: quem é de fora não vê nada.
 - **Invadindo:** com PvP ligado, um batente vazio na base dos outros aceita a sua porta. Cama com dono não pode ser tomada.
-- **Onde guardar:** armário tem mais espaço e menos vida, cofre tem menos espaço e muita vida.
+- **Onde guardar:** armário tem mais espaço e menos vida, cofre tem menos espaço e muita vida. O Armário Reforçado (110 metal e 1 teclado, na bigorna) junta os dois: 80 espaços e vida de cofre. O Cofre Reforçado tem 36 espaços e é o mais duro de todos.
 
 ### Defesas
 
@@ -236,7 +236,10 @@ Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e p
 | --- | --- | --- |
 | Arame Farpado (faz 2) | 8 metal, 6 madeira | Prende e corta quem passa, inclusive você. Vai no chão ou em cima de muros |
 | Armadilha de Escopeta | 20 madeira, 22 metal, 2 corda | Três feixes vermelhos mostram onde ela atira. Abra e ponha cartuchos. Ignora você e seu grupo |
-| Gerador | 55 metal, 3 corda, 1 galão de gasolina | Liga as sentinelas a até 20 m. Um galão dura 20 minutos |
+| Gerador | 55 metal, 3 corda, 1 galão de gasolina | Liga as sentinelas a até 20 m. Tanque de 60 L, uma hora e meia ligado |
+| Gerador Industrial | 4 geradores | Alcança 40 m. Tanque de 240 L, três horas ligado |
+| Gerador Silencioso | 1 gerador, 1 supressor | Igual ao comum, mas só dá para ouvir a menos de 8 m |
+| Gerador Industrial Silencioso | 1 gerador industrial e 1 supressor, ou 4 geradores silenciosos | O industrial, quase sem barulho |
 | Sentinela | 90 metal, 4 corda, 10 pólvora | Abra e ponha qualquer arma de fogo e a munição dela |
 
 - A sentinela atira em criaturas, chefes e, com PvP ligado, em quem não é do seu grupo. Ela apita antes do primeiro tiro. **Segure F** para ligar e desligar.
@@ -279,7 +282,8 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 - **Tranca:** segure **F** do lado de fora, ou aperte **R** ao volante (nos caças, no bombardeiro e no Helicóptero Militar, só por fora). Só você e seu grupo entram e abrem o porta-malas.
 - **Batidas:** bater forte amassa o carro e machuca quem está dentro. Atropelar joga a pessoa ou a criatura longe, mas não mata.
 - **Colheitadeira:** as lâminas ligam quando alguém senta ao volante e matam qualquer criatura ou, com PvP ligado, qualquer jogador que encostar, até do seu grupo. O botão direito desliga.
-- **Gasolina:** um tanque dura uns 12 minutos de estrada, ou 8 de voo. Pare perto da bomba de um posto e aperte **F** nela, ou segure um **Galão de Gasolina** (20 L) e aperte **F** no veículo.
+- **Gasolina:** um tanque dura uns 12 minutos de estrada, ou 8 de voo. Pare perto da bomba de um posto e aperte **F** nela, ou segure um **Galão de Gasolina** (30 L) e aperte **F** no veículo. Um toque despeja tudo o que couber; segurando, para quando você soltar.
+- **Galões:** não se gastam. Com o galão na mão, aperte **F** na bomba para encher de novo, de graça. Quatro galões viram um **Galão Industrial** de 120 L na bigorna, que nasce com a gasolina que eles tinham. O nível aparece no visor do próprio galão. Recolher um gerador devolve a gasolina para os galões que você carrega.
 - **Conserto:** segure um **Kit de Reparo** e aperte **F** no veículo. Cada um devolve 30%.
 - **Muito batido**, ele solta fumaça e depois pega fogo. Saia: em uns 14 segundos explode, e a carga cai no chão.
 - **Quem vai de carona** pode atirar, jogar granada, comer e se curar.

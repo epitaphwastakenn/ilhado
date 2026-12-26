@@ -271,6 +271,7 @@ namespace Ilhado
             }
 
             SwimPose(1f - adsEase, ref targetPosition, ref targetRotation);
+            PoseCan(dt, ref targetPosition, ref targetRotation);
 
             Vector3 swayOffset = Vector3.ClampMagnitude(new Vector3(-angularVelocity.x, angularVelocity.y, 0f) * swaySensitivity, maxSwayPosition);
             float swayPitch = Mathf.Clamp(-angularVelocity.y * swayRotation, -maxSwayRotation, maxSwayRotation);
@@ -326,6 +327,7 @@ namespace Ilhado
             PoseReload();
             PoseLauncher();
             UpdateVisibility();
+            ShowCan(dt);
         }
 
         void PunchArms()
@@ -411,6 +413,7 @@ namespace Ilhado
                 case HoldMode.Item:
                     position = itemPosition;
                     rotation = itemEuler;
+                    CanBase(ref position, ref rotation);
                     return;
                 default:
                     position = Vector3.zero;
@@ -518,7 +521,7 @@ namespace Ilhado
                 ejector.localPosition = new Vector3(0.04f, height, 0.05f);
                 ejector.localRotation = Quaternion.Euler(-20f, 75f, 0f);
             }
-            if (mode != HoldMode.Item || mesh == null) return;
+            if (PlaceCan(item) || mode != HoldMode.Item || mesh == null) return;
             Bounds bounds = mesh.bounds;
             float size = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             bool keepScale = item != null && item.category == ItemCategory.Explosive;
@@ -545,7 +548,7 @@ namespace Ilhado
                 if (floats) rightArm.localRotation = ReloadMotion.ArmTurn(held.hipPosition, Quaternion.identity, Vector3.zero, staffLean, 1);
                 rightRestTurn = rightArm.localRotation;
             }
-            leftVisible = mode == HoldMode.Gun && !floats || mode == HoldMode.Pistol;
+            leftVisible = mode == HoldMode.Gun && !floats || mode == HoldMode.Pistol || can != null && can.twoHands;
             if (leftArm == null) return;
             switch (mode)
             {

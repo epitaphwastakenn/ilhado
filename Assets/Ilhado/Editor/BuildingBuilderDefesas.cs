@@ -23,7 +23,7 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(defenseMaterials);
             pieces.Add(CreatePiece(WireSpec(context), context));
             pieces.Add(CreatePiece(TrapSpec(context), context));
-            pieces.Add(CreatePiece(GeneratorSpec(context), context));
+            foreach (GeneratorDesign design in GeneratorDesigns()) pieces.Add(CreatePiece(GeneratorSpec(design, context), context));
             BuildPiece sentry = CreatePiece(SentrySpec(context), context);
             ArmedIcon(sentry, context);
             pieces.Add(sentry);
@@ -253,60 +253,10 @@ namespace Ilhado.EditorTools
             return spec;
         }
 
-        static Spec GeneratorSpec(Context context)
+        static ParticleSystem Exhaust(GameObject holder, Context context, float amount, Vector3 aim)
         {
-            var kit = new DefenseKit { id = Defenses.generatorId, model = BlenderModel.Load("DEFESAS/gerador") };
-            Spec spec = DefenseSpec(kit, context, "Gerador", "Dá energia para todas as sentinelas a até 20 metros. Abasteça com galões de gasolina: cada galão rende 20 minutos.", new Vector2Int(3, 2), 1, 420, 0.36f, new Vector3(18f, 148f, 0f), new Bounds(new Vector3(0f, 0.42f, 0f), new Vector3(0.9f, 0.84f, 0.62f)), 420f, BuildTier.Metal);
-            Grasp(spec.item, 0.21f, new Vector3(0f, -0.045f, 0.105f), new Vector3(0f, -0.06f, 0.24f));
-            GameObject engine = null;
-            spec.visual = (parts, ctx) =>
-            {
-                engine = BuildKit.NewObject("Motor", parts.visual, parts.ghost ? ghostLayer : Layers.structure);
-                DefensePart(parts, kit, "Corpo", engine.transform, Vector3.zero, ctx.lit);
-                DefensePart(parts, kit, "Ponteiro", engine.transform, Vector3.zero, ctx.lit);
-                DefensePart(parts, kit, "Luz", engine.transform, Vector3.zero, ctx.glow, true);
-                DefensePart(parts, kit, "Vidro", engine.transform, Vector3.zero, ctx.glow, true);
-            };
-            spec.colliders = (root, parts) =>
-            {
-                AddBox(root, new Vector3(0f, 0.33f, 0f), new Vector3(0.86f, 0.66f, 0.6f));
-                AddBox(root, new Vector3(0f, 0.7f, 0f), new Vector3(0.66f, 0.1f, 0.44f));
-            };
-            spec.components = (root, parts, ctx) =>
-            {
-                var generator = root.AddComponent<Generator>();
-                generator.body = engine.transform;
-                generator.needle = kit.rig["Ponteiro"].transform;
-                generator.lamps = new[] { kit.rig["Luz"].GetComponent<MeshFilter>() };
-                generator.lampMeshes = DyedMeshes(kit, "Luz", stateColors);
-                generator.glass = kit.rig["Vidro"].GetComponent<MeshFilter>();
-                generator.glassMeshes = DyedMeshes(kit, "Vidro", Swatch.MetalLight, Swatch.Flash);
-                GameObject holder = BuildKit.NewObject("Lampada", parts.visual, Layers.structure);
-                holder.transform.localPosition = kit.model.Part("Clarao").pivot + new Vector3(0f, 0.02f, 0.06f);
-                generator.lamp = holder.AddComponent<Light>();
-                generator.lamp.type = LightType.Point;
-                generator.lamp.color = new Color(1f, 0.93f, 0.78f, 1f);
-                generator.lamp.range = generator.lampRange;
-                generator.lamp.intensity = generator.lampIntensity;
-                generator.lamp.shadows = LightShadows.None;
-                generator.socket = Marker(kit, "Tomada", parts.visual, Vector3.zero);
-                Transform pipe = Marker(kit, "Escape", parts.visual, Vector3.zero);
-                generator.smoke = Exhaust(pipe.gameObject, ctx);
-                GameObject voice = BuildKit.NewObject("Som", parts.visual, Layers.structure);
-                voice.transform.localPosition = new Vector3(0f, 0.35f, 0f);
-                generator.voice = voice.AddComponent<SoundLoop>();
-                generator.voice.sound = SfxId.GeneratorLoop;
-                generator.voice.fadeIn = 0.9f;
-                generator.voice.fadeOut = 0.35f;
-                generator.linkTemplate = GlowBeam("Ligacao", parts.visual, GlowLine("LigacaoEnergia", new Color(1f, 0.74f, 0.2f, 0.9f), 1.8f), 0.045f, 14);
-                generator.linkTemplate.gameObject.SetActive(false);
-            };
-            return spec;
-        }
-
-        static ParticleSystem Exhaust(GameObject holder, Context context)
-        {
-            ParticleSystem smoke = LoopParticles(holder, context.dust, 9f, 1.7f, 0.75f, 0.24f);
+            float wide = Mathf.Sqrt(amount);
+            ParticleSystem smoke = LoopParticles(holder, context.dust, 9f * amount, 1.7f, 0.75f * wide, 0.24f * wide);
             ParticleSystem.MainModule main = smoke.main;
             main.playOnAwake = false;
             main.startColor = new Color(0.3f, 0.3f, 0.32f, 0.34f);
@@ -314,7 +264,8 @@ namespace Ilhado.EditorTools
             main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             ParticleSystem.ShapeModule shape = smoke.shape;
             shape.angle = 11f;
-            shape.radius = 0.012f;
+            shape.radius = 0.012f * wide;
+            shape.rotation = aim;
             ParticleSystem.SizeOverLifetimeModule size = smoke.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.25f), new Keyframe(1f, 1.5f)));
@@ -329,7 +280,7 @@ namespace Ilhado.EditorTools
         static Spec SentrySpec(Context context)
         {
             var kit = new DefenseKit { id = Defenses.sentryId, model = BlenderModel.Load("DEFESAS/sentinela") };
-            Spec spec = DefenseSpec(kit, context, "Sentinela", "Torreta que atira sozinha com qualquer arma de fogo que você puser nela, com os acessórios e tudo. Precisa de munição e de um gerador ligado a até 20 metros.", new Vector2Int(3, 3), 1, 900, 0.34f, new Vector3(14f, 146f, 0f), new Bounds(new Vector3(0f, 0.63f, 0f), new Vector3(0.84f, 1.26f, 0.84f)), 450f, BuildTier.Metal);
+            Spec spec = DefenseSpec(kit, context, "Sentinela", "Torreta que atira sozinha com qualquer arma de fogo que você puser nela, com os acessórios e tudo. Precisa de munição e de um gerador ligado por perto: até 20 metros, ou 40 se for o industrial.", new Vector2Int(3, 3), 1, 900, 0.34f, new Vector3(14f, 146f, 0f), new Bounds(new Vector3(0f, 0.63f, 0f), new Vector3(0.84f, 1.26f, 0.84f)), 450f, BuildTier.Metal);
             Grasp(spec.item, 0.24f, new Vector3(0f, 0.03f, 0.01f), new Vector3(0f, 0.04f, 0.1f));
             Transform yaw = null;
             Transform pitch = null;

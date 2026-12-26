@@ -22,17 +22,25 @@ namespace Ilhado
         public void RequestFuelRpc(Vector3 pump, ulong vehicleId, RpcParams rpcParams = default)
         {
             PlayerAgent player = Game.FindPlayer(rpcParams.Receive.SenderClientId);
-            if (player == null || !player.isAlive || Game.pois == null || (player.eyePosition - pump).sqrMagnitude > 25f || !InteractSight.ServerReaches(player, pump + Vector3.up * 0.6f, 0.9f)) return;
+            if (!ServerPumpAt(player, pump)) return;
             if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(vehicleId, out NetworkObject found) || !found.TryGetComponent(out Vehicle vehicle)) return;
-            bool real = false;
-            IReadOnlyList<Vector3> pumps = Game.pois.fuelPumps;
-            for (int i = 0; i < pumps.Count && !real; i++) real = (pumps[i] - pump).sqrMagnitude < 1f;
-            if (!real || !vehicle.isRunnable || Vector3.Distance(vehicle.NearestPoint(pump), pump) > FuelPump.reach + 1f) return;
+            if (!vehicle.isRunnable || Vector3.Distance(vehicle.NearestPoint(pump), pump) > FuelPump.reach + 1f) return;
             for (int i = 0; i < pourings.Count; i++)
             {
                 if (pourings[i].vehicle == vehicle) return;
             }
             pourings.Add(new Pouring { vehicle = vehicle, pump = pump });
+        }
+
+        public static bool ServerPumpAt(PlayerAgent player, Vector3 pump)
+        {
+            if (player == null || !player.isAlive || Game.pois == null || (player.eyePosition - pump).sqrMagnitude > 25f || !InteractSight.ServerReaches(player, pump + Vector3.up * 0.6f, 0.9f)) return false;
+            IReadOnlyList<Vector3> pumps = Game.pois.fuelPumps;
+            for (int i = 0; i < pumps.Count; i++)
+            {
+                if ((pumps[i] - pump).sqrMagnitude < 1f) return true;
+            }
+            return false;
         }
 
         void TickPumps(float step)

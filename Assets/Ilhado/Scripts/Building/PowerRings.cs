@@ -13,7 +13,7 @@ namespace Ilhado
             public bool used;
         }
 
-        const float sight = 70f;
+        const float sight = 90f;
         const float fadeSpeed = 3f;
 
         static readonly Color liveColor = new Color(1f, 0.78f, 0.24f, 1f);
@@ -97,7 +97,7 @@ namespace Ilhado
             Vector3 center = ring.generator.transform.position;
             if (ring.circle == null) ring.circle = Spawn(center);
             if (ring.circle == null) return;
-            ring.circle.Place(center, Defenses.powerRange);
+            ring.circle.Place(center, ring.generator.powerRange);
             Color color = ring.generator.isRunning ? liveColor : deadColor;
             color.a = ring.shown;
             ring.circle.Paint(color, 1f, 0.03f, 0.9f, 0f);
@@ -107,14 +107,15 @@ namespace Ilhado
         {
             BuildTool tool = player.buildTool;
             BuildPiece piece = tool != null && tool.hasPreview ? tool.selected : null;
-            if (piece == null || piece.id != Defenses.generatorId)
+            float range = Defenses.RangeOf(piece);
+            if (range <= 0f)
             {
                 HidePreview();
                 return;
             }
             if (preview == null) preview = Spawn(tool.previewPosition);
             if (preview == null) return;
-            preview.Place(tool.previewPosition, Defenses.powerRange);
+            preview.Place(tool.previewPosition, range);
             preview.Paint(tool.lastValid ? liveColor : badColor, 1f, 0.06f, 0.95f, 0f);
         }
     }

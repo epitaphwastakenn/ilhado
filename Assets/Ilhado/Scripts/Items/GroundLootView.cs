@@ -14,6 +14,7 @@ namespace Ilhado
         GroundLoot owner;
         ItemStack shown;
         string prompt;
+        FuelGauge gauge;
 
         public int index { get; private set; }
 
@@ -32,6 +33,7 @@ namespace Ilhado
             if (item != null && item.material != null) meshRenderer.sharedMaterial = item.material;
             if (mesh == null) return;
             Bounds bounds = ItemPose.Place(meshFilter.transform, item, mesh);
+            FuelGauge.Show(ref gauge, meshRenderer, item, FuelCan.Left01(item, stack));
             float width = Mathf.Max(0.3f, bounds.size.x + 0.08f);
             float depth = Mathf.Max(0.3f, bounds.size.z + 0.08f);
             float height = Mathf.Max(0.2f, bounds.size.y + 0.06f);
@@ -55,7 +57,7 @@ namespace Ilhado
             prompt = "[E] Pegar " + label;
             if (shown.amount > 1) prompt += " x" + shown.amount;
             if (item != null && item.weapon != null && item.weapon.usesAmmo) prompt += " (" + shown.data + "/" + item.weapon.magazineSize + ")";
-            prompt += GasMask.Tag(item, shown);
+            prompt += GasMask.Tag(item, shown) + FuelCan.Tag(item, shown);
             return prompt;
         }
 

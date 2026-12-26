@@ -7,7 +7,6 @@ namespace Ilhado
     [NoAutoStaticsCleanup]
     public static class Defenses
     {
-        public const float powerRange = 20f;
         public const string sentryId = "sentinela";
         public const string generatorId = "gerador";
         public const string trapId = "armadilha_escopeta";
@@ -93,16 +92,18 @@ namespace Ilhado
             return kind == DamageTargetKind.Creature && Spares(target);
         }
 
+        public static float RangeOf(BuildPiece piece) => piece != null && piece.group == BuildGroup.Defense && piece.prefab != null && piece.prefab.TryGetComponent(out Generator generator) ? generator.powerRange : 0f;
+
         public static Generator PowerFor(Vector3 position)
         {
             Generator best = null;
-            float closest = powerRange * powerRange;
+            float closest = float.MaxValue;
             for (int i = 0; i < generators.Count; i++)
             {
                 Generator generator = generators[i];
                 if (generator == null || !generator.isRunning) continue;
                 float distance = (generator.transform.position - position).sqrMagnitude;
-                if (distance > closest) continue;
+                if (distance > closest || distance > generator.powerRange * generator.powerRange) continue;
                 closest = distance;
                 best = generator;
             }
@@ -112,13 +113,13 @@ namespace Ilhado
         public static Generator NearestGenerator(Vector3 position)
         {
             Generator best = null;
-            float closest = powerRange * powerRange;
+            float closest = float.MaxValue;
             for (int i = 0; i < generators.Count; i++)
             {
                 Generator generator = generators[i];
                 if (generator == null || generator.piece == null || !generator.piece.isAlive) continue;
                 float distance = (generator.transform.position - position).sqrMagnitude;
-                if (distance > closest) continue;
+                if (distance > closest || distance > generator.powerRange * generator.powerRange) continue;
                 closest = distance;
                 best = generator;
             }

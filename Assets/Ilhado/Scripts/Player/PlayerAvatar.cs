@@ -171,6 +171,7 @@ namespace Ilhado
                 appliedExtra = extra;
                 model.SetHeldItem(held, extra);
             }
+            model.ShowFuel(held, inventory == null || held == null ? 0 : agent.IsOwner ? FuelCan.Level(inventory.heldStack) : inventory.visuals.Value.heldLevel, inventory != null && inventory.isPouring);
         }
 
         ItemDefinition HeldItem(PlayerInventory inventory)

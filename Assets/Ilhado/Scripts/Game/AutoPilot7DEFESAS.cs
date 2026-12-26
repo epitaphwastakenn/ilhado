@@ -218,8 +218,8 @@ namespace Ilhado
             yield return new WaitForSeconds(0.6f);
             string prompt = player.interactor.currentPrompt;
             GameInput.SimulatePress(GameButton.Interact);
-            yield return new WaitForSeconds(0.8f);
-            Check(generator.isRunning && Mathf.Abs(generator.fuel.Value - 20f) < 0.5f && player.inventory.model.Count(can) == had - 1, $"E com galão abastece e liga: \"{prompt}\" tanque {generator.fuel.Value:0.0}");
+            yield return new WaitForSeconds(4.5f);
+            Check(generator.isRunning && Mathf.Abs(generator.fuel.Value - 30f) < 0.5f && player.inventory.model.Count(can) == had, $"E com galão abastece e liga: \"{prompt}\" tanque {generator.fuel.Value:0.0}");
             prompt = player.interactor.currentPrompt;
             GameInput.SimulatePress(GameButton.Interact);
             yield return new WaitForSeconds(0.6f);

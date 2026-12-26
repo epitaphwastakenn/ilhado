@@ -239,7 +239,7 @@ namespace Ilhado
             sb.Append("<size=8>\n</size>");
             AppendStats(sb, definition, stack, context);
             if (definition.maxStack > 1 && !stack.isEmpty) Line(sb, "Quantidade", stack.amount + " / " + definition.maxStack);
-            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins((stack.isEmpty ? definition.price : Mathf.CeilToInt(definition.price * GasMask.Worth(definition, stack))) * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
+            if (definition.price > 0) Line(sb, "Valor", "<color=" + coinHex + ">" + InventoryUi.Coins((stack.isEmpty ? definition.price : Mathf.CeilToInt(definition.price * GasMask.Worth(definition, stack) * FuelCan.Worth(definition, stack))) * ItemLevels.Copies(definition, stack) + Attachments.ValueOf(definition, stack.extra)) + "</color>");
             AppendHints(sb, definition, context);
             return sb.ToString().TrimEnd('\n');
         }
@@ -318,6 +318,12 @@ namespace Ilhado
                 Line(sb, "Uso", MoleAim.Holds(definition) ? "Mire dentro da caverna e clique" : AirstrikeRadio.Holds(definition) ? "Mire no chão e clique" : "Arremesse com o botão esquerdo");
             }
             if (GasMask.Is(definition)) Line(sb, "Vida", stack.isEmpty ? GasMask.Clock(GasMask.life) : "<color=" + InventoryUi.Hex(GasMask.Tone(GasMask.Left01(stack))) + ">" + GasMask.Clock(GasMask.Left(stack)) + "</color> de " + GasMask.Clock(GasMask.life));
+            if (FuelCan.Is(definition))
+            {
+                Line(sb, "Gasolina", stack.isEmpty ? Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L" : "<color=" + InventoryUi.Hex(FuelCan.Tone(FuelCan.Left01(definition, stack))) + "><b>" + FuelCan.Whole(FuelCan.Left(definition, stack)) + "</b></color> de " + Mathf.RoundToInt(FuelCan.Capacity(definition)) + " L");
+                Line(sb, "Encher", "De graça, na bomba de um posto");
+                Line(sb, "Uso", "Na mão, em um veículo ou gerador");
+            }
             if (definition.isClothing) AppendClothing(sb, definition);
             if (definition.isConsumable || definition.food != 0f || definition.water != 0f || definition.health != 0f || definition.stamina != 0f) AppendConsumable(sb, definition);
             if (definition.effects != null && definition.effects.Length > 0)

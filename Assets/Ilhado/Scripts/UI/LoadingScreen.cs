@@ -27,6 +27,7 @@ namespace Ilhado
             "Com o martelo na mão, segure o botão de mirar numa peça de metal para subir o nível dela, até o 3.",
             "Tochas e lampiões clareiam a base e não gastam nada. A luz não atravessa parede.",
             "Carros gastam gasolina. Encha o tanque na bomba de um posto ou com um galão.",
+            "O galão de gasolina não se gasta: esvaziou, encha de novo na bomba de qualquer posto.",
             "No carro, {Jump} é o freio de mão, {Flashlight} liga os faróis e {Fire} buzina.",
             "{Jump} sobe o helicóptero e {Crouch} desce para pousar. Sem piloto ele cai.",
             "Bateu o helicóptero, ele explode. Se só a hélice encostar em algo, ela quebra e ele cai: pule ou conserte com um kit de reparo.",

@@ -424,7 +424,7 @@ namespace Ilhado
                         row.definition = definition;
                         row.stack = entry.stack;
                         row.location = InventoryRef.AtPage(page, entry.x, entry.y);
-                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) * GasMask.Worth(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
+                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) * GasMask.Worth(definition, entry.stack) * FuelCan.Worth(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
                         row.waiting = false;
                         row.icon.Show(WeaponIcons.Of(entry.stack), definition.displayName, ItemRules.RarityColor(definition.rarity));
                         InventoryUi.SetText(row.title, definition.displayName);

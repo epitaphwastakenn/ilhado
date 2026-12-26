@@ -203,11 +203,12 @@ namespace Ilhado
             bool showLevel = level > 1;
             if (levelBadge.gameObject.activeSelf != showLevel) levelBadge.gameObject.SetActive(showLevel);
             if (showLevel) levelLabel.SetText("Nv {0}", level);
-            bool showWear = GasMask.Is(definition);
+            bool fuel = FuelCan.Is(definition);
+            bool showWear = fuel || GasMask.Is(definition);
             if (wearBar.gameObject.activeSelf != showWear) wearBar.gameObject.SetActive(showWear);
             if (!showWear) return;
-            wearFill.fillAmount = GasMask.Left01(stack);
-            wearFill.color = GasMask.Tone(wearFill.fillAmount);
+            wearFill.fillAmount = fuel ? FuelCan.Left01(definition, stack) : GasMask.Left01(stack);
+            wearFill.color = fuel ? FuelCan.Tone(wearFill.fillAmount) : GasMask.Tone(wearFill.fillAmount);
         }
 
         public void SetHotkey(int key)
