@@ -174,7 +174,7 @@ namespace Ilhado.EditorTools
                 generator.lamp.shadows = LightShadows.None;
                 generator.socket = Marker(kit, "Tomada", parts.visual, Vector3.zero);
                 Transform pipe = Marker(kit, "Escape", parts.visual, Vector3.zero);
-                generator.smoke = Exhaust(pipe.gameObject, ctx, design.smoke, design.muffled ? new Vector3(0f, -90f, 0f) : new Vector3(-90f, 0f, 0f));
+                generator.smoke = Exhaust(pipe, ctx, design);
                 GameObject voice = BuildKit.NewObject("Som", parts.visual, Layers.structure);
                 voice.transform.localPosition = new Vector3(0f, 0.35f, 0f);
                 generator.voice = voice.AddComponent<SoundLoop>();
@@ -187,6 +187,41 @@ namespace Ilhado.EditorTools
                 generator.linkTemplate.gameObject.SetActive(false);
             };
             return spec;
+        }
+
+        static ParticleSystem Exhaust(Transform pipe, Context context, GeneratorDesign design)
+        {
+            float wide = Mathf.Sqrt(design.smoke);
+            Color dark = design.muffled ? new Color(0.56f, 0.57f, 0.6f, 0.6f) : new Color(0.2f, 0.2f, 0.22f, 0.85f);
+            Color light = design.muffled ? new Color(0.76f, 0.77f, 0.8f, 0.45f) : new Color(0.38f, 0.38f, 0.41f, 0.7f);
+            return FxParticles.Add(pipe, new FxSpec
+            {
+                name = "Fumaca",
+                kind = FxKind.Volume,
+                material = context.dust,
+                layer = Layers.structure,
+                loop = true,
+                rate = 9f * wide,
+                limit = 40,
+                life = new Vector2(0.9f, 1.9f),
+                speed = new Vector2(0.5f, 1f) * wide,
+                size = new Vector2(0.13f, 0.24f) * wide,
+                turn = new Vector2(0f, 360f),
+                spin = new Vector2(-40f, 40f),
+                mirror = true,
+                shape = ParticleSystemShapeType.Cone,
+                angle = 8f,
+                radius = 0.014f * wide,
+                shapeTurn = design.muffled ? new Vector3(0f, -90f, 0f) : new Vector3(-90f, 0f, 0f),
+                drag = 0.08f,
+                dragSpeed = 0.5f,
+                framePower = 0.6f,
+                colorA = dark,
+                colorB = light,
+                fade = FxParticles.Alpha((0f, 0f), (0.08f, 0.8f), (0.45f, 0.42f), (1f, 0f)),
+                grow = FxParticles.Curve((0f, 0.45f), (0.3f, 1.1f), (1f, 2.1f)),
+                rise = new Vector2(0.25f, 0.6f)
+            });
         }
     }
 }

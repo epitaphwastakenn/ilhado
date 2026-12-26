@@ -247,7 +247,7 @@ def industrial():
     needle(face, 0.084)
     bulb(light, 0.018)
     empty('Escape', (0.31, 0.25, 1.52))
-    empty('Clarao', (pane[0], pane[1] - 0.08, pane[2]))
+    empty('Clarao', (pane[0] - 0.1, pane[1] - 0.45, pane[2] - 0.05))
     empty('Tomada', socket)
 
 
@@ -317,7 +317,7 @@ def industrial_silencioso():
     needle(face, 0.084)
     bulb(light, 0.018)
     empty('Escape', (1.15, back, height))
-    empty('Clarao', (pane[0], pane[1] - 0.08, pane[2]))
+    empty('Clarao', (pane[0] - 0.1, pane[1] - 0.45, pane[2] - 0.05))
     empty('Tomada', socket)
 
 

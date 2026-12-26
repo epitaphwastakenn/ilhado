@@ -1556,35 +1556,6 @@ namespace Ilhado.EditorTools
             FireBuilder.FlameLoop(parts.visual, new Vector3(0f, 0.14f, 0f), 0.86f, 1f, Layers.structure);
         }
 
-        static ParticleSystem LoopParticles(GameObject target, Material material, float rate, float lifetime, float speed, float size)
-        {
-            var system = target.AddComponent<ParticleSystem>();
-            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            ParticleSystem.MainModule main = system.main;
-            main.playOnAwake = true;
-            main.loop = true;
-            main.duration = 2f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * 0.6f, lifetime);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
-            main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size);
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
-            main.maxParticles = 80;
-            ParticleSystem.EmissionModule emission = system.emission;
-            emission.rateOverTime = rate;
-            ParticleSystem.ShapeModule shape = system.shape;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 8f;
-            shape.radius = 0.2f;
-            shape.rotation = new Vector3(-90f, 0f, 0f);
-            var renderer = target.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return system;
-        }
-
         static void ColorFade(ParticleSystem system, Color start, Color end)
         {
             ParticleSystem.ColorOverLifetimeModule color = system.colorOverLifetime;

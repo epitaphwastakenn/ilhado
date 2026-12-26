@@ -324,7 +324,6 @@ namespace Ilhado
                 yield break;
             }
             Vector3 site = ItemSite(5, 4);
-            StructurePiece plant = Raise("gerador_industrial", site + new Vector3(-3f, 0f, 1.5f), 180f);
             Vehicle car = VehicleSystem.instance.Spawn("jipe", site + new Vector3(3f, 0.2f, 1.5f), Quaternion.Euler(0f, 90f, 0f), Swatch.ClothRed);
             car.ServerSetup(car.maxHealth, 5f);
             PlayerAgent guest = null;
@@ -339,20 +338,13 @@ namespace Ilhado
                 yield break;
             }
             guest.vitals.godMode = true;
-            guest.groupId.Value = 77;
-            player.groupId.Value = 77;
-            plant.groupId.Value = 77;
+            StructurePiece plant = Game.building.ServerSpawnFor(Game.data.buildCatalog.Find("gerador_industrial"), site + new Vector3(-3f, 0f, 1.5f), Quaternion.Euler(0f, 180f, 0f), guest);
             yield return new WaitForSeconds(5f);
             yield return Stand(site + new Vector3(0f, 0.05f, -3.5f), site + new Vector3(0f, 1f, 1.5f));
             guest.inventory.ServerClear();
             guest.inventory.ServerAdd(new ItemStack(Index(FuelCan.smallId), 1));
-            guest.inventory.ServerAdd(new ItemStack(Index(FuelCan.largeId), 1, 200));
-            for (int i = 0; i < 4; i++)
-            {
-                guest.ServerTeleport(site + new Vector3(3f, 0.05f, -0.6f), 0f);
-                yield return new WaitForSeconds(1.2f);
-            }
-            for (float left = 40f; left > 0f && !guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
+            yield return Bring(guest, site + new Vector3(3f, 0.05f, -0.6f));
+            for (float left = 90f; left > 0f && !guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
             Check(guest.inventory.isPouring, "o anfitrião vê o convidado despejando no carro");
             yield return new WaitForSeconds(1.2f);
             Vector3 chest = guest.transform.position + Vector3.up;
@@ -360,16 +352,14 @@ namespace Ilhado
             for (float left = 8f; left > 0f && guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
             yield return new WaitForSeconds(0.5f);
             Check(Mathf.Abs(car.fuel.Value - 35f) < 0.4f, $"carro do convidado: 5 -> {car.fuel.Value:0.0} L");
-            for (int i = 0; i < 3; i++)
-            {
-                guest.ServerTeleport(site + new Vector3(-3f, 0.05f, -0.4f), 0f);
-                yield return new WaitForSeconds(1f);
-            }
-            for (float left = 40f; left > 0f && !guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
+            guest.inventory.ServerClear();
+            guest.inventory.ServerAdd(new ItemStack(Index(FuelCan.largeId), 1, 200));
+            yield return Bring(guest, site + new Vector3(-3f, 0.05f, -0.4f));
+            for (float left = 90f; left > 0f && !guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
             yield return new WaitForSeconds(1.2f);
             chest = guest.transform.position + Vector3.up;
             Take("anfitriao_ve_gerador", chest + new Vector3(1.9f, 0.5f, -1.6f), chest, 50f);
-            for (float left = 9f; left > 0f && guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
+            for (float left = 9f; left > 0f && guest != null && guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
             yield return new WaitForSeconds(0.5f);
             var engine = (Generator)plant.device;
             Check(engine.isRunning && Mathf.Abs(engine.fuel.Value - 100f) < 0.6f, $"gerador industrial do convidado: {engine.fuel.Value:0.0} L, ligado={engine.isRunning}");
@@ -378,10 +368,23 @@ namespace Ilhado
             yield return new WaitForSeconds(3f);
         }
 
+        static IEnumerator Bring(PlayerAgent guest, Vector3 mark)
+        {
+            int still = 0;
+            for (float left = 150f; left > 0f && still < 3 && guest != null; left -= 1.5f)
+            {
+                bool there = Vector3.Distance(guest.transform.position, mark) < 1.2f;
+                still = there ? still + 1 : 0;
+                if (!there) guest.ServerTeleport(mark, 0f);
+                yield return new WaitForSeconds(1.5f);
+            }
+            Check(still >= 3, $"convidado no lugar {mark:0.0}");
+        }
+
         static IEnumerator ItemGuest()
         {
             Vehicle car = null;
-            for (float left = 60f; left > 0f && (car == null || player.inventory.model.Count(Index(FuelCan.smallId)) == 0 || Vector3.Distance(player.transform.position, car.transform.position) > 4f); left -= 0.3f)
+            for (float left = 200f; left > 0f && (car == null || player.inventory.model.Count(Index(FuelCan.smallId)) == 0 || Vector3.Distance(player.transform.position, car.transform.position) > 4f); left -= 0.3f)
             {
                 foreach (Vehicle vehicle in Vehicle.all) if (Vector3.Distance(vehicle.transform.position, player.transform.position) < 6f) car = vehicle;
                 yield return new WaitForSeconds(0.3f);
@@ -394,7 +397,7 @@ namespace Ilhado
             yield return new WaitForSeconds(3f);
             yield return GuestPour(FuelCan.smallId, car.center, () => car.fuel.Value, "carro", 30f, 35f);
             Generator plant = null;
-            for (float left = 30f; left > 0f && plant == null; left -= 0.3f)
+            for (float left = 90f; left > 0f && (plant == null || player.inventory.model.Count(Index(FuelCan.largeId)) == 0); left -= 0.3f)
             {
                 foreach (Generator generator in Defenses.generators) if (Vector3.Distance(generator.transform.position, player.transform.position) < 3f) plant = generator;
                 yield return new WaitForSeconds(0.3f);

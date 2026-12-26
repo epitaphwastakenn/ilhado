@@ -253,30 +253,6 @@ namespace Ilhado.EditorTools
             return spec;
         }
 
-        static ParticleSystem Exhaust(GameObject holder, Context context, float amount, Vector3 aim)
-        {
-            float wide = Mathf.Sqrt(amount);
-            ParticleSystem smoke = LoopParticles(holder, context.dust, 9f * amount, 1.7f, 0.75f * wide, 0.24f * wide);
-            ParticleSystem.MainModule main = smoke.main;
-            main.playOnAwake = false;
-            main.startColor = new Color(0.3f, 0.3f, 0.32f, 0.34f);
-            main.gravityModifier = -0.03f;
-            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
-            ParticleSystem.ShapeModule shape = smoke.shape;
-            shape.angle = 11f;
-            shape.radius = 0.012f * wide;
-            shape.rotation = aim;
-            ParticleSystem.SizeOverLifetimeModule size = smoke.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.25f), new Keyframe(1f, 1.5f)));
-            ParticleSystem.ColorOverLifetimeModule color = smoke.colorOverLifetime;
-            color.enabled = true;
-            var fade = new Gradient();
-            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0f, 1f) });
-            color.color = new ParticleSystem.MinMaxGradient(fade);
-            return smoke;
-        }
-
         static Spec SentrySpec(Context context)
         {
             var kit = new DefenseKit { id = Defenses.sentryId, model = BlenderModel.Load("DEFESAS/sentinela") };
