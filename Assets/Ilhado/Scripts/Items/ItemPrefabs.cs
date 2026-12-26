@@ -23,7 +23,7 @@ namespace Ilhado
             bool hasTerrain = terrain != null && terrain.isGenerated;
             if (Physics.Raycast(position + Vector3.up * 0.75f, Vector3.down, out RaycastHit hit, 80f, Layers.groundMask, QueryTriggerInteraction.Ignore)) position = hit.point;
             else if (hasTerrain) position.y = terrain.GetHeight(position.x, position.z);
-            if (hasTerrain && !AirPockets.IsDry(position + Vector3.up * 0.1f)) position.y = Mathf.Max(position.y, terrain.WaterLevelAt(position.x, position.z) - 0.05f);
+            if (hasTerrain) position.y = Mathf.Max(position.y, (AirPockets.LevelAt(position + Vector3.up * 0.1f, out float pool) ? pool : terrain.WaterLevelAt(position.x, position.z)) - 0.05f);
             return position;
         }
 

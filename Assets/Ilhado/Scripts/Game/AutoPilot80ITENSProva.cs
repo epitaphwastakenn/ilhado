@@ -338,7 +338,7 @@ namespace Ilhado
                 yield break;
             }
             guest.vitals.godMode = true;
-            StructurePiece plant = Game.building.ServerSpawnFor(Game.data.buildCatalog.Find("gerador_industrial"), site + new Vector3(-3f, 0f, 1.5f), Quaternion.Euler(0f, 180f, 0f), guest);
+            StructurePiece plant = Game.building.ServerSpawnFor(Game.data.buildCatalog.Find("gerador_industrial"), site + new Vector3(4.5f, 0f, -4.5f), Quaternion.identity, guest);
             yield return new WaitForSeconds(5f);
             yield return Stand(site + new Vector3(0f, 0.05f, -3.5f), site + new Vector3(0f, 1f, 1.5f));
             guest.inventory.ServerClear();
@@ -354,7 +354,7 @@ namespace Ilhado
             Check(Mathf.Abs(car.fuel.Value - 35f) < 0.4f, $"carro do convidado: 5 -> {car.fuel.Value:0.0} L");
             guest.inventory.ServerClear();
             guest.inventory.ServerAdd(new ItemStack(Index(FuelCan.largeId), 1, 200));
-            yield return Bring(guest, site + new Vector3(-3f, 0.05f, -0.4f));
+            yield return Bring(guest, site + new Vector3(4.5f, 0.05f, -2.4f));
             for (float left = 90f; left > 0f && !guest.inventory.isPouring; left -= Time.deltaTime) yield return null;
             yield return new WaitForSeconds(1.2f);
             chest = guest.transform.position + Vector3.up;
@@ -425,6 +425,9 @@ namespace Ilhado
             }
             float before = FuelCan.Left(player.inventory.heldStack);
             string prompt = player.interactor.currentPrompt;
+            Ray look = new Ray(player.eyePosition, target - player.eyePosition);
+            bool seen = Physics.Raycast(look, out RaycastHit ahead, 5f, Layers.interactMask, QueryTriggerInteraction.Collide);
+            pilot.Note($"mira no {name}: {(seen ? ahead.collider.name + " de " + ahead.collider.transform.root.name + $" a {ahead.distance:0.0} m" : "nada")}, alvo a {Vector3.Distance(player.eyePosition, target):0.0} m");
             GameInput.SimulatePress(GameButton.Interact);
             yield return new WaitForSeconds(1.3f);
             Check(player.inventory.isPouring, $"convidado despeja no {name}: \"{prompt}\", galão {before:0.0} -> {FuelCan.Left(player.inventory.heldStack):0.0} L no meio");

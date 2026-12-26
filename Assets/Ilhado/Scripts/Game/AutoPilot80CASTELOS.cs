@@ -270,8 +270,11 @@ namespace Ilhado
             pilot.Shot("cripta_boiando");
             yield return null;
             player.motor.Face(stand.yaw, 0f);
-            GameInput.simulatedMove = new Vector2(0f, 1f);
-            yield return new WaitForSeconds(3.4f);
+            for (float step = 0f; step < 4.5f; step += Time.deltaTime)
+            {
+                GameInput.simulatedMove = new Vector2(0f, 1f);
+                yield return null;
+            }
             GameInput.simulatedMove = Vector2.zero;
             yield return new WaitForSeconds(0.5f);
             Vector3 dry = stand.Local(player.transform.position);
