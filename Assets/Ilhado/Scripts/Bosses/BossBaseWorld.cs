@@ -70,8 +70,6 @@ namespace Ilhado
 
         protected virtual bool ShapesFootprint(Collider part) => true;
 
-        protected virtual bool Treads(Collider part) => true;
-
         public float climbHeight => stepHeight > 0f ? stepHeight : Mathf.Clamp(height * 0.42f, 2.2f, 8.5f);
         public bool isAirborne => Time.time < airborneUntil;
         public bool standingOnTerrain => Feet() <= GroundHeight(transform.position) + 0.35f;

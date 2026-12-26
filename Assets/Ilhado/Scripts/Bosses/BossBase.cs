@@ -278,6 +278,12 @@ namespace Ilhado
         public virtual bool unmarked => false;
         protected bool isFlashing => flashTimer > 0f;
 
+        protected virtual bool growsFootprint => true;
+
+        protected virtual bool Blinks(Renderer part) => true;
+
+        protected virtual bool burstsInDeath => true;
+
         protected virtual void OnHitShown(Vector3 point, bool critical)
         {
         }

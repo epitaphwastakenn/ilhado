@@ -26,7 +26,8 @@ namespace Ilhado
             new[] { "Içar velas. Esta noite a maré sobe em terra firme.", "Faltam marujos a bordo. Hoje eu recruto.", "Se ouvirem o sino, não corram para a praia. Eu não venho de lá." },
             new[] { "Quando o sino tocar, ninguém mais vai sentir o chão.", "Eu desço devagar. Vocês é que vão subir.", "Hoje toda a luz é minha. Procurem a sombra, se acharem." },
             new[] { "Perdi o corpo e guardei a coroa. Hoje eu procuro um corpo do meu tamanho.", "Quando eu mandar, ajoelhem. Quem fica de pé perde a cabeça, e eu sei bem como é.", "O trono está vazio. A armadura saiu para andar." },
-            new[] { "Vocês passaram por mim o dia inteiro. Acharam que eu era só uma ruína.", "Hoje a ponte desce. Quem tiver coragem que suba e toque o sino.", "Janelas acesas, portão aberto. Podem entrar. Eu estou com fome." }
+            new[] { "Vocês passaram por mim o dia inteiro. Acharam que eu era só uma ruína.", "Hoje a ponte desce. Quem tiver coragem que suba e toque o sino.", "Janelas acesas, portão aberto. Podem entrar. Eu estou com fome." },
+            new[] { "Perdi o corpo e guardei a coroa. Hoje eu procuro um corpo do meu tamanho.", "Quando eu mandar, ajoelhem. Quem fica de pé perde a cabeça, e eu sei bem como é.", "O trono está vazio. A armadura saiu para andar." }
         };
 
         public static int bossCount => bossIds.Length;

@@ -126,7 +126,7 @@ namespace Ilhado
 
         protected override bool pushesPlayers => act != HollowAct.Court && act != HollowAct.Full && act != HollowAct.Mend && act != HollowAct.Collapse;
 
-        protected override bool Treads(Collider part) => IsLegPart(part);
+        protected override bool ShapesFootprint(Collider part) => IsLegPart(part);
 
         protected override bool burstsInDeath => false;
 

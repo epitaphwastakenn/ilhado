@@ -16,7 +16,7 @@ namespace Ilhado
         readonly Material[][][] skinLit = new Material[boneCount][][];
         bool skinReady;
 
-        protected override bool TakesFlash(Renderer candidate) => false;
+        protected override bool Blinks(Renderer part) => false;
 
         void WakeSkin()
         {
