@@ -161,6 +161,7 @@ namespace Ilhado
                 {
                     if (!terrain.IsLand(point.x, point.z) || Deadzone.Contains(point, EnemyManager.zoneClearance)) continue;
                     point.y = terrain.GetHeight(point.x, point.z);
+                    if (terrain.hasCeiling && attempt < 9 && Mathf.Abs(point.y - center.y) > 4f) continue;
                 }
                 Vector3 bottom = point + Vector3.up * 0.9f;
                 if (Physics.CheckCapsule(bottom, bottom + Vector3.up * 1f, 0.5f, Layers.worldMask | Layers.structureMask, QueryTriggerInteraction.Ignore)) continue;

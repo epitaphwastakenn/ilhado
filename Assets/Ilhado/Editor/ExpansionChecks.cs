@@ -86,7 +86,7 @@ namespace Ilhado.EditorTools
             }
             Debug.Log("[Check] Iron sights aligned " + irons);
             Check(irons >= 9, "Iron sight count");
-            foreach (string path in new[] { AssetPaths.mapIlha, AssetPaths.mapTundra, AssetPaths.mapDeserto })
+            foreach (string path in new[] { AssetPaths.mapIlha, AssetPaths.mapTundra, AssetPaths.mapDeserto, AssetPaths.mapAbismo })
             {
                 var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(path);
                 foreach (int seed in new[] { 42, 1337, 7777 })

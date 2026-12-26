@@ -19,7 +19,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null) return;
-            CaveRock rock = terrain.biome == Biome.Tundra ? CaveRock.Slate : terrain.biome == Biome.Desert ? CaveRock.RedRock : CaveRock.Basalt;
+            CaveRock rock = terrain.biome == Biome.Tundra || terrain.biome == Biome.Cavern ? CaveRock.Slate : terrain.biome == Biome.Desert ? CaveRock.RedRock : CaveRock.Basalt;
             float best = 30f;
             for (int i = 0; i < terrain.caves.Count; i++)
             {

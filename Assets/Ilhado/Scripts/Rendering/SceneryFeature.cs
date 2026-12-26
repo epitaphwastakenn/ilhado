@@ -95,7 +95,7 @@ namespace Ilhado
         static float SunShare(Camera view)
         {
             Light sun = RenderSettings.sun;
-            if (sun == null || !sun.isActiveAndEnabled || sun.intensity < 0.05f) return 0f;
+            if (sun == null || !sun.isActiveAndEnabled || sun.intensity < 0.05f || Game.terrain != null && Game.terrain.hasCeiling) return 0f;
             Vector3 eye = view.transform.position;
             if (WaterSurface.isReady && WaterSurface.HeightAt(eye) > eye.y) return 0f;
             float height = -sun.transform.forward.y;

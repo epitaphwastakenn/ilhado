@@ -38,6 +38,8 @@ namespace Ilhado
                 case Swatch.OasisGrass:
                 case Swatch.FrozenGrass:
                 case Swatch.TundraMoss:
+                case Swatch.CavernGrass:
+                case Swatch.CavernGrassTip:
                 case Swatch.TreantMoss: return FuelKind.Grass;
                 case Swatch.Snow:
                 case Swatch.SnowMid:

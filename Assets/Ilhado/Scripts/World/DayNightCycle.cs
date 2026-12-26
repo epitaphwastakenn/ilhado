@@ -128,6 +128,8 @@ namespace Ilhado
             enclosure.Tick(active ? rig.eyePosition : Vector3.zero, active, Time.deltaTime);
         }
 
+        static bool roofed => Game.terrain != null && Game.terrain.hasCeiling;
+
         static float CaveTarget()
         {
             TerrainGenerator terrain = Game.terrain;
@@ -216,6 +218,7 @@ namespace Ilhado
             float arc = Mathf.Sin(dayT * Mathf.PI);
             float warmth = 1f - SmoothStep01(arc / 0.4f);
             if (staged) warmth = Mathf.Max(warmth, MenuStage.warmth);
+            if (roofed) warmth = 0f;
             float blend = nightBlend;
             float setting = Mathf.Clamp01(blend * 2f);
             float rising = SmoothStep01(blend * 2f - 1f);
@@ -228,8 +231,9 @@ namespace Ilhado
                 {
                     float elevation = Mathf.Lerp(Mathf.Lerp(sunriseElevation, noonElevation, arc), setElevation, setting);
                     if (staged) elevation = MenuStage.current.now.elevation;
+                    if (roofed) elevation = noonElevation;
                     float glow = 1f - SmoothStep01(setting / 0.62f);
-                    sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (dayT - 0.5f) * sunArc, 0f);
+                    sun.transform.rotation = Quaternion.Euler(elevation, (staged ? MenuStage.current.SunAzimuth(dayT, sunArc) : colors.sunAzimuth) + (roofed ? 0f : (dayT - 0.5f) * sunArc), 0f);
                     float power = Mathf.Max(0.0005f, colors.daySunIntensity * Mathf.Lerp(1f, 0.75f, warmth) * glow);
                     if (staged) power *= MenuStage.current.now.gain;
                     Shine(Color.Lerp(colors.daySun, colors.horizonSun, warmth), power, colors.dayShadowStrength * glow);

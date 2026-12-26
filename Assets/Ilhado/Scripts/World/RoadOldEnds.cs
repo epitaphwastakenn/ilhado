@@ -18,7 +18,7 @@ namespace Ilhado
 
         public static int Build(PoiBuild b, TerrainGenerator terrain, IReadOnlyList<PoiSite> sites)
         {
-            if (b.biome == Biome.Desert) return 0;
+            if (b.biome.Earthen()) return 0;
             Physics.SyncTransforms();
             int count = 0;
             for (int i = 0; i < sites.Count; i++)

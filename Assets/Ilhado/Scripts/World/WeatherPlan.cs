@@ -219,6 +219,7 @@ namespace Ilhado
             {
                 case Biome.Tundra: return new[] { WeatherKind.Snow, WeatherKind.Blizzard, WeatherKind.Fog, WeatherKind.Tornado };
                 case Biome.Desert: return new[] { WeatherKind.Sandstorm, WeatherKind.Heat, WeatherKind.Tornado };
+                case Biome.Cavern: return new[] { WeatherKind.Fog };
                 default: return new[] { WeatherKind.Rain, WeatherKind.Storm, WeatherKind.Fog, WeatherKind.Tornado };
             }
         }

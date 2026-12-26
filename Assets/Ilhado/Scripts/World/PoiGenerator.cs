@@ -79,6 +79,8 @@ namespace Ilhado
         public IReadOnlyList<PoiRecord> buildRecords => records;
         public RoadNetwork roadNetwork => planner.network;
 
+        public Vector2 traderCenter => hasTraderSpot ? new Vector2(traderSpot.x, traderSpot.z) : Vector2.zero;
+
         public Vector3 bossArena
         {
             get
@@ -230,7 +232,21 @@ namespace Ilhado
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
             yield return LoadPause.Run(ShowPacked(0));
             BuildSpawnCandidates();
+            if (terrain.biome == Biome.Cavern) RaiseDrafts();
             yield return LoadPause.slice;
+        }
+
+        void RaiseDrafts()
+        {
+            var holder = new GameObject("Correntes de lume");
+            holder.transform.SetParent(transform, false);
+            staticObjects.Add(holder);
+            foreach (CavernDraft draft in terrain.shape.cavernDrafts)
+            {
+                if (IsInsidePoi(new Vector3(draft.center.x, 0f, draft.center.y), 1f)) continue;
+                float foot = Mathf.Max(terrain.GetHeight(draft.center.x, draft.center.y), terrain.seaLevel);
+                if (draft.top - foot > 6f) CavernUpdraft.Raise(holder.transform, new Vector3(draft.center.x, foot, draft.center.y), draft.radius, draft.top - foot);
+            }
         }
 
         IEnumerator<LoadPause> LayOut(PoiSite site)
@@ -310,6 +326,7 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
+                CreateGarrison(site);
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
                 else if (site.info.kind == PoiKind.Town) CreatePatrol(site, i);
@@ -448,6 +465,11 @@ namespace Ilhado
             float sea = terrain.seaLevel;
             float minimumUp = Mathf.Cos(30f * Mathf.Deg2Rad);
             TerrainShape shape = terrain.shape;
+            if (terrain.biome == Biome.Cavern)
+            {
+                CavernSpawns(shape, minimumUp);
+                return;
+            }
             const int rays = 180;
             for (int k = 0; k < rays; k++)
             {
@@ -467,6 +489,33 @@ namespace Ilhado
             }
         }
 
+        void CavernSpawns(TerrainShape shape, float minimumUp)
+        {
+            var random = new System.Random(WorldNoise.Combine(terrain.seed, 6161));
+            for (int attempt = 0; attempt < 2600 && spawnCandidates.Count < 160; attempt++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                float share = Mathf.Sqrt((float)random.NextDouble());
+                Vector2 heart = Vector2.zero;
+                float inner = 178f;
+                float outer = 236f;
+                int zone = attempt % 4;
+                if (zone > 0 && shape.TryCavernSite(zone == 1 ? "bosque" : zone == 2 ? "vila" : "geodo", out CavernSite site))
+                {
+                    heart = zone == 3 ? shape.PlanToWorld(58f, 338f) : site.center;
+                    inner = zone == 2 ? site.radius + 14f : 0f;
+                    outer = zone == 2 ? site.radius + 60f : zone == 1 ? 120f : 44f;
+                }
+                float reach = Mathf.Lerp(inner, outer, share);
+                float x = heart.x + Mathf.Cos(angle) * reach;
+                float z = heart.y + Mathf.Sin(angle) * reach;
+                if (x * x + z * z > 560f * 560f || shape.InChasm(x, z, 6f)) continue;
+                var candidate = new Vector3(x, terrain.GetHeight(x, z), z);
+                if (candidate.y < terrain.seaLevel + 1.2f || !SpawnValid(candidate, minimumUp, shape)) continue;
+                spawnCandidates.Add(candidate);
+            }
+        }
+
         bool SpawnValid(Vector3 candidate, float minimumUp, TerrainShape shape)
         {
             if (!terrain.IsLand(candidate.x, candidate.z)) return false;
@@ -476,7 +525,7 @@ namespace Ilhado
             for (int i = 0; i < poiList.Count; i++)
             {
                 if (!PoiPlanner.Hostile(poiList[i].kind)) continue;
-                float limit = spawnCampDistance + poiList[i].radius * 0.5f;
+                float limit = spawnCampDistance + poiList[i].radius * (poiList[i].kind == PoiKind.Castle ? 1f : 0.5f);
                 if (FlatDistanceSquared(poiList[i].position, candidate) < limit * limit) return false;
             }
             terrain.QueryObstacles(candidate, 0.8f, obstacleBuffer);
@@ -587,6 +636,13 @@ namespace Ilhado
             if (camp != null) camps.Add(camp);
         }
 
+        void CreateGarrison(PoiSite site)
+        {
+            if (AbismoPlaces.posts.Count == 0) return;
+            CastleGarrison garrison = CastleGarrison.CreateFor(site, AbismoPlaces.posts);
+            if (garrison != null) camps.Add(garrison);
+        }
+
         void CreatePatrol(PoiSite site, int index)
         {
             PolicePatrol patrol = PolicePatrol.CreateFor(site, index, loot, 8);
@@ -678,6 +734,8 @@ namespace Ilhado
             FarShapes.Clear();
             for (int i = 0; i < staticObjects.Count; i++) Discard(staticObjects[i]);
             staticObjects.Clear();
+            AbismoPlaces.Clear();
+            AbismoReach.Clear();
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
             ownedMeshes.Clear();
             poiList.Clear();

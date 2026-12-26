@@ -63,6 +63,7 @@ namespace Ilhado
             {
                 case Biome.Tundra: return TundraHouse(b);
                 case Biome.Desert: return DesertHouse(b);
+                case Biome.Cavern: return CavernHouse(b, false);
                 default: return IslandHouse(b);
             }
         }
@@ -160,6 +161,37 @@ namespace Ilhado
             return style;
         }
 
+        public static BuildingStyle CavernHouse(PoiBuild b, bool castle)
+        {
+            bool stone = castle || b.Chance(0.4f);
+            var style = new BuildingStyle
+            {
+                finish = stone ? WallFinish.Stone : WallFinish.Plaster,
+                wall = stone ? b.Pick(Swatch.CastleStone, Swatch.CastleStoneLight) : b.Pick(Swatch.PlasterCream, Swatch.PlasterWhite, Swatch.AdobeLight),
+                wallAlt = Swatch.CastleStoneDark,
+                inner = stone ? Swatch.CastleStoneLight : Swatch.PlasterCream,
+                trim = Swatch.WoodDark,
+                roof = castle ? Swatch.CastleRoof : b.Pick(Swatch.CastleRoof, Swatch.RoofShingleDark, Swatch.RoofSlateDark),
+                floor = castle ? Swatch.CastleStone : Swatch.PlankDark,
+                floorAlt = castle ? Swatch.CastleStoneDark : Swatch.WoodDark,
+                foundation = Swatch.CastleStoneDark,
+                door = Swatch.WoodDark,
+                shutter = b.Pick(Swatch.WoodDark, Swatch.CastleRoof, Swatch.CastleBannerDark),
+                accent = Swatch.CastleBanner,
+                roofKind = RoofKind.Gable,
+                pitch = b.Range(40f, 48f),
+                shutters = !castle && b.Chance(0.6f),
+                flowerBoxes = false,
+                chimney = !castle && b.Chance(0.7f),
+                porch = false,
+                mullions = true
+            };
+            style.roofAlt = style.roof == Swatch.CastleRoof ? Swatch.CastleRoofDark : Darker(style.roof);
+            style.roofEdge = Swatch.WoodDark;
+            style.soffit = Swatch.PlankDark;
+            return style;
+        }
+
         public static BuildingStyle Civic(PoiBuild b, Swatch wall, Swatch trim, Swatch roof)
         {
             BuildingStyle style = House(b);
@@ -208,7 +240,7 @@ namespace Ilhado
             }
         }
 
-        public static Swatch Wood(PoiBuild b) => b.biome == Biome.Tundra ? Swatch.WoodDark : b.biome == Biome.Desert ? Swatch.WoodLight : Swatch.PlankLight;
+        public static Swatch Wood(PoiBuild b) => b.biome == Biome.Tundra || b.biome == Biome.Cavern ? Swatch.WoodDark : b.biome == Biome.Desert ? Swatch.WoodLight : Swatch.PlankLight;
 
         public static Swatch Cloth(PoiBuild b)
         {
@@ -216,6 +248,7 @@ namespace Ilhado
             {
                 case Biome.Tundra: return b.Pick(Swatch.ClothRed, Swatch.ClothWhite, Swatch.ClothGray, Swatch.Canvas);
                 case Biome.Desert: return b.Pick(Swatch.ClothKhaki, Swatch.ClothOrange, Swatch.ClothRed, Swatch.Canvas);
+                case Biome.Cavern: return b.Pick(Swatch.ClothKhaki, Swatch.Canvas, Swatch.ClothGray, Swatch.CastleBannerDark);
                 default: return b.Pick(Swatch.Tarp, Swatch.ClothGreen, Swatch.ClothKhaki, Swatch.Canvas, Swatch.ClothBlue);
             }
         }

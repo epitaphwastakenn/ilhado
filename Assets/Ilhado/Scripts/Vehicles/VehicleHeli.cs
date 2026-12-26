@@ -36,6 +36,7 @@ namespace Ilhado
         public float turnGain = 2.8f;
         public float turnLimit = 92f;
         public float ceiling = 120f;
+        const float roofGap = 9f;
         public float rotorRadius = 4.15f;
         public float spoolTime = 3.2f;
         public Vector3 skids = new Vector3(1.04f, 1.55f, -1.4f);
@@ -243,7 +244,11 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return ceiling;
-            return Mathf.Max(terrain.seaLevel + ceiling, terrain.GetHeight(position.x, position.z) + ceiling * 0.45f);
+            float top = Mathf.Max(terrain.seaLevel + ceiling, terrain.GetHeight(position.x, position.z) + ceiling * 0.45f);
+            if (!terrain.hasCeiling) return top;
+            float roof = terrain.CeilingAt(position.x, position.z);
+            for (int i = 0; i < 4; i++) roof = Mathf.Min(roof, terrain.CeilingAt(position.x + (i < 2 ? i * 18f - 9f : 0f), position.z + (i < 2 ? 0f : i * 18f - 45f)));
+            return Mathf.Min(top, roof - roofGap);
         }
 
         Vector3 Restrain(Vector3 position, Vector3 flat, Vector3 desired, bool glide, ref float upward)

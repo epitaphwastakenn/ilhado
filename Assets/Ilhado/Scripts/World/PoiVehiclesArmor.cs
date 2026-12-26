@@ -22,10 +22,12 @@ namespace Ilhado
             b.owner.AddVehicleSpot(new VehicleSpot { kind = armorSpot, key = armorSpot + ":" + b.poiIndex, position = world, rotation = b.rotation * Quaternion.Euler(0f, yaw, 0f), paint = paint, seed = seed, poi = b.poiIndex, seek = true });
         }
 
+        static bool roofed => Game.terrain != null && Game.terrain.biome == Biome.Cavern;
+
         public static string ArmorFor(int seed)
         {
             float roll = VehicleSystem.Roll(seed, 6);
-            return roll < 0.24f ? "apc" : roll < 0.36f ? "tanque" : roll < 0.45f ? launcher : string.Empty;
+            return roll < 0.24f ? "apc" : roll < 0.36f ? "tanque" : roll < 0.45f ? (roofed ? "apc" : launcher) : string.Empty;
         }
     }
 }

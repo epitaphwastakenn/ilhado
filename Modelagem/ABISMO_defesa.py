@@ -1,7 +1,8 @@
 from ABISMO_obra import *
 
 
-def chama(b, x, y, z, s=1.0, camada='g', seed=1):
+def chama(b, x, y, z, s=1.0, camada='pv', seed=1):
+    if camada == 'pv': chama(b, x, y - 0.03 * s, z, s * 0.42, 'g', seed)
     rng = random.Random(seed)
     k = getattr(b, camada)
     for r, h, cor, t in ((0.11, 0.36, 'Fire', 0.0), (0.07, 0.25, 'Flash', 0.4)):
@@ -20,8 +21,8 @@ def tocha(b, x, y, z, yaw=0, alcance=9.0, acesa=True, seed=1):
         k.tube((0, 0.02, 0.245), (0, 0.17, 0.275), 0.055, 0.1, 6, 'MetalDark', (True, False))
         k.tube((0, 0.08, 0.255), (0, 0.15, 0.27), 0.06, 0.085, 6, 'Soot')
         if acesa:
-            chama(b, 0, 0.1, 0.265, 1.0, 'g', seed)
-            b.marca('tocha', '', 0, 0.38, 0.34, 0, alcance)
+            chama(b, 0, 0.1, 0.265, 1.0, 'pv', seed)
+            b.marca('tocha', '', 0, 0.17, 0.27, 0, alcance)
 
 
 def braseiro(b, x, y, z, s=1.0, alcance=11.0, aceso=True, alto=0.85, cor='MetalDark', solido=True):
@@ -29,17 +30,14 @@ def braseiro(b, x, y, z, s=1.0, alcance=11.0, aceso=True, alto=0.85, cor='MetalD
         k = b.d
         for i in range(3):
             a = math.tau * i / 3
-            k.path([(math.cos(a) * 0.34, 0, math.sin(a) * 0.34), (math.cos(a) * 0.12, alto * 0.45, math.sin(a) * 0.12), (math.cos(a) * 0.3, alto, math.sin(a) * 0.3)], 0.028, 4, cor, smooth=False)
-        k.tube((0, alto * 0.42, 0), (0, alto * 0.48, 0), 0.15, None, 8, cor)
-        k.tube((0, alto - 0.18, 0), (0, alto + 0.08, 0), 0.2, 0.4, 10, cor, (True, False))
-        k.tube((0, alto + 0.08, 0), (0, alto + 0.12, 0), 0.43, None, 10, cor, (True, False))
-        k.tube((0, alto + 0.12, 0), (0, alto + 0.0, 0), 0.36, 0.3, 10, 'Soot', (False, True))
+            k.path([(math.cos(a) * 0.34, 0, math.sin(a) * 0.34), (math.cos(a) * 0.12, alto * 0.45, math.sin(a) * 0.12), (math.cos(a) * 0.3, alto, math.sin(a) * 0.3)], 0.032, 3, cor, (False, False), False)
+        k.tube((0, alto * 0.42, 0), (0, alto * 0.48, 0), 0.15, None, 6, cor, (False, True))
+        k.tube((0, alto - 0.18, 0), (0, alto + 0.1, 0), 0.2, 0.42, 9, cor, (True, False))
+        k.tube((0, alto + 0.06, 0), (0, alto + 0.061, 0), 0.38, 0.38, 9, 'Soot', (False, True))
         if aceso:
-            for i in range(7): b.g.blob((math.cos(i * 2.4) * 0.17, alto + 0.08, math.sin(i * 2.4) * 0.17), 0.085, 'Ember' if i % 2 else 'Fire', 0)
-            chama(b, 0.02, alto + 0.05, 0, 1.7, 'g', 3)
-            chama(b, -0.13, alto + 0.04, 0.09, 1.2, 'g', 5)
-            chama(b, 0.12, alto + 0.04, -0.1, 1.1, 'g', 7)
-            b.marca('tocha', '', 0, alto + 0.75, 0, 0, alcance)
+            for i in range(4): b.g.blob((math.cos(i * 1.7) * 0.18, alto + 0.08, math.sin(i * 1.7) * 0.18), 0.1, 'Ember' if i % 2 else 'Fire', 0)
+            chama(b, 0.02, alto + 0.05, 0, 1.7, 'pv', 3)
+            b.marca('tocha', '', 0, alto + 0.12, 0, 0, alcance)
         if solido: b.casco([(math.cos(math.tau * i / 6) * 0.36, yy, math.sin(math.tau * i / 6) * 0.36) for i in range(6) for yy in (0, alto + 0.1)])
 
 
@@ -56,8 +54,8 @@ def lustre(b, x, y, z, r=1.1, velas=10, corda=2.0, alcance=13.0, forca=2.4, cor=
         for i in range(n):
             a = math.tau * (i + 0.5) / n
             px, pz = x + math.cos(a) * raio, z + math.sin(a) * raio
-            k.tube((px, yy + 0.04, pz), (px, yy + 0.09, pz), 0.05, 0.075, 6, 'AgedGold')
-            k.tube((px, yy + 0.09, pz), (px, yy + 0.25, pz), 0.028, None, 5, 'MushroomCream')
+            k.tube((px, yy + 0.04, pz), (px, yy + 0.09, pz), 0.05, 0.075, 5, 'AgedGold', (False, True), False)
+            k.tube((px, yy + 0.09, pz), (px, yy + 0.25, pz), 0.03, None, 4, 'MushroomCream', (False, True), False)
             if aceso: b.g.rings([[(px + math.cos(math.tau * s / 4) * 0.026, yy + 0.28, pz + math.sin(math.tau * s / 4) * 0.026) for s in range(4)], [(px, yy + 0.39, pz)] * 4], 'Flash', (True, False))
         for i in range(4):
             a = math.tau * i / 4
@@ -65,7 +63,7 @@ def lustre(b, x, y, z, r=1.1, velas=10, corda=2.0, alcance=13.0, forca=2.4, cor=
     topo = y + (1.65 if dois else 0.95)
     k.blob((x, topo, z), 0.09, 'AgedGold', 0)
     k.tube((x, topo, z), (x, topo + corda, z), 0.022, None, 4, cor, (False, False), False)
-    if aceso: luz(b, x, y - 0.15, z, 'TorchGlow', alcance, forca, 0.12, 1.6)
+    if aceso: luz(b, x, y - 0.75, z, 'TorchGlow', alcance, forca, 0.12, 1.6)
 
 
 def lanterna(b, x, y, z, yaw=0, tipo='parede', cor='TorchGlow', alcance=8.0, forca=1.8, s=1.0, acesa=True, haste=0.6):
@@ -89,7 +87,7 @@ def lanterna(b, x, y, z, yaw=0, tipo='parede', cor='TorchGlow', alcance=8.0, for
             k.tube((math.cos(a) * 0.125, 0, fora + math.sin(a) * 0.125), (math.cos(a) * 0.125, 0.3, fora + math.sin(a) * 0.125), 0.012, None, 3, 'MetalDark', (False, False))
         if acesa:
             b.g.tube((0, 0.02, fora), (0, 0.29, fora), 0.1, 0.085, 6, cor)
-            luz(b, 0, 0.0, fora + (0.1 if tipo == 'parede' else 0), cor, alcance, forca, 0.08, 1.4)
+            luz(b, 0, -0.05 if tipo == 'parede' else -0.32, fora + (0.32 if tipo == 'parede' else 0), cor, alcance, forca, 0.08, 1.4)
 
 
 def velas(b, x, y, z, n=5, r=0.22, seed=1, acesas=True, alcance=0.0, cor='MushroomCream'):
@@ -154,7 +152,7 @@ def folhas_portao(b, x, y, z, yaw=0, w=4.0, h=5.0, abre=82, tipo='arco', cor='Wo
             if uma: break
 
 
-def corrente_ferro(b, p, q, elo=0.16, cor='MetalDark', camada='d', folga=0.0, cada=1):
+def corrente_ferro(b, p, q, elo=0.2, cor='MetalDark', camada='d', folga=0.0, cada=1):
     p, q = Vector(p), Vector(q)
     L = (q - p).length
     n = max(1, round(L / (elo * 0.82)))
@@ -199,7 +197,7 @@ def ponte_levadica(b, x, y, z, yaw=0, w=4.4, comp=8.0, inclina=0.0, alto_corrent
             if solido: b.solido(-w / 2, -0.4, 0, w / 2, 0.0, comp)
         if correntes:
             t = math.radians(inclina)
-            for s in (-1, 1): corrente_ferro(b, (s * (w / 2 - 0.12), 0.12 + math.sin(t) * (comp - 0.7), (comp - 0.7) * math.cos(t)), (s * (w / 2 - 0.12), alto_corrente, 0.1), 0.26, ferro, 'd')
+            for s in (-1, 1): corrente_ferro(b, (s * (w / 2 - 0.12), 0.12 + math.sin(t) * (comp - 0.7), (comp - 0.7) * math.cos(t)), (s * (w / 2 - 0.12), alto_corrente, 0.1), 0.42, ferro, 'd')
 
 
 def sacada(b, x, y, z, yaw, w=3.0, sai=1.5, cor='CastleStone', topo='CastleStoneLight', cheia=False, seed=1):
@@ -215,7 +213,7 @@ def sacada(b, x, y, z, yaw, w=3.0, sai=1.5, cor='CastleStone', topo='CastleStone
         balaustrada(b, [(-w / 2 + 0.1, 0), (-w / 2 + 0.1, sai - 0.1), (w / 2 - 0.1, sai - 0.1), (w / 2 - 0.1, 0)], 0, cor, topo, cheia)
 
 
-def balaustrada(b, pts, y, cor='CastleStone', topo='CastleStoneLight', cheia=False, h=1.0, passo=0.36, solido=True, camada='d'):
+def balaustrada(b, pts, y, cor='CastleStone', topo='CastleStoneLight', cheia=False, h=1.0, passo=0.46, solido=True, camada='d'):
     for (ax, az), (cx, cz) in zip(pts, pts[1:]):
         L = math.hypot(cx - ax, cz - az)
         with b.frame(ax, y, az, vento((ax, az), (cx, cz))):
@@ -226,7 +224,7 @@ def balaustrada(b, pts, y, cor='CastleStone', topo='CastleStoneLight', cheia=Fal
                 n = max(1, round(L / passo))
                 for i in range(n):
                     u = L * (i + 0.5) / n
-                    getattr(b, camada).rings([[(u + math.cos(math.tau * s / 6) * r, yy, math.sin(math.tau * s / 6) * r) for s in range(6)] for r, yy in ((0.06, 0.12), (0.105, 0.34), (0.05, 0.6), (0.07, h - 0.13))], cor, (False, False), True)
+                    getattr(b, camada).rings([[(u + math.cos(math.tau * s / 5) * r, yy, math.sin(math.tau * s / 5) * r) for s in range(5)] for r, yy in ((0.06, 0.12), (0.12, 0.36), (0.055, h - 0.13))], cor, (False, False), True)
             for u in (0, L): b.k.tijolo(u - 0.13, 0, -0.13, u + 0.13, h + 0.08, 0.13, cor, sem='b', topo=topo)
             if solido: b.solido(-0.1, 0, -0.12, L + 0.1, h, 0.12)
 
@@ -279,9 +277,9 @@ def lareira(b, x, y, z, yaw=0, w=2.4, h=3.2, sai=0.75, acesa=True, cor='CastleSt
             with b.frame(u, 0.16 + (0.14 if i == 2 else 0), sai * 0.45, 90 + a): k.tube((0, 0, -boca * 0.3), (0, 0, boca * 0.3), r, None, 6, 'BarkDark')
         for u in (-boca * 0.36, boca * 0.36): k.path([(u, 0, sai * 0.75), (u, 0.42, sai * 0.75), (u, 0.5, sai * 0.8)], 0.03, 4, 'MetalDark', smooth=False)
         if acesa:
-            for i in range(9): b.g.blob((math.cos(i * 2.4) * boca * 0.24, 0.07, sai * 0.45 + math.sin(i * 2.4) * 0.14), 0.075, 'Ember' if i % 3 else 'Fire', 0)
-            for i, (u, s) in enumerate(((0.0, 2.0), (-0.22, 1.5), (0.24, 1.4))): chama(b, u, 0.2, sai * 0.45, s, 'g', i + 2)
-            b.marca('tocha', '', 0, 0.9, sai + 0.35, 0, 11)
+            for i in range(5): b.g.blob((math.cos(i * 1.3) * boca * 0.24, 0.07, sai * 0.45 + math.sin(i * 1.3) * 0.14), 0.09, 'Ember' if i % 3 else 'Fire', 0)
+            for i, (u, s) in enumerate(((0.0, 2.0), (-0.22, 1.5), (0.24, 1.4))): chama(b, u, 0.2, sai * 0.45, s, 'pv', i + 2)
+            b.marca('fogo', '', 0, 0.16, sai * 0.45, 0, 11)
         if brasao: escudo(b, 0, alto + 0.32 + (topo - alto - 0.32) * 0.46, sai * 0.77 + 0.02, 0, 0.72, camada=camada, inclina=-math.degrees(math.atan2(sai * 0.5, topo - alto - 0.32)))
 
 
@@ -435,3 +433,92 @@ def portaria(b, x, z, yaw, y0=0.0, vao=4.2, alto=5.2, fundo=8.0, r=3.6, h=13.0, 
             escudo(b, 0, y0 + h_meio - 2.1, m + 0.03, 0, 1.25)
         for s in (-1, 1): tocha(b, s * (vao / 2 + 0.75), y0 + 2.5, m + 0.02, 0, 10, seed=seed + s)
         luz(b, 0, y0 + alto - 1.2, 0, 'TorchGlow', 9, 1.6, 0.1)
+
+
+def balista(b, x, y, z, yaw=0, s=1.0, armada=True):
+    with b.frame(x, y, z, yaw, 0, 0, s):
+        k = b.m
+        for q in (-1, 1):
+            k.tijolo(q * 0.75 - 0.1, 0, -1.1, q * 0.75 + 0.1, 0.18, 1.0, 'WoodDark')
+            k.tube((q * 0.75, 0.15, 0.7), (q * 0.35, 1.0, 0.1), 0.08, None, 4, 'WoodDark')
+            k.tube((q * 0.75, 0.15, -0.8), (q * 0.35, 1.0, 0.0), 0.08, None, 4, 'WoodDark')
+        k.tijolo(-0.75, 0.05, -0.1, 0.75, 0.2, 0.1, 'PlankDark')
+        with b.frame(0, 1.12, 0, 0, -9):
+            k.tijolo(-0.14, -0.1, -1.6, 0.14, 0.1, 1.7, 'PlankDark')
+            k.tijolo(-0.05, 0.1, -1.4, 0.05, 0.14, 1.7, 'MetalDark')
+            for q in (-1, 1):
+                k.path([(q * 0.14, 0.02, 1.25), (q * 0.9, 0.06, 1.3), (q * 1.65, 0.1, 0.75)], (0.1, 0.075, 0.04), 5, 'WoodLight', smooth=False)
+                k.tube((q * 1.65, 0.1, 0.75), (0, 0.13, -0.9 if armada else 0.7), 0.014, None, 3, 'Rope', (False, False))
+                k.tube((q * 0.28, 0.1, -1.35), (q * 0.42, 0.1, -1.35), 0.2, None, 7, 'WoodDark')
+            k.tijolo(-0.22, -0.16, 1.1, 0.22, 0.26, 1.38, 'MetalDark')
+            if armada:
+                k.tube((0, 0.18, -0.85), (0, 0.18, 1.75), 0.03, None, 5, 'WoodLight')
+                k.tube((0, 0.18, 1.75), (0, 0.18, 2.1), 0.07, 0.003, 4, 'HollowSteel')
+        b.solido(-0.8, 0, -1.1, 0.8, 1.2, 1.0)
+
+
+def sino(b, x, y, z, r=0.9, cor='AgedGold', viga=2.4):
+    k = b.d
+    n = 12
+    anel = lambda q, h: [(x + math.cos(math.tau * i / n) * r * q, y + h * r, z + math.sin(math.tau * i / n) * r * q) for i in range(n)]
+    k.rings([anel(1.0, 0), anel(0.92, 0.18), anel(0.66, 0.7), anel(0.58, 1.15), anel(0.36, 1.42), anel(0.1, 1.5)], lambda i, q: 'AgedGoldDark' if i == 0 else cor, (False, True), True)
+    k.rings([anel(0.95, 0.0), anel(0.6, 0.7), anel(0.5, 1.15)], 'AgedGoldDark', (False, True), True, True)
+    k.tube((x, y + r * 1.0, z), (x + 0.1, y - 0.12, z), 0.04, 0.05, 5, 'MetalDark')
+    k.blob((x + 0.1, y - 0.12, z), 0.12, 'MetalDark', 0)
+    k.tijolo(x - viga / 2, y + r * 1.5, z - 0.12, x + viga / 2, y + r * 1.5 + 0.26, z + 0.12, 'WoodDark')
+    k.tube((x, y + r * 1.45, z), (x, y + r * 1.62, z), 0.1, None, 5, 'MetalDark')
+
+
+def andaime(b, x, y, z, yaw=0, h=9.0, w=5.4, d=1.9, cor='SteelGrayLight', deque='PlankLight'):
+    with b.frame(x, y, z, yaw):
+        n = max(1, round(h / 2.25))
+        r = h / n
+        for i in range(3):
+            u = -w / 2 + w * i / 2
+            for q in (0, d): b.k.tube((u, 0, q), (u, h + 1.05, q), 0.04, None, 5, cor)
+        for j in range(1, n + 1):
+            yy = j * r
+            lado = 1 if j % 2 else -1
+            b.k.tijolo(-w / 2, yy - 0.06, d * 0.5 + 0.05, w / 2, yy, d, deque)
+            b.solido(-w / 2, yy - 0.1, d * 0.5 + 0.05, w / 2, yy, d)
+            a, c = (lado * (w / 2 - 0.9), lado * -(w / 2 - 0.9))
+            for q in (0, 1):
+                p0, p1 = sorted((a, lado * w / 2)) if q == 0 else sorted((c, -lado * w / 2))
+                if q == 0 and j > 1 or q == 1:
+                    b.k.tijolo(p0, yy - 0.06 - (r if q == 0 else 0), 0, p1, yy - (r if q == 0 else 0), d * 0.5 + 0.05, deque)
+                    b.solido(p0, yy - 0.1 - (r if q == 0 else 0), 0, p1, yy - (r if q == 0 else 0), d * 0.5 + 0.05)
+            m = max(3, round(r / 0.21))
+            for q in range(m):
+                t = (q + 0.5) / m
+                u, v = a + (c - a) * t, yy - r + r * (q + 1) / m
+                b.d.tijolo(u - 0.15, v - 0.04, 0.08, u + 0.15, v, d * 0.5 - 0.04, 'MetalPlate')
+            for zz in (0.06, d * 0.5 - 0.02): b.k.tube((a, yy - r, zz), (c, yy, zz), 0.035, None, 4, cor, (False, False))
+            b.casco([(u, v + dv, zz) for u, v in ((a, yy - r), (c, yy)) for dv in (0, -0.15) for zz in (0.04, d * 0.5)])
+            for q in (0, d):
+                for alt in (0.55, 1.05): b.d.tube((-w / 2, yy + alt, q), (w / 2, yy + alt, q), 0.022, None, 4, 'JumpOrange' if alt > 1 else cor, (False, False))
+            b.solido(-w / 2, yy, -0.04, w / 2, yy + 1.0, 0.04) if j < n else None
+            b.d.tube((-w / 2, yy - r, d), (0, yy, d), 0.022, None, 4, cor, (False, False))
+            b.d.tube((w / 2, yy - r, d), (0, yy, d), 0.022, None, 4, cor, (False, False))
+
+
+def tenda(b, x, y, z, yaw=0, w=3.0, comp=4.0, h=2.3, cor='JumpOrange', aberta=True):
+    with b.frame(x, y, z, yaw):
+        k = b.m
+        p = [(-w / 2, 0), (-w / 2 + 0.12, 1.5), (0, h), (w / 2 - 0.12, 1.5), (w / 2, 0)]
+        for (x0, y0), (x1, y1) in zip(p, p[1:]):
+            q = [(x0, y0, comp / 2), (x0, y0, -comp / 2), (x1, y1, -comp / 2), (x1, y1, comp / 2)]
+            cc = cor if y1 > 1.6 or y0 > 1.6 else 'LabWhite'
+            k.quad(*q, cc)
+            k.quad(*q[::-1], tom(cc))
+        for zz, fecha_ in ((-comp / 2, True), (comp / 2, not aberta)):
+            for s in (1, -1):
+                f = [(u, v, zz) for u, v in p]
+                if fecha_: k.pol(f[::s], 'LabWhite')
+                else:
+                    k.pol([(-w / 2, 0, zz), (-w / 2 + 0.55, 0, zz), (-w / 2 + 0.2, 1.45, zz), (-w / 2 + 0.12, 1.5, zz)][::s], 'LabWhite')
+                    k.pol([(w / 2 - 0.55, 0, zz), (w / 2, 0, zz), (w / 2 - 0.12, 1.5, zz), (w / 2 - 0.2, 1.45, zz)][::s], 'LabWhite')
+            for (x0, y0), (x1, y1) in zip(p, p[1:]): k.tube((x0, y0, zz), (x1, y1, zz), 0.03, None, 4, 'MetalDark', (False, False))
+        for s in (-1, 1):
+            corda(b, (s * w / 2, 1.4, comp / 2), (s * (w / 2 + 0.9), 0, comp / 2 + 0.5), 0.012, 0, 'Rope', 1, 'm')
+            b.solido(s * w / 2 - 0.08, 0, -comp / 2, s * w / 2 + 0.08, 1.6, comp / 2)
+        b.solido(-w / 2, 0, -comp / 2 - 0.05, w / 2, 1.6, -comp / 2 + 0.05)

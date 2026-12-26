@@ -109,8 +109,8 @@ namespace Ilhado.EditorTools
 
         public static MapDefinition[] LoadMaps()
         {
-            var maps = new List<MapDefinition>(3);
-            foreach (string path in new[] { AssetPaths.mapIlha, AssetPaths.mapTundra, AssetPaths.mapDeserto })
+            var maps = new List<MapDefinition>(4);
+            foreach (string path in new[] { AssetPaths.mapIlha, AssetPaths.mapTundra, AssetPaths.mapDeserto, AssetPaths.mapAbismo })
             {
                 var map = AssetDatabase.LoadAssetAtPath<MapDefinition>(path);
                 if (map != null) maps.Add(map);

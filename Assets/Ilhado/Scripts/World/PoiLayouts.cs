@@ -9,6 +9,7 @@ namespace Ilhado
         {
             b.Frame(site.info.position, site.yaw);
             Driveways(b, site, owner);
+            if (b.biome == Biome.Cavern && PoiCavern.TrySteps(b, site, owner, out IEnumerator<LoadPause> cavern)) return cavern;
             switch (site.info.kind)
             {
                 case PoiKind.Town: return PoiTown.Steps(b, site, owner);
@@ -117,9 +118,11 @@ namespace Ilhado
             switch (site.layout)
             {
                 case "torre":
+                case "torre_vigia":
                     Lookout(b, site, owner);
                     break;
                 case "mercado":
+                case "posto_meridiano":
                     Market(b, site, owner);
                     break;
                 default:

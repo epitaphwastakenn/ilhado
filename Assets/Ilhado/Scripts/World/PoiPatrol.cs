@@ -28,8 +28,8 @@ namespace Ilhado
             sketch.Frame(Vector3.zero, 0f);
             PoiVehicles.PatrolDress(new ItemFrame(sketch, Vector3.zero, Quaternion.identity));
             Material surface = material != null ? material : terrain.terrainMaterial;
-            ShowPieces(model.transform, sketch.kit, surface, "Pintura", false);
-            ShowPieces(model.transform, sketch.glow, glowMaterial != null ? glowMaterial : surface, "Giroflex", false);
+            LoadRun.Finish(ShowPieces(model.transform, sketch.kit, surface, "Pintura", false));
+            LoadRun.Finish(ShowPieces(model.transform, sketch.glow, glowMaterial != null ? glowMaterial : surface, "Giroflex", false));
             foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
             {
                 part.gameObject.layer = Layers.vehicle;

@@ -316,6 +316,13 @@ namespace Ilhado
             patrolRadius = Mathf.Max(2f, area * 0.8f);
         }
 
+        public void ServerFace(float angle)
+        {
+            yaw = angle;
+            transform.rotation = Quaternion.Euler(0f, angle, 0f);
+            faceDirection = transform.forward;
+        }
+
         public void ServerMakeRoamer(PlayerAgent prey)
         {
             isRoamer = true;
@@ -1164,15 +1171,19 @@ namespace Ilhado
 
         static bool Walkable(TerrainGenerator terrain, Vector3 point)
         {
-            if (terrain.GetHeight(point.x, point.z) <= terrain.WaterLevelAt(point.x, point.z) - 1.1f) return false;
+            float water = terrain.WaterLevelAt(point.x, point.z);
+            if (terrain.GetHeight(point.x, point.z) <= water - 1.1f) return point.y > water + 0.3f && OverFloor(point);
             return !terrain.IsCaveFootprint(point.x, point.z) || terrain.IsInsideCave(point + Vector3.up);
         }
+
+        static bool OverFloor(Vector3 point) => Physics.Raycast(point + Vector3.up * 0.6f, Vector3.down, 2.4f, Layers.groundMask, QueryTriggerInteraction.Ignore);
 
         float WaterFactor(Vector3 position)
         {
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return 1f;
-            return terrain.GetHeight(position.x, position.z) < terrain.WaterLevelAt(position.x, position.z) - 0.2f ? 0.65f : 1f;
+            float water = terrain.WaterLevelAt(position.x, position.z);
+            return terrain.GetHeight(position.x, position.z) < water - 0.2f && position.y < water + 0.3f ? 0.65f : 1f;
         }
 
         void Turn(float dt)

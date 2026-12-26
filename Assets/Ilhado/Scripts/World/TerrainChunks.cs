@@ -165,8 +165,8 @@ namespace Ilhado
             Vector3 d = Vertex(i, j + 1);
             if (Beyond(a, skipSquared) && Beyond(b, skipSquared) && Beyond(c, skipSquared) && Beyond(d, skipSquared))
             {
-                triangleSwatches[cell * 2] = byte.MaxValue;
-                triangleSwatches[cell * 2 + 1] = byte.MaxValue;
+                triangleSwatches[cell * 2] = noSwatch;
+                triangleSwatches[cell * 2 + 1] = noSwatch;
                 return;
             }
             if (IsCaveCell(i, j))
@@ -176,8 +176,8 @@ namespace Ilhado
             }
             int ia = j * verts + i;
             int column = i * 2;
-            triangleSwatches[cell * 2] = (byte)PickSwatch(painter, cell, a, b, c, ia, ia + 1, ia + verts + 1, WorldNoise.Hash01(column, j, rollSeed), WorldNoise.Hash01(column, j, rollSeed + 1));
-            triangleSwatches[cell * 2 + 1] = (byte)PickSwatch(painter, cell, a, c, d, ia, ia + verts + 1, ia + verts, WorldNoise.Hash01(column + 1, j, rollSeed), WorldNoise.Hash01(column + 1, j, rollSeed + 1));
+            triangleSwatches[cell * 2] = (ushort)PickSwatch(painter, cell, a, b, c, ia, ia + 1, ia + verts + 1, WorldNoise.Hash01(column, j, rollSeed), WorldNoise.Hash01(column, j, rollSeed + 1));
+            triangleSwatches[cell * 2 + 1] = (ushort)PickSwatch(painter, cell, a, c, d, ia, ia + verts + 1, ia + verts, WorldNoise.Hash01(column + 1, j, rollSeed), WorldNoise.Hash01(column + 1, j, rollSeed + 1));
         }
 
         Swatch PickSwatch(TerrainPainter painter, int cell, Vector3 a, Vector3 b, Vector3 c, int ia, int ib, int ic, float roll, float shade)
@@ -325,7 +325,7 @@ namespace Ilhado
 
         bool RenderCell(int i, int j)
         {
-            return triangleSwatches[(j * cells + i) * 2] != byte.MaxValue || SeabedCell(i, j);
+            return triangleSwatches[(j * cells + i) * 2] != noSwatch || SeabedCell(i, j);
         }
 
         void AddTriangle(ChunkData data, ref int v, Vector3 a, Vector3 b, Vector3 c)

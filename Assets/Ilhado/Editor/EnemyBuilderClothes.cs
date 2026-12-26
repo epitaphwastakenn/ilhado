@@ -28,6 +28,11 @@ namespace Ilhado.EditorTools
                     Sell(stock, "camisa_xadrez", 1, 75);
                     Sell(stock, "colete_cacador", 1, 240);
                     break;
+                case CavernMap.id:
+                    Sell(stock, "poncho", 1, 80);
+                    Sell(stock, "casaco_inverno", 1, 200);
+                    Sell(stock, "macacao", 1, 120);
+                    break;
                 default:
                     Sell(stock, "poncho", 1, 80);
                     Sell(stock, "terno", 1, 240);

@@ -29,7 +29,8 @@ namespace Ilhado
         TerrainShape terrainShape;
         WorldNoise paintNoise;
         float[] heights;
-        byte[] triangleSwatches;
+        const ushort noSwatch = ushort.MaxValue;
+        ushort[] triangleSwatches;
         byte[] paint;
         byte[] paintOwner;
         int cells;
@@ -148,6 +149,7 @@ namespace Ilhado
             beachHeight = terrainShape.beachHeight;
             paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
             ConfigureGrid(map.size);
+            if (biome == Biome.Cavern) yield return LoadPause.Run(AbismoLibrary.Prepare());
             plan.Begin(LoadStep.Relief);
             yield return LoadPause.Work(() => BuildHeights(worldSeed));
             plan.Paint(Vector2.zero, extent, TileState.Relief);
@@ -157,11 +159,17 @@ namespace Ilhado
             yield return LoadPause.Work(() => PlanClearings(worldSeed, placing ? pois : null));
             plan.Begin(LoadStep.Roads, 4f);
             yield return LoadPause.Work(ApplyPatches);
+            if (biome == Biome.Cavern)
+            {
+                yield return LoadPause.Work(SettleCavern);
+                DigPieces(placing ? pois : null);
+            }
             plan.Advance();
             if (gradual && complete) yield return LoadPause.Run(LoadAssets.Places());
             PlanDeadzone(pois);
             yield return LoadPause.slice;
             yield return LoadPause.Work(() => GradeRoads(placing ? pois : null));
+            yield return LoadPause.Work(ShapeCeiling);
             plan.Begin(LoadStep.CavePlan, 2f);
             yield return LoadPause.Work(() => PlanCaves(worldSeed, placing ? pois : null));
             plan.Advance();
@@ -172,6 +180,7 @@ namespace Ilhado
             yield return LoadPause.Run(BuildTerrain(worldSeed));
             ResetObstacles();
             yield return LoadPause.Run(BuildCaves());
+            yield return LoadPause.Run(BuildCeiling(worldSeed));
             yield return LoadPause.Try(ScatterAround(worldSeed, pois));
             if (placing) yield return LoadPause.Try(pois.BuildSteps(plan));
             yield return LoadPause.Run(BuildWater());
@@ -331,8 +340,8 @@ namespace Ilhado
             if (!(gx >= 0f) || !(gz >= 0f) || gx >= cells || gz >= cells) return false;
             int i = (int)gx;
             int j = (int)gz;
-            byte value = triangleSwatches[(j * cells + i) * 2 + (gx - i >= gz - j ? 0 : 1)];
-            if (value == byte.MaxValue) return false;
+            ushort value = triangleSwatches[(j * cells + i) * 2 + (gx - i >= gz - j ? 0 : 1)];
+            if (value == noSwatch) return false;
             swatch = (Swatch)value;
             return true;
         }
@@ -452,6 +461,7 @@ namespace Ilhado
             if (terrainObject != null) Discard(terrainObject);
             terrainObject = null;
             ClearCaves();
+            ClearCeiling();
             EnsurePropsRoot();
             for (int i = propsRoot.childCount - 1; i >= 0; i--) Discard(propsRoot.GetChild(i).gameObject);
             for (int i = 0; i < ownedAssets.Count; i++) DestroyAsset(ownedAssets[i]);
@@ -507,7 +517,7 @@ namespace Ilhado
             heights = new float[verts * verts];
             paint = new byte[cells * cells];
             paintOwner = new byte[cells * cells];
-            triangleSwatches = new byte[cells * cells * 2];
+            triangleSwatches = new ushort[cells * cells * 2];
             chunkCount = Mathf.Max(1, Mathf.CeilToInt(extent / chunkSize));
         }
 
@@ -533,7 +543,8 @@ namespace Ilhado
         {
             clearings.Clear();
             var rng = new System.Random(WorldNoise.Combine(worldSeed, 812));
-            for (int i = 0; i < 600 && clearings.Count < 16; i++)
+            int tries = biome == Biome.Cavern ? 5000 : 600;
+            for (int i = 0; i < tries && clearings.Count < 16; i++)
             {
                 float x = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
                 float z = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
@@ -634,8 +645,30 @@ namespace Ilhado
             }
         }
 
+        Swatch CavernStyle(GroundStyle style, int cell, float cx, float cz, float roll)
+        {
+            switch (style)
+            {
+                case GroundStyle.Road: return roll < 0.5f ? Swatch.CavernRockLight : roll < 0.82f ? Swatch.CavernRock : Swatch.Dirt;
+                case GroundStyle.Plaza: return roll < 0.46f ? Swatch.CastleStoneDark : roll < 0.8f ? Swatch.CastleStone : Swatch.CavernRockLight;
+                case GroundStyle.Concrete:
+                    bool light = ((cell % cells + cell / cells) & 1) == 0;
+                    if (roll < 0.1f) light = !light;
+                    return light ? Swatch.Concrete : Swatch.ConcreteDark;
+                case GroundStyle.Camp: return roll < 0.45f ? Swatch.CavernRock : roll < 0.75f ? Swatch.Dirt : Swatch.CavernMossDark;
+                case GroundStyle.Arena:
+                    int owner = paintOwner[cell] - 1;
+                    float distance = owner >= 0 && owner < patches.Count ? Vector2.Distance(patches[owner].center, new Vector2(cx, cz)) : 0f;
+                    if (roll < 0.05f) return Swatch.CavernMoss;
+                    return ((int)(distance / 3.6f) & 1) == 0 ? Swatch.CastleStone : Swatch.CastleStoneDark;
+                case GroundStyle.DeadZone: return roll < 0.5f ? Swatch.NadirCrust : roll < 0.82f ? Swatch.CavernRockDark : Swatch.NadirRedDark;
+                default: return roll < 0.4f ? Swatch.CavernRockLight : roll < 0.75f ? Swatch.CavernMoss : Swatch.CavernRock;
+            }
+        }
+
         Swatch StyleSwatch(GroundStyle style, int cell, float cx, float cz, float roll)
         {
+            if (biome == Biome.Cavern) return CavernStyle(style, cell, cx, cz, roll);
             switch (style)
             {
                 case GroundStyle.Road:

@@ -201,6 +201,10 @@ namespace Ilhado
                     goals[(int)Layer.NightAir] = 0.32f * night * outside;
                     leaves = 0.03f;
                     break;
+                case Biome.Cavern:
+                    goals[(int)Layer.NightAir] = 0.1f * outside;
+                    leaves = 0f;
+                    break;
                 default:
                     goals[(int)Layer.SoftWind] = 0.25f * day * outside;
                     goals[(int)Layer.NightAir] = 0.34f * night * outside;
@@ -209,7 +213,7 @@ namespace Ilhado
             goals[(int)Layer.Leaves] = leaves * (0.12f + 0.88f * forest) * Mathf.Lerp(1f, 0.55f, night) * outside;
             goals[(int)Layer.Sea] = 0.23f * sea * outside;
             goals[(int)Layer.Room] = 0.44f * indoor;
-            goals[(int)Layer.Cave] = 0.5f * cave;
+            goals[(int)Layer.Cave] = Mathf.Max(0.5f * cave, biome == Biome.Cavern ? 0.2f * outside : 0f);
         }
 
         void Sense(Vector3 ear)
@@ -258,15 +262,15 @@ namespace Ilhado
             Run(birds, island && bright && open, indoor, cave, gain, dt);
             Run(doves, island && bright && open && woods, indoor, cave, gain, dt);
             Run(gulls, island && bright && open && sea > 0.3f, indoor, cave, gain, dt);
-            Run(owls, dark && open && woods && biome != Biome.Desert, indoor, cave, gain, dt);
-            Run(crickets, dark && open && biome != Biome.Tundra, indoor, cave, gain, dt);
-            Run(frogs, dark && open && pondNear && biome != Biome.Tundra, indoor, cave, gain, dt);
+            Run(owls, dark && open && woods && biome != Biome.Desert && biome != Biome.Cavern, indoor, cave, gain, dt);
+            Run(crickets, dark && open && biome != Biome.Tundra && biome != Biome.Cavern, indoor, cave, gain, dt);
+            Run(frogs, dark && open && pondNear && biome != Biome.Tundra && biome != Biome.Cavern, indoor, cave, gain, dt);
             Run(gusts, open && biome == Biome.Tundra, indoor, cave, gain, dt);
             Run(ice, open && biome == Biome.Tundra, indoor, cave, gain, dt);
             Run(sand, open && biome == Biome.Desert, indoor, cave, gain, dt);
             Run(creaks, indoor > 0.7f, indoor, cave, gain, dt);
             Run(knocks, indoor > 0.7f, indoor, cave, gain, dt);
-            Run(drips, cave > 0.35f, indoor, cave, gain, dt);
+            Run(drips, cave > 0.35f || biome == Biome.Cavern && indoor < 0.5f, indoor, cave, gain, dt);
             Run(breaths, cave > 0.6f, indoor, cave, gain, dt);
         }
 

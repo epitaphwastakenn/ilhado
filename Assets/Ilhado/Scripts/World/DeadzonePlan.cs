@@ -84,7 +84,7 @@ namespace Ilhado
             {
                 if (Vector2.Distance(point, new Vector2(zonePuddles[i].x, zonePuddles[i].y)) < zonePuddles[i].z) return 0f;
             }
-            float share = biome == Biome.Island ? 0.85f : biome == Biome.Tundra ? 0.42f : 0.36f;
+            float share = biome == Biome.Island ? 0.85f : biome == Biome.Tundra ? 0.42f : biome == Biome.Cavern ? 0.12f : 0.36f;
             for (int i = 0; i < zoneDistricts.Count; i++)
             {
                 DeadzoneDistrict district = zoneDistricts[i];

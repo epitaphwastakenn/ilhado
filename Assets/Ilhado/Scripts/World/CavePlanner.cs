@@ -57,6 +57,18 @@ namespace Ilhado
             new[] { "Caverna da Mesa", "Gruta do Eco", "Fenda Rubra" }
         };
 
+        static readonly string[][] cavernNames =
+        {
+            new[] { "Gruta do Lume", "Veio Azul", "Gruta das Vozes" },
+            new[] { "Toca dos Cogumelos", "Jardim Escuro", "Gruta do Mofo" },
+            new[] { "Abrigo do Escavador", "Pouso do Vigia", "Toca do Desertor" },
+            new[] { "Fenda Fria", "Gruta Úmida", "Poço do Eco" },
+            new[] { "Mina Esquecida", "Galeria Nove", "Mina do Sino" },
+            new[] { "Fenda Quente", "Caverna de Brasa", "Tubo de Cinza" }
+        };
+
+        static readonly CaveTheme[] cavernThemes = { CaveTheme.Crystal, CaveTheme.Mushroom, CaveTheme.Mine, CaveTheme.Camp };
+
         public readonly List<CaveLayout> caves = new List<CaveLayout>();
         readonly List<Vector3> keepOuts = new List<Vector3>();
         readonly List<Vector4> roadLines = new List<Vector4>();
@@ -322,7 +334,7 @@ namespace Ilhado
         {
             CaveChamber main = layout.chambers[0];
             shape.Sample(main.center.x, main.center.z, out TerrainTraits traits);
-            layout.rock = settings.biome == Biome.Desert ? CaveRock.RedRock : settings.biome == Biome.Tundra ? (traits.glacier > 0.35f ? CaveRock.Glacier : CaveRock.Slate) : CaveRock.Basalt;
+            layout.rock = settings.biome == Biome.Cavern ? CaveRock.Slate : settings.biome == Biome.Desert ? CaveRock.RedRock : settings.biome == Biome.Tundra ? (traits.glacier > 0.35f ? CaveRock.Glacier : CaveRock.Slate) : CaveRock.Basalt;
             bool magma = settings.biome == Biome.Island && traits.volcanic > 0.3f;
             CaveTheme theme = magma ? CaveTheme.Magma : PickTheme(random, layout.rock);
             themeUse[(int)theme]++;
@@ -335,14 +347,14 @@ namespace Ilhado
                     chamber.theme = theme == CaveTheme.Camp ? CaveTheme.Crystal : theme;
                     continue;
                 }
-                chamber.theme = deepIndex == 0 ? theme : SecondTheme(theme, layout.rock);
+                chamber.theme = deepIndex == 0 ? theme : settings.biome == Biome.Cavern && theme == CaveTheme.Crystal ? CaveTheme.Mushroom : SecondTheme(theme, layout.rock);
                 deepIndex++;
             }
             if (theme == CaveTheme.Mine)
             {
                 for (int i = 0; i < layout.tunnels.Count; i++) layout.tunnels[i].timbered = true;
             }
-            string[][] names = settings.biome == Biome.Desert ? desertNames : settings.biome == Biome.Tundra ? tundraNames : islandNames;
+            string[][] names = settings.biome == Biome.Cavern ? cavernNames : settings.biome == Biome.Desert ? desertNames : settings.biome == Biome.Tundra ? tundraNames : islandNames;
             int slot = (int)theme;
             string[] list = names[slot];
             layout.name = list[nameUse[slot] % list.Length];
@@ -369,6 +381,7 @@ namespace Ilhado
                     options = new[] { CaveTheme.Crystal, CaveTheme.Mushroom, CaveTheme.Camp, CaveTheme.Mushroom };
                     break;
             }
+            if (settings.biome == Biome.Cavern) options = cavernThemes;
             CaveTheme best = options[0];
             float bestScore = float.MaxValue;
             for (int i = 0; i < options.Length; i++)

@@ -1,0 +1,79 @@
+using System;
+using UnityEngine;
+
+namespace Ilhado
+{
+    [DisallowMultipleComponent]
+    public class AbismoSet : MonoBehaviour
+    {
+        [Serializable]
+        public struct Spot
+        {
+            public string kind;
+            public Vector3 position;
+            public float yaw;
+            public Vector3 size;
+        }
+
+        [Serializable]
+        public struct Area
+        {
+            public string name;
+            public Vector3 position;
+            public float yaw;
+            public Vector3 size;
+            public bool open;
+        }
+
+        [Serializable]
+        public struct Skin
+        {
+            public Renderer renderer;
+            public byte layer;
+            public string block;
+        }
+
+        public const byte shellLayer = 0;
+        public const byte detailLayer = 1;
+        public const byte furnitureLayer = 2;
+
+        public string id = string.Empty;
+        public string title = string.Empty;
+        public float reach;
+        public Spot[] crates = new Spot[0];
+        public Spot[] rooms = new Spot[0];
+        public Spot[] loots = new Spot[0];
+        public Spot[] tops = new Spot[0];
+        public Spot[] posts = new Spot[0];
+        public Spot[] leaves = new Spot[0];
+        public Spot[] torches = new Spot[0];
+        public Spot[] fires = new Spot[0];
+        public Spot[] traders = new Spot[0];
+        public Spot[] papers = new Spot[0];
+        public Spot[] drafts = new Spot[0];
+        public Spot[] banners = new Spot[0];
+        public Spot[] pieces = new Spot[0];
+        public Spot[] pits = new Spot[0];
+        public Spot[] solids = new Spot[0];
+        public Spot[] marks = new Spot[0];
+        public Spot[] hums = new Spot[0];
+        public Spot[] views = new Spot[0];
+        public Spot[] vehicles = new Spot[0];
+        public Area[] areas = new Area[0];
+        public MeshFilter[] earth = new MeshFilter[0];
+        public Skin[] skins = new Skin[0];
+        public int triangles;
+
+        public float ReliefAt(float x, float z)
+        {
+            float depth = 0f;
+            for (int i = 0; i < pits.Length; i++)
+            {
+                Spot pit = pits[i];
+                float share = DeadzoneGround.Pit(new DeadzoneSet.Spot { position = pit.position, yaw = pit.yaw, size = pit.size }, x, z);
+                if (Mathf.Abs(share) > Mathf.Abs(depth)) depth = share;
+            }
+            return depth;
+        }
+    }
+}

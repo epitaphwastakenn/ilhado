@@ -25,15 +25,14 @@ def tampo(k, x0, x1, y, z0, z1, esp=0.06, n=4, cores=('WoodLight', 'PlankDark', 
 def caneco(b, x, y, z, cor='HollowSteel', s=1.0, taca=False, tomba=0):
     with b.frame(x, y + (0.05 if tomba else 0), z, tomba * 3, tomba, 0, s):
         if taca:
-            b.m.tube((0, 0, 0), (0, 0.02, 0), 0.04, 0.03, 6, cor)
-            b.m.tube((0, 0.02, 0), (0, 0.09, 0), 0.01, None, 4, cor, (False, False))
-            b.m.tube((0, 0.09, 0), (0, 0.17, 0), 0.025, 0.045, 7, cor)
-        else: b.m.tube((0, 0, 0), (0, 0.13, 0), 0.045, 0.05, 7, cor)
+            b.m.tube((0, 0, 0), (0, 0.09, 0), 0.035, 0.012, 4, cor, (False, False), False)
+            b.m.tube((0, 0.09, 0), (0, 0.17, 0), 0.025, 0.045, 5, cor, (False, True), False)
+        else: b.m.tube((0, 0, 0), (0, 0.13, 0), 0.045, 0.05, 6, cor, (False, True), False)
 
 
 def prato(b, x, y, z, cor='CastleStoneLight', comida=True, seed=1):
     rng = random.Random(seed)
-    b.m.tube((x, y, z), (x, y + 0.018, z), 0.09, 0.14, 8, cor)
+    b.m.pol([(x + math.cos(-math.tau * i / 7) * 0.14, y + 0.016, z + math.sin(-math.tau * i / 7) * 0.14) for i in range(7)], cor)
     if comida:
         for i in range(rng.randint(1, 3)): b.m.blob((x + rng.uniform(-0.05, 0.05), y + 0.04, z + rng.uniform(-0.05, 0.05)), rng.uniform(0.03, 0.05), rng.choice(('Leather', 'HayDark', 'MushroomRed', 'FungusCap', 'PlasterOchre')), 0)
 
@@ -140,7 +139,7 @@ def trono(b, x, y, z, yaw=0, s=1.0, cor='CastleStoneLight', ouro='AgedGold', pan
             b.d.pol([(u, v, -0.305) for u, v in miolo], ouro)
             b.m.pol([(u * 0.88, (v - 1.7) * 0.92 + 1.7, -0.29) for u, v in miolo], pano)
             emblema_lume(b.d, 0, 1.75, -0.275, 0.4, ouro)
-            for i, (u, v, c, g) in enumerate(((-0.95, 2.2, 1.5, -16), (-0.62, 2.7, 1.9, -8), (0, 3.1, 2.5, 0), (0.62, 2.7, 1.9, 8), (0.95, 2.2, 1.5, 16))):
+            for i, (u, v, c, g) in enumerate(() if not cristal else ((-0.95, 2.2, 1.5, -16), (-0.62, 2.7, 1.9, -8), (0, 3.1, 2.5, 0), (0.62, 2.7, 1.9, 8), (0.95, 2.2, 1.5, 16))):
                 with b.frame(u, v - 0.5, -0.5, 0, 0, -g):
                     cristal_ponta(b.c, 0, 0, 0, 0.13, c, 'LumeBlue' if i % 2 else 'VeilBlue', i)
                     cristal_ponta(b.g, 0, 0.1, 0.02, 0.07, c * 0.96, cristal, i)
@@ -168,8 +167,8 @@ def castical(b, x, y, z, bracos=3, s=1.0, alto=False, aceso=True, alcance=0.0, c
         pontas = [(0, h)] if bracos < 3 else [(-0.13, h - 0.02), (0, h + 0.05), (0.13, h - 0.02)] if not alto else [(-0.3, h), (-0.15, h + 0.08), (0, h + 0.14), (0.15, h + 0.08), (0.3, h)]
         if len(pontas) > 1: k.path([(pontas[0][0], pontas[0][1], 0), (pontas[0][0] * 0.8, h - 0.13 * (2 if alto else 1), 0), (0, h - 0.18 * (2 if alto else 1), 0), (pontas[-1][0] * 0.8, h - 0.13 * (2 if alto else 1), 0), (pontas[-1][0], pontas[-1][1], 0)], 0.013 if not alto else 0.024, 4, cor, smooth=False)
         for u, v in pontas:
-            k.tube((u, v, 0), (u, v + 0.02, 0), 0.03, 0.042, 6, cor)
-            k.tube((u, v + 0.02, 0), (u, v + 0.15, 0), 0.02, None, 5, 'MushroomCream')
+            k.tube((u, v, 0), (u, v + 0.02, 0), 0.03, 0.042, 4, cor, (False, True), False)
+            k.tube((u, v + 0.02, 0), (u, v + 0.15, 0), 0.022, None, 4, 'MushroomCream', (False, True), False)
             if aceso: b.mg.rings([[(u + math.cos(math.tau * q / 4) * 0.018, v + 0.17, math.sin(math.tau * q / 4) * 0.018) for q in range(4)], [(u, v + 0.26, 0)] * 4], 'Flash', (True, False))
         if aceso and alcance > 0: luz(b, 0, h + 0.35, 0.05, 'TorchGlow', alcance, 1.5, 0.14, 1.7)
         if alto: b.casco([(math.cos(math.tau * i / 6) * 0.12, yy, math.sin(math.tau * i / 6) * 0.12) for i in range(6) for yy in (0, h)])
@@ -231,13 +230,13 @@ def barril(b, x, y, z, yaw=0, s=1.0, cor='PlankDark', deitado=False, aberto=Fals
     with b.frame(x, y + (0.34 * s if deitado else 0), z, yaw, 90 if deitado else 0, 0, s):
         k = getattr(b, camada)
         with b.frame(0, -0.45 if deitado else 0, 0):
-            n = 10
-            perfil = [(0.26, 0), (0.33, 0.24), (0.345, 0.45), (0.33, 0.66), (0.26, 0.9)]
+            n = 9
+            perfil = [(0.26, 0), (0.34, 0.3), (0.34, 0.6), (0.26, 0.9)]
             anel = lambda r, h: [(math.cos(math.tau * i / n) * r, h, math.sin(math.tau * i / n) * r) for i in range(n)]
             linhas = [anel(*p) for p in perfil]
             for a, c in zip(linhas, linhas[1:]):
                 for i in range(n): k.quad(a[(i + 1) % n], a[i], c[i], c[(i + 1) % n], cor if i % 2 else ('WoodDark' if cor != 'WoodDark' else 'RoofShingleDark'))
-            for r, h in ((0.3, 0.12), (0.34, 0.3), (0.34, 0.6), (0.3, 0.78)):
+            for r, h in ((0.3, 0.14), (0.342, 0.45), (0.3, 0.76)):
                 a, c = anel(r + 0.012, h - 0.028), anel(r + 0.012, h + 0.028)
                 for i in range(n): k.quad(a[(i + 1) % n], a[i], c[i], c[(i + 1) % n], 'MetalDark')
             k.pol(list(reversed(anel(0.245, 0.87 if not aberto else 0.74))), liquido if aberto else 'WoodLight')
@@ -246,7 +245,7 @@ def barril(b, x, y, z, yaw=0, s=1.0, cor='PlankDark', deitado=False, aberto=Fals
                 for i in range(n): k.quad(linhas[-1][i], linhas[-1][(i + 1) % n], d[(i + 1) % n], d[i], 'WoodDark')
             if deitado: k.pol(anel(0.25, 0.02), 'WoodLight')
             if torneira: k.tube((0, 0.9, 0.18), (0, 1.02, 0.18), 0.022, None, 5, 'Brass')
-            b.casco([p for q in (anel(0.28, 0), anel(0.33, 0.45), anel(0.28, 0.9)) for p in q[::2]])
+            b.casco([p for q in (anel(0.29, 0), anel(0.31, 0.9)) for p in q[::2]])
 
 
 def pipas(b, x, y, z, yaw=0, n=3, s=1.5, andares=2, seed=1):
@@ -379,15 +378,13 @@ def armadura(b, x, y, z, yaw=0, s=1.0, arma='espada', capa='CastleBanner', aceso
         with b.frame(0, (0.14 if pedestal else 0) + (0.22 * s if tomba else 0), 0, 0, -86 if tomba else 0, 0, s):
             k, g = getattr(b, camada), b.mg if camada == 'm' else b.g
             for l in (-1, 1):
-                k.box((l * 0.12, 0.05, 0.05), (0.13, 0.1, 0.3), escura, bevel=0.03)
-                k.tube((l * 0.12, 0.08, 0), (l * 0.115, 0.5, 0), 0.065, 0.075, 7, cor, (False, False))
-                k.blob((l * 0.115, 0.52, 0.02), 0.085, escura, 0)
-                k.tube((l * 0.115, 0.54, 0), (l * 0.1, 0.92, 0), 0.08, 0.1, 7, cor, (False, False))
-                k.blob((l * 0.29, 1.42, 0), (0.13, 0.11, 0.14), cor, 1, smooth=True)
-                k.tube((l * 0.31, 1.38, 0), (l * 0.35, 1.1, 0.03), 0.06, 0.055, 6, escura, (False, False))
-                k.blob((l * 0.35, 1.09, 0.03), 0.065, cor, 0)
-                k.tube((l * 0.35, 1.08, 0.03), (l * 0.3, 0.88, 0.22), 0.05, 0.06, 6, cor)
-                k.blob((l * 0.29, 0.86, 0.25), 0.065, escura, 0)
+                k.tijolo(l * 0.12 - 0.065, 0, -0.1, l * 0.12 + 0.065, 0.1, 0.2, escura, sem='b')
+                k.tube((l * 0.12, 0.08, 0), (l * 0.115, 0.52, 0), 0.065, 0.08, 6, cor, (False, False))
+                k.tube((l * 0.115, 0.47, 0.01), (l * 0.115, 0.57, 0.01), 0.095, 0.09, 6, escura)
+                k.tube((l * 0.115, 0.54, 0), (l * 0.1, 0.92, 0), 0.08, 0.1, 6, cor, (False, False))
+                k.blob((l * 0.29, 1.42, 0), (0.15, 0.13, 0.16), cor, 0, smooth=True)
+                k.tube((l * 0.31, 1.38, 0), (l * 0.35, 1.08, 0.03), 0.06, 0.055, 5, escura, (False, False))
+                k.tube((l * 0.36, 1.12, 0.01), (l * 0.29, 0.86, 0.25), 0.05, 0.065, 5, cor, (True, True))
             k.rings([[(math.cos(math.tau * (i + 0.5) / 8) * rx, h, math.sin(math.tau * (i + 0.5) / 8) * rz) for i in range(8)] for rx, rz, h in ((0.24, 0.2, 0.82), (0.17, 0.135, 0.98), (0.17, 0.14, 1.04), (0.25, 0.185, 1.28), (0.2, 0.15, 1.46), (0.09, 0.09, 1.52))], lambda i, q: escura if i in (0, 1) else cor, (True, False), True)
             k.tijolo(-0.012, 1.06, 0.17, 0.012, 1.42, 0.195, 'AgedGold')
             k.rings([[(math.cos(math.tau * (i + 0.5) / 8) * r, h, math.sin(math.tau * (i + 0.5) / 8) * r + 0.01) for i in range(8)] for r, h in ((0.11, 1.52), (0.135, 1.6), (0.135, 1.7), (0.09, 1.81), (0.01, 1.85))], cor, (True, False), True)
@@ -416,18 +413,18 @@ def livros(b, x0, x1, y, z0, z1, h=0.32, seed=1, cheio=0.85, camada='m'):
     rng = random.Random(seed)
     k = getattr(b, camada)
     u = x0
-    while u < x1 - 0.06:
+    while u < x1 - 0.08:
         if rng.random() > cheio:
-            u += rng.uniform(0.06, 0.2)
+            u += rng.uniform(0.08, 0.24)
             continue
-        n, w = rng.randint(1, 4), 0.0
-        cor, alto = rng.choice(capas), h * rng.uniform(0.68, 0.98)
-        w = min(x1 - u, n * rng.uniform(0.04, 0.075))
-        fundo = z0 + (z1 - z0) * rng.uniform(0.82, 0.97)
-        k.tijolo(u + 0.002, y, z0, u + w - 0.002, y + alto, fundo, cor, sem='tb')
-        if n > 1:
-            for q in range(1, n): k.tijolo(u + w * q / n - 0.004, y, fundo, u + w * q / n + 0.004, y + alto - 0.01, fundo + 0.004, 'Soot', sem='tbc')
-        if rng.random() < 0.55: k.tijolo(u + 0.008, y + alto * 0.68, fundo, u + w - 0.008, y + alto * 0.78, fundo + 0.005, 'AgedGold', sem='tb')
+        w = min(x1 - u, rng.uniform(0.09, 0.34))
+        cor, alto = rng.choice(capas), h * rng.uniform(0.66, 0.98)
+        fundo = z0 + (z1 - z0) * rng.uniform(0.8, 0.97)
+        k.quad((u, y, fundo), (u + w - 0.006, y, fundo), (u + w - 0.006, y + alto, fundo), (u, y + alto, fundo), cor)
+        k.quad((u, y + alto, fundo), (u + w - 0.006, y + alto, fundo), (u + w - 0.006, y + alto, z0), (u, y + alto, z0), 'OldBone')
+        sorte = rng.random()
+        if sorte < 0.3: k.quad((u, y + alto * 0.66, fundo + 0.004), (u + w - 0.006, y + alto * 0.66, fundo + 0.004), (u + w - 0.006, y + alto * 0.78, fundo + 0.004), (u, y + alto * 0.78, fundo + 0.004), 'AgedGold')
+        elif sorte < 0.5 and w > 0.16: k.quad((u + w * 0.45, y, fundo + 0.004), (u + w * 0.5, y, fundo + 0.004), (u + w * 0.5, y + alto, fundo + 0.004), (u + w * 0.45, y + alto, fundo + 0.004), 'Soot')
         u += w
 
 
@@ -437,7 +434,7 @@ def estante_livros(b, x, y, z, yaw=0, w=1.8, h=2.6, d=0.42, cheio=0.85, cor='Woo
         for s in (-1, 1): k.tijolo(s * w / 2 - 0.04, 0, 0, s * w / 2 + 0.04, h, d, cor, sem='b' if dupla else 'bt')
         k.quad((-w / 2, 0, 0.02 if not dupla else d / 2), (w / 2, 0, 0.02 if not dupla else d / 2), (w / 2, h, 0.02 if not dupla else d / 2), (-w / 2, h, 0.02 if not dupla else d / 2), 'RoofShingleDark')
         if dupla: k.quad((w / 2, 0, d / 2), (-w / 2, 0, d / 2), (-w / 2, h, d / 2), (w / 2, h, d / 2), 'RoofShingleDark')
-        n = max(2, round(h / 0.44))
+        n = max(2, round(h / 0.52))
         passo = (h - 0.12) / n
         for i in range(n + 1):
             yy = 0.06 + i * passo
@@ -567,7 +564,8 @@ def caldeirao(b, x, y, z, s=1.0, tripe=True, cheio='CastleBannerDark', fogo=True
                 k.tube((math.cos(a) * 0.4, -0.3, math.sin(a) * 0.4), (math.cos(a) * 0.3, 0.12, math.sin(a) * 0.3), 0.03, None, 4, 'MetalDark')
             if fogo:
                 for i in range(5): b.mg.blob((math.cos(i * 1.26) * 0.14, -0.25, math.sin(i * 1.26) * 0.14), 0.06, 'Ember', 0)
-                chama(b, 0, -0.28, 0, 1.0, 'mg', 2)
+                chama(b, 0, -0.28, 0, 1.0, 'pv', 2)
+                b.marca('tocha', '', 0, -0.22, 0, 0, 7)
         if corrente > 0: corrente_ferro(b, (0, 0.55, 0), (0, 0.55 + corrente, 0), 0.12, camada='m')
         b.casco([(math.cos(math.tau * i / 6) * 0.36, yy, math.sin(math.tau * i / 6) * 0.36) for i in range(6) for yy in (-0.3 if tripe else 0, 0.55)])
 
@@ -613,8 +611,8 @@ def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
             k.pol([(u, v, 0.04) for u, v in reversed(caminho_vao(f, 4))], 'Soot')
             if aceso:
                 for i in range(6): b.g.blob((-0.25 + i * 0.1, 0.05, 0.06), 0.05, 'Ember' if i % 2 else 'Fire', 0)
-                chama(b, 0, 0.04, 0.07, 1.1, 'g', 4)
-                b.marca('tocha', '', 0, 0.4, 0.7, 0, 8)
+                chama(b, 0, 0.04, -0.12, 1.1, 'pv', 4)
+                b.marca('tocha', '', 0, 0.12, 0.02, 0, 8)
         b.solido(-w / 2, 0, 0, w / 2, 1.7, 1.45)
 
 
@@ -975,8 +973,8 @@ def forja(b, x, y, z, yaw=0, w=2.2, acesa=True, alto=3.2):
         b.d.quad((-w * 0.34, 0.93, 0.2), (-w * 0.34, 0.93, 0.95), (w * 0.34, 0.93, 0.95), (w * 0.34, 0.93, 0.2), 'Soot')
         if acesa:
             for i in range(16): b.g.blob((rng.uniform(-0.3, 0.3) * w, 0.95, rng.uniform(0.28, 0.85)), rng.uniform(0.05, 0.09), rng.choice(('Ember', 'Fire', 'DrillHot')), 0)
-            for i in range(3): chama(b, -0.3 + i * 0.3, 0.92, 0.55, 1.3, 'g', i)
-            b.marca('tocha', '', 0, 1.7, 0.9, 0, 11)
+            for i in range(3): chama(b, -0.3 + i * 0.3, 0.92, 0.55, 1.3, 'pv', i)
+            b.marca('fogo', '', 0, 0.94, 0.55, 0, 11)
         for q0, q1, h0, h1 in ((0.52, 0.2, 1.9, alto),):
             a = [(-w * q0, h0, 0.0), (w * q0, h0, 0.0), (w * q0, h0, 1.2), (-w * q0, h0, 1.2)]
             c = [(-w * q1, h1, 0.0), (w * q1, h1, 0.0), (w * q1, h1, 0.55), (-w * q1, h1, 0.55)]
@@ -1142,3 +1140,10 @@ def fita_zebrada(b, p, q, h=0.95, postes=True, cor='Hazard'):
         a, c = p.lerp(q, t0) + Vector((0, h + cai(t0), 0)), p.lerp(q, t1) + Vector((0, h + cai(t1), 0))
         u = Vector((0, 0.07, 0))
         for f in ((a, c, c + u, a + u), (c, a, a + u, c + u)): b.m.quad(*f, cor if i % 2 else 'Black')
+
+
+def estantes(b, x, z, yaw, comp, y, h=3.0, d=0.42, seed=1, cheio=0.85, escada_a=None, passo=1.9):
+    n = max(1, round(comp / passo))
+    w = comp / n
+    with b.frame(x, y, z, yaw):
+        for i in range(n): estante_livros(b, -comp / 2 + w * (i + 0.5), 0, 0, 0, w - 0.06, h, d, cheio, seed=seed * 31 + i, escada_=escada_a == i)

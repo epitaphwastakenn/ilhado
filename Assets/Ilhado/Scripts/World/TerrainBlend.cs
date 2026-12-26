@@ -20,16 +20,16 @@ namespace Ilhado
             BuildGroundNormals();
             groundColors = new Vector3[cells * cells];
             var kinds = new byte[cells * cells];
-            Color seabed = Palette.ColorOf(biome == Biome.Tundra ? Swatch.Gravel : Swatch.SandWet);
+            Color seabed = Palette.ColorOf(biome == Biome.Tundra ? Swatch.Gravel : biome == Biome.Cavern ? Swatch.CavernRockDark : Swatch.SandWet);
             var outside = new Vector3(seabed.r, seabed.g, seabed.b);
             Parallel.For(0, cells, j =>
             {
                 for (int i = 0; i < cells; i++)
                 {
                     int cell = j * cells + i;
-                    byte[] source = IsCaveCell(i, j) ? lidSwatches : triangleSwatches;
+                    ushort[] source = IsCaveCell(i, j) ? lidSwatches : triangleSwatches;
                     groundColors[cell] = outside;
-                    if (source[cell * 2] == byte.MaxValue) continue;
+                    if (source[cell * 2] == noSwatch) continue;
                     Color first = Palette.ColorOf((Swatch)source[cell * 2]);
                     Color second = Palette.ColorOf((Swatch)source[cell * 2 + 1]);
                     groundColors[cell] = new Vector3(first.r + second.r, first.g + second.g, first.b + second.b) * 0.5f;

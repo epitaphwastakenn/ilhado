@@ -15,7 +15,7 @@ namespace Ilhado.EditorTools
         const string meshFolder = AssetPaths.meshes + "/ZonaMorta";
         const string prefabFolder = AssetPaths.localPrefabs + "/ZonaMorta";
         const string libraryPath = AssetPaths.root + "/Resources/" + DeadzoneLibrary.resourcePath + ".asset";
-        static readonly string[] themes = { "ilha", "tundra", "deserto" };
+        static readonly string[] themes = { "ilha", "tundra", "deserto", "abismo" };
         static readonly HashSet<string> landmarks = new HashSet<string> { "morro", "cauda", "cabine", "bico", "asas", "torre", "reator", "chamine", "silo", "laboratorio", "cobertura" };
 
         public static void Run()
@@ -314,15 +314,16 @@ namespace Ilhado.EditorTools
         {
             bool tundra = biome == Biome.Tundra;
             bool desert = biome == Biome.Desert;
-            air.fogColor = tundra ? new Color(0.5f, 0.57f, 0.55f) : desert ? new Color(0.58f, 0.5f, 0.38f) : new Color(0.44f, 0.5f, 0.28f);
-            air.lightTint = tundra ? new Color(0.8f, 0.92f, 0.88f) : desert ? new Color(1f, 0.93f, 0.8f) : new Color(0.84f, 0.92f, 0.66f);
+            bool cavern = biome == Biome.Cavern;
+            air.fogColor = cavern ? new Color(0.3f, 0.1f, 0.14f) : tundra ? new Color(0.5f, 0.57f, 0.55f) : desert ? new Color(0.58f, 0.5f, 0.38f) : new Color(0.44f, 0.5f, 0.28f);
+            air.lightTint = cavern ? new Color(1f, 0.72f, 0.74f) : tundra ? new Color(0.8f, 0.92f, 0.88f) : desert ? new Color(1f, 0.93f, 0.8f) : new Color(0.84f, 0.92f, 0.66f);
             air.fogDensity = tundra ? 0.024f : desert ? 0.023f : 0.026f;
             Color thick = air.fogColor * 1.15f;
             thick.a = 1f;
             Color thin = Color.Lerp(air.fogColor, Color.white, 0.2f);
             air.fog = FxParticles.Add(air.transform, new FxSpec { name = "NeblinaBaixa", kind = FxKind.Volume, material = BuildKit.Load<Material>(AssetPaths.materials + "/Fx/FxSmokeDrift.mat"), loop = true, prewarm = true, rate = 2.6f, limit = 48, duration = 10f, life = new Vector2(12f, 18f), speed = new Vector2(0f, 0.12f), size = new Vector2(6f, 10f), aspect = 0.26f, turn = new Vector2(-6f, 6f), mirror = true, spin = new Vector2(-1.5f, 1.5f), shape = ParticleSystemShapeType.Circle, shapeTurn = new Vector3(-90f, 0f, 0f), radius = 50f, position = new Vector3(0f, 0.7f, 0f), rise = new Vector2(0f, 0.02f), colorA = thick, colorB = thin, framePower = 0.9f, startFrame = new Vector2(0.3f, 0.45f), frameSpan = 0.35f, fade = FxParticles.Alpha((0f, 0f), (0.25f, 0.22f), (0.7f, 0.19f), (1f, 0f)), grow = FxParticles.Curve((0f, 0.8f), (1f, 1.3f)), noise = 0.25f, noiseScale = 0.08f, noiseSpeed = 0.1f, fireLight = 0f, fudge = 6f, maxSize = 1.4f });
             air.motes = Motes(air.transform, biome);
-            air.volume = Mood(air.transform, "Ar_" + theme, tundra ? -34f : desert ? -22f : -26f, Color.Lerp(Color.white, air.lightTint, 0.6f), 0.3f, 0.22f, 6f);
+            air.volume = Mood(air.transform, "Ar_" + theme, cavern ? -12f : tundra ? -34f : desert ? -22f : -26f, Color.Lerp(Color.white, air.lightTint, 0.6f), 0.3f, 0.22f, 6f);
             air.sickness = Mood(air.transform, "Enjoo", -46f, new Color(0.84f, 1f, 0.66f), 0.46f, 0.85f, 7f);
         }
 
@@ -331,8 +332,8 @@ namespace Ilhado.EditorTools
             GameObject root = BuildKit.NewObject("Cinzas", parent);
             var system = root.AddComponent<ParticleSystem>();
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            Color light = biome == Biome.Tundra ? Palette.ColorOf(Swatch.ClothGray) : biome == Biome.Desert ? Palette.ColorOf(Swatch.DesertSandDark) : Palette.ColorOf(Swatch.ToxicGlow);
-            Color dark = biome == Biome.Tundra ? Palette.ColorOf(Swatch.MetalPlateDark) : biome == Biome.Desert ? Palette.ColorOf(Swatch.Ember) : Palette.ColorOf(Swatch.ClothGray);
+            Color light = biome == Biome.Cavern ? Palette.ColorOf(Swatch.NadirRed) : biome == Biome.Tundra ? Palette.ColorOf(Swatch.ClothGray) : biome == Biome.Desert ? Palette.ColorOf(Swatch.DesertSandDark) : Palette.ColorOf(Swatch.ToxicGlow);
+            Color dark = biome == Biome.Cavern ? Palette.ColorOf(Swatch.NadirCrust) : biome == Biome.Tundra ? Palette.ColorOf(Swatch.MetalPlateDark) : biome == Biome.Desert ? Palette.ColorOf(Swatch.Ember) : Palette.ColorOf(Swatch.ClothGray);
             ParticleSystem.MainModule main = system.main;
             main.loop = true;
             main.playOnAwake = false;

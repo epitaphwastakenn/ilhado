@@ -530,12 +530,23 @@ namespace Ilhado
                 {
                     case Swatch.GrassDark:
                     case Swatch.GrassMid:
+                    case Swatch.CavernGrass:
+                    case Swatch.CavernGrassTip:
+                    case Swatch.CavernMoss:
+                    case Swatch.CavernMossDark:
                     case Swatch.GrassLight: return SfxId.Footstep;
                     case Swatch.Asphalt:
                     case Swatch.RockLight:
                     case Swatch.RockDark:
                     case Swatch.RockMid:
                     case Swatch.TundraRock:
+                    case Swatch.CavernRock:
+                    case Swatch.CavernRockLight:
+                    case Swatch.CavernRockDark:
+                    case Swatch.NadirCrust:
+                    case Swatch.CastleStone:
+                    case Swatch.CastleStoneLight:
+                    case Swatch.CastleStoneDark:
                     case Swatch.IceDark: return SfxId.StepHard;
                 }
             }

@@ -729,6 +729,33 @@ namespace Ilhado.EditorTools
             Sell(desertoStock, OrbitalSystem.itemId, 1, 9000);
             Garments(desertoStock, "deserto");
             SaveShop(deserto, desertoStock);
+
+            ShopCatalog abismo = NewShop("shop_abismo", "Vesta", "Chega perto da luz! Vela, virote e corda, que aqui embaixo é o que mais falta.");
+            abismo.traderProfile = new CharacterProfile { skinTone = 2, hairStyle = 4, hairColor = 5, eyeColor = 3, beard = 0, face = 1, [Trait.Body] = 5, [Trait.Height] = 2, [Trait.Eyes] = 5, [Trait.Freckles] = 1, [Trait.Necklace] = 4 };
+            abismo.traderOutfit = Wardrobe(Item("poncho"), Item("calca_larga"), Item("bandana_cabeca"));
+            abismo.traderHeldItem = Item("cogumelo");
+            var abismoStock = new List<ShopEntry>();
+            Sell(abismoStock, "besta", 1, 1300);
+            Sell(abismoStock, "escopeta_dupla", 1, 1400);
+            Mods(abismoStock, "mod_pulo_duplo", "mod_ricochete", "mod_coracao", "mod_botas_mola", "mod_perfurante");
+            Sell(abismoStock, "virote", 10, 12);
+            Sell(abismoStock, "cartucho_12", 10, 16);
+            Sell(abismoStock, "municao_762", 10, 18);
+            Sell(abismoStock, "municao_9mm", 10, 10);
+            Basics(abismoStock);
+            Sell(abismoStock, "mochila_paraquedas", 1, 260);
+            Sell(abismoStock, "cogumelo", 3, 10);
+            Sell(abismoStock, "carne_assada", 1, 15);
+            Sell(abismoStock, "pao", 1, 12);
+            Sell(abismoStock, "suco", 1, 16);
+            Supplies(abismoStock);
+            RareAmmo(abismoStock);
+            Special(abismoStock);
+            Sell(abismoStock, AirstrikeSystem.itemId, 1, 3500);
+            Sell(abismoStock, MoleSystem.itemId, 1, 6500);
+            Sell(abismoStock, OrbitalSystem.itemId, 1, 9000);
+            Garments(abismoStock, CavernMap.id);
+            SaveShop(abismo, abismoStock);
         }
 
         static void Basics(List<ShopEntry> stock)

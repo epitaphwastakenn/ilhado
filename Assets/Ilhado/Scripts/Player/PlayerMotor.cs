@@ -471,6 +471,7 @@ namespace Ilhado
                 if (glide && verticalVelocity < -glideFallSpeed) verticalVelocity = -glideFallSpeed;
             }
 
+            RideDraft(dt);
             Vector3 push = BoundaryPush(dt) + WhirlStep(dt);
             Vector3 shoved = KnockStep(dt);
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push + shoved;

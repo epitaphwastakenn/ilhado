@@ -10,6 +10,11 @@ namespace Ilhado
         Cavern
     }
 
+    public static class BiomeRules
+    {
+        public static bool Earthen(this Biome biome) => biome == Biome.Desert || biome == Biome.Cavern;
+    }
+
     public enum PoiKind
     {
         Town,
@@ -26,7 +31,8 @@ namespace Ilhado
         Outpost,
         GasStation,
         DeadZone,
-        Airfield
+        Airfield,
+        Castle
     }
 
     public enum ResourceKind

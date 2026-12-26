@@ -10,6 +10,7 @@ namespace Ilhado.EditorTools
     public static partial class LootBuilder
     {
         static readonly string[] kinds = { "town", "cabin", "military", "camp", "trader", "bossarena", "landmark", "church", "village", "farm", "fishing", "survivor", "outpost", "gasstation", "crate_pharmacy", "crate_market", "crate_clothing", "crate_police", "crate_tools", "crate_deadzone", "crate_core", "crate_district", "crate_armory", "crate_secreto_azul", "crate_secreto_amarelo", "crate_secreto_vermelho" };
+        static readonly string[] cavernKinds = { "castle", "crate_castelo", "crate_nobre", "crate_mina", "crate_vila" };
         static readonly string[] uncommonMods = { "mod_bala_semente", "mod_bala_saltitante", "mod_gatilho_leve", "mod_calibre", "mod_mira_firme", "mod_botas_mola", "mod_pes_ligeiros", "mod_estomago" };
         static readonly string[] rareMods = { "mod_ricochete", "mod_perfurante", "mod_chumbo_grosso", "mod_recuo_foguete", "mod_bala_gosma", "mod_bala_fogo", "mod_pente_sortudo", "mod_vampiro", "mod_sorte", "mod_espinhos", "mod_coracao" };
         static readonly string[] epicMods = { "mod_balas_magneticas", "mod_bala_explosiva", "mod_bala_eletrica", "mod_bumerangue", "mod_tiro_duplo", "mod_pulo_duplo" };
@@ -61,6 +62,7 @@ namespace Ilhado.EditorTools
             {
                 foreach (LootTag tag in System.Enum.GetValues(typeof(LootTag))) Save(WithClothes(Themed(map, tag, context), map, tag));
                 foreach (string kind in kinds) Save(WithClothes(Crate(map, kind, context), map, kind));
+                if (map.id == CavernMap.id) foreach (string kind in cavernKinds) Save(WithClothes(Crate(map, kind, context), map, kind));
                 Save(Enemy(map, context));
             }
             foreach (Draft prize in ChampionPrizes(context)) Save(prize);
@@ -122,6 +124,16 @@ namespace Ilhado.EditorTools
                 harvest = new[] { "milho", "cenoura", "maca" },
                 clothing = new[] { "camiseta", "bandana", "oculos_sol", "calca_jeans", "bermuda", "chapeu_cowboy" },
                 rareClothing = new[] { "calca_cargo", "jaqueta" }
+            };
+            yield return new MapLoot
+            {
+                id = CavernMap.id,
+                favorites = new[] { "besta", "escopeta_dupla", "carabina_sks", "escopeta_pump", "fuzil_dmr" },
+                pantry = new[] { "cogumelo", "pao", "carne_assada", "enlatado", "maca", "barra_cereal" },
+                drinks = new[] { "agua", "suco", "refrigerante" },
+                harvest = new[] { "cogumelo", "cenoura", "maca" },
+                clothing = new[] { "moletom", "gorro", "bandana", "calca_jeans", "camiseta" },
+                rareClothing = new[] { "jaqueta", "calca_cargo" }
             };
         }
 
@@ -642,6 +654,71 @@ namespace Ilhado.EditorTools
                     Group(t, 5f, uncommonMods, 1, 1);
                     Group(t, 2.4f, rareMods, 1, 1);
                     Fittings(t, 4f, 0.3f);
+                    break;
+                case "castle":
+                case "crate_castelo":
+                    t.rolls = new Vector2Int(3, 5);
+                    Add(t, "espada_curta", 1, 1, 8f);
+                    Add(t, "espada_longa", 1, 1, 8f);
+                    Add(t, "alabarda", 1, 1, 5f);
+                    Add(t, "montante", 1, 1, 4f);
+                    Add(t, "martelo_guerra", 1, 1, 4f);
+                    Add(t, "besta", 1, 1, 5f);
+                    Add(t, "virote", 8, 20, 10f);
+                    Add(t, "coin", 40, 110, 16f);
+                    Add(t, "bandagem", 2, 4, 9f);
+                    Add(t, "kit_medico", 1, 1, 7f);
+                    Add(t, "pano", 3, 7, 5f);
+                    Add(t, "metal", 4, 10, 6f);
+                    Ammo(t, 8f, 0.3f, 0.6f, military, hunter);
+                    Group(t, 6f, uncommonMods, 1, 1);
+                    Group(t, 4f, rareMods, 1, 1);
+                    Group(t, 1f, epicMods, 1, 1);
+                    Add(t, "mochila_paraquedas", 1, 1, 6f);
+                    Add(t, "espada_do_heroi", 1, 1, 0.4f);
+                    break;
+                case "crate_nobre":
+                    t.rolls = new Vector2Int(4, 6);
+                    Add(t, "espada_longa", 1, 1, 7f);
+                    Add(t, "montante", 1, 1, 7f);
+                    Add(t, "alabarda", 1, 1, 7f);
+                    Add(t, "espada_do_heroi", 1, 1, 2.4f);
+                    Blades(t, 4f, 0.6f);
+                    Guns(t, 7f, heavy, map);
+                    Ammo(t, 9f, 0.5f, 0.9f, heavy, military);
+                    Add(t, "coin", 140, 340, 16f);
+                    Add(t, "kit_medico", 1, 2, 9f);
+                    Group(t, 13f, rareMods, 1, 1);
+                    Group(t, 7f, epicMods, 1, 1);
+                    Add(t, "c4", 1, 1, 3f);
+                    Add(t, "mochila_paraquedas", 1, 1, 6f);
+                    Add(t, "mochila_viagem", 1, 1, 4f);
+                    break;
+                case "crate_mina":
+                    Add(t, "metal", 6, 16, 26f);
+                    Add(t, "polvora", 4, 10, 14f);
+                    Add(t, "picareta", 1, 1, 12f);
+                    Add(t, "corda", 2, 5, 10f);
+                    Add(t, "granada", 1, 2, 6f);
+                    Add(t, "c4", 1, 1, 1.4f);
+                    Add(t, "bandagem", 2, 4, 10f);
+                    Add(t, "coin", 25, 70, 10f);
+                    Group(t, 4f, uncommonMods, 1, 1);
+                    Group(t, 1.4f, rareMods, 1, 1);
+                    Add(t, "mochila_paraquedas", 1, 1, 5f);
+                    break;
+                case "crate_vila":
+                    Group(t, 26f, map.pantry, 2, 4);
+                    Group(t, 12f, map.drinks, 1, 3);
+                    Add(t, "pano", 3, 7, 12f);
+                    Add(t, "coin", 15, 50, 16f);
+                    Add(t, "bandagem", 1, 3, 10f);
+                    Add(t, "corda", 1, 3, 6f);
+                    Add(t, "espada_curta", 1, 1, 4f);
+                    Add(t, "faca", 1, 1, 5f);
+                    Group(t, 5f, map.rareClothing, 1, 1);
+                    Group(t, 3f, uncommonMods, 1, 1);
+                    Add(t, "mochila_paraquedas", 1, 1, 3f);
                     break;
                 case "crate_tools":
                     Add(t, "metal", 4, 10, 24f);

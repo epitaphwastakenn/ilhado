@@ -13,6 +13,8 @@ namespace Ilhado
         public int seed;
         public int theme;
         public string layout = string.Empty;
+        public string cavern = string.Empty;
+        public float[] gateYaws;
         public StreetPlan streets;
         public Vector2 water;
         public float shore;
@@ -100,6 +102,7 @@ namespace Ilhado
             BuildGrid();
             var random = new System.Random(WorldNoise.Combine(settings.seed, settings.mapHash ^ 1540483477));
             ShuffleShapes();
+            if (settings.biome == Biome.Cavern) PlaceCaverns();
             var slots = new List<PoiSlot>();
             for (int r = 0; r < rules.Length; r++)
             {
@@ -137,6 +140,7 @@ namespace Ilhado
                 case PoiKind.FishingCamp: return new PoiKindSpec { radius = 22f, relief = 6f, flat = 0.6f, blend = 7f, paint = 0f, style = GroundStyle.None, priority = 9, road = 1 };
                 case PoiKind.Camp: return new PoiKindSpec { radius = 22f, relief = 8f, flat = 0.78f, blend = 8f, paint = 0.6f, style = GroundStyle.Camp, priority = 10 };
                 case PoiKind.DeadZone: return new PoiKindSpec { radius = DeadzoneGround.radius, relief = 13f, flat = DeadzoneGround.flat / DeadzoneGround.radius, blend = DeadzoneGround.blend, paint = 0f, style = GroundStyle.None, priority = 1, road = 2, critical = true };
+                case PoiKind.Castle: return new PoiKindSpec { radius = 60f, relief = 12f, flat = 0.95f, blend = 12f, paint = 0.9f, style = GroundStyle.Plaza, priority = 0, road = 2, critical = true };
                 case PoiKind.Airfield: return new PoiKindSpec { radius = PoiAirfield.radius, relief = 11f, flat = 0.97f, blend = 15f, paint = 0f, style = GroundStyle.None, priority = 1, road = 2, critical = true };
                 case PoiKind.SurvivorCamp: return new PoiKindSpec { radius = 16f, relief = 6f, flat = 0.82f, blend = 7f, paint = 0.5f, style = GroundStyle.Camp, priority = 11 };
                 default: return new PoiKindSpec { radius = biome == Biome.Desert ? 16f : 15f, relief = 5.5f, flat = 0.9f, blend = 7f, paint = 0.5f, style = GroundStyle.Yard, priority = 12, road = 1 };
@@ -145,7 +149,7 @@ namespace Ilhado
 
         public static float FootprintRadius(PoiKind kind, Biome biome) => Spec(kind, biome).radius;
 
-        public static bool Hostile(PoiKind kind) => kind == PoiKind.Camp || kind == PoiKind.Military || kind == PoiKind.DeadZone || kind == PoiKind.Airfield;
+        public static bool Hostile(PoiKind kind) => kind == PoiKind.Camp || kind == PoiKind.Military || kind == PoiKind.DeadZone || kind == PoiKind.Airfield || kind == PoiKind.Castle;
 
         static bool Settled(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Trader || kind == PoiKind.Farm || kind == PoiKind.FishingCamp || kind == PoiKind.SurvivorCamp || kind == PoiKind.GasStation;
 
@@ -590,6 +594,11 @@ namespace Ilhado
             PoiInfo info = site.info;
             PoiKindSpec spec = Spec(info.kind, settings.biome);
             Vector2 center = site.center;
+            if (site.cavern.Length > 0)
+            {
+                CavernPatches(site);
+                return;
+            }
             if (info.kind == PoiKind.FishingCamp)
             {
                 Vector2 land = center - site.water * (info.radius * 0.18f);
@@ -654,6 +663,7 @@ namespace Ilhado
                 case PoiKind.Outpost: return "Posto Avançado " + (ordinal + 1);
                 case PoiKind.Trader: return "Posto de Troca";
                 case PoiKind.BossArena: return "Arena";
+                case PoiKind.Castle: return "Castelo";
                 case PoiKind.Landmark: return "Marco";
                 default: return "Cabana " + (ordinal + 1);
             }

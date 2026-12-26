@@ -142,6 +142,7 @@ namespace Ilhado
         float Cover()
         {
             TerrainGenerator terrain = Game.terrain;
+            if (terrain != null && terrain.hasCeiling) return 0f;
             Biome biome = terrain != null && terrain.isGenerated ? terrain.biome : Biome.Island;
             float calm = biome == Biome.Desert ? coverByBiome.z : biome == Biome.Tundra ? coverByBiome.y : coverByBiome.x;
             float slow = Mathf.PerlinNoise((float)(FireWind.Clock() * 0.0031 % 1000.0), 5.3f) - 0.5f;

@@ -41,7 +41,8 @@ namespace Ilhado
             if (Game.terrain != null && Game.terrain.isGenerated)
             {
                 next = Game.terrain.ClampToBounds(next);
-                next.y = Mathf.Clamp(next.y, Game.terrain.GetHeight(next.x, next.z) + 0.1f, flyCeiling);
+                float top = Game.terrain.hasCeiling ? Mathf.Min(flyCeiling, Game.terrain.CeilingAt(next.x, next.z) - 1.5f) : flyCeiling;
+                next.y = Mathf.Clamp(next.y, Game.terrain.GetHeight(next.x, next.z) + 0.1f, top);
             }
             transform.SetPositionAndRotation(next, Quaternion.Euler(0f, localYaw, 0f));
             horizontalVelocity = Vector3.zero;

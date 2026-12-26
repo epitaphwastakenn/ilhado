@@ -434,7 +434,7 @@ namespace Ilhado
 
         static float Dark(DayNightCycle cycle) => cycle != null ? 1f - Mathf.Pow(1f - cycle.nightBlend, 1.8f) : 0f;
 
-        Color Sheen() => biome == Biome.Tundra ? new Color(0.3f, 0.76f, 0.95f) : biome == Biome.Desert ? new Color(0.92f, 0.8f, 0.34f) : new Color(0.46f, 0.95f, 0.3f);
+        Color Sheen() => biome == Biome.Tundra ? new Color(0.3f, 0.76f, 0.95f) : biome == Biome.Desert ? new Color(0.92f, 0.8f, 0.34f) : biome == Biome.Cavern ? new Color(0.95f, 0.24f, 0.3f) : new Color(0.46f, 0.95f, 0.3f);
 
         void Tint(Vector3 eye)
         {

@@ -26,7 +26,10 @@ def cristais(b, x, y, z, r=1.0, h=2.0, n=7, cores=('LumeBlue', 'VeilBlue', 'Lume
         if alcance > 0: luz(b, 0, h * 0.6, r * 0.3, nucleo, alcance, 2.0, 0.04, 0.7)
 
 
-def cristal_grande(b, base, topo, r, cor='LumeBlue', nucleo='LumeCyan', n=7, seed=1, solido=True, casca='VeilBlue', torce=0.25):
+def cristal_grande(b, base, topo, r, cores=('VeilDeep', 'LumeBlueDeep', 'LumeBlue', 'LumeCyan'), aresta='LumeCyan', n=7, seed=1, solido=True, torce=0.25, vivo=0.55, ponta_viva=True, cor=None, nucleo=None, casca=None, brilho=None):
+    if isinstance(cores, str): cor = cores
+    if cor: cores = (tom(cor), cor, cor, nucleo or aresta)
+    aresta, vivo = nucleo or aresta, vivo if brilho is None else brilho
     rng = random.Random(seed)
     p, q = Vector(base), Vector(topo)
     d = (q - p)
@@ -34,40 +37,30 @@ def cristal_grande(b, base, topo, r, cor='LumeBlue', nucleo='LumeCyan', n=7, see
     eixo = d.normalized()
     ref = eixo.cross(Vector((0, 0, 1)) if abs(eixo.z) < 0.9 else Vector((1, 0, 0))).normalized()
     outro = eixo.cross(ref)
-    perfil = [(0.0, 0.82), (0.1, 0.94), (0.46, 1.0), (0.72, 0.86), (0.88, 0.5)]
-    raios = [rng.uniform(0.82, 1.14) for _ in range(n)]
+    perfil = [(0.0, 0.84), (0.12, 0.95), (0.42, 1.0), (0.68, 0.88), (0.86, 0.56)]
+    raios = [rng.uniform(0.84, 1.14) for _ in range(n)]
     linhas = [[p + eixo * L * t + (ref * math.cos(math.tau * i / n + torce * t) + outro * math.sin(math.tau * i / n + torce * t)) * r * f * raios[i] for i in range(n)] for t, f in perfil]
     ponta = q + (ref * rng.uniform(-0.3, 0.3) + outro * rng.uniform(-0.3, 0.3)) * r
     centro = lambda t: p + eixo * L * t
+    acesas = [((i * 5) % n) / n < vivo for i in range(n)]
+    sombra = [(0, 0.35, -0.35, 0.15, -0.2)[(i * 3 + seed) % 5] for i in range(n)]
+    giro = b.mat.to_3x3()
 
-    def poe(k, linhas_, ponta_, cores):
-        for m, (a, c) in enumerate(zip(linhas_, linhas_[1:])):
-            for i in range(n):
-                f = k.quad(a[i], a[(i + 1) % n], c[(i + 1) % n], c[i], cores[(i + m) % len(cores)])
-                f.normal_update()
-                meio = (a[i] + c[(i + 1) % n]) / 2
-                t = (meio - p).dot(eixo) / L
-                if f.normal.dot(k.stack[-1].to_3x3() @ (meio - centro(t))) < 0: f.normal_flip()
-        a = linhas_[-1]
+    def vira(f, meio):
+        f.normal_update()
+        if f.normal.dot(giro @ (meio - centro((meio - p).dot(eixo) / L))) < 0: f.normal_flip()
+
+    def cor_em(i, t): return cores[max(0, min(len(cores) - 1, int((t * 0.95 + sombra[i] * 0.55 + 0.12) * len(cores))))]
+    for m, (a, c) in enumerate(zip(linhas, linhas[1:])):
         for i in range(n):
-            f = k.tri(a[i], a[(i + 1) % n], ponta_, cores[i % len(cores)])
-            f.normal_update()
-            meio = (a[i] + a[(i + 1) % n]) / 2
-            if f.normal.dot(k.stack[-1].to_3x3() @ (meio - centro(0.88))) < 0: f.normal_flip()
-    poe(b.c, linhas, ponta, (cor, casca, cor, 'LumeBlueDeep'))
+            j = (i + 1) % n
+            t = (perfil[m][0] + perfil[m + 1][0]) / 2
+            vira((b.g if acesas[i] else b.c).quad(a[i], a[j], c[j], c[i], cor_em(i, t)), (a[i] + c[j]) / 2)
+    a = linhas[-1]
+    for i in range(n): vira((b.g if acesas[i] or ponta_viva and i % 2 else b.c).tri(a[i], a[(i + 1) % n], ponta, cor_em(i, 0.95)), (a[i] + a[(i + 1) % n]) / 2)
     for i in range(0, n, 2):
-        a = [l[i] for l in linhas] + [ponta]
-        for u, w in zip(a, a[1:]): b.g.tube(u, w, r * 0.025, None, 4, nucleo, (False, False), False)
-    for i in range(1, n, 3):
-        t0, t1 = rng.uniform(0.08, 0.25), rng.uniform(0.4, 0.7)
-        pega = lambda t, j: next(linhas[m][j].lerp(linhas[m + 1][j], (t - perfil[m][0]) / (perfil[m + 1][0] - perfil[m][0])) for m in range(len(perfil) - 1) if perfil[m][0] <= t <= perfil[m + 1][0])
-        a, c, e, f = pega(t0, i), pega(t0, (i + 1) % n), pega(t1, (i + 1) % n), pega(t1, i)
-        m = (a + c + e + f) / 4
-        fora = (m - centro((m - p).dot(eixo) / L)).normalized() * 0.03
-        q4 = [v.lerp(m, 0.22) + fora for v in (a, c, e, f)]
-        g = b.g.quad(*q4, nucleo)
-        g.normal_update()
-        if g.normal.dot(b.mat.to_3x3() @ fora) < 0: g.normal_flip()
+        fio = [l[i] for l in linhas] + [ponta]
+        for u, w in zip(fio, fio[1:]): b.g.tube(u, w, r * 0.02 + 0.008, None, 4, aresta, (False, False), False)
     if solido:
         for a, c in zip(linhas[:-1], linhas[1:]): b.casco([*a, *c])
         b.casco([*linhas[-1], ponta])
@@ -149,8 +142,8 @@ def entulho(b, x, y, z, r=1.6, n=14, big=0.7, seed=1, cores=('CastleStone', 'Sto
         alto = max(0.0, 1 - (d / (r * 0.8)) ** 2) * big * 0.45 if monte_ else 0.0
         with b.frame(x + math.cos(a) * d, y + alto + s * 0.2, z + math.sin(a) * d, rng.random() * 360, rng.uniform(-24, 24), rng.uniform(-24, 24)):
             w, h, e = s * rng.uniform(0.8, 1.5), s * rng.uniform(0.45, 0.75), s * rng.uniform(0.6, 1.0)
-            k.box((0, 0, 0), (w, h, e), rng.choice(cores), bevel=s * 0.07)
-            if solido and s > 0.42: b.solido(-w / 2, -h / 2, -e / 2, w / 2, h / 2, e / 2)
+            k.tijolo(-w / 2, -h / 2, -e / 2, w / 2, h / 2, e / 2, rng.choice(cores))
+            if solido and s > 0.5: b.solido(-w / 2, -h / 2, -e / 2, w / 2, h / 2, e / 2)
     if solido and monte_ and r > 1.0: b.casco([(x + math.cos(math.tau * i / 7) * r * 0.7 * f, y + yy, z + math.sin(math.tau * i / 7) * r * 0.62 * f) for i in range(7) for yy, f in ((-0.05, 1.0), (big * 0.42, 0.45))])
 
 
@@ -169,7 +162,7 @@ def rampa_entulho(b, x, z, yaw, y0, y1, w=3.0, comp=None, seed=1, cores=('Castle
         for i in range(round(comp * w * 0.8)):
             u, t = rng.uniform(-0.6, 0.6) * w, rng.random()
             s = rng.uniform(0.16, 0.42)
-            with b.frame(u, H * t + 0.02 - (0.35 * H * (1 - t) if abs(u) > w * 0.46 else 0), comp * t, rng.random() * 360, rng.uniform(-25, 25), rng.uniform(-25, 25)): b.d.box((0, 0, 0), (s * 1.5, s * 0.7, s), rng.choice(cores), bevel=s * 0.08)
+            with b.frame(u, H * t + 0.02 - (0.35 * H * (1 - t) if abs(u) > w * 0.46 else 0), comp * t, rng.random() * 360, rng.uniform(-25, 25), rng.uniform(-25, 25)): b.d.tijolo(-s * 0.75, -s * 0.35, -s * 0.5, s * 0.75, s * 0.35, s * 0.5, rng.choice(cores))
 
 
 def viga_caida(b, p, q, grosso=0.24, cor='WoodDark', queimada=False, camada='d', solido=True):
@@ -191,15 +184,20 @@ def cogumelos(b, x, y, z, r=0.5, n=5, h=0.4, seed=1, cor='FungusCap', brilho='Fu
         a, d = rng.random() * math.tau, r * math.sqrt(rng.random())
         s = h * rng.uniform(0.45, 1.15)
         with b.frame(x + math.cos(a) * d, y, z + math.sin(a) * d, rng.random() * 360, rng.uniform(-12, 12)):
-            k.tube((0, 0, 0), (0, s, 0), s * 0.12, s * 0.09, 6, 'FungusStem', (False, False))
+            k.tube((0, 0, 0), (0, s, 0), s * 0.12, s * 0.09, 5, 'FungusStem', (False, False))
             w = s * rng.uniform(0.36, 0.55)
-            anel = lambda q, yy: [(math.cos(math.tau * j / 8) * q, yy, math.sin(math.tau * j / 8) * q) for j in range(8)]
-            a0, a1, a2 = anel(w, s * 0.92), anel(w * 0.78, s * 1.12), anel(w * 0.3, s * 1.24)
-            for p, q in ((a0, a1), (a1, a2)):
-                for j in range(8): k.quad(p[(j + 1) % 8], p[j], q[j], q[(j + 1) % 8], cor)
-            k.pol(list(reversed(a2)), cor)
+            m = 7
+            anel = lambda q, yy: [(math.cos(math.tau * j / m) * q, yy, math.sin(math.tau * j / m) * q) for j in range(m)]
+            a0, a1 = anel(w, s * 0.92), anel(w * 0.62, s * 1.18)
+            for j in range(m): k.quad(a0[(j + 1) % m], a0[j], a1[j], a1[(j + 1) % m], cor)
+            k.pol(list(reversed(a1)), cor)
             b.g.pol(anel(w * 0.94, s * 0.925), brilho)
-            for j in range(3): b.g.blob((math.cos(j * 2.1) * w * 0.55, s * 1.15, math.sin(j * 2.1) * w * 0.55), w * 0.12, brilho, 0)
+            for j in range(3):
+                t = j * 2.1
+                c0 = Vector((math.cos(t) * w * 0.86, s * 1.07, math.sin(t) * w * 0.86))
+                o = Vector((-math.sin(t), 0, math.cos(t))) * w * 0.13
+                u = Vector((-math.cos(t) * 0.55, 0.6, -math.sin(t) * 0.55)) * w * 0.2
+                b.g.quad(c0 + o, c0 - o, c0 - o + u, c0 + o + u, brilho)
     if alcance > 0: luz(b, x, y + h * 1.4, z, brilho, alcance, 1.4, 0.05, 0.6)
 
 

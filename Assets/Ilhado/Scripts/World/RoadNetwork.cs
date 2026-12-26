@@ -49,7 +49,7 @@ namespace Ilhado
 
         public const float taper = 14f;
 
-        public bool Paved(Biome biome) => kind != RoadClass.Track && biome != Biome.Desert;
+        public bool Paved(Biome biome) => kind != RoadClass.Track && !biome.Earthen();
 
         public float WidthAt(float s)
         {
@@ -312,7 +312,7 @@ namespace Ilhado
 
         public bool Near(float x, float z, float margin) => cells.Count > 0 && Edge(x, z) < margin;
 
-        public bool Paved(float x, float z) => biome != Biome.Desert && cells.Count > 0 && Edge(x, z, out RoadLine line, out _) < 0f && (line == null || line.kind != RoadClass.Track);
+        public bool Paved(float x, float z) => !biome.Earthen() && cells.Count > 0 && Edge(x, z, out RoadLine line, out _) < 0f && (line == null || line.kind != RoadClass.Track);
 
         public bool Spot(int line, float s, float across, out Vector3 position, out float yaw)
         {

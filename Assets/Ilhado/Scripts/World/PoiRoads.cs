@@ -267,6 +267,9 @@ namespace Ilhado
             return length + penalty;
         }
 
+        float steepCap => settings.biome == Biome.Cavern ? 0.42f : steepLimit;
+        float gradeCap => settings.biome == Biome.Cavern ? 0.2f : gradeLimit;
+
         void BuildGrid()
         {
             float half = islandRadius * 1.04f + 24f;
@@ -302,7 +305,7 @@ namespace Ilhado
                     float dz = terrain.GetHeight(x, z + 3f) - terrain.GetHeight(x, z - 3f);
                     float steep = Mathf.Sqrt(dx * dx + dz * dz) / 6f;
                     cellSteep[cell] = steep;
-                    if (steep > steepLimit) block |= 4;
+                    if (steep > steepCap) block |= 4;
                     cellBlock[cell] = block;
                     cellZone[cell] = -1;
                 }

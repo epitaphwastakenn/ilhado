@@ -77,7 +77,7 @@ namespace Ilhado
             for (int i = 0; i < root.childCount; i++)
             {
                 Transform child = root.GetChild(i);
-                if (child == terrain.propsRoot || (terrain.water != null && terrain.water.transform.IsChildOf(child))) continue;
+                if (child == terrain.propsRoot || child == terrain.ceilingHolder || (terrain.water != null && terrain.water.transform.IsChildOf(child))) continue;
                 AddAll(child);
             }
             if (places == null || places.transform == root) return;

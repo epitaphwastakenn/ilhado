@@ -14,6 +14,7 @@ namespace Ilhado
 
         static readonly string[] islandCavePlants = { "Samambaia", "Grama", "Samambaia Grande", "Samambaia", "Grama", "Arbusto", "Cogumelos" };
         static readonly string[] tundraCavePlants = { "Grama Congelada", "Grama Congelada", "Grama Congelada", "Arbusto Nevado" };
+        static readonly string[] cavernCavePlants = { "Cogumelos", "Cogumelos Marrons", "Cogumelos" };
         static readonly string[] desertCavePlants = { "Capim Seco", "Capim Seco", "Arbusto Seco" };
 
         readonly List<CavePlant> cavePlants = new List<CavePlant>();
@@ -59,7 +60,7 @@ namespace Ilhado
 
         void DressCaves()
         {
-            string[] names = biome == Biome.Tundra ? tundraCavePlants : biome == Biome.Desert ? desertCavePlants : islandCavePlants;
+            string[] names = biome == Biome.Cavern ? cavernCavePlants : biome == Biome.Tundra ? tundraCavePlants : biome == Biome.Desert ? desertCavePlants : islandCavePlants;
             for (int p = 0; p < cavePlants.Count; p++)
             {
                 CavePlant plant = cavePlants[p];

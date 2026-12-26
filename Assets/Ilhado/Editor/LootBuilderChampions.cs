@@ -11,7 +11,7 @@ namespace Ilhado.EditorTools
             MapLoot[] maps = Maps().ToArray();
             foreach (MapLoot map in maps)
             {
-                Biome biome = map.id == "tundra" ? Biome.Tundra : map.id == "deserto" ? Biome.Desert : Biome.Island;
+                Biome biome = map.id == "tundra" ? Biome.Tundra : map.id == "deserto" ? Biome.Desert : map.id == CavernMap.id ? Biome.Cavern : Biome.Island;
                 foreach (string enemyId in AltarSystem.GuardiansOf(biome)) yield return WithClothes(Champion(enemyId, map, context), enemyId);
             }
         }

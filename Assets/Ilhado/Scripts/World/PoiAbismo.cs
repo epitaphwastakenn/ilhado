@@ -1,0 +1,172 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ilhado
+{
+    public static class PoiAbismo
+    {
+        const int deepest = 4;
+        const float lightReach = 15f;
+
+        public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner, GameObject[] variants)
+        {
+            GameObject piece = variants[Mathf.Abs(site.seed) % variants.Length];
+            yield return LoadPause.Run(Furnish(b, owner, piece, site.info.position, site.yaw, 0));
+            b.Frame(site.info.position, site.yaw);
+        }
+
+        public static IEnumerator<LoadPause> Furnish(PoiBuild b, PoiGenerator owner, GameObject prefab, Vector3 position, float yaw, int depth)
+        {
+            b.Frame(position, yaw);
+            GameObject instance = b.Place(prefab, Vector3.zero, 0f);
+            AbismoSet set = instance != null ? instance.GetComponent<AbismoSet>() : null;
+            if (set == null) yield break;
+            yield return LoadPause.slice;
+            AbismoPlaces.stands.Add(new AbismoStand { id = set.id, set = set, position = position, yaw = yaw, poi = b.poiIndex });
+            Skins(set);
+            for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);
+            Loot(b, owner, set);
+            for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
+            for (int i = 0; i < set.posts.Length; i++)
+            {
+                AbismoSet.Spot post = set.posts[i];
+                AbismoPlaces.posts.Add(new AbismoPost { enemyId = post.kind, position = b.World(post.position), yaw = b.yaw + post.yaw, leash = post.size.x > 0.5f ? post.size.x : 24f, poi = b.poiIndex });
+            }
+            for (int i = 0; i < set.papers.Length; i++)
+            {
+                AbismoSet.Spot paper = set.papers[i];
+                AbismoPlaces.papers.Add(new SecretPlace { tone = paper.kind, position = b.World(paper.position), yaw = b.yaw + paper.yaw, stand = paper.size.x });
+            }
+            for (int i = 0; i < set.torches.Length; i++) Torch(b, owner, set.torches[i]);
+            for (int i = 0; i < set.fires.Length; i++) b.Place(owner.campfirePrefab, set.fires[i].position, set.fires[i].yaw);
+            for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
+            for (int i = 0; i < set.drafts.Length; i++) CavernUpdraft.Raise(b.root, b.World(set.drafts[i].position), Mathf.Max(1.5f, set.drafts[i].size.x), Mathf.Max(4f, set.drafts[i].size.y));
+            for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
+            for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
+            for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
+            for (int i = 0; i < set.hums.Length; i++) Hum(b, set.hums[i]);
+            for (int i = 0; i < set.vehicles.Length; i++) Vehicle(b, owner, set.vehicles[i]);
+            yield return LoadPause.slice;
+            if (depth >= deepest) yield break;
+            for (int i = 0; i < set.pieces.Length; i++)
+            {
+                AbismoSet.Spot child = set.pieces[i];
+                GameObject[] variants = AbismoLibrary.Variants(child.kind);
+                if (variants.Length == 0) continue;
+                b.Frame(position, yaw);
+                Vector3 place = b.World(child.position);
+                if (child.size.x > 0.5f) place.y = b.terrain.GetHeight(place.x, place.z);
+                yield return LoadPause.Run(Furnish(b, owner, variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length], place, yaw + child.yaw, depth + 1));
+            }
+            b.Frame(position, yaw);
+        }
+
+        static void Skins(AbismoSet set)
+        {
+            for (int i = 0; i < set.skins.Length; i++)
+            {
+                AbismoSet.Skin skin = set.skins[i];
+                if (skin.renderer == null) continue;
+                Mesh mesh = skin.renderer.GetComponent<MeshFilter>().sharedMesh;
+                FarShapes.Add(skin.renderer, mesh, skin.layer == AbismoSet.furnitureLayer);
+                if (skin.layer == AbismoSet.shellLayer) continue;
+                Bounds room = skin.renderer.bounds;
+                float reach = skin.layer == AbismoSet.detailLayer ? AbismoReach.detailReach : AbismoReach.furnitureReach;
+                for (int a = 0; skin.layer == AbismoSet.furnitureLayer && a < set.areas.Length; a++)
+                {
+                    if (set.areas[a].open || set.areas[a].name != skin.block) continue;
+                    reach = AbismoReach.roomReach;
+                    break;
+                }
+                AbismoReach.Add(skin.renderer, room, reach);
+            }
+        }
+
+        static void Loot(PoiBuild b, PoiGenerator owner, AbismoSet set)
+        {
+            for (int i = 0; i < set.crates.Length; i++)
+            {
+                AbismoSet.Spot crate = set.crates[i];
+                owner.AddCrateSpot(b.poiIndex, b.World(crate.position), b.yaw + crate.yaw, crate.kind == "militar", TableOf(crate.kind));
+            }
+            for (int i = 0; i < set.rooms.Length; i++)
+            {
+                AbismoSet.Spot room = set.rooms[i];
+                owner.AddLootRoom(new PoiLootRoom { poiIndex = b.poiIndex, tag = RoomTag(room.kind), center = b.World(room.position), yaw = b.yaw + room.yaw, half = new Vector2(room.size.x * 0.5f, room.size.z * 0.5f), spots = Mathf.RoundToInt(room.size.y) });
+            }
+            for (int i = 0; i < set.tops.Length; i++)
+            {
+                AbismoSet.Spot top = set.tops[i];
+                owner.AddLootTop(new PoiLootTop { poiIndex = b.poiIndex, center = b.World(top.position), yaw = b.yaw + top.yaw, half = new Vector2(top.size.x * 0.5f, top.size.z * 0.5f) });
+            }
+            for (int i = 0; i < set.loots.Length; i++)
+            {
+                AbismoSet.Spot loot = set.loots[i];
+                AbismoPlaces.loots.Add(new LootSpot { position = b.World(loot.position), yaw = b.yaw + loot.yaw, space = Mathf.Max(0.6f, loot.size.x), tag = RoomTag(loot.kind), poiIndex = b.poiIndex, raised = loot.size.y > 0.5f });
+            }
+        }
+
+        public static string TableOf(string kind)
+        {
+            switch (kind)
+            {
+                case "castelo": return "crate_castelo";
+                case "nobre": return "crate_nobre";
+                case "mina": return "crate_mina";
+                case "vila": return "crate_vila";
+                case "medica": return "crate_pharmacy";
+                case "militar": return "military";
+                default: return null;
+            }
+        }
+
+        static LootTag RoomTag(string kind) => !string.IsNullOrEmpty(kind) && System.Enum.TryParse(kind, out LootTag tag) ? tag : LootTag.General;
+
+        static void Torch(PoiBuild b, PoiGenerator owner, AbismoSet.Spot torch)
+        {
+            GameObject instance = b.Place(owner.torchPrefab, torch.position, torch.yaw);
+            if (instance == null) return;
+            var light = instance.GetComponentInChildren<Light>(true);
+            if (light == null) return;
+            light.range = torch.size.x > 0.5f ? torch.size.x : lightReach;
+            if (torch.size.y > 0.05f) light.intensity = torch.size.y;
+        }
+
+        static void Mark(PoiBuild b, AbismoSet.Spot mark)
+        {
+            if (!System.Enum.TryParse(mark.kind, out Swatch swatch)) swatch = Swatch.CastleStoneDark;
+            if (mark.size.y > 0f) b.MarkRound(mark.position, mark.size.x * 0.5f, swatch);
+            else b.Mark(mark.position, mark.size.x, mark.size.z, mark.yaw, swatch);
+        }
+
+        static void Hum(PoiBuild b, AbismoSet.Spot hum)
+        {
+            if (!System.Enum.TryParse(hum.kind, out SfxId id)) return;
+            var host = new GameObject("Som " + hum.kind);
+            host.transform.SetParent(b.root, false);
+            host.transform.position = b.World(hum.position);
+            host.AddComponent<AbismoHum>().Setup(id, hum.size.x > 0.5f ? hum.size.x : 14f, hum.size.y > 0.01f ? hum.size.y : 0.5f);
+        }
+
+        static void Vehicle(PoiBuild b, PoiGenerator owner, AbismoSet.Spot spot) => owner.AddVehicleSpot(new VehicleSpot { kind = spot.kind, key = spot.kind + ":" + b.poiIndex, position = b.World(spot.position), rotation = b.rotation * Quaternion.Euler(0f, spot.yaw, 0f), paint = Swatch.MetalPlate, seed = PoiGoods.Seed(b, spot.position), poi = b.poiIndex });
+
+        public static void Hang(PoiBuild b, PoiGenerator owner, AbismoSet.Spot leaf)
+        {
+            Quaternion facing = Quaternion.Euler(0f, leaf.yaw, 0f);
+            Vector3 outward = facing * Vector3.forward;
+            Vector3 along = facing * Vector3.right;
+            float width = leaf.size.x;
+            float height = leaf.size.y;
+            bool metal = leaf.kind == "ferro";
+            bool wide = width > 1.45f;
+            int doorway = owner.AddDoorway(new PoiDoorway { poiIndex = b.poiIndex, position = b.World(leaf.position), rotation = Quaternion.LookRotation(b.WorldDirection(outward), Vector3.up), width = width, height = height, military = metal, interior = true });
+            float leafWidth = wide ? width * 0.5f - PoiDoors.gap * 1.5f : width - PoiDoors.gap * 2f;
+            for (int side = 0; side < (wide ? 2 : 1); side++)
+            {
+                Vector3 toward = side == 0 ? along : -along;
+                Vector3 hinge = leaf.position - toward * (width * 0.5f - PoiDoors.gap) + Vector3.up * PoiDoors.gap;
+                owner.AddDoorLeaf(new PoiDoorLeaf { doorway = doorway, hinge = b.World(hinge), along = b.WorldDirection(toward), outward = b.WorldDirection(outward), width = leafWidth, height = height - PoiDoors.gap * 2f, swatch = metal ? Swatch.MetalPlateDark : Swatch.WoodDark, metal = metal, seal = wide ? PoiDoors.gap * 1.5f : 0f, strip = wide && side == 0 });
+            }
+        }
+    }
+}

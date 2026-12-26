@@ -19,6 +19,7 @@ namespace Ilhado
             Game.data = this;
             Game.items = items;
             _ = CosmeticLibrary.instance;
+            CavernMap.Ensure(this);
         }
 
         void OnDestroy()

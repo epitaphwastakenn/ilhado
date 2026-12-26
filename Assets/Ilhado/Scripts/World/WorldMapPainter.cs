@@ -100,7 +100,7 @@ namespace Ilhado
         static void DrawRoads(IReadOnlyList<RoadSegment> roads, Color32[] pixels, int size, float half, float pixel, Biome biome)
         {
             if (roads == null) return;
-            Color32 roadColor = biome == Biome.Desert ? new Color32(150, 92, 62, 255) : biome == Biome.Tundra ? new Color32(122, 98, 78, 255) : new Color32(168, 122, 80, 255);
+            Color32 roadColor = biome == Biome.Desert ? new Color32(150, 92, 62, 255) : biome == Biome.Tundra ? new Color32(122, 98, 78, 255) : biome == Biome.Cavern ? new Color32(150, 146, 138, 255) : new Color32(168, 122, 80, 255);
             Color32 edgeColor = new Color32(70, 52, 38, 255);
             for (int r = 0; r < roads.Count; r++)
             {

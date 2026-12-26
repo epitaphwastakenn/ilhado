@@ -68,6 +68,8 @@ namespace Ilhado
         public ItemDefinition[] outfit = new ItemDefinition[0];
         public ItemDefinition[] optionalOutfit = new ItemDefinition[0];
         public float optionalChance = 0.5f;
+        public ItemDefinition heldItem;
+        public ItemDefinition[] heldChoices = new ItemDefinition[0];
         public GameObject hitVfxPrefab;
         public GameObject deathVfxPrefab;
         public GameObject aimVfxPrefab;
@@ -227,7 +229,8 @@ namespace Ilhado
                 }
             }
             EnemyGun gun = enemy.gun;
-            model.SetHeldItem(gun != null && !Holstered(gun) ? gun.item : null);
+            if (gun != null) model.SetHeldItem(Holstered(gun) ? null : gun.item);
+            else model.SetHeldItem(heldChoices != null && heldChoices.Length > 0 ? heldChoices[random.Next(heldChoices.Length)] : heldItem);
             model.SetDead(false);
             if (visual != null) renderers = visual.GetComponentsInChildren<Renderer>(true);
             PrepareBuffers();

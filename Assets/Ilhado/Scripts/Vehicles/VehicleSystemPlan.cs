@@ -82,7 +82,7 @@ namespace Ilhado
             }
             if (Roll(world, 44) < armorChance) PlaceOne(groups[(int)VehicleGroup.Armor]);
             if (Roll(world, 45) < warHelicopterChance && !PlaceOne(groups[(int)VehicleGroup.WarHelicopter])) StationHelicopter(spots, world);
-            if (Roll(world, 46) < jetChance && !PlaceOne(groups[(int)VehicleGroup.Jet])) StationJet(world);
+            if (!(Game.terrain != null && Game.terrain.hasCeiling) && Roll(world, 46) < jetChance && !PlaceOne(groups[(int)VehicleGroup.Jet])) StationJet(world);
         }
 
         static float Draw(Entry entry, int world) => Roll((entry.spot.seed & 0x7fffffff) % 9973 * 31 + world % 9973, 40);

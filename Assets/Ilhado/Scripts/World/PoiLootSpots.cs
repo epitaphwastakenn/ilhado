@@ -90,6 +90,7 @@ namespace Ilhado
                     }
                 }
             }
+            for (int i = 0; i < AbismoPlaces.loots.Count; i++) spots.Add(AbismoPlaces.loots[i]);
             poiStart = spots.Count;
             for (int i = 0; i < pois.removedCrates.Count; i++)
             {

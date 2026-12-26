@@ -10,6 +10,7 @@ namespace Ilhado
         public const float shotRange = 45f;
         public const float shotRangeMuffled = 15f;
         public const float zoneClearance = 25f;
+        const float roamerStep = 14f;
 
         public float cellSize = 4f;
         public float roamerInterval = 35f;
@@ -373,6 +374,7 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             float ground = position.y;
             if (terrain != null && terrain.isGenerated) ground = Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.WaterLevelAt(position.x, position.z) - 0.6f);
+            if (terrain != null && terrain.hasCeiling && position.y > ground + 2.5f && Physics.Raycast(position + Vector3.up * 1.2f, Vector3.down, out RaycastHit floor, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return floor.point + Vector3.up * 0.05f;
             var top = new Vector3(position.x, ground + 2.5f, position.z);
             if (Physics.Raycast(top, Vector3.down, out RaycastHit hit, 4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) ground = hit.point.y;
             return new Vector3(position.x, ground + 0.05f, position.z);
@@ -466,9 +468,11 @@ namespace Ilhado
             TerrainGenerator terrain = Game.terrain;
             if (terrain == null || !terrain.isGenerated) return false;
             float keepAway = roamerMinDistance * 0.7f;
-            for (int attempt = 0; attempt < 16; attempt++)
+            int attempts = terrain.hasCeiling ? 32 : 16;
+            for (int attempt = 0; attempt < attempts; attempt++)
             {
                 if (!terrain.TrySpawnPoint(around, roamerMinDistance, roamerMaxDistance, out Vector3 point)) continue;
+                if (terrain.hasCeiling && Mathf.Abs(point.y - around.y) > roamerStep) continue;
                 if (!terrain.IsLand(point.x, point.z)) continue;
                 if (Game.pois != null && Game.pois.IsSafeZone(point) || Deadzone.Contains(point, zoneClearance + 3.5f)) continue;
                 if (NearAnyPlayer(point, keepAway) || Game.building != null && Game.building.IsBuiltNear(point, 6f)) continue;
@@ -502,6 +506,7 @@ namespace Ilhado
                 if (enemy == null || string.IsNullOrEmpty(enemy.enemyId) || prefabs.ContainsKey(enemy.enemyId)) continue;
                 prefabs.Add(enemy.enemyId, prefab);
             }
+            CavernStandIns.Fill(prefabs);
         }
 
         void EnsureCells()

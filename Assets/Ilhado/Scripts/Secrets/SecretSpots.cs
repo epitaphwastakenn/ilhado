@@ -72,6 +72,7 @@ namespace Ilhado
             cards.AddRange(extraCards);
             papers.AddRange(pieces);
             papers.AddRange(extraPapers);
+            papers.AddRange(AbismoPlaces.papers);
         }
 
         static SecretPlace At(Deadzone.Shelter shelter, DeadzoneSet.Spot spot) => new SecretPlace { tone = spot.kind, position = shelter.World(spot.position), yaw = shelter.yaw + spot.yaw, stand = spot.size.x };

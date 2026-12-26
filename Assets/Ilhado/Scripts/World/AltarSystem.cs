@@ -62,6 +62,8 @@ namespace Ilhado
         static readonly string[] tundraGuardians = { "lobo", "yeti_jovem", "gosma_gelo", "cacador", "aranha_gelo", "assombracao" };
         static readonly string[] desertGuardians = { "escorpiao", "lagarto", "mumia", "bandido", "formiga_leao", "jarro_maldito" };
 
+        static readonly string[] cavernGuardians = { "armadura_oca", "cristalino", "cogumelao", "escavador", "aranha_geodo", "morcego_lume" };
+
         const string auraName = "AuraCampeao";
         static readonly Color furyColor = new Color(1f, 0.2f, 0.1f, 1f);
 
@@ -83,7 +85,7 @@ namespace Ilhado
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => instance = null;
 
-        public static string[] GuardiansOf(Biome biome) => biome == Biome.Tundra ? tundraGuardians : biome == Biome.Desert ? desertGuardians : islandGuardians;
+        public static string[] GuardiansOf(Biome biome) => biome == Biome.Tundra ? tundraGuardians : biome == Biome.Desert ? desertGuardians : biome == Biome.Cavern ? cavernGuardians : islandGuardians;
 
         public override void OnNetworkSpawn()
         {

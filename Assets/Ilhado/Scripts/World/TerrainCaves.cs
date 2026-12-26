@@ -27,7 +27,7 @@ namespace Ilhado
         byte[] caveCellOwner;
         byte[] caveCellFlags;
         bool[] caveOpenCells;
-        byte[] lidSwatches;
+        ushort[] lidSwatches;
         GameObject caveRoot;
 
         public IReadOnlyList<CaveLayout> caves => caveLayouts;
@@ -74,7 +74,7 @@ namespace Ilhado
             surfaceHeights = (float[])heights.Clone();
             caveCellOwner = new byte[cells * cells];
             caveCellFlags = new byte[cells * cells];
-            lidSwatches = new byte[cells * cells * 2];
+            lidSwatches = new ushort[cells * cells * 2];
             for (int c = 0; c < caveLayouts.Count; c++) Carve(caveLayouts[c], c);
             OpenCaves();
         }
@@ -342,15 +342,15 @@ namespace Ilhado
             int column = i * 2;
             float roll0 = WorldNoise.Hash01(column, j, rollSeed);
             float roll1 = WorldNoise.Hash01(column + 1, j, rollSeed);
-            lidSwatches[cell * 2] = (byte)PickSwatch(painter, cell, a, b, c, ia, ia + 1, ia + verts + 1, roll0, WorldNoise.Hash01(column, j, rollSeed + 1));
-            lidSwatches[cell * 2 + 1] = (byte)PickSwatch(painter, cell, a, c, d, ia, ia + verts + 1, ia + verts, roll1, WorldNoise.Hash01(column + 1, j, rollSeed + 1));
+            lidSwatches[cell * 2] = (ushort)PickSwatch(painter, cell, a, b, c, ia, ia + 1, ia + verts + 1, roll0, WorldNoise.Hash01(column, j, rollSeed + 1));
+            lidSwatches[cell * 2 + 1] = (ushort)PickSwatch(painter, cell, a, c, d, ia, ia + verts + 1, ia + verts, roll1, WorldNoise.Hash01(column + 1, j, rollSeed + 1));
             CaveLayout layout = caveLayouts[caveCellOwner[cell] - 1];
             float x = origin + (i + 0.5f) * step;
             float z = origin + (j + 0.5f) * step;
             float depth = layout.Depth(x, z);
             float tone = CaveLayout.Value(x * 0.09f, 1.3f, z * 0.09f, layout.seed);
-            triangleSwatches[cell * 2] = (byte)CaveFloorSwatch(layout.rock, depth, roll0, tone);
-            triangleSwatches[cell * 2 + 1] = (byte)CaveFloorSwatch(layout.rock, depth, roll1, tone);
+            triangleSwatches[cell * 2] = (ushort)CaveFloorSwatch(layout.rock, depth, roll0, tone);
+            triangleSwatches[cell * 2 + 1] = (ushort)CaveFloorSwatch(layout.rock, depth, roll1, tone);
         }
 
         bool CaveRockPaint(float x, float z, float slope, float roll, out Swatch swatch)

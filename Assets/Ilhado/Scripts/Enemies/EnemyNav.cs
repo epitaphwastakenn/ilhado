@@ -33,7 +33,8 @@ namespace Ilhado
         const float playerReach = 52f;
         const float enemyReach = 20f;
         const float floorDepth = -40f;
-        const float ceiling = 140f;
+        const float usualCeiling = 140f;
+        const float cavernCeiling = 200f;
         const int notWalkable = 1;
         const int queriesPerFrame = 5;
         const float queryBudget = 1.5f;
@@ -87,6 +88,7 @@ namespace Ilhado
         TerrainGenerator terrain;
         int worldSeed;
         MapDefinition worldMap;
+        float ceiling = usualCeiling;
         bool alive;
         float wantTimer;
         float signatureTimer;
@@ -168,6 +170,7 @@ namespace Ilhado
             terrain = Game.terrain;
             worldSeed = terrain.seed;
             worldMap = terrain.map;
+            ceiling = terrain.hasCeiling ? cavernCeiling : usualCeiling;
             float side = (Mathf.Max(terrain.islandRadius, terrain.boundaryRadius) + 8f) * 2f;
             bounds = new Bounds(new Vector3(0f, (floorDepth + ceiling) * 0.5f, 0f), new Vector3(side, ceiling - floorDepth, side));
             Setup(bodies[0], 0.285f, 1.7f, 0.44f, slimTile);
@@ -390,7 +393,7 @@ namespace Ilhado
             {
                 Collider solid = found[foundIndex];
                 found[foundIndex] = null;
-                if (solid != null && !doorLeaves.Contains(solid)) AddSource(drafting, solid);
+                if (solid != null && !doorLeaves.Contains(solid) && !terrain.IsCeilingCollider(solid)) AddSource(drafting, solid);
             }
             if (foundIndex >= foundCount)
             {
@@ -430,7 +433,7 @@ namespace Ilhado
             return x * x + z * z < DeadzoneGround.dryReach * DeadzoneGround.dryReach;
         }
 
-        static Vector3 CellCenter(Vector2Int index) => new Vector3((index.x + 0.5f) * cellSize, (floorDepth + ceiling) * 0.5f, (index.y + 0.5f) * cellSize);
+        Vector3 CellCenter(Vector2Int index) => new Vector3((index.x + 0.5f) * cellSize, (floorDepth + ceiling) * 0.5f, (index.y + 0.5f) * cellSize);
 
         static void AddSource(List<NavMeshBuildSource> sources, Collider solid)
         {

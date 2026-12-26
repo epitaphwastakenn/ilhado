@@ -72,6 +72,9 @@ namespace Ilhado
                 case Biome.Desert:
                     SetupDesert(random);
                     break;
+                case Biome.Cavern:
+                    SetupCavern(random);
+                    break;
                 default:
                     SetupIsland(random);
                     break;
@@ -87,6 +90,7 @@ namespace Ilhado
         public float Sample(float x, float z, out TerrainTraits traits)
         {
             traits = default;
+            if (biome == Biome.Cavern) return SampleCavern(x, z, ref traits);
             float warpX = x + noise.Sample(x * 0.004f + warpOffset.x, z * 0.004f + warpOffset.y) * 22f;
             float warpZ = z + noise.Sample(x * 0.004f + warpOffset.y + 31f, z * 0.004f + warpOffset.x + 17f) * 22f;
             float distance = Mathf.Sqrt(warpX * warpX + warpZ * warpZ);

@@ -20,6 +20,7 @@ namespace Ilhado
         {
             switch (biome)
             {
+                case Biome.Cavern:
                 case Biome.Desert: return new Look { board = Swatch.PlankLight, rim = Swatch.WoodDark, ink = Swatch.RootDark, post = Swatch.WoodDark, wood = true };
                 case Biome.Tundra: return new Look { board = Swatch.RoofBlue, rim = Swatch.White, ink = Swatch.White, post = Swatch.MetalPlate };
                 default: return new Look { board = Swatch.PaintGreen, rim = Swatch.White, ink = Swatch.White, post = Swatch.MetalPlate };
@@ -265,7 +266,7 @@ namespace Ilhado
 
         static void Rail(PoiBuild b, RoadLine line, float from, float to, int side)
         {
-            bool wood = b.biome == Biome.Desert;
+            bool wood = b.biome.Earthen();
             int posts = Mathf.Max(1, Mathf.RoundToInt((to - from) / 2.4f));
             Vector3 previous = Vector3.zero;
             for (int i = 0; i <= posts; i++)
@@ -312,9 +313,9 @@ namespace Ilhado
             var f = new ItemFrame(b, foot, Yaw(tangent));
             using (f.Fine())
             {
-                if (b.biome == Biome.Desert)
+                if (b.biome.Earthen())
                 {
-                    PoiProps.Stone(f, V(0f, 0.12f, 0f), V(0.44f, 0.36f, 0.4f), Swatch.PlasterWhite);
+                    PoiProps.Stone(f, V(0f, 0.12f, 0f), V(0.44f, 0.36f, 0.4f), b.biome == Biome.Cavern ? Swatch.CastleStoneLight : Swatch.PlasterWhite);
                     return;
                 }
                 f.Stand(V(0f, -0.2f, 0f), V(0.11f, 1.12f, 0.07f), 0.016f, Swatch.White);
@@ -330,7 +331,7 @@ namespace Ilhado
             var f = new ItemFrame(b, middle, Yaw(cap.outward));
             if (cap.radius > 5f)
             {
-                bool sand = b.biome == Biome.Desert;
+                bool sand = b.biome.Earthen();
                 Swatch stone = sand ? Swatch.Sandstone : b.biome == Biome.Tundra ? Swatch.StoneBlockDark : Swatch.StoneBlock;
                 f.Lathe(V(0f, -0.1f, 0f), 12, stackalloc Spin[] { new Spin(1.35f, 0f, stone), new Spin(1.35f, 0.38f, stone), new Spin(1.3f, 0.43f, PoiTones.Light(stone)), new Spin(1.12f, 0.43f, PoiTones.Light(stone)), new Spin(1.1f, 0.38f, sand ? Swatch.DesertSandDark : Swatch.Soil), new Spin(0f, 0.46f, sand ? Swatch.DesertSandDark : Swatch.Soil) });
                 b.Collide(middle + Vector3.up * 0.16f, V(2.3f, 0.5f, 2.3f));
@@ -341,7 +342,7 @@ namespace Ilhado
 
         public static void Barricade(PoiBuild b, Vector3 center, float yaw, float width)
         {
-            bool wood = b.biome == Biome.Desert;
+            bool wood = b.biome.Earthen();
             center.y = b.GroundAt(center.x, center.z);
             var f = new ItemFrame(b, center, yaw);
             int posts = Mathf.Max(2, Mathf.RoundToInt(width / 1.9f) + 1);

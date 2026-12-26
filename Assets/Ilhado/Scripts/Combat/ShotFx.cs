@@ -90,6 +90,10 @@ namespace Ilhado
                 case Swatch.GrassLight:
                 case Swatch.GrassMid:
                 case Swatch.GrassDark:
+                case Swatch.CavernGrass:
+                case Swatch.CavernGrassTip:
+                case Swatch.CavernMoss:
+                case Swatch.CavernMossDark:
                 case Swatch.Dirt:
                 case Swatch.Clay: return ShotSurface.Dirt;
                 case Swatch.LeafLight:

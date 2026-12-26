@@ -330,7 +330,7 @@ namespace Ilhado
             if (!usedBed) point = SpawnPointFor(player);
             player.ServerTeleport(point, FacingIsland(point));
             if (player.vitals != null) player.vitals.ServerReviveFull();
-            if (atBed && !usedBed && Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, "Você não tem cama (ou ela foi destruída). Renascendo na praia.", UiTheme.accent);
+            if (atBed && !usedBed && Game.chat != null) Game.chat.ServerNotify(player.OwnerClientId, Game.terrain != null && Game.terrain.biome == Biome.Cavern ? "Você não tem cama (ou ela foi destruída). Renascendo na margem do lago." : "Você não tem cama (ou ela foi destruída). Renascendo na praia.", UiTheme.accent);
         }
 
         public Vector3 SpawnPointFor(PlayerAgent player)

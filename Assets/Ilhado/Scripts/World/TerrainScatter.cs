@@ -169,6 +169,12 @@ namespace Ilhado
                     contrast = 1.7f;
                     treeLine = maxHeight * 0.62f;
                     break;
+                case Biome.Cavern:
+                    scale = 1f / 110f;
+                    bias = -0.2f;
+                    contrast = 1.5f;
+                    treeLine = maxHeight;
+                    break;
             }
             float treeBand = Mathf.Max(2f, maxHeight * 0.08f);
             float limit = (islandRadius + 8f) * (islandRadius + 8f);
@@ -188,6 +194,7 @@ namespace Ilhado
                     value -= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(22f, 38f, slope)) * 0.55f;
                     value *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(treeLine - treeBand, treeLine + treeBand, height));
                     value *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(beachHeight + 0.4f, beachHeight + 3.5f, height));
+                    if (biome == Biome.Cavern) value = (value + 0.52f * terrainShape.FungusAt(x, z)) * (1f - terrainShape.NadirAt(x, z)) - 0.3f * terrainShape.GeodeAt(x, z);
                     if (biome == Biome.Island && terrainShape.pondCount > 0)
                     {
                         float edge = terrainShape.PondEdgeDistance(x, z);

@@ -423,6 +423,8 @@ namespace Ilhado
                 if (fallback == null) fallback = candidate;
                 if (!string.IsNullOrEmpty(bossId) && boss.bossId == bossId) return candidate;
             }
+            string standIn = CavernStandIns.BossFor(bossId);
+            if (standIn != null) return PrefabFor(standIn);
             if (fallback != null && !string.IsNullOrEmpty(bossId)) Debug.LogWarning("[Chefes] Prefab do chefe \"" + bossId + "\" não encontrado; usando " + fallback.name + ".");
             if (fallback == null) Debug.LogWarning("[Chefes] Nenhum prefab de chefe registrado.");
             return fallback;

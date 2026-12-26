@@ -28,6 +28,7 @@ namespace Ilhado
             {
                 case Biome.Tundra: return Tundra(height, slope, normal, x, z, roll, shade, traits);
                 case Biome.Desert: return Desert(height, slope, normal, x, z, roll, shade, traits);
+                case Biome.Cavern: return Cavern(height, slope, x, z, roll, shade, traits);
                 default: return Island(height, slope, x, z, roll, shade, traits);
             }
         }
@@ -155,6 +156,42 @@ namespace Ilhado
             if (slope > 14f) return roll < 0.88f ? Swatch.DesertSand : Swatch.DesertSandDark;
             if (flats < 0.34f) return roll < 0.85f ? Swatch.DuneLight : Swatch.DesertSand;
             return roll < 0.88f ? Swatch.DesertSand : Swatch.DesertSandDark;
+        }
+
+        Swatch Cavern(float height, float slope, float x, float z, float roll, float shade, TerrainTraits traits)
+        {
+            float tone = Tone(x, z, roll, 0.034f, 57f);
+            if (height < 0.1f) return height < -5f ? (roll < 0.7f ? Swatch.CavernRockDark : Swatch.CavernMossDark) : roll < 0.6f ? Swatch.CavernRock : Swatch.CavernMossDark;
+            float rockLine = 42f + Jitter(shade, 7f);
+            bool nadir = traits.volcanic > 0.42f + Jitter(shade, 0.22f);
+            bool geode = traits.glacier > 0.4f + Jitter(shade, 0.2f);
+            bool fungus = traits.dune > 0.4f + Jitter(shade, 0.2f);
+            if (slope > rockLine || traits.mountain > 0.42f + Jitter(shade, 0.16f))
+            {
+                float wobble = noise.Sample(x * 0.028f + 7f, z * 0.028f + 19f) * 2.6f;
+                int band = Mathf.FloorToInt((height + wobble) / 5.5f);
+                int layer = ((band % 4) + 4) % 4;
+                if (nadir) return layer == 0 ? Swatch.NadirRedDark : roll < 0.7f ? Swatch.NadirCrust : Swatch.CavernRockDark;
+                if (geode && layer == 2 && roll < 0.55f) return Swatch.GeodePurple;
+                if (layer == 0) return roll < 0.8f ? Swatch.CavernRockDark : Swatch.CavernRock;
+                if (layer == 2) return roll < 0.75f ? Swatch.CavernRock : Swatch.CavernRockLight;
+                return roll < 0.8f ? Swatch.CavernRock : Swatch.CavernRockDark;
+            }
+            if (nadir) return tone < 0.36f ? Swatch.NadirCrust : tone < 0.6f ? Swatch.CavernRockDark : roll < 0.12f ? Swatch.NadirRedDark : Swatch.Cinder;
+            if (traits.canyon > 0.5f) return tone < 0.5f ? Swatch.CavernRock : tone < 0.72f ? Swatch.CavernRockDark : Swatch.CavernMossDark;
+            if (height < 1.5f + Jitter(roll, 0.5f)) return roll < 0.55f ? Swatch.CavernRockLight : roll < 0.8f ? Swatch.CavernRock : Swatch.CavernMossDark;
+            if (slope > rockLine - 12f) return tone < 0.45f ? Swatch.CavernRock : tone < 0.75f ? Swatch.CavernMossDark : Swatch.CavernRockLight;
+            if (geode)
+            {
+                if (tone < 0.34f) return Swatch.CavernRockDark;
+                return roll < 0.1f ? Swatch.GeodePurple : tone < 0.62f ? Swatch.CavernRock : Swatch.CavernRockLight;
+            }
+            if (fungus) return tone < 0.42f ? Swatch.CavernMossDark : tone < 0.74f ? Swatch.CavernMoss : Swatch.CavernGrass;
+            if (traits.plateau > 0.4f) return tone < 0.4f ? Swatch.CavernRock : tone < 0.7f ? Swatch.CavernRockLight : Swatch.CavernMoss;
+            float meadow = Patch(x, z, 0.0085f, 23f) + Jitter(shade, 0.1f);
+            if (meadow > 0.52f && slope < 27f) return roll < 0.66f ? Swatch.CavernGrass : roll < 0.9f ? Swatch.CavernMoss : Swatch.CavernGrassTip;
+            if (meadow < 0.36f) return tone < 0.5f ? Swatch.CavernRock : tone < 0.76f ? Swatch.CavernRockLight : Swatch.CavernMossDark;
+            return tone < 0.45f ? Swatch.CavernMossDark : tone < 0.8f ? Swatch.CavernMoss : Swatch.CavernRock;
         }
 
         float duneLeeX => shape.duneLee.x;

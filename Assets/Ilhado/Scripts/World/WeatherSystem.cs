@@ -179,6 +179,7 @@ namespace Ilhado
 
         public void ServerBegin(WeatherKind kind, float power, float duration, float heading)
         {
+            if (Game.terrain != null && Game.terrain.hasCeiling && kind != WeatherKind.Clear && kind != WeatherKind.Fog) kind = WeatherKind.Fog;
             if (!IsServer || !IsSpawned) return;
             restored = true;
             if (kind == WeatherKind.Clear)

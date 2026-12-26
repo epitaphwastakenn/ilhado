@@ -41,6 +41,8 @@ namespace Ilhado
 
         static readonly Vector4 islandDeadTip = new Vector4(0.6f, 0.5f, 0.25f, 0.8f);
         static readonly Vector4 tundraDeadTip = new Vector4(0.5f, 0.44f, 0.31f, 0.85f);
+        static readonly Vector4 cavernTip = new Vector4(0.3f, 0.86f, 0.74f, 0.5f);
+        static readonly Vector4 cavernDeadTip = new Vector4(0.5f, 0.12f, 0.16f, 0.7f);
         static readonly int tuftsId = Shader.PropertyToID("_Tufts");
         static readonly int startId = Shader.PropertyToID("_TuftStart");
         static readonly int reachId = Shader.PropertyToID("_GrassReach");
@@ -390,6 +392,7 @@ namespace Ilhado
         Vector4 TipOf(bool dead)
         {
             if (biome == Biome.Desert) return desertTip;
+            if (biome == Biome.Cavern) return dead ? cavernDeadTip : cavernTip;
             if (biome == Biome.Tundra) return dead ? tundraDeadTip : tundraTip;
             return dead ? islandDeadTip : islandTip;
         }
@@ -400,6 +403,7 @@ namespace Ilhado
             float lush = green * Mathf.Lerp(clumping.z, 1f, thick);
             if (biome == Biome.Tundra) return Mathf.Max(lush, color.b - color.r > 0.13f ? 0f : 0.11f * thick * thick);
             if (biome == Biome.Desert) return Mathf.Max(lush, 0.1f * thick * thick);
+            if (biome == Biome.Cavern) return Mathf.InverseLerp(0.06f, 0.2f, color.g - color.r) * Mathf.Lerp(clumping.z, 0.85f, thick);
             return lush;
         }
 

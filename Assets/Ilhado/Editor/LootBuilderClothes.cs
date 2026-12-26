@@ -10,6 +10,7 @@ namespace Ilhado.EditorTools
             {
                 case "tundra": return new[] { "camisa_xadrez", "calca_moletom", "camisa_xadrez", "macacao" };
                 case "deserto": return new[] { "regata", "poncho", "camisa_xadrez", "calca_social" };
+                case CavernMap.id: return new[] { "macacao", "calca_moletom", "poncho", "regata" };
                 default: return new[] { "camisa_florida", "regata", "calca_moletom", "camisa_xadrez" };
             }
         }
@@ -20,6 +21,7 @@ namespace Ilhado.EditorTools
             {
                 case "tundra": return new[] { "casaco_inverno", "casaco_inverno", "colete_cacador", "casaco_ladrao", "kilt" };
                 case "deserto": return new[] { "casaco_ladrao", "calca_larga", "terno", "colete_cacador", "calca_macacao" };
+                case CavernMap.id: return new[] { "casaco_inverno", "calca_macacao", "colete_cacador", "casaco_ladrao", "kilt" };
                 default: return new[] { "colete_salva_vidas", "terno", "casaco_ladrao", "calca_larga", "kilt" };
             }
         }

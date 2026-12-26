@@ -5,18 +5,20 @@ blocos, avisos, solidos_de = {}, [], []
 pasta = 'ABISMO/'
 
 estilos = {
-    'castelo': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete', 'StoneBlock'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.6, pedra=(0.7, 1.7), tinta=0.34, relevo=0.3, alto=0.055),
-    'forte': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust', 'Concrete'), raros=('ConcreteDark', 'Gravel', 'Scree'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.78, pedra=(0.9, 2.1), tinta=0.3, relevo=0.62, alto=0.085),
-    'escuro': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'RockMid', 'SlateRock', 'ConcreteDark'), raros=('RockDark', 'CavernRockLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=0.62, pedra=(0.7, 1.8), tinta=0.34, relevo=0.34, alto=0.06),
-    'fundacao': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'ConcreteDark', 'SlateRock'), raros=('RockDark', 'MossRock', 'BasaltLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=0.95, pedra=(1.1, 2.6), tinta=0.3, relevo=0.5, alto=0.11),
-    'sala': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.52, pedra=(0.6, 1.4), tinta=0.26, relevo=0.13, alto=0.035),
-    'nobre': dict(base='CastleStoneLight', tons=('FloorTile', 'Concrete', 'FloorTile'), raros=('CastleStone', 'StoneDust'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.6, pedra=(0.8, 1.7), tinta=0.24, relevo=0.1, alto=0.035),
-    'reboco': dict(base='PlasterWhite', tons=('Marble', 'PlasterWhite'), raros=('CastleStone', 'StoneDust', 'Scree'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.5, pedra=(0.5, 1.1), tinta=0.05, relevo=0.09, alto=0.03),
-    'reboco_creme': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterOchre'), raros=('CastleStone', 'StoneDust', 'Scree'), topo='CastleStoneLight', moldura='WoodDark', vao='PlasterCream', fiada=0.5, pedra=(0.5, 1.1), tinta=0.05, relevo=0.08, alto=0.03),
-    'cripta': dict(base='CavernRockLight', tons=('SlateRock', 'RockMid', 'StoneBlockDark'), raros=('CavernRock', 'CavernMossDark'), topo='CastleStoneDark', moldura='CastleStoneDark', vao='SlateRock', fiada=0.56, pedra=(0.6, 1.5), tinta=0.36, relevo=0.26, alto=0.05),
+    'castelo': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete', 'StoneBlock'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.66, pedra=(0.8, 1.9), tinta=0.18, relevo=0.21, alto=0.055),
+    'forte': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust', 'Concrete'), raros=('ConcreteDark', 'Gravel', 'Scree'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.86, pedra=(1.0, 2.4), tinta=0.16, relevo=0.38, alto=0.085),
+    'escuro': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'RockMid', 'SlateRock', 'ConcreteDark'), raros=('RockDark', 'CavernRockLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=0.7, pedra=(0.8, 2.0), tinta=0.16, relevo=0.16, alto=0.06),
+    'fundacao': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'ConcreteDark', 'SlateRock'), raros=('RockDark', 'MossRock', 'BasaltLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=1.0, pedra=(1.2, 2.8), tinta=0.18, relevo=0.36, alto=0.11),
+    'sala': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.6, pedra=(0.8, 1.7), tinta=0.13, relevo=0.05, alto=0.035),
+    'nobre': dict(base='CastleStoneLight', tons=('FloorTile', 'Concrete', 'FloorTile'), raros=('CastleStone', 'StoneDust'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.7, pedra=(0.9, 2.0), tinta=0.12, relevo=0.035, alto=0.035),
+    'reboco': dict(base='PlasterWhite', tons=('Marble', 'PlasterWhite'), raros=('CastleStone', 'StoneDust', 'Scree'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.5, pedra=(0.5, 1.1), tinta=0.03, relevo=0.04, alto=0.03),
+    'reboco_creme': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterOchre'), raros=('CastleStone', 'StoneDust', 'Scree'), topo='CastleStoneLight', moldura='WoodDark', vao='PlasterCream', fiada=0.5, pedra=(0.5, 1.1), tinta=0.03, relevo=0.045, alto=0.03),
+    'cripta': dict(base='CavernRockLight', tons=('SlateRock', 'RockMid', 'StoneBlockDark'), raros=('CavernRock', 'CavernMossDark'), topo='CastleStoneDark', moldura='CastleStoneDark', vao='SlateRock', fiada=0.62, pedra=(0.7, 1.7), tinta=0.18, relevo=0.12, alto=0.05),
     'caverna': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='CastleStoneDark', vao='CavernRock', fiada=0.8, pedra=(0.8, 1.8), tinta=0.3, relevo=0.2, alto=0.08),
     'tijolo': dict(base='Brick', tons=('Scree', 'Clay', 'TimberRed'), raros=('RoofShingleDark', 'CastleStone'), topo='CastleStone', moldura='CastleStone', vao='Brick', fiada=0.3, pedra=(0.4, 0.8), tinta=0.12, relevo=0.1, alto=0.025),
     'tabua': dict(base='PlankDark', tons=('WoodDark', 'PlankDark'), raros=('WoodLight', 'RoofShingleDark'), topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.28, pedra=(1.2, 3.0), tinta=0.4, relevo=0.12, alto=0.02),
+    'paredao': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=1.0, pedra=(1.3, 3.0), tinta=0.14, relevo=0.12, alto=0.075),
+    'nave': dict(base='CastleStoneLight', tons=('FloorTile', 'Concrete', 'StoneDust'), raros=('CastleStone', 'StoneBlock'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.95, pedra=(1.2, 2.6), tinta=0.1, relevo=0.03, alto=0.04),
     'liso': dict(base='CastleStone', tons=('CastleStone',), raros=('CastleStone',), topo='CastleStoneLight', moldura='CastleStoneLight', vao='CastleStone', fiada=1.0, pedra=(1, 2), tinta=0.0, relevo=0.0, alto=0.0)}
 sombras = {'CastleStone': 'CastleStoneDark', 'CastleStoneLight': 'CastleStone', 'CastleStoneDark': 'RockDark', 'CastleRoof': 'CastleRoofDark', 'CastleBanner': 'CastleBannerDark', 'AgedGold': 'AgedGoldDark', 'WoodLight': 'WoodDark', 'WoodDark': 'RoofShingleDark', 'HollowSteel': 'HollowSteelDark', 'PlankLight': 'PlankDark', 'PlankDark': 'WoodDark', 'CavernRock': 'CavernRockDark', 'CavernRockLight': 'CavernRock', 'Velvet': 'CastleBannerDark', 'ClothNavy': 'CastleRoofDark', 'MetalDark': 'Black'}
 
@@ -64,12 +66,12 @@ class Camada(Kit):
         a, b, d, e = (u0, v0, z), (u1, v0, z), (u1, v1, z), (u0, v1, z)
         f, g, h, i = (u0 + c, v0 + c, s), (u1 - c, v0 + c, s), (u1 - c, v1 - c, s), (u0 + c, v1 - c, s)
         borda = borda or cor
-        faces = [(f, g, h, i, cor), (a, b, g, f, borda), (b, d, h, g, borda), (d, e, i, h, borda), (e, a, f, i, borda)]
+        faces = [(f, g, h, i, cor), (a, b, g, f, borda), (d, e, i, h, borda)] + ([(b, d, h, g, borda), (e, a, f, i, borda)] if alto > 0.09 else [])
         for p, q, r, t, k in faces: self.quad(p, q, r, t, k) if lado > 0 else self.quad(p, t, r, q, k)
 
 
 class Bloco:
-    nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis'}
+    nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'pv': 'previa;%s'}
 
     def __init__(self, nome):
         self.nome, self.pilha, self.kits = nome, [Matrix()], {}
@@ -180,7 +182,7 @@ def curva_arco(tipo, w, alto, n):
     return [(-meia * math.cos(math.pi * i / (2 * n)), alto * math.sin(math.pi * i / (2 * n))) for i in range(2 * n + 1)]
 
 
-arcos = {'arco': 'arco', 'ogiva': 'ogiva', 'janela': 'ogiva', 'janela_arco': 'arco', 'vazia': 'ogiva', 'quebrada': 'ogiva', 'vitral': 'ogiva', 'portal': 'ogiva', 'portao': 'arco'}
+arcos = {'rosacea': 'arco', 'arco': 'arco', 'ogiva': 'ogiva', 'janela': 'ogiva', 'janela_arco': 'arco', 'vazia': 'ogiva', 'quebrada': 'ogiva', 'vitral': 'ogiva', 'portal': 'ogiva', 'portao': 'arco'}
 soltos = {'vao', 'porta', 'arco', 'ogiva', 'portal', 'portao'}
 
 
@@ -192,18 +194,25 @@ def fala(*partes): avisos.append(' '.join(str(p) for p in partes))
 
 def flecha(f):
     if f['tipo'] not in arcos: return 0.0
+    if f['tipo'] == 'rosacea': return f['w'] / 2
     if 'flecha' in f: return f['flecha']
     alto = f['w'] * (0.5 if arcos[f['tipo']] == 'arco' else 0.82)
     return min(alto, (f['hi'] - f['lo']) * 0.62)
 
 
+soterrado = [-0.35]
+
+
 def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
     if e['tinta'] <= 0 and e['relevo'] <= 0 or u1 - u0 < 0.3 or v1 - v0 < 0.25: return
+    base_y = (k.m @ Vector((u0, 0, z))).y
+    em_pe = abs((k.m.to_3x3() @ Vector((0, 1, 0))).y) > 0.99
     n = max(1, round((v1 - v0) / e['fiada']))
     h = (v1 - v0) / n
     m = 0.018
     for j in range(n):
         lo, hi = v0 + j * h, v0 + (j + 1) * h
+        if em_pe and base_y + hi < soterrado[0]: continue
         for a, c in livre(lo, hi):
             u = a - rng.random() * e['pedra'][0]
             while u < c - 0.05:
@@ -333,7 +342,7 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                 for lo, hi, e in faixas: cantaria(b.d, borda[0], borda[-1], lo - y0, hi - y0, livre(borda), z, sinal, e, rng, semente + (0 if sinal > 0 else 40), musgo if sinal > 0 else 0)
         molas = {}
         for f in fs:
-            if f['tipo'] in arcos: molas[round(f['c'] - f['w'] / 2, 3)] = molas[round(f['c'] + f['w'] / 2, 3)] = (f['hi'] - flecha(f), f['hi'])
+            if f['tipo'] in arcos: molas[round(f['c'] - f['w'] / 2, 3)] = molas[round(f['c'] + f['w'] / 2, 3)] = (f['hi'] - flecha(f) if f['tipo'] != 'rosacea' else f['lo'], f['hi'])
         for i in range(M + 1):
             j = 0
             while j < Q:
@@ -367,7 +376,8 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                 while k2 + 1 < M and (cheio[k2 + 1][j - 1] if j > 0 else False) == baixo and (cheio[k2 + 1][j] if j < Q else False) == cima: k2 += 1
                 y = vs[j]
                 x0, x1, w0, w1 = uf[i], uf[k2 + 1], ud[i], ud[k2 + 1]
-                if baixo: k.quad((x0, y, m), (x1, y, m), (w1, y, -m), (w0, y, -m), corte_topo if j == Q else ef['vao'])
+                if baixo:
+                    if not any(f['tipo'] == 'rosacea' and abs(f['c'] - (us[i] + us[k2 + 1]) / 2) < f['w'] / 2 and abs(f['lo'] - y) < 0.01 for f in fs): k.quad((x0, y, m), (x1, y, m), (w1, y, -m), (w0, y, -m), corte_topo if j == Q else ef['vao'])
                 else:
                     meio_u = (us[i] + us[k2 + 1]) / 2
                     if not any(f['tipo'] in arcos and abs(f['c'] - meio_u) < f['w'] / 2 and abs(f['hi'] - y) < 0.01 for f in fs): k.quad((x0, y, m), (w0, y, -m), (w1, y, -m), (x1, y, m), ef['vao'])
@@ -428,7 +438,7 @@ def paredes(b, pts, y0, h, t=0.6, furos=(), pula=(), cunhal=0.0, **op):
             cunhais(b, pts[i - 1], pts[i], pts[(i + 1) % n], y0, y0 + h - 0.02, t, cunhal)
 
 
-def cunhais(b, antes, p, depois, y0, y1, t, tamanho=0.9, cor='CastleStoneLight', sai=0.07, passo=0.62):
+def cunhais(b, antes, p, depois, y0, y1, t, tamanho=0.9, cor='CastleStoneLight', sai=0.07, passo=0.92):
     u, w = (Vector(antes) - Vector(p)).normalized(), (Vector(depois) - Vector(p)).normalized()
     virada = u.x * w.y - u.y * w.x
     if virada < 0.2: return
@@ -449,8 +459,8 @@ def cunhais(b, antes, p, depois, y0, y1, t, tamanho=0.9, cor='CastleStoneLight',
         k.quad(p3(q1, lo), p3(q2, lo), p3(q2, hi), p3(q1, hi), cor)
         k.quad(p3(i0, lo), p3(q0, lo), p3(q0, hi), p3(i0, hi), cor)
         k.quad(p3(q2, lo), p3(i2, lo), p3(i2, hi), p3(q2, hi), cor)
-        k.pol([p3(q0, hi), p3(q1, hi), p3(q2, hi), p3(i2, hi), p3(i1, hi), p3(i0, hi)], cor)
-        k.pol([p3(q0, lo), p3(i0, lo), p3(i1, lo), p3(i2, lo), p3(q2, lo), p3(q1, lo)], tom(cor))
+        k.quad(p3(q0, hi), p3(q1, hi), p3(i1, hi), p3(i0, hi), cor)
+        k.quad(p3(q1, hi), p3(q2, hi), p3(i2, hi), p3(i1, hi), cor)
 
 
 def fita(b, pts, y, h, sai, cor='CastleStoneLight', fechado=True, camada='k', baixo=None, desl=0.0, solido=False):
@@ -529,6 +539,7 @@ def reveste(b, p, e, rng, seed=1, camada='d'):
     ponto = lambda uu, vv, z: p[0].lerp(p[1], uu).lerp(p[3].lerp(p[2], uu), vv) + fora * z
     for r in range(m):
         v0, v1 = r / m, (r + 1) / m
+        if (k.m @ ponto(0.5, v1, 0)).y < soterrado[0]: continue
         u = -rng.random() * 0.5 / L
         while u < 1 - 0.1 / L:
             w = rng.uniform(*e['pedra']) / L
@@ -547,7 +558,7 @@ def reveste(b, p, e, rng, seed=1, camada='d'):
                 z = e['alto'] * rng.uniform(0.6, 1.3)
                 s = [ponto(u0 + (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v1 - (g + z) / H, z), ponto(u0 + (g + z) / L, v1 - (g + z) / H, z)]
                 k.quad(*s, cor)
-                for q0 in range(4): k.quad(q[q0], q[(q0 + 1) % 4], s[(q0 + 1) % 4], s[q0], cor)
+                for q0 in ((0, 2) if z < 0.1 else range(4)): k.quad(q[q0], q[(q0 + 1) % 4], s[(q0 + 1) % 4], s[q0], cor)
             else: k.quad(*[x + fora * 0.014 for x in q], cor)
 
 
@@ -660,17 +671,24 @@ def setor(b, x, z, r0, r1, a0, a1, y, t=0.3, cor='CastleStoneDark', y1=None, sol
     if solido: b.casco([p for v in (p0, p1, p2, p3) for p in (v, d(v))])
 
 
-def piso_redondo(b, x, z, r, y, t=0.3, cor='CastleStoneDark', n=16, furo_=None, teto=None, giro=0.0, r0=0.0, solido=True):
+def piso_redondo(b, x, z, r, y, t=0.3, cor='CastleStoneDark', n=16, furo_=None, teto=None, giro=0.0, r0=0.0, solido=True, piso=None):
+    def arco(a0, a1, dentro_, fora, lados, bordas=(False, False)):
+        m = max(1, round((a1 - a0) * n / 360))
+        for i in range(m): setor(b, x, z, dentro_, fora, a0 + (a1 - a0) * i / m, a0 + (a1 - a0) * (i + 1) / m, y, t, cor, teto=teto, lados=lados + ('a' if i == 0 and bordas[0] else '') + ('b' if i == m - 1 and bordas[1] else ''), solido=solido)
+    if furo_:
+        de, ate, raio = furo_
+        vao = (ate - de) % 360
+        arco(ate, ate + 360 - vao, r0, r, 'd' if r0 > 0 else '', (True, True))
+        if raio > max(0.05, r0): arco(de, de + vao, r0, raio, 'e' + ('d' if r0 > 0 else ''))
+    else: arco(giro - 180 / n, giro + 360 - 180 / n, r0, r, 'd' if r0 > 0 else '')
     passo = 360 / n
-    for i in range(n):
-        a0, a1 = giro + (i - 0.5) * passo, giro + (i + 0.5) * passo
-        meio = giro + i * passo
-        if furo_:
-            de, ate, raio = furo_
-            if (meio - de) % 360 <= (ate - de) % 360:
-                if raio > 0.05: setor(b, x, z, r0, raio, a0, a1, y, t, cor, teto=teto, lados='e', solido=solido)
-                continue
-        setor(b, x, z, r0, r, a0, a1, y, t, cor, teto=teto, lados='d' if r0 > 0 else '', solido=solido)
+    if piso:
+        def livre(u, w):
+            d = math.hypot(u - x, w - z)
+            if d > r * math.cos(math.pi / n) - 0.02 or d < r0: return False
+            if furo_ and d > furo_[2] - 0.02 and (math.degrees(math.atan2(u - x, w - z)) - furo_[0] + passo * 0.6) % 360 <= (furo_[1] - furo_[0]) % 360 + passo * 1.2: return False
+            return True
+        pavimento(b, x - r, x + r, z - r, z + r, y, dict(pisos[piso], lado=(1.5, 0.3), chance=0.7) if piso == 'tabua' else dict(pisos[piso], lado=(0.8, 0.8)), seed=round(x * 3 + y), dentro=livre)
 
 
 def fecha(nome, alisa=34, exporta=True, **dados):
@@ -681,5 +699,5 @@ def fecha(nome, alisa=34, exporta=True, **dados):
                 continue
             k.bake(alisa if tag in ('k', 'd', 'm') else 24 if tag in ('c', 'mc') else None)
     solids_to_objects()
-    if exporta: export(pasta + nome)
+    if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'sol', 'cheia', 'lampada'))])
     for a in dict.fromkeys(avisos): print('AVISO', a)

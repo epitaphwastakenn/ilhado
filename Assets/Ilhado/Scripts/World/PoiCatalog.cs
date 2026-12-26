@@ -8,15 +8,16 @@ namespace Ilhado
             {
                 case Biome.Tundra: return Tundra();
                 case Biome.Desert: return Desert();
+                case Biome.Cavern: return Cavern();
                 default: return Island();
             }
         }
 
-        public static PoiRule[] Extra(Biome biome, int generation) => generation >= 3 ? new[] { DeadZone(biome), Airfield(biome) } : generation >= 2 ? new[] { DeadZone(biome) } : new PoiRule[0];
+        public static PoiRule[] Extra(Biome biome, int generation) => biome == Biome.Cavern ? new PoiRule[0] : generation >= 3 ? new[] { DeadZone(biome), Airfield(biome) } : generation >= 2 ? new[] { DeadZone(biome) } : new PoiRule[0];
 
         public static PoiRule Airfield(Biome biome) => Rule(PoiKind.Airfield, 1, 0.3f, 0.84f, 0f, biome == Biome.Tundra ? "Aeródromo Polar" : biome == Biome.Desert ? "Pista do Escorpião" : "Base Aérea do Cabo");
 
-        public static PoiRule DeadZone(Biome biome) => Rule(PoiKind.DeadZone, 1, 0.34f, 0.8f, 0f, biome == Biome.Tundra ? "Usina Aurora" : biome == Biome.Desert ? "Instituto Meridiano" : "Perfuração Marulho");
+        public static PoiRule DeadZone(Biome biome) => Rule(PoiKind.DeadZone, 1, 0.34f, 0.8f, 0f, biome == Biome.Tundra ? "Usina Aurora" : biome == Biome.Desert ? "Instituto Meridiano" : biome == Biome.Cavern ? "Estação Nadir" : "Perfuração Marulho");
 
         static PoiRule[] Island()
         {
@@ -82,6 +83,49 @@ namespace Ilhado
                 Rule(PoiKind.SurvivorCamp, 5, 0.1f, 0.88f, 0f, "Acampamento da Caravana", "Abrigo do Cânion", "Refúgio das Dunas", "Fogueira do Viajante", "Barracas do Deserto"),
                 Rule(PoiKind.Cabin, 7, 0.1f, 0.88f, 0f, "Casebre do Garimpeiro", "Rancho do Coiote", "Casa do Poço", "Cabana do Cânion", "Posto do Fim do Mundo", "Casa da Duna", "Abrigo do Eremita")
             };
+        }
+
+        public static string CavernName(string id)
+        {
+            switch (id)
+            {
+                case "veu": return "O Véu";
+                case "cidadela": return "Cidadela Oca";
+                case "geodo": return "Campos de Geodo";
+                case "ponte": return "Ponte das Sentinelas";
+                case "nadir": return "Estação Nadir";
+                case "ferro": return "Terraço de Ferro";
+                case "afundado": return "Castelo Afundado";
+                case "bosque": return "Bosque Fúngico";
+                case "vila": return "Vila Candeia";
+                case "arena": return "Círculo do Juramento";
+                default: return "Feira da Candeia";
+            }
+        }
+
+        static PoiRule[] Cavern()
+        {
+            return new[]
+            {
+                Small(PoiKind.Landmark, "farol_lume", 16f, 0.3f, 0.46f, "Farol de Lume"),
+                Small(PoiKind.Landmark, "aqueduto", 24f, 0.34f, 0.86f, "Aqueduto Partido"),
+                Small(PoiKind.Landmark, "necropole", 22f, 0.4f, 0.9f, "Necrópole da Encosta"),
+                Small(PoiKind.Landmark, "circulo", 16f, 0.32f, 0.88f, "Roda de Pedra"),
+                Small(PoiKind.Landmark, "santuario", 11f, 0.32f, 0.88f, "Santuário das Três Velas", "Santuário Partido"),
+                Small(PoiKind.Outpost, "torre_vigia", 14f, 0.34f, 0.9f, "Torre da Vigília", "Torre Rachada"),
+                Small(PoiKind.Outpost, "posto_meridiano", 22f, 0.36f, 0.88f, "Posto Meridiano 7"),
+                Small(PoiKind.Outpost, "mina", 22f, 0.4f, 0.9f, "Boca da Mina"),
+                Small(PoiKind.Outpost, "moinho", 18f, 0.3f, 0.7f, "Moinho d'Água"),
+                Small(PoiKind.Cabin, "eremita", 12f, 0.34f, 0.88f, "Casa do Eremita"),
+                Small(PoiKind.Cabin, "capela", 15f, 0.32f, 0.88f, "Capela das Candeias"),
+                Rule(PoiKind.Camp, 5, 0.3f, 0.9f, 0f, "Colônia dos Morcegos", "Ninho de Cristal", "Roda dos Cogumelões", "Toca das Aranhas", "Fosso de Lume"),
+                Small(PoiKind.SurvivorCamp, "escavadores", 16f, 0.3f, 0.9f, "Acampamento de Escavadores", "Barracas do Poço 2", "Fogueira dos Perdidos")
+            };
+        }
+
+        static PoiRule Small(PoiKind kind, string layout, float footprint, float near, float far, params string[] names)
+        {
+            return new PoiRule { kind = kind, count = names.Length, minReach = near, maxReach = far, footprint = footprint, names = names, layouts = new[] { layout } };
         }
 
         static PoiRule Rule(PoiKind kind, int count, float near, float far, float spacing, params string[] names)

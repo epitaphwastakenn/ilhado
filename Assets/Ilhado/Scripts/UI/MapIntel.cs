@@ -49,6 +49,7 @@ namespace Ilhado
                 case PoiKind.Trader: return "Comerciante";
                 case PoiKind.BossArena: return "Arena do chefe";
                 case PoiKind.DeadZone: return "Zona Morta, exige máscara";
+                case PoiKind.Castle: return "Castelo com guarnição";
                 default: return "Marco";
             }
         }
@@ -71,6 +72,7 @@ namespace Ilhado
                 case PoiKind.Trader: return "$";
                 case PoiKind.BossArena: return "!";
                 case PoiKind.DeadZone: return "¤";
+                case PoiKind.Castle: return "♜";
                 default: return "♦";
             }
         }
@@ -93,6 +95,7 @@ namespace Ilhado
                 case PoiKind.Trader: return InventoryUi.coinColor;
                 case PoiKind.BossArena: return new Color(0.86f, 0.2f, 0.28f, 1f);
                 case PoiKind.DeadZone: return new Color(0.72f, 0.95f, 0.28f, 1f);
+                case PoiKind.Castle: return new Color(0.8f, 0.78f, 0.92f, 1f);
                 default: return new Color(0.46f, 0.82f, 1f, 1f);
             }
         }

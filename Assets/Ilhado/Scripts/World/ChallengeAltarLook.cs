@@ -67,7 +67,7 @@ namespace Ilhado
             looked = true;
             seenState = state.Value;
             Biome biome = Game.world != null && Game.world.map != null ? Game.world.map.biome : Biome.Island;
-            int skin = biome == Biome.Tundra ? 1 : biome == Biome.Desert ? 2 : 0;
+            int skin = biome == Biome.Tundra ? 1 : biome == Biome.Desert ? 2 : biome == Biome.Cavern ? (stones.Length > 3 ? 3 : 1) : 0;
             for (int i = 0; i < stones.Length; i++) if (stones[i] != null) stones[i].SetActive(i == skin);
             for (int i = 0; i < rings.Length; i++) if (rings[i] != null) rings[i].SetActive(i == skin);
             haloRest = halo.localPosition;
@@ -343,6 +343,7 @@ namespace Ilhado
                 model.ApplyProfile(face);
                 for (int i = 0; i < look.outfit.Length; i++) if (look.outfit[i] != null && look.outfit[i].isClothing) model.SetClothing(ItemRules.SlotFor(look.outfit[i].clothingSlot), look.outfit[i]);
                 if (template.guns != null && template.guns.Length > 0 && template.guns[0] != null) model.SetHeldItem(template.guns[0].item);
+                else if (look.heldItem != null) model.SetHeldItem(look.heldItem);
             }
             float size = Mathf.Clamp(1.75f / Mathf.Max(0.3f, Mathf.Max(template.height, template.radius * 2f)), 0.55f, 2f);
             echo.transform.localScale = body.localScale * size;

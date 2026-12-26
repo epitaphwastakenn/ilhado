@@ -76,6 +76,7 @@ namespace Ilhado
             switch (biome)
             {
                 case Biome.Desert: return new Tone { surface = Swatch.Clay, worn = Swatch.SandstoneDark, verge = Swatch.DesertSandDark, edge = Swatch.DesertSandDark, line = Swatch.Clay, border = Swatch.Sandstone };
+                case Biome.Cavern: return new Tone { surface = Swatch.CastleStoneDark, worn = Swatch.CavernRockLight, verge = Swatch.CavernRock, edge = Swatch.CastleStone, line = Swatch.CastleStoneDark, border = Swatch.CastleStone };
                 case Biome.Tundra: return new Tone { surface = Swatch.Asphalt, worn = Swatch.MetalDark, verge = Swatch.Gravel, edge = Swatch.SnowMid, line = Swatch.ClothYellow, border = Swatch.ClothWhite };
                 default: return new Tone { surface = Swatch.Asphalt, worn = Swatch.MetalDark, verge = Swatch.Gravel, edge = Swatch.Dirt, line = Swatch.ClothYellow, border = Swatch.ClothWhite };
             }
@@ -201,7 +202,7 @@ namespace Ilhado
             Tone tone = ToneFor(line.kind);
             int rows = stations.Count;
             bool marked = line.kind == RoadClass.Highway;
-            bool earth = biome == Biome.Desert;
+            bool earth = biome.Earthen();
             for (int k = 0; k + 1 < rows; k++)
             {
                 float s = (stations[k] + stations[k + 1]) * 0.5f;
@@ -346,6 +347,12 @@ namespace Ilhado
                     crown = Swatch.DesertSandDark;
                     rim = Swatch.DuneShadow;
                     break;
+                case Biome.Cavern:
+                    side = Swatch.CavernRock;
+                    rut = Swatch.CavernRockDark;
+                    crown = Swatch.CavernMossDark;
+                    rim = Swatch.CavernRock;
+                    break;
                 default:
                     side = Swatch.Dirt;
                     rut = Swatch.WoodDark;
@@ -391,10 +398,10 @@ namespace Ilhado
         {
             RoadLine main = network.lines[joint.main];
             RoadLine arm = network.lines[joint.arm];
-            bool earth = biome == Biome.Desert || main.kind == RoadClass.Track;
+            bool earth = biome.Earthen() || main.kind == RoadClass.Track;
             Tone tone = ToneFor(main.kind);
-            Swatch surface = main.kind == RoadClass.Track ? biome == Biome.Tundra ? Swatch.Gravel : biome == Biome.Desert ? Swatch.DesertSandDark : Swatch.Dirt : tone.surface;
-            Swatch rim = biome == Biome.Tundra ? Swatch.SnowMid : biome == Biome.Desert ? Swatch.DuneShadow : Swatch.Dirt;
+            Swatch surface = main.kind == RoadClass.Track ? biome == Biome.Tundra ? Swatch.Gravel : biome == Biome.Desert ? Swatch.DesertSandDark : biome == Biome.Cavern ? Swatch.CavernRock : Swatch.Dirt : tone.surface;
+            Swatch rim = biome == Biome.Tundra ? Swatch.SnowMid : biome == Biome.Desert ? Swatch.DuneShadow : biome == Biome.Cavern ? Swatch.CavernRock : Swatch.Dirt;
             Swatch verge = main.kind == RoadClass.Track ? rim : tone.verge;
             Swatch edge = main.kind == RoadClass.Track ? rim : tone.edge;
             float raise = main.kind == RoadClass.Track ? 0.045f : lift;
@@ -412,7 +419,7 @@ namespace Ilhado
             Vector2 rightEnd = tip + across * half;
             const int steps = 12;
             const int columns = 9;
-            bool rimmed = biome == Biome.Desert && main.kind != RoadClass.Track;
+            bool rimmed = biome.Earthen() && main.kind != RoadClass.Track;
             bool patched = (main.kind == RoadClass.Track) != (arm.kind == RoadClass.Track);
             var grid = new Vector3[steps + 1, columns + 1];
             Vector2 leftStart = EdgeOf(main, first, joint.side, 0f);

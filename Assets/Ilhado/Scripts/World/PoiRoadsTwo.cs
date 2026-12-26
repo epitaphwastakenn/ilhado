@@ -47,7 +47,7 @@ namespace Ilhado
         bool spare;
         bool forced;
 
-        static bool Hub(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Military || kind == PoiKind.Trader;
+        static bool Hub(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Military || kind == PoiKind.Trader || kind == PoiKind.Castle;
 
         static RoadClass BranchClass(PoiKind kind, int road)
         {
@@ -91,7 +91,7 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 sites[i].gates.Clear();
-                if (sites[i].info.kind != PoiKind.Town && sites[i].info.kind != PoiKind.Village) continue;
+                if (sites[i].info.kind != PoiKind.Town && sites[i].info.kind != PoiKind.Village || sites[i].gateYaws != null) continue;
                 PlanStreets(sites[i]);
                 Orient(sites[i]);
             }
@@ -205,12 +205,13 @@ namespace Ilhado
             spareLinks = 0;
             for (int i = 0; i < sites.Count; i++)
             {
-                if (Hub(sites[i].info.kind) && Spec(sites[i].info.kind, settings.biome).road > 0) Open(i);
+                if (Hub(sites[i].info.kind) && Spec(sites[i].info.kind, settings.biome).road > 0 && sites[i].layout != innerTrader) Open(i);
             }
             GrowTrunk();
             LinkSpares();
             FinishStreets();
             Branches();
+            if (settings.biome == Biome.Cavern) OpenRest();
             network.Index();
             Publish();
         }
@@ -262,6 +263,11 @@ namespace Ilhado
         void Open(int index)
         {
             PoiSite site = sites[index];
+            if (site.gateYaws != null)
+            {
+                OpenGates(index);
+                return;
+            }
             if (site.streets != null)
             {
                 for (int g = 0; g < site.streets.gates.Count; g++)
@@ -325,7 +331,7 @@ namespace Ilhado
             float steep = cellSteep[to];
             float slope = grade / (highway ? 0.05f : 0.065f);
             float cost = 1f + slope * slope * 0.5f + Mathf.Max(0f, steep - 0.08f) * (highway ? 16f : 11f);
-            if (grade > gradeLimit || steep > steepLimit)
+            if (grade > gradeCap || steep > steepCap)
             {
                 if (!forced) return -1f;
                 cost += 20f + grade * 40f + steep * 20f;
@@ -409,7 +415,7 @@ namespace Ilhado
             hubReady[site] = true;
             for (int i = 0; i < ports.Count; i++)
             {
-                if (ports[i].site != site || ports[i].used || sites[site].streets == null) continue;
+                if (ports[i].site != site || ports[i].used || !ManyGates(sites[site])) continue;
                 cellPort[ports[i].cell] = i + 1;
                 Seed(ports[i].cell, 0f);
             }
@@ -425,7 +431,7 @@ namespace Ilhado
                 for (int p = 0; p < ports.Count; p++) any |= ports[p].site == i && (sites[i].info.kind != PoiKind.Town || ZoneNear(ports[p].cell) == mainZone);
                 if (!any) continue;
                 if (sites[i].info.kind == PoiKind.Town) return i;
-                if (best < 0 && sites[i].streets != null) best = i;
+                if (best < 0 && ManyGates(sites[i])) best = i;
             }
             return best;
         }
@@ -480,7 +486,7 @@ namespace Ilhado
             forced = false;
             for (int i = 0; i < sites.Count; i++)
             {
-                if (!Hub(sites[i].info.kind) || hubReady[i]) continue;
+                if (!Hub(sites[i].info.kind) || hubReady[i] || sites[i].layout == innerTrader) continue;
                 roadFailures++;
                 warnings.Add("Sem estrada até " + sites[i].info.name);
             }
@@ -624,7 +630,7 @@ namespace Ilhado
             RoadJoint joint = network.joints[index];
             RoadLine road = network.lines[joint.main];
             RoadLine arm = network.lines[joint.arm];
-            if (road.startSite < 0 || sites[road.startSite].streets != null || road.startTip != RoadTip.Compound && road.startTip != RoadTip.Yard) return false;
+            if (settings.biome == Biome.Cavern || road.startSite < 0 || sites[road.startSite].streets != null || road.startTip != RoadTip.Compound && road.startTip != RoadTip.Yard) return false;
             float gate = road.startFlat;
             if (joint.along - gate > 95f || road.length - joint.along < 60f || arm.length < 60f) return false;
             for (int j = 0; j < road.joints.Count; j++)
@@ -766,6 +772,11 @@ namespace Ilhado
         {
             PoiSite site = sites[port.site];
             if (site.streets != null) return;
+            if (site.gateYaws != null)
+            {
+                if (!site.gates.Contains(port.point)) site.gates.Add(port.point);
+                return;
+            }
             if (site.info.kind != PoiKind.FishingCamp) site.yaw = Mathf.Atan2(port.outward.x, port.outward.y) * Mathf.Rad2Deg;
             site.gates.Clear();
             site.gates.Add(port.point);
@@ -794,7 +805,7 @@ namespace Ilhado
                 line.startFlat = slab ? 14f : 8f;
                 return;
             }
-            float depth = Driveway(site.info.kind, site.info.radius, settings.biome);
+            float depth = site.info.kind == PoiKind.Castle || site.info.kind == PoiKind.Town ? gateDriveway : Driveway(site.info.kind, site.info.radius, settings.biome);
             points.Add(port.point - port.outward * depth);
             points.Add(port.point - port.outward * (depth * 0.5f));
             points.Add(port.point);
@@ -1159,7 +1170,7 @@ namespace Ilhado
                 {
                     Port port = ports[i];
                     PoiSite site = sites[port.site];
-                    if (port.used || site.streets == null || !hubReady[port.site]) continue;
+                    if (port.used || !ManyGates(site) || !hubReady[port.site]) continue;
                     bool town = site.info.kind == PoiKind.Town;
                     if (town != (pass != 2) || town && port.main != (pass % 3 == 0)) continue;
                     if (town && !port.main && Facing(port)) continue;
@@ -1320,6 +1331,11 @@ namespace Ilhado
                 PoiSite site = sites[i];
                 PoiKindSpec spec = Spec(site.info.kind, settings.biome);
                 if (Hub(site.info.kind) || spec.road == 0) continue;
+                if (site.gateYaws != null)
+                {
+                    OpenGates(i);
+                    continue;
+                }
                 bool back = site.info.kind == PoiKind.FishingCamp;
                 float facing = back ? site.yaw + 180f : site.yaw;
                 for (int turn = 0; turn < (back ? 3 : 16); turn++)
@@ -1386,6 +1402,11 @@ namespace Ilhado
         void OpenWide(int index)
         {
             PoiSite site = sites[index];
+            if (site.gateYaws != null)
+            {
+                OpenGates(index);
+                return;
+            }
             for (int turn = 0; turn < 16; turn++)
             {
                 float yaw = site.yaw + turn * 22.5f;
@@ -1442,7 +1463,7 @@ namespace Ilhado
                 if (line == null) Reopen(best, tried);
                 else hubReady[site] = true;
             }
-            if (WideZone(kind) && !Reached(site)) FaceLevel(sites[site]);
+            if (WideZone(kind) && !Reached(site) && sites[site].gateYaws == null) FaceLevel(sites[site]);
             forced = false;
         }
 

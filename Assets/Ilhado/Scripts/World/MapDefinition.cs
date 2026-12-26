@@ -150,6 +150,7 @@ namespace Ilhado
                 case PoiKind.Outpost: return "outpost";
                 case PoiKind.GasStation: return "gasstation";
                 case PoiKind.DeadZone: return "deadzone";
+                case PoiKind.Castle: return "castle";
                 default: return "landmark";
             }
         }

@@ -556,6 +556,7 @@ namespace Ilhado
             {
                 case Biome.Tundra: return new Color(0.82f, 0.9f, 1f, 1f);
                 case Biome.Desert: return new Color(0.93f, 0.74f, 0.42f, 1f);
+                case Biome.Cavern: return new Color(0.42f, 0.86f, 0.95f, 1f);
                 default: return new Color(0.38f, 0.78f, 0.36f, 1f);
             }
         }

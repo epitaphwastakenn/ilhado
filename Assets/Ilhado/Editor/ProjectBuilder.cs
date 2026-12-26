@@ -39,6 +39,7 @@ namespace Ilhado.EditorTools
                 Step("CraftingBuilder", CraftingBuilder.Run);
                 Step("WorldBuilder", WorldBuilder.Run);
                 Step("DeadzoneBuilder", DeadzoneBuilder.Run);
+                Step("AbismoBuilder", AbismoBuilder.Run);
                 Step("GasMaskBuilder", GasMaskBuilder.Run);
                 Step("SecretBuilder", SecretBuilder.Run);
                 Step("MenuBuilder", MenuBuilder.Run);

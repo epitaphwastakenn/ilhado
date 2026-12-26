@@ -1,9 +1,9 @@
 from ABISMO_vaos import *
 
-estilos['ardosia'] = dict(base='CastleRoof', tons=('CastleRoof', 'RoofSlateDark', 'CastleRoofDark', 'CastleRoof', 'RoofSlateDark'), raros=('BossReserved05', 'RoofSlate'), topo='CastleRoofDark', moldura='CastleRoofDark', vao='WoodDark', fiada=0.5, pedra=(0.5, 1.2), tinta=0.42, relevo=0.4, alto=0.045)
+estilos['ardosia'] = dict(base='CastleRoof', tons=('CastleRoof', 'RoofSlateDark', 'CastleRoofDark', 'CastleRoof', 'RoofSlateDark'), raros=('BossReserved05', 'RoofSlate'), topo='CastleRoofDark', moldura='CastleRoofDark', vao='WoodDark', fiada=0.72, pedra=(0.9, 2.1), tinta=0.34, relevo=0.32, alto=0.05)
 estilos['ardosia_escura'] = dict(estilos['ardosia'], base='CastleRoofDark', tons=('CastleRoofDark', 'RoofSlateDark', 'SlateDark'), raros=('CastleRoof', 'CavernMossDark'))
 estilos['telha'] = dict(estilos['ardosia'], base='RoofTileDark', tons=('RoofTile', 'RoofTileDark', 'TimberRed'), raros=('RoofShingle', 'TimberRedDark'), topo='TimberRedDark')
-estilos['palha'] = dict(estilos['ardosia'], base='HayDark', tons=('Hay', 'HayDark', 'DryBush'), raros=('KhakiDark',), topo='DryBush', fiada=0.7, pedra=(0.9, 2.0))
+estilos['palha'] = dict(estilos['ardosia'], base='HayDark', tons=('Hay', 'HayDark', 'DryBush'), raros=('KhakiDark',), topo='DryBush', fiada=0.9, pedra=(1.1, 2.4))
 estilos['telha_madeira'] = dict(estilos['ardosia'], base='RoofShingleDark', tons=('RoofShingle', 'RoofShingleDark', 'WoodDark'), raros=('CavernMossDark', 'DeadWood'), topo='WoodDark')
 estilos['forro'] = dict(estilos['tabua'], tinta=0.3, relevo=0.0)
 
@@ -45,15 +45,13 @@ def ameias(b, pts, y, fora=0.0, t=0.5, h=1.05, alto=0.95, merlao=1.25, vao=0.8, 
                 k.tijolo(u - larg / 2, 0, -t / 2, u + larg / 2, a2, t / 2, cor, sem='b', topo=topo)
                 if solido: b.solido(u - larg / 2, 0, -t / 2, u + larg / 2, a2, t / 2)
                 if not quebra:
-                    d_ = b.d
-                    s = 0.07
-                    d_.tijolo(u - larg / 2 - s, a2 - 0.02, -t / 2 - s, u + larg / 2 + s, a2 + 0.1, t / 2 + s, topo)
-                    o = [(u - larg / 2 - s, a2 + 0.1, -t / 2 - s), (u - larg / 2 - s, a2 + 0.1, t / 2 + s), (u + larg / 2 + s, a2 + 0.1, t / 2 + s), (u + larg / 2 + s, a2 + 0.1, -t / 2 - s)]
-                    c0, c1 = (u - larg * 0.22, a2 + 0.28, 0), (u + larg * 0.22, a2 + 0.28, 0)
-                    d_.quad(o[1], o[2], c1, c0, topo)
-                    d_.quad(o[3], o[0], c0, c1, topo)
-                    d_.tri(o[0], o[1], c0, topo)
-                    d_.tri(o[2], o[3], c1, topo)
+                    v = 0.08
+                    o = [(u - larg / 2 - v, a2, -t / 2 - v), (u - larg / 2 - v, a2, t / 2 + v), (u + larg / 2 + v, a2, t / 2 + v), (u + larg / 2 + v, a2, -t / 2 - v)]
+                    c0, c1 = (u - larg * 0.25, a2 + 0.26, 0), (u + larg * 0.25, a2 + 0.26, 0)
+                    b.d.quad(o[1], o[2], c1, c0, topo)
+                    b.d.quad(o[3], o[0], c0, c1, topo)
+                    b.d.tri(o[0], o[1], c0, topo)
+                    b.d.tri(o[2], o[3], c1, topo)
     if friso: fita(b, pts, y - 0.02, 0.2, 0.09, topo, fechado, 'd', desl=fora + t / 2)
 
 
@@ -68,7 +66,7 @@ def matacaes(b, pts, y, sai=0.55, alto=0.95, passo=0.95, larg=0.36, cor='CastleS
         with b.frame(a[0], y, a[1], vento(a, c)):
             for q in range(m):
                 u = L * (q + 0.5) / m
-                p = [(-0.02, -alto), (sai * 0.3, -alto * 0.92), (sai * 0.38, -alto * 0.55), (sai * 0.72, -alto * 0.42), (sai * 0.8, -0.18), (sai, -0.02), (sai, 0.0), (-0.02, 0.0)]
+                p = [(-0.02, -alto), (sai * 0.36, -alto * 0.72), (sai * 0.78, -alto * 0.4), (sai, 0.0), (-0.02, 0.0)]
                 x0, x1 = u - larg / 2, u + larg / 2
                 for (z0, y0), (z1, y1) in zip(p[:-2], p[1:-1]): k.quad((x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1), cor)
                 k.pol([(x0, yy, zz) for zz, yy in p], cor)
@@ -147,7 +145,7 @@ def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=
         b.casco([Vector(p) for q in (linhas[1], linhas[3]) for p in q])
     comp = [0.0]
     for (r0, y0), (r1, y1) in zip(perfil, perfil[1:]): comp.append(comp[-1] + math.hypot(r1 - r0, y1 - y0))
-    m = max(3, round(comp[-1] / 0.62))
+    m = max(3, round(comp[-1] / 0.9))
 
     def em(s):
         for i in range(3):
@@ -162,8 +160,8 @@ def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=
         nx, ny = (y1 - y0) / d, (r0 - r1) / d
         for i in range(n):
             sorte = rng.random()
-            if sorte > e['tinta'] + e['relevo'] + 0.1: continue
-            partes = 2 if math.tau * r0 / n > 1.3 else 1
+            if sorte > e['tinta'] + e['relevo'] + 0.06: continue
+            partes = 2 if math.tau * r0 / n > 2.6 else 1
             a0, a1 = math.radians(giro) + math.tau * (i - 0.5) / n, math.radians(giro) + math.tau * (i + 0.5) / n
             for parte in range(partes):
                 if partes > 1 and rng.random() < 0.3: continue
@@ -410,7 +408,10 @@ def caracol(b, x, z, y0, y1, r0, r1, ang=0.0, sentido=1, espelho=0.21, piso=0.3,
         esq, dir_ = (a0, a1) if sentido > 0 else (a1, a0)
         setor(b, x, z, r0, r1, esq, dir_, y, 0.27, cor, solido=False, teto=lado, lados='abde' if miolo is False else 'abe' if r0 > 0.02 else 'ab')
         ya, yc = y0 + (i + 0.25) * r, y0 + (i + 1.25) * r if i < n - 1 else y1
-        b.casco([p for raio in (max(r0, 0.02), r1) for p in (q(a0, raio, ya), q(a1, raio, yc), q(a0, raio, ya - 0.32), q(a1, raio, yc - 0.32))])
+        if i % 2 == 0:
+            j = min(n, i + 2)
+            a2, yd = ang + sentido * j * da, y0 + (j + 0.25) * r if j < n else y1
+            b.casco([p for raio in (max(r0, 0.02), r1) for p in (q(a0, raio, ya), q(a2, raio, yd), q(a0, raio, ya - 0.32), q(a2, raio, yd - 0.32))] + [q((a0 + a2) / 2, r1, (ya + yd) / 2), q((a0 + a2) / 2, r1, (ya + yd) / 2 - 0.32)])
         if corrimao and i % 2 == 0: b.d.tube(q((a0 + a1) / 2, r0 + 0.08, y), q((a0 + a1) / 2, r0 + 0.08, y + 0.95), 0.03, None, 4, 'MetalDark', (False, False))
         if corrimao: b.d.tube(q(a0, r0 + 0.08, y - r + 0.95), q(a1, r0 + 0.08, y + 0.95), 0.04, None, 4, 'MetalDark', (False, False))
     if miolo is True and r0 > 0.05: b.k.tube((x, y0, z), (x, y1 + 1.0, z), r0, None, 10, lado, (False, True), solid=True)
@@ -456,12 +457,12 @@ def nervura(b, pts, larg=0.2, alto=0.2, cor='CastleStoneLight', camada='d', soli
         lado = lado.normalized() if lado.length > 1e-4 else Vector((1, 0, 0))
         baixo = d.cross(lado).normalized()
         if baixo.y > 0: baixo = -baixo
-        linhas.append([p + lado * larg / 2, p + lado * larg / 2 + baixo * alto * 0.7, p + baixo * alto, p - lado * larg / 2 + baixo * alto * 0.7, p - lado * larg / 2])
+        linhas.append([p + lado * larg / 2, p + lado * larg * 0.36 + baixo * alto, p - lado * larg * 0.36 + baixo * alto, p - lado * larg / 2])
     faces = []
     for a, c in zip(linhas, linhas[1:]):
-        for i in range(4):
+        for i in range(3):
             f = k.quad(a[i], c[i], c[i + 1], a[i + 1], cor)
-            faces.append((f, (a[i] + c[i + 1]) / 2 - (a[0] + a[4] + c[0] + c[4]) / 4))
+            faces.append((f, (a[i] + c[i + 1]) / 2 - (a[0] + a[3] + c[0] + c[3]) / 4))
     m = k.stack[-1].to_3x3()
     for f, fora in faces:
         f.normal_update()
@@ -490,7 +491,7 @@ def abobada(b, x0, x1, z0, z1, y, alto=1.6, cor='CastleStone', nerv='CastleStone
                 a, c, d, e = pt(s0, q0), pt(s1, q0), pt(s1, q1), pt(s0, q1)
                 if i == 0: k.tri(a, c, d, cor)
                 else: k.quad(a, c, d, e, cor)
-    diag = lambda sx, sz: [(cx + sx * mx * t, y + f(t) - 0.02, cz + sz * mz * t) for t in [1 - i / 6 for i in range(7)]]
+    diag = lambda sx, sz: [(cx + sx * mx * t, y + f(t) - 0.02, cz + sz * mz * t) for t in [1 - i / 4 for i in range(5)]]
     for sx in (-1, 1):
         for sz in (-1, 1): nervura(b, diag(sx, sz), 0.18, 0.2, nerv)
     if bordas:
@@ -564,7 +565,11 @@ def torre(b, x, z, r, y0, y1, t=0.8, n=None, giro=0.0, furos=(), fora='castelo',
     if ruina: return casca
     if topo in ('ameias', 'cone_ameias'):
         matacaes(b, casca, y1, sai, 0.95, 1.0)
-        if chao_topo: piso_redondo(b, x, z, r + sai, y1 + 0.22, 0.4, 'CastleStoneDark', n, furo_topo, giro=giro, teto='CastleStone')
+        if chao_topo:
+            if furo_topo:
+                piso_redondo(b, x, z, r - t + 0.25, y1 + 0.22, 0.4, 'CastleStoneDark', 24, furo_topo, giro=giro, teto='CastleStone')
+                piso_redondo(b, x, z, r + sai, y1 + 0.22, 0.4, 'CastleStoneDark', n, None, giro=giro, teto='CastleStone', r0=r - t + 0.1)
+            else: piso_redondo(b, x, z, r + sai, y1 + 0.22, 0.4, 'CastleStoneDark', n, None, giro=giro, teto='CastleStone')
         ameias(b, casca, y1 + 0.22, sai - 0.25, 0.45, merlao=1.15, vao=0.75, seed=seed, falhas=falhas)
     if topo in ('cone', 'cone_ameias'):
         rt = r + 0.05 if topo == 'cone' else r - 0.9
@@ -575,38 +580,108 @@ def torre(b, x, z, r, y0, y1, t=0.8, n=None, giro=0.0, furos=(), fora='castelo',
     return casca
 
 
-def escada_torre(b, x, z, ri, niveis, ang=0.0, sentido=1, larg=1.6, n=None, giro=0.0, cor_piso='CastleStoneDark', ultimo=True, corrimao=True, tetos=None, guarda=True, patamar=18.0, r_miolo=None):
-    n = n or 24
+class Volta(float):
+    def __new__(cls, inicio, fim, furo):
+        v = float.__new__(cls, fim % 360)
+        v.dados = dict(inicio=inicio, fim=fim, furo=furo)
+        return v
+
+    def __getitem__(self, chave): return self.dados[chave]
+
+
+def escada_torre(b, x, z, ri, niveis, ang=0.0, sentido=1, larg=1.6, n=None, giro=0.0, cor_piso='CastleStoneDark', ultimo=True, corrimao=True, guarda=True, patamar=18.0, r_miolo=None, pisos_=True, teto=None, piso=None, porta=None):
+    n = min(n or 16, 16)
     r0 = max(0.0, ri - larg) if r_miolo is None else r_miolo
+    if porta is not None: return caracol_portas(b, x, z, ri, niveis, porta, sentido, cor_piso, ultimo, teto)
     estreita = r0 < 0.7
     if estreita: r0 = 0.28
-    a, chegadas = ang, []
+    lista = list(ang) if hasattr(ang, '__len__') else None
+    a, voltas = lista[0] if lista else ang, []
     for i, (ya, yc) in enumerate(zip(niveis, niveis[1:])):
+        if lista and i < len(lista): a = lista[i]
         passos = max(1, math.ceil((yc - ya) / 0.215 - 1e-6))
         da = max(9.0, math.degrees(0.3 / ((r0 + ri) / 2))) if r0 < 0.6 else math.degrees(0.3 / ((r0 + ri) / 2))
         fim = caracol(b, x, z, ya, yc, r0, ri + 0.03, a, sentido, passos=passos, miolo=None, corrimao=corrimao and not estreita)
-        abre = min(300.0, da * math.ceil(2.45 / ((yc - ya) / passos)))
+        abre = min(300.0, da * math.ceil(2.5 / ((yc - ya) / passos)))
         de, ate = (fim - abre, fim) if sentido > 0 else (fim, fim + abre)
-        if i < len(niveis) - 2 or ultimo:
-            if estreita:
-                piso_redondo(b, x, z, ri + 0.1, yc, 0.3, cor_piso, n, ((de + 360 / n * 0.4) % 360, (ate - 360 / n * 0.4) % 360, 0.0), giro=giro)
-            else:
-                piso_redondo(b, x, z, ri + 0.1, yc, 0.3, cor_piso, n, ((de + 360 / n * 0.4) % 360, (ate - 360 / n * 0.4) % 360, r0), giro=giro)
-                if guarda:
-                    m = max(2, round((ate - de) / 14))
-                    pts = [ponto_em(x, z, de + (ate - de) * q / m, r0 - 0.08) for q in range(m + 1)]
-                    for p in pts: b.d.tube((p[0], yc, p[1]), (p[0], yc + 0.95, p[1]), 0.035, None, 4, 'MetalDark', (False, False))
-                    for p, q in zip(pts, pts[1:]):
-                        b.d.tube((p[0], yc + 0.95, p[1]), (q[0], yc + 0.95, q[1]), 0.045, None, 4, 'MetalDark', (False, False))
-                        b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 * 0.985 + x * 0.015, yc + 0.5, (p[1] + q[1]) / 2 * 0.985 + z * 0.015)])
-                    borda = de if sentido > 0 else ate
-                    p, q = ponto_em(x, z, borda, r0 - 0.08), ponto_em(x, z, borda, ri - 0.05)
-                    for yy in (0.5, 0.95): b.d.tube((p[0], yc + yy, p[1]), (q[0], yc + yy, q[1]), 0.035, None, 4, 'MetalDark', (False, False))
-                    b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 + 0.03, yc + 0.5, (p[1] + q[1]) / 2 + 0.03)])
-        chegadas.append(fim % 360)
+        aberto = (de % 360, ate % 360, 0.0 if estreita else r0)
+        voltas.append(Volta(a, fim, aberto))
+        if (i < len(niveis) - 2 or ultimo) and pisos_: piso_redondo(b, x, z, ri * 1.03 + 0.05, yc, 0.3, cor_piso, n, aberto, giro=giro, teto=teto, piso=piso)
+        if guarda and not estreita:
+            m = max(2, round((ate - de) / 14))
+            pts = [ponto_em(x, z, de + (ate - de) * q / m, r0 - 0.08) for q in range(m + 1)]
+            for p in pts: b.d.tube((p[0], yc, p[1]), (p[0], yc + 0.95, p[1]), 0.035, None, 4, 'MetalDark', (False, False))
+            for p, q in zip(pts, pts[1:]):
+                b.d.tube((p[0], yc + 0.95, p[1]), (q[0], yc + 0.95, q[1]), 0.045, None, 4, 'MetalDark', (False, False))
+                b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 * 0.985 + x * 0.015, yc + 0.5, (p[1] + q[1]) / 2 * 0.985 + z * 0.015)])
+            borda = de if sentido > 0 else ate
+            p, q = ponto_em(x, z, borda, r0 - 0.08), ponto_em(x, z, borda, ri - 0.05)
+            for yy in (0.5, 0.95): b.d.tube((p[0], yc + yy, p[1]), (q[0], yc + yy, q[1]), 0.035, None, 4, 'MetalDark', (False, False))
+            b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 + 0.03, yc + 0.5, (p[1] + q[1]) / 2 + 0.03)])
         a = fim + sentido * patamar
     if estreita: b.k.tube((x, niveis[0], z), (x, niveis[-1] + (1.0 if ultimo else 0.0), z), r0 + 0.02, None, 10, 'CastleStone', (False, True), solid=True)
-    return chegadas
+    return voltas
+
+
+def caracol_portas(b, x, z, ri, niveis, porta, sentido=1, cor_piso='CastleStoneDark', ultimo=True, teto=None, meio=34.0, r0=0.28):
+    portas = list(porta) if hasattr(porta, '__len__') else [porta] * len(niveis)
+    voltas = []
+    b.k.tube((x, niveis[0], z), (x, niveis[-1] + 1.0, z), r0 + 0.02, None, 8, 'CastleStone', (False, True), solid=True)
+    for i, (ya, yc) in enumerate(zip(niveis, niveis[1:])):
+        passos = max(1, math.ceil((yc - ya) / 0.215 - 1e-6))
+        arco = ((portas[i + 1] - portas[i]) * sentido) % 360 - 2 * meio
+        if arco < 60: arco += 360
+        while arco / passos < 9.4: arco += 360
+        a = portas[i] + sentido * meio
+        fim = a + sentido * arco
+        q = lambda ang, raio, y: Vector((x + math.sin(math.radians(ang)) * raio, y, z + math.cos(math.radians(ang)) * raio))
+        r, da = (yc - ya) / passos, arco / passos
+        partes = max(1, round(da / 14))
+        for s in range(passos):
+            for w in range(partes):
+                a0, a1 = a + sentido * (s + w / partes) * da, a + sentido * (s + (w + 1) / partes) * da
+                esq, dir_ = (a0, a1) if sentido > 0 else (a1, a0)
+                setor(b, x, z, r0, ri + 0.06, esq, dir_, ya + (s + 1) * r, 0.27, 'CastleStoneLight', solido=False, teto='CastleStone', lados=('a' if w == 0 else '') + ('b' if w == partes - 1 else ''))
+            if s % 2 == 0:
+                j = min(passos, s + 2)
+                a0, a2 = a + sentido * s * da, a + sentido * j * da
+                y0, y2 = ya + (s + 0.3) * r, ya + (j + 0.3) * r if j < passos else yc
+                pts = [q(a0 + (a2 - a0) * t, raio, y0 + (y2 - y0) * t - d) for t in (0, 0.5, 1) for raio in (r0, ri + 0.02) for d in (0, 0.32)]
+                b.casco(pts)
+        final = i == len(niveis) - 2
+        if not final or ultimo is not None:
+            de, ate = (fim, fim + 2 * meio) if sentido > 0 else (fim - 2 * meio, fim)
+            if final and ultimo is True:
+                cheio = 360 - max(120, da * math.ceil(2.7 / r))
+                de, ate = (de, de + cheio) if sentido > 0 else (ate - cheio, ate)
+            m = max(2, round((ate - de) / 24))
+            for w in range(m): setor(b, x, z, r0, ri + 0.06, de + (ate - de) * w / m, de + (ate - de) * (w + 1) / m, yc, 0.3, cor_piso, teto=teto or 'CastleStone', lados=('a' if w == 0 else '') + ('b' if w == m - 1 else ''))
+            if final and ultimo is True:
+                p0, p1 = q(ate if sentido > 0 else de, r0, yc), q(ate if sentido > 0 else de, ri, yc)
+                for yy in (0.5, 0.95): b.d.tube(p0 + Vector((0, yy, 0)), p1 + Vector((0, yy, 0)), 0.035, None, 4, 'MetalDark', (False, False))
+                b.casco([p + Vector((0, h, 0)) for p in (p0, p1) for h in (0, 1.0)] + [(p0 + p1) / 2 + Vector((0.04, 0.5, 0.04))])
+        voltas.append(Volta(a, fim, ((fim - 150) % 360, fim % 360, 0.0) if sentido > 0 else (fim % 360, (fim + 150) % 360, 0.0)))
+    return voltas
+
+
+def degraus(b, x, z, yaw, w=2.4, y0=0.0, y1=0.6, fundo=0.36, cor='CastleStoneLight', abre=0.3, base=0.0):
+    n = max(1, round((y1 - y0) / 0.2))
+    r = (y1 - y0) / n
+    with b.frame(x, 0, z, yaw):
+        for i in range(n):
+            f = (n - 1 - i)
+            b.k.tijolo(-w / 2 - f * abre, y0 + i * r, 0, w / 2 + f * abre, y0 + (i + 1) * r, base + (f + 1) * fundo, cor if i % 2 == 0 else 'CastleStone', sem='tb')
+        L = base + n * fundo
+        b.casco([(s * (w / 2 + 0.1), y, d) for s in (-1, 1) for y, d in ((y0 - 0.1, L + 0.15), (y1, base + fundo * 0.6), (y1, 0), (y0 - 0.1, 0))])
+
+
+def alinha(angulos, n):
+    passo = 360 / n
+    erro = lambda g: max(abs(((a - g + passo / 2) % passo) - passo / 2) for a in angulos)
+    return min((passo * q / 60 for q in range(60)), key=erro)
+
+
+def encaixa(ang, n, giro=0.0): return giro + round((ang - giro) * n / 360) * 360 / n
 
 
 def enxaimel(b, pts, y0, h, t=0.3, furos=(), passo=1.25, cor='WoodDark', sai=0.05, larg=0.2, diagonais=0.45, travessa=None, seed=1, pula=(), camada='d', dentro=False):

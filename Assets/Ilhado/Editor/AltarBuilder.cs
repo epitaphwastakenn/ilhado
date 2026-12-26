@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Unity.Netcode;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
@@ -22,7 +23,8 @@ namespace Ilhado.EditorTools
         const string solidPrefix = "Colisao_";
         const float beamHeight = 95f;
 
-        static readonly string[] skins = { "ilha", "tundra", "deserto" };
+        static readonly string[] skins = { "ilha", "tundra", "deserto", "abismo" };
+        static readonly Swatch[] cavernDye = { Swatch.SlateDark, Swatch.CastleStoneDark, Swatch.SlateRock, Swatch.CastleStone, Swatch.TundraRock, Swatch.CastleStoneLight, Swatch.Ice, Swatch.CavernMoss, Swatch.Snow, Swatch.CavernGrassTip, Swatch.MetalLight, Swatch.AgedGold, Swatch.MetalDark, Swatch.AgedGoldDark };
         static readonly Color violet = new Color(0.62f, 0.3f, 1f, 1f);
         static readonly Color pale = new Color(0.86f, 0.7f, 1f, 1f);
 
@@ -167,6 +169,22 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveMesh(mesh, meshFolder + "/" + name + ".asset");
         }
 
+        static void Dye(BlenderModel model)
+        {
+            foreach (BlenderPart part in model.parts)
+            {
+                for (int i = 0; i < part.uvs.Length; i++)
+                {
+                    for (int k = 0; k + 1 < cavernDye.Length; k += 2)
+                    {
+                        if ((part.uvs[i] - Palette.Uv(cavernDye[k])).sqrMagnitude > 0.0000001f) continue;
+                        part.uvs[i] = Palette.Uv(cavernDye[k + 1]);
+                        break;
+                    }
+                }
+            }
+        }
+
         static Mesh Single(BlenderModel model, string part) => BuildKit.SaveMesh(model.Part(part).ToMesh(part), meshFolder + "/" + part + ".asset");
 
         static void Solids(Transform root, BlenderModel model)
@@ -193,7 +211,9 @@ namespace Ilhado.EditorTools
             BlenderModel model = null;
             for (int i = 0; i < skins.Length; i++)
             {
-                model = BlenderModel.Load("CHEFES/altar_" + skins[i]);
+                bool own = File.Exists(BlenderModel.folder + "/CHEFES/altar_" + skins[i] + ".bytes");
+                model = BlenderModel.Load("CHEFES/altar_" + (own ? skins[i] : "tundra"));
+                if (!own) Dye(model);
                 altar.stones[i] = BuildKit.NewObject("Pedra_" + skins[i], root.transform, Layers.world);
                 BuildKit.AddMesh(altar.stones[i], Merge("Pedra_" + skins[i], model, "Pedra", "Cobertura"), lit);
                 altar.stones[i].SetActive(i == 0);

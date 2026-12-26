@@ -24,7 +24,7 @@ namespace Ilhado
                 if (cap.radius > 0f) Measure(streets, cap.point, cap.point, cap.radius, size, half, pixel);
             }
             var casing = new Color32(66, 50, 38, 255);
-            var dirt = network.biome == Biome.Tundra ? new Color32(150, 128, 108, 255) : network.biome == Biome.Desert ? new Color32(150, 92, 56, 255) : new Color32(174, 124, 78, 255);
+            var dirt = network.biome == Biome.Tundra ? new Color32(150, 128, 108, 255) : network.biome == Biome.Desert ? new Color32(150, 92, 56, 255) : network.biome == Biome.Cavern ? new Color32(158, 154, 146, 255) : new Color32(174, 124, 78, 255);
             var paved = new Color32(236, 226, 204, 255);
             var main = new Color32(250, 212, 122, 255);
             for (int i = 0; i < pixels.Length; i++)

@@ -48,6 +48,7 @@ namespace Ilhado.EditorTools
         public const string mapIlha = mapsFolder + "/Ilha.asset";
         public const string mapTundra = mapsFolder + "/Tundra.asset";
         public const string mapDeserto = mapsFolder + "/Deserto.asset";
+        public const string mapAbismo = mapsFolder + "/Abismo.asset";
 
         public const string playerPrefab = netPrefabs + "/Player.prefab";
         public const string worldStatePrefab = netPrefabs + "/WorldState.prefab";

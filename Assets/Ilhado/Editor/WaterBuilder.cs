@@ -20,7 +20,7 @@ namespace Ilhado.EditorTools
             TunePipeline();
             GameObject root = BuildKit.NewObject("Agua");
             var system = root.AddComponent<WaterSystem>();
-            system.looks = new[] { IslandLook(), TundraLook(), DesertLook() };
+            system.looks = new[] { IslandLook(), TundraLook(), DesertLook(), CavernLook() };
             system.foamTexture = WaterTextures.Foam();
             system.rippleTexture = WaterTextures.Ripples();
             system.sandMaterial = BuildKit.SaveAsset(NewMaterial("Ilhado/WaterSand", "AreiaMolhada"), sandMaterialPath);
@@ -130,6 +130,25 @@ namespace Ilhado.EditorTools
         static WaterSwell[] Swell(float scale, float heading)
         {
             return new[] { new WaterSwell(27f, heading + 20f, 0.17f * scale), new WaterSwell(16f, heading - 25f, 0.1f * scale), new WaterSwell(9.5f, heading + 62f, 0.055f * scale), new WaterSwell(6.1f, heading - 68f, 0.032f * scale) };
+        }
+
+        static WaterLook CavernLook()
+        {
+            return new WaterLook
+            {
+                biome = Biome.Cavern,
+                shallow = new Vector4(0.03f, 0.36f, 0.42f, 0.3f),
+                deep = new Vector4(0.004f, 0.05f, 0.14f, 0f),
+                absorb = new Vector4(0.5f, 0.085f, 0.05f, 0.16f),
+                murk = new Vector4(0.012f, 0.2f, 0.32f, 0f),
+                murkShape = new Vector4(0.05f, 0.04f, 0.6f, 2.8f),
+                freshShallow = new Vector4(0.03f, 0.34f, 0.42f, 0f),
+                freshDeep = new Vector4(0.005f, 0.06f, 0.16f, 0f),
+                freshMurk = new Vector4(0.012f, 0.19f, 0.3f, 0f),
+                foam = new Vector4(0.7f, 0.95f, 1f, 0.7f),
+                shine = new Vector4(1.4f, 0.6f, 0.7f, 1f),
+                swell = Swell(0.25f, 10f)
+            };
         }
 
         static WaterLook IslandLook()
