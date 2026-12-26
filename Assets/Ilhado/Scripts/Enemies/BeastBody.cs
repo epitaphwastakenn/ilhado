@@ -165,6 +165,14 @@ namespace Ilhado
             if (bone != null) enemy.headCenter = LocalOf(bone, offset);
         }
 
+        public void Crown(string boneName)
+        {
+            skull = Bone(boneName);
+            if (skull == null) return;
+            skullOffset = OffsetOf(skull, enemy.headCenter);
+            Focus(skull, enemy.headCenter);
+        }
+
         public void FocusHead() => FocusOffset(skull, skullOffset);
 
         public T[] Parts<T>() where T : Collider
@@ -252,6 +260,15 @@ namespace Ilhado
             block.SetColor(emissionId, glowBase[index] * strength);
             glows[index].SetPropertyBlock(block);
         }
+
+        public void Tone(int index, Color tone)
+        {
+            if (index >= glows.Length) return;
+            glowBase[index] = glows[index].sharedMaterial.GetColor(emissionId) * tone;
+            glowShown[index] = -1f;
+        }
+
+        public void Hurry(float rate) => playRate = rate;
 
         public void Kick(Vector3 worldDirection, float strength) => springSpeed += transform.InverseTransformDirection(worldDirection) * strength;
 

@@ -328,11 +328,15 @@ namespace Ilhado
                 PoiSite site = sites[i];
                 CreateGarrison(site);
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
+                else if (site.info.kind == PoiKind.Camp && CavernWilds.TryNest(site.layout, out string[] brood)) CreateCamp(site.info.position, 11f, brood, brood.Length);
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
                 else if (site.info.kind == PoiKind.Town) CreatePatrol(site, i);
                 else if (site.info.kind == PoiKind.DeadZone) CreateHorde(site);
                 else if (site.info.kind == PoiKind.Airfield) CreateCamp(PoiAirfield.Guarded(site), 32f, map.militaryEnemies, 9);
             }
+            if (terrain.biome != Biome.Cavern) return;
+            CastleGarrison wilds = CavernWilds.Create(this, terrain);
+            if (wilds != null) camps.Add(wilds);
         }
 
         public PoiInfo Nearest(Vector3 position)

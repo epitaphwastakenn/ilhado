@@ -49,10 +49,14 @@ namespace Ilhado
             return garrison;
         }
 
-        public static CastleGarrison CreateTest(List<AbismoPost> plan)
+        public static CastleGarrison CreateWild(List<AbismoPost> plan) => CreateLoose("Bichos soltos", plan);
+
+        public static CastleGarrison CreateTest(List<AbismoPost> plan) => CreateLoose("Guarnição de prova", plan);
+
+        static CastleGarrison CreateLoose(string label, List<AbismoPost> plan)
         {
             if (plan.Count == 0) return null;
-            CastleGarrison garrison = Make<CastleGarrison>("Guarnição de prova", plan[0].position, 40f, new[] { plan[0].enemyId }, 0);
+            CastleGarrison garrison = Make<CastleGarrison>(label, plan[0].position, 40f, new[] { plan[0].enemyId }, 0);
             garrison.alertRadius = 26f;
             for (int i = 0; i < plan.Count; i++) garrison.posts.Add(new Post { plan = plan[i] });
             return garrison;

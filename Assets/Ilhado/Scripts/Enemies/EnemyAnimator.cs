@@ -94,6 +94,7 @@ namespace Ilhado
         public SfxId deathSound = SfxId.Kill;
         public bool ownDeath;
 
+        public ItemDefinition swap { get; set; }
         public Vector3 poseOffset { get; set; }
         public Quaternion poseTilt { get; set; } = Quaternion.identity;
         public Vector3 poseScale { get; set; } = Vector3.one;
@@ -386,6 +387,12 @@ namespace Ilhado
 
         void CarryGun(bool aiming)
         {
+            if (swap != null)
+            {
+                model.SetHeldItem(swap);
+                model.handOnHolster = model.gunAtRest = false;
+                return;
+            }
             EnemyGun gun = enemy.gun;
             if (gun == null) return;
             bool holstered = !aiming && Holstered(gun);

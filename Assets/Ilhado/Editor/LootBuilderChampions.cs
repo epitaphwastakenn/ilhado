@@ -44,12 +44,14 @@ namespace Ilhado.EditorTools
                     Add(t, "kit_medico", 1, 2, 9f);
                     break;
                 case "bandido":
+                case "escavador":
                     Trophies(t, 1.3f, 1.8f, 9f);
                     Add(t, "rifle_alavanca", 1, 1, 7f);
                     Add(t, "escopeta_pump", 1, 1, 7f);
                     Add(t, "pistola_45", 1, 1, 5f);
                     Ammo(t, 30f, 0.4f, 0.8f, civilian, military);
-                    Add(t, "molotov", 1, 3, 9f);
+                    if (enemyId == "escavador") Add(t, "c4", 1, 1, 6f);
+                    else Add(t, "molotov", 1, 3, 9f);
                     Add(t, "coin", 60, 140, 14f);
                     Add(t, "polvora", 5, 12, 8f);
                     Add(t, "kit_medico", 1, 2, 9f);
@@ -57,6 +59,7 @@ namespace Ilhado.EditorTools
                 case "brutamonte":
                 case "yeti_jovem":
                 case "mumia":
+                case "cogumelao":
                     Trophies(t, 1.4f, 2f, 7f);
                     Add(t, "colete_tatico", 1, 1, 12f);
                     Add(t, "capacete", 1, 1, 12f);
@@ -82,6 +85,7 @@ namespace Ilhado.EditorTools
                 case "caranguejo_escudeiro":
                 case "escorpiao":
                 case "formiga_leao":
+                case "cristalino":
                     Trophies(t, 0.5f, 0.7f, 3f);
                     Add(t, "mod_espinhos", 1, 1, 6f);
                     Add(t, "mod_perfurante", 1, 1, 4f);
@@ -103,7 +107,7 @@ namespace Ilhado.EditorTools
                 default:
                     Trophies(t, 0.5f, 0.7f, 3f);
                     Beast(t, map, 34f);
-                    Add(t, enemyId == "pulga" ? "mod_botas_mola" : enemyId == "morcegao" ? "mod_vampiro" : "mod_pes_ligeiros", 1, 1, 7f);
+                    Add(t, enemyId == "pulga" ? "mod_botas_mola" : enemyId == "morcegao" || enemyId == "morcego_lume" ? "mod_vampiro" : "mod_pes_ligeiros", 1, 1, 7f);
                     Add(t, "pano", 5, 12, 10f);
                     Ammo(t, 20f, 0.35f, 0.7f, police, military);
                     Add(t, "coin", 40, 90, 14f);

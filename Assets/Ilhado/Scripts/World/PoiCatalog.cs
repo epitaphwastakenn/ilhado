@@ -118,7 +118,7 @@ namespace Ilhado
                 Small(PoiKind.Outpost, "moinho", 18f, 0.3f, 0.7f, "Moinho d'Água"),
                 Small(PoiKind.Cabin, "eremita", 12f, 0.34f, 0.88f, "Casa do Eremita"),
                 Small(PoiKind.Cabin, "capela", 15f, 0.32f, 0.88f, "Capela das Candeias"),
-                Rule(PoiKind.Camp, 5, 0.3f, 0.9f, 0f, "Colônia dos Morcegos", "Ninho de Cristal", "Roda dos Cogumelões", "Toca das Aranhas", "Fosso de Lume"),
+                new PoiRule { kind = PoiKind.Camp, count = CavernWilds.nests.Length, minReach = 0.3f, maxReach = 0.9f, names = new[] { "Colônia dos Morcegos", "Ninho de Cristal", "Roda dos Cogumelões", "Toca das Aranhas", "Fosso de Lume" }, layouts = CavernWilds.nests },
                 Small(PoiKind.SurvivorCamp, "escavadores", 16f, 0.3f, 0.9f, "Acampamento de Escavadores", "Barracas do Poço 2", "Fogueira dos Perdidos")
             };
         }

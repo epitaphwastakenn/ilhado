@@ -33,6 +33,11 @@ namespace Ilhado
         public float poolSeconds;
         public float poolRadius;
         public float poolDps;
+        public float poolSlow;
+        public float poolHeight;
+        public bool airborne;
+        public bool blast;
+        public float blastStructure;
         public DamageSource source;
         public ulong attackerId;
     }
@@ -58,6 +63,7 @@ namespace Ilhado
         }
 
         static EnemyLob runner;
+        static readonly Dictionary<ulong, float> snares = new Dictionary<ulong, float>();
 
         readonly List<Pending> pending = new List<Pending>();
         readonly List<Pool> pools = new List<Pool>();
@@ -67,6 +73,15 @@ namespace Ilhado
             if (!Game.isServer || Game.enemies == null) return;
             if (runner == null) runner = Game.enemies.gameObject.AddComponent<EnemyLob>();
             runner.pending.Add(new Pending { point = point, time = Time.time + seconds, impact = impact });
+        }
+
+        public static bool IsSnared(PlayerAgent player) => player != null && snares.TryGetValue(player.OwnerClientId, out float until) && Time.time < until;
+
+        static void Snare(PlayerAgent victim, float percent, float seconds)
+        {
+            if (!victim.isAlive) return;
+            victim.vitals.ApplySlow(percent, seconds);
+            snares[victim.OwnerClientId] = Time.time + seconds;
         }
 
         void OnEnable()
@@ -117,6 +132,12 @@ namespace Ilhado
 
         void Land(Pending shot)
         {
+            if (shot.impact.blast)
+            {
+                var template = new DamageInfo(shot.impact.damage, shot.point, Vector3.up, DamageSource.Explosion).WithAttacker(AttackerKind.Enemy, shot.impact.attackerId, 0);
+                DamageSystem.Explode(shot.point + Vector3.up * 0.25f, shot.impact.radius, shot.impact.damage, shot.impact.blastStructure, template);
+                return;
+            }
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {
@@ -125,8 +146,9 @@ namespace Ilhado
                 Vector3 push = victim.transform.position - shot.point;
                 push.y = 0f;
                 push = push.sqrMagnitude > 0.01f ? push.normalized : Vector3.forward;
-                if (!Hit(victim, shot.impact.damage, push, shot.impact)) continue;
-                if (shot.impact.slowPercent > 0f) victim.vitals.ApplySlow(shot.impact.slowPercent, shot.impact.slowSeconds);
+                float share = shot.impact.airborne && GasMask.TryWorn(victim, out _) ? 0.5f : 1f;
+                if (!Hit(victim, shot.impact.damage * share, push, shot.impact)) continue;
+                if (shot.impact.slowPercent > 0f) Snare(victim, shot.impact.slowPercent, shot.impact.slowSeconds);
                 if (shot.impact.knockback > 0f && victim.motor != null) victim.motor.ServerKnock(push * shot.impact.knockback);
             }
             if (shot.impact.poolSeconds <= 0f) return;
@@ -138,7 +160,9 @@ namespace Ilhado
             List<PlayerAgent> players = Game.players;
             for (int i = 0; i < players.Count; i++)
             {
-                if (Touches(players[i], pool.point, pool.impact.poolRadius, 0.9f)) Hit(players[i], pool.impact.poolDps * poolTick, Vector3.up, pool.impact);
+                if (!Touches(players[i], pool.point, pool.impact.poolRadius, pool.impact.poolHeight > 0f ? pool.impact.poolHeight : 0.9f) || pool.impact.airborne && GasMask.TryWorn(players[i], out _)) continue;
+                if (pool.impact.poolDps > 0f) Hit(players[i], pool.impact.poolDps * poolTick, Vector3.up, pool.impact);
+                if (pool.impact.poolSlow > 0f) Snare(players[i], pool.impact.poolSlow, poolTick * 1.5f);
             }
         }
 
@@ -161,6 +185,7 @@ namespace Ilhado
         static void ResetStatics()
         {
             runner = null;
+            snares.Clear();
         }
     }
 }
