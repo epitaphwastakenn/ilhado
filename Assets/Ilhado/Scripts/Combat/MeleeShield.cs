@@ -48,7 +48,7 @@ namespace Ilhado
             rest = Carry(-0.37f, -0.3f, 0.2f, new Vector3(-0.76f, 0.06f, 0.64f), new Vector3(-0.7f, -0.45f, -0.55f)),
             run = Carry(-0.36f, -0.24f, 0.24f, new Vector3(-0.86f, 0.1f, 0.5f), new Vector3(-0.6f, -0.4f, -0.7f)),
             low = Carry(-0.3f, -0.12f, 0.36f, new Vector3(-0.5f, 0.2f, 0.84f), new Vector3(-0.9f, -0.2f, -0.2f)),
-            guard = Carry(-0.08f, 0.02f, 0.24f, new Vector3(0f, 0.05f, 1f), new Vector3(-0.62f, -0.12f, 0.78f)),
+            guard = Carry(-0.08f, -0.04f, 0.25f, new Vector3(0f, 0.05f, 1f), new Vector3(-0.62f, -0.12f, 0.78f)),
             cover = Carry(-0.14f, -0.06f, 0.24f, new Vector3(-0.2f, 0.06f, 0.97f), new Vector3(-0.72f, -0.25f, 0.6f)),
             open = Carry(-0.42f, -0.12f, 0.12f, new Vector3(-0.9f, 0.1f, 0.4f), new Vector3(-0.6f, -0.5f, -0.6f)),
             chamber = Carry(-0.16f, -0.05f, 0.14f, new Vector3(-0.2f, 0.04f, 0.96f), new Vector3(-0.8f, -0.2f, 0.4f)),
