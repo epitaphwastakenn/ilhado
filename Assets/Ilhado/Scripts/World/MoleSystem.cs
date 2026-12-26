@@ -114,6 +114,18 @@ namespace Ilhado
             return active >= maxMoles ? "Todas as Toupeiras estão cavando. Tente daqui a pouco" : null;
         }
 
+        string Crossed(Vector3 floor)
+        {
+            for (int i = 0; i < moles.Count; i++)
+            {
+                MoleData mole = moles[i];
+                MolePath path = PathOf(mole);
+                if (path == null || clock - mole.time > MolePlan.EndOf(mole, path.run) + 1f) continue;
+                if ((mole.target - floor).sqrMagnitude < 14f * 14f) return "Já tem uma Toupeira cavando para cá";
+            }
+            return null;
+        }
+
         public void RequestDrill(Vector3 target, Vector3 from)
         {
             if (IsSpawned) DrillRpc(target, from);
@@ -150,7 +162,14 @@ namespace Ilhado
         public string Survey(Vector3 spot, Vector3 caller, out Vector3 floor, out CaveLayout cave, out MoleRoute route)
         {
             route = default;
-            if (!MoleScout.Settle(spot, out floor, out cave)) return CavernSky.active ? "A Toupeira precisa de rocha em volta: marque dentro de uma gruta" : "Só funciona debaixo da terra: marque dentro de uma caverna";
+            if (!MoleScout.Settle(spot, out floor, out cave))
+            {
+                if (Game.terrain == null || !Game.terrain.hasCeiling) return "Só funciona debaixo da terra: marque dentro de uma caverna";
+                floor = new Vector3(spot.x, Game.terrain.GetHeight(spot.x, spot.z), spot.z);
+                string barred = MoleScout.Barred(floor) ?? Busy(null) ?? Crossed(floor);
+                if (barred != null) return barred;
+                return MoleScout.Surface(floor, caller, out route) ? null : "A Toupeira não cabe aqui: marque um chão mais aberto";
+            }
             string blocked = MoleScout.Blocked(floor, cave) ?? Busy(cave);
             if (blocked != null) return blocked;
             return MoleScout.Find(cave, floor, caller, out route) ? null : "A rocha em volta é fina demais. Marque outro ponto";

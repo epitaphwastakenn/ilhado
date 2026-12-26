@@ -104,7 +104,7 @@ namespace Ilhado
                 MoleSegment segment = rig.segments[i];
                 float front = phase.tip - segment.front * mole.scale;
                 float back = phase.tip - segment.back * mole.scale;
-                bool near = front > (age >= MolePlan.warning ? -Mathf.Min(mole.solid, MoleBreach.tunnelDepth) : -2.4f);
+                bool near = front > (age >= MolePlan.warning ? -Mathf.Min(mole.rock, MoleBreach.tunnelDepth) : -2.4f);
                 if (segment.root.gameObject.activeSelf != near) segment.root.gameObject.SetActive(near);
                 if (!near) continue;
                 path.Pose(front, back, out Vector3 position, out Quaternion rotation);
@@ -160,7 +160,7 @@ namespace Ilhado
                 if (breach.opening != null)
                 {
                     Vector3 size = library.breach.opening.transform.localScale;
-                    size.z *= Mathf.Clamp01((mole.solid - 0.4f) / (MoleBreach.tunnelDepth * mole.scale));
+                    size.z *= Mathf.Clamp01((mole.rock - 0.4f) / (MoleBreach.tunnelDepth * mole.scale));
                     breach.opening.transform.localScale = size;
                 }
             }
@@ -338,7 +338,7 @@ namespace Ilhado
         {
             TerrainGenerator terrain = Game.terrain;
             int index = terrain.CaveIndexAt(core);
-            if (index < 0) return 4f;
+            if (index < 0) return terrain.hasCeiling ? 11f : 4f;
             return Mathf.Clamp(-MoleScout.FieldOf(terrain.caves[index]).Gap(core.x, core.z) + 1f, 3f, 14f);
         }
 

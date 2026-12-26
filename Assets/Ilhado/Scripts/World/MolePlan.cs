@@ -18,6 +18,8 @@ namespace Ilhado
         public byte hull;
 
         public float health01 => hull / 200f;
+        public float rock => Mathf.Abs(solid);
+        public bool surfaced => solid < 0f;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

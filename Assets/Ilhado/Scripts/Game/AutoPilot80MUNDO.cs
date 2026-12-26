@@ -21,14 +21,22 @@ namespace Ilhado
             Mode("mundoCorrente", Drafts);
             Mode("mundoAtaque", Strikes);
             Mode("mundoTravessia", Crossing);
+            Mode("mundoTudo", Photos, Strikes, Drafts);
         }
 
-        static void Mode(string flag, System.Func<AutoPilot, PlayerAgent, IEnumerator> run)
+        static IEnumerator Sequence(AutoPilot pilot, PlayerAgent player, System.Func<AutoPilot, PlayerAgent, IEnumerator>[] runs)
+        {
+            pilot.Once("timeout");
+            for (int i = 0; i < runs.Length; i++) yield return runs[i](pilot, player);
+            pilot.Leave();
+        }
+
+        static void Mode(string flag, params System.Func<AutoPilot, PlayerAgent, IEnumerator>[] runs)
         {
             AutoPilot.RegisterMode(flag, (pilot, player, t) =>
             {
                 if (t < 1.5f || !pilot.Once(flag)) return;
-                pilot.StartCoroutine(run(pilot, player));
+                pilot.StartCoroutine(Sequence(pilot, player, runs));
             });
         }
 
@@ -109,16 +117,14 @@ namespace Ilhado
 
         static IEnumerator Photos(AutoPilot pilot, PlayerAgent player)
         {
-            pilot.Once("timeout");
             player.vitals.godMode = true;
             if (Game.terrain.shape.cavernSites.Count == 0)
             {
                 pilot.Note("FALHA este mapa não é o abismo");
-                pilot.Leave();
                 yield break;
             }
-            string only = Option("-so", string.Empty);
-            foreach (string part in Option("-hora", "0.45").Split(','))
+            string only = Option("-vistas", string.Empty);
+            foreach (string part in Option("-horas", "0.45").Split(','))
             {
                 float phase = float.Parse(part, CultureInfo.InvariantCulture);
                 string prefix = phase < 1f ? "d_" : "n_";
@@ -136,14 +142,13 @@ namespace Ilhado
                     if (only.Length > 0 && !only.Contains(view.name.Substring(0, 1))) continue;
                     Vector3 way = view.look - view.eye;
                     player.ServerTeleport(view.eye, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
-                    yield return new WaitForSeconds(0.9f);
+                    yield return new WaitForSeconds(0.6f);
                     pilot.DroneShot(prefix + view.name, view.eye, view.look, view.fov, 1000f);
                     yield return null;
                 }
             }
             if (only.Length == 0 || only.Contains("z")) Map(pilot);
             pilot.Note("OK fotos do mundo");
-            pilot.Leave();
         }
 
         static void Map(AutoPilot pilot)
@@ -164,6 +169,7 @@ namespace Ilhado
         static IEnumerator Drafts(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            player.vitals.godMode = false;
             int fine = 0;
             int count = CavernUpdraft.all.Count;
             for (int i = 0; i < count; i++)
@@ -181,7 +187,7 @@ namespace Ilhado
                 {
                     peak = Mathf.Max(peak, player.transform.position.y);
                     if (took <= 0f && player.transform.position.y > foot.y + draft.height - 1.6f) took = t;
-                    if (took > 0f && t > took + 2.5f)
+                    if (took > 0f && t > took + 1.2f)
                     {
                         still = player.motor.inDraft;
                         break;
@@ -202,16 +208,15 @@ namespace Ilhado
                 Vector3 way = shelf - foot;
                 player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
                 GameInput.simulatedMove = Vector2.up;
-                yield return new WaitForSeconds(2.6f);
+                yield return new WaitForSeconds(2.2f);
                 GameInput.simulatedMove = Vector2.zero;
-                yield return new WaitForSeconds(2f);
+                yield return new WaitForSeconds(1.2f);
                 float end = player.transform.position.y;
                 bool okay = took > 0f && still && end > foot.y + draft.height * 0.45f && player.vitals.health.Value > health - 1f;
                 if (okay) fine++;
                 pilot.Note($"{(okay ? "OK    " : "FALHA ")}corrente {i} em ({foot.x:0}, {foot.y:0}, {foot.z:0}) altura {draft.height:0.0}: subiu {peak - from:0.0} m em {took:0.0} s, parou em {hover:0.0}, terminou {end - foot.y:0.0} m acima do pé, patamar {best - foot.y:0.0}, vida {health:0} > {player.vitals.health.Value:0}");
             }
             pilot.Note($"{(fine == count ? "OK" : "FALHA")} correntes {fine} de {count}");
-            pilot.Leave();
         }
 
         static IEnumerator Strikes(AutoPilot pilot, PlayerAgent player)
@@ -224,7 +229,7 @@ namespace Ilhado
             eye.y = Mathf.Max(Game.terrain.GetHeight(eye.x, eye.z), 0f) + 2.2f;
             player.ServerTeleport(eye, 0f);
             yield return new WaitForSeconds(2f);
-            string which = Option("-so", "ao");
+            string which = Option("-golpes", "aot");
             if (which.Contains("a"))
             {
                 AirstrikeSystem.instance.ServerLaunch(player.OwnerClientId, player.transform.position, target);
@@ -236,21 +241,42 @@ namespace Ilhado
                     Vector3 look = target + Vector3.up * (marks[i] < 5f ? 70f : 14f);
                     pilot.DroneShot($"ataque_{i}_{marks[i]:0.0}".Replace(',', '.'), eye, look, 78f, 1000f);
                 }
-                yield return new WaitForSeconds(9f);
+                yield return new WaitForSeconds(3f);
             }
             if (which.Contains("o"))
             {
                 OrbitalSystem.instance.ServerLaunch(player.OwnerClientId, target);
                 float start = Time.time;
-                float[] marks = { 4.6f, 6.3f, 6.9f, 9f, 12f, 14.5f, 20f, 32f, 60f };
+                float[] marks = { 4.6f, 6.3f, 6.9f, 9f, 12f, 14.5f, 20f, 30f };
                 for (int i = 0; i < marks.Length; i++)
                 {
                     while (Time.time - start < marks[i]) yield return null;
                     pilot.DroneShot($"orbital_{i}_{marks[i]:0.0}".Replace(',', '.'), eye, target + Vector3.up * (i % 2 == 0 ? 90f : 40f), 84f, 1000f);
                 }
             }
+            if (which.Contains("t"))
+            {
+                Vector3 spot = On(285f, 262f, 0f);
+                string refusal = MoleSystem.instance.Survey(spot, player.transform.position, out Vector3 floor, out CaveLayout cave, out MoleRoute route);
+                pilot.Note($"{(refusal == null ? "OK    " : "FALHA ")}toupeira em chão aberto: {(refusal ?? "aceita")}, entrada ({route.breach.x:0}, {route.breach.y:0}), percurso {route.run:0.0} m, nota {route.score:0.0}");
+                if (refusal == null)
+                {
+                    MoleData mole = MoleSystem.instance.ServerLaunch(player.OwnerClientId, cave, floor, route);
+                    MolePath path = MoleSystem.instance.PathOf(mole);
+                    float start = Time.time;
+                    float end = MolePlan.EndOf(mole, path.run);
+                    float[] marks = { 18.5f, 20.3f, 21.2f, 22.5f, 24.5f, end - 0.8f, end + 0.4f, end + 3f };
+                    Vector3 side = Vector3.Cross(Vector3.up, new Vector3(path.direction.x, 0f, path.direction.z).normalized);
+                    Vector3 stand = Vector3.Lerp(path.start, path.end, 0.45f) + side * 15f;
+                    stand.y = Mathf.Max(Game.terrain.GetHeight(stand.x, stand.z), 0f) + 3.4f;
+                    for (int i = 0; i < marks.Length; i++)
+                    {
+                        while (Time.time - start < marks[i]) yield return null;
+                        pilot.DroneShot($"toupeira_{i}_{marks[i]:0.0}".Replace(',', '.'), stand, Vector3.Lerp(path.start, path.end, 0.45f) + Vector3.up * 0.6f, 62f, 1000f);
+                    }
+                }
+            }
             pilot.Note("OK ataques");
-            pilot.Leave();
         }
 
         static IEnumerator Crossing(AutoPilot pilot, PlayerAgent player)
@@ -265,7 +291,6 @@ namespace Ilhado
                 Walk(pilot, seed);
                 yield return null;
             }
-            pilot.Leave();
         }
 
         static void Walk(AutoPilot pilot, int seed)

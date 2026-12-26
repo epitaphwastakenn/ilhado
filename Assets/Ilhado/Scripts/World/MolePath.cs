@@ -7,6 +7,7 @@ namespace Ilhado
         const float spacing = 0.4f;
         const float dive = 0.07f;
         const float level = 14f;
+        const float emerge = 3.8f;
 
         readonly Vector3[] points;
         readonly Vector3 entry;
@@ -62,6 +63,15 @@ namespace Ilhado
             Vector3 way = points[1] - points[0];
             way.y = 0f;
             entry = way.sqrMagnitude > 0.0001f ? way.normalized : Vector3.forward;
+            if (mole.surfaced)
+            {
+                entry = (entry + Vector3.up * (lift * 2f / emerge)).normalized;
+                for (int i = 0; i < count; i++)
+                {
+                    float under = 1f - Mathf.Min(1f, run * i / (count - 1) / emerge);
+                    points[i].y -= lift * under * under;
+                }
+            }
             leave = (points[count - 1] - points[count - 2]).normalized;
         }
 

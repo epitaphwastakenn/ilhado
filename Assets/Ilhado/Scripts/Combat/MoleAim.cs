@@ -97,14 +97,14 @@ namespace Ilhado
             {
                 path = null;
                 bool inside = Game.terrain != null && Game.terrain.IsInsideCave(view.position);
-                refusal = inside ? "Longe demais: chegue mais perto" : CavernSky.active ? "A Toupeira precisa de rocha em volta: marque dentro de uma gruta" : "Só funciona debaixo da terra: marque dentro de uma caverna";
+                refusal = inside || CavernSky.active ? "Longe demais: chegue mais perto" : "Só funciona debaixo da terra: marque dentro de uma caverna";
                 return;
             }
             stand = player.transform.position;
             refusal = system.Survey(spot, stand, out floor, out CaveLayout cave, out MoleRoute route);
-            grounded = cave != null;
-            beyond = grounded && cave.Depth(spot.x, spot.z) < MoleScout.mouthKeep;
-            waiting = refusal != null && grounded && system.Busy(cave) != null;
+            grounded = cave != null || refusal == null;
+            beyond = cave != null && cave.Depth(spot.x, spot.z) < MoleScout.mouthKeep;
+            waiting = refusal != null && cave != null && system.Busy(cave) != null;
             if (refusal != null)
             {
                 path = null;

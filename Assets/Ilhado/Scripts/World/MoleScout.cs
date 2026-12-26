@@ -20,7 +20,7 @@ namespace Ilhado
     }
 
     [NoAutoStaticsCleanup]
-    public static class MoleScout
+    public static partial class MoleScout
     {
         const int headings = 24;
         const float step = 0.5f;
@@ -158,7 +158,11 @@ namespace Ilhado
 
         public static string Blocked(Vector3 floor, CaveLayout cave)
         {
-            if (cave.Depth(floor.x, floor.z) < mouthKeep) return "Perto demais da entrada: marque mais fundo";
+            return cave.Depth(floor.x, floor.z) < mouthKeep ? "Perto demais da entrada: marque mais fundo" : Barred(floor);
+        }
+
+        public static string Barred(Vector3 floor)
+        {
             if (Deadzone.Contains(floor, MolePlan.blastRadius + 3f)) return "Perto demais da Zona Morta: a Toupeira não vem";
             return StrikePlan.Blocked(floor, MolePlan.blastRadius, "Perto demais do comerciante: a Toupeira não vem");
         }
@@ -308,7 +312,7 @@ namespace Ilhado
         public static MoleData Mark(ulong caller, CaveLayout cave, Vector3 floor, MoleRoute route)
         {
             TerrainGenerator terrain = Game.terrain;
-            float scale = ScaleOf(cave, route, floor.y);
+            float scale = cave != null ? ScaleOf(cave, route, floor.y) : 1.05f;
             Vector2 inner = route.breach + (route.bend - route.breach).normalized * 1.4f;
             float ground = terrain.GetHeight(inner.x, inner.y);
             return new MoleData

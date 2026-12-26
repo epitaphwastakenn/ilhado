@@ -189,7 +189,8 @@ namespace Ilhado
             for (int i = 0; i < 5; i++)
             {
                 Vector3 spot = center + Quaternion.Euler(0f, start + i * 72f + Random.Range(-20f, 20f), 0f) * Vector3.forward * Random.Range(2.5f, 6.5f);
-                if (!MoleScout.Ground(spot, out Vector3 floor, out CaveLayout _)) continue;
+                if (mole.surfaced) spot.y = Game.terrain.GetHeight(spot.x, spot.z);
+                if (!MoleScout.Ground(spot, out Vector3 floor, out CaveLayout _) && !mole.surfaced) continue;
                 Fire.ServerIgniteArea(floor + Vector3.up * 0.1f, 1.3f, mole.caller);
             }
         }

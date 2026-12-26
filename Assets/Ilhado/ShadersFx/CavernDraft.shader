@@ -107,8 +107,8 @@ Shader "Ilhado/CavernDraft"
                     float high = share * i.corner.z;
                     float streak = FxNoise(float2(turn * 2.6 + high * 0.07, high * 0.09 - t * 1.5)) * 0.6 + FxNoise(float2(turn * 6.3 - high * 0.05, high * 0.2 - t * 2.7)) * 0.4;
                     streak = smoothstep(0.42, 0.86, streak);
-                    float edge = pow(facing, 1.6);
-                    float ends = smoothstep(0.0, 0.05, share) * pow(1.0 - share, 0.8);
+                    float edge = pow(saturate(facing), 1.6);
+                    float ends = smoothstep(0.0, 0.05, share) * pow(saturate(1.0 - share), 0.8);
                     color = _Tint.rgb * ((0.1 + 0.5 * streak) * edge * ends) * FxSoft(i.positionCS, 1.2) * FxNear(range, 0.4, 3.0);
                 }
                 else
