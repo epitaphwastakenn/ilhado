@@ -28,7 +28,7 @@ namespace Ilhado
             for (int i = 0; viewer != null && i < list.Count; i++)
             {
                 BossBase boss = list[i];
-                if (boss == null || !boss.IsSpawned || !boss.isAlive) continue;
+                if (boss == null || !boss.IsSpawned || !boss.isAlive || boss.isLurking) continue;
                 float distance = BossBase.PlanarDistance(boss.transform.position, viewer.transform.position);
                 if (distance >= best) continue;
                 best = distance;

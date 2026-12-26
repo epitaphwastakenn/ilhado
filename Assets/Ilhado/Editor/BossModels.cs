@@ -183,6 +183,8 @@ namespace Ilhado.EditorTools
                     break;
                 case "medusa_lume":
                     BlenderModel.Load("CHEFOES/medusa_reliquia").AddTo(kit);
+                case "fortaleza_viva":
+                    BlenderModel.Load("CHEFOES/reliquia_fortaleza_viva").AddTo(kit);
                     break;
                 default:
                     RelicEye(kit);

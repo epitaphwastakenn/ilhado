@@ -58,6 +58,7 @@ namespace Ilhado
                 case GaleaoMaldito _: return new[] { new Pose(2, 1f, "bordada_arma"), new Pose(3, 0.3f, "bordada"), new Pose(4, 1.1f, "ancora_arma"), new Pose(6, 1.2f, "empina"), new Pose(7, 0.14f, "mergulho"), new Pose(8, 1.1f, "abordagem"), new Pose(9, 2.2f, "aderna"), new Pose(10, 0.55f, "emborca"), new Pose(11, 1.4f, "quilha"), new Pose(12, 1.6f, "afunda"), new Pose(13, 0.42f, "ressurge"), new Pose(14, 0.7f, "furia"), new Pose(15, 0.4f, "tonto") };
                 case MedusaLume _: return new[] { new Pose(2, 1f, "abre"), new Pose(3, 0.7f, "ciranda"), new Pose(4, 1.4f, "puxa"), new Pose(5, 0.35f, "solta"), new Pose(7, 0.5f, "ninhada"), new Pose(12, 1.4f, "cansada"), new Pose(13, 0.9f, "furia"), new Pose(14, 1.4f, "caida") };
                 case ReiOco _: return new[] { new Pose(2, 1.3f, "espada_arma"), new Pose(3, 0.5f, "espada_joga"), new Pose(4, 1.2f, "espada_pega"), new Pose(5, 1.4f, "espada_no_peito"), new Pose(6, 1.3f, "decreto_arma"), new Pose(7, 0.6f, "decreto"), new Pose(9, 0.8f, "corrente_arma"), new Pose(10, 0.4f, "corrente"), new Pose(12, 1.3f, "joelhos_arma"), new Pose(13, 0.2f, "joelhos"), new Pose(14, 0.8f, "joelhos_fim"), new Pose(17, 0.9f, "rugido"), new Pose(20, 1f, "remontado"), new Pose(22, 0.9f, "cheio") };
+                case FortalezaViva _: return new[] { new Pose(4, 0.9f, "mira"), new Pose(5, 1.4f, "empina"), new Pose(6, 0.6f, "ponte"), new Pose(8, 1.2f, "sino"), new Pose(9, 1.5f, "ergue_torre"), new Pose(10, 0.35f, "torre_cai"), new Pose(11, 0.8f, "joelho"), new Pose(14, 1f, "inspira"), new Pose(15, 0.3f, "morde"), new Pose(16, 0.9f, "mastiga"), new Pose(17, 0.5f, "cospe"), new Pose(18, 1.4f, "atordoada"), new Pose(20, 0.8f, "sentada"), new Pose(2, 2.5f, "dorme") };
                 default: return new Pose[0];
             }
         }
@@ -291,6 +292,9 @@ namespace Ilhado
                     break;
                 case CervoBoreal stag:
                     for (int i = 0; i < 4; i++) soles.Add(stag.body.Sole(i));
+                    break;
+                case FortalezaViva castle:
+                    for (int i = 0; i < castle.towers.Length; i++) Add(soles, castle.towers[i], new Vector3(0f, -8.75f, 0f));
                     break;
                 case CaranguejoColossal crab:
                     for (int i = 0; i < crab.legs.Length; i++) Add(soles, crab.legs[i], new Vector3(i < 4 ? -3.98f : 3.98f, -4.62f, 0.02f));

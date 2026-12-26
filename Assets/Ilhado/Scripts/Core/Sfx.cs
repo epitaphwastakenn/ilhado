@@ -524,6 +524,7 @@ namespace Ilhado
             }
             if (!Game.worldReady) return SfxId.StepHard;
             if (AirPockets.IsDry(feet)) return SfxId.StepHard;
+            if (!Game.worldReady || feet.y > Game.terrain.GetHeight(feet.x, feet.z) + 1.4f && Physics.Raycast(feet + Vector3.up * .32f, Vector3.down, .8f, Layers.vehicleHullMask, QueryTriggerInteraction.Ignore)) return SfxId.StepHard;
             if (feet.y < Game.terrain.WaterLevelAt(feet.x, feet.z) - .05f) return SfxId.StepWater;
             if (Game.terrain.TrySwatchAt(feet.x, feet.z, out Swatch ground))
             {

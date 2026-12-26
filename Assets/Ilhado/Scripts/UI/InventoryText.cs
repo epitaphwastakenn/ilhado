@@ -223,6 +223,7 @@ namespace Ilhado
                 case StatId.EchoShot: return "Cada tiro ou golpe se repete 0,4 s depois com " + n + "% do dano";
                 case StatId.GhostCannon: return "A cada " + WeaponController.cannonEvery + " acertos, um canhão fantasma dispara no alvo (" + n + " de dano ou mais)";
                 case StatId.HollowGuard: return "Escudo de " + n + " que volta após " + InventoryUi.Number(PlayerVitals.hollowDelay) + " s sem levar dano";
+                case StatId.BellToll: return "A cada " + InventoryUi.Number(BellToll.rest) + " s, seu próximo acerto dobra um sino: onda de " + InventoryUi.Number(BellToll.reach) + " m que empurra e causa " + n + " de dano";
                 default: return effect.stat + " " + Signed(v);
             }
         }

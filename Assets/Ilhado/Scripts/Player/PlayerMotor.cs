@@ -483,6 +483,7 @@ namespace Ilhado
 
             RideDraft(dt);
             Vector3 push = BoundaryPush(dt) + WhirlStep(dt) + LiftStep(dt);
+            Vector3 push = BoundaryPush(dt) + WhirlStep(dt) + DragStep(dt);
             Vector3 shoved = KnockStep(dt);
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push + shoved;
             Vector3 before = transform.position;
@@ -571,7 +572,7 @@ namespace Ilhado
         {
             float radius = body.radius;
             Vector3 origin = transform.position + Vector3.up * (radius + 0.05f);
-            if (!Physics.SphereCast(origin, radius * 0.95f, Vector3.down, out RaycastHit hit, groundSnapDistance + 0.05f, Layers.groundMask, QueryTriggerInteraction.Ignore)) return false;
+            if (!Physics.SphereCast(origin, radius * 0.95f, Vector3.down, out RaycastHit hit, groundSnapDistance + 0.05f, footingMask, QueryTriggerInteraction.Ignore)) return false;
             if (hit.normal.y < Mathf.Cos(body.slopeLimit * Mathf.Deg2Rad)) return false;
             CollisionFlags flags = body.Move(Vector3.down * (hit.distance + body.skinWidth));
             return (flags & CollisionFlags.Below) != 0;

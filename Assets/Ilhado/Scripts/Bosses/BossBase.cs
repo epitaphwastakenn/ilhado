@@ -281,6 +281,9 @@ namespace Ilhado
         protected virtual void OnHitShown(Vector3 point, bool critical)
         {
         }
+        protected virtual bool solidInDeath => false;
+        protected virtual bool flashesWhole => true;
+        public virtual bool isLurking => false;
 
         protected virtual bool growsFootprint => true;
 
@@ -463,7 +466,7 @@ namespace Ilhado
             if (dead)
             {
                 deathAge += dt;
-                if (collidersEnabled) SetCollidersEnabled(false);
+                if (collidersEnabled && !solidInDeath) SetCollidersEnabled(false);
                 AnimateDeath(deathProgress);
             }
             else
@@ -501,6 +504,8 @@ namespace Ilhado
             float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal || this is DragaoGeodo ? 0f : 1.5f;
             if (keeled) sway = 0f;
             if (this is VermeAreia || this is FaraoLich || floats) stride = Mathf.Sin(clock * 2.6f) * .75f;
+            float sway = this is LoboAlfa || this is EscorpiaoImperador ? 3.2f : this is ArvoreAncia ? .65f : this is CervoBoreal || this is DragaoGeodo ? 0f : this is FortalezaViva ? .25f : 1.5f;
+            if (this is VermeAreia || this is FaraoLich) stride = Mathf.Sin(clock * 2.6f) * .75f;
             float hit = Mathf.Sin(impact * Mathf.PI) * impact;
             impact = Mathf.Max(0, impact - dt * 4.2f);
             rig.localRotation = Quaternion.Euler(.55f * breath - hit * 4, hit * impactSide * 5, sway * (stride - weightShift));
@@ -1895,7 +1900,7 @@ namespace Ilhado
             if (flashTimer > 0f)
             {
                 flashTimer -= dt;
-                if (!flashing) BeginFlash();
+                if (!flashing && flashesWhole) BeginFlash();
                 return;
             }
             if (flashing) EndFlash();
@@ -2130,12 +2135,16 @@ namespace Ilhado
         {
             deathAge = 0f;
             BossFx library = BossFx.instance;
-            float scale = Mathf.Max(1f, radius * 0.45f);
+            float scale = deathBlast;
             if (deathFxIndex >= 0 && fx != null && deathFxIndex < fx.Length) BossFx.Spawn(fx[deathFxIndex], position, Quaternion.identity, scale);
             if (library != null && burstsInDeath) BossFx.Spawn(library.death, position, Quaternion.identity, scale);
             BossFx.Sound(SfxId.BossDeath, position, 1f, roarPitch, library != null ? library.soundRange : 230f);
             BossFx.Shake(position, 90f, 0.9f);
         }
+
+        protected void SkipIntro(float share) => spawnedAt.Value = Now() - introDuration * share;
+
+        protected virtual float deathBlast => Mathf.Max(1f, radius * 0.45f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

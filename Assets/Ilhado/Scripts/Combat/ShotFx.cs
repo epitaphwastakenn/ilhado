@@ -163,7 +163,7 @@ namespace Ilhado
             if (target is GaleaoMaldito || target.GetComponentInParent<GaleaoMaldito>() != null) return ShotSurface.Wood;
             if (target is ReiOco || target is HollowPlate || target.GetComponentInParent<ReiOco>() != null) return ShotSurface.Metal;
             if (target is ArvoreAncia || target.GetComponentInParent<ArvoreAncia>() != null) return ShotSurface.Wood;
-            if (target is GolemCrystal || target is GolemGelo || target.GetComponentInParent<GolemCrystal>() != null || target.GetComponentInParent<GolemGelo>() != null) return ShotSurface.Stone;
+            if (target is GolemCrystal || target is GolemGelo || target is FortalezaViva || target.GetComponentInParent<GolemCrystal>() != null || target.GetComponentInParent<GolemGelo>() != null) return ShotSurface.Stone;
             if (target is GeodeCrystal || target is DragaoGeodo || target.GetComponentInParent<GeodeCrystal>() != null || target.GetComponentInParent<DragaoGeodo>() != null) return ShotSurface.Stone;
             return ShotSurface.Creature;
         }

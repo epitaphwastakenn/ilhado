@@ -125,11 +125,13 @@ namespace Ilhado
             subscribedSave = false;
             if (DebugCheats.bossSpawnHandler == (Action<PlayerAgent>)SpawnBossFor) DebugCheats.bossSpawnHandler = null;
             knownRelics.Clear();
+            FortalezaRuina.Clear();
         }
 
         void Update()
         {
             if (!IsSpawned) return;
+            ShowRuin();
             if (!IsServer) return;
             carrierTimer -= Time.deltaTime;
             if (carrierTimer <= 0f)
@@ -153,6 +155,7 @@ namespace Ilhado
             if (pendingChests.Count > 0) RestoreChests();
             TickNews(world);
             TickSchedule(world);
+            TickRuin(world);
         }
 
         void LoadSavedState()
@@ -205,7 +208,7 @@ namespace Ilhado
         void Announce(int day)
         {
             announcedDay = day;
-            int code = BossOmens.Encode(PrepareNext(), Random.Range(0, BossOmens.lineCount));
+            int code = BossOmens.Encode(PrepareNext(), OmenLine());
             string line = BossOmens.TextOf(code);
             omen.Value = code;
             if (line != null && Game.chat != null) Game.chat.ServerAnnounce("“" + line + "”");
@@ -216,6 +219,7 @@ namespace Ilhado
             string line = BossOmens.TextOf(current);
             if (line == null) return;
             GameEvents.RaiseNightOmen(line);
+            StirRuin(current);
             PlayerAgent local = Game.localPlayer;
             if (local != null && local.cameraRig != null) local.cameraRig.AddShake(0.18f);
         }
@@ -361,8 +365,10 @@ namespace Ilhado
             BossBase template = prefab.GetComponent<BossBase>();
             Quaternion rotation = Quaternion.Euler(0f, FacingYaw(ground), 0f);
             Vector3 spot = template != null ? template.FindStandSpot(ground, home, 26f, true, true, rotation * Vector3.forward) + Vector3.up * template.hoverHeight : ground;
+            bool wakes = !isEvent && WakesRuin(template, ref spot, ref rotation);
             GameObject instance = Instantiate(prefab, spot, rotation);
             BossBase boss = instance.GetComponent<BossBase>();
+            if (wakes) ((FortalezaViva)boss).startsAsRuin = true;
             NetworkObject networkObject = instance.GetComponent<NetworkObject>();
             if (boss == null || networkObject == null)
             {

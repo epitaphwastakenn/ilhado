@@ -366,6 +366,9 @@ O primeiro chefe de um mundo novo vem com metade da vida. Do dia 10 em diante el
 | Abismo | Dragão Geodo | Coração de Geodo: cada acerto crava um cristal e o quinto estoura todos, mais dano na cabeça, sem dano de queda |
 | Abismo | Medusa do Lume | Sino da Medusa: pula mais alto e duas vezes, desce flutuando, e tiro ou golpe dado no ar solta faísca |
 | Abismo | Rei Oco | Coroa Oca: escudo de 50 que apanha no seu lugar e volta depois de 10 s sem levar dano, mais dano na cabeça, sem dano de queda |
+| Abismo | Fortaleza Viva | Pedra-Chave: a cada 12 s, um acerto dobra um sino que empurra e machuca quem está em volta; mais vida e proteção |
+
+A **Fortaleza Viva** é um castelo em cima de quatro torres, e dá para subir nela. No dia dela, desconfie de ruína que não estava na arena ontem. Quando a ponte bater no chão, corra por cima, suba as escadas e segure firme até o alto da torre: tocar o sino derruba o castelo por alguns segundos. Lá em cima, agachar atrás das ameias faz o virote da balista acertar a própria parede.
 
 ### Super relíquias
 

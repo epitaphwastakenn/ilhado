@@ -97,7 +97,22 @@ namespace Ilhado
             if (agent.weapon != null) agent.weapon.LateArts();
             if (agent.weapon != null) agent.weapon.LateMagic();
             if (!agent.IsOwner) RemoteSounds(dt, alive);
+            if (agent.IsOwner) return;
+            RemoteSounds(dt, alive);
+            AnchorToDeck(dt);
         }
+
+        void AnchorToDeck(float dt)
+        {
+            if (model == null) return;
+            Vector3 shift = DeckRiders.Shift(agent, dt);
+            bool moved = shift.sqrMagnitude > 0.0001f;
+            if (!moved && !anchored) return;
+            anchored = moved;
+            model.transform.position = transform.position + shift;
+        }
+
+        bool anchored;
 
         void Subscribe()
         {

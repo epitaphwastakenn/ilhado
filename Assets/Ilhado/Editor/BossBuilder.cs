@@ -75,6 +75,7 @@ namespace Ilhado.EditorTools
             BossBuilderGaleao.Run();
             BossBuilderMedusa.Run();
             BossBuilderRei.Run();
+            BossBuilderFortaleza.Run();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Builder] Chefes: {AllBossPrefabs().Length} prefabs de chefe.");
         }
@@ -418,6 +419,7 @@ namespace Ilhado.EditorTools
             Relic("cervo_boreal", "Galhada Boreal", "Um par de galhos com um pedaço do céu preso no meio. Cada tiro e cada golpe se repetem sozinhos um instante depois, como um eco colorido. De brinde, você pula feito cervo e cai sem se machucar.", Stat(StatId.EchoShot, 30f), Stat(StatId.JumpHeightPercent, 35f), Stat(StatId.NoFallDamage, 1f));
             Relic("galeao_maldito", "Bússola do Galeão", "A agulha não aponta para o norte: aponta para quem te deve. A cada seis acertos, de tiro ou de lâmina, um canhão fantasma surge atrás de você e cobra a dívida. Ela também fareja moedas e tesouros.", Stat(StatId.GhostCannon, 60f), Stat(StatId.LootLuckPercent, 40f), Stat(StatId.CoinLuckPercent, 60f));
             Relic("medusa_lume", "Sino da Medusa", "O sino que a Medusa engoliu ainda balança sozinho. Segure o pulo no ar e uma campânula de luz desce você devagar; enquanto seus pés não tocarem o chão, cada tiro ou golpe solta uma faísca que salta entre os inimigos. Não pendure na porta de casa.", Stat(StatId.JellyFloat, 1f), Stat(StatId.JumpHeightPercent, 40f), Stat(StatId.ExtraJumps, 1f));
+            Relic("fortaleza_viva", "Pedra-Chave", "A pedra que segurava o arco inteiro. A cada 12 segundos, seu próximo acerto faz um sino tocar dentro do alvo: a onda empurra e machuca todo mundo em volta. Vale para bala e para pancada.", Stat(StatId.BellToll, 40f), Stat(StatId.MaxHealth, 40f), Stat(StatId.DamageReductionPercent, 15f));
         }
 
         static ModEffect Stat(StatId stat, float value) => new ModEffect(stat, value);

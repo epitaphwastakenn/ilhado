@@ -219,6 +219,7 @@ namespace Ilhado
             {
                 case ExplosiveKind.Sticky:
                     Stick(point, normal);
+                    Cling(collision.collider);
                     break;
                 case ExplosiveKind.Fire:
                     Ignite(point, normal);

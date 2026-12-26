@@ -66,6 +66,8 @@ namespace Ilhado
         float embeddedTime;
 
         protected virtual bool ownsHeight => false;
+        protected virtual float bodyClearance => Mathf.Clamp(height * 0.12f, 0.9f, 1.6f);
+
         protected virtual bool ShapesFootprint(Collider part) => true;
 
         protected virtual bool Treads(Collider part) => true;
@@ -84,7 +86,7 @@ namespace Ilhado
         }
 
         bool worldAware => !burrowed && !ownsHeight && BossWorld.ready;
-        float clearance => Mathf.Clamp(height * 0.12f, 0.9f, 1.6f) + hoverHeight;
+        float clearance => bodyClearance + hoverHeight;
         float bodyRadius => Mathf.Max(0.8f, radius * 0.62f);
         float bodyTop => Mathf.Clamp(height * 0.8f, 3f, 16f) + hoverHeight;
         float crushRate => crushPerSecond > 0f ? crushPerSecond : 110f + 32f * radius;
