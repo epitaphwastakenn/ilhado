@@ -126,6 +126,9 @@ namespace Ilhado
             var button = back.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             UiCoreStyle.Paint(button, UiTheme.row, UiTheme.rowHover);
+            ColorBlock colors = button.colors;
+            colors.selectedColor = GameInput.usingPad ? UiTheme.rowSelectedHover : colors.selectedColor;
+            button.colors = colors;
             button.onClick.AddListener(() => Read(info.id));
             TextMeshProUGUI label = UiKit.Label(back.transform, "Title", info.title, UiTheme.tinySize, UiTheme.text, TextAlignmentOptions.Center);
             UiKit.Place(label.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 7f), new Vector2(cellWidth - 16f, 36f));

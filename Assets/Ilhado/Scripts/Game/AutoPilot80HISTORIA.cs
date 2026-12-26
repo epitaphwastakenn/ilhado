@@ -136,7 +136,7 @@ namespace Ilhado
 
         static IEnumerator Walk(AutoPilot pilot, string tag, Button[] sheets)
         {
-            var window = (RectTransform)Game.ui.journal.view.GetComponentInParent<Canvas>().transform;
+            var window = (RectTransform)Game.ui.journal.transform;
             Bounds frame = RectTransformUtility.CalculateRelativeRectTransformBounds(window, Game.ui.journal.view.transform);
             Check(pilot, frame.min.y > window.rect.yMin && frame.max.y < window.rect.yMax, tag + "janela inteira dentro da tela");
             UiCoreStyle.Select(sheets[0]);

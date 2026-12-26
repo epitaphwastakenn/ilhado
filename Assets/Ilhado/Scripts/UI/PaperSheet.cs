@@ -347,12 +347,12 @@ namespace Ilhado
                 note = string.Empty;
             }
             const float side = 58f;
-            const float pad = 30f;
+            const float pad = 42f;
             float width = wide - side * 2f;
             PenText top = Pen(true, 30f, black).Spread(1.24f);
             Image panel = UiKit.Panel(page, "Decalque", Color.white, false);
             panel.sprite = PaperStock.Get("decalque", rubbingSize, rubbingStock);
-            PenText stone = Pen(true, 46f, new Color(0.95f, 0.92f, 0.84f, 1f)).Heavy(1.5f).Align(1).Spread(1.34f).Gap(0.4f);
+            PenText stone = Pen(true, 54f, new Color(0.95f, 0.92f, 0.84f, 1f)).Heavy(1.5f).Align(1).Spread(1.34f).Gap(0.4f);
             PenText hand = Pen(false, 50f, pencil).Heavy(1.1f).Spread(1.16f).Gap(0.35f);
             string carving = carved.ToUpperInvariant();
             float headed = 0f;
@@ -362,7 +362,7 @@ namespace Ilhado
             for (float scale = 1f; scale >= 0.5f; scale -= 0.025f)
             {
                 headed = head.Length > 0 ? top.Size(Mathf.Max(smallest, 31f * scale)).Write(head, side, y, width) + 18f : 0f;
-                cut = stone.Size(Mathf.Max(smallest, 46f * scale)).Write(carving, side + pad, 0f, width - pad * 2f);
+                cut = stone.Size(Mathf.Max(smallest, 54f * scale)).Write(carving, side + pad, 0f, width - pad * 2f);
                 noted = note.Length > 0 ? hand.Size(Mathf.Max(smallest, 50f * scale)).Write(note, side, 0f, width) + 22f : 0f;
                 room = bottom - y - headed - noted;
                 if (cut + pad * 2f <= room) break;
@@ -370,7 +370,7 @@ namespace Ilhado
             Judge(top, cut + pad * 2f > room + 0.5f);
             Judge(hand, false);
             Judge(stone, false);
-            float tall = Mathf.Min(room, cut + pad * 5f);
+            float tall = Mathf.Min(room, cut + pad * 5.5f);
             float from = y + headed;
             UiCoreStyle.TopLeft(panel.rectTransform, side - 14f, from, width + 28f, tall);
             stone.Write(carving, side + pad, from + (tall - cut) * 0.5f, width - pad * 2f);
@@ -429,7 +429,9 @@ namespace Ilhado
                 {
                     Bar(0f, 26f, wide, 78f, new Color(0.13f, 0.3f, 0.42f, 0.95f));
                     var pale = new Color(0.96f, 0.96f, 0.92f, 1f);
-                    Fitted(Pen(true, 40f, pale).Heavy(1.3f), house, 40f, 58f, 44f, wide - 186f);
+                    PenText banner = Pen(true, 40f, pale).Heavy(1.3f);
+                    float high = Fitted(banner, house, 40f, 58f, 44f, wide - 186f);
+                    banner.Write(house, 58f, 65f - high * 0.5f, wide - 186f);
                     Mark(wide - 112f, 38f, 54f, pale);
                     float y = 122f + Pen(true, 38f, black).Heavy(1.3f).Write(info.title, 58f, 122f, wide - 116f) + 12f;
                     Form(text, 37f, 1.3f, 58f, y, wide - 116f, tall - 40f, 0f, navy);

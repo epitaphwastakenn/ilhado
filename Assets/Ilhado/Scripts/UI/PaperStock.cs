@@ -176,7 +176,15 @@ namespace Ilhado
                     float across = y * 0.93f - x * 0.37f;
                     float stroke = Mathf.PerlinNoise(along * 0.018f + shift, across * 0.33f + 40f);
                     float broad = Mathf.PerlinNoise(x * 0.016f + shift, y * 0.016f + 7f);
-                    float crack = Mathf.Abs(Mathf.PerlinNoise(x * 0.021f + 90f, y * 0.013f + shift) - 0.5f);
+                    float frame = Mathf.Abs(Mathf.Min(Mathf.Min(x, width - 1 - x), Mathf.Min(y, height - 1 - y)) - 25f - (broad - 0.5f) * 2f);
+                    float crack = 9f;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float reached = Mathf.PerlinNoise(k * 7.3f + shift, 2f) * width * 0.8f + width * 0.12f;
+                        bool inside = k % 2 == 0 ? x < reached : x > width - reached;
+                        float line = height * (0.2f + k * 0.29f) + (Mathf.PerlinNoise(x * 0.045f + k * 31f, shift) - 0.5f) * 46f + (Mathf.PerlinNoise(x * 0.3f, k * 5f) - 0.5f) * 7f;
+                        if (inside) crack = Mathf.Min(crack, Mathf.Abs(y - line));
+                    }
                     float pit = Mathf.PerlinNoise(x * 0.31f + shift, y * 0.31f + 5f);
                     uint hash = (uint)(x * 374761393 + y * 668265263 + recipe.seed * 974711);
                     hash = (hash ^ hash >> 13) * 1274126177u;
@@ -185,7 +193,8 @@ namespace Ilhado
                     float reach = Mathf.Clamp01((edge - 1f - stroke * 15f) / 7f);
                     float cover = 0.86f + (stroke - 0.5f) * 0.34f + (broad - 0.5f) * 0.3f + (speck - 0.5f) * 0.2f;
                     if (pit > 0.76f) cover -= (pit - 0.76f) * 2.6f;
-                    if (crack < 0.012f) cover -= (1f - crack / 0.012f) * 0.55f;
+                    if (crack < 1.3f) cover -= (1f - crack / 1.3f) * 0.5f;
+                    if (frame < 1.5f) cover -= (1f - frame / 1.5f) * 0.6f;
                     Color tone = recipe.tone * (0.9f + broad * 0.25f + (speck - 0.5f) * 0.14f);
                     tone.a = Mathf.Clamp01(cover) * reach;
                     pixels[y * width + x] = tone;

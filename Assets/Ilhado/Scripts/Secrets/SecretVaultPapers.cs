@@ -34,7 +34,7 @@ namespace Ilhado
         const float nearestGap = 4f;
         const float prepareReach = 14f;
 
-        public NetworkList<PlacedPaper> placed = new NetworkList<PlacedPaper>();
+        [NonSerialized] public NetworkList<PlacedPaper> placed = new NetworkList<PlacedPaper>();
 
         readonly List<PlacedPaper> drawn = new List<PlacedPaper>();
         readonly List<GameObject> drawnViews = new List<GameObject>();
