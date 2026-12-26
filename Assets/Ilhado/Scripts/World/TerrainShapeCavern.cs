@@ -59,6 +59,7 @@ namespace Ilhado
         const float trailHalf = 8f;
         const float wallStart = 592f;
         const float wallRise = 46f;
+        const float wallReach = 64f;
         const float chasmHalf = 19.5f;
         const float chasmFloor = 6f;
         const float bridgeCalm = 52f;
@@ -66,9 +67,11 @@ namespace Ilhado
         const float warpReach = 14f;
         const float mesaBend = 19f;
         const float mesaChip = 5.5f;
+        const float strataHeight = 7.5f;
+        const float strataDepth = 0.82f;
         const float anchorStep = 14f;
         const float anchorDrop = 17f;
-        const int anchorSides = 10;
+        const int anchorSides = 18;
 
         static readonly CavernSite[] noSites = new CavernSite[0];
 
@@ -295,9 +298,9 @@ namespace Ilhado
 
         void CavernStreams()
         {
-            Vector2 a = Plan(99f, 610f), b = Plan(100f, 440f), c = Plan(101f, 350f), d = Plan(99f, 285f), e = Plan(97f, 210f), f = Plan(95f, 140f);
+            Vector2 a = Plan(99f, 610f), b = Plan(100f, 440f), c = Plan(101f, 350f), d = Plan(99f, 285f), e = Plan(97f, 210f), f = Plan(95f, 104f);
             Flow(a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y, e.x, e.y, f.x, f.y);
-            Flow(-206f, 566f, -176f, 480f, -146f, 424f, -128f, 372f, -112f, 326f, -92f, 262f, -74f, 200f, -58f, 138f);
+            Flow(-206f, 566f, -176f, 480f, -146f, 424f, -128f, 372f, -112f, 326f, -92f, 262f, -74f, 200f, -58f, 138f, -42f, 98f);
             Flow(-330f, -500f, -296f, -420f, -272f, -348f, -258f, -292f, -232f, -252f, -200f, -226f);
         }
 
@@ -372,8 +375,14 @@ namespace Ilhado
 
         void AddBasin(float angle, float distance, float radius)
         {
-            ponds.Add(new TerrainPond { center = PlacePlan(Plan(angle, distance)), radius = radius, level = seaLevel - 0.62f, frozen = false });
-            pondRims.Add(24f);
+            Vector2 center = PlacePlan(Plan(angle, distance));
+            float land = float.MaxValue;
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 rim = center + Polar(i * Mathf.PI / 6f, radius * 1.25f);
+                land = Mathf.Min(land, Sample(rim.x, rim.y));
+            }
+            AddPond(new TerrainPond { center = center, radius = radius, level = Mathf.Max(seaLevel + 0.6f, land - 0.9f), frozen = false }, land);
         }
 
         float SampleCavern(float x, float z, ref TerrainTraits traits)
@@ -391,18 +400,18 @@ namespace Ilhado
                 float squared = dx * dx + dz * dz;
                 if (squared >= (site.reach + 26f) * (site.reach + 26f)) continue;
                 float away = (Mathf.Sqrt(squared) - site.reach) / 26f;
-                calm = Mathf.Min(calm, SmoothStep01(away));
+                calm = Mathf.Min(calm, SmoothStep01(away + noise.Sample(x * 0.03f + 17f, z * 0.03f + 83f) * 0.3f));
                 if (away > 0.4f) continue;
                 pad = 1f - SmoothStep01(away / 0.4f);
                 padLevel = site.level;
             }
-            height += Undulation(x, z) * rough * calm;
+            height += (Undulation(x, z) + Outcrop(x, z)) * rough * calm;
             if (pad > 0f) height = Mathf.Lerp(height, padLevel, pad);
             height = CarveChasm(x, z, height, ref traits);
             height = CarveStreams(x, z, height, ref traits);
             height = FollowTrails(x, z, height);
             height = CarveLake(x, z, radius, height, ref traits);
-            float wall = SmoothStep01((radius - wallStart - noise.Sample(x * 0.012f + 9f, z * 0.012f + 4f) * 7f) / 22f);
+            float wall = radius > wallStart - wallReach - 30f ? SmoothStep01((radius - wallStart - Bulge(x, z)) / 22f) : 0f;
             if (wall > 0f) height += wall * (wallRise + noise.Sample(x * 0.03f + 61f, z * 0.03f + 12f) * 6f) + Mathf.Max(0f, radius - wallStart - 22f) * 0.45f;
             traits.mountain = wall;
             Tint(x, z, height, ref traits);
@@ -410,14 +419,37 @@ namespace Ilhado
             return seaLevel + height;
         }
 
-        float Undulation(float x, float z) => noise.Fbm(x * 0.013f + maskOffset.x, z * 0.013f + maskOffset.y, 2, 0.45f, 2.3f) * 3f + noise.Sample(x * 0.07f + ridgeOffset.x, z * 0.07f + ridgeOffset.y) * 0.45f;
+        float Bulge(float x, float z)
+        {
+            float sway = noise.Sample(x * 0.0066f + 9f, z * 0.0066f + 4f) + noise.Sample(x * 0.017f + 31f, z * 0.017f + 17f) * 0.35f;
+            float chip = noise.Sample(x * 0.045f + 3f, z * 0.045f + 23f) * 4f;
+            if (sway >= 0f) return sway * 16f + chip;
+            float free = 1f;
+            for (int i = 0; i < pads.Count; i++) free = Mathf.Min(free, SmoothStep01((Vector2.Distance(new Vector2(x, z), pads[i].center) - pads[i].reach - 22f) / 46f));
+            for (int i = 0; i < trails.Count && free > 0f; i++)
+            {
+                if (trails[i].spine.Closest(x, z, 74f, out float distance, out _, out _)) free = Mathf.Min(free, SmoothStep01((distance - 26f) / 46f));
+            }
+            if (chasm.spine.Closest(x, z, 60f, out float gap, out _, out _)) free = Mathf.Min(free, SmoothStep01((gap - 24f) / 34f));
+            return Mathf.Max(-wallReach, sway * 96f) * free + chip;
+        }
+
+        float Undulation(float x, float z) => noise.Fbm(x * 0.0095f + maskOffset.x, z * 0.0095f + maskOffset.y, 3, 0.42f, 2.3f) * 5.4f + noise.Sample(x * 0.07f + ridgeOffset.x, z * 0.07f + ridgeOffset.y) * 0.45f;
+
+        float Outcrop(float x, float z)
+        {
+            float patch = SmoothStep01((noise.Sample01(x * 0.0078f + 211f, z * 0.0078f + 97f) - 0.54f) / 0.1f);
+            if (patch <= 0f) return 0f;
+            float knob = noise.Sample01(x * 0.031f + 61f, z * 0.031f + 149f) + noise.Sample(x * 0.09f + 13f, z * 0.09f + 41f) * 0.05f;
+            return patch * SmoothStep01((knob - 0.62f) / 0.1f) * Mathf.Lerp(6f, 17f, noise.Sample01(x * 0.012f + 5f, z * 0.012f + 15f));
+        }
 
         float CavernLand(float x, float z, float radius, out float rough)
         {
             float edge = noise.Sample(x * 0.017f + cliffOffset.x, z * 0.017f + cliffOffset.y) * 8f + noise.Sample(x * 0.052f + cliffOffset.y, z * 0.052f + cliffOffset.x) * 3.2f;
             float bentX = x + noise.Sample(x * 0.0105f + cliffOffset.x + 11f, z * 0.0105f + cliffOffset.y + 3f) * mesaBend + noise.Sample(x * 0.041f + cliffOffset.y + 7f, z * 0.041f + cliffOffset.x + 13f) * mesaChip;
             float bentZ = z + noise.Sample(x * 0.0105f + cliffOffset.y + 71f, z * 0.0105f + cliffOffset.x + 37f) * mesaBend + noise.Sample(x * 0.041f + cliffOffset.x + 29f, z * 0.041f + cliffOffset.y + 53f) * mesaChip;
-            float gentle = SmoothStep01((noise.Sample01(x * 0.0062f + duneOffset.x, z * 0.0062f + duneOffset.y) - 0.56f) / 0.13f);
+            float gentle = SmoothStep01((noise.Sample01(x * 0.0058f + duneOffset.x, z * 0.0058f + duneOffset.y) - 0.43f) / 0.16f);
             float bayRim = Mathf.Abs(Vector2.Distance(new Vector2(x, z), bay) - 116f) - 20f;
             float plain = Mathf.Min(Mathf.Abs(radius - 200f) - 34f, bayRim) + edge * 0.6f;
             float least = plain;
@@ -430,9 +462,10 @@ namespace Ilhado
                 if (mesa.sheer) nearest = Mathf.Min(nearest, away);
             }
             gentle *= SmoothStep01((nearest - 34f) / 40f);
-            float soft = Mathf.Lerp(5.4f, 15f, gentle);
+            float soft = Mathf.Lerp(5.4f, 23f, gentle);
             float share = Mathf.Exp((least - plain) / soft);
             float sum = share * plainLevel;
+            float squares = share * plainLevel * plainLevel;
             float mass = share;
             rough = share * 0.75f;
             for (int i = 0; i < mesas.Count; i++)
@@ -442,11 +475,23 @@ namespace Ilhado
                 if (away > 12f) continue;
                 share = Mathf.Exp(-away);
                 sum += share * mesa.level;
+                squares += share * mesa.level * mesa.level;
                 rough += share * mesa.rough;
                 mass += share;
             }
             rough /= mass;
-            return sum / mass;
+            float land = sum / mass;
+            float spread = Mathf.Sqrt(Mathf.Max(0f, squares / mass - land * land));
+            float ledge = SmoothStep01((spread - 3.5f) / 5f) * (1f - gentle);
+            return ledge > 0.01f ? Mathf.Lerp(land, Strata(x, z, land), ledge * strataDepth) : land;
+        }
+
+        float Strata(float x, float z, float land)
+        {
+            float wave = noise.Sample(x * 0.019f + ridgeOffset.y, z * 0.019f + ridgeOffset.x) * 3.2f;
+            float layer = (land + wave) / strataHeight;
+            float floor = Mathf.Floor(layer);
+            return (floor + SmoothStep01((layer - floor - 0.5f) / 0.5f)) * strataHeight - wave;
         }
 
         static float MesaDistance(Mesa mesa, float x, float z, float edge)
@@ -497,8 +542,9 @@ namespace Ilhado
         float CarveLake(float x, float z, float radius, float height, ref TerrainTraits traits)
         {
             float ragged = noise.Sample(x * 0.014f + coastOffset.x, z * 0.014f + coastOffset.y) * 9f + noise.Sample(x * 0.05f + coastOffset.y, z * 0.05f + coastOffset.x) * 2.5f;
-            float lake = radius - lakeReach + ragged;
-            float inBay = Vector2.Distance(new Vector2(x, z), bay) - bayReach + ragged * 0.7f;
+            float cove = noise.Sample(x * 0.0082f + coastOffset.y + 19f, z * 0.0082f + coastOffset.x + 43f) * 30f + noise.Sample(x * 0.025f + coastOffset.x + 7f, z * 0.025f + coastOffset.y + 5f) * 8f;
+            float lake = radius - lakeReach + ragged + cove;
+            float inBay = Vector2.Distance(new Vector2(x, z), bay) - bayReach + ragged * 0.7f + Mathf.Max(-9f, cove * 0.45f);
             float shore = Mathf.Min(lake, inBay);
             if (shore > 30f) return height;
             float land = height;
