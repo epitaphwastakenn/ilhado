@@ -22,13 +22,13 @@ def aro_faixa(k, caminho, z, larg, sai, cor, pontas=True):
     for i in range(len(caminho) - 1):
         p, q, r, s = caminho[i], caminho[i + 1], fora[i + 1], fora[i]
         k.quad((p[0], p[1], z + sai), (q[0], q[1], z + sai), (r[0], r[1], z + sai), (s[0], s[1], z + sai), cor)
-        if sai >= 0.06: k.quad((s[0], s[1], z + sai), (r[0], r[1], z + sai), (r[0], r[1], z), (s[0], s[1], z), cor)
-        if sai > 0.12: k.quad((p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], z + sai), (p[0], p[1], z + sai), cor)
-    if pontas and sai > 0.06:
+        k.quad((s[0], s[1], z + sai), (r[0], r[1], z + sai), (r[0], r[1], z), (s[0], s[1], z), cor)
+        k.quad((p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], z + sai), (p[0], p[1], z + sai), cor)
+    if pontas:
         for i, s in ((0, 1), (len(caminho) - 1, -1)):
             p, q = caminho[i], fora[i]
             v = [(p[0], p[1], z), (p[0], p[1], z + sai), (q[0], q[1], z + sai), (q[0], q[1], z)]
-            k.quad(*(v if s < 0 else v[::-1]), escuro)
+            k.quad(*(v if s > 0 else v[::-1]), escuro)
 
 
 def caminho_vao(f, n=None):
@@ -118,7 +118,7 @@ def barras(k, f, t, cor='MetalDark', passo=0.2, z=0.0, horizontais=True, grosso=
         m = max(1, round((hi - s - lo) / (0.95 if finas else 0.75)))
         for j in range(1, m + 1):
             y = lo + (hi - s - lo) * j / m
-            barra(-w / 2, y - grosso, w / 2, y + grosso, grosso * 1.3)
+            barra(-w / 2, y - grosso, w / 2, y + grosso, grosso * 1.7)
 
 
 def vidro_de(b, f, z, cor_fora, cor_dentro, falta=0.0, rng=None, em='g', dentro_em='g'):
@@ -259,7 +259,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
             if not aceso:
                 for k, ordem in ((b.k, 1), (b.k, -1)): k.pol([(x, y, 0.02 * ordem) for x, y in caminho_vao(f)[::-ordem]], f.get('escuro', 'CastleRoofDark'))
             barras(b.d, f, t, 'MetalDark', max(0.3, w / 4), 0.03, True, 0.018, True)
-            if w > 0.95: b.d.tijolo(-0.05, lo, -0.04, 0.05, hi - 0.02, 0.1, cor, sem='bc')
+            if w > 0.95: b.d.tijolo(-0.05, lo, -0.075, 0.05, hi - 0.02, 0.1, cor, sem='bc')
         elif tipo == 'quebrada':
             vidro_de(b, f, 0.02, None, None, f.get('falta', 0.55), rng)
             barras(b.d, f, t, 'MetalDark', max(0.3, w / 3), 0.02, True, 0.018, True)

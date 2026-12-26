@@ -134,10 +134,10 @@ def folhas_portao(b, x, y, z, yaw=0, w=4.0, h=5.0, abre=82, tipo='arco', cor='Wo
                 for zz, s in ((0.07, 1), (-0.07, -1)):
                     q = [(px, py, zz) for px, py in limpo]
                     horizontal = (lado > 0) == (s > 0)
-                    k.pol(q if not horizontal else q[::-1], cor)
+                    k.pol(q if horizontal else q[::-1], cor)
                 for (a, ya), (c, yc) in zip(limpo, limpo[1:] + limpo[:1]):
                     q = [(a, ya, 0.07), (a, ya, -0.07), (c, yc, -0.07), (c, yc, 0.07)]
-                    k.quad(*(q if lado < 0 else q[::-1]), claro)
+                    k.quad(*(q if lado > 0 else q[::-1]), claro)
                 topo = lambda u: h - r + math.sqrt(max(0.0, r * r - (r - u) ** 2)) if tipo == 'arco' else h
                 n = max(3, round(r / 0.32))
                 for i in range(n):
@@ -453,8 +453,8 @@ def portaria(b, x, z, yaw, y0=0.0, vao=4.2, alto=5.2, fundo=8.0, r=3.6, h=13.0, 
             with b.frame(0, 0, za, zc): muro(b, (-larg - r * 0.42, 0), (larg + r * 0.42, 0), y0, h_meio, 1.0, [(larg + r * 0.42, vao, y0, y0 + alto, 'portal')], fora='forte', dentro='escuro', seed=seed + 5 + s)
         for s in (-1, 1): muro(b, (s * larg, m - 1.5) if s < 0 else (larg, -m + 1.5), (s * larg, -m + 1.5) if s < 0 else (larg, m - 1.5), y0, alto + 0.6, 0.8, (), fora='escuro', dentro='escuro', seed=seed + 9 + s, lados='fd')
         berco(b, -larg + 0.4, larg - 0.4, -m + 1.4, m - 1.4, y0 + alto - vao * 0.42, vao * 0.42, 'z', 'CastleStoneDark', 'CastleStone', 8, 2.4)
-        laje(b, -larg - r * 0.4, larg + r * 0.4, -m + 0.5, m - 0.5, y0 + alto + 1.3, 0.35, 'CastleStoneDark', piso='laje')
-        laje(b, -larg - r * 0.3, larg + r * 0.3, -m + 0.5, m - 0.5, y0 + h_meio, 0.35, 'CastleStoneDark', piso='laje')
+        laje(b, -larg - r * 0.4, larg + r * 0.4, -m + 0.56, m - 0.56, y0 + alto + 1.3, 0.35, 'CastleStoneDark', piso='laje')
+        laje(b, -larg - r * 0.3, larg + r * 0.3, -m + 0.56, m - 0.56, y0 + h_meio, 0.35, 'CastleStoneDark', piso='laje')
         for zz, vira in ((m, 1), (-m, -1)):
             p = [(-larg - r * 0.36, zz), (larg + r * 0.36, zz)]
             if vira < 0: p = p[::-1]

@@ -158,6 +158,9 @@ def rampa_entulho(b, x, z, yaw, y0, y1, w=3.0, comp=None, seed=1, cores=('Castle
                 a, c, d, e = g[j][i], g[j + 1][i], g[j + 1][i + 1], g[j][i + 1]
                 b.k.tri(a, c, d, cores[2] if (i + j) % 3 else cores[0])
                 b.k.tri(a, d, e, cores[2] if (i * 2 + j) % 3 else cores[1])
+        piso = lambda p: (p[0], -0.3, p[2])
+        borda = [g[j][0] for j in range(n + 1)] + g[n][1:] + [g[j][m] for j in range(n - 1, -1, -1)]
+        for p, q in zip(borda, borda[1:]): b.k.quad(piso(q), piso(p), p, q, cores[2])
         b.casco([(s * w * 0.5, yy, zz) for s in (-1, 1) for yy, zz in ((-0.05, -0.15), (H - 0.03, comp), (-0.05, comp))])
         for i in range(round(comp * w * 0.8)):
             u, t = rng.uniform(-0.6, 0.6) * w, rng.random()

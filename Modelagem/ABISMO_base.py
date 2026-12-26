@@ -67,7 +67,7 @@ class Camada(Kit):
         a, b, d, e = (u0, v0, z), (u1, v0, z), (u1, v1, z), (u0, v1, z)
         f, g, h, i = (u0 + c, v0 + c, s), (u1 - c, v0 + c, s), (u1 - c, v1 - c, s), (u0 + c, v1 - c, s)
         borda = borda or cor
-        faces = [(f, g, h, i, cor), (a, b, g, f, borda), (d, e, i, h, borda)] + ([(b, d, h, g, borda), (e, a, f, i, borda)] if alto > 0.09 else [])
+        faces = [(f, g, h, i, cor), (a, b, g, f, borda), (d, e, i, h, borda), (b, d, h, g, borda), (e, a, f, i, borda)]
         for p, q, r, t, k in faces: self.quad(p, q, r, t, k) if lado > 0 else self.quad(p, t, r, q, k)
 
 
@@ -261,7 +261,7 @@ def bandas(e, y0, y1):
     return saida
 
 
-def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=None, ruina=None, pontas=(0.0, 0.0), fecha=(False, False), seed=None, solido=True, musgo=0.0, tampa=True, base=False, lados='fd', pedras=True):
+def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=None, ruina=None, pontas=(0.0, 0.0), fecha=(True, True), seed=None, solido=True, musgo=0.0, tampa=True, base=False, lados='fd', pedras=True):
     L = math.hypot(c[0] - a[0], c[1] - a[1])
     if L < 0.05: return
     semente = seed if seed is not None else round(a[0] * 3.7 + a[1] * 5.3 + y0 * 1.9, 2)
@@ -282,6 +282,9 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
             alvo = ruina((i + 0.5) / n) if callable(ruina) else np_interp((i + 0.5) / n, ruina)
             alvo = max(0.0, min(h, round((alvo + rng.uniform(-0.25, 0.25)) / 0.36) * 0.36))
             if alvo < h - 0.05: cortes.append((L * i / n, L * (i + 1) / n, alvo, h + 1.0))
+        for f in fs:
+            if any(p < f['c'] + f['w'] / 2 and q > f['c'] - f['w'] / 2 and lo < f['hi'] + 0.1 for p, q, lo, _ in cortes): f['tipo'] = 'vao'
+    elif tampa: h -= 0.008
     us, vs = {0.0, L}, {0.0, h}
     for f in fs:
         us |= {max(0.0, f['c'] - f['w'] / 2), min(L, f['c'] + f['w'] / 2)}
@@ -448,7 +451,7 @@ def paredes(b, pts, y0, h, t=0.6, furos=(), pula=(), cunhal=0.0, **op):
         a, c = pts[i], pts[(i + 1) % n]
         antes, depois = pts[i - 1], pts[(i + 2) % n]
         canto = lambda p, q, r: t / 2 * math.tan(max(-1.25, min(1.25, math.radians(((vento(p, q) - vento(q, r) + 540) % 360) - 180) / -2)))
-        muro(b, a, c, y0, h, t, dist[i], pontas=(canto(antes, a, c), canto(a, c, depois)), seed=round(semente + i * 7.31 + a[0] * 1.3 + a[1] * 2.1 + y0, 2), ruina=ruinas.get(i), fecha=((i - 1) % n in pula, (i + 1) % n in pula), **op)
+        muro(b, a, c, y0, h, t, dist[i], pontas=(canto(antes, a, c), canto(a, c, depois)), seed=round(semente + i * 7.31 + a[0] * 1.3 + a[1] * 2.1 + y0, 2), ruina=ruinas.get(i), fecha=tuple(j in pula or i in ruinas or j in ruinas for j in ((i - 1) % n, (i + 1) % n)), **op)
     if cunhal > 0:
         for i in range(n):
             if i in pula or (i - 1) % n in pula: continue
@@ -478,9 +481,11 @@ def cunhais(b, antes, p, depois, y0, y1, t, tamanho=0.9, cor='CastleStoneLight',
         k.quad(p3(q2, lo), p3(i2, lo), p3(i2, hi), p3(q2, hi), cor)
         k.quad(p3(q0, hi), p3(q1, hi), p3(i1, hi), p3(i0, hi), cor)
         k.quad(p3(q1, hi), p3(q2, hi), p3(i2, hi), p3(i1, hi), cor)
+        k.quad(p3(i0, lo), p3(i1, lo), p3(q1, lo), p3(q0, lo), cor)
+        k.quad(p3(i1, lo), p3(i2, lo), p3(q2, lo), p3(q1, lo), cor)
 
 
-def fita(b, pts, y, h, sai, cor='CastleStoneLight', fechado=True, camada='k', baixo=None, desl=0.0, solido=False):
+def fita(b, pts, y, h, sai, cor='CastleStoneLight', fechado=True, camada='k', baixo=None, desl=0.0, solido=False, costas=False):
     k = getattr(b, camada)
     pts = horario(pts) if fechado else list(pts)
     p0 = desloca(pts, desl) if fechado else abre_fita(pts, desl)
@@ -492,6 +497,7 @@ def fita(b, pts, y, h, sai, cor='CastleStoneLight', fechado=True, camada='k', ba
         k.quad((a[0], y, a[1]), (c[0], y, c[1]), (c[0], y + h, c[1]), (a[0], y + h, a[1]), cor)
         k.quad((a[0], y + h, a[1]), (c[0], y + h, c[1]), (d[0], y + h, d[1]), (e[0], y + h, e[1]), cor)
         k.quad((e[0], y, e[1]), (d[0], y, d[1]), (c[0], y, c[1]), (a[0], y, a[1]), baixo or tom(cor))
+        if costas: k.quad((d[0], y, d[1]), (e[0], y, e[1]), (e[0], y + h, e[1]), (d[0], y + h, d[1]), cor)
         if solido: b.casco([(p[0], yy, p[1]) for p in (a, c, d, e) for yy in (y, y + h)])
     if not fechado:
         for i, s in ((0, 1), (n - 1, -1)):
@@ -575,7 +581,7 @@ def reveste(b, p, e, rng, seed=1, camada='d'):
                 z = e['alto'] * rng.uniform(0.6, 1.3)
                 s = [ponto(u0 + (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v1 - (g + z) / H, z), ponto(u0 + (g + z) / L, v1 - (g + z) / H, z)]
                 k.quad(*s, cor)
-                for q0 in ((0, 2) if z < 0.1 else range(4)): k.quad(q[q0], q[(q0 + 1) % 4], s[(q0 + 1) % 4], s[q0], cor)
+                for q0 in range(4): k.quad(q[q0], q[(q0 + 1) % 4], s[(q0 + 1) % 4], s[q0], cor)
             else: k.quad(*[x + fora * 0.014 for x in q], cor)
 
 
@@ -695,9 +701,9 @@ def piso_redondo(b, x, z, r, y, t=0.3, cor='CastleStoneDark', n=16, furo_=None, 
     if furo_:
         de, ate, raio = furo_
         vao = (ate - de) % 360
-        arco(ate, ate + 360 - vao, r0, r, 'd' if r0 > 0 else '', (True, True))
+        arco(ate, ate + 360 - vao, r0, r, 'de' if r0 > 0 else 'e', (True, True))
         if raio > max(0.05, r0): arco(de, de + vao, r0, raio, 'e' + ('d' if r0 > 0 else ''))
-    else: arco(giro - 180 / n, giro + 360 - 180 / n, r0, r, 'd' if r0 > 0 else '')
+    else: arco(giro - 180 / n, giro + 360 - 180 / n, r0, r, 'de' if r0 > 0 else 'e')
     passo = 360 / n
     if piso:
         def livre(u, w):

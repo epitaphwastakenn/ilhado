@@ -198,7 +198,7 @@ def testeira(b, x0, x1, z0, z1, y, h, eixo='x', beiral=0.45, cor='WoodDark', aba
                     L = (q - p).length
                     m = max(3, round(L / 0.42))
                     for i in range(m):
-                        r = p + d * L * (i + 0.5) / m + n * alto
+                        r = p + d * L * (i + 0.5) / m + n * (alto - 0.04)
                         b.d.pol([(r.x - d.x * 0.14, r.y - d.y * 0.14, 0.02), (r.x + n.x * 0.12, r.y + n.y * 0.12, 0.02), (r.x + d.x * 0.14, r.y + d.y * 0.14, 0.02)][::1 if s < 0 else -1], cor)
             b.d.tijolo(-0.07, topo - alto * 1.9, -0.03, 0.07, topo + 0.32, 0.06, cor)
             if ponta: b.d.blob((0, topo + 0.4, 0.015), (0.09, 0.13, 0.09), ponta, 0, smooth=True)
@@ -210,8 +210,8 @@ def cachorros(b, cx, s, y, sai, passo=0.78, cor='WoodDark', alto=0.18, larg=0.16
     with na_parede(b, cx, s, y):
         for i in range(n):
             u = L * (i + 0.5) / n
-            b.d.tijolo(u - larg / 2, -alto, -0.05, u + larg / 2, 0.0, sai + 0.1, cor, sem='tc')
-            b.d.quad((u - larg / 2, -alto, sai + 0.1), (u + larg / 2, -alto, sai + 0.1), (u + larg / 2, 0, sai + 0.14), (u - larg / 2, 0, sai + 0.14), tom(cor))
+            b.d.tijolo(u - larg / 2, -alto, -0.05, u + larg / 2, 0.0, sai + 0.1, cor, sem='tcf')
+            b.d.quad((u - larg / 2, -alto, sai + 0.1), (u + larg / 2, -alto, sai + 0.1), (u + larg / 2, 0, sai + 0.1), (u - larg / 2, 0, sai + 0.1), tom(cor))
 
 
 def maos(b, cx, s, y, sai, us, desce=0.75, cor='WoodDark', t=0.0, larg=0.15):
@@ -244,7 +244,7 @@ def veneziana(b, u, lo, hi, z, w, lado, cor='CastleRoof', abre=9):
         b.d.tijolo(x0, lo, 0.0, x1, hi, 0.045, cor, sem='')
         for v in (lo + (hi - lo) * 0.18, lo + (hi - lo) * 0.78): b.d.tijolo(x0 + 0.04, v, 0.045, x1 - 0.04, v + 0.08, 0.065, tom(cor), sem='t')
         m = (x0 + x1) / 2
-        b.d.quad((m - 0.012, lo + 0.03, 0.047), (m + 0.012, lo + 0.03, 0.047), (m + 0.012, hi - 0.03, 0.047), (m - 0.012, hi - 0.03, 0.047), tom(cor))
+        b.d.quad((m - 0.012, lo + 0.03, 0.053), (m + 0.012, lo + 0.03, 0.053), (m + 0.012, hi - 0.03, 0.053), (m - 0.012, hi - 0.03, 0.053), tom(cor))
 
 
 def janela_casa(b, u, w, lo, hi, t, cor='WoodDark', aceso=True, vidro=None, venez=None, flor=None, grade=True, seed=1, toldo=None, dentro=True, solido=True, sai=0.05):

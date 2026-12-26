@@ -78,7 +78,7 @@ def arvore_cogumelo(b, x, y, z, h=6.0, r=2.4, seed=1, cor='FungusCap', escuro='F
     n = 12
     anel = lambda q, v, onda=0.0: [topo + Vector((math.cos(math.tau * i / n) * q * (1 + onda * math.sin(i * 2.3 + seed)), v + onda * r * 0.5 * math.cos(i * 1.7 + seed), math.sin(math.tau * i / n) * q * (1 + onda * math.sin(i * 2.3 + seed)))) for i in range(n)]
     b.k.rings([anel(r, 0.0, 0.05), anel(r * 0.96, r * 0.2, 0.04), anel(r * 0.72, r * 0.46, 0.02), anel(r * 0.38, r * 0.62), anel(0.05, r * 0.68)], lambda i, k: escuro if (k * 5 + i * 3 + seed) % 7 == 0 else cor, (False, False), True)
-    b.g.rings([anel(r * 0.98, 0.0, 0.05), anel(r * 0.52, r * 0.1), anel(h * 0.07, r * 0.02)], lambda i, k: brilho if (k + i) % 2 else 'LumeTeal', (False, False), False)
+    b.g.rings([anel(r * 0.98, 0.0, 0.05), anel(r * 0.52, r * 0.1), anel(h * 0.07, r * 0.02)], lambda i, k: brilho if (k + i) % 2 else 'LumeTeal', (False, False), False, True)
     for i in range(7):
         q, u = rng.random() * math.tau, rng.uniform(0.25, 0.8)
         b.d.blob(topo + Vector((math.cos(q) * r * u, r * (0.68 - 0.52 * u * u) + 0.02, math.sin(q) * r * u)), (0.2, 0.07, 0.2), 'MushroomCream', 0, smooth=True)

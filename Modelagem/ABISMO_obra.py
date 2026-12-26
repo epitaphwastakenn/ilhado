@@ -42,7 +42,7 @@ def ameias(b, pts, y, fora=0.0, t=0.5, h=1.05, alto=0.95, merlao=1.25, vao=0.8, 
                 u = Lc * (q + 0.5) / m
                 quebra = rng.random() < falhas * 0.8
                 a2 = alto * (rng.uniform(0.35, 0.75) if quebra else 1.0)
-                k.tijolo(u - larg / 2, 0, -t / 2, u + larg / 2, a2, t / 2, cor, sem='b', topo=topo)
+                k.tijolo(u - larg / 2, 0, -t / 2, u + larg / 2, a2, t / 2, cor, sem='b' if quebra else 'bc', topo=topo)
                 if solido: b.solido(u - larg / 2, 0, -t / 2, u + larg / 2, a2, t / 2)
                 if not quebra:
                     v = 0.08
@@ -51,6 +51,7 @@ def ameias(b, pts, y, fora=0.0, t=0.5, h=1.05, alto=0.95, merlao=1.25, vao=0.8, 
                     b.d.quad(o[1], o[2], c1, c0, topo)
                     b.d.quad(o[3], o[0], c0, c1, topo)
                     b.d.tri(o[0], o[1], c0, topo)
+                    b.d.quad(o[0], o[3], o[2], o[1], tom(topo))
                     b.d.tri(o[2], o[3], c1, topo)
     if friso: fita(b, pts, y - 0.02, 0.2, 0.09, topo, fechado, 'd', desl=fora + t / 2)
 
@@ -71,7 +72,7 @@ def matacaes(b, pts, y, sai=0.55, alto=0.95, passo=0.95, larg=0.36, cor='CastleS
                 for (z0, y0), (z1, y1) in zip(p[:-2], p[1:-1]): k.quad((x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1), cor)
                 k.pol([(x0, yy, zz) for zz, yy in p], cor)
                 k.pol([(x1, yy, zz) for zz, yy in reversed(p)], cor)
-    fita(b, pts, y - 0.01, 0.24, sai + 0.05, base, fechado, 'k', baixo=tom(base))
+    fita(b, pts, y - 0.01, 0.21, sai + 0.05, base, fechado, 'k', baixo=tom(base), costas=True)
 
 
 def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, seed=1, fiada=None, detalhe=True, beira=True):
@@ -138,7 +139,8 @@ def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=
     k = b.k
     for a, c in zip(linhas, linhas[1:]):
         for i in range(n): k.quad(a[i], a[(i + 1) % n], c[(i + 1) % n], c[i], e['base'])
-    miolo = anel(r - 0.5, y - 0.1)
+    miolo = anel(max(0.2, r - 0.5), y - 0.1)
+    for i in range(n): k.tri(miolo[(i + 1) % n], miolo[i], (x, y + h * 0.5, z), 'WoodDark')
     for i in range(n): k.quad(linhas[0][(i + 1) % n], linhas[0][i], miolo[i], miolo[(i + 1) % n], 'WoodDark')
     if solido:
         b.casco([Vector(p) for q in (linhas[0], linhas[1]) for p in q])
@@ -269,6 +271,8 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
                     b.k.quad((a0, v0, m), (a1, v0, m), (c1, v1, m), (c0, v1, m), ef['base'])
                     b.k.quad((a1, v0, -m), (a0, v0, -m), (c0, v1, -m), (c1, v1, -m), ed['base'])
                 b.casco([(p, v, zz) for p, v in ((a0, v0), (a1, v0), (c1, v1), (c0, v1)) for zz in (-m, m)])
+                if abs(a0 - c0) > 0.01: b.k.quad((a0, v0, -m), (a0, v0, m), (c0, v1, m), (c0, v1, -m), ef['base'])
+                if abs(a1 - c1) > 0.01: b.k.quad((a1, v0, m), (a1, v0, -m), (c1, v1, -m), (c1, v1, m), ef['base'])
         if f:
             m = t / 2
             for u, s in ((f['c'] - f['w'] / 2, 1), (f['c'] + f['w'] / 2, -1)):
@@ -315,6 +319,10 @@ def contraforte(b, x, z, yaw, y0, y1, w=0.9, sai=1.1, degraus=2, e='castelo', to
                 k.pol(q if lado > 0 else q[::-1], e['base'])
             k.quad((-w / 2 - 0.06, d - 0.02, s + 0.08), (w / 2 + 0.06, d - 0.02, s + 0.08), (w / 2 + 0.06, c + 0.03, prox), (-w / 2 - 0.06, c + 0.03, prox), topo)
             b.d.quad((-w / 2 - 0.06, d - 0.14, s + 0.08), (w / 2 + 0.06, d - 0.14, s + 0.08), (w / 2 + 0.06, d - 0.02, s + 0.08), (-w / 2 - 0.06, d - 0.02, s + 0.08), topo)
+            b.d.quad((w / 2 + 0.06, d - 0.14, s + 0.08), (-w / 2 - 0.06, d - 0.14, s + 0.08), (-w / 2 - 0.06, c - 0.09, prox), (w / 2 + 0.06, c - 0.09, prox), tom(topo))
+            for lado in (-1, 1):
+                q = [(lado * (w / 2 + 0.06), d - 0.14, s + 0.08), (lado * (w / 2 + 0.06), c - 0.09, prox), (lado * (w / 2 + 0.06), c + 0.03, prox), (lado * (w / 2 + 0.06), d - 0.02, s + 0.08)]
+                b.d.quad(*(q if lado > 0 else q[::-1]), topo)
             b.casco([(u, yy, zz) for u in (-w / 2, w / 2) for yy, zz in ((a, s), (a, -0.05), (d, s), (c, prox), (c, -0.05))])
             livre = lambda lo, hi: [(-w / 2, w / 2)]
             cantaria(b.d, -w / 2, w / 2, a, d, livre, s, 1, dict(e, pedra=(w * 0.55, w * 1.1)), rng, seed + i)
@@ -348,17 +356,17 @@ def escada(b, x, z, yaw, y0, y1, w=2.0, cor='CastleStoneLight', lado='CastleSton
     fundo = 0.0 if base is None else base - y0
     with b.frame(x, y0, z, yaw):
         k = b.k
+        baixo = lambda q: fundo if cheia else max(fundo, q * r / piso - 0.32)
         for i in range(n):
             y, a, c = (i + 1) * r, i * piso, (i + 1) * piso
             k.quad((-w / 2, y, a), (-w / 2, y, c), (w / 2, y, c), (w / 2, y, a), cor)
             k.quad((w / 2, y - r, a), (-w / 2, y - r, a), (-w / 2, y, a), (w / 2, y, a), lado)
-            b.d.tijolo(-w / 2, y - 0.055, a - 0.045, w / 2, y + 0.004, a + 0.02, cor, sem='b')
-            solo = fundo if cheia else max(fundo, y - r - 0.32)
+            b.d.tijolo(-w / 2, y - 0.055, a - 0.045, w / 2, y + 0.004, a + 0.02, cor)
             for s in (-1, 1):
-                q = [(s * w / 2, solo, a), (s * w / 2, solo, c), (s * w / 2, y, c), (s * w / 2, y, a)]
+                q = [(s * w / 2, baixo(a), a), (s * w / 2, baixo(c), c), (s * w / 2, y, c), (s * w / 2, y, a)]
                 k.quad(*(q[::-1] if s > 0 else q), lado)
-            if not cheia: k.quad((w / 2, solo, a), (w / 2, solo, c), (-w / 2, solo, c), (-w / 2, solo, a), tom(lado))
-        if cheia: k.quad((-w / 2, fundo, L), (w / 2, fundo, L), (w / 2, y1 - y0, L), (-w / 2, y1 - y0, L), lado)
+            if not cheia: k.quad((w / 2, baixo(a), a), (w / 2, baixo(c), c), (-w / 2, baixo(c), c), (-w / 2, baixo(a), a), tom(lado))
+        k.quad((-w / 2, baixo(L), L), (w / 2, baixo(L), L), (w / 2, y1 - y0, L), (-w / 2, y1 - y0, L), lado)
         H = y1 - y0
         b.casco([(s * w / 2, yy, zz) for s in (-1, 1) for yy, zz in ((-0.02, -0.1), (H, L - piso * 0.45), (H, L), (H - 0.4, L) if not cheia else (min(-0.05, fundo), L), (-0.05, 0.4) if not cheia else (min(-0.05, fundo), 0.0))])
         for s, g in zip((-1, 1), guarda):
@@ -406,7 +414,7 @@ def caracol(b, x, z, y0, y1, r0, r1, ang=0.0, sentido=1, espelho=0.21, piso=0.3,
         a0, a1 = ang + sentido * i * da, ang + sentido * (i + 1) * da
         y = y0 + (i + 1) * r
         esq, dir_ = (a0, a1) if sentido > 0 else (a1, a0)
-        setor(b, x, z, r0, r1, esq, dir_, y, 0.27, cor, solido=False, teto=lado, lados='abde' if miolo is False else 'abe' if r0 > 0.02 else 'ab')
+        setor(b, x, z, r0, r1, esq, dir_, y, 0.27, cor, solido=False, teto=lado, lados='abde' if miolo is False or miolo is None and r0 > 0.3 else 'abe' if r0 > 0.02 else 'ab')
         ya, yc = y0 + (i + 0.25) * r, y0 + (i + 1.25) * r if i < n - 1 else y1
         if i % 2 == 0:
             j = min(n, i + 2)
@@ -520,14 +528,14 @@ def vigamento(b, x0, x1, z0, z1, y, eixo='x', passo=1.6, alto=0.28, larg=0.2, co
             z = z0 + (z1 - z0) * (i + (0 if mestre else 0.5)) / n
             if z < z0 + 0.05: z = z0 + larg / 2
             if z > z1 - 0.05: z = z1 - larg / 2
-            k.tijolo(x0, y - alto, z - larg / 2, x1, y, z + larg / 2, cor, sem='edc')
+            k.tijolo(x0, y - alto, z - larg / 2, x1, y, z + larg / 2, cor, sem='c')
     else:
         n = max(1, round((x1 - x0) / passo))
         for i in range(n + 1 if mestre else n):
             x = x0 + (x1 - x0) * (i + (0 if mestre else 0.5)) / n
             if x < x0 + 0.05: x = x0 + larg / 2
             if x > x1 - 0.05: x = x1 - larg / 2
-            k.tijolo(x - larg / 2, y - alto, z0, x + larg / 2, y, z1, cor, sem='tfc')
+            k.tijolo(x - larg / 2, y - alto, z0, x + larg / 2, y, z1, cor, sem='c')
 
 
 def arcada(b, a, c, y0, h, n, w=None, alto=None, t=0.6, tipo='ogiva', e='castelo', dentro=None, capitel=True, **op):
