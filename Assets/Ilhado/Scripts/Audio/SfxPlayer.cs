@@ -19,6 +19,8 @@ namespace Ilhado
             public SoundSpace.Heard heard;
             public Vector3 origin;
             public float loudness;
+            public float span;
+            public float swell = 1f;
         }
 
         public static SfxPlayer instance { get; private set; }
@@ -43,11 +45,14 @@ namespace Ilhado
         int[] lastVariants;
         bool frozen;
         float shownShelter;
+        int sustained;
 
         public bool isReady => clips != null;
 
         const int recentSlots = 6;
         const float closeRange = 6f;
+        const float sustainIn = 0.06f;
+        const float sustainOut = 0.7f;
 
         void Awake()
         {
@@ -75,6 +80,7 @@ namespace Ilhado
         void Update()
         {
             Refresh();
+            if (sustained > 0) Sustain();
             bool freeze = Time.timeScale <= 0f;
             if (freeze == frozen || clips == null) return;
             frozen = freeze;
@@ -95,9 +101,40 @@ namespace Ilhado
             }
         }
 
+        void Sustain()
+        {
+            sustained = 0;
+            Sustain(flatVoices, false);
+            Sustain(spatialVoices, true);
+        }
+
+        void Sustain(Voice[] pool, bool spatial)
+        {
+            for (int i = 0; i < pool.Length; i++)
+            {
+                Voice voice = pool[i];
+                if (voice.span <= 0f || voice.source == null) continue;
+                if (!voice.source.isPlaying && !voice.paused)
+                {
+                    voice.span = 0f;
+                    continue;
+                }
+                sustained++;
+                float age = voice.source.time / Mathf.Max(0.05f, voice.source.pitch);
+                if (age >= voice.span)
+                {
+                    voice.source.Stop();
+                    voice.span = 0f;
+                    continue;
+                }
+                voice.swell = Mathf.Clamp01(age / sustainIn) * Mathf.SmoothStep(0f, 1f, (voice.span - age) / sustainOut);
+                voice.source.volume = Mathf.Clamp01(voice.loudness * voice.swell * (spatial ? voice.heard.gain : 1f));
+            }
+        }
+
         static void Tint(Voice voice)
         {
-            voice.source.volume = Mathf.Clamp01(voice.loudness * voice.heard.gain);
+            voice.source.volume = Mathf.Clamp01(voice.loudness * voice.heard.gain * voice.swell);
             bool muffled = voice.heard.cutoff < 20000f;
             voice.filter.enabled = muffled;
             if (muffled) voice.filter.cutoffFrequency = voice.heard.cutoff;
@@ -154,7 +191,11 @@ namespace Ilhado
             AudioSource source = voice.source;
             source.Stop();
             source.clip = clip;
-            source.volume = Mathf.Clamp01(volume * entry.volume);
+            voice.loudness = volume * entry.volume;
+            voice.span = entry.span;
+            voice.swell = entry.span > 0f ? 0f : 1f;
+            if (entry.span > 0f) sustained++;
+            source.volume = Mathf.Clamp01(voice.loudness * voice.swell);
             float variance = entry.pitchVariance > 0f ? Random.Range(-entry.pitchVariance, entry.pitchVariance) : 0f;
             source.pitch = Mathf.Clamp(pitch * entry.tone * (1f + variance), 0.05f, 3f);
             source.priority = Mathf.Clamp(128 - entry.priority * 16, 0, 256);
@@ -166,7 +207,6 @@ namespace Ilhado
                 source.maxDistance = range;
                 voice.heard = heard;
                 voice.origin = position;
-                voice.loudness = volume * entry.volume;
                 Tint(voice);
             }
             source.Play();

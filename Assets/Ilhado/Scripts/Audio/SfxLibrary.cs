@@ -17,6 +17,7 @@ namespace Ilhado
         public float throttleRadius = 2.5f;
         public SfxId standIn;
         public float standInPitch;
+        public float span;
         public float tone = 1f;
     }
 
