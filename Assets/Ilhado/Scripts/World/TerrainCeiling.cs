@@ -246,10 +246,8 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
-                GameObject piece = AbismoLibrary.Choose(site.layout, site.seed, terrainShape.cavernMirrored);
-                if (piece == null) continue;
-                AbismoSet set = piece.GetComponent<AbismoSet>();
-                if (set == null || set.pits.Length == 0) continue;
+                AbismoSet set = AbismoLibrary.ChooseSet(site.layout, site.seed, terrainShape.cavernMirrored);
+                if (set is null || set.pits.Length == 0) continue;
                 EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
             }
         }

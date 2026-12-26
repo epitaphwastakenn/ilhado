@@ -96,14 +96,20 @@ namespace Ilhado
             return found.ToArray();
         }
 
-        public static GameObject Choose(string id, int seed, bool mirrored)
+        static string Pick(string id, int seed, bool mirrored)
         {
-            GameObject[] variants = Variants(id);
-            if (variants.Length == 0) return null;
-            GameObject piece = variants[Mathf.Abs(seed) % variants.Length];
-            GameObject twin = mirrored ? PieceFor(piece.name + mirrorSuffix) : null;
-            return twin != null ? twin : piece;
+            Index();
+            if (string.IsNullOrEmpty(id) || !byId.ContainsKey(id)) return null;
+            int count = 1;
+            while (count < 9 && byId.ContainsKey(id + "_" + (count + 1))) count++;
+            int chosen = Mathf.Abs(seed) % count;
+            string name = chosen == 0 ? id : id + "_" + (chosen + 1);
+            return mirrored && byId.ContainsKey(name + mirrorSuffix) ? name + mirrorSuffix : name;
         }
+
+        public static GameObject Choose(string id, int seed, bool mirrored) => PieceFor(Pick(id, seed, mirrored));
+
+        public static AbismoSet ChooseSet(string id, int seed, bool mirrored) => SetFor(Pick(id, seed, mirrored));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()

@@ -23,6 +23,7 @@ namespace Ilhado
             Mode("vilaFotos", Photos);
             Mode("vilaElevador", Ride);
             Mode("vilaPassos", Paths);
+            Mode("vilaTudo", Whole);
         }
 
         static void Mode(string flag, System.Func<AutoPilot, PlayerAgent, IEnumerator> run)
@@ -30,8 +31,21 @@ namespace Ilhado
             AutoPilot.RegisterMode(flag, (pilot, player, t) =>
             {
                 if (t < 1.5f || !pilot.Once(flag)) return;
-                pilot.StartCoroutine(run(pilot, player));
+                pilot.StartCoroutine(Then(pilot, run(pilot, player)));
             });
+        }
+
+        static IEnumerator Then(AutoPilot pilot, IEnumerator steps)
+        {
+            yield return steps;
+            pilot.Leave();
+        }
+
+        static IEnumerator Whole(AutoPilot pilot, PlayerAgent player)
+        {
+            yield return Ride(pilot, player);
+            yield return Paths(pilot, player);
+            yield return Photos(pilot, player);
         }
 
         static string Option(string key, string fallback)
@@ -140,7 +154,6 @@ namespace Ilhado
                 }
             }
             pilot.Note("OK fotos");
-            pilot.Leave();
         }
 
         static Vector3 Flip(Vector3 point, bool flip) => flip ? new Vector3(-point.x, point.y, point.z) : point;
@@ -152,7 +165,6 @@ namespace Ilhado
             if (AbismoLift.all.Count == 0)
             {
                 pilot.Note("FALHA sem elevador no mapa");
-                pilot.Leave();
                 yield break;
             }
             AbismoLift lift = AbismoLift.all[0];
@@ -215,7 +227,6 @@ namespace Ilhado
             yield return new WaitForSeconds(0.5f);
             off = Vector3.Distance(player.transform.position, cabin.position);
             pilot.Note($"{(off < 2.5f && player.vitals.health.Value > health - 0.5f ? "OK" : "FALHA")} descida: jogador a {off:0.0} m da cabine, maior folga {worst:0.00} m, vida {health:0} para {player.vitals.health.Value:0}");
-            pilot.Leave();
         }
 
         static IEnumerator Paths(AutoPilot pilot, PlayerAgent player)
@@ -248,7 +259,6 @@ namespace Ilhado
                 }
                 pilot.Note($"{id}: {fine} de {total} caixas com caminho do portão");
             }
-            pilot.Leave();
         }
     }
 }
