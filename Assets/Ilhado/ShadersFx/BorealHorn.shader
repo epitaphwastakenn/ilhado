@@ -3,7 +3,7 @@ Shader "Ilhado/BorealHorn"
     Properties
     {
         _Dead ("Apagada", Color) = (0.2, 0.3, 0.36, 1)
-        [HDR] _Low ("Raiz", Color) = (0.16, 1.15, 0.62, 1)
+        [HDR] _Low ("Raiz", Color) = (0.08, 1.25, 0.5, 1)
         [HDR] _Mid ("Meio", Color) = (0.12, 0.72, 1.25, 1)
         [HDR] _High ("Ponta", Color) = (1.25, 0.42, 1.35, 1)
         [HDR] _Rim ("Contorno", Color) = (1.5, 1.9, 1.75, 1)
@@ -80,8 +80,8 @@ Shader "Ilhado/BorealHorn"
                 float drift = FxNoise(float2(i.positionOS.y * 0.55 - t * 3.0, i.positionOS.x * 0.35 + t));
                 float fine = FxNoise(float2(i.positionOS.y * 1.9 - t * 7.0, i.positionOS.z * 0.9 + i.positionOS.x * 0.7));
                 float tint = saturate(rise * 0.95 + (drift - 0.5) * 0.55);
-                float3 color = lerp(_Low.rgb, _Mid.rgb, smoothstep(0.05, 0.5, tint));
-                color = lerp(color, _High.rgb, smoothstep(0.45, 0.95, tint));
+                float3 color = lerp(_Low.rgb, _Mid.rgb, smoothstep(0.16, 0.52, tint));
+                color = lerp(color, _High.rgb, smoothstep(0.5, 0.88, tint));
                 color *= 0.72 + 0.62 * fine + _Flare * 0.8;
                 float rim = pow(1.0 - facing, 2.2);
                 color = lerp(color * (0.62 + 0.5 * facing), _Rim.rgb * lerp(color, float3(1.0, 1.0, 1.0), 0.45), rim * 0.55);

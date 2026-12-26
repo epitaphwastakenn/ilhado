@@ -3,12 +3,12 @@ Shader "Ilhado/BorealGhost"
     Properties
     {
         [HDR] _Low ("Cascos", Color) = (0.1, 0.95, 0.75, 1)
-        [HDR] _Mid ("Corpo", Color) = (0.16, 0.5, 1.4, 1)
+        [HDR] _Mid ("Corpo", Color) = (0.32, 0.4, 1.55, 1)
         [HDR] _High ("Galhada", Color) = (1.5, 0.3, 1.6, 1)
         [HDR] _Rim ("Contorno", Color) = (1.7, 1.5, 2.2, 1)
         _Span ("Altura: chao, tamanho", Vector) = (0, 17.5, 0, 0)
-        _Body ("Miolo", Range(0, 1)) = 0.34
-        _Edge ("Borda", Range(0, 2)) = 1
+        _Body ("Miolo", Range(0, 1)) = 0.52
+        _Edge ("Borda", Range(0, 2)) = 1.25
         _Alpha ("Opacidade", Range(0, 1)) = 0.8
         _Day ("Mais cobertura de dia", Float) = 0.9
         _Melt ("Desfaz", Range(0, 1.2)) = 0

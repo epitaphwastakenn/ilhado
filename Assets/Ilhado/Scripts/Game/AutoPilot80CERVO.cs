@@ -122,6 +122,14 @@ namespace Ilhado
             while (stag.isIntro) yield return null;
             if (scenes.Contains("retrato")) yield return Portraits(pilot, stag);
             if (scenes.Contains("andar")) yield return Walk(pilot, player, stag);
+            else if (scenes.Contains("retrato"))
+            {
+                stag.ServerVanish();
+                yield return new WaitForSeconds(0.8f);
+                stag = Spawn(player, 26f);
+                while (stag.isIntro) yield return null;
+            }
+            if (replacement != null) stag = replacement;
             if (scenes.Contains("ataques")) yield return Attacks(pilot, player, stag, "c", new[] { "eco", "cortinas", "hastes" });
             if (scenes.Contains("fase2"))
             {
@@ -281,57 +289,68 @@ namespace Ilhado
             }
             pilot.Note("texto: " + InventoryText.Stats(relic).Replace("\n", " | "));
             Vector3 arena = Game.pois.bossArena;
-            foreach (string id in new[] { "pistola", "arco", "escopeta", "sniper", "machado", "katana" })
+            BossBase dummy = Game.bosses.ServerSpawnDebug("golem_gelo", arena);
+            while (dummy.isIntro) yield return null;
+            dummy.StopAllCoroutines();
+            dummy.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            foreach (string id in Arg("-armas", "pistola,besta,escopeta_pump,rifle_caca,smg,machado,espada_longa").Split(','))
             {
                 ItemDefinition gun = Game.items.Find(id);
-                if (gun == null)
+                if (gun == null || gun.weapon == null)
                 {
                     pilot.Note("sem a arma " + id);
                     continue;
                 }
-                float plain = 0f;
+                bool melee = gun.weapon.weaponClass == WeaponClass.Melee;
                 for (int pass = 0; pass < 2; pass++)
                 {
                     PlayerInventory inventory = player.inventory;
                     inventory.ServerClear();
                     yield return new WaitForSeconds(0.2f);
-                    bool melee = gun.weapon.weaponClass == WeaponClass.Melee;
                     DebugCheats.Give(player, id, 1);
                     if (!melee && gun.weapon.ammoItem != null) DebugCheats.Give(player, gun.weapon.ammoItem.id, 60);
                     if (pass == 1) DebugCheats.Give(player, relic.id, 1);
                     yield return new WaitForSeconds(0.4f);
                     if (pass == 1 && inventory.model.equipment[(int)EquipSlot.Relic].isEmpty) inventory.model.ToggleEquip(Find(inventory.model, Game.items.IndexOf(relic.id)));
-                    player.ServerTeleport(Ground(arena + new Vector3(0f, 0f, melee ? -5.6f : -14f), 0.3f), 0f);
-                    BossBase dummy = Game.bosses.ServerSpawnDebug("golem_gelo", arena);
-                    while (dummy.isIntro) yield return null;
-                    dummy.StopAllCoroutines();
-                    dummy.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-                    GameInput.SimulatePress(GameButton.Hotbar1);
-                    yield return new WaitForSeconds(1f);
-                    if (player.weapon.isGunHeld && player.weapon.ammoInMagazine == 0)
+                    Vector3 leg = dummy.transform.position + dummy.transform.right * -3.1f;
+                    player.ServerTeleport(Ground(melee ? leg + dummy.transform.forward * 3.9f : dummy.transform.position + dummy.transform.forward * 16f, 0.5f), 0f);
+                    for (int slot = 0; slot < 3 && (player.weapon.heldItem == null || player.weapon.heldItem.id != id); slot++)
+                    {
+                        GameInput.SimulatePress(slot == 0 ? GameButton.Hotbar1 : slot == 1 ? GameButton.Hotbar2 : GameButton.Hotbar3);
+                        yield return new WaitForSeconds(0.5f);
+                    }
+                    yield return new WaitForSeconds(1.2f);
+                    if (!melee && player.weapon.ammoInMagazine == 0)
                     {
                         GameInput.SimulatePress(GameButton.Reload);
-                        yield return new WaitForSeconds(4f);
+                        yield return new WaitForSeconds(4.5f);
                     }
+                    Look(player, melee ? leg + Vector3.up * 1.3f : dummy.transform.position + Vector3.up * 8f);
+                    yield return new WaitForSeconds(0.2f);
                     float health = dummy.health.Value;
                     int echoes = player.weapon.echoCount;
-                    Look(player, dummy.transform.position + Vector3.up * (melee ? 1.5f : 4f));
-                    yield return null;
-                    GameInput.simulatedFire = true;
-                    yield return new WaitForSeconds(id == "arco" ? 1.1f : 0.12f);
-                    GameInput.simulatedFire = false;
-                    yield return new WaitForSeconds(0.3f);
-                    float first = health - dummy.health.Value;
-                    yield return new WaitForSeconds(0.17f);
-                    if (pass == 1) pilot.Shot("eco_" + id);
-                    yield return new WaitForSeconds(1.4f);
-                    float total = health - dummy.health.Value;
-                    if (pass == 0) plain = total;
-                    else Check(pilot, player.weapon.echoCount == echoes + 1 && plain > 0f && Mathf.Abs(total - plain * 1.3f) < plain * 0.12f, $"{id}: sem reliquia {plain:0.0}, com reliquia {total:0.0} (na hora {first:0.0}), ecos {player.weapon.echoCount - echoes}");
-                    dummy.ServerVanish();
-                    yield return new WaitForSeconds(0.4f);
+                    GameInput.simulatedFireFrame = Time.frameCount + 1;
+                    float first = 0f;
+                    float hitAt = -1f;
+                    float end = Time.time + 2.6f;
+                    bool shown = false;
+                    while (Time.time < end)
+                    {
+                        yield return null;
+                        float gone = health - dummy.health.Value;
+                        if (hitAt < 0f && gone > 0f) hitAt = Time.time;
+                        if (hitAt > 0f && Time.time - hitAt < 0.22f) first = gone;
+                        if (shown || pass == 0 || player.weapon.echoCount == echoes) continue;
+                        shown = true;
+                        yield return null;
+                        pilot.Shot("eco_" + id);
+                    }
+                    float extra = health - dummy.health.Value - first;
+                    if (pass == 0) Check(pilot, first > 0f && extra < 0.01f && player.weapon.echoCount == echoes, $"{id} sem reliquia: golpe {first:0.0}, depois {extra:0.0}");
+                    else Check(pilot, first > 0f && player.weapon.echoCount == echoes + 1 && Mathf.Abs(extra / Mathf.Max(0.01f, first) - 0.3f) < 0.09f, $"{id} com reliquia: golpe {first:0.0}, eco {extra:0.0} ({extra / Mathf.Max(0.01f, first) * 100f:0}%), ecos {player.weapon.echoCount - echoes}");
                 }
             }
+            dummy.ServerVanish();
             Game.ui.ShowTab(ScreenTab.Inventory);
             yield return new WaitForSeconds(0.8f);
             pilot.Shot("mochila");

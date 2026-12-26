@@ -118,12 +118,13 @@ namespace Ilhado.EditorTools
                 material.SetVector("_Wave", new Vector4(0.06f, 0.5f, 0.3f, 1.4f));
                 material.SetVector("_Rise", new Vector4(0.02f, 0.62f, 1.1f, 0.85f));
                 material.SetFloat("_Rays", 1f);
-                material.SetFloat("_Foot", 1.6f);
-                material.SetFloat("_Cover", 0.8f);
-                material.SetFloat("_Intensity", 1.45f);
+                material.SetFloat("_Foot", 1.7f);
+                material.SetFloat("_Cover", 0.5f);
+                material.SetFloat("_Day", 0.8f);
+                material.SetFloat("_Intensity", 1.15f);
                 material.SetFloat("_Ends", 0.05f);
                 material.SetFloat("_Softness", 0.35f);
-                material.SetVector("_Near", new Vector4(0.2f, 0.9f, 0f, 0f));
+                material.SetVector("_Near", new Vector4(-1.5f, 8f, 0f, 0f));
             });
             ghost = Make("Ilhado/BorealGhost", "CervoEco");
             floor = Make("Ilhado/BorealGround", "CervoCoroa", material => material.SetFloat("_Arms", 5f));

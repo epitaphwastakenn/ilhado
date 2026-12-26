@@ -193,7 +193,7 @@ namespace Ilhado
                     Vector3 foot = reachWay * Mathf.Lerp(inner, outer, share);
                     foot.y = BossWorld.TerrainHeight(middle + foot) - middle.y;
                     float tall = Mathf.Lerp(tallNear, tallFar, Mathf.Pow(share, 0.6f)) * Mathf.Lerp(1f, 0.4f, warn);
-                    float pull = Mathf.Pow(1f - share, 3f) * (1f - warn);
+                    float pull = Mathf.Pow(1f - share, 5f) * (1f - warn);
                     for (int r = 0; r <= rows; r++)
                     {
                         float up = r / (float)rows;

@@ -93,8 +93,8 @@ Shader "Ilhado/BorealGround"
                     float edge = exp(-pow((middle - 0.46) * r * 0.42, 2.0)) * inside * smoothstep(_Reach.x, _Reach.x + 3.0, r);
                     float ring = exp(-pow((r - _Reach.y + 0.4) * 2.6, 2.0));
                     float blink = 0.7 + 0.3 * sin(_Time.y * 9.0) * _Warn;
-                    light = _Danger.rgb * (danger * blink + ring * 0.7) + _Safe.rgb * (petal * (0.2 + 0.3 * grain) + edge * 0.5);
-                    cover = saturate(danger * 0.8 + ring * 0.6 + petal * 0.34 + edge * 0.5);
+                    light = _Danger.rgb * (danger * blink + ring * 0.7) + _Safe.rgb * (petal * (0.13 + 0.24 * grain) + edge * 0.55);
+                    cover = saturate(danger * 0.8 + ring * 0.6 + petal * 0.28 + edge * 0.5);
                 }
                 else
                 {

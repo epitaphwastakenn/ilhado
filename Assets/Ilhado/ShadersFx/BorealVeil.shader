@@ -120,7 +120,7 @@ Shader "Ilhado/BorealVeil"
                 float ray = saturate(broad * 0.62 + fine * 0.38);
                 float top = lerp(_Rise.y, _Rise.z, smoothstep(0.18, 0.82, broad * 0.55 + fine * 0.45));
                 float climb = saturate(1.0 - v / max(0.05, top));
-                float body = pow(climb, _Rise.w) * (0.3 + 1.15 * ray * ray + 0.32 * hair * climb);
+                float body = pow(max(climb, 0.0001), _Rise.w) * (0.3 + 1.15 * ray * ray + 0.32 * hair * climb);
                 float lower = lerp(smoothstep(0.0, max(0.001, _Rise.x), v), 1.0, _Sunk);
                 body *= lower;
                 float edge = min(i.flow.z, 1.0 - i.flow.z);
@@ -128,7 +128,7 @@ Shader "Ilhado/BorealVeil"
                 float foot = exp(-max(0.0, v) * 26.0) * _Foot * lower * smoothstep(0.0, max(0.001, _Ends), edge);
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 float facing = abs(dot(normalize(i.normalWS.xyz), view));
-                body *= 0.62 + 0.75 * pow(1.0 - facing, 2.5);
+                body *= 0.62 + 0.75 * pow(saturate(1.0 - facing), 2.5);
                 float open = 1.0;
                 float rim = 0.0;
                 int gaps = (int)_GapCount;

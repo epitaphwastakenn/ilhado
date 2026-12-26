@@ -27,7 +27,7 @@ namespace Ilhado
         public Color haloLow = new Color(0.42f, 1f, 0.72f, 1f);
         public Color haloHigh = new Color(0.86f, 0.5f, 1f, 1f);
 
-        const float haloGain = 46f;
+        const float haloGain = 36f;
 
         MaterialPropertyBlock veilBlock;
         MaterialPropertyBlock hornBlock;
