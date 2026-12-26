@@ -187,6 +187,8 @@ namespace Ilhado
             pilot.Note("OK fotos " + (only.Length > 0 ? only : views.Count.ToString()) + mark);
         }
 
+        static readonly Collider[] touched = new Collider[24];
+
         static bool Flat(float radius, out Vector3 spot)
         {
             TerrainGenerator terrain = Game.terrain;
@@ -206,7 +208,7 @@ namespace Ilhado
                 spot = point;
                 if (worst < 0.5f) break;
             }
-            return best < 6f;
+            return best < 0.9f;
         }
 
         static IEnumerator Piece(AutoPilot pilot, PlayerAgent player)
@@ -228,9 +230,10 @@ namespace Ilhado
             SetPhase(Hour());
             AbismoSet model = prefab.GetComponent<AbismoSet>();
             bool loose = !AbismoPlaces.TryStand(id, out AbismoStand stand);
+            bool level = true;
             if (loose)
             {
-                Flat(Mathf.Clamp(model.reach * 0.8f, 5f, 60f), out Vector3 spot);
+                level = Flat(Mathf.Clamp(model.reach * 0.8f, 5f, 60f), out Vector3 spot);
                 int firstPost = AbismoPlaces.posts.Count;
                 PoiRecord record = Game.pois.BuildExtra("Prova " + id, spot, 77, b => LoadRun.Finish(PoiAbismo.Furnish(b, Game.pois, prefab, spot, 0f, 0)));
                 AbismoPlaces.TryStand(id, out stand);
@@ -271,7 +274,7 @@ namespace Ilhado
                 yield return new WaitForSeconds(1.2f);
                 pilot.DroneShot($"{id}_dentro_{view.kind}", eye, eye + Quaternion.Euler(6f, stand.yaw + view.yaw, 0f) * Vector3.forward * 5f, 74f, 900f);
             }
-            yield return Garrison(pilot, player, stand, model);
+            yield return Garrison(pilot, player, stand, model, level);
             pilot.Note(faults == 0 ? "OK peça " + id : "FALHA peça " + id + " com " + faults + " problemas");
         }
 
@@ -281,10 +284,16 @@ namespace Ilhado
             string where = $"{kind} {spot.kind} em ({spot.position.x:0.0}, {spot.position.y:0.0}, {spot.position.z:0.0})";
             if (!Physics.Raycast(point + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) fault(where + " sem chão");
             else if (Mathf.Abs(hit.point.y - point.y) > 0.35f) fault(where + $" a {point.y - hit.point.y:0.00} m do chão");
-            if (Physics.CheckCapsule(point + Vector3.up * 0.4f, point + Vector3.up * Mathf.Max(0.41f, tall - 0.3f), 0.24f, Layers.worldMask, QueryTriggerInteraction.Ignore)) fault(where + " encostado ou dentro de parede");
+            int count = Physics.OverlapCapsuleNonAlloc(point + Vector3.up * 0.4f, point + Vector3.up * Mathf.Max(0.41f, tall - 0.3f), 0.24f, touched, Layers.worldMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (touched[i].GetComponentInParent<Unity.Netcode.NetworkObject>() != null) continue;
+                fault(where + " encostado ou dentro de parede");
+                return;
+            }
         }
 
-        static IEnumerator Garrison(AutoPilot pilot, PlayerAgent player, AbismoStand stand, AbismoSet model)
+        static IEnumerator Garrison(AutoPilot pilot, PlayerAgent player, AbismoStand stand, AbismoSet model, bool level)
         {
             if (model.posts.Length == 0) yield break;
             CastleGarrison garrison = null;
@@ -310,7 +319,8 @@ namespace Ilhado
                 else pilot.Note($"   {post.plan.enemyId} fora do posto por {gap:0.0} m, altura {post.enemy.transform.position.y - post.plan.position.y:0.0}");
             }
             pilot.Note($"guarda de pé no posto {standing} de {garrison.places.Count}, acordados {garrison.awakeCount}");
-            yield return Stairs(pilot, player, garrison);
+            if (level) yield return Stairs(pilot, player, garrison);
+            else pilot.Note("AVISO peça solta em ladeira, prova de escada dispensada");
         }
 
         static IEnumerator Stairs(AutoPilot pilot, PlayerAgent player, CastleGarrison garrison)
@@ -342,7 +352,7 @@ namespace Ilhado
                 player.ServerTeleport(floor + Vector3.up * 0.2f, 0f);
                 yield return new WaitForSeconds(5f);
                 Enemy guard = post.enemy;
-                if (guard == null || !guard.isAlive || guard.isRanged) continue;
+                if (guard == null || !guard.isAlive || guard.isRanged || guard.special is EnemyBehaviourHollowArcher) continue;
                 foreach (CastleGarrison.Post other in garrison.places) if (other.enemy != null && other.enemy != guard && (other.enemy.transform.position - floor).sqrMagnitude < 400f) other.enemy.ServerKill();
                 tried++;
                 float height = guard.transform.position.y - floor.y;

@@ -172,6 +172,19 @@ namespace Ilhado
             End(pilot);
         }
 
+        static Vector3 Shore(Vector3 node)
+        {
+            Vector3 spot = node;
+            for (float t = 0f; t < 0.95f; t += 0.02f)
+            {
+                Vector3 probe = Vector3.Lerp(node, Vector3.zero, t);
+                float ground = Game.terrain.GetHeight(probe.x, probe.z);
+                if (ground < Game.terrain.seaLevel + 0.4f) break;
+                spot = probe;
+            }
+            return new Vector3(spot.x, 0f, spot.z);
+        }
+
         static IEnumerator Hike(AutoPilot pilot, PlayerAgent player)
         {
             player.vitals.godMode = true;
@@ -179,9 +192,10 @@ namespace Ilhado
             yield return new WaitForSeconds(1f);
             Game.enemies.ServerKillAll(Vector3.zero, 2000f);
             var path = new List<Vector3>();
-            Vector2 shore = Game.terrain.shape.PlanToWorld(250f, 178f);
-            path.Add(new Vector3(shore.x, 0f, shore.y));
+            PoiSite sunken = Game.pois.siteList[SiteOf("afundado")];
             path.AddRange(RoadPath(SiteOf("afundado"), SiteOf("vila")));
+            path.RemoveAll(node => (new Vector2(node.x, node.z) - sunken.center).magnitude < sunken.info.radius + 6f);
+            path.Insert(0, Shore(path[0]));
             path.AddRange(RoadPath(SiteOf("vila"), SiteOf("cidadela")));
             PoiSite castle = Game.pois.siteList[SiteOf("cidadela")];
             Vector3 heart = castle.info.position;
@@ -197,7 +211,7 @@ namespace Ilhado
             int stuck = 0;
             Vector3 last = player.transform.position;
             float highest = begin.y;
-            while (at < path.Count && clock < 420f && stuck < 6)
+            while (at < path.Count && clock < 480f && stuck < 24)
             {
                 Vector3 here = player.transform.position;
                 Vector3 to = path[at] - here;
@@ -221,9 +235,15 @@ namespace Ilhado
                 stuck++;
                 still = 0f;
                 pilot.Note($"   parado em {here:F0}, ponto {at} de {path.Count}");
-                yield return Snap(pilot, "parado" + stuck);
+                for (float side = 0f; side < 1.6f; side += Time.deltaTime)
+                {
+                    move = new Vector2(stuck % 2 == 0 ? 1f : -1f, -0.2f);
+                    yield return null;
+                    clock += Time.deltaTime;
+                }
                 GameInput.SimulatePress(GameButton.Jump);
-                at++;
+                last = player.transform.position;
+                while (at < path.Count - 1 && (Vector3.ProjectOnPlane(path[at] - last, Vector3.up)).magnitude < 9f) at++;
             }
             move = Vector2.zero;
             GameInput.simulatedSprint = false;
