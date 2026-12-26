@@ -250,10 +250,10 @@ def varanda(b, x, y, z, yaw, w=3.0, sai=1.4, cor='WoodDark', claro='PlankDark', 
     with b.frame(x, y, z, yaw):
         k = b.k
         n = round(sai / 0.28)
-        for i in range(n): k.tijolo(-w / 2, -0.09, sai * i / n + 0.008, w / 2, 0, sai * (i + 1) / n - 0.008, claro if i % 2 else 'WoodLight')
+        for i in range(n): k.tijolo(-w / 2, -0.2, sai * i / n + 0.008, w / 2, 0, sai * (i + 1) / n - 0.008, claro if i % 2 else 'WoodLight')
         for u in (-w / 2 + 0.2, 0, w / 2 - 0.2):
-            k.tijolo(u - 0.08, -0.28, -0.05, u + 0.08, -0.09, sai, cor)
-            b.d.tube((u, -1.1, 0.02), (u, -0.24, sai * 0.8), 0.075, None, 4, cor, (False, False), False, twist=math.pi / 4)
+            k.tijolo(u - 0.08, -0.38, -0.05, u + 0.08, -0.2, sai, cor)
+            b.d.tube((u, -1.1, 0.02), (u, -0.34, sai * 0.8), 0.075, None, 4, cor, (False, False), False, twist=math.pi / 4)
         for a, c in (((-w / 2, 0.0), (-w / 2, sai)), ((-w / 2, sai), (w / 2, sai)), ((w / 2, sai), (w / 2, 0.0))):
             L = math.dist(a, c)
             m = max(2, round(L / 0.3))

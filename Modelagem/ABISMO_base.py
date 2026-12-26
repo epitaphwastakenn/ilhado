@@ -1,4 +1,4 @@
-import os, re
+import os, re, shutil, subprocess
 import DEADZONE_base as alicerce
 from DEADZONE_base import *
 
@@ -733,6 +733,13 @@ def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
         kits = [k for b in blocos.values() for tag, k in b.kits.items() if tag in ('k', 'd', 'm', 'g', 'mg') and len(k.bm.faces)]
         ABISMO_remata.avessos(kits, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avessos_%s.json' % nome))
         ABISMO_remata.separa(kits)
+def remenda(*nomes):
+    if '-exporta' not in args(): return
+    fora = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
+    subprocess.run([shutil.which('python') or 'python', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ABISMO_remenda.py'), *nomes], env=fora, check=True)
+
+
+def fecha(nome, alisa=34, exporta=True, **dados):
     for b in blocos.values():
         for tag, k in list(b.kits.items()):
             if len(k.bm.faces) == 0:

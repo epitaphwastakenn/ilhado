@@ -31,7 +31,7 @@ def galeria_norte():
     muro(b, (5.5, z1), (-5.5, z1), galeria - 0.3, 3.1, 0.6, (), fora='escuro', dentro='sala', seed=305, tampa=False)
     L = 15 * 0.28
     escada(b, -4.82, 26.9 - L, 0, galeria, 0.0, 1.5, 'CastleStone', 'CastleStoneDark', (None, None), 0.28, True, 0.221)
-    for z in (9.5, 16.5, 23.5): lanterna(b, 0, teto_galeria - 0.62, z, tipo='teto', haste=0.2, alcance=8.5, forca=1.6, acesa=z != 9.5)
+    for z in (9.5, 16.5, 23.5): lanterna(b, 0, teto_galeria - 0.62, z, tipo='teto', haste=0.25, alcance=8.5, forca=1.6, acesa=z != 9.5)
     i = bloco('postomer')
     mesa_campo(i, 4.6, galeria, 9.3, 90, 2.0, 0.8, itens=('radio', 'papeis', 'cafe'), seed=4)
     prancheta = (4.45, galeria + 0.775, 9.35)
@@ -64,7 +64,7 @@ def galeria_norte():
     mesinha(i, 2.7, galeria, 25.4, 0.45, seed=31, bancos=2)
     suporte_armas(i, 2.4, galeria, 20.6, 0, 1.4, 33)
     saque(i, 3.4, galeria, 23.2, 0, 'Armory')
-    lanterna(i, 3.5, galeria + 1.95, 23.6, tipo='teto', haste=0.4, alcance=7.5)
+    lanterna(i, 3.5, galeria + 1.95, 23.6, tipo='teto', haste=0.7, alcance=7.5)
     area('corpoguarda', 3.4, galeria, 23.6, 4.2, 2.8, 7)
     i = bloco('celas')
     grade_cela(i, (-2.9, 13.4), (-2.9, 7.1), galeria, 2.75, 4.4, aberta=65)
@@ -117,7 +117,7 @@ def galeria_sul():
     saque(i, -3.6, galeria, -22.0, 0, 'Tools')
     posto(i, 0.0, galeria, -22.6, 0, 'armadura_oca', 8)
     tocha(i, -5.38, galeria + 1.9, -23.2, 90, 8, True, 7)
-    lanterna(i, 1.6, galeria + 1.9, -23.6, tipo='teto', haste=0.45, alcance=8.5)
+    lanterna(i, 1.6, galeria + 1.9, -23.6, tipo='teto', haste=0.75, alcance=8.5)
     area('maquinas', 0, galeria, -21.6, 11, 2.8, 11)
     b = bloco('passarela')
     z0, z1 = -15.7, -6.9
@@ -181,7 +181,7 @@ def salas_torre():
     caixa(b, 6.0, terraco + 0.22, 5.4, -135, 'castelo')
     saque(b, -1.4, terraco + 0.6, -0.6, 0, 'Outdoor')
     suporte_armas(b, 5.2, 0.0, -4.9, 0, 1.4, 53)
-    lanterna(b, 5.2, 2.3, -3.2, tipo='teto', haste=0.4, alcance=6.5)
+    lanterna(b, 5.2, 2.3, -3.2, tipo='teto', haste=3.76, alcance=6.5)
 
 
 def rua_da_ponte():
@@ -219,8 +219,8 @@ def lado_oeste_do_pegao():
         z = -3.6 + q * 1.7
         y = -13.7 + (z - 7.0 + L) / L * (galeria + 13.7)
         b.d.tube((-torre_x, y - 1.6, z), (x, y - 0.4, z), 0.16, 0.12, 5, 'CastleStoneDark')
-    caixa(b, -13.9, -13.7, 3.3, 40, 'nobre')
-    caixa(b, 14.2, -13.7, -2.9, -120, 'castelo')
+    caixa(b, -13.7, -13.7, 3.5, 0, 'nobre')
+    caixa(b, 13.6, -13.7, -3.5, 180, 'castelo')
     saque(b, 11.4, -13.7, -4.0, 0, 'Camp')
     ossos(b, 13.2, -13.7, 3.2, 0.8, 9, 61, 1)
     cama_palha(b, 9.6, -13.7, 4.6, 80, 'ClothOlive', 62)

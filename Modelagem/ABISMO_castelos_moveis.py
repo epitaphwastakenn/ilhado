@@ -88,3 +88,4 @@ if __name__ == '__main__':
             ambiente('estudio')
             alvo_y = {'cast_sino': -0.9, 'cast_jaula': -2.6, 'cast_lampiao': -2.0, 'cast_contrapeso_a': -12, 'cast_contrapeso_b': -24, 'cast_carga': -17}.get(nome, 0.6)
             foto('movel/' + nome, (4.6, alvo_y + 1.8, 5.4), (0, alvo_y, 0), 28, (600, 500))
+    remenda('cast_barco_a', 'cast_barco_b')

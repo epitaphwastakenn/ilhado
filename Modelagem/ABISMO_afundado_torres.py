@@ -144,7 +144,7 @@ def rochas_do_lago():
     for x, z, r, n in ((30, -18, 3.0, 9), (-30, -22, 2.4, 7), (-14, -42, 2.6, 8), (14, 6, 2.0, 7), (-14, 5, 2.2, 8), (22, -44, 2.4, 7)): nenufares(b, x, z, r, n, round(x + z * 2))
     for x, z, h, t in ((33.5, -14.0, 5.4, 6), (36.0, -20.0, 2.6, -9), (31.0, -26.0, 4.0, 12)):
         with b.frame(x, -7.2, z, 20, 0, t): coluna(b, 0, 0, 0, h + 4.2, 0.62, 'CastleStone', n=8, capitel=h > 3)
-    with b.frame(34.8, -2.7, -17.0, 28, 4, 8):
+    with b.frame(34.8, -3.05, -17.0, 28, 9, 8):
         b.k.box((0, 0, 0), (1.2, 0.9, 6.6), 'CastleStoneLight', bevel=0.08)
         b.casco([(sx * 0.6, sy * 0.45, sz * 3.3) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
     barco(b, 27.4, agua_y - 0.5, -9.6, 60, 24, 14, 1.0, remos=False)
@@ -152,7 +152,7 @@ def rochas_do_lago():
 
 
 def cais(b):
-    for q in range(12): b.k.tijolo(-0.9, agua_y + 0.52, -q * 0.62 - 0.6, 0.9, agua_y + 0.62, -q * 0.62 - 0.02, 'PlankDark' if q % 2 else 'WoodLight')
+    for q in range(12): b.k.tijolo(-0.9, agua_y + 0.42, -q * 0.62 - 0.6, 0.9, agua_y + 0.62, -q * 0.62 - 0.02, 'PlankDark' if q % 2 else 'WoodLight')
     b.solido(-0.9, agua_y + 0.3, -7.6, 0.9, agua_y + 0.62, 0)
     for q in range(4):
         for s in (-1, 1): b.d.tube((s * 0.92, -7.0, -q * 2.3 - 0.3), (s * 0.92, agua_y + (1.5 if q % 2 else 1.0), -q * 2.3 - 0.3), 0.09, None, 5, 'WoodDark')

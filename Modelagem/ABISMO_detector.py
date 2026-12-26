@@ -342,6 +342,7 @@ class Detector:
         morta = self.nome.startswith('DEADZONE')
         for m in c.marcas.get('caixa', []):
             if m['dono']: continue
+            if not morta: m = dict(m, yaw=m['yaw'] + 180)
             p = m['p']
             y0 = 0.0
             pts, tris = self.volume(p, m['yaw'], -0.45, 0.45, 0.07, 0.62, -0.28, 0.28)

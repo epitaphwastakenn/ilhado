@@ -90,6 +90,7 @@ if __name__ == '__main__':
             comeca()
             faz()
             fecha('ponte_' + nome, exporta=True)
+        remenda('ponte_fundo', 'ponte_ossada')
         sys.exit()
     comeca()
     for i, faz in enumerate((peca_fundo, peca_saida, peca_ossada, peca_rochas, peca_gaiola)):

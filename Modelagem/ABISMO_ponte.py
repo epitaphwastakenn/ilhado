@@ -34,6 +34,7 @@ if __name__ == '__main__':
     if '-anda' in args():
         confere_tudo((0, 0, 62), rebaixado, 'ponte', (('fundo', (-46, -30)), ('ledge', (-29, -8)), ('galeria', (-7.9, -1.5)), ('rua', (-1.4, 2.4)), ('andar', (2.5, 9)), ('alto', (9.1, 40))), rotas=rotas)
     fecha('ponte', exporta='-exporta' in args())
+    remenda('ponte')
     acende_materiais()
     chao_garganta()
     modo = 'caverna' if '-n' in args() else 'interior' if '-i' in args() else 'estudio'

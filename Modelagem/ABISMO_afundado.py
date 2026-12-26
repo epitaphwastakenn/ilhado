@@ -38,6 +38,7 @@ if __name__ == '__main__':
     if '-anda' in args():
         confere_tudo((0, 0, 60), solo_lago, 'afundado', (('agua', (-16, -2.4)), ('terreo', (-2.3, 3.4)), ('alto', (3.5, 40))), agua=agua_y, rotas=rotas)
     fecha('afundado', exporta='-exporta' in args())
+    remenda('afundado')
     acende_materiais()
     chao_lago()
     agua_foto()

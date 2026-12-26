@@ -57,7 +57,7 @@ def estalagem():
     caneco(i, -6.4, 1.11, 13.5)
     jarro(i, -8.2, 1.11, 13.45)
     prato(i, -7.4, 1.11, 13.5)
-    lanterna(i, -6.4, 2.3, 12.4, tipo='teto', haste=0.45, alcance=8)
+    lanterna(i, -6.4, 2.3, 12.4, tipo='teto', haste=0.65, alcance=8)
     saque(i, -7.0, 1.11, 13.5, 0, 'Bar', 0.5, 1)
     saque(i, -5.0, 0.06, 14.2, 200, 'Kitchen')
     area('estalagem1', (x0 + x1) / 2, 0.06, (z0 + z1) / 2, x1 - x0, 3.1, z1 - z0)
@@ -77,7 +77,7 @@ def estalagem():
     cadeira(i, -9.0, f2, 13.2, -90, almofada='CastleBanner')
     tapete(i, -7.6, -5.2, 11.4, 14.4, f2, 'CastleRoof')
     saco(i, -5.0, f2, 11.0)
-    lanterna(i, -6.6, f2 + 1.95, 12.9, tipo='teto', haste=0.5, alcance=8)
+    lanterna(i, -6.6, f2 + 1.95, 12.9, tipo='teto', haste=2.55, alcance=8)
     saque(i, -8.0, f2, 14.4, 180, 'Living')
     area('estalagem3', (a0 + a1) / 2, f2, (z0 + z1) / 2, a1 - a0, 3.4, z1 - z0)
 
@@ -142,7 +142,7 @@ def pedagio():
     estante_livros(i, 7.2, 0.06, z0 + t, 0, 1.7, 2.3, seed=12, cheio=0.7)
     pilha_livros(i, 6.2, 0.06, 12.9, 6, 3)
     suporte_armas(i, 5.0, 0.06, z0 + t + 0.25, 0, 1.2, 3)
-    lanterna(i, 6.6, 2.3, 14.6, tipo='teto', haste=0.45, alcance=8.5)
+    lanterna(i, 6.6, 2.3, 14.6, tipo='teto', haste=0.65, alcance=8.5)
     saque(i, 8.0, 0.06, 14.0, 0, 'Office')
     saque(i, 5.0, 0.87, 15.4, 0, 'Office', 0.4, 1)
     area('pedagio1', (x0 + x1) / 2, 0.06, (z0 + z1) / 2, x1 - x0, 3.1, z1 - z0)
@@ -163,7 +163,7 @@ def pedagio():
     telescopio(i, 9.4, f2, 12.9, 60)
     escudos_parede(i, 8.4, f2 + 1.3, z0 + 0.3, 0, 2)
     caixa(i, 4.2, f2, 15.9, 90, 'castelo')
-    lanterna(i, 7.0, f2 + 1.95, 14.4, tipo='teto', haste=0.5, alcance=8)
+    lanterna(i, 7.0, f2 + 1.95, 14.4, tipo='teto', haste=3.36, alcance=8)
     saque(i, 7.0, f2 + 0.81, 14.9, 0, 'Office', 0.5, 1)
     area('pedagio3', (a0 + a1) / 2, f2, (z0 + z1) / 2, a1 - a0, 3.2, z1 - z0)
 
@@ -253,14 +253,15 @@ def capela():
     i = bloco('capela1')
     altar_lume(i, 9.6, 0.05, zc, -90, 2.3)
     for x in (5.2, 6.4, 7.6):
-        for s in (-1, 1): banco_capela(i, x, 0.05, zc + s * 1.85, 90, 1.9, quebrado=(x == 5.2 and s > 0))
+        for s in (-1, 1):
+            if x < 7 or s < 0: banco_capela(i, x, 0.05, zc + s * 1.85, 90, 1.9, quebrado=(x == 5.2 and s > 0))
     tapete(i, 4.4, 8.4, zc - 0.55, zc + 0.55, 0.05, 'CastleBanner', eixo='x')
     for s in (-1, 1):
         estatua(i, 8.9, 0.05, zc + s * 2.85, -90, 1.15, 'lume', h_base=0.7)
         castical(i, 8.4, 0.25 - 0.2 + 0.0, zc + s * 1.1, 5, alto=True)
     velas(i, 4.5, 0.05, zc + 2.9, 9, 0.35, 12)
     lustre(i, 6.4, 3.8, zc, 0.8, 8, 3.0, 11, 1.9)
-    caixa(i, 10.7, 0.05, zc + 1.0, 200, 'nobre')
+    caixa(i, 7.8, 0.05, zc + 2.0, -90, 'nobre')
     saque(i, 6.4, 0.05, zc + 3.0, 0, 'Church')
     saque(i, 4.6, 0.05, zc - 2.9, 0, 'Church')
     area('capela1', 7.0, 0.05, zc, 8.6, 9.5, 7.4)
