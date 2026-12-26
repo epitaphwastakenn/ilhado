@@ -11,6 +11,7 @@ namespace Ilhado
             Mode("abismoPlano", Plans);
             Mode("abismoFotos", Photos);
             Mode("abismoPeca", Piece);
+            Mode("abismoPecas", Pieces);
             Mode("abismoOuros", Golds);
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-abismoOuros") >= 0)
             {
@@ -216,6 +217,13 @@ namespace Ilhado
         {
             pilot.Once("timeout");
             yield return Inspect(pilot, player, Option("-abismoPeca", string.Empty));
+            pilot.Leave();
+        }
+
+        static IEnumerator Pieces(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            foreach (string id in Option("-abismoPecas", string.Empty).Split(',')) yield return Inspect(pilot, player, id);
             pilot.Leave();
         }
 

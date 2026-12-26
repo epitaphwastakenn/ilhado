@@ -1135,6 +1135,7 @@ namespace Ilhado
                 verticalSpeed = Mathf.Max(verticalSpeed + gravity * dt, -40f);
             }
             wantsJump = false;
+            Duck(position, step, dt);
             controller.Move(new Vector3(step.x, verticalSpeed * dt, step.z));
         }
 
