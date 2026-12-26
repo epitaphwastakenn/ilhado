@@ -376,7 +376,7 @@ namespace Ilhado
                 float geode = terrainShape.GeodeAt(x, z);
                 if (roll > 0.35f + 0.65f * Mathf.Max(fungus, geode) + 0.25f * fungus) continue;
                 long key = SpacingKey(Mathf.FloorToInt(x / 5f), Mathf.FloorToInt(z / 5f));
-                if (kept.Contains(key) || Hushed(x, z) || NearRoad(x, z, 3.5f) || pois != null && pois.IsInsidePoi(new Vector3(x, 0f, z), 1f)) continue;
+                if (kept.Contains(key) || Hushed(x, z) || NearRoad(x, z, 3.5f) || terrainShape.NearStream(x, z, 6f) || pois != null && pois.IsInsidePoi(new Vector3(x, 0f, z), 1f)) continue;
                 var outward = new Vector3(normal.x, 0f, normal.z);
                 if (outward.sqrMagnitude < 0.05f) continue;
                 outward.Normalize();

@@ -148,7 +148,7 @@ namespace Ilhado
                 for (int i = 0; i < sides; i++) Face(first + (i + 1) % sides, under, first + i);
             }
             if (!p.solid) return;
-            seats.Add(new Vector4(p.foot.x, p.foot.y, p.foot.z, p.radius * Mathf.Lerp(1f, stretch, 0.6f)));
+            seats.Add(new Vector4(p.foot.x, p.foot.y, p.foot.z, p.radius * Mathf.Lerp(1f, stretch, 0.92f)));
             int start = hullPoints.Count;
             for (int i = 0; i < sides; i++) hullPoints.Add(points[first + i]);
             for (int i = 0; i < sides; i++) hullPoints.Add(points[first + sides * 2 + i] * 0.5f + points[first + sides + i] * 0.5f);

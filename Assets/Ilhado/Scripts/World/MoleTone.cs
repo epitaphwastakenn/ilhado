@@ -29,7 +29,7 @@ namespace Ilhado
                 best = gap;
                 rock = cave.rock;
             }
-            TerrainGenerator.CaveTones(rock, out dark, out middle, out light);
+            TerrainGenerator.CaveTones(rock, terrain.biome == Biome.Cavern, out dark, out middle, out light);
             float level = Mathf.Max(0.34f, middle.maxColorComponent);
             dust = Color.Lerp(middle, new Color(level, level * 0.96f, level * 0.9f, 1f), 0.4f);
             Upload();

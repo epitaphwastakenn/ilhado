@@ -528,7 +528,7 @@ namespace Ilhado
                 TryGroundColorAt(mouth.position.x - mouth.outward.x * 9f, mouth.position.z - mouth.outward.y * 9f, out Color ground);
                 sum += ground;
             }
-            return Color.Lerp(sum / Mathf.Max(1, layout.mouths.Count), caveTints[(int)layout.rock].ledge, 0.6f);
+            return Color.Lerp(sum / Mathf.Max(1, layout.mouths.Count), TintOf(layout).ledge, 0.6f);
         }
 
         int CaveTile(CaveLayout layout, Vector3 center, out int count)
@@ -563,7 +563,7 @@ namespace Ilhado
             {
                 stone = planes.Dress(caveMaterial, ownedAssets);
                 stone.SetColor(caveDustId, DustColor(build.layout));
-                if (build.layout.rock == CaveRock.Slate || build.layout.rock == CaveRock.Glacier) stone.SetFloat(caveDustLevelId, caveSnowLevel);
+                if (biome != Biome.Cavern && (build.layout.rock == CaveRock.Slate || build.layout.rock == CaveRock.Glacier)) stone.SetFloat(caveDustLevelId, caveSnowLevel);
             }
             for (int tile = 0; tile < count; tile++)
             {

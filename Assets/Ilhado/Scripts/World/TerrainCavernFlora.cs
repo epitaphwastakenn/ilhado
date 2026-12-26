@@ -176,7 +176,7 @@ namespace Ilhado
             if (ground < seaLevel + 1.4f || IsCaveFootprint(x, z) || Hushed(x, z) || terrainShape.CavernWallAt(x, z) > 0.02f) return false;
             if (terrainShape.pondCount > 0 && terrainShape.InPond(x, z, radius)) return false;
             if (roadGap >= 0f && roadNetwork != null && NearRoad(x, z, roadGap)) return false;
-            if (InClearing(new Vector2(x, z), 17f + radius)) return false;
+            if (InClearing(new Vector2(x, z), 17f + radius) || terrainShape.NearStream(x, z, 4.2f + radius)) return false;
             if (pois != null && pois.IsInsidePoi(new Vector3(x, ground, z), radius + 3f)) return false;
             if (hasTrader && (new Vector2(x, z) - traderCenter).sqrMagnitude < Sq(traderReach + radius + 3f)) return false;
             float allowed = radius * Mathf.Tan(steepest * Mathf.Deg2Rad) + 0.35f;

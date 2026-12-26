@@ -65,6 +65,7 @@ namespace Ilhado
         const float chasmHalf = 19.5f;
         const float chasmFloor = 6f;
         const float bridgeCalm = 64f;
+        const float pierGap = 13.8f;
         const float chasmStraight = 80f;
         const float sitePad = 7f;
         const float warpReach = 14f;
@@ -168,6 +169,7 @@ namespace Ilhado
             CavernTrails();
             CavernStreams();
             CavernPlaces();
+            SettleStreams();
             CavernPonds();
         }
 
@@ -188,7 +190,7 @@ namespace Ilhado
                         float ground = Sample(foot.x, foot.y);
                         bool level = before - ground < 1f;
                         before = ground;
-                        if (!level || mesa.level + seaLevel - ground < anchorDrop) continue;
+                        if (!level || mesa.level + seaLevel - ground < anchorDrop || NearStream(foot.x, foot.y, 34f)) continue;
                         AddAnchor(foot, -direction, mesa.level, reach);
                         break;
                     }
@@ -328,6 +330,10 @@ namespace Ilhado
         {
             var gorge = new List<Vector2> { PlacePlan(Plan(99f, 610f)) };
             AddStraight(gorge, 16);
+            Vector2 heart = PlacePlan(Plan(100f, 440f));
+            var beside = new Vector2(-chasmWay.y, chasmWay.x);
+            if (Vector2.Dot(beside, PlacePlan(new Vector2(444f, -13f)) - heart) < 0f) beside = -beside;
+            for (int i = 1; i < gorge.Count; i++) gorge[i] += beside * (pierGap * (1f - SmoothStep01((Mathf.Abs(Vector2.Dot(gorge[i] - heart, chasmWay)) - 22f) / 30f)));
             gorge.Add(PlacePlan(Plan(99f, 285f)));
             gorge.Add(PlacePlan(Plan(97f, 210f)));
             gorge.Add(PlacePlan(Plan(95f, 104f)));
@@ -454,13 +460,13 @@ namespace Ilhado
             height += (Undulation(x, z) + Outcrop(x, z)) * rough * calm;
             if (cut) height = Mathf.Lerp(height, padLevel, pad);
             height = CarveChasm(x, z, height, ref traits);
-            height = CarveStreams(x, z, height, ref traits);
             height = FollowTrails(x, z, height);
             height = CarveLake(x, z, radius, height, ref traits);
             if (pad > 0f && !cut) height = Mathf.Lerp(height, padLevel, pad);
             float wall = radius > wallStart + 58f ? 1f : radius > wallStart - wallReach - 30f ? SmoothStep01((radius - wallStart - Bulge(x, z)) / 22f) : 0f;
             if (wall > 0f) height += wall * (wallRise + noise.Sample(x * 0.03f + 61f, z * 0.03f + 12f) * 6f) + Mathf.Max(0f, radius - wallStart - 22f) * 0.45f;
             traits.mountain = wall;
+            if (rivers.Count > 0) height = CarveStreams(x, z, height, cut ? 0f : pad, ref traits);
             Tint(x, z, height, ref traits);
             if (pondsActive) height = ApplyPonds(x, z, height);
             return seaLevel + height;
@@ -558,18 +564,6 @@ namespace Ilhado
             float keep = SmoothStep01((distance - half) / 6.5f);
             traits.canyon = 1f - keep;
             return Mathf.Lerp(floor, height, keep);
-        }
-
-        float CarveStreams(float x, float z, float height, ref TerrainTraits traits)
-        {
-            for (int i = 0; i < streamBeds.Count; i++)
-            {
-                if (!streamBeds[i].Closest(x, z, 9f, out float distance, out _, out _)) continue;
-                float weight = 1f - SmoothStep01((distance - 2.6f) / 4.4f);
-                height -= weight * 1.15f;
-                traits.valley = Mathf.Max(traits.valley, weight);
-            }
-            return height;
         }
 
         float FollowTrails(float x, float z, float height)

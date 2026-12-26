@@ -565,6 +565,7 @@ namespace Ilhado
                 float z = ((float)rng.NextDouble() * 2 - 1) * islandRadius;
                 var center = new Vector2(x, z);
                 if (center.magnitude > islandRadius * .81f || InClearing(center, 62) || terrainShape.InPond(x, z, 34)) continue;
+                if (biome == Biome.Cavern && terrainShape.NearStream(x, z, 36f)) continue;
                 if (worldGeneration >= 2 && RoadWithin(center, 34f)) continue;
                 float y = GetHeight(x, z);
                 if (y < seaLevel + 2f || (pois != null && pois.IsInsidePoi(new Vector3(x, y, z), 38))) continue;

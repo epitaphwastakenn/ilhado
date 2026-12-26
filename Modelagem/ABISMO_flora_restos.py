@@ -3,8 +3,8 @@ from ABISMO_flora_rochas import *
 
 def osso(seed=1, musgo=0.55):
     def pinta(u, v, c, nn):
-        q = mistura(mistura('OldBone', 'Bone', 0.35 * max(0, nn[1])), 'DeadWood', 0.12 + 0.28 * sorte(c[0], c[1], c[2], seed))
-        return mistura(q, 'CavernMoss' if sorte(c[0], c[2], seed) > 0.5 else 'CavernMossDark', musgo * sobe(0.5, 1.0, nn[1] + 0.4 * ruido(c[0], c[1], c[2], seed)) + 0.5 * sobe(0.7, 0.0, c[1]))
+        q = mistura(mistura('OldBone', 'Bone', 0.35 * max(0, nn[1])), 'DeadWood', 0.12 + 0.28 * mancha(c, seed))
+        return mistura(q, mistura('CavernMossDark', 'CavernMoss', mancha(c, seed + 31)), musgo * sobe(0.5, 1.0, nn[1] + 0.4 * ruido(c[0], c[1], c[2], seed)) + 0.5 * sobe(0.7, 0.0, c[1]))
     return pinta
 
 

@@ -223,6 +223,7 @@ namespace Ilhado
             CavernArches.Raise(ground, worldSeed, CragAt, worldArches);
             CavernVault.Pillars(ground, worldSeed, CeilingAt, CragAt, worldPillars, worldArches);
             for (int i = 0; i < cascades.Count; i++) CavernVault.Mouth(CragAt(cascades[i].lip.x, cascades[i].lip.z), ground, cascades[i], WorldNoise.Combine(worldSeed, 600 + i));
+            CavernCulverts.Raise(ground, CragAt);
             CavernVault.Stalactites(ground, worldSeed, CeilingAt, (x, z) => roofs[CeilingTileAt(x, z, side)]);
             CavernVault.Shaft(roofs[CeilingTileAt(0f, 0f, side)], ground, CeilingAt);
             CavernVault.Stars(ground, worldSeed, CeilingAt, stars);
@@ -379,18 +380,16 @@ namespace Ilhado
 
         IEnumerator<LoadPause> RunWaters(CavernLibrary library, CavernGround ground, int worldSeed)
         {
-            IReadOnlyList<Vector2[]> streams = terrainShape.cavernStreams;
-            for (int i = 0; i < streams.Count; i++)
+            IReadOnlyList<CavernRiver> rivers = terrainShape.cavernRivers;
+            for (int i = 0; i < rivers.Count; i++)
             {
                 var water = new SheetKit();
                 var spray = new SheetKit();
-                Vector2 first = streams[i][0];
-                Vector3 source = i < cascades.Count ? cascades[i].foot : new Vector3(first.x, 0f, first.y);
                 int seed = WorldNoise.Combine(worldSeed, 700 + i);
                 yield return LoadPause.Work(() =>
                 {
                     if (i < cascades.Count) CavernWaters.Falls(water, spray, cascades[i], seed);
-                    CavernWaters.Stream(water, ground, streams[i], source, (x, z) => NearRoad(x, z, 1.4f), new List<Vector3>());
+                    CavernWaters.Stream(water, ground, rivers[i]);
                 });
                 Mesh flow = SheetMesh(water, "Riacho", false);
                 flow.RecalculateBounds();

@@ -384,6 +384,7 @@ namespace Ilhado
             TerrainShape shape = terrain.shape;
             if (kind == PoiKind.FishingCamp) return EvaluateShore(radius, center, reliefLimit, out probe);
             if (shape != null && shape.pondCount > 0 && shape.InPond(center.x, center.y, WideZone(kind) ? radius - wideZonePond : radius + 6f)) return false;
+            if (shape != null && settings.biome == Biome.Cavern && shape.NearStream(center.x, center.y, radius + 9f)) return false;
             if (pass < 2 && shape != null && settings.biome == Biome.Desert && shape.InCanyon(center.x, center.y)) return false;
             if (shape != null)
             {

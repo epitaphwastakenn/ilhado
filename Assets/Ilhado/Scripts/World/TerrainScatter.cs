@@ -274,6 +274,7 @@ namespace Ilhado
                 if (masked) chance *= Window(forestValue, rule.forestMin, rule.forestMax, rule.forestFade) * Mathf.Lerp(rule.edgeDensity, 1f, Mathf.InverseLerp(rule.forestMin, rule.forestMax, forestValue));
                 if (cavernFlora != null) chance *= CavernShare(rule.zone, x, z, height);
                 if (keep >= chance) continue;
+                if (biome == Biome.Cavern && terrainShape.NearStream(x, z, 4.2f)) continue;
                 Vector3 normal = GetNormal(x, z);
                 if (normal.y < minimumUp || normal.y > maximumUp) continue;
                 float slope = Mathf.Acos(Mathf.Clamp(normal.y, -1f, 1f)) * Mathf.Rad2Deg;

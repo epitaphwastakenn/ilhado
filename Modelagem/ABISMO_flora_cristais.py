@@ -12,9 +12,9 @@ def rocha(seed, claro='CavernRockLight', meio='CavernRock', escuro='CavernRockDa
     claro, meio, escuro = mistura(claro, 'CastleStoneLight', 0.3), mistura(meio, claro, 0.5), mistura(escuro, meio, 0.6)
 
     def pinta(u, v, c, nn):
-        q = nn[1] + 0.35 * (sorte(c[0], c[1], c[2], seed) - 0.5)
+        q = nn[1] + 0.16 * ruido(c[0] * 0.5, c[1] * 0.5, c[2] * 0.5, seed + 17)
         base = mistura(meio, claro, sobe(0.15, 0.85, q)) if q > 0.15 else mistura(escuro, meio, sobe(-0.6, 0.15, q))
-        if musgo: base = mistura(base, 'CavernMoss' if sorte(c[0], c[2], seed) > 0.45 else 'CavernMossDark', musgo * sobe(0.35, 0.85, nn[1] + 0.4 * ruido(c[0] * 1.4, c[1] * 1.4, c[2] * 1.4, seed)))
+        if musgo: base = mistura(base, mistura('CavernMossDark', 'CavernMoss', sobe(-0.5, 0.5, ruido(c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, seed + 31))), musgo * sobe(0.35, 0.85, nn[1] + 0.4 * ruido(c[0] * 1.4, c[1] * 1.4, c[2] * 1.4, seed)))
         return base
     return pinta
 
@@ -136,7 +136,7 @@ def geodo(b, tema='rosa', R=5.6, seed=1, boca=52.0, dentes=1.0, baixa=0.34, fati
     b.liga(fora_, casca_, 0.0, None, 0, False)
     b.tampa(fora_[-1], casca_, 0.0, None, False, fundoF)
     escuro = mistura(c_(g['fundo']), 'DeepBlack', 0.25)
-    b.liga(dentro, lambda u, v, p, nn: mistura(escuro, c_(g['fundo']), 0.6 * sorte(p[0], p[1], p[2])), 0.0, None, 0, True)
+    b.liga(dentro, lambda u, v, p, nn: mistura(escuro, c_(g['fundo']), 0.6 * mancha(p, 0)), 0.0, None, 0, True)
     b.tampa(dentro[-1], escuro, 0.0, None, True, fundoD)
     camadas = [fora_[0]]
     cortes = (0.24, 0.42, 0.66) if b.nivel == 0 else (0.45,) if b.nivel == 1 else ()

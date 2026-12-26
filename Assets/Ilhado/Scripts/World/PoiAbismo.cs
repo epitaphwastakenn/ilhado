@@ -68,7 +68,11 @@ namespace Ilhado
                 if (variants.Length == 0) continue;
                 b.Frame(position, yaw);
                 Vector3 place = b.World(child.position);
-                if (child.size.x > 0.5f) place.y = b.terrain.GetHeight(place.x, place.z);
+                if (child.size.x > 0.5f)
+                {
+                    place.y = b.terrain.GetHeight(place.x, place.z);
+                    if (b.terrain.shape.NearStream(place.x, place.z, 7f)) place.y = Mathf.Min(place.y, Mathf.Min(Mathf.Min(b.terrain.GetHeight(place.x + 3f, place.z), b.terrain.GetHeight(place.x - 3f, place.z)), Mathf.Min(b.terrain.GetHeight(place.x, place.z + 3f), b.terrain.GetHeight(place.x, place.z - 3f))));
+                }
                 yield return LoadPause.Run(Furnish(b, owner, variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length], place, yaw + child.yaw, depth + 1));
             }
             b.Frame(position, yaw);

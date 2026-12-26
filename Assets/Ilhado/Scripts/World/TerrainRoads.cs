@@ -20,7 +20,8 @@ namespace Ilhado
             for (int i = 0; i < pois.pois.Count; i++) guards.Add(new RoadGuard { site = i, center = new Vector2(pois.pois[i].position.x, pois.pois[i].position.z), radius = pois.pois[i].radius * 0.94f });
             var bed = new RoadBed(roadNetwork, guards, worldGeneration >= leveledRoads);
             float floor = seaLevel + beachHeight * 0.7f + 0.7f;
-            bed.Solve(GetHeight, floor);
+            if (biome == Biome.Cavern) bed.Solve((x, z) => Mathf.Max(GetHeight(x, z), terrainShape.StreamDeck(x, z)), floor);
+            else bed.Solve(GetHeight, floor);
             float[] bare = PrepareRoads(pois, floor);
             roadHeights = bed.Stamp(heights, verts, step, origin);
             PlanRoadLift(bare, guards, floor);

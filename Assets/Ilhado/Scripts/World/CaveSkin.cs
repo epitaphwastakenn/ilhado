@@ -57,12 +57,15 @@ namespace Ilhado
             new CaveTint { dark = Blend(Swatch.BasaltDark, Swatch.Basalt, 0.7f), middle = Blend(Swatch.Basalt, Swatch.BasaltLight, 0.8f), light = Blend(Swatch.BasaltLight, Swatch.Scree, 0.85f), ledge = Blend(Swatch.MossRock, Swatch.GrassDark, 0.55f), floorNear = Tint(Swatch.Mud), floorFar = Tint(Swatch.Cinder), path = Tint(Swatch.Gravel), ledgeShare = 0.92f, layers = 0.18f, glow = 1f },
             new CaveTint { dark = Tint(Swatch.SlateDark), middle = Tint(Swatch.SlateRock), light = Tint(Swatch.TundraRock), ledge = Tint(Swatch.Snow), floorNear = Tint(Swatch.SnowShadow), floorFar = Tint(Swatch.SlateRock), path = Tint(Swatch.Gravel), ledgeShare = 1f, layers = 0.3f, glow = 1f },
             new CaveTint { dark = Tint(Swatch.IceDark), middle = Tint(Swatch.GlacierBlue), light = Tint(Swatch.GlacierIce), ledge = Tint(Swatch.Snow), floorNear = Tint(Swatch.SnowShadow), floorFar = Tint(Swatch.IceDark), path = Tint(Swatch.SnowMid), ledgeShare = 1f, layers = 0.25f, glow = 1.4f },
-            new CaveTint { dark = Tint(Swatch.RedRockDark), middle = Tint(Swatch.RedRock), light = Tint(Swatch.Sandstone), ledge = Tint(Swatch.DesertSandDark), floorNear = Tint(Swatch.DesertSandDark), floorFar = Tint(Swatch.Clay), path = Tint(Swatch.Sandstone), ledgeShare = 0.55f, layers = 1f, glow = 1f }
+            new CaveTint { dark = Tint(Swatch.RedRockDark), middle = Tint(Swatch.RedRock), light = Tint(Swatch.Sandstone), ledge = Tint(Swatch.DesertSandDark), floorNear = Tint(Swatch.DesertSandDark), floorFar = Tint(Swatch.Clay), path = Tint(Swatch.Sandstone), ledgeShare = 0.55f, layers = 1f, glow = 1f },
+            new CaveTint { dark = Tint(Swatch.CavernRockDark), middle = Tint(Swatch.CavernRock), light = Blend(Swatch.CavernRock, Swatch.CavernRockLight, 0.55f), ledge = Blend(Swatch.CavernRockLight, Swatch.CavernMossDark, 0.6f), floorNear = Tint(Swatch.CavernRock), floorFar = Tint(Swatch.CavernRockDark), path = Tint(Swatch.CavernRockLight), ledgeShare = 0.55f, layers = 0.35f, glow = 1f }
         };
 
-        public static void CaveTones(CaveRock rock, out Color dark, out Color middle, out Color light)
+        CaveTint TintOf(CaveLayout layout) => caveTints[biome == Biome.Cavern ? caveTints.Length - 1 : (int)layout.rock];
+
+        public static void CaveTones(CaveRock rock, bool cavern, out Color dark, out Color middle, out Color light)
         {
-            CaveTint tint = caveTints[(int)rock];
+            CaveTint tint = caveTints[cavern ? caveTints.Length - 1 : (int)rock];
             dark = tint.dark;
             middle = tint.middle;
             light = tint.light;
@@ -128,7 +131,7 @@ namespace Ilhado
             CaveLayout layout = build.layout;
             int count = surface.vertices.Count;
             var paint = new CavePaint();
-            CaveTint tint = caveTints[(int)layout.rock];
+            CaveTint tint = TintOf(layout);
             for (int v = 0; v < count; v++)
             {
                 Vector3 point = surface.vertices[v];
@@ -188,7 +191,7 @@ namespace Ilhado
         void AppendDecor(CaveBuild build, MeshKit kit, bool stony, CaveSurface surface, CavePaint paint)
         {
             CaveLayout layout = build.layout;
-            CaveTint tint = caveTints[(int)layout.rock];
+            CaveTint tint = TintOf(layout);
             int start = surface.vertices.Count;
             var swatches = new List<Vector2>(kit.vertexCount);
             if (stony) build.stoneFirst = surface.triangles.Count;

@@ -191,6 +191,7 @@ namespace Ilhado
                     float weight = SmoothStep01((Mathf.Sqrt(gradientX * gradientX + gradientZ * gradientZ) - 0.75f) / 0.9f);
                     if (weight <= 0f) continue;
                     float x = origin + i * step;
+                    if (rivers.Count > 0 && NearStream(x, z, streamHalf + 3f)) continue;
                     float bump = noise.Sample(x * 0.13f + 71f, z * 0.13f - 29f) + 0.5f * noise.Sample(x * 0.31f - 13f, z * 0.31f + 47f);
                     heights[k] = height + weight * roughness * bump;
                 }

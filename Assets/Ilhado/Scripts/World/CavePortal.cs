@@ -245,7 +245,7 @@ namespace Ilhado
         void AppendBoulders(CaveBuild build, CaveSurface surface, CavePaint paint)
         {
             CaveLayout layout = build.layout;
-            CaveTint tint = caveTints[(int)layout.rock];
+            CaveTint tint = TintOf(layout);
             build.boulderFirst = surface.triangles.Count;
             for (int b = 0; b < build.boulders.Count; b++)
             {

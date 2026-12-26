@@ -161,6 +161,7 @@ namespace Ilhado
         Swatch Cavern(float height, float slope, float x, float z, float roll, float shade, TerrainTraits traits)
         {
             float tone = Tone(x, z, roll, 0.034f, 57f);
+            if (traits.valley > 0.5f && height >= 0.1f) return roll < 0.62f ? Swatch.CavernRockDark : roll < 0.9f ? Swatch.CavernRock : Swatch.CavernMossDark;
             if (height < 0.1f) return height < -5f ? (roll < 0.7f ? Swatch.CavernRockDark : Swatch.CavernMossDark) : roll < 0.6f ? Swatch.CavernRock : Swatch.CavernMossDark;
             float rockLine = 42f + Jitter(shade, 7f);
             bool nadir = traits.volcanic > 0.42f + Jitter(shade, 0.22f);

@@ -14,9 +14,9 @@ namespace Ilhado
         public StoneTone Tone(float x, float y, float z, int roll)
         {
             float wave = noise.Sample01(x * 0.013f + 41f, z * 0.013f + 13f);
-            float chance = WorldNoise.Hash01(roll, 3, seed + 77);
+            float chance = Mathf.Clamp01(noise.Sample01(x * 0.052f + 7f, z * 0.052f + y * 0.021f + 29f) + (WorldNoise.Hash01(roll, 3, seed + 77) - 0.5f) * 0.16f);
             Color rock = Color.Lerp(Palette.ColorOf(Swatch.CavernRockDark), Palette.ColorOf(Swatch.CavernRock), Mathf.Clamp01(wave * 1.5f - 0.35f + (chance - 0.5f) * 0.7f));
-            if (chance > 0.86f) rock = Color.Lerp(rock, Palette.ColorOf(Swatch.CavernRockLight), 0.55f);
+            rock = Color.Lerp(rock, Palette.ColorOf(Swatch.CavernRockLight), 0.5f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.62f, 0.9f, chance)));
             var tone = new StoneTone { rock = rock, moss = 0.75f, vein = 0f, layer = 1f };
             float geode = shape.GeodeAt(x, z);
             float fungus = shape.FungusAt(x, z);
@@ -156,14 +156,19 @@ namespace Ilhado
             float level = layer * thick - wave + (WorldNoise.Hash01(layer, 13, ground.seed) - 0.5f) * 1.2f + (seat.other - 0.5f) * 0.5f;
             level = Mathf.Clamp(level, seat.here - 0.4f, seat.high + 0.7f);
             float push = Mathf.Lerp(-0.2f, 1.9f, strength);
-            float height = Mathf.Max(thick * 1.25f, level - seat.low + 1f);
+            float stretch = Mathf.Lerp(1.2f, 1.9f, seat.other);
+            var along = new Vector2(-seat.uphill.y, seat.uphill.x) * (radius * stretch * 0.8f);
+            Vector2 front = new Vector2(seat.x, seat.z) - seat.uphill * (push + radius);
+            float under = Mathf.Min(ground.height(front.x, front.y), Mathf.Min(ground.height(front.x + along.x, front.y + along.y), ground.height(front.x - along.x, front.y - along.y)));
+            float height = Mathf.Max(thick * 1.25f, level - Mathf.Min(seat.low, under) + 1f);
+            if (height > 15f) return;
             Vector2 back = seat.uphill * Mathf.Min(height * 0.3f, 2.2f);
             kit.Column(new StoneKit.Prism
             {
                 foot = new Vector3(seat.x - seat.uphill.x * push, level - height, seat.z - seat.uphill.y * push),
                 height = height,
                 radius = radius,
-                stretch = Mathf.Lerp(1.2f, 1.9f, seat.other),
+                stretch = stretch,
                 yaw = Mathf.Atan2(seat.uphill.y, seat.uphill.x) + Mathf.PI * 0.5f + (seat.roll - 0.5f) * 0.5f,
                 taper = 0.92f,
                 shift = back,

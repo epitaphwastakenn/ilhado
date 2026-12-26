@@ -63,6 +63,7 @@ namespace Ilhado
             AutoPilot80SAQUE.Register();
             AutoPilot80SONS.Register();
             AutoPilot80FILME.Register();
+            AutoPilot80ROCHA.Register();
             AutoPilot.RegisterMode("zona71Som", (pilot, player, t) => { if (t > 1f && pilot.Once("zona71Som")) pilot.StartCoroutine(Hear(pilot, player)); });
         }
 

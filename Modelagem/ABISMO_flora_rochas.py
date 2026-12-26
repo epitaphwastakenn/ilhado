@@ -125,7 +125,7 @@ def tambor(b, r=0.62, h=1.1, seed=1, canal=16):
     n = b.lados(canal, 10, 6)
     f = lambda s: r * (1 - (0.07 if s % 2 else 0.0) * (1 if b.nivel == 0 else 0))
     rodas = [[b.ponto((math.cos(math.tau * s / n) * f(s) * k, y, math.sin(math.tau * s / n) * f(s) * k)) for s in range(n)] for y, k in ((-h / 2, 0.93), (-h / 2 + 0.05, 1.0), (h / 2 - 0.05, 1.0), (h / 2, 0.93))]
-    cor = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.25 + 0.5 * (round(v * n - 0.5) % 2) + 0.2 * sorte(round(v * n), seed)), 'CavernMoss' if sorte(c[0], c[2]) > 0.5 else 'CavernMossDark', 0.85 * sobe(0.45, 0.95, nn[1] + 0.35 * ruido(c[0] * 2, c[1] * 2, c[2] * 2, seed)))
+    cor = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.25 + 0.5 * (round(v * n - 0.5) % 2) + 0.2 * sorte(round(v * n), seed)), mistura('CavernMossDark', 'CavernMoss', mancha(c, 0 + 31)), 0.85 * sobe(0.45, 0.95, nn[1] + 0.35 * ruido(c[0] * 2, c[1] * 2, c[2] * 2, seed)))
     b.liga(rodas, cor)
     b.tampa(rodas[0], cor, 0.0, None, True)
     b.tampa(rodas[-1], cor)
@@ -133,7 +133,7 @@ def tambor(b, r=0.62, h=1.1, seed=1, canal=16):
 
 
 def capitel(b, r=0.62, seed=1):
-    cor = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStone', 0.4 * sorte(c[0], c[1], c[2], seed)), 'CavernMossDark', 0.6 * sobe(0.6, 1.0, nn[1]))
+    cor = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStone', 0.4 * mancha(c, seed)), 'CavernMossDark', 0.6 * sobe(0.6, 1.0, nn[1]))
     n = b.lados(12, 8, 6)
     rodas = [[b.ponto((math.cos(math.tau * s / n) * r * k, y, math.sin(math.tau * s / n) * r * k)) for s in range(n)] for y, k in ((-0.42, 0.95), (-0.36, 1.1), (-0.28, 0.98), (0.05, 1.28))]
     b.liga(rodas, cor)
@@ -159,7 +159,7 @@ def coluna(b, tipo='caida', seed=1):
         b.info.update(tronco=0.7, comprimento=7.2)
     elif tipo == 'quebrada':
         w = 0.98
-        base = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.3 + 0.5 * sorte(c[0], c[1], c[2])), 'CavernMoss', 0.7 * sobe(0.5, 1.0, nn[1]))
+        base = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.3 + 0.5 * mancha(c, 0)), 'CavernMoss', 0.7 * sobe(0.5, 1.0, nn[1]))
         q = [[b.ponto((x * w * k, y, z * w * k)) for x, z in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for y, k in ((-0.7, 1.0), (0.26, 1.0), (0.32, 0.94))]
         b.liga(q, base)
         b.tampa(q[-1], base)
@@ -180,7 +180,7 @@ def coluna(b, tipo='caida', seed=1):
 
 
 def arcoRuina(b, seed=1, vao=3.6, H=4.6):
-    pedra = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.7 * sorte(round(c[0] * 1.3), round(c[1] * 1.9), round(c[2]), seed)), 'CavernMoss' if sorte(c[0], c[2]) > 0.5 else 'CavernMossDark', 0.9 * sobe(0.45, 0.95, nn[1] + 0.3 * ruido(c[0], c[1], c[2], seed)))
+    pedra = lambda u, v, c, nn: mistura(mistura('CastleStone', 'CastleStoneDark', 0.7 * sorte(round(c[0] * 1.3), round(c[1] * 1.9), round(c[2]), seed)), mistura('CavernMossDark', 'CavernMoss', mancha(c, 0 + 31)), 0.9 * sobe(0.45, 0.95, nn[1] + 0.3 * ruido(c[0], c[1], c[2], seed)))
 
     def bloco(c, s, giro=0.0, inclina=0.0):
         with b.em(c, giro, 0, inclina):
@@ -218,7 +218,7 @@ def arcoRuina(b, seed=1, vao=3.6, H=4.6):
 
 def marco(b, seed=1, H=1.7):
     b.lume = 'TorchGlow'
-    pedra = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStoneDark', 0.25 + 0.5 * sorte(c[0], c[1], c[2], seed)), 'CavernMossDark', 0.75 * sobe(0.5, 0.0, c[1]) + 0.3 * sobe(0.7, 1.0, nn[1]))
+    pedra = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStoneDark', 0.25 + 0.5 * mancha(c, seed)), 'CavernMossDark', 0.75 * sobe(0.5, 0.0, c[1]) + 0.3 * sobe(0.7, 1.0, nn[1]))
 
     def bloco(y0, y1, w0, w1, z=1.0, cor=pedra, brilho=0.0):
         q = [[b.ponto((sx * w, y, sz * w * z)) for sx, sz in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for y, w in ((y0, w0), (y1, w1))]
@@ -244,7 +244,7 @@ def marco(b, seed=1, H=1.7):
 
 def elmo(b, seed=1, s=1.5):
     b.lume = 'HollowGlow' if 'HollowGlow' in lumes else 'LumeCyan'
-    pedra = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStoneDark', 0.2 + 0.4 * sorte(c[0], c[1], c[2], seed)), 'CavernMoss' if sorte(c[0], c[2]) > 0.5 else 'CavernMossDark', 0.95 * sobe(0.55, 1.0, nn[1] + 0.35 * ruido(c[0] * 1.2, c[1], c[2] * 1.2, seed)))
+    pedra = lambda u, v, c, nn: mistura(mistura('CastleStoneLight', 'CastleStoneDark', 0.2 + 0.4 * mancha(c, seed)), mistura('CavernMossDark', 'CavernMoss', mancha(c, 0 + 31)), 0.95 * sobe(0.55, 1.0, nn[1] + 0.35 * ruido(c[0] * 1.2, c[1], c[2] * 1.2, seed)))
     with b.em((0, s * 0.55, 0), 20, -16, 13, s):
         n = b.lados(14, 10, 7)
         perfil = [(-0.75, 0.62), (-0.62, 0.7), (-0.2, 0.66), (0.25, 0.69), (0.62, 0.52), (0.84, 0.2)]

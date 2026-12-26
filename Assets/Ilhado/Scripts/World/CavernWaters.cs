@@ -49,35 +49,21 @@ namespace Ilhado
 
     public static class CavernWaters
     {
-        const float bedLift = 0.55f;
-        const float halfStream = 3.1f;
-
-        static float Bank(Vector2 spot, int seed, int salt) => halfStream * (0.84f + 0.4f * Mathf.PerlinNoise(spot.x * 0.09f + salt * 13.7f + seed % 97, spot.y * 0.09f + salt * 5.3f));
-
         static float Next(System.Random random, float low, float high) => low + (float)random.NextDouble() * (high - low);
 
         public static void Plan(CavernGround ground, Func<float, float, float> roof, List<CavernCascade> cascades)
         {
-            IReadOnlyList<Vector2[]> streams = ground.shape.cavernStreams;
-            for (int s = 0; s < streams.Count; s++)
+            IReadOnlyList<CavernRiver> rivers = ground.shape.cavernRivers;
+            for (int s = 0; s < rivers.Count; s++)
             {
-                Vector2[] line = streams[s];
-                int seat = -1;
-                for (int i = 1; i + 8 < line.Length; i++)
-                {
-                    float here = ground.height(line[i].x, line[i].y);
-                    float ahead = ground.height(line[i + 5].x, line[i + 5].y);
-                    if (line[i].magnitude > 606f || here > ahead + 5f) continue;
-                    seat = i;
-                    break;
-                }
-                if (seat < 0) continue;
-                Vector2 foot = line[seat];
-                Vector2 inward = (line[seat + 4] - foot).normalized;
-                float floor = Mathf.Max(ground.height(foot.x, foot.y), ground.shape.seaLevel);
+                CavernRiver river = rivers[s];
+                if (river.first + 8 >= river.line.Length) continue;
+                Vector2 foot = river.line[river.first];
+                Vector2 inward = (river.line[river.first + 4] - foot).normalized;
+                float floor = river.levels[river.first];
                 Vector2 back = foot - inward * 14f;
                 float tall = Mathf.Clamp(roof(back.x, back.y) - floor - 34f, 58f, 118f);
-                cascades.Add(new CavernCascade { foot = new Vector3(foot.x, floor + 0.2f, foot.y), lip = new Vector3(back.x, floor + tall, back.y), inward = inward, width = 7.5f + 3.5f * WorldNoise.Hash01(s, 3, ground.seed) });
+                cascades.Add(new CavernCascade { foot = new Vector3(foot.x, floor, foot.y), lip = new Vector3(back.x, floor + tall, back.y), inward = inward, width = 7.5f + 3.5f * WorldNoise.Hash01(s, 3, ground.seed) });
             }
         }
 
@@ -90,12 +76,12 @@ namespace Ilhado
             Sheet(water, fall, side, fall.width * 0.4f, 0.36f, 1.9f, 0.86f, 0.8f);
             Sheet(water, fall, side, fall.width * 0.05f, 0.7f, -1.4f, 1f, 0.75f);
             var inward = new Vector3(fall.inward.x, 0f, fall.inward.y);
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 24; i++)
             {
                 float spread = Next(random, -1f, 1f);
                 Vector3 seat = fall.foot + side * (spread * fall.width * 0.8f) + inward * Next(random, -3f, 7f) + Vector3.up * Next(random, 0f, 3f);
-                Vector3 drift = side * (spread * Next(random, 2f, 7f)) + inward * Next(random, 1f, 12f) + Vector3.up * Next(random, 2f, 11f);
-                mist.Board(seat, new Color(0.9f, 0.97f, 1f, (float)random.NextDouble()), Next(random, 3.5f, 8.5f), Next(random, 0.1f, 0.2f), new Vector4(drift.x, drift.y, drift.z, 0.9f));
+                Vector3 drift = side * (spread * Next(random, 2f, 7f)) + inward * Next(random, 1f, 12f) + Vector3.up * Next(random, 1f, 8f);
+                mist.Board(seat, new Color(0.9f, 0.97f, 1f, (float)random.NextDouble()), Next(random, 2.4f, 6f), Next(random, 0.1f, 0.2f), new Vector4(drift.x, drift.y, drift.z, 0.9f));
             }
             for (int i = 0; i < 16; i++)
             {
@@ -123,16 +109,16 @@ namespace Ilhado
             {
                 float u = row / (float)rows;
                 Vector3 middle = Along(fall, u);
-                run += Vector3.Distance(middle, before);
+                run += Vector3.Distance(middle, before) / Mathf.Lerp(7f, 15f, u);
                 before = middle;
                 float wide = fall.width * share * Mathf.Lerp(0.62f, 1.12f, Mathf.Sqrt(u));
                 for (int column = 0; column <= columns; column++)
                 {
                     float k = column / (float)columns * 2f - 1f;
                     Vector3 point = middle + side * (across * (0.7f + 0.5f * u) + k * wide * 0.5f) + new Vector3(fall.inward.x, 0f, fall.inward.y) * (ahead * u + (1f - k * k) * 0.9f);
-                    point.y -= u > 0.99f ? 0.6f : 0f;
+                    point.y -= u > 0.99f ? 1.1f : 0f;
                     float fade = Mathf.Clamp01((u - (1f - from)) * 14f + 0.02f);
-                    kit.Point(point, new Color(1f, 0f, 0f, cover * fade), new Vector4(k * wide * 0.5f + across, run, k, 0f));
+                    kit.Point(point, new Color(1f, 0f, 0f, cover * fade), new Vector4(k * wide * 0.5f + across, run, 1f - Mathf.Abs(k), 1f));
                 }
             }
             Weave(kit, start, rows, columns);
@@ -150,59 +136,118 @@ namespace Ilhado
             }
         }
 
-        public static void Stream(SheetKit kit, CavernGround ground, Vector2[] line, Vector3 source, Func<float, float, bool> covered, List<Vector3> path)
+        struct StreamRow
         {
-            const float stride = 2.5f;
-            const int columns = 6;
-            var spots = new List<Vector2>();
-            float skip = float.MaxValue;
-            int first = 0;
-            for (int i = 0; i < line.Length; i++)
+            public Vector2 spot;
+            public Vector2 side;
+            public float level;
+            public float half;
+            public float slope;
+            public float cover;
+            public float left;
+            public float right;
+        }
+
+        static float Reach(CavernGround ground, StreamRow row, float turn)
+        {
+            float limit = row.half + 3.4f;
+            for (float reach = Mathf.Max(0.4f, row.half * 0.4f); reach < limit; reach += 0.4f)
             {
-                float gap = (line[i] - new Vector2(source.x, source.z)).sqrMagnitude;
-                if (gap >= skip) continue;
-                skip = gap;
-                first = i;
+                Vector2 point = row.spot + row.side * (turn * reach);
+                if (ground.height(point.x, point.y) > row.level + 0.03f) return reach + 0.35f;
             }
-            for (int i = first; i + 1 < line.Length; i++)
+            return row.half + TerrainShape.streamLip + 0.5f;
+        }
+
+        static List<StreamRow> StreamRows(CavernGround ground, CavernRiver river)
+        {
+            const float stride = 1.25f;
+            var rows = new List<StreamRow>();
+            Vector2 foot = river.line[river.first];
+            Vector2 ahead = (river.line[river.first + 1] - foot).normalized;
+            float pool = river.halves[river.first] + TerrainShape.streamLip;
+            for (float back = pool - 0.3f; back > 0.3f; back -= stride) rows.Add(new StreamRow { spot = foot - ahead * back, level = river.levels[river.first], half = Mathf.Max(0.4f, Mathf.Sqrt(pool * pool - back * back) - TerrainShape.streamLip), cover = 1f });
+            int index = river.first;
+            for (float at = river.along[river.first]; at < river.along[river.last]; at += stride)
             {
-                int steps = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(line[i], line[i + 1]) / stride));
-                for (int k = 0; k < steps; k++) spots.Add(Vector2.Lerp(line[i], line[i + 1], k / (float)steps));
+                while (index + 1 < river.last && river.along[index + 1] < at) index++;
+                float t = Mathf.InverseLerp(river.along[index], river.along[index + 1], at);
+                rows.Add(new StreamRow { spot = Vector2.Lerp(river.line[index], river.line[index + 1], t), level = river.LevelAt(index, t), half = river.HalfAt(index, t), cover = 1f });
             }
-            for (int pass = 0; pass < 8; pass++)
+            int count = rows.Count;
+            float sea = ground.shape.seaLevel;
+            for (int i = 0; i < count; i++)
             {
-                for (int i = 1; i + 1 < spots.Count; i++) spots[i] = (spots[i - 1] + spots[i] * 2f + spots[i + 1]) * 0.25f;
+                StreamRow row = rows[i];
+                int before = Mathf.Max(0, i - 2);
+                int after = Mathf.Min(count - 1, i + 2);
+                Vector2 way = (rows[after].spot - rows[before].spot).normalized;
+                row.side = new Vector2(-way.y, way.x);
+                row.slope = Mathf.Max(0f, (rows[before].level - rows[after].level) / Mathf.Max(0.5f, Vector2.Distance(rows[before].spot, rows[after].spot)));
+                row.cover = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(sea + 0.1f, sea + 0.5f, row.level));
+                rows[i] = row;
             }
-            float level = float.MaxValue;
-            float run = 0f;
-            int rows = 0;
+            for (int i = 0; i < count; i++)
+            {
+                StreamRow row = rows[i];
+                row.left = Reach(ground, row, -1f);
+                row.right = Reach(ground, row, 1f);
+                rows[i] = row;
+            }
+            for (int pass = 0; pass < 3; pass++)
+            {
+                StreamRow before = rows[0];
+                for (int i = 1; i + 1 < count; i++)
+                {
+                    StreamRow row = rows[i];
+                    StreamRow after = rows[i + 1];
+                    StreamRow kept = row;
+                    row.slope = before.slope * 0.25f + row.slope * 0.5f + after.slope * 0.25f;
+                    row.left = Mathf.Max(row.left, before.left * 0.25f + row.left * 0.5f + after.left * 0.25f);
+                    row.right = Mathf.Max(row.right, before.right * 0.25f + row.right * 0.5f + after.right * 0.25f);
+                    row.cover = Mathf.Min(row.cover, before.cover * 0.25f + row.cover * 0.5f + after.cover * 0.25f);
+                    rows[i] = row;
+                    before = kept;
+                }
+            }
+            return rows;
+        }
+
+        public static void Stream(SheetKit kit, CavernGround ground, CavernRiver river)
+        {
+            const int columns = 12;
+            List<StreamRow> rows = StreamRows(ground, river);
+            Vector2 foot = river.line[river.first];
+            float time = 0f;
+            float foam = 0f;
+            var caps = new float[columns + 1];
+            for (int column = 0; column <= columns; column++) caps[column] = float.MaxValue;
             int start = kit.points.Count;
-            for (int i = 0; i + 1 < spots.Count; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                Vector2 spot = spots[i];
-                Vector2 way = (spots[Mathf.Min(spots.Count - 1, i + 3)] - spots[Mathf.Max(0, i - 3)]).normalized;
-                var side = new Vector2(-way.y, way.x);
-                float bed = ground.height(spot.x, spot.y);
-                if (bed < ground.shape.seaLevel - 0.7f) break;
-                float before = level;
-                bool hidden = covered(spot.x, spot.y);
-                level = Mathf.Max(Mathf.Min(level, bed + bedLift), bed + 0.16f);
-                if (hidden) level = Mathf.Min(before, bed - 0.35f);
-                level = Mathf.Max(level, ground.shape.seaLevel + 0.02f);
-                float steep = i == 0 ? 0f : Mathf.Clamp01((before - level) / stride * 1.3f);
-                run += i == 0 ? 0f : Mathf.Sqrt(stride * stride + (before - level) * (before - level));
-                path.Add(new Vector3(spot.x, level, spot.y));
-                float left = Bank(spot, ground.seed, 5);
-                float right = Bank(spot, ground.seed, 9);
+                StreamRow row = rows[i];
+                float steep = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.22f, 0.95f, row.slope));
+                float stride = i == 0 ? 0f : Mathf.Sqrt((row.spot - rows[i - 1].spot).sqrMagnitude + (row.level - rows[i - 1].level) * (row.level - rows[i - 1].level));
+                time += stride / Mathf.Lerp(2f, 11f, steep);
+                float away = Vector2.Distance(row.spot, foot);
+                foam = Mathf.Max(foam * Mathf.Exp(-stride / 5f), Mathf.Max(steep, 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.5f, 13f, away))));
+                float grade = Mathf.Min(row.slope, 4f);
                 for (int column = 0; column <= columns; column++)
                 {
                     float k = column / (float)columns * 2f - 1f;
-                    Vector2 point = spot + side * (k * (k < 0f ? left : right));
-                    kit.Point(new Vector3(point.x, level - Mathf.Abs(k) * 0.05f, point.y), new Color(Mathf.Min(0.92f, steep), i < 5 ? 0.8f - i * 0.14f : steep * 0.6f, 0f, hidden ? 0f : 0.9f), new Vector4(k * halfStream, run, k * 0.94f, 0f));
+                    float across = k * (k < 0f ? row.left : row.right);
+                    Vector2 point = row.spot + row.side * across;
+                    float bed = ground.height(point.x, point.y);
+                    float level = row.level;
+                    bool inside = Mathf.Abs(across) <= row.half + 0.7f;
+                    if (row.slope > 0.12f && inside && bed - level < 0.9f + 0.6f * grade) level = Mathf.Clamp(level, bed + 0.05f + 0.26f * grade, bed + 0.7f + 0.5f * grade);
+                    level = caps[column] = Mathf.Min(level, caps[column] + 0.02f);
+                    float depth = level - bed;
+                    if (inside && steep > 0f) depth = Mathf.Max(depth, steep * 0.35f * Mathf.Clamp01((row.half + 0.7f - Mathf.Abs(across)) / 0.8f));
+                    kit.Point(new Vector3(point.x, level, point.y), new Color(steep, foam, 0f, row.cover), new Vector4(across, time, Mathf.Clamp(depth, -1f, 3f), 0f));
                 }
-                rows++;
             }
-            Weave(kit, start, rows - 1, columns);
+            Weave(kit, start, rows.Count - 1, columns);
         }
 
         public static void LakeMist(SheetKit mist, CavernGround ground, int seed)

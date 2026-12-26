@@ -51,7 +51,9 @@ namespace Ilhado
         {
             for (int i = 0; i < streamBeds.Count; i++)
             {
-                if (streamBeds[i].Closest(x, z, margin, out float distance, out _, out _) && distance < margin) return true;
+                if (!streamBeds[i].Closest(x, z, margin + poolHalf, out float distance, out int index, out float t)) continue;
+                float spare = i < rivers.Count && index >= rivers[i].first - 2 ? Mathf.Max(0f, rivers[i].HalfAt(index, t) - streamHalf) : 0f;
+                if (distance < margin + spare) return true;
             }
             return false;
         }

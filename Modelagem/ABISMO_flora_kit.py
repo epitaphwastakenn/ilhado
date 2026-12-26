@@ -57,6 +57,9 @@ def ruido(x, y, z=0.0, seed=0):
     return total * 2 - 1
 
 
+def mancha(c, seed=0): return 0.5 + 0.5 * ruido(c[0] * 0.6, c[1] * 0.6, c[2] * 0.6, seed + 17)
+
+
 def v3(*q): return np.array(q if len(q) == 3 else q[0], float)
 
 

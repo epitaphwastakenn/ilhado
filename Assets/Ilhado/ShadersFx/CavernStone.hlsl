@@ -87,6 +87,25 @@ half StoneLayers(float3 p, out half seam)
     return half(lerp(here, next, smoothstep(1.0 - soft, 1.0, inside)));
 }
 
+half3 StoneWeave(half3 normal)
+{
+    half3 share = saturate(abs(normal) - 0.28);
+    share *= share;
+    return share / max(share.x + share.y + share.z, half(1e-4));
+}
+
+half StoneSpeck(float3 p, half3 share, float2 scale, float seat)
+{
+    half sum = 0.0;
+    UNITY_BRANCH
+    if (share.x > 0.02) sum += share.x * half(FxNoise(p.zy * scale + seat));
+    UNITY_BRANCH
+    if (share.y > 0.02) sum += share.y * half(FxNoise(p.xz * scale + seat));
+    UNITY_BRANCH
+    if (share.z > 0.02) sum += share.z * half(FxNoise(p.xy * scale + seat));
+    return sum - 0.5;
+}
+
 half4 StoneFrag(StoneVaryings i) : SV_Target
 {
     float heat = 0.0;
@@ -98,19 +117,22 @@ half4 StoneFrag(StoneVaryings i) : SV_Target
     half middle = half(saturate(1.0 - range / 260.0));
     float3 p = i.positionWS;
     half3 rock = i.color.rgb;
-    half facet = half(FxHash3(floor(float3(normal) * 6.0 + 0.5) + 17.0)) - 0.5;
+    half facet = dot(normal, half3(0.42, 0.55, 0.3));
     half seam;
     half band = StoneLayers(p, seam) - 0.5;
     half upright = saturate(1.0 - abs(normal.y) * 1.25);
-    rock *= 1.0 + facet * 0.3 + band * _Layer * upright * i.look.z * lerp(0.55, 1.0, middle) - seam * 0.2 * upright * i.look.z * middle;
+    rock *= 1.0 + facet * 0.1 + band * _Layer * upright * i.look.z * lerp(0.55, 1.0, middle) - seam * 0.2 * upright * i.look.z * middle;
     float2 flat = abs(normal.x) > abs(normal.z) ? p.zy : p.xy;
     if (abs(normal.y) > 0.72) flat = p.xz;
     UNITY_BRANCH
     if (middle > 0.01)
     {
-        half broad = half(FxNoise(flat * 0.33 + 3.0)) - 0.5;
-        half grain = half(FxNoise(flat * float2(2.9, 1.5) + 5.0)) - 0.5;
-        half fine = half(FxNoise(flat * 9.3 + 11.0)) - 0.5;
+        half3 share = StoneWeave(normal);
+        half broad = StoneSpeck(p, share, 0.33, 3.0);
+        half grain = StoneSpeck(p, share, float2(2.9, 1.5), 5.0);
+        half fine = 0.0;
+        UNITY_BRANCH
+        if (close > 0.01) fine = StoneSpeck(p, share, 9.3, 11.0);
         rock *= 1.0 + _Grain * (broad * 0.42 * middle + grain * 0.3 * middle * middle + fine * 0.24 * close);
     }
     half shade = i.color.a;
