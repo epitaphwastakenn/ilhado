@@ -87,6 +87,8 @@ def entrada():
     b = bloco('portaria')
     portaria(b, 0, portao_z, 0, 0, 4.8, 5.6, 9.0, portao_r, 17.5, 0.55, 10.6, grade=3.9, bandeira='CastleBanner', seed=5, pe=dict(alto=2.4, sai=0.8, fundo=7.0, abre=()))
     laje(b, -2.7, 2.7, portao_z - 4.6, portao_z + 4.6, 0.04, 0.5, 'CastleStoneDark', piso='laje')
+    lapide(b, ['NINGUEM CHEGA'], 0, 6.75, portao_z + 5.02, 0, 0.46)
+    lapide(b, ['NINGUEM SAI'], 0, 6.75, portao_z - 5.02, 180, 0.46)
     c = bloco('ponte')
     for s in (-1, 1):
         muro(c, (s * 3.2, 84.4) if s > 0 else (-3.2, 76.2), (3.2, 76.2) if s > 0 else (-3.2, 84.4), -6.4, 7.5, 0.7, [], fora='fundacao', dentro='fundacao', musgo=4, seed=20 + s)

@@ -18,8 +18,6 @@ namespace Ilhado.EditorTools
         const string draftPath = prefabFolder + "/_Corrente.prefab";
         const float blockSize = 20f;
         const float blockSpan = 34f;
-        const int detailFrom = 900;
-        const int detailLevels = 4;
         static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "cristal", "terra" };
 
         struct BlockKey
@@ -227,11 +225,6 @@ namespace Ilhado.EditorTools
                 mesh.SetTriangles(block.triangles, 0);
                 mesh.RecalculateBounds();
                 Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
-                if (block.triangles.Count / 3 >= detailFrom)
-                {
-                    MeshLodUtility.GenerateMeshLods(saved, MeshLodUtility.LodGenerationFlags.DiscardOddLevels, detailLevels);
-                    EditorUtility.SetDirty(saved);
-                }
                 bool shining = key.kind == "brilho" || key.kind == "vidro";
                 bool casts = !shining && key.layer == AbismoSet.shellLayer;
                 Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "cristal" && crystal != null ? crystal : lit;

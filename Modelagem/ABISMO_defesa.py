@@ -522,3 +522,50 @@ def tenda(b, x, y, z, yaw=0, w=3.0, comp=4.0, h=2.3, cor='JumpOrange', aberta=Tr
             corda(b, (s * w / 2, 1.4, comp / 2), (s * (w / 2 + 0.9), 0, comp / 2 + 0.5), 0.012, 0, 'Rope', 1, 'm')
             b.solido(s * w / 2 - 0.08, 0, -comp / 2, s * w / 2 + 0.08, 1.6, comp / 2)
         b.solido(-w / 2, 0, -comp / 2 - 0.05, w / 2, 1.6, -comp / 2 + 0.05)
+
+
+runas_ = {
+    'A': ((0, 0, 0.5, 1), (0.5, 1, 1, 0)), 'B': ((0, 0, 0, 1), (0, 1, 1, 0.5), (1, 0.5, 0, 0)), 'C': ((1, 1, 0, 0.5), (0, 0.5, 1, 0)), 'D': ((0, 0, 0, 1), (0, 0.5, 1, 0.5)), 'E': ((0, 0, 0, 1), (1, 0, 1, 1), (0, 0.5, 1, 0.5)),
+    'F': ((0, 0, 0, 1), (0, 1, 1, 0.7)), 'G': ((0, 0, 1, 1), (0, 1, 1, 0)), 'H': ((0.5, 0, 0.5, 1), (0, 0.7, 1, 0.3)), 'I': ((0.5, 0, 0.5, 1),), 'J': ((0.5, 0, 0.5, 1), (0, 0, 0.5, 0.3)), 'L': ((0.2, 0, 0.2, 1), (0.2, 0, 1, 0.4)),
+    'M': ((0, 0, 0, 1), (0, 1, 0.5, 0.5), (0.5, 0.5, 1, 1), (1, 1, 1, 0)), 'N': ((0, 0, 0, 1), (0, 0.8, 1, 0.2), (1, 0, 1, 1)), 'O': ((0.5, 0, 1, 0.5), (1, 0.5, 0.5, 1), (0.5, 1, 0, 0.5), (0, 0.5, 0.5, 0)), 'P': ((0, 0, 0, 1), (0, 1, 0.8, 0.7), (0.8, 0.7, 0, 0.45)),
+    'Q': ((0.5, 0, 1, 0.5), (1, 0.5, 0.5, 1), (0.5, 1, 0, 0.5), (0, 0.5, 0.5, 0), (0.5, 0.5, 0.5, -0.2)), 'R': ((0, 0, 0, 1), (0, 1, 1, 0)), 'S': ((0, 1, 1, 0.65), (1, 0.65, 0, 0.35), (0, 0.35, 1, 0)), 'T': ((0.5, 0, 0.5, 1), (0, 0.7, 0.5, 1), (0.5, 1, 1, 0.7)),
+    'U': ((0, 1, 0.5, 0), (0.5, 0, 1, 1)), 'V': ((0, 1, 0.5, 0), (0.5, 0, 1, 1), (0.5, 0, 0.5, 1)), 'X': ((0, 0, 1, 1), (0, 1, 1, 0), (0.5, 0, 0.5, 1)), 'Z': ((0, 1, 1, 1), (1, 1, 0, 0), (0, 0, 1, 0))}
+
+
+def runas(b, texto, x, y, z, yaw=0, h=0.32, cor='Soot', camada='d', traco=0.13, brilha=None, alinha_=0.5):
+    with b.frame(x, y, z, yaw):
+        k = b.g if brilha else getattr(b, camada)
+        passo, larg = h * 0.86, h * 0.56
+        total = sum(passo if c != ' ' else passo * 0.7 for c in texto) - (passo - larg)
+        u = total * alinha_
+        for c in texto:
+            if c == ' ':
+                u -= passo * 0.7
+                continue
+            for x0, y0, x1, y1 in runas_[c]:
+                p, q = Vector((u - x0 * larg, y0 * h)), Vector((u - x1 * larg, y1 * h))
+                d = (q - p).normalized()
+                o = Vector((-d.y, d.x)) * h * traco * 0.5
+                e = d * h * traco * 0.35
+                f = [p - e + o, p - e - o, q + e - o, q + e + o]
+                if sum(f[i - 1].x * f[i].y - f[i].x * f[i - 1].y for i in range(4)) < 0: f = f[::-1]
+                k.pol([(v.x, v.y, 0.012) for v in f], brilha or cor)
+            u -= passo
+
+
+def lapide(b, linhas, x, y, z, yaw=0, h=0.3, w=None, cor='CastleStoneLight', letra='Soot', moldura_='CastleStone', raspada=False, brilha=None):
+    maior = max(len(l) for l in linhas) * h * 0.86
+    w = w or maior + h * 1.6
+    alto = (len(linhas) + (1 if raspada else 0)) * h * 1.55 + h * 0.9
+    with b.frame(x, y, z, yaw):
+        b.d.tijolo(-w / 2 - 0.09, -0.09, 0, w / 2 + 0.09, alto + 0.09, 0.05, moldura_, sem='t')
+        b.d.tijolo(-w / 2, 0, 0.05, w / 2, alto, 0.075, cor, sem='t')
+        for i, l in enumerate(linhas): runas(b, l, 0, alto - h * 1.45 - i * h * 1.55, 0.08, 0, h, letra, brilha=brilha)
+        if raspada:
+            rng = random.Random(7)
+            yy = h * 0.62
+            for i in range(13):
+                u = -maior * 0.44 + maior * 0.88 * i / 12
+                p, q = Vector((u + rng.uniform(-0.1, 0.1), yy + rng.uniform(-0.25, 0.1) * h)), Vector((u + rng.uniform(-0.16, 0.16), yy + rng.uniform(0.5, 1.0) * h))
+                o = Vector(((q - p).y, -(q - p).x)).normalized() * 0.014
+                b.d.pol([(v.x, v.y, 0.09) for v in (p + o, q + o, q - o, p - o)][::-1], 'CastleStoneDark')

@@ -24,6 +24,7 @@ namespace Ilhado
             yield return LoadPause.slice;
             AbismoPlaces.stands.Add(new AbismoStand { id = set.id, set = set, position = position, yaw = yaw, poi = b.poiIndex });
             Skins(set);
+            foreach (PoiLamp lamp in instance.GetComponentsInChildren<PoiLamp>(true)) lamp.local = true;
             for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);
             Loot(b, owner, set);
             for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
@@ -126,6 +127,7 @@ namespace Ilhado
         {
             GameObject instance = b.Place(owner.torchPrefab, torch.position, torch.yaw);
             if (instance == null) return;
+            if (instance.TryGetComponent(out PoiLamp lamp)) lamp.local = true;
             var light = instance.GetComponentInChildren<Light>(true);
             if (light == null) return;
             light.range = torch.size.x > 0.5f ? torch.size.x : lightReach;

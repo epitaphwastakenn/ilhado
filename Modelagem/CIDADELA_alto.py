@@ -171,7 +171,7 @@ def cripta():
     caixa_mer(m, x0 + dx * 2.6, chao, z0 + dz * 4.1, 20)
     fita_zebrada(m, (x0 + dx * 2.1, chao, z0 + dz * 3.0), (x0 + dx * 3.0, chao, z0 + dz * 3.0))
     papel(m, x0 + dx * 2.6, chao + 0.52, z0 + dz * 4.1, 20, 'abismo_cripta')
-    papel(m, tx + 1.75, chao + 0.24, tz + 0.4, 90, 'abismo_tumba')
+    lapide(m, ['O REI SUBIU'], x0 + 0.31, chao + 3.1, tz, 90, 0.34)
     caixa(m, x0 + dx * 3.4, chao, z0 + dz * 0.4, 0, 'castelo')
     caixa(m, tx - 1.0, chao, tz + 5.9, 90, 'nobre')
     saque(m, x0 + dx * 2.2, chao, z0 + dz * 4.6, 0, 'Church', 0.6)
@@ -199,7 +199,8 @@ def passagem():
     x0 = tumba[0]
     tunel(b, (x0 - 0.2, seg_z), (eixo_seg + 1.1, seg_z), seed=701)
     tunel(b, (eixo_seg, seg_z - 1.1), (eixo_seg, sz_ + sr - 0.3), seed=711)
-    muro(b, (eixo_seg - 1.3, seg_z - 1.1), (eixo_seg - 1.3, seg_z + 1.3), chao - 0.4, 3.6, 0.4, fora='caverna', dentro='cripta', seed=721, lados='d')
+    muro(b, (eixo_seg - 1.3, seg_z - 1.1), (eixo_seg - 1.3, seg_z + 1.3), chao - 0.4, 3.6, 0.4, [(1.1, 1.9, chao, chao + 2.7, 'arco')], fora='cripta', dentro='cripta', seed=721, lados='fd')
+    escada_rei(b)
     muro(b, (eixo_seg - 1.1, seg_z + 1.3), (eixo_seg + 1.2, seg_z + 1.3), chao - 0.4, 3.6, 0.4, fora='caverna', dentro='cripta', seed=722, lados='d')
     laje(b, eixo_seg - 1.1, eixo_seg + 1.1, seg_z - 1.1, seg_z + 1.1, chao, 0.6, 'CavernRock', piso='cripta', sem_teto=True)
     b.k.quad((eixo_seg - 1.2, chao + 3.0, seg_z - 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z - 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z + 1.2), (eixo_seg - 1.2, chao + 3.0, seg_z + 1.2), 'CavernRock')
@@ -229,6 +230,28 @@ def passagem():
     area('passagem', 3, chao, -20, 36, 20, 28, aberta=True)
 
 
+def escada_rei(b):
+    x, w = eixo_seg - 1.5, 2.0
+    L = 6.4
+    for s in (-1, 1): muro(b, (x - L, seg_z + 1.15) if s > 0 else (x, seg_z - 1.15), (x, seg_z + 1.15) if s > 0 else (x - L, seg_z - 1.15), chao - 0.4, 6.8, 0.3, fora='caverna', dentro='cripta', seed=760 + s, lados='d')
+    escada(b, x - 0.5, seg_z, 270, chao, chao + 3.1, w, 'CastleStone', 'CastleStoneDark', (None, None), 0.33, True, 0.22, base=-0.3)
+    muro(b, (x - L, seg_z - 1.2), (x - L, seg_z + 1.2), chao - 0.4, 6.8, 0.3, fora='cripta', dentro='cripta', seed=763)
+    b.k.quad((x - L, chao + 5.9, seg_z - 1.2), (x + 0.2, chao + 3.0, seg_z - 1.2), (x + 0.2, chao + 3.0, seg_z + 1.2), (x - L, chao + 5.9, seg_z + 1.2), 'CavernRock')
+    b.casco([(xx, yy, seg_z + s * 1.2) for s in (-1, 1) for xx, yy in ((x - L, chao + 5.9), (x + 0.2, chao + 3.0), (x - L, chao + 6.3), (x + 0.2, chao + 3.4))])
+    rng = random.Random(11)
+    for i in range(26):
+        t = rng.random()
+        s = rng.uniform(0.35, 0.95)
+        with b.frame(x - 3.4 - t * 2.6, chao + 1.9 + t * 2.2 + rng.uniform(-0.3, 1.3) * (0.4 + t), seg_z + rng.uniform(-0.9, 0.9), rng.random() * 360, rng.uniform(-25, 25), rng.uniform(-25, 25)): b.d.tijolo(-s * 0.7, -s * 0.35, -s * 0.5, s * 0.7, s * 0.35, s * 0.5, rng.choice(('CastleStone', 'CavernRockLight', 'CastleStoneDark', 'CavernRock')))
+    b.casco([(xx, yy, seg_z + s * 1.1) for s in (-1, 1) for xx, yy in ((x - 3.0, chao + 1.4), (x - 3.9, chao + 3.6), (x - 5.0, chao + 5.2), (x - 6.2, chao + 5.4), (x - 6.2, chao + 2.4))])
+    for s in (-1, 1): b.d.tijolo(x - 2.3, chao + 2.1, seg_z + s * 0.985 - 0.012, x - 2.12, chao + 3.4, seg_z + s * 0.985 + 0.012, 'Hazard')
+    lapide(b, ['ATE A PEDRA', 'E NAO ALEM'], eixo_seg - 0.2, chao + 1.55, seg_z + 1.09, 180, 0.17)
+    caixa_mer(b, x - 0.2, chao, seg_z - 0.6, 80, 0.7, 0.4)
+    papel(b, x - 0.2, chao + 0.44, seg_z - 0.6, 80, 'abismo_escada')
+    luz(b, x - 1.0, chao + 2.5, seg_z, 'Frost', 7, 1.4, 0.05)
+    refletor(b, eixo_seg + 0.8, chao, seg_z + 0.8, 250, 1.5, alcance=7, duplo=False)
+
+
 def masmorra():
     b = bloco('masmorra')
     x0, x1, z0, z1 = cela
@@ -245,6 +268,7 @@ def masmorra():
         b.k.tijolo(corredor - 0.2, chao + 3.0, zc, corredor + 0.2, chao + 4.1, za, 'CastleStoneDark')
         m = (za + zc) / 2
         cama_palha(b, x0 + 1.2, chao, m + 0.8, 0, ('ClothBrown', 'ClothOlive')[i % 2], i)
+        cama_palha(b, x0 + 3.4, chao, m + 0.9, 90, ('JumpOrange', 'ClothNavy')[i % 2], i + 9), caixa_mer(b, x0 + 4.6, chao, m - 1.2, 20 + i * 30, 0.7, 0.4)
         correntes_parede(b, x0 + 0.02, chao + 2.0, m - 1.0, 90, 2)
         if i == 0: mer(b, 'esqueleto', x0 + 1.0, chao, m - 1.0, 90, 20 + i, pose='encostado', roupa='jaleco')
         if i == 3: ossos(b, x0 + 1.4, chao, m - 1.0, 0.8, 7, 7)
@@ -278,6 +302,8 @@ def masmorra():
     mesa_longa(c, -31.6, chao, -25.6, 0, 2.8, 1.0, seed=36), banco(c, -31.6, chao, -24.6, 0, 2.4)
     for x, z, g in ((-36.9, (z0 + z1) / 2 + 0.6, 0), (-24.0, z1 - 0.32, 180), (-24.0, z0 + 0.32, 0)): tocha(c, x, chao + 2.6, z, g, 10)
     luz(c, -19.2, 6.4, -27.0, 'TorchGlow', 8, 1.4, 0.12)
+    castical(c, -31.0, chao + 0.8, -25.7, 3, 1.0, alcance=9), caneco(c, -32.2, chao + 0.8, -25.4), caneco(c, -32.5, chao + 0.8, -25.9, 'HollowSteel', 1.0, False, 80), jarro(c, -31.8, chao + 0.8, -25.8)
+    lanterna(c, -40.8, chao + 3.7, -30.4, 0, 'teto', haste=0.5, alcance=10)
     cogumelos(c, -44.0, chao, -27.0, 0.7, 6, 0.4, 9, alcance=5)
     caixa(c, -43.8, chao, -29.6, 90, 'castelo')
     saque(c, -31.4, chao + 0.82, -25.6, 0, 'Bar', 0.3, 1), saque(c, -37.6, chao, -22.4, 0, 'Bar', 0.6)
@@ -376,6 +402,7 @@ def claustro_():
 def acampamento():
     b = bloco('acampamento')
     mer(b, 'gerador', 40.4, alto, 0.6, 200, 2, ligado=True)
+    som(b, 40.4, alto + 0.8, 0.6, 'GeneratorQuietLoop', 16, 0.5)
     tenda(b, 33.0, alto, 4.6, 190, 3.4, 4.6)
     tenda(b, 39.0, alto, 6.4, 215, 3.0, 4.0, cor='ClothOlive')
     mer(b, 'torre_luz', 27.4, alto, 8.6, 200, 1, giro=-20)
@@ -430,6 +457,6 @@ def alto_():
 
 vistas = {
     'a_escadaria': ((-5, 1.7, 52), (0, 14, 14), 17), 'a_cripta': ((43, chao + 1.7, 11.6), (24, chao + 2.4, -12), 17), 'a_tumba': ((29.5, chao + 1.7, -9.0), (21, chao + 1.6, -12.4), 17), 'a_ossario': ((33, chao + 1.7, -2), (45, chao + 2.0, -10), 18),
-    'a_passagem': ((16, chao + 1.6, -12), (-4, chao + 1.4, -12), 18), 'a_passagem2': ((-5.4, chao + 1.6, -13.4), (-5.4, chao + 1.4, -30), 18), 'a_masmorra': ((-29.6, chao + 1.7, 11.4), (-38, chao + 1.6, -8), 17), 'a_adega': ((-25.0, chao + 1.7, -21.6), (-42, chao + 2.0, -30), 17),
+    'a_passagem': ((16, chao + 1.6, -12), (-4, chao + 1.4, -12), 18), 'a_escada_rei': ((-4.6, chao + 1.6, -12.7), (-9, chao + 2.0, -11.7), 16), 'a_passagem2': ((-5.4, chao + 1.6, -13.4), (-5.4, chao + 1.4, -30), 18), 'a_masmorra': ((-29.6, chao + 1.7, 11.4), (-38, chao + 1.6, -8), 17), 'a_adega': ((-25.0, chao + 1.7, -21.6), (-42, chao + 2.0, -30), 17),
     'a_claustro': ((3.0, alto + 1.7, -37.4), (18, alto + 1.4, -48), 17), 'a_claustro2': ((26.0, alto + 1.7, -51.6), (12, alto + 6, -43), 16), 'a_mer': ((44, alto + 1.7, 12.4), (31, alto + 1.4, 1), 18), 'a_bateria': ((-44, alto + 1.7, 0), (-28, alto + 1.4, 11), 18),
     'a_lateral': ((-56, 1.7, -4), (-47, 6, -28), 17), 'a_ponte': ((-55, 1.7, -48), (-55, 8, -30), 17)}

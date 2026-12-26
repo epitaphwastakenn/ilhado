@@ -1,7 +1,8 @@
+import os, re
 import DEADZONE_base as alicerce
 from DEADZONE_base import *
 
-blocos, avisos, solidos_de = {}, [], []
+blocos, avisos, solidos_de, escritos, sem_texto = {}, [], [], set(), []
 pasta = 'ABISMO/'
 
 estilos = {
@@ -114,6 +115,7 @@ def comeca():
     reset()
     blocos.clear()
     avisos.clear()
+    sem_texto.clear()
     Kit.solids.clear()
     Kit.count = 0
     getattr(Kit, 'pecas', []).clear()
@@ -123,7 +125,18 @@ def luz(b, x, y, z, cor='TorchGlow', alcance=9.0, forca=2.0, pisca=0.0, ritmo=1.
 def caixa(b, x, y, z, yaw=0, tipo='castelo'): b.marca('caixa', tipo, x, y + 0.01, z, yaw, 1, 1, 1)
 def posto(b, x, y, z, yaw=0, quem='armadura_oca', coleira=12): b.marca('posto', quem, x, y + 0.02, z, yaw, coleira)
 def saque(b, x, y, z, yaw=0, tag='General', espaco=0.5, erguido=0): b.marca('saque', tag, x, y + 0.01, z, yaw, espaco, erguido)
-def papel(b, x, y, z, yaw=0, quem='', empe=0): b.marca('papel', quem, x, y, z, yaw, empe)
+def papeis_escritos():
+    pasta_ = os.path.join(root, 'Assets/Ilhado/Scripts/Secrets')
+    if not escritos:
+        escritos.update('abismo_' + n for n in ('verga', 'cronica', 'escada', 'ponte', 'mergulho', 'vila', 'ferro', 'nicho', 'posto', 'acordo', 'catalogo', 'cripta', 'trono', 'conselho', 'celas', 'cozinha', 'ferreiro', 'farol', 'sino', 'andaime', 'ultimo'))
+        for nome in os.listdir(pasta_):
+            if nome.endswith('.cs'): escritos.update(re.findall(r'"([a-z]+_[a-z]+)"', open(os.path.join(pasta_, nome), encoding='utf8').read()))
+    return escritos
+
+
+def papel(b, x, y, z, yaw=0, quem='', empe=0):
+    if quem in papeis_escritos(): b.marca('papel', quem, x, y, z, yaw, empe)
+    else: sem_texto.append(quem)
 def corrente(b, x, y, z, raio=2.2, altura=20, yaw=0): b.marca('corrente', '', x, y, z, yaw, raio, altura)
 def folha(b, x, y, z, yaw=0, w=1.4, h=2.4, tipo='madeira'): b.marca('folha', tipo, x, y + 0.012, z, yaw, w, h)
 def som(b, x, y, z, quem='CrystalHum', alcance=14, volume=0.5): b.marca('som', quem, x, y, z, 0, alcance, volume)
@@ -699,5 +712,6 @@ def fecha(nome, alisa=34, exporta=True, **dados):
                 continue
             k.bake(alisa if tag in ('k', 'd', 'm') else 24 if tag in ('c', 'mc') else None)
     solids_to_objects()
-    if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'sol', 'cheia', 'lampada'))])
+    if exporta: export(pasta + nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto'))])
     for a in dict.fromkeys(avisos): print('AVISO', a)
+    if sem_texto: print('PAPEIS AINDA SEM TEXTO', ' '.join(dict.fromkeys(sem_texto)))

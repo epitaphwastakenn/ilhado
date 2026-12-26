@@ -1,5 +1,5 @@
 from CIDADELA_planta import *
-import CIDADELA_muralha, CIDADELA_salao, CIDADELA_saber, CIDADELA_aposentos, CIDADELA_torre, CIDADELA_alto, CIDADELA_capela, CIDADELA_patio, time
+import CIDADELA_muralha, CIDADELA_salao, CIDADELA_saber, CIDADELA_aposentos, CIDADELA_torre, CIDADELA_alto, CIDADELA_capela, CIDADELA_patio, CIDADELA_mapa, time
 
 partes = {'muralha': CIDADELA_muralha.muralha, 'salao': CIDADELA_salao.salao, 'saber': CIDADELA_saber.saber, 'aposentos': CIDADELA_aposentos.aposentos_, 'torre': CIDADELA_torre.torre_, 'alto': CIDADELA_alto.alto_, 'capela': CIDADELA_capela.capela_, 'patio': CIDADELA_patio.patio_}
 vistas = {
@@ -87,10 +87,16 @@ if __name__ == '__main__':
         ABISMO_perfil.liga()
     quais = [a for a in pedidos if a in partes] or list(partes)
     for q in quais: partes[q]()
+    CIDADELA_mapa.mapa()
+    CIDADELA_mapa.mostras(vistas)
     if 'massas' in pedidos: massas(quais)
     conta(0 if 'perfil' in pedidos else 60)
     if 'perfil' in pedidos:
         ABISMO_perfil.mostra()
+        raise SystemExit
+    if 'orcamento' in pedidos:
+        import ABISMO_orcamento
+        ABISMO_orcamento.mostra(vistas)
         raise SystemExit
     if 'anda' in pedidos:
         import ABISMO_anda

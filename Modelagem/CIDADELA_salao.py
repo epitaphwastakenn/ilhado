@@ -219,6 +219,7 @@ def passeios():
     corrente(c, 4.4, nobre, -18.6, 2.1, 28.6)
     c.g.pol([(4.4 + math.sin(math.tau * i / 12) * 1.5, nobre + 0.03, -18.6 + math.cos(math.tau * i / 12) * 1.4) for i in range(12)], 'LumeCyan')
     caixa(c, -4.2, nave_topo, trono_z - 4.5, 40, 'nobre')
+    som(b, 0, passeio + 2, -4.0, 'RoofWind', 22, 0.4)
     papel(c, -5.6, nave_topo + 0.02, trono_z + 2.6, 100, 'abismo_cupula')
 
 
@@ -238,6 +239,7 @@ def trono_sala():
     for lado in (-1, 1):
         braseiro(b, lado * 3.7, nobre + 0.8, trono_z + 0.3, 1.2, 12)
         estatua(b, lado * 10.2, nobre, trono_z - 5.6, 0, 2.5, 'espada' if lado < 0 else 'lanca', h_base=1.6)
+    runas(c, 'NADA ACABA', 0, nobre + 5.2, fundo_z + 0.47, 0, 0.9, brilha='LumeCyan', traco=0.11)
     for i in range(3): lustre(s, 0, 21.5 - (i == 1) * 0.8, 2.6 - i * 6.2, 1.9, 14, 11.5 + (i == 1) * 0.8, 17, 3.0, dois=True)
     rng = random.Random(31)
     for i in range(16):
@@ -306,5 +308,5 @@ def salao():
 
 vistas = {
     's_porta': ((0, nobre + 1.7, 4.6), (0, nobre + 5.4, -22), 17), 's_trono': ((-3.5, nobre + 1.7, -13.4), (1.0, nobre + 5.0, -26), 18), 's_olha_fora': ((0, nobre + 2.9, trono_z + 0.4), (0, nobre + 3.2, 6), 20),
-    's_cupula': ((-5.4, nobre + 1.7, -16.4), (2.6, 40, -21.5), 16), 's_tribuna': ((-9.4, n1 + 1.7, -12.4), (4, nobre + 5, -24), 18), 's_lado': ((-10.6, nobre + 1.7, 3.2), (-9.6, nobre + 1.8, -20), 18), 's_fachada': ((-9, alto + 1.7, 24), (0, 27, 4), 15), 's_fachada2': ((26, 1.7, 52), (0, 26, 0), 20),
-    's_transepto': ((11.6, nobre + 1.7, -28.6), (-6, nobre + 4.5, -19), 16), 's_arautos': ((0, n1 + 1.7, 4.6), (0.6, 19, -24), 17), 's_lateral': ((52, 26, 24), (6, 24, -12), 26), 's_passeio': ((8.6, passeio + 1.7, 1.6), (6.4, passeio + 2.2, -16), 18), 's_beirada': ((-5.6, nave_topo + 1.7, trono_z + 2.4), (3.0, nobre + 8, trono_z - 1), 16)}
+    's_cupula': ((-5.4, nobre + 1.7, -16.4), (2.6, 40, -21.5), 16), 's_tribuna': ((-8.6, n1 + 1.7, -7.6), (5, nobre + 6, -22), 16), 's_lado': ((-10.6, nobre + 1.7, 3.2), (-9.6, nobre + 1.8, -20), 18), 's_fachada': ((-9, alto + 1.7, 24), (0, 27, 4), 15), 's_fachada2': ((17, 1.7, 47), (0, 24, 0), 18),
+    's_transepto': ((11.4, nobre + 1.7, -12.0), (-3, nobre + 7.0, -23.5), 16), 's_arautos': ((0, n1 + 1.7, 4.6), (0.6, 19, -24), 17), 's_lateral': ((52, 26, 24), (6, 24, -12), 26), 's_passeio': ((8.6, passeio + 1.7, 1.6), (6.4, passeio + 2.2, -16), 18), 's_beirada': ((-5.2, nave_topo + 1.7, trono_z + 2.4), (5.0, nave_topo - 1.0, trono_z - 3), 15)}

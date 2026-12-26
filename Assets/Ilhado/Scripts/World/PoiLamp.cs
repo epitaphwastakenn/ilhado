@@ -16,6 +16,7 @@ namespace Ilhado
         public float blinkInterval;
         public Transform spinner;
         public float spinSpeed;
+        [System.NonSerialized] public bool local;
 
         static readonly List<PoiLamp> placed = new List<PoiLamp>();
 
@@ -30,6 +31,8 @@ namespace Ilhado
         bool near = true;
         bool busy;
         const float reach = 110f;
+        const float roomReach = 52f;
+        const float fadeSpan = 12f;
         const float lensRoom = 2.2f;
         const float smokeReach = 60f;
         bool blinkOn = true;
@@ -92,7 +95,8 @@ namespace Ilhado
                 if (glow != null) glow.enabled = show;
             }
             if (!near) return;
-            float scale = show ? glowing : 0f;
+            float scale = !show ? 0f : local ? 1f : glowing;
+            if (local && Game.localPlayer != null) scale *= Mathf.Clamp01((Horizon() - Vector3.Distance(Game.localPlayer.transform.position, transform.position)) / fadeSpan);
             if (flicker > 0f) scale *= 1f - flicker * Mathf.PerlinNoise(Time.time * 8f + offset, offset);
             for (int i = 0; i < lights.Length; i++)
             {
@@ -102,8 +106,11 @@ namespace Ilhado
             if (flame != null && shades.Length > 0 && shades[0] != null && shades[0].distance < smokeReach) FxLights.Submit(lights[0].transform.position, shades[0].range * 0.6f, lights[0].color, shades[0].strength * 0.7f);
         }
 
+        float Horizon() => shades.Length > 0 && shades[0] != null && shades[0].sheltered ? roomReach : reach;
+
         bool Near()
         {
+            if (local && Game.localPlayer != null) return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < Horizon() * Horizon();
             if (!nightOnly || spinner != null || Game.localPlayer == null) return true;
             return (Game.localPlayer.transform.position - transform.position).sqrMagnitude < reach * reach;
         }

@@ -71,7 +71,8 @@ def campanario():
     sino(b, bx, 26.4, bz, 1.0, viga=4.4)
     posto(b, bx - 1.5, niveis[2], bz + 1.4, 315, 'arqueiro_oco', 7)
     caixa(b, bx - 1.5, niveis[2], bz - 1.5, 45, 'castelo')
-    papel(b, bx + 1.5, niveis[2] + 0.02, bz - 1.4, 20, 'abismo_sino')
+    b.d.tube((bx + 0.1, 26.3, bz), (bx + 0.12, 24.9, bz), 0.022, None, 4, 'Rope', (False, False)), b.d.blob((bx + 0.12, 24.86, bz), 0.06, 'Rope', 0)
+    papel(b, bx + 0.12, 25.2, bz - 0.05, 180, 'abismo_sino', 1)
 
 
 def recheio():
@@ -94,8 +95,11 @@ def recheio():
     luz(b, x0 + 2.6, chao + 3.6, zm, 'TorchGlow', 9, 1.5, 0.12)
     escrivaninha(b, 26.4, 5.9, z0 + 1.6, 0, 1.6, 7), estante_livros(b, 25.8, 5.9, z1 - 0.9 - 2.6, 90, 1.4, 2.2, seed=9)
     caixa(b, 28.4, 5.9, z0 + 1.2, 330, 'castelo')
-    papel(b, x1 - 2.6, chao + 1.24, zm - 1.7, 90, 'abismo_capela')
-    papel(b, 26.2, 6.72, z0 + 1.6, 0, 'abismo_coro')
+    lapide(b, ['NINGUEM CHEGA', 'NINGUEM SAI', 'NADA ACABA'], x0 - 0.42, 5.7, zm, 270, 0.3, raspada=True)
+    mesa_campo(b, x0 - 1.5, 0, zm + 3.4, 250, 1.6, 0.7, itens=('lampada', 'papeis', 'livros'), seed=9)
+    papel(b, x0 - 1.5, 0.785, zm + 3.3, 250, 'abismo_verga')
+    refletor(b, x0 - 3.0, 0, zm + 2.0, 80, 1.9, alcance=9, duplo=False, inclina=-24)
+    caixa_mer(b, x0 - 1.3, 0, zm + 4.9, 20)
     saque(b, 29.0, chao, zm + 4.2, 0, 'Church', 0.5), saque(b, 41.6, chao, zm - 4.2, 0, 'Church', 0.5)
     posto(b, 40.0, chao, zm, 270, 'capitao_oco', 14), posto(b, 30.4, chao, zm - 0.4, 270, 'armadura_oca', 14)
     posto(b, 28.6, 5.9, zm, 90, 'arqueiro_oco', 8)

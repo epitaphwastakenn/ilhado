@@ -12,6 +12,7 @@ namespace Ilhado
 
         public static void Register()
         {
+            AbismoPreview.Boot();
             AutoPilot.RegisterMode("cidadelaAlbum", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadelaAlbum")) pilot.StartCoroutine(Album(pilot, player)); });
             AutoPilot.RegisterMode("cidadelaAnda", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadelaAnda")) pilot.StartCoroutine(Walk(pilot, player)); });
         }
@@ -63,6 +64,7 @@ namespace Ilhado
         {
             pilot.Once("timeout");
             player.vitals.godMode = true;
+            foreach (string note in AbismoPreview.notes) pilot.Note(note);
             if (!Place(pilot, out AbismoStand stand)) yield break;
             SetPhase(Number(Option("-hora", "0.45")));
             float far = Number(Option("-cidadelaLonge", "990"));
@@ -86,6 +88,7 @@ namespace Ilhado
         {
             pilot.Once("timeout");
             player.vitals.godMode = true;
+            foreach (string note in AbismoPreview.notes) pilot.Note(note);
             if (!Place(pilot, out AbismoStand stand)) yield break;
             Game.enemies.ServerKillAll(Vector3.zero, 3000f);
             foreach (string[] route in Lines("-cidadelaRotas"))

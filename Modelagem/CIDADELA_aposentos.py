@@ -53,7 +53,11 @@ def terreo():
     lamina(b, -30.8, nobre + 0.84, -20.2, 0, 90, 20, 0.36, 0.04, punho='WoodDark', cruz=0.02)
     jarro(b, -31.3, nobre + 0.81, -22.2)
     carnes(b, -31.0, n1 - 0.75, -21.2, 90, 3.0, 8, 3)
-    prateleira(b, -30.0, nobre + 1.7, meio_z - 0.26, 180, 2.4, 3, seed=2)
+    prateleira(b, -28.0, nobre + 1.7, meio_z - 0.26, 180, 2.2, 3, seed=2)
+    papel(b, -33.3, nobre + 1.6, meio_z - 0.275, 180, 'abismo_cozinha', 1)
+    banco(b, -29.8, nobre, -21.6, 90, 3.6, tomba=True), banco(b, -32.2, nobre, -21.6, 90, 3.6)
+    for i, (x, z) in enumerate(((-31.2, -20.9), (-30.8, -21.3), (-31.0, -20.5))): b.m.blob((x, nobre + 0.88, z), (0.2, 0.08, 0.11), ('HayDark', 'WoodLight')[i % 2], 1)
+    saco(b, -33.0, nobre, -18.6, 15, 1.3), b.m.tijolo(-32.72, nobre + 0.34, -18.72, -32.6, nobre + 0.54, -18.5, 'ClothNavy')
     prateleira(b, -27.6, nobre + 1.7, z0 + 0.42, 0, 2.2, 3, seed=5)
     for i, (x, z, g, a) in enumerate(((-26.6, -20.4, 0, False), (-26.5, -21.2, 30, True), (-26.6, -18.0, 0, False))): barril(b, x, nobre, z, g, 1.0, aberto=a, liquido='AquaDeep')
     for x, z, d in ((-36.6, -17.0, False), (-36.2, -17.8, True), (-35.6, -16.8, False)): saco(b, x, nobre, z, x * 40, 1.1, deitado=d)
@@ -89,7 +93,6 @@ def terreo():
     saque(d, -22.0, nobre, -7.4, 0, 'Living', 0.6)
     posto(d, -23.6, nobre, -9.0, 90, 'lanceiro_oco', 14)
     posto(d, -29.4, nobre, -8.4, 180, 'armadura_oca', 14)
-    papel(d, -31.4, nobre + 0.82, -10.8, 10, 'abismo_cozinha')
     area('criados', -27.5, nobre, -10.8, 21, 6, 9.6)
 
 
@@ -141,6 +144,7 @@ def andar_real():
     armario_real(c, -27.35, n1, -21.6, 270)
     lustre(c, -32.4, n1 + 4.3, -22.6, 0.9, 7, 0.4, 11, 1.7)
     papel(c, -29.4, n1 + 0.75, z0 + 0.85, 10, 'abismo_banho')
+    som(c, -32.4, n1 + 1, -22.6, 'PoolEcho', 11, 0.35)
     saque(c, -30.0, n1, -19.4, 0, 'Bathroom', 0.5)
     saque(c, -35.6, n1, -19.0, 0, 'Clothing', 0.5)
     area('banho', -32.4, n1, -22.8, 10.6, 6, 10)
@@ -157,6 +161,7 @@ def andar_real():
     refletor(d, -18.4, n1, -26.6, 300, 1.9, alcance=9, duplo=False)
     caixa_mer(d, -19.4, n1, -26.8, 12)
     papel(d, -22.3, n1 + 0.82, -24.1, 180, 'abismo_acordo')
+    lapide(d, ['NINGUEM CHEGA', 'NINGUEM SAI', 'NADA ACABA', 'ATE A PEDRA E NAO ALEM'], -22.0, n1 + 0.4, -24.2 + 0.3, 0, 0.046, 1.3, 'AgedGold', 'Soot', 'AgedGoldDark')
     caixa(d, -18.4, n1, -22.8, 270, 'castelo')
     saque(d, -21.4, n1 + 0.82, -24.3, 0, 'Office', 0.3, 1)
     posto(d, -20.4, n1, -20.6, 0, 'capitao_oco', 10)
@@ -275,5 +280,5 @@ def aposentos_():
 
 vistas = {
     'q_cozinha': ((-26.6, nobre + 1.7, -17.0), (-34.5, nobre + 1.4, -23.6), 17), 'q_criados': ((-18.4, nobre + 1.7, -7.4), (-33, nobre + 1.6, -11.6), 17), 'q_quarto': ((-28.0, n1 + 1.7, -7.4), (-34.6, n1 + 1.4, -13.4), 16),
-    'q_banho': ((-28.0, n1 + 1.7, -20.0), (-34.6, n1 + 1.5, -24.6), 16), 'q_gabinete': ((-18.0, n1 + 1.7, -18.4), (-23.6, n1 + 1.3, -24.6), 16), 'q_ante': ((-18.0, n1 + 1.7, -12.0), (-25, n1 + 2.0, -9.4), 16), 'q_sotao': ((-19.6, 23.7, -8.0), (-31, 23.2, -22), 17),
+    'q_banho': ((-28.0, n1 + 1.7, -20.0), (-34.6, n1 + 1.5, -24.6), 16), 'q_gabinete': ((-18.2, n1 + 1.7, -25.6), (-25.4, n1 + 1.5, -19.4), 16), 'q_ante': ((-18.0, n1 + 1.7, -12.0), (-25, n1 + 2.0, -9.4), 16), 'q_sotao': ((-19.6, 23.7, -8.0), (-31, 23.2, -22), 17),
     'q_fora': ((-46, alto + 1.7, 12), (-28, 20, -10), 17), 'q_ante2': ((-26.4, n1 + 1.7, -7.2), (-19, n1 + 2.4, -15.6), 16), 'q_despensa': ((-25.0, nobre + 1.7, -16.6), (-20.8, nobre + 0.9, -25), 18)}

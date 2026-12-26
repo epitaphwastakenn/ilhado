@@ -74,6 +74,10 @@ def recheio():
     escudos_parede(b, cx - 0.4, nobre + 3.6, cz - w + 0.02, 0, 3, 1.6)
     armadura(b, cx + w - 0.8, nobre, cz + 1.2, 270, 1.1, 'alabarda', aceso=False)
     pipas(b, cx - 3.0, nobre, cz + w - 0.9, 180, 2, 1.2, 2)
+    lustre(b, cx - 0.4, nobre + 3.5, cz + 0.4, 1.3, 8, 0.9, 13, 2.0)
+    tapecaria(b, cx - w + 0.02, nobre + 5.0, cz - 0.8, 90, 2.4, 3.2, 'castelo', 'CastleBanner')
+    lancas_no_barril(b, cx + w - 0.7, nobre, cz + 4.6, 3), lancas_no_barril(b, cx + 0.9, nobre, cz - w + 0.7, 8)
+    for i in range(3): caneco(b, cx - 1.2 + i * 0.4, nobre + 0.82, cz - 2.2 + i * 0.7, 'AgedGold', 1.1)
     posto(b, cx + 3.4, nobre, cz + 0.6, 90, 'armadura_oca', 14)
     posto(b, cx + 3.4, nobre, cz - 3.4, 90, 'lanceiro_oco', 14)
     posto(b, cx - 3.4, nobre, cz + 2.0, 90, 'armadura_oca', 14)
@@ -83,6 +87,13 @@ def recheio():
     for x in (-3.4, 0.6): suporte_armas(b, cx + x, n1, cz - w + 0.05, 0, 3.0, seed=int(x) + 20, cheio=1.0)
     for z in (-2.6, 0.2, 3.0): armadura(b, cx - w + 0.7, n1, cz + z, 90, 1.05, ('espada', 'escudo', 'machado')[int(z) % 3], ('CastleBanner', 'CastleRoof')[int(z * 5) % 2], aceso=False, seed=int(z * 7))
     boneco_treino(b, cx + 3.8, n1, cz - 3.8, 300)
+    suporte_armas(b, cx + w - 0.05, n1, cz - 1.9, 270, 2.6, seed=31, cheio=1.0)
+    for s, g in ((-0.28, 180), (0.28, 0)): suporte_armas(b, cx - 1.4, n1, cz + 3.6 + s, g, 2.8, seed=33 + g, cheio=1.0)
+    escudos_parede(b, cx, n1 + 3.6, cz - w + 0.02, 0, 3, 1.5)
+    for x, z, k in ((4.9, 1.2, 2), (-1.4, -5.2, 5), (1.9, 5.3, 6)): lancas_no_barril(b, cx + x, n1, cz + z, k)
+    bigorna(b, cx + 3.9, n1, cz + 3.4, 40)
+    tapete(b, cx - 1.6, cx + 2.8, cz - 1.0, cz + 1.8, n1, 'CastleBannerDark', eixo='x')
+    for s, cor in ((-1.6, 'CastleBanner'), (1.6, 'CastleRoof')): estandarte(b, cx - w + 0.02, n1 + 5.3, cz + s, 90, 1.0, 2.6, cor, seed=int(s * 9), camada='m')
     alvo(b, cx + 1.6, n1, cz + w - 0.6, 180)
     escudos_parede(b, cx + w - 0.02, n1 + 3.2, cz + 2.4, 270, 2, 1.4)
     mesa_longa(b, cx + 0.6, n1, cz + 0.4, 0, 3.4, 1.1, posta=False, seed=6)
@@ -150,7 +161,8 @@ def recheio():
     mesa_campo(b, cx + 3.6, n5, cz - 3.6, 300, 1.8, itens=('radio', 'papeis', 'cafe'))
     cama_palha(b, cx + 3.8, n5, cz - 0.2, 90, 'ClothOlive')
     quadro_notas(b, cx - 4.4, n5, cz - 4.0, 45, 1.8, 1.2, seed=7)
-    mer(b, 'esqueleto', cx + 0.9, n5, cz + 4.2, 0, 11, pose='sentado', roupa='jaleco')
+    cadeira(b, cx + 0.9, n5, cz + 4.2, 0, almofada='CastleBanner')
+    mer(b, 'esqueleto', cx + 0.9, n5, cz + 4.2, 0, 11, pose='sentado', roupa='jaleco', assento=0.5)
     refletor(b, cx + 4.6, n5, cz + 1.8, 250, 1.9, alcance=11, duplo=False)
     caixa(b, cx - 4.8, n5, cz - 0.8, 90, 'nobre')
     caixa(b, cx + 4.6, n5, cz - 4.8, 315, 'nobre')
@@ -160,6 +172,12 @@ def recheio():
     posto(b, cx + 0.6, n5, cz + 1.8, 0, 'arqueiro_oco', 12)
     area('men_mirante', cx, n5, cz, w * 2, 5.7, w * 2, aberta=True)
     farol()
+
+
+def lancas_no_barril(b, x, y, z, seed=1):
+    rng = random.Random(seed)
+    barril(b, x, y, z, seed * 31, 0.95, aberto=True, liquido='Soot')
+    for i in range(5): haste(b, x + rng.uniform(-0.16, 0.16), y + 0.12, z + rng.uniform(-0.16, 0.16), rng.random() * 360, rng.uniform(3, 11), 0, ('lanca', 'alabarda', 'lanca')[i % 3], rng.uniform(2.0, 2.5))
 
 
 def monte_ouro(b, x, y, z, r, seed=1):
@@ -212,13 +230,15 @@ def farol():
     b.d.tube((cx, base, cz), (cx, base + 0.9, cz), 0.9, 0.6, 8, 'AgedGold')
     cristal_grande(b, (cx, base + 0.6, cz), (cx + 0.3, base + 5.6, cz + 0.2), 0.8, ('LumeBlue', 'LumeCyan', 'LumeCyan', 'LumeWhite'), 'LumeWhite', 7, 3, vivo=1.0)
     for i in range(4): cristal_grande(b, (cx + math.cos(i * 1.6) * 0.5, base + 0.6, cz + math.sin(i * 1.6) * 0.5), (cx + math.cos(i * 1.6) * 1.2, base + 2.4 + i * 0.4, cz + math.sin(i * 1.6) * 1.2), 0.28, ('LumeBlue', 'LumeCyan', 'LumeCyan', 'LumeWhite'), 'LumeWhite', 5, 30 + i, vivo=1.0, solido=False)
-    luz(b, cx, base + 3.6, cz, 'LumeCyan', 34, 5.0, 0.03, 0.4)
+    luz(b, cx, base + 4.4, cz, 'LumeCyan', 34, 3.2, 0.03, 0.4)
     som(b, cx, base + 2, cz, 'CrystalHum', 20, 0.4)
+    som(b, cx - 4, y + 1.6, cz + 4, 'TowerWind', 18, 0.45)
     for sx, sz in ((-1, -1), (-1, 1), (1, -1)): braseiro(b, cx + sx * 6.4, y, cz + sz * 6.4, 1.0, 11)
     caixa(b, cx - 6.6, y, cz - 0.6, 90, 'nobre')
     posto(b, cx, y, cz + 5.6, 0, 'capitao_oco', 12)
     for sx in (-1, 1): posto(b, cx + sx * 5.4, y, cz - 5.4 if sx < 0 else cz - 3.0, 180 if sx < 0 else 90, 'arqueiro_oco', 12)
-    papel(b, cx + 1.3, base + 0.02, cz + 2.4, 0, 'abismo_farol')
+    caixa_mer(b, cx + 4.3, y, cz + 0.6, 80), papel(b, cx + 4.3, y + 0.52, cz + 0.6, 60, 'abismo_farol')
+    banqueta(b, cx + 4.4, y, cz + 1.7), caneco(b, cx + 4.25, y + 0.51, cz + 0.25, 'HollowSteel')
 
 
 def ponte_menagem():
@@ -243,5 +263,5 @@ def torre_():
 
 vistas = {
     'm_guarda': ((cx + 4.6, nobre + 1.7, cz + 4.4), (cx - 3, nobre + 1.6, cz - 3), 16), 'm_armas': ((cx + 4.8, n1 + 1.7, cz + 4.6), (cx - 3, n1 + 1.6, cz - 3), 16), 'm_quartos': ((cx + 4.8, n2 + 1.7, cz + 4.4), (cx - 3, n2 + 1.4, cz - 3), 16),
-    'm_tesouro': ((cx + 4.6, n3 + 1.7, cz + 4.4), (cx - 4, n3 + 1.0, cz - 2), 17), 'm_conselho': ((cx + 4.8, n4 + 1.7, cz + 4.6), (cx - 2, n4 + 1.6, cz - 2), 16), 'm_mirante': ((cx - 4.6, n5 + 1.7, cz - 4.8), (cx + 1, n5 + 1.6, cz + 5), 16),
+    'm_tesouro': ((cx + 4.6, n3 + 1.7, cz + 4.4), (cx - 4, n3 + 1.0, cz - 2), 17), 'm_conselho': ((cx + 4.8, n4 + 1.7, cz + 4.6), (cx - 2, n4 + 1.6, cz - 2), 16), 'm_mirante': ((cx + 4.9, n5 + 1.7, cz + 5.2), (cx - 3, n5 + 1.0, cz - 2.6), 16),
     'm_farol': ((cx - 5.8, n6 + 2.0, cz + 6.2), (cx + 1, n6 + 4.6, cz - 1), 17), 'm_vista': ((cx, n5 + 1.7, cz + 2.6), (cx + 1, n5 + 0.4, cz + 20), 18), 'm_fora': ((22, alto + 1.7, -52), (cx, 30, cz), 16), 'm_longe': ((60, 30, 40), (cx, 32, cz), 28)}

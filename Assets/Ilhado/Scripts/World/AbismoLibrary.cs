@@ -59,6 +59,16 @@ namespace Ilhado
             }
         }
 
+        public static void Add(IReadOnlyList<GameObject> extra)
+        {
+            Index();
+            for (int i = 0; i < extra.Count; i++)
+            {
+                byId[extra[i].name] = extra[i];
+                sets[extra[i].name] = extra[i].GetComponent<AbismoSet>();
+            }
+        }
+
         public static GameObject PieceFor(string id)
         {
             Index();
