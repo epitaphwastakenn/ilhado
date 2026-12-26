@@ -243,6 +243,7 @@ namespace Ilhado
         public static bool BelongsHere(CraftingRecipe recipe)
         {
             MapDefinition map = Game.world != null ? Game.world.map : null;
+            if (map != null && map.id != CavernMap.id && (recipe.result.id == "virote_lume" || recipe.result.id == "estilhaco_geodo")) return false;
             if (recipe.result.category != ItemCategory.Relic || map == null || map.bosses == null) return true;
             string piece = recipe.ingredients[0].item.id;
             return System.Array.Exists(map.bosses, boss => "reliquia_" + boss == piece);
@@ -285,7 +286,8 @@ namespace Ilhado
             LootTag second = LootTag.General;
             float firstShare = 0f;
             float secondShare = 0f;
-            for (LootTag tag = LootTag.Kitchen; tag <= LootTag.Deadzone; tag++)
+            bool cavern = map.id == CavernMap.id;
+            for (LootTag tag = LootTag.Kitchen; tag <= (cavern ? LootTag.Armory : LootTag.Deadzone); tag++)
             {
                 if (tag == LootTag.Church || tag == LootTag.Outdoor) continue;
                 float share = ShareIn(Game.data.FindLoot(GroundLoot.TableId(map.id, tag)), item);
@@ -303,7 +305,7 @@ namespace Ilhado
                 }
             }
             if (firstShare <= 0f) return null;
-            string text = secondShare >= worthyShare ? PlaceName(first) + " e " + PlaceName(second) : PlaceName(first);
+            string text = secondShare >= worthyShare ? PlaceName(first, cavern) + " e " + PlaceName(second, cavern) : PlaceName(first, cavern);
             return char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
 
@@ -321,8 +323,9 @@ namespace Ilhado
             return total > 0f ? found / total : 0f;
         }
 
-        static string PlaceName(LootTag tag)
+        static string PlaceName(LootTag tag, bool cavern)
         {
+            if (cavern && CavernPlace(tag) is string place) return place;
             switch (tag)
             {
                 case LootTag.Kitchen: return "cozinhas";
@@ -344,6 +347,23 @@ namespace Ilhado
                 case LootTag.Bar: return "bares";
                 case LootTag.Camp: return "acampamentos";
                 default: return "casas";
+            }
+        }
+
+        static string CavernPlace(LootTag tag)
+        {
+            switch (tag)
+            {
+                case LootTag.Armory: return "arsenais dos castelos";
+                case LootTag.Police: return "casa da guarda";
+                case LootTag.Military: return "Terraço de Ferro";
+                case LootTag.Deadzone: return "Estação Nadir";
+                case LootTag.Pharmacy: return "boticas";
+                case LootTag.Market: return "feira da vila";
+                case LootTag.Office: return "bibliotecas dos castelos";
+                case LootTag.Tools: return "minas e oficinas";
+                case LootTag.Camp: return "acampamentos de escavadores";
+                default: return null;
             }
         }
 

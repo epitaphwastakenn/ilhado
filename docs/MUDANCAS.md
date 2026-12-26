@@ -1,5 +1,47 @@
 # Mudanças por versão
 
+## 0.8.0
+
+A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto pedido por quem joga. Todos os jogadores precisam usar a 0.8.0, e os mundos da 0.7.7 continuam. O Abismo aparece ao criar um mundo novo.
+
+### Abismo, o mapa novo
+
+- **Um mundo oco debaixo das ilhas.** Sem sol e sem céu: a luz vem do Véu, um cristal de mais de 100 metros no meio de um lago aceso. De dia ela é azul e forte, de noite baixa e os cogumelos brilham.
+- **Muita altura.** Patamares, pontes sobre o vazio, cachoeiras e correntes de luz que levantam você até o andar de cima. Paraquedas é achado comum.
+- **Castelos de verdade para invadir:** a Cidadela Oca, a Ponte das Sentinelas e o Castelo Afundado, com salões, torres, escadas e guarnição.
+- **Vila Candeia**, com casas, feira e a loja da Vesta. **Terraço de Ferro**, a base militar. E minas, torres, santuários, campos de geodo e um bosque de cogumelos gigantes.
+- **Estação Nadir**, a Zona Morta de lá, com quatro criaturas próprias e portas dos três cartões.
+- **Inimigos novos:** armaduras vazias com escudo, lança, arco e estandarte, morcegos, aranhas e criaturas de cristal, cogumelos que brigam, cogumelos que curam e escavadores armados.
+- **Armas só de lá:** Montante de Geodo, Lâmina do Juramento, Sabre Sineiro, Foice de Lume, Cajado de Lume, Grimório da Queda, Cetro do Vazio, Besta Pesada e Arcabuz de Cristal. As mágicas não usam munição.
+
+### Chefes e relíquias
+
+- **Quatro chefes por mapa.** O Galeão Maldito navega por dentro da terra na Ilha, e o Cervo Boreal traz a aurora para a Tundra. No Abismo estão o Rei Oco, o Dragão Geodo, a Medusa do Lume e a Fortaleza Viva, um castelo que anda e dá para escalar.
+- **Seis relíquias com efeitos novos:** canhão fantasma, tiro que se repete, escudo que volta sozinho, cristais que estouram, queda flutuando e um sino que empurra todo mundo em volta.
+- **Diadema do Abismo:** a super relíquia do mapa novo. A Coroa da Maré Viva e o Coração da Nevasca agora pedem também a relíquia do quarto chefe e ganharam os efeitos dela. Quem já tinha uma continua com ela.
+- **Nada mais flutua sobre a cabeça** de quem usa relíquia.
+- **Balas que fazem curva** por causa de uma relíquia não perdem mais dano. A melhoria comum continua como era.
+
+### Base e invasão
+
+- **Galão de gasolina:** 30 litros, não se gasta e se enche de graça na bomba. Quatro viram o Galão Industrial, de 120 litros.
+- **Geradores:** o industrial nasce de quatro comuns, com tanque de 240 litros e alcance de 40 metros. Com um supressor, qualquer um fica silencioso. Todos gastam 33% menos.
+- **Armário Reforçado**, com 80 espaços e vida de cofre, e **Cofre Reforçado** com 36 espaços.
+- **Canhão Orbital:** metal nível 3 inteiro resiste a um tiro, e faltam mais 2 C4 para abrir a parede. Das salas de cartão, só a vermelha tem um.
+- **Toupeira:** 50% mais forte que o ataque aéreo.
+- **Salas de cartão:** a azul tem mais C4 e armas boas. A amarela tem ataque aéreo, Toupeira e armas melhores.
+- **Portas** não empurram ninguém, e quem abre atravessa a folha por 3 segundos.
+
+### Combate, veículos e telas
+
+- **Corpo a corpo:** jeito de segurar e golpes refeitos em espadas, facas, machados, picaretas e martelos, em primeira e terceira pessoa. O **Pé de Cabra** é novo.
+- **Marcações no mapa:** até 20 por jogador, com nome, 8 ícones e 8 cores, só suas ou do grupo. Aparecem no mapa, no minimapa, na bússola e no cenário. Segure **H** para um aviso rápido.
+- **Jato:** desce, freia e alinha com a pista com muito mais facilidade. No ar continua igual.
+- **Caminhão de Mísseis:** o míssil cai onde você clicou, e a tela explica cada passo.
+- **Carregamento gradual:** o mundo é montado aos poucos, com porcentagem na tela e o mapa se formando.
+- **Proteção:** o inventário mostra o mesmo número da barra e avisa quando chega ao máximo de 75%.
+- **Estradas:** não passam mais por baixo da Zona Morta nos mundos novos. Nos que já existem, uma rampa liga a estrada ao portão.
+
 ## 0.7.7
 
 Versão de personagem. Todos os jogadores precisam usar a 0.7.7, e os mundos da 0.7.6 continuam.

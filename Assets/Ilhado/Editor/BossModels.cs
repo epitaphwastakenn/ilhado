@@ -181,6 +181,9 @@ namespace Ilhado.EditorTools
                 case "cervo_boreal":
                     BlenderModel.Load("CHEFOES/cervo_reliquia").AddTo(kit);
                     break;
+                case "dragao_geodo":
+                    RelicHeart(kit);
+                    break;
                 case "medusa_lume":
                     BlenderModel.Load("CHEFOES/medusa_reliquia").AddTo(kit);
                     break;

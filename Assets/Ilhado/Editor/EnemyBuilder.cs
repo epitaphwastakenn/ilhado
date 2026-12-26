@@ -739,18 +739,24 @@ namespace Ilhado.EditorTools
             abismo.traderHeldItem = Item("cogumelo");
             var abismoStock = new List<ShopEntry>();
             Sell(abismoStock, "besta", 1, 1300);
-            Sell(abismoStock, "escopeta_dupla", 1, 1400);
+            Sell(abismoStock, "besta_pesada", 1, 2400);
+            Sell(abismoStock, "arcabuz_cristal", 1, 2200);
             Mods(abismoStock, "mod_pulo_duplo", "mod_ricochete", "mod_coracao", "mod_botas_mola", "mod_perfurante");
             Sell(abismoStock, "virote", 10, 12);
+            Sell(abismoStock, "virote_lume", 4, 64);
+            Sell(abismoStock, "estilhaco_geodo", 8, 80);
             Sell(abismoStock, "cartucho_12", 10, 16);
             Sell(abismoStock, "municao_762", 10, 18);
             Sell(abismoStock, "municao_9mm", 10, 10);
             Basics(abismoStock);
             Sell(abismoStock, "mochila_paraquedas", 1, 260);
+            Sell(abismoStock, "tocha_parede", 2, 12);
+            Sell(abismoStock, "lampiao_mesa", 1, 30);
             Sell(abismoStock, "cogumelo", 3, 10);
             Sell(abismoStock, "carne_assada", 1, 15);
             Sell(abismoStock, "pao", 1, 12);
             Sell(abismoStock, "suco", 1, 16);
+            Sell(abismoStock, "pe_de_cabra", 1, 110);
             Supplies(abismoStock);
             RareAmmo(abismoStock);
             Special(abismoStock);
@@ -871,6 +877,15 @@ namespace Ilhado.EditorTools
             }
         }
 
+        static void WantTreasures(List<ShopEntry> wanted)
+        {
+            foreach (string id in new[] { "sabre_sineiro", "lamina_juramento", "foice_lume", "montante_geodo", "cajado_lume", "grimorio_queda", "cetro_vazio" })
+            {
+                ItemDefinition treasure = Item(id);
+                if (treasure != null) wanted.Add(new ShopEntry { item = treasure, amount = 1, price = Mathf.RoundToInt(treasure.price * 0.75f) });
+            }
+        }
+
         static void SaveShop(ShopCatalog shop, List<ShopEntry> stock)
         {
             SellHeadgear(shop.id, stock);
@@ -878,6 +893,7 @@ namespace Ilhado.EditorTools
             if (stock.Exists(entry => entry.item.weapon != null && entry.item.weapon.isGun)) WantAttachments(wanted);
             ItemDefinition drum = Item(FuelCan.largeId);
             if (drum != null && stock.Exists(entry => entry.item.id == FuelCan.smallId)) wanted.Add(new ShopEntry { item = drum, amount = 1, price = drum.price });
+            if (shop.id == "shop_abismo") WantTreasures(wanted);
             shop.wanted = wanted.ToArray();
             shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
             BuildKit.SaveAsset(shop, AssetPaths.shopsFolder + "/" + shop.id + ".asset");

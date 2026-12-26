@@ -142,6 +142,8 @@ namespace Ilhado.EditorTools
             yield return Recipe(weapons, "municao_308", 5, "Munição", ("metal", 3), ("polvora", 2));
             yield return Recipe(weapons, "municao_50", 2, "Munição", ("metal", 5), ("polvora", 5));
             yield return Recipe(weapons, "virote", 5, "Munição", ("madeira", 2), ("metal", 1));
+            yield return Recipe(weapons, "virote_lume", 4, "Munição", ("virote", 4), ("polvora", 3), ("cogumelo", 1));
+            yield return Recipe(weapons, "estilhaco_geodo", 6, "Munição", ("pedra", 8), ("metal", 1), ("polvora", 2));
             yield return Recipe(weapons, "granada", 1, "Explosivos", ("metal", 4), ("polvora", 3));
             yield return Recipe(weapons, "c4", 1, "Explosivos", ("metal", 8), ("polvora", 10), ("corda", 2));
             yield return Recipe(anvil, "martelo", 1, "Ferramentas", ("madeira", 2), ("metal", 2));

@@ -1,11 +1,11 @@
 # Como jogar
 
-[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Corpo a corpo](#corpo-a-corpo) · [Bases](#bases) · [Veículos](#veículos) · [Aviões](#aviões) · [Veículos militares](#veículos-militares) · [Zona Morta](#zona-morta) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Painel de admin](#painel-de-admin) · [Comandos](#comandos-de-quem-hospeda)
+[Com os amigos](#jogando-com-os-amigos) · [Controles](#controles) · [Fabricação](#fabricação) · [Sobrevivência](#sobrevivência) · [Armas](#armas-e-melhorias) · [Corpo a corpo](#corpo-a-corpo) · [Bases](#bases) · [Veículos](#veículos) · [Aviões](#aviões) · [Veículos militares](#veículos-militares) · [Zona Morta](#zona-morta) · [Abismo](#abismo) · [Chefes e altares](#chefes-e-altares) · [Clima](#clima) · [Configurações](#configurações) · [Painel de admin](#painel-de-admin) · [Comandos](#comandos-de-quem-hospeda)
 
 ## Jogando com os amigos
 
 1. Pela internet, todo mundo instala a mesma VPN de jogos e entra na mesma rede dela. Na mesma casa não precisa de nada.
-2. Quem hospeda: **Hospedar** → escolha o mapa (Ilha, Tundra ou Deserto), o nome do mundo e a semente → **Criar e hospedar**.
+2. Quem hospeda: **Hospedar** → escolha o mapa (Ilha, Tundra, Deserto ou Abismo), o nome do mundo e a semente → **Criar e hospedar**.
 3. Os amigos: o mundo aparece sozinho no menu principal e em **Entrar**. É só clicar. Se não aparecer, digitem o IP de quem hospeda (ele copia o dele em **Esc → Copiar IP**) e cliquem em **Conectar**.
 4. Na primeira vez, o Windows pode perguntar se o Ilhado pode usar a rede: permita (redes privadas e públicas), senão os amigos não conseguem entrar.
 5. Todos precisam estar na mesma versão. O jogo se atualiza sozinho ao abrir.
@@ -144,9 +144,9 @@ Fica na aba **Fabricação** do inventário, ou aperte **F** numa estação. A e
 | Onde | O que faz |
 | --- | --- |
 | Em qualquer lugar | Bandagem, pano, corda, taco, fogueira, tochas e a própria Bancada de Trabalho |
-| **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo, móveis, arame farpado, armadilha de escopeta e as outras estações |
-| **Bancada de Armas** | Munição, granada, C4 e a montagem dos acessórios de arma |
-| **Bigorna** | Martelo, machado, picareta, facas, cofres, armário reforçado, braseiro, galão industrial, geradores e sentinela |
+| **Bancada de Trabalho** | Baús, armários, cama, bandeira, mochila, cadeado, teclado, ferramentas de pedra, lampiões, poste, kit de reparo, móveis, arame farpado, armadilha de escopeta, super relíquias e as outras estações |
+| **Bancada de Armas** | Munição (no Abismo, também Virote de Lume e Estilhaço de Geodo), granada, C4 e a montagem dos acessórios de arma |
+| **Bigorna** | Martelo, machado, picareta, facas, pé de cabra, cofres, armário reforçado, braseiro, galão industrial, geradores e sentinela |
 | **Fogueira ou Fogão** | Carne, peixe e milho assados, espeto de cogumelo e ensopado |
 
 Cada linha mostra os materiais, a estação e o resultado, e o que dá para fazer vem primeiro. **Setas** escolhem, **Enter** fabrica, **R** muda a quantidade, **Q/E** trocam de categoria e **F** vai para a busca. No controle: direcional, **A**, **X**, **LB/RB** e **B** para fechar.
@@ -156,7 +156,7 @@ Cada linha mostra os materiais, a estação e o resultado, e o que dá para faze
 - **Vida, comida, água e estamina.** Com comida e água altas, a vida volta aos poucos.
 - **Curativos:** a bandagem cura metade da vida. O kit médico cura tudo e conserta perna quebrada. Dá para usar os dois correndo. O analgésico não cura: dá vida temporária, a parte azul da barra, que some em um minuto, e tira a dor da perna quebrada por 15 segundos.
 - **Quedas:** até 12 metros machucam pouco. Daí em diante quebram a perna e o dano cresce até matar, perto dos 30 metros. Cair no mar machuca menos.
-- **Paraquedas:** vista a **Mochila com Paraquedas** (saque militar, arena de chefe e Zona Morta). Caindo de muito alto aparece o aviso: aperte **Espaço**. O mouse vira, **W** mergulha, **S** freia e **F** solta. Ele freia sozinho perto do chão, se dobra e pode ser usado de novo.
+- **Paraquedas:** vista a **Mochila com Paraquedas** (saque militar, arena de chefe, Zona Morta e, no Abismo, quase todo lugar). Caindo de muito alto aparece o aviso: aperte **Espaço**. O mouse vira, **W** mergulha, **S** freia e **F** solta. Ele freia sozinho perto do chão, se dobra e pode ser usado de novo.
 - **Coleta:** o número que sobe no golpe é o quanto você ganhou, e a soma aparece ao lado dos atalhos.
 - **Morte:** tudo vai para uma mochila no chão. Você renasce na sua cama ou numa praia qualquer.
 - **Inventário em grade:** você começa só com as mãos (5x3). Camisa, calça, colete e mochila trazem mais espaço, e algumas peças dão proteção. A **Proteção** soma roupas e relíquia, vale até 75% e aparece igual no inventário e na barra.
@@ -165,7 +165,7 @@ Cada linha mostra os materiais, a estação e o resultado, e o que dá para faze
 
 ## Armas e melhorias
 
-São 28 armas: civis, de caça, policiais, militares, o Megabuster (canhão de braço do comerciante) e cinco pesadas.
+São 28 armas: civis, de caça, policiais, militares, o Megabuster (canhão de braço do comerciante) e cinco pesadas. O Abismo tem mais cinco só dele, na [seção do mapa](#abismo).
 
 | Arma pesada | Como usa |
 | --- | --- |
@@ -184,7 +184,7 @@ As quatro primeiras aparecem na Zona Morta e, bem raramente, em saque militar. O
 - **Melhorias:** até 3 equipadas. São 26, entre elas balas que fazem curva, que voltam, que plantam arbusto, que dão choque ou que incendeiam. Caem quando você morre.
 - **Nível das melhorias:** duas iguais viram uma mais forte, até o nível 5. Duas de +15% de dano viram uma de +20%.
 - **Projéteis extras** somam dano em gente e criaturas, mas em construções o tiro vale sempre o mesmo.
-- **Ataque do céu**, no comerciante: o **Rádio de Ataque Aéreo** (3500 moedas) chama três aviões, e o **Canhão Orbital** (9000) chama um laser do espaço. Mire no chão, clique e saia de perto.
+- **Ataque do céu**, no comerciante: o **Rádio de Ataque Aéreo** (3500 moedas) chama três aviões (no Abismo, quem cai são as estalactites do teto), e o **Canhão Orbital** (9000) chama um laser do espaço. Mire no chão, clique e saia de perto.
 - **Ataque em caverna:** a **Toupeira** (6500 moedas) só funciona em cavernas. Aponte o lugar lá dentro ou a entrada fechada, clique e afaste-se: em uns 20 segundos ela estoura a parede, avança e explode. Dois bons atiradores conseguem pará-la.
 
 ### Acessórios
@@ -204,6 +204,7 @@ O **lança-granadas** vai em qualquer arma de fogo e usa as granadas da mochila,
 
 | Arma | Raridade | O jeito dela |
 | --- | --- | --- |
+| Pé de Cabra | Comum | Simples e honesto. Aparece em oficinas, garagens, delegacias e na Zona Morta, ou se faz na bigorna |
 | Espada Curta | Incomum | Quatro golpes rápidos, a mais fácil para aparar |
 | Espada Longa | Incomum | Três cortes largos e um corte cheio carregado |
 | Montante | Rara | Varre tudo em volta. Carregado, vira redemoinho |
@@ -217,7 +218,7 @@ O **lança-granadas** vai em qualquer arma de fogo e usa as granadas da mochila,
 - **Guarda:** segure o botão direito. Só protege de frente e gasta fôlego.
 - **Aparar:** levante a guarda na hora da pancada. Você não leva nada, o inimigo fica tonto e o seu próximo golpe bate mais forte.
 - Melhorias e relíquias de veneno, gelo, fogo, choque, vida e dano valem nos golpes.
-- As medievais ficam em igrejas, ruínas, marcos e mercados. As lâminas de luz e a Presa, na Zona Morta. A Espada do Herói é muito rara: arenas de chefe e o núcleo da Zona Morta dão mais chance.
+- As medievais ficam em igrejas, ruínas, marcos e mercados. As lâminas de luz e a Presa, na Zona Morta. A Espada do Herói é muito rara: arenas de chefe e o núcleo da Zona Morta dão mais chance. O [Abismo](#abismo) tem quatro lâminas só dele.
 
 ## Bases
 
@@ -305,7 +306,7 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 
 ## Aviões
 
-Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na base aérea dos mundos novos. Em mundos antigos, às vezes há um caça perto de uma base.
+Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na base aérea dos mundos novos. O Abismo não tem aviões. Em mundos antigos, às vezes há um caça perto de uma base.
 
 - **Decolar:** segure **W**. Ele acelera e sobe sozinho.
 - **Voar:** olhe para onde quer ir. Ele desvia do chão e, se avisar **SUBA!**, olhe para cima. Na beira do mapa ele volta sozinho.
@@ -320,7 +321,7 @@ Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na
 | --- | --- | --- | --- |
 | Tanque | 2 | Canhão: Obus de Tanque | Bases militares, raro |
 | Blindado | 8 | Canhão automático: Munição 30 mm | Bases militares, raro |
-| Caminhão de Mísseis | 2 | Míssil Tático | Bases militares, muito raro |
+| Caminhão de Mísseis | 2 | Míssil Tático | Bases militares, muito raro. Não existe no Abismo |
 | Helicóptero Militar | 2 | Munição 30 mm e Míssil Guiado | Base aérea ou heliponto livre |
 | Caças F-16 e F-18 | 1 e 2 | Munição 20 mm, Míssil Guiado e Bomba Aérea | Base aérea |
 | Bombardeiro B-2 | 2 | Bomba Aérea | Base aérea |
@@ -332,16 +333,52 @@ Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na
 
 ## Zona Morta
 
-Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por dentro, com vários andares: a **Perfuração Marulho** na Ilha, a **Usina Aurora** na Tundra e o **Instituto Meridiano** no Deserto. Em volta ficam uma portaria e três lugares menores.
+Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por dentro, com vários andares: a **Perfuração Marulho** na Ilha, a **Usina Aurora** na Tundra, o **Instituto Meridiano** no Deserto e a **Estação Nadir** no Abismo. Em volta ficam uma portaria e três lugares menores.
 
 - **Máscara de gás:** sem ela, a radiação começa a ferir em uns 6 segundos e mata em uns 20. Cada máscara aguenta 3 minutos lá dentro (a barra aparece na tela e o visor vai trincando), depois quebra e sai do rosto. Nas salas de ar limpo ela para de gastar. É rara: aparece às vezes em bases militares, e na própria Zona Morta há algumas já usadas perto das ossadas. Leve reserva.
 - **Zumbis:** alguns se fingem de mortos, outros sofrem mutação no meio da briga. O Inchado cospe ácido e explode, e o Estripador dá bote.
-- **Criaturas de cada mapa:** animais mutantes na Tundra, coisas do mar fundo na Ilha e visitantes de outro lugar no Deserto. Cada uma tem um ponto fraco.
+- **Criaturas de cada mapa:** animais mutantes na Tundra, coisas do mar fundo na Ilha, visitantes de outro lugar no Deserto e, no Abismo, mineiros tomados pelo cristal, um eco que repete os seus passos, vermes de luz e o Capataz. Cada uma tem um ponto fraco.
 - **Salas de ar limpo:** três por lugar principal, com porta selada. Nenhuma criatura entra.
 - **Portas blindadas:** azul, amarela e vermelha. Cada uma pede o cartão da sua cor, que é gasto na abertura. Os cartões são raros: procure na própria zona e nas casas da cidade principal. A sala azul tem armas pesadas e mais C4. A amarela tem armas melhores, C4, rádio de ataque aéreo e Toupeira. Só a vermelha tem o Canhão Orbital.
 - **Colosso Mutante:** guarda as salas maiores. Faça ele bater numa parede para expor o coração.
 - **Saque:** os cofres selados e o cofre do núcleo são os melhores lugares do jogo para achar Railgun, Minigun, Lança-chamas e Bazuca. As lâminas de luz também saem daqui.
 - Não dá para construir lá dentro.
+
+## Abismo
+
+Um mundo oco debaixo das ilhas. Não tem sol: quem ilumina tudo é **O Véu**, o cristal gigante no meio do lago, que serve de referência de quase qualquer canto do mapa. De noite a luz dele baixa, e os cogumelos e cristais brilham mais.
+
+- **Subir e descer:** o mapa é feito de patamares. As **correntes de lume**, colunas de luz ao pé dos paredões, levantam você até o andar de cima, e por 4 segundos depois delas a queda não machuca. Paraquedas é achado comum, e há estradas para carro.
+- **Castelos:** a **Cidadela Oca** no alto, a **Ponte das Sentinelas** sobre a Garganta e o **Castelo Afundado** na beira do lago. Os baús nobres são os melhores.
+- **Vila Candeia:** casas, feira e a loja da **Vesta**, que vende tocha, paraquedas, a Besta Pesada, o Arcabuz de Cristal e a munição dos dois. Lâmina e magia ela não vende, mas compra as que você achar.
+- **Terraço de Ferro:** a base militar da Meridiano, com armas de fogo e chance de blindado ou helicóptero.
+- **Outros lugares:** Campos de Geodo, Bosque Fúngico, minas, torres, santuários e acampamentos de escavadores.
+- **Estação Nadir** é a Zona Morta daqui. Leve máscara.
+
+| Quem mora lá | Como lidar |
+| --- | --- |
+| Armadura Oca, Lanceiro Oco e Arqueiro Oco | Guardas dos castelos. Contorne o escudo, saia da linha da lança e use os muros contra as flechas |
+| Capitão Oco | O estandarte dele deixa os outros mais valentes até ele cair |
+| Morcego-Lume | Dorme pendurado no teto, em bando |
+| Cristalino | Os cacos se soltam a tiros e mostram o miolo, que é o ponto fraco |
+| Cogumelão | Fica sentado fingindo que é cogumelo. Saia da nuvem de esporos |
+| Fungo Curandeiro | Cura os outros por um fio de luz. É o primeiro alvo |
+| Aranha-Geodo | A teia deixa você lento |
+| Escavador | Gente armada, com lanterna na cabeça e dinamite |
+
+| Arma só do Abismo | O jeito dela |
+| --- | --- |
+| Montante de Geodo | Cada acerto carrega a pedra. O golpe carregado solta tudo numa fenda de cristais |
+| Lâmina do Juramento | Vem com escudo e segura até bala. Aparar solta um clarão que cega quem está na frente |
+| Sabre Sineiro | Rápido. A terceira nota do combo atordoa em volta |
+| Foice de Lume | Arcos enormes que puxam os inimigos, e cada abate devolve um pouco de vida |
+| Cajado de Lume | Tiros que fazem curva até o alvo. Segure para juntar até três |
+| Grimório da Queda | Segure para marcar o chão e solte: um cristal cai ali |
+| Cetro do Vazio | Uma esfera que puxa tudo para perto e depois se fecha |
+| Besta Pesada | Um virote por vez, que crava e logo explode em luz. Usa Virote de Lume |
+| Arcabuz de Cristal | Escopeta de estilhaços que quicam uma vez. Usa Estilhaço de Geodo |
+
+As três mágicas não usam munição: a energia volta sozinha. Lâminas e magia saem dos castelos, da Estação Nadir, dos altares e dos baús de chefe. A Besta também aparece na vila, e o Arcabuz, na vila e nas minas.
 
 ## Chefes e altares
 
@@ -372,7 +409,7 @@ A **Fortaleza Viva** é um castelo em cima de quatro torres, e dá para subir ne
 
 ### Super relíquias
 
-Com todas as relíquias de um mapa, a Bancada de Trabalho faz uma super relíquia, que junta quase todos os efeitos delas: **Coroa da Maré Viva** (ilha), **Coração da Nevasca** (tundra) e **Sol do Faraó** (deserto). Ela não aparece no corpo de quem usa e cai com a morte.
+Com todas as relíquias de um mapa, a Bancada de Trabalho faz uma super relíquia, que junta quase todos os efeitos delas: **Coroa da Maré Viva** (ilha), **Coração da Nevasca** (tundra), **Sol do Faraó** (deserto) e **Diadema do Abismo** (abismo). São quatro relíquias por mapa. Quem já tinha feito a da Ilha ou a da Tundra continua com ela, agora com os efeitos do quarto chefe. Ela não aparece no corpo de quem usa e cai com a morte.
 
 ### Altares de desafio
 
@@ -404,7 +441,8 @@ De tempos em tempos o tempo vira. Um aviso aparece uns 15 segundos antes, e o no
 | Deserto | Tempestade de areia | Uma parede de areia atravessa o mapa. Ao relento você anda devagar e gasta mais água |
 | Deserto | Onda de calor | Debaixo do sol a água acaba muito mais rápido. Sombra ou um mergulho aliviam |
 | Ilha e Tundra | Neblina | Ninguém enxerga longe, nem os inimigos |
-| Todos | Tornado | Uma sirene avisa e o funil aparece logo depois. Ele puxa e joga longe pessoas, criaturas, veículos leves e itens, arranca árvores e estraga madeira |
+| Abismo | Neblina | Fica difícil enxergar longe. É o único evento de lá |
+| Ilha, Tundra e Deserto | Tornado | Uma sirene avisa e o funil aparece logo depois. Ele puxa e joga longe pessoas, criaturas, veículos leves e itens, arranca árvores e estraga madeira |
 
 **No tornado**, o painel embaixo do minimapa mostra a distância e para onde ele vai. Entre numa caverna, casa ou base de pedra ou metal. Sem abrigo, deite longe do caminho dele. Madeira protege só em parte.
 

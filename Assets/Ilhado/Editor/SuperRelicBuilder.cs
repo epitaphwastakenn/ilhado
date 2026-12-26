@@ -28,16 +28,16 @@ namespace Ilhado.EditorTools
             new Design
             {
                 id = "super_reliquia_ilha", model = "mare", name = "Coroa da Maré Viva", view = new Vector3(16f, -24f, 0f),
-                description = "A gosma, a casca e a semente resolveram dividir a mesma coroa. Ela pinga, belisca e floresce. A ilha inteira se curva para quem usa, e a ilha inteira quer roubar.",
-                bosses = new[] { "rei_gosma", "caranguejo_colossal", "arvore_ancia" },
-                effects = new[] { Stat(StatId.SplitShot, 2f), Stat(StatId.MagneticStrength, 4f), Stat(StatId.GooSlowPercent, 25f), Stat(StatId.DamageReductionPercent, 30f), Stat(StatId.ThornsPercent, 50f), Stat(StatId.MaxHealth, 40f), Stat(StatId.HealthRegen, 3.5f), Stat(StatId.SeedBulletChance, 80f), Stat(StatId.GatherPercent, 160f) }
+                description = "A gosma, a casca e a semente resolveram dividir a mesma coroa, e a bússola do galeão entrou de penetra. Ela pinga, belisca, floresce e cobra dívida. A ilha inteira se curva para quem usa, e a ilha inteira quer roubar.",
+                bosses = new[] { "rei_gosma", "caranguejo_colossal", "arvore_ancia", "galeao_maldito" },
+                effects = new[] { Stat(StatId.SplitShot, 2f), Stat(StatId.MagneticStrength, 4f), Stat(StatId.GooSlowPercent, 25f), Stat(StatId.DamageReductionPercent, 30f), Stat(StatId.ThornsPercent, 50f), Stat(StatId.MaxHealth, 40f), Stat(StatId.HealthRegen, 3.5f), Stat(StatId.SeedBulletChance, 80f), Stat(StatId.GatherPercent, 160f), Stat(StatId.GhostCannon, 48f), Stat(StatId.LootLuckPercent, 32f), Stat(StatId.CoinLuckPercent, 48f) }
             },
             new Design
             {
                 id = "super_reliquia_tundra", model = "nevasca", name = "Coração da Nevasca", view = new Vector3(8f, -24f, 0f),
-                description = "O coração do Yeti bate dentro do gelo do Golem, preso nas presas da lua do Alfa. Quem carrega corre com o vento e congela o que ficar na frente. Leve casaco mesmo assim.",
-                bosses = new[] { "yeti_tita", "lobo_alfa", "golem_gelo" },
-                effects = new[] { Stat(StatId.DamagePercent, 25f), Stat(StatId.Pierce, 3f), Stat(StatId.ProjectileSpeedPercent, 45f), Stat(StatId.FrostSlowPercent, 45f), Stat(StatId.MaxHealth, 35f), Stat(StatId.LifeOnKill, 12f), Stat(StatId.MoveSpeedPercent, 30f), Stat(StatId.ExtraJumps, 1f), Stat(StatId.HungerReductionPercent, 40f) }
+                description = "O coração do Yeti bate dentro do gelo do Golem, preso nas presas da lua do Alfa, com a galhada do Cervo acesa por cima. Quem carrega corre com o vento, congela o que ficar na frente e ainda ouve o próprio tiro duas vezes. Leve casaco mesmo assim.",
+                bosses = new[] { "yeti_tita", "lobo_alfa", "golem_gelo", "cervo_boreal" },
+                effects = new[] { Stat(StatId.DamagePercent, 25f), Stat(StatId.Pierce, 3f), Stat(StatId.ProjectileSpeedPercent, 45f), Stat(StatId.FrostSlowPercent, 45f), Stat(StatId.MaxHealth, 35f), Stat(StatId.LifeOnKill, 12f), Stat(StatId.MoveSpeedPercent, 30f), Stat(StatId.ExtraJumps, 1f), Stat(StatId.HungerReductionPercent, 40f), Stat(StatId.EchoShot, 24f), Stat(StatId.JumpHeightPercent, 28f), Stat(StatId.NoFallDamage, 1f) }
             },
             new Design
             {
@@ -45,6 +45,13 @@ namespace Ilhado.EditorTools
                 description = "O olho vê, o motor ronca, o ferrão pinga e os dentes mastigam a areia. Quatro chefes em um altar que cabe na mochila. Esquenta, faz barulho e chama atenção de longe.",
                 bosses = new[] { "escorpiao_imperador", "verme_areia", "mecha_bandido", "farao_lich" },
                 effects = new[] { Stat(StatId.DamagePercent, 20f), Stat(StatId.FireRatePercent, 20f), Stat(StatId.AutoFire, 1f), Stat(StatId.MagazinePercent, 80f), Stat(StatId.ExplosionRadius, 2.5f), Stat(StatId.ExplosionDamagePercent, 50f), Stat(StatId.PoisonDps, 10f), Stat(StatId.Ricochet, 2f), Stat(StatId.ChainLightning, 2f), Stat(StatId.LifeOnHit, 5f), Stat(StatId.XRayRange, 35f), Stat(StatId.Glide, 1f) }
+            },
+            new Design
+            {
+                id = "super_reliquia_abismo", model = "diadema", name = "Diadema do Abismo", view = new Vector3(12f, -22f, 0f),
+                description = "A coroa partida do Rei, o geodo do Dragão, o sino da Medusa e as torres da Fortaleza, tudo preso por um anel de lume. As janelinhas acendem sozinhas quando escurece. Tem gente jurando que mora alguém lá dentro.",
+                bosses = new[] { "rei_oco", "dragao_geodo", "medusa_lume", "fortaleza_viva" },
+                effects = new[] { Stat(StatId.HollowGuard, 40f), Stat(StatId.GeodeBurst, 45f), Stat(StatId.BellToll, 32f), Stat(StatId.HeadshotDamagePercent, 30f), Stat(StatId.MaxHealth, 32f), Stat(StatId.DamageReductionPercent, 12f), Stat(StatId.JellyFloat, 1f), Stat(StatId.ExtraJumps, 1f), Stat(StatId.JumpHeightPercent, 32f), Stat(StatId.NoFallDamage, 1f) }
             }
         };
 

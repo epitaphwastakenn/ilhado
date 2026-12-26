@@ -46,6 +46,12 @@ namespace Ilhado
         public float relicCheckInterval = 0.5f;
         public const string staffId = "cajado_julgamento";
         public float staffChance = 0.1f;
+        const float treasureChance = 0.65f;
+        static readonly string[] cavernTreasures = { "sabre_sineiro", "lamina_juramento", "foice_lume", "montante_geodo", "cajado_lume", "grimorio_queda", "cetro_vazio" };
+        static readonly string[] cavernAmmo = { "virote_lume", "estilhaco_geodo" };
+        static readonly string[] skyAmmo = { "municao_20mm", "bomba_aerea", "missil_tatico" };
+
+        static bool underground => Game.terrain != null && Game.terrain.biome == Biome.Cavern;
         public int coinMin = 150;
         public int coinMax = 400;
         public int epicMods = 2;
@@ -518,6 +524,7 @@ namespace Ilhado
             AddRandom(items, ItemCategory.Mod, Rarity.Epic, epicMods, false);
             AddRandom(items, ItemCategory.Ammo, Rarity.Relic, ammoStacks, true);
             AddStaff(items);
+            if (underground && Random.value < treasureChance) lootBuffer.Add(items.Create(cavernTreasures[Random.Range(0, cavernTreasures.Length)], 1));
             if (lootBuffer.Count == 0) return;
             string title = !string.IsNullOrEmpty(boss.chestTitle) ? boss.chestTitle : "Baú do " + boss.displayName;
             Vector3 position = boss.ChestSpot();
@@ -549,6 +556,7 @@ namespace Ilhado
                 ItemDefinition definition = items.Get(i);
                 if (definition == null || definition.category != category) continue;
                 if (!anyRarity && definition.rarity != rarity) continue;
+                if (System.Array.IndexOf(underground ? skyAmmo : cavernAmmo, definition.id) >= 0) continue;
                 pool.Add((ushort)i);
             }
             for (int n = 0; n < amount && pool.Count > 0; n++)

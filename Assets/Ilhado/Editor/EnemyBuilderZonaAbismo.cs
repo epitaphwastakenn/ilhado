@@ -283,7 +283,7 @@ namespace Ilhado.EditorTools
             Dictionary<string, Transform> bones = AddAlien(enemy, "capataz", new[] { "quadril", "coxa", "canela", "pe", "pano", "trofeu" }, nadirGlow, nadirMeshes, loose);
             Body(enemy, "capataz", "O Capataz", 1250f, 1.75f, 34f);
             Melee(enemy, 3f, 0.6f, 3f, 0f, 5f);
-            Reward(enemy, 80, 150, "abismo", DropOf("celula_trilho", 2, 5, 0.4f), DropOf("municao_762", 14, 30, 0.5f), DropOf("foguete", 1, 3, 0.35f), DropOf("kit_medico", 1, 2, 0.8f), DropOf("estilhaco_geodo", 6, 14, 0.6f));
+            Reward(enemy, 80, 150, "abismo", DropOf("celula_trilho", 2, 5, 0.4f), DropOf("municao_762", 14, 30, 0.5f), DropOf("foguete", 1, 3, 0.35f), DropOf("kit_medico", 1, 2, 0.8f), DropOf("estilhaco_geodo", 6, 14, 0.6f), DropOf("cajado_lume", 1, 1, 0.08f), DropOf("grimorio_queda", 1, 1, 0.08f), DropOf("cetro_vazio", 1, 1, 0.08f), DropOf("montante_geodo", 1, 1, 0.08f));
             enemy.moveStyle = MoveStyle.Walk;
             enemy.headCenter = new Vector3(0f, 2.89f, 0.2f);
             enemy.headRadius = 0.38f;

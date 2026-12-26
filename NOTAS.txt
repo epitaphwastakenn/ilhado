@@ -1,3 +1,22 @@
+# 0.8.0
+- Todos precisam estar na 0.8.0 para jogar juntos. Os mundos da 0.7.7 continuam.
+- Mapa novo: Abismo, um mundo oco debaixo das ilhas, com castelos, um lago aceso e muita altura.
+- 9 armas só do Abismo: quatro lâminas, três armas mágicas, uma besta pesada e um arcabuz de cristal.
+- Zona Morta nova, a Estação Nadir, e 14 inimigos novos, de armaduras vazias a aranhas de cristal.
+- 6 chefes novos, cada um com a sua relíquia: 4 no Abismo, 1 na Ilha e 1 na Tundra. Agora são 4 por mapa.
+- Super relíquia nova, o Diadema do Abismo. A da Ilha e a da Tundra ganharam os efeitos do quarto chefe.
+- Relíquias não aparecem mais em cima da cabeça, e nenhuma tira mais dano das suas balas.
+- Marcações no mapa: nome, ícone e cor, só para você ou para o grupo. Segure H para um aviso rápido.
+- Galão de gasolina de 30 L que se enche de novo no posto, e galão industrial de 120 L.
+- Gerador industrial e geradores silenciosos. Todos gastam um terço a menos.
+- Armário reforçado, e cofre reforçado com 36 espaços.
+- Pé de cabra, e golpes refeitos em todas as armas brancas e ferramentas.
+- Salas de cartão: canhão orbital só na vermelha. Metal nível 3 agora aguenta um tiro dele.
+- O mundo carrega aos poucos, com a porcentagem e o mapa aparecendo na tela.
+- Porta não empurra mais quem abre, e o jato ficou bem mais fácil de pousar.
+- Caminhão de mísseis acerta onde você clica, com uma tela mais clara.
+- Estradas não passam mais por baixo da Zona Morta.
+
 # 0.7.7
 - Todos precisam estar na 0.7.7 para jogar juntos. Os mundos da 0.7.6 continuam.
 - Cosméticos agora são peças avulsas: 24 camisas, 18 jaquetas, 20 calças e 16 calçados que combinam entre si.

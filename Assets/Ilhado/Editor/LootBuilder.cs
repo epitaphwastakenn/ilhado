@@ -479,6 +479,7 @@ namespace Ilhado.EditorTools
                     Add(t, "bandagem", 1, 1, 5f);
                     break;
             }
+            if (map.id == CavernMap.id) CavernFloor(t, map, tag);
             return t;
         }
 
@@ -833,6 +834,7 @@ namespace Ilhado.EditorTools
                     if (kind == "landmark") Add(t, "espada_do_heroi", 1, 1, 0.25f);
                     break;
             }
+            if (map.id == CavernMap.id) CavernCrate(t, map, kind);
             return t;
         }
 
@@ -849,6 +851,8 @@ namespace Ilhado.EditorTools
             Add(t, "polvora", 1, 2, 3.5f);
             Group(t, 1.2f, uncommonMods, 1, 1);
             Group(t, 0.3f, rareMods, 1, 1);
+            if (map.id == CavernMap.id) Candeia(t, map, 0f, 0f, 0f, 3f);
+            if (map.id == CavernMap.id) Add(t, "mochila_paraquedas", 1, 1, 0.7f);
             return t;
         }
 

@@ -60,6 +60,7 @@ namespace Ilhado.EditorTools
                 case "yeti_jovem":
                 case "mumia":
                 case "cogumelao":
+                case "armadura_oca":
                     Trophies(t, 1.4f, 2f, 7f);
                     Add(t, "colete_tatico", 1, 1, 12f);
                     Add(t, "capacete", 1, 1, 12f);
@@ -116,6 +117,7 @@ namespace Ilhado.EditorTools
             Group(t, 7f, uncommonMods, 1, 1);
             Group(t, 4f, rareMods, 1, 1);
             Group(t, 1.2f, epicMods, 1, 1);
+            if (map.id == CavernMap.id) CavernPrize(t, map);
             return t;
         }
 

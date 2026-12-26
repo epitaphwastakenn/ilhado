@@ -64,7 +64,7 @@ namespace Ilhado.EditorTools
             Wide(beast, new Vector3(0f, 0.7f, 0f), new Vector3(3.2f, 2.6f, 3.6f));
             Body(enemy, "cristalino", "Cristalino", 165f, 3.7f, 18f);
             Melee(enemy, 2.2f, 0.6f, 1.6f, 1.5f, 2f);
-            Reward(enemy, 9, 17, cavernMap, DropOf("pedra", 5, 10, 0.8f), DropOf("metal", 2, 5, 0.45f), DropOf("polvora", 1, 3, 0.25f));
+            Reward(enemy, 9, 17, cavernMap, DropOf("pedra", 5, 10, 0.8f), DropOf("metal", 2, 5, 0.45f), DropOf("polvora", 1, 3, 0.25f), DropOf("estilhaco_geodo", 2, 6, 0.4f));
             enemy.aggroRange = 24f;
             enemy.leashRange = 55f;
             enemy.acceleration = 18f;
@@ -417,7 +417,7 @@ namespace Ilhado.EditorTools
         {
             Enemy enemy = NewHumanoid("Escavador", Swatch.ClothKhaki, Swatch.ClothKhaki);
             Body(enemy, "escavador", "Escavador", 95f, 3.5f, 9f);
-            Reward(enemy, 9, 16, cavernMap, DropOf("corda", 1, 2, 0.35f), DropOf("bandagem", 1, 1, 0.3f), DropOf("polvora", 1, 4, 0.3f), DropOf("municao_9mm", 6, 14, 0.3f), DropOf("enlatado", 1, 1, 0.2f));
+            Reward(enemy, 9, 16, cavernMap, DropOf("corda", 1, 2, 0.35f), DropOf("bandagem", 1, 1, 0.3f), DropOf("polvora", 1, 4, 0.3f), DropOf("municao_9mm", 6, 14, 0.3f), DropOf("enlatado", 1, 1, 0.2f), DropOf("estilhaco_geodo", 2, 6, 0.22f), DropOf("mochila_paraquedas", 1, 1, 0.04f));
             enemy.aggroRange = 30f;
             enemy.leashRange = 58f;
             enemy.guns = Guns(
