@@ -24,7 +24,7 @@ namespace Ilhado
         public float breakDim = 0.075f;
         public float breakGlint = 0.85f;
         public float breakGap = 0.022f;
-        public float breakNight = 3f;
+        public float breakNight = 4.5f;
         public float shards = 3000f;
         public float plates = 190f;
 

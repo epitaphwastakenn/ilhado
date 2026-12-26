@@ -44,7 +44,16 @@ namespace Ilhado
         public float deathOrbitSpeed = 9f;
 
         public bool isActive { get; private set; }
-        public bool held { get; set; }
+        public bool held
+        {
+            get => fixedView;
+            set
+            {
+                fixedView = value;
+                fixedPlace = transform.position;
+                fixedTurn = transform.rotation;
+            }
+        }
         public bool isThirdPerson => (chosenThirdPerson || agent != null && agent.motor != null && agent.motor.isTossed) && !ScopeOpen();
         public bool isDeathCamera { get; private set; }
         public float trauma { get; private set; }
@@ -53,6 +62,9 @@ namespace Ilhado
 
         PlayerAgent agent;
         AudioListener listener;
+        bool fixedView;
+        Vector3 fixedPlace;
+        Quaternion fixedTurn;
         readonly RaycastHit[] hits = new RaycastHit[24];
         float shakeSeed;
         const float punchPace = 21f;
@@ -208,7 +220,8 @@ namespace Ilhado
 
         void LateUpdate()
         {
-            if (!isActive || held || agent == null || agent.motor == null) return;
+            if (fixedView) transform.SetPositionAndRotation(fixedPlace, fixedTurn);
+            if (!isActive || fixedView || agent == null || agent.motor == null) return;
             float dt = Time.deltaTime;
             ApplyHand();
             if (VehicleView(dt)) return;

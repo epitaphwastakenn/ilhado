@@ -312,7 +312,7 @@ namespace Ilhado
                 Vector3 way = Flat(goal - actor.transform.position);
                 actor.gazePoint = actor.transform.position + enter * 6f + Vector3.up * actor.eyeLevel;
                 if (way.magnitude < 0.25f) break;
-                wet = tune.rainDoor * Mathf.Clamp01(Vector3.Dot(actor.transform.position - middle, normal) / 0.7f);
+                wet = tune.rainDoor * Mathf.Clamp01((Vector3.Dot(actor.transform.position - middle, normal) - 0.45f) / 0.9f);
                 actor.Walk(way.normalized * tune.enterPace, Yaw(way));
                 yield return null;
             }
