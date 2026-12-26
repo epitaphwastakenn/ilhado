@@ -11,6 +11,7 @@ usual = {'Notice': 'folha', 'Diary': 'caderno', 'Letter': 'carta', 'Report': 'pa
 maps = {'ilha': 'Island', 'tundra': 'Tundra', 'deserto': 'Desert', 'abismo': 'Cavern'}
 budget = {'Note': 170, 'Label': 200, 'Card': 260, 'Notice': 460}
 fixed = ('abismo_solto', 'abismo_azul', 'abismo_amarelo', 'abismo_vermelho')
+places = json.loads((root / 'Modelagem/HISTORIA_lugares.json').read_text(encoding='utf-8'))
 backMark = '\n\n(No verso, a lápis)\n'
 bases = {'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'í': 'ı', 'ì': 'ı', 'î': 'ı', 'ï': 'ı', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c', 'ñ': 'n', 'i': 'ı', 'j': 'j'}
 
@@ -73,6 +74,8 @@ def check(entries, banned):
             bad('falta ' + ', '.join(lack))
             continue
         entry['text'] = entry['text'].replace('\r\n', '\n').strip('\n')
+        if ' / ' in entry['style']: entry['style'], entry['model'] = [part.strip() for part in entry['style'].split('/')]
+        if not isinstance(entry.get('place'), dict): entry['place'] = places.get(name)
         style, text = entry['style'], entry['text']
         if not re.fullmatch(r'[a-z0-9_]+', name): bad('id só com minúsculas, números e _')
         if name in seen: bad('id repetido')

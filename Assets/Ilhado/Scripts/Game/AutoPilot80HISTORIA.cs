@@ -137,8 +137,9 @@ namespace Ilhado
         static IEnumerator Walk(AutoPilot pilot, string tag, Button[] sheets)
         {
             var window = (RectTransform)Game.ui.journal.transform;
-            Bounds frame = RectTransformUtility.CalculateRelativeRectTransformBounds(window, Game.ui.journal.view.transform);
-            Check(pilot, frame.min.y > window.rect.yMin && frame.max.y < window.rect.yMax, tag + "janela inteira dentro da tela");
+            var corners = new Vector3[4];
+            ((RectTransform)Game.ui.journal.view.transform).GetWorldCorners(corners);
+            Check(pilot, window.InverseTransformPoint(corners[0]).y > window.rect.yMin && window.InverseTransformPoint(corners[1]).y < window.rect.yMax, tag + "janela inteira dentro da tela");
             UiCoreStyle.Select(sheets[0]);
             yield return null;
             int hidden = 0;
@@ -269,13 +270,15 @@ namespace Ilhado
             {
                 while (Game.players.Count < 2) yield return null;
                 player.motor.Teleport(new Vector3(0f, 400f, 0f), 0f);
-                yield return new WaitForSeconds(14f);
+                float limit = Time.time + 110f;
+                while (Time.time < limit && !Game.players.Any(other => other != null && other != player && vault.placed.ToEnumerable().Any(paper => (paper.position - other.transform.position).sqrMagnitude < 4f))) yield return null;
+                yield return new WaitForSeconds(9f);
                 int count = vault.placed.Count;
                 for (int i = 0; i < 30 && vault.placed.Count == count; i++) vault.ServerRenew();
                 pilot.Note($"renovação mudou de {count} para {vault.placed.Count}");
                 yield return null;
                 pilot.Note("FIM " + Listing());
-                yield return new WaitForSeconds(18f);
+                yield return new WaitForSeconds(20f);
                 pilot.Leave();
                 yield break;
             }
@@ -296,7 +299,7 @@ namespace Ilhado
             pilot.Shot("r1_folha");
             yield return null;
             Game.ui.CloseAll();
-            float until = Time.time + 25f;
+            float until = Time.time + 40f;
             while (vault.placed.Count == first && Time.time < until) yield return null;
             yield return new WaitForSeconds(2f);
             Check(pilot, vault.placed.Count != first && Drawn() == vault.placed.Count, $"renovação chega ao convidado: {first} para {vault.placed.Count}, desenhados {Drawn()}");

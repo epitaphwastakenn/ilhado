@@ -29,6 +29,7 @@ namespace Ilhado
 
         const int solidMask = Layers.worldMask | Layers.defaultMask;
         const int placeSteps = 5;
+        const float smallestTop = 0.45f;
         const float paperGap = 30f;
         const float tightGap = 12f;
         const float nearestGap = 4f;
@@ -156,17 +157,19 @@ namespace Ilhado
         {
             PaperInfo info = SecretPapers.all[paper];
             var random = new System.Random(WorldNoise.Combine(WorldNoise.Combine(Game.world.seed.Value, Signature(info.id)), turn));
-            for (int step = 0; step < placeSteps; step++)
+            for (int round = 0; round < placeSteps * 2; round++)
             {
+                int step = round / 2;
+                bool raised = round % 2 == 0;
                 choices.Clear();
-                for (int i = 0; i < loot.serverSpots.Count; i++) if (Suits(loot, i, info.place, step)) choices.Add(i);
+                for (int i = 0; i < loot.serverSpots.Count; i++) if (loot.serverSpots[i].raised == raised && Suits(loot, i, info.place, step)) choices.Add(i);
                 while (choices.Count > 0)
                 {
                     int pick = random.Next(choices.Count);
                     int spot = choices[pick];
                     choices.RemoveAt(pick);
-                    if (!Rests(loot.serverSpots[spot], out float height)) continue;
                     LootSpot place = loot.serverSpots[spot];
+                    if (!Settle(ref place, out float height)) continue;
                     loot.ServerKeep(spot);
                     placed.Add(new PlacedPaper { paper = paper, position = new Vector3(place.position.x, height + 0.004f, place.position.z), yaw = place.yaw });
                     return true;
@@ -178,7 +181,7 @@ namespace Ilhado
         bool Suits(GroundLoot loot, int index, PaperPlace place, int step)
         {
             LootSpot spot = loot.serverSpots[index];
-            if (spot.raised && spot.space < 0.6f || spot.outdoor && (step == 0 || step >= 3)) return false;
+            if (spot.raised && spot.space < smallestTop || spot.outdoor && (step == 0 || step >= 3)) return false;
             if (Deadzone.Contains(spot.position, 0f) != place.zone) return false;
             IReadOnlyList<PoiSite> sites = Game.pois.siteList;
             bool known = spot.poiIndex >= 0 && spot.poiIndex < sites.Count;
@@ -207,7 +210,21 @@ namespace Ilhado
             return false;
         }
 
-        public static bool Rests(LootSpot spot, out float height)
+        static bool Settle(ref LootSpot spot, out float height)
+        {
+            float start = spot.yaw;
+            for (int i = 0; i < 4; i++)
+            {
+                spot.yaw = Mathf.Repeat(start + i / 2 * 90f + i % 2 * 180f, 360f);
+                Vector3 reader = Quaternion.Euler(0f, spot.yaw, 0f) * Vector3.back;
+                bool clear = !Physics.Raycast(spot.position + Vector3.up * 0.2f, reader, 0.8f, solidMask, QueryTriggerInteraction.Ignore) && !Physics.CheckSphere(spot.position + reader * 0.8f + Vector3.up * 0.6f, 0.2f, solidMask, QueryTriggerInteraction.Ignore);
+                if (clear && Rests(spot, out height)) return true;
+            }
+            height = 0f;
+            return false;
+        }
+
+        static bool Rests(LootSpot spot, out float height)
         {
             Quaternion facing = Quaternion.Euler(0f, spot.yaw, 0f);
             float low = float.MaxValue;
