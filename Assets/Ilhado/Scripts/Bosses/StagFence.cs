@@ -15,6 +15,7 @@ namespace Ilhado
         static readonly int midId = Shader.PropertyToID("_Mid");
         static readonly int highId = Shader.PropertyToID("_High");
         static readonly int riseId = Shader.PropertyToID("_Rise");
+        static readonly int nearId = Shader.PropertyToID("_Near");
 
         readonly Vector3[] points = new Vector3[(columns + 1) * (rows + 1)];
         readonly Vector3[] normals = new Vector3[(columns + 1) * (rows + 1)];
@@ -110,14 +111,15 @@ namespace Ilhado
         void Paint()
         {
             float t = Mathf.Clamp01(age / lasts);
-            float power = age < 0f ? 0f : (1f - t) * (1f - t) * 1.7f * (0.78f + 0.22f * Mathf.Sin(age * 70f));
-            block.SetFloat(powerId, Mathf.Clamp(power, 0f, 1.6f));
+            float power = age < 0f ? 0f : (1f - t) * (1f - t) * 1.05f * (0.78f + 0.22f * Mathf.Sin(age * 70f));
+            block.SetFloat(powerId, Mathf.Clamp01(power));
             block.SetFloat(flareId, 0.6f * (1f - t));
             block.SetFloat(seedId, seed);
-            block.SetVector(lowId, new Vector4(0.9f, 1.9f, 1.7f, 1f));
+            block.SetVector(lowId, new Vector4(0.35f, 1.7f, 1.25f, 1f));
             block.SetVector(midId, new Vector4(0.25f, 1.3f, 1.2f, 1f));
             block.SetVector(highId, new Vector4(0.8f, 0.35f, 1.7f, 1f));
-            block.SetVector(riseId, new Vector4(0.02f, 0.85f, 1.15f, 0.7f));
+            block.SetVector(riseId, new Vector4(0.02f, 0.7f, 1.1f, 1f));
+            block.SetVector(nearId, new Vector4(-1f, 7f, 0f, 0f));
             body.SetPropertyBlock(block);
         }
     }

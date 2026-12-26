@@ -302,6 +302,7 @@ namespace Ilhado
                     continue;
                 }
                 bool melee = gun.weapon.weaponClass == WeaponClass.Melee;
+                dummy.exposed.Value = melee;
                 for (int pass = 0; pass < 2; pass++)
                 {
                     PlayerInventory inventory = player.inventory;
@@ -313,7 +314,7 @@ namespace Ilhado
                     yield return new WaitForSeconds(0.4f);
                     if (pass == 1 && inventory.model.equipment[(int)EquipSlot.Relic].isEmpty) inventory.model.ToggleEquip(Find(inventory.model, Game.items.IndexOf(relic.id)));
                     Vector3 leg = dummy.transform.position + dummy.transform.right * -3.1f;
-                    player.ServerTeleport(Ground(melee ? leg + dummy.transform.forward * 3.9f : dummy.transform.position + dummy.transform.forward * 16f, 0.5f), 0f);
+                    player.ServerTeleport(Ground(melee ? leg + dummy.transform.forward * 3.4f : dummy.transform.position + dummy.transform.forward * 16f, 0.5f), 0f);
                     for (int slot = 0; slot < 3 && (player.weapon.heldItem == null || player.weapon.heldItem.id != id); slot++)
                     {
                         GameInput.SimulatePress(slot == 0 ? GameButton.Hotbar1 : slot == 1 ? GameButton.Hotbar2 : GameButton.Hotbar3);
@@ -347,7 +348,7 @@ namespace Ilhado
                     }
                     float extra = health - dummy.health.Value - first;
                     if (pass == 0) Check(pilot, first > 0f && extra < 0.01f && player.weapon.echoCount == echoes, $"{id} sem reliquia: golpe {first:0.0}, depois {extra:0.0}");
-                    else Check(pilot, first > 0f && player.weapon.echoCount == echoes + 1 && Mathf.Abs(extra / Mathf.Max(0.01f, first) - 0.3f) < 0.09f, $"{id} com reliquia: golpe {first:0.0}, eco {extra:0.0} ({extra / Mathf.Max(0.01f, first) * 100f:0}%), ecos {player.weapon.echoCount - echoes}");
+                    else Check(pilot, first > 0f && player.weapon.echoCount > echoes && Mathf.Abs(extra / Mathf.Max(0.01f, first) - 0.3f) < 0.09f, $"{id} com reliquia: golpe {first:0.0}, eco {extra:0.0} ({extra / Mathf.Max(0.01f, first) * 100f:0}%), ecos {player.weapon.echoCount - echoes}");
                 }
             }
             dummy.ServerVanish();

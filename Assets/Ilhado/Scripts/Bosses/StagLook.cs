@@ -122,7 +122,7 @@ namespace Ilhado
         {
             if (halo == null) return;
             float night = Game.dayNight != null ? Mathf.Max(Game.dayNight.nightBlend, BorealSky.gloom) : 0f;
-            float strength = haloPower * power * Mathf.Lerp(0.12f, 1f, night) * (1f + flare * 0.7f);
+            float strength = haloPower * power * Mathf.Lerp(0.12f, 1f, night) * (1f + Mathf.Min(1f, flare) * 0.45f);
             bool lit = strength > 0.03f;
             if (halo.enabled != lit) halo.enabled = lit;
             if (!lit) return;

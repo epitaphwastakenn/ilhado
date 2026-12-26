@@ -106,7 +106,7 @@ namespace Ilhado
             float ambient = Mathf.Lerp(1f, Mathf.Lerp(ambientLeft, 0.9f, night), dark);
             Color tint = Color.Lerp(Color.white, new Color(0.62f, 0.86f, 1.12f, 1f), dark);
             float beat = 0.5f + 0.5f * Mathf.Sin(Time.time * 0.6f);
-            Color lift = Color.Lerp(glowLow, glowHigh, beat) * (0.13f * Mathf.Min(1.6f, aurora) * Mathf.Max(dark, night));
+            Color lift = Color.Lerp(glowLow, glowHigh, beat) * (0.17f * Mathf.Min(1.6f, aurora) * Mathf.Max(dark, night));
             shine = lift.linear * (1.6f * dark);
             RenderSettings.ambientSkyColor = RenderSettings.ambientSkyColor * tint * ambient + lift;
             RenderSettings.ambientEquatorColor = RenderSettings.ambientEquatorColor * tint * ambient + lift * 0.7f;

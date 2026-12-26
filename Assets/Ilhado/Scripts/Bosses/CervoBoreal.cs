@@ -183,6 +183,12 @@ namespace Ilhado
 
         IEnumerator Stroll(PlayerAgent prey, float seconds)
         {
+            if (!enraged && Random.value < 0.25f && DistanceToTarget() < 26f)
+            {
+                SetAction(CervoAction.Idle);
+                yield return WaitFacingTarget(Mathf.Min(seconds, 1.3f), 0.7f);
+                yield break;
+            }
             SetAction(CervoAction.Walk);
             if (Random.value < 0.3f) side = -side;
             float timer = 0f;
@@ -353,7 +359,7 @@ namespace Ilhado
         {
             float slide = curtainSlide * (Random.value < 0.5f ? -1f : 1f);
             float half = curtainDepart / curtainSpeed;
-            float shift = Random.Range(-3.4f, 3.4f) - slide * half;
+            float shift = Random.Range(4.6f, 8.2f) * (Random.value < 0.5f ? -1f : 1f) - slide * half;
             var wall = new StagWall
             {
                 center = middle,
@@ -411,8 +417,8 @@ namespace Ilhado
             int count = enraged ? 6 : 5;
             float ring = enraged ? rodRing + 1.2f : rodRing;
             float windup = Mathf.Max(rodWindup, CircleEscape(rodRadius));
-            Vector3 middle = Keep(TundraBossKit.Predict(prey, 0.4f, 2.5f));
             float turn = Random.Range(0f, 360f);
+            Vector3 middle = Keep(TundraBossKit.Predict(prey, 0.4f, 2.5f) + TundraBossKit.Rotate(Vector3.forward, turn * 1.7f) * Random.Range(2.8f, 4.4f));
             for (int i = 0; i < count; i++)
             {
                 rodPlaces[i] = Keep(middle + TundraBossKit.Rotate(Vector3.forward, turn + i * 360f / count) * ring);
