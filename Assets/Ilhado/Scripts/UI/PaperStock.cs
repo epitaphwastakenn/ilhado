@@ -16,6 +16,7 @@ namespace Ilhado
             public float folds;
             public float wet;
             public float grain;
+            public bool rubbing;
             public int seed;
         }
 
@@ -36,6 +37,38 @@ namespace Ilhado
             }
         }
 
+        static Sprite mark;
+
+        public static Sprite markSprite
+        {
+            get
+            {
+                if (mark != null) return mark;
+                const int side = 128;
+                var texture = new Texture2D(side, side, TextureFormat.RGBA32, true) { name = "Marca", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+                var pixels = new Color32[side * side];
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    float x = (i % side + 0.5f) / side * 2f - 1f;
+                    float y = (i / side + 0.5f) / side * 2f - 1f;
+                    float reach = Mathf.Sqrt(x * x + y * y);
+                    float line = Mathf.Abs(reach - 0.86f) - 0.07f;
+                    if (reach < 0.86f)
+                    {
+                        float oval = Mathf.Sqrt(x * x / 0.16f + y * y / 0.74f);
+                        line = Mathf.Min(line, Mathf.Abs(oval - 1f) * 0.42f - 0.045f);
+                        line = Mathf.Min(line, Mathf.Abs(y) - 0.045f);
+                        line = Mathf.Min(line, Mathf.Abs(x) - 0.045f);
+                    }
+                    pixels[i] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(0.5f - line * side * 0.5f) * 255f));
+                }
+                texture.SetPixels32(pixels);
+                texture.Apply(true, true);
+                mark = Sprite.Create(texture, new Rect(0f, 0f, side, side), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+                return mark;
+            }
+        }
+
         const float density = 0.45f;
 
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
@@ -49,6 +82,7 @@ namespace Ilhado
             painting.Clear();
             queue = Task.CompletedTask;
             rule = null;
+            mark = null;
         }
 
         public static void Prepare(string key, Vector2 size, Recipe recipe)
@@ -79,6 +113,7 @@ namespace Ilhado
 
         static Color32[] Paint(int width, int height, Recipe recipe)
         {
+            if (recipe.rubbing) return Rub(width, height, recipe);
             var pixels = new Color32[width * height];
             var random = new System.Random(recipe.seed);
             float shift = recipe.seed * 13.7f;
@@ -123,6 +158,36 @@ namespace Ilhado
                     }
                     Color tone = Color.Lerp(recipe.tone * light, brown, Mathf.Clamp01(aged) * 0.6f);
                     tone.a = Mathf.Clamp01(edge - rag + 0.8f);
+                    pixels[y * width + x] = tone;
+                }
+            }
+            return pixels;
+        }
+
+        static Color32[] Rub(int width, int height, Recipe recipe)
+        {
+            var pixels = new Color32[width * height];
+            float shift = recipe.seed * 13.7f;
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    float along = x * 0.93f + y * 0.37f;
+                    float across = y * 0.93f - x * 0.37f;
+                    float stroke = Mathf.PerlinNoise(along * 0.018f + shift, across * 0.33f + 40f);
+                    float broad = Mathf.PerlinNoise(x * 0.016f + shift, y * 0.016f + 7f);
+                    float crack = Mathf.Abs(Mathf.PerlinNoise(x * 0.021f + 90f, y * 0.013f + shift) - 0.5f);
+                    float pit = Mathf.PerlinNoise(x * 0.31f + shift, y * 0.31f + 5f);
+                    uint hash = (uint)(x * 374761393 + y * 668265263 + recipe.seed * 974711);
+                    hash = (hash ^ hash >> 13) * 1274126177u;
+                    float speck = (hash >> 16 & 1023) / 1023f;
+                    float edge = Mathf.Min(Mathf.Min(x, width - 1 - x), Mathf.Min(y, height - 1 - y));
+                    float reach = Mathf.Clamp01((edge - 1f - stroke * 15f) / 7f);
+                    float cover = 0.86f + (stroke - 0.5f) * 0.34f + (broad - 0.5f) * 0.3f + (speck - 0.5f) * 0.2f;
+                    if (pit > 0.76f) cover -= (pit - 0.76f) * 2.6f;
+                    if (crack < 0.012f) cover -= (1f - crack / 0.012f) * 0.55f;
+                    Color tone = recipe.tone * (0.9f + broad * 0.25f + (speck - 0.5f) * 0.14f);
+                    tone.a = Mathf.Clamp01(cover) * reach;
                     pixels[y * width + x] = tone;
                 }
             }

@@ -112,8 +112,8 @@ namespace Ilhado
             pilot.Shot(size + "c_arquivos_cheio");
             yield return null;
             Button[] sheets = Game.ui.journal.GetComponentsInChildren<Button>().Where(button => button.name == "Sheet").ToArray();
-            Check(pilot, sheets.Length == 14, size + sheets.Length + " folhas clicáveis");
-            for (int i = 0; i < 14; i++)
+            Check(pilot, sheets.Length == SecretPapers.all.Length, size + sheets.Length + " folhas clicáveis");
+            for (int i = 0; i < SecretPapers.all.Length; i++)
             {
                 if (!Game.ui.journal.isOpen)
                 {
@@ -122,6 +122,8 @@ namespace Ilhado
                 }
                 sheets = Game.ui.journal.GetComponentsInChildren<Button>().Where(button => button.name == "Sheet").ToArray();
                 if (i >= sheets.Length) break;
+                UiCoreStyle.Reveal(Game.ui.journal.view, (RectTransform)sheets[i].transform);
+                Canvas.ForceUpdateCanvases();
                 started = Time.realtimeSinceStartup;
                 bool pressed = Press(sheets[i]);
                 float built = Time.realtimeSinceStartup;

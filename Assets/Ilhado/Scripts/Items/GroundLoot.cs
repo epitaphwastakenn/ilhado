@@ -89,6 +89,7 @@ namespace Ilhado
         float[] viewDistances = new float[0];
         Transform viewRoot;
         bool populated;
+        readonly HashSet<int> kept = new HashSet<int>();
         bool subscribedSave;
         float tickTimer;
         int sweepIndex = -1;
@@ -185,6 +186,11 @@ namespace Ilhado
 
         bool Renew(int index, double now)
         {
+            if (kept.Contains(index))
+            {
+                dueTimes[index] = now + 600.0;
+                return false;
+            }
             Vector3 position = entries[index].position;
             if (PlayerNear(position, quietRadius))
             {
@@ -209,6 +215,7 @@ namespace Ilhado
         void Populate()
         {
             populated = true;
+            kept.Clear();
             float started = Time.realtimeSinceStartup;
             Array.Clear(tables, 0, tables.Length);
             WorldSave saved = Game.save != null ? Game.save.current : null;
@@ -243,7 +250,7 @@ namespace Ilhado
 
         public void ServerRoll(int index, float chance)
         {
-            if (!IsServer || index < 0 || index >= spots.Count) return;
+            if (!IsServer || index < 0 || index >= spots.Count || kept.Contains(index)) return;
             ClearChildren(index);
             LootSpot spot = spots[index];
             LootTable table = TableFor(spot.tag);
@@ -723,6 +730,21 @@ namespace Ilhado
             ClearChildren(index);
             SetStack(index, stack);
             dueTimes[index] = Time.timeAsDouble + seconds;
+        }
+
+        public bool IsKept(int index) => kept.Contains(index);
+
+        public void ServerKeep(int index)
+        {
+            if (!IsServer || index < 0 || index >= spots.Count) return;
+            ClearChildren(index);
+            SetStack(index, ItemStack.empty);
+            kept.Add(index);
+        }
+
+        public void ServerRelease(int index)
+        {
+            if (IsServer && kept.Remove(index)) dueTimes[index] = Time.timeAsDouble + Random.Range(respawnMinMinutes, respawnMaxMinutes) * 60f;
         }
 
         public void ServerUproot(ushort item, float quiet)

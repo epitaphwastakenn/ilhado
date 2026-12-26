@@ -211,7 +211,7 @@ namespace Ilhado
                 if (i == 0) yield return Menus(pilot, "um", true);
                 if (i == 0 || i == 3 || i == 6) yield return Archive(pilot, "p_arquivos_" + (i + 1).ToString("00"));
             }
-            yield return Archive(pilot, "p_arquivos_14");
+            yield return Archive(pilot, "p_arquivos_todos");
             SecretJournal.Forget();
             Close(pilot);
         }
@@ -407,11 +407,13 @@ namespace Ilhado
         {
             SecretJournal.Forget();
             Check(pilot, SecretJournal.foundCount == 0 && !SecretJournal.Knows(SecretPapers.lastId), "diário começa vazio");
-            for (int i = 0; i < SecretPapers.all.Length - 2; i++) SecretJournal.Learn(SecretPapers.all[i].id);
-            Check(pilot, !SecretJournal.Knows(SecretPapers.lastId), "ficha escondida com 12 de 13");
+            for (int i = 0; i < SecretPapers.all.Length; i++) if (SecretPapers.all[i].id != SecretPapers.bulletinId) SecretJournal.Learn(SecretPapers.all[i].id);
+            Check(pilot, !SecretJournal.Knows(SecretPapers.lastId), "ficha escondida com 12 dos 13 primeiros, mesmo com todos os outros");
+            SecretJournal.Forget();
+            for (int i = 0; i < SecretPapers.coreIds.Count; i++) if (SecretPapers.coreIds[i] != SecretPapers.bulletinId) SecretJournal.Learn(SecretPapers.coreIds[i]);
             SecretJournal.Learn(SecretPapers.bulletinId);
             SecretJournal.Reload();
-            Check(pilot, SecretJournal.foundCount == 13 && SecretJournal.Knows(SecretPapers.lastId), "13 lidos sobrevivem à recarga e revelam a ficha");
+            Check(pilot, SecretPapers.coreIds.Count == 13 && SecretJournal.foundCount == 13 && SecretJournal.Knows(SecretPapers.lastId), "13 lidos sobrevivem à recarga e revelam a ficha");
             Check(pilot, SecretPapers.TextOf(SecretPapers.Find(SecretPapers.lastId)).Contains(GameSettings.playerName), "ficha com o nome de quem lê");
             int missing = 0;
             foreach (PaperInfo info in SecretPapers.all) if (!PenText.Readable(SecretPapers.TextOf(info), true) || !PenText.Readable(SecretPapers.TextOf(info), false) || SecretLibrary.instance.PaperFor(info.model) == null) missing++;

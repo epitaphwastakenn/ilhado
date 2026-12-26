@@ -186,7 +186,7 @@ namespace Ilhado
             for (int k = 0; k < cache.spots.Count && index < 0; k++)
             {
                 int candidate = cache.spots[(first + k) % cache.spots.Count];
-                if (entries[candidate].item != maskItem && Fits(mask, spots[candidate]) && !Occupied(spots[candidate].position)) index = candidate;
+                if (entries[candidate].item != maskItem && !kept.Contains(candidate) && Fits(mask, spots[candidate]) && !Occupied(spots[candidate].position)) index = candidate;
             }
             if (index < 0) return;
             ClearChildren(index);

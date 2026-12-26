@@ -24,6 +24,7 @@ namespace Ilhado
         public static readonly List<SecretPlace> doors = new List<SecretPlace>();
         public static readonly List<SecretPlace> cards = new List<SecretPlace>();
         public static readonly List<SecretPlace> papers = new List<SecretPlace>();
+        static readonly List<SecretPlace> pieces = new List<SecretPlace>();
         public static readonly List<SecretPlace> extraDoors = new List<SecretPlace>();
         public static readonly List<SecretPlace> extraCards = new List<SecretPlace>();
         public static readonly List<SecretPlace> extraPapers = new List<SecretPlace>();
@@ -32,6 +33,7 @@ namespace Ilhado
         static void ResetStatics()
         {
             Clear();
+            pieces.Clear();
             extraDoors.Clear();
             extraCards.Clear();
             extraPapers.Clear();
@@ -42,6 +44,16 @@ namespace Ilhado
             doors.Clear();
             cards.Clear();
             papers.Clear();
+        }
+
+        public static void ClearPieces() => pieces.Clear();
+
+        public static void Put(string paperId, Vector3 position, float yaw, bool upright) => pieces.Add(new SecretPlace { tone = paperId, position = position, yaw = yaw, stand = upright ? 1f : 0f });
+
+        public static bool HasPaper(string paperId)
+        {
+            for (int i = 0; i < papers.Count; i++) if (papers[i].tone == paperId) return true;
+            return false;
         }
 
         public static void Gather()
@@ -58,6 +70,7 @@ namespace Ilhado
             }
             doors.AddRange(extraDoors);
             cards.AddRange(extraCards);
+            papers.AddRange(pieces);
             papers.AddRange(extraPapers);
         }
 

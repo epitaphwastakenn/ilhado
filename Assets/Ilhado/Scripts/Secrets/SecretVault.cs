@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 namespace Ilhado
 {
     [NoAutoStaticsCleanup]
-    public class SecretVault : NetworkBehaviour
+    public partial class SecretVault : NetworkBehaviour
     {
         [Serializable]
         class State
@@ -17,6 +17,8 @@ namespace Ilhado
             public int open;
             public float left;
             public Vector4 bulletin;
+            public bool laid;
+            public SavedPaper[] papers;
         }
 
         const string cardPrefix = "cartao_";
@@ -74,6 +76,7 @@ namespace Ilhado
             instance = this;
             states.OnListChanged += OnStateChanged;
             bulletin.OnValueChanged += OnBulletinChanged;
+            placed.OnListChanged += OnPlacedChanged;
             GameEvents.worldReady += OnWorldReady;
             if (IsServer && Game.save != null)
             {
@@ -88,6 +91,7 @@ namespace Ilhado
         {
             states.OnListChanged -= OnStateChanged;
             bulletin.OnValueChanged -= OnBulletinChanged;
+            placed.OnListChanged -= OnPlacedChanged;
             GameEvents.worldReady -= OnWorldReady;
             if (subscribedSave && Game.save != null)
             {
@@ -97,6 +101,7 @@ namespace Ilhado
             subscribedSave = false;
             started = false;
             restored = false;
+            savedPapers = null;
             Demolish();
             if (instance == this) instance = null;
         }
@@ -107,6 +112,7 @@ namespace Ilhado
             if (IsServer)
             {
                 states.Clear();
+                placed.Clear();
                 for (int i = 0; i < SecretSpots.doors.Count; i++) states.Add(0);
             }
             Raise();
@@ -117,6 +123,7 @@ namespace Ilhado
             doors.Clear();
             voices.Clear();
             bulletinView = null;
+            ClearPaperViews();
             if (root != null) Destroy(root.gameObject);
             root = null;
         }
@@ -145,10 +152,9 @@ namespace Ilhado
             }
             ApplyAll();
             ShowBulletin();
+            ShowPlaced();
             Physics.SyncTransforms();
-            if (Game.ui == null || Game.ui.headless) return;
-            for (int i = 0; i < SecretSpots.papers.Count; i++) PaperSheet.Prepare(SecretPapers.Find(SecretSpots.papers[i].tone));
-            PaperSheet.Prepare(SecretPapers.Find(SecretPapers.bulletinId));
+            if (Game.ui != null && !Game.ui.headless) PaperSheet.Prepare(SecretPapers.Find(SecretPapers.bulletinId));
         }
 
         GameObject Lay(SecretLibrary library, string id, Vector3 position, float yaw, bool upright)
@@ -176,7 +182,7 @@ namespace Ilhado
             }
         }
 
-        public static string VoiceId(string tone) => "SecretRoom" + (Deadzone.biome == Biome.Tundra ? "Tundra" : Deadzone.biome == Biome.Desert ? "Desert" : "Island") + (tone == tones[0] ? "Blue" : tone == tones[1] ? "Yellow" : "Red");
+        public static string VoiceId(string tone) => "SecretRoom" + (Deadzone.biome == Biome.Tundra ? "Tundra" : Deadzone.biome == Biome.Desert ? "Desert" : Deadzone.biome == Biome.Cavern ? "Cavern" : "Island") + (tone == tones[0] ? "Blue" : tone == tones[1] ? "Yellow" : "Red");
 
         public SecretRoomTone VoiceOf(SecretDoor door) => voices[doors.IndexOf(door)];
 
@@ -211,6 +217,7 @@ namespace Ilhado
         void Update()
         {
             if (!IsSpawned) return;
+            ShowPlaced();
             lampTimer -= Time.deltaTime;
             if (lampTimer <= 0f)
             {
@@ -218,6 +225,7 @@ namespace Ilhado
                 PlayerAgent local = Game.localPlayer;
                 Vector3 eye = local != null ? local.eyePosition : new Vector3(0f, -10000f, 0f);
                 for (int i = 0; i < doors.Count; i++) doors[i].ShowLamp(eye);
+                if (local != null) PrepareNear(eye);
             }
             if (!IsServer) return;
             tickTimer -= Time.deltaTime;
@@ -233,7 +241,8 @@ namespace Ilhado
             if (!started)
             {
                 started = true;
-                if (!restored) ServerRenew();
+                StartPapers(GroundLoot.instance);
+                if (!restored) Renew(GroundLoot.instance);
                 else if (!GroundLoot.instance.wasRestored) PlantAll(GroundLoot.instance);
                 return;
             }
@@ -256,8 +265,13 @@ namespace Ilhado
         public void ServerRenew()
         {
             if (!IsServer) return;
+            RenewPapers(GroundLoot.instance);
+            Renew(GroundLoot.instance);
+        }
+
+        void Renew(GroundLoot loot)
+        {
             left = Random.Range(renewMinMinutes, renewMaxMinutes) * 60f;
-            GroundLoot loot = GroundLoot.instance;
             for (int i = 0; i < tones.Length; i++) loot.ServerUproot(Game.items.IndexOf(CardId(tones[i])), cityQuiet);
             for (int i = 0; i < doors.Count; i++)
             {
@@ -368,7 +382,7 @@ namespace Ilhado
                 int spot = choices[pick];
                 choices[pick] = choices[choices.Count - 1];
                 choices.RemoveAt(choices.Count - 1);
-                if (IsCard(loot.entries[spot].item) || loot.IsBuiltOver(spot)) continue;
+                if (loot.IsKept(spot) || IsCard(loot.entries[spot].item) || loot.IsBuiltOver(spot)) continue;
                 loot.ServerPin(spot, Game.items.Create(CardId(tone)), renewMaxMinutes * 120f);
                 return true;
             }
@@ -402,7 +416,7 @@ namespace Ilhado
                 LootSpot spot = loot.serverSpots[i];
                 if (spot.outdoor || spot.poiIndex < 0 || spot.poiIndex >= sites.Count || sites[spot.poiIndex].info.kind != PoiKind.Town) continue;
                 if (!IsHome(spot)) continue;
-                if (spot.raised && spot.space < 0.6f) continue;
+                if (spot.raised && spot.space < 0.6f || loot.IsKept(i)) continue;
                 if (!PlayerNear(spot.position, cityQuiet) && !IsCard(loot.entries[i].item)) choices.Add(i);
             }
             return choices.Count > 0 ? choices[Random.Range(0, choices.Count)] : -1;
@@ -461,7 +475,7 @@ namespace Ilhado
                 if (Game.save != null && Game.save.current != null) save.secretState = Game.save.current.secretState;
                 return;
             }
-            var state = new State { doors = states.Count, left = left, bulletin = bulletin.Value };
+            var state = new State { doors = states.Count, left = left, bulletin = bulletin.Value, laid = true, papers = CapturePapers() };
             for (int i = 0; i < states.Count; i++) if (states[i] != 0) state.open |= 1 << i;
             save.secretState = JsonUtility.ToJson(state);
         }
@@ -470,6 +484,7 @@ namespace Ilhado
         {
             if (!IsServer || string.IsNullOrEmpty(save.secretState)) return;
             State state = JsonUtility.FromJson<State>(save.secretState);
+            if (state != null && state.laid) savedPapers = state.papers ?? new SavedPaper[0];
             if (state == null || state.doors != states.Count) return;
             restored = true;
             left = state.left;

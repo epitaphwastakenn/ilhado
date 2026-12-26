@@ -35,7 +35,15 @@ namespace Ilhado
 
         public static bool isEmpty => foundCount == 0;
         public static IReadOnlyList<string> found => Load().read;
-        public static bool isComplete => foundCount >= SecretPapers.all.Length - 1;
+        public static bool isComplete
+        {
+            get
+            {
+                IReadOnlyList<string> core = SecretPapers.coreIds;
+                for (int i = 0; i < core.Count; i++) if (!Knows(core[i])) return false;
+                return true;
+            }
+        }
 
         public static bool Knows(string id)
         {

@@ -55,6 +55,7 @@ namespace Ilhado
             set = null;
             lobes.Clear();
             sets.Clear();
+            SecretSpots.ClearPieces();
         }
 
         public static void Annex(Vector3 position, float size) => lobes.Add(new Vector3(position.x, position.z, size));

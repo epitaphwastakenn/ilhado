@@ -68,7 +68,7 @@ namespace Ilhado
             Clear();
             if (info == null) return;
             sheet = PaperSheet.Build(stage, info);
-            tilt = info.style == PaperStyle.Note ? 2.2f : info.style == PaperStyle.Label ? -1.6f : info.style == PaperStyle.Letter ? -1.1f : 0.5f;
+            tilt = info.style == PaperStyle.Note ? 2.2f : info.style == PaperStyle.Label ? -1.6f : info.style == PaperStyle.Letter || info.style == PaperStyle.Transcript ? -1.1f : 0.5f;
             hint.text = UiKit.Colored("<b>" + info.title + "</b>", UiTheme.text) + "      " + (fresh ? "Guardado em Arquivos      " : string.Empty) + (GameInput.usingPad ? "Voltar: fechar" : "Clique ou Esc: fechar");
             shown = 0f;
             Pose();
