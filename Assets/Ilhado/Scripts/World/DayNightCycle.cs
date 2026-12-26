@@ -253,7 +253,8 @@ namespace Ilhado
             Color ground = Color.Lerp(colors.dayAmbientGround, colors.nightAmbientGround * moonTint, dark);
             caveAmbient = sky * 0.25f + equator * 0.5f + ground * 0.25f;
             float room = Mathf.Lerp(1f, Mathf.Lerp(indoorDayAmbient, indoorNightAmbient, blend), indoor * (1f - caveDarkness));
-            float dim = Mathf.Lerp(1f, caveAmbientFloor, caveDarkness) * room;
+            if (roofed) caveAmbient *= 1.7f;
+            float dim = Mathf.Lerp(1f, roofed ? 0.85f : caveAmbientFloor, caveDarkness) * room;
             if (staged)
             {
                 dim *= MenuStage.current.now.ambient;
