@@ -12,7 +12,7 @@ namespace Ilhado
         Plunge
     }
 
-    public sealed class MeleeMove
+    public sealed partial class MeleeMove
     {
         public string title;
         public MeleeShape shape;
@@ -59,7 +59,7 @@ namespace Ilhado
         }
     }
 
-    public sealed class MeleeArt
+    public sealed partial class MeleeArt
     {
         public const int heavyIndex = 10;
         public const int sprintIndex = 11;

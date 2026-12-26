@@ -513,7 +513,7 @@ namespace Ilhado
             Line(sb, "Segurar o ataque", art.heavy.title + " (até <b>" + InventoryUi.Number(Mathf.Round(weapon.meleeDamage * art.heavy.damage * art.heavy.hits)) + "</b>)");
             Line(sb, "Correndo", art.sprint.title);
             Line(sb, "No ar", art.air.title);
-            Line(sb, "Guarda (" + GameInput.AimLabel() + ")", "Segura " + InventoryUi.Number(art.block * 100f) + "% das pancadas" + (art.deflects ? " e devolve balas" : string.Empty));
+            Line(sb, "Guarda (" + GameInput.AimLabel() + ")", "Segura " + InventoryUi.Number(art.block * 100f) + "% das pancadas" + (art.deflects ? " e devolve balas" : art.shotBlock > 0f ? " e " + InventoryUi.Number(art.shotBlock * 100f) + "% das balas" : string.Empty));
             Bullet(sb, "Levante a guarda na hora da pancada para aparar: o inimigo fica tonto e seu próximo golpe dói mais", infoHex);
             if (art.hint != null) Bullet(sb, art.hint, goodHex);
         }

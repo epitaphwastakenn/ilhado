@@ -38,6 +38,7 @@ namespace Ilhado
             strongUntil = 0f;
             riposteUntil = 0f;
             if (IsServer) ServerDropGuard();
+            ServerCoolEmbers();
             DressArt();
             if (IsOwner && next != null) TeachArt();
         }
@@ -245,6 +246,7 @@ namespace Ilhado
                 return;
             }
             if (act.art.blunt && move.shape != MeleeShape.Spin) act.Clash();
+            SurgeSoul(0.35f);
             act.hold = move.stop * (count > 2 ? 1.25f : 1f) * (move.heavy ? Mathf.Lerp(0.75f, 1.1f, act.charge01) : 1f);
             impacted?.Invoke(move.heavy ? 0.5f : 0.3f);
             if (cameraRig != null)
@@ -257,10 +259,12 @@ namespace Ilhado
 
         void Whiff(MeleeMove move, Vector3 direction)
         {
-            bool scrapes = move.shape != MeleeShape.Spin && TraceMelee(player.eyePosition, direction, Mathf.Min(move.range, heldWeapon.meleeRange), out _, out MeleeSurface surface, out _) && surface != MeleeSurface.Flesh && surface != MeleeSurface.Leaves;
+            bool scrapes = move.shape != MeleeShape.Spin && TraceMelee(player.eyePosition, direction, Mathf.Min(move.range, heldWeapon.meleeRange), out RaycastHit hit, out MeleeSurface surface, out _) && surface != MeleeSurface.Flesh && surface != MeleeSurface.Leaves && !Plants(move, hit.normal);
             if (scrapes) Scrape(true);
             else if (cameraRig != null) cameraRig.Punch(MovePush(move) * (move.heavy ? 0.9f : 0.45f));
         }
+
+        static bool Plants(MeleeMove move, Vector3 normal) => move.radius > 0f && normal.y > 0.6f;
 
         void Scrape(bool own)
         {

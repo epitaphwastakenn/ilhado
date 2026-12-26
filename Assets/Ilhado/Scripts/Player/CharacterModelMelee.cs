@@ -29,6 +29,7 @@ namespace Ilhado
             if (artful)
             {
                 swingFrame = meleePoser.Step(meleeAct, true, sprintBlend, low, dt);
+                SampleShield(low, dt);
                 return;
             }
             if (ownSwing == null) ownSwing = new MeleeSwing();
@@ -100,6 +101,7 @@ namespace Ilhado
                 float busy = weight * weight * 0.85f * (1f - Mathf.Max(proneBlend, swimBlend));
                 poseLeft = Vector3.Lerp(poseLeft, poseChest + MeleeBody.Balance(swingFrame), busy);
                 poseLeftBend = Vector3.Lerp(poseLeftBend, new Vector3(-0.8f, -0.5f, -0.4f), busy);
+                ApplyShield();
                 return;
             }
             poseLeftOnItem = true;

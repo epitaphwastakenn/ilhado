@@ -4,6 +4,7 @@ namespace Ilhado
     {
         public static void Register()
         {
+            AutoPilot5W.RegisterAbismo();
         }
     }
 }

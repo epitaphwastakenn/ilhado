@@ -27,6 +27,7 @@ namespace Ilhado
                 { "espada_do_heroi", HeroSword() },
                 { "pe_de_cabra", Crowbar() }
             };
+            ComposeAbismo(book);
             foreach (MeleeArt art in book.Values)
             {
                 if (float.IsNaN(art.viewSupport)) art.viewSupport = art.support;

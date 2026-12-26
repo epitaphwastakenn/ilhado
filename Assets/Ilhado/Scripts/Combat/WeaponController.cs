@@ -302,6 +302,7 @@ namespace Ilhado
             if (crescents.Count > 0) ServerWaves(Time.deltaTime);
             if (shotEchoes.Count > 0 || blowEchoes.Count > 0) ServerEchoes();
             if (IsServer) MeleeVenom.ServerTick();
+            TickAbismo();
             UpdateBusterFx();
             UpdateHeavyFx();
             UpdateAttachments(Time.deltaTime);

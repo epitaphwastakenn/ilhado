@@ -28,7 +28,6 @@ namespace Ilhado
         const int touchCapacity = 14;
         const int fleshMask = Layers.playerMask | Layers.enemyMask | Layers.bossMask | Layers.vehicleHullMask;
         const float riposteSeconds = 2.2f;
-        const float riposteDamage = 1.6f;
         const float waveHealth = 0.95f;
 
         readonly Collider[] fleshBuffer = new Collider[64];
@@ -89,7 +88,7 @@ namespace Ilhado
             Vector3 to = point - eye;
             Vector3 level = Vector3.ProjectOnPlane(to, Vector3.up);
             if (slam) return move.arc >= 300f || move.shape == MeleeShape.Plunge || level.sqrMagnitude < 1.2f || Vector3.Dot(level.normalized, flat) > 0.1f;
-            if (move.shape == MeleeShape.Thrust)
+            if (move.shape == MeleeShape.Thrust && !move.bash)
             {
                 float along = Mathf.Clamp(Vector3.Dot(to, direction), 0f, move.range + 0.5f);
                 Vector3 line = eye + direction * along;
@@ -156,13 +155,14 @@ namespace Ilhado
             bool riposte = Time.time < riposteUntil;
             if (riposte && count > 0)
             {
-                power *= riposteDamage;
+                power *= act.art.riposte;
                 riposteUntil = 0f;
             }
             if (count > 0) ServerCut(move, count, power, direction, riposte);
             else ServerScrape(move, direction);
             if (act.art.wave && player.vitals != null && player.vitals.health01 >= waveHealth) ServerWave(move, direction, power, count);
             if (move.trail && hit == 0) ServerVenomTrail(direction);
+            ServerArtExtras(move, index, hit, count, direction, charge01);
         }
 
         double Pause(MeleeMove move, int index, int hit, float charge01, float speed)
@@ -193,12 +193,14 @@ namespace Ilhado
                 float amount = heldWeapon.meleeDamage * power * scale * share * (head ? headBonus : 1f) * (echo ? 1.6f : 1f) * (serverHit > 0 && touch.target is PlayerVitals ? 0.5f : 1f);
                 Vector3 away = Vector3.ProjectOnPlane(touch.target.transform.position - transform.position, Vector3.up);
                 away = away.sqrMagnitude > 0.01f ? away.normalized : direction;
-                var info = new DamageInfo(amount, touch.point, away, DamageSource.Melee, head || riposte).WithAttacker(AttackerKind.Player, OwnerClientId, heldIndex);
+                var info = new DamageInfo(amount, touch.point, move.pull > 0f ? -away : away, DamageSource.Melee, head || riposte).WithAttacker(AttackerKind.Player, OwnerClientId, heldIndex);
                 bool landed = DamageSystem.Apply(touch.damageable, info);
                 StrikeFxRpc(touch.point, -direction, landed, move.heavy || riposte);
                 if (!landed) continue;
                 share = Mathf.Max(0.55f, share * 0.9f);
-                Stagger(touch.target, move, away, riposte);
+                if (act.art.harvest > 0f && !touch.damageable.isAlive) ServerHarvest(touch.target, touch.point);
+                if (move.pull > 0f) ServerPull(touch.target, move, riposte);
+                else Stagger(touch.target, move, away, riposte);
                 ServerOnHit(touch.target, touch.point, amount, shot, i == 0 && move.heavy);
                 if (act.art.venom) MeleeVenom.Add(touch.target, move.stacks, this, heldIndex);
             }
@@ -350,6 +352,7 @@ namespace Ilhado
             MeleeArt art = act.art;
             if (!IsServer || art == null || !guardUp.Value || amount <= 0f || player == null) return amount;
             bool shot = info.source == DamageSource.Bullet || info.source == DamageSource.Laser;
+            if (shot && art.shield && !art.deflects) return ServerShieldShot(info, amount);
             if (shot ? !art.deflects : info.source != DamageSource.Melee && info.source != DamageSource.Boss) return amount;
             Component attacker = Striker(info);
             Vector3 from = attacker != null && !shot ? attacker.transform.position - transform.position : -info.direction;
@@ -375,6 +378,7 @@ namespace Ilhado
             riposteUntil = Time.time + riposteSeconds;
             GuardFxRpc(point, facing, 1, 0f);
             player.vitals.ServerReflect(info, amount);
+            if (art.flash > 0f) ServerFlash(facing);
             var enemy = attacker as Enemy;
             if (enemy != null && enemy.isAlive)
             {

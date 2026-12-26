@@ -9,7 +9,7 @@ namespace Ilhado.EditorTools
         public static Material BladeMaterial() => Lamps("Laminas", 0.5f, 1f, Swatch.CoreBlue, Swatch.ToxicGlow, Swatch.LightBlade, Swatch.LightBladeGreen, Swatch.LightBladeRed);
     }
 
-    public static class MeleeVfx
+    public static partial class MeleeVfx
     {
         const string folder = WeaponVfx.vfxFolder + "/Laminas";
         const string libraryPath = AssetPaths.root + "/Resources/" + MeleeLibrary.resourcePath + ".asset";

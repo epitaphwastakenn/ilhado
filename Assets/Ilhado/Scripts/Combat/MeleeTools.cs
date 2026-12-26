@@ -76,10 +76,14 @@ namespace Ilhado
                 case "machado":
                 case "machado_pedra":
                 case "picareta":
-                case "picareta_pedra": return 0.019f;
+                case "picareta_pedra":
+                case "montante_geodo":
+                case "lamina_juramento":
+                case "foice_lume": return 0.019f;
                 case "faca":
                 case "facao":
-                case "martelo": return 0.0175f;
+                case "martelo":
+                case "sabre_sineiro": return 0.0175f;
                 default: return 0.016f;
             }
         }

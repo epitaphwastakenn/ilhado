@@ -50,10 +50,12 @@ namespace Ilhado.EditorTools
             BuildArsenal(ammo);
             BuildMelee();
             BuildBlades();
+            BuildAbismoBlades();
             CombatLibrary library = BuildLibrary(particle, BuildFists());
             SpecialShotBuilder.Run();
             ArsenalVfx.Run();
             MeleeVfx.Run();
+            MeleeVfx.RunAbismo();
             BuildExplosives(lit, particle, library);
             BuildMods(glow);
             BuildAttachments(lit);

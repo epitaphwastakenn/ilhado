@@ -321,7 +321,7 @@ namespace Ilhado
 
         static MeleeMoves.Frame Shield(MeleeAct act, bool world)
         {
-            MeleeMoves.Frame shield = world ? Carry(act.art.guard, 20f, -78f, new Vector3(0.05f, 0.02f, 0f)) : act.art.guard;
+            MeleeMoves.Frame shield = !world ? act.art.guard : act.art.shield ? Carry(act.art.guard, 50f, 16f, new Vector3(0.12f, -0.03f, -0.06f)) : Carry(act.art.guard, 20f, -78f, new Vector3(0.05f, 0.02f, 0f));
             shield.weight = 0.6f;
             shield.grip += new Vector3(0f, -0.02f, -0.07f) * act.shock;
             shield.rotation = shield.rotation * Quaternion.Euler(-14f * act.shock, 9f * act.shock, 0f);
@@ -342,7 +342,7 @@ namespace Ilhado
         MeleeMoves.Frame Ready(MeleeAct act, bool world)
         {
             float power = act.charge01;
-            MeleeMoves.Frame frame = Draw(act.art.heavy, 1f + 0.08f * power, world);
+            MeleeMoves.Frame frame = act.art.braced && !world ? act.art.brace : Draw(act.art.heavy, 1f + 0.08f * power, world);
             float shake = 0.0032f * power * power;
             frame.grip += new Vector3(Mathf.Sin(clock * 71f), Mathf.Sin(clock * 83f + 1.7f), Mathf.Sin(clock * 59f)) * shake;
             frame.turn *= Mathf.Lerp(0.7f, 1.15f, power);
@@ -406,8 +406,18 @@ namespace Ilhado
             return Cut(move, move.to * (1f - (1f - after) * (1f - after)), world);
         }
 
+        static MeleeMoves.Frame Ram(MeleeMove move, float k, bool world)
+        {
+            MeleeMoves.Frame frame = world ? Carry(move.chamber, 34f, 30f, new Vector3(0.1f, 0f, 0f)) : move.chamber;
+            frame.grip += new Vector3(0.015f, -0.02f, -0.05f) * k;
+            frame.turn = Mathf.LerpUnclamped(-16f, 32f, k);
+            frame.lean = Mathf.LerpUnclamped(-4f, 16f, k);
+            return frame;
+        }
+
         static MeleeMoves.Frame Stab(MeleeMove move, float k, bool world)
         {
+            if (move.bash) return Ram(move, k, world);
             return new MeleeMoves.Frame
             {
                 grip = Vector3.LerpUnclamped(new Vector3(0.2f, -0.17f, 0.2f), new Vector3(0.045f, world ? -0.1f : -0.16f, 0.6f), k),
@@ -419,6 +429,7 @@ namespace Ilhado
 
         static MeleeMoves.Frame Cut(MeleeMove move, float angle, bool world)
         {
+            angle = world ? move.Shown(angle) : move.Seen(angle);
             float heading = move.travel * Mathf.Deg2Rad;
             var along = new Vector3(Mathf.Cos(heading), Mathf.Sin(heading), 0f);
             if (world && move.shape != MeleeShape.Spin) along = (along + Vector3.down * (0.34f * (1f - Mathf.Clamp01(Mathf.Abs(along.y) / 0.4f)))).normalized;

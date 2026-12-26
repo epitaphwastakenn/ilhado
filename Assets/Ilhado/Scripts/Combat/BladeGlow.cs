@@ -26,13 +26,13 @@ namespace Ilhado
 
         public void Light(bool on) => lit = on;
 
-        public void Snap()
+        public virtual void Snap()
         {
             extent = 0f;
             power = 0f;
         }
 
-        public void Dress(int layer, bool view)
+        public virtual void Dress(int layer, bool view)
         {
             foreach (Transform part in GetComponentsInChildren<Transform>(true)) part.gameObject.layer = layer;
             if (view) brightness *= 0.6f;
@@ -40,7 +40,7 @@ namespace Ilhado
             Round(haze);
         }
 
-        public void Step(bool visible, float effort, float dt)
+        public virtual void Step(bool visible, float effort, float dt)
         {
             if (shown != visible)
             {

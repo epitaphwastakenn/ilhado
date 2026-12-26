@@ -37,6 +37,7 @@ namespace Ilhado
         {
             meleePoser.Forget();
             fistPoser.Forget();
+            shieldPoser.Forget();
             grips[0].Forget();
             grips[1].Forget();
             fistsUp = false;
@@ -49,6 +50,7 @@ namespace Ilhado
             MeleeMoves.Frame frame = weapon.act.art != null ? meleePoser.Step(weapon.act, false, Smooth(sprintWeight), low, dt) : meleePoser.Step(weapon.toolHeld ?? MeleeTools.Of(weapon.heldItem.id), weapon.swing, false, Smooth(sprintWeight), low, dt);
             meleeFrame = frame;
             leftVisible = Place(frame, sway, swayTurn, kickPosition, kickRotation);
+            if (weapon.act.art != null && weapon.act.art.shield) leftVisible = PlaceShield(sway, swayTurn, low, dt);
         }
 
         public bool Place(MeleeMoves.Frame frame, Vector3 sway = default, Vector3 swayTurn = default, Vector3 kick = default, Vector3 kickTurn = default)

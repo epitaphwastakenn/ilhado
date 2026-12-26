@@ -14,6 +14,7 @@ namespace Ilhado
         {
             Undress(ref viewGlow);
             Undress(ref worldGlow);
+            DropShields();
             if (viewRibbon != null) viewRibbon.Clear();
             if (worldRibbon != null) worldRibbon.Clear();
             dressed = false;
@@ -29,6 +30,7 @@ namespace Ilhado
         {
             Undress(ref viewGlow);
             Undress(ref worldGlow);
+            DropShields();
             if (viewRibbon != null) Destroy(viewRibbon.gameObject);
             if (worldRibbon != null) Destroy(worldRibbon.gameObject);
             viewRibbon = null;
@@ -39,10 +41,13 @@ namespace Ilhado
         void WearArt(MeleeLibrary library)
         {
             dressed = true;
-            if (act.art.glow < 0 || act.art.glow >= library.glows.Length) return;
+            WearShield();
+            BladeGlow prefab = GlowOf(act.art, library);
+            if (prefab == null) return;
             Transform held = player != null && player.model != null ? player.model.heldItemTransform : null;
-            if (held != null) worldGlow = Wear(library.glows[act.art.glow], held, false);
-            if (IsOwner && viewModel != null && viewModel.weaponPivot != null) viewGlow = Wear(library.glows[act.art.glow], viewModel.weaponPivot, true);
+            if (held != null) worldGlow = Wear(prefab, held, false);
+            if (IsOwner && viewModel != null && viewModel.weaponPivot != null) viewGlow = Wear(prefab, viewModel.weaponPivot, true);
+            Greet();
             if (act.art.deflects) Sfx.PlayAt(SfxId.LightOn, transform.position + Vector3.up * 1.2f, 0.7f, act.art.voice);
         }
 
@@ -79,7 +84,8 @@ namespace Ilhado
                 worldGlow.Light(armed && full);
                 worldGlow.Step(held && !first, effort, dt);
             }
-            bool cut = armed && act.cutting;
+            LateAbismo(first, armed, held, dt);
+            bool cut = armed && act.cutting && !act.move.bash;
             if (act.hold > 0f) dt *= 0.2f;
             if (first && viewModel != null)
             {
@@ -109,9 +115,11 @@ namespace Ilhado
         {
             if (ribbon == null) return;
             MeleeArt art = act.art;
+            ribbon.Wear(TrailOf(art));
             float slide = art == null ? 0f : space == null ? art.slide : art.viewSlide;
-            Vector3 root = hand.TransformPoint(Vector3.forward * (slide + (art != null ? Mathf.Lerp(art.bladeFrom, art.bladeTo, 0.25f) : 0.2f)));
-            Vector3 tip = hand.TransformPoint(Vector3.forward * (slide + (art != null ? art.bladeTo : 0.9f)));
+            float hook = art != null ? art.hook : 0f;
+            Vector3 root = hand.TransformPoint(Vector3.forward * (slide + (art != null ? Mathf.Lerp(art.bladeFrom, art.bladeTo, 0.25f) : 0.2f)) + Vector3.down * (hook > 0f ? hook * art.hookRoot : 0f));
+            Vector3 tip = hand.TransformPoint(Vector3.forward * (slide + (art != null ? art.bladeTo - art.hookBack : 0.9f)) + Vector3.down * hook);
             if (space != null)
             {
                 root = space.InverseTransformPoint(root);
@@ -125,8 +133,9 @@ namespace Ilhado
         void SwingSound(MeleeMove move, bool own)
         {
             MeleeArt art = act.art;
-            SfxId sound = move.heavy ? art.heavySwing : art.swing;
+            SfxId sound = move.ownVoice ? move.voiceSwing : move.heavy ? art.heavySwing : art.swing;
             float pitch = art.voice * move.pitch * Random.Range(0.97f, 1.03f);
+            ArtSwing(move, own);
             if (own) Sfx.Play(sound, move.heavy ? 0.85f : 0.65f, pitch);
             else Sfx.PlayAt(sound, transform.position + Vector3.up * 1.3f, move.heavy ? 0.9f : 0.7f, pitch);
         }
@@ -135,6 +144,7 @@ namespace Ilhado
         {
             Sfx.Play(act.art.wave ? SfxId.HeroCharge : SfxId.SwordReady, 0.8f, act.art.voice);
             kicked?.Invoke(0.05f);
+            SurgeSoul(1f);
             MeleeLibrary library = MeleeLibrary.instance;
             if (library == null || library.chargeGlint == null || !CombatLibrary.canRender) return;
             bool first = cameraRig != null && !cameraRig.isThirdPerson && viewModel != null;
@@ -150,10 +160,13 @@ namespace Ilhado
             CombatLibrary lib = Library();
             MeleeLibrary library = MeleeLibrary.instance;
             if (lib != null) ProjectileSystem.SpawnEffect(lib.impactFlesh, point, normal, strong ? 1.35f : 1f);
-            if (library != null) ProjectileSystem.SpawnEffect(art.venom ? library.venomHit : art.deflects ? library.lightSpark : library.cutSpark, point, normal, strong ? 1.4f : 1f);
-            float pitch = art.voice * (strong ? 0.86f : 1f) * Random.Range(0.94f, 1.06f);
-            if (local) Sfx.Play(art.hit, strong ? 1f : 0.85f, pitch);
-            else Sfx.PlayAt(art.hit, point, strong ? 1f : 0.85f, pitch);
+            if (art.spark >= 0) ArtSpark(art, point, normal, strong);
+            else if (library != null) ProjectileSystem.SpawnEffect(art.venom ? library.venomHit : art.deflects ? library.lightSpark : library.cutSpark, point, normal, strong ? 1.4f : 1f);
+            MeleeMove move = act.move;
+            SfxId sound = move != null && move.ownVoice ? move.voiceHit : art.hit;
+            float pitch = move != null && move.note > 0f ? move.note : art.voice * (strong ? 0.86f : 1f) * Random.Range(0.94f, 1.06f);
+            if (local) Sfx.Play(sound, strong ? 1f : 0.85f, pitch);
+            else Sfx.PlayAt(sound, point, strong ? 1f : 0.85f, pitch);
         }
 
         void SurfaceFx(Vector3 point, Vector3 normal, MeleeSurface surface)
@@ -164,7 +177,7 @@ namespace Ilhado
             if (lib != null) ProjectileSystem.SpawnEffect(wood ? lib.impactWood : surface == MeleeSurface.Metal ? lib.impactMetal : lib.impactDirt, point, normal, 1f);
             if (library != null && (act.art.deflects || !wood)) ProjectileSystem.SpawnEffect(act.art.deflects ? library.lightSpark : library.cutSpark, point, normal, 1f);
             Sfx.PlayAt(act.art.deflects ? SfxId.LightHit : wood ? SfxId.ChopWood : SfxId.GuardBlock, point, 0.6f, Random.Range(1.05f, 1.25f));
-            Scrape(IsOwner);
+            if (act.move == null || !Plants(act.move, normal)) Scrape(IsOwner);
         }
 
         void GroundFx(MeleeMove move, Vector3 feet, Vector3 forward, float power, bool own)
@@ -179,6 +192,7 @@ namespace Ilhado
                 if (own && cameraRig != null) cameraRig.AddShake(0.12f + reach * 0.07f);
             }
             if (move.ring && act.art != null && act.art.wave && library != null) ProjectileSystem.SpawnEffect(library.lightRing, feet + Vector3.up * 0.9f, Vector3.up, reach / 4f);
+            if (move.ring && act.art != null && act.art.soul >= 0) ArtRing(move, feet, power, own);
             if (own && IsSpawned) GroundRpc(act.index);
         }
 
@@ -195,6 +209,7 @@ namespace Ilhado
             if (act.art == null) return;
             bool light = act.art.deflects;
             if (library != null) ProjectileSystem.SpawnEffect(kind == 1 ? library.parrySpark : light ? library.lightSpark : library.blockSpark, point, facing, kind == 1 ? 1.2f : 1f);
+            if (kind == 1 && act.art.flash > 0f) FlashFx(point, facing);
             SfxId sound = kind == 2 ? SfxId.LightDeflect : kind == 1 ? SfxId.ParryClang : light ? SfxId.LightHit : SfxId.GuardBlock;
             Sfx.PlayAt(sound, point, kind == 1 ? 1f : 0.8f, Random.Range(0.95f, 1.06f));
         }

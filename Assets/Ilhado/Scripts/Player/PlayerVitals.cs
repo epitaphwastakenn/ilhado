@@ -142,7 +142,7 @@ namespace Ilhado
             float amount = info.amount;
             if (!debug && IsArmored(info.source) && agent != null && agent.stats != null) amount *= Mathf.Max(minimumDamageMultiplier, agent.stats.Reduction(StatId.DamageReductionPercent, minimumDamageMultiplier));
             if (!debug && agent != null && agent.seat != null && agent.seat.isSeated) amount = agent.seat.vehicle.ShieldOccupant(info, amount);
-            if (!debug && agent != null && agent.weapon != null) amount = agent.weapon.ServerGuard(info, amount);
+            if (!debug && agent != null && agent.weapon != null) amount = WeaponController.ServerWard(agent, info, agent.weapon.ServerGuard(info, amount));
             if (amount <= 0f || !alive.Value) return;
             health.Value = Mathf.Max(0f, health.Value - AbsorbDamage(amount));
             lastDamageTime = Time.time;
