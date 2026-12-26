@@ -20,6 +20,7 @@ namespace Ilhado.EditorTools
             BuildKit.EnsureFolder(WorldPropBuilder.vfxFolder);
             BuildKit.EnsureFolder(AssetPaths.mapsFolder);
             WorldProps props = WorldPropBuilder.Build(lit, glow, particle);
+            AbismoFlora.Run();
             WorldMapBuilder.Build(props);
             CaveBuilder.Run();
             AssetDatabase.SaveAssets();

@@ -12,6 +12,8 @@ CBUFFER_START(UnityPerMaterial)
     half4 _BaseColor;
 CBUFFER_END
 
+#include "Lume.hlsl"
+
 float4 _GroundLook;
 
 struct GroundInput
@@ -94,7 +96,7 @@ half4 GroundFrag(GroundVaryings i) : SV_Target
     UNITY_BRANCH
     if (_GroundCave.x > 0.0) color += albedo * half3(CavernShine(i.positionWS, normal));
     color += color * (sparkle * 1.6);
-    return half4(FxOpaqueFog(color, i.positionCS), 1.0);
+    return half4(FxOpaqueFog(color + LumeGround(i.positionWS, normal, albedo), i.positionCS), 1.0);
 }
 
 GroundVaryings GroundShadowVert(GroundInput v)

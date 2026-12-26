@@ -117,6 +117,7 @@ namespace Ilhado
         {
             string name = node.name;
             if (node.kind == ResourceKind.Berry) return 1.2f;
+            if (name.Contains("Cogumelo")) return 0.5f;
             if (name.Contains("Seca") || name.Contains("Morto")) return 1.35f;
             if (name.Contains("Antig") || name.Contains("Sumauma")) return 0.45f;
             if (name.Contains("Nevad")) return 0.75f;

@@ -533,7 +533,11 @@ namespace Ilhado.EditorTools
             }
         }
 
-        public static MeshKit Fish(float height, float width, Func<int, int, Swatch> paint, Swatch fin, Swatch tail)
+        public static MeshKit Fish(float height, float width, Func<int, int, Swatch> paint, Swatch fin, Swatch tail) => Fish(height, width, paint, fin, tail, true);
+
+        public static MeshKit Sightless(float height, float width, Func<int, int, Swatch> paint, Swatch fin, Swatch tail) => Fish(height, width, paint, fin, tail, false);
+
+        static MeshKit Fish(float height, float width, Func<int, int, Swatch> paint, Swatch fin, Swatch tail, bool eyed)
         {
             var kit = new MeshKit();
             for (int s = 0; s + 1 < fishAlong.Length; s++)
@@ -559,6 +563,7 @@ namespace Ilhado.EditorTools
             {
                 var shoulder = new Vector3(side * width * 0.95f, -height * 0.12f, 0.2f);
                 kit.TriangleFacing(shoulder, shoulder + new Vector3(side * 0.07f, -height * 0.34f, -0.15f), shoulder + new Vector3(side * 0.02f, height * 0.16f, -0.13f), Vector3.right * side, fin);
+                if (!eyed) continue;
                 var eye = new Vector3(side * (width * 0.8f + 0.004f), height * 0.24f, 0.335f);
                 Eye(kit, eye, side, 0.036f, Swatch.EyeWhite);
                 Eye(kit, eye + new Vector3(side * 0.006f, 0f, 0.004f), side, 0.022f, Swatch.EyeBlack);

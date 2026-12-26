@@ -31,6 +31,7 @@ namespace Ilhado
             if (builtCells.Count == 0 || Time.time < builtTime) return;
             if (isGenerated && propsRoot != null)
             {
+                for (int i = 0; sprigField != null && i < builtSpots.Count; i++) sprigField.Refresh(builtSpots[i], builtReach, IsBuiltOver);
                 foreach (int cell in builtCells)
                 {
                     for (int b = 0; b < buckets.Count; b++)

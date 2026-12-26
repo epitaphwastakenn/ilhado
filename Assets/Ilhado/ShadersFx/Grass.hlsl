@@ -5,6 +5,7 @@
 #include "BurnMap.hlsl"
 #include "PlantWind.hlsl"
 #include "PlantShove.hlsl"
+#include "Lume.hlsl"
 
 struct Tuft
 {
@@ -21,6 +22,7 @@ float4 _GrassReach;
 float4 _GrassLight;
 float4 _GrassTip;
 float4 _GrassLook;
+float4 _GrassGlow;
 
 TEXTURE2D(_BaseMap);
 SAMPLER(sampler_BaseMap);
@@ -47,6 +49,7 @@ struct GrassVaryings
     float3 positionWS : TEXCOORD0;
     half3 normalWS : TEXCOORD1;
     half4 color : TEXCOORD2;
+    half3 glow : TEXCOORD3;
 };
 
 GrassVaryings GrassVert(GrassInput v)
@@ -82,6 +85,16 @@ GrassVaryings GrassVert(GrassInput v)
     color *= 1.0 + _GrassLook.w * (frac(tuft.tone * 3.7) - 0.5);
     if (v.uv.x > 0.0005) color = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, v.uv, 0).rgb;
     color = lerp(color, _Char.rgb, saturate(burn.r * 3.0));
+    half3 glow = 0.0;
+    UNITY_BRANCH
+    if (_GrassGlow.a > 0.0)
+    {
+        half pulse = half(0.85 + 0.15 * sin(_LumeMood.z * 0.9 + tuft.tone * 9.0) + 0.45 * smoothstep(0.72, 1.0, sin(dot(root.xz, float2(0.021, 0.013)) - _LumeMood.z * 0.23)));
+        half power = half(_GrassGlow.a * _LumeMood.x * saturate(grow)) * pulse * (1.0 + 1.6 * LumeWake(root)) * (1.0 - saturate(burn.r * 3.0));
+        half dots = half(step(0.0005, v.uv.x));
+        glow = half3(_GrassGlow.rgb) * (power * lerp(half(along * along * along), 3.4, dots)) + color * LumeAt(root + float3(0.0, 0.4, 0.0)) * (0.55 + 0.45 * along);
+    }
+    o.glow = glow;
     o.positionWS = position;
     o.normalWS = half3(normalize(up + side * 0.24));
     o.positionCS = TransformWorldToHClip(position);
@@ -91,7 +104,7 @@ GrassVaryings GrassVert(GrassInput v)
 
 half4 GrassFrag(GrassVaryings i) : SV_Target
 {
-    half3 color = FxLitLeaf(i.positionWS, normalize(i.normalWS), i.color.rgb, i.positionCS, i.color.a);
+    half3 color = FxLitLeaf(i.positionWS, normalize(i.normalWS), i.color.rgb, i.positionCS, i.color.a) + i.glow;
     return half4(FxOpaqueFog(color, i.positionCS), 1.0);
 }
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Ilhado.EditorTools
 {
-    public static class SeaLifeBuilder
+    public static partial class SeaLifeBuilder
     {
         const string meshFolder = AssetPaths.meshes + "/Mar";
         static readonly Vector2 anyDepth = new Vector2(1.2f, 14f);
@@ -23,7 +23,7 @@ namespace Ilhado.EditorTools
             var island = new SeaLifeSet { biome = Biome.Island, plants = IslandPlants(paint), fish = IslandFish(paint) };
             var tundra = new SeaLifeSet { biome = Biome.Tundra, plants = TundraPlants(paint), fish = TundraFish(paint) };
             var desert = new SeaLifeSet { biome = Biome.Desert, plants = DesertPlants(paint), fish = DesertFish(paint) };
-            water.AddComponent<SeaLife>().sets = new[] { island, tundra, desert };
+            water.AddComponent<SeaLife>().sets = new[] { island, tundra, desert, CavernLife() };
         }
 
         static Material Style(string name, float sway, float swim, float lift)

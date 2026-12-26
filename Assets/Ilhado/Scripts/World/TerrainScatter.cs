@@ -104,6 +104,7 @@ namespace Ilhado
             farForest.enabled = false;
             farForest.Begin(extent, farHandover);
             ResetCanopy();
+            BeginCavern();
             hasTrader = false;
             if (pois != null && pois.TryFind(PoiKind.Trader, out PoiInfo trader))
             {
@@ -112,6 +113,7 @@ namespace Ilhado
                 traderReach = pois.safeZoneRadius;
             }
             float placeRadius = Mathf.Min(islandRadius, boundaryRadius);
+            if (cavernFlora != null) yield return LoadPause.Run(ComposeCavern(worldSeed, pois));
             float wanted = 0f;
             for (int r = 0; r < map.scatter.Length; r++) wanted += Expected(map.scatter[r]);
             plan.Begin(LoadStep.Plants, wanted);
@@ -127,6 +129,7 @@ namespace Ilhado
             }
             DressCaves();
             yield return LoadPause.slice;
+            if (cavernFlora != null) yield return LoadPause.Run(FinishCavern(worldSeed, pois));
             long combineStart = watch.ElapsedMilliseconds;
             plan.Begin(LoadStep.Cover, farForest.chunkCount * 2f + buckets.Count * chunkCount);
             yield return LoadPause.Run(farForest.Finish(plan));
@@ -217,6 +220,8 @@ namespace Ilhado
             float clusterOffsetZ = ruleIndex * 7.3f + 5.9f;
             bool masked = rule.forestMin > 0f || rule.forestMax < 1f;
             bool sampled = rule.forestMin > 0f && CollectCells(rule.forestMin - rule.forestFade, rule.forestMax + rule.forestFade);
+            List<Vector2> region = cavernFlora != null ? RegionOf(rule.zone) : null;
+            if (region != null && region.Count == 0) yield break;
             if (sampled && candidateCells.Count == 0) yield break;
             int placed = 0;
             int maxAttempts = Mathf.Min(nodeIdStride - 1, rule.count * Mathf.Max(1, rule.attempts) + 100);
@@ -231,7 +236,18 @@ namespace Ilhado
                 }
                 float x;
                 float z;
-                if (sampled)
+                if (rule.companion.y > 0f)
+                {
+                    if (anchors.Count == 0) yield break;
+                    Companion(rule, random, out x, out z);
+                }
+                else if (region != null)
+                {
+                    Vector2 corner = region[random.Next(region.Count)];
+                    x = corner.x + (float)random.NextDouble() * regionCell;
+                    z = corner.y + (float)random.NextDouble() * regionCell;
+                }
+                else if (sampled)
                 {
                     int cell = candidateCells[random.Next(candidateCells.Count)];
                     x = forestOrigin + (cell % forestSize + (float)random.NextDouble()) * forestCellSize;
@@ -256,10 +272,16 @@ namespace Ilhado
                 float forestValue = ForestAt(x, z);
                 float chance = rule.density;
                 if (masked) chance *= Window(forestValue, rule.forestMin, rule.forestMax, rule.forestFade) * Mathf.Lerp(rule.edgeDensity, 1f, Mathf.InverseLerp(rule.forestMin, rule.forestMax, forestValue));
+                if (cavernFlora != null) chance *= CavernShare(rule.zone, x, z, height);
                 if (keep >= chance) continue;
                 Vector3 normal = GetNormal(x, z);
                 if (normal.y < minimumUp || normal.y > maximumUp) continue;
                 float slope = Mathf.Acos(Mathf.Clamp(normal.y, -1f, 1f)) * Mathf.Rad2Deg;
+                if (rule.zone == ScatterZone.Afloat)
+                {
+                    if (Moor(rule, PickVariant(forestValue, pick), x, z, yaw, scaleRoll, pois)) placed++;
+                    continue;
+                }
                 if (rule.zone != ScatterZone.Pondside && terrainShape.pondCount > 0 && terrainShape.InPond(x, z, 1f)) continue;
                 if (rule.clusterScale > 0f && paintNoise.Sample01(x * rule.clusterScale + clusterOffsetX, z * rule.clusterScale + clusterOffsetZ) < rule.clusterThreshold) continue;
                 VariantState state = PickVariant(forestValue, pick);
@@ -324,6 +346,7 @@ namespace Ilhado
                 {
                     if (blocking) MuteFootprint(x, ground, z, footprint, axis, reachAlong);
                 }
+                else if (cavernFlora != null && state.combineMesh != null) Plant(state, rule, seating.matrix);
                 else if (state.combineMesh != null) AddCombined(state, rule, seating.matrix);
                 else if (scatterBackdrop)
                 {
@@ -332,12 +355,14 @@ namespace Ilhado
                 else
                 {
                     ResourceNode node = PlaceInstance(variant.prefab, seating.position, seating.rotation, scale3, (ruleIndex + 1) * nodeIdStride + attempt);
+                    if (lume != null) lume.Add(variant.prefab.GetComponent<LumeBody>(), seating.matrix, node);
                     if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node);
                     else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));
                 }
                 if (spacingCell > 0f) spacing[SpacingKey(Mathf.FloorToInt(x / spacingCell), Mathf.FloorToInt(z / spacingCell))] = new Vector2(x, z);
                 if (blocking) AddFootprint(x, ground, z, footprint, axis, reachAlong);
                 if (canopy > 0f && rule.crownSpacing > 0f) AddCanopy(x, z, canopy);
+                if (rule.anchor) anchors.Add(new Vector3(x, z, Mathf.Max(footprint, canopy * 0.35f)));
                 placed++;
             }
             queryBuffer.Clear();
@@ -386,7 +411,7 @@ namespace Ilhado
         {
             var state = new VariantState { variant = variant, isNode = variant.prefab.GetComponent<ResourceNode>() != null };
             var renderer = variant.prefab.GetComponent<MeshRenderer>();
-            if (renderer != null) state.material = variant.farMesh != null ? terrainMaterial : renderer.sharedMaterial;
+            if (renderer != null) state.material = cavernFlora != null ? cavernFlora.flora : variant.farMesh != null ? terrainMaterial : renderer.sharedMaterial;
             ScatterSeat seat = ScatterSeat.Of(variant.prefab);
             if (seat != null && seat.kind != SeatKind.Rooted)
             {
@@ -396,7 +421,7 @@ namespace Ilhado
             if (!rule.combine || state.isNode) return state;
             var filter = variant.prefab.GetComponent<MeshFilter>();
             if (filter == null || renderer == null || filter.sharedMesh == null || renderer.sharedMaterial == null) return state;
-            state.combineMesh = SwayMesh(filter.sharedMesh, rule.sway);
+            state.combineMesh = cavernFlora != null ? filter.sharedMesh : SwayMesh(filter.sharedMesh, rule.sway);
             state.combineMaterial = renderer.sharedMaterial;
             state.loose = IsLoose(filter.sharedMesh);
             return state;

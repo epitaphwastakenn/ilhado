@@ -56,6 +56,7 @@ namespace Ilhado
         static readonly int treesId = Shader.PropertyToID("_PlantTrees");
         static readonly int grassLookId = Shader.PropertyToID("_GrassLook");
         static readonly int plantLookId = Shader.PropertyToID("_PlantLook");
+        static readonly int glowId = Shader.PropertyToID("_GrassGlow");
         static readonly int groundLookId = Shader.PropertyToID("_GroundLook");
 
         public Vector2 mediumField = new Vector2(18f, 0.6f);
@@ -79,6 +80,8 @@ namespace Ilhado
         readonly bool[] blocked = new bool[surveySide * surveySide];
         readonly Vector4[] presses = new Vector4[pressLimit];
         SceneryLibrary library;
+        AbismoFloraLibrary cavern;
+        Mesh[] shapes = new Mesh[0];
         GraphicsBuffer buffer;
         Tuft[] page = new Tuft[0];
         int pageSize;
@@ -107,6 +110,7 @@ namespace Ilhado
         void Awake()
         {
             library = SceneryLibrary.instance;
+            if (library != null) shapes = library.tufts;
             for (int i = 0; i < sorted.Length; i++) sorted[i] = new List<Tuft>(256);
         }
 
@@ -162,6 +166,7 @@ namespace Ilhado
             float power = Mathf.Clamp(wind.magnitude * 0.42f, 0.3f, 1.15f) * gale;
             windClock += Time.deltaTime * Mathf.Lerp(0.8f, 1.5f, Mathf.InverseLerp(0.3f, 2.2f, power));
             Vector2 way = new Vector2(wind.x, wind.z).normalized;
+            if (Game.terrain != null && Game.terrain.biome == Biome.Cavern) Breathe(ref way, ref power);
             Shader.SetGlobalVector(windId, new Vector4(way.x, way.y, windClock % 5000f, moving > 0 ? power : 0f));
             Vector4 trees = new Vector4(moving > 1 ? 1f : 0f, 0f, 0f, 0f);
             if (Differs(0, trees)) Shader.SetGlobalFloat(treesId, trees.x);
@@ -225,6 +230,8 @@ namespace Ilhado
             reach = field.x;
             spacing = field.y;
             biome = terrain.biome;
+            cavern = biome == Biome.Cavern ? AbismoFloraLibrary.instance : null;
+            shapes = cavern != null && cavern.tufts.Length > 0 ? cavern.tufts : library.tufts;
             int side = Mathf.CeilToInt(chunkSize / spacing);
             pageSize = side * side;
             page = new Tuft[pageSize];
@@ -332,7 +339,7 @@ namespace Ilhado
             Survey(cornerX, cornerZ, terrain);
             int side = Mathf.CeilToInt(chunkSize / spacing);
             float cell = chunkSize / side;
-            int shapes = Mathf.Min(maxShapes, library.tufts.Length);
+            int forms = Mathf.Min(maxShapes, shapes.Length);
             for (int j = 0; j < side; j++)
             {
                 for (int i = 0; i < side; i++)
@@ -360,11 +367,12 @@ namespace Ilhado
                     if (room <= 0f) continue;
                     float pick = Unit(gx, gz, 4);
                     int shape = pick < 0.6f ? 0 : pick < 0.93f ? 1 : 2;
-                    if (shape == 2 && (thick < 0.4f || !island || dead)) shape = 0;
-                    shape = Mathf.Min(shape, shapes - 1);
+                    if (shape == 2 && (thick < 0.4f || !island && cavern == null || dead)) shape = 0;
+                    shape = Mathf.Min(shape, forms - 1);
                     float size = Mathf.Lerp(heights.x, heights.y, Unit(gx, gz, 5)) * Mathf.Lerp(clumping.w, 1.24f, thick) * room;
                     if (style == GroundStyle.Yard) size *= 0.62f;
                     if (dead) size *= 1.45f;
+                    else if (cavern != null) size *= Mathf.Lerp(1.05f, 2.3f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.42f, 0.74f, SeaLife.Noise(x * 0.047f, z * 0.047f, 131))));
                     else if (!island) size *= 0.9f;
                     if (IsMown(x, z)) size *= mownSize;
                     sorted[shape].Add(new Tuft { position = new Vector3(x, ground - 0.035f, z), yaw = Unit(gx, gz, 6) * 6.2831853f, size = size, tone = Unit(gx, gz, 7), slope = new Vector2(-normal.x / normal.y, -normal.z / normal.y) });
@@ -373,6 +381,7 @@ namespace Ilhado
                 }
             }
             int write = 0;
+            Vector4 glow = cavern != null ? GlowOf(terrain, cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f) : Vector4.zero;
             Vector4 tip = TipOf(terrain.PaintAt(cornerX + chunkSize * 0.5f, cornerZ + chunkSize * 0.5f) == GroundStyle.DeadZone);
             for (int s = 0; s < sorted.Length; s++)
             {
@@ -382,6 +391,7 @@ namespace Ilhado
                 if (chunk.blocks[s] == null) chunk.blocks[s] = new MaterialPropertyBlock();
                 chunk.blocks[s].SetFloat(startId, chunk.starts[s]);
                 chunk.blocks[s].SetVector(tipId, tip);
+                chunk.blocks[s].SetVector(glowId, glow);
                 chunk.blocks[s].SetBuffer(tuftsId, buffer);
             }
             if (write == 0) return;
@@ -451,13 +461,13 @@ namespace Ilhado
                 if (chunk.bounds.SqrDistance(eye) > limit * limit) continue;
                 bool seen = InSight(chunk.bounds);
                 look.worldBounds = chunk.bounds;
-                for (int s = 0; s < library.tufts.Length && s < maxShapes; s++)
+                for (int s = 0; s < shapes.Length && s < maxShapes; s++)
                 {
                     if (chunk.counts[s] == 0) continue;
                     drawn += chunk.counts[s];
                     if (!seen) continue;
                     look.matProps = chunk.blocks[s];
-                    Graphics.RenderMeshPrimitives(look, library.tufts[s], 0, chunk.counts[s]);
+                    Graphics.RenderMeshPrimitives(look, shapes[s], 0, chunk.counts[s]);
                 }
             }
             drawnTufts = drawn;

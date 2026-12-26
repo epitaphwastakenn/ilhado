@@ -32,6 +32,8 @@ namespace Ilhado
         public GameObject hitVfx;
         public GameObject depleteVfx;
         public float vfxHeight = 1f;
+        public float girth;
+        public bool soft;
 
         Collider[] colliders;
         Renderer[] renderers;
@@ -158,10 +160,12 @@ namespace Ilhado
             var flat = new Vector3(direction.x, 0f, direction.z);
             if (flat.sqrMagnitude > 0.0001f) fallAxis = Vector3.Cross(Vector3.up, flat.normalized).normalized;
             Vector3 at = point.sqrMagnitude > 0.0001f ? point : center;
+            if (girth > 0f) at -= flat.normalized * (girth * baseScale.x);
             switch (kind)
             {
                 case ResourceKind.Wood:
-                    Sfx.PlayAt(SfxId.ChopWood, at, 1f, Random.Range(0.9f, 1.1f));
+                    Sfx.PlayAt(SfxId.ChopWood, at, soft ? 0.8f : 1f, soft ? Random.Range(0.68f, 0.8f) : Random.Range(0.9f, 1.1f));
+                    if (soft) Sfx.PlayAt(SfxId.FungusPuff, at, 0.28f, Random.Range(1.5f, 1.75f));
                     break;
                 case ResourceKind.Berry:
                     Sfx.PlayAt(SfxId.Pickup, at, 0.8f, Random.Range(1f, 1.15f));

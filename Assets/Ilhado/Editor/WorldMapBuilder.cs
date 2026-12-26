@@ -9,7 +9,7 @@ namespace Ilhado.EditorTools
             MapDefinition ilha = BuildKit.SaveAsset(Ilha(props), AssetPaths.mapIlha);
             MapDefinition tundra = BuildKit.SaveAsset(Tundra(props), AssetPaths.mapTundra);
             MapDefinition deserto = BuildKit.SaveAsset(Deserto(props), AssetPaths.mapDeserto);
-            MapDefinition abismo = BuildKit.SaveAsset(Abismo(props), AssetPaths.mapAbismo);
+            MapDefinition abismo = BuildKit.SaveAsset(Abismo(), AssetPaths.mapAbismo);
             return new[] { ilha, tundra, deserto, abismo };
         }
 
@@ -159,24 +159,11 @@ namespace Ilhado.EditorTools
             return map;
         }
 
-        static MapDefinition Abismo(WorldProps props)
+        static MapDefinition Abismo()
         {
             var map = ScriptableObject.CreateInstance<MapDefinition>();
             CavernMap.Fill(map);
-            map.scatter = new[]
-            {
-                Clustered(Forest("Arvores Petrificadas", 700, new Vector2(0.34f, 1f), 0.9f, Variant(props.deadTree, 3f, new Vector2(0.9f, 1.5f), everywhere), Variant(props.bigDeadTree, 1.4f, new Vector2(0.9f, 1.4f), everywhere)), 0.011f, 0.46f),
-                Sparse("Arvores Secas", 420, new Vector2(0f, 0.6f), 0.14f, Variant(props.deadTree, 2f, new Vector2(0.8f, 1.3f), everywhere), Variant(props.bigDeadTree, 1f, new Vector2(0.8f, 1.2f), everywhere)),
-                Rocks("Pedras", 900, 7f, Variant(props.rockTundra, 3f, new Vector2(0.7f, 1.7f), everywhere), Variant(props.slabTundra, 2f, new Vector2(0.8f, 1.6f), everywhere)),
-                Rocks("Rochas com Metal", 420, 13f, Variant(props.metalTundra, 1f, new Vector2(0.85f, 1.4f), everywhere)),
-                Bushes(props.berryBush, 380, new Vector2(0.05f, 0.9f)),
-                Boulders("Rochedos", 280, 24f, 0f, Variant(props.boulderTundra, 2f, new Vector2(0.8f, 1.6f), everywhere), Variant(props.tallBoulderTundra, 1.4f, new Vector2(0.9f, 1.6f), everywhere)),
-                Boulders("Rochedos da Encosta", 260, 16f, 16f, Variant(props.boulderTundra, 1.5f, new Vector2(0.7f, 1.5f), everywhere), Variant(props.tallBoulderTundra, 1f, new Vector2(0.8f, 1.5f), everywhere)),
-                Still(Undergrowth(props.mushrooms.prefab, 1800, new Vector2(0.3f, 1f), 0.4f, 90f, new Vector2(1.1f, 2.6f))),
-                Still(Undergrowth(props.brownMushrooms.prefab, 900, new Vector2(0.1f, 1f), 0.4f, 90f, new Vector2(1f, 2.2f))),
-                Decor(props.pebbles, 500, ScatterZone.Beach, 3f, new Vector2(0.7f, 1.4f))
-            };
-            foreach (ScatterRule rule in map.scatter) rule.maxHeight = Mathf.Max(rule.maxHeight, 140f);
+            map.scatter = AbismoFlora.Rules();
             return map;
         }
 

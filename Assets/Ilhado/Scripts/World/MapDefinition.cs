@@ -40,6 +40,9 @@ namespace Ilhado
         public float tilt;
         public int attempts = 30;
         public bool sway;
+        public bool anchor;
+        public Vector2 companion;
+        public bool loose;
     }
 
     [Serializable]

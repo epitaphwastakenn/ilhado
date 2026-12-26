@@ -53,7 +53,15 @@ namespace Ilhado
         Pondside,
         Lakeshore,
         Mountain,
-        Coast
+        Coast,
+        Grove,
+        Geodes,
+        LakeSide,
+        Terraces,
+        Wilds,
+        Settled,
+        Scorched,
+        Afloat
     }
 
     public enum GroundStyle : byte
