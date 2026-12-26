@@ -393,7 +393,7 @@ namespace Ilhado
             {
                 Collider solid = found[foundIndex];
                 found[foundIndex] = null;
-                if (solid != null && !doorLeaves.Contains(solid) && !terrain.IsCeilingCollider(solid)) AddSource(drafting, solid);
+                if (solid != null && !doorLeaves.Contains(solid) && !terrain.IsCeilingCollider(solid) && !CastleLift.Owns(solid)) AddSource(drafting, solid);
             }
             if (foundIndex >= foundCount)
             {

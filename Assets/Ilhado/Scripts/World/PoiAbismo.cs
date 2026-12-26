@@ -49,6 +49,9 @@ namespace Ilhado
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
             for (int i = 0; i < set.hums.Length; i++) Hum(b, set.hums[i]);
             for (int i = 0; i < set.vehicles.Length; i++) Vehicle(b, owner, set.vehicles[i]);
+            for (int i = 0; i < set.pockets.Length; i++) AirPockets.Add(b.World(set.pockets[i].position), b.yaw + set.pockets[i].yaw, set.pockets[i].size);
+            for (int i = 0; i < set.movers.Length; i++) Mover(b, set.movers[i]);
+            for (int i = 0; i < set.lifts.Length; i++) Lift(b, set.lifts[i]);
             yield return LoadPause.slice;
             if (depth >= deepest) yield break;
             for (int i = 0; i < set.pieces.Length; i++)
@@ -62,6 +65,40 @@ namespace Ilhado
                 yield return LoadPause.Run(Furnish(b, owner, variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length], place, yaw + child.yaw, depth + 1));
             }
             b.Frame(position, yaw);
+        }
+
+        static Transform Loose(PoiBuild b, AbismoSet.Spot spot)
+        {
+            GameObject prefab = AbismoLibrary.PieceFor(spot.kind);
+            GameObject instance = prefab != null ? b.Place(prefab, spot.position, spot.yaw) : null;
+            if (instance == null) return null;
+            foreach (AbismoSet.Skin skin in instance.GetComponent<AbismoSet>().skins)
+            {
+                Bounds room = skin.renderer.bounds;
+                room.Expand(2f);
+                AbismoReach.Add(skin.renderer, room, skin.layer == AbismoSet.furnitureLayer ? AbismoReach.furnitureReach : AbismoReach.detailReach * (skin.layer == AbismoSet.shellLayer ? 3f : 1f));
+            }
+            return instance.transform;
+        }
+
+        static void Lift(PoiBuild b, AbismoSet.Spot spot)
+        {
+            Transform cage = Loose(b, spot);
+            if (cage != null) CastleLift.Raise(cage, spot.size.x, spot.size.z);
+        }
+
+        static void Mover(PoiBuild b, AbismoSet.Spot spot)
+        {
+            Transform whole = Loose(b, spot);
+            if (whole == null) return;
+            Transform moving = new GameObject("Movel").transform;
+            moving.SetParent(whole, false);
+            for (int i = whole.childCount - 1; i >= 0; i--)
+            {
+                Transform child = whole.GetChild(i);
+                if (child != moving && child.GetComponent<Collider>() == null) child.SetParent(moving, true);
+            }
+            CastleMotion.Bring(moving, (CastleMove)Mathf.Clamp(Mathf.RoundToInt(spot.size.x), 0, 4), spot.size.y, spot.size.z);
         }
 
         static void Skins(AbismoSet set)

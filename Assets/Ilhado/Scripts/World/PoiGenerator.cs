@@ -739,6 +739,7 @@ namespace Ilhado
             for (int i = 0; i < staticObjects.Count; i++) Discard(staticObjects[i]);
             staticObjects.Clear();
             AbismoPlaces.Clear();
+            AirPockets.Clear();
             AbismoReach.Clear();
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
             ownedMeshes.Clear();

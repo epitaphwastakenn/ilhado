@@ -59,7 +59,7 @@ namespace Ilhado
             }
         }
 
-        public static float HeightAt(Vector3 position) => HeightAt(position.x, position.z);
+        public static float HeightAt(Vector3 position) => AirPockets.LevelAt(position, out float pool) ? pool : HeightAt(position.x, position.z);
 
         public static float HeightAt(float x, float z)
         {

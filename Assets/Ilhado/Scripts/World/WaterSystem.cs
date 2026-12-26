@@ -109,6 +109,11 @@ namespace Ilhado
             if (murk != null) murk.enabled = visible;
         }
 
+        public void ClearMurk(bool clear)
+        {
+            if (murk != null && canRender && WaterSurface.isReady && murk.enabled == clear) murk.enabled = !clear;
+        }
+
         WaterLook LookFor(Biome biome)
         {
             for (int i = 0; i < looks.Length; i++)

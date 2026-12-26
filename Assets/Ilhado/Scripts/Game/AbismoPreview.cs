@@ -187,6 +187,9 @@ namespace Ilhado
             set.hums = Take(spots, "som");
             set.views = Take(spots, "vista");
             set.vehicles = Take(spots, "veiculo");
+            set.pockets = Take(spots, "seco");
+            set.lifts = Take(spots, "elevador");
+            set.movers = Take(spots, "movel");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             return root;
         }

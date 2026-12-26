@@ -37,6 +37,7 @@ namespace Ilhado
         public static bool Deep(Vector3 position, float column)
         {
             TerrainGenerator terrain = Game.terrain;
+            if (AirPockets.IsDry(position)) return false;
             return terrain != null && terrain.isGenerated && terrain.GetHeight(position.x, position.z) < terrain.WaterLevelAt(position.x, position.z) - column;
         }
 

@@ -62,6 +62,7 @@ namespace Ilhado
             Vector3 eye = transform.position;
             depth = WaterSurface.HeightAt(eye) - eye.y;
             isUnder = depth > 0f && WaterRules.Deep(eye, 0f);
+            if (AirPockets.count > 0 && WaterSystem.instance != null) WaterSystem.instance.ClearMurk(AirPockets.IsDry(eye));
             muffle = Mathf.MoveTowards(muffle, isUnder ? 1f : 0f, dt * 5f);
             Apply(dt);
             Surf(eye, dt);

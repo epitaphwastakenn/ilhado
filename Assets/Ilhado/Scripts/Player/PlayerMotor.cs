@@ -482,7 +482,7 @@ namespace Ilhado
             FloatStep(stats, control, dt);
 
             RideDraft(dt);
-            Vector3 push = BoundaryPush(dt) + WhirlStep(dt);
+            Vector3 push = BoundaryPush(dt) + WhirlStep(dt) + LiftStep(dt);
             Vector3 shoved = KnockStep(dt);
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * dt + push + shoved;
             Vector3 before = transform.position;

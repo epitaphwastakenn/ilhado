@@ -523,6 +523,7 @@ namespace Ilhado
                     return SfxId.StepHard;
             }
             if (!Game.worldReady) return SfxId.StepHard;
+            if (AirPockets.IsDry(feet)) return SfxId.StepHard;
             if (feet.y < Game.terrain.WaterLevelAt(feet.x, feet.z) - .05f) return SfxId.StepWater;
             if (Game.terrain.TrySwatchAt(feet.x, feet.z, out Swatch ground))
             {
