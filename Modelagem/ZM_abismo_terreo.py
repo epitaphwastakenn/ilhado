@@ -85,7 +85,7 @@ def saguao():
     P.esqueleto(5.72, y, 28.05, 270, seed=3, pose='sentado', roupa='ClothNavy')
     for i, (x, z, c) in enumerate(((2.7, 21.4, 'Leather'), (2.85, 22.1, 'ClothNavy'), (2.62, 23.5, 'CastleBanner'), (2.8, 24.4, 'KhakiDark'), (2.7, 25.6, 'PaintGreen'), (2.6, 27.9, 'ClothBrown'))): P.mala_leve(x, y, z, 90 + i * 7 - 18, cor=c, seed=i % 3)
     par('lembrancas', 'saguao', 'l', 23.4, seed=2)
-    poe('malote', -2.62, y, 20.1, 14, seed=1)
+    poe('malote', -2.5, y, 20.02, 14, seed=1)
     poe('emblema_chao', -1.4, y, 31.4, 0, seed=1)
     lustre_lume(0, s.topo + 2.0, 26.4, 0, seed=3, cai=3.6, r=2.3)
     fixa('corte_caverna', 'saguao', 'n', 0, A1 - T + 1.72, w=4.4, h=2.9)

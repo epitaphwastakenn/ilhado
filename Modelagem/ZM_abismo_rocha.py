@@ -148,8 +148,25 @@ def talha(k, campo, caixa, cor, passo=1.0, fecha=True, bocas=(), fora=(), so=Non
             continue
         f.smooth = True
         f.material_index = k.slot(cor(f.calc_center_median(), f.normal))
+    varre(k, antes)
     for v in [v for v in k.bm.verts if not v.link_faces]: k.bm.verts.remove(v)
     return k
+
+
+def varre(k, antes, minimo=0.5):
+    resta = {f for f in k.bm.faces if f not in antes}
+    while resta:
+        ilha, pilha = [], [resta.pop()]
+        while pilha:
+            f = pilha.pop()
+            ilha.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in resta:
+                        resta.discard(g)
+                        pilha.append(g)
+        if sum(f.calc_area() for f in ilha) < minimo:
+            for f in ilha: k.bm.faces.remove(f)
 
 
 def recorta_prisma(k, antes, pts, y0, y1):
@@ -200,7 +217,7 @@ def recorta_prisma(k, antes, pts, y0, y1):
 
 contrafortes = [
     (-9.5, 7.0, 10.5, 12.5, 21.5, 0.24, 8), (0.5, 1.5, 10.0, 11.0, 27.0, 0.22, -6), (12.0, 4.0, 11.5, 14.5, 18.5, 0.20, 8), (-20.0, 1.0, 10.5, 12.5, 19.0, 0.26, -10), (-31.5, -4.5, 12.0, 14.0, 14.2, 0.24, 8), (-41.0, -13.0, 10.5, 15.0, 9.6, 0.34, 12), (-42.5, 0.4, 7.6, 8.0, 7.2, 0.34, 0),
-    (-19.5, -21.0, 11.0, 15.5, 25.5, 0.30, 14), (-22.0, -36.0, 14.5, 14.0, 17.5, 0.36, 24), (-4.0, -40.5, 15.0, 12.5, 18.5, 0.34, -8), (0.0, -19.0, 18.0, 18.5, 15.0, 0.03, 0), (20.5, -13.5, 11.0, 14.0, 16.5, 0.28, -10), (32.0, -19.5, 13.0, 13.5, 11.2, 0.30, 14), (41.2, -20.0, 10.2, 13.6, 9.4, 0.22, 6), (30.0, -34.0, 12.0, 11.0, 7.2, 0.42, 30), (-35.0, -27.0, 13.0, 13.0, 11.4, 0.38, -20), (-13.2, -4.4, 7.4, 7.6, 14.0, 0.18, 0), (-44.4, 31.0, 4.4, 4.4, 3.6, 0.26, 10), (45.8, -31.4, 4.8, 4.8, 4.2, 0.26, 0), (20.5, -3.0, 8.5, 9.0, 13.5, 0.14, 0)]
+    (-19.5, -21.0, 11.0, 15.5, 25.5, 0.30, 14), (-22.0, -36.0, 14.5, 14.0, 17.5, 0.36, 24), (-4.0, -40.5, 15.0, 12.5, 18.5, 0.34, -8), (0.0, -19.0, 18.0, 18.5, 15.0, 0.03, 0), (20.5, -13.5, 11.0, 14.0, 16.5, 0.28, -10), (32.0, -19.5, 13.0, 13.5, 11.2, 0.30, 14), (41.2, -20.0, 10.2, 13.6, 9.4, 0.22, 6), (30.0, -34.0, 12.0, 11.0, 7.2, 0.42, 30), (-35.0, -27.0, 13.0, 13.0, 11.4, 0.38, -20), (-13.2, -4.4, 7.4, 7.6, 14.0, 0.18, 0), (-44.4, 31.0, 4.4, 4.4, 3.6, 0.26, 10), (46.0, -32.0, 5.6, 5.4, 4.6, 0.26, 20), (20.5, -3.0, 8.5, 9.0, 13.5, 0.14, 0)]
 
 
 def bloco_rochoso(x, y, z):
@@ -251,7 +268,7 @@ def macico(x, y, z):
     longe_do_core = np.hypot(x, z - eixo_core[1])
     f = np.maximum(f, np.where(longe_do_core > 14.9, (escombro(x, z) - y) * 0.9, -40.0))
     raio = np.hypot(x, z)
-    return np.minimum(f, (54.6 - raio) * 1.2)
+    return np.minimum(f, (54.6 + 5.6 * np.exp(-((x - 46.2) ** 2 + (z + 32.2) ** 2) / 46.0) - raio) * 1.2)
 
 
 def cor_macico(p, n):

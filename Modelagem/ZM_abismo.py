@@ -28,7 +28,7 @@ def volumes():
     for s in salas.values():
         if s.externa or s.y > -1: continue
         x0, x1, z0, z1 = s.caixa
-        cova(x0, x1, z0, z1, max(-15.88, s.y), 2.2 if s.nome == 'plano' else 3.0, 0.6)
+        cova(x0, x1, z0, z1, max(-15.88, s.y), 3.1 if s.nome == 'plano' else 3.0, 0.6)
     cova(-43.4, -21.0, 6.0, 25.0, S3, 2.6, 0.6)
     cova(-41.0, -21.0, 22.0, 31.4, S3, 2.6, 0.6)
     cova(-38.0, -20.0, -20.0, 10.0, S3, 2.6, 0.6)
