@@ -32,6 +32,7 @@ def mastro_antena(b, x, y, z, h=7.0, pratos=1, luz_='NadirRed', seed=1, estais=T
             for i in range(n): b.d.tube(p(i, h * j / m), p(i + 1, h * (j + 1) / m), 0.014, None, 3, 'SteelGrayDark', (False, False))
         b.k.tijolo(-0.4, -0.1, -0.4, 0.4, 0.14, 0.4, 'Concrete', sem='b')
         b.solido(-0.22, 0, -0.22, 0.22, h, 0.22)
+        b.k.tijolo(-0.22, h - 0.03, -0.22, 0.22, h + 0.02, 0.22, 'SteelGrayDark')
         b.k.tube((0, h, 0), (0, h + 1.6, 0), 0.025, 0.012, 4, 'MetalLight')
         b.g.blob((0, h + 0.12, 0), 0.09, luz_, 0)
         for i in range(pratos): prato_antena(b, 0.0, h * 0.82 - i * 1.5, 0.0, rng.uniform(0, 360), 25, 0.62)

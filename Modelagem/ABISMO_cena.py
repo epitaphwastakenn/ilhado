@@ -78,7 +78,7 @@ class Cena:
             if tipo == 'casca' and dono == 0: self.cascas = getattr(self, 'cascas', []) + [p.campos[1]]
             if len(p.campos) < 7: continue
             s = tuple(float(q) for q in p.campos[3:6])
-            m = dict(tipo=tipo, tag=p.campos[1], p=gira(p.pivo, yaw) + onde, yaw=float(p.campos[2]) + yaw, s=s, dono=dono)
+            m = dict(tipo=tipo, tag=p.campos[1], p=gira(p.pivo, yaw) + onde, yaw=float(p.campos[2]) + yaw + (180 if tipo == 'caixa' and nome.startswith('ABISMO') else 0), s=s, dono=dono)
             if tipo == 'peca' and filhos:
                 achou = p.campos[1]
                 if not os.path.exists(os.path.join(modelos, 'ABISMO', achou + '.bytes')): continue

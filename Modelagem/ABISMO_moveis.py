@@ -1422,6 +1422,7 @@ def carroca(b, x, y, z, yaw=0, carga='barris', quebrada=False, cor='PlankDark'):
             for s in (-1, 1): k.tijolo(s * 0.5 - 0.06, 0.55, 0.0, s * 0.5 + 0.06, 0.7, 0.2, 'WoodDark')
         for s in (-1, 1):
             with b.frame(s * 0.92, 0.62 if not (quebrada and s > 0) else 0.2, 0.1, 90, 0, 0 if not (quebrada and s > 0) else 70): roda(b, 0, 0, 0, 0.62)
+        k.tube((-0.92, 0.62, 0.1), (0.92, 0.2 if quebrada else 0.62, 0.1), 0.045, None, 5, 'WoodDark')
         b.solido(-0.8, 0.3, -1.3, 0.8, 1.2, 1.3)
 
 

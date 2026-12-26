@@ -556,6 +556,21 @@ def arcada(b, a, c, y0, h, n, w=None, alto=None, t=0.6, tipo='ogiva', e='castelo
                 for y, hh, g, cor in ((alto - s - 0.24, 0.26, 0.09, 'CastleStoneLight'), (0.0, 0.32, 0.08, 'CastleStoneDark')): b.d.tijolo(u0 - (g if i > 0 else 0), y, -t / 2 - g, u1 + (g if i < n else 0), y + hh, t / 2 + g, cor, sem='b' if y == 0 else '')
 
 
+def friso_torre(b, casca, f, y0, ruinas):
+    n = len(casca)
+    fica = [i not in ruinas or min(v for _, v in ruinas[i]) + y0 > f + 0.24 for i in range(n)]
+    if all(fica): return fita(b, casca, f, 0.24, 0.12, 'CastleStoneLight', True, 'd')
+    direto = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(casca, casca[1:] + casca[:1])) * sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(horario(casca), horario(casca)[1:] + horario(casca)[:1])) > 0
+    comeco = fica.index(False)
+    trecho = []
+    for k in range(comeco, comeco + n + 1):
+        i = k % n
+        if fica[i]: trecho = (trecho or [casca[i]]) + [casca[(i + 1) % n]]
+        elif trecho:
+            fita(b, trecho if direto else trecho[::-1], f, 0.24, 0.12, 'CastleStoneLight', False, 'd')
+            trecho = []
+
+
 def torre(b, x, z, r, y0, y1, t=0.8, n=None, giro=0.0, furos=(), fora='castelo', dentro='sala', topo='cone', pe=None, frisos=(), telhado_=None, h_telhado=None, bandeira=None, ruina=None, seed=1, musgo=0.0, pontilha=True, pula=(), solido=True, sai=0.5, falhas=0.0, chao_topo=True, furo_topo=None):
     n = n or lados_de(r)
     eixo = poligono(x, z, (r - t / 2) / math.cos(math.pi / n), n, giro)
@@ -570,7 +585,7 @@ def torre(b, x, z, r, y0, y1, t=0.8, n=None, giro=0.0, furos=(), fora='castelo',
         ruinas = {i: [(0, np_interp(i / n, perfil)), (1, np_interp((i + 1) / n, perfil))] for i in range(n)}
     paredes(b, eixo, y0, y1 - y0, t, fs, fora=fora, dentro=dentro, seed=seed, ruinas=ruinas, musgo=musgo, pula=pula, solido=solido, tampa=bool(ruina) or topo == 'nada')
     if pe: talude(b, casca, y0 - pe.get('fundo', 0.0), y0 + pe.get('alto', 2.0), pe.get('sai', 0.7), pe.get('e', 'fundacao'), seed=seed, abre=[(f['x'], f['z'], f['w'] + 0.7) for f in fs if f['lo'] < y0 + 0.5 and f['tipo'] in soltos] + list(pe.get('abre', ())))
-    for f in frisos: fita(b, casca, f, 0.24, 0.12, 'CastleStoneLight', True, 'd')
+    for f in frisos: friso_torre(b, casca, f, y0, ruinas if ruina and not callable(ruina) else {})
     if ruina: return casca
     if topo in ('ameias', 'cone_ameias'):
         matacaes(b, casca, y1, sai, 0.95, 1.0)

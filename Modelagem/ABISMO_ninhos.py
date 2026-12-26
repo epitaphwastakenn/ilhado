@@ -185,8 +185,8 @@ def ninho_morcego():
     mer(e, 'esqueleto', 1.7, 0.02, -4.55, 0, 3, pose='sentado', roupa='nenhuma')
     capacete(e, 2.6, 0.0, -3.7, -20, 14)
     luz(e, 2.6, 0.42, -3.3, 'TorchGlow', 6.0, 1.7, 0.22, 2.2)
-    caixa(e, 3.6, 0, -4.5, 160, 'mina')
-    caixa(e, -5.9, 0, -0.6, 80, 'mina')
+    caixa(e, 3.4, 0, -4.0, 160, 'mina')
+    caixa(e, -5.2, 0, 0.3, 80, 'mina')
     caixote(e, 4.8, 0, -3.3, 25, seed=4)
     ossada(e, 0.4, 0, -0.4, 5, 7, 1.0)
     ossada(e, -2.0, 0, -4.1, 8, 5, 0.8)
@@ -385,9 +385,8 @@ def chapeu(b, x, y, z, R, H, alto, tons=('FungusCap', 'FungusCapDark'), seed=1, 
         k.pol(copa[-1], tons[0])
         for i in range(n):
             t0, t1 = math.tau * i / n, math.tau * (i + 1) / n
-            m = (t0 + t1) / 2
             p = lambda t, r, yy: (math.sin(t) * R * r, h0 + yy, math.cos(t) * R * r)
-            b.g.quad(p(t1, 0.98, 0.0), p(t0, 0.98, 0.0), p(t0, haste * 0.95, H * 0.16), p(t1, haste * 0.95, H * 0.16), 'FungusGlow' if i % 2 else 'LumeTeal')
+            b.g.quad(copa[0][(i + 1) % n], copa[0][i], p(t0, haste * 0.95, H * 0.16), p(t1, haste * 0.95, H * 0.16), 'FungusGlow' if i % 2 else 'LumeTeal')
         for i in range(pintas):
             v = rng.uniform(0.16, 0.86)
             r = np.interp(v, [q[1] for q in perfil], [q[0] for q in perfil])
@@ -525,11 +524,11 @@ def ninho_teia():
     luz(o, 5.6, 1.0, 1.2, 'LumeViolet', 7, 1.4, 0.06, 0.7)
     ossada(o, 0.8, 0, -1.2, 21, 9, 1.4)
     ossada(o, -3.6, 0, 2.4, 22, 6, 1.0)
-    caixa(o, 1.7, 0, -5.4, 20, 'mina')
+    caixa(o, 1.6, 0, -4.5, 20, 'mina')
     caixa(o, 5.2, 0, 2.6, -60, 'mina')
     for i in range(5):
         a = i * 1.25
-        fio(o, (1.7 + math.cos(a) * 0.4, 0.55, -5.4 + math.sin(a) * 0.3), (1.7 + math.cos(a) * 1.5, 0.02, -5.4 + math.sin(a) * 1.4), 0.03, 0.016, 3, 'LumeWhite', i % 2 == 0)
+        fio(o, (1.6 + math.cos(a) * 0.5, 0.5, -4.5 + math.sin(a) * 0.45), (1.6 + math.cos(a) * 1.5, 0.02, -4.5 + math.sin(a) * 1.4), 0.03, 0.016, 3, 'LumeWhite', i % 2 == 0)
     barraca_rasgada(o, -1.8, 0, 5.4, 150, 'ClothOlive', 'ClothBrown', 9)
     fogueira_apagada(o, 1.4, 0, 5.0, 11)
     for i, (x, z, r, s) in enumerate(((9.6, -5.6, 1.5, 0.9), (-9.6, -4.4, 1.5, 1.0), (3.4, -9.6, 1.5, 0.9), (-10.2, 8.0, 1.0, 0.6), (10.6, 7.4, 1.1, 0.7))): pedras(o, x, 0, z, r, 5, s, 120 + i)
@@ -623,7 +622,7 @@ def ninho_lume():
     fogueira_apagada(f, -2.0, 0, 7.4, 15)
     capacete(f, -0.9, 0, 6.5, 30, 20)
     luz(f, -0.9, 0.45, 6.9, 'TorchGlow', 6, 1.6, 0.2, 2.1)
-    caixa(f, 6.9, 0, -0.6, -70, 'mina')
+    caixa(f, 5.55, 0, -0.35, -70, 'mina')
     ossada(f, 3.6, 0, 6.4, 33, 6, 0.9)
     saque(f, -3.0, 0, 5.8, 0, 'General')
     saque(f, 5.0, 0, 5.2, 0, 'Kitchen')

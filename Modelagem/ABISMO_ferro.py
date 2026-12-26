@@ -27,9 +27,10 @@ def cerca_tela(b, a, c, h=2.6, arame=True, cor='SteelGrayDark'):
             for x0, x1 in ((u0, u1), (u1, u0)):
                 d = Vector((x1 - x0, h - 0.12)).normalized()
                 o = Vector((-d.y, d.x)) * 0.011
-                f = [(x0 - o.x, 0.1 - o.y, 0), (x1 - o.x, h - 0.02 - o.y, 0), (x1 + o.x, h - 0.02 + o.y, 0), (x0 + o.x, 0.1 + o.y, 0)]
-                b.d.pol(f, 'SteelGrayLight')
-                b.d.pol(f[::-1], 'SteelGrayLight')
+                f = [(x0 - o.x, 0.1 - o.y), (x1 - o.x, h - 0.02 - o.y), (x1 + o.x, h - 0.02 + o.y), (x0 + o.x, 0.1 + o.y)]
+                f = f if (f[1][0] - f[0][0]) * (f[2][1] - f[0][1]) > (f[1][1] - f[0][1]) * (f[2][0] - f[0][0]) else f[::-1]
+                b.d.pol([(*q, 0.004) for q in f], 'SteelGrayLight')
+                b.d.pol([(*q, -0.004) for q in f[::-1]], 'SteelGrayLight')
         if arame:
             for v, z in ((h + 0.14, 0.1), (h + 0.38, 0.29)): b.d.tube((0, v, z), (L, v, z), 0.012, None, 3, 'SteelGrayLight', (False, False))
         b.solido(0, 0, -0.05, L, h, 0.05)
@@ -109,7 +110,8 @@ def container_mer(b, x, y, z, yaw=0, cor='AirlinerTeal', comp=6.0, aberto=True, 
                 if i % 2: continue
                 z0 = -comp / 2 + 0.15 + (comp - 0.3) * i / n
                 b.d.tijolo(min(s * w / 2, s * (w / 2 + 0.045)), 0.2, z0, max(s * w / 2, s * (w / 2 + 0.045)), h - 0.2, z0 + (comp - 0.3) / n, cor, sem='b' + ('e' if s > 0 else 'd'))
-            with b.frame(s * (w / 2 + 0.05), h * 0.55, 0, s * 90): escrita(b, texto, 0, 0, 0, 0, 0.62, 'EyeWhite', largura=comp * 0.6)
+            b.d.tijolo(min(s * w / 2, s * (w / 2 + 0.052)), h * 0.55 - 0.42, -comp * 0.33, max(s * w / 2, s * (w / 2 + 0.052)), h * 0.55 + 0.42, comp * 0.33, cor, sem='e' if s > 0 else 'd')
+            with b.frame(s * (w / 2 + 0.056), h * 0.55, 0, s * 90): escrita(b, texto, 0, 0, 0, 0, 0.62, 'EyeWhite', largura=comp * 0.6)
             b.solido(min(s * w / 2, s * (w / 2 - 0.12)), 0, -comp / 2, max(s * w / 2, s * (w / 2 - 0.12)), h, comp / 2)
         b.k.tijolo(-w / 2, 0.0, -comp / 2, w / 2, 0.14, comp / 2, 'SteelGrayDark')
         b.k.tijolo(-w / 2, h - 0.12, -comp / 2, w / 2, h, comp / 2, tom(cor) if cor in sombras else cor)
@@ -122,7 +124,7 @@ def container_mer(b, x, y, z, yaw=0, cor='AirlinerTeal', comp=6.0, aberto=True, 
         for s in (-1, 1):
             giro_ = (100 if s > 0 else -100) if aberto and (s > 0 or rng.random() < 0.5) else 0
             with b.frame(s * (w / 2 - 0.04), 0, comp / 2, giro_ * 1):
-                a, c = sorted((0, -s * (w / 2 - 0.06)))
+                a, c = sorted((0, -s * (w / 2 - 0.042)))
                 b.k.tijolo(a, 0.14, -0.05, c, h - 0.12, 0.05, cor)
                 for q in (0.3, 0.75): b.d.tube(((a + c) / 2 + (q - 0.5) * 0.8, 0.2, 0.08), ((a + c) / 2 + (q - 0.5) * 0.8, h - 0.2, 0.08), 0.025, None, 5, 'MetalLight')
                 b.solido(a, 0.14, -0.06, c, h - 0.12, 0.06)
@@ -149,6 +151,7 @@ def heliponto(b, x, z, r=8.5, y=0.25):
 
 def biruta(b, x, y, z, h=5.0):
     b.k.tube((x, y, z), (x, y + h, z), 0.06, 0.04, 5, 'EyeWhite')
+    for s in (-1, 1): b.d.tube((x, y + h - 0.12, z), (x + 0.12, y + h - 0.12 + s * 0.23, z), 0.012, None, 4, 'MetalLight')
     pts = [(x + 0.1 + i * 0.42, y + h - 0.12 - (i / 5) ** 2 * 0.7, z) for i in range(6)]
     b.d.path(pts, [0.24 - i * 0.026 for i in range(6)], 7, 'JumpOrange', (False, False), smooth=True)
     b.d.path(pts, [0.225 - i * 0.026 for i in range(6)], 7, 'EyeWhite', (False, False), smooth=True)
@@ -208,13 +211,13 @@ def torre_guarda(b, x, z, yaw=0, h=5.0, quem='escavador', seed=1):
         trelica(b, -1.4, 1.4, -1.4, 1.4, 0.2, h, 2.4, 0.1, 0.045)
         for sx in (-1, 1):
             for sz in (-1, 1): b.solido(sx * 1.4 - 0.12, 0, sz * 1.4 - 0.12, sx * 1.4 + 0.12, h, sz * 1.4 + 0.12)
-        b.k.tijolo(-1.8, h, -1.8, 1.8, h + 0.14, 1.8, 'MetalPlateDark', topo='MetalPlate')
+        b.k.tijolo(-1.8, h - 0.16, -1.8, 1.8, h + 0.14, 1.8, 'MetalPlateDark', topo='MetalPlate')
         b.solido(-1.8, h, -1.8, 1.8, h + 0.14, 1.8)
         for (a, c) in (((-1.75, 1.75), (1.75, 1.75)), ((1.75, 1.75), (1.75, -1.75)), ((-1.75, -1.75), (-1.75, 1.75)), ((1.75, -1.75), (0.5, -1.75))):
             muro(b, a, c, h + 0.14, 1.0, 0.07, [], fora='chapa', dentro='chapa', pedras=False, fecha=(True, True))
         for sx in (-1, 1):
             for sz in (-1, 1): tubo(b, (sx * 1.7, h, sz * 1.7), (sx * 1.7, h + 2.5, sz * 1.7), 0.05)
-        piramide(b, -1.7, 1.7, -1.7, 1.7, h + 2.5, 0.7, estilo('liso', base='SteelGrayDark', tons=('SteelGrayDark',), raros=('SteelGrayDark',), topo='SteelGrayLight'), 0.3, 0, seed, False, None, None)
+        piramide(b, -1.7, 1.7, -1.7, 1.7, h + 2.5, 0.7, estilo('liso', base='SteelGrayDark', tons=('SteelGrayDark',), raros=('SteelGrayDark',), topo='SteelGrayLight'), 0.3, 0, seed, False, None, estilo('liso', base='SteelGrayDark'))
         with b.frame(1.2, h + 1.25, 1.7, 0, 20):
             b.d.box((0, 0.12, 0.1), (0.4, 0.4, 0.36), 'SteelGrayDark', bevel=0.04)
             b.g.tijolo(-0.15, -0.03, 0.28, 0.15, 0.27, 0.295, 'Frost', sem='t')
@@ -301,7 +304,7 @@ def guindaste_portico(b, x, z, yaw=0, w=9.0, h=6.2, carro=1.6, gancho=2.4):
         for d in (-0.08, 0.08): b.d.tube((carro, h + 0.2, d), (carro, gancho + 0.4, d), 0.015, None, 4, 'MetalLight', (False, False))
         b.d.box((carro, gancho + 0.3, 0), (0.24, 0.3, 0.2), 'Hazard', bevel=0.03)
         b.d.path([(carro, gancho + 0.15, 0), (carro, gancho - 0.08, 0), (carro + 0.12, gancho - 0.16, 0), (carro + 0.17, gancho - 0.02, 0)], 0.03, 5, 'MetalLight', smooth=False)
-        placa_mer(b, 'CARGA MÁX. 8 T', 0, h, 0.58, 0, 2.2, 0.4, 'ClothBlack', 'Hazard')
+        placa_mer(b, 'CARGA MÁX. 8 T', 0, h, 0.5, 0, 2.2, 0.4, 'ClothBlack', 'Hazard')
 
 
 def boca_mina(b, x, z, yaw=0, fundo=9.0, seed=1, w=3.4, h=3.2, saida=False, rocha='CavernRock', loot='mina', aceso=True):
@@ -320,7 +323,7 @@ def boca_mina(b, x, z, yaw=0, fundo=9.0, seed=1, w=3.4, h=3.2, saida=False, roch
             b.k.blob((rng.uniform(-0.6, 0.6), h + 1.9, zz), (3.0, 1.9, 1.9), rng.choice((rocha, 'CavernRockDark')), 0, 0.18, rng.randrange(999))
         for s in (-1, 1):
             b.solido(s * (w / 2 + 0.05) - (0 if s > 0 else 3.4), 0, -fundo - 1.0, s * (w / 2 + 0.05) + (3.4 if s > 0 else 0), h + 2.2, -0.9)
-            b.k.quad(*[(s * (w / 2 + 0.05), y_, z_) for y_, z_ in (((-0.1, -fundo), (-0.1, -0.6), (h, -0.6), (h, -fundo)) if s < 0 else ((-0.1, -0.6), (-0.1, -fundo), (h, -fundo), (h, -0.6)))], 'CavernRockDark')
+            b.k.quad(*[(s * (w / 2 + 0.05), y_, z_) for y_, z_ in (((-0.1, -fundo), (-0.1, -0.6), (h, -0.6), (h, -fundo)) if s > 0 else ((-0.1, -0.6), (-0.1, -fundo), (h, -fundo), (h, -0.6)))], 'CavernRockDark')
         b.solido(-w / 2 - 3.4, h, -fundo - 1.0, w / 2 + 3.4, h + 2.4, -0.9)
         b.k.quad((-w / 2 - 0.1, h, -fundo), (w / 2 + 0.1, h, -fundo), (w / 2 + 0.1, h, -0.6), (-w / 2 - 0.1, h, -0.6), 'CavernRockDark')
         for i in range(4):
@@ -337,8 +340,8 @@ def boca_mina(b, x, z, yaw=0, fundo=9.0, seed=1, w=3.4, h=3.2, saida=False, roch
         cristais(b, -w / 2 + 0.3, 0, -fundo * 0.55, 0.5, 1.1, 6, seed=seed, alcance=5.0)
         cristais(b, w / 2 - 0.1, 1.7, -fundo * 0.38, 0.4, 0.8, 5, seed=seed + 3, yaw=-90, pitch=0, roll=70)
         if aceso:
-            with interno(b): lanterna(b, 0.5, h - 1.0, -2.6, 0, 'teto', alcance=8, forca=1.8, haste=0.4)
-        if loot: caixa(b, -0.6, 0.02, -fundo + 2.6, 0, loot)
+            with interno(b): lanterna(b, 0.5, h - 1.0, -2.6, 0, 'teto', alcance=8, forca=1.8, haste=0.62)
+        if loot: caixa(b, -w / 2 + 0.72, 0.02, -fundo + 2.9, 90, loot)
 
 
 def comando(b):
@@ -472,6 +475,8 @@ def oficina(b, x, z, yaw=0):
         mer(b, 'barril', -4.5, 0.08, 3.1, 40, 3, cor='HullRed', simbolo='fogo')
         for q in (-2.4, 2.4):
             b.g.tijolo(q - 0.7, h - 0.02, -0.14, q + 0.7, h + 0.03, 0.14, 'Flash', sem='c')
+            b.d.tijolo(q - 0.74, h + 0.03, -0.17, q + 0.74, h + 0.1, 0.17, 'SteelGrayDark')
+            for s in (-1, 1): b.d.tube((q + s * 0.6, h + 0.08, 0), (q + s * 0.6, h + 1.15, 0), 0.02, None, 4, 'SteelGrayDark', (False, False))
             luz(b, q, h - 0.4, 0.4, 'Flash', 10, 2.0, 0.05)
         b.marca('veiculo', 'carro', 0.2, 0.1, 1.2, 0)
         caixa(b, 4.3, 0.08, -0.6, -90, 'militar')
@@ -684,6 +689,7 @@ def galpao(b, x, z, yaw=0, w=9.0, d=15.0, h=4.8, seed=1, nome='ENVASE'):
         for j in range(3):
             zz = -d / 3 + j * d / 3
             b.g.tijolo(-0.8, h - 0.35, zz - 0.14, 0.8, h - 0.3, zz + 0.14, 'Flash', sem='c')
+            b.d.tijolo(-0.84, h - 0.3, zz - 0.17, 0.84, h - 0.02, zz + 0.17, 'SteelGrayDark')
             luz(b, 0, h - 0.8, zz, 'Flash', 9, 1.9, 0.05)
 
 
@@ -705,7 +711,7 @@ def tanque_lume(b, x, z, h=6.4, r=1.7, brilho='LumeCyan'):
         for s, yy in ((-1, 1.0), (1, 1.5)): b.d.path([(s * r, yy, 0), (s * (r + 0.9), yy, 0), (s * (r + 0.9), 0.35, 0.0)], 0.12, 8, 'LabTeal')
         luz(b, 0, h * 0.5, r + 1.4, brilho, 13, 2.4, 0.04, 0.6)
         luz(b, 0, h * 0.5, -r - 1.4, brilho, 13, 2.4, 0.04, 0.6)
-        placa_mer(b, 'LUME BRUTO', 0, 0.98, r + 0.3, 0, 1.6, 0.4, 'Hazard', 'ClothBlack')
+        placa_mer(b, 'LUME BRUTO', 0, 0.98, (r + 0.15) * 0.975 + 0.035, 0, 1.6, 0.4, 'Hazard', 'ClothBlack')
 
 
 def manchas(b, pontos, seed=1, y=0.022):
@@ -754,7 +760,7 @@ def base_elevador(b):
             b.k.tijolo(-3.0, 3.7, -3.0, 3.0, 3.9, 3.0, 'SteelGrayDark')
             b.solido(-3.0, 3.7, -3.0, 3.0, 3.9, 3.0)
             b.d.tube((-1.4, 1.2, -0.6), (1.4, 1.2, -0.6), 0.75, None, 14, 'SteelGrayDark')
-            for i in range(9): b.d.tube((-1.2 + i * 0.3, 1.2, -0.6), (-1.05 + i * 0.3, 1.2, -0.6), 0.82, None, 14, 'MetalDark', (False, False))
+            for i in range(9): b.d.tube((-1.2 + i * 0.3, 1.2, -0.6), (-1.05 + i * 0.3, 1.2, -0.6), 0.82, None, 14, 'MetalDark', (True, True))
             for s in (-1, 1): b.d.tijolo(s * 1.6 - 0.14, 0.12, -1.3, s * 1.6 + 0.14, 1.7, 0.1, 'JumpOrange', sem='b')
             b.solido(-1.75, 0.12, -1.4, 1.75, 2.0, 0.25)
             b.g.tijolo(-0.6, 3.62, 0.8, 0.6, 3.68, 1.0, 'Flash', sem='c')
@@ -824,6 +830,7 @@ def ferro_topo():
     for s in (-1, 1):
         b.d.tube((s * cab, 7.2, -0.7), (s * cab, 7.2, 0.7), 0.6, None, 14, 'JumpOrange')
         viga_i(b, (s * cab - 2.3, 6.4, 0), (s * cab + 2.3, 6.4, 0), 0.3, 0.4)
+        for q in (-2.2, 2.2): viga_i(b, (s * cab + q, 6.1, -zf), (s * cab + q, 6.1, zf), 0.2, 0.24)
     L = comprimento_escada(0, 5.0, 0.3, 0.2)
     escada(b, 4.8, zf + 4.4, -90, 0, 5.0, 1.6, 'MetalPlate', 'SteelGrayDark', ('ferro', 'ferro'), 0.3, False)
     x1 = 4.8 - L
