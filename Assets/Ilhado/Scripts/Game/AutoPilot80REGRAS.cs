@@ -22,7 +22,44 @@ namespace Ilhado
             AutoPilot.RegisterMode("rg80PortasRede", (pilot, player, t) => { if (t > 2f && pilot.Once("rg80PortasRede")) pilot.StartCoroutine(Game.isHost ? DoorsHost(pilot, player) : DoorsGuest(pilot, player)); });
             AutoPilot.RegisterMode("rg80Saque", (pilot, player, t) => { if (t > 2f && pilot.Once("rg80Saque")) pilot.StartCoroutine(Loot(pilot)); });
             AutoPilot.RegisterMode("rg80Mochila", (pilot, player, t) => { if (t > 2f && pilot.Once("rg80Mochila")) pilot.StartCoroutine(Bag(pilot, player)); });
+            AutoPilot.RegisterMode("rg80PortasFoto", (pilot, player, t) => { if (t > 2f && pilot.Once("rg80PortasFoto")) pilot.StartCoroutine(Film(pilot, player)); });
+            AutoPilot.RegisterMode("rg80Tudo", (pilot, player, t) => { if (t > 2f && pilot.Once("rg80Tudo")) pilot.StartCoroutine(Whole(pilot, player)); });
             AutoPilot.ShareMode("rg80PortasRede");
+        }
+
+        static bool chained;
+
+        static IEnumerator Whole(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            chained = true;
+            Check(pilot, OrbitalSystem.instance.siegeDamage == 6000f && MoleSystem.instance.siegeDamage == 4950f, $"valores gravados: orbital {OrbitalSystem.instance.siegeDamage:0}, Toupeira {MoleSystem.instance.siegeDamage:0}, ataque aéreo {AirstrikeSystem.instance.siegeDamage:0}");
+            yield return Magnet(pilot, player);
+            yield return Bag(pilot, player);
+            yield return Loot(pilot);
+            yield return Film(pilot, player);
+            yield return Doors(pilot, player);
+            chained = false;
+            pilot.Note("fim rg80Tudo");
+            Finish(pilot);
+        }
+
+        static void Finish(AutoPilot pilot)
+        {
+            if (!chained) pilot.Leave();
+        }
+
+        static IEnumerator Magnet(AutoPilot pilot, PlayerAgent player)
+        {
+            ItemDefinition mod = Game.items.Find("mod_balas_magneticas");
+            player.inventory.ServerClear();
+            yield return new WaitForSeconds(0.3f);
+            Check(pilot, InventoryText.Stats(mod).Contains("−33% de dano"), "sem relíquia a melhoria mostra a perda de dano");
+            player.inventory.model.equipment[(int)EquipSlot.Relic] = Game.items.Create("reliquia_rei_gosma", 1);
+            player.stats.Recalculate(player.inventory.model);
+            Check(pilot, InventoryText.Stats(mod).Contains("graças à sua relíquia"), "com a relíquia do Rei Gosma: " + InventoryText.Stats(mod).Replace("\n", " | "));
+            player.inventory.ServerClear();
+            yield return new WaitForSeconds(0.3f);
         }
 
         static void Check(AutoPilot pilot, bool ok, string text) => pilot.Note((ok ? "OK    " : "FALHA ") + text);
@@ -190,7 +227,7 @@ namespace Ilhado
             Game.ui.CloseAll();
             yield return World(pilot, player);
             pilot.Note("fim rg80Portas");
-            pilot.Leave();
+            Finish(pilot);
         }
 
         static IEnumerator World(AutoPilot pilot, PlayerAgent player)
@@ -223,6 +260,42 @@ namespace Ilhado
                 Check(pilot, door.isOpen != reaches && drift < 0.03f, $"porta do mundo {way.id}: fechando com alguém no caminho: {Moved}");
             }
             Check(pilot, tried > 0, tried + " portas do mundo testadas");
+        }
+
+        static IEnumerator Film(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            player.vitals.godMode = true;
+            origin = Flat(pilot);
+            player.motor.Teleport(origin + new Vector3(-4f, 1f, -4f), 0f);
+            yield return new WaitForSeconds(1.5f);
+            Door door = Gate(player, "metal", 0f);
+            yield return new WaitForSeconds(1f);
+            if (!player.cameraRig.isThirdPerson) player.cameraRig.SetThirdPerson(true);
+            Vector3 at = door.transform.position;
+            yield return Stand(player, at + new Vector3(0.05f, 0.1f, -0.6f), 0f);
+            Vector3 eye = at + new Vector3(-3.4f, 2.3f, -3.4f);
+            Vector3 look = at + new Vector3(0f, 1f, -0.2f);
+            Time.captureDeltaTime = 1f / 30f;
+            pilot.DroneShot("porta_00", eye, look, 50f, 300f);
+            door.Interact(player);
+            for (int i = 1; i <= 44; i++)
+            {
+                if (i > 20)
+                {
+                    player.motor.Face(0f, 0f);
+                    GameInput.simulatedMove = new Vector2(0f, 1f);
+                }
+                yield return null;
+                if (i % 4 == 0) pilot.DroneShot("porta_" + i.ToString("00"), eye, look, 50f, 300f);
+            }
+            GameInput.simulatedMove = Vector2.zero;
+            Time.captureDeltaTime = 0f;
+            yield return new WaitForSeconds(2f);
+            player.cameraRig.SetThirdPerson(false);
+            foreach (StructurePiece piece in Game.building.structures.ToArray()) piece.ServerDestroy(false);
+            yield return new WaitForSeconds(2f);
+            Finish(pilot);
         }
 
         static PlayerAgent Other(PlayerAgent player) => Game.players.FirstOrDefault(found => found != null && found != player && found.IsSpawned);
@@ -346,7 +419,7 @@ namespace Ilhado
             Check(pilot, blue[1] + blue[2] + blue[3] == 0f && blue[0] > 38f, "azul: mais C4 e nenhum item de invasão grande");
             Check(pilot, yellow[3] == 0f && yellow[1] > 30f && yellow[2] > 18f && yellow[0] > 30f, "amarelo: C4, rádio e Toupeira, sem orbital");
             Check(pilot, red[3] > 35f && red[1] > 40f && red[2] > 30f, "vermelho: o único com orbital");
-            pilot.Leave();
+            Finish(pilot);
         }
 
         static IEnumerator Bag(AutoPilot pilot, PlayerAgent player)
@@ -378,7 +451,7 @@ namespace Ilhado
                 pilot.Shot("barra_" + i);
                 yield return new WaitForSeconds(0.3f);
             }
-            pilot.Leave();
+            Finish(pilot);
         }
 
         static string[] Heaviest()

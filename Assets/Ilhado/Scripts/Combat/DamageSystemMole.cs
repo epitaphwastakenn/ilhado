@@ -15,7 +15,6 @@ namespace Ilhado
             metal = false;
             if (!Game.isServer) return 0;
             int count = Physics.OverlapCapsuleNonAlloc(from, to, radius, crushHits, Layers.structureMask, QueryTriggerInteraction.Ignore);
-            int broken = 0;
             int hit = 0;
             Vector3 sum = Vector3.zero;
             crushed.Clear();
@@ -33,11 +32,10 @@ namespace Ilhado
                 metal |= piece.tier == BuildTier.Metal;
                 sum += piece.center;
                 piece.ApplyDamage(info);
-                if (!piece.isAlive) broken++;
             }
-            if (broken > 0) place = Vector3.Lerp(sum / hit, to, 0.5f);
+            if (hit > 0) place = Vector3.Lerp(sum / hit, to, 0.5f);
             crushed.Clear();
-            return broken;
+            return hit;
         }
 
         public static int ServerSiegeCave(Vector3 center, float radius, DamageInfo template, Func<StructurePiece, float> dose)

@@ -159,7 +159,7 @@ Cada linha mostra os materiais, a estação e o resultado, e o que dá para faze
 - **Paraquedas:** vista a **Mochila com Paraquedas** (saque militar, arena de chefe e Zona Morta). Caindo de muito alto aparece o aviso: aperte **Espaço**. O mouse vira, **W** mergulha, **S** freia e **F** solta. Ele freia sozinho perto do chão, se dobra e pode ser usado de novo.
 - **Coleta:** o número que sobe no golpe é o quanto você ganhou, e a soma aparece ao lado dos atalhos.
 - **Morte:** tudo vai para uma mochila no chão. Você renasce na sua cama ou numa praia qualquer.
-- **Inventário em grade:** você começa só com as mãos (5x3). Camisa, calça, colete e mochila trazem mais espaço, e algumas peças dão armadura.
+- **Inventário em grade:** você começa só com as mãos (5x3). Camisa, calça, colete e mochila trazem mais espaço, e algumas peças dão proteção. A **Proteção** soma roupas e relíquia, vale até 75% e aparece igual no inventário e na barra.
 - **Moedas** caem dos inimigos e compram coisas no **comerciante**. Perto dele ninguém ataca ninguém.
 - **Barulho:** inimigos te ouvem a uns 5 m deitado, 10 agachado, 15 andando e 30 correndo.
 
@@ -236,6 +236,7 @@ Fundações, paredes, portas, janelas, pisos, escadas, rampas, meias paredes e p
 - **Ataque aéreo** derruba uma base de pedra e deixa o metal nível 1 por um fio. **Canhão orbital** derruba quase tudo num círculo de 10 m de raio: só o metal nível 3 inteiro fica de pé, com uns 1000 de vida, e aí são precisos mais 2 C4 para abrir uma parede. Nenhum dos dois atravessa a rocha de uma caverna.
 - **Toupeira** bate 50% mais forte que o ataque aéreo, contando a broca e a explosão: derruba metal nível 1, deixa o nível 2 por um fio e tira 70% do nível 3.
 - **Baús, cofres e camas** só quebram depois da parede que está na frente. Se o chão embaixo de um baú cair, ele e o que tinha dentro vão para uma mochila no chão.
+- **Portas não empurram ninguém:** quem abre atravessa a folha por 3 segundos, e a porta só volta a segurar você depois que você sai de dentro dela.
 - **Trancas:** cadeado ou teclado com senha, em qualquer porta. Sem tranca, portas de pedra e metal só abrem para você e seu grupo.
 - **Bandeira de território:** tem 1,6 m, cabe em qualquer cômodo, e em volta dela (32 m) só você e seu grupo constroem. O contorno no chão e o círculo no mapa só aparecem para você e seu grupo: quem é de fora não vê nada.
 - **Invadindo:** com PvP ligado, um batente vazio na base dos outros aceita a sua porta. Cama com dono não pode ser tomada.

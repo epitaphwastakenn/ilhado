@@ -75,8 +75,8 @@ namespace Ilhado
             Vector3 front = path.At(nose);
             Vector3 rear = path.At(Mathf.Max(-0.5f, phase.tip - 3.2f * mole.scale));
             DamageInfo template = Template(mole, front);
-            int broken = DamageSystem.ServerCrush(rear, front, radius, template, piece => Spend(run, piece, siegeDamage), out Vector3 place, out bool metal);
-            if (broken > 0) CrushRpc(mole.seed, place, metal, (byte)Mathf.Min(broken, 200));
+            int hit = DamageSystem.ServerCrush(rear, front, radius, template, piece => Spend(run, piece, siegeDamage), out Vector3 place, out bool metal);
+            if (hit > 0) CrushRpc(mole.seed, place, metal, (byte)Mathf.Min(hit, 200));
             Clear(rear, front, radius + 0.4f);
             Maul(mole, path, run, phase, now);
         }

@@ -175,6 +175,7 @@ namespace Ilhado
             }
             SumClothes(equipment);
             wearer = inventory != null ? inventory.GetComponent<PlayerVitals>() : null;
+            paintedArmor = -1f;
             PaintArmor();
             ShowModel(equipment);
         }

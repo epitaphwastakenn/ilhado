@@ -169,7 +169,7 @@ namespace Ilhado
             SetClock(false, 0.4f);
             MoleSite site = SiteOf(int.Parse(Option("-cvCave", "0")), HasFlag("-cvTunel"));
             bool bare = HasFlag("-cvVazio");
-            List<StructurePiece> pieces = bare ? new List<StructurePiece>() : Hideout(site, BuildTier.Metal, 3500f, true);
+            List<StructurePiece> pieces = bare ? new List<StructurePiece>() : Hideout(site, BuildTier.Metal, float.Parse(Option("-cvVida", "3500"), CultureInfo.InvariantCulture), true);
             yield return Descend(site.gate);
             yield return new WaitForSeconds(1.5f);
             if (!MoleScout.Find(site.cave, site.center, site.gate, out MoleRoute route))

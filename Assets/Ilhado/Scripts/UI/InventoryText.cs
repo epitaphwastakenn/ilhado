@@ -158,6 +158,8 @@ namespace Ilhado
 
         public static string Signed(float value) => value >= 0f ? "+" + InventoryUi.Number(value) : "−" + InventoryUi.Number(-value);
 
+        static bool relicSteadies => Game.localPlayer != null && Game.localPlayer.stats != null && Game.localPlayer.stats.steadyMagnet;
+
         public static string Effect(ModEffect effect, bool steadyMagnet = false)
         {
             float v = effect.value;
@@ -179,7 +181,7 @@ namespace Ilhado
                 case StatId.BouncyBullets: return "Balas quicam " + n + (Mathf.Approximately(v, 1f) ? " vez" : " vezes") + " no cenário";
                 case StatId.ExplosionRadius: return "Explosão de " + n + " m no impacto";
                 case StatId.ExplosionDamagePercent: return "Explosão causa " + n + "% do dano";
-                case StatId.MagneticStrength: return "Balas fazem curva até o alvo (força " + n + ")" + (steadyMagnet ? ", sem perder dano" : ", com −" + InventoryUi.Number((1f - WeaponController.MagneticDamage(v)) * 100f) + "% de dano");
+                case StatId.MagneticStrength: return "Balas fazem curva até o alvo (força " + n + ")" + (steadyMagnet ? ", sem perder dano" : relicSteadies ? ", sem perder dano graças à sua relíquia" : ", com −" + InventoryUi.Number((1f - WeaponController.MagneticDamage(v)) * 100f) + "% de dano");
                 case StatId.MagneticRange: return "Atração magnética de até " + n + " m";
                 case StatId.Boomerang: return "As balas voltam como bumerangue";
                 case StatId.SeedBulletChance: return n + "% de chance de plantar frutinhas";
