@@ -16,6 +16,7 @@ namespace Ilhado
             AutoPilot71ZDESERTO.Register();
             AutoPilot71FINAL.Register();
             AutoPilot72FPS.Register();
+            AutoPilot80FPS.Register();
             AutoPilot74SOM.Register();
             AutoPilot76COSMBASE.Register();
             AutoPilot74REGRAS.Register();

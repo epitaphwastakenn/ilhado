@@ -16,6 +16,8 @@ namespace Ilhado
 
         const float cragTile = 80f;
         const int cragSide = 18;
+        const int cragGroup = 2;
+        const int roofGroup = 3;
         const int dustCount = 520;
 
         static readonly VertexAttributeDescriptor[] stonePacking =
@@ -54,6 +56,16 @@ namespace Ilhado
             var meshes = new List<Mesh>();
             var colliders = new List<MeshCollider>();
             plan.Begin(LoadStep.Caves, crags.Length + roofs.Length);
+            StoneKit[] cragShapes = null;
+            StoneKit[] roofShapes = null;
+            if (shown)
+            {
+                yield return LoadPause.Work(() =>
+                {
+                    cragShapes = Gather(crags, cragSide, cragGroup);
+                    roofShapes = Gather(roofs, side, roofGroup);
+                });
+            }
             for (int k = 0; k < crags.Length; k++)
             {
                 plan.Advance();
@@ -61,7 +73,6 @@ namespace Ilhado
                 crags[k] = null;
                 if (kit.points.Count == 0) continue;
                 for (int i = 0; i < kit.seats.Count; i++) AddObstacle(kit.seats[i], kit.seats[i].w);
-                if (shown) ShowStone(StoneMesh(kit, "Falesia"), "Falésia " + k, library.stone, true);
                 if (kit.hullIndices.Count > 0)
                 {
                     var solid = new Mesh { name = "FalesiaColisao", indexFormat = kit.hullPoints.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -71,10 +82,21 @@ namespace Ilhado
                 }
                 yield return LoadPause.slice;
             }
+            for (int k = 0; shown && k < cragShapes.Length; k++)
+            {
+                if (cragShapes[k] != null) ShowStone(StoneMesh(cragShapes[k], "Falesia"), "Falésia " + k, library.stone, true);
+                cragShapes[k] = null;
+                yield return LoadPause.slice;
+            }
+            for (int k = 0; shown && k < roofShapes.Length; k++)
+            {
+                if (roofShapes[k] != null) ShowStone(StoneMesh(roofShapes[k], "Teto"), "Teto " + k, library.roof != null ? library.roof : library.stone, false);
+                roofShapes[k] = null;
+                yield return LoadPause.slice;
+            }
             for (int tile = 0; tile < roofs.Length; tile++)
             {
                 plan.Advance();
-                if (shown && roofs[tile].points.Count > 0) ShowStone(StoneMesh(roofs[tile], "Teto"), "Teto " + tile, library.roof != null ? library.roof : library.stone, false);
                 roofs[tile] = null;
                 Mesh solid = CeilingSolid(tile % side, tile / side);
                 if (solid != null) ceilingColliders.Add(AddSolid(solid, "Teto colisor", meshes, colliders));
@@ -97,6 +119,19 @@ namespace Ilhado
         }
 
         public IReadOnlyList<CavernDraft> cavernEscapes => escapes;
+        static StoneKit[] Gather(StoneKit[] tiles, int side, int group)
+        {
+            int wide = (side + group - 1) / group;
+            var gathered = new StoneKit[wide * wide];
+            for (int k = 0; k < tiles.Length; k++)
+            {
+                if (tiles[k].points.Count == 0) continue;
+                int at = k / side / group * wide + k % side / group;
+                if (gathered[at] == null) gathered[at] = new StoneKit();
+                gathered[at].Append(tiles[k]);
+            }
+            return gathered;
+        }
 
         void KeepClear(Vector2 center, float radius)
         {

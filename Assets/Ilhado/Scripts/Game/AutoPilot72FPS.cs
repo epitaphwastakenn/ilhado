@@ -739,6 +739,13 @@ namespace Ilhado
             }
         }
 
+        internal static IEnumerator MarksAt(AutoPilot current, PlayerAgent agent, string name, Vector3 point)
+        {
+            pilot = current;
+            player = agent;
+            yield return Marks(new List<Stop> { new Stop { name = "campo " + name, point = point } });
+        }
+
         static IEnumerator Marks(List<Stop> stops)
         {
             var handles = new List<ProfilerRecorderHandle>();

@@ -220,6 +220,8 @@ namespace Ilhado
                 sight.Adapt(view);
                 FarShapes.Tick(view, sight.detail);
                 AbismoReach.Tick(view, sight.detail);
+                FlameReach.Tick(view, sight.detail);
+                if (FarForest.current != null) FarForest.current.Look(view);
                 CharacterShapes.Tick(view);
             }
             float scale = world ? GraphicsOptions.imageScale < 1f ? GraphicsOptions.imageScale : Oversampling() : 1f;

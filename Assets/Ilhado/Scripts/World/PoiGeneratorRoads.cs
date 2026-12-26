@@ -7,6 +7,7 @@ namespace Ilhado
     public partial class PoiGenerator
     {
         const float roadPiece = 96f;
+        const float cavernRoadPiece = 192f;
 
         IEnumerator<LoadPause> BuildRoads(LoadPlan plan)
         {
@@ -64,7 +65,7 @@ namespace Ilhado
         IEnumerator<LoadPause> ShowPieces(Transform parent, MeshKit kit, Material pieceMaterial, string pieceName, bool shadows)
         {
             if (kit.triangleCount == 0) yield break;
-            var packing = new MeshKit.Packing(kit, pieceName, roadPiece, null);
+            var packing = new MeshKit.Packing(kit, pieceName, terrain.biome == Biome.Cavern ? cavernRoadPiece : roadPiece, null);
             yield return LoadPause.Wait(packing.task);
             for (int i = 0; i < packing.count; i++)
             {

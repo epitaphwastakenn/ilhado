@@ -57,7 +57,11 @@ namespace Ilhado
             }
             Vector3 position = transform.position;
             offset = Mathf.Abs(position.x * 0.37f + position.z * 0.71f) % 10f;
-            if (render) return;
+            if (render)
+            {
+                if (flame != null) FlameReach.Add(flame);
+                return;
+            }
             for (int i = 0; i < lights.Length; i++) lights[i].enabled = false;
             if (flame != null) flame.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             enabled = false;

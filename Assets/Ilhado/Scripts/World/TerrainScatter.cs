@@ -102,7 +102,7 @@ namespace Ilhado
             farHolder.transform.SetParent(propsRoot, false);
             farForest = farHolder.AddComponent<FarForest>();
             farForest.enabled = false;
-            farForest.Begin(extent, farHandover);
+            farForest.Begin(extent, farHandover, biome == Biome.Cavern && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null);
             ResetCanopy();
             BeginCavern();
             hasTrader = false;

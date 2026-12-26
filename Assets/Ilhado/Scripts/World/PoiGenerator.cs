@@ -232,8 +232,20 @@ namespace Ilhado
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
             yield return LoadPause.Run(ShowPacked(0));
             BuildSpawnCandidates();
-            if (terrain.biome == Biome.Cavern) RaiseDrafts();
+            if (terrain.biome == Biome.Cavern)
+            {
+                RaiseDrafts();
+                yield return LoadPause.Run(JoinSkins());
+            }
             yield return LoadPause.slice;
+        }
+
+        IEnumerator<LoadPause> JoinSkins()
+        {
+            var holder = new GameObject("Conjuntos") { layer = Layers.world };
+            holder.transform.SetParent(transform, false);
+            staticObjects.Add(holder);
+            yield return LoadPause.Run(AbismoJoin.Finish(holder.transform, ownedMeshes));
         }
 
         void RaiseDrafts()
@@ -785,6 +797,7 @@ namespace Ilhado
             AbismoPlaces.Clear();
             AirPockets.Clear();
             AbismoReach.Clear();
+            AbismoJoin.Clear();
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
             ownedMeshes.Clear();
             poiList.Clear();

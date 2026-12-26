@@ -25,6 +25,15 @@ namespace Ilhado
 
         public int triangleCount => indices.Count / 3;
 
+        public void Append(StoneKit other)
+        {
+            int start = points.Count;
+            points.AddRange(other.points);
+            colors.AddRange(other.colors);
+            looks.AddRange(other.looks);
+            for (int i = 0; i < other.indices.Count; i++) indices.Add(start + other.indices[i]);
+        }
+
         public int Point(Vector3 position, StoneTone tone, float shade)
         {
             points.Add(position);

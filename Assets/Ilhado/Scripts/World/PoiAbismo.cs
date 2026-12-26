@@ -114,10 +114,19 @@ namespace Ilhado
             {
                 AbismoSet.Skin skin = set.skins[i];
                 if (skin.renderer == null) continue;
-                if (skin.layer == AbismoSet.shellLayer) continue;
+                if (skin.layer == AbismoSet.shellLayer)
+                {
+                    AbismoJoin.Add(skin.renderer, 0f);
+                    continue;
+                }
+                if (skin.layer == AbismoSet.detailLayer)
+                {
+                    AbismoJoin.Add(skin.renderer, AbismoReach.detailReach);
+                    continue;
+                }
                 Bounds room = skin.renderer.bounds;
-                float reach = skin.layer == AbismoSet.detailLayer ? AbismoReach.detailReach : AbismoReach.furnitureReach;
-                for (int a = 0; skin.layer == AbismoSet.furnitureLayer && a < set.areas.Length; a++)
+                float reach = AbismoReach.furnitureReach;
+                for (int a = 0; a < set.areas.Length; a++)
                 {
                     if (set.areas[a].open || set.areas[a].name != skin.block) continue;
                     reach = AbismoReach.roomReach;
