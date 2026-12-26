@@ -4,6 +4,7 @@ from ZM_entulho import cruzes, ourico, tronco_caido
 import DEADZONE_base as base_
 
 itens = {}
+rochoso = [None]
 crosta, cacho, espinho, lume = [ZM_molde.catalogo[q].crua for q in ('crosta', 'cacho', 'espinho', 'lume')]
 
 
@@ -12,6 +13,11 @@ def item(nome, alcance, peso, reto=False, vira=0):
         itens[nome] = (f, alcance, peso, reto, vira)
         return f
     return liga
+
+
+def em_pedra(g, v, c):
+    usar(rochoso[0], g, v, c)
+    return rochoso[0]
 
 
 def funde(camada, destino):
@@ -34,18 +40,20 @@ def pedra_castelo(k, g, v, c, desenha):
     for tag, camada in b.kits.items(): funde(camada, {'k': k, 'd': k, 'm': k, 'g': g, 'mg': g, 'v': v, 'mv': v, 'c': c, 'mc': c}[tag])
 
 
+perfil_pedra = ((0.0, 1.3), (0.05, 1.04), (0.17, 0.8), (0.2, 0.87), (0.36, 0.6), (0.39, 0.67), (0.58, 0.4), (0.61, 0.45), (0.81, 0.21), (1.0, 0.025))
+
+
 @peca
-def estalagmite(p, rng, h=6.0, r=1.1, n=8, torta=0.12, cor='CavernRock', escura='CavernRockDark', clara='CavernRockLight', ponta=None):
-    m = 7
-    raios = [rng.uniform(0.8, 1.2) for _ in range(n)]
-    dx, dz = rng.uniform(-torta, torta) * h, rng.uniform(-torta, torta) * h
-    linhas = []
-    for i in range(m):
-        t = i / (m - 1)
-        f = (1 - t) ** 1.25 * (1.0 + 0.18 * (i % 2)) + 0.03
-        linhas.append([(dx * t * t + math.cos(math.tau * s / n + 0.2 * i) * r * f * raios[s], -0.3 + (h + 0.3) * t, dz * t * t + math.sin(math.tau * s / n + 0.2 * i) * r * f * raios[s]) for s in range(n)])
-    p.aneis(linhas, lambda i, s: (ponta or clara) if i >= m - 3 and ponta else escura if (s + i) % 5 == 0 else clara if (s * 3 + i) % 7 == 0 else cor, (False, True))
-    p.casco([q for l in (linhas[0], linhas[3]) for q in l])
+def estalagmite(p, rng, h=6.0, r=1.1, n=8, torta=0.1, cor='CavernRock', escura='CavernRockDark', clara='CavernRockLight', doente=0.0):
+    gomo = [rng.uniform(0.78, 1.2) for _ in range(n)]
+    dx, dz, giro = rng.uniform(-torta, torta) * h, rng.uniform(-torta, torta) * h, rng.uniform(-0.25, 0.25)
+    linhas, m = [], len(perfil_pedra)
+    for i, (t, f) in enumerate(perfil_pedra):
+        t += rng.uniform(-0.012, 0.012) if 0 < i < m - 1 else 0
+        linhas.append([(dx * t * t + math.cos(math.tau * s / n + giro * t * 3) * r * f * (gomo[s] * (1 - t * 0.5) + t * 0.5) * rng.uniform(0.95, 1.05), -0.25 + (h + 0.25) * (t + (rng.uniform(-0.012, 0.012) if 0 < i < m - 1 else 0)), dz * t * t + math.sin(math.tau * s / n + giro * t * 3) * r * f * (gomo[s] * (1 - t * 0.5) + t * 0.5) * rng.uniform(0.95, 1.05)) for s in range(n)])
+    beira = [perfil_pedra[i + 1][1] > perfil_pedra[i][1] for i in range(m - 1)]
+    p.aneis(linhas, lambda i, s: 'NadirCrust' if i * 0.14 < doente * gomo[s] else escura if beira[i] else clara if i and beira[i - 1] and gomo[s] > 0.9 else escura if gomo[s] < 0.86 else cor, (False, True))
+    p.casco([q for l in (linhas[0], linhas[4]) for q in l])
     p.soltos = True
 
 
@@ -54,12 +62,13 @@ def cogumelo_seco(p, rng, h=3.4, r=1.5, cor='CavernRockLight', baixo='CavernRock
     n = 11
     torto = rng.uniform(-0.3, 0.3)
     p.aneis([[(torto * t * t + math.cos(math.tau * s / 8) * q, h * t - (0.2 if t == 0 else 0), math.sin(math.tau * s / 8) * q) for s in range(8)] for t, q in ((0, r * 0.3), (0.2, r * 0.2), (0.7, r * 0.15), (1.0, r * 0.2))], pe_, (False, True), liso=True)
-    falha = rng.randrange(n)
+    falha = -1
     for a, b, tinta in (((0.98, 0.0), (1.0, 0.1), cor), ((1.0, 0.1), (0.72, 0.36), cor), ((0.72, 0.36), (0.05, 0.5), cor), ((0.18, -0.02), (0.98, 0.0), baixo)):
         for s in range(n):
             if s == falha and b[0] >= 0.7: continue
             q = lambda e, k: (torto + math.cos(math.tau * (s + k) / n) * r * e[0], h + r * e[1] - 0.06 * r, math.sin(math.tau * (s + k) / n) * r * e[0])
-            para_frente(p, [q(a, 0), q(a, 1), q(b, 1), q(b, 0)], tinta, normal=(0, 1, 0) if tinta == cor else (0, -1, 0))
+            g = math.tau * (s + 0.5) / n
+            para_frente(p, [q(a, 0), q(a, 1), q(b, 1), q(b, 0)], tinta, normal=(math.cos(g), 0.6, math.sin(g)) if tinta == cor else (0, -1, 0))
     p.casco([(torto * (y / h) + math.cos(math.tau * s / 6) * r * 0.24, y, math.sin(math.tau * s / 6) * r * 0.24) for s in range(6) for y in (0, h)])
     p.soltos = True
 
@@ -89,14 +98,16 @@ def cavaleiro_caido(p, rng, cor='HollowSteelDark'):
 
 @item('estalagmite_a', 1.3, 8, True)
 def _(k, g, v, c):
-    estalagmite(0, 0, 0, 0, seed=1, h=6.4, r=1.15)
+    em_pedra(g, v, c)
+    estalagmite(0, 0, 0, 0, seed=1, h=6.4, r=1.15, n=9, doente=0.12)
     estalagmite(1.0, 0, 0.5, 0, seed=2, h=2.6, r=0.6)
     spot('tronco', 0, 0, 0, 0, (0.9, 0, 0))
 
 
 @item('estalagmite_b', 1.5, 6, True)
 def _(k, g, v, c):
-    estalagmite(0, 0, 0, 0, seed=3, h=9.4, r=1.35)
+    em_pedra(g, v, c)
+    estalagmite(0, 0, 0, 0, seed=3, h=9.4, r=1.35, n=9, doente=0.34)
     estalagmite(-1.1, 0, -0.6, 0, seed=4, h=3.4, r=0.7)
     estalagmite(0.9, 0, -1.0, 0, seed=5, h=1.8, r=0.5)
     spot('tronco', 0, 0, 0, 0, (1.0, 0, 0))
@@ -104,16 +115,19 @@ def _(k, g, v, c):
 
 @item('estalagmite_c', 1.6, 6)
 def _(k, g, v, c):
+    em_pedra(g, v, c)
     for i, (x, z, h, r) in enumerate(((0, 0, 3.0, 0.7), (1.0, 0.3, 1.9, 0.5), (-0.8, 0.7, 1.4, 0.45), (0.2, -1.0, 2.2, 0.5))): estalagmite(x, 0, z, 0, seed=i + 6, h=h, r=r, n=6)
 
 
 @item('pedras_a', 1.5, 6)
 def _(k, g, v, c):
+    k = em_pedra(g, v, c)
     for i, (x, z, r) in enumerate(((0, 0, 0.8), (1.0, 0.4, 0.45), (-0.8, 0.7, 0.36))): k.rock(x, r * 0.15, z, r, rocha_cores[i % 3], 300 + i)
 
 
 @item('pedras_b', 2.3, 4)
 def _(k, g, v, c):
+    k = em_pedra(g, v, c)
     for i, (x, z, r) in enumerate(((0, 0, 1.4), (1.6, -0.5, 0.8), (-1.4, 0.8, 0.7), (0.4, 1.6, 0.5))): k.rock(x, r * 0.15, z, r, rocha_cores[(i + 1) % 3], 320 + i, True)
 
 
@@ -277,6 +291,7 @@ def faz(qual):
     Kit.pecas.clear()
     k, g, v, c = Kit('malha;peca'), Kit('brilho;peca'), Kit('vidro;peca'), Kit('cristal;peca')
     usar(k, g, v, c)
+    rochoso[0] = Kit('rocha;peca')
     nome = qual[2:]
     if qual.startswith('b_'):
         borda(k, g, v, c, nome[-1])
@@ -285,8 +300,9 @@ def faz(qual):
         f, alcance, peso, reto, vira = itens[nome]
         f(k, g, v, c)
         spot('entulho', 0, 0, 0, 0 if reto else 1, (alcance, peso, vira), nome)
-    tri = sum(sum(len(f.verts) - 2 for f in q.bm.faces) for q in (k, g, v, c))
+    tri = sum(sum(len(f.verts) - 2 for f in q.bm.faces) for q in (k, g, v, c, rochoso[0]))
     assa(k, g, v, c)
+    if len(rochoso[0].bm.faces): rochoso[0].bake(None)
     solids_to_objects()
     export('DEADZONE/abismo_' + qual)
     print('ITEM %-22s tri %5d solidos %d' % (qual, tri, len(Kit.solids)))

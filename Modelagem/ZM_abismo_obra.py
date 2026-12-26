@@ -106,6 +106,7 @@ def elevador():
     bloco(k, (x0 + 0.1, piso, z0), (x1 - 0.1, teto_, z0 + 0.1), 'BrassDark')
     bloco(k, (x0 + 0.24, piso + 0.95, z0 + 0.1), (x1 - 0.24, teto_ - 0.35, z0 + 0.13), 'PlasterCream', solido=False)
     alcapao = (-0.7, 0.7, 14.2, 15.6)
+    for s in (-1, 1): (g if s < 0 else k).box((s * 1.5, teto_ - 0.03, 15.4), (0.14, 0.05, 1.4), 'TorchGlow' if s < 0 else 'MetalDark')
     laje(k, x0, x1, z0, z1, teto_ + 0.12, 0.12, 'MetalPlateDark', (alcapao,), 'PlasterCream', 'BrassDark')
     for a, b in ((x0, x0 + 0.75), (x1 - 0.75, x1)): bloco(k, (a, piso, z1 - 0.1), (b, teto_, z1), 'BrassDark')
     bloco(k, (x0 + 0.75, piso + 2.75, z1 - 0.1), (x1 - 0.75, teto_, z1), 'BrassDark')

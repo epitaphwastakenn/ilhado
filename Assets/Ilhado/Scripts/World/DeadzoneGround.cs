@@ -56,9 +56,9 @@ namespace Ilhado
             }
             else if (biome == Biome.Cavern)
             {
-                dead = Color.Lerp(new Color(0.2f, 0.15f, 0.19f), new Color(0.13f, 0.1f, 0.14f), Mathf.Clamp01(noise * 1.5f - 0.25f));
-                dead = Color.Lerp(dead, new Color(0.46f, 0.07f, 0.13f), Step(0.63f, 0.75f, blotch) * 0.8f);
-                worn = Color.Lerp(new Color(0.23f, 0.2f, 0.24f), new Color(0.3f, 0.26f, 0.3f), detail);
+                dead = Color.Lerp(new Color(0.27f, 0.2f, 0.25f), new Color(0.18f, 0.14f, 0.19f), Mathf.Clamp01(noise * 1.5f - 0.25f));
+                dead = Color.Lerp(dead, new Color(0.5f, 0.08f, 0.14f), Step(0.63f, 0.75f, blotch) * 0.8f);
+                worn = Color.Lerp(new Color(0.31f, 0.27f, 0.32f), new Color(0.39f, 0.34f, 0.39f), detail);
                 return Color.Lerp(Color.Lerp(natural, dead, weight), worn, path);
             }
             else if (biome == Biome.Desert)

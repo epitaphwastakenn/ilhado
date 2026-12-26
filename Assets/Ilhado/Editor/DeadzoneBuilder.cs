@@ -122,10 +122,10 @@ namespace Ilhado.EditorTools
                         solids.Add(part.ToMesh("Solido" + solids.Count));
                         continue;
                     }
-                    Mesh mesh = BuildKit.SaveMesh(IsRockSkin(kind) ? RockMesh(part, kind + "_" + fields[1], theme) : part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
+                    Mesh mesh = BuildKit.SaveMesh(IsRockSkin(kind) ? IsDeep(theme) ? StoneMesh(part, kind + "_" + fields[1]) : RockMesh(part, kind + "_" + fields[1], theme) : part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
                     triangles += part.triangles.Length / 3;
                     GameObject piece = BuildKit.NewObject(kind + " " + fields[1], root.transform, Layers.world);
-                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "cristal" ? crystal : WellSkin(kind) ?? RockSkin(kind) ?? lit, kind != "brilho" && kind != "vidro" && !IsWellSkin(kind));
+                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "cristal" ? crystal : WellSkin(kind) ?? (IsDeep(theme) ? StoneSkin(kind) : RockSkin(kind)) ?? lit, kind != "brilho" && kind != "vidro" && !IsWellSkin(kind));
                     if (kind == "terra") earth.Add(piece.GetComponent<MeshFilter>());
                     if (kind == "malha" || IsRockSkin(kind)) renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
                     if (kind == "brilho") pulses.Add(renderer);

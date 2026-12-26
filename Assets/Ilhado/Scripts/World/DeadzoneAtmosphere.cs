@@ -435,6 +435,10 @@ namespace Ilhado
 
         static float Dark(DayNightCycle cycle) => cycle != null ? 1f - Mathf.Pow(1f - cycle.nightBlend, 1.8f) : 0f;
 
+        float AmbientLift() => biome == Biome.Cavern ? 2f : 1f;
+
+        float GlowLift() => biome == Biome.Cavern ? 2.1f : 1f;
+
         Color Sheen() => biome == Biome.Tundra ? new Color(0.3f, 0.76f, 0.95f) : biome == Biome.Desert ? new Color(0.92f, 0.8f, 0.34f) : biome == Biome.Cavern ? new Color(0.95f, 0.24f, 0.3f) : new Color(0.46f, 0.95f, 0.3f);
 
         void Tint(Vector3 eye)
@@ -449,7 +453,7 @@ namespace Ilhado
             float amount = presence * 0.88f;
             RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, haze, amount);
             RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, Mathf.Lerp(fogDensity, caveDensity, cave), amount);
-            Color filter = Color.Lerp(Color.white, lightTint, presence * (1f - cave * 0.75f)) * Mathf.Lerp(1f, 1.3f, presence);
+            Color filter = Color.Lerp(Color.white, lightTint, presence * (1f - cave * 0.75f)) * Mathf.Lerp(1f, 1.3f * AmbientLift(), presence);
             float dim = Mathf.Lerp(1f, 0.34f, cave * presence);
             Color lift = sheen * (nightAmbient * presence * Mathf.Max(dark, cave)) + closedLight * (presence * dark * cave);
             RenderSettings.ambientSkyColor = RenderSettings.ambientSkyColor * filter * dim + lift;
@@ -558,7 +562,7 @@ namespace Ilhado
             if (pulses.Length == 0 || !near) return;
             int turn = arriving ? pulses.Length : Mathf.Min(pulses.Length, Mathf.CeilToInt(pulses.Length * Time.deltaTime / pulseSeconds));
             block.Clear();
-            block.SetColor(emissionId, Color.white * (Mathf.Lerp(0.62f, 0.5f, night) + 0.13f * Mathf.Sin(time * 1.7f)));
+            block.SetColor(emissionId, Color.white * ((Mathf.Lerp(0.62f, 0.5f, night) + 0.13f * Mathf.Sin(time * 1.7f)) * GlowLift()));
             for (int i = 0; i < turn; i++)
             {
                 pulseCursor = (pulseCursor + 1) % pulses.Length;
