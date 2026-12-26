@@ -21,6 +21,7 @@ namespace Ilhado
             Mode("mundoCorrente", Drafts);
             Mode("mundoAtaque", Strikes);
             Mode("mundoTravessia", Crossing);
+            Mode("mundoPasseio", Tour);
             Mode("mundoTudo", Photos, Strikes, Drafts);
         }
 
