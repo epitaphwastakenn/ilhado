@@ -96,7 +96,6 @@ namespace Ilhado
             UpdateSlide(dt, alive);
             if (agent.weapon != null) agent.weapon.LateArts();
             if (agent.weapon != null) agent.weapon.LateMagic();
-            if (!agent.IsOwner) RemoteSounds(dt, alive);
             if (agent.IsOwner) return;
             RemoteSounds(dt, alive);
             AnchorToDeck(dt);

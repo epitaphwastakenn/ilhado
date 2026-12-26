@@ -129,6 +129,7 @@ namespace Ilhado
         public static IEnumerator Everything(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
+            pilot.Note("MUNDO " + AutoPilot80ALICERCERede.World());
             yield return Album(pilot, player, string.Empty, 0.45f, string.Empty);
             yield return Album(pilot, player, "acdefim", 1.5f, "_noite");
             foreach (string id in Option("-pecas", "cidadela").Split(',')) yield return Inspect(pilot, player, id);
@@ -317,10 +318,6 @@ namespace Ilhado
             var pairs = new List<(int guard, int floor, float drop)>();
             for (int i = 0; i < garrison.places.Count; i++)
             {
-                if (post.enemy == null || post.enemy.isRanged || post.plan.position.y - gate.y < highest) continue;
-                if (post.enemy == null || post.enemy.special is EnemyBehaviourHollowArcher || post.plan.position.y - gate.y < highest) continue;
-                highest = post.plan.position.y - gate.y;
-                climber = post.enemy;
                 Vector3 high = garrison.places[i].plan.position;
                 int best = -1;
                 float reach = 34f;

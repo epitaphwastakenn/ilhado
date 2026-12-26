@@ -18,7 +18,7 @@ namespace Ilhado
             AutoPilot.ShareMode("abismoRede");
         }
 
-        static string World()
+        internal static string World()
         {
             TerrainGenerator terrain = Game.terrain;
             double roof = 0d;

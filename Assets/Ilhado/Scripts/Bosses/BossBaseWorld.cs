@@ -127,7 +127,6 @@ namespace Ilhado
             {
                 Collider part = parts[i];
                 if (part == null || part.isTrigger || !ShapesFootprint(part)) continue;
-                if (part == null || part.isTrigger || !Treads(part)) continue;
                 Vector3 center;
                 Vector3 extents;
                 switch (part)
