@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Unity.Profiling;
+using Unity.Profiling.LowLevel;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -156,6 +158,13 @@ namespace Ilhado
             Tell($"tela {Screen.width}x{Screen.height} qualidade {GraphicsOptions.current} mapa {Game.terrain.biome} gerado {Game.terrain.lastGenerationMilliseconds} ms");
             if (Has("-pecas")) Pieces();
             Tell("MUNDO " + AutoPilot80ALICERCERede.World());
+            if (Has("-picos"))
+            {
+                yield return Peaks();
+                Tell("FIM");
+                pilot.Leave();
+                yield break;
+            }
             List<Stop> stops = Stops();
             string only = Option("-lugares", string.Empty);
             if (only.Length > 0) stops = stops.Where(one => only.Split(',').Any(name => one.name.StartsWith(name))).ToList();
@@ -184,6 +193,146 @@ namespace Ilhado
             }
             Tell("FIM");
             pilot.Leave();
+        }
+
+        static List<Vector3> Tour()
+        {
+            var left = new List<Vector3>();
+            foreach (DeadzoneSet.Area area in Deadzone.set.areas) if (!area.open) left.Add(Deadzone.World(area.position + Vector3.up * 0.3f));
+            var tour = new List<Vector3>();
+            Vector3 at = left[0];
+            while (left.Count > 0)
+            {
+                int best = 0;
+                for (int i = 1; i < left.Count; i++) if ((left[i] - at).sqrMagnitude < (left[best] - at).sqrMagnitude) best = i;
+                at = left[best];
+                left.RemoveAt(best);
+                tour.Add(at);
+            }
+            return tour;
+        }
+
+        static IEnumerator Peaks()
+        {
+            const float limit = 35f;
+            bool explain = Has("-explica");
+            EnemyNav.fewSplit = int.Parse(Option("-partes", EnemyNav.fewSplit.ToString()));
+            Game.enemies.nav.Clear();
+            float length = float.Parse(Option("-volta", "60"), System.Globalization.CultureInfo.InvariantCulture);
+            List<Vector3> tour = Tour();
+            player.motor.Teleport(tour[0], 0f);
+            float placed = Time.realtimeSinceStartup;
+            float near = -1f;
+            float all = -1f;
+            while (Time.realtimeSinceStartup - placed < 12f)
+            {
+                yield return null;
+                float passed = Time.realtimeSinceStartup - placed;
+                if (near < 0f && Game.enemies.nav.Ready(tour[0], 0)) near = passed;
+                if (all < 0f && passed > 1f && Game.enemies.nav.idle) all = passed;
+            }
+            Tell($"CHEGADA caminho perto em {near:0.0}s | todos em {all:0.0}s");
+            var timed = new List<ProfilerRecorderHandle>();
+            if (explain) ProfilerRecorderHandle.GetAvailable(timed);
+            timed = timed.Where(one => ProfilerRecorderHandle.GetDescription(one).UnitType == ProfilerMarkerDataUnit.TimeNanoseconds).ToList();
+            string[] names = timed.Select(one => ProfilerRecorderHandle.GetDescription(one).Name).ToArray();
+            ProfilerRecorderOptions options = ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.WrapAroundWhenCapacityReached | ProfilerRecorderOptions.StartImmediately | ProfilerRecorderOptions.CollectOnlyOnCurrentThread;
+            ProfilerRecorder[] recorders = timed.Select(one => new ProfilerRecorder(one, 1, options)).ToArray();
+            List<ProfilerRecorderHandle> roads = timed.Where(one => ProfilerRecorderHandle.GetDescription(one).Name.Contains("Nav")).ToList();
+            ProfilerRecorder[] everywhere = roads.Select(one => new ProfilerRecorder(one, 1, ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.WrapAroundWhenCapacityReached | ProfilerRecorderOptions.StartImmediately)).ToArray();
+            int building = 0;
+            int buildingPeaks = 0;
+            bool busy = false;
+            int works = 0;
+            ProfilerRecorder waste = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            yield return Wait(1f);
+            var times = new List<float>(16384);
+            var worst = new List<string>();
+            Vector3 at = tour[0];
+            int next = 1;
+            float rest = 1f;
+            float yaw = 0f;
+            int collections = System.GC.CollectionCount(0);
+            int crowd = Game.enemies.active.Count;
+            float began = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - began < length && next < tour.Count)
+            {
+                yield return null;
+                float dt = Time.unscaledDeltaTime;
+                float ms = dt * 1000f;
+                times.Add(ms);
+                if (busy) building++;
+                if (ms > limit)
+                {
+                    if (busy) buildingPeaks++;
+                    string line = $"PICO {Time.realtimeSinceStartup - began:0.0}s | {ms:0} ms | parada {next} de {tour.Count} | bichos {crowd} para {Game.enemies.active.Count} | coletas {System.GC.CollectionCount(0) - collections} | lixo {waste.LastValue / 1024} kB | obra {(busy ? "sim" : "nao")} {Game.enemies.nav.jobSeconds * 1000f:0} | prontas {Game.enemies.nav.builds - works}";
+                    if (explain) line += " | " + string.Join(" ; ", Enumerable.Range(0, everywhere.Length).Where(i => everywhere[i].Valid && everywhere[i].Count > 0 && everywhere[i].GetSample(0).Value > 1000000).Select(i => $"{ProfilerRecorderHandle.GetDescription(roads[i]).Name} {everywhere[i].GetSample(0).Value / 1e6:0.0}"));
+                    if (explain) line += " | " + string.Join(" ; ", Enumerable.Range(0, recorders.Length).Where(i => recorders[i].Valid && recorders[i].Count > 0).Select(i => (i, value: recorders[i].GetSample(0))).OrderByDescending(one => one.value.Value).Take(34).Select(one => $"{names[one.i]} {one.value.Value / 1e6:0.0}x{one.value.Count}"));
+                    worst.Add(line);
+                }
+                collections = System.GC.CollectionCount(0);
+                crowd = Game.enemies.active.Count;
+                busy = Game.enemies.nav.jobSeconds > 0f;
+                works = Game.enemies.nav.builds;
+                yaw += 60f * dt;
+                rest -= dt;
+                if (rest <= 0f)
+                {
+                    at = Vector3.MoveTowards(at, tour[next], 7f * Mathf.Min(dt, 0.1f));
+                    player.motor.Teleport(at, yaw);
+                    if ((at - tour[next]).sqrMagnitude < 0.01f)
+                    {
+                        next++;
+                        rest = 1f;
+                    }
+                }
+                player.motor.Face(yaw, 2f);
+            }
+            foreach (ProfilerRecorder one in recorders) one.Dispose();
+            foreach (ProfilerRecorder one in everywhere) one.Dispose();
+            waste.Dispose();
+            int count = times.Count;
+            times.Sort();
+            EnemyNav nav = Game.enemies.nav;
+            Tell($"VOLTA quadros {count} | paradas {next} de {tour.Count} | mediana {times[count / 2]:0.0} | p99 {times[count * 99 / 100]:0.0} | p999 {times[count * 999 / 1000]:0.0} | pior {times[count - 1]:0} | acima de 35 {times.Count(one => one > 35f)} | de 50 {times.Count(one => one > 50f)} | de 90 {times.Count(one => one > 90f)} | piores {string.Join(" ", times.Skip(Mathf.Max(0, count - 8)).Select(one => one.ToString("0")))}");
+            Tell($"CAMINHO coleta {nav.worstCollect:0.0} | partida {nav.worstStart:0.0} | junta {nav.worstMerge:0.0} | rota {nav.worstQuery:0.0} | obras {nav.builds} | lentos {nav.slowSteps} | obra mais longa {nav.worstBuild * 1000f:0} ms | quadros com obra {building} de {count} | picos com obra {buildingPeaks} de {worst.Count}");
+            foreach (string line in worst.Take(60)) Tell(line);
+            yield return Roads(tour);
+        }
+
+        static IEnumerator Roads(List<Vector3> tour)
+        {
+            foreach (Vector3 point in tour.Take(4))
+            {
+                player.motor.Teleport(point, 0f);
+                yield return Wait(1f);
+                float began = Time.realtimeSinceStartup;
+                while (!Game.enemies.nav.idle && Time.realtimeSinceStartup - began < 25f) yield return null;
+                float took = Time.realtimeSinceStartup - began;
+                for (int size = 0; size < 3; size++)
+                {
+                    int hits = 0;
+                    int whole = 0;
+                    double heights = 0d;
+                    double lengths = 0d;
+                    var corners = new Vector3[64];
+                    for (int x = -20; x <= 20; x += 2)
+                    {
+                        for (int z = -20; z <= 20; z += 2)
+                        {
+                            if (!Game.enemies.nav.Sample(point + new Vector3(x, 0f, z), 1.2f, size, out Vector3 spot)) continue;
+                            hits++;
+                            heights += spot.y;
+                            if (x % 10 != 0 || z % 10 != 0) continue;
+                            yield return null;
+                            if (Game.enemies.nav.FindRoute(point, spot, size, corners, out int count) != NavRoute.Complete) continue;
+                            whole++;
+                            for (int i = 1; i < count; i++) lengths += Vector3.Distance(corners[i - 1], corners[i]);
+                        }
+                    }
+                    Tell($"MALHA corpo {size} | pronta em {took:0.0}s | pontos {hits} | altura {heights:0.0} | rotas {whole} | metros {lengths:0.0}");
+                }
+            }
         }
 
         static void Pieces()

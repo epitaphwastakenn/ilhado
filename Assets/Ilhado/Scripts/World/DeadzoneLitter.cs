@@ -103,7 +103,11 @@ namespace Ilhado
             }
             Border(b, site, place.border, random, cells);
             yield return LoadPause.slice;
-            foreach (DeadzoneSet cell in cells.Values) DeadzoneAtmosphere.Join(cell);
+            foreach (DeadzoneSet cell in cells.Values)
+            {
+                DeadzoneAtmosphere.Join(cell);
+                ShadeReach.AddAll(cell.gameObject);
+            }
         }
 
         static List<Kind> Kinds(GameObject[] prefabs, bool roadside)

@@ -527,7 +527,9 @@ namespace Ilhado
                 reused.gameObject.SetActive(true);
                 return reused;
             }
-            return Instantiate(viewPrefab, viewRoot).GetComponent<GroundLootView>();
+            GroundLootView fresh = Instantiate(viewPrefab, viewRoot).GetComponent<GroundLootView>();
+            ShadeReach.Add(fresh.meshRenderer, true);
+            return fresh;
         }
 
         void Release(int index)

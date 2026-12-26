@@ -44,6 +44,7 @@ namespace Ilhado
                 checkTimer = Random.Range(0f, 2f);
             }
             if (visual != null) visual.Show(opened.Value, !emptied.Value, true);
+            if (visual != null) ShadeReach.AddAll(visual.gameObject);
         }
 
         public override void OnNetworkDespawn()
