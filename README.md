@@ -15,13 +15,27 @@
 
 ---
 
-## Três ilhas, infinitos mapas
+## Quatro mapas, mundos infinitos
 
 Cada mundo nasce de uma semente, com cidades, vilas, fazendas, bases militares, cavernas e estradas em lugares diferentes.
 
 | Ilha | Tundra | Deserto |
 | :---: | :---: | :---: |
 | ![A Ilha vista do alto](docs/vila.jpg) | ![A Tundra vista do alto](docs/tundra.jpg) | ![O Deserto visto do alto](docs/deserto.jpg) |
+
+### Abismo
+
+O quarto mapa fica embaixo dos outros três. Uma caverna do tamanho de uma ilha, com castelos vazios que ainda têm guarda, uma vila que ninguém apagou, floresta de cogumelos e um lago aceso com uma cachoeira de luz no meio. O teto tem constelações, as correntes de ar levantam você até os terraços, e carro, helicóptero e base continuam valendo.
+
+![O Abismo visto da muralha da Cidadela](docs/abismo.jpg)
+
+| Cidadela Oca | Vila Candeia | Castelo Afundado |
+| :---: | :---: | :---: |
+| ![Cidadela Oca](docs/abismo-cidadela.jpg) | ![Vila Candeia](docs/abismo-vila.jpg) | ![Castelo Afundado](docs/abismo-afundado.jpg) |
+
+Só lá aparecem quatro lâminas, três armas mágicas, uma besta de cerco e um arcabuz que atira cristal.
+
+![Armas do Abismo](docs/abismo-armas.jpg)
 
 ## Pegue a estrada
 
@@ -124,11 +138,15 @@ Dez armas brancas com combos, golpes carregados, guarda e aparar. Tem espada, al
 
 ## Zona Morta
 
-Uma estação de perfuração na Ilha, uma usina nuclear na Tundra, um instituto de pesquisa no Deserto. Cada uma é um lugar só, enorme, com cerca de 50 salas em vários andares, criaturas próprias e portas blindadas que pedem o cartão certo. A máscara de gás dura 3 minutos e quebra: leve reserva, ache as salas de ar limpo e não se perca.
+Uma estação de perfuração na Ilha, uma usina nuclear na Tundra, um instituto de pesquisa no Deserto e uma estação de escavação no Abismo. Cada uma é um lugar só, enorme, com cerca de 50 salas em vários andares, criaturas próprias e portas blindadas que pedem o cartão certo. A máscara de gás dura 3 minutos e quebra: leve reserva, ache as salas de ar limpo e não se perca.
 
-| Perfuração Marulho | Usina Aurora | Instituto Meridiano |
-| :---: | :---: | :---: |
-| ![Perfuração Marulho](docs/zona-ilha.jpg) | ![Usina Aurora](docs/zona-tundra.jpg) | ![Instituto Meridiano](docs/zona-deserto.jpg) |
+| Perfuração Marulho | Usina Aurora |
+| :---: | :---: |
+| ![Perfuração Marulho](docs/zona-ilha.jpg) | ![Usina Aurora](docs/zona-tundra.jpg) |
+
+| Instituto Meridiano | Estação Nadir |
+| :---: | :---: |
+| ![Instituto Meridiano](docs/zona-deserto.jpg) | ![Estação Nadir](docs/zona-abismo.jpg) |
 
 ![Dentro de uma Zona Morta](docs/zona-dentro.jpg)
 
@@ -138,14 +156,17 @@ Policiais patrulham as ruas e protegem quem está por perto. Só partem para cim
 
 ![Policiais](docs/policia.jpg)
 
-## Dez chefes gigantes
+## Dezesseis chefes gigantes
 
-A cada cinco noites, um chefe sorteado desperta na Arena e sai andando pelo mapa atrás de vocês, derrubando árvores e bases no caminho. Ele não recupera vida, e quem abrir o baú leva uma relíquia poderosa.
+A cada cinco noites, um chefe sorteado desperta na Arena e sai andando pelo mapa atrás de vocês, derrubando árvores e bases no caminho. São quatro por mapa. Ele não recupera vida, e quem abrir o baú leva uma relíquia poderosa. Com as quatro do mesmo mapa, dá para forjar uma super relíquia.
 
 | | |
 | :---: | :---: |
 | ![Rei Gosma](docs/chefe-gosma.jpg) | ![Árvore Anciã](docs/chefe-arvore.jpg) |
 | ![Yeti Titã](docs/chefe-yeti.jpg) | ![Golem de Gelo](docs/chefe-golem.jpg) |
+| ![O Rei Oco](docs/chefe-rei.jpg) | ![Dragão Geodo](docs/chefe-dragao.jpg) |
+| ![Medusa do Lume](docs/chefe-medusa.jpg) | ![Fortaleza Viva](docs/chefe-fortaleza.jpg) |
+| ![Galeão Maldito](docs/chefe-galeao.jpg) | ![Cervo Boreal](docs/chefe-cervo.jpg) |
 
 ## Altares de desafio
 
@@ -169,7 +190,7 @@ Base em caverna não é mais segura. Marque um ponto lá dentro e uma máquina g
 
 ## Quando anoitece, fica escuro mesmo
 
-Leve uma lanterna ou acenda uma tocha. São 24 tipos de inimigo espalhados pelas três ilhas, e a cada noite entram criaturas diferentes na ronda.
+Leve uma lanterna ou acenda uma tocha. São 38 tipos de inimigo espalhados pelos quatro mapas, e a cada noite entram criaturas diferentes na ronda.
 
 | | |
 | :---: | :---: |

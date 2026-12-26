@@ -20,6 +20,7 @@ A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto p
 - **Seis relíquias com efeitos novos:** canhão fantasma, tiro que se repete, escudo que volta sozinho, cristais que estouram, queda flutuando e um sino que empurra todo mundo em volta.
 - **Diadema do Abismo:** a super relíquia do mapa novo. A Coroa da Maré Viva e o Coração da Nevasca agora pedem também a relíquia do quarto chefe e ganharam os efeitos dela. Quem já tinha uma continua com ela.
 - **Nada mais flutua sobre a cabeça** de quem usa relíquia.
+- **Chefe que encaixa em pedra ou ruína** sai de lá andando, sem pular de lugar.
 - **Balas que fazem curva** por causa de uma relíquia não perdem mais dano. A melhoria comum continua como era.
 
 ### Base e invasão
