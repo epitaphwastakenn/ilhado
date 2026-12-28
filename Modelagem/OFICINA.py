@@ -351,7 +351,7 @@ class Obra:
                     a, b = e['ponto'](s + g * 0.7, t), e['ponto'](s2 + g2 * 0.7, t2)
                 rumo = c.mundo(e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[0], e['y0'] + 1.9, e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[1]) if e['forma'] != 'curva' else None
                 escadas.append(dict(rumo=rumo, corpo=c.nome, de=e['de'].nome if e['de'] else 'fora', para=e['para'].nome, pe=c.mundo(a[0], e['y0'], a[1]), topo=c.mundo(b[0], e['y1'], b[1])))
-        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, escadas=escadas, covas=self.covas, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
+        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, escadas=escadas, covas=self.covas, agua=getattr(self, 'agua', None), erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta == 'ABISMO/' else ()))])

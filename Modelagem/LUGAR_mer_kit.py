@@ -3,10 +3,31 @@ from OFICINA_mer_base import mer, velha, chamas
 from ABISMO_marcenaria import escrita, medida_texto
 from ABISMO_obra import agua, oitao
 from ABISMO_natureza import capim, cristais, cogumelos
-from ZM_abismo_grandes import carreta
+from ZM_molde import peca as peca_zm
 from ZONAS_carros import carcaca
 
 estilos['forro_chapa'] = dict(estilos['chapa'], base='SteelGrayLight', topo='SteelGrayDark')
+
+
+@peca_zm
+def carreta(p, rng, comp=8.4, w=2.9, cor='CastleRoof', cabo=True):
+    for s in (-1, 1): p.bloco(s * 0.55 - 0.1, 0.72, -comp / 2, s * 0.55 + 0.1, 0.98, comp / 2 - 1.0, 'MetalDark')
+    p.bloco(-w / 2, 0.98, -comp / 2, w / 2, 1.12, comp / 2 - 1.8, cor, 0.02)
+    for i in range(12): p.bloco(-w / 2 + 0.05, 1.115, -comp / 2 + 0.1 + i * (comp - 2.1) / 12, w / 2 - 0.05, 1.15, -comp / 2 + 0.02 + (i + 1) * (comp - 2.1) / 12, 'PlankDark' if i % 3 else 'PlankLight')
+    p.prisma([(comp / 2 - 1.9, 0.98), (comp / 2 - 1.9, 1.12), (comp / 2 - 1.2, 1.55), (comp / 2 + 0.1, 1.55), (comp / 2 + 0.1, 1.36), (comp / 2 - 1.0, 1.36)], 'x', -0.7, 0.7, cor)
+    for z in (-comp / 2 + 0.75, -comp / 2 + 1.75):
+        for s in (-1, 1):
+            for q in (0.0, 0.33): p.torno([(0.4, s * (w / 2 - 0.12 - q) - 0.13), (0.45, s * (w / 2 - 0.12 - q) - 0.09), (0.45, s * (w / 2 - 0.12 - q) + 0.09), (0.4, s * (w / 2 - 0.12 - q) + 0.13)], 'Rubber', 14, (0, 0.46, z), 'x')
+            p.torno([(0.2, s * (w / 2) - 0.02), (0.2, s * (w / 2) + 0.03)], 'SteelGrayLight', 8, (0, 0.46, z), 'x')
+        p.cano([(-w / 2 + 0.1, 0.46, z), (w / 2 - 0.1, 0.46, z)], 0.06, 'MetalDark', 6)
+    for s in (-1, 1): p.bloco(s * 0.6 - 0.07, 0.0, comp / 2 - 1.6, s * 0.6 + 0.07, 0.98, comp / 2 - 1.45, 'MetalDark')
+    for s in (-1, 1):
+        p.bloco(s * (w / 2 - 0.2) - 0.1, 0.8, -comp / 2 - 0.03, s * (w / 2 - 0.2) + 0.1, 0.94, -comp / 2 + 0.01, 'HullRed')
+        p.bloco(s * (w / 2) - 0.01, 0.99, -comp / 2 + 0.05, s * (w / 2) + 0.012, 1.09, comp / 2 - 1.85, 'Hazard')
+    p.solido(-w / 2, 0.0, -comp / 2, w / 2, 1.15, comp / 2 - 1.8)
+    p.solido(-0.7, 0.9, comp / 2 - 1.8, 0.7, 1.55, comp / 2 + 0.1)
+    p.ponto('leito', 0, 1.15, -1.0)
+    p.soltos = True
 
 
 def tubo(b, p, q, r=0.05, cor='SteelGrayDark', camada='k', lados=4): getattr(b, camada).tube(p, q, r, None, lados, cor, (False, False), False, twist=math.pi / 4 if lados == 4 else 0)

@@ -194,7 +194,7 @@ class Mapa:
         de, para, tipo, n = self.grafo(k, i, j, altura)
         x, y, z = self.pos(k)
         borda = (i <= 8) | (j <= 8) | (i >= self.nx - 9) | (j >= self.nz - 9)
-        fora = np.where(borda & (np.abs(y - self.terreno(x, z)) < 0.05) & (not self.relevo or y > -3))[0]
+        fora = np.where(borda & (np.abs(y - self.terreno(x, z)) < 0.05) & (not self.relevo or self.info.get('agua') is not None or y > -3))[0]
         raiz_ = n
         anda = tipo == 0
         junta = lambda m: coo_matrix((np.ones(m.sum() + len(fora), np.int8), (np.concatenate((de[m], np.full(len(fora), raiz_))), np.concatenate((para[m], fora)))), (n + 1, n + 1)).tocsr()
@@ -288,13 +288,17 @@ class Mapa:
         return saida
 
 
+cores_z = {}
+
+
 def zfight(partes, minimo=0.02):
     chaves, dados = [], []
     P, N, C, D = [], [], [], []
     for n, p in enumerate(partes):
         if p.campos[0] not in ('malha', 'brilho', 'vidro', 'cristal', 'vitral', 'agua') or not len(p.tris): continue
         P.append(p.pontos[p.tris])
-        nomes = np.array([hash(c) % 100003 for c in p.cores])
+        for c in p.cores: cores_z.setdefault(c, len(cores_z))
+        nomes = np.array([cores_z[c] for c in p.cores])
         C.append(nomes[p.cor[p.tris[:, 0]]])
     T, C = np.concatenate(P), np.concatenate(C)
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
@@ -321,13 +325,13 @@ def zfight(partes, minimo=0.02):
                 v = v[(C[q[v]] != C[q[i]]) & (a[v, 1] < b[i, 1] - 0.03) & (b[v, 1] > a[i, 1] + 0.03)]
                 for j in v:
                     r = cruzam(t[i], t[j])
-                    if r > minimo: ruins.append((round(float(r), 3), tuple(np.round(T[q[i]].mean(axis=0), 1))))
+                    if r > minimo: ruins.append((round(float(r), 3), tuple(float(w) for w in np.round(T[q[i]].mean(axis=0), 1)), '/'.join(list(cores_z)[C[q[w]]] for w in (i, j))))
     vistos, limpo = set(), []
-    for r, p in sorted(ruins, reverse=True):
+    for r, p, cor in sorted(ruins, reverse=True):
         c = tuple(round(v * 2) for v in p)
         if c not in vistos:
             vistos.add(c)
-            limpo.append((r, p))
+            limpo.append((r, p, cor))
     return limpo
 
 
