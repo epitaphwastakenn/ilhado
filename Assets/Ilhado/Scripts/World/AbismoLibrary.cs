@@ -10,6 +10,8 @@ namespace Ilhado
         public const string resourcePath = "Abismo";
         public const string mirrorSuffix = "_espelho";
 
+        public static bool HasTwin(string id) => id == "vila" || id.StartsWith("vila_") || id.StartsWith("casa_");
+
         static readonly Dictionary<string, GameObject> byId = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, AbismoSet> sets = new Dictionary<string, AbismoSet>();
         static AbismoLibrary cached;

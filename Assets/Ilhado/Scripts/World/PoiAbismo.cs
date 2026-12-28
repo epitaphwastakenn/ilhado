@@ -76,7 +76,9 @@ namespace Ilhado
                     place.y = b.terrain.GetHeight(place.x, place.z) + TerrainGenerator.pieceSettle;
                     if (b.terrain.shape.NearStream(place.x, place.z, 7f)) place.y = Mathf.Min(place.y, Mathf.Min(Mathf.Min(b.terrain.GetHeight(place.x + 3f, place.z), b.terrain.GetHeight(place.x - 3f, place.z)), Mathf.Min(b.terrain.GetHeight(place.x, place.z + 3f), b.terrain.GetHeight(place.x, place.z - 3f))));
                 }
-                yield return LoadPause.Run(Furnish(b, owner, variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length], place, yaw + child.yaw, depth + 1));
+                GameObject chosen = variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length];
+                GameObject twin = set.name.Contains(AbismoLibrary.mirrorSuffix) ? AbismoLibrary.PieceFor(chosen.name + AbismoLibrary.mirrorSuffix) : null;
+                yield return LoadPause.Run(Furnish(b, owner, twin != null ? twin : chosen, place, yaw + child.yaw, depth + 1));
             }
             b.Frame(position, yaw);
         }

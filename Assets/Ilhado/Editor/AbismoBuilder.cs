@@ -20,7 +20,6 @@ namespace Ilhado.EditorTools
         const float blockSize = 20f;
         const float blockSpan = 34f;
         static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "vitral", "cristal", "terra", "agua" };
-        static readonly HashSet<string> twins = new HashSet<string> { "vila" };
 
         struct BlockKey
         {
@@ -58,7 +57,7 @@ namespace Ilhado.EditorTools
                 GameObject piece = Attempt(id, false);
                 if (piece == null) continue;
                 pieces.Add(piece);
-                GameObject twin = twins.Contains(id) ? Attempt(id, true) : null;
+                GameObject twin = AbismoLibrary.HasTwin(id) ? Attempt(id, true) : null;
                 if (twin != null) pieces.Add(twin);
             }
             library.pieces = pieces.ToArray();

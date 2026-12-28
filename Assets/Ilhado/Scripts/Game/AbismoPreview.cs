@@ -61,7 +61,7 @@ namespace Ilhado
                 float began = Time.realtimeSinceStartup;
                 List<Part> parts = Read(file);
                 pieces.Add(Build(id, id, parts, owner, shelf.transform, false));
-                if (id == "vila") pieces.Add(Build(id, id + AbismoLibrary.mirrorSuffix, Mirror(parts), owner, shelf.transform, true));
+                if (AbismoLibrary.HasTwin(id)) pieces.Add(Build(id, id + AbismoLibrary.mirrorSuffix, Mirror(parts), owner, shelf.transform, true));
                 report.Add($"prévia {id} lida do disco em {Time.realtimeSinceStartup - began:0.0} s");
             }
             AbismoLibrary.Add(pieces);

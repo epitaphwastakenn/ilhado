@@ -177,7 +177,7 @@ namespace Ilhado
                 float turn = site.yaw * Mathf.Deg2Rad;
                 float across = dx * Mathf.Cos(turn) - dz * Mathf.Sin(turn);
                 float along = dx * Mathf.Sin(turn) + dz * Mathf.Cos(turn);
-                if (Mathf.Abs(across) < 21f + radius || Mathf.Abs(along) > 22f - radius * 0.4f) return true;
+                if (Mathf.Abs(across) < 33f + radius || Mathf.Abs(along) > 22f - radius * 0.4f) return true;
             }
             for (int i = 0; i < cascades.Count; i++)
             {

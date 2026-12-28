@@ -4,7 +4,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import breadth_first_order, connected_components
 from ABISMO_leitor import cruzam, le, raiz
 
-passo, raio, altura, degrau, pulo, folga = 0.15, 0.3, 1.8, 0.45, 1.15, 2.05
+passo, raio, altura, degrau, pulo, folga = 0.15, 0.38, 1.8, 0.45, 1.15, 2.05
 vertical = 400.0
 
 
@@ -69,9 +69,8 @@ class Mapa:
             i0, i1 = max(0, int(math.ceil((a[0] - self.x0) / passo))), int(math.floor((b[0] - self.x0) / passo))
             j0, j1 = max(0, int(math.ceil((a[2] - self.z0) / passo))), int(math.floor((b[2] - self.z0) / passo))
             if i1 < i0 or j1 < j0:
-                i0 = i1 = int(round(((a[0] + b[0]) / 2 - self.x0) / passo)) if i1 < i0 else i0
-                if (b[0] - a[0]) < passo: i1 = i0
-                if (b[2] - a[2]) < passo and j1 < j0: j0 = j1 = int(round(((a[2] + b[2]) / 2 - self.z0) / passo))
+                if i1 < i0: i0 = i1 = int(round(((a[0] + b[0]) / 2 - self.x0) / passo))
+                if j1 < j0: j0 = j1 = int(round(((a[2] + b[2]) / 2 - self.z0) / passo))
                 fino = True
             else: fino = False
             I, J = np.meshgrid(np.arange(i0, i1 + 1), np.arange(j0, j1 + 1), indexing='ij')
