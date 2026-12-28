@@ -348,7 +348,7 @@ def relogio(b):
     cx(k, 0, 0.12, 0, 0.48, 0.4, 0.33, 'WoodDark')
     k.almofada(-0.18, 0.18, 0.18, 0.46, 0.165, 0.018, 0.035, 1, 'PlankDark', 'BarkDark')
     cx(k, 0, 0.52, 0, 0.36, 0.95, 0.26, 'WoodDark')
-    k.quina(-0.12, 0.6, 0.13, 0.12, 1.4, 0.134, 'Soot', 't', None, 0)
+    k.quina(-0.12, 0.6, 0.13, 0.12, 1.4, 0.14, 'Soot', 't', None, 0)
     for x in (-0.135, 0.135): cx(k, x, 0.585, 0.138, 0.03, 0.83, 0.03, 'PlankDark')
     for y in (0.585, 1.39): cx(k, 0, y, 0.138, 0.24, 0.03, 0.03, 'PlankDark')
     k.tube((0, 0.85, 0.142), (0, 1.39, 0.142), 0.008, sides=5, color=latao)

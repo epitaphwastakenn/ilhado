@@ -446,6 +446,9 @@ class Corpo:
             m = meia(f['r'] + t / 2)
             f['meia'] = m
             for q0, q1 in ([(a - m, a + m)] if a - m >= 0 else [(a - m + 360, 360.0), (0.0, a + m)]): self.finais.append(((q0, q1, f['r'], f['r'] + t, lo, hi), -998))
+            if f['para'] == 'fora' and f['passagem'] and self.B[-1] > f['r'] + t + 0.01:
+                g = m + 5
+                for q0, q1 in ([(a - g, a + g)] if a - g >= 0 else [(a - g + 360, 360.0), (0.0, a + g)]): self.finais.append(((q0, q1, f['r'] + t, f['r'] + t + 0.4, lo, hi), 0))
             rr = f['r'] * math.cos(math.pi / self.n)
             x, z = math.sin(math.radians(a)), math.cos(math.radians(a))
             f['frente'] = (x * (rr + t / 2), z * (rr + t / 2), a)
@@ -679,11 +682,11 @@ class Corpo:
                     o = Vector((-d.y, d.x)) * larg * 0.4
                     f = [(p + o.x, h0 + o.y), (p - o.x, h0 - o.y), (r - o.x, h1 - o.y), (r + o.x, h1 + o.y)]
                     if sum(f[j - 1][0] * f[j][1] - f[j][0] * f[j - 1][1] for j in range(4)) < 0: f = f[::-1]
-                    s = sai * 0.7
+                    s = sai - 0.009
                     k.pol([(q, v, s) for q, v in f], cor)
                     for (q0, w0), (q1, w1) in zip(f, f[1:] + f[:1]): k.quad((q0, w0, 0), (q1, w1, 0), (q1, w1, s), (q0, w0, s), cor)
 
-    def telhado(self, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.55, oitoes=None, dentro='reboco', tesouras=0.0, ponta=False, furos=()):
+    def telhado(self, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.55, oitoes=None, dentro='reboco', tesouras=0.0, ponta=False, furos=(), abas=(True, True)):
         t = self.te
         oitoes = oitoes or (self.fora if isinstance(self.fora, str) else self.fora[-1][1])
         X0, X1, Z0, Z1 = x0 - t, x1 + t, z0 - t, z1 + t
@@ -691,7 +694,7 @@ class Corpo:
         else: q = (X0, X1, Z0 + t / 2, Z1 - t / 2)
 
         def faz():
-            with self.b.frame(self.x, self.y0, self.z, self.yaw): telhado(self.b, *q, y, h, eixo, e, beiral, oitoes, t, furos, (), len(self.telhados) + 3, ponta, (True, True), dentro, tesouras)
+            with self.b.frame(self.x, self.y0, self.z, self.yaw): telhado(self.b, *q, y, h, eixo, e, beiral, oitoes, t, furos, (), len(self.telhados) + 3, ponta, abas if eixo == 'x' else abas[::-1], dentro, tesouras)
         self.telhados.append(faz)
 
     def chapeu(self, y, h, e='ardosia', beiral=0.5, bandeira=None):
@@ -794,7 +797,7 @@ class Corpo:
                     nn = (Vector(face_[1]) - Vector(face_[0])).cross(Vector(face_[2]) - Vector(face_[0]))
                     fora_ = sum((Vector(x) for x in face_), Vector()) / 4 - sum((Vector(x) for lado_ in v for x in lado_), Vector()) / 8
                     k.quad(*(face_ if nn.dot(fora_) > 0 else face_[::-1]), escuro)
-            if not e.get('solto'): pts = [(a, ya), (c, yc), (c, ya)]
+            if not e.get('solto'): pts = [(a, ya), (c, yc), (c, e['y0'] if ya > e['y0'] + 0.1 else ya)] + ([(a, e['y0'])] if ya > e['y0'] + 0.1 else [])
             else: pts = [(a, ya), (c, yc), (c, yc - 0.86), (a + sg * p, ya - 0.86 + r)]
             self.b.casco([q(s, t, y) for s, y in pts for t in (t0, t1)])
         if e['forma'] == 'U':
@@ -814,7 +817,7 @@ class Corpo:
         if not e['guarda']: return
         p, w, r, y0, y1 = piso_degrau, e['w'], e['r'], e['y0'], e['y1']
         t0, t1 = e['faixa']
-        ponto, g = e['ponto'], 0.08 if e['guarda'] == 'pedra' else 0.09
+        ponto, g = e['ponto'], 0.08 if e['guarda'] == 'pedra' else 0.105
         eixo = ponto(0, 1)
         dt = (eixo[0] - ponto(0, 0)[0], eixo[1] - ponto(0, 0)[1])
         P = lambda s, t, y: (lambda v: (v[0], y, v[1]))(ponto(s, t))

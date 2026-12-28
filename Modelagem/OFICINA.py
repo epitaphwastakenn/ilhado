@@ -126,12 +126,12 @@ class Obra:
         self.ponto(sala, 'caixa', tipo, x, q.y + 0.01, z, yaw, 1, 1, 1)
         return q
 
-    def peca(self, id_, x, z, yaw=0, w=0, d=0, segue=0, y=None):
+    def peca(self, id_, x, z, yaw=0, w=0, d=0, segue=0, y=None, meio=(0.0, 0.0)):
         y = self.terreno(x, z) if y is None else y
         self.ponto(None, 'peca', id_, x, y, z, yaw, segue)
         if w and d:
             q = Item()
-            q.sala, q.corpo, q.nome, q.x, q.y, q.z, q.yaw, q.pai, q.livre, q.op, q.filhos, q.tipo, q.semente = None, None, 'peca ' + id_, x, y, z, yaw, None, False, {}, [], 'filho', 0
+            q.sala, q.corpo, q.nome, q.x, q.y, q.z, q.yaw, q.pai, q.livre, q.op, q.filhos, q.tipo, q.semente = None, None, 'peca ' + id_, *(lambda p: (p.x, y, p.z))(at(x, 0, z, yaw) @ Vector((meio[0], 0, meio[1]))), yaw, None, False, {}, [], 'filho', 0
             q.p = Peca()
             q.p.nome, q.p.w, q.p.d, q.p.h, q.p.onde, q.p.solido, q.p.tampos, q.p.frente, q.p.familia, q.p.variantes = q.nome, w, d, 9.0, 'chao', 'caixa', (), 0.0, 'peca', 1
             self.itens.append(q)

@@ -465,7 +465,7 @@ def telescopio(b):
 def escrivaninha(b):
     k = b.m
     k.quina(-0.75, 0.72, -0.38, 0.75, 0.78, 0.38, 'PlankDark')
-    k.quina(-0.5, 0.778, -0.02, 0.5, 0.783, 0.32, 'PineDark', 'b', None, 0)
+    k.quina(-0.5, 0.778, -0.02, 0.5, 0.787, 0.32, 'PineDark', 'b', None, 0)
     for l in (-1, 1):
         x0, x1 = (0.32, 0.72) if l > 0 else (-0.72, -0.32)
         k.quina(x0, 0.06, -0.35, x1, 0.72, 0.31, 'WoodDark')
