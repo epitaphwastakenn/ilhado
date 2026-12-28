@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -301,6 +302,8 @@ namespace Ilhado
                 float limit = Time.time + 30f;
                 yield return Wait(1.5f);
                 while (Time.time < limit && (!nav.idle || !nav.Ready(front, 0) || !nav.Ready(place.position, 0))) yield return null;
+                float wake = Time.time + 14f;
+                while (Time.time < wake && !Game.enemies.active.Any(enemy => enemy != null && enemy.isAlive && Vector2.Distance(new Vector2(enemy.transform.position.x, enemy.transform.position.z), place.center) < place.flat)) yield return null;
                 int alive = 0;
                 int outside = 0;
                 var loose = new List<(Enemy enemy, Vector3 first)>();
