@@ -15,10 +15,11 @@ namespace Ilhado
         public static void Register()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-mapaConfere") >= 0) PoiGenerator.bare = true;
+            if (System.Array.IndexOf(args, "-mapaConfere") >= 0 || System.Array.IndexOf(args, "-mapaMargem") >= 0) PoiGenerator.bare = true;
             Mode("mapaConfere", Check);
             Mode("mapaPulo", Leap);
             Mode("mapaSalvo", Saved);
+            Mode("mapaMargem", Shores);
             Mode("mapaFotos", Photos);
         }
 
@@ -645,6 +646,63 @@ namespace Ilhado
                 pilot.DroneShot($"olha_{i:00}", eye, spots[i] + Vector3.up * 0.5f, 72f, 1000f);
                 pilot.Note($"foto {i} {At(spots[i])}");
                 yield return null;
+            }
+            pilot.Leave();
+        }
+
+        static IEnumerator Shores(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            float[] turns = { 52f, 92f, 128f, -48f };
+            foreach (string part in Option("-sementes", pilot.worldSeed.ToString()).Split(','))
+            {
+                if (!int.TryParse(part, out int seed)) continue;
+                if (Game.terrain.seed != seed || Game.terrain.biome != Biome.Cavern) Game.terrain.GenerateWorld(Game.data.Map(CavernMap.index), seed, 4);
+                yield return new WaitForFixedUpdate();
+                if (!AbismoPlaces.TryStand("afundado", out AbismoStand stand)) continue;
+                Time.timeScale = 3f;
+                int fine = 0;
+                int tried = 0;
+                foreach (float turn in turns)
+                {
+                    Vector3 Spot(float along, float side)
+                    {
+                        Vector3 place = stand.World(Quaternion.Euler(0f, turn, 0f) * new Vector3(side, 0f, along));
+                        place.y = Game.terrain.seaLevel - 1.2f;
+                        return place;
+                    }
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (float along = 45.5f; along < 50f; along += 1.5f)
+                        {
+                            Vector3 start = Spot(along, side * 4.4f);
+                            if (Game.terrain.GetHeight(start.x, start.z) > Game.terrain.seaLevel - 0.6f) continue;
+                            tried++;
+                            player.ServerTeleport(start, 0f);
+                            yield return new WaitForSeconds(0.5f);
+                            Vector3[] legs = { Spot(53.5f, side * 5.2f), Spot(53.5f, 0f), Spot(40f, 0f) };
+                            for (int leg = 0; leg < legs.Length; leg++)
+                            {
+                                for (float clock = 0f; clock < 9f; clock += Time.deltaTime)
+                                {
+                                    Vector3 way = legs[leg] - player.transform.position;
+                                    way.y = 0f;
+                                    if (way.magnitude < 0.8f) break;
+                                    player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+                                    push = Vector2.up;
+                                    player.vitals.ServerHeal(1000f);
+                                    yield return null;
+                                }
+                            }
+                            push = Vector2.zero;
+                            bool dry = player.transform.position.y > stand.position.y - 0.6f;
+                            if (dry) fine++;
+                            else pilot.Note($"   semente {seed}, escada {turn:0}, lado {side}, a {N(along)} m: parou em {At(stand.Local(player.transform.position))}");
+                        }
+                    }
+                }
+                Time.timeScale = 1f;
+                pilot.Note($"{(fine == tried ? "OK" : "FALHA")} margem do afundado na semente {seed}: nadou e subiu a escada em {fine} de {tried} pontos");
             }
             pilot.Leave();
         }

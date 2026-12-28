@@ -505,7 +505,7 @@ def lago():
     for i, ang in enumerate((52, 92, 128, -48)):
         s, q = math.sin(math.radians(ang)), math.cos(math.radians(ang))
         m = o.corpo('margem_%d' % i, s * 42, q * 42, ang, fora='castelo')
-        o.cova(s * 54, q * 54, 4, 9.5, -6.0, 2.6, ang)
+        o.cova(s * 54, q * 54, 7.2, 9.5, -6.0, 2.6, ang)
         m.solido(-2.6, 2.6, -1.2, 0.4, -2, 0.12)
         degraus(m, 'n', 0, 5.2, 0.4, 0.12, 24, 0.2, 0.36, -8)
         for x0, x1 in ((-3.4, -2.6), (2.6, 3.4)):
