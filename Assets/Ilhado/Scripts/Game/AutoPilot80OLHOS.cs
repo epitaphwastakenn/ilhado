@@ -103,12 +103,61 @@ namespace Ilhado
                 Game.enemies.ServerKillAll(Vector3.zero, 3000f);
                 if (Option("-olhosPortas", "0") == "1") OpenDoors(place.position, Number(Option("-olhosRaio", "120")), true);
                 if (Option("-olhosTerreno", "0") == "1") Ground(pilot, piece, place, mirrored);
+                if (Option("-olhosIntrusos", "0") == "1") Intruders(pilot, piece, place);
                 if (parts.Contains("salas")) yield return Rooms(pilot, player, piece, report, place, mirrored);
                 if (parts.Contains("achados")) yield return Findings(pilot, player, piece, report, place, mirrored);
-                if (Option("-olhosRio", "0") == "1") yield return River(pilot, player, piece, place);
+                if (Option("-olhosRio", "0") == "1" && Option("-olhosRioSo", piece) == piece) yield return River(pilot, player, piece, place);
                 if (parts.Contains("arredor")) yield return Around(pilot, player, piece, place);
             }
+            if (Option("-olhosVeu", "0") == "1") yield return Veil(pilot, player);
             pilot.Leave();
+        }
+
+        static IEnumerator Veil(AutoPilot pilot, PlayerAgent player)
+        {
+            if (Game.terrain == null || Game.terrain.shape == null || !Game.terrain.shape.TryCavernSite("veu", out CavernSite site))
+            {
+                pilot.Note("FALHA mundo sem o Véu");
+                yield break;
+            }
+            foreach (string text in Option("-olhosVeuHoras", "0.3,0.72").Split(','))
+            {
+                float hour = Number(text);
+                AutoPilot6VEIC.CastleHour(hour);
+                yield return new WaitForSeconds(2.5f);
+                Vector3 sun = RenderSettings.sun != null ? RenderSettings.sun.transform.forward : Vector3.down;
+                Vector2 away = new Vector2(sun.x, sun.z).sqrMagnitude > 0.0001f ? new Vector2(sun.x, sun.z).normalized : Vector2.right;
+                var side = new Vector3(-away.y, 0f, away.x);
+                foreach (float reach in new[] { 125f, 170f })
+                {
+                    Vector2 spot = site.center + away * reach;
+                    Vector3 feet = OnGround(new Vector3(spot.x, 0f, spot.y), 0f);
+                    string tag = $"veu_h{Mathf.RoundToInt(hour * 100):000}_{reach:000}";
+                    yield return Shoot(pilot, player, tag + "_chao", feet - side * 6f + Vector3.up * eyeHeight, feet + side * 8f, 75f, 1.5f, false);
+                    yield return Shoot(pilot, player, tag + "_linha", feet + Vector3.up * eyeHeight, OnGround(new Vector3(spot.x - away.x * 40f, 0f, spot.y - away.y * 40f), 1f), 75f, 0.6f, false);
+                    pilot.Note($"{tag}: chão em {feet.x:0} {feet.y:0.0} {feet.z:0}");
+                }
+            }
+            pilot.Note("OK vistas do Véu");
+        }
+
+        static void Intruders(AutoPilot pilot, string piece, Transform place)
+        {
+            var own = new HashSet<Renderer>(place.GetComponentsInChildren<Renderer>());
+            Bounds area = new Bounds(place.position, Vector3.zero);
+            foreach (Renderer shown in own) if (shown.bounds.size.magnitude < 60f) area.Encapsulate(shown.bounds);
+            area.Expand(new Vector3(-2f, 0f, -2f));
+            int found = 0;
+            foreach (Renderer other in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (own.Contains(other) || other is ParticleSystemRenderer || other.bounds.size.magnitude < 1.2f || other.bounds.size.magnitude > 40f) continue;
+                if (!area.Intersects(other.bounds) || other.GetComponentInParent<PlayerAgent>() != null) continue;
+                string path = other.name;
+                for (Transform up = other.transform.parent; up != null; up = up.parent) path = up.name + "/" + path;
+                Vector3 local = place.InverseTransformPoint(other.bounds.center);
+                if (found++ < 40) pilot.Note($"INTRUSO {piece}: {path} em {local.x:0.0},{local.y:0.0},{local.z:0.0} tamanho {other.bounds.size.x:0.0}x{other.bounds.size.y:0.0}x{other.bounds.size.z:0.0}");
+            }
+            pilot.Note($"INTRUSOS {piece}: {found}");
         }
 
         static void Ground(AutoPilot pilot, string piece, Transform place, bool mirrored)
@@ -227,6 +276,7 @@ namespace Ilhado
                     Vector2 stand = point + side * (half + 2.5f) - tangent * 5f;
                     var eye = new Vector3(stand.x, Mathf.Max(terrain.GetHeight(stand.x, stand.y), middle) + 1.7f, stand.y);
                     yield return Shoot(pilot, player, $"{piece}_estrada{line.index}_{s:000}", eye, new Vector3(point.x + tangent.x * 6f, middle + 0.3f, point.y + tangent.y * 6f), 74f, 1.1f, false);
+                    if (Option("-olhosVolta", "0") == "1") yield return Shoot(pilot, player, $"{piece}_estrada{line.index}_{s:000}v", eye + new Vector3(tangent.x, 0f, tangent.y) * 10f, new Vector3(point.x - tangent.x * 6f, middle + 0.3f, point.y - tangent.y * 6f), 74f, 0.6f, false);
                 }
             }
             pilot.Note($"estradas perto da {piece}: {checks} bordas medidas, {bad} ruins");

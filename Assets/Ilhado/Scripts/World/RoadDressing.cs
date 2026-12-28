@@ -42,7 +42,7 @@ namespace Ilhado
                 if (line.startSite >= 0 && sites[line.startSite].streets != null) Welcome(b, network, line, 0f, sites[line.startSite], look);
                 if (line.endSite >= 0 && sites[line.endSite].streets != null) Welcome(b, network, line, line.length, sites[line.endSite], look);
                 yield return LoadPause.slice;
-                if (line.kind == RoadClass.Highway) Sides(b, network, line);
+                if (line.kind == RoadClass.Highway) Sides(b, network, line, sites);
                 yield return LoadPause.slice;
             }
             for (int i = 0; i < network.caps.Count; i++) Turn(b, network.caps[i]);
@@ -58,6 +58,16 @@ namespace Ilhado
         {
             if (network.Near(point.x, point.y, margin) || !b.terrain.IsLand(point.x, point.y)) return false;
             return b.terrain.GetNormal(point.x, point.y).y > 0.86f;
+        }
+
+        static bool NearSite(IReadOnlyList<PoiSite> sites, Vector2 point, float margin)
+        {
+            for (int i = 0; i < sites.Count; i++)
+            {
+                float reach = sites[i].info.radius + margin;
+                if ((sites[i].center - point).sqrMagnitude < reach * reach) return true;
+            }
+            return false;
         }
 
         static bool Hidden(PoiBuild b, Vector2 spot, Vector2 viewer)
@@ -224,7 +234,7 @@ namespace Ilhado
             }
         }
 
-        static void Sides(PoiBuild b, RoadNetwork network, RoadLine line)
+        static void Sides(PoiBuild b, RoadNetwork network, RoadLine line, IReadOnlyList<PoiSite> sites)
         {
             const float step = 2f;
             int count = Mathf.FloorToInt(line.length / step);
@@ -237,12 +247,12 @@ namespace Ilhado
                     if (steep && run < 0) run = k;
                     if (steep || run < 0) continue;
                     if (k - run >= 4) Rail(b, line, run * step, (k - 1) * step, side);
-                    else for (int m = run; m < k; m++) if (m % 6 == 0) Marker(b, network, line, m * step, side);
+                    else for (int m = run; m < k; m++) if (m % 6 == 0) Marker(b, network, sites, line, m * step, side);
                     run = -1;
                 }
                 for (int k = 3 + (side > 0 ? 0 : 6); k < count; k += 12)
                 {
-                    if (!Exposed(b, network, line, k * step, side)) Marker(b, network, line, k * step, side);
+                    if (!Exposed(b, network, line, k * step, side)) Marker(b, network, sites, line, k * step, side);
                 }
             }
         }
@@ -303,12 +313,12 @@ namespace Ilhado
             }
         }
 
-        static void Marker(PoiBuild b, RoadNetwork network, RoadLine line, float s, int side)
+        static void Marker(PoiBuild b, RoadNetwork network, IReadOnlyList<PoiSite> sites, RoadLine line, float s, int side)
         {
             if (s < 14f || line.length - s < 14f) return;
             Vector2 center = line.PointAt(s, out Vector2 tangent);
             Vector2 spot = center + Right(tangent) * (side * (line.WidthAt(s) * 0.5f + 1.35f));
-            if (!Vacant(b, network, spot, 0.7f)) return;
+            if (!Vacant(b, network, spot, 0.7f) || b.biome == Biome.Cavern && NearSite(sites, spot, 22f)) return;
             Vector3 foot = Ground(b, spot);
             var f = new ItemFrame(b, foot, Yaw(tangent));
             using (f.Fine())

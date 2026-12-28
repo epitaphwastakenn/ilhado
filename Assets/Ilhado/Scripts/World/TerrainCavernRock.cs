@@ -176,6 +176,20 @@ namespace Ilhado
                 if (ahead > -13f && ahead < 13f && beside < fall.width * 0.62f + radius) return true;
             }
             if (radius < 0f) return false;
+            PoiGenerator pois = ResolvePois();
+            if (pois != null)
+            {
+                IReadOnlyList<PoiSite> places = pois.siteList;
+                for (int i = 0; i < places.Count; i++)
+                {
+                    PoiInfo place = places[i].info;
+                    if (places[i].cavern.Length > 0 || place.radius > 40f) continue;
+                    float reach = place.radius * 0.8f + radius;
+                    float px = x - place.position.x;
+                    float pz = z - place.position.z;
+                    if (px * px + pz * pz < reach * reach) return true;
+                }
+            }
             IReadOnlyList<CavernDraft> drafts = terrainShape.cavernDrafts;
             for (int i = 0; i < drafts.Count; i++)
             {
