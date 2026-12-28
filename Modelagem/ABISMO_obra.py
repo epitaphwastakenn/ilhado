@@ -243,10 +243,13 @@ def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=
 def tesoura(b, x, z0, z1, y, h, cor='WoodDark'):
     cz, meia = (z0 + z1) / 2, (z1 - z0) / 2
     k = b.d
-    k.tijolo(x - 0.13, y - 0.05, z0, x + 0.13, y + 0.25, z1, cor)
+    s_ = h / meia
+    desce = 0.3 * math.hypot(1, s_)
+    pe, ponta = min(meia * 0.5, 0.35 / s_ + 0.08), min(meia * 0.5, (desce + 0.1) / s_)
+    k.tijolo(x - 0.13, y - 0.05, z0 + pe, x + 0.13, y + 0.25, z1 - pe, cor)
     k.tijolo(x - 0.1, y + 0.25, cz - 0.1, x + 0.1, y + h - 0.2, cz + 0.1, cor, sem='bc')
     for s in (-1, 1):
-        k.tube((x, y + 0.2, cz + s * (meia - 0.15)), (x, y + h - 0.25, cz + s * 0.08), 0.11, None, 4, cor, (False, False), False, twist=math.pi / 4)
+        k.tube((x, y + 0.1, cz + s * (meia - ponta)), (x, y + h - desce - s_ * 0.08, cz + s * 0.08), 0.11, None, 4, cor, (False, False), False, twist=math.pi / 4)
         k.tube((x, y + 0.3, cz + s * 0.1), (x, y + h * 0.5, cz + s * meia * 0.46), 0.07, None, 4, cor, (False, False), False, twist=math.pi / 4)
 
 
