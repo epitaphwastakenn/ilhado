@@ -58,9 +58,9 @@ def tapecariaA(b):
     k.chapa([(-0.92, 0.18), (0.92, 0.18), (0.92, 0.42), (0.5, 0.5), (0.1, 0.4), (-0.4, 0.52), (-0.92, 0.42)], z, z + 0.008, 'CavernMoss')
     k.chapa([(-0.3, 0.44), (0.3, 0.44), (0.3, 0.86), (-0.3, 0.86)], z, z + 0.006, 'CastleStone')
     for l in (-1, 1):
-        k.chapa([(l * 0.24, 0.44), (l * 0.44, 0.44), (l * 0.44, 1.05), (l * 0.24, 1.05)], z, z + 0.026, 'CastleStoneLight')
+        k.chapa([(l * 0.24, 0.44), (l * 0.44, 0.44), (l * 0.44, 1.05), (l * 0.24, 1.05)], z - 0.006, z + 0.026, 'CastleStoneLight')
         k.chapa([(l * 0.2, 1.05), (l * 0.48, 1.05), (l * 0.34, 1.32)], z, z + 0.026, 'CastleRoof')
-    k.chapa([(-0.12, 0.8), (0.12, 0.8), (0.12, 1.12), (-0.12, 1.12)], z, z + 0.016, 'CastleStoneLight')
+    k.chapa([(-0.12, 0.8), (0.12, 0.8), (0.12, 1.12), (-0.12, 1.12)], z - 0.006, z + 0.016, 'CastleStoneLight')
     k.chapa([(-0.17, 1.12), (0.17, 1.12), (0, 1.4)], z, z + 0.016, 'CastleBanner')
     k.chapa([(-0.09, 0.44), (0.09, 0.44), (0.09, 0.62), (0, 0.72), (-0.09, 0.62)], z + 0.012, z + 0.02, 'BarkDark')
     for x, y, s in ((-0.7, 0.5, 1), (0.72, 0.5, 1.2), (-0.56, 0.46, 0.6)): k.chapa([(x - 0.06 * s, y), (x + 0.06 * s, y), (x + 0.09 * s, y + 0.2 * s), (x, y + 0.36 * s), (x - 0.09 * s, y + 0.2 * s)], z, z + 0.012, 'LumeCyan')
@@ -210,7 +210,6 @@ def pratoVela(b, x, y, z, h=0.11, r=0.02):
 @peca('castical_alto', 0.54, 0.56, 1.86, solido=[(-0.2, 0, -0.2, 0.2, 1.6, 0.2)])
 def casticalAlto(b):
     k = b.m
-    chamas['castical_alto'] = (0, 1.82, 0)
     for i in range(3):
         a = math.tau * i / 3 + math.pi / 2
         k.path([(math.cos(a) * r, y, math.sin(a) * r) for r, y in ((0.01, 0.18), (0.12, 0.15), (0.22, 0.03), (0.27, 0.022))], 0.022, 6, latao)
@@ -222,20 +221,19 @@ def casticalAlto(b):
     pratoVela(b, 0, 1.68, 0, 0.13, 0.024)
 
 
-def lustre(b, raio, y0, n, cor, tubo, nome):
+def lustre(b, raio, y0, n, cor, tubo):
     k = b.m
     k.torneia([(0.09, -0.04), (0.09, 0)], cor, 10)
     k.argola((0, y0, 0), raio, tubo, cor, 20, 'y', 6)
     for i in range(n):
         a = math.tau * (i + 0.5) / n
         pratoVela(b, math.cos(a) * raio, y0 + tubo + 0.045, math.sin(a) * raio, 0.1)
-    chamas[nome] = (0, y0 + 0.15, 0)
 
 
 @peca('lustre_ferro', 1.3, 1.3, 1.3, onde='teto', solido=None)
 def lustreFerro(b):
     k = b.m
-    lustre(b, 0.58, -1.24, 8, ferro, 0.028, 'lustre_ferro')
+    lustre(b, 0.58, -1.24, 8, ferro, 0.028)
     for g in (0, 90):
         with k.frame(0, -1.24, 0, g): k.quina(-0.58, -0.02, -0.02, 0.58, 0.02, 0.02, ferro, ch=0)
     corrente(k, (0, -0.03, 0), (0, -0.56, 0), 0.024)
@@ -250,7 +248,7 @@ def lustreNobre(b):
     k = b.m
     corrente(k, (0, -0.03, 0), (0, -0.5, 0), 0.03, 'AgedGoldDark')
     k.torneia([(0.02, -1.78), (0.07, -1.7), (0.13, -1.6), (0.06, -1.48), (0.05, -1.2), (0.12, -1.08), (0.05, -0.94), (0.04, -0.7), (0.09, -0.6), (0.03, -0.48)], 'AgedGold', 10)
-    lustre(b, 0.9, -1.4, 12, 'AgedGold', 0.03, 'lustre_nobre')
+    lustre(b, 0.9, -1.4, 12, 'AgedGold', 0.03)
     k.argola((0, -0.95, 0), 0.46, 0.024, 'AgedGold', 16, 'y', 6)
     for i in range(6):
         a = math.tau * i / 6
@@ -308,7 +306,6 @@ def estatuaRainha(b):
 @peca('pilar_vela', 0.52, 0.52, 1.36)
 def pilarVela(b):
     k = b.m
-    chamas['pilar_vela'] = (0, 1.34, 0)
     k.quina(-0.25, 0, -0.25, 0.25, 0.12, 0.25, 'CastleStone')
     k.torneia([(0.2, 0.12), (0.15, 0.2), (0.13, 0.85), (0.2, 0.95)], 'CastleStoneLight', 8, liso=False)
     k.quina(-0.23, 0.95, -0.23, 0.23, 1.03, 0.23, 'CastleStone')
@@ -417,7 +414,7 @@ def mesaBanquete(b):
 
 def paesTabua(k, x):
     cx(k, x, 0.796, 0, 0.36, 0.02, 0.2, 'PlankLight')
-    for i in (-1, 1): k.blob((x + i * 0.08, 0.845, 0.01 * i), (0.085, 0.05, 0.065), 'DesertSandDark', 1, smooth=True)
+    for i in (-1, 1): k.blob((x + i * 0.08, 0.845, 0.01 * i), (0.085, 0.05, 0.065), 'DesertSandDark', 0, smooth=True)
 
 
 def prato(k, x, y, z, r=0.11, cor='PlasterWhite'): k.torneia([(r * 0.6, 0), (r, 0.019), (r * 0.62, 0.007)], cor, 11, (x, y, z))
@@ -586,7 +583,7 @@ def sarcofagoAberto(b):
     with k.frame(-0.29, 0, 0):
         caixaSarcofago(k, 1.06, 2.26, 0.74, True)
         ossada(k, 0, 0.2, 0)
-    with k.frame(0.36, 0.02, 0.1, 4, 0, 65): k.quina(0.0, -0.05, -1.02, 0.84, 0.06, 1.02, 'CastleStoneLight')
+    with k.frame(0.7, 0.07, 0.1, 0, 0, 126): k.quina(0.0, -0.05, -1.02, 0.84, 0.06, 1.0, 'CastleStoneLight')
 
 
 def ossada(k, x, y, z):
@@ -667,7 +664,7 @@ def tumuloC(b):
 def nichoOssos(b):
     k = b.m
     for y, h in ((0, 0.12), (0.6, 0.08), (1.18, 0.12)): k.quina(-0.7, y, 0, 0.7, y + h, 0.36, 'CastleStone')
-    for x in (-0.63, 0.63): k.quina(x - 0.055, 0.12, 0, x + 0.055, 1.18, 0.33, 'CastleStoneDark', 'bc')
+    for x in (-0.63, 0.63): k.quina(x - 0.055, 0.12, 0, x + 0.055, 1.18, 0.33, 'CastleStoneDark', 'bct')
     k.quina(-0.56, 0.12, 0, 0.56, 1.18, 0.03, 'BasaltDark', 'edbct', None, 0)
     for i, x in enumerate((-0.4, -0.13, 0.14, 0.41)): caveira(k, x, 0.68, 0.16, 1.25, (12, -8, 5, -14)[i])
     rng = random.Random(3)
@@ -681,7 +678,6 @@ def nichoOssos(b):
 
 @peca('velas_grupo', 0.56, 0.5, 0.4, solido=None)
 def velasGrupo(b):
-    chamas['velas_grupo'] = (0, 0.36, 0)
     b.m.torneia([(0.23, 0), (0.24, 0.008), (0.17, 0.018)], 'MushroomCream', 11, liso=False)
     for x, z, h, r in ((0, 0, 0.32, 0.05), (0.13, 0.05, 0.2, 0.042), (-0.12, 0.07, 0.24, 0.04), (0.05, 0.15, 0.12, 0.045), (-0.07, -0.13, 0.17, 0.042), (0.12, -0.11, 0.1, 0.04), (-0.19, -0.03, 0.08, 0.035)): vela(b, x, 0.008, z, h, r)
 
@@ -715,7 +711,6 @@ def pedestalLume(k, h, r=0.3):
 
 @peca('cristal_lume_a', 0.66, 0.66, 1.9)
 def cristalLumeA(b):
-    chamas['cristal_lume_a'] = (0, 1.4, 0)
     pedestalLume(b.m, 0.9)
     cristal(b, 0, 0, 1.0, 0.13, y=0.88)
     for i in range(4): cristal(b, math.cos(i * 1.6 + 0.4) * 0.12, math.sin(i * 1.6 + 0.4) * 0.12, 0.34 + 0.1 * (i % 2), 0.06, 16, 90 - math.degrees(i * 1.6 + 0.4), ('LumeBlue', 'LumeCyan')[i % 2], 0.88)
@@ -723,7 +718,6 @@ def cristalLumeA(b):
 
 @peca('cristal_lume_b', 0.6, 0.6, 1.5)
 def cristalLumeB(b):
-    chamas['cristal_lume_b'] = (0, 1.18, 0)
     k = b.m
     pedestalLume(k, 0.8)
     for i in range(4):
@@ -734,7 +728,6 @@ def cristalLumeB(b):
 
 @peca('cristal_lume_c', 0.9, 0.8, 0.95)
 def cristalLumeC(b):
-    chamas['cristal_lume_c'] = (0, 0.55, 0)
     for i, (x, z, r) in enumerate(((0, 0, 0.26), (0.24, 0.12, 0.17), (-0.24, 0.08, 0.18), (0.05, -0.2, 0.18), (-0.02, 0.24, 0.13))): rocha(b.m, x, z, r, ('CavernRock', 'CavernRockLight')[i % 2], i + 2, 0.55)
     for x, z, h, r, inc, g, cor in ((0, 0, 0.8, 0.11, 0, 0, 'LumeCyan'), (0.17, 0.04, 0.52, 0.075, 20, 78, 'LumeBlue'), (-0.16, 0.05, 0.6, 0.08, 18, -72, 'LumeCyan'), (0.03, 0.17, 0.36, 0.06, 26, 10, 'LumeWhite'), (0.02, -0.15, 0.48, 0.07, 20, 175, 'LumeBlue')): cristal(b, x, z, h, r, inc, g, cor, 0.1)
 
@@ -757,7 +750,6 @@ def incensario(b):
 @peca('tocha_parede', 0.2, 0.36, 0.72, onde='parede', solido=None)
 def tochaParede(b):
     k = b.m
-    chamas['tocha_parede'] = (0, 0.72, 0.235)
     k.quina(-0.05, 0.06, 0, 0.05, 0.36, 0.022, ferro)
     for y in (0.1, 0.32): k.cravo(0, y, 0.022, 0.014, 0.01)
     k.viga((0, 0.12, 0.015), (0, 0.18, 0.13), 0.028, 0.028, ferro, 0)
@@ -785,7 +777,6 @@ def lanterna(b, y, s=1.0, z=0.0):
 @peca('lanterna_parede', 0.28, 0.42, 0.62, onde='parede', solido=None)
 def lanternaParede(b):
     k = b.m
-    chamas['lanterna_parede'] = (0, 0.17, 0.27)
     k.quina(-0.05, 0.28, 0, 0.05, 0.6, 0.022, ferro)
     k.path([(0, 0.52, 0.015), (0, 0.56, 0.14), (0, 0.55, 0.24), (0, 0.5, 0.275)], 0.014, 6, ferro)
     k.viga((0, 0.34, 0.015), (0, 0.55, 0.17), 0.02, 0.02, ferro, 0)
@@ -796,7 +787,6 @@ def lanternaParede(b):
 @peca('lanterna_teto', 0.3, 0.3, 1.0, onde='teto', solido=None)
 def lanternaTeto(b):
     k = b.m
-    chamas['lanterna_teto'] = (0, -0.8, 0)
     k.torneia([(0.06, -0.03), (0.06, 0)], ferro, 8)
     corrente(k, (0, -0.02, 0), (0, -0.5, 0), 0.02)
     k.argola((0, -0.53, 0), 0.04, 0.01, ferro, 8, 'z', 4)
@@ -806,7 +796,6 @@ def lanternaTeto(b):
 @peca('lanterna_poste', 0.96, 0.5, 2.9, solido=[(-0.4, 0, -0.2, 0.0, 2.9, 0.2)])
 def lanternaPoste(b):
     k = b.m
-    chamas['lanterna_poste'] = (0.28, 2.17, 0)
     with b.frame(-0.2, 0, 0):
         k.quina(-0.2, 0, -0.2, 0.2, 0.2, 0.2, 'CastleStoneDark')
         k.quina(-0.065, 0.2, -0.065, 0.065, 2.86, 0.065, 'WoodDark')
@@ -820,7 +809,6 @@ def lanternaPoste(b):
 
 @peca('vela_mesa', 0.24, 0.17, 0.26, onde='tampo', solido=None)
 def velaMesa(b):
-    chamas['vela_mesa'] = (0, 0.24, 0)
     b.m.torneia([(0.055, 0), (0.08, 0.018), (0.075, 0.02), (0.05, 0.01), (0.028, 0.012), (0.028, 0.04), (0.02, 0.04)], latao, 12)
     b.m.argola((0.09, 0.02, 0), 0.02, 0.006, latao, 8, 'z', 4)
     vela(b, 0, 0.03, 0, 0.15, 0.02)
@@ -829,7 +817,6 @@ def velaMesa(b):
 @peca('braseiro', 0.84, 0.84, 1.02)
 def braseiro(b):
     k = b.m
-    chamas['braseiro'] = (0, 0.95, 0)
     for i in range(4):
         a = math.tau * i / 4 + math.pi / 4
         c, s = math.cos(a), math.sin(a)

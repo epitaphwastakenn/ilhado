@@ -157,7 +157,7 @@ def cestoFrutas(b):
 def paozinho(k, x, y, z, w, h, d, yaw=0, cor='DesertSandDark'):
     with k.frame(x, y, z, yaw):
         k.rings([[(math.cos(math.tau * i / 8) * r * d / 2, max(-0.12, math.sin(math.tau * i / 8)) * r * h + 0.12 * h, t * w / 2) for i in range(8)] for r, t in ((0.3, -1), (0.8, -0.8), (1, -0.35), (1, 0.35), (0.8, 0.8), (0.3, 1))], cor, smooth=True)
-        for t in (-0.45, 0, 0.45): k.viga((-d * 0.22, h * 1.09, t * w / 2 - 0.018), (d * 0.22, h * 1.09, t * w / 2 + 0.018), 0.018, 0.012, 'LogEnd', 0)
+        for t in (-0.45, 0, 0.45): k.viga((-d * 0.15, h * 1.105, t * w / 2 - 0.014), (d * 0.15, h * 1.105, t * w / 2 + 0.014), 0.022, 0.012, 'DuneLight', 0)
 
 
 @peca('cesto_pao', 0.44, 0.44, 0.32, onde='tampo', solido=None)
@@ -240,7 +240,6 @@ def ervasTeto(b):
 @peca('forja', 1.9, 1.16, 1.5, frente=0.8, solido=[(-0.95, 0, -0.58, 0.95, 0.9, 0.5), (-0.62, 0.9, -0.58, 0.62, 1.5, -0.36)])
 def forja(b):
     k = b.m
-    chamas['forja'] = (-0.05, 1.0, -0.02)
     k.quina(-0.62, 0, -0.56, 0.62, 0.78, 0.44, 'CastleStoneDark')
     pedras(k, -0.62, 0.62, 0.0, 0.26, 0.44, 0.26, semente=4)
     pedras(k, -0.62, -0.28, 0.26, 0.78, 0.44, 0.26, (0.3, 0.5), semente=5)
@@ -533,7 +532,7 @@ def chafariz(b):
         k.torneia([(0.13, 0.481), (0.12, 0.492)], 'Snow', 8, (math.cos(a) * 0.91, 0, math.sin(a) * 0.91), tampas=(False, True))
 
 
-def bocaLareira(b, w, h, fundo, y0, nome, centro=0.0):
+def bocaLareira(b, w, h, fundo, y0, centro=0.0):
     k = b.m
     k.quina(centro - w / 2, y0, 0.03, centro + w / 2, y0 + h, 0.06, 'Soot', 'edbct', None, 0)
     for l in (-1, 1):
@@ -551,7 +550,6 @@ def bocaLareira(b, w, h, fundo, y0, nome, centro=0.0):
     lenha(k, (centro - 0.3, y0 + 0.24, 0.33), (centro + 0.28, y0 + 0.25, 0.29), 0.052, 'BarkDark')
     rng = random.Random(5)
     for i in range(9): b.mg.blob((centro - 0.26 + 0.065 * i, y0 + 0.045, 0.24 + rng.random() * 0.16), 0.035, ('Ember', 'Fire')[i % 3 == 1], 0, 0.2, i)
-    chamas[nome] = (centro, y0 + 0.2, 0.31)
 
 
 @peca('lareira_pedra', 2.0, 0.86, 1.5, onde='parede', frente=0.8, tampos=[(1.5, -0.95, 0.95, 0.08, 0.5)])
@@ -569,7 +567,7 @@ def lareiraPedra(b):
     for x0, x1 in ((-0.9, -0.7), (0.7, 0.9)): pedras(k, x0, x1, 0.94, 1.17, 0.52, 0.23, (0.3, 0.4), semente=9, alto=0.035)
     pedras(k, -0.9, 0.9, 1.17, 1.4, 0.52, 0.23, (0.24, 0.4), semente=11, alto=0.035)
     k.quina(-1.0, 1.39, 0, 1.0, 1.5, 0.64, 'WoodDark')
-    bocaLareira(b, 1.0, 0.8, 0.52, 0.08, 'lareira_pedra')
+    bocaLareira(b, 1.0, 0.8, 0.52, 0.08)
 
 
 @peca('lareira_nobre', 2.6, 0.95, 2.0, onde='parede', frente=1.0, tampos=[(1.62, -1.2, 1.2, 0.36, 0.62)])
@@ -588,4 +586,4 @@ def lareiraNobre(b):
     k.quina(-1.22, 1.5, 0, 1.22, 1.55, 0.64, 'CastleStone')
     k.quina(-1.3, 1.55, 0, 1.3, 1.62, 0.72, 'CastleStoneLight')
     k.rings([[(-1.05, 1.62, 0.32), (1.05, 1.62, 0.32), (1.05, 1.62, 0), (-1.05, 1.62, 0)], [(-0.85, 2.0, 0.26), (0.85, 2.0, 0.26), (0.85, 2.0, 0), (-0.85, 2.0, 0)]], 'CastleStoneLight')
-    bocaLareira(b, 1.24, 1.0, 0.5, 0.1, 'lareira_nobre')
+    bocaLareira(b, 1.24, 1.0, 0.5, 0.1)

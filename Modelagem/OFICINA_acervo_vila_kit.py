@@ -1,7 +1,8 @@
 from OFICINA_acervo import *
 import ABISMO_defesa
 
-chamas = {}
+chamas = {'forja': (-0.05, 1.0, -0.02), 'lareira_pedra': (0, 0.28, 0.31), 'lareira_nobre': (0, 0.3, 0.31), 'tocha_parede': (0, 0.72, 0.24), 'braseiro': (0, 0.95, 0), 'lanterna_parede': (0, 0.17, 0.27), 'lanterna_teto': (0, -0.8, 0), 'lanterna_poste': (0.28, 2.17, 0), 'lampiao': (0, 0.15, 0), 'vela_mesa': (0, 0.2, 0), 'castical_alto': (0, 1.84, 0), 'pilar_vela': (0, 1.34, 0), 'velas_grupo': (0, 0.36, 0), 'lustre_ferro': (0, -1.05, 0), 'lustre_nobre': (0, -1.2, 0), 'cristal_lume_a': (0, 1.4, 0), 'cristal_lume_b': (0, 1.15, 0), 'cristal_lume_c': (0, 0.55, 0)}
+semFogo = {'lanterna_parede', 'lanterna_teto', 'lanterna_poste', 'lampiao', 'vela_mesa', 'castical_alto', 'pilar_vela', 'velas_grupo', 'lustre_ferro', 'lustre_nobre', 'cristal_lume_a', 'cristal_lume_b', 'cristal_lume_c'}
 claras, medias, escuras = ('PlankLight', 'LogLight', 'PlankLight'), ('PlankDark', 'RoofShingle', 'PlankDark', 'TreantBark'), ('WoodDark', 'BarkDark', 'WoodDark', 'RoofShingleDark')
 ferro, latao = 'MetalDark', 'Brass'
 capas = ('CastleBanner', 'ClothNavy', 'PineDark', 'Leather', 'CastleRoof', 'TimberRedDark', 'AgedGoldDark', 'VerdigrisDark', 'WoodDark')
@@ -88,9 +89,9 @@ def livros(k, x0, x1, y, z0, z1, alto, rng, cheio=0.92, grosso=(0.035, 0.07)):
 def tomo(k, x, y, z, w, h, d, yaw, cor):
     with k.frame(x, y, z, yaw):
         cx(k, 0, 0, 0, w, h * 0.16, d, cor, ch=0)
-        cx(k, 0.004, h * 0.16, 0, w - 0.016, h * 0.68, d - 0.016, 'Paper', ch=0)
+        cx(k, 0.001, h * 0.16, 0, w - 0.026, h * 0.68, d - 0.026, 'Paper', ch=0)
         cx(k, 0, h * 0.84, 0, w, h * 0.16, d, cor, ch=0)
-        cx(k, -w / 2 + 0.004, h * 0.16, 0, 0.008, h * 0.68, d, cor, ch=0)
+        cx(k, -w / 2 + 0.004, h * 0.16, 0, 0.008, h * 0.68, d, cor, 'bc', ch=0)
 
 
 def perfilBarril(r, h, topo=0.03): return [(r * 0.74, topo), (r * 0.74, 0), (r * 0.82, 0), (r * 0.865, h * 0.07), (r * 0.9, h * 0.07), (r * 0.925, h * 0.14), (r * 0.895, h * 0.14), (r * 0.955, h * 0.3), (r * 0.985, h * 0.3), (r, h * 0.37), (r * 0.975, h * 0.37), (r * 0.985, h * 0.5), (r * 0.975, h * 0.63), (r, h * 0.63), (r * 0.985, h * 0.7), (r * 0.955, h * 0.7), (r * 0.895, h * 0.86), (r * 0.925, h * 0.86), (r * 0.9, h * 0.93), (r * 0.865, h * 0.93), (r * 0.82, h), (r * 0.74, h), (r * 0.74, h - topo)]
