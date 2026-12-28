@@ -9,7 +9,9 @@ namespace Ilhado
         public WorldNoise noise;
         public int seed;
         public Func<float, float, float> height;
+        public Func<float, float, float> plain;
         public Func<float, float, float, bool> blocked;
+        public Func<float, float, float, bool> crowded;
 
         public StoneTone Tone(float x, float y, float z, int roll)
         {
@@ -111,7 +113,7 @@ namespace Ilhado
         static void Giant(StoneKit kit, CavernGround ground, Seat seat)
         {
             float radius = Mathf.Lerp(4.4f, 7.6f, seat.roll * seat.roll);
-            if (ground.blocked(seat.x, seat.z, radius)) return;
+            if (ground.crowded(seat.x, seat.z, radius)) return;
             float top = Mathf.Lerp(seat.here, seat.high, 0.25f + 0.75f * seat.other) + Mathf.Lerp(-2.5f, 5.5f, seat.roll);
             Stand(kit, ground, seat, radius, top, seat.low - 5f, 0.012f, 7 + (int)(seat.other * 2.99f));
         }
@@ -119,7 +121,7 @@ namespace Ilhado
         static void Great(StoneKit kit, CavernGround ground, Seat seat)
         {
             float radius = Mathf.Lerp(2.3f, 3.9f, seat.roll * seat.roll);
-            if (ground.blocked(seat.x, seat.z, radius)) return;
+            if (ground.crowded(seat.x, seat.z, radius)) return;
             float top = Mathf.Lerp(seat.here, seat.high, seat.other * seat.other * 0.9f) + Mathf.Lerp(0.2f, 3.4f, seat.roll * seat.roll);
             Stand(kit, ground, seat, radius, top, seat.low - 3f, 0.02f, 5 + (int)(seat.other * 2.99f));
         }
@@ -148,7 +150,7 @@ namespace Ilhado
         static void Ledge(StoneKit kit, CavernGround ground, Seat seat)
         {
             float radius = Mathf.Lerp(2.7f, 4.6f, seat.roll * seat.roll);
-            if (ground.blocked(seat.x, seat.z, radius)) return;
+            if (ground.crowded(seat.x, seat.z, radius)) return;
             const float thick = 3.4f;
             float wave = ground.noise.Sample(seat.x * 0.012f + 19f, seat.z * 0.012f + 47f) * 4f;
             int layer = Mathf.FloorToInt((seat.here + wave) / thick + 0.35f);
@@ -190,7 +192,7 @@ namespace Ilhado
             beside = Mathf.Max(beside, Mathf.Max(ground.height(seat.x, seat.z + 9f), ground.height(seat.x, seat.z - 9f))) - seat.here;
             if (Mathf.Max(above, beside) < 9f) return;
             float radius = Mathf.Lerp(0.6f, 2.1f, Mathf.Pow(seat.other, 2.4f));
-            if (ground.blocked(seat.x, seat.z, radius + 1.2f)) return;
+            if (ground.crowded(seat.x, seat.z, radius + 1.2f)) return;
             float turn = seat.other * 40f;
             kit.Column(new StoneKit.Prism
             {

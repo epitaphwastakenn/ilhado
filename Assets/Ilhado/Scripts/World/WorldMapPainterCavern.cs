@@ -53,18 +53,6 @@ namespace Ilhado
             }
             IReadOnlyList<CavernCascade> falls = terrain.cavernFalls;
             for (int i = 0; i < falls.Count; i++) DrawDisc(new Vector2(falls[i].foot.x, falls[i].foot.z), 8f, new Color32(232, 250, 255, 255), streamEdge, pixels, size, half, pixel);
-            IReadOnlyList<CavernDraft> drafts = shape.cavernDrafts;
-            for (int i = 0; i < drafts.Count; i++)
-            {
-                Vector2 center = drafts[i].center;
-                DrawDisc(center, Mathf.Max(9f, pixel * 7f), draftEdge, draftColor, pixels, size, half, pixel);
-                float arm = Mathf.Max(5f, pixel * 4f);
-                for (float t = 0f; t <= 1f; t += 0.1f)
-                {
-                    DrawDisc(center + new Vector2(-arm * (1f - t), arm * (t - 0.45f)), pixel * 0.9f, draftColor, draftColor, pixels, size, half, pixel);
-                    DrawDisc(center + new Vector2(arm * (1f - t), arm * (t - 0.45f)), pixel * 0.9f, draftColor, draftColor, pixels, size, half, pixel);
-                }
-            }
         }
 
         static Vector2 Across(Vector2[] line, Vector2 center)

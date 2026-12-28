@@ -188,6 +188,7 @@ namespace Ilhado
             PlaceAnnexes(worldSeed, pois);
             LiftZoneRoad();
             yield return LoadPause.slice;
+            if (biome == Biome.Cavern) yield return LoadPause.Work(() => SettleWilds(worldSeed));
             plan.Begin(LoadStep.Ground);
             yield return LoadPause.Run(BuildTerrain(worldSeed));
             ResetObstacles();

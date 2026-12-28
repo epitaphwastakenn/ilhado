@@ -12,13 +12,6 @@ namespace Ilhado
         public float yaw;
     }
 
-    public struct CavernDraft
-    {
-        public Vector2 center;
-        public float radius;
-        public float top;
-    }
-
     public struct CavernSpot
     {
         public string id;
@@ -81,7 +74,7 @@ namespace Ilhado
 
         readonly List<CavernSite> caverns = new List<CavernSite>();
         readonly List<float[]> cavernGates = new List<float[]>();
-        readonly List<CavernDraft> drafts = new List<CavernDraft>();
+        readonly List<Vector3> openings = new List<Vector3>();
         readonly List<Vector2[]> streams = new List<Vector2[]>();
         readonly List<Mesa> mesas = new List<Mesa>();
         readonly List<Trail> trails = new List<Trail>();
@@ -101,7 +94,7 @@ namespace Ilhado
         Vector2 chasmWay;
 
         public IReadOnlyList<CavernSite> cavernSites => caverns;
-        public IReadOnlyList<CavernDraft> cavernDrafts => drafts;
+        public IReadOnlyList<Vector3> cavernOpenings => openings;
         public IReadOnlyList<Vector2[]> cavernStreams => streams;
         public Vector2[] cavernChasm => chasm != null ? chasm.spine.points : new Vector2[0];
         public bool cavernMirrored => planMirror;
@@ -368,10 +361,10 @@ namespace Ilhado
             cavernGates[index][1] = yaw + 180f;
         }
 
-        void Lift(float angle, float distance, float radius, float top)
+        void Open(float angle, float distance, float radius)
         {
-            Vector2 plan = Plan(angle, distance);
-            drafts.Add(new CavernDraft { center = PlacePlan(plan), radius = radius, top = seaLevel + PlaceLevel(plan, top) });
+            Vector2 center = PlacePlan(Plan(angle, distance));
+            openings.Add(new Vector3(center.x, radius, center.y));
         }
 
         void CavernPlaces()
@@ -403,17 +396,17 @@ namespace Ilhado
             castleHeart = heart.center;
             TryCavernSite("ponte", out heart);
             bridgeHeart = heart.center;
-            Lift(353f, 262f, 5f, 48f);
-            Lift(12f, 268f, 5f, 66f);
-            Lift(330f, 268f, 4.5f, 36f);
-            Lift(346f, 402f, 5f, 98f);
-            Lift(49f, 276f, 4.5f, 40f);
-            Lift(66f, 372f, 4.5f, 52f);
-            Lift(98f, 398f, 5f, 54f);
-            Lift(136f, 262f, 4.5f, 18f);
-            Lift(196f, 290f, 4.5f, 24f);
-            Lift(204f, 402f, 5f, 53f);
-            Lift(284f, 470f, 4.5f, 34f);
+            Open(353f, 262f, 5f);
+            Open(12f, 268f, 5f);
+            Open(330f, 268f, 4.5f);
+            Open(346f, 402f, 5f);
+            Open(49f, 276f, 4.5f);
+            Open(66f, 372f, 4.5f);
+            Open(98f, 398f, 5f);
+            Open(136f, 262f, 4.5f);
+            Open(196f, 290f, 4.5f);
+            Open(204f, 402f, 5f);
+            Open(284f, 470f, 4.5f);
         }
 
         void CavernPonds()

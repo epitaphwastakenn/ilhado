@@ -42,7 +42,7 @@ def espelho_dagua():
         c.solido(*cx(-5, 5, 11.7, 13), -5.2, 0.2)
         oposto = {'n': 's', 's': 'n', 'l': 'o', 'o': 'l'}[lado]
         fim, y = degraus(c, oposto, 0, 10, s * 11.7, 0.2, 16, 0.2, 0.34, -5.2)
-        degraus(c, oposto, 0, 10, fim, y, 8, 0.24, 0.3, -5.2)
+        degraus(c, oposto, 0, 6, fim, y, 8, 0.24, 0.3, -5.2)
         for m in (-1, 1):
             f = sorted((m * 5, m * 5.5))
             c.solido(*cx(*f, 11.7, 13), -5.2, 1.1)

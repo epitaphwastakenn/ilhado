@@ -102,15 +102,6 @@ namespace Ilhado
                 eye.y = Mathf.Max(Game.terrain.GetHeight(eye.x, eye.z), 0f) + (arches[i].w > 0f ? 1.7f : 4f);
                 Add("r" + i + "_arco", eye, arches[i].w > 0f ? new Vector3(0f, 44f, 0f) : center, 70f);
             }
-            IReadOnlyList<CavernDraft> drafts = Game.terrain.shape.cavernDrafts;
-            for (int i = 0; i < drafts.Count && i < 3; i++)
-            {
-                var foot = new Vector3(drafts[i].center.x, 0f, drafts[i].center.y);
-                foot.y = Mathf.Max(Game.terrain.GetHeight(foot.x, foot.z), 0f);
-                Vector3 eye = foot - new Vector3(foot.x, 0f, foot.z).normalized * 24f;
-                eye.y = Mathf.Max(Game.terrain.GetHeight(eye.x, eye.z), 0f) + 1.8f;
-                Add("s" + i + "_corrente", eye, foot + Vector3.up * 13f, 70f);
-            }
             return views;
         }
 
@@ -330,46 +321,24 @@ namespace Ilhado
             var queue = new Queue<int>();
             terrain.shape.TryCavernSite("vila", out CavernSite town);
             Seed(new Vector3(town.center.x, town.level, town.center.y), side, origin, step, open, reach, queue);
-            IReadOnlyList<CavernDraft> drafts = terrain.shape.cavernDrafts;
             int[] dx = { 1, -1, 0, 0, 1, 1, -1, -1 };
             int[] dz = { 0, 0, 1, -1, 1, -1, 1, -1 };
-            bool more = true;
-            while (more)
+            while (queue.Count > 0)
             {
-                while (queue.Count > 0)
+                int cell = queue.Dequeue();
+                int ci = cell % side;
+                int cj = cell / side;
+                for (int k = 0; k < 8; k++)
                 {
-                    int cell = queue.Dequeue();
-                    int ci = cell % side;
-                    int cj = cell / side;
-                    for (int k = 0; k < 8; k++)
-                    {
-                        int ni = ci + dx[k];
-                        int nj = cj + dz[k];
-                        if (ni < 0 || nj < 0 || ni >= side || nj >= side) continue;
-                        int next = nj * side + ni;
-                        if (reach[next] || !open[next]) continue;
-                        float climb = heights[cell] - heights[next];
-                        if (climb > (k < 4 ? 2.45f : 3.4f)) continue;
-                        reach[next] = true;
-                        queue.Enqueue(next);
-                    }
-                }
-                more = false;
-                for (int d = 0; d < drafts.Count; d++)
-                {
-                    int foot = Cell(drafts[d].center.x, drafts[d].center.y, side, origin, step);
-                    if (foot < 0 || reach[foot]) continue;
-                    bool lands = false;
-                    for (int k = 0; k < 16; k++)
-                    {
-                        float angle = k * 0.3927f;
-                        int top = Cell(drafts[d].center.x + Mathf.Cos(angle) * 13f, drafts[d].center.y + Mathf.Sin(angle) * 13f, side, origin, step);
-                        lands |= top >= 0 && reach[top] && heights[top] < drafts[d].top + 1f;
-                    }
-                    if (!lands) continue;
-                    reach[foot] = true;
-                    queue.Enqueue(foot);
-                    more = true;
+                    int ni = ci + dx[k];
+                    int nj = cj + dz[k];
+                    if (ni < 0 || nj < 0 || ni >= side || nj >= side) continue;
+                    int next = nj * side + ni;
+                    if (reach[next] || !open[next]) continue;
+                    float climb = heights[cell] - heights[next];
+                    if (climb > (k < 4 ? 2.45f : 3.4f)) continue;
+                    reach[next] = true;
+                    queue.Enqueue(next);
                 }
             }
             int total = 0;

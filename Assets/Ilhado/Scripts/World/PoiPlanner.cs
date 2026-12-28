@@ -21,6 +21,7 @@ namespace Ilhado
         public bool lake;
         public bool frozen;
         public readonly List<Vector2> gates = new List<Vector2>();
+        public Vector2? planned;
 
         public Vector2 forward => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
         public Vector2 center => new Vector2(info.position.x, info.position.z);
@@ -112,6 +113,7 @@ namespace Ilhado
             }
             slots.Sort((x, y) => x.priority != y.priority ? x.priority.CompareTo(y.priority) : x.rule != y.rule ? x.rule.CompareTo(y.rule) : x.ordinal.CompareTo(y.ordinal));
             for (int i = 0; i < slots.Count; i++) PlaceSite(rules[slots[i].rule], slots[i].ordinal, random);
+            if (settings.biome == Biome.Cavern) SeatSmall();
             NameShores();
             if (settings.generation >= 2)
             {

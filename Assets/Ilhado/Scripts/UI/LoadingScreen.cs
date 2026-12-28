@@ -35,7 +35,7 @@ namespace Ilhado
             "Bateu o helicóptero, ele explode. Se só a hélice encostar em algo, ela quebra e ele cai: pule ou conserte com um kit de reparo.",
             "Segure {Interact} do lado de um veículo para trancar. Só você e seu grupo entram.",
             "Sem máscara de gás, a radiação da Zona Morta mata em segundos. Cada máscara aguenta 3 minutos lá dentro e quebra.",
-            "No Abismo, as colunas de luz ao pé dos paredões levam você até o patamar de cima, e a queda logo depois não machuca.",
+            "No Abismo, as estradas sobem por rampas até todos os patamares. Siga por elas em vez de escalar o paredão.",
             "Perdido no Abismo? Procure o Véu, o cristal gigante no meio do lago.",
             "Nos castelos do Abismo, derrube primeiro o Capitão Oco: o estandarte dele deixa os outros guardas mais valentes.",
             "Armas mágicas não usam munição. A energia volta sozinha em alguns segundos.",

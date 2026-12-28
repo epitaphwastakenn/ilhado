@@ -20,6 +20,7 @@ namespace Ilhado
         public readonly List<Vector3> hullPoints = new List<Vector3>();
         public readonly List<int> hullIndices = new List<int>();
         public readonly List<Vector4> seats = new List<Vector4>();
+        public readonly List<Vector4> soles = new List<Vector4>();
 
         readonly Vector3[] ring = new Vector3[16];
 
@@ -149,6 +150,7 @@ namespace Ilhado
             }
             if (!p.solid) return;
             seats.Add(new Vector4(p.foot.x, p.foot.y, p.foot.z, p.radius * Mathf.Lerp(1f, stretch, 0.92f)));
+            soles.Add(new Vector4(p.foot.x + p.shift.x, p.foot.y, p.foot.z + p.shift.y, p.radius * p.taper * 1.02f));
             int start = hullPoints.Count;
             for (int i = 0; i < sides; i++) hullPoints.Add(points[first + i]);
             for (int i = 0; i < sides; i++) hullPoints.Add(points[first + sides * 2 + i] * 0.5f + points[first + sides + i] * 0.5f);
@@ -190,6 +192,7 @@ namespace Ilhado
                 }
             }
             Vector3 middle = (centers[0] + centers[count - 1]) * 0.5f;
+            if (solid) soles.Add(new Vector4(centers[0].x, centers[0].y, centers[0].z, radii[0]));
             for (int level = 0; level + 1 < count; level++)
             {
                 Vector3 axis = (centers[level] + centers[level + 1]) * 0.5f;

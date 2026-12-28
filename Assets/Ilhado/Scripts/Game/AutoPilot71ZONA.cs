@@ -45,6 +45,7 @@ namespace Ilhado
             AutoPilot80CERVO.Register();
             AutoPilot80ALICERCE.Register();
             AutoPilot80MUNDO.Register();
+            AutoPilot80MAPA.Register();
             AutoPilot80CIDADELA.Register();
             AutoPilot81VISITA.Register();
             AutoPilot80CASTELOS.Register();

@@ -27,13 +27,19 @@ namespace Ilhado
                     side = (side + way * Next(random, -0.24f, 0.24f)).normalized;
                     Vector2 left = center - side * half;
                     Vector2 right = center + side * half;
-                    float a = ground.height(left.x, left.y);
-                    float b = ground.height(right.x, right.y);
-                    float middle = ground.height(center.x, center.y);
+                    float a = ground.plain(left.x, left.y);
+                    float b = ground.plain(right.x, right.y);
+                    float middle = ground.plain(center.x, center.y);
                     float sea = ground.shape.seaLevel;
                     if (Mathf.Abs(a - b) > 4.5f || middle > Mathf.Max(a, b) + 1.6f || a < sea + 0.4f || b < sea + 0.4f) continue;
                     if (ground.blocked(left.x, left.y, 5f) || ground.blocked(right.x, right.y, 5f)) continue;
-                    Arch(kitAt(center.x, center.y), ground, new Vector3(left.x, a, left.y), new Vector3(right.x, b, right.y), half * Next(random, 1.25f, 1.6f), 3.5f * windows[i].z, seed);
+                    float rise = half * Next(random, 1.25f, 1.6f);
+                    if (ground.crowded(left.x, left.y, 5f) || ground.crowded(right.x, right.y, 5f)) break;
+                    a = ground.height(left.x, left.y);
+                    b = ground.height(right.x, right.y);
+                    middle = ground.height(center.x, center.y);
+                    if (Mathf.Abs(a - b) > 6f || middle > Mathf.Max(a, b) + 2.5f) break;
+                    Arch(kitAt(center.x, center.y), ground, new Vector3(left.x, a, left.y), new Vector3(right.x, b, right.y), rise, 3.5f * windows[i].z, seed);
                     stood.Add(new Vector4(center.x, middle, center.y, half));
                     break;
                 }

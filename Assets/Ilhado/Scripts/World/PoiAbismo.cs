@@ -47,7 +47,6 @@ namespace Ilhado
             for (int i = 0; i < set.torches.Length; i++) Torch(b, owner, set.torches[i]);
             for (int i = 0; i < set.fires.Length; i++) Fire(b, owner, set.fires[i]);
             for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
-            for (int i = 0; i < set.drafts.Length; i++) CavernUpdraft.Raise(b.root, b.World(set.drafts[i].position), Mathf.Max(1.5f, set.drafts[i].size.x), Mathf.Max(4f, set.drafts[i].size.y));
             for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
