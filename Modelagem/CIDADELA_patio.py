@@ -20,10 +20,10 @@ def quartel_():
     enxaimel(b, p, y1 - 0.3, y2 - y1 + 0.3, 0.32, fs, 1.5)
     for z in range(int(qz0) + 2, int(qz1), 3): b.d.tijolo(qx1 + 0.2, y1 - 0.75, z - 0.1, qx1 + 0.75, y1 - 0.3, z + 0.1, 'WoodDark', sem='c')
     telhado(b, qx0 - 0.3, qx1 + 0.75, qz0 - 0.55, qz1 + 0.55, y2, 5.6, 'z', 'telha_madeira', oitoes='reboco_creme', dentro='reboco', furos_oitao=[(1, 0, 1.2, 1.0, 2.6, 'janela'), (-1, 0, 1.2, 1.0, 2.6, 'janela')], caibros=4.4, seed=41, t=0.32, falhas=[(1, -9.0, 3.6, 2.6, 5.4)])
-    chamine(b, -66.8, 9.6, 14.4, 5.6, 1.2, 0.9, seed=4), chamine(b, -66.8, 9.6, 3.0, 5.6, 1.2, 0.9, seed=7)
+    chamine(b, qx0 - 0.7, -0.6, 2.4, 13.0, 0.9, 1.4, seed=7), chamine(b, qx0 + 0.41, y1, 19.4, 12.4 - y1, 0.7, 1.4, seed=4)
     laje(b, qx0 + 0.25, qx1 - 0.25, qz0 + 0.25, qz1 - 0.25, chao, 0.7, 'CastleStoneDark', piso='lajota', seed=101, sem_teto=True)
     laje(b, qx0 + 0.1, qx1 + 0.35, qz0 - 0.15, qz1 + 0.15, y1, 0.3, 'PlankDark', [(-68.5, -66.6, 5.6, 10.6)], teto='WoodDark', lado='WoodDark', piso='tabua', seed=102)
-    vigamento(b, qx0 + 0.3, qx1 - 0.3, qz0 + 0.3, qz1 - 0.3, y1 - 0.3, 'x', 1.9, 0.24, 0.2)
+    vigamento(b, qx0 + 0.3, qx1 - 0.3, qz0 + 0.3, qz1 - 0.3, y1 - 0.3, 'x', 1.9, 0.24, 0.2, furos=[(-68.5, -66.6, 5.6, 10.6)])
     escada(b, -67.6, 4.6, 0, chao, y1, 1.7, 'WoodLight', 'WoodDark', (None, 'madeira'), 0.27, False)
     corrimao_madeira(b, (-66.5, 5.6), (-66.5, 10.6), y1), corrimao_madeira(b, (-68.5, 5.6), (-66.5, 5.6), y1)
     muro(b, (qx0 + 0.3, 12.4), (qx1 - 0.3, 12.4), chao, y1 - 0.3 - chao, 0.35, [(8.6, 1.5, chao, chao + 2.6, 'porta')], fora='reboco', dentro='reboco', seed=1005, tampa=False)
@@ -88,6 +88,15 @@ def quartel_():
     area('quartel_moveis', (qx0 + qx1) / 2, chao, (qz0 + qz1) / 2, qx1 - qx0 + 1, 13, qz1 - qz0 + 1)
 
 
+def cocho(m, x, za, zc, y=0.12):
+    a, c, k = x - 0.62, x, m.m
+    k.tijolo(a, y + 0.5, za, c, y + 0.58, zc, 'WoodDark')
+    k.tijolo(a, y + 0.58, za, a + 0.06, y + 0.92, zc, 'PlankDark')
+    for zz in (za, zc - 0.06): k.tijolo(a + 0.06, y + 0.58, zz, c, y + 0.92, zz + 0.06, 'WoodDark')
+    for zz in (za + 0.04, zc - 0.14): k.tijolo(a + 0.02, y, zz, a + 0.12, y + 0.5, zz + 0.1, 'WoodDark', sem='b')
+    k.tijolo(a + 0.06, y + 0.58, za + 0.06, c - 0.02, y + 0.74, zc - 0.06, 'PlankLight', sem='b')
+
+
 def estabulo_():
     b = bloco('estabulo')
     x0, x1, z0, z1 = 58.0, 70.4, 14.6, 28.0
@@ -103,13 +112,17 @@ def estabulo_():
     telhado(b, x0 - 0.5, x1 + 0.2, z0 - 0.3, z1 + 0.3, 5.5, 4.6, 'z', 'palha', oitoes='tabua', dentro='tabua', caibros=3.4, seed=51, t=0.25, ponta=False)
     for i in range(1, n):
         z = z0 + (z1 - z0) * i / n
-        b.d.tijolo(x0 + 3.6, 0.12, z - 0.06, x1 - 0.3, 1.7, z + 0.06, 'PlankDark', sem='b'), b.solido(x0 + 3.6, 0.12, z - 0.06, x1 - 0.3, 1.7, z + 0.06)
+        xa, xb = x0 + 3.74, x1 - 0.25
+        for j, (ya, yc) in enumerate(((0.2, 0.55), (0.62, 0.97), (1.04, 1.39))): b.d.tijolo(xa, ya, z - 0.045, xb, yc, z + 0.045, ('PlankDark', 'PlankLight', 'PlankDark')[j])
+        b.d.tijolo(xa, 1.44, z - 0.07, xb, 1.6, z + 0.07, 'WoodDark')
+        for xp in ((xa + xb) / 2, xb - 0.08): b.d.tijolo(xp - 0.08, 0.12, z - 0.08, xp + 0.08, 1.6, z + 0.08, 'WoodDark', sem='b')
+        b.solido(x0 + 3.6, 0.12, z - 0.06, x1 - 0.3, 1.7, z + 0.06)
         b.d.tijolo(x0 + 3.5, 0.12, z - 0.12, x0 + 3.74, 2.1, z + 0.12, 'WoodDark', sem='b')
     m = bloco('estabulo_moveis')
     for i, (x, z, g) in enumerate(((68.6, 16.2, 10), (68.8, 17.2, 90), (67.6, 16.6, 40), (69.0, 26.4, 0), (69.0, 26.4, 0))): feno(m, x, 0.12 + (0.48 if i == 4 else 0), z, 1.0, g)
     feno(m, 67.6, 0.12, 22.8, 1.3, 0, False)
     carroca(m, 63.4, 0.12, 16.9, 80, 'feno'), carroca(m, 60.6, 0.0, 32.4, 210, 'barris', True)
-    for i in range(3): m.m.tijolo(x1 - 0.95, 0.7, z0 + 0.6 + i * 3.35, x1 - 0.3, 1.05, z0 + 2.6 + i * 3.35, 'WoodDark')
+    for i in range(3): cocho(m, x1 - 0.25, z0 + 0.6 + i * 3.35, z0 + 2.6 + i * 3.35)
     for z in (18.6, 21.4): roda(m, 58.6, 0.75, z, 0.6)
     barril(m, 60.0, 0.12, 26.8, aberto=True, liquido='AquaDeep'), saco(m, 61.0, 0.12, 27.0), saco(m, 61.6, 0.12, 26.6, 60, deitado=True)
     lanterna(m, 63.0, 4.6, 21.3, 0, 'teto', haste=0.6, alcance=11), tocha(m, x0 - 0.2, 2.9, z0 + 0.1, 270, 10)
@@ -149,6 +162,10 @@ def brecha():
     gx, gz = no_eixo(a, c, 0.555, 1.1)
     ox, oz = no_eixo(a, c, 0.555, 1.1 + 4.8)
     rampa_entulho(b, ox, oz, rumo((ox, oz), (gx, gz)), -0.4, 2.0, 5.4, 4.9, 5)
+    for t0, t1, y0, y1, w, s in ((0.595, 0.68, 2.3, 5.2, 3.4, 11), (0.515, 0.445, 1.9, 4.4, 3.2, 12)):
+        nx, nz = no_eixo(a, c, t0)
+        mx, mz = no_eixo(a, c, t1)
+        rampa_entulho(b, nx, nz, rumo((nx, nz), (mx, mz)), y0, y1, w, math.dist((nx, nz), (mx, mz)), s)
     rng = random.Random(4)
     for i in range(9):
         t, d = 0.555 + rng.uniform(-0.16, 0.16), rng.choice((-1, 1)) * rng.uniform(2.4, 7.5)
@@ -204,7 +221,7 @@ def pateo():
     carroca(b, 12.6, 0, 54.4, 250, 'barris'), carroca(b, -13.6, 0, 53.8, 120, 'feno', True)
     for x, z, g in ((15.6, 56.6, 0), (16.5, 56.2, 30), (-16.8, 57.0, 10), (50.2, 1.6, 0), (50.3, 2.6, 40), (-51.6, 27.4, 10)): barril(b, x, 0, z, g)
     for x, z, g, a in ((-18.0, 56.8, 12, False), (18.4, 55.4, 40, True), (51.0, 0.0, 10, False), (-51.0, 28.8, 5, True)): caixote(b, x, 0, z, g, 0.85, aberto=a, coisa='HayDark')
-    for x, z, r, s in ((-12.0, 30.0, 1.6, 1), (14.8, 24.0, 1.4, 2), (-44.0, 24.0, 1.8, 3), (49.4, 16.0, 1.5, 4), (-52.6, -14.0, 1.6, 5), (52.0, -16.0, 1.4, 6), (-58, -36, 1.7, 7), (58, -38, 1.7, 8), (20, 20, 1.3, 9)): musgo(b, x, 0, z, r, s + 100, tufos=9)
+    for x, z, r, s in ((-12.0, 30.0, 1.6, 1), (14.8, 24.0, 1.4, 2), (-44.0, 24.0, 1.8, 3), (49.4, 16.0, 1.5, 4), (-52.6, -14.0, 1.6, 5), (52.0, -16.0, 1.4, 6), (-58, -36, 1.7, 7), (58, -38, 1.7, 8), (20, 20, 1.3, 9)): capim(b, x, 0, z, r * 0.8, 9, s + 100)
     for x, z, s in ((-49.8, 20.0, 71), (49.8, -9.0, 72), (-60.0, -44.0, 73), (59.0, -46.0, 74)): cristais(b, x, 0, z, 1.0, 2.2, 7, seed=s, alcance=9)
     for x, z, s in ((-54.0, -40.0, 1), (54.4, -35.0, 2), (-14.6, 15.8, 3), (16.4, 15.8, 4)): cogumelos(b, x, 0, z, 0.8, 7, 0.55, s + 40, alcance=6)
     caixa(b, -56.6, 0, -45.8, 60, 'castelo')
@@ -213,7 +230,7 @@ def pateo():
 
 
 def rondas():
-    for i, t, lado in ((0, 0.16, 1), (2, 0.2, -1), (6, 0.76, 1)): escada_adarve(i, t, lado)
+    for i, t, lado in ((0, 0.16, 1), (6, 0.76, 1)): escada_adarve(i, t, lado)
     b = bloco('rondas')
     for i, ts in ((0, (0.12, 0.88)), (1, (0.5,)), (2, (0.2,)), (3, (0.42,)), (4, (0.22, 0.5, 0.78)), (5, (0.5,)), (6, (0.24, 0.72)), (7, (0.5,))):
         p, q = contorno[i], contorno[(i + 1) % 8]

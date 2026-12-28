@@ -1,5 +1,11 @@
 from ABISMO_kit import *
 
+ruina_solta[0] = True
+pedra_musgo[0] = False
+ABISMO_base.pisos['patio'] = dict(ABISMO_base.pisos['patio'], tons=('CastleStoneDark', 'Gravel', 'RockMid', 'StoneBlock', 'StoneDust'))
+for nome in ('sala', 'nobre', 'nave', 'escuro', 'cripta', 'reboco', 'reboco_creme', 'forro'): estilos[nome].update(tinta=0.0, relevo=0.0)
+for nome in ('castelo', 'forte', 'paredao', 'fundacao'): estilos[nome].update(tinta=0.0, relevo=estilos[nome]['relevo'] + estilos[nome]['tinta'], raros=estilos[nome]['tons'])
+
 alto = 9.0
 nobre = 9.6
 n1, n2, n3, n4, n5, n6 = 15.8, 22.0, 28.2, 34.4, 40.6, 46.8

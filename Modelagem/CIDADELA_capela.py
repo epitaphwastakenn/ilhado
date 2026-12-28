@@ -82,7 +82,7 @@ def recheio():
     tapete(b, x0 + 1.2, x1 - 0.2, zm - 0.9, zm + 0.9, chao, 'CastleBanner', eixo='x')
     for i in range(6):
         for s in (-1, 1):
-            if (i, s) == (3, 1): continue
+            if i == 3: continue
             banco_capela(b, x0 + 7.0 + i * 1.9, chao, zm + s * 2.9, 90 + (12 if (i, s) == (4, -1) else 0), 2.9, quebrado=(i, s) == (4, -1))
     entulho(b, x0 + 12.6, chao, zm + 3.0, 1.2, 9, 0.6, 5)
     for x, y in ((31.0, 7.6), (38.4, 7.6)): lustre(b, x, y, zm, 1.3, 10, 4.6, 14, 2.3)
@@ -145,7 +145,7 @@ def cemiterio():
         b.d.blob((x, -0.04, z + 0.95), (0.5, 0.16, 0.95), 'CavernMossDark', 0, 0.1, i, squash=0.0)
         if i % 5 == 0: velas(b, x + 0.3, 0, z + 0.3, 3, 0.12, i)
     lanterna(b, 56.6, 2.6, 41.8, 200, 'poste', alcance=11)
-    for i in range(5): musgo(b, 52 + rng.uniform(0, 10), 0, 34 + rng.uniform(0, 9), rng.uniform(1.0, 1.8), 40 + i, tufos=8)
+    for i in range(5): capim(b, 52 + rng.uniform(0, 10), 0, 34 + rng.uniform(0, 9), rng.uniform(1.0, 1.8) * 0.8, 8, 40 + i)
     estatua(b, 50.4, 0, 45.4, 150, 1.9, 'lume', h_base=1.1)
     cogumelos(b, 60.0, 0, 34.8, 0.7, 6, 0.5, 8, alcance=6)
     papel(b, 53.4, 0.02, 37.6, 20, 'abismo_tumulos')

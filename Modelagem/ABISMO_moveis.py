@@ -228,8 +228,8 @@ def castical(b, x, y, z, bracos=3, s=1.0, alto=False, aceso=True, alcance=0.0, c
         q = 1.45 if alto else 1.0
         for u, v in pontas:
             k.torneia([(0.01 * q, -0.004), (0.037 * q, 0.014), (0.026 * q, 0.02)], cor, 4, (u, v, 0), liso=False)
-            k.torneia([(0.018 * q, 0.012), (0.017 * q, 0.148 * q)], 'MushroomCream', 4, (u, v, 0), tampas=(False, True), liso=False)
-            if aceso: chama_vela(b, u, v + 0.148 * q, 0, q, 'mg', 'm')
+            b.mg.torneia([(0.018 * q, 0.012), (0.017 * q, 0.148 * q)], 'KhakiDark', 4, (u, v, 0), tampas=(False, True), liso=False)
+            if aceso: chama_vela(b, u, v + 0.148 * q, 0, q)
         if aceso and alcance > 0: luz(b, 0, h + 0.35, 0.05, 'TorchGlow', alcance, 1.5, 0.14, 1.7)
         if alto: b.casco([(math.cos(math.tau * i / 6) * 0.12, yy, math.sin(math.tau * i / 6) * 0.12) for i in range(6) for yy in (0, h)])
 

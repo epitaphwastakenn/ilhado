@@ -233,6 +233,15 @@ soterrado = [-0.35]
 pe_muro = [None]
 
 
+ruina_solta = [False]
+
+
+lascas_ruina = [False]
+
+
+pedra_musgo = [True]
+
+
 def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
     if e['tinta'] <= 0 and e['relevo'] <= 0 or u1 - u0 < 0.3 or v1 - v0 < 0.25: return
     base_y = (k.m @ Vector((u0, 0, z))).y
@@ -254,7 +263,7 @@ def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
                 campo = ruido((p + q) * 0.09 + semente, (lo + hi) * 0.13, semente * 0.37) + 0.5
                 sorte = rng.random()
                 forte = e['relevo'] * min(1.6, max(0.0, campo * 2.2 - 0.35))
-                verde = musgo > 0 and lo < musgo and rng.random() < 0.16 * (1 - lo / musgo)
+                verde = musgo > 0 and lo < musgo and rng.random() < 0.16 * (1 - lo / musgo) and pedra_musgo[0]
                 cor = 'MossRock' if verde else rng.choice(e['raros']) if rng.random() < 0.1 else rng.choice(e['tons'])
                 tapada = lado > 0 and em_pe and pe_muro[0] is not None and base_y + lo < pe_muro[0]
                 if sorte < forte:
@@ -279,6 +288,28 @@ def bandas(e, y0, y1):
     return saida
 
 
+def lascas(b, cortes, h, m, e, rng):
+    nivel = lambda s: next((lo for p, q, lo, _ in cortes if p - 0.002 <= s <= q + 0.002), h)
+    tons = (e['base'], *e['tons'][:3])
+    for p, q, lo, _ in cortes:
+        if lo < 0.5: continue
+        for zc in (-m * 0.55, 0.0, m * 0.55):
+            if rng.random() < 0.45: continue
+            w = min(1.1, max(0.34, (q - p) * rng.uniform(0.7, 1.3)))
+            a, d = rng.uniform(0.24, 0.5), min(m * 0.8, rng.uniform(0.5, 1.0))
+            with b.frame(rng.uniform(p + 0.1, max(p + 0.1, q - 0.1)), lo + a * rng.uniform(0.05, 0.3), zc + rng.uniform(-0.2, 0.2), rng.uniform(-35, 35), rng.uniform(-24, 24), rng.uniform(-24, 24)):
+                b.d.tijolo(-w / 2, -a / 2, -d / 2, w / 2, a / 2, d / 2, rng.choice(tons))
+        for lado in (-1, 1):
+            borda = p if lado < 0 else q
+            alto = nivel(borda + lado * 0.02) - lo
+            if alto < 0.5 or rng.random() < 0.3: continue
+            s = min(alto, 1.3) * rng.uniform(0.6, 0.95)
+            d = s * rng.uniform(0.35, 0.6)
+            comp = math.hypot(s, d)
+            with b.frame(borda - lado * d / 2, lo + s / 2, rng.uniform(-m * 0.6, m * 0.6), 0, 0, lado * (math.degrees(math.atan2(s, d)) - 90)):
+                b.d.tijolo(-0.16, -comp / 2, -0.4, 0.16, comp / 2, 0.4, rng.choice(tons))
+
+
 def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=None, ruina=None, pontas=(0.0, 0.0), fecha=(True, True), seed=None, solido=True, musgo=0.0, tampa=True, base=False, lados='fd', pedras=True):
     L = math.hypot(c[0] - a[0], c[1] - a[1])
     if L < 0.05: return
@@ -294,7 +325,25 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
     u = Vector(((c[0] - a[0]) / L, 0, (c[1] - a[1]) / L))
     for f in fs: aberturas.append((b.mat @ Vector((a[0] + u.x * f['c'], y0 + (f['lo'] + f['hi']) / 2, a[1] + u.z * f['c'])), (b.mat.to_3x3() @ u).normalized(), f['w'] / 2, (f['hi'] - f['lo']) / 2, f['tipo'], b.nome))
     cortes = []
-    if ruina:
+    if ruina and ruina_solta[0]:
+        perfil = ruina if callable(ruina) else lambda s: np_interp(s, ruina)
+        u, onda = 0.0, 0.0
+        while u < L - 0.01:
+            q = min(L, u + rng.uniform(0.25, 0.8))
+            if L - q < 0.2: q = L
+            alvo = perfil((u + q) / 2 / L)
+            onda = max(-1.8, min(1.8, onda + rng.uniform(-1.0, 1.0)))
+            if alvo < h - 0.3:
+                sorte = rng.random()
+                alvo += onda + rng.uniform(-0.4, 0.4) + (rng.uniform(0.7, 1.4) if sorte < 0.15 else -rng.uniform(0.7, 1.4) if sorte > 0.85 else 0.0)
+                if lascas_ruina[0] and abs(perfil(min(1.0, q / L)) - perfil(u / L)) / max(q - u, 0.05) > 0.45 and rng.random() < 0.65: alvo += rng.choice((-1, 1)) * rng.uniform(0.7, 1.6)
+                alvo = max(0.0, min(h, round(alvo / 0.36) * 0.36))
+                if alvo < h - 0.05: cortes.append((u, q, alvo, h + 1.0))
+            u = q
+        for f in fs:
+            lado_, cima_ = (0.0, 0.1) if f['tipo'] in soltos else (0.3, 0.3)
+            if any(p < f['c'] + f['w'] / 2 + lado_ and q > f['c'] - f['w'] / 2 - lado_ and lo < f['hi'] + cima_ for p, q, lo, _ in cortes): f['tipo'] = 'vao'
+    elif ruina:
         n = max(2, round(L / 0.72))
         for i in range(n):
             alvo = ruina((i + 0.5) / n) if callable(ruina) else np_interp((i + 0.5) / n, ruina)
@@ -423,6 +472,7 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                     meio_u = (us[i] + us[k2 + 1]) / 2
                     if not any(f['tipo'] in arcos and abs(f['c'] - meio_u) < f['w'] / 2 and abs(f['hi'] - y) < 0.01 for f in fs): k.quad((x0, y, m), (w0, y, -m), (w1, y, -m), (x1, y, m), ef['vao'])
                 i = k2 + 1
+        if cortes and lascas_ruina[0]: lascas(b, cortes, h, m, ef, random.Random(round(semente * 131) + 17))
         if solido:
             feito = [[False] * Q for _ in range(M)]
             for j in range(Q):

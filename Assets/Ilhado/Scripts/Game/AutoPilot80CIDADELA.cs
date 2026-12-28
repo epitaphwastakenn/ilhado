@@ -16,6 +16,120 @@ namespace Ilhado
             AutoPilot.RegisterMode("cidadelaAlbum", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });
             AutoPilot.RegisterMode("cidadelaSobe", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });
             AutoPilot.RegisterMode("cidadelaAnda", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });
+            AutoPilot.RegisterMode("cidadelaCaixa", (pilot, player, t) => { if (t > 1.5f && pilot.Once("cidadela")) pilot.StartCoroutine(Prove(pilot, player)); });
+        }
+
+        static string PathOf(Transform item)
+        {
+            string path = item.name;
+            for (Transform up = item.parent; up != null; up = up.parent) path = up.name + "/" + path;
+            return path;
+        }
+
+        static bool HitsMesh(MeshRenderer renderer, Ray ray, out float distance)
+        {
+            distance = float.MaxValue;
+            if (!renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null || !filter.sharedMesh.isReadable) return false;
+            Mesh mesh = filter.sharedMesh;
+            Matrix4x4 toLocal = renderer.transform.worldToLocalMatrix;
+            Vector3 origin = toLocal.MultiplyPoint3x4(ray.origin);
+            Vector3 way = toLocal.MultiplyVector(ray.direction);
+            Vector3[] points = mesh.vertices;
+            int[] corners = mesh.triangles;
+            bool found = false;
+            for (int i = 0; i + 2 < corners.Length; i += 3)
+            {
+                Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                Vector3 ab = b - a, ac = c - a, p = Vector3.Cross(way, ac);
+                float det = Vector3.Dot(ab, p);
+                if (Mathf.Abs(det) < 1e-9f) continue;
+                Vector3 s = origin - a;
+                float u = Vector3.Dot(s, p) / det;
+                if (u < 0f || u > 1f) continue;
+                Vector3 q = Vector3.Cross(s, ab);
+                float v = Vector3.Dot(way, q) / det;
+                if (v < 0f || u + v > 1f) continue;
+                float t = Vector3.Dot(ac, q) / det;
+                if (t <= 0f) continue;
+                float world = renderer.transform.localToWorldMatrix.MultiplyVector(way * t).magnitude;
+                if (world < distance) distance = world;
+                found = true;
+            }
+            return found;
+        }
+
+        static IEnumerator Box(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
+        {
+            SetPhase(Number(Option("-hora", "0.45")));
+            Game.enemies.ServerKillAll(Vector3.zero, 3000f);
+            bool mirrored = stand.set != null && stand.set.name.Contains(AbismoLibrary.mirrorSuffix);
+            pilot.Note($"peça {stand.set?.name} espelhada={mirrored}");
+            Transform own = stand.set != null ? stand.set.transform : null;
+            foreach (string[] view in Lines("-cidadelaVistas"))
+            {
+                float sign = mirrored ? -1f : 1f;
+                Vector3 eye = stand.World(new Vector3(sign * Number(view[1]), Number(view[2]), Number(view[3])));
+                Vector3 look = stand.World(new Vector3(sign * Number(view[4]), Number(view[5]), Number(view[6])));
+                float fov = Number(view[7]);
+                Vector3 way = look - eye;
+                player.ServerTeleport(eye - Vector3.up * eyeHeight, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
+                yield return new WaitForSeconds(1.5f);
+                pilot.DroneShot(view[0] + "_0", eye, look, fov, 990f);
+                yield return null;
+                var probe = new GameObject("Sonda").AddComponent<Camera>();
+                probe.enabled = false;
+                probe.aspect = 16f / 9f;
+                probe.fieldOfView = fov;
+                probe.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(way));
+                var all = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                for (int k = 8; k + 1 < view.Length; k += 2)
+                {
+                    Ray ray = probe.ViewportPointToRay(new Vector3(Number(view[k]), 1f - Number(view[k + 1]), 0f));
+                    var lines = new List<(float, string)>();
+                    foreach (Renderer item in all)
+                    {
+                        if (!item.bounds.IntersectRay(ray, out float near) || near > 40f) continue;
+                        string exact = "caixa";
+                        float at = near;
+                        if (item is MeshRenderer mesh)
+                        {
+                            if (HitsMesh(mesh, ray, out float hit)) { exact = "MALHA"; at = hit; }
+                            else if (mesh.TryGetComponent(out MeshFilter f) && f.sharedMesh != null && f.sharedMesh.isReadable) continue;
+                        }
+                        string materials = string.Empty;
+                        foreach (Material m in item.sharedMaterials) materials += (m != null ? m.name : "-") + ",";
+                        bool mine = own != null && item.transform.IsChildOf(own);
+                        string meshName = item.TryGetComponent(out MeshFilter mf) && mf.sharedMesh != null ? $"{mf.sharedMesh.name} lods={mf.sharedMesh.lodCount} legivel={mf.sharedMesh.isReadable}" : item.GetType().Name;
+                        if (exact != "MALHA" && near < 0f) continue;
+                        lines.Add((at, $"{exact} {at:0.00} m {(item.enabled ? "aceso" : "apagado")} {(mine ? "CIDADELA" : "fora")} {PathOf(item.transform)} [{materials}] {meshName} camada={item.gameObject.layer} b={item.bounds.center} t={item.bounds.size}"));
+                    }
+                    lines.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+                    pilot.Note($"{view[0]} ponto {view[k]},{view[k + 1]}: {lines.Count} no raio");
+                    for (int i = 0; i < lines.Count && i < 30; i++) pilot.Note("   " + lines[i].Item2);
+                    foreach (RaycastHit hit in Physics.RaycastAll(ray, 40f, ~0, QueryTriggerInteraction.Collide)) pilot.Note($"   colisor {hit.distance:0.00} m {PathOf(hit.collider.transform)}");
+                }
+                Object.Destroy(probe.gameObject);
+                var hidden = new List<Renderer>();
+                void Hide(System.Func<Renderer, bool> pick)
+                {
+                    foreach (Renderer item in all) if (item != null && item.enabled && pick(item)) { item.enabled = false; hidden.Add(item); }
+                }
+                void Show()
+                {
+                    foreach (Renderer item in hidden) if (item != null) item.enabled = true;
+                    hidden.Clear();
+                }
+                Hide(item => own == null || !item.transform.IsChildOf(own));
+                pilot.DroneShot(view[0] + "_1soCidadela", eye, look, fov, 990f);
+                Show();
+                Hide(item => !(item is MeshRenderer));
+                pilot.DroneShot(view[0] + "_2semParticulas", eye, look, fov, 990f);
+                Show();
+                Hide(item => own != null && item.transform.IsChildOf(own));
+                pilot.DroneShot(view[0] + "_3semCidadela", eye, look, fov, 990f);
+                Show();
+                yield return null;
+            }
         }
 
         static string Option(string flag, string fallback)
@@ -72,7 +186,16 @@ namespace Ilhado
             if (Asked("-cidadelaAlbum")) yield return Album(pilot, player, stand);
             if (Asked("-cidadelaSobe")) yield return Rise(pilot, player, stand);
             if (Asked("-cidadelaAnda")) yield return Walk(pilot, player, stand);
+            if (Asked("-cidadelaCaixa")) yield return Box(pilot, player, stand);
             pilot.Leave();
+        }
+
+        static Vector3 Spot(AbismoStand stand, string x, string y, string z)
+        {
+            bool ground = y.StartsWith("t");
+            Vector3 world = stand.World(new Vector3(Number(x), ground ? 0f : Number(y), Number(z)));
+            if (ground) world.y = Game.terrain.GetHeight(world.x, world.z) + Number(y.Substring(1));
+            return world;
         }
 
         static IEnumerator Album(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
@@ -81,17 +204,36 @@ namespace Ilhado
             float far = Number(Option("-cidadelaLonge", "990"));
             List<string[]> views = Lines("-cidadelaVistas");
             if (Asked("-cidadelaVazia")) Game.enemies.ServerKillAll(Vector3.zero, 3000f);
+            if (Asked("-cidadelaPortas")) pilot.Note($"portas abertas: {OpenDoors(stand.position, 140f)}");
             foreach (string[] view in views)
             {
-                Vector3 eye = stand.World(new Vector3(Number(view[1]), Number(view[2]), Number(view[3])));
-                Vector3 look = stand.World(new Vector3(Number(view[4]), Number(view[5]), Number(view[6])));
+                Vector3 eye = Spot(stand, view[1], view[2], view[3]);
+                Vector3 look = Spot(stand, view[4], view[5], view[6]);
                 Vector3 way = look - eye;
                 player.ServerTeleport(eye - Vector3.up * eyeHeight, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
                 yield return new WaitForSeconds(1.3f);
+                if (Asked("-cidadelaVazia"))
+                    foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                        foreach (Renderer item in enemy.GetComponentsInChildren<Renderer>()) item.enabled = false;
                 pilot.DroneShot(view[0], eye, look, Number(view[7]), far);
                 yield return null;
             }
             pilot.Note("OK álbum " + views.Count);
+        }
+
+        static int OpenDoors(Vector3 center, float radius)
+        {
+            WorldDoors doors = WorldDoors.instance;
+            if (doors == null || Game.pois == null) return 0;
+            int opened = 0;
+            for (int i = 0; i < Game.pois.doorways.Count; i++)
+            {
+                WorldDoor door = Game.pois.DoorAt(i);
+                if (door == null || !doors.Has(i) || (door.doorway.position - center).sqrMagnitude > radius * radius) continue;
+                if (doors.states[i] == WorldDoors.closed) doors.states[i] = WorldDoors.opened;
+                opened++;
+            }
+            return opened;
         }
 
         static IEnumerator Rise(AutoPilot pilot, PlayerAgent player, AbismoStand stand)

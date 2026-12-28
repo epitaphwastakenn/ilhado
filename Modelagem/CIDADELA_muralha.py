@@ -29,11 +29,45 @@ def torre_canto(i, topo='cone', h=17.0, seed=1, ruina=None, pe_fundo=5.0, bandei
     if topo == 'ameias': niveis[-1] = h + 0.22
     angs = [a_antes + 14, a_antes + 22]
     voltas = escada_torre(b, p[0], p[1], ri, niveis, angs, 1, 1.55, 24, giro, ultimo=topo != 'ameias', teto='CastleStone') if not pula_escada else []
-    if pula_escada: piso_redondo(b, p[0], p[1], ri + 0.1, muro_h, 0.3, 'CastleStoneDark', 24, (a_antes + 40, a_antes + 150, 0.0), giro=giro)
+    if pula_escada: piso_quebrado(b, p, ri, n, giro, ruina, seed)
     pe = dict(alto=2.6, sai=1.0, fundo=pe_fundo)
     torre(b, p[0], p[1], r, -0.4, h, t, n, giro, fs, fora=base_forte, dentro='escuro', topo=topo, pe=pe, frisos=(muro_h - 0.5,) + ((h - 3.9,) if h > 15 else ()), h_telhado=r * 2.15, bandeira=bandeira, ruina=ruina, seed=seed, musgo=1.4, telhado_=telha, furo_topo=voltas[-1]['furo'] if topo == 'ameias' else None)
     piso_redondo(b, p[0], p[1], ri + 0.05, 0.05, 0.5, 'CastleStoneDark', 16)
     return b, voltas, giro
+
+
+def borda_inteira(perfil, y, m=144):
+    ok = [np_interp(i / m, perfil) >= y for i in range(m)]
+    if all(ok): return 0.0, 1.0
+    melhor, ini = (0, 0), None
+    for k in range(2 * m):
+        if not ok[k % m]:
+            ini = None
+            continue
+        ini = k if ini is None else ini
+        if k + 1 - ini > melhor[1] - melhor[0]: melhor = (ini, min(k + 1, ini + m))
+    return melhor[0] / m, melhor[1] / m
+
+
+def piso_quebrado(b, p, ri, n, giro, ruina, seed):
+    f0, f1 = borda_inteira(ruina, muro_h + 0.35)
+    a0, a1 = giro + 180 / n + 360 * f0 + 4, giro + 180 / n + 360 * f1 - 4
+    rng = random.Random(seed * 7)
+    m = max(3, round((a1 - a0) / 11))
+    for j in range(m): setor(b, p[0], p[1], ri + 0.1 - rng.uniform(1.6, 2.8), ri + 0.1, a0 + (a1 - a0) * j / m, a0 + (a1 - a0) * (j + 1) / m, muro_h, 0.3, 'CastleStoneDark', teto='CastleStone', lados='abde')
+    meio = (a1 + a0) / 2 + 180
+    for j in range(7):
+        a, d = meio + rng.uniform(-60, 60), rng.uniform(0.6, ri - 1.2)
+        w, c, e, tomba = rng.uniform(0.7, 1.5), rng.uniform(0.5, 1.1), rng.uniform(0.22, 0.3), rng.uniform(4, 24)
+        x, z = p[0] + math.sin(math.radians(a)) * d, p[1] + math.cos(math.radians(a)) * d
+        y = 0.05 + e / 2 + math.sin(math.radians(tomba)) * c / 2
+        with b.frame(x, y, z, rng.uniform(0, 360), tomba, 0):
+            b.d.tijolo(-w / 2, -e / 2, -c / 2, w / 2, e / 2, c / 2, rng.choice(('CastleStoneDark', 'CastleStone', 'CastleStoneDark')))
+            b.casco([(sx * w / 2, sy * e / 2, sz * c / 2) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+    for j in range(10):
+        a, d = meio + rng.uniform(-70, 70), rng.uniform(0.4, ri - 0.6)
+        s = rng.uniform(0.18, 0.4)
+        b.d.blob((p[0] + math.sin(math.radians(a)) * d, 0.05 + s * 0.35, p[1] + math.cos(math.radians(a)) * d), (s, s * 0.7, s * 0.9), rng.choice(('CastleStone', 'CavernRock')), 0, 0.2, seed + j)
 
 
 def cortina(i, h=muro_h, ruina=None, frente=False, contrafortes=2, seed=1, trechos=None, dentro_baixo=0.0, furos=(), curva=0):
@@ -116,7 +150,9 @@ def muralha():
     torre_canto(0, 'cone', 17.5, 11, bandeira='CastleBanner')
     torre_canto(1, 'cone', 16.5, 12, bandeira='CastleBanner')
     torre_canto(2, 'ameias', 13.4, 13)
-    torre_canto(3, 'nada', 13.0, 14, ruina=[(0, 12.6), (0.15, 9.8), (0.3, 5.2), (0.45, 3.4), (0.62, 6.5), (0.8, 11.2), (1, 12.6)], janelas=False, pula_escada=True)
+    lascas_ruina[0] = True
+    torre_canto(3, 'nada', 13.0, 14, ruina=[(0, 12.6), (0.05, 12.0), (0.11, 9.6), (0.17, 6.0), (0.24, 3.4), (0.31, 5.4), (0.37, 8.4), (0.42, 11.6), (0.5, 12.4), (1, 12.6)], janelas=False, pula_escada=True)
+    lascas_ruina[0] = False
     torre_canto(4, 'ameias', 15.2, 15)
     torre_canto(5, 'cone', 21.0, 16, bandeira='CastleBanner')
     torre_canto(6, 'ameias', 13.4, 17)
@@ -127,7 +163,9 @@ def muralha():
     cortina(0, frente=True, contrafortes=1, trechos=[(0.0, f), (1 - f, 1.0)], seed=31)
     for x, cor in ((-34.0, 'CastleBanner'), (-26.6, 'CastleRoof'), (-19.0, 'CastleBanner'), (19.0, 'CastleBanner'), (26.6, 'CastleRoof'), (34.0, 'CastleBanner')): estandarte(bloco('muro_0'), x, muro_h - 1.0, 63 + muro_t / 2 + 0.02, 0, 2.2, 6.2, cor, seed=int(x), camada='k', rasgado=0.12)
     cortina(1, seed=32)
-    cortina(2, seed=33, contrafortes=4, ruina=[(0, 9.2), (0.36, 9.2), (0.42, 6.8), (0.47, 3.4), (0.55, 1.9), (0.62, 2.6), (0.68, 5.6), (0.73, 9.2), (1, 9.2)])
+    lascas_ruina[0] = True
+    cortina(2, seed=33, contrafortes=4, ruina=[(0, 9.2), (0.36, 9.2), (0.42, 6.8), (0.47, 3.4), (0.55, 1.9), (0.62, 2.6), (0.665, 5.0), (0.685, 5.4), (0.70, 7.6), (0.715, 7.3), (0.735, 9.2), (1, 9.2)])
+    lascas_ruina[0] = False
     cortina(3, seed=34, contrafortes=3)
     cortina(4, seed=35, contrafortes=7)
     cortina(5, seed=36, contrafortes=3)

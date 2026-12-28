@@ -131,6 +131,7 @@ def naves_laterais():
         with b.frame(0, n1, cruzeiro_z + 0.2, 180): balaustrada(b, [(lado * -(x0 - 0.5), 0.0), (lado * -(nave_x + 0.4), 0.0)], 0)
         for i, z in enumerate(vaos_nave):
             abobada(b, q0 + (0.85 if lado > 0 else 0.0), q1 - (0.85 if lado < 0 else 0.0), z - 2.05, z + 2.05, nobre + 3.6, 1.95, 'CastleStone', 'CastleStoneLight', 3, None, bordas=False)
+            if any(abs(z + 2.05 - zc) < w / 2 + 0.4 for zc, w in ((1.2, 1.3), (-2.6, 1.6), (-7.4, 1.3), (-11.6, 1.3))): continue
             nervura(b, [(lado * (nave_x + 0.45 + 2.4) + px, nobre + 3.6 + py, z + 2.05) for px, py in curva_arco('ogiva', 4.7, 1.95, 4)], 0.36, 0.26, 'CastleStoneLight')
             with b.frame(lado * (x0 - 0.45), 0, z + 2.05, -90 * lado): pilastra(b, 0, 0, 0, nobre, nobre + 3.7, 0.5, 0.2, camada='d')
         for z in vaos_nave[::2]: luz(b, lado * (nave_x + 2.8), nobre + 3.4, z, 'TorchGlow', 8.5, 1.5, 0.1)
@@ -146,8 +147,8 @@ def naves_laterais():
         degraus(b, lado * (x0 + 0.42), -2.6, 90 * lado, 2.0, alto, nobre)
         for z in (3.6, -5.6): contraforte(b, lado * (x0 + 0.45), z, 90 * lado, alto - 0.3, 20.6, 1.1, 1.3, 3, 'castelo', seed=int(z * 10))
         for z in (3.6, -5.6, -13.6): arcobotante(b, (lado * (x0 + 0.6), 21.4, z), (lado * (nave_x + 0.5), 30.4, z), 0.55, 0.6, 0.4)
-        for i in range(3):
-            with b.frame(lado * (x0 - 0.5), nobre, 3.4 - i * 7.6, -90 * lado): armadura(b, 0, 0, 0.3, 0, 1.05, ('alabarda', 'espada', 'lanca')[i], 'CastleBanner', aceso=False, seed=i)
+        for i, zz in enumerate((3.4, -4.9, -9.5)):
+            with b.frame(lado * (x0 - 0.5), nobre, zz, -90 * lado): armadura(b, 0, 0, 0.3, 0, 1.05, ('alabarda', 'espada', 'lanca')[i], 'CastleBanner', aceso=False, seed=i)
 
 
 def cruzeiro():

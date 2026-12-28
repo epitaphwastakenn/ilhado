@@ -292,6 +292,8 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
 
 
 def lucarna(b, x, y, z, yaw, w=1.3, h=1.7, fundo=1.8, e='ardosia', fora='castelo', aceso=True, seed=1, inclina=None):
+    if inclina:
+        return lucarna_no_telhado(b, x, y, z, yaw, w, h, e, fora, seed, inclina)
     with b.frame(x, y, z, yaw):
         muro(b, (-w / 2 - 0.25, 0), (w / 2 + 0.25, 0), 0, h, 0.2, [(w / 2 + 0.25, w * 0.72, 0.3, h - 0.12, 'janela')], fora=fora, dentro='liso', seed=seed, fecha=(True, True), solido=False)
         pe = (lambda zz: 0.0) if inclina is None else (lambda zz: min(h - 0.02, max(0.0, -zz * inclina - 0.06)))
@@ -303,6 +305,24 @@ def lucarna(b, x, y, z, yaw, w=1.3, h=1.7, fundo=1.8, e='ardosia', fora='castelo
             agua(b, *(p if s > 0 else [p[1], p[0], p[3], p[2]]), e, 0.1, None, False, seed + s)
         b.k.tri((-w / 2 - 0.25, h, 0.09), (w / 2 + 0.25, h, 0.09), (0, h + 0.66, 0.09), estilo(fora)['base'])
         b.solido(-w / 2 - 0.25, 0, -fundo, w / 2 + 0.25, h, 0.1)
+
+
+def lucarna_no_telhado(b, x, y, z, yaw, w, h, e, fora, seed, inclina):
+    fundo = lambda yy: (yy + 0.12) / inclina
+    with b.frame(x, y, z, yaw):
+        muro(b, (-w / 2 - 0.25, 0), (w / 2 + 0.25, 0), 0, h, 0.2, [(w / 2 + 0.25, w * 0.72, 0.3, h - 0.12, 'janela')], fora=fora, dentro='liso', seed=seed, fecha=(True, True), solido=False)
+        u = w / 2 + 0.24
+        for s in (-1, 1):
+            q = [(s * u, -0.12 + 0.1 * inclina, -0.1), (s * u, -0.12, 0), (s * u, h, 0), (s * u, h, -fundo(h))]
+            b.k.pol(q if s < 0 else q[::-1], estilo(fora)['base'])
+        baixo = -0.1 + 0.35 * inclina
+        b.k.quad((-u, baixo, -0.35), (u, baixo, -0.35), (u, h - 0.1, -0.35), (-u, h - 0.1, -0.35), 'CastleStoneDark')
+        m = w / 2 + 0.45
+        for s in (1, -1):
+            p = [(s * m, h - 0.12, 0.3), (s * m, h - 0.12, -fundo(h - 0.12)), (0, h + 0.75, -fundo(h + 0.75)), (0, h + 0.75, 0.3)]
+            agua(b, *(p if s > 0 else [p[1], p[0], p[3], p[2]]), e, 0.1, None, False, seed + s)
+        b.k.tri((-w / 2 - 0.25, h, 0.09), (w / 2 + 0.25, h, 0.09), (0, h + 0.66, 0.09), estilo(fora)['base'])
+        b.casco([(sx * u, yy, zz) for sx in (-1, 1) for yy, zz in ((-0.12, 0.1), (h, 0.1), (h, -fundo(h)), (-0.12, -0.1))])
 
 
 def contraforte(b, x, z, yaw, y0, y1, w=0.9, sai=1.1, degraus=2, e='castelo', topo='CastleStoneLight', seed=1):
@@ -525,22 +545,31 @@ def berco(b, x0, x1, z0, z1, y, alto=1.6, eixo='x', cor='CastleStone', nerv='Cas
     for i in range(m + 1): nervura(b, [(x0 + (x1 - x0) * i / m, y + h - 0.02, cz + a) for a, h in curva], 0.32, 0.2, nerv)
 
 
-def vigamento(b, x0, x1, z0, z1, y, eixo='x', passo=1.6, alto=0.28, larg=0.2, cor='WoodDark', camada='d', mestre=True):
+def vigamento(b, x0, x1, z0, z1, y, eixo='x', passo=1.6, alto=0.28, larg=0.2, cor='WoodDark', camada='d', mestre=True, furos=()):
     k = getattr(b, camada)
-    if eixo == 'x':
-        n = max(1, round((z1 - z0) / passo))
-        for i in range(n + 1 if mestre else n):
-            z = z0 + (z1 - z0) * (i + (0 if mestre else 0.5)) / n
-            if z < z0 + 0.05: z = z0 + larg / 2
-            if z > z1 - 0.05: z = z1 - larg / 2
-            k.tijolo(x0, y - alto, z - larg / 2, x1, y, z + larg / 2, cor, sem='c')
-    else:
-        n = max(1, round((x1 - x0) / passo))
-        for i in range(n + 1 if mestre else n):
-            x = x0 + (x1 - x0) * (i + (0 if mestre else 0.5)) / n
-            if x < x0 + 0.05: x = x0 + larg / 2
-            if x > x1 - 0.05: x = x1 - larg / 2
-            k.tijolo(x - larg / 2, y - alto, z0, x + larg / 2, y, z1, cor, sem='c')
+    troca = eixo != 'x'
+    u0, u1, v0, v1 = (z0, z1, x0, x1) if troca else (x0, x1, z0, z1)
+    caixa = lambda a, c, p, q: k.tijolo(p, y - alto, a, q, y, c, cor, sem='c') if troca else k.tijolo(a, y - alto, p, c, y, q, cor, sem='c')
+    furos = [(f[2], f[3], f[0], f[1]) if troca else tuple(f) for f in furos]
+    n = max(1, round((v1 - v0) / passo))
+    vs = []
+    for i in range(n + 1 if mestre else n):
+        v = v0 + (v1 - v0) * (i + (0 if mestre else 0.5)) / n
+        if v < v0 + 0.05: v = v0 + larg / 2
+        if v > v1 - 0.05: v = v1 - larg / 2
+        vs.append(v)
+    corta = lambda v: [f for f in furos if f[2] - larg / 2 < v < f[3] + larg / 2]
+    for v in vs:
+        trechos = [(u0, u1)]
+        for f in corta(v):
+            trechos = [t for a, c in trechos for t in ((a, min(c, f[0] - larg)), (max(a, f[1] + larg), c)) if t[1] - t[0] > 0.05]
+        for a, c in trechos: caixa(a, c, v - larg / 2, v + larg / 2)
+    for f in furos:
+        if not any(corta(v) for v in vs): continue
+        baixo = max([v for v in vs if v < f[2] - larg / 2 and not corta(v)] or [v0 + larg / 2])
+        cima = min([v for v in vs if v > f[3] + larg / 2 and not corta(v)] or [v1 - larg / 2])
+        for u in (f[0] - larg / 2, f[1] + larg / 2):
+            if u0 < u < u1: caixa(u - larg / 2, u + larg / 2, baixo - larg / 2, cima + larg / 2)
 
 
 def arcada(b, a, c, y0, h, n, w=None, alto=None, t=0.6, tipo='ogiva', e='castelo', dentro=None, capitel=True, **op):
@@ -562,7 +591,7 @@ def arcada(b, a, c, y0, h, n, w=None, alto=None, t=0.6, tipo='ogiva', e='castelo
 
 def friso_torre(b, casca, f, y0, ruinas):
     n = len(casca)
-    fica = [i not in ruinas or min(v for _, v in ruinas[i]) + y0 > f + 0.24 for i in range(n)]
+    fica = [i not in ruinas or min(v for _, v in ruinas[i]) + y0 > f + (3.8 if ruina_solta[0] else 0.24) for i in range(n)]
     if all(fica): return fita(b, casca, f, 0.24, 0.12, 'CastleStoneLight', True, 'd')
     direto = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(casca, casca[1:] + casca[:1])) * sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(horario(casca), horario(casca)[1:] + horario(casca)[:1])) > 0
     comeco = fica.index(False)

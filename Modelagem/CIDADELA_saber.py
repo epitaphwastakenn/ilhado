@@ -27,8 +27,8 @@ def cascos():
     for z in (-11.2, -15.6, -20.0): contraforte(b, x1 + 0.4, z, 90, alto - 0.3, 20.8, 1.0, 1.2, 3, 'castelo', seed=int(-z))
     for x in (22.9, 27.7): contraforte(b, x, z0 - 0.4, 180, alto - 0.3, 20.8, 1.0, 1.2, 3, 'castelo', seed=int(x))
     zt = -23.2
-    telhado(b, x0 - 0.4, x1 + 0.4, zt, z1 + 0.4, 22.0, 11.0, 'z', oitoes='paredao', dentro='sala', furos_oitao=[(1, 0, 4.2, 1.6, 5.8, 'rosacea'), (-1, -1.4, 1.6, 2.0, 5.2, 'janela')], caibros=3.6, seed=21, falhas=[(-1, -3.0, 3.4, 3.5, 7.0)], t=0.7)
-    for z in (-10.4, -18.6): lucarna(b, x1 - 1.4, 23.1, z, 90, 1.4, 1.9, 2.4, seed=int(-z))
+    telhado(b, x0 - 0.4, x1 + 0.4, zt, z1 + 0.4, 22.0, 11.0, 'z', oitoes='paredao', dentro='sala', furos_oitao=[(1, 0, 4.2, 1.6, 5.8, 'rosacea'), (-1, -1.4, 1.6, 2.0, 5.2, 'janela')], caibros=3.6, seed=21, falhas=(), t=0.7)
+    for z in (-10.4, -18.6): lucarna(b, x1 - 1.4, 23.72, z, 90, 1.4, 1.9, 2.4, seed=int(-z), inclina=1.009)
     laje(b, x0 - 0.4, x1 + 0.4, z0 - 0.4, zt + 0.3, 22.0, 0.4, 'CastleStoneDark', [(q[0], x1 + 0.4, q[2], q[3]) for q in da_torre] + [(tx - 5.0, x1 + 0.4, z0 - 0.4, z0 - 0.05)], teto='WoodDark', piso='lajota', seed=12)
     ameias(b, [(tx - 4.9, z0), (x0, z0), (x0, zt - 0.4)], 22.0, 0.15, 0.44, 0.95, 0.75, 1.25, 0.8, fechado=False, seed=14)
     vigamento(b, x0 + 0.4, x1 - 4.0, z0 + 0.4, zt, 21.6, 'x', 2.1, 0.28, 0.24)
@@ -37,10 +37,10 @@ def cascos():
     saque(b, 26.0, 22.0, -26.8, 0, 'Outdoor', 0.5)
     laje(b, x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, nobre, 0.6, 'CastleStoneDark', da_torre, piso='xadrez', seed=5, sem_teto=True)
     laje(b, x0 + 0.35, x1 - 0.35, z0 + 0.35, z1 - 0.35, n1, 0.36, 'PlankDark', [vazio, (17.4, 19.6, -25.6, -18.6), *da_torre], teto='WoodDark', lado='WoodDark', piso='tabua', seed=6)
-    vigamento(b, x0 + 0.4, x1 - 0.4, z0 + 0.4, vazio[2], n1 - 0.36, 'z', 2.1, 0.26, 0.22)
-    vigamento(b, x0 + 0.4, x1 - 0.4, vazio[3], z1 - 0.4, n1 - 0.36, 'z', 2.1, 0.26, 0.22)
-    vigamento(b, x0 + 0.4, vazio[0], vazio[2], vazio[3], n1 - 0.36, 'x', 2.1, 0.26, 0.22)
-    vigamento(b, vazio[1], x1 - 0.4, vazio[2], vazio[3], n1 - 0.36, 'x', 2.1, 0.26, 0.22)
+    vigamento(b, x0 + 0.4, x1 - 0.4, z0 + 0.4, vazio[2], n1 - 0.36, 'z', 2.1, 0.26, 0.22, furos=[(17.4, 19.6, -25.6, -18.6)])
+    vigamento(b, x0 + 0.4, x1 - 0.4, vazio[3], z1 - 0.4, n1 - 0.36, 'z', 2.1, 0.26, 0.22, furos=[(17.4, 19.6, -25.6, -18.6)])
+    vigamento(b, x0 + 0.4, vazio[0], vazio[2], vazio[3], n1 - 0.36, 'x', 2.1, 0.26, 0.22, furos=[(17.4, 19.6, -25.6, -18.6)])
+    vigamento(b, vazio[1], x1 - 0.4, vazio[2], vazio[3], n1 - 0.36, 'x', 2.1, 0.26, 0.22, furos=[(17.4, 19.6, -25.6, -18.6)])
     a, c, d, e = vazio
     for x in (a - 0.25, (a + c) / 2, c + 0.25):
         for z in (d - 0.25, (d + e) / 2, e + 0.25):

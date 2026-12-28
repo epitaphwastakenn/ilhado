@@ -61,8 +61,8 @@ def lustre(b, x, y, z, r=1.1, velas=10, corda=2.0, alcance=13.0, forca=2.4, cor=
             a = math.tau * (i + 0.5) / n
             px, pz = x + math.cos(a) * raio, z + math.sin(a) * raio
             k.tube((px, yy + 0.04, pz), (px, yy + 0.09, pz), 0.05, 0.075, 5, 'AgedGold', (False, True), False)
-            k.tube((px, yy + 0.09, pz), (px, yy + 0.25, pz), 0.03, None, 4, 'MushroomCream', (False, True), False)
-            if aceso: chama_vela(b, px, yy + 0.25, pz, 1.3, 'g', 'k')
+            b.g.tube((px, yy + 0.09, pz), (px, yy + 0.25, pz), 0.03, None, 4, 'KhakiDark', (False, True), False)
+            if aceso: chama_vela(b, px, yy + 0.25, pz, 1.5, 'g', 'd')
         for i in range(4):
             a = math.tau * i / 4
             k.tube((x + math.cos(a) * raio, yy + 0.04, z + math.sin(a) * raio), (x, yy + 0.95, z), 0.014, None, 3, cor, (False, False), False)
@@ -105,14 +105,14 @@ def chama_vela(b, x, y, z, s=1.0, camada='mg', pavio_em='m'):
     k.rings([anel(0.002, 0.009, 0.5), anel(0.022, 0.0205, 0.65), anel(0.042, 0.012, 0.8), [(x, y + 0.062 * s, z)] * n], 'Flash', (True, False), True)
 
 
-def velas(b, x, y, z, n=5, r=0.22, seed=1, acesas=True, alcance=0.0, cor='MushroomCream'):
+def velas(b, x, y, z, n=5, r=0.22, seed=1, acesas=True, alcance=0.0, cor='KhakiDark'):
     rng = random.Random(seed)
     for i in range(n):
         a, d = rng.random() * math.tau, r * math.sqrt(rng.random())
         px, pz, h, g = x + math.cos(a) * d, z + math.sin(a) * d, rng.uniform(0.08, 0.3), rng.uniform(0.025, 0.045)
-        b.m.tube((px, y, pz), (px, y + 0.012, pz), g * 1.9, g * 1.5, 6, cor)
-        b.m.tube((px, y, pz), (px, y + h, pz), g, g * 0.9, 6, cor)
-        b.m.tube((px, y + h - 0.012, pz), (px, y + h, pz), g * 0.9, g * 0.55, 6, cor, (False, True))
+        (b.mg if acesas else b.m).tube((px, y, pz), (px, y + 0.012, pz), g * 1.9, g * 1.5, 6, cor)
+        (b.mg if acesas else b.m).tube((px, y, pz), (px, y + h, pz), g, g * 0.9, 6, cor)
+        (b.mg if acesas else b.m).tube((px, y + h - 0.012, pz), (px, y + h, pz), g * 0.9, g * 0.55, 6, cor, (False, True))
         if acesas: chama_vela(b, px, y + h, pz, max(0.8, g / 0.035))
     if acesas and alcance > 0: luz(b, x, y + 0.45, z, 'TorchGlow', alcance, 1.5, 0.15, 1.8)
 
@@ -410,7 +410,7 @@ def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, cama
         b.d.path([(r + 0.25, 1.75, 0), (r + 0.25, 1.45, 0), (r + 0.5, 1.45, 0)], 0.03, 4, 'MetalDark', smooth=False)
         telhado(b, -r - 0.15, r + 0.15, -0.8, 0.8, 2.45, 0.8, 'x', telha, 0.2, ponta=False, seed=5)
         if balde:
-            b.d.tube((0.1, 1.72, 0), (0.1, 1.28, 0), 0.015, None, 4, 'Rope', (False, False))
+            b.d.tube((0.1, 1.72, 0), (0.1, 1.44, 0), 0.015, None, 4, 'Rope', (False, False))
             b.d.torneia([(0.12, 1.0), (0.155, 1.27), (0.135, 1.27), (0.11, 1.06)], 'WoodDark', 9, (0.1, 0, 0), liso=False)
             for h in (1.05, 1.2): b.d.torneia([(0.128 + (h - 1.0) * 0.13 - 0.004, h - 0.016), (0.128 + (h - 1.0) * 0.13 + 0.004, h), (0.128 + (h - 1.0) * 0.13 - 0.001, h + 0.016)], 'MetalDark', 9, (0.1, 0, 0), tampas=(False, False), liso=False)
             b.d.path([(-0.05, 1.26, 0), (0.0, 1.4, 0), (0.1, 1.45, 0), (0.2, 1.4, 0), (0.25, 1.26, 0)], 0.009, 4, 'MetalDark', smooth=False)
@@ -629,7 +629,7 @@ def pavilhao(b, x, y, z, yaw=0, r=2.8, h=5.0, cores=('CastleBanner', 'CastleSton
         k.pol([(0, h + 1.15, 0), (0.95, h + 0.98, 0), (0, h + 0.78, 0)], cores[0]), k.pol([(0, h + 0.78, 0), (0.95, h + 0.98, 0), (0, h + 1.15, 0)], tom(cores[0]))
         k.tube((0, h + 0.5, 0), (0, h + 1.2, 0), 0.03, None, 5, 'WoodDark')
         for i in range(0, n, 2):
-            p, g = q(i + 0.5, r + 0.2, alto_ - 0.1), q(i + 0.5, r + 1.5, 0)
+            p, g = q(i + 0.5, (r + 0.22) * math.cos(math.pi / n), alto_ - 0.07), q(i + 0.5, r + 1.5, 0)
             corda(b, p, g, 0.014, 0, 'Rope', 1, 'd'), k.tube((g[0], 0.2, g[2]), (g[0] * 1.03, 0, g[2] * 1.03), 0.03, None, 4, 'WoodDark')
         b.m.pol([q(i, r - 0.3, 0.03) for i in range(n)], 'CastleRoof'), b.m.pol([q(i, r - 0.75, 0.036) for i in range(n)], 'CastleBannerDark')
         luz(b, 0, 2.4, 0.5, 'TorchGlow', alcance, 2.0, 0.08)
@@ -658,7 +658,7 @@ def pilha_lenha(b, x, y, z, yaw=0, n=5, linhas=3, comp=1.5, seed=1):
     with b.frame(x, y, z, yaw):
         for j in range(linhas):
             for i in range(n - j):
-                u, v, r = (i - (n - j - 1) / 2) * 0.27, 0.13 + j * 0.235, rng.uniform(0.115, 0.14)
+                u, v, r = (i - (n - j - 1) / 2) * 0.27, 0.125 + j * 0.21, rng.uniform(0.125, 0.14)
                 b.m.tube((u, v, -comp / 2 + rng.uniform(-0.08, 0.08)), (u, v, comp / 2 + rng.uniform(-0.08, 0.08)), r, None, 6, rng.choice(('WoodDark', 'BarkDark', 'PlankDark')))
         b.solido(-n * 0.135, 0, -comp / 2, n * 0.135, linhas * 0.24, comp / 2)
 
