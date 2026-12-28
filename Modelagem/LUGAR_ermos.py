@@ -94,7 +94,7 @@ def pe(o, itens):
 @lugar
 def mina(o):
     c = o.corpo('galeria', fora='rocha', te=1.6)
-    op = dict(piso='cripta', parede='rocha', teto='CavernRock', cobre=1.6)
+    op = dict(piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.6)
     boca = c.sala('boca', -7, -3, -6.4, -1.6, 0.06, 3.6, **op)
     salao = c.sala('veio', -7, 3.6, -13, -6.8, 0.06, 4.8, **op)
     saida = c.sala('saida', 4.0, 7.4, -12.6, -8.6, 0.06, 3.6, **op)
@@ -137,6 +137,9 @@ def mina(o):
     def rochas():
         colina(bloco('monte'), -8.6, 9.0, -14.6, 0, altura, (('n', -5, 2.3), ('l', -10.6, 2.1)), 7, pico=10.6)
         forra(bloco('forro'), -7, 3.6, -13, -6.8, 0.06, 4.86, (('n', -7.2, -3, 9), ('n', -3, 1, 2.2), ('l', -12.6, -8.6, 3.7), ('s', -0.4, 1.6, 1.4), ('s', -5.9, -4.1, 1.6), ('l', -8.4, -6.8, 1.2)), 5)
+        forra(bloco('forro'), -7, 3.6, -13, -6.8, 0.06, 4.86, (('n', -7.2, -3, 4), ('n', -2, 0.8, 1.9), ('l', -12.6, -8.6, 3.7), ('s', -0.2, 1.4, 1.1), ('s', -5.9, -4.1, 1.6)), 25, 0.24, porte=0.5)
+        forra(bloco('forro'), -7, -3, -6.4, -1.6, 0.06, 3.5, (('n', -7, -3, 9), ('s', -7, -3, 9)), 31, 0.26, porte=0.62)
+        forra(bloco('forro'), 4.0, 7.4, -12.6, -8.6, 0.06, 3.5, (('l', -12.6, -8.6, 9), ('o', -12.6, -8.6, 9)), 33, 0.26, porte=0.62)
         portico(bloco('portico'), -5, 0, 0)
         portico(bloco('portico'), 9.0, -10.6, 90, 3.8, 4.1)
     o.depois.append(rochas)
@@ -151,9 +154,9 @@ def mina(o):
 @lugar
 def mina_2(o):
     c = o.corpo('galeria', fora='rocha', te=1.6)
-    op = dict(piso='cripta', parede='rocha', teto='CavernRock', cobre=1.6)
+    op = dict(piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.6)
     boca = c.sala('boca', 1, 5, -6.0, -1.6, 0.06, 3.6, **op)
-    poco = c.sala('poco', -5, 5, -14.0, -6.4, 0.06, 5.0, piso='cripta', parede='rocha', teto='CavernRock', cobre=1.0)
+    poco = c.sala('poco', -5, 5, -14.0, -6.4, 0.06, 5.0, piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.0)
     saida = c.sala('saida', -8.6, -5.4, -11.6, -7.6, 0.06, 3.6, **op)
     c.vazio(-5, 5, -14.0, -6.4, 5.06, 6.2, poco)
     c.abre('boca', 'fora', 'n', 3, 3.2, 3.2, 'vao')
@@ -229,6 +232,9 @@ def mina_2(o):
         colina(bloco('monte'), -10.2, 6.6, -15.2, 0, lambda x, z: 6.0 if -6.5 < x and z < -5 else 5.2, (('n', 3, 2.3), ('o', -9.6, 2.1)), 23, pico=8.6, abertas=((-5, 5, -14, -6.4),))
         f = bloco('forro')
         forra(f, -5, 5, -14, -6.4, 0.06, 6.0, (('n', 0.8, 5.2, 3.7), ('n', -3, 0, 2.2), ('n', -4.4, -3.2, 3.1), ('l', -9, -7.4, 3.1), ('o', -11.8, -7.4, 3.7), ('s', -4.6, -2.6, 1.4), ('s', 4, 5.2, 1.3), ('l', -14, -12.8, 1.3)), 6)
+        forra(f, -5, 5, -14, -6.4, 0.06, 5.0, (('n', 0.8, 5.2, 3.7), ('n', -3, 0, 1.9), ('n', -4.2, -3.4, 2.9), ('l', -8.7, -7.7, 2.9), ('o', -11.8, -7.4, 3.7), ('s', -4.4, -2.8, 1.1), ('s', 4.2, 5.2, 1.2), ('l', -14, -13, 1.2)), 26, 0.24, porte=0.5)
+        forra(f, 1, 5, -6.0, -1.6, 0.06, 3.5, (('n', 1, 5, 9), ('s', 1, 5, 9)), 32, 0.26, porte=0.62)
+        forra(f, -8.6, -5.4, -11.6, -7.6, 0.06, 3.5, (('l', -11.6, -7.6, 9), ('o', -11.6, -7.6, 9)), 34, 0.26, porte=0.62)
         rng = random.Random(8)
         for i in range(22):
             t = i / 22 * 35.2
@@ -248,7 +254,7 @@ def mina_2(o):
 @lugar
 def moinho(o):
     c = o.corpo('casa', fora=[(4.0, 'castelo'), (None, 'reboco_creme')], te=0.5, madeira=True)
-    baixo = c.sala('moagem', -7.4, 0, -4.4, 4.4, 0.2, 3.6, piso='lajota', parede='reboco', vigas='x')
+    baixo = c.sala('moagem', -7.4, 0, -4.4, 4.4, 0.2, 3.6, piso='lajota', parede='reboco_creme', vigas='x')
     cima = c.sala('mezanino', -7.4, 0, -4.4, 4.4, 4.3, 2.8, piso='tabua', parede='reboco_creme', cobre=0)
     c.vazio(-7.4, 0, 1.4, 4.4, 3.7, 4.4, cima)
     for y0, y1 in ((4.72, 4.82), (5.16, 5.3)): c.solido(-5.4, 0, 1.2, 1.36, y0, y1, 'PlankDark')
@@ -411,7 +417,7 @@ def eremita(o):
         for z, vira in ((2.9, 1), (2.4, -1)):
             p = [(q[0], q[1], z) for q in (a, d, t)]
             b.k.tri(*(p if vira > 0 else p[::-1]), 'PlasterCream')
-            for x in (-2.0, 0.0, 2.0): b.d.box((x, 3.2 + (h * (1 - abs(x) / 4.2)) / 2, z + 0.03 * vira), (0.2, h * (1 - abs(x) / 4.2) - 0.1, 0.08), 'WoodDark')
+            for x in (-2.0, 0.0, 2.0) if vira > 0 else (): b.d.box((x, 3.2 + (h * (1 - abs(x) / 4.2)) / 2, z + 0.03 * vira), (0.2, h * (1 - abs(x) / 4.2) - 0.1, 0.08), 'WoodDark')
         b.casco([(q[0], q[1], z) for q in (a, d, t) for z in (2.4, 2.9)])
         with b.frame(0, 0, 5.7):
             for s_ in (-1, 1): b.d.tube((s_ * 1.9, 3.25, 0.05), (0, 5.0, 0.05), 0.1, sides=4, color='WoodDark')
@@ -541,6 +547,14 @@ def ninho_cristal(o):
     def faz():
         b = bloco('geodo')
         flora(b, 'geodo_g_rosa', 0, 0.12, -3.4, 0, 1.18, luzes=2, forca=2.4, tintas=6)
+        m, rng = bloco('costas'), random.Random(14)
+        for nivel, (y, perto, larga, alta, grossa, passo) in enumerate(((0.9, 1.0, 2.2, 2.3, 1.3, 26), (4.1, 0.97, 2.7, 2.4, 1.1, 30), (7.1, 0.72, 2.5, 1.5, 1.7, 42))):
+            for i, a in enumerate(range(96 + nivel * 9, (282, 250, 248)[nivel], passo)):
+                q = math.radians(a + rng.uniform(-6, 6))
+                raio_ = perto / math.hypot(math.sin(q) / 7.3, math.cos(q) / 8.2) + 0.45
+                pedregulho(m, (math.sin(q) * raio_, y + rng.uniform(-0.5, 0.5), -3.4 + math.cos(q) * raio_), (larga * rng.uniform(0.8, 1.15), alta * rng.uniform(0.8, 1.15), grossa), 900 + nivel * 20 + i, 22, (math.degrees(q), 0, 0), verde=0.35 + nivel * 0.25, chao=-1.2)
+        for a, y, d, inclina, s in ((128, 5.6, 6.4, 50, 0.8), (188, 6.6, 6.6, 42, 1.0)): flora(m, 'cristal_m_rosa' if a != 188 else 'cristal_m_violeta', math.sin(math.radians(a)) * d, y, -3.4 + math.cos(math.radians(a)) * d, a, s, luzes=0, pitch=inclina, solido=False)
+        for a, nome, s in ((122, 'samambaia_a', 0.9), (170, 'musgo_b', 1.1), (205, 'samambaia_c', 1.0), (246, 'musgo_a', 1.0)): flora(m, nome, math.sin(math.radians(a)) * 10.6, 0, -3.4 + math.cos(math.radians(a)) * 11.2, a, s, luzes=0)
         c = bloco('coroa')
         for i, (a, d, nome, s) in enumerate(((52, 12.4, 'cristal_g_violeta', 0.8), (84, 13.4, 'cristal_l_rosa', 1.0), (278, 13.2, 'cristal_l_rosa', 1.1), (308, 12.4, 'cristal_g_rosa', 0.75), (150, 14.2, 'cristal_l_rosa', 1.0), (212, 14.2, 'cristal_g_violeta', 0.7))):
             x, z = math.sin(math.radians(a)) * d, math.cos(math.radians(a)) * d

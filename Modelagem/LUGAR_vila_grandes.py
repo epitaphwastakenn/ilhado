@@ -225,6 +225,7 @@ def vila_capela():
     nave.encosta('velas_grupo', 'o', 3.4)
     base.encosta('armario', 'o', 3.6)
     base.encosta('arca', 'o', 1.9)
+    for s in (base, coro): s.encosta('lanterna_parede', 'n', 10.9, y=3.95, livre=True, alcance=6.0)
     base.teto('lanterna_teto', 7.8, 1.0)
     coro.teto('lanterna_teto', 7.6, 0.4)
     coro.encosta('estante_livros', 'o', 0.0)

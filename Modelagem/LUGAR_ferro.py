@@ -90,7 +90,7 @@ def comando(o):
     gab.poe('tapete_grande', 3.4, -2.6)
     red = gab.poe('mesa_redonda', 3.4, -2.6)
     for a in (0, 90, 180, 270): gab.poe('cadeira_simples', 3.4 + math.sin(math.radians(a)) * 1.05, -2.6 + math.cos(math.radians(a)) * 1.05, a + 180)
-    o.sobre(red, 'pasta_papeis', 0, 0.2)
+    o.sobre(red, 'folhas_soltas', 0, 0.1)
     gab.encosta('quadro_branco', 'o', -3.9, y=0.9)
     gab.canto('planta_vaso', 'nl')
     gab.encosta('mapa_parede', 'o', 1.2, y=0.9)
@@ -101,6 +101,18 @@ def comando(o):
     gab.saque(2.0, 1.6, 'Office')
     var.poe('holofote', -1.4, 5.4, 20)
     var.poe('sacos_areia', -4.4, 5.95, 0)
+
+    def fundos():
+        b = bloco('comando')
+        with b.frame(27, 0, 6):
+            for x in (-8.6, -7.2): condensador(b, x, 1.0, -6.46, 180)
+            respiro(b, -5.2, 2.6, -6.46, 180, 1.6, 0.8)
+            tubulacao(b, ((-9.9, 7.7, -6.56), (-9.9, 0.4, -6.56)), 0.09)
+            tubulacao(b, ((-0.9, 7.7, -6.56), (-0.9, 0.4, -6.56)), 0.09)
+            respiro(b, -5.2, 6.1, -6.46, 180, 2.2, 0.8)
+            lampadaFora(b, -3.0, 3.3, -6.46, 180)
+            for x, z in ((-8.2, -3.6), (3.0, 2.6), (7.4, -3.4)): exaustor(b, x, 7.8, z, 0.3, 0.8)
+    o.depois.append(fundos)
     o.poe('antena', 34, 3, 0, 7.8, livre=True)
     o.poe('antena', 20, 2.4, 120, 7.8, livre=True)
     o.depois.append(lambda: placa_mer(bloco('comando'), 'POSTO DE COMANDO', 27 - 10.45 - 0.03, 3.55, 8.0, -90, 3.6, 0.6, sub='MERIDIANO  PERFURAÇÃO E GEOFÍSICA'))
@@ -227,6 +239,9 @@ def paiol(o):
     c.porta('paiol', 'fora', 'l', 1.2, 1.3, 2.5, folha='ferro')
     for u in (-3.2, 3.2): c.janela('paiol', 'n', u, 1.6, 1.0, y=1.7, tipo='grade')
     c.janela('paiol', 'o', 0, 1.6, 1.0, y=1.7, tipo='grade')
+    for x in (-5.45, -1.85, 1.85, 5.45): c.solido(x - 0.32, x + 0.32, -4.78, -4.35, -1.0, 3.7, 'ConcreteDark', fora=True)
+    for z in (-2.9, 2.9): c.solido(-6.18, -5.75, z - 0.32, z + 0.32, -1.0, 3.7, 'ConcreteDark', fora=True)
+    c.solido(5.75, 6.18, -3.22, -2.58, -1.0, 3.7, 'ConcreteDark', fora=True)
     for u in (-4.2, -2.8): s.encosta('caixas_militares', 's', u)
     s.encosta('arara_fuzis', 's', -1.0)
     s.encosta('arara_fuzis', 's', 0.8)
@@ -244,7 +259,20 @@ def paiol(o):
     for y in (0, 0.54):
         for x in (-15.38, -10.62): o.poe('sacos_areia', x, -35.4, 0, y, livre=True)
     o.posto(-13, -35.6, 0, 'escavador', 16)
-    o.depois.append(lambda: placa_mer(bloco('paiol'), 'MUNIÇÃO', -13, 3.35, -43 + 4.43, 0, 2.4, 0.5, 'HullRed', sub='PROIBIDO FUMAR'))
+
+    def fora():
+        b = bloco('paiol')
+        placa_mer(b, 'MUNIÇÃO', -13, 3.35, -43 + 4.43, 0, 2.4, 0.5, 'HullRed', sub='PROIBIDO FUMAR')
+        with b.frame(-13, 0, -43):
+            placa_mer(b, 'PAIOL 1', 0, 2.75, -4.43, 180, 2.3, 0.6, 'HullRed', sub='EXPLOSIVOS  MANTENHA DISTÂNCIA')
+            for x in (-3.65, 3.65): respiro(b, x, 2.8, -4.41, 180, 1.5, 0.6)
+            tubulacao(b, ((-4.75, 4.5, -4.62), (-4.75, 0.45, -4.62), (-2.5, 0.45, -4.62)), 0.09)
+            for x in (-3.2, 0.0, 3.2): exaustor(b, x, 4.65, -0.4)
+            lampadaFora(b, 5.81, 3.05, 1.2, 90)
+            lampadaFora(b, -2.75, 3.6, -4.42, 180)
+            b.k.box((2.6, 0.75, -4.56), (0.7, 1.1, 0.3), 'SteelGrayDark', bevel=0.03)
+            b.d.box((2.6, 1.0, -4.72), (0.34, 0.3, 0.02), 'Hazard')
+    o.depois.append(fora)
 
 
 def vigia(o):
@@ -263,6 +291,7 @@ def vigia(o):
     for x in (-4.1, 3.7):
         for z in (-4.1, 3.7): c.solido(x, x + 0.4, z, z + 0.4, 8.4, 11.2, 'Concrete')
     c.solido(-4.9, 4.9, -4.9, 4.9, 11.2, 11.5, 'ConcreteDark')
+    for q in (a, m): q.luz(-1.9, 4.0, 2.6, 'Flash', 7, 1.7)
     a.encosta('armario_vestiario', 'l', 1.2)
     a.encosta('tambor', 'l', 2.6)
     a.teto('luminaria_teto', 1.8, -2.4)
@@ -272,7 +301,20 @@ def vigia(o):
     h = t.poe('holofote', 3.0, 3.0, 45)
     t.luz(0, 2.4, -2.4, 'Flash', 9, 1.6)
     t.posto(2.4, -1.4, 180, 'escavador', 8)
-    o.depois.append(lambda: placa_mer(bloco('vigia'), 'TORRE 1', 20.5 - 3.99, 6.2, 36, -90, 2.4, 0.7))
+
+    def fora():
+        b = bloco('vigia')
+        placa_mer(b, 'TORRE 1', 20.5 - 3.99, 6.2, 36, -90, 2.4, 0.7)
+        with b.frame(20.5, 0, 36):
+            for y in (4.4, 8.1):
+                b.k.tijolo(-2.35, y, 3.38, -1.45, y + 0.16, 3.5, 'SteelGrayDark')
+                b.g.tijolo(-2.25, y + 0.03, 3.36, -1.55, y + 0.13, 3.385, 'Flash')
+            respiro(b, -3.96, 2.6, -1.6, -90, 1.2, 0.7)
+            condensador(b, -3.96, 1.0, 1.4, -90)
+            tubulacao(b, ((-4.05, 7.8, -2.9), (-4.05, 0.3, -2.9)), 0.08)
+            respiro(b, -1.2, 2.6, 3.96, 0, 1.4, 0.7)
+            lampadaFora(b, 1.9, 3.15, -3.96, 180)
+    o.depois.append(fora)
 
 
 def portao(o):
@@ -332,6 +374,18 @@ def elevador(o):
     q.poe('guincho', 0, -1.6)
     q.encosta('caixa_disjuntor', 'o', 1.8, y=1.3)
     q.teto('luminaria_teto', 0, 0.6)
+    for x in (12.7 - 2.95, 12.7 + 2.95): g.solido(x - 12.7 - 0.12, x - 12.7 + 0.12, -3.32, -3.15, -0.6, 4.3, 'MetalPlateDark', fora=True)
+
+    def costas():
+        b = bloco('guincho')
+        with b.frame(12.7, 0, -20.6):
+            respiro(b, 1.3, 2.7, -3.23, 180, 1.8, 0.9)
+            condensador(b, -1.4, 1.6, -3.23, 180)
+            tubulacao(b, ((-3.32, 4.1, -1.9), (-3.32, 0.4, -1.9), (-3.32, 0.4, 1.8)), 0.08, 'JumpOrange')
+            placa_mer(b, 'GUINCHO', -3.23, 2.7, 0.2, -90, 1.8, 0.5, sub='ALTA TENSÃO')
+            exaustor(b, 1.4, 4.6, -1.4, 0.28, 0.8)
+            lampadaFora(b, 0, 3.55, 3.23)
+    o.depois.append(costas)
     o.ponto(None, 'elevador', '', 0, 0.42, -20, 0, cab, vaoCab, prof)
 
     def faz():

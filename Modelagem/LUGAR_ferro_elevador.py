@@ -1,4 +1,5 @@
 from LUGAR_mer_kit import *
+from OFICINA_natureza import forra
 
 cab, vaoCab, prof = 2.75, 4.7, 4.9
 passagem = 2.4
@@ -65,10 +66,10 @@ def cancela():
 
 def topo():
     o = Obra('ferro_topo')
-    c = o.corpo('topo', alto=True, fora='rocha', te=0.5)
+    c = o.corpo('topo', alto=True, fora='rocha_lisa', te=0.5)
     deck = c.sala('plataforma', -8, 8, 2.57, 11.4, 0.0, ceu=True, piso='concreto')
     pat = c.sala('patamar', -7.9, -3.2, 7.2, 11.4, 3.8, ceu=True, piso='concreto')
-    gal = c.sala('galeria', -15.0, -8.4, 7.2, 11.4, 3.8, 3.4, piso='concreto', parede='rocha', teto='CavernRock', cobre=0.5)
+    gal = c.sala('galeria', -15.0, -8.4, 7.2, 11.4, 3.8, 3.4, piso='concreto', parede='rocha_lisa', teto='CavernRock', cobre=0.5)
     for e in (-1, 1): c.solido(e * cab - 2.0, e * cab + 2.0, 2.29, 2.57, -0.5, 0.0, 'MetalPlateDark')
     c.parapeito(deck, 1.1, 0.2, cor='MetalPlateDark', abre=[('s', e * cab, passagem) for e in (-1, 1)])
     c.parapeito(pat, 1.1, 0.2, cor='MetalPlateDark')
@@ -109,6 +110,7 @@ def topo():
             viga_i(b, (e * cab - 2.3, 6.4, 0), (e * cab + 2.3, 6.4, 0), 0.3, 0.4)
             for q in (-2.2, 2.2): viga_i(b, (e * cab + q, 6.1, -z), (e * cab + q, 6.1, z), 0.2, 0.24)
         placa_mer(b, 'COTA -400', -7.86, 7.0, 9.3, 90, 2.4, 0.6, 'JumpOrange', 'ClothBlack')
+        forra(b, -15.0, -8.4, 7.2, 11.4, 3.8, 7.2, (('l', 7.2, 11.4, 9),), 41, 0.3, porte=0.62)
         rng = random.Random(5)
         cores = ('CavernRock', 'CavernRockDark', 'SlateDark')
         for i in range(30): b.k.blob((rng.uniform(-10, 10), rng.uniform(12.2, 14.2), rng.uniform(-5, 12)), (rng.uniform(2.2, 3.6), rng.uniform(1.4, 2.4), rng.uniform(2.2, 3.6)), rng.choice(cores), 1, 0.2, i + 40)

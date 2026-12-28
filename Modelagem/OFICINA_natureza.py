@@ -168,14 +168,14 @@ def colina(b, x0, x1, z0, z1, altura, bocas, seed=1, parede=1.6, pico=10.0, aber
             pedregulho(b, (x, (topo + base) / 2, z), (r, (topo - base) / 2, r), i, 22, verde=verde, chao=None)
 
 
-def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12):
+def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12, porte=1.0):
     rng, i = random.Random(seed), seed * 100
     for lado, a, c, fixo in (('n', x0, x1, z1), ('s', x0, x1, z0), ('l', z0, z1, x1), ('o', z0, z1, x0)):
-        fiadas = max(1, round((y1 - y0) / 1.7))
+        fiadas = max(1, round((y1 - y0) / 1.7 / porte))
         for j in range(fiadas):
-            y, n = y0 + (y1 - y0) * (j + 0.5) / fiadas, max(2, round((c - a) / 2.0))
+            y, n = y0 + (y1 - y0) * (j + 0.5) / fiadas, max(2, round((c - a) / 2.0 / porte))
             for q in range(n + 1):
-                u, larga, alto = a + (c - a) * (q + (0.5 if j % 2 else 0)) / n + rng.uniform(-0.2, 0.2), rng.uniform(1.2, 1.5), rng.uniform(1.05, 1.3)
+                u, larga, alto = a + (c - a) * (q + (0.5 if j % 2 else 0)) / n + rng.uniform(-0.2, 0.2), rng.uniform(1.2, 1.5) * porte, rng.uniform(1.05, 1.3) * porte
                 i += 1
                 if u > c + 0.2 or any(l == lado and u + larga > p and u - larga < r and y - alto < h for l, p, r, h in vaos): continue
                 pedregulho(b, (u, y, fixo) if lado in 'ns' else (fixo, y, u), (larga, alto, sai) if lado in 'ns' else (sai, alto, larga), i, 20, verde=verde, chao=y0 - 0.1, bruto=0.07)

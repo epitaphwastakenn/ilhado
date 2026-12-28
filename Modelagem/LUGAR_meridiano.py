@@ -65,7 +65,16 @@ def posto_meridiano():
     o.posto(-5.0, 4.0, -40, 'escavador', 16)
     o.ponto(None, 'saque', 'Garage', 7.4, 0, 6.6, 0, 0.8)
     o.ponto(None, 'som', 'GeneratorBigLoop', -11.4, 1.2, -3.2, 0, 12, 0.25)
-    o.depois.append(lambda: placa_mer(bloco('posto'), 'POSTO MERIDIANO 7', 3.0, 3.42, 0.47, 0, 3.4, 0.46, sub='SONDAGEM E ANÁLISE'))
+
+    def fora():
+        b = bloco('posto')
+        placa_mer(b, 'POSTO MERIDIANO 7', 3.0, 3.42, 0.47, 0, 3.4, 0.46, sub='SONDAGEM E ANÁLISE')
+        for x in (-6.9, -5.5): condensador(b, x, 1.4, -8.46, 180)
+        respiro(b, 1.0, 2.6, -8.46, 180, 1.4, 0.7)
+        tubulacao(b, ((7.9, 4.0, -8.56), (7.9, 0.4, -8.56)), 0.08)
+        lampadaFora(b, -1.0, 3.35, 0.46)
+        lampadaFora(b, 2.6, 3.3, -8.46, 180)
+    o.depois.append(fora)
     o.vistas += [('chegada', (6, 1.75, 19), (0, 2.4, -3), 18), ('terraco', (7.4, 5.8, -7.4), (-6, 4.4, 2), 16)]
     o.termina()
 

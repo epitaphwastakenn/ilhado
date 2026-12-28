@@ -2,6 +2,7 @@ from OFICINA import *
 from ABISMO_base import muro, pavimento
 from ABISMO_obra import arcada, coluna, remate, piramide, cone
 from ABISMO_natureza import cristais, cristal_grande, capim, entulho, raiz, poca, cogumelos
+from OFICINA_natureza import rocha, pedregulho
 
 dir_ = lambda a, r: (math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r)
 
@@ -22,6 +23,20 @@ def quadro_pedra(c, x0, x1, z0, z1, y0, y1, t, cor=None, fora=False):
 def cantos_pedra(c, x0, x1, z0, z1, y0, y1, t, cor=None, fora=False):
     for a in (x0, x1 - t):
         for b in (z0, z1 - t): c.solido(a, a + t, b, b + t, y0, y1, cor, fora)
+
+
+def cunhais(c, x0, x1, z0, z1, y0, y1, cor='CastleStoneLight', fiada=0.52, lados=(1, -1)):
+    def faz():
+        n = max(1, round((y1 - y0) / fiada))
+        with c.b.frame(c.x, c.y0, c.z, c.yaw):
+            for x, sx in ((x0, 1), (x1, -1)):
+                if sx not in lados: continue
+                for z, sz in ((z0, 1), (z1, -1)):
+                    for i in range(n):
+                        a, d = (0.78, 0.46) if i % 2 else (0.46, 0.78)
+                        ya, yb = y0 + (y1 - y0) * i / n + 0.012, y0 + (y1 - y0) * (i + 1) / n - 0.012
+                        c.b.d.tijolo(min(x - sx * 0.045, x + sx * a), ya, min(z - sz * 0.045, z + sz * d), max(x - sx * 0.045, x + sx * a), yb, max(z - sz * 0.045, z + sz * d), cor)
+    c.telhados.append(faz)
 
 
 def vela_gigante(b, x, y, z, h, r, acesa=True, semente=1):
@@ -481,6 +496,8 @@ def capela(nome, v=0):
         for l, zs in (('l', (-2.0, 0.0)), ('o', (-2.4, 0.0, 2.4, 4.6))):
             for z in zs: c.janela('nave', l, z, 1.1, 3.0, y=1.5, tipo='janela_arco')
         filas = {-1: (-0.6, 0.9, 2.4, 3.9), 1: (-0.6, 0.9, 2.1)}
+        cunhais(c, 4.12, 8.7, 1.1, 6.3, 1.24, 8.78, lados=(-1,))
+        cunhais(c, -4.1, 4.1, -6.6, 6.6, 1.24, 6.0)
         sac.canto('armario', 'nl', 'n')
         m = sac.poe('mesa_pequena', 4.6, 5.2)
         o.sobre(m, 'vela_mesa', 0, 0)
@@ -590,6 +607,7 @@ def torre_vigia():
     e.saque(2.4, -1.8, 'Armory')
     o.posto(3.4, 8.2, 0, 'lanceiro_oco', 18)
     o.poe('lanterna_poste', 0.2, 7.4, 0)
+    o.poe('estandarte', -4.33, 0, -90, y=4.9)
     o.poe('boneco_treino', -6.8, 3.0, -90)
     o.poe('pilha_lenha', 6.0, 0.6, 90)
     o.poe('barril', 6.0, 2.2)
@@ -628,7 +646,6 @@ def torre_rachada():
         else: c.solido(x, x + 1.114, -4.3, -3.5, 8.4, 8.4 + h)
     for i, h in enumerate((1.3, 1.0, 1.1, 0.9)): c.solido(-3.5 + i, -2.5 + i, 3.5, 4.3, 8.4, 8.4 + h)
     for i, h in enumerate((1.1, 0.9, 1.0)): c.solido(3.5, 4.3, -3.5 + i * 0.73, -2.77 + i * 0.73, 8.4, 8.4 + h)
-    for x0, x1, z0, z1, h in ((2.55, 3.5, -1.0, -0.6, 0.7), (1.85, 2.2, -0.3, 0.4, 0.9), (1.1, 1.5, 0.5, 1.2, 0.6), (0.5, 0.9, 1.3, 2.2, 0.8)): c.solido(x0, x1, z0, z1, 8.4, 8.4 + h)
     for p, q in (('guarda', 'dormitorio'), ('dormitorio', 'topo')): c.escada(p, q, -2.74, -0.99, 'n', 1.5, 'U', 'pedra', 'd', 'pedra')
     c.porta('guarda', 'fora', 'n', 1.4, 1.4, 2.5)
     c.janela('guarda', 'l', -0.4, 1.0, 1.5, y=1.2, tipo='janela_arco')
@@ -653,6 +670,24 @@ def torre_rachada():
 
     def fora():
         r = bloco('ruina')
+        tonsPedra, rng = ('CastleStoneLight', 'CastleStone', 'StoneBlock'), random.Random(21)
+
+        def quebra(eixo, f0, f1, passos, semente):
+            ponto = lambda u, y, f: Vector((f, y, u) if eixo == 'z' else (u, y, f))
+            for i, (u0, u1, topo) in enumerate(passos):
+                for lado, viz in ((u0, i - 1), (u1, i + 1)):
+                    if not 0 <= viz < len(passos) or passos[viz][2] - topo < 0.12: continue
+                    sobe = min(1.5, passos[viz][2] - topo) * rng.uniform(0.75, 0.95)
+                    foge = (1 if lado == u0 else -1) * min((u1 - u0) * 0.92, 0.35 + sobe * rng.uniform(0.7, 1.0))
+                    pts = []
+                    for f, k in ((f0 + 0.03, rng.uniform(0.8, 1)), (f1 - 0.03, rng.uniform(0.8, 1))):
+                        pts += [ponto(lado, topo - 0.1, f), ponto(lado, topo + sobe * k, f), ponto(lado + foge * k, topo - 0.1, f), ponto(lado + foge * k * 0.5, topo + sobe * 0.62 * k, f), ponto(lado + foge * k * 0.86, topo + sobe * 0.2, f)]
+                    rocha(r, pts, tonsPedra, semente + i * 2 + (lado == u1))
+        quebra('z', -4.3, -3.5, [(-4.3 + i * 1.075, -3.225 + i * 1.075, 9.4 if i == 5 else 8.4 + h) for i, h in enumerate(oeste)], 100)
+        quebra('x', -4.3, -3.5, [(-3.5 + i * 1.114, -2.386 + i * 1.114, 8.4 + h) for i, h in enumerate(sul)], 130)
+        quebra('x', 3.5, 4.3, [(-3.5, -2.5, 9.7), (-2.5, -1.5, 9.4), (-1.5, -0.5, 9.5), (-0.5, 0.5, 9.3), (0.5, 1.0, 6.9), (1.0, 1.7, 6.0), (1.7, 3.5, 5.3)], 160)
+        quebra('z', 3.5, 4.3, [(-3.5, -2.77, 9.5), (-2.77, -2.04, 9.3), (-2.04, -1.3, 9.4), (-1.3, -0.2, 7.7), (-0.2, 0.5, 7.2), (0.5, 1.3, 6.1), (1.3, 3.5, 5.3)], 190)
+        for i, (x, z, larga, h, giro) in enumerate(((3.0, -0.95, 0.62, 0.8, 10), (2.15, -0.25, 0.6, 1.0, 40), (1.4, 0.55, 0.62, 0.75, 50), (0.75, 1.45, 0.62, 0.95, 70), (0.2, 2.6, 0.55, 0.8, 80))): pedregulho(r, (x, 8.4 + h * 0.36, z), (larga, h * 0.62, 0.36), 220 + i, 16, (giro, 0, 0), tonsPedra, chao=8.36)
         entulho(r, 5.9, 0, 4.4, 2.0, 18, 0.9, 5)
         entulho(r, 7.6, 0, 1.6, 1.3, 10, 0.6, 9)
         entulho(r, 4.6, 0, 7.0, 1.0, 8, 0.5, 11)

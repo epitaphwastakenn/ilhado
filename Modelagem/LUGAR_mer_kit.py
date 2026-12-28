@@ -67,6 +67,55 @@ def guarda_corpo(b, pts, y, h=1.05, cor='Hazard', poste='SteelGrayDark', camada=
         if solido: b.casco([w + Vector((dx, v, dz)) for w in (p, q) for v in (0, h) for dx, dz in ((0.04, 0.04), (-0.04, -0.04))])
 
 
+def respiro(b, x, y, z, yaw=0, w=1.1, h=0.7):
+    with b.frame(x, y, z, yaw):
+        b.k.quad((-w / 2, -h / 2, 0.012), (w / 2, -h / 2, 0.012), (w / 2, h / 2, 0.012), (-w / 2, h / 2, 0.012), 'ClothBlack')
+        for a, c, e, d in ((-w / 2 - 0.06, w / 2 + 0.06, h / 2, h / 2 + 0.06), (-w / 2 - 0.06, w / 2 + 0.06, -h / 2 - 0.06, -h / 2), (-w / 2 - 0.06, -w / 2, -h / 2, h / 2), (w / 2, w / 2 + 0.06, -h / 2, h / 2)): b.k.tijolo(a, e, 0, c, d, 0.08, 'SteelGrayDark', sem='t')
+        n = max(3, round(h / 0.14))
+        for i in range(n):
+            v = -h / 2 + h * (i + 0.5) / n
+            b.k.quad((-w / 2, v - 0.035, 0.065), (w / 2, v - 0.035, 0.065), (w / 2, v + 0.045, 0.02), (-w / 2, v + 0.045, 0.02), 'SteelGrayLight')
+
+
+def condensador(b, x, y, z, yaw=0):
+    with b.frame(x, y, z, yaw):
+        for s in (-1, 1): b.k.tijolo(s * 0.36 - 0.03, -0.08, 0, s * 0.36 + 0.03, 0, 0.5, 'SteelGrayDark')
+        b.k.box((0, 0.33, 0.29), (1.0, 0.66, 0.38), 'LabWhite', bevel=0.03)
+        b.d.tube((-0.14, 0.33, 0.47), (-0.14, 0.33, 0.488), 0.26, None, 14, 'SteelGrayDark')
+        b.d.tube((-0.14, 0.33, 0.48), (-0.14, 0.33, 0.5), 0.06, None, 8, 'LabWhite')
+        for i in range(4):
+            with b.frame(-0.14, 0.33, 0.494, 0, 0, i * 45): b.d.tijolo(-0.25, -0.008, 0, 0.25, 0.008, 0.008, 'LabWhite', sem='t')
+        for i in range(4): b.d.tijolo(0.2, 0.16 + i * 0.1, 0.47, 0.44, 0.2 + i * 0.1, 0.49, 'SteelGrayLight', sem='t')
+        b.d.tube((0.42, 0.1, 0.12), (0.42, -0.5, 0.05), 0.03, sides=6, color='SteelGrayDark')
+        b.solido(-0.5, -0.08, 0, 0.5, 0.66, 0.5)
+
+
+def tubulacao(b, pts, r=0.07, cor='SteelGrayLight', passo=1.5):
+    pts = [Vector(p) for p in pts]
+    b.k.path(pts, r, 8, cor, (True, True), True)
+    for p, q in zip(pts, pts[1:]):
+        n = int((q - p).length / passo)
+        for i in range(1, n + 1):
+            m, d = p.lerp(q, i / (n + 1)), (q - p).normalized() * 0.05
+            b.d.tube(m - d, m + d, r * 1.35, None, 8, 'SteelGrayDark')
+
+
+def exaustor(b, x, y, z, r=0.32, h=0.9):
+    b.k.box((x, y + 0.1, z), (r * 3, 0.24, r * 3), 'ConcreteDark', bevel=0.03)
+    b.k.tube((x, y + 0.2, z), (x, y + h, z), r * 0.8, None, 12, 'SteelGrayLight')
+    b.k.tube((x, y + h - 0.12, z), (x, y + h + 0.16, z), r * 1.35, r * 0.5, 12, 'SteelGrayDark')
+    b.solido(x - r, y, z - r, x + r, y + h, z + r)
+
+
+def lampadaFora(b, x, y, z, yaw=0, alcance=9.0, forca=1.8):
+    with b.frame(x, y, z, yaw):
+        b.k.tijolo(-0.12, -0.08, 0, 0.12, 0.1, 0.05, 'SteelGrayDark')
+        b.k.tube((0, 0.04, 0.04), (0, 0.1, 0.36), 0.03, sides=6, color='SteelGrayDark')
+        b.d.tube((0, 0.0, 0.36), (0, 0.14, 0.36), 0.2, 0.06, 10, 'SteelGrayDark')
+        b.g.tube((0, -0.05, 0.36), (0, 0.0, 0.36), 0.08, 0.12, 8, 'Flash')
+        luz(b, 0, -0.35, 0.5, 'Flash', alcance, forca)
+
+
 def faixa_perigo(b, x0, x1, z0, z1, y, passo=0.5, camada='d', cores=('Hazard', 'ClothBlack')):
     longo = x1 - x0 > z1 - z0
     n = max(1, round((x1 - x0 if longo else z1 - z0) / passo))

@@ -4,15 +4,18 @@ from ABISMO_obra import telhado, cone, piramide, remate, tesoura
 import numpy as np
 
 estilos.update({
-    'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.16, relevo=0.0, alto=0.02),
-    'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterWhite'), raros=('PlasterWhite',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.06, relevo=0.0, alto=0.02),
-    'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('Marble',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.12, relevo=0.0, alto=0.02),
-    'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('MetalPlateDark',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.14, relevo=0.1, alto=0.03),
+    'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.0, relevo=0.0, alto=0.02, juntas=(2.4, 1.7, 0.035, 0.01, 'ConcreteDark')),
+    'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterWhite'), raros=('PlasterWhite',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.0, relevo=0.0, alto=0.02),
+    'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('Marble',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.0, relevo=0.0, alto=0.02),
+    'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('MetalPlateDark',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.0, relevo=0.0, alto=0.03, juntas=(0.6, 0, 0.09, 0.03, 'SteelGrayLight')),
     'rocha': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='WoodDark', vao='CavernRock', fiada=0.9, pedra=(0.9, 2.2), tinta=0.3, relevo=0.35, alto=0.1)})
 pisos.update({
-    'concreto': dict(lado=(2.0, 2.0), tons=('ConcreteDark', 'Concrete'), chance=0.25),
+    'concreto': dict(lado=(2.0, 2.0), tons=('ConcreteDark', 'Concrete'), chance=0.0),
     'vinil': dict(lado=(1.0, 1.0), xadrez=('FloorTile', 'Concrete'), falta=0.0),
     'grade': dict(lado=(1.0, 0.5), tons=('SteelGrayDark', 'MetalPlateDark'), chance=0.4)})
+for q in [q for q in estilos if q.startswith('reboco')]: estilos[q] = dict(estilos[q], relevo=0.0, tinta=0.0)
+estilos['cripta'] = dict(estilos['cripta'], raros=('CavernRock',))
+estilos['rocha_lisa'] = dict(estilos['rocha'], relevo=0.0, tinta=0.0)
 cor_piso = {'laje': 'CastleStoneDark', 'lajota': 'CastleStone', 'nobre': 'CastleStoneLight', 'xadrez': 'CastleStone', 'tabua': 'PlankDark', 'cripta': 'CavernRockLight', 'patio': 'CastleStoneDark', 'concreto': 'Concrete', 'vinil': 'FloorTile', 'grade': 'MetalPlate'}
 materiais_escada = {'pedra': ('CastleStoneLight', 'CastleStone'), 'madeira': ('PlankLight', 'WoodDark'), 'ferro': ('MetalPlate', 'MetalPlateDark'), 'concreto': ('Concrete', 'ConcreteDark')}
 espelho, piso_degrau, folga_cabeca, pe_porta = 0.19, 0.3, 2.4, 1.1
@@ -647,6 +650,7 @@ class Corpo:
                     dx, dz = fx - x, fz - z
                     if abs(math.sin(math.radians(fy - yaw))) > 0.02 or abs(dx * sn + dz * cs) > f['t'] / 2 + 0.05: continue
                     m, uu = 0.42 if f['w'] < 2.8 else 0.85, dx * cs - dz * sn
+                    if est.get('juntas') and f['tipo'] not in ('portal', 'portao'): m = 0.3
                     molduras.append((uu - f['w'] / 2 - m, uu + f['w'] / 2 + m, f['lo'] - 0.18, f['hi'] + m))
 
                 def livre_moldura(a, b):
@@ -658,9 +662,23 @@ class Corpo:
                 alvo = self.b if fim[1] == 'fora' else bloco(self.salas_id(fim[2]).bloco)
                 if alvo is not self.b: alvo.pilha.append(self.b.mat)
                 semente = round(x * 1.7 + z * 2.3 + yaw * 0.11 + lo, 2)
+                if est.get('juntas'): self.juntas(alvo.d, u0, u1, y0, y1, livre_moldura, est['juntas'])
                 cantaria(alvo.d, u0, u1, y0, y1, livre_moldura, 0.0, 1, est, random.Random(semente * 1000), semente, self.op.get('musgo', 0.0) if fim[1] == 'fora' else 0.0)
                 if fim[1] == 'fora' and self.op.get('madeira') and est['base'].startswith('Plaster'): self.madeirame(livre, u0, u1, y0, y1)
                 if alvo is not self.b: alvo.pilha.pop()
+
+    def juntas(self, k, u0, u1, y0, y1, livre, medidas):
+        passo, fiada, larg, sai, cor = medidas
+        n, m, meia = max(1, round((u1 - u0) / passo)), max(1, round((y1 - y0) / (fiada or 0.25))), larg / 2
+        for j in range(m):
+            lo, hi = y0 + (y1 - y0) * j / m, y0 + (y1 - y0) * (j + 1) / m
+            trechos = livre(lo, hi)
+            for i in range(1, n):
+                u = u0 + (u1 - u0) * i / n
+                if any(a + 0.05 < u - meia and u + meia < c - 0.05 for a, c in trechos): k.tijolo(u - meia, lo, 0, u + meia, hi, sai, cor, sem='tbc')
+            if j == 0 or not fiada: continue
+            for a, c in livre(lo - meia, lo + meia):
+                if c - a > 0.3: k.tijolo(a, lo - meia, 0, c, lo + meia, sai * 0.8, cor, sem='ted')
 
     def madeirame(self, livre, u0, u1, y0, y1, cor='WoodDark', larg=0.2, sai=0.055):
         k, niveis = self.b.d, unicos([y0, y1] + [s.y - 0.12 for s in self.salas.values() if y0 + 1 < s.y < y1 - 1])
@@ -690,9 +708,13 @@ class Corpo:
                     k.pol([(q, v, s) for q, v in f], cor)
                     for (q0, w0), (q1, w1) in zip(f, f[1:] + f[:1]): k.quad((q0, w0, 0), (q1, w1, 0), (q1, w1, s), (q0, w0, s), cor)
 
-    def telhado(self, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.55, oitoes=None, dentro='reboco', tesouras=0.0, ponta=False, furos=(), abas=(True, True)):
+    def telhado(self, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.55, oitoes=None, dentro=None, tesouras=0.0, ponta=False, furos=(), abas=(True, True)):
         t = self.te
         oitoes = oitoes or (self.fora if isinstance(self.fora, str) else self.fora[-1][1])
+        if dentro is None:
+            coberta = lambda s: max(0, min(x1, s.caixa[1]) - max(x0, s.caixa[0])) * max(0, min(z1, s.caixa[3]) - max(z0, s.caixa[2])) if not self.polar and not s.ceu and abs(s.y + s.h - y) < 0.3 else 0
+            sala = max(self.salas.values(), key=coberta, default=None)
+            dentro = sala.op['parede'] if sala and coberta(sala) > 1 else 'reboco'
         X0, X1, Z0, Z1 = x0 - t, x1 + t, z0 - t, z1 + t
         if eixo == 'x': q = (X0 + t / 2, X1 - t / 2, Z0, Z1)
         else: q = (X0, X1, Z0 + t / 2, Z1 - t / 2)
