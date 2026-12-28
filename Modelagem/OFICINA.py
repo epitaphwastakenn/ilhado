@@ -342,11 +342,29 @@ class Obra:
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
         if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 
+    def chao_da_foto(self, raio_=74, passo_=1.0):
+        n = int(raio_ * 2 / passo_) + 1
+        me = bpy.data.meshes.new('chaofoto')
+        v = [flip @ Vector((-raio_ + i * passo_, self.terreno(-raio_ + i * passo_, -raio_ + j * passo_), -raio_ + j * passo_)) for i in range(n) for j in range(n)]
+        me.from_pydata(v, [], [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)])
+        me.materials.append(swatch('CavernRock'))
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new('chaofoto', me))
+        if getattr(self, 'agua', None) is None: return
+        me = bpy.data.meshes.new('chaofoto_agua')
+        me.from_pydata([flip @ Vector(q) for q in ((-raio_, self.agua, -raio_), (-raio_, self.agua, raio_), (raio_, self.agua, raio_), (raio_, self.agua, -raio_))], [], [(0, 1, 2, 3)])
+        mat = bpy.data.materials.new('agua_foto')
+        mat.use_nodes = True
+        no = next(q for q in mat.node_tree.nodes if q.type == 'BSDF_PRINCIPLED')
+        for nome, valor in (('Base Color', (0.01, 0.16, 0.2, 1)), ('Roughness', 0.08), ('Alpha', 0.62), ('Emission Color', (0.02, 0.4, 0.5, 1)), ('Emission Strength', 0.25)):
+            if nome in no.inputs: no.inputs[nome].default_value = valor
+        me.materials.append(mat)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new('chaofoto_agua', me))
+
     def fotografa(self, salas, escadas, so_lista=False):
         so = next((a[4:] for a in args() if a.startswith('-so=')), None)
         if not so_lista:
             acende_materiais()
-            chao_relevo(self.terreno) if self.covas else chao_foto(cor='CavernRock')
+            self.chao_da_foto() if getattr(self, 'agua', None) is not None else chao_relevo(self.terreno) if self.covas else chao_foto(cor='CavernRock')
         alcance = max([8.0] + [math.hypot(v[0], v[1]) for q in self.itens for v in q.pol] + [math.hypot(c.x, c.z) + max(map(abs, c.B if c.polar else (*c.A, *c.B))) * (1 if c.polar else 1.2) for c in self.corpos])
         alto = max([3.0] + [c.y0 + float(c.Y[-1]) for c in self.corpos] + [q.y1 for q in self.itens])
         pasta_ = 'oficina/%s/' % self.nome
@@ -367,7 +385,7 @@ class Obra:
             tochas_reais()
         for i, a in enumerate((25, 115, 205, 295)):
             d = alcance * 1.25 + 5
-            tira('0_fora_%d' % i, (math.sin(math.radians(a)) * d, 1.8 + self.terreno(0, d), math.cos(math.radians(a)) * d), (0, alto * 0.42, 0), 20)
+            tira('0_fora_%d' % i, (math.sin(math.radians(a)) * d, max(1.8 + self.terreno(math.sin(math.radians(a)) * d, math.cos(math.radians(a)) * d), (getattr(self, 'agua', None) or -99) + 2.2), math.cos(math.radians(a)) * d), (0, alto * 0.42, 0), 20)
         tira('0_alto', (alcance * 1.1, alto + alcance * 0.9, alcance * 1.3), (0, 0, 0), 22)
         for nome, olho, alvo_, *l in self.vistas: tira('1_' + nome, olho, alvo_, l[0] if l else 20)
         livre = lambda p, r=0.35: not any(self.cheio(p[0] + u, p[1], p[2] + v) for u, v in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r))) and not any(o.y0 < p[1] + 0.2 and o.y1 > p[1] - 0.3 and o.lim[0] - 0.25 < p[0] < o.lim[1] + 0.25 and o.lim[2] - 0.25 < p[2] < o.lim[3] + 0.25 for o in self.itens)
