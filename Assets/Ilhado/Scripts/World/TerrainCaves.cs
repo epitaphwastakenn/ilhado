@@ -67,8 +67,10 @@ namespace Ilhado
             for (int i = 0; i < clearings.Count; i++) cavePlanner.AddKeepOut(clearings[i], 40f);
             for (int i = 0; i < roads.Count; i++) cavePlanner.AddRoad(roads[i].start, roads[i].end, roads[i].width * 0.5f + 10f);
             var settings = new CavePlanSettings { biome = biome, seed = WorldNoise.Combine(worldSeed, 9001), target = caveTarget, seaLevel = seaLevel, islandRadius = islandRadius, hasArena = hasArena, arena = arena, generation = worldGeneration };
-            cavePlanner.Plan(terrainShape, GetHeight, settings);
-            caveLayouts.AddRange(cavePlanner.caves);
+            bool kept = !sounding && lots.ready;
+            if (!kept) cavePlanner.Plan(terrainShape, GetHeight, settings);
+            if (kept) caveLayouts.AddRange(lots.caves);
+            else caveLayouts.AddRange(cavePlanner.caves);
             if (caveLayouts.Count == 0) return;
             if (worldGeneration >= 2) RaiseCrags();
             surfaceHeights = (float[])heights.Clone();

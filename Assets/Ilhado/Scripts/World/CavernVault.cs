@@ -6,7 +6,9 @@ namespace Ilhado
 {
     public static class CavernVault
     {
-        const int skippedDraws = 91;
+        const int columnsAround = 11;
+        const int hangsAround = 7;
+        const int drawsEach = 8;
         const float wallTurn = 15f;
 
         static float Next(System.Random random, float low, float high) => low + (float)random.NextDouble() * (high - low);
@@ -143,11 +145,10 @@ namespace Ilhado
             kit.Rings(centers, radii, sides, seed, tone, tip, 0.2f, false, crown < 1f, !wall);
         }
 
-        public static void Pillars(CavernGround ground, int worldSeed, Func<float, float, float> roof, Func<float, float, StoneKit> kitAt, List<Vector4> stood, List<Vector4> arches)
+        public static void Pick(CavernGround ground, int worldSeed, CavernLots lots)
         {
             var random = new System.Random(WorldNoise.Combine(worldSeed, 5353));
-            var picked = new List<Vector4>();
-            for (int k = 0; k < 900 && picked.Count < 9; k++)
+            for (int k = 0; k < 900 && lots.pillars.Count < 9; k++)
             {
                 float angle = Next(random, 0f, Mathf.PI * 2f);
                 float reach = Next(random, 215f, 545f);
@@ -157,41 +158,64 @@ namespace Ilhado
                 float z = Mathf.Sin(angle) * reach;
                 if (ground.blocked(x, z, radius * 1.9f + 9f)) continue;
                 bool near = false;
-                for (int i = 0; i < picked.Count; i++) near |= (picked[i].x - x) * (picked[i].x - x) + (picked[i].z - z) * (picked[i].z - z) < 150f * 150f;
-                for (int i = 0; i < arches.Count; i++) near |= (arches[i].x - x) * (arches[i].x - x) + (arches[i].z - z) * (arches[i].z - z) < 62f * 62f;
+                for (int i = 0; i < lots.pillars.Count; i++) near |= (lots.pillars[i].center - new Vector2(x, z)).sqrMagnitude < 150f * 150f;
+                for (int i = 0; i < lots.arches.Count; i++) near |= (lots.arches[i].center - new Vector2(x, z)).sqrMagnitude < 62f * 62f;
                 if (near) continue;
-                float low = ground.plain(x, z);
+                float low = ground.height(x, z);
                 float high = low;
                 for (int i = 0; i < 8; i++)
                 {
-                    float edge = ground.plain(x + Mathf.Cos(i * 0.785f) * radius * 1.5f, z + Mathf.Sin(i * 0.785f) * radius * 1.5f);
+                    float edge = ground.height(x + Mathf.Cos(i * 0.785f) * radius * 1.5f, z + Mathf.Sin(i * 0.785f) * radius * 1.5f);
                     low = Mathf.Min(low, edge);
                     high = Mathf.Max(high, edge);
                 }
                 if (high - low > 9f) continue;
-                float top = roof(x, z);
-                picked.Add(new Vector4(x, low, z, radius));
-                if (ground.crowded(x, z, radius * 1.9f))
+                var lot = new CavernLots.Pillar { center = new Vector2(x, z), radius = radius, seed = seed, draws = new float[columnsAround * drawsEach], tags = new int[columnsAround] };
+                for (int n = 0; n < columnsAround; n++)
                 {
-                    for (int n = 0; n < skippedDraws; n++) random.NextDouble();
-                    continue;
+                    int at = n * drawsEach;
+                    lot.draws[at] = Next(random, 0f, Mathf.PI * 2f);
+                    lot.draws[at + 1] = radius * Next(random, 1.15f, 2f);
+                    lot.draws[at + 2] = Next(random, 1.4f, 3.6f);
+                    lot.draws[at + 3] = Next(random, 2.5f, 17f) * (2.3f - lot.draws[at + 1] / radius);
+                    lot.tags[n] = random.Next();
+                    lot.draws[at + 4] = Next(random, -0.3f, 0.3f);
+                    lot.draws[at + 5] = Next(random, -0.3f, 0.3f);
+                    if (n >= hangsAround) continue;
+                    lot.draws[at + 6] = Next(random, 8f, 34f);
+                    lot.draws[at + 7] = Next(random, 1.4f, 3.4f);
                 }
-                stood.Add(picked[picked.Count - 1]);
+                lots.pillars.Add(lot);
+            }
+        }
+
+        public static void Pillars(CavernGround ground, CavernLots lots, Func<float, float, float> roof, Func<float, float, StoneKit> kitAt, List<Vector4> stood)
+        {
+            foreach (CavernLots.Pillar lot in lots.pillars)
+            {
+                float x = lot.center.x;
+                float z = lot.center.y;
+                float radius = lot.radius;
+                if (ground.inPiece(x, z, radius * 1.3f)) continue;
+                float low = ground.height(x, z);
+                for (int i = 0; i < 8; i++) low = Mathf.Min(low, ground.height(x + Mathf.Cos(i * 0.785f) * radius * 1.5f, z + Mathf.Sin(i * 0.785f) * radius * 1.5f));
+                float top = roof(x, z);
+                stood.Add(new Vector4(x, low, z, radius));
                 StoneKit kit = kitAt(x, z);
                 for (int i = 0; i < 9; i++) kit.seats.Add(new Vector4(x + (i == 8 ? 0f : Mathf.Cos(i * 0.785f) * radius * 0.95f), low, z + (i == 8 ? 0f : Mathf.Sin(i * 0.785f) * radius * 0.95f), radius * 0.62f));
-                Pillar(kit, ground, new Vector3(x, low - 5f, z), top - low + 17f, radius, seed, 2.3f, 1.75f, 10, false);
-                for (int n = 0; n < 11; n++)
+                Pillar(kit, ground, new Vector3(x, low - 5f, z), top - low + 17f, radius, lot.seed, 2.3f, 1.75f, 10, false);
+                for (int n = 0; n < columnsAround; n++)
                 {
-                    float turn = Next(random, 0f, Mathf.PI * 2f);
-                    float away = radius * Next(random, 1.15f, 2f);
-                    float size = Next(random, 1.4f, 3.6f);
-                    float tall = Next(random, 2.5f, 17f) * (2.3f - away / radius);
-                    int tag = random.Next();
-                    float px = x + Mathf.Cos(turn) * away;
-                    float pz = z + Mathf.Sin(turn) * away;
+                    int at = n * drawsEach;
+                    float turn = lot.draws[at];
+                    float size = lot.draws[at + 2];
+                    float tall = lot.draws[at + 3];
+                    int tag = lot.tags[n];
+                    float px = x + Mathf.Cos(turn) * lot.draws[at + 1];
+                    float pz = z + Mathf.Sin(turn) * lot.draws[at + 1];
                     float under = ground.height(px, pz) - 2f;
-                    kit.Column(new StoneKit.Prism { foot = new Vector3(px, under, pz), height = tall + 2f, radius = size, yaw = turn, taper = 1.3f, bevel = size * 0.3f, lean = new Vector2(-Mathf.Cos(turn), -Mathf.Sin(turn)) * tall * 0.06f, tilt = new Vector2(Next(random, -0.3f, 0.3f), Next(random, -0.3f, 0.3f)), sides = 6, seed = tag, dark = 0.6f, solid = true }, ground.Tone(px, under, pz, tag));
-                    if (n < 7) Hang(kit, ground, new Vector3(px, roof(px, pz), pz), Next(random, 8f, 34f), Next(random, 1.4f, 3.4f), tag);
+                    if (!ground.onRoad(px, pz, size + 1.5f) && !ground.inPiece(px, pz, size)) kit.Column(new StoneKit.Prism { foot = new Vector3(px, under, pz), height = tall + 2f, radius = size, yaw = turn, taper = 1.3f, bevel = size * 0.3f, lean = new Vector2(-Mathf.Cos(turn), -Mathf.Sin(turn)) * tall * 0.06f, tilt = new Vector2(lot.draws[at + 4], lot.draws[at + 5]), sides = 6, seed = tag, dark = 0.6f, solid = true }, ground.Tone(px, under, pz, tag));
+                    if (n < hangsAround) Hang(kit, ground, new Vector3(px, roof(px, pz), pz), lot.draws[at + 6], lot.draws[at + 7], tag);
                 }
             }
         }

@@ -209,6 +209,7 @@ namespace Ilhado
                 Debug.LogWarning("[Save] " + lastError);
                 return false;
             }
+            if (!SaveMigration.IsOlder(save) && save.mapRevision < MapRevision.current && save.worldGeneration == SaveMigration.currentGeneration && ResolveMapIndex(save) == CavernMap.index && !SaveMigration.KeepCopy(fromBackup ? path + backupSuffix : path, savesFolder, stem, save.saveFormat, out string oldError)) Debug.LogWarning("[Save] Cópia do mundo antes do Abismo novo falhou: " + oldError);
             if (SaveMigration.IsOlder(save))
             {
                 int format = save.saveFormat;
@@ -309,6 +310,7 @@ namespace Ilhado
                     }
                 }
                 AdaptToNewMap(save);
+                RefitMap(save);
                 if (save.structures.Count > 0) RestoreStructures(save.structures);
                 if (Game.pois != null)
                 {
@@ -327,6 +329,20 @@ namespace Ilhado
             float now = Time.unscaledTime;
             nextAutosave = now + Mathf.Max(10f, autosaveInterval);
             nextSnapshot = now + Mathf.Max(5f, playerSnapshotInterval);
+        }
+
+        void RefitMap(WorldSave save)
+        {
+            try
+            {
+                if (!MapRevision.IsStale(save)) return;
+                MapRevision.Adapt(save);
+                GameEvents.Notify("Os lugares do Abismo foram refeitos: portas, caixas e cofres recomeçaram.", UiTheme.accent);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
         }
 
         void AdaptToNewMap(WorldSave save)
@@ -518,7 +534,7 @@ namespace Ilhado
         WorldSave Capture()
         {
             WorldSave basis = lastWritten != null ? lastWritten : loaded;
-            var save = new WorldSave { saveFormat = SaveMigration.currentFormat, gameVersion = Application.version, worldGeneration = worldGeneration, importedFrom = importedFrom, worldKey = worldKey, worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
+            var save = new WorldSave { saveFormat = SaveMigration.currentFormat, mapRevision = MapRevision.current, gameVersion = Application.version, worldGeneration = worldGeneration, importedFrom = importedFrom, worldKey = worldKey, worldName = worldName, createdTicks = createdTicks, savedTicks = DateTime.Now.Ticks, playSeconds = playSecondsBase + Mathf.Max(0f, Time.unscaledTime - sessionStartTime) };
             WorldState world = Game.world;
             if (world != null && world.IsSpawned)
             {

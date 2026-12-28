@@ -240,6 +240,7 @@ def mina_2(o):
             t = i / 22 * 35.2
             x, z = (-5.7 + t, -5.7) if t < 11.4 else (5.7, -5.7 - (t - 11.4)) if t < 17.6 + 2.8 else (5.7 - (t - 20.4), -14.7) if t < 31.8 else (-5.7, -14.7 + (t - 31.8) * 2.6)
             pedregulho(f, (x, 6.1, z), (rng.uniform(1.3, 1.7), rng.uniform(0.7, 1.5), rng.uniform(1.0, 1.25)), 700 + i, 20, verde=0.5, chao=None)
+        for x in (-8.4, -7.0): pedregulho(f, (x, 5.1, -13.75), (1.35, 1.5, 1.05), 760 + int(x), 20, verde=0.5, chao=None)
         portico(bloco('portico'), 3, 0, 0)
         portico(bloco('portico'), -10.2, -9.6, -90, 3.8, 4.1)
     o.depois.append(rochas)

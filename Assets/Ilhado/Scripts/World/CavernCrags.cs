@@ -9,9 +9,10 @@ namespace Ilhado
         public WorldNoise noise;
         public int seed;
         public Func<float, float, float> height;
-        public Func<float, float, float> plain;
         public Func<float, float, float, bool> blocked;
         public Func<float, float, float, bool> crowded;
+        public Func<float, float, float, bool> inPiece;
+        public Func<float, float, float, bool> onRoad;
 
         public StoneTone Tone(float x, float y, float z, int roll)
         {

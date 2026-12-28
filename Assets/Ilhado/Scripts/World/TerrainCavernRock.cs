@@ -130,10 +130,19 @@ namespace Ilhado
         CavernGround OpenGround(int worldSeed)
         {
             var ground = new CavernGround { shape = terrainShape, noise = new WorldNoise(WorldNoise.Combine(worldSeed, 4411)), seed = worldSeed, height = SurfaceHeight };
-            ground.plain = PlainHeight;
+            ground.inPiece = InPiece;
+            ground.onRoad = NearRoad;
             ground.blocked = Occupied;
             ground.crowded = (x, z, radius) => Occupied(x, z, radius) || Crowded(x, z, radius);
             return ground;
+        }
+
+        bool InPiece(float x, float z, float margin)
+        {
+            if (Crowded(x, z, margin - 1.5f)) return true;
+            IReadOnlyList<CavernSite> sites = terrainShape.cavernSites;
+            for (int i = 0; i < sites.Count; i++) if (sites[i].radius <= 100f && (sites[i].center - new Vector2(x, z)).sqrMagnitude < (sites[i].radius + margin) * (sites[i].radius + margin)) return true;
+            return false;
         }
 
         bool Crowded(float x, float z, float radius)
@@ -189,9 +198,8 @@ namespace Ilhado
                     PoiInfo place = places[i].info;
                     if (places[i].cavern.Length > 0 || place.radius > 40f) continue;
                     float reach = place.radius * 0.8f + radius;
-                    Vector2 spot = places[i].planned ?? places[i].center;
-                    float px = x - spot.x;
-                    float pz = z - spot.y;
+                    float px = x - place.position.x;
+                    float pz = z - place.position.z;
                     if (px * px + pz * pz < reach * reach) return true;
                 }
             }
@@ -233,16 +241,15 @@ namespace Ilhado
             }
             CavernVault.Curtain(ground, worldSeed, CeilingAt, CragAt);
             int[] before = System.Array.ConvertAll(crags, kit => kit.hullIndices.Count);
-            CavernArches.Raise(ground, worldSeed, CragAt, worldArches);
+            CavernArches.Raise(ground, lots.arches, CragAt, worldArches);
             int[] after = System.Array.ConvertAll(crags, kit => kit.hullIndices.Count);
-            CavernVault.Pillars(ground, worldSeed, CeilingAt, CragAt, worldPillars, worldArches);
+            CavernVault.Pillars(ground, lots, CeilingAt, CragAt, worldPillars);
             for (int i = 0; i < cascades.Count; i++) CavernVault.Mouth(CragAt(cascades[i].lip.x, cascades[i].lip.z), ground, cascades[i], WorldNoise.Combine(worldSeed, 600 + i));
             PlugPockets(ground, crags, before, after, worldSeed);
             CavernCulverts.Raise(ground, CragAt);
             CavernVault.Stalactites(ground, worldSeed, CeilingAt, (x, z) => roofs[CeilingTileAt(x, z, side)]);
             CavernVault.Shaft(roofs[CeilingTileAt(0f, 0f, side)], ground, CeilingAt);
             CavernVault.Stars(ground, worldSeed, CeilingAt, stars);
-            plainHeights = null;
         }
 
         static Mesh StoneMesh(StoneKit kit, string name)

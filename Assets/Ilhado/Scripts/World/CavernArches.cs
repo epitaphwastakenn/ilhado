@@ -10,7 +10,7 @@ namespace Ilhado
 
         static readonly Vector3[] windows = { new Vector3(287f, 208f, 1f), new Vector3(52f, 205f, 1f), new Vector3(196f, 236f, 0.9f), new Vector3(338f, 214f, 0.86f), new Vector3(134f, 222f, 0.95f), new Vector3(256f, 404f, 1.2f), new Vector3(62f, 452f, 1.25f) };
 
-        public static void Raise(CavernGround ground, int worldSeed, Func<float, float, StoneKit> kitAt, List<Vector4> stood)
+        public static void Pick(CavernGround ground, int worldSeed, List<CavernLots.Arch> picked)
         {
             var random = new System.Random(WorldNoise.Combine(worldSeed, 5656));
             for (int i = 0; i < windows.Length; i++)
@@ -27,24 +27,38 @@ namespace Ilhado
                     side = (side + way * Next(random, -0.24f, 0.24f)).normalized;
                     Vector2 left = center - side * half;
                     Vector2 right = center + side * half;
-                    float a = ground.plain(left.x, left.y);
-                    float b = ground.plain(right.x, right.y);
-                    float middle = ground.plain(center.x, center.y);
+                    float a = ground.height(left.x, left.y);
+                    float b = ground.height(right.x, right.y);
+                    float middle = ground.height(center.x, center.y);
                     float sea = ground.shape.seaLevel;
                     if (Mathf.Abs(a - b) > 4.5f || middle > Mathf.Max(a, b) + 1.6f || a < sea + 0.4f || b < sea + 0.4f) continue;
                     if (ground.blocked(left.x, left.y, 5f) || ground.blocked(right.x, right.y, 5f)) continue;
-                    float rise = half * Next(random, 1.25f, 1.6f);
-                    if (ground.crowded(left.x, left.y, 5f) || ground.crowded(right.x, right.y, 5f)) break;
-                    a = ground.height(left.x, left.y);
-                    b = ground.height(right.x, right.y);
-                    middle = ground.height(center.x, center.y);
-                    if (Mathf.Abs(a - b) > 6f || middle > Mathf.Max(a, b) + 2.5f) break;
-                    Arch(kitAt(center.x, center.y), ground, new Vector3(left.x, a, left.y), new Vector3(right.x, b, right.y), rise, 3.5f * windows[i].z, seed);
-                    stood.Add(new Vector4(center.x, middle, center.y, half));
+                    picked.Add(new CavernLots.Arch { left = left, right = right, center = center, half = half, rise = half * Next(random, 1.25f, 1.6f), thick = 3.5f * windows[i].z, seed = seed });
                     break;
                 }
             }
-            Span(ground, kitAt, stood, WorldNoise.Combine(worldSeed, 5657));
+            Span(ground, picked, WorldNoise.Combine(worldSeed, 5657));
+        }
+
+        public static void Raise(CavernGround ground, List<CavernLots.Arch> picked, Func<float, float, StoneKit> kitAt, List<Vector4> stood)
+        {
+            for (int i = 0; i < picked.Count; i++)
+            {
+                CavernLots.Arch arch = picked[i];
+                Vector2 left = arch.left;
+                Vector2 right = arch.right;
+                var a = new Vector3(left.x, ground.height(left.x, left.y), left.y);
+                var b = new Vector3(right.x, ground.height(right.x, right.y), right.y);
+                if (arch.span)
+                {
+                    Deck(kitAt(arch.center.x, arch.center.y), ground, a, b, 7.4f, arch.seed);
+                    stood.Add(new Vector4(arch.center.x, (a.y + b.y) * 0.5f, arch.center.y, -Vector3.Distance(a, b) * 0.5f));
+                    continue;
+                }
+                if (ground.crowded(left.x, left.y, 1.5f) && ground.inPiece(left.x, left.y, 4f) || ground.crowded(right.x, right.y, 1.5f) && ground.inPiece(right.x, right.y, 4f)) continue;
+                Arch(kitAt(arch.center.x, arch.center.y), ground, a, b, arch.rise, arch.thick, arch.seed);
+                stood.Add(new Vector4(arch.center.x, ground.height(arch.center.x, arch.center.y), arch.center.y, arch.half));
+            }
         }
 
         public static void Arch(StoneKit kit, CavernGround ground, Vector3 left, Vector3 right, float rise, float thick, int seed)
@@ -141,7 +155,7 @@ namespace Ilhado
             return false;
         }
 
-        static void Span(CavernGround ground, Func<float, float, StoneKit> kitAt, List<Vector4> stood, int seed)
+        static void Span(CavernGround ground, List<CavernLots.Arch> picked, int seed)
         {
             Vector2[] line = ground.shape.cavernChasm;
             for (int k = 0; k < 24; k++)
@@ -154,8 +168,7 @@ namespace Ilhado
                 var side = new Vector2(-way.y, way.x);
                 if (!Rim(ground, center, side, out Vector3 a) || !Rim(ground, center, -side, out Vector3 b)) continue;
                 if (Mathf.Abs(a.y - b.y) > 9f || ground.blocked(a.x, a.z, 3f) || ground.blocked(b.x, b.z, 3f)) continue;
-                Deck(kitAt(center.x, center.y), ground, a, b, 7.4f, seed);
-                stood.Add(new Vector4(center.x, (a.y + b.y) * 0.5f, center.y, -Vector3.Distance(a, b) * 0.5f));
+                picked.Add(new CavernLots.Arch { left = new Vector2(a.x, a.z), right = new Vector2(b.x, b.z), center = center, seed = seed, span = true });
                 return;
             }
         }

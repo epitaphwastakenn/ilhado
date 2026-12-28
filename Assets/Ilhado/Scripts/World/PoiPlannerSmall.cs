@@ -6,15 +6,28 @@ namespace Ilhado
     {
         const int smallTries = 2600;
         const float smallRing = 9f;
+        const float steepEdge = 0.42f;
+        const float softBlend = 14f;
+
+        float edgeSlope;
+        bool reseating;
 
         void SeatSmall()
         {
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
-                if (site.info.radius > 32f || site.cavern.Length > 0 && site.cavern != "geodo" && site.cavern != "bosque" || Seated(site.info.radius, site.center, 0, out _, out _)) continue;
+                if (site.info.radius > 32f || site.cavern.Length > 0 && site.cavern != "geodo" && site.cavern != "bosque") continue;
+                if (Seated(site.info.radius, site.center, 0, out _, out _))
+                {
+                    if (edgeSlope > steepEdge) site.blend = softBlend;
+                    continue;
+                }
                 sites.RemoveAt(i);
-                if (!Reseat(site))
+                reseating = true;
+                bool settled = Reseat(site);
+                reseating = false;
+                if (!settled)
                 {
                     warnings.Add("Sem chão bom para " + (site.layout.Length > 0 ? site.layout : site.info.name));
                     i--;
@@ -51,8 +64,8 @@ namespace Ilhado
             }
             if (best == float.MaxValue) return false;
             site.yaw += Mathf.DeltaAngle(Mathf.Atan2(-before.x, -before.y) * Mathf.Rad2Deg, Mathf.Atan2(-center.x, -center.y) * Mathf.Rad2Deg);
-            site.planned = before;
             site.level = level;
+            site.blend = softBlend;
             site.info.position = new Vector3(center.x, level, center.y);
             return true;
         }
@@ -64,6 +77,7 @@ namespace Ilhado
             float spare = 1f + pass * 0.25f;
             TerrainShape shape = terrain.shape;
             if (center.magnitude + radius > islandRadius - 26f || shape.NearStream(center.x, center.y, radius + 9f) || shape.InPond(center.x, center.y, radius + 8f) || shape.InChasm(center.x, center.y, radius + 12f) || shape.NadirAt(center.x, center.y) > 0.4f) return false;
+            if (settings.lots != null && (settings.lots.Meets(center, radius + 2f) || settings.lots.Undermined(center, radius + (reseating ? 24f : 12f)))) return false;
             float low = float.MaxValue;
             float high = float.MinValue;
             float sum = 0f;
@@ -101,6 +115,7 @@ namespace Ilhado
                     before = height;
                 }
             }
+            edgeSlope = worst;
             cost = (high - low) * 1.6f + worst * 6f;
             return true;
         }

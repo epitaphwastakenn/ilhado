@@ -66,6 +66,8 @@ namespace Ilhado
             return kind == PoiKind.Cabin || kind == PoiKind.FishingCamp ? 4f : 4.6f;
         }
 
+        static bool StopsOutside(PoiSite site) => site.layout == "caravana" || site.layout == "circulo" || site.layout == "capela";
+
         static float Driveway(PoiKind kind, float radius, Biome biome)
         {
             float gate = radius + 4f;
@@ -113,8 +115,15 @@ namespace Ilhado
             cellPort = new int[total];
             hubReady = new bool[sites.Count];
             MarkSites();
+            MarkLots();
             MarkShores();
             MarkHalos();
+        }
+
+        void MarkLots()
+        {
+            if (settings.sounding || settings.lots == null || !settings.lots.ready) return;
+            for (int cell = 0; cell < cellBlock.Length; cell++) if (settings.lots.Meets(CellCenter(cell), 5f) || settings.lots.Undermined(CellCenter(cell), 5f)) cellBlock[cell] |= 2;
         }
 
         void Orient(PoiSite site)
@@ -805,7 +814,7 @@ namespace Ilhado
                 line.startFlat = slab ? 14f : 8f;
                 return;
             }
-            float depth = site.info.kind == PoiKind.Castle || site.info.kind == PoiKind.Town ? gateDriveway : Driveway(site.info.kind, site.info.radius, settings.biome);
+            float depth = site.info.kind == PoiKind.Castle || site.info.kind == PoiKind.Town ? gateDriveway : !settings.sounding && StopsOutside(site) ? 3f : Driveway(site.info.kind, site.info.radius, settings.biome);
             points.Add(port.point - port.outward * depth);
             points.Add(port.point - port.outward * (depth * 0.5f));
             points.Add(port.point);

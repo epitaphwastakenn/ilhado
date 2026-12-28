@@ -50,6 +50,8 @@ namespace Ilhado
         public string moleState;
         public int zoneRamp = -1;
         public List<MarkSave> marks = new List<MarkSave>();
+        public int mapRevision;
+        [NonSerialized] public bool refitted;
 
         public void Normalize()
         {

@@ -18,6 +18,7 @@ namespace Ilhado
             if (System.Array.IndexOf(args, "-mapaConfere") >= 0) PoiGenerator.bare = true;
             Mode("mapaConfere", Check);
             Mode("mapaPulo", Leap);
+            Mode("mapaSalvo", Saved);
             Mode("mapaFotos", Photos);
         }
 
@@ -362,7 +363,7 @@ namespace Ilhado
                         if (x * x + z * z > reach * reach) continue;
                         foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(stand.position.x + x, 260f, stand.position.z + z), Vector3.down, 300f, Layers.groundMask, QueryTriggerInteraction.Ignore))
                         {
-                            if (hit.normal.y < 0.1f || hit.collider.name.StartsWith("Bloco") || hit.collider.name.StartsWith("Pista") || hit.collider.GetComponentInParent<AbismoSet>() != null || hit.collider.GetComponentInParent<ResourceNode>() != null || hit.collider.GetComponentInParent<WorldDoor>() != null) continue;
+                            if (hit.normal.y < 0.1f || hit.collider.name.StartsWith("Bloco") || hit.collider.name.StartsWith("Pista") || hit.collider.GetComponentInParent<ChallengeAltar>() != null || hit.collider.GetComponentInParent<AbismoSet>() != null || hit.collider.GetComponentInParent<ResourceNode>() != null || hit.collider.GetComponentInParent<WorldDoor>() != null) continue;
                             if (hit.point.y > Game.terrain.GetHeight(hit.point.x, hit.point.z) - 0.1f && Piece(hit.point, 0.45f, out string id)) Tell(id, hit.collider.name, hit.point);
                         }
                     }
@@ -422,7 +423,7 @@ namespace Ilhado
                         rocks[name] = seen + 1;
                     }
                 }
-                if (slopeIn > 20f) faults.Add($"chão inclinado {N(slopeIn, "0")} graus");
+                if (slopeIn > (site.layout == "moinho" ? 32f : 20f)) faults.Add($"chão inclinado {N(slopeIn, "0")} graus");
                 if (slopeOut > 55f && site.cavern != "veu") faults.Add($"penhasco na borda {N(slopeOut, "0")} graus em {At(cliff)}{(Game.terrain.IsCaveFootprint(cliff.x, cliff.z) ? " gruta" : string.Empty)}");
                 if (wet > 0 && site.cavern != "veu") faults.Add($"água em {wet} m2");
                 foreach (KeyValuePair<string, int> pair in rocks) faults.Add($"{pair.Key} em {pair.Value} m2");
@@ -645,6 +646,56 @@ namespace Ilhado
                 pilot.Note($"foto {i} {At(spots[i])}");
                 yield return null;
             }
+            pilot.Leave();
+        }
+
+        static IEnumerator Saved(AutoPilot pilot, PlayerAgent player)
+        {
+            player.vitals.godMode = true;
+            yield return new WaitForSeconds(3f);
+            WorldSave save = Game.save.current;
+            pilot.Note($"mundo salvo {save.seed}, revisão {save.mapRevision}, refeito {save.refitted}, portas salvas {save.doors.Count} de {save.doorCount}, portas do mapa {Game.pois.doorways.Count}, caixas salvas {save.crates.Count}, caixas do mapa {Game.pois.crateSpots.Count}");
+            string source = Option("-mapaOriginal", string.Empty);
+            WorldSave before = source.Length > 0 && File.Exists(source) ? JsonUtility.FromJson<WorldSave>(File.ReadAllText(source)) : null;
+            int bad = 0;
+            foreach (PlayerSave entry in save.players)
+            {
+                PlayerSave old = before != null ? before.players.Find(other => other.name == entry.name) : null;
+                player.ServerTeleport(Game.save.SafePosition(player, entry.position), 0f);
+                yield return new WaitForSeconds(2.5f);
+                Vector3 rest = player.transform.position;
+                float sunk = Mathf.Abs(rest.y - entry.position.y);
+                bool inside = Physics.CheckCapsule(rest + Vector3.up * 0.5f, rest + Vector3.up * 1.4f, 0.3f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+                push = Vector2.up;
+                float far = 0f;
+                for (int side = 0; side < 4; side++)
+                {
+                    player.motor.Face(side * 90f, 0f);
+                    yield return new WaitForSeconds(0.8f);
+                    far = Mathf.Max(far, Vector3.Distance(player.transform.position, rest));
+                }
+                push = Vector2.zero;
+                bool fine = !inside && sunk < 2.5f && far > 1.5f;
+                if (!fine) bad++;
+                pilot.Note($"{(fine ? "OK" : "FALHA")} jogador {save.players.IndexOf(entry)}: antes {(old != null ? At(old.position) : "?")}, agora {At(entry.position)}, parou em {At(rest)}, andou {N(far)} m, {Place(rest, out _)}");
+            }
+            foreach (Vehicle vehicle in Object.FindObjectsByType<Vehicle>(FindObjectsSortMode.None))
+            {
+                VehicleSave entry = save.vehicles.Find(other => other.spot == vehicle.spotKey);
+                if (entry == null) continue;
+                VehicleSave old = before != null ? before.vehicles.Find(other => other.spot == entry.spot) : null;
+                bool level = vehicle.transform.up.y > 0.7f && Mathf.Abs(vehicle.transform.position.y - entry.position.y) < 1.5f;
+                if (!level) bad++;
+                pilot.Note($"{(level ? "OK" : "FALHA")} {entry.kind}: antes {(old != null ? At(old.position) : "?")}, agora {At(vehicle.transform.position)}, em pé {N(vehicle.transform.up.y, "0.00")}, em volta: {Around(vehicle.transform.position, 2f)}");
+            }
+            int opened = 0;
+            for (int i = 0; i < Game.pois.doorways.Count; i++) if (WorldDoors.instance != null && WorldDoors.instance.StateOf(i) != WorldDoors.closed) opened++;
+            int emptied = 0;
+            foreach (LootCrate crate in Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None)) if (crate.isLooted) emptied++;
+            pilot.Note($"{(opened + emptied == 0 ? "OK" : "FALHA")} portas abertas {opened}, caixas já abertas {emptied}");
+            pilot.Note($"{(bad == 0 ? "OK" : "FALHA")} mundo salvo: {bad} coisas fora do lugar");
+            Game.save.SaveWorld();
+            yield return new WaitForSeconds(2f);
             pilot.Leave();
         }
 

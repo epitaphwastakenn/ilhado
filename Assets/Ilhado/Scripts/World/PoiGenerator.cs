@@ -125,7 +125,7 @@ namespace Ilhado
             this.map = map;
             this.terrain = terrain;
             if (map == null || terrain == null || map.pois == null) yield break;
-            var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0, generation = terrain.worldGeneration };
+            var settings = new PoiPlanSettings { biome = map.biome, seed = seed, mapHash = WorldNoise.StableHash(map.id), themeCount = map.campEnemies != null ? map.campEnemies.Length : 0, generation = terrain.worldGeneration, sounding = terrain.isSounding, lots = terrain.cavernLots };
             yield return LoadPause.Work(() => planner.Plan(map.pois, settings, terrain));
             for (int i = 0; i < planner.warnings.Count; i++) Debug.LogWarning("[Mundo] " + planner.warnings[i] + " em " + map.id + ".");
             for (int i = 0; i < planner.sites.Count; i++)

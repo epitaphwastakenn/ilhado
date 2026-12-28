@@ -96,6 +96,8 @@ namespace Ilhado
 
     public struct PoiPlanSettings
     {
+        public bool sounding;
+        public CavernLots lots;
         public Biome biome;
         public int seed;
         public int mapHash;

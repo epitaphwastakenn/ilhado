@@ -134,6 +134,8 @@ namespace Ilhado
                 if (complete) LoadAssets.Prepare();
                 yield return LoadPause.Run(CleanSteps(pois));
             }
+            lots.Clear();
+            if (map.biome == Biome.Cavern && placing) yield return LoadPause.Run(SoundSteps(map, seed, requestedGeneration, pois));
             ClearGenerated();
             this.map = map;
             this.seed = seed;
@@ -558,6 +560,7 @@ namespace Ilhado
         void PlanClearings(int worldSeed, PoiGenerator pois)
         {
             clearings.Clear();
+            if (KeepClearings(pois)) return;
             var rng = new System.Random(WorldNoise.Combine(worldSeed, 812));
             int tries = biome == Biome.Cavern ? 5000 : 600;
             for (int i = 0; i < tries && clearings.Count < 16; i++)

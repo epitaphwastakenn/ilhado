@@ -219,7 +219,8 @@ namespace Ilhado
             float started = Time.realtimeSinceStartup;
             Array.Clear(tables, 0, tables.Length);
             WorldSave saved = Game.save != null ? Game.save.current : null;
-            bool restored = saved != null && TryRestore(saved.groundLoot);
+            strays.Clear();
+            bool restored = saved != null && TryRestore(saved.groundLoot, saved.refitted);
             wasRestored = restored;
             if (!restored)
             {
@@ -231,6 +232,13 @@ namespace Ilhado
             {
                 for (int i = 0; i < spots.Count; i++) ServerRoll(i, fillChance);
             }
+            for (int i = 0; i < strays.Count; i++)
+            {
+                Vector3 place = strays[i].Key.position;
+                MapRevision.Settle(ref place, 0.25f, 0.6f, 0.6f);
+                ServerPlant(place, strays[i].Key.yaw, strays[i].Value);
+            }
+            if (strays.Count > 0) Debug.Log("[Saque] " + strays.Count + " itens largados por jogadores mudaram para o mapa refeito.");
             PlanMasks(restored);
             Debug.Log("[Saque] " + spots.Count + " pontos no chão em " + Mathf.RoundToInt(lastCollectMilliseconds) + " ms" + (restored ? " (estado restaurado)." : "."));
         }
@@ -656,14 +664,18 @@ namespace Ilhado
             return item == 0 ? ItemStack.empty : new ItemStack(item, amount, data);
         }
 
-        bool TryRestore(string encoded)
+        readonly List<KeyValuePair<GroundLootEntry, ItemStack>> strays = new List<KeyValuePair<GroundLootEntry, ItemStack>>();
+
+        bool TryRestore(string encoded, bool refitted)
         {
             if (string.IsNullOrEmpty(encoded)) return false;
             try
             {
                 using (var reader = new BinaryReader(new MemoryStream(Convert.FromBase64String(encoded))))
                 {
-                    if (reader.ReadByte() != saveVersion || reader.ReadInt32() != LayoutHash()) return false;
+                    if (reader.ReadByte() != saveVersion) return false;
+                    bool foreign = reader.ReadInt32() != LayoutHash();
+                    if (foreign && !refitted) return false;
                     var items = new List<ushort>();
                     int names = reader.ReadUInt16();
                     for (int i = 0; i < names; i++) items.Add(Game.items.IndexOf(reader.ReadString()));
@@ -691,9 +703,15 @@ namespace Ilhado
                         var entry = new GroundLootEntry { x = reader.ReadInt16(), y = reader.ReadInt16(), z = reader.ReadInt16(), turn = reader.ReadUInt16() };
                         int parent = reader.ReadInt16();
                         int slot = spots.Count + k;
-                        if (stack.isEmpty || slot >= entries.Count) continue;
+                        if (foreign && !stack.isEmpty && parent < 0) strays.Add(new KeyValuePair<GroundLootEntry, ItemStack>(entry, stack));
+                        if (foreign || stack.isEmpty || slot >= entries.Count) continue;
                         entries[slot] = entry.With(stack);
                         parents[slot] = parent;
+                    }
+                    if (foreign)
+                    {
+                        spots.Clear();
+                        return false;
                     }
                 }
                 return true;

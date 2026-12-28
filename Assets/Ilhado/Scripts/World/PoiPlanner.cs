@@ -21,7 +21,7 @@ namespace Ilhado
         public bool lake;
         public bool frozen;
         public readonly List<Vector2> gates = new List<Vector2>();
-        public Vector2? planned;
+        public float blend;
 
         public Vector2 forward => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
         public Vector2 center => new Vector2(info.position.x, info.position.z);
@@ -113,7 +113,11 @@ namespace Ilhado
             }
             slots.Sort((x, y) => x.priority != y.priority ? x.priority.CompareTo(y.priority) : x.rule != y.rule ? x.rule.CompareTo(y.rule) : x.ordinal.CompareTo(y.ordinal));
             for (int i = 0; i < slots.Count; i++) PlaceSite(rules[slots[i].rule], slots[i].ordinal, random);
-            if (settings.biome == Biome.Cavern) SeatSmall();
+            if (settings.biome == Biome.Cavern && !settings.sounding)
+            {
+                SeatSmall();
+                SeatTrader();
+            }
             NameShores();
             if (settings.generation >= 2)
             {
@@ -609,7 +613,7 @@ namespace Ilhado
             }
             else
             {
-                patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(info.kind) ? DeadzoneGround.flat : info.radius * spec.flat, blend = spec.blend, height = site.level - (settings.biome == Biome.Cavern && info.kind != PoiKind.DeadZone ? TerrainGenerator.pieceSettle : 0f), flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
+                patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(info.kind) ? DeadzoneGround.flat : info.radius * spec.flat, blend = Mathf.Max(spec.blend, site.blend), height = site.level - (settings.biome == Biome.Cavern && info.kind != PoiKind.DeadZone ? TerrainGenerator.pieceSettle : 0f), flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
             }
             if (info.kind == PoiKind.Airfield) PoiAirfield.Pave(site, patches);
             switch (info.kind)

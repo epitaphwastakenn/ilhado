@@ -12,7 +12,6 @@ namespace Ilhado
 
         StoneKit[] earlyCrags;
         byte[] fillLocks;
-        float[] plainHeights;
 
         public int filledVertices { get; private set; }
         public int plugStones => plugSpots.Count;
@@ -39,7 +38,6 @@ namespace Ilhado
             earlyCrags = crags;
             if (!TryGate(out int gate)) return;
             fillLocks = new byte[verts * verts];
-            plainHeights = (float[])heights.Clone();
             var pockets = new CavernPockets(SurfaceHeight, InSite, seaLevel);
             pockets.Cover(crags, null, null);
             for (int round = 0; round < fillRounds; round++)
@@ -50,8 +48,6 @@ namespace Ilhado
             }
             fillLocks = null;
         }
-
-        float PlainHeight(float x, float z) => plainHeights == null ? SurfaceHeight(x, z) : SurfaceHeight(x, z) - Interpolate(heights, x, z) + Interpolate(plainHeights, x, z);
 
         bool TryGate(out int gate)
         {
@@ -88,7 +84,7 @@ namespace Ilhado
             {
                 float x = origin + i * step;
                 float z = origin + j * step;
-                bool held = InSite(x, z) || Crowded(x, z, 2.5f) || Occupied(x, z, -0.5f) || NearRoad(x, z, 2.6f) || terrainShape.NearStream(x, z, 3.4f) || terrainShape.InPond(x, z, 2f) || InClearing(new Vector2(x, z), 16f) || IsCaveFootprint(x, z) || IsCaveFootprint(x + step, z) || IsCaveFootprint(x - step, z) || IsCaveFootprint(x, z + step) || IsCaveFootprint(x, z - step);
+                bool held = InSite(x, z) || Crowded(x, z, 2.5f) || Occupied(x, z, -0.5f) || NearRoad(x, z, 2.6f) || terrainShape.NearStream(x, z, 3.4f) || terrainShape.InPond(x, z, 2f) || InClearing(new Vector2(x, z), 16f) || IsCaveFootprint(x, z) || IsCaveFootprint(x + step, z) || IsCaveFootprint(x - step, z) || IsCaveFootprint(x, z + step) || IsCaveFootprint(x, z - step) || lots.Meets(new Vector2(x, z), 0f);
                 fillLocks[index] = held ? (byte)2 : (byte)1;
             }
             return fillLocks[index] == 2;

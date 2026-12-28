@@ -7,6 +7,8 @@ namespace Ilhado
     {
         public const string innerTrader = "vendedor";
         const float gateDriveway = 10f;
+        static readonly Vector3 firstStall = new Vector3(-12.097824f, -0.214f, 34.425354f);
+        const float firstStallYaw = -166.5f;
 
         static bool ManyGates(PoiSite site) => site.streets != null || site.gateYaws != null;
 
@@ -90,12 +92,25 @@ namespace Ilhado
             PoiSite town = sites.Find(site => site.cavern == "vila");
             AbismoSet set = town != null ? AbismoLibrary.ChooseSet(town.layout, town.seed, terrain.shape.cavernMirrored) : null;
             if (set is null || set.traders.Length == 0) return false;
-            AbismoSet.Spot stall = set.traders[0];
-            Vector3 place = town.info.position + Quaternion.Euler(0f, town.yaw, 0f) * stall.position;
+            bool mirrored = terrain.shape.cavernMirrored;
+            Vector3 stall = mirrored ? new Vector3(-firstStall.x, firstStall.y, firstStall.z) : firstStall;
+            Vector3 place = town.info.position + Quaternion.Euler(0f, town.yaw, 0f) * stall;
             center = new Vector2(place.x, place.z);
             level = place.y;
-            yaw = town.yaw + stall.yaw;
+            yaw = town.yaw + (mirrored ? -firstStallYaw : firstStallYaw);
             return true;
+        }
+
+        void SeatTrader()
+        {
+            PoiSite town = sites.Find(site => site.cavern == "vila");
+            PoiSite shop = sites.Find(site => site.layout == innerTrader);
+            AbismoSet set = town != null && shop != null ? AbismoLibrary.ChooseSet(town.layout, town.seed, terrain.shape.cavernMirrored) : null;
+            if (set is null || set.traders.Length == 0) return;
+            AbismoSet.Spot stall = set.traders[0];
+            shop.info.position = town.info.position + Quaternion.Euler(0f, town.yaw, 0f) * stall.position;
+            shop.level = shop.info.position.y;
+            shop.yaw = town.yaw + stall.yaw;
         }
 
         void CavernPatches(PoiSite site)
