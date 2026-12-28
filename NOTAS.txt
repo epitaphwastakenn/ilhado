@@ -1,3 +1,15 @@
+# 0.8.1
+- Todos precisam estar na 0.8.1 para jogar juntos. Os mundos da 0.8.0 continuam.
+- Todos os lugares do Abismo foram refeitos do zero: a Cidadela Oca, a Ponte das Sentinelas, o Castelo Afundado, a Vila Candeia, o Terraço de Ferro, a Estação Nadir e mais 30 lugares menores.
+- Salas grandes e claras, escadas largas em que dá para subir e descer em pé, corrimão inteiro e porta que leva a algum lugar.
+- Vila Candeia com 16 construções, praça, lago e varais de lanternas.
+- As colunas de ar que jogavam você para o alto saíram do mapa. Dá para chegar em tudo a pé.
+- Buracos do terreno em que se ficava preso ganharam saída.
+- Saque do Abismo refeito: caixa de madeira dá coisa simples, baú de castelo dá coisa boa e baú nobre dá o melhor. C4, arma lendária e montes de ouro não saem mais de caixa comum.
+- As armas de chefe só saem de chefe.
+- Inimigos do Abismo dão metade das moedas.
+- Papéis e pranchetas redesenhados em todos os mapas.
+
 # 0.8.0
 - Todos precisam estar na 0.8.0 para jogar juntos. Os mundos da 0.7.7 continuam.
 - Mapa novo: Abismo, um mundo oco debaixo das ilhas, com castelos, um lago aceso e muita altura.

@@ -348,7 +348,7 @@ Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por de
 
 Um mundo oco debaixo das ilhas. Não tem sol: quem ilumina tudo é **O Véu**, o cristal gigante no meio do lago, que serve de referência de quase qualquer canto do mapa. De noite a luz dele baixa, e os cogumelos e cristais brilham mais.
 
-- **Subir e descer:** o mapa é feito de patamares. As **correntes de lume**, colunas de luz ao pé dos paredões, levantam você até o andar de cima, e por 4 segundos depois delas a queda não machuca. Paraquedas é achado comum, e há estradas para carro.
+- **Subir e descer:** o mapa é feito de patamares. Todo lugar tem caminho a pé: estrada, rampa ou escada. Paraquedas é achado comum, e há estradas para carro.
 - **Castelos:** a **Cidadela Oca** no alto, a **Ponte das Sentinelas** sobre a Garganta e o **Castelo Afundado** na beira do lago. Os **baús do castelo** têm armas incomuns e raras, e os poucos **baús nobres**, de veludo e ouro, são os melhores fora da Zona Morta e dos chefes.
 - **Vila Candeia:** casas, feira e a loja da **Vesta**, que vende tocha, paraquedas, a Besta Pesada, o Arcabuz de Cristal e a munição dos dois. Lâmina e magia ela não vende, mas compra as que você achar.
 - **Terraço de Ferro:** a base militar da Meridiano, com armas de fogo e chance de blindado ou helicóptero.

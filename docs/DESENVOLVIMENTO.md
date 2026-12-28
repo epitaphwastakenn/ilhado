@@ -50,3 +50,9 @@ Para repetir o teste da faca, execute `Ilhado.exe -autopilot host -loopback -por
 Para verificar a confirmação em rede, aumente a duração do host para 35 segundos. Abra outra instância com `-autopilot client -loopback -address 127.0.0.1 -port 17808 -meleeTest -offscreenShots -duration 14` enquanto o host carrega. Compare o dano remoto no relatório do host com o dano e a contagem de impactos em `autopilot_cliente.txt`. Deve haver uma confirmação e um som de impacto por golpe que acertar o inimigo.
 
 Teste multiplayer sem janela: um processo com `-batchmode -nographics -autopilot host -loopback` e outro com `-batchmode -nographics -autopilot client -address 127.0.0.1`.
+
+## Lugares do Abismo (Oficina)
+
+Cada lugar é uma planta em Python: `Modelagem/LUGAR_*.py`. A `Modelagem/OFICINA.py` transforma a planta em paredes, escadas, corrimãos, móveis e colisão, e recusa o que se sobrepõe. Os móveis ficam em `OFICINA_acervo*.py`. O resultado vai para `Assets/Ilhado/Modelos/ABISMO/<lugar>.bytes`, que o `AbismoBuilder` transforma em prefab.
+
+`python Modelagem/OFICINA_confere.py <lugar>` anda pelo arquivo exportado como um jogador e lista escada sem altura, porta para o nada, sala sem acesso, lugar em que se fica preso e faces que tremulam. `Modelagem/OFICINA_exemplo.py` é uma casa pequena para copiar.

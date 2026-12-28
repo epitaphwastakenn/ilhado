@@ -1,5 +1,33 @@
 # Mudanças por versão
 
+## 0.8.1
+
+O Abismo que vocês gostaram, agora com lugares que funcionam. O bioma, as cavernas, o céu e a história ficaram; tudo que foi construído dentro dele foi refeito do zero. Todos os jogadores precisam usar a 0.8.1, e os mundos da 0.8.0 continuam.
+
+### Lugares do Abismo
+
+- **Cidadela Oca:** muralha com caminho de ronda inteiro, pátio com feira, salão do trono, biblioteca com mezanino, capela, cripta, masmorra e uma torre de seis andares com farol no topo.
+- **Ponte das Sentinelas:** duas portarias, uma torre no pilar do meio, uma passarela coberta por cima da pista e dois caminhos em zigue-zague para subir do fundo da garganta.
+- **Castelo Afundado:** pátio alagado com escadarias entrando na água, claustro, salão de festas, cais e uma torre dentro do lago.
+- **Vila Candeia:** 16 construções, cada uma do seu jeito, em volta de uma praça com chafariz, feira e varais de lanternas.
+- **Terraço de Ferro:** comando, alojamento, galpão, paiol e o elevador até o teto da caverna.
+- **Estação Nadir:** prédio novo de dois andares em volta de um átrio, com faixas de cor por setor e uma mina embaixo.
+- **Mais de 30 lugares menores:** faróis, aquedutos, capelas, torres, necrópole, santuários, minas, moinho, casas de eremita, acampamentos e ninhos.
+- Salas maiores, com janelas e pelo menos duas saídas nos lugares grandes. Escadas largas, com altura para descer em pé e corrimão inteiro. Paredes e pisos grossos. Nada de porta para o vazio.
+- **Colunas de ar** saíram do mapa: todo lugar tem caminho a pé.
+- **Buracos** do terreno em que se ficava preso ganharam rampa ou pedras para sair.
+
+### Saque e moedas do Abismo
+
+- **Caixa de madeira:** comida, material, munição e arma simples. Rara só com sorte, e nenhuma épica, lendária ou C4.
+- **Baú do castelo:** coisa boa. **Baú nobre:** o melhor, com aparência própria, e só um ou dois por castelo.
+- **Armas de chefe** só saem do baú do chefe.
+- **Inimigos** dão metade das moedas nesse mapa, e as caixas também dão menos ouro.
+
+### Em todos os mapas
+
+- Papéis, pranchetas e cadernos redesenhados.
+
 ## 0.8.0
 
 A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto pedido por quem joga. Todos os jogadores precisam usar a 0.8.0, e os mundos da 0.7.7 continuam. O Abismo aparece ao criar um mundo novo.
