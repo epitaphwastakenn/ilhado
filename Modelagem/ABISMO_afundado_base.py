@@ -1,5 +1,5 @@
 from ABISMO_castelos import *
-for nome in ('sala', 'nobre'): estilos[nome] = dict(estilos[nome], relevo=0.0)
+for nome in ('sala', 'nobre'): estilos[nome] = dict(estilos[nome], relevo=0.0, tinta=0.0)
 for nome in ('reboco', 'reboco_creme'): estilos[nome] = dict(estilos[nome], relevo=0.0, tinta=0.0)
 ruina_quebrada[0] = True
 

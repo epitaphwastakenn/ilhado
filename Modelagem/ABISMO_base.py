@@ -358,8 +358,12 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
             u = q
         for f in fs:
             a_, c_ = f['c'] - f['w'] / 2 - 0.05, f['c'] + f['w'] / 2 + 0.05
-            for col in colunas:
-                if col[0] < c_ and col[1] > a_ and f['hi'] < col[2] < h - 0.05: col[2] = max(0.0, f['hi'])
+            grupo = [i for i, col in enumerate(colunas) if col[0] < c_ and col[1] > a_]
+            if not grupo: continue
+            apoio = max(colunas[grupo[0] - 1][2] if grupo[0] > 0 else 0.0, colunas[grupo[-1] + 1][2] if grupo[-1] + 1 < len(colunas) else 0.0)
+            for i in grupo:
+                if colunas[i][2] <= f['hi']: continue
+                if colunas[i][2] < h - 0.05 or apoio <= f['hi'] + 0.05: colunas[i][2] = max(0.0, f['hi'])
         for p, q, alvo in colunas:
             if alvo < h - 0.05: cortes.append((p, q, alvo, h + 1.0))
         for f in fs:
