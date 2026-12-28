@@ -93,8 +93,8 @@ def banquete():
     caixa(i, 6.8, y, meios[3], -90, 'castelo')
     bau(i, 3.6, y + 0.6, sul + 1.5, -25, 1.1, 66, True)
     for s in (-1, 1): castical(i, s * 4.2, y + 0.6, sul + 4.6, 5, 1.15, alto=True)
-    lustre(i, 0, 1.3, pilares[0], 1.5, 12, 6.4, 14, 2.4)
-    lustre(i, 0, 0.9, pilares[3], 1.5, 12, 6.8, 14, 2.4)
+    lustre(i, 0, 1.3, pilares[0], 1.5, 12, 7.15, 14, 2.4)
+    lustre(i, 0, 0.9, pilares[3], 1.5, 12, 7.55, 14, 2.4)
     with i.frame(-0.4, y + 0.36, pilares[2] + 0.4, 20, 13, 9):
         lustre(i, 0, 0, 0, 1.5, 12, 0.4, 9, 1.8)
     corrente_ferro(i, (0.2, y + 1.6, pilares[2]), (1.9, y + 0.1, pilares[2] - 2.6), 0.3, camada='m', folga=0.3)

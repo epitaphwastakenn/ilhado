@@ -1,4 +1,7 @@
 from ABISMO_castelos import *
+for nome in ('sala', 'nobre'): estilos[nome] = dict(estilos[nome], relevo=0.0)
+for nome in ('reboco', 'reboco_creme'): estilos[nome] = dict(estilos[nome], relevo=0.0, tinta=0.0)
+ruina_quebrada[0] = True
 
 agua_y = -3.0
 raso, salao_piso, capela_piso, cripta_piso = -6.2, -8.6, -7.2, -14.6
@@ -97,7 +100,7 @@ def chao_lago(raio=110, passo=2.5):
     bpy.context.scene.collection.objects.link(o)
 
 
-def barco(b, x, y, z, yaw=0, tomba=0, bica=0, s=1.0, cor='PlankDark', borda='WoodDark', lanterna_=False, remos=True, camada='k', solido=True, faixa=None, carga=None, boia=False):
+def barco(b, x, y, z, yaw=0, tomba=0, bica=0, s=1.0, cor='PlankDark', borda='WoodDark', lanterna_=False, remos=True, camada='k', solido=True, faixa=None, carga=None, boia=False, assoalho=None):
     with b.frame(x, y, z, yaw, bica, tomba, s):
         k = getattr(b, camada)
         secoes = [(-2.15, 0.42, 0.30, 0.62), (-1.5, 0.66, 0.08, 0.56), (-0.5, 0.82, 0.0, 0.5), (0.6, 0.78, 0.0, 0.52), (1.6, 0.5, 0.1, 0.62), (2.35, 0.06, 0.42, 0.86)]
@@ -118,6 +121,23 @@ def barco(b, x, y, z, yaw=0, tomba=0, bica=0, s=1.0, cor='PlankDark', borda='Woo
         k.pol(fora[0], cor)
         k.pol(dentro[0][::-1], cor)
         for zz, w in ((-1.35, 0.6), (-0.1, 0.76), (1.05, 0.62)): k.tijolo(-w, 0.33, zz - 0.14, w, 0.38, zz + 0.14, 'WoodLight')
+        if assoalho is not None:
+            def meia(q):
+                zz, w_, f_, t_ = q
+                w_, f_ = w_ - 0.05, f_ + 0.05
+                m = (f_ + t_) * 0.5
+                if assoalho <= m: return 0.45 * w_ + (assoalho - f_) / max(1e-3, m - f_) * 0.41 * w_
+                return 0.86 * w_ + (assoalho - m) / max(1e-3, t_ - m) * 0.14 * w_
+            borda_ = []
+            for q0, q1 in zip(secoes, secoes[1:]):
+                d0, d1 = q0[2] + 0.05 <= assoalho, q1[2] + 0.05 <= assoalho
+                if d0: borda_.append((meia(q0) - 0.01, q0[0]))
+                if d0 != d1: borda_.append((0.03, q0[0] + (assoalho - q0[2] - 0.05) / (q1[2] - q0[2]) * (q1[0] - q0[0])))
+            if secoes[-1][2] + 0.05 <= assoalho: borda_.append((meia(secoes[-1]) - 0.01, secoes[-1][0]))
+            contorno = [(-hw, assoalho, zz) for hw, zz in borda_] + [(hw, assoalho, zz) for hw, zz in reversed(borda_)]
+            k.pol(contorno, 'WoodLight')
+            k.pol(contorno[::-1], 'WoodLight')
+            for zz in (-0.9, -0.3, 0.3, 0.9): b.d.tijolo(-0.3, assoalho, zz - 0.012, 0.3, assoalho + 0.014, zz + 0.012, 'PlankDark', sem='b')
         if remos:
             for sx in (-1, 1):
                 b.d.tube((sx * 0.35, 0.42, -1.5), (sx * 0.5, 0.5, 1.5), 0.025, None, 5, 'WoodLight', (False, False))
@@ -128,9 +148,9 @@ def barco(b, x, y, z, yaw=0, tomba=0, bica=0, s=1.0, cor='PlankDark', borda='Woo
             b.g.tube((0, 1.66, 1.95), (0, 1.4, 1.95), 0.1, 0.08, 6, 'LumeCyan')
             luz(b, 0, 1.5, 1.95, 'LumeCyan', 8, 1.6, 0.03, 0.5)
         if carga == 'sacos':
-            for q in range(3): saco(b, -0.2 + 0.25 * (q % 2), 0.12, -0.75 + q * 0.4, 40 * q, 0.75, deitado=q == 1)
-        elif carga == 'cristais': cristais(b, 0, 0.1, -0.7, 0.35, 0.8, 6, base=None, solido=False, seed=5)
-        elif carga == 'vela': velas(b, 0, 0.1, 0.5, 6, 0.22, 3)
+            for q in range(3): saco(b, -0.2 + 0.25 * (q % 2), 0.12 if assoalho is None else assoalho, -0.75 + q * 0.4, 40 * q, 0.75, deitado=q == 1)
+        elif carga == 'cristais': cristais(b, 0, 0.1 if assoalho is None else assoalho, -0.7, 0.35, 0.8, 6, base=None, solido=False, seed=5)
+        elif carga == 'vela': velas(b, 0, 0.1 if assoalho is None else assoalho, 0.5, 6, 0.22, 3)
         if solido: b.casco([p for q in (secoes[0], secoes[2], secoes[3], secoes[4], secoes[5]) for p in anel(q)])
 
 
@@ -138,7 +158,7 @@ def bote_mer(b, x, y, z, yaw=0, s=1.0):
     with b.frame(x, y, z, yaw, 0, 0, s):
         k = b.d
         k.path([(-0.62, 0.28, -1.6), (-0.66, 0.28, 0.6), (-0.42, 0.36, 1.5), (0, 0.44, 1.95), (0.42, 0.36, 1.5), (0.66, 0.28, 0.6), (0.62, 0.28, -1.6)], 0.24, 8, 'JumpOrange')
-        k.tijolo(-0.56, 0.1, -1.5, 0.56, 0.18, 1.2, 'MetalPlateDark')
+        k.tijolo(-0.56, 0.1, -1.5, 0.56, 0.24, 1.2, 'MetalPlateDark')
         k.tijolo(-0.6, 0.15, -1.62, 0.6, 0.55, -1.5, 'WoodDark')
         k.box((0, 0.72, -1.72), (0.3, 0.42, 0.34), 'DrillIron', bevel=0.05)
         k.tube((0, 0.55, -1.75), (0, -0.4, -1.8), 0.05, None, 5, 'DrillSteel')

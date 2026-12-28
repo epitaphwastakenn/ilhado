@@ -7,17 +7,17 @@ def ferraria_sul():
     b = bloco('ferrariasul')
     x0, x1, z0, z1, f1, beiral, t = -10.0, -rua, -26.4, -17.4, 3.6, 6.3, 0.4
     X0, X1, Z0, Z1 = x0 + t / 2, x1 - t / 2, z0 + t / 2, z1 - t / 2
-    fs = [furo(X1, -24.3, 2.6, 0.02, 2.95, 'arco', larg=0.26), furo(X1, -20.6, 2.6, 0.02, 2.95, 'arco', larg=0.26), furo(X0, -22.0, 1.5, 0.95, 2.6, 'vazia', **madeira), furo(X0, -19.2, 1.0, 1.0, 2.5, 'janela_arco', **madeira)]
+    fs = [furo(X1, -24.3, 2.6, 0.02, 2.95, 'arco', larg=0.26), furo(X1, -20.6, 2.6, 0.02, 2.95, 'arco', larg=0.26), furo(X0, -19.2, 1.0, 1.0, 2.5, 'janela_arco', **madeira)]
     paredes(b, ret(X0, X1, Z0, Z1), 0, f1 - 0.2, t, fs, fora='castelo', dentro='sala', cunhal=0.6, seed=321)
     a0, a1 = x0 - 0.35, x1 + 0.35
     fs1 = [furo(a1 - 0.15, z, 1.0, f1 + 0.8, f1 + 2.0, 'janela_arco', **madeira) for z in (-24.4, -19.6)] + [furo(a0 + 0.15, -21.9, 1.6, f1 + 0.75, f1 + 2.0, 'vazia', **madeira), furo(-6.8, z1 - 0.15, 1.2, f1, f1 + 2.1, 'porta', folha=True, **madeira)]
     andar_enxaimel(b, a0, a1, z0, z1, f1 - 0.2, beiral - f1 + 0.2, fs1, estilo('reboco_creme', base='CastleStoneLight', tons=('PlasterCream', 'CastleStoneLight')), seed=322)
     laje(b, x0, x1, z0, z1, 0.03, 0.34, 'CastleStoneDark', piso='laje', seed=121)
     Le = math.ceil((f1 - 0.03) / 0.225 - 1e-6) * 0.28
-    laje(b, a0, a1, z0, z1, f1, 0.2, 'PlankDark', furos=[(x0, x0 + t + 1.62, -19.4 - Le + 1.4, -19.4)], piso='tabua', teto='WoodDark', seed=122)
+    laje(b, a0, a1, z0, z1, f1, 0.26, 'PlankDark', furos=[(x0, x0 + t + 1.62, -19.4 - Le + 1.4, -19.4)], piso='tabua', teto='WoodDark', seed=122)
     escada(b, x0 + t + 0.8, -19.4 - Le, 0, 0.03, f1, 1.5, 'WoodLight', 'WoodDark', (None, 'madeira'), 0.28, False, 0.225)
     gradil(b, (x0 + t + 1.62, -19.4 - Le + 1.4), (x0 + t + 1.62, -19.5), f1, 0.95, 'WoodDark')
-    vigamento(b, x0 + t + 1.7, x1 - t, z0 + t, z1 - t, f1 - 0.2, 'z', 1.5, 0.22, 0.2)
+    vigamento(b, x0 + t + 1.7, x1 - t, z0 + t, z1 - t, f1 - 0.26, 'z', 1.5, 0.22, 0.2)
     telhado(b, a0, a1, z0, z1, beiral, 4.0, 'z', 'telha', 0.45, 'reboco', 0.3, seed=123, dentro='reboco', ponta=False)
     tesouras(b, a0 - 0.1, a1 + 0.1, z0, z1, beiral, 4.0, 'z', 2.3)
     chamine(b, -5.4, 0.0, -26.2, 11.6, 1.3, 0.9, seed=14)

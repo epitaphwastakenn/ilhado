@@ -37,7 +37,7 @@ def ala_real():
     chamine(b, x1 - t / 2, beiral_ala - 0.3, -21.0, 2.4, 1.0, 1.3, seed=21, vasos=2)
     sacada(b, x0, andar_b, -19.6, -90, 4.2, 1.6, cheia=True)
     m = 1.9
-    tx, tz = x0 - 1.0, z1 + 1.0
+    tx, tz = x0 - 1.4, z1 + 1.4
     fs2 = [furo(tx + a * (m - 0.3), tz + c * (m - 0.3), 1.0, 15.6, 18.2, 'ogiva', ornado=False) for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))] + [furo(tx, tz + m - 0.3, 0.9, 11.2, 13.0, 'janela'), furo(tx - m + 0.3, tz, 0.9, 11.2, 13.0, 'janela')]
     paredes(b, ret(tx - m + 0.3, tx + m - 0.3, tz - m + 0.3, tz + m - 0.3), beiral_ala - 1.6, 11.4, 0.6, fs2, fora='castelo', dentro='sala', cunhal=0.7, seed=509)
     talude(b, ret(tx - m, tx + m, tz - m, tz + m), beiral_ala - 2.8, beiral_ala - 1.5, -0.35, 'castelo', seed=510, pedras=False)
@@ -103,9 +103,9 @@ def quartos():
     bau(i, -13.0, y, -22.4, 180, 1.2)
     escrivaninha(i, -11.4, y, -18.0, -90, 1.6, seed=542)
     cadeira(i, -12.4, y, -18.0, 90, alta=True, almofada='CastleBannerDark')
-    quadro(i, -18.82, y + 1.9, -22.4, 90, 1.3, 1.6, 'veu', 3)
-    quadro(i, -18.82, y + 1.9, -25.0, 90, 0.9, 1.2, 'retrato', 4)
-    cortina(i, -15.6, y + 3.4, -26.34, 0, 1.9, 3.2, aberta=0.5)
+    quadro(i, -18.85, y + 1.9, -22.4, 90, 1.3, 1.6, 'veu', 3)
+    quadro(i, -18.85, y + 1.9, -25.0, 90, 0.9, 1.2, 'retrato', 4)
+    cortina(i, -15.6, y + 3.4, -26.49, 0, 1.9, 3.2, aberta=0.5)
     armila(i, -17.4, y, -16.6, 0.7)
     lareira(i, ala['x1'] - 0.9, y, -21.0, -90, 2.2, beiral_ala - y, 0.7)
     lustre(i, -14.4, y + 2.9, -21.0, 1.0, 9, 1.2, 11, 2.0)
@@ -118,8 +118,8 @@ def quartos():
     cadeira(i, -21.4, y, -24.6, 40, alta=True, bracos=True, almofada='CastleRoof')
     cadeira(i, -22.8, y, -22.4, 100, alta=True, bracos=True, almofada='CastleRoof')
     mesinha(i, -22.2, y, -23.8, 0.5, 551, 0)
-    tapecaria(i, -21.8, y + 3.3, -14.56, 180, 2.6, 2.8, 'veu')
-    luz(i, -22.2, y + 1.1, -23.8, 'TorchGlow', 6, 1.2, 0.12)
+    tapecaria(i, -21.8, y + 3.3, -14.525, 180, 2.6, 2.8, 'veu')
+    luz(i, -22.2, y + 1.55, -23.8, 'TorchGlow', 6, 1.2, 0.12)
     saque(i, -20.4, y, -18.4, 0, 'Living')
     caixa(i, -24.0, y, -25.6, 45, 'castelo')
     area('salinha', -22.0, y, -20.8, 6, 5, 12)
@@ -252,7 +252,7 @@ def capela_submersa():
     for q, z in enumerate((-15.4, -17.2, -19.0, -20.8, -22.6)):
         for s in (-1, 1):
             if (q, s) == (3, 1):
-                with i.frame(xc + 3.4, y + 0.5, z, 160, 70, 0): banco_capela(i, 0, 0, 0, 0, 3.4)
+                with i.frame(xc + 3.4, y + 0.265, z, 160, 70, 0): banco_capela(i, 0, 0, 0, 0, 3.4)
             else: banco_capela(i, xc + s * 3.1, y, z, 180, 3.4, quebrado=(q * 2 + s) % 5 == 0)
     tapete(i, xc - 0.7, xc + 0.7, -24.6, -13.6, y, 'CastleBanner')
     for s in (-1, 1):
@@ -426,7 +426,7 @@ def casa_dos_barcos():
     i = bloco('barcos1')
     barco_vivo(i, -37.2, -10.9, 92, 'a')
     barco_vivo(i, -34.6, -8.4, 84, 'b')
-    with i.frame(-31.0, y + 0.62, -14.4, 88, 0, 176): barco(i, 0, -0.5, 0, 0, 0, 0, 0.9, remos=False, camada='d')
+    with i.frame(-31.0, y + 0.07, -14.4, 88, 0, 176): barco(i, 0, -0.5, 0, 0, 0, 0, 0.9, remos=False, camada='d')
     for q in range(4): i.m.tube((-39.0 + 0.3 * q, y, -4.3), (-39.2 + 0.3 * q, y + 2.6, -4.15), 0.03, None, 4, 'WoodLight')
     for q in range(3): barril(i, -29.9, y, -11.4 + 0.8 * q, s=0.95)
     for q in range(3): caixote(i, -37.0 + 0.95 * q, y, -14.6, 9 * q, 0.8, aberto=q == 1, coisa='AquaShallow')

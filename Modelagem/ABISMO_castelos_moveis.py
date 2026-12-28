@@ -6,14 +6,14 @@ flutua, balanca, gira, desliza, badala = range(5)
 def movel(b, peca, x, y, z, yaw=0, modo=balanca, quanto=2.0, periodo=6.0): b.marca('movel', peca, x, y, z, yaw, modo, quanto, periodo)
 
 
-def barco_vivo(b, x, z, yaw=0, tipo='a', quanto=1.0, periodo=5.6): movel(b, 'cast_barco_' + tipo, x, agua_y, z, yaw, flutua, quanto, periodo)
+def barco_vivo(b, x, z, yaw=0, tipo='a', quanto=1.0, periodo=5.6): movel(b, 'cast_barco_' + tipo, x, agua_y, z, yaw, flutua, quanto * 0.5, periodo)
 
 
 def sino_vivo(b, x, y, z, yaw=0, periodo=300, quanto=16): movel(b, 'cast_sino', x, y, z, yaw, badala, quanto, periodo)
 
 
-def peca_barco_a(): barco(bloco('barcoa'), 0, -0.16, 0, 0, 0, 0, 1.05, faixa='CastleBanner', lanterna_=True, carga='vela')
-def peca_barco_b(): barco(bloco('barcob'), 0, -0.16, 0, 0, 0, 0, 1.0, faixa='CastleRoof', carga='sacos')
+def peca_barco_a(): barco(bloco('barcoa'), 0, -0.08, 0, 0, 0, 0, 1.05, faixa='CastleBanner', lanterna_=True, carga='vela', assoalho=0.17)
+def peca_barco_b(): barco(bloco('barcob'), 0, -0.08, 0, 0, 0, 0, 1.0, faixa='CastleRoof', carga='sacos', assoalho=0.17)
 def peca_barco_c(): bote_mer(bloco('barcoc'), 0, -0.12, 0)
 
 

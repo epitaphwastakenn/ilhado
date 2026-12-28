@@ -9,7 +9,7 @@ def tabuleiro_norte():
     vao_pedra(b, 7.0, 25.0, -17.0, -4.6, galeria - 0.5, seed=3)
     for s in (-1, 1):
         a, c = ((-5.8, 6.4), (-5.8, 31)) if s < 0 else ((5.8, 31), (5.8, 6.4))
-        us = (11.0, 18.1, 24.0) if s < 0 else (10.2, 13.0, 17.0, 22.4, 25.2)
+        us = (11.0, 18.1) if s < 0 else (10.2, 13.0, 17.0, 22.4, 25.2)
         furos = [dict(c=(z - 6.4) if s < 0 else (31 - z), w=1.0, lo=galeria + 0.75, hi=galeria + 2.45, tipo=t) for z, t in zip(us, ('grade', 'vitral', 'vazia') if s < 0 else ('vazia', 'vazia', 'grade', 'vazia', 'vazia'))]
         if s < 0: furos.append(dict(c=7.62 - 6.4, w=1.1, lo=galeria, hi=galeria + 2.15, tipo='vao'))
         muro(b, a, c, galeria - 0.5, -galeria + 0.5, 0.8, furos, fora=pedra_ponte, dentro='sala', seed=11 + s, tampa=False)
@@ -81,7 +81,7 @@ def vao_sul():
     for s in (-1, 1):
         a, c = ((-5.8, -31), (-5.8, ponta)) if s < 0 else ((5.8, ponta), (5.8, -31))
         us = (-18.2, -21.6, -24.6)
-        furos = [dict(c=(z + 31) if s < 0 else (ponta - z), w=1.0, lo=galeria + 0.75, hi=galeria + 2.45, tipo=t, vidro_dentro='DeepBlue') for z, t in zip(us, ('vazia', 'janela_arco', 'vazia'))]
+        furos = [dict(c=(z + 31) if s < 0 else (ponta - z), w=1.0, lo=galeria + 0.75, hi=galeria + 2.45, tipo=t, vidro_dentro='DeepBlue') for z, t in zip(us, ('vazia', 'janela_arco', 'vazia')) if s < 0 or z > -23.0]
         muro(b, a, c, galeria - 0.5, -galeria + 0.5, 0.8, furos, fora=pedra_ponte, dentro='sala', seed=31 + s, tampa=False)
         f = [(s * meia, -31), (s * meia, ponta)] if s < 0 else [(s * meia, ponta), (s * meia, -31)]
         fita(b, f, galeria - 0.62, 0.34, 0.22, 'CastleStoneLight', False, 'd')
@@ -113,6 +113,6 @@ def encostos():
 def pista():
     b = bloco('pista')
     laje(b, -meia, meia, torre_z, 34.0, 0.0, 0.5, 'CastleStoneDark', furos=[(-5.6, -4.05, 22.7, 27.0)], piso='rua', seed=2)
-    laje(b, -meia, meia, -34.0, -15.6, 0.0, 0.5, 'CastleStoneDark', furos=[(4.05, 5.6, -27.0, -22.7)], piso='rua', seed=3)
+    laje(b, -meia, meia, -34.0, -15.65, 0.0, 0.5, 'CastleStoneDark', furos=[(4.05, 5.6, -27.0, -22.7)], piso='rua', seed=3)
     with b.frame(0, 0, -torre_z - 0.1, 180): ponte_levadica(b, 0, 0.0, 0, 0, 6.6, 8.6, 0.0, 7.4)
     return b

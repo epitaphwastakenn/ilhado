@@ -1,4 +1,7 @@
 from ABISMO_castelos import *
+for nome in ('sala', 'nobre'): estilos[nome] = dict(estilos[nome], relevo=0.0)
+for nome in ('reboco', 'reboco_creme'): estilos[nome] = dict(estilos[nome], relevo=0.0, tinta=0.0)
+ruina_quebrada[0] = True
 
 fundo, aba, meia = -42.0, 26.0, 6.2
 galeria, teto_galeria = -3.3, -0.5

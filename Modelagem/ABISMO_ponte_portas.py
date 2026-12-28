@@ -154,7 +154,7 @@ def arsenal():
     b = bloco('arsenal')
     x0, x1, z0, z1, h, t = 18.6, 34.6, 33.0, 39.6, 4.4, 0.5
     X0, X1, Z0, Z1 = x0 + t / 2, x1 - t / 2, z0 + t / 2, z1 - t / 2
-    fs = [furo(X0 + 3.0 + i * 3.7, Z0, 2.7, 0, 3.4, 'arco', ornado=True) for i in range(3)] + [furo(31.8, Z0, 1.0, 1.2, 2.7, 'grade'), furo(X1, 36.2, 1.3, 0.05, 2.4, 'porta', folha='ferro')]
+    fs = [furo(X0 + 3.0 + i * 3.7, Z0, 2.7, 0, 3.4, 'arco', ornado=True) for i in range(3)] + [furo(31.8, Z0, 1.0, 1.2, 2.7, 'grade'), furo(X1, 36.2, 1.3, 0.05, 2.4, 'porta', folha=True)]
     paredes(b, ret(X0, X1, Z0, Z1), 0, h, t, fs, fora='castelo', dentro='sala', cunhal=0.75, seed=251, musgo=1.2)
     laje(b, x0, x1, z0, z1, 0.05, 0.3, 'CastleStoneDark', piso='laje', seed=91)
     muro(b, (29.6, z1 - t), (29.6, z0 + t), 0.05, h, 0.35, [(2.6, 1.3, 0.05, 2.4, 'porta', )], fora='sala', dentro='sala', seed=252, tampa=False)
@@ -168,8 +168,8 @@ def arsenal():
     suporte_armas(i, 26.4, 0.05, z1 - 0.8, 180, 2.4, 15)
     escudos_parede(i, 26.4, 2.4, z1 - t, 180, 3)
     balcao(i, 24.4, 27.6, 35.2, 35.9, 0.05, 0.95)
-    lamina(i, 25.2, 1.08, 35.5, 80, 90, 0, 1.0)
-    lamina(i, 26.4, 1.08, 35.6, 100, 90, 0, 0.85, guarda='HollowSteel')
+    lamina(i, 25.2, 1.037, 35.5, 80, 90, 0, 1.0)
+    lamina(i, 26.4, 1.037, 35.6, 100, 90, 0, 0.85, guarda='HollowSteel')
     feno(i, 19.9, 0.05, 34.4, 1.0, 20)
     saque(i, 26.9, 1.0, 35.5, 0, 'Tools', 0.5, 1)
     saque(i, 24.0, 0.05, 37.4, 0, 'Tools')

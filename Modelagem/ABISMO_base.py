@@ -240,6 +240,7 @@ lascas_ruina = [False]
 
 
 pedra_musgo = [True]
+ruina_quebrada = [False]
 
 
 def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
@@ -341,6 +342,21 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                 if alvo < h - 0.05: cortes.append((u, q, alvo, h + 1.0))
             u = q
         for f in fs:
+    if ruina and ruina_quebrada[0]:
+        perfil = ruina if callable(ruina) else lambda t: np_interp(t, ruina)
+        u, antes, colunas = 0.0, None, []
+            q = min(L, u + rng.uniform(0.32, 1.05))
+            if L - q < 0.28: q = L
+            alvo = perfil((u + q) / 2 / L) + rng.uniform(-0.6, 0.6)
+            if antes is not None and abs(alvo - antes) < 0.2: alvo += rng.choice((-1, 1)) * rng.uniform(0.25, 0.5)
+            alvo = max(0.0, min(h, round(alvo / 0.12) * 0.12))
+            antes = alvo
+            colunas.append([u, q, alvo])
+            a_, c_ = f['c'] - f['w'] / 2 - 0.05, f['c'] + f['w'] / 2 + 0.05
+            for col in colunas:
+                if col[0] < c_ and col[1] > a_ and f['hi'] < col[2] < h - 0.05: col[2] = max(0.0, f['hi'])
+        for p, q, alvo in colunas:
+            if alvo < h - 0.05: cortes.append((p, q, alvo, h + 1.0))
             lado_, cima_ = (0.0, 0.1) if f['tipo'] in soltos else (0.3, 0.3)
             if any(p < f['c'] + f['w'] / 2 + lado_ and q > f['c'] - f['w'] / 2 - lado_ and lo < f['hi'] + cima_ for p, q, lo, _ in cortes): f['tipo'] = 'vao'
     elif ruina:

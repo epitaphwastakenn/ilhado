@@ -9,7 +9,7 @@ def torre_meio():
     fs = [furo(0, s * Z, 6.4, 0, 5.5, 'portal', larg=0.5, flecha=3.7) for s in (1, -1)]
     for s in (-1, 1):
         fs += [furo(s * X, 0.0, 1.5, andar2, andar2 + 2.5, 'arco'), furo(s * X, -3.4, 1.0, andar2 + 1.1, andar2 + 3.1, 'janela_arco'), furo(s * X, 3.4, 1.0, andar2 + 1.1, andar2 + 3.1, 'janela_arco')]
-        fs += [furo(s * X, z, 1.1, andar1 + 1.0, andar1 + 3.4, 'janela') for z in (-3.6, 0, 3.6)]
+        fs += [furo(s * X, z, 1.1, andar1 + 1.0, andar1 + 3.4, 'janela') for z in (-3.6, 0, 3.6) if s < 0 or z != 0]
         fs += [furo(s * X, z, 0.24, 1.4, 2.8, 'seteira') for z in (-3.4, 0.4, 3.6)]
         for sx in (-1, 1): fs.append(furo(sx * 2.7, s * Z, 1.2, andar2 + 0.9, andar2 + 3.7, 'vitral'))
     fs.append(furo(-4.9, Z, 1.3, andar1, andar1 + 2.4, 'porta'))
@@ -25,12 +25,12 @@ def torre_meio():
     escada(b, -5.15, -4.2, 0, 0, andar1, 1.9, 'CastleStone', 'CastleStoneDark', espelho=0.23, piso=0.28, cheia=True)
     escada(b, 5.0, 4.15 - 15 * 0.3, 0, galeria, 0, 1.6, 'CastleStone', 'CastleStoneDark', (None, None), espelho=0.221, cheia=False)
     gradil(b, (4.2, -0.35), (6.2, -0.35), 0)
-    laje(b, -6.2, 6.2, -5.6, 5.6, andar1, 0.4, 'CastleStoneDark', furos=[(-6.15, -4.15, 1.0, 4.2)], piso='laje', seed=8)
+    laje(b, -6.25, 6.25, -5.65, 5.65, andar1, 0.4, 'CastleStoneDark', furos=[(-6.15, -4.15, 1.0, 4.2)], piso='laje', seed=8)
     gradil(b, (-4.15, 4.2), (-4.15, 1.0), andar1)
     gradil(b, (-4.15, 1.0), (-6.2, 1.0), andar1)
     escada(b, 5.3, -4.0, 0, andar1, andar2, 1.7, 'CastleStoneLight', 'CastleStone', ('ferro', None), cheia=False)
-    laje(b, -6.2, 6.2, -5.6, 5.6, andar2, 0.4, 'PlankDark', furos=[(4.4, 6.25, 0.2, 3.8)], piso='tabua', teto='WoodDark', seed=9)
-    vigamento(b, -6.2, 4.3, -5.6, 5.6, andar2 - 0.4, 'z', 2.1)
+    laje(b, -6.25, 6.25, -5.65, 5.65, andar2, 0.4, 'PlankDark', furos=[(4.4, 6.3, 0.2, 3.8)], piso='tabua', teto='WoodDark', seed=9)
+    vigamento(b, -6.25, 4.3, -5.65, 5.65, andar2 - 0.4, 'z', 2.1)
     gradil(b, (4.4, 3.8), (4.4, 0.2), andar2, cor='WoodDark')
     gradil(b, (4.4, 0.2), (6.2, 0.2), andar2, cor='WoodDark')
     escada(b, -5.3, 4.0, 180, andar2, terraco, 1.7, 'WoodLight', 'WoodDark', (None, 'madeira'), cheia=False)

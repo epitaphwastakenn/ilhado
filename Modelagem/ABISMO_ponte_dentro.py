@@ -28,7 +28,7 @@ def galeria_norte():
         parede_fina(b, a, d, [((z - 6.9) if s < 0 else (z1 - z), w, galeria, galeria + 2.25, 'arco') for z, w in portas], seed=301 + s)
     for z in (13.6, 20.0): parede_fina(b, (c, z), (5.5, z), seed=round(z))
     for z in (14.6, 21.6): parede_fina(b, (-5.5, z), (-c, z), seed=round(z) + 1)
-    muro(b, (5.5, z1), (-5.5, z1), galeria - 0.3, 3.1, 0.6, (), fora='escuro', dentro='sala', seed=305, tampa=False)
+    muro(b, (5.5, z1), (-5.5, z1), galeria - 0.3, 3.1, 0.6, (), fora='sala', dentro='sala', seed=305, tampa=False)
     L = 15 * 0.28
     escada(b, -4.82, 26.9 - L, 0, galeria, 0.0, 1.5, 'CastleStone', 'CastleStoneDark', (None, None), 0.28, True, 0.221)
     for z in (9.5, 16.5, 23.5): lanterna(b, 0, teto_galeria - 0.62, z, tipo='teto', haste=0.25, alcance=8.5, forca=1.6, acesa=z != 9.5)
@@ -95,7 +95,7 @@ def galeria_norte():
 def galeria_sul():
     b = bloco('galeriasul')
     z0 = -27.2
-    muro(b, (-5.5, z0), (5.5, z0), galeria - 0.3, 3.1, 0.6, (), fora='escuro', dentro='sala', seed=311, tampa=False)
+    muro(b, (-5.5, z0), (5.5, z0), galeria - 0.3, 3.1, 0.6, (), fora='sala', dentro='sala', seed=311, tampa=False)
     L = 15 * 0.28
     escada(b, 4.82, -26.9 + L, 180, galeria, 0.0, 1.5, 'CastleStone', 'CastleStoneDark', (None, None), 0.28, True, 0.221)
     i = bloco('maquinas')
