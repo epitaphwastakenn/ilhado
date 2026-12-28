@@ -1,5 +1,7 @@
 from OFICINA import *
 from ABISMO_natureza import capim, cristais
+from OFICINA_margem import escadaria
+from OFICINA_natureza import pedregulho
 
 agua = -3.0
 fundura = 6.8
@@ -25,6 +27,21 @@ def degraus(corpo, rumo, meio, larg, de, y, quantos, espelho_, piso_, base, cor=
     return de + sinal * quantos * piso_, y - quantos * espelho_
 
 
+def desce(b, giro, i):
+    with b.frame(0, 0, 0, giro): escadaria(b, -11.7, 0.2, 16, 0.204, 0.34, 5, -5.2, agua, 0, 0.5, 0.5, 0.6, -6.5, 0.75, i * 7 + 3)
+
+
+def margem(b, x, z, ang, i):
+    with b.frame(x, 0, z, ang):
+        escadaria(b, 0.4, 0.12, 24, 0.2, 0.36, 2.6, -8, agua, 1.7, 0.95, 0.7, 0.62, 6.1, 0, i * 11 + 5)
+        rng = random.Random(i + 40)
+        for lado in (-1, 1):
+            for s, sai, y, r in ((0.6, 3.95, -0.55, 1.1), (2.2, 4.15, -1.5, 1.25), (4.0, 5.05, -2.6, 1.35), (5.9, 6.05, -3.5, 1.1)):
+                k = r * rng.uniform(0.85, 1.15)
+                alto = (y + 0.7 * k + 6.5) / 2
+                pedregulho(b, (lado * (sai + rng.uniform(-0.15, 0.25)), alto - 6.5, s + rng.uniform(-0.3, 0.3)), (k * 0.85, alto, k * 1.1), i * 40 + round(s * 10) + lado, 20, (rng.uniform(-14, 14), 0, 0), verde=0.35, chao=None)
+
+
 def espelho_dagua():
     o.cova(0, 0, 14.2, 14.2, -7.0, 3.0)
     c.sala('espelho', -13, 13, -13, 13, -5.2, ceu=True, piso='patio', laje=1.2, fundo=1.2)
@@ -41,12 +58,10 @@ def espelho_dagua():
         cx = lambda a, b, d0, d1: (a, b, *sorted((s * d0, s * d1))) if eixo else (*sorted((s * d0, s * d1)), a, b)
         c.solido(*cx(-5, 5, 11.7, 13), -5.2, 0.2)
         oposto = {'n': 's', 's': 'n', 'l': 'o', 'o': 'l'}[lado]
-        fim, y = degraus(c, oposto, 0, 10, s * 11.7, 0.2, 16, 0.2, 0.34, -5.2)
-        degraus(c, oposto, 0, 6, fim, y, 8, 0.24, 0.3, -5.2)
-        for m in (-1, 1):
-            f = sorted((m * 5, m * 5.5))
-            c.solido(*cx(*f, 11.7, 13), -5.2, 1.1)
-            for i in range(4): c.solido(*cx(*f, 11.7 - 1.36 * (i + 1), 11.7 - 1.36 * i), -5.2, 0.75 - 0.8 * i)
+        fim, y = s * (11.7 - 16 * 0.34), 0.2 - 16 * 0.2
+        c.solido(*cx(-3, 3, abs(fim) - 0.5, abs(fim)), -5.2, y - 0.24)
+        degraus(c, oposto, 0, 6, fim - s * 0.5, y, 8, 0.24, 0.3, -5.2)
+        o.depois.append(lambda lado=lado, i='nslo'.index(lado): desce(bloco('espelho_escada_' + lado), giros[lado] + 180, i))
     for nome, x0, x1, z0, z1 in (('adarve_n', -17.3, 17.3, 13, 17.3), ('adarve_s', -17.3, 17.3, -17.3, -13), ('adarve_l', 13, 17.3, -13, 13), ('adarve_o', -17.3, -13, -13, 13)):
         c.parapeito(c.sala(nome, x0, x1, z0, z1, 4.7, ceu=True, piso='laje'), 1.0, 0.4)
     for x, z in ((-11.4, -11.4), (11.4, -11.4), (-11.4, 11.4), (11.4, 11.4)):
@@ -481,7 +496,12 @@ def torre_principal():
 
 
 def cais():
-    fim, y = degraus(c, 's', 0, 6, -31.4, 0.2, 13, 0.2, 0.34, -fundura)
+    fim = -31.4 - 12 * 0.34
+
+    def desembarque():
+        b = bloco('cais_escada')
+        with b.frame(0, 0, 0, 180): escadaria(b, 31.4, 0.2, 12, 0.2, 0.34, 3, -fundura, agua, 0, 0, 0.5, 0.6, 31.4 + 11.6 * 0.34, 0, 91)
+    o.depois.append(desembarque)
     k = o.corpo('cais', fora='tabua', te=0.3, alto=True)
     a = k.sala('passarela', -2.2, 2.2, -45, fim, -2.4, ceu=True, piso='tabua', laje=0.35)
     b = k.sala('ponta', -7, 7, -49, -45, -2.4, ceu=True, piso='tabua', laje=0.35)
@@ -506,10 +526,8 @@ def lago():
         s, q = math.sin(math.radians(ang)), math.cos(math.radians(ang))
         m = o.corpo('margem_%d' % i, s * 42, q * 42, ang, fora='castelo')
         o.cova(s * 54, q * 54, 7.2, 9.5, -6.0, 2.6, ang)
-        m.solido(-2.6, 2.6, -1.2, 0.4, -2, 0.12)
-        degraus(m, 'n', 0, 5.2, 0.4, 0.12, 24, 0.2, 0.36, -8)
-        for x0, x1 in ((-3.4, -2.6), (2.6, 3.4)):
-            for k in range(4): m.solido(x0, x1, 0.4 + 2.16 * k - (0.8 if k == 0 else 0), 0.4 + 2.16 * (k + 1), -8, 0.65 - 1.2 * k)
+        m.solido(-3.3, 3.3, -1.2, 0.4, -2, 0.12, 'CastleStone')
+        o.depois.append(lambda i=i, s=s, q=q, ang=ang: margem(bloco('margem_escada_%d' % i), s * 42, q * 42, ang, i))
         o.poe('lanterna_poste', s * 38 + q * 2.6, q * 38 - s * 2.6, ang)
     o.calcada([(0, 28.9), (0, 48)], 4.4)
     o.calcada([(31.6, 0), (37, 0.4), (41, -1.2)], 2.2)

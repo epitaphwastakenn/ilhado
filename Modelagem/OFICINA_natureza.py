@@ -8,7 +8,7 @@ lumesFlora = ('LumeCyan', 'FungusGlow', 'LumeBlue', 'LumeViolet', 'GeodePink', '
 naturais = [n for n in palette if n.startswith(('Cavern', 'Lume', 'Geode', 'Fungus', 'Veil', 'Rock', 'Slate', 'Basalt', 'Bone', 'OldBone', 'Root', 'Bark', 'Stone', 'Moss', 'DeadWood', 'Mud', 'Scree', 'Concrete', 'Crystal', 'Wood', 'Plank'))]
 valoresNaturais = np.array([palette[n] for n in naturais], float) / 255
 lidas = {}
-cinza = ('CavernRockLight', 'CavernRock', 'CavernRockDark')
+cinza = ('CavernRock', 'SlateDark')
 clarao = Vector((0.35, 1.0, 0.45)).normalized()
 
 
@@ -82,6 +82,9 @@ def flora(b, nome, x, y, z, yaw=0, s=1.0, nivel='perto', solido=True, luzes=1, f
             if h['forca'] > 0: luz(b, h['x'], h['y'], h['z'], lumesFlora[h['tom']], min(16, h['raio'] * 2.2 * s), forca, 0.04, 0.5)
 
 
+def manchado(p, s=0.0): return ruido(p[0] * 0.17 + s, p[1] * 0.26 - s, p[2] * 0.17 + s * 1.3) + 0.3 * ruido(p[0] * 0.6 - s, p[1] * 0.6, p[2] * 0.6 + s)
+
+
 def nuvem(centro, raios, seed, n=18, giro=(0, 0, 0), bruto=0.14):
     rng = np.random.default_rng(seed)
     m = turn(*giro).to_3x3()
@@ -114,9 +117,11 @@ def rocha(b, pts, tons=cinza, seed=1, solido=True, camada='k', verde=0.0, chao=N
         n.normalize()
         if n.dot((a + d + e) / 3 - c) < 0: a, d, e, n = a, e, d, -n
         if chao is not None and max(a.y, d.y, e.y) <= chao + 0.01: continue
-        v = n.dot(clarao) + rng.uniform(-0.1, 0.1)
-        cor = tons[0] if v > 0.5 else tons[1] if v > -0.12 else tons[2]
-        if n.y > 0.62 and rng.random() < verde: cor = 'CavernMoss' if rng.random() < 0.55 else 'CavernMossDark'
+        m = (a + d + e) / 3 if tons is cinza else c
+        cor = tons[min(1, len(tons) - 1)] if manchado(m, 5.0) > 0.12 else tons[0]
+        if n.y > 0.55 and verde:
+            limo = ruido(m.x * 0.3 + 3.1, m.y * 0.3, m.z * 0.3 - 7.7) * 1.4 + 0.5
+            if limo < verde: cor = 'CavernMossDark'
         k.tri(a, d, e, cor)
     if solido: b.casco([v.co.copy() for v in bm.verts])
     bm.free()
@@ -238,7 +243,7 @@ def ovosLume(b, x, y, z, r, n, seed, cores=('GeodePink', 'LumeViolet')):
         b.g.blob((x + math.cos(a) * d, y + s * 0.8, z + math.sin(a) * d), (s, s * 1.3, s), cores[i % 3 == 0], 1, 0.03, seed + i, True)
 
 
-def goteiras(b, x, y, z, r, n, h, seed, cor='CavernRock', ponta='CavernRockLight', aceso=0.0):
+def goteiras(b, x, y, z, r, n, h, seed, cor='CavernRock', ponta='SlateDark', aceso=0.0):
     rng = random.Random(seed)
     for i in range(n):
         a, d = rng.random() * math.tau, r * math.sqrt(rng.random())

@@ -34,6 +34,8 @@ namespace Ilhado
             return table;
         }
 
+        const float stepRoom = 3f;
+
         static float Mix(float a, float b, float c)
         {
             float value = Mathf.Sin(Mathf.Round(a * 50f) * 12.9898f + Mathf.Round(b * 50f) * 78.233f + Mathf.Round(c * 50f) * 37.719f) * 43758.547f;
@@ -81,7 +83,7 @@ namespace Ilhado
             }
             var twins = new Dictionary<(int, Vector3Int, byte, byte), int>();
             var corner = new Vector3[6];
-            Dictionary<int, List<Course>> floors = Survey(points, triangles, mirrored);
+            Dictionary<int, List<Course>> floors = Survey(points, triangles, mirrored, out Dictionary<int, float> spread);
             int count = 3;
             for (int t = 0; t < triangles.Count; t += count)
             {
@@ -96,7 +98,8 @@ namespace Ilhado
                 if (normal.sqrMagnitude < 1e-14f) continue;
                 normal.Normalize();
                 bool flat = Mathf.Abs(normal.y) > 0.95f;
-                Vector3 across = flat ? Settle(floors, corner) : Vector3.Cross(Vector3.up, normal).normalized;
+                bool step = flat && (!spread.TryGetValue(Storey(corner[0]), out float room) || room < stepRoom);
+                Vector3 across = step ? Level(corner, out _) : flat ? Settle(floors, corner) : Vector3.Cross(Vector3.up, normal).normalized;
                 Vector3 along = flat ? Vector3.Cross(across, Vector3.up) : Vector3.Cross(normal, across);
                 Vector2 low = Vector2.positiveInfinity;
                 Vector2 high = Vector2.negativeInfinity;
@@ -109,7 +112,7 @@ namespace Ilhado
                 Vector2 span = high - low;
                 families.TryGetValue(uvs[triangles[t]], out Family family);
                 Layer layer = Pick(family, shell, soft, flat, !flat && (normal.y < -0.12f || normal.y > 0.3f), normal.y > 0.25f && !flat, span.y, Mathf.Min(span.x, span.y), Mathf.Max(span.x, span.y));
-                if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Planks && !(flat && shell)))
+                if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Planks && !(flat && shell && !step)))
                 {
                     Vector3 held = across;
                     across = along;
@@ -180,8 +183,9 @@ namespace Ilhado
 
         static int Storey(Vector3 point) => Mathf.RoundToInt(point.y * 20f);
 
-        static Dictionary<int, List<Course>> Survey(List<Vector3> points, List<int> triangles, bool mirrored)
+        static Dictionary<int, List<Course>> Survey(List<Vector3> points, List<int> triangles, bool mirrored, out Dictionary<int, float> spread)
         {
+            spread = new Dictionary<int, float>();
             var floors = new Dictionary<int, List<Course>>();
             var corner = new Vector3[3];
             for (int t = 0; t < triangles.Count; t += 3)
@@ -194,9 +198,11 @@ namespace Ilhado
                 Vector3 normal = Vector3.Cross(corner[1] - corner[0], corner[2] - corner[0]);
                 float area = normal.magnitude;
                 if (area < 0.02f || Mathf.Abs(normal.y) < 0.95f * area) continue;
+                int storey = Storey(corner[0]);
+                spread.TryGetValue(storey, out float before);
+                spread[storey] = before + area * 0.5f;
                 Vector3 across = Level(corner, out float lean);
                 if (lean > 0.02f) continue;
-                int storey = Storey(corner[0]);
                 if (!floors.TryGetValue(storey, out List<Course> courses)) floors.Add(storey, courses = new List<Course>());
                 int turn = Turn(across);
                 int at = courses.FindIndex(course => course.turn == turn);

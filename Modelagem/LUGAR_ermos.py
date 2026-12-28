@@ -440,7 +440,7 @@ def eremita(o):
         for z, vira in ((2.9, 1), (2.4, -1)):
             p = [(q[0], q[1], z) for q in (a, d, t)]
             b.k.tri(*(p if vira > 0 else p[::-1]), 'PlasterCream')
-            for x in (-2.0, 0.0, 2.0) if vira > 0 else (): b.d.box((x, 3.2 + (h * (1 - abs(x) / 4.2)) / 2, z + 0.03 * vira), (0.2, h * (1 - abs(x) / 4.2) - 0.1, 0.08), 'WoodDark')
+            for x in (-2.0, 0.0, 2.0) if vira > 0 else (): b.d.box((x, 3.2 + (h * (1 - abs(x) / 4.2)) / 2, z + 0.03 * vira), (0.24, h * (1 - abs(x) / 4.2) - 0.1, 0.08), 'WoodDark')
         b.casco([(q[0], q[1], z) for q in (a, d, t) for z in (2.4, 2.9)])
         with b.frame(0, 0, 5.7):
             for s_ in (-1, 1): b.d.tube((s_ * 1.9, 3.25, 0.05), (0, 5.0, 0.05), 0.1, sides=4, color='WoodDark')

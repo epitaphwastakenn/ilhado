@@ -334,7 +334,7 @@ def capelaExaustao(p, rng, i):
     w, d = 1.5, 0.82
     armarioLab(p, w, d, 0.9)
     y0, y1 = 0.9, 2.05
-    for s in (-1, 1): p.bloco(min(s * w / 2, s * (w / 2 - 0.09)), y0, -d / 2 + 0.022, max(s * w / 2, s * (w / 2 - 0.09)), y1, d / 2 - 0.04, 'LabWhite', 0.01)
+    for s in (-1, 1): p.bloco(min(s * w / 2, s * (w / 2 - 0.09)), y0, -d / 2 + 0.022, max(s * w / 2, s * (w / 2 - 0.09)), y1 - 0.28, d / 2 - 0.04, 'LabWhite', 0.01)
     p.bloco(-w / 2 + 0.08, y0, -d / 2 + 0.03, w / 2 - 0.08, y1 - 0.01, -d / 2 + 0.05, 'WinterShade')
     p.bloco(-w / 2, y1 - 0.3, -d / 2 + 0.015, w / 2, y1, d / 2 - 0.03, 'LabWhite', 0.014)
     p.prisma([(-0.36, y1 - 0.01), (0.3, y1 - 0.01), (0.12, 2.2), (-0.24, 2.2)], 'x', -0.5, 0.5, 'SteelGrayLight')

@@ -3,6 +3,7 @@ import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import breadth_first_order, connected_components
 from ABISMO_leitor import cruzam, le, raiz
+from MATERIA import de_cor
 
 passo, raio, altura, degrau, pulo, folga = 0.15, 0.38, 1.8, 0.45, 1.15, 2.05
 vertical = 400.0
@@ -296,29 +297,38 @@ class Mapa:
 cores_z = {}
 
 
-def zfight(partes, minimo=0.02):
+treme = 0.0015
+
+
+def zfight(partes, minimo=0.02, miudo=0.005):
     chaves, dados = [], []
-    P, N, C, D = [], [], [], []
+    P, N, C, D, F = [], [], [], [], []
     for n, p in enumerate(partes):
         if p.campos[0] not in ('malha', 'brilho', 'vidro', 'cristal', 'vitral', 'agua') or not len(p.tris): continue
         P.append(p.pontos[p.tris])
         for c in p.cores: cores_z.setdefault(c, len(cores_z))
         nomes = np.array([cores_z[c] for c in p.cores])
         C.append(nomes[p.cor[p.tris[:, 0]]])
-    T, C = np.concatenate(P), np.concatenate(C)
+        presa = [c in de_cor and '.' not in p.campos[1] for c in p.cores]
+        F.append(np.full(len(p.tris), '.moveis' in p.campos[1]))
+        D.append(np.array(presa)[p.cor[p.tris[:, 0]]])
+    T, C, D = np.concatenate(P), np.concatenate(C), np.concatenate(D)
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     A = np.linalg.norm(n, axis=1)
     ok = A > 0.004
-    T, C, n = T[ok], C[ok], n[ok] / A[ok, None]
-    d = np.einsum('ij,ij->i', n, T[:, 0])
+    F = np.concatenate(F)[ok]
+    T, C, D, n = T[ok], C[ok], D[ok], n[ok] / A[ok, None]
+    d, M, L = np.einsum('ij,ij->i', n, T[:, 0]), T.mean(axis=1), A[ok] / 2
     ruins = []
     for desl in (0.0, 0.5):
         k = np.column_stack((np.round(n, 2), np.floor(d / 0.004 + desl)))
         _, inv, cont = np.unique(k, axis=0, return_inverse=True, return_counts=True)
         inv = inv.ravel()
+        ordem_, inicio = np.argsort(inv, kind='stable'), np.concatenate(([0], np.cumsum(cont)))
         for g in np.where(cont > 1)[0]:
-            q = np.where(inv == g)[0]
-            if len(set(C[q])) < 2: continue
+            q = ordem_[inicio[g]:inicio[g + 1]]
+            if len(set(C[q])) < 2: q = q[L[q] >= 0.12]
+            if len(q) < 2: continue
             eixo = np.argmax(np.abs(n[q[0]]))
             uv = [a for a in range(3) if a != eixo]
             t = T[q][:, :, uv]
@@ -327,11 +337,19 @@ def zfight(partes, minimo=0.02):
             for s, i in enumerate(ordem):
                 fim = np.searchsorted(a[ordem, 0], b[i, 0] - 0.03)
                 v = ordem[s + 1:fim]
-                v = v[(C[q[v]] != C[q[i]]) & (a[v, 1] < b[i, 1] - 0.03) & (b[v, 1] > a[i, 1] + 0.03)]
-                for j in v:
-                    if abs((T[q[j]].mean(axis=0) - T[q[i]][0]) @ n[q[i]]) > 0.006 or abs((T[q[i]].mean(axis=0) - T[q[j]][0]) @ n[q[j]]) > 0.006: continue
+                v = v[(a[v, 1] < b[i, 1] - 0.03) & (b[v, 1] > a[i, 1] + 0.03)]
+                if not len(v): continue
+                w, igual = q[v], C[q[v]] == C[q[i]]
+                desenho = D[q[v]] & D[q[i]]
+                longe = np.maximum(np.abs((M[w] - T[q[i], 0]) @ n[q[i]]), np.abs(np.einsum('ij,ij->i', M[q[i]] - T[w, 0], n[w])))
+                bom = (longe < 0.006) & ~(igual & (desenho | (longe > treme) | (np.minimum(L[w], L[q[i]]) < 0.12)))
+                for j, mesma, vao in zip(v[bom], igual[bom], longe[bom]):
                     r = cruzam(t[i], t[j])
-                    if r > minimo: ruins.append((round(float(r), 3), tuple(float(w) for w in np.round(T[q[i]].mean(axis=0), 1)), '/'.join(list(cores_z)[C[q[w]]] for w in (i, j))))
+                    if mesma and r < 0.12: continue
+                    if r > (miudo if vao < treme and not F[q[i]] and not F[q[j]] and n[q[i], 1] > -0.95 else minimo): ruins.append((round(float(r), 3), tuple(float(w) for w in np.round(T[q[i]].mean(axis=0), 1)), '/'.join(list(cores_z)[C[q[w]]] for w in (i, j))))
+    soma = {}
+    for t, p, _ in ruins: soma[tuple(round(v / 0.7) for v in p)] = soma.get(tuple(round(v / 0.7) for v in p), 0.0) + t
+    ruins = [q for q in ruins if q[0] > minimo or soma[tuple(round(v / 0.7) for v in q[1])] > 0.05]
     vistos, limpo = set(), []
     for r, p, cor in sorted(ruins, reverse=True):
         c = tuple(round(v * 2) for v in p)
@@ -341,10 +359,20 @@ def zfight(partes, minimo=0.02):
     return limpo
 
 
+def raso(partes, agua):
+    saida = []
+    for p in partes if agua is not None else ():
+        if p.campos[0] != 'malha' or not len(p.tris): continue
+        T = p.pontos[p.tris]
+        n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        for i in np.where((n[:, 1] > 0.1) & (np.abs(T[:, :, 1] - agua).max(axis=1) < 0.03))[0]: saida.append((round(float(n[i, 1]) / 2, 3), tuple(float(w) for w in np.round(T[i].mean(axis=0), 1)), p.cores[p.cor[p.tris[i, 0]]] + '/agua'))
+    return saida
+
+
 def uma(nome, pasta='ABISMO/', mostra=14):
     m = Mapa(nome, pasta)
     lista = m.confere()
-    z = zfight(m.partes)
+    z = zfight(m.partes) + raso(m.partes, m.info.get('agua'))
     tipos = {}
     for q in lista: tipos.setdefault(q[0], []).append(q)
     for t, qs in tipos.items():

@@ -526,7 +526,7 @@ def biblioteca(c):
     c.solido(17.3, 20.8, -28, -19, 7.95, 8.35, 'WoodDark')
     for x, z in ((13.4, -28.2), (17.5, -28.2), (17.5, -23.6)): c.solido(x - 0.18, x + 0.18, z - 0.18, z + 0.18, sala_y, 7.95, 'WoodDark')
     c.escada('biblioteca', 'mezanino', 8.65, -22.6, 's', 1.7, material='madeira')
-    c.telhados.append(lambda: guarda_mezanino(c))
+    guarda_mezanino(c)
     c.soco(7.8, 20.8, -32, -19, 4.0, 5.4)
     c.friso(7.8, 20.8, -32, -19, 12.45, 0.35, 0.16)
     c.porta('trono', 'biblioteca', 'l', -20.6, 1.8, 2.7)
@@ -567,7 +567,7 @@ def biblioteca(c):
 
 
 def guarda_mezanino(c):
-    with c.b.frame(c.x, c.y0, c.z, c.yaw): corrimao(c.b, [(9.44, 8.35, -28.1), (17.4, 8.35, -28.1), (17.4, 8.35, -19.06)], 'madeira')
+    c.guardas.append(('madeira', [[(9.44, 8.35, -28.1), (17.4, 8.35, -28.1), (17.4, 8.35, -19.06)]]))
 
 
 def capela(c):

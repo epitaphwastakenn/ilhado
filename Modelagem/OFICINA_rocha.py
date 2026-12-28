@@ -1,11 +1,10 @@
 from OFICINA import *
-from OFICINA_natureza import flora, goteiras, pedregulho, rocha
+from OFICINA_natureza import manchado, flora, goteiras, pedregulho, rocha
 
-mina_ = ('CavernRock', 'CavernRockDark', 'SlateDark', 'BasaltDark', 'CavernRockLight', 'Basalt')
-frio = ('CavernRock', 'CavernRockDark', 'SlateDark', 'CavernRock', 'CavernRockLight', 'SlateRock')
-jato = ('RockMid', 'StoneBlockDark', 'ConcreteDark', 'RockMid', 'StoneBlock', 'ConcreteDark')
-cinza_ = ('CavernRock', 'CavernRockDark', 'CavernRockDark', 'SlateRock', 'CavernRockLight', 'RockMid')
-terra = ('BasaltDark', 'SlateDark', 'Basalt', 'RockDark', 'BasaltDark')
+mina_ = ('SlateDark', 'CavernRock', 'CavernRockDark')
+frio = cinza_ = ('CavernRock', 'SlateDark', 'CavernRockDark')
+jato = ('ConcreteDark', 'ConcreteDark', 'ConcreteDark')
+terra = ('BasaltDark', 'SlateDark')
 pisos['batido'] = dict(lado=(2.0, 2.0), tons=('BasaltDark',), chance=0.0)
 cor_piso['batido'] = 'BasaltDark'
 
@@ -35,7 +34,7 @@ class Pele:
         self.x0, self.x1, self.y0, self.y1, self.z0, self.z1 = caixa
         self.caixa, self.raio, self.quina, self.fundo, self.bruto, self.passo, self.sinal, self.semente, self.tons, self.base, self.baixo, self.abre = caixa, raio, quina, fundo, bruto, passo, sinal, semente, tons, base, baixo, abre
         self.aba, self.sombra = aba, sombra
-        self.bloqueios, self.bocas, self.novas = [], [], []
+        self.bloqueios, self.bocas, self.novas, self.vaga = [], [], [], [{}, {}, {}]
 
     def mascara(self, p):
         m = 1.0
@@ -87,26 +86,24 @@ class Pele:
         novo -= fora * (fo * self.sinal)
         for i, (lo, hi) in enumerate(((self.x0, self.x1), (self.y0, self.y1), (self.z0, self.z1))):
             if min(abs(p[i] - lo), abs(p[i] - hi)) < 0.02: rnd[i] = 0
+            solta = self.vaga[i].get(round(p[i], 4), 9.0) * 0.36
+            rnd[i] = max(-solta, min(solta, rnd[i]))
         m = self.mascara(p)
         return Vector(p) - fora * (0.012 * self.sinal) * (1 - m) + (novo + rnd - Vector(p)) * m + self.desvia(p)
 
     def cor(self, meio, n, rng):
         t = self.tons
-        if self.sombra and rng.random() < suave((meio.y - self.sombra[0]) / (self.sombra[1] - self.sombra[0])): return t[1]
-        faixa = meio.y * 0.9 + onda(meio, 0.35, self.semente) * 2.2 + rng.uniform(-0.18, 0.18)
-        q = faixa % 3.0
-        base = t[0] if q < 1.35 else t[2] if q < 2.1 else t[3] if q < 2.45 else t[0]
-        luzente = n.y * 0.8 + n.x * 0.25 + n.z * 0.2 + rng.uniform(-0.14, 0.14)
-        if luzente > 0.36: return t[4]
-        if luzente < -0.62: return t[1]
-        if rng.random() < 0.05: return t[5]
-        return base
+        v = manchado(meio, self.semente)
+        if self.sombra and suave((meio.y - self.sombra[0]) / (self.sombra[1] - self.sombra[0])) + v * 0.5 > 0.5: return t[2]
+        veio_ = abs(meio.y + 0.35 * meio.x - 0.2 * meio.z + 5.0 * onda(meio, 0.12, self.semente + 2) - 2.0) < 0.38
+        return t[1] if veio_ or v > 0.2 else t[0]
 
     def desenha(self, k, cortes, vale, faces):
         X = linhas(cortes[0], self.x0, self.x1, self.passo)
         Y = linhas(cortes[1], self.y0, self.y1, self.passo)
         Z = linhas(cortes[2], self.z0, self.z1, self.passo)
         self.XYZ = (X, Y, Z)
+        self.vaga = [{round(q, 4): min(b - a for a, b in ((e[max(0, i - 1)], q), (q, e[min(len(e) - 1, i + 1)])) if b > a) for i, q in enumerate(e)} for e in (X, Y, Z)]
         feitos = {}
 
         def vert(p):
@@ -152,7 +149,7 @@ class Pele:
                 for j in range(len(W) - 1):
                     q = [Vector(por(u, y0 + 0.014, w)) for u, w in ((U[i], W[j]), (U[i], W[j + 1]), (U[i + 1], W[j + 1]), (U[i + 1], W[j]))]
                     q = q if eixo else q[::-1]
-                    for t in ((0, 1, 2), (0, 2, 3)): k.tri(*(q[a] for a in t), rng.choice(terra))
+                    for t in ((0, 1, 2), (0, 2, 3)): k.tri(*(q[a] for a in t), terra[0])
             for i in range(len(volta) - 1):
                 r = volta[i][2] + volta[i + 1][2]
                 r = Vector((r.x, r.y, 0)) if eixo else Vector((0, r.y, r.x))
@@ -285,8 +282,7 @@ def assoalho(b, c, s, p, quanto=0.5, tons=terra):
             q = [vert(i, j), vert(i, j + 1), vert(i + 1, j + 1), vert(i + 1, j)]
             for t in (((0, 1, 2), (0, 2, 3)) if (i + j) % 2 else ((1, 2, 3), (1, 3, 0))):
                 m = sum((q[a] for a in t), Vector()) / 3
-                n = onda(m, 0.3, s.id + 4) + rng.uniform(-0.16, 0.16)
-                b.d.tri(*(q[a] for a in t), tons[0] if n < -0.12 else tons[4] if n < 0.1 else tons[1] if n < 0.3 else tons[2])
+                b.d.tri(*(q[a] for a in t), tons[manchado(m, s.id + 4) > 0.14])
     x0, x1, z0, z1 = s.caixa
     for _ in range(round((x1 - x0) * (z1 - z0) * quanto)):
         x, z = rng.uniform(x0 + 0.2, x1 - 0.2), rng.uniform(z0 + 0.2, z1 - 0.2)
@@ -300,11 +296,11 @@ def pedra(k, x, y, z, r, rng, tons=mina_):
     a0, n = rng.random() * math.tau, 5
     e = [(x + math.sin(a0 + math.tau * i / n) * r * rng.uniform(0.75, 1.2), y - 0.02, z + math.cos(a0 + math.tau * i / n) * r * rng.uniform(0.75, 1.2)) for i in range(n)]
     t = [(x + (p[0] - x) * 0.55, y + r * rng.uniform(0.55, 0.95), z + (p[2] - z) * 0.55) for p in e]
-    cor = rng.choice(tons[:3])
+    cor = tons[manchado((x, y, z), 1.0) > 0]
     for i in range(n):
         j = (i + 1) % n
-        k.quad(e[i], e[j], t[j], t[i], cor if i % 2 else tom(cor))
-    k.pol(t, tons[4] if rng.random() < 0.6 else cor)
+        k.quad(e[i], e[j], t[j], t[i], cor)
+    k.pol(t, cor)
 
 
 def viga(k, p, q, w, h, cor, cima=(0, 1, 0), pontas=True):
@@ -444,7 +440,7 @@ def gambiarra(o, s, pontos, desce=0.75, nome='lampada_gaiola', cai=0.25, **op):
     o.depois.append(faz)
 
 
-def lastro(o, s, x0, x1, z0, z1, w=2.1, h=0.075, tons=('Basalt', 'RockDark', 'BasaltDark', 'SlateDark')):
+def lastro(o, s, x0, x1, z0, z1, w=2.1, h=0.075, tons=('BasaltDark', 'SlateDark')):
     def faz():
         b, c = bloco(s.bloco if s else 'fora'), s.c if s else None
         rng = random.Random(round(x0 * 3 + z0 * 7))
@@ -458,9 +454,9 @@ def lastro(o, s, x0, x1, z0, z1, w=2.1, h=0.075, tons=('Basalt', 'RockDark', 'Ba
                 for i in range(n):
                     for j in range(len(perfil) - 1):
                         q = [g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]]
-                        for t in ((0, 1, 2), (0, 2, 3)): b.d.tri(*(q[a] for a in t), rng.choice(tons))
+                        for t in ((0, 1, 2), (0, 2, 3)): b.d.tri(*(q[a] for a in t), tons[1])
                 for _ in range(round(L * 5)):
-                    pedra(b.d, rng.choice((-1, 1)) * w * rng.uniform(0.3, 0.56), 0.02, rng.uniform(0.1, L - 0.1), rng.uniform(0.035, 0.08), rng, tons + tons)
+                    pedra(b.d, rng.choice((-1, 1)) * w * rng.uniform(0.3, 0.56), 0.02, rng.uniform(0.1, L - 0.1), rng.uniform(0.035, 0.08), rng, tons)
     o.depois.append(faz)
 
 

@@ -679,9 +679,9 @@ def torre_rachada():
                     if not 0 <= viz < len(passos) or passos[viz][2] - topo < 0.12: continue
                     sobe = min(1.5, passos[viz][2] - topo) * rng.uniform(0.75, 0.95)
                     foge = (1 if lado == u0 else -1) * min((u1 - u0) * 0.92, 0.35 + sobe * rng.uniform(0.7, 1.0))
-                    pts = []
-                    for f, k in ((f0 + 0.03, rng.uniform(0.8, 1)), (f1 - 0.03, rng.uniform(0.8, 1))):
-                        pts += [ponto(lado, topo - 0.1, f), ponto(lado, topo + sobe * k, f), ponto(lado + foge * k, topo - 0.1, f), ponto(lado + foge * k * 0.5, topo + sobe * 0.62 * k, f), ponto(lado + foge * k * 0.86, topo + sobe * 0.2, f)]
+                    pts, fundo_, entra = [], topo - 0.1 - 0.013 * ((i * 2 + (lado == u1)) % 5), 0.03 + 0.015 * ((i * 2 + (lado == u1)) % 3)
+                    for f, k in ((f0 + entra, rng.uniform(0.8, 1)), (f1 - entra, rng.uniform(0.8, 1))):
+                        pts += [ponto(lado, fundo_, f), ponto(lado, topo + sobe * k, f), ponto(lado + foge * k, fundo_, f), ponto(lado + foge * k * 0.5, topo + sobe * 0.62 * k, f), ponto(lado + foge * k * 0.86, topo + sobe * 0.2, f)]
                     rocha(r, pts, tonsPedra, semente + i * 2 + (lado == u1))
         quebra('z', -4.3, -3.5, [(-4.3 + i * 1.075, -3.225 + i * 1.075, 9.4 if i == 5 else 8.4 + h) for i, h in enumerate(oeste)], 100)
         quebra('x', -4.3, -3.5, [(-3.5 + i * 1.114, -2.386 + i * 1.114, 8.4 + h) for i, h in enumerate(sul)], 130)

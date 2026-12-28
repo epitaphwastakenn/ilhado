@@ -186,7 +186,7 @@ def vila():
         for z in (30.0, 56.0, 76.0): o.poe('lanterna_poste', s * 5.2, s * 0.4 + z, 180 if s > 0 else 0)
         for z in (-34.0, -76.0): o.poe('lanterna_poste', s * 5.2, s * 0.4 + z, 180 if s > 0 else 0)
     for x in (24.0, 34.0, -24.0, -34.0): o.poe('lanterna_poste', x, 3.3 if x > 0 else -3.3, 90 if x > 0 else -90)
-    for z0, z1 in ((17.2, 84.0), (-17.2, -84.0)): o.calcada([(0, z0), (0, z1)], 7.4, tam=1.35, falta=0.06)
+    for z0, z1 in ((17.2, 73.4), (-17.2, -73.4)): o.calcada([(0, z0), (0, z1)], 7.4, tam=1.35, falta=0.06)
     o.calcada([(17.2, 0), (41.5, 0)], 4.6, tam=1.1)
     o.calcada([(-17.2, 0), (-42.0, 0)], 4.6, tam=1.1)
     o.calcada([(36.0, -2.6), (35.5, -14.0), (32.0, -28.0)], 2.4)

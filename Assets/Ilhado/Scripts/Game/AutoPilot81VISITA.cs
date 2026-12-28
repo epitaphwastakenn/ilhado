@@ -22,7 +22,7 @@ namespace Ilhado
 
         static float Number(string text) => float.Parse(text, CultureInfo.InvariantCulture);
 
-        static bool Stand(AutoPilot pilot, string id, out AbismoStand stand)
+        internal static bool Stand(AutoPilot pilot, string id, out AbismoStand stand)
         {
             if (AbismoPlaces.TryStand(id, out stand)) return true;
             GameObject prefab = AbismoLibrary.PieceFor(id);

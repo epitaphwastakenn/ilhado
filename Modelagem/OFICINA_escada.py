@@ -43,46 +43,131 @@ def balaustre(k, cor):
             k.quad((a[j][0], y0, a[j][1]), (a[i][0], y0, a[i][1]), (c[i][0], y1, c[i][1]), (c[j][0], y1, c[j][1]), cor)
 
 
-def pilarete(b, x, y0, y1, z, giro, w=0.155, cor='CastleStone', claro='CastleStoneLight', base=True):
+def remate_(k, w, y, claro, sobe=0.125):
+    k.tijolo(-w - 0.045, y, -w - 0.045, w + 0.045, y + 0.075, w + 0.045, claro)
+    t = w + 0.01
+    for p, q in (((-t, -t), (t, -t)), ((t, -t), (t, t)), ((t, t), (-t, t)), ((-t, t), (-t, -t))): vira(k, ((p[0], y + 0.075, p[1]), (q[0], y + 0.075, q[1]), (0, y + 0.075 + sobe, 0)), claro, (p[0] + q[0], 0.3, p[1] + q[1]))
+
+
+def rumo_de(a, c): return math.degrees(math.atan2(c.x - a.x, c.z - a.z))
+
+
+def dobra(a, m, c):
+    u, v = (m.x - a.x, m.z - a.z), (c.x - m.x, c.z - m.z)
+    lu, lv = math.hypot(*u), math.hypot(*v)
+    if lu < 0.02 or lv < 0.02: return True
+    vira_ = (u[0] * v[0] + u[1] * v[1]) / lu / lv
+    return vira_ < 0.88 or abs((m.y - a.y) / lu - (c.y - m.y) / lv) > 0.25
+
+
+def junta_guardas(linhas, meia, sobra, colunas=()):
+    limpas = []
+    for linha in linhas:
+        pts = []
+        for q in linha:
+            if not pts or (Vector(q) - pts[-1]).length > 0.03: pts.append(Vector(q))
+        if len(pts) > 1: limpas.append(pts)
+    quinas = []
+    for l, pts in enumerate(limpas):
+        for i, q in enumerate(pts):
+            if i in (0, len(pts) - 1) or dobra(pts[i - 1], q, pts[i + 1]): quinas.append((l, i))
+    dono, grupos = {}, []
+    for l, i in quinas:
+        q = limpas[l][i]
+        perto = next((c for c in colunas if c['x0'] - 0.3 < q.x < c['x1'] + 0.3 and c['z0'] - 0.3 < q.z < c['z1'] + 0.3 and c['y0'] - 0.3 < q.y < c['y1']), None)
+        g = next((g for g in grupos if perto is not None and g['coluna'] is perto and abs(g['pts'][0].y - q.y) < 0.9), None) or next((g for g in grupos if any(math.hypot(q.x - p.x, q.z - p.z) < 0.34 and abs(q.y - p.y) < 0.6 for p in g['pts'])), None)
+        if g is None:
+            g = dict(pts=[], coluna=perto)
+            grupos.append(g)
+        g['pts'].append(q)
+        g['coluna'] = g['coluna'] or perto
+        dono[l, i] = g
+    trechos = []
+    for l, pts in enumerate(limpas):
+        atual = [pts[0]]
+        for i in range(1, len(pts)):
+            atual.append(pts[i])
+            if (l, i) not in dono: continue
+            if not (len(atual) == 2 and dono[l, i] is dono.get((l, i - 1))): trechos.append((atual, dono.get((l, i - len(atual) + 1)), dono[l, i]))
+            atual = [pts[i]]
+    for g in grupos:
+        maior = max((t for t in trechos if g in t[1:]), key=lambda t: (t[0][0] - t[0][-1]).length, default=None)
+        g['giro'] = 0.0 if maior is None else rumo_de(*(maior[0][:2] if maior[1] is g else maior[0][-2:]))
+        a = math.radians(g['giro'])
+        k = g['coluna']
+        cantos_ = g['pts'] + ([Vector((x, 0, z)) for x in (k['x0'] + 0.045, k['x1'] - 0.045) for z in (k['z0'] + 0.045, k['z1'] - 0.045)] if k else [])
+        us, vs = [[p.x * c - p.z * s for p in cantos_] for c, s in ((math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a)))]
+        mu, mv = (min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2
+        g['x'], g['z'] = mu * math.cos(a) + mv * math.sin(a), mv * math.cos(a) - mu * math.sin(a)
+        g['w'] = max(meia, max(max(us) - mu, max(vs) - mv) + sobra)
+        g['y0'], g['y1'] = min(p.y for p in g['pts']), max(p.y for p in g['pts'])
+        g['junto'] = max(us) - min(us) + max(vs) - min(vs) > 0.05
+    return [(apara(apara(pts, g0)[::-1], g1)[::-1], g0, g1) for pts, g0, g1 in trechos], grupos
+
+
+def apara(pts, g, entra=0.04):
+    a, c = pts[0], pts[1]
+    L = math.hypot(c.x - a.x, c.z - a.z)
+    if g is None or L < 0.05: return pts
+    q, w = math.radians(g['giro']), max(0.02, g['w'] - entra)
+    local = lambda p: ((p.x - g['x']) * math.cos(q) - (p.z - g['z']) * math.sin(q), (p.x - g['x']) * math.sin(q) + (p.z - g['z']) * math.cos(q))
+    p, t = local(a), local(c)
+    sai = min([((w if t[i] > p[i] else -w) - p[i]) / (t[i] - p[i]) for i in (0, 1) if abs(t[i] - p[i]) > 1e-4 and abs(p[i]) < w] or [0.0])
+    return [a.lerp(c, min(sai, 0.8)), *pts[1:]] if sai > 0 else pts
+
+
+def meios_de(trecho, vao, grupos):
+    saida = []
+    for a, c in zip(trecho, trecho[1:]):
+        d = math.hypot(c.x - a.x, c.z - a.z)
+        n = max(1, math.ceil(d / vao - 0.05))
+        for i in range(n):
+            q = a.lerp(c, i / n)
+            if i == 0 and a is trecho[0] or any(math.hypot(q.x - g['x'], q.z - g['z']) < g['w'] + 0.26 and abs(q.y - g['y0']) < 0.7 for g in grupos): continue
+            saida.append((q, a, c))
+    return saida
+
+
+def balaustrada(b, linhas, alto=1.0, colunas=()):
+    trechos, grupos = junta_guardas(linhas, 0.155, 0.075, colunas)
     k = b.d
-    with b.frame(x, 0, z, giro):
-        k.tijolo(-w, y0, -w, w, y1, w, cor, sem='bc' if base else 'c')
-        if base: k.tijolo(-w - 0.06, y0, -w - 0.06, w + 0.06, y0 + 0.44, w + 0.06, claro)
-        k.tijolo(-w - 0.045, y1, -w - 0.045, w + 0.045, y1 + 0.075, w + 0.045, claro)
-        t = w + 0.01
-        for p, q in (((-t, -t), (t, -t)), ((t, -t), (t, t)), ((t, t), (-t, t)), ((-t, t), (-t, -t))): vira(k, ((p[0], y1 + 0.075, p[1]), (q[0], y1 + 0.075, q[1]), (0, y1 + 0.2, 0)), claro, (p[0] + q[0], 0.3, p[1] + q[1]))
-
-
-def balaustrada(b, pts, alto=1.0):
-    limpo = []
-    for q in pts:
-        if not limpo or (Vector(q) - Vector(limpo[-1])).length > 0.03: limpo.append(Vector(q))
-    if len(limpo) < 2: return
-    trechos = [(a, c) for a, c in zip(limpo, limpo[1:]) if math.hypot(c.x - a.x, c.z - a.z) > 0.06]
-    if not trechos: return
-    nos = {}
-
-    def no(q, giro):
-        chave = next((n for n in nos if math.hypot(n[0] - q.x, n[1] - q.z) < 0.36), (q.x, q.z))
-        v = nos.setdefault(chave, [q.y, q.y, giro])
-        v[0], v[1] = min(v[0], q.y), max(v[1], q.y)
-    for a, c in trechos:
+    for c in colunas:
+        if c['segue'] or any(g['coluna'] is c and g['y1'] + alto > c['y1'] - 0.5 for g in grupos): continue
+        with b.frame((c['x0'] + c['x1']) / 2, 0, (c['z0'] + c['z1']) / 2): remate_(k, (c['x1'] - c['x0']) / 2, c['y1'], 'CastleStoneLight')
+    for pts, _, _ in trechos:
+        a, c = pts[0], pts[-1]
         d = Vector((c.x - a.x, 0, c.z - a.z))
         L = d.length
-        giro = math.degrees(math.atan2(d.x, d.z))
-        lado = Vector((d.z, 0, -d.x)) / L
-        n = max(1, round(L / 2.7))
-        for i in range(n + 1): no(a.lerp(c, i / n), giro)
-        prisma(b.d, a, c, ((-0.165, -0.3), (0.165, -0.3), (0.165, 0.06), (0.125, 0.1), (-0.125, 0.1), (-0.165, 0.06)), lado, 'CastleStoneLight')
-        prisma(b.d, a, c, ((-0.1, alto - 0.14), (0.1, alto - 0.14), (0.14, alto - 0.08), (0.14, alto - 0.04), (0.09, alto), (-0.09, alto), (-0.14, alto - 0.04), (-0.14, alto - 0.08)), lado, 'CastleStoneLight')
+        if L < 0.06: continue
+        giro, lado, n = rumo_de(a, c), Vector((d.z, 0, -d.x)) / L, max(1, round(L / 2.7))
+        prisma(k, a, c, ((-0.165, -0.3), (0.165, -0.3), (0.165, 0.06), (0.125, 0.1), (-0.125, 0.1), (-0.165, 0.06)), lado, 'CastleStoneLight')
+        prisma(k, a, c, ((-0.1, alto - 0.14), (0.1, alto - 0.14), (0.14, alto - 0.08), (0.14, alto - 0.04), (0.09, alto), (-0.09, alto), (-0.14, alto - 0.04), (-0.14, alto - 0.08)), lado, 'CastleStoneLight')
         for i in range(n):
             p, q = a.lerp(c, i / n), a.lerp(c, (i + 1) / n)
             m = max(1, round((L / n - 0.34) / 0.27))
             for j in range(m):
                 o = p.lerp(q, (0.17 + (L / n - 0.34) * (j + 0.5) / m) / (L / n))
-                with b.frame(o.x, o.y, o.z, giro): balaustre(b.d, 'CastleStone')
+                with b.frame(o.x, o.y, o.z, giro): balaustre(k, 'CastleStone')
+            if not i: continue
+            rumo = d / L
+            sobe = Vector((0, (c.y - a.y) / L, 0))
+            prisma(k, p - (rumo + sobe) * 0.2, p + (rumo + sobe) * 0.2, ((-0.2, 0.03), (0.2, 0.03), (0.2, 0.2), (0.17, 0.23), (-0.17, 0.23), (-0.2, 0.2)), lado, 'CastleStoneLight', True)
+            with b.frame(p.x, p.y, p.z, giro):
+                k.tijolo(-0.15, 0.0, -0.15, 0.15, alto + 0.05, 0.15, 'CastleStone', sem='bc')
+                remate_(k, 0.15, alto + 0.05, 'CastleStoneLight')
         b.casco([o + lado * s * 0.09 + Vector((0, y, 0)) for o in (a, c) for y in (0.0, alto) for s in (-1, 1)])
-    for (x, z), (y0, y1, giro) in nos.items(): pilarete(b, x, y0 - 0.33, y1 + alto + 0.05, z, giro)
+    for g in grupos:
+        if not any(g in t[1:] for t in trechos): continue
+        comeco = any(t[1] is g and t[0][-1].y > t[0][0].y + 0.1 or t[2] is g and t[0][0].y > t[0][-1].y + 0.1 for t in trechos) and len(g['pts']) == 1
+        w, y0, y1 = g['w'], g['y0'], g['y1']
+        with b.frame(g['x'], 0, g['z'], g['giro']):
+            if comeco: k.tijolo(-w - 0.05, y0 - 0.33, -w - 0.05, w + 0.05, y1 + 0.2, w + 0.05, 'CastleStoneLight')
+            else:
+                k.tijolo(-w - 0.036, y0 - 0.31, -w - 0.036, w + 0.036, y1, w + 0.036, 'CastleStoneLight', sem='c')
+                k.tijolo(-w - 0.05, y1 - 0.02, -w - 0.05, w + 0.05, y1 + 0.2, w + 0.05, 'CastleStoneLight')
+            k.tijolo(-w, y1 + 0.2, -w, w, y1 + alto + (0.05 if not g['coluna'] else 0.13), w, 'CastleStone', sem='bc')
+            remate_(k, w, max(y1 + alto + 0.05, g['coluna']['y1'] if g['coluna'] and not g['coluna']['segue'] and g['coluna']['y1'] < y1 + alto + 0.5 else 0), 'CastleStoneLight', 0.125 if not g['coluna'] else 0.2)
+            b.solido(-w, y0, -w, w, y1 + alto, w)
 
 
 class Lances:
@@ -212,7 +297,7 @@ class Lances:
         n = max(1, round((u1 - u0) / (2.0 if e == 'pedra' else 1.1)))
         larg = 0.26 if e == 'pedra' else 0.12
         for i in range(n + 1):
-            m = u0 + larg / 2 + (u1 - u0 - larg) * i / n
+            m = u0 + 0.015 + larg / 2 + (u1 - u0 - larg - 0.03) * i / n
             if teto(m) - self.y0 > 0.35: barra(m - larg / 2, m + larg / 2, self.pe, teto, 0.05, q['trim'])
         self.rodape(F, u0, u1, teto, fora)
         if e != 'pedra': return
@@ -327,7 +412,7 @@ class Lances:
             vira(self.k, (P(u, -0.03, baixo(u)), P(w, -0.03, baixo(w)), P(w, larg, baixo(w)), P(u, larg, baixo(u))), q['barriga'], -cima)
             alt = 0.2
             vira(self.d, (P(u, -0.06, baixo(u)), P(w, -0.06, baixo(w)), P(w, -0.06, min(topo(w), baixo(w) + alt)), P(u, -0.06, min(topo(u), baixo(u) + alt))), q['trim'] if i % 2 else 'StoneBlock', fora)
-            vira(self.d, (P(u, -0.06, baixo(u)), P(w, -0.06, baixo(w)), P(w, 0, baixo(w)), P(u, 0, baixo(u))), q['trim'], -cima)
+            vira(self.d, (P(u, -0.06, baixo(u)), P(w, -0.06, baixo(w)), P(w, -0.03, baixo(w)), P(u, -0.03, baixo(u))), q['trim'], -cima)
             vira(self.d, (P(u, -0.06, min(topo(u), baixo(u) + alt)), P(w, -0.06, min(topo(w), baixo(w) + alt)), P(w, 0, min(topo(w), baixo(w) + alt)), P(u, 0, min(topo(u), baixo(u) + alt))), q['trim'], cima)
 
     def pilares(self):
@@ -341,11 +426,8 @@ class Lances:
             for y in (nasce,) if nasce > self.y0 + 1.2 and (nasce < alto - 0.2) else ():
                 caixa(y - 0.24, y - 0.12, 0.035, q['trim'])
                 caixa(y - 0.12, y, 0.06, q['trim'])
-            if not e['segue']:
-                caixa(alto, alto + 0.08, 0.06, q['trim'])
-                with self.c.b.frame(*[(self.M(m, n, alto + 0.08))[i] for i in range(3)]):
-                    h = 0.2
-                    for a, c in (((-h, -h), (h, -h)), ((h, -h), (h, h)), ((h, h), (-h, h)), ((-h, h), (-h, -h))): vira(self.d, ((a[0], 0, a[1]), (c[0], 0, c[1]), (0, 0.28, 0)), q['trim'], (a[0] + c[0], 0.3, a[1] + c[1]))
+            a, c = self.M(s0, t0, 0), self.M(s1, t1, 0)
+            self.c.colunas.append(dict(x0=min(a[0], c[0]), x1=max(a[0], c[0]), z0=min(a[2], c[2]), z1=max(a[2], c[2]), y0=self.y0, y1=alto, segue=e['segue']))
         if not self.solto: return
         L, w, v = self.L1, e['pilar'], self.v
         la = lambda s: e['y0'] + r + s / self.p * r
