@@ -672,6 +672,8 @@ def ninho_lume(o):
         for x, z in ((-4.4, 3.0), (4.4, -2.6)): luz(b, x, 1.0, z, 'LumeTeal', 9, 1.8, 0.05, 0.5)
         ilha = bloco('ilha')
         pedregulho(ilha, (0, -0.3, 0), (2.2, 0.75, 1.9), 11, 26, verde=0.7, bruto=0.05)
+        pedregulho(ilha, (1.6, -0.5, 1.9), (1.5, 0.55, 1.3), 13, 20, verde=0.7, bruto=0.05)
+        pedregulho(ilha, (2.2, -0.62, 3.3), (1.4, 0.4, 1.2), 17, 20, verde=0.7, bruto=0.05)
         flora(ilha, 'cristal_l_ciano', -0.9, 0.2, -0.7, 0, 0.75, luzes=0)
         f = bloco('margem')
         flora(f, 'salgueiro_a', -8.6, 0, -5.4, 20, 1.05, luzes=1, forca=2.0)
