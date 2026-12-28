@@ -108,11 +108,15 @@ def lampadas_perto(olho, alvo_, forca=1.0, limite=12):
         scene.collection.objects.link(q)
 
 
-def chao_foto(y=0.0, raio=60, cor='CavernRock'):
+def chao_foto(y=0.0, raio=60, cor='CavernRock', buraco=None):
     me = bpy.data.meshes.new('chaofoto')
     bm = bmesh.new()
-    vs = [bm.verts.new(flip @ Vector(p)) for p in ((-raio, y, -raio), (-raio, y, raio), (raio, y, raio), (raio, y, -raio))]
-    bm.faces.new(vs[::-1])
+    n = 60 if buraco else 1
+    for i in range(n):
+        for j in range(n):
+            x0, z0, x1, z1 = (-raio + 2 * raio * q / n for q in (i, j, i + 1, j + 1))
+            if buraco and any(buraco(x, z) for x in (x0, x1) for z in (z0, z1)): continue
+            bm.faces.new([bm.verts.new(flip @ Vector(p)) for p in ((x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0))][::-1])
     bm.to_mesh(me)
     bm.free()
     me.materials.append(swatch(cor))

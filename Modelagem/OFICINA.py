@@ -251,15 +251,15 @@ class Obra:
             cx, cz = sum(p[0] for p in pol) / 4, sum(p[1] for p in pol) / 4
             if self.cheio(cx, q.y0 + 0.9, cz): self.erro(rotulo(q), 'virado para a parede')
         for c, tipo, tag, x, y, z, yaw, *_, sala in self.pontos:
-            if tipo not in ('posto', 'saque'): continue
+            if tipo not in ('posto', 'saque', 'toca', 'covil'): continue
             p = self.mundo(c, x, y, z)
-            r = 0.45 if tipo == 'posto' else 0.3
+            r = 0.45 if tipo != 'saque' else 0.3
             for a in range(0, 360, 45):
                 u, w = p[0] + math.sin(math.radians(a)) * r, p[2] + math.cos(math.radians(a)) * r
-                if self.cheio(u, p[1] + 0.9 if tipo == 'posto' else p[1] + 0.15, w): self.erro(tipo, tag, sala, '(%.1f %.1f %.1f) dentro ou colado em parede' % (x, y, z)); break
+                if self.cheio(u, p[1] + 0.9 if tipo != 'saque' else p[1] + 0.15, w): self.erro(tipo, tag, sala, '(%.1f %.1f %.1f) dentro ou colado em parede' % (x, y, z)); break
             pol = [(p[0] - r, p[2] - r), (p[0] + r, p[2] - r), (p[0] + r, p[2] + r), (p[0] - r, p[2] + r)]
             for o in self.itens:
-                if not o.raso and not o.livre and o.p.solido is not None and o.y0 < p[1] + (1.8 if tipo == 'posto' else 0.3) and o.y1 > p[1] + 0.05 and cruza(pol, o.pol): self.erro(tipo, tag, sala, '(%.1f %.1f %.1f) dentro de' % (x, y, z), rotulo(o))
+                if not o.raso and not o.livre and o.p.solido is not None and o.y0 < p[1] + (1.8 if tipo != 'saque' else 0.3) and o.y1 > p[1] + 0.05 and cruza(pol, o.pol): self.erro(tipo, tag, sala, '(%.1f %.1f %.1f) dentro de' % (x, y, z), rotulo(o))
             if not self.cheio(p[0], p[1] - 0.08, p[2]) and abs(self.terreno(p[0], p[2]) - p[1]) > 0.12: self.erro(tipo, tag, sala, '(%.1f %.1f %.1f) sem chao' % (x, y, z))
         for i, c in enumerate(self.corpos):
             v = list(c.salas.values())
@@ -338,7 +338,7 @@ class Obra:
         with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, escadas=escadas, covas=self.covas, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas), f, ensure_ascii=False, indent=1)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
-        if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'corpo;'))])
+        if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta == 'ABISMO/' else ()))])
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
         if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 

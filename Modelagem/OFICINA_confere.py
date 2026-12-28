@@ -248,14 +248,14 @@ class Mapa:
             return False
         for p in self.partes:
             tipo_ = p.campos[0]
-            if tipo_ not in ('posto', 'caixa', 'saque', 'papel', 'folha', 'vendedor', 'documento', 'porta', 'cartao') or len(p.campos) < 7: continue
+            if tipo_ not in ('posto', 'caixa', 'saque', 'papel', 'folha', 'vendedor', 'documento', 'porta', 'cartao', 'toca', 'covil', 'entrada') or len(p.campos) < 7: continue
             px, py, pz = p.pivo
             if tipo_ in ('folha', 'porta'):
                 yaw = math.radians(float(p.campos[2]))
                 for s in (1, -1):
                     if not chega(px + math.sin(yaw) * s * 0.75, py, pz + math.cos(yaw) * s * 0.75, 0.35): saida.append(('PORTA PRO NADA ou travada de um lado', 0, px, py, pz, p.campos[1]))
                 continue
-            r, dy = (0.35, 0.4) if tipo_ == 'posto' else (1.4, 1.4 if tipo_ in ('papel', 'documento') else 0.9)
+            r, dy = (0.35, 0.4) if tipo_ in ('posto', 'toca', 'covil') else (1.4, 1.4 if tipo_ in ('papel', 'documento', 'cartao') else 0.9)
             if not chega(px, py, pz, r, dy): saida.append(('SEM ACESSO A PE: ' + tipo_, 0, px, py, pz, p.campos[1]))
         for s in self.info['salas']:
             cx, cy, cz = s['centro']

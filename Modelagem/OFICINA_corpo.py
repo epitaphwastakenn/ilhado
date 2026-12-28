@@ -6,7 +6,7 @@ import numpy as np
 estilos.update({
     'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.16, relevo=0.0, alto=0.02),
     'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterWhite'), raros=('PlasterWhite',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.06, relevo=0.0, alto=0.02),
-    'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('LabTeal',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.12, relevo=0.0, alto=0.02),
+    'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('Marble',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.12, relevo=0.0, alto=0.02),
     'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('MetalPlateDark',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.14, relevo=0.1, alto=0.03),
     'rocha': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='WoodDark', vao='CavernRock', fiada=0.9, pedra=(0.9, 2.2), tinta=0.3, relevo=0.35, alto=0.1)})
 pisos.update({
@@ -60,7 +60,7 @@ class Sala:
 
     def poe(self, nome, x, z, yaw=0, y=0.0, **op): return self.c.obra.item(self, nome, x, self.y + y, z, yaw, **op)
 
-    def encosta(self, nome, lado, u=None, y=0.0, folga=0.012, **op):
+    def encosta(self, nome, lado, u=None, y=0.0, folga=0.024, **op):
         p = acervo[nome]
         costas = 0.0 if p.onde == 'parede' else p.d / 2
         if self.c.polar:
@@ -188,13 +188,13 @@ class Corpo:
         s = self.sala(nome, 0.0, 360.0, r0, r, y, h, **op)
         return s
 
-    def solido(self, x0, x1, z0, z1, y0, y1, cor=None, fora=False): (self.relevos if fora else self.cheios).append(((x0, x1, z0, z1, y0, y1), self.tag('cor', cor) if cor else 1))
+    def solido(self, x0, x1, z0, z1, y0, y1, cor=None, fora=False): (self.relevos if fora else self.cheios).append(((x0, x1, z0, z1, y0, y1), self.tag('cor', cor, *(('fora',) if fora else ())) if cor else 1))
 
     def vazio(self, x0, x1, z0, z1, y0, y1, sala=None): self.cortes.append(((x0, x1, z0, z1, y0, y1), -(sala.id if sala else 999)))
 
     def soco(self, x0, x1, z0, z1, y0=-1.4, y1=0.55, sai=0.12):
         t = self.te + sai
-        self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y0, y1) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y0, y1), self.tag('cor', 'CastleStoneDark', 'fora')))
+        self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y0, y1) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y0, y1), self.tag('cor', self.op.get('cor_soco', 'CastleStoneDark'), 'fora')))
 
     def friso(self, x0, x1, z0, z1, y, alto=0.24, sai=0.1, cor='CastleStoneLight'):
         t = self.te + sai
@@ -274,12 +274,12 @@ class Corpo:
                             break
         lances = []
         if e['forma'] == 'reta':
-            if e['de']: self.abertos.append((cx(max(0.0, self.inicio_furo(n, r, y0, teto) * p), fim, t0, t1, teto, cima), -999))
+            if e['de'] and teto < cima: self.abertos.append((cx(max(0.0, self.inicio_furo(n, r, y0, teto) * p), fim, t0, t1, teto, cima), -999))
             for i in range(n - 1): self.degrau(cx(i * p, (i + 1) * p, t0, t1, 0, 0), y0 + (i + 1) * r, y0, cheio, e)
             lances.append((0, fim, 1, t0, t1, y0, r))
             e['comeco'], e['chegada'] = (0.0, (t0 + t1) / 2, -1), (fim, (t0 + t1) / 2, 1)
             e['caixa'] = cx(0, fim, t0, t1, y0, y1)
-            furo_s = (self.inicio_furo(n, r, y0, teto) * p, fim) if e['de'] and self.inicio_furo(n, r, y0, teto) < n - 1 else None
+            furo_s = (self.inicio_furo(n, r, y0, teto) * p, fim) if e['de'] and teto < cima and self.inicio_furo(n, r, y0, teto) < n - 1 else None
         else:
             v = 1 if e['vira'] == 'd' else -1
             n1 = (n + 1) // 2
@@ -506,7 +506,7 @@ class Corpo:
             if sala and (not sala.ceu or True): return ('cor', cor_piso[sala.op['piso']])
             return ('cor', estilo(self.fora if isinstance(self.fora, str) else self.fora[-1][1])['topo'])
         if direcao == 'b': return ('cor', sala.op['teto'] if sala else estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1])['vao'])
-        if sala and not sala.ceu and not (d and d[0] == 'muro' and d[1] == 'fora'): return ('estilo', 'sala', sala.id)
+        if sala and (not sala.ceu or sala.op.get('interno')) and not (d and d[0] == 'muro' and d[1] == 'fora'): return ('estilo', 'sala', sala.id)
         if rotulo == -999: return ('cor', 'CastleStone' if not self.op.get('madeira') else 'WoodDark')
         return ('estilo', 'fora', 0)
 
@@ -735,8 +735,9 @@ class Corpo:
         x, z, yaw = f['frente']
         ed = estilo(s.op['parede'])
         ef = estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1]) if f['para'] == 'fora' else estilo(self.salas[f['para']].op['parede'])
-        q = {k: v for k, v in f.items() if k in ('w', 'lo', 'hi', 'tipo', 'folha', 'aceso', 'cor', 'cor_dentro', 'cores', 'larg', 'ornado', 'timpano', 'chave', 'cego', 'coluna', 'passa', 'vidro')}
+        q = {k: v for k, v in f.items() if k in ('w', 'lo', 'hi', 'tipo', 'folha', 'aceso', 'cor', 'cor_dentro', 'cores', 'larg', 'ornado', 'timpano', 'chave', 'cego', 'coluna', 'passa', 'vidro', 'flecha')}
         q['c'] = 0.0
+        if self.op.get('moderno'): q = dict(dict(flecha=0.0, ornado=False), **q)
         with self.b.frame(x, 0, z, yaw): acaba(self.b, q, f['t'], ef, ed, random.Random(round(x * 31 + z * 17 + f['lo'] * 5)), True, 'fd')
 
     def piso(self, s):
