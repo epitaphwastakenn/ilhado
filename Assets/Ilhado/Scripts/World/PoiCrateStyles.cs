@@ -30,15 +30,41 @@ namespace Ilhado
         const int solidMask = Layers.worldMask | Layers.defaultMask;
         const int wallMask = solidMask | (1 << Layers.pane);
         const float lowHeight = 0.78f;
+        const string nobleTable = "crate_nobre";
+        const string castleTable = "crate_castelo";
+        const string mineTable = "crate_mina";
+        const string villageTable = "crate_vila";
 
         public static CrateStyle Choose(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites)
         {
+            if (spot.table == nobleTable) return CrateStyle.Altar;
+            if (spot.table == castleTable) return CrateStyle.Old;
+            if (spot.table == mineTable) return CrateStyle.Wood;
             PoiKind kind = sites[spot.poiIndex].info.kind;
             if (spot.military || kind == PoiKind.Military || kind == PoiKind.Airfield) return CrateStyle.Military;
             if (spot.table == PoiDeadZone.coreTable) return CrateStyle.Containment;
             if (spot.table != null && spot.table.StartsWith(PoiDeadZone.secretTable)) return CrateStyle.Sealed;
             if (spot.table == PoiDeadZone.caseTable || spot.table == PoiDeadZone.districtTable) return CrateStyle.Hazmat;
             if (spot.table == "church") return CrateStyle.Altar;
+            if (pois.plannedMap != null && pois.plannedMap.id == CavernMap.id) return ChooseCavern(pois, spot, sites, kind);
+            return ChooseCommon(pois, spot, sites, kind);
+        }
+
+        static CrateStyle ChooseCavern(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites, PoiKind kind)
+        {
+            CrateStyle style = ChooseCommon(pois, spot, sites, kind);
+            bool armed = style == CrateStyle.Military || style == CrateStyle.Police;
+            if (spot.table == villageTable) return armed || style == CrateStyle.Old ? CrateStyle.Wood : style;
+            if (spot.table != null || style != CrateStyle.Wood) return style;
+            if (kind == PoiKind.Castle || kind == PoiKind.BossArena) return CrateStyle.Old;
+            LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);
+            return !outside && (tag == LootTag.Armory || tag == LootTag.Police) ? CrateStyle.Military : style;
+        }
+
+        public static string TitleOf(PoiCrateSpot spot) => spot.table == nobleTable ? "Baú nobre" : spot.table == castleTable ? "Baú do castelo" : null;
+
+        static CrateStyle ChooseCommon(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites, PoiKind kind)
+        {
             if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
             LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);
             CrateStyle low = LowStyle(tag, kind, outside);

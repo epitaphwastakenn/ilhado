@@ -6,6 +6,7 @@ namespace Ilhado
     {
         public const string id = "abismo";
         public const int index = 3;
+        public const float enemyCoins = 0.5f;
 
         public static void Fill(MapDefinition map)
         {

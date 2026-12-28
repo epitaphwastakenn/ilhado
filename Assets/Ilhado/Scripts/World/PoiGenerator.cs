@@ -675,7 +675,11 @@ namespace Ilhado
             GameObject instance = Instantiate(prefab, spot.position, Quaternion.Euler(0f, spot.yaw, 0f));
             AlignBottom(instance, spot.position.y);
             var crate = instance.GetComponent<LootCrate>();
-            if (crate != null) crate.lootTableId = CrateTableId(spot);
+            if (crate != null)
+            {
+                crate.lootTableId = CrateTableId(spot);
+                crate.title = PoiCrateStyles.TitleOf(spot) ?? crate.title;
+            }
             SpawnNetwork(instance);
         }
 

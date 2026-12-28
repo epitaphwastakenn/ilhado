@@ -665,7 +665,7 @@ namespace Ilhado.EditorTools
                     Add(t, "martelo_guerra", 1, 1, 4f);
                     Add(t, "besta", 1, 1, 5f);
                     Add(t, "virote", 8, 20, 10f);
-                    Add(t, "coin", 40, 110, 16f);
+                    Add(t, "coin", 20, 60, 15f);
                     Add(t, "bandagem", 2, 4, 9f);
                     Add(t, "kit_medico", 1, 1, 7f);
                     Add(t, "pano", 3, 7, 5f);
@@ -673,24 +673,23 @@ namespace Ilhado.EditorTools
                     Ammo(t, 8f, 0.3f, 0.6f, military, hunter);
                     Group(t, 6f, uncommonMods, 1, 1);
                     Group(t, 4f, rareMods, 1, 1);
-                    Group(t, 1f, epicMods, 1, 1);
-                    Add(t, "mochila_paraquedas", 1, 1, 6f);
-                    Add(t, "espada_do_heroi", 1, 1, 0.4f);
+                    Group(t, 0.6f, epicMods, 1, 1);
+                    Guns(t, 1.6f, barracks, map);
+                    Add(t, "mochila_paraquedas", 1, 1, 4f);
                     break;
                 case "crate_nobre":
                     t.rolls = new Vector2Int(4, 6);
                     Add(t, "espada_longa", 1, 1, 7f);
                     Add(t, "montante", 1, 1, 7f);
                     Add(t, "alabarda", 1, 1, 7f);
-                    Add(t, "espada_do_heroi", 1, 1, 2.4f);
-                    Blades(t, 4f, 0.6f);
-                    Guns(t, 7f, heavy, map);
-                    Ammo(t, 9f, 0.5f, 0.9f, heavy, military);
-                    Add(t, "coin", 140, 340, 16f);
+                    Blades(t, 3f, 0.5f);
+                    Guns(t, 6f, barracks, map);
+                    Guns(t, 1.2f, heavy, map);
+                    Ammo(t, 11f, 0.5f, 0.9f, heavy, military);
+                    Add(t, "coin", 50, 130, 15f);
                     Add(t, "kit_medico", 1, 2, 9f);
                     Group(t, 13f, rareMods, 1, 1);
-                    Group(t, 7f, epicMods, 1, 1);
-                    Add(t, "c4", 1, 1, 3f);
+                    Group(t, 5f, epicMods, 1, 1);
                     Add(t, "mochila_paraquedas", 1, 1, 6f);
                     Add(t, "mochila_viagem", 1, 1, 4f);
                     break;
@@ -699,26 +698,23 @@ namespace Ilhado.EditorTools
                     Add(t, "polvora", 4, 10, 14f);
                     Add(t, "picareta", 1, 1, 12f);
                     Add(t, "corda", 2, 5, 10f);
-                    Add(t, "granada", 1, 2, 6f);
-                    Add(t, "c4", 1, 1, 1.4f);
+                    Add(t, "granada", 1, 1, 2f);
                     Add(t, "bandagem", 2, 4, 10f);
-                    Add(t, "coin", 25, 70, 10f);
+                    Add(t, "coin", 8, 24, 12f);
                     Group(t, 4f, uncommonMods, 1, 1);
-                    Group(t, 1.4f, rareMods, 1, 1);
-                    Add(t, "mochila_paraquedas", 1, 1, 5f);
+                    Group(t, 1f, rareMods, 1, 1);
                     break;
                 case "crate_vila":
                     Group(t, 26f, map.pantry, 2, 4);
                     Group(t, 12f, map.drinks, 1, 3);
                     Add(t, "pano", 3, 7, 12f);
-                    Add(t, "coin", 15, 50, 16f);
+                    Add(t, "coin", 8, 24, 16f);
                     Add(t, "bandagem", 1, 3, 10f);
                     Add(t, "corda", 1, 3, 6f);
                     Add(t, "espada_curta", 1, 1, 4f);
                     Add(t, "faca", 1, 1, 5f);
                     Group(t, 5f, map.rareClothing, 1, 1);
                     Group(t, 3f, uncommonMods, 1, 1);
-                    Add(t, "mochila_paraquedas", 1, 1, 3f);
                     break;
                 case "crate_tools":
                     Add(t, "metal", 4, 10, 24f);
@@ -852,7 +848,7 @@ namespace Ilhado.EditorTools
             Add(t, "polvora", 1, 2, 3.5f);
             Group(t, 1.2f, uncommonMods, 1, 1);
             Group(t, 0.3f, rareMods, 1, 1);
-            if (map.id == CavernMap.id) Candeia(t, map, 0f, 0f, 0f, 3f);
+            if (map.id == CavernMap.id) Candeia(t, map, 0f, 3f);
             if (map.id == CavernMap.id) Add(t, "mochila_paraquedas", 1, 1, 0.7f);
             return t;
         }

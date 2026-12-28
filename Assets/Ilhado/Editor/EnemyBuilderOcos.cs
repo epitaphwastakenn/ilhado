@@ -643,7 +643,7 @@ namespace Ilhado.EditorTools
             Dictionary<string, Transform> bones = AddHollow(enemy, "capitao_oco", scale, "peito");
             Body(enemy, "capitao_oco", "Capitão Oco", 480f, 3.6f, 27f);
             Melee(enemy, 2.5f, 0.65f, 1.3f, 2.5f, 4f);
-            Reward(enemy, 45, 90, hollowMap, DropOf("kit_medico", 1, 2, 0.55f), DropOf("metal", 6, 14, 0.8f), DropOf("municao_762", 14, 30, 0.45f), DropOf("municao_556", 18, 36, 0.45f), DropOf("bandagem", 2, 3, 0.6f), DropOf("virote_lume", 2, 5, 0.4f), DropOf("sabre_sineiro", 1, 1, 0.06f), DropOf("lamina_juramento", 1, 1, 0.06f));
+            Reward(enemy, 45, 90, hollowMap, DropOf("kit_medico", 1, 2, 0.55f), DropOf("metal", 6, 14, 0.8f), DropOf("municao_762", 14, 30, 0.45f), DropOf("municao_556", 18, 36, 0.45f), DropOf("bandagem", 2, 3, 0.6f), DropOf("virote_lume", 2, 5, 0.4f), DropOf("montante", 1, 1, 0.06f), DropOf("alabarda", 1, 1, 0.06f));
             enemy.headCenter = new Vector3(0f, 2f, 0.02f);
             enemy.headRadius = 0.225f;
             HollowBody(enemy, 32f, 4.2f, 0.14f, 8.2f, 46f);

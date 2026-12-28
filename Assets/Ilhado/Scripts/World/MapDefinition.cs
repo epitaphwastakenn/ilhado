@@ -133,6 +133,8 @@ namespace Ilhado
         public string shopId;
         public DayNightColors colors = new DayNightColors();
 
+        public float enemyCoins => id == CavernMap.id ? CavernMap.enemyCoins : 1f;
+
         public string LootTableFor(PoiKind kind) => id + "_" + KindKey(kind);
 
         public static string KindKey(PoiKind kind)

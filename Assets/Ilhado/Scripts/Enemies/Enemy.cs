@@ -1428,7 +1428,7 @@ namespace Ilhado
                 lootLuck = killer.stats.Get(StatId.LootLuckPercent);
             }
             int index = 0;
-            int coins = Mathf.RoundToInt(Random.Range(coinMin, coinMax + 1) * coinLuck * rewardMultiplier);
+            int coins = CoinsFor(Random.Range(coinMin, coinMax + 1) * coinLuck * rewardMultiplier, Game.world != null ? Game.world.map : null);
             if (coins > 0) Drop(items.Create("coin", coins), origin, index++);
             if (!string.IsNullOrEmpty(lootTableId) && Game.data != null)
             {
@@ -1452,6 +1452,12 @@ namespace Ilhado
             if (current.item == null || Random.value >= current.gunDropChance) return;
             int rounds = current.item.weapon != null ? Random.Range(0, Mathf.Max(1, current.item.weapon.magazineSize / 2) + 1) : 0;
             Drop(new ItemStack(items.IndexOf(current.item), 1, rounds), origin, index);
+        }
+
+        public static int CoinsFor(float amount, MapDefinition map)
+        {
+            int full = Mathf.RoundToInt(amount);
+            return full <= 0 || map == null ? full : Mathf.Max(1, Mathf.RoundToInt(amount * map.enemyCoins));
         }
 
         int Roll(ItemDatabase items, EnemyDrop drop, Vector3 origin, int index)

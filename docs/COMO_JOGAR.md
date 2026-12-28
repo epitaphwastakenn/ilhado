@@ -349,7 +349,7 @@ Cada mapa tem uma, e cada uma tem um lugar principal enorme para explorar por de
 Um mundo oco debaixo das ilhas. Não tem sol: quem ilumina tudo é **O Véu**, o cristal gigante no meio do lago, que serve de referência de quase qualquer canto do mapa. De noite a luz dele baixa, e os cogumelos e cristais brilham mais.
 
 - **Subir e descer:** o mapa é feito de patamares. As **correntes de lume**, colunas de luz ao pé dos paredões, levantam você até o andar de cima, e por 4 segundos depois delas a queda não machuca. Paraquedas é achado comum, e há estradas para carro.
-- **Castelos:** a **Cidadela Oca** no alto, a **Ponte das Sentinelas** sobre a Garganta e o **Castelo Afundado** na beira do lago. Os baús nobres são os melhores.
+- **Castelos:** a **Cidadela Oca** no alto, a **Ponte das Sentinelas** sobre a Garganta e o **Castelo Afundado** na beira do lago. Os **baús do castelo** têm armas incomuns e raras, e os poucos **baús nobres**, de veludo e ouro, são os melhores fora da Zona Morta e dos chefes.
 - **Vila Candeia:** casas, feira e a loja da **Vesta**, que vende tocha, paraquedas, a Besta Pesada, o Arcabuz de Cristal e a munição dos dois. Lâmina e magia ela não vende, mas compra as que você achar.
 - **Terraço de Ferro:** a base militar da Meridiano, com armas de fogo e chance de blindado ou helicóptero.
 - **Outros lugares:** Campos de Geodo, Bosque Fúngico, minas, torres, santuários e acampamentos de escavadores.
@@ -378,7 +378,9 @@ Um mundo oco debaixo das ilhas. Não tem sol: quem ilumina tudo é **O Véu**, o
 | Besta Pesada | Um virote por vez, que crava e logo explode em luz. Usa Virote de Lume |
 | Arcabuz de Cristal | Escopeta de estilhaços que quicam uma vez. Usa Estilhaço de Geodo |
 
-As três mágicas não usam munição: a energia volta sozinha. Lâminas e magia saem dos castelos, da Estação Nadir, dos altares e dos baús de chefe. A Besta também aparece na vila, e o Arcabuz, na vila e nas minas.
+As três mágicas não usam munição: a energia volta sozinha. Lâminas e magia só saem do **baú de chefe** do Abismo. A Besta Pesada e o Arcabuz aparecem nos castelos e, com pouca chance, em caixa de madeira.
+
+No Abismo, o que a caixa parece é o que ela tem: caixa de madeira dá comida, material, munição e arma simples; caixa militar, equipamento de guerra; baú do castelo, arma boa; baú nobre, o melhor. Os inimigos de lá são muitos e largam metade das moedas.
 
 ## Chefes e altares
 
