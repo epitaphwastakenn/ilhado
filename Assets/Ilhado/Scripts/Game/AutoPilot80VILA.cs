@@ -7,8 +7,6 @@ namespace Ilhado
 {
     public static class AutoPilot80VILA
     {
-        const float townTurn = 13.5f;
-
         struct View
         {
             public string piece;
@@ -67,11 +65,7 @@ namespace Ilhado
             anchor.Value += world.cycleTime - wanted;
         }
 
-        static View Town(string name, float ex, float ey, float ez, float lx, float ly, float lz, float fov = 66f)
-        {
-            Quaternion turn = Quaternion.Euler(0f, townTurn, 0f);
-            return new View { piece = "vila", name = name, eye = turn * new Vector3(ex, ey, ez), look = turn * new Vector3(lx, ly, lz), fov = fov };
-        }
+        static View Town(string name, float ex, float ey, float ez, float lx, float ly, float lz, float fov = 66f) => new View { piece = "vila", name = name, eye = new Vector3(ex, ey, ez), look = new Vector3(lx, ly, lz), fov = fov };
 
         static View Base(string name, float ex, float ey, float ez, float lx, float ly, float lz, float fov = 66f) => new View { piece = "ferro", name = name, eye = new Vector3(ex, ey, ez), look = new Vector3(lx, ly, lz), fov = fov };
 
@@ -80,19 +74,15 @@ namespace Ilhado
             var views = new List<View>
             {
                 Town("cima", -95f, 78f, 60f, -4f, 2f, 0f, 52f),
-                Town("lago", -150f, 20f, 30f, 0f, 10f, 0f, 48f),
-                Town("portao", -20f, 1.75f, 96f, -14f, 6f, 60f),
-                Town("rua", -13.6f, 1.75f, 46f, -4f, 5f, 18f),
-                Town("praca", -42f, 1.75f, -9f, 0f, 7f, 4f),
-                Town("praca2", -20f, 1.75f, -20f, -22f, 4f, 10f),
-                Town("escadaria", -8f, 1.75f, 0.6f, 40f, 16f, 0f),
-                Town("cima_rua", 21.4f, 5.75f, 57f, 24f, 7f, 20f),
-                Town("alto", 38f, 10.7f, 12f, 56f, 16f, -2f),
-                Town("da_capela", 37.4f, 10.8f, 5.6f, -60f, -6f, -4f),
-                Town("mirante", -52f, 1.75f, 6f, -80f, 3f, -4f),
-                Town("norte", 12f, 1.75f, -52f, 4f, 4f, -22f),
-                Town("moinho", 22f, 5.75f, -9f, 31f, 6f, -18f),
-                Town("torre", 41f, 33f, 6f, -30f, 4f, 10f),
+                Town("chegada", 2.5f, 1.9f, 60f, -1f, 5f, 0f),
+                Town("praca", -3f, 1.9f, 15.5f, 6f, 3.4f, -14f),
+                Town("praca2", 4f, 1.9f, -15.5f, -10f, 4f, 10f),
+                Town("capela", -20f, 1.9f, -1f, -55f, 6f, 2f),
+                Town("mestre", 20f, 1.9f, 1f, 50f, 4.5f, 0f),
+                Town("lago", 58f, 2f, -22f, 36f, 2.5f, -48f),
+                Town("banca", 3.2f, 1.8f, -3.4f, 10.2f, 1.8f, -9.6f),
+                Town("sul", -2.5f, 1.9f, -78f, 1f, 5f, -20f),
+                Town("coreto", 30f, 2f, 40f, 46f, 2.5f, 46f),
                 Base("cima", -76f, 46f, 66f, 0f, 6f, -6f, 56f),
                 Base("portao", 3f, 1.75f, 66f, -2f, 5f, 40f),
                 Base("avenida", 0.4f, 1.75f, 40f, 0f, 9f, 0f),

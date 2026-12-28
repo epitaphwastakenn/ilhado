@@ -50,8 +50,10 @@ def vila_ferraria():
     lar.teto('lanterna_teto', -8.4, -0.6)
     lar.saque(-9.2, 0.6, 'Living')
     o.poe('pilha_lenha', -8.4, -4.7, 180)
+    for x, z in ((-8.5, 2.73), (-3.2, 4.13), (3.2, 4.13)): lanterna_fora(o, x, z, 0)
     o.calcada([(0, 4.4), (0, 9)], 4.0)
     o.vistas += [('frente', (8, 1.8, 17), (0, 3.2, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -105,6 +107,7 @@ def casa_velas():
     o.poe('canteiro', 7.8, 3.1)
     o.poe('barril', 0.0, -4.9)
     o.vistas += [('frente', (-7, 1.8, 17), (0.5, 3.6, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -151,6 +154,7 @@ def casa_botica():
     o.poe('banco_jardim', 7.4, -2.3, 0)
     o.calcada([(5.7, 0), (6.6, -0.6), (8.4, -0.6)], 1.2)
     o.vistas += [('frente', (6, 1.8, 17), (1.0, 4.6, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -216,6 +220,7 @@ def casa_padeiro():
     frente.encosta('lanterna_parede', 's', 1.0, y=1.9)
     for x in (3.9,): frente.poe('barril', x, 4.7)
     o.vistas += [('frente', (-6, 1.8, 17), (2, 4, 0)), ('terraco', (10.2, 5.8, 3.4), (5, 5.2, -2))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -275,6 +280,7 @@ def casa_tecela():
     for z in (-6.0, -7.6): o.poe('varal', -1.8, z)
     o.poe('canteiro', 7.8, 8.4)
     o.vistas += [('frente', (-6, 1.8, 18), (2.5, 3, 0)), ('quintal', (-7, 1.8, -13), (2, 2.4, -2))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -327,6 +333,7 @@ def casa_pescador():
     deque.encosta('lanterna_parede', 's', 1.5, y=1.8)
     deque.poe('lanterna_poste', -4.9, 8.6)
     o.vistas += [('frente', (-9, 1.8, 19), (1, 2.8, 0)), ('deque', (-4.6, 1.85, 7.6), (6, 1.4, 5))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -377,9 +384,11 @@ def casa_guarda():
     guar.teto('lanterna_teto', 8.0, -0.8)
     guar.caixa_saque('vila', 'l', 1.4)
     guar.saque(6.4, 0.2, 'General')
+    for x in (0.45, 3.4): lanterna_fora(o, x, 3.93, 0)
     o.poe('alvo', 8.0, -8.0, 0)
     o.poe('boneco_treino', 5.2, -6.6, 180)
     o.vistas += [('frente', (-6, 1.8, 18), (3, 5, 0)), ('topo', (-3.0, 10.05, -3.2), (3, 9.4, 2.5))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -414,7 +423,7 @@ def casa_alta():
     for a, b in (('sala', 'quarto'), ('quarto', 'sotao')): c.escada(a, b, 3.25, 0.65, 's', 1.5, 'U', 'madeira', 'd', 'madeira')
     sala.encosta('fogao_lenha', 'o', -2.4)
     chamine(c, sala, 'o', -2.4, 14.6)
-    sala.encosta('pia_pedra', 's', -2.7)
+    sala.encosta('pia_pedra', 's', -2.42)
     m = sala.poe('mesa_redonda', -2.4, 0.8)
     em_volta(sala, m, 'df')
     posta(o, m, (('jarro', 0, 0), ('caneca', 0.3, 0.1)))
@@ -441,7 +450,29 @@ def casa_alta():
     frente.encosta('lanterna_parede', 's', 0.4, y=1.9)
     frente.poe('banco_jardim', 2.2, 4.8)
     o.vistas += [('frente', (7, 1.8, 19), (0, 6, 0)), ('sacada', (-3.8, 5.75, 5.6), (4, 5.0, 5.6))]
+    acende_janelas(o)
     o.termina()
+
+
+def roda_viva(o, x, y, z, R=1.55):
+    n = 12
+    ponto = lambda a, r, u: (u, math.cos(a) * r, math.sin(a) * r)
+    b = bloco('moinho_roda')
+    with b.frame(x, y, z):
+        k = b.k
+        for u in (-0.36, 0.36):
+            for i in range(n): k.rings([[ponto(q, r, u + s) for r, s in ((R - 0.26, -0.045), (R - 0.02, -0.045), (R - 0.02, 0.045), (R - 0.26, 0.045))] for q in (math.tau * i / n, math.tau * (i + 1) / n)], 'PlankDark', (False, False))
+            for i in range(6): k.tube(ponto(math.tau * i / 6, 0.12, u), ponto(math.tau * i / 6, R - 0.2, u), 0.055, sides=5, color='WoodDark')
+        for i in range(n): k.rings([[ponto(math.tau * (i + 0.5) / n + s, r, u) for r, s in ((R - 0.3, 0.0), (R + 0.04, 0.12), (R + 0.055, 0.15), (R - 0.28, 0.035))] for u in (-0.31, 0.31)], 'PlankLight')
+        k.tube((-0.42, 0, 0), (0.42, 0, 0), 0.17, sides=10, color='WoodDark')
+    spot('gira', x, y, z, 90, (16, 1, 0), 'moinho_roda')
+    e = bloco('engenho')
+    with e.frame(x, y, z):
+        e.d.tube((-0.95, 0, 0), (0.86, 0, 0), 0.09, sides=8, color='BarkDark')
+        for s in (-1, 1): e.d.viga((0.66, -y - 0.9, s * 0.95), (0.66, 0.05, s * 0.06), 0.14, 0.14, 'BarkDark') if hasattr(e.d, 'viga') else e.d.tube((0.66, -y - 0.9, s * 0.95), (0.66, 0.05, s * 0.06), 0.09, sides=5, color='BarkDark')
+        e.d.tijolo(0.56, -0.2, -0.24, 0.76, -0.09, 0.24, 'WoodDark')
+        e.casco([(u, math.cos(math.tau * i / 12) * R, math.sin(math.tau * i / 12) * R) for i in range(12) for u in (-0.4, 0.4)])
+        e.casco([(u, v, w) for u in (0.4, 0.78) for v, w in ((-y - 0.3, -0.95), (-y - 0.3, 0.95), (0.1, -0.12), (0.1, 0.12))])
 
 
 @casa
@@ -469,7 +500,7 @@ def casa_moinho():
         c.janela('celeiro', 's', x, 1.8, 1.6)
     c.janela('celeiro', 'l', 0, 2.2, 1.7)
     c.solido(4.7, 4.95, -0.5, 0.5, 0.9, 1.9, 'WoodDark', fora=True)
-    o.poe('roda_moinho', 5.65, 0, 0, y=-0.35, livre=True)
+    o.depois.append(lambda: roda_viva(o, 5.62, 1.32, 0.0))
     mos.poe('mo_moinho', 2.4, -0.4)
     mos.encosta('sacos_pilha', 's', 0.0)
     mos.encosta('saco_farinha', 'o', 0.6)
@@ -492,8 +523,10 @@ def casa_moinho():
     celeiro.saque(-1.2, 1.2, 'Farm')
     patio.poe('pilha_lenha', -6.4, -3.7)
     patio.encosta('lanterna_parede', 'l', 0.4, y=1.8)
+    for x in (-1.2, 2.18): lanterna_fora(o, x, 4.23, 0)
     o.poe('carroca', -1.6, 8.0, 60)
     o.vistas += [('frente', (9, 1.8, 17), (-1, 4, 0)), ('roda', (15, 1.8, 5), (4, 3, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -541,6 +574,7 @@ def casa_simples():
     o.calcada([(0, 6.6), (0, 10.0)], 1.8)
     o.poe('poco', -8.2, 6.0)
     o.vistas += [('frente', (7, 1.8, 17), (-1, 3, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -579,6 +613,7 @@ def vila_trailer():
     for x in (-2.6, 2.6): esc.teto('luminaria_teto', x, 0)
     esc.saque(-1.2, 0.4, 'Office')
     esc.saque(2.4, -0.6, 'Office')
+    for x in (-1.6, 1.6): deque.encosta('luminaria_parede', 's', x, y=1.95)
     o.poe('gerador', 7.0, 0.6, 90)
     o.poe('tambor', 6.8, -1.4)
     o.poe('tambor', 7.5, -1.6)
@@ -595,6 +630,7 @@ def vila_trailer():
         b.k.tube((-5.2, 0.35, 0), (-7.0, 0.35, 0), 0.08, None, 6, 'SteelGrayDark')
     o.depois.append(rodas)
     o.vistas += [('frente', (-7, 1.8, 14), (0, 1.8, 0))]
+    acende_janelas(o)
     o.termina()
 
 

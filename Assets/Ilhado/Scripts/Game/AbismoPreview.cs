@@ -248,6 +248,10 @@ namespace Ilhado
         static void Skins(AbismoSet set, Transform root, Dictionary<string, Block> blocks, PoiGenerator owner)
         {
             Material crystal = System.Array.Find(Resources.FindObjectsOfTypeAll<Material>(), material => material.name == "CristalDaZona");
+            Shader ripples = Shader.Find("Ilhado/PieceWater");
+            Material water = ripples != null ? new Material(ripples) : owner.material;
+            var stained = new Material(owner.glassMaterial);
+            stained.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.55f));
             var skins = new List<AbismoSet.Skin>();
             foreach (KeyValuePair<string, Block> pair in blocks)
             {
@@ -261,8 +265,8 @@ namespace Ilhado
                 GameObject host = Child(pair.Key, root);
                 host.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var shown = host.AddComponent<MeshRenderer>();
-                bool shining = block.kind == "brilho" || block.kind == "vidro";
-                shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "cristal" && crystal != null ? crystal : owner.material;
+                bool shining = block.kind == "brilho" || block.kind == "vidro" || block.kind == "vitral" || block.kind == "agua";
+                shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "vitral" ? stained : block.kind == "agua" ? water : block.kind == "cristal" && crystal != null ? crystal : owner.material;
                 shown.shadowCastingMode = !shining && block.layer == AbismoSet.shellLayer ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
                 skins.Add(new AbismoSet.Skin { renderer = shown, layer = block.layer, block = block.name });
             }

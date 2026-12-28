@@ -94,6 +94,58 @@ def cercado(o, pts, abre=()):
             o.poe('cerca', x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, yaw)
 
 
+@peca('poste_varal', 0.44, 0.44, 4.7, solido=[(-0.14, 0, -0.14, 0.14, 4.7, 0.14)])
+def poste_varal(b):
+    k = b.k
+    k.tijolo(-0.22, -0.3, -0.22, 0.22, 0.24, 0.22, 'CastleStoneDark')
+    k.tijolo(-0.09, 0.24, -0.09, 0.09, 4.62, 0.09, 'WoodDark')
+    k.tijolo(-0.14, 4.5, -0.14, 0.14, 4.68, 0.14, 'PlankDark')
+
+
+def lanterninha(b, x, y, z, yaw=0):
+    with b.frame(x, y, z, yaw):
+        b.d.tube((0, -0.16, 0), (0, 0, 0), 0.012, sides=4, color='MetalDark')
+        b.d.tube((0, -0.24, 0), (0, -0.14, 0), 0.15, 0.03, 6, 'MetalDark')
+        b.g.tube((0, -0.46, 0), (0, -0.24, 0), 0.085, 0.1, 6, 'TorchGlow')
+        b.d.tube((0, -0.5, 0), (0, -0.46, 0), 0.12, sides=6, color='MetalDark')
+
+
+def varal_de_luz(o, a, c, cai=0.55, passo=2.2, alto=4.55, luzes=True):
+    def faz():
+        b = bloco('varais')
+        p, q = Vector((a[0], alto, a[1])), Vector((c[0], alto, c[1]))
+        L = (q - p).length
+        ponto = lambda t: p.lerp(q, t) - Vector((0, math.sin(math.pi * t) * cai, 0))
+        b.d.path([ponto(i / 10) for i in range(11)], 0.022, 4, 'Rope', (False, False), True)
+        n = max(1, round(L / passo))
+        for i in range(n):
+            v = ponto((i + 0.5) / n)
+            lanterninha(b, *v, i * 40)
+        v = ponto(0.5)
+        if luzes: spot('luz', v.x, v.y - 0.5, v.z, 0, (8.0, 1.3, 1.5), 'TorchGlow')
+    o.depois.append(faz)
+
+
+def lanterna_fora(o, x, z, yaw, y=1.95, nome='lanterna_parede'): o.poe(nome, x, z, yaw, y=y, alcance=8.0, forca=2.0)
+
+
+def acende_janelas(o):
+    def faz():
+        for c in o.corpos:
+            for f in c.furadas:
+                if f['para'] != 'fora' or f['tipo'] not in ('janela', 'janela_arco', 'janela_reta'): continue
+                x, z, yaw = f['frente']
+                w, lo, hi, fundo = f['w'], f['lo'] + 0.03, f['hi'] - flecha(f) - 0.03, -f['t'] / 2 + 0.07
+                if hi - lo < 0.4: hi = f['lo'] + (f['hi'] - f['lo']) * 0.5
+                b = bloco(c.salas[f['de']].bloco)
+                with b.frame(c.x, c.y0, c.z, c.yaw), b.frame(x, 0, z, yaw):
+                    for s in (-1, 1):
+                        u0, u1 = sorted((s * (w / 2 - 0.02), s * w * 0.3))
+                        b.g.quad((u0, lo, fundo), (u1, lo, fundo), (u1, hi, fundo), (u0, hi, fundo), 'TorchGlow')
+                        b.d.quad((u1, lo, fundo - 0.02), (u0, lo, fundo - 0.02), (u0, hi, fundo - 0.02), (u1, hi, fundo - 0.02), 'CastleBanner')
+    o.depois.append(faz)
+
+
 pecas = {}
 
 

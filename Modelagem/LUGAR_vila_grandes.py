@@ -100,6 +100,7 @@ def vila_estalagem():
     corredor.teto('lanterna_teto', 5.4, -2.6)
     corredor.teto('lanterna_teto', -4.6, -2.6)
     alpe.encosta('lanterna_parede', 's', 1.0, y=1.9)
+    alpe.encosta('lanterna_parede', 's', -5.6, y=1.9)
     for x, z in ((-4.3, 5.42), (4.2, 5.42)): alpe.poe('banco_jardim', x, z)
     arm = canto.poe('mesa_redonda', 10.2, 4.4)
     em_volta(canto, arm, 'edt')
@@ -110,6 +111,7 @@ def vila_estalagem():
     o.poe('pilha_lenha', 4.0, -5.5, 180)
     o.poe('barril', 6.9, -5.6)
     o.vistas += [('frente', (3, 1.8, 19), (2.5, 4.5, 0)), ('sacada', (-5.6, 5.95, 6.1), (6, 5.0, 6.0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -175,6 +177,7 @@ def vila_loja():
     feira.encosta('lanterna_parede', 'l', 3.3, y=1.9)
     for x in (-4.9, 4.9): frente.poe('barril', x, 5.4)
     o.vistas += [('frente', (-6, 1.8, 17), (-1.5, 4.5, 0))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -234,9 +237,12 @@ def vila_capela():
     coro.saque(8.2, -0.4, 'Church')
     nave.caixa_saque('vila', 'o', -8.6)
     for x in (-3.6, 3.6): o.poe('canteiro', x, 6.3)
+    for x in (-2.15, 2.15, 9.2): lanterna_fora(o, x, 5.53, 0)
+    lanterna_fora(o, 5.13, -9.85, 90)
     for x in (-2.2, 2.2): o.poe('cristal_lume_b', x, 8.2)
     o.calcada([(0, 6.0), (0, 12)], 3.0)
     o.vistas += [('frente', (-7, 1.8, 24), (2.5, 7.5, 0)), ('coro', (7.4, 5.95, 3.4), (-1, 2.0, -5)), ('sinos', (6.4, 10.05, -0.9), (10, 9.3, 4))]
+    acende_janelas(o)
     o.termina()
 
 
@@ -332,6 +338,7 @@ def casa_mestre():
     portico.encosta('lanterna_parede', 's', 1.5, y=1.9)
     for x in (-10.6, -8.2, 7.0): o.poe('canteiro', x, 5.1 if x < 0 else 4.1)
     o.vistas += [('frente', (-4, 1.8, 21), (-0.5, 5, 0)), ('galeria', (-5.9, 5.95, -2.8), (-11, 2.0, 1.5)), ('terraco', (11, 5.95, 2.4), (5, 5.2, -2))]
+    acende_janelas(o)
     o.termina()
 
 
