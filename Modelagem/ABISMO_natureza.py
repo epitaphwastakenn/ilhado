@@ -72,13 +72,7 @@ def manchas(rng, r, n=9):
 
 
 def musgo(b, x, y, z, r=1.0, seed=1, cores=('CavernMossDark', 'CavernMoss', 'CavernGrass'), tufos=5, camada='d'):
-    rng = random.Random(seed)
-    k = getattr(b, camada)
-    for i, cor in enumerate(cores):
-        f = (1.0, 0.72, 0.4)[i % 3]
-        dx, dz = rng.uniform(-0.15, 0.15) * r, rng.uniform(-0.15, 0.15) * r
-        k.pol([(x + dx + u, y + 0.014 + i * 0.008, z + dz + w) for u, w in manchas(rng, r * f)], cor)
-    capim(b, x, y, z, r * 0.8, tufos, seed, camada=camada)
+    capim(b, x, y, z, r * 0.8, tufos + 4, seed, camada=camada)
 
 
 def capim(b, x, y, z, r=0.6, n=6, seed=1, alto=0.34, cores=('CavernGrass', 'CavernMoss', 'CavernGrassTip'), camada='d'):
