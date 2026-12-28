@@ -74,7 +74,7 @@ acesas = [False]
 def tochas_reais(forca=1.0, limite=44): acesas[0] = True
 
 
-def lampadas_perto(olho, alvo_, forca=1.0, limite=44):
+def lampadas_perto(olho, alvo_, forca=1.0, limite=12):
     scene = bpy.context.scene
     for o in [o for o in scene.objects if o.type == 'LIGHT' and o.name.startswith('lampada')]:
         dados = o.data
@@ -92,12 +92,15 @@ def lampadas_perto(olho, alvo_, forca=1.0, limite=44):
         if d.dot(frente) < -alcance: continue
         lista.append((d.length - alcance, o, c, alcance))
     lista.sort(key=lambda q: q[0])
-    for _, o, c, alcance in lista[:limite]:
+    try: scene.eevee.taa_render_samples = 6
+    except AttributeError: pass
+    for n, (_, o, c, alcance) in enumerate(lista[:limite]):
         data = bpy.data.lights.new('lampada', 'POINT')
         cor = palette[c[1]] if c[0] == 'luz' else palette['TorchGlow']
         data.color = tuple(linear(q) for q in cor)
         data.energy = 2.9 * alcance * alcance * forca * (float(c[4]) / 2 if c[0] == 'luz' else 1.0)
         data.shadow_soft_size = 0.12
+        data.use_shadow = n < 3
         data.use_custom_distance = True
         data.cutoff_distance = alcance * 1.6
         q = bpy.data.objects.new('lampada', data)

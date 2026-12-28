@@ -191,7 +191,7 @@ namespace Ilhado
 
         static readonly Collider[] touched = new Collider[24];
 
-        static bool Flat(float radius, out Vector3 spot)
+        internal static bool Flat(float radius, out Vector3 spot)
         {
             TerrainGenerator terrain = Game.terrain;
             spot = Vector3.zero;

@@ -328,34 +328,38 @@ class Obra:
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto', 'corpo;'))])
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
-        if fotos and '-semfoto' not in args(): self.fotografa(salas, escadas)
+        if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 
-    def fotografa(self, salas, escadas):
+    def fotografa(self, salas, escadas, so_lista=False):
         so = next((a[4:] for a in args() if a.startswith('-so=')), None)
-        acende_materiais()
-        chao_foto(cor='CavernRock')
+        if not so_lista:
+            acende_materiais()
+            chao_foto(cor='CavernRock')
         alcance = max([8.0] + [math.hypot(v[0], v[1]) for q in self.itens for v in q.pol] + [math.hypot(c.x, c.z) + max(map(abs, c.B if c.polar else (*c.A, *c.B))) * (1 if c.polar else 1.2) for c in self.corpos])
         alto = max([3.0] + [c.y0 + float(c.Y[-1]) for c in self.corpos] + [q.y1 for q in self.itens])
         pasta_ = 'oficina/%s/' % self.nome
         velhas = os.path.join(shots, pasta_)
-        if os.path.isdir(velhas) and not so:
+        if os.path.isdir(velhas) and not so and not so_lista:
             for f in os.listdir(velhas): os.remove(os.path.join(velhas, f))
-        n = 0
+        n, lista = 0, []
 
         def tira(nome, olho, alvo_, lente=20):
             nonlocal n
             if so and so not in nome: return
+            lista.append('%s;%s;%d' % (nome, ';'.join('%.2f' % v for v in (*olho, *alvo_)), 62 if lente > 17 else 76))
+            if so_lista: return
             foto(pasta_ + nome, olho, alvo_, lente, (800, 500))
             n += 1
-        ambiente('estudio')
-        tochas_reais()
+        if not so_lista:
+            ambiente('estudio')
+            tochas_reais()
         for i, a in enumerate((25, 115, 205, 295)):
             d = alcance * 1.25 + 5
             tira('0_fora_%d' % i, (math.sin(math.radians(a)) * d, 1.8 + self.terreno(0, d), math.cos(math.radians(a)) * d), (0, alto * 0.42, 0), 20)
         tira('0_alto', (alcance * 1.1, alto + alcance * 0.9, alcance * 1.3), (0, 0, 0), 22)
         for nome, olho, alvo_, *l in self.vistas: tira('1_' + nome, olho, alvo_, l[0] if l else 20)
         livre = lambda p, r=0.35: not any(self.cheio(p[0] + u, p[1], p[2] + v) for u, v in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r))) and not any(o.y0 < p[1] + 0.2 and o.y1 > p[1] - 0.3 and o.lim[0] - 0.25 < p[0] < o.lim[1] + 0.25 and o.lim[2] - 0.25 < p[2] < o.lim[3] + 0.25 for o in self.itens)
-        ambiente('interior')
+        if not so_lista: ambiente('interior')
         for s in salas:
             if s['ceu']: continue
             w, d = (s['raio'] * 1.3, s['raio'] * 1.3) if s['raio'] else (s['w'], s['d'])
@@ -376,4 +380,5 @@ class Obra:
             p, q = e['pe'], e['topo']
             tira('3_%s_%s_sobe' % (e['corpo'], e['para']), (p[0], p[1] + 1.65, p[2]), e['rumo'] or (q[0], q[1] + 0.8, q[2]), 15)
             tira('3_%s_%s_desce' % (e['corpo'], e['para']), (q[0], q[1] + 1.65, q[2]), (p[0], p[1] + 0.8, p[2]) if not e['rumo'] or math.dist(p, q) > 4.6 else (e['rumo'][0], p[1] + 2.6, e['rumo'][2]), 15)
-        print('FOTOS', n, 'em shots/blender/' + pasta_)
+        if not so: open(os.path.join(root, 'Logs', 'oficina', self.nome + '_vistas.txt'), 'w', encoding='utf8').write('\n'.join(lista) + '\n')
+        if n: print('FOTOS', n, 'em shots/blender/' + pasta_)
