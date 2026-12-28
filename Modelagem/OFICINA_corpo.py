@@ -5,13 +5,13 @@ import numpy as np
 
 estilos.update({
     'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.16, relevo=0.0, alto=0.02),
-    'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterOchre'), raros=('Concrete',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.06, relevo=0.0, alto=0.02),
+    'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterWhite'), raros=('PlasterWhite',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.06, relevo=0.0, alto=0.02),
     'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('LabTeal',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.12, relevo=0.0, alto=0.02),
-    'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('Rust',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.14, relevo=0.1, alto=0.03),
+    'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('MetalPlateDark',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.14, relevo=0.1, alto=0.03),
     'rocha': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='WoodDark', vao='CavernRock', fiada=0.9, pedra=(0.9, 2.2), tinta=0.3, relevo=0.35, alto=0.1)})
 pisos.update({
     'concreto': dict(lado=(2.0, 2.0), tons=('ConcreteDark', 'Concrete'), chance=0.25),
-    'vinil': dict(lado=(0.6, 0.6), tons=('FloorTile', 'LabWhite'), chance=0.35),
+    'vinil': dict(lado=(1.0, 1.0), xadrez=('FloorTile', 'Concrete'), falta=0.0),
     'grade': dict(lado=(1.0, 0.5), tons=('SteelGrayDark', 'MetalPlateDark'), chance=0.4)})
 cor_piso = {'laje': 'CastleStoneDark', 'lajota': 'CastleStone', 'nobre': 'CastleStoneLight', 'xadrez': 'CastleStone', 'tabua': 'PlankDark', 'cripta': 'CavernRockLight', 'patio': 'CastleStoneDark', 'concreto': 'Concrete', 'vinil': 'FloorTile', 'grade': 'MetalPlate'}
 materiais_escada = {'pedra': ('CastleStoneLight', 'CastleStone'), 'madeira': ('PlankLight', 'WoodDark'), 'ferro': ('MetalPlate', 'MetalPlateDark'), 'concreto': ('Concrete', 'ConcreteDark')}

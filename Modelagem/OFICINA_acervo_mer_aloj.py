@@ -2,7 +2,10 @@ from OFICINA_mer_base import *
 
 
 @mer('beliche_aco', 2.07, 1.15, 1.77, frente=0.7, variantes=2)
-def belicheAco(p, rng, i): velha(p, rng, ZM_moveis.beliche, yaw=90, manta=('ClothOlive', 'ClothNavy')[i], arrumada=True)
+def belicheAco(p, rng, i):
+    velha(p, rng, ZM_moveis.beliche, yaw=90, manta=('ClothOlive', 'ClothNavy')[i], arrumada=True)
+    manta = p.k.slots.index(('ClothOlive', 'ClothNavy')[i])
+    for v in {v for f in p.k.bm.faces if f.material_index == manta for v in f.verts}: v.co.y -= 0.005
 
 
 @mer('armario_vestiario', 0.88, 0.54, 1.92, frente=0.7, variantes=2)

@@ -13,6 +13,7 @@ namespace Ilhado
         const string towerPiece = "ferro_lance";
         const string cabinPiece = "ferro_cabine";
         const string stationPiece = "ferro_topo";
+        const string gatePiece = "ferro_cancela";
         const float section = 32f;
         const float roofGap = 11.5f;
         const float cruise = 7.5f;
@@ -24,12 +25,17 @@ namespace Ilhado
         const float cabinTall = 2.95f;
         const float jump = 4f;
         const float earshot = 60f;
+        const float gateLift = 2.5f;
+        const float gateSpeed = 1.6f;
+        const float gateFront = 2.5f;
         static readonly Vector3 winchPlace = new Vector3(11.6f, 1f, -0.6f);
 
         sealed class Cabin
         {
             public Transform body;
             public float level;
+            public Transform gate;
+            public float open;
             public SoundLoop hum;
         }
 
@@ -91,7 +97,7 @@ namespace Ilhado
             host.transform.SetParent(b.root, false);
             host.transform.SetPositionAndRotation(foot, facing);
             var lift = host.AddComponent<AbismoLift>();
-            lift.Assemble(cabin, height, spot.size.x);
+            lift.Assemble(cabin, AbismoLibrary.PieceFor(gatePiece), height, spot.size.x);
             var goal = top.GetComponent<AbismoSet>();
             lift.Loop(goal);
             yield return LoadPause.Run(PoiAbismo.Furnish(b, owner, top, foot + Vector3.up * height, yaw, depth + 1));
@@ -112,7 +118,7 @@ namespace Ilhado
             return lowest;
         }
 
-        void Assemble(GameObject prefab, float tall, float side)
+        void Assemble(GameObject prefab, GameObject gatePrefab, float tall, float side)
         {
             height = tall;
             travel = height / cruise + ease;
@@ -129,7 +135,13 @@ namespace Ilhado
                 float level = i == 0 ? 0f : height;
                 piece.transform.localPosition = new Vector3(i == 0 ? -side : side, level, 0f);
                 PoiAbismo.Unshade(piece);
-                cabins[i] = new Cabin { body = piece.transform, level = level };
+                cabins[i] = new Cabin { body = piece.transform, level = level, open = i };
+                if (gatePrefab == null) continue;
+                GameObject barrier = Instantiate(gatePrefab, transform);
+                barrier.name = gatePrefab.name + " " + (i + 1);
+                barrier.transform.localPosition = new Vector3(piece.transform.localPosition.x, height + cabins[i].open * gateLift, 0f);
+                PoiAbismo.Unshade(barrier);
+                cabins[i].gate = barrier.transform;
             }
         }
 
@@ -178,6 +190,7 @@ namespace Ilhado
             Hum(ref winchHum, winch, speed);
             Move(cabins[0], level, speed, motor);
             Move(cabins[1], height - level, speed, motor);
+            foreach (Cabin cabin in cabins) Swing(cabin, motor);
             if (looping && motor != null && local.isAlive) Watch(local, motor);
         }
 
@@ -197,6 +210,22 @@ namespace Ilhado
             if (!close) return;
             Physics.SyncTransforms();
             if (rider && step < 0f) motor.Carry(new Vector3(0f, step, 0f));
+        }
+
+        void Swing(Cabin cabin, PlayerMotor motor)
+        {
+            if (cabin.gate == null) return;
+            float goal = cabin.level > height - 0.3f ? 1f : 0f;
+            if (Mathf.Approximately(cabin.open, goal)) return;
+            Vector3 place = cabin.gate.localPosition;
+            if (goal < cabin.open && motor != null)
+            {
+                Vector3 near = transform.InverseTransformPoint(motor.transform.position) - new Vector3(place.x, height, gateFront);
+                if (Mathf.Abs(near.x) < 1.6f && Mathf.Abs(near.z) < 0.6f && near.y > -0.6f && near.y < 2.6f) return;
+            }
+            cabin.open = Mathf.MoveTowards(cabin.open, goal, gateSpeed / gateLift * Time.deltaTime);
+            place.y = height + cabin.open * gateLift;
+            cabin.gate.localPosition = place;
         }
 
         bool Holds(Cabin cabin, Vector3 point, float low, float high)

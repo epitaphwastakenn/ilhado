@@ -102,7 +102,7 @@ def mapaParede(p, rng, i):
         fundo, f = -0.57 + k * 0.007, 1 - k * 0.009
         pol = [(x * f, onda(y, k, x)) for x in xs] + [(xs[-1] * f, fundo), (xs[0] * f, fundo)]
         p.prisma(pol, 'z', 0.008 + k * 0.006, 0.02 + k * 0.006, c)
-    def salao(pts, cor, z): p.prisma(pts, 'z', 0.03, z, cor)
+    def salao(pts, cor, z): p.prisma(pts, 'z', 0.034, z, cor)
     salao([(-0.05, 0.5), (0.02, 0.5), (0.04, 0.1), (0.3, 0.02), (0.44, -0.12), (0.3, -0.24), (-0.1, -0.26), (-0.34, -0.14), (-0.26, 0.0), (-0.06, 0.1)], 'CavernRockDark', 0.046)
     salao([(-0.58, -0.32), (-0.3, -0.28), (-0.16, -0.38), (-0.3, -0.48), (-0.6, -0.48)], 'CavernRockDark', 0.046)
     p.prisma([(-0.2, -0.2), (0.24, -0.19), (0.2, -0.235), (-0.12, -0.245)], 'z', 0.036, 0.053, 'LumeTeal')

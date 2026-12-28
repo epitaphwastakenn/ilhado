@@ -233,7 +233,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
     with b.frame(f['c'], 0, 0):
         if tipo in arcos: timpanos(b, f, t, ef, ed, solido, lados)
         if tipo == 'vao': return
-        ornado = f.get('ornado', not cor.startswith(('Wood', 'Plank', 'Roof')))
+        ornado = f.get('ornado', not cor.startswith(('Wood', 'Plank', 'Roof', 'Steel', 'Metal')))
         for volta, letra, c, e in ((0, 'f', cor, ef), (180, 'd', dentro_cor, ed)):
             if letra not in lados: continue
             with b.frame(0, 0, 0, volta):
@@ -252,14 +252,14 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
                         if grande:
                             q = dict(f, w=w + larg * 2.3, hi=hi + larg * 1.3)
                             aro_faixa(b.d, caminho_vao(q, 6), m, 0.16, sai * 1.6, 'CastleStoneDark' if c != 'CastleStoneDark' else 'CastleStone')
-                elif tipo in ('janela', 'janela_arco', 'vazia', 'quebrada', 'vitral'):
+                elif tipo in ('janela', 'janela_arco', 'janela_reta', 'vazia', 'quebrada', 'vitral'):
                     larg = f.get('larg', min(0.24, 0.1 + w * 0.09))
                     aro_faixa(b.d, caminho_vao(f), m, larg, 0.07 if letra == 'f' else 0.045, c)
                     soleira(b.d, f, m, 0.17 if letra == 'f' else 0.08, c, 0.14, larg + 0.05)
                     if letra == 'f' and ornado and w > 1.45: aro_faixa(b.d, caminho_vao(dict(f, w=w + larg * 2 + 0.02, hi=hi + larg, lo=hi - flecha(f) - 0.25), 4), m, 0.1, 0.14, ef['base'] if ef['base'] != c else 'CastleStoneDark')
                 elif tipo in ('seteira', 'grade'):
                     aro_faixa(b.d, caminho_vao(f), m, 0.13 if tipo == 'seteira' else 0.16, 0.05, c)
-        if tipo in ('janela', 'janela_arco'):
+        if tipo in ('janela', 'janela_arco', 'janela_reta'):
             aceso = f.get('aceso', True)
             if 'd' in lados and not f.get('cego'): b.v.pol([(x, y, 0.015) for x, y in reversed(caminho_vao(f))], 'Glass')
             else:
@@ -274,7 +274,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
         elif tipo == 'vitral': vitral(b, f, 0.0, rng, f.get('cores', ('LumeBlue', 'LumeBlueDeep', 'VeilBlue', 'LumeCyan', 'LumeViolet')))
         elif tipo == 'grade': barras(b.d, f, t, 'MetalDark', 0.17, 0, True, 0.022)
         elif tipo == 'vazia' and w > 1.1 and f.get('coluna', True): b.k.tijolo(-0.07, lo, -0.1, 0.07, hi - 0.03, 0.1, cor, sem='bc')
-        if solido and tipo in ('janela', 'janela_arco', 'quebrada', 'vitral', 'grade', 'seteira') and not f.get('passa'): b.solido(-w / 2, lo, -0.06, w / 2, hi, 0.06)
+        if solido and tipo in ('janela', 'janela_arco', 'janela_reta', 'quebrada', 'vitral', 'grade', 'seteira') and not f.get('passa'): b.solido(-w / 2, lo, -0.06, w / 2, hi, 0.06)
         if f.get('folha'):
             tipo_folha = 'madeira' if f['folha'] is True else f['folha']
             b.marca('folha', tipo_folha, 0, lo + 0.012, f.get('folha_z', 0.0), f.get('folha_yaw', 0), w - 0.06, hi - lo - 0.05)

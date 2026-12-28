@@ -18,6 +18,8 @@ namespace Ilhado
             public float fov;
         }
 
+        static Vector2 walk;
+
         public static void Register()
         {
             Mode("vilaFotos", Photos);
@@ -30,6 +32,7 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode(flag, (pilot, player, t) =>
             {
+                GameInput.simulatedMove = walk;
                 if (t < 1.5f || !pilot.Once(flag)) return;
                 pilot.StartCoroutine(Then(pilot, run(pilot, player)));
             });
@@ -93,18 +96,15 @@ namespace Ilhado
                 Base("cima", -76f, 46f, 66f, 0f, 6f, -6f, 56f),
                 Base("portao", 3f, 1.75f, 66f, -2f, 5f, 40f),
                 Base("avenida", 0.4f, 1.75f, 40f, 0f, 9f, 0f),
-                Base("heli", -10f, 1.75f, 30f, -34f, 2f, 12f),
-                Base("elevador", -9f, 1.75f, 2f, 2f, 9f, -20f),
-                Base("elevador_alto", 6f, 1.75f, -4f, 0f, 60f, -21f),
-                Base("comando", 10f, 1.75f, 24f, 28f, 4f, 15f),
-                Base("comando_dentro", 26f, 1.95f, 12.6f, 27.4f, 1.4f, 19f, 74f),
-                Base("comando_alto", 30.4f, 5.4f, 9.8f, 25.4f, 4.8f, 18f, 74f),
-                Base("radar", 22f, 1.75f, -4f, 38f, 7f, -14f),
-                Base("mina", -33f, 1.75f, -16f, -46f, 2f, -26f),
-                Base("cilindros", 6f, 1.75f, -28f, 16f, 1.4f, -37f),
-                Base("envase", -4f, 1.75f, 24f, -16f, 3f, 6f),
-                Base("tendas", 17f, 1.75f, 29f, 28f, 1.8f, 40f),
-                Base("torre", 44f, 6.8f, 33f, 0f, 4f, 0f)
+                Base("heli", 18f, 1.75f, -9f, 34f, 1.5f, -21f),
+                Base("elevador", -9f, 1.75f, 0f, 2f, 9f, -20f),
+                Base("comando", 3f, 1.75f, 22f, 27f, 4f, 6f),
+                Base("mapas", 36f, 1.95f, 11f, 29f, 1.2f, 3f, 74f),
+                Base("gabinete", 36f, 5.8f, 11f, 28f, 4.8f, 2f, 74f),
+                Base("oficina", -27f, 1.85f, -7f, -40f, 2.4f, -18f, 74f),
+                Base("refeitorio", -27f, 1.95f, 29f, -34f, 1.2f, 22f, 74f),
+                Base("paiol", -6f, 1.75f, -30f, -14f, 1.8f, -42f),
+                Base("torre", 23.4f, 10.1f, 38.6f, 6f, 5f, 0f)
             };
             var done = new HashSet<string> { "vila", "ferro" };
             foreach (AbismoStand stand in AbismoPlaces.stands)
@@ -194,9 +194,9 @@ namespace Ilhado
             float off = Vector3.Distance(player.transform.position, cabin.position);
             pilot.Note($"{(off < 2.5f && player.vitals.health.Value > health - 0.5f ? "OK" : "FALHA")} subida: jogador a {player.transform.position.y - lift.transform.position.y:0.0} m, a {off:0.0} m da cabine, maior folga {worst:0.00} m, vida {health:0} para {player.vitals.health.Value:0}");
             player.ServerTeleport(player.transform.position, lift.transform.eulerAngles.y);
-            GameInput.simulatedMove = new Vector2(0f, 1f);
+            walk = new Vector2(0f, 1f);
             yield return new WaitForSeconds(0.7f);
-            GameInput.simulatedMove = Vector2.zero;
+            walk = Vector2.zero;
             yield return new WaitForSeconds(0.4f);
             Vector3 walked = Quaternion.Inverse(lift.transform.rotation) * (player.transform.position - lift.station);
             pilot.Note($"{(walked.z > 2.4f && Mathf.Abs(walked.y) < 0.4f ? "OK" : "FALHA")} saída na estação: ({walked.x:0.0}, {walked.y:0.0}, {walked.z:0.0})");
@@ -207,9 +207,9 @@ namespace Ilhado
             player.ServerTeleport(before, lift.transform.eulerAngles.y - 90f);
             yield return new WaitForSeconds(0.5f);
             pilot.DroneShot("galeria", player.eyePosition, lift.returnGate + Vector3.up * 1.4f, 74f, 1000f);
-            GameInput.simulatedMove = new Vector2(0f, 1f);
+            walk = new Vector2(0f, 1f);
             for (float time = 0f; time < 3f && Vector3.Distance(player.transform.position, lift.returnYard) > 4f; time += Time.deltaTime) yield return null;
-            GameInput.simulatedMove = Vector2.zero;
+            walk = Vector2.zero;
             yield return new WaitForSeconds(0.6f);
             float home = Vector3.Distance(player.transform.position, lift.returnYard);
             pilot.Note($"{(home < 4f ? "OK" : "FALHA")} faixa da cota -400 devolve ao pátio: a {home:0.0} m do ponto, vida {player.vitals.health.Value:0}");
