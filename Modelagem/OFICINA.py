@@ -52,7 +52,7 @@ class Obra:
         self.nome, self.pasta, self.titulo = nome, pasta_, titulo
         self.corpos, self.itens, self.erros, self.pontos, self.luzes, self.covas, self.livres, self.vistas, self.depois = [], [], [], [], [], [], [], [], []
         self.passagens, self.passagens_ob, self.duros, self.duros_ob, self.furos, self.frestas = [], [], [], [], [], []
-        self.chao = lambda x, z: 0.0
+        self.chao = self.liso = lambda x, z: 0.0
         self.t = time.time()
 
     def erro(self, *t): self.erros.append(' '.join(str(q) for q in t))
@@ -81,6 +81,22 @@ class Obra:
             f = fundo * k * k * (3 - 2 * k)
             if abs(f) > abs(y): y = f
         return y
+
+    def relevo(self, meio=80.0, passo=0.5):
+        if self.chao is self.liso: return None
+        n = int(meio * 2 / passo) + 1
+        return dict(x0=-meio, z0=-meio, passo=passo, y=[[round(self.chao(-meio + i * passo, -meio + j * passo), 2) for j in range(n)] for i in range(n)])
+
+    def chao_de_foto(self, cor='CavernRock'):
+        r = self.relevo(110.0, 1.0)
+        if not r: return chao_foto(cor=cor)
+        me = bpy.data.meshes.new('chaofoto')
+        n = len(r['y'])
+        pts = [flip @ Vector((r['x0'] + i * r['passo'], self.terreno(r['x0'] + i * r['passo'], r['z0'] + j * r['passo']), r['z0'] + j * r['passo'])) for i in range(n) for j in range(n)]
+        me.from_pydata(pts, [], [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(n - 1) for j in range(n - 1)])
+        me.materials.append(swatch(cor))
+        q = bpy.data.objects.new('chaofoto', me)
+        bpy.context.scene.collection.objects.link(q)
 
     def marca(self, tipo, tag, x, y, z, yaw=0, a=0, b=0, c=0): spot(tipo, x, y, z, yaw, (a, b, c), tag)
 
@@ -335,7 +351,7 @@ class Obra:
                     a, b = e['ponto'](s + g * 0.7, t), e['ponto'](s2 + g2 * 0.7, t2)
                 rumo = c.mundo(e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[0], e['y0'] + 1.9, e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[1]) if e['forma'] != 'curva' else None
                 escadas.append(dict(rumo=rumo, corpo=c.nome, de=e['de'].nome if e['de'] else 'fora', para=e['para'].nome, pe=c.mundo(a[0], e['y0'], a[1]), topo=c.mundo(b[0], e['y1'], b[1])))
-        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, escadas=escadas, covas=self.covas, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas), f, ensure_ascii=False, indent=1)
+        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, escadas=escadas, covas=self.covas, erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta == 'ABISMO/' else ()))])
@@ -364,7 +380,10 @@ class Obra:
         so = next((a[4:] for a in args() if a.startswith('-so=')), None)
         if not so_lista:
             acende_materiais()
-            self.chao_da_foto() if getattr(self, 'agua', None) is not None else chao_relevo(self.terreno) if self.covas else chao_foto(cor='CavernRock')
+            if getattr(self, 'agua', None) is not None: self.chao_da_foto()
+            elif self.chao is not self.liso: self.chao_de_foto()
+            elif self.covas: chao_relevo(self.terreno)
+            else: chao_foto(cor='CavernRock')
         alcance = max([8.0] + [math.hypot(v[0], v[1]) for q in self.itens for v in q.pol] + [math.hypot(c.x, c.z) + max(map(abs, c.B if c.polar else (*c.A, *c.B))) * (1 if c.polar else 1.2) for c in self.corpos])
         alto = max([3.0] + [c.y0 + float(c.Y[-1]) for c in self.corpos] + [q.y1 for q in self.itens])
         pasta_ = 'oficina/%s/' % self.nome

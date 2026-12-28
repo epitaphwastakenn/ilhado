@@ -56,7 +56,12 @@ class Mapa:
         self.x0, self.z0 = math.floor(pts[:, 0].min() - m), math.floor(pts[:, 2].min() - m)
         self.nx, self.nz = int((pts[:, 0].max() + m - self.x0) / passo) + 1, int((pts[:, 2].max() + m - self.z0) / passo) + 1
         X, Z = np.meshgrid(self.x0 + np.arange(self.nx) * passo, self.z0 + np.arange(self.nz) * passo, indexing='ij')
-        chao = self.terreno(X, Z).ravel()
+        self.relevo = bool(self.info.get('relevo'))
+        solo = self.terreno(X, Z)
+        gx, gz = np.gradient(solo, passo)
+        self.ingreme, self.solo = (np.hypot(gx, gz) > 1.45).ravel(), solo.ravel()
+        self.fundo = min(-30.0, float(solo.min()) - 5)
+        chao = solo.ravel()
         cols, lo, hi = [np.arange(self.nx * self.nz)], [np.full(self.nx * self.nz, -60.0)], [chao]
         malhas = [p for p in self.partes if p.campos[0] == 'colisao' and len(p.tris)]
         for p in solidos:
@@ -121,6 +126,14 @@ class Mapa:
 
     def terreno(self, X, Z):
         y = np.zeros_like(X)
+        r = self.info.get('relevo')
+        if r:
+            if not hasattr(self, 'mapa_relevo'): self.mapa_relevo = np.array(r['y'], float)
+            m = self.mapa_relevo
+            u, v = np.clip((X - r['x0']) / r['passo'], 0, m.shape[0] - 1.001), np.clip((Z - r['z0']) / r['passo'], 0, m.shape[1] - 1.001)
+            i, j = u.astype(int), v.astype(int)
+            u, v = u - i, v - j
+            y = m[i, j] * (1 - u) * (1 - v) + m[i + 1, j] * u * (1 - v) + m[i, j + 1] * (1 - u) * v + m[i + 1, j + 1] * u * v
         for cx, cz, hx, hz, fundo, borda, yaw in self.info['covas']:
             a = math.radians(yaw)
             u, v = (X - cx) * math.cos(a) - (Z - cz) * math.sin(a), (X - cx) * math.sin(a) + (Z - cz) * math.cos(a)
@@ -136,7 +149,7 @@ class Mapa:
         return ok & (self.c[i] == col) & (self.h[i] > a) & (self.l[i] < b)
 
     def nos(self, alto):
-        k = np.where((self.teto - self.h >= alto) & (self.h > -30))[0]
+        k = np.where((self.teto - self.h >= alto) & (self.h > self.fundo) & ~(self.relevo & self.ingreme[self.c] & (self.h < self.solo[self.c] + 0.02)))[0]
         i, j = self.c[k] // self.nz, self.c[k] % self.nz
         dentro = (i > 2) & (i < self.nx - 3) & (j > 2) & (j < self.nz - 3)
         k, i, j = k[dentro], i[dentro], j[dentro]
@@ -157,8 +170,8 @@ class Mapa:
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             col = (i + di) * self.nz + j + dj
             teto_meu = self.teto[k]
-            a = np.searchsorted(chave, col * vertical + self.h[k] - 30)
-            for volta in range(6):
+            a = np.searchsorted(chave, col * vertical + self.h[k] - (50 if self.relevo else 30))
+            for volta in range(12 if self.relevo else 6):
                 q = a + volta
                 ok = q < n
                 q = np.minimum(q, n - 1)
@@ -181,7 +194,7 @@ class Mapa:
         de, para, tipo, n = self.grafo(k, i, j, altura)
         x, y, z = self.pos(k)
         borda = (i <= 8) | (j <= 8) | (i >= self.nx - 9) | (j >= self.nz - 9)
-        fora = np.where(borda & (np.abs(y - self.terreno(x, z)) < 0.05))[0]
+        fora = np.where(borda & (np.abs(y - self.terreno(x, z)) < 0.05) & (not self.relevo or y > -3))[0]
         raiz_ = n
         anda = tipo == 0
         junta = lambda m: coo_matrix((np.ones(m.sum() + len(fora), np.int8), (np.concatenate((de[m], np.full(len(fora), raiz_))), np.concatenate((para[m], fora)))), (n + 1, n + 1)).tocsr()
@@ -208,6 +221,10 @@ class Mapa:
                 if len(e) < minimo: break
                 saida.append((nome, len(e) * passo * passo, float(x[e].mean()), float(y[e].mean()), float(z[e].mean()), extra or ''))
         grupos(tudo & ~volta_tudo, 'PRESO: da pra entrar e nao da pra sair', 4)
+        if self.relevo:
+            no_fundo = (y < -6) & (np.abs(y - self.solo[self.c[k]]) < 0.05)
+            grupos(no_fundo & ~volta_pe, 'FUNDO SEM SAIDA ANDANDO', 90)
+            print('  fundo do relevo: %.0f m2, %.0f%% sai andando' % (no_fundo.sum() * passo * passo, 100 * (no_fundo & volta_pe).sum() / max(1, no_fundo.sum())))
         apertado = a_pe & (self.teto[k] - self.h[k] < folga)
         grupos(apertado, 'TETO BAIXO: passagem com menos de %.2f m' % folga, 3)
         ka, ia, ja = self.nos(1.05)

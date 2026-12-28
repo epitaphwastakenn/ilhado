@@ -1,5 +1,5 @@
 from OFICINA_acervo import *
-from ABISMO_vaos import acaba
+from ABISMO_vaos import acaba, caminho_vao
 from ABISMO_obra import telhado, cone, piramide, remate, tesoura
 import numpy as np
 
@@ -298,7 +298,7 @@ class Corpo:
             fundo = L1 + w + gf
             tudo = (min(a[0], c[0]), max(a[1], c[1]))
             ym = y0 + n1 * r
-            self.abertos.append((cx(min(volta, 0.0) if volta < 0 else volta, fundo, *tudo, teto, cima), -999))
+            if e['de']: self.abertos.append((cx(min(volta, 0.0) if volta < 0 else volta, fundo, *tudo, teto, cima), -999))
             for i in range(n1 - 1): self.degrau(cx(i * p, (i + 1) * p, *a, 0, 0), y0 + (i + 1) * r, y0, cheio, e)
             self.degrau(cx(L1, fundo, *tudo, 0, 0), ym, y0, cheio, e)
             for i in range(n2 - 1): self.degrau(cx(L1 - (i + 1) * p, L1 - i * p, *c, 0, 0), ym + (i + 1) * r, y0, cheio, e)
@@ -315,6 +315,7 @@ class Corpo:
             q = cx(s, s + sg * pe_porta, t - w / 2 + 0.02, t + w / 2 - 0.02, alto + 0.03, alto + 2.2)
             self.obra.passagens.append((self, q, 'escada %s-%s' % (e['de'].nome if e['de'] else 'fora', e['para'].nome), alto))
             if alto == y1: self.finais.append((cx(s, s + sg * 0.6, t - w / 2, t + w / 2, y1, y1 + 2.0), -e['para'].id))
+            elif e['de'] and e['de'].ceu: self.finais.append((cx(s, s + sg * 0.6, t - w / 2, t + w / 2, y0, y0 + 2.0), -e['de'].id))
         self.obra.duros.append((self, e['caixa'], 'escada'))
 
     def inicio_furo(self, n, r, y0, teto):
@@ -325,7 +326,7 @@ class Corpo:
     def degrau(self, q, topo, y0, tag, e):
         x0, x1, z0, z1 = q[:4]
         meio_x, meio_z = (x0 + x1) / 2, (z0 + z1) / 2
-        apoio = self.polar or e['de'] is None or self.em(meio_x, y0 - 0.06, meio_z) > 0 and not any(c is self and k[0] < meio_x < k[1] and k[2] < meio_z < k[3] and k[4] < y0 - 0.1 < k[5] for c, k in self.obra.furos)
+        apoio = self.polar or e['de'] is None or self.em(meio_x, y0 - 0.06, meio_z) > 0 and not (e['forma'] == 'U' and e.get('solto')) and not any(c is self and k[0] < meio_x < k[1] and k[2] < meio_z < k[3] and k[4] < y0 - 0.1 < k[5] for c, k in self.obra.furos)
         base = y0 if apoio else topo - 0.6
         e['solto'] = e.get('solto', False) or not apoio
         self.degraus.append(((x0, x1, z0, z1, base, topo), tag))
@@ -426,7 +427,8 @@ class Corpo:
             p0, p1 = (x0, x1) if eixo else (z0, z1)
             u = f['u'] if f['u'] is not None else (p0 + p1) / 2
             if u - f['w'] / 2 < p0 + 0.05 or u + f['w'] / 2 > p1 - 0.05: self.erro(nome, 'sai da parede (u %.2f, parede de %.2f a %.2f)' % (u, p0, p1))
-            dentro = lambda d: self.em(*((u, (lo + hi) / 2, borda + sinal * d) if eixo else (borda + sinal * d, (lo + hi) / 2, u)))
+            meio = min((lo + hi) / 2, lo + 1.5)
+            dentro = lambda d: self.em(*((u, meio, borda + sinal * d) if eixo else (borda + sinal * d, meio, u)))
         t = None
         for i in range(1, 180):
             if dentro(i * 0.01) <= 0:
@@ -742,6 +744,10 @@ class Corpo:
         q['c'] = 0.0
         if self.op.get('moderno'): q = dict(dict(flecha=0.0, ornado=False), **q)
         with self.b.frame(x, 0, z, yaw): acaba(self.b, q, f['t'], ef, ed, random.Random(round(x * 31 + z * 17 + f['lo'] * 5)), True, 'fd')
+        if f['tipo'] in ('janela', 'janela_arco') and f['para'] == 'fora' and not self.op.get('moderno') and not s.op.get('escuro'):
+            sorte = random.Random(round(x * 13 + z * 29 + f['lo'] * 7 + self.x * 3 + self.z))
+            if f.get('acesa', sorte.random() < self.op.get('acesas', 0.3)):
+                with self.b.frame(x, 0, z, yaw): self.b.g.pol([(u, v, 0.024) for u, v in reversed(caminho_vao(q))], sorte.choice(('TorchGlow', 'TorchGlow', 'Fire')))
 
     def piso(self, s):
         s.op['madeira_teto'] = s.op.get('vigas')
@@ -919,7 +925,7 @@ def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25):
     for i, (q, canto) in enumerate(nos):
         with b.frame(q.x, q.y, q.z, ang(i)):
             w = poste * (1.25 if canto and tipo != 'pedra' else 1.0)
-            b.d.tijolo(-w, -0.02, -w, w, alto + (0.06 if canto else -0.02), w, haste, sem='b')
+            b.d.tijolo(-w, -0.02, -w, w, alto + (0.06 if canto else -0.02 - w * 0.65), w, haste, sem='b')
             if canto and tipo in ('madeira', 'pedra'): b.d.tijolo(-w * 1.3, alto + 0.06, -w * 1.3, w * 1.3, alto + 0.12, w * 1.3, mao)
     for (a, _), (c, _) in zip(nos, nos[1:]):
         d = Vector((c.x - a.x, 0, c.z - a.z))

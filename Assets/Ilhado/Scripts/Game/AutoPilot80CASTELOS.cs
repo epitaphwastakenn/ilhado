@@ -55,6 +55,7 @@ namespace Ilhado
                 yield return new WaitForSeconds(3f);
                 Physics.SyncTransforms();
                 if (parts.Contains("marcas")) Marks(pilot, stand);
+                if (parts.Contains("malha")) yield return Mesh(pilot, player, stand);
                 if (parts.Contains("guarda")) yield return Guard(pilot, player, stand);
                 Game.enemies.ServerKillAll(Vector3.zero, 3000f);
                 if (parts.Contains("album")) yield return Album(pilot, player, stand);
@@ -284,6 +285,36 @@ namespace Ilhado
             pilot.Note($"{(Mathf.Abs(dropped) < 0.5f ? "OK" : "FALHA")} item solto na cripta cai a {dropped:0.00} m do pé");
             pilot.Shot("cripta_seco");
             yield return null;
+        }
+
+        static IEnumerator Mesh(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
+        {
+            var corners = new Vector3[256];
+            foreach (float z in new[] { 0f, 24f, -24f, 0f })
+            {
+                Vector3 goal = stand.World(new Vector3(1.5f, 0.1f, z));
+                player.ServerTeleport(goal, stand.yaw);
+                yield return new WaitForSeconds(16f);
+                int bad = 0;
+                var targets = new List<Vector3>();
+                foreach (AbismoSet.Spot post in stand.set.posts) targets.Add(post.position);
+                foreach (float side in new[] { 1f, -1f }) foreach (Vector3 spot in new[] { new Vector3(0f, 0.1f, 12f), new Vector3(0f, 0.1f, 28.7f), new Vector3(0f, 0.1f, 33f), new Vector3(0f, 7.2f, 15f), new Vector3(0f, 7.2f, 31f) }) targets.Add(new Vector3(0f, spot.y, spot.z * side));
+                targets.Add(new Vector3(20f, -42f, -10f));
+                targets.Add(new Vector3(-20f, -42f, -10f));
+                foreach (Vector3 target in targets)
+                {
+                    if (Mathf.Abs(target.z - z) > 45f) continue;
+                    string fault = null;
+                    int count = 0;
+                    yield return null;
+                    NavRoute route = Game.enemies.nav.FindRoute(stand.World(target), goal, 0, corners, out count);
+                    if (route != NavRoute.Complete) fault = route + (count > 0 ? " até " + stand.Local(corners[count - 1]) : "");
+                    if (fault == null) continue;
+                    bad++;
+                    pilot.Note($"FALHA malha z {z}: de {target} {fault}");
+                }
+                pilot.Note($"malha z {z}: {bad} de {targets.Count} ruins");
+            }
         }
 
         static IEnumerator Guard(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
