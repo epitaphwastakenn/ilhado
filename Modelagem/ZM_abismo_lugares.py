@@ -1,6 +1,7 @@
 from ZM_abismo_fora import *
 from ZM_abismo_obra import *
 import ZM_abismo as abismo
+import ABISMO_base
 from ZM_entulho import barraca, estacao_medida
 
 rocha_cores = ('CavernRock', 'CavernRockDark', 'CavernRockLight')
@@ -137,10 +138,12 @@ def boca():
 def escavacao():
     k = abre_lugar('escava')
     b = castelo('escava', 'ruina')
+    ABISMO_base.ruina_quebrada[0] = True
     with b.frame(0, 0, 0):
         K.muro(b, (-7.6, -4.6), (-7.6, 5.4), -0.4, 3.4, 0.9, [(3.4, 1.4, 0.0, 2.5, 'portal')], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 0.9), (0.12, 2.4), (0.55, 3.4), (0.75, 1.7), (1.0, 0.7)], seed=3)
-        K.muro(b, (6.0, -8.6), (-7.2, -8.6), -0.4, 4.6, 0.9, [(5.0, 0.9, 1.4, 3.4, 'vitral'), (9.0, 1.2, 1.0, 3.2, 'quebrada')], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 0.8), (0.16, 2.6), (0.34, 4.6), (0.62, 4.4), (0.8, 2.6), (1.0, 1.2)], seed=5)
+        K.muro(b, (6.0, -8.6), (-7.2, -8.6), -0.4, 4.6, 0.9, [(5.0, 0.9, 1.4, 3.4, 'vitral'), (9.0, 1.2, 1.0, 3.2, 'quebrada')], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 0.8), (0.16, 2.6), (0.3, 4.6), (0.33, 5.4), (0.43, 5.4), (0.47, 4.6), (0.62, 4.4), (0.8, 2.6), (1.0, 1.2)], seed=5)
         K.muro(b, (6.4, 1.6), (6.4, -8.2), -0.4, 1.5, 0.8, [], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 0.5), (0.3, 1.3), (0.6, 0.8), (1.0, 1.5)], seed=7)
+        ABISMO_base.ruina_quebrada[0] = False
         K.laje_pol(b, [(-7.15, -8.15), (6.0, -8.15), (6.0, 1.0), (-7.15, 1.0)], 0.035, t=0.52, cor='CastleStone', lado='CastleStoneDark')
         K.laje_pol(b, [(-8.45, -1.96), (-7.15, -1.96), (-7.15, -0.44), (-8.45, -0.44)], 0.036, t=0.56, cor='CastleStoneLight', lado='CastleStone')
         K.pavimento(b, -6.8, 5.8, -7.8, 1.0, 0.03, 'nobre', seed=2)
@@ -355,8 +358,10 @@ def portaria():
     levanta()
     lampada('cabine_n', 7.6, -1.6, cor='TorchGlow', alcance=7, forca=1.7, pisca=0.72, ritmo=6)
     b = castelo('marco_arco', 'pedra')
+    ABISMO_base.ruina_quebrada[0] = True
     with b.frame(0, 0, 4.4):
-        K.muro(b, (7.2, 0.8), (-7.2, 0.8), -0.6, 8.8, 1.64, [(7.2, 5.6, -0.6, 6.4, 'arco')], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 4.6), (0.08, 6.8), (0.2, 8.8), (0.78, 8.8), (0.9, 6.2), (1.0, 3.0)], seed=4)
+        K.muro(b, (7.2, 0.8), (-7.2, 0.8), -0.6, 8.8, 1.64, [(7.2, 5.6, -0.6, 6.4, 'arco')], fora='castelo', dentro='castelo', fecha=(True, True), ruina=[(0.0, 4.6), (0.08, 6.8), (0.2, 9.6), (0.78, 9.6), (0.9, 6.2), (1.0, 3.0)], seed=4)
+    ABISMO_base.ruina_quebrada[0] = False
     with b.frame(0, 0, 0):
         K.estatua(b, -5.2, 0, 7.4, 8, s=1.9, arma='espada', h_base=1.0, capa=False)
         K.estatua(b, 5.4, 0, 7.6, -10, s=1.9, arma='espada', h_base=1.0, quebrada=True, capa=False)
