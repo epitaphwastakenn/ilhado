@@ -196,6 +196,7 @@ def escadaria_lume(b, x0, x1, y0, y1, zc=0.0, meia=3.6, agua_=0.6, luzes=True):
 
 raios_torre = {(-64, 28): 3.0, (-50, 48): 2.7, (-32, 60): 2.8, (-28, -62): 2.8, (-50, -48): 2.7, (-64, -28): 3.0}
 vaos_torre = {(-64, 28): [(-50, 48)], (-32, 60): [(-50, 48), (-23.74, 64.08)], (-28, -62): [(-6, -68.2), (-50, -48)], (-64, -28): [(-50, -48)]}
+giros_torre = {(-32, 60): 18.7}
 
 
 def fim_guarda(t, outro, q):
@@ -204,7 +205,7 @@ def fim_guarda(t, outro, q):
     u = (Vector(outro) - Vector(t)).normalized()
     if tuple(outro) not in vaos_torre.get(tuple(t), []): return r + 0.05
     a = math.degrees(math.atan2(u.x, u.y)) % 360
-    porta = min(range(0, 360, 45), key=lambda g: abs((g - a + 180) % 360 - 180))
+    porta = min((giros_torre.get(tuple(t), 0.0) + g for g in range(0, 360, 45)), key=lambda g: abs((g - a + 180) % 360 - 180))
     ponta = u * (r + 0.05) + Vector((q[0], q[1]))
     phi = math.degrees(math.atan2(ponta.x, ponta.y)) % 360
     livre = math.degrees(math.asin(min(1.0, (0.625 + 0.3) / ponta.length)))
@@ -244,10 +245,11 @@ def muralha():
     ameias(b, [(-8.0, 67.83), (8.2, 67.4)], 4.6, 0.35, 0.46, 0.3, 0.9, 1.4, 0.9, fechado=False, seed=5)
     torres = [((-64, 28), 3.0, 9.0, 0.0, 'cone', 150), ((-50, 48), 2.7, 7.6, 0.0, 'ameias', None), ((-32, 60), 2.8, 9.6, 0.0, 'cone', 170), ((-28, -62), 2.8, 9.6, 0.0, 'cone', 10), ((-50, -48), 2.7, 7.6, 0.0, 'ameias', None), ((-64, -28), 3.0, 9.0, 0.0, 'cone', 30), ((8.2, 67.4), 2.6, 9.4, 0.0, 'cone', None), ((54, 46), 2.8, 10.6, t1, 'cone', None), ((77, 12), 2.9, 15.0, t2, 'cone', None), ((78, -10), 2.9, 15.0, t2, 'cone', None), ((68, -32), 2.7, 13.2, t2, 'ameias', None), ((44, -56), 2.8, 10.6, t1, 'cone', None)]
     for i, ((x, z), r, h, chao, topo, porta) in enumerate(torres):
-        fs = [dict(furo(0, 0, 0.8, h - 2.6, h - 1.2, 'janela', vidro_dentro='DeepBlue'), ang=a) for a in (0, 90, 180, 270)] if topo == 'cone' else []
+        g = giros_torre.get((x, z), 0.0)
+        fs = [dict(furo(0, 0, 0.8, h - 2.6, h - 1.2, 'janela', vidro_dentro='DeepBlue'), ang=g + a) for a in (0, 90, 180, 270)] if topo == 'cone' else []
         if porta is not None:
             meio = math.degrees(math.atan2(-x, -z)) % 360
-            lados_ = [45 * k for k in range(8)]
+            lados_ = [g + 45 * k for k in range(8)]
             perto = min(lados_, key=lambda a: abs((a - meio + 180) % 360 - 180))
             fs += [dict(furo(0, 0, 1.3, 0.05, 2.4, 'porta', folha=True), ang=perto)]
             viz = {(-64, 28): [(-50, 48)], (-32, 60): [(-50, 48), (-23.74, 64.08)], (-28, -62): [(-6, -68.2), (-50, -48)], (-64, -28): [(-50, -48)]}[(x, z)]
@@ -255,7 +257,7 @@ def muralha():
                 a = math.degrees(math.atan2(v[0] - x, v[1] - z)) % 360
                 fs += [dict(furo(0, 0, 1.25, 4.6, 6.8, 'vao'), ang=min(lados_, key=lambda q: abs((q - a + 180) % 360 - 180)))]
             fs = [f for f in fs if not (f['tipo'] == 'janela' and any(g is not f and g['tipo'] != 'janela' and abs((g['ang'] - f['ang'] + 180) % 360 - 180) < 30 and g['hi'] > f['lo'] - 0.2 for g in fs))]
-        torre(b, x, z, r, 0.0 if porta is not None else -1.4, h, 0.6 if porta is not None else 0.7, 8, furos=fs, fora=e, topo=topo, pe=dict(alto=1.8, sai=0.6, fundo=1.4), frisos=(4.5,), telhado_=telhas['ardosia'], h_telhado=r * 2.0, seed=70 + i, bandeira='CastleBanner' if i in (0, 5, 8, 9) else None, pula=())
+        torre(b, x, z, r, 0.0 if porta is not None else -1.4, h, 0.6 if porta is not None else 0.7, 8, giro=g, furos=fs, fora=e, topo=topo, pe=dict(alto=1.8, sai=0.6, fundo=1.4), frisos=(4.5,), telhado_=telhas['ardosia'], h_telhado=r * 2.0, seed=70 + i, bandeira='CastleBanner' if i in (0, 5, 8, 9) else None, pula=())
         if porta is not None:
             piso_redondo(b, x, z, r - 0.55, 0.05, 0.3, 'CastleStoneDark', 16)
             saidas = [f['ang'] for f in fs if f['tipo'] == 'vao']

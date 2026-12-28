@@ -349,7 +349,7 @@ def pipas(b, x, y, z, yaw=0, n=3, s=1.5, andares=2, seed=1):
     with b.frame(x, y, z, yaw):
         k = b.m
         for a in range(andares):
-            for i in range(n - a): barril(b, (i - (n - a - 1) / 2) * 0.74 * s, 0.1 + a * 0.6 * s, 0, 0, s, 'PlankDark' if (i + a) % 2 else 'WoodDark', True, torneira=a == 0)
+            for i in range(n - a): barril(b, (i - (n - a - 1) / 2) * 0.74 * s, 0.1 + a * 0.52 * s, 0, 0, s, 'PlankDark' if (i + a) % 2 else 'WoodDark', True, torneira=a == 0)
         for zz in (-0.3 * s, 0.3 * s):
             k.quina(-n * 0.38 * s, 0, zz - 0.07, n * 0.38 * s, 0.15, zz + 0.07, 'WoodDark', sem='b', ch=0.018, eixo=0)
             for i in range(n + 1):

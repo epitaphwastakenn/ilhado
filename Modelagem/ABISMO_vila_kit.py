@@ -1126,15 +1126,36 @@ def alambique(b, x, y, z, yaw=0, cor='CopperWorn', brilho='LumeTeal'):
 
 
 @amarrado
-def ervas(b, a, c, y, n=7, seed=1, cores=('CavernMoss', 'CavernGrass', 'FungusCapDark', 'DryBush', 'CavernMossDark')):
+def ervas(b, a, c, y, n=7, seed=1, cores=('DryBush', 'HayDark', 'KhakiDark', 'CavernMossDark', 'DryBush')):
     rng = random.Random(seed)
     a, c = Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
     b.m.path([a, c], 0.012, 3, 'Rope', smooth=False)
     for i in range(n):
         p = a.lerp(c, (i + 0.5) / n)
-        h, r, cor = rng.uniform(0.22, 0.4), rng.uniform(0.06, 0.11), rng.choice(cores)
-        b.m.rings([[(p.x + math.cos(math.tau * s / 5) * q, y - v, p.z + math.sin(math.tau * s / 5) * q) for s in range(5)] for q, v in ((0.015, 0.0), (0.03, 0.08), (r, h * 0.7), (r * 0.5, h))], cor, (False, True))
-
+        h, abre, cor = rng.uniform(0.2, 0.3), rng.uniform(0.05, 0.08), rng.choice(cores)
+        laco = p - Vector((0, rng.uniform(0.05, 0.09), 0))
+        baixo = laco - Vector((0, 0.035, 0))
+        b.m.tube(p, laco, 0.004, None, 3, 'Rope', (False, False))
+        b.m.tube(laco + Vector((0, 0.004, 0)), baixo, 0.021, None, 6, 'Rope', (True, True))
+        for k in range(4):
+            q = math.tau * (k + 0.5) / 4
+            b.m.tube(laco, laco + Vector((math.cos(q) * 0.012, 0.028, math.sin(q) * 0.012)), 0.005, None, 3, 'KhakiDark', (False, True))
+        giro = rng.uniform(0, math.tau)
+        for k in range(7):
+            q = giro + math.tau * k / 7 + rng.uniform(-0.25, 0.25)
+            fora, cai = abre * rng.uniform(0.7, 1.0), h * rng.uniform(0.8, 1.0)
+            d = Vector((math.cos(q), 0, math.sin(q)))
+            pts = [baixo + d * 0.012, baixo + d * (fora * 0.45) - Vector((0, cai * 0.5, 0)), baixo + d * fora - Vector((0, cai, 0))]
+            b.m.path(pts, 0.005, 3, 'KhakiDark', smooth=False)
+            lado = Vector((-d.z, 0, d.x))
+            for t in (0.45, 0.75, 1.0):
+                m = pts[1].lerp(pts[2], (t - 0.45) / 0.55) if t > 0.45 else pts[1]
+                for s in (1, -1):
+                    raiz = m + lado * s * 0.004
+                    ponta = m + lado * s * 0.03 + d * 0.012 - Vector((0, 0.035, 0))
+                    meio_ = raiz.lerp(ponta, 0.5) + d * 0.01
+                    b.m.tri(raiz, meio_, ponta, cor)
+                    b.m.tri(raiz, ponta, meio_, cor)
 
 def barco(b, x, y, z, yaw=0, comp=3.4, w=1.15, cor='WoodDark', dentro_='PlankDark', roll=0, remos=True, camada='d', solido=True):
     with b.frame(x, y, z, yaw, 0, roll):
