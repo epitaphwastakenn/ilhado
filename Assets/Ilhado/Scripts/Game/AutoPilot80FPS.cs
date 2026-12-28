@@ -189,6 +189,7 @@ namespace Ilhado
                     if (Has("-censo")) yield return Census(hour + " " + stop.name);
                     if (Has("-marcas")) yield return AutoPilot72FPS.MarksAt(pilot, player, stop.name, stop.point);
                     if (Has("-tempo")) yield return Spin(hour + " " + stop.name, stop);
+                    if (Has("-corta")) yield return Cut(hour + " " + stop.name, stop);
                 }
             }
             Tell("FIM");
@@ -373,6 +374,34 @@ namespace Ilhado
                 recorders[i].Dispose();
             }
             Tell(line);
+        }
+
+        static IEnumerator Cut(string label, Stop stop)
+        {
+            Renderer[] woven = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Where(one => one.sharedMaterial != null && one.sharedMaterial.shader.name == "Ilhado/AbismoMatter").ToArray();
+            Material plain = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Where(one => one.sharedMaterial != null && one.sharedMaterial.name.StartsWith("PaletteLit")).Select(one => one.sharedMaterial).FirstOrDefault();
+            Material matter = woven.Length > 0 ? woven[0].sharedMaterial : null;
+            AbismoWaters[] waters = Object.FindObjectsByType<AbismoWaters>(FindObjectsInactive.Include);
+            Tell($"CORTE {label} | {woven.Length} malhas com materia | liso {(plain != null ? plain.name : "nada")} | {waters.Length} aguas");
+            var times = new List<float>[] { new List<float>(), new List<float>(), new List<float>() };
+            float yaw = stop.yaw;
+            for (int round = 0; round < 18; round++)
+            {
+                int mode = round % 3;
+                if (plain != null) foreach (Renderer one in woven) one.sharedMaterial = mode == 1 ? plain : matter;
+                WaterTouch.muted = mode == 2;
+                foreach (AbismoWaters water in waters) water.gameObject.SetActive(mode != 2);
+                yield return Wait(0.4f);
+                for (float time = 0f; time < 1.5f; time += Time.unscaledDeltaTime)
+                {
+                    yaw += 240f * Time.unscaledDeltaTime;
+                    player.motor.Face(yaw, stop.pitch);
+                    yield return null;
+                    times[mode].Add(Time.unscaledDeltaTime * 1000f);
+                }
+            }
+            foreach (List<float> one in times) one.Sort();
+            Tell($"CUSTO {label} | normal {times[0][times[0].Count / 2]:0.00} | sem materia {times[1][times[1].Count / 2]:0.00} | sem agua {times[2][times[2].Count / 2]:0.00} | rapidos {times[0][times[0].Count / 10]:0.00} {times[1][times[1].Count / 10]:0.00} {times[2][times[2].Count / 10]:0.00}");
         }
 
         static string Trim(string name) => name.Split('(')[0].TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ' ', '_');

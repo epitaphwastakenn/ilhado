@@ -77,7 +77,7 @@ namespace Ilhado
                     continue;
                 }
                 side = stand.set != null && stand.set.name.Contains(AbismoLibrary.mirrorSuffix) ? -1f : 1f;
-                pilot.Note($"{id}: peça {stand.set.name} em {stand.position}, giro {stand.yaw:0}, espelho do mundo {Game.terrain.shape.cavernMirrored}");
+                pilot.Note($"{id}: peça {(stand.set != null ? stand.set.name : "da zona")} em {stand.position}, giro {stand.yaw:0}, espelho do mundo {Game.terrain.shape.cavernMirrored}");
                 float start = Time.realtimeSinceStartup;
                 float game = Time.time;
                 faults = 0;
@@ -102,6 +102,13 @@ namespace Ilhado
         static bool Stand(string id)
         {
             if (AbismoPlaces.TryStand(id, out stand)) return true;
+            foreach (DeadzoneSet zone in Object.FindObjectsByType<DeadzoneSet>(FindObjectsInactive.Exclude))
+            {
+                string name = zone.name.Replace("(Clone)", string.Empty).Trim();
+                if (name != id && name != "Zona_" + id) continue;
+                stand = new AbismoStand { id = id, position = zone.transform.position, yaw = zone.transform.eulerAngles.y };
+                return true;
+            }
             GameObject prefab = AbismoLibrary.PieceFor(id);
             if (prefab == null) return false;
             float radius = Mathf.Clamp(prefab.GetComponent<AbismoSet>().reach * 0.8f, 5f, 60f);
@@ -146,7 +153,7 @@ namespace Ilhado
         static void Gather()
         {
             doors.Clear();
-            float reach = (stand.set != null ? stand.set.reach : 40f) + 2f;
+            float reach = (stand.set != null ? stand.set.reach : 70f) + 2f;
             for (int i = 0; i < Game.pois.doorways.Count; i++)
             {
                 Vector3 gap = Game.pois.doorways[i].position - stand.position;
@@ -398,6 +405,64 @@ namespace Ilhado
             }
         }
 
+        static IEnumerator Corner(Vector3 from, Vector3 into, string label)
+        {
+            Purge(false);
+            yield return Settle(from, Heading(into - from));
+            float still = 0f;
+            float best = float.MaxValue;
+            float hop = 0f;
+            for (float t = 0f; t < 7f && still < 2f; t += Time.deltaTime)
+            {
+                Vector3 gap = into - player.transform.position;
+                float flat = new Vector2(gap.x, gap.z).magnitude;
+                if (flat < 0.3f) break;
+                if (flat < best - 0.05f)
+                {
+                    best = flat;
+                    still = 0f;
+                }
+                still += Time.deltaTime;
+                hop += Time.deltaTime;
+                if (still > 0.4f && hop > 0.8f && player.motor.isGrounded)
+                {
+                    GameInput.SimulatePress(GameButton.Jump);
+                    hop = 0f;
+                }
+                player.motor.Face(Heading(gap), 4f);
+                GameInput.simulatedMove = new Vector2(0f, 1f);
+                GameInput.simulatedSprint = true;
+                yield return null;
+            }
+            GameInput.simulatedMove = Vector2.zero;
+            GameInput.simulatedSprint = false;
+            yield return new WaitForSeconds(0.7f);
+            Vector3 rest = player.transform.position;
+            float far = 0f;
+            Vector3 back = from - rest;
+            for (int i = 0; i < 9 && far < 1.2f; i++)
+            {
+                player.motor.Face(Heading(back) + (i % 2 == 0 ? 1f : -1f) * ((i + 1) / 2) * 45f, 4f);
+                for (float t = 0f; t < 0.9f && far < 1.2f; t += Time.deltaTime)
+                {
+                    if (t > 0.2f && player.motor.isGrounded) GameInput.SimulatePress(GameButton.Jump);
+                    Purge(false);
+                    GameInput.simulatedMove = new Vector2(0f, 1f);
+                    yield return null;
+                    Vector3 moved = player.transform.position - rest;
+                    far = Mathf.Max(far, new Vector2(moved.x, moved.z).magnitude);
+                }
+            }
+            GameInput.simulatedMove = Vector2.zero;
+            if (far < 1.2f)
+            {
+                string touching = string.Empty;
+                foreach (Collider hit in Physics.OverlapCapsule(rest + Vector3.up * 0.35f, rest + Vector3.up * 1.45f, 0.45f, Layers.worldMask, QueryTriggerInteraction.Ignore)) touching += $" {hit.name}";
+                Fault("PRESO", rest, $"em {label}, partiu de {Where(from)} parou em {Where(rest)} agora {Where(player.transform.position)}, no chão {player.motor.isGrounded}, só saiu {far:0.00} m, encosta em{touching}");
+            }
+            if (rest.y < from.y - 1.5f) Fault("CAIU", rest, $"em {label}, de {Where(from)} para {Where(rest)}");
+        }
+
         static IEnumerator Routes(string[] lines)
         {
             Vector3 end = Vector3.zero;
@@ -405,6 +470,7 @@ namespace Ilhado
             int stairs = 0;
             int stairsFine = 0;
             int legs = 0;
+            int corners = 0;
             string wanted = Option("-oficinaSo", string.Empty);
             foreach (string line in lines)
             {
@@ -412,6 +478,13 @@ namespace Ilhado
                 if (route.Length < 7 || wanted.Length > 0 && !System.Array.Exists(wanted.Split('+'), part => route[0].Contains(part))) continue;
                 var points = new List<Vector3>();
                 for (int i = 1; i + 2 < route.Length; i += 3) points.Add(stand.World(new Vector3(side * Number(route[i]), Number(route[i + 1]), Number(route[i + 2]))));
+                if (route[0].StartsWith("canto "))
+                {
+                    yield return Corner(points[0], points[1], route[0]);
+                    placed = false;
+                    corners++;
+                    continue;
+                }
                 if (!placed || failed || (player.transform.position - points[0]).sqrMagnitude > 1f)
                 {
                     yield return Settle(points[0], Heading(points[1] - points[0]));
@@ -429,6 +502,7 @@ namespace Ilhado
                     if (!failed) stairsFine++;
                 }
             }
+            if (corners > 0) pilot.Note($"cantos {piece}: {corners} empurrados");
             string note = $"escadas {piece}: {stairsFine} de {stairs} trechos de subida e descida completos";
             pilot.Note(note);
             Debug.Log(note);

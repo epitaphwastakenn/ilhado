@@ -17,8 +17,8 @@ def folhas(pivo, yaw, w):
 
 
 class Rotas:
-    def __init__(self, nome):
-        self.m = m = Mapa(nome)
+    def __init__(self, nome, pasta_='ABISMO/'):
+        self.m = m = Mapa(nome, pasta_)
         k, i, j = m.nos(altura)
         de, para, tipo, n = m.grafo(k, i, j, altura)
         anda = tipo == 0
@@ -117,6 +117,21 @@ class Rotas:
             else: lista.append((nome, q, None))
         return lista, faltam
 
+    def cantos(self, salas):
+        linhas = []
+        for s in self.m.info['salas']:
+            if s['nome'] not in salas and salas: continue
+            cx, cy, cz = s['centro']
+            hx, hz = s['w'] / 2, s['d'] / 2
+            nx, nz = max(2, int(s['w'] / 1.6)), max(2, int(s['d'] / 1.6))
+            borda = [(-hx + s['w'] * i / nx, z) for i in range(nx + 1) for z in (-hz, hz)]
+            borda += [(x, -hz + s['d'] * j / nz) for j in range(1, nz) for x in (-hx, hx)]
+            for k, (dx, dz) in enumerate(borda):
+                alvo = (cx + dx * (1 + 0.5 / max(hx, 1)), cy, cz + dz * (1 + 0.5 / max(hz, 1)))
+                q = self.perto((cx + dx * 0.55, cy, cz + dz * 0.55), max(1.0, min(hx, hz) * 0.6), 0.4)
+                if q is not None: linhas.append('canto %s %d;%.2f;%.2f;%.2f;%.2f;%.2f;%.2f' % (s['nome'], k, self.x[q], self.y[q], self.z[q], *alvo))
+        return linhas
+
     def passeio(self):
         lista, faltam = self.alvos()
         linhas, total, atual = [], 0.0, self.entrada
@@ -155,10 +170,17 @@ class Rotas:
 
 
 if __name__ == '__main__':
-    pasta = os.path.join(raiz, 'Logs', 'anda')
+    canto = next((a for a in sys.argv if a.startswith('-cantos')), None)
+    pasta = os.path.join(raiz, 'Logs', 'cantos' if canto else 'anda')
     os.makedirs(pasta, exist_ok=True)
-    for nome in sys.argv[1:]:
-        r = Rotas(nome)
+    zona = 'DEADZONE/' if '-zona' in sys.argv else 'ABISMO/'
+    for nome in [a for a in sys.argv[1:] if not a.startswith('-')]:
+        r = Rotas(nome, zona)
+        if canto:
+            linhas = r.cantos([q for q in canto.partition('=')[2].split(',') if q])
+            with open(os.path.join(pasta, nome + '.txt'), 'w', encoding='utf8') as f: f.write('\n'.join(linhas) + '\n')
+            print('CANTOS %s: %d' % (nome, len(linhas)))
+            continue
         linhas, faltam, total = r.passeio()
         with open(os.path.join(pasta, nome + '.txt'), 'w', encoding='utf8') as f: f.write('\n'.join(linhas) + '\n')
         print('ROTAS %s: %d trechos, %d escadas, %.0f m, %d sem rota' % (nome, len(linhas), len(r.m.info['escadas']), total, len(faltam)))

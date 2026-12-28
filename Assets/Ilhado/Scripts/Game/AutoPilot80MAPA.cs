@@ -757,6 +757,12 @@ namespace Ilhado
             int emptied = 0;
             foreach (LootCrate crate in Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None)) if (crate.isLooted) emptied++;
             pilot.Note($"{(opened + emptied == 0 ? "OK" : "FALHA")} portas abertas {opened}, caixas já abertas {emptied}");
+            if (Option("-mapaCaixas", "0") == "1" && AbismoPlaces.TryStand("ponte", out AbismoStand bridge))
+                foreach (LootCrate crate in Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None))
+                {
+                    Vector3 local = bridge.Local(crate.transform.position);
+                    if (new Vector2(local.x, local.z).magnitude < 60f) pilot.Note(string.Format(CultureInfo.InvariantCulture, "CAIXA {0:0.0000} {1:0.0000} {2:0.0000} local {3:0.00} {4:0.00} {5:0.00} aberta {6}", crate.transform.position.x, crate.transform.position.y, crate.transform.position.z, local.x, local.y, local.z, crate.isLooted));
+                }
             pilot.Note($"{(bad == 0 ? "OK" : "FALHA")} mundo salvo: {bad} coisas fora do lugar");
             Game.save.SaveWorld();
             yield return new WaitForSeconds(2f);

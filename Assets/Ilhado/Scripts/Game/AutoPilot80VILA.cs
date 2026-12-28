@@ -148,15 +148,26 @@ namespace Ilhado
 
         static Vector3 Flip(Vector3 point, bool flip) => flip ? new Vector3(-point.x, point.y, point.z) : point;
 
+        static IEnumerator Calm(PlayerAgent player)
+        {
+            while (true)
+            {
+                if (player != null) Game.enemies.ServerKillAll(player.transform.position, 260f);
+                yield return new WaitForSeconds(0.4f);
+            }
+        }
+
         static IEnumerator Ride(AutoPilot pilot, PlayerAgent player)
         {
             pilot.Once("timeout");
             player.vitals.godMode = false;
+            if (Option("-semInimigos", "0") == "1") pilot.StartCoroutine(Calm(player));
             if (AbismoLift.all.Count == 0)
             {
                 pilot.Note("FALHA sem elevador no mapa");
                 yield break;
             }
+            GameEvents.localDamaged += info => pilot.Note($"dano {info.amount:0.0} {info.source} {info.attackerKind} em {player.transform.position}, inimigo a {(info.point - player.transform.position).magnitude:0.0} m: {DamageSystem.Describe(info)}");
             AbismoLift lift = AbismoLift.all[0];
             Transform cabin = lift.transform.Find("ferro_cabine 1");
             pilot.Note($"elevador com {lift.height:0.0} m, volta em {lift.period:0.0} s, teto a {Game.terrain.CeilingAt(lift.station.x, lift.station.z) - lift.station.y:0.0} m da estação");
@@ -209,7 +220,7 @@ namespace Ilhado
             float crossed = -1f;
             for (float time = 0f; time < 4f; time += Time.deltaTime)
             {
-                if (crossed < 0f && HudPassage.strength > 0.02f) crossed = time;
+                if (crossed < 0f && Vector3.Distance(player.transform.position, lift.returnYard) < 12f) crossed = time;
                 if (stage == 0 && time > 0.12f) pilot.Shot("passagem_" + stage++);
                 if (crossed >= 0f && stage < 6 && time - crossed > (stage - 1) * 0.18f) pilot.Shot("passagem_" + stage++);
                 if (crossed >= 0f && Vector3.Distance(player.transform.position, lift.returnYard) < 4f) walk = Vector2.zero;
