@@ -1,5 +1,16 @@
 # Mudanças por versão
 
+## 0.8.2
+
+O Abismo mais bonito de perto. Todos os jogadores precisam usar a 0.8.2, e os mundos da 0.8.1 continuam como estavam.
+
+- **Construções com matéria:** cantaria com juntas e pedras lascadas, reboco que descasca, tábuas com veio, telhas em fiada, vigas chanfradas, cunhais e rodapés em todos os lugares do Abismo e na Estação Nadir.
+- **Escadas de pedra** com abóbada embaixo, pilares, balaustres e patamar na janela. As três torres da Ponte das Sentinelas viraram escadarias de poço aberto, e a garganta ganhou arcadas.
+- **Água viva:** a calha enche as pás e gira a roda do moinho, os chafarizes jorram na bacia, os aquedutos têm queda com poço e as cachoeiras fazem espuma, névoa e ondas. Passar por baixo corta a água, abafa o som e molha a tela. Tiro, carro e gente andando fazem respingo.
+- **Cota -400:** a galeria no alto do elevador virou um túnel cavado na rocha, e a passagem tem efeito para quem passa e para quem vê.
+- **Mina da Estação Nadir** cavada na rocha, com pilares de pedra e escoramento de parede a parede.
+- **Consertos:** toda chama tem tocha, lareira ou fogueira junto, estandartes com haste na parede, nada fura telhado, janelas livres de escada e mesa do mapa fechada por baixo.
+
 ## 0.8.1
 
 O Abismo que vocês gostaram, agora com lugares que funcionam. O bioma, as cavernas, o céu e a história ficaram; tudo que foi construído dentro dele foi refeito do zero. Todos os jogadores precisam usar a 0.8.1, e os mundos da 0.8.0 continuam.

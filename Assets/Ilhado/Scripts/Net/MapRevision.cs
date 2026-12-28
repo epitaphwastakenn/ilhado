@@ -4,7 +4,7 @@ namespace Ilhado
 {
     public static class MapRevision
     {
-        public const int current = 1;
+        public const int current = 2;
         const int caveGeneration = 4;
         const float bodyRadius = 0.34f;
         const float bodyHeight = 1.8f;
@@ -19,11 +19,16 @@ namespace Ilhado
         {
             if (!IsStale(save)) return;
             Physics.SyncTransforms();
+            bool rebuilt = save.mapRevision < 1;
             save.doors.Clear();
             save.doorCount = 0;
-            save.crates.Clear();
-            save.secretState = string.Empty;
-            save.altarState = string.Empty;
+            if (rebuilt)
+            {
+                save.crates.Clear();
+                save.secretState = string.Empty;
+                save.altarState = string.Empty;
+            }
+            else if (!string.IsNullOrEmpty(save.secretState)) save.secretState = save.secretState.Replace("\"laid\":true", "\"laid\":false");
             int moved = 0;
             for (int i = 0; i < save.players.Count; i++)
             {
@@ -49,7 +54,7 @@ namespace Ilhado
             }
             save.mapRevision = current;
             save.refitted = true;
-            Debug.Log($"[Save] Abismo refeito: portas, caixas, cofres e altares recomeçam; {moved} coisas foram para chão livre.");
+            Debug.Log($"[Save] {(rebuilt ? "Abismo refeito: portas, caixas, cofres e altares recomeçam" : "Abismo retocado: só as portas recomeçam")}; {moved} coisas foram para chão livre.");
         }
 
         public static bool Settle(ref Vector3 position, float radius, float height, float fall)

@@ -1,3 +1,12 @@
+# 0.8.2
+- Todos precisam estar na 0.8.2 para jogar juntos. Os mundos da 0.8.1 continuam.
+- As construções do Abismo ganharam matéria: pedra com junta, madeira com veio, reboco gasto, telha em fiada, vigas e cantos trabalhados.
+- Escadas de pedra com arcos, pilares e balaustres. A Ponte das Sentinelas tem escadaria nova nas três torres.
+- A água mexe com as coisas: ela enche e gira as rodas dos moinhos, os chafarizes jorram e as cachoeiras fazem espuma e onda. Quem passa por baixo corta a água.
+- Galeria da Cota -400 refeita, com efeito na passagem.
+- A mina da Estação Nadir agora é cavada na rocha.
+- Fogos sem fogueira, estandartes soltos, vigas furando telhado e janelas tapadas por escada corrigidos.
+
 # 0.8.1
 - Todos precisam estar na 0.8.1 para jogar juntos. Os mundos da 0.8.0 continuam.
 - Todos os lugares do Abismo foram refeitos do zero: a Cidadela Oca, a Ponte das Sentinelas, o Castelo Afundado, a Vila Candeia, o Terraço de Ferro, a Estação Nadir e mais 30 lugares menores.

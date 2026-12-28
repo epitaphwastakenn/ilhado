@@ -336,8 +336,9 @@ namespace Ilhado
             try
             {
                 if (!MapRevision.IsStale(save)) return;
+                bool rebuilt = save.mapRevision < 1;
                 MapRevision.Adapt(save);
-                GameEvents.Notify("Os lugares do Abismo foram refeitos: portas, caixas e cofres recomeçaram.", UiTheme.accent);
+                GameEvents.Notify(rebuilt ? "Os lugares do Abismo foram refeitos: portas, caixas e cofres recomeçaram." : "Os lugares do Abismo mudaram um pouco. Suas coisas continuam.", UiTheme.accent);
             }
             catch (Exception exception)
             {
