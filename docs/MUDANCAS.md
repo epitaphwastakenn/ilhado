@@ -8,6 +8,8 @@ O Abismo mais bonito de perto. Todos os jogadores precisam usar a 0.8.2, e os mu
 - **Escadas de pedra** com abóbada embaixo, pilares, balaustres e patamar na janela. As três torres da Ponte das Sentinelas viraram escadarias de poço aberto, e a garganta ganhou arcadas.
 - **Água viva:** a calha enche as pás e gira a roda do moinho, os chafarizes jorram na bacia, os aquedutos têm queda com poço e as cachoeiras fazem espuma, névoa e ondas. Passar por baixo corta a água, abafa o som e molha a tela. Tiro, carro e gente andando fazem respingo.
 - **Cota -400:** a galeria no alto do elevador virou um túnel cavado na rocha, e a passagem tem efeito para quem passa e para quem vê.
+- **Janelas e casas:** moldura única nos vãos em arco, de madeira onde a parede é de madeira, cortinas de pano com varão, rodapé até o canto e assoalho inteiro nas torres redondas.
+- **Castelo Afundado:** escadarias em leque que entram na água, com muro em rampa, pilares e limo.
 - **Mina da Estação Nadir** cavada na rocha, com pilares de pedra e escoramento de parede a parede.
 - **Consertos:** toda chama tem tocha, lareira ou fogueira junto, estandartes com haste na parede, nada fura telhado, janelas livres de escada e mesa do mapa fechada por baixo.
 
