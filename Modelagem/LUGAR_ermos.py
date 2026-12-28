@@ -123,7 +123,7 @@ def mina(o):
         s.encosta('bancada_oficina', 'l', -1.5)
         s.encosta('compressor', 's', 1.7)
         s.caixa_saque('mina', 'l', 1.2)
-    maquinas(o, 7.0, 5.6, 0, itens)
+    maquinas(o, 7.0, 7.3, 0, itens)
     o.poe('sacos_pilha', 0.4, 2.2, 20)
     o.poe('pilha_lenha', -9.6, 4.8, 80)
     o.poe('lanterna_poste', -2.4, 9.6, 0)
@@ -140,12 +140,12 @@ def mina(o):
         portico(bloco('portico'), -5, 0, 0)
         portico(bloco('portico'), 9.0, -10.6, 90, 3.8, 4.1)
     o.depois.append(rochas)
-    veios(o, [('cristal_m_ciano', -1.6, 0.0, -12.4, 0, 0.9, 9), ('cristal_p_ciano', -3.2, 0.0, -12.5, 40, 1.3, 0), ('veio_ciano', 2.0, 1.6, -12.95, 0, 1.0, 0), ('veio_ciano', -6.95, 1.8, -9.6, 90, 1.0, 7), ('cristal_g_ciano', 2.6, 6.6, -4.4, 0, 0.55, 0)])
+    veios(o, [('cristal_m_ciano', -1.6, 0.0, -12.4, 0, 0.9, 9), ('cristal_p_ciano', -3.2, 0.0, -12.5, 40, 1.3, 0), ('veio_ciano', 2.0, 3.0, -12.95, 0, 0.9, 0), ('veio_ciano', -6.95, 1.8, -9.6, 90, 1.0, 7), ('cristal_g_ciano', 2.6, 6.6, -4.4, 0, 0.55, 0)])
     pe(o, [('samambaia_a', 2.6, 12.0, 0, 0.8), ('musgo_b', -9.8, 11.6, 0, 1), ('metal_a', 11.8, -4.6, 30, 0.8), ('cascalho_b', 1.6, -0.0 + 9.6, 0, 1), ('capim_b', 13.6, 1.4, 0, 1), ('jovem_b', -12.2, 1.4, 0, 1), ('samambaia_c', 13.2, -13.0, 0, 1.2)])
     mapa(o, 'CavernRockDark', 0, -7, 17, 15)
-    mapa(o, 'WoodDark', 7, 5.6, 8, 7, 0)
-    for x, z in ((-6, -4), (0, -4), (6, -4), (-6, -11), (0, -11), (6, -11), (7, 5.6)): tronco(o, x, z, 4)
-    o.vistas += [('chegada', (-2, 1.75, 17), (-1, 3.6, 0)), ('portico', (-3.4, 1.7, 5.5), (-5.2, 2.2, -4)), ('saida', (15.5, 1.75, -6), (7, 3, -10.6)), ('casa', (0.5, 1.7, 11), (7, 1.8, 5))]
+    mapa(o, 'WoodDark', 7, 7.3, 8, 7, 0)
+    for x, z in ((-6, -4), (0, -4), (6, -4), (-6, -11), (0, -11), (6, -11), (7, 7.3)): tronco(o, x, z, 4)
+    o.vistas += [('chegada', (-2, 1.75, 17), (-1, 3.6, 0)), ('portico', (-3.4, 1.7, 5.5), (-5.2, 2.2, -4)), ('saida', (15.5, 1.75, -6), (7, 3, -10.6)), ('casa', (0.5, 1.7, 12), (7, 1.8, 6.6)), ('vao', (1.6, 1.75, 3.2), (12, 1.6, 3.0))]
 
 
 @lugar
@@ -216,7 +216,7 @@ def mina_2(o):
         s.encosta('bancada_oficina', 'l', -1.5)
         s.encosta('bobina_cabo', 's', 0.9)
         s.caixa_saque('mina', 'l', 1.2)
-    maquinas(o, -6.4, 6.2, 90, itens)
+    maquinas(o, -6.4, 7.7, 90, itens)
     o.poe('sacos_pilha', 6.6, 3.0, -30)
     o.poe('lanterna_poste', 0.4, 9.8, 180)
     o.poe('pilha_lenha', 8.6, 6.4, -70)
@@ -240,9 +240,9 @@ def mina_2(o):
     veios(o, [('cristal_l_rosa', -3.9, 0, -12.9 + 0.6, 30, 0.0 + 0.62, 0), ('cristal_m_violeta', 0.6, 0, -13.2, 0, 0.8, 8), ('veio_rosa', 4.95, 1.7, -10.0, -90, 1.0, 0), ('cristal_g_violeta', -7.6, 6.2, -3.4, 0, 0.6, 0)])
     pe(o, [('samambaia_a', -1.6, 12.4, 0, 0.8), ('musgo_b', 10.4, 1.6, 0, 1), ('metal_b', -13.0, -3.6, 30, 0.8), ('cascalho_b', 6.4, 8.2, 0, 1), ('capim_b', -12.8, 11.6, 0, 1), ('jovem_a', 11.4, -3.0, 0, 1.1)])
     mapa(o, 'CavernRockDark', -2, -7.6, 17, 15)
-    mapa(o, 'WoodDark', -6.4, 6.2, 7, 8, 0)
-    for x, z in ((3, -3), (-3, -3), (-8, -3), (3, -10), (-2, -10), (-8, -10), (-6.4, 6.2)): tronco(o, x, z, 4)
-    o.vistas += [('chegada', (2, 1.75, 17.5), (-1, 5, -4)), ('portico', (1.6, 1.7, 5.5), (3.2, 2.2, -4)), ('poco', (4.2, 1.7, -7.2), (-1.4, 3.6, -11.5), 15), ('saida', (-16, 1.75, -5), (-8, 3, -9.6)), ('casa', (0.2, 1.7, 11), (-6.4, 1.8, 6))]
+    mapa(o, 'WoodDark', -6.4, 7.7, 7, 8, 0)
+    for x, z in ((3, -3), (-3, -3), (-8, -3), (3, -10), (-2, -10), (-8, -10), (-6.4, 7.7)): tronco(o, x, z, 4)
+    o.vistas += [('chegada', (2, 1.75, 17.5), (-1, 5, -4)), ('portico', (1.6, 1.7, 5.5), (3.2, 2.2, -4)), ('poco', (4.2, 1.7, -7.2), (-1.4, 3.6, -11.5), 15), ('saida', (-16, 1.75, -5), (-8, 3, -9.6)), ('casa', (0.2, 1.7, 12), (-6.4, 1.8, 7)), ('vao', (-1.4, 1.75, 3.2), (-12, 1.6, 3.0))]
 
 
 @lugar
