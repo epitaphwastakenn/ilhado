@@ -194,6 +194,23 @@ def escadaria_lume(b, x0, x1, y0, y1, zc=0.0, meia=3.6, agua_=0.6, luzes=True):
     if luzes: luz(b, (x0 + x1) / 2, (y0 + y1) / 2 + 1.0, zc, 'LumeCyan', 9, 1.6, 0.06, 0.8)
 
 
+raios_torre = {(-64, 28): 3.0, (-50, 48): 2.7, (-32, 60): 2.8, (-28, -62): 2.8, (-50, -48): 2.7, (-64, -28): 3.0}
+vaos_torre = {(-64, 28): [(-50, 48)], (-32, 60): [(-50, 48), (-23.74, 64.08)], (-28, -62): [(-6, -68.2), (-50, -48)], (-64, -28): [(-50, -48)]}
+
+
+def fim_guarda(t, outro, q):
+    r = raios_torre.get(tuple(t))
+    if r is None: return 0.08 * (Vector(outro) - Vector(t)).length
+    u = (Vector(outro) - Vector(t)).normalized()
+    if tuple(outro) not in vaos_torre.get(tuple(t), []): return r + 0.05
+    a = math.degrees(math.atan2(u.x, u.y)) % 360
+    porta = min(range(0, 360, 45), key=lambda g: abs((g - a + 180) % 360 - 180))
+    ponta = u * (r + 0.05) + Vector((q[0], q[1]))
+    phi = math.degrees(math.atan2(ponta.x, ponta.y)) % 360
+    livre = math.degrees(math.asin(min(1.0, (0.625 + 0.3) / ponta.length)))
+    return r + 0.05 if abs((phi - porta + 180) % 360 - 180) > livre else r + 0.9
+
+
 def muralha():
     b = quadra('muralha')
     antes = {n: estilos[n] for n in ('forte', 'escuro', 'fundacao')}
@@ -211,7 +228,11 @@ def muralha():
             v = (Vector(c) - Vector(a)).normalized()
             p, q = Vector(a) + v * (0 if a in portas_ else 2.55), Vector(c) - v * (0 if c in portas_ else 2.55)
             ameias(b, [tuple(p), tuple(q)], 4.6, 0.87, 0.46, 0.85, 0.9, 1.4, 0.9, fechado=False, seed=k * 5 + i + 3, falhas=0.04)
-        for a, c in zip(pts, pts[1:]): guarda_madeira(b, [(a[0] + (c[0] - a[0]) * t + q[0], a[1] + (c[1] - a[1]) * t + q[1]) for t in (0.08, 0.92) for q in [(Vector((c[1] - a[1], a[0] - c[0])).normalized() * 0.98)[:]]], 4.6, passo=0.9)
+        for a, c in zip(pts, pts[1:]):
+            q = Vector((c[1] - a[1], a[0] - c[0])).normalized() * 0.98
+            comp = (Vector(c) - Vector(a)).length
+            t0, t1 = fim_guarda(a, c, q) / comp, 1 - fim_guarda(c, a, q) / comp
+            guarda_madeira(b, [(a[0] + (c[0] - a[0]) * t + q[0], a[1] + (c[1] - a[1]) * t + q[1]) for t in (t0, t1)], 4.6, passo=0.9)
     leste = [(8.2, 67.4)] + muro_leste + [(23.74, -64.08)]
     alt = {0: t1, 1: t1, 2: t1, 3: t2, 4: t2, 5: t2, 6: t1, 7: t1}
     for i, (a, c) in enumerate(zip(leste, leste[1:])):
@@ -245,11 +266,6 @@ def muralha():
             lanterna_dentro(b, x, 6.9, z, alcance=6, forca=1.4, haste=1.0)
     estilos.update(antes)
     return b
-
-
-def lanterna_miolo(b, x, z, ang, y=1.8):
-    q = ponto_em(x, z, ang, 0.31)
-    lanterna(b, q[0], y, q[1], ang, 'parede', alcance=6, forca=1.3)
 
 
 def ponto3(x, y, z, ang, r):
@@ -323,12 +339,10 @@ def adega(x0, x1, z0, z1):
         sala(b, x0 + 2.4, 0.06, zc, 4.2, 7.6, 3, 'General')
     else:
         mesa_longa(b, x0 + 2.8, 0.06, zc, 90, 2.8, 1.2, False, 92)
-        folhas_soltas(b, x0 + 2.8, 0.88, zc, 0.8, 14, 3)
+        for i, (dx, dz) in enumerate(((-0.25, -0.6), (0.15, 0.2), (-0.2, 0.8))): folhas_soltas(b, x0 + 2.8 + dx, 0.858, zc + dz, 0.12, 2, 3 + i)
         globo(b, x1 - 0.9, 0.06, z1 - 1.0, 0.45)
-        telescopio(b, x0 + 1.0, 0.06, z0 + 1.4, -60, 20, 0.8)
         estante_livros(b, x1 - 0.32, 0.06, zc - 1.8, -90, 1.8, 2.4, seed=12)
         estante_livros(b, x1 - 0.32, 0.06, zc + 1.6, -90, 1.8, 2.4, seed=13)
-        tapecaria(b, x0 + 2.8, 2.9, z1 - 0.22, 180, 2.4, 1.9, 'castelo')
         cadeira(b, x0 + 2.8, 0.06, zc - 1.9, 0, almofada='CastleRoof')
         caixa(b, x1 - 1.0, 0.06, z0 + 0.8, -45, 'vila')
         sala(b, x0 + 2.4, 0.06, zc, 4.2, 7.6, 3, 'Office')
@@ -397,8 +411,7 @@ def mirante():
     b.a.pol(anel(2.24, 0.38), 'LumeCyan')
     b.casco(anel(2.55, 0) + anel(2.55, 0.5))
     luz(b, cx, 2.0, 0, 'LumeCyan', 12, 2.0, 0.05, 0.7)
-    bica(b, (cx, 0.03, 0), (-1, 0), 2.3, 2.95, 0.34, 0.2, 0.3)
-    bueiro(b, cx - 3.82, cx - 2.72, 0.0, 0.03, 0.55, 'x')
+    ralo_bacia(b, cx, 0.03)
     for a in (118, 150, 210, 242): poste_lume(b, cx + math.cos(math.radians(a)) * 9.4, 0, math.sin(math.radians(a)) * 9.4, 90, 3.1, 10, 1.8)
     for a in (134, 180, 226):
         x, z = cx + math.cos(math.radians(a)) * 9.3, math.sin(math.radians(a)) * 9.3
@@ -457,7 +470,24 @@ def bueiro(c, a, e, zc, y, meia, eixo):
     n = max(2, round((e - a) / 0.9))
     for i in range(n):
         u = a + (e - a) * (i + 0.5) / n
-        c.a.quad((u - 0.27, y + 0.155, zc - 0.1), (u - 0.27, y + 0.155, zc + 0.1), (u + 0.27, y + 0.155, zc + 0.1), (u + 0.27, y + 0.155, zc - 0.1), 'LumeCyan')
+        c.k.quad((u - 0.27, y + 0.153, zc - 0.1), (u - 0.27, y + 0.153, zc + 0.1), (u + 0.27, y + 0.153, zc + 0.1), (u + 0.27, y + 0.153, zc - 0.1), 'Black')
+        c.a.quad((u - 0.24, y + 0.158, zc - 0.06), (u - 0.24, y + 0.158, zc + 0.06), (u + 0.24, y + 0.158, zc + 0.06), (u + 0.24, y + 0.158, zc - 0.06), 'LumeCyan')
+
+
+def ralo_bacia(b, cx, y):
+    b.k.tijolo(cx - 2.6, y + 0.3, -0.14, cx - 2.53, y + 0.5, 0.14, 'AgedGoldDark')
+    b.k.tube((cx - 2.55, y + 0.4, 0), (cx - 3.0, y + 0.4, 0), 0.085, 0.07, 8, 'AgedGoldDark', (False, False))
+    b.k.tube((cx - 3.0, y + 0.4, 0), (cx - 3.06, y + 0.4, 0), 0.1, 0.1, 8, 'AgedGoldDark', (True, True))
+    queda_lume(b, (cx - 3.06, y + 0.37, 0), (cx - 3.5, y + 0.03, 0), 0.15, n=4, seed=7)
+    m, e, a, h = cx - 3.5, 0.5, 0.34, y + 0.1
+    for x0, x1, z0, z1 in ((m - e, m + e, -e, -a), (m - e, m + e, a, e), (m - e, m - a, -a, a), (m + a, m + e, -a, a)):
+        b.k.tijolo(x0, y - 0.02, z0, x1, h, z1, 'CastleStoneLight', sem='b')
+    b.solido(m - e, y - 0.02, -e, m + e, h, e)
+    b.a.quad((m - a, y + 0.022, -a), (m - a, y + 0.022, a), (m + a, y + 0.022, a), (m + a, y + 0.022, -a), 'LumeCyan')
+    for i in range(6):
+        u = m - a + 2 * a * (i + 0.5) / 6
+        b.k.tijolo(u - 0.022, y + 0.045, -a - 0.01, u + 0.022, y + 0.075, a + 0.01, 'MetalDark')
+    b.k.tijolo(m - a - 0.01, y + 0.045, -0.022, m + a + 0.01, y + 0.075, 0.022, 'MetalDark')
 
 
 def bica(b, centro, d, r0, r1, y, y_agua, w):
@@ -568,7 +598,7 @@ def arco_da_candeia(b):
     ym = alt(0.5)
     for k in (-1, 1):
         with b.frame(m.x + s.x * w * k, ym - 0.75, m.y + s.y * w * k, 0 if k > 0 else 180): escudo(b, 0, 0.35, 0.03, 0, 0.8)
-        lanterna(b, m.x + s.x * (w + 0.05) * k + d.x * 2.4, ym - 0.9, m.y + s.y * (w + 0.05) * k + d.y * 2.4, 0 if s.y * k > 0 else 180, 'parede', alcance=9, forca=1.7)
+        lanterna(b, m.x + s.x * (w + 0.008) * k + d.x * 2.4, ym - 0.9, m.y + s.y * (w + 0.008) * k + d.y * 2.4, 0 if s.y * k > 0 else 180, 'parede', alcance=9, forca=1.7)
 
 
 def perto_de_algo(x, z, folga):

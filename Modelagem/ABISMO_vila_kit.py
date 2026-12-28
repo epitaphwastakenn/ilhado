@@ -22,6 +22,7 @@ estilos['interno'] = dict(estilos['reboco'], base='PlasterWhite', tons=('Marble'
 estilos['interno_creme'] = dict(estilos['interno'], base='PlasterCream', tons=('PlasterCream',), raros=('PlasterCream',))
 estilos['interno_ocre'] = dict(estilos['interno'], base='AdobeLight', tons=('AdobeLight',), raros=('AdobeLight',))
 estilos['lambri'] = dict(estilos['tabua'], base='PlankDark', tinta=0.3, relevo=0.0)
+for nome_ in ('sala', 'nobre'): estilos[nome_] = dict(estilos[nome_], tinta=0.0, relevo=0.0)
 
 
 def lado_de(cx, s):
@@ -1298,14 +1299,15 @@ def oriel(b, cx, s, p, y, w=2.0, sai=0.85, h=2.4, fora='reboco_creme', cor='Wood
             lado_ = math.hypot(c, sai)
             polo = [(-w / 2 - 0.12 * lado_ / sai, 0.0)] + abre_fita(pol, 0.12)[1:3] + [(w / 2 + 0.12 * lado_ / sai, 0.0)]
             b.k.pol([(x, 0.0, z) for x, z in polo], chao or 'PlankDark')
-            b.k.pol([(x, -0.22, z) for x, z in polo[::-1]], 'WoodDark')
-            b.casco([(x, yy, z) for x, z in polo for yy in (-0.22, 0.0)])
-            for p0, p1 in zip(polo, polo[1:]): b.k.quad((p0[0], -0.22, p0[1]), (p1[0], -0.22, p1[1]), (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]), cor)
+            b.k.pol([(x, -0.28, z) for x, z in polo[::-1]], 'WoodDark')
+            b.casco([(x, yy, z) for x, z in polo for yy in (-0.28, 0.0)])
+            for p0, p1 in zip(polo, polo[1:]): b.k.quad((p0[0], -0.28, p0[1]), (p1[0], -0.28, p1[1]), (p1[0], 0.0, p1[1]), (p0[0], 0.0, p0[1]), cor)
+            for x, z in pol[1:3]: b.k.tube((x, 0.0, z), (x, h, z), 0.1, None, 8, cor, (False, True))
             fundo = [(x * 0.35, 0.02 + z * 0.25) for x, z in pol]
             for i in range(3):
                 a, d = polo[i], polo[i + 1]
                 q, r = fundo[i], fundo[i + 1]
-                b.k.quad((q[0], -pe, q[1]), (r[0], -pe, r[1]), (d[0], -0.2, d[1]), (a[0], -0.2, a[1]), cor if i == 1 else tom(cor))
+                b.k.quad((q[0], -pe, q[1]), (r[0], -pe, r[1]), (d[0], -0.26, d[1]), (a[0], -0.26, a[1]), cor if i == 1 else tom(cor))
                 a, d = pol[i], pol[i + 1]
                 L = math.dist(a, d)
                 with b.frame(a[0], 0, a[1], vento(a, d)):
@@ -1638,33 +1640,55 @@ def pano_no_fio(k, a, c, pts, esp, cor, borda=None, vento_=0.0):
     k.rings([faz(-1), faz(1)], cor)
 
 
-def fita_corte(b, pol, p, q, y, h, sai, cor='CastleStoneLight', camada='k', desl=0.0):
-    hh = horario(pol)
+def fita_corte(b, pol, p, q, y, h, sai, cor='CastleStoneLight', camada='k', desl=0.0, mais=()):
+    hh = [Vector(v) for v in horario(pol)]
     n = len(hh)
+    marcos = [0.0]
+    for i in range(n): marcos.append(marcos[-1] + (hh[(i + 1) % n] - hh[i]).length)
+    total = marcos[-1]
 
-    def aresta(r):
+    def onde(r):
         melhor = None
         for i in range(n):
-            a, c = Vector(hh[i]), Vector(hh[(i + 1) % n])
+            a, c = hh[i], hh[(i + 1) % n]
             d = c - a
             t = max(0.0, min(1.0, (Vector(r) - a).dot(d) / d.length_squared))
             e = (a + d * t - Vector(r)).length
-            if melhor is None or e < melhor[0]: melhor = (e, i, t)
-        return melhor[1], melhor[2]
+            if melhor is None or e < melhor[0]: melhor = (e, marcos[i] + d.length * t)
+        return melhor[1]
 
-    def caminho(r0, r1):
-        i0, t0 = aresta(r0)
-        i1, t1 = aresta(r1)
-        pts = [tuple(r0)]
-        k = i0
-        if not (k == i1 and t1 > t0):
-            while True:
-                k = (k + 1) % n
-                pts.append(tuple(hh[k]))
-                if k == i1: break
-        pts.append(tuple(r1))
-        return pts
+    def ponto(u):
+        u %= total
+        for i in range(n):
+            if marcos[i + 1] >= u: return hh[i].lerp(hh[(i + 1) % n], (u - marcos[i]) / max(1e-9, marcos[i + 1] - marcos[i]))
+        return hh[0]
 
-    comp = lambda pts: sum(math.dist(a, c) for a, c in zip(pts, pts[1:]))
-    pts = max(caminho(p, q), caminho(q, p), key=comp)
-    fita(b, pts, y, h, sai, cor, False, camada, desl=desl)
+    cortes = []
+    for a, c in [(p, q)] + list(mais):
+        sa, sc = onde(a), onde(c)
+        ida = (sc - sa) % total
+        cortes.append((sa, sa + ida) if ida <= total / 2 else (sc, sc + (total - ida)))
+    cortes.sort()
+    for k, (a0, a1) in enumerate(cortes):
+        b0 = cortes[(k + 1) % len(cortes)][0] + (total if k == len(cortes) - 1 else 0.0)
+        if b0 - a1 < 0.05: continue
+        pts = [ponto(a1)] + [ponto(marcos[i] + m * total) for m in (0, 1, 2) for i in range(n) if a1 < marcos[i] + m * total < b0] + [ponto(b0)]
+        fita(b, [(v.x, v.y) for v in pts], y, h, sai, cor, False, camada, desl=desl)
+
+
+def coifa_parede(b, base, topo, h0, h1, cor='CastleStone'):
+    anel = lambda q, y: [(q[0], y, q[2]), (q[1], y, q[2]), (q[1], y, q[3]), (q[0], y, q[3])]
+    dentro_ = lambda q, m: (q[0] + m, q[1] - m, q[2], q[3] - m)
+    b.k.rings([anel(base, h0), anel(base, h0 + 0.14), anel(topo, h1)], lambda i, s: 'CastleStoneLight' if i == 0 else cor, (False, True))
+    b.k.rings([anel(dentro_(base, 0.06), h0), anel(dentro_(topo, 0.06), h1 - 0.02)], 'Soot', (False, True), inside_out=True)
+    fora, dentro__ = anel(base, h0), anel(dentro_(base, 0.06), h0)
+    for i in (1, 2, 3): b.k.quad(fora[i], fora[(i + 1) % 4], dentro__[(i + 1) % 4], dentro__[i], 'CastleStoneLight')
+    b.d.quina(base[0] - 0.04, h0 - 0.04, base[3] - 0.02, base[1] + 0.04, h0 + 0.12, base[3] + 0.08, 'WoodDark', ch=0.014, eixo=0)
+
+
+def lanterna_miolo(b, x, z, ang, y=1.75, r0=0.31):
+    q = ponto_em(x, z, ang, r0)
+    lanterna(b, q[0], y, q[1], ang, 'parede', acesa=False)
+    with b.frame(q[0], y, q[1], ang): b.g.tube((0, 0.02, 0.42), (0, 0.29, 0.42), 0.1, 0.085, 6, 'TorchGlow')
+    p = ponto_em(x, z, ang, r0 + 0.84)
+    luz(b, p[0], y + 0.1, p[1], 'TorchGlow', 5.5, 1.0, 0.08, 1.4)

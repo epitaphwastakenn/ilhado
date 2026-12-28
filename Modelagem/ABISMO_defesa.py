@@ -68,6 +68,7 @@ def lustre(b, x, y, z, r=1.1, velas=10, corda=2.0, alcance=13.0, forca=2.4, cor=
             k.tube((x + math.cos(a) * raio, yy + 0.04, z + math.sin(a) * raio), (x, yy + 0.95, z), 0.014, None, 3, cor, (False, False), False)
     topo = y + (1.65 if dois else 0.95)
     k.blob((x, topo, z), 0.09, 'AgedGold', 0)
+    if dois: k.tube((x, y + 0.9, z), (x, topo, z), 0.022, None, 4, cor, (False, False), False)
     k.tube((x, topo, z), (x, topo + corda, z), 0.022, None, 4, cor, (False, False), False)
     if aceso: luz(b, x, y - 0.75, z, 'TorchGlow', alcance, forca, 0.12, 1.6)
 
@@ -288,6 +289,9 @@ def lareira(b, x, y, z, yaw=0, w=2.4, h=3.2, sai=0.75, acesa=True, cor='CastleSt
             reveste(b, f, dict(estilo('sala'), relevo=0.3, fiada=0.36, pedra=(0.4, 0.9)), random.Random(7), 3)
         b.solido(-w / 2, alto, 0, w / 2, min(topo, alto + 1.6), sai * 0.7)
         k.quad((-boca / 2, 0, 0.015), (boca / 2, 0, 0.015), (boca / 2, alto, 0.015), (-boca / 2, alto, 0.015), 'Soot')
+        e, d = -boca / 2 + 0.01, boca / 2 - 0.01
+        k.quad((e, 0, sai), (e, 0, 0), (e, alto, 0), (e, alto, sai), 'Soot')
+        k.quad((d, 0, 0), (d, 0, sai), (d, alto, sai), (d, alto, 0), 'Soot')
         k.quad((-boca / 2, 0.02, 0), (-boca / 2, 0.02, sai + 0.35), (boca / 2, 0.02, sai + 0.35), (boca / 2, 0.02, 0), 'CastleStoneDark')
         for i, (u, r, a) in enumerate(((-0.2, 0.09, 14), (0.18, 0.1, -20), (0.0, 0.08, 4))):
             with b.frame(u, 0.16 + (0.14 if i == 2 else 0), sai * 0.45, 90 + a): k.tube((0, 0, -boca * 0.3), (0, 0, boca * 0.3), r, None, 6, 'BarkDark')
