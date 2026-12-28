@@ -924,7 +924,7 @@ def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25):
             for f in ((0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
                 q = [v[i] for i in f]
                 b.d.quad(*q, cor)
-        if tipo == 'pedra': viga(0.0, alto - 0.12, fino * 0.8, haste)
+        if tipo == 'pedra': viga(-0.24 if abs(c.y - a.y) > 0.05 else 0.0, alto - 0.12, fino * 0.8, haste)
         else:
             viga(alto * 0.5 - fino, alto * 0.5 + fino, fino * 0.7, haste)
             viga(0.1, 0.1 + fino * 2, fino * 0.6, haste)
