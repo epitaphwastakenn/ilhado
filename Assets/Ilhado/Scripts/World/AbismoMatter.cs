@@ -40,8 +40,9 @@ namespace Ilhado
             return value - Mathf.Floor(value);
         }
 
-        static Layer Pick(Family family, bool shell, bool soft, bool flat, bool roof, float tall, float small, float large)
+        static Layer Pick(Family family, bool shell, bool soft, bool flat, bool vault, bool roof, float tall, float small, float large)
         {
+            if (vault && (family == Family.Stone || family == Family.DarkStone || family == Family.Concrete || family == Family.Brick)) return Layer.Block;
             switch (family)
             {
                 case Family.Vinyl when flat: return Layer.Plain;
@@ -79,10 +80,13 @@ namespace Ilhado
                 keys.Add(default);
             }
             var twins = new Dictionary<(int, Vector3Int, byte, byte), int>();
-            var corner = new Vector3[3];
-            for (int t = 0; t < triangles.Count; t += 3)
+            var corner = new Vector3[6];
+            Dictionary<int, List<Course>> floors = Survey(points, triangles, mirrored);
+            int count = 3;
+            for (int t = 0; t < triangles.Count; t += count)
             {
-                for (int c = 0; c < 3; c++)
+                count = Paired(points, triangles, uvs, t) ? 6 : 3;
+                for (int c = 0; c < count; c++)
                 {
                     corner[c] = points[triangles[t + c]];
                     if (mirrored) corner[c].x = -corner[c].x;
@@ -92,11 +96,11 @@ namespace Ilhado
                 if (normal.sqrMagnitude < 1e-14f) continue;
                 normal.Normalize();
                 bool flat = Mathf.Abs(normal.y) > 0.95f;
-                Vector3 across = flat ? Level(corner) : Vector3.Cross(Vector3.up, normal).normalized;
+                Vector3 across = flat ? Settle(floors, corner) : Vector3.Cross(Vector3.up, normal).normalized;
                 Vector3 along = flat ? Vector3.Cross(across, Vector3.up) : Vector3.Cross(normal, across);
                 Vector2 low = Vector2.positiveInfinity;
                 Vector2 high = Vector2.negativeInfinity;
-                for (int c = 0; c < 3; c++)
+                for (int c = 0; c < count; c++)
                 {
                     var spot = new Vector2(Vector3.Dot(corner[c], across), Vector3.Dot(corner[c], along));
                     low = Vector2.Min(low, spot);
@@ -104,7 +108,7 @@ namespace Ilhado
                 }
                 Vector2 span = high - low;
                 families.TryGetValue(uvs[triangles[t]], out Family family);
-                Layer layer = Pick(family, shell, soft, flat, normal.y > 0.25f && !flat, span.y, Mathf.Min(span.x, span.y), Mathf.Max(span.x, span.y));
+                Layer layer = Pick(family, shell, soft, flat, !flat && (normal.y < -0.12f || normal.y > 0.3f), normal.y > 0.25f && !flat, span.y, Mathf.Min(span.x, span.y), Mathf.Max(span.x, span.y));
                 if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Planks && !(flat && shell)))
                 {
                     Vector3 held = across;
@@ -113,12 +117,13 @@ namespace Ilhado
                 }
                 float luck = Mix(low.x, low.y, Vector3.Dot(corner[0], normal));
                 float area = Vector3.Cross(corner[1] - corner[0], corner[2] - corner[0]).magnitude;
+                if (count == 6) area = 0.5f * (area + Vector3.Cross(corner[4] - corner[3], corner[5] - corner[3]).magnitude);
                 bool loose = Loose(layer);
                 bool square = Mathf.Abs(area - span.x * span.y) < 0.12f * span.x * span.y;
                 byte tone = (byte)(loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
                 Vector2 shift = loose && square ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
                 var key = (Vector3Int.RoundToInt(across * 200f), (byte)layer, loose ? tone : (byte)0);
-                for (int c = 0; c < 3; c++)
+                for (int c = 0; c < count; c++)
                 {
                     int source = triangles[t + c];
                     int index = source;
@@ -145,10 +150,80 @@ namespace Ilhado
             }
         }
 
-        static Vector3 Level(Vector3[] corner)
+        static bool Paired(List<Vector3> points, List<int> triangles, List<Vector2> uvs, int t)
+        {
+            if (t + 5 >= triangles.Count || uvs[triangles[t]] != uvs[triangles[t + 3]]) return false;
+            int shared = 0;
+            for (int a = 0; a < 3; a++)
+            {
+                for (int b = 3; b < 6; b++)
+                {
+                    if ((points[triangles[t + a]] - points[triangles[t + b]]).sqrMagnitude < 1e-8f) shared++;
+                }
+            }
+            if (shared != 2) return false;
+            Vector3 first = Vector3.Cross(points[triangles[t + 1]] - points[triangles[t]], points[triangles[t + 2]] - points[triangles[t]]);
+            Vector3 second = Vector3.Cross(points[triangles[t + 4]] - points[triangles[t + 3]], points[triangles[t + 5]] - points[triangles[t + 3]]);
+            float size = first.magnitude * second.magnitude;
+            return size > 1e-12f && Vector3.Dot(first, second) > 0.9995f * size;
+        }
+
+        struct Course
+        {
+            public int turn;
+            public int count;
+            public float area;
+            public Vector3 across;
+        }
+
+        static int Turn(Vector3 across) => Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(across.z, across.x) * Mathf.Rad2Deg, 90f) / 2f) % 45;
+
+        static int Storey(Vector3 point) => Mathf.RoundToInt(point.y * 20f);
+
+        static Dictionary<int, List<Course>> Survey(List<Vector3> points, List<int> triangles, bool mirrored)
+        {
+            var floors = new Dictionary<int, List<Course>>();
+            var corner = new Vector3[3];
+            for (int t = 0; t < triangles.Count; t += 3)
+            {
+                for (int c = 0; c < 3; c++)
+                {
+                    corner[c] = points[triangles[t + c]];
+                    if (mirrored) corner[c].x = -corner[c].x;
+                }
+                Vector3 normal = Vector3.Cross(corner[1] - corner[0], corner[2] - corner[0]);
+                float area = normal.magnitude;
+                if (area < 0.02f || Mathf.Abs(normal.y) < 0.95f * area) continue;
+                Vector3 across = Level(corner, out float lean);
+                if (lean > 0.02f) continue;
+                int storey = Storey(corner[0]);
+                if (!floors.TryGetValue(storey, out List<Course> courses)) floors.Add(storey, courses = new List<Course>());
+                int turn = Turn(across);
+                int at = courses.FindIndex(course => course.turn == turn);
+                if (at < 0) courses.Add(new Course { turn = turn, count = 1, area = area, across = across });
+                else courses[at] = new Course { turn = turn, count = courses[at].count + 1, area = courses[at].area + area, across = courses[at].across };
+            }
+            return floors;
+        }
+
+        static Vector3 Settle(Dictionary<int, List<Course>> floors, Vector3[] corner)
+        {
+            Vector3 across = Level(corner, out float lean);
+            if (!floors.TryGetValue(Storey(corner[0]), out List<Course> courses)) return Vector3.right;
+            int turn = Turn(across);
+            Course main = default;
+            foreach (Course course in courses)
+            {
+                if (lean <= 0.02f && course.turn == turn && course.count > 1) return across;
+                if (course.count > 1 && course.area > main.area) main = course;
+            }
+            return main.count > 1 ? main.across : Vector3.right;
+        }
+
+        static Vector3 Level(Vector3[] corner, out float square)
         {
             Vector3 best = Vector3.right;
-            float square = 2f;
+            square = 2f;
             for (int c = 0; c < 3; c++)
             {
                 Vector3 a = corner[(c + 1) % 3] - corner[c];

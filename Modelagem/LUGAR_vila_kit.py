@@ -1,4 +1,5 @@
 from OFICINA import *
+from OFICINA_acervo_vila_kit import cortina, cx, fofo, latao
 from ABISMO_obra import agua
 from ABISMO_natureza import capim, cogumelos, hera, cristais
 
@@ -129,20 +130,68 @@ def varal_de_luz(o, a, c, cai=0.55, passo=2.2, alto=4.55, luzes=True):
 def lanterna_fora(o, x, z, yaw, y=1.95, nome='lanterna_parede'): o.poe(nome, x, z, yaw, y=y, alcance=8.0, forca=2.0)
 
 
+com_cortina = ('quarto', 'sala', 'salao', 'sobrado', 'sotao', 'jantar', 'biblioteca', 'morada', 'atelie', 'guarnicao')
+panos = (('CastleBanner', 'AgedGold'), ('ClothNavy', 'AgedGold'), ('ClothGreen', 'PlasterCream'), ('ClothBrown', 'AgedGold'), ('CastleRoof', 'PlasterCream'), ('ClothOlive', 'AgedGold'))
+
+
+def cortina_do_vao(b, w, lo, hi, sobra, pano, fita, barra):
+    k, alto = b.m, hi + 0.17
+    meia = w / 2 + sobra + 0.05
+    k.torneia([(0.018, 0), (0.018, meia * 2)], latao, 8, (-meia, alto, 0.14), 'x')
+    for l in (-1, 1):
+        k.torneia([(0.018, 0), (0.042, 0.03), (0.036, 0.065), (0.008, 0.095)] if l > 0 else [(0.008, -0.095), (0.036, -0.065), (0.042, -0.03), (0.018, 0)], latao, 8, (l * meia, alto, 0.14), 'x')
+        cx(k, l * (meia - 0.04), alto - 0.05, 0.07, 0.035, 0.1, 0.14, latao)
+        x0, x1 = sorted((l * w * 0.41, l * (w / 2 + sobra)))
+        y0 = lo - barra
+        cortina(k, x0, x1, y0, alto - 0.004, 0.14, 0.028, 4, pano, 0.018, (0.42, 0.5, l * (x1 - x0) * 0.22))
+        fofo(k, (x0 + x1) / 2 + l * (x1 - x0) * 0.22, y0 + (alto - y0) * 0.42 - 0.035, 0.13, (x1 - x0) * 0.56, 0.07, 0.11, fita, 0.2)
+
+
+def folga_da_cortina(o, c, f, m, barra):
+    s, w = c.salas[f['de']], f['w']
+    u0, u1 = (s.caixa[0], s.caixa[1]) if f['lado'] in 'ns' else (s.caixa[2], s.caixa[3])
+    u = f['frente'][0 if f['lado'] in 'ns' else 1]
+    livre = min(u - w / 2 - u0, u1 - u - w / 2) - 0.12
+    for g in c.furadas:
+        if g is f or g['lado'] != f['lado'] or f['de'] not in (g['de'], g['para']) or g['hi'] < f['lo'] or g['lo'] > f['hi'] + 0.2: continue
+        v = g['frente'][0 if f['lado'] in 'ns' else 1]
+        if abs(v - u) > 0.01: livre = min(livre, (abs(v - u) - w / 2 - g['w'] / 2) / 2 - 0.1)
+    if livre < 0.1 or s.y + s.h < f['hi'] + 0.3: return 0.0
+    sobra = min(0.32, livre)
+    for sinal in (-1, 1):
+        pts = [m @ Vector((sinal * x, 0, -f['t'] / 2 - z)) for x in (w * 0.41, w / 2 + sobra + 0.08) for z in (0.02, 0.2)]
+        x0, x1, z0, z1 = min(q.x for q in pts), max(q.x for q in pts), min(q.z for q in pts), max(q.z for q in pts)
+        for q in o.itens:
+            if q.sala is not s or q.p.onde == 'teto': continue
+            a = q.p.caixa()
+            if q.y + a[4] < f['lo'] - barra - 0.02 or q.y + a[1] > f['hi'] + 0.25: continue
+            pol = o.planta(q.corpo, q.x, q.z, a[0], a[3], a[2], a[5], q.yaw)
+            if min(p[0] for p in pol) < x1 and max(p[0] for p in pol) > x0 and min(p[1] for p in pol) < z1 and max(p[1] for p in pol) > z0: return 0.0
+    return sobra
+
+
 def acende_janelas(o):
+    pano, fita = panos[sum(map(ord, o.nome)) % len(panos)]
+
     def faz():
         for c in o.corpos:
-            for f in c.furadas:
-                if f['para'] != 'fora' or f['tipo'] not in ('janela', 'janela_arco', 'janela_reta'): continue
-                x, z, yaw = f['frente']
-                w, lo, hi, fundo = f['w'], f['lo'] + 0.03, f['hi'] - flecha(f) - 0.03, -f['t'] / 2 + 0.07
-                if hi - lo < 0.4: hi = f['lo'] + (f['hi'] - f['lo']) * 0.5
-                b = bloco(c.salas[f['de']].bloco)
-                with b.frame(c.x, c.y0, c.z, c.yaw), b.frame(x, 0, z, yaw):
-                    for s in (-1, 1):
-                        u0, u1 = sorted((s * (w / 2 - 0.02), s * w * 0.3))
-                        b.g.quad((u0, lo, fundo), (u1, lo, fundo), (u1, hi, fundo), (u0, hi, fundo), 'TorchGlow')
-                        b.d.quad((u1, lo, fundo - 0.02), (u0, lo, fundo - 0.02), (u0, hi, fundo - 0.02), (u1, hi, fundo - 0.02), 'CastleBanner')
+            for s in c.salas.values():
+                b, prontas = bloco(s.bloco), []
+                for f in c.furadas:
+                    if f['de'] != s.nome or f['para'] != 'fora' or f['tipo'] not in ('janela', 'janela_arco', 'janela_reta'): continue
+                    x, z, yaw = f['frente']
+                    sorte = random.Random(round(x * 13 + z * 29 + f['lo'] * 7))
+                    with b.frame(c.x, c.y0, c.z, c.yaw), b.frame(x, 0, z, yaw):
+                        if f['lo'] > 2.8 and sorte.random() < 0.6: b.g.pol([(u, v, 0.024) for u, v in reversed(caminho_vao(f))], 'TorchGlow')
+                    if c.polar or not s.nome.startswith(com_cortina): continue
+                    m = at(c.x, c.y0, c.z, c.yaw) @ at(x, 0, z, yaw)
+                    prontas.append((f, next(((folga, barra) for barra in (0.26, 0.0) for folga in (folga_da_cortina(o, c, f, m, barra),) if folga > 0), None)))
+                livres_ = [(f, q) for f, q in prontas if q is not None]
+                if not livres_ or len(livres_) * 2 < len(prontas): continue
+                curta = min(barra for _, (_, barra) in livres_)
+                for f, (sobra, _) in livres_:
+                    x, z, yaw = f['frente']
+                    with b.frame(c.x, c.y0, c.z, c.yaw), b.frame(x, 0, z, yaw), b.frame(0, 0, -f['t'] / 2, 180): cortina_do_vao(b, f['w'], f['lo'], f['hi'], sobra, pano, fita, curta)
     o.depois.append(faz)
 
 

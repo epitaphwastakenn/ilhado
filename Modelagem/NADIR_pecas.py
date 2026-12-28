@@ -256,32 +256,24 @@ def linha_piso(o, s, pts, cor, w=0.16):
 
 
 def faixa(o, s, cor, y0=1.05, y1=1.25, lados='nslo'):
+    giros_ = {180: 'n', 0: 's', -90: 'l', 90: 'o'}
+
     def faz():
         b, c = bloco(s.bloco), s.c
-        x0, x1, z0, z1 = s.caixa
+        placas = [q.lim for q in o.itens if q.sala is s and q.p.onde == 'parede' and q.y0 < s.y + y1 and q.y1 > s.y + y0]
+        m = at(c.x, c.y0, c.z, c.yaw)
         with b.frame(c.x, c.y0, c.z, c.yaw):
-            for lado in lados:
-                eixo, sinal = lados_ret[lado]
-                borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
-                p0, p1 = (x0, x1) if eixo else (z0, z1)
-                ponto = lambda u, d, y: (u, y, borda + sinal * d) if eixo else (borda + sinal * d, y, u)
-                n = int((p1 - p0) / 0.1)
-                cheio = [all(c.em(*ponto(p0 + (i + 0.5) * 0.1, 0.05, s.y + y)) > 0 and c.em(*ponto(p0 + (i + 0.5) * 0.1, -0.05, s.y + y)) <= 0 for y in (y0, y1)) for i in range(n)]
-                perto = [q.lim for q in o.itens if q.sala is s and not q.raso and q.p.onde != 'teto' and q.y0 < s.y + y1 and q.y1 > s.y + y0]
-                tampado = lambda u: any(a - 0.05 < p[0] < b_ + 0.05 and d - 0.05 < p[2] < e + 0.05 for p in (ponto(u, -0.12, 0),) for a, b_, d, e in perto)
-                ok = [all(cheio[max(0, i - 3):i + 4]) and not tampado(p0 + (i + 0.5) * 0.1) for i in range(n)]
-                i = 0
-                while i < n:
-                    if not ok[i]:
-                        i += 1
-                        continue
-                    j = i
-                    while j < n and ok[j]: j += 1
-                    if j - i > 3:
-                        u0, u1 = p0 + i * 0.1, p0 + j * 0.1
-                        f = sorted((borda, borda - sinal * 0.03))
-                        b.d.tijolo(*((u0, s.y + y0, f[0], u1, s.y + y1, f[1]) if eixo else (f[0], s.y + y0, u0, f[1], s.y + y1, u1)), cor)
-                    i = j
+            for x, z, yaw, u0, u1 in c.tira(s, s.y + y0, s.y + y1, 0.03):
+                if giros_[yaw] not in lados: continue
+                eixo = m @ at(x, 0, z, yaw)
+                trechos = [(u0, u1)]
+                for x0, x1, z0, z1 in placas:
+                    us = [eixo.inverted() @ Vector((p, 0, q)) for p in (x0, x1) for q in (z0, z1)]
+                    if min(q.z for q in us) > 0.06 or max(q.z for q in us) < -0.02: continue
+                    p, r = min(q.x for q in us) - 0.02, max(q.x for q in us) + 0.02
+                    trechos = [q for a, d in trechos for q in ((a, min(d, p)), (max(a, r), d)) if q[1] - q[0] > 0.05]
+                with b.frame(x, 0, z, yaw):
+                    for a, d in trechos: b.d.tijolo(a, s.y + y0, 0, d, s.y + y1, 0.03, cor, sem='t')
     o.depois.append(faz)
 
 

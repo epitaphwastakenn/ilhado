@@ -40,12 +40,12 @@ class Tela:
         self.lado, self.h, self.tom, self.cor = lado, np.zeros((n, n)), np.ones((n, n)), np.full((n, n), 0.5)
         self.gx, self.gy = np.zeros((n, n)), np.zeros((n, n))
 
-    def grava(self, nome, forca=1.0):
+    def grava(self, nome, forca=1.0, fino=False):
         dx, dy = declive(self.h, self.lado)
         g = np.stack([-(dx + self.gx) * forca, -(dy + self.gy) * forca], -1)
         g = g / np.sqrt(1 + (g ** 2).sum(-1, keepdims=True))
         q = np.concatenate([g * 0.5 + 0.5, (self.tom * 0.5)[..., None], self.cor[..., None]], -1)
-        passo = np.array([4, 4, 3, 6])
+        passo = np.array([2, 2, 1, 1] if fino else [4, 4, 3, 6])
         q = np.round(np.clip(q, 0, 1) * 255 / passo) * passo
         os.makedirs(destino, exist_ok=True)
         Image.fromarray(np.clip(q[::-1], 0, 255).astype(np.uint8), 'RGBA').save(os.path.join(destino, '%02d_%s.png' % (MATERIA.camadas.index(nome), nome)), optimize=True)
@@ -119,7 +119,7 @@ def pinta_liso():
     t.tom *= 1 + v[ident] * 0.025
     grao(t, 5, 0.02, 120)
     t.cor = np.clip(0.5 + 0.17 * (ruido(6, 4) * 0.75 + ruido(7, 11) * 0.45), 0, 1)
-    t.grava('liso')
+    t.grava('liso', fino=True)
 
 
 def pinta_muro(nome, semente, **op):
@@ -153,21 +153,20 @@ def pinta_bloco():
 
 def pinta_reboco():
     t = Tela(4.0)
-    ident, beira = celulas(51, 170, 1.0, 1.7, 0.02)
+    ident, _ = celulas(51, 170, 1.0, 1.7, 0.02)
     rng = np.random.default_rng(52)
-    a, b, v = (rng.uniform(-1, 1, 170) for _ in range(3))
-    t.gx += a[ident] * 0.04
-    t.gy += b[ident] * 0.04
-    t.tom *= 1 + v[ident] * 0.02
-    t.cor = np.clip(0.5 + v[ident] * 0.08 + 0.1 * ruido(53, 4), 0, 1)
-    manchas(t, 54, 0.055, 4)
+    a, b = (rng.uniform(-1, 1, 170) for _ in range(2))
+    t.gx += gaussian_filter(a[ident], 16, mode='wrap') * 0.022
+    t.gy += gaussian_filter(b[ident], 16, mode='wrap') * 0.022
+    t.cor = np.clip(0.5 + 0.07 * ruido(53, 3) + 0.03 * ruido(59, 9), 0, 1)
+    manchas(t, 54, 0.04, 3)
     risco = suave(0.05, 0.0, np.abs(ruido(55, 7))) * suave(0.55, 1.2, ruido(56, 3))
     t.tom *= 1 - risco * 0.3
     t.h -= risco * 0.006
     escorre = suave(0.8, 2.0, ruido(57, 26, 3))
     t.tom *= 1 - escorre * 0.09
     grao(t, 58, 0.028)
-    t.grava('reboco')
+    t.grava('reboco', fino=True)
 
 
 def pinta_tabuas():
@@ -266,12 +265,12 @@ def pinta_metal():
     t = Tela(4.0)
     ident, _ = celulas(111, 300, treme=0.01)
     v = np.random.default_rng(112).uniform(-1, 1, 300)
-    t.tom *= 1 + v[ident] * 0.05
-    ferrugem = suave(0.9, 1.6, ruido(113, 12) * 0.7 + ruido(114, 40) * 0.6)
-    t.tom *= 1 - ferrugem * 0.22
-    t.cor = np.clip(0.42 + ferrugem * 0.5, 0, 1)
+    t.tom *= 1 + gaussian_filter(v[ident], 10, mode='wrap') * 0.03
+    ferrugem = suave(1.5, 2.6, ruido(113, 9) * 0.55 + ruido(114, 46) * 0.8)
+    t.tom *= 1 - ferrugem * 0.16
+    t.cor = np.clip(0.46 + ferrugem * 0.3, 0, 1)
     t.tom *= 1 + suave(1.9, 2.8, ruido(115, 8, 220)) * 0.16
-    t.grava('metal')
+    t.grava('metal', fino=True)
 
 
 def pinta_tijolo():

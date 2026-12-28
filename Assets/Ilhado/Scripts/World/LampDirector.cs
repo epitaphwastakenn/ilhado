@@ -59,6 +59,9 @@ namespace Ilhado
         const float sampleReach = 60f;
         const float sampleTurn = 9f;
         const float dimmestHalo = 0.34f;
+        const float haloPeak = 1.6f;
+        const float haloFaint = 1f;
+        const float haloFull = 3.2f;
 
         static readonly Vector3[] directions = BuildDirections();
         static readonly Vector2[] sampleSpots = { new Vector2(0.5f, 0.5f), new Vector2(0.18f, 0.52f), new Vector2(0.82f, 0.52f), new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.86f), new Vector2(0.27f, 0.25f), new Vector2(0.73f, 0.25f) };
@@ -332,7 +335,7 @@ namespace Ilhado
                 if (lamp.holding && lamp.target.shadows != style) lamp.target.shadows = style;
                 bool full = lamp.holding && lamp.wanted;
                 float goal = full ? 1f : Rest(lamp);
-                float extra = full ? 1f + Mathf.Min(loanLimit, lamp.loan) : Mathf.Lerp(dimmestHalo, 1f, goal);
+                float extra = full ? 1f + Mathf.Min(loanLimit, lamp.loan) : Halo(lamp, goal);
                 bool instant = !lamp.seen || lamp.fresh;
                 float spread = instant ? goal : Mathf.MoveTowards(lamp.spread, goal, dt / fadeSeconds);
                 float gain = instant ? extra : Mathf.MoveTowards(lamp.gain, extra, dt / fadeSeconds);
@@ -342,6 +345,14 @@ namespace Ilhado
                 lamp.gain = gain;
                 lamp.Apply();
             }
+        }
+
+        static float Halo(LampShade lamp, float goal)
+        {
+            float plain = Mathf.Lerp(dimmestHalo, 1f, goal);
+            if (lamp.beacon || lamp.open || lamp.target.type != LightType.Point) return plain;
+            float soft = haloPeak * lamp.nearest * lamp.nearest / Mathf.Max(0.1f, lamp.strength);
+            return Mathf.Lerp(Mathf.Min(plain, soft), plain, Mathf.InverseLerp(haloFaint, haloFull, lamp.range * goal));
         }
 
         void Lend()
@@ -459,6 +470,7 @@ namespace Ilhado
             lamp.sheltered = buried || covers * 2 > above || around >= fortWalls;
             lamp.roomed = lamp.sheltered && !buried;
             lamp.snug = distances[0] < snugReach;
+            lamp.nearest = Mathf.Clamp(distances[0], 0.1f, range);
             if (lamp.holding) lamp.target.shadowBias = BiasOf(lamp);
             lamp.open = !buried && walls < 3;
             lamp.safeRange = walls < 3 ? range : Mathf.Clamp(distances[2], smallestHalo, range);

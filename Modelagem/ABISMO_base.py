@@ -359,7 +359,7 @@ def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0, dent
     if u1 - u0 < 0.3 or v1 - v0 < 0.25: return
     em_pe = abs((k.m.to_3x3() @ Vector((0, 1, 0))).y) > 0.99
     if e['base'].startswith('Plaster'):
-        if em_pe and e.get('descasca', True): descascado(k, u0, u1, v0, v1, livre, z, lado, e, rng, dentro)
+        if em_pe and e.get('descasca'): descascado(k, u0, u1, v0, v1, livre, z, lado, e, rng, dentro)
         return
     if e['tinta'] <= 0 and e['relevo'] <= 0: return
     base_y = (k.m @ Vector((u0, 0, z))).y

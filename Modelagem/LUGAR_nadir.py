@@ -187,9 +187,9 @@ def luzes(o, s):
     for x, z in ((-10.5, -10.5), (10.5, -10.5), (-10.5, 3.6), (10.5, 0), (5, 10.5), (-5, 10.5)): s['atrio'].poe('luminaria_teto', x, z, 0 if abs(z) > 5 else 90, 3.6, alcance=11, forca=3.0)
     for x in (-5.5, 5.5):
         for z in (-5.5, 5.5): s['atrio'].teto('luminaria_teto', x, z, alcance=17, forca=4.2)
-    gambiarra(o, s['mina'], [(-8.8, -2.6), (-8.6, -8.6), (0, -9.4), (8.6, -8.6), (9.4, -1.0), (9.4, 6.9), (1.6, 6.9), (-4.6, 7.0)], 0.95, alcance=14, forca=4.0)
-    gambiarra(o, s['galeria'], [(x, -17.2) for x in (-17, -9.4, -1.0, 6.8, 12.0, 17.4)], 0.8, alcance=13, forca=3.9)
-    gambiarra(o, s['lampisteria'], [(-16.3, -10.0), (-16.3, -5.4)], 0.55, alcance=10, forca=3.0)
+    gambiarra(o, s['mina'], [(-8.8, -2.6), (-8.6, -8.6), (0, -9.4), (8.6, -8.6), (9.4, -1.0), (9.4, 6.9), (1.6, 6.9), (-4.6, 7.0)], 0.95, alcance=17, forca=7.0)
+    gambiarra(o, s['galeria'], [(x, -17.2) for x in (-17, -9.4, -1.0, 6.8, 12.0, 17.4)], 0.8, alcance=17, forca=6.6)
+    gambiarra(o, s['lampisteria'], [(-16.3, -10.0), (-16.3, -5.4)], 0.55, alcance=10, forca=4.4)
     s['mina'].luz(0, 2.6, 3.4, 'NadirRed', 13, 3.2)
     s['mina'].luz(0, 2.6, -3.4, 'NadirRed', 13, 3.2)
 

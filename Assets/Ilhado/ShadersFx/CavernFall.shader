@@ -161,6 +161,7 @@ Shader "Ilhado/CavernFall"
                 float3 color = lerp(deep, _Foam.rgb, foam) * i.light;
                 float3 way = i.positionWS - _WorldSpaceCameraPos;
                 float range = max(length(way), 0.001);
+                alpha *= lerp(1.0, lerp(0.35, 1.0, smoothstep(0.3, 1.7, range)), curtain);
                 float4 air = CavernBreath(_WorldSpaceCameraPos, way / range, range, i.positionWS);
                 return float4(color * lerp(air.a, 1.0, 0.18 * steep) + air.rgb, 1.0) * alpha;
             }

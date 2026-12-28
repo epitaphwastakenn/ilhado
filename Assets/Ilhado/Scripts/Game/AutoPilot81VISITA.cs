@@ -9,6 +9,8 @@ namespace Ilhado
     {
         const float eyeHeight = 1.65f;
 
+        static GameObject loose;
+
         public static void Register() => AutoPilot.RegisterMode("oficinaVisita", (pilot, player, t) => { if (t > 1.5f && pilot.Once("oficinaVisita")) pilot.StartCoroutine(Tour(pilot, player)); });
 
         static string Option(string flag, string fallback)
@@ -28,7 +30,23 @@ namespace Ilhado
             AutoPilot80ALICERCE.Flat(Mathf.Clamp(prefab.GetComponent<AbismoSet>().reach * 0.8f, 5f, 60f), out Vector3 spot);
             Game.pois.BuildExtra("Visita " + id, spot, 77, b => LoadRun.Finish(PoiAbismo.Furnish(b, Game.pois, prefab, spot, 0f, 0)));
             pilot.Note(id + " solta em " + spot);
-            return AbismoPlaces.TryStand(id, out stand);
+            if (loose != null) loose.SetActive(false);
+            if (!AbismoPlaces.TryStand(id, out stand)) return false;
+            loose = stand.set.gameObject;
+            float reach = stand.set.reach + 4f;
+            foreach (ResourceNode node in Object.FindObjectsByType<ResourceNode>(FindObjectsInactive.Exclude))
+            {
+                Vector3 away = node.transform.position - spot;
+                away.y = 0f;
+                if (away.sqrMagnitude < reach * reach) node.gameObject.SetActive(false);
+            }
+            foreach (MeshRenderer item in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+            {
+                Vector3 away = item.bounds.center - spot;
+                away.y = 0f;
+                if (item.bounds.size.magnitude > 1.2f && item.bounds.size.magnitude < 40f && item.GetComponentInParent<WorldDoor>() == null && away.sqrMagnitude < reach * reach && !item.transform.IsChildOf(stand.set.transform)) item.enabled = false;
+            }
+            return true;
         }
 
         static IEnumerator Tour(AutoPilot pilot, PlayerAgent player)

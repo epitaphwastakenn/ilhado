@@ -38,7 +38,16 @@ def caminho_vao(f, n=None):
     return [(-w / 2, lo)] + [(x, hi - s + y) for x, y in curva] + [(w / 2, lo)]
 
 
-def passos_arco(w): return 2 if w < 1.35 else 3 if w < 2.6 else 5 if w < 5 else 7
+def passos_arco(w): return 5 if w < 1.35 else 6 if w < 2.6 else 8 if w < 5 else 10
+
+
+def moldura_de(e):
+    if e['base'].startswith('Plank'): return 'WoodLight'
+    pedra_ = e['moldura'].startswith(('CastleStone', 'StoneBlock', 'StoneDust', 'Sandstone'))
+    return 'WoodDark' if pedra_ and e['base'].startswith(('Plaster', 'Plank', 'Wood', 'Timber', 'Adobe')) else e['moldura']
+
+
+def vao_de(e): return e['base'] if e['base'].startswith('Plaster') else e['vao']
 
 
 def timpanos(b, f, t, ef, ed, solido, lados):
@@ -48,9 +57,10 @@ def timpanos(b, f, t, ef, ed, solido, lados):
     for i in range(len(curva) - 1):
         p, q = curva[i], curva[i + 1]
         x = -w / 2 if i < n else w / 2
-        if 'f' in lados: k.tri((x, hi, m), (p[0], p[1], m), (q[0], q[1], m), ef['base'])
-        if 'd' in lados: k.tri((x, hi, -m), (q[0], q[1], -m), (p[0], p[1], -m), ed['base'])
-        k.quad((p[0], p[1], m), (p[0], p[1], -m), (q[0], q[1], -m), (q[0], q[1], m), ef['vao'])
+        c = (x + math.copysign(0.004, x), hi + 0.004)
+        if 'f' in lados: k.tri((*c, m), (p[0], p[1], m), (q[0], q[1], m), ef['base'])
+        if 'd' in lados: k.tri((*c, -m), (q[0], q[1], -m), (p[0], p[1], -m), ed['base'])
+        k.quad((p[0], p[1], m), (p[0], p[1], -m), (q[0], q[1], -m), (q[0], q[1], m), vao_de(ef))
     if solido:
         for x, pontos in ((-w / 2, curva[:n + 1]), (w / 2, curva[n:])):
             meio = pontos[len(pontos) // 2]
@@ -228,14 +238,14 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
         with b.frame(f['c'], 0, 0): rosacea(b, f, t, ef, ed, solido, lados)
         return
     grande = tipo in ('portal', 'portao')
-    cor = f.get('cor', ef['moldura'])
-    dentro_cor = f.get('cor_dentro', ed['moldura'])
+    cor = f.get('cor', moldura_de(ef))
+    dentro_cor = f.get('cor_dentro', moldura_de(ed))
     with b.frame(f['c'], 0, 0):
         if tipo in arcos and flecha(f) > 0.01: timpanos(b, f, t, ef, ed, solido, lados)
         if tipo == 'vao': return
-        ornado = f.get('ornado', not cor.startswith(('Wood', 'Plank', 'Roof', 'Steel', 'Metal')))
         for volta, letra, c, e in ((0, 'f', cor, ef), (180, 'd', dentro_cor, ed)):
             if letra not in lados: continue
+            ornado = f.get('ornado', True) and not c.startswith(('Wood', 'Plank', 'Roof', 'Steel', 'Metal'))
             with b.frame(0, 0, 0, volta):
                 if tipo in ('porta', 'arco', 'ogiva', 'portal', 'portao'):
                     larg = f.get('larg', 0.46 if grande else 0.24)
@@ -256,7 +266,6 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
                     larg = f.get('larg', min(0.24, 0.1 + w * 0.09))
                     aro_faixa(b.d, caminho_vao(f), m, larg, 0.07 if letra == 'f' else 0.045, c)
                     soleira(b.d, f, m, 0.17 if letra == 'f' else 0.08, c, 0.14, larg + 0.05)
-                    if letra == 'f' and ornado and w > 1.45: aro_faixa(b.d, caminho_vao(dict(f, w=w + larg * 2 + 0.02, hi=hi + larg, lo=hi - flecha(f) - 0.25), 4), m, 0.1, 0.14, ef['base'] if ef['base'] != c else 'CastleStoneDark')
                 elif tipo in ('seteira', 'grade'):
                     aro_faixa(b.d, caminho_vao(f), m, 0.13 if tipo == 'seteira' else 0.16, 0.05, c)
         if tipo in ('janela', 'janela_arco', 'janela_reta'):
