@@ -824,12 +824,6 @@ def tapados():
             if frente < 0.95 and lado > 0.1 and alto_ > 0.12: print('TAPA %s (%s) em (%.1f %.1f %.1f) cobre %s (%s) em (%.1f %.1f %.1f): %.2f m de lado, %.2f m de alto' % (quem, bloco_, *p, tipo, muro_, *q, lado, alto_))
 
 
-def remenda(*nomes):
-    if '-exporta' not in args() or os.environ.get('ABISMO_SEM_REMENDA'): return
-    fora = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
-    subprocess.run([shutil.which('python') or 'python', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ABISMO_remenda.py'), *nomes], env=fora, check=True)
-
-
 def fecha(nome, alisa=34, exporta=True, remata=False, **dados):
     if remata:
         import ABISMO_remata
