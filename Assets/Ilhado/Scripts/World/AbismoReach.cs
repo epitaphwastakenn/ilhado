@@ -10,6 +10,7 @@ namespace Ilhado
         public const float detailReach = 72f;
         public const float furnitureReach = 46f;
         public const float roomReach = 20f;
+        public const float flameReach = 360f;
 
         const int turns = 8;
         const float slack = 4f;

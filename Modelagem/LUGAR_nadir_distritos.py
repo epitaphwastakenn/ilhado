@@ -162,7 +162,7 @@ def escavacao():
 def espera():
     o = comecar('espera', 'Campo de Espera', 1)
     for x, z, a in ((-8.2, -5.4, 60), (-9.0, 1.6, 90), (-7.0, 8.0, 125)): o.poe('tenda_campanha', x, z, a)
-    o.ponto(None, 'fogo', '', 0, 0, 0, 0, 0.6)
+    o.poe('fogueira', 0, 0)
     for a in (35, 145, 215, 325): o.poe('banco', math.sin(math.radians(a)) * 2.9, math.cos(math.radians(a)) * 2.9, a + 180)
     o.poe('mesa_refeitorio', 6.4, 2.6, 0)
     o.poe('mesa_refeitorio', 6.4, 5.4, 0)

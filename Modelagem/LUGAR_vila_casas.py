@@ -360,7 +360,7 @@ def casa_guarda():
     c.janela('vigia', 'n', 1.4, 1.6, 1.8, 0.9, 'janela_arco')
     c.janela('vigia', 's', 1.4, 1.6, 1.8, 0.9, 'janela_arco')
     c.janela('vigia', 'l', 0.6, 1.4, 1.5, 1.3)
-    c.janela('vigia', 'o', 1.8, 1.4, 1.6, 0.9)
+    c.janela('vigia', 'o', -2.35, 1.2, 1.6, 0.9)
     for a, b in (('terreo', 'vigia'), ('vigia', 'topo')): c.escada(a, b, -2.55, -1.3, 'n', 1.5, 'U', 'pedra', 'd', 'madeira')
     terreo.encosta('suporte_armas', 'l', 1.6)
     for s in (terreo, vigia): s.encosta('lanterna_parede', 'n', -1.7, y=3.95, livre=True, alcance=6.0)

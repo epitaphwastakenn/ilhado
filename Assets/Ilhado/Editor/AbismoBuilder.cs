@@ -201,7 +201,7 @@ namespace Ilhado.EditorTools
             int dot = tag.IndexOf('.');
             string block = dot < 0 ? tag : tag.Substring(0, dot);
             string layerName = dot < 0 ? string.Empty : tag.Substring(dot + 1);
-            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : AbismoSet.shellLayer;
+            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : layerName.StartsWith("chama") ? AbismoSet.flameLayer : AbismoSet.shellLayer;
             Vector3 low = part.points[0];
             Vector3 high = low;
             foreach (Vector3 point in part.points)
@@ -245,7 +245,7 @@ namespace Ilhado.EditorTools
             {
                 BlockKey key = pair.Key;
                 Block block = pair.Value;
-                string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
+                string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : key.layer == AbismoSet.flameLayer ? "_chama" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
                 var mesh = new Mesh { name = name, indexFormat = block.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);

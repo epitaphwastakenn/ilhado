@@ -564,7 +564,7 @@ def estabulo(o):
     o.poe('lanterna_poste', 35.4, 35.6, 180)
     o.ponto(None, 'saque', 'Camp', 33.0, 0.0, 30.2, 0, 0.6, 0)
     o.ponto(None, 'saque', 'Camp', 38.0, 0.0, 30.6, 0, 0.6, 0)
-    o.ponto(None, 'fogo', '', 35.4, 0.0, 30.6, 0, 9)
+    o.poe('fogueira', 35.4, 30.6)
 
 
 def arsenal(o):

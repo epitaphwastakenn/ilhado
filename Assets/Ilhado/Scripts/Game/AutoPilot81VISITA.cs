@@ -48,13 +48,14 @@ namespace Ilhado
                     continue;
                 }
                 yield return new WaitForSeconds(0.5f);
+                float side = stand.set.name.Contains(AbismoLibrary.mirrorSuffix) ? -1f : 1f;
                 int shots = 0;
                 foreach (string line in File.ReadAllLines(path))
                 {
                     string[] view = line.Split(';');
                     if (view.Length < 8 || only.Length > 0 && !view[0].Contains(only)) continue;
-                    Vector3 eye = stand.World(new Vector3(Number(view[1]), Number(view[2]), Number(view[3])));
-                    Vector3 look = stand.World(new Vector3(Number(view[4]), Number(view[5]), Number(view[6])));
+                    Vector3 eye = stand.World(new Vector3(side * Number(view[1]), Number(view[2]), Number(view[3])));
+                    Vector3 look = stand.World(new Vector3(side * Number(view[4]), Number(view[5]), Number(view[6])));
                     if (view[0].StartsWith("0")) eye.y = Mathf.Max(eye.y, Game.terrain.GetHeight(eye.x, eye.z) + eyeHeight);
                     Vector3 way = look - eye;
                     player.ServerTeleport(eye - Vector3.up * eyeHeight, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);

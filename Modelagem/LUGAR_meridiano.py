@@ -80,7 +80,7 @@ def posto_meridiano():
 
 
 def roda(o, x=0.0, z=0.5, bancos=(40, 150, 265)):
-    o.ponto(None, 'fogo', '', x, 0, z, 0)
+    o.poe('fogueira', x, z)
     for a in bancos: o.poe('tora_banco', x + math.sin(math.radians(a)) * 2.1, z + math.cos(math.radians(a)) * 2.1, a)
 
 

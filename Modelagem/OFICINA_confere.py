@@ -273,6 +273,12 @@ class Mapa:
                 continue
             r, dy = (0.35, 0.4) if tipo_ in ('posto', 'toca', 'covil') else (1.4, 1.4 if tipo_ in ('papel', 'documento', 'cartao') else 0.9)
             if not chega(px, py, pz, r, dy): saida.append(('SEM ACESSO A PE: ' + tipo_, 0, px, py, pz, p.campos[1]))
+        corpos_ = [p.pontos for p in self.partes if '.chama' in p.nome and len(p.pontos)]
+        corpos_ = np.concatenate(corpos_) if corpos_ else np.zeros((0, 3))
+        for p in self.partes:
+            if p.campos[0] not in ('tocha', 'fogo') or len(p.campos) < 7: continue
+            d = corpos_ - p.pivo
+            if ((np.abs(d[:, 0]) < 0.45) & (np.abs(d[:, 2]) < 0.45) & (d[:, 1] > -0.45) & (d[:, 1] < 0.2)).sum() < 8: saida.append(('CHAMA SEM CORPO', 0, *p.pivo, p.campos[0]))
         for s in self.info['salas']:
             cx, cy, cz = s['centro']
             r = max(0.8, (s['raio'] or min(s['w'], s['d']) / 2) * 0.8)

@@ -423,3 +423,23 @@ def menirB(b): menir(b.m, 0.86, 0.6, 1.76, 4, -0.08)
 
 @peca('menir_c', 1.24, 0.92, 3.5)
 def menirC(b): menir(b.m, 1.25, 0.8, 3.45, 9, 0.12)
+
+
+@peca('fogueira', 1.5, 1.5, 0.6, solido=[(-0.4, 0, -0.4, 0.4, 0.2, 0.4)])
+def fogueira(b):
+    k, rng = b.m, random.Random(4)
+    k.torneia([(0.56, 0.0), (0.5, 0.035), (0.2, 0.06)], 'Soot', 14, liso=False)
+    for i in range(11):
+        a, r = math.tau * i / 11 + rng.uniform(-0.06, 0.06), rng.uniform(0.11, 0.145)
+        k.blob((math.cos(a) * 0.6, 0.085, math.sin(a) * 0.6), (r, r * 0.68, r * 0.85), ('CastleStoneDark', 'StoneBlock', 'RockMid')[i % 3], 0, 0.12, i)
+    for i in range(6):
+        a = math.tau * i / 6 + 0.3
+        c, s = math.cos(a), math.sin(a)
+        k.tube((c * 0.42, 0.06, s * 0.42), (-c * 0.05 + s * 0.05, 0.5, -s * 0.05 - c * 0.05), 0.062, 0.045, 7, ('BarkDark', 'WoodDark', 'TreantBark')[i % 3])
+    for i in range(3):
+        a = math.tau * i / 3 + 0.8
+        c, s = math.cos(a), math.sin(a)
+        k.tube((c * 0.46, 0.1, s * 0.46), (-c * 0.4, 0.13, -s * 0.4), 0.07, 0.06, 7, 'BarkDark')
+    for i in range(16):
+        a, r = i * 2.4, 0.085 * math.sqrt(i)
+        (b.mg if i % 3 else k).blob((math.cos(a) * r, 0.085, math.sin(a) * r), 0.06, ('Soot', 'Ember', 'Fire')[i % 3], 0, 0.2, i)

@@ -170,7 +170,7 @@ def telhado_chapa(c, x0, x1, z0, z1, y, h, eixo='x', beiral=0.5, tesouras=4.0, f
                     a = meia - t
                     viga_i(b, (u, y + 0.05, -a), (u, y + 0.05, a), 0.2, 0.26)
                     for s in (-1, 1):
-                        viga_i(b, (u, y + 0.1, s * a), (u, alto - 0.32, 0), 0.16, 0.2, camada='d')
+                        viga_i(b, (u, y + 0.02, s * (a - 0.06)), (u, alto - 0.36, 0), 0.16, 0.2, camada='d')
                         for f in (0.35, 0.68): tubo(b, (u, y + 0.1, s * a * f), (u, y + h * (1 - f) - 0.3, s * a * f), 0.05, 'SteelGrayDark', 'd')
                     if lampadas:
                         for q in (-0.5, 0.5):

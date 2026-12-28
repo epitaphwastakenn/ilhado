@@ -190,7 +190,7 @@ def ala_leste():
     for z in (-6.4, -3.2, 3.2, 6.4): c.janela('salao', 'l', z, 1.9, 4.6, 1.5, 'vitral')
     for z in (-9.7, 9.7): c.solido(30.9, 31.5, *sorted((z, z * 0.88)), -1.4, 5.2, fora=True)
     for z in (-1.75, 1.75): c.solido(30.9, 31.5, z - 0.3, z + 0.3, -1.4, 5.2, fora=True)
-    c.janela('salao', 'n', 26, 2.6, 2.6, 4.2, 'rosacea')
+    c.janela('salao', 'n', 26, 2.6, 2.6, 4.6, 'rosacea')
     s.lareira('s', 24.1, 14.2, 'lareira_nobre')
     for i, z in enumerate((-4.02, 0, 4.02)):
         m = s.poe('mesa_banquete', 24.1, z, 90)
@@ -461,7 +461,7 @@ def torre_principal():
         f = t.curva(de, para, a)
         a = (f + 60) % 360
     for q in s[1:]:
-        for g in range(0, 360, 90): t.janela(q.nome, g, w=1.2, h=1.8, y=1.0, tipo='janela_arco')
+        t.janela_livre(q.nome, range(0, 360, 90), tipo='janela_arco')
     s[0].poe('mesa_redonda', 0, 0.2)
     s[0].encosta('barril', 30)
     for x in (-0.95, 0.95): s[0].poe('banqueta', x, 0.2, 90 if x < 0 else -90)

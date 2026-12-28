@@ -140,9 +140,9 @@ namespace Ilhado
                     AbismoJoin.Add(skin.renderer, 0f);
                     continue;
                 }
-                if (skin.layer == AbismoSet.detailLayer)
+                if (skin.layer == AbismoSet.detailLayer || skin.layer == AbismoSet.flameLayer)
                 {
-                    AbismoJoin.Add(skin.renderer, AbismoReach.detailReach);
+                    AbismoJoin.Add(skin.renderer, skin.layer == AbismoSet.flameLayer ? AbismoReach.flameReach : AbismoReach.detailReach);
                     continue;
                 }
                 Bounds room = skin.renderer.bounds;
@@ -207,7 +207,9 @@ namespace Ilhado
         static void Fire(PoiBuild b, PoiGenerator owner, AbismoSet.Spot fire)
         {
             GameObject instance = b.Place(owner.campfirePrefab, fire.position, fire.yaw);
-            if (instance != null && instance.TryGetComponent(out PoiLamp lamp)) lamp.Belong(fireStrength, 0f);
+            if (instance == null) return;
+            if (instance.TryGetComponent(out PoiLamp lamp)) lamp.Belong(fireStrength, 0f);
+            if (instance.TryGetComponent(out CraftingStation station)) station.ownPrompt = fire.kind == "lareira" ? "[E] Cozinhar na lareira" : fire.kind == "forja" ? "[E] Cozinhar na forja" : null;
         }
 
         static void Mark(PoiBuild b, AbismoSet.Spot mark)

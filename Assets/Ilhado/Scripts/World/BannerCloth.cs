@@ -110,7 +110,7 @@ namespace Ilhado
                     continue;
                 }
                 float loose = Mathf.Clamp01(-point.y / weave.height);
-                float swing = Mathf.Sin(time + point.x * 1.6f + loose * 2.6f) * 0.16f + Mathf.Sin(time * 0.43f + loose * 1.2f) * 0.13f;
+                float swing = 0.1f + Mathf.Sin(time + point.x * 1.6f + loose * 2.6f) * 0.12f + Mathf.Sin(time * 0.43f + loose * 1.2f) * 0.08f;
                 weave.shown[i] = new Vector3(point.x + Mathf.Sin(time * 0.6f) * 0.05f * loose, point.y + swing * swing * 0.12f, swing * loose * (0.5f + weave.height * 0.16f));
             }
             weave.mesh.SetVertices(weave.shown);

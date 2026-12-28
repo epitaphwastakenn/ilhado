@@ -76,12 +76,17 @@ def matacaes(b, pts, y, sai=0.55, alto=0.95, passo=0.95, larg=0.36, cor='CastleS
 
 
 def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, seed=1, fiada=None, detalhe=True, beira=True):
+    with de_telhado(b): agua_(b, p0, p1, p2, p3, e, t, forro, solido, seed, fiada, detalhe, beira)
+
+
+def agua_(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, seed=1, fiada=None, detalhe=True, beira=True):
     e = estilo(e)
     rng = random.Random(seed)
     p = [Vector(q) for q in (p0, p1, p2, p3)]
     fora = (p[1] - p[0]).cross(p[3] - p[0] if (p[3] - p[0]).length > 1e-4 else p[2] - p[0]).normalized()
     k = b.k
     tri = (p[2] - p[3]).length < 0.02
+    aguas_feitas.append([b.mat @ q for q in (p[:3] if tri else p)])
     if tri: k.tri(p[0], p[1], p[2], e['base'])
     else: k.quad(*p, e['base'])
     if forro:
@@ -117,6 +122,10 @@ def agua(b, p0, p1, p2, p3, e='ardosia', t=0.16, forro='forro', solido=True, see
 
 
 def remate(b, x, y, z, h=1.6, cor='AgedGold', bandeira=None, seed=1, yaw=0):
+    with de_telhado(b): remate_(b, x, y, z, h, cor, bandeira, seed, yaw)
+
+
+def remate_(b, x, y, z, h=1.6, cor='AgedGold', bandeira=None, seed=1, yaw=0):
     with b.frame(x, y, z, yaw):
         b.k.tube((0, -0.3, 0), (0, h, 0), 0.055, 0.02, 5, cor, (False, False))
         b.d.blob((0, h * 0.3, 0), (0.2, 0.17, 0.2), cor, 0, smooth=True)
@@ -129,6 +138,10 @@ def remate(b, x, y, z, h=1.6, cor='AgedGold', bandeira=None, seed=1, yaw=0):
 
 
 def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=1, ponta=True, bandeira=None, solido=True, giro=0.0, camadas=None):
+    with de_telhado(b): cone_(b, x, y, z, r, h, n, e, beiral, barriga, seed, ponta, bandeira, solido, giro, camadas)
+
+
+def cone_(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=1, ponta=True, bandeira=None, solido=True, giro=0.0, camadas=None):
     n = n or lados_de(r)
     e = estilo(e)
     rng = random.Random(seed)
@@ -139,6 +152,7 @@ def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=
     k = b.k
     for a, c in zip(linhas, linhas[1:]):
         for i in range(n): k.quad(a[i], a[(i + 1) % n], c[(i + 1) % n], c[i], e['base'])
+        aguas_feitas.extend([b.mat @ Vector(q) for q in (a[i], a[(i + 1) % n], c[(i + 1) % n], c[i])] for i in range(n))
     miolo = anel(max(0.2, r - 0.5), y - 0.1)
     for i in range(n): k.tri(miolo[(i + 1) % n], miolo[i], (x, y + h * 0.5, z), 'WoodDark')
     for i in range(n): k.quad(linhas[0][(i + 1) % n], linhas[0][i], miolo[i], miolo[(i + 1) % n], 'WoodDark')
@@ -193,20 +207,24 @@ def piramide(b, x0, x1, z0, z1, y, h, e='ardosia', beiral=0.35, cumeeira=0.0, se
     if longo: faces = [(A, B, t1, t0), (B, C, t1, t1), (C, D, t0, t1), (D, A, t0, t0)]
     else: faces = [(A, B, t1, t1), (B, C, t0, t1), (C, D, t0, t0), (D, A, t1, t0)]
     for i, f in enumerate(faces): agua(b, *f, e, forro=forro, seed=seed * 9 + i)
-    for i, (p, topo) in enumerate(((A, t0 if longo else t1), (B, t1), (C, t1 if longo else t0), (D, t0))): b.d.tube(Vector(p) + Vector((0, 0.05, 0)), Vector(topo) + Vector((0, 0.05, 0)), 0.09, 0.07, 5, 'CastleRoofDark', (False, False))
-    if cumeeira > 0.1: b.k.tube(Vector(t0) + Vector((0, 0.03, 0)), Vector(t1) + Vector((0, 0.03, 0)), 0.13, None, 6, 'CastleRoofDark')
+    with de_telhado(b): espigoes(b, A, B, C, D, t0, t1, longo, cumeeira)
     if ponta:
         for q in ((t0, t1) if cumeeira > 1 else (t0,)): remate(b, q[0], q[1] - 0.1, q[2], 1.3 + h * 0.06, 'AgedGold', bandeira, seed, 30)
 
 
-def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=None, t=0.5, furos_oitao=(), falhas=(), seed=1, ponta=True, abas=(True, True), dentro='sala', caibros=0.0):
+def espigoes(b, A, B, C, D, t0, t1, longo, cumeeira):
+    for i, (p, topo) in enumerate(((A, t0 if longo else t1), (B, t1), (C, t1 if longo else t0), (D, t0))): b.d.tube(Vector(p) + Vector((0, 0.05, 0)), Vector(topo) + Vector((0, 0.05, 0)), 0.09, 0.07, 5, 'CastleRoofDark', (False, False))
+    if cumeeira > 0.1: b.k.tube(Vector(t0) + Vector((0, 0.03, 0)), Vector(t1) + Vector((0, 0.03, 0)), 0.13, None, 6, 'CastleRoofDark')
+
+
+def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=None, t=0.5, furos_oitao=(), falhas=(), seed=1, ponta=True, abas=(True, True), dentro='sala', caibros=0.0, ergue=0.0):
     if eixo == 'z':
-        with b.frame((x0 + x1) / 2, 0, (z0 + z1) / 2, 90): telhado(b, -(z1 - z0) / 2, (z1 - z0) / 2, -(x1 - x0) / 2, (x1 - x0) / 2, y, h, 'x', e, beiral, oitoes, t, furos_oitao, falhas, seed, ponta, abas, dentro, caibros)
+        with b.frame((x0 + x1) / 2, 0, (z0 + z1) / 2, 90): telhado(b, -(z1 - z0) / 2, (z1 - z0) / 2, -(x1 - x0) / 2, (x1 - x0) / 2, y, h, 'x', e, beiral, oitoes, t, furos_oitao, falhas, seed, ponta, abas, dentro, caibros, ergue)
         return
     cz, meia = (z0 + z1) / 2, (z1 - z0) / 2
     a0, a1 = x0 - (beiral if abas[0] else 0), x1 + (beiral if abas[1] else 0)
-    baixo = y - h / meia * beiral
-    alto = y + h
+    baixo = y + ergue - h / meia * beiral
+    alto = y + ergue + h
     comp = math.hypot(meia + beiral, alto - baixo)
     incl = math.degrees(math.atan2(meia + beiral, alto - baixo))
     for s in (1, -1):
@@ -227,7 +245,7 @@ def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=
                     x = u - f[2] / 2 + (q + 0.5) * f[2] / max(2, round(f[2] / 0.8))
                     fim = f[4] if rng.random() < 0.55 else f[3] + (f[4] - f[3]) * rng.uniform(0.2, 0.7)
                     b.k.tijolo(x - 0.07, f[3], -0.26, x + 0.07, fim, -0.1, 'WoodDark')
-    b.k.tube((a0 - 0.05, alto + 0.04, cz), (a1 + 0.05, alto + 0.04, cz), 0.15, None, 6, 'CastleRoofDark' if 'Roof' in estilo(e)['base'] else estilo(e)['topo'])
+    with de_telhado(b): b.k.tube((a0 - 0.05, alto + 0.04, cz), (a1 + 0.05, alto + 0.04, cz), 0.15, None, 6, 'CastleRoofDark' if 'Roof' in estilo(e)['base'] else estilo(e)['topo'])
     if ponta:
         for x, on in ((a0 + 0.1, abas[0]), (a1 - 0.1, abas[1])):
             if on: remate(b, x, alto, cz, 1.1, 'AgedGold')
@@ -259,6 +277,7 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
     rng = random.Random(seed * 13 + yaw)
     with b.frame(x, y, z, yaw):
         L = larg
+        oitoes_feitos.append((b.mat.inverted(), L, h, t))
         lado = lambda v: L / 2 * (1 - v / h)
         f = dict(zip(('c', 'w', 'lo', 'hi', 'tipo'), furos[0])) if furos else None
         niveis = [0.0, h] if not f else sorted({0.0, f['lo'], f['hi'], h})

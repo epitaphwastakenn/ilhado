@@ -3,6 +3,7 @@ import DEADZONE_base as alicerce
 from DEADZONE_base import *
 from mathutils.bvhtree import BVHTree
 
+aguas_feitas, faces_de_telhado, oitoes_feitos = [], [], []
 blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
 pasta = 'ABISMO/'
 
@@ -81,7 +82,9 @@ class Bloco:
     def __getattr__(self, tag):
         if tag not in Bloco.nomes: raise AttributeError(tag)
         kits = self.__dict__['kits']
-        if tag not in kits: kits[tag] = Camada(Bloco.nomes[tag] % self.nome, self.pilha)
+        if tag not in kits:
+            nome = Bloco.nomes[tag] % self.nome
+            kits[tag] = Camada(nome.split('.')[0] + '.chama' if self.nome.startswith('chama_') and tag != 'pv' else nome, self.pilha)
         return kits[tag]
 
     @property
@@ -107,6 +110,15 @@ class Bloco:
     def triangulos(self): return sum(len(f.verts) - 2 for k in self.kits.values() if k.bm.is_valid for f in k.bm.faces)
 
 
+class de_telhado:
+    def __init__(self, b): self.b = b
+
+    def __enter__(self): self.antes = {k: len(q.bm.faces) for k, q in self.b.kits.items()}
+
+    def __exit__(self, *_):
+        for k, q in self.b.kits.items(): faces_de_telhado.append((q, self.antes.get(k, 0), len(q.bm.faces)))
+
+
 def bloco(nome):
     if nome not in blocos: blocos[nome] = Bloco(nome)
     return blocos[nome]
@@ -115,6 +127,9 @@ def bloco(nome):
 def comeca():
     reset()
     blocos.clear()
+    aguas_feitas.clear()
+    faces_de_telhado.clear()
+    oitoes_feitos.clear()
     avisos.clear()
     sem_texto.clear()
     aberturas.clear()

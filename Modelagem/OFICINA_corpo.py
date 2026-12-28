@@ -104,7 +104,12 @@ class Sala:
         x0, x1, z0, z1 = self.caixa
         eixo = eixo or ('z' if x1 - x0 > z1 - z0 else 'x')
         q = (x - 0.12, x + 0.12, z0, z1) if eixo == 'z' else (x0, x1, z - 0.12, z + 0.12)
-        self.c.solido(*q, self.y + y, self.y + y + 0.26, 'WoodDark')
+        alto = self.y + y + 0.26
+        for a0, a1, b0, b1, base, sobe, cume in self.c.tetos:
+            if not (a0 < x < a1 and b0 < z < b1) or alto < base or cume == eixo: continue
+            d = (alto - base + 0.1 * math.hypot(1, sobe)) / sobe
+            q = (*q[:2], max(q[2], b0 + d), min(q[3], b1 - d)) if eixo == 'z' else (max(q[0], a0 + d), min(q[1], a1 - d), *q[2:])
+        self.c.solido(*q, self.y + y, alto, 'WoodDark')
         return self.poe(nome, x, z, 0, y, **op)
 
     def lareira(self, lado, u=None, ate=None, nome='lareira_pedra', fumaca=True, **op):
@@ -131,6 +136,7 @@ class Corpo:
 
     def __init__(self, obra, nome, x, z, y, yaw, fora, te, polar, n, **op):
         self.obra, self.nome, self.x, self.z, self.y0, self.yaw, self.fora, self.te, self.polar, self.n = obra, nome, x, z, y, yaw, fora, te, polar, n
+        self.frisos, self.tetos = [], []
         self.op, self.salas, self.escadas, self.telhados, self.guardas, self.rampas = op, {}, [], [], [], []
         self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais, self.base = [], [], [], [], [], [], [], [], []
         self.marcos_a = [360.0 * (i + 0.5) / n for i in range(n)] if polar else []
@@ -201,7 +207,13 @@ class Corpo:
         t = self.te + sai
         self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y0, y1) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y0, y1), self.tag('cor', self.op.get('cor_soco', 'CastleStoneDark'), 'fora')))
 
-    def friso(self, x0, x1, z0, z1, y, alto=0.24, sai=0.1, cor='CastleStoneLight'):
+    def friso(self, *medidas, **op): self.frisos.append((medidas, op))
+
+    def levanta_friso(self, x0, x1, z0, z1, y, alto=0.24, sai=0.1, cor='CastleStoneLight'):
+        for a0, a1, b0, b1, base, sobe, _ in self.tetos:
+            if abs(y - base) < 0.4 and min(x1 + 0.1, a1) - max(x0 - 0.1, a0) > 0.1 and min(z1 + 0.1, b1) - max(z0 - 0.1, b0) > 0.1:
+                sai = min(sai, 0.13)
+                y = min(y, base - sobe * (sai - 0.07) - 0.03)
         t = self.te + sai
         self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y - alto, y) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y - alto, y), self.tag('cor', cor, 'fora')))
 
@@ -230,6 +242,22 @@ class Corpo:
     def abre(self, de, para, lado, u=None, w=2.4, h=2.8, tipo='arco', **op): self.porta(de, para, lado, u, w, h, tipo, False, **op)
 
     def janela(self, de, lado, u=None, w=1.4, h=1.5, y=0.95, tipo='janela', para='fora', **op): self.aber.append(dict(de=de, para=para, lado=lado, u=u, w=w, lo=y, hi=y + h, tipo=tipo, folha=False, passagem=False, **op))
+
+    def janela_livre(self, de, angs, w=1.2, h=1.8, y=1.0, menos=(), vira=1, **op):
+        s, passo_ = self.salas[de], 360 / self.n
+        meia = math.degrees(math.atan2(w / 2, s.caixa[3])) + 3
+        longe = lambda a, b: abs((a - b + 180) % 360 - 180)
+
+        def serve(a):
+            if any(longe(a, q) < 1 for q in menos) or any(f['de'] == de and longe(a, float(f['lado'])) < 1 for f in self.aber): return False
+            for e in self.escadas:
+                if e['forma'] != 'curva' or e['de'] is not s: continue
+                for i in range(e['n'] - 1):
+                    if e['y0'] + (i + 1) * e['r'] > s.y + y - 0.1 and longe(a, e['ang'] + e['sentido'] * (i + 0.5) * e['passo']) < meia + e['passo'] / 2: return False
+            return True
+        for a in angs:
+            livre = next((q % 360 for k in range(self.n // 2 + 1) for q in (a + vira * k * passo_, a - vira * k * passo_) if serve(q)), None)
+            if livre is not None: self.janela(de, livre, w=w, h=h, y=y, **op)
 
     def escada(self, de, para, x, z, rumo, w=1.6, forma='reta', material='pedra', vira='d', guarda='madeira'):
         d, p = self.salas[de] if de != 'fora' else None, self.salas[para]
@@ -494,6 +522,7 @@ class Corpo:
 
     def resolve(self):
         self.furadas = []
+        for medidas, op in self.frisos: self.levanta_friso(*medidas, **op)
         self.pinta([self.base, self.massas, self.relevos, self.vazios, self.cheios])
         self.levanta_parapeitos()
         for e in self.escadas:
@@ -719,8 +748,11 @@ class Corpo:
         if eixo == 'x': q = (X0 + t / 2, X1 - t / 2, Z0, Z1)
         else: q = (X0, X1, Z0 + t / 2, Z1 - t / 2)
 
+        sobe = h / ((Z1 - Z0 if eixo == 'x' else X1 - X0) / 2)
+        self.tetos.append((X0, X1, Z0, Z1, y, sobe, eixo))
+
         def faz():
-            with self.b.frame(self.x, self.y0, self.z, self.yaw): telhado(self.b, *q, y, h, eixo, e, beiral, oitoes, t, furos, (), len(self.telhados) + 3, ponta, abas if eixo == 'x' else abas[::-1], dentro, tesouras)
+            with self.b.frame(self.x, self.y0, self.z, self.yaw): telhado(self.b, *q, y, h, eixo, e, beiral, oitoes, t, furos, (), len(self.telhados) + 3, ponta, abas if eixo == 'x' else abas[::-1], dentro, tesouras, sobe * 0.07 + 0.02)
         self.telhados.append(faz)
 
     def chapeu(self, y, h, e='ardosia', beiral=0.5, bandeira=None):

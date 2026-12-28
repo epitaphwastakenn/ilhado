@@ -1,4 +1,5 @@
 from OFICINA_corpo import *
+from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
 import importlib, json, time
 
@@ -10,7 +11,7 @@ def chama_de(nome): return next((m.chamas[nome] for m in modulos if nome in geta
 
 rasos = ('tapete',)
 tocha_de = ('tocha', 'braseiro')
-fogo_de = ('lareira', 'forja', 'fogao_lenha')
+fogo_de = ('lareira', 'forja', 'fogueira')
 
 
 def cantos(x, z, w0, w1, d0, d1, yaw):
@@ -296,13 +297,12 @@ class Obra:
             for s in c.salas.values():
                 if not s.ceu and (c.nome, s.nome) not in acesas and not s.op.get('escuro'): self.erro('sala', s.nome, 'de', c.nome, 'sem nenhuma luz')
 
-    def acende(self, q):
+    def acende(self, b, q):
         if chama_de(q.nome) is None: return
         x, y, z = chama_de(q.nome)
-        b = bloco(q.sala.bloco if q.sala else 'fora')
         with b.frame(q.x, q.y, q.z, q.yaw):
             if q.nome.startswith(tocha_de): b.marca('tocha', '', x, y, z, 0, q.op.get('alcance', 9))
-            elif q.nome.startswith(fogo_de): b.marca('fogo', '', x, y, z, 0, 11)
+            elif q.nome.startswith(fogo_de): b.marca('fogo', next(f for f in fogo_de if q.nome.startswith(f)), x, y, z, 0, 11)
             else: luz(b, x, y, z, q.op.get('cor', 'TorchGlow' if 'meridiano' != q.p.familia else 'LabWhite'), q.op.get('alcance', 9.0), q.op.get('forca', 2.2))
 
     def monta(self):
@@ -311,15 +311,17 @@ class Obra:
         for c in self.corpos: c.desenha()
         for q in self.itens:
             if q.tipo != 'peca': continue
-            b = bloco(q.sala.bloco if q.sala else 'fora_%d_%d' % (round(q.x / 18), round(q.z / 18)))
+            lugar = self.mundo(q.corpo, q.x, q.y, q.z)
+            b = bloco('chama_%d_%d' % (round(lugar[0] / 18), round(lugar[2] / 18)) if chama_de(q.nome) and q.nome.startswith(tocha_de + fogo_de) else q.sala.bloco if q.sala else 'fora_%d_%d' % (round(q.x / 18), round(q.z / 18)))
             with b.frame(*( (q.corpo.x, q.corpo.y0, q.corpo.z, q.corpo.yaw) if q.corpo else (0, 0, 0, 0))):
                 op = {k: v for k, v in q.op.items() if k not in ('cor', 'alcance', 'forca')}
                 desenha(b, q.nome, q.x, q.y + (0.014 if q.raso else 0), q.z, q.yaw, q.semente, **op)
-                self.acende(q)
+                self.acende(b, q)
         self.confere_luz()
         for f in self.depois: f()
         for c, tipo, tag, x, y, z, yaw, a, b_, d, sala in self.pontos:
             if tipo == 'papel' and tag not in papeis_escritos(): self.erro('papel sem texto:', tag)
+            if tipo == 'mastro' and b_ > 0.2: x, z = hasteia(self, c, x, y, z, yaw, a, b_, tag)
             p, giro_ = self.mundo(c, x, y, z), yaw + (c.yaw if c else 0)
             spot(tipo, p[0], p[1] + (0.02 if tipo == 'posto' else 0), p[2], (giro_ + 180) % 360 - 180, (a, b_, d), tag)
         for c, x, y, z, cor, alcance, forca in self.luzes:
@@ -335,6 +337,7 @@ class Obra:
 
     def termina(self, fotos=True, exporta=True):
         self.monta()
+        olha(self)
         for e in dict.fromkeys(self.erros): print('ERRO', e)
         print('%s: %d erros, %d corpos, %d itens, montado em %.1f s' % (self.nome, len(set(self.erros)), len(self.corpos), len(self.itens), time.time() - self.t))
         grava = os.path.join(root, 'Logs', 'oficina')
