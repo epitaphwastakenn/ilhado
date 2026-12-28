@@ -47,6 +47,7 @@ namespace Ilhado.EditorTools
             library.name = AbismoLibrary.resourcePath;
             library.draft = Draft();
             library.smoke = Smoke();
+            library.matter = AbismoMatterBuilder.Build();
             var pieces = new List<GameObject>();
             string source = BlenderModel.folder + "/" + modelFolder;
             string[] files = Directory.Exists(source) ? Directory.GetFiles(source, "*.bytes") : new string[0];
@@ -142,7 +143,7 @@ namespace Ilhado.EditorTools
                 else Debug.LogWarning($"[Builder] Abismo {id}: casca sem malha \"{shell}\".");
             }
             AddSolids(root, solids, folder);
-            AddBlocks(set, root.transform, blocks, folder);
+            AddBlocks(set, root.transform, blocks, folder, mirrored);
             foreach (AbismoSet.Spot spin in Take(spots, "gira")) if (AbismoSpin.Attach(set, root.transform, spin, mirrored) == 0) Debug.LogWarning($"[Builder] Abismo {id}: giro sem bloco \"{spin.kind}\".");
             set.earth = earth.ToArray();
             set.crates = Take(spots, "caixa");
@@ -235,9 +236,9 @@ namespace Ilhado.EditorTools
             }
         }
 
-        static void AddBlocks(AbismoSet set, Transform root, Dictionary<BlockKey, Block> blocks, string folder)
+        static void AddBlocks(AbismoSet set, Transform root, Dictionary<BlockKey, Block> blocks, string folder, bool mirrored)
         {
-            var lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
+            Material lit = AbismoMatterBuilder.Load();
             var glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             var pane = BuildKit.Load<Material>(AssetPaths.paletteGlassMaterial);
             var crystal = AssetDatabase.LoadAssetAtPath<Material>(AssetPaths.materials + "/CristalDaZona.mat");
@@ -250,12 +251,18 @@ namespace Ilhado.EditorTools
                 Block block = pair.Value;
                 string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : key.layer == AbismoSet.flameLayer ? "_chama" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
                 var mesh = new Mesh { name = name, indexFormat = block.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                bool woven = key.kind == "malha";
+                var plans = new List<Vector2>();
+                var traits = new List<Color32>();
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits);
+                if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
                 mesh.SetUVs(0, block.uvs);
                 mesh.SetTriangles(block.triangles, 0);
                 mesh.RecalculateBounds();
                 Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
+                if (woven) AbismoMatter.Paint(saved, plans, traits);
                 bool shining = key.kind == "brilho" || key.kind == "vidro" || key.kind == "vitral" || key.kind == "agua";
                 bool casts = !shining && key.layer == AbismoSet.shellLayer;
                 Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "vitral" ? stained : key.kind == "agua" ? water : key.kind == "cristal" && crystal != null ? crystal : lit;

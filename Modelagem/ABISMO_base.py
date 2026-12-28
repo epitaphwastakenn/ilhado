@@ -2,6 +2,7 @@ import os, re, shutil, subprocess
 import DEADZONE_base as alicerce
 from DEADZONE_base import *
 from mathutils.bvhtree import BVHTree
+import MATERIA
 
 aguas_feitas, faces_de_telhado, oitoes_feitos = [], [], []
 blocos, avisos, solidos_de, escritos, sem_texto, aberturas, encostados = {}, [], [], set(), [], [], []
@@ -9,9 +10,9 @@ pasta = 'ABISMO/'
 
 estilos = {
     'castelo': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete', 'StoneBlock'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.66, pedra=(0.8, 1.9), tinta=0.18, relevo=0.21, alto=0.055),
-    'forte': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust', 'Concrete'), raros=('ConcreteDark', 'Gravel', 'Scree'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.86, pedra=(1.0, 2.4), tinta=0.16, relevo=0.38, alto=0.085),
+    'forte': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust', 'Concrete'), raros=('ConcreteDark', 'Gravel', 'Scree'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.86, pedra=(1.0, 2.4), tinta=0.12, relevo=0.27, alto=0.085),
     'escuro': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'RockMid', 'SlateRock', 'ConcreteDark'), raros=('RockDark', 'CavernRockLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=0.7, pedra=(0.8, 2.0), tinta=0.16, relevo=0.16, alto=0.06),
-    'fundacao': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'ConcreteDark', 'SlateRock'), raros=('RockDark', 'MossRock', 'BasaltLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=1.0, pedra=(1.2, 2.8), tinta=0.18, relevo=0.36, alto=0.11),
+    'fundacao': dict(base='CastleStoneDark', tons=('StoneBlockDark', 'ConcreteDark', 'SlateRock'), raros=('RockDark', 'MossRock', 'BasaltLight'), topo='CastleStone', moldura='CastleStone', vao='StoneBlockDark', fiada=1.0, pedra=(1.2, 2.8), tinta=0.12, relevo=0.25, alto=0.11),
     'sala': dict(base='CastleStone', tons=('StoneBlock', 'Concrete', 'StoneDust'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=0.6, pedra=(0.8, 1.7), tinta=0.13, relevo=0.05, alto=0.035),
     'nobre': dict(base='CastleStoneLight', tons=('FloorTile', 'Concrete', 'FloorTile'), raros=('CastleStone', 'StoneDust'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.7, pedra=(0.9, 2.0), tinta=0.12, relevo=0.035, alto=0.035),
     'reboco': dict(base='PlasterWhite', tons=('Marble', 'PlasterWhite'), raros=('CastleStone', 'StoneDust', 'Scree'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.5, pedra=(0.5, 1.1), tinta=0.03, relevo=0.04, alto=0.03),
@@ -20,7 +21,7 @@ estilos = {
     'caverna': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='CastleStoneDark', vao='CavernRock', fiada=0.8, pedra=(0.8, 1.8), tinta=0.3, relevo=0.2, alto=0.08),
     'tijolo': dict(base='Brick', tons=('Scree', 'Clay', 'TimberRed'), raros=('RoofShingleDark', 'CastleStone'), topo='CastleStone', moldura='CastleStone', vao='Brick', fiada=0.3, pedra=(0.4, 0.8), tinta=0.12, relevo=0.1, alto=0.025),
     'tabua': dict(base='PlankDark', tons=('WoodDark', 'PlankDark'), raros=('WoodLight', 'RoofShingleDark'), topo='WoodDark', moldura='WoodDark', vao='WoodDark', fiada=0.28, pedra=(1.2, 3.0), tinta=0.4, relevo=0.12, alto=0.02),
-    'paredao': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=1.0, pedra=(1.3, 3.0), tinta=0.14, relevo=0.12, alto=0.075),
+    'paredao': dict(base='CastleStone', tons=('Concrete', 'StoneBlock', 'StoneDust', 'Concrete'), raros=('Scree', 'ConcreteDark'), topo='CastleStoneLight', moldura='CastleStoneLight', vao='StoneBlock', fiada=1.0, pedra=(1.3, 3.0), tinta=0.02, relevo=0.045, alto=0.075),
     'nave': dict(base='CastleStoneLight', tons=('FloorTile', 'Concrete', 'StoneDust'), raros=('CastleStone', 'StoneBlock'), topo='CastleStoneLight', moldura='CastleStone', vao='FloorTile', fiada=0.95, pedra=(1.2, 2.6), tinta=0.1, relevo=0.03, alto=0.04),
     'liso': dict(base='CastleStone', tons=('CastleStone',), raros=('CastleStone',), topo='CastleStoneLight', moldura='CastleStoneLight', vao='CastleStone', fiada=1.0, pedra=(1, 2), tinta=0.0, relevo=0.0, alto=0.0)}
 sombras = {'CastleStone': 'CastleStoneDark', 'CastleStoneLight': 'CastleStone', 'CastleStoneDark': 'RockDark', 'CastleRoof': 'CastleRoofDark', 'CastleBanner': 'CastleBannerDark', 'AgedGold': 'AgedGoldDark', 'WoodLight': 'WoodDark', 'WoodDark': 'RoofShingleDark', 'HollowSteel': 'HollowSteelDark', 'PlankLight': 'PlankDark', 'PlankDark': 'WoodDark', 'CavernRock': 'CavernRockDark', 'CavernRockLight': 'CavernRock', 'Velvet': 'CastleBannerDark', 'ClothNavy': 'CastleRoofDark', 'MetalDark': 'Black'}
@@ -297,39 +298,97 @@ pedra_musgo = [True]
 ruina_quebrada = [False]
 
 
-def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0):
-    if e['tinta'] <= 0 and e['relevo'] <= 0 or u1 - u0 < 0.3 or v1 - v0 < 0.25: return
-    base_y = (k.m @ Vector((u0, 0, z))).y
+def plano_materia(k, z, lado):
+    o, r = k.m @ Vector((0, 0, z)), k.m.to_3x3()
+    fora = r @ Vector((0, 0, lado))
+    t = Vector((fora.z, 0, -fora.x)).normalized()
+    s = 1 if (r @ Vector((1, 0, 0))).dot(t) > 0 else -1
+    return o.dot(t), s, o.y
+
+
+def pedras_da_parede(k, u0, u1, v0, v1, z, lado, camada):
+    base, s, y = plano_materia(k, z, lado)
+    p, q = sorted((base + s * u0, base + s * u1))
+    for lo, hi, linha in MATERIA.pedras_em(camada, p, q, y + v0, y + v1): yield lo - y, hi - y, sorted(tuple(sorted((s * (a - base), s * (b - base)))) for a, b in linha)
+
+
+def saliente(k, p, q, lo, hi, z, alto, lado, cor, rng, lasca=0.35):
+    if rng.random() > lasca or q - p < 0.4: return k.almofada(p, q, lo, hi, z, alto, alto * 0.95, lado, cor)
+    a, b = rng.uniform(0.09, 0.2), rng.uniform(0.07, 0.16)
+    pts = rng.choice(([(p + a, lo), (q, lo), (q, hi), (p, hi), (p, lo + b)], [(p, lo), (q - a, lo), (q, lo + b), (q, hi), (p, hi)], [(p, lo), (q, lo), (q, hi - b), (q - a, hi), (p, hi)], [(p, lo), (q, lo), (q, hi), (p + a, hi), (p, hi - b)]))
+    calombo(k, pts, z, alto, lado, cor)
+
+
+def calombo(k, pts, z, alto, lado, cor):
+    topo, n, s = desloca(pts, alto * 0.95), len(pts), z + lado * alto
+    k.pol([(x, y, s) for x, y in (topo if lado > 0 else topo[::-1])], cor)
+    for i in range(n):
+        j = (i + 1) % n
+        f = [(*pts[i], z), (*pts[j], z), (*topo[j], s), (*topo[i], s)]
+        k.quad(*(f if lado > 0 else f[::-1]), cor)
+
+
+def descascado(k, u0, u1, v0, v1, livre, z, lado, e, rng, dentro):
+    area = (u1 - u0) * (v1 - v0)
+    vezes = area / (38 if dentro else 20)
+    vezes = int(vezes) + (rng.random() < vezes % 1)
+    tons = ('CastleStone', 'StoneBlock', 'StoneDust', 'CastleStone')
+    linhas = list(pedras_da_parede(k, u0, u1, v0, v1, z, lado, 'cantaria')) if vezes else []
+    feitas = set()
+    for _ in range(min(vezes, 6)):
+        borda = rng.random()
+        u = rng.choice((u0, u1)) + rng.uniform(-0.3, 0.3) if borda < 0.45 else rng.uniform(u0, u1)
+        v = v0 + rng.uniform(0, 0.5) if borda < 0.75 else v1 - rng.uniform(0.1, 0.5)
+        ru, rv, grupo = rng.uniform(1.0, 1.7), rng.uniform(0.6, 1.05), []
+        for lo, hi, linha in linhas:
+            if lo < v0 - 0.02 or hi > v1 + 0.02: continue
+            vaos = livre(lo, hi)
+            for p, q in linha:
+                m = ((p + q) / 2 - u) / ru, ((lo + hi) / 2 - v) / rv
+                if m[0] ** 2 + m[1] ** 2 > rng.uniform(0.75, 1.15) or (p, lo) in feitas: continue
+                a, c = next(((max(p, x0), min(q, x1)) for x0, x1 in vaos if min(q, x1) - max(p, x0) > 0.3), (0, 0))
+                if c - a < 0.3 or (c - a < q - p - 0.01 and not (abs(a - u0) < 0.01 or abs(c - u1) < 0.01)): continue
+                grupo.append((p, a, c, lo, hi))
+        if len(grupo) < 3: continue
+        for p, a, c, lo, hi in grupo:
+            feitas.add((p, lo))
+            saliente(k, a + 0.012, c - 0.012, lo + 0.012, hi - 0.012, z, rng.uniform(0.012, 0.024), lado, rng.choice(tons), rng, 0.45)
+
+
+def cantaria(k, u0, u1, v0, v1, livre, z, lado, e, rng, semente, musgo=0.0, dentro=False):
+    if u1 - u0 < 0.3 or v1 - v0 < 0.25: return
     em_pe = abs((k.m.to_3x3() @ Vector((0, 1, 0))).y) > 0.99
-    n = max(1, round((v1 - v0) / e['fiada']))
-    h = (v1 - v0) / n
-    m = 0.018
-    for j in range(n):
-        lo, hi = v0 + j * h, v0 + (j + 1) * h
-        if em_pe and base_y + hi < soterrado[0]: continue
-        for a, c in livre(lo, hi):
-            u = a - rng.random() * e['pedra'][0]
-            while u < c - 0.05:
-                w = rng.uniform(*e['pedra'])
-                p, q = max(u, a), min(u + w, c)
-                if c - q < 0.3: q = c
-                u = c if q == c else u + w
-                if q - p < 0.22: continue
-                campo = ruido((p + q) * 0.09 + semente, (lo + hi) * 0.13, semente * 0.37) + 0.5
-                sorte = rng.random()
-                forte = e['relevo'] * min(1.6, max(0.0, campo * 2.2 - 0.35))
-                verde = musgo > 0 and lo < musgo and rng.random() < 0.16 * (1 - lo / musgo) and pedra_musgo[0]
-                cor = 'MossRock' if verde else rng.choice(e['raros']) if rng.random() < 0.1 else rng.choice(e['tons'])
-                tapada = lado > 0 and em_pe and pe_muro[0] is not None and base_y + lo < pe_muro[0]
-                if sorte < forte:
-                    alto = e['alto'] * rng.uniform(0.6, 1.25)
-                    if tapada: continue
-                    k.almofada(p + m, q - m, lo + m, hi - m, z, alto, alto * 0.95, lado, cor)
-                elif sorte < forte + e['tinta'] or verde:
-                    if tapada: continue
-                    s = z + lado * 0.012
-                    if lado > 0: k.quad((p + m, lo + m, s), (q - m, lo + m, s), (q - m, hi - m, s), (p + m, hi - m, s), cor)
-                    else: k.quad((p + m, lo + m, s), (p + m, hi - m, s), (q - m, hi - m, s), (q - m, lo + m, s), cor)
+    if e['base'].startswith('Plaster'):
+        if em_pe and e.get('descasca', True): descascado(k, u0, u1, v0, v1, livre, z, lado, e, rng, dentro)
+        return
+    if e['tinta'] <= 0 and e['relevo'] <= 0: return
+    base_y = (k.m @ Vector((u0, 0, z))).y
+    if e['base'] == 'CavernRock':
+        postos = []
+        for _ in range(int((u1 - u0) * (v1 - v0) * e['relevo'] * 0.9)):
+            r, u, v = rng.uniform(0.35, 0.8), rng.uniform(u0, u1), rng.uniform(v0, v1)
+            if not any(a < u - r and u + r < c for a, c in livre(v - r * 0.7, v + r * 0.7)) or v - r * 0.7 < v0 or v + r * 0.7 > v1 or em_pe and base_y + v - r < soterrado[0] or any(math.hypot(u - q, v - w) < r + s for q, w, s in postos): continue
+            postos.append((u, v, r))
+            gira = rng.uniform(0, 1)
+            calombo(k, [(u + math.cos((i + gira) * math.tau / 6) * r * rng.uniform(0.8, 1.0), v + math.sin((i + gira) * math.tau / 6) * r * 0.7 * rng.uniform(0.8, 1.0)) for i in range(6)], z, e['alto'] * rng.uniform(0.6, 1.3), lado, rng.choice(e['tons']))
+        return
+    camada = MATERIA.de_cor.get(e['base'])
+    if not camada or not em_pe: return
+    m = 0.016
+    for lo, hi, linha in pedras_da_parede(k, u0, u1, v0, v1, z, lado, camada):
+        if lo < v0 - 0.02 or hi > v1 + 0.02 or base_y + hi < soterrado[0]: continue
+        if lado > 0 and pe_muro[0] is not None and base_y + lo < pe_muro[0]: continue
+        vaos = livre(lo, hi)
+        for p, q in linha:
+            campo = ruido((p + q) * 0.09 + semente, (lo + hi) * 0.13, semente * 0.37) + 0.5
+            sorte = rng.random()
+            forte = e['relevo'] * min(1.7, max(0.0, campo * 2.4 - 0.4))
+            verde = musgo > 0 and lo < musgo and rng.random() < 0.14 * (1 - lo / musgo) and pedra_musgo[0]
+            if sorte > forte + e['tinta'] * 0.3 and not verde: continue
+            a, c = next(((max(p, x0), min(q, x1)) for x0, x1 in vaos if min(q, x1) - max(p, x0) > 0.28), (0, 0))
+            if c - a < 0.28 or (c - a < q - p - 0.01 and not (abs(a - u0) < 0.01 or abs(c - u1) < 0.01)): continue
+            cor = 'MossRock' if verde else rng.choice(e['raros']) if rng.random() < 0.08 else rng.choice(e['tons'])
+            saliente(k, a + m, c - m, lo + m, hi - m, z, e['alto'] * rng.uniform(0.6, 1.25) if sorte < forte else 0.013, lado, cor, rng)
 
 
 def bandas(e, y0, y1):
@@ -507,7 +566,7 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                     else: k.quad((p[0], lo, z), (p[0], hi, z), (p[1], hi, z), (p[1], lo, z), cor)
                 j = fim
             if pedras:
-                for lo, hi, e in faixas: cantaria(b.d, borda[0], borda[-1], lo - y0, hi - y0, livre(borda), z, sinal, e, rng, semente + (0 if sinal > 0 else 40), musgo if sinal > 0 else 0)
+                for lo, hi, e in faixas: cantaria(b.d, borda[0], borda[-1], lo - y0, hi - y0, livre(borda), z, sinal, e, rng, semente + (0 if sinal > 0 else 40), musgo if sinal > 0 else 0, sinal < 0)
         molas = {}
         for f in fs:
             if f['tipo'] in arcos: molas[round(f['c'] - f['w'] / 2, 3)] = molas[round(f['c'] + f['w'] / 2, 3)] = (f['hi'] - flecha(f) if f['tipo'] != 'rosacea' else f['lo'], f['hi'])
@@ -706,34 +765,36 @@ def talude(b, pts, y0, y1, sai, e='fundacao', fechado=True, solido=True, camada=
 def reveste(b, p, e, rng, seed=1, camada='d'):
     p = [Vector(q) for q in p]
     L, H = (p[1] - p[0]).length, ((p[3] + p[2]) / 2 - (p[0] + p[1]) / 2).length
-    if L < 0.3 or H < 0.25: return
-    fora = (p[1] - p[0]).cross(p[3] - p[0]).normalized()
-    m = max(1, round(H / e['fiada']))
+    materia = MATERIA.de_cor.get(e['base'])
+    if L < 0.3 or H < 0.25 or not materia: return
     k = getattr(b, camada)
-    ponto = lambda uu, vv, z: p[0].lerp(p[1], uu).lerp(p[3].lerp(p[2], uu), vv) + fora * z
-    for r in range(m):
-        v0, v1 = r / m, (r + 1) / m
-        if (k.m @ ponto(0.5, v1, 0)).y < soterrado[0]: continue
-        u = -rng.random() * 0.5 / L
-        while u < 1 - 0.1 / L:
-            w = rng.uniform(*e['pedra']) / L
-            u0, u1 = max(0.0, u), min(1.0, u + w)
-            if 1 - u1 < 0.3 / L: u1 = 1.0
-            u = 2.0 if u1 == 1.0 else u + w
-            if (u1 - u0) * L < 0.25: continue
-            sorte = rng.random()
-            campo = ruido((p[0].x + u0 * L) * 0.12 + seed, r * 0.4, p[0].z * 0.1) + 0.5
-            forte = e['relevo'] * min(1.5, max(0.0, campo * 2.0 - 0.3))
-            if sorte > forte + e['tinta']: continue
-            cor = rng.choice(e['raros']) if rng.random() < 0.12 else rng.choice(e['tons'])
-            g = 0.02
-            q = [ponto(u0 + g / L, v0 + g / H, 0), ponto(u1 - g / L, v0 + g / H, 0), ponto(u1 - g / L, v1 - g / H, 0), ponto(u0 + g / L, v1 - g / H, 0)]
-            if sorte < forte:
-                z = e['alto'] * rng.uniform(0.6, 1.3)
-                s = [ponto(u0 + (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v0 + (g + z) / H, z), ponto(u1 - (g + z) / L, v1 - (g + z) / H, z), ponto(u0 + (g + z) / L, v1 - (g + z) / H, z)]
-                k.quad(*s, cor)
-                for q0 in range(4): k.quad(q[q0], q[(q0 + 1) % 4], s[(q0 + 1) % 4], s[q0], cor)
-            else: k.quad(*[x + fora * 0.014 for x in q], cor)
+    volta = k.m.inverted()
+    w = [k.m @ q for q in p]
+    fora = (w[1] - w[0]).cross(w[3] - w[0]).normalized()
+    if abs(fora.y) > 0.94: return
+    t = Vector((0, 1, 0)).cross(fora).normalized()
+    sobe = fora.cross(t)
+    us, vs = [q.dot(t) for q in w], [q.dot(sobe) for q in w]
+    d = w[0].dot(fora)
+
+    def dentro(u, v):
+        for i in range(4):
+            a, c = (us[i], vs[i]), (us[(i + 1) % 4], vs[(i + 1) % 4])
+            if (c[0] - a[0]) * (v - a[1]) - (c[1] - a[1]) * (u - a[0]) < -0.02 * math.dist(a, c): return False
+        return True
+    ponto = lambda u, v, z: volta @ (t * u + sobe * v + fora * (d + z))
+    for lo, hi, linha in MATERIA.pedras_em(materia, min(us), max(us), min(vs), max(vs)):
+        if (t * us[0] + sobe * hi + fora * d).y < soterrado[0]: continue
+        for a, c in linha:
+            campo = ruido((a + c) * 0.09 + seed, (lo + hi) * 0.13, 0.4) + 0.5
+            sorte, forte = rng.random(), e['relevo'] * min(1.6, max(0.0, campo * 2.2 - 0.35))
+            if sorte > forte + e['tinta'] * 0.3 or not all(dentro(u, v) for u in (a, c) for v in (lo, hi)): continue
+            cor = rng.choice(e['raros']) if rng.random() < 0.1 else rng.choice(e['tons'])
+            g, z = 0.016, e['alto'] * rng.uniform(0.6, 1.3) if sorte < forte else 0.014
+            q = [ponto(u, v, 0) for u, v in ((a + g, lo + g), (c - g, lo + g), (c - g, hi - g), (a + g, hi - g))]
+            s = [ponto(u, v, z) for u, v in ((a + g + z, lo + g + z), (c - g - z, lo + g + z), (c - g - z, hi - g - z), (a + g + z, hi - g - z))]
+            k.quad(*s, cor)
+            for i in range(4): k.quad(q[i], q[(i + 1) % 4], s[(i + 1) % 4], s[i], cor)
 
 
 def corta_eixos(x0, x1, furos, eixo):
@@ -776,13 +837,13 @@ def laje(b, x0, x1, z0, z1, y, t=0.3, cor='CastleStoneDark', furos=(), teto=None
 
 
 pisos = {
-    'laje': dict(lado=(0.9, 0.9), tons=('CastleStoneDark', 'ConcreteDark', 'RockMid', 'StoneBlockDark'), chance=0.42),
-    'lajota': dict(lado=(1.2, 0.8), tons=('CastleStone', 'StoneDust', 'StoneBlock', 'ConcreteDark'), chance=0.5),
+    'laje': dict(lado=(0.9, 0.9), tons=('CastleStoneDark', 'ConcreteDark', 'RockMid', 'StoneBlockDark'), chance=0.94),
+    'lajota': dict(lado=(1.2, 0.8), tons=('CastleStone', 'StoneDust', 'StoneBlock', 'CastleStone'), chance=0.94),
     'nobre': dict(lado=(1.0, 1.0), xadrez=('CastleStoneLight', 'CastleRoof'), chance=1.0),
     'xadrez': dict(lado=(1.2, 1.2), xadrez=('CastleStone', 'CastleStoneDark'), chance=1.0),
-    'tabua': dict(lado=(2.6, 0.3), tons=('PlankDark', 'WoodDark', 'RoofShingleDark', 'WoodLight'), chance=0.6),
-    'cripta': dict(lado=(1.1, 1.1), tons=('SlateRock', 'CavernRock', 'StoneBlockDark'), chance=0.4),
-    'patio': dict(lado=(1.3, 1.0), tons=('CastleStoneDark', 'Gravel', 'RockMid', 'CavernMossDark', 'StoneBlockDark'), chance=0.4)}
+    'tabua': dict(lado=(2.6, 0.3), tons=('PlankDark', 'PlankDark', 'WoodDark', 'RoofShingleDark', 'WoodLight'), chance=1.0),
+    'cripta': dict(lado=(1.1, 1.1), tons=('SlateRock', 'CavernRock', 'StoneBlockDark'), chance=0.92),
+    'patio': dict(lado=(1.3, 1.0), tons=('CastleStoneDark', 'Gravel', 'RockMid', 'CavernMossDark', 'StoneBlockDark', 'CastleStoneDark'), chance=0.9)}
 
 
 def pavimento(b, x0, x1, z0, z1, y, tipo='laje', furos=(), seed=1, dentro=None, giro=False, folga=0.0):
@@ -813,8 +874,15 @@ def pavimento(b, x0, x1, z0, z1, y, tipo='laje', furos=(), seed=1, dentro=None, 
                 cor = rng.choice(p['tons'])
             if dentro and not all(dentro(q, w) for q in (r[0], r[1]) for w in (r[2], r[3])): continue
             if any(f[0] < r[1] - 0.01 and f[1] > r[0] + 0.01 and f[2] < r[3] - 0.01 and f[3] > r[2] + 0.01 for f in furos): continue
-            g, yy = 0.014, y + 0.011
-            k.quad((r[0] + g, yy, r[2] + g), (r[0] + g, yy, r[3] - g), (r[1] - g, yy, r[3] - g), (r[1] - g, yy, r[2] + g), cor)
+            madeira = tipo == 'tabua' or p['lado'][0] > 4 * p['lado'][1]
+            g, yy = 0.007 if madeira else 0.013, y + (0.011 if 'xadrez' in p else rng.uniform(0.008, 0.013))
+            x_, z_, X_, Z_ = r[0] + g, r[2] + g, r[1] - g, r[3] - g
+            pts = [(x_, yy, z_), (x_, yy, Z_), (X_, yy, Z_), (X_, yy, z_)]
+            if not madeira and rng.random() < (0.05 if 'xadrez' in p else 0.16):
+                v, q, w = rng.randrange(4), rng.uniform(0.06, 0.18), rng.uniform(0.06, 0.18)
+                a_, o, d_ = Vector(pts[v - 1]), Vector(pts[v]), Vector(pts[(v + 1) % 4])
+                pts[v:v + 1] = [tuple(o + (a_ - o).normalized() * q), tuple(o + (d_ - o).normalized() * w)]
+            k.pol(pts, cor)
 
 
 def laje_pol(b, pts, y, t=0.3, cor='CastleStoneDark', teto=None, lado=None, solido=True, sem_lado=False, sem_teto=False):

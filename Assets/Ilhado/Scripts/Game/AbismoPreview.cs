@@ -34,6 +34,7 @@ namespace Ilhado
         }
 
         static readonly List<string> report = new List<string>();
+        static Material drawn;
 
         public static IReadOnlyList<string> notes => report;
 
@@ -181,7 +182,7 @@ namespace Ilhado
                 list.Add(spot);
             }
             foreach (string shell in shells) if (named.TryGetValue(shell, out Part part)) Child("Casca", root.transform).AddComponent<MeshCollider>().sharedMesh = Whole(part);
-            Skins(set, root.transform, blocks, owner);
+            Skins(set, root.transform, blocks, owner, mirrored);
             foreach (AbismoSet.Spot spin in Take(spots, "gira")) AbismoSpin.Attach(set, root.transform, spin, mirrored);
             set.earth = earth.ToArray();
             set.crates = Take(spots, "caixa");
@@ -248,32 +249,70 @@ namespace Ilhado
             }
         }
 
-        static void Skins(AbismoSet set, Transform root, Dictionary<string, Block> blocks, PoiGenerator owner)
+        static void Skins(AbismoSet set, Transform root, Dictionary<string, Block> blocks, PoiGenerator owner, bool mirrored)
         {
             Material crystal = System.Array.Find(Resources.FindObjectsOfTypeAll<Material>(), material => material.name == "CristalDaZona");
             Shader ripples = Shader.Find("Ilhado/PieceWater");
             Material water = ripples != null ? new Material(ripples) : owner.material;
             var stained = new Material(owner.glassMaterial);
             stained.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.55f));
+            Material matter = Matter();
             var skins = new List<AbismoSet.Skin>();
             foreach (KeyValuePair<string, Block> pair in blocks)
             {
                 Block block = pair.Value;
                 var mesh = new Mesh { name = pair.Key, indexFormat = block.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                bool woven = matter != null && block.kind == "malha";
+                var plans = new List<Vector2>();
+                var traits = new List<Color32>();
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits);
+                if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
                 mesh.SetUVs(0, block.uvs);
                 mesh.SetTriangles(block.triangles, 0);
+                if (woven) AbismoMatter.Paint(mesh, plans, traits);
                 mesh.RecalculateBounds();
                 GameObject host = Child(pair.Key, root);
                 host.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var shown = host.AddComponent<MeshRenderer>();
                 bool shining = block.kind == "brilho" || block.kind == "vidro" || block.kind == "vitral" || block.kind == "agua";
-                shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "vitral" ? stained : block.kind == "agua" ? water : block.kind == "cristal" && crystal != null ? crystal : owner.material;
+                shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "vitral" ? stained : block.kind == "agua" ? water : block.kind == "cristal" && crystal != null ? crystal : woven ? matter : owner.material;
                 shown.shadowCastingMode = !shining && block.layer == AbismoSet.shellLayer ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
                 skins.Add(new AbismoSet.Skin { renderer = shown, layer = block.layer, block = block.name });
             }
             set.skins = skins.ToArray();
+        }
+
+        static Material Matter()
+        {
+            string[] args = System.Environment.GetCommandLineArgs();
+            Material matter = AbismoLibrary.instance != null ? AbismoLibrary.instance.matter : null;
+            if (matter == null || System.Array.IndexOf(args, "-materiaVelha") >= 0) return null;
+            int at = System.Array.IndexOf(args, "-materiaPasta");
+            if (at < 0 || at + 1 >= args.Length || drawn != null) return drawn != null ? drawn : matter;
+            string[] files = Directory.GetFiles(args[at + 1], "*.png");
+            System.Array.Sort(files, string.CompareOrdinal);
+            Texture2DArray sheets = null;
+            for (int i = 0; i < files.Length; i++)
+            {
+                var sheet = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+                sheet.LoadImage(File.ReadAllBytes(files[i]));
+                if (sheets == null) sheets = new Texture2DArray(sheet.width, sheet.height, files.Length, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+                sheets.SetPixels32(sheet.GetPixels32(), i);
+                Object.Destroy(sheet);
+            }
+            sheets.Apply(true, true);
+            drawn = new Material(matter);
+            drawn.SetTexture("_Detail", sheets);
+            string tuning = Path.Combine(args[at + 1], "ajuste.txt");
+            if (File.Exists(tuning)) foreach (string line in File.ReadAllLines(tuning))
+            {
+                string[] fields = line.Split(' ');
+                if (fields.Length == 2) drawn.SetFloat(fields[0], Number(fields[1]));
+                else if (fields.Length == 4) drawn.SetColor(fields[0], new Color(Number(fields[1]), Number(fields[2]), Number(fields[3])));
+            }
+            return drawn;
         }
 
         static Mesh Whole(Part part)

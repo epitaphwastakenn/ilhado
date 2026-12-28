@@ -80,6 +80,7 @@ namespace Ilhado.EditorTools
             BlenderModel model = BlenderModel.Load("DEADZONE/" + theme);
             var lit = BuildKit.Load<Material>(AssetPaths.paletteLitMaterial);
             var glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
+            Material matter = IsDeep(theme) ? AbismoMatterBuilder.Load() : lit;
             Material glass = Pane(lit);
             Material crystal = Crystal(lit);
             Material stained = Stained(lit);
@@ -124,9 +125,11 @@ namespace Ilhado.EditorTools
                         continue;
                     }
                     Mesh mesh = BuildKit.SaveMesh(IsRockSkin(kind) ? IsDeep(theme) ? StoneMesh(model, part, kind + "_" + fields[1]) : RockMesh(part, kind + "_" + fields[1], theme) : part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
+                    bool woven = IsDeep(theme) && kind == "malha";
+                    if (woven) AbismoMatterBuilder.Weave(mesh, part.pivot, !fields[1].Contains("moveis"), fields[1].Contains("detalhe"));
                     triangles += part.triangles.Length / 3;
                     GameObject piece = BuildKit.NewObject(kind + " " + fields[1], root.transform, Layers.world);
-                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "vitral" ? stained : kind == "cristal" ? crystal : WellSkin(kind) ?? (IsDeep(theme) ? StoneSkin(kind) : RockSkin(kind)) ?? lit, kind != "brilho" && kind != "vidro" && kind != "vitral" && !IsWellSkin(kind));
+                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "vitral" ? stained : kind == "cristal" ? crystal : WellSkin(kind) ?? (IsDeep(theme) ? StoneSkin(kind) : RockSkin(kind)) ?? (woven ? matter : lit), kind != "brilho" && kind != "vidro" && kind != "vitral" && !IsWellSkin(kind));
                     if (kind == "terra") earth.Add(piece.GetComponent<MeshFilter>());
                     if (kind == "malha" || IsRockSkin(kind)) renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
                     if (kind == "brilho") pulses.Add(renderer);

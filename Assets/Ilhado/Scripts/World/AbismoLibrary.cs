@@ -21,6 +21,7 @@ namespace Ilhado
         public GameObject[] pieces = new GameObject[0];
         public GameObject draft;
         public ParticleSystem smoke;
+        public Material matter;
 
         public static AbismoLibrary instance
         {
