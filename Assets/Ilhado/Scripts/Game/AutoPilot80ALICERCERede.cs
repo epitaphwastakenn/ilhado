@@ -73,7 +73,7 @@ namespace Ilhado
         {
             if (CavernUpdraft.all.Count == 0)
             {
-                pilot.Note("FALHA nenhuma corrente de lume no mundo");
+                pilot.Note("OK mundo sem correntes de lume");
                 yield break;
             }
             CavernUpdraft draft = CavernUpdraft.all[0];

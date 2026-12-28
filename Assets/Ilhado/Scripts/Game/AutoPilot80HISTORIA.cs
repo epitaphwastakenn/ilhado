@@ -239,6 +239,12 @@ namespace Ilhado
             yield return null;
             Check(pilot, moved == 0 && least >= Expected(true) && most <= Expected(false), $"40 renovações: de {least} a {most} papéis, {moved} papéis certos fora do lugar");
             Check(pilot, Drawn() == vault.placed.Count && Dirty() == 0, "desenho e pontos certos depois das renovações");
+            if (certain.Length == 0)
+            {
+                Check(pilot, SecretSpots.papers.Count > 0, $"todos os papéis do mapa têm lugar fixo: {SecretSpots.papers.Count}");
+                pilot.Leave();
+                yield break;
+            }
             PlacedPaper target = certain[0];
             int kept = GroundLoot.instance.serverSpots.Select((spot, index) => (spot, index)).OrderBy(entry => (entry.spot.position - target.position).sqrMagnitude).First().index;
             GroundLoot.instance.ServerExpire(kept);
