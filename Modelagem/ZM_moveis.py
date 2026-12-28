@@ -33,7 +33,7 @@ def papel(p, x, y, z, giro=0, n=1, cor='Paper', w=0.21, d=0.29, linhas=True):
         alto = 0.005 + n * 0.004
         p.bloco(-w / 2, 0, -d / 2, w / 2, alto, d / 2, cor, topo=cor, base='WinterShade')
         if linhas:
-            for i in range(4): p.face([(-w * 0.36, alto + 0.0062, d * (-0.3 + i * 0.16)), (-w * 0.36, alto + 0.0062, d * (-0.27 + i * 0.16)), (w * (0.36 - 0.18 * (i % 2)), alto + 0.0062, d * (-0.27 + i * 0.16)), (w * (0.36 - 0.18 * (i % 2)), alto + 0.0062, d * (-0.3 + i * 0.16))], 'MetalPlateDark')
+            for i in range(4): p.face([(-w * 0.36, alto + 0.0062, d * (-0.3 + i * 0.16)), (-w * 0.36, alto + 0.0062, d * (-0.27 + i * 0.16)), (w * (0.36 - 0.18 * (i % 2)), alto + 0.0062, d * (-0.27 + i * 0.16)), (w * (0.36 - 0.18 * (i % 2)), alto + 0.0062, d * (-0.3 + i * 0.16))], 'StoneDust')
 
 
 def prancheta(p, x, y, z, giro=0):
@@ -41,7 +41,7 @@ def prancheta(p, x, y, z, giro=0):
         p.bloco(-0.12, 0, -0.165, 0.12, 0.008, 0.165, 'WoodDark')
         p.bloco(-0.105, 0.008, -0.135, 0.105, 0.0142, 0.15, 'Paper')
         p.bloco(-0.05, 0.003, -0.16, 0.05, 0.024, -0.125, 'MetalLight', 0.005)
-        for i in range(4): p.face([(-0.08, 0.0205, -0.08 + i * 0.05), (-0.08, 0.0205, -0.068 + i * 0.05), (0.08 - 0.05 * (i % 2), 0.0205, -0.068 + i * 0.05), (0.08 - 0.05 * (i % 2), 0.0205, -0.08 + i * 0.05)], 'MetalPlateDark')
+        for i in range(4): p.face([(-0.08, 0.0205, -0.08 + i * 0.05), (-0.08, 0.0205, -0.068 + i * 0.05), (0.08 - 0.05 * (i % 2), 0.0205, -0.068 + i * 0.05), (0.08 - 0.05 * (i % 2), 0.0205, -0.08 + i * 0.05)], 'StoneDust')
 
 
 def pasta(p, x, y, z, giro=0, cor='ClothKhaki', n=3):

@@ -1,0 +1,926 @@
+from OFICINA_acervo import *
+from ABISMO_vaos import acaba
+from ABISMO_obra import telhado, cone, piramide, remate, tesoura
+import numpy as np
+
+estilos.update({
+    'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.16, relevo=0.0, alto=0.02),
+    'mer_claro': dict(base='PlasterCream', tons=('PlasterCream', 'PlasterOchre'), raros=('Concrete',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.06, relevo=0.0, alto=0.02),
+    'azulejo': dict(base='LabWhite', tons=('LabWhite', 'Marble'), raros=('LabTeal',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight', fiada=0.5, pedra=(0.5, 0.5), tinta=0.12, relevo=0.0, alto=0.02),
+    'chapa': dict(base='MetalPlate', tons=('MetalPlate', 'SteelGrayLight'), raros=('Rust',), topo='MetalPlateDark', moldura='MetalPlateDark', vao='MetalPlateDark', fiada=1.2, pedra=(1.2, 2.4), tinta=0.14, relevo=0.1, alto=0.03),
+    'rocha': dict(base='CavernRock', tons=('SlateDark', 'CavernRockLight', 'CavernRock'), raros=('CavernRockDark',), topo='CavernRockLight', moldura='WoodDark', vao='CavernRock', fiada=0.9, pedra=(0.9, 2.2), tinta=0.3, relevo=0.35, alto=0.1)})
+pisos.update({
+    'concreto': dict(lado=(2.0, 2.0), tons=('ConcreteDark', 'Concrete'), chance=0.25),
+    'vinil': dict(lado=(0.6, 0.6), tons=('FloorTile', 'LabWhite'), chance=0.35),
+    'grade': dict(lado=(1.0, 0.5), tons=('SteelGrayDark', 'MetalPlateDark'), chance=0.4)})
+cor_piso = {'laje': 'CastleStoneDark', 'lajota': 'CastleStone', 'nobre': 'CastleStoneLight', 'xadrez': 'CastleStone', 'tabua': 'PlankDark', 'cripta': 'CavernRockLight', 'patio': 'CastleStoneDark', 'concreto': 'Concrete', 'vinil': 'FloorTile', 'grade': 'MetalPlate'}
+materiais_escada = {'pedra': ('CastleStoneLight', 'CastleStone'), 'madeira': ('PlankLight', 'WoodDark'), 'ferro': ('MetalPlate', 'MetalPlateDark'), 'concreto': ('Concrete', 'ConcreteDark')}
+espelho, piso_degrau, folga_cabeca, pe_porta = 0.19, 0.3, 2.4, 1.1
+lados_ret = {'n': (1, 1), 's': (1, -1), 'l': (0, 1), 'o': (0, -1)}
+giros = {'n': 0, 'l': 90, 's': 180, 'o': -90}
+eps = 0.0015
+
+
+def unicos(v, tol=1e-4):
+    v = sorted(v)
+    return [q for i, q in enumerate(v) if i == 0 or q - v[i - 1] > tol]
+
+
+def retangulos(m):
+    m = m.copy()
+    saida = []
+    for i in range(m.shape[0]):
+        j = 0
+        while j < m.shape[1]:
+            if not m[i, j]:
+                j += 1
+                continue
+            j1 = j
+            while j1 + 1 < m.shape[1] and m[i, j1 + 1]: j1 += 1
+            i1 = i
+            while i1 + 1 < m.shape[0] and m[i1 + 1, j:j1 + 1].all(): i1 += 1
+            m[i:i1 + 1, j:j1 + 1] = False
+            saida.append((i, i1 + 1, j, j1 + 1))
+            j = j1 + 1
+    return saida
+
+
+class Sala:
+    def __init__(self, corpo, nome, caixa, y, h, op):
+        self.c, self.nome, self.caixa, self.y, self.h, self.op = corpo, nome, caixa, y, h, op
+        self.ceu = op.get('ceu', False)
+        self.bloco = '%s_%s' % (corpo.nome, nome)
+        self.id = 0
+
+    @property
+    def centro(self): return self.c.meio(self.caixa)
+
+    def poe(self, nome, x, z, yaw=0, y=0.0, **op): return self.c.obra.item(self, nome, x, self.y + y, z, yaw, **op)
+
+    def encosta(self, nome, lado, u=None, y=0.0, folga=0.012, **op):
+        p = acervo[nome]
+        costas = 0.0 if p.onde == 'parede' else p.d / 2
+        if self.c.polar:
+            r = self.caixa[3] * math.cos(math.pi / self.c.n) - costas - folga
+            a = float(lado)
+            return self.poe(nome, math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r, a + 180, y, **op)
+        x0, x1, z0, z1 = self.caixa
+        eixo, sinal = lados_ret[lado]
+        if u is None: u = (x0 + x1) / 2 if eixo else (z0 + z1) / 2
+        d = costas + folga
+        x, z = (u, z1 - d if sinal > 0 else z0 + d) if eixo else (x1 - d if sinal > 0 else x0 + d, u)
+        return self.poe(nome, x, z, giros[lado] + 180, y, **op)
+
+    def canto(self, nome, qual, lado=None, **op):
+        x0, x1, z0, z1 = self.caixa
+        p = acervo[nome]
+        ns, lo = qual[0], qual[1]
+        lado = lado or ns
+        if lado in 'ns': return self.encosta(nome, lado, x1 - p.w / 2 - 0.02 if lo == 'l' else x0 + p.w / 2 + 0.02, **op)
+        return self.encosta(nome, lado, z1 - p.w / 2 - 0.02 if ns == 'n' else z0 + p.w / 2 + 0.02, **op)
+
+    def teto(self, nome, x=None, z=None, yaw=0, **op):
+        c = self.centro
+        return self.c.obra.item(self, nome, c[0] if x is None else x, self.y + self.h, c[1] if z is None else z, yaw, **op)
+
+    def caixa_saque(self, tipo, lado, u=None): return self.c.obra.caixa(self, tipo, *self.junto(lado, u, 0.5), giros[lado] + 180 if not self.c.polar else float(lado) + 180)
+
+    def junto(self, lado, u, d):
+        if self.c.polar:
+            r, a = self.caixa[3] * math.cos(math.pi / self.c.n) - d, math.radians(float(lado))
+            return math.sin(a) * r, math.cos(a) * r
+        x0, x1, z0, z1 = self.caixa
+        eixo, sinal = lados_ret[lado]
+        if u is None: u = (x0 + x1) / 2 if eixo else (z0 + z1) / 2
+        return (u, z1 - d if sinal > 0 else z0 + d) if eixo else (x1 - d if sinal > 0 else x0 + d, u)
+
+    def viga_lustre(self, nome, x, z, y=2.9, eixo=None, **op):
+        x0, x1, z0, z1 = self.caixa
+        eixo = eixo or ('z' if x1 - x0 > z1 - z0 else 'x')
+        q = (x - 0.12, x + 0.12, z0, z1) if eixo == 'z' else (x0, x1, z - 0.12, z + 0.12)
+        self.c.solido(*q, self.y + y, self.y + y + 0.26, 'WoodDark')
+        return self.poe(nome, x, z, 0, y, **op)
+
+    def lareira(self, lado, u=None, ate=None, nome='lareira_pedra', fumaca=True, **op):
+        x0, x1, z0, z1 = self.caixa
+        eixo, sinal = lados_ret[lado]
+        if u is None: u = (x0 + x1) / 2 if eixo else (z0 + z1) / 2
+        ate = ate or self.y + self.h + 3.0
+        borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado] + sinal * self.c.te
+        faixa = sorted((borda - sinal * 0.05, borda + sinal * 0.65))
+        for meia, a, b in ((0.85, -1.4, self.y + 2.2), (0.6, self.y + 2.2, ate), (0.7, ate, ate + 0.22)): self.c.solido(*((u - meia, u + meia, *faixa) if eixo else (*faixa, u - meia, u + meia)), a, b, 'CastleStone' if b != ate + 0.22 else 'CastleStoneDark', fora=True)
+        meio = sum(faixa) / 2
+        if fumaca: self.c.obra.ponto(self, 'fumaca', '', u if eixo else meio, ate + 0.25, meio if eixo else u, 0, 0.45, 7)
+        return self.encosta(nome, lado, u, **op)
+
+    def posto(self, x, z, yaw=0, quem='armadura_oca', coleira=12): self.c.obra.ponto(self, 'posto', quem, x, self.y, z, yaw, coleira)
+
+    def saque(self, x, z, tag='General', espaco=0.6, yaw=0): self.c.obra.ponto(self, 'saque', tag, x, self.y, z, yaw, espaco, 0)
+
+    def luz(self, x, y, z, cor='TorchGlow', alcance=9.0, forca=2.0): self.c.obra.luzes.append((self.c, x, self.y + y, z, cor, alcance, forca))
+
+
+class Corpo:
+    def __init__(self, obra, nome, x, z, y, yaw, fora, te, polar, n, **op):
+        self.obra, self.nome, self.x, self.z, self.y0, self.yaw, self.fora, self.te, self.polar, self.n = obra, nome, x, z, y, yaw, fora, te, polar, n
+        self.op, self.salas, self.escadas, self.telhados, self.guardas, self.rampas = op, {}, [], [], [], []
+        self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais = [], [], [], [], [], [], [], []
+        self.marcos_a = [360.0 * (i + 0.5) / n for i in range(n)] if polar else []
+        self.facetas = [(360.0 * (i - 0.5) / n, 360.0 * (i + 0.5) / n, 360.0 * i / n) for i in range(n)] if polar else []
+        self.aber, self.b = [], bloco(nome)
+        self.tags = {1: None}
+        self.S = None
+
+    def erro(self, *t): self.obra.erro(self.nome, *t)
+
+    def meio(self, cx): return (0.0, 0.0) if self.polar else ((cx[0] + cx[1]) / 2, (cx[2] + cx[3]) / 2)
+
+    def rho(self, a):
+        p = 360.0 / self.n
+        d = (a + p / 2) % p - p / 2
+        return math.cos(math.pi / self.n) / math.cos(math.radians(d))
+
+    def pos(self, a, b):
+        if not self.polar: return a, b
+        r = b * self.rho(a)
+        return math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r
+
+    def inverso(self, x, z):
+        if not self.polar: return x, z
+        a = math.degrees(math.atan2(x, z)) % 360
+        return a, math.hypot(x, z) / self.rho(a)
+
+    def quadro(self, x=0, y=0, z=0, yaw=0): return self.b.frame(self.x, self.y0, self.z, self.yaw).frame(x, y, z, yaw)
+
+    def mundo(self, x, y, z):
+        q = at(self.x, self.y0, self.z, self.yaw) @ Vector((x, y, z))
+        return q.x, q.y, q.z
+
+    def tag(self, nome, *dados):
+        for k, v in self.tags.items():
+            if v == (nome, *dados): return k
+        k = len(self.tags) + 1
+        self.tags[k] = (nome, *dados)
+        return k
+
+    def sala(self, nome, x0, x1, z0, z1, y=0.0, h=3.4, piso='tabua', parede='reboco', teto='PlasterCream', laje=0.5, fundo=None, cobre=0.5, ceu=False, vigas=None, **op):
+        if nome in self.salas: raise ValueError('sala repetida ' + nome)
+        s = Sala(self, nome, (x0, x1, z0, z1), y, h, dict(op, piso=piso, parede=parede, teto=teto, ceu=ceu, vigas=vigas, cobre=cobre))
+        s.id = len(self.salas) + 1
+        self.salas[nome] = s
+        base = y - (fundo if fundo is not None else 1.4 if y < 0.6 and not self.op.get('alto') else laje)
+        if ceu:
+            m = op.get('borda', 0.0)
+            self.massas.append(((x0 - m, x1 + m, z0 - m, z1 + m, base, y), 1))
+            self.vazios.append(((x0, x1, z0, z1, y, y + 2.8), -s.id))
+            return s
+        if h < 2.6: self.erro('sala', nome, 'baixa demais: %.2f (minimo 2.6)' % h)
+        t = self.te
+        self.massas.append(((x0, x1, max(0.0, z0 - t) if self.polar else z0 - t, z1 + t, base, y + h + cobre) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, base, y + h + cobre), 1))
+        self.vazios.append(((x0, x1, z0, z1, y, y + h), -s.id))
+        if not self.polar and min(x1 - x0, z1 - z0) < 2.0: self.erro('sala', nome, 'estreita: %.1f x %.1f (minimo 2)' % (x1 - x0, z1 - z0))
+        return s
+
+    def disco(self, nome, r, y=0.0, h=3.6, r0=0.0, **op):
+        s = self.sala(nome, 0.0, 360.0, r0, r, y, h, **op)
+        return s
+
+    def solido(self, x0, x1, z0, z1, y0, y1, cor=None, fora=False): (self.relevos if fora else self.cheios).append(((x0, x1, z0, z1, y0, y1), self.tag('cor', cor) if cor else 1))
+
+    def vazio(self, x0, x1, z0, z1, y0, y1, sala=None): self.cortes.append(((x0, x1, z0, z1, y0, y1), -(sala.id if sala else 999)))
+
+    def soco(self, x0, x1, z0, z1, y0=-1.4, y1=0.55, sai=0.12):
+        t = self.te + sai
+        self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y0, y1) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y0, y1), self.tag('cor', 'CastleStoneDark')))
+
+    def friso(self, x0, x1, z0, z1, y, alto=0.24, sai=0.1, cor='CastleStoneLight'):
+        t = self.te + sai
+        self.relevos.append(((x0, x1, max(0.0, z0 - t), z1 + t, y - alto, y) if self.polar else (x0 - t, x1 + t, z0 - t, z1 + t, y - alto, y), self.tag('cor', cor)))
+
+    def pinta(self, listas):
+        ops = [q for lista in listas for q in lista]
+        A = unicos([v for (a0, a1, *_), _ in ops for v in (a0, a1)] + ([0.0, 360.0] + self.marcos_a if self.polar else []))
+        B = unicos([v for (_, _, b0, b1, _, _), _ in ops for v in (b0, b1)])
+        Y = unicos([v for (*_, y0, y1), _ in ops for v in (y0, y1)])
+        self.A, self.B, self.Y = (np.array(q) for q in (A, B, Y))
+        S = np.zeros((len(A) - 1, len(B) - 1, len(Y) - 1), np.int32)
+        faixa = lambda eixo, p, q: slice(int(np.searchsorted(eixo, p - 1e-4)), int(np.searchsorted(eixo, q - 1e-4)))
+        for (a0, a1, b0, b1, y0, y1), v in ops: S[faixa(self.A, a0, a1), faixa(self.B, b0, b1), faixa(self.Y, y0, y1)] = v
+        self.S = S
+
+    def em(self, x, y, z):
+        a, b = self.inverso(x, z)
+        if not (self.A[0] <= a < self.A[-1] and self.B[0] <= b < self.B[-1] and self.Y[0] <= y < self.Y[-1]): return 0
+        return int(self.S[np.searchsorted(self.A, a, 'right') - 1, np.searchsorted(self.B, b, 'right') - 1, np.searchsorted(self.Y, y, 'right') - 1])
+
+    def porta(self, de, para, lado, u=None, w=1.3, h=2.5, tipo='porta', folha=True, y=0.0, **op):
+        if w < 1.2: self.erro('porta', de, para, 'estreita: %.2f (minimo 1.2)' % w)
+        if h < 2.4: self.erro('porta', de, para, 'baixa: %.2f (minimo 2.4)' % h)
+        if folha and tipo != 'porta': self.erro('porta', de, para, 'folha so em tipo porta (reta); arco fica aberto')
+        self.aber.append(dict(de=de, para=para, lado=lado, u=u, w=w, lo=y, hi=y + h, tipo=tipo, folha=folha, passagem=True, **op))
+
+    def abre(self, de, para, lado, u=None, w=2.4, h=2.8, tipo='arco', **op): self.porta(de, para, lado, u, w, h, tipo, False, **op)
+
+    def janela(self, de, lado, u=None, w=1.4, h=1.5, y=0.95, tipo='janela', para='fora', **op): self.aber.append(dict(de=de, para=para, lado=lado, u=u, w=w, lo=y, hi=y + h, tipo=tipo, folha=False, passagem=False, **op))
+
+    def escada(self, de, para, x, z, rumo, w=1.6, forma='reta', material='pedra', vira='d', guarda='madeira'):
+        d, p = self.salas[de] if de != 'fora' else None, self.salas[para]
+        y0, y1 = d.y if d else 0.0, p.y
+        if w < 1.4: self.erro('escada', de, para, 'estreita: %.2f (minimo 1.4)' % w)
+        n = max(2, math.ceil((y1 - y0) / espelho - 1e-6))
+        self.escadas.append(dict(de=d, para=p, x=x, z=z, rumo=rumo, w=w, forma=forma, material=material, vira=vira, guarda=guarda, n=n, r=(y1 - y0) / n, y0=y0, y1=y1))
+
+    def curva(self, de, para, ang, sentido=1, w=1.5, material='pedra', guarda='madeira'):
+        d, p = self.salas[de], self.salas[para]
+        n = max(2, math.ceil((p.y - d.y) / espelho - 1e-6))
+        r1 = d.caixa[3]
+        passo_ = math.degrees(piso_degrau / (r1 - w / 2))
+        self.escadas.append(dict(de=d, para=p, ang=ang, sentido=sentido, w=w, forma='curva', material=material, guarda=guarda, n=n, r=(p.y - d.y) / n, y0=d.y, y1=p.y, passo=passo_, r1=r1, r0=r1 - w))
+        return ang + sentido * passo_ * (n - 1)
+
+    def levanta_escada(self, e):
+        if e['forma'] == 'curva': return self.levanta_curva(e)
+        eixo, sinal = lados_ret[e['rumo']]
+        ux, uz = (0, sinal) if eixo else (sinal, 0)
+        tx, tz = uz, -ux
+        w, n, r, p, y0, y1 = e['w'], e['n'], e['r'], piso_degrau, e['y0'], e['y1']
+        x, z = e['x'], e['z']
+        ponto = lambda s, t: (x + ux * s + tx * t, z + uz * s + tz * t)
+        e['ponto'] = ponto
+        t0, t1 = -w / 2, w / 2
+        fim = (n - 1) * p
+        cima = e['para'].y
+        teto = (e['de'].y + e['de'].h) if e['de'] else None
+        cheio = self.tag('degrau', e['material'])
+
+        def cx(s0, s1, a, b, ya, yb):
+            q, v = ponto(s0, a), ponto(s1, b)
+            return min(q[0], v[0]), max(q[0], v[0]), min(q[1], v[1]), max(q[1], v[1]), ya, yb
+        if e['de'] and e['forma'] == 'reta':
+            for lado in (-1, 1):
+                for s in (0.6,):
+                    base = lado * w / 2
+                    for g in (0.1, 0.25, 0.45, 0.6):
+                        q = ponto(fim * 0.5, base + lado * g)
+                        if self.em(q[0], y0 + 1.0, q[1]) > 0:
+                            q0 = ponto(fim * 0.5, base + lado * 0.004)
+                            if self.em(q0[0], y0 + 1.0, q0[1]) <= 0:
+                                alvo = next(g0 * 0.01 for g0 in range(1, 62) if self.em(*(lambda v: (v[0], y0 + 1.0, v[1]))(ponto(fim * 0.5, base + lado * g0 * 0.01))) > 0)
+                                if lado > 0: t1 = w / 2 + alvo - 0.01
+                                else: t0 = -w / 2 - alvo + 0.01
+                            break
+        lances = []
+        if e['forma'] == 'reta':
+            if e['de']: self.abertos.append((cx(max(0.0, self.inicio_furo(n, r, y0, teto) * p), fim, t0, t1, teto, cima), -999))
+            for i in range(n - 1): self.degrau(cx(i * p, (i + 1) * p, t0, t1, 0, 0), y0 + (i + 1) * r, y0, cheio, e)
+            lances.append((0, fim, 1, t0, t1, y0, r))
+            e['comeco'], e['chegada'] = (0.0, (t0 + t1) / 2, -1), (fim, (t0 + t1) / 2, 1)
+            e['caixa'] = cx(0, fim, t0, t1, y0, y1)
+            furo_s = (self.inicio_furo(n, r, y0, teto) * p, fim) if e['de'] else None
+        else:
+            v = 1 if e['vira'] == 'd' else -1
+            n1 = (n + 1) // 2
+            n2 = n - n1
+            L1 = (n1 - 1) * p
+            g = 0.24
+            a = (-w / 2, w / 2)
+            c = tuple(sorted((v * (w / 2 + g), v * (w * 1.5 + g))))
+            tudo = (min(a[0], c[0]), max(a[1], c[1]))
+            volta = L1 - (n2 - 1) * p
+            ym = y0 + n1 * r
+            self.abertos.append((cx(min(volta, 0.0) if volta < 0 else volta, L1 + w, *tudo, teto, cima), -999))
+            for i in range(n1 - 1): self.degrau(cx(i * p, (i + 1) * p, *a, 0, 0), y0 + (i + 1) * r, y0, cheio, e)
+            self.degrau(cx(L1, L1 + w, *tudo, 0, 0), ym, y0, cheio, e)
+            for i in range(n2 - 1): self.degrau(cx(L1 - (i + 1) * p, L1 - i * p, *c, 0, 0), ym + (i + 1) * r, y0, cheio, e)
+            esp = tuple(sorted((v * w / 2, v * (w / 2 + g))))
+            self.finais.append((cx(max(0.0, volta) if volta > -0.4 else 0.0, L1, *esp, y0, y1 + 1.0), self.tag('muro', 'dentro')))
+            lances += [(0, L1, 1, *a, y0, r), (L1, volta, -1, *c, ym, r)]
+            meio_c = (c[0] + c[1]) / 2
+            e['comeco'], e['chegada'] = (0.0, 0.0, -1), (volta, meio_c, -1)
+            e['caixa'] = cx(min(0, volta), L1 + w, *tudo, y0, y1)
+            furo_s = (volta, L1 + w)
+            t0, t1 = tudo
+        e['lances'], e['furo'], e['faixa'] = lances, furo_s, (t0, t1)
+        for s, t, sg in (e['comeco'], e['chegada']):
+            alto = y0 if (s, t, sg) == e['comeco'] else y1
+            q = cx(s, s + sg * pe_porta, t - w / 2 + 0.02, t + w / 2 - 0.02, alto + 0.03, alto + 2.2)
+            self.obra.passagens.append((self, q, 'escada %s-%s' % (e['de'].nome if e['de'] else 'fora', e['para'].nome), alto))
+            if alto == y1: self.finais.append((cx(s, s + sg * 0.6, t - w / 2, t + w / 2, y1, y1 + 2.0), -e['para'].id))
+        self.obra.duros.append((self, e['caixa'], 'escada'))
+
+    def inicio_furo(self, n, r, y0, teto):
+        for i in range(n):
+            if teto - (y0 + (i + 1) * r) < folga_cabeca: return max(0, i - 1)
+        return n
+
+    def degrau(self, q, topo, y0, tag, e):
+        x0, x1, z0, z1 = q[:4]
+        meio_x, meio_z = (x0 + x1) / 2, (z0 + z1) / 2
+        apoio = self.polar or e['de'] is None or self.em(meio_x, y0 - 0.06, meio_z) > 0 and not any(c is self and k[0] < meio_x < k[1] and k[2] < meio_z < k[3] and k[4] < y0 - 0.1 < k[5] for c, k in self.obra.furos)
+        base = y0 if apoio else topo - 0.6
+        e['solto'] = e.get('solto', False) or not apoio
+        self.degraus.append(((x0, x1, z0, z1, base, topo), tag))
+
+    def levanta_curva(self, e):
+        w, n, r, y0, y1, sg, p, a = e['w'], e['n'], e['r'], e['y0'], e['y1'], e['sentido'], e['passo'], e['ang']
+        teto = e['de'].y + e['de'].h
+        tag = self.tag('degrau', e['material'])
+        r0, r1 = e['r0'], e['r1']
+
+        def fatia(i, j):
+            q0, q1 = sorted((a + sg * i * p, a + sg * j * p))
+            k = math.floor(q0 / 360 + 1e-9) * 360
+            q0, q1 = q0 - k, q1 - k
+            return [(q0, q1)] if q1 <= 360 + 1e-6 else [(q0, 360.0), (0.0, q1 - 360)]
+        ini = self.inicio_furo(n, r, y0, teto)
+        if r0 < 1.0: self.erro('escada curva', e['de'].nome, 'torre pequena: raio interno %.2f (minimo 1.0 livre no meio)' % r0)
+        if p * (n - 1) > 300: self.erro('escada curva', e['de'].nome, 'da mais de 300 graus')
+        for i in range(ini, n - 1):
+            for q in fatia(i, i + 1): self.abertos.append(((*q, r0, r1, teto, y1), -999))
+        for i in range(n - 1):
+            for q in fatia(i, i + 1): self.degraus.append(((*q, r0, r1, y0, y0 + (i + 1) * r), tag))
+        fim = a + sg * (n - 1) * p
+        e['fim'], e['ini'] = fim, a + sg * ini * p
+        rm = (r0 + r1) / 2
+        for ang, sinal, y in ((a, -sg, y0), (fim, sg, y1)):
+            la = math.degrees(pe_porta / rm)
+            meio = ang + sinal * la / 2
+            x, z = self.pos(meio % 360, rm)
+            self.obra.passagens_ob.append((self, x, z, w / 2 - 0.08, pe_porta / 2, meio + 90, y + 0.03, y + 2.2, 'escada'))
+            for q0, q1 in [tuple(sorted((ang, ang + sinal * la)))]:
+                k = math.floor(q0 / 360) * 360
+                self.finais += [((u0, u1, r0 + 0.02, r1, y, y + 2.0), -(e['de'] if y == y0 else e['para']).id) for u0, u1 in ([(q0 - k, q1 - k)] if q1 - k <= 360 else [(q0 - k, 360.0), (0.0, q1 - k - 360)])]
+        m = a + sg * p * (n - 1) / 2
+        for i in range(n - 1):
+            x, z = self.pos((a + sg * (i + 0.5) * p) % 360, rm)
+            self.obra.duros_ob.append((self, x, z, w / 2 - 0.02, piso_degrau * 0.6, a + sg * (i + 0.5) * p + 90, y0, y1 + 0.02, 'escada'))
+
+    def parapeito(self, sala, h=1.0, t=0.32, merlao=0.0, vao=0.9, cor=None, abre=()):
+        sala.op['parapeito'] = dict(h=h, t=t, merlao=merlao, vao=vao, cor=cor, abre=list(abre))
+
+    def levanta_parapeitos(self):
+        for s in self.salas.values():
+            q = s.op.get('parapeito')
+            if not q: continue
+            tag, t, y = self.tag('muro', 'fora') if not q['cor'] else self.tag('cor', q['cor']), q['t'], s.y
+            if self.polar:
+                r1 = s.caixa[3]
+                self.cheios.append(((0.0, 360.0, r1 - t, r1, y, y + q['h']), tag))
+                if q['merlao']:
+                    m = max(4, round(math.tau * r1 / (q['merlao'] + q['vao'])))
+                    larg = 360 / m * q['merlao'] / (q['merlao'] + q['vao'])
+                    for i in range(m): self.cheios.append(((360 * i / m + 0.5, 360 * i / m + 0.5 + larg, r1 - t, r1, y + q['h'], y + q['h'] + 0.8), tag))
+                continue
+            x0, x1, z0, z1 = s.caixa
+            for lado in 'nslo':
+                eixo, sinal = lados_ret[lado]
+                borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
+                p0, p1 = (x0, x1) if eixo else (z0, z1)
+                cortes = unicos([p0, p1] + [v for v in (self.A if eixo else self.B) if p0 < v < p1])
+                livres = []
+                for u0, u1 in zip(cortes, cortes[1:]):
+                    m = (u0 + u1) / 2
+                    fora = (m, borda + sinal * 0.05) if eixo else (borda + sinal * 0.05, m)
+                    if self.em(fora[0], y + 0.5, fora[1]) == 0:
+                        if livres and abs(livres[-1][1] - u0) < 1e-4: livres[-1][1] = u1
+                        else: livres.append([u0, u1])
+                for u0, u1 in livres:
+                    cx = lambda a, b, ya, yb: (a, b, *sorted((borda, borda - sinal * t)), ya, yb) if eixo else (*sorted((borda, borda - sinal * t)), a, b, ya, yb)
+                    self.cheios.append((cx(u0, u1, y, y + q['h']), tag))
+                    if q['merlao'] and u1 - u0 > q['merlao']:
+                        m = max(1, round((u1 - u0 + q['vao']) / (q['merlao'] + q['vao'])))
+                        passo_ = (u1 - u0 + q['vao']) / m
+                        for i in range(m): self.cheios.append((cx(u0 + i * passo_, u0 + i * passo_ + passo_ - q['vao'], y + q['h'], y + q['h'] + 0.8), tag))
+            for lado, u, w in q['abre']:
+                eixo, sinal = lados_ret[lado]
+                borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
+                faixa = sorted((borda + sinal * 0.02, borda - sinal * (t + 0.02)))
+                self.finais.append(((u - w / 2, u + w / 2, *faixa, y, y + 2.4) if eixo else (*faixa, u - w / 2, u + w / 2, y, y + 2.4), -s.id))
+
+    def fura(self, f):
+        s = self.salas[f['de']]
+        lo, hi = s.y + f['lo'], s.y + f['hi']
+        nome = '%s %s-%s' % ('porta' if f['passagem'] else 'janela', f['de'], f['para'])
+        if not s.ceu and hi > s.y + s.h - 0.08: self.erro(nome, 'passa do teto da sala')
+        if self.polar:
+            a = float(f['lado'])
+            fac = min(self.facetas, key=lambda q: abs((q[2] - a + 180) % 360 - 180))
+            if abs((fac[2] - a + 180) % 360 - 180) > 0.5: self.erro(nome, 'angulo tem de ser multiplo de %.1f' % (360 / self.n))
+            a, r = fac[2], s.caixa[3]
+            larg = 2 * r * math.sin(math.pi / self.n)
+            if f['w'] > larg - 0.3: self.erro(nome, 'larga demais para a faceta de %.2f' % larg)
+            dentro = lambda d: self.S[self.idx(self.A, a % 360), self.idx(self.B, min(r + d, self.B[-1] - 1e-3)), self.idx(self.Y, (lo + hi) / 2)] if r + d < self.B[-1] else 0
+        else:
+            eixo, sinal = lados_ret[f['lado']]
+            x0, x1, z0, z1 = s.caixa
+            borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[f['lado']]
+            p0, p1 = (x0, x1) if eixo else (z0, z1)
+            u = f['u'] if f['u'] is not None else (p0 + p1) / 2
+            if u - f['w'] / 2 < p0 + 0.05 or u + f['w'] / 2 > p1 - 0.05: self.erro(nome, 'sai da parede (u %.2f, parede de %.2f a %.2f)' % (u, p0, p1))
+            dentro = lambda d: self.em(*((u, (lo + hi) / 2, borda + sinal * d) if eixo else (borda + sinal * d, (lo + hi) / 2, u)))
+        t = None
+        for i in range(1, 180):
+            if dentro(i * 0.01) <= 0:
+                t = i * 0.01
+                break
+        if t is None: return self.erro(nome, 'nao acha o outro lado em 1.8 m')
+        achou = dentro(t + 0.02)
+        t = self.exata(t, s, f)
+        quer = 0 if f['para'] == 'fora' else -self.salas[f['para']].id
+        ceu = achou < 0 and achou > -999 and list(self.salas.values())[-achou - 1].ceu
+        if achou != quer and not (f['para'] == 'fora' and ceu): self.erro(nome, 'do outro lado ha', 'fora' if achou == 0 else 'solido' if achou > 0 else list(self.salas.values())[-achou - 1].nome if achou > -999 else 'furo de escada')
+        if t < 0.05: return self.erro(nome, 'nao ha parede ai')
+        f = dict(f, t=t, y=s.y, lo=lo, hi=hi)
+        if self.polar:
+            meia = lambda rr: math.degrees(math.atan2(f['w'] / 2, rr * math.cos(math.pi / self.n)))
+            f['a'], f['r'] = a, s.caixa[3]
+            m = meia(f['r'] + t / 2)
+            f['meia'] = m
+            for q0, q1 in ([(a - m, a + m)] if a - m >= 0 else [(a - m + 360, 360.0), (0.0, a + m)]): self.finais.append(((q0, q1, f['r'], f['r'] + t, lo, hi), -998))
+            rr = f['r'] * math.cos(math.pi / self.n)
+            x, z = math.sin(math.radians(a)), math.cos(math.radians(a))
+            f['frente'] = (x * (rr + t / 2), z * (rr + t / 2), a)
+            if f['passagem']:
+                for d in (-pe_porta / 2, t + pe_porta / 2): self.obra.passagens_ob.append((self, x * (rr + d), z * (rr + d), f['w'] / 2 - 0.05, pe_porta / 2, a, lo + 0.03, min(hi, lo + 2.2), nome))
+        else:
+            faixa = sorted((borda, borda + sinal * t))
+            if f['para'] == 'fora' and f['passagem']:
+                fundo = max([0.0] + [d * 0.01 for d in range(1, 120) if self.em(*((u, lo + 0.15, borda + sinal * (t + d * 0.01)) if eixo else (borda + sinal * (t + d * 0.01), lo + 0.15, u))) > 0 and d < 40])
+                if fundo:
+                    extra = sorted((borda + sinal * t, borda + sinal * (t + fundo + 0.02)))
+                    self.finais.append(((u - f['w'] / 2 - 0.3, u + f['w'] / 2 + 0.3, *extra, lo, hi) if eixo else (*extra, u - f['w'] / 2 - 0.3, u + f['w'] / 2 + 0.3, lo, hi), 0))
+            self.finais.append(((u - f['w'] / 2, u + f['w'] / 2, *faixa, lo, hi) if eixo else (*faixa, u - f['w'] / 2, u + f['w'] / 2, lo, hi), -998))
+            m = borda + sinal * t / 2
+            f['frente'] = (u, m, giros[f['lado']]) if eixo else (m, u, giros[f['lado']])
+            if f['passagem']:
+                for d0, d1 in ((-pe_porta, 0), (t, t + pe_porta)):
+                    fx = sorted((borda + sinal * d0, borda + sinal * d1))
+                    w = f['w'] / 2 - 0.02
+                    self.obra.passagens.append((self, (u - w, u + w, *fx, lo + 0.03, lo + 2.2) if eixo else (*fx, u - w, u + w, lo + 0.03, lo + 2.2), nome, None))
+            else:
+                fx = sorted((borda - sinal * 0.35, borda))
+                self.obra.frestas.append((self, (u - f['w'] / 2, u + f['w'] / 2, *fx, lo + 0.1, hi) if eixo else (*fx, u - f['w'] / 2, u + f['w'] / 2, lo + 0.1, hi), nome))
+        f['nome'] = nome
+        self.furadas.append(f)
+
+    def exata(self, t, s, f):
+        borda = {'n': s.caixa[3], 's': s.caixa[2], 'l': s.caixa[1], 'o': s.caixa[0]}[f['lado']] if not self.polar else s.caixa[3]
+        if self.polar: eixo, sinal = 1, 1
+        else: eixo, sinal = lados_ret[f['lado']]
+        linha = self.B if eixo else self.A
+        alvo = borda + sinal * t
+        return abs(min(linha, key=lambda v: abs(v - alvo)) - borda)
+
+    def idx(self, eixo, v): return max(0, min(len(eixo) - 2, int(np.searchsorted(eixo, v, 'right')) - 1))
+
+    def resolve(self):
+        self.furadas = []
+        self.pinta([self.massas, self.relevos, self.vazios, self.cheios])
+        self.levanta_parapeitos()
+        for e in self.escadas:
+            antes = len(self.abertos)
+            self.levanta_escada(e)
+            self.obra.furos += [(self, k) for k, _ in self.abertos[antes:]]
+        self.pinta([self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus])
+        for f in self.aber: self.fura(f)
+        self.pinta([self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais])
+
+    def acabamento(self, rotulo, tag, direcao):
+        d = self.tags.get(tag)
+        if d and d[0] == 'degrau':
+            topo, lado = materiais_escada[d[1]]
+            return ('cor', topo if direcao == 'c' else lado)
+        if d and d[0] == 'cor' and rotulo not in (-998,): return ('cor', d[1])
+        sala = list(self.salas.values())[-rotulo - 1] if -900 < rotulo < 0 else None
+        if rotulo == -998: return ('cor', estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1])['vao'])
+        if direcao == 'c':
+            if sala and (not sala.ceu or True): return ('cor', cor_piso[sala.op['piso']])
+            return ('cor', estilo(self.fora if isinstance(self.fora, str) else self.fora[-1][1])['topo'])
+        if direcao == 'b': return ('cor', sala.op['teto'] if sala else estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1])['vao'])
+        if sala and not sala.ceu and not (d and d[0] == 'muro' and d[1] == 'fora'): return ('estilo', 'sala', sala.id)
+        if rotulo == -999: return ('cor', 'CastleStone' if not self.op.get('madeira') else 'WoodDark')
+        return ('estilo', 'fora', 0)
+
+    def desenha(self):
+        S, A, B, Y = self.S, self.A, self.B, self.Y
+        cheio = S > 0
+        with self.b.frame(self.x, self.y0, self.z, self.yaw):
+            self.horizontais(cheio)
+            self.verticais(cheio)
+        self.colisao(cheio)
+        with self.b.frame(self.x, self.y0, self.z, self.yaw):
+            for f in self.furadas: self.guarnece(f)
+            for s in self.salas.values(): self.piso(s)
+            for e in self.escadas: self.rampa(e)
+        for t in self.telhados: t()
+
+    def horizontais(self, cheio):
+        S, A, B, Y = self.S, self.A, self.B, self.Y
+        k = self.b.k
+        for sobe in (True, False):
+            for j in range(len(Y)):
+                sol = cheio[:, :, j - 1] if sobe and j > 0 else cheio[:, :, j] if not sobe and j < len(Y) - 1 else None
+                if sol is None: continue
+                viz = S[:, :, j] if sobe and j < len(Y) - 1 else S[:, :, j - 1] if not sobe and j > 0 else np.zeros(sol.shape, np.int32)
+                tags = S[:, :, j - 1] if sobe else S[:, :, j]
+                m = sol & (viz <= 0)
+                if not m.any() or (not sobe and j == 0): continue
+                grupos = {}
+                for v, t in {(int(v), int(t)) for v, t in zip(viz[m], tags[m])}: grupos.setdefault(self.acabamento(v, t, 'c' if sobe else 'b'), []).append((v, t))
+                for (_, cor, *_r), pares in grupos.items():
+                    q = np.zeros(m.shape, bool)
+                    for v, t in pares: q |= m & (viz == v) & (tags == t)
+                    y = Y[j]
+                    if not self.polar:
+                        for i0, i1, j0, j1 in retangulos(q):
+                            x0, x1, z0, z1 = A[i0] - eps, A[i1] + eps, B[j0] - eps, B[j1] + eps
+                            if sobe: k.quad((x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0), cor)
+                            else: k.quad((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1), cor)
+                        continue
+                    for i in range(q.shape[0]):
+                        jj = 0
+                        while jj < q.shape[1]:
+                            if not q[i, jj]:
+                                jj += 1
+                                continue
+                            j1 = jj
+                            while j1 + 1 < q.shape[1] and q[i, j1 + 1]: j1 += 1
+                            pts = [self.pos(A[i], B[jj]), self.pos(A[i], B[j1 + 1]), self.pos(A[i + 1], B[j1 + 1]), self.pos(A[i + 1], B[jj])]
+                            if B[jj] < 0.01: pts = pts[:3]
+                            pts = [(p[0], y, p[1]) for p in pts]
+                            k.pol(pts if sobe else pts[::-1], cor)
+                            jj = j1 + 1
+
+    def verticais(self, cheio):
+        S, A, B, Y = self.S, self.A, self.B, self.Y
+        P = np.pad(S, ((1, 1), (1, 1), (0, 0)))
+        if self.polar:
+            P[0, 1:-1], P[-1, 1:-1] = S[-1], S[0]
+        for eixo in (0, 1):
+            cortes = A if eixo == 0 else B
+            for i in range(len(cortes)):
+                for sinal in (1, -1):
+                    if eixo == 0:
+                        if self.polar and i == len(cortes) - 1: continue
+                        sol, viz = (P[i, 1:-1], P[i + 1, 1:-1]) if sinal > 0 else (P[i + 1, 1:-1], P[i, 1:-1])
+                    else: sol, viz = (P[1:-1, i], P[1:-1, i + 1]) if sinal > 0 else (P[1:-1, i + 1], P[1:-1, i])
+                    m = (sol > 0) & (viz <= 0)
+                    if not m.any() or self.polar and eixo == 1 and cortes[i] < 0.01: continue
+                    grupos = {}
+                    for v, t in {(int(v), int(t)) for v, t in zip(viz[m], sol[m])}: grupos.setdefault(self.acabamento(v, t, 'v'), []).append((v, t))
+                    for fim, pares in grupos.items():
+                        q = np.zeros(m.shape, bool)
+                        for v, t in pares: q |= m & (viz == v) & (sol == t)
+                        self.plano(eixo, cortes[i], sinal, q, fim)
+
+    def plano(self, eixo, corte, sinal, q, fim):
+        A, B, Y = self.A, self.B, self.Y
+        if eixo == 1 and self.polar:
+            for a0, a1, meio in self.facetas:
+                for p0, p1 in ([(a0, a1)] if a0 >= 0 else [(a0 + 360, 360.0), (0.0, a1)]):
+                    i0, i1 = int(np.searchsorted(A, p0 - 1e-3)), int(np.searchsorted(A, p1 - 1e-3))
+                    if i1 <= i0 or not q[i0:i1].any(): continue
+                    apo = corte * math.cos(math.pi / self.n)
+                    us = [apo * math.tan(math.radians((a - meio + 180) % 360 - 180)) * sinal for a in A[i0:i1 + 1]]
+                    yaw = meio if sinal > 0 else meio + 180
+                    self.face(math.sin(math.radians(meio)) * apo, math.cos(math.radians(meio)) * apo, yaw, us, q[i0:i1], fim)
+            return
+        if eixo == 1: return self.face(0, corte, 0 if sinal > 0 else 180, [v * sinal for v in A], q, fim)
+        if self.polar: return self.face(0, 0, corte + 90 * sinal, [-sinal * v * self.rho(corte) for v in B], q, fim)
+        self.face(corte, 0, 90 * sinal, [-sinal * v for v in B], q, fim)
+
+    def face(self, x, z, yaw, us, q, fim):
+        us = list(us)
+        if us[0] > us[-1]:
+            us, q = us[::-1], q[::-1]
+        Y = self.Y
+        e = estilo(self.salas_id(fim[2]).op['parede']) if fim[0] == 'estilo' and fim[1] == 'sala' else None
+        faixas = None
+        if fim[0] == 'estilo' and fim[1] == 'fora': faixas = bandas(self.fora, float(Y[0]), float(Y[-1]))
+        elif e: faixas = [(float(Y[0]), float(Y[-1]), e)]
+        with self.b.frame(x, 0, z, yaw):
+            k = self.b.k
+            if faixas is None:
+                for i0, i1, j0, j1 in retangulos(q): k.quad((us[i0] - eps, Y[j0] - eps, 0), (us[i1] + eps, Y[j0] - eps, 0), (us[i1] + eps, Y[j1] + eps, 0), (us[i0] - eps, Y[j1] + eps, 0), fim[1])
+                return
+            for lo, hi, est in faixas:
+                for i0, i1, j0, j1 in retangulos(q):
+                    y0, y1 = max(lo, Y[j0]), min(hi, Y[j1])
+                    if y1 - y0 < 0.005: continue
+                    k.quad((us[i0] - eps, y0 - eps, 0), (us[i1] + eps, y0 - eps, 0), (us[i1] + eps, y1 + eps, 0), (us[i0] - eps, y1 + eps, 0), est['base'])
+                js = np.where(q.any(axis=0))[0]
+                y0, y1 = max(lo, float(Y[js[0]]), self.op.get('desde', -0.3)), min(hi, float(Y[js[-1] + 1]))
+                is_ = np.where(q.any(axis=1))[0]
+                u0, u1 = us[is_[0]], us[is_[-1] + 1]
+                if y1 - y0 < 0.3 or u1 - u0 < 0.3: continue
+
+                def livre(a, b):
+                    jj = (Y[1:] > a + 0.01) & (Y[:-1] < b - 0.01)
+                    if not jj.any(): return []
+                    ok = q[:, jj].all(axis=1)
+                    saida = []
+                    for i in range(len(ok)):
+                        if not ok[i]: continue
+                        if saida and abs(saida[-1][1] - us[i]) < 1e-6: saida[-1][1] = us[i + 1]
+                        else: saida.append([us[i], us[i + 1]])
+                    return saida
+                cs, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+                molduras = []
+                for f in self.furadas:
+                    fx, fz, fy = f['frente']
+                    dx, dz = fx - x, fz - z
+                    if abs(math.sin(math.radians(fy - yaw))) > 0.02 or abs(dx * sn + dz * cs) > f['t'] / 2 + 0.05: continue
+                    m, uu = 0.42 if f['w'] < 2.8 else 0.85, dx * cs - dz * sn
+                    molduras.append((uu - f['w'] / 2 - m, uu + f['w'] / 2 + m, f['lo'] - 0.18, f['hi'] + m))
+
+                def livre_moldura(a, b):
+                    saida = livre(a, b)
+                    for m0, m1, l0, l1 in molduras:
+                        if l1 <= a or l0 >= b: continue
+                        saida = [q for p0, p1 in saida for q in ((p0, min(p1, m0)), (max(p0, m1), p1)) if q[1] - q[0] > 0.01]
+                    return saida
+                alvo = self.b if fim[1] == 'fora' else bloco(self.salas_id(fim[2]).bloco)
+                if alvo is not self.b: alvo.pilha.append(self.b.mat)
+                semente = round(x * 1.7 + z * 2.3 + yaw * 0.11 + lo, 2)
+                cantaria(alvo.d, u0, u1, y0, y1, livre_moldura, 0.0, 1, est, random.Random(semente * 1000), semente, self.op.get('musgo', 0.0) if fim[1] == 'fora' else 0.0)
+                if fim[1] == 'fora' and self.op.get('madeira') and est['base'].startswith('Plaster'): self.madeirame(livre, u0, u1, y0, y1)
+                if alvo is not self.b: alvo.pilha.pop()
+
+    def madeirame(self, livre, u0, u1, y0, y1, cor='WoodDark', larg=0.2, sai=0.055):
+        k, niveis = self.b.d, unicos([y0, y1] + [s.y - 0.12 for s in self.salas.values() if y0 + 1 < s.y < y1 - 1])
+        rng = random.Random(round(u0 * 7 + u1 * 3 + y0))
+        for v0, v1 in zip(niveis, niveis[1:]):
+            for _ in range(12):
+                if livre(v0, v0 + 0.1): break
+                v0 += 0.05
+            for y in {v0, v1 - larg}:
+                for a, c in livre(y, y + larg):
+                    if c - a > 0.15: k.tijolo(a, y, 0, c, y + larg, sai, cor, sem='t')
+            for a, c in livre(v0 + larg, v1 - larg):
+                if c - a < 0.2: continue
+                n = max(1, round((c - a - larg) / 1.5))
+                xs = [a + (c - a - larg) * i / n for i in range(n + 1)]
+                for x in xs: k.tijolo(x, v0 + larg, 0, x + larg, v1 - larg, sai - 0.004, cor, sem='tbc')
+                for x, w in zip(xs, xs[1:]):
+                    p, r = x + larg, w
+                    if r - p < 0.6 or rng.random() > 0.5: continue
+                    h0, h1 = v0 + larg, v1 - larg
+                    if rng.random() < 0.5: p, r = r, p
+                    d = Vector((r - p, h1 - h0)).normalized()
+                    o = Vector((-d.y, d.x)) * larg * 0.4
+                    f = [(p + o.x, h0 + o.y), (p - o.x, h0 - o.y), (r - o.x, h1 - o.y), (r + o.x, h1 + o.y)]
+                    if sum(f[j - 1][0] * f[j][1] - f[j][0] * f[j - 1][1] for j in range(4)) < 0: f = f[::-1]
+                    s = sai * 0.7
+                    k.pol([(q, v, s) for q, v in f], cor)
+                    for (q0, w0), (q1, w1) in zip(f, f[1:] + f[:1]): k.quad((q0, w0, 0), (q1, w1, 0), (q1, w1, s), (q0, w0, s), cor)
+
+    def telhado(self, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.55, oitoes=None, dentro='reboco', tesouras=0.0, ponta=False, furos=()):
+        t = self.te
+        oitoes = oitoes or (self.fora if isinstance(self.fora, str) else self.fora[-1][1])
+        X0, X1, Z0, Z1 = x0 - t, x1 + t, z0 - t, z1 + t
+        if eixo == 'x': q = (X0 + t / 2, X1 - t / 2, Z0, Z1)
+        else: q = (X0, X1, Z0 + t / 2, Z1 - t / 2)
+
+        def faz():
+            with self.b.frame(self.x, self.y0, self.z, self.yaw): telhado(self.b, *q, y, h, eixo, e, beiral, oitoes, t, furos, (), len(self.telhados) + 3, ponta, (True, True), dentro, tesouras)
+        self.telhados.append(faz)
+
+    def chapeu(self, y, h, e='ardosia', beiral=0.5, bandeira=None):
+        def faz():
+            with self.b.frame(self.x, self.y0, self.z, self.yaw):
+                if self.polar: cone(self.b, 0, y, 0, float(self.B[-1]), h, self.n, e, beiral, 0.12, 3, True, bandeira)
+                else: piramide(self.b, float(self.A[0]), float(self.A[-1]), float(self.B[0]), float(self.B[-1]), y, h, e, beiral, 0.0, 3, True, bandeira)
+        self.telhados.append(faz)
+
+    def salas_id(self, i): return list(self.salas.values())[i - 1]
+
+    def colisao(self, cheio):
+        m = cheio.copy()
+        for t, d in self.tags.items():
+            if d and d[0] == 'degrau': m &= self.S != t
+        A, B, Y = self.A, self.B, self.Y
+        runs = {}
+        for i in range(m.shape[0]):
+            for j in range(m.shape[1]):
+                col = m[i, j]
+                if not col.any(): continue
+                d = np.diff(np.concatenate(([0], col.astype(np.int8), [0])))
+                for a, c in zip(np.where(d == 1)[0], np.where(d == -1)[0]): runs.setdefault((int(a), int(c)), []).append((i, j))
+        for (k0, k1), cel in runs.items():
+            g = np.zeros(m.shape[:2], bool)
+            for i, j in cel: g[i, j] = True
+            if not self.polar:
+                for i0, i1, j0, j1 in retangulos(g):
+                    with self.b.frame(self.x, self.y0, self.z, self.yaw): self.b.solido(A[i0], Y[k0], B[j0], A[i1], Y[k1], B[j1])
+                continue
+            for a0, a1, _ in self.facetas:
+                for p0, p1 in ([(a0, a1)] if a0 >= 0 else [(a0 + 360, 360.0), (0.0, a1)]):
+                    i0, i1 = int(np.searchsorted(A, p0 - 1e-3)), int(np.searchsorted(A, p1 - 1e-3))
+                    if i1 <= i0: continue
+                    for q0, q1, j0, j1 in retangulos(g[i0:i1]):
+                        pts = [self.pos(A[i0 + q], B[r]) for q in (q0, q1) for r in (j0, j1)]
+                        with self.b.frame(self.x, self.y0, self.z, self.yaw): self.b.casco([(p[0], y, p[1]) for p in dict.fromkeys(pts) for y in (Y[k0], Y[k1])])
+
+    def guarnece(self, f):
+        s = self.salas[f['de']]
+        x, z, yaw = f['frente']
+        ed = estilo(s.op['parede'])
+        ef = estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1]) if f['para'] == 'fora' else estilo(self.salas[f['para']].op['parede'])
+        q = {k: v for k, v in f.items() if k in ('w', 'lo', 'hi', 'tipo', 'folha', 'aceso', 'cor', 'cor_dentro', 'cores', 'larg', 'ornado', 'timpano', 'chave', 'cego', 'coluna', 'passa', 'vidro')}
+        q['c'] = 0.0
+        with self.b.frame(x, 0, z, yaw): acaba(self.b, q, f['t'], ef, ed, random.Random(round(x * 31 + z * 17 + f['lo'] * 5)), True, 'fd')
+
+    def piso(self, s):
+        s.op['madeira_teto'] = s.op.get('vigas')
+        tipo = s.op['piso']
+        if s.ceu and not s.op.get('desenho', True): return
+        b = bloco(s.bloco)
+        b.pilha.append(self.b.mat)
+        ok = lambda x, z: self.em(x, s.y - 0.03, z) > 0 and self.em(x, s.y + 0.05, z) <= 0
+        x0, x1, z0, z1 = s.caixa if not self.polar else (-s.caixa[3], s.caixa[3], -s.caixa[3], s.caixa[3])
+        if self.polar: dentro = lambda x, z: math.hypot(x, z) < s.caixa[3] - 0.02 and ok(x, z)
+        else: dentro = ok
+        pavimento(b, x0 + 0.01, x1 - 0.01, z0 + 0.01, z1 - 0.01, s.y, tipo, seed=s.id * 7 + 3, dentro=dentro)
+        v = s.op.get('vigas')
+        if v and not self.polar:
+            eixo = v if v in ('x', 'z') else ('x' if x1 - x0 > z1 - z0 else 'z')
+            comp = (x1 - x0) if eixo == 'x' else (z1 - z0)
+            n = max(1, round(comp / 1.5))
+            for i in range(1, n):
+                u = (x0 if eixo == 'x' else z0) + comp * i / n
+                topo = s.y + s.h
+                cel = (u, topo + 0.1, (z0 + z1) / 2) if eixo == 'x' else ((x0 + x1) / 2, topo + 0.1, u)
+                trechos = []
+                p0, p1 = (z0, z1) if eixo == 'x' else (x0, x1)
+                m = max(2, round((p1 - p0) / 0.1))
+                for w in range(m):
+                    q = p0 + (p1 - p0) * (w + 0.5) / m
+                    c = (u, topo + 0.05, q) if eixo == 'x' else (q, topo + 0.05, u)
+                    livre = all(self.em(*((u + d, topo + 0.05, q) if eixo == 'x' else (q, topo + 0.05, u + d))) > 0 for d in (-0.12, 0.12))
+                    if livre:
+                        if trechos and abs(trechos[-1][1] - (p0 + (p1 - p0) * w / m)) < 1e-6: trechos[-1][1] = p0 + (p1 - p0) * (w + 1) / m
+                        else: trechos.append([p0 + (p1 - p0) * w / m, p0 + (p1 - p0) * (w + 1) / m])
+                for a, c in trechos:
+                    if c - a < 0.4: continue
+                    b.d.tijolo(*((u - 0.1, topo - 0.2, a, u + 0.1, topo + 0.01, c) if eixo == 'x' else (a, topo - 0.2, u - 0.1, c, topo + 0.01, u + 0.1)), 'WoodDark', sem='c')
+        b.pilha.pop()
+
+    def rampa(self, e):
+        cor, escuro = materiais_escada[e['material']]
+        if e['forma'] == 'curva': return self.rampa_curva(e)
+        p = piso_degrau
+        for s0, s1, sg, t0, t1, y0, r in e['lances']:
+            n = round(abs(s1 - s0) / p) + 1
+            q = lambda s, t, y: (lambda v: (v[0], y, v[1]))(e['ponto'](s, t))
+            a, c = s0 - sg * p, s1
+            ya, yc = y0, y0 + n * r
+            if e.get('solto'):
+                k = self.b.k
+                m = 0.004
+                f = [(a + sg * p, ya - 0.42 + r), (c, yc - 0.42), (c, yc - 0.86), (a + sg * p, ya - 0.86 + r)]
+                v = [[q(s, t, y) for s, y in f] for t in (t0 + m, t1 - m)]
+                fases = [(v[0][3], v[0][2], v[1][2], v[1][3])] + [(v[0][0], v[0][1], v[0][2], v[0][3]), (v[1][3], v[1][2], v[1][1], v[1][0])]
+                for face_ in fases:
+                    nn = (Vector(face_[1]) - Vector(face_[0])).cross(Vector(face_[2]) - Vector(face_[0]))
+                    fora_ = sum((Vector(x) for x in face_), Vector()) / 4 - sum((Vector(x) for lado_ in v for x in lado_), Vector()) / 8
+                    k.quad(*(face_ if nn.dot(fora_) > 0 else face_[::-1]), escuro)
+            if not e.get('solto'): pts = [(a, ya), (c, yc), (c, ya)]
+            else: pts = [(a, ya), (c, yc), (c, yc - 0.86), (a + sg * p, ya - 0.86 + r)]
+            self.b.casco([q(s, t, y) for s, y in pts for t in (t0, t1)])
+        if e['forma'] == 'U':
+            n1 = (e['n'] + 1) // 2
+            x0, x1, z0, z1 = e['caixa'][:4]
+            L1, w = (n1 - 1) * p, e['w']
+            v = [e['ponto'](s, t) for s in (L1, L1 + w) for t in e['faixa']]
+            topo = e['y0'] + n1 * e['r']
+            self.b.solido(min(k[0] for k in v), topo - 0.5 if e.get('solto') else e['y0'], min(k[1] for k in v), max(k[0] for k in v), topo, max(k[1] for k in v))
+        self.corrimaos(e)
+
+    def parede_ao_lado(self, pts, d):
+        cheios = [self.em(x + d[0], y, z + d[1]) > 0 for x, y, z in pts]
+        return sum(cheios) >= len(cheios) * 0.6
+
+    def corrimaos(self, e):
+        if not e['guarda']: return
+        p, w, r, y0, y1 = piso_degrau, e['w'], e['r'], e['y0'], e['y1']
+        t0, t1 = e['faixa']
+        ponto, g = e['ponto'], 0.08 if e['guarda'] == 'pedra' else 0.09
+        eixo = ponto(0, 1)
+        dt = (eixo[0] - ponto(0, 0)[0], eixo[1] - ponto(0, 0)[1])
+        P = lambda s, t, y: (lambda v: (v[0], y, v[1]))(ponto(s, t))
+        linhas = []
+        if e['forma'] == 'reta':
+            fim = (e['n'] - 1) * p
+            f0 = e['furo'][0] if e['furo'] else None
+            tras = None
+            for lado, t in ((-1, t0), (1, t1)):
+                amostra = [P(fim * k, t, y0 + (fim * k / p + 1) * r + 0.6) for k in (0.15, 0.35, 0.55, 0.75, 0.9)]
+                if self.parede_ao_lado(amostra, (dt[0] * lado * 0.12, dt[1] * lado * 0.12)): continue
+                linha = [P(0.1, t - lado * g, y0 + r), P(fim + 0.1, t - lado * g, y1)]
+                if f0 is not None and f0 < fim - 0.5 and self.em(*P((f0 + fim) / 2, t + lado * 0.2, y1 - 0.05)) > 0 and self.em(*P((f0 + fim) / 2, t + lado * 0.2, y1 + 0.5)) <= 0:
+                    linha += [P(fim + 0.1, t + lado * g, y1), P(f0 - g, t + lado * g, y1)]
+                    if tras is None: tras = (lado, linha)
+                    else:
+                        tras[1].append(P(f0 - g, t + lado * g, y1))
+                        linha.pop()
+                        linha.append(P(f0 - g, t + lado * g, y1))
+                        tras = (None, tras[1])
+                linhas.append(linha)
+            if f0 is not None and not self.sai_dali(e, P(f0 - 0.25, (t0 + t1) / 2, y1)) and self.em(*P(f0 - 0.25, (t0 + t1) / 2, y1 - 0.05)) > 0 and self.em(*P(f0 - 0.25, (t0 + t1) / 2, y1 + 0.5)) <= 0:
+                if tras is None: linhas.append([P(f0 - g, t0 + 0.02, y1), P(f0 - g, t1 - 0.02, y1)])
+                elif tras[0] is not None: tras[1].append(P(f0 - g, t1 - 0.02 if tras[0] < 0 else t0 + 0.02, y1))
+        else:
+            volta, longe = e['furo']
+            v = 1 if e['vira'] == 'd' else -1
+            s0, s1, _, c0, c1, ym, _ = e['lances'][1]
+            fora_a, fora_c = -v * w / 2, v * (w * 1.5 + 0.24)
+            aberto = lambda pts, ds, dl: not self.parede_ao_lado([P(q[0] + ds * 0.12, q[1] + dl * 0.12, q[2] + 0.7) for q in pts], (0, 0))
+            entre = lambda a, c: [tuple(a[i] + (c[i] - a[i]) * k for i in range(3)) for k in (0.2, 0.5, 0.8)]
+            fundo = s0 + w
+            sa, sc = -v, v
+            pedacos = [((0.1, fora_a, y0 + r), (s0, fora_a, ym), 0, sa), ((s0, fora_a, ym), (fundo, fora_a, ym), 0, sa), ((fundo, fora_a, ym), (fundo, fora_c, ym), 1, 0), ((fundo, fora_c, ym), (s0, fora_c, ym), 0, sc), ((s0, fora_c, ym), (volta - 0.1, fora_c, y1), 0, sc)]
+            dentro = lambda q: P(q[0] - (g if q[0] == fundo else 0), q[1] - g * (1 if q[1] > 0 else -1), q[2])
+            corrente_ = []
+            for a, c, ds, dl in [*pedacos, (None, None, 0, 0)]:
+                if a is not None and aberto(entre(a, c), ds, dl):
+                    corrente_ += [dentro(a), dentro(c)] if not corrente_ else [dentro(c)]
+                    continue
+                if corrente_: linhas.append(corrente_)
+                corrente_ = []
+            livre = lambda s, t: self.em(*P(s, t, y1 - 0.05)) > 0 and self.em(*P(s, t, y1 + 0.5)) <= 0
+            borda = [((volta - g, -v * (w / 2 + g)), (volta - g, v * w / 2), (volta - 0.3, 0.0)), ((volta - g, -v * (w / 2 + g)), (longe + g, -v * (w / 2 + g)), ((volta + longe) / 2, -v * (w / 2 + 0.3))), ((longe + g, -v * (w / 2 + g)), (longe + g, fora_c + v * g), (longe + 0.3, v * w / 2)), ((longe + g, fora_c + v * g), (volta - 0.1, fora_c + v * g), ((volta + longe) / 2, fora_c + v * 0.3))]
+            for i, (a, c, teste) in enumerate(borda):
+                if livre(*teste) and not self.sai_dali(e, P(*teste, y1)): linhas.append([P(*a, y1), P(*c, y1)] + ([P(volta - 0.1, fora_c - v * g, y1)] if i == 3 else []))
+        for linha in linhas: corrimao(self.b, linha, e['guarda'])
+
+    def sai_dali(self, e, q):
+        for o in self.escadas:
+            if o is e or o['forma'] == 'curva' or o['de'] is not e['para']: continue
+            s, t, g = o['comeco']
+            v = o['ponto'](s + g * 0.3, t)
+            if math.hypot(v[0] - q[0], v[1] - q[2]) < o['w'] * 0.6: return True
+        return False
+
+    def rampa_curva(self, e):
+        a, sg, p, r, y0, n, r0, r1 = e['ang'], e['sentido'], e['passo'], e['r'], e['y0'], e['n'], e['r0'], e['r1']
+        cortes = [a + sg * p * i for i in range(-1, n)]
+        for i in range(n):
+            u, v = cortes[i], cortes[i + 1]
+            pts = []
+            for ang, y in ((u, y0 + i * r), (v, y0 + (i + 1) * r)):
+                for raio_ in (r0, r1):
+                    q = self.pos(ang % 360, raio_)
+                    pts += [(q[0], y, q[1]), (q[0], y0 if y > y0 + 0.01 else y0 - 0.02, q[1])]
+            self.b.casco(pts)
+        if not e['guarda']: return
+        g, ri = 0.09, e['r0'] + 0.09
+        P = lambda ang, raio_, y: (lambda q: (q[0], y, q[1]))(self.pos(ang % 360, raio_))
+        meio = lambda i: a + sg * p * i
+        subida = [P(meio(i), ri, y0 + (i + 1) * r) for i in np.linspace(0.3, n - 1, max(3, round((n - 1) / 3) + 1))]
+        subida[-1] = P(meio(n - 1 + 0.35), ri, e['y1'])
+        ini = max(0, round((e['ini'] - a) / (sg * p)))
+        volta = [P(meio(i), r0 - g, e['y1']) for i in np.linspace(n - 1 + 0.35, ini - 0.3, max(3, round((n - 1 - ini) / 3) + 1))]
+        corrimao(self.b, subida + volta + [P(meio(ini - 0.3), r1 - 0.02, e['y1'])], e['guarda'])
+
+
+cores_guarda = {'madeira': ('WoodDark', 'PlankLight'), 'ferro': ('MetalDark', 'MetalPlateDark'), 'amarelo': ('Hazard', 'Hazard'), 'pedra': ('CastleStone', 'CastleStoneLight')}
+
+
+def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25):
+    limpo = []
+    for q in pts:
+        if not limpo or (Vector(q) - Vector(limpo[-1])).length > 0.03: limpo.append(tuple(q))
+    pts = limpo
+    if len(pts) < 2: return
+    haste, mao = cores_guarda[tipo]
+    fino = {'madeira': 0.05, 'ferro': 0.03, 'amarelo': 0.03, 'pedra': 0.11}[tipo]
+    poste = fino * 1.5 if tipo != 'pedra' else 0.14
+    nos = []
+    for a, c in zip(pts, pts[1:]):
+        a, c = Vector(a), Vector(c)
+        d = math.hypot(c.x - a.x, c.z - a.z)
+        n = max(1, math.ceil(d / vao - 0.05))
+        nos += [(a.lerp(c, i / n), i == 0) for i in range(n)]
+    nos.append((Vector(pts[-1]), True))
+    ang = lambda i: math.degrees(math.atan2(*(lambda v: (v.x, v.z))(nos[min(i + 1, len(nos) - 1)][0] - nos[max(0, min(i, len(nos) - 2))][0])))
+    for i, (q, canto) in enumerate(nos):
+        with b.frame(q.x, q.y, q.z, ang(i)):
+            w = poste * (1.25 if canto and tipo != 'pedra' else 1.0)
+            b.d.tijolo(-w, -0.02, -w, w, alto + (0.06 if canto else -0.02), w, haste, sem='b')
+            if canto and tipo in ('madeira', 'pedra'): b.d.tijolo(-w * 1.3, alto + 0.06, -w * 1.3, w * 1.3, alto + 0.12, w * 1.3, mao)
+    for (a, _), (c, _) in zip(nos, nos[1:]):
+        d = Vector((c.x - a.x, 0, c.z - a.z))
+        if d.length < 0.02: continue
+        lado = Vector((d.z, 0, -d.x)).normalized()
+
+        def viga(y0, y1, g, cor):
+            v = [q + lado * s * g + Vector((0, y, 0)) for q in (a, c) for y in (y0, y1) for s in (-1, 1)]
+            for f in ((0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+                q = [v[i] for i in f]
+                b.d.quad(*q, cor)
+        if tipo == 'pedra': viga(0.0, alto - 0.12, fino * 0.8, haste)
+        else:
+            viga(alto * 0.5 - fino, alto * 0.5 + fino, fino * 0.7, haste)
+            viga(0.1, 0.1 + fino * 2, fino * 0.6, haste)
+        viga(alto - fino * 1.4, alto, fino * 1.8, mao)
+        b.casco([q + lado * s * 0.06 + Vector((0, y, 0)) for q in (a, c) for y in (0.0, alto) for s in (-1, 1)])
