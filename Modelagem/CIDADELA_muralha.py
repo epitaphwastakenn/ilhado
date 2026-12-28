@@ -164,7 +164,7 @@ def muralha():
     for x, cor in ((-34.0, 'CastleBanner'), (-26.6, 'CastleRoof'), (-19.0, 'CastleBanner'), (19.0, 'CastleBanner'), (26.6, 'CastleRoof'), (34.0, 'CastleBanner')): estandarte(bloco('muro_0'), x, muro_h - 1.0, 63 + muro_t / 2 + 0.02, 0, 2.2, 6.2, cor, seed=int(x), camada='k', rasgado=0.12)
     cortina(1, seed=32)
     lascas_ruina[0] = True
-    cortina(2, seed=33, contrafortes=4, ruina=[(0, 9.2), (0.36, 9.2), (0.42, 6.8), (0.47, 3.4), (0.55, 1.9), (0.62, 2.6), (0.665, 5.0), (0.685, 5.4), (0.70, 7.6), (0.715, 7.3), (0.735, 9.2), (1, 9.2)])
+    cortina(2, seed=33, contrafortes=4, ruina=[(0, 9.2), (0.36, 9.2), (0.42, 6.8), (0.47, 3.4), (0.55, 1.9), (0.62, 2.6), (0.665, 5.0), (0.685, 5.4), (0.692, 8.4), (0.715, 8.9), (0.735, 9.2), (1, 9.2)])
     lascas_ruina[0] = False
     cortina(3, seed=34, contrafortes=3)
     cortina(4, seed=35, contrafortes=7)

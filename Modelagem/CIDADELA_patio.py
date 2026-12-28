@@ -162,10 +162,10 @@ def brecha():
     gx, gz = no_eixo(a, c, 0.555, 1.1)
     ox, oz = no_eixo(a, c, 0.555, 1.1 + 4.8)
     rampa_entulho(b, ox, oz, rumo((ox, oz), (gx, gz)), -0.4, 2.0, 5.4, 4.9, 5)
-    for t0, t1, y0, y1, w, s in ((0.595, 0.68, 2.3, 5.2, 3.4, 11), (0.515, 0.445, 1.9, 4.4, 3.2, 12)):
+    for t0, t1, y0, y1, w, s in ((0.595, 0.68, 2.3, 5.2, (muro_t - 0.1) / 1.25, 11), (0.515, 0.445, 1.9, 4.4, (muro_t - 0.1) / 1.25, 12)):
         nx, nz = no_eixo(a, c, t0)
         mx, mz = no_eixo(a, c, t1)
-        rampa_entulho(b, nx, nz, rumo((nx, nz), (mx, mz)), y0, y1, w, math.dist((nx, nz), (mx, mz)), s)
+        rampa_entulho(b, nx, nz, rumo((nx, nz), (mx, mz)), y0, y1, w, math.dist((nx, nz), (mx, mz)), s, cores=('Concrete', 'StoneDust', 'CastleStone', 'StoneBlock'), pedras=2.2, tam=(0.22, 0.6))
     rng = random.Random(4)
     for i in range(9):
         t, d = 0.555 + rng.uniform(-0.16, 0.16), rng.choice((-1, 1)) * rng.uniform(2.4, 7.5)

@@ -4,6 +4,7 @@ ruina_solta[0] = True
 pedra_musgo[0] = False
 ABISMO_base.pisos['patio'] = dict(ABISMO_base.pisos['patio'], tons=('CastleStoneDark', 'Gravel', 'RockMid', 'StoneBlock', 'StoneDust'))
 for nome in ('sala', 'nobre', 'nave', 'escuro', 'cripta', 'reboco', 'reboco_creme', 'forro'): estilos[nome].update(tinta=0.0, relevo=0.0)
+estilos['telha_madeira'] = dict(estilos['telha_madeira'], raros=('WoodDark', 'RoofShingleDark'))
 for nome in ('castelo', 'forte', 'paredao', 'fundacao'): estilos[nome].update(tinta=0.0, relevo=estilos[nome]['relevo'] + estilos[nome]['tinta'], raros=estilos[nome]['tons'])
 
 alto = 9.0

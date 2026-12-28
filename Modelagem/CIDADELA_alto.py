@@ -203,6 +203,7 @@ def passagem():
     muro(b, (eixo_seg - 1.1, seg_z + 1.3), (eixo_seg + 1.2, seg_z + 1.3), chao - 0.4, 3.6, 0.4, fora='caverna', dentro='cripta', seed=722, lados='d')
     laje(b, eixo_seg - 1.1, eixo_seg + 1.1, seg_z - 1.1, seg_z + 1.1, chao, 0.6, 'CavernRock', piso='cripta', sem_teto=True)
     b.k.quad((eixo_seg - 1.2, chao + 3.0, seg_z - 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z - 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z + 1.2), (eixo_seg - 1.2, chao + 3.0, seg_z + 1.2), 'CavernRock')
+    b.k.quad((eixo_seg - 1.2, chao + 3.0, seg_z + 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z + 1.2), (eixo_seg + 1.2, chao + 3.0, seg_z - 1.2), (eixo_seg - 1.2, chao + 3.0, seg_z - 1.2), 'CastleStoneDark')
     n, ri = 10, sr - 0.55
     portas = [dict(furo(0, 0, 1.2, chao, chao + 2.4, 'arco'), ang=0), dict(furo(0, 0, 1.2, nobre, nobre + 2.4, 'arco'), ang=0), dict(furo(0, 0, 1.2, n1, n1 + 2.4, 'arco'), ang=288)]
     portas += [dict(furo(0, 0, 0.4, y, y + 1.4, 'seteira'), ang=a) for y, a in ((12.0, 144), (15.0, 216), (18.2, 72))]

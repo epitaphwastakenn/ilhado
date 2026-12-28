@@ -147,7 +147,7 @@ def entulho(b, x, y, z, r=1.6, n=14, big=0.7, seed=1, cores=('CastleStone', 'Sto
     if solido and monte_ and r > 1.0: b.casco([(x + math.cos(math.tau * i / 7) * r * 0.7 * f, y + yy, z + math.sin(math.tau * i / 7) * r * 0.62 * f) for i in range(7) for yy, f in ((-0.05, 1.0), (big * 0.42, 0.45))])
 
 
-def rampa_entulho(b, x, z, yaw, y0, y1, w=3.0, comp=None, seed=1, cores=('CastleStone', 'StoneBlock', 'CastleStoneDark', 'Concrete')):
+def rampa_entulho(b, x, z, yaw, y0, y1, w=3.0, comp=None, seed=1, cores=('CastleStone', 'StoneBlock', 'CastleStoneDark', 'Concrete'), pedras=0.8, tam=(0.16, 0.42)):
     rng = random.Random(seed)
     comp = comp or (y1 - y0) * 1.7
     with b.frame(x, y0, z, yaw):
@@ -162,9 +162,9 @@ def rampa_entulho(b, x, z, yaw, y0, y1, w=3.0, comp=None, seed=1, cores=('Castle
         borda = [g[j][0] for j in range(n + 1)] + g[n][1:] + [g[j][m] for j in range(n - 1, -1, -1)]
         for p, q in zip(borda, borda[1:]): b.k.quad(piso(q), piso(p), p, q, cores[2])
         b.casco([(s * w * 0.5, yy, zz) for s in (-1, 1) for yy, zz in ((-0.05, -0.15), (H - 0.03, comp), (-0.05, comp))])
-        for i in range(round(comp * w * 0.8)):
+        for i in range(round(comp * w * pedras)):
             u, t = rng.uniform(-0.6, 0.6) * w, rng.random()
-            s = rng.uniform(0.16, 0.42)
+            s = rng.uniform(*tam)
             with b.frame(u, H * t + 0.02 - (0.35 * H * (1 - t) if abs(u) > w * 0.46 else 0), comp * t, rng.random() * 360, rng.uniform(-25, 25), rng.uniform(-25, 25)): b.d.tijolo(-s * 0.75, -s * 0.35, -s * 0.5, s * 0.75, s * 0.35, s * 0.5, rng.choice(cores))
 
 
