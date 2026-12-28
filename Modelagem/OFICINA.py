@@ -266,7 +266,7 @@ class Obra:
             for a in range(len(v)):
                 for b in range(a):
                     s, t = v[a], v[b]
-                    if min(s.y + s.h, t.y + t.h) - max(s.y, t.y) < 0.02 or s.ceu or t.ceu: continue
+                    if min(s.y + s.h, t.y + t.h) - max(s.y, t.y) < 0.02 or s.ceu or t.ceu or s.op.get('dentro') or t.op.get('dentro'): continue
                     if all(min(s.caixa[k + 1], t.caixa[k + 1]) - max(s.caixa[k], t.caixa[k]) > 0.02 for k in (0, 2)): self.erro('salas', s.nome, 'e', t.nome, 'de', c.nome, 'se sobrepoem')
 
     def confere_luz(self):

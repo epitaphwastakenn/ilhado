@@ -27,6 +27,9 @@ def unicos(v, tol=1e-4):
 
 
 def retangulos(m):
+    ii, jj = np.where(m.any(axis=1))[0], np.where(m.any(axis=0))[0]
+    if not len(ii): return []
+    if m.shape != (ii[-1] - ii[0] + 1, jj[-1] - jj[0] + 1): return [(a + int(ii[0]), b + int(ii[0]), c + int(jj[0]), d + int(jj[0])) for a, b, c, d in retangulos(m[ii[0]:ii[-1] + 1, jj[0]:jj[-1] + 1])]
     m = m.copy()
     saida = []
     for i in range(m.shape[0]):
@@ -124,7 +127,7 @@ class Corpo:
     def __init__(self, obra, nome, x, z, y, yaw, fora, te, polar, n, **op):
         self.obra, self.nome, self.x, self.z, self.y0, self.yaw, self.fora, self.te, self.polar, self.n = obra, nome, x, z, y, yaw, fora, te, polar, n
         self.op, self.salas, self.escadas, self.telhados, self.guardas, self.rampas = op, {}, [], [], [], []
-        self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais = [], [], [], [], [], [], [], []
+        self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais, self.base = [], [], [], [], [], [], [], [], []
         self.marcos_a = [360.0 * (i + 0.5) / n for i in range(n)] if polar else []
         self.facetas = [(360.0 * (i - 0.5) / n, 360.0 * (i + 0.5) / n, 360.0 * i / n) for i in range(n)] if polar else []
         self.aber, self.b = [], bloco(nome)
@@ -170,9 +173,9 @@ class Corpo:
         self.salas[nome] = s
         base = y - (fundo if fundo is not None else 1.4 if y < 0.6 and not self.op.get('alto') else laje)
         if ceu:
-            m = op.get('borda', 0.0)
-            self.massas.append(((x0 - m, x1 + m, z0 - m, z1 + m, base, y), 1))
-            self.vazios.append(((x0, x1, z0, z1, y, y + 2.8), -s.id))
+            m, sob = op.get('borda', 0.0), op.get('sob')
+            (self.base if sob else self.massas).append(((x0 - m, x1 + m, z0 - m, z1 + m, base, y), 1))
+            (self.base if sob else self.vazios).append(((x0, x1, z0, z1, y, y + 2.8), -s.id))
             return s
         if h < 2.6: self.erro('sala', nome, 'baixa demais: %.2f (minimo 2.6)' % h)
         t = self.te
@@ -276,7 +279,7 @@ class Corpo:
             lances.append((0, fim, 1, t0, t1, y0, r))
             e['comeco'], e['chegada'] = (0.0, (t0 + t1) / 2, -1), (fim, (t0 + t1) / 2, 1)
             e['caixa'] = cx(0, fim, t0, t1, y0, y1)
-            furo_s = (self.inicio_furo(n, r, y0, teto) * p, fim) if e['de'] else None
+            furo_s = (self.inicio_furo(n, r, y0, teto) * p, fim) if e['de'] and self.inicio_furo(n, r, y0, teto) < n - 1 else None
         else:
             v = 1 if e['vira'] == 'd' else -1
             n1 = (n + 1) // 2
@@ -361,8 +364,8 @@ class Corpo:
             x, z = self.pos((a + sg * (i + 0.5) * p) % 360, rm)
             self.obra.duros_ob.append((self, x, z, w / 2 - 0.02, piso_degrau * 0.6, a + sg * (i + 0.5) * p + 90, y0, y1 + 0.02, 'escada'))
 
-    def parapeito(self, sala, h=1.0, t=0.32, merlao=0.0, vao=0.9, cor=None, abre=()):
-        sala.op['parapeito'] = dict(h=h, t=t, merlao=merlao, vao=vao, cor=cor, abre=list(abre))
+    def parapeito(self, sala, h=1.0, t=0.32, merlao=0.0, vao=0.9, cor=None, abre=(), merlao_em='nslo'):
+        sala.op['parapeito'] = dict(h=h, t=t, merlao=merlao, vao=vao, cor=cor, abre=list(abre), merlao_em=merlao_em)
 
     def levanta_parapeitos(self):
         for s in self.salas.values():
@@ -393,7 +396,7 @@ class Corpo:
                 for u0, u1 in livres:
                     cx = lambda a, b, ya, yb: (a, b, *sorted((borda, borda - sinal * t)), ya, yb) if eixo else (*sorted((borda, borda - sinal * t)), a, b, ya, yb)
                     self.cheios.append((cx(u0, u1, y, y + q['h']), tag))
-                    if q['merlao'] and u1 - u0 > q['merlao']:
+                    if q['merlao'] and lado in q['merlao_em'] and u1 - u0 > q['merlao']:
                         m = max(1, round((u1 - u0 + q['vao']) / (q['merlao'] + q['vao'])))
                         passo_ = (u1 - u0 + q['vao']) / m
                         for i in range(m): self.cheios.append((cx(u0 + i * passo_, u0 + i * passo_ + passo_ - q['vao'], y + q['h'], y + q['h'] + 0.8), tag))
@@ -481,15 +484,15 @@ class Corpo:
 
     def resolve(self):
         self.furadas = []
-        self.pinta([self.massas, self.relevos, self.vazios, self.cheios])
+        self.pinta([self.base, self.massas, self.relevos, self.vazios, self.cheios])
         self.levanta_parapeitos()
         for e in self.escadas:
             antes = len(self.abertos)
             self.levanta_escada(e)
             self.obra.furos += [(self, k) for k, _ in self.abertos[antes:]]
-        self.pinta([self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus])
+        self.pinta([self.base, self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus])
         for f in self.aber: self.fura(f)
-        self.pinta([self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais])
+        self.pinta([self.base, self.massas, self.relevos, self.vazios, self.cheios, self.abertos, self.degraus, self.cortes, self.finais])
 
     def acabamento(self, rotulo, tag, direcao):
         d = self.tags.get(tag)

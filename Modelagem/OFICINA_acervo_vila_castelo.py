@@ -16,7 +16,7 @@ def trono(b):
         k.quina(l * 0.45 - 0.03, 0.58, -0.33, l * 0.45 + 0.03, 0.88, 0.18, 'CastleBannerDark', 'bctf', None, 0)
         k.blob((l * 0.45, 0.95, 0.31), (0.08, 0.075, 0.08), 'AgedGold', 1)
         k.rings([[(l * 0.45 + math.cos(math.tau * i / 6) * r, y, -0.4 + math.sin(math.tau * i / 6) * r) for i in range(6)] for r, y in ((0.06, 2.24), (0.09, 2.31), (0.07, 2.42), (0.002, 2.58))], 'AgedGold')
-    k.quina(-0.375, 0.58, -0.46, 0.375, 1.95, -0.35, 'BarkDark')
+    k.quina(-0.375, 0.58, -0.45, 0.375, 1.95, -0.34, 'BarkDark')
     fofo(k, 0, 0.78, -0.33, 0.6, 1.02, 0.09, 'CastleBanner', 0.35)
     for x in (-0.15, 0.15):
         for y in (1.0, 1.28, 1.56): k.cravo(x, y, -0.286, 0.02, 0.012, 'z', 1, 'AgedGold')
