@@ -1110,7 +1110,8 @@ def sarcofago(b, x, y, z, yaw=0, efigie=True, aberto=False, cor='CastleStone', t
             if not brilho: caveira(b, 0, 0.44, -0.82, 180)
             else: b.g.quina(-0.36, 0.45, -0.96, 0.36, 0.5, 0.96, brilho, sem='b', ch=0.01)
         else: k.quina(-0.41, 0.7, -1.01, 0.41, 0.79, 1.01, 'Soot', sem='edtf', eixo=1)
-        with b.frame(0.42 if aberto else 0, 0.86 if aberto else 0.8, 0.2 if aberto else 0, 13 if aberto else 0, 0, -16 if aberto else 0):
+        if aberto: b.solido(-0.62, 0.8, -2.3, 0.62, 0.95, -1.15)
+        with b.frame(0.08 if aberto else 0, 0.8, -0.95 if aberto else 0, 6 if aberto else 0):
             k.quina(-0.56, -0.004, -1.18, 0.56, 0.05, 1.18, cor, ch=0.016, eixo=2)
             k.quina(-0.62, 0.046, -1.24, 0.62, 0.15, 1.24, tampa_, ch=0.024, eixo=2)
             if efigie:

@@ -124,7 +124,11 @@ def farol_lume(v=0):
         escrivaninha(b, *ponto3d(s2 + 48, 2.2, 8.8), s2 + 228, 1.3, 4)
         barril(b, *ponto3d(s1 + 8, 2.4, 4.6))
         barril(b, *ponto3d(s1 + 26, 2.45, 4.6), 40)
-        prateleira(b, *ponto3d(s1 + 40, 2.68, 5.6), s1 + 220, 1.2, 2, 'potes', 3)
+        ap = s1 + 40
+        for j in (120, 270):
+            d = (ap - j + 180) % 360 - 180
+            if abs(d) < 33: ap = j + (33 if d >= 0 else -33)
+        prateleira(b, *ponto3d(ap, 2.68, 5.6), ap + 180, 1.2, 2, 'potes', 3)
         for y, q in ((4.6, s1), (8.8, s2)): lanterna_dentro(b, *ponto3d(q, 0.7, y + 2.5), alcance=7, forca=1.6, haste=1.05)
         sala(b, *ponto3d(s1, 1.5, 4.6), 2.8, 2.6, 2, 'Tools', s1)
         sala(b, *ponto3d(s2, 1.5, 8.8), 2.8, 2.6, 2, 'Bedroom', s2)
@@ -557,6 +561,9 @@ def posto_meridiano(v=0):
     mer(b, 'cadeira', -2.0, y0, -0.6, 40, 6, caida=True)
     mer(b, 'arquivo_gaveta', 0.6, y0, -2.42, 0, 5, n=2, abertas=(1, None))
     mer(b, 'quadro_avisos', -4.6, y0 + 1.75, -2.71, 0, 6, w=1.3, h=0.85, titulo='COLETA')
+    mer(b, 'armario_metal', -5.24, y0, 1.85, 90, 11, n=2, cor='LabTeal')
+    mesa_campo(b, -3.8, y0, 2.33, 180, 1.9, 0.75, 0.86, ('amostras', 'papeis', 'lampada'), 13)
+    mer(b, 'cadeira', -3.7, y0, 1.45, 10, 12)
     mesa_campo(b, 2.5, y0, -1.2, -90, 1.8, 0.75, 0.86, ('amostras', 'lampada', 'papeis'), 9)
     mer(b, 'cadeira', 1.65, y0, -1.1, 95, 9)
     mer(b, 'estante_amostras', 1.62, y0, -2.53, 0, 4, n=4)
@@ -886,14 +893,14 @@ def capela_candeias(v=0):
         a = rng.random()
         px = rng.choice((-1, 1)) * rng.uniform(1.4, 3.0) if a < 0.7 else rng.uniform(-2.6, 2.6)
         pz = rng.uniform(-6.6, -3.0) if a < 0.7 else rng.uniform(-7.6, -7.2)
-        if math.hypot(px - 2.4, pz + 5.8) < 0.85: continue
+        if math.hypot(px - 2.4, pz + 5.8) < 0.85 or quebrada and math.hypot(px + 1.9, pz + 3.05) < 1.0: continue
         vela_solta(c, px, y0, pz, rng.uniform(0.08, 0.55), rng.uniform(0.035, 0.075), 'm', 'mg', rng.random() < (0.9 if v == 0 else 0.4))
     for s in (-1, 1): castical(c, s * 1.5, y0, -5.4, 5, 1.0, True)
     if quebrada:
-        cristais(c, -2.3, y0, -1.6, 0.9, 3.4, 10, ('LumeBlue', 'LumeCyan', 'VeilBlue'), 'LumeWhite', seed=16, alcance=9)
+        cristais(c, -1.9, y0, -3.05, 0.5, 2.6, 10, ('LumeBlue', 'LumeCyan', 'VeilBlue'), 'LumeWhite', seed=16, alcance=9, abre=16)
         entulho(b, 2.6, y0, -2.0, 1.5, 16, 0.7, 7)
         rampa_entulho(b, 6.4, -1.8, -90, 0, 2.2, 2.4, 3.0, 8)
-        viga_caida(c, (2.6, y0 + 0.1, -3.4), (0.6, y0 + 2.4, -1.0), 0.24)
+        viga_caida(c, (0.9, y0 + 0.1, -3.6), (2.94, y0 + 4.0, -0.3), 0.24)
     caixa(c, 2.4, y0, -5.8, -40, 'castelo')
     sala(c, 0, y0, -1.4, 5.4, 7.4, 3, 'Church')
     area_em(c, 0, y0, -1.6, 6.4, 5.0, 10.6)

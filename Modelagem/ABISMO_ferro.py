@@ -177,8 +177,8 @@ def radar_teto(b, r_, x, z, yaw=0):
         with r_.frame(0, 6.6, 0):
             k = r_.k
             k.tube((0, 0, 0), (0, 1.3, 0), 0.62, 0.5, 10, 'SteelGrayDark')
-            for s in (-1, 1): k.tijolo(s * 1.0 - 0.14, 1.0, -0.4, s * 1.0 + 0.14, 2.9, 0.4, 'JumpOrange')
-            k.tijolo(-1.1, 1.0, -0.5, 1.1, 1.4, 0.5, 'SteelGrayDark')
+            for s in (-1, 1): k.tijolo(s * 1.0 - 0.14, 1.03, -0.4, s * 1.0 + 0.14, 2.9, 0.4, 'JumpOrange', sem='b')
+            k.tijolo(-1.18, 1.0, -0.5, 1.18, 1.4, 0.5, 'SteelGrayDark')
             with r_.frame(0, 2.6, 0, 0, -58):
                 n = 18
                 perfil = [(0.1, 0.35), (1.3, 0.5), (2.7, 1.05), (4.2, 2.1)]
@@ -378,7 +378,8 @@ def comando(b):
         for s in (-1, 1): b.d.tijolo(s * 0.65 - 0.05, 0, -0.15, s * 0.65 + 0.05, 2.3, 0.17, 'SteelGrayDark')
         b.marca('folha', 'ferro', 0, 0.012, 0, 0, 1.14, 2.26)
     b.k.tijolo(7.0, y1 - 0.16, -3.4, 9.6, y1, 3.6, 'MetalPlateDark', topo='MetalPlate')
-    b.solido(7.0, y1 - 0.16, -3.4, 9.6, y1, 3.6)
+    b.solido(7.0, y1 - 0.42, -3.4, 9.6, y1, 3.6)
+    for x0, x1, z0, z1 in ((9.47, 9.585, -3.385, 3.585), (7.11, 9.47, 3.47, 3.585), (7.11, 8.15, -3.385, -3.27)): b.k.tijolo(x0, y1 - 0.42, z0, x1, y1 - 0.13, z1, 'SteelGrayDark', sem='c')
     for z in (-3.2, 3.4): tubo(b, (9.4, 0, z), (9.4, y1 - 0.16, z), 0.09)
     guarda_corpo(b, [(7.15, 3.5), (9.5, 3.5), (9.5, -2.0)], y1)
     guarda_corpo(b, [(8.2, -3.3), (7.15, -3.3)], y1)
@@ -412,21 +413,30 @@ def comando(b):
     f = mer(b, 'mesa_escritorio', 3.4, y1, 2.6, 180, 7, itens=('papel', 'telefone', 'caneca', 'pasta'), w=1.9, tampo='WoodDark')
     papel(b, 3.0, y1 + 0.765, 2.5, 185, 'abismo_ferro', 0)
     mer(b, 'cadeira_giratoria', 3.4, y1, 1.6, 20, 5, cor='CharLeatherDark')
-    mer(b, 'cama_ferro', 5.85, y1, -3.55, 90, 6, manta='ClothOlive')
+    quarto_comandante(b, y1)
+    for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        x0, x1 = sorted((sx * 6.89, sx * 6.84))
+        z0, z1 = sorted((sz * 4.29, sz * 4.24))
+        b.k.tijolo(x0, y1, z0, x1, y1 + 2.88, z1, 'PlasterCream', sem='bc' + ('d' if sx > 0 else 'e') + ('f' if sz > 0 else 't'))
+    mer(b, 'cama_ferro', 5.8, y1, -3.78, 90, 6, manta='ClothOlive')
     mer(b, 'armario_simples', 6.62, y1, -1.6, -90, 4, n=2, cor='ClothOlive')
     mer(b, 'cabideiro', 6.88, y1 + 1.55, 2.9, -90, 5, n=3, cor='ClothOlive')
     mer(b, 'arquivo_gaveta', 0.55, y1, -3.95, 0, 4, n=2, gavetas=3, abertas=(None, 1))
-    mer(b, 'quadro_negro', -3.4, y1 + 0.95, -4.27, 0, 3, textos=None, w=2.4)
+    mer(b, 'quadro_negro', -3.4, y1 + 0.95, -4.27, 0, 3, textos=['ESCALA DO ELEVADOR', 'TURNO A  06h às 14h', 'TURNO B  14h às 22h', 'TURNO C  22h às 06h', 'Ninguém desce sozinho'], w=2.4)
+    mer(b, 'armario_metal', 3.54, y1, -3.3, -90, 8, n=2, cor='ClothOlive')
+    mer(b, 'quadro_avisos', 3.839, y1 + 1.6, -1.65, -90, 6, w=1.4, h=0.9, titulo='ORDENS')
+    mesa_campo(b, -1.0, y1, 3.86, 180, 1.6, 0.75, 0.76, ('radio', 'papeis', 'cafe'), 21)
+    mer(b, 'cadeira_giratoria', -1.0, y1, 2.95, 8, 9)
     mer(b, 'prateleira_industrial', -0.9, y1, -3.95, 0, 5, w=1.6)
     mer(b, 'mesa_reuniao', -2.9, y1, 1.0, 0, 6, w=2.2, d=1.0, cor='WoodDark')
     for i, (x, z, yaw) in enumerate(((-3.45, 0.05, 4), (-2.35, 0.05, -6), (-3.45, 1.95, 180), (-2.35, 1.95, 172))): mer(b, 'cadeira_madeira', x, y1, z, yaw, 30 + i, assento='ClothOlive')
     luz(b, 8.6, y1 + 2.2, 2.6, 'Flash', 7, 1.4)
     sala(b, 0.6, y0, 0.2, 11.0, 6.4, 4, 'Military')
-    sala(b, 1.0, y1, 0.0, 10.0, 6.4, 4, 'Office')
+    sala(b, -0.4, y1, 0.4, 7.6, 6.0, 4, 'Office')
     caixa(b, 4.8, y0, -1.0, -90, 'militar')
     caixa(b, -4.9, y1, -3.7, 45, 'militar')
     posto(b, -1.2, y0, 1.8, 0, 'escavador', 6)
-    posto(b, 8.6, y1, 2.0, 90, 'escavador', 5)
+    posto(b, 1.0, y1, -1.8, 90, 'escavador', 5)
     c = bloco('comando_teto')
     c.pilha[:] = b.pilha
     yt = y1 + 3.12
@@ -435,6 +445,23 @@ def comando(b):
     for x in (-1.6, 1.0): ilha_fora.ar_condicionado(c.d, x, yt, -2.4, 0, 1.8)
     guarda_corpo(c, [(-7.4, 5.1), (7.4, 5.1)], yt, solido=False)
     b.solido(5.3, yt, -3.3, 5.9, yt + 6, -2.7)
+
+
+def quarto_comandante(b, y1, px=3.9, pz=-0.6, porta=(4.2, 5.2)):
+    teto, e = y1 + 2.92, 0.06
+    for x0, x1, z0, z1 in ((px - e, px + e, -4.29, pz + e), (px + e, porta[0], pz - e, pz + e), (porta[1], 6.89, pz - e, pz + e)):
+        b.k.tijolo(x0, y1, z0, x1, teto, z1, 'PlasterCream', sem='bc')
+        b.solido(x0, y1, z0, x1, teto, z1)
+    b.k.tijolo(porta[0], y1 + 2.12, pz - e, porta[1], teto, pz + e, 'PlasterCream', sem='bc')
+    b.solido(porta[0], y1 + 2.12, pz - e, porta[1], teto, pz + e)
+    for x in porta: b.d.tijolo(x - 0.05, y1, pz - 0.09, x + 0.05, y1 + 2.12, pz + 0.09, 'SteelGrayDark', sem='bc')
+    b.d.tijolo(porta[0] - 0.05, y1 + 2.12, pz - 0.09, porta[1] + 0.05, y1 + 2.22, pz + 0.09, 'SteelGrayDark')
+    tapete(b, 4.3, 6.1, -2.85, -1.05, y1, 'ClothNavy', 'ClothKhaki', seed=3)
+    mer(b, 'arquivo_gaveta', 4.5, y1, -3.95, 0, 9, n=1, gavetas=2)
+    mer(b, 'mala', 6.15, y1, -2.66, 4, 7, cor='ClothOlive')
+    b.mg.tijolo(4.95, y1 + 2.83, -2.6, 5.85, y1 + 2.88, -2.32, 'Flash', sem='c')
+    luz(b, 5.4, y1 + 2.4, -2.46, 'Flash', 6, 1.3, 0.03)
+    b.marca('passa', 'quarto', (porta[0] + porta[1]) / 2, y1, pz, 0, porta[1] - porta[0] - 0.1, 2.05, 1.6)
 
 
 def vidraca_mer(b, x, z, w, lo, hi, yaw):
@@ -638,9 +665,12 @@ def ferro():
     ilha_fora.tanque_deitado(g.d, 27.6, 0, -43.4, 24, 1.2, 5.0, 'EyeWhite', 'HullRed')
     som(g, 30.0, 1.5, -32.0, 'GeneratorBigLoop', 20, 0.4)
     for a, c in (((24.6, -28.4), (34.6, -28.0)), ((34.6, -28.0), (36.4, -36.2))): guarda_corpo(g, [a, c], 0)
-    cabo(g, [(28.0, 0.04, -29.0), (20.0, 0.04, -24.0), (12.0, 0.04, -20.0)], 0.06, camada='d', seed=3)
-    cabo(g, [(31.6, 0.04, -30.6), (34.0, 0.04, -22.0), (36.6, 0.04, -17.0)], 0.05, camada='d', seed=5)
-    cabo(g, [(26.0, 0.04, -29.4), (24.0, 0.04, -6.0), (24.4, 0.04, 8.62)], 0.05, camada='d', seed=7)
+    cabo(g, [(26.65, 0.3, -33.53), (26.3, 0.04, -33.4), (20.0, 0.04, -24.0), (15.0, 0.04, -17.2), (12.6, 0.04, -17.2), (12.2, 0.04, -19.6)], 0.06, camada='d', seed=3)
+    cabo(g, [(31.81, 0.3, -35.18), (32.13, 0.04, -35.3), (33.3, 0.04, -32.0), (34.0, 0.04, -22.0), (36.6, 0.04, -17.0), (36.97, 0.06, -16.38)], 0.05, camada='d', seed=5)
+    with g.frame(38.0, 0, -14.0, -60):
+        g.d.tijolo(-2.55, 0.0, -0.6, -2.4, 0.7, 0.0, 'SteelGrayDark', sem='bd')
+        g.d.tijolo(-2.555, 0.42, -0.5, -2.55, 0.58, -0.1, 'Hazard', sem='d')
+    cabo(g, [(26.7, 0.3, -33.23), (26.37, 0.04, -33.11), (24.0, 0.04, -6.0), (24.4, 0.04, 8.62)], 0.05, camada='d', seed=7)
     g.d.tijolo(24.05, 0.0, 8.6, 24.75, 0.75, 8.95, 'SteelGrayDark', sem='b')
     g.d.tijolo(24.15, 0.48, 8.585, 24.65, 0.64, 8.6, 'Hazard', sem='f')
     v = bloco('envase')

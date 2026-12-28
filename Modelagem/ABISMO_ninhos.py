@@ -155,13 +155,16 @@ def ossada(b, x, y, z, seed=1, n=6, r=0.7):
 
 def poleiro(b, x, y, z, r, seed):
     rng = random.Random(seed)
-    b.d.pol([(x + u * 1.5, y + 0.008, z + w * 1.5) for u, w in manchas(rng, r, 11)], 'CavernRockDark')
-    b.d.pol([(x + u, y + 0.016, z + w) for u, w in manchas(rng, r * 0.94, 11)], 'Soot')
-    for i in range(12):
-        a, d = rng.random() * math.tau, r * 1.35 * math.sqrt(rng.random())
-        s = r * rng.uniform(0.05, 0.17) * (1.2 - 0.5 * d / r)
+    b.d.pol([(x + u * 1.7, y + 0.008, z + w * 1.7) for u, w in manchas(rng, r, 11)], 'Mud')
+    forma = manchas(rng, r * 0.8, 11)
+    topo = (x + rng.uniform(-0.1, 0.1) * r, y + 0.05 + 0.03 * r, z + rng.uniform(-0.1, 0.1) * r)
+    aneis = [[(x + u * q, y + h, z + w * q) for u, w in forma] for q, h in ((1.0, 0.014), (0.62, 0.032 + 0.012 * r))] + [[topo] * len(forma)]
+    b.d.rings(aneis, lambda i, k: 'Soil' if i else 'Mud', (False, False))
+    for i in range(9):
+        a, d = rng.random() * math.tau, r * rng.uniform(0.9, 1.02)
+        s = r * rng.uniform(0.05, 0.12)
         px, pz = x + math.cos(a) * d, z + math.sin(a) * d
-        b.d.pol([(px + u, y + 0.024 + 0.001 * i, pz + w) for u, w in manchas(rng, s, 7)], 'Soil' if i % 2 else 'Mud')
+        b.d.pol([(px + u, y + 0.018 + 0.001 * i, pz + w) for u, w in manchas(rng, s, 7)], 'StoneDust' if i % 3 == 0 else 'Mud')
 
 
 def ninho_morcego():
