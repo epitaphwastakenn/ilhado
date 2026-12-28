@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Ilhado
 {
@@ -9,6 +10,8 @@ namespace Ilhado
         const float lightReach = 15f;
         const float torchStrength = 8f;
         const float fireStrength = 11f;
+        const float hangingLift = 30f;
+        const float hangingRoof = 30f;
 
         public static IEnumerator<LoadPause> Steps(PoiBuild b, PoiSite site, PoiGenerator owner, GameObject[] variants)
         {
@@ -25,6 +28,7 @@ namespace Ilhado
             if (set == null) yield break;
             yield return LoadPause.slice;
             AbismoPlaces.stands.Add(new AbismoStand { id = set.id, set = set, position = position, yaw = yaw, poi = b.poiIndex });
+            if (Hanging(b.terrain, position)) Unshade(instance);
             Skins(set);
             foreach (PoiLamp lamp in instance.GetComponentsInChildren<PoiLamp>(true)) lamp.Belong(0f, 0f);
             for (int i = 0; i < set.earth.Length; i++) b.terrain.DressEarth(set.earth[i]);
@@ -70,12 +74,24 @@ namespace Ilhado
                 Vector3 place = b.World(child.position);
                 if (child.size.x > 0.5f)
                 {
-                    place.y = b.terrain.GetHeight(place.x, place.z);
+                    place.y = b.terrain.GetHeight(place.x, place.z) + TerrainGenerator.pieceSettle;
                     if (b.terrain.shape.NearStream(place.x, place.z, 7f)) place.y = Mathf.Min(place.y, Mathf.Min(Mathf.Min(b.terrain.GetHeight(place.x + 3f, place.z), b.terrain.GetHeight(place.x - 3f, place.z)), Mathf.Min(b.terrain.GetHeight(place.x, place.z + 3f), b.terrain.GetHeight(place.x, place.z - 3f))));
                 }
                 yield return LoadPause.Run(Furnish(b, owner, variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length], place, yaw + child.yaw, depth + 1));
             }
             b.Frame(position, yaw);
+        }
+
+        public static bool Hanging(TerrainGenerator terrain, Vector3 position)
+        {
+            if (terrain == null || !terrain.hasCeiling) return false;
+            float ground = Mathf.Max(terrain.GetHeight(position.x, position.z), terrain.seaLevel);
+            return position.y - ground > hangingLift && terrain.CeilingAt(position.x, position.z) - position.y < hangingRoof;
+        }
+
+        public static void Unshade(GameObject piece)
+        {
+            foreach (Renderer shown in piece.GetComponentsInChildren<Renderer>(true)) shown.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         static Transform Loose(PoiBuild b, AbismoSet.Spot spot)

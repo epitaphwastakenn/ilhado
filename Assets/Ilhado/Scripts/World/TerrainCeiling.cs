@@ -12,8 +12,12 @@ namespace Ilhado
         const float ceilingReach = 668f;
         const float ceilingClearance = 46f;
         const float ceilingSink = 16f;
+        public const float pieceSettle = 0.05f;
+        const float seatMargin = 0.6f;
+        const float seatBlend = 4.5f;
 
         readonly HashSet<Collider> ceilingColliders = new HashSet<Collider>();
+        readonly Dictionary<AbismoSet, Bounds> seats = new Dictionary<AbismoSet, Bounds>();
         float[] ceilingHeights;
         int ceilingVerts;
         float ceilingOrigin;
@@ -180,8 +184,76 @@ namespace Ilhado
                 GameObject piece = AbismoLibrary.Choose(site.layout, site.seed, terrainShape.cavernMirrored);
                 if (piece == null) continue;
                 AbismoSet set = piece.GetComponent<AbismoSet>();
-                if (set == null || set.pits.Length == 0) continue;
-                EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
+                if (set == null) continue;
+                if (set.pits.Length > 0) EachZoneVertex(site, site.info.radius + 12f, (index, x, z, distance) => heights[index] += set.ReliefAt(x, z));
+                SeatChildren(set, site.info.position, site.yaw, site.info.index, 0);
+            }
+        }
+
+        void SeatChildren(AbismoSet set, Vector3 position, float yaw, int poi, int depth)
+        {
+            if (depth >= 4) return;
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            for (int i = 0; i < set.pieces.Length; i++)
+            {
+                AbismoSet.Spot child = set.pieces[i];
+                GameObject[] variants = AbismoLibrary.Variants(child.kind);
+                if (variants.Length == 0) continue;
+                AbismoSet inner = variants[Mathf.Abs(WorldNoise.Combine(poi * 31 + 7, i)) % variants.Length].GetComponent<AbismoSet>();
+                if (inner == null) continue;
+                Vector3 place = position + turn * child.position;
+                float facing = yaw + child.yaw;
+                if (child.size.x > 0.5f && !terrainShape.NearStream(place.x, place.z, 7f))
+                {
+                    place.y = GetHeight(place.x, place.z);
+                    Seat(inner, place, facing);
+                }
+                SeatChildren(inner, place, facing, poi, depth + 1);
+            }
+        }
+
+        void Seat(AbismoSet set, Vector3 place, float yaw)
+        {
+            if (!seats.TryGetValue(set, out Bounds box))
+            {
+                bool any = false;
+                foreach (AbismoSet.Skin skin in set.skins)
+                {
+                    MeshFilter filter = skin.renderer != null ? skin.renderer.GetComponent<MeshFilter>() : null;
+                    if (filter == null || filter.sharedMesh == null) continue;
+                    if (any) box.Encapsulate(filter.sharedMesh.bounds);
+                    else box = filter.sharedMesh.bounds;
+                    any = true;
+                }
+                seats[set] = box;
+                if (!any) return;
+            }
+            if (box.size.x < 0.1f || box.size.x > 90f || box.size.z > 90f) return;
+            float radians = yaw * Mathf.Deg2Rad;
+            float cos = Mathf.Cos(radians);
+            float sin = Mathf.Sin(radians);
+            float halfX = box.extents.x + seatMargin;
+            float halfZ = box.extents.z + seatMargin;
+            float reach = Mathf.Sqrt(halfX * halfX + halfZ * halfZ) + seatBlend;
+            float level = place.y - pieceSettle;
+            int minI = Mathf.Clamp(Mathf.FloorToInt((place.x - reach - origin) / step), 0, verts - 1);
+            int maxI = Mathf.Clamp(Mathf.CeilToInt((place.x + reach - origin) / step), 0, verts - 1);
+            int minJ = Mathf.Clamp(Mathf.FloorToInt((place.z - reach - origin) / step), 0, verts - 1);
+            int maxJ = Mathf.Clamp(Mathf.CeilToInt((place.z + reach - origin) / step), 0, verts - 1);
+            for (int j = minJ; j <= maxJ; j++)
+            {
+                for (int i = minI; i <= maxI; i++)
+                {
+                    float dx = origin + i * step - place.x;
+                    float dz = origin + j * step - place.z;
+                    float lx = dx * cos - dz * sin - box.center.x;
+                    float lz = dx * sin + dz * cos - box.center.z;
+                    float outside = Mathf.Sqrt(Mathf.Pow(Mathf.Max(0f, Mathf.Abs(lx) - halfX), 2f) + Mathf.Pow(Mathf.Max(0f, Mathf.Abs(lz) - halfZ), 2f));
+                    if (outside >= seatBlend) continue;
+                    float weight = TerrainShape.SmoothStep01(1f - outside / seatBlend);
+                    int index = j * verts + i;
+                    heights[index] = Mathf.Lerp(heights[index], level, weight);
+                }
             }
         }
 
@@ -196,7 +268,7 @@ namespace Ilhado
                 var place = new PoiSite { yaw = site.yaw, info = new PoiInfo { position = new Vector3(site.center.x, site.level, site.center.y) } };
                 EachZoneVertex(place, site.radius + 3f, (index, x, z, distance) =>
                 {
-                    if (Mathf.Abs(heights[index] - site.level) < 1.4f) heights[index] = site.level;
+                    if (Mathf.Abs(heights[index] - site.level) < 1.4f) heights[index] = site.level - pieceSettle;
                 });
             }
         }

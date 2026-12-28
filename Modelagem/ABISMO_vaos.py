@@ -139,6 +139,13 @@ def vidro_de(b, f, z, cor_fora, cor_dentro, falta=0.0, rng=None, em='g', dentro_
             b.v.pol(pts[::-1], 'Glass')
 
 
+def batentes(k, w, lo, hi, z, lado, cor, larg=0.075, fundo=0.035):
+    z0, z1 = sorted((z + lado * 0.057, z + lado * (0.057 + fundo)))
+    k.tijolo(-w / 2, lo, z0, -w / 2 + larg, hi, z1, cor, sem='b')
+    k.tijolo(w / 2 - larg, lo, z0, w / 2, hi, z1, cor, sem='b')
+    k.tijolo(-w / 2 + larg, hi - larg, z0, w / 2 - larg, hi, z1, cor)
+
+
 def vitral(b, f, z, rng, cores=('LumeBlue', 'LumeBlueDeep', 'VeilBlue', 'LumeCyan', 'LumeViolet'), chumbo='CastleRoofDark'):
     w, lo, hi, s = f['w'], f['lo'], f['hi'], flecha(f)
     mola = hi - s
@@ -155,18 +162,17 @@ def vitral(b, f, z, rng, cores=('LumeBlue', 'LumeBlueDeep', 'VeilBlue', 'LumeCya
             y0, y1 = lo + j * h, lo + (j + 1) * h
             ym = (y0 + y1) / 2
             c0, c1 = cores[(i + j) % len(cores)], cores[(i * 2 + j + 2) % len(cores)]
-            for zz, vira in ((z + 0.02, False), (z - 0.02, True)):
+            for zz, vira in ((z, False),):
                 losango = [(xm, y0, zz), (x1, ym, zz), (xm, y1, zz), (x0, ym, zz)]
-                b.g.pol(losango[::-1] if vira else losango, c0)
-                for q in ([(x0, y0, zz), (xm, y0, zz), (x0, ym, zz)], [(xm, y0, zz), (x1, y0, zz), (x1, ym, zz)], [(x1, ym, zz), (x1, y1, zz), (xm, y1, zz)], [(xm, y1, zz), (x0, y1, zz), (x0, ym, zz)]): b.g.pol(q[::-1] if vira else q, c1)
+                b.vt.pol(losango[::-1] if vira else losango, c0)
+                for q in ([(x0, y0, zz), (xm, y0, zz), (x0, ym, zz)], [(xm, y0, zz), (x1, y0, zz), (x1, ym, zz)], [(x1, ym, zz), (x1, y1, zz), (xm, y1, zz)], [(xm, y1, zz), (x0, y1, zz), (x0, ym, zz)]): b.vt.pol(q[::-1] if vira else q, c1)
         topo = sorted({x0, x1, xm} | {x for x, y in curva if x0 < x < x1})
         if max(altura(x) for x in topo) - limite > 0.03:
             pts = [(x0, limite), (x1, limite)] + [(x, altura(x)) for x in reversed(topo)]
             limpo = [p for q, p in enumerate(pts) if q == 0 or math.dist(p, pts[q - 1]) > 0.02]
             if len(limpo) > 2 and math.dist(limpo[0], limpo[-1]) < 0.02: limpo.pop()
             if len(limpo) > 2:
-                b.g.pol([(x, y, z + 0.02) for x, y in limpo], cores[(i + n) % len(cores)])
-                b.g.pol([(x, y, z - 0.02) for x, y in reversed(limpo)], cores[(i + n) % len(cores)])
+                b.vt.pol([(x, y, z) for x, y in limpo], cores[(i + n) % len(cores)])
         if i > 0: b.k.tijolo(x0 - 0.045, lo, z - 0.07, x0 + 0.045, altura(x0), z + 0.07, chumbo, sem='bc')
     m = max(1, round((mola - lo) / 2.4))
     for j in range(1, m + 1): b.k.tijolo(-w / 2, lo + (mola - lo) * j / m - 0.035, z - 0.055, w / 2, lo + (mola - lo) * j / m + 0.035, z + 0.055, chumbo, sem='ed')
@@ -186,7 +192,7 @@ def rosacea(b, f, t, ef, ed, solido, lados):
     cores = f.get('cores', ('LumeBlue', 'VeilBlue', 'LumeBlueDeep', 'LumeViolet'))
     pedra_, petalas = f.get('cor', ef['moldura']), f.get('petalas', 8)
     for z, vira in ((0.04, 1), (-0.04, -1)):
-        poe = lambda pts, cor: b.g.pol([(u, v, z) for u, v in pts][::vira], cor)
+        poe = lambda pts, cor: b.vt.pol([(u, v, 0.0) for u, v in pts][::vira], cor) if vira > 0 else None
         raio = lambda a, q: (math.sin(a) * r * q, cy + math.cos(a) * r * q)
         for i in range(petalas):
             a0, a1 = math.tau * i / petalas, math.tau * (i + 1) / petalas
@@ -255,9 +261,11 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
                     aro_faixa(b.d, caminho_vao(f), m, 0.13 if tipo == 'seteira' else 0.16, 0.05, c)
         if tipo in ('janela', 'janela_arco'):
             aceso = f.get('aceso', True)
-            vidro_de(b, f, 0.03, f.get('vidro', rng.choice(quentes)) if aceso else None, f.get('vidro_dentro', 'LumeBlueDeep' if aceso else None))
-            if not aceso:
-                for k, ordem in ((b.k, 1), (b.k, -1)): k.pol([(x, y, 0.02 * ordem) for x, y in caminho_vao(f)[::-ordem]], f.get('escuro', 'CastleRoofDark'))
+            if 'd' in lados and not f.get('cego'): b.v.pol([(x, y, 0.015) for x, y in reversed(caminho_vao(f))], 'Glass')
+            else:
+                vidro_de(b, f, 0.03, f.get('vidro', rng.choice(quentes)) if aceso else None, f.get('vidro_dentro', 'LumeBlueDeep' if aceso else None))
+                if not aceso:
+                    for k, ordem in ((b.k, 1), (b.k, -1)): k.pol([(x, y, 0.02 * ordem) for x, y in caminho_vao(f)[::-ordem]], f.get('escuro', 'CastleRoofDark'))
             barras(b.d, f, t, 'MetalDark', max(0.3, w / 4), 0.03, True, 0.018, True)
             if w > 0.95: b.d.tijolo(-0.05, lo, -0.075, 0.05, hi - 0.02, 0.1, cor, sem='bc')
         elif tipo == 'quebrada':
@@ -267,4 +275,8 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
         elif tipo == 'grade': barras(b.d, f, t, 'MetalDark', 0.17, 0, True, 0.022)
         elif tipo == 'vazia' and w > 1.1 and f.get('coluna', True): b.k.tijolo(-0.07, lo, -0.1, 0.07, hi - 0.03, 0.1, cor, sem='bc')
         if solido and tipo in ('janela', 'janela_arco', 'quebrada', 'vitral', 'grade', 'seteira') and not f.get('passa'): b.solido(-w / 2, lo, -0.06, w / 2, hi, 0.06)
-        if f.get('folha'): b.marca('folha', 'madeira' if f['folha'] is True else f['folha'], 0, lo + 0.012, f.get('folha_z', 0.0), f.get('folha_yaw', 0), w - 0.06, hi - lo - 0.05)
+        if f.get('folha'):
+            tipo_folha = 'madeira' if f['folha'] is True else f['folha']
+            b.marca('folha', tipo_folha, 0, lo + 0.012, f.get('folha_z', 0.0), f.get('folha_yaw', 0), w - 0.06, hi - lo - 0.05)
+            topo = hi if tipo not in arcos else lo + min(hi - lo - 0.05, hi - flecha(f) - lo) + 0.01
+            batentes(b.d, w, lo, topo, f.get('folha_z', 0.0), -1 if abs(f.get('folha_yaw', 0)) > 90 else 1, 'MetalDark' if tipo_folha == 'ferro' else 'WoodDark')

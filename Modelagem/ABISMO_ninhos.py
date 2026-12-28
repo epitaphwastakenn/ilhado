@@ -156,13 +156,12 @@ def ossada(b, x, y, z, seed=1, n=6, r=0.7):
 def poleiro(b, x, y, z, r, seed):
     rng = random.Random(seed)
     b.d.pol([(x + u * 1.5, y + 0.008, z + w * 1.5) for u, w in manchas(rng, r, 11)], 'CavernRockDark')
-    b.d.pol([(x + u, y + 0.016, z + w) for u, w in manchas(rng, r * 0.94, 11)], 'VeilDeep')
+    b.d.pol([(x + u, y + 0.016, z + w) for u, w in manchas(rng, r * 0.94, 11)], 'Soot')
     for i in range(12):
         a, d = rng.random() * math.tau, r * 1.35 * math.sqrt(rng.random())
         s = r * rng.uniform(0.05, 0.17) * (1.2 - 0.5 * d / r)
         px, pz = x + math.cos(a) * d, z + math.sin(a) * d
-        if i % 3 == 0: b.g.blob((px, y + s * 0.15, pz), (s * 1.3, s * 0.45, s * 1.3), 'LumeTeal', 1, 0.12, seed + i)
-        else: b.g.pol([(px + u, y + 0.024 + 0.001 * i, pz + w) for u, w in manchas(rng, s, 7)], 'LumeTeal' if i % 2 else 'LumeCyan')
+        b.d.pol([(px + u, y + 0.024 + 0.001 * i, pz + w) for u, w in manchas(rng, s, 7)], 'Soil' if i % 2 else 'Mud')
 
 
 def ninho_morcego():
@@ -185,8 +184,8 @@ def ninho_morcego():
     mer(e, 'esqueleto', 1.7, 0.02, -4.55, 0, 3, pose='sentado', roupa='nenhuma')
     capacete(e, 2.6, 0.0, -3.7, -20, 14)
     luz(e, 2.6, 0.42, -3.3, 'TorchGlow', 6.0, 1.7, 0.22, 2.2)
-    caixa(e, 3.4, 0, -4.0, 160, 'mina')
-    caixa(e, -5.2, 0, 0.3, 80, 'mina')
+    caixa(e, 3.3, 0, -3.8, 340, 'mina')
+    caixa(e, -4.4, 0, 0.5, 80, 'mina')
     caixote(e, 4.8, 0, -3.3, 25, seed=4)
     ossada(e, 0.4, 0, -0.4, 5, 7, 1.0)
     ossada(e, -2.0, 0, -4.1, 8, 5, 0.8)
@@ -472,7 +471,25 @@ def teia_grande(b, ancoras, centro, voltas=9, seed=1, r=0.012):
             fio(b, p, q, (p - q).length * 0.1, r * 0.62, 2, 'VeilBlue' if (v + i) % 3 else 'LumeWhite', (v + i) % 2 == 0)
 
 
-def casulo_seda(b, x, y, z, comp, r, pende=True, seed=1, dentro=None):
+def na_rocha(arvore, p, fundo=0.06):
+    p = Vector(p)
+    perto, n, _, d = arvore.find_nearest(p)
+    if perto is None or (p - perto).dot(n) < 0: return p
+    return perto - n * fundo
+
+
+def no_fio(fios, x, z):
+    melhor = None
+    for pts in fios:
+        for a, c in zip(pts, pts[1:]):
+            for k in range(9):
+                q = a.lerp(c, k / 8)
+                d = math.hypot(q.x - x, q.z - z)
+                if melhor is None or d < melhor[0]: melhor = (d, q)
+    return melhor[1]
+
+
+def casulo_seda(b, x, y, z, comp, r, pende=True, seed=1, dentro=None, ate=None):
     rng = random.Random(seed)
     n = 9
     perfil = [(0.0, 0.1), (0.14, 0.62), (0.36, 1.0), (0.62, 0.95), (0.84, 0.6), (1.0, 0.1)]
@@ -483,7 +500,8 @@ def casulo_seda(b, x, y, z, comp, r, pende=True, seed=1, dentro=None):
         t = 0.2 + v * 0.18
         q = np.interp(t, [p[0] for p in perfil], [p[1] for p in perfil])
         b.g.path([(x + math.sin(math.tau * i / 8 + v) * r * q * 1.05, y - comp * (t + 0.06 * math.sin(math.tau * i / 8)), z + math.cos(math.tau * i / 8 + v) * r * q * 1.05) for i in range(9)], 0.011, 3, 'LumeWhite', (False, False), False)
-    if pende: fio(b, (x, y - 0.05, z), (x + rng.uniform(-0.2, 0.2), y + pende, z + rng.uniform(-0.2, 0.2)), 0, 0.02, 3, 'LumeWhite', False)
+    if ate is not None: fio(b, (x, y - 0.05, z), tuple(ate), 0, 0.02, 3, 'LumeWhite', False)
+    elif pende: fio(b, (x, y - 0.05, z), (x + rng.uniform(-0.2, 0.2), y + pende, z + rng.uniform(-0.2, 0.2)), 0, 0.02, 3, 'LumeWhite', False)
     b.casco([(x + sx * r * 0.8, yy, z + sz * r * 0.8) for sx in (-1, 1) for sz in (-1, 1) for yy in (y - comp * 0.95, y - comp * 0.15)])
     if dentro == 'escavador':
         capacete(b, x, y - comp * 0.98, z + r * 0.25, 20, 168)
@@ -506,17 +524,16 @@ def ninho_teia():
     topos = [agulha(b, x, z, h, r, i, inclina) for x, z, h, r, inclina, i in ((-5.4, -1.8, 10.4, 2.3, (-5, 5), 3), (5.2, -3.0, 12.6, 2.6, (4, -6), 4), (-0.6, -7.8, 14.0, 2.9, (-6, 1), 5), (8.0, 4.0, 7.2, 1.9, (6, -8), 6), (-8.2, 4.8, 6.4, 1.8, (8, 8), 7))]
     w = bloco('teias')
     A, B, C, D, E = topos
-    teia_grande(w, [A[2] + Vector((0.3, 0, 0.1)), B[2] + Vector((-0.4, -0.6, 0.1)), B[1] + Vector((-0.9, -0.4, 0.4)), B[0] + Vector((-1.7, -0.9, 0.4)), A[0] + Vector((1.5, -0.6, 0.4)), A[1] + Vector((0.8, 0, 0.3))], (-0.2, 5.3, -2.0), 11, 3)
-    teia_grande(w, [A[1] + Vector((0.4, 0.9, -0.6)), C[2] + Vector((-0.4, -2.0, 0.4)), C[0] + Vector((-1.4, -0.4, 1.2)), A[0] + Vector((0.6, -0.6, -1.4))], (-3.4, 4.8, -5.0), 9, 4)
-    teia_grande(w, [B[1] + Vector((0.5, 0, 0.7)), D[2] + Vector((-0.2, 0.2, -0.4)), D[0] + Vector((-0.8, -0.6, -1.0)), B[0] + Vector((1.2, -1.0, 1.2))], (6.8, 3.2, 0.6), 8, 5)
-    teia_grande(w, [A[0] + Vector((-1.0, 0.9, 0.8)), E[2] + Vector((0.2, 0.1, -0.4)), E[0] + Vector((0.8, -0.6, -0.8)), A[0] + Vector((0.2, -1.4, 1.8))], (-6.7, 2.6, 1.8), 8, 6)
-    fio(w, A[2], C[2], 0.9, 0.022, 8, 'LumeWhite', False)
-    fio(w, B[2], C[2], 0.7, 0.022, 8, 'LumeWhite', False)
-    fio(w, A[2], B[2], 1.5, 0.014, 10, 'VeilBlue', True)
-    casulo_seda(w, -2.3, 5.1, -1.2, 1.95, 0.44, 3.4, 2, 'escavador')
-    casulo_seda(w, 1.6, 5.7, -3.4, 1.5, 0.4, 2.6, 3)
-    casulo_seda(w, 3.6, 4.0, -0.4, 1.2, 0.32, 3.3, 4)
-    casulo_seda(w, -5.6, 3.0, 2.6, 0.9, 0.3, 1.0, 5)
+    arvore = arvore_de(b)
+    ra = lambda pts: [na_rocha(arvore, p) for p in pts]
+    teia_grande(w, ra([A[2] + Vector((0.3, 0, 0.1)), B[2] + Vector((-0.4, -0.6, 0.1)), B[1] + Vector((-0.9, -0.4, 0.4)), B[0] + Vector((-1.7, -0.9, 0.4)), A[0] + Vector((1.5, -0.6, 0.4)), A[1] + Vector((0.8, 0, 0.3))]), (-0.2, 5.3, -2.0), 11, 3)
+    teia_grande(w, ra([A[1] + Vector((0.4, 0.9, -0.6)), C[2] + Vector((-0.4, -2.0, 0.4)), C[0] + Vector((-1.4, -0.4, 1.2)), A[0] + Vector((0.6, -0.6, -1.4))]), (-3.4, 4.8, -5.0), 9, 4)
+    teia_grande(w, ra([B[1] + Vector((0.5, 0, 0.7)), D[2] + Vector((-0.2, 0.2, -0.4)), D[0] + Vector((-0.8, -0.6, -1.0)), B[0] + Vector((1.2, -1.0, 1.2))]), (6.8, 3.2, 0.6), 8, 5)
+    teia_grande(w, ra([A[0] + Vector((-1.0, 0.9, 0.8)), E[2] + Vector((0.2, 0.1, -0.4)), E[0] + Vector((0.8, -0.6, -0.8)), A[0] + Vector((0.2, -1.4, 1.8))]), (-6.7, 2.6, 1.8), 8, 6)
+    fios = [fio(w, *ra([A[2], C[2]]), 0.9, 0.022, 8, 'LumeWhite', False), fio(w, *ra([B[2], C[2]]), 0.7, 0.022, 8, 'LumeWhite', False), fio(w, *ra([A[2], B[2]]), 1.5, 0.014, 10, 'VeilBlue', True)]
+    for x, z, desce, comp, r, seed, dentro in ((-2.3, -1.2, 1.6, 1.95, 0.44, 2, 'escavador'), (1.6, -3.4, 1.4, 1.5, 0.4, 3, None), (3.6, -0.4, 1.9, 1.2, 0.32, 4, None), (-1.0, -3.6, 0.9, 0.9, 0.3, 5, None)):
+        q = no_fio(fios, x, z)
+        casulo_seda(w, q.x, q.y - desce, q.z, comp, r, desce, seed, dentro, ate=q)
     o = bloco('chao')
     ovos(o, -1.2, 0, -4.6, 0.9, 13, 7)
     ovos(o, 5.8, 0, 0.8, 0.6, 7, 8)

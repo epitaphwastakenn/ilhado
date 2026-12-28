@@ -21,7 +21,6 @@ def torre_torta():
         pilha_livros(i, 0.2, y, 2.9, 7, 805)
         folhas_soltas(i, 0.6, y, 2.2, 0.8, 10, 806)
         barril(i, -1.5, y, 2.7, 20)
-        velas(i, -2.4, y, 1.8, 5, 0.2, 807)
         y = 5.0
         cama(i, 0.6, y, 2.0, 90, 1.2, 'CastleRoof', seed=808)
         bau(i, -1.6, y, 2.4, 200)

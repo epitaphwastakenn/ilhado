@@ -52,7 +52,7 @@ def descola(grupo, folga=0.006):
 
 
 def junta_castelos():
-    camada = dict(k='malha', d='malha', m='malha', g='brilho', mg='brilho', v='vidro', mv='vidro', c='cristal', mc='cristal')
+    camada = dict(k='malha', d='malha', m='malha', g='brilho', mg='brilho', v='vidro', mv='vidro', vt='vitral', mvt='vitral', c='cristal', mc='cristal')
     for chave, (b, longe) in castelos.items():
         for _ in range(4):
             if not descola([(tag, k) for tag, k in b.kits.items() if tag in 'kdm' and k.bm.is_valid and len(k.bm.faces)]): break
@@ -87,14 +87,12 @@ def saguao():
     par('lembrancas', 'saguao', 'l', 23.4, seed=2)
     poe('malote', -2.5, y, 20.02, 14, seed=1)
     poe('emblema_chao', -1.4, y, 31.4, 0, seed=1)
-    lustre_lume(0, s.topo + 2.0, 26.4, 0, seed=3, cai=3.6, r=2.3)
+    lustre_lume(0, s.topo + 2.07, 26.4, 0, seed=3, cai=3.67, r=2.3)
     fixa('corte_caverna', 'saguao', 'n', 0, A1 - T + 1.72, w=4.4, h=2.9)
     for x, t in ((-7.4, 'lume'), (-4.4, 'tres'), (4.4, 'tres'), (7.4, 'lume')): fixa('estandarte', 'saguao', 'n', x, A1 - T + 2.78, w=1.2, h=2.5, tipo=t, cor='CastleBanner' if t == 'lume' else 'CastleRoof')
     espinho(6.8, y, 32.0, 0, seed=4, h=5.6, n=7, r=0.55)
     crosta(5.0, y, 33.4, 0, seed=6, r=1.5)
     crosta(8.8, y, 30.2, 0, seed=7, r=1.3)
-    fixa('veias', 'saguao', 'l', 30.9 + 2.6, 2.6, seed=2, r=1.9, superficie='parede')
-    veias(8.0, A1 - 0.42, 21.0, 0, seed=5, r=1.8, superficie='teto')
     canto('saguao', 's', -6.4, 1)
     P.papeis(-6.0, y, 31.6, 0, r=1.3, n=8, seed=3)
     P.papeis(3.4, y, 29.8, 0, r=1.0, n=6, seed=4)
@@ -168,7 +166,6 @@ def museu():
     for x in (-15.2, -34 + 2.0): canto('museu', 'n', x, int(-x))
     crosta(-15.6, y, 29.4, 0, seed=9, r=1.3)
     cacho(-15.2, y, 29.6, 0, seed=5, h=1.7, n=8)
-    veias(-15.0, salas['museu'].topo, 30.0, 0, seed=8, r=2.0, superficie='teto')
     P.papeis(-20.6, y, 28.0, 0, r=1.2, n=7, seed=72)
     titulo('museu', 's', -29.6, 3.6, 'CANDEIA, O REINO DE BAIXO', h=0.2, cor='CastleBannerDark', letra='AgedGold')
     titulo('museu', 'n', -27.4, 3.65, 'SALÃO DO REI', h=0.18, cor='CastleBannerDark', letra='AgedGold')
@@ -211,7 +208,6 @@ def salao_rei():
     espinho(-29.6, y, 7.6, 30, seed=6, h=3.0, n=6, r=0.36)
     crosta(-28.0, y, 6.8, 0, seed=3, r=1.4)
     crosta(-31.0, y, 7.9, 0, seed=4, r=0.8)
-    fixa('veias', 'salao_rei', 'o', 6.2, 1.8, seed=3, r=1.6, superficie='parede')
     cordao(((-30.2, y, 9.2), (-29.6, y, 10.9), (-30.2, y, 12.6)), caido=(1,))
     P.caixote(-21.2, y, 15.8, 12, seed=1, s=0.9, texto='REINO')
     P.caixote(-21.4, y, 5.9, -8, seed=2, s=1.0, texto='REINO')
@@ -238,7 +234,6 @@ def corredor_t():
     P.papeis(-2.0, y, 10.2, 0, r=1.0, n=7, seed=20)
     P.papeis(18.0, y, 10.4, 0, r=0.9, n=6, seed=21)
     crosta(20.6, y, 9.2, 0, seed=5, r=0.9)
-    fixa('veias', 'corredor_t', 'n', 21.0, 1.4, seed=6, r=1.1, superficie='parede')
     canto('corredor_t', 's', -14.6, 5)
     for x, z in ((-11.1, 17.0), (11.1, 16.2)): P.papeis(x, y, z, 0, r=0.7, n=4, seed=int(x) + 40)
     par('bebedouro', 'corredor_t', 'l', 14.4)
@@ -296,8 +291,6 @@ def galeria():
     espinho(9.8, y, -4.9, 0, seed=7, h=3.1, n=6, r=0.36)
     crosta(7.4, y, -5.0, 0, seed=11, r=1.7, n=20)
     crosta(11.4, y, -3.4, 0, seed=12, r=1.2)
-    fixa('veias', 'galeria', 'n', 7.6, 2.3, seed=4, r=1.6, superficie='parede')
-    veias(6.2, salas['galeria'].topo, -4.6, 0, seed=5, r=2.0, superficie='teto')
     cacho(12.2, y, -1.0, 0, seed=8, h=1.5, n=7)
     P.papeis(-2.0, y, -1.4, 0, r=1.3, n=9, seed=22)
     par('maquina_lanche', 'galeria', 'o', -1.4, seed=5, cor='ClothBlue')
@@ -325,7 +318,6 @@ def doca():
     espinho(39.2, y, -5.0, 0, seed=8, h=4.2, n=6, r=0.5)
     crosta(37.2, y, -5.6, 0, seed=13, r=2.0, n=24)
     crosta(40.8, y, -3.8, 0, seed=14, r=1.6)
-    fixa('veias', 'doca', 'n', 35.6, 3.2, seed=7, r=2.4, superficie='parede')
     titulo('doca', 'n', 31.0, 4.6, 'DOCA DE CARGA', sub='LUME SÓ SOBE LACRADO', h=0.42, cor='Hazard', letra='Black')
     placa_sala('doca', 'n', 39.7, 3.7, 'PLANO INCLINADO', cor='HullRed', h=0.2)
     placa_sala('doca', 'o', 10.1, 2.95, 'EIXO TÉRREO', cor='ClothNavy', h=0.14)

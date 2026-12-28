@@ -62,7 +62,7 @@ def lustre(b, x, y, z, r=1.1, velas=10, corda=2.0, alcance=13.0, forca=2.4, cor=
             px, pz = x + math.cos(a) * raio, z + math.sin(a) * raio
             k.tube((px, yy + 0.04, pz), (px, yy + 0.09, pz), 0.05, 0.075, 5, 'AgedGold', (False, True), False)
             k.tube((px, yy + 0.09, pz), (px, yy + 0.25, pz), 0.03, None, 4, 'MushroomCream', (False, True), False)
-            if aceso: b.g.rings([[(px + math.cos(math.tau * s / 4) * 0.026, yy + 0.28, pz + math.sin(math.tau * s / 4) * 0.026) for s in range(4)], [(px, yy + 0.39, pz)] * 4], 'Flash', (True, False))
+            if aceso: chama_vela(b, px, yy + 0.25, pz, 1.3, 'g', 'k')
         for i in range(4):
             a = math.tau * i / 4
             k.tube((x + math.cos(a) * raio, yy + 0.04, z + math.sin(a) * raio), (x, yy + 0.95, z), 0.014, None, 3, cor, (False, False), False)
@@ -96,6 +96,14 @@ def lanterna(b, x, y, z, yaw=0, tipo='parede', cor='TorchGlow', alcance=8.0, for
             luz(b, 0, -0.05 if tipo == 'parede' else -0.32, fora + (0.32 if tipo == 'parede' else 0), cor, alcance, forca, 0.08, 1.4)
 
 
+def chama_vela(b, x, y, z, s=1.0, camada='mg', pavio_em='m'):
+    getattr(b, pavio_em).tube((x, y - 0.006 * s, z), (x, y + 0.02 * s, z), 0.005 * s, 0.004 * s, 4, 'Soot', (False, True))
+    k, n = getattr(b, camada), 6
+    anel = lambda yy, rr, t: [(x + math.cos(math.tau * (i + t) / n) * rr * s, y + yy * s, z + math.sin(math.tau * (i + t) / n) * rr * s) for i in range(n)]
+    k.rings([anel(0.008, 0.007, 0.0), anel(0.03, 0.019, 0.15), anel(0.058, 0.015, 0.3), anel(0.085, 0.007, 0.45), [(x, y + 0.115 * s, z)] * n], 'Fire', (True, False), True)
+    k.rings([anel(0.002, 0.009, 0.5), anel(0.022, 0.0205, 0.65), anel(0.042, 0.012, 0.8), [(x, y + 0.062 * s, z)] * n], 'Flash', (True, False), True)
+
+
 def velas(b, x, y, z, n=5, r=0.22, seed=1, acesas=True, alcance=0.0, cor='MushroomCream'):
     rng = random.Random(seed)
     for i in range(n):
@@ -103,7 +111,8 @@ def velas(b, x, y, z, n=5, r=0.22, seed=1, acesas=True, alcance=0.0, cor='Mushro
         px, pz, h, g = x + math.cos(a) * d, z + math.sin(a) * d, rng.uniform(0.08, 0.3), rng.uniform(0.025, 0.045)
         b.m.tube((px, y, pz), (px, y + 0.012, pz), g * 1.9, g * 1.5, 6, cor)
         b.m.tube((px, y, pz), (px, y + h, pz), g, g * 0.9, 6, cor)
-        if acesas: b.mg.rings([[(px + math.cos(math.tau * s / 4) * 0.02, y + h + 0.03, pz + math.sin(math.tau * s / 4) * 0.02) for s in range(4)], [(px, y + h + 0.12, pz)] * 4], 'Flash', (True, False))
+        b.m.tube((px, y + h - 0.012, pz), (px, y + h, pz), g * 0.9, g * 0.55, 6, cor, (False, True))
+        if acesas: chama_vela(b, px, y + h, pz, max(0.8, g / 0.035))
     if acesas and alcance > 0: luz(b, x, y + 0.45, z, 'TorchGlow', alcance, 1.5, 0.15, 1.8)
 
 
@@ -391,7 +400,7 @@ def poco(b, x, y, z, r=0.95, telha='ardosia', agua_='LumeTeal', balde=True, cama
             b.k.quad(c[j], c[i], c2[i], c2[j], 'CastleStoneLight')
         (b.g if brilha else b.k).pol([(p[0], 0.4, p[2]) for p in anel(r - 0.24, 0)], agua_)
         b.casco([p for q in (anel(r, 0), anel(r + 0.05, 0.98)) for p in q])
-        for s in (-1, 1): b.d.quina(s * (r - 0.08) - 0.08, 0.95, -0.08, s * (r - 0.08) + 0.08, 2.5, 0.08, 'WoodDark', sem='b', ch=0.018, eixo=1)
+        for s in (-1, 1): b.d.quina(s * (r - 0.08) - 0.08, 0.95, -0.08, s * (r - 0.08) + 0.08, 3.1, 0.08, 'WoodDark', sem='b', ch=0.018, eixo=1)
         b.d.torneia([(0.05, -r - 0.06), (0.05, -r * 0.7), (0.1, -r * 0.68), (0.1, r * 0.68), (0.05, r * 0.7), (0.05, r + 0.25)], 'WoodLight', 8, (0, 1.75, 0), 'x', liso=False)
         for i in range(6): b.d.torneia([(0.095, -0.03), (0.118, 0), (0.095, 0.03)], 'Rope', 8, (-0.12 + i * 0.056, 1.75, 0), 'x', (False, False), False)
         b.d.path([(r + 0.25, 1.75, 0), (r + 0.25, 1.45, 0), (r + 0.5, 1.45, 0)], 0.03, 4, 'MetalDark', smooth=False)
@@ -416,7 +425,7 @@ def fonte(b, x, y, z, r=2.4, cor='CastleStoneLight', agua_='LumeCyan', andares=2
                 b.k.quad(c[i], c[j], d[j], d[i], 'CastleStone')
                 b.k.quad(d[i], d[j], e[j], e[i], 'CastleStoneDark')
             if pe < 0.9: b.k.pol(list(reversed(a)), 'CastleStoneDark')
-            b.g.pol(anel(raio - borda * 1.1, y0 + h * 0.78), agua_)
+            b.a.pol(anel(raio - borda * 1.1, y0 + h * 0.78), agua_)
         bacia(r, 0, 0.62, 0.3, 1.03)
         b.k.tube((0, 0, 0), (0, 1.3, 0), 0.34, 0.24, 8, cor, (False, False))
         alto = 1.25
@@ -425,10 +434,10 @@ def fonte(b, x, y, z, r=2.4, cor='CastleStoneLight', agua_='LumeCyan', andares=2
             bacia(raio, alto, 0.3, 0.14, 0.35)
             for q in range(6):
                 t = math.tau * (q + 0.5 * i) / 6
-                b.g.path([(math.sin(t) * raio * 0.97, alto + 0.26, math.cos(t) * raio * 0.97), (math.sin(t) * raio * 1.08, alto + 0.1, math.cos(t) * raio * 1.08), (math.sin(t) * raio * 1.14, 0.5 if i == 0 else alto - 0.45, math.cos(t) * raio * 1.14)], (0.045, 0.04, 0.025), 4, 'LumeWhite' if q % 2 else agua_, smooth=False)
+                b.a.path([(math.sin(t) * raio * 0.97, alto + 0.26, math.cos(t) * raio * 0.97), (math.sin(t) * raio * 1.08, alto + 0.1, math.cos(t) * raio * 1.08), (math.sin(t) * raio * 1.14, 0.5 if i == 0 else alto - 0.45, math.cos(t) * raio * 1.14)], (0.045, 0.04, 0.025), 4, 'LumeWhite' if q % 2 else agua_, smooth=False)
             b.k.tube((0, alto + 0.2, 0), (0, alto + 0.85, 0), 0.2 - i * 0.05, 0.14 - i * 0.04, 8, cor, (False, False))
             alto += 0.8
-        b.g.blob((0, alto + 0.12, 0), (0.16, 0.3, 0.16), 'LumeWhite', 0)
+        b.a.blob((0, alto + 0.12, 0), (0.16, 0.3, 0.16), 'LumeWhite', 0)
         b.casco([p for q in (anel(r, 0), anel(r, 0.62)) for p in q])
         b.casco([p for q in (anel(r * 0.4, 0.62), anel(0.3, alto)) for p in q])
         if luz_: luz(b, 0, 1.6, 0, agua_, 12, 2.2, 0.05, 1.0)

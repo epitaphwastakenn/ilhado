@@ -376,6 +376,9 @@ def molduras():
             peca(-w - e, w + e, hi - 0.025, hi + e)
             if v.tipo == 'janela': peca(-w - e - 0.03, w + e + 0.03, lo - e, lo + 0.02, prof + 0.04)
             else: k.box((0, lo - 0.012, 0), (v.w - 0.05, 0.05, prof * 2 + 0.03), v.mais.get('soleira', 'MetalPlateDark'), bevel=0.008)
+            if v.tipo == 'folha':
+                for s in (-1, 1): k.box((s * (w - 0.045), (baixo + hi - 0.025) / 2, -0.022), (0.04, hi - 0.025 - baixo, 0.03), cor)
+                k.box((0, hi - 0.045, -0.022), (v.w - 0.05, 0.04, 0.03), cor)
             if v.prof > 0.45 or v.tipo != 'janela':
                 k.solid(k.m, [(sx * (w + 0.1), yy, sz * (v.prof / 2 + 0.1)) for sx in (-1, 1) for yy in (lo - 0.3, lo) for sz in (-1, 1)])
             if v.prof > 0.45:

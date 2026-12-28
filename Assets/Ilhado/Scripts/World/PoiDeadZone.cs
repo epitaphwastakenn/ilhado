@@ -68,6 +68,11 @@ namespace Ilhado
                 owner.AddLootTop(new PoiLootTop { poiIndex = b.poiIndex, center = b.World(top.position), yaw = b.yaw + top.yaw, half = new Vector2(top.size.x * 0.5f, top.size.z * 0.5f) });
             }
             for (int i = 0; i < set.leaves.Length; i++) Hang(b, owner, set.leaves[i]);
+            for (int i = 0; i < set.fires.Length; i++)
+            {
+                GameObject fire = b.Place(owner.campfirePrefab, set.fires[i].position, set.fires[i].yaw);
+                if (fire != null && fire.TryGetComponent(out PoiLamp lamp)) lamp.Belong(11f, 0f);
+            }
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++)
             {

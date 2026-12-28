@@ -1,6 +1,7 @@
 from ABISMO_meridiano import *
 import ZM_ilha_pecas as ilha
 import ZM_ilha_fora as ilha_fora
+import ZM_tundra_pecas, ZM_tundra_historias, ZM_deserto_pecas
 
 estilos['chapa'] = dict(estilos['liso'], base='SteelGrayLight', topo='SteelGrayDark', vao='SteelGrayDark')
 estilos['chapa_branca'] = dict(estilos['liso'], base='LabWhite', topo='SteelGrayLight', vao='SteelGrayLight')
@@ -253,7 +254,8 @@ def tenda_militar(b, x, z, yaw=0, w=6.0, d=9.0, h=3.1, cor='ClothOlive', seed=1,
                 f = [(m * meio, 0.02, z_ + s * 0.02), (m * meio, 2.2, z_ + s * 0.02), (m * (meio + 0.5), 1.9, z_ + s * 0.35), (m * (meio + 0.45), 0.02, z_ + s * 0.4)]
                 b.d.pol(f, 'OliveLight')
                 b.d.pol(f[::-1], 'OliveDark')
-        for z_ in (-d / 2 + 0.3, 0.0, d / 2 - 0.3): b.d.tube((0, 0, z_), (0, h - 0.04, z_), 0.045, None, 5, 'WoodDark') if z_ == 0.0 else None
+        b.d.tube((0, 0.06, 0), (0, h - 0.03, 0), 0.065, None, 10, 'WoodDark', (False, False), True)
+        b.d.tube((0, 0.06, 0), (0, 0.2, 0), 0.11, 0.09, 10, 'MetalDark', (False, True), True)
         b.solido(-0.08, 0, -0.08, 0.08, h - 0.1, 0.08)
         for s in (-1, 1):
             for i in range(4):
@@ -263,9 +265,9 @@ def tenda_militar(b, x, z, yaw=0, w=6.0, d=9.0, h=3.1, cor='ClothOlive', seed=1,
         laje(b, -w / 2 + 0.15, w / 2 - 0.15, -d / 2 + 0.1, d / 2 - 0.1, 0.06, 0.1, 'PlankDark', piso='tabua', sem_teto=True)
         for i in range(camas):
             s = -1 if i % 2 else 1
-            mer(b, 'beliche' if i == 0 else 'cama_ferro', s * (w / 2 - 0.75), 0.06, -d / 2 + 1.7 + (i // 2) * 2.6, 0, i + seed, manta=('ClothOlive', 'ClothKhaki')[i % 2])
-        mer(b, 'armario_metal', w / 2 - 0.6, 0.06, d / 2 - 1.2, -90, seed, n=2, cor='ClothOlive')
-        mer(b, 'caixote', -w / 2 + 0.9, 0.06, d / 2 - 1.0, 14, seed + 1, s=0.7)
+            mer(b, 'cama_ferro', s * (w / 2 - 0.85), 0.06, -d / 2 + 1.5 + (i // 2) * 2.5, 0, i + seed, manta=('ClothOlive', 'ClothKhaki')[i % 2])
+        mer(b, 'armario_metal', 1.55, 0.06, d / 2 - 0.32, 180, seed, n=2, cor='ClothOlive', h=1.62)
+        mer(b, 'caixote', -1.7, 0.06, d / 2 - 0.6, 8, seed + 1, s=0.7)
         b.mg.tube((0, h - 0.75, 1.2), (0, h - 0.6, 1.2), 0.12, 0.05, 7, 'Flash')
         luz(b, 0, h - 0.95, 1.2, 'Flash', 7.5, 1.7, 0.06)
         sala(b, 0, 0.06, 0, w - 1.6, d - 2.0, 3, 'Military')
@@ -383,13 +385,23 @@ def comando(b):
     escada_ate(b, 8.85, -3.4, 0, 0, y1, 1.2, cor='MetalPlate', lado='SteelGrayDark', guarda=('ferro', 'ferro'), piso=0.27, cheia=False)
     escada(b, -6.05, 2.7, 180, y0, y1, 1.2, 'MetalPlate', 'SteelGrayDark', ('ferro', None), 0.27, False)
     guarda_corpo(b, [(vao[1] + 0.06, vao[2]), (vao[1] + 0.06, vao[3] + 0.06), (vao[0] - 0.1, vao[3] + 0.06)], y1, camada='m')
-    mer(b, 'painel_controle', 0.6, y0, -3.9, 0, 3, ligado=True, w=2.8, tela='LumeCyan')
+    mer(b, 'painel_controle', 1.25, y0, -3.9, 0, 3, ligado=True, w=2.0, tela='LumeCyan')
     mer(b, 'servidor', 3.6, y0, -3.8, 0, 2, n=3)
     f = mer(b, 'mesa_escritorio', 5.4, y0, 2.9, 180, 5, itens=('papel', 'telefone', 'computador'))
     mer(b, 'computador_antigo', *f.ponto('computador'), 180, 2, ligado=True, tela='LumeCyan')
     mer(b, 'cadeira_giratoria', 5.3, y0, 1.9, 10, 3)
     mesa_mapa_teto(b, 1.8, y0, 0.6)
-    mer(b, 'arquivo_gaveta', -4.2, y0, -4.0, 0, 2, n=2)
+    mesa_campo(b, -4.0, y0, -3.85, 0, 1.4, 0.75, 0.76, ('radio', 'cafe', 'papeis'), 11)
+    mer(b, 'cadeira_giratoria', -4.0, y0, -2.95, 185, 6)
+    mer(b, 'quadro_avisos', -4.0, y0 + 1.75, -4.28, 0, 4, w=1.4, h=0.9, titulo='ESCALA')
+    mer(b, 'arquivo_gaveta', -2.72, y0, -3.95, 0, 2, n=2)
+    mer(b, 'mesa_reuniao', -3.4, y0, -0.6, 0, 5, w=2.2, d=1.0)
+    for i, (x, z, yaw) in enumerate(((-3.95, -1.55, 0), (-2.85, -1.55, 8), (-3.95, 0.35, 176), (-2.85, 0.35, 186))): mer(b, 'cadeira', x, y0, z, yaw, 20 + i)
+    mer(b, 'quadro_mapa', 6.86, y0 + 1.65, 1.9, -90, 3, w=2.4, h=1.2)
+    mer(b, 'extintor', 6.87, y0, 0.05, -90, 2)
+    mer(b, 'cabideiro', -0.95, y0 + 1.55, 4.28, 180, 4, n=4, cor='ClothOlive')
+    mer(b, 'bebedouro', 0.45, y0, 4.12, 180, 2)
+    mer(b, 'relogio_parede', -3.0, y0 + 2.85, 4.28, 180, 3, hora=4, minuto=40)
     mer(b, 'armario_metal', 6.5, y0, -3.2, -90, 4, n=3, cor='LabTeal')
     cz = y1 - 0.26
     for x in (-3.0, 2.4):
@@ -400,12 +412,14 @@ def comando(b):
     f = mer(b, 'mesa_escritorio', 3.4, y1, 2.6, 180, 7, itens=('papel', 'telefone', 'caneca', 'pasta'), w=1.9, tampo='WoodDark')
     papel(b, 3.0, y1 + 0.765, 2.5, 185, 'abismo_ferro', 0)
     mer(b, 'cadeira_giratoria', 3.4, y1, 1.6, 20, 5, cor='CharLeatherDark')
-    mer(b, 'cama_ferro', 6.0, y1, -3.3, 90, 6, manta='ClothOlive')
-    mer(b, 'arquivo_gaveta', 0.4, y1, -4.05, 0, 4, n=3, abertas=(None, 1, None))
+    mer(b, 'cama_ferro', 5.85, y1, -3.55, 90, 6, manta='ClothOlive')
+    mer(b, 'armario_simples', 6.62, y1, -1.6, -90, 4, n=2, cor='ClothOlive')
+    mer(b, 'cabideiro', 6.88, y1 + 1.55, 2.9, -90, 5, n=3, cor='ClothOlive')
+    mer(b, 'arquivo_gaveta', 0.55, y1, -3.95, 0, 4, n=2, gavetas=3, abertas=(None, 1))
     mer(b, 'quadro_negro', -3.4, y1 + 0.95, -4.27, 0, 3, textos=None, w=2.4)
     mer(b, 'prateleira_industrial', -0.9, y1, -3.95, 0, 5, w=1.6)
-    mer(b, 'cadeira', -2.6, y1, 1.8, 160, 3)
-    mer(b, 'mesa_lab', -2.4, y1, 3.3, 180, 4)
+    mer(b, 'mesa_reuniao', -2.9, y1, 1.0, 0, 6, w=2.2, d=1.0, cor='WoodDark')
+    for i, (x, z, yaw) in enumerate(((-3.45, 0.05, 4), (-2.35, 0.05, -6), (-3.45, 1.95, 180), (-2.35, 1.95, 172))): mer(b, 'cadeira_madeira', x, y1, z, yaw, 30 + i, assento='ClothOlive')
     luz(b, 8.6, y1 + 2.2, 2.6, 'Flash', 7, 1.4)
     sala(b, 0.6, y0, 0.2, 11.0, 6.4, 4, 'Military')
     sala(b, 1.0, y1, 0.0, 10.0, 6.4, 4, 'Office')
@@ -483,6 +497,42 @@ def oficina(b, x, z, yaw=0):
         sala(b, -0.6, 0.08, -1.6, 7.6, 3.6, 5, 'Garage')
 
 
+def recorta(pol, a, c):
+    for lado, lim in ((1, a), (-1, c)):
+        saida = []
+        for i, p in enumerate(pol):
+            q = pol[(i + 1) % len(pol)]
+            dp, dq = (p[0] - lim) * lado, (q[0] - lim) * lado
+            if dp >= 0: saida.append(p)
+            if dp * dq < 0:
+                t = dp / (dp - dq)
+                saida.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        pol = saida
+        if not pol: break
+    return pol
+
+
+def pilar_portao(b, x, z, para=1):
+    with b.frame(x, 0, z):
+        b.k.box((0, 0.1, 0), (1.3, 0.6, 1.3), 'ConcreteDark', bevel=0.04)
+        b.k.box((0, 1.85, 0), (1.0, 2.9, 1.0), 'Concrete', bevel=0.05)
+        b.k.box((0, 3.45, 0), (1.22, 0.3, 1.22), 'ConcreteDark', bevel=0.04)
+        b.k.box((0, 3.63, 0), (0.42, 0.06, 0.42), 'SteelGrayDark', bevel=0.01)
+        for a in range(4):
+            with b.frame(0, 0, 0, a * 90):
+                b.k.box((0, 2.05, 0.515), (0.64, 1.9, 0.03), 'StoneBlock', bevel=0.012)
+                for i in range(-6, 10):
+                    u0 = -0.5 + i * 0.11
+                    faixa = recorta([(u0, 0.42), (u0 + 0.11, 0.42), (u0 + 0.11 - 0.42, 0.84), (u0 - 0.42, 0.84)], -0.46, 0.46)
+                    if len(faixa) >= 3: b.d.pol([(u, v, 0.51) for u, v in faixa], 'Hazard' if i % 2 else 'ClothBlack')
+        with b.frame(para * 0.5, 2.95, 0, 90 * para):
+            b.k.box((0, 0, 0.07), (0.24, 0.3, 0.14), 'SteelGrayDark', bevel=0.015)
+            b.g.tijolo(-0.08, -0.1, 0.141, 0.08, 0.1, 0.16, 'JumpOrange', sem='c')
+            for v in (-0.06, 0.0, 0.06): b.d.tijolo(-0.1, v - 0.008, 0.16, 0.1, v + 0.008, 0.175, 'SteelGrayDark')
+        b.solido(-0.65, -0.2, -0.65, 0.65, 0.4, 0.65)
+        b.solido(-0.5, 0.4, -0.5, 0.5, 3.6, 0.5)
+
+
 def guarita_mer(b, x, z, yaw=0):
     with b.frame(x, 0, z, yaw):
         cx = (-1.3, 1.3, -1.2, 1.2)
@@ -525,11 +575,7 @@ def ferro():
         for x, z, yaw, s in ((-9.6, 51.0, 90, 1), (10.8, 48.0, 90, 2)): mer(b, 'barreira_concreto', x, 0, z, yaw, s)
         mer_linha(b, 'sacos_areia', [(-8.6, 0, 46.8), (-5.6, 0, 46.0), (-5.0, 0, 44.4)], 2)
         mer_linha(b, 'sacos_areia', [(9.8, 0, 45.4), (6.6, 0, 44.8)], 3)
-    for s in (-1, 1):
-        b.k.tijolo(s * 5.9 - 0.5, -0.2, 53.5, s * 5.9 + 0.5, 3.6, 54.5, 'Concrete', sem='b')
-        b.solido(s * 5.9 - 0.5, -0.2, 53.5, s * 5.9 + 0.5, 3.6, 54.5)
-        faixa_perigo(b, s * 5.9 - 0.52, s * 5.9 + 0.52, 53.44, 54.56, 3.62)
-        b.g.blob((s * 5.9, 3.85, 54.0), 0.16, 'JumpOrange', 0)
+    for s in (-1, 1): pilar_portao(b, s * 5.9, 54.0, -s)
     viga_i(b, (-5.9, 5.0, 54.0), (5.9, 5.0, 54.0), 0.4, 0.5, 'SteelGrayDark')
     for s in (-1, 1): tubo(b, (s * 5.9, 3.6, 54.0), (s * 5.9, 5.1, 54.0), 0.12)
     placa_mer(b, 'TERRAÇO DE FERRO', 0, 5.75, 54.1, 0, 7.6, 1.3, sub='ESTAÇÃO NADIR  ACESSO RESTRITO')
@@ -594,12 +640,17 @@ def ferro():
     for a, c in (((24.6, -28.4), (34.6, -28.0)), ((34.6, -28.0), (36.4, -36.2))): guarda_corpo(g, [a, c], 0)
     cabo(g, [(28.0, 0.04, -29.0), (20.0, 0.04, -24.0), (12.0, 0.04, -20.0)], 0.06, camada='d', seed=3)
     cabo(g, [(31.6, 0.04, -30.6), (34.0, 0.04, -22.0), (36.6, 0.04, -17.0)], 0.05, camada='d', seed=5)
-    cabo(g, [(26.0, 0.04, -29.4), (24.0, 0.04, -6.0), (24.4, 0.04, 6.0)], 0.05, camada='d', seed=7)
+    cabo(g, [(26.0, 0.04, -29.4), (24.0, 0.04, -6.0), (24.4, 0.04, 8.62)], 0.05, camada='d', seed=7)
+    g.d.tijolo(24.05, 0.0, 8.6, 24.75, 0.75, 8.95, 'SteelGrayDark', sem='b')
+    g.d.tijolo(24.15, 0.48, 8.585, 24.65, 0.64, 8.6, 'Hazard', sem='f')
     v = bloco('envase')
     galpao(v, -15.4, 13.0, 0, 9.0, 15.0)
     for i, (x, z, yaw_) in enumerate(((-18.4, 15.6, 90), (-12.4, 15.6, 90), (-18.4, 9.4, 90))): rack_cilindros(v, x, z, yaw_, 9, 1, seed=i + 12, y=0.06)
     with externo(v):
-        mer_linha(v, 'tubulacao', [(-12.2, 1.2, 0.4), (-12.2, 1.2, 9.0), (-12.2, 0.2, 11.0)], 2, raio=0.12, cor='LabTeal', valvulas=(1,))
+        mer_linha(v, 'tubulacao', [(-12.6, 1.2, 0.35), (-12.2, 1.2, 1.0), (-12.2, 1.2, 9.0), (-12.2, 0.95, 11.0)], 2, raio=0.12, cor='LabTeal', valvulas=(2,))
+    v.k.tijolo(-12.6, 0.06, 10.75, -11.8, 1.05, 11.55, 'SteelGrayDark', topo='SteelGrayLight')
+    v.solido(-12.6, 0.06, 10.75, -11.8, 1.05, 11.55)
+    v.g.tijolo(-12.62, 0.7, 11.0, -12.6, 0.85, 11.3, 'LightBladeGreen', sem='d')
     tanque_lume(v, -14.4, 0.2)
     tanque_lume(v, -18.6, 0.6, 5.0, 1.3)
     posto(v, -15.4, 0.06, 6.0, 0, 'escavador', 14)
@@ -708,7 +759,11 @@ def tanque_lume(b, x, z, h=6.4, r=1.7, brilho='LumeCyan'):
         b.k.rings([anel(r + 0.1, h), anel(r * 0.7, h + 0.6), anel(0.4, h + 0.9)], 'SteelGrayLight', (False, True), True)
         b.casco(anel(r + 0.5, 0) + anel(r + 0.3, h + 0.6))
         guarda_corpo(b, [(math.cos(math.tau * i / 8) * (r + 0.05), math.sin(math.tau * i / 8) * (r + 0.05)) for i in range(9)], h, 0.8, solido=False)
-        for s, yy in ((-1, 1.0), (1, 1.5)): b.d.path([(s * r, yy, 0), (s * (r + 0.9), yy, 0), (s * (r + 0.9), 0.35, 0.0)], 0.12, 8, 'LabTeal')
+        for s, yy in ((-1, 1.0), (1, 1.5)):
+            b.d.path([(s * r, yy, 0), (s * (r + 0.9), yy, 0), (s * (r + 0.9), 0.3, 0.0)], 0.12, 8, 'LabTeal')
+            b.k.tijolo(s * (r + 0.9) - 0.32, 0, -0.32, s * (r + 0.9) + 0.32, 0.42, 0.32, 'ConcreteDark', sem='b', topo='SteelGrayDark')
+            b.solido(s * (r + 0.9) - 0.32, 0, -0.32, s * (r + 0.9) + 0.32, 0.42, 0.32)
+            roda(b, s * (r + 0.9), 0.78, 0.17, 0.16, 6, 'HullRed', 'MetalDark', 'd')
         luz(b, 0, h * 0.5, r + 1.4, brilho, 13, 2.4, 0.04, 0.6)
         luz(b, 0, h * 0.5, -r - 1.4, brilho, 13, 2.4, 0.04, 0.6)
         placa_mer(b, 'LUME BRUTO', 0, 0.98, (r + 0.15) * 0.975 + 0.035, 0, 1.6, 0.4, 'Hazard', 'ClothBlack')

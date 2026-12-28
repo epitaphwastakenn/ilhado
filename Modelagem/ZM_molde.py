@@ -393,7 +393,7 @@ def trecho(desenha):
         if errado: raise TypeError('%s nao conhece %s; aceita %s' % (nome, sorted(errado), sorted(aceita - {'p', 'rng'})))
         o = Vector(pontos[0])
         rel = tuple(tuple(round(c, 4) for c in Vector(q) - o) for q in pontos)
-        for q in ('piso', 'teto'):
+        for q in ('piso', 'teto', 'furo'):
             if variacao.get(q) is not None: variacao[q] = round(variacao[q] - o.y, 4)
         return assenta(molda(nome, desenha, seed, dict(variacao, pontos=rel)), o.x, o.y, o.z)
     coloca.__name__ = nome

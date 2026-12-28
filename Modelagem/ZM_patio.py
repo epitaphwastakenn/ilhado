@@ -55,7 +55,9 @@ def container(p, rng, comp=6.0, cor='AirlinerTeal', portas=(105, 0), texto='', l
                 p.barra((x(u), 0.95, 0.055), (x(u - 0.24), 0.93, 0.055), 0.022, 0.03, 'MetalLight')
             for y in (0.2, 0.9, 1.6, alto - 0.15): p.cano([(x(-0.004), y - 0.07, -0.008), (x(-0.004), y + 0.07, -0.008)], 0.034, 'MetalDark', 6)
             p.k.solid(p.m, [(x(u), y, z) for u in (0.03, larg) for y in (0, alto) for z in (-0.05, 0.02)])
-            if texto and s < 0: p.texto(texto, (x(larg * 0.5), alto - 0.45, 0.0105), 0.16, letra, largura=larg * 0.8)
+            if texto and s < 0:
+                partes = texto.split(' ', 1) if ' ' in texto else [texto]
+                for i, t in enumerate(partes): p.texto(t, (x(larg * 0.53), alto - 0.42 - i * 0.2, 0.0105), 0.14, letra, largura=larg * 0.36)
     if texto:
         for sx in (-1, 1):
             with p.frame(sx * (a - 0.022), h * 0.62, 0, sx * 90):

@@ -203,6 +203,7 @@ namespace Ilhado
                 Mesh opaque = FinishMesh(poiRoot.transform, build.kit, skin, "Malha", true);
                 yield return LoadPause.slice;
                 Mesh lit = FinishMesh(poiRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+                FinishMesh(poiRoot.transform, build.shadeless, skin, "Suspenso", false);
                 yield return LoadPause.slice;
                 FinishGlass(poiRoot.transform);
                 yield return LoadPause.slice;
@@ -364,6 +365,7 @@ namespace Ilhado
             }
             record.opaque = FinishMesh(extraRoot.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Malha", true);
             record.glow = FinishMesh(extraRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
+            FinishMesh(extraRoot.transform, build.shadeless, material != null ? material : terrain.terrainMaterial, "Suspenso", false);
             FinishGlass(extraRoot.transform);
             FinishDoors(extraRoot.transform);
             if (PoiBuild.recordAll) records.Add(record);

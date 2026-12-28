@@ -108,22 +108,27 @@ def elevador():
     bloco(k, (x0 + 0.24, piso + 0.95, z0 + 0.1), (x1 - 0.24, teto_ - 0.35, z0 + 0.13), 'PlasterCream', solido=False)
     alcapao = (-0.7, 0.7, 14.2, 15.6)
     for s in (-1, 1): (g if s < 0 else k).box((s * 1.5, teto_ - 0.03, 15.4), (0.14, 0.05, 1.4), 'TorchGlow' if s < 0 else 'MetalDark')
-    laje(k, x0, x1, z0, z1, teto_ + 0.12, 0.12, 'MetalPlateDark', (alcapao,), 'PlasterCream', 'BrassDark')
+    laje(k, x0, x1, z0, z1, teto_ + 0.3, 0.3, 'MetalPlateDark', (alcapao,), 'PlasterCream', 'BrassDark')
     for a, b in ((x0, x0 + 0.75), (x1 - 0.75, x1)): bloco(k, (a, piso, z1 - 0.1), (b, teto_, z1), 'BrassDark')
     bloco(k, (x0 + 0.75, piso + 2.75, z1 - 0.1), (x1 - 0.75, teto_, z1), 'BrassDark')
-    for s in (-1, 1): k.box((s * 1.95, teto_ + 0.32, (z0 + z1) / 2), (0.16, 0.36, z1 - z0 + 0.3), 'MetalPlateDark', bevel=0.02)
-    k.box((0, teto_ + 0.6, (z0 + z1) / 2 + 1.0), (4.2, 0.22, 0.3), 'MetalPlateDark', bevel=0.02)
+    for s in (-1, 1): k.box((s * 1.95, teto_ + 0.48, (z0 + z1) / 2), (0.16, 0.36, z1 - z0 + 0.3), 'MetalPlateDark', bevel=0.02)
+    k.box((0, teto_ + 0.77, (z0 + z1) / 2 + 1.0), (4.2, 0.22, 0.3), 'MetalPlateDark', bevel=0.02)
     for s in (-1, 1):
         for z in (13.4, 17.9): k.box((s * 3.42, T + 7.75, z), (0.16, 15.4, 0.16), 'SteelGrayDark')
-        for i in range(6): k.box((s * 3.6, T + 1.4 + i * 2.6, 15.65), (0.36, 0.14, 5.4), 'MetalPlateDark')
-    for x, y in ((-0.35, 7.6), (0.0, 9.4), (0.32, 6.2)): k.path([(x, teto_ + 0.7, 16.7), (x * 1.6, teto_ + 1.6, 16.6), (x * 1.2, y, 16.5), (x * 2.4, y + 0.6, 16.3 + x)], 0.028, 5, 'Rust')
+        for i in range(6): k.box((s * 3.61, T + 1.4 + i * 2.6, 15.65), (0.4, 0.14, 5.4), 'MetalPlateDark')
+    k.box((0, T + 15.32, 16.7), (7.56, 0.32, 0.34), 'MetalPlateDark', bevel=0.02)
+    for x in (-0.35, 0.0, 0.35):
+        k.tube((x, T + 14.95, 16.52), (x, T + 14.95, 16.88), 0.2, None, 12, 'MetalDark')
+        k.tube((x, teto_ + 0.88, 16.7), (x, T + 14.76, 16.7), 0.022, None, 5, 'SteelGrayDark')
     k.box((0, T + 5.6, 12.62), (2.4, 2.2, 0.4), 'ConcreteDark', bevel=0.03)
     for s in (-1, 1):
         k.tube((s * 0.8, T + 6.7, 12.62), (s * 0.8, T + 15.2, 12.62), 0.03, None, 5, 'MetalDark')
         k.box((s * 0.8, T + 15.1, 12.4), (0.16, 0.16, 0.5), 'MetalPlateDark')
     k.solid(k.m, [(x, y, z) for x in (-1.2, 1.2) for y in (T + 4.5, T + 6.7) for z in (12.42, 12.82)])
-    for i in range(30): k.box((3.72, T + 4.0 + i * 0.38, 17.3), (0.05, 0.05, 0.5), 'Hazard')
-    for z in (17.05, 17.55): k.box((3.7, T + 9.6, z), (0.06, 11.6, 0.06), 'Hazard')
+    for i in range(30): k.box((3.3, T + 4.0 + i * 0.38, 17.3), (0.05, 0.05, 0.5), 'Hazard')
+    for z in (17.05, 17.55):
+        k.box((3.3, T + 9.6, z), (0.06, 11.6, 0.06), 'Hazard')
+        for i in range(1, 6): k.box((3.37, T + 1.4 + i * 2.6, z), (0.1, 0.05, 0.05), 'Hazard')
 
 
 def torre_fora():

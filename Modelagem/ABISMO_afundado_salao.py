@@ -69,8 +69,8 @@ def salao():
     for s in (-1, 1):
         torreao(b, s * (X + 0.7), norte + 0.5, 1.75, -10.0, 13.0, 7.2, ((0, 3.4), (s * 72, 6.6), (0, 9.6)), 412 + s, bandeira='CastleBanner')
         torreao(b, s * (X + 0.7), sul - 0.5, 1.5, 3.2, 11.6, 6.0, ((180, 8.0), (s * 108, 8.0)), 414 + s, pe=2.6)
-    for z in (meios[1], meios[4]): lucarna(b, X - 1.4, 11.2, z, 90, 1.5, 1.8, 2.4, seed=round(-z))
-    lucarna(b, -X + 1.4, 11.2, meios[3], -90, 1.5, 1.8, 2.4, seed=417)
+    for z in (meios[1], meios[4]): lucarna(b, X - 1.4, 10.7, z, 90, 1.5, 1.8, 2.4, seed=round(-z), inclina=8.6 / (X + 0.6))
+    lucarna(b, -X + 1.4, 10.7, meios[3], -90, 1.5, 1.8, 2.4, seed=417, inclina=8.6 / (X + 0.6))
     return b
 
 

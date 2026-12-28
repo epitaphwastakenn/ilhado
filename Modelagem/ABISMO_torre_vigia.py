@@ -1,16 +1,18 @@
 from ABISMO_kit import *
 
+estilos['aparelho'] = estilo('sala', base='ConcreteDark', tons=('CastleStone', 'StoneBlock', 'Concrete', 'CastleStone', 'StoneDust'), raros=('StoneBlock', 'Concrete'), tinta=1.0, relevo=0.0, fiada=0.5, pedra=(0.7, 1.5))
+
 niveis = [0.12, 4.4, 8.6, 12.62]
 
 
 def torre_de_vigia(teste=False):
     comeca()
     b = bloco('torre')
-    furos = [dict(furo(0, 0, 1.5, niveis[0], niveis[0] + 2.55, 'porta', folha=True), ang=0)]
+    furos = [dict(furo(0, 0, 1.5, niveis[0], niveis[0] + 2.55, 'porta', folha=True), ang=0, folha_z=-0.56)]
     furos += [dict(furo(0, 0, 0.34, y + 1.0, y + 2.4, 'seteira'), ang=a) for y, a in ((niveis[0], 135), (niveis[0], 225), (niveis[1], 45), (niveis[1], 180), (niveis[1], 315))]
     furos += [dict(furo(0, 0, 0.9, niveis[2] + 0.9, niveis[2] + 2.7, 'janela'), ang=a) for a in (0, 90, 180, 270)]
     voltas = escada_torre(b, 0, 0, 3.8, niveis, ang=62, sentido=1, larg=1.7, ultimo=False, patamar=46)
-    torre(b, 0, 0, 4.7, niveis[0], 12.4, 0.85, None, 0.0, furos, fora='castelo', dentro='sala', topo='ameias', pe=dict(alto=2.0, sai=0.8, fundo=5), frisos=(4.3, 8.5), bandeira=None, seed=5, musgo=1.8, furo_topo=voltas[-1]['furo'])
+    torre(b, 0, 0, 4.7, niveis[0], 12.4, 0.85, None, 0.0, furos, fora='castelo', dentro='aparelho', topo='ameias', pe=dict(alto=2.0, sai=0.8, fundo=5), frisos=(4.3, 8.5), bandeira=None, seed=5, musgo=1.8, furo_topo=voltas[-1]['furo'])
     escada_ate(b, 0, 5.55, 180, -0.2, niveis[0], 2.4)
     for s in (-1, 1): tocha(b, s * 1.5, 2.2, 4.54, 0, 13)
     piso_redondo(b, 0, 0, 4.1, niveis[0], 0.4, 'CastleStoneDark', 24)

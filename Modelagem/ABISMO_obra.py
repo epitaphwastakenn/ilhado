@@ -291,13 +291,15 @@ def oitao(b, x, z, yaw, larg, y, h, t, e, dentro='sala', furos=(), seed=1):
         if f: acaba(b, f, t, ef, ed, rng, True, 'fd')
 
 
-def lucarna(b, x, y, z, yaw, w=1.3, h=1.7, fundo=1.8, e='ardosia', fora='castelo', aceso=True, seed=1):
+def lucarna(b, x, y, z, yaw, w=1.3, h=1.7, fundo=1.8, e='ardosia', fora='castelo', aceso=True, seed=1, inclina=None):
     with b.frame(x, y, z, yaw):
         muro(b, (-w / 2 - 0.25, 0), (w / 2 + 0.25, 0), 0, h, 0.2, [(w / 2 + 0.25, w * 0.72, 0.3, h - 0.12, 'janela')], fora=fora, dentro='liso', seed=seed, fecha=(True, True), solido=False)
-        for s in (-1, 1): b.k.quad(*[(s * (w / 2 + 0.24), yy, zz) for yy, zz in (((0, 0), (0, -fundo), (h, -fundo), (h, 0)) if s > 0 else ((0, -fundo), (0, 0), (h, 0), (h, -fundo)))], estilo(fora)['base'])
+        pe = (lambda zz: 0.0) if inclina is None else (lambda zz: min(h - 0.02, max(0.0, -zz * inclina - 0.06)))
+        for s in (-1, 1): b.k.quad(*[(s * (w / 2 + 0.24), yy, zz) for yy, zz in (((pe(0), 0), (pe(-fundo), -fundo), (h, -fundo), (h, 0)) if s > 0 else ((pe(-fundo), -fundo), (pe(0), 0), (h, 0), (h, -fundo)))], estilo(fora)['base'])
         m = w / 2 + 0.45
+        beira, cume = (fundo, fundo + 0.6) if inclina is None else (min(fundo, (h - 0.12) / inclina + 0.15), min(fundo + 0.6, (h + 0.75) / inclina + 0.15))
         for s in (1, -1):
-            p = [(s * m, h - 0.12, 0.3), (s * m, h - 0.12, -fundo), (0, h + 0.75, -fundo - 0.6), (0, h + 0.75, 0.3)]
+            p = [(s * m, h - 0.12, 0.3), (s * m, h - 0.12, -beira), (0, h + 0.75, -cume), (0, h + 0.75, 0.3)]
             agua(b, *(p if s > 0 else [p[1], p[0], p[3], p[2]]), e, 0.1, None, False, seed + s)
         b.k.tri((-w / 2 - 0.25, h, 0.09), (w / 2 + 0.25, h, 0.09), (0, h + 0.66, 0.09), estilo(fora)['base'])
         b.solido(-w / 2 - 0.25, 0, -fundo, w / 2 + 0.25, h, 0.1)
@@ -388,12 +390,14 @@ def escada(b, x, z, yaw, y0, y1, w=2.0, cor='CastleStoneLight', lado='CastleSton
                     b.d.tijolo(gx - 0.3, yy + alto + 0.35, zz - 0.3, gx + 0.3, yy + alto + 0.47, zz + 0.3, cor)
                     b.d.blob((gx, yy + alto + 0.68, zz), 0.22, cor, 0, smooth=True)
             else:
-                gx = s * (w / 2 - 0.1)
-                for i in range(0, n + 1, 2):
-                    yy, zz = min(H, (i + 0.5) * r), min(L - 0.05, (i + 0.5) * piso)
-                    b.d.tube((gx, yy, zz), (gx, yy + alto, zz), 0.035, None, 4, 'MetalDark' if g == 'ferro' else 'WoodDark', (False, False))
-                b.d.tube((gx, r + alto, 0.1), (gx, H + alto, L), 0.05, None, 5, 'MetalDark' if g == 'ferro' else 'WoodDark')
-                b.casco([(gx + e * 0.05, yy, zz) for e in (-1, 1) for zz, yy in ((0, r * 0.5), (L, H), (L, H + alto), (0, r + alto))])
+                gx, tom_g = s * (w / 2 - 0.1), 'MetalDark' if g == 'ferro' else 'WoodDark'
+                trilho = lambda zz: alto + r * (zz / piso + 0.5)
+                postes = sorted({min(n - 1, i) for i in range(1, n, 2)} | {max(1, n - 2)}) if n > 2 else [n - 1]
+                zs = [(i + 0.5) * piso for i in postes if (i + 0.5) * piso <= L - 0.4] or [(postes[0] + 0.5) * piso]
+                for zz in zs: b.d.tube((gx, (math.floor(zz / piso) + 1) * r - 0.01, zz), (gx, trilho(zz) - 0.02, zz), 0.035, None, 4, tom_g, (False, False))
+                z0, z1 = zs[0] - 0.06, zs[-1] + 0.06
+                b.d.tube((gx, trilho(z0), z0), (gx, trilho(z1), z1), 0.05, None, 5, tom_g)
+                b.casco([(gx + e * 0.05, yy, zz) for e in (-1, 1) for zz, yy in ((z0, trilho(z0) - alto), (z1, trilho(z1) - alto), (z1, trilho(z1)), (z0, trilho(z0)))])
     return L
 
 
@@ -646,8 +650,9 @@ def escada_torre(b, x, z, ri, niveis, ang=0.0, sentido=1, larg=1.6, n=None, giro
                 b.d.tube((p[0], yc + 0.95, p[1]), (q[0], yc + 0.95, q[1]), 0.045, None, 4, 'MetalDark', (False, False))
                 b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 * 0.985 + x * 0.015, yc + 0.5, (p[1] + q[1]) / 2 * 0.985 + z * 0.015)])
             borda = de if sentido > 0 else ate
-            p, q = ponto_em(x, z, borda, r0 - 0.08), ponto_em(x, z, borda, ri - 0.05)
+            p, q = ponto_em(x, z, borda, r0 - 0.08), ponto_em(x, z, borda, ri - 0.22)
             for yy in (0.5, 0.95): b.d.tube((p[0], yc + yy, p[1]), (q[0], yc + yy, q[1]), 0.035, None, 4, 'MetalDark', (False, False))
+            b.d.tube((q[0], yc, q[1]), (q[0], yc + 0.95, q[1]), 0.035, None, 4, 'MetalDark', (False, False))
             b.casco([(w[0], yy, w[1]) for w in (p, q) for yy in (yc, yc + 1.0)] + [((p[0] + q[0]) / 2 + 0.03, yc + 0.5, (p[1] + q[1]) / 2 + 0.03)])
         a = fim + sentido * patamar
     if estreita: b.k.tube((x, niveis[0], z), (x, niveis[-1] + (1.0 if ultimo else 0.0), z), r0 + 0.02, None, 10, 'CastleStone', (False, True), solid=True)

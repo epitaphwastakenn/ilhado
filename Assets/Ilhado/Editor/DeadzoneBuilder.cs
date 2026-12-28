@@ -82,6 +82,7 @@ namespace Ilhado.EditorTools
             var glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             Material glass = Pane(lit);
             Material crystal = Crystal(lit);
+            Material stained = Stained(lit);
             string folder = meshFolder + "/" + theme;
             BuildKit.EnsureFolder(folder);
             GameObject root = BuildKit.NewObject("Zona_" + theme, null, Layers.world);
@@ -125,7 +126,7 @@ namespace Ilhado.EditorTools
                     Mesh mesh = BuildKit.SaveMesh(IsRockSkin(kind) ? IsDeep(theme) ? StoneMesh(model, part, kind + "_" + fields[1]) : RockMesh(part, kind + "_" + fields[1], theme) : part.ToMesh(kind + "_" + fields[1]), folder + "/" + kind + "_" + fields[1] + ".asset");
                     triangles += part.triangles.Length / 3;
                     GameObject piece = BuildKit.NewObject(kind + " " + fields[1], root.transform, Layers.world);
-                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "cristal" ? crystal : WellSkin(kind) ?? (IsDeep(theme) ? StoneSkin(kind) : RockSkin(kind)) ?? lit, kind != "brilho" && kind != "vidro" && !IsWellSkin(kind));
+                    MeshRenderer renderer = BuildKit.AddMesh(piece, mesh, kind == "brilho" ? glow : kind == "vidro" ? glass : kind == "vitral" ? stained : kind == "cristal" ? crystal : WellSkin(kind) ?? (IsDeep(theme) ? StoneSkin(kind) : RockSkin(kind)) ?? lit, kind != "brilho" && kind != "vidro" && kind != "vitral" && !IsWellSkin(kind));
                     if (kind == "terra") earth.Add(piece.GetComponent<MeshFilter>());
                     if (kind == "malha" || IsRockSkin(kind)) renderer.shadowCastingMode = ShadowCastingMode.TwoSided;
                     if (kind == "brilho") pulses.Add(renderer);
@@ -266,6 +267,17 @@ namespace Ilhado.EditorTools
             return BuildKit.SaveAsset(material, AssetPaths.materials + "/VidroDaZona.mat");
         }
 
+        static Material Stained(Material lit)
+        {
+            var material = new Material(lit) { name = "VitralDaZona" };
+            ArtBuilder.SetTransparent(material, new Color(1f, 1f, 1f, 0.58f));
+            material.SetTexture("_EmissionMap", lit.GetTexture("_BaseMap"));
+            material.SetColor("_EmissionColor", new Color(0.55f, 0.55f, 0.55f, 1f));
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            return BuildKit.SaveAsset(material, AssetPaths.materials + "/VitralDaZona.mat");
+        }
+
         static Material Crystal(Material lit)
         {
             var material = new Material(lit) { name = "CristalDaZona" };
@@ -365,6 +377,7 @@ namespace Ilhado.EditorTools
             renderer.sharedMaterial = BuildKit.Load<Material>(AssetPaths.particleMaterial);
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+            if (biome == Biome.Cavern) renderer.maxParticleSize = 0.006f;
             return system;
         }
 

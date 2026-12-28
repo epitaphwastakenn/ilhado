@@ -432,9 +432,17 @@ def pilha_cilindros(p, rng, base=5, comp=1.5, r=0.2, estados='aafaaav'):
 
 
 @trecho
-def tubo_lume(p, rng, pontos=((0, 0, 0), (0, 0, 4)), raio=0.22, estado='azul', cada=2.6, piso=None, teto=None):
+def tubo_lume(p, rng, pontos=((0, 0, 0), (0, 0, 4)), raio=0.22, estado='azul', cada=2.6, piso=None, teto=None, furo=None, luva=0.0, apoio_fim=True):
     cor = cores_lume[estado]
     pts = [Vector(q) for q in pontos]
+    if luva > 0:
+        u = (pts[1] - pts[0]).normalized()
+        c = pts[0] + u * luva
+        p.cano([c - u * 0.2, c + u * 0.2], raio * 1.62, 'MetalDark', 10)
+        for q in (-0.2, 0.2): p.cano([c + u * (q - 0.03), c + u * (q + 0.03)], raio * 1.8, 'SteelGrayDark', 10)
+    if furo is not None:
+        for a, b in zip(pts, pts[1:]):
+            if abs(a.x - b.x) < 1e-3 and abs(a.z - b.z) < 1e-3 and min(a.y, b.y) < furo < max(a.y, b.y): p.torno([(raio * 1.7, furo - 0.02), (raio * 1.7, furo + 0.035), (raio * 1.3, furo + 0.06)], 'MetalDark', 10, (a.x, 0, a.z), liso=False)
     if cor: p.cano(pts, raio * 0.66, cor, 7, raio * 1.2, em='g')
     p.cano(pts, raio * 0.96, 'Glass', 10, raio * 1.5, (False, False), 'v')
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
@@ -447,7 +455,7 @@ def tubo_lume(p, rng, pontos=((0, 0, 0), (0, 0, 4)), raio=0.22, estado='azul', c
             c = a + d * (ini + (fim - ini) * q / n)
             p.cano([c - u * 0.09, c + u * 0.09], raio * 1.18, 'SteelGrayDark', 10)
             p.cano([c - u * 0.035, c + u * 0.035], raio * 1.34, 'AgedGoldDark' if q % 2 else 'MetalPlateDark', 10)
-            if abs(u.y) < 0.5 and 0 < q < n + (i == len(pts) - 2):
+            if abs(u.y) < 0.5 and 0 < q < n + (i == len(pts) - 2 and apoio_fim):
                 if teto is not None: p.cano([c, (c.x, teto, c.z)], 0.018, 'MetalDark', 4)
                 if piso is not None and c.y - piso > raio: p.bloco(c.x - 0.09, piso, c.z - 0.09, c.x + 0.09, c.y - raio * 0.9, c.z + 0.09, 'MetalPlateDark')
     p.soltos = True
@@ -925,8 +933,23 @@ def tanque_lume(p, rng, h=6.4, r=1.5, estado='azul', nivel=0.7):
     for y in (1.4, h * 0.42, h * 0.62, h - 0.85): p.torno([(r * 1.0, y - 0.07), (r * 1.05, y - 0.05), (r * 1.05, y + 0.05), (r, y + 0.07)], 'CastleRoof', 20, liso=False)
     p.bloco(-0.17, y0, r * 0.95, 0.17, y1, r * 1.065, 'MetalDark', 0.01)
     if cor: p.bloco(-0.1, y0 + 0.08, r * 1.05, 0.1, y0 + 0.08 + (y1 - y0 - 0.16) * nivel, r * 1.075, cor, em='g')
-    for i in range(int((h - 1.6) / 0.36)): p.cano([(r * 0.72 - 0.22, 1.4 + i * 0.36, r * 0.8), (r * 0.72 + 0.22, 1.4 + i * 0.36, r * 0.74)], 0.016, 'Hazard', 4)
-    p.cano([(0, 0.8, 0), (0, 0.3, 0), (0, 0.3, r * 1.5)], 0.12, 'MetalPlateDark', 8, 0.2)
+    g = math.radians(42)
+    fora, lado = Vector((math.sin(g), 0, math.cos(g))), Vector((math.cos(g), 0, -math.sin(g)))
+    eixo_ = fora * (r + 0.2)
+    topo_ = h - 0.8
+    for s in (-1, 1):
+        c = eixo_ + lado * s * 0.23
+        fim = fora * r * 0.86 + lado * s * 0.23
+        p.cano([(c.x, -0.05, c.z), (c.x, topo_ + 0.6, c.z), (fim.x, h - 0.4, fim.z)], 0.024, 'SteelGrayDark', 6, 0.12)
+        p.torno([(0.05, -0.05), (0.05, 0.02)], 'MetalDark', 6, (c.x, 0, c.z), liso=False)
+        for y in (1.4, h * 0.42, h * 0.62, topo_ - 0.05):
+            p.cano([(c.x, y, c.z), tuple(c - fora * 0.24 + Vector((0, y, 0)))], 0.018, 'SteelGrayDark', 4)
+    for i in range(int((topo_ - 0.3) / 0.3)):
+        y = 0.3 + i * 0.3
+        a, b = eixo_ - lado * 0.23, eixo_ + lado * 0.23
+        p.cano([(a.x, y, a.z), (b.x, y, b.z)], 0.016, 'Hazard', 4)
+    p.cano([(0, 0.8, 0), (0, 0.3, 0), (0, 0.3, r * 1.25), (0, -0.35, r * 1.25)], 0.12, 'MetalPlateDark', 8, 0.2)
+    p.torno([(0.22, -0.05), (0.22, 0.05), (0.16, 0.07)], 'MetalDark', 10, (0, 0, r * 1.25), liso=False)
     p.casco([(math.cos(math.tau * i / 10) * r, y, math.sin(math.tau * i / 10) * r) for i in range(10) for y in (0, h)])
     p.soltos = True
 
@@ -934,4 +957,4 @@ def tanque_lume(p, rng, h=6.4, r=1.5, estado='azul', nivel=0.7):
 catalogo['cadeira_giratoria'] = cadeira_leve
 nobres.add('vagonete')
 inteiras.update({'malote', 'prateleira_quatro', 'cadeira_leve', 'mostrador_elevador', 'painel_subidas', 'lugar_na_fila', 'tela_projecao', 'sinoptico', 'cesto_roupa', 'quadro_lampadas', 'cilindro_lume', 'vela_eterna', 'registrador', 'monte_papel', 'mural_velas', 'mesa_luz', 'decalque', 'raiox_elmo', 'lembrancas', 'dias_sem_subir', 'corte_caverna', 'relogio_ponto', 'mesa_dupla', 'tubo_lume', 'projetor'})
-Kit.entram |= {'tubo_lume', 'escora', 'monte_papel', 'amarras', 'trilho_teto'}
+Kit.entram |= {'tubo_lume', 'escora', 'monte_papel', 'amarras', 'trilho_teto', 'para_choque', 'placa_giratoria'}

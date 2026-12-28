@@ -24,7 +24,6 @@ def corredor_u1():
     P.papeis(-8.4, y, 10.0, 0, r=1.1, n=9, seed=50)
     P.papeis(11.0, y, 10.6, 0, r=0.9, n=6, seed=51)
     cacho(20.6, y, 9.4, 0, seed=9, h=1.1, n=6)
-    fixa('veias', 'corredor_u1', 'n', 20.6, 1.7, seed=9, r=1.3, superficie='parede')
 
 
 @quarto
@@ -53,7 +52,6 @@ def controle():
     par('rack', 'controle', 'l', 1.5, 0.4, n=3, ligado=True, seed=2)
     par('rack', 'controle', 'o', 1.5, 0.4, n=3, ligado=False, seed=3)
     carta(3, painel)
-    veias(-6.0, salas['controle'].topo, -4.2, 0, seed=11, r=2.2, superficie='teto')
     lasca_janela(-3.0, y, -6.2)
 
 
@@ -206,8 +204,6 @@ def dorm_3():
     poe('beliche', 0.7, y, 2.0, 90, seed=7, manta='CastleBanner', arrumada=False)
     espinho(4.6, y, 6.0, 0, seed=9, h=2.6, n=6, r=0.34)
     crosta(3.4, y, 5.2, 0, seed=16, r=1.4)
-    fixa('veias', 'dorm_3', 'l', 5.6, 1.5, seed=8, r=1.4, superficie='parede')
-    veias(4.0, salas['dorm_3'].topo, 5.4, 0, seed=12, r=1.6, superficie='teto')
     par('armario_metal', 'dorm_3', 'n', 3.2, n=3, portas='fea', cor='LabTeal', seed=23)
     par('mesa_escritorio', 'dorm_3', 'o', 5.4, seed=66, itens=('papel', 'caneca'))
     P.mala(0.6, y, 7.2, 20, seed=2)

@@ -64,7 +64,7 @@ def fosso():
     for px, pz, yaw, tipo, alto in ((-2.9, -1.4, 12, 'a', 11.6), (2.9, 1.4, -12, 'b', 23.0)):
         b.marca('movel', 'cast_contrapeso_' + tipo, px, teto_galeria, pz, yaw, 1, 0.5 if tipo == 'a' else 0.3, 11 if tipo == 'a' else 14)
         b.solido(px - 0.85, teto_galeria - alto - 3.1, pz - 0.85, px + 0.85, teto_galeria - alto - 0.3, pz + 0.85)
-    for px, y, pz, yaw in ((-5.72, -5.4, 4.3, 90), (5.72, -11.6, -3.1, -90), (-5.72, -22.0, 4.3, 90), (5.72, -32.4, -4.3, -90), (5.72, -37.2, 4.3, -90)): tocha(b, px, y, pz, yaw, 10)
+    for px, y, pz, yaw in ((-5.785, -5.4, 4.3, 90), (5.785, -11.6, -3.1, -90), (-5.785, -22.0, 4.3, 90), (5.785, -32.4, -4.3, -90), (5.785, -37.2, 4.3, -90)): tocha(b, px, y, pz, yaw, 10)
     luz(b, 0, fundo + 2.4, 0, 'LumeCyan', 17, 3.0, 0.03, 0.5)
     return b
 

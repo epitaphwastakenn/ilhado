@@ -119,17 +119,17 @@ namespace Ilhado
                     patches.Add(new TerrainPatch { center = center, height = site.level, paintRadius = radius * 0.72f, style = GroundStyle.Concrete });
                     break;
                 case PoiKind.BossArena:
-                    patches.Add(new TerrainPatch { center = center, flatRadius = radius, blend = 10f, height = site.level, flatten = true, paintRadius = radius * 0.9f, style = GroundStyle.Arena });
+                    patches.Add(new TerrainPatch { center = center, flatRadius = radius, blend = 10f, height = site.level - TerrainGenerator.pieceSettle, flatten = true, paintRadius = radius * 0.9f, style = GroundStyle.Arena });
                     break;
                 case PoiKind.Trader:
                     if (site.layout == innerTrader) break;
-                    patches.Add(new TerrainPatch { center = center, flatRadius = radius, blend = 9f, height = site.level, flatten = true, paintRadius = radius * 0.66f, style = GroundStyle.Yard });
+                    patches.Add(new TerrainPatch { center = center, flatRadius = radius, blend = 9f, height = site.level - TerrainGenerator.pieceSettle, flatten = true, paintRadius = radius * 0.66f, style = GroundStyle.Yard });
                     break;
                 case PoiKind.DeadZone:
                     patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(PoiKind.DeadZone) ? DeadzoneGround.flat : radius * 0.9f, blend = DeadzoneGround.blend, height = site.level, flatten = true });
                     break;
                 default:
-                    patches.Add(new TerrainPatch { center = center, flatRadius = site.cavern == "veu" ? 13f : radius * 0.82f, blend = 9f, height = site.level, flatten = true, paintRadius = 0f, style = GroundStyle.None });
+                    patches.Add(new TerrainPatch { center = center, flatRadius = site.cavern == "veu" ? 13f : radius * 0.82f, blend = 9f, height = site.level - TerrainGenerator.pieceSettle, flatten = true, paintRadius = 0f, style = GroundStyle.None });
                     break;
             }
         }

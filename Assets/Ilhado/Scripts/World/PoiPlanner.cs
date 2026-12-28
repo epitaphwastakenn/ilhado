@@ -607,7 +607,7 @@ namespace Ilhado
             }
             else
             {
-                patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(info.kind) ? DeadzoneGround.flat : info.radius * spec.flat, blend = spec.blend, height = site.level, flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
+                patches.Add(new TerrainPatch { center = center, flatRadius = WideZone(info.kind) ? DeadzoneGround.flat : info.radius * spec.flat, blend = spec.blend, height = site.level - (settings.biome == Biome.Cavern && info.kind != PoiKind.DeadZone ? TerrainGenerator.pieceSettle : 0f), flatten = true, paintRadius = info.radius * spec.paint, style = spec.style });
             }
             if (info.kind == PoiKind.Airfield) PoiAirfield.Pave(site, patches);
             switch (info.kind)

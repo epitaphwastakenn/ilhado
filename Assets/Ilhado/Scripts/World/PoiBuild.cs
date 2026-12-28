@@ -123,6 +123,7 @@ namespace Ilhado
         public readonly MeshKit glow = new MeshKit();
         public readonly MeshKit panes = new MeshKit();
         public readonly MeshKit stained = new MeshKit();
+        public readonly MeshKit shadeless = new MeshKit { shared = true };
         public readonly List<Detail> details = new List<Detail>();
         int detailDepth;
         int pieceDepth;
@@ -171,6 +172,7 @@ namespace Ilhado
             glow.Clear();
             panes.Clear();
             stained.Clear();
+            shadeless.Clear();
             kit = main;
             details.Clear();
             detailDepth = 0;
@@ -213,6 +215,7 @@ namespace Ilhado
             glow.matrix = frame;
             panes.matrix = frame;
             stained.matrix = frame;
+            shadeless.matrix = frame;
         }
 
         public Vector3 World(Vector3 local) => frame.MultiplyPoint3x4(local);
@@ -432,6 +435,15 @@ namespace Ilhado
             if (fineInside.vertexCount > 0) details.Add(new Detail { kit = fineInside, center = World(localCenter), size = Mathf.Min(size, fineSize) });
             fineInside = null;
             kit = main;
+        }
+
+        public FineScope Shadeless()
+        {
+            var scope = new FineScope(this, kit);
+            if (recordAll || kit != main) return scope;
+            shadeless.matrix = kit.matrix;
+            kit = shadeless;
+            return scope;
         }
 
         public FineScope Fine(Vector3 local)

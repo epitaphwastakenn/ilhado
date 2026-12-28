@@ -270,6 +270,7 @@ namespace Ilhado
             const float x = 4.6f;
             const float z = -3.4f;
             const float link = 9.5f;
+            using (b.Shadeless())
             using (b.Group("Coluna da sonda", PartRole.Structure))
             {
                 float top = roof + 34f;

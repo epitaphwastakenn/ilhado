@@ -677,9 +677,10 @@ def quadro_memoria(p, rng, texto='FUNDAÇÃO', n=0, w=1.9, h=1.25):
         p.anel((meio, y0 + 0.42, z + 0.0065), 0.15, 0.21, 'CharLeatherDark', 16)
         for i in range(3): f([(meio - 0.32 + i * 0.09, y0 + 0.1), (meio - 0.27 + i * 0.09, y0 + 0.1), (meio - 0.27 + i * 0.09, y0 + 0.26), (meio - 0.32 + i * 0.09, y0 + 0.26)], 'RootDark', 2)
     else:
-        for i in range(6): f([(meio - 0.42 + i * 0.13, y0 + 0.08), (meio - 0.35 + i * 0.13, y0 + 0.08), (meio - 0.35 + i * 0.13, y0 + 0.27), (meio - 0.42 + i * 0.13, y0 + 0.27)], 'RootDark', 2)
-        f([(meio + 0.4, y0 + 0.08), (meio + 0.46, y0 + 0.08), (meio + 0.46, y0 + 0.33), (meio + 0.4, y0 + 0.33)], 'Black', 2)
-        f([(meio + 0.3, y0 + 0.36), (meio + 0.56, y0 + 0.36), (meio + 0.5, y0 + 0.43), (meio + 0.43, y0 + 0.455), (meio + 0.36, y0 + 0.43)], 'Black', 2)
+        b = (x1 - x0) / 2 - 0.03
+        for i in range(5): f([(meio - b + i * 0.13, y0 + 0.08), (meio - b + 0.07 + i * 0.13, y0 + 0.08), (meio - b + 0.07 + i * 0.13, y0 + 0.27), (meio - b + i * 0.13, y0 + 0.27)], 'RootDark', 2)
+        f([(meio + b - 0.12, y0 + 0.08), (meio + b - 0.07, y0 + 0.08), (meio + b - 0.07, y0 + 0.33), (meio + b - 0.12, y0 + 0.33)], 'Black', 2)
+        f([(meio + b - 0.22, y0 + 0.36), (meio + b, y0 + 0.36), (meio + b - 0.05, y0 + 0.43), (meio + b - 0.095, y0 + 0.455), (meio + b - 0.17, y0 + 0.43)], 'Black', 2)
     for i in range(7): p.face([(x, y, 0.049) for x, y in ((-w / 2 + 0.14, h / 2 - 0.38 - i * 0.1), (-w / 2 + 0.6 - 0.14 * (i % 3 == 2), h / 2 - 0.38 - i * 0.1), (-w / 2 + 0.6 - 0.14 * (i % 3 == 2), h / 2 - 0.355 - i * 0.1), (-w / 2 + 0.14, h / 2 - 0.355 - i * 0.1))], 'KhakiDark')
 
 

@@ -18,8 +18,8 @@ def ferraria_sul():
     escada(b, x0 + t + 0.8, -19.4 - Le, 0, 0.03, f1, 1.5, 'WoodLight', 'WoodDark', (None, 'madeira'), 0.28, False, 0.225)
     gradil(b, (x0 + t + 1.62, -19.4 - Le + 1.4), (x0 + t + 1.62, -19.5), f1, 0.95, 'WoodDark')
     vigamento(b, x0 + t + 1.7, x1 - t, z0 + t, z1 - t, f1 - 0.2, 'z', 1.5, 0.22, 0.2)
-    telhado(b, a0, a1, z0, z1, beiral, 4.0, 'z', 'telha', 0.45, 'reboco', 0.3, falhas=[(1, 1.6, 2.4, 1.2, 3.8)], seed=123, dentro='reboco', ponta=False)
-    tesouras(b, a0, a1, z0, z1, beiral, 4.0, 'z', 2.3)
+    telhado(b, a0, a1, z0, z1, beiral, 4.0, 'z', 'telha', 0.45, 'reboco', 0.3, seed=123, dentro='reboco', ponta=False)
+    tesouras(b, a0 - 0.1, a1 + 0.1, z0, z1, beiral, 4.0, 'z', 2.3)
     chamine(b, -5.4, 0.0, -26.2, 11.6, 1.3, 0.9, seed=14)
     balanco(b, -1, z0, z1, -x0)
     varanda(b, -6.8, f1, z1, 0, 3.0, 1.3)
@@ -62,11 +62,11 @@ def ruina_sul():
     hera(b, 3.62, 3.2, -20.0, -90, 2.0, 2.2, 133)
     cogumelos(b, 8.9, 0.03, -18.9, 0.4, 5, 0.35, 134, alcance=4)
     b2 = bloco('terracosul')
-    balaustrada(b2, [(6.0, -22.6), (6.0, -26.9)], 0.02, passo=0.42)
-    balaustrada(b2, [(5.7, -22.5), (3.98, -22.5), (3.98, -26.2)], 0.02, passo=0.42)
+    balaustrada(b2, [(6.0, -22.6), (6.0, -26.9)], 0.005, passo=0.42)
+    balaustrada(b2, [(5.7, -22.5), (3.98, -22.5), (3.98, -26.2)], 0.005, passo=0.42)
     lanterna(b2, 3.9, 2.62, -27.4, 90, 'poste', alcance=9, forca=1.8)
-    balaustrada(b2, [(-6.0, -16.0), (-3.7, -16.0)], 0.02, passo=0.42)
-    balaustrada(b2, [(3.7, -16.0), (6.0, -16.0)], 0.02, passo=0.42)
+    balaustrada(b2, [(-6.0, -16.0), (-3.7, -16.0)], 0.005, passo=0.42)
+    balaustrada(b2, [(3.7, -16.0), (6.0, -16.0)], 0.005, passo=0.42)
 
 
 def elevador():
@@ -111,21 +111,22 @@ def elevador():
             b.d.tube((sx * X, topo + 1.7, 0.2), (sx * X, topo, 0.2), 0.03, None, 4, 'MetalDark', (False, False))
     gaiola(b, poco_x + 1.45, -17.2, poco_z, 0, 9, aberta=False, quebrada=True)
     for q in range(3): b.d.path([(poco_x + 1.45 + 0.1 * q, topo, poco_z), (poco_x + 1.4 + 0.25 * q, topo - 5 - q * 2, poco_z + 0.2 * q), (poco_x + 1.2 + 0.4 * q, topo - 8 - q * 3.1, poco_z + 0.3)], 0.022, 4, 'DrillIron', smooth=False)
-    b.marca('elevador', 'ponte_gaiola', poco_x - 1.45, 0, poco_z, 180, -fundo, 2.1, 9)
+    b.marca('elevador', 'ponte_gaiola', poco_x - 1.45, 0.05, poco_z, 180, -fundo, 2.1, 9)
     k = b.k
     x0, x1, z0, z1 = poco_x - 3.2, poco_x + 3.2, -29.2, poco_z - 1.45
     for i in range(8):
         a, c = z0 + (z1 - z0) * i / 8, z0 + (z1 - z0) * (i + 1) / 8
-        k.tijolo(x0, -0.1, a + 0.01, x1, 0.0, c - 0.01, 'MetalPlateDark' if i % 2 else 'SteelGrayDark')
+        k.tijolo(x0, -0.06, a + 0.01, x1, 0.05, c - 0.01, 'MetalPlateDark' if i % 2 else 'SteelGrayDark')
     for x in (x0 + 0.1, (x0 + x1) / 2, x1 - 0.1):
-        k.tijolo(x - 0.09, -0.55, z0, x + 0.09, -0.1, z1, 'Rust')
+        k.tijolo(x - 0.09, -0.55, z0, x + 0.09, -0.06, z1, 'Rust')
         k.tube((x, -4.6, z0 + 2.6), (x, -0.5, z1 - 0.8), 0.11, None, 4, 'DrillIron', (False, False), False)
-    b.solido(x0, -0.4, z0, x1, 0.0, z1)
+    b.solido(x0, -0.4, z0, x1, 0.05, z1)
     for a, c in (((x0, z0 + 1.2), (x0, z1)), ((x1, z1), (x1, z0 + 1.2))):
-        gradil(b, a, c, 0.0, 1.05, 'DrillPaint', 0.9)
-    gradil(b, (poco_x + 0.05, z1 + 0.05), (x1, z1 + 0.05), 0.0, 1.05, 'DrillPaint', 0.6)
-    fita_zebrada(b, (poco_x + 0.2, 0, z1 - 0.5), (x1 - 0.2, 0, z1 - 0.5))
-    trilhos(b, [(15.0, -36.6), (18.4, -34.0), (19.55, -30.0), (19.55, z1 + 0.2)], y=0.045)
+        gradil(b, a, c, 0.05, 1.05, 'DrillPaint', 0.9)
+    gradil(b, (poco_x + 0.05, z1 + 0.05), (x1, z1 + 0.05), 0.05, 1.05, 'DrillPaint', 0.6)
+    fita_zebrada(b, (poco_x + 0.2, 0.05, z1 - 0.5), (x1 - 0.2, 0.05, z1 - 0.5))
+    trilhos(b, [(15.0, -36.6), (18.4, -34.0), (19.55, -30.0), (19.55, z0 - 0.05)], y=0.045, dormentes=0.7)
+    trilhos(b, [(19.55, z0 - 0.05), (19.55, z1 + 0.2)], y=0.05)
 
 
 def gaiola(b, x, y, z, yaw=0, tomba=0, aberta=True, quebrada=False, camada='k'):
@@ -184,7 +185,7 @@ def patio_mina():
     X0, X1, Z0, Z1 = x0 + t / 2, x1 - t / 2, z0 + t / 2, z1 - t / 2
     paredes(c, ret(X0, X1, Z0, Z1), 0, h, t, [furo(-19.4, Z1, 1.4, 0, 2.4, 'porta'), furo(X1, -36.6, 1.1, 1.0, 2.4, 'quebrada')] + [furo(x, Z1, 2.4, 0, 2.7, 'arco', larg=0.22) for x in (-28.0, -24.8)], fora='castelo', dentro='sala', cunhal=0.6, seed=341, musgo=1.6, ruinas={1: [(0, 3.6), (0.5, 3.6), (1, 2.4)], 2: [(0, 2.4), (0.2, 1.2), (0.45, 3.6), (1, 3.6)]})
     telhado(c, x0, x1, z0, z1, h, 3.6, 'x', 'telha_madeira', 0.5, 'castelo', t, falhas=[(1, 3.4, 3.0, 0.9, 3.4), (-1, 4.4, 2.6, 0.4, 2.8)], seed=342, ponta=False)
-    tesouras(c, x0, x1, z0, z1, h, 3.6, 'x', 2.6)
+    tesouras(c, x0, x1, z0 - 0.1, z1 + 0.1, h, 3.6, 'x', 2.6)
     for x in (-26.4, -23.2, -21.4): muro(c, (x, z0 + t), (x, -35.4), 0, 1.3, 0.16, (), fora='tabua', dentro='tabua', seed=round(-x))
     i = bloco('estrebaria1')
     for x, z, yaw in ((-28.4, -38.6, 10), (-27.6, -38.0, 60), (-25.0, -38.8, -20)): feno(i, x, 0, z, 1.0, yaw)

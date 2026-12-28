@@ -20,12 +20,12 @@ def torre_meio():
         muro(b, a, c, 0, andar1 - 0.35, 0.7, [((z + 5.6) if s < 0 else (5.6 - z), w, 0.0, 2.4, 'porta') for z, w in portas], fora='castelo', dentro='castelo', seed=60 + s, tampa=False)
     berco(b, -3.4, 3.4, -5.6, 5.6, 2.5, 3.4, 'z', 'CastleStoneDark', 'CastleStoneLight', 8, 2.8)
     laje(b, -6.2, -4.1, -5.6, 5.6, 0.0, 0.5, 'CastleStoneDark', piso='laje', seed=5)
-    laje(b, 4.1, 6.2, -5.6, 5.6, 0.0, 0.5, 'CastleStoneDark', furos=[(4.15, 6.25, -0.35, 4.15)], piso='laje', seed=6)
+    laje(b, 4.1, 6.2, -5.6, 5.6, 0.0, 0.5, 'CastleStoneDark', furos=[(4.15, 5.85, -0.35, 4.15)], piso='laje', seed=6)
     laje(b, -4.1, 4.1, -torre_z, torre_z, 0.0, 0.5, 'CastleStoneDark', piso='rua', seed=7)
     escada(b, -5.15, -4.2, 0, 0, andar1, 1.9, 'CastleStone', 'CastleStoneDark', espelho=0.23, piso=0.28, cheia=True)
     escada(b, 5.0, 4.15 - 15 * 0.3, 0, galeria, 0, 1.6, 'CastleStone', 'CastleStoneDark', (None, None), espelho=0.221, cheia=False)
     gradil(b, (4.2, -0.35), (6.2, -0.35), 0)
-    laje(b, -6.2, 6.2, -5.6, 5.6, andar1, 0.4, 'CastleStoneDark', furos=[(-6.25, -4.15, 1.0, 4.2)], piso='laje', seed=8)
+    laje(b, -6.2, 6.2, -5.6, 5.6, andar1, 0.4, 'CastleStoneDark', furos=[(-6.15, -4.15, 1.0, 4.2)], piso='laje', seed=8)
     gradil(b, (-4.15, 4.2), (-4.15, 1.0), andar1)
     gradil(b, (-4.15, 1.0), (-6.2, 1.0), andar1)
     escada(b, 5.3, -4.0, 0, andar1, andar2, 1.7, 'CastleStoneLight', 'CastleStone', ('ferro', None), cheia=False)
@@ -47,7 +47,9 @@ def torre_meio():
         sacada(b, s * torre_x, andar2, 0, 90 * s, 4.2, 1.7)
         with b.frame(0, 0, s * torre_z, 0 if s > 0 else 180):
             escudo(b, 0, andar2 + 2.4, 0.06, 0, 1.9)
-            for q in (-1, 1): estandarte(b, q * 5.1, andar2 - 0.7 if q * s > 0 or s < 0 else andar2 - 1.2, 0, 0, 1.5, 5.6, seed=5 + q)
+            for q in (-1, 1):
+                if s > 0 and q < 0: continue
+                estandarte(b, q * 5.1, andar2 - 0.7 if q * s > 0 or s < 0 else andar2 - 1.2, 0, 0, 1.5, 5.6, seed=5 + q)
             for q in (-1, 1): tocha(b, q * 4.3, 3.0, 0.02, 0, 12, seed=q + 3)
     luz(b, 0, 4.6, 0, 'TorchGlow', 12, 1.8, 0.1)
     return b

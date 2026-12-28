@@ -128,6 +128,7 @@ namespace Ilhado
                 drive.useGravity = false;
                 float level = i == 0 ? 0f : height;
                 piece.transform.localPosition = new Vector3(i == 0 ? -side : side, level, 0f);
+                PoiAbismo.Unshade(piece);
                 cabins[i] = new Cabin { body = piece.transform, level = level };
             }
         }

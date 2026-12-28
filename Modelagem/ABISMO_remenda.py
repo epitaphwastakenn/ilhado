@@ -59,7 +59,7 @@ class Remendo(Detector):
 def origem(partes, c):
     dono, linha, fica = [], [], []
     for i, p in enumerate(partes):
-        if p.tipo not in ('malha', 'brilho', 'vidro', 'cristal', 'terra', 'rocha') or not len(p.t): continue
+        if p.tipo not in ('malha', 'brilho', 'vidro', 'vitral', 'cristal', 'terra', 'rocha', 'agua') or not len(p.t): continue
         q = (p.v['p'].astype(np.float64) + p.pivo)[p.t]
         dono.append(np.full(len(p.t), i))
         linha.append(np.arange(len(p.t)))

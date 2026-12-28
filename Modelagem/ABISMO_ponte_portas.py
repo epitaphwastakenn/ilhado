@@ -22,15 +22,15 @@ def portao_norte():
         berco(b, -larg + 0.3, larg - 0.3, -m + 1.4, m - 1.4, 2.3, 3.6, 'z', 'CastleStoneDark', 'CastleStone', 8, 2.4)
         laje(b, -larg - 1.6, larg + 1.6, -m + 0.5, m - 0.5, ronda, 0.35, 'CastleStoneDark', piso='laje', seed=71)
         laje(b, -larg - 1.2, larg + 1.2, -m + 0.5, m - 0.5, topo1, 0.35, 'CastleStoneDark', piso='laje', seed=72)
-        for zz, vira in ((m, 1), (-m, -1)):
+        for zz, vira in ((m - 0.4, 1), (0.4 - m, -1)):
             p = [(-larg - 1.4, zz), (larg + 1.4, zz)][::vira]
             matacaes(b, p, topo1, 0.5, 0.95, 1.0, fechado=False)
             ameias(b, p, topo1 + 0.2, 0.22, 0.45, fechado=False, seed=73)
         rastrilho(b, 0, 0, m - 1.75, 0, vao + 0.2, alto + 0.6, 4.3)
         folhas_portao(b, 0, 0, m - 2.6, 180, vao, alto - 0.3, 88)
         for s in (-1, 1):
-            estandarte(b, s * 3.85, topo1 - 1.1, m, 0, 1.15, 5.4, seed=9 + s)
-            tocha(b, s * 3.9, 2.9, m - 0.28, 0, 12, seed=s + 2)
+            estandarte(b, s * 3.85, topo1 - 1.1, m - 0.4, 0, 1.15, 5.4, seed=9 + s)
+            tocha(b, s * 3.9, 2.9, m - 0.4, 0, 12, seed=s + 2)
         escudo(b, 0, topo1 - 2.2, m + 0.03, 0, 1.6)
         lapide(b, ['QUEM LEVA A LUZ PASSA'], 0, 6.72, m + 0.08, 0, 0.3, cor='CastleStone', moldura_='CastleStoneLight', brilha='LumeCyan')
         with b.frame(0, 0, -m, 180): escudo(b, 0, topo1 - 2.5, 0.03, 0, 1.3, 'CastleRoof', 'CastleStoneLight')
@@ -41,7 +41,7 @@ def portao_norte():
             for s in (-1, 1): corrente_ferro(i, (s * 1.1, ronda + 1.1, 0.8), (s * 1.1, ronda + 1.1, m - 1.4), 0.24, camada='m')
             suporte_armas(i, -2.8, ronda, -1.9, 0, 1.8, 7)
             for q in range(4): barril(i, 2.0 + 0.7 * (q % 2), ronda, -2.4 + 0.65 * (q // 2), s=0.8, aberto=q == 1)
-            caixa(i, 3.0, ronda, 0.6, -90, 'castelo')
+            caixa(i, 0.6, ronda, -2.25, 0, 'castelo')
             saque(i, -1.6, ronda, 1.9, 0, 'Armory')
             luz(i, 0, ronda + 3.4, -0.6, 'TorchGlow', 9, 1.7, 0.1)
             posto(i, -1.8, ronda, -0.6, 0, 'armadura_oca', 8)
@@ -118,11 +118,10 @@ def quartel():
     muro(b, (-29.4, z0 + t), (-29.4, z1 - t), 0.05, f1 - 0.25, 0.3, [(2.4, 1.3, 0.05, 2.4, 'arco')], fora='reboco', dentro='reboco', seed=243, tampa=False)
     telhado(b, x0 - 0.3, x1 + 0.3, z0 - 0.3, z1 + 0.3, h1, 4.4, 'x', 'ardosia', 0.5, 'reboco_creme', 0.3, seed=83, dentro='reboco')
     tesouras(b, x0, x1, z0 - 0.3, z1 + 0.3, h1, 4.4, 'x', 2.8)
-    for x in (-33.2, -25.0): lucarna(b, x, h1 + 1.1, z0 + 0.75, 180, 1.2, 1.4, 1.7, seed=round(-x))
-    chamine(b, -36.0, h1 + 1.0, 37.6, 4.2, 1.0, 0.9, seed=11)
+    chamine(b, -36.0, h1 + 4.4 - 1.1 * 0.4 - 0.03, (z0 + z1) / 2, 1.6, 1.0, 0.8, seed=11)
     varanda(b, -29.0, f1 + 0.05, z0 - 0.3, 180, 2.8, 1.3, teto=False)
     i = bloco('quartel1')
-    lareira(i, -36.5, 0.05, 37.4, 90, 2.0, 3.3, 0.75)
+    lareira(i, -36.5, 0.05, 37.4, 90, 2.0, 3.35, 0.75)
     mesa_longa(i, -33.0, 0.05, 35.0, 0, 4.4, 1.1, True, 9, toalha='CastleBannerDark')
     banco(i, -33.0, 0.05, 34.1, 0, 3.8)
     banco(i, -33.0, 0.05, 35.9, 0, 3.8)
@@ -134,7 +133,7 @@ def quartel():
     suporte_armas(i, -26.0, 0.05, 37.0, 180, 2.0, 5)
     suporte_armas(i, -28.6, 0.05, 36.6, 90, 1.8, 8)
     armadura(i, -22.0, 0.05, 33.2, -60, 1.0, 'alabarda', 'ClothNavy', seed=3)
-    escudos_parede(i, -24.4, 1.7, z0 + t, 0, 2)
+    escudos_parede(i, -25.4, 1.7, z0 + t, 0, 2)
     lanterna(i, -25.4, 2.35, 35.0, tipo='teto', haste=0.96, alcance=9)
     saque(i, -25.0, 0.05, 33.4, 0, 'Armory')
     area('quartel1', -29, 0.05, 35.9, 16, 3.4, 7.4)
@@ -160,8 +159,8 @@ def arsenal():
     laje(b, x0, x1, z0, z1, 0.05, 0.3, 'CastleStoneDark', piso='laje', seed=91)
     muro(b, (29.6, z1 - t), (29.6, z0 + t), 0.05, h, 0.35, [(2.6, 1.3, 0.05, 2.4, 'porta', )], fora='sala', dentro='sala', seed=252, tampa=False)
     telhado(b, x0, x1, z0, z1, h, 4.0, 'x', 'ardosia', 0.55, 'castelo', t, seed=93)
-    tesouras(b, x0 + 0.5, x1 - 0.5, z0 + 0.2, z1 - 0.2, h, 4.0, 'x', 3.0)
-    chamine(b, 21.4, h + 0.6, z1 - 0.7, 5.6, 1.3, 1.0, seed=12, vasos=2)
+    tesouras(b, x0 + 0.5, x1 - 0.5, z0 + 0.1, z1 - 0.1, h, 4.0, 'x', 3.0)
+    chamine(b, 21.4, 4.25, z1 - t - 0.45, 3.4, 1.0, 0.9, seed=12, vasos=2)
     i = bloco('arsenal1')
     forja(i, 21.4, 0.05, z1 - t, 180, 2.3, True, 4.2)
     bigorna(i, 21.6, 0.05, 36.4, 20)
@@ -180,6 +179,7 @@ def arsenal():
     armadura(i, 33.4, 0.05, 34.0, -45, 1.0, 'machado', 'ClothNavy', seed=8)
     suporte_armas(i, 32.0, 0.05, z1 - 0.8, 180, 1.8, 18)
     lanterna(i, 32.0, 3.0, 36.2, tipo='teto', haste=4.72, alcance=8.5)
+    lanterna(i, 25.1, 3.0, 36.3, tipo='teto', haste=4.5, alcance=10)
     saque(i, 32.0, 0.05, 36.6, 0, 'Armory')
     area('arsenal1', 26.6, 0.05, 36.3, 16, 4.4, 6.6, 0, True)
 
@@ -232,7 +232,8 @@ def portao_sul():
     fs = [furo(0, z, 6.0, 0, 5.6, 'portal', larg=0.46, flecha=3.6) for z in (Z0, Z1)]
     for s in (-1, 1):
         fs += [furo(s * X, -48.6, 0.24, 1.4, 2.9, 'seteira'), furo(s * X, -43.4, 0.24, 1.4, 2.9, 'seteira'), furo(s * X, -46.1, 1.2, ronda, ronda + 2.3, 'porta'), furo(s * X, -46.1, 1.0, alto2 + 1.0, alto2 + 3.0, 'janela')]
-        fs += [furo(s * 2.7, Z0, 1.0, ronda + 1.2, ronda + 3.4, 'janela'), furo(s * 2.7, Z1, 1.0, ronda + 1.2, ronda + 3.4, 'janela'), furo(s * 3.4, Z0, 0.9, alto2 + 1.0, alto2 + 3.2, 'vazia'), furo(s * 3.4, Z1, 0.9, alto2 + 1.0, alto2 + 3.2, 'vazia')]
+        fs += [furo(s * 3.85, Z0, 0.9, ronda + 1.2, ronda + 3.4, 'janela'), furo(s * 3.4, Z0, 0.9, alto2 + 1.0, alto2 + 3.2, 'vazia'), furo(s * 3.4, Z1, 0.9, alto2 + 1.0, alto2 + 3.2, 'vazia')]
+        if s < 0: fs.append(furo(s * 2.7, Z1, 1.0, ronda + 1.2, ronda + 3.4, 'janela'))
     fs += [furo(0, Z0, 1.3, alto2 + 1.0, alto2 + 3.6, 'vazia')]
     paredes(b, ret(-X, X, Z0, Z1), 0, topo, t, fs, fora=[(ronda, 'forte'), (None, 'castelo')], dentro='sala', cunhal=1.1, seed=261, musgo=2.2, tampa=False)
     talude(b, ret(-x, x, z0, z1), -0.6, 1.5, 0.7, seed=262, abre=[(0, z, 7.2) for z in (z0, z1)])

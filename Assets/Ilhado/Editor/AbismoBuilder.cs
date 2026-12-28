@@ -19,7 +19,7 @@ namespace Ilhado.EditorTools
         const string smokePath = prefabFolder + "/_Fumaca.prefab";
         const float blockSize = 20f;
         const float blockSpan = 34f;
-        static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "cristal", "terra" };
+        static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "vitral", "cristal", "terra", "agua" };
         static readonly HashSet<string> twins = new HashSet<string> { "vila" };
 
         struct BlockKey
@@ -239,6 +239,8 @@ namespace Ilhado.EditorTools
             var glow = BuildKit.Load<Material>(AssetPaths.paletteGlowMaterial);
             var pane = BuildKit.Load<Material>(AssetPaths.paletteGlassMaterial);
             var crystal = AssetDatabase.LoadAssetAtPath<Material>(AssetPaths.materials + "/CristalDaZona.mat");
+            Material stained = Stained(pane);
+            Material water = PieceWater();
             var skins = new List<AbismoSet.Skin>();
             foreach (KeyValuePair<BlockKey, Block> pair in blocks)
             {
@@ -252,14 +254,27 @@ namespace Ilhado.EditorTools
                 mesh.SetTriangles(block.triangles, 0);
                 mesh.RecalculateBounds();
                 Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
-                bool shining = key.kind == "brilho" || key.kind == "vidro";
+                bool shining = key.kind == "brilho" || key.kind == "vidro" || key.kind == "vitral" || key.kind == "agua";
                 bool casts = !shining && key.layer == AbismoSet.shellLayer;
-                Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "cristal" && crystal != null ? crystal : lit;
+                Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "vitral" ? stained : key.kind == "agua" ? water : key.kind == "cristal" && crystal != null ? crystal : lit;
                 MeshRenderer shown = BuildKit.AddMesh(BuildKit.NewObject(name, root, Layers.world), saved, skin, casts);
                 if (casts) shown.shadowCastingMode = ShadowCastingMode.TwoSided;
                 skins.Add(new AbismoSet.Skin { renderer = shown, layer = key.layer, block = key.block });
             }
             set.skins = skins.ToArray();
+        }
+
+        static Material Stained(Material pane)
+        {
+            var material = new Material(pane) { name = "VitralAbismo" };
+            material.SetColor("_BaseColor", new Color(1f, 1f, 1f, 0.55f));
+            return BuildKit.SaveAsset(material, AssetPaths.materials + "/VitralAbismo.mat");
+        }
+
+        static Material PieceWater()
+        {
+            var material = new Material(Shader.Find("Ilhado/PieceWater")) { name = "AguaDaPeca" };
+            return BuildKit.SaveAsset(material, AssetPaths.materials + "/AguaDaPeca.mat");
         }
 
         static MeshFilter Earth(GameObject root, BlenderPart part, string folder, string tag)

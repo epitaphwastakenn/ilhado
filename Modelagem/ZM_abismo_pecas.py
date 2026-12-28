@@ -245,7 +245,7 @@ def espinho(p, rng, h=4.0, n=5, r=0.5, superficie='chao', aberto=34, solido=True
 
 
 @peca
-def veias(p, rng, r=1.6, n=5, superficie='parede', grosso=0.05, folhas=True):
+def veias(p, rng, r=1.6, n=5, superficie='parede', grosso=0.05, folhas=False):
     with de_frente(p, superficie):
         placas(p, rng, r * 0.26, r * 0.06, 6, 0.03)
         for i in range(n):

@@ -44,7 +44,6 @@ def calcada():
 def patio():
     b = bloco('patio')
     fonte(b, 0, 0.0, 31.0, 3.0, 'CastleStone', 'LumeTeal', 1)
-    for x, z, r in ((-6.4, 26.4, 1.5), (5.6, 36.6, 1.8), (8.6, 24.2, 1.2), (-8.4, 38.0, 1.4), (-22, 13.0, 1.6)): poca(b, x, 0.0, z, r, 'AquaDeep', False, round(x + z), 'CavernMossDark')
     arvore_morta(b, -7.6, 34.2, 6.4, 1)
     arvore_morta(b, 9.8, 38.4, 5.2, 2)
     for x, z, yaw in ((-3.8, 24.6, 30), (4.2, 25.0, -40), (-4.6, 38.2, 200)): banco_pedra(b, x, 0, z, yaw)
@@ -144,7 +143,7 @@ def cozinha_velha():
     mesa_longa(i, 18.0, 0.05, 25.0, 0, 3.6, 1.2, False, 81)
     for q in range(3): prato(i, 17.0 + 0.8 * q, 0.86, 25.1, 'WoodLight', True, 82 + q)
     jarro(i, 19.3, 0.86, 24.8)
-    carnes(i, 18.2, 2.7, 25.2, 0, 2.2, 6, 83)
+    carnes(i, 19.4, 2.7, 22.1, 0, 2.2, 6, 83)
     prateleira(i, x0 + t, 1.3, 23.0, 90, 1.7, 2, seed=84)
     barril(i, 14.6, 0.05, 20.2)
     barril(i, 15.4, 0.05, 20.0, aberto=True)

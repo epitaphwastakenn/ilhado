@@ -80,6 +80,7 @@ def fachada_fora():
     for i in range(4): poe('estandarte', -32.02 + i * 4.7, 5.0, 33.0, 0, w=1.4, h=4.0, seed=i, cor='CastleBanner' if i % 2 == 0 else 'CastleRoof', tipo='lume' if i % 2 == 0 else 'tres')
     for i, (x, c) in enumerate(((7.4, 'CastleRoof'), (9.4, 'JumpOrange'), (11.4, 'CastleBanner'))): mastro_nadir(x, terreno(x, 42.0), 42.0, 20, seed=i, bandeira=c, h=8.0 - 0.6 * (i % 2))
     for x, z, a, on in ((-4.2, 40.6, 90, True), (4.4, 48.4, 270, False), (-4.4, 52.6, 90, False), (28.4, 21.6, 180, True)): poste_nadir(x, terreno(x, z), z, a, aceso=on)
+    kit('malha', 'casca').box((-46.3, -0.13, 9.52), (2.0, 0.56, 0.62), 'ConcreteDark', bevel=0.03, solid=True)
 
 
 @quarto

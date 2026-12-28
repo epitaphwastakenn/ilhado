@@ -6,7 +6,7 @@ from scipy.spatial import cKDTree
 from ABISMO_leitor import le, raiz, modelos
 from ABISMO_raios import Grade
 
-visiveis = ('malha', 'brilho', 'vidro', 'cristal', 'terra', 'rocha')
+visiveis = ('malha', 'brilho', 'vidro', 'vitral', 'cristal', 'terra', 'rocha', 'agua')
 vazios = {'ABISMO/ponte': [(0.0, -47.0, 0.0, 200.0, 19.0, 5.0)]}
 eixoY = np.array([0.0, 1.0, 0.0])
 
@@ -44,7 +44,7 @@ class Cena:
         for k in ('T', 'S', 'cor', 'parte', 'dono', 'area', 'N'): setattr(self, k, getattr(self, k)[bons])
         self.tipo = np.array([p.split(';')[0] for p in self.partes])
         self.movel = np.array(['.moveis' in p or '_moveis' in p for p in self.partes])
-        self.vidro = self.tipo[self.parte] == 'vidro'
+        self.vidro = np.isin(self.tipo[self.parte], ('vidro', 'vitral'))
         self.lo, self.hi = self.T[self.dono == 0].min(axis=(0, 1)), self.T[self.dono == 0].max(axis=(0, 1))
         self.solda()
         self.chao_()

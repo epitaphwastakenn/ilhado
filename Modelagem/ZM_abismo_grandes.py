@@ -202,8 +202,7 @@ def faixa_festa(p, rng, pontos=((0, 0, 0), (4, 0, 0)), texto='FELIZ ANIVERSÁRIO
             pol = [(-w, -0.02), (w, -0.02), (w, -h), (0, -h + rabo), (-w, -h)] if rabo > 0 else [(-w, -0.02), (w, -0.02), (0, -h)]
             p.prisma(pol, 'z', -0.006, 0.006, cor)
             if c:
-                for s in (0, 180):
-                    with p.frame(0, 0, 0, s): p.texto(c, (0, -h * 0.47, 0.0115), h * 0.52, letra.get(cor, 'EyeWhite'), largura=w * 1.6)
+                p.texto(c, (0, -h * 0.47, 0.0115), h * 0.52, letra.get(cor, 'EyeWhite'), largura=w * 1.6)
     k = 0
     for t, c in zip(meio, texto):
         if c == ' ': continue
@@ -353,6 +352,33 @@ def trilho_teto(p, rng, w=10.0, cor='Hazard', gancho=3.0, carro=0.0, sobe=0.1):
     p.bloco(x - 0.1, -gancho + 0.1, -0.06, x + 0.1, -gancho + 0.32, 0.06, 'Hazard', 0.01)
     p.cano([(x, -gancho + 0.1, 0), (x + 0.02, -gancho - 0.02, 0), (x + 0.1, -gancho - 0.1, 0), (x, -gancho - 0.17, 0), (x - 0.09, -gancho - 0.08, 0)], 0.022, 'MetalDark', 6)
     p.soltos = True
+
+
+@peca
+def para_choque(p, rng, bitola=0.6):
+    for s in (-1, 1):
+        x = s * bitola / 2
+        p.cano([(x, 0.102, -0.7), (x, 0.102, -0.3), (x, 0.17, -0.06), (x, 0.4, 0.14)], 0.026, 'Rust', 6)
+        p.bloco(x - 0.05, 0.0, 0.12, x + 0.05, 0.66, 0.24, 'MetalDark', 0.01)
+        p.cano([(x, 0.58, 0.22), (x, 0.05, 0.95)], 0.03, 'MetalDark', 6)
+        p.bloco(x - 0.08, 0.0, 0.86, x + 0.08, 0.06, 1.02, 'MetalDark', 0.005)
+    p.bloco(-0.56, 0.36, -0.06, 0.56, 0.64, 0.12, 'WoodDark', 0.015)
+    for i in range(7):
+        x0 = -0.56 + i * 0.16
+        p.bloco(x0 + 0.005, 0.38, -0.075, x0 + 0.155, 0.62, -0.06, 'HullRed' if i % 2 == 0 else 'EyeWhite')
+    for z in (0.3, 0.9): p.bloco(-0.5, 0.0, z - 0.09, 0.5, 0.095, z + 0.09, 'WoodDark', 0.005)
+    p.solido(-0.56, 0, -0.08, 0.56, 0.66, 1.0)
+    p.soltos = True
+
+
+@peca
+def placa_giratoria(p, rng, w=1.3):
+    h = w / 2
+    p.bloco(-h, 0.095, -h, h, 0.128, h, 'MetalPlateDark', 0.012)
+    p.torno([(w * 0.34, 0.127), (w * 0.34, 0.134), (w * 0.4, 0.134), (w * 0.4, 0.127)], 'MetalDark', 20, tampas=(False, False))
+    p.torno([(0.0, 0.14), (0.07, 0.14), (0.09, 0.127)], 'MetalDark', 10, tampas=(False, False))
+    for s in (-1, 1): p.bloco(-h + 0.06, 0.127, s * 0.3 - 0.02, h - 0.06, 0.133, s * 0.3 + 0.02, 'MetalDark')
+    p.solido(-h, 0, -h, h, 0.13, h)
 
 
 @peca

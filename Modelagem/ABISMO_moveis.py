@@ -28,10 +28,14 @@ def caneco(b, x, y, z, cor='HollowSteel', s=1.0, taca=False, tomba=0):
         if taca:
             k.torneia([(0.036, 0), (0.01, 0.022), (0.008, 0.05), (0.016, 0.068), (0.01, 0.082), (0.042, 0.13), (0.041, 0.17), (0.034, 0.17), (0.031, 0.13)], cor, 6, tampas=(True, False), liso=False)
             k.pol([(math.cos(-math.tau * (i + 0.5) / 6) * 0.0312, 0.131, math.sin(-math.tau * (i + 0.5) / 6) * 0.0312) for i in range(6)], 'CastleBannerDark')
-        else:
-            k.torneia([(0.049, 0), (0.042, 0.03), (0.048, 0.126), (0.039, 0.126), (0.037, 0.095)], cor, 6, tampas=(True, False), liso=False)
-            k.pol([(math.cos(-math.tau * (i + 0.5) / 6) * 0.0372, 0.096, math.sin(-math.tau * (i + 0.5) / 6) * 0.0372) for i in range(6)], 'Soot' if tomba else 'Leather')
-            k.path([(0.038, 0.1, 0), (0.08, 0.085, 0), (0.078, 0.05, 0), (0.038, 0.034, 0)], 0.0085, 3, cor, (False, False), False)
+            return
+        madeira = cor.startswith(('Wood', 'Plank', 'Bark'))
+        if madeira:
+            k.torneia([(0.044, 0.0), (0.047, 0.006), (0.045, 0.122), (0.039, 0.122), (0.038, 0.012)], lambda i, q: cor if q % 2 else tom(cor), 10, tampas=(True, True), liso=False)
+            for h in (0.026, 0.098): k.torneia([(0.0466, h - 0.007), (0.0492, h - 0.005), (0.0492, h + 0.005), (0.0466, h + 0.007)], 'MetalDark', 10, tampas=(False, False), liso=False)
+        else: k.torneia([(0.05, 0.0), (0.052, 0.008), (0.044, 0.017), (0.042, 0.1), (0.047, 0.112), (0.047, 0.124), (0.04, 0.124), (0.038, 0.017)], cor, 10, tampas=(True, True), liso=False)
+        k.pol([(math.cos(-math.tau * (i + 0.5) / 10) * 0.0383, 0.098, math.sin(-math.tau * (i + 0.5) / 10) * 0.0383) for i in range(10)], 'Soot' if tomba else 'Leather')
+        k.path([(0.041, 0.104, 0), (0.07, 0.107, 0), (0.085, 0.09, 0), (0.086, 0.052, 0), (0.071, 0.031, 0), (0.043, 0.028, 0)], 0.0078, 5, 'MetalDark' if madeira else cor, (True, True), False)
 
 
 def prato(b, x, y, z, cor='CastleStoneLight', comida=True, seed=1):
@@ -225,7 +229,7 @@ def castical(b, x, y, z, bracos=3, s=1.0, alto=False, aceso=True, alcance=0.0, c
         for u, v in pontas:
             k.torneia([(0.01 * q, -0.004), (0.037 * q, 0.014), (0.026 * q, 0.02)], cor, 4, (u, v, 0), liso=False)
             k.torneia([(0.018 * q, 0.012), (0.017 * q, 0.148 * q)], 'MushroomCream', 4, (u, v, 0), tampas=(False, True), liso=False)
-            if aceso: b.mg.rings([[(u + math.cos(math.tau * i / 3) * r * q, v + yy * q, math.sin(math.tau * i / 3) * r * q) for i in range(3)] for r, yy in ((0.004, 0.148), (0.016, 0.176), (0.001, 0.24))], 'Flash', (True, False))
+            if aceso: chama_vela(b, u, v + 0.148 * q, 0, q, 'mg', 'm')
         if aceso and alcance > 0: luz(b, 0, h + 0.35, 0.05, 'TorchGlow', alcance, 1.5, 0.14, 1.7)
         if alto: b.casco([(math.cos(math.tau * i / 6) * 0.12, yy, math.sin(math.tau * i / 6) * 0.12) for i in range(6) for yy in (0, h)])
 
@@ -913,7 +917,7 @@ def prateleira(b, x, y, z, yaw=0, w=1.8, niveis=2, coisas='potes', seed=1, d=0.3
                     u += rng.uniform(0.17, 0.28)
 
 
-def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
+def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True, teto=None):
     with b.frame(x, y, z, yaw):
         na_parede(b, 'forno', w, 0, 1.9)
         k, rng = b.d, random.Random(5)
@@ -937,19 +941,17 @@ def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
             for i in (0, n):
                 a, c = p(i, j), p(i, j + 1)
                 q = [(a[0], a[1], 0), a, c, (c[0], c[1], 0)]
-                k.quad(*(q if i == 0 else q[::-1]), ('AdobeDark', 'Brick')[j % 2])
+                k.quad(*(q if i == 0 else q[::-1]), 'Brick' if j == 0 else 'Clay')
             for i in range(n):
                 if j < 2 and i in (4, 5): continue
                 q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)]
-                cor = ('AdobeDark', 'Brick', 'Clay', 'AdobeDark')[(i * 3 + j) % 4]
+                cor = 'Brick' if j == 0 else 'AdobeDark' if j == 2 and 4 <= i <= 5 else 'Clay'
                 if j == m - 1: k.tri(q[0], q[1], q[2], cor)
-                else:
-                    c = sum((Vector(t) for t in q), Vector()) / 4
-                    fora = (c - Vector((0, 0.955, 0.62))).normalized() * 0.022
-                    dentro_ = [c + (Vector(t) - c) * 0.84 + fora for t in q]
-                    k.quad(*q, 'CastleStoneDark')
-                    k.rings([[Vector(t) for t in q], dentro_], cor, (False, True))
+                else: k.quad(*q, cor)
         k.torneia([(0.17, 0), (0.17, 0.7), (0.21, 0.72), (0.21, 0.8), (0.13, 0.8), (0.12, 0.6)], 'CastleStone', 8, (0, 1.75, 0.42), tampas=(False, True), liso=False)
+        if teto and teto > 2.6:
+            k.tube((0, 2.45, 0.42), (0, teto + 0.02, 0.42), 0.13, None, 8, 'CastleStone', (False, False))
+            k.torneia([(0.13, -0.08), (0.2, -0.05), (0.2, 0.0)], 'CastleStoneDark', 8, (0, teto, 0.42), tampas=(False, False), liso=False)
         fundo_ = [(p(0, j)[0], p(0, j)[1], 0.004) for j in range(m + 1)] + [(p(n, j)[0], p(n, j)[1], 0.004) for j in range(m - 1, -1, -1)]
         k.pol(fundo_, 'CastleStoneDark')
         with b.frame(0, 0.96, 1.24):
@@ -958,7 +960,7 @@ def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
             fora = [(u * 1.32, v * 1.22 if v > 0 else v) for u, v in cam]
             for i in range(len(cam) - 1):
                 a, c, d, e = cam[i], cam[i + 1], fora[i + 1], fora[i]
-                k.rings([[(q[0], q[1], zz) for q in (a, c, d, e)] for zz in (-0.3, 0.14)] + [[(q[0] * 0.985 + (a[0] + d[0]) / 2 * 0.015, q[1], 0.155) for q in (a, c, d, e)]], ('Brick', 'CastleStoneLight')[i % 2])
+                k.rings([[(q[0], q[1], zz) for q in (a, c, d, e)] for zz in (-0.3, 0.14)] + [[(q[0] * 0.985 + (a[0] + d[0]) / 2 * 0.015, q[1], 0.155) for q in (a, c, d, e)]], 'Brick')
             k.pol([(u, v, -0.295) for u, v in reversed(cam)], 'Soot')
             k.quina(-0.4, -0.004, -0.3, 0.4, 0.012, 0.13, 'Soot', sem='b')
             if aceso:
@@ -971,12 +973,32 @@ def cozinha_forno(b, x, y, z, yaw=0, w=2.4, aceso=True):
         b.solido(-w / 2, 0, 0, w / 2, 1.7, 1.45)
 
 
+def presunto(k):
+    k.tube((0, -0.004, 0), (0, -0.034, 0), 0.013, 0.016, 6, 'ScorpionDark', smooth=False)
+    k.torneia([(0.02, -0.04), (0.023, -0.044), (0.023, -0.052), (0.02, -0.056)], 'Rope', 6, liso=False)
+    n, perfil = 16, [(-0.034, 0.016), (-0.09, 0.018), (-0.14, 0.024), (-0.18, 0.044), (-0.23, 0.07), (-0.29, 0.092), (-0.35, 0.104), (-0.41, 0.1), (-0.46, 0.08), (-0.5, 0.045), (-0.518, 0.012)]
+    aneis = [[(min(math.sin(math.tau * (q + 0.5) / n) * r, r * 0.42), y, math.cos(math.tau * (q + 0.5) / n) * r * 0.78 + r * 0.08) for q in range(n)] for y, r in perfil]
+    cor = lambda i, q: 'Leather' if i < 3 else 'TimberRed' if math.sin(math.tau * (q + 1) / n) > 0.5 else 'MushroomCream' if math.sin(math.tau * (q + 1) / n) > 0.15 else 'Leather'
+    k.rings(aneis, cor)
+
+
 def carnes(b, x, y, z, yaw=0, w=1.6, n=5, seed=1):
     rng = random.Random(seed)
     with b.frame(x, y, z, yaw):
         k = b.m
         k.tube((-w / 2, 0, 0), (w / 2, 0, 0), 0.026, None, 6, 'MetalDark', smooth=False)
         for s in (-1, 1): k.torneia([(0.026, 0), (0.044, 0.01), (0.044, 0.03), (0.02, 0.045)], 'MetalDark', 6, (s * w / 2 - (0.045 if s < 0 else 0), 0, 0), 'x', liso=False)
+        for s in (-1, 1):
+            u = s * (w / 2 - 0.14)
+            cima = raio(b.mat @ Vector((u, 0.04, 0)), (b.mat.to_3x3() @ Vector((0, 1, 0))).normalized(), 6.0)
+            atras = raio(b.mat @ Vector((u, 0.0, -0.04)), (b.mat.to_3x3() @ Vector((0, 0, -1))).normalized(), 0.8)
+            if cima and (cima <= 1.8 or not atras):
+                k.tube((u, 0.0, 0), (u, 0.04 + cima + 0.02, 0), 0.011, None, 4, 'MetalDark', (False, False), False)
+                k.quina(u - 0.045, 0.04 + cima - 0.015, -0.045, u + 0.045, 0.04 + cima + 0.005, 0.045, 'MetalDark', ch=0.006)
+                continue
+            if atras:
+                k.viga((u, 0.0, 0.0), (u, 0.0, -0.04 - atras - 0.02), 0.022, 0.03, 'MetalDark')
+                k.quina(u - 0.05, -0.06, -0.04 - atras - 0.004, u + 0.05, 0.06, -0.04 - atras + 0.012, 'MetalDark', ch=0.005)
         ordem = ['presunto', 'linguica', 'frigideira', 'ervas', 'alho', 'panela']
         rng.shuffle(ordem)
         for i in range(n):
@@ -985,7 +1007,7 @@ def carnes(b, x, y, z, yaw=0, w=1.6, n=5, seed=1):
             k.path([(u, 0.012, -0.03), (u, 0.031, 0), (u, 0.012, 0.03), (u, -0.05, 0.03), (u, -0.1, 0), (u, -0.085, -0.025)], 0.0065, 4, 'MetalLight', smooth=False)
             with b.frame(u, -0.08, 0, rng.uniform(-14, 14)):
                 if tipo == 'presunto':
-                    k.torneia([(0.012, -0.02), (0.022, -0.06), (0.024, -0.12), (0.06, -0.19), (0.098, -0.29), (0.1, -0.37), (0.065, -0.45), (0.02, -0.475)], lambda i, q: 'OldBone' if i < 2 else 'MushroomCream' if i == 2 or q in (1, 2) else 'RotFlesh', 8)
+                    presunto(k)
                 elif tipo == 'linguica':
                     for q in range(5): k.torneia([(0.008, 0.045), (0.03, 0.03), (0.034, 0), (0.03, -0.03), (0.008, -0.045)], 'Leather' if q % 2 else 'ScorpionDark', 6, (math.sin(q * 1.5) * 0.016, -0.06 - q * 0.085, math.cos(q * 1.5) * 0.012))
                 elif tipo == 'frigideira':
@@ -1181,18 +1203,31 @@ def estatua(b, x, y, z, yaw=0, s=1.6, arma='espada', cor='CastleStoneLight', bas
 def tapete(b, x0, x1, z0, z1, y, cor='CastleBanner', borda='AgedGold', eixo='z', miolo=None, rasgos=0, seed=1, camada='m'):
     k = getattr(b, camada)
     m = min(0.16, (x1 - x0) * 0.1, (z1 - z0) * 0.1)
-    k.quina(x0, y + 0.001, z0, x1, y + 0.014, z1, borda, sem='b', ch=0.006, eixo=2 if z1 - z0 > x1 - x0 else 0)
-    q = lambda f, yy, cc: k.quad((x0 + m * f, yy, z0 + m * f), (x0 + m * f, yy, z1 - m * f), (x1 - m * f, yy, z1 - m * f), (x1 - m * f, yy, z0 + m * f), cc)
-    q(0.3, y + 0.0185, tom(cor))
-    q(1.05, y + 0.023, borda)
-    q(1.3, y + 0.0275, cor)
+    topo, alto = y + 0.02, y + 0.027
+    k.quina(x0, y + 0.001, z0, x1, topo, z1, borda, sem='b', ch=0.006, eixo=2 if z1 - z0 > x1 - x0 else 0)
+    caixa_ = lambda f: (x0 + m * f, x1 - m * f, z0 + m * f, z1 - m * f)
+
+    def anel(fora, dentro, yy, cc):
+        a, c = caixa_(fora), caixa_(dentro) if dentro is not None else None
+        if c is None:
+            k.quad((a[0], yy, a[2]), (a[0], yy, a[3]), (a[1], yy, a[3]), (a[1], yy, a[2]), cc)
+            return
+        for p_ in (((a[0], a[2]), (a[0], a[3]), (c[0], c[3]), (c[0], c[2])), ((a[0], a[3]), (a[1], a[3]), (c[1], c[3]), (c[0], c[3])), ((a[1], a[3]), (a[1], a[2]), (c[1], c[2]), (c[1], c[3])), ((a[1], a[2]), (a[0], a[2]), (c[0], c[2]), (c[1], c[2]))): k.quad(*[(u, yy, w) for u, w in p_], cc)
+    anel(0.3, 1.05, alto, tom(cor))
+    anel(1.05, 1.3, alto, borda)
+    anel(1.3, None, alto, cor)
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     n = max(1, round(((z1 - z0) if eixo == 'z' else (x1 - x0)) / 2.2))
     for i in range(n):
         u = (i + 0.5) / n
         px, pz = (cx, z0 + (z1 - z0) * u) if eixo == 'z' else (x0 + (x1 - x0) * u, cz)
-        s = min(x1 - x0, z1 - z0) * 0.27
-        for r, yy, cc in ((1.0, 0.032, miolo or borda), (0.78, 0.0365, tom(cor)), (0.42, 0.041, miolo or borda)): k.quad((px - s * 0.7 * r, y + yy, pz), (px, y + yy, pz + s * r), (px + s * 0.7 * r, y + yy, pz), (px, y + yy, pz - s * r), cc)
+        s_ = min(x1 - x0, z1 - z0) * 0.27
+        losango = lambda r: [(px - s_ * 0.7 * r, pz), (px, pz + s_ * r), (px + s_ * 0.7 * r, pz), (px, pz - s_ * r)]
+        for r0, r1, cc in ((1.0, 0.78, miolo or borda), (0.78, 0.42, tom(cor))):
+            a, c = losango(r0), losango(r1)
+            for j in range(4): k.quad((a[j][0], alto + 0.007, a[j][1]), (a[(j + 1) % 4][0], alto + 0.007, a[(j + 1) % 4][1]), (c[(j + 1) % 4][0], alto + 0.007, c[(j + 1) % 4][1]), (c[j][0], alto + 0.007, c[j][1]), cc)
+        c = losango(0.42)
+        k.quad(*[(q[0], alto + 0.007, q[1]) for q in c], miolo or borda)
     comp = (x1 - x0) if eixo == 'z' else (z1 - z0)
     for lado in (0, 1):
         t = max(5, min(26, round(comp / 0.11)))
@@ -1511,19 +1546,42 @@ def forja(b, x, y, z, yaw=0, w=2.2, acesa=True, alto=3.2):
             b.marca('fogo', '', 0, 0.88, 0.55, 0, 11)
         h0, h1, f0, f1 = 1.9, alto, 0.52, 0.2
         aba = lambda q, yy, d: [(-w * q, yy, 0.0), (w * q, yy, 0.0), (w * q, yy, d), (-w * q, yy, d)]
-        b.k.rings([aba(f0, h0, 1.2), aba(f0, h0 + 0.12, 1.2), aba(f0 - 0.02, h0 + 0.14, 1.16), aba(f1, h1 - 0.1, 0.55), aba(f1, h1, 0.55)], lambda i, s: 'CastleStoneLight' if i < 2 else 'CastleStone', (False, True))
+        b.k.rings([aba(f0, h0, 1.2), aba(f0, h0 + 0.12, 1.2), aba(f0 - 0.02, h0 + 0.14, 1.16), aba(f1 + 0.04, h1 - 0.42, 0.62), aba(f1, h1 - 0.1, 0.55), aba(f1, h1, 0.55)], lambda i, s: 'CastleStoneLight' if i < 2 else 'CastleStoneDark' if i == 2 else 'CastleStone', (False, True))
         b.k.rings([aba(f0 - 0.045, h0, 1.13)[::-1], aba(f0 - 0.06, h0 + 0.16, 1.08)[::-1], aba(f1 - 0.04, h1 - 0.12, 0.47)[::-1]], 'Soot', (False, True), inside_out=True)
         fora, dentro_ = aba(f0, h0, 1.2), aba(f0 - 0.045, h0, 1.13)
         for i in (1, 2, 3): b.k.quad(fora[i], fora[(i + 1) % 4], dentro_[(i + 1) % 4], dentro_[i], 'CastleStoneLight')
+        ya, yb = h0 + 0.14, h1 - 0.42
+        lado3 = lambda q, v, d: aba(q, v, d)[1:] + aba(q, v, d)[:1]
+        for t in (0.3, 0.65):
+            qs = [(f0 - 0.02 + (f1 + 0.04 - f0 + 0.02) * u, ya + (yb - ya) * u, 1.16 + (0.62 - 1.16) * u) for u in (t - 0.06, t)]
+            b.k.rings([lado3(qs[0][0], qs[0][1], qs[0][2]), lado3(qs[0][0] + 0.016, qs[0][1], qs[0][2] + 0.016), lado3(qs[1][0] + 0.016, qs[1][1], qs[1][2] + 0.016), lado3(qs[1][0], qs[1][1], qs[1][2])], 'CastleStone', (False, False), closed=False)
         for g in (-1, 1):
             with b.frame(g * (w * f0 - 0.1), 0, 0, 90): k.chapa([(0, h0 - 0.62), (-0.14, h0 - 0.62), (-0.2, h0 - 0.44), (-0.62, h0 - 0.12), (-0.68, h0 + 0.01), (0, h0 + 0.01)], -0.07, 0.07, 'CastleStone', ch=0.012)
-        k.viga((-w * f0 + 0.06, h0 + 0.07, 1.212), (w * f0 - 0.06, h0 + 0.07, 1.212), 0.03, 0.03, 'MetalDark')
-        for i, u in enumerate((-0.32, -0.16, 0.02, 0.2)):
-            k.path([(u * w, h0 + 0.082, 1.225), (u * w, h0 + 0.05, 1.262), (u * w, h0 - 0.01, 1.255)], 0.007, 4, 'MetalLight', smooth=False)
-            k.viga((u * w, h0 + 0.0, 1.255), (u * w, h0 - 0.42, 1.255), 0.02, 0.014, 'MetalDark')
-            if i % 2: k.quina(u * w - 0.06, h0 - 0.48, 1.235, u * w + 0.06, h0 - 0.41, 1.275, 'HollowSteelDark', ch=0.01, eixo=0)
-            else: k.argola((u * w, h0 - 0.455, 1.255), 0.04, 0.009, 'MetalDark', 6, a0=110, a1=430)
+        k.quina(-w * f0 - 0.04, h0 - 0.02, 1.2, w * f0 + 0.04, h0 + 0.14, 1.3, 'WoodDark', ch=0.014, eixo=0)
+        for u in (-0.42, 0.42): k.cravo(u * w, h0 + 0.06, 1.3, 0.016, 0.01, 'z', cor='MetalDark')
+        k.viga((-w * f0 + 0.06, h0, 1.34), (w * f0 - 0.06, h0, 1.34), 0.026, 0.026, 'MetalDark')
+        for g in (-1, 1): k.viga((g * (w * f0 - 0.08), h0, 1.29), (g * (w * f0 - 0.08), h0, 1.355), 0.03, 0.03, 'MetalDark')
+        for i, u in enumerate((-0.34, -0.17, 0.0, 0.17, 0.32)):
+            px = u * w
+            k.path([(px, h0 + 0.01, 1.325), (px, h0 + 0.04, 1.355), (px, h0 - 0.02, 1.375), (px, h0 - 0.06, 1.36)], 0.006, 4, 'MetalLight', smooth=False)
+            ferramenta(k, ('tenaz', 'martelo', 'atiçador', 'tenaz', 'martelo')[i], px, h0 - 0.06, 1.36, i)
         b.solido(-w / 2, 0, 0, w / 2, 0.92, 1.18)
+
+
+def ferramenta(k, tipo, x, y, z, seed=1):
+    if tipo == 'martelo':
+        k.argola((x, y - 0.02, z), 0.02, 0.004, 'MetalDark', 6, 'x')
+        k.viga((x, y - 0.04, z), (x, y - 0.36, z), 0.024, 0.018, 'WoodLight')
+        k.quina(x - 0.022, y - 0.43, z - 0.075, x + 0.022, y - 0.36, z + 0.05, 'HollowSteelDark', ch=0.008, eixo=2)
+        k.quina(x - 0.016, y - 0.42, z + 0.05, x + 0.016, y - 0.37, z + 0.075, 'HollowSteel', ch=0.006, eixo=2)
+    elif tipo == 'tenaz':
+        for s in (-1, 1):
+            k.path([(x + s * 0.012, y, z), (x + s * 0.018, y - 0.32, z), (x - s * 0.01, y - 0.42, z), (x - s * 0.024, y - 0.5, z + 0.012), (x - s * 0.012, y - 0.55, z + 0.03)], 0.007, 4, 'MetalDark', smooth=False)
+        k.cravo(x, y - 0.36, z + 0.007, 0.012, 0.008, 'z', cor='HollowSteel')
+    else:
+        k.argola((x, y - 0.025, z), 0.025, 0.005, 'MetalDark', 6, 'x')
+        k.viga((x, y - 0.05, z), (x, y - 0.62, z), 0.014, 0.014, 'MetalDark')
+        k.path([(x, y - 0.62, z), (x, y - 0.66, z + 0.02), (x, y - 0.66, z + 0.06)], 0.008, 4, 'MetalDark', smooth=False)
 
 
 def grade_cela(b, a, c, y, h=2.8, porta=None, cor='MetalDark', aberta=0, solido=True):

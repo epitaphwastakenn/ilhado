@@ -1,5 +1,9 @@
 from ABISMO_vila import *
 from ABISMO_ferro import *
+from ABISMO_ninhos import arvore_de, teto_em, goteiras, na_rocha, fio as fio_seda, teia_grande as teia_ancorada
+
+estilos['aparelho'] = estilo('sala', base='ConcreteDark', tons=('CastleStone', 'StoneBlock', 'Concrete', 'CastleStone', 'StoneDust'), raros=('StoneBlock', 'Concrete'), tinta=1.0, relevo=0.0, fiada=0.5, pedra=(0.7, 1.5))
+estilos['aparelho_cripta'] = estilo('cripta', base='RockDark', tons=('RockMid', 'StoneBlockDark', 'CavernRockLight', 'RockMid'), raros=('StoneBlockDark',), tinta=1.0, relevo=0.0, fiada=0.55, pedra=(0.8, 1.6))
 
 lugares = {}
 
@@ -39,14 +43,48 @@ def caveiras_vela(b, x, y, z, n=4, seed=1):
     for i in range(n): vela_solta(b, x + rng.uniform(-0.5, 0.5), y, z + rng.uniform(-0.4, 0.4), rng.uniform(0.1, 0.4), rng.uniform(0.04, 0.08), 'd', 'g')
 
 
+def bacia(b, x, z, r, seed=1, abre=None, larg=1.5, agua='LumeTeal', t=0.34, h=0.3, nivel=0.08):
+    rng = random.Random(seed)
+    n = 18
+    rr = [r * rng.uniform(0.94, 1.06) for _ in range(n)]
+    giro = b.pilha[-1].to_3x3()
+    pt = lambda i, q, y: Vector((x + math.sin(math.tau * i / n) * (rr[i % n] + q), y, z + math.cos(math.tau * i / n) * (rr[i % n] + q)))
+    fora = lambda a: Vector((math.sin(a), 0, math.cos(a)))
+
+    def face(k, pts, quer, cor):
+        f = k.quad(*pts, cor)
+        f.normal_update()
+        if f.normal.dot(giro @ quer) < 0: f.normal_flip()
+    meia = larg / 2 / (r + t / 2)
+    vazio = set()
+    if abre is not None:
+        for i in range(n):
+            d = (math.tau * (i + 0.5) / n - math.radians(abre) + math.pi) % math.tau - math.pi
+            if abs(d) < meia: vazio.add(i)
+    for i in range(n):
+        if i in vazio: continue
+        a = math.tau * (i + 0.5) / n
+        face(b.k, (pt(i, t, -0.06), pt(i + 1, t, -0.06), pt(i + 1, t, h), pt(i, t, h)), fora(a), 'CastleStone' if i % 2 else 'CastleStoneDark')
+        face(b.k, (pt(i, t, h), pt(i + 1, t, h), pt(i + 1, 0, h), pt(i, 0, h)), Vector((0, 1, 0)), 'CastleStoneLight')
+        face(b.k, (pt(i, 0, h), pt(i + 1, 0, h), pt(i + 1, 0, -0.02), pt(i, 0, -0.02)), -fora(a), 'CastleStoneDark')
+        for j, viz in ((i, i - 1), (i + 1, i + 1)):
+            if viz % n in vazio:
+                tg = Vector((math.cos(math.tau * j / n), 0, -math.sin(math.tau * j / n))) * (1 if j == i else -1)
+                face(b.k, (pt(j, 0, -0.02), pt(j, t, -0.06), pt(j, t, h), pt(j, 0, h)), tg, 'CastleStone')
+        if i % 3 == 0: b.casco([pt(q, e, y) for q in (i, i + 3) for e in (0, t) for y in (0, h)])
+    f = b.a.pol([pt(i, 0.01, nivel) for i in range(n)], agua)
+    f.normal_update()
+    if f.normal.dot(giro @ Vector((0, 1, 0))) < 0: f.normal_flip()
+
+
 @lugar('farol_lume', 16, ('noite', (-17, 1.75, 15), (-3, 4, 1), 18), ('noite', (15, 1.75, 20), (0, 9, 0), 19), ('claro', (-18, 9, 20), (0, 8, 0), 24), ('dentro', (1.4, 1.95, 1.2), (-1.4, 1.4, -1.4), 14), ('dia', (2.2, 14.4, 3.0), (-3, 13.4, -3), 15), ('dentro', (6.0, 1.8, 2.6), (8.6, 1.2, -1.6), 14))
 def farol_lume(v=0):
     b = bloco('farol')
     y0, r = 0.25, 3.7
     niveis = [y0, 4.6, 8.8, 13.0]
-    fs = [dict(furo(0, 0, 1.4, y0, y0 + 2.5, 'porta', folha=True), ang=0)] + [dict(furo(0, 0, 0.8, y + 0.95, y + 2.3, 'janela', vidro_dentro='DeepBlue'), ang=a) for y, a in ((4.6, 135), (4.6, 270), (8.8, 45), (8.8, 180), (8.8, 315))]
+    fs = [dict(furo(0, 0, 1.4, y0, y0 + 2.5, 'porta', folha=True), ang=0, folha_z=-0.53)] + [dict(furo(0, 0, 0.8, y + 0.95, y + 2.3, 'janela', vidro_dentro='DeepBlue'), ang=a) for y, a in ((4.6, 135), (4.6, 270), (8.8, 45), (8.8, 180), (8.8, 315))]
     quebrado = v == 1
-    torre(b, 0, 0, r, y0, 9.6 if quebrado else 12.8, 0.8, 12, furos=[f for f in fs if not quebrado or f['lo'] < 8.0], fora='castelo', dentro='sala', topo='nada', pe=dict(alto=2.2, sai=0.8, fundo=2.5), frisos=(4.5, 8.7) if not quebrado else (4.5,), seed=205, musgo=2.4, ruina=[(0, 8.4), (0.2, 6.0), (0.42, 4.2), (0.6, 7.2), (0.82, 9.4), (1, 8.4)] if quebrado else None)
+    torre(b, 0, 0, r, y0, 9.6 if quebrado else 12.8, 0.8, 12, furos=[f for f in fs if not quebrado or f['lo'] < 8.0], fora='castelo', dentro='aparelho', topo='nada', pe=dict(alto=2.2, sai=0.8, fundo=2.5), frisos=(4.5, 8.7) if not quebrado else (4.5,), seed=205, musgo=2.4, ruina=[(0, 8.4), (0.2, 6.0), (0.42, 4.2), (0.6, 7.2), (0.82, 9.4), (1, 8.4)] if quebrado else None)
     voltas = escada_torre(b, 0, 0, r - 0.82, niveis if not quebrado else [y0, 4.6], 62, 1, 1.5, 24, ultimo=quebrado)
     em = lambda ang, raio: ponto_em(0, 0, ang, raio)
     piso_redondo(b, 0, 0, r - 0.6, y0, 0.4, 'CastleStoneDark', 24)
@@ -128,12 +166,12 @@ def casinha_faroleiro(b, v=0):
     chamine_casa(b, 2.98, 0.2, 0.0, 6.4, 1.1, 0.75, yaw=90, seed=5)
     lareira(b, 2.35, y0, 0.2, -90, 1.5, 2.2, 0.5, brasao=False)
     quarto(b, -1.08, y0, -1.1, 90, 31, 'CastleRoof', 1.1)
-    mesa_redonda(b, -0.2, y0, 0.6, 0.5, seed=33, bancos=1)
+    mesa_redonda(b, -1.25, y0, 0.8, 0.5, seed=33, bancos=1)
     quadro(b, 0.4, y0 + 1.4, -1.96, 0, 0.9, 0.8, 'veu')
     k = b.m
     for i in range(23):
         with b.frame(1.3 + (i % 8) * 0.09 - 0.3, y0 + 1.0 + (i // 8) * 0.32, -1.965, 0, 0, 24 if i % 5 == 4 else 3): k.quad((-0.012, 0, 0), (0.012, 0, 0), (0.012, 0.24, 0), (-0.012, 0.24, 0), 'WoodDark')
-    lanterna_dentro(b, -0.6, y0 + 1.75, -0.2, alcance=6, forca=1.5, haste=3.1)
+    lanterna_dentro(b, -0.6, y0 + 2.2, -0.2, alcance=6, forca=1.5, haste=3.1)
     sala(b, -0.4, y0, 0, 3.8, 3.4, 3, 'Fishing')
 
 
@@ -174,13 +212,12 @@ def aqueduto(v=0):
             fita(b, [(a, s * (w / 2 + 0.35)), (c, s * (w / 2 + 0.35))] if s > 0 else [(c, s * (w / 2 + 0.35)), (a, s * (w / 2 + 0.35))], h - 0.1, 0.2, 0.14, 'CastleStoneLight', False, 'd')
         b.k.quad((a, h, -w / 2), (a, h, w / 2), (c, h, w / 2), (c, h, -w / 2), 'CastleStoneDark')
         b.k.quad((a, h - 0.75, w / 2), (a, h - 0.75, -w / 2), (c, h - 0.75, -w / 2), (c, h - 0.75, w / 2), 'CastleStoneDark')
-        if i < 0 or v: b.g.quad((a, h + 0.13, -0.42), (a, h + 0.13, 0.42), (c, h + 0.13, 0.42), (c, h + 0.13, -0.42), 'LumeCyan')
+        if i < 0 or v: b.a.quad((a, h + 0.13, -0.42), (a, h + 0.13, 0.42), (c, h + 0.13, 0.42), (c, h + 0.13, -0.42), 'LumeCyan')
         if i in (-3, 1): hera(b, (a + c) / 2, h - 0.2, w / 2 + 0.38, 0, 2.6, 3.4, i + 6)
         if i in (-1, 2): hera(b, (a + c) / 2 + 1, h - 0.2, -w / 2 - 0.38, 180, 2.2, 3.0, i + 8)
     fim = 0 if v == 0 else -2 * passo
-    queda_lume(b, (fim, h + 0.15, 0), (fim + 1.5, 0.5, 0), 0.84, n=8)
-    poca(b, fim + 1.7, 0.04, 0.1, 2.1, 'LumeCyan', True, 3)
-    pedras(b, fim + 1.7, 0, 0.2, 2.6, 8, 0.5, 5)
+    queda_lume(b, (fim, h + 0.15, 0), (fim + 1.6, 0.1, 0), 0.84, n=8)
+    bacia(b, fim + 1.7, 0.1, 1.8, 3, agua='LumeCyan')
     luz(b, fim + 2.0, 1.8, 0.4, 'LumeCyan', 14, 2.4, 0.08, 0.9)
     corrente(b, fim + 2.4, 0.0, 1.5, 1.7, h + 3.2)
     if v == 0:
@@ -263,7 +300,7 @@ def necropole(v=0):
     c = bloco('jazigo')
     cx = (-3.6, 3.6, -15.4, zf - 0.6)
     laje(c, *cx, 0.04, 0.5, 'CastleStoneDark', piso='cripta', sem_teto=True)
-    for a, q in (((cx[0], cx[3]), (cx[0], cx[2])), ((cx[0], cx[2]), (cx[1], cx[2])), ((cx[1], cx[2]), (cx[1], cx[3]))): muro(c, q, a, -0.4, 4.0, 0.5, [], fora='cripta', dentro='cripta', seed=round(a[0] + a[1]) + 60, tampa=False)
+    for a, q in (((cx[0], cx[3]), (cx[0], cx[2])), ((cx[0], cx[2]), (cx[1], cx[2])), ((cx[1], cx[2]), (cx[1], cx[3]))): muro(c, q, a, -0.4, 4.0, 0.5, [], fora='aparelho_cripta', dentro='aparelho_cripta', seed=round(a[0] + a[1]) + 60, tampa=False)
     for zz in (-12.0, -8.8):
         for s in (-1, 1): coluna(c, s * 2.4, zz, 0.04, 2.3, 0.26, 'CastleStone', feixe=True)
     berco(c, -3.4, 3.4, cx[2], cx[3], 1.95, 1.55, 'z', 'CavernRockDark', 'CastleStone', 8, 3.2)
@@ -447,8 +484,8 @@ def vela_gigante(b, x, y, z, h, r, aceso=True, seed=1, alcance=13.0):
 def torre_rachada():
     b = bloco('torre')
     niveis = [0.12, 4.4, 8.6]
-    furos = [dict(furo(0, 0, 1.5, 0.12, 2.65, 'porta', folha=True), ang=0)] + [dict(furo(0, 0, 0.34, y + 1.0, y + 2.4, 'seteira'), ang=a) for y, a in ((0.12, 225), (4.4, 315), (4.4, 45))]
-    torre(b, 0, 0, 4.4, 0.12, 13.6, 0.85, 12, 0.0, furos, fora='castelo', dentro='sala', topo='nada', pe=dict(alto=2.0, sai=0.8, fundo=4), frisos=(4.3,), seed=261, musgo=2.2, ruina=[(0, 11.6), (0.16, 13.4), (0.28, 9.4), (0.4, 4.4), (0.52, 2.6), (0.62, 5.0), (0.76, 10.0), (0.9, 13.0), (1, 11.6)])
+    furos = [dict(furo(0, 0, 1.5, 0.12, 2.65, 'porta', folha=True), ang=0, folha_z=-0.56)] + [dict(furo(0, 0, 0.34, y + 1.0, y + 2.4, 'seteira'), ang=a) for y, a in ((0.12, 225), (4.4, 315), (4.4, 45))]
+    torre(b, 0, 0, 4.4, 0.12, 13.6, 0.85, 12, 0.0, furos, fora='castelo', dentro='aparelho', topo='nada', pe=dict(alto=2.0, sai=0.8, fundo=4), frisos=(4.3,), seed=261, musgo=2.2, ruina=[(0, 11.6), (0.16, 13.4), (0.28, 9.4), (0.4, 4.4), (0.52, 2.6), (0.62, 5.0), (0.76, 10.0), (0.9, 13.0), (1, 11.6)])
     piso_redondo(b, 0, 0, 3.82, 0.12, 0.4, 'CastleStoneDark', 24)
     soleira(b, 1.5, 3.4, 5.3, 0.12)
     voltas = escada_torre(b, 0, 0, 3.5, niveis, [115, 260], 1, 1.6, 24, ultimo=False)
@@ -519,6 +556,14 @@ def posto_meridiano(v=0):
     mer(b, 'cadeira_giratoria', -4.4, y0, -0.8, 160, 4, caida=False)
     mer(b, 'cadeira', -2.0, y0, -0.6, 40, 6, caida=True)
     mer(b, 'arquivo_gaveta', 0.6, y0, -2.42, 0, 5, n=2, abertas=(1, None))
+    mer(b, 'quadro_avisos', -4.6, y0 + 1.75, -2.71, 0, 6, w=1.3, h=0.85, titulo='COLETA')
+    mesa_campo(b, 2.5, y0, -1.2, -90, 1.8, 0.75, 0.86, ('amostras', 'lampada', 'papeis'), 9)
+    mer(b, 'cadeira', 1.65, y0, -1.1, 95, 9)
+    mer(b, 'estante_amostras', 1.62, y0, -2.53, 0, 4, n=4)
+    mer(b, 'extintor', 0.0, y0, 2.71, 180, 4)
+    mer(b, 'cabide_parede', 4.25, y0, 2.71, 180, 5, n=4, cor='ClothOlive')
+    mer(b, 'mala', 4.2, y0, -0.15, 8, 5, cor='ClothOlive')
+    mer(b, 'mesa_cantina', 8.3, y0, 1.9, 0, 4, w=1.2)
     mer(b, 'esqueleto', -0.2, y0, -1.7, 120, 6, pose='encostado', roupa='operario')
     mer(b, 'beliche', 8.7, y0, -1.6, 0, 7, manta='ClothOlive')
     mer(b, 'cama_ferro', 4.2, y0, -1.5, 0, 8, manta='ClothKhaki', arrumada=False)
@@ -530,7 +575,7 @@ def posto_meridiano(v=0):
     b.mg.tijolo(-3.1, y0 + h - 0.06, 0.06, -1.7, y0 + h, 0.34, 'Flash', sem='c')
     sala(b, -1.6, y0, 0.2, 6.6, 4.4, 3, 'Office')
     sala(b, 6.4, y0, 1.2, 5.4, 2.4, 3, 'Bedroom')
-    caixa(b, 2.2, y0, -2.1, -20, 'militar')
+    caixa(b, 1.9, y0, 2.3, 180, 'militar')
     area_em(b, 2.0, y0, 0, 15.2, 2.9, 5.6)
     c = bloco('patio')
     mastro_antena(c, -9.0, 0, -4.0, 9.0, 2, seed=5)
@@ -627,7 +672,7 @@ def barracao_mina(b, x, z, yaw=0):
         cama_palha(b, -1.7, 0.12, -1.1, 90)
         prateleira(b, 0.8, 1.2, -1.9, 0, 1.8, 2, 'potes', 5)
         mesa_longa(b, 1.6, 0.12, -0.9, 0, 1.4, 0.7, False, 4)
-        lanterna_dentro(b, 0, 1.75, 0, alcance=6, forca=1.5, haste=2.12)
+        lanterna_dentro(b, 0, 2.25, 0, alcance=6, forca=1.5, haste=2.12)
         sala(b, 0, 0.12, 0, 4.2, 3.0, 3, 'Tools')
         caixa(b, 2.0, 0.13, 1.1, -90, 'mina')
 
@@ -662,15 +707,14 @@ def moinho_agua(v=0):
     queda_lume(c, (xr + 0.6, 7.2, -8.2), (xr + 0.1, y + 0.3, -7.0), 0.7, n=5)
     c.k.tijolo(xr - 0.45, y - 0.12, -8.0, xr + 0.45, y, zr - 0.6, 'WoodDark')
     for s in (-1, 1): c.k.tijolo(xr + s * 0.45 - 0.06, y, -8.0, xr + s * 0.45 + 0.06, y + 0.4, zr - 0.6, 'PlankDark')
-    c.g.quad((xr - 0.39, y + 0.22, -8.0), (xr - 0.39, y + 0.22, zr - 0.6), (xr + 0.39, y + 0.22, zr - 0.6), (xr + 0.39, y + 0.22, -8.0), 'LumeCyan')
+    c.a.quad((xr - 0.39, y + 0.22, -8.0), (xr - 0.39, y + 0.22, zr - 0.6), (xr + 0.39, y + 0.22, zr - 0.6), (xr + 0.39, y + 0.22, -8.0), 'LumeCyan')
     c.solido(xr - 0.5, y - 0.12, -8.0, xr + 0.5, y + 0.35, zr - 0.6)
     for z in (-7.0, -4.2, -1.4):
         for s in (-1, 1): c.k.tube((xr + s * 0.8, -0.1, z), (xr + s * 0.36, y - 0.1, z), 0.1, None, 5, 'WoodDark', (False, False))
         c.d.tijolo(xr - 0.6, y - 0.3, z - 0.08, xr + 0.6, y - 0.12, z + 0.08, 'WoodDark')
     queda_lume(c, (xr, y + 0.24, zr - 0.6), (xr, 0.3, zr + 2.3), 0.72, n=6)
-    canal(c, [(xr, zr + 1.6), (xr + 0.2, zr + 6.0), (xr + 2.0, zr + 9.0)], 1.0, 0.0)
-    poca(c, xr + 3.4, 0.05, zr + 11.0, 2.6, 'LumeTeal', True, 5)
-    pedras(c, xr + 3.4, 0, zr + 11.0, 3.0, 10, 0.5, 6)
+    canal(c, [(xr, zr + 1.6), (xr + 0.2, zr + 6.0), (xr + 2.3, zr + 9.4)], 1.0, 0.0)
+    bacia(c, xr + 3.4, zr + 11.0, 2.2, 5, math.degrees(math.atan2(-1.1, -1.6)), 1.5)
     luz(c, xr + 3.0, 1.6, zr + 9.6, 'LumeCyan', 12, 2.0, 0.06, 0.8)
     luz(c, xr + 1.6, 4.0, -3.0, 'LumeCyan', 10, 1.8, 0.06, 0.8)
     carroca(c, -7.6, 0, 6.6, 120, 'sacos')
@@ -703,7 +747,6 @@ def eremita(v=0):
     c.d.tube((4.4, 0, 6.0), (4.4, 2.9, 6.0), 0.05, None, 5, 'WoodDark')
     banco_rua(c, 2.6, 0, 4.8, 15, 1.5)
     banqueta(c, -2.6, 0, 5.0)
-    portas_soltas(c, -1.0, 7.8, v)
     saque(c, 5.0, 0, 7.4, 0, 'Outdoor', 0.9)
     c.marca('tronco', '', 0, 0, 0, 0, 4)
     c.marca('marca', 'FungusCap', 0, 0, 0, 0, 9, 1, 9)
@@ -722,7 +765,7 @@ def portas_soltas(b, x, z, v=0):
 def casa_cogumelo(b, v=0):
     n, r, h, t, y0 = 14, 3.5, 3.2, 0.42, 0.18
     eixo = poligono(0, 0, r - t / 2, n)
-    fs = [dict(furo(0, 0, 1.35, y0, y0 + 2.2, 'arco'), ang=0)] + [dict(furo(0, 0, 0.9, y0 + 0.95, y0 + 1.9, 'janela_arco', vidro_dentro='DeepBlue', cor='WoodDark'), ang=a) for a in (77, 180, 283)]
+    fs = [dict(furo(0, 0, 1.35, y0, y0 + 2.75, 'arco'), ang=0)] + [dict(furo(0, 0, 0.9, y0 + 0.95, y0 + 1.9, 'janela_arco', vidro_dentro='DeepBlue', cor='WoodDark'), ang=a) for a in (77, 180, 283)]
     furos = []
     for f in fs:
         px, pz = ponto_em(0, 0, f['ang'], r - t / 2)
@@ -758,7 +801,9 @@ def casa_cogumelo(b, v=0):
     b.casco([(p[0], y, p[2]) for p in anel(3.4, 0)[::2] for y in (h + 0.06, h + 0.3)])
     with b.frame(0, 0, r):
         ombreiras_redondas(b)
-        b.marca('folha', 'madeira', 0, y0 + 0.012, -t / 2, 0, 1.28, 2.1)
+        b.marca('folha', 'madeira', 0, y0 + 0.012, -t / 2 - 0.12, 0, 1.28, 2.1)
+        batentes(b.d, 1.35, y0, y0 + 2.14, -t / 2 - 0.12, 1, 'WoodDark')
+        topo_porta(b, dict(w=1.35, lo=y0, hi=y0 + 2.75, tipo='arco'), y0 + 2.13, -t / 2)
         lanterna(b, 1.15, 2.1, -0.24, 0, 'parede', alcance=8, forca=1.8)
         b.k.tijolo(-1.0, 0, -0.1, 1.0, y0, 0.7, 'CastleStoneLight', sem='bt')
         b.solido(-1.0, 0, -0.1, 1.0, y0, 0.7)
@@ -768,7 +813,7 @@ def casa_cogumelo(b, v=0):
     escrivaninha(b, 2.18, y0, 1.12, -110, 1.2, 9)
     estante_livros(b, -1.62, y0, 2.16, 143, 1.0, 2.1, seed=15)
     mesa_redonda(b, -0.5, y0, 0.5, 0.5, seed=62, bancos=1)
-    pilha_livros(b, 0.8, y0, 2.6, 5, 5, True)
+    pilha_livros(b, 1.45, y0, 2.25, 5, 5, True)
     ervas(b, (-1.6, 1.8), (1.9, 1.4), h - 0.3, 6, 5)
     for x, z in ((-1.6, 1.8), (1.9, 1.4)): b.m.tube((x, h - 0.3, z), (x, h + 0.08, z), 0.012, None, 3, 'Rope', (False, False))
     tapete(b, -0.9, 0.9, -0.9, 1.4, y0 + 0.012, 'GeodePurple', 'AgedGold')
@@ -783,8 +828,20 @@ def casa_cogumelo(b, v=0):
     area_em(b, 0, y0, 0, 6.4, 3.0, 6.4)
 
 
+def topo_porta(b, f, y, z, sai=0.07, cor='PlankDark', aro='WoodDark'):
+    curva = [(x, max(y, yy)) for x, yy in caminho_vao(f)[1:-1]]
+    w = f['w'] / 2 + sai
+    pts = [(-w, y)] + [(x * w / (f['w'] / 2), yy + sai * (yy > y + 0.01)) for x, yy in curva] + [(w, y)]
+    limpo = [q for i, q in enumerate(pts) if i == 0 or math.dist(q, pts[i - 1]) > 0.01]
+    frente, tras = z - 0.045, z - 0.004
+    b.d.pol([(x, yy, frente) for x, yy in limpo], cor)
+    b.d.pol([(x, yy, tras) for x, yy in limpo][::-1], cor)
+    for (x0, y0), (x1, y1) in zip(limpo, limpo[1:] + limpo[:1]): b.d.quad((x0, y0, tras), (x1, y1, tras), (x1, y1, frente), (x0, y0, frente), aro)
+    b.d.tijolo(-w, y - 0.06, frente - 0.012, w, y + 0.02, tras, aro)
+
+
 def ombreiras_redondas(b):
-    f = dict(w=1.35, lo=0.18, hi=2.38, tipo='arco')
+    f = dict(w=1.35, lo=0.18, hi=2.93, tipo='arco')
     aro_faixa(b.d, caminho_vao(f), 0.0, 0.2, 0.1, 'WoodDark')
 
 
@@ -796,14 +853,14 @@ def capela_candeias(v=0):
     vit = dict(cores=('TorchGlow', 'LumeCyan', 'LumeBlue', 'Flash'))
     fs = [furo(0, z1, 1.6, y0, y0 + 2.9, 'portal')] + [furo(s * x, z, 1.0, 1.7, 3.9, 'vitral', **vit) for s in (-1, 1) for z in (1.6, -1.8, -5.0)] + [furo(0, z0 - 1.9, 1.3, 1.6, 3.9, 'vitral', **vit)]
     quebrada = v == 1
-    paredes(b, pol, y0, 4.8, t, fs, fora='castelo', dentro='sala', cunhal=0.6, musgo=1.6, seed=271 + v, ruinas={1: [(0, 4.8), (0.4, 4.8), (0.62, 2.6), (0.85, 3.4), (1, 4.8)]} if quebrada else {}, tampa=quebrada)
+    paredes(b, pol, y0, 4.8, t, fs, fora='castelo', dentro='aparelho', cunhal=0.6, musgo=1.6, seed=271 + v, ruinas={1: [(0, 4.8), (0.4, 4.8), (0.62, 2.6), (0.85, 3.4), (1, 4.8)]} if quebrada else {}, tampa=quebrada)
     fita(b, pol, -0.5, 1.1, 0.2, 'CastleStoneDark', desl=t / 2)
     fita(b, pol, 4.95, 0.22, 0.14, 'CastleStoneLight', True, 'k', desl=t / 2) if not quebrada else None
     laje_pol(b, pol, y0, 0.5, 'CastleStoneDark')
     pavimento(b, -x + 0.3, x - 0.3, z0, z1 - 0.3, y0, 'lajota', seed=5)
     for s in (-1, 1):
         for z in (3.2, 0.0, -3.4, -6.2): contraforte(b, s * (x + t / 2), z, s * 90, -0.4, 4.3, 0.7, 0.9, 2, seed=round(z) + 20)
-    telhado(b, -x, x, z0, z1, 5.08, 4.6, 'z', telhas['ardosia'], 0.5, 'castelo', 0.6, falhas=[(1, -1.6, 3.0, 1.4, 4.6)] if quebrada else (), seed=6, ponta=False, dentro='sala', caibros=0)
+    telhado(b, -x, x, z0, z1, 5.08, 4.6, 'z', telhas['ardosia'], 0.5, 'castelo', 0.6, falhas=[(1, -1.6, 3.0, 1.4, 4.6)] if quebrada else (), seed=6, ponta=False, dentro='aparelho', caibros=0)
     cumeeira(b, -x, x, z0, z1, 9.68, 'z', 0.5, (True, True), 'CastleRoof')
     with interno(b): tesouras(b, -x, x, z0, z1, 5.08, 4.6, 'z', 2.7)
     aps = [(x + 0.5, z0), (2.1, z0 - 2.5), (-2.1, z0 - 2.5), (-x - 0.5, z0)]
@@ -931,12 +988,18 @@ def tenda_pano(b, x, z, yaw=0, cor='ClothKhaki', seed=1, w=2.6, d=3.2, h=2.1):
 
 def buraco_escavado(b, x, z, seed=1, r=2.2):
     rng = random.Random(seed)
-    n = 10
-    anel = lambda q, y, j=0.0: [(x + math.sin(math.tau * i / n) * q * rng.uniform(1 - j, 1 + j), y, z + math.cos(math.tau * i / n) * q * rng.uniform(1 - j, 1 + j)) for i in range(n)]
-    b.k.rings([anel(r * 1.7, -0.1, 0.06), anel(r * 1.35, 0.45, 0.08), anel(r, 0.32, 0.05), anel(r * 0.8, 0.02)], lambda i, k: ('Mud', 'Soil', 'CavernRock')[(i + k) % 3], (False, False))
-    b.k.pol(anel(r * 0.82, 0.03), 'Black')
+    n = 18
+    anel = lambda q, y, j=0.0, h=0.0: [(x + math.sin(math.tau * i / n) * q * rng.uniform(1 - j, 1 + j), y + rng.uniform(-h, h), z + math.cos(math.tau * i / n) * q * rng.uniform(1 - j, 1 + j)) for i in range(n)]
+    b.k.rings([anel(r * 1.8, -0.15, 0.1), anel(r * 1.5, 0.22, 0.12, 0.08), anel(r * 1.2, 0.48, 0.09, 0.1), anel(r, 0.34, 0.05, 0.04), anel(r * 0.84, 0.03, 0.03)], lambda i, k: ('Soil', 'Mud', 'Dirt', 'Mud', 'Soil')[min(i, 4)], (False, False))
+    b.k.pol(anel(r * 0.85, 0.035), 'Black')
     b.g.pol(anel(r * 0.34, 0.045), 'LumeBlueDeep')
-    b.casco([p for p in anel(r * 1.7, -0.1)] + [p for p in anel(r * 1.2, 0.42)])
+    b.casco([p for p in anel(r * 1.8, -0.15)] + [p for p in anel(r * 1.2, 0.42)])
+    entulho(b, x - r * 1.75, 0, z - r * 0.8, r * 0.75, 12, 0.55, seed + 7, cores=('Mud', 'Soil', 'Dirt', 'CavernRock'), po='Soil')
+    pedras(b, x + r * 1.3, 0, z - r * 1.2, r * 0.6, 5, 0.32, seed + 11)
+    pedras(b, x + r * 0.4, 0, z + r * 1.75, r * 0.5, 4, 0.28, seed + 13)
+    with b.frame(x + r * 0.55, 0.0, z + r * 0.25, 120, -34):
+        for s in (-1, 1): b.d.tube((s * 0.22, 0.0, 0), (s * 0.22, 2.0, 0), 0.03, None, 4, 'WoodDark')
+        for i in range(7): b.d.tube((-0.22, 0.2 + i * 0.27, 0), (0.22, 0.2 + i * 0.27, 0), 0.02, None, 4, 'PlankDark', (False, False))
     cristais(b, x + 0.6, 0.0, z - 0.4, 0.4, 0.9, 5, seed=seed, solido=False, alcance=6)
     for i in range(3): haste_pa(b, x - r * 1.5 + i * 0.4, 0.3, z + r * 1.1, i * 30)
 
@@ -1036,10 +1099,13 @@ def covil_morcegos(v=0):
     b = bloco('covil')
     for i, (x, z, rx, ry, rz) in enumerate(((-9.4, -2.0, 4.4, 9.6, 5.0), (9.6, -3.0, 4.6, 10.4, 5.2), (0.0, -11.0, 8.0, 8.6, 4.4))): rochedo(b, x, -0.6, z, rx, ry, rz, i + 71)
     for i, (x, y, z, rx, ry, rz) in enumerate(((-5.4, 7.0, -3.4, 4.6, 3.0, 4.6), (0.2, 7.8, -4.4, 5.0, 3.0, 5.4), (5.6, 7.4, -3.6, 4.6, 3.0, 4.8), (0.0, 6.6, -8.6, 6.0, 3.6, 4.0))): rochedo(b, x, y, z, rx, ry, rz, i + 81)
-    for i, (x, z, y) in enumerate(((-4.6, -2.4, 6.4), (-1.6, -3.6, 7.0), (1.8, -2.4, 6.9), (4.8, -4.2, 6.5), (0.4, -6.6, 6.0))): estalactites(b, x, y, z, 1.6, 6, 1.9, i + 5, 'CavernRock', 'LumeBlueDeep', 'd')
+    arvore = arvore_de(b)
+    for i, (x, z) in enumerate(((-4.6, -2.4), (-1.6, -3.6), (1.8, -2.4), (4.8, -4.2), (0.4, -6.6))): goteiras(b, arvore, x, z, 1.6, 6, 1.9, i + 5, 'CavernRock', 'LumeBlueDeep', 3.0)
     for i in range(12):
         a = i * 2.4
-        poleiro_morcego(b, math.sin(a) * 3.6, 5.9 - (i % 3) * 0.3, -3.8 + math.cos(a) * 2.6, i)
+        x, z = math.sin(a) * 3.6, -3.8 + math.cos(a) * 2.6
+        y = teto_em(arvore, x, z)
+        if y is not None and y < 9.0: poleiro_morcego(b, x, y - 0.04, z, i)
     ossos(b, -1.6, 0, -3.4, 1.8, 22, 4, 4)
     ossos(b, 3.0, 0, -5.4, 1.4, 14, 6, 2)
     for i, (x, z) in enumerate(((-4.4, -5.8), (5.0, -7.0), (1.0, 3.4))): cogumelos(b, x, 0, z, 0.9, 8, 0.6, i + 60, 'FungusCapDark')
@@ -1115,18 +1181,19 @@ def toca_aranhas(v=0):
     b = bloco('toca')
     for i, (x, z, rx, ry, rz) in enumerate(((-8.6, -4.0, 4.6, 8.0, 5.4), (8.8, -4.6, 4.4, 7.4, 5.2), (0.0, -12.0, 8.4, 9.4, 5.0))): rochedo(b, x, -0.6, z, rx, ry, rz, i + 91, ('CavernRock', 'CavernRockDark', 'SlateDark', 'GeodePurple'))
     for i, (x, y, z, rx, ry, rz) in enumerate(((-4.8, 6.6, -4.6, 4.8, 2.6, 4.4), (0.4, 7.6, -5.4, 5.4, 2.8, 4.6), (5.4, 6.4, -5.0, 4.6, 2.6, 4.4))): rochedo(b, x, y, z, rx, ry, rz, i + 97, ('CavernRock', 'CavernRockDark', 'SlateDark', 'GeodePurple'))
-    pontos = [(-6.6, 5.4, -2.0), (6.8, 5.0, -2.4), (-4.4, 6.4, -8.0), (4.8, 6.2, -8.4), (0.0, 7.0, -8.6), (-7.2, 2.4, -0.4), (7.2, 2.0, -0.8)]
+    arvore = arvore_de(b)
+    pontos = [na_rocha(arvore, p) for p in ((-6.6, 5.4, -2.0), (6.8, 5.0, -2.4), (-4.4, 6.4, -8.0), (4.8, 6.2, -8.4), (0.0, 7.0, -8.6), (-7.2, 2.4, -0.4), (7.2, 2.0, -0.8))]
     for i, (p, q) in enumerate(((0, 1), (0, 3), (1, 2), (2, 1), (4, 0), (4, 1), (5, 1), (6, 0), (5, 6))):
-        a, c = Vector(pontos[p]), Vector(pontos[q])
+        a, c = pontos[p], pontos[q]
         b.d.path([a.lerp(c, t) - Vector((0, 0.7 * math.sin(math.pi * t), 0)) for t in (0, 0.25, 0.5, 0.75, 1)], 0.022, 4, 'ClothWhite', smooth=False)
-    teia_grande(b, 0, 4.4, -4.6, 0, 3.8)
-    teia_grande(b, -4.6, 2.4, -5.0, 60, 2.2)
-    teia_grande(b, 4.8, 2.6, -5.6, -56, 2.4)
+    for cx, cy, cz, yaw, r in ((0, 4.4, -4.6, 0, 3.8), (-4.6, 2.4, -5.0, 60, 2.2), (4.8, 2.6, -5.6, -56, 2.4)): teia_na_rocha(b, arvore, cx, cy, cz, yaw, r)
     rng = random.Random(5)
     for i in range(9):
         x, z = rng.uniform(-4.6, 4.6), rng.uniform(-7.6, -1.6)
         y = rng.uniform(2.6, 4.6)
-        b.d.tube((x, y + 1.2, z), (x, 7.0, z), 0.02, None, 3, 'ClothWhite', (False, False))
+        teto = teto_em(arvore, x, z)
+        if teto is None or teto > y + 5.0: continue
+        b.d.tube((x, y + 1.2, z), (x, teto + 0.06, z), 0.02, None, 3, 'ClothWhite', (False, False))
         b.k.blob((x, y + 0.4, z), (0.34, 0.85, 0.34), 'MummyCloth', 1, 0.05, i, True)
         if i % 3 == 0: b.g.blob((x, y + 0.3, z), (0.24, 0.4, 0.3), 'GeodePink', 0)
     for i in range(7): b.k.blob((math.sin(i * 0.9) * 1.8, 0.3, -6.6 + math.cos(i * 0.9) * 1.4), (0.42, 0.55, 0.42), 'MummyCloth' if i % 2 else 'FungusStem', 1, 0.06, i, True)
@@ -1138,13 +1205,15 @@ def toca_aranhas(v=0):
     saque(b, 2.8, 0, -7.0, 0, 'Clothing', 0.8)
 
 
-def teia_grande(b, x, y, z, yaw=0, r=3.0, cor='ClothGray'):
-    with b.frame(x, y, z, yaw):
-        n = 9
-        p = lambda q, i: (math.sin(math.tau * i / n) * q, math.cos(math.tau * i / n) * q * 0.86, 0.12 * math.sin(i * 2.0))
-        for i in range(n):
-            b.d.tube((0, 0, 0), p(r, i), 0.018, None, 3, cor, (False, False))
-            for q in (0.25, 0.45, 0.65, 0.85): b.d.tube(p(r * q, i), p(r * q * 0.98, i + 1), 0.013, None, 3, cor, (False, False))
+def teia_na_rocha(b, arvore, x, y, z, yaw=0, r=3.0):
+    c = Vector((x, y, z))
+    ancoras = []
+    for i in range(9):
+        a = math.tau * i / 9
+        d = Vector((math.sin(a) * math.cos(math.radians(yaw)), math.cos(a) * 0.86, -math.sin(a) * math.sin(math.radians(yaw)))).normalized()
+        p, n, _, dist = arvore.ray_cast(c, d, r * 1.7)
+        if p is not None: ancoras.append(p + d * 0.05)
+    if len(ancoras) >= 3: teia_ancorada(b, ancoras, c, 7, round(x * 7 + z * 3) + 11, 0.014)
 
 
 @lugar('fosso_lume', 20, ('noite', (9, 1.9, 14), (0, 0.6, 0), 18), ('claro', (-17, 13, 16), (0, 0, 0), 22))

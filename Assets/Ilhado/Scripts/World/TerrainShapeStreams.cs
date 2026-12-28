@@ -121,6 +121,15 @@ namespace Ilhado
             rivers.AddRange(settled);
         }
 
+        float ChasmBed(float x, float z)
+        {
+            if (chasm == null) return 1f;
+            float wild = Mathf.Clamp01((Vector2.Distance(new Vector2(x, z), bridgeHeart) - bridgeCalm) / 30f);
+            if (wild >= 1f) return 1f;
+            float floor = chasm.spine.Closest(x, z, chasmHalf + 14f, out float distance, out _, out _) ? 1f - SmoothStep01((distance - chasmHalf) / 6.5f) : 0f;
+            return Mathf.Lerp(floor, 1f, wild);
+        }
+
         float CarveStreams(float x, float z, float height, float pad, ref TerrainTraits traits)
         {
             for (int i = 0; i < rivers.Count; i++)
@@ -139,7 +148,7 @@ namespace Ilhado
                 float own = share < 1f ? level - deep * (1f - share * share) : level + Mathf.Min(streamBank, (distance - lip) * 0.42f);
                 if (own > height) own = Mathf.Lerp(height, own, SmoothStep01((level - 0.25f) / 0.7f));
                 float blend = Mathf.Clamp(3f + Mathf.Abs(height - own) * 1.6f, 3f, streamReach - outer);
-                float weight = (1f - SmoothStep01((distance - outer) / blend)) * (1f - pad);
+                float weight = (1f - SmoothStep01((distance - outer) / blend)) * (1f - pad) * ChasmBed(x, z);
                 if (weight <= 0f) continue;
                 for (int k = 0; k < trails.Count; k++)
                 {

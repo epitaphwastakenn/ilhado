@@ -243,8 +243,6 @@ def corredor_s2():
     fixa('extintor', 'corredor_s2', 'n', -4.4, 0.5, 0.04)
     crosta(3.6, y, 10.6, 0, seed=41, r=1.2)
     cacho(4.2, y, 11.0, 0, seed=11, h=1.3, n=7)
-    fixa('veias', 'corredor_s2', 's', 4.0, 1.7, seed=14, r=1.5, superficie='parede')
-    veias(-2.0, salas['corredor_s2'].topo, 10.2, 0, seed=15, r=1.4, superficie='teto')
     crosta(-13.8, y, 11.0, 0, seed=42, r=1.0)
     P.vagonete(15.4, y - 0.058, 10.9, 90, seed=1, carga=None, cor='CastleRoof')
     P.papeis(-6.4, y, 10.2, 0, r=0.9, n=6, seed=87)
@@ -265,7 +263,6 @@ def lab_lume():
     espinho(-2.4, y, -1.6, 0, seed=12, h=2.6, n=7, r=0.34)
     crosta(-4.0, y, -0.6, 0, seed=44, r=1.6, n=20)
     crosta(-1.2, y, -3.0, 0, seed=45, r=1.4)
-    veias(-3.4, salas['lab_lume'].topo, -1.0, 0, seed=16, r=2.2, superficie='teto')
     m = posto(-14.4, y, -1.4, 90, 76, False)
     carta(13, m)
     P.papeis(-8.0, y, 3.4, 0, r=1.3, n=10, seed=88)
@@ -287,7 +284,7 @@ def eletrica():
     par('quadro_eletrico', 'eletrica', 'l', 3.2, n=4, h=2.2, seed=3)
     par('gerador', 'eletrica', 'l', 6.4, seed=1, cor='CastleRoof')
     placa_sala('eletrica', 's', 10.6, 2.5, 'ALTA TENSÃO', cor='Hazard', letra='Black', h=0.12, simbolo='raio')
-    P.tubulacao([(9.9, y + 3.6, 1.2), (15.6, y + 3.6, 1.2)], raio=0.07, cor='MetalPlateDark', teto=y + 4.0, lados=8)
+    P.tubulacao([(9.34, y + 3.6, 1.2), (16.06, y + 3.6, 1.2)], raio=0.07, cor='MetalPlateDark', teto=y + 4.0, lados=8)
     P.poca_agua(12.4, y, 5.4, 0, r=0.6)
 
 
@@ -312,15 +309,14 @@ def bombas():
     tubo_lume(((16.5, -7.2, -19.4), (20.0, -7.2, -19.4), (20.0, alto, -19.4), (20.0, alto, -8.4), (23.85, alto, -8.4), (23.85, y + 4.6, -8.4)), raio=0.24, estado='fundo', teto=y + 8.6)
     tubo_lume(((16.5, -7.2, -21.0), (21.2, -7.2, -21.0), (21.2, alto - 0.7, -21.0), (21.2, alto - 0.7, -23.6), (23.85, alto - 0.7, -23.6), (23.85, y + 4.6, -23.6)), raio=0.24, estado='vermelho', teto=y + 8.6)
     tubo_lume(((16.5, -7.2, -22.6), (18.4, -7.2, -22.6), (18.4, alto - 1.4, -22.6), (18.4, alto - 1.4, -15.6), (31.35, alto - 1.4, -15.6), (31.35, alto - 1.4, -21.6), (31.35, y + 4.6, -21.6)), raio=0.24, estado='vermelho', teto=y + 8.6)
-    tubo_lume(((23.0, y + 0.9, -9.7), (23.0, y + 0.9, -12.6), (33.6, y + 0.9, -12.6), (33.6, y + 0.9, -5.4)), raio=0.18, estado='azul', piso=y)
+    tubo_lume(((23.85, y + 0.95, -8.9), (23.85, y + 0.95, -10.1), (23.85, y - 0.4, -10.1)), raio=0.18, estado='azul', furo=y)
+    tubo_lume(((34.4, y - 0.4, -4.7), (34.4, y + 1.9, -4.7), (34.4, y + 1.9, -3.66)), raio=0.18, estado='azul', furo=y)
     par('mesa_comando', 'bombas', 's', 22.0, w=3.4, cor='CastleRoof', ligado=True, seed=31)
     par('quadro_eletrico', 'bombas', 's', 26.8, n=5, h=2.1, seed=8)
     par('prateleira_industrial', 'bombas', 'l', -13.4, w=2.6, h=2.4, carga='mista', cheia=0.6, seed=9)
     espinho(28.0, y, -26.2, 0, seed=13, h=4.6, n=8, r=0.55)
     crosta(26.2, y, -26.4, 0, seed=46, r=2.2, n=26)
     crosta(30.8, y, -25.4, 0, seed=47, r=1.6)
-    fixa('veias', 'bombas', 'n', 26.0, 3.4, seed=17, r=2.6, superficie='parede')
-    fixa('veias', 'bombas', 'o', -24.4, 2.6, seed=18, r=2.0, superficie='parede')
     titulo('bombas', 's', 31.0, 4.6, 'CASA DE BOMBAS', sub='NÃO DESLIGUE A BOMBA 3', h=0.42, cor='CastleRoof', letra='EyeWhite')
     placa_sala('bombas', 'l', -27.6, 3.5, 'PLANO INCLINADO', cor='HullRed', h=0.16)
     for i, (x, z) in enumerate(((18.0, -8.2), (18.7, -8.8))): P.barril(x, y, z, i * 40, seed=i + 3, cor='CastleRoof', lados=10)
@@ -441,7 +437,6 @@ def cremalheiras(p, rng, w=6.0, n=14):
 def tunel_o():
     y = em('tunel_o')
     crosta(-15.2, y, -17.6, 0, seed=52, r=0.8)
-    fixa('veias', 'tunel_o', 'n', -15.6, 1.5, seed=19, r=1.2, superficie='parede')
 
 
 @quarto
@@ -453,7 +448,6 @@ def plano():
     poe('carro_plano', 41.4, S2 + 6.6, -25.4 + 6.6 / (T - S2) * 15.0, 0, seed=1)
     placa_sala('plano', 'l', -27.0, 2.6, 'NÃO SUBA NO CARRO', cor='HullRed', h=0.14)
     crosta(39.0, y, -28.6, 0, seed=53, r=1.1)
-    fixa('veias', 'plano', 'n', 39.4, 3.0, seed=20, r=1.8, superficie='parede')
     poe('cilindro_lume', 38.6, y, -28.9, 0, seed=9, estado='vazio')
     P.papeis(39.6, y, -27.0, 0, r=0.8, n=5, seed=93)
 
@@ -489,8 +483,10 @@ def nucleo():
     for i, (lado, f, alto, r) in enumerate(((1, 0.5, 6.0, 3.0), (2, 0.4, 3.0, 2.6), (3, 0.35, 12.0, 3.2), (5, 0.5, 10.0, 3.4), (6, 0.6, 5.0, 3.0), (7, 0.5, 11.0, 3.0), (0, 0.5, 13.0, 2.8), (0, 0.2, 4.0, 2.4))):
         a, d, comp, nn = salas['nucleo'].aresta(lado)
         p = a + d * comp * f + nn * folga
-        veias(p.x, y + alto, p.z, math.degrees(math.atan2(nn.x, nn.z)), seed=70 + i, r=r, n=6, grosso=0.09, superficie='parede')
-    for i, z in enumerate((-19.4, -21.0, -22.6)): tubo_lume(((1.6 + 0.4 * i, -8.2 + 0.3 * i, z), (4.6, -7.2, z), (13.55, -7.2, z)), raio=0.24, estado=('fundo', 'vermelho', 'vermelho')[i], cada=2.4)
+    for i, z in enumerate((-19.4, -21.0, -22.6)):
+        a, b = Vector((1.6 + 0.4 * i, -8.2 + 0.3 * i, z)), Vector((4.6, -7.2, z))
+        a = a - (b - a).normalized() * (2.9, 2.3, 2.4)[i]
+        tubo_lume((tuple(a), tuple(b), (13.55, -7.2, z)), raio=0.24, estado=('fundo', 'vermelho', 'vermelho')[i], cada=2.4, luva=0.85)
     poe('perfuradora', 4.2, S1, -14.6, 214, seed=1)
     for i, (x, z, a) in enumerate(((2.6, -14.1, 60), (6.1, -15.6, 0))): poe('cilindro_lume', x, S1, z, a, seed=20 + i, estado=('fundo', 'vermelho')[i], h=1.2, r=0.17)
     poe('camera_tripe', 5.9, T, -8.0, 200)
@@ -514,11 +510,12 @@ def corredor_s3():
     y = em('corredor_s3')
     placa_sala('corredor_s3', 'n', -2.6, 2.4, 'REFÚGIO 3', seta='esq', cor='ClothBlue', h=0.12)
     placa_sala('corredor_s3', 's', -12.0, 2.4, 'MINA', seta='dir', cor='HullRed', h=0.14)
-    P.trilho(((-18.8, y, 3.5), (-6.4, y, 3.5)), brita=False)
+    P.trilho(((-28.85, y, 2.2), (-24.2, y, 3.2), (-18.8, y, 3.5), (-6.4, y, 3.5)), brita=False)
+    poe('para_choque', -6.4, y, 3.5, 90)
+    poe('placa_giratoria', -29.53, y, 2.0, -16.1)
     P.vagonete(-8.2, y + 0.096, 3.5, 90, seed=4, cor='CastleRoof')
     crosta(-15.4, y, 1.6, 0, seed=71, r=1.0)
     crosta(1.6, y, 3.6, 0, seed=72, r=0.9)
-    fixa('veias', 'corredor_s3', 'n', -11.0, 1.6, seed=21, r=1.4, superficie='parede')
     P.papeis(-4.6, y, 2.2, 0, r=0.7, n=4, seed=96)
 
 
@@ -528,7 +525,6 @@ def antessala():
     for s in (-1, 1): poe('armadura', -17.3, y, 25.2 + s * 1.75, 270, seed=50 + s, pose='guarda', base=None, cor='HollowSteelDark', aceso=False, tabardo='CastleBannerDark')
     crosta(-19.0, y, 23.6, 0, seed=73, r=0.7)
     crosta(-18.8, y, 26.8, 0, seed=74, r=0.6)
-    fixa('veias', 'antessala', 's', -18.4, 1.8, seed=22, r=1.1, superficie='parede')
 
 
 @quarto
@@ -549,8 +545,6 @@ def acordo():
         crosta(x, y, z, i * 40, seed=80 + i, r=0.72, n=9, alto=0.12, lascas=1)
     for i, (x, z) in enumerate(((-14.6, 21.6), (-14.8, 28.8), (-10.0, 28.9), (-10.2, 21.5))): crosta(x, y, z, 0, seed=100 + i, r=1.15, n=14)
     for i, (x, z, h) in enumerate(((-15.4, 21.2, 2.2), (-15.4, 29.2, 2.6), (-9.4, 29.5, 2.0), (-9.6, 20.9, 2.3))): cacho(x, y, z, i * 80, seed=40 + i, h=h, n=9)
-    for i, (lado, u) in enumerate((('n', -11.0), ('s', -10.6), ('o', 28.4), ('o', 22.0))): fixa('veias', 'acordo', lado, u, 2.0, seed=90 + i, r=1.7, n=7, superficie='parede')
-    veias(-10.0, salas['acordo'].topo, 25.2, 0, seed=95, r=2.6, n=9, grosso=0.07, superficie='teto')
 
 
 @peca
@@ -584,7 +578,6 @@ def mina_moveis():
     crosta(-26.6, S3 + 0.0, 17.6, 0, seed=111, r=1.4, n=16)
     crosta(-28.6, S3 + 0.02, 13.4, 0, seed=112, r=1.4)
     for i, (x, z, a) in enumerate(((-33.6, 11.2, 8), (-26.2, 21.2, 60))): P.vagonete(x, no_piso(x, z) + 0.02 * i - 0.03, z, a, seed=i + 5, cor='CastleRoof', tombado=i == 1)
-    P.trilho(((-30.6, S3 + 0.0, 5.6), (-31.8, S3 + 0.0, 11.0), (-31.8, S3 + 0.0, 14.4)), brita=False)
     for i, (x, z) in enumerate(((-28.2, 28.8), (-27.3, 29.2))): P.barril(x, S3, z, i * 50, seed=i + 7, cor='CastleRoof', lados=10)
     poe('berco_cilindros', -41.0, S3 + 0.02, 21.0, 90, seed=5, n=3, niveis=2, estados='a-vf-a')
     y = em('gruta_moveis', 'gruta', S3)
@@ -598,7 +591,9 @@ def mina_moveis():
                 x, z, r = xa + (xb - xa) * t, za + (zb - za) * t, raios[i] + (raios[i + 1] - raios[i]) * t
                 if z > 9 or (x > -13 and i == 0): continue
                 poe('escora', x, no_piso(x, z), z, math.degrees(math.atan2(xb - xa, zb - za)), seed=i * 3 + q, w=r * 2 - 1.0, h=2.55, torta=((i + q) % 3 - 1) * 1.5)
-    P.trilho(((-15.0, S3, -31.8), (-20.5, S3, -30.0), (-24.4, S3, -24.0), (-25.8, S3, -14.0), (-27.8, S3, -4.0), (-30.4, S3, 5.0)), brita=False, seed=2)
+    P.trilho(((-15.0, S3, -31.8), (-20.5, S3, -30.0), (-24.4, S3, -24.0), (-25.8, S3, -14.0), (-27.8, S3, -4.0), (-30.4, S3, 5.0), (-31.0, S3, 7.6), (-31.8, S3, 11.0), (-31.8, S3, 14.4)), brita=False, seed=2)
+    poe('para_choque', -31.8, S3, 14.4, 0)
+    poe('para_choque', -15.0, S3, -31.8, 108.1)
     P.vagonete(-25.4, no_piso(-25.4, -16.4) + 0.03, -16.4, 4, seed=8, cor='CastleRoof', tombado=True)
     for i, (x, z, h) in enumerate(((-27.0, -20.0, 1.2), (-30.2, -1.6, 1.4), (-22.6, 1.8, 0.9), (-16.8, -33.2, 1.1))): lume(x, no_piso(x, z), z, i * 70, seed=i + 20, h=h, n=7, cor=('LumeCyan', 'LumeBlue', 'LumeViolet', 'LumeBlue')[i])
     for i, (x, z, h) in enumerate(((-13.6, -30.6, 1.5), (-20.9, -26.9, 1.3), (-24.2, -8.6, 1.0))): cacho(x, no_piso(x, z), z, i * 50, seed=i + 80, h=h, n=7)
