@@ -263,7 +263,7 @@ def acaba(b, f, t, ef, ed, rng, solido, lados):
             aceso = f.get('aceso', True)
             if 'd' in lados and not f.get('cego'): b.v.pol([(x, y, 0.015) for x, y in reversed(caminho_vao(f))], 'Glass')
             else:
-                vidro_de(b, f, 0.03, f.get('vidro', rng.choice(quentes)) if aceso else None, f.get('vidro_dentro', 'LumeBlueDeep' if aceso else None))
+                vidro_de(b, f, 0.03, f.get('vidro', rng.choice(quentes)) if aceso else None, f.get('vidro_dentro', 'LumeBlueDeep' if aceso else None), dentro_em=f.get('dentro_em', 'g'))
                 if not aceso:
                     for k, ordem in ((b.k, 1), (b.k, -1)): k.pol([(x, y, 0.02 * ordem) for x, y in caminho_vao(f)[::-ordem]], f.get('escuro', 'CastleRoofDark'))
             barras(b.d, f, t, 'MetalDark', max(0.3, w / 4), 0.03, True, 0.018, True)

@@ -740,13 +740,15 @@ class Corpo:
         x, z, yaw = f['frente']
         ed = estilo(s.op['parede'])
         ef = estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1]) if f['para'] == 'fora' else estilo(self.salas[f['para']].op['parede'])
-        q = {k: v for k, v in f.items() if k in ('w', 'lo', 'hi', 'tipo', 'folha', 'aceso', 'cor', 'cor_dentro', 'cores', 'larg', 'ornado', 'timpano', 'chave', 'cego', 'coluna', 'passa', 'vidro', 'flecha')}
+        q = {k: v for k, v in f.items() if k in ('w', 'lo', 'hi', 'tipo', 'folha', 'aceso', 'cor', 'cor_dentro', 'cores', 'larg', 'ornado', 'timpano', 'chave', 'cego', 'coluna', 'passa', 'vidro', 'flecha', 'vidro_dentro', 'dentro_em')}
         q['c'] = 0.0
+        acesa = f.get('acesa', True if q.get('cego') and q.get('aceso', True) and f['para'] == 'fora' and not self.op.get('moderno') else None)
+        if acesa: q.pop('cego', None)
         if self.op.get('moderno'): q = dict(dict(flecha=0.0, ornado=False), **q)
         with self.b.frame(x, 0, z, yaw): acaba(self.b, q, f['t'], ef, ed, random.Random(round(x * 31 + z * 17 + f['lo'] * 5)), True, 'fd')
         if f['tipo'] in ('janela', 'janela_arco') and f['para'] == 'fora' and not self.op.get('moderno') and not s.op.get('escuro'):
             sorte = random.Random(round(x * 13 + z * 29 + f['lo'] * 7 + self.x * 3 + self.z))
-            if f.get('acesa', sorte.random() < self.op.get('acesas', 0.3)):
+            if acesa if acesa is not None else sorte.random() < self.op.get('acesas', 0.3):
                 with self.b.frame(x, 0, z, yaw): self.b.g.pol([(u, v, 0.024) for u, v in reversed(caminho_vao(q))], sorte.choice(('TorchGlow', 'TorchGlow', 'Fire')))
 
     def piso(self, s):
