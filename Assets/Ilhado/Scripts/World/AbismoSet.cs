@@ -65,6 +65,9 @@ namespace Ilhado
         public Spot[] movers = new Spot[0];
         public Spot[] smokes = new Spot[0];
         public Spot[] returns = new Spot[0];
+        public Spot[] falls = new Spot[0];
+        public Spot[] basins = new Spot[0];
+        public Spot[] wheels = new Spot[0];
         public Area[] areas = new Area[0];
         public MeshFilter[] earth = new MeshFilter[0];
         public Skin[] skins = new Skin[0];

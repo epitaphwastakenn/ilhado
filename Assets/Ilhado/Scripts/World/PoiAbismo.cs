@@ -56,6 +56,7 @@ namespace Ilhado
             for (int i = 0; i < set.movers.Length; i++) Mover(b, set.movers[i]);
             for (int i = 0; i < set.lifts.Length; i++) if (!string.IsNullOrEmpty(set.lifts[i].kind)) Lift(b, set.lifts[i]);
             for (int i = 0; i < set.smokes.Length; i++) AbismoSmoke.Add(b.root, b.World(set.smokes[i].position), Mathf.Max(0.4f, set.smokes[i].size.x), Mathf.Max(3f, set.smokes[i].size.y));
+            AbismoWaters.Raise(b, set);
             yield return LoadPause.slice;
             if (depth >= deepest) yield break;
             for (int i = 0; i < set.lifts.Length; i++)

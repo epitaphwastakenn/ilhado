@@ -240,6 +240,18 @@ namespace Ilhado
             kit.Column(new StoneKit.Prism { foot = fall.lip + back * 11f - Vector3.up * 6f, height = 18f, radius = 5f, stretch = 1f + half / 5f, yaw = yaw, taper = 1f, bevel = 0.5f, sides = 7, seed = seed + 13, dark = 0.1f }, StoneKit.Shade(tone, 0.16f));
         }
 
+        public static void Stones(StoneKit kit, CavernGround ground, CavernCascade fall, int seed)
+        {
+            StoneTone tone = ground.Tone(fall.foot.x, fall.foot.y, fall.foot.z, seed);
+            tone.moss = 0.15f;
+            for (int i = 0; i < CavernWaters.stones; i++)
+            {
+                Vector4 stone = CavernWaters.Stone(fall, i, ground.seed);
+                float turn = WorldNoise.Hash01(i, seed, 41) * 6.28f;
+                kit.Column(new StoneKit.Prism { foot = new Vector3(stone.x, stone.y - 2.2f, stone.z), height = 2.2f, radius = stone.w * 1.25f, stretch = 1.15f, yaw = turn, taper = 0.62f, bevel = stone.w * 0.34f, tilt = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * 0.14f, sides = 6, seed = seed + i * 3, dark = 0.35f, solid = true, capped = true }, StoneKit.Shade(tone, 0.25f));
+            }
+        }
+
         public static void Shaft(StoneKit kit, CavernGround ground, Func<float, float, float> roof)
         {
             const int sides = 18;

@@ -22,6 +22,7 @@ namespace Ilhado
         public Material shaft;
         public Material draft;
         public Material dust;
+        public Material lens;
 
         public static CavernLibrary instance
         {

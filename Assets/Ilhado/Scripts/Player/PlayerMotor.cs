@@ -608,7 +608,7 @@ namespace Ilhado
             stepDistance -= stride;
             limpStep = !limpStep;
             float volume = crouching ? .32f : localSprinting ? .86f : .64f;
-            SfxId step = isInWater ? SfxId.StepWater : Sfx.Footing(transform.position);
+            SfxId step = isInWater || WaterSpots.Wets(transform.position) ? SfxId.StepWater : Sfx.Footing(transform.position);
             Sfx.Play(step, volume, localSprinting ? 1.04f : 1f);
         }
 

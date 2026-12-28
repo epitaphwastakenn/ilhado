@@ -368,7 +368,11 @@ namespace Ilhado
                 if (length <= 0.01f) break;
                 bool wet = CrossesWater(projectile.position, projectile.position + direction * length, out Vector3 surface);
                 if (wet) length = Vector3.Distance(projectile.position, surface);
-                if (Cast(ref projectile, direction, length, server)) continue;
+                Vector3 before = projectile.position;
+                float covered = projectile.traveled;
+                bool stopped = Cast(ref projectile, direction, length, server);
+                if (!server) WaterTouch.Strike(before, before + direction * (stopped ? Mathf.Clamp(projectile.traveled - covered, 0f, length) : length));
+                if (stopped) continue;
                 Vector3 next = projectile.position + direction * length;
                 if (wet)
                 {
@@ -754,7 +758,11 @@ namespace Ilhado
             Vector3 direction = delta / length;
             bool wet = CrossesWater(projectile.position, projectile.position + delta, out Vector3 surface);
             if (wet) length = Vector3.Distance(projectile.position, surface);
-            if (Cast(ref projectile, direction, length, server))
+            Vector3 before = projectile.position;
+            float covered = projectile.traveled;
+            bool stopped = Cast(ref projectile, direction, length, server);
+            if (!server) WaterTouch.Strike(before, before + direction * (stopped ? Mathf.Clamp(projectile.traveled - covered, 0f, length) : length));
+            if (stopped)
             {
                 if (!server && projectile.alive && projectile.tracer != null) projectile.tracer.Corner(RenderPosition(projectile));
                 return;

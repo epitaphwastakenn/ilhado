@@ -2,7 +2,7 @@ from OFICINA import *
 from ABISMO_base import muro, pavimento
 from ABISMO_obra import arcada, coluna, remate, piramide, cone
 from ABISMO_natureza import cristais, cristal_grande, capim, entulho, raiz, poca, cogumelos
-from OFICINA_natureza import rocha, pedregulho
+from OFICINA_natureza import rocha, pedregulho, lago
 
 dir_ = lambda a, r: (math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r)
 
@@ -237,14 +237,13 @@ def aqueduto(nome, v=0):
         entulho(b, 9.4 if not v else 1.0, 0, 1.2, 1.7, 14, 0.7, 4)
         entulho(b, 13.7 if not v else 14.6, 0, -1.4, 1.2, 9, 0.55, 8)
         w = bloco('lume')
-        for p, q in [(f0, fim)] + ([(3.0, 9.0)] if v else []): w.g.quad((p, fundo + 0.13, -1.53), (p, fundo + 0.13, -0.47), (q, fundo + 0.13, -0.47), (q, fundo + 0.13, -1.53), 'LumeTeal')
-        pts = [(0.0, fundo + 0.13), (0.35, fundo + 0.02), (0.75, fundo - 0.6), (1.0, fundo - 1.7), (1.15, fundo - 3.6), (1.22, 0.04)]
-        for k, (z0, z1, d, cor) in enumerate(((-1.5, -0.5, 0.0, 'LumeTeal'), (-1.34, -1.12, 0.06, 'LumeCyan'), (-0.86, -0.7, 0.05, 'LumeCyan'))):
-            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-                q = ((fim + x0 + d, y0 + d, z0), (fim + x0 + d, y0 + d, z1), (fim + x1 + d, y1 + d * 0.2, z1), (fim + x1 + d, y1 + d * 0.2, z0))
-                w.g.quad(*q, cor)
-                if k == 0: w.g.quad(*q[::-1], cor)
-        poca(w, fim + 1.7, 0.02, -1.0, 1.7, 'LumeTeal', True, 4)
+        for p, q in [(f0, fim)] + ([(3.0, 9.0)] if v else []): w.a.quad((p, fundo + 0.13, -1.53), (p, fundo + 0.13, -0.47), (q, fundo + 0.13, -0.47), (q, fundo + 0.13, -1.53), 'LumeTeal')
+        lago(w, fim + 1.7, -1.0, 2.1, 2.1, -0.17)
+        queda(w, fim, fundo + 0.13, -1.0, 90, 1.04, 1.3)
+        rng = random.Random(6)
+        for k in range(11):
+            q = dir_(k * 33 + rng.uniform(-8, 8), rng.uniform(1.75, 2.0))
+            if q[0] > -1.3: pedregulho(w, (fim + 1.7 + q[0], -0.12, -1.0 + q[1]), (rng.uniform(0.2, 0.42), rng.uniform(0.16, 0.3), rng.uniform(0.2, 0.36)), 40 + k, 14, verde=0.5, chao=None)
         luz(w, fim + 1.6, 1.2, -1.0, 'LumeTeal', 12, 2.2, 0.05)
         for k in range(8): capim(w, *(lambda q: (fim + 1.7 + q[0], 0, -1.0 + q[1]))(dir_(45 * k + 10, 2.3)), 0.5, 6, k + 1)
         cogumelos(w, fim + 3.4, 0, -2.6, 0.5, 5, 0.4, 3)
@@ -253,6 +252,7 @@ def aqueduto(nome, v=0):
             for z in (0.06, 1.74): corrimao(b, [(-1.0, alto, z), (3.0, alto, z)], 'madeira')
             b.k.tijolo(-1.4, alto - 0.86, 0.2, 3.4, alto - 0.52, 0.5, 'WoodDark')
             b.k.tijolo(-1.4, alto - 0.86, 1.3, 3.4, alto - 0.52, 1.6, 'WoodDark')
+    o.cova(fim + 1.7, -1.0, 0.5, 0.5, -0.62, 1.7)
     o.depois.append(arcos)
     o.poe('fogueira', meio_arco - 0.6, -3.9)
     o.poe('cama_palha', meio_arco + 1.6, -4.0, 180)

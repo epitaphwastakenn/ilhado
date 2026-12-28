@@ -1,4 +1,5 @@
 from LUGAR_vila_kit import *
+from OFICINA_natureza import flora, pedregulho
 
 
 @casa
@@ -467,14 +468,56 @@ def roda_viva(o, x, y, z, R=1.55):
             for i in range(6): k.tube(ponto(math.tau * i / 6, 0.12, u), ponto(math.tau * i / 6, R - 0.2, u), 0.055, sides=5, color='WoodDark')
         for i in range(n): k.rings([[ponto(math.tau * (i + 0.5) / n + s, r, u) for r, s in ((R - 0.3, 0.0), (R + 0.04, 0.12), (R + 0.055, 0.15), (R - 0.28, 0.035))] for u in (-0.31, 0.31)], 'PlankLight')
         k.tube((-0.42, 0, 0), (0.42, 0, 0), 0.17, sides=10, color='WoodDark')
-    spot('gira', x, y, z, 90, (16, 1, 0), 'moinho_roda')
+        k.tube((-2.75, 0, 0), (0.86, 0, 0), 0.09, sides=8, color='BarkDark')
+        k.tube((-2.62, 0, 0), (-2.5, 0, 0), 0.52, sides=14, color='PlankDark')
+        for i in range(12): k.tube((-2.75, math.cos(math.tau * i / 12) * 0.44, math.sin(math.tau * i / 12) * 0.44), (-2.55, math.cos(math.tau * i / 12) * 0.44, math.sin(math.tau * i / 12) * 0.44), 0.04, sides=5, color='PlankLight')
+        roda_dagua(b, 'moinho_roda', 0, 0, 0, 0, R, 0.31, n)
+        p = bloco('moinho_prumo')
+        p.pilha.append(b.mat)
+        p.d.tube((-3.22, -0.62, 0), (-3.22, 1.85, 0), 0.06, sides=8, color='WoodDark')
+        p.d.tube((-3.22, -0.5, 0), (-3.22, -0.36, 0), 0.32, sides=12, color='WoodDark')
+        for i in range(9): p.d.tube((-3.22 + math.cos(math.tau * i / 9) * 0.3, -0.43, math.sin(math.tau * i / 9) * 0.3), (-3.22 + math.cos(math.tau * i / 9) * 0.5, -0.43, math.sin(math.tau * i / 9) * 0.5), 0.036, sides=5, color='PlankLight')
+        p.marca('gira', 'moinho_prumo', -3.22, 0, 0, 0, 16, 0)
+        p.pilha.pop()
     e = bloco('engenho')
     with e.frame(x, y, z):
-        e.d.tube((-0.95, 0, 0), (0.86, 0, 0), 0.09, sides=8, color='BarkDark')
+        e.solido(-2.8, -0.5, -0.5, -1.42, 0.5, 0.5)
         for s in (-1, 1): e.d.viga((0.66, -y - 0.9, s * 0.95), (0.66, 0.05, s * 0.06), 0.14, 0.14, 'BarkDark') if hasattr(e.d, 'viga') else e.d.tube((0.66, -y - 0.9, s * 0.95), (0.66, 0.05, s * 0.06), 0.09, sides=5, color='BarkDark')
         e.d.tijolo(0.56, -0.2, -0.24, 0.76, -0.09, 0.24, 'WoodDark')
         e.casco([(u, math.cos(math.tau * i / 12) * R, math.sin(math.tau * i / 12) * R) for i in range(12) for u in (-0.4, 0.4)])
         e.casco([(u, v, w) for u in (0.4, 0.78) for v, w in ((-y - 0.3, -0.95), (-y - 0.3, 0.95), (0.1, -0.12), (0.1, 0.12))])
+
+
+def calha_viva(o, x, y, z, R=1.55):
+    b, k = bloco('calha'), bloco('calha').d
+    topo, z0, z1 = y + R + 0.14, -6.0, -0.12
+    for x0, x1, y0, y1 in ((-0.42, 0.42, 0, 0.1), (-0.42, -0.32, 0.1, 0.44), (0.32, 0.42, 0.1, 0.44)):
+        for i in range(3):
+            a, d = z0 + (z1 - z0) * i / 3, z0 + (z1 - z0) * (i + 1) / 3
+            k.box((x + (x0 + x1) / 2, topo + (y0 + y1) / 2, z + (a + d) / 2), (x1 - x0, y1 - y0, d - a - 0.02), ('PlankDark', 'WoodDark')[(i + (y0 > 0)) % 2], bevel=0.012)
+    b.solido(x - 0.42, topo, z + z0, x + 0.42, topo + 0.44, z + z1)
+    b.a.quad((x - 0.32, topo + 0.3, z + z1), (x + 0.32, topo + 0.3, z + z1), (x + 0.32, topo + 0.3, z + z0), (x - 0.32, topo + 0.3, z + z0), 'LumeTeal')
+    for v in (-2.5, -4.4):
+        for s in (-1, 1):
+            k.tube((x + s * 0.72, -0.3, z + v), (x + s * 0.38, topo, z + v), 0.09, sides=6, color='WoodDark')
+            b.casco([(x + u + a * 0.09, h, z + v + d * 0.09) for a in (-1, 1) for d in (-1, 1) for u, h in ((s * 0.72, -0.3), (s * 0.38, topo))])
+        k.box((x, topo - 0.07, z + v), (1.1, 0.14, 0.18), 'PlankDark', bevel=0.015)
+    for u0, u1, v0, v1 in ((-0.72, -0.54, -1.7, 1.95), (0.84, 1.02, -1.7, 1.95), (-0.72, 1.02, -1.88, -1.7), (-0.72, -0.24, 1.95, 2.13), (0.3, 1.02, 1.95, 2.13)):
+        b.k.tijolo(x + u0, -0.2, z + v0, x + u1, 0.64, z + v1, 'CastleStoneLight')
+        b.solido(x + u0, -0.2, z + v0, x + u1, 0.64, z + v1)
+    b.k.tijolo(x - 0.24, -0.2, z + 1.95, x + 0.3, 0.4, z + 2.13, 'CastleStone')
+    b.solido(x - 0.6, -0.2, z - 1.75, x + 0.9, 0.12, z + 2.0)
+    b.k.quad((x - 0.54, 0.13, z - 1.7), (x - 0.54, 0.13, z + 1.95), (x + 0.84, 0.13, z + 1.95), (x + 0.84, 0.13, z - 1.7), 'CastleStoneDark')
+    b.a.quad((x - 0.54, 0.47, z - 1.7), (x - 0.54, 0.47, z + 1.95), (x + 0.84, 0.47, z + 1.95), (x + 0.84, 0.47, z - 1.7), 'WaterShallow')
+    b.a.quad((x - 0.24, 0.47, z + 1.95), (x - 0.24, 0.47, z + 2.15), (x + 0.3, 0.47, z + 2.15), (x + 0.3, 0.47, z + 1.95), 'WaterShallow')
+    tanque(b, x + 0.15, 0.47, z + 0.125, 0.69, 1.825, 0.36, redondo=False)
+    queda(b, x, topo + 0.3, z + z1, 0, 0.6, 0.6, 0.52)
+    queda(b, x + 0.03, 0.47, z + 2.15, 0, 0.5, 0.12, 0.29)
+    luz(b, x + 0.6, 1.0, z + 1.4, 'LumeTeal', 6, 1.1, 0.04, 0.5)
+    r = bloco('nascente')
+    for i, (u, h, v, rx, ry, rz) in enumerate(((0, 0.8, -6.5, 1.35, 1.7, 1.0), (-0.55, 2.3, -6.6, 0.9, 1.5, 0.8), (0.6, 2.2, -6.7, 0.9, 1.6, 0.8), (0, 3.4, -6.75, 0.85, 1.3, 0.7), (1.3, 0.4, -6.1, 0.8, 0.9, 0.8), (-1.3, 0.3, -6.2, 0.75, 0.8, 0.8))): pedregulho(r, (x + u, h, z + v), (rx, ry, rz), 320 + i, 20, verde=0.5)
+    flora(r, 'cristal_m_ciano', x - 0.1, 4.55, z - 6.75, 0, 0.6, luzes=0, solido=False)
+    luz(r, x, 4.6, z - 5.6, 'LumeCyan', 9, 1.8, 0.04, 0.5)
 
 
 @casa
@@ -501,9 +544,10 @@ def casa_moinho():
         c.janela('celeiro', 'n', x, 1.8, 1.6)
         c.janela('celeiro', 's', x, 1.8, 1.6)
     c.janela('celeiro', 'l', 0, 2.2, 1.7)
-    c.solido(4.7, 4.95, -0.5, 0.5, 0.9, 1.9, 'WoodDark', fora=True)
-    o.depois.append(lambda: roda_viva(o, 5.62, 1.32, 0.0))
-    mos.poe('mo_moinho', 2.4, -0.4)
+    c.solido(4.7, 4.95, -0.5, 0.5, 1.45, 2.45, 'WoodDark', fora=True)
+    o.depois.append(lambda: roda_viva(o, 5.62, 1.95, 0.0))
+    o.depois.append(lambda: calha_viva(o, 5.62, 1.95, 0.0))
+    mos.poe('mo_moinho', 2.4, 0.0)
     mos.encosta('sacos_pilha', 's', 0.0)
     mos.encosta('saco_farinha', 'o', 0.6)
     mos.encosta('barril', 'o', 2.4)

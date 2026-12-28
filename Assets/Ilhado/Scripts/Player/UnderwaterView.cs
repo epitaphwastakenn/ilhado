@@ -9,6 +9,7 @@ namespace Ilhado
     public class UnderwaterView : MonoBehaviour
     {
         const float openCutoff = 22000f;
+        const float showerCutoff = 0.075f;
         const float loopSeconds = 9f;
         const float surfReach = 60f;
 
@@ -87,9 +88,9 @@ namespace Ilhado
         void Strain(float deep)
         {
             if (filter == null) return;
-            bool wanted = muffle > 0.001f || EarVeil.isActive;
+            bool wanted = muffle > 0.001f || WaterTouch.shower > 0.001f || EarVeil.isActive;
             if (filter.enabled != wanted) filter.enabled = wanted;
-            if (wanted) filter.cutoffFrequency = Mathf.Min(EarVeil.cutoff, openCutoff * Mathf.Pow(Mathf.Lerp(shallowCutoff, deepCutoff, deep) / openCutoff, muffle));
+            if (wanted) filter.cutoffFrequency = Mathf.Min(EarVeil.cutoff, openCutoff * Mathf.Pow(Mathf.Lerp(shallowCutoff, deepCutoff, deep) / openCutoff, muffle)) * Mathf.Pow(showerCutoff, WaterTouch.shower);
         }
 
         void Drift()

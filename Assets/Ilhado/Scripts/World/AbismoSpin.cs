@@ -12,6 +12,9 @@ namespace Ilhado
         Quaternion rest;
         float turn;
 
+        public float turned => turn;
+        public float pace { get; set; } = 1f;
+
         public static int Attach(AbismoSet set, Transform root, AbismoSet.Spot spot, bool mirrored)
         {
             var pivot = new GameObject("Giro " + spot.kind) { layer = Layers.world };
@@ -38,7 +41,7 @@ namespace Ilhado
 
         void Update()
         {
-            turn = Mathf.Repeat(turn + speed * Time.deltaTime, 360f);
+            turn = Mathf.Repeat(turn + speed * pace * Time.deltaTime, 360f);
             transform.localRotation = rest * Quaternion.AngleAxis(turn, axis);
         }
     }

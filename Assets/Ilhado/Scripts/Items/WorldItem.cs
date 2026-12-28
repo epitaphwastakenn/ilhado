@@ -62,6 +62,7 @@ namespace Ilhado
             stack.OnValueChanged += OnStackChanged;
             age = 0f;
             ApplyVisual(stack.Value);
+            if (!IsHeadless()) WaterTouch.Drop(transform.position);
             if (!IsHeadless()) WaterDrift.Attach(gameObject, visual, WaterRules.Floats(definition));
             if (!IsServer) return;
             spawnTime = Time.timeAsDouble;

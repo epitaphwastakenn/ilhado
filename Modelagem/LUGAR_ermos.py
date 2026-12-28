@@ -327,20 +327,24 @@ def moinho(o):
             a = math.tau * (i + 0.5) / n
             k.rings([[ponto(a + s, r, x) for r, s in ((R - 0.45, 0.0), (R, 0.12), (R + 0.02, 0.15), (R - 0.43, 0.035))] for x in (-0.54, 0.54)], 'PlankLight')
         k.tube(ponto(0, 0, -0.8), ponto(0, 0, 0.8), 0.26, sides=12, color='BarkDark')
-        o.marca('gira', 'moinho_roda', cx, eixo, 0, 90, 16, 1)
+        for i in range(14):
+            a = math.tau * i / 14
+            b.d.tube((-0.72, eixo + math.cos(a) * 0.62, math.sin(a) * 0.62), (-0.98, eixo + math.cos(a) * 0.62, math.sin(a) * 0.62), 0.05, sides=5, color='PlankLight')
+        b.d.tube((-0.55, eixo, 0), (-0.75, eixo, 0), 0.74, sides=16, color='PlankDark')
+        for i in range(4): b.d.tube((-0.765, eixo, 0), (-0.765, eixo + math.cos(math.tau * i / 4) * 0.68, math.sin(math.tau * i / 4) * 0.68), 0.045, sides=5, color='WoodDark')
+        b.d.tube((-0.98, eixo, 0), (cx + 1.35, eixo, 0), 0.15, sides=10, color='BarkDark')
+        roda_dagua(b, 'moinho_roda', cx, eixo, 0, 0, R, 0.54, n)
+        p = bloco('moinho_prumo')
+        p.d.tube((-1.7, 1.3, 0), (-1.7, 3.75, 0), 0.09, sides=8, color='WoodDark')
+        p.d.tube((-1.7, eixo - 0.55, 0), (-1.7, eixo - 0.3, 0), 0.5, sides=14, color='WoodDark')
+        for i in range(12): p.d.tube((-1.7 + math.cos(math.tau * i / 12) * 0.45, eixo - 0.42, math.sin(math.tau * i / 12) * 0.45), (-1.7 + math.cos(math.tau * i / 12) * 0.66, eixo - 0.42, math.sin(math.tau * i / 12) * 0.66), 0.045, sides=5, color='PlankLight')
+        p.marca('gira', 'moinho_prumo', -1.7, eixo, 0, 0, 16, 0)
         e = bloco('engenho')
         e.casco([(cx + x, eixo + math.cos(math.tau * i / 12) * (R - 0.1), math.sin(math.tau * i / 12) * (R - 0.1)) for i in range(12) for x in (-0.6, 0.6)])
         e.solido(cx - 0.6, -1.0, -1.1, cx + 0.6, 0.6, 1.1)
-        e.d.tube((-0.6, eixo, 0), (cx + 1.35, eixo, 0), 0.15, sides=10, color='BarkDark')
         for s in (-1, 1):
             e.d.tube((cx + 1.15, -1.2, s * 1.1), (cx + 1.15, eixo + 0.1, s * 0.1), 0.16, sides=6, color='WoodDark')
             e.casco([(cx + 1.15 + a * 0.15, y, z + d * 0.15) for a in (-1, 1) for d in (-1, 1) for y, z in ((-1.2, s * 1.1), (eixo, s * 0.1))])
-        for i in range(14):
-            a = math.tau * i / 14
-            e.d.tube((-0.72, eixo + math.cos(a) * 0.62, math.sin(a) * 0.62), (-0.98, eixo + math.cos(a) * 0.62, math.sin(a) * 0.62), 0.05, sides=5, color='PlankLight')
-        e.d.tube((-0.55, eixo, 0), (-0.75, eixo, 0), 0.74, sides=16, color='PlankDark')
-        e.d.tube((-1.7, 1.5, 0), (-1.7, 3.75, 0), 0.09, sides=8, color='WoodDark')
-        e.d.tube((-1.7, eixo - 0.55, 0), (-1.7, eixo - 0.3, 0), 0.6, sides=14, color='WoodDark')
     o.depois.append(roda)
 
     def agua():
@@ -353,11 +357,7 @@ def moinho(o):
                 k.box((cx + (x0 + x1) / 2, topo + (y0 + y1) / 2, (a + d) / 2), (x1 - x0, y1 - y0, d - a - 0.02), ('PlankDark', 'WoodDark')[(i + (y0 > 0)) % 2], bevel=0.015)
         b.solido(cx - 0.7, topo, z0, cx + 0.7, topo + 0.62, z1)
         b.a.quad((cx - 0.56, topo + 0.45, z1 + 0.05), (cx + 0.56, topo + 0.45, z1 + 0.05), (cx + 0.56, topo + 0.45, z0), (cx - 0.56, topo + 0.45, z0), 'LumeTeal')
-        queda = [(topo + 0.45, z1 + 0.05), (topo + 0.36, z1 + 0.4), (topo - 0.05, z1 + 0.75), (topo - 0.9, z1 + 1.1)]
-        for (ya, za), (yb, zb) in zip(queda, queda[1:]):
-            q = ((cx - 0.5, ya, za), (cx + 0.5, ya, za), (cx + 0.5, yb, zb), (cx - 0.5, yb, zb))
-            b.a.quad(*q, 'LumeTeal')
-            b.a.quad(*q[::-1], 'LumeTeal')
+        queda(b, cx, topo + 0.45, z1 + 0.05, 0, 1.06, 1.05, 0.86)
         for z in (-3.6, -6.6, -9.4):
             for s in (-1, 1):
                 k.tube((cx + s * 1.15, -1.2, z), (cx + s * 0.62, topo, z), 0.14, sides=6, color='WoodDark')

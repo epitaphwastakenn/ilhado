@@ -35,6 +35,12 @@ namespace Ilhado
         {
             if (instance == null || !WaterSurface.isReady) return;
             position.y = WaterSurface.HeightAt(position);
+            SplashAt(position, power);
+        }
+
+        public static void SplashAt(Vector3 position, float power)
+        {
+            if (instance == null) return;
             bool big = power > 0.55f;
             GameObject prefab = big ? instance.splashBig : instance.splashSmall;
             if (prefab != null && CombatLibrary.canRender) Vfx.Spawn(prefab, position, Quaternion.identity, big ? Mathf.Lerp(0.7f, 1.35f, power) : Mathf.Lerp(0.5f, 1.1f, power / 0.55f));

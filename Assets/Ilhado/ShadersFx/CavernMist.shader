@@ -78,7 +78,7 @@ Shader "Ilhado/CavernMist"
                 float cloud = FxNoise(i.corner * 1.7 + i.seed.x + i.seed.y * 0.5) * 0.62 + FxNoise(i.corner * 4.1 + i.seed.x * 1.7 - i.seed.y) * 0.38;
                 float body = saturate(1.0 - d);
                 body = body * body * smoothstep(0.12, 0.75, cloud + body * 0.55);
-                float alpha = body * i.light.a * _Tint.a * FxSoft(i.positionCS, _Softness) * FxNear(i.positionCS.w, max(_Near * 0.3, i.wide * 0.3), max(_Near, i.wide * 1.5));
+                float alpha = body * i.light.a * _Tint.a * FxSoft(i.positionCS, min(_Softness, i.wide * 1.6)) * FxNear(i.positionCS.w, i.wide < 1.6 ? i.wide * 0.4 : max(_Near * 0.3, i.wide * 0.3), i.wide < 1.6 ? i.wide * 1.6 : max(_Near, i.wide * 1.5));
                 float3 way = i.positionWS - _WorldSpaceCameraPos;
                 float range = max(length(way), 0.001);
                 float4 air = CavernBreath(_WorldSpaceCameraPos, way / range, range, i.positionWS);

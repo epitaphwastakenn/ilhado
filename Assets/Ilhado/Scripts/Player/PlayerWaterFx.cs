@@ -18,6 +18,7 @@ namespace Ilhado
         bool tracked;
         bool wasSwimming;
         bool wasDiving;
+        bool wasWading;
         float exhale = 1.2f;
         float wadeDistance;
         float lastStroke;
@@ -47,6 +48,9 @@ namespace Ilhado
             float surface = WaterSurface.HeightAt(position);
             bool alive = agent.isAlive;
             bool swimming = motor.isSwimming;
+            float pool = 0f;
+            bool pooled = !swimming && Near(position) && WaterSpots.LevelAt(position, out pool) && pool > surface;
+            if (pooled) surface = pool;
             bool diving = motor.isDiving && alive;
             calm -= dt;
             float fall = Mathf.Max(0f, -moved.y / Mathf.Max(dt, 0.001f));
@@ -54,7 +58,12 @@ namespace Ilhado
             if (diving != wasDiving && swimming && calm <= 0f) Cross(position, diving);
             if (swimming && !diving) Stroke(motor, position, surface);
             else if (diving) Dive(motor, position, surface, dt);
-            else if (position.y < surface - 0.05f) Wade(moved, position, surface);
+            else if (position.y < surface - 0.05f)
+            {
+                if (pooled && !wasWading && Mathf.Max(fall, lastFall) > 2.6f) Plunge(position, surface, Mathf.Max(fall, lastFall));
+                Wade(moved, position, surface);
+            }
+            wasWading = pooled && position.y < surface - 0.05f;
             lastFall = Mathf.Lerp(lastFall, fall, 1f - Mathf.Exp(-18f * dt));
             wasSwimming = swimming;
             wasDiving = diving;
@@ -68,6 +77,13 @@ namespace Ilhado
             WaterFx.Splash(position, power);
             Emit(position, Mathf.RoundToInt(Mathf.Lerp(6f, 40f, power)), 0.45f, 1.1f);
             Sound(power > 0.35f ? SfxId.SplashBig : SfxId.Splash, position, Mathf.Lerp(0.45f, 1f, power), 1.05f - power * 0.15f);
+        }
+
+        void Plunge(Vector3 position, float surface, float speed)
+        {
+            float power = Mathf.InverseLerp(2f, 14f, speed);
+            WaterFx.SplashAt(new Vector3(position.x, surface, position.z), Mathf.Lerp(0.3f, 0.9f, power));
+            Sound(power > 0.5f ? SfxId.SplashBig : SfxId.Splash, position, Mathf.Lerp(0.4f, 0.9f, power), 1f);
         }
 
         void Cross(Vector3 position, bool down)
@@ -122,7 +138,7 @@ namespace Ilhado
             float strength = Mathf.InverseLerp(0.8f, 8f, speed);
             var at = new Vector3(position.x, surface, position.z);
             WaterRings.Add(at, 0.35f + strength * 0.7f);
-            if (speed > 3.5f && surface - position.y > 0.15f) WaterFx.Splash(at, 0.12f + strength * 0.25f);
+            if (speed > 3.5f && surface - position.y > 0.15f) WaterFx.SplashAt(at, 0.12f + strength * 0.25f);
         }
 
         bool OwnEyes() => agent.IsOwner && agent.cameraRig != null && !agent.cameraRig.isThirdPerson;

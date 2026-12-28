@@ -133,6 +133,7 @@ def comeca():
     avisos.clear()
     sem_texto.clear()
     aberturas.clear()
+    tanques.clear()
     encostados.clear()
     Kit.solids.clear()
     Kit.count = 0
@@ -140,6 +141,44 @@ def comeca():
 
 
 def luz(b, x, y, z, cor='TorchGlow', alcance=9.0, forca=2.0, pisca=0.0, ritmo=1.5): spot('luz', *(b.mat @ Vector((x, y, z))), pisca * 100, (alcance, forca, ritmo), cor)
+tanques = []
+
+
+def tanque(b, x, y, z, hx, hz=None, fundo=0.6, yaw=0, redondo=True):
+    hz = hx if hz is None else hz
+    p, v = b.mat @ Vector((x, y, z)), b.mat.to_3x3() @ Vector((math.sin(math.radians(yaw)), 0, math.cos(math.radians(yaw))))
+    tanques.append((p, math.atan2(v.x, v.z), hx, hz, redondo))
+    b.marca('tanque', 'redondo' if redondo else 'caixa', x, y, z, yaw, hx, fundo, hz)
+
+
+def tanque_em(p):
+    def dentro(c, a, hx, hz, redondo):
+        u, v = ((p.x - c.x) * math.cos(a) - (p.z - c.z) * math.sin(a)) / hx, ((p.x - c.x) * math.sin(a) + (p.z - c.z) * math.cos(a)) / hz
+        return u * u + v * v <= 1 if redondo else abs(u) <= 1 and abs(v) <= 1
+    return max((t[0].y for t in tanques if t[0].y < p.y and dentro(*t)), default=None)
+
+
+def queda(b, x, y, z, yaw=0, w=1.0, alcance=0.4, h=None, estilo='manto', solo=0.0):
+    s, c = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    topo, cai = b.mat @ Vector((x, y, z)), b.mat @ Vector((x + s * alcance, y, z + c * alcance))
+    if h is None:
+        nivel = tanque_em(topo if estilo == 'sino' else cai)
+        h = topo.y - (solo if nivel is None else nivel)
+    b.marca('queda', estilo, x, y, z, yaw, w, h, alcance)
+    if estilo in ('sino', 'espuma'): return h
+    pts = [(x + s * alcance * u / 6, y - h * (u / 6) ** 2, z + c * alcance * u / 6) for u in range(7)]
+    for p, q in zip(pts, pts[1:]):
+        f = [(p[0] - c * w / 2, p[1], p[2] + s * w / 2), (p[0] + c * w / 2, p[1], p[2] - s * w / 2), (q[0] + c * w / 2, q[1], q[2] - s * w / 2), (q[0] - c * w / 2, q[1], q[2] + s * w / 2)]
+        b.pv.quad(*f, 'LumeCyan')
+        b.pv.quad(*f[::-1], 'LumeCyan')
+    return h
+
+
+def roda_dagua(b, nome, x, y, z, yaw=0, raio=1.5, meia=0.4, pas=12, giro=16):
+    b.marca('gira', nome, x, y, z, yaw + 90, giro, 1)
+    b.marca('roda', nome, x, y, z, yaw, raio, meia, pas)
+
+
 def caixa(b, x, y, z, yaw=0, tipo='castelo'): b.marca('caixa', tipo, x, y + 0.01, z, yaw, 1, 1, 1)
 def posto(b, x, y, z, yaw=0, quem='armadura_oca', coleira=12): b.marca('posto', quem, x, y + 0.02, z, yaw, coleira)
 def saque(b, x, y, z, yaw=0, tag='General', espaco=0.5, erguido=0): b.marca('saque', tag, x, y + 0.01, z, yaw, espaco, erguido)

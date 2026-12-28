@@ -169,6 +169,9 @@ namespace Ilhado.EditorTools
             set.movers = Take(spots, "movel");
             set.smokes = Take(spots, "fumaca");
             set.returns = Take(spots, "volta");
+            set.falls = Take(spots, "queda");
+            set.basins = Take(spots, "tanque");
+            set.wheels = Take(spots, "roda");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             Take(spots, "distrito");
             foreach (string kind in spots.Keys) Debug.LogWarning($"[Builder] Abismo {id}: marcador desconhecido \"{kind}\" ({spots[kind].Count}).");

@@ -49,6 +49,8 @@ namespace Ilhado
 
     public static class CavernWaters
     {
+        public const int stones = 5;
+
         static float Next(System.Random random, float low, float high) => low + (float)random.NextDouble() * (high - low);
 
         public static void Plan(CavernGround ground, Func<float, float, float> roof, List<CavernCascade> cascades)
@@ -67,7 +69,7 @@ namespace Ilhado
             }
         }
 
-        public static void Falls(SheetKit water, SheetKit mist, CavernCascade fall, int seed)
+        public static void Falls(SheetKit water, SheetKit mist, CavernCascade fall, float pool, int seed)
         {
             var random = new System.Random(seed);
             var side = new Vector3(-fall.inward.y, 0f, fall.inward.x);
@@ -83,12 +85,29 @@ namespace Ilhado
                 Vector3 drift = side * (spread * Next(random, 2f, 7f)) + inward * Next(random, 1f, 12f) + Vector3.up * Next(random, 1f, 8f);
                 mist.Board(seat, new Color(0.9f, 0.97f, 1f, (float)random.NextDouble()), Next(random, 2.4f, 6f), Next(random, 0.1f, 0.2f), new Vector4(drift.x, drift.y, drift.z, 0.9f));
             }
+            FallShapes.Disc(water, fall.foot, side, fall.width * 0.5f, pool + 0.4f, fall.foot.y + 0.05f, 1f, 1f, 0f, 0f, default, false, Vector3.zero);
+            for (int i = 0; i < 22; i++)
+            {
+                float spread = Next(random, -1f, 1f);
+                Vector3 seat = fall.foot + side * (spread * fall.width * 0.55f) + inward * Next(random, -0.6f, 1.6f) + Vector3.up * 0.2f;
+                Vector3 drift = side * (spread * Next(random, 0.6f, 2.6f)) + inward * Next(random, 0.4f, 3.4f) + Vector3.up * Next(random, 1.6f, 4.6f);
+                mist.Board(seat, new Color(1f, 1.05f, 1.08f, (float)random.NextDouble()), Next(random, 0.8f, 1.7f), Next(random, 0.45f, 0.8f), new Vector4(drift.x, drift.y, drift.z, 0.9f));
+            }
             for (int i = 0; i < 16; i++)
             {
                 float u = Next(random, 0.15f, 0.9f);
                 Vector3 seat = Along(fall, u) + side * Next(random, -fall.width * 0.6f, fall.width * 0.6f) + inward * 1.5f;
                 mist.Board(seat, new Color(0.75f, 0.9f, 1f, (float)random.NextDouble()), Next(random, 4f, 9f), Next(random, 0.12f, 0.2f), new Vector4(inward.x * 3f, Next(random, -24f, -10f), inward.z * 3f, 0.7f));
             }
+        }
+
+        public static Vector4 Stone(CavernCascade fall, int index, int seed)
+        {
+            float turn = index % 2 == 0 ? 1f : -1f;
+            float across = turn * fall.width * (0.2f + 0.13f * index + 0.1f * WorldNoise.Hash01(index, seed, 31));
+            float ahead = 0.4f + 2.4f * WorldNoise.Hash01(index, seed, 32) - 0.15f * index;
+            float size = 0.6f + 0.65f * WorldNoise.Hash01(index, seed, 33);
+            return new Vector4(fall.foot.x - fall.inward.y * across + fall.inward.x * ahead, fall.foot.y + size * 0.5f, fall.foot.z + fall.inward.x * across + fall.inward.y * ahead, size);
         }
 
         static Vector3 Along(CavernCascade fall, float u)

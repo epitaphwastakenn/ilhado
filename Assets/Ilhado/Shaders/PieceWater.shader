@@ -62,6 +62,8 @@ Shader "Ilhado/PieceWater"
                 float2 sheet = float2(along * 5.0, position.y * 1.2 + _SeaClock.y * 2.6);
                 float sparkle;
                 float2 ripple = SeaRipples(lerp(flat, sheet, fall), lerp(0.42, 0.75, fall), sparkle);
+                float churn;
+                ripple += SeaRingSlope(position.xz, churn) * (1.0 - fall);
                 float3 level = normalize(float3(-ripple.x, 1.0, -ripple.y));
                 float3 drop = normalize(up + side * ripple.x + down * ripple.y);
                 float3 normal = normalize(lerp(level, drop, fall));
@@ -94,7 +96,7 @@ Shader "Ilhado/PieceWater"
                 float3 color = lerp(water, mirrored, fresnel * (1.0 - fall * 0.5));
                 color += lampSpark * 1.4;
 
-                float froth = fall * saturate(sparkle * 1.5 - 0.35) + (1.0 - fall) * saturate(sparkle * 2.0 - 1.45) * 0.4;
+                float froth = fall * saturate(sparkle * 1.5 - 0.35) + (1.0 - fall) * saturate(sparkle * 2.0 - 1.45) * 0.4 + churn * 0.55 * (1.0 - fall);
                 color = lerp(color, (_SeaFreshShallow.rgb * 1.4 + 0.22) * light, saturate(froth) * 0.6);
                 float film = lerp(smoothstep(0.0, 0.02, below), 1.0, fall);
                 color = lerp(EnvColor(uv), color, film);

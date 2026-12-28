@@ -47,6 +47,20 @@ namespace Ilhado
             return deck;
         }
 
+        public bool StreamLevel(float x, float z, out float level)
+        {
+            level = 0f;
+            for (int i = 0; i < rivers.Count; i++)
+            {
+                CavernRiver river = rivers[i];
+                if (!streamBeds[i].Closest(x, z, poolHalf + 1f, out float distance, out int index, out float t) || index >= river.last || index < river.first - 3) continue;
+                if (distance > river.HalfAt(index, t) + streamLip) continue;
+                level = river.LevelAt(index, t);
+                return level > seaLevel + 0.05f;
+            }
+            return false;
+        }
+
         float SurveyStream(Vector2 spot, Vector2 side)
         {
             float middle = Sample(spot.x, spot.y);

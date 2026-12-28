@@ -26,6 +26,7 @@ namespace Ilhado.EditorTools
             library.shaft = Create("Ilhado/CavernShaft", "CavernaClaridade");
             library.draft = Create("Ilhado/CavernDraft", "CavernaCorrente");
             library.dust = Create("Ilhado/CavernDust", "CavernaPoeira");
+            library.lens = Create("Ilhado/WetLens", "LenteMolhada");
             BuildKit.SaveAsset(library, libraryPath);
             AssetDatabase.SaveAssets();
             Debug.Log("[Builder] Caverna: materiais prontos.");

@@ -245,6 +245,7 @@ namespace Ilhado
             int[] after = System.Array.ConvertAll(crags, kit => kit.hullIndices.Count);
             CavernVault.Pillars(ground, lots, CeilingAt, CragAt, worldPillars);
             for (int i = 0; i < cascades.Count; i++) CavernVault.Mouth(CragAt(cascades[i].lip.x, cascades[i].lip.z), ground, cascades[i], WorldNoise.Combine(worldSeed, 600 + i));
+            for (int i = 0; i < cascades.Count; i++) CavernVault.Stones(CragAt(cascades[i].foot.x, cascades[i].foot.z), ground, cascades[i], WorldNoise.Combine(worldSeed, 640 + i));
             PlugPockets(ground, crags, before, after, worldSeed);
             CavernCulverts.Raise(ground, CragAt);
             CavernVault.Stalactites(ground, worldSeed, CeilingAt, (x, z) => roofs[CeilingTileAt(x, z, side)]);
@@ -411,10 +412,10 @@ namespace Ilhado
                 int seed = WorldNoise.Combine(worldSeed, 700 + i);
                 yield return LoadPause.Work(() =>
                 {
-                    if (i < cascades.Count) CavernWaters.Falls(water, spray, cascades[i], seed);
+                    if (i < cascades.Count) CavernWaters.Falls(water, spray, cascades[i], rivers[i].halves[rivers[i].first], seed);
                     CavernWaters.Stream(water, ground, rivers[i]);
                 });
-                Mesh flow = SheetMesh(water, "Riacho", false);
+                Mesh flow = SheetMesh(water, "Riacho", true);
                 flow.RecalculateBounds();
                 ShowSheet(flow, "Riacho " + i, library.fall, flow.bounds);
                 if (spray.points.Count == 0) continue;

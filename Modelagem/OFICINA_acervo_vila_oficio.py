@@ -311,10 +311,15 @@ def bancadaFerreiro(b):
 
 
 @peca('mo_moinho', 1.5, 1.5, 1.35)
-def moMoinho(b):
+def moMoinho(b, giro=16):
     k = b.m
     k.torneia([(0.74, 0), (0.72, 0.06), (0.7, 0.5), (0.74, 0.54), (0.74, 0.6)], lambda i, q: 'CastleStoneLight' if i > 1 else ('CastleStone', 'StoneBlock', 'CastleStoneDark')[(q * 2 + i) % 3], 14, liso=False)
     k.torneia([(0.6, 0.6), (0.6, 0.78), (0.57, 0.8)], 'StoneDust', 18)
+    nome = 'mo_gira_%d' % sum(n.startswith('mo_gira_') for n in blocos)
+    q = bloco(nome)
+    q.pilha.append(b.mat)
+    b.marca('gira', nome, 0, 0, 0, 0, giro, 0)
+    k = q.m
     k.torneia([(0.6, 0.82), (0.6, 0.99), (0.56, 1.02), (0.12, 1.02), (0.1, 0.96)], 'CastleStoneLight', 18)
     k.torneia([(0.58, 0.79), (0.58, 0.83)], 'CastleStoneDark', 18, tampas=(False, False))
     for r0, a in [(0.18, i * 60) for i in range(6)]:
@@ -322,6 +327,7 @@ def moMoinho(b):
     k.tube((0, 0.95, 0), (0, 1.35, 0), 0.05, sides=8, color='WoodDark')
     k.viga((-0.7, 1.15, 0), (0.7, 1.15, 0), 0.09, 0.09, 'PlankDark')
     for x in (-0.48, 0.48): cx(k, x, 1.02, 0, 0.06, 0.09, 0.06, ferro)
+    q.pilha.pop()
 
 
 @peca('roda_moinho', 1.3, 3.0, 3.17)
@@ -514,22 +520,26 @@ def poco(b):
     k.argola((0.08, 1.12, 0), 0.12, 0.008, ferro, 8, 'z', 4, 0, 180)
 
 
-@peca('chafariz', 3.0, 3.0, 2.45, solido=[(-1.5, 0, -0.75, 1.5, 0.62, 0.75), (-0.75, 0, -1.5, 0.75, 0.62, 1.5), (-1.15, 0, -1.15, 1.15, 0.62, 1.15), (-0.35, 0.62, -0.35, 0.35, 2.4, 0.35)])
+@peca('chafariz', 3.0, 3.0, 2.45, solido=[(-1.2, 0, -1.2, 1.2, 0.2, 1.2), *[(-0.75 if e else s * 1.32 - 0.16, 0, s * 1.32 - 0.16 if e else -0.75, 0.75 if e else s * 1.32 + 0.16, 0.62, s * 1.32 + 0.16 if e else 0.75) for e in (0, 1) for s in (-1, 1)], *[(u * 0.98 - 0.23, 0, v * 0.98 - 0.23, u * 0.98 + 0.23, 0.62, v * 0.98 + 0.23) for u in (-1, 1) for v in (-1, 1)], (-0.3, 0, -0.3, 0.3, 2.4, 0.3), (-0.6, 1.36, -0.6, 0.6, 1.54, 0.6)])
 def chafariz(b):
     k = b.m
     n = 16
-    k.torneia([(1.5, 0), (1.5, 0.12), (1.38, 0.16), (1.34, 0.46), (1.44, 0.52), (1.44, 0.6), (1.4, 0.62), (1.18, 0.62), (1.16, 0.3)], lambda i, q: 'CastleStoneLight' if i in (0, 1, 4, 5, 6) else ('CastleStone', 'StoneBlock')[q % 2], n, liso=False)
-    k.torneia([(1.18, 0.4), (1.17, 0.48)], 'WaterShallow', n, tampas=(False, True), liso=False)
-    k.torneia([(0.34, 0.3), (0.34, 0.62), (0.22, 0.7), (0.17, 1.0), (0.24, 1.25), (0.3, 1.3)], 'CastleStone', 12)
+    k.torneia([(1.5, 0), (1.5, 0.12), (1.38, 0.16), (1.34, 0.46), (1.44, 0.52), (1.44, 0.6), (1.4, 0.62), (1.18, 0.62), (1.16, 0.2)], lambda i, q: 'CastleStoneLight' if i in (0, 1, 4, 5, 6) else ('CastleStone', 'StoneBlock')[q % 2], n, liso=False)
+    espelho = lambda r, y: b.ma.pol([(math.sin(math.tau * i / n) * r, y, math.cos(math.tau * i / n) * r) for i in range(n)], 'WaterShallow')
+    espelho(1.175, 0.5)
+    tanque(b, 0, 0.5, 0, 1.16, fundo=0.3)
+    k.torneia([(0.34, 0.2), (0.34, 0.62), (0.22, 0.7), (0.17, 1.0), (0.24, 1.25), (0.3, 1.3)], 'CastleStone', 12)
     k.torneia([(0.26, 1.28), (0.72, 1.44), (0.76, 1.5), (0.74, 1.54), (0.64, 1.54), (0.3, 1.42)], 'CastleStoneLight', n, liso=False)
-    k.torneia([(0.65, 1.48), (0.645, 1.51)], 'WaterShallow', n, tampas=(False, True), liso=False)
+    espelho(0.66, 1.515)
+    tanque(b, 0, 1.515, 0, 0.64, fundo=0.12)
     k.torneia([(0.13, 1.4), (0.1, 1.75), (0.16, 1.85), (0.28, 1.92), (0.29, 1.97), (0.2, 1.97)], 'CastleStone', 12)
     k.rings([[(math.cos(math.tau * i / 6) * r, y, math.sin(math.tau * i / 6) * r) for i in range(6)] for r, y in ((0.08, 1.95), (0.13, 2.1), (0.12, 2.25), (0.01, 2.44))], 'CastleStoneLight')
     for i in range(6):
         a = math.tau * (i + 0.5) / 6
-        pts = [(0.7, 1.51), (0.82, 1.42), (0.88, 1.1), (0.91, 0.46)]
-        k.path([(math.cos(a) * r, y, math.sin(a) * r) for r, y in pts], [0.02, 0.03, 0.03, 0.045], 5, 'WaterShallow', (False, False))
-        k.torneia([(0.13, 0.481), (0.12, 0.492)], 'Snow', 8, (math.cos(a) * 0.91, 0, math.sin(a) * 0.91), tampas=(False, True))
+        cx(k, math.cos(a) * 0.71, 1.5, math.sin(a) * 0.71, 0.11, 0.05, 0.11, 'CastleStone', ch=0)
+        queda(b, math.cos(a) * 0.74, 1.56, math.sin(a) * 0.74, 90 - math.degrees(a), 0.11, 0.2, estilo='fio')
+    queda(b, 0, 1.975, 0, 0, 0.29, 0.15, estilo='sino')
+    luz(b, 0, 0.85, 0, 'LumeTeal', 5.0, 0.9, 0.04, 0.6)
 
 
 def bocaLareira(b, w, h, fundo, y0, centro=0.0):

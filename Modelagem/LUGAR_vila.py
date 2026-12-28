@@ -55,6 +55,7 @@ def lago(o, x, z, rx, rz, nivel=-0.3, fundo=-1.15, borda=4.5):
         b = bloco('lago')
         n = 48
         b.a.pol([(p[0], nivel, p[1]) for p in (beira(-math.tau * i / n, costa(-math.tau * i / n) + 0.14) for i in range(n))], 'WaterShallow')
+        tanque(b, x, nivel, z, rx * 1.25, rz * 1.25, 1.2)
         rng = random.Random(4)
         for i in range(64):
             q = math.tau * (i + rng.uniform(-0.25, 0.25)) / 64
@@ -64,6 +65,22 @@ def lago(o, x, z, rx, rz, nivel=-0.3, fundo=-1.15, borda=4.5):
             else: pedras(b, px, o.terreno(px, pz) - 0.08, pz, 0.55, 3, 0.46, i, solido=False)
         for i, (u, v) in enumerate(((0.45, 0.3), (-0.4, -0.35), (0.1, -0.5))): flora(b, 'ninfeia_' + 'abc'[i], x + rx * u, nivel, z + rz * v, i * 70, 1.0, solido=False, luzes=0)
     o.depois.append(faz)
+
+
+def levada(x0, z0, x1, z1, w=0.62):
+    b = bloco('levada')
+    L, yaw = math.hypot(x1 - x0, z1 - z0), math.degrees(math.atan2(x1 - x0, z1 - z0))
+    n = max(3, round(L / 1.1))
+    with b.frame(x0, 0, z0, yaw):
+        for i in range(n):
+            a, c = L * i / n + 0.01, L * (i + 1) / n - 0.01
+            for s in (-1, 1): b.k.tijolo(min(s * w / 2, s * (w / 2 + 0.2)), -0.7, a, max(s * w / 2, s * (w / 2 + 0.2)), 0.3 - 0.02 * (i % 2), c, ('CastleStoneLight', 'CastleStone', 'StoneBlock')[(i + s) % 3])
+        b.k.tijolo(-w / 2, -0.7, 0, w / 2, 0.02, L, 'CastleStoneDark')
+        b.a.quad((-w / 2, 0.17, 0), (-w / 2, 0.17, L), (w / 2, 0.17, L), (w / 2, 0.17, 0), 'WaterShallow')
+        for s in (-1, 1): b.solido(min(s * w / 2, s * (w / 2 + 0.2)), -0.7, 0, max(s * w / 2, s * (w / 2 + 0.2)), 0.3, L)
+        b.solido(-w / 2, -0.7, 0, w / 2, 0.03, L)
+        tanque(b, 0, 0.17, L / 2, w / 2, L / 2, 0.15, redondo=False)
+        queda(b, 0, 0.17, L, 0, w - 0.04, 0.25)
 
 
 def perto(o, x, z, r): return any(q.lim[0] - r < x < q.lim[1] + r and q.lim[2] - r < z < q.lim[3] + r for q in o.itens)
@@ -156,6 +173,7 @@ def vila():
     poe_casa(o, casas, 'casa_moinho', 28.5, -43.0, 0)
     poe_casa(o, casas, 'casa_pescador', 45.0, -57.5, 0)
     lago(o, 46.0, -37.0, 10.5, 9.5)
+    o.depois.append(lambda: levada(35.0, -43.2, 40.4, -39.8))
     enfeites(o, casas)
     luzes_penduradas(o)
     banca(o, 10.6, -10.2, -46)
@@ -195,7 +213,7 @@ def vila():
         jardim(o, x, z, 1.6, 14, n)
     for x, z, n in ((-41.0, 21.0, 1), (40.0, 20.5, 2), (-29.5, -58.0, 3), (63.0, -17.0, 4), (33.0, 58.0, 5)): fungos(o, x, z, 0.9, 7, n)
     o.ponto(None, 'caixa', 'vila', 30.6, 0.01, 8.8, 200, 1, 1, 1)
-    for tipo, x, y, z, raio_, vol in (('Waterfall', 0, 1.4, 0, 20, 0.28), ('CrystalHum', 40, 6.0, 44, 40, 0.2), ('Waterfall', 34.0, 0.4, -43.0, 14, 0.2)): o.ponto(None, 'som', tipo, x, y, z, 0, raio_, vol)
+    for tipo, x, y, z, raio_, vol in (('CrystalHum', 40, 6.0, 44, 40, 0.2),): o.ponto(None, 'som', tipo, x, y, z, 0, raio_, vol)
     o.ponto(None, 'vista', '', 6.0, 1.8, 40.0, 188)
     for x, z in ((-30.0, 11.0), (29.0, -4.0), (-12.5, 2.0), (12.0, 3.0), (52.0, -24.0)): o.ponto(None, 'saque', 'Outdoor', x, 0.07 if abs(x) < 16 else 0.0, z, 0, 0.6)
     o.vistas += [('chegada', (2.5, 1.9, 60), (-1, 5, 0)), ('praca', (-3, 1.9, 15.5), (6, 3.4, -14)), ('praca2', (4, 1.9, -15.5), (-10, 4, 10)), ('capela', (-20, 1.9, -1), (-55, 6, 2)), ('mestre', (20, 1.9, 1), (50, 4.5, 0)), ('lago', (58, 2.0, -22), (36, 2.5, -48)), ('banca', (3.2, 1.8, -3.4), (10.2, 1.8, -9.6)), ('sul', (-2.5, 1.9, -78), (1, 5, -20)), ('mirante', (30, 2.0, 40), (46, 2.5, 46)), ('horta', (-30, 2.0, 30), (-46, 1.0, 42)), ('cemiterio', (-34, 2.0, -26), (-47, 1.0, -36))]

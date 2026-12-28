@@ -183,6 +183,7 @@ def forra(b, x0, x1, z0, z1, y0, y1, vaos, seed=1, sai=0.42, verde=0.12, porte=1
 
 def lago(b, x, z, rx, rz, y, cor='LumeTeal', seed=1, n=28):
     b.a.pol([(x + math.sin(math.tau * i / n) * rx, y, z + math.cos(math.tau * i / n) * rz) for i in range(n)], cor)
+    tanque(b, x, y, z, rx, rz, 1.0)
 
 
 def fioTeia(b, a, c, cai=0.0, r=0.03, n=5, cor='ClothWhite', camada='d'):
