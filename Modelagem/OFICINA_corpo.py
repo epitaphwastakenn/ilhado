@@ -124,6 +124,8 @@ class Sala:
 
 
 class Corpo:
+    acesas = 0.3
+
     def __init__(self, obra, nome, x, z, y, yaw, fora, te, polar, n, **op):
         self.obra, self.nome, self.x, self.z, self.y0, self.yaw, self.fora, self.te, self.polar, self.n = obra, nome, x, z, y, yaw, fora, te, polar, n
         self.op, self.salas, self.escadas, self.telhados, self.guardas, self.rampas = op, {}, [], [], [], []
@@ -748,7 +750,7 @@ class Corpo:
         with self.b.frame(x, 0, z, yaw): acaba(self.b, q, f['t'], ef, ed, random.Random(round(x * 31 + z * 17 + f['lo'] * 5)), True, 'fd')
         if f['tipo'] in ('janela', 'janela_arco') and f['para'] == 'fora' and not self.op.get('moderno') and not s.op.get('escuro'):
             sorte = random.Random(round(x * 13 + z * 29 + f['lo'] * 7 + self.x * 3 + self.z))
-            if acesa if acesa is not None else sorte.random() < self.op.get('acesas', 0.3):
+            if acesa if acesa is not None else sorte.random() < self.op.get('acesas', Corpo.acesas):
                 with self.b.frame(x, 0, z, yaw): self.b.g.pol([(u, v, 0.024) for u, v in reversed(caminho_vao(q))], sorte.choice(('TorchGlow', 'TorchGlow', 'Fire')))
 
     def piso(self, s):

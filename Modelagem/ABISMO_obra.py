@@ -155,8 +155,9 @@ def cone(b, x, y, z, r, h, n=None, e='ardosia', beiral=0.35, barriga=0.12, seed=
                 t = (s - comp[i]) / (comp[i + 1] - comp[i])
                 return perfil[i][0] + (perfil[i + 1][0] - perfil[i][0]) * t, perfil[i][1] + (perfil[i + 1][1] - perfil[i][1]) * t
         return perfil[-1]
-    for q in range(m - 1):
-        (r0, y0), (r1, y1) = em(comp[-1] * q / m), em(comp[-1] * (q + 1) / m)
+    cortes = [comp[i] + (comp[i + 1] - comp[i]) * j / max(1, round((comp[i + 1] - comp[i]) * m / comp[-1])) for i in range(3) for j in range(max(1, round((comp[i + 1] - comp[i]) * m / comp[-1])))] + [comp[-1]]
+    for q0_, q1_ in zip(cortes, cortes[1:-1]):
+        (r0, y0), (r1, y1) = em(q0_ + 1e-5), em(q1_ - 1e-5)
         if r1 < 0.3: break
         d = math.hypot(r1 - r0, y1 - y0)
         nx, ny = (y1 - y0) / d, (r0 - r1) / d

@@ -147,6 +147,7 @@ def acende_janelas(o):
 
 
 pecas = {}
+Corpo.acesas = 0.0
 
 
 def casa(f):
