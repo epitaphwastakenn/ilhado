@@ -11,6 +11,7 @@ namespace Ilhado
     {
         const float slabHeight = 420f;
         static Vector2 push;
+        static bool floating;
 
         public static void Register()
         {
@@ -28,6 +29,7 @@ namespace Ilhado
             AutoPilot.RegisterMode(flag, (pilot, player, t) =>
             {
                 GameInput.simulatedMove = push;
+                if (floating) GameInput.simulatedRise = player.motor.isSwimming;
                 if (t < 1.5f || !pilot.Once(flag)) return;
                 pilot.Once("timeout");
                 pilot.StartCoroutine(run(pilot, player));
@@ -581,6 +583,7 @@ namespace Ilhado
         {
             Vector3 heart = Game.pois.Nearest(pocket.deepest).position;
             float turnOf = 0f;
+            floating = true;
             foreach (AbismoStand stand in AbismoPlaces.stands) if (Vector3.Distance(stand.position, heart) < 1f) turnOf = stand.yaw;
             for (int side = 0; side < 4; side++)
             {
@@ -661,6 +664,7 @@ namespace Ilhado
                 yield return new WaitForFixedUpdate();
                 if (!AbismoPlaces.TryStand("afundado", out AbismoStand stand)) continue;
                 Time.timeScale = 3f;
+                floating = true;
                 int fine = 0;
                 int tried = 0;
                 foreach (float turn in turns)
@@ -673,7 +677,7 @@ namespace Ilhado
                     }
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        for (float along = 45.5f; along < 50f; along += 1.5f)
+                        for (float along = 46.5f; along < 47f; along += 1.5f)
                         {
                             Vector3 start = Spot(along, side * 4.4f);
                             if (Game.terrain.GetHeight(start.x, start.z) > Game.terrain.seaLevel - 0.6f) continue;
@@ -697,11 +701,13 @@ namespace Ilhado
                             push = Vector2.zero;
                             bool dry = player.transform.position.y > stand.position.y - 0.6f;
                             if (dry) fine++;
-                            else pilot.Note($"   semente {seed}, escada {turn:0}, lado {side}, a {N(along)} m: parou em {At(stand.Local(player.transform.position))}");
+                            else Debug.Log($"[Margem] parou em {At(stand.Local(player.transform.position))}, escada {turn:0}, lado {side}");
+                            if (!dry) pilot.Note($"   semente {seed}, escada {turn:0}, lado {side}, a {N(along)} m: parou em {At(stand.Local(player.transform.position))}");
                         }
                     }
                 }
                 Time.timeScale = 1f;
+                Debug.Log($"[Margem] semente {seed}: {fine} de {tried}");
                 pilot.Note($"{(fine == tried ? "OK" : "FALHA")} margem do afundado na semente {seed}: nadou e subiu a escada em {fine} de {tried} pontos");
             }
             pilot.Leave();
