@@ -179,6 +179,7 @@ def dorm_1():
     par('armario_metal', 'dorm_1', 'n', -12.0, n=3, portas='ffe', cor='LabTeal', seed=21)
     par('mesa_escritorio', 'dorm_1', 's', -14.2, seed=62, itens=('papel', 'caneca', 'pasta'))
     par('mesa_escritorio', 'dorm_1', 's', -9.6, seed=63, itens=('caneca', 'pasta'))
+    for i, (x, g) in enumerate(((-13.95, 8), (-9.35, 352))): poe('cadeira_giratoria', x, y, 6.98, g, seed=68 + i, cor='LabTeal')
     fixa('decalque', 'dorm_1', 'l', 6.6, 1.7, w=0.7, h=0.9, quais=(2,), moldura='WoodLight')
     P.mala_leve(-12.0, y, 3.4, 30, cor='CastleBanner', seed=2)
     P.papeis(-12.2, y, 5.6, 0, r=0.7, n=5, seed=64)
@@ -206,6 +207,7 @@ def dorm_3():
     crosta(3.4, y, 5.2, 0, seed=16, r=1.4)
     par('armario_metal', 'dorm_3', 'n', 3.2, n=3, portas='fea', cor='LabTeal', seed=23)
     par('mesa_escritorio', 'dorm_3', 'o', 5.4, seed=66, itens=('papel', 'caneca'))
+    poe('cadeira_giratoria', 0.62, y, 5.62, 262, seed=67, cor='LabTeal')
     P.mala(0.6, y, 7.2, 20, seed=2)
 
 

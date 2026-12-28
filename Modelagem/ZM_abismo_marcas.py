@@ -132,3 +132,4 @@ def luzes():
     q('escada_a', -16.05, 4.4, S2 + 3.6, 'TorchGlow', 12, 2.2, 0.6, 5, 270, 'parede')
     q('escada_b', 19.75, 4.4, S2 + 3.6, 'TorchGlow', 12, 2.2, 0.6, 5, 270, 'parede')
     q('escada_c', -44.65, 5.2, S2 + 1.0, 'Fire', 13, 2.2, 0.4, 4, 270, 'parede')
+    for sala_, x, z, yaw in (('dorm_2', -4.4, 4.4, 90), ('dorm_3', 3.2, 4.4, 90), ('banheiro', 10.6, 4.4, 90), ('fitas', -13.0, -3.05, 0), ('traducao', 16.2, -3.05, 0)): lampada(sala_, x, z, yaw=yaw, acesa=False)

@@ -119,7 +119,9 @@ namespace Ilhado
                     {
                         player.ServerTeleport(eye - Vector3.up * eyeHeight, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
                         if (open) OpenDoors(eye, 20f);
+                        Game.enemies.ServerKillAll(eye, 40f);
                         yield return new WaitForSeconds(1.1f);
+                        Game.enemies.ServerKillAll(eye, 40f);
                     }
                     before = eye;
                     GameObject lamp = null;

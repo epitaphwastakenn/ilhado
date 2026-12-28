@@ -509,8 +509,7 @@ def vela_eterna(p, rng, h=0.114):
     p.torno([(0.05, 1.05), (0.05, 1.05 + h * 0.92), (0.044, 1.05 + h)], 'MushroomCream', 10)
     for i in range(4): p.cano([(math.cos(i * 1.7) * 0.05, 1.05 + h * 0.97, math.sin(i * 1.7) * 0.05), (math.cos(i * 1.7) * 0.054, 1.055 + 0.02 * (i % 3), math.sin(i * 1.7) * 0.054)], [0.007, 0.011], 'MushroomCream', 4)
     y = 1.05 + h
-    p.cano([(0, y - 0.004, 0), (0.002, y + 0.02, 0)], 0.004, 'Black', 4)
-    p.aneis([[(math.cos(math.tau * k / 8) * q, y + a, math.sin(math.tau * k / 8) * q) for k in range(8)] for q, a in ((0.006, 0.012), (0.02, 0.036), (0.013, 0.07), (0.001, 0.115))], 'TorchGlow', em='g', liso=True)
+    chama(p, 0, y - 0.004, 0, 1.25)
     p.torno([(0.25, 0.96), (0.25, 1.42), (0.21, 1.54), (0.1, 1.61), (0.012, 1.63)], 'Glass', 16, em='v', tampas=(False, False))
     p.bola((0, 1.65, 0), 0.026, 'AgedGold', 0)
     p.bloco(0.13, 0.957, -0.006, 0.155, 1.3, 0.006, 'WoodLight')
@@ -891,14 +890,14 @@ def escora(p, rng, w=2.8, h=2.6, cor='PlankDark', torta=0.0, trava=True):
 
 
 @peca
-def guincho_mina(p, rng, cor='CastleRoof'):
+def guincho_mina(p, rng, cor='CastleRoof', cabo=True):
     p.bloco(-1.1, 0, -0.8, 1.1, 0.16, 0.8, 'ConcreteDark', 0.02)
     for s in (-1, 1): p.prisma([(-0.6, 0.16), (0.6, 0.16), (0.24, 1.15), (-0.24, 1.15)], 'x', s * 0.62 - 0.05, s * 0.62 + 0.05, cor)
     p.torno([(0.5, -0.56), (0.5, -0.52), (0.33, -0.52), (0.33, 0.52), (0.5, 0.52), (0.5, 0.56)], cor, 16, (0, 0.95, 0), 'x', liso=False)
     p.torno([(0.43, -0.5), (0.43, 0.34)], 'MetalDark', 16, (0, 0.95, 0), 'x')
     for i in range(9): p.torno([(0.436, -0.47 + i * 0.09), (0.446, -0.44 + i * 0.09), (0.436, -0.41 + i * 0.09)], 'MetalLight', 16, (0, 0.95, 0), 'x', tampas=(False, False))
     p.torno([(0.28, 0.7), (0.28, 1.2)], 'SteelGrayLight', 12, (0, 0.55, 0), 'x')
-    p.cano([(-0.1, 1.38, 0.1), (-0.1, 1.44, 0.6), (-0.1, 0.9, 2.2)], 0.022, 'MetalDark', 5)
+    if cabo: p.cano([(-0.1, 1.38, 0.1), (-0.1, 1.44, 0.6), (-0.1, 0.9, 2.2)], 0.022, 'MetalDark', 5)
     p.barra((-0.95, 0.16, 0.3), (-0.95, 1.1, 0.12), 0.04, 0.03, 'HullRed')
     p.bola((-0.95, 1.13, 0.11), 0.05, 'Black', 0)
     p.solido(-1.1, 0, -0.8, 1.1, 1.4, 0.8)

@@ -126,7 +126,11 @@ def capela():
         furos = [F(0, 0, 1.6, 0, 2.7, 'portal'), F(-w, 2.6, 0.9, 1.3, 3.5, 'vitral'), F(-w, 5.8, 0.9, 1.3, 3.5, 'vitral'), F(w, 2.2, 0.9, 1.3, 3.5, 'vitral'), F(0, d, 1.5, 1.7, 4.0, 'vitral')]
         K.paredes(b, K.ret(-w, w, 0, d), 0, 4.3, 0.5, furos, fora='castelo', dentro='sala', cunhal=0.6, ruinas={1: [(0.0, 4.3), (0.12, 2.0), (0.3, 0.9), (0.5, 1.6), (0.62, 3.2), (0.7, 4.3), (1.0, 4.3)]})
         K.laje(b, -w + 0.4, w - 0.4, 0.4, d - 0.4, 0.06, 0.2, 'CastleStone', piso='cripta', seed=2)
-        K.telhado(b, -w - 0.1, w + 0.1, -0.05, d + 0.05, 4.3, 3.3, 'z', oitoes='castelo', caibros=1.5, falhas=[(1, 2.2, 4.6, 0.0, 1.0), (-1, 2.6, 2.2, 0.35, 1.0)], seed=4)
+        K.telhado(b, -w - 0.1, w + 0.1, -0.05, d + 0.05, 4.3, 3.3, 'z', oitoes='castelo', caibros=1.5, seed=4)
+        for z in (1.417, 2.883, 4.35, 5.817):
+            b.d.tijolo(w - 0.62, 0.06, z - 0.08, w - 0.46, 4.2, z + 0.08, 'PlankDark')
+            b.d.tijolo(w - 0.7, 0.06, z - 0.16, w - 0.38, 0.12, z + 0.16, 'PlankDark')
+            b.d.tijolo(w - 0.68, 4.2, z - 0.13, w - 0.4, 4.25, z + 0.13, 'PlankLight')
         for z in (2.6, 4.2):
             for s in (-1, 1):
                 if (z, s) != (4.2, 1): K.banco_capela(b, s * 1.55, 0.06, z, 180, w=1.7, quebrado=(z, s) == (2.6, 1))
@@ -353,7 +357,6 @@ def lampisteria():
     poe('balcao_lampadas', -29.4, y, 6.4, 90, seed=1)
     par('armario_metal', 'lampisteria', 'n', -30.4, n=4, portas='ffef', cor='CastleRoof', seed=43)
     par('prateleira_industrial', 'lampisteria', 'n', -22.4, w=2.2, h=2.2, carga='mista', cheia=0.7, seed=10)
-    P.vagonete(-23.6, y - 0.058, 6.4, 30, seed=2, cor='CastleRoof', carga=None)
     fixa('quadro_avisos', 'lampisteria', 's', -23.6, 1.6, w=1.8, titulo='TURNOS', seed=5)
     titulo('lampisteria', 's', -26.8, 2.7, 'QUEM DESCE LEVA A LUZ', sub='QUEM SOBE DEVOLVE', h=0.18, cor='PaintGreen', letra='EyeWhite')
     P.papeis(-25.4, y, 5.0, 0, r=1.0, n=6, seed=91)
@@ -571,7 +574,7 @@ def mina_moveis():
     y = em('salao', 'mina', S3)
     poe('britador', -38.0, no_piso(-38.0, 17.4), 17.4, 90, seed=1)
     esteira(((-35.6, S3 + 0.7, 11.6), (-37.6, S3 + 4.3, 15.2)), seed=2, w=0.8, piso=S3)
-    poe('guincho_mina', -32.4, S3 + 0.02, 29.9, 180, seed=1)
+    poe('guincho_mina', -32.4, S3 + 0.02, 29.9, 180, seed=1, cabo=False)
     P.torre_luz(-29.8, S3 + 0.02, 27.4, 190, seed=1, h=4.0, alcance=15, forca=2.6, cor='Hazard')
     for i, (x, z, h) in enumerate(((-41.6, 23.6, 2.2), (-35.4, 30.6, 2.6), (-24.6, 28.4, 2.0), (-41.0, 26.8, 1.7))): lume(x, no_piso(x, z), z, i * 50, seed=i + 10, h=h, n=9, cor='LumeBlue' if i % 2 == 0 else 'LumeCyan')
     for i, (x, z, h, r) in enumerate(((-24.8, 18.8, 3.2, 0.4), (-39.4, 12.8, 2.4, 0.32))): espinho(x, no_piso(x, z), z, i * 50, seed=i + 60, h=h, n=7, r=r)

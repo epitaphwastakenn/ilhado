@@ -737,11 +737,22 @@ def vela(p, rng, h=0.2, r=0.03, acesa=True, prato=True, luz=0.0, cor='MushroomCr
     for i in range(3):
         a = rng.random() * math.tau
         p.cano([(math.cos(a) * r, b + h * 0.96, math.sin(a) * r), (math.cos(a) * r * 1.12, b + h * rng.uniform(0.4, 0.7), math.sin(a) * r * 1.12)], [0.006, 0.0095], cor, 4)
-    p.cano([(0, b + h - 0.006, 0), (0.002, b + h + 0.014, 0)], 0.003, 'Black', 4)
     if acesa:
-        p.aneis([[(math.cos(math.tau * k / 6) * q, b + h + y, math.sin(math.tau * k / 6) * q) for k in range(6)] for q, y in ((0.004, 0.008), (0.0125, 0.026), (0.008, 0.046), (0.001, 0.07))], 'TorchGlow', em='g', liso=True)
+        chama(p, 0, b + h, 0, max(0.8, r / 0.035))
         if luz: p.luz(0, b + h + 0.2, 0, 'TorchGlow', luz, 1.6, 0.25, 2.2)
+    else: pavio(p, 0, b + h, 0, max(0.8, r / 0.035))
     p.soltos = True
+
+
+def pavio(p, x, y, z, s=1.0):
+    p.cano([(x, y - 0.006 * s, z), (x + 0.002 * s, y + 0.02 * s, z)], 0.0045 * s, 'Soot', 4)
+
+
+def chama(p, x, y, z, s=1.0):
+    pavio(p, x, y, z, s)
+    anel = lambda yy, rr, t: [(x + math.cos(math.tau * (i + t) / 6) * rr * s, y + yy * s, z + math.sin(math.tau * (i + t) / 6) * rr * s) for i in range(6)]
+    p.aneis([anel(0.008, 0.007, 0.0), anel(0.03, 0.019, 0.15), anel(0.058, 0.015, 0.3), anel(0.085, 0.007, 0.45), anel(0.115, 0.0004, 0.6)], 'Fire', (True, True), True, 'g')
+    p.aneis([anel(0.002, 0.009, 0.5), anel(0.022, 0.0205, 0.65), anel(0.042, 0.012, 0.8), anel(0.062, 0.0004, 0.95)], 'Flash', (True, True), True, 'g')
 
 
 @peca

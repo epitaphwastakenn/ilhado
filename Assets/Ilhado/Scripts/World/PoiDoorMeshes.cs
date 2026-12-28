@@ -104,23 +104,37 @@ namespace Ilhado
             Swatch light = PoiTones.Light(swatch);
             const float face = 0.019f;
             const float rim = 0.075f;
-            kit.Box(Vector3.zero, V(width - 0.01f, height - 0.01f, face * 2f), swatch);
+            const float pane = 0.24f;
+            const float frame = 0.05f;
+            bool narrow = width < 0.72f;
+            float glass = Mathf.Min(0.34f, width - 0.34f);
+            float top = height * 0.27f;
+            float vent = width - 0.34f;
+            float coreWidth = width - 0.01f;
+            float coreHeight = height - 0.01f;
+            float low = top - pane * 0.5f;
+            float high = top + pane * 0.5f;
+            float below = low + coreHeight * 0.5f;
+            float above = coreHeight * 0.5f - high;
+            float flank = (coreWidth - glass) * 0.5f;
+            kit.Box(V(0f, low - below * 0.5f, 0f), V(coreWidth, below, face * 2f), swatch);
+            kit.Box(V(0f, high + above * 0.5f, 0f), V(coreWidth, above, face * 2f), swatch);
+            for (int k = -1; k <= 1; k += 2) kit.Box(V(k * (glass + flank) * 0.5f, top, 0f), V(flank, pane, face * 2f), swatch);
             for (int side = -1; side <= 1; side += 2)
             {
                 kit.Box(V(side * (width - rim) * 0.5f, 0f, 0f), V(rim, height, half * 2f), light);
                 kit.Box(V(0f, side * (height - rim) * 0.5f, 0f), V(width - rim * 2f, rim, half * 2f), light);
             }
-            bool narrow = width < 0.72f;
-            float glass = Mathf.Min(0.34f, width - 0.34f);
-            float top = height * 0.27f;
-            float vent = width - 0.34f;
+            for (int k = -1; k <= 1; k += 2) kit.Box(V(k * glass * 0.18f, top, 0f), V(0.014f, pane, 0.012f), Swatch.MetalLight);
+            kit.Box(V(0f, top, 0f), V(glass, 0.012f, 0.012f), Swatch.MetalLight);
             for (int side = -1; side <= 1; side += 2)
             {
                 float z = side * face;
-                kit.Box(V(0f, top, z), V(glass + 0.1f, 0.34f, 0.028f), Swatch.MetalDark);
-                kit.Box(V(0f, top, z + side * 0.0155f), V(glass, 0.24f, 0.004f), Swatch.ClothNavy);
-                kit.Box(V(-glass * 0.12f, top, z + side * 0.018f), Quaternion.Euler(0f, 0f, 58f), V(0.17f, 0.03f, 0.002f), Swatch.RoofSlate);
-                for (int k = -1; k <= 1; k += 2) kit.Box(V(k * glass * 0.18f, top, z + side * 0.022f), V(0.014f, 0.25f, 0.012f), Swatch.MetalLight);
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    kit.Box(V(0f, top + k * (pane + frame) * 0.5f, z), V(glass + frame * 2f, frame, 0.028f), Swatch.MetalDark);
+                    kit.Box(V(k * (glass + frame) * 0.5f, top, z), V(frame, pane, 0.028f), Swatch.MetalDark);
+                }
                 kit.Box(V(0f, -height * 0.31f, z), V(vent + 0.06f, 0.3f, 0.012f), Swatch.Black);
                 for (int k = 0; k < 5; k++) kit.Box(V(0f, -height * 0.31f - 0.112f + k * 0.056f, z + side * 0.0085f), Quaternion.Euler(side * 32f, 0f, 0f), V(vent + 0.05f, 0.05f, 0.008f), Swatch.MetalLight);
                 for (int k = -1; k <= 1; k += 2)

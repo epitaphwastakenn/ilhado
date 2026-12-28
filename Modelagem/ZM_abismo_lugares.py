@@ -71,7 +71,8 @@ def torre_mina(p, rng, h=8.6, cor='CastleRoof'):
     p.torno([(0.16, -0.5), (0.16, 0.5)], 'MetalDark', 8, (0, c, 0), 'x')
     for s in (-1, 1): p.prisma([(-0.5, h + 0.16), (0.5, h + 0.16), (0.12, c + 0.12), (-0.12, c + 0.12)], 'x', s * 0.42 - 0.05, s * 0.42 + 0.05, cor)
     p.cano([(0, c + 0.2, r), (0, 0.7, r)], 0.03, 'MetalDark', 5)
-    p.cano([(0, c + 0.8, -0.75), (0, 3.1, -7.6)], 0.03, 'MetalDark', 5)
+    p.cano([(0, c + 0.8, -0.75), (-0.95, 2.73, -7.85), (1.2, 1.55, -10.15)], 0.03, 'MetalDark', 5)
+    p.torno([(0.05, -1.1), (0.05, -0.8)], 'MetalLight', 8, (0, 2.65, -7.85), 'x')
     for sx in (-1, 1):
         for z, zt in ((-1.5, -0.9), (1.5, 0.9)): p.casco([(sx * x + dx, y, zz + dz) for (x, y, zz) in ((1.9, 0, z), (1.45, h * 0.6, z + (zt - z) * 0.6)) for dx in (-0.12, 0.12) for dz in (-0.12, 0.12)])
         p.casco([(sx * x + dx, y, zz + dz) for (x, y, zz) in ((1.6, 0, -6.0), (1.3, h * 0.5, -3.3)) for dx in (-0.1, 0.1) for dz in (-0.1, 0.1)])
@@ -86,10 +87,11 @@ def boca():
     salas['guincho'].grupo = 'boca'
     porta('guincho', 'fora_guincho', -2.2, -7.8, 1.3, 2.3)
     janela('guincho', 'fora_guincho', 1.0, -7.8, 2.8, y + 0.9, y + 2.3, 2, quebra=0.4)
+    abre('guincho', 'fora_guincho', -0.95, -7.8, 0.4, 0.4, y0=2.6, tipo='nada')
     levanta()
     lampada('guincho', 0, -10, cor='TorchGlow', alcance=8, forca=1.9, pisca=0.5, ritmo=6)
     moveis('boca')
-    poe('guincho_mina', 1.2, y, -10.2, 0, seed=2)
+    poe('guincho_mina', 1.2, y, -10.2, 0, seed=2, cabo=False)
     par('mesa_comando', 'guincho', 'o', -10.4, w=2.0, seed=2, cor='CastleRoof')
     fixa('quadro_avisos', 'guincho', 'l', -10.0, 1.6, w=1.6, titulo='TURNOS', seed=3)
     atual[0] = 'marco_boca'
@@ -293,18 +295,17 @@ def espera():
     spot('sala', 6.4, 0.02, 3.4, 0, (6.0, 3, 7.0), 'Kitchen')
     spot('toca', 3.2, 0, -5.4, 0, (1.4, 2, 0), 'zumbi')
     spot('toca', -4.4, 0, 1.6, 0, (1.0, 1, 0), 'eco_nadir')
-    spot('fogo', 0, 0.0, 0.6, 0, (0.6, 0, 0))
+    fogueira(k, 0, 0.6)
     fecha_lugar('abismo_d_espera', 'Campo de Espera', 1)
     return [('geral', (14, 8, 15), (0, 1.4, -2), 22), ('frente', (0.6, 1.8, 12.6), (0, 1.8, -4), 16), ('tras', (-12, 6, -14), (0, 1, 0), 22), ('fogueira', (3.6, 1.8, 4.6), (-2.0, 0.8, -2.6), 16)]
 
 
-def fogo(k, g, x, z):
+def fogueira(k, x, z):
     for i in range(10):
         a = math.tau * i / 10
         k.rock(x + math.cos(a) * 0.62, 0.07, z + math.sin(a) * 0.62, 0.16, rocha_cores[i % 3], 200 + i)
     for a in (0.2, 1.3, 2.4): k.tube((x - math.cos(a) * 0.45, 0.06, z - math.sin(a) * 0.45), (x + math.cos(a) * 0.42, 0.24, z + math.sin(a) * 0.42), 0.06, None, 6, 'Soot')
-    for r, h, c in ((0.2, 0.7, 'Fire'), (0.11, 0.95, 'TorchGlow')): g.rings([[(x + math.cos(math.tau * i / 6 + r * 9) * q, yy, z + math.sin(math.tau * i / 6 + r * 9) * q) for i in range(6)] for q, yy in ((r, 0.1 + r * 0.2), (r * 1.1, h * 0.35), (0.01, h))], c)
-    spot('luz', x, 1.3, z, 30, (10, 2.6, 6), 'Fire')
+    spot('fogo', x, 0.0, z, 0, (0.6, 0, 0))
 
 
 @peca
