@@ -52,7 +52,7 @@ namespace Ilhado
                 heardGain = audible ? heard.gain * Detour(heard.distance) : 0f;
                 source.reverbZoneMix = source.spatialBlend > 0.5f ? heard.wet : SoundSpace.earWet;
             }
-            float next = Mathf.Lerp(shown, goal, share);
+            float next = Mathf.Lerp(shown, Mathf.Min(goal, EarVeil.ceiling), share);
             if (next != shown)
             {
                 shown = next;

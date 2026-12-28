@@ -1,5 +1,7 @@
 from OFICINA import *
 from OFICINA_natureza import *
+from OFICINA_rocha import *
+from OFICINA_natureza import rocha, pedregulho
 from ABISMO_obra import telhado as telhadoSolto
 
 pecas = {}
@@ -34,6 +36,20 @@ def escorasX(c, z0, z1, xs, y, h):
     for x in xs:
         for a, b in ((z0, z0 + 0.3), (z1 - 0.3, z1)): c.solido(x - 0.15, x + 0.15, a, b, y, y + h - 0.32, 'WoodDark')
         c.solido(x - 0.19, x + 0.19, z0, z1, y + h - 0.32, y + h, 'PlankDark')
+
+
+def tabua_teto(o, s, pares, y, h, tabuas=True):
+    def faz():
+        b = bloco(s.bloco)
+        for i, (p, q) in enumerate(pares): quadro(b, p, q, y, h, 0.24, 0.26, True, i + 3, 0.4)
+        if not tabuas: return
+        for (p, q), (r, t) in zip(pares, pares[1:]):
+            d, n = Vector((q[0] - p[0], q[1] - p[1])), 7
+            for i in range(n):
+                if (i * 3 + round(p[0] + p[1])) % 6 == 1: continue
+                m = d * ((i + 0.5) / n * 0.8 + 0.1)
+                viga(b.d, (p[0] + m.x, y + h - 0.34, p[1] + m.y), (r[0] + m.x, y + h - 0.35, r[1] + m.y), 0.38, 0.05, ('PlankDark', 'WoodDark')[i % 2])
+    o.depois.append(faz)
 
 
 def portico(b, x, z, yaw, w=4.2, h=4.3):
@@ -93,8 +109,8 @@ def pe(o, itens):
 
 @lugar
 def mina(o):
-    c = o.corpo('galeria', fora='rocha', te=1.6)
-    op = dict(piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.6)
+    c = o.corpo('galeria', fora='rocha_lisa', te=1.6)
+    op = dict(piso='batido', parede='rocha_lisa', teto='CavernRockDark', cobre=1.6)
     boca = c.sala('boca', -7, -3, -6.4, -1.6, 0.06, 3.6, **op)
     salao = c.sala('veio', -7, 3.6, -13, -6.8, 0.06, 4.8, **op)
     saida = c.sala('saida', 4.0, 7.4, -12.6, -8.6, 0.06, 3.6, **op)
@@ -102,8 +118,12 @@ def mina(o):
     c.abre('boca', 'veio', 's', -5, 3.2, 3.2, 'vao')
     c.abre('veio', 'saida', 'l', -10.6, 3.2, 3.2, 'vao')
     c.abre('saida', 'fora', 'l', -10.6, 3.2, 3.2, 'vao')
-    escoras(c, -7, -3, (-5.4, -3.1), 0.06, 3.6)
-    escorasX(c, -12.6, -8.6, (5.7,), 0.06, 3.6)
+    for s, raio in ((boca, (1.5, 1.2)), (salao, (2.4, 1.7)), (saida, (1.5, 1.2))): escava(o, s, raio, 0.5 if s is not salao else 1.1, 0.18, 0.13, 0.65, brita_=0.8, baixo=0.22)
+    lastro(o, salao, -5, -5, -12.7, -6.8, 1.9)
+    lastro(o, boca, -5, -5, -6.8, -1.6, 1.9)
+    tabua_teto(o, boca, [((-7, z), (-3, z)) for z in (-5.7, -4.0, -2.3)], 0.06, 3.6)
+    tabua_teto(o, saida, [((x, -12.6), (x, -8.6)) for x in (4.9, 6.6)], 0.06, 3.6)
+    tabua_teto(o, salao, [((-7, -8.0), (3.6, -8.0))], 0.06, 4.8, False)
     trilhos(o, salao, -5, -12.8, -6.8)
     trilhos(o, boca, -5, -6.4, -2.4)
     trilhos(o, None, -5, 0.2, 10.2)
@@ -134,16 +154,17 @@ def mina(o):
     o.posto(11.6, -9.4, 90, 'escavador', 18)
     altura = lambda x, z: 6.6 if z < -5.2 and x < 5.2 else 5.2
 
+    testeira(o, 2, 1, (-8.4, -1.6, -0.1, 5.4, -3, 0.015), ((-6.6, -3.4), (0.06, 3.26)), 4)
+    testeira(o, 0, 1, (5, 9.015, -0.1, 5.4, -14.0, -7.2), ((-12.2, -9.0), (0.06, 3.26)), 6)
+
     def rochas():
         colina(bloco('monte'), -8.6, 9.0, -14.6, 0, altura, (('n', -5, 2.3), ('l', -10.6, 2.1)), 7, pico=10.6)
-        forra(bloco('forro'), -7, 3.6, -13, -6.8, 0.06, 4.86, (('n', -7.2, -3, 9), ('n', -3, 1, 2.2), ('l', -12.6, -8.6, 3.7), ('s', -0.4, 1.6, 1.4), ('s', -5.9, -4.1, 1.6), ('l', -8.4, -6.8, 1.2)), 5)
-        forra(bloco('forro'), -7, 3.6, -13, -6.8, 0.06, 4.86, (('n', -7.2, -3, 4), ('n', -2, 0.8, 1.9), ('l', -12.6, -8.6, 3.7), ('s', -0.2, 1.4, 1.1), ('s', -5.9, -4.1, 1.6)), 25, 0.24, porte=0.5)
-        forra(bloco('forro'), -7, -3, -6.4, -1.6, 0.06, 3.5, (('n', -7, -3, 9), ('s', -7, -3, 9)), 31, 0.26, porte=0.62)
-        forra(bloco('forro'), 4.0, 7.4, -12.6, -8.6, 0.06, 3.5, (('l', -12.6, -8.6, 9), ('o', -12.6, -8.6, 9)), 33, 0.26, porte=0.62)
         portico(bloco('portico'), -5, 0, 0)
         portico(bloco('portico'), 9.0, -10.6, 90, 3.8, 4.1)
     o.depois.append(rochas)
-    veios(o, [('cristal_m_ciano', -1.6, 0.0, -12.4, 0, 0.9, 9), ('cristal_p_ciano', -3.2, 0.0, -12.5, 40, 1.3, 0), ('veio_ciano', 2.0, 3.0, -12.95, 0, 0.9, 0), ('veio_ciano', -6.95, 1.8, -9.6, 90, 1.0, 7), ('cristal_g_ciano', 2.6, 6.6, -4.4, 0, 0.55, 0)])
+    veios(o, [('cristal_m_ciano', -1.6, 0.0, -12.4, 0, 0.9, 9), ('cristal_p_ciano', -3.2, 0.0, -12.5, 40, 1.3, 0), ('cristal_g_ciano', 2.6, 6.6, -4.4, 0, 0.55, 0)])
+    veio(o, salao, 's', 1.6, 3.2, 1.4, 3.0, 'LumeCyan', 9, 2, 0.24, 0)
+    veio(o, salao, 'o', -11.4, -8.4, 2.6, 1.0, 'LumeCyan', 12, 3, 0.24, 6)
     pe(o, [('samambaia_a', 2.6, 12.0, 0, 0.8), ('musgo_b', -9.8, 11.6, 0, 1), ('metal_a', 11.8, -4.6, 30, 0.8), ('cascalho_b', 1.6, -0.0 + 9.6, 0, 1), ('capim_b', 13.6, 1.4, 0, 1), ('jovem_b', -12.2, 1.4, 0, 1), ('samambaia_c', 13.2, -13.0, 0, 1.2)])
     mapa(o, 'CavernRockDark', 0, -7, 17, 15)
     mapa(o, 'WoodDark', 7, 7.3, 8, 7, 0)
@@ -153,18 +174,21 @@ def mina(o):
 
 @lugar
 def mina_2(o):
-    c = o.corpo('galeria', fora='rocha', te=1.6)
-    op = dict(piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.6)
+    c = o.corpo('galeria', fora='rocha_lisa', te=1.6)
+    op = dict(piso='batido', parede='rocha_lisa', teto='CavernRockDark', cobre=1.6)
     boca = c.sala('boca', 1, 5, -6.0, -1.6, 0.06, 3.6, **op)
-    poco = c.sala('poco', -5, 5, -14.0, -6.4, 0.06, 5.0, piso='cripta', parede='rocha_lisa', teto='CavernRock', cobre=1.0)
+    poco = c.sala('poco', -5, 5, -14.0, -6.4, 0.06, 5.0, piso='batido', parede='rocha_lisa', teto='CavernRockDark', cobre=1.0)
     saida = c.sala('saida', -8.6, -5.4, -11.6, -7.6, 0.06, 3.6, **op)
     c.vazio(-5, 5, -14.0, -6.4, 5.06, 6.2, poco)
     c.abre('boca', 'fora', 'n', 3, 3.2, 3.2, 'vao')
     c.abre('boca', 'poco', 's', 3, 3.2, 3.2, 'vao')
     c.abre('poco', 'saida', 'o', -9.6, 3.2, 3.2, 'vao')
     c.abre('saida', 'fora', 'o', -9.6, 3.2, 3.2, 'vao')
-    escoras(c, 1, 5, (-5.0, -2.8), 0.06, 3.6)
-    escorasX(c, -11.6, -7.6, (-7.0,), 0.06, 3.6)
+    for s, raio, q in ((boca, (1.5, 1.2), 0.5), (poco, (0.5, 0.35), 1.2), (saida, (1.5, 1.2), 0.5)): escava(o, s, raio, q, 0.18, 0.13, 0.65, brita_=0.8, baixo=0.22)
+    lastro(o, poco, 3, 3, -12.6, -6.4, 1.9)
+    lastro(o, boca, 3, 3, -6.4, -1.6, 1.9)
+    tabua_teto(o, boca, [((1, z), (5, z)) for z in (-5.3, -3.8, -2.3)], 0.06, 3.6)
+    tabua_teto(o, saida, [((x, -11.6), (x, -7.6)) for x in (-7.9, -6.1)], 0.06, 3.6)
     trilhos(o, boca, 3, -6.0, -2.0)
     trilhos(o, poco, 3, -12.4, -6.4)
     trilhos(o, None, 3, 0.2, 10.2)
@@ -178,6 +202,8 @@ def mina_2(o):
     boca.teto('lanterna_teto', 3, -3.9)
     saida.teto('lanterna_teto', -8, -9.6)
     poco.posto(-3.2, -8.6, 20, 'escavador', 12)
+    testeira(o, 2, 1, (-0.4, 6.4, -0.1, 5.4, -3, 0.015), ((1.4, 4.6), (0.06, 3.26)), 8)
+    testeira(o, 0, 0, (-10.215, -6, -0.1, 5.4, -13.0, -6.2), ((-11.2, -8.0), (0.06, 3.26)), 9)
 
     def torre():
         b = bloco('cavalete')
@@ -231,10 +257,6 @@ def mina_2(o):
     def rochas():
         colina(bloco('monte'), -10.2, 6.6, -15.2, 0, lambda x, z: 6.0 if -6.5 < x and z < -5 else 5.2, (('n', 3, 2.3), ('o', -9.6, 2.1)), 23, pico=8.6, abertas=((-5, 5, -14, -6.4),))
         f = bloco('forro')
-        forra(f, -5, 5, -14, -6.4, 0.06, 6.0, (('n', 0.8, 5.2, 3.7), ('n', -3, 0, 2.2), ('n', -4.4, -3.2, 3.1), ('l', -9, -7.4, 3.1), ('o', -11.8, -7.4, 3.7), ('s', -4.6, -2.6, 1.4), ('s', 4, 5.2, 1.3), ('l', -14, -12.8, 1.3)), 6)
-        forra(f, -5, 5, -14, -6.4, 0.06, 5.0, (('n', 0.8, 5.2, 3.7), ('n', -3, 0, 1.9), ('n', -4.2, -3.4, 2.9), ('l', -8.7, -7.7, 2.9), ('o', -11.8, -7.4, 3.7), ('s', -4.4, -2.8, 1.1), ('s', 4.2, 5.2, 1.2), ('l', -14, -13, 1.2)), 26, 0.24, porte=0.5)
-        forra(f, 1, 5, -6.0, -1.6, 0.06, 3.5, (('n', 1, 5, 9), ('s', 1, 5, 9)), 32, 0.26, porte=0.62)
-        forra(f, -8.6, -5.4, -11.6, -7.6, 0.06, 3.5, (('l', -11.6, -7.6, 9), ('o', -11.6, -7.6, 9)), 34, 0.26, porte=0.62)
         rng = random.Random(8)
         for i in range(22):
             t = i / 22 * 35.2
@@ -248,7 +270,7 @@ def mina_2(o):
     pe(o, [('samambaia_a', -1.6, 12.4, 0, 0.8), ('musgo_b', 10.4, 1.6, 0, 1), ('metal_b', -13.0, -3.6, 30, 0.8), ('cascalho_b', 6.4, 8.2, 0, 1), ('capim_b', -12.8, 11.6, 0, 1), ('jovem_a', 11.4, -3.0, 0, 1.1)])
     mapa(o, 'CavernRockDark', -2, -7.6, 17, 15)
     mapa(o, 'WoodDark', -6.4, 7.7, 7, 8, 0)
-    for x, z in ((3, -3), (-3, -3), (-8, -3), (3, -10), (-2, -10), (-8, -10), (-6.4, 7.7)): tronco(o, x, z, 4)
+    for x, z in ((3, -3), (-3, -3), (-8, -3), (3, -10), (-2, -10), (-8, -10), (-6.4, 7.7), (9.0, 10.4)): tronco(o, x, z, 4)
     o.vistas += [('chegada', (2, 1.75, 17.5), (-1, 5, -4)), ('portico', (1.6, 1.7, 5.5), (3.2, 2.2, -4)), ('poco', (4.2, 1.7, -7.2), (-1.4, 3.6, -11.5), 15), ('saida', (-16, 1.75, -5), (-8, 3, -9.6)), ('casa', (0.2, 1.7, 12), (-6.4, 1.8, 7)), ('vao', (-1.4, 1.75, 3.2), (-12, 1.6, 3.0))]
 
 

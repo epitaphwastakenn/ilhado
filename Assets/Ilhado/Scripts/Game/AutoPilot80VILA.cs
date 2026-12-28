@@ -192,14 +192,32 @@ namespace Ilhado
             pilot.Note($"{(walked.z > 2.4f && Mathf.Abs(walked.y) < 0.4f ? "OK" : "FALHA")} saída na estação: ({walked.x:0.0}, {walked.y:0.0}, {walked.z:0.0})");
             pilot.DroneShot("estacao", player.eyePosition, lift.station + lift.transform.rotation * new Vector3(-4f, 5f, 6.6f), 74f, 1000f);
             pilot.DroneShot("vista", lift.station + lift.transform.rotation * new Vector3(2f, 1.7f, 7.4f), lift.station + lift.transform.rotation * new Vector3(0f, -34f, 60f), 74f, 1000f);
+            foreach (Vector3 spot in new[] { new Vector3(10f, -22f, 26f), new Vector3(24f, -30f, 8f), new Vector3(-16f, -30f, 34f) })
+            {
+                Vector3 eye = lift.station + lift.transform.rotation * spot;
+                pilot.Note($"teto {Game.terrain.CeilingAt(eye.x, eye.z) - lift.station.y:0.0} m acima da estação em {spot}");
+                pilot.DroneShot($"pendente_{spot.x:0}", eye, lift.station + lift.transform.rotation * new Vector3(-12f, 9f, 8f), 62f, 1000f);
+            }
             yield return new WaitForSeconds(0.3f);
-            Vector3 before = lift.returnGate - lift.transform.rotation * new Vector3(-2.2f, -0.1f, 0f);
-            player.ServerTeleport(before, lift.transform.eulerAngles.y - 90f);
+            float inward = Mathf.Sign((Quaternion.Inverse(lift.transform.rotation) * (lift.returnGate - lift.station)).x);
+            Vector3 before = lift.returnGate - lift.transform.rotation * new Vector3(inward * 3.4f, -0.1f, 0f);
+            player.ServerTeleport(before, lift.transform.eulerAngles.y + 90f * inward);
             yield return new WaitForSeconds(0.5f);
             pilot.DroneShot("galeria", player.eyePosition, lift.returnGate + Vector3.up * 1.4f, 74f, 1000f);
             walk = new Vector2(0f, 1f);
-            for (float time = 0f; time < 3f && Vector3.Distance(player.transform.position, lift.returnYard) > 4f; time += Time.deltaTime) yield return null;
+            int stage = 0;
+            float crossed = -1f;
+            for (float time = 0f; time < 4f; time += Time.deltaTime)
+            {
+                if (crossed < 0f && HudPassage.strength > 0.02f) crossed = time;
+                if (stage == 0 && time > 0.12f) pilot.Shot("passagem_" + stage++);
+                if (crossed >= 0f && stage < 6 && time - crossed > (stage - 1) * 0.18f) pilot.Shot("passagem_" + stage++);
+                if (crossed >= 0f && Vector3.Distance(player.transform.position, lift.returnYard) < 4f) walk = Vector2.zero;
+                if (crossed >= 0f && time - crossed > 1.7f) break;
+                yield return null;
+            }
             walk = Vector2.zero;
+            pilot.Note($"{(crossed >= 0f && HudPassage.strength <= 0.01f && EarVeil.ceiling > 20000f ? "OK" : "FALHA")} efeito da passagem acaba em 1,2 s: clarão {HudPassage.strength:0.00}, som aberto até {EarVeil.ceiling:0} Hz");
             yield return new WaitForSeconds(0.6f);
             float home = Vector3.Distance(player.transform.position, lift.returnYard);
             pilot.Note($"{(home < 4f ? "OK" : "FALHA")} faixa da cota -400 devolve ao pátio: a {home:0.0} m do ponto, vida {player.vitals.health.Value:0}");

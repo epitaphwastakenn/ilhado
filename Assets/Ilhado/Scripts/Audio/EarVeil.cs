@@ -25,10 +25,14 @@ namespace Ilhado
         static float veil = 1f;
         static float calm = 1f;
         static float shut;
+        static float dull;
+
+        const float dullCutoff = 480f;
 
         public static float cutoff { get; private set; } = openCutoff;
+        public static float ceiling => dull <= 0f ? openCutoff : openCutoff * Mathf.Pow(dullCutoff / openCutoff, dull);
         public static float gain { get; private set; } = 1f;
-        public static float ambience => calm * Mathf.Max(leastGain, 1f - shut);
+        public static float ambience => calm * Mathf.Max(leastGain, 1f - shut) * (1f - 0.7f * dull);
         public static bool isActive => presence > 0f;
 
         public static void Feel(bool present, float angle, float dt)
@@ -59,6 +63,8 @@ namespace Ilhado
             calm = 1f;
             Turn(1f);
         }
+
+        public static void Dull(float share) => dull = Mathf.Clamp01(share);
 
         public static void Shut(float share)
         {

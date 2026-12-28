@@ -1,5 +1,6 @@
 from LUGAR_mer_kit import *
-from OFICINA_natureza import forra
+from OFICINA_rocha import *
+from OFICINA_natureza import goteiras
 
 cab, vaoCab, prof = 2.75, 4.7, 4.9
 passagem = 2.4
@@ -69,14 +70,20 @@ def topo():
     c = o.corpo('topo', alto=True, fora='rocha_lisa', te=0.5)
     deck = c.sala('plataforma', -8, 8, 2.57, 11.4, 0.0, ceu=True, piso='concreto')
     pat = c.sala('patamar', -7.9, -3.2, 7.2, 11.4, 3.8, ceu=True, piso='concreto')
-    gal = c.sala('galeria', -15.0, -8.4, 7.2, 11.4, 3.8, 3.4, piso='concreto', parede='rocha_lisa', teto='CavernRock', cobre=0.5)
+    gal = c.sala('galeria', -19.0, -8.4, 7.2, 11.4, 3.8, 3.6, piso='batido', parede='rocha_lisa', teto='CavernRockDark', cobre=0.5)
+    cha = c.sala('chamine', -24.2, -19.6, 7.0, 11.6, 3.8, 9.4, piso='batido', parede='rocha_lisa', teto='CavernRockDark', cobre=0.5)
     for e in (-1, 1): c.solido(e * cab - 2.0, e * cab + 2.0, 2.29, 2.57, -0.5, 0.0, 'MetalPlateDark')
     c.parapeito(deck, 1.1, 0.2, cor='MetalPlateDark', abre=[('s', e * cab, passagem) for e in (-1, 1)])
     c.parapeito(pat, 1.1, 0.2, cor='MetalPlateDark')
     c.escada('plataforma', 'patamar', 2.5, 10.3, 'o', 1.7, material='concreto', guarda='ferro')
-    c.abre('patamar', 'galeria', 'o', 9.3, 2.6, 2.8, 'vao')
-    gal.luz(-9.4, 2.7, 9.3, 'JumpOrange', 8, 1.6)
-    o.ponto(gal, 'volta', '', -12.2, 3.8, 9.3, 0, 1.0, 3.2, 4.2)
+    c.abre('patamar', 'galeria', 'o', 9.3, 3.7, 3.3, 'vao')
+    c.abre('galeria', 'chamine', 'o', 9.3, 3.4, 3.1, 'vao')
+    o.ponto(gal, 'volta', '', -17.7, 3.8, 9.3, 0, 1.5, 3.4, 4.4)
+    cha.luz(-21.9, 6.8, 9.3, 'LumeWhite', 9, 3.0)
+    escada_mao, corda = (-22.6, 7.55), (-21.4, 9.0)
+    letra = [(-16.95, -14.4, 4.5, 6.3, z - 0.3, z + 0.3) for z in (7.2, 11.4)]
+    escava(o, gal, (1.9, 1.5), 0.5, 0.2, 0.14, 0.6, frio, livres=letra, brita_=0.8, baixo=0.24)
+    escava(o, cha, (2.0, 1.6), 1.3, 0.3, 0.2, 0.7, frio, brita_=0.9)
     mesa = deck.poe('mesa_escritorio', 5.6, 10.5, 180)
     senta(deck, mesa)
     o.sobre(mesa, 'luz_mesa_portatil', -0.5, 0.05)
@@ -91,14 +98,18 @@ def topo():
     deck.saque(3.2, 7.4, 'Military', 0.9)
     deck.saque(-2.0, 6.0, 'Military', 0.9)
     o.ponto(None, 'vista', '', 0, 1.7, 8.0, 0)
+    for i in range(5): gal.poe('trilho_mer', -9.4 - i * 2, 9.3, 90, livre=True)
+    lastro(o, gal, -8.5, -18.9, 9.3, 9.3, 1.9)
+    for nome, x, z, yaw in (('caixa_ferramentas', -11.1, 10.7, 160), ('radio_mochila', -13.4, 7.95, 30), ('lampiao', -13.9, 10.75, 0), ('garrafa_termica', -13.0, 10.85, 0)): gal.poe(nome, x, z, yaw, 0.02, livre=True)
 
     def ferragem():
         b = bloco('ferragem')
         z = prof / 2
         lado = cab + vaoCab / 2
-        trelica(b, -lado, lado, -z, z, 0, 12.0, 4.0, 0.14, 0.06, faces='tde')
+        cima = 27.0
+        trelica(b, -lado, lado, -z, z, 0, cima, 4.0, 0.14, 0.06, faces='tde')
         for x, q in ((-7.75, 2.85), (7.75, 2.85), (7.75, 11.15), (0.0, 11.15)):
-            tubo(b, (x, 0, q), (x, 12.0, q), 0.1)
+            tubo(b, (x, 0, q), (x, cima, q), 0.1)
             b.solido(x - 0.08, 0, q - 0.08, x + 0.08, 12, q + 0.08)
         for x in (-6.8, 0.0, 6.8): viga_i(b, (x, -0.66, 2.7), (x, -0.66, 11.2), 0.22, 0.32)
         for e in (-1, 1):
@@ -109,18 +120,52 @@ def topo():
             b.d.tube((e * cab, 7.2, -0.7), (e * cab, 7.2, 0.7), 0.6, None, 14, 'JumpOrange')
             viga_i(b, (e * cab - 2.3, 6.4, 0), (e * cab + 2.3, 6.4, 0), 0.3, 0.4)
             for q in (-2.2, 2.2): viga_i(b, (e * cab + q, 6.1, -z), (e * cab + q, 6.1, z), 0.2, 0.24)
-        placa_mer(b, 'COTA -400', -7.86, 7.0, 9.3, 90, 2.4, 0.6, 'JumpOrange', 'ClothBlack')
-        forra(b, -15.0, -8.4, 7.2, 11.4, 3.8, 7.2, (('l', 7.2, 11.4, 9),), 41, 0.3, porte=0.62)
-        rng = random.Random(5)
-        cores = ('CavernRock', 'CavernRockDark', 'SlateDark')
-        for i in range(30): b.k.blob((rng.uniform(-10, 10), rng.uniform(12.2, 14.2), rng.uniform(-5, 12)), (rng.uniform(2.2, 3.6), rng.uniform(1.4, 2.4), rng.uniform(2.2, 3.6)), rng.choice(cores), 1, 0.2, i + 40)
-        for i in range(26): b.k.blob((rng.uniform(-15.5, -10.6), rng.uniform(9.6, 13.0), rng.uniform(6.6, 12)), (rng.uniform(1.6, 2.4), rng.uniform(1.3, 1.8), rng.uniform(1.6, 2.4)), rng.choice(cores), 1, 0.2, i + 90)
-        for i in range(9):
-            for q, s in ((5.4, 1), (13.2, 1)): b.k.blob((-15.2 + i * 0.75, 5.2 + (i * 5) % 3 * 0.8 + (q > 9) * 0.4, q + rng.uniform(-0.1, 0.1)), (1.2, 1.7, 1.15), cores[i % 3], 1, 0.2, i + round(q))
-        for i in range(8): b.k.blob((-16.8, 4.2 + (i % 3) * 1.6, 6.6 + i * 0.75), (1.2, 1.5, 1.3), cores[i % 3], 1, 0.2, i + 7)
-        for i in range(12): b.k.blob((-14.4 + (i % 4) * 1.7, 1.9 - (i % 3) * 0.3, 7.6 + i // 4 * 1.7), (1.5, 1.2, 1.3), cores[(i + 1) % 3], 1, 0.2, i + 31)
-    o.depois.append(ferragem)
-    o.vistas += [('chegada', (2.75, 1.7, 1.2), (-4, 3.2, 10), 16), ('fora', (13, 6, 19), (-3, 4, 6), 20), ('boca', (-3.8, 5.5, 9.3), (-14, 5.0, 9.3), 16), ('vao', (3.2, 1.7, 9.0), (-1, 1.2, 0), 16)]
+        for q in (7.6, 11.0): viga(b.k, (-3.6, 3.2, q), (-8.6, 1.9, q), 0.2, 0.24, 'SteelGrayDark')
+
+    def rochedo():
+        b = bloco('rochedo')
+        macico(b, (-25.6, -7.87, 1.7, 31.0, 5.4, 13.2), [(0, (7.45, 11.15), (3.8, 7.1), -7.87)], 23, fundo=1.5, bruto=0.9, passo=1.45, abre=0.16, aba=0.05, sombra=(6.0, 13.0))
+        for x0, x1, z0, z1, y0, y1 in ((-7.9, -7.35, 5.2, 7.0, 2.5, 8), (-7.9, -7.35, 11.6, 13.4, 2.5, 8)): b.solido(x0, y0, z0, x1, y1, z1)
+        for i, (x, y, q, h) in enumerate(((-9.6, 2.4, 6.6, 1.6), (-12.4, 1.9, 9.0, 2.6), (-15.6, 1.8, 7.8, 2.0), (-18.8, 1.9, 10.4, 3.0), (-22.0, 2.0, 8.6, 2.2), (-11.0, 2.2, 11.6, 1.4))): goteiras(b, x, y + 0.4, q, 1.3, 4, h, i + 70)
+
+    def tunel():
+        b = bloco(gal.bloco)
+        for i, x in enumerate((-9.7, -11.9, -14.2, -17.0)): quadro(b, (x, 11.4), (x, 7.2), 3.8, 3.6, 0.27, 0.27, i % 2 == 0, i + 3)
+        for i, (x0, x1) in enumerate(((-11.9, -9.7), (-14.2, -11.9))):
+            for j in range(7):
+                q = 7.75 + j * 0.52
+                if (i * 5 + j * 3) % 7 != 2: viga(b.d, (x0 - 0.15, 7.13 + (j % 2) * 0.02, q), (x1 + 0.15, 7.14 + (j % 3) * 0.02, q + 0.05), 0.4, 0.05, ('PlankDark', 'WoodDark', 'PlankDark')[j % 3])
+        for q, yaw in ((7.2, 0), (11.4, 180)):
+            s = 1 if yaw == 0 else -1
+            with b.frame(-15.7, 0, q + s * 0.045, yaw):
+                escrita(b, 'COTA -400', 0, 5.72, 0.0, 0, 0.28, 'JumpOrange', 'd')
+                b.d.tijolo(-0.98, 5.28, -0.01, 0.98, 5.36, 0.006, 'JumpOrange', sem='t')
+                for u, h in ((-0.7, 0.34), (-0.1, 0.2), (0.52, 0.46), (0.8, 0.16)): b.d.tijolo(u - 0.014, 5.28 - h, -0.01, u + 0.014, 5.28, 0.005, 'JumpOrange', sem='t')
+        fio(b, [(-8.7, 6.75, 10.55), (-9.7, 6.62, 10.55), (-11.9, 6.62, 10.55), (-14.2, 6.62, 10.55), (-17.0, 6.62, 10.55)], 0.16)
+        fio(b, [(-8.7, 6.72, 10.8), (-9.7, 6.6, 10.8), (-11.9, 6.6, 10.8), (-14.2, 6.6, 10.8), (-17.0, 6.6, 10.8)], 0.24, 0.03)
+        for x, cor, alcance, forca, pisca in ((-10.8, 'TorchGlow', 7, 1.9, 0.0), (-13.1, 'Flash', 7, 1.7, 0.0), (-15.6, 'LumeCyan', 7.5, 2.0, 0.25), (-18.1, 'LumeViolet', 7, 2.4, 0.5)):
+            b.d.tube((x, 6.45, 10.55), (x, 6.3, 10.55), 0.05, 0.09, 8, 'MetalDark')
+            b.g.blob((x, 6.22, 10.55), (0.085, 0.12, 0.085), cor, 0)
+            luz(b, x, 6.0, 10.2, cor, alcance, forca, pisca, 1.1)
+        for x, y, z, yaw, roll in ((-12.9, 3.9, 10.95, 20, 62), (-12.6, 3.9, 10.9, -10, 70)):
+            with b.frame(x, y, z, yaw, -12, 0):
+                b.d.tube((0, 0, 0), (0, 0.95, 0.12), 0.026, None, 6, 'WoodLight')
+                b.d.path([(-0.34, 0.8, 0.1), (-0.14, 0.93, 0.115), (0.14, 0.93, 0.115), (0.34, 0.8, 0.1)], [0.012, 0.035, 0.035, 0.012], 4, 'MetalLight')
+        with b.frame(-14.9, 3.86, 10.6, 70, 90): b.d.tube((0, 0, 0), (0, 0.9, 0), 0.026, None, 6, 'WoodLight') or b.d.box((0, 0.98, 0), (0.24, 0.3, 0.03), 'SteelGrayDark')
+        p = bloco(cha.bloco)
+        x, q = escada_mao
+        for e in (-0.24, 0.24): p.d.tube((x + e, 3.8, q + 0.35), (x + e, 13.0, q), 0.035, None, 6, 'Rust')
+        for i in range(26): p.d.tube((x - 0.24, 4.1 + i * 0.34, q + 0.34 - i * 0.0128), (x + 0.24, 4.1 + i * 0.34, q + 0.34 - i * 0.0128), 0.02, None, 5, 'Rust')
+        p.d.tube((corda[0], 5.0, corda[1]), (corda[0], 13.2, corda[1]), 0.022, None, 6, 'Rope')
+        p.d.tube((corda[0], 4.86, corda[1]), (corda[0], 5.02, corda[1]), 0.05, 0.05, 6, 'Rope')
+        for nome, x, y, z, yaw, e in (('cristal_m_ciano', -23.4, 3.7, 10.8, 200, 0.7), ('cristal_p_violeta', -20.4, 3.75, 11.0, 40, 0.9), ('cristal_p_ciano', -18.5, 3.75, 7.7, 90, 0.7), ('cristal_p_violeta', -18.4, 3.75, 10.95, 300, 0.75)): flora(p, nome, x, y, z, yaw, e, luzes=0, solido=x < -19)
+        luz(p, -21.9, 6.2, 9.3, 'LumeCyan', 9, 2.6, 0.2, 0.7)
+    veio(o, gal, 'n', -16.0, -18.8, 0.7, 2.5, 'LumeViolet', 9, 3, 0.3, 0)
+    veio(o, gal, 's', -17.0, -18.9, 2.3, 0.8, 'LumeCyan', 8, 5, 0.3, 0)
+    veio(o, cha, 'o', 8.0, 10.6, 1.0, 5.6, 'LumeCyan', 16, 8, 0.4, 0)
+    veio(o, cha, 'n', -23.4, -20.4, 6.4, 2.0, 'LumeViolet', 14, 9, 0.4, 0)
+    o.depois += [ferragem, rochedo, tunel]
+    o.vistas += [('chegada', (2.75, 1.7, 1.2), (-4, 3.2, 10), 16), ('fora', (13, 6, 19), (-6, 5, 7), 20), ('longe', (10, -22, 26), (-12, 9, 8), 24), ('boca', (-3.6, 5.5, 9.6), (-14, 5.0, 9.3), 16), ('boca_baixo', (1.5, 1.7, 5.0), (-9, 5.6, 9.2), 18), ('tunel', (-9.6, 5.45, 9.6), (-19, 5.1, 9.3), 16), ('marca', (-13.4, 5.45, 10.2), (-17.2, 5.2, 8.4), 16), ('volta_vista', (-17.4, 5.45, 9.3), (-8, 5.2, 9.3), 16), ('chamine', (-20.2, 5.45, 9.3), (-23.4, 9.5, 9.3), 15), ('vao', (3.2, 1.7, 9.0), (-1, 1.2, 0), 16)]
     o.termina()
 
 

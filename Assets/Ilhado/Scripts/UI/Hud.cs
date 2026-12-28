@@ -70,6 +70,7 @@ namespace Ilhado
             stack = gameObject.AddComponent<HudStack>();
             stack.Build(this);
             Add<HudGlare>("Glare", rect);
+            Add<HudPassage>("Passage", rect);
             vignette = Add<HudVignette>("Vignette", rect);
             xray = Add<HudXRay>("XRay", rect);
             gameObject.AddComponent<QuickMark>().Build(this);

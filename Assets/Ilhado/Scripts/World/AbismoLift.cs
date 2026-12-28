@@ -15,7 +15,7 @@ namespace Ilhado
         const string stationPiece = "ferro_topo";
         const string gatePiece = "ferro_cancela";
         const float section = 32f;
-        const float roofGap = 11.5f;
+        const float roofGap = 14f;
         const float cruise = 7.5f;
         const float ease = 2.4f;
         const float rest = 9f;
@@ -28,6 +28,9 @@ namespace Ilhado
         const float gateLift = 2.5f;
         const float gateSpeed = 1.6f;
         const float gateFront = 2.5f;
+        const float hush = 8f;
+        const float gateWidth = 3.2f;
+        static readonly Color lumeColor = new Color(0.36f, 0.85f, 1f);
         static readonly Vector3 winchPlace = new Vector3(11.6f, 1f, -0.6f);
 
         sealed class Cabin
@@ -51,6 +54,7 @@ namespace Ilhado
         float yardYaw;
         bool looping;
         float quietUntil;
+        float crossAt = -1f;
 
         public float height { get; private set; }
         public float period => 2f * (travel + rest);
@@ -83,7 +87,7 @@ namespace Ilhado
             Vector3 foot = b.World(spot.position);
             float yaw = b.yaw + spot.yaw;
             Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
-            float height = Mathf.Max(24f, Roof(b.terrain, foot, facing) - foot.y - roofGap);
+            float height = Mathf.Max(24f, Roof(b.terrain, foot, facing, Side(top)) - foot.y - roofGap);
             int sections = Mathf.Max(1, Mathf.RoundToInt(height / section));
             for (int i = 0; i < sections; i++)
             {
@@ -103,15 +107,21 @@ namespace Ilhado
             yield return LoadPause.Run(PoiAbismo.Furnish(b, owner, top, foot + Vector3.up * height, yaw, depth + 1));
         }
 
-        static float Roof(TerrainGenerator terrain, Vector3 foot, Quaternion facing)
+        static float Side(GameObject top)
+        {
+            var goal = top.GetComponent<AbismoSet>();
+            return goal != null && goal.returns.Length > 0 && goal.returns[0].position.x > 0f ? -1f : 1f;
+        }
+
+        static float Roof(TerrainGenerator terrain, Vector3 foot, Quaternion facing, float side)
         {
             if (!terrain.hasCeiling) return foot.y + 90f;
             float lowest = float.MaxValue;
-            for (int x = -2; x <= 2; x++)
+            for (int x = -5; x <= 2; x++)
             {
                 for (int z = -1; z <= 2; z++)
                 {
-                    Vector3 point = foot + facing * new Vector3(x * 5f, 0f, z * 4.5f);
+                    Vector3 point = foot + facing * new Vector3(x * side * 5f, 0f, z * 4.5f);
                     lowest = Mathf.Min(lowest, terrain.CeilingAt(point.x, point.z));
                 }
             }
@@ -192,6 +202,7 @@ namespace Ilhado
             Move(cabins[1], height - level, speed, motor);
             foreach (Cabin cabin in cabins) Swing(cabin, motor);
             if (looping && motor != null && local.isAlive) Watch(local, motor);
+            else crossAt = -1f;
         }
 
         void Move(Cabin cabin, float level, float speed, PlayerMotor motor)
@@ -249,13 +260,34 @@ namespace Ilhado
 
         void Watch(PlayerAgent local, PlayerMotor motor)
         {
-            if (Time.time < quietUntil) return;
+            if (crossAt >= 0f)
+            {
+                if (Time.time - crossAt >= HudPassage.rise) Arrive(local, motor);
+                return;
+            }
             Vector3 inside = Quaternion.Inverse(transform.rotation) * (local.transform.position - gate);
+            float ahead = Mathf.Abs(inside.x) - gateHalf.x;
+            if (ahead < hush && Mathf.Abs(inside.z) < gateWidth && inside.y > -1f && inside.y < gateHalf.y + 1f)
+            {
+                float share = 1f - Mathf.Clamp01(ahead / hush);
+                HudPassage.Near(share);
+                FxLights.Submit(gate + Vector3.up * 1.7f, 9f, lumeColor, share * (1.1f + 0.9f * Mathf.Sin(Time.time * Mathf.Lerp(4f, 9f, share))));
+            }
+            if (Time.time < quietUntil) return;
             if (Mathf.Abs(inside.x) > gateHalf.x || Mathf.Abs(inside.z) > gateHalf.z || inside.y < -0.6f || inside.y > gateHalf.y) return;
             quietUntil = Time.time + 3f;
+            crossAt = Time.time;
+            HudPassage.Cross();
+            Sfx.Play(SfxId.NadirEcho, 0.9f, 0.8f);
+            PlayerMotor.ShowPassage(local.transform.position, false);
+        }
+
+        void Arrive(PlayerAgent local, PlayerMotor motor)
+        {
+            crossAt = -1f;
             motor.Teleport(yard, yardYaw);
-            Sfx.Play(SfxId.NadirEcho, 0.8f, 0.8f);
-            if (local.cameraRig != null) local.cameraRig.AddShake(0.25f);
+            motor.ReportPassage();
+            PlayerMotor.ShowPassage(yard, true);
         }
     }
 }

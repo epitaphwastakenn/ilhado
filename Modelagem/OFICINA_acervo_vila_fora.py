@@ -238,6 +238,7 @@ def cascoBarco(k, w, d, h, cor='PlankDark', dentro='WoodLight', borda='WoodDark'
             k.rings([[a - up, e - up, e + up * 0.4, a + up * 0.4], [c - up, f - up, f + up * 0.4, c + up * 0.4]], borda)
     k.pol(fora[0], cor)
     k.pol(den[0][::-1], dentro)
+    k.quina(-w * 0.32, h - 0.035, -d / 2 - 0.012, w * 0.32, h + 0.014, -d / 2 * 0.955, borda)
     return secao
 
 

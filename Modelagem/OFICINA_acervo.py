@@ -22,11 +22,25 @@ def peca(nome, w, d, h, onde='chao', solido='caixa', tampos=(), frente=0.0, fami
     return guarda
 
 
+dobras = {'balcao_canto': ('BarkDark',), 'lareira_pedra': ('BasaltDark',), 'lareira_nobre': ('BasaltDark',), 'lixeira': ('EyeWhite',), 'espinho_nadir': ('NadirCrust', 'NadirRedDark')}
+
+
+def dobra(b, antes, cores):
+    for k in b.kits.values():
+        if not k.bm.is_valid: continue
+        for f in list(k.bm.faces)[antes.get(k.name, 0):]:
+            if k.slots[f.material_index] not in cores: continue
+            g = k.bm.faces.new([k.bm.verts.new(v.co) for v in reversed(f.verts)])
+            g.material_index, g.smooth = f.material_index, f.smooth
+
+
 def desenha(b, nome, x, y, z, yaw=0, semente=0, **op):
     p = acervo[nome]
     with b.frame(x, y, z, yaw):
+        antes = {k.name: len(k.bm.faces) for k in b.kits.values() if k.bm.is_valid} if nome in dobras else None
         if p.variantes > 1: p.faz(b, semente % p.variantes, **op)
         else: p.faz(b, **op)
+        if antes is not None: dobra(b, antes, dobras[nome])
         caixas = [] if p.solido is None else [p.caixa()] if p.solido == 'caixa' else p.solido
         for q in caixas: b.solido(*q)
     return p
@@ -63,6 +77,45 @@ def coplanares(b, folga=0.002):
     return sorted(ruins, reverse=True)
 
 
+def avessos_vistos(b, onde='chao', passo=0.03, minimo=12):
+    from mathutils.bvhtree import BVHTree
+    pts, faces, cores = [], [], []
+    for k in b.kits.values():
+        if not k.bm.is_valid or k.name.startswith(('previa', 'agua')): continue
+        for f in k.bm.faces:
+            ids = list(range(len(pts), len(pts) + len(f.verts)))
+            pts += [v.co.copy() for v in f.verts]
+            for i in range(1, len(ids) - 1):
+                faces.append((ids[0], ids[i], ids[i + 1]))
+                cores.append(k.slots[f.material_index])
+    if not faces: return []
+    arvore = BVHTree.FromPolygons(pts, faces)
+    lo, hi = [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]
+    meio, r = Vector([(p + q) / 2 for p, q in zip(lo, hi)]), Vector([q - p for p, q in zip(lo, hi)]).length / 2
+    passo, vistos = max(passo, r / 45), {}
+    voltas = range(-75, 76, 30) if onde == 'parede' else range(0, 360, 45)
+    for giro in voltas:
+        for sobe in (8, -20, -45) if onde == 'teto' else (6, 28, 55):
+            a, e = math.radians(giro + 7), math.radians(sobe)
+            olho = Vector((math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)))
+            u = Vector((math.cos(a), 0, -math.sin(a)))
+            v = olho.cross(u)
+            n = int(r / passo) + 1
+            for i in range(-n, n + 1):
+                for j in range(-n, n + 1):
+                    p = meio + u * (i * passo) + v * (j * passo) + olho * (r + 1)
+                    onde_, normal, qual, d = arvore.ray_cast(p, -olho, 2 * r + 2)
+                    if qual is None or normal.dot(olho) > -0.05: continue
+                    if any(w[1].dot(olho) > 0 for w in arvore.find_nearest_range(onde_, 0.004)): continue
+                    vistos.setdefault((giro, sobe), []).append((cores[qual], onde_))
+    ruins = []
+    for (giro, sobe), lista in vistos.items():
+        for cor in {c for c, _ in lista}:
+            q = [p for c, p in lista if c == cor]
+            if len(q) >= minimo: ruins.append((round(len(q) * passo * passo, 3), cor, (giro, sobe), tuple(round(w, 2) for w in q[len(q) // 2])))
+    return sorted(ruins, reverse=True)
+
+
 def confere_peca(nome):
     p = acervo[nome]
     erros = []
@@ -83,6 +136,7 @@ def confere_peca(nome):
         if p.onde == 'parede' and m[2] > 0.012: erros.append('%s nao encosta na parede: %.3f' % (nome, m[2]))
         if p.onde == 'teto' and m[4] < -0.012: erros.append('%s nao encosta no teto: %.3f' % (nome, m[4]))
         erros += ['%s: faces no mesmo plano %s' % (nome, r) for r in coplanares(b)[:4]]
+        erros += ['%s: malha aberta a vista, %.3f m2 de %s olhando de %s em %s' % (nome, *r) for r in avessos_vistos(b, p.onde)[:1]]
     return list(dict.fromkeys(erros))
 
 

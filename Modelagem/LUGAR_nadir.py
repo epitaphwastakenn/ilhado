@@ -1,4 +1,6 @@
 from NADIR_pecas import *
+from OFICINA_rocha import *
+from LUGAR_mer_kit import viga_i
 
 metal = dict(folha='metal')
 limpa = dict(folha='limpa')
@@ -10,11 +12,11 @@ azul_, teal, ocre, verde = 'ClothBlue', 'LabTeal', 'Hazard', 'PlasterMint'
 
 def estrutura(o, c):
     s = {}
-    s['mina'] = c.sala('mina', -12, 12, -12, 8, fundo_mina, 5.0, piso='cripta', parede='rocha', teto='CavernRockDark')
-    s['galeria'] = c.sala('galeria', -20, 20, -21, -12.6, fundo_mina, 4.6, piso='cripta', parede='rocha', teto='CavernRockDark')
-    s['refugio'] = c.sala('refugio', 12.6, 20, -12.1, -3, fundo_mina, 3.6, piso='vinil_lab', parede='azulejo', teto='PlasterWhite')
-    s['lampisteria'] = c.sala('lampisteria', -20, -12.6, -12.1, -3, fundo_mina, 3.6, **cru)
-    s['acordo'] = c.sala('acordo', -6.5, 6.5, -31, -21.5, fundo_mina, 4.4, piso='nobre', parede='rocha', teto='CavernRockDark')
+    s['mina'] = c.sala('mina', -12, 12, -12, 8, fundo_mina, 5.0, piso='batido', parede='rocha_lisa', teto='CavernRockDark')
+    s['galeria'] = c.sala('galeria', -20, 20, -21, -12.6, fundo_mina, 4.6, piso='batido', parede='rocha_lisa', teto='CavernRockDark')
+    s['refugio'] = c.sala('refugio', 12.6, 20, -12.1, -3, fundo_mina, 3.6, piso='concreto', parede='rocha_lisa', teto='RockDark')
+    s['lampisteria'] = c.sala('lampisteria', -20, -12.6, -12.1, -3, fundo_mina, 3.6, piso='batido', parede='rocha_lisa', teto='CavernRockDark')
+    s['acordo'] = c.sala('acordo', -6.5, 6.5, -31, -21.5, fundo_mina, 4.4, piso='nobre', parede='rocha_lisa', teto='CavernRockDark')
     s['saguao'] = c.sala('saguao', -8, 8, 12.4, 21.6, 0.2, 3.6, **interno)
     s['atrio'] = c.sala('atrio', -12, 12, -12, 12, 0.2, 10.0, **interno)
     s['corr_o'] = c.sala('corr_o', -31, -12.4, -1.5, 1.5, 0.2, 3.6, **interno)
@@ -177,16 +179,17 @@ def massa(o, c, s):
     o.cova(0, -26.5, 7.8, 5.8, -7.4, 2.0)
 
 
-def luzes(s):
-    for n, q in dict(saguao=(2, 1), enfermaria=(1, 2), refeitorio=(2, 1), vestiario=(1, 2), maquinas=(1, 2), lab_lume=(1, 2), lab_amostras=(1, 2), limpa_4=(2, 1), servidores=(1, 1), dormitorio=(1, 2), estar=(1, 1), dormitorio_2=(1, 2), banheiro=(1, 2), catalogo=(1, 2), direcao=(1, 2), sala_11=(1, 1), radio=(2, 1), controle=(2, 1), refugio=(1, 1)).items(): lampadas(s[n], *q)
+def luzes(o, s):
+    for n, q in dict(saguao=(2, 1), enfermaria=(1, 2), refeitorio=(2, 1), vestiario=(1, 2), maquinas=(1, 2), lab_lume=(1, 2), lab_amostras=(1, 2), limpa_4=(2, 1), servidores=(1, 1), dormitorio=(1, 2), estar=(1, 1), dormitorio_2=(1, 2), banheiro=(1, 2), catalogo=(1, 2), direcao=(1, 2), sala_11=(1, 1), radio=(2, 1), controle=(2, 1)).items(): lampadas(s[n], *q)
+    lampadas(s['refugio'], 2, 1, alcance=11, forca=4.2)
     for n in ('doca', 'armazem'): lampadas(s[n], 3, 1, alcance=12, forca=3.2)
     for n in ('corr_o', 'corr_l', 'corr_o2', 'corr_l2'): lampadas(s[n], 2, 1)
     for x, z in ((-10.5, -10.5), (10.5, -10.5), (-10.5, 3.6), (10.5, 0), (5, 10.5), (-5, 10.5)): s['atrio'].poe('luminaria_teto', x, z, 0 if abs(z) > 5 else 90, 3.6, alcance=11, forca=3.0)
     for x in (-5.5, 5.5):
         for z in (-5.5, 5.5): s['atrio'].teto('luminaria_teto', x, z, alcance=17, forca=4.2)
-    for x, z in ((-6, -7), (6, -7), (7, 1), (-6, 1), (6.6, 6.4), (-5, 6.4)): s['mina'].teto('lampada_gaiola', x, z, alcance=13, forca=3.4)
-    for x in (-17, -8.5, 0, 8.5, 17): s['galeria'].teto('lampada_gaiola', x, -17.4, alcance=12, forca=3.2)
-    lampadas(s['lampisteria'], 1, 1, 'lampada_gaiola')
+    gambiarra(o, s['mina'], [(-8.8, -2.6), (-8.6, -8.6), (0, -9.4), (8.6, -8.6), (9.4, -1.0), (9.4, 6.9), (1.6, 6.9), (-4.6, 7.0)], 0.95, alcance=14, forca=4.0)
+    gambiarra(o, s['galeria'], [(x, -17.2) for x in (-17, -9.4, -1.0, 6.8, 12.0, 17.4)], 0.8, alcance=13, forca=3.9)
+    gambiarra(o, s['lampisteria'], [(-16.3, -10.0), (-16.3, -5.4)], 0.55, alcance=10, forca=3.0)
     s['mina'].luz(0, 2.6, 3.4, 'NadirRed', 13, 3.2)
     s['mina'].luz(0, 2.6, -3.4, 'NadirRed', 13, 3.2)
 
@@ -508,7 +511,6 @@ def subsolo(o, s):
     o.ponto(None, 'nucleo', '', 0, fundo_mina + 1.5, 0, 0, 1, 1, 1)
     q.encosta('compressor', 'n', 3)
     for x, z, a, e, nome in ((-11.2, -11.2, 0, 1.0, 'pedras_b'), (11.0, 5.6, 90, 0.7, 'pedras_a'), (1.6, -11.4, 180, 0.8, 'pedras_a'), (-1.8, 7.4, 20, 0.7, 'pedras_a'), (-3.2, -11.3, 60, 0.7, 'espinho_b')): cristal(o, x, fundo_mina, z, a, e, 0, nome, 0, q.bloco, q.c)
-    for x, z in ((-9.2, -9), (9.2, -9), (9.2, 6.4)): q.poe('viga_mina', x, z, 0)
     q.encosta('bobina_cabo', 'n', 6)
     q.canto('broca_reserva', 'nl', 'l')
     q.encosta('tambor', 'l', 3.4)
@@ -521,14 +523,13 @@ def subsolo(o, s):
 
     q = s['galeria']
     for i in range(18): q.poe('trilho_mer', -17 + i * 2, -14.6, 90, livre=True)
-    for x in (-14.4, 3.4, 11.0): q.poe('vagonete_mer', x, -14.6, 90, 0.2, livre=True)
+    for x in (-14.4, 5.0, 8.0): q.poe('vagonete_mer', x, -14.6, 90, 0.2, livre=True)
     for i, x in enumerate((-19.2, 19.0)): cristal(o, x, fundo_mina + 0.1, -20.0 if i else -16.8, 40 + i * 90, 0.8, 0, 'espinho_a', 8, q.bloco, q.c)
     for x in (-17.4, 8, 17): cristal(o, x, fundo_mina, -20.2, x * 9, 0.75, 0, 'lume_a' if x != 8 else 'lume_b', 0, q.bloco, q.c)
     for x in (-17.4, 8, 17): s['galeria'].luz(x, 1.6, -19.2, 'LumeCyan', 9, 2.8)
     for x, z, a in ((-10.8, -4.4, 40), (10.8, -8.6, 200), (3.0, 7.0, 100)): cristal(o, x, fundo_mina, z, a, 0.7, 0, 'lume_a', 0, s['mina'].bloco, s['mina'].c)
     for x, z in ((-10.2, -4.4), (10.2, -8.6), (3.0, 6.2)): s['mina'].luz(x, 1.6, z, 'LumeCyan', 9, 2.6)
-    for x, a in ((-13.0, 0), (12.6, 120)): cristal(o, x, fundo_mina, -13.4 if a else -20.3, a, 0.6, 0, 'pedras_a', 0, q.bloco, q.c)
-    for x in (-11, -3.2, 3.2, 11): q.poe('viga_mina', x, -14.9, 90, h=4.6, livre=True)
+    for x, a in ((-13.0, 0), (11.9, 120)): cristal(o, x, fundo_mina, -13.4 if a else -20.3, a, 0.6, 0, 'pedras_a', 0, q.bloco, q.c)
     q.encosta('barril', 's', -4.0)
     q.encosta('caixote', 's', 4.4)
     o.caixa(q, 'nucleo', 14.0, -20.3, 0)
@@ -574,6 +575,49 @@ def subsolo(o, s):
     o.caixa(q, 'secreto', 4.6, -30.3, 0)
     q.luz(0, 3.2, -26.4, 'TorchGlow', 10, 2.0)
     for x, z, a in ((-6.0, -30.4, 40), (6.0, -30.4, 200)): cristal(o, x, fundo_mina, z, a, 0.55, 0, 'espinho_b', 6, q.bloco, q.c)
+
+
+def escavado(o, s, c):
+    m, g, y, yg = s['mina'], s['galeria'], fundo_mina, fundo_mina
+    escava(o, m, (2.6, 1.7), 1.3, 0.26, 0.18, 0.85, livres=[(-4.05, 4.05, -0.8, 0.4, -4.05, 4.05), (11.6, 12.4, y + 2.7, y + 3.4, -6.9, -5.1)], brita_=0.55)
+    escava(o, g, (3.4, 2.1), 1.2, 0.24, 0.16, 0.85, brita_=0.6)
+    escava(o, s['refugio'], (1.6, 1.2), 0.7, 0.12, 0.07, 0.8, jato, chao=False, baixo=0.16)
+    escava(o, s['lampisteria'], (1.7, 1.3), 0.8, 0.2, 0.13, 0.8, brita_=0.4)
+    escava(o, s['acordo'], (2.4, 1.7), 0.9, 0.2, 0.13, 0.8, chao=False, livres=[(-1.4, 1.4, y, y + 3.0, -21.8, -21.2)])
+    for i, (x, z, r) in enumerate(((6.2, -4.6, 1.1), (-6.2, -4.6, 1.1), (6.3, 4.8, 1.1), (-5.5, 4.9, 0.98))): pilar(o, c, x, z, r, y, 5.0, i + 4, bloco_=m.bloco)
+    lastro(o, g, -18.4, 18.4, -14.6, -14.6)
+    pernas = (-18.7, -3.0, 2.6, 10.6, 13.0, 15.4, 18.9)
+
+    def madeiras():
+        b = bloco(m.bloco)
+        quadro(b, (7.0, -4.6), (12, -4.6), y, 5.0, 0.3, 0.34, True, 1)
+        quadro(b, (-12, -4.6), (-7.0, -4.6), y, 5.0, 0.3, 0.34, True, 2)
+        quadro(b, (7.1, 4.8), (12, 4.8), y, 5.0, 0.3, 0.34, True, 3)
+        for i in range(6):
+            x = 8.0 + i * 0.68
+            for z0, z1 in ((4.7, 7.6),): viga(b.d, (x, y + 4.62, z0), (x + 0.05, y + 4.5, z1), 0.44, 0.055, ('PlankDark', 'WoodDark')[i % 2])
+        for p, q in (((-5.6, -4.5), (6.0, -4.5)), ((-5.2, 4.5), (6.0, 4.5)), ((-4.5, -4.4), (-4.5, 4.4)), ((4.5, -4.4), (4.5, 4.4))): viga_i(b, (p[0], -0.52, p[1]), (q[0], -0.52, q[1]), 0.26, 0.36, 'Rust')
+        for u in (-7, 7): quadro(bloco(g.bloco), (u - 2, -12.3), (u + 2, -12.3), y, 3.6, 0.12, 0.28, False, 9 + u, 0.34)
+
+    def acos():
+        b = bloco(g.bloco)
+        for x in pernas: arco(b, x, -21, -12.6, y, 4.6)
+        portas_ = ((1, -9.3, -4.7, 4.0), (1, 4.7, 9.3, 4.0), (1, -18, -15, 3.2), (1, 16, 18, 3.0), (-1, -1.4, 1.4, 3.0))
+        for i, (a, d, falta, de) in enumerate(((10.6, 13.0, 0.12, 0.0), (13.0, 15.4, 0.3, 0.22), (15.4, 18.9, 0.35, 0.5), (-3.0, 2.6, 0.3, 0.62))): tabuado(b, a, d, -21, -12.6, y, 4.6, falta=falta, semente=i + 2, vaos=portas_, de=de)
+        for a, d in zip(pernas, pernas[1:]):
+            if d - a > 7 and a < -10: continue
+            for v, w in ((1.7, 3.84), (3.35, 3.0)):
+                for q in (-1, 1): b.d.tube((a, y + v, -16.8 + q * w), (d, y + v, -16.8 + q * w), 0.03, None, 6, 'SteelGrayDark', (False, False)) if v > 3 or not any(l == q and p < d and r_ > a for l, p, r_, _ in portas_) else None
+        n = 26
+        eixo = [(-19.4 + 38.6 * i / n, y + 3.42 - 0.07 * abs(math.sin(i * 1.4)), -14.45) for i in range(n + 1)]
+        b.d.path(eixo, 0.23, 10, 'JumpOrange', (True, True), True)
+        for p in eixo[1:-1]:
+            b.d.tube((p[0] - 0.03, p[1], p[2]), (p[0] + 0.03, p[1], p[2]), 0.255, None, 10, 'MetalDark')
+            b.d.tube((p[0], p[1] + 0.2, p[2]), (p[0], y + 4.35, p[2]), 0.012, None, 4, 'Black', (False, False))
+        for x, yaw in ((18.5, -90), (-18.5, 90)): batoque(b, x, -14.6, y, yaw)
+        for i, (x, z) in enumerate(((-9.6, -16.6), (4.2, -20.4), (9.4, -20.2), (-19.4, -13.4), (19.4, -13.3))): goteiras(b, x, -1.0, z, 0.9, 5, 0.7, i + 40)
+    o.depois += [madeiras, acos]
+    for lugar_, lado, u0, u1, v0, v1, cor, k in ((m, 'n', -1.8, 1.8, 0.9, 2.7, 'LumeCyan', 1), (m, 'l', -11.4, -8.2, 2.6, 1.1, 'NadirRed', 2), (m, 'o', -11.4, -8.8, 1.0, 2.6, 'NadirRed', 3), (g, 's', 5.2, 8.4, 1.1, 2.9, 'LumeCyan', 4), (g, 'o', -19.8, -16.0, 2.7, 1.0, 'NadirRed', 5), (g, 'l', -20.2, -18.4, 2.8, 1.4, 'LumeCyan', 6), (s['acordo'], 'o', -30, -28, 0.8, 2.4, 'NadirRed', 7)): veio(o, lugar_, lado, u0, u1, v0, v1, cor, 12, k, 0.3, 5.0)
 
 
 def recheio(o, s):
@@ -731,7 +775,7 @@ def marcas(o, s, c):
         q = s[n]
         x, z = q.centro
         o.ponto(q, 'sala', tag, x, q.y, z, 0, q.caixa[1] - q.caixa[0] - 0.8, k, q.caixa[3] - q.caixa[2] - 0.8)
-    for quem, n, x, z, r, k in (('zumbi', 'saguao', 1.5, 18, 2, 2), ('eco_nadir', 'atrio', 6.5, 3.5, 1.5, 1), ('corredor', 'atrio', -6.6, 3.5, 1.5, 1), ('zumbi', 'refeitorio', -25.4, 3.4, 1.0, 2), ('zumbi', 'vestiario', -24, -5, 1, 1), ('inchado', 'maquinas', -14.4, -5.6, 0.8, 1), ('eco_nadir', 'lab_lume', 14.6, 7, 1.2, 1), ('verme_lume', 'lab_amostras', 24.4, 5.2, 0.8, 1), ('mineiro_cristal', 'doca', -9, -15.6, 1.5, 1), ('corredor', 'armazem', 10, -18, 1.5, 1), ('zumbi', 'dormitorio', -24.6, 9.4, 0.8, 1), ('corredor', 'corr_o2', -18, 0, 0.8, 1), ('eco_nadir', 'catalogo', 17, 9, 1.0, 1), ('inchado', 'controle', 5.4, -15.6, 1.2, 1), ('eco_nadir', 'radio', 25.6, -4.6, 1.2, 1), ('mineiro_cristal', 'mina', 7.0, 4.4, 1.6, 2), ('mineiro_cristal', 'mina', -4.0, -7.4, 1.4, 1), ('verme_lume', 'galeria', 7, -17.6, 1.4, 1), ('mineiro_cristal', 'galeria', -16.4, -18.6, 1.2, 1), ('verme_lume', 'lampisteria', -15.4, -10, 1.0, 1), ('zumbi', 'patio', -8, -28, 2, 1), ('mineiro_cristal', 'patio', 6, -30, 2, 1), ('zumbi', 'terraco_n', 0, 17, 1.5, 1)):
+    for quem, n, x, z, r, k in (('zumbi', 'saguao', 1.5, 18, 2, 2), ('eco_nadir', 'atrio', 6.5, 3.5, 1.5, 1), ('corredor', 'atrio', -6.6, 3.5, 1.5, 1), ('zumbi', 'refeitorio', -25.4, 3.4, 1.0, 2), ('zumbi', 'vestiario', -24, -5, 1, 1), ('inchado', 'maquinas', -14.4, -5.6, 0.8, 1), ('eco_nadir', 'lab_lume', 14.6, 7, 1.2, 1), ('verme_lume', 'lab_amostras', 24.4, 5.2, 0.8, 1), ('mineiro_cristal', 'doca', -9, -15.6, 1.5, 1), ('corredor', 'armazem', 10, -18, 1.5, 1), ('zumbi', 'dormitorio', -24.6, 9.4, 0.8, 1), ('corredor', 'corr_o2', -18, 0, 0.8, 1), ('eco_nadir', 'catalogo', 17, 9, 1.0, 1), ('inchado', 'controle', 5.4, -15.6, 1.2, 1), ('eco_nadir', 'radio', 25.6, -4.6, 1.2, 1), ('mineiro_cristal', 'mina', 8.8, 1.4, 1.2, 2), ('mineiro_cristal', 'mina', -4.0, -7.4, 1.4, 1), ('verme_lume', 'galeria', 7, -17.6, 1.4, 1), ('mineiro_cristal', 'galeria', -16.4, -18.6, 1.2, 1), ('verme_lume', 'lampisteria', -15.4, -10, 1.0, 1), ('zumbi', 'patio', -8, -28, 2, 1), ('mineiro_cristal', 'patio', 6, -30, 2, 1), ('zumbi', 'terraco_n', 0, 17, 1.5, 1)):
         o.ponto(s[n], 'toca', quem, x, s[n].y, z, 0, r, k)
     o.ponto(s['galeria'], 'covil', 'capataz', 15.2, yb, -17.6, -90, 1, 1)
     for x in (-21.5, 21.5): o.ponto(None, 'sombra', '', x, 4.3, 0, 0, 19, 9.4, 25)
@@ -761,16 +805,17 @@ def abismo():
     s = estrutura(o, c)
     vaos(c)
     massa(o, c, s)
-    luzes(s)
+    luzes(o, s)
     terreo(o, s)
     superior(o, s)
     subsolo(o, s)
+    escavado(o, s, c)
     recheio(o, s)
     crosta(o, s, c)
     patio(o, s, c)
     marcas(o, s, c)
     sinais(o, s)
-    o.vistas += [('chegada', (14, 1.8, 46), (0, 6, 0)), ('corr', (-12.8, 1.8, 0), (-30, 1.6, 0)), ('atrio_n', (-3, 1.9, 11), (2, 4.5, -8)), ('atrio_mezz', (10.6, 6, 10.6), (-6, 1, -7)), ('poco', (3.3, 5.9, 9.6), (-1, -4, -1)), ('mina', (9.5, -3.6, 7), (-2, -2.5, -2)), ('patio', (17, 1.9, -28), (-10, 2.5, -34)), ('controle', (0, 6, -16.5), (0, 4, 4)), ('fila', (2.5, 1.9, 17), (7.5, 1.0, 18)), ('fundos', (-34, 7, -46), (0, 4, -10))]
+    o.vistas += [('chegada', (14, 1.8, 46), (0, 6, 0)), ('corr', (-12.8, 1.8, 0), (-30, 1.6, 0)), ('atrio_n', (-3, 1.9, 11), (2, 4.5, -8)), ('atrio_mezz', (10.6, 6, 10.6), (-6, 1, -7)), ('poco', (3.3, 5.9, 9.6), (-1, -4, -1)), ('mina', (9.5, -3.6, 7), (-2, -2.5, -2)), ('mina_leste', (9.6, -3.6, -10.6), (6.5, -3.0, 6)), ('mina_oeste', (-8.0, -3.6, -11), (-4, -3.0, 4)), ('boca_mina', (7, -3.6, -16.6), (6.4, -3.3, 0)), ('galeria_l', (-3.6, -3.6, -17.4), (18, -3.6, -16.4)), ('galeria_o', (9.6, -3.6, -17), (-18, -3.5, -16)), ('galeria_fim', (12.0, -3.6, -19.2), (19.5, -3.5, -13.5)), ('patio', (17, 1.9, -28), (-10, 2.5, -34)), ('controle', (0, 6, -16.5), (0, 4, 4)), ('fila', (2.5, 1.9, 17), (7.5, 1.0, 18)), ('fundos', (-34, 7, -46), (0, 4, -10))]
     o.termina()
 
 

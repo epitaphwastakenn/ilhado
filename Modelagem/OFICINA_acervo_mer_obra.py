@@ -436,6 +436,14 @@ def mesaMapa(p, rng, i):
                 f.normal_update()
                 if f.normal.y < 0: f.normal_flip()
                 f.material_index = em.slot('LumeTeal' if y < 0.797 else 'CavernMoss' if y < 0.85 else 'CavernRock' if y < 0.92 else 'CavernRockLight')
+    borda = [(a, 0) for a in range(n + 1)] + [(n, b) for b in range(1, m + 1)] + [(a, m) for a in range(n - 1, -1, -1)] + [(0, b) for b in range(m - 1, -1, -1)]
+    lado = lambda a, b: (-1.02 + a * 2.04 / n, -0.57 + b * 1.14 / m)
+    for (a, b), (a1, b1) in zip(borda, borda[1:]):
+        (x, z), (x1, z1) = lado(a, b), lado(a1, b1)
+        f = em.bm.faces.new([em.vert(q) for q in ((x, alto(a, b), z), (x1, alto(a1, b1), z1), (x1, 0.775, z1), (x, 0.775, z))])
+        f.normal_update()
+        if f.normal.x * (x + x1) + f.normal.z * (z + z1) < 0: f.normal_flip()
+        f.material_index = em.slot('CavernRockDark')
     for x, z, c, h in ((-0.5, 0.05, 'JumpOrange', 0.2), (0.25, -0.18, 'JumpOrange', 0.2), (0.62, 0.22, 'HullRed', 0.24), (-0.1, 0.3, 'EyeWhite', 0.2)):
         p.cano([(x, 0.79, z), (x, 0.88 + h, z)], 0.006, 'MetalLight', 5)
         p.prisma([(x, 0.8 + h), (x + 0.1, 0.835 + h), (x, 0.87 + h)], 'z', z - 0.004, z + 0.004, c)
