@@ -92,7 +92,7 @@ def aduelas(k, f, z, larg, sai, cor, rng, chave='AgedGold'):
 
 def soleira(k, f, z, sai, cor, alto=0.16, extra=0.18):
     w, lo = f['w'], f['lo']
-    k.tijolo(-w / 2 - extra, lo - alto, z - 0.02, w / 2 + extra, lo, z + sai, cor, sem='t')
+    k.tijolo(-w / 2 - extra, lo - alto, z - 0.02, w / 2 + extra, lo + 0.006, z + sai, cor, sem='t')
 
 
 def barras(k, f, t, cor='MetalDark', passo=0.2, z=0.0, horizontais=True, grosso=0.02, finas=False):

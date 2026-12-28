@@ -30,6 +30,18 @@ def cruza(p, q, folga=0.012):
     return True
 
 
+def chao_relevo(altura, raio=60, cor='CavernRock'):
+    me, bm = bpy.data.meshes.new('chaofoto'), bmesh.new()
+    eixo = [-raio] + [q * 0.4 for q in range(-75, 76)] + [raio]
+    g = [[bm.verts.new(flip @ Vector((u, altura(u, w), w))) for w in eixo] for u in eixo]
+    for i in range(len(eixo) - 1):
+        for j in range(len(eixo) - 1): bm.faces.new((g[i + 1][j], g[i + 1][j + 1], g[i][j + 1], g[i][j]))
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(swatch(cor))
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new('chaofoto', me))
+
+
 class Item:
     pass
 
@@ -334,7 +346,7 @@ class Obra:
         so = next((a[4:] for a in args() if a.startswith('-so=')), None)
         if not so_lista:
             acende_materiais()
-            chao_foto(cor='CavernRock')
+            chao_relevo(self.terreno) if self.covas else chao_foto(cor='CavernRock')
         alcance = max([8.0] + [math.hypot(v[0], v[1]) for q in self.itens for v in q.pol] + [math.hypot(c.x, c.z) + max(map(abs, c.B if c.polar else (*c.A, *c.B))) * (1 if c.polar else 1.2) for c in self.corpos])
         alto = max([3.0] + [c.y0 + float(c.Y[-1]) for c in self.corpos] + [q.y1 for q in self.itens])
         pasta_ = 'oficina/%s/' % self.nome
