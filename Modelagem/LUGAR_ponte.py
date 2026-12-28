@@ -155,7 +155,7 @@ def portaria(o, c, s):
         p.parede('tocha_parede', m * 4.59, 2.3, 34.6 if m > 0 else 31.2, -90 * m)
         p.parede('estandarte', m * 5.35, 3.0, 39.602, 0)
         p.parede('tocha_parede', m * 11.5, 2.4, 39.602, 0)
-        o.ponto(None, 'mastro', '', s * m * 8.5, 11.3, s * 39.75, 0 if s > 0 else 180, 1.7, 4.4, corpo=c)
+        for x, w in (((6.4, 1.2), (10.6, 1.2)) if m > 0 else ((8.5, 1.7),)): o.ponto(None, 'mastro', '', s * m * x, 11.3, s * 39.75, 0 if s > 0 else 180, w, 4.4, corpo=c)
         o.poe('braseiro', s * m * 6.6, s * 41.2)
         p.guarda(m * 5.0, 41.6, 0, 'lanceiro_oco')
 
