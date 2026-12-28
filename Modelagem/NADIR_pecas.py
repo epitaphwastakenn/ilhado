@@ -1,16 +1,46 @@
 from OFICINA import *
-from ABISMO_leitor import le
+from ABISMO_leitor import cruzam, le
 from ABISMO_meridiano import placa_mer, mastro_antena, escrita
 
 estilos['nadir'] = dict(base='PlasterWhite', tons=('PlasterWhite',), raros=('LabWhite',), topo='ConcreteDark', moldura='SteelGrayDark', vao='SteelGrayDark', fiada=1.6, pedra=(1.2, 2.4), tinta=0.1, relevo=0.0, alto=0.02)
+estilos['nadir_dentro'] = dict(estilos['mer_claro'], base='PlasterCream', tons=('PlasterCream',), raros=('PlasterCream',))
 pisos['nadir'] = dict(lado=(2.0, 2.0), tons=('FloorTile',), chance=1.0)
 cor_piso['nadir'] = 'FloorTile'
+pisos['vinil_lab'] = dict(lado=(1.0, 1.0), xadrez=('LabWhite', 'FloorTile'), chance=1.0, falta=0)
+pisos['vinil_dorm'] = dict(lado=(1.0, 1.0), xadrez=('PlasterMint', 'FloorTile'), chance=1.0, falta=0)
+cor_piso['vinil_lab'] = cor_piso['vinil_dorm'] = 'FloorTile'
 lidas = {}
 camadas = {'malha': 'm', 'brilho': 'mg', 'cristal': 'mc', 'vidro': 'mv'}
 
 
+def separa(partes, afasta=0.014):
+    faces = [(p, i) for p in partes if p.campos[0] != 'solido' for i in range(len(p.tris))]
+    if not faces: return
+    T = np.array([p.pontos[p.tris[i]] for p, i in faces])
+    cor = np.array([hash(p.cores[p.cor[p.tris[i, 0]]]) for p, i in faces])
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+    for _ in range(12):
+        lo, hi, empurra = T.min(1) - 0.012, T.max(1) + 0.012, set()
+        for a in range(len(T)):
+            if a in empurra: continue
+            eixos = [q for q in range(3) if q != np.argmax(np.abs(n[a]))]
+            for c in np.where(np.all((lo < hi[a]) & (hi > lo[a]), axis=1) & (n @ n[a] > 0.985) & (cor != cor[a]) & (np.arange(len(T)) > a))[0]:
+                if c not in empurra and abs((T[c].mean(0) - T[a, 0]) @ n[a]) < 0.01 and cruzam(T[a][:, eixos], T[c][:, eixos]) > 0.002: empurra.add(int(c))
+        if not empurra: break
+        for c in empurra: T[c] += n[c] * afasta
+    for p in partes: p.soltos = []
+    for (p, _), t in zip(faces, T): p.soltos.append(t)
+
+
+class Copia:
+    def __init__(self, p): self.campos, self.pontos, self.tris, self.cores, self.cor = p.campos, p.pontos, p.tris, p.cores, p.cor
+
+
 def modelo(nome):
-    if nome not in lidas: lidas[nome] = [p for p in le('DEADZONE/abismo_l_' + nome) if len(p.tris)]
+    if nome not in lidas:
+        lidas[nome] = [Copia(p) for p in le('DEADZONE/abismo_l_' + nome) if len(p.tris)]
+        separa(lidas[nome])
     return lidas[nome]
 
 
@@ -21,7 +51,7 @@ def estampa(b, nome, x=0, y=0, z=0, yaw=0, s=1.0, pitch=0, solido=True):
                 if solido: b.casco([tuple(q) for q in p.pontos])
                 continue
             k = getattr(b, camadas.get(p.campos[0], 'm'))
-            for t in p.tris: k.tri(*[tuple(p.pontos[i]) for i in t], p.cores[p.cor[t[0]]])
+            for t, q in zip(p.tris, p.soltos): k.tri(*[tuple(v) for v in q], p.cores[p.cor[t[0]]])
 
 
 def cano(k, a, c, r, cor, n=8): k.tube(a, c, r, None, n, cor)
@@ -255,6 +285,23 @@ def faixa(o, s, cor, y0=1.05, y1=1.25, lados='nslo'):
     o.depois.append(faz)
 
 
+def canos(o, s, lado, u0, u1, y=2.95, cores=('LabTeal', 'SteelGrayLight', 'JumpOrange')):
+    x0, x1, z0, z1 = s.caixa
+    eixo, sinal = lados_ret[lado]
+    borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
+    ponto = lambda u, d, h: (u, s.y + h, borda - sinal * d) if eixo else (borda - sinal * d, s.y + h, u)
+
+    def faz():
+        b = bloco(s.bloco)
+        with b.frame(s.c.x, s.c.y0, s.c.z, s.c.yaw):
+            for i, cor in enumerate(cores): b.m.tube(ponto(u0, 0.16, y + i * 0.19), ponto(u1, 0.16, y + i * 0.19), 0.075, None, 8, cor)
+            for i in range(max(2, round((u1 - u0) / 2.4)) + 1):
+                u = u0 + 0.15 + (u1 - u0 - 0.3) * i / max(2, round((u1 - u0) / 2.4))
+                a, c = ponto(u - 0.04, 0.0, y - 0.14), ponto(u + 0.04, 0.27, y + len(cores) * 0.19 - 0.05)
+                b.m.tijolo(*[min(p, q) for p, q in zip(a, c)], *[max(p, q) for p, q in zip(a, c)], 'MetalDark')
+    o.depois.append(faz)
+
+
 def placa(o, s, lado, u, texto, cor='LabTeal', y=2.75, w=1.5, sub=None, dentro=0.05):
     x0, x1, z0, z1 = s.caixa
     eixo, sinal = lados_ret[lado]
@@ -284,7 +331,7 @@ def corpo_morto(o, sala, x, z, yaw=0, y=None, qual='ossada'):
 
     def faz():
         b = bloco(sala.bloco if sala else 'fora_mortos')
-        with b.frame(*((c.x, c.y0, c.z, c.yaw) if c else (0, 0, 0, 0))): estampa(b, qual, x, y, z, yaw, 1.0, 0, False)
+        with b.frame(*((c.x, c.y0, c.z, c.yaw) if c else (0, 0, 0, 0))): estampa(b, qual, x, y + 0.03, z, yaw, 1.0, 0, False)
     o.depois.append(faz)
     o.ponto(sala, 'corpo', 'deitado', x, y + 0.05, z, yaw)
 

@@ -261,6 +261,8 @@ def portaoTela(p, rng, i):
 def container(p, rng, i):
     velha(p, rng, ZM_patio.container, yaw=90, comp=6.0, cor=('AirlinerTeal', 'JumpOrange', 'SteelGrayLight')[i], portas=(0, 0), texto='MERIDIANO', letra='EyeWhite')
     semFundo(p)
+    avesso = p.k.slots.index('WinterShade')
+    bmesh.ops.delete(p.k.bm, geom=[f for f in p.k.bm.faces if f.material_index == avesso], context='FACES')
     dentro = p.k.slots.index('WinterShade')
     bmesh.ops.delete(p.k.bm, geom=[f for f in p.k.bm.faces if f.material_index == dentro], context='FACES_ONLY')
 
