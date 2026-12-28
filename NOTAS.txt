@@ -16,6 +16,11 @@
 - Porta não empurra mais quem abre, e o jato ficou bem mais fácil de pousar.
 - Caminhão de mísseis acerta onde você clica, com uma tela mais clara.
 - Estradas não passam mais por baixo da Zona Morta.
+- Radiação da Zona Morta: demora 5 segundos a mais para te pegar, mas machuca 3 vezes mais. Bandagem não segura.
+- Chefes não atacam mais bases nem farejam quem está na própria base, a não ser que você atire neles.
+- O mercador paga menos por coisas fabricadas, como C4, granada e ferramentas. Acabou o dinheiro infinito.
+- Números de dano não aparecem mais em veículos.
+- O nome de um aliado que saiu do jogo não fica mais preso na tela.
 
 # 0.7.7
 - Todos precisam estar na 0.7.7 para jogar juntos. Os mundos da 0.7.6 continuam.

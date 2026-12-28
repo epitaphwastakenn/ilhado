@@ -1597,7 +1597,7 @@ namespace Ilhado
             for (int i = 0; i < pendingHits.Count; i++)
             {
                 HitConfirm existing = pendingHits[i];
-                if (existing.melee != hit.melee || existing.structure != hit.structure || existing.player != hit.player || existing.periodic != hit.periodic || (existing.amount <= 0f) != (hit.amount <= 0f) || (existing.point - hit.point).sqrMagnitude > merge) continue;
+                if (existing.melee != hit.melee || existing.structure != hit.structure || existing.player != hit.player || existing.periodic != hit.periodic || existing.vehicle != hit.vehicle || (existing.amount <= 0f) != (hit.amount <= 0f) || (existing.point - hit.point).sqrMagnitude > merge) continue;
                 existing.amount += hit.amount;
                 existing.critical |= hit.critical;
                 existing.killed |= hit.killed;

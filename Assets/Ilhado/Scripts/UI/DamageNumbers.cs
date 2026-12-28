@@ -62,7 +62,7 @@ namespace Ilhado
 
         void OnHitConfirmed(HitConfirm hit)
         {
-            if (hud == null || !hud.isVisible) return;
+            if (hud == null || !hud.isVisible || hit.vehicle) return;
             if (hit.amount <= 0.01f)
             {
                 if (!hit.killed) SpawnImmune(hit.point);

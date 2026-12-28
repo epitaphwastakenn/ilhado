@@ -45,7 +45,7 @@ namespace Ilhado
             "Luneta vai de 2x a 8x na roda do mouse. Quem está na sua mira vê o reflexo da lente.",
             "Escopeta, revólver e bazuca recarregam uma por vez. Mire ou atire para parar: o que já entrou fica na arma.",
             "A cada 5 dias um chefe gigante aparece. Quem abrir o baú dele ganha uma relíquia.",
-            "Chefe vivo não espera na Arena: ele anda pelo mapa atrás dos sobreviventes e não recupera vida.",
+            "Chefe vivo não espera na Arena: ele anda pelo mapa atrás dos sobreviventes e não recupera vida. Na sua base ele não te procura, a não ser que você o ataque.",
             "Os altares de feixe roxo invocam 3 gigantes que saltam e se enfurecem. Vá em grupo: fora do círculo você não fere eles, e eles se curam.",
             "Dentro da zona do comerciante ninguém pode atacar outros jogadores.",
             "Aperte {Group} para criar um grupo com seus amigos.",

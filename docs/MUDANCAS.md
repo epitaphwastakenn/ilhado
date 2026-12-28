@@ -22,6 +22,7 @@ A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto p
 - **Nada mais flutua sobre a cabeça** de quem usa relíquia.
 - **Chefe que encaixa em pedra ou ruína** sai de lá andando, sem pular de lugar.
 - **Balas que fazem curva** por causa de uma relíquia não perdem mais dano. A melhoria comum continua como era.
+- Chefes não atacam mais bases nem farejam quem está na própria base. Quem atira neles de lá de dentro ainda leva o troco por 45 segundos.
 
 ### Base e invasão
 
@@ -42,6 +43,10 @@ A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto p
 - **Carregamento gradual:** o mundo é montado aos poucos, com porcentagem na tela e o mapa se formando.
 - **Proteção:** o inventário mostra o mesmo número da barra e avisa quando chega ao máximo de 75%.
 - **Estradas:** não passam mais por baixo da Zona Morta nos mundos novos. Nos que já existem, uma rampa liga a estrada ao portão.
+- Radiação da Zona Morta: 5 segundos a mais até te pegar, dano triplicado, e ele cresce até bandagem não dar conta.
+- O mercador paga por item fabricado no máximo metade do que o material custa na loja dele. Antes, C4, granada, machado, picareta, martelo e pé de cabra davam lucro sem fim.
+- Sem números de dano em veículos.
+- O nome de um aliado que saiu do jogo some da tela.
 
 ## 0.7.7
 

@@ -461,6 +461,8 @@ namespace Ilhado
             return true;
         }
 
+        const float homeReach = 20f;
+
         public ClaimFlag ClaimAt(Vector3 position)
         {
             for (int i = 0; i < flags.Count; i++)
@@ -470,6 +472,28 @@ namespace Ilhado
             }
             return null;
         }
+
+        public bool IsHome(PlayerAgent player)
+        {
+            if (player == null) return false;
+            Vector3 position = player.transform.position;
+            for (int i = 0; i < flags.Count; i++)
+            {
+                ClaimFlag flag = flags[i];
+                if (flag != null && flag.isActiveClaim && flag.Covers(position) && Owns(flag.structure, player)) return true;
+            }
+            for (int i = 0; i < beds.Count; i++)
+            {
+                Bed bed = beds[i];
+                if (bed == null || !bed.isUsable) continue;
+                Vector3 gap = bed.transform.position - position;
+                gap.y = 0f;
+                if (gap.sqrMagnitude <= homeReach * homeReach && Owns(bed.GetComponent<StructurePiece>(), player)) return true;
+            }
+            return false;
+        }
+
+        static bool Owns(StructurePiece piece, PlayerAgent player) => piece != null && !string.IsNullOrEmpty(piece.ownerDisplayName) && IsAlly(piece, player);
 
         public Vector3? FindBed(string playerName)
         {

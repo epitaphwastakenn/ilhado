@@ -98,6 +98,7 @@ namespace Ilhado
         public bool structure;
         public bool player;
         public bool periodic;
+        public bool vehicle;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -109,6 +110,7 @@ namespace Ilhado
             serializer.SerializeValue(ref structure);
             serializer.SerializeValue(ref player);
             serializer.SerializeValue(ref periodic);
+            serializer.SerializeValue(ref vehicle);
         }
     }
 

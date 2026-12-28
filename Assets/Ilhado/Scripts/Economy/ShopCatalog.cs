@@ -9,8 +9,15 @@ namespace Ilhado
         public ItemDefinition item;
         public int amount = 1;
         public int price = 10;
+        public float resaleCap;
 
         public float unitPrice => amount > 0 ? price / (float)amount : price;
+
+        public float ResaleUnit(float ratio)
+        {
+            float unit = unitPrice * Mathf.Clamp01(ratio);
+            return resaleCap > 0f ? Mathf.Min(unit, resaleCap) : unit;
+        }
     }
 
     [CreateAssetMenu(menuName = "Ilhado/Shop")]
@@ -73,7 +80,7 @@ namespace Ilhado
             if (amount <= 0) return 0;
             ShopEntry entry = Offer(item);
             if (entry == null) return 0;
-            float value = entry.unitPrice * Mathf.Clamp01(ratio) * amount;
+            float value = entry.ResaleUnit(ratio) * amount;
             return value >= int.MaxValue ? int.MaxValue : Mathf.Max(0, Mathf.FloorToInt(value));
         }
     }

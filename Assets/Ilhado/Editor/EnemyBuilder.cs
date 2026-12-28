@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using Unity.Scripting.LifecycleManagement;
@@ -886,6 +887,8 @@ namespace Ilhado.EditorTools
             }
         }
 
+        const float craftedResale = 0.5f;
+
         static void SaveShop(ShopCatalog shop, List<ShopEntry> stock)
         {
             SellHeadgear(shop.id, stock);
@@ -896,7 +899,26 @@ namespace Ilhado.EditorTools
             if (shop.id == "shop_abismo") WantTreasures(wanted);
             shop.wanted = wanted.ToArray();
             shop.entries = stock.FindAll(entry => !IsLegendaryGun(entry)).ToArray();
+            CapResale(shop);
             BuildKit.SaveAsset(shop, AssetPaths.shopsFolder + "/" + shop.id + ".asset");
+        }
+
+        static void CapResale(ShopCatalog shop)
+        {
+            foreach (ShopEntry entry in shop.entries.Concat(shop.wanted))
+            {
+                float cost = CraftingBuilder.MaterialCost(entry.item.id, id => UnitPrice(shop, id));
+                entry.resaleCap = cost > 0f ? cost * craftedResale : 0f;
+            }
+        }
+
+        static float UnitPrice(ShopCatalog shop, string itemId)
+        {
+            foreach (ShopEntry entry in shop.entries)
+            {
+                if (entry.item.id == itemId) return entry.unitPrice;
+            }
+            return 0f;
         }
 
         static Enemy NewEnemy(string name, float radius, float height)

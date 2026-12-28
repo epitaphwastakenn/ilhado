@@ -44,14 +44,11 @@ namespace Ilhado
         const float grudgeSeconds = 45f;
         const float stuckSeconds = 3.5f;
         const float repathSeconds = 7f;
-        const float raidMemory = 900f;
         const float ravageStrength = 0.5f;
         const float siegeMercy = 0.6f;
         const float eventPatience = 120f;
 
         static readonly List<StructurePiece> ruins = new List<StructurePiece>(64);
-        static readonly List<Vector3> raidedSpots = new List<Vector3>(16);
-        static readonly List<float> raidedTimes = new List<float>(16);
 
         public float marchPace = 0.9f;
 
@@ -314,8 +311,18 @@ namespace Ilhado
 
         bool CanHunt(PlayerAgent player)
         {
-            if (player == null || !player.IsSpawned || !player.isAlive || InSafeZone(player.transform.position)) return false;
+            if (player == null || !player.IsSpawned || !player.isAlive || InSafeZone(player.transform.position) || AtPeace(player)) return false;
             return player.OwnerClientId != snubbedId || Time.time >= snubbedUntil;
+        }
+
+        bool AtPeace(PlayerAgent player)
+        {
+            if (Game.building == null || !Game.building.IsHome(player)) return false;
+            for (int i = 0; i < threats.Count; i++)
+            {
+                if (threats[i].clientId == player.OwnerClientId) return Time.time - threats[i].time > grudgeSeconds;
+            }
+            return true;
         }
 
         void TrackPrey()
@@ -331,9 +338,8 @@ namespace Ilhado
             errand = BossErrand.None;
             if (Time.time < grudgeUntil && TryHunt(Game.FindPlayer(grudgeId))) return true;
             float roll = Random.value;
-            if (roll < 0.6f && TryHuntAny()) return true;
-            if (roll < 0.85f && TryRaid()) return true;
-            return TryPlace() || TryHuntAny() || TryRaid();
+            if (roll < 0.7f && TryHuntAny()) return true;
+            return TryPlace() || TryHuntAny();
         }
 
         bool TryHunt(PlayerAgent player)
@@ -365,56 +371,11 @@ namespace Ilhado
             return TryHunt(pick);
         }
 
-        bool TryRaid()
-        {
-            BuildingSystem building = Game.building;
-            if (building == null) return false;
-            StructurePiece pick = null;
-            int seen = 0;
-            IReadOnlyList<ClaimFlag> flags = building.claimFlags;
-            for (int i = 0; i < flags.Count; i++)
-            {
-                if (flags[i] != null && flags[i].isActiveClaim && Raidable(flags[i].structure) && Random.Range(0, ++seen) == 0) pick = flags[i].structure;
-            }
-            if (pick == null)
-            {
-                IReadOnlyList<Bed> beds = building.allBeds;
-                for (int i = 0; i < beds.Count; i++)
-                {
-                    StructurePiece piece = beds[i] != null && beds[i].isUsable ? beds[i].GetComponent<StructurePiece>() : null;
-                    if (Raidable(piece) && Random.Range(0, ++seen) == 0) pick = piece;
-                }
-            }
-            return ServerRaid(pick);
-        }
-
         public bool ServerRaid(StructurePiece piece)
         {
             if (!IsServer || piece == null || !PlanRoute(piece.transform.position)) return false;
             errand = BossErrand.Base;
             errandName = piece.ownerDisplayName;
-            return true;
-        }
-
-        static bool Buried(Vector3 position)
-        {
-            TerrainGenerator terrain = Game.terrain;
-            return terrain != null && terrain.isGenerated && terrain.IsCaveFootprint(position.x, position.z) && position.y < terrain.GetHeight(position.x, position.z) - 2f;
-        }
-
-        static bool Raidable(StructurePiece piece)
-        {
-            if (piece == null || !piece.isAlive || !HasOwnerOnline(piece) || InSafeZone(piece.transform.position) || Buried(piece.transform.position) || !BossRoute.TryNearestOpen(piece.transform.position, 5, out _)) return false;
-            for (int i = raidedSpots.Count - 1; i >= 0; i--)
-            {
-                if (Time.time - raidedTimes[i] > raidMemory)
-                {
-                    raidedSpots.RemoveAt(i);
-                    raidedTimes.RemoveAt(i);
-                    continue;
-                }
-                if (PlanarDistance(raidedSpots[i], piece.transform.position) < 40f) return false;
-            }
             return true;
         }
 
@@ -430,7 +391,8 @@ namespace Ilhado
                 if (poi.kind == PoiKind.Trader || poi.kind == PoiKind.BossArena || distance < 90f || distance > 520f) continue;
                 Vector3 side = transform.position - poi.position;
                 side.y = 0f;
-                if (!PlanRoute(poi.position + side.normalized * (poi.radius + 9f))) continue;
+                Vector3 goal = poi.position + side.normalized * (poi.radius + 9f);
+                if (Game.building != null && Game.building.ClaimAt(goal) != null || !PlanRoute(goal)) continue;
                 errand = BossErrand.Place;
                 errandName = poi.name;
                 return true;
@@ -469,11 +431,6 @@ namespace Ilhado
                 yield break;
             }
             bool siege = errand == BossErrand.Base;
-            if (siege)
-            {
-                raidedSpots.Add(errandPoint);
-                raidedTimes.Add(Time.time);
-            }
             yield return Rampage(errandPoint, siege ? 34f : 14f, siege);
         }
 

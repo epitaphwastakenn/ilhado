@@ -32,6 +32,7 @@ namespace Ilhado
             AutoPilot76CORPO.Register();
             AutoPilot77SILHUETA.Register();
             AutoPilot80REGRAS.Register();
+            AutoPilot80PEDIDOS.Register();
             AutoPilot80ITENS.Register();
             AutoPilot80VEICULOS.Register();
             AutoPilot80MARCAS.Register();

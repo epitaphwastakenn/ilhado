@@ -158,7 +158,7 @@ Policiais patrulham as ruas e protegem quem está por perto. Só partem para cim
 
 ## Dezesseis chefes gigantes
 
-A cada cinco noites, um chefe sorteado desperta na Arena e sai andando pelo mapa atrás de vocês, derrubando árvores e bases no caminho. São quatro por mapa. Ele não recupera vida, e quem abrir o baú leva uma relíquia poderosa. Com as quatro do mesmo mapa, dá para forjar uma super relíquia.
+A cada cinco noites, um chefe sorteado desperta na Arena e sai andando pelo mapa atrás de vocês, derrubando árvores no caminho. Quem fica quieto na própria base ele deixa em paz; quem atira nele de lá, não. São quatro por mapa. Ele não recupera vida, e quem abrir o baú leva uma relíquia poderosa. Com as quatro do mesmo mapa, dá para forjar uma super relíquia.
 
 | | |
 | :---: | :---: |

@@ -101,6 +101,30 @@ namespace Ilhado.EditorTools
             return (station == null || known.Contains(station)) && draft.ingredients.All(ingredient => known.Contains(ingredient.id));
         }
 
+        public static float MaterialCost(string itemId, System.Func<string, float> price) => MaterialCost(Drafts().ToArray(), itemId, price, 0);
+
+        static float MaterialCost(RecipeDraft[] drafts, string itemId, System.Func<string, float> price, int depth)
+        {
+            float cheapest = 0f;
+            foreach (RecipeDraft draft in drafts)
+            {
+                if (draft.result != itemId || depth > 4) continue;
+                float total = 0f;
+                bool known = true;
+                foreach ((string id, int amount) in draft.ingredients)
+                {
+                    float bought = price(id);
+                    float made = MaterialCost(drafts, id, price, depth + 1);
+                    float unit = bought > 0f && made > 0f ? Mathf.Min(bought, made) : Mathf.Max(bought, made);
+                    known &= unit > 0f;
+                    total += unit * amount;
+                }
+                float each = total / Mathf.Max(1, draft.amount);
+                if (known && (cheapest <= 0f || each < cheapest)) cheapest = each;
+            }
+            return cheapest;
+        }
+
         static IEnumerable<RecipeDraft> Drafts()
         {
             const CraftingStationKind hand = CraftingStationKind.Hand;

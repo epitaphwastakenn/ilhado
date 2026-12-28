@@ -183,7 +183,7 @@ namespace Ilhado
             for (int i = 0; i < flags.Count; i++)
             {
                 ClaimFlag flag = flags[i];
-                if (flag == null || !flag.isActiveClaim || BossBase.HasOwnerOnline(flag.structure)) continue;
+                if (flag == null || !flag.isActiveClaim) continue;
                 Cover(flag.transform.position, baseReach + 14f, 60f);
             }
             IReadOnlyList<Bed> beds = building.allBeds;
@@ -192,7 +192,7 @@ namespace Ilhado
                 Bed bed = beds[i];
                 if (bed == null || !bed.isUsable) continue;
                 StructurePiece piece = bed.GetComponent<StructurePiece>();
-                if (piece == null || BossBase.HasOwnerOnline(piece)) continue;
+                if (piece == null || string.IsNullOrEmpty(piece.ownerDisplayName)) continue;
                 Cover(bed.transform.position, baseReach, 60f);
             }
         }

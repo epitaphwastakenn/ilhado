@@ -720,7 +720,7 @@ namespace Ilhado
         {
             if (player == null || !player.IsSpawned || !player.isAlive || player.vitals.isAway) return false;
             Vector3 position = player.transform.position;
-            if (PlanarDistance(position, arena) > aggroRange || Sulking(position)) return false;
+            if (PlanarDistance(position, arena) > aggroRange || Sulking(position) || AtPeace(player)) return false;
             return Game.pois == null || !Game.pois.IsSafeZone(position);
         }
 
@@ -2150,8 +2150,6 @@ namespace Ilhado
             registry.Clear();
             graceUntil.Clear();
             ruins.Clear();
-            raidedSpots.Clear();
-            raidedTimes.Clear();
             block = null;
         }
     }

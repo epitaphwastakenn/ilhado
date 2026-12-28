@@ -95,7 +95,11 @@ namespace Ilhado
             for (int i = 0; i < plates.Count; i++)
             {
                 Plate plate = plates[i];
-                if (plate.player == null) continue;
+                if (plate.player == null)
+                {
+                    if (plate.rect.gameObject.activeSelf) Release(plate);
+                    continue;
+                }
                 if (!plate.seen || !active) Fade(plate, 0f, dt);
                 if (plate.alpha <= 0.001f && !plate.seen) Release(plate);
             }

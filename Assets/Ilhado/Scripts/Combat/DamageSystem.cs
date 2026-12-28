@@ -197,7 +197,7 @@ namespace Ilhado
             bool structure = kind == DamageTargetKind.Structure;
             if (attacker.weapon != null && (landed || (!periodic && !structure)))
             {
-                var hit = new HitConfirm { melee = info.source == DamageSource.Melee, point = info.point, amount = landed ? dealt : 0f, critical = landed && info.critical, killed = killed, structure = structure, player = kind == DamageTargetKind.Player, periodic = periodic };
+                var hit = new HitConfirm { melee = info.source == DamageSource.Melee, point = info.point, amount = landed ? dealt : 0f, critical = landed && info.critical, killed = killed, structure = structure, player = kind == DamageTargetKind.Player, periodic = periodic, vehicle = kind == DamageTargetKind.Vehicle };
                 attacker.weapon.ServerSendHitConfirm(hit);
             }
             if (!landed || structure || kind == DamageTargetKind.Vehicle || attacker.stats == null || attacker.vitals == null || !attacker.isAlive) return landed;

@@ -286,14 +286,14 @@ namespace Ilhado
                 row.amount.text = bundle > 1 ? "×" + bundle : "";
                 buyRows.Add(row);
                 ushort item = InventoryBridge.ItemIndex(entry.item);
-                if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, row.value / (float)bundle);
+                if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, entry.ResaleUnit(sellRate));
             }
             for (int i = 0; catalog.wanted != null && i < catalog.wanted.Length; i++)
             {
                 ShopEntry offer = catalog.wanted[i];
                 if (offer == null || offer.item == null) continue;
                 ushort item = InventoryBridge.ItemIndex(offer.item);
-                if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, offer.unitPrice);
+                if (item != 0 && !unitPrices.ContainsKey(item)) unitPrices.Add(item, offer.ResaleUnit(sellRate));
             }
         }
 
@@ -424,7 +424,7 @@ namespace Ilhado
                         row.definition = definition;
                         row.stack = entry.stack;
                         row.location = InventoryRef.AtPage(page, entry.x, entry.y);
-                        row.value = Mathf.FloorToInt(unit * sellRate * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) * GasMask.Worth(definition, entry.stack) * FuelCan.Worth(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
+                        row.value = Mathf.FloorToInt(unit * entry.stack.amount * ItemLevels.Copies(definition, entry.stack) * GasMask.Worth(definition, entry.stack) * FuelCan.Worth(definition, entry.stack) + Attachments.ValueOf(definition, entry.stack.extra) * sellRate);
                         row.waiting = false;
                         row.icon.Show(WeaponIcons.Of(entry.stack), definition.displayName, ItemRules.RarityColor(definition.rarity));
                         InventoryUi.SetText(row.title, definition.displayName);
