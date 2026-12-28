@@ -342,9 +342,12 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
                 if alvo < h - 0.05: cortes.append((u, q, alvo, h + 1.0))
             u = q
         for f in fs:
-    if ruina and ruina_quebrada[0]:
+            lado_, cima_ = (0.0, 0.1) if f['tipo'] in soltos else (0.3, 0.3)
+            if any(p < f['c'] + f['w'] / 2 + lado_ and q > f['c'] - f['w'] / 2 - lado_ and lo < f['hi'] + cima_ for p, q, lo, _ in cortes): f['tipo'] = 'vao'
+    elif ruina and ruina_quebrada[0]:
         perfil = ruina if callable(ruina) else lambda t: np_interp(t, ruina)
         u, antes, colunas = 0.0, None, []
+        while u < L - 0.01:
             q = min(L, u + rng.uniform(0.32, 1.05))
             if L - q < 0.28: q = L
             alvo = perfil((u + q) / 2 / L) + rng.uniform(-0.6, 0.6)
@@ -352,11 +355,14 @@ def muro(b, a, c, y0, h, t=0.6, furos=(), fora='castelo', dentro='sala', topo=No
             alvo = max(0.0, min(h, round(alvo / 0.12) * 0.12))
             antes = alvo
             colunas.append([u, q, alvo])
+            u = q
+        for f in fs:
             a_, c_ = f['c'] - f['w'] / 2 - 0.05, f['c'] + f['w'] / 2 + 0.05
             for col in colunas:
                 if col[0] < c_ and col[1] > a_ and f['hi'] < col[2] < h - 0.05: col[2] = max(0.0, f['hi'])
         for p, q, alvo in colunas:
             if alvo < h - 0.05: cortes.append((p, q, alvo, h + 1.0))
+        for f in fs:
             lado_, cima_ = (0.0, 0.1) if f['tipo'] in soltos else (0.3, 0.3)
             if any(p < f['c'] + f['w'] / 2 + lado_ and q > f['c'] - f['w'] / 2 - lado_ and lo < f['hi'] + cima_ for p, q, lo, _ in cortes): f['tipo'] = 'vao'
     elif ruina:
