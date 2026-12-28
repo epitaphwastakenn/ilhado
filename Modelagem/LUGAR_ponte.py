@@ -70,7 +70,7 @@ def portaria(o, c, s):
     tunel.luz(0, 4.6, s * 33.7, alcance=12)
     p.abre('tunel', 'soleira', 's', 0, 8, 6)
     p.abre('tunel', 'fora', 'n', 0, 8, 6)
-    p.abre('tunel', 'guarita', 'l', 36.1, 2.0, 3.0)
+    p.abre('tunel', 'guarita', 'l', 31.6, 2.6, 3.2)
     p.abre('tunel', 'porteiro', 'o', 33.7, 2.4, 3.2)
     p.porta('porteiro', 'fora', 'o', 33.7)
     p.abre('camara', 'leste', 'l', 33.7, 3.0, 3.1)
@@ -89,6 +89,7 @@ def portaria(o, c, s):
     p.janela('guarita', 's', 7.4, 1.4, 2.2, 1.2, 'janela_arco')
     p.janela('guarita', 'n', 6.6, 1.5, 2.2, 1.1, 'janela_arco')
     p.janela('guarita', 'n', 10.4, 1.5, 2.2, 1.1, 'janela_arco')
+    p.janela('leste', 'l', 37.3, 1.5, 2.1, 0.95, 'janela_arco')
     for z in (30.7, 36.9): p.janela('quarto', 'o', z, 1.5, 2.1, 0.95, 'janela_arco')
     for z in (9.4, 12.6, 15.8, 19.0, 22.2, 25.4):
         for q in 'lo': p.janela('passarela', q, z, 1.9, 1.5, 0.85, 'vazia')
@@ -96,6 +97,11 @@ def portaria(o, c, s):
         for m in (-1, 1):
             for x0, x1, y0, y1 in ((4.6, 5.9, 0.0, 6.6), (3.8, 4.6, 5.2, 6.6), (2.9, 3.8, 5.75, 6.6)): p.solido(m * x0, m * x1, z - 0.55, z + 0.55, y0, y1, 'CastleStone')
         p.solido(-2.9, 2.9, z - 0.55, z + 0.55, 6.1, 6.6, 'CastleStone')
+    for z in (29.0, 38.3): p.solido(12.5, 12.95, z, z + 1.0, -0.6, 6.62, 'CastleStoneLight', True)
+    for x in (12.5, -12.75): p.solido(x, x + 0.25, 28.9, 39.4, 6.62, 6.95, 'CastleStoneLight', True)
+    for z in (31.4, 36.6): p.parede('tocha_parede', 12.512, 2.6, z, 90)
+    p.parede('tocha_parede', -12.512, 2.2, 35.3, -90)
+    o.ponto(None, 'mastro', '', s * 12.85, 11.2, s * 33.2, 90 * s, 1.8, 3.9, corpo=c)
     p.solido(-6.4, 6.4, 6.4, 28.2, -0.5, -0.1, 'CastleStoneLight', True)
     p.solido(-6.2, 6.2, 6.4, 7.2, -44, -9.6, None, True)
     p.solido(-6.2, 6.2, 22.2, 28.2, -44, -1.0, None, True)
@@ -145,17 +151,18 @@ def portaria(o, c, s):
     for z in (14.2, 20.5):
         for m in (-1, 1): p.poe(c.salas['pista' + p.fim], 'braseiro' if m > 0 else 'estatua_guarda', m * 5.05, z, -90 * m)
     for m in (-1, 1):
-        for z in (31.2,): p.parede('tocha_parede', m * 4.59, 2.3, z, -90 * m)
+        p.parede('tocha_parede', m * 4.59, 2.3, 34.6 if m > 0 else 31.2, -90 * m)
         p.parede('estandarte', m * 5.35, 3.0, 39.602, 0)
         p.parede('tocha_parede', m * 11.5, 2.4, 39.602, 0)
         o.ponto(None, 'mastro', '', s * m * 8.5, 11.3, s * 39.75, 0 if s > 0 else 180, 1.7, 4.4, corpo=c)
         o.poe('braseiro', s * m * 6.6, s * 41.2)
         p.guarda(m * 5.0, 41.6, 0, 'lanceiro_oco')
 
-    p.encosta(guarita, 'suporte_armas', 'o', 31.4)
+    p.encosta(guarita, 'suporte_armas', 'o', 36.4)
     p.encosta(guarita, 'barril', 'n', 5.6)
-    p.poe(guarita, 'lanterna_poste', 7.9, 38.2, 180)
-    p.encosta(guarita, 'tocha_parede', 'o', 33.4, y=1.8)
+    p.encosta(guarita, 'lanterna_parede', 'n', 8.1, y=1.9)
+    p.encosta(guarita, 'banco', 'o', 34.0)
+    p.encosta(guarita, 'tocha_parede', 'o', 34.0, y=2.0)
     p.saque(guarita, 6.4, 30.2, 'Armory')
     mesa = p.poe(porteiro, 'mesa_taverna', -8.5, 36.4, 0)
     for x in (-9.1, -7.9):
@@ -238,6 +245,10 @@ def torre(o, c):
     c.solido(-12.7, 12.7, -6.6, 6.6, -7.0, -6.55, 'CastleStoneLight', True)
     c.solido(-15.0, -12.5, -2.8, 2.8, -6.9, -6.3, 'CastleStone', True)
     c.solido(-14.0, -12.5, -2.8, 2.8, -7.7, -6.9, 'CastleStone', True)
+    for y in (-19.0, -29.5): c.solido(-12.75, 12.75, -6.65, 6.65, y - 0.6, y, 'CastleStoneLight', True)
+    for z in (-1, 1):
+        for x in (-9.4, 9.4): o.ponto(None, 'mastro', '', x, -7.3, z * 6.75, 0 if z > 0 else 180, 2.2, 9.0, corpo=c)
+    o.ponto(None, 'mastro', '', 12.75, 11.0, -1.4, 90, 1.8, 3.8, corpo=c)
     for y in (6.95, 11.55): c.solido(-12.65, 12.65, -6.55, 6.55, y - 0.3, y, 'CastleStoneLight', True)
     for a in (-1, 1):
         for b in (-1, 1):
@@ -285,6 +296,9 @@ def torre(o, c):
         c.janela('revista', q, -8.6, 1.7, 3.2, 1.1, 'janela_arco')
         for x in (-9.6, -5.6): c.janela('sentinelas', q, x, 1.7, 2.0, 0.9, 'janela_arco')
         for x in (-3.4, 0, 3.4): c.janela('sino', q, x, 2.0, 3.4, 1.0, 'vazia', coluna=False)
+    c.janela('hall', 'l', 4.5, 1.5, 2.8, 1.1, 'janela_arco')
+    c.janela('cima', 'l', 4.5, 1.5, 2.0, 0.95, 'janela_arco')
+    c.janela('patamar', 'l', 4.5, 1.5, 2.0, 1.1, 'janela_arco')
     for s_ in ('patamar', 'cima'): c.janela(s_, 'n', 8.5, 1.6, 2.0, 0.95, 'janela_arco')
     c.janela('hall', 'n', 9.4, 1.6, 3.0, 1.1, 'janela_arco')
     for z in (-4.6, 4.6): c.janela('guarda', 'o', z, 1.3, 2.2, 0.9, 'janela_arco')
@@ -368,6 +382,7 @@ def torre(o, c):
     sent.encosta('armadura_pe', 's', -1.9)
     sent.encosta('armadura_pe', 'n', 1.9)
     sent.encosta('armadura_pe', 's', 1.9)
+    for x in (-8.6, -2.0, 2.6): sent.luz(x, 2.9, 0, alcance=10)
     sent.canto('castical_alto', 'no')
     sent.canto('castical_alto', 'so')
     sent.teto('lustre_ferro', -5.2, 0)
@@ -411,6 +426,14 @@ def subida(o, m):
     X = lambda a, b: sorted((m * a, m * b))
     z0, z1 = -19.45, -14.3
     c.solido(*X(13.0, 29.4), -27.6, z0, -2, 41.4, None, True)
+    for z in (-27.6, z0 - 1.0):
+        c.solido(*X(29.4, 29.95), z, z + 1.0, -2, 41.0, 'CastleStoneLight', True)
+        c.solido(*X(12.45, 13.0), z, z + 1.0, -2, 41.0, 'CastleStoneLight', True)
+    for y in (13.9, 27.9, 41.4):
+        c.solido(*X(29.4, 29.75), -26.6, z0 - 1.0, y - 0.6, y, 'CastleStoneLight', True)
+        c.solido(*X(12.65, 13.0), -26.6, z0 - 1.0, y - 0.6, y, 'CastleStoneLight', True)
+    for base in (0.0, 14.0):
+        for x, alto, longo in ((23.6, 21.2, 7.6), (17.2, 22.0, 5.6)): o.ponto(None, 'mastro', '', m * x, base + alto, z0 + 0.12, 0, 1.8, longo, corpo=c)
     niveis = [('fora', 0.0), ('baixo', 14.0), ('meio', 28.0), ('cima', 42.05)]
     for nome, y in niveis[1:]:
         s = c.sala(nome, *X(13.0, 15.6), z0, z1, y, ceu=True, piso='lajota', laje=0.7)
@@ -450,7 +473,7 @@ def subida(o, m):
 
 
 def alojamento(o):
-    c = o.corpo('aloj', -27.5, 42, fora=[(3.85, 'castelo'), (None, 'reboco_creme')], te=0.5, madeira=True)
+    c = o.corpo('aloj', -27.5, 42, fora=[(3.85, 'castelo'), (None, 'reboco_creme')], te=0.5, madeira=True, acesas=0.7)
     salao = c.sala('refeitorio', -3, 9, -4, 4, 0.2, 3.4, piso='lajota', parede='reboco_creme', vigas='x')
     cozinha = c.sala('cozinha', -8.6, -3.35, -4, 4, 0.2, 3.4, piso='lajota', parede='reboco', vigas='z')
     quarto = c.sala('dormitorio', -3, 9, -4, 4, 4.1, 2.8, piso='tabua', parede='reboco_creme', cobre=0)
@@ -470,6 +493,7 @@ def alojamento(o):
     for x in (-1.4, 1.6, 4.6, 7.6): c.janela('dormitorio', 's', x, 1.4, 1.5)
     for x in (-1.6, 6.4): c.janela('dormitorio', 'n', x, 1.4, 1.5)
     c.janela('dormitorio', 'l', -1.6, 1.5, 1.5)
+    for x, z, yaw in ((9.512, -3.35, 90), (2.2, -4.512, 180), (-3.9, 4.512, 0)): o.item(None, 'lanterna_parede', x, 2.0, z, yaw, corpo=c)
     c.escada('refeitorio', 'dormitorio', 6.4, 3.1, 'o', 1.7, material='madeira')
     c.telhado(-3, 9, -4, 4, 6.9, 4.4, 'x', 'ardosia', 0.6, tesouras=2.6)
     salao.lareira('l', 0.9, 11.6)
@@ -514,6 +538,7 @@ def estabulo(o):
     for x in (-4.6, 0, 4.6): c.janela('baias', 'n', x, 1.4, 1.1, 1.4, 'vazia')
     for x in (-2.3, 2.3): c.solido(x - 0.15, x + 0.15, 0.2, 3.5, 0.1, 1.5, 'WoodDark')
     c.telhado(-7, 7, -3.5, 3.5, 3.5, 3.4, 'x', 'palha', 0.7, tesouras=2.4, dentro='tabua')
+    o.item(None, 'lanterna_parede', -7.462, 2.0, 0.4, -90, corpo=c)
     for x in (-5.6, -3.6): s.encosta('cama_palha', 'n', x)
     s.encosta('sacos_pilha', 'n', 0)
     s.encosta('barril', 'n', 6.5)
@@ -543,7 +568,7 @@ def estabulo(o):
 
 
 def arsenal(o):
-    c = o.corpo('arsenal', 23, -42, fora='castelo', te=0.6)
+    c = o.corpo('arsenal', 23, -42, fora='castelo', te=0.6, acesas=0.8)
     a = c.sala('armaria', -6, 4, -4, 4, 0.2, 4.2, piso='laje', parede='sala', cobre=0)
     f = c.sala('forja', 4.4, 10, -4, 4, 0.2, 3.4, piso='laje', parede='sala', vigas='z')
     t = c.sala('mirante', 4.7, 10.6, -4.6, 4.6, 4.1, ceu=True, piso='laje')
@@ -557,6 +582,7 @@ def arsenal(o):
     for x in (-4.2, 2.2): c.janela('armaria', 'n', x, 1.6, 2.2, 1.0, 'janela_arco')
     for x in (-3.6, 1.6): c.janela('armaria', 's', x, 1.6, 1.8, 1.5, 'janela_arco')
     c.janela('forja', 'l', 1.6, 1.7, 1.6, 1.0, 'janela_arco')
+    for x, z, yaw in ((-2.75, 4.612, 0), (0.75, 4.612, 0), (-1.0, -4.612, 180), (-6.612, -0.2, -90), (10.612, 3.3, 90)): o.item(None, 'tocha_parede', x, 2.2, z, yaw, corpo=c)
     c.escada('fora', 'mirante', 16.9, -3.4, 'o', 1.8, material='pedra', guarda='pedra')
     for x in (-5.2, -1.0): a.encosta('suporte_armas', 's', x)
     a.encosta('armadura_pe', 's', 0.25)
@@ -585,7 +611,7 @@ def arsenal(o):
 
 
 def casa(o):
-    c = o.corpo('casa', -25, -41.5, fora=[(3.85, 'castelo'), (None, 'reboco_creme')], te=0.5, madeira=True)
+    c = o.corpo('casa', -25, -41.5, fora=[(3.85, 'castelo'), (None, 'reboco_creme')], te=0.5, madeira=True, acesas=0.7)
     s = c.sala('sala', -5, 5, -4, 4, 0.2, 3.4, piso='tabua', parede='reboco_creme', vigas='x')
     q = c.sala('aposento', -5, 5, -4, 4, 4.1, 2.8, piso='tabua', parede='reboco_creme', cobre=0)
     v = c.sala('sacada', -5.5, 5.5, 4.5, 7.2, 4.1, ceu=True, piso='tabua')
@@ -602,6 +628,7 @@ def casa(o):
     c.janela('sala', 'l', -1.4, 1.7, 1.7, tipo='janela_arco')
     for x in (-3.2, 3.2): c.janela('aposento', 'n', x, 1.5, 1.5)
     c.janela('aposento', 'o', 1.6, 1.5, 1.5)
+    for x, z, yaw in ((3.25, 4.512, 0), (5.512, 2.6, 90), (-3.0, -4.512, 180)): o.item(None, 'lanterna_parede', x, 2.0, z, yaw, corpo=c)
     c.escada('sala', 'aposento', -2.6, -3.1, 'l', 1.7, material='madeira')
     s.lareira('o', -0.4, 11.6)
     mesa = s.poe('mesa_redonda', 0.4, 0.8)
@@ -640,7 +667,7 @@ def natureza():
 def ponte():
     o = Obra('ponte')
     o.chao = garganta
-    c = o.corpo('ponte', fora=[(-6.8, 'paredao'), (None, 'castelo')], te=0.7, desde=-43.0)
+    c = o.corpo('ponte', fora=[(-6.8, 'paredao'), (None, 'castelo')], te=0.7, desde=-43.0, acesas=0.65)
     portaria(o, c, 1)
     portaria(o, c, -1)
     torre(o, c)

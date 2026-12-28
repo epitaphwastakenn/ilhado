@@ -58,7 +58,7 @@ namespace Ilhado
                     if (view[0].StartsWith("0")) eye.y = Mathf.Max(eye.y, Game.terrain.GetHeight(eye.x, eye.z) + eyeHeight);
                     Vector3 way = look - eye;
                     player.ServerTeleport(eye - Vector3.up * eyeHeight, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
-                    yield return new WaitForSeconds(shots == 0 ? 1.6f : 0.45f);
+                    yield return new WaitForSeconds(shots == 0 ? 2f : 0.9f);
                     foreach (Enemy enemy in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                         foreach (Renderer item in enemy.GetComponentsInChildren<Renderer>()) item.enabled = false;
                     pilot.DroneShot(id + "_" + view[0], eye, look, Number(view[7]), 990f);

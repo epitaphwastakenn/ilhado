@@ -872,7 +872,14 @@ class Corpo:
                 corrente_ = []
             livre = lambda s, t: self.em(*P(s, t, y1 - 0.05)) > 0 and self.em(*P(s, t, y1 + 0.5)) <= 0
             borda = [((volta - g, fora_a - v * g), (volta - g, v * w / 2), (volta - 0.3, 0.0)), ((volta - g, fora_a - v * g), (longe + g, fora_a - v * g), ((volta + longe) / 2, fora_a - v * 0.3)), ((longe + g, fora_a - v * g), (longe + g, fora_c + v * g), (longe + 0.3, v * w / 2)), ((longe + g, fora_c + v * g), (volta - 0.1, fora_c + v * g), ((volta + longe) / 2, fora_c + v * 0.3))]
+            def cola(q):
+                bate = lambda s, t: self.em(*P(s, t, y1 + 0.5)) > 0
+                s, t = q
+                if bate(volta if s < volta else longe - 0.3, t) and abs(t) > w * 0.51: t = fora_a + v * 0.03 if t * v < 0 else fora_c - v * 0.03
+                if bate(s, v * w / 2): s = volta + 0.03 if s < volta else longe - 0.03
+                return s, t
             for i, (a, c, teste) in enumerate(borda):
+                a, c = cola(a), cola(c)
                 if livre(*teste) and not self.sai_dali(e, P(*teste, y1)): linhas.append([P(*a, y1), P(*c, y1)] + ([P(volta - 0.1, fora_c - v * g, y1)] if i == 3 else []))
         for linha in linhas: corrimao(self.b, linha, e['guarda'])
 

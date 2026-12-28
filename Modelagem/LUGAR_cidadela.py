@@ -34,7 +34,7 @@ def cor_corredor(c, nome, x0, x1, z0, z1, fora, pontas):
 
 
 def muralha():
-    c = o.corpo('muralha', te=0.8, fora=[(1.2, 'fundacao'), (None, 'castelo')])
+    c = o.corpo('muralha', te=0.8, acesas=1.0, fora=[(1.2, 'fundacao'), (None, 'castelo')])
     p = c.sala('passagem', -3, 3, 46.8, 57.2, 0.2, 6.6, piso='laje', parede='castelo', teto='CastleStone', cobre=1.8)
     g = c.sala('sala_portao', -3, 3, 46.8, 57.2, adarve_y, 3.9, piso='tabua', parede='sala', cobre=0)
     c.telhado(-3, 3, 46.8, 57.2, adarve_y + 3.9, 4.6, 'z', 'ardosia', 0.5, tesouras=2.6)
@@ -71,7 +71,7 @@ def muralha():
 
 def torres_portao():
     for s in (-1, 1):
-        t = o.torre('portao_' + ('o' if s < 0 else 'l'), s * portao_x, frente_z, te=0.8, n=12, fora=[(1.2, 'fundacao'), (None, 'castelo')])
+        t = o.torre('portao_' + ('o' if s < 0 else 'l'), s * portao_x, frente_z, te=0.8, n=12, acesas=1.0, fora=[(1.2, 'fundacao'), (None, 'castelo')])
         a = t.disco('guarda', 5.2, 0.35, 7.65, piso='laje', parede='sala', teto='PlankDark')
         b = t.disco('vigia', 5.2, adarve_y, 4.4, piso='tabua', parede='sala', teto='PlankDark', laje=0.6)
         t.curva('guarda', 'vigia', 180 - s * 45, -s, 1.6)
@@ -104,7 +104,7 @@ def torres_portao():
 
 def torres_canto():
     for s in (-1, 1):
-        t = o.torre('torre_n' + ('o' if s < 0 else 'l'), s * canto_x, frente_z, te=0.9, n=12, fora=[(1.2, 'fundacao'), (None, 'castelo')])
+        t = o.torre('torre_n' + ('o' if s < 0 else 'l'), s * canto_x, frente_z, te=0.9, n=12, acesas=0.8, fora=[(1.2, 'fundacao'), (None, 'castelo')])
         a = t.disco('terreo', 6.1, 0.35, 7.65, piso='laje', parede='sala', teto='PlankDark')
         b = t.disco('alto', 6.1, adarve_y, 4.6, piso='tabua', parede='sala', teto='PlankDark', laje=0.6)
         t.curva('terreo', 'alto', 180 - s * 15, -s, 1.6)
@@ -161,9 +161,10 @@ def torres_canto():
         d.poe('balista', 0, -0.4, 180)
         if s < 0: d.posto(-s * 1.5, 2.6, 180, 'arqueiro_oco', 12)
         a.encosta('arca', 0 if s < 0 else 30)
-        a.poe('cama_solteiro', s * 1.9, 1.7, 0)
-        a.poe('mesa_pequena', 0.5, 0.6)
+        a.encosta('cama_solteiro', (s * 90) % 360)
+        a.encosta('mesa_pequena', (s * 60) % 360)
         o.sobre(o.itens[-1], 'lampiao')
+        a.poe('tapete_redondo', 0, 0)
         a.saque(-0.8, 0.4, 'Clothing' if s < 0 else 'Tools')
         b.poe('caixote', 0.2, -0.3, 20)
         if s < 0: a.caixa_saque('castelo', 330)
@@ -615,8 +616,10 @@ def capela(c):
     a.luz(0, 3.2, 0, alcance=9)
     a.encosta('tocha_parede', 330, y=1.7)
     b.luz(0, 3.0, 0, alcance=9)
-    b.poe('arca', 0, 0, 30)
-    b.saque(0.9, -1.0, 'Church')
+    b.poe('mesa_redonda', 0, 0)
+    o.sobre(o.itens[-1], 'vela_mesa', 0.2, 0.1)
+    for g in (100, 250): b.poe('banqueta', math.sin(math.radians(g)) * 1.05, math.cos(math.radians(g)) * 1.05, g + 180)
+    b.saque(0.2, -1.5, 'Church')
     d.poe('sino_grande', 0, 0, 0)
     d.luz(0, 3.6, 0, alcance=10, forca=1.6)
     o.ponto(d, 'papel', 'abismo_sino', 0, d.y + 1.3, 0.82, 0, 1)
@@ -797,6 +800,19 @@ def luzes_fora():
     for x, z, yaw in ((-20.612 - 0.8, -23, -90), (-14.6, -32.812, 180), (14.6 + 3.6, -32.812, 180), (34.812, -11.8, 90), (34.812, 1.6, 90)): o.poe('tocha_parede', x, z, yaw, y=6.9)
 
 
+def lado_de_dentro():
+    k = frente_z - 1.912
+    for s in (-1, 1):
+        for x in (19.5, 29.0): o.poe('tocha_parede', s * x, k, 180, y=3.2)
+        o.poe('tocha_parede', s * 3.35, 45.988, 180, y=2.6, alcance=12)
+        o.poe('tocha_parede', s * (muros - 0.012), 40, -s * 90, y=3.2)
+        d = apoio(6.0)
+        for a, r, alto_ in ((180 - s * 30, d + 0.012, 2.6),):
+            o.poe('tocha_parede', s * portao_x + math.sin(math.radians(a)) * r, frente_z + math.cos(math.radians(a)) * r, a, y=alto_)
+        for a in (150, 210): o.ponto(None, 'mastro', 'azul', s * portao_x + math.sin(math.radians(a)) * (d + 0.2), 12.6, frente_z + math.cos(math.radians(a)) * (d + 0.2), a, 1.4, 5.0)
+        o.ponto(None, 'mastro', 'azul', s * 24.2, 7.6, k - 0.1, 180, 1.8, 5.0)
+
+
 def apoios(c):
     def faz():
         with c.b.frame(c.x, c.y0, c.z, c.yaw):
@@ -808,7 +824,7 @@ def apoios(c):
 muralha()
 torres_portao()
 torres_canto()
-castelo = o.corpo('castelo', te=0.8, fora='castelo')
+castelo = o.corpo('castelo', te=0.8, fora='castelo', acesas=0.55)
 patios(castelo)
 salao(castelo)
 cozinha(castelo)
@@ -820,6 +836,7 @@ oficios(castelo)
 apoios(castelo)
 guaritas()
 luzes_fora()
+lado_de_dentro()
 fora()
 o.vistas += [('chegada', (6, 2.2, 96), (-2, 14, 0)), ('patio', (0, 1.9, 44), (-3, 13, -20)), ('praca', (12, 6.3, 10), (-8, 14, -22)), ('longe', (90, 30, 110), (-4, 14, 0)), ('costas', (-60, 26, -90), (-6, 14, -10)), ('adarve', (-33, 10.4, 52), (0, 12, 10)), ('ferraria', (-20, 2, 20), (-34, 2, 28)), ('patio_volta', (0, 6.3, 9), (0, 5, 50)), ('jardim', (8, 6.3, -41), (-14, 12, -26))]
 o.termina()

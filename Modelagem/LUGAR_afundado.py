@@ -13,7 +13,7 @@ def margem_natural(x, z):
 
 
 o.chao = margem_natural
-c = o.corpo('castelo', fora='castelo', te=0.8)
+c = o.corpo('castelo', fora='castelo', te=0.8, acesas=0.75)
 
 
 def degraus(corpo, rumo, meio, larg, de, y, quantos, espelho_, piso_, base, cor=None):
@@ -54,10 +54,10 @@ def espelho_dagua():
         c.salas['espelho'].luz(x * 0.8, 3.1, z * 0.8, 'LumeCyan', 16, 4.5)
     for m in (-1, 1):
         for q in (-1, 1):
-            c.solido(*sorted((m * 5.5, m * 13)), *sorted((q * 12.82, q * 13)), -5.2, -2.55, 'MossRock')
-            c.solido(*sorted((q * 12.82, q * 13)), *sorted((m * 5.5, m * 12.82)), -5.2, -2.55, 'MossRock')
-    c.solido(-29.08, -28.9, -20, 5.3, -fundura, -2.55, 'MossRock')
-    c.solido(-18.1, -6.8, -27.28, -27.1, -fundura, -2.55, 'MossRock')
+            c.solido(*sorted((m * 5.5, m * 13)), *sorted((q * 12.82, q * 13)), -5.2, -2.55, 'CavernRockDark')
+            c.solido(*sorted((q * 12.82, q * 13)), *sorted((m * 5.5, m * 12.82)), -5.2, -2.55, 'CavernRockDark')
+    c.solido(-29.08, -28.9, -20, 5.3, -fundura, -2.55, 'CavernRockDark')
+    c.solido(-18.1, -6.8, -27.28, -27.1, -fundura, -2.55, 'CavernRockDark')
     o.ponto(None, 'som', 'CrystalHum', 0, -2.5, 0, 0, 14, 0.4)
     for nome, pts in (('claustro_n', [(-14, 0), (14, 0)]), ('claustro_s', [(-14, 0), (-6, 0), (6, 0), (14.5, 0)])):
         s = c.salas[nome]
@@ -73,7 +73,7 @@ def espelho_dagua():
     for u in (-8.8, 8.8): l.encosta('tapecaria_a', 'l', u, 1.5)
     for u in (-2, 2): l.encosta('tocha_parede', 'l', u, 1.9)
     for u in (-6.6, 3): w.encosta('tocha_parede', 'o', u, 1.9)
-    w.encosta('tapecaria_a', 'o', 9, 1.5)
+    c.janela('claustro_o', 'o', 8.6, 1.8, 1.8, 1.1, 'janela_arco')
     n.encosta('estatua_guarda', 'n', -14.6)
     n.encosta('banco_jardim', 'n', 14.6)
     l.encosta('estatua_guarda', 'l', 0)
@@ -83,10 +83,12 @@ def espelho_dagua():
     w.encosta('estatua_guarda', 'o', 11)
     w.encosta('banco_jardim', 'o', -10)
     s.encosta('estatua_guarda', 's', -8)
+    for x in (-14.9, 14.9):
+        for q in ('adarve_n', 'adarve_s'): c.salas[q].poe('braseiro', x, 14.9 if q == 'adarve_n' else -14.9)
     l.posto(15.5, -7, 0, 'lanceiro_oco', 16)
     n.saque(-10, 16.5, 'Outdoor')
     l.saque(16.6, 9.6, 'Outdoor')
-    c.salas['adarve_n'].posto(-15.2, 15, 180, 'arqueiro_oco', 10)
+    c.salas['adarve_n'].posto(-10.4, 15, 180, 'arqueiro_oco', 10)
     c.salas['adarve_l'].saque(15, -11, 'Hunting')
 
 
@@ -290,11 +292,12 @@ def ala_sul():
     for x in (-5, -1.6, 1.8): c.janela('dormitorio', 's', x, 1.6, 1.6, 0.95, 'janela_arco')
     for x in (-15, -10.2): c.janela('acampamento', 's', x, 1.6, 1.6, 0.95, 'janela_arco')
     d.poe('barco_virado', -4.6, -23.2, 0)
-
     d.canto('barril', 'no')
     d.encosta('caixote', 'n', -5.4)
     d.encosta('rede_pesca', 'n', -3.2)
-
+    d.encosta('barril', 'o', -24.4)
+    d.encosta('caixote', 'o', -25.4)
+    d.encosta('tocha_parede', 'o', -19.6, 1.8)
     d.teto('lanterna_teto', -3, -20.6)
     d.teto('lanterna_teto', 1.4, -24)
     d.caixa_saque('castelo', 's', 2.2)
@@ -320,7 +323,6 @@ def ala_sul():
 
     q.encosta('cama_solteiro', 's', -3.3)
     q.encosta('cama_solteiro', 's', 0.1)
-
     q.encosta('comoda', 'n', -0.2)
     q.canto('armario', 'no', 'o')
     q.poe('tapete_grande', -2, -22)
@@ -381,6 +383,7 @@ def ruina():
     r.poe('coluna_quebrada_b', -22.6, -14.4, 25)
     r.poe('pedra_a', -22.4, -24.3, 30)
     r.canto('entulho_a', 'sl')
+    r.poe('braseiro', -20.2, -13.6)
     r.poe('cristal_lume_c', -25.6, -15.6)
     r.luz(-25, 2, -17, 'LumeTeal', 11, 2)
     r.saque(-20, -17.6, 'Outdoor')
@@ -445,7 +448,7 @@ def torre_principal():
     p = c.sala('ponte', -35.36, -28.9, -5.2, -1.8, 0.2, ceu=True, piso='laje', laje=0.9, fundo=0.9)
     c.parapeito(p, 1.0, 0.4, abre=[('l', -3.5, 2.2), ('o', -3.5, 2.4)])
     c.solido(-32.6, -31.4, -4.7, -2.3, -8, -0.7)
-    t = o.torre('torre', -40.3, -3.5, fora='castelo', te=0.9, n=12)
+    t = o.torre('torre', -40.3, -3.5, fora='castelo', te=0.9, n=12, acesas=1.0)
     op = dict(parede='sala')
     s = [t.disco('base', 4.2, 0.2, 4.5, piso='laje', fundo=8, **op), t.disco('mapas', 4.2, 5.2, 4.5, piso='tabua', **op), t.disco('camarote', 4.2, 10.2, 4.5, piso='tabua', **op), t.disco('observatorio', 4.2, 15.2, 4.5, piso='tabua', **op)]
     topo = t.disco('mirante', 5.1, 20.2, ceu=True, piso='laje')
@@ -461,6 +464,8 @@ def torre_principal():
         for g in range(0, 360, 90): t.janela(q.nome, g, w=1.2, h=1.8, y=1.0, tipo='janela_arco')
     s[0].poe('mesa_redonda', 0, 0.2)
     s[0].encosta('barril', 30)
+    for x in (-0.95, 0.95): s[0].poe('banqueta', x, 0.2, 90 if x < 0 else -90)
+    topo.poe('braseiro', 0, 3.4)
     s[1].poe('mesa_mapa', 0, 0, 0)
     s[2].poe('tapete_redondo', 0, 0)
     s[2].poe('poltrona', 0.4, 0.4, 210)
@@ -529,6 +534,22 @@ def lago():
 
 
 
+def luzes_fora():
+    k = 0.012
+    sul, norte, leste, oeste = 180, 0, 90, -90
+    tochas = [(31.512, -1.75, leste, 2.2), (31.512, 1.75, leste, 2.2), (30.9 + k, -4.8, leste, 2.4), (30.9 + k, 4.8, leste, 2.4), (27.9 + k, 13.0, leste, 1.9), (22.6, 18.1 + k, norte, 2.2)]
+    tochas += [(x, 28.1 + k, norte, 2.6) for x in (-3.7, 3.7)] + [(x, 26.8 + k, norte, 2.4) for x in (-10.4, 8.7)]
+    tochas += [(-13.3 - k, 20, oeste, 2.4), (-13.3 - k, 24.4, oeste, 2.4), (13.3 + k, 23.8, leste, 2.6), (-18.1 - k, 13.6, oeste, 2.2), (18.1 + k, -13.4, leste, 2.2)]
+    tochas += [(x, -27.1 - k, sul, 2.2) for x in (-2.3, 2.3, -12.6)] + [(x, -31.8 - k, sul, 2.4) for x in (11.3, 13.8)] + [(18.712, z, leste, 2.6) for z in (-26.8, -23.6)]
+    tochas += [(-28.9 - k, z, oeste, 2.2) for z in (-5.3, -1.6)]
+    for x, z, yaw, y in tochas: o.poe('tocha_parede', x, z, yaw, y=y)
+    for u in (-5.4, 5.4):
+        for x, z, yaw in ((u, 13 - k, sul), (u, k - 13, norte), (13 - k, u, oeste), (k - 13, u, leste)): o.poe('tocha_parede', x, z, yaw, y=2.0, alcance=11)
+    for u in (-9, 9):
+        for x, z, yaw in ((u, 12.9, sul), (u, -12.9, norte), (12.9, u, oeste), (-12.9, u, leste)): o.ponto(None, 'mastro', 'azul', x, 5.5, z, yaw, 0.8, 1.8)
+    for x, z, yaw, y, w, h in ((-13.42, 22.2, oeste, 8.6, 1.6, 4.6), (-12.6, -27.22, sul, 8.0, 1.3, 3.6), (4.6, -27.22, sul, 8.0, 1.3, 3.6), (-10.4, 26.92, norte, 8.6, 1.3, 3.8), (31.02, 0, leste, 7.2, 1.6, 3.4)): o.ponto(None, 'mastro', 'azul', x, y, z, yaw, w, h)
+
+
 espelho_dagua()
 portaria()
 ala_leste()
@@ -538,6 +559,7 @@ ruina()
 ala_oeste()
 torre_principal()
 cais()
+luzes_fora()
 lago()
 o.vistas += [('chegada', (9, 2.4, 52), (0, 5, 20)), ('espelho', (-15, 6.4, 15), (4, -2, -8)), ('eixo', (15.4, 1.9, -3.5), (-20, 1.5, -3.5)), ('agua', (6, -2.4, 6), (-14, 3, -14)), ('ruina', (-46, 1, -30), (-22, 3, -18)), ('ruina_dentro', (-19.5, 1.9, -13.2), (-27, 1, -24)), ('cais', (20, 1, -52), (-6, 3, -28)), ('ponte', (-33, 3, 14), (-38, 6, -4)), ('mirante', (-37.4, 22.1, -6), (0, 2, 2)), ('margem', (52, 3, 12), (38, -1, -2)), ('varanda', (6, 6.4, -15), (-6, 0, 12)), ('campo', (-19, 6.3, -19), (-20, 5, -25))]
 o.termina()
