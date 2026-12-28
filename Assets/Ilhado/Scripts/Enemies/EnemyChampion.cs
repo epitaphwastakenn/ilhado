@@ -95,8 +95,13 @@ namespace Ilhado
             if (!isChampion || Game.data == null) return;
             LootTable prize = Game.data.FindLoot("champion_" + enemyId);
             if (prize == null) return;
-            lootBuffer.Clear();
-            prize.Roll(lootBuffer, luck);
+            bool modest = FromMilitaryBase();
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                lootBuffer.Clear();
+                prize.Roll(lootBuffer, luck);
+                if (!modest || !lootBuffer.Exists(IsLegendaryWeapon)) break;
+            }
             for (int i = 0; i < lootBuffer.Count; i++) Drop(lootBuffer[i], origin, index++);
             lootBuffer.Clear();
         }

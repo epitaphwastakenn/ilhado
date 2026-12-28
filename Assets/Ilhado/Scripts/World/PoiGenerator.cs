@@ -427,6 +427,17 @@ namespace Ilhado
             return FlatDistanceSquared(trader.position, position) <= safeZoneRadius * safeZoneRadius;
         }
 
+        public bool IsMilitaryBase(Vector3 position, float margin)
+        {
+            for (int i = 0; i < poiList.Count; i++)
+            {
+                if (poiList[i].kind != PoiKind.Military && poiList[i].kind != PoiKind.Airfield) continue;
+                float limit = poiList[i].radius + margin;
+                if (FlatDistanceSquared(poiList[i].position, position) < limit * limit) return true;
+            }
+            return false;
+        }
+
         public bool IsInsidePoi(Vector3 position, float margin)
         {
             for (int i = 0; i < poiList.Count; i++)

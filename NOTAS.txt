@@ -17,6 +17,7 @@
 - Caminhão de mísseis acerta onde você clica, com uma tela mais clara.
 - Estradas não passam mais por baixo da Zona Morta.
 - Radiação da Zona Morta: demora 5 segundos a mais para te pegar, mas machuca 3 vezes mais. Bandagem não segura.
+- Base militar comum não dá mais arma lendária. Procure na Zona Morta ou nas arenas de chefe.
 - Chefes não atacam mais bases nem farejam quem está na própria base, a não ser que você atire neles.
 - O mercador paga menos por coisas fabricadas, como C4, granada e ferramentas. Acabou o dinheiro infinito.
 - Números de dano não aparecem mais em veículos.

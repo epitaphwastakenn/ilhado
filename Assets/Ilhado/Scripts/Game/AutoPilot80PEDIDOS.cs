@@ -12,9 +12,85 @@ namespace Ilhado
             AutoPilot.RegisterMode("pd80Radiacao", (pilot, player, t) => { if (t > 2f && pilot.Once("pd80Radiacao")) pilot.StartCoroutine(Radiation(pilot, player)); });
             AutoPilot.RegisterMode("pd80Nick", (pilot, player, t) => { if (t > 2f && pilot.Once("pd80Nick")) pilot.StartCoroutine(Game.isHost ? NameHost(pilot, player) : NameGuest(pilot)); });
             AutoPilot.ShareMode("pd80Nick");
+            AutoPilot.RegisterMode("pd80Lendarias", (pilot, player, t) => { if (t > 2f && pilot.Once("pd80Lendarias")) pilot.StartCoroutine(Legends(pilot, player)); });
         }
 
         static void Check(AutoPilot pilot, bool ok, string text) => pilot.Note((ok ? "OK    " : "FALHA ") + text);
+
+        static int CountLegends(LootTable table, int rounds, out int guns)
+        {
+            var rolled = new System.Collections.Generic.List<ItemStack>();
+            int found = 0;
+            guns = 0;
+            for (int i = 0; i < rounds; i++)
+            {
+                rolled.Clear();
+                table.Roll(rolled, 100f);
+                foreach (ItemStack stack in rolled)
+                {
+                    ItemDefinition item = Game.items.Get(stack.item);
+                    if (item == null || item.weapon == null) continue;
+                    if (item.weapon.isGun) guns++;
+                    if (item.rarity >= Rarity.Legendary) found++;
+                }
+            }
+            return found;
+        }
+
+        static IEnumerator Legends(AutoPilot pilot, PlayerAgent player)
+        {
+            pilot.Once("timeout");
+            player.vitals.godMode = true;
+            string map = Game.world.map.id;
+            foreach (string kind in new[] { "military", "tag_military" })
+            {
+                int legends = CountLegends(Game.data.FindLoot(map + "_" + kind), 60000, out int guns);
+                Check(pilot, legends == 0 && guns > 100, $"{map}_{kind}: {legends} lendárias em {guns} armas sorteadas");
+            }
+            foreach (string kind in new[] { "bossarena", "crate_deadzone", "crate_core", "tag_deadzone" })
+            {
+                int legends = CountLegends(Game.data.FindLoot(map + "_" + kind), 20000, out int guns);
+                Check(pilot, legends > 0, $"{map}_{kind} continua com lendárias: {legends} em {guns} armas");
+            }
+            Vector3 far = Vector3.zero;
+            Vector3 inside = Vector3.zero;
+            foreach (PoiInfo poi in Game.pois.pois)
+            {
+                if (poi.kind == PoiKind.Military) inside = poi.position;
+                if (poi.kind == PoiKind.Village || poi.kind == PoiKind.Farm) far = poi.position;
+            }
+            foreach (bool barracks in new[] { true, false })
+            {
+                Vector3 spot = barracks ? inside : far;
+                player.ServerTeleport(EnemyManager.GroundAt(spot) + Vector3.up * 0.3f, 0f);
+                yield return new WaitForSeconds(2f);
+                int legends = 0;
+                int weapons = 0;
+                int killed = 0;
+                foreach (WorldItem old in Object.FindObjectsByType<WorldItem>()) old.NetworkObject.Despawn();
+                for (int wave = 0; wave < 50; wave++)
+                {
+                    for (int k = 0; k < 8; k++)
+                    {
+                        Enemy enemy = Game.enemies.ServerSpawnChampion("cacador", EnemyManager.GroundAt(spot + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * 5f), player);
+                        if (enemy == null) continue;
+                        DamageSystem.Apply(enemy, new DamageInfo(1000000f, enemy.center, Vector3.forward, DamageSource.Bullet).WithAttacker(AttackerKind.Player, player.OwnerClientId, 0));
+                        if (!enemy.isAlive) killed++;
+                    }
+                    yield return null;
+                    foreach (WorldItem dropped in Object.FindObjectsByType<WorldItem>())
+                    {
+                        ItemDefinition item = Game.items.Get(dropped.stack.Value.item);
+                        if (item != null && item.weapon != null) weapons++;
+                        if (item != null && item.weapon != null && item.rarity >= Rarity.Legendary) legends++;
+                        dropped.NetworkObject.Despawn();
+                    }
+                    foreach (Enemy body in Object.FindObjectsByType<Enemy>()) if (body.IsSpawned) body.ServerVanish();
+                }
+                Check(pilot, killed > 200 && weapons > 0 && (barracks ? legends == 0 : legends > 0), $"{(barracks ? "base militar" : "fora da base")}: {killed} campeões mortos, {weapons} armas no chão, {legends} lendárias");
+            }
+            pilot.Leave();
+        }
 
         static IEnumerator Shop(AutoPilot pilot, PlayerAgent player)
         {

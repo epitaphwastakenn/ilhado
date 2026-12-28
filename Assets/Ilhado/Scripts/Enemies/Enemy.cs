@@ -1462,9 +1462,17 @@ namespace Ilhado
             return index + 1;
         }
 
-        static void Drop(ItemStack stack, Vector3 origin, int index)
+        bool FromMilitaryBase() => Game.pois != null && (Game.pois.IsMilitaryBase(home, 12f) || Game.pois.IsMilitaryBase(transform.position, 12f));
+
+        static bool IsLegendaryWeapon(ItemStack stack)
         {
-            if (stack.isEmpty) return;
+            ItemDefinition item = Game.items.Get(stack.item);
+            return item != null && item.weapon != null && item.rarity >= Rarity.Legendary;
+        }
+
+        void Drop(ItemStack stack, Vector3 origin, int index)
+        {
+            if (stack.isEmpty || IsLegendaryWeapon(stack) && FromMilitaryBase()) return;
             Vector2 scatter = Random.insideUnitCircle * Mathf.Min(1.3f, 0.25f + index * 0.25f);
             WorldItem.ServerSpawn(stack, origin + new Vector3(scatter.x, 0.3f, scatter.y));
         }

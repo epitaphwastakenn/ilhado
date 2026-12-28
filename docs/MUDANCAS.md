@@ -45,6 +45,7 @@ A maior versão até agora: um mapa novo inteiro, seis chefes e muito conserto p
 - **Estradas:** não passam mais por baixo da Zona Morta nos mundos novos. Nos que já existem, uma rampa liga a estrada ao portão.
 - Radiação da Zona Morta: 5 segundos a mais até te pegar, dano triplicado, e ele cresce até bandagem não dar conta.
 - O mercador paga por item fabricado no máximo metade do que o material custa na loja dele. Antes, C4, granada, machado, picareta, martelo e pé de cabra davam lucro sem fim.
+- Base militar comum não dá mais arma lendária (Sniper .50, Minigun, Bazuca Quádrupla, Railgun, Lança-chamas), nem no chão, nem em caixa, nem de inimigo. Elas continuam na Zona Morta e nas arenas de chefe.
 - Sem números de dano em veículos.
 - O nome de um aliado que saiu do jogo some da tela.
 

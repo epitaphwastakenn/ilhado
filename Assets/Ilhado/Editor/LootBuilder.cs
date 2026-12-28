@@ -37,6 +37,7 @@ namespace Ilhado.EditorTools
         static readonly GunPool hunter = new GunPool { ids = new[] { "escopeta_dupla", "besta", "rifle_alavanca", "rifle_caca", "carabina_sks" }, weights = new[] { 2.4f, 2.6f, 2f, 1.5f, 1.1f } };
         static readonly GunPool police = new GunPool { ids = new[] { "pistola", "carabina_9mm", "escopeta_pump", "smg", "rifle_patrulha", "awp" }, weights = new[] { 4f, 1.6f, 1.6f, 1.1f, 0.8f, 0.3f } };
         static readonly GunPool military = new GunPool { ids = new[] { "smg_militar", "fuzil_ak", "fuzil_m4", "fuzil_dmr", "metralhadora", "sniper_50", "lanca_chamas", "bazuca_quadrupla", "minigun", "railgun" }, weights = new[] { 2.4f, 2f, 2f, 1f, 0.7f, 0.45f, 0.07f, 0.045f, 0.05f, 0.03f } };
+        static readonly GunPool barracks = new GunPool { ids = new[] { "smg_militar", "fuzil_ak", "fuzil_m4", "fuzil_dmr", "metralhadora" }, weights = new[] { 2.4f, 2f, 2f, 1f, 0.7f } };
         static readonly GunPool armory = new GunPool { ids = new[] { "escopeta_pump", "smg", "rifle_patrulha", "carabina_9mm", "pistola", "awp" }, weights = new[] { 2.3f, 2.1f, 2f, 1.7f, 1.3f, 0.5f } };
         static readonly GunPool forbidden = new GunPool { ids = new[] { "railgun", "minigun", "lanca_chamas", "bazuca_quadrupla" }, weights = new[] { 1f, 1f, 1.3f, 0.8f } };
         static readonly GunPool heavy = new GunPool { ids = new[] { "sniper_50", "metralhadora", "fuzil_dmr", "awp" }, weights = new[] { 1f, 1.2f, 1f, 0.8f } };
@@ -247,7 +248,7 @@ namespace Ilhado.EditorTools
                     Add(t, "mira_holografica", 1, 1, 2f);
                     break;
                 case LootTag.Military:
-                    Guns(t, 0.7f, military, map);
+                    Guns(t, 0.7f, barracks, map);
                     Ammo(t, 25f, 0.3f, 0.65f, military);
                     Add(t, "granada", 1, 1, 3.5f);
                     Add(t, "c4", 1, 1, 0.3f);
@@ -739,7 +740,7 @@ namespace Ilhado.EditorTools
                 case "bossarena":
                     bool arena = kind == "bossarena";
                     t.rolls = arena ? new Vector2Int(4, 6) : new Vector2Int(3, 5);
-                    Guns(t, arena ? 6f : 3.2f, military, map);
+                    Guns(t, arena ? 6f : 3.2f, arena ? military : barracks, map);
                     Ammo(t, 28f, 0.4f, 0.85f, military);
                     Add(t, "granada", 1, 2, 10f);
                     Add(t, "c4", 1, 1, arena ? 3f : 1.2f);
