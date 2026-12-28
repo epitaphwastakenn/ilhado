@@ -496,6 +496,7 @@ def nervura(b, pts, larg=0.2, alto=0.2, cor='CastleStoneLight', camada='d', soli
         for i in range(3):
             f = k.quad(a[i], c[i], c[i + 1], a[i + 1], cor)
             faces.append((f, (a[i] + c[i + 1]) / 2 - (a[0] + a[3] + c[0] + c[3]) / 4))
+    for ponta, vizinha in ((linhas[0], linhas[1]), (linhas[-1], linhas[-2])): faces.append((k.quad(*ponta, cor), ponta[0] + ponta[3] - vizinha[0] - vizinha[3]))
     m = k.stack[-1].to_3x3()
     for f, fora in faces:
         f.normal_update()

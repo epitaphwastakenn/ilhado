@@ -183,21 +183,21 @@ def cripta():
     area('cripta_tumbas', (x0 + x1) / 2, chao, (z0 + z1) / 2, x1 - x0, 8, z1 - z0)
 
 
-def tunel(b, a, c, w=2.2, y=chao, h=2.9, seed=1, aberto=(False, False), furos_e=(), furos_d=()):
+def tunel(b, a, c, w=2.2, y=chao, h=2.9, seed=1, aberto=(False, False), furos_e=(), furos_d=(), cruza=(0.0, 0.0)):
     L = math.dist(a, c)
     with b.frame(a[0], 0, a[1], vento(a, c)):
         muro(b, (0, w / 2 + 0.2), (L, w / 2 + 0.2), y - 0.4, h + 0.7, 0.4, furos_e, fora='caverna', dentro='cripta', seed=seed, lados='d', solido=True)
         muro(b, (L, -w / 2 - 0.2), (0, -w / 2 - 0.2), y - 0.4, h + 0.7, 0.4, furos_d, fora='caverna', dentro='cripta', seed=seed + 1, lados='d', solido=True)
         laje(b, 0, L, -w / 2, w / 2, y, 0.6, 'CavernRock', piso='cripta', seed=seed, sem_teto=True)
-        berco(b, 0, L, -w / 2, w / 2, y + h - 0.7, 0.75, 'x', 'CavernRock', 'CastleStoneDark', 6, 3.2)
+        berco(b, cruza[0], L - cruza[1], -w / 2, w / 2, y + h - 0.7, 0.75, 'x', 'CavernRock', 'CastleStoneDark', 6, 3.2)
         b.solido(0, y + h + 0.05, -w / 2 - 0.4, L, y + h + 0.3, w / 2 + 0.4)
 
 
 def passagem():
     b = bloco('passagem')
     x0 = tumba[0]
-    tunel(b, (x0 - 0.2, seg_z), (eixo_seg + 1.1, seg_z), seed=701)
-    tunel(b, (eixo_seg, seg_z - 1.1), (eixo_seg, sz_ + sr - 0.3), seed=711)
+    tunel(b, (x0 - 0.2, seg_z), (eixo_seg + 1.1, seg_z), seed=701, cruza=(0.0, 2.2))
+    tunel(b, (eixo_seg, seg_z - 1.1), (eixo_seg, sz_ + sr - 0.3), seed=711, cruza=(2.2, 0.0))
     muro(b, (eixo_seg - 1.3, seg_z - 1.1), (eixo_seg - 1.3, seg_z + 1.3), chao - 0.4, 3.6, 0.4, [(1.1, 1.9, chao, chao + 2.7, 'arco')], fora='cripta', dentro='cripta', seed=721, lados='fd')
     escada_rei(b)
     muro(b, (eixo_seg - 1.1, seg_z + 1.3), (eixo_seg + 1.2, seg_z + 1.3), chao - 0.4, 3.6, 0.4, fora='caverna', dentro='cripta', seed=722, lados='d')
