@@ -141,6 +141,7 @@ def torre():
             with n.frame(0, 0, 0, i * 30): n.gn.quad((-1.2, 19.75, 5.52), (1.2, 19.75, 5.52), (1.2, 21.4, 5.52), (-1.2, 21.4, 5.52), 'TorchGlow')
     o.depois.append(faz)
     o.vistas += [('longe', (-34, 1.8, -40), (0, 12, 0), 24), ('norte', (20, 1.8, 30), (0, 12, 0), 22), ('cabine', (3.4, 20.4, 0.6), (-4, 19.6, -2), 14), ('varanda', (0.6, 20.4, 6.7), (6, 19.4, 1), 14)]
+    o.saque_nas_salas({'torre/radio': ('Office', 4), 'torre/cabine': ('Office', 3)})
     o.termina()
 
 

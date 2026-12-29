@@ -20,9 +20,9 @@ namespace Ilhado
 
         static Vector2 Into(Vector2 forward, float x, float z) => new Vector2(forward.y, -forward.x) * x + forward * z;
 
-        bool Mirrored(PoiRule rule, int ordinal) => settings.biome == Biome.Cavern ? terrain.shape != null && terrain.shape.cavernMirrored : (WorldNoise.Combine(settings.seed, WorldNoise.StableHash(rule.layouts[0]) ^ ordinal * 977) & 8) != 0;
+        bool mirrored => settings.biome == Biome.Cavern && terrain.shape != null && terrain.shape.cavernMirrored;
 
-        AbismoSet Chosen(PoiRule rule, int ordinal) => rule.fitted ? AbismoLibrary.ChooseSet(rule.layouts[0], WorldNoise.Combine(settings.seed, 9103 + ordinal * 131 + (int)rule.kind), Mirrored(rule, ordinal)) : null;
+        AbismoSet Chosen(PoiRule rule, int ordinal) => rule.fitted ? AbismoLibrary.ChooseSet(rule.layouts[0], WorldNoise.Combine(settings.seed, 9103 + ordinal * 131 + (int)rule.kind), mirrored) : null;
 
         bool EvaluatePiece(AbismoSet set, float radius, Vector2 center, float reliefLimit, int pass, out Probe probe)
         {

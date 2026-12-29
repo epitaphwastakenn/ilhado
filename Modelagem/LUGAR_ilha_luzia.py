@@ -337,6 +337,7 @@ def santa_luzia():
     o.posto(-5.0, 13.2, 0, 'convidado', y=praca)
     poucos_postos(o, (('igreja', 'cripta'), ('igreja', 'nave'), ('igreja', 'mirante'), ('igreja', 'cemiterio'), ('igreja', 'largo'), ('coronel', 'salao'), ('atelie', 'oficina'), ('botequim', 'bar')), 1)
     o.vistas += [('chegada', (-3.5, 1.9, 63), (2, 9, 20)), ('ladeira', (*(lambda q: (q[0], float(sobe(24)) + 1.7, q[1]))(ponto(24)),), (-6, 13, 0)), ('largo', (-6, praca + 1.7, 15.5), (-6, 19, -16)), ('igreja', (6, largo + 1.7, 0.2), (-7, 20, -20)), ('leste', (62, 14, 20), (-4, 9, 0)), ('oeste', (-66, 12, 10), (-4, 9, 0)), ('sul', (-20, 16, -78), (-4, 10, -10)), ('alto_norte', (30, 52, 84), (0, 4, 4)), ('longe', (40, 6, 190), (-2, 12, 0), 45), ('mirante', (-9.75, igreja + 10.55, -17.35), (4, 3, 40)), ('sino', (12, igreja + 17.4, -2), (-4, 18, -20)), ('praca', (-1.5, praca + 1.7, 9.2), (-14, 8, 12)), ('ladeira_desce', (*(lambda q: (q[0], float(sobe(46)) + 1.8, q[1]))(ponto(46)),), (*(lambda q: (q[0], float(sobe(20)) + 2.0, q[1]))(ponto(20)),))]
+    o.saque_nas_salas({'venda/venda': ('Market', 8), 'padaria/padaria': ('Kitchen', 4), 'padaria/forno': ('Kitchen', 4), 'coronel/cozinha': ('Kitchen', 5), 'coronel/cofre': ('Military', 2), 'igreja/cripta': ('General', 4), 'igreja/sacristia': ('Church', 3)})
     o.termina()
 
 

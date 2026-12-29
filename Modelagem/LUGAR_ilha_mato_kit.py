@@ -175,8 +175,7 @@ def coloca(o, *itens):
 
 
 def poste(o, x, z, yaw=0, moderno=True, forca=2.2):
-    o.poe('p_poste_praca' if moderno else 'lanterna_poste', x, z, yaw)
-    if moderno: o.depois.append(lambda: luz(bloco('postes'), x, o.terreno(x, z) + 3.5, z, 'TorchGlow', 12, forca))
+    o.poe('p_poste_praca' if moderno else 'lanterna_poste', x, z, yaw, **(dict(alcance=12, forca=forca * 1.4) if moderno else {}))
 
 
 def franja_palha(c, x0, x1, y, z, yaw=0, h=0.34, semente=1):

@@ -31,13 +31,13 @@ namespace Ilhado
 
         static readonly Place[] island =
         {
-            new Place { kind = PoiKind.Town, pieces = new[] { "porto" }, names = new[] { "Porto Coqueiro" }, loot = 330, crates = 14 },
-            new Place { kind = PoiKind.Airfield, pieces = new[] { "aeroporto" }, names = new[] { "Aeroporto Coqueiro" }, beside = "porto", besideDistance = 260f, loot = 130, crates = 6 },
-            new Place { kind = PoiKind.Military, pieces = new[] { "base_naval" }, names = new[] { "Base Naval" }, apart = "porto", apartDistance = 330f, loot = 130, crates = 7 },
+            new Place { kind = PoiKind.Town, pieces = new[] { "porto" }, names = new[] { "Porto Coqueiro" }, loot = 298, crates = 14 },
+            new Place { kind = PoiKind.Airfield, pieces = new[] { "aeroporto" }, names = new[] { "Aeroporto Coqueiro" }, beside = "porto", besideDistance = 260f, loot = 112, crates = 6 },
+            new Place { kind = PoiKind.Military, pieces = new[] { "base_naval" }, names = new[] { "Base Naval" }, apart = "porto", apartDistance = 330f, loot = 116, crates = 7 },
             new Place { kind = PoiKind.Military, pieces = new[] { "quartel_norte" }, names = new[] { "Quartel do Norte" }, high = 0.45f, loot = 60, crates = 3 },
-            new Place { kind = PoiKind.Village, pieces = new[] { "santa_luzia" }, names = new[] { "Santa Luzia" }, loot = 110, crates = 2 },
-            new Place { kind = PoiKind.Village, pieces = new[] { "balneario" }, names = new[] { "Balneário São Bento" }, apart = "base_naval", apartDistance = 380f, loot = 110, crates = 2 },
-            new Place { kind = PoiKind.Village, pieces = new[] { "vila_pescadores" }, names = new[] { "Vila dos Pescadores" }, loot = 110, crates = 2 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "santa_luzia" }, names = new[] { "Santa Luzia" }, loot = 100, crates = 2 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "balneario" }, names = new[] { "Balneário São Bento" }, apart = "base_naval", apartDistance = 380f, loot = 100, crates = 2 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "vila_pescadores" }, names = new[] { "Vila dos Pescadores" }, loot = 100, crates = 2 },
             new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_palmeiral" }, names = new[] { "Fazenda Palmeiral" }, loot = 48, crates = 1 },
             new Place { kind = PoiKind.Farm, pieces = new[] { "sitio_boa_vista" }, names = new[] { "Sítio Boa Vista" }, loot = 42, crates = 1 },
             new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_morro" }, names = new[] { "Fazenda do Morro" }, high = 0.1f, loot = 42, crates = 1 },
@@ -49,9 +49,9 @@ namespace Ilhado
             new Place { kind = PoiKind.Trader, pieces = new[] { "posto_ze" }, names = new[] { "Posto do Zé" }, beside = "porto", besideDistance = 300f, loot = 6, crates = 0 },
             new Place { kind = PoiKind.Landmark, pieces = new[] { "farol_ilha" }, names = new[] { "Farol" }, high = 0.4f, sea = 74f, loot = 20, crates = 1 },
             new Place { kind = PoiKind.FishingCamp, pieces = new[] { "pesqueiro_a", "pesqueiro_b", "pesqueiro_c" }, names = new[] { "Rancho do Pescador", "Ponta da Rede", "Pesqueiro da Barra" }, loot = 14, crates = 1 },
-            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d", "ninho_e" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal", "Ossada" }, loot = 14, crates = 1 },
-            new Place { kind = PoiKind.SurvivorCamp, pieces = new[] { "abrigo_a", "abrigo_b", "abrigo_c", "abrigo_d" }, names = new[] { "Acampamento Abandonado", "Refúgio da Mata", "Abrigo dos Sobreviventes", "Clareira do Rádio", "Acampamento da Trilha" }, loot = 14, crates = 1 },
-            new Place { kind = PoiKind.Cabin, pieces = new[] { "cabana_a", "cabana_b", "cabana_c", "cabana_d", "cabana_e", "cabana_f" }, names = new[] { "Cabana do Pescador", "Casa da Colina", "Refúgio do Mangue", "Cabana do Eremita", "Casa do Lago", "Chalé da Mata", "Cabana do Caçador", "Casa da Praia" }, loot = 14, crates = 1 }
+            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d", "ninho_e" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal", "Gruta Verde" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.SurvivorCamp, pieces = new[] { "abrigo_a", "abrigo_b", "abrigo_c", "abrigo_d", "abrigo_a" }, names = new[] { "Ônibus do Centro", "Refúgio da Mata", "Abrigo do Barco Virado", "Circo Estrela do Sul", "Acampamento da Trilha" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.Cabin, pieces = new[] { "cabana_a", "cabana_b", "cabana_c", "cabana_d", "cabana_e", "cabana_f", "cabana_a", "cabana_c" }, names = new[] { "Cabana do Caçador", "Casa da Colina", "Casa da Dona Ceiça", "Chalé Serenata", "Ateliê da Magnólia", "Parque da Ilha", "Cabana do Eremita", "Refúgio do Mangue" }, loot = 14, crates = 1 }
         };
 
         public static bool Fits(Biome biome) => biome == Biome.Island || biome == Biome.Tundra || biome == Biome.Desert;

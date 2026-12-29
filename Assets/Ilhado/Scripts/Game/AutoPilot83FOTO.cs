@@ -462,6 +462,7 @@ namespace Ilhado
                 if (found.Count == 0) answer.Append("aviso=sem ponto livre para ver ").Append(near.goal.name).Append(" de perto\n");
                 order.views.AddRange(found);
             }
+            if (order.Word("chegadas", "0") == "1" && where == "mundo") order.views.InsertRange(0, Arrivals(stand, side));
             player.motor.pinned = false;
             for (int i = 0; i < order.views.Count; i++)
             {
@@ -776,6 +777,66 @@ namespace Ilhado
                 }
             }
             return chosen;
+        }
+
+        static List<View> Arrivals(AbismoStand stand, float side)
+        {
+            var views = new List<View>();
+            PoiSite site = Game.pois.siteList[stand.poi];
+            float reach = site.info.radius;
+            Vector3 heart = site.info.position + Vector3.up * 3f;
+            void Add(string name, Vector3 eye, Vector3 look, float field)
+            {
+                Vector3 from = stand.Local(eye);
+                Vector3 to = stand.Local(look);
+                views.Add(new View { name = name, eye = new Vector3(from.x * side, from.y, from.z), look = new Vector3(to.x * side, to.y, to.z), field = field });
+            }
+            Vector3 Floor(Vector2 point, float up) => new Vector3(point.x, Mathf.Max(Game.terrain.GetHeight(point.x, point.y), Game.terrain.seaLevel) + up, point.y);
+            int gate = 0;
+            foreach (RoadLine line in Game.pois.roadNetwork.lines)
+            {
+                if (line.site >= 0 || line.startSite != stand.poi && line.endSite != stand.poi) continue;
+                bool starts = line.startSite == stand.poi;
+                int last = line.points.Length - 1;
+                foreach (float back in new[] { 55f, 14f })
+                {
+                    float at = starts ? back : line.along[last] - back;
+                    int k = 0;
+                    while (k < last && line.along[k] < at) k++;
+                    Vector2 point = line.points[k];
+                    Vector2 mouth = line.points[starts ? 0 : last];
+                    Add($"e{gate}_{back:0}", Floor(point, eyeHeight), Floor(mouth, 2f) + (new Vector3(site.center.x - mouth.x, 0f, site.center.y - mouth.y)).normalized * 10f, 70f);
+                }
+                gate++;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float turn = (site.yaw + 45f + i * 90f) * Mathf.Deg2Rad;
+                var way = new Vector2(Mathf.Sin(turn), Mathf.Cos(turn));
+                Add("m" + i, Floor(site.center + way * (reach + 14f), eyeHeight), heart, 75f);
+                Vector2 rim = site.center + way * (reach + 1f);
+                var along = new Vector2(way.y, -way.x);
+                Add("b" + i, Floor(rim - along * 14f + way * 4f, 4f), Floor(rim + along * 12f - way * 3f, 0f), 70f);
+            }
+            var far = new List<KeyValuePair<float, Vector3>>();
+            for (int i = 0; i < 24; i++)
+            {
+                float turn = i * 15f * Mathf.Deg2Rad;
+                Vector3 eye = Floor(site.center + new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * (reach + 170f), 3f);
+                float worst = 0f;
+                for (float share = 0.05f; share < 0.8f; share += 0.05f) worst = Mathf.Max(worst, Game.terrain.GetHeight(Mathf.Lerp(eye.x, heart.x, share), Mathf.Lerp(eye.z, heart.z, share)) - Mathf.Lerp(eye.y, heart.y, share));
+                far.Add(new KeyValuePair<float, Vector3>(worst, eye));
+            }
+            far.Sort((a, b) => a.Key.CompareTo(b.Key));
+            Add("l0", far[0].Value, heart, 45f);
+            KeyValuePair<float, Vector3> other = far.Find(one => Vector3.Angle(one.Value - heart, far[0].Value - heart) > 80f);
+            if (other.Value != Vector3.zero) Add("l1", other.Value + Vector3.up * 14f, heart, 45f);
+            for (int i = 0; i < 2; i++)
+            {
+                float turn = (site.yaw + 30f + i * 180f) * Mathf.Deg2Rad;
+                Add("a" + i, heart + new Vector3(Mathf.Sin(turn) * reach * 1.25f, reach * 0.95f, Mathf.Cos(turn) * reach * 1.25f), heart, 60f);
+            }
+            return views;
         }
 
         static bool Clear(Vector3 eye, Mark goal, AbismoStand stand, float side)

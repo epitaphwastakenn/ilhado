@@ -154,7 +154,6 @@ def torre_vigia_ilha():
     sitio(o, 'nivelado', 20, 10)
     portao(o, 0, 19.5, 0, 4)
     ronda(o, (0, 0, 17), (0, 0, 10), (-5, 0, 8), (4, 0, 7))
-    espelha(o)
     o.vistas += [('chegada', (3, 1.8, 26), (0, 12, -3), 17), ('longe', (30, 6, 44), (0, 10, 0), 24), ('heliponto', (2, 9, 20), (9, 0, 8))]
     o.termina()
 

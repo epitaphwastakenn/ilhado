@@ -473,6 +473,8 @@ def ninho_e():
         luz(b, x, 0.9, z, 'LumeCyan', 6, 1.1)
     o.depois.append(fonte)
     sala.luz(-0.6, 3.0, -0.4, 'BorealGreen', 9, 1.5)
+    o.depois.append(lambda: [luz(bloco('frente'), x, 1.7, z, cor, 13, 2.6, 0.03, 0.4) for x, z, cor in ((-3.6, 4.6, 'BorealGreen'), (1.9, 4.8, 'LumeTeal'), (8.4, 4.4, 'BorealGreen'))])
+    o.depois.append(lambda: [flora(bloco('frente'), nome, x, 0.0, z, g, s, 'medio', solido=False, cores_=cores_de(nome), luzes=0) for nome, x, z, g, s in (('miudo_a', -3.7, 3.7, 0, 2.2), ('miudo_c', 2.0, 3.6, 70, 2.2), ('jovem_a', 9.6, 2.9, 20, 1.0))])
     lado.luz(8.0, 2.0, -2.0, 'BorealGreen', 7, 1.3)
     sala.poe('mato_roupas', -3.4, -0.4, 30, semente=2)
     o.caixa(sala, 'farmacia', -4.2, -3.6, 90)

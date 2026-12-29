@@ -240,6 +240,9 @@ def entrada(o):
     c.janela('guarita', 'l', 0, 2.4, 1.3, 1.1, **reta)
     c.solido(-3.0, 3.0, -3.0, 3.0, 3.6, 3.95, 'Hazard', fora=True)
     q.encosta('mesa_escritorio', 'n', 0.6)
+    q.poe('cadeira_escritorio', 0.6, 0.85, 0)
+    q.encosta('arquivo_aco', 'n', 1.75)
+    q.encosta('relogio_parede', 'n', -1.0, 2.2)
     luzes(q, (0, 0), alcance=7)
     q.saque(1.2, -1.4, 'Office', 0.6)
     q.posto(0.2, -0.6, 90, 'guarda', 7)
@@ -269,6 +272,9 @@ def dentro(o, c):
     luzes(q, (15.6, 22.4), cor='PlasterCream', alcance=8)
     q.poe('caixas_militares', 13.0, 25.2, 0)
     q.poe('mesa_escritorio', 15.4, 20.6, 180)
+    q.poe('cadeira_escritorio', 15.4, 21.5, 180)
+    q.encosta('arara_fuzis', 'n', 15.6)
+    q.encosta('nav_quadro_turno', 'o', 20.0, 1.0)
     q.caixa_saque('militar', 's', 18.2)
     q.saque(17.8, 24.4, 'Military', 0.6)
     q.posto(15.8, 23.4, 0, 'guarda', 9)
@@ -419,6 +425,7 @@ def quartel():
     ronda(o, *[(x, 0.06, z) for x, z in ((36, 0), (28, 0), (20, 0), (13, 10), (4, 12), (-4, 4), (14, -12), (14, -20), (8, -26))])
     for x, z, w, d, cor in ((0, -8, 17, 17, 'EyeWhite'), (25, -23, 21, 12, 'OliveDark'), (-29.5, 16, 9, 9, 'ConcreteDark'), (15.6, 22.4, 9, 9, 'ConcreteDark')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 1 if cor == 'EyeWhite' else 0, d)
     o.vistas += [('chegada', (52, 1.9, 2), (0, 6, -8), 18), ('norte', (6, 1.8, 44), (0, 6, -8), 18), ('sul', (-22, 1.8, -52), (-6, 6, -20), 18), ('cupula', (4.6, 8.4, -4.2), (-1.4, 10.6, -10.4), 13), ('cupula_vista', (-1.0, 8.4, -4.0), (3.6, 7.8, 24), 14), ('trincheira', (-22.6, 0.5, 16.2), (-9, -0.2, 16.4), 14), ('trincheira_2', (-9.0, 0.5, 22.4), (10, 0.0, 22.3), 14), ('patio', (30, 1.8, -10.6), (4, 4.6, -8), 16), ('garagem', (18, 1.8, -8.4), (25, 2.4, -22), 16), ('alto_60', (46, 30, 42), (0, 2, -6), 18), ('alto_150', (100, 48, 100), (0, 4, -6), 30)]
+    o.saque_nas_salas({'linha/casamata_o': ('Military', 3), 'linha/casamata_l': ('Military', 3), 'linha/abrigo': ('Bedroom', 5), 'linha/arsenal': ('Military', 8), 'linha/radar': ('Office', 4), 'garagem/vagas': ('Garage', 4), 'garagem/oficina': ('Tools', 3)})
     o.termina()
 
 

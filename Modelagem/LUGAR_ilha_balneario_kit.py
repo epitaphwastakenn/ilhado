@@ -106,6 +106,7 @@ def sol80(b, x, y, z, r, cores=('ClothYellow', 'ClothOrange', 'ClothPink'), cama
         y0, y1 = -r * 0.2 + k * r * 0.2, -r * 0.2 + k * r * 0.2 + r * (0.17 if k < 3 else 0.2)
         w = lambda h: math.sqrt(max(0.0, r * r - h * h))
         getattr(b, camada).quad((x - w(y0), y + y0, z), (x + w(y0), y + y0, z), (x + w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z), (x - w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z), cores[2 - k // 2])
+        if camada == 'g': b.gn.quad((x - w(y0), y + y0, z + 0.03), (x + w(y0), y + y0, z + 0.03), (x + w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z + 0.03), (x - w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z + 0.03), cores[2 - k // 2])
 
 
 def calcada80(o, pts, w, y=0.05, cores=('PlasterPeach', 'PlasterPink'), passo=1.3, borda='White'):

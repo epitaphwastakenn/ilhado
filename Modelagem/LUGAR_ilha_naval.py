@@ -415,6 +415,9 @@ def portaria(o):
     a.encosta('mesa_escritorio', 'o', 0.4)
     a.poe('cadeira_escritorio', -9.2, 0.4, -90)
     a.encosta('relogio_parede', 'o', -2.6, 2.2)
+    a.encosta('arquivo_aco', 'o', -1.2)
+    a.encosta('armario_vestiario', 's', -9.7)
+    a.encosta('bebedouro', 's', -6.0)
     luzes(a, (-7.8, -0.6))
     a.saque(-6.2, -3.2, 'Office', 0.6)
     a.posto(-7.2, -1.8, 90, 'guarda', 7)
@@ -424,6 +427,14 @@ def portaria(o):
     p.encosta('arara_fuzis', 's', 3.7)
     p.encosta('caixas_militares', 's', -0.0)
     luzes(p, (-7.4, -0.5), (-1.6, -0.5), (4.0, -0.5))
+    p.poe('nav_mesa_guerra', -4.6, -0.7, 0)
+    p.encosta('rack_servidor', 'o', 1.6)
+    p.encosta('armario_vestiario', 'o', -2.7)
+    m_ = p.poe('mesa_escritorio', 1.2, 1.2, 180)
+    o.sobre(m_, 'telefone', 0.4, 0.0)
+    o.sobre(m_, 'radio_mochila', -0.4, 0.0)
+    p.poe('cadeira_escritorio', 1.2, 0.35, 0)
+    p.poe('com_tapete', -0.9, -1.2, 90)
     p.caixa_saque('militar', 's', -3.35)
     p.saque(-6.6, -3.2, 'Military', 0.6)
     p.posto(-3.2, 1.8, 0, 'guarda', 9)
@@ -771,6 +782,7 @@ def predio(o, s):
 def fora_(o, s):
     t = s['teto_doca']
     t.poe('heliponto_mer', 0, -44, 0, livre=True)
+    for x, z, g in ((-11.4, -34.6, 130), (11.4, -34.6, 230), (-11.4, -53.4, 50), (11.4, -53.4, 310)): t.poe('holofote', x, z, g, alcance=20, forca=4.0)
     t.poe('nav_antiaereo', -12.6, -70.0, 200)
     t.poe('nav_antiaereo', 12.6, -70.0, 160)
     for x in (-13.0, 13.0): t.poe('nav_holofote_teto', x, -58.0, 180, alcance=18, forca=3.0)
@@ -889,6 +901,7 @@ def recheio(o, s):
     q.encosta('caixas_militares', 'l', -12.9)
     for x in (36.2, 37.4, 38.6): q.poe('banqueta_bar', x, -7.6, 180)
     q.encosta('civ_cartaz', 'o', -7.4, 1.2, semente=1)
+    q.poe('nav_obuses', 33.9, -9.6, 90)
     q = s['cmd_copa']
     q.encosta('maquina_refri', 'n', 37.2)
     q.encosta('quadro_avisos', 'o', -17.4, 1.0)
@@ -908,6 +921,12 @@ def recheio(o, s):
     q = s['casamata']
     q.encosta('caixas_militares', 'n', -23.5)
     q.encosta('armario_vestiario', 'l', 26.2)
+    q.encosta('arara_fuzis', 'o', 27.0)
+    m = q.poe('mesa_escritorio', -21.4, 25.4, 0)
+    o.sobre(m, 'radio_mochila', -0.4, 0.0)
+    o.sobre(m, 'caixa_municao', 0.35, 0.0)
+    q.poe('caixas_militares', -23.4, 22.7, 0, semente=1)
+    q.encosta('nav_quadro_turno', 'n', -18.9, 1.0)
     for n in ('cmd_saguao', 'cmd_armas', 'cmd_arquivo', 'cmd_enfermaria', 'cmd_radio', 'cmd_oficiais', 'cmd_gabinete', 'cmd_codigos', 'cmd_radar', 'cmd_copa', 'crise', 'segura'): conduites(s[n])
     conduites(s['cmd_guerra'], 3.9)
 
@@ -1025,6 +1044,8 @@ def interior_doca(o, c):
         escrita(b, t + '2', 13.988, 2.4, z, -90, 1.5, 'Hazard')
     escrita(b, 'SEGURANÇA EM PRIMEIRO LUGAR', 0, 4.75, -21.91, 180, 0.42, 'HullRed')
     escrita(b, 'PAIOL', 7.0, -0.95, -21.91, 180, 0.4, 'Hazard')
+    for z in (-66, -52, -38, -27):
+        for s in (-1, 1): b.marca('luz', 'PlasterCream', s * 6.4, 3.3, z, 0, 15, 1.7, 1.5)
 
 
 def interior_subsolo(o, c):
@@ -1114,6 +1135,7 @@ def base():
     ronda(o, *[(x, 0.1, z) for x, z in ((0, 58), (0, 48), (0, 38), (2, 28), (2, 18), (2, 8), (2, -2), (-10, -2), (18, 12), (18, 22), (18, 32), (-22, 34))])
     for x, z, w, d, cor in ((0, -47, 34, 54, 'ConcreteDark'), (32, -14, 23, 19, 'MetalPlateDark'), (-42, 7, 29, 14, 'MetalPlate'), (34, 25, 24, 17, 'MetalPlateDark'), (0, 64, 22, 8, 'ConcreteDark')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 0, d)
     o.vistas += [('chegada', (3, 1.8, 92), (0, 4, 60), 18), ('patio', (-3.2, 1.9, 34), (6, 4.4, -12), 15), ('patio_oeste', (-10, 1.9, 9), (-46, 3.4, 9), 16), ('treino', (-34, 1.9, 27), (-56, 1.6, 20), 16), ('helices', (4.6, 1.9, -23.4), (-0.4, -1.4, -30), 14), ('do_mar', (30, -2.6, -130), (0, 3, -60), 22), ('portal', (0, -3.0, -92), (0, 0, -60), 20), ('doca_norte', (6.5, 1.9, -23.2), (-1, -0.6, -50), 14), ('doca_sul', (-11.6, 1.9, -71.4), (2, -0.5, -40), 14), ('sub_convés'.replace('é', 'e'), (1.8, 1.9, -62), (-0.5, 1.4, -40), 14), ('doca_baixo', (-8.2, -1.5, -40.5), (0, -1.6, -28), 14), ('heliponto', (15, 10, -24), (-4, 8.6, -50), 16), ('do_comando', (22, 13.6, -22), (-6, 7, -50), 16), ('lancha', (-30, 1.8, -25.5), (-44, -2.6, -39), 18), ('alto_60', (60, 26, 60), (0, 0, -10), 18), ('alto_200', (120, 60, -170), (0, 0, -10), 30)]
+    o.saque_nas_salas({'base/paiol': ('Military', 11), 'base/cmd_armas': ('Military', 6), 'base/casamata': ('Military', 3), 'base/segura': ('Military', 4), 'base/doca': ('Military', 8), 'base/crise': ('Office', 4), 'sub/torpedos': ('Military', 3), 'quartel/aloj_a': ('Bedroom', 5), 'base/cmd_radio': ('Office', 4), 'quartel/banho': ('Bathroom', 3), 'quartel/cozinha': ('Kitchen', 7), 'quartel/refeitorio': ('Kitchen', 3), 'portaria/ponte_alta': ('Military', 3), 'portaria/guarda_o': ('Office', 2), 'base/cmd_enfermaria': ('Pharmacy', 3), 'base/bombas': ('Tools', 4), 'oficina/hangar': ('Tools', 5)})
     o.termina()
 
 

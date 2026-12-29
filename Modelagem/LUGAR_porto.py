@@ -21,17 +21,15 @@ pecas = {
 casas = [('casa_a', -15.2, 68, 90), ('casa_c', -81.2, 10, -90), ('casa_d', 81.2, 10, 90), ('casa_c', 50, 93.4, 180), ('casa_d', -34, 93.9, 180), ('casa_a', -50, 93.4, 180), ('casa_b', 86, 48, 180), ('casa_a', 81.2, -7.5, 90), ('casa_b', -81.2, -7.5, -90), ('casa_c', -91, 47, 180)]
 
 
-def arquivo(nome): return next((n for n in (nome, 'porto_' + nome) if os.path.exists(os.path.join(root, 'Assets', 'Ilhado', 'Modelos', 'ILHA', n + '.bytes'))), None)
+def arquivo(nome): return 'porto_' + nome if nome.startswith('casa_') or nome in ('armazem', 'capitania', 'guindaste') else nome
 
 
 def junta(o):
     for nome, (x, z, yaw, w, d, h, cor, y) in pecas.items():
-        if arquivo(nome): o.peca(arquivo(nome), x, z, yaw, *((w, d) if nome not in ('navio', 'guindaste') else ()), y=y)
-        else: massa(o, nome, x, z, yaw, w, d, h, cor, y)
+        o.peca(arquivo(nome), x, z, yaw, *((w, d) if nome not in ('navio', 'guindaste') else ()), y=y)
         o.ponto(None, 'marca', 'RoofTile', x, 0, z, yaw, w * 0.9, 0, d * 0.9)
     for i, (nome, x, z, yaw) in enumerate(casas):
-        if arquivo(nome): o.peca(arquivo(nome), x, z, yaw, 12, 12, y=0.0)
-        else: massa(o, '%s_%d' % (nome, i), x, z, yaw, 11, 11, 5.5, ('PlasterPink', 'PlasterSky', 'PlasterMint', 'PlasterOchre')[i % 4])
+        o.peca(arquivo(nome), x, z, yaw, 12, 12, y=0.0)
         o.ponto(None, 'marca', 'RoofTileDark', x, 0, z, yaw, 10, 0, 10)
 
 
@@ -405,7 +403,6 @@ def porto():
     portao(o, -70, 81.5, -62, 6.5, 'noroeste')
     o.ponto(None, 'vista', 'chegada', 2.5, 1.8, 104, 183)
     o.vistas += [('chegada', (2.5, 1.9, 108), (4, 7, 0)), ('chegada_larga', (2.5, 5, 138), (8, 6, 30), 17), ('escadinha', (-1, 1.8, -47), (0, -2.4, -52)), ('nado', (24, -1.9, -58), (23, -1.6, -50)), ('pier_', (43, 1.8, -53), (42, 1.6, -84)), ('hotel', (32, 1.8, -12), (50, 8, 4)), ('guindaste', (-1, 1.8, -29), (-15, 11, -42)), ('labirinto', (-76.8, 1.8, -33.6), (-60, 1.4, -39)), ('rua_leste', (89, 1.8, 26), (92, 2.4, -10)), ('rua_cima', (60, 1.8, 82), (0, 3, 84)), ('hospital', (-24, 1.8, 41), (-50, 5, 56)), ('patio_policia', (29, 2, 77), (14, 1, 66)), ('avenida', (-6.5, 1.9, 58), (3, 5, 0)), ('mar', (10, 6, -115), (0, 6, 0)), ('cais_leste', (90, 2, -30), (0, 3, -46)), ('cais_oeste', (-90, 2, -34), (0, 4, -42)), ('alto_mar', (60, 60, -140), (0, 0, 10)), ('alto_norte', (-50, 65, 150), (0, 0, 10)), ('planta', (0.5, 215, 5), (0, 0, 5)), ('orla', (-84, 2, -24), (0, 5, -10)), ('praca', (-18, 1.9, 26), (12, 3, -14))]
-    espelha(o)
     o.termina()
 
 

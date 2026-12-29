@@ -184,6 +184,7 @@ def sobrado_b():
     quintal.saque(2.4, -6.0, 'Outdoor')
     varanda.poe('com_cadeira_bar', -6.3, -5.0, 0)
     o.vistas += [('rua', (6, 1.8, 19), (0, 4, 3)), ('lado', (-15, 2.0, 12), (-3, 4, 0)), ('fundos', (11, 7, -14), (1, 2.6, -2)), ('perto', (0.6, 1.7, 12), (0.6, 3.0, 6))]
+    o.saque_nas_salas({'casa/mercearia': ('Market', 8), 'casa/estoque': ('Market', 5)})
     o.termina()
 
 

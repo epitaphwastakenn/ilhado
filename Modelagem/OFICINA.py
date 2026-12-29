@@ -346,7 +346,22 @@ class Obra:
                 w, d = (s.caixa[3] * 2, s.caixa[3] * 2) if c.polar else (s.caixa[1] - s.caixa[0], s.caixa[3] - s.caixa[2])
                 area(s.bloco, *p, w, s.h, d, c.yaw)
 
-    def janelas_da_noite(self, chance=0.55):
+    def saque_nas_salas(self, salas):
+        for nome, (tag, n) in salas.items():
+            corpo, sala = nome.split('/')
+            s = next(c for c in self.corpos if c.nome == corpo).salas[sala]
+            x, z = s.centro
+            w, d = (s.caixa[3] * 1.35, s.caixa[3] * 1.35) if s.c.polar else (s.caixa[1] - s.caixa[0] - 0.8, s.caixa[3] - s.caixa[2] - 0.8)
+            self.ponto(s if not s.c.polar else None, 'sala', tag, *((x, s.y, z) if not s.c.polar else s.c.mundo(0, s.y, 0)), 0, w, n, d)
+
+    def postes_da_noite(self):
+        for q in self.itens:
+            if q.tipo != 'peca' or q.sala and not q.sala.ceu or chama_de(q.nome) is None or q.nome.startswith(tocha_de + fogo_de): continue
+            x, y, z = chama_de(q.nome)
+            with bloco('postes_noite').frame(*((q.corpo.x, q.corpo.y0, q.corpo.z, q.corpo.yaw) if q.corpo else (0, 0, 0, 0))) as b, b.frame(q.x, q.y, q.z, q.yaw): b.gn.tube((x, y - 0.24, z), (x, y + 0.24, z), 0.24, 0.17, 6, q.op.get('cor', (brilho_de(q.nome) or ('TorchGlow',))[0]))
+
+    def janelas_da_noite(self, chance=0.7):
+        self.postes_da_noite()
         for c in self.corpos:
             for f in c.furadas:
                 s = c.salas.get(f['de'])

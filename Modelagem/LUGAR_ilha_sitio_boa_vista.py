@@ -119,12 +119,17 @@ def silos(o):
     base.poe('saco_farinha', 0.4, -0.6)
     base.poe(sacos_, 0.9, 0.6, 100)
     base.poe('caixote', -1.7, 0.3, 25)
+    base.poe('ic_balanca_saca', 1.4, -0.9, 200)
+    base.poe('ic_fardo', -2.5, -0.9, 80, livre=True)
     arandela(a, 0.95, 2.7, 4.05, 0, 11, 1.5)
     arandela(d, 0, 3.4, 3.55, 0, 12, 1.5)
     meio.poe('caixote', 0.2, 0.5, 20)
     meio.poe('saco_farinha', -0.8, -0.3)
     for s_ in (base, meio, topo): s_.luz(0, 1.9, 0, 'PlasterCream', 9, 1.8)
     topo.saque(0.2, 0.3, 'Hunting')
+    topo.poe('cama_palha', -1.7, 0.8, 80, livre=True)
+    topo.poe('caixote', -1.6, -1.2, 15, livre=True)
+    topo.poe(sacos_, 1.4, -1.3, 60, livre=True)
     meio.saque(-0.4, 1.3, 'Farm')
     gr.luz(0, 2.2, 0, 'TorchGlow', 7, 1.6)
     gr.poe('ic_serragem', -0.2, 1.7, 0)
@@ -294,6 +299,31 @@ def acude(o):
     o.vistas += [('acude', (12, 2.2, -19), (25, -0.3, -28))]
 
 
+def baia(o, x, z, yaw):
+    def faz():
+        b = bloco('baia')
+        with b.frame(x, 0, z, yaw):
+            for u in (-2.6, 0, 2.6):
+                for v, h in ((-1.2, 2.5), (1.4, 3.0)):
+                    b.k.tijolo(u - 0.09, -0.3, v - 0.09, u + 0.09, h, v + 0.09, 'WoodDark')
+                    b.solido(u - 0.12, 0, v - 0.12, u + 0.12, h, v + 0.12)
+            for v, h in ((-1.2, 2.5), (1.4, 3.0)): b.k.tijolo(-2.9, h, v - 0.08, 2.9, h + 0.16, v + 0.08, 'WoodDark')
+            topo, baixo_ = (3.24, 1.9), (2.52, -1.8)
+            cores = ('MetalPlate', 'Rust', 'SteelGrayLight')
+            for i in range(6):
+                u0, u1 = -3.1 + i * 1.034, -3.1 + (i + 1) * 1.034
+                p = [(u0, baixo_[0], baixo_[1]), (u0, topo[0], topo[1]), (u1, topo[0], topo[1]), (u1, baixo_[0], baixo_[1])]
+                b.k.quad(*p, cores[i % 3])
+                b.k.quad(*[(q[0], q[1] - 0.05, q[2]) for q in p[::-1]], 'MetalPlateDark')
+            b.casco([(u, y + d, v) for u in (-3.1, 3.1) for y, v in (topo, baixo_) for d in (-0.05, 0.02)])
+            for h in (0.55, 1.05, 1.5): b.k.tijolo(-2.6, h - 0.09, -1.32, 2.6, h + 0.09, -1.24, 'PlankDark')
+            b.solido(-2.6, 0, -1.34, 2.6, 1.6, -1.22)
+    o.depois.append(faz)
+    a = math.radians(yaw)
+    for u, v, nome, i in ((-1.3, -0.65, 'ic_cocho', 0), (1.5, -0.75, 'ic_fardo', 1)): o.poe(nome, x + u * math.cos(a) + v * math.sin(a), z - u * math.sin(a) + v * math.cos(a), yaw, semente=i, livre=True)
+    o.poe('lanterna_poste', x + 3.6 * math.cos(a) + 0.6 * math.sin(a), z - 3.6 * math.sin(a) + 0.6 * math.cos(a), yaw)
+
+
 def patio(o):
     estradinha(o, [(0, 43), (0, 32), (0, 22), (0, 12), (-1, 3), (-1, -8), (-2, -16)], 5.0, semente=11)
     chao_batido(o, [(-10, 14), (10, 12), (13, 4), (13, -14), (6, -18), (-10, -18), (-13, -4)], semente=12)
@@ -307,6 +337,11 @@ def patio(o):
     o.poe('ic_cocho', 20, 17.4, 0)
     o.poe('ic_cocho', 28.6, 22, 90, semente=1)
     o.poe('ic_rolo_feno', 14, 32, 30)
+    o.poe('ic_cocho', 24.5, 17.4, 0, semente=1)
+    o.poe('ic_cocho', 11.4, 22.5, 90)
+    for x, z, g, y, i in ((26.4, 25.6, 40, 0, 0), (25.7, 26.5, 40, 0, 1), (26.05, 26.05, 40, 0.49, 0), (24.3, 27.4, 100, 0, 1)): o.poe('ic_fardo', x, z, g, y=y, semente=i, livre=True)
+    for i, (x, z) in enumerate(((12.0, 19.4), (12.5, 19.0), (12.05, 18.55))): o.poe('ic_latao', x, z, i * 50, semente=i % 2)
+    baia(o, 21.4, 31.6, 215)
     cata_vento(o, 6.5, 6.5, 9.5, 1.8, 30)
     o.poe('ic_cocho', 6.5, 9.0, 0, semente=1)
     lavoura(o, 'milho', -17.5, 28.5, 19, 13)
@@ -341,7 +376,6 @@ def sitio_boa_vista():
     sitio(o, 'nivelado', 44, 14)
     portao(o, 0, 43, 0, 6)
     ronda(o, (0, 0, 38), (0, 0, 28), (0, 0, 18), (-2, 0, 8), (-2, 0, -2), (4, 0, -12), (-8, 0, -12), (-16, 0, -10))
-    espelha(o)
     o.vistas += [('chegada', (1.5, 1.8, 48), (-2, 5, 0)), ('aerea', (8, 30, 50), (0, 0, -6), 24), ('longe', (30, 6, 62), (0, 5, -6), 28)]
     o.termina()
 

@@ -140,6 +140,7 @@ def hangar():
         b.d.path([(3.4, 5.4, 5.0), (3.4, 5.1, 5.1), (3.4, 4.95, 5.0), (3.4, 5.05, 4.85)], 0.05, 6, 'Hazard')
     depois(c, faz)
     o.vistas += [('patio', (-16, 1.8, -34), (0, 5, 0), 22), ('dentro', (-10, 1.8, -10.6), (5, 3, 4), 15), ('alto', (13.6, 6.1, 4.4), (-6, 2.4, -5), 15), ('ponte', (-9, 6.1, -3.2), (4, 1, 2), 15), ('fundos', (-20, 1.8, 28), (0, 5, 0), 22)]
+    o.saque_nas_salas({'hangar/almoxarifado': ('Military', 3), 'hangar/oficina': ('Tools', 5), 'hangar/galpao': ('Garage', 4)})
     o.termina()
 
 

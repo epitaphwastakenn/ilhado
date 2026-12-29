@@ -29,8 +29,8 @@ namespace Ilhado
                 foreach (string name in names.Split(' ')) if (System.Enum.TryParse(name, out Swatch swatch)) table[Palette.Uv(swatch)] = family;
             }
             Add(Family.Stone, "CastleStone CastleStoneLight StoneBlock StoneDust Scree Sandstone SandstoneDark PaleRock RockLight RedRock RedRockDark");
-            Add(Family.DarkStone, "CastleStoneDark StoneBlockDark RockMid RockDark SlateRock BasaltLight Basalt BasaltDark MossRock TundraRock");
-            Add(Family.Rock, "SlateDark");
+            Add(Family.DarkStone, "CastleStoneDark StoneBlockDark BasaltLight Basalt BasaltDark TundraRock");
+            Add(Family.Rock, "SlateDark RockMid RockDark SlateRock MossRock");
             Add(Family.Plaster, "PlasterWhite PlasterCream PlasterPink PlasterSky PlasterMint PlasterOchre PlasterPeach");
             Add(Family.Paper, "Paper White Flash");
             Add(Family.Adobe, "AdobeLight AdobeDark Clay");
