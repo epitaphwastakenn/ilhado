@@ -276,6 +276,10 @@ class Lances:
             fora = self.T * lado
             a, c = Vector(self.M(s0, t, linha(s0))), Vector(self.M(s1, t, linha(s1)))
             a, c = a + (a - c).normalized() * 0.02, c + (c - a).normalized() * 0.02
+            if parede == 2 and abs(linha(s1) - self.e['y1']) < 0.3:
+                recua = min(abs(s1 - s0) * 0.5, 0.27)
+                fim = s1 - (1 if s1 > s0 else -1) * recua
+                c = Vector(self.M(fim, t, linha(fim)))
             if parede == 2: prisma(self.d, a, c, ((-0.08, -0.2), (0.01, -0.2), (0.01, 0.17), (-0.05, 0.17), (-0.08, 0.14)), fora, q['trim'], True)
             if not livre: continue
             if m in ('madeira', 'ferro'):

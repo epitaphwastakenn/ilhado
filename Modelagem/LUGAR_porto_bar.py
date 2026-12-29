@@ -10,6 +10,10 @@ def ondas(b):
                 b.d.pol([(x, y, 0.012 + l * 0.01), (x + 0.5, y, 0.012 + l * 0.01), (x + 0.42, y + 0.2, 0.012 + l * 0.01), (x + 0.25, y + 0.3, 0.012 + l * 0.01), (x + 0.1, y + 0.18, 0.012 + l * 0.01)], cor)
 
 
+def empena(b):
+    with b.frame(0, 0, 0, 90): b.k.chapa([(1.0, 4.0), (3.0, 4.0), (3.0, 4.48), (1.0, 5.35)], -7.4, 7.6, 'LabTeal')
+
+
 @predio
 def bar_do_cais():
     o = Obra('bar_do_cais', 'ILHA/')
@@ -39,7 +43,8 @@ def bar_do_cais():
     c.telhado(-7.0, 7.2, -0.6, 5.2, 7.3, 2.0, 'x', 'telha_barro', 0.55)
     for x in (-4.6, 0.0, 5.4): c.janela('quarto' if x < 3 else 'redes', 's', x, 1.5, 0.9, 1.75)
     xs = (-7.4, -4.4, -0.9, 2.5, 7.4)
-    telheiro(c, -7.4, 7.6, -6.2, -1.0, 's', 5.45, 2.98, xs, 0.2, sai=0.4)
+    telheiro(c, -7.4, 7.6, -6.2, -1.0, 's', 5.45, 2.98, xs, 0.2, sai=0.4, aba=0.0)
+    depois(c, empena)
     c.guardas.append(('madeira', [[(-7.5, 0.2, -3.1), (-7.5, 0.2, -6.1), (-1.0, 0.2, -6.1)]]))
     c.guardas.append(('madeira', [[(1.2, 0.2, -6.1), (7.5, 0.2, -6.1), (7.5, 0.2, -3.1)]]))
     pinta_portas(c, 'ClothYellow', 'PlasterSky')
@@ -81,7 +86,7 @@ def bar_do_cais():
         volta(varanda, mesa, 'ed', 'com_cadeira_bar', semente=i)
         posta(o, mesa, (('garrafas' if i else 'caneca', 0, 0),))
     varanda.poe('com_engradado', 3.4, -3.3, 0, semente=1)
-    varanda.poe('com_engradado', 3.4, -3.3, 0, y=0.34, semente=0, livre=True)
+    varanda.poe('com_engradado', 3.9, -3.3, 0, semente=0)
     varanda.poe('barril', 6.9, -3.6)
     varanda.luz(-4, 2.2, -4.6, 'TorchGlow', 8, 1.7)
     varanda.luz(4, 2.2, -4.6, 'TorchGlow', 8, 1.7)

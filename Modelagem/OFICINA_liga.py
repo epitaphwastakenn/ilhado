@@ -5,7 +5,7 @@ from OFICINA_retrato import paleta
 
 encosto = 0.02
 verde = ('Leaf', 'Grass', 'Meadow', 'Moss', 'Bark', 'Palm', 'Fern', 'Flower', 'Petal', 'Mushroom', 'Lume', 'Veil', 'Crystal', 'Blossom', 'Bush', 'Jungle', 'Crop', 'Fruit', 'Vine', 'Kelp', 'Coral')
-pontas_livres = ('trampolim', 'luneta', 'telescopio', 'nav_lancha', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'gerador', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'picadeiro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor', 'baleia', 'mostrador', 'mesa_cirurgia')
+pontas_livres = ('trampolim', 'ventilador_teto', 'cacamba', 'luneta', 'telescopio', 'nav_lancha', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'gerador', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'picadeiro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor', 'baleia', 'mostrador', 'mesa_cirurgia')
 
 
 def solo(info, X, Z):
@@ -132,7 +132,8 @@ def planas(c):
 
 def natural(c):
     v = np.array([q.startswith(verde) or q in ('BushGreen', 'TreantBark', 'Soil', 'AshBark') for q in c.cores])
-    return v[c.tom]
+    jardim = np.array([q.split(';')[-1].startswith('verde') for q in c.nomes])
+    return v[c.tom] | jardim[c.parte]
 
 
 def apoio(c, P, n, longe=0.09):

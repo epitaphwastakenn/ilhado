@@ -151,8 +151,8 @@ def fachada(o, c):
         piramide(b, 11.1, 15.1, -13.3, -9.9, 13.92, 2.5, 'telha_barro', 0.4, 0.0, 3, True)
     depois(c, torre)
     for x in (-6, 6):
-        for u in (-1.05, 0, 1.05): o.poe('com_frade', x + u, 15.5)
-    for u in (-1.0, 0, 1.0): o.poe('com_frade', 18.5, 1.6 + u)
+        for u in (-2.75, 2.75): o.poe('com_frade', x + u, 15.2)
+    for u in (-2.6, 2.6): o.poe('com_frade', 18.2, 1.6 + u)
 
 
 def banca(s, nome, x, z, yaw, semente=0): return s.poe(nome, x, z, yaw, semente=semente)
@@ -177,8 +177,8 @@ def recheio(o, s):
         volta(q, mesa, 'ed', 'com_cadeira_bar', semente=1)
     for x, z, g in ((-8.0, 7.6, 0), (3.6, 5.4, 10), (12.4, -2.4, 0), (4.0, 0.6, 90)): q.poe('caixote_aberto', x, z, g)
     for x, z in ((-13.9, -3.0), (4.2, 3.6)): q.poe('saco_farinha', x, z, 30)
-    q.poe('com_relogio', 0, eixoZ, 0, y=8.05, livre=True, cor='TorchGlow', alcance=9, forca=1.4)
-    for x in (-10.5, -3.2, 3.2, 10.5):
+    q.poe('com_relogio', 0, eixoZ, 0, y=8.51, livre='pendurado na viga da cumeeira', cor='TorchGlow', alcance=9, forca=1.4)
+    for x in (-9.3, -2.6, 2.6, 9.3):
         for z in (-0.6, 6.2): q.luz(x, 4.7, z, 'TorchGlow', 15, 3.6)
     o.depois.append(lambda: pendentes(bloco('mercado_saguao')))
     for x in (-12, -6, 0, 6, 12): q.luz(x, 2.7, -5.6, 'TorchGlow', 8, 1.5)
@@ -203,7 +203,7 @@ def recheio(o, s):
     for x, z, g in ((-8.3, -9.4, 0), (-8.4, -10.3, 0), (2.4, -9.3, 0), (2.3, -12.9, 4), (1.4, -12.9, 0)): d.poe('caixote', x, z, g)
     d.poe('sacos_pilha', -3.4, -12.9)
     d.poe('sacos_pilha', -3.6, -9.2, 180)
-    d.poe('com_balanca', 2.3, -9.3, 0, y=0.7, livre=True)
+    d.poe('com_balanca', 2.3, -9.3, 0, y=0.7, livre='em cima do caixote')
     for i, (x, z) in enumerate(((-7.3, -9.0), (-7.3, -9.5), (-6.7, -9.0))): d.poe('com_engradado', x, z, 0, semente=i)
     for x in (-6.4, -0.6): d.teto('luminaria_teto', x, -11.0, alcance=8, forca=1.6)
     d.caixa_saque('ferramentas', 'o', -12.4)
@@ -272,9 +272,9 @@ def recheio(o, s):
 
 
 def pendentes(b):
-    for x in (-10.5, -3.2, 3.2, 10.5):
+    for x in (-9.3, -2.6, 2.6, 9.3):
         for z in (-0.6, 6.2):
-            topo_ = alturaTelha(z) - 0.3
+            topo_ = 8.36
             b.d.tube((x, 5.35, z), (x, topo_, z), 0.012, sides=4, color='ClothBlack')
             b.k.tube((x, 5.0, z), (x, 5.35, z), 0.34, 0.07, 14, verde)
             b.g.tube((x, 4.89, z), (x, 5.05, z), 0.1, 0.09, 8, 'TorchGlow')

@@ -34,7 +34,7 @@ def guindaste():
         for z in (-4.2, 4.2):
             c.solido(x - 0.35, x + 0.35, z - 0.35, z + 0.35, 0.0, 4.7, 'MechaYellow')
             c.solido(x - 0.6, x + 0.6, z - 0.6, z + 0.6, -0.4, 0.55, 'Concrete')
-    for x, z in ((-2.45, -4.2), (-2.0, 2.2), (4.0, -4.2), (4.0, 4.2)): c.solido(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 5.1, 8.65, 'MechaYellow')
+    for x, z in ((-2.45, -4.2), (-2.0, 2.2), (4.0, -2.55), (4.0, 4.2)): c.solido(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 5.1, 8.65, 'MechaYellow')
     for z in (-4.35, 4.0): c.solido(-4.6, 4.4, z, z + 0.35, 4.35, 4.7, 'MechaYellow')
     for x in (-4.35, 3.8): c.solido(x, x + 0.35, -4.6, 4.6, 4.35, 4.7, 'MechaYellow')
     c.escada('fora', 'patamar', 5.2, 4.9, 's', 1.5, material='ferro', guarda='amarelo')
@@ -63,15 +63,20 @@ def guindaste():
         b = bloco('lanca')
         k = b.k
         for x in (-4.2, 4.0): k.viga((x, 0.6, -3.9), (x, 4.4, 3.9), 0.2, 0.2, 'MechaYellow', 0)
-        k.viga((4.0, 5.2, 4.0), (4.0, 8.6, -4.0), 0.16, 0.16, 'MechaYellow', 0)
+        k.viga((4.0, 5.2, 4.0), (4.0, 8.6, -2.6), 0.16, 0.16, 'MechaYellow', 0)
+        k.viga((4.0, 7.5, -2.6), (4.0, 8.7, -4.3), 0.16, 0.16, 'MechaYellow', 0)
         for s in (-1, 1):
             k.viga((0.8 + s * 2.2, 12.1, 0.6), (0.8 + s * 0.5, 20.0, -0.6), 0.3, 0.3, 'MechaYellow', 0)
             k.viga((0.8 + s * 1.6, 9.2, -4.2), (0.8 + s * 0.5, 20.0, -0.6), 0.24, 0.24, 'MechaYellow', 0)
-            k.viga((0.8 + s * 0.85, 17.0, -0.1), (0.8 + s * 0.8, 15.6, -2.1), 0.14, 0.14, 'MechaYellow', 0)
+            k.viga((0.8 + s * 1.146, 17.0, -0.144), (0.8 + s * 0.948, 15.6, -2.067), 0.14, 0.14, 'MechaYellow', 0)
         k.quina(0.0, 19.8, -0.85, 1.6, 20.15, -0.35, 'MechaYellow')
         k.quina(-0.9, 12.02, 1.2, 2.5, 12.7, 3.6, 'MechaGray')
         trelica(k, (0.8, 12.6, 3.2), (0.8, 27.5, 24.0), 1.7, 1.5, 2.0, 'MechaYellow', 0.075, 0.035)
-        k.torneia([(0.5, -0.12), (0.5, 0.12)], 'MetalDark', 10, (0.8, 27.6, 24.0), 'x')
+        k.torneia([(0.44, -0.3), (0.5, -0.27), (0.5, 0.27), (0.44, 0.3)], 'MetalDark', 18, (0.8, 27.6, 24.0), 'x')
+        k.viga((0.24, 27.6, 24.0), (1.36, 27.6, 24.0), 0.16, 0.16, 'MetalDark', 0)
+        for x in (0.27, 1.21): k.quina(x, 27.0, 23.62, x + 0.12, 27.98, 24.36, 'MechaYellow')
+        k.quina(0.3, 27.9, 23.72, 1.3, 28.0, 23.92, 'MechaYellow')
+        k.torneia([(0.05, 27.98), (0.05, 28.16)], 'MetalDark', 10, (0.8, 0, 23.82))
         k.torneia([(0.4, -0.5), (0.4, 0.5)], 'MetalDark', 10, (0.8, 20.3, -0.6), 'x')
         for x in (0.6, 1.0):
             b.d.path([(x, 20.6, -0.6), (x, 27.9, 23.9)], 0.03, 4, 'Black', (False, False), False)
@@ -81,10 +86,10 @@ def guindaste():
         k.argola((0.8, 16.45, 24.5), 0.2, 0.06, 'MetalDark', 9, 'z', 5)
         with b.frame(0.8, 12.4, 24.5, 12):
             for x in (-2.9, 2.9):
-                for z in (-1.1, 1.1): b.d.path([(0, 3.95, 0), (x, 2.6, z)], 0.028, 4, 'Black', (False, False), False)
+                for z in (-1.1, 1.1): b.d.path([(0, 3.84, 0), (x, 2.55, z)], 0.028, 4, 'Black', (False, False), False)
             conteinerCorpo(b, 'ClothOrange', 'BRISA')
             b.solido(-3.03, 0, -1.22, 3.03, 2.59, 1.22)
-        for x, y, z in ((0.8, 28.3, 24.0), (0.8, 20.5, -0.6)):
+        for x, y, z in ((0.8, 28.28, 23.82), (0.8, 20.78, -0.6)):
             b.g.blob((x, y, z), 0.16, 'Red', 1, 0, 1, True)
             spot('luz', x, y, z, 60, (9.0, 1.6, 1.5), 'Red')
         escrita(b, 'PORTO COQUEIRO', 0, 4.52, 4.36, 0, 0.26, 'Black')
@@ -138,9 +143,9 @@ def armazem():
     pn.encosta('estante_aco', 'n', -5.2)
     ps.encosta('estante_aco', 's', 5.2)
     ps.poe('p_corda_rolo', 11.8, -6.3)
-    for x in (-10, 0, 10):
+    for x in (-9.24, 0, 9.24):
         g.luz(x, 5.2, 0, 'TorchGlow', 13, 2.0)
-        o.depois.append(lambda x=x: pendente(c, x, 6.55, 0, 1.2))
+        o.depois.append(lambda x=x: pendente(c, x, 6.3, 0, 1.0))
     for q, z in ((pn, 6.1), (ps, -6.1)):
         for x in (-8, 8): q.luz(x, 2.4, z, 'TorchGlow', 9, 1.1)
     for x, z in ((-7.7, 3.4), (7.7, 3.4)): g.luz(x, 2.6, z, 'TorchGlow', 8, 1.1)
@@ -189,7 +194,7 @@ def capitania():
     c.soco(-6.4, 6.2, -5.4, 5.0, -1.0, 0.35, 0.06)
     c.friso(-6.4, 6.2, -5.4, 5.0, 4.05, 0.26, 0.1, 'ClothNavy')
     c.friso(0.95, 6.2, -5.4, 0.8, 8.0, 0.26, 0.1, 'ClothNavy')
-    c.telhado(0.95, 6.2, -5.4, 0.8, 11.6, 1.7, 'z', 'telha_barro', 0.6)
+    c.telhado(0.95, 6.2, -5.4, 0.8, 11.5, 1.7, 'z', 'telha_barro', 0.6)
     c.escada('escada0', 'chefia', 5.45, -0.7, 's', 1.5, 'U', escada_cor('PlasterCream'), 'd', 'ferro')
     c.escada('chefia', 'vigia', 5.45, -0.7, 's', 1.5, 'U', escada_cor('PlasterCream'), 'd', 'ferro')
     c.porta('recepcao', 'fora', 'n', -2.9, 1.9, 2.6)
@@ -238,7 +243,7 @@ def capitania():
     lampada(t1, 1.9, -2.5)
     t2.poe('cadeira_escritorio', 1.5, -4.6, 160)
     lampada(t2, 1.9, -2.5, forca=1.5)
-    ter.poe('p_antena_tv', -6.0, 4.6)
+    ter.poe('p_antena_tv', -5.7, 4.2)
     ter.poe('p_mesa_guarda_sol', -4.6, -3.6)
     ter.poe('banco_vestiario', -2.0, 4.4)
     ter.luz(-3, 2.4, 1, 'TorchGlow', 10, 1.4)
@@ -271,7 +276,14 @@ def capitania():
             b.solido(x - 0.5, y0, z - 0.6, x + 0.68, y0 + 9, z + 0.6)
             k.viga((x, y1 - 0.2, z), (x, y1 + 2.4, z), 0.06, 0.06, 'EyeWhite', 0)
             for y, r in ((y1 - 2.0, 0.55), (y1 - 5.6, 0.7)):
-                with b.frame(x, y, z, 150): k.torneia([(0.1, 0.3), (r, 0.62), (r * 0.94, 0.62), (0.1, 0.36)], 'EyeWhite', 12, (0, 0, 0), 'z')
+                aro = lado * (1 - 0.72 * (y - y0) / (y1 - y0)) * 0.62 + 0.05
+                k.torneia([(aro, -0.03), (aro, 0.03)], 'MetalDark', 14, (x, y, z))
+                with b.frame(x, y, z, 150):
+                    k.viga((0, 0, -0.1), (0, 0, 0.3), 0.09, 0.09, 'SteelGrayLight', 0)
+                    k.torneia([(0.07, 0.24), (0.12, 0.28), (0.12, 0.4), (0.05, 0.42)], 'SteelGrayLight', 12, (0, 0, 0), 'z')
+                    b.d.viga((0, 0, 0.3), (0, 0, 0.78), 0.04, 0.04, 'MetalDark', 0)
+                    b.d.torneia([(0.06, 0.76), (0.06, 0.86)], 'MetalDark', 10, (0, 0, 0), 'z')
+                    k.torneia([(0.1, 0.3), (r, 0.62), (r * 0.94, 0.62), (0.1, 0.36)], 'EyeWhite', 12, (0, 0, 0), 'z')
             for px, pz in ((-6.5, -5.4), (-6.5, 5.0), (0.2, 5.0)): b.d.path([(x, y1 - 3.5, z), (px, d + 1.0, pz)], 0.018, 3, 'MetalDark', (False, False), False)
             b.g.blob((x, y1 + 2.5, z), 0.15, 'Red', 1, 0, 1, True)
             b.marca('luz', 'Red', x, y1 + 2.5, z, 60, 10.0, 1.8, 1.5)

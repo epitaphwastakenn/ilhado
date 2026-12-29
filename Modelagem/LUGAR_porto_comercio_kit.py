@@ -86,7 +86,7 @@ def letreiro(c, texto, x, y, z, yaw, w, h, base, tinta, sub=None, aceso=False, m
     depois(c, faz)
 
 
-def toldo(c, x, y, z, yaw, w, fundo=1.25, queda=0.42, cores=('ClothRed', 'PlasterWhite'), braco=True):
+def toldo(c, x, y, z, yaw, w, fundo=1.25, queda=0.42, cores=('ClothRed', 'PlasterWhite'), braco=True, bracos=None):
     def faz(b):
         with b.frame(x, y, z, yaw):
             n = max(3, round(w / 0.42) | 1)
@@ -99,8 +99,9 @@ def toldo(c, x, y, z, yaw, w, fundo=1.25, queda=0.42, cores=('ClothRed', 'Plaste
                 for s, dz in ((1, 0.0), (-1, -0.012)):
                     q = [(u0, -queda, fundo + dz), (u0, -queda - 0.17, fundo + dz), (m, -queda - 0.25, fundo + dz), (u1, -queda - 0.17, fundo + dz), (u1, -queda, fundo + dz)]
                     b.k.pol(q if s > 0 else q[::-1], cor)
-            for s in (-1, 1):
-                if braco: b.d.tube((s * (w / 2 - 0.05), -queda - 0.5, 0.0), (s * (w / 2 - 0.05), -queda - 0.02, fundo - 0.05), 0.018, sides=5, color='MetalDark')
+            for u in (bracos or (0.05 - w / 2, w / 2 - 0.05)) if braco else ():
+                b.d.tube((u, -queda - 0.5, -0.04), (u, -queda - 0.02, fundo - 0.04), 0.018, sides=8, color='MetalDark')
+                b.d.quina(u - 0.035, -queda - 0.58, -0.02, u + 0.035, -queda - 0.42, 0.02, 'MetalDark')
     depois(c, faz)
 
 
@@ -148,12 +149,12 @@ def maos(c, y, pontos, sai, cor='MetalDark', alto=0.7):
     depois(c, faz)
 
 
-def telheiro(c, x0, x1, z0, z1, lado, alto, baixo, pilares=(), piso=0.2, e='telha_barro', sai=0.35, cor='WoodDark', g=0.1, recuo=0.15):
+def telheiro(c, x0, x1, z0, z1, lado, alto, baixo, pilares=(), piso=0.2, e='telha_barro', sai=0.35, cor='WoodDark', g=0.1, recuo=0.15, aba=0.2):
     eixo, sinal = lados_ret[lado]
     parede, beira = {'n': (z0, z1), 's': (z1, z0), 'l': (x0, x1), 'o': (x1, x0)}[lado]
     fundo, (u0, u1) = abs(beira - parede), ((x0, x1) if eixo else (z0, z1))
     pt = lambda u, d, y: (u, y, parede + sinal * d) if eixo else (parede + sinal * d, y, u)
-    p = [pt(u0 - 0.2, fundo + sai, baixo), pt(u1 + 0.2, fundo + sai, baixo), pt(u1 + 0.2, -0.06, alto), pt(u0 - 0.2, -0.06, alto)]
+    p = [pt(u0 - aba, fundo + sai, baixo), pt(u1 + aba, fundo + sai, baixo), pt(u1 + aba, -0.06, alto), pt(u0 - aba, -0.06, alto)]
     if lado in 'sl': p = [p[1], p[0], p[3], p[2]]
     depois(c, lambda b: agua(b, *p, e, seed=len(c.telhados) + 11))
     d = fundo - recuo

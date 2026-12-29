@@ -76,14 +76,29 @@ def normais(p, fechado=False):
 
 
 def dentro(pol, x, z):
-    voltas = np.zeros(len(x), int)
-    for (ax, az), (bx, bz) in zip(pol, np.roll(pol, -1, axis=0)):
-        lado = (bx - ax) * (z - az) - (bz - az) * (x - ax)
-        voltas += ((az <= z) & (bz > z) & (lado > 0)).astype(int) - ((az > z) & (bz <= z) & (lado < 0)).astype(int)
-    return voltas != 0
+    p, q = np.asarray(pol, float), np.roll(np.asarray(pol, float), -1, axis=0)
+    if len(x) == 1:
+        lado = (q[:, 0] - p[:, 0]) * (z[0] - p[:, 1]) - (q[:, 1] - p[:, 1]) * (x[0] - p[:, 0])
+        return np.array([int(((p[:, 1] <= z[0]) & (q[:, 1] > z[0]) & (lado > 0)).sum()) != int(((p[:, 1] > z[0]) & (q[:, 1] <= z[0]) & (lado < 0)).sum())])
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    ordem = np.argsort(z, kind='stable')
+    xs, zs, voltas = x[ordem], z[ordem], np.zeros(len(x), int)
+    comeco, fim = np.searchsorted(zs, np.minimum(p[:, 1], q[:, 1])), np.searchsorted(zs, np.maximum(p[:, 1], q[:, 1]))
+    for (ax, az), (bx, bz), i, j in zip(p, q, comeco, fim):
+        if i == j: continue
+        lado = (bx - ax) * (zs[i:j] - az) - (bz - az) * (xs[i:j] - ax)
+        voltas[i:j] += (lado > 0).astype(int) if bz > az else -(lado < 0).astype(int)
+    saida = np.empty(len(x), bool)
+    saida[ordem] = voltas != 0
+    return saida
 
 
 def distancia(segs, x, z):
+    if len(x) == 1:
+        s = np.asarray(segs, float)
+        e = s[:, 2:] - s[:, :2]
+        t = np.clip(((x[0] - s[:, 0]) * e[:, 0] + (z[0] - s[:, 1]) * e[:, 1]) / np.maximum((e * e).sum(1), 1e-12), 0, 1)
+        return np.array([np.hypot(x[0] - s[:, 0] - e[:, 0] * t, z[0] - s[:, 1] - e[:, 1] * t).min()])
     melhor = np.full(len(x), 1e9)
     for ax, az, bx, bz in segs:
         ex, ez = bx - ax, bz - az
@@ -711,11 +726,24 @@ class Chao:
             m = np.where((meio[:, 0] > q[:, 0].min()) & (meio[:, 0] < q[:, 0].max()) & (meio[:, 1] > q[:, 1].min()) & (meio[:, 1] < q[:, 1].max()) & (self.classe == t['grupo']))[0]
             if len(m): self.guiaDe[m[dentro(q, meio[m, 0], meio[m, 1])]] = i
         self.base = self.nivel(V[:, 0], V[:, 1])
+        self.raso = not self.campo and all(f.y is None for f in self.formas) and not getattr(self.o, 'inclinado', False)
         self.desenha()
+        if self.raso: self.pisada()
         self.muros()
         for q in self.lances: self.degraus(*q)
         for f, tipo in self.faixas: self.pinta_faixa(f, tipo)
         for q in self.riscos: self.pinta(*q)
+
+    def pisada(self, passo=24.0):
+        segs = [(a, c) for f in self.formas for a, c in zip(f.pol, np.roll(f.pol, -1, axis=0))]
+        x0, z0 = (min(f.lim[k] for f in self.formas) - 1 for k in (0, 1))
+        x1, z1 = (max(f.lim[k] for f in self.formas) + 1 for k in (2, 3))
+        segs += [((x, z0), (x, z1)) for x in np.arange(math.ceil(x0 / passo) * passo + passo / 2, x1, passo)] + [((x0, z), (x1, z)) for z in np.arange(math.ceil(z0 / passo) * passo + passo / 2, z1, passo)]
+        V, T = self.malha_de(segs)
+        for t, nome in zip(T, self.classes(self.dono(V, T))):
+            if nome not in self.grupos or self.grupos[nome]['macia']: continue
+            p = V[t]
+            self.lugar(*p.mean(axis=0)).x.pol([(x, self.grupos[nome]['alto'], z) for x, z in p[::-1]], 'Concrete')
 
     def miolo(self, f, m):
         if f.eixo is not None and f.w > m * 2 + 0.3: return [(f.mundo(s0, d), f.mundo(s1, d)) for d in (m - f.w / 2, f.w / 2 - m) for s0, s1 in zip(f.s, f.s[1:])]
@@ -805,7 +833,7 @@ class Chao:
                 p = [(V[v][0], y(g, v) + sobe, V[v][1]) for v in map(int, T[t])]
                 b = self.lugar(*meio[t])
                 b.k.pol(p[::-1], g['junta'] if pedra else cor)
-                b.x.pol(p[::-1], 'Concrete')
+                if not self.raso or g['macia']: b.x.pol(p[::-1], 'Concrete')
             if not pedra: continue
             livres = {}
             for t in ts:

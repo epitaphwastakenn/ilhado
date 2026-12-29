@@ -2,26 +2,27 @@ import sys
 from LUGAR_porto_casas import *
 from OFICINA_acervo_cidade_porto import *
 from OFICINA_acervo_mecanica import amarra, amarra_barco
-import OFICINA_acervo_forma as jardim
+from OFICINA_chao import Chao
+from OFICINA_acervo_forma import canteiro_de, cerca_viva, flores, touceira
 
 aguaY, fundoY, caisY, beira, fimTerra = -2.2, -9.2, 0.1, -52.0, -43.0
-ruas = [(-5, 5, 38, 110), (-104, 104, 30, 38), (-29, -22, -18, 30), (22, 29, -18, 30), (-98, 98, -26, -18), (-97, -90, -18, 30), (90, 97, -18, 30), (-70, 70, 78.5, 84.5), (-80, -70.5, 38, 58)]
-limite = (-104, 104, -28, 110)
-praca = (-22, 22, -18, 30)
-bolsao = (8, 29.5, 64.5, 76)
-patios = [(-8.32, -7.5, 40.5, 76), (-8.32, -7.5, 87, 103), (7.5, 8.2, 40.5, 64.5), (-60, -36, 40.5, 48.6), (13, 31, 40.5, 43), (45, 67, 40.5, 49.6), (31.5, 43.6, -8, 16), (-39.4, -31.5, -10, 22), (24, 38, 87, 88.6), (-56.5, -28, 87, 87.8), (43.5, 56.5, 87, 87.8), (10.5, 19.5, 92.5, 99.5)]
-jardins = [(8, 18.5, 13, 24), (-18.5, -8, 13, 24), (8, 18.5, -13, -3)]
-rebaixos = [(8.5, 13.5, 73, 78.5), (-104, -90, 27.4, 30.1), (56, 62, 38, 40.5), (76, 82, 27.5, 30), (-88, -82, 27.5, 30)]
-escadinhas = [(-91.6, 1), (-56, 1), (-4.5, 1), (20.6, 1), (57.4, -1), (72, 1)]
+calcadaAlta = 0.16
+largoRua, largoPasseio = 7.5, 2.5
 passos, espelhoCais, pisoCais, largoCais = 26, 0.185, 0.34, 2.6
+escadinhas = [(-91.6, 1), (-56, 1), (-4.5, 1), (20.6, 1), (57.4, -1), (72, 1)]
 rampaCais = (82.0, 90.0, -44.5, -58.5)
 pier = (40.0, 45.0, -88.0, beira - 0.03)
+jardins = [((13.25, 18.5), 10.5, 11.0), ((-13.25, 18.5), 10.5, 11.0), ((13.25, -8.0), 10.5, 10.0)]
+coqueiros = [(-20.4, 24), (-20.4, 15), (20.4, 24), (20.4, 15), (20.4, -4), (-3.6, -16.8), (3.6, -16.8), (12, -16.8), (-12, -16.8)]
+coqueirosDaRua = [(-98.5, 16), (-98.5, -4), (98.5, 16), (98.5, -4), (-58, -27.0), (-20, -27.0), (30, -27.0), (48, -27.0), (84, -27.0), (-76, -27.0), (-38, -27.0), (6, -27.0), (6.4, 107.4), (-6.4, 107.4)]
 pecas = {
     'navio': (-46, -64.9, 10, 84, 18, 14, 'HullRed', 0), 'hospital': (-48, 62, 180, 38, 28, 12, 'PlasterWhite', 0), 'delegacia': (22, 52.5, 180, 22, 20, 8, 'PlasterSky', 0),
-    'prefeitura': (56, 62, 180, 32, 26, 9, 'PlasterCream', 0), 'hotel': (56, 4, -90, 34, 26, 20, 'PlasterPink', 0), 'mercado': (-56, 6, 90, 28, 34, 10, 'PlasterOchre', 0),
+    'prefeitura': (56, 62, 180, 32, 26, 9, 'PlasterCream', 0), 'hotel': (56, 4, -90, 34, 26, 20, 'PlasterPink', 0), 'mercado': (-56, 6, 90, 34.2, 28.2, 10, 'PlasterOchre', 0),
     'sobrado_a': (-15, 50, 90, 14, 14, 9, 'PlasterMint', 0), 'sobrado_b': (-15, 95.5, 90, 14, 14, 9, 'PlasterPeach', 0), 'sobrado_c': (31, 95.2, 180, 14, 14, 9, 'PlasterSky', 0),
     'bar_do_cais': (12, -40, 0, 16, 12, 5, 'PaintGreen', caisY), 'armazem': (66, -40, 0, 32, 16, 9, 'Brick', caisY), 'capitania': (-31, -40, 0, 14, 12, 12, 'PlasterWhite', caisY), 'guindaste': (-14.5, -39.2, 180, 10, 9.4, 12, 'MechaYellow', caisY)}
 casas = [('casa_a', -15.2, 68, 90), ('casa_c', -81.2, 10, -90), ('casa_d', 81.2, 10, 90), ('casa_c', 50, 93.4, 180), ('casa_d', -34, 93.9, 180), ('casa_a', -50, 93.4, 180), ('casa_b', 86, 48, 180), ('casa_a', 81.2, -7.5, 90), ('casa_b', -81.2, -7.5, -90), ('casa_c', -91, 47, 180)]
+
+planta = {'hospital': (36.9, 20.3, (0, -0.7)), 'delegacia': (21.9, 18.3, (0, -0.8)), 'hotel': (33.9, 23.7, (0, -1.0)), 'casa_a': (10.8, 11.3, (0, 0.1)), 'casa_b': (10, 9.4, (0, -0.1)), 'casa_c': (11.3, 9.2, (0.05, -0.1)), 'casa_d': (10.9, 11.4, (0, -0.1))}
 
 
 def arquivo(nome): return 'porto_' + nome if nome.startswith('casa_') or nome in ('armazem', 'capitania', 'guindaste') else nome
@@ -29,10 +30,11 @@ def arquivo(nome): return 'porto_' + nome if nome.startswith('casa_') or nome in
 
 def junta(o):
     for nome, (x, z, yaw, w, d, h, cor, y) in pecas.items():
-        o.peca(arquivo(nome), x, z, yaw, *((w, d) if nome not in ('navio', 'guindaste') else ()), y=y)
+        q = planta.get(nome, (w, d, (0.0, 0.0)))
+        o.peca(arquivo(nome), x, z, yaw, *(q[:2] if nome not in ('navio', 'guindaste') else ()), y=y, meio=q[2])
         o.ponto(None, 'marca', 'RoofTile', x, 0, z, yaw, w * 0.9, 0, d * 0.9)
     for i, (nome, x, z, yaw) in enumerate(casas):
-        o.peca(arquivo(nome), x, z, yaw, 12, 12, y=0.0)
+        o.peca(arquivo(nome), x, z, yaw, *planta[nome][:2], y=0.0, meio=planta[nome][2])
         o.ponto(None, 'marca', 'RoofTileDark', x, 0, z, yaw, 10, 0, 10)
 
 
@@ -41,11 +43,9 @@ def vaos():
     return [(x, x + comp, beira, beira + largoCais) if s > 0 else (x - comp, x, beira, beira + largoCais) for x, s in escadinhas] + [(*rampaCais[:2], beira, rampaCais[2])]
 
 
-def altura(r, madeira=False):
-    comp = (passos - 1) * pisoCais
-
+def altura(madeira=False):
     def chao(x, z):
-        if z > -28: return r.altura(x, z)
+        if z > -28: return 0.0
         if pier[0] <= x <= pier[1] and pier[2] <= z <= beira or 36 <= x <= 49 and -88 <= z <= -77: return caisY if madeira else fundoY
         if z < beira or abs(x) > 92: return fundoY if z < fimTerra else 0.0
         for a, b, c, d in vaos():
@@ -128,17 +128,103 @@ def pontao(o):
     o.depois.append(faz)
 
 
-def pinturas(r):
-    for z0, z1 in ((39.5, 77), (86, 109)): r.faixa(0, z0, 0, z1, 0.14, 2.2, 2.6, 'ClothYellow')
-    for x0, x1 in ((-103, -31), (-20, -7), (7, 20), (31, 103)): r.faixa(x0, 34, x1, 34, 0.14, 2.2, 2.6, 'ClothYellow')
-    for x0, x1 in ((-88, -31), (-20, 20), (31, 88)): r.faixa(x0, -22, x1, -22, 0.14, 2.2, 2.6, 'ClothYellow')
-    for x in (-25.5, 25.5, -93.5, 93.5): r.faixa(x, -16, x, 28, 0.12, 1.6, 2.4)
-    for x0, x1 in ((-69, -7), (7, 69)): r.faixa(x0, 81.5, x1, 81.5, 0.12, 1.6, 2.4)
-    for z in (41.8, 75.5, 87.5): r.pedestre(0, z, 9.4)
-    for x in (-8.2, 8.2, -32.5, 32.5, -86.5, 86.5): r.pedestre(x, 34, 7.4, 'z')
-    for x in (-19, 0, 19, -60, 60): r.pedestre(x, -22, 7.4, 'z')
-    for x in (-25.5, 25.5):
-        for z in (27, -15): r.pedestre(x, z, 6.4)
+def redondo(centro, w, d, raio=2.4, n=6):
+    pts = []
+    for sx, sz, a0 in ((1, 1, 0), (1, -1, 90), (-1, -1, 180), (-1, 1, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((centro[0] + sx * (w / 2 - raio) + math.sin(a) * raio, centro[1] + sz * (d / 2 - raio) + math.cos(a) * raio))
+    return pts
+
+
+def no_mundo(casa, u, v, vira=0):
+    x, z, yaw = casa
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return x + u * c + v * s, z - u * s + v * c, yaw + vira
+
+
+def porta_de(chao, casa, u, v, w, vira=0, **op):
+    x, z, yaw = no_mundo(casa, u, v, vira)
+    chao.liga((x, z, yaw, w), **op)
+
+
+def ruas_do_porto(o):
+    chao = Chao(o, raio=4.0)
+    chao.rua([(0, 110), (0, 34)], 10, calcada=largoPasseio, faixa='centro', nome='avenida central')
+    chao.rua([(-104, 34), (104, 34)], 8, calcada=largoPasseio, faixa='centro', nome='rua do meio')
+    chao.rua([(-93.5, 34), (-93.5, -22), (93.5, -22), (93.5, 34)], largoRua, calcada=largoPasseio, curva=9, faixa='centro', nome='rua da orla')
+    for x in (-25.5, 25.5): chao.rua([(x, 34), (x, -22)], 7, calcada=largoPasseio, faixa='centro', nome='rua da praca')
+    chao.rua([(-70, 85.75), (-62, 81.5), (62, 81.5), (70, 85.75)], 6, calcada=largoPasseio, curva=9, faixa='centro', nome='rua de cima')
+    for x, z, yaw, w, nome in ((0, 110, 0, 10, 'principal'), (104, 34, 90, 8, 'leste'), (-104, 34, -90, 8, 'oeste'), (70, 85.75, 62, 6, 'nordeste'), (-70, 85.75, -62, 6, 'noroeste')): chao.portao(x, z, yaw, w, nome)
+    chao.praca((-82, -68.6, 39, 60), 'cimento', nome='volta do patio oeste')
+    chao.praca((-80, -70.6, 36, 58), 'asfalto', nome='patio oeste')
+    chao.praca((8.7, 29.4, 64.6, 75.9), 'asfalto', nome='patio da policia')
+    chao.rua([(11, 80), (11, 74)], 5, solta=(0, 1), nome='entrada da policia')
+    chao.praca((-19.6, 19.6, -16.0, 28.0), 'laje', nome='praca do coreto')
+    chao.praca((-5.6, 5.6, -15.0, 27.0), 'concreto', raio=0.0, alto=calcadaAlta, malha=None, tons=('PlasterWhite',), ordem=5, nome='calcadao')
+    chao.praca((0, 5.5, 4.9), 'laje', ordem=6, raio=0.0, nome='roda do chafariz')
+    for z0, z1 in ((-14.4, 0.0), (11.0, 26.4)):
+        n = round((z1 - z0) / 1.5)
+        for i in range(n):
+            z = z0 + (z1 - z0) * (i + 0.5) / n
+            chao.risca([(-5.2 + 10.4 * q / 24, z + math.sin(q / 24 * math.tau * 2) * 0.4) for q in range(25)], 0.55, 'BasaltDark')
+    for centro, w, d in jardins: chao.canteiro(redondo(centro, w, d))
+    for x, z in coqueiros + coqueirosDaRua: chao.canteiro((x, z, 0.62))
+    for x0, x1, z0, z1 in ((-8.5, -7.2, 40, 77), (-8.5, -7.2, 86, 104), (7.2, 8.7, 40, 77), (12, 32, 40, 44.25), (24, 38, 86.5, 88.75), (-56.5, -28, 86.5, 87.7), (43.5, 56.5, 86.5, 87.7)): chao.praca((x0, x1, z0, z1), 'cimento', nome='frente')
+    chao.praca((-62, -36, 40, 52.6), 'cimento', nome='frente do hospital')
+    for x0, x1, z0, z1, nome in ((44.8, 67.2, 40, 50.3, 'prefeitura'), (31, 45.2, -9.6, 21.2, 'hotel'), (-42.1, -31, -11, 23, 'mercado'), (10.4, 19.6, 92.4, 99.6, 'boas vindas')): chao.praca((x0, x1, z0, z1), 'laje', raio=2.0, nome='frente ' + nome)
+    chao.calcada([(7.3, 96), (10.8, 96)], 2.4, 'laje')
+    portas(chao)
+    for x, z, w, yaw in ((0, 41.9, 9.4, 0), (0, 75.4, 9.4, 0), (0, 87.6, 9.4, 0), (-8.6, 34, 7.4, 90), (8.6, 34, 7.4, 90), (-32.7, 34, 7.4, 90), (32.7, 34, 7.4, 90), (-86, 34, 7.4, 90), (86, 34, 7.4, 90), (-19, -22, 7, 90), (0, -22, 7, 90), (19, -22, 7, 90), (-60, -22, 7, 90), (60, -22, 7, 90), (-25.5, 26.4, 6.4, 0), (25.5, 26.4, 6.4, 0), (-25.5, -14.6, 6.4, 0), (25.5, -14.6, 6.4, 0)): chao.pedestre(x, z, w, yaw)
+    for x in (12.6, 16.0, 19.4, 22.8, 26.2): chao.risca([(x, 65.2), (x, 70.0)], 0.12)
+    for z in (43.5, 47.5, 51.5, 55.5): chao.risca([(-79.4, z), (-75.2, z)], 0.12)
+    chao.prepara()
+    return chao
+
+
+def portas(chao):
+    f = lambda nome: pecas[nome][:3]
+    hotel, mercado, hospital, delegacia, prefeitura = (f(q) for q in ('hotel', 'mercado', 'hospital', 'delegacia', 'prefeitura'))
+    chao.liga((60.4, -12.9, 180, 3.0), piso='laje')
+    chao.liga((52.0, -7.6, -90, 3.0), piso='laje')
+    porta_de(chao, hotel, 16.95, -4.6, 1.5, 90)
+    porta_de(chao, mercado, 17.0, 1.6, 3.6, 90, piso='laje')
+    chao.liga((-70.0, 12.4, -90, 2.2), via=[(-71.6, 12.4), (-71.6, 24.0)], ate=(-71.6, 28.2))
+    porta_de(chao, hospital, -18.45, 0.2, 1.6, -90, via=[(-26.6, 61.8)], ate=(-26.6, 39.8))
+    porta_de(chao, hospital, 18.45, 0.2, 1.6, 90, via=[(-69.6, 61.8)], ate=(-69.6, 59.3))
+    porta_de(chao, hospital, 16.0, -10.85, 1.6, 180)
+    porta_de(chao, delegacia, -4.6, -9.95, 1.4, 180)
+    chao.liga((59.45, 74.35, 90, 1.4), via=[(61.4, 74.35)], ate=(61.4, 76.8))
+    chao.liga((-21.9, 47.2, -90, 1.6))
+    porta_de(chao, f('sobrado_b'), 6.4, 3.6, 2.0, 90)
+    a1, c1, d1, c2, d2, a2, b1, a3, b2, c3 = (q[1:] for q in casas)
+    for casa in (a1, a2, a3): porta_de(chao, casa, 0, 5.8, 2.6)
+    for casa in (d1, d2): porta_de(chao, casa, 0, 5.65, 2.8)
+    for casa in (c1, c2, c3):
+        porta_de(chao, casa, -0.6, 4.4, 1.4)
+        porta_de(chao, casa, 2.0, 4.4, 1.25)
+        porta_de(chao, casa, 4.9, 3.35, 1.5)
+    for casa in (b1, b2):
+        porta_de(chao, casa, 2.95, 4.6, 1.4)
+        porta_de(chao, casa, -3.4, 4.6, 1.3)
+    chao.liga((-76.6, 12.4, 90, 1.2), via=[(-75.4, 12.4), (-75.4, 17.3)], ate=(-88.2, 17.3))
+    chao.liga((78.2, 13.8, -90, 1.2), via=[(77.0, 13.8), (77.0, 17.3)], ate=(88.2, 17.3))
+    chao.liga((75.65, -11.7, -90, 1.2), via=[(74.4, -11.7)], ate=(74.4, -16.6))
+    chao.liga((-76.4, -7.45, 90, 1.2), via=[(-75.2, -7.45)], ate=(-75.2, -16.6))
+    for s in (-1, 1):
+        chao.calcada([(s * 88.0, 1.45), (s * 79.0, 1.45)], 1.4, 'laje')
+        chao.praca((min(s * 76.2, s * 81.2), max(s * 76.2, s * 81.2), -0.9, 3.6), 'laje', nome='quintal')
+    for s, x, z in ((1, 47.6, 98.0), (-1, -30.2, 96.9)): chao.liga((x, z, 0, 1.2), via=[(x, 101.2), (s * 42.1, 101.2)], ate=(s * 42.1, 86.4))
+    chao.liga((-54.2, 98.95, 0, 1.2), via=[(-54.2, 101.2)], ate=(-42.1, 101.2))
+    chao.liga((85.95, 52.8, 0, 1.2), via=[(85.95, 54.3), (79.2, 54.3)], ate=(79.2, 39.8))
+    chao.liga((-93.4, 51.6, 0, 1.2), via=[(-93.4, 53.3)], ate=(-81.4, 53.3))
+
+
+def tipo_de(o):
+    def em(x, z):
+        y = o.terreno(x, z)
+        return 0 if y < 0.03 else 1 if y < 0.1 else 2
+    return em
 
 
 def livre(o, x, z, r=0.9): return not any(math.hypot(q.x - x, q.z - z) < r + max(q.p.w, q.p.d) / 2 for q in o.itens if q.tipo == 'peca' and q.corpo is None)
@@ -152,7 +238,7 @@ def luz_na_rua(o):
     for x, z, yaw in ((-29.9, 3.0, 90), (29.9, 3.0, -90), (-80.9, 55.6, 90)): o.poe('p_poste_rua', x, z, yaw, alcance=17.0, forca=9.0)
     for x, z in ((10.0, 107.0), (11.3, 102.4)): o.ponto(None, 'luz', 'TorchGlow', x, 2.6, z, 0, 9, 4.0)
     for x, z in ((-20.6, -14), (-20.6, 6), (20.6, -14), (20.6, 6), (-6.3, -14.5), (6.3, -14.5), (-6.3, 11), (6.3, 11), (-6.3, 25.5), (6.3, 25.5), (-6.3, 0), (6.3, 0)): o.poe('p_poste_praca', x, z, alcance=11.0, forca=4.5)
-    for x, z, g in ((-88, -29.2, 180), (-46, -29.2, 180), (-3.4, -33, 180), (27, -30, 180), (47.8, -50.6, 0), (88, -31, 180), (36.8, -77.8, 180), (-59.2, -45.0, 180)): o.poe('p_refletor_cais', x, z, g, y=caisY, alcance=24.0, forca=14.0, livre=z < -70)
+    for x, z, g in ((-88, -29.2, 180), (-46, -29.2, 180), (-3.4, -33, 180), (27, -30, 180), (47.8, -50.6, 0), (88, -31, 180), (36.8, -77.8, 180), (-59.2, -45.0, 180)): o.poe('p_refletor_cais', x, z, g, y=caisY, alcance=24.0, forca=14.0)
 
 
 def praca_viva(o):
@@ -171,8 +257,8 @@ def praca_viva(o):
     o.poe('p_ancora', 13.2, 3.2, 0)
     for x, z, g in ((-4.2, 5.5, 90), (4.2, 5.5, -90), (0, 9.7, 180), (-6.3, 5.6, 90), (6.3, 5.6, -90), (-6.3, 18.3, 90), (6.3, 18.3, -90), (6.3, -7.4, -90)): o.poe('p_banco_praca', x, z, g)
     for x, z in ((-7.2, 13.0), (7.2, 13.0), (-7.2, 23.8), (7.2, 23.8)): o.poe('p_lixeira_rua', x - 0.1 * (1 if x > 0 else -1), z)
-    for i, (x, z) in enumerate(((-15.8, 16), (-10.6, 21.4), (15.6, 15.8), (10.8, 21.2), (15.4, -10.2), (11, -5.6))): o.poe('p_arvore_rua', x, z, i * 70, semente=(0, 1, 3, 0, 1, 2)[i], livre=True)
-    for i, (x, z) in enumerate(((-20.4, 24), (-20.4, 15), (20.4, 24), (20.4, 15), (20.4, -4), (-3.6, -16.6), (3.6, -16.6), (12, -16.6), (-12, -16.6))): o.poe('p_coqueiro', x, z, i * 47, semente=i)
+    for i, (x, z) in enumerate(((-15.8, 16), (-10.6, 21.4), (15.6, 15.8), (10.8, 21.2), (15.4, -10.2), (11, -5.6))): o.poe('p_arvore_rua', x, z, i * 70, semente=(0, 1, 3, 0, 1, 2)[i])
+    for i, (x, z) in enumerate(coqueiros): o.poe('p_coqueiro', x, z, i * 47, semente=i)
     for i, (x, z, g) in enumerate(((-3.6, 26.9, 0), (3.6, 26.9, 0), (-19.4, -1.6, 90), (19.4, 9.2, 90), (-17.4, 9, 0), (17.4, 9.4, 0))): o.poe('p_jardineira', x, z, g, semente=i)
     o.poe('p_banca_jornal', 13.5, 27.6, 180)
     o.poe('p_orelhao', 17.6, 28.2, 0, semente=0)
@@ -180,39 +266,23 @@ def praca_viva(o):
     o.poe('p_ponto_onibus', -11.5, 28.6, 0)
     o.poe('p_carrinho_coco', 9.2, -15.2, 180)
     for i, (x, z) in enumerate(((13.6, 10.2), (17.0, -14.9))): o.poe('p_mesa_guarda_sol', x, z, 0, semente=i)
-    for x, z, g in ((12.0, 10.6, 100), (15.2, 10.0, -80), (15.2, -14.6, 100)): o.poe('p_cadeira_plastico', x, z, g, livre=True)
-    o.depois.append(ondas)
+    for x, z, g in ((12.0, 10.6, 100), (15.2, 10.0, -80), (15.2, -14.6, 100)): o.poe('p_cadeira_plastico', x, z, g, livre='puxada para a mesa, debaixo do guarda-sol')
 
 
-def ondas():
-    b, y = bloco('praca_desenho'), calcadaAlta + 0.013
-    for z0, z1 in ((-14.5, 1.6), (9.8, 26.2)):
-        n = round((z1 - z0) / 1.5)
-        for i in range(n):
-            z = z0 + (z1 - z0) * (i + 0.5) / n
-            m = 14
-            linha = lambda t, s: (-5.2 + 10.4 * t, y, z + math.sin(t * math.tau * 2) * 0.42 + s * 0.27)
-            for q in range(m): b.d.quad(linha(q / m, -1), linha(q / m, 1), linha((q + 1) / m, 1), linha((q + 1) / m, -1), 'BasaltDark')
-    for i in range(28):
-        a, c = math.tau * i / 28, math.tau * (i + 1) / 28
-        if i % 2: b.d.quad(*[(math.sin(t) * r, y, 5.5 + math.cos(t) * r) for t, r in ((a, 2.3), (a, 3.3), (c, 3.3), (c, 2.3))], 'BasaltDark')
-
-
-def ruas_vivas(o, r):
-    for x, z, g, nome, outra in ((7.0, 40.0, 0, 'AVENIDA CENTRAL', 'RUA DO MEIO'), (-7.0, 86.6, 0, 'AVENIDA CENTRAL', 'RUA DE CIMA'), (-21.4, -17.4, 0, 'RUA DA ORLA', 'PRAÇA DO CORETO'), (89.4, 29.4, 90, 'RUA LESTE', 'RUA DO MEIO'), (-89.4, 29.4, 90, 'RUA OESTE', 'RUA DO MEIO')): o.poe('p_placa_rua', x, z, g, rua=nome, outra=outra)
-    for x, z, g, i in ((5.5, 107, 0, 1), (-98.4, 38.6, -90, 1), (98.4, 29.4, 90, 1), (-7.2, 77.8, 90, 0), (7.2, 85.2, -90, 0), (30.2, 27.9, 0, 0), (-30.2, -15.8, 180, 0)): o.poe('p_placa_pare', x, z, g, semente=i)
-    for x, z, g in ((5.8, 38.6, 180), (-5.8, 29.4, 0)): o.poe('p_semaforo', x, z, g)
+def ruas_vivas(o):
+    for x, z, g, nome, outra in ((7.0, 40.0, 0, 'AVENIDA CENTRAL', 'RUA DO MEIO'), (-7.0, 86.6, 0, 'AVENIDA CENTRAL', 'RUA DE CIMA'), (-20.3, -16.6, 0, 'RUA DA ORLA', 'PRAÇA DO CORETO'), (88.1, 28.2, 90, 'RUA LESTE', 'RUA DO MEIO'), (-88.1, 28.2, 90, 'RUA OESTE', 'RUA DO MEIO')): o.poe('p_placa_rua', x, z, g, rua=nome, outra=outra)
+    for x, z, g, i in ((5.5, 107, 0, 1), (-98.4, 38.6, -90, 1), (99.0, 28.3, 90, 1), (-6.6, 76.6, 90, 0), (6.7, 86.3, -90, 0), (30.2, 27.9, 0, 0), (-30.2, -15.8, 180, 0)): o.poe('p_placa_pare', x, z, g, semente=i)
+    for x, z, g in ((6.5, 39.5, 180), (-5.8, 29.4, 0)): o.poe('p_semaforo', x, z, g)
     for x, z in ((6.9, 58.6), (-6.9, 30 - 1.2), (-31, 39.8), (57.6, 28.6), (-88.9, -10), (88.9, 20)): o.poe('p_hidrante', x, z)
-    for i, (x, z, g) in enumerate(((3.6, 54, 3), (-3.7, 92, 184), (62, 36.95, 88), (-50, 31.05, -94), (-27.95, 4, 178), (27.95, -9, 3), (70, -24.95, 91), (-60, -19.05, -88), (95.95, 2, 181), (-24, 83.4, 86), (36, 79.55, -88), (-74.2, 55, 178), (-78, 44, 0))): o.poe('p_carcaca_carro', x, z, g, semente=i)
-    for tipo, x, z, g in (('carro', -78, 51, 0), ('carro', 23.05, 12, 180), ('viatura', 13.4, 70.4, 180), ('viatura', 18.4, 70.4, 180), ('carro', 48.5, 79.6, -90), ('picape', 34.5, -40, 20), ('carro', -40, -24.95, 90), ('jipe', 95.9, 22, 180)): o.ponto(None, 'veiculo', tipo, x, o.terreno(x, z) + 0.05, z, g)
-    for i, (x, z, g) in enumerate(((-31.2, 28.7, 0), (31, 40, 0), (8.6, 63.6, 0), (-30.4, 14, 0), (30.4, -14, 0), (-88.6, 1.6, 0), (88.7, 1.8, 0), (-42, 86.2, 0), (42, 86.2, 0), (-7.75, 60.2, 0), (68, -27, 0))): o.poe('p_saco_lixo', x, z, g + i * 40, semente=i)
-    for x, z, g, i in ((-78, 27.0, 0, 0), (26.6, 74.6, 0, 1), (88.7, -14.6, 90, 1)): o.poe('p_cacamba', x, z, g, semente=i, livre=True)
-    for x, z, i in ((-8.7, 59.4, 0), (9.8, 90.6, 2), (-8.9, 105.6, 1), (37.2, 88.1, 2), (-27.6, 88.4, 0), (-42, 91.4, 1), (41.2, 91.6, 3), (-59.6, 91.4, 0), (-24.5, 101.6, 2), (24.5, 102.2, 0), (41.5, 101.8, 2), (60.6, 90.4, 1), (-81.5, 1.4, 0), (81.5, 1.4, 3), (77, 55, 2), (-84, 56, 0), (38, 47, 1), (-68.8, 72, 2), (-28, 70, 0)): o.poe('p_arvore_rua', x, z, x * 7, semente=i, livre=True)
-    for i, (x, z) in enumerate(((-97.8, 16), (-97.8, -4), (97.8, 16), (97.8, -4), (-58, -27.0), (-20, -27.0), (30, -27.0), (48, -27.0), (84, -27.0), (-76, -27.0), (-38, -27.0), (6, -27.0), (6.6, 108.4), (-6.6, 108.4))): o.poe('p_coqueiro', x, z, i * 61, semente=i)
+    for i, (x, z, g) in enumerate(((3.6, 54, 3), (-3.7, 92, 184), (62, 36.95, 88), (-50, 31.05, -94), (-27.95, 4, 178), (27.95, -9, 3), (70, -24.4, 91), (-60, -19.6, -88), (95.95, 2, 181), (-24, 83.4, 86), (36, 79.55, -88), (-74.2, 55, 178), (-78, 44, 0))): o.poe('p_carcaca_carro', x, z, g, semente=i)
+    for tipo, x, z, g in (('carro', -78, 51, 0), ('carro', 23.05, 12, 180), ('viatura', 13.4, 70.4, 180), ('viatura', 18.4, 70.4, 180), ('carro', 48.5, 79.6, -90), ('picape', 34.5, -40, 20), ('carro', -40, -24.4, 90), ('jipe', 95.9, 22, 180)): o.ponto(None, 'veiculo', tipo, x, o.terreno(x, z) + 0.05, z, g)
+    for i, (x, z, g) in enumerate(((-31.2, 28.7, 0), (31, 40, 0), (8.0, 63.6, 0), (-30.4, 14, 0), (30.4, -14, 0), (-88.6, 1.6, 0), (88.7, 1.8, 0), (-44.4, 86.2, 0), (44.4, 86.2, 0), (-7.75, 60.2, 0), (68, -27, 0))): o.poe('p_saco_lixo', x, z, g + i * 40, semente=i)
+    for x, z, g, i in ((-78, 25.8, 0, 0), (26.6, 74.6, 0, 1), (88.6, -10.6, 90, 1)): o.poe('p_cacamba', x, z, g, semente=i)
+    for x, z, i in ((-10.0, 59.4, 0), (9.8, 90.6, 2), (-10.2, 105.6, 1), (39.4, 90.4, 2), (-26.2, 90.0, 0), (-45.4, 103.4, 1), (45.0, 103.2, 3), (-59.6, 91.4, 0), (-24.5, 101.6, 2), (22.4, 103.0, 0), (39.0, 103.6, 2), (60.6, 90.4, 1), (-84.5, 3.3, 0), (84.5, 3.3, 3), (77, 55, 2), (-84, 56, 0), (38, 47, 1), (-68.8, 72, 2), (-28, 70, 0)): o.poe('p_arvore_rua', x, z, x * 7, semente=i)
+    for i, (x, z) in enumerate(coqueirosDaRua): o.poe('p_coqueiro', x, z, i * 61, semente=i)
     for x, z, g in ((6.7, 49, -90), (-6.7, 71.5, 90), (52, 28.9, 0), (-56, -27.2, 0), (14, -27.2, 0), (40, -27.2, 0), (70, 39.8, 180)): o.poe('p_banco_concreto', x, z, g)
     for x, z, i in ((6.8, 45.4, 0), (-6.8, 66.4, 1), (33, 28.8, 0), (-33.5, -16.4, 1), (60, 86.2, 0)): o.poe('p_lixeira_rua', x, z, semente=i)
-    for i, (x, z, g) in enumerate(((-101.5, 31.3, 80), (-99, 36.6, 100), (-96.6, 31.2, 95))): o.poe('barreira_concreto', x, z, g + 90 if i == 1 else g)
-    for x, z in ((-95.4, 32.6), (-97.6, 35.4), (-3.0, 98), (-1.6, 99.4), (3.4, 71)): o.poe('cone', x, z)
+    for x, z in ((-3.0, 98), (-1.6, 99.4), (3.4, 71)): o.poe('cone', x, z)
 
 
 def boas_vindas(o):
@@ -264,14 +334,14 @@ def quintais(o):
         muro_baixo(s * 87.1, 2.2, s * 87.1, 3.8, cor=cor)
         muro_baixo(s * 74.8, -1.2, s * 74.8, 3.8, cor=cor)
         varal_roupa(o, (s * 78.4, -1.6), (s * 78.4, 4.2), 2.9, 3 + s)
-        o.poe('tambor', s * 76.0, -0.4)
-        o.ponto(None, 'saque', 'Outdoor', s * 79.6, 0.0, 2.6, 0, 0.6)
+        o.poe('tambor', s * 77.0, -0.4)
+        o.ponto(None, 'saque', 'Outdoor', s * 79.6, o.terreno(s * 79.6, 2.6), 2.6, 0, 0.6)
     for x in (-42, 42): varal_roupa(o, (x - 2.2, 95.5), (x + 2.2, 95.5), 2.9, int(x) + 50)
 
 
 def cais_vivo(o):
     conteineres = [(-85, -31.2, 0, 0, 0), (-78.4, -31.2, 0, 1, 1), (-85, -31.2, 0, 2, 2), (-69.6, -31.2, 0, 3, 0), (-63.2, -31.2, 0, 4, 1), (-88.6, -38.4, 90, 5, 0), (-81, -36.6, 0, 1, 0), (-74.3, -38.4, 90, 0, 0), (-66.5, -36.3, 0, 3, 0), (-66.5, -36.3, 0, 1, 2), (-81.5, -41.8, 180, 4, 0), (-68.5, -41.8, 180, 2, 1), (-60.4, -39.6, 90, 5, 0), (-54.6, -33.2, 0, 0, 0), (-54.6, -33.2, 0, 4, 2), (-54.0, -42.2, 0, 2, 0)]
-    for x, z, g, i, tipo in conteineres: o.poe('p_conteiner_aberto' if tipo == 1 else 'p_conteiner', x, z, g, y=caisY + (2.6 if tipo == 2 else 0.0), semente=i, livre=tipo > 0)
+    for x, z, g, i, tipo in conteineres: o.poe('p_conteiner_aberto' if tipo == 1 else 'p_conteiner', x, z, g, y=caisY + (2.6 if tipo == 2 else 0.0), semente=i, livre=('', 'aberto, com saque dentro', 'empilhado em cima de outro conteiner')[tipo])
     o.ponto(None, 'saque', 'Tools', -79.2, caisY + 0.02, -31.2, 0, 0.6)
     o.ponto(None, 'saque', 'General', -64.2, caisY + 0.02, -31.2, 0, 0.6)
     o.ponto(None, 'caixa', 'militar', -70.0, caisY + 0.18, -41.8, 90, 1, 1, 1)
@@ -280,7 +350,7 @@ def cais_vivo(o):
     for x in (-82, -45, -24, 5.4, 17, 30.4, 36.5, 46.4, 58.6, 70.4): o.poe('p_amarrador', x, -51.4, 0, y=caisY)
     for x, z in ((40.35, -72.6), (40.35, -65.6), (44.65, -76.2), (44.65, -67.4)): o.poe('p_amarrador', x, z, 90, y=caisY)
     barcos = [(11.5, -54.9, 90, 0), (64, -54.9, -90, 1), (35.2, -72.0, 4, 2), (47.4, -72.4, 180, 0)]
-    for x, z, g, i in barcos: o.poe('p_barco_pesca', x, z, g, y=aguaY - 0.62, semente=i, livre=True)
+    for x, z, g, i in barcos: o.poe('p_barco_pesca', x, z, g, y=aguaY - 0.62, semente=i, livre='barco na agua, amarrado ao cais')
     cabos = (((1, 17, -51.4), (3, 5.4, -51.4)), ((0, 58.6, -51.4), (2, 70.4, -51.4)), ((0, 40.35, -65.6), (2, 40.35, -72.6)), ((0, 44.65, -76.2), (2, 44.65, -67.4)))
     for (x, z, g, i), lacos in zip(barcos, cabos): amarra_barco(o, 'p_barco_pesca', x, aguaY - 0.62, z, g, [(q, (a, caisY, c)) for q, a, c in lacos], aguaY)
     o.poe('barco_pequeno', 85.6, -40.6, 20, y=caisY)
@@ -311,117 +381,81 @@ def casinha(o):
     s.teto('lampada_gaiola', 0, 0, cor='TorchGlow', alcance=8, forca=1.6)
     s.saque(1.0, -0.8, 'Fishing')
     o.caixa(s, 'mercado', -1.75, 0.6, 90)
-    o.poe('rede_pesca', 46.6, -87.2, 0, y=caisY, livre=True)
-    o.poe('p_caixote_peixe', 47.6, -78.2, 0, y=caisY, livre=True)
-    o.poe('banco', 44.6, -87.0, 0, y=caisY, livre=True)
+    o.poe('rede_pesca', 46.6, -87.2, 0, y=caisY)
+    o.poe('p_caixote_peixe', 47.6, -78.2, 0, y=caisY)
 
 
-def verde(o, r):
+def verde(o, em):
     lotes = [(x, z, *((w, d) if yaw % 180 == 0 else (d, w))) for x, z, yaw, w, d, *_ in pecas.values()] + [(x, z, 12, 12) for _, x, z, _ in casas]
     perto = lambda x, z, m: any(abs(x - a) < w / 2 + m and abs(z - c) < d / 2 + m for a, c, w, d in lotes)
-
-    def chega(x, z):
-        for px, pz, g, meia in ((0, 110, 0, 8), (104, 34, 90, 7), (-104, 34, -90, 7), (70, 81.5, 62, 7), (-70, 81.5, -62, 7)):
-            sx, sz = math.sin(math.radians(g)), math.cos(math.radians(g))
-            if (x - px) * sx + (z - pz) * sz > -2.5 and abs((x - px) * sz - (z - pz) * sx) < meia + max(0.0, (x - px) * sx + (z - pz) * sz) * 0.12: return True
-        return False
-
-    def grama(x, z, m=0.0): return -103 < x < 103 and -17 < z < 107 and not chega(x, z) and all(r.em(x + a, z + c) == 0 for a in (-m, m) for c in (-m, m))
-
-    def lugar(x, z): return bloco('verde_%d_%d' % (round(x / 28), round(z / 28)))
-
-    def moita(b, x, z, s, i, flor=None): jardim.touceira(b, x, 0.0, z, s, s * 1.25, (('LeafMid', 'BushGreen', 'LeafDark'), ('JungleGrass', 'LeafMid', 'JungleGrassDark'), ('BushGreen', 'JungleGrass', 'JungleGrassDark'))[i % 3], flor, i)
-
-    def tufo(b, x, z, rng, alto):
-        for _ in range(5):
-            a, h = rng.uniform(0, math.tau), alto * rng.uniform(0.6, 1.25)
-            ux, uz = math.cos(a), math.sin(a)
-            px, pz = x + ux * 0.07, z + uz * 0.07
-            pts = [(px - uz * 0.035, -0.02, pz + ux * 0.035), (px + uz * 0.035, -0.02, pz - ux * 0.035), (px + ux * h * 0.45, h, pz + uz * h * 0.45)]
-            cor = rng.choice(('GrassMid', 'JungleGrass', 'GrassMid', 'MeadowGrass'))
-            b.d.tri(*pts, cor)
-            b.d.tri(pts[1], pts[0], pts[2], cor)
+    gramado = lambda x, z, m=0.0: -103 < x < 103 and -15 < z < 107 and all(em(x + a, z + c) == 0 for a in (-m, 0, m) for c in (-m, 0, m))
+    lugar = lambda x, z: bloco('verde_%d_%d' % (round(x / 28), round(z / 28)))
 
     def faz():
         rng = random.Random(23)
-        itens = [(q.x, q.z, max(q.p.caixa()[3] - q.p.caixa()[0], q.p.caixa()[5] - q.p.caixa()[2]) / 2) for q in o.itens if q.corpo is None and not q.nome.startswith('peca ')]
+        itens = [(q.x, q.z, max(q.p.caixa()[3] - q.p.caixa()[0], q.p.caixa()[5] - q.p.caixa()[2]) / 2) for q in o.itens if q.corpo is None and not q.nome.startswith('peca ')] + [(p[3], p[5], 0.9) for p in o.pontos if p[1] in ('saque', 'posto', 'veiculo')]
         vago = lambda x, z, m: all(math.hypot(x - a, z - c) > m + s for a, c, s in itens)
+        for i, ((x, z), w, d) in enumerate(jardins):
+            canteiro_de(lugar(x, z), redondo((x, z), 4.4, 2.6, 1.25), 'praca', 'pedra', semente=i + 2, cheio=0.6)
+            lugar(x, z).solido(x - 2.1, 0, z - 1.2, x + 2.1, 0.22, z + 1.2)
+            itens.append((x, z, 2.4))
         postas = []
-        for i in range(5200):
-            x, z = rng.uniform(-103, 103), rng.uniform(-17, 107)
-            if not grama(x, z, 0.12) or perto(x, z, -0.35): continue
-            sorte = rng.random()
-            if sorte < 0.055 and grama(x, z, 0.6) and not perto(x, z, 0.5) and vago(x, z, 0.8) and all(math.hypot(x - a, z - c) > 4 for a, c in postas):
-                postas.append((x, z))
-                moita(lugar(x, z), x, z, rng.uniform(0.42, 0.62), i, rng.choice((None, 'BlossomPink', 'BlossomYellow', 'White')))
-            elif sorte < 0.11:
-                cor = rng.choice(('White', 'BlossomYellow', 'BlossomPink', 'ClothOrange'))
-                for _ in range(4):
-                    a, c = x + rng.uniform(-0.5, 0.5), z + rng.uniform(-0.5, 0.5)
-                    if not grama(a, c, 0.05): continue
-                    jardim.florDe(lugar(a, c), a, -0.01, c, 'margarida', {'White': 0, 'BlossomPink': 1}.get(cor, 2), rng.uniform(0.6, 0.85), i, rng.uniform(0, 360), 'd', 1)
-            else: tufo(lugar(x, z), x, z, rng, 0.3 if sorte < 0.8 else 0.46)
-        for x0, z0, x1, z1 in ((67.8, 41.4, 73.6, 41.4), (40.6, 41.4, 44.2, 41.4), (42.0, 75.9, 70.0, 75.9), (-73.9, -8.6, -73.9, 9.6), (-73.9, 15.2, -73.9, 21.4), (-66.6, 41.4, -61.0, 41.4), (-35.0, 41.4, -24.0, 41.4), (74.0, 10.0, 74.0, 15.6)):
-            L = math.hypot(x1 - x0, z1 - z0)
-            for i in range(max(2, round(L / 0.78))):
-                x, z = x0 + (x1 - x0) * i * 0.78 / L, z0 + (z1 - z0) * i * 0.78 / L
-                if grama(x, z, 0.3) and vago(x, z, 0.4): jardim.touceira(lugar(x, z), x, -0.02, z, 0.47, 0.78 + 0.05 * (i % 3), semente=i, folhas=40)
+        for i in range(2600):
+            x, z = rng.uniform(-103, 103), rng.uniform(-15, 107)
+            if len(postas) >= 64: break
+            if perto(x, z, 0.6) or any(math.hypot(x - a, z - c) < 5 for a, c in postas) or not vago(x, z, 0.8) or not gramado(x, z, 0.8): continue
+            postas.append((x, z))
+            if i % 2: touceira(lugar(x, z), x, -0.1, z, rng.uniform(0.42, 0.6), rng.uniform(0.6, 0.85), flor=(None, 'BlossomPink', 'Red', 'White', 'BlossomYellow')[i % 5], semente=i)
+            else: flores(lugar(x, z), [(x + math.sin(q * 2.4) * 0.17 * q ** 0.6, z + math.cos(q * 2.4) * 0.17 * q ** 0.6) for q in range(6)], ('margarida', 'agapanto', 'lavanda', 'hibisco')[i // 2 % 4], semente=i)
+        for x0, z0, x1, z1 in ((67.9, 41.4, 73.6, 41.4), (38.6, 41.4, 44.0, 41.4), (42.0, 75.2, 58.6, 75.2), (-73.6, -6.0, -73.6, 9.6), (-73.6, 18.8, -73.6, 23.4), (-35.0, 41.4, -28.0, 41.4), (72.6, 8.0, 72.6, 15.6)):
+            L, corrida = math.hypot(x1 - x0, z1 - z0), []
+            n = max(2, round(L / 0.4))
+            for k in range(n + 2):
+                x, z = x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n
+                if k <= n and gramado(x, z, 0.42) and vago(x, z, 0.45): corrida.append((x, z))
+                elif corrida:
+                    if len(corrida) > 6:
+                        cerca_viva(lugar(*corrida[0]), [corrida[0], corrida[-1]], 0.85, 0.6, semente=k, folhas=22)
+                        a, c = corrida[0], corrida[-1]
+                        lugar(*a).solido(min(a[0], c[0]) - 0.22, 0, min(a[1], c[1]) - 0.22, max(a[0], c[0]) + 0.22, 0.8, max(a[1], c[1]) + 0.22)
+                    corrida = []
     o.depois.append(faz)
 
 
-def fim_de_rua(o, lado):
-    def faz():
-        b, rng = bloco('fim_%d' % lado), random.Random(40 + lado)
-        n, x0 = 9, 104 * lado
-        borda = [(x0 + lado * (1.6 + 2.6 * math.sin(math.pi * (i + 0.5) / n) + rng.uniform(-0.5, 0.7)), 29.0 + 10.0 * i / (n - 1)) for i in range(n)]
-        for (xa, za), (xb, zb) in zip(borda, borda[1:]):
-            q = [(x0 - lado * 0.05, 0.022, za), (xa, 0.004, za), (xb, 0.004, zb), (x0 - lado * 0.05, 0.022, zb)]
-            b.k.quad(*(q[::-1] if lado > 0 else q), 'Gravel')
-        for i in range(26):
-            z = rng.uniform(29.4, 38.6)
-            x, s = x0 + lado * rng.uniform(0.2, 3.8), rng.uniform(0.05, 0.14)
-            b.d.blob((x, s * 0.3, z), (s, s * 0.6, s), rng.choice(('StoneDust', 'Concrete', 'RockMid')), 0, 0.2, i)
-        for z in (29.1, 38.9):
-            b.k.torneia([(0.11, -0.3), (0.11, 0.78), (0.07, 0.86), (0.0, 0.87)], 'Concrete', 8, (x0 - lado * 0.3, 0, z))
-            b.d.torneia([(0.115, 0.56), (0.115, 0.7)], 'Hazard', 8, (x0 - lado * 0.3, 0, z))
-            b.solido(x0 - lado * 0.3 - 0.1, -0.3, z - 0.1, x0 - lado * 0.3 + 0.1, 0.86, z + 0.1)
-    o.depois.append(faz)
+def confere_moveis(o, em):
+    fora = ('p_carcaca', 'cone', 'barreira', 'p_barco', 'peca ')
+    for q in o.itens:
+        if q.corpo is None and q.z > -28 and not q.nome.startswith(fora) and em(q.x, q.z) == 1 and not (8 < q.x < 30 and 64 < q.z < 77): print('NA RUA', q.nome, round(q.x, 1), round(q.z, 1))
+        if q.corpo is None and q.nome.startswith(('p_arvore', 'p_coqueiro')) and em(q.x, q.z): print('ARVORE NO PISO', q.nome, round(q.x, 1), round(q.z, 1))
 
 
-def rondas(o, r):
-    pontos = [(s * 6.6, z) for s in (-1, 1) for z in range(42, 108, 9) if not 76 < z < 87] + [(x, z) for z in (28.6, 39.6) for x in range(-86, 87, 10) if r.em(x, z) == 2] + [(x, -27.0) for x in range(-90, 91, 11)] + [(x, -16.8) for x in range(-86, 87, 10) if r.em(x, -16.8) == 2]
-    pontos += [(s * x, z) for s in (-1, 1) for x in (20.6, 30.4, 88.8) for z in (-8, 1, 10, 19)] + [(x, 85.8) for x in range(-60, 61, 10) if r.em(x, 85.8) == 2]
-    ronda(o, *[(x, r.altura(x, z), z) for x, z in pontos if livre(o, x, z)])
+def rondas(o, em):
+    pontos = [(s * 6.6, z) for s in (-1, 1) for z in range(42, 108, 9) if not 76 < z < 87] + [(x, z) for z in (28.6, 39.6) for x in range(-86, 87, 10) if em(x, z) == 2] + [(x, -27.0) for x in range(-90, 91, 11)] + [(x, -16.8) for x in range(-86, 87, 10) if em(x, -16.8) == 2]
+    pontos += [(s * x, z) for s in (-1, 1) for x in (20.6, 30.4, 88.8) for z in (-8, 1, 10, 19)] + [(x, 85.8) for x in range(-60, 61, 10) if em(x, 85.8) == 2]
+    ronda(o, *[(x, o.terreno(x, z), z) for x, z in pontos if livre(o, x, z)])
 
 
 def porto():
     o = Obra('porto', 'ILHA/', 'Porto Coqueiro')
     o.agua, o.alcance = aguaY, 120.0
-    r = Ruas(o, ruas, limite, (praca, bolsao, *patios), rebaixos, jardins)
-    o.chao = altura(r, True)
-    r.desenha()
-    pinturas(r)
+    o.chao = altura(True)
+    chao = ruas_do_porto(o)
+    em = tipo_de(o)
     cais(o)
     pontao(o)
     junta(o)
     luz_na_rua(o)
     praca_viva(o)
-    ruas_vivas(o, r)
+    ruas_vivas(o)
     boas_vindas(o)
     quintais(o)
-    verde(o, r)
     cais_vivo(o)
-    rondas(o, r)
-    o.depois.append(lambda: setattr(o, 'chao', altura(r)))
+    rondas(o, em)
+    verde(o, em)
+    confere_moveis(o, em)
+    o.depois.append(lambda: setattr(o, 'chao', altura()))
     sitio(o, 'nivelado', 116, 16)
     mar(o, -fimTerra, 184, 7, aguaY, 180)
-
-    for lado in (-1, 1): fim_de_rua(o, lado)
-    portao(o, 0, 110, 0, 10)
-    portao(o, 104, 34, 90, 8, 'leste')
-    portao(o, -104, 34, -90, 8, 'oeste')
-    portao(o, 70, 81.5, 62, 6.5, 'nordeste')
-    portao(o, -70, 81.5, -62, 6.5, 'noroeste')
     o.ponto(None, 'vista', 'chegada', 2.5, 1.8, 104, 183)
     o.vistas += [('chegada', (2.5, 1.9, 108), (4, 7, 0)), ('chegada_larga', (2.5, 5, 138), (8, 6, 30), 17), ('escadinha', (-1, 1.8, -47), (0, -2.4, -52)), ('nado', (24, -1.9, -58), (23, -1.6, -50)), ('pier_', (43, 1.8, -53), (42, 1.6, -84)), ('hotel', (32, 1.8, -12), (50, 8, 4)), ('guindaste', (-1, 1.8, -29), (-15, 11, -42)), ('labirinto', (-76.8, 1.8, -33.6), (-60, 1.4, -39)), ('rua_leste', (89, 1.8, 26), (92, 2.4, -10)), ('rua_cima', (60, 1.8, 82), (0, 3, 84)), ('hospital', (-24, 1.8, 41), (-50, 5, 56)), ('patio_policia', (29, 2, 77), (14, 1, 66)), ('avenida', (-6.5, 1.9, 58), (3, 5, 0)), ('mar', (10, 6, -115), (0, 6, 0)), ('cais_leste', (90, 2, -30), (0, 3, -46)), ('cais_oeste', (-90, 2, -34), (0, 4, -42)), ('alto_mar', (60, 60, -140), (0, 0, 10)), ('alto_norte', (-50, 65, 150), (0, 0, 10)), ('planta', (0.5, 215, 5), (0, 0, 5)), ('orla', (-84, 2, -24), (0, 5, -10)), ('praca', (-18, 1.9, 26), (12, 3, -14))]
     o.termina()

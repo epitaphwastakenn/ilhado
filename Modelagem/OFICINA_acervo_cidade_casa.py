@@ -56,7 +56,7 @@ def poltronaSala(p, rng, i):
         coxim(p, 0, -0.07, -0.28, 0.58, 0.13, 0.6, cor, fundo, 0.06, 0.4)
 
 
-@cid('mesa_centro', 1.10, 0.56, 0.47, 'mesa de centro de vidro com revistas', tampos=[(0.42, -0.45, 0.1, -0.22, 0.22)], variantes=2)
+@cid('mesa_centro', 1.10, 0.56, 0.47, 'mesa de centro de vidro com revistas', tampos=[(0.42, -0.45, 0.1, -0.22, 0.22)], variantes=2, inteiro=True)
 def mesaCentro(p, rng, i):
     for x in (-0.42, 0.42):
         for z in (-0.2, 0.2): pezinho(p, x, z, 0.37, 0.022, 0.013, 'WoodDark', 0.05, ponta='Brass')

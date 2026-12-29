@@ -806,21 +806,35 @@ def lencol(b, w, h, cor, rng):
     for x in (-w * 0.42, 0, w * 0.42): b.d.tijolo(x - 0.012, -0.03, -0.018, x + 0.012, 0.05, 0.018, 'WoodLight')
 
 
-def varal_roupa(o, a, c, y=5.2, semente=1):
+def roupa(b, tipo, cor):
+    k = b.d
+    if tipo == 1:
+        k.chapa([(-0.2, -0.62), (0.2, -0.62), (0.2, 0.02), (-0.2, 0.02)], -0.012, 0.012, cor)
+        for s in (-1, 1): k.chapa([(s * 0.19, 0.02), (s * 0.19, -0.2), (s * 0.36, -0.28), (s * 0.42, -0.12)], -0.0118, 0.0118, cor)
+    else:
+        k.chapa([(-0.19, 0.02), (0.19, 0.02), (0.2, -0.32), (-0.2, -0.32)], -0.012, 0.012, cor)
+        for s in (-1, 1): k.chapa([(s * 0.012, -0.31), (s * 0.2, -0.31), (s * 0.21, -0.85), (s * 0.05, -0.85)], -0.0118, 0.0118, cor)
+    for x in (-0.13, 0.13): k.tijolo(x - 0.012, -0.03, -0.02, x + 0.012, 0.055, 0.02, 'WoodLight')
+
+
+def varal_roupa(o, a, c, y=5.2, semente=1, postes=True):
     def faz():
         rng, p, q = random.Random(semente), Vector((a[0], y, a[1])), Vector((c[0], y, c[1]))
         L, yaw = (q - p).length, math.degrees(math.atan2(q.x - p.x, q.z - p.z)) - 90
         b = bloco('varal_%d_%d' % (round(p.x / 40), round(p.z / 40)))
         ponto = lambda t: p.lerp(q, t) - Vector((0, math.sin(math.pi * t) * 0.35, 0))
-        b.d.path([ponto(i / 10) for i in range(11)], 0.014, 3, 'Rope', (False, False), False)
+        b.d.path([ponto(i / 10) for i in range(11)], 0.014, 5, 'Rope', (True, True), False)
+        for v in (p, q) if postes else ():
+            with b.frame(v.x, 0, v.z, yaw):
+                b.k.torneia([(0.055, -0.4), (0.055, 0.04), (0.045, 0.06), (0.04, y + 0.12), (0.015, y + 0.15)], 'WoodDark', 10)
+                b.k.quina(-0.03, y - 0.05, -0.3, 0.03, y + 0.02, 0.3, 'WoodDark')
+                for s in (-1, 1): b.d.viga((0, y - 0.35, 0.0), (0, y - 0.04, s * 0.26), 0.03, 0.03, 'WoodDark', 0)
+                b.solido(-0.06, 0, -0.06, 0.06, y, 0.06)
         u = 0.9
         while u < L - 1.1:
             w, h, tipo = rng.uniform(0.45, 1.0), rng.uniform(0.5, 0.95), rng.randrange(3)
             c0, cor = ponto((u + w / 2) / L), rng.choice(('EyeWhite', 'ClothBlue', 'PlasterPink', 'ClothYellow', 'Red', 'PlasterMint', 'Denim', 'ClothOrange', 'PlasterSky'))
-            with b.frame(c0.x, c0.y, c0.z, yaw):
-                if tipo == 1: pts = [(-0.2, -0.62), (0.2, -0.62), (0.2, -0.2), (0.36, -0.28), (0.42, -0.12), (0.2, 0.02), (-0.2, 0.02), (-0.42, -0.12), (-0.36, -0.28), (-0.2, -0.2)]
-                else: pts = [(-0.21, -0.85), (-0.03, -0.85), (0, -0.3), (0.03, -0.85), (0.21, -0.85), (0.19, 0.02), (-0.19, 0.02)]
-                lencol(b, w, h, cor, rng) if tipo == 0 else [b.d.face([(x, v, z) for x, v in (parte if z > 0 else parte[::-1])], cor) for z in (-0.012, 0.012) for parte in ((pts[:3] + pts[5:7] + [pts[9]], [pts[2], pts[3], pts[4], pts[5]], [pts[6], pts[7], pts[8], pts[9]]) if tipo == 1 else (pts[:3] + pts[6:], pts[2:6] + pts[6:][:0]))]
+            with b.frame(c0.x, c0.y, c0.z, yaw): lencol(b, w, h, cor, rng) if tipo == 0 else roupa(b, tipo, cor)
             u += (0.9 if tipo == 1 else 0.5 if tipo == 2 else w) + rng.uniform(0.15, 0.5)
     o.depois.append(faz)
 
@@ -832,7 +846,7 @@ def toldo(b, x, y, z, yaw, w, sai=1.2, cai=0.5, cores=('Red', 'EyeWhite'), camad
             x0, x1 = -w / 2 + w * i / n, -w / 2 + w * (i + 1) / n
             k.rings([[(x0, -0.03, 0.02), (x1, -0.03, 0.02), (x1, 0.02, 0.02), (x0, 0.02, 0.02)], [(x0, -cai - 0.03, sai), (x1, -cai - 0.03, sai), (x1, -cai + 0.02, sai), (x0, -cai + 0.02, sai)]], cores[i % 2], smooth=False)
             k.chapa([(x0, -cai + 0.02), (x0, -cai - 0.16), ((x0 + x1) / 2, -cai - 0.24), (x1, -cai - 0.16), (x1, -cai + 0.02)], sai - 0.012, sai + 0.012, cores[i % 2])
-        for s in (-1, 1): b.d.viga((s * (w / 2 - 0.05), -cai - 0.06, sai - 0.04), (s * (w / 2 - 0.05), -cai - 0.25, 0.02), 0.03, 0.03, 'SteelGrayDark', 0)
+        for s in (-1, 1): b.d.viga((s * (w / 2 - 0.05), -cai - 0.02, sai - 0.03), (s * (w / 2 - 0.05), -cai - 0.25, -0.05), 0.03, 0.03, 'SteelGrayDark', 0)
 
 
 def letreiro(b, texto, x, y, z, yaw, w, h=0.7, fundo='PlasterCream', letra='ClothNavy', borda='WoodDark', camada='k'):
