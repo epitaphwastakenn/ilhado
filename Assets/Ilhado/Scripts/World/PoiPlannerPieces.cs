@@ -11,6 +11,7 @@ namespace Ilhado
         const float landMargin = 5f;
         const float gateLane = 46f;
         const float pieceSlack = 1.7f;
+        const float shutGate = 45f;
         const int harbourTries = 5000;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
@@ -91,7 +92,7 @@ namespace Ilhado
                     float across = half * u / 3f;
                     float edge = Shoreline(center, seaward, across, quay);
                     float gap = Mathf.Abs(edge - quay);
-                    fine = gap < 11f * slack && Wet(center + Into(seaward, across, quay + shipRoom));
+                    fine = gap < (11f + Mathf.Abs(u) * 3f) * slack && Wet(center + Into(seaward, across, quay + shipRoom));
                     cost += gap * 0.35f;
                 }
                 for (int ring = 1; ring <= 5 && fine; ring++)
@@ -144,6 +145,7 @@ namespace Ilhado
                 }
                 fine &= free;
                 if (!fine && g == 0) return false;
+                if (!fine) cost += shutGate;
             }
             return true;
         }
@@ -227,7 +229,9 @@ namespace Ilhado
             for (int g = 0; g < Gates(site); g++)
             {
                 Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+                int before = ports.Count;
                 if (GateValid(site, gate)) AddPort(index, gate, outward, g, g == 0, LevelAt(site, gate));
+                if (ports.Count == before) warnings.Add($"Portão {g} de {site.info.name} sem saída: terreno {terrain.GetHeight(gate.x, gate.y) - sea:0.0}, a 9 m {terrain.GetHeight(gate.x + outward.x * 9f, gate.y + outward.y * 9f) - sea:0.0}, a 21 m {terrain.GetHeight(gate.x + outward.x * 21f, gate.y + outward.y * 21f) - sea:0.0}");
             }
             launchSlack = 1f;
         }

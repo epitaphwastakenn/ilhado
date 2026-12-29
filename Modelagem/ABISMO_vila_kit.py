@@ -428,7 +428,7 @@ def frechal(b, x0, x1, z0, z1, baixo, y, h, eixo, t, cor='WoodDark'):
         b.casco([(x, v, cz + s * d) for x in (x0, x1) for v, d in p])
 
 
-telhas = {'telha': estilo('telha', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'ardosia': estilo('ardosia', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.32), 'telha_madeira': estilo('telha_madeira', fiada=0.6, pedra=(0.6, 1.3), tinta=0.55, relevo=0.32), 'ardosia_escura': estilo('ardosia_escura', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'palha': estilo('palha', base='DryBush', tons=('DryBush', 'HayDark', 'KhakiDark', 'DryBush'), raros=('DiverCanvasDark', 'MossRock'), topo='DiverCanvasDark', fiada=0.85, pedra=(1.4, 3.0), tinta=0.4, relevo=0.42, alto=0.08)}
+telhas = {'telha': estilo('telha', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'telha_barro': estilo('telha_barro', fiada=0.62, pedra=(0.7, 1.5), tinta=0.4, relevo=0.3), 'ardosia': estilo('ardosia', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.32), 'telha_madeira': estilo('telha_madeira', fiada=0.6, pedra=(0.6, 1.3), tinta=0.55, relevo=0.32), 'ardosia_escura': estilo('ardosia_escura', fiada=0.62, pedra=(0.7, 1.5), tinta=0.5, relevo=0.3), 'palha': estilo('palha', base='DryBush', tons=('DryBush', 'HayDark', 'KhakiDark', 'DryBush'), raros=('DiverCanvasDark', 'MossRock'), topo='DiverCanvasDark', fiada=0.85, pedra=(1.4, 3.0), tinta=0.4, relevo=0.42, alto=0.08)}
 
 
 def cumeeira(b, x0, x1, z0, z1, y, eixo, beiral, abas, cor):

@@ -220,7 +220,7 @@ namespace Ilhado
             Vector2 best = Vector2.zero;
             var bestProbe = new Probe();
             float bestScore = float.MaxValue;
-            for (int pass = 0; pass < 4 && !found; pass++)
+            for (int pass = 0; pass < 4 && (!found || tries == harbourTries && bestScore >= shutGate * 2f); pass++)
             {
                 float reliefLimit = spec.relief * (1f + pass * 0.45f);
                 float scale = 1f - pass * 0.12f;

@@ -158,6 +158,7 @@ namespace Ilhado
             player.vitals.godMode = true;
             foreach (string note in AbismoPreview.notes) pilot.Note(note);
             pilot.Note($"geracao {Game.terrain.worldGeneration}, {Game.pois.siteList.Count} lugares, {Game.pois.roadNetwork.lines.Count} estradas, gerado em {Game.terrain.lastGenerationMilliseconds} ms");
+            foreach (PoiSite town in Game.pois.siteList.Where(one => one.info.kind == PoiKind.Town)) pilot.Note($"cidade {town.info.name}: caixas {Game.pois.crateSpots.Count(one => one.poiIndex == town.info.index)}, saques {(GroundLoot.instance != null ? GroundLoot.instance.serverSpots.Count(one => one.poiIndex == town.info.index) : 0)}, veículos {Game.pois.vehicleSpots.Count(one => one.poi == town.info.index)}");
             int built = 0;
             foreach (PoiSite site in Game.pois.siteList)
             {

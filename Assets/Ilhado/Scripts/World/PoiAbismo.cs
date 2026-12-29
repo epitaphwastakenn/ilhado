@@ -6,6 +6,8 @@ namespace Ilhado
 {
     public static class PoiAbismo
     {
+        const string patrolCar = "viatura";
+        static readonly Swatch[] carPaints = { Swatch.MetalPlate, Swatch.ClothYellow, Swatch.ClothBlue, Swatch.ClothRed, Swatch.ClothGreen, Swatch.White };
         const int deepest = 4;
         const float lightReach = 15f;
         const float torchStrength = 8f;
@@ -60,7 +62,7 @@ namespace Ilhado
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
             for (int i = 0; i < set.hums.Length; i++) Hum(b, set.hums[i]);
-            for (int i = 0; i < set.vehicles.Length; i++) Vehicle(b, owner, set.vehicles[i]);
+            for (int i = 0; i < set.vehicles.Length; i++) Vehicle(b, owner, set.vehicles[i], i);
             for (int i = 0; i < set.pockets.Length; i++) AirPockets.Add(b.World(set.pockets[i].position), b.yaw + set.pockets[i].yaw, set.pockets[i].size);
             for (int i = 0; i < set.movers.Length; i++) Mover(b, set.movers[i]);
             for (int i = 0; i < set.lifts.Length; i++) if (!string.IsNullOrEmpty(set.lifts[i].kind)) Lift(b, set.lifts[i]);
@@ -254,10 +256,12 @@ namespace Ilhado
             host.AddComponent<AbismoHum>().Setup(id, hum.size.x > 0.5f ? hum.size.x : 14f, hum.size.y > 0.01f ? hum.size.y : 0.5f);
         }
 
-        static void Vehicle(PoiBuild b, PoiGenerator owner, AbismoSet.Spot spot)
+        static void Vehicle(PoiBuild b, PoiGenerator owner, AbismoSet.Spot spot, int order)
         {
-            bool patrol = spot.kind == "viatura";
-            owner.AddVehicleSpot(new VehicleSpot { kind = patrol ? "carro" : spot.kind, key = spot.kind + ":" + b.poiIndex, position = b.World(spot.position), rotation = b.rotation * Quaternion.Euler(0f, spot.yaw, 0f), paint = patrol ? Swatch.ClothNavy : Swatch.MetalPlate, seed = PoiGoods.Seed(b, spot.position), poi = b.poiIndex });
+            bool patrol = spot.kind == patrolCar;
+            int seed = PoiGoods.Seed(b, spot.position);
+            bool settled = Game.terrain != null && Game.terrain.biome != Biome.Cavern;
+            owner.AddVehicleSpot(new VehicleSpot { kind = patrol ? "carro" : spot.kind, key = spot.kind + ":" + b.poiIndex + (settled ? ":" + seed : string.Empty), position = b.World(spot.position), rotation = b.rotation * Quaternion.Euler(0f, spot.yaw, 0f), paint = patrol ? Swatch.ClothNavy : order > 0 ? carPaints[order % carPaints.Length] : Swatch.MetalPlate, seed = seed, poi = b.poiIndex });
         }
 
         public static void Hang(PoiBuild b, PoiGenerator owner, AbismoSet.Spot leaf)

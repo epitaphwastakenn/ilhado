@@ -7,7 +7,7 @@ import importlib, json, time
 modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer', 'OFICINA_acervo_cidade') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
 
 
-def chama_de(nome): return next((m.chamas[nome] for m in modulos if nome in getattr(m, 'chamas', {})), None)
+def chama_de(nome): return next((m.chamas[nome] for m in modulos + [q for n, q in list(sys.modules.items()) if n.startswith('OFICINA_acervo')] if nome in getattr(m, 'chamas', {})), None)
 
 
 def brilho_de(nome): return next((m.brilhos[nome] for m in modulos if nome in getattr(m, 'brilhos', {})), None)

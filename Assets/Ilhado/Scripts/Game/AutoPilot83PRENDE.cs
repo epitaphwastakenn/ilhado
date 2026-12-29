@@ -41,6 +41,9 @@ namespace Ilhado
                     yield return null;
                     yield return new WaitForFixedUpdate();
                     var watch = System.Diagnostics.Stopwatch.StartNew();
+                    string laps = AutoPilot80MAPA.Option("-nada", string.Empty);
+                    if (laps.Length > 0) yield return Laps(pilot, player, laps);
+                    if (laps.Length > 0 && most == 0) continue;
                     List<Collider> leaves = OpenDoors();
                     var fine = new List<Vector3>();
                     foreach (PoiSite site in Game.pois.siteList) fine.Add(new Vector3(site.center.x, Mathf.Min(site.info.radius, 110f) + 3f, site.center.y));
@@ -96,6 +99,58 @@ namespace Ilhado
                 }
             }
             pilot.Leave();
+        }
+
+        static IEnumerator Laps(AutoPilot pilot, PlayerAgent player, string text)
+        {
+            string[] halves = text.Split(':');
+            AbismoStand stand = AbismoPlaces.stands.Find(one => one.id == halves[0] && one.set != null);
+            if (stand.set == null) yield break;
+            float side = stand.set.name.Contains(AbismoLibrary.mirrorSuffix) ? -1f : 1f;
+            Time.captureDeltaTime = frame;
+            string[] laps = halves[1].Split(';');
+            int passed = 0;
+            foreach (string lap in laps)
+            {
+                var stops = new List<Vector3>();
+                foreach (string pair in lap.Split('>'))
+                {
+                    string[] xz = pair.Split(',');
+                    stops.Add(stand.World(new Vector3(float.Parse(xz[0], CultureInfo.InvariantCulture) * side, 0f, float.Parse(xz[1], CultureInfo.InvariantCulture))));
+                }
+                float level = Game.terrain.WaterLevelAt(stops[0].x, stops[0].z);
+                player.ServerTeleport(new Vector3(stops[0].x, level - 1.2f, stops[0].z), 0f);
+                yield return new WaitForSeconds(0.4f);
+                int stop = 1;
+                string trail = string.Empty;
+                float clock = 0f;
+                while (stop < stops.Count && clock < 14f)
+                {
+                    Vector3 way = stops[stop] - player.transform.position;
+                    way.y = 0f;
+                    if (way.magnitude < 0.6f)
+                    {
+                        trail += $" {N(player.transform.position.y - level, "0.0")}";
+                        stop++;
+                        clock = 0f;
+                        continue;
+                    }
+                    player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+                    push = Vector2.up;
+                    rising = player.motor.isSwimming;
+                    player.vitals.ServerHeal(1000f);
+                    yield return null;
+                    clock += Time.deltaTime;
+                }
+                push = Vector2.zero;
+                rising = false;
+                float above = player.transform.position.y - level;
+                bool fine = stop == stops.Count && above > 1.8f;
+                if (fine) passed++;
+                else pilot.Note($"FALHA nada {lap}: parou no ponto {stop} de {stops.Count - 1}, pés {N(above, "0.00")} m acima da água, alturas{trail}");
+            }
+            Time.captureDeltaTime = 0f;
+            pilot.Note($"{(passed == laps.Length ? "OK" : "FALHA")} prende nadando em {halves[0]}: saiu da água em {passed} de {laps.Length} trajetos");
         }
 
         static List<Collider> OpenDoors()
