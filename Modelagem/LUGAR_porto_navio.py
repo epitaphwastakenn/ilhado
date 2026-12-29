@@ -1,6 +1,7 @@
 from OFICINA_navio import *
 from LUGAR_navio_pecas import *
 from LUGAR_navio_dentro import interior
+from OFICINA_mapas import mar, portao, sitio
 
 nome_navio = 'DONA MARESIA'
 beira = lambda x: 13.1 + 0.1763 * x
@@ -103,7 +104,7 @@ def portas(c):
     c.porta('maq_l', 'corredor', 'l', 0.0, 1.4, 2.5, **estanque)
     c.abre('corredor', 'hall_b1', 'l', 0.0, 2.0, 2.6, **livre)
     for i, u in enumerate((15.9, 20.6, 25.2)):
-        for l, n in (('n', 'cab_n%d'), ('s', 'cab_s%d')): c.porta('corredor', n % i, l, u, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='limpa' if (i, l) not in ((1, 'n'), (2, 's')) else False)
+        for l, n in (('n', 'cab_n%d'), ('s', 'cab_s%d')): c.porta('corredor', n % i, l, u, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro' if (i, l) not in ((1, 'n'), (2, 's')) else False)
     c.abre('cab_n1', 'cab_n2', 'l', 6.8, 1.4, 2.5, tipo='vao')
     c.abre('cab_s0', 'cab_s1', 'l', -6.8, 1.4, 2.5, tipo='vao')
     for l in 'ns': c.abre('oficina', 'fora', l, 18.7, 2.6, 2.7, tipo='vao')
@@ -120,9 +121,9 @@ def portas(c):
     c.porta('hall_b2', 'fora', 'n', 29.2, 1.4, 2.5, **estanque)
     c.porta('corredor3', 'fora', 'o', 0.0, 1.4, 2.5, **estanque)
     c.abre('hall3', 'corredor3', 'o', 0.0, 1.8, 2.5, **livre)
-    c.porta('corredor3', 'capitao', 'n', 5.6, 1.4, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='limpa')
-    c.porta('corredor3', 'radio', 's', 1.4, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='limpa')
-    c.porta('corredor3', 'luxo', 's', 5.9, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='limpa')
+    c.porta('corredor3', 'capitao', 'n', 5.6, 1.4, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
+    c.porta('corredor3', 'radio', 's', 1.4, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
+    c.porta('corredor3', 'luxo', 's', 5.9, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
     c.porta('capitao', 'fora', 'n', 6.6, 1.3, 2.5, **estanque)
     c.porta('hall3', 'fora', 'n', 10.9, 1.4, 2.5, **estanque)
     c.porta('hall3', 'fora', 's', 9.08, 1.2, 2.5, **estanque)
@@ -196,7 +197,7 @@ def guardas_fora(c):
 def chamine(o):
     t = o.torre('chamine', 17.2, 0, 0, 14.8, fora=[(1.4, 'casco_branco'), (4.0, 'casco_azul'), (None, 'casco_branco')], te=0.3, n=12, moderno=True)
     t.disco('fuste', 3.0, 0.02, 4.88, fundo=0.2, piso='chapa_piso', parede='nau_maquinas', teto='SteelGrayDark')
-    t.salas['fuste'].luz(0, 3.0, 2.0, 'NadirRed', 8, 1.6)
+    t.salas['fuste'].luz(0, 3.0, 2.0, 'NadirRed', 7, 0.9)
     m = t.disco('mirante', 3.0, 5.4, ceu=True, piso='chapa_piso')
     t.parapeito(m, 1.1, 0.14, cor='Soot')
     t.porta('fuste', 'fora', 0, w=1.22, h=2.45, folha='ferro', cor='SteelGrayLight', cor_dentro='SteelGrayDark')
@@ -233,7 +234,6 @@ def acessos(o):
 def navio():
     o = Obra('navio', 'ILHA/', nome_navio.title())
     o.agua = -2.2
-    if '-solto' in args(): o.cova(4, 0, 46, 11, -9.2, 0.6)
     o.chao = lambda x, z: 0.1 if z > beira(x) else -9.2
     c = o.corpo('navio', 0, 0, 0, fora=[(-1.0, 'casco_vermelho'), (4.9, 'casco_azul'), (None, 'casco_branco')], te=0.5, moderno=True, desde=-3.0)
     s = conveses(o, c)
@@ -259,4 +259,22 @@ def navio():
     o.termina()
 
 
-if __name__ == '__main__': navio()
+def prova():
+    o = Obra('navio_prova', 'ILHA/', 'Cais de prova')
+    o.agua = -2.2
+    o.chao = lambda x, z: 0.0 if z > -43 else -9.2
+    cais = o.corpo('cais', 0, 0, 0, fora='concreto', te=0.5, alto=True)
+    cais.solido(-92, 92, -52, -28, -9.4, 0.1, 'Concrete', fora=True)
+    for i in range(1, 20): cais.solido(60 + i * 0.34, 60.34 + i * 0.34, -54.4, -52, -9.4, 0.1 - i * 0.19, 'ConcreteDark', fora=True)
+    cais.solido(56, 60.34, -54.4, -52, -9.4, 0.1, 'Concrete', fora=True)
+    o.peca('navio', -46, -64.9, 10, y=0.0)
+    o.calcada([(0, 44), (0, 24), (0, -20)], 5)
+    sitio(o, 'nivelado', 115, 24)
+    mar(o, 43, 208, 7, -2.2, 180)
+    portao(o, 0, 110, 0, 8)
+    o.termina()
+
+
+if __name__ == '__main__':
+    for nome in args() or ['navio']:
+        if nome in ('navio', 'prova'): globals()[nome]()

@@ -243,7 +243,7 @@ class Pele:
             pts = [Vector((u, v, lado * (self.h.planta(u, v) + sai))) for u, v in f]
             vira(b.d, pts, cor, (0, 0, lado))
 
-    def limo(self, b, y0, base, alto, cor, seed=1, sai=0.013, passo=0.55):
+    def limo(self, b, y0, base, alto, cor, seed=1, sai=0.013, passo=0.8):
         for lado in (1, -1):
             pts = [p for y in (y0,) for p in self.fio(y, lado)]
             for a, c in zip(pts, pts[1:]):

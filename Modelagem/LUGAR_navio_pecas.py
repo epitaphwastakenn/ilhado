@@ -94,6 +94,13 @@ def conteiner_peca(cor, nome):
 for nome_, cor_, texto_ in (('conteiner_azul', 'RoofBlue', 'MARE ALTA'), ('conteiner_ocre', 'PlasterOchre', 'COCO BOM'), ('conteiner_verde', 'PaintGreen', 'BOA CARGA')): peca(nome_, 6.12, 2.44, 2.62, familia='cidade')(conteiner_peca(cor_, texto_))
 
 
+
+def conteiner_vazio(b): conteiner(b, -0.55, 0, 0, 0, 'HullRed', 5.6, aberto=(1,), solido=False, nome='ROTA AZUL')
+
+
+peca('conteiner_vazio', 6.8, 2.9, 2.62, familia='cidade', solido=((-3.35, 0, -1.22, 2.25, 0.16, 1.22), (-3.35, 2.5, -1.22, 2.25, 2.6, 1.22), (-3.35, 0, -1.22, 2.25, 2.6, -1.1), (-3.35, 0, 1.1, 2.25, 2.6, 1.22), (-3.35, 0, -1.22, -3.23, 2.6, 1.22)))(conteiner_vazio)
+
+
 def mastro_carga(b, x, y, lancas):
     k = b.k
     for z in (-3.0, 3.0):
@@ -219,7 +226,7 @@ def pele(b, c, h, p):
     p.cinta(b, 4.86, 0.2, 0.1)
     p.cinta(b, 6.2, 0.16, 0.06, 'Airliner')
     p.cinta(b, -1.05, 0.1, 0.03, 'Airliner')
-    for y in (4.66, 5.22, 1.62, 1.86, -0.78): p.rebites(b, y, 0.66)
+    for y in (4.66, 5.22, 1.7, -0.78): p.rebites(b, y, 0.66)
     for i, x in enumerate((-23.2, -16.2, -9.4, -2.6, 2.6, 8.6, 13.6, 23.0, 28.0, 32.4)): p.emenda(b, x, -1.0, 6.3)
     p.limo(b, -3.0, 1.05, 0.75, 'Rust', 7, 0.012)
     p.limo(b, -3.0, 0.62, 0.5, 'MossRock', 3, 0.02)

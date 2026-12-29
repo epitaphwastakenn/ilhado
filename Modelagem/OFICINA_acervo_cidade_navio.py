@@ -233,6 +233,31 @@ def calhaNavio(p, rng, i):
     p.prisma([(-0.1, -0.07), (0.1, -0.07), (0.06, -0.14), (-0.06, -0.14)], 'x', -0.55, 0.55, 'LabWhite', em='g')
 
 
+@cid('caixa_carga', 0.90, 0.90, 0.90, 'caixote de carga leve; não é caixa de saque', tampos=((0.88, -0.4, 0.4, -0.4, 0.4),))
+def caixaCarga(p, rng, i):
+    p.bloco(-0.41, 0.03, -0.41, 0.41, 0.85, 0.41, 'PlankLight')
+    for x in (-0.4, 0.4):
+        for z in (-0.4, 0.4): p.bloco(x - 0.05, 0, z - 0.05, x + 0.05, 0.9, z + 0.05, 'WoodDark')
+    for y in (0.0, 0.8):
+        for s in (-0.43, 0.43):
+            p.bloco(-0.35, y, s - 0.018, 0.35, y + 0.1, s + 0.018, 'WoodDark')
+            p.bloco(s - 0.018, y, -0.35, s + 0.018, y + 0.1, 0.35, 'WoodDark')
+
+
+@cid('lampada_bordo', 0.23, 0.22, 0.24, 'tartaruga de convés com grade; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.13, 0.4))
+def lampadaBordo(p, rng, i):
+    p.torno([(0.11, 0), (0.12, 0.05), (0.1, 0.07)], 'SteelGrayDark', 10, (0, 0.13, 0), 'z')
+    p.torno([(0.085, 0.06), (0.085, 0.15), (0.04, 0.2)], 'LureGlow', 8, (0, 0.13, 0), 'z', em='g')
+    p.bloco(-0.012, 0.03, 0.05, 0.012, 0.23, 0.22, 'SteelGrayDark')
+
+
+@cid('lampada_porao', 0.33, 0.34, 0.60, 'refletor pendurado de porão', onde='teto', solido=None, luz=(0, -0.7, 0))
+def lampadaPorao(p, rng, i):
+    p.cano([(0, 0, 0), (0, -0.34, 0)], 0.015, 'MetalDark', 5)
+    p.torno([(0.17, -0.58), (0.06, -0.38), (0.05, -0.32)], 'SteelGrayDark', 10)
+    p.torno([(0.02, -0.6), (0.07, -0.57), (0.07, -0.5)], 'LureGlow', 8, em='g')
+
+
 def carroAmarrado(b, i=0, modelo='carro'):
     cor = ('PlasterMint', 'TimberRed', 'PlasterSky', 'PlasterCream')[i % 4]
     antes = len(b.m.bm.faces)
@@ -254,4 +279,4 @@ descricoes['carro_amarrado'] = 'carro antigo preso com cintas no porão; frente 
 if __name__ == '__main__':
     trabalha(__file__, {
         'navio_grande': ['motor_navio', 'caldeira', 'console_ponte', 'mesa_cartas', 'telegrafo'],
-        'navio_baile': ['piano', 'microfone', 'bateria', 'lustre_salao', 'mesa_baile', 'espreguicadeira', 'boia_navio', 'arca_coletes', 'malas', 'carro_amarrado', 'cadeira_baile', 'beliche_bordo', 'calha_navio']})
+        'navio_baile': ['piano', 'microfone', 'bateria', 'lustre_salao', 'mesa_baile', 'espreguicadeira', 'boia_navio', 'arca_coletes', 'malas', 'carro_amarrado', 'cadeira_baile', 'beliche_bordo', 'calha_navio', 'caixa_carga', 'lampada_bordo', 'lampada_porao']})
