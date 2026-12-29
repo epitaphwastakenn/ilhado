@@ -269,7 +269,7 @@ namespace Ilhado
                 {
                     rolled.Clear();
                     table.Roll(rolled, 0f);
-                    if (rolled.Count == 0 || !Fits(rolled[0], spot)) continue;
+                    if (rolled.Count == 0 || !Fits(rolled[0], spot) || PieceLocals.Barred(spot, rolled)) continue;
                     main = rolled[0];
                     break;
                 }

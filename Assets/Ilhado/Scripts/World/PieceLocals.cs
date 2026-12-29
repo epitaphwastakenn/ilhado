@@ -1,11 +1,18 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Ilhado
 {
+    [NoAutoStaticsCleanup]
     public static class PieceLocals
     {
         const int fewest = 2;
         const int most = 10;
+        const string civilMark = "_civil";
+
+        static readonly Dictionary<string, LootTable> civil = new Dictionary<string, LootTable>();
+
 
         public static string Enemy(MapDefinition map, string kind, int order)
         {
@@ -25,6 +32,7 @@ namespace Ilhado
         {
             string table = PoiAbismo.TableOf(kind);
             if (map == null || map.biome == Biome.Cavern) return table;
+            if (kind == "policia" || kind == "arsenal") return table + civilMark;
             switch (table)
             {
                 case "crate_nobre": return "crate_armory";
@@ -33,6 +41,30 @@ namespace Ilhado
                 case "crate_vila": return "crate_market";
                 default: return table;
             }
+        }
+
+        static bool Heavy(ItemDefinition item) => item != null && (item.rarity >= Rarity.Legendary || item.id == "c4");
+
+        public static bool Barred(LootSpot spot, List<ItemStack> rolled)
+        {
+            if (spot.tag != LootTag.Police && spot.tag != LootTag.Armory || Game.pois == null || spot.poiIndex < 0 || spot.poiIndex >= Game.pois.siteList.Count || Game.pois.siteList[spot.poiIndex].piece.Length == 0) return false;
+            for (int i = 0; i < rolled.Count; i++) if (Heavy(rolled[i].definition)) return true;
+            return false;
+        }
+
+        public static LootTable Civil(GameDatabase data, string id)
+        {
+            if (id == null || !id.EndsWith(civilMark)) return null;
+            if (civil.TryGetValue(id, out LootTable made) && made != null) return made;
+            LootTable full = data.FindLoot(id.Substring(0, id.Length - civilMark.Length));
+            if (full == null) return null;
+            made = ScriptableObject.CreateInstance<LootTable>();
+            made.id = id;
+            made.name = id;
+            made.rolls = full.rolls;
+            made.entries = System.Array.FindAll(full.entries, entry => !Heavy(entry.item));
+            civil[id] = made;
+            return made;
         }
 
         public static int Officers(AbismoSet set) => Mathf.Clamp(set.beats.Length / 2, fewest, most);

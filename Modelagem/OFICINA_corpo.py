@@ -693,6 +693,9 @@ class Corpo:
         e = estilo(self.salas_id(fim[2]).op['parede']) if fim[0] == 'estilo' and fim[1] == 'sala' else None
         faixas = None
         if fim[0] == 'estilo' and fim[1] == 'fora': faixas = bandas(self.fora, float(Y[0]), float(Y[-1]))
+        elif e and e.get('meia'):
+            corte = self.salas_id(fim[2]).y + e['meia'][0]
+            faixas = [(float(Y[0]), corte, estilo(e['meia'][1])), (corte, float(Y[-1]), e)]
         elif e: faixas = [(float(Y[0]), float(Y[-1]), e)]
         with self.b.frame(x, 0, z, yaw):
             k = self.b.k
