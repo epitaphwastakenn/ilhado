@@ -1,6 +1,8 @@
 from OFICINA_acervo_vila_kit import *
 from ABISMO_marcenaria import escrita, medida_texto
 from OFICINA_acervo_ferragem import Fina, refaz, ordena, paraf, parafs, quatro, argolaCano, chapaR, onda, despeja, cacos, cabecaRefletor, inox, redondo
+from OFICINA_acervo_cidade_kit import cid
+from OFICINA_acervo_forma_carro import carroDeLinha, fusquinha
 
 chamas = {'p_poste_rua': (0, 6.55, 1.75), 'p_poste_praca': (0, 3.1, 0.32), 'p_ponto_onibus': (0, 2.3, 0.1), 'p_orelhao': (0, 2.02, 0.12), 'p_refletor_cais': (0, 8.3, 0.75)}
 cinza, claro, escuro = 'Concrete', 'CastleStoneLight', 'ConcreteDark'
@@ -452,31 +454,12 @@ def roda(k, x, y, z, r, w, murcha=False):
     k.torneia([(r * 0.62, -w / 2 - 0.004), (r * 0.5, -w / 2 - 0.02)], 'SteelGrayDark', 10, (x, y, z), 'x')
 
 
-@coisa('carcaca_carro', 1.96, 4.24, 1.47, variantes=4, familia='rua', solido=[(-0.88, 0, -2.0, 0.88, 0.85, 2.0), (-0.72, 0.85, -1.25, 0.72, 1.42, 0.7)])
-def carcacaCarro(b, i):
-    k, rng = b.k, random.Random(i * 3 + 1)
-    cor = ('PlasterSky', 'Rust', 'PlasterCream', 'HullRed')[i]
-    ferrugem = 'Rust' if i != 1 else 'Soot'
-    perfil = [(-2.02, 0.42), (-2.05, 0.72), (-1.95, 0.88), (-1.25, 0.93), (0.75, 0.93), (1.9, 0.82), (2.05, 0.66), (2.03, 0.42)]
-    corpo = lambda x, f=1.0, sobe=0.0: [(x, y + sobe * (y > 0.6), z * f) for z, y in perfil]
-    k.rings([corpo(-0.88, 0.975), corpo(-0.82, 1.0, 0.02), corpo(0.82, 1.0, 0.02), corpo(0.88, 0.975)], lambda a, j: ferrugem if (a * 5 + j * 3 + i) % 7 == 0 else cor, smooth=False)
-    k.quina(-0.8, 0.24, -1.95, 0.8, 0.43, 1.95, 'MetalDark', '', None, 0)
-    base, teto = [(-0.8, 0.93, -1.3), (0.8, 0.93, -1.3), (0.8, 0.93, 0.78), (-0.8, 0.93, 0.78)], [(-0.64, 1.4, -0.95), (0.64, 1.4, -0.95), (0.64, 1.4, 0.18), (-0.64, 1.4, 0.18)]
-    k.rings([[(x * 1.0, 1.37, z) for x, _, z in teto], [(x * 0.96, 1.45, z * 0.96) for x, _, z in teto]], cor if i != 2 else ferrugem, smooth=False)
-    for p, q in zip(base, teto): k.viga(p, (q[0], 1.4, q[2]), 0.075, 0.06, cor, 0)
-    for s in (-1, 1): k.viga((s * 0.8, 0.93, -0.25), (s * 0.64, 1.4, -0.32), 0.07, 0.05, cor, 0)
-    k.quad((-0.76, 0.936, -1.26), (-0.76, 0.936, 0.74), (0.76, 0.936, 0.74), (0.76, 0.936, -1.26), 'Black')
-    for s in (-0.38, 0.38):
-        fofo(b.d, s, 0.72, -0.35, 0.52, 0.52, 0.16, 'Leather', 0.3, (0, -10, 0))
-        k.torneia([(0.13, 0), (0.12, 0.03)], 'EyeWhite' if s > 0 else 'Black', 9, (s * 1.55, 0.66, 2.03), 'z')
-    b.d.argola((-0.38, 1.02, 0.42), 0.16, 0.016, 'Black', 9, 'z')
-    for z in (-2.06, 2.07): cx(k, 0, 0.4, z, 1.7, 0.13, 0.09, 'SteelGrayLight' if i % 2 else 'SteelGrayDark')
-    b.d.quina(-0.26, 0.55, 2.03, 0.26, 0.68, 2.075, 'SteelGrayLight', '', None, 0)
-    for q, (x, z) in enumerate(((-0.84, -1.3), (0.84, -1.3), (-0.84, 1.3), (0.84, 1.3))):
-        k.torneia([(0.4, -0.03), (0.4, 0.03)], 'Black', 12, (x * 1.028, 0.42, z), 'x', liso=False)
-        if (q + i) % 4: roda(k, x, 0.31, z, 0.31, 0.2)
-        else: cx(k, x * 0.95, 0, z, 0.36, 0.22, 0.3, 'Brick')
-    if i % 2 == 0: b.d.box((0.1, 1.08, 1.32), (1.5, 0.045, 1.2), ferrugem, (0, 38, 0))
+@cid('p_carcaca_carro', 2.00, 4.72, 2.02, 'carro velho largado, com ferrugem, vidro faltando e roda no tijolo', variantes=4, familia='rua', fora=True, solido=[(-0.88, 0, -2.0, 0.88, 0.85, 2.0), (-0.72, 0.85, -1.25, 0.72, 1.42, 0.7)], fundo=True)
+def carcacaCarro(p, rng, i):
+    if i == 0: carroDeLinha(p, 'seda', 'PlasterSky', None, 4, ruina=0.28, falta=(0,), murcha=(3,), capo='Rust')
+    if i == 1: carroDeLinha(p, 'perua', 'PlasterOchre', 'Rust', 5, ruina=0.36, falta=(1, 2), murcha=(0,))
+    if i == 2: fusquinha(p, 'PlasterCream', 3, ruina=0.3, falta=(3,), murcha=(0,))
+    if i == 3: carroDeLinha(p, 'picape', 'HullRed', None, 6, ruina=0.26, murcha=(0, 1, 2), capo='HullRed')
 
 
 @coisa('caixote_peixe', 0.9, 0.6, 0.72, familia='cais', variantes=2)

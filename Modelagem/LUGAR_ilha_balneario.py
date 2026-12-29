@@ -264,30 +264,11 @@ def bar_molhado(o):
 
 
 def portico(o):
+    o.poe('bl_portico', 0.0, 55.6, 0, y=0.0, livre='a rua passa por baixo do arco')
+    for s in (-1, 1): o.poe('bl_mureta', s * 11.0, 54.9, s * 10.0, y=0.0, livre='a ponta do muro encosta no pilone do pórtico')
+
     def faz():
         b = bloco('portico')
-        for s in (-1, 1):
-            for k, (u, h, cor) in enumerate(((5.0, 6.6, 'PlasterPink'), (5.9, 5.4, 'White'), (6.8, 4.2, 'LabTeal'))):
-                prisma_(b, [(s * u - 0.32, 54.6), (s * u + 0.32, 54.6), (s * u + 0.32, 56.6), (s * u - 0.32, 56.6)], -0.5, h, 'White', cor)
-                for y in (0.8, 1.1, 1.4): b.d.tijolo(s * u - 0.34, y, 54.58, s * u + 0.34, y + 0.1, 56.62, 'White' if cor != 'White' else 'ClothPink')
-            prisma_(b, [(s * 7.3, 55.3), (s * 14.0, 54.0), (s * 14.0, 54.35), (s * 7.3, 55.65)], -0.5, 1.7, 'White', 'PlasterPeach')
-        n = 16
-        em = lambda t, r, h: (-5.0 + 10.0 * t, 5.2 + math.sin(math.pi * t) * 1.5 + h, r)
-        for i in range(n):
-            q = [em(i / n, 55.0, 0), em((i + 1) / n, 55.0, 0), em((i + 1) / n, 55.0, 1.3), em(i / n, 55.0, 1.3)]
-            for z, f in ((56.2, 1), (55.0, -1)):
-                k = [(x, y, z) for x, y, _ in q]
-                b.k.quad(*(k if f > 0 else k[::-1]), 'LabTeal')
-            b.k.quad((q[3][0], q[3][1], 56.3), (q[2][0], q[2][1], 56.3), (q[2][0], q[2][1], 54.9), (q[3][0], q[3][1], 54.9), 'White')
-            b.k.quad((q[0][0], q[0][1], 54.9), (q[1][0], q[1][1], 54.9), (q[1][0], q[1][1], 56.3), (q[0][0], q[0][1], 56.3), 'White')
-            for z in (56.24, 54.96): b.g.tube((q[3][0], q[3][1] - 0.12, z), (q[2][0], q[2][1] - 0.12, z), 0.035, sides=5, color='Neon', caps=(False, False))
-        for z, yaw in ((56.22, 0), (54.98, 180)):
-            with b.frame(0, 0, z, yaw):
-                escrita(b, 'BALNEÁRIO', 0, 7.15, 0, 0, 0.62, 'EyeWhite', 'g', 5.2)
-                escrita(b, 'SÃO BENTO', 0, 6.35, 0, 0, 0.74, 'HotSpark', 'g', 6.0)
-        with b.frame(0, 8.2, 55.6):
-            sol80(b, 0, 0, 0.12, 1.25)
-            with b.frame(0, 0, 0, 180): sol80(b, 0, 0, 0.12, 1.25)
         for x in (-3.0, 3.0): b.marca('luz', 'ClothPink', x, 5.0, 57.4, 0, 12, 2.0, 1.5)
         b.marca('luz', 'LumeCyan', 0, 5.0, 53.6, 0, 11, 1.6, 1.5)
     o.depois.append(faz)
@@ -316,20 +297,15 @@ def rotatoria(o):
 
 
 def balizas(o, linhas, chao):
-    def faz():
-        for pts, w in linhas:
-            for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
-                L = math.hypot(x1 - x0, z1 - z0)
-                n = max(1, round(L / 5.0))
-                for i in range(n):
-                    t, s = (i + 0.5) / n, 1 if i % 2 else -1
-                    x, z = x0 + (x1 - x0) * t + (z1 - z0) / L * s * (w / 2 + 0.4), z0 + (z1 - z0) * t - (x1 - x0) / L * s * (w / 2 + 0.4)
-                    if chao.dono_em(x, z) is not None: continue
-                    b = bloco('balizas_%d' % round(x / 30))
-                    b.k.tube((x, -0.1, z), (x, 0.5, z), 0.07, sides=8, color='White', caps=(False, False))
-                    b.g.tube((x, 0.5, z), (x, 0.66, z), 0.085, 0.085, 8, 'TorchGlow')
-                    b.k.tube((x, 0.66, z), (x, 0.72, z), 0.12, 0.06, 8, 'LabTeal')
-    o.depois.append(faz)
+    for q, (pts, w) in enumerate(linhas):
+        for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+            L = math.hypot(x1 - x0, z1 - z0)
+            n = max(1, round(L / 5.0))
+            for i in range(n):
+                t, s = (i + 0.5) / n, 1 if i % 2 else -1
+                x, z = x0 + (x1 - x0) * t + (z1 - z0) / L * s * (w / 2 + 0.4), z0 + (z1 - z0) * t - (x1 - x0) / L * s * (w / 2 + 0.4)
+                if chao.dono_em(x, z) is not None: continue
+                o.poe('bl_balizador', x, z, 0, y=0.0, semente=q, livre='beira de caminho')
 
 
 def tenis(o):
@@ -341,12 +317,6 @@ def tenis(o):
         for e in (-3.9, -2.95, 2.88, 3.83): ln(-8.6, 8.6, e, e + 0.07)
         for a in (-8.6, -4.6, 4.53, 8.53): ln(a, a + 0.07, -3.9 if abs(a) > 5 else -2.95, 3.9 if abs(a) > 5 else 2.95)
         ln(-4.6, 4.6, -0.035, 0.035)
-        for s in (-1, 1):
-            b.k.tube((x0, 0, z0 + s * 4.4), (x0, 1.12, z0 + s * 4.4), 0.05, sides=8, color='White')
-        for i in range(30): b.d.tijolo(x0 - 0.008, 0.12, z0 - 4.4 + 8.8 * i / 30, x0 + 0.008, 1.0, z0 - 4.4 + 8.8 * i / 30 + 0.02, 'ClothWhite', sem='bc')
-        for y in (0.14, 0.42, 0.7): b.d.tijolo(x0 - 0.008, y, z0 - 4.4, x0 + 0.008, y + 0.02, z0 + 4.4, 'ClothWhite')
-        b.k.tijolo(x0 - 0.025, 0.98, z0 - 4.4, x0 + 0.025, 1.08, z0 + 4.4, 'White')
-        b.solido(x0 - 0.05, 0, z0 - 4.4, x0 + 0.05, 1.05, z0 + 4.4)
         postes = [(x0 - L + 2 * L * i / 6, z0 + W) for i in range(7)] + [(x0 - L, z0 + W - 2 * W * i / 3) for i in range(1, 4)] + [(x0 - L + 2 * L * i / 6, z0 - W) for i in range(1, 3)]
         for x, z in postes: b.k.tube((x, 0, z), (x, 3.0, z), 0.045, sides=6, color='PaintGreen')
         for (xa, za), (xc, zc) in (((x0 - L, z0 + W), (x0 + L, z0 + W)), ((x0 - L, z0 + W), (x0 - L, z0 - W)), ((x0 - L, z0 - W), (x0 - L / 3, z0 - W))):
@@ -358,12 +328,13 @@ def tenis(o):
                 b.d.tube(q + Vector((0, 0.1, 0)), p + Vector((0, 2.95, 0)), 0.008, sides=3, color='ClothGreen', caps=(False, False))
             b.solido(min(xa, xc) - 0.05, 0, min(za, zc) - 0.05, max(xa, xc) + 0.05, 3.0, max(za, zc) + 0.05)
     o.depois.append(faz)
+    o.poe('bl_rede_tenis', x0, z0, 90, y=0.062, livre='rede esticada por cima da quadra')
     o.poe('bl_cadeira_juiz', x0, z0 + 4.95, 180, y=0.05)
     o.poe('banco_cidade', x0 + 4.0, z0 - 5.0, 0, y=0.05)
     o.poe('bebedouro', x0 + 6.2, z0 - 5.1, 0, y=0.05)
     o.poe('com_engradado', x0 + 2.2, z0 - 5.0, 0, y=0.05)
     o.saques.append((x0 + 5.0, 0.05, z0 - 4.2, 'Outdoor'))
-    for x in (x0 - 7.0, x0 + 7.0): o.poe('poste_luz', x, z0 + 4.8 if x < x0 else z0 - 5.1, 180 if x < x0 else 0, y=0.05)
+    for i, x in enumerate((x0 - 7.0, x0 + 7.0)): o.poe('bl_poste_quadra', x, z0 + 5.05 if i == 0 else z0 - 5.1, 180 if i == 0 else 0, y=0.05, semente=0)
 
 
 def minigolfe(o):
@@ -435,16 +406,7 @@ def praia(o, solo):
     o.poe('bl_ducha', -12.0, -21.6, 180, y=base(-12, -21.6), livre=True)
     for i, (x, z) in enumerate(((-38.5, -22.6), (-29.5, -22.2), (-11.2, -23.6), (0.5, -22.3), (16.8, -23.6), (-44, -27.0))): o.poe('bl_coqueiro', x, z, 40 * i, y=solo(x, z) - 0.05, semente=i, livre=True)
 
-    def rede():
-        b = bloco('volei')
-        x0, x1, z = -18.5, -10.5, -31.4
-        for x in (x0, x1): b.k.tube((x, solo(x, z) - 0.4, z), (x, 1.2, z), 0.06, sides=7, color='ClothYellow')
-        for i in range(24):
-            x = x0 + (x1 - x0) * i / 24
-            b.d.tijolo(x, 0.25, z - 0.007, x + 0.018, 1.1, z + 0.007, 'ClothWhite', sem='bc')
-        for y, h in ((0.22, 0.05), (0.5, 0.02), (0.8, 0.02), (1.08, 0.07)): b.d.tijolo(x0, y, z - 0.012, x1, y + h, z + 0.012, 'ClothYellow' if h > 0.03 else 'ClothWhite')
-        b.k.blob((-13.0, solo(-13, -30.0) + 0.17, -30.0), 0.12, 'White')
-    o.depois.append(rede)
+    o.poe('bl_rede_volei', -14.5, -31.4, 0, y=min(solo(x, z) for x in (-19.3, -14.5, -9.7) for z in (-31.9, -30.9)) + 0.04, livre='rede esticada por cima da areia')
     o.saques += [(-19.2, base(-19.2, -24.9), -24.9, 'Bar'), (4.6, base(4.6, -24.8), -24.8, 'Bar'), (-9.2, base(-9.2, -26.4), -26.4, 'Outdoor')]
 
 
@@ -619,7 +581,7 @@ def balneario():
 
 
 def aligeira_resort(o):
-    pesados = {'bl_coqueiro': 0.45, 'bl_mesa_boate': 0.6, 'bl_dj': 0.6, 'bl_cama_redonda': 0.7, 'bl_quiosque': 0.8, 'bl_mesa_praia': 0.6, 'bl_caca_niquel': 0.7}
+    pesados = {'bl_coqueiro': 0.45}
     for q in o.itens:
         if q.nome not in pesados: continue
         foco, q.nome = chama_de(q.nome), leve(q.nome, pesados[q.nome])

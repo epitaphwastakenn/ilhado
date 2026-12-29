@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma_lazer import pele, rebites, ripa, travesseiro, tubo as tuboFino
 from ZONAS_carros import carcaca
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_ferragem import refaz, ordena, parafs, quatro, venezianas, dobradica, puxador, etiqueta, oval, manometro, argolaCano, chapaR
@@ -204,17 +205,24 @@ def lustreSalao(p, rng, i):
     p.torno([(0.002, -1.2), (0.09, -1.1), (0.002, -1.0)], 'LureGlow', 10, em='g')
 
 
-@cid('espreguicadeira', 0.66, 1.75, 0.89, 'espreguiçadeira de convés, ripa e lona; pés em +z', variantes=3)
+@cid('espreguicadeira', 0.68, 1.78, 0.95, 'espreguiçadeira de convés de madeira com lona e almofada; pés em +z', variantes=3)
 def espreguicadeira(p, rng, i):
-    cor = ('ClothBlue', 'JumpOrange', 'PlasterMint')[i]
-    for x in (-0.3, 0.3):
-        p.cano([(x, 0.02, -0.55), (x, 0.36, 0.0), (x, 0.36, 0.88)], 0.022, 'WoodLight', 6, 0.03)
-        p.cano([(x, 0.02, 0.72), (x, 0.36, 0.3)], 0.022, 'WoodLight', 6)
-        p.cano([(x, 0.32, 0.02), (x, 0.87, -0.85)], 0.022, 'WoodLight', 6)
-        p.bloco(x - 0.03, 0.55, -0.35, x + 0.03, 0.58, 0.18, 'WoodLight', 0.008)
-        p.cano([(x, 0.36, 0.12), (x, 0.56, 0.12)], 0.016, 'WoodLight', 6)
-    p.folha([[(x, y, z) for x in (-0.28, 0, 0.28)] for z, y in ((-0.83, 0.86), (-0.45, 0.6), (-0.05, 0.35), (0.1, 0.345), (0.45, 0.36), (0.86, 0.375))], cor, 0.02)
-    for z in (0.05, 0.86): p.cano([(-0.3, 0.36, z), (0.3, 0.36, z)], 0.018, 'WoodLight', 6)
+    cor, risca = (('ClothBlue', 'EyeWhite'), ('JumpOrange', 'PlasterCream'), ('PlasterMint', 'EyeWhite'))[i]
+    for s in (-1, 1):
+        x = s * 0.3
+        ripa(p, (x, 0.02, -0.66), (x, 0.37, 0.06), 0.035, 0.05, 'WoodLight', 0.009)
+        ripa(p, (x, 0.36, -0.1), (x, 0.37, 0.88), 0.035, 0.055, 'WoodLight', 0.009)
+        ripa(p, (x * 0.9, 0.02, 0.8), (x * 0.9, 0.36, 0.34), 0.035, 0.05, 'WoodLight', 0.009)
+        ripa(p, (x * 0.9, 0.3, 0.02), (x * 0.9, 0.9, -0.86), 0.035, 0.05, 'WoodLight', 0.009)
+        ripa(p, (x, 0.34, 0.14), (x, 0.57, 0.17), 0.03, 0.04, 'WoodLight', 0.007)
+        braco = [(x, 0.59 + 0.012 * math.sin(math.pi * k / 6), 0.25 - 0.72 * k / 6) for k in range(7)]
+        p.aneis([[(q[0] - w, q[1] - 0.014, q[2]), (q[0] + w, q[1] - 0.014, q[2]), (q[0] + w, q[1] + 0.01, q[2]), (q[0] + w * 0.6, q[1] + 0.016, q[2]), (q[0] - w * 0.6, q[1] + 0.016, q[2]), (q[0] - w, q[1] + 0.01, q[2])] for q, w in zip(braco, (0.022, 0.044, 0.045, 0.038, 0.032, 0.028, 0.02))], 'WoodLight', liso=True)
+        rebites(p, [(x + s * 0.018, 0.345, 0.05), (x + s * 0.018, 0.36, 0.36)], 'x', 0.016, 'Brass', s)
+    for z, y in ((0.84, 0.37), (0.66, 0.135), (-0.5, 0.1)): tuboFino(p, [(-0.29, y, z), (0.29, y, z)], 0.016, 'WoodLight', 7)
+    tuboFino(p, [(-0.29, 0.885, -0.84), (0.29, 0.885, -0.84)], 0.018, 'WoodLight', 7)
+    perfil = [(-0.86, 0.905), (-0.83, 0.905), (-0.6, 0.735), (-0.35, 0.555), (-0.12, 0.415), (0.02, 0.385), (0.14, 0.392), (0.4, 0.382), (0.62, 0.39), (0.82, 0.405), (0.865, 0.395), (0.865, 0.36)]
+    pele(p, [[(x, y - 0.012 * (1 - abs(x) / 0.255), z) for x in (-0.255, -0.17, -0.085, 0.0, 0.085, 0.17, 0.255)] for z, y in perfil], lambda a, j: risca if j in (1, 4) else cor, 0.012)
+    with p.frame(0, 0.835, -0.665, 0, 36): travesseiro(p, (0, 0.03, 0), 0.44, 0.13, 0.22, risca, n=5, vies=cor)
 
 
 @cid('boia_navio', 0.73, 0.11, 0.73, 'boia salva-vidas com cabo; base a 1,2 m', onde='parede', solido=None)

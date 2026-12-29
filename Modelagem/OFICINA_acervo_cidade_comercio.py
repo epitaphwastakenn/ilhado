@@ -1,5 +1,6 @@
 from OFICINA_mer_base import *
 import OFICINA_mer_base as base
+import OFICINA_acervo_cidade_jukebox
 from OFICINA_acervo_forma_casa import *
 from OFICINA_acervo_ferragem import refaz, oval, antenaEspinha
 
@@ -546,28 +547,6 @@ def sinuca(p, rng, i):
     for x, z, c in ((-0.6, 0.12, 'EyeWhite'), (0.1, -0.35, 'ClothBlue'), (-0.2, 0.32, 'ClothYellow')): p.bola((x, 0.868, z), 0.028, c, 1)
     p.cano([(-0.75, 0.885, 0.2), (-1.0, 0.915, 0.42), (-1.28, 0.915, 0.66)], (0.007, 0.01, 0.016), 'WoodLight', 6)
     p.bloco(0.7, 0.9, 0.65, 0.74, 0.93, 0.69, 'ClothBlue')
-
-
-@mer('com_jukebox', 1.00, 0.66, 1.52, frente=0.7, luz=(0, 0.95, 0.6))
-def jukebox(p, rng, i):
-    arco = lambda r, y=0.98: [(math.cos(math.radians(a)) * r, y + math.sin(math.radians(a)) * r * 1.12) for a in range(0, 181, 18)]
-    fora = [(0.48, 0.0)] + arco(0.48) + [(-0.48, 0.0)]
-    p.prisma(fora, 'z', -0.3, 0.2, 'WoodDark')
-    for r0, r1, cor in ((0.33, 0.39, 'Fire'), (0.41, 0.465, 'Neon')):
-        a, b = [(r0, 0.45)] + arco(r0) + [(-r0, 0.45)], [(r1, 0.45)] + arco(r1) + [(-r1, 0.45)]
-        for k in range(len(a) - 1): p.prisma([a[k], b[k], b[k + 1], a[k + 1]], 'z', 0.2, 0.255 if cor == 'Fire' else 0.245, cor, em='g')
-    p.prisma([(0.315, 0.84)] + arco(0.315, 0.95) + [(-0.315, 0.84)], 'z', 0.2, 0.215, 'TorchGlow', em='g')
-    for k in range(5): p.torno([(0.1, -0.006), (0.1, 0.006)], 'ClothBlack', 10, (-0.2 + k * 0.1, 0.98, 0.235), 'x')
-    p.barra((-0.28, 1.12, 0.235), (0.28, 1.12, 0.235), 0.02, 0.02, 'MetalLight')
-    with p.frame(0, 0.72, 0.2, 0, -28):
-        p.bloco(-0.31, -0.01, 0, 0.31, 0.12, 0.05, 'MetalLight', 0.008)
-        for k in range(6):
-            p.bloco(-0.285 + k * 0.097, 0.03, 0.05, -0.2 + k * 0.097, 0.1, 0.055, 'PlasterCream')
-            p.bloco(-0.27 + k * 0.097, 0.002, 0.05, -0.215 + k * 0.097, 0.022, 0.062, ('ClothRed', 'EyeWhite')[k % 2])
-    p.bloco(-0.33, 0.12, 0.2, 0.33, 0.62, 0.225, 'BrassDark')
-    for k in range(9): p.bloco(-0.31 + k * 0.072, 0.14, 0.22, -0.275 + k * 0.072, 0.6, 0.24, 'MetalLight')
-    p.prisma([(0, 0.24), (0.11, 0.37), (0, 0.5), (-0.11, 0.37)], 'z', 0.235, 0.265, 'HullRed')
-    p.bloco(-0.5, 0, -0.32, 0.5, 0.1, 0.28, 'MetalLight', 0.02)
 
 
 def cavalete_banca(p, w, d, frente, tras, cor):
