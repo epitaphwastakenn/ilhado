@@ -597,6 +597,7 @@ namespace Ilhado
                 Shape(head, tail, type);
                 line.points = shaped.ToArray();
                 line.Measure();
+                if (other == null) Unhook(port, line, main, ref joint);
                 crossed = Crossed(line, other == null ? main : -1, out int hit, out float at);
                 if (!crossed) break;
                 main = hit;

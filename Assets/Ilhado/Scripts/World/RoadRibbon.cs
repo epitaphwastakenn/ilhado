@@ -410,14 +410,20 @@ namespace Ilhado
                     break;
             }
             int rows = stations.Count;
+            bool Bald(int k)
+            {
+                float s = (stations[Mathf.Clamp(k, 0, rows - 2)] + stations[Mathf.Clamp(k, 0, rows - 2) + 1]) * 0.5f;
+                return k < 0 || k > rows - 2 || Open(line, s, 1f) || Open(line, s, -1f) || s < 5f || line.length - s < 7f || Hash(line.index, k / 4, 31) < 0.14f;
+            }
+            float Tuft(int k) => Bald(k) || Bald(k - 1) ? 0.03f : (Bald(k + 1) || Bald(k - 2) ? 0.6f : 1f) * (0.2f + 0.22f * Hash(line.index, k, 23));
             for (int k = 0; k + 1 < rows; k++)
             {
                 float s = (stations[k] + stations[k + 1]) * 0.5f;
-                float grass0 = 0.2f + 0.22f * Hash(line.index, k, 23);
-                float grass1 = 0.2f + 0.22f * Hash(line.index, k + 1, 23);
+                float grass0 = Tuft(k);
+                float grass1 = Tuft(k + 1);
                 float rut0 = line.closed ? 1f : Mathf.Clamp01(Mathf.Min(stations[k] - stations[0], stations[rows - 1] - stations[k]) / 5f);
                 float rut1 = line.closed ? 1f : Mathf.Clamp01(Mathf.Min(stations[k + 1] - stations[0], stations[rows - 1] - stations[k + 1]) / 5f);
-                bool junction = Open(line, s, 1f) || Open(line, s, -1f) || s < 5f || line.length - s < 7f || Hash(line.index, k / 4, 31) < 0.14f;
+                bool junction = Bald(k);
                 for (int lane = -1; lane <= 1; lane += 2)
                 {
                     float half0 = halves[k];

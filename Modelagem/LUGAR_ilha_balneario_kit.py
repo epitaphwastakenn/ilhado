@@ -109,30 +109,6 @@ def sol80(b, x, y, z, r, cores=('ClothYellow', 'ClothOrange', 'ClothPink'), cama
         if camada == 'g': b.gn.quad((x - w(y0), y + y0, z + 0.03), (x + w(y0), y + y0, z + 0.03), (x + w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z + 0.03), (x - w(min(r * 0.999, y1)), y + min(r * 0.999, y1), z + 0.03), cores[2 - k // 2])
 
 
-def calcada80(o, pts, w, y=0.05, cores=('PlasterPeach', 'PlasterPink'), passo=1.3, borda='White'):
-    def faz():
-        v = [Vector((x, y, z)) for x, z in pts]
-        lados_ = []
-        for i in range(len(v)):
-            ds = [(v[j + 1] - v[j]).normalized() for j in (i - 1, i) if 0 <= j < len(v) - 1]
-            m = sum((Vector((d.z, 0, -d.x)) for d in ds), Vector()).normalized()
-            lados_.append(m / max(0.5, m.dot(Vector((ds[0].z, 0, -ds[0].x)))) * w / 2)
-        for (p, l), (q, g) in zip(zip(v, lados_), zip(v[1:], lados_[1:])):
-            n = max(1, round((q - p).length / passo))
-            b = bloco('passeio_%d_%d' % (round(p.x / 24), round(p.z / 24)))
-            for i in range(n):
-                a, c, la, lc = p.lerp(q, i / n), p.lerp(q, (i + 1) / n), l.lerp(g, i / n), l.lerp(g, (i + 1) / n)
-                b.k.pol([(k.x, k.y, k.z) for k in horario3([a - la, a + la, c + lc, c - lc])], cores[i % len(cores)])
-            for s in (-1, 1):
-                sai = [k + e.normalized() * 0.16 * s for k, e in ((p + l * s, l), (q + g * s, g))]
-                a, c = [Vector((k.x, 0.034, k.z)) for k in sai]
-                b.k.quad(*horario3([Vector(((p + l * s * 0.9).x, 0.034, (p + l * s * 0.9).z)), a, c, Vector(((q + g * s * 0.9).x, 0.034, (q + g * s * 0.9).z))]), borda)
-                f = [a, c, c - Vector((0, 0.3, 0)), a - Vector((0, 0.3, 0))]
-                b.k.quad(*(f if s < 0 else f[::-1]), borda)
-            b.casco([k + Vector((0, h, 0)) for k in (p - l, p + l, q + g, q - g) for h in (-0.3, 0.0)])
-    o.depois.append(faz)
-
-
 def painel80(b, x, y, z, yaw, semente=0, s=1.0):
     cores = ('ClothPink', 'LabTeal', 'ClothYellow', 'ClothOrange', 'White', 'LumeViolet')
     c = lambda i: cores[(i + semente) % len(cores)]

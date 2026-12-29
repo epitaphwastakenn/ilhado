@@ -149,7 +149,7 @@ namespace Ilhado
             return (floors[index >> 3] & 1 << (index & 7)) != 0;
         }
 
-        float MoldAt(float x, float z)
+        static float MoldAt(float[] relief, int reliefSide, float reliefStep, Vector2 reliefCorner, float x, float z)
         {
             if (reliefSide < 2) return 0f;
             float u = (x - reliefCorner.x) / reliefStep;
@@ -161,9 +161,23 @@ namespace Ilhado
             return Mathf.Lerp(Mathf.Lerp(relief[index], relief[index + 1], u - i), Mathf.Lerp(relief[index + reliefSide], relief[index + reliefSide + 1], u - i), v - j);
         }
 
+        public System.Func<float, float, float> Mold()
+        {
+            Spot[] dents = pits;
+            float[] raised = relief;
+            int side = reliefSide;
+            float stride = reliefStep;
+            Vector2 corner = reliefCorner;
+            return (x, z) => Dent(dents, MoldAt(raised, side, stride, corner, x, z), x, z);
+        }
+
         public float ReliefAt(float x, float z)
         {
-            float depth = MoldAt(x, z);
+            return Dent(pits, MoldAt(relief, reliefSide, reliefStep, reliefCorner, x, z), x, z);
+        }
+
+        static float Dent(Spot[] pits, float depth, float x, float z)
+        {
             for (int i = 0; i < pits.Length; i++)
             {
                 Spot pit = pits[i];

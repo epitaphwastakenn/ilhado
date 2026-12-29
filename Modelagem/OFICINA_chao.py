@@ -362,11 +362,23 @@ class Chao:
         if not com: return np.array([self.solo(a, b) for a, b in zip(x, z)]) if getattr(self.o, 'inclinado', False) else np.zeros(len(x))
         ordem = lambda f: 9 if f.tipo == 'escada' else self.grupos[f.grupo]['ordem'] if f.grupo else 0
         y, tem = np.zeros(len(x)), np.zeros(len(x), bool)
-        longe = np.full(len(x), 1e9)
+        soma = np.zeros(len(x))
         for f in com:
             d = distancia(f.bordas(), x, z)
-            m = d < longe
-            y[m], longe[m] = f.nivel(x[m], z[m]), d[m]
+            m = d < 14
+            if not m.any(): continue
+            peso = 1 / (d[m] + 0.03) ** 3
+            y[m] += f.nivel(x[m], z[m]) * peso
+            soma[m] += peso
+        falta = soma == 0
+        y[~falta] /= soma[~falta]
+        if falta.any():
+            longe, perto = np.full(len(x), 1e9), np.zeros(len(x))
+            for f in com:
+                d = np.where(falta, distancia(f.bordas(), x, z), 1e9)
+                m = d < longe
+                if m.any(): perto[m], longe[m] = f.nivel(x[m], z[m]), d[m]
+            y[falta] = perto[falta]
         for f in sorted(com, key=ordem):
             m = f.tem(x, z)
             borda = distancia(f.bordas(), x, z)
@@ -405,6 +417,24 @@ class Chao:
             p = 20.0 if f.tipo == 'escada' else 15.0 if f.tipo in ('furo', 'canteiro') else self.grupos[f.grupo]['ordem'] + i * 1e-4 * (1 if f.tipo == 'praca' else -1)
             m = f.tem(meio[:, 0], meio[:, 1]) & (p > peso)
             quem[m], peso[m] = i, p
+        return self.sem_lasca(V, T, quem)
+
+    def sem_lasca(self, V, T, quem):
+        P = V[T]
+        lados = np.stack([np.hypot(*(P[:, (k + 1) % 3] - P[:, k]).T) for k in range(3)], 1)
+        a, b = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]
+        fino = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / np.maximum(lados.max(1), 1e-9) < 0.012
+        fila = np.where(fino & (quem < 0))[0]
+        if not len(fila): return quem
+        lado = {(int(t[k]), int(t[(k + 1) % 3])): i for i, t in enumerate(T) for k in range(3)}
+        for volta in range(4):
+            for t in fila:
+                if quem[t] >= 0: continue
+                for k in np.argsort(-lados[t]):
+                    v = lado.get((int(T[t][(k + 1) % 3]), int(T[t][k])))
+                    if v is not None and quem[v] >= 0 and lados[t][k] > lados[t].max() * 0.4:
+                        quem[t] = quem[v]
+                        break
         return quem
 
     def contorno(self, V, T, classe, qual, vizinho=None):
@@ -452,7 +482,7 @@ class Chao:
                 quinas = [i for i in range(n) if vira[i] < -math.radians(24)]
                 for i in quinas:
                     t = g['raio'] * math.tan(-vira[i] / 2)
-                    t = min(t, g['raio'] * 2.2)
+                    t = min(t, g['raio'] * 3.6)
                     def anda(passo):
                         falta, k, q = t, i, p[i]
                         while True:
@@ -573,7 +603,12 @@ class Chao:
         X, Z = (q.ravel() for q in np.meshgrid(np.arange(x0, x1 + 0.6, 0.6), np.arange(z0, z1 + 0.6, 0.6), indexing='ij'))
         y = self.topos(X, Z)
         m = ~np.isnan(y)
-        P = np.column_stack((X[m], Z[m], y[m] - folga))
+        fofo = np.zeros(len(X))
+        for f in self.formas:
+            if f.grupo and self.grupos[f.grupo]['macia']: fofo[f.tem(X, Z)] = self.grupos[f.grupo]['alto'] + 0.05
+        for f in self.formas:
+            if f.tipo == 'escada' or f.grupo and not self.grupos[f.grupo]['macia']: fofo[f.tem(X, Z)] = 0
+        P = np.column_stack((X[m], Z[m], y[m] - np.where(fofo[m] > 0, fofo[m], folga)))
         extra = [(u, v, (h(u, v) if callable(h) else h) - folga) for pol, h in map(self.recheio, mais) for u, v in pol]
         if extra: P = np.vstack((P, np.array(extra)))
         n = int(raio * 2 / passo) + 1
@@ -764,9 +799,17 @@ class Chao:
             liso = [k for k in range(len(p)) if abs(math.atan2((p[k] - p[k - 1])[0] * (p[(k + 1) % len(p)] - p[k])[1] - (p[k] - p[k - 1])[1] * (p[(k + 1) % len(p)] - p[k])[0], (p[k] - p[k - 1]) @ (p[(k + 1) % len(p)] - p[k]))) > 0.02]
             if len(liso) < 3: continue
             linha, p = [linha[k] for k in liso], p[liso]
+            ys = np.array([y(g, v) for v in linha])
+            M = np.column_stack((p - p.mean(axis=0), np.ones(len(p))))
+            plano = np.linalg.lstsq(M, ys, rcond=None)[0]
+            torto = float(np.abs(M @ plano - ys).max())
+            if torto > 0.035:
+                for t in ts: self.lugar(*p.mean(axis=0)).d.pol([(V[v][0], y(g, v) + pedra * 0.8, V[v][1]) for v in map(int, T[t][::-1])], cor)
+                continue
+            ys = M @ plano + (torto if torto > 0.003 else 0.0)
             q = p - normais(p, True) * min(0.022, math.sqrt(area) * 0.06)
             h = pedra * random.Random(a * 31 + c * 17).uniform(0.75, 1.1)
-            topo = [(q[k][0], y(g, linha[k]) + h, q[k][1]) for k in range(len(q))]
+            topo = [(q[k][0], float(ys[k]) + h, q[k][1]) for k in range(len(q))]
             pe = [(p[k][0], y(g, linha[k]) + 0.001, p[k][1]) for k in range(len(q))]
             b = self.lugar(*p.mean(axis=0))
             for k in ([range(len(topo))] if len(topo) == 4 else tessellate_polygon([[Vector((v[0], v[2], 0)) for v in topo]])): b.d.pol(horario3([topo[m] for m in k]), cor)
@@ -960,7 +1003,7 @@ class Chao:
         for f, qual, nome in self.pontas:
             p, q = (f.eixo[0, :2], f.eixo[1, :2]) if qual == 0 else (f.eixo[-1, :2], f.eixo[-2, :2])
             d = (p - q) / np.hypot(*(p - q))
-            x, z = np.array([(p + d * k)[0] for k in (0.12, -0.3)]), np.array([(p + d * k)[1] for k in (0.12, -0.3)])
+            x, z = np.array([(p + d * k)[0] for k in (0.3, -0.3)]), np.array([(p + d * k)[1] for k in (0.3, -0.3)])
             irmas = lambda o_: o_ is f or o_.eixo is not None and len(o_.eixo) == len(f.eixo) and np.allclose(o_.eixo, f.eixo)
             if any(o_.tem(x, z).any() for o_ in self.formas if not irmas(o_)): continue
             if any(math.hypot(p[0] - a, p[1] - b) < r for a, b, r in self.chegadas): continue

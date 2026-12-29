@@ -16,6 +16,8 @@ namespace Ilhado
         const int harbourTries = 5000;
         const float laneLength = 15f;
         const float laneHalf = 9f;
+        const float hookReach = 46f;
+        const float hookTurn = 62f;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
 
@@ -392,8 +394,55 @@ namespace Ilhado
             points.Add(port.point);
             points.Add(port.point + outward * Mathf.Min(6f, port.launch));
             line.startFlat = depth + 2f;
-            line.startTip = RoadTip.Flush;
+            line.startTip = Paved(site, port.gate) ? RoadTip.Flush : RoadTip.Yard;
             line.startWidth = site.set.gates.Length > 0 && site.set.gates[port.gate].size.x > 1f ? site.set.gates[port.gate].size.x : 0f;
+        }
+
+        void Unhook(Port port, RoadLine line, int main, ref RoadJoint joint)
+        {
+            if (settings.biome != Biome.Island || sites[port.site].piece.Length == 0 || line.length > hookReach) return;
+            float turn = 0f;
+            for (float s = 3f; s < line.length - 1f; s += 2f) turn += Vector2.Angle(line.Direction(s - 2f), line.Direction(s));
+            if (turn < hookTurn) return;
+            RoadLine road = network.lines[main];
+            Vector2 way = port.outward;
+            float reach = hookReach;
+            float at = -1f;
+            for (int i = 0; i + 1 < road.points.Length; i++)
+            {
+                Vector2 span = road.points[i + 1] - road.points[i];
+                Vector2 gap = road.points[i] - port.point;
+                float cross = way.x * span.y - way.y * span.x;
+                if (Mathf.Abs(cross) < 0.00001f) continue;
+                float t = (gap.x * span.y - gap.y * span.x) / cross;
+                float u = (gap.x * way.y - gap.y * way.x) / cross;
+                if (t < 4f || t > reach || u < 0f || u > 1f) continue;
+                reach = t;
+                at = road.along[i] + span.magnitude * u;
+            }
+            if (at < 16f || at > road.length - 16f) return;
+            Vector2 tangent = road.Direction(at);
+            if (Mathf.Abs(tangent.x * way.y - tangent.y * way.x) < 0.6f) return;
+            for (int j = 0; j < road.joints.Count; j++) if (Mathf.Abs(network.joints[road.joints[j]].along - at) < 24f) return;
+            var path = new List<Vector2>();
+            GateOf(sites[port.site], port.gate, out Vector2 foot, out _);
+            Vector2 end = road.PointAt(at, out _);
+            float full = Vector2.Distance(foot, end);
+            int steps = Mathf.Max(3, Mathf.CeilToInt(full / 2f));
+            for (int k = 0; k <= steps; k++) path.Add(Vector2.Lerp(foot, end, k / (float)steps));
+            line.points = path.ToArray();
+            line.Measure();
+            joint = new RoadJoint { main = main, along = at, point = end, side = Vector2.Dot(new Vector2(tangent.y, -tangent.x), way) < 0f ? 1 : -1 };
+        }
+
+        static bool Paved(PoiSite site, int gate)
+        {
+            AbismoSet set = site.set;
+            if (set.floors.Length == 0 || set.gates.Length == 0) return true;
+            Vector3 foot = set.gates[gate].position;
+            Vector2 way = Heading(set.gates[gate].yaw);
+            for (float d = 0.6f; d <= 2f; d += 0.7f) if (set.FloorAt(foot.x - way.x * d, foot.z - way.y * d)) return true;
+            return false;
         }
 
         void PiecePatches(PoiSite site)

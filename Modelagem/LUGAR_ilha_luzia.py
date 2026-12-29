@@ -24,10 +24,17 @@ def horario3(p, sobe_=0.0):
     return p[::-1] if sum(p[i - 1][0] * p[i][2] - p[i][0] * p[i - 1][2] for i in range(len(p))) > 0 else p
 
 
+def acha_plano():
+    beira = [ponto(s, meiaCalcada) for s in np.linspace(21.5, 30.5, 19)]
+    A = np.array([(x - centro[0], z - centro[1], 1.0) for x, z, _ in beira])
+    return np.linalg.lstsq(A, np.array([float(sobe(s)) for s in np.linspace(21.5, 30.5, 19)]), rcond=None)[0]
+
+
+planoPatio = acha_plano()
+
+
 def no_patio(x, z):
-    d, s = perto(np.array([x]), np.array([z]))
-    t = min(1.0, max(0.0, (math.hypot(x - centro[0], z - centro[1]) - 2.3) / (raioCurva - meiaCalcada - 2.3)))
-    return yPatio - sobeCalcada + (float(sobe(s[0])) - yPatio + sobeCalcada) * t * t * (3 - 2 * t)
+    return float(planoPatio @ (x - centro[0], z - centro[1], 1.0))
 
 
 def ruas(o):
@@ -35,16 +42,18 @@ def ruas(o):
     pontos_ = [(x, float(sobe(s)), z) for s in np.linspace(0, total, 53) for x, z, _ in (ponto(s),)]
     chao.rua(pontos_, meiaRua * 2, 'paralelepipedo', calcada=meiaCalcada - meiaRua, piso_calcada='laje', curva=3, nome='ladeira', alto=0.0)
     chao.grupos['laje']['alto'] = sobeCalcada
-    chao.portao(-1.0, 58.0, 0, 6)
+    chao.portao(-1.0, 58.0, ponto(0)[2] - 180, 6)
     x0, x1, z0, z1 = quadraPraca
     chao.praca((x0, x1, z0 - 0.4, z1), 'xadrez_pedra', y=praca, raio=0.8, nome='praca de baixo', alto=0.0)
-    chao.praca((*centro, raioCurva - meiaCalcada + 0.15), 'laje', y=no_patio, nome='pracinha', radial=24)
+    chao.praca((*centro, raioCurva - meiaCalcada + 0.3), 'laje', y=no_patio, nome='pracinha', radial=0, yaw=ponto(25.6)[2])
+    chao.abre(centro[0] - 3.8, centro[1] - 2.4, 3.6)
     chao.canteiro((arvore[0], arvore[1], 0.95))
     q = lotes['coronel']
     chao.praca([q.mundo(u, v) for u, v in ((-q.w / 2, -0.2), (q.w / 2, -0.2), (q.w / 2, 3.4), (-q.w / 2, 3.4))], 'laje', y=lambda x, z: float(sobe(perto(np.array([x]), np.array([z]))[1][0])), yaw=q.yaw, nome='frente do sobrado')
     for nome, u0, u1, v0, v1 in patios:
         q = lotes[nome]
         chao.praca([q.mundo(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], 'laje_rasa', y=q.y - desce, yaw=q.yaw, raio=0.0, nome='patio ' + nome, alto=0.0)
+    becos['oeste']['pts'][0] = (becos['oeste']['pts'][0][0], no_patio(becos['oeste']['pts'][0][0], becos['oeste']['pts'][0][2]) + sobeCalcada, becos['oeste']['pts'][0][2])
     for nome, q in becos.items(): chao.beco(q['pts'], q['w'], solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome)
     for pts in trilhas: chao.trilha(pts, 1.8, raio=1.6, curva=6)
     casas_ = [([q.mundo(u, -v) for u, v in ((-q.w / 2, 0), (q.w / 2, 0), (q.w / 2, q.d + q.quintal), (-q.w / 2, q.d + q.quintal))], q.y) for q in lotes.values()]
@@ -61,20 +70,22 @@ trilhas = [[ponta_do_beco('leste'), (43.6, 0.0, 18.0), (44.6, 0.0, 10.0), ponta_
 
 
 def vaso_da_mangueira(o):
+    y = no_patio(*arvore) + sobeCalcada
+
     def faz():
         b = lugar(*centro)
         for i in range(16):
             a, c = math.tau * i / 16, math.tau * (i + 1) / 16
-            q = lambda t, r, h: (arvore[0] + math.cos(t) * r, yPatio + h, arvore[1] + math.sin(t) * r)
+            q = lambda t, r, h: (arvore[0] + math.cos(t) * r, y + h, arvore[1] + math.sin(t) * r)
             b.k.quad(q(a, 0.86, 0.46), q(c, 0.86, 0.46), q(c, 1.32, 0.46), q(a, 1.32, 0.46), 'CastleStoneLight')
             b.k.quad(q(a, 1.32, 0.38), q(c, 1.32, 0.38), q(c, 1.24, 0.38), q(a, 1.24, 0.38), 'CastleStoneLight')
             b.k.quad(q(a, 1.32, 0.46), q(c, 1.32, 0.46), q(c, 1.32, 0.38), q(a, 1.32, 0.38), 'CastleStoneLight')
             b.k.quad(q(a, 1.24, 0.38), q(c, 1.24, 0.38), q(c, 1.24, -0.4), q(a, 1.24, -0.4), 'PlasterWhite')
             b.k.quad(q(c, 0.86, 0.46), q(a, 0.86, 0.46), q(a, 0.86, 0.3), q(c, 0.86, 0.3), 'CastleStoneLight')
-        b.k.pol(horario3([(arvore[0] + math.cos(math.tau * i / 16) * 0.88, yPatio + 0.34, arvore[1] + math.sin(math.tau * i / 16) * 0.88) for i in range(16)]), 'Dirt')
-        b.casco([(arvore[0] + math.cos(math.tau * i / 12) * 1.27, yPatio + h, arvore[1] + math.sin(math.tau * i / 12) * 1.27) for i in range(12) for h in (-0.3, 0.46)])
+        b.k.pol(horario3([(arvore[0] + math.cos(math.tau * i / 16) * 0.88, y + 0.34, arvore[1] + math.sin(math.tau * i / 16) * 0.88) for i in range(16)]), 'Dirt')
+        b.casco([(arvore[0] + math.cos(math.tau * i / 12) * 1.27, y + h, arvore[1] + math.sin(math.tau * i / 12) * 1.27) for i in range(12) for h in (-0.3, 0.46)])
     o.depois.append(faz)
-    mangueira(o, arvore[0], yPatio, arvore[1], 7.4, 2.5, 5)
+    mangueira(o, arvore[0], y, arvore[1], 7.4, 2.5, 5)
 
 
 def ponte(o):
@@ -134,7 +145,7 @@ def rodameios(o):
 
 def enfeites(o, solo):
     for i, (s, lado) in enumerate(((5.0, -1), (11.2, -1), (20.4, -1), (33.0, 1), (39.6, 1), (46.6, 1))):
-        x, z, _ = ponto(s, lado * 3.45)
+        x, z, _ = ponto(s, lado * 3.18)
         o.poe('lz_poste', x, z, 0, y=float(sobe(s)) + sobeCalcada)
     for nome, us, y in (('rendeira', (0.85,), 2.2), ('venda', (-2.6,), 2.2), ('farmacia', (0.2,), 2.2), ('padaria', (-0.25, -3.6), 2.0), ('coronel', (-1.75, 1.75), 2.2), ('benzedeira', (-0.8,), 2.2), ('banda', (-2.6,), 2.2), ('acoteia', (-0.75,), 1.9), ('atelie', (-2.95, 1.6), 2.2)):
         c = next(k for k in o.corpos if k.nome == nome)

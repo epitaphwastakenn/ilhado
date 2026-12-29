@@ -129,7 +129,7 @@ namespace Ilhado
         readonly List<Floor> floorList = new List<Floor>();
         readonly Dictionary<long, List<int>> floorCells = new Dictionary<long, List<int>>();
 
-        void LayFloors(PoiGenerator pois)
+        public void LayFloors(PoiGenerator pois)
         {
             floorList.Clear();
             floorCells.Clear();
@@ -189,6 +189,8 @@ namespace Ilhado
             for (int k = 0; radius > 0.05f && k < ring.Length; k++) if (Floored(x + ring[k].x * radius, z + ring[k].y * radius)) return true;
             return false;
         }
+
+        public bool Grown(Transform part) => propsRoot != null && part.IsChildOf(propsRoot);
 
         public bool Bare(float x, float z) => biome != Biome.Cavern && (Floored(x, z) || roadNetwork != null && roadNetwork.Near(x, z, vergeRoom));
     }

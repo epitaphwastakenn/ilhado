@@ -1,5 +1,6 @@
 from LUGAR_ilha_balneario_kit import *
 from LUGAR_ilha_balneario_casas import boate, chales, recepcao, restaurante
+from OFICINA_chao import Chao
 
 
 def covas(o):
@@ -300,28 +301,21 @@ def rotatoria(o):
         b, n = bloco('rotatoria'), 32
         q = lambda i, r: (x0 + math.cos(math.tau * i / n) * r, z0 + math.sin(math.tau * i / n) * r)
         for i in range(n):
-            for k, (r0, r1) in enumerate(((4.3, 5.7), (5.7, 7.1), (7.1, 8.5))): tampa(b, [q(i, r0), q(i + 1, r0), q(i + 1, r1), q(i, r1)], 0.16, ('PlasterPink', 'PlasterPeach')[(i // 2 + k) % 2])
-            b.casco([(x, h, z) for x, z in (q(i, 4.3), q(i + 1, 4.3), q(i + 1, 8.5), q(i, 8.5)) for h in (-0.3, 0.16)])
-            for r, s in ((8.5, 1), (4.3, -1)):
-                f = [(q(i, r)[0], -0.3, q(i, r)[1]), (q(i, r)[0], 0.16, q(i, r)[1]), (q(i + 1, r)[0], 0.16, q(i + 1, r)[1]), (q(i + 1, r)[0], -0.3, q(i + 1, r)[1])]
-                b.k.quad(*(f if s < 0 else f[::-1]), 'White')
             prisma_(b, [q(i, 3.9), q(i, 4.3), q(i + 1, 4.3), q(i + 1, 3.9)], -0.3, 0.34, 'White')
-            tampa(b, [(x0, z0), q(i, 3.9), q(i + 1, 3.9)], 0.2, 'GrassMid')
-        b.solido(x0 - 2.7, -0.3, z0 - 2.7, x0 + 2.7, 0.2, z0 + 2.7)
         rng = random.Random(4)
         for i in range(34):
             a, r = math.tau * i / 34, rng.uniform(2.5, 3.6)
-            p = (x0 + math.cos(a) * r, 0.2, z0 + math.sin(a) * r)
-            b.d.tube(p, (p[0], 0.42, p[2]), 0.05, sides=4, color='LeafMid')
-            b.d.blob((p[0], 0.5, p[2]), 0.12, ('ClothPink', 'ClothYellow', 'White')[i % 3])
+            p = (x0 + math.cos(a) * r, 0.0, z0 + math.sin(a) * r)
+            b.d.tube(p, (p[0], 0.26, p[2]), 0.05, sides=4, color='LeafMid')
+            b.d.blob((p[0], 0.34, p[2]), 0.12, ('ClothPink', 'ClothYellow', 'White')[i % 3])
     o.depois.append(faz)
-    o.poe('chafariz', x0, z0, 0, y=0.2, livre=True)
-    for a in (40, 160, 280): o.poe('bl_flamingo', x0 + math.sin(math.radians(a)) * 2.6, z0 + math.cos(math.radians(a)) * 2.6, a - 90, y=0.2, livre=True, semente=a % 2)
-    o.poe('bl_carrinho_golfe', 6.2, 46.6, 150, y=0.16, livre=True)
-    o.poe('bl_carrinho_golfe', -6.4, 40.6, 20, y=0.16, livre=True)
+    o.poe('chafariz', x0, z0, 0, y=0.0, livre=True)
+    for a in (40, 160, 280): o.poe('bl_flamingo', x0 + math.sin(math.radians(a)) * 2.6, z0 + math.cos(math.radians(a)) * 2.6, a - 90, y=0.0, livre=True, semente=a % 2)
+    o.poe('bl_carrinho_golfe', 6.2, 46.6, 150, y=0.08, livre=True)
+    o.poe('bl_carrinho_golfe', -6.4, 40.6, 20, y=0.08, livre=True)
 
 
-def balizas(o, linhas):
+def balizas(o, linhas, chao):
     def faz():
         for pts, w in linhas:
             for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
@@ -330,6 +324,7 @@ def balizas(o, linhas):
                 for i in range(n):
                     t, s = (i + 0.5) / n, 1 if i % 2 else -1
                     x, z = x0 + (x1 - x0) * t + (z1 - z0) / L * s * (w / 2 + 0.4), z0 + (z1 - z0) * t - (x1 - x0) / L * s * (w / 2 + 0.4)
+                    if chao.dono_em(x, z) is not None: continue
                     b = bloco('balizas_%d' % round(x / 30))
                     b.k.tube((x, -0.1, z), (x, 0.5, z), 0.07, sides=8, color='White', caps=(False, False))
                     b.g.tube((x, 0.5, z), (x, 0.66, z), 0.085, 0.085, 8, 'TorchGlow')
@@ -342,8 +337,6 @@ def tenis(o):
 
     def faz():
         b = bloco('tenis')
-        prisma_(b, [(x0 - L, z0 - W), (x0 + L, z0 - W), (x0 + L, z0 + W), (x0 - L, z0 + W)], -0.4, 0.05, 'PaintGreen', 'White')
-        tampa(b, [(x0 - 8.6, z0 - 3.9), (x0 + 8.6, z0 - 3.9), (x0 + 8.6, z0 + 3.9), (x0 - 8.6, z0 + 3.9)], 0.062, 'Clay')
         ln = lambda a, c, e, f: tampa(b, [(x0 + a, z0 + e), (x0 + c, z0 + e), (x0 + c, z0 + f), (x0 + a, z0 + f)], 0.072, 'White', 'd')
         for e in (-3.9, -2.95, 2.88, 3.83): ln(-8.6, 8.6, e, e + 0.07)
         for a in (-8.6, -4.6, 4.53, 8.53): ln(a, a + 0.07, -3.9 if abs(a) > 5 else -2.95, 3.9 if abs(a) > 5 else 2.95)
@@ -421,14 +414,14 @@ def praia(o, solo):
                 b.k.pol([(a, y(a, d), d), (c, y(c, e), e), (c, y(c, d), d)], cor)
         b = bloco('calcadao')
         z0, z1, n = -20.4, -17.2, 58
-        prisma_(b, [(-41, z0), (27.6, z0), (27.6, z1), (-41, z1)], -0.6, 0.05, 'White', 'White')
         for k in range(4):
             meio = z0 + (k + 0.5) * (z1 - z0) / 4
             for i in range(n):
                 x, y_ = -40.8 + 68.2 * i / n, -40.8 + 68.2 * (i + 1) / n
+                if y_ > 21.6 and meio < -18.6: continue
                 f = lambda v: meio + math.sin(v * 0.95 + k * 0.0) * 0.27
                 tampa(b, [(x, f(x) - 0.2), (y_, f(y_) - 0.2), (y_, f(y_) + 0.2), (x, f(x) + 0.2)], 0.062, 'ClothBlack', 'd')
-        for x in range(-40, 28, 4):
+        for x in range(-40, 21, 4):
             b.d.tijolo(x - 0.12, 0.05, z0 + 0.02, x + 0.12, 0.42, z0 + 0.26, 'White', sem='b')
     o.depois.append(faz)
     base = lambda x, z: solo(x, z) + 0.05
@@ -547,12 +540,27 @@ def deque_movel(o):
     o.poe('bl_ducha', *na_piscina(math.radians(135), margem(math.radians(135)) + 2.8)[::2], 0, y=deque_y, livre=True)
 
 
-def passeios(o):
-    linhas = (([(0, 58), (0, 51.6)], 6.4), ([(0, 19.2), (0, 15.6), (-1.0, 12.4)], 3.4), ([(8.4, 43.4), (14, 41), (20.6, 37)], 3.0), ([(-8.4, 43.0), (-12.5, 41.0), (-15.9, 38.5)], 2.6),
-            ([(-7.8, 26.0), (-17, 25.4), (-30, 23.6), (-38.2, 22)], 2.4), ([(-24, 13.4), (-31, 11.0), (-41.0, 9)], 2.2), ([(-31.5, 10.8), (-34.5, 2.0), (-39.2, -5)], 2.2), ([(7.8, 27.4), (14, 25.6), (23.4, 21)], 2.4),
-            ([(14.0, 25.4), (18.5, 15.0), (20.4, 4.0), (24.6, -6.6)], 2.4), ([(20.0, 6.4), (30, 8.2), (41.4, 6)], 2.2), ([(26.0, 7.4), (36, 0.0), (40.2, -9)], 2.0), ([(22.0, -2.0), (18.6, -9.5), (17.4, -17.2)], 2.4), ([(-34.4, 1.6), (-36.6, -9.6), (-37.4, -17.2)], 2.2), ([(39.4, -8.6), (41, -16), (41, -21.6)], 2.2))
-    for i, (pts, w) in enumerate(linhas): calcada80(o, pts, w, 0.045 + 0.006 * i, borda='White')
-    balizas(o, linhas)
+def passeios(o, solo):
+    chao = Chao(o, raio=2.4, solo=solo)
+    praia_, chega = 'faixas_praia', lambda pts, w, **op: chao.calcada(pts, w, 'faixas_praia', curva=6, raio=1.8, **op)
+    chao.rua([(0, 58), (0, 48)], 6.4, 'asfalto', solta=(1,))
+    chao.portao(0, 58, 0, 6.4)
+    chao.praca((0, 43.4, 8.5), 'xadrez_praia', radial=32, nome='rotatoria')
+    chao.canteiro((0, 43.4, 4.1))
+    chao.fura([na_piscina(math.tau * i / lados, deque(math.tau * i / lados) - 0.02)[::2] for i in range(lados)], 'deque da piscina')
+    chao.fura((23.6, 40.4, 11.0, 23.6), 'minigolfe')
+    chao.fura((39.6, 42.4, -47.0, -21.5), 'marina')
+    chao.praca((-37.6, -16.4, 32.9, 44.1), 'concreto', raio=0.0, nome='quadra de fora', alto=0.05, tons=('LabTeal',), malha=None, guia=('White', 'White'))
+    chao.praca((-35.6, -18.4, 34.6, 42.4), 'saibro', raio=0.0, nome='saibro', alto=0.055, guia=None)
+    chao.praca((-41.0, 27.6, -20.4, -17.2), 'concreto', raio=0.0, nome='calcadao', alto=0.05, tons=('White',), malha=None, guia=('White', 'White'))
+    linhas = (([(0, 35.6), (0, 33.6)], 3.4, (1,)), ([(0, 20.4), (0, 15.6), (-1.0, 10.6)], 3.4, (0,)), ([(7.6, 43.4), (14, 41), (18.0, 37), (20.95, 37)], 3.0, ()), ([(-7.8, 43.0), (-12.5, 41.0), (-17.2, 38.5)], 2.6, ()),
+            ([(-6.8, 27.0), (-10.4, 26.8), (-17, 25.4), (-30, 23.6), (-40.7, 22)], 2.4, ()), ([(-24, 14.2), (-31, 11.0), (-43.7, 9)], 2.2, ()), ([(-31.5, 10.8), (-34.5, 2.0), (-38.6, -5.2), (-41.5, -5.2)], 2.2, ()),
+            ([(6.8, 27.0), (10.2, 27.0), (14, 25.6), (24.2, 20.6)], 2.4, ()), ([(14.0, 25.4), (18.5, 15.0), (20.4, 4.0), (22.6, -4.0), (27.4, -5.6), (27.4, -9.6)], 2.4, ()), ([(20.0, 6.4), (30, 8.2), (39, 6), (43.7, 6)], 2.2, ()),
+            ([(26.0, 7.4), (36, 0.0), (39.6, -9.4), (42.6, -9.4)], 2.0, ()), ([(22.0, -2.0), (18.6, -9.5), (17.4, -17.6)], 2.4, ()), ([(-34.4, 1.6), (-36.6, -9.6), (-37.4, -17.6)], 2.2, ()), ([(39.2, -8.0), (41, -16), (41, -21.7)], 2.2, ()), ([(-29.6, -15.2), (-29.6, -17.6)], 2.2, ()))
+    for pts, w, solta in linhas: chega(pts, w, solta=solta)
+    for x, z in ((0, 33.9), (0, 20.2), (20.6, 37), (-6.9, 27), (6.9, 27), (27.4, -9.4)): chao.abre(x, z, 1.6)
+    balizas(o, [(pts, w) for pts, w, _ in linhas], chao)
+    return chao
 
 
 def poucos_postos(o, salas, fora):
@@ -575,6 +583,8 @@ def balneario():
     covas(o)
     solo, chao = terreno(o)
     o.terreno, o.relevo = chao, lambda *a: None
+    feito = passeios(o, chao)
+    chao = o.terreno
     piscina(o)
     torre_escorrega(o)
     escorrega(o)
@@ -586,7 +596,6 @@ def balneario():
     praia(o, solo)
     marina(o, solo)
     deque_movel(o)
-    passeios(o)
     recepcao(o)
     restaurante(o)
     boate(o)
@@ -597,7 +606,6 @@ def balneario():
     aligeira_resort(o)
     sitio(o, 'nivelado', 60, 14)
     mar(o, 44, 100, 3, agua_y, 180)
-    portao(o, 0, 58, 0, 7)
     ronda(o, (0, 0.06, 54), (7.5, 0.06, 43), (-7.5, 0.06, 43), (-14, 0.05, 25.6), (14, 0.05, 25.6), (19, 0.05, 13), (21, 0.05, 2), (-33, 0.05, 8), (0, 0.06, 13), (-24, 0.05, -18.8), (-8, 0.05, -18.8), (8, 0.05, -18.8), (22, 0.05, -18.8))
     for x, z, g, quem in ((-6.8, 47.6, 0, 'guarda'), (13.6, 25.8, 0, 'convidado'), (-29.6, 23.6, 90, 'guarda'), (-10.5, -19.0, 180, 'convidado'), (24.5, 9.0, 0, 'guarda'), (36.5, 11.8, 0, 'bicho'), (-22.5, 36.4, 0, 'convidado')): o.posto(x, z, g, quem, y=chao(x, z))
     veiculo(o, 'carro', 10.6, 47.4, 60)

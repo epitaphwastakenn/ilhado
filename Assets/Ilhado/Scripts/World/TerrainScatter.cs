@@ -43,6 +43,7 @@ namespace Ilhado
         const float farHandover = 105f;
 
         static readonly Vector2[] ring = Ring(8);
+        public static readonly List<Vector4> scatterTrace = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-ilhaConfere") >= 0 ? new List<Vector4>() : null;
 
         readonly Dictionary<long, Vector2> spacing = new Dictionary<long, Vector2>();
         readonly List<CombineBucket> buckets = new List<CombineBucket>();
@@ -89,6 +90,7 @@ namespace Ilhado
         IEnumerator<LoadPause> Scatter(int worldSeed, PoiGenerator pois)
         {
             scatterInstanceCount = 0;
+            scatterTrace?.Clear();
             scatterDecorCount = 0;
             scatterDecorVertices = 0;
             scatterChecksum = 17;
@@ -361,6 +363,7 @@ namespace Ilhado
                     if (variant.farMesh != null) farForest.Add(variant.farMesh, state.material, seating.matrix, node);
                     else KeepCover(propsRoot.GetChild(propsRoot.childCount - 1));
                 }
+                scatterTrace?.Add(new Vector4(x, ground, z, footprint));
                 if (spacingCell > 0f) spacing[SpacingKey(Mathf.FloorToInt(x / spacingCell), Mathf.FloorToInt(z / spacingCell))] = new Vector2(x, z);
                 if (blocking) AddFootprint(x, ground, z, footprint, axis, reachAlong);
                 if (canopy > 0f && rule.crownSpacing > 0f) AddCanopy(x, z, canopy);

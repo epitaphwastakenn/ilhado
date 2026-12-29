@@ -66,7 +66,7 @@ namespace Ilhado
         static readonly Dictionary<string, string> digests = new Dictionary<string, string>();
         static readonly Dictionary<string, int> versions = new Dictionary<string, int>();
         static readonly Dictionary<int, int> siteVersions = new Dictionary<int, int>();
-        static readonly Dictionary<int, AbismoSet.Spot[]> sitePits = new Dictionary<int, AbismoSet.Spot[]>();
+        static readonly Dictionary<int, System.Func<float, float, float>> siteMolds = new Dictionary<int, System.Func<float, float, float>>();
         static readonly List<GameObject> hidden = new List<GameObject>();
         static readonly string[] restless = { "Star", "Dust", "Shaft", "Draft", "Fall", "Mist", "Water", "Lake", "Sea", "Foam", "Ring" };
         static readonly List<Renderer> calmed = new List<Renderer>();
@@ -308,24 +308,6 @@ namespace Ilhado
             return newest;
         }
 
-        static float Relief(AbismoSet.Spot[] pits, float x, float z)
-        {
-            float depth = 0f;
-            foreach (AbismoSet.Spot pit in pits)
-            {
-                float share = DeadzoneGround.Pit(new DeadzoneSet.Spot { position = pit.position, yaw = pit.yaw, size = pit.size }, x, z);
-                if (Mathf.Abs(share) > Mathf.Abs(depth)) depth = share;
-            }
-            return depth;
-        }
-
-        static bool SamePits(AbismoSet.Spot[] a, AbismoSet.Spot[] b)
-        {
-            if (a.Length != b.Length) return false;
-            for (int i = 0; i < a.Length; i++) if (a[i].position != b[i].position || a[i].size != b[i].size || a[i].yaw != b[i].yaw) return false;
-            return true;
-        }
-
         static void Scenery(bool shown)
         {
             if (shown)
@@ -379,17 +361,18 @@ namespace Ilhado
                 LeaveStage();
                 int poi = stand.poi;
                 AbismoStand top = AbismoPlaces.stands.Find(one => one.poi == poi);
-                if (!sitePits.ContainsKey(poi)) sitePits[poi] = AbismoLibrary.SetFor(top.set.name).pits;
+                if (!siteMolds.ContainsKey(poi)) siteMolds[poi] = AbismoLibrary.SetFor(top.set.name).Mold();
                 bool twin = top.set.name.EndsWith(AbismoLibrary.mirrorSuffix);
                 int newest = Mathf.Max(LoadTree(source, top.id, twin), LoadTree(source, id, stand.set.name.EndsWith(AbismoLibrary.mirrorSuffix)));
                 siteVersions.TryGetValue(poi, out int built);
                 if (newest > built)
                 {
-                    AbismoSet.Spot[] old = sitePits[poi];
-                    AbismoSet.Spot[] now = AbismoLibrary.SetFor(top.set.name).pits;
-                    if (!SamePits(old, now)) Game.terrain.Retouch(top.position, top.yaw, Game.pois.siteList[poi].info.radius + 12f, (x, z) => Relief(now, x, z) - Relief(old, x, z));
-                    sitePits[poi] = now;
+                    System.Func<float, float, float> old = siteMolds[poi];
+                    System.Func<float, float, float> now = AbismoLibrary.SetFor(top.set.name).Mold();
+                    Game.terrain.Retouch(top.position, top.yaw, Game.pois.siteList[poi].info.radius + 12f, (x, z) => now(x, z) - old(x, z));
+                    siteMolds[poi] = now;
                     Game.pois.Rebuild(poi);
+                    Game.terrain.LayFloors(Game.pois);
                     siteVersions[poi] = version;
                 }
                 return InWorld(id, out stand);

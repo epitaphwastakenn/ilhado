@@ -178,7 +178,7 @@ namespace Ilhado
                 pilot.Note("  por lugar " + string.Join(" | ", sites.Where(one => one.piece.Length > 0).Select(one => $"{one.piece} {spots.Count(spot => spot.poiIndex == one.info.index)}+{pois.crateSpots.Count(crate => crate.poiIndex == one.info.index)}")));
             }
             foreach (string fault in faults) pilot.Note("  PROBLEMA " + fault);
-            return faults.Count;
+            return faults.Count + (fast ? 0 : AutoPilot84CHAO.Judge(pilot));
         }
 
         static Vector3 AbismoLocal(PoiSite site, Vector3 point) => Quaternion.Euler(0f, -site.yaw, 0f) * (point - site.info.position);
