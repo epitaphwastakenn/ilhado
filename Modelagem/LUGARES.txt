@@ -96,6 +96,13 @@ ILHA/ninho_d LUGAR_ilha_ninhos.py ninho_d
 ILHA/ninho_e LUGAR_ilha_ninhos.py ninho_e
 ILHA/base_naval LUGAR_ilha_naval.py base_naval
 ILHA/quartel_norte LUGAR_ilha_quartel.py quartel_norte
+# ILHA: aeroporto Coqueiro
+ILHA/aeroporto_terminal LUGAR_aero_terminal.py aeroporto_terminal
+ILHA/aeroporto_torre LUGAR_aero_torre.py aeroporto_torre
+ILHA/aeroporto_hangar LUGAR_aero_hangar.py aeroporto_hangar
+ILHA/aeroporto_bombeiros LUGAR_aero_bombeiros.py aeroporto_bombeiros
+ILHA/aeroporto_aviao LUGAR_aero_aviao.py aeroporto_aviao
+ILHA/aeroporto LUGAR_ilha_aeroporto.py aeroporto
 # ILHA: campo, serra e mato (J_CAMPO)
 ILHA/fazenda_palmeiral LUGAR_ilha_fazenda_palmeiral.py fazenda_palmeiral
 ILHA/sitio_boa_vista LUGAR_ilha_sitio_boa_vista.py sitio_boa_vista

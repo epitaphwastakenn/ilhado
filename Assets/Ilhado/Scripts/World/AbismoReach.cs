@@ -24,6 +24,7 @@ namespace Ilhado
             public float reach;
             public bool shown;
             public bool dusk;
+            public float near;
         }
 
         static readonly List<Layer> layers = new List<Layer>(512);
@@ -46,10 +47,10 @@ namespace Ilhado
             layers.Add(new Layer { renderer = renderer, bounds = room, reach = reach, shown = true });
         }
 
-        public static void AddDusk(Renderer renderer, Bounds room)
+        public static void AddDusk(Renderer renderer, Bounds room, float near = duskNear)
         {
             renderer.enabled = false;
-            layers.Add(new Layer { renderer = renderer, bounds = room, reach = duskReach, dusk = true });
+            layers.Add(new Layer { renderer = renderer, bounds = room, reach = duskReach, dusk = true, near = near });
         }
 
         public static void Settle(Camera view, float detail)
@@ -71,7 +72,7 @@ namespace Ilhado
                 float plain = Mathf.Sqrt(layer.bounds.SqrDistance(eye));
                 float away = plain / Mathf.Max(0.4f, detail);
                 bool wanted = suspended || away < layer.reach + (layer.shown ? slack : 0f);
-                if (layer.dusk) wanted &= night && plain > duskNear + (layer.shown ? 0f : slack);
+                if (layer.dusk) wanted &= night && plain > layer.near + (layer.shown ? 0f : slack);
                 if (wanted == layer.shown) continue;
                 layer.shown = wanted;
                 layer.renderer.enabled = wanted;

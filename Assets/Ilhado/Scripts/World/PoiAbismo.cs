@@ -160,7 +160,7 @@ namespace Ilhado
                 Bounds room = skin.renderer.bounds;
                 if (skin.layer == AbismoSet.duskLayer)
                 {
-                    AbismoReach.AddDusk(skin.renderer, room);
+                    AbismoReach.AddDusk(skin.renderer, room, skin.block.StartsWith("baliza") ? -8f : AbismoReach.duskNear);
                     continue;
                 }
                 float reach = AbismoReach.furnitureReach;
