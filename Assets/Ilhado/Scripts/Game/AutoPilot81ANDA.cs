@@ -145,6 +145,7 @@ namespace Ilhado
             hidden.Clear();
             bool flat = stand.set != null && stand.set.pits.Length == 0;
             float wide = stand.set != null ? stand.set.reach + 6f : 40f;
+            if (!flat && stand.set != null && stand.set.seats.Length > 0 && !stand.set.follows) Game.terrain.Stage(stand.position, stand.set.reach + 2f, 18f, stand.set.ReliefAt);
             Physics.SyncTransforms();
             int cleared = 0;
             foreach (Collider body in Physics.OverlapCapsule(stand.position - Vector3.up * 6f, stand.position + Vector3.up * 40f, wide, Layers.groundMask, QueryTriggerInteraction.Ignore))
