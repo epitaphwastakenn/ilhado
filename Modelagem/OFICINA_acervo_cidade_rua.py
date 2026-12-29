@@ -399,7 +399,7 @@ def defensaPneu(p, rng, i):
         for s in (-1, 1): p.cano([(x + s * 0.1, y + 0.3, 0.15), (x + s * 0.12, y + 0.42, 0.13), (x + s * 0.05, y + 0.62, 0.02)], 0.018, 'Rust', 6, em='d')
 
 
-@cid('boia_mar', 1.58, 1.58, 2.20, 'boia de sinal com luz; y 0,45 = linha da água', fora=True, luz=(0, 2.1, 0), variantes=2)
+@cid('boia_mar', 1.58, 1.58, 2.20, 'boia de sinal com luz; y 0,45 = linha da água', fora=True, luz=(0, 2.1, 0), variantes=2, inteiro=True)
 def boiaMar(p, rng, i):
     cor = ('ClothRed', 'VerdigrisDark')[i]
     p.torno([(0.25, 0), (0.6, 0.15), (0.75, 0.35), (0.78, 0.55), (0.74, 0.72), (0.6, 0.8), (0.15, 0.84)], lambda q, s: 'Rust' if q < 2 else cor, 20)

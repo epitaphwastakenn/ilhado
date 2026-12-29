@@ -549,7 +549,7 @@ def bancada(p, rng, w=2.2, d=0.8, morsa=True, painel=True):
     h = 0.9
     p.bloco(-w / 2, h - 0.07, -d / 2, w / 2, h, d / 2, 'WoodLight', 0.012)
     for x in (-w / 2 + 0.08, w / 2 - 0.08):
-        for z in (-d / 2 + 0.08, d / 2 - 0.08): p.bloco(x - 0.045, 0, z - 0.045, x + 0.045, h - 0.07, z + 0.045, 'WoodDark', 0.006)
+        for z in (-d / 2 + 0.08, d / 2 - 0.08): p.bloco(x - 0.045, 0, z - 0.045, x + 0.045, h - 0.012, z + 0.045, 'WoodDark', 0.006)
     p.bloco(-w / 2 + 0.05, 0.24, -d / 2 + 0.05, w / 2 - 0.05, 0.28, d / 2 - 0.08, 'PlankDark')
     p.bloco(-w / 2 + 0.15, h - 0.2, d / 2 - 0.1, w / 2 - 0.15, h - 0.07, d / 2 - 0.05, 'WoodDark')
     for x in (-w / 4, w / 4): p.bloco(x - 0.09, h - 0.15, d / 2 - 0.055, x + 0.09, h - 0.125, d / 2 - 0.025, 'MetalLight', 0.004)
@@ -564,7 +564,7 @@ def bancada(p, rng, w=2.2, d=0.8, morsa=True, painel=True):
         p.cano([(x - 0.09, h + 0.1, d / 2 + 0.05), (x + 0.09, h + 0.1, d / 2 + 0.05)], 0.01, 'MetalLight', 6)
     if painel:
         z = -d / 2
-        p.bloco(-w / 2 + 0.05, h + 0.06, z, w / 2 - 0.05, h + 0.95, z + 0.03, 'PlankLight', 0.008)
+        p.bloco(-w / 2 + 0.05, h - 0.03, z, w / 2 - 0.05, h + 0.95, z + 0.03, 'PlankLight', 0.008)
         for i in range(7):
             x = -w / 2 + 0.24 + i * (w - 0.48) / 6
             y = h + 0.8

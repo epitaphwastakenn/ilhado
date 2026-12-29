@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma import coqueiroDe
 from OFICINA_acervo_cidade_rua import casco
 import OFICINA_acervo_forma as fm
 from OFICINA_acervo_mecanica import Casco, amarracao, balde, barrote, chanfro, cordel, curvado, eixo_de, gomo, lenho, manopla, motor_popa, palha, parafuso, peixinho, rede_de_balanco, remo, rolo, texto_curvo, torneado, viga_curva, vigia
@@ -352,6 +353,7 @@ def barcoVotivo(p, rng, i):
             for q in range(7): p.folha(linhas[q:q + 2], 'ClothWhite' if q != 1 else ('ClothBlue', 'ClothRed')[lado], 0.007)
             if not lado: p.cano([l[-1] for l in linhas], 0.007, 'Rope', 5)
         for a, b_ in (((0, 2.05, 0.02), (0, 0.86, 1.5)), ((0, 2.05, 0.02), (0, 0.72, -1.18)), ((0, 1.9, 0.03), (0.42, 0.52, -0.05)), ((0, 1.9, 0.03), (-0.42, 0.52, -0.05))): p.cano([a, b_], 0.005, 'Rope', 4, em='d')
+        for s in (-1, 1): p.bola((s * 0.42, 0.52, -0.05), 0.022, 'Brass', 1)
         for z in (-0.95, 0.75):
             for s in (-1, 1):
                 x, t = c.meia(c.t_de(z)) - 0.02, c.borda(c.t_de(z))

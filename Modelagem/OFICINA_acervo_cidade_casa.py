@@ -62,7 +62,7 @@ def mesaCentro(p, rng, i):
         for z in (-0.2, 0.2): pezinho(p, x, z, 0.37, 0.022, 0.013, 'WoodDark', 0.05, ponta='Brass')
     if i:
         laje(p, 0, 0.365, 0, 1.1, 0.055, 0.56, 0.12, 'WoodLight', 0.012, 4, topo='LogLight')
-        p.bloco(-0.46, 0.325, -0.24, 0.46, 0.37, 0.24, 'WoodDark', 0.01)
+        p.bloco(-0.46, 0.325, -0.24, 0.46, 0.408, 0.24, 'WoodDark', 0.01)
     else:
         armacao(p, -0.46, 0.46, 0.33, 0.37, -0.235, 0.235, 0.02, 'WoodDark')
         for z in (-0.235, 0.215): p.bloco(-0.46, 0.33, z, 0.46, 0.37, z + 0.02, 'WoodDark', 0.006)

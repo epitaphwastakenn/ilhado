@@ -4,7 +4,7 @@ from LUGAR_porto_civico import aligeira, barras, fora_em, leves, pilastras
 from ABISMO_natureza import hera
 from ABISMO_obra import berco
 from LUGAR_ilha_luzia_morro import *
-import OFICINA_acervo_forma as jardim
+from OFICINA_acervo_forma import arvoreDe, coqueiroDe, trepadeira as trepadeiraViva
 
 if OFICINA_acervo_ilha_luzia not in OFICINA.modulos: OFICINA.modulos.append(OFICINA_acervo_ilha_luzia)
 for dados_ in (('lz_cal', 'PlasterWhite', 'White'), ('lz_rosa', 'PlasterPink', 'PlasterPeach'), ('lz_amarelo', 'PlasterCream', 'PlasterOchre'), ('lz_ocre', 'PlasterOchre', 'PlasterCream'), ('lz_azul', 'PlasterSky', 'PlasterWhite'), ('lz_verde', 'PlasterMint', 'PlasterCream'), ('lz_pessego', 'PlasterPeach', 'PlasterPink')): pintura(*dados_)
@@ -65,63 +65,31 @@ def moldura_casa(c, w, topo, cor, d=None, larg=0.34, cimalha=0.3, meio=(), baixo
 def degrau_porta(c, u, w=1.7, sai=0.42, h=0.0, fundo=0.75): c.solido(u - w / 2, u + w / 2, 0.0, sai, -fundo, h - 0.17, 'CastleStoneLight', fora=True)
 
 
-def primavera(c, x, z, yaw, w, h, cores=('LeafMid', 'ClothPink', 'LeafDark', 'ClothPink'), y=0.0, semente=1): depois(c, lambda b: trepadeira(b, x, y, z, yaw, w, h, semente, cores))
-
-
-def trepadeira(b, x, y, z, yaw, w, h, semente, cores):
-    flor = next((q for q in cores if q.startswith('Cloth')), None)
-    jardim.cascata(b, x, y, z, yaw, w, h, tuple(q for q in cores if not q.startswith('Cloth')), {'ClothPink': 'BlossomPink', 'ClothRed': 'Red', 'ClothYellow': 'BlossomYellow'}.get(flor, flor), semente)
-
-
-def copa(b, x, y, z, r, semente, cores=('LeafMid', 'LeafDark', 'LeafLight')):
-    rng = random.Random(semente)
-    for i in range(7):
-        a = math.tau * i / 6
-        d = 0 if i == 6 else r * 0.62
-        p = (x + math.cos(a) * d, y + (r * 0.42 if i == 6 else rng.uniform(-0.15, 0.2) * r), z + math.sin(a) * d)
-        bolha(b.k, p, r * rng.uniform(0.56, 0.68), cores[i % 3], semente + i)
-
-
-def bolha(k, p, r, cor, semente, n=9):
-    rng = random.Random(semente)
-    aneis = [[(p[0] + math.cos(math.tau * (i + 0.5 * (j % 2)) / n) * r * q * f, p[1] + r * h * 0.82, p[2] + math.sin(math.tau * (i + 0.5 * (j % 2)) / n) * r * q * f) for i in range(n) for f in (rng.uniform(0.9, 1.1),)] for j, (q, h) in enumerate(((0.55, -0.8), (0.95, -0.3), (0.98, 0.25), (0.6, 0.78)))]
-    for a, c in zip(aneis, aneis[1:]):
-        for i in range(n): k.quad(a[(i + 1) % n], a[i], c[i], c[(i + 1) % n], cor)
-    k.pol(aneis[-1][::-1], cor)
-    k.pol(aneis[0], cor)
+def primavera(c, x, z, yaw, w, h, y=0.0, semente=1, flor='BlossomPink', cai=False):
+    def faz(b):
+        rng = random.Random(semente)
+        with b.frame(x, y, z, yaw):
+            if not cai: return trepadeiraViva(b, [(0, -y - 0.35, 0.02), (0.06, -y * 0.6, 0), (-0.05, -y * 0.25, 0), (w * 0.3, 0, 0)], (0, 0, 1), w, flor=flor, semente=semente, folhas=30)
+            n = max(2, round(w / 0.75))
+            for i in range(n):
+                u, k = -w / 2 + w * (i + 0.5) / n, rng.uniform(0.55, 1.0)
+                trepadeiraViva(b, [(u, 0.05, -0.3), (u, 0.05, 0.0), (u + rng.uniform(-0.15, 0.15), -h * k * 0.5, 0.0), (u + rng.uniform(-0.2, 0.2), -h * k, 0.0)], (0, 0.25, 1), 0.8, flor=flor, semente=semente + i, folhas=30)
+    depois(c, faz)
 
 
 def mangueira(o, x, y, z, h=6.5, r=3.0, semente=1):
     def faz():
-        b = bloco('arvores')
-        b.k.tube((x, y - 0.4, z), (x + 0.15, y + h * 0.45, z), 0.42, 0.28, 9, 'BarkDark', (False, False))
-        for i in range(4):
-            a = math.tau * i / 4 + semente
-            b.k.tube((x + 0.12, y + h * 0.36, z), (x + math.cos(a) * r * 0.5, y + h * 0.68, z + math.sin(a) * r * 0.5), 0.18, 0.09, 6, 'BarkDark', (False, False))
-        copa(b, x, y + h * 0.78, z, r, semente)
+        b = bloco('arvores_%d_%d' % (round(x / 24), round(z / 24)))
+        arvoreDe(b, h * 0.6, r, ('LeafMid', 'BushGreen', 'LeafDark'), 'BarkDark', semente, n=10, grosso=0.34, x=x, y=y, z=z)
         b.solido(x - 0.32, y - 0.4, z - 0.32, x + 0.32, y + h * 0.5, z + 0.32)
     o.depois.append(faz)
 
 
 def palmeira(o, x, y, z, h=9.0, semente=1, comp=2.6):
     def faz():
-        b, rng = bloco('arvores'), random.Random(semente)
-        niveis = [(0.0, 0.3), (0.06, 0.24), (0.35, 0.2), (0.6, 0.23), (0.93, 0.15)]
-        for (t0, r0), (t1, r1) in zip(niveis, niveis[1:]): b.k.tube((x, y - 0.3 + (h + 0.3) * t0, z), (x, y - 0.3 + (h + 0.3) * t1, z), r0, r1, 9, 'Concrete', (False, False))
-        b.k.tube((x, y + h * 0.92, z), (x, y + h, z), 0.17, 0.09, 8, 'LeafLight', (False, True))
-        n = 13
-        for i in range(n):
-            a = math.tau * i / n + rng.uniform(-0.12, 0.12)
-            c, s, sobe_ = math.cos(a), math.sin(a), 0.75 if i % 2 else 0.35
-            L = comp * rng.uniform(0.88, 1.08)
-            pts = [(L * t, h - 0.05 + L * (sobe_ * math.sin(math.pi * t * 0.62) * 0.8 - 0.42 * t * t), w) for t, w in ((0.0, 0.05), (0.25, 0.3), (0.55, 0.4), (0.8, 0.3), (1.0, 0.03))]
-            for (u0, v0, w0), (u1, v1, w1) in zip(pts, pts[1:]):
-                for lado in (-1, 1):
-                    q = [(x + c * u - s * w * lado, y + v - w * 0.5 * (w > 0.04), z + s * u + c * w * lado) for u, v, w in ((u0, v0, w0), (u1, v1, w1))]
-                    e = [(x + c * u, y + v, z + s * u) for u, v in ((u0, v0), (u1, v1))]
-                    f = (e[0], e[1], q[1], q[0])
-                    for ordem in (1, -1): b.k.quad(*f[::ordem], 'PalmLeaf' if lado > 0 else 'LeafMid')
-        b.solido(x - 0.2, y - 0.3, z - 0.2, x + 0.2, y + h * 0.9, z + 0.2)
+        b = bloco('arvores_%d_%d' % (round(x / 24), round(z / 24)))
+        coqueiroDe(b, h, 0.15, semente * 40, semente, 14, comp * 1.25, 9, 0, 1, x, y, z, 0.26, ('Concrete', 'BarkGray', 'Concrete'))
+        b.solido(x - 0.22, y - 0.3, z - 0.22, x + 0.22, y + h * 0.9, z + 0.22)
     o.depois.append(faz)
 
 

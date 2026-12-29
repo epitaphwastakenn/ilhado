@@ -2,6 +2,7 @@ from LUGAR_porto_comercio_kit import *
 import OFICINA_acervo_cidade_porto, OFICINA_acervo_ilha_mato
 from OFICINA_natureza import *
 from OFICINA_rocha import *
+from OFICINA_chao import Chao
 from OFICINA_natureza import rocha, pedregulho
 from OFICINA_acervo_cidade_civico import leve
 import OFICINA_acervo_forma as verde
@@ -338,13 +339,13 @@ def arrimo(o, x0, x1, z, pe=-6.0, topo=0.12, cor='WoodDark', vaos=()):
             n = max(1, round((c - a) / 0.42))
             for i in range(n):
                 u, v = a + (c - a) * i / n, a + (c - a) * (i + 1) / n
-                b.k.tijolo(u + 0.012, pe, z - 0.2 + rng.uniform(-0.03, 0.03), v - 0.012, topo - 0.1, z + 0.12, ('BarkDark', 'WoodDark', 'DeadWood')[rng.randrange(3)], sem='b')
+                b.k.tijolo(u + 0.012, pe, z - 0.2 + rng.uniform(-0.03, 0.03), v - 0.012, topo - 0.1, z + 0.12, ('BarkDark', 'WoodDark', 'DeadWood')[rng.randrange(3)])
             b.k.tijolo(a, topo - 0.1, z - 0.3, c, topo, z + 0.24, cor)
             b.solido(a, pe, z - 0.25, c, topo, z + 0.2)
         n = round((x1 - x0) / 0.62)
         for i in range(n):
             u, v = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
-            b.k.tijolo(u + 0.01, -0.12, z + 0.2, v - 0.01, 0.05 - rng.uniform(0, 0.008), z + 3.3 + rng.uniform(-0.25, 0.1), ('PlankDark', 'PlankLight', 'DeadWood', 'PlankDark')[rng.randrange(4)], sem='b')
+            b.k.tijolo(u + 0.01, -0.12, z + 0.2, v - 0.01, 0.05 - rng.uniform(0, 0.008), z + 3.3 + rng.uniform(-0.25, 0.1), ('PlankDark', 'PlankLight', 'DeadWood', 'PlankDark')[rng.randrange(4)])
         b.solido(x0, -3.4, z + 0.2, x1, 0.05, z + 3.3)
     o.depois.append(faz)
 

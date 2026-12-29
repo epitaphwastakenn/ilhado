@@ -626,10 +626,11 @@ class Corpo:
                 viz = S[:, :, j] if sobe and j < len(Y) - 1 else S[:, :, j - 1] if not sobe and j > 0 else np.zeros(sol.shape, np.int32)
                 tags = S[:, :, j - 1] if sobe else S[:, :, j]
                 m = sol & (viz <= 0)
-                if not m.any() or (not sobe and j == 0 and Y[0] < 0.3): continue
+                if not m.any() or (not sobe and j == 0 and not self.op.get('alto') and Y[0] < 0.3): continue
                 grupos = {}
                 for v, t in {(int(v), int(t)) for v, t in zip(viz[m], tags[m])}: grupos.setdefault(self.acabamento(v, t, 'c' if sobe else 'b'), []).append((v, t))
                 for (_, cor, *_r), pares in grupos.items():
+                    if not sobe and j == 0 and self.op.get('alto'): cor = 'WoodDark'
                     q = np.zeros(m.shape, bool)
                     for v, t in pares: q |= m & (viz == v) & (tags == t)
                     y = Y[j]

@@ -6,7 +6,7 @@ for modulo_ in (OFICINA_acervo_ilha_pesca, OFICINA_acervo_cidade_navio):
     if modulo_ not in OFICINA.modulos: OFICINA.modulos.append(modulo_)
 
 marY, fundoY, orla, meiaPraia = -2.2, -6.2, -2.0, 50.0
-perfilPraia = ((1.2, -0.12), (-0.8, 0.05), (-2.6, -0.14), (-6.4, -0.95), (-10.4, -2.05), (-15.5, -3.6), (-21.0, -5.2), (-25.5, -6.5))
+perfilPraia = ((0.25, -0.08), (0.0, 0.025), (-0.8, 0.05), (-2.6, -0.14), (-6.4, -0.95), (-10.4, -2.05), (-15.5, -3.6), (-21.0, -5.2), (-25.5, -6.5))
 madeiras = ('PlankLight', 'PlankLight', 'WoodLight', 'PlankDark', 'DeadWood')
 
 
@@ -99,11 +99,13 @@ def trecho(o, a, c, w, ya, yb=None, estacas=True, partes=1, folga=0.0, cores=mad
                 des, cortes = rng.uniform(-0.006, 0.0), [-w / 2 - rng.uniform(0, 0.06)] + [-w / 2 + w * (q + (0.22 if i % 2 else -0.22)) / partes for q in range(1, partes)] + [w / 2 + rng.uniform(0, 0.06)]
                 for u0, u1 in zip(cortes, cortes[1:]): tabua(b.k, u0, u1, v0 + 0.004, v1 - 0.004, y(v0) + des, y(v1) + des, rng.choice(cores))
             b.k.quad((-w / 2, ya - 0.072, 0), (w / 2, ya - 0.072, 0), (w / 2, yb - 0.072, L), (-w / 2, yb - 0.072, L), 'WoodDark')
-            for v, s in ((0, -1), (L, 1)): b.k.quad(*[(u, y(v) + d, v) for u, d in ((-s * w / 2, -0.08), (s * w / 2, -0.08), (s * w / 2, -0.012), (-s * w / 2, -0.012))][::-1], 'WoodDark')
+            b.k.quad((-w / 2, ya - 0.068, 0), (-w / 2, yb - 0.068, L), (w / 2, yb - 0.068, L), (w / 2, ya - 0.068, 0), 'WoodDark')
+            for v, s in ((0, -1), (L, 1)): b.k.quad(*[(u, y(v) + d, v) for u, d in ((-s * w / 2, -0.08), (s * w / 2, -0.08), (s * w / 2, -0.012), (-s * w / 2, -0.012))], 'WoodDark')
             m_ = max(2, round(w / 2.6) + 1)
             for q in range(m_):
                 u = -w / 2 + 0.16 + (w - 0.32) * q / (m_ - 1)
-                for lado, d in ((-1, 0), (1, 0)): b.k.quad(*[(u + lado * 0.07, yy, v) for v, yy in ((0, ya - 0.34), (L, yb - 0.34), (L, yb - 0.073), (0, ya - 0.073))][::lado], 'WoodDark')
+                for lado, d in ((-1, 0), (1, 0)): b.k.quad(*[(u + lado * 0.07, yy, v) for v, yy in ((0, ya - 0.34), (L, yb - 0.34), (L, yb - 0.073), (0, ya - 0.073))][::-lado], 'WoodDark')
+                for v, yy, s in ((0, ya, -1), (L, yb, 1)): b.k.quad(*[(u + a * s, yy + d, v) for a, d in ((-0.07, -0.34), (0.07, -0.34), (0.07, -0.073), (-0.07, -0.073))], 'WoodDark')
                 b.k.quad((u - 0.07, ya - 0.34, 0), (u + 0.07, ya - 0.34, 0), (u + 0.07, yb - 0.34, L), (u - 0.07, yb - 0.34, L), 'WoodDark')
             b.casco([(u, yy - d, v) for u in (-w / 2, w / 2) for v, yy in ((0, ya), (L, yb)) for d in (0, 0.34)])
     o.depois.append(faz)
@@ -142,6 +144,7 @@ def caixote(b, x0, x1, z0, z1, ya, yb, pe, cor='WoodDark'):
     for x, s in ((x0, 1), (x1, -1)): b.k.quad(*[(x, pe, z0), (x, pe, z1), (x, yb, z1), (x, ya, z0)][::s], cor)
     b.k.quad((x0, pe, z0), (x0, ya, z0), (x1, ya, z0), (x1, pe, z0), cor)
     b.k.quad((x1, pe, z1), (x1, yb, z1), (x0, yb, z1), (x0, pe, z1), cor)
+    b.k.quad((x0, ya, z0), (x0, yb, z1), (x1, yb, z1), (x1, ya, z0), cor)
     b.casco([(x, y, z) for x in (x0, x1) for z, y in ((z0, pe), (z0, ya), (z1, pe), (z1, yb))])
 
 
@@ -198,7 +201,7 @@ def colar(o, a, c, cai=0.7, passo=1.15, cores=('TorchGlow',), r=0.07):
         n = max(3, round((c_ - a_).length / passo))
         pt = lambda t: a_.lerp(c_, t) - Vector((0, cai * 4 * t * (1 - t), 0))
         b = bloco('luzes_%d_%d' % (round((a_.x + c_.x) / 60), round((a_.z + c_.z) / 60)))
-        m = max(5, n // 2)
+        m = n * 2
         for i in range(m): b.d.tube(tuple(pt(i / m)), tuple(pt((i + 1) / m)), 0.016, sides=3, color='ClothBlack', caps=(False, False))
         for i in range(n):
             q = pt((i + 0.5) / n)
@@ -208,7 +211,7 @@ def colar(o, a, c, cai=0.7, passo=1.15, cores=('TorchGlow',), r=0.07):
 
 
 def lanterna(o, x, z, y, yaw=0, luz_=True):
-    q = o.poe('pesca_lanterna', x, z, yaw, y=y, livre=True)
+    q = o.poe('pesca_lanterna', x, z, yaw, y=y, livre='mourão fincado na beira da passarela')
     m = at(x, y, z, yaw) @ Vector((0, 2.62, 0.42))
     o.depois.append(lambda: brilho_longe(m.x, m.y, m.z, 0.24))
     return q

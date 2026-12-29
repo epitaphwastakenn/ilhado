@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma import cabeca, florDe, florRosa, folhaViva, vasoPlanta
 from OFICINA_acervo_ferragem import refaz, paraf, quatro
 import OFICINA_acervo_forma as fm
 
@@ -224,10 +225,10 @@ def cruzeiro(p, rng, i):
     p.texto('1742', (0, 1.3, 0.425), 0.2, 'EyeWhite')
 
 
-@cid('lz_forno', 2.90, 2.56, 2.90, 'forno de pão de tijolo em cúpula, com brasa; boca em +z', frente=1.0, luz=(0, 1.2, 1.35), brilho=('Fire', 7.0, 2.2))
+@cid('lz_forno', 2.90, 2.56, 3.39, 'forno de pão de tijolo em cúpula, com brasa; boca em +z', frente=1.0, luz=(0, 1.2, 1.35), brilho=('Fire', 7.0, 2.2))
 def forno(p, rng, i):
     p.bloco(-1.4, 0, -1.2, 1.4, 0.85, 1.15, 'Brick', 0.02)
-    p.bloco(-1.45, 0.85, -1.25, 1.45, 0.97, 1.28, 'CastleStoneLight', 0.015)
+    p.bloco(-1.45, 0.85, -1.25, 1.45, 0.97, 1.24, 'CastleStoneLight', 0.015)
     p.bloco(-0.45, 0.12, 1.15, 0.45, 0.68, 1.16, 'Black')
     for q in range(4): p.cano([(-0.3 + q * 0.2, 0.2 + (q % 2) * 0.12, 0.8), (-0.3 + q * 0.2, 0.2 + (q % 2) * 0.12, 1.24)], 0.07, 'WoodDark', 6)
     p.torno([(1.25, 0.97), (1.22, 1.3), (1.02, 1.72), (0.66, 2.02), (0.2, 2.14)], 'PlasterCream', 18, (0, 0, -0.1), tampas=(False, True))
@@ -237,7 +238,8 @@ def forno(p, rng, i):
     boca = [(x * 0.72, 0.97 + (y - 0.97) * 0.8) for x, y in fora_]
     p.prisma(boca, 'z', 1.17, 1.2, 'Black')
     for q in range(8): p.bola((-0.32 + q * 0.09, 1.02, 1.2), 0.05, ('Fire', 'Ember')[q % 2], 0, em='g')
-    p.bloco(-0.28, 1.95, -0.55, 0.28, 2.9, 0.0, 'Brick', 0.015)
+    p.bloco(-0.28, 1.95, -0.55, 0.28, 3.39, 0.0, 'Brick', 0.015)
+    p.bloco(-0.33, 3.2, -0.6, 0.33, 3.28, 0.05, 'CastleStoneLight', 0.012)
     p.cano([(1.3, 0.97, 1.2), (0.95, 2.6, 1.05)], 0.02, 'WoodLight', 5)
     p.caixa((0.93, 2.68, 1.045), (0.26, 0.36, 0.03), 'PlankLight', rot=(0, 3, 12))
 
@@ -440,9 +442,11 @@ def andor(p, rng, i):
         for z in (-0.5, 0.5): p.bloco(x - 0.05, 0, z - 0.05, x + 0.05, 0.84, z + 0.05, 'WoodDark', 0.008)
     p.bloco(-0.62, 0.9, -0.7, 0.62, 1.0, 0.7, 'ClothRed', 0.015)
     p.bloco(-0.66, 0.72, -0.74, 0.66, 0.92, 0.74, ouro, 0.012)
-    for q in range(26):
-        a = math.tau * q / 26
-        p.bola((math.cos(a) * 0.52, 1.06, math.sin(a) * 0.58), 0.09, ('ClothPink', 'EyeWhite', 'ClothYellow')[q % 3], 0)
+    p.aneis([[(math.cos(math.tau * k / 24) * (0.5 + 0.07 * math.cos(math.tau * s / 6)), 1.03 + 0.05 * math.sin(math.tau * s / 6), math.sin(math.tau * k / 24) * (0.56 + 0.07 * math.cos(math.tau * s / 6))) for s in range(6)] for k in range(25)], 'LeafDark')
+    for q in range(34):
+        a, fora = math.tau * q / 34, (-0.5, 0.35, 1.1)[q % 3]
+        d = Vector((math.cos(a) * fora, 1.0, math.sin(a) * fora)).normalized()
+        with cabeca(p, (math.cos(a) * (0.5 + 0.06 * fora), 1.085, math.sin(a) * (0.56 + 0.06 * fora)), d): florRosa(p, 1.25, (('BlossomPink', 'BlossomPinkDark'), ('White', 'EyeWhite'), ('BlossomYellow', 'BlossomYellowDark'))[q % 3], 'k')
     p.bloco(-0.24, 1.0, -0.24, 0.24, 1.16, 0.24, 'EyeWhite', 0.01)
     imagem(p, 0, 1.16, 0, 1.05, 'ClothBlue', 'PlasterWhite')
 

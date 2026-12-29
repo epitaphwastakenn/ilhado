@@ -100,7 +100,7 @@ def casca(o, c):
             pilastras(c, 'l', b_, (z,), y, andares[3] + 3.4, 0.6, 0.1, amarelo)
             pilastras(c, 'o', a, (z,), y, andares[3] + 3.4, 0.6, 0.1, amarelo)
     c.telhado(-4.2, 4.2, -32.4, -25.0, y, 3.0, 'z', 'telha_barro', 0.45)
-    c.telhado(-3, 3, -39, -33.0, P + 8.1, 2.4, 'z', 'telha_barro', 0.45)
+    c.telhado(-3, 3, -39, -33.45, P + 8.1, 2.4, 'z', 'telha_barro', 0.45, abas=(True, False))
     c.telhado(4.3, 12.3, -39, -33.1, P + 4.1, 2.1, 'x', 'telha_barro', 0.45)
     depois(c, desenha_frontao)
     for x in (-6.7, 6.7): depois(c, lambda b, x=x: cupula(b, x, andares[3] + 3.8, -20.25))
@@ -182,6 +182,9 @@ def cupula(b, x, y, z):
 
 def portada(b):
     z = -16.2
+    for x in (-4.72, 4.72):
+        b.k.tijolo(x - 0.31, P + 0.6, z - 0.02, x + 0.31, P + 3.6, z + 0.12, amarelo)
+        b.k.tijolo(x - 0.4, P, z - 0.02, x + 0.4, P + 0.62, z + 0.2, 'CastleStone')
     for s in (-1, 1):
         b.d.tijolo(s * 1.95 - 0.22, P, z, s * 1.95 + 0.22, P + 3.7, z + 0.26, 'CastleStoneLight', sem='tb')
         b.d.tijolo(s * 1.95 - 0.3, P, z, s * 1.95 + 0.3, P + 0.45, z + 0.36, 'CastleStone', sem='tb')
@@ -311,7 +314,7 @@ def moveis(o, c, s):
     w.saque(-10.3, -33.4, 'Outdoor')
     j = s['jardim']
     j.poe('banco_jardim', 11.9, -28.4, -90)
-    j.poe('lz_vasos', 12.0, -25.4, -90, semente=1)
+    j.poe('lz_vasos', 12.1, -30.8, -90, semente=1)
     j.poe('lz_vasos', 9.8, -31.7, 0, semente=2)
     j.saque(9.6, -29.4, 'Outdoor')
     g = s['largo']
@@ -321,8 +324,8 @@ def moveis(o, c, s):
     g.poe('banco_jardim', 12.1, -10.4, -90)
     for x, z in ((-11.8, -0.2), (11.8, -0.2), (-11.8, -12.6), (11.8, -12.6), (-5.0, 0.2), (5.0, 0.2)): g.poe('lz_poste', x, z)
     g.poe('com_banca_flores', 9.6, -9.4, -90)
-    g.poe('lz_vasos', 10.2, -13.4, 0, semente=0)
-    g.poe('lz_vasos', -10.2, -13.4, 0, semente=2)
+    s['lat_l'].poe('lz_vasos', 12.1, -19.6, -90, semente=0)
+    s['lat_o'].poe('lz_vasos', -12.1, -19.6, 90, semente=2)
     g.saque(8.0, -2.4, 'Outdoor')
     g.posto(3.6, -4.0, 0, 'guarda')
     g.posto(-5.0, -10.2, 0, 'guarda')

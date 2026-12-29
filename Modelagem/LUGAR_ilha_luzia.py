@@ -54,7 +54,7 @@ def ruas(o):
         q = lotes[nome]
         chao.praca([q.mundo(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))], 'laje_rasa', y=q.y - desce, yaw=q.yaw, raio=0.0, nome='patio ' + nome, alto=0.0)
     becos['oeste']['pts'][0] = (becos['oeste']['pts'][0][0], no_patio(becos['oeste']['pts'][0][0], becos['oeste']['pts'][0][2]) + sobeCalcada, becos['oeste']['pts'][0][2])
-    for nome, q in becos.items(): chao.beco(q['pts'], q['w'], solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome)
+    for nome, q in becos.items(): chao.beco(q['pts'], q['w'], muro=0.7, solta=(0,) if nome in ('largo', 'cripta', 'padaria') else (), nome='beco ' + nome)
     for pts in trilhas: chao.trilha(pts, 1.8, raio=1.6, curva=6)
     casas_ = [([q.mundo(u, -v) for u, v in ((-q.w / 2, 0), (q.w / 2, 0), (q.w / 2, q.d + q.quintal), (-q.w / 2, q.d + q.quintal))], q.y) for q in lotes.values()]
     x0, x1, z0, z1 = escadaria
@@ -100,13 +100,17 @@ def ponte(o):
         p, q = (x - 1.15, 1.1), (x + 1.15, 1.1)
         n = 14
         y = largo + 0.045
+        for u, v in ((p, e), (q, d)): b.k.tube((u[0], y - 0.17, u[1]), (v[0], y - 0.17, v[1]), 0.14, sides=4, color='WoodDark')
+        m0, m1 = ((p[0] + q[0]) / 2, p[1]), ((e[0] + d[0]) / 2, (e[1] + d[1]) / 2)
+        b.k.tube((m0[0], y - 0.17, m0[1]), (m1[0], y - 0.17, m1[1]), 0.14, sides=4, color='WoodDark')
         for i in range(n):
             t0, t1 = i / n + 0.004, (i + 1) / n - 0.004
             f = lambda u, v, t: (u[0] + (v[0] - u[0]) * t, y, u[1] + (v[1] - u[1]) * t)
-            laje_solta(b, [f(p, e, t0), f(q, d, t0), f(q, d, t1), f(p, e, t1)], 0.0, ('PlankDark', 'WoodLight')[i % 2], 0.08)
+            tabua_ = [f(p, e, t0), f(q, d, t0), f(q, d, t1), f(p, e, t1)]
+            laje_solta(b, tabua_, 0.0, ('PlankDark', 'WoodLight')[i % 2], 0.08)
+            b.k.pol([(x_, y_ - 0.08, z_) for x_, y_, z_ in horario3(tabua_)[::-1]], 'WoodDark')
         b.casco([(u, y - h, v) for u, v in (p, q, d, e) for h in (0.0, 0.3)])
         for u, v in ((p, e), (q, d)):
-            b.k.tube((u[0], y - 0.2, u[1]), (v[0], y - 0.2, v[1]), 0.12, sides=4, color='WoodDark')
             guardas(b, [[Vector((u[0], y, 1.2)), Vector((v[0], y, v[1]))]], 'madeira')
     o.depois.append(faz)
     return x
@@ -155,11 +159,11 @@ def enfeites(o, solo):
         if 30 < s < 41.6 or s < 8.6: continue
         bandeirinhas(o, (x0, float(sobe(s)) + 3.75, z0), (x1, float(sobe(s)) + 3.75, z1), 0.55, i)
     c = next(k for k in o.corpos if k.nome == 'igreja')
-    for i, x in enumerate((-10.6, -7.6, 6.4, 9.4, 11.8)): primavera(c, x, 1.2, 0, 2.6, 1.9, ('LeafMid', 'ClothPink', 'LeafDark', 'LeafMid') if i % 2 else ('LeafMid', 'LeafDark', 'ClothPink', 'ClothPink'), L + 0.9, 60 + i)
+    for i, x in enumerate((-10.6, -7.6, 6.4, 9.4, 11.8)): primavera(c, x, 1.2, 0, 2.6, 1.9, L + 0.98, 60 + i, ('BlossomPink', 'BlossomYellow')[i % 3 == 1], True)
     marco_entrada(o)
     for i, (x, z, r) in enumerate(((-24, 4, 3.4), (-27, 22, 3.0), (17, 12, 3.2), (27, 8, 2.8), (-26, -16, 3.6), (16, -20, 3.4), (21, -30, 3.0), (-28, -31, 2.8), (30, 48, 0), (-26, 44, 3.2), (6, -46, 3.0), (-14, -48, 3.2))):
         if r: mangueira(o, x, solo(x, z) - 0.1, z, 6.0 + (i % 3) * 0.8, r, 20 + i)
-    for i, (x, z) in enumerate(((-9.5, 53.0), (36.0, 33.0), (-20.0, 40.5), (33, 14), (-34, 8))): palmeira(o, x, solo(x, z) - 0.05, z, 7.5 + i % 3, 40 + i, 2.8)
+    for i, (x, z) in enumerate(((-15.4, 47.6), (36.0, 33.0), (-20.0, 40.5), (33, 14), (-34, 8))): palmeira(o, x, solo(x, z) - 0.05, z, 7.5 + i % 3, 40 + i, 2.8)
 
 
 def poucos_postos(o, salas, fora):

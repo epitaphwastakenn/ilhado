@@ -69,7 +69,7 @@ def rendeira(o):
     fora.encosta('tanque_roupa', 'n', -2.4)
     fora.poe('lz_vasos', 2.3, zb - 2.9, 180, semente=0)
     fora.saque(1.6, zb - 1.0, 'Outdoor')
-    primavera(c, -2.7, 0.02, 0, 0.9, 1.9, y=3.1, semente=3)
+    primavera(c, -2.9, 0.02, 0, 0.55, 1.9, y=3.1, semente=3)
 
 
 def venda(o):
@@ -106,7 +106,7 @@ def venda(o):
     loja.posto(0.4, -3.1, 0, 'convidado')
     cama(q, 'l', -2.35, semente=1, criados=(1,))
     q.poe('comoda_espelho', 1.1, -4.2, 0)
-    q.poe('com_tapete', -0.2, -1.9, 0, semente=1)
+    q.poe('com_tapete', 0.75, -2.6, 0, semente=1)
     lustra(q, ((0.4, -2.2),))
     q.saque(-0.4, -1.4, 'Bedroom')
     m = alto.poe('mesa_pequena', 1.15, -6.5)
@@ -224,7 +224,7 @@ def coronel(o):
     c.escada('escadaria', 'galeria', -7.1, -14.0, 'n', 1.75, material='madeira')
     c.abre('galeria', 'salao', 'n', -5.0, 1.6, 2.6, 'vao')
     c.porta('galeria', 'hospede', 'l', -14.3, 1.3, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
-    c.porta('hospede', 'cofre', 'l', -13.6, 1.3, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
+    c.porta('cofre', 'hospede', 'o', -13.6, 1.3, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
     c.porta('cofre', 'vestir', 'n', 6.8, 1.3, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
     c.porta('vestir', 'quarto', 'n', 4.5, 1.3, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
     c.porta('salao', 'quarto', 'l', -2.4, 1.4, 2.5, folha='WoodDark', cor='WoodLight', cor_dentro='WoodLight')
@@ -364,7 +364,7 @@ def mobilia_coronel(o, c, s):
     q.teto('lanterna_teto', -4.6, -13.4, alcance=8, forca=1.8)
     q = s['hospede']
     q.encosta('cama_solteiro', 'n', -2.4)
-    q.encosta('cama_solteiro', 'n', 1.7)
+    q.encosta('cama_solteiro', 'n', 0.1)
     q.encosta('comoda', 's', -0.1)
     q.poe('tapete_redondo', -0.4, -13.2)
     lustra(q, ((-0.2, -13.2),))
@@ -416,7 +416,7 @@ def benzedeira(o):
     fora.poe('canteiro', -2.05, zb - 2.9, 0)
     fora.poe('lz_vasos', 2.4, zb - 1.0, -90, semente=1)
     fora.saque(-0.2, zb - 1.8, 'Outdoor')
-    primavera(c, 2.8, 0.02, 0, 0.8, 1.6, ('LeafMid', 'ClothPink', 'LeafDark', 'ClothRed'), 3.0, 9)
+    primavera(c, 2.95, 0.02, 0, 0.5, 1.6, y=3.0, semente=9, flor='BlossomYellow')
 
 
 def banda(o):
@@ -546,7 +546,6 @@ def atelie(o):
     of.caixa_saque('ferramentas', 's', -0.6)
     of.saque(-0.6, -2.2, 'Garage')
     of.posto(-2.0, -8.2, 0, 'guarda')
-    es.encosta('com_quadro', 'o', -2.4, y=1.6, semente=3)
     lustra(es, ((2.7, -2.4), (2.7, -7.4)), 'com_globo')
     es.saque(2.4, -6.2, 'General')
     for i, (u, l) in enumerate(((-3.6, 'l'), (-5.4, 'l'), (-7.0, 'l'))):
@@ -578,20 +577,20 @@ def botequim(o):
     janela(c, 'bar', 'o', -5.0, 1.3, 1.5)
     c.telhado(-X, X, zb, za, 3.8, 2.0, 'x', 'telha_barro', 0.3)
     telheiro(c, -X - 0.3, X + 0.3, za + 0.35, -0.1, 'n', 3.62, 2.85, (-3.9, -1.3, 1.3, 3.9), 0.0, sai=0.4)
-    letreiro(c, 'BOTEQUIM DA PRAÇA', 0.0, 2.62, 0.02, 0, 4.4, 0.46, 'TimberRed', 'PlasterCream', 'CACHAÇA · PETISCO · SINUCA', moldura='PlasterOchre', luz=False)
+    letreiro(c, 'BOTEQUIM DA PRAÇA', 0.0, 2.62, 0.02, 0, 4.4, 0.46, 'PlasterCream', 'TimberRed', 'CACHAÇA · PETISCO · SINUCA', moldura='PlasterOchre', luz=False)
     folhasJanela(c, 'ClothYellow', 'lo')
-    b1, b2 = bar.poe('com_balcao', -1.1, -5.9, 0, semente=2), bar.poe('com_balcao', 0.92, -5.9, 0, semente=2)
+    b1, b2 = bar.poe('com_balcao', -1.9, -5.9, 0, semente=2), bar.poe('com_balcao', 0.12, -5.9, 0, semente=2)
     posta(o, b1, (('garrafas', -0.5, 0), ('caneca', 0.4, 0.1)))
     posta(o, b2, (('com_registradora', 0.5, 0, 180), ('caneca', -0.3, 0.1)))
-    for x in (-1.6, -0.7, 0.3, 1.2): bar.poe('banqueta_alta', x, -5.2)
-    for u in (-1.2, 0.95): bar.encosta('com_garrafeira', 's', u, semente=int(u > 0))
+    for x in (-2.4, -1.5, -0.5, 0.4): bar.poe('banqueta_alta', x, -5.2)
+    for u in (-2.0, 0.15): bar.encosta('com_garrafeira', 's', u, semente=int(u > 0))
     m = bar.poe('mesa_redonda', 2.5, -3.95)
     volta(bar, m, 'ed', 'com_cadeira', semente=0)
     m = bar.poe('mesa_redonda', -2.5, -3.95)
     volta(bar, m, 'ed', 'com_cadeira', semente=2)
-    bar.encosta('com_jukebox', 'o', -6.25)
+    bar.encosta('com_jukebox', 'l', -6.55)
     lustra(bar, ((-2.0, -4.2), (2.0, -4.2), (0, -6.4)), 'com_pendente')
-    bar.caixa_saque('mercado', 's', 2.95)
+    bar.caixa_saque('mercado', 's', 1.75)
     bar.saque(0.0, -3.9, 'Bar')
     bar.posto(0.2, -4.5, 0, 'convidado')
     for i, x in enumerate((-2.7, 2.6)):

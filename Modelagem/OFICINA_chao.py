@@ -299,7 +299,11 @@ class Chao:
                     u = np.array((c[0] - a[0], 0.0, c[2] - a[2]))
                     u /= np.hypot(u[0], u[2])
                     for q, meu in ((a, k), (c, k + 1)):
-                        if 0 < meu < len(p) - 1: self.praca((q[0], q[2], w * 0.56), piso, y=float(q[1]), radial=0, raio=0.6, nome='patamar', **muda)
+                        if not 0 < meu < len(p) - 1: continue
+                        self.praca((q[0], q[2], w * 0.56), piso, y=float(q[1]), radial=0, raio=0.6, nome='patamar', **muda)
+                        n, m, e = np.array((u[2], -u[0])) * w / 2, q[[0, 2]], u[[0, 2]] * w * (0.5 if meu == k else -0.5)
+                        canto = [m - n, m - n + e, m + n + e, m + n]
+                        self.praca(canto, piso, y=float(q[1]), radial=0, raio=0.6, nome='patamar', **muda)
                     a, c = a + u * w * 0.5 * (k > 0), c - u * w * 0.5 * (k + 1 < len(p) - 1)
                     self.escada([(a[0], a[1] + alto, a[2]), (c[0], c[1] + alto, c[2])], w, cor, muro=muro, guarda=guarda)
             i = j
@@ -958,10 +962,10 @@ class Chao:
             f = lambda i, h: (v[i][0][0], v[i][1] + h, v[i][0][1])
             b.k.quad(f(0, h0), f(0, h1), f(2, h1), f(2, h0), tom)
             b.k.quad(f(3, h0), f(3, h1), f(1, h1), f(1, h0), tom)
-            b.k.quad(f(0, h1), f(2, h1), f(3, h1), f(1, h1), tom)
-            if tom == capa: b.k.quad(f(1, h0), f(3, h0), f(2, h0), f(0, h0), tom)
-            if comeco: b.k.quad(f(1, h0), f(0, h0), f(0, h1), f(1, h1), tom)
-            if fim: b.k.quad(f(2, h0), f(3, h0), f(3, h1), f(2, h1), tom)
+            b.k.quad(f(1, h1), f(3, h1), f(2, h1), f(0, h1), tom)
+            if tom == capa: b.k.quad(f(0, h0), f(2, h0), f(3, h0), f(1, h0), tom)
+            if comeco: b.k.quad(f(1, h1), f(0, h1), f(0, h0), f(1, h0), tom)
+            if fim: b.k.quad(f(2, h1), f(3, h1), f(3, h0), f(2, h0), tom)
         b.casco([(k[0], y + h, k[1]) for k, y in (((p, y0)), (p - n * larg, y0), (q, y1), (q - m * larg, y1)) for h in (-0.1, alto + 0.12)])
 
     def no(self, v):
@@ -993,6 +997,7 @@ class Chao:
                         b.k.quad(*(q if s > 0 else q[::-1]), lado)
             for z0, y0, z1, y1 in ((-r, 0.0, L - r, alto), (L - r, alto, L + 0.02, alto)): b.x.quad((m, y0, z0), (-m, y0, z0), (-m, y1, z1), (m, y1, z1), 'Concrete')
             if muro:
+                b.k.quad((-m, -0.03, 0), (m, -0.03, 0), (m, alto - 0.03, L), (-m, alto - 0.03, L), lado)
                 e, sobe = 0.34, muro
                 for s in (-1, 1):
                     x0, x1 = sorted((s * m, s * (m + e)))

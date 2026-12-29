@@ -42,6 +42,9 @@ class Objeto(Enxuta):
 camadasDe = {False: {'k': 'm', 'd': 'm', 'g': 'mg', 'v': 'mv', 'c': 'mc'}, True: {'k': 'k', 'd': 'd', 'g': 'g', 'v': 'v', 'c': 'c'}}
 
 
+boiam = ('barco', 'bote', 'canoa', 'jangada', 'lancha', 'pedalinho', 'caiaque', 'balsa', 'veleiro', 'saveiro', 'boia_mar')
+
+
 def sem_avesso(p, ate=0.45):
     for em in (p.k, getattr(p, 'd', None)):
         if em is None: continue

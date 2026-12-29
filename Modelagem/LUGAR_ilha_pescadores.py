@@ -1,5 +1,7 @@
 from LUGAR_ilha_pesca_casas import *
-from OFICINA_acervo_mecanica import amarra, amarra_barco
+from OFICINA_chao import Chao
+from OFICINA_acervo_forma import corda as cordaFina
+from OFICINA_acervo_mecanica import amarra, amarra_barco, ponto_barco
 
 
 def praia(o):
@@ -38,10 +40,11 @@ def mancha(o, x, z, w, d, yaw=0, cor='Sand', y=0.03, borda=1.2, semente=1):
 
 
 def passarelas(o):
-    trecho(o, (0, 1.2), (0, -6), 3.2, 0.1)
+    trecho(o, (0, 1.2), (0, -6), 3.2, 0.2, 0.1)
     trecho(o, (0, -6), (0, -12), 3.2, 0.1, 0.5)
     trecho(o, (0, -12), (0, -20), 3.2, 0.5)
     praca(o, -7.5, 7.5, -30, -20, 0.5)
+    for x in (-3.7, 0, 3.7): estaca(o, x, -25, 0.44)
     trecho(o, (-7.5, -25.5), (-24, -25.5), 2.6, 0.492, 0.5)
     trecho(o, (-24, -25.5), (-27, -25.5), 2.6, 0.5, 1.1)
     trecho(o, (-27, -25.5), (-38.2, -25.5), 2.6, 1.1)
@@ -78,8 +81,8 @@ def pracinha(o):
     o.ponto(None, 'saque', 'Outdoor', -2.6, 0.5, -26.6, 0, 0.6)
     o.posto(2.4, -27.2, 0, 'guarda', y=0.5)
     o.ponto(None, 'luz', 'TorchGlow', 0, 4.6, -25, 0, 13, 2.2, 1.5)
-    colar(o, (0, 6.7, -25), (0, 11.4, -38.0), 1.4)
-    for a, c, cai in (((-7.2, 5.0, -20.4), (-9.5, 3.3, -24.3), 0.4), ((-9.5, 3.3, -24.3), (-18.6, 3.2, -26.85), 0.6), ((-18.6, 3.2, -26.85), (-25.4, 4.3, -23.5), 0.6), ((-25.4, 4.3, -23.5), (-36.6, 5.4, -26.6), 0.9), ((7.2, 5.0, -29.6), (10.9, 5.4, -26.6), 0.4), ((10.9, 5.4, -26.6), (21.9, 5.4, -24.4), 0.9), ((21.9, 5.4, -24.4), (33.2, 5.4, -26.6), 0.9), ((33.2, 5.4, -26.6), (39.6, 6.6, -23.1), 0.6), ((42, 12.6, -29.9), (28.4, 3.9, -37.2), 1.6), ((21.9, 5.4, -24.4), (24.0, 3.4, -36.4), 0.9), ((7.2, 5.0, -29.6), (22.6, 2.9, -37.6), 1.4)): colar(o, a, c, cai)
+    colar(o, (0, 6.7, -25), (0, 12.46, -38.01), 1.4)
+    for a, c, cai in (((-7.2, 5.0, -20.4), (-9.5, 3.3, -24.3), 0.4), ((-9.5, 3.3, -24.3), (-18.6, 3.2, -26.85), 0.6), ((-18.6, 3.2, -26.85), (-25.4, 4.3, -23.5), 0.6), ((-25.4, 4.3, -23.5), (-36.6, 5.4, -26.6), 0.9), ((7.2, 5.0, -29.6), (10.9, 5.4, -26.6), 0.4), ((10.9, 5.4, -26.6), (21.9, 5.4, -24.4), 0.9), ((21.9, 5.4, -24.4), (33.2, 5.4, -26.6), 0.9), ((33.2, 5.4, -26.6), (40.02, 6.6, -23.0), 0.6), ((42, 12.88, -29.98), (26, 5.2, -39), 1.6), ((21.9, 5.4, -24.4), (26, 5.2, -39), 0.9), ((7.2, 5.0, -29.6), (26, 5.2, -39), 1.4)): colar(o, a, c, cai)
     for x, z, y in ((-36.6, -26.6, 1.1), (10.9, -26.6, 0.9), (21.9, -24.4, 0.9), (33.2, -26.6, 0.9)): mastro(o, x, z, y, 4.4)
     for x, z, y, g in ((1.4, -2.4, 0.1, -90), (-1.4, -9.0, 0.32, 90), (1.4, -16.5, 0.5, -90), (-7.9, -24.4, 0.5, 180), (-24.0, -24.4, 0.55, 180), (-31.0, -26.6, 1.1, 0), (-47.2, -23.6, 1.1, 180), (16.0, -26.6, 0.9, 0), (28.0, -26.6, 0.9, 0), (38.4, -24.4, 0.9, 180), (-1.3, -34.6, 0.83, 90), (-12.0, -39.9, 0.62, 0)): lanterna(o, x, z, y, g)
 
@@ -102,7 +105,8 @@ def bar(o):
         c.solido(v - 0.1, v + 0.1, -4.0, 4.0, 2.9, 3.12, 'WoodDark')
 
     def coberta(b):
-        piramide(b, -4.0, 4.0, -4.0, 4.0, 3.12, 3.6, 'sape', 0.95)
+        piramide(b, -4.0, 4.0, -4.0, 4.0, 2.74, 3.6, 'sape', 0.95, ponta=False)
+        b.k.tube((0, 5.9, 0), (0, 7.05, 0), 0.09, 0.07, 8, 'LogLight')
         for u in range(-5, 6, 2):
             for v in (-5.1, 5.1): b.k.tube((u - 0.8, -0.62, v), (u + 0.8, -0.62, v), 0.3, sides=10, color='ClothBlue' if (u // 2) % 2 else 'LifeVest')
         for a, d in (((-5.2, -5.2), (-3.9, -3.9)), ((5.2, -5.2), (3.9, -3.9)), ((-5.2, 5.2), (-3.9, 3.9)), ((5.2, 5.2), (3.9, 3.9))): colar(o, (cx + a[0], y + 2.35, cz + a[1]), (cx + d[0], y + 2.9, cz + d[1]), 0.1)
@@ -183,16 +187,17 @@ def mirante(o):
             guardas(b, linhas, 'madeira')
             for z in (-3.42, 3.42): b.k.tijolo(-1.95, topo + 2.32, z - 0.09, 1.95, topo + 2.5, z + 0.09, 'WoodDark')
             for x in (-1.8, 1.8): b.k.tijolo(x - 0.09, topo + 2.32, -3.42, x + 0.09, topo + 2.5, 3.42, 'WoodDark')
+            b.k.tijolo(-1.8, topo + 2.34, -0.08, 1.8, topo + 2.5, 0.08, 'WoodDark')
         t = bloco('mirante_telha')
-        with t.frame(cx, 0, cz): piramide(t, -1.95, 1.95, -3.5, 3.5, topo + 2.5, 1.9, 'zinco_velho', 0.85, 2.6)
-        brilho_longe(cx, topo + 2.0, cz, 0.45)
+        with t.frame(cx, 0, cz): piramide(t, -1.95, 1.95, -3.5, 3.5, topo + 2.17, 1.9, 'zinco_velho', 0.85, 2.6)
+        brilho_longe(cx - 0.8, topo + 1.86, cz, 0.2)
     o.depois.append(faz)
-    o.poe('pesca_telescopio', cx - 1.5, cz - 2.6, 180, y=topo, livre=True)
-    o.poe('caixote', cx - 2.1, cz + 0.4, 0, y=topo, livre=True)
-    o.poe('pesca_corda', cx - 1.9, cz - 1.0, y=topo, livre=True)
+    o.poe('pesca_telescopio', cx - 1.5, cz - 2.6, 180, y=topo, livre='piso do mirante desenhado à mão')
+    o.poe('caixote', cx - 2.1, cz + 0.4, 0, y=topo, livre='piso do mirante desenhado à mão')
+    o.poe('pesca_corda', cx - 1.9, cz - 1.0, y=topo, livre='piso do mirante desenhado à mão')
+    o.poe('com_pendente', cx - 0.8, cz, 0, y=topo + 2.34, livre='pendurado na viga do mirante', semente=0, **quente)
     o.caixa(None, 'vila', cx - 1.2, cz + 2.9, 180, y=topo)
     o.ponto(None, 'saque', 'Hunting', cx - 0.9, topo, cz - 0.6, 0, 0.6)
-    o.ponto(None, 'luz', 'TorchGlow', cx - 0.8, topo + 2.0, cz, 0, 10, 2.0, 1.5)
     o.ponto(None, 'luz', 'TorchGlow', cx, y0 + 5.6, cz + 2.4, 0, 8, 1.4, 1.5)
     o.posto(cx - 1.0, cz + 1.4, 180, 'guarda', 6, y=topo)
 
@@ -213,17 +218,21 @@ def estaleiro(o):
     p.poe('barril', 5.6, -6.4)
     p.luz(-3.8, 3.6, 3.0, 'TorchGlow', 10, 1.9)
     p.luz(3.8, 3.6, -2.0, 'TorchGlow', 10, 1.9)
-    for x, z in ((-3.8, 3.0), (3.8, -2.0)): p.poe('com_pendente', x, z, 0, y=5.0, livre=True, semente=0, **quente)
+    for x, z in ((-3.8, 3.0), (3.8, -2.0)): p.poe('com_pendente', x, z, 0, y=5.0, livre='pendurado na travessa do telheiro', semente=0, **quente)
+    for z in (3.0, -2.0): c.solido(-4.9, 4.9, z - 0.09, z + 0.09, 5.08, 5.28, 'WoodDark')
     o.caixa(p, 'ferramentas', 5.5, 0.2, -90)
     p.saque(3.2, -5.2, 'Tools')
     p.saque(-3.8, 5.6, 'Garage')
     p.posto(-3.6, -4.8, 180, 'guarda')
 
+    pontos = [(-7.6, 0.1)] + [(z - 11.5, areia(37, z) + 0.14) for z in (-3, -5, -9, -14)]
+    trilho = lambda z: next(y0 + (y1 - y0) * (z - z0) / (z1 - z0) for (z0, y0), (z1, y1) in zip(pontos, pontos[1:]) if z >= z1)
+
     def carreira(b):
         for x in (-1.2, 1.2):
-            for (z0, y0), (z1, y1) in zip([(-7.6, 0.1)] + [(z - 11.5, areia(37, z) + 0.14) for z in (-3, -5, -9, -14)], [(z - 11.5, areia(37, z) + 0.14) for z in (-3, -5, -9, -14)]): b.k.tube((x, y0, z0), (x, y1, z1), 0.13, sides=4, color='WoodDark', twist=math.pi / 4)
+            for (z0, y0), (z1, y1) in zip(pontos, pontos[1:]): b.k.tube((x, y0, z0), (x, y1, z1), 0.13, sides=4, color='WoodDark', twist=math.pi / 4)
         for z in (-9.5, -12.0, -14.5, -17.0, -19.5, -22.0):
-            y = max(0.05, areia(37, z + 11.5) if z + 11.5 < -3 else 0.05) + 0.12
+            y = trilho(z) + 0.17
             b.k.tube((-1.7, y, z), (1.7, y, z), 0.1, sides=6, color='LogLight')
     depois(c, carreira)
 
@@ -242,12 +251,19 @@ def rancho(o):
 
 
 def terra(o):
-    mancha(o, 0, 30, 8.5, 48, y=0.05, semente=2)
-    mancha(o, 0, 4.2, 88, 8.6, y=0.02, borda=2.2, semente=3)
-    mancha(o, 18, 37, 21, 17, y=0.034, semente=4)
-    mancha(o, -22, 31, 29, 19, y=0.034, semente=5)
-    mancha(o, -10, 11.6, 16, 11, y=0.068, borda=2.0, semente=6)
-    mancha(o, 22, 12.6, 17, 8.4, y=0.05, borda=1.6, semente=7)
+    chao = Chao(o)
+    chao.rua([(0, 54), (0, 30), (0, 5)], 7, 'estrada_terra', raio=3.0, nome='rua da vila')
+    chao.portao(0, 54, 0, 7)
+    chao.praca((-48.6, 48.6, -0.05, 8.6), 'areia', raio=3.0, nome='orla')
+    chao.praca((9.0, 27.2, 29.6, 44.4), 'estrada_terra', raio=2.0, nome='estacionamento')
+    chao.rua([(2, 37), (10, 37)], 6, 'estrada_terra', nome='entrada do estacionamento')
+    chao.praca((-10.5, 11.4, 5.4), 'areia', nome='roda da fogueira')
+    chao.trilha([(-2, 14), (-8, 12.6)], 2.6, 'estrada_terra', nome='caminho da fogueira')
+    chao.trilha([(2, 16), (15, 15), (22, 12), (31.4, 11.5)], 3.2, 'estrada_terra', curva=6, solta=(1,), nome='caminho do estaleiro')
+    chao.trilha([(-14, 10.5), (-24, 11.5), (-31.4, 9.2)], 2.0, 'terra', solta=(1,), nome='caminho do rancho')
+    chao.trilha([(-2, 25.6), (-11.5, 25.6)], 2.2, 'estrada_terra', nome='caminho do campo')
+    volta_ = [(math.sin(math.tau * i / 28) * 2.0, math.cos(math.tau * i / 28) * 2.0) for i in range(29)]
+    chao.quadra(-22, 31, 24, 15, 0, 'terra', linhas=[[(-11.0, -6.6), (11.0, -6.6), (11.0, 6.6), (-11.0, 6.6), (-11.0, -6.6)], [(0, -6.6), (0, 6.6)], volta_, *[[(s * 11.0, -3), (s * 8.2, -3), (s * 8.2, 3), (s * 11.0, 3)] for s in (-1, 1)]], nome='campo')
     c = o.corpo('chegada', 0, 0, 0, 0, fora='ripa_crua', te=0.3, moderno=True)
     for s in (-1, 1):
         c.solido(s * 4.9 - 0.18, s * 4.9 + 0.18, 47.0, 47.36, -0.5, 5.4, 'WoodDark')
@@ -261,26 +277,25 @@ def terra(o):
             with b.frame(s * 4.9, 5.68, 47.18, 0):
                 b.k.tube((0, 0, 0), (0, 0.5, 0), 0.05, sides=6, color='WoodDark')
                 for lado in (0, 180):
-                    with b.frame(0, 0.72, 0, lado): b.k.pol([(-0.6, 0.0, 0.02), (-0.2, -0.26, 0.02), (0.35, -0.12, 0.02), (0.7, -0.3, 0.02), (0.7, 0.3, 0.02), (0.35, 0.12, 0.02), (-0.2, 0.26, 0.02)], 'LabTeal')
+                    f = [(-0.6, 0.0), (-0.42, -0.17), (-0.2, -0.26), (0.1, -0.22), (0.35, -0.12), (0.7, -0.3), (0.62, 0.0), (0.7, 0.3), (0.35, 0.12), (0.1, 0.22), (-0.2, 0.26), (-0.42, 0.17)]
+                    f = f if lado == 0 else [(-u, v) for u, v in f[::-1]]
+                    with b.frame(0, 0.72, 0, lado):
+                        b.k.pol([(u, v, 0.03) for u, v in f], 'LabTeal')
+                        for (u0, v0), (u1, v1) in zip(f, f[1:] + f[:1]): b.k.quad((u1, v1, 0.03), (u0, v0, 0.03), (u0, v0, -0.001), (u1, v1, -0.001), 'LabTeal')
+                        b.d.torneia([(0.045, 0.0), (0.04, 0.02), (0.0, 0.03)], 'EyeWhite', 8, (-0.4 if lado == 0 else 0.4, 0.06, 0.03))
     depois(c, enfeita)
     for s in (-1, 1): colar(o, (s * 4.9, 5.4, 47.2), (s * 5.4, 4.2, 38), 0.6)
     for s in (-1, 1): mastro(o, s * 5.4, 38, 0, 4.3)
 
     def riscos():
-        b = bloco('terra_campo')
-        with b.frame(-22, 0.05, 31, 0):
-            for x0, z0, x1, z1 in ((-12, -7.5, 12, -7.38), (-12, 7.38, 12, 7.5), (-12, -7.5, -11.88, 7.5), (11.88, -7.5, 12, 7.5), (-0.06, -7.5, 0.06, 7.5), (-12, -3, -9, -2.9), (-12, 2.9, -9, 3), (-9.1, -3, -9, 3), (9, -3, 12, -2.9), (9, 2.9, 12, 3), (9, -3, 9.1, 3)): b.d.quad((x0, 0, z0), (x0, 0, z1), (x1, 0, z1), (x1, 0, z0), 'PlasterWhite')
-            for i in range(20):
-                a, d = math.tau * i / 20, math.tau * (i + 1) / 20
-                b.d.quad(*[(math.sin(t) * r, 0.004, math.cos(t) * r) for t, r in ((a, 2.0), (a, 2.12), (d, 2.12), (d, 2.0))], 'PlasterWhite')
-            b.k.blob((1.1, 0.14, 0.8), 0.13, 'PlasterWhite', 1)
+        bloco('terra_campo').k.blob((-20.9, 0.17, 31.8), 0.13, 'PlasterWhite', 2)
         k = bloco('terra_patio')
         for x0, z0, x1, z1 in ((8.6, 29.2, 27.6, 29.2), (27.6, 29.2, 27.6, 44.8), (27.6, 44.8, 8.6, 44.8)):
             k.k.tube((x0, 0.17, z0), (x1, 0.17, z1), 0.17, sides=7, color='LogLight')
             k.solido(min(x0, x1) - 0.15, 0, min(z0, z1) - 0.15, max(x0, x1) + 0.15, 0.33, max(z0, z1) + 0.15)
     o.depois.append(riscos)
-    o.poe('pesca_trave', -34.6, 31, 90)
-    o.poe('pesca_trave', -9.4, 31, -90)
+    o.poe('pesca_trave', -33.5, 31, 90)
+    o.poe('pesca_trave', -10.5, 31, -90)
     o.poe('banco', -22, 40.2, 180)
     o.poe('banco', -17, 40.2, 180)
     o.poe('fogueira', -11, 11, 0)
@@ -289,8 +304,8 @@ def terra(o):
     o.poe('pesca_mesa_limpeza', -20.4, 3.0, 0)
     o.poe('pesca_casco_virado', 22.0, 7.6, 24, semente=0)
     o.poe('pesca_casco_virado', 25.8, 17.6, 80, semente=1)
-    for nome, x, z, g, i in (('pesca_jangada', 11.4, 1.0, 196, 0), ('pesca_canoa', 6.6, 0.8, 172, 1), ('pesca_canoa', -7.0, 1.2, 186, 3), ('bote', 16.4, 1.2, 160, 1), ('bote', -30.0, 1.0, 200, 2), ('pesca_jangada', -14.6, 1.4, 168, 1)): o.poe(nome, x, z, g, semente=i)
-    for x, z, i in ((-16.4, 14.6, 0), (-28.0, 14.2, 1), (6.4, 9.6, 2), (15.6, 11.6, 0), (30.6, 24.8, 1), (-43.2, 1.6, 2), (45.6, 1.0, 0), (7.4, 21.4, 3), (-6.6, 24.6, 1), (-40.0, 20.4, 0), (33.0, 34.6, 2), (-6.8, 42.6, 3), (28.6, -0.6, 3)): o.poe('pesca_coqueiro', x, z, i * 77 + x * 9, semente=i)
+    for nome, x, z, g, i in (('pesca_jangada', 11.4, 4.2, 196, 0), ('pesca_canoa', 6.6, 4.0, 172, 1), ('pesca_canoa', -7.0, 4.2, 186, 3), ('bote', 16.4, 3.4, 160, 1), ('bote', -30.0, 3.4, 200, 2), ('pesca_jangada', -14.6, 4.4, 168, 1)): o.poe(nome, x, z, g, semente=i)
+    for x, z, i in ((-16.4, 14.6, 0), (-28.0, 14.2, 1), (6.4, 9.6, 2), (15.6, 11.6, 0), (30.6, 24.8, 1), (-43.2, 1.6, 2), (45.6, 1.0, 0), (7.4, 21.4, 3), (-6.6, 22.4, 1), (-40.0, 20.4, 0), (33.0, 34.6, 2), (-6.8, 42.6, 3), (28.6, -0.6, 3)): o.poe('pesca_coqueiro', x, z, i * 77 + x * 9, semente=i)
     o.poe('varal_roupa', -29.6, 19.0, 10, semente=1)
     o.poe('placa_madeira', 6.4, 27.2, 200)
     o.poe('com_banca_fruta', 8.4, 15.4, -90)
@@ -309,25 +324,58 @@ def terra(o):
 
 
 def colarDoMar(o):
-    pontos = [(-49.8, -27.4), (-47.0, -36.0), (-40.6, -43.4), (-30.0, -48.6), None, (6.4, -50.6), (17.6, -49.4), (32.6, -44.8), (41.6, -38.4), (44.7, -30.2)]
+    pontos = [(-49.8, -27.4), (-47.0, -36.0), (-40.6, -43.4), (-30.0, -48.6), None, (6.4, -50.6), (17.6, -49.4), (32.6, -44.8), (41.6, -38.4), (44.7, -30.05)]
     for p in pontos:
         if p: estaca(o, *p, marY + 4.0, 0.12, 0.0, 0.5)
     for a, c in zip(pontos, pontos[1:]):
         if a and c: colar(o, (a[0], marY + 3.9, a[1]), (c[0], marY + 3.9, c[1]), 0.7)
-    colar(o, (0.9, 11.3, -39.2), (24.8, 4.3, -39.0), 1.6)
+    colar(o, (1.05, 12.48, -39.05), (26, 5.2, -39), 1.6)
+
+
+amarras = (
+    ('pesca_canoa', (31.6, -29.4, 80, 0.2), (34.2, 0.9, -26.62)),
+    ('pesca_canoa', (-33.8, -28.9, 95, 0.2), (-32.2, 1.1, -26.62)),
+    ('bote', (-23.9, -41.2, 100, 0.25), None),
+    ('pesca_canoa', (-45.0, -33.8, 60, 0.2), None),
+    ('pesca_jangada', (13.4, -47.4, 40, 0.24), None),
+    ('pesca_jangada', (-37.4, -38.6, -30, 0.24), None))
+
+
+def poita(b, x, z):
+    y = leito(x, z)
+    b.d.tijolo(x - 0.22, y - 0.1, z - 0.22, x + 0.22, y + 0.26, z + 0.22, 'ConcreteDark')
+    b.d.path([(x + math.cos(math.tau * i / 10) * 0.09, y + 0.32 + math.sin(math.tau * i / 10) * 0.09, z) for i in range(11)], 0.018, 5, 'MetalDark', (False, False))
+    return y + 0.4
+
+
+def atraca(b, a, destino):
+    b.d.blob(tuple(a), 0.06, 'Rope', 1)
+    if destino is None:
+        c = Vector((a.x * 1.03, 0, a.z * 1.05))
+        c.y = poita(b, c.x, c.z)
+        cordaFina(b, tuple(a), tuple(c), 0.018, 'Rope', 0.12, 12, 'd')
+        return
+    x, y, z = destino
+    with b.frame(x, y, z):
+        b.d.tijolo(-0.11, 0, -0.045, 0.11, 0.02, 0.045, 'MetalDark')
+        for u in (-0.06, 0.06): b.d.tube((u, 0.01, 0), (u, 0.085, 0), 0.02, sides=8, color='MetalDark')
+        b.d.tube((-0.17, 0.09, 0), (0.17, 0.09, 0), 0.024, sides=8, color='MetalDark')
+        b.d.path([(-0.1, 0.05, 0.04), (0.1, 0.115, -0.035), (0.13, 0.06, 0.03), (-0.1, 0.12, 0.03), (-0.13, 0.05, -0.03), (0.02, 0.1, -0.05)], 0.018, 5, 'Rope', (True, True), False)
+    cordaFina(b, tuple(a), (x + 0.02, y + 0.1, z - 0.05), 0.02, 'Rope', min(0.7, (a - Vector(destino)).length * 0.09), 14, 'd')
 
 
 def aguas(o):
-    for nome, x, z, g, y, i in (('barco_pesca', 11.6, -37.0, 168, 0.75, 0), ('barco_pesca', 38.6, -37.4, 60, 0.75, 2), ('bote', 5.9, -35.2, 12, 0.25, 0), ('bote', -23.9, -41.2, 100, 0.25, 1), ('bote', 18.4, -29.2, 88, 0.25, 2), ('pesca_canoa', 31.6, -29.4, 80, 0.2, 0), ('pesca_canoa', -33.8, -28.9, 95, 0.2, 2), ('pesca_canoa', -45.0, -33.8, 60, 0.2, 3), ('pesca_jangada', 13.4, -47.4, 40, 0.24, 1), ('pesca_jangada', -37.4, -38.6, -30, 0.24, 0), ('boia_mar', 4.0, -53.0, 0, 0.45, 0), ('boia_mar', -31.6, -46.0, 0, 0.45, 1), ('boia_mar', 33.6, -46.4, 0, 0.45, 0)): o.poe(nome, x, z, g, y=marY - y, semente=i, livre=True)
+    for nome, x, z, g, y, i in (('barco_pesca', 11.6, -37.0, 168, 0.75, 0), ('barco_pesca', 38.6, -37.4, 60, 0.75, 2), ('bote', 5.9, -35.2, 12, 0.25, 0), ('bote', -23.9, -41.2, 100, 0.25, 1), ('bote', 18.4, -29.2, 88, 0.25, 2), ('pesca_canoa', 31.6, -29.4, 80, 0.2, 0), ('pesca_canoa', -33.8, -28.9, 95, 0.2, 2), ('pesca_canoa', -45.0, -33.8, 60, 0.2, 3), ('pesca_jangada', 13.4, -47.4, 40, 0.24, 1), ('pesca_jangada', -37.4, -38.6, -30, 0.24, 0), ('boia_mar', 4.0, -53.0, 0, 0.45, 0), ('boia_mar', -31.6, -46.0, 0, 0.45, 1), ('boia_mar', 33.6, -46.4, 0, 0.45, 0)): o.poe(nome, x, z, g, y=marY - y, semente=i, livre='na água, fora de qualquer piso')
 
-    for nome, x, z, g, y, lacos in (('barco_pesca', 11.6, -37.0, 168, 0.75, ((2, 11.25, 0.9, -26.72), (3, 13.55, 0.9, -26.72))), ('barco_pesca', 38.6, -37.4, 60, 0.75, ((1, 44.7, 0.9, -30.0), (3, 39.3, 0.9, -30.0))), ('bote', 5.9, -35.2, 12, 0.25, ((0, 7.4, 0.5, -29.84),)), ('bote', 18.4, -29.2, 88, 0.25, ((0, 20.25, 0.9, -26.72),))): amarra_barco(o, nome, x, marY - y, z, g, [(q, (a, b, c), 0.062, 0.62) for q, a, b, c in lacos], marY, 0.3)
+    for nome, x, z, g, y, lacos in (('barco_pesca', 11.6, -37.0, 168, 0.75, ((2, 11.25, 0.9, -26.72), (3, 13.55, 0.9, -26.72))), ('barco_pesca', 38.6, -37.4, 60, 0.75, ((1, 44.7, 0.9, -30.0, False), (3, 39.3, 0.9, -30.0))), ('bote', 5.9, -35.2, 12, 0.25, ((0, 7.4, 0.5, -29.84, False),)), ('bote', 18.4, -29.2, 88, 0.25, ((0, 20.25, 0.9, -26.72),))): amarra_barco(o, nome, x, marY - y, z, g, [(q, (a, b, c), 0.062, 0.62, *resto) for q, a, b, c, *resto in lacos], marY, 0.3)
 
     def cabos():
-        rng = random.Random(8)
-        for i in range(22):
-            t = i / 21
-            x, z = -40 + 22 * t, -47.5 - 3.2 * math.sin(t * math.pi)
-            bloco('cabos').k.blob((x, marY + 0.02, z), 0.15, ('JumpOrange', 'EyeWhite')[i % 2], 0)
+        for nome, (x, z, g, y), destino in amarras: atraca(bloco('cabos'), Vector(ponto_barco(nome, x, marY - y, z, g)), destino)
+        b = bloco('cabos')
+        fio = [(-40 + 22 * i / 21, marY + 0.02, -47.5 - 3.2 * math.sin(i / 21 * math.pi)) for i in range(22)]
+        b.d.path(fio, 0.016, 4, 'Rope', (True, True), False)
+        for i, q in enumerate(fio): b.k.blob(q, 0.15, ('JumpOrange', 'EyeWhite')[i % 2], 1)
+        for x, y, z in (fio[0], fio[-1]): b.d.tube((x, y, z), (x, poita(b, x, z), z), 0.016, sides=4, color='Rope')
     o.depois.append(cabos)
 
 
