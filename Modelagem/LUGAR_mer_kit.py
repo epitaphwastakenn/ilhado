@@ -5,6 +5,7 @@ from ABISMO_obra import agua, oitao
 from ABISMO_natureza import capim, cristais, cogumelos
 from ZM_molde import peca as peca_zm
 from ZONAS_carros import carcaca
+from OFICINA_acervo_ferragem import refaz, paraf, argolaCano, chapaR, redondo
 
 estilos['forro_chapa'] = dict(estilos['chapa'], base='SteelGrayLight', topo='SteelGrayDark')
 
@@ -246,47 +247,71 @@ def mastroRadio(b, h=15.0):
             b.d.tube((0, 0, 0.2), (0, 0, 0.56 + r * 0.8), 0.045, None, 6, 'MetalDark')
 
 
-@peca('heliponto_mer', 18.0, 18.0, 0.27, solido=None, familia='patio')
-def helipontoMer(b, r=8.2, y=0.24):
-    n = 16
-    anel = lambda q, v: [(math.sin(math.tau * (i + 0.5) / n) * q, v, math.cos(math.tau * (i + 0.5) / n) * q) for i in range(n)]
-    b.k.rings([anel(r + 0.8, 0.0), anel(r, y)], 'ConcreteDark', (False, False))
-    b.k.pol(anel(r, y), 'Asphalt')
-    b.casco(anel(r + 0.8, -0.3) + anel(r + 0.8, 0.0) + anel(r, y))
-    q = lambda a, rr: (math.sin(a) * rr, y + 0.012, math.cos(a) * rr)
-    for i in range(24):
-        a0, a1 = math.tau * i / 24, math.tau * (i + 0.72) / 24
-        b.d.quad(q(a0, r * 0.76), q(a0, r * 0.82), q(a1, r * 0.82), q(a1, r * 0.76), 'EyeWhite')
-    for u0, u1, v0, v1 in ((-2.0, -1.2, -2.6, 2.6), (1.2, 2.0, -2.6, 2.6), (-1.2, 1.2, -0.4, 0.4)): b.d.quad((u0, y + 0.012, v0), (u0, y + 0.012, v1), (u1, y + 0.012, v1), (u1, y + 0.012, v0), 'Hazard')
-    for i in range(n):
-        x, _, z = anel(r * 0.95, y)[i]
-        b.g.blob((x, y + 0.02, z), 0.09, 'LightBladeGreen' if i % 2 else 'Frost', 0)
+def chaoHeliponto(b, i, r=8.2, y=0.24, n=32):
+    anel = lambda q, v: [(math.sin(math.tau * (k + 0.5) / n) * q, v, math.cos(math.tau * (k + 0.5) / n) * q) for k in range(n)]
+    b.casco(anel(r + 0.8, -0.3)[::2] + anel(r + 0.8, 0.0)[::2] + anel(r, y)[::2])
 
 
-@peca('tenda_lona', 3.6, 4.4, 2.95, solido=[(-1.72, 0, -2.0, -1.62, 2.0, 2.0), (1.62, 0, -2.0, 1.72, 2.0, 2.0), (-1.7, 0, -2.05, 1.7, 2.6, -1.95)], frente=0.8, familia='acampamento', variantes=4)
-def tendaLona(b, i):
-    cor, dentro = (('ClothKhaki', 'KhakiLight'), ('JumpOrange', 'PlasterPeach'), ('Tarp', 'PlasterSky'), ('ClothBrown', 'ClothKhaki'))[i]
-    beira, cume, b0, lado = 2.05, 2.86, 2.0, 1.66
-    k = b.k
-    ys = lambda z: 0.05 * abs(math.sin(z * math.pi / 2))
-    zs = [-b0 + 4 * q / 6 for q in range(7)]
+@refaz('heliponto_mer', 18.0, 18.0, 0.36, 'heliponto redondo com balizas e pintura', fora=True, centra='', solido=None, familia='patio', depois=chaoHeliponto)
+def helipontoMer(p, rng, i):
+    r, y, n = 8.2, 0.24, 32
+    anel = lambda q, v: [(math.sin(math.tau * (k + 0.5) / n) * q, v, math.cos(math.tau * (k + 0.5) / n) * q) for k in range(n)]
+    p.aneis([anel(r + 0.8, 0.0), anel(r + 0.62, 0.07), anel(r + 0.06, y - 0.01), anel(r - 0.02, y)], 'ConcreteDark', (False, False))
+    p.aneis([anel(r - 0.02, y - 0.03), anel(r - 0.02, y), anel(r - 0.42, y + 0.001)], 'Concrete', (False, False))
+    p.disco_chao((0, y, 0), r - 0.42, 'Asphalt', n)
+    marca = lambda a0, a1, r0, r1, v, cor: p.d.face([(math.sin(a) * q, v, math.cos(a) * q) for a, q in ((a0, r0), (a0, r1), (a1, r1), (a1, r0))], cor)
+    for k in range(48):
+        a = math.tau * k / 48
+        if k % 4 != 3: marca(a, a + math.tau / 48, r * 0.78, r * 0.835, y + 0.0045, 'EyeWhite')
+    for k in range(32): marca(math.tau * k / 32, math.tau * (k + 1) / 32, r * 0.52, r * 0.545, y + 0.0045, 'Hazard')
+    for u0, u1, v0, v1 in ((-1.9, -1.15, -2.5, 2.5), (1.15, 1.9, -2.5, 2.5), (-1.15, 1.15, -0.375, 0.375)): p.d.face([(u0, y + 0.0045, v0), (u0, y + 0.0045, v1), (u1, y + 0.0045, v1), (u1, y + 0.0045, v0)], 'Hazard')
+    for g in range(16):
+        with p.frame(0, 0, 0, g * 22.5 + 5.6):
+            z = r * 0.965
+            p.torno([(0.13, 0), (0.13, 0.025), (0.085, 0.05)], 'SteelGrayDark', 12, (0, y - 0.004, z))
+            p.torno([(0.07, 0.045), (0.072, 0.07), (0.05, 0.1), (0.015, 0.112)], 'LightBladeGreen' if g % 2 else 'Frost', 12, (0, y, z), em='g')
+            for q in range(3): paraf(p, math.cos(math.tau * q / 3) * 0.105, y + 0.022, z + math.sin(math.tau * q / 3) * 0.105, 0.012, 'SteelGrayLight', 'y')
+            if g % 4 == 0:
+                p.torno([(0.12, 0), (0.1, 0.012)], 'SteelGrayDark', 12, (0, y - 0.002, r * 0.66), em='d')
+                argolaCano(p, (0, y + 0.012, r * 0.66), 0.055, 0.012, 'Rust', 'y', 10, 5, 'd')
+
+
+@refaz('tenda_lona', 3.80, 4.40, 2.98, 'barraca de lona com abas enroladas, estais e janela de tela; aberta em +z', fora=True, centra='', solido=[(-1.72, 0, -2.0, -1.62, 2.0, 2.0), (1.62, 0, -2.0, 1.72, 2.0, 2.0), (-1.7, 0, -2.05, 1.7, 2.6, -1.95)], frente=0.8, familia='acampamento', variantes=4)
+def tendaLona(p, rng, i):
+    cor, dentro = (('ClothKhaki', 'KhakiLight'), ('JumpOrange', 'PlasterPeach'), ('Tarp', 'BossReserved00'), ('ClothBrown', 'ClothKhaki'))[i]
+    corda, pau = 'Rope', 'WoodLight'
+    zs = [-2.06 + 4.12 * q / 12 for q in range(13)]
+    cede = lambda z: 0.055 * math.sin(math.pi * (z + 2.0) / 2.0) ** 2
+    perfil = [(0, 2.9, 0.4), (0.4, 2.67, 0.9), (0.85, 2.44, 1.0), (1.3, 2.22, 0.9), (1.69, 2.07, 0.4), (1.83, 1.99, 0.5)]
     for s in (-1, 1):
-        for z0, z1 in zip(zs, zs[1:]):
-            for (xa, ya), (xc, yc) in (((0, cume), (0.85, 2.5)), ((0.85, 2.5), (1.78, beira - 0.1)), ((lado, beira), (lado + 0.03, 0.0))):
-                da, dc = ys(z0), ys(z1)
-                f = [(s * xa, ya - da, z0), (s * xa, ya - dc, z1), (s * xc, yc - (dc if yc > 0 else 0), z1), (s * xc, yc - (da if yc > 0 else 0), z0)]
-                if s < 0: f = f[::-1]
-                k.quad(*f, cor)
-                k.quad(*[(x - s * 0.02, y - 0.025 * (y > 0.01), z) for x, y, z in f[::-1]], dentro)
-    fundo = [(-lado, 0), (lado, 0), (lado, beira), (0, cume - 0.04), (-lado, beira)]
-    k.pol([(x, y, -b0 + 0.03) for x, y in fundo], dentro)
-    k.pol([(x, y, -b0 + 0.005) for x, y in fundo[::-1]], cor)
-    for s in (-1, 1):
-        b.d.path([(s * 1.52, 0.02, b0 - 0.04), (s * 1.5, 1.0, b0 - 0.02), (s * 1.54, 2.0, b0 - 0.06)], [0.1, 0.07, 0.1], 7, dentro)
-        for z in (-b0 + 0.12, b0 - 0.12): tubo(b, (s * (lado - 0.06), 0, z), (s * (lado - 0.06), beira, z), 0.03, 'WoodLight', 'd', 6)
-        for z in (-1.4, 0, 1.4): b.d.tube((s * 1.76, 0.012, z), (s * 1.7, 1.9, z), 0.01, None, 3, 'Rope', (False, False))
-    for z in (-b0 + 0.12, b0 - 0.12): tubo(b, (-lado + 0.06, beira - 0.03, z), (0, cume - 0.12, z), 0.028, 'WoodLight', 'd', 6), tubo(b, (lado - 0.06, beira - 0.03, z), (0, cume - 0.12, z), 0.028, 'WoodLight', 'd', 6)
-    tubo(b, (0, cume - 0.08, -b0 + 0.05), (0, cume - 0.08, b0 - 0.05), 0.03, 'WoodLight', 'd', 6)
+        linhas = [[(s * x, y - cede(z) * f, z) for x, y, f in perfil] + [(s * 1.838, 1.86 - 0.03 * abs(math.sin(z * 3.2)) - cede(z) * 0.5, z)] for z in zs]
+        p.folha(linhas if s < 0 else linhas[::-1], cor, 0.014, avesso=dentro)
+        parede = [[(s * (1.665 + 0.018 * math.sin(z * 4.3 + y * 1.5) * (0.3 + 0.7 * math.sin(math.pi * min(1, y / 2.05)))), y, z * 0.97) for y in (0.0, 0.35, 0.9, 1.5, 2.06)] for z in zs]
+        p.folha(parede if s > 0 else parede[::-1], cor, 0.014, avesso=dentro)
+        p.folha([[(s * (1.67 + a), y, z * 0.97) for a, y in ((0.0, 0.1), (0.025, 0.03), (0.12, 0.012))] for z in zs][::s], dentro, 0.01, em='d')
+        for z in (-1.9, 0.0, 1.9): p.cano([(s * 1.61, 0, z), (s * 1.61, 2.04, z)], 0.028, pau, 8)
+        p.cano([(s * 1.61, 2.015, -1.96), (s * 1.61, 2.015, 1.96)], 0.024, pau, 8)
+        for z in (-1.9, 1.9): p.cano([(s * 1.61, 2.0, z), (0, 2.765, z)], 0.026, pau, 8)
+        for z in (-1.9, -0.65, 0.65, 1.9):
+            p.torno([(0.02, 1.965), (0.02, 1.99)], 'Brass', 8, (s * 1.8, 0, z), em='d')
+            p.cano([(s * 1.8, 1.985, z), (s * 1.85, 0.05, z)], 0.007, corda, 5, em='d')
+            p.barra((s * 1.835, 0.0, z), (s * 1.865, 0.16, z), 0.03, 0.03, 'WoodDark', em='d')
+        p.cano([(s * 1.5, 0.03, 1.98), (s * 1.5, 0.5, 1.985), (s * 1.48, 0.82, 1.98), (s * 1.5, 1.2, 1.985), (s * 1.49, 1.62, 1.98), (s * 1.52, 2.03, 1.97)], [0.115, 0.1, 0.068, 0.1, 0.068, 0.085], dentro, 12)
+        for y in (0.82, 1.62):
+            argolaCano(p, (s * 1.485, y, 1.98), 0.074, 0.01, corda, 'y', 10, 5)
+            p.cano([(s * 1.485, y, 2.05), (s * 1.46, y - 0.12, 2.07)], 0.008, corda, 5, em='d')
+        p.folha([[(s * x, y - 0.012 - d * (0.16 + 0.03 * math.sin(x * 9)), 2.05) for x, y, _ in perfil[:5]] for d in (0, 1)][::s], cor, 0.012)
+    p.cano([(0, 2.79, -2.02), (0, 2.79, 2.02)], 0.026, pau, 8)
+    topo = lambda x: 2.88 - abs(x) * 0.495
+    xs = [-1.66 + 3.32 * q / 12 for q in range(13)]
+    p.folha([[(x, max(0.0, f * topo(x) - 0.01), -1.985 - 0.012 * math.sin(x * 5 + f * 3)) for x in xs] for f in (0, 0.25, 0.5, 0.75, 1.0)], cor, 0.014, avesso=dentro)
+    chapaR(p, 0, 1.45, -2.022, 0.94, 0.05, 0.64, 0.04, dentro, 0.006, 2, eixo='z', liso=False)
+    chapaR(p, 0, 1.45, -2.027, 0.8, 0.06, 0.5, 0.03, 'CharLens', 0.002, 2, eixo='z', liso=False)
+    for q in range(5): p.bloco(-0.32 + q * 0.16 - 0.004, 1.2, -2.031, -0.32 + q * 0.16 + 0.004, 1.7, -2.024, 'StoneDust', em='d')
+    for q in range(3): p.bloco(-0.4, 1.32 + q * 0.13 - 0.004, -2.031, 0.4, 1.32 + q * 0.13 + 0.004, -2.024, 'StoneDust', em='d')
+    p.cano([(-0.48, 1.83, -2.05), (0.0, 1.822, -2.052), (0.48, 1.83, -2.05)], 0.045, cor, 10)
+    for x in (-0.3, 0.3): argolaCano(p, (x, 1.825, -2.05), 0.049, 0.008, corda, 'x', 10, 5, 'd')
+    p.bloco(-1.6, 0, -1.94, 1.6, 0.012, 1.92, 'OliveDark' if i != 1 else 'ClothGray')
 
 
 @peca('toldo_lona', 4.4, 3.4, 2.85, solido=[(s * 2.05 - 0.05, 0, z - 0.05, s * 2.05 + 0.05, 2.3, z + 0.05) for s in (-1, 1) for z in (-1.5, 1.5)], familia='acampamento', variantes=3)

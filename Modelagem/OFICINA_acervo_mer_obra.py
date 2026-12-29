@@ -1,4 +1,5 @@
 from OFICINA_mer_base import *
+from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, quatro, telaFina, farpado, chapaR, cabecaRefletor, redondo
 
 
 def pallet(p, w=1.2, d=1.2):
@@ -51,12 +52,24 @@ def apoioTubo(p, x, z, giro=0, y=0.4, r=0.1):
         p.prisma([(-0.12, y - 0.13), (0.12, y - 0.13), (0.12, y - 0.02), (0.09, y - 0.02), (0.06, y - 0.08), (-0.06, y - 0.08), (-0.09, y - 0.02), (-0.12, y - 0.02)], 'x', -0.035, 0.035, 'MetalDark')
 
 
-@mer('tubo_reto', 2.00, 0.32, 0.55)
+@refaz('tubo_reto', 2.00, 0.36, 0.60, 'tubo flangeado de 2 m em berços', familia='meridiano')
 def tuboReto(p, rng, i):
-    p.torno([(0.1, -1.0), (0.1, 1.0)], 'LabTeal', 14, (0, 0.4, 0), 'x')
-    for x in (-0.972, 0.972): flange(p, (x, 0.4, 0), 'x')
-    p.torno([(0.105, -0.05), (0.105, 0.05)], 'MechaYellow', 14, (0.25, 0.4, 0), 'x')
-    for x in (-0.6, 0.6): apoioTubo(p, x, 0)
+    p.torno([(0.1, -0.96), (0.1, 0.96)], 'LabTeal', 18, (0, 0.4, 0), 'x')
+    for s in (-1, 1):
+        p.torno([(0.1, s * 0.86), (0.112, s * 0.875), (0.125, s * 0.94), (0.17, s * 0.945), (0.17, s * 0.985), (0.115, s * 0.99), (0.115, s * 1.0), (0.085, s * 1.0), (0.08, s * 0.9)], lambda a, q: 'CharLens' if a >= 7 else 'SteelGrayDark', 18, (0, 0.4, 0), 'x')
+        for q in range(8):
+            a = math.tau * (q + 0.5) / 8
+            p.torno([(0.013, s * 0.925), (0.013, s * 0.945)], 'SteelGrayLight', 6, (0, 0.4 + math.cos(a) * 0.145, math.sin(a) * 0.145), 'x', em='d', liso=False)
+            p.torno([(0.013, s * 0.984), (0.013, s * 0.997)], 'SteelGrayLight', 6, (0, 0.4 + math.cos(a) * 0.145, math.sin(a) * 0.145), 'x', em='d', liso=False)
+        x = s * 0.58
+        p.bloco(x - 0.05, 0, -0.17, x + 0.05, 0.025, 0.17, 'SteelGrayDark', 0.006)
+        p.prisma([(-0.13, 0.02), (0.13, 0.02), (0.1, 0.24), (0.13, 0.36), (0.1, 0.385), (0.075, 0.33), (0.0, 0.298), (-0.075, 0.33), (-0.1, 0.385), (-0.13, 0.36), (-0.1, 0.24)], 'x', x - 0.018, x + 0.018, 'SteelGrayDark')
+        p.bloco(x - 0.04, 0.025, -0.012, x + 0.04, 0.3, 0.012, 'SteelGrayDark')
+        p.cano([(x, 0.4 + math.sin(math.radians(a)) * 0.108, math.cos(math.radians(a)) * 0.108) for a in range(-10, 191, 20)], 0.009, 'SteelGrayLight', 6)
+        for z in (-0.14, 0.14): paraf(p, x + 0.03, 0.025, z, 0.013, 'SteelGrayLight', 'y')
+    for x in (0.18, 0.3): p.torno([(0.104, -0.035), (0.104, 0.035)], 'MechaYellow', 18, (x, 0.4, 0), 'x')
+    p.torno([(0.1, 0.0), (0.107, 0.004), (0.107, 0.016), (0.1, 0.02)], 'SteelGrayLight', 18, (-0.1, 0.4, 0), 'x', em='d')
+    p.torno([(0.022, 0.49), (0.022, 0.53), (0.03, 0.532), (0.03, 0.55)], 'Brass', 8, (-0.3, 0, 0))
 
 
 @mer('tubo_curva', 0.70, 0.70, 0.55)
@@ -158,8 +171,36 @@ def bobinaCabo(p, rng, i):
     for s in (-1, 1): p.prisma([(s * 0.18, 0), (s * 0.42, 0), (s * 0.42, 0.16)], 'z', -0.3, 0.3, 'WoodDark')
 
 
-@mer('caixa_ferramentas', 0.48, 0.24, 0.26, onde='tampo', solido=None, variantes=2)
-def caixaFerramentas(p, rng, i): ferramentas(p, 0, 0, 0, 0, ('HullRed', 'ClothBlue')[i])
+@refaz('caixa_ferramentas', 0.50, 0.31, 0.38, 'caixa de ferramentas de aço com alça e trincos; a terceira está aberta', onde='tampo', solido=None, variantes=3, familia='meridiano')
+def caixaFerramentas(p, rng, i):
+    cor, escura = (('HullRed', 'BossReserved04'), ('BossReserved07', 'BossReserved02'), ('HullRed', 'BossReserved04'))[i]
+    aberta = i == 2
+    q4 = lambda w, d, y: [(a, y, c) for a, c in redondo(w, d, 0.012, 2)]
+    p.aneis([q4(0.46, 0.2, 0.0), q4(0.47, 0.21, 0.008), q4(0.47, 0.21, 0.13), q4(0.478, 0.218, 0.135), q4(0.478, 0.218, 0.148)] + ([q4(0.45, 0.19, 0.148), q4(0.445, 0.185, 0.03)] if aberta else []), lambda a, q: escura if a >= 4 else cor, liso=False)
+    p.bloco(-0.2, 0.045, 0.1035, 0.2, 0.05, 0.1085, escura, em='d')
+    p.bloco(-0.2, 0.095, 0.1035, 0.2, 0.1, 0.1085, escura, em='d')
+    tampa = [(-0.108, 0.0), (0.108, 0.0), (0.108, 0.025), (0.055, 0.082), (0.03, 0.088), (-0.03, 0.088), (-0.055, 0.082), (-0.108, 0.025)]
+    if not aberta:
+        with p.frame(0, 0.15, 0):
+            p.prisma(tampa, 'x', -0.237, 0.237, cor, encolhe=0.006)
+            for s in (-1, 1): p.torno([(0.013, 0.086), (0.013, 0.096)], 'SteelGrayDark', 8, (s * 0.09, 0, 0), em='d')
+            p.cano([(-0.09, 0.088, 0), (-0.09, 0.132, 0), (0.09, 0.132, 0), (0.09, 0.088, 0)], 0.007, 'SteelGrayLight', 8, 0.02)
+            p.cano([(-0.062, 0.132, 0), (0.062, 0.132, 0)], 0.0125, 'Rubber', 10)
+    else:
+        with p.frame(0, 0.153, -0.106, 0, -80):
+            with p.frame(0, 0, 0.108): p.aneis([[(x, y * e, z * e) for z, y in tampa] for x, e in ((-0.237, 0.95), (-0.232, 1), (0.232, 1), (0.237, 0.95))], cor)
+        p.bloco(-0.226, 0.105, -0.085, 0.226, 0.112, 0.02, 'SteelGrayDark')
+        p.cano([(-0.17, 0.125, -0.05), (0.02, 0.125, -0.02)], 0.007, 'SteelGrayLight', 6)
+        p.cano([(0.02, 0.125, -0.02), (0.13, 0.125, -0.003)], 0.014, 'Hazard', 8)
+        p.cano([(-0.15, 0.122, 0.0), (0.08, 0.122, -0.055)], 0.009, 'SteelGrayLight', 6)
+        p.torno([(0.02, 0.112), (0.02, 0.128)], 'SteelGrayLight', 6, (-0.15, 0, 0.0), liso=False)
+        p.cano([(-0.16, 0.036, 0.06), (0.1, 0.13, 0.062)], 0.01, 'WoodLight', 8)
+        p.bloco(0.08, 0.11, 0.045, 0.115, 0.152, 0.082, 'SteelGrayDark', 0.006)
+    for x in (-0.15, 0.15):
+        p.bloco(x - 0.02, 0.085, 0.105, x + 0.02, 0.135 if aberta else 0.17, 0.115, 'SteelGrayLight')
+        p.bloco(x - 0.012, 0.075, 0.112, x + 0.012, 0.115, 0.12, 'SteelGrayDark', em='d')
+        p.cano([(x - 0.03, 0.15, -0.109), (x + 0.03, 0.15, -0.109)], 0.007, 'SteelGrayDark', 6, em='d')
+    chapaR(p, 0, 0.072, 0.105, 0.13, 0.005, 0.034, 0.006, 'WinterShade', 0.001, 1, 'd', 'z', False)
 
 
 @mer('bancada_oficina', 2.20, 0.86, 1.85, tampos=[(0.9, -0.9, 0.5, -0.1, 0.36)], frente=0.8)
@@ -178,8 +219,42 @@ def escadaMao(p, rng, i):
         p.torno([(0.016, -0.205), (0.016, 0.205)], 'MetalLight', 8, c, 'x')
 
 
-@mer('torre_luz', 1.61, 1.50, 4.56, solido=[(-0.45, 0, -0.45, 0.45, 1.1, 0.45), (-0.1, 1.1, -0.1, 0.1, 4.2, 0.1)], luz=(0, 4.2, 0.6))
-def torreLuz(p, rng, i): velha(p, rng, ZM_patio.torre_luz)
+@refaz('torre_luz', 1.86, 1.40, 4.72, 'torre de luz com quatro refletores, tripé, guincho e cabo', centra='', solido=[(-0.45, 0, -0.45, 0.45, 1.1, 0.45), (-0.1, 1.1, -0.1, 0.1, 4.2, 0.1)], luz=(0, 4.2, 0.6), familia='meridiano')
+def torreLuz(p, rng, i):
+    cor = 'MechaYellow'
+    p.bloco(-0.17, 0.3, -0.17, 0.17, 0.5, 0.17, 'MetalPlateDark', 0.015)
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        x, z = math.sin(a), math.cos(a)
+        p.barra((x * 0.14, 0.42, z * 0.14), (x * 0.82, 0.13, z * 0.82), 0.055, 0.055, cor, 0.006)
+        p.barra((x * 0.08, 0.98, z * 0.08), (x * 0.52, 0.27, z * 0.52), 0.03, 0.03, 'SteelGrayDark')
+        p.cano([(x * 0.82, 0.03, z * 0.82), (x * 0.82, 0.3, z * 0.82)], 0.018, 'SteelGrayLight', 8)
+        p.barra((x * 0.82 - 0.05, 0.3, z * 0.82), (x * 0.82 + 0.05, 0.3, z * 0.82), 0.014, 0.014, 'SteelGrayLight', em='d')
+        p.torno([(0.095, 0), (0.095, 0.012), (0.05, 0.03), (0.03, 0.05)], 'SteelGrayDark', 14, (x * 0.82, 0, z * 0.82))
+    lado = lambda h0, h1, w, c: p.bloco(-w, h0, -w, w, h1, w, c, 0.008)
+    lado(0.12, 1.8, 0.06, cor)
+    lado(1.7, 3.06, 0.045, 'SteelGrayLight')
+    lado(2.98, 4.22, 0.032, cor)
+    for y, w in ((1.76, 0.075), (3.02, 0.06)):
+        lado(y, y + 0.09, w, 'SteelGrayDark')
+        p.torno([(0.012, w), (0.012, w + 0.05), (0.026, w + 0.052), (0.026, w + 0.066)], 'Red', 8, (0, y + 0.045, 0), 'x', em='d')
+    p.bloco(-0.07, 0.98, 0.05, 0.07, 1.14, 0.09, 'SteelGrayDark', 0.006)
+    for s in (-1, 1): p.torno([(0.07, s * 0.055), (0.07, s * 0.065)], 'SteelGrayDark', 14, (0, 1.06, 0.14), 'x')
+    p.torno([(0.045, -0.055), (0.045, 0.055)], 'SteelGrayLight', 12, (0, 1.06, 0.14), 'x')
+    for s in (-1, 1): p.bloco(s * 0.07 - 0.005, 1.0, 0.05, s * 0.07 + 0.005, 1.12, 0.16, 'SteelGrayDark')
+    p.cano([(0.06, 1.06, 0.14), (0.13, 1.06, 0.14), (0.13, 0.93, 0.18), (0.2, 0.93, 0.18)], 0.009, 'SteelGrayLight', 6, em='d')
+    p.cano([(0.15, 0.93, 0.18), (0.21, 0.93, 0.18)], 0.017, 'Rubber', 8, em='d')
+    p.cano([(0, 1.1, 0.12), (0, 1.85, 0.085), (0, 3.0, 0.066)], 0.005, 'SteelGrayDark', 5, em='d')
+    p.bloco(-0.86, 4.2, -0.035, 0.86, 4.27, 0.035, 'SteelGrayDark', 0.008)
+    for s in (-1, 1): p.barra((s * 0.03, 3.95, 0), (s * 0.42, 4.21, 0), 0.022, 0.022, 'SteelGrayDark')
+    for q in range(4):
+        x = (q - 1.5) * 0.45
+        cabecaRefletor(p, x, 4.48, 0.05, 24, 0.34, 0.27)
+        p.torno([(0.016, 4.265), (0.016, 4.29)], 'SteelGrayLight', 8, (x, 0, 0.03), em='d')
+        p.cano([(x, 4.44, -0.1), (x * 0.9, 4.3, -0.09), (x * 0.4, 4.25, -0.05), (0, 4.2, -0.045)], 0.007, 'Rubber', 5, em='d')
+    p.cano([(0, 4.2, -0.04), (0.03, 3.6, -0.06), (0.02, 2.4, -0.075), (0.03, 1.2, -0.09), (0.12, 0.6, -0.2)], 0.009, 'Rubber', 5, em='d')
+    p.bloco(0.02, 0.5, -0.24, 0.24, 0.76, -0.08, 'SteelGrayDark', 0.012)
+    p.bloco(0.06, 0.55, -0.252, 0.2, 0.71, -0.238, 'Hazard', em='d')
 
 
 @mer('refletor', 0.65, 0.79, 0.65, luz=(0, 0.6, 0.5))
@@ -208,8 +283,19 @@ def cavalete(p, rng, i):
     p.bloco(0.38, 0.93, -0.04, 0.52, 0.99, 0.04, 'ClothBlack')
 
 
-@mer('barreira_concreto', 2.00, 0.64, 1.02)
-def barreiraConcreto(p, rng, i): velha(p, rng, ZM_patio.barreira_concreto, comp=2.0)
+@refaz('barreira_concreto', 2.00, 0.66, 1.03, 'barreira de concreto com faixas, encaixe e alças', familia='meridiano', variantes=2)
+def barreiraConcreto(p, rng, i):
+    perfil = [(-0.31, 0), (0.31, 0), (0.32, 0.015), (0.32, 0.09), (0.3, 0.13), (0.15, 0.36), (0.135, 0.42), (0.098, 0.88), (0.075, 0.915), (-0.075, 0.915), (-0.098, 0.88), (-0.135, 0.42), (-0.15, 0.36), (-0.3, 0.13), (-0.32, 0.09), (-0.32, 0.015)]
+    p.aneis([[(x, y * (0.985 if e else 1), z * (0.95 if e else 1)) for z, y in perfil] for x, e in ((-1.0, 1), (-0.98, 0), (0.98, 0), (1.0, 1))], 'Concrete')
+    incl = lambda y: 0.135 - 0.037 * (y - 0.42) / 0.46
+    for s in (-1, 1):
+        for q in range(5):
+            u = -0.86 + q * 0.38
+            pts = [(u, 0.47), (u + 0.17, 0.47), (u + 0.3, 0.82), (u + 0.13, 0.82)]
+            p.aneis([[(x, y, s * (incl(y) + e)) for x, y in pts] for e in (-0.004, 0.0035)], ('Hazard', 'Red')[i])
+        for x in (-0.5, 0.5): p.bloco(x - 0.13, 0, ordena(s * 0.2, s * 0.323)[0], x + 0.13, 0.075, ordena(s * 0.2, s * 0.323)[1], 'CharLens', em='d')
+        p.bloco(*ordena(s * 0.99, s * 1.0015)[:1], 0.2, -0.045, ordena(s * 0.99, s * 1.0015)[1], 0.8, 0.045, 'ConcreteDark', em='d')
+    for x in (-0.55, 0.55): p.cano([(x - 0.075, 0.9, 0), (x - 0.075, 0.99, 0), (x - 0.03, 1.02, 0), (x + 0.03, 1.02, 0), (x + 0.075, 0.99, 0), (x + 0.075, 0.9, 0)], 0.0125, 'Rust', 6)
 
 
 def telaArame(p, x0, x1, y0, y1, z=0.0, passo=0.2, r=0.0075):
@@ -225,19 +311,25 @@ def telaArame(p, x0, x1, y0, y1, z=0.0, passo=0.2, r=0.0075):
             t += passo
 
 
-@mer('cerca_tela', 3.05, 0.11, 2.30)
+@refaz('cerca_tela', 3.05, 0.11, 2.30, 'módulo de cerca de tela com três postes e arame farpado; uma variante tem placa', variantes=4, familia='meridiano')
 def cercaTela(p, rng, i):
+    claro_ = 'SteelGrayLight'
     for x in (-1.47, 0, 1.47):
-        p.torno([(0.03, 0.0), (0.03, 2.05)], 'SteelGrayLight', 8, (x, 0, 0))
-        p.torno([(0.058, 0), (0.058, 0.03)], 'SteelGrayDark', 8, (x, 0, 0))
-        p.barra((x, 2.03, 0), (x, 2.28, 0.0), 0.03, 0.03, 'SteelGrayLight')
-    for y in (0.1, 1.05, 2.03): p.cano([(-1.5, y, 0), (1.5, y, 0)], 0.02, 'SteelGrayLight', 6)
-    telaArame(p, -1.45, 1.45, 0.1, 2.03)
-    for y in (2.12, 2.2, 2.27):
-        p.cano([(-1.5, y, 0), (1.5, y, 0)], 0.006, 'MetalLight', 4)
-        for q in range(12):
-            x = -1.4 + q * 0.254
-            p.barra((x - 0.02, y - 0.022, -0.014), (x + 0.02, y + 0.022, 0.014), 0.007, 0.007, 'MetalLight')
+        p.torno([(0.052, 0), (0.052, 0.02), (0.031, 0.03), (0.029, 2.02), (0.036, 2.025), (0.036, 2.06), (0.016, 2.075)], claro_, 8, (x, 0, 0))
+        p.bloco(x - 0.012, 2.05, -0.012, x + 0.012, 2.3, 0.012, claro_)
+        for y in (0.42, 0.78, 1.42, 1.76): p.torno([(0.037, y), (0.037, y + 0.022)], 'SteelGrayDark', 8, (x, 0, 0), em='d')
+    for y in (0.1, 1.08, 2.0): p.cano([(-1.5, y, 0), (1.5, y, 0)], 0.019, claro_, 6)
+    telaFina(p, -1.46, 1.46, 0.1, 2.0, 0.0, 0.145, 0.0065)
+    for y in (2.13, 2.205, 2.28): farpado(p, -1.5, 1.5, y, 0.0, 8)
+    if i == 3:
+        for s in (-1, 1):
+            with p.frame(0.735, 0, 0, 0 if s > 0 else 180):
+                chapaR(p, 0, 1.4, 0.014, 0.62, 0.014, 0.44, 0.03, 'EyeWhite', 0.003, 2, eixo='z', liso=False)
+                p.bloco(-0.28, 1.47, 0.026, 0.28, 1.59, 0.0305, 'HullRed')
+                p.texto('PERIGO', (0, 1.53, 0.033), 0.075, 'EyeWhite', em='d', largura=0.44)
+                p.texto('NÃO ENTRE', (0, 1.375, 0.03), 0.06, 'Rubber', em='d', largura=0.46)
+                p.bloco(-0.17, 1.26, 0.026, 0.17, 1.275, 0.0295, 'Rubber', em='d')
+                parafs(p, quatro(0, 1.4, 0.028, 0.28, 0.19), 0.011, 'SteelGrayDark')
 
 
 @mer('portao_tela', 3.01, 0.13, 2.30, frente=0.5)

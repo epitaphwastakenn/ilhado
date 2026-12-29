@@ -1,5 +1,6 @@
 from OFICINA_mer_base import *
 from OFICINA_acervo_forma_casa import *
+from OFICINA_acervo_ferragem import refaz, venezianas, dobradica, puxador, chapaR
 
 
 @mer('beliche_aco', 2.07, 1.15, 1.77, frente=0.7, variantes=2)
@@ -9,8 +10,33 @@ def belicheAco(p, rng, i):
     for v in {v for f in p.k.bm.faces if f.material_index == manta for v in f.verts}: v.co.y -= 0.005
 
 
-@mer('armario_vestiario', 0.88, 0.54, 1.92, frente=0.7, variantes=2)
-def armarioVestiario(p, rng, i): velha(p, rng, ZM_moveis.armario_metal, n=2, portas='ff', cor=('LabTeal', 'JumpOrange')[i], numero=1 + i * 2)
+@refaz('armario_vestiario', 0.88, 0.54, 1.92, 'armário de vestiário com duas portas, venezianas e cadeado', frente=0.7, variantes=4, familia='meridiano')
+def armarioVestiario(p, rng, i):
+    cor, lado = (('LabTeal', 'VerdigrisDark'), ('JumpOrange', 'RoofTileDark'), ('SteelGrayLight', 'SteelGrayDark'), ('RoofBlue', 'BossReserved05'))[i]
+    for x in (-0.4, 0.4):
+        for z in (-0.215, 0.19): p.bloco(x - 0.022, 0, z - 0.022, x + 0.022, 0.1, z + 0.022, 'SteelGrayDark')
+    p.bloco(-0.43, 0.09, -0.25, 0.43, 1.88, 0.22, cor, 0.008)
+    p.prisma([(-0.255, 1.875), (0.245, 1.875), (0.245, 1.893), (-0.255, 1.92)], 'x', -0.44, 0.44, lado)
+    p.bloco(-0.42, 0.12, 0.215, 0.42, 1.865, 0.2235, 'CharLens')
+    for s in (-1, 1):
+        x = s * 0.212
+        chapaR(p, x, 0.993, 0.222, 0.414, 0.02, 1.73, 0.012, cor, 0.006, 2, eixo='z')
+        z = 0.242
+        for y0 in (1.52, 0.22): venezianas(p, x - 0.12, x + 0.12, y0, y0 + 0.19, z, 5, cor, lado)
+        p.bloco(x - 0.15, 0.5, z - 0.003, x + 0.15, 0.506, z + 0.003, lado, em='d')
+        p.bloco(x - 0.15, 1.38, z - 0.003, x + 0.15, 1.386, z + 0.003, lado, em='d')
+        p.bloco(x - 0.045, 1.42, z - 0.002, x + 0.045, 1.48, z + 0.005, 'EyeWhite', em='d')
+        p.texto('%02d' % (1 + i * 2 + (s < 0)), (x, 1.45, z + 0.0065), 0.036, 'Rubber', em='d')
+        h = x - s * 0.155
+        chapaR(p, h, 0.98, z - 0.002, 0.045, 0.01, 0.19, 0.012, 'MetalLight', 0.003, 2, eixo='z', liso=False)
+        puxador(p, h, 1.02, z + 0.008, 0.075, 'SteelGrayDark', True, 0.006, 0.02)
+        for y in (0.3, 0.98, 1.68): dobradica(p, x + s * 0.212, y, z - 0.006, lado, 0.08, 0.008)
+        if (i + s) % 2 or i == 3:
+            p.cano([(h - 0.012, 0.935, z + 0.012), (h - 0.012, 0.96, z + 0.012), (h + 0.012, 0.96, z + 0.012), (h + 0.012, 0.935, z + 0.012)], 0.003, 'MetalLight', 5, 0.008, em='d')
+            p.bloco(h - 0.02, 0.9, z + 0.004, h + 0.02, 0.938, z + 0.021, 'Brass', 0.006, em='d')
+    p.bloco(-0.0045, 0.13, 0.22, 0.0045, 1.86, 0.236, lado)
+    if i == 1: p.bloco(0.13, 1.1, 0.241, 0.29, 1.3, 0.2445, 'Paper', em='d')
+    if i in (0, 2): p.bloco(-0.3, 1.12, 0.241, -0.18, 1.24, 0.2445, 'Hazard', em='d')
 
 
 @mer('banco_vestiario', 1.60, 0.39, 0.45)

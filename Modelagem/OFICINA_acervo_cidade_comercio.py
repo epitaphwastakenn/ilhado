@@ -1,6 +1,7 @@
 from OFICINA_mer_base import *
 import OFICINA_mer_base as base
 from OFICINA_acervo_forma_casa import *
+from OFICINA_acervo_ferragem import refaz, oval, antenaEspinha
 
 
 def pes(p, w, d, h, cor, g=0.05, recuo=0.03):
@@ -1161,14 +1162,25 @@ def arCondicionado(p, rng, i):
     for s in (-1, 1): p.barra((s * 0.25, 0.03, 0.36), (s * 0.25, 0.0, 0.0), 0.03, 0.03, 'MetalDark')
 
 
-@mer('com_antena', 1.04, 1.44, 3.02, solido=[(-0.05, 0, -0.05, 0.05, 3.0, 0.05)])
+@refaz('com_antena', 1.06, 1.46, 3.06, 'antena de TV alta com estais', centra='', solido=[(-0.05, 0, -0.05, 0.05, 3.0, 0.05)], familia='meridiano', variantes=2)
 def antenaTv(p, rng, i):
-    p.torno([(0.09, 0), (0.09, 0.03), (0.022, 0.05), (0.022, 3.02)], 'MetalLight', 8)
-    p.barra((0, 2.85, -0.72), (0, 2.85, 0.72), 0.03, 0.03, 'MetalLight')
-    for k in range(7): p.barra((-0.52 + k * 0.045, 2.88, -0.68 + k * 0.22), (0.52 - k * 0.045, 2.88, -0.68 + k * 0.22), 0.016, 0.016, 'MetalLight')
+    p.torno([(0.1, 0), (0.1, 0.014), (0.034, 0.02), (0.034, 0.16), (0.022, 0.17), (0.022, 1.7), (0.027, 1.705), (0.027, 1.78), (0.018, 1.785), (0.017, 3.0), (0.008, 3.04)], 'SteelGrayLight', 8)
+    antenaEspinha(p, 2.84, -0.7, 0.7, 8, 0.5, 0.2, 'SteelGrayLight')
+    antenaEspinha(p, 2.42, -0.36, 0.42, 5, 0.26, 0.14, 'SteelGrayLight')
+    for y in (2.84, 2.42): p.bloco(-0.03, y - 0.04, -0.034, 0.03, y + 0.03, 0.034, 'SteelGrayDark')
+    p.torno([(0.032, 2.0), (0.045, 2.01), (0.045, 2.025), (0.03, 2.035)], 'SteelGrayDark', 8)
     for k in range(3):
         a = math.tau * k / 3 + 0.5
-        p.cano([(0, 2.0, 0), (math.cos(a) * 0.42, 0.01, math.sin(a) * 0.42)], 0.006, 'MetalDark', 4)
+        u, v = math.cos(a), math.sin(a)
+        p.cano([(u * 0.04, 2.015, v * 0.04), (u * 0.44, 0.05, v * 0.44)], 0.0055, 'MetalDark', 5)
+        p.torno([(0.035, 0), (0.035, 0.01), (0.014, 0.018), (0.012, 0.06)], 'SteelGrayDark', 8, (u * 0.44, 0, v * 0.44))
+    if i:
+        with p.frame(0, 1.35, 0.03, 0, -30):
+            p.torno([(0.04, 0.02), (0.18, 0.05), (0.3, 0.12), (0.305, 0.13), (0.18, 0.066), (0.04, 0.036)], 'EyeWhite', 18, (0, 0, 0), 'z')
+            for g in (0, 120, 240): p.cano([(math.cos(math.radians(g)) * 0.28, math.sin(math.radians(g)) * 0.28, 0.115), (0, 0, 0.34)], 0.006, 'SteelGrayDark', 5, em='d')
+            p.torno([(0.035, 0.31), (0.035, 0.38), (0.02, 0.39)], 'SteelGrayDark', 10, (0, 0, 0), 'z')
+        p.bloco(-0.035, 1.3, -0.035, 0.035, 1.42, 0.07, 'SteelGrayDark', 0.006)
+    p.cano([(0.01, 2.82, -0.5), (0.026, 2.7, -0.1), (0.026, 1.9, 0.015), (0.03, 0.2, 0.02), (0.12, 0.012, 0.06)], 0.006, 'Rubber', 5, em='d')
 
 
 @fino('com_caixa_dagua', 1.68, 1.68, 1.76, variantes=2, familia='meridiano', fora=True)

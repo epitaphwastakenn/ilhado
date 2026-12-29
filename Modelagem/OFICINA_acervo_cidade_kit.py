@@ -86,18 +86,18 @@ def centraliza(p, onde, eixos):
         for v in bm.verts: v.co += Vector((dx, dy, dz))
 
 
-def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='cidade', variantes=1, fora=False, solido='caixa', depois=None, brilho=None, **op):
+def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='cidade', variantes=1, fora=False, solido='caixa', depois=None, brilho=None, classe=None, **op):
     eixos = centra if centra is not None else 'xyz' if solido == 'caixa' or solido is None else ''
     def guarda(faz):
         def desenhaCid(b, i=0, **variacao):
             chave = (nome, i, tuple(sorted((n, str(v)) for n, v in variacao.items())))
             if chave not in guardados:
                 antes = len(Kit.solids)
-                p = Objeto()
+                p = (classe or Objeto)()
                 faz(p, random.Random(i * 7919 + sum(ord(c) * (q + 3) for q, c in enumerate(nome))), i, **variacao)
                 del Kit.solids[antes:]
                 if eixos: centraliza(p, onde, eixos)
-                if onde == 'chao': sem_avesso(p)
+                if onde == 'chao': sem_avesso(p, 0.005 if classe else 0.45)
                 guardados[chave] = guardaMolde(p)
             poeMolde(b, guardados[chave], fora)
             if depois: depois(b, i)

@@ -1,9 +1,39 @@
 from OFICINA_mer_base import *
 from OFICINA_acervo_forma_casa import *
+from OFICINA_acervo_ferragem import refaz, ordena, paraf, puxador, etiqueta, chapaR, onda
 
 
-@mer('mesa_escritorio', 1.50, 0.75, 0.75, tampos=[(0.75, -0.7, 0.7, -0.32, 0.32)], frente=0.8, variantes=2)
-def mesaEscritorio(p, rng, i): velha(p, rng, ZM_moveis.mesa_escritorio, cor='SteelGrayLight' if i == 0 else 'PlasterMint', tampo='WoodLight' if i == 0 else 'PlasterWhite', itens=(), aberta=9, lado=1 - 2 * i)
+@refaz('mesa_escritorio', 1.50, 0.75, 0.75, 'mesa de aço de escritório com gaveteiro; quem senta fica em +z', tampos=[(0.75, -0.7, 0.7, -0.32, 0.32)], frente=0.8, variantes=4, familia='meridiano')
+def mesaEscritorio(p, rng, i):
+    cor, escuro_, tampo = (('SteelGrayLight', 'SteelGrayDark', 'WoodLight'), ('DeepSkin', 'DeepSkinDark', 'EyeWhite'), ('OliveLight', 'OliveDark', 'WoodDark'), ('KhakiLight', 'KhakiDark', 'WoodLight'))[i]
+    s = 1 if i % 2 else -1
+    chapaR(p, 0, 0.717, 0, 1.5, 0.033, 0.75, 0.03, tampo, 0.007, 3)
+    p.bloco(-0.735, 0.692, -0.36, 0.735, 0.719, 0.36, 'MetalLight')
+    a, c = ordena(s * 0.27, s * 0.715)
+    m = (a + c) / 2
+    p.bloco(a, 0.06, -0.335, c, 0.694, 0.325, cor, 0.008)
+    p.bloco(a + 0.025, 0, -0.3, c - 0.025, 0.064, 0.29, 'SteelGrayDark')
+    for y0, y1 in ((0.075, 0.345), (0.353, 0.512), (0.52, 0.68)):
+        chapaR(p, m, (y0 + y1) / 2, 0.323, c - a - 0.03, 0.02, y1 - y0, 0.012, cor, 0.005, 1, eixo='z', liso=False)
+        puxador(p, m, y1 - 0.075, 0.343, 0.13, 'MetalLight', r=0.006, sai=0.022)
+        etiqueta(p, m, y1 - 0.034, 0.343, 0.085, 0.034)
+    p.torno([(0.011, 0), (0.011, 0.006)], 'Brass', 8, (c - 0.05, 0.655, 0.342), 'z', em='d')
+    for x in (a, c):
+        t = 1 if x == c else -1
+        p.bloco(*ordena(x - t * 0.002, x + t * 0.006)[:1], 0.13, -0.27, ordena(x - t * 0.002, x + t * 0.006)[1], 0.62, 0.26, cor, 0.006)
+    x = -s * 0.7
+    for z in (-0.29, 0.27):
+        p.bloco(x - 0.018, 0.035, z - 0.022, x + 0.018, 0.694, z + 0.022, escuro_, 0.006)
+        p.torno([(0.026, 0), (0.026, 0.012), (0.01, 0.018), (0.01, 0.05)], 'Rubber', 10, (x, 0, z), em='d')
+    p.bloco(x - 0.018, 0.045, -0.3, x + 0.018, 0.085, 0.28, escuro_, 0.006)
+    p.bloco(x - 0.006, 0.09, -0.28, x + 0.006, 0.69, 0.26, cor)
+    x0, x1 = ordena(-s * 0.69, s * 0.275)
+    p.bloco(x0, 0.26, -0.33, x1, 0.694, -0.314, cor)
+    for y in (0.34, 0.44, 0.54): p.bloco(x0 + 0.06, y, -0.337, x1 - 0.06, y + 0.045, -0.328, escuro_, em='d')
+    x0, x1 = ordena(-s * 0.66, s * 0.255)
+    p.bloco(x0, 0.63, -0.1, x1, 0.694, 0.3, escuro_)
+    chapaR(p, (x0 + x1) / 2, 0.66, 0.298, x1 - x0, 0.018, 0.062, 0.01, cor, 0.004, 1, eixo='z', liso=False)
+    p.bloco((x0 + x1) / 2 - 0.09, 0.633, 0.314, (x0 + x1) / 2 + 0.09, 0.641, 0.328, 'MetalLight', em='d')
 
 
 @mer('cadeira_escritorio', 0.65, 0.61, 0.96, centra='y', variantes=3)
@@ -31,8 +61,27 @@ def cadeiraSimples(p, rng, i):
     p.cano([(-0.196, 0.18, -0.193), (0.196, 0.18, -0.193)], 0.008, tubo, 8)
 
 
-@mer('arquivo_aco', 0.46, 0.65, 1.32, tampos=[(1.32, -0.2, 0.2, -0.27, 0.25)], frente=0.7, variantes=2)
-def arquivoAco(p, rng, i): velha(p, rng, ZM_sala.arquivo_gaveta, cor=('ClothKhaki', 'SteelGrayLight')[i], abertas=(None,))
+@refaz('arquivo_aco', 0.46, 0.68, 1.32, 'arquivo de aço de quatro gavetas', tampos=[(1.32, -0.2, 0.2, -0.27, 0.25)], frente=0.7, variantes=4, familia='meridiano')
+def arquivoAco(p, rng, i):
+    cor, lado = (('KhakiLight', 'KhakiDark'), ('SteelGrayLight', 'SteelGrayDark'), ('OliveLight', 'OliveDark'), ('WinterShade', 'SteelGrayLight'))[i]
+    p.bloco(-0.215, 0, -0.29, 0.215, 0.05, 0.25, 'SteelGrayDark')
+    p.bloco(-0.23, 0.045, -0.31, 0.23, 1.302, 0.285, cor, 0.008)
+    p.bloco(-0.222, 1.296, -0.302, 0.222, 1.32, 0.29, cor, 0.008)
+    p.bloco(-0.212, 0.06, 0.28, 0.212, 1.285, 0.288, 'SteelGrayDark')
+    for s in (-1, 1): p.bloco(*ordena(s * 0.226, s * 0.235)[:1], 0.12, -0.25, ordena(s * 0.226, s * 0.235)[1], 1.24, 0.22, cor, 0.006)
+    for q in range(4):
+        y = 0.066 + q * 0.305
+        sai = 0.035 if i == 1 and q == 2 else 0.0
+        if sai: p.bloco(-0.2, y + 0.02, 0.28, 0.2, y + 0.2, 0.325, 'SteelGrayDark')
+        chapaR(p, 0, y + 0.149, 0.286 + sai, 0.42, 0.022, 0.296, 0.012, cor, 0.006, 2, eixo='z')
+        z = 0.308 + sai
+        p.bloco(-0.17, y + 0.03, z - 0.002, 0.17, y + 0.034, z + 0.002, lado, em='d')
+        p.bloco(-0.17, y + 0.262, z - 0.002, 0.17, y + 0.266, z + 0.002, lado, em='d')
+        p.prisma([(z - 0.003, y + 0.118), (z + 0.026, y + 0.112), (z + 0.03, y + 0.096), (z + 0.022, y + 0.094), (z + 0.018, y + 0.104), (z - 0.003, y + 0.106)], 'x', -0.062, 0.062, 'MetalLight')
+        etiqueta(p, 0, y + 0.19, z, 0.11, 0.05)
+        p.bloco(0.085, y + 0.098, z - 0.002, 0.107, y + 0.118, z + 0.01, 'SteelGrayDark', em='d')
+    p.torno([(0.012, 0), (0.012, 0.008), (0.009, 0.011)], 'Brass', 10, (0.17, 1.255, 0.286), 'z', em='d')
+    if i in (0, 2): p.bloco(-0.2375, 0.8, -0.1, -0.234, 0.98, 0.06, 'Paper', em='d')
 
 
 def caixaArquivo(p, x, y, z, cor, w=0.09, h=0.29, d=0.26):
@@ -85,9 +134,30 @@ def quadroAvisos(p, rng, i):
                 p.torno([(0.011, 0.0), (0.009, 0.022)], ('HullRed', 'MechaYellow', 'ClothBlue')[q % 3], 8, (0, 0, -c * 0.45))
 
 
-@mer('quadro_negro', 2.40, 0.11, 1.22, onde='parede', solido=None)
+@refaz('quadro_negro', 2.44, 0.14, 1.26, 'lousa com moldura, calha, giz, apagador e anotações', onde='parede', solido=None, familia='meridiano')
 def quadroNegro(p, rng, i):
-    velha(p, rng, ZM_sala.quadro_negro, textos=None, conteudo='limpo')
+    p.bloco(-1.17, 0.07, 0.006, 1.17, 1.22, 0.025, 'TrinitDark')
+    for y0, y1 in ((0.04, 0.1), (1.19, 1.25)): p.bloco(-1.21, y0, 0, 1.21, y1, 0.042, 'WoodDark', 0.009)
+    for s in (-1, 1): p.bloco(ordena(s * 1.15, s * 1.21)[0], 0.095, 0, ordena(s * 1.15, s * 1.21)[1], 1.195, 0.04, 'WoodDark', 0.009)
+    for x in (-1.18, 1.18):
+        for y in (0.07, 1.22): paraf(p, x, y, 0.042, 0.009, 'Brass')
+    p.prisma([(0.035, 0.04), (0.12, 0.02), (0.13, 0.024), (0.13, 0.042), (0.122, 0.042), (0.115, 0.034), (0.035, 0.054)], 'x', -0.72, 0.72, 'WoodLight')
+    for x in (-0.6, 0, 0.6): p.prisma([(0.0, 0.0), (0.02, 0.0), (0.1, 0.022), (0.0, 0.045)], 'x', x - 0.012, x + 0.012, 'WoodDark')
+    for x, c, g in ((-0.42, 'EyeWhite', 4), (-0.32, 'EyeWhite', -8), (-0.2, 'MechaYellow', 3), (0.34, 'ClothPink', 6)):
+        with p.frame(x, 0.0535, 0.085, g, 12): p.torno([(0.0065, -0.035), (0.0065, 0.035)], c, 8, (0, 0, 0), 'x')
+    with p.frame(0.1, 0.046, 0.085, 4, 12):
+        p.bloco(-0.07, 0, -0.024, 0.07, 0.018, 0.024, 'ClothGray')
+        p.bloco(-0.07, 0.018, -0.024, 0.07, 0.04, 0.024, 'WoodLight', 0.007)
+    giz = lambda pts, cor='EyeWhite', r=0.0045: p.cano([(x, y, 0.0275) for x, y in pts], r, cor, 4, achata=0.5, em='d')
+    p.texto('ESCALA DA NOITE', (-0.52, 1.07, 0.0275), 0.075, 'EyeWhite', em='d', largura=0.95)
+    giz([(-0.98, 1.0), (-0.5, 1.004), (-0.06, 1.0)], 'MechaYellow')
+    for q, (a, h) in enumerate((('FAROL', '18 H'), ('CAIS', '20 H'), ('RONDA', '23 H'), ('RÁDIO', '02 H'))):
+        p.texto(a, (-0.3, 0.88 - q * 0.15, 0.0275), 0.055, 'EyeWhite', em='d', largura=0.32)
+        p.texto(h, (-0.84, 0.88 - q * 0.15, 0.0275), 0.055, 'MechaYellow' if q == 3 else 'EyeWhite', em='d', largura=0.26)
+    giz([(0.2, 0.42), (0.2, 1.06)])
+    giz([(0.3, 0.55), (0.42, 0.72), (0.4, 0.88), (0.56, 1.0), (0.78, 0.96), (0.95, 0.82), (0.9, 0.64), (0.72, 0.5), (0.5, 0.46), (0.3, 0.55)])
+    giz([(0.36, 0.6), (0.55, 0.7), (0.7, 0.66), (0.88, 0.76)], 'MechaYellow', 0.007)
+    for a, c in (((0.72, 0.8), (0.78, 0.86)), ((0.78, 0.8), (0.72, 0.86))): giz([a, c], 'ClothPink', 0.006)
 
 
 @mer('quadro_branco', 1.80, 0.09, 1.13, onde='parede', solido=None)

@@ -1,6 +1,7 @@
 from OFICINA_acervo_cidade_kit import *
 from ZONAS_carros import carcaca
 from OFICINA_acervo_forma_casa import *
+from OFICINA_acervo_ferragem import refaz, ordena, parafs, quatro, venezianas, dobradica, puxador, etiqueta, oval, manometro, argolaCano, chapaR
 
 
 def camaDe(p, w, z0, z1, y, alto, lencol, coberta_, listra, ate, travesseiros, caida=0.3):
@@ -95,18 +96,51 @@ def mesaCartas(p, rng, i):
     p.bloco(0.2, 0.948, 0.36, 0.78, 0.957, 0.41, 'Brass')
 
 
-@cid('console_ponte', 2.48, 0.74, 1.34, 'console da ponte com radar, medidores e microfone; operador em +z')
+@refaz('console_ponte', 2.50, 0.80, 1.36, 'console da ponte com radar, telégrafo, medidores e microfone; operador em +z')
 def consolePonte(p, rng, i):
-    p.bloco(-1.22, 0, -0.36, 1.22, 0.78, 0.2, 'VerdigrisDark', 0.02)
-    p.prisma([(-0.37, 0.78), (0.37, 0.78), (0.37, 0.86), (-0.1, 1.05), (-0.1, 1.3), (-0.37, 1.3)][::-1], 'x', -1.24, 1.24, 'VerdigrisDark')
-    for x in (-0.85, 0.85):
-        p.torno([(0.17, -0.1), (0.2, -0.09), (0.2, -0.05), (0.165, -0.03)], 'SteelGrayDark', 12, (x, 1.14, 0), 'z')
-        p.torno([(0.165, -0.045), (0.16, -0.035)], 'LumeTeal' if x > 0 else 'DeepBlack', 12, (x, 1.14, 0), 'z', em='g' if x > 0 else 'k')
-    for q in range(5): p.torno([(0.07, -0.1), (0.075, -0.09), (0.075, -0.075), (0.06, -0.07)], 'EyeWhite', 8, (-0.42 + q * 0.21, 1.18, 0), 'z')
-    with p.frame(0, 0.955, 0.13, 0, 22):
-        for q in range(14): p.torno([(0.016, 0), (0.016, 0.03)], ('HullRed', 'Hazard', 'PaintGreen', 'EyeWhite')[q % 4], 5, (-0.95 + (q % 7) * 0.3, 0, -0.07 + (q // 7) * 0.14))
-        for q in (-0.35, 0.1, 0.55): p.cano([(q, 0, 0.02), (q, 0.14, 0.05)], 0.012, inox, 6)
-    p.cano([(-0.2, 1.3, -0.25), (-0.2, 1.31, -0.2)], 0.01, 'MetalDark', 6)
+    cor, escura = 'VerdigrisDark', 'TrinitDark'
+    p.bloco(-1.2, 0, -0.34, 1.2, 0.1, 0.12, 'MetalDark')
+    p.prisma([(-0.37, 0.09), (0.16, 0.09), (0.16, 0.7), (0.36, 0.8), (0.36, 0.87), (-0.08, 1.02), (-0.14, 1.3), (-0.17, 1.33), (-0.37, 1.33)], 'x', -1.23, 1.23, cor, encolhe=0.012)
+    for s in (-1, 1): p.prisma([(-0.385, 0.06), (0.17, 0.06), (0.17, 0.69), (0.375, 0.79), (0.375, 0.885), (-0.07, 1.035), (-0.13, 1.315), (-0.165, 1.345), (-0.385, 1.345)], 'x', s * 1.22, s * 1.25, escura)
+    for x in (-0.82, 0.0, 0.82):
+        chapaR(p, x, 0.4, 0.157, 0.72, 0.014, 0.52, 0.03, escura if x else cor, 0.004, 2, eixo='z', liso=False)
+        if x:
+            venezianas(p, x - 0.2, x + 0.2, 0.22, 0.4, 0.171, 5, cor, 'DeepBlack')
+            parafs(p, quatro(x, 0.4, 0.171, 0.32, 0.22), 0.01, inox)
+        else: puxador(p, x + 0.26, 0.42, 0.171, 0.12, 'Brass', True)
+    p.cano([(-1.16, 0.84, 0.35), (-1.16, 0.86, 0.4), (1.16, 0.86, 0.4), (1.16, 0.84, 0.35)], 0.016, 'Brass', 8, 0.03)
+    for x in (-0.58, 0, 0.58): p.cano([(x, 0.84, 0.34), (x, 0.86, 0.4)], 0.012, 'Brass', 6)
+    incl = math.degrees(math.atan2(0.15, 0.44))
+    with p.frame(0, 0.945, 0.14, 0, incl):
+        p.torno([(0.2, -0.01), (0.215, 0.012), (0.205, 0.04), (0.175, 0.05), (0.165, 0.03)], 'SteelGrayDark', 24, (-0.86, 0, 0))
+        p.torno([(0.168, 0.026), (0.16, 0.032)], 'LumeTeal', 24, (-0.86, 0, 0), em='g')
+        for r in (0.055, 0.11): p.torno([(r, 0.03), (r, 0.0345), (r + 0.004, 0.0345), (r + 0.004, 0.03)], 'DeepBlack', 20, (-0.86, 0, 0), tampas=(False, False), em='d')
+        p.barra((-0.86, 0.035, 0), (-0.76, 0.035, -0.11), 0.007, 0.003, 'LichGlow', em='g')
+        for a in range(8): p.torno([(0.011, 0.04), (0.009, 0.06)], ('EyeWhite', 'Hazard')[a % 2], 6, (-0.86 + math.cos(math.tau * a / 8) * 0.192, 0, math.sin(math.tau * a / 8) * 0.192), em='d')
+        for x in (0.34, 0.62):
+            p.torno([(0.085, -0.01), (0.09, 0.0), (0.085, 0.02)], 'Brass', 18, (x, 0, 0.02))
+            for s in (-1, 1): p.torno([(0.1, s * 0.035), (0.105, s * 0.04), (0.1, s * 0.05)], 'Brass', 18, (x, 0.04, 0.02), 'x')
+            p.torno([(0.096, -0.034), (0.096, 0.034)], 'EyeWhite', 18, (x, 0.04, 0.02), 'x')
+            p.cano([(x, 0.05, 0.02), (x, 0.2, 0.07 if x < 0.5 else -0.02), (x, 0.23, 0.08 if x < 0.5 else -0.023)], [0.012, 0.01, 0.01], 'Brass', 8)
+            p.torno([(0.018, 0), (0.025, 0.012), (0.022, 0.035), (0.01, 0.045)], ('Red', 'Rubber')[x > 0.5], 10, (x, 0.22, 0.078 if x < 0.5 else -0.022))
+        for q in range(12):
+            x, z = -0.55 + (q % 6) * 0.115, -0.12 + (q // 6) * 0.075
+            p.torno([(0.018, -0.004), (0.018, 0.006), (0.012, 0.01)], 'SteelGrayDark', 8, (x, 0, z), em='d')
+            if q < 6: p.torno([(0.012, 0.008), (0.006, 0.018)], ('LightBladeRed', 'HotSpark', 'LightBladeGreen')[q % 3], 8, (x, 0, z), em='g')
+            else: p.cano([(x, 0.006, z), (x, 0.035, z + 0.014 * (1 if q % 2 else -1))], 0.005, inox, 5, em='d')
+        p.bloco(-0.56, -0.004, 0.06, 0.08, 0.004, 0.17, escura)
+        for q in range(8): p.bloco(-0.53 + q * 0.077, 0.002, 0.08, -0.475 + q * 0.077, 0.016, 0.145, ('EyeWhite', 'EyeWhite', 'Hazard', 'EyeWhite', 'Red', 'EyeWhite', 'EyeWhite', 'TrinitLight')[q], 0.0, em='d')
+        p.bloco(0.82, -0.004, -0.16, 1.14, 0.012, 0.17, 'WoodDark')
+        p.bloco(0.84, 0.01, -0.14, 1.12, 0.017, 0.15, 'Paper')
+    with p.frame(0, 1.165, -0.108, 0, -12):
+        for q in range(6): manometro(p, -0.52 + q * 0.21, 0, 0, 0.068, -80 + q * 34, 'EyeWhite', 'Brass')
+        for x in (0.82, 1.03): p.torno([(0.075, -0.005), (0.075, 0.012), (0.065, 0.02)], 'SteelGrayDark', 14, (x, 0, 0), 'z')
+        for x in (0.82, 1.03):
+            for r in range(3): p.bloco(x - 0.05, -0.035 + r * 0.028, 0.018, x + 0.05, -0.022 + r * 0.028, 0.0235, 'DeepBlack', em='d')
+        p.bloco(-1.12, -0.07, -0.004, -0.72, 0.075, 0.012, escura, 0.006)
+        p.bloco(-1.08, -0.02, 0.008, -0.86, 0.045, 0.0165, 'LumeTeal', em='g')
+        for x in (-0.82, -0.765): botao(p, x, 0.01, 0.01, 0.018, 'Rubber')
+    p.torno([(0.035, 1.33), (0.035, 1.345), (0.01, 1.352)], 'SteelGrayDark', 12, (-0.3, 0, -0.28))
 
 
 @cid('piano', 1.54, 0.71, 1.30, 'piano de parede; pianista em +z')
@@ -271,13 +305,28 @@ def belicheBordo(p, rng, i):
     p.bloco(-0.9, 0.02, -0.36, 0.9, 0.33, 0.34, 'WoodLight')
 
 
-@cid('armario_tripulante', 0.90, 0.52, 1.90, 'armário de aço de duas portas', variantes=3)
+@refaz('armario_tripulante', 0.90, 0.52, 1.90, 'armário de aço de bordo, portas de canto redondo e alavanca', variantes=3)
 def armarioTripulante(p, rng, i):
-    p.bloco(-0.45, 0, -0.25, 0.45, 1.9, 0.23, ('Verdigris', 'DeepBlue', 'LeadGray')[i], 0.01)
+    cor, porta, fundo = (('VerdigrisDark', 'Verdigris', 'TrinitDark'), ('BossReserved05', 'RoofBlue', 'DeepBlack'), ('LeadGray', 'SteelGrayLight', 'DeepBlack'))[i]
+    p.bloco(-0.41, 0, -0.22, 0.41, 0.09, 0.2, 'SteelGrayDark')
+    p.bloco(-0.445, 0.08, -0.25, 0.445, 1.865, 0.215, cor, 0.012)
+    p.cano([(-0.42, 1.86, 0.19), (-0.42, 1.888, 0.19), (0.42, 1.888, 0.19), (0.42, 1.86, 0.19)], 0.011, inox, 6, 0.02)
+    p.cano([(-0.42, 1.86, -0.22), (-0.42, 1.888, -0.22), (0.42, 1.888, -0.22), (0.42, 1.86, -0.22)], 0.011, inox, 6, 0.02)
     for s in (-1, 1):
-        p.bloco(min(s * 0.01, s * 0.43), 0.08, 0.23, max(s * 0.01, s * 0.43), 1.85, 0.25, ('VerdigrisDark', 'SteelGrayDark', 'SteelGrayDark')[i])
-        p.bloco(s * 0.07 - 0.012, 0.9, 0.25, s * 0.07 + 0.012, 1.05, 0.268, inox)
-        for y in (1.6, 1.66, 1.72): p.bloco(s * 0.22 - 0.1, y, 0.25, s * 0.22 + 0.1, y + 0.02, 0.256, 'DeepBlack')
+        x = s * 0.216
+        chapaR(p, x, 0.97, 0.212, 0.415, 0.006, 1.73, 0.05, fundo, 0.002, 3, eixo='z', liso=False)
+        chapaR(p, x, 0.97, 0.2155, 0.4, 0.0225, 1.71, 0.05, porta, 0.007, 3, eixo='z')
+        z = 0.238
+        venezianas(p, x - 0.11, x + 0.11, 1.52, 1.7, z, 5, porta, fundo)
+        chapaR(p, x, 0.52, z - 0.003, 0.3, 0.008, 0.62, 0.035, cor, 0.004, 2, eixo='z', liso=False)
+        for y in (0.28, 0.97, 1.66):
+            dobradica(p, x + s * 0.2, y, z - 0.004, inox, 0.09, 0.009)
+        h = x - s * 0.145
+        p.torno([(0.027, -0.002), (0.027, 0.008), (0.013, 0.012), (0.013, 0.024)], inox, 12, (h, 1.06, z), 'z', em='d')
+        p.barra((h, 1.075, z + 0.02), (h, 0.95, z + 0.024), 0.02, 0.01, inox, em='k')
+        etiqueta(p, x, 1.4, z, 0.12, 0.05, 'Brass' if i == 0 else 'EyeWhite', False)
+        p.texto(('A', 'B')[s > 0] + str(i + 1), (x, 1.4, z + 0.0075), 0.026, 'Rubber', em='d')
+    if i == 1: p.bloco(0.2, 0.7, 0.244, 0.34, 0.88, 0.2475, 'Paper', em='d')
 
 
 @fino('mala_aberta', 0.84, 0.92, 0.72, 'mala aberta com roupa dobrada saindo; tampa em -z', variantes=3)
@@ -437,14 +486,30 @@ def tamboresTres(p, rng, i):
     for x, z, cor in ((-0.33, -0.3, 'RoofBlue'), (0.33, -0.28, 'HullRed'), (0.02, 0.3, 'PaintGreen')): p.torno([(0.28, 0), (0.29, 0.02), (0.29, 0.3), (0.305, 0.32), (0.29, 0.34), (0.29, 0.87), (0.27, 0.88), (0.27, 0.85)], cor, 12, (x, 0, z))
 
 
-@cid('radar_ponte', 0.67, 0.66, 1.16, 'mesa de radar com tela redonda; operador em +z')
+@refaz('radar_ponte', 0.74, 0.76, 1.28, 'mesa de radar com capuz e tela redonda; operador em +z')
 def radarPonte(p, rng, i):
-    p.bloco(-0.33, 0, -0.32, 0.33, 0.85, 0.28, 'VerdigrisDark', 0.02)
-    with p.frame(0, 0.98, 0, 0, 30):
-        p.torno([(0.33, -0.16), (0.34, 0.0), (0.27, 0.05), (0.25, 0.02)], 'SteelGrayDark', 18)
-        p.torno([(0.25, 0.02), (0.24, 0.03)], 'LumeTeal', 18, em='g')
-        for r in (0.09, 0.17): p.torno([(r, 0.031), (r + 0.006, 0.033), (r + 0.006, 0.031)], 'DeepBlack', 18, tampas=(False, False))
-        p.bloco(-0.004, 0.031, 0, 0.004, 0.035, 0.235, 'LichGlow', em='g')
+    cor, escura = 'VerdigrisDark', 'TrinitDark'
+    p.bloco(-0.3, 0, -0.29, 0.3, 0.08, 0.2, 'MetalDark')
+    q4 = lambda w, d, y, z=0.0: [(a, y, z + c) for a, c in redondo(w, d, 0.05, 2)]
+    p.aneis([q4(0.62, 0.58, 0.07, -0.03), q4(0.62, 0.58, 0.72, -0.03), q4(0.66, 0.62, 0.8, -0.02), q4(0.66, 0.62, 0.88, -0.02)], cor, liso=False)
+    chapaR(p, 0, 0.42, 0.252, 0.46, 0.014, 0.5, 0.03, escura, 0.004, 2, eixo='z', liso=False)
+    venezianas(p, -0.16, 0.16, 0.24, 0.42, 0.266, 5, cor, 'DeepBlack')
+    puxador(p, 0, 0.56, 0.266, 0.16, 'Brass')
+    parafs(p, quatro(0, 0.42, 0.266, 0.2, 0.22), 0.01, inox)
+    with p.frame(0, 0.97, 0.0, 0, 28):
+        p.torno([(0.27, -0.16), (0.32, -0.05), (0.325, 0.02), (0.3, 0.05), (0.27, 0.055), (0.245, 0.02)], 'SteelGrayDark', 26)
+        p.torno([(0.25, 0.018), (0.24, 0.026)], 'LumeTeal', 26, em='g')
+        for r in (0.08, 0.16): p.torno([(r, 0.024), (r, 0.03), (r + 0.005, 0.03), (r + 0.005, 0.024)], 'DeepBlack', 24, tampas=(False, False), em='d')
+        for a in (0, 90): p.barra((-math.cos(math.radians(a)) * 0.235, 0.0275, -math.sin(math.radians(a)) * 0.235), (math.cos(math.radians(a)) * 0.235, 0.0275, math.sin(math.radians(a)) * 0.235), 0.004, 0.003, 'DeepBlack', em='d')
+        p.barra((0, 0.031, 0), (0.15, 0.031, -0.17), 0.009, 0.003, 'LichGlow', em='g')
+        for x, z in ((0.09, -0.1), (-0.12, -0.05), (-0.05, 0.13)): p.torno([(0.012, 0.026), (0.008, 0.0325)], 'LichGlow', 6, (x, 0, z), em='g')
+        aba = lambda y, r: [(math.cos(math.radians(a)) * r, y, -math.sin(math.radians(a)) * r) for a in range(-10, 191, 20)]
+        p.folha([aba(0.04, 0.3), aba(0.1, 0.302), aba(0.165, 0.29)], 'Rubber', 0.01)
+        for a in range(7):
+            g = math.radians(30 + a * 20)
+            p.torno([(0.016, 0.046), (0.015, 0.07), (0.01, 0.075)], ('Rubber', 'EyeWhite', 'Rubber', 'Red', 'Rubber', 'EyeWhite', 'Rubber')[a], 8, (math.cos(g) * 0.288, 0, math.sin(g) * 0.288), em='d')
+    for s in (-1, 1): p.cano([(s * 0.32, 0.76, 0.12), (s * 0.35, 0.79, 0.12), (s * 0.35, 0.79, -0.16), (s * 0.32, 0.76, -0.16)], 0.012, 'Brass', 6, 0.03)
+    p.cano([(-0.2, 0.3, -0.31), (-0.2, 0.3, -0.35), (-0.2, 0.0, -0.35)], 0.018, 'Rubber', 8, 0.03)
 
 
 @cid('corrimao_navio', 1.96, 0.09, 0.05, 'corrimão de corredor; base a 0,9 m', onde='parede', solido=None)
@@ -474,28 +539,57 @@ def carroLona(p, rng, i):
     for z in (-0.95, 0.75): p.cano([(-1.03, 0.05, z), (-0.95, 1.05, z), (-0.6, 1.6, z), (0.6, 1.6, z), (0.95, 1.05, z), (1.03, 0.05, z)], 0.02, 'Hazard', 4)
 
 
-@cid('calha_navio', 1.20, 0.24, 0.14, 'calha de luz de navio, leve', onde='teto', solido=None, luz=(0, -0.4, 0))
+@refaz('calha_navio', 1.20, 0.24, 0.14, 'luminária estanque de navio com difusor e presilhas', onde='teto', solido=None, luz=(0, -0.4, 0))
 def calhaNavio(p, rng, i):
-    p.bloco(-0.6, -0.07, -0.12, 0.6, 0, 0.12, 'SteelGrayLight')
-    p.prisma([(-0.1, -0.07), (0.1, -0.07), (0.06, -0.14), (-0.06, -0.14)], 'x', -0.55, 0.55, 'LabWhite', em='g')
+    for x in (-0.4, 0.4): p.bloco(x - 0.035, -0.014, -0.115, x + 0.035, 0, 0.115, 'SteelGrayDark')
+    p.prisma([(-0.085, -0.01), (0.085, -0.01), (0.112, -0.03), (0.112, -0.06), (-0.112, -0.06), (-0.112, -0.03)], 'x', -0.57, 0.57, 'SteelGrayLight', encolhe=0.008)
+    p.bloco(-0.575, -0.071, -0.118, 0.575, -0.058, 0.118, 'SteelGrayDark')
+    arco = lambda x, e: [(x, -0.07 - 0.066 * e * math.sin(math.pi * q / 7) ** 0.75, math.cos(math.pi * q / 7) * 0.104 * (0.9 + 0.1 * e)) for q in range(8)]
+    p.aneis([arco(-0.562, 0.35), arco(-0.54, 0.9), arco(-0.5, 1), arco(0.5, 1), arco(0.54, 0.9), arco(0.562, 0.35)], 'LabWhite', liso=True, em='g')
+    for x in (-0.46, 0.0, 0.46):
+        for s in (-1, 1):
+            p.bloco(x - 0.014, -0.082, *ordena(s * 0.108, s * 0.12)[:1], x + 0.014, -0.034, ordena(s * 0.108, s * 0.12)[1], 'MetalLight', em='d')
+        p.cano([(x, -0.075, -0.112), *[(x, y - 0.002, z * 1.03) for _, y, z in arco(x, 1)[6:0:-1]], (x, -0.075, 0.112)], 0.004, 'MetalLight', 4, em='d')
+    p.torno([(0.016, 0.565), (0.016, 0.58), (0.022, 0.582), (0.022, 0.594), (0.012, 0.6)], 'Brass', 8, (0, -0.036, 0), 'x', em='d')
+    p.torno([(0.018, -0.565), (0.018, -0.59), (0.01, -0.6)], 'SteelGrayDark', 8, (0, -0.036, 0), 'x', em='d')
 
 
-@cid('caixa_carga', 0.90, 0.90, 0.90, 'caixote de carga leve; não é caixa de saque', tampos=((0.88, -0.4, 0.4, -0.4, 0.4),))
+@refaz('caixa_carga', 0.92, 0.90, 0.90, 'caixote de carga de tábuas com cantoneiras e marca pintada; não é caixa de saque', tampos=((0.9, -0.4, 0.4, -0.4, 0.4),), variantes=3)
 def caixaCarga(p, rng, i):
-    p.bloco(-0.41, 0.03, -0.41, 0.41, 0.85, 0.41, 'PlankLight')
-    for x in (-0.4, 0.4):
-        for z in (-0.4, 0.4): p.bloco(x - 0.05, 0, z - 0.05, x + 0.05, 0.9, z + 0.05, 'WoodDark')
-    for y in (0.0, 0.8):
-        for s in (-0.43, 0.43):
-            p.bloco(-0.35, y, s - 0.018, 0.35, y + 0.1, s + 0.018, 'WoodDark')
-            p.bloco(s - 0.018, y, -0.35, s + 0.018, y + 0.1, 0.35, 'WoodDark')
+    claro_, medio, escuro_ = (('PlankLight', 'LogLight', 'WoodDark'), ('WoodLight', 'PlankLight', 'PlankDark'), ('LogLight', 'PlankLight', 'WoodDark'))[i]
+    p.bloco(-0.395, 0.1, -0.395, 0.395, 0.85, 0.395, 'RootDark')
+    for x in (-1, 1):
+        for z in (-1, 1): p.bloco(ordena(x * 0.39, x * 0.433)[0], 0.086, ordena(z * 0.39, z * 0.433)[0], ordena(x * 0.39, x * 0.433)[1], 0.868, ordena(z * 0.39, z * 0.433)[1], escuro_)
+    for x in (-0.33, 0, 0.33): p.bloco(x - 0.05, 0, -0.43, x + 0.05, 0.085, 0.43, escuro_, 0.007)
+    for g in range(4):
+        with p.frame(0, 0, 0, g * 90):
+            for q in range(5):
+                y = 0.092 + q * 0.156
+                p.bloco(-0.405, y, 0.385, 0.405, y + 0.148, 0.412, (claro_, medio)[(q * 2) % 3 == 0], 0.0)
+            for x in (-0.355, 0.355): p.bloco(x - 0.05, 0.088, 0.41, x + 0.05, 0.87, 0.436, escuro_, 0.007)
+            for y in (0.09, 0.775): p.bloco(-0.304, y, 0.41, 0.304, y + 0.095, 0.434, escuro_, 0.007)
+            if g % 2: p.barra((-0.29, 0.2, 0.42), (0.29, 0.76, 0.42), 0.085, 0.018, escuro_)
+            else:
+                p.texto(('PORTO|COQUEIRO', 'FRAGIL', 'CARGA')[i].split('|')[0], (0, 0.5, 0.4145), 0.085, 'Rubber', em='d', largura=0.46)
+                p.texto(('COQUEIRO', 'LADO P/ CIMA', 'N. 0%d' % (17 + g))[i], (0, 0.375, 0.4145), 0.05, 'Rubber', em='d', largura=0.46)
+            parafs(p, [(s * 0.355, y, 0.436) for s in (-1, 1) for y in (0.14, 0.82)], 0.009, 'SteelGrayDark')
+    for q in range(5): p.bloco(-0.43, 0.86, -0.43 + q * 0.173, 0.43, 0.884, -0.262 + q * 0.173, (claro_, medio)[q % 2])
+    for x in (-0.36, 0.36): p.bloco(x - 0.04, 0.88, -0.41, x + 0.04, 0.9, 0.41, escuro_, 0.006)
+    for x in (-1, 1):
+        for z in (-1, 1):
+            for y in (0.09, 0.8): p.bloco(ordena(x * 0.442, x * 0.35)[0], y, ordena(z * 0.442, z * 0.35)[0], ordena(x * 0.442, x * 0.35)[1], y + 0.065, ordena(z * 0.442, z * 0.35)[1], 'SteelGrayDark')
 
 
-@cid('lampada_bordo', 0.23, 0.22, 0.24, 'tartaruga de convés com grade; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.13, 0.4))
+@refaz('lampada_bordo', 0.23, 0.22, 0.24, 'tartaruga de convés com vidro, aro e grade; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.13, 0.4))
 def lampadaBordo(p, rng, i):
-    p.torno([(0.11, 0), (0.12, 0.05), (0.1, 0.07)], 'SteelGrayDark', 10, (0, 0.13, 0), 'z')
-    p.torno([(0.085, 0.06), (0.085, 0.15), (0.04, 0.2)], 'LureGlow', 8, (0, 0.13, 0), 'z', em='g')
-    p.bloco(-0.012, 0.03, 0.05, 0.012, 0.23, 0.22, 'SteelGrayDark')
+    y, aco_ = 0.12, 'SteelGrayDark'
+    forma = lambda w, h, z: [(a, y + c, z) for a, c, _ in oval(w, h, 0, 14)]
+    p.aneis([forma(0.222, 0.236, 0), forma(0.228, 0.24, 0.006), forma(0.228, 0.24, 0.028), forma(0.206, 0.218, 0.036), forma(0.19, 0.202, 0.06), forma(0.18, 0.192, 0.068), forma(0.158, 0.17, 0.066)], aco_, liso=True)
+    p.aneis([forma(0.162, 0.174, 0.058), forma(0.16, 0.172, 0.1), forma(0.14, 0.15, 0.142), forma(0.09, 0.1, 0.168), forma(0.03, 0.034, 0.176)], 'LureGlow', liso=True, em='g')
+    p.cano(forma(0.186, 0.198, 0.112), 0.0055, aco_, 5, fechado=True)
+    for x in (-0.045, 0.045): p.cano([(x, y - 0.092, 0.064), (x, y - 0.09, 0.115), (x, y - 0.062, 0.172), (x, y, 0.2), (x, y + 0.062, 0.172), (x, y + 0.09, 0.115), (x, y + 0.092, 0.064)], 0.0065, aco_, 5)
+    p.cano([(-0.088, y, 0.064), (-0.086, y, 0.12), (-0.05, y, 0.188), (0.05, y, 0.188), (0.086, y, 0.12), (0.088, y, 0.064)], 0.0065, aco_, 5)
+    parafs(p, quatro(0, y, 0.03, 0.088, 0.09), 0.01, 'MetalLight')
 
 
 @fino('lampada_porao', 0.34, 0.34, 0.60, 'refletor pendurado de porão, com grade', onde='teto', solido=None, luz=(0, -0.7, 0), variantes=2)
@@ -517,11 +611,17 @@ def lampadaPorao(p, rng, i):
     p.cano([(math.cos(math.tau * k / 20) * 0.115, -0.577, math.sin(math.tau * k / 20) * 0.115) for k in range(20)], 0.004, 'SteelGrayLight', 5, fechado=True)
 
 
-@cid('luz_vermelha', 0.2, 0.17, 0.2, 'luz de emergência vermelha com grade; base a 2,2 m', onde='parede', solido=None, luz=(0, 0.1, 0.4))
+@refaz('luz_vermelha', 0.2, 0.17, 0.2, 'luz de emergência vermelha com aro e grade; base a 2,2 m', onde='parede', solido=None, luz=(0, 0.1, 0.4))
 def luzVermelha(p, rng, i):
-    p.bloco(-0.1, 0, 0, 0.1, 0.2, 0.04, 'SteelGrayDark')
-    p.torno([(0.07, 0.04), (0.065, 0.11), (0.03, 0.15)], 'NadirRed', 8, (0, 0.1, 0), 'z', em='g', liso=False)
-    p.bloco(-0.01, 0.02, 0.04, 0.01, 0.18, 0.165, 'SteelGrayDark')
+    c = (0, 0.1, 0)
+    chapaR(p, 0, 0.1, 0, 0.2, 0.034, 0.2, 0.03, 'SteelGrayDark', 0.007, 3, eixo='z')
+    p.torno([(0.09, 0.03), (0.09, 0.044), (0.083, 0.052), (0.07, 0.05)], 'LeadGray', 16, c, 'z')
+    p.torno([(0.068, 0.045), (0.069, 0.082), (0.058, 0.118), (0.034, 0.138), (0.008, 0.143)], 'NadirRed', 14, c, 'z', em='g')
+    argolaCano(p, (0, 0.1, 0.09), 0.079, 0.005, 'MetalLight', 'z', 14, 5)
+    for a in (0, 60, 120):
+        u, v = math.cos(math.radians(a)), math.sin(math.radians(a))
+        p.cano([(u * r, 0.1 + v * r, z) for r, z in ((-0.081, 0.046), (-0.079, 0.095), (-0.06, 0.136), (-0.02, 0.158), (0.02, 0.158), (0.06, 0.136), (0.079, 0.095), (0.081, 0.046))], 0.005, 'MetalLight', 5)
+    parafs(p, quatro(0, 0.1, 0.034, 0.081, 0.081), 0.009, 'MetalLight')
 
 
 def carroAmarrado(b, i=0, modelo='carro'):

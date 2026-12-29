@@ -1,5 +1,6 @@
 from OFICINA_acervo_cidade_kit import *
 from OFICINA_acervo_forma_casa import *
+from OFICINA_acervo_ferragem import refaz, venezianas, puxador, chapaR
 
 tecidos = ((('Verdigris', 'VerdigrisDark'), ('CopperWorn', 'DesertVarnish'), ('KhakiLight', 'KhakiDark')))
 
@@ -379,18 +380,25 @@ def geladeiraCidade(p, rng, i):
     p.bloco(-0.17, 1.63, 0.049, 0.03, 1.7, 0.0565, 'WoodDark')
 
 
-@cid('microondas', 0.50, 0.41, 0.30, 'forno de micro-ondas de botão', onde='tampo')
+@refaz('microondas', 0.52, 0.44, 0.31, 'forno de micro-ondas de botão', onde='tampo')
 def microondas(p, rng, i):
     for x in (-0.2, 0.2):
-        for z in (-0.13, 0.13): p.torno([(0.015, 0), (0.015, 0.02)], 'Rubber', 8, (x, 0, z))
-    p.bloco(-0.25, 0.015, -0.18, 0.25, 0.3, 0.17, 'SteelGrayDark', 0.01)
-    p.bloco(-0.12, 0.03, 0.168, 0.245, 0.29, 0.19, 'ClothBlack', 0.008)
-    p.bloco(-0.07, 0.065, 0.188, 0.2, 0.255, 0.1945, 'CharLens')
-    alca(p, -0.095, 0.16, 0.19, 0.18, inox, True, 0.008, 0.025)
-    p.bloco(-0.245, 0.03, 0.168, -0.125, 0.29, 0.186, inox, 0.006)
-    p.bloco(-0.23, 0.23, 0.185, -0.14, 0.27, 0.191, 'ClothBlack')
-    p.texto('12:30', (-0.185, 0.25, 0.1925), 0.024, 'LightBladeGreen', em='g')
-    for y in (0.18, 0.1): botao(p, -0.185, y, 0.185, 0.026, 'ClothBlack')
+        for z in (-0.14, 0.13): p.torno([(0.018, 0), (0.016, 0.022)], 'Rubber', 10, (x, 0, z))
+    chapaR(p, 0, 0.018, -0.01, 0.5, 0.282, 0.36, 0.018, 'WinterShade', 0.007, 2)
+    chapaR(p, 0.062, 0.16, 0.168, 0.37, 0.022, 0.268, 0.014, 'Rubber', 0.005, 2, eixo='z')
+    chapaR(p, 0.066, 0.165, 0.187, 0.27, 0.006, 0.17, 0.02, 'CharLens', 0.002, 2, eixo='z', liso=False)
+    for y in (0.115, 0.14, 0.165, 0.19, 0.215): p.bloco(-0.05, y - 0.0012, 0.191, 0.182, y + 0.0012, 0.1942, 'DeepBlue', em='d')
+    puxador(p, -0.098, 0.16, 0.19, 0.18, 'SteelGrayLight', True, 0.007, 0.024)
+    chapaR(p, -0.187, 0.16, 0.168, 0.118, 0.016, 0.268, 0.012, 'SteelGrayLight', 0.004, 2, eixo='z')
+    p.bloco(-0.236, 0.245, 0.182, -0.138, 0.28, 0.187, 'DeepBlack')
+    p.texto('12:30', (-0.187, 0.262, 0.1885), 0.021, 'LightBladeGreen', em='g', largura=0.078)
+    for y in (0.195, 0.125):
+        p.torno([(0.029, 0), (0.029, 0.003)], 'EyeWhite', 14, (-0.187, y, 0.184), 'z', em='d')
+        p.torno([(0.022, 0.002), (0.022, 0.016), (0.018, 0.02)], 'Rubber', 14, (-0.187, y, 0.184), 'z')
+        p.bloco(-0.189, y, 0.2035, -0.185, y + 0.018, 0.2055, 'EyeWhite', em='d')
+    chapaR(p, -0.187, 0.06, 0.183, 0.09, 0.006, 0.032, 0.006, 'EyeWhite', 0.0015, 1, 'd', 'z', False)
+    with p.frame(0, 0, -0.193, 180): venezianas(p, -0.18, 0.04, 0.18, 0.26, 0, 4, 'WinterShade', 'CharLens')
+    p.cano([(0.19, 0.06, -0.185), (0.19, 0.05, -0.21), (0.19, 0.012, -0.212)], 0.007, 'Rubber', 6, em='d')
 
 
 @cid('maquina_lavar', 0.62, 0.61, 1.12, 'lavadora de abrir por cima', tampos=[(1.0, -0.26, 0.26, -0.1, 0.24)], frente=0.6, variantes=2)

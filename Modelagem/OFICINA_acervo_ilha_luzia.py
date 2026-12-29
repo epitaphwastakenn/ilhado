@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_ferragem import refaz, paraf, quatro
 
 ouro, velho, cal = 'Gold', 'AgedGold', 'PlasterWhite'
 
@@ -227,28 +228,47 @@ def confessionario(p, rng, i):
     p.bloco(-0.33, 0.14, -0.46, 0.34, 0.56, 0.1, 'WoodLight', 0.01)
 
 
-@cid('lz_lampiao', 0.35, 0.84, 0.90, 'lampião de parede em braço de ferro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.42, 0.66), brilho=('TorchGlow', 10.0, 2.0), fora=True)
+@refaz('lz_lampiao', 0.40, 0.88, 1.02, 'lampião de parede em braço de ferro; base a 2,3 m', onde='parede', solido=None, luz=(0, 0.42, 0.66), brilho=('TorchGlow', 10.0, 2.0), fora=True)
 def lampiao(p, rng, i):
-    p.bloco(-0.06, 0.1, 0, 0.06, 0.95, 0.03, 'MetalDark', 0.0)
-    p.cano([(0, 0.86, 0.02), (0, 1.0, 0.35), (0, 0.92, 0.66)], 0.022, 'MetalDark', 6, 0.12)
-    p.cano([(0, 0.35, 0.02), (0, 0.5, 0.3), (0, 0.93, 0.42)], 0.016, 'MetalDark', 5, 0.1)
+    p.prisma([(-0.05, 0.12), (0, 0.06), (0.05, 0.12), (0.05, 0.96), (0, 1.02), (-0.05, 0.96)], 'z', 0, 0.024, 'MetalDark')
+    for y in (0.16, 0.92): p.torno([(0.016, 0.02), (0.012, 0.034)], 'SteelGrayDark', 8, (0, y, 0), 'z', em='d')
+    p.cano([(0, 0.84, 0.015), (0, 0.98, 0.12), (0, 1.0, 0.36), (0, 0.98, 0.6), (0, 0.93, 0.67), (0, 0.87, 0.66)], 0.018, 'MetalDark', 8, 0.08)
+    p.cano([(0, 0.28, 0.02), (0, 0.38, 0.2), (0, 0.6, 0.34), (0, 0.8, 0.38), (0, 0.985, 0.42)], 0.013, 'MetalDark', 6, 0.08)
+    rolo = lambda cy, cz, r, g0, sinal: [(0, cy + math.sin(math.radians(g0 + sinal * a)) * r * (1 - a / 560), cz + math.cos(math.radians(g0 + sinal * a)) * r * (1 - a / 560)) for a in range(0, 450, 50)]
+    p.cano(rolo(0.853, 0.16, 0.125, 90, 1), 0.009, 'MetalDark', 5)
+    p.cano(rolo(0.35, 0.09, 0.07, 160, 1), 0.008, 'MetalDark', 5)
     lanterna(p, 0, 0.16, 0.66)
 
 
 def lanterna(p, x, y, z, s=1.0):
-    q4 = lambda r, h: [(x + a * r * s, y + h * s, z + c * r * s) for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    p.aneis([q4(0.07, 0.0), q4(0.1, 0.05)], 'MetalDark')
-    p.aneis([q4(0.09, 0.05), q4(0.145, 0.42)], 'TorchGlow', em='g')
-    for a, c in zip(q4(0.1, 0.05), q4(0.155, 0.42)): p.barra(a, c, 0.018, 0.018, 'MetalDark')
-    p.aneis([q4(0.17, 0.42), q4(0.175, 0.45), q4(0.06, 0.6), q4(0.05, 0.7)], 'MetalDark')
+    with p.frame(x, y, z, 0, 0, 0, s):
+        q4 = lambda r, h: [(a * r, h, c * r) for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        p.torno([(0.012, -0.05), (0.03, -0.035), (0.03, -0.015), (0.05, 0.0)], 'MetalDark', 8)
+        p.aneis([q4(0.06, -0.004), q4(0.085, 0.01), q4(0.095, 0.03), q4(0.095, 0.045), q4(0.08, 0.05)], 'MetalDark')
+        p.aneis([q4(0.078, 0.048), q4(0.133, 0.42)], 'TorchGlow', em='g')
+        for a, c in zip(q4(0.088, 0.04), q4(0.146, 0.43)): p.barra(a, c, 0.018, 0.018, 'MetalDark')
+        for g in (0, 90, 180, 270):
+            with p.frame(0, 0, 0, g):
+                p.barra((0, 0.045, 0.0835), (0, 0.42, 0.1385), 0.008, 0.006, 'MetalDark', em='d')
+                p.barra((-0.115, 0.28, 0.1185), (0.115, 0.28, 0.1185), 0.006, 0.008, 'MetalDark', em='d')
+        p.aneis([q4(0.14, 0.41), q4(0.178, 0.42), q4(0.18, 0.44), q4(0.125, 0.5), q4(0.075, 0.585), q4(0.05, 0.6), q4(0.05, 0.635), q4(0.072, 0.645), q4(0.04, 0.68)], 'MetalDark')
+        p.torno([(0.02, 0.675), (0.026, 0.695), (0.008, 0.715)], 'MetalDark', 8)
 
 
-@cid('lz_poste', 0.52, 0.48, 3.74, 'poste de lampião em pedestal de pedra', fora=True, solido=[(-0.18, 0, -0.18, 0.18, 3.0, 0.18)], luz=(0, 3.3, 0), brilho=('TorchGlow', 13.0, 2.6))
+@refaz('lz_poste', 0.60, 0.52, 3.80, 'poste de lampião em pedestal de pedra', fora=True, solido=[(-0.18, 0, -0.18, 0.18, 3.0, 0.18)], luz=(0, 3.3, 0), brilho=('TorchGlow', 13.0, 2.6))
 def posteLampiao(p, rng, i):
-    p.bloco(-0.24, 0, -0.24, 0.24, 0.34, 0.24, 'CastleStoneLight', 0.03)
-    p.torno([(0.13, 0.34), (0.15, 0.42), (0.08, 0.55), (0.06, 0.9), (0.075, 0.95), (0.05, 1.0), (0.042, 2.6), (0.08, 2.68), (0.04, 2.8), (0.07, 2.96)], 'MetalDark', 10)
-    p.cano([(-0.26, 2.62, 0), (0.26, 2.62, 0)], 0.018, 'MetalDark', 5)
-    lanterna(p, 0, 2.94, 0, 1.14)
+    q4 = lambda r, h: [(a, h, c) for a, c in redondo(r * 2, r * 2, 0.02, 2)]
+    p.aneis([q4(0.25, 0), q4(0.25, 0.08), q4(0.225, 0.11), q4(0.205, 0.14), q4(0.195, 0.3), q4(0.22, 0.32), q4(0.225, 0.36), q4(0.2, 0.385)], 'CastleStoneLight')
+    p.torno([(0.14, 0.38), (0.15, 0.4), (0.15, 0.43), (0.11, 0.47), (0.075, 0.56), (0.07, 0.86), (0.09, 0.9), (0.09, 0.94), (0.062, 0.98), (0.052, 1.02)], 'MetalDark', 14)
+    raia = lambda r, y: [(math.cos(math.tau * q / 16) * r * (1 if q % 2 else 0.86), y, math.sin(math.tau * q / 16) * r * (1 if q % 2 else 0.86)) for q in range(16)]
+    p.aneis([raia(0.054, 1.01), raia(0.042, 2.56)], 'MetalDark', (False, False))
+    p.torno([(0.044, 2.54), (0.07, 2.57), (0.082, 2.62), (0.06, 2.66), (0.042, 2.7), (0.036, 2.8), (0.06, 2.84), (0.066, 2.87), (0.03, 2.9)], 'MetalDark', 12)
+    p.cano([(-0.27, 2.62, 0), (0.27, 2.62, 0)], 0.014, 'MetalDark', 8)
+    for s in (-1, 1):
+        p.bola((s * 0.275, 2.62, 0), 0.025, 'MetalDark', 0)
+        p.cano([(s * 0.06, 2.42, 0), (s * 0.15, 2.46, 0), (s * 0.2, 2.62, 0)], 0.009, 'MetalDark', 5, 0.05, em='d')
+    for x, y, z in quatro(0, 0.43, 0, 0.09, 0.09, 'y'): paraf(p, x, y, z, 0.016, 'SteelGrayDark', 'y')
+    lanterna(p, 0, 2.95, 0, 1.14)
 
 
 @cid('lz_orgao', 2.60, 1.00, 3.30, 'órgão de tubos do coro; organista em +z', frente=0.9)
