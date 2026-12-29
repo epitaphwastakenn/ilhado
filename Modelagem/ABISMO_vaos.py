@@ -248,7 +248,7 @@ def vigia(b, f, t, ef, ed, solido):
             meio = [(math.copysign(meia, math.sin((a + d) / 2)), y + math.copysign(meia, math.cos((a + d) / 2)))] if abs(p[0] - q[0]) > 1e-6 and abs(p[1] - q[1]) > 1e-6 else []
             pol = [(math.sin(a) * r, y + math.cos(a) * r), p, *meio, q, (math.sin(d) * r, y + math.cos(d) * r)]
             b.k.pol([(u, v, lado * (m - 0.004)) for u, v in (pol[::-1] if lado > 0 else pol)], e['base'])
-        for r0, z0, r1, z1 in ((r + 0.11, m - 0.02, r + 0.09, m + 0.05), (r + 0.09, m + 0.05, r + 0.02, m + 0.06), (r + 0.02, m + 0.06, r, m - 0.03)):
+        for r0, z0, r1, z1 in ((r + 0.11, m - 0.02, r + 0.08, m + 0.055), (r + 0.08, m + 0.055, r, m + 0.04)):
             for p, q, u, v in zip(roda_(r0, lado * z0), roda_(r0, lado * z0)[1:], roda_(r1, lado * z1)[1:], roda_(r1, lado * z1)): b.d.quad(*((q, p, v, u) if lado > 0 else (p, q, u, v)), c)
     for p, q, u, v in zip(roda_(r, -m), roda_(r, -m)[1:], roda_(r, m)[1:], roda_(r, m)): b.k.quad(p, q, u, v, 'SteelGrayDark')
     b.v.pol([(u, v, 0.0) for u, v, _ in roda_(r, 0)[:n]], 'Glass')

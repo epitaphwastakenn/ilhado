@@ -128,7 +128,7 @@ def lustreSalao(p, rng, i):
     p.cano([(0, -0.05, 0), (0, -0.6, 0)], 0.018, 'Brass', 8)
     p.torno([(0.05, -0.78), (0.14, -0.7), (0.05, -0.58)], 'Brass', 16)
     for r, y, n in ((0.86, -0.98, 8), (0.5, -0.76, 6)):
-        p.torno([(r - 0.02, y - 0.02), (r + 0.02, y - 0.02), (r + 0.02, y + 0.02), (r - 0.02, y + 0.02), (r - 0.02, y - 0.02)], 'Brass', 24, tampas=(False, False))
+        p.torno([(r - 0.02, y - 0.02), (r + 0.02, y - 0.02), (r + 0.02, y + 0.02), (r - 0.02, y + 0.02), (r - 0.02, y - 0.02)], 'Brass', 16, tampas=(False, False))
         for q in range(n):
             a = math.tau * q / n
             x, z = math.cos(a) * r, math.sin(a) * r
@@ -216,7 +216,7 @@ def belicheBordo(p, rng, i):
     for y in (0.36, 1.2):
         p.bloco(-0.95, y, -0.4, 0.95, y + 0.09, 0.4, cor)
         p.bloco(-0.92, y + 0.09, -0.36, 0.92, y + 0.2, 0.36, 'EyeWhite')
-        p.bloco(-0.93, y + 0.1, -0.37, 0.4, y + 0.215, 0.37, manta, 0.02)
+        p.bloco(-0.93, y + 0.1, -0.37, 0.4, y + 0.215, 0.37, manta)
         p.bloco(0.5, y + 0.2, -0.26, 0.86, y + 0.28, 0.26, 'EyeWhite', 0.03)
         p.bloco(-0.94, y + 0.24, 0.385, 0.35, y + 0.3, 0.41, cor)
     p.bloco(-0.9, 0.02, -0.36, 0.9, 0.33, 0.34, 'WoodLight')
@@ -423,7 +423,7 @@ def carroAmarrado(b, i=0, modelo='carro'):
     for f in faces_: f.normal_update()
     bmesh.ops.remove_doubles(b.m.bm, verts=list({v for f in faces_ for v in f.verts}), dist=0.0005)
     faces_ = [f for f in list(b.m.bm.faces)[antes:] if f.is_valid]
-    bmesh.ops.dissolve_limit(b.m.bm, angle_limit=math.radians(9), use_dissolve_boundaries=False, verts=list({v for f in faces_ for v in f.verts}), edges=list({a for f in faces_ for a in f.edges}), delimit={'MATERIAL'})
+    bmesh.ops.dissolve_limit(b.m.bm, angle_limit=math.radians(17), use_dissolve_boundaries=False, verts=list({v for f in faces_ for v in f.verts}), edges=list({a for f in faces_ for a in f.edges}), delimit={'MATERIAL'})
     for f in list(b.m.bm.faces)[antes:]:
         f.normal_update()
         if b.m.slots[f.material_index] == 'ClothBlack' and abs(f.normal.y) > 0.9 and f.calc_area() > 0.02: b.m.bm.faces.remove(f)

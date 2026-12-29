@@ -253,7 +253,7 @@ class Pele:
                 p = lambda u, v, w: (x + u, v, z + lado * w)
                 vira(b.d, (p(-0.1, a, 0.014), p(0.1, a, 0.014), p(0.1, c, 0.014), p(-0.1, c, 0.014)), cor, (0, 0, lado))
                 for u in (-0.1, 0.1): vira(b.d, (p(u, a, 0), p(u, a, 0.014), p(u, c, 0.014), p(u, c, 0)), 'SteelGrayDark', (u, 0, 0))
-                for u in (-0.055, 0.055): self.rebite(b.d, Vector(p(u, (a + c) / 2, 0.014)), Vector((1, 0, 0)), Vector((0, 0, lado)), 0.035, 'SteelGrayLight')
+                for u in (-0.055, 0.055) if trechos.index((a, c)) % 2 else (): self.rebite(b.d, Vector(p(u, (a + c) / 2, 0.014)), Vector((1, 0, 0)), Vector((0, 0, lado)), 0.035, 'SteelGrayLight')
 
     def mancha(self, b, x, y, larg, desce, lado, cor='Rust', seed=1, sai=0.02):
         rng = random.Random(seed)

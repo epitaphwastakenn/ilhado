@@ -72,6 +72,7 @@ namespace Ilhado
                 {
                     string[] view = line.Split(';');
                     if (view.Length < 8 || only.Length > 0 && !view[0].Contains(only)) continue;
+                    if (Option("-hora", string.Empty).Length > 0) AutoPilot6VEIC.CastleHour(Number(Option("-hora", "0.45")));
                     Vector3 eye = stand.World(new Vector3(side * Number(view[1]), Number(view[2]), Number(view[3])));
                     Vector3 look = stand.World(new Vector3(side * Number(view[4]), Number(view[5]), Number(view[6])));
                     if (view[0].StartsWith("0")) eye.y = Mathf.Max(eye.y, Game.terrain.GetHeight(eye.x, eye.z) + eyeHeight);
