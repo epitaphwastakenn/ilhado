@@ -7,9 +7,9 @@ namespace Ilhado
 {
     public sealed class MapSurvey
     {
-        public const float reach = 594f;
+        public const float reach = 644f;
         public const float cell = 0.5f;
-        public const int side = 2400;
+        public const int side = 2592;
         const float origin = -side * cell * 0.5f;
         const int tile = 16;
         const int tiles = side / tile;
@@ -598,6 +598,87 @@ namespace Ilhado
                 }
             }
             return seen;
+        }
+
+        public List<Vector2Int> Seams(Pocket pocket)
+        {
+            var seams = new List<Vector2Int>();
+            foreach (int node in pocket.members)
+            {
+                int i = Mathf.RoundToInt((places[node].x - origin) / cell);
+                int j = Mathf.RoundToInt((places[node].z - origin) / cell);
+                for (int dj = -1; dj <= 1; dj++)
+                {
+                    for (int di = -1; di <= 1; di++)
+                    {
+                        int column = (j + dj) * side + i + di;
+                        if (di == 0 && dj == 0 || column < 0 || column >= first.Length || first[column] < 0) continue;
+                        for (int k = 0; k < amount[column]; k++)
+                        {
+                            int other = first[column] + k;
+                            if (back[other] && Mathf.Abs(places[other].y - places[node].y) < jumpRise) seams.Add(new Vector2Int(node, other));
+                        }
+                    }
+                }
+            }
+            seams.Sort((a, b) => (places[a.y].y - places[a.x].y).CompareTo(places[b.y].y - places[b.x].y));
+            return seams;
+        }
+
+        public List<int> Route(int from, int to)
+        {
+            var came = new int[places.Count];
+            for (int i = 0; i < came.Length; i++) came[i] = -1;
+            var queue = new Queue<int>();
+            came[from] = from;
+            queue.Enqueue(from);
+            while (queue.Count > 0 && came[to] < 0)
+            {
+                int node = queue.Dequeue();
+                for (int e = outStart[node]; e < outStart[node + 1]; e++)
+                {
+                    if (came[outList[e]] >= 0) continue;
+                    came[outList[e]] = node;
+                    queue.Enqueue(outList[e]);
+                }
+            }
+            var route = new List<int>();
+            if (came[to] < 0) return route;
+            for (int node = to; node != from; node = came[node]) route.Add(node);
+            route.Add(from);
+            route.Reverse();
+            return route;
+        }
+
+        public List<Vector2Int> Entrances(Pocket pocket)
+        {
+            var ways = new List<Vector2Int>();
+            foreach (int node in pocket.members) for (int e = inStart[node]; e < inStart[node + 1]; e++) if (back[inList[e]] && forward[inList[e]]) ways.Add(new Vector2Int(inList[e], node));
+            return ways;
+        }
+
+        public float[] Ashore()
+        {
+            var far = new float[places.Count];
+            var queue = new Queue<int>();
+            for (int i = 0; i < far.Length; i++)
+            {
+                bool dry = back[i] && forward[i] && !Wet(i) && (marks[i] & steep) == 0;
+                far[i] = dry ? 0f : -1f;
+                if (dry) queue.Enqueue(i);
+            }
+            while (queue.Count > 0)
+            {
+                int node = queue.Dequeue();
+                for (int e = inStart[node]; e < inStart[node + 1]; e++)
+                {
+                    int next = inList[e];
+                    if (far[next] >= 0f || !Wet(next) || (inKind[e] & scrambleEdge) != 0) continue;
+                    far[next] = far[node] + Vector3.Distance(places[node], places[next]);
+                    queue.Enqueue(next);
+                }
+            }
+            return far;
         }
 
         public int[] Steps(int start, bool walkOnly)

@@ -43,7 +43,9 @@ namespace Ilhado
                     var watch = System.Diagnostics.Stopwatch.StartNew();
                     string laps = AutoPilot80MAPA.Option("-nada", string.Empty);
                     if (laps.Length > 0) yield return Laps(pilot, player, laps);
-                    if (laps.Length > 0 && most == 0) continue;
+                    string trail = AutoPilot80MAPA.Option("-zona", string.Empty);
+                    if (trail.Length > 0) yield return Trail(pilot, player, trail);
+                    if ((laps.Length > 0 || trail.Length > 0) && most == 0) continue;
                     List<Collider> leaves = OpenDoors();
                     var fine = new List<Vector3>();
                     foreach (PoiSite site in Game.pois.siteList) fine.Add(new Vector3(site.center.x, Mathf.Min(site.info.radius, 110f) + 3f, site.center.y));
@@ -63,6 +65,7 @@ namespace Ilhado
                         yield return null;
                     }
                     pockets.RemoveAll(pocket => pocket.area < least);
+                    Swims(pilot, survey);
                     float ground = 0f;
                     for (int i = 0; i < survey.nodeCount; i++) if (survey.forward[i]) ground += survey.Area(i);
                     int inside = 0;
@@ -74,12 +77,13 @@ namespace Ilhado
                         bool water = pocket.deepest.y < Game.terrain.WaterLevelAt(pocket.deepest.x, pocket.deepest.z) - 1f;
                         if (pocket.inPlace) inside++;
                         if (water) wet++;
-                        lines.Add($"{(water ? "água" : "seco")} {AutoPilot80MAPA.At(pocket.deepest)} {N(pocket.area, "0.00")} m2, saída {(pocket.depth > 900f ? "sem borda" : N(pocket.depth, "0.00"))} m acima, {pocket.near}{Local(pocket.deepest)}, cerca: {AutoPilot80MAPA.Around(pocket.deepest, 1.6f)}");
+                        lines.Add($"{(water ? "água" : "seco")} {AutoPilot80MAPA.At(pocket.deepest)} {N(pocket.area, "0.00")} m2, saída {(pocket.depth > 900f ? "sem borda" : N(pocket.depth, "0.00"))} m acima, {pocket.near}{Local(pocket.deepest)}, cerca: {AutoPilot80MAPA.Around(pocket.deepest, 1.6f)}{Span(survey, pocket)}");
                     }
                     foreach (Collider leaf in leaves) if (leaf != null) leaf.enabled = true;
                     Physics.SyncTransforms();
                     string count = $"{pockets.Count} suspeitas ({inside} em lugares, {wet} na água), alcança {ground:0} m2, varredura {watch.ElapsedMilliseconds / 1000f:0} s";
                     int stuck = 0;
+                    int closed = 0;
                     for (int i = 0; i < pockets.Count; i++)
                     {
                         string verdict = string.Empty;
@@ -88,17 +92,138 @@ namespace Ilhado
                             bool free = false;
                             yield return Try(player, survey, pockets[i], done => free = done);
                             verdict = free ? "jogador saiu: " : "JOGADOR PRESO: ";
-                            if (!free) stuck++;
+                            bool enters = true;
+                            if (!free) yield return Enters(player, survey, pockets[i], done => enters = done);
+                            if (!enters) verdict = "FECHADO, confira (o jogador não conseguiu entrar): ";
+                            if (!enters) closed++;
+                            else if (!free) stuck++;
                         }
                         if (all || !verdict.StartsWith("jogador")) pilot.Note($"   {verdict}{lines[i]}");
+                        if (verdict.StartsWith("JOGADOR")) pilot.Note($"      caminho até lá:{Way(survey, pockets[i])}");
                     }
-                    pilot.Note($"{(stuck == 0 ? "OK" : "FALHA")} prende mapa {map} semente {seed}: jogador preso em {stuck} de {Mathf.Min(most, pockets.Count)} provadas, {count}, tudo {watch.ElapsedMilliseconds / 1000f:0} s");
+                    pilot.Note($"{(stuck == 0 ? "OK" : "FALHA")} prende mapa {map} semente {seed}: jogador preso em {stuck} de {Mathf.Min(most, pockets.Count)} provadas, {closed} fechadas, {count}, tudo {watch.ElapsedMilliseconds / 1000f:0} s");
                     survey = null;
                     System.GC.Collect();
                     yield return null;
                 }
             }
             pilot.Leave();
+        }
+
+        static string Span(MapSurvey survey, MapSurvey.Pocket pocket)
+        {
+            if (pocket.nodes < 40) return string.Empty;
+            var box = new Bounds(pocket.center, Vector3.zero);
+            foreach (int node in pocket.members) box.Encapsulate(survey.Place(node));
+            return $", vai de {AutoPilot80MAPA.At(box.min)} a {AutoPilot80MAPA.At(box.max)}, saída em {AutoPilot80MAPA.At(pocket.exit)}{Local(pocket.exit)}, entrada {AutoPilot80MAPA.At(pocket.entryFrom)}{Local(pocket.entryFrom)} para {AutoPilot80MAPA.At(pocket.entryTo)}{Local(pocket.entryTo)}, caixa{Corners(box)}, {survey.Seams(pocket).Count} emendas";
+        }
+
+        static string Way(MapSurvey survey, MapSurvey.Pocket pocket)
+        {
+            List<int> route = survey.Route(Home(survey), survey.Nearest(pocket.entryTo, 0.2f));
+            string text = string.Empty;
+            for (int i = Mathf.Max(0, route.Count - 60); i < route.Count; i++) text += $" {Local(survey.Place(route[i])).Trim()}{(survey.Is(route[i], MapSurvey.steep) ? "i" : string.Empty)}";
+            return text;
+        }
+
+        static string Corners(Bounds box)
+        {
+            string text = string.Empty;
+            for (int i = 0; i < 4; i++) text += Local(new Vector3((i & 1) == 0 ? box.min.x : box.max.x, box.min.y, (i & 2) == 0 ? box.min.z : box.max.z));
+            return text;
+        }
+
+        static void Swims(AutoPilot pilot, MapSurvey survey)
+        {
+            float[] far = survey.Ashore();
+            foreach (AbismoStand stand in AbismoPlaces.stands)
+            {
+                if (stand.set == null || stand.set.shores.Length == 0) continue;
+                int worst = -1;
+                int lost = 0;
+                var middle = new Vector2(stand.position.x, stand.position.z);
+                for (int i = 0; i < far.Length; i++)
+                {
+                    if (!survey.Is(i, MapSurvey.swim) || !survey.forward[i]) continue;
+                    Vector3 place = survey.Place(i);
+                    if ((new Vector2(place.x, place.z) - middle).sqrMagnitude > stand.set.reach * stand.set.reach || !Beside(place)) continue;
+                    if (far[i] < 0f) lost++;
+                    else if (worst < 0 || far[i] > far[worst]) worst = i;
+                }
+                if (worst >= 0) pilot.Note($"   nado até a saída em {stand.id}: no pior canto {N(far[worst])} m{Local(survey.Place(worst))}, sem saída {lost}");
+            }
+        }
+
+        static bool Beside(Vector3 place) => Physics.CheckSphere(place + Vector3.up * 1.2f, 2.2f, Layers.groundMask, QueryTriggerInteraction.Ignore) && System.Array.Exists(Physics.OverlapSphere(place + Vector3.up * 1.2f, 2.2f, Layers.groundMask, QueryTriggerInteraction.Ignore), hit => hit.GetComponentInParent<AbismoSet>() != null);
+
+        static IEnumerator Enters(PlayerAgent player, MapSurvey survey, MapSurvey.Pocket pocket, System.Action<bool> tell)
+        {
+            Time.captureDeltaTime = frame;
+            var inside = new HashSet<int>(pocket.members);
+            List<Vector2Int> ways = survey.Entrances(pocket);
+            bool entered = false;
+            for (int turn = 0; turn < 60 && turn < ways.Count && !entered; turn++)
+            {
+                Vector2Int way = ways[ways.Count <= 60 ? turn : turn * ways.Count / 60];
+                Vector3 goal = survey.Place(way.y);
+                push = Vector2.zero;
+                player.ServerTeleport(survey.Place(way.x) + Vector3.up * 0.06f, 0f);
+                yield return new WaitForSeconds(0.2f);
+                for (float clock = 0f; clock < 2.6f && !entered; clock += Time.deltaTime)
+                {
+                    Vector3 gap = goal - player.transform.position;
+                    float flat = new Vector2(gap.x, gap.z).magnitude;
+                    if (flat > 0.15f) player.motor.Face(Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg, 0f);
+                    push = flat > 0.15f ? Vector2.up : Vector2.zero;
+                    rising = false;
+                    if (player.motor.isGrounded && (turn & 1) == 1) GameInput.SimulatePress(GameButton.Jump);
+                    player.vitals.ServerHeal(1000f);
+                    yield return null;
+                    entered = inside.Contains(survey.Nearest(player.transform.position, 0.45f));
+                }
+            }
+            push = Vector2.zero;
+            Time.captureDeltaTime = 0f;
+            tell(entered || ways.Count == 0);
+        }
+
+        static IEnumerator Trail(AutoPilot pilot, PlayerAgent player, string text)
+        {
+            PoiSite site = null;
+            foreach (PoiSite one in Game.pois.siteList) if (one.info.kind == PoiKind.DeadZone) site = one;
+            if (site == null) yield break;
+            Time.captureDeltaTime = frame;
+            foreach (string walk in text.Split(';'))
+            {
+                var stops = new List<Vector3>();
+                foreach (string part in walk.Split('>'))
+                {
+                    string[] xyz = part.Split(',');
+                    stops.Add(site.info.position + Quaternion.Euler(0f, site.yaw, 0f) * new Vector3(float.Parse(xyz[0], CultureInfo.InvariantCulture), float.Parse(xyz[1], CultureInfo.InvariantCulture), float.Parse(xyz[2], CultureInfo.InvariantCulture)));
+                }
+                push = Vector2.zero;
+                player.ServerTeleport(stops[0] + Vector3.up * 0.06f, 0f);
+                yield return new WaitForSeconds(0.4f);
+                int stop = 1;
+                for (float clock = 0f; stop < stops.Count && clock < 5f; clock += Time.deltaTime)
+                {
+                    Vector3 way = stops[stop] - player.transform.position;
+                    if (new Vector2(way.x, way.z).magnitude < 0.45f)
+                    {
+                        stop++;
+                        clock = 0f;
+                        continue;
+                    }
+                    player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+                    push = Vector2.up;
+                    if (player.motor.isGrounded && clock > 1f) GameInput.SimulatePress(GameButton.Jump);
+                    player.vitals.ServerHeal(1000f);
+                    yield return null;
+                }
+                push = Vector2.zero;
+                pilot.Note($"zona {walk}: chegou a {stop - 1} de {stops.Count - 1}, parou em{Local(player.transform.position)}, perto {AutoPilot80MAPA.Around(player.transform.position, 1f)}");
+            }
+            Time.captureDeltaTime = 0f;
         }
 
         static IEnumerator Laps(AutoPilot pilot, PlayerAgent player, string text)
@@ -200,6 +325,12 @@ namespace Ilhado
                 float side = stand.set.name.Contains(AbismoLibrary.mirrorSuffix) ? -1f : 1f;
                 return $" [{stand.id} {N(local.x * side)} {N(local.y)} {N(local.z)}]";
             }
+            foreach (PoiSite site in Game.pois.siteList)
+            {
+                if (site.info.kind != PoiKind.DeadZone || new Vector2(point.x - site.center.x, point.z - site.center.y).magnitude > DeadzoneGround.dryReach) continue;
+                Vector3 local = Quaternion.Euler(0f, -site.yaw, 0f) * (point - site.info.position);
+                return $" [zona {N(local.x)} {N(local.y)} {N(local.z)}]";
+            }
             return string.Empty;
         }
 
@@ -242,6 +373,27 @@ namespace Ilhado
                     if (gone < 1.2f || !player.motor.isGrounded && !player.motor.isSwimming) continue;
                     int node = survey.Nearest(player.transform.position, 0.5f);
                     free = node >= 0 && survey.back[node] || gone > Mathf.Sqrt(pocket.area) * 1.5f + 8f;
+                }
+            }
+            List<Vector2Int> seams = free ? new List<Vector2Int>() : survey.Seams(pocket);
+            for (int turn = 0; turn < 40 && turn < seams.Count && !free; turn++)
+            {
+                Vector2Int seam = seams[seams.Count <= 40 ? turn : turn * seams.Count / 40];
+                push = Vector2.zero;
+                player.ServerTeleport(survey.Place(seam.x) + Vector3.up * 0.06f, 0f);
+                yield return new WaitForSeconds(0.3f);
+                for (float clock = 0f; clock < 1.6f && !free; clock += Time.deltaTime)
+                {
+                    Vector3 way = survey.Place(seam.y) - player.transform.position;
+                    if (new Vector2(way.x, way.z).magnitude > 0.15f) player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+                    push = Vector2.up;
+                    rising = player.motor.isSwimming;
+                    if (player.motor.isGrounded && clock > 0.7f) GameInput.SimulatePress(GameButton.Jump);
+                    player.vitals.ServerHeal(1000f);
+                    yield return null;
+                    if (!player.motor.isGrounded && !player.motor.isSwimming) continue;
+                    int node = survey.Nearest(player.transform.position, 0.35f);
+                    free = node >= 0 && survey.back[node];
                 }
             }
             push = Vector2.zero;

@@ -280,12 +280,13 @@ def descida(o):
     c.escada('descanso', 'topo', 9.1, -25.9, 'l', 2.5, material='pedra', guarda=None)
     c.escada('pier', 'descanso', 2.3, -25.9, 'l', 2.5, material='pedra', guarda=None)
     c.solido(-24, 24, -24.6, -23.0, -10, -0.03, 'CastleStoneDark', fora=True)
+    c.solido(-24, 24, -23.0, -20.6, -3.4, -0.03, 'CastleStoneDark', fora=True)
     c.guardas.append(('ferro', [[(12.5, 0.05, -27.1), (15.3, 0.05, -27.1), (15.3, 0.05, -23.1)]]))
     c.guardas.append(('ferro', [[(12.4, 0.05, -27.1), (9.1, -2.2, -27.1), (5.9, -2.2, -27.1), (2.3, -4.5, -27.1)]]))
-    for x, z in ((-6.9, -30.1), (0.4, -30.1), (5.3, -30.1)): pier.poe('p_amarrador', x, z)
+    for x, z in ((-6.9, -30.1), (0.4, -30.1), (3.4, -30.1)): pier.poe('p_amarrador', x, z)
     pier.poe('p_caixote_peixe', -6.6, -25.4, 0)
     pier.poe('rede_pilha', -4.6, -25.3, 10)
-    pier.poe('p_corda_rolo', 4.7, -29.4)
+    pier.poe('p_corda_rolo', 2.4, -29.2)
     pier.poe('banco_cidade', -1.7, -25.1, 180)
     pier.saque(-3.0, -27.4, 'Fishing')
     pier.posto(-5.0, -28.2, 180, 'guarda')
@@ -293,6 +294,8 @@ def descida(o):
     def agua_():
         b = bloco('rampa_mar')
         with b.frame(-3.2, 0, -30.6, 180): escadaria(b, 0.0, -4.5, 9, 0.2, 0.36, 1.7, -10.5, nivelMar, muro=0.5, alto=0.3)
+        for x, z, giro in ((-7.4, -28.75, -90), (5.9, -28.95, 90)):
+            with b.frame(x, 0, z, giro): escadaria(b, 0.0, -4.5, 9, 0.2, 0.36, 1.05, -10.5, nivelMar, muro=0.4, alto=0.3)
         for x, z in ((1.6, -30.9), (4.2, -30.9)):
             for y in (-4.75, -5.3): b.d.rings([[(x + math.cos(math.tau * i / 12) * r, y + math.sin(math.tau * i / 12) * r, z + d) for i in range(12)] for r, d in ((0.2, 0.0), (0.36, 0.0), (0.36, 0.24), (0.2, 0.24))], 'Rubber', (True, True))
     o.depois.append(agua_)
@@ -323,7 +326,7 @@ def farol_ilha():
     o.calcada([(-6.4, -9), (-9, -9), (-11, -1.2), (-11, 1.2)], 1.8)
     mureta(o, [(-23.4, -7.5), (-19.5, -15.5), (-12.5, -21.8), (11.9, -21.8)], nome='mureta_o')
     mureta(o, [(15.9, -21.8), (20.6, -17), (23.6, -8), (24.4, 1.0)], nome='mureta_l')
-    pedras_soltas(o, [(-21.6, -5.6, -25.6, 3.4, 5.6, 2.2, 10), (-16.8, -6.4, -25.8, 3.4, 5.2, 2.4, 60), (-12.6, -5.8, -25.2, 2.7, 4.4, 1.6, 130), (20.4, -5.4, -25.6, 3.0, 5.4, 2.2, 200), (24.0, -6.4, -25.2, 2.8, 5.6, 2.2, 20)], nome='costao', chao=-10.4)
+    pedras_soltas(o, [(-21.6, -5.6, -25.6, 3.4, 5.6, 2.2, 10), (-16.8, -6.4, -25.8, 3.4, 5.2, 2.4, 60), (-12.6, -5.8, -25.2, 2.7, 4.4, 1.6, 130), (20.4, -5.4, -25.6, 3.0, 5.4, 2.2, 200), (24.0, -6.4, -25.2, 2.8, 5.6, 2.2, 20), (-14.6, -6.6, -24.9, 2.3, 4.6, 1.9, 95), (-19.3, -6.6, -24.9, 2.3, 4.6, 1.9, 35), (22.3, -6.6, -24.9, 2.3, 4.6, 1.9, 165)], nome='costao', chao=-10.4)
     pedras_soltas(o, [(20.8, 0.1, -12.6, 1.5, 1.1, 1.2, 10), (-20.9, 0.1, -9.6, 1.3, 1.0, 1.6, 70), (9.0, 0.0, -18.6, 1.4, 0.9, 1.1, 150), (-9.6, 0.0, -17.8, 1.6, 1.1, 1.3, 210), (23.4, 0.1, 12.4, 1.4, 1.2, 1.5, 270)], nome='pedra_topo', chao=-0.6)
     for x, z in ((-4.4, 20.5), (6.5, 11.5), (11.2, -17.2), (-8.0, 1.6)): o.poe('p_poste_praca', x, z)
     for x, z, i in ((-21.5, 18.2, 0), (10.2, 19.5, 1), (20.4, 14.4, 2), (-7.2, 21.6, 3)): o.poe('p_coqueiro', x, z, i * 70, semente=i)

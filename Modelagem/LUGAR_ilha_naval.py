@@ -25,6 +25,7 @@ def terreo(c):
     b = c.sala('cais_baixo', -54, -26, -36, -28, baixo, **dict(ch, laje=5.6))
     c.escada('cais_baixo', 'cais_o', -30.4, -33.1, 'n', 2.0, material='concreto', guarda='amarelo')
     desce(c, b, -46, -41.9, -36, -34, 'o')
+    desce(c, b, -30.1, -26, -36, -34.2, 'l')
     c.parapeito(c.salas['cais_o'], 0.9, 0.35, cor='ConcreteDark', lados='so')
     c.parapeito(c.salas['cais_l'], 0.9, 0.35, cor='ConcreteDark', lados='sl')
     c.parapeito(c.salas['cais_l2'], 0.9, 0.35, cor='ConcreteDark', lados='slo')
@@ -800,7 +801,7 @@ def fora_(o, s):
     q.saque(-46.6, -30.0, 'Fishing', 0.7)
     q.saque(-34.4, -30.0, 'Tools', 0.7)
     q.posto(-39.0, -31.0, 180, 'guarda', 12)
-    o.poe('nav_lancha', -43.0, -38.6, 90, y=agua_ - 0.85, livre=True)
+    o.poe('nav_lancha', -36.6, -38.8, 90, y=agua_ - 0.85, livre=True)
     q = s['cais_o']
     q.poe('torre_luz', -57.0, -24.4, 150, alcance=20, forca=4.5)
     q.poe('conteiner_fechado', -48.6, -22.4, 90, semente=0)
@@ -1134,7 +1135,7 @@ def base():
     portao(o, 0, 72, 0, 8)
     ronda(o, *[(x, 0.1, z) for x, z in ((0, 58), (0, 48), (0, 38), (2, 28), (2, 18), (2, 8), (2, -2), (-10, -2), (18, 12), (18, 22), (18, 32), (-22, 34))])
     for x, z, w, d, cor in ((0, -47, 34, 54, 'ConcreteDark'), (32, -14, 23, 19, 'MetalPlateDark'), (-42, 7, 29, 14, 'MetalPlate'), (34, 25, 24, 17, 'MetalPlateDark'), (0, 64, 22, 8, 'ConcreteDark')): o.ponto(None, 'marca', cor, x, 0, z, 0, w, 0, d)
-    o.vistas += [('chegada', (3, 1.8, 92), (0, 4, 60), 18), ('patio', (-3.2, 1.9, 34), (6, 4.4, -12), 15), ('patio_oeste', (-10, 1.9, 9), (-46, 3.4, 9), 16), ('treino', (-34, 1.9, 27), (-56, 1.6, 20), 16), ('helices', (4.6, 1.9, -23.4), (-0.4, -1.4, -30), 14), ('do_mar', (30, -2.6, -130), (0, 3, -60), 22), ('portal', (0, -3.0, -92), (0, 0, -60), 20), ('doca_norte', (6.5, 1.9, -23.2), (-1, -0.6, -50), 14), ('doca_sul', (-11.6, 1.9, -71.4), (2, -0.5, -40), 14), ('sub_convés'.replace('é', 'e'), (1.8, 1.9, -62), (-0.5, 1.4, -40), 14), ('doca_baixo', (-8.2, -1.5, -40.5), (0, -1.6, -28), 14), ('heliponto', (15, 10, -24), (-4, 8.6, -50), 16), ('do_comando', (22, 13.6, -22), (-6, 7, -50), 16), ('lancha', (-30, 1.8, -25.5), (-44, -2.6, -39), 18), ('alto_60', (60, 26, 60), (0, 0, -10), 18), ('alto_200', (120, 60, -170), (0, 0, -10), 30)]
+    o.vistas += [('chegada', (3, 1.8, 92), (0, 4, 60), 18), ('patio', (-3.2, 1.9, 34), (6, 4.4, -12), 15), ('patio_oeste', (-10, 1.9, 9), (-46, 3.4, 9), 16), ('treino', (-34, 1.9, 27), (-56, 1.6, 20), 16), ('helices', (4.6, 1.9, -23.4), (-0.4, -1.4, -30), 14), ('do_mar', (30, -2.6, -130), (0, 3, -60), 22), ('portal', (0, -3.0, -92), (0, 0, -60), 20), ('doca_norte', (6.5, 1.9, -23.2), (-1, -0.6, -50), 14), ('doca_sul', (-11.6, 1.9, -71.4), (2, -0.5, -40), 14), ('sub_convés'.replace('é', 'e'), (1.8, 1.9, -62), (-0.5, 1.4, -40), 14), ('doca_baixo', (-8.2, -1.5, -40.5), (0, -1.6, -28), 14), ('heliponto', (15, 10, -24), (-4, 8.6, -50), 16), ('do_comando', (22, 13.6, -22), (-6, 7, -50), 16), ('lancha', (-24, 1.8, -25.5), (-37, -2.6, -39), 18), ('alto_60', (60, 26, 60), (0, 0, -10), 18), ('alto_200', (120, 60, -170), (0, 0, -10), 30)]
     o.saque_nas_salas({'base/paiol': ('Military', 11), 'base/cmd_armas': ('Military', 6), 'base/casamata': ('Military', 3), 'base/segura': ('Military', 4), 'base/doca': ('Military', 8), 'base/crise': ('Office', 4), 'sub/torpedos': ('Military', 3), 'quartel/aloj_a': ('Bedroom', 5), 'base/cmd_radio': ('Office', 4), 'quartel/banho': ('Bathroom', 3), 'quartel/cozinha': ('Kitchen', 3), 'quartel/refeitorio': ('Living', 3), 'quartel/aloj_b': ('Bedroom', 4), 'portaria/ponte_alta': ('Military', 3), 'portaria/guarda_o': ('Office', 2), 'base/cmd_enfermaria': ('Pharmacy', 3), 'base/bombas': ('Tools', 4), 'oficina/hangar': ('Tools', 5)})
     o.termina()
 
