@@ -18,10 +18,14 @@ def janela(c, sala, lado, u, w=1.05, h=1.7, y=0.85, flecha=0.15, **op): c.janela
 def porta(c, sala, para, lado, u, w=1.3, h=2.5, folha=None, **op): c.porta(sala, para, lado, u, w, h, folha=folha or c.cor, **vao(c, **op))
 
 
-def quintal(c, X, zb, fundo=3.0, sala='quintal', abre=None, piso='lz_tijoleira', y=0.0):
+def quintal(c, X, zb, fundo=3.0, sala='quintal', abre=None, piso='lz_tijoleira', y=0.0, base=2.6):
     w = X + c.te
-    q = c.sala(sala, -w, w, zb - c.te - fundo, zb - c.te, y, ceu=True, piso=piso, fundo=2.6)
+    q = c.sala(sala, -w, w, zb - c.te - fundo, zb - c.te, y, ceu=True, piso=piso, fundo=base)
     c.parapeito(q, 0.95, 0.2, cor='PlasterCream', abre=[abre or ('s', 0.0, 1.6)])
+    lado, u, larg = abre or ('s', 0.0, 1.6)
+    for i in (2, 1):
+        if lado == 's': c.solido(u - larg / 2 - 0.1, u + larg / 2 + 0.1, zb - c.te - fundo - 0.42 * i, zb - c.te - fundo, y - base, y - 0.27 * i, 'CastleStoneLight', fora=True)
+        else: c.solido(-w - 0.42 * i, -w, u - larg / 2 - 0.1, u + larg / 2 + 0.1, y - base, y - 0.27 * i, 'CastleStoneLight', fora=True)
     return q
 
 
@@ -378,10 +382,10 @@ def mobilia_coronel(o, c, s):
 
 def benzedeira(o):
     c, X, za, zb = lote(o, 'benzedeira', 'lz_verde', 'mar', 'LabTeal', moldura='White')
-    op = dict(teto='PlankLight', vigas='x', fundo=2.8)
+    op = dict(teto='PlankLight', vigas='x', fundo=3.8)
     sala = c.sala('sala', -X, X, -4.3, za, 0, 3.1, piso='lz_tijoleira', parede='in_mar', **op)
     fundo = c.sala('quarto', -X, X, zb, -4.65, 0, 3.1, piso='lz_tijoleira', parede='in_azul', **op)
-    fora = quintal(c, X, zb, 3.4, abre=('s', 1.6, 1.6), piso='lz_pe')
+    fora = quintal(c, X, zb, 3.4, abre=('s', 1.6, 1.6), piso='lz_pe', base=3.8)
     porta(c, 'sala', 'fora', 'n', -1.75)
     for u in (0.1, 1.9): janela(c, 'sala', 'n', u)
     c.abre('sala', 'quarto', 's', -1.6, 1.5, 2.5, 'vao')
@@ -506,11 +510,11 @@ def ponte_mundo(): return lotes['acoteia'].mundo(ponte_local(), -lotes['acoteia'
 def atelie(o):
     c, X, za, zb = lote(o, 'atelie', 'lz_cal', 'ocre', 'ClothYellow', moldura='PlasterOchre')
     b = 4.0
-    of = c.sala('oficina', -X, 1.4, zb, za, 0, 3.5, piso='lz_taboao', parede='in_ocre', teto='PlankLight', vigas='z', fundo=2.6)
-    es = c.sala('escada', 1.8, X, zb, za, 0, 3.5, piso='lz_taboao', parede='in_rosa', teto='White', fundo=2.6)
+    of = c.sala('oficina', -X, 1.4, zb, za, 0, 3.5, piso='lz_taboao', parede='in_ocre', teto='PlankLight', vigas='z', fundo=6.0)
+    es = c.sala('escada', 1.8, X, zb, za, 0, 3.5, piso='lz_taboao', parede='in_rosa', teto='White', fundo=6.0)
     gal = c.sala('imagens', -X, 1.4, zb, za, b, 3.1, piso='lz_taboao', parede='in_azul', teto='White')
     qt = c.sala('quarto', 1.8, X, zb, za, b, 3.1, piso='lz_taboao', parede='in_verde', teto='White')
-    fora = quintal(c, X, zb, 3.0, abre=('s', -3.0, 1.6))
+    fora = quintal(c, X, zb, 3.0, abre=('s', -3.0, 1.6), base=6.0)
     porta(c, 'oficina', 'fora', 'n', -1.7, 1.9, 2.7)
     janela(c, 'oficina', 'n', -3.7, 1.1, 1.9, 0.8)
     janela(c, 'oficina', 'n', 0.35, 1.1, 1.9, 0.8)

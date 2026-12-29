@@ -28,7 +28,7 @@ total = float(passos[-1])
 
 def sobe(s):
     t = np.clip((np.asarray(s, float) - 2.5) / (total - 6.0), 0, 1)
-    return praca * (t - 0.03 * np.sin(math.tau * t))
+    return np.maximum(praca * (t - 0.03 * np.sin(math.tau * t)), 0.07)
 
 
 def ponto(s, d=0.0):
@@ -126,9 +126,11 @@ desce = 0.16
 patioIgreja = (-19.0, 7.0, -40.0, 1.2)
 escadaria = (-10.0, -2.0, 1.2, 8.0)
 yPatio = float(sobe(25.6)) + 0.16
+ladoA, rumoA = (-0.886, -0.463), (0.463, -0.886)
+da_praca = lambda a, b: (centro[0] + ladoA[0] * a + rumoA[0] * b, centro[1] + ladoA[1] * a + rumoA[1] * b)
 becos = {
-    'oeste': dict(w=2.4, pts=[(centro[0] - 3.4, yPatio, centro[1] + 0.2), (-8.0, 2.3, 34.6), (-19.0, 1.2, 36.0), (-30.0, 0.0, 39.0)]),
-    'leste': dict(w=2.4, pts=[(13.0, float(sobe(30.6)) + 0.1, 26.4), (19.5, 3.3, 22.6), (30.0, 1.7, 21.5), (42.0, 0.0, 24.0)]),
+    'oeste': dict(w=2.4, pts=[(da_praca(2.6, 1.7)[0], yPatio, da_praca(2.6, 1.7)[1]), (da_praca(10.5, 2.2)[0], 2.35, da_praca(10.5, 2.2)[1]), (-19.0, 1.2, 32.6), (-30.0, 0.0, 37.0)]),
+    'leste': dict(w=1.7, pts=[(11.9, float(sobe(30.6)) + 0.1, 25.5), (15.5, 3.75, 24.0), (20.5, 3.2, 22.0), (30.0, 1.7, 21.0), (42.0, 0.0, 24.0)]),
     'largo': dict(w=2.6, pts=[(7.0, largo, -6.0), (9.4, largo, -6.0), (16.5, 7.4, -6.0), (22.0, 6.6, -4.0), (30.0, 3.4, 1.0), (43.0, 0.0, 4.0)]),
     'padaria': dict(w=1.7, pts=[(*(lambda q: (q[0], lotes['padaria'].y - 0.16, q[1]))(lotes['padaria'].mundo(-5.0, -4.6)),), (*(lambda q: (q[0], float(sobe(17.6)) + sobeCalcada, q[1]))(ponto(17.6, -3.9)),)]),
     'cripta': dict(w=2.2, pts=[(-19.0, 7.26, -35.8), (-21.5, 7.26, -35.8), (-28.0, 5.2, -33.0), (-37.0, 2.4, -27.0), (-46.0, 0.0, -20.0)])}

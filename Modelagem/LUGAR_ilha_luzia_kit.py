@@ -133,6 +133,23 @@ def palmeira(o, x, y, z, h=9.0, semente=1, comp=2.6):
     o.depois.append(faz)
 
 
+def gambiarra_festa(b, pts, passo=0.6, cores=('TorchGlow', 'HotSpark', 'TorchGlow'), r=0.055, cai=0.0, fio='MetalDark'):
+    resto = 0.0
+    for p, q in zip(pts, pts[1:]):
+        p, q = Vector(p), Vector(q)
+        L = (q - p).length
+        em = lambda t: p.lerp(q, t) - Vector((0, cai * 4 * t * (1 - t), 0))
+        m = max(1, round(L / 1.6)) if cai else 1
+        if fio:
+            for i in range(m): b.d.tube(em(i / m), em((i + 1) / m), 0.012, sides=3, color=fio, caps=(False, False))
+        v = resto
+        while v < L:
+            c = em(v / L)
+            b.g.tube((c.x, c.y - r * 2.0, c.z), (c.x, c.y, c.z), r, r * 0.6, 5, cores[round((v + p.x) / passo) % len(cores)])
+            v += passo
+        resto = v - L
+
+
 def bandeirinhas(o, a, c, cai=0.5, semente=1, cores=('ClothRed', 'ClothYellow', 'ClothBlue', 'PlasterMint', 'ClothPink', 'White')):
     def faz():
         b = bloco('bandeirinhas')

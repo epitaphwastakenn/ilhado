@@ -127,15 +127,23 @@ def pracinha(o):
 def praca_baixa(o):
     def faz():
         x0, x1, z0, z1 = quadraPraca
-        nx, nz = 7, 5
-        for i in range(nx):
-            for j in range(nz):
-                a, c, d, e = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
-                b = lugar((a + c) / 2, (d + e) / 2)
-                laje_solta(b, [(a, praca, d), (a, praca, e), (c, praca, e), (c, praca, d)], 0.0, lages[(i + j) % 2])
+        nx, nz, cor = 27, 20, lambda i, j: (i // 4 + j // 4) % 2
+        for j in range(nz):
+            d, e, i = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz, 0
+            while i < nx:
+                k = i
+                while k < nx and cor(k, j) == cor(i, j) and not casa_em(x0 + (x1 - x0) * (k + 0.5) / nx, (d + e) / 2): k += 1
+                if k > i:
+                    a, c = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * k / nx
+                    b = lugar((a + c) / 2, (d + e) / 2)
+                    laje_solta(b, [(a, praca, d), (a, praca, e), (c, praca, e), (c, praca, d)], 0.0, lages[cor(i, j)])
+                    b.solido(a, praca - 1.6, d, c, praca, e)
+                i = max(k, i + 1)
         b = lugar(x0, z0)
-        for p, q in (((x0, z0), (x0, z1)), ((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0))): b.k.quad((p[0], praca - 1.6, p[1]), (p[0], praca, p[1]), (q[0], praca, q[1]), (q[0], praca - 1.6, q[1]), 'CastleStone')
-        b.solido(x0, praca - 1.6, z0, x1, praca, z1)
+        for p, q in (((x0, z0), (x0, z1)), ((x0, z1), (x1, z1)), ((x1, z1), (x1, z0)), ((x1, z0), (x0, z0))):
+            for i in range(24):
+                u, v = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for t in (i / 24, (i + 1) / 24)]
+                if not casa_em((u[0] + v[0]) / 2, (u[1] + v[1]) / 2): b.k.quad((u[0], praca - 1.6, u[1]), (u[0], praca, u[1]), (v[0], praca, v[1]), (v[0], praca - 1.6, v[1]), 'CastleStone')
     o.depois.append(faz)
 
 
@@ -150,7 +158,8 @@ def patio_porta(o):
             meio = sum((Vector(k) for k in p), Vector()) / 4
             for a, c in zip(p, p[1:] + p[:1]):
                 fora_ = (Vector(a) + Vector(c)) / 2 - meio
-                if not q.dentro(*[np.array([k]) for k in ((a[0] + c[0]) / 2 + fora_.x * 0.3, (a[2] + c[2]) / 2 + fora_.z * 0.3)])[0]: ombro(b, a, c, (fora_.x, fora_.z))
+                fim = fora_.normalized() * 1.5
+                if not any(casa_em(k[0] + fim.x * t, k[2] + fim.z * t) for k in (a, c) for t in (0.3, 1.0)): ombro(b, a, c, (fora_.x, fora_.z))
         q, n = lotes['coronel'], 26
         for i in range(n):
             cantos_ = []
@@ -166,6 +175,9 @@ def patio_porta(o):
             laje_solta(b, [a, e, d], 0.0, lages[i % 3])
             b.casco([(x, y - h, z) for x, y, z in cantos_ for h in (0.0, 1.4)])
     o.depois.append(faz)
+
+
+def casa_em(x, z): return any(bool(q.dentro(np.array([x]), np.array([z]), 0.1, q.d + q.quintal)[0]) for q in lotes.values())
 
 
 def ombro(b, p, q, fora, larg=1.5, desce_=1.05):
@@ -198,7 +210,12 @@ def beco(o, q):
                 b = lugar(a.x, a.z, 'beco')
                 q4 = [(a.x - la.x, y0, a.z - la.z), (a.x + la.x, y0, a.z + la.z), (c.x + lc.x, y1, c.z + lc.z), (c.x - lc.x, y1, c.z - lc.z)]
                 laje_solta(b, q4, 0.0, rng.choice(lages) if degraus_ else rng.choice(('StoneBlock', 'CastleStone', 'StoneDust')), 1.5 if degraus_ else 0.7, 'k', 'CastleStone')
-            for s in (-1, 1): ombro(lugar(p.x, p.z, 'beco'), p + l * s, r + g * s, ((l + g) * s)[::2])
+            n = max(1, round(L / 1.3))
+            for i in range(n):
+                a, c, la, lc = p.lerp(r, i / n), p.lerp(r, (i + 1) / n), l.lerp(g, i / n), l.lerp(g, (i + 1) / n)
+                for s in (-1, 1):
+                    longe = [k + e * s * (1 + 1.5 / w) for k, e in ((a, la), (c, lc))] + [k + e * s * (1 + 0.6 / w) for k, e in ((a, la), (c, lc))]
+                    if not any(casa_em(k.x, k.z) for k in longe): ombro(lugar(a.x, a.z, 'beco'), a + la * s, c + lc * s, ((la + lc) * s)[::2])
             m = max(1, round(L / 3.0))
             for i in range(m):
                 a, c, la, lc = p.lerp(r, i / m), p.lerp(r, (i + 1) / m), l.lerp(g, i / m), l.lerp(g, (i + 1) / m)
@@ -280,6 +297,20 @@ def enfeites(o, solo):
     for i, (x, z) in enumerate(((-9.5, 53.0), (36.0, 33.0), (-20.0, 40.5), (33, 14), (-34, 8))): palmeira(o, x, solo(x, z) - 0.05, z, 7.5 + i % 3, 40 + i, 2.8)
 
 
+def poucos_postos(o, salas, fora):
+    guarda_, soltos = {}, 0
+    for q in o.pontos[:]:
+        if q[1] != 'posto': continue
+        chave = (q[0].nome if q[0] else '', q[-1])
+        if chave == ('', ''):
+            soltos += 1
+            if soltos <= fora: continue
+        elif chave in salas and chave not in guarda_:
+            guarda_[chave] = 1
+            continue
+        o.pontos.remove(q)
+
+
 def santa_luzia():
     o = Obra('santa_luzia', 'ILHA/', 'Santa Luzia')
     o.alcance = 62.0
@@ -304,7 +335,8 @@ def santa_luzia():
     ronda(o, *[(ponto(s)[0], float(sobe(s)), ponto(s)[1]) for s in range(4, 49, 9)], (-6, praca, 12), (-6, largo, -2), (3.5, largo, -11), (-15.5, largo, -11), (2.6, largo, -20), (-17.2, largo, -20))
     for s, d, g in ((11.0, 0.8, 0), (29.0, -1.0, 0), (43.0, 0.5, 0)): o.posto(*ponto(s, d)[:2], g, 'guarda' if s != 29.0 else 'convidado', y=float(sobe(s)))
     o.posto(-5.0, 13.2, 0, 'convidado', y=praca)
-    o.vistas += [('chegada', (-3.5, 1.9, 63), (2, 9, 20)), ('ladeira', (*(lambda q: (q[0], float(sobe(24)) + 1.7, q[1]))(ponto(24)),), (-6, 13, 0)), ('largo', (-6, praca + 1.7, 15.5), (-6, 19, -16)), ('igreja', (6, largo + 1.7, 0.2), (-7, 20, -20)), ('leste', (62, 14, 20), (-4, 9, 0)), ('oeste', (-66, 12, 10), (-4, 9, 0)), ('sul', (-20, 16, -78), (-4, 10, -10)), ('alto_norte', (30, 52, 84), (0, 4, 4)), ('longe', (40, 6, 190), (-2, 12, 0), 45), ('mirante', (-5, igreja + 11.0, -18.4), (6, 2, 40)), ('sino', (12, igreja + 17.4, -2), (-4, 18, -20)), ('praca', (-1.5, praca + 1.7, 9.2), (-14, 8, 12)), ('ladeira_desce', (*(lambda q: (q[0], float(sobe(46)) + 1.8, q[1]))(ponto(46)),), (*(lambda q: (q[0], float(sobe(20)) + 2.0, q[1]))(ponto(20)),))]
+    poucos_postos(o, (('igreja', 'cripta'), ('igreja', 'nave'), ('igreja', 'mirante'), ('igreja', 'cemiterio'), ('igreja', 'largo'), ('coronel', 'salao'), ('atelie', 'oficina'), ('botequim', 'bar')), 1)
+    o.vistas += [('chegada', (-3.5, 1.9, 63), (2, 9, 20)), ('ladeira', (*(lambda q: (q[0], float(sobe(24)) + 1.7, q[1]))(ponto(24)),), (-6, 13, 0)), ('largo', (-6, praca + 1.7, 15.5), (-6, 19, -16)), ('igreja', (6, largo + 1.7, 0.2), (-7, 20, -20)), ('leste', (62, 14, 20), (-4, 9, 0)), ('oeste', (-66, 12, 10), (-4, 9, 0)), ('sul', (-20, 16, -78), (-4, 10, -10)), ('alto_norte', (30, 52, 84), (0, 4, 4)), ('longe', (40, 6, 190), (-2, 12, 0), 45), ('mirante', (-9.75, igreja + 10.55, -17.35), (4, 3, 40)), ('sino', (12, igreja + 17.4, -2), (-4, 18, -20)), ('praca', (-1.5, praca + 1.7, 9.2), (-14, 8, 12)), ('ladeira_desce', (*(lambda q: (q[0], float(sobe(46)) + 1.8, q[1]))(ponto(46)),), (*(lambda q: (q[0], float(sobe(20)) + 2.0, q[1]))(ponto(20)),))]
     o.termina()
 
 

@@ -113,3 +113,4 @@ ILHA/torre_vigia_ilha LUGAR_ilha_torre_vigia.py torre_vigia_ilha
 ILHA/vila_pescadores LUGAR_ilha_pescadores.py vila_pescadores
 # ILHA: Santa Luzia e Balneario
 ILHA/santa_luzia LUGAR_ilha_luzia.py santa_luzia
+ILHA/balneario LUGAR_ilha_balneario.py balneario

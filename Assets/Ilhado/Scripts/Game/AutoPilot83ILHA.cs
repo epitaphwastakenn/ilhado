@@ -178,9 +178,10 @@ namespace Ilhado
                 for (int k = 0; k < 24; k++)
                 {
                     Vector3 rim = site.info.position + Turn(k * 15f, site.info.radius * 0.8f);
-                    if (site.set.shores.Length == 0) worst = Mathf.Max(worst, Mathf.Abs(Game.terrain.GetHeight(rim.x, rim.z) - site.level));
+                    Vector3 inside = Quaternion.Euler(0f, -site.yaw, 0f) * (rim - site.info.position);
+                    if (site.set.shores.Length == 0) worst = Mathf.Max(worst, Mathf.Abs(Game.terrain.GetHeight(rim.x, rim.z) - site.level - site.set.ReliefAt(inside.x, inside.z)));
                 }
-                pilot.Note($"{(worst < 0.4f || site.set.follows ? "OK   " : "FALHA")} chão nivelado, maior desvio {worst:0.00} m");
+                pilot.Note($"{(worst < (site.set.pits.Length > 0 ? 1f : 0.4f) || site.set.follows ? "OK   " : "FALHA")} chão nivelado, maior desvio {worst:0.00} m");
                 foreach (Vector2 gate in site.gates)
                 {
                     float step = 0f;

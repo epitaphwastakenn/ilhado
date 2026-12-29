@@ -4,7 +4,7 @@ L, P = largo - praca, igreja - praca
 tn, tz0, tz1, tf = 4.9, -23.6, -16.9, 8.5
 andares = (P, P + 4.4, P + 8.9, P + 13.1)
 amarelo = 'PlasterOchre'
-frontao = [(4.9, 0.0), (4.9, 1.05), (4.25, 1.15), (3.75, 1.55), (3.4, 2.35), (2.75, 2.7), (1.95, 2.8), (1.45, 3.3), (0.75, 3.8), (0.0, 3.95)]
+frontao = [(4.9, 0.0), (4.9, 1.0), (4.1, 0.95), (3.1, 1.0), (2.7, 1.5), (2.4, 2.35), (1.85, 2.7), (1.3, 3.2), (0.7, 3.75), (0.0, 3.95)]
 
 
 def planta(o):
@@ -105,6 +105,7 @@ def casca(o, c):
     depois(c, desenha_frontao)
     for x in (-6.7, 6.7): depois(c, lambda b, x=x: cupula(b, x, andares[3] + 3.8, -20.25))
     depois(c, portada)
+    depois(c, luzes_da_festa)
 
 
 def desenha_frontao(b):
@@ -123,9 +124,9 @@ def desenha_frontao(b):
                 b.k.quad(q[1], q[0], q[2], q[3], cor)
                 b.k.quad(q[0], q[1], q[5], q[4], cor)
         b.k.tijolo(min(s * 4.9, s * 4.9 - s * 0.02), y, z0, max(s * 4.9, s * 4.9 - s * 0.02), y + 1.05, z1, 'PlasterWhite')
-        with b.frame(s * 3.55, y + 1.28, z1 + 0.02): b.d.tube((0, 0, 0), (0, 0, 0.16), 0.34, sides=12, color=amarelo)
-        with b.frame(s * 1.75, y + 2.62, z1 + 0.02): b.d.tube((0, 0, 0), (0, 0, 0.14), 0.26, sides=12, color=amarelo)
-        vaso_pedra(b, s * 4.55, y + 1.35, -16.55)
+        with b.frame(s * 2.95, y + 0.82, z1 + 0.02): b.d.tube((0, 0, 0), (0, 0, 0.16), 0.34, sides=12, color=amarelo)
+        with b.frame(s * 2.02, y + 2.2, z1 + 0.02): b.d.tube((0, 0, 0), (0, 0, 0.14), 0.26, sides=12, color=amarelo)
+        vaso_pedra(b, s * 4.55, y + 1.2, -16.55, 0.8)
     nicho = [(-0.52, 0.75), (-0.52, 1.85)] + [(-0.52 * math.cos(math.pi * i / 8), 1.85 + 0.52 * math.sin(math.pi * i / 8)) for i in range(1, 8)] + [(0.52, 1.85), (0.52, 0.75)]
     b.d.pol([(p, y + q, z1 + 0.012) for p, q in nicho[::-1]], 'ClothBlue')
     for p, q in zip(nicho, nicho[1:] + nicho[:1]): b.d.tube((p[0], y + p[1], z1 + 0.05), (q[0], y + q[1], z1 + 0.05), 0.07, sides=6, color=amarelo)
@@ -136,6 +137,17 @@ def desenha_frontao(b):
     b.k.tijolo(-0.3, topo, -16.85, 0.3, topo + 0.4, -16.25, amarelo, sem='b')
     b.k.tijolo(-0.075, topo + 0.4, -16.62, 0.075, topo + 2.2, -16.48, 'CastleStoneLight', sem='b')
     b.k.tijolo(-0.5, topo + 1.45, -16.615, 0.5, topo + 1.6, -16.485, 'CastleStoneLight')
+
+
+def luzes_da_festa(b):
+    y, z = andares[2], -16.02
+    curva = [(s * x, y + h + 0.12, z) for s, lista in ((-1, frontao[1:]), (1, frontao[1:-1][::-1])) for x, h in lista]
+    gambiarra_festa(b, curva, 0.42, fio=None)
+    for x0, x1 in ((-9.45, -4.0), (4.0, 9.45)):
+        for h in (y + 0.02, andares[3] + 3.86): gambiarra_festa(b, [(x0, h, -16.0 if h < y + 1 else -15.95), (x1, h, -16.0 if h < y + 1 else -15.95)], 0.55, fio=None)
+        for x in (x0 + 0.25, x1 - 0.25): gambiarra_festa(b, [(x, y + 0.6, -16.04), (x, andares[3] + 3.4, -16.04)], 0.6, fio=None)
+        lado = x0 if x0 < 0 else x1
+        for h in (y + 0.02, andares[3] + 3.86): gambiarra_festa(b, [(lado, h, -16.2), (lado, h, -24.2)], 0.7, fio=None)
 
 
 def vaso_pedra(b, x, y, z, s=1.0):
