@@ -324,6 +324,10 @@ def pisos(q, r, info):
             ok &= a[:, 1].mean() > topo[i0:i1, j0:j1]
             topo[i0:i1, j0:j1][ok], dono[i0:i1, j0:j1][ok] = a[:, 1].mean(), q.g[i]
         m = dono >= 0
+        if s.get('w') and s.get('d'):
+            giro = np.radians(s.get('yaw') or 0)
+            DX, DZ = np.meshgrid(gx - x, gz - z, indexing='ij')
+            m &= (np.abs(DX * np.cos(giro) - DZ * np.sin(giro)) < s['w'] / 2) & (np.abs(DX * np.sin(giro) + DZ * np.cos(giro)) < s['d'] / 2)
         if m.sum() < 100: continue
         h, g = np.round(topo[m] - y, 3), dono[m]
         peca = (h > 0.004) & (h < 0.022)

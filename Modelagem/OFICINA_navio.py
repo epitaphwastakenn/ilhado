@@ -300,7 +300,7 @@ class Pele:
     def ferrugem(self, b, x, y, larg, desce, lado, seed=1, sai=0.024):
         rng = random.Random(seed)
         tons = ('MangeDeep', 'RoofTileDark', 'Rust') if y < self.h.branco else ('DrillWorn', 'SandstoneDark', 'Rust')
-        for fator, cor, s in ((1.0, tons[0], sai), (0.66, tons[1], sai + 0.008), (0.34, tons[2], sai + 0.016)):
+        for fator, cor, s in ((1.0, tons[0], sai), (0.66, tons[1], sai + (0.02 if x < -24 else 0.008)), (0.34, tons[2], sai + (0.04 if x < -24 else 0.016))):
             w = larg * fator
             n = max(2, round(w / 0.2))
             for i in range(n):
