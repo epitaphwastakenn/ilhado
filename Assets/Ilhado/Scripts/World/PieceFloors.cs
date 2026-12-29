@@ -185,6 +185,7 @@ namespace Ilhado
         public bool Trodden(float x, float z, float radius)
         {
             if (floorList.Count == 0) return false;
+            if (roadNetwork != null && roadNetwork.InMouth(x, z)) return true;
             if (Floored(x, z)) return true;
             for (int k = 0; radius > 0.05f && k < ring.Length; k++) if (Floored(x + ring[k].x * radius, z + ring[k].y * radius)) return true;
             return false;
@@ -192,6 +193,6 @@ namespace Ilhado
 
         public bool Grown(Transform part) => propsRoot != null && part.IsChildOf(propsRoot);
 
-        public bool Bare(float x, float z) => biome != Biome.Cavern && (Floored(x, z) || roadNetwork != null && roadNetwork.Near(x, z, vergeRoom));
+        public bool Bare(float x, float z) => biome != Biome.Cavern && (Floored(x, z) || roadNetwork != null && (roadNetwork.Near(x, z, vergeRoom) || roadNetwork.InMouth(x, z)));
     }
 }

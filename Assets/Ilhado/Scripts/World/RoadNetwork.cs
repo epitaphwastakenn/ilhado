@@ -48,14 +48,15 @@ namespace Ilhado
         public readonly List<int> joints = new List<int>();
 
         public const float taper = 14f;
+        public float narrow = taper;
 
         public bool Paved(Biome biome) => kind != RoadClass.Track && !biome.Earthen();
 
         public float WidthAt(float s)
         {
             float result = width;
-            if (startWidth > 0f && s < taper) result = Mathf.Lerp(startWidth, result, TerrainShape.SmoothStep01(s / taper));
-            if (endWidth > 0f && length - s < taper) result = Mathf.Lerp(endWidth, result, TerrainShape.SmoothStep01((length - s) / taper));
+            if (startWidth > 0f && s < narrow) result = Mathf.Lerp(startWidth, result, TerrainShape.SmoothStep01(s / narrow));
+            if (endWidth > 0f && length - s < narrow) result = Mathf.Lerp(endWidth, result, TerrainShape.SmoothStep01((length - s) / narrow));
             return result;
         }
 
@@ -308,6 +309,22 @@ namespace Ilhado
                 best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz) - caps[i].radius);
             }
             return best;
+        }
+
+        public bool InMouth(float x, float z)
+        {
+            var point = new Vector2(x, z);
+            for (int j = 0; j < joints.Count; j++)
+            {
+                if ((joints[j].point - point).sqrMagnitude > 484f) continue;
+                RoadLine main = lines[joints[j].main];
+                RoadLine arm = lines[joints[j].arm];
+                float bend = main.kind == RoadClass.Highway && arm.kind == RoadClass.Highway ? 7.6f : 4.4f;
+                float past = bend - (main.Nearest(point, out float s) - main.WidthAt(s) * 0.5f);
+                float beside = bend - (arm.Nearest(point, out float t) - arm.WidthAt(t) * 0.5f);
+                if (past > 0f && beside > 0f && past * past + beside * beside > bend * bend * 0.92f) return true;
+            }
+            return false;
         }
 
         public bool Near(float x, float z, float margin) => cells.Count > 0 && Edge(x, z) < margin;

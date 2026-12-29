@@ -42,7 +42,7 @@ def ruas(o):
     pontos_ = [(x, float(sobe(s)), z) for s in np.linspace(0, total, 53) for x, z, _ in (ponto(s),)]
     chao.rua(pontos_, meiaRua * 2, 'paralelepipedo', calcada=meiaCalcada - meiaRua, piso_calcada='laje', curva=3, nome='ladeira', alto=0.0)
     chao.grupos['laje']['alto'] = sobeCalcada
-    chao.portao(-1.0, 58.0, ponto(0)[2] - 180, 6)
+    chao.portao(-1.0, 58.0, ponto(0)[2] - 180, meiaRua * 2)
     x0, x1, z0, z1 = quadraPraca
     chao.praca((x0, x1, z0 - 0.4, z1), 'xadrez_pedra', y=praca, raio=0.8, nome='praca de baixo', alto=0.0)
     chao.praca((*centro, raioCurva - meiaCalcada + 0.3), 'laje', y=no_patio, nome='pracinha', radial=0, yaw=ponto(25.6)[2])

@@ -28,6 +28,7 @@ namespace Ilhado
         const float slabLift = 0.12f;
         const float skirt = 1.15f;
         const float buried = -0.16f;
+        const float sillDeep = 0.55f;
 
         public readonly List<Vector3> vertices = new List<Vector3>(65536);
         public readonly List<Vector3> normals = new List<Vector3>(65536);
@@ -257,7 +258,9 @@ namespace Ilhado
                 float s = (stations[k] + stations[k + 1]) * 0.5f;
                 bool openRight = Open(line, s, 1f);
                 bool openLeft = Open(line, s, -1f);
-                bool drawn = marked && !earth && s > (line.startTip == RoadTip.Flush ? 2.5f : 11f) && line.length - s > (line.endTip == RoadTip.Flush ? 2.5f : 9f);
+                bool drawn = marked && !earth && s > (Gated(line, true) ? 1.2f : line.startTip == RoadTip.Flush ? 2.5f : 11f) && line.length - s > (Gated(line, false) ? 1.2f : line.endTip == RoadTip.Flush ? 2.5f : 9f);
+                float bold0 = Bold(line, stations[k]);
+                float bold1 = Bold(line, stations[k + 1]);
                 float half0 = halves[k];
                 float half1 = halves[k + 1];
                 for (int side = -1; side <= 1; side += 2)
@@ -279,9 +282,11 @@ namespace Ilhado
                     }
                     else
                     {
-                        Band(k, 0.09f, 0.09f, half0 - 0.46f, half1 - 0.46f, side, tone.surface);
-                        Band(k, half0 - 0.46f, half1 - 0.46f, half0 - 0.3f, half1 - 0.3f, side, drawn && !covered && (!open || k % 2 == 0) ? tone.border : tone.surface);
-                        Band(k, half0 - 0.3f, half1 - 0.3f, half0, half1, side, tone.surface);
+                        float near0 = half0 - Mathf.Lerp(0.1f, 0.38f, bold0);
+                        float near1 = half1 - Mathf.Lerp(0.1f, 0.38f, bold1);
+                        Band(k, 0.09f, 0.09f, near0 - 0.08f * bold0, near1 - 0.08f * bold1, side, tone.surface);
+                        Band(k, near0 - 0.08f * bold0, near1 - 0.08f * bold1, near0 + 0.08f * bold0, near1 + 0.08f * bold1, side, drawn && !covered && (!open || k % 2 == 0) ? tone.border : tone.surface);
+                        Band(k, near0 + 0.08f * bold0, near1 + 0.08f * bold1, half0, half1, side, tone.surface);
                     }
                     if (!open && !covered) Verge(line, k, side, tone);
                     if (!open && !covered && biome == Biome.Tundra && line.site < 0) Bank(line, k, side);
@@ -289,7 +294,7 @@ namespace Ilhado
                 if (!earth)
                 {
                     bool crossing = openLeft || openRight;
-                    Swatch middle = drawn && !crossing && k % 5 < 2 ? tone.line : tone.surface;
+                    Swatch middle = drawn && !crossing && k % 5 < 2 && bold0 > 0.75f && bold1 > 0.75f ? tone.line : tone.surface;
                     Band(k, -0.09f, -0.09f, 0.09f, 0.09f, 1, middle);
                 }
                 Solid(On(centers[k] - rights[k] * half0, lifts[k]), On(centers[k] + rights[k] * half0, lifts[k]), On(centers[k + 1] - rights[k + 1] * half1, lifts[k + 1]), On(centers[k + 1] + rights[k + 1] * half1, lifts[k + 1]));
@@ -357,8 +362,40 @@ namespace Ilhado
             Quad(c0, d0, c1, d1, Swatch.SnowMid);
         }
 
+        bool Gated(RoadLine line, bool start) => biome == Biome.Island && line.site < 0 && (start ? line.startSite >= 0 && line.startTip == RoadTip.Flush : line.endSite >= 0 && line.endTip == RoadTip.Flush);
+
+        float Bold(RoadLine line, float s)
+        {
+            float gap = Mathf.Min(Gated(line, true) ? s : 99f, Gated(line, false) ? line.length - s : 99f);
+            return TerrainShape.SmoothStep01(Mathf.Clamp01((gap - 1.2f) / 5f));
+        }
+
+        void Sill(RoadLine line, bool start)
+        {
+            float outer = start ? 0f : line.length;
+            float inner = start ? sillDeep : line.length - sillDeep;
+            Vector2 a = line.PointAt(outer, out Vector2 tangent);
+            Vector2 b = line.PointAt(inner, out Vector2 other);
+            Vector2 across = Right(tangent);
+            Vector2 beyond = Right(other);
+            float half0 = line.WidthAt(outer) * 0.5f;
+            float half1 = line.WidthAt(inner) * 0.5f;
+            int count = Mathf.Max(3, Mathf.RoundToInt(half0 * 2f / 0.62f));
+            Quad(On(a - across * half0, lift + 0.006f), On(a + across * half0, lift + 0.006f), On(b - beyond * half1, lift + 0.006f), On(b + beyond * half1, lift + 0.006f), Swatch.StoneBlockDark);
+            for (int i = 0; i < count; i++)
+            {
+                float u0 = Mathf.Lerp(-1f, 1f, (i + 0.03f) / count);
+                float u1 = Mathf.Lerp(-1f, 1f, (i + 0.97f) / count);
+                Swatch stone = Hash(line.index, i, 53) < 0.34f ? Swatch.CastleStone : Hash(line.index, i, 59) < 0.5f ? Swatch.CastleStoneLight : Swatch.StoneDust;
+                Vector2 step = (b - a) * 0.05f;
+                Quad(On(a + step + across * (half0 * u0), lift + 0.018f), On(a + step + across * (half0 * u1), lift + 0.018f), On(b - step + beyond * (half1 * u0), lift + 0.018f), On(b - step + beyond * (half1 * u1), lift + 0.018f), stone);
+            }
+        }
+
         void Finish(RoadLine line, Tone tone)
         {
+            if (!biome.Earthen() && Gated(line, true)) Sill(line, true);
+            if (!biome.Earthen() && Gated(line, false)) Sill(line, false);
             if (line.startTip == RoadTip.Compound || line.startTip == RoadTip.Yard) Lip(0, -1f, tone.verge);
             if (line.endTip == RoadTip.Compound || line.endTip == RoadTip.Yard) Lip(stations.Count - 1, 1f, tone.verge);
         }

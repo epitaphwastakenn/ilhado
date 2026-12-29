@@ -150,6 +150,8 @@ class Forma:
         p, n = self.eixo[i, :2] * (1 - t) + self.eixo[i + 1, :2] * t, self.lados[i] * (1 - t) + self.lados[i + 1] * t
         return p[0] + n[0] * v, p[1] + n[1] * v
 
+    def mae_y(self, s): return float(np.interp(s, self.s, self.eixo[:, 2]))
+
     def nivel(self, x, z):
         if callable(self.y): return np.array([self.y(a, b) for a, b in zip(x, z)])
         if self.eixo is not None and self.y is not None: return np.interp(self.local(x, z)[0], self.s, self.eixo[:, 2])
@@ -161,6 +163,7 @@ class Chao:
         self.o, self.nome, self.raio, self.arrimo, self.guarda, self.casas = o, nome, raio, arrimo, guarda, casas
         self.formas, self.grupos, self.pontas, self.chegadas, self.aberturas, self.ligas, self.riscos, self.lances, self.faixas = [], {}, [], [], [], [], [], [], []
         self.solo = solo or o.terreno
+        self.portoes, self.passeios = [], []
         self.pronto, self.pedidos, self.raster, self.campo = False, 0, None, None
         o.depois.insert(0, self.faz)
         o.chaos = [*getattr(o, 'chaos', []), self]
@@ -194,7 +197,8 @@ class Chao:
     def rua(self, pts, w=6.0, piso='asfalto', calcada=0.0, piso_calcada='cimento', curva=7.0, faixa=None, raio=None, solta=(), nome='rua', **muda):
         f = self.fita(pts, w, piso, curva, 'reta', raio, nome, **muda)
         self.pontas += [(f, k, nome) for k in (0, 1) if k not in solta]
-        if calcada: self.fita(pts, w + calcada * 2, piso_calcada, curva, 'reta', max(0.5, (self.raio if raio is None else raio) - calcada), 'calcada da ' + nome)
+        if calcada: self.grupo(piso_calcada, max(0.5, (self.raio if raio is None else raio) - calcada))
+        if calcada: self.passeios.append((pts, w, calcada, piso_calcada, curva, max(0.5, (self.raio if raio is None else raio) - calcada), nome))
         if faixa: self.faixas.append((f, faixa))
         return f
 
@@ -243,6 +247,7 @@ class Chao:
         from OFICINA_mapas import portao
         portao(self.o, x, z, yaw, w, nome)
         self.chega(x, z, 1.5)
+        self.portoes.append((x, z))
         self.abre(x, z, w / 2 + 1.4)
 
     def liga(self, corpo, sala=None, lado=None, u=None, ate=None, via=(), w=None, piso='cimento', y=None, **muda): self.ligas.append((corpo, sala, lado, u, ate, via, w, piso, y, muda))
@@ -564,8 +569,28 @@ class Chao:
 
     def lugar(self, x, z): return bloco('%s_%d_%d' % (self.nome, round(x / 24), round(z / 24)))
 
+    def faz_passeios(self):
+        for pts, w, c, piso, curva, raio, nome in self.passeios:
+            f = self.fita(pts, w + c * 2, piso, curva, 'reta', raio, 'calcada da ' + nome)
+            chegam = [any(math.hypot(f.eixo[k, 0] - x, f.eixo[k, 1] - z) < 1.6 for x, z in self.portoes) for k in (0, -1)]
+            if not any(chegam): continue
+            corta = c / 2 + 0.35
+            s0, s1 = corta if chegam[0] else 0.0, f.s[-1] - (corta if chegam[1] else 0.0)
+            dentro_ = [k for k in range(len(f.s)) if s0 + 0.05 < f.s[k] < s1 - 0.05]
+            em = lambda s: tuple(float(np.interp(s, f.s, f.eixo[:, k])) for k in (0, 2, 1))
+            novo = [em(s0), *[(f.eixo[k, 0], f.eixo[k, 2], f.eixo[k, 1]) for k in dentro_], em(s1)]
+            pontas_ = [(f.mundo(s, lado * (w + c) / 2), f.mae_y(s)) for s, k in ((s0, 0), (s1, 1)) if chegam[k] for lado in (-1, 1)]
+            tem_y = f.y is not None
+            self.formas.remove(f)
+            g = self.fita(novo if tem_y else [(q[0], q[2]) for q in novo], w + c * 2, piso, 0.0, 'reta', raio, 'calcada da ' + nome)
+            for p, y in pontas_:
+                q = self.forma('canto', [(p[0] + math.cos(math.tau * i / 20) * c / 2, p[1] + math.sin(math.tau * i / 20) * c / 2) for i in range(20)], g.grupo, nome='canto')
+                q.mae = g
+        self.passeios = []
+
     def prepara(self):
         self.pronto = True
+        self.faz_passeios()
         self.resolve_ligas()
         self.furos_das_casas()
         self.confere_pontas()
@@ -598,6 +623,7 @@ class Chao:
         return float(y[i, j])
 
     def relevo(self, raio=62.0, talude=0.55, folga=0.32, mais=(), cavas=(), margem=2.7, sobe=1.3, passo=1.0, borda=5.0):
+        self.faz_passeios()
         x0, z0 = (min(f.lim[k] for f in self.formas) for k in (0, 1))
         x1, z1 = (max(f.lim[k] for f in self.formas) for k in (2, 3))
         X, Z = (q.ravel() for q in np.meshgrid(np.arange(x0, x1 + 0.6, 0.6), np.arange(z0, z1 + 0.6, 0.6), indexing='ij'))
@@ -802,7 +828,9 @@ class Chao:
             ys = np.array([y(g, v) for v in linha])
             M = np.column_stack((p - p.mean(axis=0), np.ones(len(p))))
             plano = np.linalg.lstsq(M, ys, rcond=None)[0]
-            torto = float(np.abs(M @ plano - ys).max())
+            todos = np.unique(T[ts])
+            sobra = np.array([y(g, v) for v in todos]) - np.column_stack((V[todos] - p.mean(axis=0), np.ones(len(todos)))) @ plano
+            torto = float(np.abs(sobra).max())
             if torto > 0.035:
                 for t in ts: self.lugar(*p.mean(axis=0)).d.pol([(V[v][0], y(g, v) + pedra * 0.8, V[v][1]) for v in map(int, T[t][::-1])], cor)
                 continue
@@ -832,6 +860,7 @@ class Chao:
                 so = 0.012 if self.guiaDe[r] >= 0 else 0.0
                 fa, fb = self.y(h, a) + so - 0.002, self.y(h, b) + so - 0.002
                 if ya - fa < 0.004 and yb - fb < 0.004: continue
+                fa, fb = fa - 0.05, fb - 0.05
                 cor = g['guia'][0] if g['guia'] else g['tons'][0]
             else:
                 if g['macia'] and outro is None or g['beira'] and outro is None: continue

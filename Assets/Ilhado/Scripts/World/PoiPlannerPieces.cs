@@ -17,6 +17,8 @@ namespace Ilhado
         const float laneLength = 15f;
         const float laneHalf = 9f;
         const float hookReach = 46f;
+        const float gateTaper = 8f;
+        const float narrowest = 1.6f;
         const float hookTurn = 62f;
 
         static Vector2 Heading(float yaw) => new Vector2(Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad));
@@ -396,6 +398,10 @@ namespace Ilhado
             line.startFlat = depth + 2f;
             line.startTip = Paved(site, port.gate) ? RoadTip.Flush : RoadTip.Yard;
             line.startWidth = site.set.gates.Length > 0 && site.set.gates[port.gate].size.x > 1f ? site.set.gates[port.gate].size.x : 0f;
+            if (settings.biome != Biome.Island) return;
+            float floor = Gauge(site, port.gate);
+            if (floor > narrowest) line.startWidth = line.startWidth > 0f ? Mathf.Min(line.startWidth, floor) : Mathf.Min(line.width, floor);
+            line.narrow = depth + gateTaper;
         }
 
         void Unhook(Port port, RoadLine line, int main, ref RoadJoint joint)
@@ -433,6 +439,25 @@ namespace Ilhado
             line.points = path.ToArray();
             line.Measure();
             joint = new RoadJoint { main = main, along = at, point = end, side = Vector2.Dot(new Vector2(tangent.y, -tangent.x), way) < 0f ? 1 : -1 };
+        }
+
+        static float Gauge(PoiSite site, int gate)
+        {
+            AbismoSet set = site.set;
+            if (set.floors.Length == 0 || set.gates.Length == 0) return 0f;
+            Vector2 way = Heading(set.gates[gate].yaw);
+            Vector2 inside = new Vector2(set.gates[gate].position.x, set.gates[gate].position.z) - way * 1.1f;
+            if (!set.FloorAt(inside.x, inside.y)) return 0f;
+            float width = 0f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (float u = PieceFloors.cell; u < 7f; u += PieceFloors.cell)
+                {
+                    if (!set.FloorAt(inside.x + way.y * side * u, inside.y - way.x * side * u)) break;
+                    width += PieceFloors.cell;
+                }
+            }
+            return width;
         }
 
         static bool Paved(PoiSite site, int gate)

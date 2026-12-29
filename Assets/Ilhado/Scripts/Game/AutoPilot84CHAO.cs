@@ -57,7 +57,7 @@ namespace Ilhado
                 var foot = new Vector2(foot3.x, foot3.z);
                 var outward = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
                 var aside = new Vector2(outward.y, -outward.x);
-                string where = $"{site.info.name}, portão em ({gate.position.x:0.0} {gate.position.z:0.0})";
+                string where = $"{site.info.name} [{site.piece}], portão em ({gate.position.x:0.0} {gate.position.z:0.0})";
                 float gap = Game.terrain.roadMap == null ? 99f : Game.terrain.roadMap.Edge(foot.x + outward.x * 2f, foot.y + outward.y * 2f);
                 if (gap > 0f)
                 {
@@ -97,7 +97,7 @@ namespace Ilhado
                 {
                     if (!Tread(new Vector2(plant.x, plant.z), out RaycastHit hit, out float above) || above < 0.04f || above > 1.2f || hit.normal.y < 0.7f || terrain.Grown(hit.collider.transform)) continue;
                     PoiSite site = Near(plant);
-                    string key = "MATO NO PISO (17) " + (site != null ? site.info.name : "estrada ou fora de lugar");
+                    string key = "MATO NO PISO (17) " + (site != null ? site.info.name : "fora de lugar") + ", sobre " + hit.collider.name;
                     if (!found.TryGetValue(key, out List<Vector3> list)) found.Add(key, list = new List<Vector3>());
                     list.Add(site != null ? Local(site, plant) : (Vector3)plant);
                 }
@@ -120,7 +120,7 @@ namespace Ilhado
                         sample = Local(site, hit.point);
                     }
                 }
-                if (open > 6) faults.Add($"MATO NO PISO (17) {site.info.name}: {open * 0.56f:0} m2 de piso onde o capim ainda nasce, por exemplo ({sample.x:0.0} {sample.y:0.0} {sample.z:0.0})");
+                if (open > 6) faults.Add($"MATO NO PISO (17) {site.info.name} [{site.piece}]: {open * 0.56f:0} m2 de piso onde o capim ainda nasce, por exemplo ({sample.x:0.0} {sample.y:0.0} {sample.z:0.0})");
             }
         }
 

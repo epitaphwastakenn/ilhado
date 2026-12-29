@@ -105,7 +105,7 @@ def trava(mapa):
         if not len(a): return True
         t = np.argmin(np.hypot(a - n, b - n))
         a, b = a[t] - n, b[t] - n
-        if abs((baixo[i + a, j + b] if baixo[i + a, j + b] < 1e8 else y) - y) > 1.2: return True
+        if abs((baixo[i + a, j + b] if baixo[i + a, j + b] < 1e8 else y) - y) > 0.35: return True
         return any(mapa.ocupado(onde_col(i + a * f, j + b * f), np.array([y + 0.7]), np.array([y + 1.4]))[0] for f in np.linspace(0, 1.3, max(3, n)))
     for k in grandes:
         outros = todos & (q != k)
