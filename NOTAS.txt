@@ -1,6 +1,13 @@
 # 0.8.3
-- Todos precisam estar na 0.8.3 para jogar juntos. Os mundos da 0.8.2 continuam.
-- Castelo Afundado: quem cai na água do pátio consegue nadar para fora dos quatro cantos.
+- Todos precisam estar na 0.8.3 para jogar juntos.
+- A Ilha foi refeita inteira: 40 lugares, quase todos novos. Vale para mundos novos da Ilha.
+- Porto Coqueiro é uma cidade portuária com o navio Dona Maresia encalhado no cais. Dá para explorar por dentro.
+- Aeroporto com avião de passageiros, Base Naval com submarino e túneis, e Quartel do Norte com radar.
+- Vila dos Pescadores sobre a água, Santa Luzia na ladeira e Balneário São Bento com toboágua.
+- Três fazendas, serraria, torre de vigia, farol, drive-in, dois postos, o Armazém do Zé e 18 lugares pequenos, um diferente do outro.
+- Ilha, Tundra e Deserto ganharam parede, telha, tijolo, asfalto e calçada de verdade.
+- Castelo Afundado: quem cai na água do pátio consegue nadar para fora.
+- Os mapas estão sendo refeitos um por um. Até terminar, mundos antigos continuam abrindo, mas podem ter coisa fora do lugar.
 
 # 0.8.2
 - Todos precisam estar na 0.8.2 para jogar juntos. Os mundos da 0.8.1 continuam.

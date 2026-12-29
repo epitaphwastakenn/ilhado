@@ -2,9 +2,31 @@
 
 ## 0.8.3
 
-Conserto rápido. Todos os jogadores precisam usar a 0.8.3, e os mundos da 0.8.2 continuam.
+A Ilha refeita do zero. Todos os jogadores precisam usar a 0.8.3. Os lugares novos aparecem em **mundos novos** da Ilha.
 
-- **Castelo Afundado:** os quatro cantos do pátio alagado prendiam quem caía na água. Os muros das escadarias agora terminam antes, e dá para nadar para fora e subir pelos degraus.
+### Porto Coqueiro
+
+- Cidade portuária com avenida, praça, cais e píer: prefeitura com torre do relógio, hospital, delegacia, mercado municipal, Hotel Coral com piscina no topo, lojas, bar e casas.
+- **Dona Maresia**, navio de 84 metros que bateu no cais. Tem porão, casa de máquinas, cabines, salão de baile e ponte de comando, com o melhor saque da cidade no fim.
+
+### Lugares grandes
+
+- **Aeroporto Coqueiro** no lugar da base aérea: terminal, torre de controle, hangar e um avião de passageiros que se explora por dentro. Os jatos continuam pousando na pista.
+- **Base Naval** com doca coberta, submarino, comando e túneis. **Quartel do Norte** com cúpula de radar e trincheira.
+- **Vila dos Pescadores** em palafitas, **Santa Luzia** colonial com igreja no alto, e **Balneário São Bento** com piscina, toboágua e boate.
+- **Fazendas** de cana, leite e café, cada uma com a sua lavoura. **Serraria** e **torre de vigia**.
+- **Farol** com facho que gira, **Cine Coqueiro** com filme na tela de noite, dois postos de gasolina e o **Armazém do Zé**.
+- Seis cabanas, três pesqueiros, quatro abrigos e cinco ninhos, todos diferentes.
+
+### Nos outros mapas
+
+- Construções, ruas e estradas da Ilha, da Tundra e do Deserto com textura de reboco, tijolo, telha, tábua, asfalto e calçada.
+- **Castelo Afundado:** os cantos do pátio e das margens prendiam quem caía na água. Agora dá para sair nadando.
+- Arsenal de lugar novo não sorteia arma lendária nem C4.
+
+### Mundos antigos
+
+Os mapas estão sendo refeitos um por um. Até terminar, os mundos antigos continuam abrindo, mas podem ter coisa fora do lugar. Nada é apagado.
 
 ## 0.8.2
 
