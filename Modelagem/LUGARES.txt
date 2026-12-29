@@ -75,6 +75,12 @@ ILHA/sobrado_a LUGAR_porto_comercio.py sobrado_a
 ILHA/sobrado_b LUGAR_porto_comercio.py sobrado_b
 ILHA/sobrado_c LUGAR_porto_comercio.py sobrado_c
 ILHA/bar_do_cais LUGAR_porto_comercio.py bar_do_cais
+# ILHA: campo, serra e mato (J_CAMPO)
+ILHA/fazenda_palmeiral LUGAR_ilha_fazenda_palmeiral.py fazenda_palmeiral
+ILHA/sitio_boa_vista LUGAR_ilha_sitio_boa_vista.py sitio_boa_vista
+ILHA/fazenda_morro LUGAR_ilha_fazenda_morro.py fazenda_morro
+ILHA/serraria LUGAR_ilha_serraria.py serraria
+ILHA/torre_vigia_ilha LUGAR_ilha_torre_vigia.py torre_vigia_ilha
 # ILHA: Vila dos Pescadores
 ILHA/vila_pescadores LUGAR_ilha_pescadores.py vila_pescadores
 # ILHA: Santa Luzia e Balneario

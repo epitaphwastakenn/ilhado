@@ -9,7 +9,8 @@ namespace Ilhado
         Wheat,
         Cabbage,
         Pumpkin,
-        Cane
+        Cane,
+        Coffee
     }
 
     public static class PoiFarm
@@ -222,10 +223,12 @@ namespace Ilhado
             }
         }
 
-        public static void Field(PoiBuild b, Vector3 center, float yaw, float width, float depth, CropKind crop)
+        static float Soil(PoiBuild b, float floor, float x, float z) => Mathf.Max(floor, b.GroundAt(x, z));
+
+        public static void Field(PoiBuild b, Vector3 center, float yaw, float width, float depth, CropKind crop, float floor = float.MinValue)
         {
             Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
-            float spacing = crop == CropKind.Wheat ? 0.8f : 1.1f;
+            float spacing = crop == CropKind.Wheat ? 0.8f : crop == CropKind.Coffee ? 1.9f : 1.1f;
             int rows = Mathf.Max(1, Mathf.FloorToInt(width / spacing));
             const float segment = 2.4f;
             int pieces = Mathf.Max(1, Mathf.RoundToInt(depth / segment));
@@ -241,8 +244,8 @@ namespace Ilhado
                     {
                         float z = -depth * 0.5f + (k + 0.5f) * piece;
                         Vector3 spot = center + turn * new Vector3(x, 0f, z);
-                        float ground = b.GroundAt(spot.x, spot.z);
-                        PoiCrops.Ridge(b, spot, turn, piece, k == 0, k == pieces - 1);
+                        float ground = Soil(b, floor, spot.x, spot.z);
+                        PoiCrops.Ridge(b, spot, turn, piece, k == 0, k == pieces - 1, floor);
                         float top = ground + 0.11f;
                         float wave = Mathf.Sin(r * 1.7f + k * 0.9f) * 0.08f;
                         int seed = PoiGoods.Seed(b, spot);
@@ -251,12 +254,12 @@ namespace Ilhado
                             if (crop == CropKind.Wheat)
                             {
                                 Vector3 lift = turn * new Vector3(0f, 0f, piece * 0.5f);
-                                float slope = Mathf.Atan2(b.GroundAt(spot.x + lift.x, spot.z + lift.z) - b.GroundAt(spot.x - lift.x, spot.z - lift.z), piece) * Mathf.Rad2Deg;
+                                float slope = Mathf.Atan2(Soil(b, floor, spot.x + lift.x, spot.z + lift.z) - Soil(b, floor, spot.x - lift.x, spot.z - lift.z), piece) * Mathf.Rad2Deg;
                                 int cuts = b.brittle ? 2 : 1;
                                 for (int c = 0; c < cuts; c++)
                                 {
                                     Vector3 at = spot + turn * new Vector3(0f, 0f, (c + 0.5f) * piece / cuts - piece * 0.5f);
-                                    at.y = b.GroundAt(at.x, at.z) + 0.11f;
+                                    at.y = Soil(b, floor, at.x, at.z) + 0.11f;
                                     b.BeginCrop(at, Swatch.Hay);
                                     PoiCrops.WheatRow(new ItemFrame(b, at, turn * Quaternion.Euler(-slope, 0f, 0f)), piece / cuts, 0.76f + wave, seed + c * 31, b.biome == Biome.Tundra);
                                     b.EndCrop();
@@ -270,13 +273,24 @@ namespace Ilhado
                                 b.EndCrop();
                                 if (fruit) b.Skip(1);
                             }
+                            else if (crop == CropKind.Coffee)
+                            {
+                                for (int p = 0; p < 2; p++)
+                                {
+                                    Vector3 bush = spot + turn * new Vector3(Mathf.Sin(p * 2.3f + r) * 0.08f, 0f, (p - 0.5f) * piece * 0.5f);
+                                    bush.y = Soil(b, floor, bush.x, bush.z) + 0.1f;
+                                    b.BeginCrop(bush, Swatch.DryBush);
+                                    PoiCrops.Coffee(new ItemFrame(b, bush, (p * 137 + r * 61 + k * 29) % 360), 1.45f + Mathf.Sin(p * 1.9f + r * 0.7f + k) * 0.16f, seed + p);
+                                    b.EndCrop();
+                                }
+                            }
                             else
                             {
                                 for (int p = 0; p < 4; p++)
                                 {
                                     float sway = crop == CropKind.Cabbage ? 0f : Mathf.Sin(p * 2.3f + r) * 0.06f;
                                     Vector3 plant = spot + turn * new Vector3(sway, 0f, -piece * 0.5f + (p + 0.5f) * piece / 4f);
-                                    plant.y = b.GroundAt(plant.x, plant.z) + 0.13f;
+                                    plant.y = Soil(b, floor, plant.x, plant.z) + 0.13f;
                                     var f = new ItemFrame(b, plant, (p * 137 + r * 61 + k * 29) % 360);
                                     float height = (crop == CropKind.Cane ? 1.9f : 1.5f) + Mathf.Sin(p * 1.9f + r * 0.7f + k) * 0.18f;
                                     b.BeginCrop(plant, crop == CropKind.Cabbage ? Swatch.TundraMoss : Swatch.Hay);

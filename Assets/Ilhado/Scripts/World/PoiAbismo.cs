@@ -237,6 +237,7 @@ namespace Ilhado
 
         static void Mark(PoiBuild b, AbismoSet.Spot mark)
         {
+            if (PieceLocals.Sow(b, mark)) return;
             if (!System.Enum.TryParse(mark.kind, out Swatch swatch)) swatch = Swatch.CastleStoneDark;
             if (mark.size.y > 0f) b.MarkRound(mark.position, mark.size.x * 0.5f, swatch);
             else b.Mark(mark.position, mark.size.x, mark.size.z, mark.yaw, swatch);

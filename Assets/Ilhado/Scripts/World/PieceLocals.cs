@@ -43,6 +43,26 @@ namespace Ilhado
             }
         }
 
+        public static bool Sow(PoiBuild b, AbismoSet.Spot field)
+        {
+            if (!field.kind.StartsWith("lavoura")) return false;
+            PoiFarm.Field(b, field.position, field.yaw, field.size.x, field.size.z, Crop(field.kind), field.position.y);
+            return true;
+        }
+
+        static CropKind Crop(string kind)
+        {
+            switch (kind.Substring(kind.IndexOf('_') + 1))
+            {
+                case "trigo": return CropKind.Wheat;
+                case "repolho": return CropKind.Cabbage;
+                case "abobora": return CropKind.Pumpkin;
+                case "cana": return CropKind.Cane;
+                case "cafe": return CropKind.Coffee;
+                default: return CropKind.Corn;
+            }
+        }
+
         static bool Heavy(ItemDefinition item) => item != null && (item.rarity >= Rarity.Legendary || item.id == "c4");
 
         public static bool Barred(LootSpot spot, List<ItemStack> rolled)

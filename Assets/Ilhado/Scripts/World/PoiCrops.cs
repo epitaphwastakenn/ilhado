@@ -156,6 +156,30 @@ namespace Ilhado
             }
         }
 
+        public static void Coffee(ItemFrame f, float height, int seed)
+        {
+            Stalk(f, V(0f, -0.05f, 0f), V(0f, height * 0.86f, 0f), 0.04f, 0.015f, Swatch.BarkGray);
+            const int tiers = 5;
+            for (int t = 0; t < tiers; t++)
+            {
+                float share = (t + 0.5f) / tiers;
+                float y = height * (0.16f + share * 0.76f);
+                float reach = height * (0.44f - share * 0.26f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float angle = i * 1.2566f + t * 0.63f + PoiGoods.Pick(seed, t * 5 + i) * 0.4f;
+                    Vector3 outward = V(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                    Vector3 side = V(-outward.z, 0f, outward.x) * (reach * 0.42f);
+                    Swatch top = (i + t) % 3 == 0 ? Swatch.LeafMid : Swatch.JungleLeafDark;
+                    Frond(f, V(0f, y, 0f), outward * (reach * 0.6f) + V(0f, y + 0.06f, 0f), outward * reach + V(0f, y - reach * 0.34f, 0f), side, top, Swatch.LeafDark);
+                    if ((i + t + seed) % 3 != 0 || t == tiers - 1) continue;
+                    Vector3 berry = outward * (reach * 0.62f) + V(0f, y + 0.085f, 0f);
+                    Spindle(f, berry - V(0f, 0.05f, 0f), berry + V(0f, 0.05f, 0f), 0.045f, 0.5f, Swatch.Berry, Swatch.ClothRed);
+                }
+            }
+            Frond(f, V(0f, height * 0.84f, 0f), V(0.05f, height * 0.95f, 0f), V(0.12f, height, 0.03f), V(0f, 0f, 0.09f), Swatch.LeafLight, Swatch.LeafMid);
+        }
+
         public static void Cabbage(ItemFrame f, float scale, int seed, bool frost)
         {
             Swatch outer = frost ? Swatch.PineLight : PoiGoods.Pick(seed, 1) < 0.34f ? Swatch.LeafMid : Swatch.CropGreen;
@@ -215,7 +239,7 @@ namespace Ilhado
             f.Lathe(V(0f, radius * 1.2f, 0f), PoiShapes.Roll(12f), 5, stackalloc Spin[] { new Spin(radius * 0.2f, 0f, Swatch.LeafDark), new Spin(radius * 0.11f, radius * 0.18f, Swatch.LeafMid), new Spin(radius * 0.13f, radius * 0.46f, Swatch.LeafMid), new Spin(0f, radius * 0.48f, Swatch.LogEnd) });
         }
 
-        public static void Ridge(PoiBuild b, Vector3 center, Quaternion turn, float length, bool first, bool last)
+        public static void Ridge(PoiBuild b, Vector3 center, Quaternion turn, float length, bool first, bool last, float floor = float.MinValue)
         {
             const float low = 0.36f;
             const float high = 0.19f;
@@ -223,8 +247,8 @@ namespace Ilhado
             Vector3 across = turn * Vector3.right;
             Vector3 a = center - along;
             Vector3 c = center + along;
-            a.y = b.GroundAt(a.x, a.z);
-            c.y = b.GroundAt(c.x, c.z);
+            a.y = Mathf.Max(floor, b.GroundAt(a.x, a.z));
+            c.y = Mathf.Max(floor, b.GroundAt(c.x, c.z));
             Vector3 down = Vector3.down * 0.1f;
             Vector3 up = Vector3.up * 0.14f;
             using (b.Role(PartRole.Ground))
