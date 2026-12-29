@@ -1,5 +1,33 @@
 # Mudanças por versão
 
+## 0.8.4
+
+A Ilha nova passada a limpo, de ponta a ponta. Todos os jogadores precisam usar a 0.8.4. Crie um **mundo novo** da Ilha para ver tudo no lugar.
+
+### Gruta Verde
+
+- Virou uma masmorra com nove ambientes em três níveis: jardim de cogumelos, berçário de ovos, ossário, salão com cachoeira e uma câmara do tesouro escondida.
+- Os inimigos da noite moram lá a qualquer hora, e um brutamonte guarda o fim. O prêmio tem cerca de três vezes o ouro de um lugar do mesmo porte.
+
+### Objetos
+
+- Mais de 400 móveis e objetos refeitos com muito mais detalhe: barcos de tábua, carros, máquinas de fazenda, coqueiros, flores, bichos, comida, cadeiras, luminárias, quadros e placas.
+- Os objetos aparecem inteiros de perto. Só os que estão longe ficam mais simples.
+
+### Caminhos e água
+
+- Ruas, calçadas e pátios formam um chão só, com curva redonda, esquina e meio-fio que fecha.
+- As estradas afunilam e emendam na entrada de cada lugar.
+- Santa Luzia ganhou chão novo, e dá para subir a escadaria inteira.
+- Cachoeiras saem de um córrego e correm até um destino. As ondas não atravessam mais os barcos.
+- Capim e flores não nascem mais em cima de piso.
+
+### Consertos na Ilha inteira
+
+- Portas, passagens e escadas sem nada na frente, e balcões com espaço para quem atende.
+- Telhados que acompanham a casa, letreiros que cabem na placa, cordas presas nas duas pontas e postes que chegam onde deviam.
+- Tábuas e pedras seguem o mesmo sentido na parede inteira, até do lado das portas.
+
 ## 0.8.3
 
 A Ilha refeita do zero. Todos os jogadores precisam usar a 0.8.3. Os lugares novos aparecem em **mundos novos** da Ilha.
