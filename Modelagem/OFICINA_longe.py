@@ -1,7 +1,7 @@
 import time
 from ABISMO_base import *
 
-celula, minimo, taxa, miudo = 14.0, 300, 0.22, 0.1
+celula, minimo, taxas, miudo = 14.0, 300, (0.2, 0.35, 0.6), 0.1
 proprios = ('lente', 'tela', 'giro')
 
 
@@ -39,31 +39,42 @@ def simples(verts, faces):
                     visto.add(g.index)
                     fila.append(g)
         grupos.append(grupo)
-    fora, corta = [], []
+    inteiros, saida = [], []
     for g in grupos:
-        pts = [v.co for f in g for v in f.verts]
-        lados = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
-        if max(lados) < miudo: fora += g
-        elif sum(len(f.verts) - 2 for f in g) > 28: corta += g
-    corta_ = {f.index for f in corta}
-    fora_ = {f.index for f in fora}
-    inteiros, cortados = [f for f in bm.faces if f.index not in corta_ and f.index not in fora_], [f for f in bm.faces if f.index in corta_]
-    saida = [lista(inteiros, cores)]
-    if cortados:
-        v, fs = lista(cortados, cores)
-        me = bpy.data.meshes.new('longe')
-        me.from_pydata(v, [], [ids for ids, _, _ in fs])
-        for _ in cores: me.materials.append(None)
-        for q, (_, cor, liso) in zip(me.polygons, fs): q.material_index, q.use_smooth = cores.index(cor), bool(liso)
-        ob = bpy.data.objects.new('longe', me)
-        bpy.context.scene.collection.objects.link(ob)
-        ob.modifiers.new('DECIMATE', 'DECIMATE').ratio = taxa
-        pronta = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
-        saida.append(([tuple(q.co) for q in pronta.vertices], [(list(q.vertices), cores[q.material_index], q.use_smooth) for q in pronta.polygons if q.area > 1e-6]))
-        bpy.data.objects.remove(ob)
-        bpy.data.meshes.remove(me)
+        lados = medidas([v.co for f in g for v in f.verts])
+        if max(lados) < miudo: continue
+        if sum(len(f.verts) - 2 for f in g) <= 28: inteiros += g
+        else: saida.append(encolhe(*lista(g, cores), cores, lados, sum(f.calc_area() for f in g)))
+    saida.append(lista(inteiros, cores))
     bm.free()
     return saida
+
+
+def medidas(pts): return [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
+
+
+def encolhe(verts, faces, cores, lados, area):
+    me = bpy.data.meshes.new('longe')
+    me.from_pydata(verts, [], [ids for ids, _, _ in faces])
+    for _ in cores: me.materials.append(None)
+    for q, (_, cor, liso) in zip(me.polygons, faces): q.material_index, q.use_smooth = cores.index(cor), bool(liso)
+    ob = bpy.data.objects.new('longe', me)
+    bpy.context.scene.collection.objects.link(ob)
+    corte = ob.modifiers.new('DECIMATE', 'DECIMATE')
+    feita = verts, faces
+    for taxa in taxas:
+        corte.ratio = taxa
+        dono = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        pronta = dono.to_mesh()
+        boas = [q for q in pronta.polygons if q.area > 1e-6]
+        usados = [pronta.vertices[v].co for q in boas for v in q.vertices]
+        serve = usados and sum(q.area for q in boas) > area * 0.82 and all(b > a * 0.93 - 0.02 for a, b in zip(lados, medidas(usados)))
+        if serve: feita = [tuple(q.co) for q in pronta.vertices], [(list(q.vertices), cores[q.material_index], q.use_smooth) for q in boas]
+        dono.to_mesh_clear()
+        if serve: break
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+    return feita
 
 
 def lista(faces, cores):
