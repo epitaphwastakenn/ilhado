@@ -4,8 +4,8 @@ from OFICINA_nucleo import Malha, cascas, raiz
 from OFICINA_retrato import paleta
 
 encosto = 0.02
-verde = ('Leaf', 'Grass', 'Moss', 'Bark', 'Palm', 'Fern', 'Flower', 'Petal', 'Mushroom', 'Lume', 'Veil', 'Crystal', 'Blossom', 'Bush', 'Jungle', 'Crop', 'Fruit', 'Vine', 'Kelp', 'Coral')
-pontas_livres = ('trampolim', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor')
+verde = ('Leaf', 'Grass', 'Meadow', 'Moss', 'Bark', 'Palm', 'Fern', 'Flower', 'Petal', 'Mushroom', 'Lume', 'Veil', 'Crystal', 'Blossom', 'Bush', 'Jungle', 'Crop', 'Fruit', 'Vine', 'Kelp', 'Coral')
+pontas_livres = ('trampolim', 'covo', 'banheira', 'torneira', 'pia', 'chuveiro', 'ducha', 'sinuca', 'escultura', 'estatua', 'mangueira', 'chafariz', 'bote', 'canoa', 'remo', 'empilhadeira', 'gerador', 'lenha', 'pilha', 'tora', 'varinha', 'vara_pesca', 'antena', 'bandeira', 'mastro', 'galho', 'toalha', 'coqueiro', 'planta', 'vaso', 'arvore', 'samambaia', 'flor')
 
 
 def solo(info, X, Z):
@@ -174,12 +174,16 @@ def soltos(c):
     com_chao = np.zeros(c.n, bool)
     com_chao[comp[chao]] = True
     c.solto = ~com_chao[comp]
-    vistos, saida = np.where(c.solto)[0], []
+    vistos, saida = np.where(c.solto & c.minha[c.parte])[0], []
     if not len(vistos): return []
     preso = ~c.solto[c.g]
     firme, gf = Malha(c.T[preso], c.g[preso]) if preso.any() else c.malha, c.g[preso]
+    m = np.isin(c.g, vistos)
+    ordem = np.full(c.n, -1)
+    ordem[vistos] = np.arange(len(vistos))
+    juntas = junta_pares(len(vistos), Malha(c.T[m], ordem[c.g[m]]).contatos(0.12)[0])
     grupos = {}
-    for i in vistos: grupos.setdefault(('m', c.movel[i]) if c.movel[i] >= 0 else ('c', comp[i]), []).append(i)
+    for i, j in zip(vistos, juntas): grupos.setdefault(j, []).append(i)
     lista = []
     for q in grupos.values():
         q = np.array(q)
@@ -198,7 +202,7 @@ def soltos(c):
         j = m[d2[m].argmin()]
         neon = c.cor(q[0]) in ('Neon', 'LumeCyan', 'LumeViolet')
         if t < 0.25 and d[j] < 0.15 and quem[j] >= 0 and mato[quem[j]]: continue
-        if t < 0.05 or d2[j] < (0.07 if neon else 0.04 if t > 0.8 else 0.05) or dentro[m].mean() > 0.6 or visto[m].mean() < 0.15: continue
+        if t < 0.05 or d2[j] < (0.07 if neon else 0.04 if t > 0.8 else 0.05 if t > 0.3 else 0.08) or dentro[m].mean() > 0.6 or visto[m].mean() < 0.15 or not visto[m[d2[m] < d2[j] + 0.03]].any(): continue
         maior = q[c.area[q].argmax()]
         saida.append(('NADA SEGURA (1)', float(d2[j]), *P[j], '%s%s esta solto no ar, a %s' % (c.diz(maior), ' e mais %d pecas' % (len(q) - 1) if len(q) > 1 else '', 'mais de 1,5 m de tudo' if quem[j] == -1 else '%.0f cm de %s' % (d2[j] * 100, 'chao' if quem[j] == -2 else c.diz(quem[j])))))
     return saida
@@ -228,7 +232,7 @@ def pontas(c):
     for lado in (0, 1):
         o = 2 + lado * 8
         E, u, solta = v[:, o:o + 3], v[:, o + 3:o + 6], v[:, o + 6]
-        c0 = np.where((v[:, 0] > 0) & (solta > 0.05) & ~mato)[0]
+        c0 = np.where((v[:, 0] > 0) & (solta > 0.05) & ~mato & c.minha[c.parte])[0]
         if not len(c0): continue
         sobe = np.where((u[:, 1] > 0.85) & (v[:, 1] >= 0.05) & (v[:, 0] >= 1.5) & (tam[:, 1] > 1.8) & ~mato)[0]
         sobe = sobe[(grossa.perto(E[sobe], 0.05, sobe)[1] < 0)] if len(sobe) else sobe
@@ -238,9 +242,9 @@ def pontas(c):
             tt = de_grossa[tt]
             g = c.g[tt]
             larga = np.sort(tam[g])[1] > 0.8 or c.cores[c.C[tt]].endswith(('Roof', 'Palha')) or 'Hay' in c.cores[c.C[tt]]
-            if larga and c.N[tt, 1] < 0.3 and (c.movel[i] < 0 or c.movel[g] == c.movel[i]) and a_vista(c, E[i])[0]: saida.append(('PILAR NAO CHEGA NO TETO (1)', kk * 1.6, *E[i], '%s acaba %.2f m abaixo de %s' % (c.diz(i), kk * 1.6, c.diz(g))))
+            if larga and v[g, 0] == 0 and c.N[tt, 1] < 0.3 and (c.movel[i] < 0 or c.movel[g] == c.movel[i]) and a_vista(c, E[i])[0]: saida.append(('PILAR NAO CHEGA NO TETO (1)', kk * 1.6, *E[i], '%s acaba %.2f m abaixo de %s' % (c.diz(i), kk * 1.6, c.diz(g))))
         corda = np.array([q in ('Rope', 'RopeDark') for q in c.cores])[c.tom]
-        for i in np.where(corda & (v[:, 0] > 0.5) & (v[:, 1] < 0.12) & (u[:, 1] < -0.2))[0]:
+        for i in np.where(corda & (v[:, 0] > 0.5) & (v[:, 1] < 0.12) & (u[:, 1] < -0.2) & (u[:, 1] > -0.97))[0]:
             if livre_por_nome(c, i, E[i]): continue
             meio = E[i] - u[i] * 0.25
             k, t = c.malha.raios(meio[None], (u[i] * 0.4)[None], i)
@@ -251,10 +255,11 @@ def pontas(c):
             perto = c.malha.contatos_de(P, 0.09)
             if any(g != i and tam[g].max() < 0.6 and c.movel[g] != c.movel[i] or g != i and tam[g].max() < 0.35 for g in perto) or not a_vista(c, P + (0, 0.05, 0))[0]: continue
             saida.append(('CORDA ACABA NO CHAO (1)', v[i, 0], *P, '%s entra no chao sem olhal, estaca nem cabeco' % c.diz(i)))
-        resto = c0[(np.abs(u[c0, 1]) <= 0.85) & (v[c0, 0] >= 0.4) & (v[c0, 1] < 0.5) & ~planas(c)[c0]]
+        resto = c0[(np.abs(u[c0, 1]) <= 0.85) & (v[c0, 0] >= 0.4) & (v[c0, 1] > 0.013) & (v[c0, 1] < 0.5) & ~planas(c)[c0] & ~((v[c0, 1] > 0.08) & (tam[c0, 1] < 0.12))]
         resto = resto[a_vista(c, E[resto])] if len(resto) else resto
         for i in resto:
             if livre_por_nome(c, i, E[i]) or c.solto[i] or len(livres) and np.linalg.norm(livres - E[i], axis=1).min() < 0.25: continue
+            if abs(u[i, 1]) > 0.3 and c.cor(i).startswith(('Cloth', 'Canvas', 'Khaki')): continue
             if i not in ja: ja[i] = apoios(c, i)
             if not len(ja[i]): continue
             L, s = v[i, 0], float(np.linalg.norm(ja[i] - E[i], axis=1).min())
@@ -299,12 +304,12 @@ def olho_vale(c, E):
         k, t = c.malha.raios(np.repeat(E[q], m, axis=0), D)
         bate = np.isfinite(k)
         costas = bate & (np.einsum('ij,ij->i', c.N[np.maximum(t, 0)], D) > 0)
-        ok[q] = costas.reshape(-1, m).sum(axis=1) < 0.12 * np.maximum(bate.reshape(-1, m).sum(axis=1), 1)
+        ok[q] = costas.reshape(-1, m).sum(axis=1) < 0.3 * np.maximum(bate.reshape(-1, m).sum(axis=1), 1)
     return ok
 
 
 def avessos(c, minimo=0.05):
-    serve = np.where(c.A > 2e-5)[0]
+    serve = np.where((c.A > 2e-5) & c.minha[c.Q])[0]
     q, P, peso = amostras(c.T[serve], c.A[serve])
     q = serve[q]
     m = P[:, 1] > c.solo(P[:, 0], P[:, 2]) - 0.005
@@ -321,7 +326,7 @@ def avessos(c, minimo=0.05):
         d = a[falta] * (r * math.cos(w)) + b[falta] * (r * math.sin(w)) - n[falta] * math.sqrt(1 - r * r)
         k, _ = c.malha.raios(P[falta] + n[falta] * 0.0002, d * 7.0, q[falta], 1)
         k = np.where(np.isfinite(k), k, 1.0) * 7.0
-        for longe in (0.8, 1.6, 3.0, 5.0):
+        for longe in (0.8, 1.6, 3.0, 5.0, 6.9):
             m = (k > longe) & ~visto[falta]
             if not m.any(): continue
             E = P[falta[m]] + d[m] * longe
@@ -335,12 +340,20 @@ def avessos(c, minimo=0.05):
         t = np.maximum(t, 0)
         tons = paleta()
         tom = np.array([tons.get(x, (128.0, 128.0, 128.0)) for x in c.cores], float)
-        visto[m[np.isfinite(k) & ((k < 0.08) | (k < 0.3) & (np.linalg.norm(tom[c.C[t]] - tom[c.C[q[m]]], axis=1) < 45))]] = False
+        visto[m[np.isfinite(k) & ((k < 0.4) | (k < 0.2) & (np.linalg.norm(tom[c.C[t]] - tom[c.C[q[m]]], axis=1) < 45))]] = False
     mato, saida = natural(c), []
+    lado = np.column_stack((c.g[q], np.round(c.N[q] * 4).astype(int)))
+    _, face = np.unique(lado, axis=0, return_inverse=True)
+    face = face.ravel()
+    achado, inteiro = np.bincount(face, peso * visto), np.bincount(face, peso)
+    pouco = (achado < 0.35 * inteiro) | (achado < 0.03)
+    visto &= ~pouco[face]
     soma, tot = np.bincount(c.g[q], peso * visto, c.n), np.bincount(c.g[q], peso, c.n)
     c.avesso = soma
+    v = c.malha.varas(encosto)
+    fina = (v[:, 0] > 0) & (v[:, 1] < 0.085)
     vidro = planas(c) & np.array([q in ('Glass', 'Frost') for q in c.cores])[c.tom] | np.array([q.startswith(('vidro', 'brilho')) for q in c.nomes])[c.parte]
-    for i in np.where((soma > np.where(c.movel >= 0, minimo, minimo * 2)) & ((soma > tot * 0.3) | (soma > 0.5) & (soma > tot * 0.15)) & ~mato & ~vidro)[0]:
+    for i in np.where((soma > np.where(c.movel >= 0, minimo, 0.12)) & ((soma > tot * 0.1) | (soma > 1.5)) & ~fina & ~mato & ~vidro)[0]:
         m = np.where(visto & (c.g[q] == i))[0]
         j = m[np.linalg.norm(P[m] - np.median(P[m], axis=0), axis=1).argmin()]
         saida.append(('FACE QUE FALTA (3)', soma[i], *P[j], '%s: %.2f m2 vistos pelo avesso (%.0f%%)' % (c.diz(i), soma[i], 100 * soma[i] / tot[i]), tuple(onde[j])))
@@ -517,13 +530,14 @@ def telhados(c):
             if corre < 0.5 or sobe < 0.35 or (np.isfinite(k) & (np.abs(c.N[np.maximum(t, 0), 1]) < 0.3)).mean() < 0.5: continue
             saida.append(('TELHADO ATRAVESSA PAREDE (10)', corre, *X[len(X) // 2], '%s corta %s em %.1f m e aparece dos dois lados' % (c.diz(tel), c.diz(par), corre)))
     pano = np.array([q.startswith(('Cloth', 'Canvas', 'Airliner')) for q in c.cores])[c.C]
+    alvenaria = np.array([q.startswith(('Plaster', 'Castle', 'Concrete', 'Stone', 'White')) for q in c.cores])[c.C]
     base = np.where((c.N[:, 1] > 0.95) & ~pano & (c.movel[c.g] < 0) & ~telha & (c.T[:, 0, 1] > 2) & (c.area[c.g] > 0.4) & (np.sort(tam[c.g], axis=1)[:, 1] > 0.45) & ~natural(c)[c.g])[0]
     if len(base):
         q, P, w = amostras(c.T[base], c.A[base], 0.04, 200)
         q = base[q]
         k, t = c.malha.raios(P + (0, 0.02, 0), np.tile((0, 1.4, 0), (len(P), 1)), c.g[q])
         i = np.maximum(t, 0)
-        ok = np.isfinite(k) & (k * 1.4 > 0.12) & (c.N[i, 1] < -0.3) & (c.N[i, 1] > -0.985) & larga[c.g[i]] & (c.area[c.g[i]] > 4)
+        ok = np.isfinite(k) & (k * 1.4 > 0.12) & (c.N[i, 1] < -0.3) & (c.N[i, 1] > -0.985) & larga[c.g[i]] & (c.area[c.g[i]] > 4) & ~alvenaria[i]
         ok[ok] = ~np.isfinite(c.malha.raios(P[ok] + np.column_stack((np.zeros(ok.sum()), k[ok] * 1.4 + 0.5, np.zeros(ok.sum()))), np.tile((0, 30.0, 0), (ok.sum(), 1)))[0])
         onde, volta = np.where(ok)[0], np.array([(math.cos(a), 0, math.sin(a)) for a in np.arange(0, 6.2, math.pi / 8)]) * 40
         if len(onde):
@@ -571,19 +585,21 @@ def pendurado(c):
     k, t = c.malha.raios(P, np.tile((0, cima, 0), (len(P), 1)))
     y = agua + 0.04 + k * cima
     grande = np.sort(c.hi - c.lo, axis=1)[:, 1] > 1.5
-    piso = sobre & np.isfinite(k) & (k * cima > 0.12) & (np.abs(c.N[np.maximum(t, 0), 1]) > 0.8) & grande[c.g[np.maximum(t, 0)]] & (c.movel[c.g[np.maximum(t, 0)]] < 0)
+    piso = sobre & np.isfinite(k) & (k * cima > 0.12) & (c.N[np.maximum(t, 0), 1] < -0.8) & grande[c.g[np.maximum(t, 0)]] & (c.movel[c.g[np.maximum(t, 0)]] < 0)
     dentro = np.zeros(len(P), bool)
     dentro[sobre] = c.malha.dentro(P[sobre])
     piso &= ~dentro
     onde = np.where(piso)[0]
     if not len(onde): return []
-    volta = np.array([(math.cos(a), 0, math.sin(a)) for a in np.arange(0, 6.2, math.pi / 8)]) * 3.5
+    volta = np.array([(math.cos(a), 0, math.sin(a)) for a in np.arange(0, 6.2, math.pi / 8)]) * 3.0
     meio = np.column_stack((X[onde], np.maximum(agua + 0.08, (agua + y[onde]) / 2), Z[onde]))
-    apoio = np.isfinite(c.malha.raios(np.repeat(meio, 16, axis=0), np.tile(volta, (len(onde), 1)))[0]).reshape(-1, 16)
-    terra = np.column_stack([c.solo(X[onde] + v[0] * f, Z[onde] + v[2] * f) > agua - 0.05 for v in volta[::2] for f in (0.35, 0.7, 1.0)]).any(axis=1)
+    from scipy.ndimage import distance_transform_edt
+    todo = np.column_stack((X, np.maximum(agua + 0.08, (agua + np.where(piso, y, agua + 1.0)) / 2), Z))
+    firme = np.isfinite(c.malha.perto(todo, 0.34)[0]) | dentro | (c.solo(X, Z) > agua - 0.05)
+    longe = distance_transform_edt(~firme.reshape(forma)).ravel() * passo
+    sai = (~np.isfinite(c.malha.raios(np.repeat(meio, 16, axis=0), np.tile(volta * 14, (len(onde), 1)))[0])).reshape(-1, 16).any(axis=1)
     solto = np.zeros(len(P), bool)
-    sai = (~np.isfinite(c.malha.raios(np.repeat(meio, 16, axis=0), np.tile(volta * 12, (len(onde), 1)))[0])).reshape(-1, 16).any(axis=1)
-    solto[onde[~apoio.any(axis=1) & ~terra & sai]] = True
+    solto[onde[(longe[onde] > 2.4) & sai]] = True
     g = solto.reshape(forma)
     saida, visto = [], np.zeros(forma, bool)
     for a, b in np.argwhere(g):
@@ -598,9 +614,9 @@ def pendurado(c):
                 if 0 <= x < forma[0] and 0 <= z < forma[1] and g[x, z] and not visto[x, z]:
                     visto[x, z] = True
                     fila.append((x, z))
-        if len(junto) * passo * passo < 2.5: continue
+        if len(junto) * passo * passo < 4.0: continue
         m = junto[len(junto) // 2]
-        saida.append(('PENDURADO SOBRE O MAR (16)', len(junto) * passo * passo, X[m], y[m], Z[m], '%s: %.0f m2 de piso a %.1f m da agua sem estaca, saia ou terreno num raio de 3,5 m' % (c.diz(c.g[t[m]]), len(junto) * passo * passo, y[m] - agua)))
+        saida.append(('PENDURADO SOBRE O MAR (16)', len(junto) * passo * passo, X[m], y[m], Z[m], '%s: %.0f m2 de piso a %.1f m da agua sem estaca, saia ou terreno por perto' % (c.diz(c.g[t[m]]), len(junto) * passo * passo, y[m] - agua)))
     return saida
 
 

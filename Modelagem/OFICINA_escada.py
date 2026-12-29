@@ -1,4 +1,5 @@
 from ABISMO_base import *
+import ABISMO_vaos
 import math
 
 receitas = {
@@ -17,9 +18,10 @@ def vira(k, pts, cor, fora):
     k.pol(limpo if n.dot(Vector(fora)) > 0 else limpo[::-1], cor)
 
 
-def prisma(k, a, c, secao, lado, cor, pontas=False):
+def prisma(k, a, c, secao, lado, cor, pontas=False, cai=0.0):
     a, c = Vector(a), Vector(c)
     p, q = ([o + lado * u + Vector((0, y, 0)) for u, y in secao] for o in (a, c))
+    if cai: q = [v - Vector((0, cai if y > 0 else 0, 0)) for v, (_, y) in zip(q, secao)]
     mu, my = sum(u for u, _ in secao) / len(secao), sum(y for _, y in secao) / len(secao)
     for i in range(len(secao)):
         j = (i + 1) % len(secao)
@@ -269,6 +271,7 @@ class Lances:
 
     def saias(self, s0, s1, linha, lados):
         q, m = self.q, self.e['material']
+        cai = 0.06 if ABISMO_vaos.chanfro[0] else 0.0
         for t, lado, livre, parede in lados:
             fora = self.T * lado
             a, c = Vector(self.M(s0, t, linha(s0))), Vector(self.M(s1, t, linha(s1)))
@@ -277,8 +280,8 @@ class Lances:
             if not livre: continue
             if m in ('madeira', 'ferro'):
                 b0 = -q['d0'] - 0.1 if self.solto else -0.34
-                prisma(self.d, a, c, ((-0.06, b0), (0.034, b0), (0.034, 0.07), (-0.06, 0.07)), fora, q['trim'], True)
-            elif self.e['guarda'] != 'pedra': prisma(self.d, a, c, ((-0.15, -0.3), (0.034, -0.3), (0.034, 0.05), (0.012, 0.08), (-0.15, 0.08)), fora, q['trim'], True)
+                prisma(self.d, a, c, ((-0.06, b0), (0.034, b0), (0.034, 0.07), (-0.06, 0.07)), fora, q['trim'], True, cai)
+            elif self.e['guarda'] != 'pedra': prisma(self.d, a, c, ((-0.15, -0.3), (0.034, -0.3), (0.034, 0.05), (0.012, 0.08), (-0.15, 0.08)), fora, q['trim'], True, cai)
             if not self.solto: self.enfeita(lambda u, y, o: Vector(self.M(u, t + lado * o, y)), min(s0, s1), max(s0, s1), linha, fora)
 
     def enfeita(self, F, u0, u1, linha, fora):
@@ -374,7 +377,7 @@ class Lances:
             fora = self.S * lado
             a, c = self.M(s, u - 0.02, ym), self.M(s, w + 0.02, ym)
             if not livre: prisma(self.d, a, c, ((-0.08, -0.2), (0.01, -0.2), (0.01, 0.17), (-0.05, 0.17), (-0.08, 0.14)), fora, q['trim'])
-            elif self.e['guarda'] != 'pedra': prisma(self.d, a, c, ((-0.15, -0.3), (0.034, -0.3), (0.034, 0.05), (0.012, 0.08), (-0.15, 0.08)), fora, q['trim'], True)
+            elif self.e['guarda'] != 'pedra': prisma(self.d, a, c, ((-0.15, -0.3), (0.034, -0.3), (0.034, 0.05), (0.012, 0.08), (-0.15, 0.08)), fora, q['trim'], True, cai)
             if livre and not self.solto: self.enfeita(lambda t, y, o, s=s, lado=lado: Vector(self.M(s + lado * o, t, y)), u, w, reto, fora)
         v = [self.M(s, t, 0) for s in (self.L1, self.longe) for t in (self.t0, self.t1)]
         self.c.b.solido(min(m[0] for m in v), ym - 0.45 if self.solto else self.y0, min(m[2] for m in v), max(m[0] for m in v), ym, max(m[2] for m in v))

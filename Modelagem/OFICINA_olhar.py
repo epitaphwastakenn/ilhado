@@ -221,3 +221,41 @@ def olha(o):
     confere_vaos(o)
     confere_chamas(o)
     print('olhar: %.1f s' % (time.time() - t))
+
+
+arvores = {}
+
+
+def toca(p, d, alcance):
+    perto = None
+    for q in blocos.values():
+        for tag, k in q.kits.items():
+            if tag not in ('k', 'd', 'm') or not k.bm.is_valid or not len(k.bm.faces): continue
+            chave = id(k), len(k.bm.faces)
+            if arvores.get(k.name, (None,))[0] != chave: arvores[k.name] = chave, BVHTree.FromBMesh(k.bm)
+            r = arvores[k.name][1].ray_cast(p, d, alcance)
+            if r[0] is not None and (perto is None or r[3] < perto): perto = r[3]
+    return perto
+
+
+def pilar_ate(o, b, x, y, z, lado, cor, alcance=5.0, camada='k'):
+    p = b.mat @ Vector((x, y + 0.3, z))
+    vaos = [toca(p + Vector((u, 0, v)) * lado * 0.45, Vector((0, 1, 0)), alcance) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, 0))]
+    vaos = [q for q in vaos if q is not None]
+    if not vaos: return o.erro('PILAR SEM TETO (1): nada acima de (%.1f %.1f %.1f) em %.1f m' % (*p, alcance))
+    topo = y + 0.3 + max(vaos) + 0.03
+    getattr(b, camada).tijolo(x - lado / 2, y, z - lado / 2, x + lado / 2, topo, z + lado / 2, cor, sem='')
+    b.solido(x - lado / 2, y, z - lado / 2, x + lado / 2, topo, z + lado / 2)
+    return topo
+
+
+def estica(o, b, p, q, raio, cor, lados=6, alcance=0.8, camada='k', fundo=0.03):
+    p, q = Vector(p), Vector(q)
+    m, saida = b.mat, []
+    for a, c in ((p, q), (q, p)):
+        d = ((m @ a) - (m @ c)).normalized()
+        k = toca((m @ a) - d * 0.05, d, alcance)
+        if k is None: o.erro('PONTA SEM APOIO (1): nada para prender em (%.1f %.1f %.1f)' % tuple(m @ a))
+        saida.append(a + (a - c).normalized() * ((k or 0.05) - 0.05 + fundo))
+    getattr(b, camada).tube(saida[0], saida[1], raio, sides=lados, color=cor)
+    return saida

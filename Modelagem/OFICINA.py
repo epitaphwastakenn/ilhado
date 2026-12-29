@@ -1,7 +1,7 @@
 from OFICINA_corpo import *
-from OFICINA_olhar import hasteia, olha
+from OFICINA_olhar import estica, hasteia, olha, pilar_ate
 from ABISMO_foto import tochas_reais
-from ABISMO_marcenaria import cabe_escritas
+from ABISMO_marcenaria import cabe_escritas, escrita
 import ABISMO_vaos
 from OFICINA_casco import tampa_cascos
 from OFICINA_longe import poe_longe
