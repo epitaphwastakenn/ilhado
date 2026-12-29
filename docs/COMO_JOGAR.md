@@ -290,7 +290,7 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 | Helicóptero | 4 | 6x6 | Heliponto de uma base militar, em metade dos mundos |
 | Trator | 1 | 6x4 | Galpão das fazendas. Lento, forte e sobe quase tudo |
 | Colheitadeira | 2 | 8x6 | Ao lado da lavoura, nas fazendas |
-| Helicóptero de Carga | 3 | 9x6 | Base aérea ou perto de uma base militar |
+| Helicóptero de Carga | 3 | 9x6 | Base aérea, aeroporto da Ilha ou perto de uma base militar |
 
 - **Tranca:** segure **F** do lado de fora, ou aperte **R** ao volante (nos caças, no bombardeiro e no Helicóptero Militar, só por fora). Só você e seu grupo entram e abrem o porta-malas.
 - **Batidas:** bater forte amassa o carro e machuca quem está dentro. Atropelar joga a pessoa ou a criatura longe, mas não mata.
@@ -306,7 +306,7 @@ Nenhuma gasta combustível. **F** acende e apaga, e a luz não atravessa parede.
 
 ## Aviões
 
-Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na base aérea dos mundos novos. O Abismo não tem aviões. Em mundos antigos, às vezes há um caça perto de uma base.
+Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na base aérea dos mundos novos, e no aeroporto na Ilha. O Abismo não tem aviões. Em mundos antigos, às vezes há um caça perto de uma base.
 
 - **Decolar:** segure **W**. Ele acelera e sobe sozinho.
 - **Voar:** olhe para onde quer ir. Ele desvia do chão e, se avisar **SUBA!**, olhe para cima. Na beira do mapa ele volta sozinho.
@@ -322,9 +322,9 @@ Os caças **F-16** (1 lugar) e **F-18** (2) e o bombardeiro **B-2** (2) ficam na
 | Tanque | 2 | Canhão: Obus de Tanque | Bases militares, raro |
 | Blindado | 8 | Canhão automático: Munição 30 mm | Bases militares, raro |
 | Caminhão de Mísseis | 2 | Míssil Tático | Bases militares, muito raro. Não existe no Abismo |
-| Helicóptero Militar | 2 | Munição 30 mm e Míssil Guiado | Base aérea ou heliponto livre |
-| Caças F-16 e F-18 | 1 e 2 | Munição 20 mm, Míssil Guiado e Bomba Aérea | Base aérea |
-| Bombardeiro B-2 | 2 | Bomba Aérea | Base aérea |
+| Helicóptero Militar | 2 | Munição 30 mm e Míssil Guiado | Base aérea, aeroporto da Ilha ou heliponto livre |
+| Caças F-16 e F-18 | 1 e 2 | Munição 20 mm, Míssil Guiado e Bomba Aérea | Base aérea ou aeroporto da Ilha |
+| Bombardeiro B-2 | 2 | Bomba Aérea | Base aérea ou aeroporto da Ilha |
 
 - **Munição:** quase todos nascem vazios. Ela só aparece em lugares militares e na Zona Morta. Com ela na mochila, chegue perto do veículo e aperte **F**.
 - **Sozinho no tanque ou no blindado:** pare, aperte **Q** para ir à arma e **Q** para voltar a dirigir. O botão direito é a luneta.
