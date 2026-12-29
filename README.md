@@ -21,7 +21,7 @@ Cada mundo nasce de uma semente, com cidades, vilas, fazendas, bases militares, 
 
 | Ilha | Tundra | Deserto |
 | :---: | :---: | :---: |
-| ![A Ilha vista do alto](docs/vila.jpg) | ![A Tundra vista do alto](docs/tundra.jpg) | ![O Deserto visto do alto](docs/deserto.jpg) |
+| ![Porto Coqueiro, na Ilha, com o navio encalhado](docs/vila.jpg) | ![A Tundra vista do alto](docs/tundra.jpg) | ![O Deserto visto do alto](docs/deserto.jpg) |
 
 ### Abismo
 
