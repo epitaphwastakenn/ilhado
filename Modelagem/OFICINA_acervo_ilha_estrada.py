@@ -232,6 +232,7 @@ def perua_alta(p, cor, claro_='EyeWhite'):
 
 
 @cid('est_carro', 1.98, 4.72, 2.06, 'carro inteiro parado: sedã, fusca, perua de madeira, kombi, picape', variantes=8, solido=[(-0.86, 0, -2.2, 0.86, 0.95, 2.2), (-0.7, 0.95, -1.3, 0.7, 1.42, 0.7)], fora=True, fundo=True)
+@esmalta
 def carroParado(p, rng, i):
     if i == 0: carroDeLinha(p, 'seda', 'ClothOrange', 'PlasterCream', 0, faixa='EyeWhite')
     if i == 1: fusquinha(p, 'PlasterSky', 0, prancha=True)
@@ -244,6 +245,7 @@ def carroParado(p, rng, i):
 
 
 @cid('est_carro_prensado', 2.10, 4.60, 1.86, 'pilha de três carros prensados', variantes=3, fora=True, fundo=True)
+@esmalta
 def carroPrensado(p, rng, i):
     jeitos = ((('seda', 'ClothBlue'), ('perua', 'Rust'), ('seda', 'PlasterMint')), (('picape', 'ClothOrange'), ('seda', 'PlasterCream'), ('perua', 'TimberRed')), (('perua', 'PlasterSky'), ('seda', 'TimberRed'), ('picape', 'MechaYellow')))[i]
     y = 0.0
@@ -254,6 +256,7 @@ def carroPrensado(p, rng, i):
 
 
 @cid('est_caminhao', 2.76, 9.84, 3.16, 'caminhão de carga antigo, focinho em +z', variantes=2, fora=True, fundo=True, solido=[(-1.2, 0, -4.75, 1.2, 1.15, 0.9), (-1.2, 1.15, -4.75, -1.08, 2.2, 0.9), (1.08, 1.15, -4.75, 1.2, 2.2, 0.9), (-1.1, 1.15, 0.78, 1.1, 2.3, 0.9), (-1.1, 0, 1.05, 1.1, 2.75, 2.95), (-0.85, 0, 2.95, 0.85, 1.8, 4.7)])
+@esmalta
 def caminhao(p, rng, i):
     cor, faixa = (('ClothRed', 'PlasterCream'), ('PaintGreen', 'MechaYellow'))[i]
     for s in (-1, 1): cx(p, s * 0.36, 0.62, -4.7, s * 0.5, 0.84, 4.36, 'ClothBlack', 0.014)
@@ -315,6 +318,7 @@ def mangueira(p, a, meio, b, cor='ClothBlack', r=0.018): p.cano([a, meio, b], r,
 
 
 @cid('est_bomba_moderna', 1.10, 0.66, 1.92, 'bomba de posto dos anos 70; mostrador dos dois lados', variantes=3, luz=(0, 1.62, 0.45), fora=True)
+@esmalta
 def bombaModerna(p, rng, i):
     cor, nome = (('ClothOrange', 'GASOLINA'), ('LabTeal', 'ÁLCOOL'), ('TimberRed', 'DIESEL'))[i]
     macio(p, -0.46, 0, -0.28, 0.46, 0.09, 0.28, 'SteelGrayDark', 0.03, 0.012, 2)
@@ -352,6 +356,7 @@ def bombaModerna(p, rng, i):
 
 
 @cid('est_bomba_antiga', 0.92, 0.80, 2.46, 'bomba antiga de globo de vidro aceso', variantes=2, luz=(0, 2.1, 0.35), fora=True, centra='')
+@esmalta
 def bombaAntiga(p, rng, i):
     cor, faixa = (('TimberRed', 'PlasterCream'), ('PaintGreen', 'PlasterCream'))[i]
     tor(p, [(0.36, 0), (0.36, 0.05), (0.32, 0.075), (0.3, 0.1), (0.3, 0.17), (0.27, 0.21)], 'SteelGrayDark', 24)
@@ -389,7 +394,8 @@ def bombaAntiga(p, rng, i):
     tor(p, [(0.05, -0.33), (0.05, -0.23)], 'Brass', 12, (0, 1.0, 0), 'x'), tubo(p, [(-0.31, 1.0, 0), (-0.37, 1.0, 0), (-0.37, 0.72, 0.1)], 0.016, 'SteelGrayLight', 8, 0.03), tubo(p, [(-0.37, 0.73, 0.095), (-0.45, 0.73, 0.095)], 0.02, 'WoodDark', 9)
 
 
-@cid('est_totem_preco', 2.56, 0.66, 6.72, 'totem de posto com marca e preços acesos', luz=(0, 3.6, 0.8), variantes=2, fora=True, solido=[(-1.0, 0, -0.18, -0.7, 5.9, 0.18), (0.7, 0, -0.18, 1.0, 5.9, 0.18)], centra='')
+@cid('est_totem_preco', 2.56, 0.66, 6.72, 'totem de posto com marca e preços acesos', luz=(0, 3.0, 2.4), variantes=2, fora=True, solido=[(-1.0, 0, -0.18, -0.7, 5.9, 0.18), (0.7, 0, -0.18, 1.0, 5.9, 0.18)], centra='')
+@esmalta
 def totemPreco(p, rng, i):
     cor, nome, sub, neon_ = (('LabTeal', 'MARÉ ALTA', 'AUTO POSTO', 'LumeCyan'), ('TimberRed', 'DA ESTRADA', 'POSTO E PARADA', 'HotSpark'))[i]
     macio(p, -1.2, 0, -0.3, 1.2, 0.22, 0.3, 'Concrete', 0.1, 0.04, 4)
@@ -423,7 +429,7 @@ def totemPreco(p, rng, i):
                 x = -0.12
                 for d in b:
                     if d == ',': p.texto(',', (x + 0.0, y, 0.1925), 0.28, 'HotSpark', em='g'); x -= 0.05; continue
-                    macio(p, x - 0.19, y - 0.19, 0.178, x - 0.005, y + 0.19, 0.19, 'SteelGrayDark', 0.015, 0.003, 1, 1, eixo='z')
+                    macio(p, x - 0.19, y - 0.19, 0.178, x - 0.005, y + 0.19, 0.19, 'Black', 0.015, 0.003, 1, 1, eixo='z')
                     p.texto(d, (x - 0.0975, y, 0.1915), 0.28, 'HotSpark', em='g', largura=0.16)
                     x -= 0.2
     for q in range(13):
@@ -433,13 +439,14 @@ def totemPreco(p, rng, i):
     tubo(p, [(0, 6.27, 0), (0, 6.6, 0)], 0.016, 'SteelGrayLight', 7), bolha(p, (0, 6.64, 0), 0.055, 'LightBladeRed', 12, 8, 'g')
 
 
-@cid('est_pilha_pneus', 1.44, 1.32, 1.34, 'pilhas de pneu; duas alturas', variantes=3, fora=True, fundo=True)
+@cid('est_pilha_pneus', 1.38, 1.26, 1.30, 'pilhas de pneu; duas alturas', variantes=3, fora=True, fundo=True)
 def pilhaPneus(p, rng, i):
-    for (x, z), n in zip(((-0.38, -0.25), (0.38, -0.3), (0.02, 0.34)), ((6, 4, 2), (3, 6, 4), (5, 5, 1))[i]):
-        for q in range(n): pneuDeitado(p, x + rng.uniform(-0.03, 0.03), q * 0.209, z + rng.uniform(-0.025, 0.025), rng.uniform(0.295, 0.32), 0.212, 18, rng.uniform(0, 90), lama=(q + i) % 3 == 0)
+    for (x, z), n in zip(((-0.36, -0.25), (0.36, -0.28), (0.02, 0.3)), ((6, 4, 2), (3, 6, 4), (5, 5, 1))[i]):
+        for q in range(n): pneuDeitado(p, x + rng.uniform(-0.02, 0.02), q * 0.209, z + rng.uniform(-0.02, 0.02), rng.uniform(0.285, 0.305), 0.212, 18, rng.uniform(0, 90), lama=(q + i) % 3 == 0)
 
 
-@cid('est_expositor_pneus', 2.46, 0.72, 2.12, 'cavalete de aço com pneus em pé', frente=0.5)
+@cid('est_expositor_pneus', 2.42, 0.64, 2.12, 'cavalete de aço com pneus em pé', frente=0.5)
+@esmalta
 def expositorPneus(p, rng, i):
     for x in (-1.17, 1.17):
         for z in (-0.26, 0.26):
@@ -452,7 +459,7 @@ def expositorPneus(p, rng, i):
             x, larg = -0.98 + q * 0.28, rng.uniform(0.18, 0.21)
             r = rng.uniform(0.3, 0.325)
             pneuBom(p, x, y + 0.035 + math.sqrt((r + 0.024) ** 2 - 0.17 ** 2), 0, r, larg, 1, 'SteelGrayLight' if q % 3 == 0 else 'ClothBlack', 'EyeWhite' if q % 4 == 1 else None, 18, 'aro' if q % 3 == 0 else None)
-    macio(p, -1.22, 1.74, -0.3, 1.22, 2.1, -0.2, 'TimberRed', 0.04, 0.015, 3, eixo='y')
+    macio(p, -1.2, 1.74, -0.3, 1.2, 2.1, -0.2, 'TimberRed', 0.04, 0.015, 3, eixo='y')
     macio(p, -1.17, 1.78, -0.205, 1.17, 2.06, -0.19, 'PlasterCream', 0.03, 0.004, 3, 1, eixo='z')
     letreiro(p, 'PNEUS', (0.1, 1.92, -0.182), 0.18, 'TimberRed', em='k', largura=1.3, gordo=0.03)
     for s in (-0.92, 1.0):
@@ -460,6 +467,7 @@ def expositorPneus(p, rng, i):
 
 
 @cid('est_elevador_carro', 3.10, 4.40, 3.90, 'elevador de oficina com carro no alto; passa-se por baixo (2 m)', variantes=2, solido=[(-1.5, 0, -0.3, -1.12, 3.8, 0.3), (1.12, 0, -0.3, 1.5, 3.8, 0.3), (-0.86, 2.15, -2.2, 0.86, 3.5, 2.2)], fundo=True)
+@esmalta
 def elevadorCarro(p, rng, i):
     for s in (-1, 1):
         macio(p, s * 1.3 - 0.2, 0, -0.3, s * 1.3 + 0.2, 0.04, 0.3, 'SteelGrayDark', 0.02, 0.008, 2, 1)
@@ -484,6 +492,7 @@ def elevadorCarro(p, rng, i):
 
 
 @cid('est_armario_oleo', 1.66, 0.48, 2.12, 'prateleira de óleo, filtros e correias', frente=0.6, variantes=2)
+@esmalta
 def armarioOleo(p, rng, i):
     cor = ('TimberRed', 'LabTeal')[i]
     macio(p, -0.8, 0, -0.22, 0.8, 0.07, 0.2, 'SteelGrayDark', 0.02, 0.008, 2)
@@ -506,6 +515,7 @@ def armarioOleo(p, rng, i):
 
 
 @cid('est_desmonta_pneu', 0.86, 1.02, 1.62, 'máquina de desmontar pneu com roda presa em cima e pedais em +z', frente=0.5)
+@esmalta
 def desmontaPneu(p, rng, i):
     macio(p, -0.36, 0.04, -0.34, 0.36, 0.6, 0.34, 'ClothRed', 0.06, 0.025, 3)
     for x in (-0.3, 0.3):
@@ -539,6 +549,7 @@ def desmontaPneu(p, rng, i):
 
 
 @cid('est_calibrador', 0.52, 0.42, 1.66, 'calibrador de pneu com mostrador e mangueira enrolada no gancho', fora=True, variantes=2)
+@esmalta
 def calibrador(p, rng, i):
     cor = ('ClothBlue', 'ClothRed')[i]
     macio(p, -0.22, 0, -0.18, 0.22, 0.07, 0.18, 'Concrete', 0.05, 0.02, 3)
@@ -581,6 +592,7 @@ def escovaLavagem(p, rng, i):
 
 
 @cid('est_estufa', 1.20, 0.52, 0.72, 'estufa de salgado acesa, de balcão; vidro curvo para +z', onde='tampo', luz=(0, 0.45, 0.3))
+@esmalta
 def estufa(p, rng, i):
     for x in (-0.5, 0.5):
         for z in (-0.18, 0.18): tor(p, [(0.022, 0), (0.026, 0.03)], 'Rubber', 9, (x, 0, z))
@@ -614,6 +626,7 @@ def estufa(p, rng, i):
 
 
 @cid('est_projetor', 0.86, 1.76, 2.04, 'projetor de cinema de 35 mm; lente em +z', luz=(0, 1.35, -0.4), frente=0.0)
+@esmalta
 def projetor(p, rng, i):
     cor, claro_ = 'TrinitMid', 'TrinitLight'
     macio(p, -0.34, 0, -0.44, 0.34, 0.07, 0.44, 'SteelGrayDark', 0.05, 0.02, 3)
@@ -650,6 +663,7 @@ def projetor(p, rng, i):
 
 
 @cid('est_rolos_filme', 1.56, 0.48, 2.06, 'estante de latas de filme e cartazes enrolados', frente=0.6)
+@esmalta
 def rolosFilme(p, rng, i):
     for s in (-1, 1): macio(p, s * 0.71, 0, -0.21, s * 0.75, 2.02, 0.21, 'WoodDark', 0.015, 0.006, 2, 1)
     macio(p, -0.77, 1.98, -0.23, 0.77, 2.04, 0.23, 'WoodDark', 0.02, 0.012, 2), cx(p, -0.72, 0.02, -0.21, 0.72, 2.0, -0.19, 'WoodLight', 0)
@@ -678,6 +692,7 @@ def rolosFilme(p, rng, i):
 
 
 @cid('est_pipoqueira', 1.10, 0.92, 2.18, 'carrinho de pipoca aceso, com toldo listrado', luz=(0, 1.45, 0.1), frente=0.5, solido=[(-0.45, 0, -0.32, 0.45, 1.9, 0.32)], centra='')
+@esmalta
 def pipoqueira(p, rng, i):
     for s in (-1, 1):
         x = s * 0.45
@@ -719,6 +734,7 @@ def pipoqueira(p, rng, i):
 
 
 @cid('est_falante', 0.62, 0.44, 1.58, 'poste de alto-falante de cinema, um de cada lado', fora=True, solido=[(-0.09, 0, -0.09, 0.09, 1.4, 0.09)], centra='')
+@esmalta
 def falante(p, rng, i):
     tor(p, [(0.21, 0), (0.21, 0.06), (0.17, 0.11), (0.06, 0.13)], 'Concrete', 14)
     tor(p, [(0.042, 0.11), (0.038, 1.36)], 'SteelGrayDark', 10)
@@ -737,6 +753,7 @@ def falante(p, rng, i):
 
 
 @cid('est_cartaz_filme', 0.98, 0.09, 1.38, 'cartaz de filme inventado, em moldura', onde='parede', solido=None, variantes=5)
+@esmalta
 def cartazFilme(p, rng, i):
     ceu, titulo, sub, letra = ((('VeilDeep', 'ClothNavy', 'AlienShell', 'LichPurple'), 'O MONSTRO DO MANGUE', 'ELE VEM COM A MARÉ', 'LightBladeGreen'), (('ClothPink', 'PlasterPeach', 'HotSpark', 'ClothOrange'), 'AMOR NA ILHA', 'UM VERÃO PARA DOIS', 'EyeWhite'), (('HullRed', 'ClothRed', 'JumpOrange', 'ClothOrange'), 'KUNG FU NO CAIS', 'SÓ SOBROU UM', 'Gold'), (('DeepBlack', 'DeepBlue', 'LabTeal', 'LumeTeal'), 'DISCO VOADOR', 'ELES GOSTAM DE COCO', 'Gold'), (('AlienShell', 'LichPurple', 'AlienSkin', 'ClothPink'), 'A NOIVA DO FAROL', 'NÃO APAGUE A LUZ', 'EyeWhite'))[i]
     for x0, y0, x1, y1 in ((-0.49, 0, 0.49, 0.055), (-0.49, 1.325, 0.49, 1.38), (-0.49, 0.03, -0.435, 1.35), (0.435, 0.03, 0.49, 1.35)): macio(p, x0, y0, 0, x1, y1, 0.05, 'BrassDark', 0.014, 0.01, 2, 1, eixo='z')
@@ -819,6 +836,7 @@ def cartazFilme(p, rng, i):
 
 
 @cid('est_gangorra', 0.56, 3.00, 1.12, 'gangorra de praça com pegadores e pneus de batente', fora=True, solido=[(-0.2, 0, -1.4, 0.2, 0.55, 1.4)], variantes=2)
+@esmalta
 def gangorra(p, rng, i):
     tabua, ferro_ = (('ClothRed', 'ClothBlue'), ('MechaYellow', 'PaintGreen'))[i]
     macio(p, -0.27, 0, -0.27, 0.27, 0.05, 0.27, 'Concrete', 0.06, 0.02, 3)
@@ -843,6 +861,7 @@ def gangorra(p, rng, i):
 
 
 @cid('est_escorregador', 0.92, 3.62, 2.72, 'escorregador de foguete; sobe por -z, desce para +z', fora=True, solido=[(-0.4, 0, -1.75, 0.4, 0.5, -1.35), (-0.4, 0, -1.35, 0.4, 1.0, -1.0), (-0.4, 0, -1.0, 0.4, 1.5, -0.3), (-0.4, 0.0, -0.3, 0.4, 0.95, 0.6), (-0.4, 0, 0.6, 0.4, 0.4, 1.7)], centra='')
+@esmalta
 def escorregador(p, rng, i):
     for s in (-1, 1):
         ripa(p, (s * 0.34, 0.03, -1.72), (s * 0.34, 1.52, -0.98), 0.035, 0.1, 'ClothBlue', 0.01)
@@ -881,6 +900,7 @@ def escorregador(p, rng, i):
 
 
 @cid('est_balanco', 2.77, 1.58, 2.26, 'balanço de dois lugares, de corrente e assento de borracha', fora=True, solido=[(-1.3, 0, -0.75, -1.15, 2.2, 0.75), (1.15, 0, -0.75, 1.3, 2.2, 0.75)], centra='')
+@esmalta
 def balanco(p, rng, i):
     for s in (-1, 1):
         for z in (-1, 1):
@@ -904,6 +924,7 @@ def balanco(p, rng, i):
 
 
 @cid('est_gira_gira', 2.32, 2.32, 1.08, 'gira-gira colorido com volante no meio', fora=True, solido=[(-1.0, 0, -1.0, 1.0, 0.26, 1.0), (-0.08, 0.26, -0.08, 0.08, 1.0, 0.08)], centra='', fundo=True)
+@esmalta
 def giraGira(p, rng, i):
     tor(p, [(0.42, 0), (0.42, 0.05), (0.2, 0.08), (0.2, 0.14), (1.08, 0.17), (1.145, 0.18), (1.155, 0.205), (1.145, 0.235), (1.1, 0.24)], 'SteelGrayDark', 36)
     aro(p, (0, 0.208, 0), 1.148, 0.018, 'MechaYellow', 'y', 40, 7)
@@ -979,8 +1000,16 @@ def papagaio(p, rng, i):
     with p.frame(0.02, 1.436, 0, 14): arara(p, 'LeafMid', 'SlimeDark', 'BlossomYellow')
 
 
-@cid('est_rede', 3.14, 1.16, 1.56, 'rede de descanso entre dois ganchos; estica em x', variantes=3, solido=[(-1.0, 0.0, -0.4, 1.0, 0.75, 0.4)], centra='')
-def rede(p, rng, i): redeDescanso(p, *(('ClothRed', 'PlasterCream', 'ClothOrange'), ('LabTeal', 'EyeWhite', 'ClothNavy'), ('ClothOrange', 'PlasterOchre', 'ClothRed'))[i], 1.5, 1.42, 0.45)
+@cid('est_rede', 3.14, 1.16, 1.56, 'rede de descanso entre dois ganchos; estica em x', variantes=3, solido=[(-1.0, 0.0, -0.4, 1.0, 0.75, 0.4)], centra='', fundo=True)
+def rede(p, rng, i):
+    redeDescanso(p, *(('ClothRed', 'PlasterCream', 'ClothOrange'), ('LabTeal', 'EyeWhite', 'ClothNavy'), ('ClothOrange', 'PlasterOchre', 'ClothRed'))[i], 1.42, 1.42, 0.5)
+    arcoPe = spline([(-1.5, 1.52, 0), (-1.43, 1.1, 0), (-1.16, 0.52, 0), (-0.7, 0.2, 0), (0, 0.11, 0), (0.7, 0.2, 0), (1.16, 0.52, 0), (1.43, 1.1, 0), (1.5, 1.52, 0)], 3)
+    p.aneis([[(q.x + d.y * u, q.y - d.x * u, w) for u, w in ((-0.045, -0.03), (-0.045, 0.03), (0.045, 0.03), (0.045, -0.03))] for q, d in ((q, (arcoPe[min(k + 1, len(arcoPe) - 1)] - arcoPe[max(k - 1, 0)]).normalized()) for k, q in enumerate(arcoPe))], 'WoodLight')
+    for x in (-0.72, 0.72):
+        macio(p, x - 0.05, 0.0, -0.52, x + 0.05, 0.1, 0.52, 'WoodDark', 0.02, 0.014, 2)
+        cx(p, x - 0.04, 0.08, -0.05, x + 0.04, 0.2, 0.05, 'WoodDark', 0.006)
+        for s in (-1, 1): ripa(p, (x, 0.08, s * 0.4), (x * 1.12, 0.27, s * 0.03), 0.045, 0.04, 'WoodDark', 0.007), rebite(p, x, 0.1, s * 0.46, 'y', 0.016)
+    for s in (-1, 1): rebites(p, [(s * 1.475, 1.42, z) for z in (0.03,)], 'z', 0.02)
 
 
 @cid('est_forno_barro', 1.90, 1.96, 2.78, 'forno de barro aceso com chaminé; boca em +z', luz=(0, 1.15, 0.9), frente=0.8, fora=True, solido=[(-0.85, 0, -0.85, 0.85, 1.75, 0.8)], centra='')
@@ -1146,6 +1175,7 @@ def roboSucata(p, rng, i):
 
 
 @cid('est_bancada_sucata', 2.24, 0.82, 1.98, 'prateleira de peças: calotas, rádios, motores', frente=0.6, variantes=2, fora=True)
+@esmalta
 def bancadaSucata(p, rng, i):
     for x in (-1.06, 1.06):
         for z in (-0.33, 0.33): ripa(p, (x, 0, z), (x, 1.94, z), 0.075, 0.075, 'WoodDark', 0.012)
@@ -1194,6 +1224,7 @@ def bancadaSucata(p, rng, i):
 
 
 @cid('est_cata_vento', 0.68, 1.34, 4.50, 'mastro de cata-vento de sucata; as pás são postas à parte', fora=True, solido=[(-0.1, 0, -0.1, 0.1, 4.2, 0.1)], centra='', pegada=(-0.35, 0, -0.35, 0.35, 4.4, 0.35))
+@esmalta
 def cataVento(p, rng, i):
     tor(p, [(0.34, 0), (0.34, 0.07), (0.28, 0.12), (0.12, 0.15)], 'Concrete', 16)
     for q in range(3):
@@ -1218,6 +1249,7 @@ def cataVento(p, rng, i):
 
 
 @cid('est_sirene', 1.20, 1.78, 1.56, 'buzina de nevoeiro: corneta dupla para +z', fora=True)
+@esmalta
 def sireneNevoa(p, rng, i):
     macio(p, -0.52, 0, -0.78, 0.52, 0.1, 0.38, 'Concrete', 0.05, 0.025, 3)
     for x in (-0.36, 0.36):
@@ -1294,6 +1326,7 @@ def camaMotel(p, rng, i):
 
 
 @cid('est_geladeirinha', 0.70, 0.62, 0.98, 'caixa térmica antiga de refrigerante, de tampa e abridor', variantes=3, fora=True)
+@esmalta
 def geladeirinha(p, rng, i):
     c, faixa = (('ClothRed', 'EyeWhite'), ('ClothBlue', 'EyeWhite'), ('LabTeal', 'PlasterCream'))[i]
     for x in (-0.25, 0.25):
@@ -1321,6 +1354,7 @@ def geladeirinha(p, rng, i):
 
 
 @cid('est_maquete_farol', 0.64, 0.64, 1.72, 'maquete do farol com ilhota, casinha e barco, num pedestal', solido='caixa')
+@esmalta
 def maqueteFarol(p, rng, i):
     macio(p, -0.3, 0, -0.3, 0.3, 0.09, 0.3, 'WoodDark', 0.03, 0.02, 2)
     macio(p, -0.255, 0.08, -0.255, 0.255, 0.78, 0.255, 'WoodLight', 0.02, 0.01, 2)

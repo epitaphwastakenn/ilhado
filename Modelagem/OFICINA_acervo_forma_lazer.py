@@ -3,6 +3,16 @@ from OFICINA_acervo_cidade_kit import *
 molde = ZM_molde.Peca
 
 
+esmaltes = {'ClothRed': 'MushroomRed', 'ClothBlue': 'SlimeDark', 'ClothNavy': 'BossReserved02', 'ClothOrange': 'AirlinerOrange', 'ClothYellow': 'BlossomYellow', 'ClothPink': 'BlossomPink', 'ClothGreen': 'BushGreen', 'ClothBlack': 'CharStrap', 'ClothGray': 'WolfGray', 'ClothBrown': 'Leather', 'TimberRed': 'HullRed', 'PaintGreen': 'CactusDark'}
+
+
+def esmalta(faz):
+    def pintado(p, rng, i, **variacao):
+        faz(p, rng, i, **variacao)
+        for em in (p.k, p.d): em.slots = [esmaltes.get(c, c) for c in em.slots]
+    return pintado
+
+
 def tor(p, perfil, cor, n=16, c=(0, 0, 0), eixo='y', tampas=(True, True), em='k', liso=True, volta=1.0, inicio=0.0): return molde.torno(p, perfil, cor, n, c, eixo, tampas, em, liso, volta, inicio)
 
 

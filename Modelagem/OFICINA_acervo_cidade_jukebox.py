@@ -2,6 +2,7 @@ from OFICINA_acervo_forma_lazer import *
 
 
 @cid('com_jukebox', 1.00, 0.66, 1.56, 'jukebox de arco com tubos de bolha acesos, discos e botões', frente=0.7, luz=(0, 0.95, 0.6), variantes=2)
+@esmalta
 def jukebox(p, rng, i):
     madeira, viva = (('WoodDark', 'Neon'), ('HullRed', 'LumeCyan'))[i]
     n = 18

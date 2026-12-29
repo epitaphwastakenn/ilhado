@@ -193,6 +193,7 @@ def matoTrofeu(p, rng, i):
 
 
 @cid('mato_cavalete', 0.92, 0.84, 1.90, 'cavalete de pintor com quadro; pintor em +z', frente=0.6, variantes=4)
+@esmalta
 def matoCavalete(p, rng, i):
     for s in (-1, 1): ripa(p, (s * 0.38, 0, 0.3), (s * 0.055, 1.86, -0.08), 0.045, 0.028, 'WoodLight', 0.007)
     ripa(p, (0, 0, -0.42), (0, 1.76, -0.1), 0.045, 0.028, 'WoodLight', 0.007)
@@ -218,10 +219,11 @@ def matoCavalete(p, rng, i):
         for q, c in enumerate(('ClothRed', 'ClothBlue', 'BlossomYellow', 'EyeWhite', 'LeafMid', 'ClothOrange')): bolha(p, (math.cos(q * 0.8 + 0.2) * 0.078, 0.012, math.sin(q * 0.8 + 0.2) * 0.08), (0.017, 0.009, 0.015), c, 7, 4)
 
 
-@cid('mato_telas', 1.46, 0.62, 1.24, 'telas encostadas, latas de tinta e pincéis; costas em -z', variantes=2)
+@cid('mato_telas', 1.40, 0.56, 1.24, 'telas encostadas, latas de tinta e pincéis; costas em -z', variantes=2)
+@esmalta
 def matoTelas(p, rng, i):
     temas = ((0, 2, 1), (3, 1, 0))[i]
-    for q, (x, w, h, giro_) in enumerate(((-0.32, 0.8, 1.2, 0), (0.28, 0.74, 0.96, 1.5), (-0.14, 0.64, 0.72, -2))):
+    for q, (x, w, h, giro_) in enumerate(((-0.28, 0.78, 1.2, 0), (0.26, 0.72, 0.96, 1.5), (-0.14, 0.64, 0.72, -2))):
         z = -0.13 + q * 0.105
         with p.frame(x, 0.0, z, 0, -8.5 - q, giro_):
             cx(p, -w / 2, 0.012, 0, w / 2, h, 0.028, 'Canvas', 0.004)
@@ -229,16 +231,17 @@ def matoTelas(p, rng, i):
             if q != 1:
                 for x0, x1, y0, y1 in ((-w / 2 - 0.03, w / 2 + 0.03, 0.0, 0.04), (-w / 2 - 0.03, w / 2 + 0.03, h - 0.035, h + 0.005), (-w / 2 - 0.03, -w / 2 + 0.012, 0.0, h), (w / 2 - 0.012, w / 2 + 0.03, 0.0, h)): cx(p, x0, y0, -0.004, x1, y1, 0.044, ('WoodDark', None, 'BrassDark')[q], 0.007)
             with p.frame(0, 0.014, 0): pintura(p, w - 0.014, h - 0.03, temas[q], 0.0285)
-    for q, (cor, x, z) in enumerate((('ClothRed', 0.44, 0.16), ('ClothBlue', 0.6, 0.13), ('BlossomYellow', 0.5, 0.0))):
+    for q, (cor, x, z) in enumerate((('ClothRed', 0.42, 0.12), ('ClothBlue', 0.58, 0.1), ('BlossomYellow', 0.5, -0.03))):
         tor(p, [(0.074, 0), (0.077, 0.006), (0.074, 0.012), (0.074, 0.145), (0.079, 0.15), (0.079, 0.158), (0.066, 0.158), (0.064, 0.146)], 'SteelGrayLight', 16, (x, 0, z), tampas=(True, False)), tor(p, [(0.066, 0.14), (0.065, 0.1465)], cor, 16, (x, 0, z))
         tor(p, [(0.0755, 0.035), (0.0755, 0.115)], cor, 16, (x, 0, z), tampas=(False, False)), tor(p, [(0.0762, 0.06), (0.0762, 0.09)], 'EyeWhite', 16, (x, 0, z), tampas=(False, False))
         tubo(p, [(x + math.cos(a) * 0.081, 0.13 - 0.075 * math.sin(a), z + 0.02 + 0.03 * math.sin(a)) for a in [math.pi * k / 7 for k in range(8)]], 0.003, 'SteelGrayDark', 4, em='d')
         for k in range(2): cx(p, x + 0.02 + k * 0.022, 0.1 - k * 0.03, z + 0.07, x + 0.032 + k * 0.022, 0.156, z + 0.079, cor, 0, 'd')
         if q < 2: tubo(p, [(x - 0.03, 0.12, z), (x + 0.03, 0.31, z - 0.02)], [0.006, 0.008], 'WoodLight', 6), tubo(p, [(x - 0.034, 0.1, z), (x - 0.028, 0.14, z)], 0.012, 'SteelGrayDark', 6)
-    pele(p, [[(0.2 + u * 0.22 + 0.02 * math.sin(v * 9), 0.012 + 0.018 * abs(math.sin(u * 5 + v * 7)), 0.14 + v * 0.16) for v in (0, 0.33, 0.66, 1)] for u in (0, 0.25, 0.5, 0.75, 1)], lambda a, j: ('EyeWhite', 'ClothRed', 'EyeWhite', 'ClothBlue')[(a * 2 + j * 3) % 4], 0.008)
+    pele(p, [[(0.2 + u * 0.22 + 0.02 * math.sin(v * 9), 0.012 + 0.018 * abs(math.sin(u * 5 + v * 7)), 0.09 + v * 0.13) for v in (0, 0.33, 0.66, 1)] for u in (0, 0.25, 0.5, 0.75, 1)], lambda a, j: ('EyeWhite', 'ClothRed', 'EyeWhite', 'ClothBlue')[(a * 2 + j * 3) % 4], 0.008)
 
 
 @cid('mato_escultura', 1.16, 0.96, 2.42, 'escultura de quintal: argolas, sereia ou totem de mosaico', fora=True, variantes=3)
+@esmalta
 def matoEscultura(p, rng, i):
     macio(p, -0.45, 0, -0.42, 0.45, 0.09, 0.42, 'Concrete', 0.05, 0.02, 3), macio(p, -0.38, 0.08, -0.36, 0.38, 0.4, 0.36, 'Concrete', 0.04, 0.03, 3), macio(p, -0.41, 0.38, -0.39, 0.41, 0.45, 0.39, 'CastleStoneLight', 0.05, 0.02, 3)
     macio(p, -0.16, 0.2, 0.35, 0.16, 0.3, 0.37, 'Brass', 0.015, 0.004, 2, 1, eixo='z'), p.texto(('ELOS', 'SEREIA', 'CARAS')[i], (0, 0.25, 0.371), 0.05, 'WoodDark', largura=0.26)
@@ -384,6 +387,7 @@ def lareiraSuspensa(p, rng, i):
 
 
 @cid('mato_vitrola', 1.88, 0.58, 1.06, 'móvel baixo com vitrola, discos e vaso', tampos=[(0.66, 0.15, 0.9, -0.22, 0.22)], frente=0.5, fundo=True)
+@esmalta
 def matoVitrola(p, rng, i):
     macio(p, -0.92, 0.2, -0.24, 0.92, 0.66, 0.24, 'WoodDark', 0.02, 0.014, 2, 2)
     cx(p, -0.88, 0.235, 0.2, 0.88, 0.625, 0.244, 'BarkDark', 0)
@@ -424,6 +428,7 @@ def matoPilao(p, rng, i):
 
 
 @cid('mato_mapa_trilha', 2.58, 1.02, 2.62, 'painel de trilhas do parque com telhadinho e bichos; leitor em +z', fora=True, frente=0.6, solido=[(-1.05, 0, -0.12, 1.05, 2.2, 0.12)], centra='')
+@esmalta
 def matoMapaTrilha(p, rng, i):
     for x in (-0.99, 0.99):
         tubo(p, [(x, 0, 0), (x, 2.3, 0)], [0.085, 0.074], 'BarkLight', 12), tor(p, [(0.13, 0), (0.12, 0.05), (0.08, 0.075)], 'RockMid', 9, (x, 0, 0), liso=False)
@@ -529,6 +534,7 @@ def matoFumeiro(p, rng, i):
 
 
 @cid('mato_guindastinho', 1.30, 6.20, 4.10, 'guindastinho de pesca com guincho, gancho e rede cheia; lança para +z', fora=True, solido=[(-0.6, 0, -1.3, 0.6, 1.2, 0.5), (-0.14, 1.2, -0.3, 0.14, 3.4, 0.1)], pegada=(-0.7, 0, -1.4, 0.7, 3.4, 0.6), centra='')
+@esmalta
 def matoGuindastinho(p, rng, i):
     am, esc = 'MechaYellow', 'SteelGrayDark'
     macio(p, -0.62, 0, -1.28, 0.62, 0.06, 0.54, esc, 0.06, 0.02, 3), macio(p, -0.42, 0.055, -0.5, 0.42, 0.12, 0.34, esc, 0.05, 0.015, 3)
@@ -578,6 +584,7 @@ def matoGuindastinho(p, rng, i):
 
 
 @cid('mato_varas', 1.56, 0.62, 2.40, 'cavalete com varas de pesca, puçá e balde', fora=True, frente=0.4)
+@esmalta
 def matoVaras(p, rng, i):
     for s in (-1, 1):
         ripa(p, (s * 0.62, 0, 0.17), (s * 0.62, 1.0, -0.015), 0.045, 0.06, 'WoodDark', 0.01), ripa(p, (s * 0.62, 0, -0.19), (s * 0.62, 1.0, 0.015), 0.045, 0.06, 'WoodDark', 0.01)
@@ -687,6 +694,7 @@ def matoChuva(p, rng, i):
 
 
 @cid('mato_recados', 2.06, 0.34, 2.18, 'mural de recados: fotos, bilhetes e a contagem dos dias; leitor em +z', fora=True, frente=0.5, variantes=2)
+@esmalta
 def matoRecados(p, rng, i):
     for x in (-0.86, 0.86): galho(p, (x, 0, 0), (x, 2.12, 0), 0.065, 0.052, 'BarkDark', 0.008, 10, rng), tor(p, [(0.12, 0), (0.11, 0.035), (0.07, 0.05)], 'RockMid', 8, (x, 0, 0), liso=False)
     for q in range(5): cx(p, -0.95 + rng.uniform(-0.03, 0.03), 0.7 + q * 0.24, 0.05, 0.95 + rng.uniform(-0.03, 0.03), 0.93 + q * 0.24, 0.084, ('PlankLight', 'PlankDark', 'DeadWood')[(q + i) % 3], 0.01)
@@ -792,6 +800,7 @@ def matoCavalinho(p, rng, i):
 
 
 @cid('mato_canhao_circo', 1.42, 2.74, 2.04, 'canhão de homem-bala com estrelas; boca para +z', fora=True, variantes=2)
+@esmalta
 def matoCanhaoCirco(p, rng, i):
     a, c = (('ClothRed', 'BlossomYellow'), ('ClothBlue', 'EyeWhite'))[i]
     with p.frame(0, 0.86, -0.3, 0, -28):
@@ -825,6 +834,7 @@ def matoCanhaoCirco(p, rng, i):
 
 
 @cid('mato_picadeiro', 1.98, 1.50, 1.16, 'tralha de circo: pedestal, bola listrada, claves e argola', fora=True, variantes=2)
+@esmalta
 def matoPicadeiro(p, rng, i):
     c, n = (-0.4, 0, -0.1), 24
     tor(p, [(0.44, 0), (0.455, 0.02), (0.44, 0.07), (0.37, 0.09)], 'AgedGold', n, c)
@@ -884,8 +894,12 @@ def matoTrator(p, rng, i):
     p.bloco(-0.68, 2.5, -1.25, 0.68, 2.56, 0.2, 'Rust', 0.01)
 
 
-@cid('mato_roupas', 1.40, 1.08, 0.47, 'monte de roupa rasgada, sapatos e uma mochila', fora=True, solido=None, variantes=3)
+@cid('mato_roupas', 1.27, 0.98, 0.43, 'monte de roupa rasgada, sapatos e uma mochila', fora=True, solido=None, variantes=3)
 def matoRoupas(p, rng, i):
+    with p.frame(0, 0, 0, 0, 0, 0, 0.9): roupasSoltas(p, rng, i)
+
+
+def roupasSoltas(p, rng, i):
     cores = ('ClothRed', 'Denim', 'ClothYellow', 'ClothGray', 'ClothOlive', 'EyeWhite', 'ClothPink', 'LabTeal')
     centro = lambda x, z: 0.12 * math.exp(-((x - 0.05) ** 2 + z * z) / 0.075)
     base = rng.uniform(0, 20)

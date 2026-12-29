@@ -403,7 +403,7 @@ def praia(o, solo):
     o.poe('bl_ducha', -12.0, -21.6, 180, y=base(-12, -21.6), livre=True)
     for i, (x, z) in enumerate(((-38.5, -22.6), (-29.5, -22.2), (-11.2, -23.6), (0.5, -22.3), (16.8, -23.6), (-44, -27.0))): o.poe('bl_coqueiro', x, z, 40 * i, y=solo(x, z) - 0.05, semente=i, livre=True)
 
-    o.poe('bl_rede_volei', -14.5, -31.4, 0, y=min(solo(x, z) for x in (-19.3, -14.5, -9.7) for z in (-31.9, -30.9)) + 0.04, livre='rede esticada por cima da areia')
+    o.poe('bl_rede_volei', -14.5, -29.7, 0, y=min(solo(x, z) for x in (-19.3, -14.5, -9.7) for z in (-30.2, -29.2)) + 0.04, livre='rede esticada por cima da areia')
     o.saques += [(-19.2, base(-19.2, -24.9), -24.9, 'Bar'), (4.6, base(4.6, -24.8), -24.8, 'Bar'), (-9.2, base(-9.2, -26.4), -26.4, 'Outdoor')]
 
 

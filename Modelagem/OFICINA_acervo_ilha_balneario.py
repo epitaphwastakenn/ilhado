@@ -163,6 +163,7 @@ def globo(p, rng, i):
 
 
 @cid('bl_dj', 3.24, 1.06, 1.80, 'cabine de som da boate, com discos, mesa, caixas e neon; DJ em -z', luz=(0, 0.6, 0.9), brilho=('Neon', 6.0, 1.6))
+@esmalta
 def dj(p, rng, i):
     n = 12
     frente_ = lambda x, r=0.0: 0.44 - 0.13 * (x / 1.0) ** 2 + r
@@ -275,6 +276,7 @@ def mesaBoate(p, rng, i):
 
 
 @cid('bl_flipper', 0.80, 1.52, 1.86, 'máquina de fliperama acesa, com campo, flippers e placar', variantes=3, frente=0.7, luz=(0, 1.5, 0.3), brilho=('LumeViolet', 3.5, 0.8))
+@esmalta
 def flipper(p, rng, i):
     a, b, c, fundo = (('ClothRed', 'LightBladeRed', 'ClothYellow', 'ClothNavy'), ('ClothNavy', 'LumeCyan', 'ClothPink', 'VeilDeep'), ('TrinitMid', 'LightBladeGreen', 'ClothOrange', 'PineDark'))[i]
     topo = lambda z: 0.94 + (0.68 - z) * 0.118
@@ -344,6 +346,7 @@ def flipper(p, rng, i):
 
 
 @cid('bl_caca_niquel', 0.70, 0.68, 1.75, 'caça-níquel de alavanca, com rolos, bandeja e letreiro', variantes=3, frente=0.7, luz=(0, 1.3, 0.5), brilho=('Gold', 3.0, 0.8))
+@esmalta
 def cacaNiquel(p, rng, i):
     cor, escuro, nome = (('ClothRed', 'HullRed', 'SORTE'), ('ClothNavy', 'VeilDeep', 'BINGO'), ('LichPurple', 'AlienShell', 'FORTUNA'))[i]
     macio(p, -0.3, 0, -0.3, 0.3, 0.09, 0.27, 'ClothBlack', 0.03, 0.012, 2)
@@ -395,6 +398,7 @@ def cacaNiquel(p, rng, i):
 
 
 @cid('bl_roleta', 2.50, 1.30, 1.06, 'mesa de roleta com fichas, pano marcado e roda', frente=0.5)
+@esmalta
 def roleta(p, rng, i):
     for x in (-0.86, 0.86):
         for z in (-0.36, 0.36): tor(p, [(0.05, 0), (0.06, 0.03), (0.035, 0.08), (0.05, 0.2), (0.075, 0.36), (0.045, 0.52), (0.04, 0.58), (0.07, 0.63), (0.07, 0.74)], 'WoodDark', 14, (x, 0, z))
@@ -492,6 +496,7 @@ def pedalinho(p, rng, i):
 
 
 @cid('bl_quiosque', 4.36, 4.36, 4.24, 'quiosque redondo de praia com teto de palha; atende em volta, entra por trás (-z)', fora=True, variantes=2, luz=(0, 2.4, 0), brilho=('TorchGlow', 9.0, 2.0), pegada=(-1.75, 0, -1.75, 1.75, 4.0, 1.75), solido=[(-1.55, 0, -1.1, 1.55, 1.05, 1.1), (-1.1, 0, -1.55, 1.1, 1.05, 1.55)], centra='')
+@esmalta
 def quiosque(p, rng, i):
     cor, faixa, nome = ((turquesa, 'White', 'COCO GELADO'), ('ClothPink', 'PlasterCream', 'CAIPIFRUTA'))[i]
     n = 30
@@ -550,6 +555,7 @@ def quiosque(p, rng, i):
 
 
 @cid('bl_salva_vidas', 3.02, 3.62, 4.78, 'posto de salva-vidas alto: cabine de tábua, varanda com guarda, escada de frente', fora=True, solido=[(-1.1, 0, -1.1, 1.1, 1.97, 1.1), (-1.06, 1.97, -1.06, 1.06, 3.5, -0.94), (-1.06, 1.97, -1.0, -0.94, 3.55, 0.3), (0.94, 1.97, -1.0, 1.06, 3.55, 0.3), (-1.06, 1.97, 0.3, -0.98, 2.95, 1.06), (0.98, 1.97, 0.3, 1.06, 2.95, 1.06), (-1.06, 1.97, 0.98, -0.44, 2.95, 1.06), (0.44, 1.97, 0.98, 1.06, 2.95, 1.06), (-1.25, 3.7, -1.25, 1.25, 4.0, 1.25)], pegada=(-1.2, 0, -1.2, 1.2, 4.3, 1.75))
+@esmalta
 def salvaVidas(p, rng, i):
     teto = lambda z: 3.46 + (z + 1.2) * 0.2
     pinta = lambda q: ('ClothYellow', 'MechaYellow')[q % 5 == 2]
@@ -687,6 +693,7 @@ def flamingo(p, rng, i):
 
 
 @cid('bl_moinho', 1.72, 1.46, 3.00, 'moinho do minigolfe com túnel embaixo', fora=True, solido=[(-0.75, 0, -0.55, -0.28, 2.2, 0.55), (0.28, 0, -0.55, 0.75, 2.2, 0.55)], centra='')
+@esmalta
 def moinhoGolfe(p, rng, i):
     for s in (-1, 1):
         macio(p, min(s * 0.27, s * 0.76), 0, -0.6, max(s * 0.27, s * 0.76), 0.46, 0.6, 'CastleStoneLight', 0.06, 0.03, 2)
@@ -776,6 +783,7 @@ def baleia(p, rng, i):
 
 
 @cid('bl_castelinho', 2.44, 1.06, 2.62, 'castelinho do minigolfe: a bola passa por baixo do portão', fora=True, solido=[(-1.15, 0, -0.5, -0.3, 1.6, 0.5), (0.3, 0, -0.5, 1.15, 1.6, 0.5)], centra='')
+@esmalta
 def castelinho(p, rng, i):
     for s in (-1, 1):
         c = (s * 0.72, 0, 0)
@@ -869,6 +877,7 @@ def cadeiraJuiz(p, rng, i):
 
 
 @cid('bl_pranchas', 2.20, 0.62, 2.34, 'cavalete de bambu com pranchas de surfe', fora=True)
+@esmalta
 def pranchas(p, rng, i):
     for x in (-1.0, 1.0):
         tubo(p, [(x, 0, 0.24), (x, 1.56, -0.2)], [0.045, 0.036], 'BarkLight', 9)
@@ -910,6 +919,7 @@ def pranchas(p, rng, i):
 
 
 @cid('bl_ducha', 1.08, 1.12, 2.62, 'ducha de praia em forma de prancha', fora=True, variantes=2, solido=[(-0.14, 0, -0.45, 0.14, 2.5, -0.28)], centra='')
+@esmalta
 def ducha(p, rng, i):
     cor, risca = ((turquesa, 'White'), ('ClothPink', 'ClothYellow'))[i]
     tor(p, [(0.54, 0), (0.54, 0.05), (0.5, 0.075), (0.45, 0.075), (0.43, 0.045)], 'Concrete', 28)
@@ -1026,6 +1036,7 @@ def agua_jacuzzi(b):
 
 
 @cid('bl_trampolim', 0.82, 2.98, 1.40, 'trampolim baixo; pula para +z', fora=True, solido=[(-0.3, 0, -1.4, 0.3, 0.72, 0.3)], centra='')
+@esmalta
 def trampolim(p, rng, i):
     macio(p, -0.4, 0, -1.42, 0.4, 0.1, 0.32, 'White', 0.08, 0.025, 3)
     for k, z in enumerate((-1.36, -1.14)):
@@ -1054,6 +1065,7 @@ def trampolim(p, rng, i):
 
 
 @cid('bl_guarita', 2.78, 2.78, 3.55, 'guarita redonda do portão: balcão de atender em +z, porta atrás', fora=True, luz=(0, 2.4, 1.6), brilho=('TorchGlow', 9.0, 1.8))
+@esmalta
 def guarita(p, rng, i):
     n = 24
     anel = lambda r, y: [(math.sin(math.tau * q / n) * r, y, math.cos(math.tau * q / n) * r) for q in range(n)]
@@ -1103,6 +1115,7 @@ def guarita(p, rng, i):
 
 
 @cid('bl_carrinho_golfe', 1.42, 2.56, 1.98, 'carrinho elétrico do resort com franja no teto e tacos atrás', fora=True, variantes=2)
+@esmalta
 def carrinhoGolfe(p, rng, i):
     cor, risca = ((rosa, 'White'), (menta, 'White'))[i]
     for s in (-1, 1):
@@ -1176,6 +1189,7 @@ def carrinhoGolfe(p, rng, i):
 
 
 @cid('bl_portico', 15.26, 2.22, 10.24, 'pórtico do balneário: arco com letreiro de caixa, sol de neon e pilones de curva; vão livre de 9 m', fora=True, solido=[(-7.62, 0, -1.1, -4.55, 4.7, 1.1), (4.55, 0, -1.1, 7.62, 4.7, 1.1), (-5.5, 4.7, -0.9, -4.6, 7.6, 0.9), (4.6, 4.7, -0.9, 5.5, 7.6, 0.9), (-4.8, 5.6, -0.4, -3.0, 7.9, 0.4), (3.0, 5.6, -0.4, 4.8, 7.9, 0.4), (-3.0, 6.3, -0.4, 3.0, 8.6, 0.4)])
+@esmalta
 def portico(p, rng, i):
     yc, r0, r1, meia = -1.4, 8.1, 9.95, 0.36
     for s in (-1, 1):
@@ -1188,9 +1202,9 @@ def portico(p, rng, i):
         macio(p, x0, 0.24, -1.055, x1, 0.34, 1.055, turquesa, 0.41, 0.012, 5, 1)
         for u, larg, fundo, h, cor, viva in ((5.12, 0.80, 0.88, 7.72, rosa, 'Neon'), (5.86, 0.78, 0.74, 6.05, 'White', 'LumeCyan'), (6.58, 0.76, 0.60, 4.45, turquesa, 'HotSpark')):
             x0, x1 = lado(u - larg / 2, u + larg / 2)
-            macio(p, x0, 0.46, -fundo, x1, h, fundo, cor, 0.24, 0.2, 4, 3, baixo=0.0)
-            for k, y in enumerate((0.86, 1.12, 1.38)): macio(p, x0 - 0.028, y, -fundo - 0.028, x1 + 0.028, y + 0.12, fundo + 0.028, ('ClothPink', 'White', turquesa)[k] if cor == 'White' else 'White', 0.26, 0.02, 4, 1, baixo=0.0)
-            for k in range(3): macio(p, x0 - 0.02, h - 0.62 - k * 0.15, -fundo - 0.02, x1 + 0.02, h - 0.56 - k * 0.15, fundo + 0.02, 'Gold' if cor != 'White' else 'ClothPink', 0.255, 0.012, 4, 1, baixo=0.0)
+            macio(p, x0, 0.46, -fundo, x1, h, fundo, cor, 0.24, 0.2, 3, 2, baixo=0.0)
+            for k, y in enumerate((0.86, 1.12, 1.38)): macio(p, x0 - 0.028, y, -fundo - 0.028, x1 + 0.028, y + 0.12, fundo + 0.028, ('ClothPink', 'White', turquesa)[k] if cor == 'White' else 'White', 0.26, 0.02, 3, 1, baixo=0.0)
+            for k in range(3): macio(p, x0 - 0.02, h - 0.62 - k * 0.15, -fundo - 0.02, x1 + 0.02, h - 0.56 - k * 0.15, fundo + 0.02, 'Gold' if cor != 'White' else 'ClothPink', 0.255, 0.012, 3, 1, baixo=0.0)
             zf = fundo + 0.045
             tubo(p, [(s * u, 1.62, zf), (s * u, h + 0.045, zf), (s * u, h + 0.045, -zf), (s * u, 1.62, -zf)], 0.036, viva, 8, 0.26, 5, 'g')
             for y in (1.62, 3.0, h - 1.15):
@@ -1225,7 +1239,7 @@ def portico(p, rng, i):
         with p.frame(0, 0, 0, 0 if z > 0 else 180):
             for txt, r, h, larg, frente, borda in (('BALNEÁRIO', 9.37, 0.4, 4.2, 'Flash', 'ClothPink'), ('SÃO BENTO', 8.69, 0.6, 5.3, 'Gold', 'HullRed')):
                 letreiro(p, txt, (0, yc + r, meia + 0.05), h, borda, borda, 0.055, 'k', larg * 1.02, 0.05, 2, r)
-                letreiro(p, txt, (0, yc + r, meia + 0.115), h, frente, 'EyeWhite', 0.07, 'g', larg, 0.014, 4, r)
+                letreiro(p, txt, (0, yc + r, meia + 0.115), h, frente, 'EyeWhite', 0.07, 'g', larg, 0.014, 3, r)
             for s in (-1, 1):
                 a = s * lim * 0.735
                 base = Vector(corte(a, meia, (r0 + r1) / 2))
@@ -1239,6 +1253,7 @@ def portico(p, rng, i):
 
 
 @cid('bl_mureta', 7.16, 0.62, 2.02, 'muro baixo do balneário, com faixas de cor e poste de globo nas pontas; encosta um no outro', fora=True, solido=[(-3.55, 0, -0.22, 3.55, 1.25, 0.22)], luz=(3.2, 1.7, 0), brilho=('TorchGlow', 6.0, 1.1))
+@esmalta
 def mureta(p, rng, i):
     macio(p, -3.3, 0, -0.18, 3.3, 0.2, 0.18, 'Concrete', 0.03, 0.02, 1, 1)
     n = 24
@@ -1257,7 +1272,7 @@ def mureta(p, rng, i):
         tor(p, [(0.075, 1.94), (0.05, 1.975), (0.02, 1.985), (0.018, 2.02)], 'BrassDark', 12, (x, 0, 0))
 
 
-@cid('bl_poste_quadra', 1.72, 1.06, 6.30, 'poste de luz de quadra: travessa com dois refletores virados para +z', solido=[(-0.15, 0, -0.15, 0.15, 6.0, 0.15)], pegada=(-0.28, 0, -0.28, 0.28, 6.2, 0.28), fora=True, luz=(0, 5.6, 0.7), brilho=('Flash', 16.0, 3.0), variantes=2)
+@cid('bl_poste_quadra', 1.72, 1.06, 6.30, 'poste de luz de quadra: travessa com dois refletores virados para +z', solido=[(-0.15, 0, -0.15, 0.15, 6.0, 0.15)], pegada=(-0.28, 0, -0.28, 0.28, 6.2, 0.28), fora=True, luz=(0, 4.7, 2.4), brilho=('Flash', 20.0, 5.0), variantes=2)
 def posteQuadra(p, rng, i):
     cor, faixa = (('TrinitMid', 'White'), ('White', turquesa))[i]
     macio(p, -0.28, 0, -0.28, 0.28, 0.12, 0.28, 'Concrete', 0.05, 0.03, 2)

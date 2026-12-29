@@ -2,7 +2,7 @@ from OFICINA_acervo_vila_kit import *
 from ABISMO_marcenaria import escrita, medida_texto
 from OFICINA_acervo_ferragem import Fina, refaz, ordena, paraf, parafs, quatro, argolaCano, chapaR, onda, despeja, cacos, cabecaRefletor, inox, redondo
 from OFICINA_acervo_cidade_kit import cid
-from OFICINA_acervo_forma_carro import carroDeLinha, fusquinha
+from OFICINA_acervo_forma_carro import carroDeLinha, esmalta, fusquinha
 import OFICINA_acervo_forma as fm
 import OFICINA_acervo_barcos
 
@@ -438,6 +438,7 @@ def roda(k, x, y, z, r, w, murcha=False):
 
 
 @cid('p_carcaca_carro', 2.00, 4.72, 2.02, 'carro velho largado, com ferrugem, vidro faltando e roda no tijolo', variantes=4, familia='rua', fora=True, solido=[(-0.88, 0, -2.0, 0.88, 0.85, 2.0), (-0.72, 0.85, -1.25, 0.72, 1.42, 0.7)], fundo=True)
+@esmalta
 def carcacaCarro(p, rng, i):
     if i == 0: carroDeLinha(p, 'seda', 'PlasterSky', None, 4, ruina=0.28, falta=(0,), murcha=(3,), capo='Rust')
     if i == 1: carroDeLinha(p, 'perua', 'PlasterOchre', 'Rust', 5, ruina=0.36, falta=(1, 2), murcha=(0,))
