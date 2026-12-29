@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma_casa import *
 
 
 @cid('poste_luz', 0.49, 3.19, 5.50, 'poste de rua aceso, braço para +z', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
@@ -84,19 +85,32 @@ def bancoCidade(p, rng, i):
         p.barra((-0.82, y, -0.178 - q * 0.039), (0.82, y, -0.178 - q * 0.039), 0.028, 0.085, ripa, 0.007, giro=0)
 
 
-@cid('lixeira_rua', 0.43, 0.45, 1.15, 'lixeira de calçada em poste', fora=True, variantes=3)
+@fino('lixeira_rua', 0.44, 0.46, 1.15, 'lixeira de calçada em poste, com tampa em arco', fora=True, variantes=3)
 def lixeiraRua(p, rng, i):
-    cor = ('JumpOrange', 'TrinitMid', 'ClothBlue')[i]
-    p.torno([(0.08, 0), (0.08, 0.025), (0.035, 0.05)], 'MetalDark', 10, (0, 0, -0.2))
-    p.cano([(0, 0, -0.2), (0, 1.12, -0.2)], 0.028, 'SteelGrayDark', 8)
-    p.torno([(0.032, 1.1), (0.036, 1.13), (0.01, 1.15)], 'SteelGrayDark', 8, (0, 0, -0.2))
-    linhas = [[(u, y, v) for u, v in redondo(w, d, 0.06, 3)] for w, d, y in ((0.32, 0.24, 0.42), (0.35, 0.26, 0.45), (0.4, 0.31, 0.95), (0.43, 0.34, 0.96), (0.43, 0.34, 1.0), (0.37, 0.28, 1.0), (0.34, 0.24, 0.6))]
-    p.aneis(linhas, lambda q, s: 'ClothBlack' if q > 4 else cor, liso=True)
-    for y in (0.55, 0.88): p.bloco(-0.05, y, -0.2, 0.05, y + 0.035, -0.12, 'SteelGrayDark', em='d')
-    p.bloco(-0.09, 0.66, 0.135, 0.09, 0.8, 0.154, claro, 0.006, em='d')
-    p.texto('LIXO', (0, 0.73, 0.16), 0.055, cor, em='d')
-    p.bola((0.05, 0.94, 0.02), (0.09, 0.07, 0.08), 'Paper', 0, treme=0.2)
-    p.torno([(0.03, 0.9), (0.03, 1.03)], 'ClothRed', 8, (-0.09, 0, -0.02))
+    cor, esc = (('JumpOrange', 'BruteDark'), ('PineMid', 'PineDark'), ('BossReserved07', 'BossReserved02'))[i]
+    m = 'SteelGrayDark'
+    p.torno([(0.085, 0), (0.085, 0.012), (0.05, 0.022), (0.036, 0.05), (0.03, 0.06)], m, 18, (0, 0, -0.185))
+    for k in range(4): p.torno([(0.01, 0.012), (0.01, 0.02), (0.005, 0.023)], 'SteelGrayLight', 6, (math.cos(k * math.tau / 4 + 0.78) * 0.067, 0, -0.185 + math.sin(k * math.tau / 4 + 0.78) * 0.067), em='d')
+    p.cano([(0, 0.03, -0.185), (0, 1.11, -0.185)], 0.027, m, 14)
+    p.torno([(0.032, 1.1), (0.036, 1.112), (0.03, 1.13), (0.012, 1.145), (0.002, 1.148)], m, 14, (0, 0, -0.185))
+    f = lambda y, w, d, r=0.07: [(u, y, 0.02 + v) for u, v in cantosFina(w, d, r, 4)]
+    p.aneis([f(0.4, 0.27, 0.21), f(0.408, 0.3, 0.24), f(0.43, 0.315, 0.25), f(0.5, 0.33, 0.265), f(0.51, 0.342, 0.277), f(0.53, 0.344, 0.279), f(0.54, 0.336, 0.271), f(0.8, 0.372, 0.302), f(0.81, 0.384, 0.314), f(0.83, 0.386, 0.316), f(0.84, 0.378, 0.308), f(0.875, 0.384, 0.312), f(0.88, 0.41, 0.34), f(0.9, 0.412, 0.342), f(0.905, 0.38, 0.31), f(0.895, 0.36, 0.29), f(0.6, 0.31, 0.245)], lambda q, k: 'DeepBlack' if q > 14 else esc if q in (4, 5, 8, 9, 11, 12, 13) else cor)
+    for s in (-1, 1): varreFina(p, [(s * 0.185, 0.87, 0.02), (s * 0.187, 0.98, 0.02)], 0.17, 0.014, esc, (0, 0, 1))
+    n = 12
+    p.folha([[(math.cos(math.pi * k / n) * 0.196, 0.975 + math.sin(math.pi * k / n) * 0.1, 0.02 + z) for k in range(n + 1)] for z in (-0.165, 0.165)][::-1], cor, 0.014)
+    for z in (-0.165, 0.165): p.cano([(math.cos(math.pi * k / n) * 0.19, 0.97 + math.sin(math.pi * k / n) * 0.1, 0.02 + z) for k in range(n + 1)], 0.009, esc, 7)
+    p.folha([[(math.cos(math.pi * k / n) * 0.19 * e, 0.972 + math.sin(math.pi * k / n) * 0.095 * e, -0.138) for k in range(n + 1)] for e in (1.0, 0.05)], cor, 0.01)
+    for y in (0.56, 0.8):
+        p.torno([(0.031, y - 0.016), (0.034, y - 0.012), (0.034, y + 0.012), (0.031, y + 0.016)], 'SteelGrayLight', 14, (0, 0, -0.185))
+        p.bloco(-0.03, y - 0.014, -0.165, 0.03, y + 0.014, -0.1, 'SteelGrayLight', 0.005)
+    p.bloco(-0.085, 0.6, 0.155, 0.085, 0.76, 0.1735 + 0.005, 'EyeWhite', 0.008)
+    p.texto('LIXO', (0, 0.715, 0.1795), 0.045, cor, largura=0.13, em='d')
+    for k in range(3):
+        a = math.radians(90 + 120 * k)
+        c, s_ = math.cos(a), math.sin(a)
+        p.face([(c * 0.03 + s_ * 0.02, 0.65 + s_ * 0.03 - c * 0.02, 0.1795), (c * 0.036, 0.65 + s_ * 0.036, 0.1795), (c * 0.03 - s_ * 0.02, 0.65 + s_ * 0.03 + c * 0.02, 0.1795), (c * 0.012 - s_ * 0.01, 0.65 + s_ * 0.012 + c * 0.01, 0.1795)], cor, 'd')
+    p.bola((0.05, 0.885, 0.05), (0.09, 0.05, 0.07), 'Bone', 1, treme=0.14)
+    p.torno([(0.027, 0.86), (0.03, 0.865), (0.03, 0.955), (0.026, 0.96)], 'CrabShell', 12, (-0.09, 0, 0.04))
 
 
 @cid('hidrante', 0.42, 0.39, 0.76, 'hidrante de calçada', fora=True, variantes=2)

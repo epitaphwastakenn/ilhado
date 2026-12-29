@@ -1,5 +1,33 @@
 from OFICINA_acervo_cidade_kit import *
 from ZONAS_carros import carcaca
+from OFICINA_acervo_forma_casa import *
+
+
+def camaDe(p, w, z0, z1, y, alto, lencol, coberta_, listra, ate, travesseiros, caida=0.3):
+    f = lambda t, e, r=0.07: [(u, t, (z0 + z1) / 2 + v) for u, v in cantosFina(w - e, z1 - z0 - e, r, 4)]
+    p.aneis([f(y, 0.04), f(y + 0.015, 0.0), f(y + alto - 0.03, 0.0), f(y + alto - 0.008, 0.02), f(y + alto, 0.07)], lencol, liso=True)
+    for t in (y + 0.03, y + alto - 0.035): p.cano([(u, t, v) for u, t, v in f(t, -0.006)], 0.006, 'WinterShade', 5, em='d', fechado=True)
+    topo, meia = y + alto, w / 2 + 0.012
+    n = 14
+    zs = [ate - (ate - z1 - 0.018) * k / n for k in range(n + 1)]
+    linhas = []
+    for k, z in enumerate(zs):
+        g = 0.014 * math.sin(k * 1.9)
+        fim = topo - caida + 0.012 * math.sin(k * 2.7)
+        a = [(-meia - 0.022 - g, fim), (-meia - 0.012, topo - 0.09), (-meia + 0.004, topo - 0.012), (-meia + 0.05, topo + 0.022), (-meia * 0.5, topo + 0.032 + 0.006 * math.sin(k)), (0, topo + 0.036), (meia * 0.5, topo + 0.032 + 0.006 * math.cos(k)), (meia - 0.05, topo + 0.022), (meia - 0.004, topo - 0.012), (meia + 0.012, topo - 0.09), (meia + 0.022 + g, fim)]
+        dentro = [(u * 0.985 if abs(u) > meia * 0.9 else u, v - 0.014 if abs(u) < meia * 0.97 else v) for u, v in reversed(a)]
+        linhas.append([(u, v, z) for u, v in a + dentro])
+    p.aneis(linhas, lambda q, k: listra(q), liso=True)
+    p.folha([[((-meia + 2 * meia * q / 12) * (1 + 0.032 * r / 2), v, z1 + 0.02 + e + 0.008 * math.sin(q * 1.9) * (r == 2)) for q in range(13)] for r, (v, e) in enumerate(((topo + 0.022, 0.0), (topo - 0.02, 0.012), (topo - caida, 0.024)))], listra(n - 1), 0.012)
+    p.folha([[(u, v + 0.034, ate + z) for u, v in ((-meia - 0.05, topo - caida * 0.7), (-meia - 0.032, topo - 0.1), (-meia - 0.012, topo - 0.02), (-meia + 0.05, topo + 0.012), (0, topo + 0.022), (meia - 0.05, topo + 0.012), (meia + 0.012, topo - 0.02), (meia + 0.032, topo - 0.1), (meia + 0.05, topo - caida * 0.7))] for z in (-0.02, 0.09, 0.2)], lencol, 0.012)
+    for x, larg in travesseiros:
+        p.almofada((x, topo + 0.09, ate - 0.2), larg, 0.17, 0.42, lencol, (3 if x > 0 else -4, 12, 0), nx=6, nz=5)
+
+
+def velaDaFoto(t, x, y, s):
+    t.pol([(x - 0.02, y + 0.06), (x - 0.02, y + 0.5 * s), (x - 0.22 * s, y + 0.06)], 'EyeWhite', False)
+    t.pol([(x + 0.02, y + 0.06), (x + 0.26 * s, y + 0.06), (x + 0.02, y + 0.55 * s)], 'EyeWhite', False)
+    t.pol([(x - 0.28 * s, y + 0.04), (x + 0.3 * s, y + 0.04), (x + 0.2 * s, y - 0.08), (x - 0.2 * s, y - 0.08)], 'CrabShell')
 
 
 @cid('motor_navio', 6.45, 2.52, 4.08, 'motor diesel de seis cilindros; comprido em x, comando em +z')
@@ -177,35 +205,56 @@ def arcaColetes(p, rng, i):
     p.texto('COLETES', (0, 0.36, 0.333), 0.17, 'EyeWhite')
 
 
-@cid('malas', 1.04, 0.69, 0.92, 'pilha de malas de viagem', variantes=2)
+@fino('malas', 1.04, 0.72, 0.95, 'pilha de malas de viagem com chapéu', variantes=2)
 def malas(p, rng, i):
+    from OFICINA_acervo_cidade_comercio import malaDe
     y = 0
-    for w, h, d, cor, g in ((1.0, 0.3, 0.6, 'Leather', 4), (0.86, 0.26, 0.5, 'TimberRed', -8), (0.7, 0.22, 0.42, ('RoofBlue', 'PlasterOchre')[i], 12)):
-        with p.frame(0, y, 0, g):
-            p.bloco(-w / 2, 0, -d / 2, w / 2, h, d / 2, cor)
-            for x in (-w * 0.28, w * 0.28): p.bloco(x - 0.025, -0.001, -d / 2 - 0.006, x + 0.025, h + 0.006, d / 2 + 0.006, 'WoodDark')
-            p.bloco(-0.09, h * 0.5, d / 2, 0.09, h * 0.62, d / 2 + 0.04, 'WoodDark')
-        y += h + 0.006
-    p.torno([(0.17, 0), (0.15, 0.012), (0.09, 0.02), (0.085, 0.1), (0.06, 0.12)], 'PlasterCream', 8, (0.08, y, 0))
+    for w, h, d, cor, esc, g, cinta, selos in ((1.0, 0.3, 0.6, 'Leather', 'BarkDark', 3, 'WoodDark', 0), (0.86, 0.26, 0.5, ('CastleBanner', 'VerdigrisDark')[i], 'BarkDark', -7, None, 0), (0.68, 0.22, 0.42, ('BossReserved05', 'ClothKhaki')[i], 'WoodDark', 9, 'BarkDark', 0)):
+        with p.frame(0, y, 0, g): malaDe(p, w, h, d, cor, esc, 'Brass', cinta, selos)
+        y += h + (0.004 if cinta else 0.0)
+    n = 24
+    f = lambda r, h, o=0.0: [(0.07 + math.cos(math.tau * k / n) * r, y + h + o * math.cos(2 * math.tau * k / n), math.sin(math.tau * k / n) * r * 0.9) for k in range(n)]
+    p.aneis([f(0.16, 0.0), f(0.168, 0.01, 0.006), f(0.165, 0.016, 0.006), f(0.098, 0.016), f(0.092, 0.03), f(0.09, 0.055), f(0.082, 0.1), f(0.066, 0.118), f(0.03, 0.108), f(0.003, 0.104)], lambda q, k: 'CrabShell' if q in (4,) else 'DuneLight', liso=True)
 
 
-@cid('mesa_baile', 0.89, 0.90, 0.77, 'mesa redonda com toalha e abajur baixo', luz=(0, 1.0, 0), variantes=2, tampos=((0.77, -0.35, 0.35, -0.35, 0.35),))
+@fino('mesa_baile', 0.92, 0.92, 1.07, 'mesa redonda com toalha até o chão e abajur baixo no meio', luz=(0, 1.0, 0), variantes=2, tampos=((0.77, -0.35, 0.35, -0.35, 0.35),))
 def mesaBaile(p, rng, i):
-    n, aneis = 20, []
-    for r, y, f in ((0.44, 0.3, 0.03), (0.42, 0.55, 0.02), (0.41, 0.74, 0.0), (0.4, 0.765, 0.0)): aneis.append([((r + f * math.cos(q * 5 * math.tau / n)) * math.cos(math.tau * q / n), y, (r + f * math.cos(q * 5 * math.tau / n)) * math.sin(math.tau * q / n)) for q in range(n)])
-    p.aneis(aneis, ('PlasterWhite', 'PlasterCream')[i], liso=True)
-    p.torno([(0.22, 0), (0.22, 0.03), (0.05, 0.06), (0.05, 0.4)], 'WoodDark', 12)
+    from OFICINA_acervo_cidade_comercio import toalhaDe
+    toalhaDe(p, 0.38, 0.05, 0.77, ('ClothWhite', 'CharFur')[i], ('AgedGold', 'CastleBanner')[i], 9, 72, 0.066)
+    p.torno([(0.24, 0), (0.24, 0.02), (0.06, 0.05), (0.045, 0.1), (0.045, 0.7), (0.1, 0.735)], 'WoodDark', 16)
+    p.torno([(0.048, 0.768), (0.05, 0.776), (0.038, 0.784), (0.014, 0.792), (0.011, 0.82), (0.019, 0.84), (0.011, 0.86), (0.009, 0.94)], 'Brass', 14)
+    n = 24
+    s = lambda r, y: [(math.cos(math.tau * k / n) * r * (1 + 0.025 * (-1) ** k), y, math.sin(math.tau * k / n) * r * (1 + 0.025 * (-1) ** k)) for k in range(n)]
+    p.aneis([s(0.094, 0.905), s(0.095, 0.912), s(0.078, 0.965), s(0.05, 1.04), s(0.049, 1.047), s(0.045, 1.046), s(0.088, 0.907)], lambda q, k: 'AgedGold' if q in (0, 3) else ('CastleBanner', 'FilterBand')[i], (False, False))
+    p.torno([(0.09, 0.909), (0.002, 0.9095)], 'HotSpark', n, tampas=(False, False), em='g')
+    p.torno([(0.046, 1.04), (0.002, 1.0405)], 'HotSpark', n, tampas=(False, False), em='g')
+    p.torno([(0.008, 0.94), (0.004, 1.045), (0.009, 1.055), (0.003, 1.066)], 'Brass', 8)
 
 
-@cid('cadeira_baile', 0.44, 0.48, 0.92, 'cadeira leve de salão, encosto em -z', variantes=2, familia='assento')
+@fino('cadeira_baile', 0.44, 0.48, 0.92, 'cadeira dourada de salão, encosto em -z', variantes=2, familia='assento')
 def cadeiraBaile(p, rng, i):
-    cor = ('Velvet', 'ClothNavy')[i]
-    for x in (-0.19, 0.19):
-        p.barra((x, 0, 0.2), (x, 0.44, 0.17), 0.035, 0.035, 'WoodDark')
-        p.barra((x, 0, -0.23), (x, 0.44, -0.18), 0.035, 0.035, 'WoodDark')
-        p.barra((x, 0.44, -0.19), (x * 0.92, 0.91, -0.24), 0.035, 0.03, 'WoodDark')
-    p.bloco(-0.22, 0.42, -0.21, 0.22, 0.5, 0.21, cor, 0.02)
-    p.bloco(-0.17, 0.6, -0.245, 0.17, 0.88, -0.19, cor, 0.015)
+    m, esc, pano, vies = 'AgedGold', 'AgedGoldDark', ('Velvet', 'ClothNavy')[i], ('CastleBannerDark', 'BossReserved02')[i]
+    bambu = lambda pts, r: p.cano(pts, r, m, 8)
+    def aneis(x, z0, z1, y0, y1, ns, r=0.0175):
+        for t in ns: p.torno([(r * 0.7, -0.008), (r, -0.004), (r, 0.004), (r * 0.7, 0.008)], esc, 10, (x, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t))
+    for s in (-1, 1):
+        bambu([(s * 0.2, 0, 0.21), (s * 0.19, 0.43, 0.18)], [0.011, 0.0155])
+        aneis(s * 0.196, 0.205, 0.182, 0.0, 0.43, (0.1, 0.4, 0.7))
+        bambu(suaveFina([(s * 0.195, 0, -0.232), (s * 0.186, 0.25, -0.195), (s * 0.182, 0.44, -0.178), (s * 0.176, 0.7, -0.2), (s * 0.17, 0.9, -0.236)], 2), 0.0145)
+        aneis(s * 0.185, -0.186, -0.178, 0.3, 0.44, (0.0,))
+        aneis(s * 0.178, -0.19, -0.2, 0.58, 0.7, (0.0, 1.0))
+        p.torno([(0.0145, 0.895), (0.018, 0.903), (0.013, 0.914), (0.003, 0.92)], esc, 10, (s * 0.17, 0, -0.236))
+        for y in (0.13, 0.25): bambu([(s * 0.196, y, 0.198), (s * 0.19, y, -0.206)], 0.008)
+    for y in (0.13, 0.25): bambu([(-0.196, y, 0.2), (0.196, y, 0.2)], 0.008)
+    bambu([(-0.19, 0.2, -0.205), (0.19, 0.2, -0.205)], 0.008)
+    for y, z, r in ((0.6, -0.19, 0.0095), (0.72, -0.203, 0.0095), (0.875, -0.229, 0.013)): bambu([(-0.176, y, z), (0, y, z - 0.012), (0.176, y, z)], r)
+    for k in range(5):
+        x = -0.11 + k * 0.055
+        bambu([(x, 0.72, -0.213), (x, 0.875, -0.239)], 0.0065)
+        p.torno([(0.006, -0.01), (0.012, 0), (0.006, 0.01)], esc, 8, (x, 0.797, -0.226))
+    for x in (-0.06, 0.0, 0.06): bambu([(x, 0.6, -0.2), (x, 0.72, -0.213)], 0.0065)
+    p.aneis([[(u, y, v) for u, v in cantosFina(w, w * 0.96, 0.03, 2)] for y, w in ((0.415, 0.4), (0.42, 0.412), (0.438, 0.412), (0.443, 0.4))], m)
+    almofadao(p, [(u, v) for u, v in cantosFina(0.395, 0.375, 0.05, 3)], 0.443, 0.045, pano, vies, gordo=0.5)
 
 
 @cid('beliche_bordo', 1.95, 0.83, 1.78, 'beliche leve de tripulação; comprido em x, encoste o lado -z', variantes=3)
@@ -231,25 +280,33 @@ def armarioTripulante(p, rng, i):
         for y in (1.6, 1.66, 1.72): p.bloco(s * 0.22 - 0.1, y, 0.25, s * 0.22 + 0.1, y + 0.02, 0.256, 'DeepBlack')
 
 
-@cid('mala_aberta', 0.84, 0.97, 0.61, 'mala aberta com roupa saindo', variantes=3)
+@fino('mala_aberta', 0.84, 0.92, 0.72, 'mala aberta com roupa dobrada saindo; tampa em -z', variantes=3)
 def malaAberta(p, rng, i):
-    cor, r = ('Leather', 'TimberRed', 'DeepBlue')[i], (('ClothRed', 'PlasterCream'), ('ClothBlue', 'PlasterMint'), ('ClothYellow', 'ClothWhite'))[i]
-    p.bloco(-0.42, 0, -0.1, 0.42, 0.16, 0.42, cor)
-    p.bloco(-0.39, 0.13, -0.07, 0.39, 0.165, 0.39, 'PlasterCream')
-    with p.frame(0, 0.15, -0.1, 0, -14):
-        p.bloco(-0.42, 0, -0.14, 0.42, 0.46, 0, cor)
-        p.bloco(-0.38, 0.04, -0.005, 0.38, 0.42, 0.005, 'PlasterCream')
-    p.folha([[(x, 0.2 + 0.05 * math.sin(x * 9 + z * 7), z) for x in (-0.3, -0.1, 0.12, 0.28)] for z in (0.0, 0.2, 0.36)], r[0], 0.03)
-    p.folha([[(x, y, z) for x in (0.02, 0.2, 0.36)] for y, z in ((0.23, 0.2), (0.2, 0.44), (0.02, 0.47), (0.012, 0.62))], r[1], 0.02)
+    from OFICINA_acervo_cidade_comercio import malaAbertaDe
+    malaAbertaDe(p, 0.83, 0.17, 0.56, ('Leather', 'CastleBanner', 'DeepBlue')[i], ('BarkDark', 'BarkDark', 'WoodDark')[i], ('Bone', 'WormSkin', 'MummyCloth')[i], (('CrabRed', 'Bone', 'IceDark', 'EyeWhite'), ('BossReserved05', 'DeepSkin', 'EyeWhite', 'BlossomYellow'), ('BlossomYellow', 'EyeWhite', 'CrabShell', 'LabTeal'))[i])
 
 
-@cid('retratos', 0.81, 0.02, 0.47, 'fotos e cartões presos na parede', onde='parede', solido=None, variantes=3)
+@fino('retratos', 0.86, 0.03, 0.52, 'fotos e cartões presos na parede', onde='parede', solido=None, variantes=3)
 def retratos(p, rng, i):
     for q in range(5):
-        x, y, w, h = -0.34 + 0.17 * q, 0.1 + 0.24 * (q % 2) + 0.05 * ((q + i) % 3), 0.17 if q % 2 else 0.13, 0.13 if q % 2 else 0.17
-        p.bloco(x - w / 2, y, 0, x + w / 2, y + h, 0.012, 'EyeWhite')
-        p.bloco(x - w / 2 + 0.014, y + 0.03, 0.012, x + w / 2 - 0.014, y + h - 0.014, 0.016, ('PlasterSky', 'Sandstone', 'MeadowGrass', 'DeepBlue', 'PlasterOchre')[(q + i) % 5])
-        p.bloco(x - 0.02, y + 0.03, 0.016, x + 0.02, y + 0.03 + h * 0.4, 0.019, ('WoodDark', 'ClothRed', 'ClothNavy')[(q + i) % 3])
+        deitado = (q + i) % 2
+        w, h = (0.17, 0.125) if deitado else (0.125, 0.165)
+        x, y = -0.335 + 0.165 * q, 0.02 + 0.25 * ((q + i) % 2) + 0.045 * ((q * 2 + i) % 3)
+        with p.frame(x, y + h / 2, 0, 0, 0, (q * 37 + i * 11) % 13 - 6):
+            malhaFina(p, lambda u, v: (-w / 2 + w * u, h / 2 - h * v, 0.006 + 0.007 * (abs(2 * v - 1) ** 3) * (1 - 0.6 * (v < 0.5)) + 0.002 * abs(2 * u - 1) ** 2), 4, 4, 'CharLace', 0.0035)
+            t = Pintura(p, -w / 2 + 0.01, -h / 2 + 0.022, w / 2 - 0.01, h / 2 - 0.01, 0.0135, 0.0012, 'd')
+            cena = (q * 2 + i) % 5
+            t.faixas(0, 1, (('GlacierIce', 'Ice', 'IceDark'), ('DuneShadow', 'DuneLight', 'Bone'), ('DuneLight', 'BruteLight', 'WormSkin'), ('JungleGrass', 'GlacierIce', 'IceDark'), ('OldBone', 'Bone', 'Bone'))[cena])
+            if cena == 0: t.faixas(0, 0.35, ('WaterDeep', 'BossReserved07')); velaDaFoto(t, 0.5, 0.34, 1.0)
+            elif cena == 2: t.bola(0.5, 0.4, 0.14, 'BlossomYellow', 16); t.ret(0, 0, 1, 0.4, 'BossReserved02'); t.ret(0.4, 0.2, 0.6, 0.24, 'BlossomYellow')
+            else:
+                gente = ((0.5, 1.0, 0),) if cena == 1 else ((0.33, 0.95, 1), (0.66, 1.05, 0)) if cena == 3 else ((0.25, 0.9, 0), (0.5, 0.75, 2), (0.76, 1.0, 1))
+                for u, s, c in gente:
+                    t.pol([(u - 0.17 * s, 0), (u + 0.17 * s, 0), (u + 0.14 * s, 0.32 * s), (u + 0.05 * s, 0.4 * s), (u - 0.05 * s, 0.4 * s), (u - 0.14 * s, 0.32 * s)], ('DeepBlue', 'CrabRed', 'PineLight')[c])
+                    t.bola(u, 0.58 * s, 0.115 * s, ('BarkDark', 'WoodDark', 'DeepBlack')[c], 14)
+                    t.bola(u, 0.545 * s, 0.09 * s, ('Skin', 'Skin', 'SkinDark')[c], 14)
+            p.torno([(0.007, 0.01), (0.008, 0.016), (0.005, 0.02)], ('CrabShell', 'BlossomYellow', 'BossReserved07')[q % 3], 8, (0, h / 2 - 0.008, 0), 'z')
+            p.torno([(0.002, 0.0), (0.002, 0.012)], cromado, 5, (0, h / 2 - 0.008, 0), 'z', em='d')
 
 
 @cid('cartaz_navio', 0.72, 0.03, 1.00, 'cartaz de viagem: farol, praia ou baile', onde='parede', solido=None, variantes=3)
@@ -262,38 +319,71 @@ def cartazNavio(p, rng, i):
     p.texto(('RUMO AO SUL', 'PRAIA GRANDE', 'BAILE A BORDO')[i], (0, 0.1, 0.0135), 0.085, 'ClothNavy', largura=0.62)
 
 
-@cid('cortina_vigia', 1.06, 0.09, 0.97, 'cortininha no varão para vigia', onde='parede', solido=None, variantes=3)
+@fino('cortina_vigia', 1.10, 0.11, 1.00, 'cortininha no varão para vigia', onde='parede', solido=None, variantes=3)
 def cortinaVigia(p, rng, i):
-    p.cano([(-0.53, 1.0, 0.07), (0.53, 1.0, 0.07)], 0.012, 'Brass', 5)
-    for s in (-1, 1): p.folha([[(s * (0.5 - 0.045 * q), y, 0.07 + 0.03 * (1 if q % 2 else -1)) for q in range(5)] for y in (0.05, 0.99)], ('ClothRed', 'PlasterCream', 'ClothBlue')[i], 0.012)
+    cor, faixa = (('CastleBanner', 'AgedGold'), ('CharFur', 'BossReserved05'), ('BossReserved05', 'EyeWhite'))[i]
+    p.cano([(-0.52, 0.95, 0.062), (0.52, 0.95, 0.062)], 0.0095, 'Brass', 9)
+    for s in (-1, 1):
+        ponta = [(0.01, 0.515), (0.017, 0.522), (0.02, 0.534), (0.012, 0.545), (0.002, 0.548)]
+        p.torno(ponta if s > 0 else [(r, -x) for r, x in reversed(ponta)], 'Brass', 12, (0, 0.95, 0.062), 'x')
+        p.torno([(0.022, 0), (0.022, 0.006), (0.008, 0.01), (0.008, 0.055)], 'Brass', 10, (s * 0.495, 0.95, 0), 'z')
+        m, linhas = 20, []
+        for y, x0, x1, g in ((0.012, 0.23, 0.485, 0.024), (0.05, 0.23, 0.485, 0.024), (0.075, 0.23, 0.485, 0.024), (0.3, 0.29, 0.48, 0.022), (0.42, 0.35, 0.475, 0.016), (0.55, 0.3, 0.48, 0.02), (0.9, 0.22, 0.485, 0.02), (0.935, 0.22, 0.485, 0.012), (0.975, 0.22, 0.485, 0.012)):
+            a = [(s * (x1 + (x0 - x1) * k / m), 0.062 + g * math.sin(k * math.tau / 4) + g * 0.3 * math.sin(k * 0.8)) for k in range(m + 1)]
+            linhas.append([(x, y, z + 0.003) for x, z in a] + [(x, y, z - 0.003) for x, z in reversed(a)])
+        p.aneis(linhas, lambda q, k: faixa if q == 1 else cor, liso=True)
+        p.aneis([[(s * (0.412 + math.cos(t) * a), y, 0.062 + math.sin(t) * a * 0.42) for t in (math.tau * k / 14 for k in range(14))] for y, a in ((0.4, 0.068), (0.404, 0.074), (0.436, 0.074), (0.44, 0.068))], faixa)
 
 
-@cid('roupas_gancho', 1.08, 0.26, 0.90, 'cabide de parede com casaco, camisa e quepe; base a 0,9 m', onde='parede', solido=None, variantes=2)
+@fino('roupas_gancho', 1.12, 0.22, 0.95, 'cabide de parede com casaco, camisa e quepe; base a 0,9 m', onde='parede', solido=None, variantes=2)
 def roupasGancho(p, rng, i):
-    p.bloco(-0.54, 0.86, 0, 0.54, 0.94, 0.03, 'WoodDark')
-    for x, cor, h, w in ((-0.33, 'ClothNavy', 0.74, 0.36), (0.08, 'EyeWhite', 0.6, 0.3), (0.4, 'JumpOrange', 0.8, 0.24)) if not i else ((-0.3, 'EyeWhite', 0.8, 0.34), (0.12, 'ClothRed', 0.56, 0.3), (0.4, 'ClothKhaki', 0.7, 0.24)):
-        p.prisma([(x - 0.05, 0.9), (x + 0.05, 0.9), (x + w * 0.45, 0.8), (x + w * 0.5, 0.9 - h), (x - w * 0.5, 0.9 - h), (x - w * 0.45, 0.8)][::-1], 'z', 0.03, 0.15, cor)
-    p.torno([(0.13, 0.95), (0.12, 0.99), (0.0, 1.0)], 'ClothNavy', 10, (-0.05, 0, 0.12))
+    from OFICINA_acervo_cidade_comercio import roupaDe
+    p.aneis([[(u, 0.9 + v, z) for u, v in cantosFina(1.08 - e, 0.11 - e, 0.02, 2)] for z, e in ((0, 0), (0.016, 0), (0.024, 0.014), (0.024, 0.03))], 'WoodDark')
+    for x in (-0.35, -0.02, 0.3, 0.46):
+        p.torno([(0.018, 0.022), (0.016, 0.028), (0.007, 0.03)], 'Brass', 12, (x, 0.9, 0), 'z')
+        p.cano(suaveFina([(x, 0.9, 0.028), (x, 0.905, 0.075), (x, 0.93, 0.095), (x, 0.95, 0.092)], 2), 0.0065, 'Brass', 8)
+        p.torno([(0.004, 0.945), (0.011, 0.952), (0.008, 0.963), (0.002, 0.966)], 'Brass', 10, (x, 0, 0.092))
+    for x, tipo, cor, cor2, h, w in (((-0.35, 'casaco', 'DeepBlue', 'AgedGold', 0.8, 0.32), (-0.02, 'camisa', 'EyeWhite', 'WinterShade', 0.62, 0.29), (0.34, 'casaco', 'FilterBand', 'BruteDark', 0.78, 0.28)) if not i else ((-0.35, 'camisa', 'EyeWhite', 'WinterShade', 0.64, 0.3), (-0.02, 'casaco', 'CastleBanner', 'AgedGold', 0.74, 0.31), (0.34, 'camisa', 'ClothKhaki', 'Bone', 0.62, 0.27))):
+        with p.frame(x, 0.852, 0.088): roupaDe(p, tipo, cor, cor2, h, w, 1)
+    n = 22
+    c = ('DeepBlue', 'EyeWhite')[i]
+    f = lambda r, y, dz=0.0, q=0.86: [(0.46 + math.cos(math.tau * k / n) * r * 0.62, y, 0.105 + dz + math.sin(math.tau * k / n) * r * q) for k in range(n)]
+    p.aneis([f(0.09, 0.9), f(0.092, 0.93), f(0.118, 0.955, 0.0), f(0.12, 0.965), f(0.09, 0.978), f(0.03, 0.98)], lambda q, k: 'DeepBlack' if q == 0 else c, liso=True)
+    p.folha([[(0.46 + math.cos(a) * r * 0.62, y, 0.105 + math.sin(a) * r * 0.86) for a in (math.radians(g) for g in range(20, 161, 20))] for r, y in ((0.088, 0.908), (0.112, 0.895), (0.125, 0.878))], 'DeepBlack', 0.004)
+    p.torno([(0.014, 0.0), (0.009, 0.006)], 'AgedGold', 8, (0.46, 0.925, 0.183), 'z', em='d')
 
 
-@cid('mesa_bordo', 1.90, 1.46, 0.76, 'mesa de rancho com bancos presos no piso', variantes=2, tampos=((0.76, -0.9, 0.9, -0.32, 0.32),))
+@fino('mesa_bordo', 1.90, 1.46, 0.76, 'mesa de rancho com bancos presos no piso', variantes=2, tampos=((0.76, -0.9, 0.9, -0.32, 0.32),))
 def mesaBordo(p, rng, i):
-    p.bloco(-0.95, 0.71, -0.36, 0.95, 0.76, 0.36, ('PlasterMint', 'PlasterCream')[i], 0.01)
-    for z in (-0.57, 0.57): p.bloco(-0.92, 0.42, z - 0.16, 0.92, 0.47, z + 0.16, ('TimberRed', 'JumpOrange')[i], 0.01)
+    tampo, assento, vies, m = ('DeepPale', 'CharFur')[i], ('CrabShell', 'JumpOrange')[i], ('CastleBannerDark', 'BruteDark')[i], 'SteelGrayDark'
+    f = lambda y, w, d, r: [(u, y, v) for u, v in cantosFina(w, d, r, 4)]
+    p.aneis([f(0.7, 1.84, 0.66, 0.07), f(0.708, 1.9, 0.72, 0.09), f(0.75, 1.9, 0.72, 0.09), f(0.758, 1.888, 0.708, 0.085), f(0.7565, 1.872, 0.692, 0.08)], lambda q, k: 'SteelGrayLight' if q < 3 else tampo)
     for x in (-0.6, 0.6):
-        p.bloco(x - 0.04, 0, -0.04, x + 0.04, 0.71, 0.04, 'SteelGrayDark')
-        p.bloco(x - 0.035, 0.2, -0.6, x + 0.035, 0.27, 0.6, 'SteelGrayDark')
-        for z in (-0.57, 0.57): p.bloco(x - 0.03, 0.24, z - 0.03, x + 0.03, 0.42, z + 0.03, 'SteelGrayDark')
+        p.torno([(0.115, 0), (0.115, 0.014), (0.05, 0.022), (0.042, 0.05), (0.042, 0.64), (0.06, 0.665), (0.13, 0.7), (0.13, 0.706)], m, 18, (x, 0, 0))
+        for k in range(6): p.torno([(0.012, 0.012), (0.012, 0.022), (0.006, 0.026)], 'SteelGrayLight', 6, (x + math.cos(k * math.tau / 6) * 0.092, 0, math.sin(k * math.tau / 6) * 0.092), em='d')
+        varreFina(p, suaveFina([(x, 0.39, -0.57), (x, 0.3, -0.5), (x, 0.24, -0.3), (x, 0.225, 0.0), (x, 0.24, 0.3), (x, 0.3, 0.5), (x, 0.39, 0.57)], 3), 0.05, 0.05, m, r=0.012)
+        p.torno([(0.055, -0.045), (0.055, 0.045)], m, 14, (x, 0.23, 0), em='k')
+        for s in (-1, 1): p.bloco(x - 0.07, 0.392, s * 0.57 - 0.11, x + 0.07, 0.408, s * 0.57 + 0.11, m, 0.007)
+    for s in (-1, 1):
+        g = lambda y, w, d, r: [(u, y, s * 0.57 + v) for u, v in cantosFina(w, d, r, 4)]
+        p.aneis([g(0.405, 1.8, 0.27, 0.05), g(0.41, 1.84, 0.3, 0.06), g(0.43, 1.84, 0.3, 0.06), g(0.433, 1.82, 0.28, 0.055)], 'SteelGrayLight')
+        for k in range(3): almofadao(p, [(-0.605 + k * 0.605 + u, s * 0.57 + v) for u, v in cantosFina(0.598, 0.31, 0.05, 3)], 0.43, 0.042, assento, vies, gordo=0.25)
 
 
-@cid('cadeira_bordo', 0.42, 0.45, 0.87, 'cadeira de aço leve, encosto em -z', variantes=3, familia='assento')
+@fino('cadeira_bordo', 0.42, 0.46, 0.87, 'cadeira de alumínio de navio, encosto em -z', variantes=3, familia='assento')
 def cadeiraBordo(p, rng, i):
-    cor = ('JumpOrange', 'AirlinerTeal', 'TimberRed')[i]
-    for x in (-0.18, 0.18):
-        p.barra((x, 0, 0.2), (x, 0.44, 0.17), 0.028, 0.028, inox)
-        p.barra((x, 0, -0.22), (x, 0.86, -0.22), 0.028, 0.028, inox)
-    p.bloco(-0.21, 0.43, -0.2, 0.21, 0.47, 0.21, cor, 0.01)
-    p.bloco(-0.2, 0.6, -0.225, 0.2, 0.84, -0.195, cor, 0.01)
+    cor, vies, m = ('JumpOrange', 'AirlinerTeal', 'CrabShell')[i], ('BruteDark', 'VerdigrisDark', 'CharTongue')[i], 'SteelGrayLight'
+    for s in (-1, 1):
+        p.cano([(s * 0.196, 0.006, 0.212), (s * 0.176, 0.41, 0.165)], [0.0125, 0.0155], m, 10)
+        p.cano(suaveFina([(s * 0.192, 0.006, -0.226), (s * 0.182, 0.22, -0.186), (s * 0.178, 0.42, -0.166), (s * 0.175, 0.62, -0.182), (s * 0.166, 0.79, -0.206), (s * 0.12, 0.848, -0.218), (0, 0.858, -0.226)], 3), 0.0135, m, 9)
+        p.cano([(s * 0.186, 0.2, 0.19), (s * 0.184, 0.2, -0.19)], 0.0085, m, 7)
+        for z in (0.212, -0.226): p.torno([(0.018, 0), (0.0175, 0.014), (0.014, 0.02)], 'Rubber', 10, (s * (0.196 if z > 0 else 0.192), 0, z))
+        for y, z in ((0.4, 0.166), (0.4, -0.168)): p.torno([(0.018, -0.008), (0.018, 0.008)], 'SteelGrayDark', 10, (s * 0.177, y, z), em='d')
+    p.cano([(-0.186, 0.28, 0.181), (0.186, 0.28, 0.181)], 0.0085, m, 7)
+    for x in (-0.085, 0.0, 0.085):
+        varreFina(p, suaveFina([(x, 0.43, -0.178), (x, 0.6, -0.192), (x, 0.76, -0.214), (x, 0.846, -0.223)], 2), 0.03, 0.008, m)
+    p.aneis([[(u, y, v) for u, v in cantosFina(w, d, 0.04, 3)] for y, w, d in ((0.405, 0.35, 0.33), (0.412, 0.395, 0.375), (0.424, 0.4, 0.38), (0.43, 0.39, 0.37))], m)
+    almofadao(p, [(u, v) for u, v in cantosFina(0.385, 0.365, 0.05, 3)], 0.43, 0.04, cor, vies, gordo=0.4)
 
 
 @cid('prateleira_bordo', 1.18, 0.40, 1.90, 'estante de aço com latas e caixas', variantes=3)
@@ -323,16 +413,23 @@ def leitoBordo(p, rng, i):
     p.folha([[(1.0 - 0.07 * q, y, 0.46 + 0.03 * (1 if q % 2 else -1)) for q in range(9)] for y in (0.4, 1.88)], ('PlasterMint', 'PlasterSky')[i], 0.012)
 
 
-@cid('cama_camarote', 1.55, 2.08, 1.05, 'cama de camarote com gavetas, cabeceira em -z', variantes=2)
+@fino('cama_camarote', 1.58, 2.12, 1.05, 'cama de camarote com gavetas, cabeceira em -z', variantes=2)
 def camaCamarote(p, rng, i):
-    p.bloco(-0.75, 0, -1.0, 0.75, 0.42, 1.03, 'WoodDark', 0.01)
-    p.bloco(-0.77, 0, -1.05, 0.77, 1.05, -0.99, 'WoodDark', 0.015)
-    p.bloco(-0.71, 0.42, -0.97, 0.71, 0.6, 0.99, 'EyeWhite', 0.04)
-    p.bloco(-0.735, 0.44, -0.35, 0.735, 0.63, 1.01, ('ClothNavy', 'Velvet')[i], 0.04)
-    for x in (-0.36, 0.36): p.bloco(x - 0.28, 0.59, -0.92, x + 0.28, 0.72, -0.55, 'EyeWhite', 0.045)
-    for z in (-0.5, 0.35):
-        p.bloco(0.75, 0.08, z - 0.38, 0.762, 0.34, z + 0.38, 'PlankDark')
-        p.bloco(0.762, 0.2, z - 0.07, 0.775, 0.225, z + 0.07, 'Brass')
+    m, f = ('WoodDark', 'RoofShingle')[i], ('RoofShingle', 'PlankLight')[i]
+    p.bloco(-0.7, 0, -0.98, 0.7, 0.07, 0.98, 'RootDark')
+    p.bloco(-0.74, 0.06, -1.0, 0.74, 0.4, 1.02, m, 0.01)
+    for s in (-1, 1): p.bloco(s * 0.745 - 0.018, 0.38, -1.0, s * 0.745 + 0.018, 0.47, 1.03, m, 0.01)
+    p.bloco(-0.74, 0.38, 1.0, 0.74, 0.47, 1.036, m, 0.01)
+    laminaFina(p, [(-0.775, 0), (0.775, 0), (0.775, 0.86), (0.72, 0.95), (0.45, 1.02), (0, 1.045), (-0.45, 1.02), (-0.72, 0.95), (-0.775, 0.86)], 0.055, m, lambda u, v, t: (u, v, -1.05 + t), 0.012)
+    for s in (-1, 1): frisa(p, s * 0.37 - 0.32, 0.6, s * 0.37 + 0.32, 0.9, ((0, -0.997), (0, -0.986), (0.012, -0.984), (0.022, -0.992)), f)
+    for s in (-1, 1):
+        for z in (-0.5, 0.0, 0.5):
+            with p.frame(s * 0.74, 0, z, 90 * s):
+                p.bloco(-0.235, 0.1, -0.004, 0.235, 0.34, 0.012, f, 0.006)
+                frisa(p, -0.21, 0.125, 0.21, 0.315, ((0, 0.011), (0.002, 0.016), (0.008, 0.016), (0.01, 0.011)), m, em='d')
+                p.aneis([[(u, 0.22 + v, z_) for u, v in cantosFina(a, b, 0.012, 2)] for z_, a, b in ((0.01, 0.1, 0.045), (0.017, 0.096, 0.041), (0.017, 0.078, 0.026), (0.011, 0.074, 0.022))], 'Brass')
+    c = (('DeepBlue', 'AgedGold'), ('CastleBanner', 'AgedGold'))[i]
+    camaDe(p, 1.42, -0.98, 1.0, 0.4, 0.19, 'EyeWhite', c[0], lambda q: c[1] if q in (1, 12) else c[0], -0.38, ((-0.35, 0.62), (0.35, 0.62)), 0.13)
 
 
 @cid('tambores_tres', 1.25, 1.19, 0.88, 'três tambores soltos')
@@ -401,11 +498,23 @@ def lampadaBordo(p, rng, i):
     p.bloco(-0.012, 0.03, 0.05, 0.012, 0.23, 0.22, 'SteelGrayDark')
 
 
-@cid('lampada_porao', 0.33, 0.34, 0.60, 'refletor pendurado de porão', onde='teto', solido=None, luz=(0, -0.7, 0))
+@fino('lampada_porao', 0.34, 0.34, 0.60, 'refletor pendurado de porão, com grade', onde='teto', solido=None, luz=(0, -0.7, 0), variantes=2)
 def lampadaPorao(p, rng, i):
-    p.cano([(0, 0, 0), (0, -0.34, 0)], 0.015, 'MetalDark', 5)
-    p.torno([(0.17, -0.58), (0.06, -0.38), (0.05, -0.32)], 'SteelGrayDark', 10)
-    p.torno([(0.02, -0.6), (0.07, -0.57), (0.07, -0.5)], 'LureGlow', 8, em='g')
+    cor = ('SteelGrayDark', 'PaintGreen')[i]
+    p.torno([(0.05, 0), (0.05, -0.012), (0.03, -0.02)], 'SteelGrayDark', 14)
+    p.cano([(math.cos(a) * 0.018, -0.032 + math.sin(a) * 0.018, 0) for a in (math.tau * k / 10 for k in range(10))], 0.0055, 'SteelGrayLight', 6, fechado=True)
+    for k in range(6):
+        c = [(math.cos(a) * 0.014, -0.07 - k * 0.036 + math.sin(a) * 0.025, 0) for a in (math.tau * q / 8 for q in range(8))]
+        p.cano([(z, y, x) if k % 2 == 0 else (x, y, z) for x, y, z in c], 0.0045, 'SteelGrayLight', 5, fechado=True)
+    p.cano([(math.cos(a) * 0.018, -0.285 + math.sin(a) * 0.018, 0) for a in (math.tau * k / 10 for k in range(10))], 0.0055, 'SteelGrayLight', 6, fechado=True)
+    p.cano(suaveFina([(0.02, -0.01, 0.02), (0.045, -0.1, 0.03), (0.03, -0.22, 0.03), (0.02, -0.31, 0.015)], 3), 0.005, 'ClothBlack', 6)
+    p.torno([(0.016, -0.295), (0.035, -0.305), (0.05, -0.32), (0.05, -0.36), (0.058, -0.366), (0.058, -0.378), (0.07, -0.395), (0.12, -0.44), (0.155, -0.495), (0.168, -0.53), (0.17, -0.545), (0.164, -0.548), (0.15, -0.505), (0.11, -0.45), (0.05, -0.41)], lambda q, k: cor if q < 10 else 'EyeWhite', 24)
+    for k in range(8): p.barra((math.cos(k * math.tau / 8) * 0.05, -0.322, math.sin(k * math.tau / 8) * 0.05), (math.cos(k * math.tau / 8) * 0.05, -0.36, math.sin(k * math.tau / 8) * 0.05), 0.006, 0.014, cor, em='d')
+    p.torno([(0.03, -0.41), (0.055, -0.45), (0.066, -0.49), (0.055, -0.53), (0.02, -0.55), (0.002, -0.552)], 'LureGlow', 14, em='g')
+    for k in range(4):
+        a = math.pi * k / 4
+        p.cano([(math.cos(a) * r, y, math.sin(a) * r) for r, y in ((-0.166, -0.54), (-0.12, -0.575), (0, -0.592 - 0.001 * k), (0.12, -0.575), (0.166, -0.54))], 0.004, 'SteelGrayLight', 5)
+    p.cano([(math.cos(math.tau * k / 20) * 0.115, -0.577, math.sin(math.tau * k / 20) * 0.115) for k in range(20)], 0.004, 'SteelGrayLight', 5, fechado=True)
 
 
 @cid('luz_vermelha', 0.2, 0.17, 0.2, 'luz de emergência vermelha com grade; base a 2,2 m', onde='parede', solido=None, luz=(0, 0.1, 0.4))

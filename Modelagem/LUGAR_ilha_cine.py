@@ -183,7 +183,7 @@ def lanchonete(o):
     for a in (158, 180, 202): s.poe(leve('banqueta_bar', 0.55), *dir_(a, 2.85), 0, semente=0)
     for a in (270 - 20, 270 + 20): s.poe(leve('banqueta_bar', 0.55), *dir_(a, 2.85), 0, semente=0)
     o.sobre(b1[0], 'est_estufa', 0.15, 0.0, 0)
-    o.sobre(b1[1], 'com_registradora', -0.5, 0.0, 0)
+    o.sobre(b1[1], 'com_registradora', -0.5, 0.0, 180)
     posta(o, b1[2], (('garrafas', 0.4, 0.0), ('caneca', -0.4, 0.1)))
     for a in (220, 294, 328): 
         m = s.poe(leve('com_mesa_restaurante', 0.55), *dir_(a, 4.9), a, semente=0)

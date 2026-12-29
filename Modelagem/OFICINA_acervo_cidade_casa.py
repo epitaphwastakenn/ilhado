@@ -1,6 +1,29 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma_casa import *
 
 tecidos = ((('Verdigris', 'VerdigrisDark'), ('CopperWorn', 'DesertVarnish'), ('KhakiLight', 'KhakiDark')))
+
+
+def camaCidade(p, w, l, cores, madeira, n, i):
+    from OFICINA_acervo_cidade_navio import camaDe as arruma
+    m, f = madeira
+    z0, z1 = -l / 2, l / 2
+    for sx in (-1, 1):
+        torneadaFina(p, sx * (w / 2 - 0.035), z0 - 0.02, 0, 0.93, 0.031, m, (0, 0), 12)
+        p.torno([(0.02, 0.92), (0.034, 0.935), (0.036, 0.955), (0.022, 0.977), (0.004, 0.985)], m, 12, (sx * (w / 2 - 0.035), 0, z0 - 0.02))
+        p.cano([(sx * (w / 2 - 0.05), 0, z1 - 0.045), (sx * (w / 2 - 0.05), 0.2, z1 - 0.045)], [0.019, 0.03], m, 12)
+        p.bloco(sx * (w / 2 - 0.04) - 0.014, 0.17, z0, sx * (w / 2 - 0.04) + 0.014, 0.3, z1 - 0.02, m, 0.008)
+    p.bloco(-w / 2 + 0.03, 0.17, z1 - 0.045, w / 2 - 0.03, 0.3, z1 - 0.015, m, 0.008)
+    p.bloco(-w / 2 + 0.05, 0.25, z0, w / 2 - 0.05, 0.29, z1 - 0.04, 'WoodDark')
+    a = w / 2 - 0.05
+    laminaFina(p, [(-a, 0.34), (a, 0.34), (a, 0.78), (a * 0.7, 0.84), (a * 0.35, 0.89), (0, 0.905), (-a * 0.35, 0.89), (-a * 0.7, 0.84), (-a, 0.78)], 0.032, m, lambda u, v, t: (u, v, z0 - 0.036 + t), 0.008)
+    for k in range(n):
+        x0, x1 = -a + 0.05 + k * (2 * a - 0.1) / n + 0.02, -a + 0.05 + (k + 1) * (2 * a - 0.1) / n - 0.02
+        almofadaPorta(p, x0, 0.5, x1, 0.75, z0 - 0.006, 0.014, f, 0.022)
+    c, d = cores
+    listra = (lambda q: d if q in (2, 11) else c, lambda q: c if q % 4 < 2 else d, lambda q: d if q in (1, 2, 11, 12) else c)[i]
+    t = [(-w * 0.235, w * 0.41), (w * 0.235, w * 0.41)] if n == 2 else [(0.0, 0.6)]
+    arruma(p, w - 0.09, z0 + 0.01, z1 - 0.045, 0.285, 0.2, 'EyeWhite', c, listra, z0 + 0.58, t, 0.2)
 
 
 @cid('sofa_sala', 1.95, 0.93, 0.87, 'sofá de três lugares, pés palito', frente=0.6, variantes=3)
@@ -140,12 +163,12 @@ def camaDe(p, w, l, cores, travesseiros, madeira=('WoodLight', 'LogLight')):
         with p.frame(x, 0.54, -l / 2 + 0.25, 0, -16): p.almofada((0, 0.06, 0), min(0.66, w * 0.8 if travesseiros == 1 else w * 0.45), 0.17, 0.42, claro, nx=6, nz=6)
 
 
-@cid('cama_casal_cidade', 1.58, 2.11, 0.99, 'cabeceira em -z', frente=0.0, variantes=3)
-def camaCasalCidade(p, rng, i): camaDe(p, 1.5, 2.0, (('PlasterSky', 'BossReserved05'), ('PlasterPeach', 'CopperWorn'), ('PlasterMint', 'PaintGreen'))[i], 2, (('WoodLight', 'LogLight'), ('WoodDark', 'WoodLight'), ('WoodLight', 'LogLight'))[i])
+@fino('cama_casal_cidade', 1.58, 2.11, 0.99, 'cabeceira em -z', variantes=3)
+def camaCasalCidade(p, rng, i): camaCidade(p, 1.54, 2.0, (('IceDark', 'BossReserved05'), ('WormSkin', 'CastleBanner'), ('DeepSkin', 'PineMid'))[i], (('WoodLight', 'LogLight'), ('WoodDark', 'RoofShingle'), ('RoofShingle', 'WoodLight'))[i], 2, i)
 
 
-@cid('cama_solteiro_cidade', 1.00, 2.06, 0.99, 'cabeceira em -z', variantes=3)
-def camaSolteiroCidade(p, rng, i): camaDe(p, 0.92, 1.95, (('ClothRed', claro), ('BossReserved05', 'PlasterOchre'), ('PlasterPink', claro))[i], 1, (('WoodLight', 'LogLight'), ('WoodDark', 'WoodLight'), ('PlasterWhite', claro))[i])
+@fino('cama_solteiro_cidade', 1.00, 2.06, 0.99, 'cabeceira em -z', variantes=3)
+def camaSolteiroCidade(p, rng, i): camaCidade(p, 0.96, 1.95, (('CrabShell', 'Bone'), ('BossReserved05', 'BlossomYellow'), ('AlienPale', 'EyeWhite'))[i], (('WoodLight', 'LogLight'), ('WoodDark', 'RoofShingle'), ('BirchBark', 'BirchBark'))[i], 1, i)
 
 
 @cid('guarda_roupa', 1.70, 0.61, 2.34, 'três portas, uma com espelho, malas em cima', frente=0.7, variantes=2)
@@ -287,11 +310,22 @@ def armarioCozinhaBaixo(p, rng, i):
     p.bloco(-0.45, 0.895, -0.28, 0.45, 0.99, -0.26, 'Marble', 0.006)
 
 
-@cid('armario_cozinha_alto', 0.90, 0.36, 0.66, 'aéreo de 0,9 m; base a 1,5 m do piso', onde='parede', variantes=3)
+@fino('armario_cozinha_alto', 0.90, 0.36, 0.66, 'aéreo de 0,9 m; base a 1,5 m do piso', onde='parede', variantes=3)
 def armarioCozinhaAlto(p, rng, i):
     cor, dentro = coresCozinha[i]
-    p.bloco(-0.45, 0, 0, 0.45, 0.66, 0.3, dentro, 0.006)
-    for s in (0, 1): folhaPorta(p, -0.45 + s * 0.45, 0.004, s * 0.45, 0.656, 0.298, cor, almofada=dentro, puxa=(-0.05 + s * 0.1, 0.12, 0.12, True, 'Brass'))
+    troca = {'PlasterMint': 'DeepSkin', 'PlasterCream': 'CharFur', 'PlasterWhite': 'BirchBark', 'PlasterSky': 'IceDark', 'PlasterPink': 'AlienPale', 'PlasterOchre': 'BlossomYellow'}
+    cor, dentro = troca.get(cor, cor), troca.get(dentro, dentro)
+    p.bloco(-0.45, 0, 0, 0.45, 0.62, 0.3, dentro)
+    p.aneis([[(sx * w, y, z) for sx, z in ((-1, 0), (1, 0), (1, d), (-1, d))] for y, w, d in ((0.615, 0.45, 0.31), (0.625, 0.45, 0.32), (0.64, 0.45, 0.345), (0.65, 0.45, 0.35), (0.66, 0.45, 0.345))], dentro)
+    for s in (-1, 1):
+        x0, x1 = (0.004, 0.444) if s > 0 else (-0.444, -0.004)
+        for a in ((x0, 0.008, x0 + 0.065, 0.61), (x1 - 0.065, 0.008, x1, 0.61), (x0 + 0.0645, 0.008, x1 - 0.0645, 0.073), (x0 + 0.0645, 0.545, x1 - 0.0645, 0.61)): p.bloco(a[0], a[1], 0.298, a[2], a[3], 0.322, cor, 0.0)
+        frisa(p, x0 + 0.063, 0.071, x1 - 0.063, 0.547, ((0, 0.321), (0.006, 0.317), (0.012, 0.306)), cor)
+        p.bloco(x0 + 0.06, 0.068, 0.297, x1 - 0.06, 0.55, 0.306, dentro)
+        almofadaPorta(p, x0 + 0.11, 0.12, x1 - 0.11, 0.5, 0.304, 0.011, cor)
+        xp = s * 0.036
+        p.torno([(0.012, 0.321), (0.012, 0.324), (0.006, 0.326), (0.007, 0.336), (0.014, 0.343), (0.012, 0.351), (0.003, 0.353)], 'Brass', 12, (xp, 0.13, 0), 'z')
+        for y in (0.1, 0.5): p.cano([(s * 0.446, y - 0.022, 0.318), (s * 0.446, y + 0.022, 0.318)], 0.006, 'Brass', 7, em='d')
 
 
 @cid('pia_cozinha', 1.20, 0.59, 1.17, 'módulo de 1,2 m com cuba, louça e torneira', tampos=[(0.9, -0.58, -0.1, -0.24, 0.24)], frente=0.7, variantes=3)

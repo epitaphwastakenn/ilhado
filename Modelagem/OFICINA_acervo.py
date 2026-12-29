@@ -59,6 +59,17 @@ def medida(b):
     return tuple(min(p[i] for p in pts) for i in range(3)) + tuple(max(p[i] for p in pts) for i in range(3))
 
 
+def cruza(a, c, folga=0.004):
+    for q in (a, c):
+        for i in range(len(q)):
+            nx, ny = q[i][1] - q[i - 1][1], q[i - 1][0] - q[i][0]
+            m = math.hypot(nx, ny)
+            if m < 1e-6: continue
+            da, dc = [(u * nx + v * ny) / m for u, v in a], [(u * nx + v * ny) / m for u, v in c]
+            if min(max(da), max(dc)) - max(min(da), min(dc)) < folga: return False
+    return True
+
+
 def coplanares(b, folga=0.002):
     planos = {}
     for k in b.kits.values():
@@ -80,7 +91,7 @@ def coplanares(b, folga=0.002):
             for j in range(i + 1, len(faces)):
                 a, c = caixas[i], caixas[j]
                 u, v = min(a[1], c[1]) - max(a[0], c[0]), min(a[3], c[3]) - max(a[2], c[2])
-                if u > 0.02 and v > 0.02 and u * v > 0.004 and faces[i][2] != faces[j][2] and len(faces[i][0]) == 4 and len(faces[j][0]) == 4: ruins.append((round(u * v, 4), faces[i][2], faces[j][2], tuple(round(q, 2) for q in faces[i][0][0])))
+                if u > 0.02 and v > 0.02 and u * v > 0.004 and faces[i][2] != faces[j][2] and len(faces[i][0]) == 4 and len(faces[j][0]) == 4 and cruza([(p[ij[0]], p[ij[1]]) for p in faces[i][0]], [(p[ij[0]], p[ij[1]]) for p in faces[j][0]]): ruins.append((round(u * v, 4), faces[i][2], faces[j][2], tuple(round(q, 2) for q in faces[i][0][0])))
     return sorted(ruins, reverse=True)
 
 

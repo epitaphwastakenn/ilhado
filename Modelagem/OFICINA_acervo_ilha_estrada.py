@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma_casa import *
 
 brilhos.update({'est_bomba_antiga': ('TorchGlow', 5.0, 1.0), 'est_bomba_moderna': ('Flash', 4.0, 0.7), 'est_estufa': ('TorchGlow', 3.5, 0.8), 'est_projetor': ('Flash', 5.0, 1.0), 'est_forno_barro': ('TorchGlow', 6.0, 1.4), 'est_pipoqueira': ('TorchGlow', 4.5, 1.0), 'est_totem_preco': ('Flash', 9.0, 1.6), 'est_lustre_roda': ('TorchGlow', 8.5, 2.0), 'est_sirene': ('LightBladeRed', 5.0, 0.7)})
 chamasLenha = 'HotSpark'
@@ -708,15 +709,31 @@ def lustreRoda(p, rng, i):
             p.torno([(0.03, -0.92), (0.055, -0.86), (0.045, -0.76)], 'HotSpark', 8, (c * 0.58, 0, s * 0.58), em='g')
 
 
-@cid('est_cama_motel', 1.72, 2.14, 1.10, 'cama de casal de motel com colcha listrada; cabeceira em -z', variantes=4)
+@fino('est_cama_motel', 1.76, 2.16, 1.12, 'cama de casal de motel com colcha listrada; cabeceira em -z', variantes=4)
 def camaMotel(p, rng, i):
-    a, c = (('ClothRed', 'PlasterCream'), ('LabTeal', 'EyeWhite'), ('ClothOrange', 'PlasterOchre'), ('LichPurple', 'PlasterPink'))[i]
-    p.bloco(-0.86, 0, -1.07, 0.86, 1.1, -0.98, 'WoodDark', 0.02)
-    p.bloco(-0.78, 0.5, -0.985, 0.78, 1.03, -0.93, a, 0.03)
-    p.bloco(-0.8, 0.08, -0.96, 0.8, 0.3, 1.02, 'WoodDark')
-    p.bloco(-0.82, 0.28, -0.95, 0.82, 0.52, 1.05, 'EyeWhite', 0.05)
-    for q in range(5): p.bloco(-0.845, 0.2, -0.3 + q * 0.274, 0.845, 0.548, -0.03 + q * 0.274, a if q % 2 == 0 else c, 0.02)
-    for s in (-1, 1): p.almofada((s * 0.4, 0.6, -0.68), 0.66, 0.2, 0.42, 'EyeWhite', (0, -12, 0))
+    from OFICINA_acervo_cidade_navio import camaDe
+    a, c, est, vies = (('CrabShell', 'CharFur', 'CastleBanner', 'AgedGold'), ('LabTeal', 'EyeWhite', 'VerdigrisDark', 'Brass'), ('BruteLight', 'DuneLight', 'BruteDark', 'Brass'), ('AlienSkinDark', 'AlienPale', 'LichPurple', 'Brass'))[i]
+    for sx in (-1, 1):
+        for sz in (-0.85, 0.85): p.cano([(sx * 0.72, 0, sz + 0.02), (sx * 0.7, 0.14, sz)], [0.017, 0.028], 'WoodDark', 10)
+    p.bloco(-0.8, 0.13, -0.98, 0.8, 0.29, 1.01, 'WoodDark', 0.014)
+    for s in (-1, 1): p.bloco(s * 0.8 - 0.01, 0.17, -0.94, s * 0.8 + 0.006, 0.25, 0.97, 'RoofShingle', 0.006)
+    borda = [(-0.87, 0.08), (0.87, 0.08), (0.87, 0.82)] + [(math.cos(math.pi * k / 14) * 0.87, 0.84 + math.sin(math.pi * k / 14) ** 0.6 * 0.27) for k in range(1, 14)] + [(-0.87, 0.82)]
+    laminaFina(p, borda, 0.07, 'WoodDark', lambda u, v, t: (u, v, -1.075 + t), 0.014)
+    dentro = lambda u: 0.79 + (max(0, 1 - (u / 0.8) ** 2) ** 0.3) * 0.25
+    nx, ny = 24, 10
+    def capitone(u, v):
+        x = -0.8 + 1.6 * u
+        y = 0.4 + (dentro(x) - 0.4) * v
+        bot = min(((x - (bx + (0.1 if q % 2 else 0))) ** 2 + ((y - (0.55 + q * 0.13)) * 1.1) ** 2) for q in range(4) for bx in (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6))
+        beira = min(1, min(u, 1 - u) * 9, min(v, 1 - v) * 5)
+        return (-x, y, -1.008 + 0.062 * beira ** 0.5 - 0.034 * math.exp(-bot / 0.0018))
+    malhaFina(p, capitone, nx, ny, est, 0.01)
+    for q in range(4):
+        for bx in (-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6):
+            x, y = bx + (0.1 if q % 2 else 0), 0.55 + q * 0.13
+            if y < dentro(x) - 0.06 and abs(x) < 0.72: prego(p, x, y, -0.985, 0.012, vies, 'z', 0.008, 8)
+    p.cano([(u * 0.945, 0.03 + v * 0.955 + 0.0, -1.004) for u, v in borda[2:]], 0.011, vies, 7)
+    camaDe(p, 1.62, -0.95, 1.03, 0.29, 0.25, 'EyeWhite', a, lambda q: (a, a, c, a, est, a, a)[q % 7], -0.33, ((-0.4, 0.68), (0.4, 0.68)), 0.32)
 
 
 @cid('est_geladeirinha', 0.64, 0.58, 0.93, 'caixa térmica de refrigerante de balcão', variantes=2, fora=True)

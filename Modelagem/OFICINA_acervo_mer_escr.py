@@ -1,4 +1,5 @@
 from OFICINA_mer_base import *
+from OFICINA_acervo_forma_casa import *
 
 
 @mer('mesa_escritorio', 1.50, 0.75, 0.75, tampos=[(0.75, -0.7, 0.7, -0.32, 0.32)], frente=0.8, variantes=2)
@@ -9,8 +10,25 @@ def mesaEscritorio(p, rng, i): velha(p, rng, ZM_moveis.mesa_escritorio, cor='Ste
 def cadeiraEscritorio(p, rng, i): velha(p, rng, ZM_moveis.cadeira_giratoria, cor=('ClothNavy', 'JumpOrange', 'OliveDark')[i], giro=(0, 14, -20)[i])
 
 
-@mer('cadeira_simples', 0.44, 0.52, 0.88, variantes=2)
-def cadeiraSimples(p, rng, i): velha(p, rng, ZM_moveis.cadeira, cor=('JumpOrange', 'LabTeal')[i])
+@fino('cadeira_simples', 0.45, 0.52, 0.88, variantes=4, familia='meridiano')
+def cadeiraSimples(p, rng, i):
+    cor, tubo = ('JumpOrange', 'LabTeal', 'Bone', 'DeepBlue')[i], 'SteelGrayLight'
+    perfil = suaveFina([(0, y, z) for z, y in ((0.225, 0.418), (0.205, 0.438), (0.12, 0.442), (-0.02, 0.432), (-0.12, 0.434), (-0.172, 0.462), (-0.196, 0.53), (-0.212, 0.65), (-0.23, 0.78), (-0.242, 0.862))], 2)
+    n = len(perfil) - 1
+    def larg(t): return 0.214 * (1 - 0.12 * math.exp(-((t - 0.53) / 0.09) ** 2)) * (1 - 0.2 * max(0, (t - 0.86) / 0.14) ** 2.2) * (1 - 0.1 * max(0, (0.09 - t) / 0.09) ** 2)
+    def casco(u, v):
+        q, x = perfil[round(u * n)], 2 * v - 1
+        senta, sobe = max(0.0, 1 - u / 0.5), max(0.0, min(1.0, (u - 0.5) / 0.15))
+        return (x * larg(u), q.y + 0.02 * abs(x) ** 3 * (1 - sobe) * (0.35 + 0.65 * min(1, u / 0.25)), q.z + 0.038 * abs(x) ** 2.4 * sobe)
+    malhaFina(p, casco, n, 10, cor, 0.011)
+    for s in (-1, 1):
+        p.cano([(s * 0.21, 0.012, 0.225), (s * 0.178, 0.405, 0.142), (s * 0.178, 0.41, -0.115), (s * 0.21, 0.012, -0.245)], 0.0115, tubo, 9, 0.05)
+        for z in (0.226, -0.246): p.torno([(0.016, 0), (0.0165, 0.008), (0.0145, 0.036)], 'Rubber', 10, (s * 0.2095, 0, z))
+        for z in (0.09, -0.07):
+            p.bloco(s * 0.178 - 0.016, 0.408, z - 0.02, s * 0.178 + 0.016, 0.431, z + 0.02, 'SteelGrayDark', 0.006, em='d')
+            prego(p, s * 0.155, 0.4455 - (0.005 if z < 0 else 0), z, 0.008, cromado, 'y', 0.004)
+    for z in (0.12, -0.1): p.cano([(-0.178, 0.402, z), (0.178, 0.402, z)], 0.009, tubo, 8)
+    p.cano([(-0.196, 0.18, -0.193), (0.196, 0.18, -0.193)], 0.008, tubo, 8)
 
 
 @mer('arquivo_aco', 0.46, 0.65, 1.32, tampos=[(1.32, -0.2, 0.2, -0.27, 0.25)], frente=0.7, variantes=2)

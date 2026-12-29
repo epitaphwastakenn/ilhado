@@ -263,7 +263,7 @@ def terreo(o, s):
     r.saque(0.4, -8.4, 'Kitchen')
     r.posto(-3.0, -5.0, 90, 'guarda')
     g = s['galeria']
-    for x in (5.5, 7.6): g.encosta('com_quadro', 'n', x, y=1.6, semente=3)
+    for x, k in ((5.5, 2), (7.6, 5)): g.encosta('com_quadro', 'n', x, y=1.6, semente=k)
     g.encosta('maquina_refri', 's', 6.6, semente=1)
     lustra(g, ((6.6, -1.0),))
     v = s['servico']

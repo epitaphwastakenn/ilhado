@@ -1,4 +1,5 @@
 from OFICINA_mer_base import *
+from OFICINA_acervo_forma_casa import *
 
 
 @mer('beliche_aco', 2.07, 1.15, 1.77, frente=0.7, variantes=2)
@@ -153,8 +154,29 @@ def folhasSoltas(p, rng, i):
         with p.frame(x, q * 0.0055, z, g * (1 - 2 * i)): pagina(p, 0.21, 0.29, 6, c, seed=q + i * 5, curva=0.008)
 
 
-@mer('telefone', 0.22, 0.18, 0.13, onde='tampo', solido=None, variantes=3)
-def telefoneMesa(p, rng, i): telefone(p, 0, 0, 0, 0, ('ClothBlack', 'HullRed', 'KhakiLight')[i])
+@fino('telefone', 0.23, 0.19, 0.14, onde='tampo', solido=None, variantes=3, familia='meridiano')
+def telefoneMesa(p, rng, i):
+    cor = ('ClothBlack', 'CrabShell', 'MummyCloth')[i]
+    f = lambda y, w, d, z, r=0.03: [(u, y, z + v) for u, v in cantosFina(w, d, r, 3)]
+    p.aneis([f(0.004, 0.17, 0.16, 0.0), f(0.01, 0.182, 0.172, 0.0), f(0.022, 0.182, 0.172, 0.0), f(0.045, 0.165, 0.145, -0.008), f(0.07, 0.135, 0.09, -0.03), f(0.084, 0.118, 0.062, -0.04), f(0.088, 0.105, 0.05, -0.04)], cor, liso=True)
+    for sx in (-1, 1):
+        for sz in (-1, 1): p.torno([(0.01, 0), (0.01, 0.006)], 'Rubber', 8, (sx * 0.068, 0, sz * 0.062), em='d')
+        for z in (-0.056, -0.024): p.torno([(0.006, 0.08), (0.007, 0.1), (0.004, 0.106)], cor, 8, (sx * 0.042, 0, z))
+    with p.frame(0, 0.0635, 0.037, 0, 27):
+        p.torno([(0.05, -0.03), (0.052, -0.012), (0.052, 0.002), (0.048, 0.005)], cromado, 24)
+        p.torno([(0.047, 0.004), (0.046, 0.0065), (0.018, 0.0068)], 'EyeWhite', 24)
+        for k in range(10):
+            a = math.radians(-60 + k * 30)
+            c = (math.sin(a) * 0.035, 0, math.cos(a) * 0.035)
+            p.torno([(0.0075, 0.0066), (0.0075, 0.0092), (0.0052, 0.0092), (0.005, 0.0072)], lambda q, w: cor if q < 2 else 'EyeWhite', 9, c, em='d')
+        p.torno([(0.02, 0.0065), (0.018, 0.0105), (0.008, 0.0115)], cromado, 16)
+        p.torno([(0.0135, 0.0112), (0.012, 0.0122)], ('Bone', 'EyeWhite', 'CrabShell')[i], 14, em='d')
+        p.cano([(0.036, 0.006, 0.028), (0.03, 0.011, 0.022)], 0.0025, cromado, 5, em='d')
+    varreFina(p, suaveFina([(-0.082, 0.106, -0.04), (-0.05, 0.118, -0.04), (0, 0.123, -0.04), (0.05, 0.118, -0.04), (0.082, 0.106, -0.04)], 3), 0.024, 0.02, cor, (0, 0, 1), 0.008, n=3, liso=True)
+    for s in (-1, 1): p.torno([(0.022, 0.082), (0.0255, 0.086), (0.0255, 0.094), (0.02, 0.104), (0.012, 0.114)], cor, 16, (s * 0.088, 0, -0.04))
+    m = 44
+    eixo = suaveFina([(-0.1, 0.086, -0.045), (-0.108, 0.04, -0.05), (-0.103, 0.011, -0.06), (-0.075, 0.009, -0.088), (-0.04, 0.012, -0.086)], m // 4)
+    p.cano([(q.x + math.cos(k * 1.9) * 0.0045, q.y + (math.sin(k * 1.9) * 0.0045 if q.y > 0.02 else abs(math.sin(k * 1.9)) * 0.005), q.z + math.sin(k * 1.9) * 0.0045) for k, q in enumerate(eixo)], 0.0018, cor, 4, em='d')
 
 
 @mer('maquina_escrever', 0.42, 0.36, 0.28, onde='tampo')
@@ -174,8 +196,33 @@ def maquinaEscrever(p, rng, i):
     p.cano([(0.19, 0.165, -0.06), (0.2, 0.19, -0.02)], 0.006, 'MetalLight', 6)
 
 
-@mer('luminaria_mesa', 0.17, 0.23, 0.46, onde='tampo', solido=None, luz=(0, 0.28, 0.1), variantes=2)
-def luminariaMesa(p, rng, i): luminaria(p, 0, 0, 0, 0, ('PaintGreen', 'JumpOrange')[i], True)
+@fino('luminaria_mesa', 0.19, 0.25, 0.46, onde='tampo', solido=None, luz=(0, 0.28, 0.1), variantes=4, familia='meridiano')
+def luminariaMesa(p, rng, i):
+    if i < 2:
+        cor = ('PaintGreen', 'JumpOrange')[i]
+        p.torno([(0.078, 0), (0.08, 0.006), (0.078, 0.018), (0.06, 0.026), (0.02, 0.032), (0.016, 0.05)], cor, 20, (0, 0, -0.045))
+        cot, om = (0, 0.24, -0.105), (0, 0.05, -0.045)
+        topo = (0, 0.415, 0.0)
+        for s in (-1, 1):
+            p.barra((s * 0.011, om[1], om[2]), (s * 0.011, cot[1], cot[2]), 0.006, 0.01, cromado)
+            p.barra((s * 0.011, cot[1], cot[2]), (s * 0.011, topo[1], topo[2]), 0.006, 0.01, cromado)
+            p.cano([(s * 0.02, 0.075, -0.03), (s * 0.02, 0.17, -0.068)], 0.0045, 'SteelGrayDark', 6, em='d')
+        for c in (om, cot, topo): p.torno([(0.013, -0.021), (0.015, -0.017), (0.015, 0.017), (0.013, 0.021)], 'SteelGrayDark', 12, c, 'x')
+        with p.frame(0, 0.41, 0.012, 0, -28):
+            p.torno([(0.014, 0.045), (0.024, 0.036), (0.028, 0.0), (0.03, -0.02), (0.052, -0.045), (0.073, -0.085), (0.08, -0.108), (0.076, -0.11), (0.066, -0.085), (0.025, -0.03)], lambda q, k: cor if q < 6 else 'EyeWhite', 20)
+            p.torno([(0.02, -0.03), (0.032, -0.058), (0.028, -0.085), (0.002, -0.096)], 'TorchGlow', 12, em='g')
+    else:
+        vidro, metal = (('PineLight', 'Brass'), ('BossReserved07', 'BrassDark'))[i - 2]
+        p.torno([(0.074, 0), (0.078, 0.008), (0.07, 0.016), (0.03, 0.026), (0.014, 0.045), (0.02, 0.06), (0.011, 0.078), (0.0095, 0.2), (0.016, 0.215), (0.0095, 0.23), (0.0085, 0.33)], metal, 18, (0, 0, -0.035))
+        p.cano(suaveFina([(0, 0.33, -0.035), (0, 0.385, -0.03), (0, 0.4, 0.005), (0, 0.392, 0.025)], 3), 0.0075, metal, 8)
+        m = 10
+        arco = [(math.cos(math.pi * k / m), math.sin(math.pi * k / m)) for k in range(m + 1)]
+        p.folha([[(x, 0.29 + s_ * 0.095 * e, 0.03 + c * 0.082 * e) for c, s_ in arco] for x, e in ((-0.094, 0.72), (-0.09, 0.93), (-0.08, 1.0), (0.08, 1.0), (0.09, 0.93), (0.094, 0.72))], vidro, 0.005, avesso='EyeWhite')
+        for z in (-0.052, 0.112): p.cano([(-0.08, 0.289, z), (0.08, 0.289, z)], 0.004, metal, 6)
+        p.cano([(-0.055, 0.325, 0.03), (0.055, 0.325, 0.03)], 0.016, 'TorchGlow', 10, em='g')
+        p.torno([(0.012, 0.372), (0.012, 0.39), (0.006, 0.4)], metal, 10, (0, 0, 0.026))
+        p.cano([(0.03, 0.31, 0.06), (0.03, 0.235, 0.06)], 0.0014, metal, 4, em='d')
+        p.torno([(0.002, 0.24), (0.006, 0.232), (0.004, 0.222)], metal, 8, (0.03, 0, 0.06), em='d')
 
 
 @mer('caneca_mer', 0.11, 0.09, 0.10, onde='tampo', solido=None, variantes=3)

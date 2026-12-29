@@ -1,5 +1,6 @@
 from OFICINA_mer_base import *
 import ZM_moveis, ZM_sala, ZM_tecnica, ZM_deserto_pecas
+from OFICINA_acervo_forma_casa import *
 
 
 def civ(nome, w, d, h, **op): return mer(nome, w, d, h, familia='meridiano', **op)
@@ -98,23 +99,48 @@ def biomboCiv(p, rng, i):
         p.folha([[(x0 + (x1 - x0) * k / n, y, z0 + (z1 - z0) * k / n + math.sin(k * 2.2) * 0.02 * (0 < k < n)) for k in range(n + 1)] for y in (1.7, 0.34)], ('PlasterMint', 'EyeWhite')[i], 0.006)
 
 
-@civ('civ_cartaz', 0.62, 0.02, 0.88, onde='parede', solido=None, variantes=4)
+@fino('civ_cartaz', 0.62, 0.03, 0.88, 'cartaz de aviso: lave as mãos, silêncio, primeiros socorros, vacina', onde='parede', solido=None, variantes=4, familia='meridiano')
 def cartaz(p, rng, i):
-    fundo, cor = (('PlasterCream', 'ClothRed'), ('PlasterSky', 'ClothNavy'), ('PlasterMint', 'PaintGreen'), ('EyeWhite', 'TimberRed'))[i]
-    p.bloco(-0.31, 0, 0, 0.31, 0.88, 0.006, fundo)
-    p.bloco(-0.27, 0.72, 0.005, 0.27, 0.83, 0.0135, cor)
-    for k in range(4): p.bloco(-0.24, 0.05 + k * 0.045, 0.007, 0.24 - (k * 0.37 % 0.2), 0.07 + k * 0.045, 0.0115, 'SteelGrayDark')
+    cor, fundo, titulo, rodape = (('BossReserved07', 'GlacierIce', 'LAVE AS MÃOS', 'ANTES E DEPOIS'), ('CrabShell', 'CharFur', 'SILÊNCIO', 'HOSPITAL'), ('PineMid', 'DeepPale', 'SOCORRO', 'LIGUE 192'), ('BruteDark', 'DuneLight', 'VACINE-SE', 'POSTO CENTRAL'))[i]
+    p.bloco(-0.31, 0, 0, 0.31, 0.88, 0.006, 'CharLace')
+    for y in (0.0, 0.862): p.bloco(-0.31, y, 0.0, 0.31, y + 0.018, 0.016, 'SteelGrayLight', 0.0)
+    t = Pintura(p, -0.29, 0.03, 0.29, 0.85, 0.0125)
+    k = t.w / t.h
+    t.ret(0, 0.0, 1, 1, cor)
+    t.ret(0.02, 0.135, 0.98, 0.83, fundo)
     if i == 0:
-        p.torno([(0.09, 0.007), (0.09, 0.012)], 'PlasterPeach', 14, (0, 0.59, 0), 'z')
-        p.prisma([(-0.17, 0.27), (0.17, 0.27), (0.12, 0.47), (-0.12, 0.47)], 'z', 0.005, 0.0125, 'PlasterPeach')
-        p.prisma([(-0.03, 0.36), (0.0, 0.31), (0.06, 0.38), (0.03, 0.43), (0.0, 0.4), (-0.03, 0.42)], 'z', 0.011, 0.0185, cor)
+        t.pol([(0.3, 0.83), (0.42, 0.83), (0.42, 0.75), (0.62, 0.75), (0.7, 0.71), (0.7, 0.655), (0.6, 0.655), (0.6, 0.69), (0.3, 0.69)], 'SteelGrayLight')
+        t.pol([(0.61, 0.65), (0.69, 0.65), (0.7, 0.44), (0.6, 0.44)], 'WaterShallow')
+        for s, c in ((1, 'SkinDark'), (-1, 'Skin')):
+            t.pol([(0.5 + s * a, b) for a, b in ((0.48, 0.2), (0.48, 0.32), (0.2, 0.44), (0.04, 0.49), (-0.14, 0.52), (-0.17, 0.49), (-0.05, 0.455), (-0.2, 0.44), (-0.21, 0.405), (-0.06, 0.405), (-0.19, 0.375), (-0.18, 0.34), (-0.04, 0.36), (-0.12, 0.315), (-0.09, 0.29), (0.05, 0.31), (0.2, 0.25))], c)
+        for u, v, q in ((0.3, 0.58, 0.03), (0.38, 0.62, 0.02), (0.24, 0.52, 0.018), (0.78, 0.55, 0.026), (0.84, 0.48, 0.016), (0.46, 0.55, 0.022)): t.bola(u, v, q, 'EyeWhite', 14)
     elif i == 1:
-        for a in (-0.13, 0.13): p.prisma([(a - 0.09, 0.3), (a + 0.09, 0.3), (a + 0.06, 0.62), (a - 0.06, 0.62)], 'z', 0.005, 0.0125, cor)
-        p.bloco(-0.07, 0.42, 0.012, 0.07, 0.48, 0.018, 'EyeWhite')
+        t.bola(0.5, 0.5, 0.36, 'CrabShell', 32)
+        t.bola(0.5, 0.5, 0.31, 'EyeWhite', 32)
+        t.pol([(0.36, 0.3), (0.5, 0.29), (0.55, 0.33), (0.7, 0.345), (0.71, 0.42), (0.74, 0.43), (0.73, 0.46), (0.75, 0.48), (0.8, 0.52), (0.74, 0.58), (0.74, 0.64), (0.64, 0.71), (0.46, 0.72), (0.34, 0.65), (0.31, 0.52), (0.36, 0.42)], 'Skin')
+        t.pol([(0.74, 0.64), (0.64, 0.73), (0.44, 0.745), (0.31, 0.67), (0.27, 0.52), (0.34, 0.42), (0.42, 0.5), (0.46, 0.6), (0.62, 0.63)], 'WoodDark')
+        t.bola(0.66, 0.565, 0.018, 'DeepBlack', 10)
+        t.pol([(0.7, 0.5), (0.74, 0.5), (0.745, 0.3), (0.86, 0.24), (0.8, 0.17), (0.6, 0.2), (0.64, 0.3), (0.69, 0.32)], 'SkinDark')
     elif i == 2:
-        for a, b in ((0.055, 0.17), (0.17, 0.055)): p.bloco(-a, 0.47 - b, 0.005, a, 0.47 + b, 0.0115 + a * 0.02, cor)
+        t.pol([(0.18, 0.24), (0.82, 0.24), (0.82, 0.62), (0.18, 0.62)], 'EyeWhite')
+        t.traco([(0.38, 0.62), (0.38, 0.7), (0.62, 0.7), (0.62, 0.62)], 0.03, 'LeadGray')
+        t.ret(0.18, 0.24, 0.82, 0.27, 'WinterShade')
+        t.pol([(0.44, 0.31), (0.56, 0.31), (0.56, 0.39), (0.68, 0.39), (0.68, 0.475), (0.56, 0.475), (0.56, 0.555), (0.44, 0.555), (0.44, 0.475), (0.32, 0.475), (0.32, 0.39), (0.44, 0.39)], 'CrabShell')
+        for s in (-1, 1): t.ret(0.5 + s * 0.22 - 0.035, 0.59, 0.5 + s * 0.22 + 0.035, 0.64, 'LeadGray', False)
     else:
-        for k in range(5): p.bloco(-0.22 + k * 0.09, 0.28, 0.007, -0.16 + k * 0.09, 0.36 + (k * 7 % 5) * 0.06, 0.013, cor)
+        with_ = lambda a, b: (0.52 + a * 0.76 - b * 0.65 * 0.7, 0.48 + a * 0.65 * k + b * 0.76 * k)
+        t.pol([with_(a, b) for a, b in ((-0.22, -0.07), (0.2, -0.07), (0.2, 0.07), (-0.22, 0.07))], 'EyeWhite')
+        t.pol([with_(a, b) for a, b in ((-0.2, -0.055), (0.05, -0.055), (0.05, 0.055), (-0.2, 0.055))], 'LabTeal')
+        t.pol([with_(a, b) for a, b in ((-0.22, -0.02), (-0.28, -0.012), (-0.46, -0.003), (-0.46, 0.003), (-0.28, 0.012), (-0.22, 0.02))], 'LeadGray', False)
+        t.pol([with_(a, b) for a, b in ((0.2, -0.1), (0.225, -0.1), (0.225, 0.1), (0.2, 0.1))], 'LeadGray', False)
+        t.pol([with_(a, b) for a, b in ((0.225, -0.018), (0.36, -0.018), (0.36, 0.018), (0.225, 0.018))], 'WinterShade', False)
+        t.pol([with_(a, b) for a, b in ((0.36, -0.06), (0.385, -0.06), (0.385, 0.06), (0.36, 0.06))], 'LeadGray')
+        for q in range(4): t.pol([with_(a, b) for a, b in ((-0.15 + q * 0.07, 0.02), (-0.142 + q * 0.07, 0.02), (-0.142 + q * 0.07, 0.07), (-0.15 + q * 0.07, 0.07))], 'DeepBlack', False)
+        t.sobe()
+        t.pol([(0.13, 0.24), (0.105, 0.205), (0.13, 0.175), (0.155, 0.205)], 'WaterShallow')
+    z = 0.0145
+    p.texto(titulo, (0, 0.03 + 0.915 * 0.82, z), 0.075, 'EyeWhite', largura=0.5, em='d')
+    p.texto(rodape, (0, 0.03 + 0.068 * 0.82, z), 0.046, 'EyeWhite', largura=0.46, em='d')
 
 
 @civ('civ_berco_hospital', 0.48, 0.83, 1.05, solido='caixa', variantes=2)
@@ -160,8 +186,19 @@ def papeisChao(p, rng, i): velha(p, rng, ZM_deserto_pecas.papeis, r=0.75, n=12)
 def maquinaLanche(p, rng, i): velha(p, rng, ZM_deserto_pecas.maquina_lanche, cor='LabTeal')
 
 
-@civ('mesa_reuniao_civ', 3.40, 1.30, 0.75, tampos=[(0.75, -1.5, 1.5, -0.5, 0.5)])
-def mesaReuniao(p, rng, i): velha(p, rng, ZM_deserto_pecas.mesa_reuniao, cor='WoodDark')
+@fino('mesa_reuniao_civ', 3.40, 1.30, 0.75, tampos=[(0.75, -1.5, 1.5, -0.5, 0.5)], familia='meridiano')
+def mesaReuniao(p, rng, i):
+    borda = lambda f: [(sx * (x - (f if x > 1.4 else 0)), sz * (z - f)) for sx, sz, lista in ((1, 1, ((1.7, 0.36), (1.66, 0.45), (1.58, 0.51), (1.2, 0.575), (0.7, 0.63), (0.0, 0.65))), (-1, 1, ((0.7, 0.63), (1.2, 0.575), (1.58, 0.51), (1.66, 0.45), (1.7, 0.36))), (-1, -1, ((1.7, 0.36), (1.66, 0.45), (1.58, 0.51), (1.2, 0.575), (0.7, 0.63), (0.0, 0.65))), (1, -1, ((0.7, 0.63), (1.2, 0.575), (1.58, 0.51), (1.66, 0.45), (1.7, 0.36)))) for x, z in lista]
+    f = lambda y, e: [(u, y, v) for u, v in borda(e)]
+    p.aneis([f(0.69, 0.03), f(0.698, 0.008), f(0.712, 0.0), f(0.738, 0.0), f(0.747, 0.006), f(0.75, 0.016), f(0.75, 0.075), f(0.75, 0.085)], lambda q, k: 'WoodDark' if q != 6 else 'Brass', (True, False))
+    p.face([(u, 0.75, -v) for u, v in borda(0.085)], 'RoofShingle')
+    for s in (-1, 1):
+        g = lambda y, w, d, r=0.06: [(s * 1.02 + u, y, v) for u, v in cantosFina(w, d, r, 3)]
+        p.aneis([g(0, 0.5, 0.86), g(0.05, 0.5, 0.86), g(0.07, 0.44, 0.8), g(0.09, 0.36, 0.7), g(0.6, 0.36, 0.7), g(0.64, 0.42, 0.78), g(0.69, 0.44, 0.8)], lambda q, k: 'RootDark' if q < 2 else 'WoodDark')
+        for sx in (-1, 1): p.bloco(s * 1.02 + sx * 0.18 - 0.006, 0.15, -0.26, s * 1.02 + sx * 0.18 + 0.006, 0.54, 0.26, 'RoofShingle', 0.006)
+        for sz in (-1, 1): p.bloco(s * 1.02 - 0.11, 0.15, sz * 0.35 - 0.006, s * 1.02 + 0.11, 0.54, sz * 0.35 + 0.006, 'RoofShingle', 0.006)
+    varreFina(p, [(-0.86, 0.3, 0), (0.86, 0.3, 0)], 0.07, 0.16, 'WoodDark', (0, 0, 1), 0.015)
+    p.torno([(0.03, 0.748), (0.03, 0.7535), (0.022, 0.754)], 'Brass', 12, (0, 0, 0), em='d')
 
 
 @civ('civ_catre_cela', 2.00, 0.86, 0.63, variantes=2)

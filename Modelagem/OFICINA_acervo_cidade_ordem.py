@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+from OFICINA_acervo_forma_casa import *
 
 
 def barras(p, x0, x1, y0, y1, passo=0.125, r=0.012, cor='MetalDark'):
@@ -261,32 +262,65 @@ def cofreGrande(p, rng, i):
     p.texto('FORTE & FILHOS', (0.05, 1.43, 0.46), 0.045, 'ClothBlack', largura=0.38)
 
 
-def retratoGente(p, w, h, i):
-    pele, cabelo, roupa_ = (('PlasterPeach', 'SteelGrayLight', 'ClothBlack'), ('SkinDark', 'ClothBlack', 'TimberRed'), ('Skin', 'WoodDark', 'ClothNavy'))[i]
-    p.bloco(-w / 2, 0, 0.0, w / 2, h, 0.012, ('PaintGreen', 'PlasterOchre', 'VerdigrisDark')[i])
-    p.prisma([(-w * 0.42, 0.001), (w * 0.42, 0.001), (w * 0.34, h * 0.26), (w * 0.12, h * 0.34), (-w * 0.12, h * 0.34), (-w * 0.34, h * 0.26)], 'z', 0.008, 0.02, roupa_)
-    p.prisma([(-w * 0.09, h * 0.33), (0, h * 0.14), (w * 0.09, h * 0.33)], 'z', 0.015, 0.0255, claro)
-    p.bloco(-w * 0.06, h * 0.31, 0.01, w * 0.06, h * 0.45, 0.024, pele)
-    oval = lambda rx, ry, cy, n=16: [(math.cos(math.tau * q / n) * rx, cy + math.sin(math.tau * q / n) * ry) for q in range(n)]
-    p.prisma(oval(w * 0.2, h * 0.2, h * 0.62), 'z', 0.01, 0.022, cabelo)
-    p.prisma(oval(w * 0.155, h * 0.17, h * 0.57), 'z', 0.015, 0.03, pele)
+def retratoGente(p, w, h, i, x0=None, y0=0.0, z=0.012, passo=0.0017):
+    x0 = -w / 2 if x0 is None else x0
+    t = Pintura(p, x0, y0, x0 + w, y0 + h, z, passo)
+    pele, sombra, cabelo, brilho_, terno, lapela = (('Skin', 'DuneShadow', 'SteelGrayLight', 'WinterShade', 'CharLens', 'DeepBlue'), ('SkinDark', 'SandstoneDark', 'DeepBlack', 'CavernRockDark', 'WoodDark', 'BarkDark'), ('Skin', 'SkinDark', 'BarkDark', 'WoodDark', 'DeepBlue', 'BossReserved05'))[i]
+    k = w / h
+    t.faixas(0, 1, (('PineDark', 'PineMid', 'VerdigrisDark', 'PineDark'), ('BruteDark', 'AgedGoldDark', 'AgedGold', 'AgedGoldDark'), ('CastleBannerDark', 'CastleBanner', 'CastleBanner', 'CastleBannerDark'))[i])
+    t.pol([(0.0, 1), (0.22, 1), (0.16, 0.7), (0.2, 0.4), (0.08, 0.2), (0, 0.18)], ('CastleBanner', 'PineDark', 'DeepBlue')[i], False)
+    t.pol([(0.09, 1), (0.13, 1), (0.08, 0.7), (0.1, 0.4), (0.05, 0.3), (0.05, 0.7)], ('CastleBannerDark', 'PineMid', 'DeepBlack')[i])
+    t.pol([(0.02, 0), (0.98, 0), (0.95, 0.17), (0.86, 0.26), (0.62, 0.345), (0.38, 0.345), (0.14, 0.26), (0.05, 0.17)], terno)
+    t.pol([(0.38, 0.35), (0.62, 0.35), (0.5, 0.04)], 'EyeWhite')
+    t.pol([(0.405, 0.3), (0.595, 0.3), (0.585, 0.5), (0.415, 0.5)], sombra)
+    for s in (-1, 1): t.pol([(0.5 + s * a, b) for a, b in ((0.1, 0.375), (0.155, 0.345), (0.13, 0.25), (0.02, 0.0), (0.0, 0.0), (0.035, 0.12))], lapela, False)
+    t.sobe()
+    for s in (-1, 1): t.pol([(0.5 + s * a, b) for a, b in ((0.0, 0.29), (0.095, 0.37), (0.075, 0.265))], 'EyeWhite', False)
+    t.sobe()
+    t.pol([(0.47, 0.3), (0.53, 0.3), (0.52, 0.262), (0.545, 0.1), (0.5, 0.05), (0.455, 0.1), (0.48, 0.262)], ('CrabShell', 'PineMid', 'AgedGold')[i])
+    for q in range(3): t.pol([(0.465 + 0.004 * q, 0.2 - q * 0.045), (0.53, 0.225 - q * 0.045), (0.53, 0.21 - q * 0.045), (0.463 + 0.004 * q, 0.185 - q * 0.045)], 'EyeWhite', False)
+    t.sobe()
+    for s in (-1, 1): t.bola(0.5 + s * 0.17, 0.605, 0.035, sombra, 12, 1.35, sobe=False)
+    t.sobe()
+    rosto = [(0.5 + math.sin(a) * (0.17 if math.cos(a) > -0.2 else 0.17 - 0.05 * (-math.cos(a) - 0.2)), 0.62 + math.cos(a) * 0.175) for a in (math.tau * q / 26 for q in range(26))]
+    cab = {0: [(0.325, 0.6), (0.31, 0.7), (0.35, 0.8), (0.44, 0.845), (0.56, 0.845), (0.65, 0.8), (0.69, 0.7), (0.675, 0.6)], 1: [(0.31, 0.62), (0.295, 0.74), (0.34, 0.84), (0.46, 0.89), (0.58, 0.88), (0.68, 0.82), (0.705, 0.72), (0.69, 0.62)], 2: [(0.32, 0.6), (0.3, 0.72), (0.36, 0.84), (0.5, 0.875), (0.66, 0.85), (0.7, 0.72), (0.68, 0.6)]}[i]
+    t.pol(cab, cabelo)
+    t.pol(rosto, pele)
+    t.pol([(0.5, 0.445), (0.6, 0.47), (0.655, 0.55), (0.67, 0.64), (0.64, 0.72), (0.62, 0.6), (0.58, 0.51)], sombra)
+    franja = {0: [(0.335, 0.66), (0.34, 0.745), (0.42, 0.805), (0.58, 0.81), (0.66, 0.745), (0.665, 0.66), (0.64, 0.72), (0.56, 0.77), (0.44, 0.77), (0.36, 0.72)], 1: [(0.33, 0.64), (0.33, 0.76), (0.4, 0.82), (0.6, 0.82), (0.67, 0.76), (0.67, 0.64), (0.645, 0.72), (0.57, 0.755), (0.43, 0.755), (0.355, 0.72)], 2: [(0.33, 0.64), (0.33, 0.76), (0.42, 0.83), (0.6, 0.82), (0.67, 0.75), (0.67, 0.65), (0.64, 0.73), (0.52, 0.775), (0.4, 0.71), (0.355, 0.72)]}[i]
+    t.pol(franja, cabelo)
+    t.traco([(0.38, 0.8), (0.46, 0.832), (0.55, 0.828)], 0.007, brilho_, fino=True)
     for s in (-1, 1):
-        p.bloco(s * w * 0.07 - 0.008, h * 0.59, 0.028, s * w * 0.07 + 0.008, h * 0.605, 0.0365, 'ClothBlack')
-        p.bloco(s * w * 0.07 - 0.02, h * 0.63, 0.028, s * w * 0.07 + 0.02, h * 0.64, 0.0365, cabelo)
-    p.bloco(-0.008, h * 0.53, 0.028, 0.008, h * 0.58, 0.037, 'PlasterOchre' if i == 1 else 'PlasterPink')
-    if i == 0: p.prisma([(-w * 0.1, h * 0.495), (0, h * 0.52), (w * 0.1, h * 0.495), (0, h * 0.505)], 'z', 0.028, 0.037, cabelo)
-    p.bloco(-w * 0.06, h * 0.475, 0.028, w * 0.06, h * 0.484, 0.036, 'TimberRed')
-    if i == 0: p.prisma([(-w * 0.32, h * 0.26), (-w * 0.2, h * 0.3), (w * 0.24, 0.002), (w * 0.1, 0.002)], 'z', 0.017, 0.0275, 'PlasterOchre')
+        t.bola(0.5 + s * 0.072, 0.625, 0.029, 'EyeWhite', 14, 0.55, sobe=False)
+        t.pol([(0.5 + s * a, b) for a, b in ((0.03, 0.668), (0.07, 0.682), (0.115, 0.668), (0.115, 0.658), (0.07, 0.668), (0.03, 0.655))], cabelo if i else 'SteelGrayDark', False)
+    t.sobe()
+    for s in (-1, 1): t.bola(0.5 + s * 0.07, 0.625, 0.0145, ('BossReserved05', 'BarkDark', 'PineDark')[i], 12, sobe=False)
+    t.sobe()
+    for s in (-1, 1): t.bola(0.5 + s * 0.07, 0.625, 0.007, 'DeepBlack', 8, sobe=False)
+    t.pol([(0.488, 0.65), (0.508, 0.65), (0.53, 0.56), (0.515, 0.548), (0.485, 0.55), (0.478, 0.56), (0.498, 0.57)], sombra, False)
+    t.pol([(0.44, 0.508), (0.475, 0.519), (0.5, 0.514), (0.525, 0.519), (0.56, 0.508), (0.525, 0.493), (0.5, 0.49), (0.475, 0.493)], 'CharTongue' if i != 1 else 'CrabShell')
+    t.traco([(0.44, 0.508), (0.5, 0.505), (0.56, 0.508)], 0.005, 'CharMouth')
+    if i == 0: t.pol([(0.415, 0.52), (0.45, 0.545), (0.5, 0.54), (0.55, 0.545), (0.585, 0.52), (0.54, 0.525), (0.5, 0.52), (0.46, 0.525)], cabelo)
+    if i == 1:
+        for s in (-1, 1): t.traco([(0.5 + s * 0.072 + math.cos(a) * 0.044, 0.622 + math.sin(a) * 0.038 * k) for a in (math.tau * q / 16 for q in range(17))], 0.007, 'DeepBlack', False)
+        t.traco([(0.472, 0.627), (0.5, 0.633), (0.528, 0.627)], 0.006, 'DeepBlack')
+    if i != 1:
+        t.pol([(0.09, 0.225), (0.2, 0.28), (0.74, 0.0), (0.56, 0.0)], 'PineMid' if i == 0 else 'AgedGold')
+        t.pol([(0.127, 0.244), (0.163, 0.262), (0.68, 0.0), (0.62, 0.0)], 'BlossomYellow' if i == 0 else 'CastleBanner')
+    return t
 
 
-@cid('retrato', 0.70, 0.06, 0.88, 'retrato oficial de prefeito inventado; base a 1,4 m', onde='parede', solido=None, variantes=3)
+@fino('retrato', 0.70, 0.06, 0.88, 'retrato oficial de prefeito inventado; base a 1,4 m', onde='parede', solido=None, variantes=3)
 def retrato(p, rng, i):
-    w, h = 0.56, 0.74
-    retratoGente(p, w, h, i)
-    for x0, y0, x1, y1 in ((-w / 2 - 0.07, -0.07, w / 2 + 0.07, 0), (-w / 2 - 0.07, h, w / 2 + 0.07, h + 0.07), (-w / 2 - 0.07, 0, -w / 2, h), (w / 2, 0, w / 2 + 0.07, h)):
-        p.bloco(x0, y0, 0, x1, y1, 0.045, 'AgedGold', 0.012)
-    p.bloco(-0.11, -0.055, 0.043, 0.11, -0.02, 0.052, 'Brass')
-    p.texto(('1954 - 1962', '1970 - 1978', '1983 - 1991')[i], (0, -0.0375, 0.0555), 0.018, 'ClothBlack')
+    w, h = 0.70, 0.88
+    frisa(p, -w / 2, 0, w / 2, h, ((0, 0), (0, 0.026), (0.008, 0.038), (0.02, 0.05), (0.032, 0.052), (0.044, 0.042), (0.052, 0.034), (0.06, 0.036), (0.066, 0.03), (0.07, 0.012)), ('AgedGoldDark', 'AgedGoldDark', 'AgedGold', 'Brass', 'AgedGold', 'AgedGoldDark', 'AgedGoldDark', 'AgedGold', 'AgedGoldDark'))
+    for sx in (-1, 1):
+        for y, sy in ((0, 1), (h, -1)):
+            for a, b, r in ((0.036, 0.036, 0.024), (0.08, 0.03, 0.016), (0.03, 0.08, 0.016), (0.115, 0.028, 0.011), (0.028, 0.115, 0.011)):
+                p.torno([(r, 0.04), (r * 0.85, 0.052), (r * 0.45, 0.057), (r * 0.2, 0.054)], 'AgedGold', 10, (sx * (w / 2 - a), y + sy * b, 0), 'z', em='d')
+    retratoGente(p, w - 0.14, h - 0.14, i, y0=0.07)
+    p.bloco(-0.11, 0.012, 0.045, 0.11, 0.052, 0.0555, 'Brass', 0.0)
+    p.texto(('1954 - 1962', '1970 - 1978', '1983 - 1991')[i], (0, 0.032, 0.0565), 0.018, 'DeepBlack', largura=0.18, em='d')
 
 
 @cid('sofa_saguao', 2.13, 0.83, 0.85, 'sofá de couro capitonê', frente=0.6, variantes=2)

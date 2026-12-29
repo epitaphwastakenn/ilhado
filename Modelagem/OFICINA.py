@@ -16,6 +16,14 @@ def chama_de(nome): return next((m.chamas[nome] for m in modulos + [q for n, q i
 def brilho_de(nome): return next((m.brilhos[nome] for m in modulos if nome in getattr(m, 'brilhos', {})), None)
 
 
+emConjunto = ('com_globo', 'com_pendente', 'com_arandela', 'luminaria_mesa', 'lampada_porao', 'com_mesa_bar', 'com_mesa_restaurante', 'mesa_baile', 'mesa_bordo', 'cadeira_simples', 'cadeira_bordo', 'banqueta', 'banqueta_alta', 'banco', 'com_pia', 'com_vaso', 'com_banheira', 'com_criado', 'com_balcao', 'com_guarda_sol')
+
+
+def semente_da_sala(q):
+    lugar = (q.corpo.nome if q.corpo else '') + (q.sala.nome if q.sala else '%d_%d' % (round(q.x / 14), round(q.z / 14)))
+    return sum(ord(c) * (k + 3) for k, c in enumerate(lugar))
+
+
 rasos = ('tapete',)
 tocha_de = ('tocha', 'braseiro')
 fogo_de = ('lareira', 'forja', 'fogueira')
@@ -147,7 +155,7 @@ class Obra:
         q = Item()
         q.sala, q.corpo = sala, corpo or (sala.c if sala else None)
         q.nome, q.p, q.x, q.y, q.z, q.yaw, q.pai, q.livre, q.op = nome, acervo[nome], x, y, z, yaw, pai, livre, op
-        q.semente = semente if semente is not None else len(self.itens)
+        q.semente = semente if semente is not None else semente_da_sala(q) if nome in emConjunto or acervo[nome].familia == 'assento' else len(self.itens)
         q.filhos, q.tipo = [], 'peca'
         self.itens.append(q)
         return q

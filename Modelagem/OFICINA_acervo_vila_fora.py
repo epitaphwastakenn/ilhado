@@ -1,5 +1,6 @@
 from OFICINA_acervo_vila_castelo import *
 from OFICINA_acervo_vila_oficio import paozinho
+from OFICINA_acervo_forma_casa import *
 
 
 @peca('prato', 0.27, 0.27, 0.05, onde='tampo', solido=None)
@@ -8,23 +9,45 @@ def pratoLouca(b):
     b.m.torneia([(0.06, 0.007), (0.075, 0.03), (0.03, 0.045)], 'LogLight', 8, liso=True)
 
 
-@peca('caneca', 0.16, 0.12, 0.15, onde='tampo', solido=None)
-def canecaMesa(b): caneca(b.m, -0.018, 0, 0, 1.25)
+@fino('caneca', 0.16, 0.12, 0.15, onde='tampo', solido=None, familia='vila', variantes=3)
+def canecaMesa(p, rng, i):
+    if i == 0:
+        m, n = ('PlankLight', 'LogLight'), 12
+        p.torno([(0.05, 0), (0.054, 0.004), (0.05, 0.075), (0.048, 0.138), (0.044, 0.142), (0.041, 0.138), (0.043, 0.1), (0.002, 0.098)], lambda q, k: 'BruteDark' if q == 6 else m[k % 2], n, (-0.02, 0, 0), liso=False)
+        for y in (0.022, 0.112): p.torno([(0.053, y - 0.008), (0.0555, y - 0.006), (0.0545, y + 0.006), (0.0515, y + 0.008)], 'SteelGrayDark', 16, (-0.02, 0, 0))
+        varreFina(p, suaveFina([(0.028, 0.116, 0), (0.055, 0.124, 0), (0.074, 0.1, 0), (0.074, 0.06, 0), (0.056, 0.026, 0), (0.03, 0.022, 0)], 2), 0.017, 0.012, 'WoodDark', (0, 0, 1))
+        return
+    c, d = ((None, None), ('EyeWhite', 'BossReserved07'), ('CrabShell', 'Bone'))[i]
+    p.torno([(0.04, 0), (0.044, 0.004), (0.046, 0.02), (0.046, 0.108), (0.0475, 0.114), (0.045, 0.117), (0.042, 0.112), (0.042, 0.09), (0.002, 0.089)], lambda q, k: 'BarkDark' if q == 7 else d if q in (4, 5) else c, 20, (-0.02, 0, 0))
+    for y in (0.03, 0.04) if i == 1 else (0.06,): p.torno([(0.0463, y - 0.003 * i), (0.0472, y - 0.002 * i), (0.0472, y + 0.002 * i), (0.0463, y + 0.003 * i)], d, 20, (-0.02, 0, 0), em='d')
+    p.cano(suaveFina([(0.0275, 0.096, 0), (0.045, 0.102, 0), (0.062, 0.08, 0), (0.058, 0.046, 0), (0.04, 0.028, 0), (0.0265, 0.03, 0)], 2), 0.0065, c, 8)
 
 
-@peca('jarro', 0.26, 0.2, 0.34, onde='tampo', solido=None)
-def jarro(b):
-    k = b.m
-    k.torneia([(0.06, 0), (0.09, 0.07), (0.095, 0.13), (0.055, 0.23), (0.065, 0.31), (0.055, 0.31), (0.045, 0.24)], lambda i, _: 'CastleRoof' if i == 1 else 'PlasterCream', 12, (-0.02, 0, 0))
-    k.hull([(-0.02 + x, y, z) for x, y, z in ((-0.05, 0.31, -0.03), (-0.05, 0.31, 0.03), (-0.1, 0.32, 0), (-0.05, 0.26, 0.02), (-0.05, 0.26, -0.02))], 'PlasterCream')
-    k.path([(0.03, 0.29, 0), (0.09, 0.28, 0), (0.105, 0.21, 0), (0.07, 0.14, 0)], 0.012, 6, 'PlasterCream')
+@fino('jarro', 0.26, 0.2, 0.34, onde='tampo', solido=None, familia='vila', variantes=3)
+def jarro(p, rng, i):
+    c, d = (('CharFur', 'BossReserved05'), ('Clay', 'BruteDark'), ('EyeWhite', 'LabTeal'))[i]
+    n = 22
+    perfil = [(0.056, 0), (0.062, 0.006), (0.058, 0.016), (0.078, 0.05), (0.092, 0.095), (0.094, 0.13), (0.084, 0.175), (0.062, 0.215), (0.05, 0.245), (0.052, 0.275), (0.06, 0.305), (0.066, 0.322), (0.062, 0.324), (0.046, 0.28), (0.042, 0.24), (0.002, 0.2)]
+    linhas = []
+    for r, y in perfil:
+        b = max(0, (y - 0.27) / 0.054)
+        linhas.append([(-0.02 + math.cos(a) * r - 0.034 * b * max(0, -math.cos(a)) ** 5, y + 0.013 * b * max(0, -math.cos(a)) ** 5, math.sin(a) * r * (1 - 0.22 * b * max(0, -math.cos(a)) ** 1.5)) for a in (math.tau * k / n for k in range(n))])
+    p.aneis(linhas, lambda q, k: d if q == 5 and i != 0 or q == 0 or q == 8 or q == 4 and i == 0 and k % 4 < 2 or q == 5 and i == 0 and k % 4 > 1 else c, liso=True)
+    varreFina(p, suaveFina([(0.0405, 0.302, 0), (0.07, 0.315, 0), (0.105, 0.28, 0), (0.108, 0.215, 0), (0.09, 0.155, 0), (0.068, 0.125, 0)], 3), 0.022, 0.013, c, (0, 0, 1), n=2, liso=True)
 
 
-@peca('garrafas', 0.38, 0.24, 0.32, onde='tampo', solido=None)
-def garrafas(b):
-    for x, z, cor, s in ((-0.12, -0.02, 'JungleGrassDark', 1.08), (0.0, 0.05, 'CharMouth', 0.95), (0.12, -0.04, 'VerdigrisDark', 1.02)):
-        garrafa(b.m, x, 0, z, cor, s)
-        b.m.torneia([(0.0436 * s, 0.05 * s), (0.0438 * s, 0.11 * s)], 'Paper', 8, (x, 0, z), tampas=(False, False))
+@fino('garrafas', 0.38, 0.24, 0.33, onde='tampo', solido=None, familia='vila', variantes=3)
+def garrafas(p, rng, i):
+    for q, (x, z, s) in enumerate(((-0.12, -0.02, 1.08), (0.005, 0.05, 0.92), (0.125, -0.045, 1.0))):
+        c, r, t = (('PineDark', 'Bone', 'WoodDark'), ('CharMouth', 'CharFur', 'AgedGold'), ('VerdigrisDark', 'MummyCloth', 'CrabShell'), ('BarkDark', 'BlossomYellow', 'WoodDark'), ('BossReserved05', 'Bone', 'AgedGold'))[(q + i * 2) % 5]
+        forma = (q + i) % 3
+        corpo = ([(0.036, 0), (0.042, 0.006), (0.042, 0.165), (0.036, 0.195), (0.017, 0.225), (0.0145, 0.27)], [(0.045, 0), (0.05, 0.008), (0.05, 0.12), (0.044, 0.15), (0.018, 0.185), (0.0145, 0.26)], [(0.034, 0), (0.04, 0.008), (0.045, 0.14), (0.04, 0.175), (0.02, 0.2), (0.0145, 0.265)])[forma]
+        y1 = corpo[-1][1]
+        p.torno([(a * s, b * s) for a, b in corpo + [(0.0185, y1 + 0.002), (0.0185, y1 + 0.013), (0.0125, y1 + 0.015), (0.0125, y1 + 0.03), (0.01, y1 + 0.032)]], lambda a, k, c=c, t=t: t if a > 7 else c, 18, (x, 0, z))
+        r0 = corpo[2][0]
+        y0 = corpo[2][1] * 0.32
+        p.torno([(r0 * 1.004 * s if forma != 2 else 0.0428 * s, y0 * s), (r0 * 1.03 * s, (y0 + 0.004) * s), (r0 * 1.03 * s, corpo[2][1] * 0.85 * s), (r0 * 1.0 * s, corpo[2][1] * 0.88 * s)], r, 18, (x, 0, z), em='d')
+        p.bloco(x - 0.018 * s, (y0 + 0.028) * s, z + (r0 * 1.03 - 0.004) * s, x + 0.018 * s, (y0 + 0.05) * s, z + (r0 * 1.03 + 0.0012) * s, t if t != 'WoodDark' else 'CrabShell', em='d')
 
 
 @peca('pao', 0.42, 0.24, 0.16, onde='tampo', solido=None)
@@ -88,9 +111,17 @@ def tinteiro(b):
 def caveiraMesa(b): caveira(b.m, 0, 0, 0, 1.3)
 
 
-@peca('potes', 0.46, 0.28, 0.27, onde='tampo', solido=None)
-def potes(b):
-    for x, z, r, h, cor in ((-0.14, -0.02, 0.085, 0.26, 'Clay'), (0.03, 0.03, 0.07, 0.19, 'CastleRoof'), (0.16, -0.03, 0.06, 0.15, 'PlasterCream')): pote(b.m, x, 0, z, r, h, cor)
+@fino('potes', 0.46, 0.28, 0.27, onde='tampo', solido=None, familia='vila', variantes=2)
+def potes(p, rng, i):
+    for q, (x, z, r, h) in enumerate(((-0.14, -0.02, 0.085, 0.262), (0.035, 0.045, 0.07, 0.195), (0.165, -0.035, 0.058, 0.155))):
+        c, d = ((('Clay', 'Bone'), ('BossReserved05', 'EyeWhite'), ('CharFur', 'CrabShell')), (('EyeWhite', 'BossReserved07'), ('EyeWhite', 'BossReserved07'), ('EyeWhite', 'BossReserved07')))[i][q]
+        p.torno([(r * 0.72, 0), (r * 0.78, 0.005), (r * 0.94, h * 0.18), (r, h * 0.42), (r * 0.985, h * 0.5), (r * 0.9, h * 0.66), (r * 0.7, h * 0.78), (r * 0.68, h * 0.82), (r * 0.76, h * 0.835)], lambda a, k, c=c, d=d: d if a in (3,) or a == 0 else c, 20, (x, 0, z))
+        if (q + i) % 2 == 0:
+            p.torno([(r * 0.8, h * 0.83), (r * 0.82, h * 0.85), (r * 0.74, h * 0.89), (r * 0.3, h * 0.93), (r * 0.12, h * 0.94), (r * 0.2, h * 0.965), (r * 0.17, h * 0.99), (0.002, h)], lambda a, k, c=c, d=d: d if a > 3 else c, 20, (x, 0, z))
+        else:
+            n = 20
+            p.aneis([[(x + math.cos(math.tau * k / n) * r * f * (1 + g * (-1) ** k), h * y, z + math.sin(math.tau * k / n) * r * f * (1 + g * (-1) ** k)) for k in range(n)] for f, y, g in ((0.98, 0.72, 0.06), (0.76, 0.8, 0.02), (0.8, 0.84, 0.0), (0.72, 0.885, 0.0), (0.3, 0.9, 0.0))], 'MummyCloth')
+            p.torno([(r * 0.77, h * 0.785), (r * 0.8, h * 0.8), (r * 0.77, h * 0.815)], 'WoodDark', 16, (x, 0, z), em='d')
 
 
 @peca('vasilha', 0.34, 0.34, 0.16, onde='tampo', solido=None)

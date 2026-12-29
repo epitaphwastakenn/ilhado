@@ -332,7 +332,7 @@ def cata_vento(o, x, z, alto=9.0, raio=1.7, yaw=20, cor='ClothRed', nome='catave
 
 
 def lustra(s, pontos, nome='com_globo', **op):
-    for x, z in pontos: s.teto(nome, x, z, cor='PlasterCream', alcance=op.get('alcance', 8.5), forca=op.get('forca', 1.5), semente=op.get('semente', 0))
+    for x, z in pontos: s.teto(nome, x, z, cor='PlasterCream', alcance=op.get('alcance', 8.5), forca=op.get('forca', 1.5), semente=op.get('semente'))
 
 
 barril_, sacos_, tonel_, arvore_, estante_ = leve('barril', 0.5), leve('sacos_pilha', 0.55), leve('ic_barril_tonel', 0.6), 'ic_arvore', leve('estante_livros', 0.6)
