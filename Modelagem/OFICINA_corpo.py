@@ -3,6 +3,7 @@ from ABISMO_vaos import acaba, caminho_vao, moldura_de, vao_de
 from ABISMO_obra import telhado, cone, piramide, remate, tesoura
 from OFICINA_escada import Lances, balaustrada, junta_guardas, meios_de, rumo_de, vira
 import numpy as np
+from bisect import bisect_right
 
 estilos.update({
     'concreto': dict(base='Concrete', tons=('Concrete', 'ConcreteDark'), raros=('StoneDust',), topo='ConcreteDark', moldura='SteelGrayDark', vao='ConcreteDark', fiada=1.6, pedra=(1.6, 3.2), tinta=0.0, relevo=0.0, alto=0.02, juntas=(2.4, 1.7, 0.035, 0.01, 'ConcreteDark')),
@@ -146,9 +147,15 @@ class Corpo:
         self.facetas = [(360.0 * (i - 0.5) / n, 360.0 * (i + 0.5) / n, 360.0 * i / n) for i in range(n)] if polar else []
         self.aber, self.b = [], bloco(nome)
         self.tags = {1: None}
-        self.S = None
+        self.S, self.lugar = None, None
 
     def erro(self, *t): self.obra.erro(self.nome, *t)
+
+    @property
+    def volta(self):
+        lugar = (self.x, self.y0, self.z, self.yaw)
+        if self.lugar != lugar: self.lugar, self.inversa = lugar, at(*lugar).inverted()
+        return self.inversa
 
     def meio(self, cx): return (0.0, 0.0) if self.polar else ((cx[0] + cx[1]) / 2, (cx[2] + cx[3]) / 2)
 
@@ -226,6 +233,7 @@ class Corpo:
         B = unicos([v for (_, _, b0, b1, _, _), _ in ops for v in (b0, b1)])
         Y = unicos([v for (*_, y0, y1), _ in ops for v in (y0, y1)])
         self.A, self.B, self.Y = (np.array(q) for q in (A, B, Y))
+        self.listas = [q.tolist() for q in (self.A, self.B, self.Y)]
         S = np.zeros((len(A) - 1, len(B) - 1, len(Y) - 1), np.int32)
         faixa = lambda eixo, p, q: slice(int(np.searchsorted(eixo, p - 1e-4)), int(np.searchsorted(eixo, q - 1e-4)))
         for (a0, a1, b0, b1, y0, y1), v in ops:
@@ -233,9 +241,11 @@ class Corpo:
         self.S = S
 
     def em(self, x, y, z):
+        A, B, Y = self.listas
+        if not Y[0] <= y < Y[-1] or self.polar and math.hypot(x, z) >= B[-1]: return 0
         a, b = self.inverso(x, z)
-        if not (self.A[0] <= a < self.A[-1] and self.B[0] <= b < self.B[-1] and self.Y[0] <= y < self.Y[-1]): return 0
-        return int(self.S[np.searchsorted(self.A, a, 'right') - 1, np.searchsorted(self.B, b, 'right') - 1, np.searchsorted(self.Y, y, 'right') - 1])
+        if not (A[0] <= a < A[-1] and B[0] <= b < B[-1]): return 0
+        return int(self.S[bisect_right(A, a) - 1, bisect_right(B, b) - 1, bisect_right(Y, y) - 1])
 
     def porta(self, de, para, lado, u=None, w=1.3, h=2.5, tipo='porta', folha=True, y=0.0, **op):
         if w < 1.2: self.erro('porta', de, para, 'estreita: %.2f (minimo 1.2)' % w)
@@ -802,17 +812,18 @@ class Corpo:
         S, A, B, Y = self.S, self.A, self.B, self.Y
         ks = np.where((Y[1:] > a + 0.005) & (Y[:-1] < c - 0.005))[0]
         if self.polar or not len(ks): return []
-        P = np.pad(S, ((1, 1), (1, 1), (0, 0)))
-        serve = {int(t): self.acabamento(-s.id, int(t), 'v') == ('estilo', 'sala', s.id) for t in np.unique(S[:, :, ks]) if t > 0}
-        bons = np.array([t for t, v in serve.items() if v] or [-1])
+        P = np.pad(S[:, :, ks], ((1, 1), (1, 1), (0, 0)))
+        serve = np.zeros(max(2, int(P.max()) + 1), bool)
+        for t in np.unique(P):
+            if t > 0: serve[t] = self.acabamento(-s.id, int(t), 'v') == ('estilo', 'sala', s.id)
+        ar, muro_ = P == -s.id, serve[np.maximum(P, 0)]
+        boas = {(0, 1): (ar[1:, 1:-1] & muro_[:-1, 1:-1]).all(axis=2), (0, -1): (ar[:-1, 1:-1] & muro_[1:, 1:-1]).all(axis=2), (1, 1): (ar[1:-1, 1:] & muro_[1:-1, :-1]).all(axis=2).T, (1, -1): (ar[1:-1, :-1] & muro_[1:-1, 1:]).all(axis=2).T}
         faces = []
         for eixo in (0, 1):
             cortes, outros = (A, B) if eixo == 0 else (B, A)
             for i in range(len(cortes)):
                 for sinal in (1, -1):
-                    if eixo == 0: sol, viz = (P[i, 1:-1], P[i + 1, 1:-1]) if sinal > 0 else (P[i + 1, 1:-1], P[i, 1:-1])
-                    else: sol, viz = (P[1:-1, i], P[1:-1, i + 1]) if sinal > 0 else (P[1:-1, i + 1], P[1:-1, i])
-                    ok = ((viz[:, ks] == -s.id) & np.isin(sol[:, ks], bons)).all(axis=1)
+                    ok = boas[eixo, sinal][i]
                     if not ok.any(): continue
                     d = np.diff(np.concatenate(([0], ok.astype(np.int8), [0])))
                     gira = sinal if eixo == 1 else -sinal

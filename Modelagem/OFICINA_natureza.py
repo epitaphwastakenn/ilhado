@@ -103,15 +103,10 @@ def nuvem(centro, raios, seed, n=18, giro=(0, 0, 0), bruto=0.14):
 def rocha(b, pts, tons=cinza, seed=1, solido=True, camada='k', verde=0.0, chao=None):
     rng = random.Random(seed)
     if chao is not None: pts = [Vector((p[0], max(chao, p[1]), p[2])) for p in pts]
-    bm = bmesh.new()
-    for p in pts: bm.verts.new(p)
-    bmesh.ops.convex_hull(bm, input=bm.verts)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-    bmesh.ops.triangulate(bm, faces=bm.faces)
+    vs, faces = casca_convexa(pts)
     k = getattr(b, camada)
-    c = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
-    for f in bm.faces:
-        a, d, e = [v.co.copy() for v in f.verts]
+    c = sum(vs, Vector()) / len(vs)
+    for a, d, e in [(vs[q[0]], vs[q[i]], vs[q[i + 1]]) for q in faces for i in range(1, len(q) - 1)]:
         n = (d - a).cross(e - a)
         if n.length < 1e-7: continue
         n.normalize()
@@ -123,8 +118,7 @@ def rocha(b, pts, tons=cinza, seed=1, solido=True, camada='k', verde=0.0, chao=N
             limo = ruido(m.x * 0.3 + 3.1, m.y * 0.3, m.z * 0.3 - 7.7) * 1.4 + 0.5
             if limo < verde: cor = 'CavernMossDark'
         k.tri(a, d, e, cor)
-    if solido: b.casco([v.co.copy() for v in bm.verts])
-    bm.free()
+    if solido: b.casco(vs)
 
 
 def pedregulho(b, centro, raios, seed, n=20, giro=(0, 0, 0), tons=cinza, solido=True, camada='k', verde=0.0, chao=-1.2, bruto=0.12): rocha(b, nuvem(centro, raios, seed, n, giro, bruto), tons, seed, solido, camada, verde, chao)

@@ -1,0 +1,58 @@
+# peca (ou pecas,juntas)   script   argumentos.   Fora da pasta ABISMO: escreva PASTA/peca. Com - na frente: exporta mas nao confere sozinha.
+cidadela LUGAR_cidadela.py
+ponte LUGAR_ponte.py
+afundado LUGAR_afundado.py
+DEADZONE/abismo LUGAR_nadir.py
+DEADZONE/abismo_d_portaria LUGAR_nadir_distritos.py portaria
+DEADZONE/abismo_d_boca LUGAR_nadir_distritos.py boca
+DEADZONE/abismo_d_bombeio LUGAR_nadir_distritos.py bombeio
+DEADZONE/abismo_d_escavacao LUGAR_nadir_distritos.py escavacao
+DEADZONE/abismo_d_espera LUGAR_nadir_distritos.py espera
+ferro LUGAR_ferro.py
+-ferro_lance,-ferro_cabine,-ferro_cancela LUGAR_ferro_elevador.py pecas
+ferro_topo LUGAR_ferro_elevador.py
+posto_meridiano LUGAR_meridiano.py posto_meridiano
+escavadores LUGAR_meridiano.py escavadores
+escavadores_poco LUGAR_meridiano.py escavadores_poco
+escavadores_perdidos LUGAR_meridiano.py escavadores_perdidos
+caravana LUGAR_meridiano.py caravana
+farol_lume LUGAR_pedra.py farol_lume
+farol_lume_2 LUGAR_pedra.py farol_lume_2
+aqueduto LUGAR_pedra.py aqueduto
+aqueduto_2 LUGAR_pedra.py aqueduto_2
+necropole LUGAR_pedra.py necropole
+circulo LUGAR_pedra.py circulo
+circulo_2 LUGAR_pedra.py circulo_2
+santuario LUGAR_pedra.py santuario
+santuario_partido LUGAR_pedra.py santuario_partido
+capela LUGAR_pedra.py capela
+capela_2 LUGAR_pedra.py capela_2
+torre_vigia LUGAR_pedra.py torre_vigia
+torre_rachada LUGAR_pedra.py torre_rachada
+mina LUGAR_ermos.py mina
+mina_2 LUGAR_ermos.py mina_2
+moinho LUGAR_ermos.py moinho
+eremita LUGAR_ermos.py eremita
+eremita_2 LUGAR_ermos.py eremita_2
+ninho_morcego LUGAR_ermos.py ninho_morcego
+ninho_cristal LUGAR_ermos.py ninho_cristal
+ninho_cogumelo LUGAR_ermos.py ninho_cogumelo
+ninho_teia LUGAR_ermos.py ninho_teia
+ninho_lume LUGAR_ermos.py ninho_lume
+vila_ferraria LUGAR_vila_casas.py vila_ferraria
+casa_velas LUGAR_vila_casas.py casa_velas
+casa_botica LUGAR_vila_casas.py casa_botica
+casa_padeiro LUGAR_vila_casas.py casa_padeiro
+casa_tecela LUGAR_vila_casas.py casa_tecela
+casa_pescador LUGAR_vila_casas.py casa_pescador
+casa_guarda LUGAR_vila_casas.py casa_guarda
+casa_alta LUGAR_vila_casas.py casa_alta
+casa_moinho LUGAR_vila_casas.py casa_moinho
+casa_simples LUGAR_vila_casas.py casa_simples
+vila_trailer LUGAR_vila_casas.py vila_trailer
+vila_estalagem LUGAR_vila_grandes.py vila_estalagem
+vila_loja LUGAR_vila_grandes.py vila_loja
+vila_capela LUGAR_vila_grandes.py vila_capela
+casa_mestre LUGAR_vila_grandes.py casa_mestre
+vila LUGAR_vila.py
+# LUGAR_nadir_enfeites.py: enfeites soltos da Zona, exportados a mao

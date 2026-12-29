@@ -80,6 +80,43 @@ def low_ground(x, z, r):
     return min(ground(x + r * math.cos(a), z + r * math.sin(a)) for a in [i * math.pi / 4 for i in range(8)] + [0]) if r > 0 else ground(x, z)
 
 
+lados_caixa = ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))
+
+
+def monta_chanfro():
+    eixo, saida = (0, 0, 1, 1, 2, 2), [([(v, i // 2) for v in q], (i,)) for i, q in enumerate(lados_caixa)]
+    for i, q in enumerate(lados_caixa):
+        for a, b in zip(q, q[1:] + q[:1]):
+            j = next(j for j, p in enumerate(lados_caixa) if j != i and a in p and b in p)
+            if i < j: saida.append(([(b, eixo[i]), (a, eixo[i]), (a, eixo[j]), (b, eixo[j])], (i, j)))
+    for v in range(8):
+        lados = [i for i, q in enumerate(lados_caixa) if v in q]
+        par = (v >> 2 & 1) + (v >> 1 & 1) + (v & 1)
+        saida.append(([(v, e) for e in ((0, 1, 2) if par % 2 else (0, 2, 1))], tuple(lados)))
+    return saida
+
+
+chanfro_caixa = monta_chanfro()
+
+
+def casca_convexa(pontos):
+    bm = bmesh.new()
+    vs = [bm.verts.new(p) for p in pontos]
+    bm.verts.index_update()
+    out = bmesh.ops.convex_hull(bm, input=vs)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    faces = []
+    for f in bm.faces:
+        q = [v.index for v in f.verts]
+        i = q.index(min(q))
+        faces.append(q[i:] + q[:i])
+    usados = sorted({i for q in faces for i in q})
+    ordem = {v: i for i, v in enumerate(usados)}
+    pts = [vs[i].co.copy() for i in usados]
+    bm.free()
+    return pts, [[ordem[i] for i in q] for q in sorted(faces)]
+
+
 def turn(yaw=0, pitch=0, roll=0):
     a, b, c = math.radians(yaw), math.radians(pitch), math.radians(roll)
     y = Matrix(((math.cos(a), 0, math.sin(a)), (0, 1, 0), (-math.sin(a), 0, math.cos(a))))
@@ -89,6 +126,9 @@ def turn(yaw=0, pitch=0, roll=0):
 
 
 def at(x, y, z, yaw=0, pitch=0, roll=0, scale=1.0):
+    if pitch == 0 and roll == 0 and scale == 1.0:
+        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        return Matrix(((c + 0.0, 0, s + 0.0, x + 0.0), (0, 1, 0, y + 0.0), (0.0 - s, 0, c + 0.0, z + 0.0), (0, 0, 0, 1)))
     return Matrix.Translation((x, y, z)) @ turn(yaw, pitch, roll) @ Matrix.Scale(scale, 4)
 
 
@@ -147,25 +187,23 @@ class Kit:
         h = (s[0] / 2, s[1] / 2, s[2] / 2)
         corners = [(x * h[0], y * h[1], z * h[2]) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
         if solid: self.solid(self.m @ local, corners)
-        vs = [self.bm.verts.new(self.m @ local @ Vector(p)) for p in corners]
-        quads = [((0, 1, 3, 2), color), ((4, 6, 7, 5), color), ((0, 4, 5, 1), bottom or color), ((2, 3, 7, 6), top or color), ((0, 2, 6, 4), color), ((1, 5, 7, 3), color)]
-        faces = []
-        for q, c2 in quads:
-            f = self.bm.faces.new([vs[i] for i in q])
-            f.material_index = self.slot(c2)
-            faces.append(f)
-        self.closed(faces)
-        if bevel > 0:
-            edges = list({e for f in faces for e in f.edges})
-            bmesh.ops.bevel(self.bm, geom=edges, offset=min(bevel, min(h) * 0.9), segments=1, profile=0.6, affect='EDGES', clamp_overlap=True, material=-1)
+        m = self.m @ local
+        cores = [self.slot(q) for q in (color, color, bottom or color, top or color, color, color)]
+        vira = m.determinant() < 0
+        novo, face = self.bm.verts.new, self.bm.faces.new
+        corte = min(bevel, min(h) * 0.9)
+        if corte <= 0:
+            vs = [novo(m @ Vector(p)) for p in corners]
+            for q, i in zip(lados_caixa, cores): face([vs[v] for v in (q[::-1] if vira else q)]).material_index = i
+            return
+        tira = [max(0.0, h[i] - corte / max(1e-9, m.col[i].to_3d().length)) for i in range(3)]
+        vs = {(v, e): novo(m @ Vector([corners[v][i] if i == e else math.copysign(tira[i], corners[v][i]) for i in range(3)])) for v in range(8) for e in range(3)}
+        for q, i in chanfro_caixa: face([vs[v] for v in (q[::-1] if vira else q)]).material_index = min(cores[j] for j in i)
 
     def hull(self, points, color, solid=False):
-        vs = [self.bm.verts.new(self.m @ Vector(p)) for p in points]
-        out = bmesh.ops.convex_hull(self.bm, input=vs)
-        faces = [g for g in out['geom'] if isinstance(g, bmesh.types.BMFace)]
-        for f in faces: f.material_index = self.slot(color)
-        bmesh.ops.delete(self.bm, geom=list({g for g in out['geom_interior'] + out['geom_unused'] if isinstance(g, bmesh.types.BMVert) and g.is_valid}), context='VERTS')
-        self.closed([f for f in faces if f.is_valid])
+        pts, faces = casca_convexa([self.m @ Vector(p) for p in points])
+        vs = [self.bm.verts.new(p) for p in pts]
+        for q in faces: self.bm.faces.new([vs[i] for i in q]).material_index = self.slot(color)
         if solid: self.solid(self.m, points)
 
     def rings(self, rings, colors, caps=(True, True), smooth=False, inside_out=False, closed=True):
@@ -318,15 +356,9 @@ def ramp(k, a, b, width, color, t=0.1):
 def solids_to_objects():
     bpy.context.view_layer.update()
     for i, points in enumerate(Kit.solids):
-        bm = bmesh.new()
-        vs = [bm.verts.new(flip @ Vector(p)) for p in points]
-        out = bmesh.ops.convex_hull(bm, input=vs)
-        junk = {g for g in out['geom_interior'] + out['geom_unused'] if isinstance(g, bmesh.types.BMVert)}
-        bmesh.ops.delete(bm, geom=[v for v in junk if v.is_valid], context='VERTS')
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         mesh = bpy.data.meshes.new('solido;%d' % i)
-        bm.to_mesh(mesh)
-        bm.free()
+        pts, faces = casca_convexa([flip @ Vector(p) for p in points])
+        mesh.from_pydata(pts, [], faces)
         mesh.materials.append(swatch('White'))
         obj = bpy.data.objects.new('solido;%d' % i, mesh)
         obj.hide_render = True

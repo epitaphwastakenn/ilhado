@@ -17,7 +17,8 @@ def separa(partes, afasta=0.014):
     faces = [(p, i) for p in partes if p.campos[0] != 'solido' for i in range(len(p.tris))]
     if not faces: return
     T = np.array([p.pontos[p.tris[i]] for p, i in faces])
-    cor = np.array([hash(p.cores[p.cor[p.tris[i, 0]]]) for p, i in faces])
+    tons = {}
+    cor = np.array([tons.setdefault(p.cores[p.cor[p.tris[i, 0]]], len(tons)) for p, i in faces])
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
     n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
     for _ in range(12):

@@ -109,14 +109,14 @@ class Peca:
         em = self.camada(em)
         linhas.append(linhas[0])
         faces = self.aneis(linhas, cor, (False, False), liso, em)
-        bmesh.ops.remove_doubles(em.bm, verts=list({v for f in faces for v in f.verts}), dist=1e-5)
+        bmesh.ops.remove_doubles(em.bm, verts=list(dict.fromkeys(v for f in faces for v in f.verts)), dist=1e-5)
         em.closed(faces)
         return faces
 
     def laco(self, linhas, cor, liso=False, em='k'):
         em = self.camada(em)
         faces = self.aneis(list(linhas) + [linhas[0]], cor, (False, False), liso, em)
-        bmesh.ops.remove_doubles(em.bm, verts=list({v for f in faces for v in f.verts}), dist=1e-5)
+        bmesh.ops.remove_doubles(em.bm, verts=list(dict.fromkeys(v for f in faces for v in f.verts)), dist=1e-5)
         em.closed(faces)
         return faces
 

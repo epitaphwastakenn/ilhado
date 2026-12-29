@@ -196,7 +196,7 @@ class Obra:
 
     def cheio(self, x, y, z, menos=None):
         for c in self.corpos:
-            v = at(c.x, c.y0, c.z, c.yaw).inverted() @ Vector((x, y, z))
+            v = c.volta @ Vector((x, y, z))
             t = c.em(v.x, v.y, v.z)
             if t > 0: return c, t
         return None

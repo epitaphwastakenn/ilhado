@@ -73,12 +73,19 @@ def confere_telhados(o):
     T, nomes = triangulos_fora_do_telhado()
     baixo, alto = T.min(axis=1), T.max(axis=1)
     arvore = BVHTree.FromPolygons([tuple(p) for p in T.reshape(-1, 3)], [(i, i + 1, i + 2) for i in range(0, len(T) * 3, 3)])
-    furos = {}
+    furos, vizinhas, lado_celula = {}, {}, 8.0
+
+    def celula(i, j):
+        if (i, j) not in vizinhas: vizinhas[i, j] = np.where((baixo[:, 0] <= (i + 1) * lado_celula) & (alto[:, 0] >= i * lado_celula) & (baixo[:, 2] <= (j + 1) * lado_celula) & (alto[:, 2] >= j * lado_celula))[0]
+        return vizinhas[i, j]
     for pol in aguas_feitas:
         n = (pol[1] - pol[0]).cross(pol[2] - pol[0]).normalized()
         if n.y < 0: continue
         P = np.array([tuple(p) for p in pol])
-        perto = np.where((baixo <= P.max(axis=0)).all(axis=1) & (alto >= P.min(axis=0)).all(axis=1))[0]
+        a, b = P.min(axis=0), P.max(axis=0)
+        celulas = [celula(i, j) for i in range(math.floor(a[0] / lado_celula), math.floor(b[0] / lado_celula) + 1) for j in range(math.floor(a[2] / lado_celula), math.floor(b[2] / lado_celula) + 1)]
+        perto = celulas[0] if len(celulas) == 1 else np.unique(np.concatenate(celulas))
+        perto = perto[(baixo[perto] <= b).all(axis=1) & (alto[perto] >= a).all(axis=1)]
         if not len(perto): continue
         H = (T[perto] - P[0]) @ np.array(tuple(n))
         for i, h in zip(perto[(H.max(axis=1) > sobra_telha) & (H.min(axis=1) < 0)], H[(H.max(axis=1) > sobra_telha) & (H.min(axis=1) < 0)]):

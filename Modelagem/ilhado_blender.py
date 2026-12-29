@@ -1,4 +1,5 @@
 import bpy, math, os, re, struct
+import numpy as np
 from mathutils import Matrix, Vector
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,44 @@ def reset():
 
 def to_unity(v):
     return (-v[0], v[2], -v[1])
+
+
+def junta_malha(obj):
+    graph = bpy.context.evaluated_depsgraph_get()
+    evaluated = obj.evaluated_get(graph)
+    mesh = evaluated.to_mesh()
+    mesh.calc_loop_triangles()
+    pivot = obj.matrix_world.translation.copy()
+    place = np.array(Matrix.Translation(-pivot) @ obj.matrix_world)
+    turn = np.array(obj.matrix_world.to_3x3().inverted_safe().transposed())
+    names = [slot.material.name.split('.')[0] if slot.material else 'White' for slot in evaluated.material_slots] or ['White']
+    n, t = len(mesh.vertices), len(mesh.loop_triangles)
+    co, corners = np.empty(n * 3, np.float32), np.empty(len(mesh.loops) * 3, np.float32)
+    verts, loops, paint = np.empty(t * 3, np.int32), np.empty(t * 3, np.int32), np.empty(t, np.int32)
+    mesh.vertices.foreach_get('co', co)
+    mesh.corner_normals.foreach_get('vector', corners)
+    mesh.loop_triangles.foreach_get('vertices', verts)
+    mesh.loop_triangles.foreach_get('loops', loops)
+    mesh.loop_triangles.foreach_get('material_index', paint)
+    evaluated.to_mesh_clear()
+    if obj.matrix_world.determinant() < 0: verts, loops = verts.reshape(-1, 3)[:, ::-1].ravel(), loops.reshape(-1, 3)[:, ::-1].ravel()
+    used = sorted({names[i] for i in np.unique(np.minimum(paint, len(names) - 1))})
+    color = np.repeat(np.array([used.index(q) if q in used else 0 for q in names], np.int64)[np.minimum(paint, len(names) - 1)], 3)
+    normal = corners.reshape(-1, 3)[loops].astype(np.float64) @ turn.T
+    normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-20)[:, None]
+    grid = np.rint(normal * 1000).astype(np.int64) + 1024
+    key = verts.astype(np.int64) << 32 | grid[:, 0] << 21 | grid[:, 1] << 10
+    _, first, back = np.unique(np.column_stack((key, grid[:, 2] << 32 | color)), axis=0, return_index=True, return_inverse=True)
+    order = np.argsort(first)
+    place_of = np.empty(len(order), np.int32)
+    place_of[order] = np.arange(len(order), dtype=np.int32)
+    first = first[order]
+    point = co.reshape(-1, 3)[verts[first]].astype(np.float64) @ place[:3, :3].T + place[:3, 3]
+    rows = np.zeros(len(first), np.dtype([('p', '<f4', 3), ('n', '<f4', 3), ('c', '<i4')]))
+    rows['p'] = np.column_stack((-point[:, 0], point[:, 2], -point[:, 1]))
+    rows['n'] = np.column_stack((-normal[first, 0], normal[first, 2], -normal[first, 1]))
+    rows['c'] = color[first]
+    return pivot, used, rows, place_of[back.ravel()].astype('<i4')
 
 
 def gather(obj, bones):
@@ -99,6 +138,13 @@ def export(name, objects=None):
             continue
         rig = next((m.object for m in obj.modifiers if m.type == 'ARMATURE' and m.object), None)
         bones = {bone.name: i for i, bone in enumerate(rig.data.bones)} if rig else ({g.name: g.index for g in obj.vertex_groups} if obj.get('pele') else None)
+        if bones is None:
+            pivot, used, rows, triangles = junta_malha(obj)
+            out.extend(struct.pack('<3f', *to_unity(pivot)) + struct.pack('<iiii', len(rows), len(triangles), len(used), 0))
+            for color in used: text(color)
+            out.extend(rows.tobytes() + triangles.tobytes())
+            total += len(triangles) // 3
+            continue
         pivot, points, normals, colors, weights, triangles = gather(obj, bones)
         used = sorted(set(colors))
         out.extend(struct.pack('<3f', *to_unity(pivot)) + struct.pack('<iiii', len(points), len(triangles), len(used), len(bones) if bones else 0))

@@ -2,8 +2,8 @@ import json, math, os, sys, time
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import breadth_first_order, connected_components
-from ABISMO_leitor import cruzam, le, raiz
-from MATERIA import de_cor
+from ABISMO_leitor import le, raiz
+from OFICINA_planos import zfight
 
 passo, raio, altura, degrau, pulo, folga = 0.15, 0.38, 1.8, 0.45, 1.15, 2.05
 vertical = 400.0
@@ -170,21 +170,19 @@ class Mapa:
         de, para, tipo = [], [], []
         for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             col = (i + di) * self.nz + j + dj
-            teto_meu = self.teto[k]
             a = np.searchsorted(chave, col * vertical + self.h[k] - (50 if self.relevo else 30))
+            s = np.arange(n)
             for volta in range(12 if self.relevo else 6):
-                q = a + volta
-                ok = q < n
-                q = np.minimum(q, n - 1)
-                alvo = ordem[q]
-                ok &= self.c[k[alvo]] == col
-                d = self.h[k[alvo]] - self.h[k]
-                ok &= d <= pulo
-                ok &= np.where(d > 0, teto_meu - self.h[k[alvo]] > alto - 0.02, self.teto[k[alvo]] - self.h[k] > alto - 0.02)
-                s = np.where(ok)[0]
-                de.append(s)
-                para.append(alvo[s])
-                tipo.append(np.where(np.abs(d[s]) <= degrau, 0, np.where(d[s] > 0, 1, 2)))
+                s = s[a[s] + volta < n]
+                alvo = ordem[a[s] + volta]
+                fica = self.c[k[alvo]] == col[s]
+                s, alvo = s[fica], alvo[fica]
+                if not len(s): break
+                d = self.h[k[alvo]] - self.h[k[s]]
+                ok = (d <= pulo) & np.where(d > 0, self.teto[k[s]] - self.h[k[alvo]] > alto - 0.02, self.teto[k[alvo]] - self.h[k[s]] > alto - 0.02)
+                de.append(s[ok])
+                para.append(alvo[ok])
+                tipo.append(np.where(np.abs(d[ok]) <= degrau, 0, np.where(d[ok] > 0, 1, 2)))
         return np.concatenate(de), np.concatenate(para), np.concatenate(tipo), n
 
     def pocos(self, agua, saidas):
@@ -314,71 +312,6 @@ class Mapa:
         self.k, self.a_pe, self.tudo = k, a_pe, tudo
         print('%s: %d solidos em colunas de %.2f m, %.0f m2 andaveis, %.1f s' % (self.nome, sum(p.campos[0] == 'solido' for p in self.partes), passo, a_pe.sum() * passo * passo, time.time() - t0))
         return saida
-
-
-cores_z = {}
-
-
-treme = 0.0015
-
-
-def zfight(partes, minimo=0.02, miudo=0.005):
-    chaves, dados = [], []
-    P, N, C, D, F = [], [], [], [], []
-    for n, p in enumerate(partes):
-        if p.campos[0] not in ('malha', 'brilho', 'vidro', 'cristal', 'vitral', 'agua') or not len(p.tris): continue
-        P.append(p.pontos[p.tris])
-        for c in p.cores: cores_z.setdefault(c, len(cores_z))
-        nomes = np.array([cores_z[c] for c in p.cores])
-        C.append(nomes[p.cor[p.tris[:, 0]]])
-        presa = [c in de_cor and '.' not in p.campos[1] for c in p.cores]
-        F.append(np.full(len(p.tris), '.moveis' in p.campos[1]))
-        D.append(np.array(presa)[p.cor[p.tris[:, 0]]])
-    T, C, D = np.concatenate(P), np.concatenate(C), np.concatenate(D)
-    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
-    A = np.linalg.norm(n, axis=1)
-    ok = A > 0.004
-    F = np.concatenate(F)[ok]
-    T, C, D, n = T[ok], C[ok], D[ok], n[ok] / A[ok, None]
-    d, M, L = np.einsum('ij,ij->i', n, T[:, 0]), T.mean(axis=1), A[ok] / 2
-    ruins = []
-    for desl in (0.0, 0.5):
-        k = np.column_stack((np.round(n, 2), np.floor(d / 0.004 + desl)))
-        _, inv, cont = np.unique(k, axis=0, return_inverse=True, return_counts=True)
-        inv = inv.ravel()
-        ordem_, inicio = np.argsort(inv, kind='stable'), np.concatenate(([0], np.cumsum(cont)))
-        for g in np.where(cont > 1)[0]:
-            q = ordem_[inicio[g]:inicio[g + 1]]
-            if len(set(C[q])) < 2: q = q[L[q] >= 0.12]
-            if len(q) < 2: continue
-            eixo = np.argmax(np.abs(n[q[0]]))
-            uv = [a for a in range(3) if a != eixo]
-            t = T[q][:, :, uv]
-            a, b = t.min(axis=1), t.max(axis=1)
-            ordem = np.argsort(a[:, 0])
-            for s, i in enumerate(ordem):
-                fim = np.searchsorted(a[ordem, 0], b[i, 0] - 0.03)
-                v = ordem[s + 1:fim]
-                v = v[(a[v, 1] < b[i, 1] - 0.03) & (b[v, 1] > a[i, 1] + 0.03)]
-                if not len(v): continue
-                w, igual = q[v], C[q[v]] == C[q[i]]
-                desenho = D[q[v]] & D[q[i]]
-                longe = np.maximum(np.abs((M[w] - T[q[i], 0]) @ n[q[i]]), np.abs(np.einsum('ij,ij->i', M[q[i]] - T[w, 0], n[w])))
-                bom = (longe < 0.006) & ~(igual & (desenho | (longe > treme) | (np.minimum(L[w], L[q[i]]) < 0.12)))
-                for j, mesma, vao in zip(v[bom], igual[bom], longe[bom]):
-                    r = cruzam(t[i], t[j])
-                    if mesma and r < 0.12: continue
-                    if r > (miudo if vao < treme and not F[q[i]] and not F[q[j]] and n[q[i], 1] > -0.95 else minimo): ruins.append((round(float(r), 3), tuple(float(w) for w in np.round(T[q[i]].mean(axis=0), 1)), '/'.join(list(cores_z)[C[q[w]]] for w in (i, j))))
-    soma = {}
-    for t, p, _ in ruins: soma[tuple(round(v / 0.7) for v in p)] = soma.get(tuple(round(v / 0.7) for v in p), 0.0) + t
-    ruins = [q for q in ruins if q[0] > minimo or soma[tuple(round(v / 0.7) for v in q[1])] > 0.05]
-    vistos, limpo = set(), []
-    for r, p, cor in sorted(ruins, reverse=True):
-        c = tuple(round(v * 2) for v in p)
-        if c not in vistos:
-            vistos.add(c)
-            limpo.append((r, p, cor))
-    return limpo
 
 
 def raso(partes, agua):
