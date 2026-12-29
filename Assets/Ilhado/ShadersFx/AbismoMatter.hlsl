@@ -20,14 +20,18 @@ SAMPLER(sampler_BaseMap);
 TEXTURE2D_ARRAY(_Detail);
 SAMPLER(sampler_Detail);
 
-static const float matterSpan[16] = { 4.0, 4.0, 6.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 6.0, 4.8, 4.0, 4.0, 4.0, 4.0, 4.0 };
+static const float matterSpan[25] = { 4.0, 4.0, 6.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 6.0, 4.8, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0 };
 
 struct MatterInput
 {
     float4 positionOS : POSITION;
+    #if defined(MATTER_PACKED)
+    float4 normalOS : NORMAL;
+    #else
     float3 normalOS : NORMAL;
-    float2 uv : TEXCOORD0;
     float2 plan : TEXCOORD1;
+    #endif
+    float2 uv : TEXCOORD0;
     float4 trait : COLOR;
 };
 
@@ -41,17 +45,47 @@ struct MatterVaryings
     nointerpolation half2 trait : TEXCOORD4;
 };
 
+#if defined(MATTER_PACKED)
+float2 MatterPlan(float3 place, float4 facing, uint4 trait, out half tone, out half weather)
+{
+    float angle = (float(trait.a) * 255.0 + floor(facing.w * 127.0 + 127.5)) * (6.28318530718 / 65280.0);
+    float3 across = float3(cos(angle), 0.0, sin(angle));
+    bool flat = (trait.b & 1u) != 0u;
+    float3 along = flat ? float3(-across.z, 0.0, across.x) : normalize(cross(facing.xyz, across));
+    float2 plan = float2(dot(place, across), dot(place, along));
+    if ((trait.b & 2u) != 0u) plan = float2(plan.y, -plan.x);
+    tone = half(trait.g / 255.0);
+    weather = half((trait.b >> 2) / 63.0);
+    if (trait.r == 16u || trait.r == 17u)
+    {
+        plan.y -= tone * 0.5;
+        tone = 0.502;
+    }
+    else if (trait.g != 128u) plan += float2((float(trait.g) - 92.0) * 0.0973, frac((float(trait.g) - 92.0) * 0.618) * 4.0);
+    return plan;
+}
+#endif
+
 MatterVaryings MatterVert(MatterInput v)
 {
     MatterVaryings o;
     o.positionWS = TransformObjectToWorld(v.positionOS.xyz);
     o.positionCS = TransformWorldToHClip(o.positionWS);
-    half3 normal = half3(TransformObjectToWorldNormal(v.normalOS));
+    half3 normal = half3(TransformObjectToWorldNormal(v.normalOS.xyz));
     o.normalWS = half4(normal, v.positionOS.y);
     half layer = half(floor(v.trait.r * 255.0 + 0.5));
-    o.plan = float4(v.plan / matterSpan[(int)layer], v.plan / 23.0);
-    o.color = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, v.uv, 0).rgb * _BaseColor.rgb * half(1.0 + (v.trait.g - 0.5) * 0.62);
-    o.trait = half2(layer, v.trait.b);
+    #if defined(MATTER_PACKED)
+    half tone;
+    half weather;
+    float2 plan = MatterPlan(v.positionOS.xyz, v.normalOS, uint4(v.trait * 255.0 + 0.5), tone, weather);
+    #else
+    float2 plan = v.plan;
+    half tone = v.trait.g;
+    half weather = v.trait.b;
+    #endif
+    o.plan = float4(plan / matterSpan[(int)layer], plan / 23.0);
+    o.color = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, v.uv, 0).rgb * _BaseColor.rgb * half(1.0 + (tone - 0.5) * 0.62);
+    o.trait = half2(layer, weather);
     return o;
 }
 
@@ -86,7 +120,7 @@ float3 _LightPosition;
 float4 MatterShadowVert(MatterInput v) : SV_POSITION
 {
     float3 positionWS = TransformObjectToWorld(v.positionOS.xyz);
-    float3 normalWS = TransformObjectToWorldNormal(v.normalOS);
+    float3 normalWS = TransformObjectToWorldNormal(v.normalOS.xyz);
     #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
     float3 direction = normalize(_LightPosition - positionWS);
     #else

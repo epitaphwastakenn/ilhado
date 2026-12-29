@@ -176,12 +176,12 @@ namespace Ilhado
 
         void DigPieces(PoiGenerator pois)
         {
-            if (biome != Biome.Cavern || pois == null) return;
+            if (pois == null) return;
             IReadOnlyList<PoiSite> sites = pois.siteList;
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
-                GameObject piece = AbismoLibrary.Choose(site.layout, site.seed, terrainShape.cavernMirrored);
+                GameObject piece = site.piece.Length > 0 ? AbismoLibrary.PieceFor(site.piece) : biome == Biome.Cavern ? AbismoLibrary.Choose(site.layout, site.seed, terrainShape.cavernMirrored) : null;
                 if (piece == null) continue;
                 AbismoSet set = piece.GetComponent<AbismoSet>();
                 if (set == null) continue;

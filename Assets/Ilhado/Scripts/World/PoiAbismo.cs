@@ -20,6 +20,13 @@ namespace Ilhado
             b.Frame(site.info.position, site.yaw);
         }
 
+        public static IEnumerator<LoadPause> Raise(PoiBuild b, PoiSite site, PoiGenerator owner)
+        {
+            PoiLayouts.Home(b, site);
+            yield return LoadPause.Run(Furnish(b, owner, AbismoLibrary.PieceFor(site.piece), site.info.position, site.yaw, 0));
+            b.Frame(site.info.position, site.yaw);
+        }
+
         public static IEnumerator<LoadPause> Furnish(PoiBuild b, PoiGenerator owner, GameObject prefab, Vector3 position, float yaw, int depth)
         {
             b.Frame(position, yaw);
@@ -37,7 +44,7 @@ namespace Ilhado
             for (int i = 0; i < set.posts.Length; i++)
             {
                 AbismoSet.Spot post = set.posts[i];
-                AbismoPlaces.posts.Add(new AbismoPost { enemyId = post.kind, position = b.World(post.position), yaw = b.yaw + post.yaw, leash = post.size.x > 0.5f ? post.size.x : 24f, poi = b.poiIndex });
+                AbismoPlaces.posts.Add(new AbismoPost { enemyId = PieceLocals.Enemy(owner.plannedMap, post.kind, i), position = b.World(post.position), yaw = b.yaw + post.yaw, leash = post.size.x > 0.5f ? post.size.x : 24f, poi = b.poiIndex });
             }
             for (int i = 0; i < set.papers.Length; i++)
             {
@@ -48,6 +55,7 @@ namespace Ilhado
             for (int i = 0; i < set.fires.Length; i++) Fire(b, owner, set.fires[i]);
             for (int i = 0; i < set.banners.Length; i++) BannerCloth.Hang(b.root, b.World(set.banners[i].position), b.yaw + set.banners[i].yaw, set.banners[i].kind, set.banners[i].size, owner.material);
             for (int i = 0; i < set.traders.Length; i++) owner.SetTraderSpot(b.World(set.traders[i].position), b.yaw + set.traders[i].yaw);
+            PieceLocals.Bring(b, owner, set);
             for (int i = 0; i < set.solids.Length; i++) b.Obstacle(set.solids[i].position, set.solids[i].size.x);
             for (int i = 0; i < set.marks.Length; i++) Mark(b, set.marks[i]);
             for (int i = 0; i < set.hums.Length; i++) Hum(b, set.hums[i]);
@@ -163,7 +171,7 @@ namespace Ilhado
             for (int i = 0; i < set.crates.Length; i++)
             {
                 AbismoSet.Spot crate = set.crates[i];
-                owner.AddCrateSpot(b.poiIndex, b.World(crate.position), b.yaw + crate.yaw + 180f, crate.kind == "militar", TableOf(crate.kind));
+                owner.AddCrateSpot(b.poiIndex, b.World(crate.position), b.yaw + crate.yaw + 180f, crate.kind == "militar", PieceLocals.Table(owner.plannedMap, crate.kind));
             }
             for (int i = 0; i < set.rooms.Length; i++)
             {
@@ -192,6 +200,12 @@ namespace Ilhado
                 case "vila": return "crate_vila";
                 case "medica": return "crate_pharmacy";
                 case "militar": return "military";
+                case "farmacia": return "crate_pharmacy";
+                case "mercado": return "crate_market";
+                case "roupas": return "crate_clothing";
+                case "policia": return "crate_police";
+                case "ferramentas": return "crate_tools";
+                case "arsenal": return "crate_armory";
                 default: return null;
             }
         }

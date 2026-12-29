@@ -341,5 +341,5 @@ def uma(nome, pasta='ABISMO/', mostra=14):
 
 
 if __name__ == '__main__':
-    pasta = 'DEADZONE/' if '-zona' in sys.argv else 'ABISMO/'
+    pasta = 'DEADZONE/' if '-zona' in sys.argv else os.environ.get('PASTA', 'ABISMO') + '/'
     sys.exit(min(1, sum(uma(n, pasta) for n in sys.argv[1:] if not n.startswith('-'))))

@@ -9,6 +9,7 @@ namespace Ilhado
         {
             b.Frame(site.info.position, site.yaw);
             Driveways(b, site, owner);
+            if (site.piece.Length > 0) return PoiAbismo.Raise(b, site, owner);
             if (b.biome == Biome.Cavern && PoiCavern.TrySteps(b, site, owner, out IEnumerator<LoadPause> cavern)) return cavern;
             switch (site.info.kind)
             {

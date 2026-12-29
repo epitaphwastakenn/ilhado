@@ -358,7 +358,7 @@ class Obra:
         with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, covas=self.covas, agua=getattr(self, 'agua', None), erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
-        if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta == 'ABISMO/' else ()))])
+        if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta != 'DEADZONE/' else ()))])
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
         if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 

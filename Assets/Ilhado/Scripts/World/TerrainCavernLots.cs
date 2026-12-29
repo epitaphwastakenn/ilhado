@@ -100,7 +100,7 @@ namespace Ilhado
                 beachHeight = terrainShape.beachHeight;
                 paintNoise = new WorldNoise(WorldNoise.Combine(worldSeed, 303));
                 ConfigureGrid(map.size);
-                yield return LoadPause.Run(AbismoLibrary.Prepare());
+                yield return LoadPause.Run(AbismoLibrary.Prepare(biome, worldGeneration));
                 yield return LoadPause.Work(() => BuildHeights(worldSeed));
                 yield return LoadPause.Try(pois.PlanSteps(map, seed, this));
                 yield return LoadPause.Work(() =>

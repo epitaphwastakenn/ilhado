@@ -14,6 +14,7 @@ namespace Ilhado
         {
             public Vector3 position;
             public uint normal;
+            public uint trait;
             public uint paint;
         }
 
@@ -21,6 +22,7 @@ namespace Ilhado
         {
             new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
             new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
             new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm16, 2)
         };
 
@@ -77,7 +79,9 @@ namespace Ilhado
                 kit.normals.CopyTo(directions);
                 kit.uvs.CopyTo(tones);
                 kit.indices.CopyTo(sources);
-                work = Task.Run(() => Prepare(points, corners / 3, cell, sizes, positions, directions, tones, sources));
+                MatterSkin skin = kit.matter;
+                float floor = kit.floor;
+                work = Task.Run(() => Prepare(points, corners / 3, cell, sizes, positions, directions, tones, sources, skin, floor));
             }
 
             public int count => work.Result.Count;
@@ -100,6 +104,8 @@ namespace Ilhado
             if (indices.Count >= 3) new Packing(this, name, cell, sizes).Finish(output);
         }
 
+        public Mesh Pack(string name) => new Packing(this, name, 0f, null).Take(0);
+
         static List<Piece> Prepare(
             int points,
             int count,
@@ -108,12 +114,17 @@ namespace Ilhado
             Vector3[] positions,
             Vector3[] directions,
             Vector2[] tones,
-            int[] sources)
+            int[] sources,
+            MatterSkin skin,
+            float floor)
         {
             int[] order = Stash<int>.Rent(count);
-            int[] remap = Stash<int>.Rent(points);
             Packed[] raw = Stash<Packed>.Rent(points);
-            Compress(points, positions, directions, tones, raw, remap);
+            if (floor != 0f) for (int i = 0; i < points; i++) positions[i].y -= floor;
+            Compress(points, positions, directions, tones, raw);
+            if (skin != MatterSkin.None) points = Dress(points, count * 3, positions, tones, sources, skin, ref raw);
+            int[] remap = Stash<int>.Rent(points);
+            for (int i = 0; i < points; i++) remap[i] = -1;
             Stash<Vector3>.Return(positions);
             Stash<Vector3>.Return(directions);
             Stash<Vector2>.Return(tones);
@@ -132,7 +143,7 @@ namespace Ilhado
             return output;
         }
 
-        static void Compress(int count, Vector3[] positions, Vector3[] directions, Vector2[] tones, Packed[] raw, int[] remap)
+        static void Compress(int count, Vector3[] positions, Vector3[] directions, Vector2[] tones, Packed[] raw)
         {
             var normal = new Vector3(float.NaN, 0f, 0f);
             var uv = new Vector2(float.NaN, 0f);
@@ -153,7 +164,6 @@ namespace Ilhado
                     paint = Short(uv.x) | Short(uv.y) << 16;
                 }
                 raw[i] = new Packed { position = positions[i], normal = facing, paint = paint };
-                remap[i] = -1;
             }
         }
 
@@ -228,7 +238,7 @@ namespace Ilhado
                         for (int back = size - 1; back >= 0 && back >= size - weldWindow; back--)
                         {
                             ref Packed near = ref points[back];
-                            if (near.position.x != point.position.x || near.position.y != point.position.y || near.position.z != point.position.z || near.normal != point.normal || near.paint != point.paint) continue;
+                            if (near.position.x != point.position.x || near.position.y != point.position.y || near.position.z != point.position.z || near.normal != point.normal || near.paint != point.paint || near.trait != point.trait) continue;
                             target = back;
                             break;
                         }

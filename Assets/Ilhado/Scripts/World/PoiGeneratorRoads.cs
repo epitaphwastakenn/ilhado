@@ -29,7 +29,9 @@ namespace Ilhado
                 surface.Weave(ribbon.vertices.ToArray(), ribbon.normals.ToArray(), ribbon.uvs.ToArray(), ribbon.indices.ToArray(), Vector3.zero);
             });
             plan.Advance();
-            Material skin = material != null ? material : terrain.terrainMaterial;
+            Material skin = Skin();
+            skinFloor = 0f;
+            Dress(surface, skin, MatterSkin.Road);
             yield return LoadPause.Run(ShowPieces(roads.transform, surface, skin, "Pista", false));
             plan.Advance();
             yield return LoadPause.Run(terrain.AddRoadColliders(roads.transform, ribbon.solidVertices, ribbon.solidIndices));
@@ -38,6 +40,7 @@ namespace Ilhado
             build.Frame(Vector3.zero, 0f);
             yield return LoadPause.Run(RoadDressing.Build(build, network, sites));
             yield return LoadPause.slice;
+            Dress(build.kit, skin, MatterSkin.Soft);
             yield return LoadPause.Run(ShowPieces(roads.transform, build.kit, skin, "Beira", true));
             plan.Advance();
             yield return LoadPause.Run(ShowPieces(roads.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false));
@@ -59,7 +62,15 @@ namespace Ilhado
             build.Begin(this, terrain, -1, map.biome, WorldNoise.Combine(terrain.seed, 60611), ends.transform);
             build.Frame(Vector3.zero, 0f);
             if (RoadOldEnds.Build(build, terrain, sites) == 0) return;
-            LoadRun.Finish(ShowPieces(ends.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Ponta", false));
+            LoadRun.Finish(ShowPieces(ends.transform, build.kit, Dressed(build.kit, MatterSkin.Road), "Ponta", false));
+        }
+
+        Material Dressed(MeshKit kit, MatterSkin worn)
+        {
+            Material skin = Skin();
+            skinFloor = 0f;
+            Dress(kit, skin, worn);
+            return skin;
         }
 
         IEnumerator<LoadPause> ShowPieces(Transform parent, MeshKit kit, Material pieceMaterial, string pieceName, bool shadows)

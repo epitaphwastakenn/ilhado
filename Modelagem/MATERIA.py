@@ -1,6 +1,6 @@
 import random
 
-camadas = ('liso', 'cantaria', 'pedrona', 'laje', 'bloco', 'reboco', 'tabuas', 'veio', 'telha', 'rocha', 'concreto', 'metal', 'tijolo', 'azulejo', 'palha', 'tecido')
+camadas = ('liso', 'cantaria', 'pedrona', 'laje', 'bloco', 'reboco', 'tabuas', 'veio', 'telha', 'rocha', 'concreto', 'metal', 'tijolo', 'azulejo', 'palha', 'tecido', 'barro', 'ardosia', 'asfalto', 'calcada', 'pintada', 'zinco', 'adobe', 'tora', 'neve')
 periodo = {'cantaria': 4.0, 'pedrona': 6.0}
 de_cor = {'CastleStone': 'cantaria', 'CastleStoneLight': 'cantaria', 'CastleStoneDark': 'pedrona', 'CavernRockLight': 'pedrona'}
 

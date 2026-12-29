@@ -22,7 +22,7 @@ namespace Ilhado
             save.importedFrom = save.gameVersion;
         }
 
-        public static bool IsNewer(WorldSave save) => save.saveFormat > currentFormat || save.worldGeneration > currentGeneration || save.version > WorldSave.currentVersion;
+        public static bool IsNewer(WorldSave save) => save.saveFormat > currentFormat || save.worldGeneration > PieceCatalog.newest || save.version > WorldSave.currentVersion;
 
         public static bool IsOlder(WorldSave save) => save.saveFormat < currentFormat;
 

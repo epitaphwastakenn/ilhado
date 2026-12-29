@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Ilhado
 {
-    public static class AbismoMatter
+    public static partial class AbismoMatter
     {
-        enum Layer : byte { Plain, Ashlar, BigStone, Slab, Block, Plaster, Planks, Grain, Shingle, Rock, Concrete, Metal, Brick, Tile, Straw, Cloth }
+        enum Layer : byte { Plain, Ashlar, BigStone, Slab, Block, Plaster, Planks, Grain, Shingle, Rock, Concrete, Metal, Brick, Tile, Straw, Cloth, ClayTile, Slate, Asphalt, Sidewalk, Painted, Zinc, Adobe, Log, Snow }
 
-        enum Family : byte { Other, Stone, DarkStone, Rock, Plaster, Wood, Roof, Straw, Concrete, Metal, Brick, Tile, Cloth, Vinyl }
+        enum Family : byte { Other, Stone, DarkStone, Rock, Plaster, Wood, Roof, Straw, Concrete, Metal, Brick, Tile, Cloth, Vinyl, Adobe, Painted, ClayRoof, SlateRoof, WoodRoof, Asphalt, Log, Snow, Paper }
 
         static readonly Dictionary<Vector2, Family> families = Families();
 
@@ -67,9 +68,9 @@ namespace Ilhado
             }
         }
 
-        static bool Loose(Layer layer) => layer == Layer.Block || layer == Layer.Grain || layer == Layer.Cloth || layer == Layer.Plain;
+        static bool Loose(Layer layer) => layer == Layer.Block || layer == Layer.Grain || layer == Layer.Cloth || layer == Layer.Plain || layer == Layer.Painted || layer == Layer.Log;
 
-        public static void Weave(List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles, bool shell, bool soft, bool mirrored, List<Vector2> plans, List<Color32> traits)
+        public static void Weave(List<Vector3> points, List<Vector3> normals, List<Vector2> uvs, List<int> triangles, bool shell, bool soft, bool mirrored, List<Vector2> plans, List<Color32> traits, bool town = false)
         {
             int sources = points.Count;
             var first = new int[sources];
@@ -110,9 +111,13 @@ namespace Ilhado
                     high = Vector2.Max(high, spot);
                 }
                 Vector2 span = high - low;
-                families.TryGetValue(uvs[triangles[t]], out Family family);
-                Layer layer = Pick(family, shell, soft, flat, !flat && (normal.y < -0.12f || normal.y > 0.3f), normal.y > 0.25f && !flat, span.y, Mathf.Min(span.x, span.y), Mathf.Max(span.x, span.y));
-                if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Planks && !(flat && shell && !step)))
+                (town ? townFamilies : families).TryGetValue(uvs[triangles[t]], out Family family);
+                bool vault = !flat && (normal.y < -0.12f || normal.y > 0.3f);
+                bool roof = normal.y > 0.25f && !flat;
+                float small = Mathf.Min(span.x, span.y);
+                float large = Mathf.Max(span.x, span.y);
+                Layer layer = town ? PickTown(family, shell, soft, flat, vault, roof, span.y, small, large) : Pick(family, shell, soft, flat, vault, roof, span.y, small, large);
+                if (span.y > span.x * 1.15f && (layer == Layer.Grain || layer == Layer.Painted || layer == Layer.Log || layer == Layer.Planks && !(flat && shell && !step)))
                 {
                     Vector3 held = across;
                     across = along;
@@ -124,8 +129,8 @@ namespace Ilhado
                 bool loose = Loose(layer);
                 bool square = Mathf.Abs(area - span.x * span.y) < 0.12f * span.x * span.y;
                 byte tone = (byte)(loose && square && family != Family.Other && family != Family.Cloth ? Mathf.RoundToInt(92f + luck * 72f) : 128);
-                Vector2 shift = loose && square ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
-                var key = (Vector3Int.RoundToInt(across * 200f), (byte)layer, loose ? tone : (byte)0);
+                Vector2 shift = Rowed(layer) ? new Vector2(0f, -low.y) : loose && square ? new Vector2(luck * 7f, luck * 131f % 4f) : Vector2.zero;
+                var key = (Vector3Int.RoundToInt(across * 200f), (byte)layer, loose ? tone : Rowed(layer) ? (byte)Mathf.RoundToInt(Mathf.Repeat(low.y, rowLength) * 400f) : (byte)0);
                 for (int c = 0; c < count; c++)
                 {
                     int source = triangles[t + c];
@@ -147,7 +152,7 @@ namespace Ilhado
                     }
                     else if (keys[source] == key) index = source;
                     plans[index] = new Vector2(Vector3.Dot(corner[c], across), Vector3.Dot(corner[c], along)) + shift;
-                    traits[index] = new Color32((byte)layer, tone, (byte)(shell ? 255 : 110), 255);
+                    traits[index] = new Color32((byte)layer, tone, (byte)(town && family == Family.Other ? 0 : shell ? 255 : 110), 255);
                     triangles[t + c] = index;
                 }
             }
@@ -247,8 +252,108 @@ namespace Ilhado
 
         public static void Paint(Mesh mesh, List<Vector2> plans, List<Color32> traits)
         {
-            mesh.SetUVs(1, plans);
-            mesh.SetColors(traits);
+            Compact(mesh, plans, traits);
+        }
+
+        struct Point
+        {
+            public Vector3 position;
+            public uint normal;
+            public Color32 trait;
+            public uint paint;
+            public Vector2 plan;
+        }
+
+        static readonly VertexAttributeDescriptor[] layout =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float16, 2),
+            new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 2)
+        };
+
+        const float placeGrain = 4096f;
+        const float planGrain = 1024f;
+
+        static Vector3 Snap(Vector3 point, float grain) => new Vector3(Mathf.Round(point.x * grain), Mathf.Round(point.y * grain), Mathf.Round(point.z * grain)) / grain;
+
+        static uint Signed(float value) => (uint)(Mathf.RoundToInt(Mathf.Clamp(value, -1f, 1f) * 127f) & 0xff);
+
+        static float Part(uint packed, int shift) => (sbyte)(byte)(packed >> shift) / 127f;
+
+        public static bool IsCompact(Mesh mesh) => mesh.vertexBufferCount == 1 && mesh.GetVertexBufferStride(0) == 32 && mesh.GetVertexAttributeFormat(VertexAttribute.Normal) == VertexAttributeFormat.SNorm8 && mesh.HasVertexAttribute(VertexAttribute.TexCoord1);
+
+        public static Mesh Merge(string name, CombineInstance[] parts, int count)
+        {
+            var points = new Point[count];
+            int corners = 0;
+            for (int i = 0; i < parts.Length; i++) corners += (int)parts[i].mesh.GetIndexCount(0);
+            var triangles = new int[corners];
+            int vertex = 0;
+            int corner = 0;
+            var low = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            Vector3 high = -low;
+            for (int p = 0; p < parts.Length; p++)
+            {
+                Matrix4x4 place = parts[p].transform;
+                using (Mesh.MeshDataArray data = Mesh.AcquireReadOnlyMeshData(parts[p].mesh))
+                {
+                    Unity.Collections.NativeArray<Point> source = data[0].GetVertexData<Point>(0);
+                    uint last = 0;
+                    uint turned = 0;
+                    for (int i = 0; i < source.Length; i++)
+                    {
+                        Point point = source[i];
+                        if (i == 0 || point.normal != last)
+                        {
+                            last = point.normal;
+                            Vector3 normal = place.MultiplyVector(new Vector3(Part(last, 0), Part(last, 8), Part(last, 16))).normalized;
+                            turned = Signed(normal.x) | Signed(normal.y) << 8 | Signed(normal.z) << 16;
+                        }
+                        point.normal = turned;
+                        point.position = place.MultiplyPoint3x4(point.position);
+                        low = Vector3.Min(low, point.position);
+                        high = Vector3.Max(high, point.position);
+                        points[vertex + i] = point;
+                    }
+                    if (data[0].indexFormat == IndexFormat.UInt16)
+                    {
+                        Unity.Collections.NativeArray<ushort> order = data[0].GetIndexData<ushort>();
+                        for (int i = 0; i < order.Length; i++) triangles[corner++] = vertex + order[i];
+                    }
+                    else
+                    {
+                        Unity.Collections.NativeArray<int> order = data[0].GetIndexData<int>();
+                        for (int i = 0; i < order.Length; i++) triangles[corner++] = vertex + order[i];
+                    }
+                    vertex += source.Length;
+                }
+            }
+            var bounds = new Bounds((low + high) * 0.5f, high - low);
+            var mesh = new Mesh { name = name, indexFormat = count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+            mesh.SetVertexBufferParams(count, layout);
+            mesh.SetVertexBufferData(points, 0, 0, count);
+            mesh.SetTriangles(triangles, 0, false);
+            mesh.bounds = bounds;
+            return mesh;
+        }
+
+        static void Compact(Mesh mesh, List<Vector2> plans, List<Color32> traits)
+        {
+            Vector3[] positions = mesh.vertices;
+            Vector3[] normals = mesh.normals;
+            Vector2[] uvs = mesh.uv;
+            Bounds bounds = mesh.bounds;
+            var points = new Point[positions.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                Vector3 normal = normals[i];
+                points[i] = new Point { position = Snap(positions[i], placeGrain), normal = Signed(normal.x) | Signed(normal.y) << 8 | Signed(normal.z) << 16, trait = traits[i], paint = Mathf.FloatToHalf(uvs[i].x) | (uint)Mathf.FloatToHalf(uvs[i].y) << 16, plan = Snap(plans[i], planGrain) };
+            }
+            mesh.SetVertexBufferParams(points.Length, layout);
+            mesh.SetVertexBufferData(points, 0, 0, points.Length);
+            mesh.bounds = bounds;
         }
     }
 }

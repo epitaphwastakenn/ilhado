@@ -46,6 +46,7 @@ namespace Ilhado
         bool relaxed;
         bool spare;
         bool forced;
+        float launchSlack = 1f;
 
         static bool Hub(PoiKind kind) => kind == PoiKind.Town || kind == PoiKind.Village || kind == PoiKind.Military || kind == PoiKind.Trader || kind == PoiKind.Castle;
 
@@ -93,6 +94,11 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 sites[i].gates.Clear();
+                if (sites[i].piece.Length > 0)
+                {
+                    FacePiece(sites[i]);
+                    continue;
+                }
                 if (sites[i].info.kind != PoiKind.Town && sites[i].info.kind != PoiKind.Village || sites[i].gateYaws != null) continue;
                 PlanStreets(sites[i]);
                 Orient(sites[i]);
@@ -220,7 +226,7 @@ namespace Ilhado
             LinkSpares();
             FinishStreets();
             Branches();
-            if (settings.biome == Biome.Cavern) OpenRest();
+            if (settings.biome == Biome.Cavern || settings.generation >= PieceCatalog.generation) OpenRest();
             network.Index();
             Publish();
         }
@@ -272,6 +278,11 @@ namespace Ilhado
         void Open(int index)
         {
             PoiSite site = sites[index];
+            if (site.piece.Length > 0)
+            {
+                OpenPiece(index);
+                return;
+            }
             if (site.gateYaws != null)
             {
                 OpenGates(index);
@@ -321,7 +332,7 @@ namespace Ilhado
             {
                 Vector2 step = point + outward * d;
                 int under = CellOf(step);
-                if (under < 0 || cellLine[under] != 0 || Mathf.Abs(terrain.GetHeight(step.x, step.y) - height) > 1.6f + d * 0.22f) break;
+                if (under < 0 || cellLine[under] != 0 || Mathf.Abs(terrain.GetHeight(step.x, step.y) - height) > (1.6f + d * 0.22f) * launchSlack) break;
                 smoothReach = d;
             }
             for (reach = 21f; reach >= 3f; reach -= 3f)
@@ -781,7 +792,7 @@ namespace Ilhado
         {
             PoiSite site = sites[port.site];
             if (site.streets != null) return;
-            if (site.gateYaws != null)
+            if (site.gateYaws != null || site.piece.Length > 0)
             {
                 if (!site.gates.Contains(port.point)) site.gates.Add(port.point);
                 return;
@@ -801,6 +812,11 @@ namespace Ilhado
             PoiSite site = sites[port.site];
             line.startLevel = port.level;
             line.startFlat = 10f;
+            if (site.piece.Length > 0)
+            {
+                PieceHead(site, port, line, points);
+                return;
+            }
             if (site.streets != null)
             {
                 StreetLine street = StreetOf(site, port.gate);
@@ -1340,6 +1356,11 @@ namespace Ilhado
                 PoiSite site = sites[i];
                 PoiKindSpec spec = Spec(site.info.kind, settings.biome);
                 if (Hub(site.info.kind) || spec.road == 0) continue;
+                if (site.piece.Length > 0)
+                {
+                    OpenPiece(i);
+                    continue;
+                }
                 if (site.gateYaws != null)
                 {
                     OpenGates(i);
@@ -1386,7 +1407,7 @@ namespace Ilhado
             }
             for (int i = 0; i < sites.Count; i++)
             {
-                if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind)) && !Reached(i)) Insist(i);
+                if ((sites[i].info.kind == PoiKind.Airfield || WideZone(sites[i].info.kind) || sites[i].piece.Length > 0) && !Reached(i)) Insist(i);
             }
         }
 
@@ -1411,6 +1432,11 @@ namespace Ilhado
         void OpenWide(int index)
         {
             PoiSite site = sites[index];
+            if (site.piece.Length > 0)
+            {
+                OpenPiece(index);
+                return;
+            }
             if (site.gateYaws != null)
             {
                 OpenGates(index);
@@ -1454,6 +1480,7 @@ namespace Ilhado
             Spread(false);
             for (int i = 0; i < ports.Count; i++) ports[i].used &= ports[i].site != site;
             if (WideZone(kind)) OpenWide(site);
+            else if (sites[site].piece.Length > 0 && !ports.Exists(port => port.site == site)) OpenPiece(site);
             var tried = new HashSet<Port>();
             while (!Reached(site))
             {
@@ -1472,7 +1499,13 @@ namespace Ilhado
                 if (line == null) Reopen(best, tried);
                 else hubReady[site] = true;
             }
-            if (WideZone(kind) && !Reached(site) && sites[site].gateYaws == null) FaceLevel(sites[site]);
+            if (sites[site].piece.Length > 0 && !Reached(site))
+            {
+                var tells = new System.Text.StringBuilder();
+                foreach (Port port in ports) if (port.site == site) tells.Append($" porta {port.gate} campo {(field[port.cell] == float.MaxValue ? -1f : field[port.cell]):0} usada {port.used} tentada {tried.Contains(port)} rastro {trace.Count} traçado {smooth.Count}");
+                warnings.Add($"Peça sem estrada {sites[site].piece}:{tells} portões {Gates(sites[site])}");
+            }
+            if (WideZone(kind) && !Reached(site) && sites[site].gateYaws == null && sites[site].piece.Length == 0) FaceLevel(sites[site]);
             forced = false;
         }
 

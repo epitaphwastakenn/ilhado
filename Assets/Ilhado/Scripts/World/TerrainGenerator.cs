@@ -161,8 +161,9 @@ namespace Ilhado
                 plan.Rename(LoadStep.Places, "Erguendo os castelos");
                 plan.Rename(LoadStep.Ways, "Assentando os caminhos");
                 plan.Rename(LoadStep.Water, "Enchendo o lago");
-                yield return LoadPause.Run(AbismoLibrary.Prepare());
             }
+            else if (placing) yield return LoadPause.Run(TownMatter.Prepare());
+            if (placing) yield return LoadPause.Run(AbismoLibrary.Prepare(biome, worldGeneration));
             plan.Begin(LoadStep.Relief);
             yield return LoadPause.Work(() => BuildHeights(worldSeed));
             plan.Paint(Vector2.zero, extent, TileState.Relief);
@@ -172,11 +173,8 @@ namespace Ilhado
             yield return LoadPause.Work(() => PlanClearings(worldSeed, placing ? pois : null));
             plan.Begin(LoadStep.Roads, 4f);
             yield return LoadPause.Work(ApplyPatches);
-            if (biome == Biome.Cavern)
-            {
-                yield return LoadPause.Work(SettleCavern);
-                DigPieces(placing ? pois : null);
-            }
+            if (biome == Biome.Cavern) yield return LoadPause.Work(SettleCavern);
+            DigPieces(placing ? pois : null);
             plan.Advance();
             if (gradual && complete) yield return LoadPause.Run(LoadAssets.Places());
             PlanDeadzone(pois);
@@ -610,6 +608,18 @@ namespace Ilhado
                     if (distance >= reach) continue;
                     float weight = distance <= patch.flatRadius ? 1f : TerrainShape.SmoothStep01(1f - (distance - patch.flatRadius) / Mathf.Max(0.01f, patch.blend));
                     int index = j * verts + i;
+                    if (patch.quay > 0f)
+                    {
+                        float ahead = dx * patch.seaward.x + dz * patch.seaward.y;
+                        float aside = Mathf.Abs(dx * patch.seaward.y - dz * patch.seaward.x);
+                        if (ahead > patch.quay)
+                        {
+                            float dredged = weight * TerrainShape.SmoothStep01(1f - (aside - patch.quayHalf) / 14f);
+                            heights[index] = Mathf.Min(heights[index], Mathf.Lerp(heights[index], patch.seabed, dredged));
+                            continue;
+                        }
+                        weight *= Mathf.Max(TerrainShape.SmoothStep01(1f - (aside - patch.quayHalf) / 8f), TerrainShape.SmoothStep01((patch.quay - 6f - ahead) / 14f));
+                    }
                     heights[index] = Mathf.Lerp(heights[index], patch.height, weight);
                 }
             }

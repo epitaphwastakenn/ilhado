@@ -10,7 +10,7 @@ namespace Ilhado
         static readonly Vector3 firstStall = new Vector3(-12.097824f, -0.214f, 34.425354f);
         const float firstStallYaw = -166.5f;
 
-        static bool ManyGates(PoiSite site) => site.streets != null || site.gateYaws != null;
+        static bool ManyGates(PoiSite site) => site.streets != null || site.gateYaws != null || site.piece.Length > 0;
 
         void PlaceCaverns()
         {
@@ -164,9 +164,11 @@ namespace Ilhado
             for (int i = 0; i < sites.Count; i++)
             {
                 PoiSite site = sites[i];
-                if (site.gateYaws == null || site.gates.Count >= site.gateYaws.Length) continue;
+                bool built = site.piece.Length > 0;
+                if (!built && (site.gateYaws == null || site.gates.Count >= site.gateYaws.Length) || built && site.gates.Count >= Gates(site)) continue;
                 ports.Clear();
-                OpenGates(i);
+                if (built) OpenPiece(i);
+                else OpenGates(i);
                 for (int p = 0; p < ports.Count; p++)
                 {
                     Port port = ports[p];

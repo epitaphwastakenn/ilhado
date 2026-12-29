@@ -24,7 +24,8 @@ namespace Ilhado
 
         public static PolicePatrol CreateFor(PoiSite site, int poiIndex, IReadOnlyList<PoiLootRoom> rooms, int officers)
         {
-            if (site.streets == null || Game.enemies == null || Game.enemies.PrefabFor(officerId) == null) return null;
+            bool built = site.piece.Length > 0 && site.set.beats.Length > 1;
+            if (site.streets == null && !built || Game.enemies == null || Game.enemies.PrefabFor(officerId) == null) return null;
             PolicePatrol patrol = Make<PolicePatrol>("Patrulha Policial", site.info.position, site.info.radius, new[] { officerId }, officers);
             patrol.respawnMin = 240f;
             patrol.respawnMax = 420f;
@@ -116,6 +117,11 @@ namespace Ilhado
         void PlanBeat(PoiSite site)
         {
             Quaternion turn = Quaternion.Euler(0f, site.yaw, 0f);
+            if (site.streets == null)
+            {
+                for (int i = 0; i < site.set.beats.Length; i++) nodes.Add(site.info.position + turn * site.set.beats[i].position + Vector3.up * 0.2f);
+                return;
+            }
             for (int i = 0; i < site.streets.lines.Count; i++)
             {
                 StreetLine line = site.streets.lines[i];

@@ -37,7 +37,7 @@ namespace Ilhado
 
         public static Vector3 LeafCenter(PoiDoorLeaf leaf) => new Vector3(leaf.width * 0.5f, leaf.height * 0.5f, Side(leaf) * thickness * 0.5f);
 
-        public static WorldDoor Build(PoiDoorway doorway, List<PoiDoorLeaf> leaves, Transform parent, Material material, Dictionary<Vector4, Mesh> meshes, List<Object> owned)
+        public static WorldDoor Build(PoiDoorway doorway, List<PoiDoorLeaf> leaves, Transform parent, Material material, bool woven, Dictionary<Vector4, Mesh> meshes, List<Object> owned)
         {
             var root = new GameObject("Porta");
             root.layer = Layers.world;
@@ -56,7 +56,7 @@ namespace Ilhado
                 panel.layer = Layers.world;
                 panel.transform.SetParent(pivot.transform, false);
                 panel.transform.localPosition = LeafCenter(leaf);
-                panel.AddComponent<MeshFilter>().sharedMesh = LeafMesh(leaf, meshes, owned);
+                panel.AddComponent<MeshFilter>().sharedMesh = LeafMesh(leaf, woven, meshes, owned);
                 var renderer = panel.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = material;
                 renderer.shadowCastingMode = ShadowCastingMode.On;
@@ -74,14 +74,15 @@ namespace Ilhado
             return door;
         }
 
-        static Mesh LeafMesh(PoiDoorLeaf leaf, Dictionary<Vector4, Mesh> meshes, List<Object> owned)
+        static Mesh LeafMesh(PoiDoorLeaf leaf, bool woven, Dictionary<Vector4, Mesh> meshes, List<Object> owned)
         {
             var key = new Vector4(Mathf.Round(leaf.width * 1000f), Mathf.Round(leaf.height * 1000f), (float)leaf.swatch, (leaf.metal ? 1f : 0f) + (leaf.strip ? 3f + Side(leaf) : 0f));
             if (meshes.TryGetValue(key, out Mesh mesh) && mesh != null) return mesh;
             var kit = new MeshKit();
             PoiDoorMeshes.Build(kit, leaf);
             if (leaf.strip) kit.Box(new Vector3(leaf.width * 0.5f + gap * 0.75f, 0f, -Side(leaf) * (thickness * 0.5f + 0.009f)), new Vector3(0.036f, leaf.height, 0.018f), leaf.swatch);
-            mesh = kit.ToMesh("Folha");
+            kit.matter = MatterSkin.Soft;
+            mesh = woven ? kit.Pack("Folha") : kit.ToMesh("Folha");
             meshes[key] = mesh;
             owned.Add(mesh);
             return mesh;

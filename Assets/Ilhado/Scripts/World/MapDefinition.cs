@@ -71,6 +71,8 @@ namespace Ilhado
         public string[] names = new string[0];
         public string[] layouts = new string[0];
         public float footprint;
+        [NonSerialized] public bool fitted;
+        [NonSerialized] public PoiRule spare;
     }
 
     [Serializable]

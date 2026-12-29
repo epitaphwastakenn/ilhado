@@ -81,8 +81,13 @@ namespace Ilhado
                 count += mesh.vertexCount;
                 members[i].enabled = false;
             }
-            var joined = new Mesh { name = "Conjunto", indexFormat = count > smallIndices ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            joined.CombineMeshes(parts, true, true, false);
+            Mesh joined;
+            if (System.Array.TrueForAll(parts, part => AbismoMatter.IsCompact(part.mesh))) joined = AbismoMatter.Merge("Conjunto", parts, count);
+            else
+            {
+                joined = new Mesh { name = "Conjunto", indexFormat = count > smallIndices ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                joined.CombineMeshes(parts, true, true, false);
+            }
             joined.UploadMeshData(true);
             owned.Add(joined);
             var host = new GameObject("Conjunto " + key.material.name) { layer = Layers.world };

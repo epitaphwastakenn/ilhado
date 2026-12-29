@@ -35,6 +35,7 @@ namespace Ilhado
 
         static readonly List<string> report = new List<string>();
         static Material drawn;
+        static bool town;
         static GameObject rack;
         static readonly List<GameObject> retired = new List<GameObject>();
 
@@ -53,6 +54,7 @@ namespace Ilhado
             }
             int only = System.Array.IndexOf(args, "-abismoSo");
             string[] wanted = only >= 0 && only + 1 < args.Length ? args[only + 1].Split(',') : null;
+            town = !args[at + 1].TrimEnd('/', '\\').EndsWith("ABISMO");
             var shelf = new GameObject("Peças de prévia");
             shelf.SetActive(false);
             Object.DontDestroyOnLoad(shelf);
@@ -64,7 +66,7 @@ namespace Ilhado
                 float began = Time.realtimeSinceStartup;
                 List<Part> parts = Read(file);
                 pieces.Add(Build(id, id, parts, owner, shelf.transform, false));
-                if (AbismoLibrary.HasTwin(id)) pieces.Add(Build(id, id + AbismoLibrary.mirrorSuffix, Mirror(parts), owner, shelf.transform, true));
+                if (AbismoLibrary.HasTwin(id) || parts.Exists(part => part.name.StartsWith("espelho"))) pieces.Add(Build(id, id + AbismoLibrary.mirrorSuffix, Mirror(parts), owner, shelf.transform, true));
                 report.Add($"prévia {id} lida do disco em {Time.realtimeSinceStartup - began:0.0} s");
             }
             AbismoLibrary.Add(pieces);
@@ -78,6 +80,7 @@ namespace Ilhado
                 rack.SetActive(false);
                 Object.DontDestroyOnLoad(rack);
             }
+            town = Path.GetFileName(Path.GetDirectoryName(file)) != "ABISMO";
             string label = twin ? id + AbismoLibrary.mirrorSuffix : id;
             Transform old = rack.transform.Find(label);
             List<Part> parts = Read(file);
@@ -248,6 +251,12 @@ namespace Ilhado
             set.falls = Take(spots, "queda");
             set.basins = Take(spots, "tanque");
             set.wheels = Take(spots, "roda");
+            set.seats = Take(spots, "sitio");
+            set.shores = Take(spots, "mar");
+            set.gates = Take(spots, "portao");
+            set.beats = Take(spots, "ronda");
+            set.strips = Take(spots, "pista");
+            set.pumps = Take(spots, "bomba");
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             return root;
         }
@@ -301,7 +310,7 @@ namespace Ilhado
                 bool woven = matter != null && block.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits);
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, block.layer == AbismoSet.shellLayer, block.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
@@ -327,7 +336,14 @@ namespace Ilhado
             if (matter == null || System.Array.IndexOf(args, "-materiaVelha") >= 0) return null;
             int at = System.Array.IndexOf(args, "-materiaPasta");
             if (at < 0 || at + 1 >= args.Length || drawn != null) return drawn != null ? drawn : matter;
-            string[] files = Directory.GetFiles(args[at + 1], "*.png");
+            drawn = new Material(matter);
+            Tune(drawn, args[at + 1]);
+            return drawn;
+        }
+
+        public static void Tune(Material skin, string folder)
+        {
+            string[] files = Directory.GetFiles(folder, "*.png");
             System.Array.Sort(files, string.CompareOrdinal);
             Texture2DArray sheets = null;
             for (int i = 0; i < files.Length; i++)
@@ -339,16 +355,14 @@ namespace Ilhado
                 Object.Destroy(sheet);
             }
             sheets.Apply(true, true);
-            drawn = new Material(matter);
-            drawn.SetTexture("_Detail", sheets);
-            string tuning = Path.Combine(args[at + 1], "ajuste.txt");
+            skin.SetTexture("_Detail", sheets);
+            string tuning = Path.Combine(folder, "ajuste.txt");
             if (File.Exists(tuning)) foreach (string line in File.ReadAllLines(tuning))
             {
                 string[] fields = line.Split(' ');
-                if (fields.Length == 2) drawn.SetFloat(fields[0], Number(fields[1]));
-                else if (fields.Length == 4) drawn.SetColor(fields[0], new Color(Number(fields[1]), Number(fields[2]), Number(fields[3])));
+                if (fields.Length == 2) skin.SetFloat(fields[0], Number(fields[1]));
+                else if (fields.Length == 4) skin.SetColor(fields[0], new Color(Number(fields[1]), Number(fields[2]), Number(fields[3])));
             }
-            return drawn;
         }
 
         static Mesh Whole(Part part)

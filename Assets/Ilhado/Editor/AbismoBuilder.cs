@@ -11,12 +11,13 @@ namespace Ilhado.EditorTools
     [NoAutoStaticsCleanup]
     public static class AbismoBuilder
     {
-        const string modelFolder = "ABISMO";
-        const string meshFolder = AssetPaths.meshes + "/Abismo";
-        const string prefabFolder = AssetPaths.localPrefabs + "/Abismo";
-        const string libraryPath = AssetPaths.root + "/Resources/" + AbismoLibrary.resourcePath + ".asset";
-        const string draftPath = prefabFolder + "/_Corrente.prefab";
-        const string smokePath = prefabFolder + "/_Fumaca.prefab";
+        const string draftPath = AssetPaths.localPrefabs + "/Abismo/_Corrente.prefab";
+        const string smokePath = AssetPaths.localPrefabs + "/Abismo/_Fumaca.prefab";
+        static readonly Biome[] maps = { Biome.Cavern, Biome.Island, Biome.Tundra, Biome.Desert };
+        static string modelFolder;
+        static string meshFolder;
+        static string prefabFolder;
+        static bool town;
         const float blockSize = 20f;
         const float blockSpan = 34f;
         static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "vitral", "cristal", "terra", "agua" };
@@ -40,14 +41,29 @@ namespace Ilhado.EditorTools
 
         public static void Run()
         {
+            BuildKit.EnsureFolder(AssetPaths.root + "/Resources");
+            BuildKit.EnsureFolder(AssetPaths.localPrefabs + "/Abismo");
+            Material matter = AbismoMatterBuilder.Build();
+            GameObject draft = Draft();
+            ParticleSystem smoke = Smoke();
+            foreach (Biome map in maps) Shelve(map, draft, smoke, matter);
+            AssetDatabase.SaveAssets();
+        }
+
+        static void Shelve(Biome map, GameObject draft, ParticleSystem smoke, Material matter)
+        {
+            modelFolder = AbismoLibrary.FolderFor(map);
+            town = map != Biome.Cavern;
+            string shelf = town ? AbismoLibrary.PathFor(map) : "Abismo";
+            meshFolder = AssetPaths.meshes + "/" + shelf;
+            prefabFolder = AssetPaths.localPrefabs + "/" + shelf;
             BuildKit.EnsureFolder(meshFolder);
             BuildKit.EnsureFolder(prefabFolder);
-            BuildKit.EnsureFolder(AssetPaths.root + "/Resources");
             var library = ScriptableObject.CreateInstance<AbismoLibrary>();
-            library.name = AbismoLibrary.resourcePath;
-            library.draft = Draft();
-            library.smoke = Smoke();
-            library.matter = AbismoMatterBuilder.Build();
+            library.name = AbismoLibrary.PathFor(map);
+            library.draft = draft;
+            library.smoke = smoke;
+            library.matter = matter;
             var pieces = new List<GameObject>();
             string source = BlenderModel.folder + "/" + modelFolder;
             string[] files = Directory.Exists(source) ? Directory.GetFiles(source, "*.bytes") : new string[0];
@@ -58,14 +74,15 @@ namespace Ilhado.EditorTools
                 GameObject piece = Attempt(id, false);
                 if (piece == null) continue;
                 pieces.Add(piece);
-                GameObject twin = AbismoLibrary.HasTwin(id) ? Attempt(id, true) : null;
+                GameObject twin = Twinned(id) ? Attempt(id, true) : null;
                 if (twin != null) pieces.Add(twin);
             }
             library.pieces = pieces.ToArray();
-            BuildKit.SaveAsset(library, libraryPath);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[Builder] Abismo: {pieces.Count} de {files.Length} peças prontas.");
+            BuildKit.SaveAsset(library, AssetPaths.root + "/Resources/" + library.name + ".asset");
+            Debug.Log($"[Builder] Peças de {modelFolder}: {pieces.Count} de {files.Length} peças prontas.");
         }
+
+        static bool Twinned(string id) => town ? BlenderModel.Load(modelFolder + "/" + id).parts.Exists(part => part.name.StartsWith("espelho")) : AbismoLibrary.HasTwin(id);
 
         static GameObject Attempt(string id, bool mirrored)
         {
@@ -173,8 +190,16 @@ namespace Ilhado.EditorTools
             set.falls = Take(spots, "queda");
             set.basins = Take(spots, "tanque");
             set.wheels = Take(spots, "roda");
+            set.seats = Take(spots, "sitio");
+            set.shores = Take(spots, "mar");
+            set.gates = Take(spots, "portao");
+            set.beats = Take(spots, "ronda");
+            set.strips = Take(spots, "pista");
+            set.pumps = Take(spots, "bomba");
+            set.label = saved;
             set.areas = System.Array.ConvertAll(Take(spots, "area"), spot => new AbismoSet.Area { name = spot.kind.TrimEnd('*'), position = spot.position, yaw = spot.yaw, size = spot.size, open = spot.kind.EndsWith("*") });
             Take(spots, "distrito");
+            Take(spots, "espelho");
             foreach (string kind in spots.Keys) Debug.LogWarning($"[Builder] Abismo {id}: marcador desconhecido \"{kind}\" ({spots[kind].Count}).");
             Check(id, set);
             Debug.Log($"[Builder] Abismo {id}: {set.triangles} triângulos em {set.skins.Length} blocos, {solids.Count} sólidos, alcance {set.reach:0.0} m, {set.crates.Length} caixas, {set.rooms.Length} salas, {set.loots.Length} saques, {set.posts.Length} postos, {set.leaves.Length} portas, {set.torches.Length} tochas, {set.pieces.Length} peças dentro.");
@@ -254,7 +279,7 @@ namespace Ilhado.EditorTools
                 bool woven = key.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits);
+                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
@@ -262,7 +287,11 @@ namespace Ilhado.EditorTools
                 mesh.SetTriangles(block.triangles, 0);
                 mesh.RecalculateBounds();
                 Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
-                if (woven) AbismoMatter.Paint(saved, plans, traits);
+                if (woven)
+                {
+                    AbismoMatter.Paint(saved, plans, traits);
+                    EditorUtility.SetDirty(saved);
+                }
                 bool shining = key.kind == "brilho" || key.kind == "vidro" || key.kind == "vitral" || key.kind == "agua";
                 bool casts = !shining && key.layer == AbismoSet.shellLayer;
                 Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "vitral" ? stained : key.kind == "agua" ? water : key.kind == "cristal" && crystal != null ? crystal : lit;
@@ -301,7 +330,6 @@ namespace Ilhado.EditorTools
             var mesh = new Mesh { name = name, indexFormat = points.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(points);
             mesh.SetTriangles(part.triangles, 0);
-            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             GameObject host = BuildKit.NewObject(name, root.transform, Layers.world);
             host.AddComponent<MeshCollider>().sharedMesh = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");

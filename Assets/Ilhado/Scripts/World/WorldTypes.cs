@@ -147,6 +147,10 @@ namespace Ilhado
         public bool flatten;
         public float paintRadius;
         public GroundStyle style;
+        public Vector2 seaward;
+        public float quay;
+        public float quayHalf;
+        public float seabed;
     }
 
     public struct TerrainPond

@@ -72,6 +72,15 @@ namespace Ilhado
         public MeshFilter[] earth = new MeshFilter[0];
         public Skin[] skins = new Skin[0];
         public int triangles;
+        public Spot[] seats = new Spot[0];
+        public Spot[] shores = new Spot[0];
+        public Spot[] gates = new Spot[0];
+        public Spot[] beats = new Spot[0];
+        public Spot[] strips = new Spot[0];
+        public Spot[] pumps = new Spot[0];
+        public string label = string.Empty;
+
+        public bool follows => seats.Length > 0 && seats[0].kind == "acompanha";
 
         public float ReliefAt(float x, float z)
         {

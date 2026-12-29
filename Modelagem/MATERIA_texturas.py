@@ -312,7 +312,7 @@ def pinta_tecido():
 def folha(arquivo):
     cores = {'cantaria': (118, 112, 104), 'pedrona': (84, 82, 84), 'laje': (92, 90, 90), 'bloco': (140, 134, 122), 'reboco': (206, 186, 150), 'tabuas': (112, 78, 48), 'veio': (96, 64, 40), 'telha': (52, 64, 96), 'rocha': (74, 78, 92), 'concreto': (128, 128, 126), 'metal': (96, 100, 108), 'tijolo': (150, 78, 60), 'azulejo': (210, 214, 214), 'palha': (176, 144, 80), 'tecido': (120, 40, 50), 'liso': (150, 150, 150)}
     s = Image.new('RGB', (2080, 2080))
-    for i, nome in enumerate(MATERIA.camadas):
+    for i, nome in enumerate(MATERIA.camadas[:16]):
         arq = os.path.join(destino, '%02d_%s.png' % (i, nome))
         if not os.path.exists(arq): continue
         q = np.asarray(Image.open(arq)).astype(float) / 255
@@ -328,7 +328,7 @@ def folha(arquivo):
 
 if __name__ == '__main__':
     so = [a for a in sys.argv[1:] if a in MATERIA.camadas]
-    for nome in so or MATERIA.camadas:
+    for nome in so or MATERIA.camadas[:16]:
         if nome == 'cantaria': pinta_muro(nome, 21, tons=(0.76, 1.24))
         elif nome == 'pedrona': pinta_muro(nome, 25, tons=(0.76, 1.24), raio=0.07, junta=0.026, relevo=0.03, incl=0.1)
         else: globals()['pinta_' + nome]()

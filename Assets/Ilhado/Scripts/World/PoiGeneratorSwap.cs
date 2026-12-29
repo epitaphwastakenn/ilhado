@@ -16,8 +16,10 @@ namespace Ilhado
             root.transform.SetParent(transform, false);
             staticObjects.Add(root);
             build.Begin(this, terrain, poi, map.biome, site.seed, root.transform);
+            if (site.piece.Length > 0) site.set = AbismoLibrary.SetFor(site.piece);
             build.site = site;
             build.record = null;
+            skinFloor = site.level;
             var kept = new List<PoiCrateSpot>(crates);
             crates.Clear();
             LoadRun.Finish(LayOut(site));
@@ -36,6 +38,7 @@ namespace Ilhado
             build.Begin(this, terrain, -1, terrain.biome, 77, looseRoot.transform);
             build.record = null;
             build.Frame(spot, 0f);
+            skinFloor = spot.y;
             var kept = new List<PoiCrateSpot>(crates);
             crates.Clear();
             LoadRun.Finish(PoiAbismo.Furnish(build, this, prefab, spot, 0f, 0));
@@ -100,7 +103,7 @@ namespace Ilhado
 
         void Dress(Transform root)
         {
-            Material skin = material != null ? material : terrain.terrainMaterial;
+            Material skin = Skin();
             FinishMesh(root, build.kit, skin, "Malha", true);
             FinishMesh(root, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
             FinishMesh(root, build.shadeless, skin, "Suspenso", false);

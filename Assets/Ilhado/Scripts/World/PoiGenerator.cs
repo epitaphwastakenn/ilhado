@@ -187,7 +187,7 @@ namespace Ilhado
 
         IEnumerator<LoadPause> RaiseSites(LoadPlan plan)
         {
-            Material skin = material != null ? material : terrain.terrainMaterial;
+            Material skin = Skin();
             float raised = 0f;
             for (int i = 0; i < sites.Count; i++)
             {
@@ -200,6 +200,7 @@ namespace Ilhado
                 build.site = site;
                 PoiRecord record = PoiBuild.recordAll ? new PoiRecord { poiIndex = i, name = site.info.name, kind = site.info.kind } : null;
                 build.record = record;
+                skinFloor = site.level;
                 plan.Promise(raised + Effort(site.info.kind) * 0.9f);
                 yield return LoadPause.Try(LayOut(site));
                 yield return LoadPause.slice;
@@ -236,7 +237,7 @@ namespace Ilhado
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
             yield return LoadPause.Run(ShowPacked(0));
             BuildSpawnCandidates();
-            if (terrain.biome == Biome.Cavern) yield return LoadPause.Run(JoinSkins());
+            if (terrain.biome == Biome.Cavern || sites.Exists(site => site.piece.Length > 0)) yield return LoadPause.Run(JoinSkins());
             yield return LoadPause.slice;
         }
 
@@ -252,7 +253,7 @@ namespace Ilhado
         {
             yield return LoadPause.Run(PoiLayouts.Steps(build, site, this));
             PoiLoot.Outdoor(build, site, this);
-            if (site.info.kind == PoiKind.Farm) PoiFarm.Park(build, site);
+            if (site.info.kind == PoiKind.Farm && site.piece.Length == 0) PoiFarm.Park(build, site);
         }
 
         IEnumerator<LoadPause> ShowPacked(int allowed)
@@ -271,14 +272,14 @@ namespace Ilhado
                 {
                     pieces.Clear();
                     next.packing.Finish(pieces);
-                    ShowDetail(next.parent, next.center, next.size, next.material);
+                    ShowDetail(next.parent, next.center, next.size, next.material, next.floor);
                 }
                 else
                 {
                     int count = next.packing.count;
                     for (int i = 0; i < count; i++)
                     {
-                        Show(next.parent, next.packing.Take(i), next.material, next.name, next.shadows);
+                        Show(next.parent, next.packing.Take(i), next.material, next.name, next.shadows, next.floor);
                         yield return LoadPause.slice;
                     }
                 }
@@ -297,6 +298,8 @@ namespace Ilhado
             var record = new PoiRecord { poiIndex = -1, name = name, kind = PoiKind.Landmark };
             build.record = PoiBuild.recordAll ? record : null;
             build.Frame(position, 0f);
+            skinFloor = position.y;
+            Material skin = Skin();
             try
             {
                 layout(build);
@@ -305,9 +308,9 @@ namespace Ilhado
             {
                 Debug.LogException(exception);
             }
-            record.opaque = FinishMesh(extraRoot.transform, build.kit, material != null ? material : terrain.terrainMaterial, "Malha", true);
+            record.opaque = FinishMesh(extraRoot.transform, build.kit, skin, "Malha", true);
             record.glow = FinishMesh(extraRoot.transform, build.glow, glowMaterial != null ? glowMaterial : material, "Brilho", false);
-            FinishMesh(extraRoot.transform, build.shadeless, material != null ? material : terrain.terrainMaterial, "Suspenso", false);
+            FinishMesh(extraRoot.transform, build.shadeless, skin, "Suspenso", false);
             FinishGlass(extraRoot.transform);
             FinishDoors(extraRoot.transform);
             if (PoiBuild.recordAll) records.Add(record);
@@ -327,6 +330,11 @@ namespace Ilhado
             {
                 PoiSite site = sites[i];
                 CreateGarrison(site);
+                if (site.piece.Length > 0)
+                {
+                    CreatePatrol(site, i);
+                    continue;
+                }
                 if (site.info.kind == PoiKind.Military) CreateCamp(site.info.position, 22f, map.militaryEnemies, 8);
                 else if (site.info.kind == PoiKind.Camp && CavernWilds.TryNest(site.layout, out string[] brood)) CreateCamp(site.info.position, 11f, brood, brood.Length);
                 else if (site.info.kind == PoiKind.Camp) CreateCamp(site.info.position, 13f, CampEnemies(site), site.theme == 2 ? 5 : 6);
@@ -610,7 +618,7 @@ namespace Ilhado
         void SpawnCrate(PoiCrateSpot spot)
         {
             if (spot.poiIndex < 0 || spot.poiIndex >= sites.Count) return;
-            if (sites[spot.poiIndex].info.kind == PoiKind.DeadZone || terrain.biome == Biome.Cavern) spot.yaw = PoiDeadZone.FaceOpen(spot.position, spot.yaw);
+            if (sites[spot.poiIndex].info.kind == PoiKind.DeadZone || terrain.biome == Biome.Cavern || sites[spot.poiIndex].piece.Length > 0) spot.yaw = PoiDeadZone.FaceOpen(spot.position, spot.yaw);
             CrateStyle style = PoiCrateStyles.Choose(this, spot, sites);
             GameObject prefab = (int)style < cratePrefabs.Length ? cratePrefabs[(int)style] : lootCratePrefab;
             if (prefab == null) return;
@@ -664,7 +672,7 @@ namespace Ilhado
 
         void CreatePatrol(PoiSite site, int index)
         {
-            PolicePatrol patrol = PolicePatrol.CreateFor(site, index, loot, 8);
+            PolicePatrol patrol = PolicePatrol.CreateFor(site, index, loot, site.piece.Length > 0 ? PieceLocals.Officers(site.set) : 8);
             if (patrol != null) camps.Add(patrol);
         }
 
@@ -725,6 +733,7 @@ namespace Ilhado
             public bool inside;
             public Vector3 center;
             public float size;
+            public float floor;
         }
 
         const int waitingLimit = 24;
@@ -785,29 +794,46 @@ namespace Ilhado
         {
             if (kit.vertexCount == 0) return null;
             pieces.Clear();
+            float floor = Dress(kit, meshMaterial, MatterSkin.Shell);
             if (PoiBuild.recordAll) pieces.Add(kit.ToMesh(meshName));
             else
             {
                 var packing = new MeshKit.Packing(kit, meshName, shadows && kit.triangleCount > pieceAbove ? pieceSize : 0f, shadows ? FarShapes.outsideSizes : null);
                 if (deferring)
                 {
-                    later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, name = meshName, shadows = shadows });
+                    later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, name = meshName, shadows = shadows, floor = floor });
                     return null;
                 }
                 packing.Finish(pieces);
             }
-            for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows);
+            for (int i = 0; i < pieces.Count; i++) Show(parent, pieces[i], meshMaterial, meshName, shadows, floor);
             return pieces.Count > 0 ? pieces[0] : null;
         }
 
-        void Show(Transform parent, Mesh mesh, Material meshMaterial, string meshName, bool shadows)
+        float skinFloor;
+
+        Material Skin()
+        {
+            Material matter = TownMatter.For(terrain.biome);
+            return matter != null ? matter : material != null ? material : terrain.terrainMaterial;
+        }
+
+        float Dress(MeshKit kit, Material worn, MatterSkin skin)
+        {
+            Material matter = TownMatter.For(terrain.biome);
+            kit.matter = matter != null && worn == matter ? skin : MatterSkin.None;
+            kit.floor = kit.matter == MatterSkin.None ? 0f : skinFloor;
+            return kit.floor;
+        }
+
+        void Show(Transform parent, Mesh mesh, Material meshMaterial, string meshName, bool shadows, float floor = 0f)
         {
             mesh.UploadMeshData(!PoiBuild.recordAll);
             ownedMeshes.Add(mesh);
             var meshObject = new GameObject(meshName);
             meshObject.layer = Layers.world;
             meshObject.transform.SetParent(parent, false);
-            meshObject.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            meshObject.transform.SetPositionAndRotation(new Vector3(0f, floor, 0f), Quaternion.identity);
             meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var meshRenderer = meshObject.AddComponent<MeshRenderer>();
             meshRenderer.sharedMaterial = meshMaterial;
@@ -843,26 +869,27 @@ namespace Ilhado
                 {
                     if (doorLeaves[i].doorway == id) leafScratch.Add(doorLeaves[i]);
                 }
-                doors.Add(leafScratch.Count > 0 ? PoiDoors.Build(openings[id], leafScratch, parent, material != null ? material : terrain.terrainMaterial, doorMeshes, ownedMeshes) : null);
+                doors.Add(leafScratch.Count > 0 ? PoiDoors.Build(openings[id], leafScratch, parent, Skin(), TownMatter.For(terrain.biome) != null, doorMeshes, ownedMeshes) : null);
             }
         }
 
         void FinishDetail(Transform parent, PoiBuild.Detail detail, Material meshMaterial)
         {
             if (detail.kit.vertexCount == 0) return;
+            float floor = Dress(detail.kit, meshMaterial, MatterSkin.Soft);
             if (deferring && !PoiBuild.recordAll)
             {
                 var packing = new MeshKit.Packing(detail.kit, "Interior", 0f, FarShapes.insideSizes);
-                later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, inside = true, center = detail.center, size = detail.size });
+                later.Enqueue(new Deferred { parent = parent, packing = packing, material = meshMaterial, inside = true, center = detail.center, size = detail.size, floor = floor });
                 return;
             }
             pieces.Clear();
             if (PoiBuild.recordAll) pieces.Add(detail.kit.ToMesh("Interior"));
             else detail.kit.Pack("Interior", 0f, pieces, FarShapes.insideSizes);
-            ShowDetail(parent, detail.center, detail.size, meshMaterial);
+            ShowDetail(parent, detail.center, detail.size, meshMaterial, floor);
         }
 
-        void ShowDetail(Transform parent, Vector3 center, float size, Material meshMaterial)
+        void ShowDetail(Transform parent, Vector3 center, float size, Material meshMaterial, float floor)
         {
             if (pieces.Count == 0) return;
             Mesh mesh = pieces[0];
@@ -875,7 +902,7 @@ namespace Ilhado
             var meshObject = new GameObject("Moveis");
             meshObject.layer = Layers.world;
             meshObject.transform.SetParent(holder.transform, false);
-            meshObject.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            meshObject.transform.SetPositionAndRotation(new Vector3(0f, floor, 0f), Quaternion.identity);
             meshObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             var meshRenderer = meshObject.AddComponent<MeshRenderer>();
             meshRenderer.sharedMaterial = meshMaterial;

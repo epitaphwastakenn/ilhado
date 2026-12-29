@@ -14,6 +14,8 @@ namespace Ilhado
         public int theme;
         public string layout = string.Empty;
         public string cavern = string.Empty;
+        public string piece = string.Empty;
+        public AbismoSet set;
         public float[] gateYaws;
         public StreetPlan streets;
         public Vector2 water;
@@ -97,6 +99,7 @@ namespace Ilhado
                 all.AddRange(extra);
                 rules = all.ToArray();
             }
+            rules = PieceCatalog.Refit(settings.biome, settings.generation, rules);
             islandRadius = terrain.islandRadius;
             sea = terrain.seaLevel;
             dry = sea + terrain.beachHeight * 0.7f + 0.3f;
@@ -104,15 +107,17 @@ namespace Ilhado
             var random = new System.Random(WorldNoise.Combine(settings.seed, settings.mapHash ^ 1540483477));
             ShuffleShapes();
             if (settings.biome == Biome.Cavern) PlaceCaverns();
+            Survey("vazio", false);
             var slots = new List<PoiSlot>();
             for (int r = 0; r < rules.Length; r++)
             {
                 PoiRule rule = rules[r];
                 if (rule == null) continue;
-                for (int k = 0; k < rule.count; k++) slots.Add(new PoiSlot { rule = r, ordinal = k, priority = Spec(rule.kind, settings.biome).priority });
+                for (int k = 0; k < rule.count; k++) slots.Add(new PoiSlot { rule = r, ordinal = k, priority = rule.fitted ? -Mathf.RoundToInt(rule.footprint) : Spec(rule.kind, settings.biome).priority });
             }
             slots.Sort((x, y) => x.priority != y.priority ? x.priority.CompareTo(y.priority) : x.rule != y.rule ? x.rule.CompareTo(y.rule) : x.ordinal.CompareTo(y.ordinal));
             for (int i = 0; i < slots.Count; i++) PlaceSite(rules[slots[i].rule], slots[i].ordinal, random);
+            Survey("cheio", true);
             if (settings.biome == Biome.Cavern && !settings.sounding)
             {
                 SeatSmall();
@@ -208,6 +213,9 @@ namespace Ilhado
                 radius = DeadzoneGround.wideRadius;
                 spec.relief = wideZoneRelief;
             }
+            AbismoSet fitted = Chosen(rule, ordinal);
+            bool built = !(fitted is null);
+            int tries = built && fitted.shores.Length > 0 ? harbourTries : 420;
             bool found = false;
             Vector2 best = Vector2.zero;
             var bestProbe = new Probe();
@@ -219,16 +227,17 @@ namespace Ilhado
                 float near = Mathf.Max(0f, rule.minReach * (1f - pass * 0.3f)) * islandRadius;
                 float far = Mathf.Min(0.97f, rule.maxReach + pass * 0.05f) * islandRadius;
                 far = Mathf.Max(near + 10f, far);
-                for (int attempt = 0; attempt < 420; attempt++)
+                for (int attempt = 0; attempt < tries; attempt++)
                 {
                     float angle = (float)random.NextDouble() * Mathf.PI * 2f;
                     float distance = Mathf.Sqrt(Mathf.Lerp(near * near, far * far, (float)random.NextDouble()));
                     float jitter = (float)random.NextDouble();
                     var point = new Vector2(Mathf.Cos(angle) * distance, Mathf.Sin(angle) * distance);
                     if (!Spaced(kind, radius, point, scale, pass)) continue;
-                    if (pass < 3 && NeedsNetwork(kind) && !OnNetwork(point)) continue;
-                    if (!Evaluate(kind, radius, point, reliefLimit, pass, out Probe probe)) continue;
-                    float score = probe.score + Spread(point, radius) + Preference(kind, point) + Lowland(kind, probe.level) + jitter * 1.5f;
+                    if (pass < 3 && (built || NeedsNetwork(kind)) && !OnNetwork(point)) continue;
+                    Probe probe;
+                    if (!(built ? EvaluatePiece(fitted, radius, point, reliefLimit, pass, out probe) : Evaluate(kind, radius, point, reliefLimit, pass, out probe))) continue;
+                    float score = probe.score + jitter * 1.5f + (built ? 0f : Spread(point, radius) + Preference(kind, point) + Lowland(kind, probe.level));
                     if (score >= bestScore) continue;
                     bestScore = score;
                     best = point;
@@ -236,10 +245,16 @@ namespace Ilhado
                     found = true;
                 }
             }
-            if (!found && spec.critical)
+            if (!found && spec.critical && (!built || fitted.shores.Length == 0))
             {
                 found = FallbackSite(kind, radius, out best, out bestProbe);
                 if (found) fallbacks++;
+            }
+            if (!found && rule.spare != null)
+            {
+                warnings.Add("Sem terreno para a peça " + rule.layouts[0]);
+                PlaceSite(rule.spare, 0, random);
+                return;
             }
             if (!found)
             {
@@ -255,6 +270,7 @@ namespace Ilhado
             if (kind == PoiKind.FishingCamp && bestProbe.water.sqrMagnitude > 0.5f) site.yaw = Mathf.Atan2(bestProbe.water.x, bestProbe.water.y) * Mathf.Rad2Deg;
             site.seed = WorldNoise.Combine(settings.seed, 7001 + sites.Count * 131 + (int)kind);
             site.theme = settings.themeCount > 0 ? ordinal % settings.themeCount : 0;
+            if (built) Fit(site, fitted);
             sites.Add(site);
         }
 
@@ -264,7 +280,7 @@ namespace Ilhado
             {
                 PoiInfo other = sites[i].info;
                 float required = Required(kind, radius, other, scale, pass);
-                if ((new Vector2(other.position.x, other.position.z) - point).sqrMagnitude < required * required) return false;
+                if ((new Vector2(other.position.x, other.position.z) - point).sqrMagnitude < required * required || Shuts(sites[i], point, radius)) return false;
             }
             return true;
         }
@@ -604,6 +620,11 @@ namespace Ilhado
             if (site.cavern.Length > 0)
             {
                 CavernPatches(site);
+                return;
+            }
+            if (site.piece.Length > 0)
+            {
+                PiecePatches(site);
                 return;
             }
             if (info.kind == PoiKind.FishingCamp)

@@ -10,13 +10,19 @@ namespace Ilhado
         public const string resourcePath = "Abismo";
         public const string mirrorSuffix = "_espelho";
 
-        public static bool HasTwin(string id) => id == "vila" || id.StartsWith("vila_") || id.StartsWith("casa_");
+        public static bool HasTwin(string id) => id == "vila" || id.StartsWith("vila_") || id.StartsWith("casa_") || byId.ContainsKey(id + mirrorSuffix);
+
+        public static string PathFor(Biome biome) => biome == Biome.Cavern ? resourcePath : biome == Biome.Tundra ? "PecasTundra" : biome == Biome.Desert ? "PecasDeserto" : "PecasIlha";
+
+        public static string FolderFor(Biome biome) => biome == Biome.Cavern ? "ABISMO" : biome == Biome.Tundra ? "TUNDRA" : biome == Biome.Desert ? "DESERTO" : "ILHA";
 
         static readonly Dictionary<string, GameObject> byId = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, AbismoSet> sets = new Dictionary<string, AbismoSet>();
         static AbismoLibrary cached;
         static bool searched;
         static bool indexed;
+        static Biome shelf = Biome.Cavern;
+        static readonly List<GameObject> loose = new List<GameObject>();
 
         public GameObject[] pieces = new GameObject[0];
         public GameObject draft;
@@ -30,17 +36,29 @@ namespace Ilhado
                 if (cached == null && !searched)
                 {
                     searched = true;
-                    cached = Resources.Load<AbismoLibrary>(resourcePath);
+                    cached = Resources.Load<AbismoLibrary>(PathFor(shelf));
                 }
                 return cached;
             }
         }
 
-        public static IEnumerator<LoadPause> Prepare()
+        public static IEnumerator<LoadPause> Prepare(Biome biome, int worldGeneration)
         {
+            if (biome != shelf)
+            {
+                bool full = cached != null && cached.pieces.Length > 0;
+                shelf = biome;
+                cached = null;
+                searched = false;
+                indexed = false;
+                byId.Clear();
+                sets.Clear();
+                if (full && Application.isPlaying) yield return LoadPause.Wait(Resources.UnloadUnusedAssets());
+            }
+            if (biome != Biome.Cavern && (worldGeneration < PieceCatalog.generation || !PieceCatalog.open)) yield break;
             if (!indexed && cached == null && !searched)
             {
-                yield return LoadPause.Run(LoadAssets.Urgent<AbismoLibrary>(resourcePath, loaded => cached = loaded));
+                yield return LoadPause.Run(LoadAssets.Urgent<AbismoLibrary>(PathFor(biome), loaded => cached = loaded));
                 searched = true;
             }
             Index();
@@ -57,19 +75,25 @@ namespace Ilhado
             {
                 GameObject piece = library.pieces[i];
                 if (piece == null) continue;
-                byId[piece.name] = piece;
-                sets[piece.name] = piece.GetComponent<AbismoSet>();
+                Keep(piece);
             }
+            for (int i = 0; i < loose.Count; i++) Keep(loose[i]);
+        }
+
+        static void Keep(GameObject piece)
+        {
+            var set = piece.GetComponent<AbismoSet>();
+            set.label = piece.name;
+            byId[piece.name] = piece;
+            sets[piece.name] = set;
         }
 
         public static void Add(IReadOnlyList<GameObject> extra)
         {
-            Index();
-            for (int i = 0; i < extra.Count; i++)
-            {
-                byId[extra[i].name] = extra[i];
-                sets[extra[i].name] = extra[i].GetComponent<AbismoSet>();
-            }
+            loose.RemoveAll(piece => piece == null);
+            for (int i = 0; i < extra.Count; i++) loose.RemoveAll(piece => piece.name == extra[i].name);
+            loose.AddRange(extra);
+            if (indexed) for (int i = 0; i < extra.Count; i++) Keep(extra[i]);
         }
 
         public static GameObject PieceFor(string id)
@@ -122,6 +146,8 @@ namespace Ilhado
             indexed = false;
             byId.Clear();
             sets.Clear();
+            loose.Clear();
+            shelf = Biome.Cavern;
         }
     }
 }
