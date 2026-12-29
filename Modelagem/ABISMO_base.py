@@ -75,7 +75,7 @@ class Camada(Kit):
 
 
 class Bloco:
-    nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'pv': 'previa;%s'}
+    nomes = {'k': 'malha;%s', 'd': 'malha;%s.detalhe', 'm': 'malha;%s.moveis', 'g': 'brilho;%s', 'mg': 'brilho;%s.moveis', 'v': 'vidro;%s', 'mv': 'vidro;%s.moveis', 'vt': 'vitral;%s', 'mvt': 'vitral;%s.moveis', 'c': 'cristal;%s', 'mc': 'cristal;%s.moveis', 'a': 'agua;%s', 'ma': 'agua;%s.moveis', 'gn': 'brilho;%s.noite', 'pv': 'previa;%s'}
 
     def __init__(self, nome):
         self.nome, self.pilha, self.kits = nome, [Matrix()], {}

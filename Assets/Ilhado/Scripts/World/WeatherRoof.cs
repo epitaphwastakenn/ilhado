@@ -112,7 +112,7 @@ namespace Ilhado
             bool lost = map == null || !map.IsCreated();
             bool moved = (wanted - corner).sqrMagnitude > slide * slide;
             if (drawn && !lost && !moved && structures == structureCount && timer > 0f) return;
-            int places = terrain.transform.childCount + (Game.pois != null ? Game.pois.transform.childCount * 4096 : 0);
+            int places = terrain.transform.childCount + (Game.pois != null ? Game.pois.transform.childCount * 4096 : 0) + AbismoPlaces.raised * 1048576;
             if (places != placeCount)
             {
                 placeCount = places;

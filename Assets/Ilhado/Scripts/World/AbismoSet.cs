@@ -37,6 +37,7 @@ namespace Ilhado
         public const byte detailLayer = 1;
         public const byte furnitureLayer = 2;
         public const byte flameLayer = 3;
+        public const byte duskLayer = 4;
 
         public string id = string.Empty;
         public string title = string.Empty;

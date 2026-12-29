@@ -4,15 +4,79 @@ altura = lambda k: 0.2 if k == 0 else 4.7 + 3.7 * (k - 1)
 topo = altura(5)
 borda = 'PlasterWhite'
 raioSacada = 2.0
+sacada = 'PlasterCream'
+coral = 'ClothOrange'
+ferroMar, ferroRua, vaoFerro = (-9.6, -5.2, 3.4, 7.6), (-2.6, 5.6), 3.0
+
+
+def grade(b, x0, z0, x1, z1, y, cor='LabTeal'):
+    L, yaw = math.hypot(x1 - x0, z1 - z0), math.degrees(math.atan2(x1 - x0, z1 - z0))
+    with b.frame(x0, y, z0, yaw):
+        for v, g in ((0.08, 0.02), (0.96, 0.035)): b.k.tijolo(-g, v, 0, g, v + 0.05, L, cor)
+        n = round(L / 0.24)
+        for i in range(1, n): b.d.tijolo(-0.012, 0.13, L * i / n - 0.012, 0.012, 0.96, L * i / n + 0.012, cor, sem='bc')
+        for i in range(3): b.d.tijolo(-0.02, 0.5, L * (i + 0.5) / 3 - 0.24, 0.02, 0.62, L * (i + 0.5) / 3 + 0.24, coral)
+        b.solido(-0.05, 0, 0, 0.05, 1.0, L)
+
+
+def guarnicao(b, k):
+    y = altura(k)
+    sorte = random.Random(k * 5)
+    for z in ferroMar: grade(b, -8.36, z - vaoFerro / 2, -8.36, z + vaoFerro / 2, y)
+    for x in ferroRua: grade(b, x - vaoFerro / 2, 12.76, x + vaoFerro / 2, 12.76, y)
+    b.k.tijolo(-8.5, y - 0.36, -12.85, -8.45, y - 0.12, 10.85, coral)
+    b.k.tijolo(-6.45, y - 0.36, 12.85, 9.1, y - 0.12, 12.9, coral)
+    p = lambda a, r: (-6.45 + math.sin(math.radians(a)) * r, 10.85 + math.cos(math.radians(a)) * r)
+    for i in range(7):
+        a, c = -90 + 90 * i / 7, -90 + 90 * (i + 1) / 7
+        placa_plana(b, [p(a, 2.0), p(a, 2.05), p(c, 2.05), p(c, 2.0)], y - 0.36, y - 0.12, coral, solido=False)
+        placa_plana(b, [p(a, 1.79), p(a, 2.04), p(c, 2.04), p(c, 1.79)], y + 1.0, y + 1.05, 'PlasterWhite', solido=False)
+    corridas = lambda a, c, furos: [(p0, p1) for p0, p1 in zip([a] + [f + vaoFerro / 2 for f in furos], [f - vaoFerro / 2 for f in furos] + [c]) if p1 - p0 > 0.05]
+    for z0, z1 in corridas(-12.85, 10.85, ferroMar): b.k.tijolo(-8.49, y + 1.0, z0, -8.24, y + 1.05, z1, 'PlasterWhite')
+    for x0, x1 in corridas(-6.45, 9.1, ferroRua): b.k.tijolo(x0, y + 1.0, 12.64, x1, y + 1.05, 12.89, 'PlasterWhite')
+    for z in (-1.0,):
+        b.k.tijolo(-7.36, y, z - 0.07, -6.45, y + 2.1, z + 0.07, 'PlasterWhite')
+        b.solido(-7.36, y, z - 0.07, -6.45, y + 2.1, z + 0.07)
+        for q in range(4): b.d.tijolo(-7.22, y + 0.35 + q * 0.42, z - 0.085, -6.6, y + 0.65 + q * 0.42, z + 0.085, ('LabTeal', coral)[q % 2])
+    for z in ferroMar:
+        if sorte.random() < 0.6: toalha(b, -8.36, y + 1.012, z + sorte.uniform(-0.8, 0.8), 90, sorte.choice(('ClothYellow', 'PlasterSky', 'ClothPink', 'PlasterMint')))
+    for x in ferroRua:
+        if sorte.random() < 0.6: toalha(b, x + sorte.uniform(-0.8, 0.8), y + 1.012, 12.76, 0, sorte.choice(('ClothRed', 'PlasterSky', 'ClothYellow')))
+
+
+def toalha(b, x, y, z, yaw, cor):
+    with b.frame(x, y, z, yaw):
+        for s in (-1, 1): b.d.tijolo(-0.38, -0.72 if s > 0 else -0.55, min(s * 0.04, s * 0.06), 0.38, 0.015, max(s * 0.04, s * 0.06), cor)
+        b.d.tijolo(-0.38, 0.0, -0.06, 0.38, 0.02, 0.06, cor)
+        b.d.tijolo(-0.385, -0.6, 0.055, 0.385, -0.5, 0.068, 'PlasterWhite')
+
+
+def lateral(b):
+    x = 9.1
+    with b.frame(x, 0, 6.9, 90):
+        b.k.tijolo(-3.0, altura(1) + 1.3, 0, 3.0, topo + 3.1, 0.05, 'PlasterCream')
+        b.k.tijolo(-3.12, altura(1) + 1.18, 0, 3.12, altura(1) + 1.3, 0.09, coral)
+        b.k.tijolo(-3.12, topo + 3.1, 0, 3.12, topo + 3.2, 0.09, coral)
+        for i, letra in enumerate('HOTEL'): escrita(b, letra, 1.35, topo + 1.6 - i * 2.75, 0.062, 0, 1.9, 'TimberRed', 'k')
+        for i, letra in enumerate('CORAL'): escrita(b, letra, -1.35, topo + 1.6 - i * 2.75, 0.062, 0, 1.9, 'LabTeal', 'k')
+    for k in range(2, 5):
+        for z, y in ((-1.0, altura(k) + 0.28),): desenha(b, 'com_ar', x, y, z, 90)
+    for k in range(1, 5):
+        for px in (0.3,): desenha(b, 'com_ar', px, altura(k) + 1.9, -12.85, 180)
+        for z in (-4.6, 0.9): b.k.tijolo(9.07, altura(k) - 0.3, z - 0.1, 9.16, altura(k) + 3.4, z + 0.1, 'PlasterCream')
+        for px in (-6.2, 1.55, 4.42, 8.85): b.k.tijolo(px - 0.22, altura(k) - 0.3, -12.91, px + 0.22, altura(k) + 3.4, -12.82, 'PlasterCream')
+        b.k.tijolo(-6.45, altura(k) - 0.3, -12.93, 9.18, altura(k) - 0.06, -12.85, coral)
+        b.k.tijolo(9.1, altura(k) - 0.3, -12.93, 9.18, altura(k) - 0.06, 3.7, coral)
 
 
 def estrutura(o):
     c = o.corpo('hotel', fora=[(0.62, 'barra_azul'), (0.76, 'faixa_mar'), (4.35, 'porto_branco'), (None, 'porto_rosa')], te=0.45, moderno=True, cor_soco='ConcreteDark')
     claro = dict(piso='granilite', parede='porto_branco', teto='PlasterWhite')
     s = {}
-    s['saguao'] = c.sala('saguao', -6, 4.25, -2.6, 10.4, 0.2, 4.0, **claro)
+    recepcao = dict(piso='granilite', parede='porto_pessego', teto='PlasterWhite')
+    s['saguao'] = c.sala('saguao', -6, 4.25, -2.6, 10.4, 0.2, 4.0, **recepcao)
     s['restaurante'] = c.sala('restaurante', -6, 4.25, -12.4, -2.95, 0.2, 4.0, piso='ladrilho', parede='porto_menta', teto='PlasterWhite')
-    s['galeria'] = c.sala('galeria', 4.6, 8.65, -2.6, 0.65, 0.2, 4.0, **claro)
+    s['galeria'] = c.sala('galeria', 4.6, 8.65, -2.6, 0.65, 0.2, 4.0, **recepcao)
     s['servico'] = c.sala('servico', 4.6, 8.65, -5.45, -2.95, 0.2, 4.0, piso='branco', parede='porto_branco', teto='PlasterWhite')
     s['elevador'] = c.sala('elevador', 4.6, 7.0, 1.0, 3.45, 0.2, 2.8, piso='vinil', parede='chapa', teto='SteelGrayLight', cobre=1.7)
     s['bar'] = c.sala('bar', 9.1, 16.5, -2.6, 10.4, 0.2, 4.0, piso='taco', parede='porto_ocre', teto='PlasterCream')
@@ -22,7 +86,7 @@ def estrutura(o):
     c.parapeito(s['terraco'], 0.85, 0.25, cor=borda, abre=[('o', -4.4, 3.0), ('n', -11.6, 3.0)])
     for k in range(5):
         y, h = altura(k), 4.0 if k == 0 else 3.2
-        for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s%d' % (lado, k)] = c.sala('escada_%s%d' % (lado, k), 4.6, 8.65, z0, z1, y, h, piso='vinil', parede='porto_branco', teto='PlasterWhite')
+        for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s%d' % (lado, k)] = c.sala('escada_%s%d' % (lado, k), 4.6, 8.65, z0, z1, y, h, piso='cimento_liso', parede='porto_branco', teto='PlasterWhite')
         if not k: continue
         parede = (None, 'porto_creme', 'porto_pessego', 'porto_menta', 'porto_ocre')[k]
         s['corredor%d' % k] = c.sala('corredor%d' % k, 1.75, 4.25, -12.4, 10.4, y, h, piso='granilite', parede='porto_creme', teto='PlasterWhite')
@@ -33,12 +97,13 @@ def estrutura(o):
         s['rouparia%d' % k] = c.sala('rouparia%d' % k, 4.6, 8.65, -5.45, 3.45, y, h, piso='vinil', parede='porto_creme', teto='PlasterWhite')
         mar = s['sacada_mar%d' % k] = c.sala('sacada_mar%d' % k, -8.45, -6.45, -12.85, 10.85, y, ceu=True, piso='varanda', laje=0.34)
         rua = s['sacada_rua%d' % k] = c.sala('sacada_rua%d' % k, -6.45, 9.1, 10.85, 12.85, y, ceu=True, piso='varanda', laje=0.34)
-        c.parapeito(mar, 1.0, 0.18, cor=borda, abre=[('n', -7.36, 1.82)])
-        c.parapeito(rua, 1.0, 0.18, cor=borda, abre=[('o', 11.76, 1.82)])
-        depois(c, lambda b, y=y: quarto_de_roda(b, -6.45, 10.85, raioSacada, -90, 0, y, 0.34, 1.0, 'Clay', borda))
+        c.parapeito(mar, 1.0, 0.18, cor=sacada, abre=[('n', -7.36, 1.82)] + [('o', z, vaoFerro) for z in ferroMar])
+        c.parapeito(rua, 1.0, 0.18, cor=sacada, abre=[('o', 11.76, 1.82)] + [('n', x, vaoFerro) for x in ferroRua])
+        depois(c, lambda b, k=k: guarnicao(b, k))
+        depois(c, lambda b, y=y: quarto_de_roda(b, -6.45, 10.85, raioSacada, -90, 0, y, 0.34, 1.0, 'Clay', sacada))
     s['solario'] = c.sala('solario', 9.1, 16.95, -12.85, 10.85, 4.7, ceu=True, piso='varanda')
     c.parapeito(s['solario'], 1.0, 0.25, cor=borda)
-    for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s5' % lado] = c.sala('escada_%s5' % lado, 4.6, 8.65, z0, z1, topo, 3.0, piso='vinil', parede='porto_branco', teto='PlasterWhite')
+    for lado, z0, z1 in (('a', 3.8, 10.4), ('b', -12.4, -5.8)): s['escada_%s5' % lado] = c.sala('escada_%s5' % lado, 4.6, 8.65, z0, z1, topo, 3.0, piso='cimento_liso', parede='porto_branco', teto='PlasterWhite')
     s['bar_alto'] = c.sala('bar_alto', 1.6, 8.65, -5.45, 3.45, topo, 3.0, piso='ladrilho', parede='porto_menta', teto='PlasterWhite')
     deque = topo + 1.1
     for nome, x0, x1, z0, z1 in (('cobertura', -6.45, 4.15, 6.0, 10.85), ('cobertura_n', -1.2, 4.15, 3.9, 6.0), ('cobertura_m', -1.2, 1.15, -5.9, 3.9), ('cobertura_s', -1.2, 4.15, -10, -5.9), ('cobertura_f', -6.45, 4.15, -12.85, -10)):
@@ -111,6 +176,10 @@ def aberturas(c):
 
 
 def fachada(o, c, s):
+    depois(c, lateral)
+    lambri(c, s['saguao'], 1.2)
+    lambri(c, s['galeria'], 1.2)
+    for k in range(1, 5): lambri(c, s['corredor%d' % k], 1.0, 'PlasterWhite', 'PlasterMint')
     def enfeite(b):
         y = 3.45
         frente = [(-5.2, 10.85), (-5.2, 13.0), (-4.7, 13.9), (-3.8, 14.35), (1.4, 14.35), (2.3, 13.9), (2.8, 13.0), (2.8, 10.85)]
@@ -139,7 +208,7 @@ def fachada(o, c, s):
     depois(c, enfeite)
     toldo(c, 11.0, 3.35, 10.85, 0, 3.2, 1.2, 0.4, ('ClothRed', 'PlasterWhite'))
     toldo(c, 14.6, 3.35, 10.85, 0, 2.6, 1.2, 0.4, ('ClothRed', 'PlasterWhite'))
-    letreiro(c, 'BAR ATLÂNTICO', 6.4, 2.6, 10.85, 0, 3.4, 0.7, 'ClothNavy', 'TorchGlow', 'PIANO E COQUETÉIS', True, 'Brass')
+    letreiro(c, 'BAR ATLÂNTICO', 6.4, 2.5, 10.85, 0, 3.4, 0.7, 'ClothNavy', 'TorchGlow', 'PIANO E COQUETÉIS', True, 'Brass')
     for z in (0.6, 4.2, 7.8): toldo(c, 16.95, 3.35, z, 90, 2.8, 1.0, 0.36, ('ClothRed', 'PlasterWhite'))
     c.friso(4.6, 8.65, -12.4, 10.4, topo + 3.5, alto=0.3, sai=0.16, cor=borda)
 
@@ -162,17 +231,20 @@ def fachada(o, c, s):
 def terreo(o, s):
     q = s['saguao']
     balcao = q.poe('balcao_hotel', 2.4, 7.4, -90) if 'balcao_hotel' in acervo else q.poe('balcao_recepcao', 2.2, 7.6, -90)
-    q.encosta('com_escaninho', 'l', 7.7, y=1.15)
+    q.encosta('escaninho_chaves', 'l', 7.6, y=1.4)
     q.poe('cadeira_escritorio', 3.55, 8.4, -90)
     q.encosta('cofre_pequeno', 'l', 9.7)
-    q.poe('com_tapete', -3.4, 7.0, 90, semente=0)
-    q.poe('com_sofa', -4.9, 7.2, 90, semente=1)
+    q.poe('com_tapete_grande', -3.3, 7.2, 90, semente=0)
+    q.poe('sofa_sala', -4.9, 7.2, 90, semente=1)
     q.poe('mesa_centro', -3.4, 7.2, 90)
     for z in (6.4, 8.0): q.poe('poltrona_sala', -2.0, z, -90, semente=1)
     q.poe('com_carrinho_mala', 1.2, 3.2, 70)
-    q.encosta('com_mural', 's', 1.8, y=1.0)
+    q.encosta('com_mural', 's', 1.8, y=1.35)
     q.encosta('relogio', 'o', 4.4)
     q.encosta('com_mala_aberta', 'o', -1.2)
+    q.encosta('planta_vaso', 'l', 5.85)
+    q.encosta('planta_vaso', 'o', -2.1)
+    q.encosta('com_quadro', 'n', 0.75, y=1.75, semente=1)
     q.teto('com_lustre', -1.2, 6.2, cor='PlasterCream', alcance=12, forca=2.4)
     lustra(q, ((-1.0, 0.0),), alcance=9)
     q.saque(-3.4, 4.0, 'General')
@@ -233,8 +305,8 @@ def terreo(o, s):
             t.poe('com_guarda_sol', x - 1.0, z, semente=i % 3)
         mesa = t.poe('com_mesa_bar', x + 0.7, z, semente=i % 2)
         volta(t, mesa, 'ft', 'com_cadeira_bar', semente=i % 2)
-    t.poe('canteiro', -15.6, 1.6, 90)
-    t.poe('canteiro', -8.0, 3.2, 180)
+    t.poe('com_jardineira', -15.6, 1.6, 90)
+    t.poe('com_jardineira', -8.0, 3.2, 180)
     t.saque(-12.0, -2.6, 'Outdoor')
     t.posto(-12.6, -1.4, -90, 'guarda')
 
@@ -324,7 +396,7 @@ def quartos(o, c, s):
     q = s['quarto_s4']
     cama(q, 'l', -9.0, semente=1, criados=(1, -1))
     q.poe('com_tapete', -2.4, -9.0, 90, semente=0)
-    q.poe('com_sofa', -4.9, -10.6, 90, semente=0)
+    q.poe('sofa_sala', -4.9, -10.6, 90, semente=0)
     q.encosta('comoda_espelho', 'n', -1.2, semente=1)
     q.encosta('cofre_pequeno', 'l', -6.6)
     q.caixa_saque('castelo', 'n', -2.6)
@@ -332,7 +404,7 @@ def quartos(o, c, s):
     q = s['quarto_n4']
     q.poe('ventilador_pe', -5.4, 5.2, 130)
     q.poe('com_tapete', -3.0, 7.4, 0, semente=1)
-    q.poe('com_sofa', -1.0, 7.6, -90, semente=2)
+    q.poe('sofa_sala', -1.0, 7.6, -90, semente=2)
     q.poe('mesa_centro', -2.5, 7.6, 90)
     q.poe('poltrona_sala', -4.2, 9.2, 160, semente=2)
     q.encosta('rack_tv', 's', -3.8, semente=1)
@@ -342,13 +414,13 @@ def quartos(o, c, s):
     q.saque(-4.6, 5.8, 'Living')
     q = s['rouparia1']
     q.encosta('com_arara', 'n', 6.6, semente=1)
-    q.encosta('estante_aco', 's', 5.4)
-    q.encosta('estante_aco', 's', 6.7)
+    q.encosta('com_rouparia', 's', 5.4)
+    q.encosta('com_rouparia', 's', 6.86, semente=1)
     q.poe('mesa_cozinha', 6.2, 1.2, 90)
     q.caixa_saque('roupas', 'l', -4.4)
     lustra(q, ((6.6, -3.4), (6.6, 1.0)))
     q = s['rouparia2']
-    q.encosta('com_sofa', 'n', 6.6, semente=0)
+    q.encosta('sofa_sala', 'n', 6.6, semente=0)
     q.encosta('rack_tv', 's', 6.6, semente=1)
     q.poe('mesa_centro', 6.6, 1.2)
     q.poe('com_tapete', 6.6, 1.0, 0, semente=2)
@@ -357,7 +429,7 @@ def quartos(o, c, s):
     q.saque(6.6, -1.6, 'Living')
     q = s['rouparia3']
     for z in (-4.6, 1.6): q.encosta('armario_vestiario', 'l' if z < 0 else 'o', z)
-    q.encosta('estante_aco', 's', 6.4)
+    q.encosta('com_rouparia', 's', 6.4)
     q.poe('com_carrinho_mala', 6.6, 0.4, 10, semente=1)
     q.encosta('com_costura', 'n', 6.8)
     lustra(q, ((6.6, -3.4), (6.6, 1.0)))
@@ -372,7 +444,12 @@ def quartos(o, c, s):
     q.saque(6.6, -2.6, 'Kitchen')
     for k in range(6):
         for lado, z in (('a', 4.5), ('b', -6.5)): lustra(s['escada_%s%d' % (lado, k)], ((6.6, z),), alcance=7, forca=1.6)
-    for k, z in ((1, -9.0), (2, 7.0), (3, -9.6), (4, 0.6)): s['sacada_mar%d' % k].poe('com_espreguicadeira', -7.3, z, 180 if z < 0 else 0, semente=k)
+    for k in range(1, 5):
+        mar, rua = s['sacada_mar%d' % k], s['sacada_rua%d' % k]
+        mar.poe('com_espreguicadeira', -7.4, (-9.0, 7.0, -9.6, 7.4)[k - 1], 180 if k % 2 else 0, semente=k)
+        for z in ((-12.0, 1.0) if k % 2 else (-2.3, 9.9)): mar.poe('com_jardineira', -7.95, z, 90, semente=k)
+        for x in ((-5.2, 8.3) if k % 2 else (2.0, 8.3)): rua.poe('com_jardineira', x, 12.35, 0, semente=k + 1)
+        rua.poe('com_cadeira_bar', (-3.6, 6.4, 5.4, -1.0)[k - 1], 12.2, 180, semente=k)
 
 
 def cobertura(o, s):

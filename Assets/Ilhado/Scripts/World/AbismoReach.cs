@@ -11,6 +11,8 @@ namespace Ilhado
         public const float furnitureReach = 46f;
         public const float roomReach = 20f;
         public const float flameReach = 360f;
+        public const float duskReach = 620f;
+        public const float duskNear = 16f;
 
         const int turns = 8;
         const float slack = 4f;
@@ -21,6 +23,7 @@ namespace Ilhado
             public Bounds bounds;
             public float reach;
             public bool shown;
+            public bool dusk;
         }
 
         static readonly List<Layer> layers = new List<Layer>(512);
@@ -43,16 +46,32 @@ namespace Ilhado
             layers.Add(new Layer { renderer = renderer, bounds = room, reach = reach, shown = true });
         }
 
-        public static void Tick(Camera view, float detail)
+        public static void AddDusk(Renderer renderer, Bounds room)
+        {
+            renderer.enabled = false;
+            layers.Add(new Layer { renderer = renderer, bounds = room, reach = duskReach, dusk = true });
+        }
+
+        public static void Settle(Camera view, float detail)
+        {
+            for (int start = 0; start < turns; start++) Tick(view, detail, start);
+        }
+
+        public static void Tick(Camera view, float detail) => Tick(view, detail, Time.frameCount % turns);
+
+        static void Tick(Camera view, float detail, int start)
         {
             if (layers.Count == 0) return;
             Vector3 eye = view.transform.position;
-            for (int i = Time.frameCount % turns; i < layers.Count; i += turns)
+            bool night = Game.dayNight != null && Game.dayNight.isNight;
+            for (int i = start; i < layers.Count; i += turns)
             {
                 Layer layer = layers[i];
                 if (layer.renderer == null) continue;
-                float away = Mathf.Sqrt(layer.bounds.SqrDistance(eye)) / Mathf.Max(0.4f, detail);
+                float plain = Mathf.Sqrt(layer.bounds.SqrDistance(eye));
+                float away = plain / Mathf.Max(0.4f, detail);
                 bool wanted = suspended || away < layer.reach + (layer.shown ? slack : 0f);
+                if (layer.dusk) wanted &= night && plain > duskNear + (layer.shown ? 0f : slack);
                 if (wanted == layer.shown) continue;
                 layer.shown = wanted;
                 layer.renderer.enabled = wanted;

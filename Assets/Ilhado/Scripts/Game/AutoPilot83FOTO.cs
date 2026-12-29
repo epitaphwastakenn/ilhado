@@ -646,6 +646,7 @@ namespace Ilhado
             drone.enabled = false;
             holder.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
             RenderTexture active = RenderTexture.active;
+            AbismoReach.Settle(drone, 1.4f);
             drone.targetTexture = texture;
             drone.Render();
             RenderTexture.active = texture;

@@ -289,24 +289,6 @@ def retrato(p, rng, i):
     p.texto(('1954 - 1962', '1970 - 1978', '1983 - 1991')[i], (0, -0.0375, 0.0555), 0.018, 'ClothBlack')
 
 
-@cid('carrinho_bagagem', 1.10, 0.60, 1.85, 'carrinho dourado de hotel com malas', frente=0.4)
-def carrinhoBagagem(p, rng, i):
-    for x in (-0.42, 0.42):
-        for z in (-0.2, 0.2): p.torno([(0.06, x - 0.018), (0.06, x + 0.018)], 'ClothBlack', 14, (0, 0.0605, z), 'x')
-    p.bloco(-0.55, 0.12, -0.3, 0.55, 0.17, 0.3, 'Brass', 0.012)
-    p.bloco(-0.52, 0.168, -0.27, 0.52, 0.18, 0.27, 'Velvet')
-    for z in (-0.26, 0.26): p.cano([(-0.5, 0.16, z), (-0.5, 1.45, z), (-0.35, 1.72, z * 0.6), (0, 1.8, 0)], 0.017, 'Brass', 8, 0.2)
-    for z in (-0.26, 0.26): p.cano([(0.5, 0.16, z), (0.5, 1.45, z), (0.35, 1.72, z * 0.6), (0, 1.8, 0)], 0.017, 'Brass', 8, 0.2)
-    p.bola((0, 1.81, 0), 0.04, 'Brass', 1)
-    for x, z, w, h, d, c, y in ((-0.2, 0, 0.56, 0.2, 0.42, 'TimberRed', 0.18), (-0.18, 0.01, 0.5, 0.17, 0.38, 'KhakiDark', 0.38), (-0.2, 0, 0.36, 0.14, 0.28, 'AirlinerTeal', 0.55)):
-        laje(p, x, y, z, w, h, d, 0.035, c, 0.012, 2)
-        for s in (-1, 1): p.bloco(x + s * w * 0.32 - 0.014, y + 0.004, z - d / 2 - 0.004, x + s * w * 0.32 + 0.014, y + h + 0.004, z + d / 2 + 0.005, 'Leather')
-        alca(p, x, y + h / 2, z + d / 2, 0.11, 'Leather', False, 0.009, 0.03)
-    with p.frame(0.3, 0.18, 0, 90):
-        laje(p, 0, 0, 0, 0.44, 0.5, 0.18, 0.03, 'ClothNavy', 0.012, 2)
-        p.cano([(-0.06, 0.495, 0), (-0.06, 0.54, 0), (0.06, 0.54, 0), (0.06, 0.495, 0)], 0.01, 'Leather', 6, 0.02)
-
-
 @cid('sofa_saguao', 2.13, 0.83, 0.85, 'sofá de couro capitonê', frente=0.6, variantes=2)
 def sofaSaguao(p, rng, i):
     cor, esc = (('TimberRed', 'TimberRedDark'), ('PaintGreen', 'PineDark'))[i]
@@ -331,121 +313,14 @@ def sofaSaguao(p, rng, i):
         for d in (-1, 1): p.barra((-0.76 + a * 0.19 + (0 if d > 0 else 0.19), 0.53, -0.2405), (-0.665 + a * 0.19, 0.65, -0.2405), 0.006, 0.006, esc)
 
 
-@cid('piano_saguao', 1.54, 1.11, 1.21, 'piano de armário com banqueta; pianista em +z', frente=0.6)
-def pianoSaguao(p, rng, i):
-    p.bloco(-0.74, 0.0, -0.4, 0.74, 0.1, -0.02, 'WoodDark', 0.01)
-    p.bloco(-0.74, 0.09, -0.42, 0.74, 1.16, -0.08, 'TimberRedDark', 0.012)
-    p.bloco(-0.77, 1.15, -0.44, 0.77, 1.2, -0.05, 'WoodDark', 0.012)
-    for s in (-1, 1):
-        p.bloco(min(s * 0.68, s * 0.75), 0.6, -0.1, max(s * 0.68, s * 0.75), 0.8, 0.2, 'TimberRedDark', 0.012)
-        p.torno([(0.03, 0), (0.04, 0.04), (0.025, 0.1), (0.045, 0.35), (0.03, 0.5), (0.045, 0.6)], 'WoodDark', 10, (s * 0.7, 0, 0.15))
-        p.bloco(min(s * 0.68, s * 0.74), 0.0, -0.05, max(s * 0.68, s * 0.74), 0.06, 0.2, 'WoodDark', 0.008)
-    p.bloco(-0.68, 0.6, -0.1, 0.68, 0.68, 0.2, 'TimberRedDark', 0.01)
-    p.bloco(-0.66, 0.678, 0.02, 0.66, 0.705, 0.18, claro)
-    n = 42
-    for q in range(1, n): p.bloco(-0.66 + q * 1.32 / n - 0.0015, 0.7, 0.02, -0.66 + q * 1.32 / n + 0.0015, 0.7065, 0.181, 'ClothGray')
-    for q in range(n):
-        if q % 7 in (2, 6): continue
-        x = 0.66 - (q + 1) * 1.32 / n
-        p.bloco(x - 0.009, 0.7, 0.02, x + 0.009, 0.722, 0.11, 'ClothBlack')
-    p.bloco(-0.68, 0.7, -0.09, 0.68, 0.76, 0.015, 'WoodDark', 0.008)
-    with p.frame(0, 0.86, -0.045, 0, -12):
-        p.bloco(-0.3, 0, -0.012, 0.3, 0.02, 0.05, 'WoodDark')
-        for s in (-1, 1): p.bloco(s * 0.105 - 0.1, 0.02, 0.0, s * 0.105 + 0.1, 0.28, 0.008, 'Paper')
-        for s in (-1, 1):
-            for q in range(5): p.bloco(s * 0.105 - 0.08, 0.06 + q * 0.042, 0.006, s * 0.105 + 0.08, 0.066 + q * 0.042, 0.0125, 'StoneDust')
-    for s in (-1, 1): p.bloco(s * 0.42 - 0.17, 0.2, -0.082, s * 0.42 + 0.17, 0.54, -0.07, 'WoodDark', 0.006)
-    for x in (-0.05, 0.05): p.bloco(x - 0.018, 0.04, -0.03, x + 0.018, 0.055, 0.09, 'Brass')
-    for x in (-0.18, 0.18):
-        for z in (0.42, 0.62): pezinho(p, x, z, 0.42, 0.018, 0.013, 'WoodDark', 0.015)
-    p.bloco(-0.22, 0.4, 0.37, 0.22, 0.45, 0.67, 'WoodDark', 0.01)
-    coxim(p, 0, 0.45, 0.52, 0.42, 0.05, 0.28, 'Velvet', None, 0.03, 0.4)
-
-
-@cid('espreguicadeira_hotel', 0.65, 1.85, 0.89, 'espreguiçadeira com toalha; pés em +z', frente=0.0, fora=True, variantes=3)
-def espreguicadeiraHotel(p, rng, i):
-    cor = ('PlasterOchre', 'AirlinerTeal', 'ClothRed')[i]
-    for x in (-0.3, 0.3):
-        p.bloco(x - 0.025, 0.24, -0.9, x + 0.025, 0.3, 0.95, claro, 0.01)
-        for z in (-0.7, 0.8): p.bloco(x - 0.025, 0, z - 0.025, x + 0.025, 0.25, z + 0.025, claro, 0.006)
-    for z in (-0.7, 0.8): p.bloco(-0.28, 0.12, z - 0.015, 0.28, 0.16, z + 0.015, claro)
-    for q in range(10): p.bloco(-0.3, 0.297, -0.18 + q * 0.112, 0.3, 0.315, -0.09 + q * 0.112, claro)
-    with p.frame(0, 0.305, -0.2, 0, 42):
-        for x in (-0.29, 0.29): p.bloco(x - 0.02, -0.015, -0.78, x + 0.02, 0.012, 0.0, claro, 0.006)
-        for q in range(6): p.bloco(-0.29, 0.0, -0.76 + q * 0.125, 0.29, 0.016, -0.66 + q * 0.125, claro)
-        coxim(p, 0, 0.016, -0.38, 0.54, 0.06, 0.74, cor, claro, 0.04, 0.3)
-        coxim(p, 0, 0.075, -0.63, 0.4, 0.07, 0.2, claro, None, 0.04, 0.5)
-    coxim(p, 0, 0.315, 0.38, 0.54, 0.06, 1.08, cor, claro, 0.04, 0.2)
-    p.folha([[(x, y, z) for x, y in ((-0.3, 0.2), (-0.285, 0.386), (0.285, 0.386), (0.3, 0.17))][::-1] for z in (0.42, 0.6, 0.78)][::-1], ('PlasterSky', 'PlasterPeach', claro)[i], 0.012)
-
-
-@cid('guarda_sol', 2.64, 2.64, 2.72, 'guarda-sol listrado de 2,6 m', solido=[(-0.22, 0, -0.22, 0.22, 0.12, 0.22), (-0.04, 0.1, -0.04, 0.04, 2.4, 0.04)], pegada=(-0.25, 0, -0.25, 0.25, 2.4, 0.25), centra='', fora=True, variantes=3)
-def guardaSol(p, rng, i):
-    cor = ('ClothRed', 'BossReserved05', 'PlasterOchre')[i]
-    p.torno([(0.23, 0), (0.23, 0.07), (0.05, 0.12)], 'Concrete', 16)
-    p.cano([(0, 0.1, 0), (0, 2.6, 0)], 0.022, claro, 8)
-    n, R = 12, 1.3
-    perfil = [(0.03, 2.62), (R * 0.4, 2.5), (R * 0.75, 2.3), (R, 2.05)]
-    for q in range(n):
-        a0, a1 = math.tau * q / n, math.tau * (q + 1) / n
-        m = (a0 + a1) / 2
-        c = (cor, 'PlasterWhite')[q % 2]
-        p.folha([[(math.cos(a) * r * f, y, math.sin(a) * r * f) for a, f in ((a0, 1), (m, 0.95), (a1, 1))] for r, y in perfil], c, 0.014, liso=False)
-        p.folha([[(math.cos(a) * r, y, math.sin(a) * r) for a, r, y in ((a0, R, 2.05), (m, R * 0.95, 2.05), (a1, R, 2.05))], [(math.cos(a) * r, y, math.sin(a) * r) for a, r, y in ((a0, R * 1.005, 1.97), (m, R * 0.955, 1.9), (a1, R * 1.005, 1.97))]], c, 0.012, liso=False)
-        p.cano([(0, 2.2, 0), (math.cos(a0) * R * 0.62, 2.36, math.sin(a0) * R * 0.62)], 0.007, claro, 4, em='d')
-    p.torno([(0.04, 2.16), (0.04, 2.24)], claro, 10)
-    p.torno([(0.03, 2.6), (0.04, 2.65), (0.01, 2.72)], cor, 10)
-
-
 def aguaPiscina(b, i):
     from ABISMO_base import tanque
     b.a.quad((-2.12, 0.33, -1.32), (-2.12, 0.33, 1.32), (2.12, 0.33, 1.32), (2.12, 0.33, -1.32), 'WaterShallow')
     tanque(b, 0, 0.33, 0, 2.12, 1.32, 0.29, redondo=False)
 
 
-@cid('piscina_pequena', 5.04, 3.44, 0.97, 'piscina rasa de azulejo com água viva; borda de 0,4 m, sai-se sem pular', solido=[(-2.5, 0, -1.7, 2.5, 0.4, -1.3), (-2.5, 0, 1.3, 2.5, 0.4, 1.7), (-2.5, 0, -1.3, -2.1, 0.4, 1.3), (2.1, 0, -1.3, 2.5, 0.4, 1.3), (-2.1, 0, -1.3, 2.1, 0.04, 1.3)], centra='', fora=True, depois=aguaPiscina)
-def piscinaPequena(p, rng, i):
-    for x0, z0, x1, z1 in ((-2.48, -1.68, 2.48, -1.3), (-2.48, 1.3, 2.48, 1.68), (-2.48, -1.3, -2.1, 1.3), (2.1, -1.3, 2.48, 1.3)): p.bloco(x0, 0, z0, x1, 0.35, z1, 'PlasterWhite')
-    for x0, z0, x1, z1 in ((-2.52, -1.72, 2.52, -1.27), (-2.52, 1.27, 2.52, 1.72), (-2.52, -1.27, -2.07, 1.27), (2.07, -1.27, 2.52, 1.27)): p.bloco(x0, 0.34, z0, x1, 0.4, z1, 'FloorTile', 0.012)
-    p.bloco(-2.1, 0, -1.3, 2.1, 0.04, 1.3, 'PlasterSky')
-    for q in range(1, 14): p.bloco(-2.1 + q * 0.3 - 0.006, 0.038, -1.3, -2.1 + q * 0.3 + 0.006, 0.0455, 1.3, claro, em='d')
-    for q in range(1, 9): p.bloco(-2.1, 0.038, -1.3 + q * 0.29 - 0.006, 2.1, 0.0452, -1.3 + q * 0.29 + 0.006, claro, em='d')
-    for s in (-1, 1):
-        p.bloco(-2.08, 0.27, min(s * 1.285, s * 1.302), 2.08, 0.34, max(s * 1.285, s * 1.302), 'BossReserved05', em='d')
-        p.bloco(min(s * 2.485, s * 2.476), 0.0, -1.6, max(s * 2.485, s * 2.476), 0.09, 1.6, 'BossReserved05', em='d')
-    for z in (-0.25, 0.25): p.cano([(2.35, 0.39, z), (2.35, 0.95, z), (2.0, 0.95, z), (1.95, 0.05, z)], 0.02, inox, 8, 0.16)
-    p.cano([(math.cos(math.tau * s / 18) * 0.28 - 1.0, 0.36, math.sin(math.tau * s / 18) * 0.28 + 0.3) for s in range(18)], 0.075, 'ClothRed', 8, fechado=True, em='d')
-
-
-@cid('porta_elevador', 1.70, 0.12, 2.60, 'porta de elevador parado com mostrador; só enfeite', onde='parede', solido='caixa')
-def portaElevador(p, rng, i):
-    p.bloco(-0.85, 0, 0, -0.62, 2.35, 0.09, 'Marble', 0.01)
-    p.bloco(0.62, 0, 0, 0.85, 2.35, 0.09, 'Marble', 0.01)
-    p.bloco(-0.85, 2.15, 0, 0.85, 2.6, 0.091, 'Marble', 0.01)
-    for s in (-1, 1):
-        x0, x1 = sorted((s * 0.004, s * 0.62))
-        p.bloco(x0, 0.02, 0, x1, 2.15, 0.035, 'Brass')
-        for q in range(4): p.bloco(min(s * (0.07 + q * 0.14), s * (0.15 + q * 0.14)), 0.12, 0.033, max(s * (0.07 + q * 0.14), s * (0.15 + q * 0.14)), 2.05, 0.044, 'BrassDark')
-        for y in (0.75, 1.4): p.bloco(x0 + 0.03, y, 0.034, x1 - 0.03, y + 0.05, 0.052, 'Brass')
-    p.bloco(-0.62, 0, 0, 0.62, 0.025, 0.1, 'MetalLight')
-    meia = [(math.cos(math.pi * q / 14) * 0.27, 2.24 + math.sin(math.pi * q / 14) * 0.27) for q in range(15)]
-    p.prisma(meia, 'z', 0.085, 0.105, 'Brass')
-    p.prisma([(x * 0.9, 2.255 + (y - 2.24) * 0.88) for x, y in meia], 'z', 0.1, 0.111, 'PlasterCream')
-    for q in range(6):
-        a = math.pi * (0.1 + 0.8 * q / 5)
-        p.texto(str(q) if q else 'T', (math.cos(a) * 0.19, 2.255 + math.sin(a) * 0.19, 0.1145), 0.045, 'ClothBlack')
-    p.barra((0, 2.265, 0.115), (math.cos(1.1) * 0.14, 2.265 + math.sin(1.1) * 0.14, 0.115), 0.008, 0.012, 'ClothRed')
-    p.bloco(-0.77, 1.08, 0.088, -0.7, 1.24, 0.1, 'Brass')
-    p.torno([(0.016, 0.098), (0.014, 0.11)], 'HotSpark', 12, (-0.735, 1.19, 0), 'z', em='g')
-    p.torno([(0.016, 0.098), (0.014, 0.11)], 'PlasterCream', 12, (-0.735, 1.13, 0), 'z')
-    with p.frame(0, 1.25, 0.05, 0, 0, 5):
-        p.bloco(-0.22, -0.1, 0, 0.22, 0.1, 0.012, claro)
-        p.texto('PARADO', (0, 0.025, 0.0155), 0.075, 'ClothRed')
-        p.texto('USE A ESCADA', (0, -0.055, 0.0155), 0.032, 'ClothBlack')
-
-
 grupos['ordem_b'] = ['armario_armas', 'quadro_investigacao', 'ficha_altura', 'bandeira_sala', 'pulpito', 'urna', 'cofre_grande', 'retrato']
-grupos['hotel'] = ['carrinho_bagagem', 'sofa_saguao', 'piano_saguao', 'espreguicadeira_hotel', 'guarda_sol', 'piscina_pequena', 'porta_elevador', 'mastro_bandeira']
+grupos['hotel'] = ['sofa_saguao', 'mastro_bandeira']
 
 
 if __name__ == '__main__': trabalha(__file__, grupos)

@@ -24,15 +24,16 @@ azulejaria('barra_rosa', ('LabWhite', 'PlasterPink', 'PlasterWhite'))
 azulejaria('parede_azulejo', ('LabWhite', 'Marble', 'PlasterSky'), 'SteelGrayLight')
 estilos['tabua_azul'] = dict(estilos['tabua'], base='LabTeal', tons=('LabTeal', 'PlasterSky'), raros=('WoodLight',), moldura='PlasterWhite', topo='WoodDark', vao='LabTeal', fiada=0.3, tinta=0.5, relevo=0.25, alto=0.016)
 pisos.update({
-    'granilite': dict(lado=(1.5, 1.5), xadrez=('FloorTile', 'Marble')),
-    'ladrilho': dict(lado=(0.8, 0.8), xadrez=('PlasterCream', 'LabTeal')),
-    'ladrilho_vinho': dict(lado=(0.8, 0.8), xadrez=('PlasterCream', 'TimberRed')),
+    'granilite': dict(lado=(1.8, 1.8), xadrez=('FloorTile', 'Marble')),
+    'ladrilho': dict(lado=(1.25, 1.25), xadrez=('PlasterCream', 'LabTeal')),
+    'ladrilho_vinho': dict(lado=(1.0, 1.0), xadrez=('PlasterCream', 'TimberRed')),
     'branco': dict(lado=(0.7, 0.7), xadrez=('LabWhite', 'PlasterSky')),
-    'taco': dict(lado=(1.9, 0.29), tons=('PlankLight', 'WoodLight', 'PlankLight', 'PlankDark'), chance=1.0),
+    'taco': dict(lado=(2.2, 0.38), tons=('PlankLight', 'WoodLight', 'PlankLight', 'PlankDark'), chance=1.0),
+    'cimento_liso': dict(lado=(2.4, 2.4), tons=('Concrete',), chance=1.0),
     'cimento': dict(lado=(2.4, 2.4), tons=('Concrete', 'ConcreteDark', 'Concrete'), chance=0.6),
-    'varanda': dict(lado=(0.7, 0.7), tons=('RoofTile', 'Clay', 'RoofTile'), chance=1.0)})
-cor_piso.update(granilite='FloorTile', ladrilho='PlasterCream', ladrilho_vinho='PlasterCream', branco='LabWhite', taco='PlankLight', cimento='Concrete', varanda='Clay')
-borda_piso.update(granilite='SteelGrayDark', ladrilho='LabTeal', ladrilho_vinho='TimberRed', branco='Marble', taco='WoodDark', cimento='ConcreteDark', varanda='Clay')
+    'varanda': dict(lado=(1.3, 1.3), tons=('RoofTile', 'Clay', 'RoofTile'), chance=1.0)})
+cor_piso.update(granilite='FloorTile', ladrilho='PlasterCream', ladrilho_vinho='PlasterCream', branco='LabWhite', taco='PlankLight', cimento='Concrete', cimento_liso='Concrete', varanda='Clay')
+borda_piso.update(granilite='SteelGrayDark', ladrilho='LabTeal', ladrilho_vinho='TimberRed', branco='Marble', taco='WoodDark', cimento='ConcreteDark', cimento_liso='ConcreteDark', varanda='Clay')
 
 
 estilos.setdefault('telha_barro', dict(estilos['telha'], tons=('RoofTile', 'RoofTileDark', 'RoofTile'), raros=('RoofRed',), topo='RoofTileDark', cume='RoofTileDark'))
@@ -69,7 +70,7 @@ def quarto_de_roda(b, x, z, r, a0, a1, y, laje, muro, piso, cor, t=0.18, n=7):
         placa_plana(b, [p(a, r - t), p(a, r), p(c, r), p(c, r - t)], y - 0.001, y + muro, cor)
 
 
-def letreiro(c, texto, x, y, z, yaw, w, h, base, tinta, sub=None, aceso=False, moldura='WoodDark', fundo=0.09):
+def letreiro(c, texto, x, y, z, yaw, w, h, base, tinta, sub=None, aceso=False, moldura='WoodDark', fundo=0.09, luz=True):
     def faz(b):
         with b.frame(x, y, z, yaw):
             b.k.tijolo(-w / 2, -h / 2, 0, w / 2, h / 2, fundo, base)
@@ -77,7 +78,10 @@ def letreiro(c, texto, x, y, z, yaw, w, h, base, tinta, sub=None, aceso=False, m
             alto = h * (0.4 if sub else 0.56)
             escrita(b, texto, 0, h * 0.14 if sub else 0, fundo + 0.012, 0, alto, tinta, 'g' if aceso else 'k', w * 0.9)
             if sub: escrita(b, sub, 0, -h * 0.28, fundo + 0.012, 0, h * 0.19, tinta, 'k', w * 0.86)
-            for u in ((-w / 3, w / 3) if w > 5 else (0,)): b.marca('luz', 'TorchGlow', u, 0.1, 1.7 if w > 5 else 1.1, 0, 7.0 if aceso else 6.5, 1.6 if aceso else 1.2, 1.5)
+            if not luz: return
+            us = (-w * 0.32, w * 0.32) if w > 3 else (0,)
+            for u in us: desenha(b, 'com_arandela', u, h / 2 + 0.05, 0, 0)
+            b.marca('luz', 'TorchGlow', 0, h / 2 + 0.3, 2.6 if w > 3 else 1.8, 0, 9.5, 1.1, 1.5)
     depois(c, faz)
 
 
@@ -181,6 +185,46 @@ def cama(s, lado, u, casal=True, criados=(1,), semente=0, quadro=True):
         s.encosta('com_criado', lado, u + k * (acervo[nome].w / 2 + 0.3), semente=semente, cor='TorchGlow', alcance=3.5, forca=0.7)
     if quadro: s.encosta('com_quadro', lado, u, y=1.6, semente=semente)
     return q
+
+
+def paredes_livres(c, s, lado, y0, y1, passo=0.05):
+    x0, x1, z0, z1 = s.caixa
+    eixo, sinal = lados_ret[lado]
+    borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
+    a, b = (x0, x1) if eixo else (z0, z1)
+    n = int((b - a) / passo)
+    trechos = []
+    for i in range(n):
+        u = a + (i + 0.5) * (b - a) / n
+        fora = (u, borda + sinal * 0.06) if eixo else (borda + sinal * 0.06, u)
+        dentro = (u, borda - sinal * 0.06) if eixo else (borda - sinal * 0.06, u)
+        if all(c.em(fora[0], s.y + y, fora[1]) > 0 and c.em(dentro[0], s.y + y, dentro[1]) <= 0 for y in (y0 + 0.05, (y0 + y1) / 2, y1 - 0.02)):
+            if trechos and trechos[-1][1] == i: trechos[-1][1] = i + 1
+            else: trechos.append([i, i + 1])
+    return [(a + p * (b - a) / n, a + q * (b - a) / n) for p, q in trechos if (q - p) * passo > 0.25], borda, eixo, sinal
+
+
+def lambri(c, s, alto=1.15, cor='WoodDark', painel='WoodLight', lados='nslo', base=0.0, folga=0.26):
+    def faz(b):
+        for lado in lados:
+            trechos, borda, eixo, sinal = paredes_livres(c, s, lado, base, alto)
+            for u0, u1 in trechos:
+                m = [u for u in (u0, u1)]
+                x0, x1, z0, z1 = s.caixa
+                p0, p1 = (x0, x1) if eixo else (z0, z1)
+                m = (u0 if abs(u0 - p0) < 0.02 else u0 + folga, u1 if abs(u1 - p1) < 0.02 else u1 - folga)
+                if m[1] - m[0] < 0.25: continue
+                meio = (m[0] + m[1]) / 2
+                L = m[1] - m[0]
+                with b.frame(*((meio, s.y, borda) if eixo else (borda, s.y, meio)), giros[lado] + 180):
+                    k = b.d
+                    b.k.quad((-L / 2, base, 0.012), (L / 2, base, 0.012), (L / 2, alto, 0.012), (-L / 2, alto, 0.012), painel)
+                    for y0, y1, sai in ((base, base + 0.16, 0.032), (alto - 0.09, alto, 0.03), (alto, alto + 0.035, 0.05)): k.tijolo(-L / 2, y0, 0, L / 2, y1, sai, cor)
+                    n = max(1, round(L / 0.8))
+                    for i in range(n + 1):
+                        x = -L / 2 + (L - 0.08) * i / n
+                        k.tijolo(x, base + 0.16, 0, x + 0.08, alto - 0.09, 0.026, cor, sem='tbc')
+    depois(c, faz)
 
 
 def cortinas(s, lado, u, semente=0): s.encosta('cortina_praia', lado, u, y=0.32, semente=semente)

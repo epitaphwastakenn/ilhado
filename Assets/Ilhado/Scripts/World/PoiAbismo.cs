@@ -34,6 +34,7 @@ namespace Ilhado
             AbismoSet set = instance != null ? instance.GetComponent<AbismoSet>() : null;
             if (set == null) yield break;
             yield return LoadPause.slice;
+            AbismoPlaces.raised++;
             AbismoPlaces.stands.Add(new AbismoStand { id = set.id, set = set, position = position, yaw = yaw, poi = b.poiIndex });
             if (Hanging(b.terrain, position)) Unshade(instance);
             Skins(set);
@@ -155,6 +156,11 @@ namespace Ilhado
                     continue;
                 }
                 Bounds room = skin.renderer.bounds;
+                if (skin.layer == AbismoSet.duskLayer)
+                {
+                    AbismoReach.AddDusk(skin.renderer, room);
+                    continue;
+                }
                 float reach = AbismoReach.furnitureReach;
                 for (int a = 0; a < set.areas.Length; a++)
                 {

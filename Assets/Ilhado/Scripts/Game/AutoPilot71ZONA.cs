@@ -54,6 +54,7 @@ namespace Ilhado
             AutoPilot82AGUA.Register();
             AutoPilot82TREME.Register();
             AutoPilot83PRENDE.Register();
+            AutoPilot83CHUVA.Register();
             AutoPilot81ANDA.Register();
             AutoPilot80CASTELOS.Register();
             AutoPilot80VILA.Register();

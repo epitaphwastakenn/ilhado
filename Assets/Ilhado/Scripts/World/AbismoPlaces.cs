@@ -33,6 +33,7 @@ namespace Ilhado
         public static readonly List<AbismoPost> posts = new List<AbismoPost>();
         public static readonly List<SecretPlace> papers = new List<SecretPlace>();
         public static readonly List<LootSpot> loots = new List<LootSpot>();
+        public static int raised;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Clear();

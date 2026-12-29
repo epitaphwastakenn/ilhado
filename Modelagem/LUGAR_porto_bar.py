@@ -72,9 +72,9 @@ def bar_do_cais():
     coz.encosta('com_engradado', 'l', -0.8)
     lustra(coz, ((5.4, -0.4),))
     coz.saque(5.0, -0.6, 'Kitchen')
-    wc.encosta('vaso_banheiro', 's', 6.4, semente=1)
-    wc.encosta('pia_coluna', 'n', 5.2, semente=1)
-    wc.encosta('espelho_banheiro', 'n', 5.2, y=1.3, alcance=4, forca=0.8)
+    wc.encosta('com_vaso', 's', 6.4, semente=1)
+    wc.encosta('com_pia', 'n', 5.2, semente=1)
+    wc.encosta('com_espelho', 'n', 5.2, y=1.25)
     lustra(wc, ((5.4, 3.8),), alcance=5, forca=1.4)
     for x, z, i in ((-5.6, -4.8, 0), (-2.6, -4.6, 1), (4.6, -5.0, 0)):
         mesa = varanda.poe('com_mesa_bar', x, z, semente=i)

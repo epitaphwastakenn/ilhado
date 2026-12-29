@@ -1,5 +1,6 @@
 from OFICINA_mer_base import *
 import OFICINA_mer_base as base
+from OFICINA_acervo_cidade_kit import Enxuta, sem_avesso
 
 
 def mer(nome, *medidas, onde='chao', **op):
@@ -7,8 +8,10 @@ def mer(nome, *medidas, onde='chao', **op):
 
     def recebe(faz):
         def limpa(p, rng, i):
+            p.__class__ = Enxuta
             faz(p, rng, i)
-            if onde in ('chao', 'tampo'): semFundo(p)
+            if onde == 'chao': sem_avesso(p)
+            elif onde == 'tampo': semFundo(p)
         guarda(limpa)
         return faz
     return recebe
@@ -27,7 +30,10 @@ def garrafa(p, x, y, z, cor, s=1.0, rotulo='PlasterCream'):
 
 
 def lata_(p, x, y, z, cor, r=0.04, h=0.11):
-    p.torno([(r, y), (r, y + h * 0.3), (r, y + h)], cor, 6, (x, 0, z), tampas=(False, True))
+    p.torno([(r, y), (r, y + h)], cor, 6, (x, 0, z), tampas=(False, True))
+
+
+def semBaixo(p, novas, em='k'): bmesh.ops.delete(p.camada(em).bm, geom=[f for f in novas if (f.normal_update() or f.normal.y) < -0.25], context='FACES')
 
 
 def monte(p, rng, x0, x1, z0, z1, y, sobe, r, cores, passo=2.15, treme=0.12):
@@ -35,7 +41,7 @@ def monte(p, rng, x0, x1, z0, z1, y, sobe, r, cores, passo=2.15, treme=0.12):
     for i in range(nx):
         for j in range(nz):
             v = (j + 0.5) / nz
-            p.bola((x0 + (x1 - x0) * (i + 0.5) / nx + rng.uniform(-treme, treme) * r, y + sobe * (1 - v) + r * 0.7 + rng.uniform(0, 0.5) * r, z0 + (z1 - z0) * v), r, rng.choice(cores))
+            semBaixo(p, p.bola((x0 + (x1 - x0) * (i + 0.5) / nx + rng.uniform(-treme, treme) * r, y + sobe * (1 - v) + r * 0.7 + rng.uniform(0, 0.5) * r, z0 + (z1 - z0) * v), r, rng.choice(cores)))
 
 
 def peixe(p, x, y, z, comp, cor, barriga, giro=0):
@@ -75,24 +81,6 @@ def piano(p, rng, i):
         for sz in (0.42, 0.7): p.bloco(sx * 0.3 - 0.022, 0, sz - 0.022, sx * 0.3 + 0.022, 0.42, sz + 0.022, e)
     p.bloco(-0.35, 0.4, 0.39, 0.35, 0.45, 0.73, m, 0.01)
     p.almofada((0, 0.475, 0.56), 0.66, 0.08, 0.31, 'ClothRed')
-
-
-@mer('com_escaninho', 2.00, 0.27, 1.37, onde='parede')
-def escaninho(p, rng, i):
-    p.bloco(-0.95, 0, 0, 0.95, 1.3, 0.03, 'WoodDark')
-    for k in range(7): p.bloco(-0.95 + k * 0.31, 0, 0, -0.91 + k * 0.31, 1.3, 0.24, 'WoodLight')
-    for k in range(5): p.bloco(-0.95, k * 0.315, 0, 0.95, 0.04 + k * 0.315, 0.245, 'WoodLight')
-    p.bloco(-1.0, 1.3, 0, 1.0, 1.37, 0.27, 'WoodDark', 0.012)
-    for l in range(4):
-        for c in range(6):
-            x, y = 0.775 - c * 0.31, 1.0 - l * 0.315
-            p.texto(str((4 - l + 1) * 100 + c + 1), (x, y + 0.262, 0.2475), 0.038, 'EyeWhite')
-            sorte = rng.random()
-            if sorte < 0.62:
-                p.torno([(0.012, 0.03), (0.012, 0.06)], 'Brass', 6, (x, y + 0.2, 0), 'z')
-                p.bloco(x - 0.006, y + 0.12, 0.05, x + 0.006, y + 0.2, 0.058, 'Brass')
-                p.prisma([(x - 0.028, y + 0.05), (x + 0.028, y + 0.05), (x + 0.02, y + 0.13), (x - 0.02, y + 0.13)], 'z', 0.044, 0.066, 'HullRed')
-            if sorte > 0.45: p.caixa((x, y + 0.1, 0.12), (0.2, 0.13, 0.008), 'Paper', rot=(0, -18, 0))
 
 
 @mer('com_sinuca', 2.60, 1.49, 0.94, tampos=[(0.84, -1.1, 1.1, -0.55, 0.55)])
@@ -183,7 +171,7 @@ def bancaPeixe(p, rng, i):
     p.prisma([(d / 2 - 0.05, 0.76), (d / 2 - 0.05, 0.8), (-d / 2 + 0.05, 0.98), (-d / 2 + 0.05, 0.9)], 'x', -w / 2 + 0.05, w / 2 - 0.05, 'WinterShade')
     sobe = math.degrees(math.atan2(0.18, d - 0.1))
     y = lambda z: 0.8 + (d / 2 - 0.05 - z) * 0.18 / (d - 0.1)
-    for k in range(46): p.bola((rng.uniform(-1.1, 1.1), y(z := rng.uniform(-0.46, 0.46)) + 0.004, z), rng.uniform(0.025, 0.05), 'PlasterWhite', liso=False)
+    for k in range(30): semBaixo(p, p.bola((rng.uniform(-1.1, 1.1), y(z := rng.uniform(-0.46, 0.46)) + 0.004, z), rng.uniform(0.03, 0.06), 'PlasterWhite', liso=False))
     for k in range(6):
         x = -0.98 + k * 0.2
         peixe(p, x, y(0.18), 0.18, 0.46, 'SteelGrayLight', 'PlasterWhite', 80 + rng.uniform(-6, 6))
@@ -204,8 +192,8 @@ def bancaTempero(p, rng, i):
         for l in range(2):
             x, z = -0.81 + c * 0.54, 0.24 - l * 0.46
             y = 0.62 + l * 0.065
-            p.torno([(0.17, y - 0.03), (0.225, y + 0.06), (0.215, y + 0.2), (0.24, y + 0.23), (0.205, y + 0.235)], ('Canvas', 'Rope')[(c + l) % 2], 10, (x, 0, z))
-            p.torno([(0.205, y + 0.2), (0.12, y + 0.28), (0.004, y + 0.335)], cores[(c + l * 4) % 8], 10, (x, 0, z))
+            p.torno([(0.17, y - 0.03), (0.225, y + 0.06), (0.215, y + 0.2), (0.24, y + 0.23), (0.205, y + 0.235)], ('Canvas', 'Rope')[(c + l) % 2], 8, (x, 0, z), tampas=(False, True))
+            p.torno([(0.205, y + 0.2), (0.12, y + 0.28), (0.004, y + 0.335)], cores[(c + l * 4) % 8], 8, (x, 0, z), tampas=(False, True))
             p.barra((x + 0.05, y + 0.27, z + 0.02), (x + 0.16, y + 0.37, z + 0.07), 0.02, 0.02, 'WoodLight')
     for sx in (-1, 1): p.bloco(sx * 1.05 - 0.03, 0.7, -0.5, sx * 1.05 + 0.03, 1.6, -0.44, 'WoodDark')
     p.bloco(-1.08, 1.54, -0.5, 1.08, 1.6, -0.44, 'WoodDark')
@@ -285,7 +273,7 @@ def bens(p, rng, x0, x1, y, z, fundo, tipo):
         elif tipo % 4 == 1:
             h = 0.2 + 0.05 * (int(x * 9) % 2)
             p.bloco(x - 0.045, y, z - 0.08, x + 0.065, y + h, z + fundo / 2 - 0.03, cor)
-            p.bloco(x - 0.03, y + h * 0.45, z + fundo / 2 - 0.031, x + 0.05, y + h * 0.8, z + fundo / 2 - 0.026, 'PlasterCream')
+            if int(x * 8) % 2: p.bloco(x - 0.03, y + h * 0.45, z + fundo / 2 - 0.031, x + 0.05, y + h * 0.8, z + fundo / 2 - 0.02, 'PlasterCream')
             x += 0.125
         elif tipo % 4 == 2:
             garrafa(p, x, y, z + fundo / 2 - 0.07, ('LeafDark', 'BarkDark', 'WaterShallow', 'ClothOrange')[int(x * 4) % 4], 1.0)
@@ -479,20 +467,6 @@ def cadeiraBar(p, rng, i):
         with p.frame(0, 0.62 + k * 0.12, -0.13 - k * 0.066, 0, -29): p.bloco(-0.21, 0, 0, 0.21, 0.085, 0.02, cor)
 
 
-@mer('com_balcao', 2.00, 0.65, 1.10, frente=0.8, tampos=[(1.1, -0.95, 0.95, -0.3, 0.3)], variantes=3)
-def balcaoBar(p, rng, i):
-    az, faixa = (('LabWhite', 'ClothBlue'), ('PlasterMint', 'LabTeal'), ('PlasterCream', 'HullRed'))[i]
-    p.bloco(-1.0, 0.1, -0.26, 1.0, 1.04, 0.24, az)
-    p.bloco(-1.0, 0, -0.24, 1.0, 0.1, 0.2, 'SteelGrayDark')
-    for l in range(4):
-        for c in range(10):
-            x, y = -1.0 + c * 0.2, 0.12 + l * 0.225
-            p.bloco(x + 0.006, y + 0.006, 0.238, x + 0.194, y + 0.216, 0.247, faixa if l == 3 or l == 1 and c % 2 else az)
-    p.bloco(-1.0, 1.04, -0.32, 1.0, 1.1, 0.33, 'WoodDark', 0.0)
-    p.cano([(-1.0, 0.2, 0.31), (1.0, 0.2, 0.31)], 0.022, 'Brass', 8)
-    for x in (-0.7, 0.7): p.barra((x, 0.2, 0.24), (x, 0.2, 0.31), 0.02, 0.02, 'Brass')
-
-
 @mer('com_garrafeira', 2.00, 0.41, 2.20, frente=0.6, variantes=2)
 def garrafeira(p, rng, i):
     p.bloco(-1.0, 0, -0.19, 1.0, 0.92, 0.17, 'WoodDark', 0.01)
@@ -545,9 +519,9 @@ def tecidos(p, rng, i):
         for k in range(n):
             if rng.random() < 0.08: continue
             x, cor = -0.7 + k * 0.175, cores[(k * 3 + l * 4 + i) % 10]
-            p.torno([(0.074, -0.19), (0.078, -0.17), (0.078, 0.2), (0.074, 0.22)], cor, 8, (x, y + 0.08, 0), 'z')
-            p.torno([(0.022, 0.2), (0.022, 0.235)], 'PlasterCream', 6, (x, y + 0.08, 0), 'z')
-            if k % 2 and l < 4 and rng.random() < 0.8: p.torno([(0.068, -0.18), (0.068, 0.17)], cores[(k + l * 5) % 10], 8, (x - 0.087, y + 0.205, 0), 'z')
+            p.torno([(0.078, -0.17), (0.078, 0.22)], cor, 7, (x, y + 0.08, 0), 'z', tampas=(False, True))
+            p.torno([(0.024, 0.2), (0.024, 0.235)], 'PlasterCream', 5, (x, y + 0.08, 0), 'z', tampas=(False, True))
+            if k % 2 and l < 4 and rng.random() < 0.8: p.torno([(0.068, -0.18), (0.068, 0.17)], cores[(k + l * 5) % 10], 7, (x - 0.087, y + 0.205, 0), 'z', tampas=(False, True))
     p.bloco(-w / 2, 1.96, -d / 2, w / 2, 2.01, d / 2 - 0.03, 'WoodDark')
 
 
@@ -672,8 +646,8 @@ def pendente(p, rng, i):
 
 @mer('com_globo', 0.39, 0.41, 0.34, onde='teto', solido=None, luz=(0, -0.45, 0))
 def globo(p, rng, i):
-    p.torno([(0.13, -0.05), (0.13, 0)], 'Brass', 10, tampas=(True, False))
-    p.torno([(0.1, -0.34), (0.205, -0.25), (0.205, -0.14), (0.11, -0.05)], 'PlasterCream', 10, em='g', tampas=(True, False))
+    p.torno([(0.13, -0.05), (0.13, 0)], 'Brass', 8, tampas=(True, False))
+    p.torno([(0.1, -0.34), (0.21, -0.2), (0.11, -0.05)], 'PlasterCream', 8, em='g', tampas=(True, False))
 
 
 @mer('com_lustre', 1.69, 1.78, 1.18, onde='teto', solido=None, luz=(0, -1.1, 0))
@@ -765,7 +739,7 @@ def estanteDeLivros(p, rng, i):
         if l == 5: continue
         x = -0.54
         while x < 0.5:
-            w, h = rng.uniform(0.04, 0.075), rng.uniform(0.2, 0.29)
+            w, h = rng.uniform(0.06, 0.11), rng.uniform(0.2, 0.29)
             if rng.random() < 0.86: p.bloco(x, y, -0.1, x + w - 0.003, y + h, 0.09, rng.choice(('HullRed', 'ClothNavy', 'PaintGreen', 'PlasterOchre', 'ClothBrown', 'LabTeal', 'PlasterCream')))
             elif rng.random() < 0.5: x += 0.12
             x += w
@@ -852,18 +826,6 @@ def mural(p, rng, i):
         p.prisma([(x - 0.05 * s, y + 0.04), (x - 0.36 * s, y + 0.04), (x - 0.05 * s, y + 0.62 * s)], 'z', 0.02, 0.046, 'PlasterPink')
 
 
-@mer('com_sofa', 1.92, 0.82, 0.80, frente=0.6, variantes=3)
-def sofaLeve(p, rng, i):
-    cor, vivo = (('LabTeal', 'PlasterOchre'), ('ClothOrange', 'PlasterCream'), ('ClothRed', 'PlasterCream'))[i]
-    p.bloco(-0.94, 0.14, -0.4, 0.94, 0.3, 0.38, cor, 0.02)
-    for s in (-1, 1):
-        p.bloco(s * 0.88 - 0.08, 0.14, -0.41, s * 0.88 + 0.08, 0.58, 0.4, cor, 0.035)
-        for z in (-0.32, 0.3): p.torno([(0.016, 0), (0.028, 0.15)], 'WoodDark', 6, (s * 0.8, 0, z))
-        p.bloco(s * 0.4 - 0.39, 0.3, -0.2, s * 0.4 + 0.39, 0.44, 0.4, cor, 0.035)
-        with p.frame(s * 0.4, 0.42, -0.22, 0, -12): p.bloco(-0.39, 0, -0.13, 0.39, 0.38, 0.03, cor, 0.035)
-    with p.frame(0.58, 0.45, -0.06, 20, -18): p.bloco(-0.17, 0, -0.05, 0.17, 0.32, 0.05, vivo, 0.03)
-
-
 @mer('com_criado', 0.44, 0.43, 0.98, luz=(0, 0.92, 0.05), variantes=3)
 def criadoLeve(p, rng, i):
     pes(p, 0.44, 0.4, 0.24, 'WoodDark', 0.04)
@@ -913,9 +875,9 @@ def portaElevador(p, rng, i):
     p.bloco(-0.8, 0, 0, 0.8, 2.34, 0.03, 'SteelGrayDark')
     for s in (-1, 1):
         p.bloco(min(s * 0.012, s * 0.76), 0.02, 0.03, max(s * 0.012, s * 0.76), 2.24, 0.055, 'SteelGrayLight')
-        p.bloco(s * 0.82 - 0.05, 0, 0.0, s * 0.82 + 0.05, 2.36, 0.08, 'Brass')
+        p.bloco(s * 0.82 - 0.05, 0, 0.012, s * 0.82 + 0.05, 2.36, 0.08, 'Brass')
         for k in range(3): p.bloco(min(s * 0.12, s * 0.66), 0.25 + k * 0.7, 0.055, max(s * 0.12, s * 0.66), 0.29 + k * 0.7, 0.064, 'Brass')
-    p.bloco(-0.87, 2.3, 0, 0.87, 2.4, 0.085, 'Brass')
+    p.bloco(-0.87, 2.3, 0.012, 0.87, 2.4, 0.085, 'Brass')
     p.torno([(0.24, 0.0), (0.24, 0.05)], 'Brass', 14, (0, 2.42, 0), 'z', volta=1.0)
     p.torno([(0.2, 0.05), (0.2, 0.058)], 'PlasterCream', 14, (0, 2.42, 0), 'z')
     p.barra((0, 2.42, 0.066), (0.12, 2.52, 0.066), 0.02, 0.01, 'HullRed')
@@ -933,13 +895,97 @@ def bancaFlores(p, rng, i):
             for q in range(6):
                 a = math.tau * q / 6 + k
                 r = 0.1 if q else 0.0
-                p.bola((x + math.cos(a) * r, y + 0.44 + 0.04 * (q % 2), z + math.sin(a) * r), 0.05, cor)
-            p.bola((x, y + 0.26, z), (0.12, 0.07, 0.12), 'LeafMid')
+                semBaixo(p, p.bola((x + math.cos(a) * r, y + 0.42 + 0.04 * (q % 2), z + math.sin(a) * r), 0.055, cor))
+            p.bola((x, y + 0.3, z), (0.13, 0.12, 0.13), 'LeafMid')
+
+
+@mer('com_balcao', 2.00, 0.68, 1.10, frente=0.8, tampos=[(1.1, -0.95, 0.95, -0.3, 0.3)], variantes=3)
+def balcaoBar(p, rng, i):
+    az, faixa = (('LabWhite', 'ClothBlue'), ('PlasterMint', 'LabTeal'), ('PlasterCream', 'HullRed'))[i]
+    p.bloco(-0.99, 0.1, -0.05, 0.99, 1.04, 0.238, 'WoodDark')
+    p.bloco(-0.98, 0, -0.2, 0.98, 0.1, 0.2, 'SteelGrayDark')
+    for l in range(4):
+        for c in range(10):
+            x, y = -1.0 + c * 0.2, 0.12 + l * 0.225
+            p.bloco(x + 0.006, y + 0.006, 0.23, x + 0.194, y + 0.216, 0.25, faixa if l == 3 or l == 1 and c % 2 else az)
+    for s in (-1, 1):
+        p.bloco(s * 0.98 - 0.02, 0.1, -0.27, s * 0.98 + 0.02, 1.04, 0.26, 'WoodLight')
+        p.bloco(s * 1.0 - 0.008, 0.2, -0.18, s * 1.0 + 0.008, 0.52, 0.17, 'WoodDark')
+        p.bloco(s * 1.0 - 0.008, 0.6, -0.18, s * 1.0 + 0.008, 0.94, 0.17, 'WoodDark')
+    p.bloco(-0.02, 0.1, -0.27, 0.02, 1.04, -0.04, 'WoodLight')
+    for y in (0.1, 0.56, 1.0): p.bloco(-0.96, y, -0.265, 0.96, y + 0.04, -0.04, 'WoodLight')
+    for k in range(6):
+        if k != 2: garrafa(p, -0.85 + k * 0.13, 0.6, -0.16, ('BarkDark', 'LeafDark', 'ClothOrange')[k % 3], 1.0, None)
+    p.bloco(0.2, 0.14, -0.24, 0.85, 0.34, -0.07, 'ClothRed')
+    for k in range(4): p.torno([(0.035, 0.6), (0.04, 0.7)], 'PlasterWhite', 6, (0.2 + k * 0.12, 0, -0.16))
+    p.bloco(-1.0, 1.04, -0.32, 1.0, 1.1, 0.33, 'WoodDark', 0.0)
+    p.cano([(-1.0, 0.2, 0.31), (1.0, 0.2, 0.31)], 0.024, 'Brass', 8)
+    for x in (-0.7, 0.0, 0.7): p.barra((x, 0.2, 0.24), (x, 0.2, 0.31), 0.024, 0.024, 'Brass')
+
+
+@mer('com_ervas', 1.24, 0.42, 1.92, frente=0.6)
+def estanteErvas(p, rng, i):
+    for s in (-1, 1): p.bloco(s * 0.59 - 0.02, 0, -0.2, s * 0.59 + 0.02, 1.9, 0.19, 'WoodDark')
+    p.bloco(-0.57, 0.02, -0.195, 0.57, 1.88, -0.17, 'WoodLight')
+    cores = ('PaintGreen', 'ClothOrange', 'HullRed', 'PlasterOchre', 'ClothBrown', 'LabTeal')
+    for l in range(5):
+        y = 0.1 + l * 0.37
+        p.bloco(-0.57, y - 0.035, -0.17, 0.57, y, 0.18, 'WoodLight')
+        for k in range(6):
+            x, r = -0.47 + k * 0.188, 0.07 if (k + l) % 3 else 0.055
+            p.torno([(r, y), (r, y + 0.16), (r * 0.7, y + 0.19)], cores[(k * 2 + l) % 6], 5, (x, 0, 0.05), tampas=(False, False))
+            p.torno([(r * 0.8, y + 0.185), (r * 0.8, y + 0.225)], 'WoodLight', 5, (x, 0, 0.05), tampas=(False, True))
+            if k % 2: p.bloco(x - 0.04, y + 0.05, 0.05 + r * 0.8, x + 0.04, y + 0.11, 0.05 + r * 1.02, 'Paper')
+
+
+@mer('com_rouparia', 1.44, 0.48, 1.96, frente=0.7, variantes=2)
+def rouparia(p, rng, i):
+    for s in (-1, 0, 1): p.bloco(s * 0.68 - 0.02, 0, -0.22, s * 0.68 + 0.02, 1.94, 0.2, 'PlasterWhite')
+    p.bloco(-0.7, 0.02, -0.225, 0.7, 1.92, -0.205, 'PlasterCream')
+    cores = (('PlasterWhite', 'PlasterSky', 'PlasterWhite', 'PlasterPink'), ('PlasterCream', 'PlasterMint', 'PlasterWhite', 'ClothYellow'))[i]
+    for l in range(5):
+        y = 0.08 + l * 0.38
+        p.bloco(-0.68, y - 0.03, -0.2, 0.68, y, 0.19, 'PlasterWhite')
+        for c in range(4):
+            x = -0.52 + c * 0.345
+            for q in range(1 + (c * 3 + l * 2 + i) % 4): p.bloco(x - 0.14, y + q * 0.07, -0.15, x + 0.14, y + 0.064 + q * 0.07, 0.17 - 0.01 * (q % 2), cores[(c + l + q) % 4])
+
+
+@mer('com_tapete_grande', 4.40, 3.20, 0.04, solido=None, variantes=2)
+def tapeteGrande(p, rng, i):
+    a, b, c = (('ClothRed', 'PlasterCream', 'LabTeal'), ('LabTeal', 'PlasterCream', 'ClothOrange'))[i]
+    p.bloco(-1.8, 0, -1.2, 1.8, 0.02, 1.2, a)
+    for m, n, g, cor in ((1.92, 1.32, 0.12, b), (2.2, 1.6, 0.28, c)):
+        for s in (-1, 1):
+            p.bloco(-m, 0, min(s * n, s * (n - g)), m, 0.02, max(s * n, s * (n - g)), cor)
+            p.bloco(min(s * m, s * (m - g)), 0, -n + g, max(s * m, s * (m - g)), 0.02, n - g, cor)
+    for r, cor, y in ((0.95, b, 0.028), (0.72, c, 0.034), (0.42, b, 0.04)): p.torno([(r, 0.005), (r, y)], cor, 18, tampas=(False, True))
+    for sx in (-1, 1):
+        for sz in (-1, 1): p.prisma([(sx * 1.5 - 0.16, sz * 0.9), (sx * 1.5, sz * 0.9 + 0.16), (sx * 1.5 + 0.16, sz * 0.9), (sx * 1.5, sz * 0.9 - 0.16)], 'y', 0.004, 0.03, b)
+
+
+@mer('com_jardineira', 1.10, 0.42, 0.85, variantes=2)
+def jardineira(p, rng, i):
+    p.bloco(-0.52, 0, -0.17, 0.52, 0.36, 0.17, ('Clay', 'PlasterWhite')[i])
+    p.bloco(-0.55, 0.32, -0.2, 0.55, 0.39, 0.2, ('RoofTile', 'LabTeal')[i])
+    for k in range(5):
+        x = -0.42 + k * 0.21
+        p.bola((x, 0.48, (-1) ** k * 0.03), (0.16, 0.14, 0.15), ('LeafMid', 'LeafDark')[k % 2])
+        for q in range(2): p.bola((x + 0.07 * (-1) ** q, 0.62 + 0.05 * q, 0.06 * (-1) ** (q + k)), 0.05, ('ClothPink', 'ClothRed', 'ClothYellow')[(k + q) % 3])
+    p.bola((0.0, 0.7, 0), (0.12, 0.13, 0.12), 'LeafLight')
+
+
+@mer('com_arandela', 0.24, 0.62, 0.52, onde='parede', solido=None)
+def arandela(p, rng, i):
+    p.torno([(0.06, 0), (0.06, 0.02)], 'MetalDark', 8, (0, 0.2, 0), 'z')
+    p.cano([(0, 0.2, 0.01), (0, 0.46, 0.1), (0, 0.48, 0.36), (0, 0.36, 0.48)], 0.014, 'MetalDark', 6)
+    p.torno([(0.12, 0.2), (0.05, 0.34), (0.03, 0.38)], 'PaintGreen', 10, (0, 0, 0.5))
+    p.bola((0, 0.23, 0.5), 0.055, 'TorchGlow', em='g')
 
 
 familias = dict(
-    hotel=['com_piano', 'com_escaninho', 'com_carrinho_mala', 'com_sineta', 'com_espreguicadeira', 'com_guarda_sol', 'com_ar', 'com_antena', 'com_caixa_dagua'],
-    quarto=['com_pendente', 'com_globo', 'com_lustre', 'com_banheira', 'com_tapete', 'cortina_praia', 'com_quadro', 'com_mala_aberta', 'com_mesa_restaurante', 'com_estante_livros', 'com_cadeira', 'com_mural', 'com_espelho', 'com_sofa', 'com_criado', 'com_vaso', 'com_pia', 'com_box', 'com_porta_elevador', 'com_banca_flores'],
+    hotel=['com_piano', 'com_carrinho_mala', 'com_sineta', 'com_espreguicadeira', 'com_guarda_sol', 'com_ar', 'com_antena', 'com_caixa_dagua'],
+    quarto=['com_pendente', 'com_globo', 'com_lustre', 'com_banheira', 'com_tapete', 'cortina_praia', 'com_quadro', 'com_mala_aberta', 'com_mesa_restaurante', 'com_estante_livros', 'com_cadeira', 'com_mural', 'com_espelho', 'com_ervas', 'com_rouparia', 'com_tapete_grande', 'com_jardineira', 'com_arandela', 'com_criado', 'com_vaso', 'com_pia', 'com_box', 'com_porta_elevador', 'com_banca_flores'],
     mercado=['com_banca_fruta', 'com_banca_peixe', 'com_banca_tempero', 'com_balcao_acougue', 'com_balanca', 'com_relogio', 'com_freezer', 'com_engradado', 'com_gondola', 'com_frade', 'com_cadeira_barbeiro', 'com_penteadeira', 'com_sapatos'],
     loja=['com_arara', 'com_manequim', 'com_tecidos', 'com_costura', 'com_vitrine', 'com_registradora', 'com_tv', 'com_radio', 'com_estante_tv', 'com_bancada_radio'],
     bar=['com_sinuca', 'com_jukebox', 'com_balcao', 'com_garrafeira', 'com_mesa_bar', 'com_cadeira_bar', 'com_boia', 'com_peixe_parede'])

@@ -20,7 +20,7 @@ def estrutura(o):
     s['camara'] = c.sala('camara', -16.5, -9.6, -13.5, -8.5, 0.2, 3.3, piso='branco', parede='parede_azulejo', teto='PlasterWhite')
     s['deposito'] = c.sala('deposito', -9.1, 3.0, -13.5, -8.5, 0.2, 3.3, piso='cimento', parede='porto_branco', teto='PlasterWhite')
     s['escritorio'] = c.sala('escritorio', 3.4, 9.4, -13.5, -8.5, 0.2, 3.3, piso='taco', parede='porto_menta', teto='PlasterWhite')
-    for k, y, h in ((0, 0.2, 3.3), (1, galeria, 3.1), (2, laje_alta, 2.9)): s['escada%d' % k] = c.sala('escada%d' % k, 9.9, 16.5, -13.5, -8.5 if k < 2 else -9.5, y, h, piso='granilite', parede='porto_creme', teto='PlasterWhite')
+    for k, y, h in ((0, 0.2, 3.3), (1, galeria, 3.1), (2, laje_alta, 2.9)): s['escada%d' % k] = c.sala('escada%d' % k, 9.9, 16.5, -13.5, -8.5 if k < 2 else -9.5, y, h, piso='granilite', parede='parede_azulejo', teto='PlasterWhite')
     for nome, x0, x1, parede in (('barbearia', -16.5, -8.8, 'porto_azul'), ('sapataria', -8.4, 0.2, 'porto_pessego'), ('ervas', 0.6, 9.4, 'porto_menta')): s[nome] = c.sala(nome, x0, x1, -13.5, -8.5, galeria, 3.1, piso='taco', parede=parede, teto='PlasterWhite')
     s['laje'] = c.sala('laje', -17, 9.4, -14, -8.5, laje_alta, ceu=True, piso='cimento')
     c.parapeito(s['laje'], 1.0, 0.25, cor='PlasterWhite')
@@ -179,9 +179,9 @@ def recheio(o, s):
     for x, z in ((-13.9, -3.0), (4.2, 3.6)): q.poe('saco_farinha', x, z, 30)
     q.poe('com_relogio', 0, eixoZ, 0, y=8.05, livre=True, cor='TorchGlow', alcance=9, forca=1.4)
     for x in (-10.5, -3.2, 3.2, 10.5):
-        for z in (-0.6, 6.2): q.luz(x, 5.6, z, 'TorchGlow', 11, 2.0)
+        for z in (-0.6, 6.2): q.luz(x, 4.7, z, 'TorchGlow', 15, 3.6)
     o.depois.append(lambda: pendentes(bloco('mercado_saguao')))
-    for x in (-12, -6, 0, 6, 12): q.luz(x, 2.9, -6.4, 'TorchGlow', 7, 1.5)
+    for x in (-12, -6, 0, 6, 12): q.luz(x, 2.7, -5.6, 'TorchGlow', 8, 1.5)
     q.caixa_saque('mercado', 'o', 4.4)
     q.caixa_saque('mercado', 's', 1.2)
     q.saque(-10.6, 2.3, 'Market')
@@ -225,12 +225,12 @@ def recheio(o, s):
     m = s['mez_s']
     m.encosta('com_vitrine', 's', 0.4, semente=2)
     for x in (-14.6, 12.6): m.poe('com_mesa_bar', x, -5.6, semente=0)
-    for x in (-10, -3.4, 3.4, 10): m.luz(x, 3.0, -6.4, 'TorchGlow', 8, 1.6)
+    for x in (-10, -3.4, 3.4, 10): m.luz(x, 2.6, -5.4, 'TorchGlow', 9, 1.3)
     m.posto(-3.0, -6.6, 0, 'guarda')
     m.saque(8.0, -5.6, 'General')
     for lado, x in (('o', -14.9), ('l', 14.9)):
         g = s['mez_' + lado]
-        g.luz(x, 3.0, 0, 'TorchGlow', 8, 1.6)
+        g.luz(x, 2.6, 0, 'TorchGlow', 9, 1.3)
         for z in (-3.4, 0.0, 3.2): g.poe('com_mesa_bar', x + (0.95 if lado == 'l' else -0.95), z, semente=0) if z != 3.2 or lado == 'o' else g.poe('com_vitrine', 16.1, 3.4, -90, semente=2)
     s['mez_l'].posto(14.4, 1.4, -90, 'guarda')
     s['mez_o'].saque(-14.4, 1.6, 'General')
@@ -238,7 +238,7 @@ def recheio(o, s):
     for z in (-12.2, -10.4):
         r.encosta('com_penteadeira', 'l', z)
         r.poe('com_cadeira_barbeiro', -10.6, z, 90)
-    r.encosta('com_sofa', 's', -12.6, semente=0)
+    r.encosta('sofa_sala', 's', -12.6, semente=0)
     r.encosta('com_quadro', 'o', -9.3, y=1.6, semente=3)
     r.canto('planta_vaso', 'so', 's')
     r.encosta('cabide', 'n', -15.8)
@@ -254,8 +254,8 @@ def recheio(o, s):
     p.caixa_saque('roupas', 'o', -9.3)
     p.saque(-1.8, -11.4, 'Clothing')
     h = s['ervas']
-    for x in (1.4, 4.9): h.encosta('estante_potes', 's' if x > 3 else 'o', x if x > 3 else -11.6)
-    h.encosta('estante_potes', 'l', -11.6)
+    for x in (1.4, 4.9): h.encosta('com_ervas', 's' if x > 3 else 'o', x if x > 3 else -11.6)
+    h.encosta('com_ervas', 'l', -11.6)
     v = h.poe('com_vitrine', 5.0, -11.0, 0, semente=0)
     posta(o, v, (('com_balanca', 0.5, 0, 180), ('potes', -0.4, 0)))
     for x in (3.0, 7.2): h.teto('ervas_teto', x, -11.4)
@@ -275,9 +275,9 @@ def pendentes(b):
     for x in (-10.5, -3.2, 3.2, 10.5):
         for z in (-0.6, 6.2):
             topo_ = alturaTelha(z) - 0.3
-            b.d.tube((x, 6.3, z), (x, topo_, z), 0.012, sides=4, color='ClothBlack')
-            b.k.tube((x, 5.95, z), (x, 6.3, z), 0.34, 0.07, 14, verde)
-            b.g.tube((x, 5.84, z), (x, 6.0, z), 0.1, 0.09, 8, 'TorchGlow')
+            b.d.tube((x, 5.35, z), (x, topo_, z), 0.012, sides=4, color='ClothBlack')
+            b.k.tube((x, 5.0, z), (x, 5.35, z), 0.34, 0.07, 14, verde)
+            b.g.tube((x, 4.89, z), (x, 5.05, z), 0.1, 0.09, 8, 'TorchGlow')
 
 
 @predio

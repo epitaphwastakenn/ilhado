@@ -268,7 +268,7 @@ namespace Ilhado
             int dot = tag.IndexOf('.');
             string name = dot < 0 ? tag : tag.Substring(0, dot);
             string layerName = dot < 0 ? string.Empty : tag.Substring(dot + 1);
-            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : layerName.StartsWith("chama") ? AbismoSet.flameLayer : AbismoSet.shellLayer;
+            byte layer = layerName.StartsWith("moveis") ? AbismoSet.furnitureLayer : layerName.StartsWith("detalhe") ? AbismoSet.detailLayer : layerName.StartsWith("chama") ? AbismoSet.flameLayer : layerName.StartsWith("noite") ? AbismoSet.duskLayer : AbismoSet.shellLayer;
             var bounds = new Bounds(part.points[0], Vector3.zero);
             foreach (Vector3 point in part.points) bounds.Encapsulate(point);
             bool split = bounds.size.x > blockSpan || bounds.size.z > blockSpan;

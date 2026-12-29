@@ -7,6 +7,7 @@ namespace Ilhado
     {
         readonly List<GameObject> asleep = new List<GameObject>();
         GameObject looseRoot;
+        public bool hasLoose => looseRoot != null;
 
         public void Rebuild(int poi)
         {

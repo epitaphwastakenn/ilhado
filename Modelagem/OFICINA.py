@@ -1,6 +1,7 @@
 from OFICINA_corpo import *
 from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
+import ABISMO_vaos
 import importlib, json, time
 
 modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer', 'OFICINA_acervo_cidade') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
@@ -53,6 +54,7 @@ class Item:
 class Obra:
     def __init__(self, nome, pasta_='ABISMO/', titulo=None):
         comeca()
+        ABISMO_vaos.chanfro[0] = 0.0 if pasta_ in ('ABISMO/', 'DEADZONE/') else 0.03
         self.nome, self.pasta, self.titulo = nome, pasta_, titulo
         self.corpos, self.itens, self.erros, self.pontos, self.luzes, self.covas, self.livres, self.vistas, self.depois = [], [], [], [], [], [], [], [], []
         self.passagens, self.passagens_ob, self.duros, self.duros_ob, self.furos, self.frestas = [], [], [], [], [], []
@@ -325,6 +327,7 @@ class Obra:
                 self.acende(b, q)
         self.confere_luz()
         for f in self.depois: f()
+        if self.pasta != 'ABISMO/' and self.pasta != 'DEADZONE/': self.janelas_da_noite()
         for c, tipo, tag, x, y, z, yaw, a, b_, d, sala in self.pontos:
             if tipo == 'papel' and tag not in papeis_escritos(): self.erro('papel sem texto:', tag)
             if tipo == 'mastro' and b_ > 0.2: x, z = hasteia(self, c, x, y, z, yaw, a, b_, tag)
@@ -340,6 +343,16 @@ class Obra:
                 p = c.mundo(x, s.y, z)
                 w, d = (s.caixa[3] * 2, s.caixa[3] * 2) if c.polar else (s.caixa[1] - s.caixa[0], s.caixa[3] - s.caixa[2])
                 area(s.bloco, *p, w, s.h, d, c.yaw)
+
+    def janelas_da_noite(self, chance=0.55):
+        for c in self.corpos:
+            for f in c.furadas:
+                s = c.salas.get(f['de'])
+                if f['para'] != 'fora' or f['passagem'] or not f['tipo'].startswith('janela') or s is None or s.ceu: continue
+                x, z, yaw = f['frente']
+                sorte = random.Random(round(x * 13 + z * 29 + f['lo'] * 7) + sum(map(ord, self.nome)))
+                if sorte.random() > chance: continue
+                with bloco('%s_noite' % c.nome).frame(c.x, c.y0, c.z, c.yaw) as b, b.frame(x, 0, z, yaw): b.gn.pol([(u, v, 0.03) for u, v in reversed(caminho_vao(dict(f, flecha=0.0) if c.op.get('moderno') and 'flecha' not in f else f))], sorte.choice(('TorchGlow', 'TorchGlow', 'Flash', 'PlasterCream', 'PlasterPeach')))
 
     def termina(self, fotos=True, exporta=True):
         self.monta()

@@ -13,7 +13,22 @@ descricoes = {}
 tubo, inox, claro = 'MetalDark', 'SteelGrayLight', 'EyeWhite'
 
 
-class Objeto(ZM_molde.Peca):
+def lados_bons(lados, r): return min(lados, 5 if r < 0.012 else 6 if r < 0.03 else 8 if r < 0.07 else 12 if r < 0.2 else 18)
+
+
+class Enxuta(ZM_molde.Peca):
+    def bloco(self, x0, y0, z0, x1, y1, z1, cor, ch=0.0, em='k', topo=None, base=None): super().bloco(x0, y0, z0, x1, y1, z1, cor, 0.0 if ch <= 0.0125 else ch, em, topo, base)
+
+    def caixa(self, c, s, cor, ch=0.0, rot=(0, 0, 0), em='k', topo=None): super().caixa(c, s, cor, 0.0 if ch <= 0.0125 else ch, rot, em, topo)
+
+    def barra(self, a, b, w, h, cor, ch=0.0, em='k', giro=0.0): super().barra(a, b, w, h, cor, 0.0 if ch <= 0.0125 else ch, em, giro)
+
+    def cano(self, pts, r, cor, lados=6, *resto, **op): return super().cano(pts, r, cor, lados_bons(lados, max(r) if hasattr(r, '__len__') else r), *resto, **op)
+
+    def torno(self, perfil, cor, lados=12, *resto, **op): return super().torno(perfil, cor, lados_bons(lados, max(q[0] for q in perfil)), *resto, **op)
+
+
+class Objeto(Enxuta):
     def __init__(self):
         super().__init__()
         self.d = ZM_molde.Camada(self, 'd')
@@ -25,6 +40,14 @@ class Objeto(ZM_molde.Peca):
 
 
 camadasDe = {False: {'k': 'm', 'd': 'm', 'g': 'mg', 'v': 'mv', 'c': 'mc'}, True: {'k': 'k', 'd': 'd', 'g': 'g', 'v': 'v', 'c': 'c'}}
+
+
+def sem_avesso(p, ate=0.45):
+    for em in (p.k, getattr(p, 'd', None)):
+        if em is None: continue
+        for f in em.bm.faces: f.normal_update()
+        ruins = [f for f in em.bm.faces if f.normal.y < -0.95 and max(v.co.y for v in f.verts) < ate]
+        if ruins: bmesh.ops.delete(em.bm, geom=ruins, context='FACES')
 
 
 def guardaMolde(p):
@@ -74,6 +97,7 @@ def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='ci
                 faz(p, random.Random(i * 7919 + sum(ord(c) * (q + 3) for q, c in enumerate(nome))), i, **variacao)
                 del Kit.solids[antes:]
                 if eixos: centraliza(p, onde, eixos)
+                if onde == 'chao': sem_avesso(p)
                 guardados[chave] = guardaMolde(p)
             poeMolde(b, guardados[chave], fora)
             if depois: depois(b, i)
@@ -87,7 +111,7 @@ def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='ci
 
 
 def redondo(w, d, r, n=2):
-    pts = []
+    pts, n = [], 1 if n <= 2 else 2
     r = min(r, w * 0.499, d * 0.499)
     for cxx, czz, a0 in ((w / 2 - r, d / 2 - r, 0), (-w / 2 + r, d / 2 - r, 90), (-w / 2 + r, -d / 2 + r, 180), (w / 2 - r, -d / 2 + r, 270)):
         for q in range(n + 1):
@@ -106,7 +130,7 @@ def laje(p, x, y, z, w, h, d, r, cor, ch=0.008, n=2, em='k', eixo='y', liso=True
 
 def coxim(p, x, y, z, w, h, d, cor, vies=None, r=0.06, gordo=0.25, giro=(0, 0, 0), em='k', n=3):
     with p.frame(x, y, z, *giro):
-        niveis = ((0.0, 0.07), (0.05, 0.028), (0.18, 0.004), (0.5, 0.0), (0.82, 0.004), (0.95, 0.028), (1.0, 0.07))
+        niveis = ((0.0, 0.07), (0.07, 0.022), (0.3, 0.0), (0.7, 0.0), (0.93, 0.022), (1.0, 0.07))
         linhas = [[(u, h * t, v) for u, v in redondo(w - e * 2, d - e * 2, max(0.012, r - e * 0.6), n)] for t, e in niveis]
         cume = [(u, h * (1 + gordo * 0.22), v) for u, v in redondo(w * 0.55, d * 0.55, r * 0.6, n)]
         p.aneis(linhas + [cume], cor, liso=True, em=em)

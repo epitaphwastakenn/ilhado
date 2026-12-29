@@ -98,24 +98,6 @@ toldoAzul = toldo(3.6, 1.3, 'BossReserved05', nome='toldo_azul')
 placaOrla = placaRua('RUA DA ORLA', nome='placa_rua')
 
 
-@cid('caixa_registradora', 0.46, 0.43, 0.50, 'teclado virado para +z', onde='tampo', variantes=2)
-def caixaRegistradora(p, rng, i):
-    cor, base = (('TimberRed', 'BrassDark'), ('SteelGrayLight', 'SteelGrayDark'))[i]
-    p.bloco(-0.21, 0, -0.2, 0.21, 0.13, 0.2, base, 0.012)
-    p.bloco(-0.19, 0.025, 0.195, 0.19, 0.11, 0.212, 'MetalLight', 0.006)
-    p.torno([(0.012, 0.21), (0.012, 0.226)], 'Brass', 8, (0, 0.07, 0), 'z')
-    p.prisma([(-0.19, 0.128), (0.17, 0.128), (0.17, 0.17), (0.0, 0.3), (-0.03, 0.42), (-0.19, 0.42)], 'x', -0.19, 0.19, cor, encolhe=0.012)
-    p.bloco(-0.16, 0.42 - 0.03, -0.17, 0.16, 0.5, -0.04, cor, 0.012)
-    p.bloco(-0.135, 0.42, -0.045, 0.135, 0.485, -0.034, 'ClothBlack')
-    p.texto('12,50', (0, 0.453, -0.0325), 0.045, 'LightBladeGreen', em='g')
-    giro = math.degrees(math.atan2(0.13, 0.17))
-    with p.frame(0, 0.172, 0.166, 0, giro):
-        for a in range(6):
-            for c in range(4): p.bloco(-0.15 + a * 0.052, 0.0, -0.05 - c * 0.044, -0.112 + a * 0.052, 0.018, -0.018 - c * 0.044, (claro, claro, 'PlasterOchre', claro, 'HullRed', 'ClothBlack')[a] if c or a < 4 else 'PaintGreen', 0.006 if a % 5 == 0 else 0.0)
-    p.cano([(-0.19, 0.24, -0.08), (-0.225, 0.24, -0.08), (-0.225, 0.33, 0.02)], 0.009, 'MetalLight', 6)
-    p.bola((-0.225, 0.335, 0.025), 0.02, 'ClothBlack', 1)
-
-
 def produto(p, x, y, z, tipo, cor, rng, w, h):
     if tipo == 0:
         p.bloco(x, y, z - 0.09, x + w - 0.008, y + h, z, cor)
@@ -145,7 +127,7 @@ def fileira(p, x0, x1, y, z, rng, alto=0.24, falta=0.06):
 
 @cid('gondola', 2.01, 0.82, 1.66, 'gôndola de mercado cheia dos dois lados, 2 m', frente=0.9, variantes=3)
 def gondola(p, rng, i):
-    p.bloco(-1.0, 0, -0.4, 1.0, 0.12, 0.4, 'SteelGrayDark', 0.01)
+    p.bloco(-1.0, 0, -0.38, 1.0, 0.12, 0.38, 'SteelGrayDark', 0.01)
     p.bloco(-0.98, 0.115, -0.02, 0.98, 1.5, 0.02, 'PlasterWhite')
     for x in (-0.985, 0.985): p.bloco(x - 0.018, 0.1, -0.035, x + 0.018, 1.54, 0.035, inox, 0.006)
     p.bloco(-1.0, 1.5, -0.05, 1.0, 1.66, 0.05, ('TimberRed', 'PaintGreen', 'ClothNavy')[i], 0.01)
@@ -159,34 +141,7 @@ def gondola(p, rng, i):
                 fileira(p, -0.95, 0.95, y + 0.001, d - 0.02, rng, 0.33 if y < 0.2 else 0.3)
 
 
-@cid('balcao_vidro', 1.61, 0.60, 1.02, 'balcão de loja com vitrine, 1,6 m; freguês em +z', tampos=[(1.02, -0.75, 0.75, -0.24, 0.24)], frente=0.8, variantes=3)
-def balcaoVidro(p, rng, i):
-    cor = ('WoodDark', 'PlasterMint', 'PlasterCream')[i]
-    p.bloco(-0.78, 0, -0.27, 0.78, 0.08, 0.25, 'ClothBlack')
-    p.bloco(-0.8, 0.075, -0.3, 0.8, 0.42, 0.28, cor, 0.01)
-    p.bloco(-0.76, 0.12, 0.278, 0.76, 0.37, 0.287, 'WoodLight' if not i else claro, 0.006)
-    for x in (-0.79, 0.79):
-        for z in (-0.29, 0.27): p.bloco(x - 0.012, 0.41, z - 0.012, x + 0.012, 0.99, z + 0.012, inox)
-    p.bloco(-0.8, 0.98, -0.3, 0.8, 1.0, 0.28, 'Glass', em='v')
-    for z in (-0.3, 0.26): p.bloco(-0.805, 0.975, z - 0.004, 0.805, 1.02, z + 0.026, inox, 0.006)
-    for x in (-0.805, 0.779): p.bloco(x, 0.977, -0.28, x + 0.026, 1.018, 0.262, inox, 0.0)
-    p.bloco(-0.775, 0.42, 0.262, 0.775, 0.98, 0.27, 'Glass', em='v')
-    for x in (-0.794, 0.786): p.bloco(x, 0.42, -0.275, x + 0.008, 0.98, 0.255, 'Glass', em='v')
-    p.bloco(-0.775, 0.69, -0.27, 0.775, 0.703, 0.16, 'PlasterSky')
-    for q, y in ((0, 0.42), (1, 0.703)):
-        for n in range(7):
-            x, c = -0.66 + n * 0.22, rng.choice(embalagens)
-            t = (n + q * 2 + i) % 4
-            if t == 0: p.bloco(x - 0.06, y, -0.08, x + 0.06, y + 0.07, 0.04, c, 0.008)
-            elif t == 1: p.torno([(0.035, y), (0.04, y + 0.04), (0.02, y + 0.1), (0.022, y + 0.12)], c, 10, (x, 0, 0.02))
-            elif t == 2:
-                p.bloco(x - 0.05, y, -0.05, x + 0.05, y + 0.02, 0.05, 'Velvet')
-                p.torno([(0.032, y + 0.02), (0.032, y + 0.03)], 'Brass', 12, (x, 0, 0))
-            else:
-                for u in range(3): p.bloco(x - 0.055, y + u * 0.025, -0.07, x + 0.055, y + 0.024 + u * 0.025, 0.05, embalagens[(n + u) % 10])
-
-
-grupos = {'loja_a': ['caixa_registradora', 'gondola', 'balcao_vidro', 'letreiro_padaria', 'letreiro_farmacia', 'letreiro_mercado', 'neon_bar', 'neon_hotel', 'neon_aberto', 'toldo_vermelho', 'toldo_verde', 'toldo_azul', 'placa_rua']}
+grupos = {'loja_a': ['gondola', 'letreiro_padaria', 'letreiro_farmacia', 'letreiro_mercado', 'neon_bar', 'neon_hotel', 'neon_aberto', 'toldo_vermelho', 'toldo_verde', 'toldo_azul', 'placa_rua']}
 
 @cid('freezer_vidro', 1.30, 0.72, 2.00, 'geladeira expositora de duas portas, acesa', frente=0.8, luz=(0, 1.2, 0.7), variantes=2)
 def freezerVidro(p, rng, i):
@@ -211,24 +166,6 @@ def freezerVidro(p, rng, i):
         alca(p, x0 + (0.578 if s == 0 else 0.02), 1.0, 0.312, 0.4, inox, True, 0.01, 0.035)
 
 
-@cid('freezer_sorvete', 1.31, 0.69, 0.92, 'freezer horizontal de sorvete com tampa de vidro', frente=0.7, variantes=2)
-def freezerSorvete(p, rng, i):
-    cor, faixa = (('PlasterSky', 'BlossomPink'), ('PlasterMint', 'ClothRed'))[i]
-    for x in (-0.55, 0.55):
-        for z in (-0.25, 0.25): rodizio(p, x, z, 0.08)
-    p.bloco(-0.65, 0.08, -0.34, 0.65, 0.84, 0.34, claro, 0.02)
-    p.bloco(-0.655, 0.2, -0.345, 0.655, 0.3, 0.345, faixa, 0.008)
-    p.texto('SORVETES', (0, 0.55, 0.3445), 0.2, faixa, largura=1.0)
-    for x0, z0, x1, z1 in ((-0.65, -0.34, 0.65, -0.29), (-0.65, 0.29, 0.65, 0.34), (-0.65, -0.29, -0.6, 0.29), (0.6, -0.29, 0.65, 0.29)): p.bloco(x0, 0.835, z0, x1, 0.92, z1, inox)
-    p.bloco(-0.6, 0.838, -0.29, 0.6, 0.85, 0.29, 'PlasterSky')
-    for q in range(8):
-        for t in range(3): p.bloco(-0.56 + q * 0.142, 0.85, -0.26 + t * 0.18, -0.45 + q * 0.142, 0.88, -0.11 + t * 0.18, ('BlossomPink', 'PlasterOchre', 'BrassDark', 'PlasterMint', 'ClothRed')[(q * 2 + t) % 5])
-    for s in (-1, 1):
-        x0, x1 = sorted((s * 0.01, s * 0.6))
-        p.bloco(x0, 0.895 + 0.01 * (s > 0), -0.29, x1, 0.9 + 0.01 * (s > 0), 0.29, 'Glass', em='v')
-        p.bloco(s * 0.02 - 0.012, 0.892, -0.29, s * 0.02 + 0.012, 0.918, 0.29, inox)
-
-
 def cabideLoja(p, x, y, z, cor, tipo):
     with p.frame(x, y, z, 90):
         p.cano([(0, -0.09, 0), (0, -0.02, 0), (0.02, 0.015, 0), (-0.005, 0.03, 0), (-0.022, 0.01, 0)], 0.004, inox, 4)
@@ -238,19 +175,6 @@ def cabideLoja(p, x, y, z, cor, tipo):
         p.prisma(pol, 'z', -0.022, 0.022, cor)
 
 
-@cid('arara_roupas', 1.48, 0.63, 1.52, 'arara de loja cheia', frente=0.7, variantes=2)
-def araraRoupas(p, rng, i):
-    for s in (-1, 1):
-        p.cano([(s * 0.7, 0.07, 0), (s * 0.7, 1.5, 0)], 0.016, inox, 8)
-        p.cano([(s * 0.7, 0.08, -0.26), (s * 0.7, 0.08, 0.26)], 0.016, inox, 8)
-        for z in (-0.25, 0.25): rodizio(p, s * 0.7, z, 0.08)
-    p.cano([(-0.74, 1.5, 0), (0.74, 1.5, 0)], 0.016, inox, 8)
-    p.cano([(-0.7, 0.25, 0), (0.7, 0.25, 0)], 0.012, inox, 8)
-    cores = (('ClothRed', 'PlasterSky', 'PlasterOchre', 'ClothNavy', claro, 'AirlinerTeal'), ('BlossomPink', 'PlasterMint', 'JumpOrange', 'Denim', 'PlasterCream', 'TimberRed'))[i]
-    for q in range(12): cabideLoja(p, -0.61 + q * 0.111, 1.488, 0, cores[(q * 5 + q // 4) % 6], 0 if q < 7 else 1)
-
-
-@cid('manequim', 0.68, 0.44, 1.84, 'manequim vestido', variantes=3)
 def manequim(p, rng, i):
     pele = claro
     p.torno([(0.17, 0), (0.17, 0.015), (0.03, 0.03)], 'SteelGrayDark', 18)
@@ -350,52 +274,6 @@ def bancaBase(p, cor, outra, inclina=12):
     for z, y in ((-0.5, 2.24), (0.5, 2.06)): p.bloco(-1.2, y - 0.05, z - 0.02, 1.2, y, z + 0.02, 'PlankDark')
 
 
-@cid('banca_frutas', 2.51, 1.57, 2.33, 'barraca de feira com frutas; freguês em +z', solido=[(-1.13, 0, -0.55, 1.13, 1.05, 0.6)], centra='', fora=True, frente=0.8, variantes=2)
-def bancaFrutas(p, rng, i):
-    bancaBase(p, ('PaintGreen', 'JumpOrange')[i], 'PlasterWhite')
-    p.prisma([(-0.5, 0.8), (0.6, 0.66), (0.6, 0.72), (-0.5, 0.86)], 'x', -1.13, 1.13, 'PlankDark')
-    p.prisma([(0.56, 0.4), (0.585, 0.4), (0.585, 0.68), (0.56, 0.68)], 'x', -1.1, 1.1, 'PlankLight')
-    frutas = [('JumpOrange', 0.055, 1), ('ClothRed', 0.05, 1), ('CropGreen', 0.055, 1), ('BlossomYellow', 0.05, 2), ('GeodePurple', 0.03, 3), ('PlasterOchre', 0.075, 1), ('MushroomRed', 0.045, 1), ('JungleGrass', 0.13, 4)]
-    with p.frame(0, 0.795, 0.05, 0, 7.25):
-        for q in range(4):
-            for t in range(2):
-                x0, z0 = -1.1 + q * 0.55, -0.5 + t * 0.53
-                cestoRaso(p, x0 + 0.01, z0, x0 + 0.54, z0 + 0.52, 0, 0.1)
-                cor, r, tipo = frutas[(q + t * 4 + i * 3) % 8]
-                meio = (x0 + 0.275, z0 + 0.26)
-                if tipo == 4:
-                    for u in (-0.12, 0.12):
-                        for w in (-0.11, 0.11):
-                            p.bola((meio[0] + u, 0.1, meio[1] + w), (0.115, 0.09, 0.1), cor, 1)
-                    continue
-                if tipo == 2:
-                    for u in range(4):
-                        for w in range(5):
-                            c = (meio[0] - 0.18 + u * 0.12, 0.05 + 0.03 * (w % 2), meio[1] - 0.12)
-                            a = (w - 2) * 0.012
-                            p.cano([(c[0] + a - 0.02, 0.05, meio[1] - 0.2 + w * 0.035), (c[0] + a, 0.13, meio[1] - 0.05 + w * 0.035), (c[0] + a + 0.02, 0.08, meio[1] + 0.12 + w * 0.02)], [0.008, 0.02, 0.008], cor, 5)
-                    continue
-                p.bloco(x0 + 0.03, 0.02, z0 + 0.02, x0 + 0.52, 0.055, z0 + 0.5, cor)
-                n = max(3, int(0.46 / (r * 2)))
-                m = max(3, int(0.46 / (r * 2)))
-                if tipo == 3: n = m = 6
-                for u in range(n):
-                    for w in range(m):
-                        d = max(abs(u - (n - 1) / 2) / n, abs(w - (m - 1) / 2) / m)
-                        p.bola((meio[0] - 0.23 + 0.46 * (u + 0.5) / n, 0.075 + (0.05 if d < 0.3 else 0) + rng.uniform(0, 0.012), meio[1] - 0.23 + 0.46 * (w + 0.5) / m), r * rng.uniform(0.95, 1.08), cor, 0)
-    for q in range(4):
-        x = -0.825 + q * 0.55
-        p.cano([(x, 0.78, 0.55), (x, 0.98, 0.56)], 0.006, 'PlankDark', 4, em='d')
-        p.bloco(x - 0.09, 0.93, 0.558, x + 0.09, 1.05, 0.57, 'MechaYellow', em='d')
-        p.texto(('2,50', '1,80', '3,20', '0,90')[q], (x, 0.99, 0.5755), 0.06, 'ClothRed', em='d')
-    p.cano([(-0.6, 2.05, 0.4), (-0.6, 1.72, 0.4)], 0.005, 'MetalDark', 4, em='d')
-    p.torno([(0.09, 1.7), (0.09, 1.72)], 'MetalLight', 14, (-0.6, 0, 0.4), em='d')
-    p.torno([(0.13, 1.5), (0.14, 1.53), (0.13, 1.525), (0.02, 1.505)], 'MetalLight', 14, (-0.6, 0, 0.4), em='d')
-    for a in range(3): p.cano([(-0.6 + math.cos(a * 2.1) * 0.13, 1.53, 0.4 + math.sin(a * 2.1) * 0.13), (-0.6, 1.71, 0.4)], 0.003, 'MetalLight', 4, em='d')
-    for q in range(2): cestoRaso(p, -0.95 + q * 1.0, -0.4, -0.35 + q * 1.0, 0.3, 0.01, 0.25)
-    for q in range(2): p.bloco(-0.92 + q, 0.05, -0.37, -0.38 + q, 0.2, 0.27, ('JumpOrange', 'CropGreen')[q])
-
-
 def peixe(p, x, y, z, comp, giro, cor, tomba=0):
     with p.frame(x, y, z, giro):
         s = comp
@@ -407,59 +285,6 @@ def peixe(p, x, y, z, comp, giro, cor, tomba=0):
         p.torno([(0.008 * s, 0.084 * s), (0.006 * s, 0.093 * s)], 'ClothBlack', 6, (0.03 * s, 0, -0.36 * s))
 
 
-@cid('banca_peixe', 2.51, 1.57, 2.33, 'barraca de peixe no gelo; freguês em +z', solido=[(-1.13, 0, -0.55, 1.13, 1.0, 0.62)], centra='', fora=True, frente=0.8, variantes=2)
-def bancaPeixe(p, rng, i):
-    bancaBase(p, ('ClothBlue', 'ClothRed')[i], 'PlasterWhite')
-    with p.frame(0, 0.78, 0.04, 0, 8):
-        p.bloco(-1.13, -0.06, -0.55, 1.13, 0.02, 0.55, 'SteelGrayLight', 0.01)
-        for x0, z0, x1, z1 in ((-1.13, -0.55, 1.13, -0.52), (-1.13, 0.52, 1.13, 0.55), (-1.13, -0.52, -1.1, 0.52), (1.1, -0.52, 1.13, 0.52)): p.bloco(x0, 0.015, z0, x1, 0.1, z1, 'SteelGrayLight')
-        n, m = 16, 8
-        alto = lambda a, b: 0.062 + 0.016 * math.sin(a * 2.7 + b * 1.9) + 0.012 * math.cos(a * 1.3 - b * 3.1)
-        p.folha([[(-1.1 + 2.2 * a / n, alto(a, b), -0.52 + 1.04 * b / m) for a in range(n + 1)] for b in range(m + 1)], 'SnowMid', 0.02, liso=False)
-        for q in range(34): p.caixa((rng.uniform(-1.05, 1.05), 0.085, rng.uniform(-0.48, 0.48)), (0.035, 0.03, 0.03), 'Frost', rot=(rng.uniform(0, 90), 20, 30), em='d')
-        for q in range(7): peixe(p, -0.95 + q * 0.13, 0.07, -0.2 + 0.015 * (q % 2), 0.42, 180 + rng.uniform(-6, 6), ('SteelGrayLight', 'TundraRock')[q % 2])
-        for q in range(6): peixe(p, 0.12 + q * 0.165, 0.07, -0.2, 0.5, 180 + rng.uniform(-6, 6), ('CrabRed', 'PlasterPeach')[q % 2])
-        for q in range(9): peixe(p, -0.96 + q * 0.1, 0.07, 0.29, 0.27, 180 + rng.uniform(-8, 8), ('CavernRockLight', 'SteelGrayLight')[q % 2])
-        for q in range(3):
-            x, z = 0.22 + q * 0.3, 0.27
-            p.bola((x, 0.105, z), (0.095, 0.045, 0.07), 'CrabRed', 1)
-            for s in (-1, 1):
-                for t in range(3): p.cano([(x + s * 0.07, 0.1, z - 0.04 + t * 0.035), (x + s * 0.13, 0.12, z - 0.05 + t * 0.045), (x + s * 0.155, 0.08, z - 0.05 + t * 0.05)], 0.007, 'CrabShell', 4)
-                p.cano([(x + s * 0.05, 0.1, z + 0.05), (x + s * 0.09, 0.11, z + 0.11)], 0.012, 'CrabRed', 5)
-                p.bola((x + s * 0.08, 0.11, z + 0.135), (0.026, 0.018, 0.035), 'CrabRed', 0)
-    p.bloco(-0.4, 1.62, 0.52, 0.4, 1.88, 0.545, 'ClothNavy', 0.008, em='d')
-    p.texto('PEIXE DO DIA', (0, 1.75, 0.5485), 0.09, claro, em='d', largura=0.7)
-    for x in (-0.35, 0.35): p.cano([(x, 1.86, 0.53), (x, 2.04, 0.52)], 0.004, 'MetalDark', 4, em='d')
-    for x, c in ((-0.6, 'ClothBlue'), (0.3, 'ClothRed')):
-        p.bloco(x - 0.3, 0.0, -0.25, x + 0.3, 0.3, 0.2, c, 0.015)
-        p.bloco(x - 0.32, 0.29, -0.27, x + 0.32, 0.34, 0.22, claro, 0.012)
-
-
-@cid('mesa_bar', 0.77, 0.77, 1.03, 'mesa redonda de bar com garrafa e copos', tampos=[(0.76, -0.3, 0.05, -0.25, 0.1)], variantes=2)
-def mesaBar(p, rng, i):
-    p.torno([(0.24, 0), (0.24, 0.02), (0.06, 0.05), (0.035, 0.08)], 'ClothBlack', 18)
-    p.cano([(0, 0.05, 0), (0, 0.72, 0)], 0.032, 'ClothBlack', 10)
-    p.torno([(0.36, 0.725), (0.38, 0.735), (0.38, 0.755), (0.365, 0.762)], ('WoodDark', 'ClothRed')[i], 24)
-    p.torno([(0.384, 0.735), (0.384, 0.752)], 'Brass', 24, tampas=(False, False))
-    p.torno([(0.033, 0.762), (0.033, 0.92), (0.013, 0.99), (0.013, 1.03)], 'BrassDark', 10, (0.13, 0, 0.12))
-    p.torno([(0.035, 0.8), (0.035, 0.88)], 'PlasterCream', 10, (0.13, 0, 0.12), tampas=(False, False))
-    for x, z in ((0.0, 0.2), (0.22, 0.0)): p.torno([(0.025, 0.762), (0.032, 0.86), (0.027, 0.86), (0.022, 0.775)], 'PlasterOchre', 10, (x, 0, z))
-    p.torno([(0.04, 0.762), (0.05, 0.785), (0.045, 0.785), (0.035, 0.77)], 'Glass', 12, (-0.02, 0, 0.27))
-
-
-@cid('cadeira_bar', 0.43, 0.51, 0.87, 'cadeira dobrável de ferro de bar', variantes=3)
-def cadeiraBar(p, rng, i):
-    cor = ('MechaYellow', 'ClothRed', 'ClothBlue')[i]
-    for s in (-1, 1):
-        p.barra((s * 0.2, 0.01, 0.24), (s * 0.2, 0.86, -0.24), 0.018, 0.03, cor, 0.0)
-        p.barra((s * 0.175, 0.01, -0.24), (s * 0.175, 0.44, 0.18), 0.018, 0.03, cor, 0.0)
-        p.torno([(0.012, s * 0.165), (0.012, s * 0.215)], inox, 6, (0, 0.27, 0.0), 'x')
-    p.bloco(-0.2, 0.435, -0.18, 0.2, 0.452, 0.2, cor, 0.006)
-    for q in range(4): p.bloco(-0.18, 0.45, -0.15 + q * 0.09, 0.18, 0.458, -0.09 + q * 0.09, cor, 0.0)
-    p.barra((-0.21, 0.78, -0.19), (0.21, 0.78, -0.19), 0.02, 0.14, cor, 0.007, giro=0)
-    for z in (0.225, -0.225): p.bloco(-0.19, 0.05, z - 0.01, 0.19, 0.07, z + 0.01, cor)
-
-
 @cid('banqueta_bar', 0.40, 0.40, 0.79, 'banqueta alta giratória', variantes=3)
 def banquetaBar(p, rng, i):
     p.torno([(0.2, 0), (0.2, 0.015), (0.04, 0.04)], inox, 18)
@@ -468,106 +293,6 @@ def banquetaBar(p, rng, i):
     for a in range(3): p.cano([(0, 0.27, 0), (math.cos(a * 2.1) * 0.15, 0.27, math.sin(a * 2.1) * 0.15)], 0.009, inox, 5)
     p.torno([(0.17, 0.69), (0.185, 0.7), (0.185, 0.725)], inox, 18)
     p.torno([(0.17, 0.72), (0.19, 0.735), (0.19, 0.765), (0.16, 0.785), (0.03, 0.79)], ('ClothRed', 'AirlinerTeal', 'WoodDark')[i], 18)
-
-
-@cid('balcao_bar', 2.00, 0.68, 1.59, 'balcão de bar de 2 m com chopeira; enfileire em x, freguês em +z', tampos=[(1.08, -0.9, 0.35, -0.22, 0.25)], frente=0.8)
-def balcaoBar(p, rng, i):
-    p.bloco(-1.0, 0, -0.26, 1.0, 0.1, 0.18, 'ClothBlack')
-    p.bloco(-1.0, 0.095, -0.28, 1.0, 1.02, 0.2, 'WoodDark')
-    for q in range(4):
-        x = -0.75 + q * 0.5
-        p.bloco(x - 0.21, 0.2, 0.198, x + 0.21, 0.92, 0.216, 'WoodLight', 0.008)
-        p.bloco(x - 0.16, 0.25, 0.214, x + 0.16, 0.87, 0.225, 'TimberRed', 0.0)
-    p.bloco(-1.0, 1.015, -0.32, 1.0, 1.08, 0.34, 'WoodLight', 0.014)
-    p.cano([(-1.0, 0.18, 0.34), (1.0, 0.18, 0.34)], 0.02, 'Brass', 8)
-    for x in (-0.7, 0.7): p.cano([(x, 0.18, 0.34), (x, 0.18, 0.2)], 0.013, 'Brass', 6)
-    p.bloco(0.48, 1.08, -0.18, 0.86, 1.1, 0.1, inox, 0.006)
-    p.cano([(0.67, 1.09, -0.08), (0.67, 1.42, -0.08)], 0.035, 'Brass', 12)
-    p.torno([(0.05, -0.16), (0.05, 0.16)], 'Brass', 14, (0.67, 1.43, -0.08), 'x')
-    for s in (-1, 1):
-        p.cano([(0.67 + s * 0.1, 1.43, -0.05), (0.67 + s * 0.1, 1.42, 0.04), (0.67 + s * 0.1, 1.34, 0.05)], 0.011, inox, 8, 0.02)
-        p.cano([(0.67 + s * 0.1, 1.44, 0.01), (0.67 + s * 0.1, 1.58, 0.03)], [0.009, 0.018], ('ClothBlack', 'TimberRed')[s > 0], 8)
-    p.torno([(0.038, 1.08), (0.042, 1.2), (0.036, 1.2), (0.034, 1.09)], 'PlasterOchre', 12, (0.35, 0, 0.12))
-    p.torno([(0.034, 1.185), (0.036, 1.21), (0.02, 1.225)], claro, 12, (0.35, 0, 0.12))
-
-
-@cid('prateleira_bar', 2.10, 0.47, 2.30, 'fundo de bar com espelho, garrafas e copos', frente=0.6, luz=(0, 2.0, 0.4))
-def prateleiraBar(p, rng, i):
-    p.bloco(-1.0, 0, -0.2, 1.0, 0.09, 0.15, 'ClothBlack')
-    p.bloco(-1.02, 0.085, -0.22, 1.02, 0.95, 0.19, 'WoodDark', 0.01)
-    for q in range(4): folhaPorta(p, -1.01 + q * 0.505, 0.1, -0.505 + q * 0.505, 0.93, 0.188, 'WoodLight', almofada='WoodDark', puxa=(-0.57 + q * 0.505 if q % 2 == 0 else -0.95 + q * 0.505, 0.75, 0.12, True, 'Brass'))
-    p.bloco(-1.05, 0.94, -0.22, 1.05, 0.985, 0.22, 'WoodLight', 0.01)
-    p.bloco(-1.0, 0.98, -0.22, 1.0, 2.2, -0.18, 'WoodDark')
-    p.bloco(-0.92, 1.0, -0.182, 0.92, 2.1, -0.174, 'WinterShade')
-    for x in (-1.0, -0.32, 0.3, 0.98): p.bloco(x - 0.02, 0.98, -0.18, x + 0.04 if x < 0.9 else x + 0.02, 2.2, 0.06, 'WoodDark')
-    p.bloco(-1.05, 2.19, -0.22, 1.05, 2.3, 0.1, 'WoodLight', 0.012)
-    p.bloco(-0.9, 2.17, -0.02, 0.9, 2.19, 0.02, 'HotSpark', em='g')
-    for y in (0.985, 1.4, 1.8):
-        if y > 1: p.bloco(-0.98, y - 0.022, -0.18, 0.98, y, 0.05, 'WoodLight')
-        for a, c in ((-0.93, -0.36), (-0.25, 0.26), (0.37, 0.93)):
-            x = a
-            tipo = rng.random() < 0.25 and y > 1
-            while x < c - 0.06:
-                if tipo:
-                    p.torno([(0.02, y), (0.03, y + 0.1), (0.026, y + 0.1), (0.018, y + 0.01)], 'Glass', 8, (x + 0.035, 0, -0.03))
-                    x += 0.08
-                else:
-                    r, h = rng.uniform(0.03, 0.042), rng.uniform(0.24, 0.32)
-                    cor = rng.choice(('PaintGreen', 'BrassDark', 'TimberRed', 'PlasterOchre', 'PlasterSky', 'ClothNavy', 'JumpOrange'))
-                    p.torno([(r, y), (r, y + h * 0.58), (r * 0.36, y + h * 0.78), (r * 0.36, y + h)], cor, 8, (x + r, 0, -0.05))
-                    p.bloco(x + r * 0.35, y + h * 0.16, -0.05 + r * 0.8, x + r * 1.65, y + h * 0.42, -0.05 + r * 1.03, 'PlasterCream')
-                    x += r * 2 + 0.018
-
-
-@cid('jukebox', 0.88, 0.61, 1.52, 'vitrola de ficha acesa', frente=0.7, luz=(0, 1.0, 0.6))
-def jukebox(p, rng, i):
-    def arcoJ(w, y1, y0=0.0, n=8): return [(w, y0)] + [(math.cos(math.pi * q / n) * w, y1 - w + math.sin(math.pi * q / n) * w) for q in range(n + 1)] + [(-w, y0)]
-    p.aneis([[(x, y, z) for x, y in arcoJ(w, h, 0.06)] for w, h, z in ((0.42, 1.48, -0.3), (0.44, 1.52, -0.27), (0.44, 1.52, 0.2), (0.42, 1.49, 0.23))], 'WoodDark')
-    p.bloco(-0.42, 0, -0.28, 0.42, 0.07, 0.22, 'ClothBlack')
-    faixas_ = ((0.405, 0.345, 'HotSpark', 0.262), (0.34, 0.3, 'LightBladeRed', 0.252))
-    for a, c, cor, sai in faixas_:
-        fora_, dentro = arcoJ(a, 1.06 + a, 0.12), arcoJ(c, 1.06 + c, 0.12)
-        p.aneis([[(x, y, z) for x, y in l] for l, z in ((dentro, 0.22), (dentro, sai), (fora_, sai), (fora_, 0.22))], cor, (False, False), em='g', fechado=False)
-    p.aneis([[(x, y, z) for x, y in arcoJ(0.292, 1.35, 0.78)] for z in (0.225, 0.24)], 'CharLens')
-    for q in range(6): p.bloco(-0.24 + q * 0.082, 0.86, 0.238, -0.175 + q * 0.082, 1.0, 0.2455, ('PlasterCream', 'PlasterOchre', 'PlasterSky')[q % 3])
-    p.torno([(0.13, 0.238), (0.13, 0.249)], 'ClothBlack', 22, (0, 1.17, 0), 'z')
-    p.torno([(0.045, 0.247), (0.045, 0.254)], 'ClothRed', 14, (0, 1.17, 0), 'z')
-    p.bloco(-0.29, 0.66, 0.225, 0.29, 0.78, 0.3, 'Brass', 0.012)
-    for q in range(10): p.bloco(-0.26 + q * 0.053, 0.735, 0.298, -0.225 + q * 0.053, 0.765, 0.308, (claro, 'ClothRed')[q // 5])
-    p.bloco(-0.285, 0.12, 0.222, 0.285, 0.65, 0.236, 'TimberRed')
-    for q in range(6): p.bloco(-0.25 + q * 0.088, 0.14, 0.234, -0.228 + q * 0.088, 0.63, 0.25, 'Brass', 0.0)
-    p.torno([(0.09, 0.246), (0.08, 0.262)], 'Brass', 20, (0, 0.4, 0), 'z')
-
-
-@cid('sinuca', 2.38, 1.41, 0.87, 'mesa de sinuca com bolas e taco; pendure uma lâmpada em cima', frente=0.6)
-def sinuca(p, rng, i):
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            x, z = sx * 0.93, sz * 0.47
-            p.torno([(0.05, 0), (0.06, 0.05), (0.045, 0.12), (0.075, 0.3), (0.05, 0.42), (0.09, 0.5), (0.09, 0.64)], 'WoodDark', 10, (x, 0, z))
-    p.bloco(-1.16, 0.58, -0.66, 1.16, 0.76, 0.66, 'WoodDark', 0.015)
-    p.bloco(-1.05, 0.755, -0.55, 1.05, 0.785, 0.55, 'PaintGreen')
-    for s in (-1, 1):
-        for a, c in ((-1.0, -0.075), (0.075, 1.0)):
-            p.bloco(a, 0.78, min(s * 0.52, s * 0.57), c, 0.825, max(s * 0.52, s * 0.57), 'JungleGrassDark')
-            p.bloco(a - (0.06 if a < -0.5 else 0), 0.755, min(s * 0.568, s * 0.69), c + (0.06 if c > 0.5 else 0), 0.838, max(s * 0.568, s * 0.69), 'WoodLight', 0.01)
-        p.bloco(min(s * 1.02, s * 1.07), 0.78, -0.46, max(s * 1.02, s * 1.07), 0.825, 0.46, 'JungleGrassDark')
-        p.bloco(min(s * 1.068, s * 1.19), 0.755, -0.5, max(s * 1.068, s * 1.19), 0.838, 0.5, 'WoodLight', 0.01)
-    for x in (-1.09, 0, 1.09):
-        for s in (-1, 1):
-            z = s * (0.59 if x else 0.62)
-            p.torno([(0.075, 0.74), (0.082, 0.84), (0.06, 0.845)], 'Brass', 14, (x, 0, z))
-            p.torno([(0.06, 0.84), (0.058, 0.8475)], 'ClothBlack', 14, (x, 0, z))
-    cores = ('ClothRed', 'ClothYellow', 'ClothBlue', 'JumpOrange', 'PaintGreen', 'ClothBlack', 'TimberRed', 'GeodePurple', 'BlossomPink', 'Brass')
-    q = 0
-    for a in range(4):
-        for c in range(a + 1):
-            p.bola((0.45 + a * 0.052, 0.815, (c - a / 2) * 0.06), 0.03, cores[q], 1)
-            q += 1
-    p.bola((-0.5, 0.815, 0.1), 0.03, claro, 1)
-    p.cano([(-0.75, 0.852, -0.3), (0.35, 0.852, -0.42)], [0.006, 0.014], 'LogLight', 8)
-    p.bloco(0.7, 0.838, 0.6, 0.735, 0.865, 0.635, 'ClothBlue')
-    for x in (-0.5, 0, 0.5): p.bloco(x - 0.012, 0.837, 0.61, x + 0.012, 0.8425, 0.634, claro)
 
 
 @cid('maquina_refri', 0.90, 0.77, 1.86, 'máquina de refrigerante acesa', frente=0.8, luz=(0, 1.3, 0.7), variantes=2)
@@ -595,8 +320,8 @@ def maquinaRefri(p, rng, i):
     p.bloco(-0.38, 0.12, 0.338, 0.38, 0.2, 0.346, 'ClothBlack')
 
 
-grupos['loja_b'] = ['freezer_vidro', 'freezer_sorvete', 'arara_roupas', 'manequim', 'prateleira_farmacia', 'vitrine_loja', 'banca_frutas', 'banca_peixe']
-grupos['loja_c'] = ['mesa_bar', 'cadeira_bar', 'banqueta_bar', 'balcao_bar', 'prateleira_bar', 'jukebox', 'sinuca', 'maquina_refri']
+grupos['loja_b'] = ['freezer_vidro', 'prateleira_farmacia', 'vitrine_loja']
+grupos['loja_c'] = ['banqueta_bar', 'maquina_refri']
 
 
 if __name__ == '__main__': trabalha(__file__, grupos)

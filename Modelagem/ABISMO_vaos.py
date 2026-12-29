@@ -16,13 +16,17 @@ def pedra(k, pts, z, alto, chanfro, cor, borda=None):
         k.quad((a[0], a[1], z), (d[0], d[1], z), (e.x, e.y, z + alto), (f.x, f.y, z + alto), borda or cor)
 
 
+chanfro = [0.0]
+
+
 def aro_faixa(k, caminho, z, larg, sai, cor, pontas=True):
     fora = abre_fita(caminho, larg)
+    pe = abre_fita(caminho, larg + chanfro[0]) if chanfro[0] else fora
     escuro = tom(cor)
     for i in range(len(caminho) - 1):
         p, q, r, s = caminho[i], caminho[i + 1], fora[i + 1], fora[i]
         k.quad((p[0], p[1], z + sai), (q[0], q[1], z + sai), (r[0], r[1], z + sai), (s[0], s[1], z + sai), cor)
-        k.quad((s[0], s[1], z + sai), (r[0], r[1], z + sai), (r[0], r[1], z), (s[0], s[1], z), cor)
+        k.quad((s[0], s[1], z + sai), (r[0], r[1], z + sai), (pe[i + 1][0], pe[i + 1][1], z), (pe[i][0], pe[i][1], z), cor)
         k.quad((p[0], p[1], z), (q[0], q[1], z), (q[0], q[1], z + sai), (p[0], p[1], z + sai), cor)
     if pontas:
         for i, s in ((0, 1), (len(caminho) - 1, -1)):

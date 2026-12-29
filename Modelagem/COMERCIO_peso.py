@@ -24,4 +24,4 @@ for nome, lista in guardado.items():
             b = bloco('peca')
             desenha(b, q, 0, 0, 0)
             tri[q] = b.triangulos()
-    print('PESO', nome, 'itens', sum(tri[q] * n for q, n in lista.items()), ' '.join('%s:%dx%d' % (q, tri[q], n) for q, n in sorted(lista.items(), key=lambda p: -tri[p[0]] * p[1])[:26]))
+    print('PESO', nome, 'itens', sum(tri[q] * n for q, n in lista.items()), ' '.join('%s:%dx%d' % (q, tri[q], n) for q, n in sorted(lista.items(), key=lambda p: -tri[p[0]] * p[1])[:70]))

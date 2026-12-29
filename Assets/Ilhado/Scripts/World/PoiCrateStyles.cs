@@ -65,13 +65,40 @@ namespace Ilhado
 
         static CrateStyle ChooseCommon(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites, PoiKind kind)
         {
-            if (PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
+            bool themed = InTown(pois, spot, sites) && TryTag(spot.table, out _);
+            if (!themed && PoiLoot.IsCave(spot, sites)) return CrateStyle.Old;
             LootTag tag = PoiLootSpots.CrateTag(pois, spot, out bool outside);
+            if (themed)
+            {
+                TryTag(spot.table, out tag);
+                outside = false;
+            }
             CrateStyle low = LowStyle(tag, kind, outside);
             if (outside) return low;
             if (TryTall(tag, PoiLoot.Hash(spot.position), out CrateStyle tall, out float height) && Fits(pois, spot, height)) return tall;
             bool squat = low == CrateStyle.Wood || low == CrateStyle.Old || low == CrateStyle.Market || low == CrateStyle.Cooler;
             return squat || Fits(pois, spot, lowHeight) ? low : CrateStyle.Wood;
+        }
+
+        static bool InTown(PoiGenerator pois, PoiCrateSpot spot, IReadOnlyList<PoiSite> sites)
+        {
+            if (pois.plannedMap != null && pois.plannedMap.id == CavernMap.id) return false;
+            return pois.hasLoose || spot.poiIndex >= 0 && spot.poiIndex < sites.Count && !string.IsNullOrEmpty(sites[spot.poiIndex].piece);
+        }
+
+        static bool TryTag(string table, out LootTag tag)
+        {
+            tag = LootTag.General;
+            switch (table)
+            {
+                case "crate_market": tag = LootTag.Market; return true;
+                case "crate_clothing": tag = LootTag.Clothing; return true;
+                case "crate_pharmacy": tag = LootTag.Pharmacy; return true;
+                case "crate_police": tag = LootTag.Police; return true;
+                case "crate_tools": tag = LootTag.Tools; return true;
+                case "crate_armory": tag = LootTag.Armory; return true;
+                default: return false;
+            }
         }
 
         static CrateStyle LowStyle(LootTag tag, PoiKind kind, bool outside)
