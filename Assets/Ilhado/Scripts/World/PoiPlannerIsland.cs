@@ -25,7 +25,7 @@ namespace Ilhado
 
         const float lotStep = 11f;
         const int enoughSpots = 160;
-        const int layoutsPerStage = 5;
+        const int layoutsPerStage = 6;
         const int goodLayouts = 4;
         const int roadTries = 3;
         const float spreadReach = 130f;
@@ -48,10 +48,10 @@ namespace Ilhado
                     AbismoSet set = Chosen(rule, k);
                     float radius = rule.footprint > 0f ? rule.footprint : WideZone(rule.kind) ? DeadzoneGround.wideRadius : Spec(rule.kind, settings.biome).radius;
                     bool coast = !(set is null) && set.shores.Length > 0;
-                    lots.Add(new Lot { rule = rule, ordinal = k, set = set, wish = rule.wish, radius = radius, rank = radius + (rule.kind == PoiKind.BossArena ? 40f : coast ? 45f : !(set is null) && set.sloped ? 30f : 0f) });
+                    lots.Add(new Lot { rule = rule, ordinal = k, set = set, wish = rule.wish, radius = radius, rank = radius + (rule.kind == PoiKind.BossArena ? 95f : coast ? 45f : radius > 88f ? 60f : !(set is null) && set.sloped ? 30f : 0f) });
                 }
             }
-            lots.Sort((a, b) => a.rank != b.rank ? b.rank.CompareTo(a.rank) : string.CompareOrdinal(a.rule.names[0], b.rule.names[0]));
+            Order(lots);
             var known = new Dictionary<string, List<Spot>>();
             for (int i = 0; i < lots.Count; i++) lots[i].spots = Scout(lots[i], known);
             long scouted = watch.ElapsedMilliseconds;
@@ -64,6 +64,7 @@ namespace Ilhado
                     var random = new System.Random(WorldNoise.Combine(settings.seed, 52361 + s * 97 + turn));
                     List<PoiSite> layout = Arrange(lots, stages[s], turn, random, out int missing, out float cost);
                     if (missing == 0) good++;
+                    else Order(lots);
                     plans.Add((layout, missing, cost));
                 }
             }
@@ -72,10 +73,10 @@ namespace Ilhado
             int tries = 0;
             int chosen = 0;
             int least = int.MaxValue;
-            for (int k = 0; k < Mathf.Min(plans.Count, least >= 4 ? roadTries + 3 : roadTries) && least > 0; k++)
+            for (int k = 0; k < Mathf.Min(plans.Count, least >= 4 ? roadTries + 5 : roadTries) && least > 0; k++)
             {
                 tries++;
-                int faults = Connect(plans[k].layout) + plans[k].missing * 5;
+                int faults = Connect(plans[k].layout) + plans[k].missing * 9;
                 if (faults >= least) continue;
                 least = faults;
                 chosen = k;
@@ -108,7 +109,19 @@ namespace Ilhado
                 if (sites[i].piece.Length == 0 || Roadless(sites[i])) continue;
                 faults += sites[i].gates.Count == 0 ? sites[i].info.kind == PoiKind.Cabin ? 2 : 4 : Mathf.Max(0, Gates(sites[i]) - sites[i].gates.Count);
             }
+            for (int l = 0; l < network.lines.Count; l++) if (network.lines[l].site < 0 && Tramples(network.lines[l])) faults += 5;
             return faults;
+        }
+
+        bool Tramples(RoadLine line)
+        {
+            for (int i = 0; i < sites.Count; i++)
+            {
+                if (i == line.startSite || i == line.endSite) continue;
+                float limit = sites[i].info.radius - 1f;
+                for (int k = 0; k < line.points.Length; k += 2) if ((line.points[k] - sites[i].center).sqrMagnitude < limit * limit) return true;
+            }
+            return false;
         }
 
         List<Spot> Scout(Lot lot, Dictionary<string, List<Spot>> known)
@@ -124,7 +137,9 @@ namespace Ilhado
             float limit = islandRadius * 0.98f;
             int enough = enoughSpots;
             bool coast = built && lot.set.shores.Length > 0;
-            for (int pass = built ? 3 : 0; pass < 4 && found.Count < enough || coast && pass < 7 && found.Count < 12; pass++)
+            var none = new List<PoiSite>();
+            var still = new System.Random(1);
+            for (int pass = built ? 3 : 0; pass < 4 && found.Count < enough || coast && pass < 7 && found.Count < 40 || built && !coast && pass < 6 && found.Count < (radius > 55f ? 700 : 60); pass++)
             {
                 found.Clear();
                 for (float z = -limit; z <= limit; z += lotStep)
@@ -138,7 +153,9 @@ namespace Ilhado
                         if (!(built ? EvaluatePiece(lot.set, radius, point, 0f, pass, out probe) : Evaluate(lot.rule.kind, radius, point, relief * (1f + pass * 0.45f), pass, out probe))) continue;
                         float score = probe.score + (built ? 0f : Preference(lot.rule.kind, point) + Lowland(lot.rule.kind, probe.level));
                         if (built) score += Mathf.Max(0f, probe.relief - radius * 0.1f) * 1.4f;
-                        found.Add(new Spot { point = point, probe = probe, score = score });
+                        var spot = new Spot { point = point, probe = probe, score = score };
+                        if ((coast || built && lot.set.sloped) && Stuck(none, Raise(lot, spot, 0, still), false, true)) continue;
+                        found.Add(spot);
                     }
                 }
             }
@@ -156,6 +173,8 @@ namespace Ilhado
             return false;
         }
 
+        static void Order(List<Lot> lots) => lots.Sort((a, b) => a.rank != b.rank ? b.rank.CompareTo(a.rank) : string.CompareOrdinal(a.rule.names[0], b.rule.names[0]));
+
         List<PoiSite> Arrange(List<Lot> lots, float strict, int turn, System.Random random, out int missing, out float cost)
         {
             var layout = new List<PoiSite>();
@@ -170,11 +189,17 @@ namespace Ilhado
                     pick = Pick(layout, lot, 0.3f, turn, random, out best);
                     best += 25f;
                 }
+                if (pick < 0)
+                {
+                    pick = Pick(layout, lot, 0.05f, turn, random, out best);
+                    best += 70f;
+                }
 
                 if (pick < 0)
                 {
                     missing++;
                     cost += lot.radius;
+                    lot.rank += 45f;
                     continue;
                 }
                 cost += best;
@@ -191,7 +216,7 @@ namespace Ilhado
             {
                 float score = lot.spots[s].score + (float)random.NextDouble() * (1.5f + turn * 1.3f) - lot.spots[s].probe.level * lot.wish.high;
                 if (score - spreadBonus >= best || !Roomy(layout, lot, lot.spots[s].point, strict, ref score) || score >= best) continue;
-                if (!(lot.set is null) && (lot.set.shores.Length > 0 || lot.set.sloped) && Stuck(layout, Raise(lot, lot.spots[s], 0, random), strict > 0.6f)) continue;
+                if (!(lot.set is null) && (lot.set.shores.Length > 0 || lot.set.sloped) && Stuck(layout, Raise(lot, lot.spots[s], 0, random), strict > 0.6f, strict < 0.35f)) continue;
                 best = score;
                 pick = s;
             }
@@ -221,7 +246,7 @@ namespace Ilhado
                 PoiSite other = layout[i];
                 float away = Vector2.Distance(other.center, point);
                 float gap = away - other.info.radius - lot.radius;
-                if (gap < Mathf.Max(lot.radius < 24f ? strict < 0.4f ? 8f : 14f : 20f, Breath(kind, other.info.kind) * strict) || away < Apart(kind, other.info.kind) * strict) return false;
+                if (gap < Mathf.Max(lot.radius < 24f ? strict < 0.1f ? 6f : strict < 0.4f ? 8f : 14f : strict < 0.1f ? 8f : strict < 0.4f ? 12f : 20f, Breath(kind, other.info.kind) * strict) || away < Apart(kind, other.info.kind) * strict) return false;
                 nearest = Mathf.Min(nearest, gap);
                 if (Shuts(other, point, lot.radius)) return false;
                 if (lot.rule.fitted && other.rule.fitted && other.layout == lot.rule.layouts[0] && away < 280f * strict) return false;

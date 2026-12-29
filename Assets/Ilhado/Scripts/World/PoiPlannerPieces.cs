@@ -224,28 +224,39 @@ namespace Ilhado
 
         static bool FixedYaw(PoiSite site) => site.set.shores.Length > 0 || site.set.sloped;
 
-        bool Stuck(List<PoiSite> layout, PoiSite site, bool every)
+        bool Stuck(List<PoiSite> layout, PoiSite site, bool every, bool any)
         {
-            if (site.piece.Length == 0 || !FixedYaw(site) || Roadless(site)) return false;
-            for (int g = 0; g < Gates(site); g++)
+            if (any && Gates(site) > 1)
             {
-                Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
-                if ((g == 0 || every) && (gate.magnitude > islandRadius * 0.96f || terrain.GetHeight(gate.x, gate.y) < dry + 0.2f)) return true;
-                if (g == 0 || every)
-                {
-                    bool free = false;
-                    for (float d = 6f; d <= 24f && !free; d += 6f)
-                    {
-                        int cell = CellOf(gate + outward * d);
-                        free = cell >= 0 && (cellBlock[cell] & 7) == 0 && cellZone[cell] == mainZone;
-                    }
-                    if (!free) return true;
-                }
-                for (int i = 0; i < layout.Count; i++)
-                {
-                    float along = Mathf.Clamp(Vector2.Dot(layout[i].center - gate, outward), 0f, gateLane);
-                    if (Vector2.Distance(gate + outward * along, layout[i].center) < layout[i].info.radius + 14f) return true;
-                }
+                int fine = 0;
+                for (int g = 0; g < Gates(site); g++) if (!Shut(layout, site, g)) fine++;
+                return fine == 0;
+            }
+            if (site.piece.Length == 0 || !FixedYaw(site) || Roadless(site)) return false;
+            for (int g = 0; g < Gates(site); g++) if (g == 0 || every ? Shut(layout, site, g) : Crowds(layout, site, g)) return true;
+            return false;
+        }
+
+        bool Shut(List<PoiSite> layout, PoiSite site, int g)
+        {
+            Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+            if (gate.magnitude > islandRadius * 0.96f || terrain.GetHeight(gate.x, gate.y) < dry + 0.2f) return true;
+            bool free = false;
+            for (float d = 6f; d <= 24f && !free; d += 6f)
+            {
+                int cell = CellOf(gate + outward * d);
+                free = cell >= 0 && (cellBlock[cell] & 7) == 0 && cellZone[cell] == mainZone;
+            }
+            return !free || Crowds(layout, site, g);
+        }
+
+        bool Crowds(List<PoiSite> layout, PoiSite site, int g)
+        {
+            Vector2 gate = GateOf(site, g, out _, out Vector2 outward);
+            for (int i = 0; i < layout.Count; i++)
+            {
+                float along = Mathf.Clamp(Vector2.Dot(layout[i].center - gate, outward), 0f, gateLane);
+                if (Vector2.Distance(gate + outward * along, layout[i].center) < layout[i].info.radius + 14f) return true;
             }
             return false;
         }

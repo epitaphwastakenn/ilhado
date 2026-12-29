@@ -20,6 +20,8 @@ namespace Ilhado
             public float besideDistance;
             public string apart;
             public float apartDistance;
+            public int loot;
+            public int crates;
         }
 
         public const int generation = 5;
@@ -29,27 +31,27 @@ namespace Ilhado
 
         static readonly Place[] island =
         {
-            new Place { kind = PoiKind.Town, pieces = new[] { "porto" }, names = new[] { "Porto Coqueiro" } },
-            new Place { kind = PoiKind.Airfield, pieces = new[] { "aeroporto" }, names = new[] { "Aeroporto Coqueiro" }, beside = "porto", besideDistance = 260f },
-            new Place { kind = PoiKind.Military, pieces = new[] { "base_naval" }, names = new[] { "Base Naval" }, apart = "porto", apartDistance = 330f },
-            new Place { kind = PoiKind.Military, pieces = new[] { "quartel_norte" }, names = new[] { "Quartel do Norte" }, high = 0.45f },
-            new Place { kind = PoiKind.Village, pieces = new[] { "santa_luzia" }, names = new[] { "Santa Luzia" } },
-            new Place { kind = PoiKind.Village, pieces = new[] { "balneario" }, names = new[] { "Balneário São Bento" }, apart = "base_naval", apartDistance = 380f },
-            new Place { kind = PoiKind.Village, pieces = new[] { "vila_pescadores" }, names = new[] { "Vila dos Pescadores" } },
-            new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_palmeiral" }, names = new[] { "Fazenda Palmeiral" } },
-            new Place { kind = PoiKind.Farm, pieces = new[] { "sitio_boa_vista" }, names = new[] { "Sítio Boa Vista" } },
-            new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_morro" }, names = new[] { "Fazenda do Morro" }, high = 0.1f },
-            new Place { kind = PoiKind.Outpost, pieces = new[] { "serraria" }, names = new[] { "Serraria" } },
-            new Place { kind = PoiKind.Outpost, pieces = new[] { "torre_vigia_ilha" }, names = new[] { "Torre de Vigia" }, high = 0.4f },
-            new Place { kind = PoiKind.Outpost, pieces = new[] { "drive_in" }, names = new[] { "Cine Drive-in" }, beside = "porto", besideDistance = 230f },
-            new Place { kind = PoiKind.GasStation, pieces = new[] { "posto_mare_alta" }, names = new[] { "Posto Maré Alta" }, beside = "porto", besideDistance = 220f },
-            new Place { kind = PoiKind.GasStation, pieces = new[] { "posto_estrada" }, names = new[] { "Posto da Estrada" }, apart = "porto", apartDistance = 360f },
-            new Place { kind = PoiKind.Trader, pieces = new[] { "posto_ze" }, names = new[] { "Posto do Zé" }, beside = "porto", besideDistance = 300f },
-            new Place { kind = PoiKind.Landmark, pieces = new[] { "farol_ilha" }, names = new[] { "Farol" }, high = 0.4f, sea = 74f },
-            new Place { kind = PoiKind.FishingCamp, pieces = new[] { "pesqueiro_a", "pesqueiro_b", "pesqueiro_c" }, names = new[] { "Rancho do Pescador", "Ponta da Rede", "Pesqueiro da Barra" } },
-            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d", "ninho_e" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal", "Ossada" } },
-            new Place { kind = PoiKind.SurvivorCamp, pieces = new[] { "abrigo_a", "abrigo_b", "abrigo_c", "abrigo_d" }, names = new[] { "Acampamento Abandonado", "Refúgio da Mata", "Abrigo dos Sobreviventes", "Clareira do Rádio", "Acampamento da Trilha" } },
-            new Place { kind = PoiKind.Cabin, pieces = new[] { "cabana_a", "cabana_b", "cabana_c", "cabana_d", "cabana_e", "cabana_f" }, names = new[] { "Cabana do Pescador", "Casa da Colina", "Refúgio do Mangue", "Cabana do Eremita", "Casa do Lago", "Chalé da Mata", "Cabana do Caçador", "Casa da Praia" } }
+            new Place { kind = PoiKind.Town, pieces = new[] { "porto" }, names = new[] { "Porto Coqueiro" }, loot = 330, crates = 14 },
+            new Place { kind = PoiKind.Airfield, pieces = new[] { "aeroporto" }, names = new[] { "Aeroporto Coqueiro" }, beside = "porto", besideDistance = 260f, loot = 130, crates = 6 },
+            new Place { kind = PoiKind.Military, pieces = new[] { "base_naval" }, names = new[] { "Base Naval" }, apart = "porto", apartDistance = 330f, loot = 130, crates = 7 },
+            new Place { kind = PoiKind.Military, pieces = new[] { "quartel_norte" }, names = new[] { "Quartel do Norte" }, high = 0.45f, loot = 60, crates = 3 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "santa_luzia" }, names = new[] { "Santa Luzia" }, loot = 110, crates = 2 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "balneario" }, names = new[] { "Balneário São Bento" }, apart = "base_naval", apartDistance = 380f, loot = 110, crates = 2 },
+            new Place { kind = PoiKind.Village, pieces = new[] { "vila_pescadores" }, names = new[] { "Vila dos Pescadores" }, loot = 110, crates = 2 },
+            new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_palmeiral" }, names = new[] { "Fazenda Palmeiral" }, loot = 48, crates = 1 },
+            new Place { kind = PoiKind.Farm, pieces = new[] { "sitio_boa_vista" }, names = new[] { "Sítio Boa Vista" }, loot = 42, crates = 1 },
+            new Place { kind = PoiKind.Farm, pieces = new[] { "fazenda_morro" }, names = new[] { "Fazenda do Morro" }, high = 0.1f, loot = 42, crates = 1 },
+            new Place { kind = PoiKind.Outpost, pieces = new[] { "serraria" }, names = new[] { "Serraria" }, loot = 26, crates = 1 },
+            new Place { kind = PoiKind.Outpost, pieces = new[] { "torre_vigia_ilha" }, names = new[] { "Torre de Vigia" }, high = 0.4f, loot = 12, crates = 1 },
+            new Place { kind = PoiKind.Outpost, pieces = new[] { "drive_in" }, names = new[] { "Cine Drive-in" }, beside = "porto", besideDistance = 230f, loot = 30, crates = 1 },
+            new Place { kind = PoiKind.GasStation, pieces = new[] { "posto_mare_alta" }, names = new[] { "Posto Maré Alta" }, beside = "porto", besideDistance = 220f, loot = 26, crates = 1 },
+            new Place { kind = PoiKind.GasStation, pieces = new[] { "posto_estrada" }, names = new[] { "Posto da Estrada" }, apart = "porto", apartDistance = 360f, loot = 26, crates = 1 },
+            new Place { kind = PoiKind.Trader, pieces = new[] { "posto_ze" }, names = new[] { "Posto do Zé" }, beside = "porto", besideDistance = 300f, loot = 6, crates = 0 },
+            new Place { kind = PoiKind.Landmark, pieces = new[] { "farol_ilha" }, names = new[] { "Farol" }, high = 0.4f, sea = 74f, loot = 20, crates = 1 },
+            new Place { kind = PoiKind.FishingCamp, pieces = new[] { "pesqueiro_a", "pesqueiro_b", "pesqueiro_c" }, names = new[] { "Rancho do Pescador", "Ponta da Rede", "Pesqueiro da Barra" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.Camp, pieces = new[] { "ninho_a", "ninho_b", "ninho_c", "ninho_d", "ninho_e" }, names = new[] { "Ninho Gosmento", "Toca das Pulgas", "Covil do Brutamonte", "Lamaçal", "Ossada" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.SurvivorCamp, pieces = new[] { "abrigo_a", "abrigo_b", "abrigo_c", "abrigo_d" }, names = new[] { "Acampamento Abandonado", "Refúgio da Mata", "Abrigo dos Sobreviventes", "Clareira do Rádio", "Acampamento da Trilha" }, loot = 14, crates = 1 },
+            new Place { kind = PoiKind.Cabin, pieces = new[] { "cabana_a", "cabana_b", "cabana_c", "cabana_d", "cabana_e", "cabana_f" }, names = new[] { "Cabana do Pescador", "Casa da Colina", "Refúgio do Mangue", "Cabana do Eremita", "Casa do Lago", "Chalé da Mata", "Cabana do Caçador", "Casa da Praia" }, loot = 14, crates = 1 }
         };
 
         public static bool Fits(Biome biome) => biome == Biome.Island || biome == Biome.Tundra || biome == Biome.Desert;
@@ -114,11 +116,13 @@ namespace Ilhado
                         AbismoSet inner = AbismoLibrary.SetFor(set.pieces[c].kind);
                         if (!(inner is null)) reach = Mathf.Max(reach, new Vector2(set.pieces[c].position.x, set.pieces[c].position.z).magnitude + inner.reach * 0.8f);
                     }
-                    result.Add(new PoiRule { kind = place.kind, count = 1, minReach = place.near, maxReach = place.far > 0f ? place.far : 0.97f, names = new[] { place.names[n] }, layouts = new[] { piece }, footprint = Mathf.Ceil(reach) + 2f, fitted = true, spare = spare, wish = place });
+                    result.Add(new PoiRule { kind = place.kind, count = 1, minReach = place.near, maxReach = place.far > 0f ? place.far : 0.97f, names = new[] { place.names[n] }, layouts = new[] { piece }, footprint = Mathf.Ceil(OnLand(set, reach)) + 2f, fitted = true, spare = spare, wish = place });
                 }
             }
             return result.ToArray();
         }
+
+        static float OnLand(AbismoSet set, float reach) => set.shores.Length > 0 && set.seats.Length > 0 && set.seats[0].size.x > 8f ? Mathf.Clamp(set.seats[0].size.x, reach * 0.55f, reach) : reach;
 
         static string[] Shuffled(string[] pieces, int seed)
         {

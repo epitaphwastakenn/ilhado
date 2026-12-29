@@ -335,14 +335,14 @@ namespace Ilhado
             {
                 Vector2 step = point + outward * d;
                 int under = CellOf(step);
-                if (under < 0 || cellLine[under] != 0 || Mathf.Abs(terrain.GetHeight(step.x, step.y) - height) > (1.6f + d * 0.22f) * launchSlack) break;
+                if (under < 0 || cellLine[under] != 0 && launchSlack < 5f || Mathf.Abs(terrain.GetHeight(step.x, step.y) - height) > (1.6f + d * 0.22f) * launchSlack) break;
                 smoothReach = d;
             }
             for (reach = 21f; reach >= 3f; reach -= 3f)
             {
                 if (reach > smoothReach) continue;
                 int cell = CellOf(point + outward * reach);
-                if (cell >= 0 && (cellBlock[cell] & 7) == 0 && cellLine[cell] == 0) return cell;
+                if (cell >= 0 && (cellBlock[cell] & (launchSlack < 5f ? 7 : 3)) == 0 && cellLine[cell] == 0) return cell;
             }
             return -1;
         }
@@ -399,7 +399,7 @@ namespace Ilhado
         {
             for (int cell = 0; cell < cellLine.Length; cell++)
             {
-                if (cellLine[cell] == index + 1 && !cellTight[cell]) Seed(cell, joinCost);
+                if (cellLine[cell] == index + 1 && (jointTight || !cellTight[cell])) Seed(cell, cellTight[cell] ? joinCost * 3f : joinCost);
             }
         }
 

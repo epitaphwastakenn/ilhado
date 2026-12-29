@@ -21,6 +21,27 @@ namespace Ilhado
         {
             AutoPilot.RegisterMode("ilhaRede", (pilot, player, t) => { if (t > 6f && pilot.Once("ilhaRede")) pilot.StartCoroutine(Compare(pilot, player)); });
             AutoPilot.ShareMode("ilhaRede");
+            AutoPilot.RegisterMode("ilhaMemoria", (pilot, player, t) => { if (t > 3f && pilot.Once("ilhaMemoria")) pilot.StartCoroutine(Shelves(pilot)); });
+        }
+
+        static IEnumerator Shelves(AutoPilot pilot)
+        {
+            pilot.Once("timeout");
+            foreach (Vector2Int turn in new[] { new Vector2Int(0, 5), new Vector2Int(3, 4), new Vector2Int(0, 5), new Vector2Int(0, 1), new Vector2Int(1, 4) })
+            {
+                LoadPlan plan = new LoadPlan();
+                var run = new LoadRun(Game.terrain.GenerateSteps(Game.data.Map(turn.x), 7, turn.y, true, plan, true));
+                while (!run.isDone)
+                {
+                    float until = Time.realtimeSinceStartup + 0.03f;
+                    while (!run.isDone && !run.isWaiting && Time.realtimeSinceStartup < until) run.Step();
+                    yield return null;
+                }
+                yield return new WaitForSeconds(2f);
+                AbismoLibrary[] shelves = Resources.FindObjectsOfTypeAll<AbismoLibrary>();
+                pilot.Note($"mapa {turn.x} geracao {turn.y}: bibliotecas {string.Join(" ", shelves.Select(one => one.name + "=" + one.pieces.Length))} malhas {Resources.FindObjectsOfTypeAll<Mesh>().Length} total {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB");
+            }
+            pilot.Leave();
         }
 
         static IEnumerator Compare(AutoPilot pilot, PlayerAgent player)
@@ -30,7 +51,7 @@ namespace Ilhado
             pilot.Note($"{(Game.isServer ? "DONO" : "CONVIDADO")} geracao {Game.terrain.worldGeneration} semente {Game.terrain.seed} peças {Game.pois.siteList.Count(one => one.piece.Length > 0)} {AutoPilot5Gold.Describe()}");
             if (!Game.isServer)
             {
-                yield return new WaitForSeconds(20f);
+                yield return new WaitForSeconds(5f);
                 pilot.Note($"CONVIDADO vê {Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None).Length} caixas e {Object.FindObjectsByType<Vehicle>(FindObjectsSortMode.None).Length} veículos");
                 pilot.Leave();
                 yield break;
@@ -43,7 +64,7 @@ namespace Ilhado
                 player.ServerTeleport(site.info.position + Vector3.up * 1.2f, 30f);
                 yield return new WaitForSeconds(3f);
             }
-            pilot.Note($"DONO caixas {Game.pois.CaptureCrates().Count} em {player.transform.position:0.0} mundo {Game.save.currentWorldName} chão {GroundLoot.instance.serverSpots.Count}");
+            pilot.Note($"DONO caixas {Object.FindObjectsByType<LootCrate>(FindObjectsSortMode.None).Length} de {Game.pois.crateSpots.Count}, veículos {Object.FindObjectsByType<Vehicle>(FindObjectsSortMode.None).Length}, vendedor {Object.FindObjectsByType<Trader>(FindObjectsSortMode.None).Length}, pistas {AirStrip.all.Count}, bombas {Game.pois.fuelPumps.Count}, patrulhas {Object.FindObjectsByType<PolicePatrol>(FindObjectsSortMode.None).Length} em {player.transform.position:0.0} mundo {Game.save.currentWorldName} chão {GroundLoot.instance.serverSpots.Count}");
             yield return new WaitForSeconds(28f);
             pilot.Note("salvou " + Game.save.SaveSilently());
             yield return new WaitForSeconds(2f);
@@ -140,6 +161,7 @@ namespace Ilhado
             }
             pilot.Note($"SEMENTE {terrain.seed} geracao {terrain.worldGeneration}: {sites.Count} lugares ({sites.Count(one => one.piece.Length > 0)} peças), portões {joined}/{gates}, postos {posts - lost}/{posts}, menor folga {tightest:0} m, estradas {pois.roadNetwork.lines.Count(one => one.site < 0)}, planejado em {pois.planMilliseconds} ms, mundo em {terrain.lastGenerationMilliseconds} ms, problemas {faults.Count}");
             pilot.Note("  onde " + string.Join(" | ", sites.Select(one => $"{(one.piece.Length > 0 ? one.piece : one.info.name)} {one.info.position.x:0},{one.info.position.z:0} h{one.level:0}")));
+            pilot.Note("  raios " + string.Join(" ", sites.Where(one => one.piece.Length > 0).Select(one => $"{one.piece.Replace(AbismoLibrary.mirrorSuffix, string.Empty)}={one.info.radius:0}").Distinct()));
             if (!fast)
             {
                 pilot.Note($"  SAQUE chão {spots.Count}: " + string.Join(" ", spots.GroupBy(one => one.tag).OrderByDescending(one => one.Count()).Select(one => $"{one.Key}={one.Count()}")));
@@ -151,6 +173,22 @@ namespace Ilhado
         }
 
         static Vector3 AbismoLocal(PoiSite site, Vector3 point) => Quaternion.Euler(0f, -site.yaw, 0f) * (point - site.info.position);
+
+        static float Off(AbismoSet set, Vector2 local, float height)
+        {
+            float low = float.MaxValue;
+            float high = float.MinValue;
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int z = -1; z <= 1; z++)
+                {
+                    float wanted = set.StageAt(local.x + x * 2.6f, local.y + z * 2.6f);
+                    low = Mathf.Min(low, wanted);
+                    high = Mathf.Max(high, wanted);
+                }
+            }
+            return height < low ? low - height : height > high ? height - high : 0f;
+        }
 
         static void Ground(PoiSite site, TerrainGenerator terrain, List<string> faults)
         {
@@ -169,7 +207,7 @@ namespace Ilhado
                     if (set.shores.Length > 0) continue;
                     float height = terrain.GetHeight(point.x, point.y);
                     if (height < terrain.seaLevel + 0.4f && set.ReliefAt(local.x, local.y) > -0.5f) wet++;
-                    if (!set.follows || set.sloped) worst = Mathf.Max(worst, Mathf.Abs(height - site.level - set.StageAt(local.x, local.y)));
+                    if (!set.follows || set.sloped) worst = Mathf.Max(worst, Off(set, local, height - site.level));
                 }
             }
             if (cave > 0) faults.Add($"{site.info.name} em cima de caverna");

@@ -9,7 +9,7 @@ namespace Ilhado
     {
         const int fewest = 2;
         const int most = 10;
-        const string civilMark = "_civil";
+        public const string civilMark = "_civil";
 
         static readonly Dictionary<string, LootTable> civil = new Dictionary<string, LootTable>();
 

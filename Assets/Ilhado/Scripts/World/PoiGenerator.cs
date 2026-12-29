@@ -237,6 +237,11 @@ namespace Ilhado
             plan.Begin(LoadStep.Ways, 5f);
             yield return LoadPause.Try(BuildRoads(plan));
             PoiLoot.ThinCrates(crates, sites, terrain.seed, thinned);
+            if (PieceCatalog.Themed(terrain.biome, terrain.worldGeneration))
+            {
+                PieceLoot.Trim(crates, sites, terrain.seed);
+                PieceLoot.Fill(loot, sites);
+            }
             yield return LoadPause.Run(ShowPacked(0));
             BuildSpawnCandidates();
             if (terrain.biome == Biome.Cavern || sites.Exists(site => site.piece.Length > 0)) yield return LoadPause.Run(JoinSkins());
