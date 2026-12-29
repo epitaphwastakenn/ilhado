@@ -1,3 +1,7 @@
+# 0.8.3
+- Todos precisam estar na 0.8.3 para jogar juntos. Os mundos da 0.8.2 continuam.
+- Castelo Afundado: quem cai na água do pátio consegue nadar para fora dos quatro cantos.
+
 # 0.8.2
 - Todos precisam estar na 0.8.2 para jogar juntos. Os mundos da 0.8.1 continuam.
 - As construções do Abismo ganharam matéria: pedra com junta, madeira com veio, reboco gasto, telha em fiada, vigas e cantos trabalhados.

@@ -1,5 +1,11 @@
 # Mudanças por versão
 
+## 0.8.3
+
+Conserto rápido. Todos os jogadores precisam usar a 0.8.3, e os mundos da 0.8.2 continuam.
+
+- **Castelo Afundado:** os quatro cantos do pátio alagado prendiam quem caía na água. Os muros das escadarias agora terminam antes, e dá para nadar para fora e subir pelos degraus.
+
 ## 0.8.2
 
 O Abismo mais bonito de perto. Todos os jogadores precisam usar a 0.8.2, e os mundos da 0.8.1 continuam como estavam.
