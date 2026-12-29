@@ -145,6 +145,14 @@ namespace Ilhado
             Steal(player);
         }
 
+        static PolicePatrol TownPatrol()
+        {
+            Game.pois.TryFind(PoiKind.Town, out PoiInfo town);
+            PolicePatrol best = null;
+            foreach (PolicePatrol one in Object.FindObjectsByType<PolicePatrol>(FindObjectsSortMode.None)) if (best == null || (one.center - town.position).sqrMagnitude < (best.center - town.position).sqrMagnitude) best = one;
+            return best;
+        }
+
         static bool FindLoot(out Vector3 feet, out Vector3 item, float clear)
         {
             GroundLoot loot = GroundLoot.instance;
@@ -154,7 +162,7 @@ namespace Ilhado
             {
                 if (loot.entries[i].isEmpty) continue;
                 Vector3 place = loot.entries[i].position;
-                if (PolicePatrol.StationAt(place) == null) continue;
+                if (PolicePatrol.StationAt(place) == null || PolicePatrol.StationAt(place) != TownPatrol()) continue;
                 for (int k = 0; k < 12; k++)
                 {
                     Vector3 spot = place + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * 1.1f + Vector3.up * 0.3f;
@@ -212,10 +220,11 @@ namespace Ilhado
 
         static Enemy Walker()
         {
+            PolicePatrol beat = TownPatrol();
             Enemy other = null;
             foreach (Enemy enemy in Game.enemies.active)
             {
-                if (!enemy.isPolice || !enemy.isAlive || !enemy.walksBeat || enemy.target != null) continue;
+                if (!enemy.isPolice || !enemy.isAlive || !enemy.walksBeat || enemy.target != null || beat != null && (enemy.transform.position - beat.center).magnitude > 130f) continue;
                 if (enemy.gun.item.weapon.weaponClass == WeaponClass.Pistol) return enemy;
                 other = enemy;
             }
@@ -226,7 +235,7 @@ namespace Ilhado
         {
             player.vitals.godMode = true;
             Game.pois.TryFind(PoiKind.Town, out PoiInfo town);
-            PolicePatrol patrol = Object.FindAnyObjectByType<PolicePatrol>();
+            PolicePatrol patrol = TownPatrol();
             Place(player, town.position + Vector3.up, Vector3.forward);
             yield return new WaitForSeconds(3f);
             float ready = Time.time + 60f;
@@ -448,7 +457,7 @@ namespace Ilhado
             ulong id = player.OwnerClientId;
             string who = guestMode ? "convidado" : "anfitrião";
             Game.pois.TryFind(PoiKind.Town, out PoiInfo town);
-            PolicePatrol patrol = Object.FindAnyObjectByType<PolicePatrol>();
+            PolicePatrol patrol = TownPatrol();
             float ready = Time.time + 60f;
             while (Time.time < ready && !(Game.enemies.nav.Ready(town.position, 0) && Game.enemies.nav.idle)) yield return null;
             int inside = 0;
@@ -464,6 +473,7 @@ namespace Ilhado
             yield return new WaitForSeconds(4f);
             bool low = Game.enemies.TraceOf(player).crouched;
             Check(pilot, low && Stock(player) > before && !PoliceWatch.IsWanted(id), $"{who} agachado={low} pegou {Stock(player) - before} e procurado={PoliceWatch.IsWanted(id)}");
+            player.inventory.ServerClear();
             player.inventory.ServerAdd(new ItemStack(Game.items.IndexOf(Game.items.Find("fuzil_ak")), 1, 30));
             yield return new WaitForSeconds(0.5f);
             Enemy officer = Walker();
@@ -477,6 +487,7 @@ namespace Ilhado
                 officer.ServerFace(player.transform.position - officer.transform.position);
                 yield return null;
             }
+            if (officer.watchedPlayer != player) pilot.Note($"sem suspeita: a {Vector3.Distance(officer.transform.position, player.transform.position):0.0} m, vê {officer.Sees(player, Game.enemies.TraceOf(player), 6f, false)}, zona calma {Game.pois.IsSafeZone(player.transform.position)}, do centro {Vector3.Distance(player.transform.position, patrol.center):0} de {patrol.guardRadius:0}, parceiro {officer.isAlerted}, armado {PoliceWatch.IsArmed(player)}, em {officer.transform.position:0} e {player.transform.position:0}");
             Check(pilot, officer.watchedPlayer == player && officer.isBystander, $"{who} com arma na mão: policial desconfia em {Time.time - start:0.0} s sem atacar");
             Vector3 origin = officer.transform.position;
             yield return new WaitForSeconds(1.2f);
