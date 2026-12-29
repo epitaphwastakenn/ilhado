@@ -3,7 +3,7 @@ from OFICINA_olhar import hasteia, olha
 from ABISMO_foto import tochas_reais
 import importlib, json, time
 
-modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
+modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_acervo_mer', 'OFICINA_acervo_cidade') if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py'))]
 
 
 def chama_de(nome): return next((m.chamas[nome] for m in modulos if nome in getattr(m, 'chamas', {})), None)

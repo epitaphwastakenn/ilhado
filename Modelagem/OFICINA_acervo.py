@@ -4,19 +4,21 @@ acervo = {}
 
 
 class Peca:
-    __slots__ = ('nome', 'faz', 'w', 'd', 'h', 'onde', 'solido', 'tampos', 'frente', 'familia', 'variantes')
+    __slots__ = ('nome', 'faz', 'w', 'd', 'h', 'onde', 'solido', 'tampos', 'frente', 'familia', 'variantes', 'pegada')
 
-    def caixa(self):
+    def caixa(self): return getattr(self, 'pegada', None) or self.volume()
+
+    def volume(self):
         if self.onde == 'parede': return (-self.w / 2, 0.0, 0.0, self.w / 2, self.h, self.d)
         if self.onde == 'teto': return (-self.w / 2, -self.h, -self.d / 2, self.w / 2, 0.0, self.d / 2)
         return (-self.w / 2, 0.0, -self.d / 2, self.w / 2, self.h, self.d / 2)
 
 
-def peca(nome, w, d, h, onde='chao', solido='caixa', tampos=(), frente=0.0, familia='vila', variantes=1):
+def peca(nome, w, d, h, onde='chao', solido='caixa', tampos=(), frente=0.0, familia='vila', variantes=1, pegada=None):
     def guarda(faz):
         if nome in acervo: raise ValueError('peca repetida: ' + nome)
         p = Peca()
-        p.nome, p.faz, p.w, p.d, p.h, p.onde, p.solido, p.tampos, p.frente, p.familia, p.variantes = nome, faz, w, d, h, onde, solido, tuple(tampos), frente, familia, variantes
+        p.nome, p.faz, p.w, p.d, p.h, p.onde, p.solido, p.tampos, p.frente, p.familia, p.variantes, p.pegada = nome, faz, w, d, h, onde, solido, tuple(tampos), frente, familia, variantes, pegada
         acervo[nome] = p
         return faz
     return guarda
@@ -41,7 +43,7 @@ def desenha(b, nome, x, y, z, yaw=0, semente=0, **op):
         if p.variantes > 1: p.faz(b, semente % p.variantes, **op)
         else: p.faz(b, **op)
         if antes is not None: dobra(b, antes, dobras[nome])
-        caixas = [] if p.solido is None else [p.caixa()] if p.solido == 'caixa' else p.solido
+        caixas = [] if p.solido is None else [p.volume()] if p.solido == 'caixa' else p.solido
         for q in caixas: b.solido(*q)
     return p
 
@@ -127,11 +129,11 @@ def confere_peca(nome):
         if m is None:
             erros.append('vazia')
             continue
-        q = p.caixa()
+        q = p.volume()
         for i, eixo in enumerate('xyz'):
             if m[i] < q[i] - 0.012: erros.append('%s passa %.3f m do limite baixo em %s' % (nome, q[i] - m[i], eixo))
             if m[i + 3] > q[i + 3] + 0.012: erros.append('%s passa %.3f m do limite alto em %s' % (nome, m[i + 3] - q[i + 3], eixo))
-            if (q[i + 3] - q[i]) - (m[i + 3] - m[i]) > max(0.12, 0.2 * (q[i + 3] - q[i])): erros.append('%s: caixa declarada grande demais em %s (%.2f para %.2f)' % (nome, eixo, q[i + 3] - q[i], m[i + 3] - m[i]))
+            if not p.pegada and (q[i + 3] - q[i]) - (m[i + 3] - m[i]) > max(0.12, 0.2 * (q[i + 3] - q[i])): erros.append('%s: caixa declarada grande demais em %s (%.2f para %.2f)' % (nome, eixo, q[i + 3] - q[i], m[i + 3] - m[i]))
         if p.onde in ('chao', 'tampo') and abs(m[1]) > 0.012: erros.append('%s nao encosta no chao: %.3f' % (nome, m[1]))
         if p.onde == 'parede' and m[2] > 0.012: erros.append('%s nao encosta na parede: %.3f' % (nome, m[2]))
         if p.onde == 'teto' and m[4] < -0.012: erros.append('%s nao encosta no teto: %.3f' % (nome, m[4]))
