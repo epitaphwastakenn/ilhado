@@ -4,6 +4,11 @@ import ZM_molde
 
 chamas = {}
 guardados = {}
+brilhos = {
+    'rack_tv': ('GhostBlue', 4.5, 1.0), 'poste_luz': ('TorchGlow', 15.0, 3.0), 'coreto': ('TorchGlow', 9.0, 2.0), 'guindaste_cais': ('Flash', 10.0, 1.6),
+    'freezer_vidro': ('LabWhite', 4.0, 0.8), 'maquina_refri': ('Flash', 4.0, 0.8), 'jukebox': ('TorchGlow', 4.5, 1.0), 'vitrine_loja': ('Flash', 5.0, 1.2), 'prateleira_bar': ('TorchGlow', 4.0, 0.8),
+    'abajur_pe': ('TorchGlow', 6.0, 1.5), 'luminaria_globo': ('TorchGlow', 8.0, 1.9), 'espelho_banheiro': ('Flash', 4.0, 1.0),
+    'mesa_cirurgia': ('LabWhite', 6.0, 1.8), 'negatoscopio': ('Frost', 3.0, 0.7), 'balcao_triagem': ('LabWhite', 5.0, 1.0), 'boia_mar': ('LightBladeRed', 7.0, 1.0)}
 descricoes = {}
 tubo, inox, claro = 'MetalDark', 'SteelGrayLight', 'EyeWhite'
 
@@ -58,7 +63,7 @@ def centraliza(p, onde, eixos):
         for v in bm.verts: v.co += Vector((dx, dy, dz))
 
 
-def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='cidade', variantes=1, fora=False, solido='caixa', depois=None, **op):
+def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='cidade', variantes=1, fora=False, solido='caixa', depois=None, brilho=None, **op):
     eixos = centra if centra is not None else 'xyz' if solido == 'caixa' or solido is None else ''
     def guarda(faz):
         def desenhaCid(b, i=0, **variacao):
@@ -73,6 +78,7 @@ def cid(nome, w, d, h, texto='', onde='chao', centra=None, luz=None, familia='ci
             poeMolde(b, guardados[chave], fora)
             if depois: depois(b, i)
         if luz: chamas[nome] = luz
+        if brilho: brilhos[nome] = brilho
         descricoes[nome] = texto
         acervo.pop(nome, None)
         peca(nome, w, d, h, onde=onde, familia=familia, variantes=variantes, solido=solido, **op)(desenhaCid)

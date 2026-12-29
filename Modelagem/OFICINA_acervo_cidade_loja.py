@@ -30,7 +30,7 @@ def neon(texto, w=1.8, h=0.5, cor='Neon', aro='LumeCyan', fundo='ClothBlack', no
     nome = nome or 'neon_%s_%s_%d' % (apelido(texto), cor.lower(), round(w * 100))
     if nome in acervo: return nome
 
-    @cid(nome, w, 0.13, h, 'letreiro de neon aceso: ' + texto, onde='parede', solido=None, centra='', fora=True, luz=(0, h / 2, 0.5))
+    @cid(nome, w, 0.13, h, 'letreiro de neon aceso: ' + texto, onde='parede', solido=None, centra='', fora=True, luz=(0, h / 2, 0.45), brilho=(cor, 4.5, 0.9))
     def faz(p, rng, i):
         laje(p, 0, h / 2, 0, w, 0.06, h, min(0.12, h * 0.2), fundo, 0.012, 4, eixo='z')
         a = [(u, h / 2 + v, 0.09) for u, v in redondo(w - 0.09, h - 0.09, min(0.09, h * 0.17), 4)]

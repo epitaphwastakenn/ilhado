@@ -1,9 +1,9 @@
 from OFICINA_acervo_cidade_kit import *
 
 
-@cid('poste_luz', 0.49, 3.19, 5.50, 'poste de rua, braço para +z; luz em luz=', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
+@cid('poste_luz', 0.49, 3.19, 5.50, 'poste de rua aceso, braço para +z', solido=[(-0.13, 0, -0.13, 0.13, 5.4, 0.13)], pegada=(-0.25, 0, -0.25, 0.25, 5.4, 0.25), fora=True, luz=(0, 5.2, 1.35), variantes=2)
 def posteLuz(p, rng, i):
-    cor = ('PaintGreen', 'SteelGrayDark')[i]
+    cor = ('TrinitMid', 'SteelGrayDark')[i]
     p.torno([(0.2, 0), (0.2, 0.05), (0.15, 0.08), (0.13, 0.5), (0.15, 0.54), (0.15, 0.6), (0.085, 0.66)], cor, 12)
     p.cano([(0, 0.6, 0), (0, 5.3, 0)], [0.075, 0.05], cor, 10)
     p.torno([(0.06, 5.28), (0.075, 5.33), (0.05, 5.42), (0.01, 5.5)], cor, 10)
@@ -28,7 +28,7 @@ def caixaFoco(p, x, y, z, cores, aceso, r=0.095, cor='MechaYellow'):
             p.folha(aba, 'ClothBlack', 0.008, em='d')
 
 
-@cid('semaforo', 5.60, 0.83, 4.99, 'semáforo com braço para +x; foco virado para +z', solido=[(-0.12, 0, -0.12, 0.12, 4.6, 0.12)], pegada=(-0.25, 0, -0.25, 0.25, 4.9, 0.35), fora=True, variantes=2, luz=(2.6, 4.4, 0.5))
+@cid('semaforo', 5.60, 0.83, 4.99, 'semáforo com braço para +x; foco virado para +z', solido=[(-0.12, 0, -0.12, 0.12, 4.6, 0.12)], pegada=(-0.25, 0, -0.25, 0.25, 4.9, 0.35), fora=True, variantes=2)
 def semaforo(p, rng, i):
     p.torno([(0.17, 0), (0.17, 0.04), (0.11, 0.09), (0.085, 0.14)], 'SteelGrayDark', 12)
     p.cano([(0, 0.1, 0), (0, 4.5, 0), (0.7, 4.85, 0), (2.62, 4.95, 0)], [0.075, 0.07, 0.05, 0.04], 'SteelGrayDark', 10, 0.4)
@@ -72,7 +72,7 @@ def orelhao(p, rng, i):
 
 @cid('banco_cidade', 1.64, 0.63, 0.89, 'banco de praça de ripa e ferro', frente=0.5, fora=True, variantes=2)
 def bancoCidade(p, rng, i):
-    ferro_, ripa = (('PaintGreen', 'WoodLight'), ('ClothBlack', 'PlasterWhite'))[i]
+    ferro_, ripa = (('TrinitMid', 'WoodLight'), ('ClothBlack', 'PlasterWhite'))[i]
     for x in (-0.72, 0.72):
         p.cano([(x, 0.02, 0.27), (x, 0.4, 0.22), (x, 0.42, -0.14), (x, 0.88, -0.3)], 0.024, ferro_, 8, 0.07)
         p.cano([(x, 0.4, -0.08), (x, 0.02, -0.28)], 0.024, ferro_, 8)
@@ -86,7 +86,7 @@ def bancoCidade(p, rng, i):
 
 @cid('lixeira_rua', 0.43, 0.45, 1.15, 'lixeira de calçada em poste', fora=True, variantes=3)
 def lixeiraRua(p, rng, i):
-    cor = ('JumpOrange', 'PaintGreen', 'ClothBlue')[i]
+    cor = ('JumpOrange', 'TrinitMid', 'ClothBlue')[i]
     p.torno([(0.08, 0), (0.08, 0.025), (0.035, 0.05)], 'MetalDark', 10, (0, 0, -0.2))
     p.cano([(0, 0, -0.2), (0, 1.12, -0.2)], 0.028, 'SteelGrayDark', 8)
     p.torno([(0.032, 1.1), (0.036, 1.13), (0.01, 1.15)], 'SteelGrayDark', 8, (0, 0, -0.2))
@@ -160,15 +160,22 @@ def canteiroCoqueiro(p, rng, i):
             for t in range(3): p.bola((math.cos(a + t * 0.2) * (0.47 + t * 0.05), 0.55 + t * 0.03, math.sin(a + t * 0.2) * (0.47 + t * 0.05)), 0.035, ('BlossomPink', 'BlossomYellow', 'ClothRed')[(q // 2 + i) % 3], 0, em='d')
 
 
-coresConteiner = ('ClothBlue', 'RoofTile', 'PaintGreen', 'PlasterOchre')
+coresConteiner = ('BossReserved05', 'CopperWorn', 'Verdigris', 'DrillPaint')
 
 
 @cid('conteiner_fechado', 2.46, 6.11, 2.60, 'contêiner de 6 m; comprido em z, portas em +z', fora=True, variantes=4)
 def conteinerFechado(p, rng, i): ZM_patio.container.desenha(p, rng, cor=coresConteiner[i], portas=(0, 0), texto=('MARÉ SUL', 'ROTA 9', 'ATLÂNTIDA', 'CARGA LESTE')[i])
 
 
-@cid('conteiner_aberto', 4.57, 6.48, 2.60, 'contêiner em que se entra; portas abertas em +z', centra='', fora=True, variantes=4, solido=[(-1.22, 0, -3.0, -1.1, 2.59, 3.0), (1.1, 0, -3.0, 1.22, 2.59, 3.0), (-1.22, 0, -3.0, 1.22, 2.59, -2.88), (-1.22, 2.47, -3.0, 1.22, 2.59, 3.0), (-1.2, 0, -3.0, 1.2, 0.165, 3.0), (-2.28, 0.17, 3.0, -1.2, 2.45, 3.24), (1.2, 0.17, 3.0, 2.28, 2.45, 3.24)])
-def conteinerAberto(p, rng, i): ZM_patio.container.desenha(p, rng, cor=coresConteiner[i], portas=(172, 172), texto='')
+@cid('conteiner_aberto', 4.57, 6.53, 2.60, 'contêiner em que se entra; portas abertas em +z', centra='', fora=True, variantes=4, solido=[(-1.22, 0, -3.0, -1.1, 2.59, 3.0), (1.1, 0, -3.0, 1.22, 2.59, 3.0), (-1.22, 0, -3.0, 1.22, 2.59, -2.88), (-1.22, 2.47, -3.0, 1.22, 2.59, 3.0), (-1.2, 0, -3.0, 1.2, 0.165, 3.0), (-2.28, 0.17, 3.0, -1.2, 2.45, 3.24), (1.2, 0.17, 3.0, 2.28, 2.45, 3.24)])
+def conteinerAberto(p, rng, i):
+    ZM_patio.container.desenha(p, rng, cor=coresConteiner[i], portas=(172, 172), texto='')
+    cor = coresConteiner[i]
+    for s in (-1, 1):
+        with p.frame(s * 1.15, 0.17, 3.03, s * 172):
+            meio = -s * 0.565
+            for q in range(6): p.bloco(meio - 0.5, 0.18 + q * 0.38, -0.082, meio + 0.5, 0.3 + q * 0.38, -0.048, cor, 0.012, em='d')
+            for u in (-0.53, 0.53): p.bloco(meio + u - 0.03, 0.05, -0.078, meio + u + 0.03, 2.24, -0.046, 'MetalDark', em='d')
 
 
 @cid('amarrador', 0.67, 0.68, 0.65, 'cabeço de amarração do cais, com cabo', fora=True)
@@ -220,7 +227,7 @@ def pontoOnibus(p, rng, i):
 
 @cid('banca_jornal', 2.80, 2.05, 2.84, 'banca de jornal com revistas; balcão em +z', solido=[(-1.3, 0, -0.9, 1.3, 2.5, 0.3), (-1.3, 0, 0.3, 1.3, 0.95, 0.75)], centra='', fora=True, frente=0.8, variantes=2)
 def bancaJornal(p, rng, i):
-    cor, esc = (('PaintGreen', 'PineDark'), ('ClothRed', 'TimberRedDark'))[i]
+    cor, esc = (('TrinitMid', 'PineDark'), ('ClothRed', 'TimberRedDark'))[i]
     p.bloco(-1.3, 0, -0.9, 1.3, 0.12, 0.75, 'Concrete', 0.012)
     p.bloco(-1.27, 0.12, -0.87, 1.27, 2.5, -0.8, cor, 0.01)
     for s in (-1, 1): p.bloco(min(s * 1.2, s * 1.27), 0.12, -0.8, max(s * 1.2, s * 1.27), 2.5, 0.3, cor, 0.01)
@@ -251,7 +258,7 @@ def coreto(p, rng, i):
     oct_ = lambda r, y, g=0.5: [(math.cos(math.tau * (q + g) / n) * r, y, math.sin(math.tau * (q + g) / n) * r) for q in range(n)]
     p.aneis([oct_(3.0, 0), oct_(3.0, 0.5), oct_(3.1, 0.52), oct_(3.1, 0.6)], lambda q, s: 'PlasterWhite' if q == 0 else 'Concrete')
     p.aneis([oct_(2.9, 0.58), oct_(2.9, 0.612)], 'FloorTile', (False, True))
-    p.aneis([oct_(3.012, 0.0), oct_(3.012, 0.14)], 'PaintGreen', em='d')
+    p.aneis([oct_(3.012, 0.0), oct_(3.012, 0.14)], 'TrinitMid', em='d')
     for x0, z0, h in ((2.8, 3.17, 0.4), (3.1, 3.52, 0.2)): p.bloco(-0.85, 0, x0, 0.85, h, z0, 'Concrete', 0.012)
     pts = oct_(2.72, 0.61)
     for q, (x, y, z) in enumerate(pts):
@@ -259,10 +266,10 @@ def coreto(p, rng, i):
         x1, _, z1 = pts[(q + 1) % n]
         frente_ = z > 2 and z1 > 2
         if not frente_:
-            for yy, e in ((1.45, 0.05), (0.8, 0.035)): p.barra((x, yy, z), (x1, yy, z1), e, 0.05, 'PaintGreen', 0.006)
+            for yy, e in ((1.45, 0.05), (0.8, 0.035)): p.barra((x, yy, z), (x1, yy, z1), e, 0.05, 'TrinitMid', 0.006)
             for t in range(1, 12):
                 u = t / 12
-                p.cano([(x + (x1 - x) * u, 0.8, z + (z1 - z) * u), (x + (x1 - x) * u, 1.45, z + (z1 - z) * u)], 0.011, 'PaintGreen', 5, em='d')
+                p.cano([(x + (x1 - x) * u, 0.8, z + (z1 - z) * u), (x + (x1 - x) * u, 1.45, z + (z1 - z) * u)], 0.011, 'TrinitMid', 5, em='d')
         for s, (a, c) in enumerate((((x, z), (x1, z1)), ((x1, z1), (x, z)))):
             arc = [(a[0] + (c[0] - a[0]) * 0.5 * (1 - math.cos(math.pi / 2 * t / 5)), 2.95 + 0.38 * math.sin(math.pi / 2 * t / 5), a[1] + (c[1] - a[1]) * 0.5 * (1 - math.cos(math.pi / 2 * t / 5))) for t in range(6)]
             p.cano(arc, 0.018, claro, 5, em='d')
@@ -270,7 +277,7 @@ def coreto(p, rng, i):
     fora_, dentro = [oct_(3.25, 3.4), oct_(3.25, 3.48), oct_(2.0, 4.15), oct_(0.7, 4.6), oct_(0.45, 4.95)], [oct_(0.4, 4.88), oct_(0.68, 4.52), oct_(1.98, 4.05), oct_(3.1, 3.4)]
     p.aneis(fora_ + dentro, lambda q, s: ('RoofTile' if s % 2 else 'RoofTileDark') if q in (1, 2, 3) else claro, (False, False))
     p.aneis([oct_(3.1, 3.4), oct_(3.25, 3.4)], claro, (False, False))
-    p.aneis([oct_(0.46, 4.86), oct_(0.52, 4.95), oct_(0.3, 5.25), oct_(0.05, 5.4)], 'PaintGreen')
+    p.aneis([oct_(0.46, 4.86), oct_(0.52, 4.95), oct_(0.3, 5.25), oct_(0.05, 5.4)], 'TrinitMid')
     p.torno([(0.03, 5.38), (0.07, 5.5), (0.02, 5.6), (0.004, 5.85)], 'Brass', 10)
     p.cano([(0, 4.9, 0), (0, 3.55, 0)], 0.012, 'MetalDark', 5, em='d')
     p.torno([(0.05, 3.56), (0.17, 3.46), (0.19, 3.33), (0.12, 3.2), (0.03, 3.17)], 'HotSpark', 14, em='g')
@@ -370,7 +377,7 @@ def defensaPneu(p, rng, i):
 
 @cid('boia_mar', 1.58, 1.58, 2.20, 'boia de sinal com luz; y 0,45 = linha da água', fora=True, luz=(0, 2.1, 0), variantes=2)
 def boiaMar(p, rng, i):
-    cor = ('ClothRed', 'PaintGreen')[i]
+    cor = ('ClothRed', 'VerdigrisDark')[i]
     p.torno([(0.25, 0), (0.6, 0.15), (0.75, 0.35), (0.78, 0.55), (0.74, 0.72), (0.6, 0.8), (0.15, 0.84)], lambda q, s: 'Rust' if q < 2 else cor, 20)
     p.torno([(0.7, 0.49), (0.785, 0.5), (0.8, 0.56), (0.785, 0.62), (0.68, 0.63)], 'Rubber', 20, tampas=(False, False))
     for q in range(4):
@@ -403,7 +410,7 @@ def boiaSalva(p, rng, i):
 
 @cid('rede_pilha', 1.64, 1.02, 0.49, 'rede de pesca amontoada com boias', fora=True, variantes=2)
 def redePilha(p, rng, i):
-    cor, esc = (('VerdigrisDark', 'Verdigris'), ('RoofTileDark', 'CopperWorn'))[i]
+    cor, esc = (('VerdigrisDark', 'Verdigris'), ('DesertVarnish', 'CopperWorn'))[i]
     montes = ((0, 0.0, 0, 0.7, 0.3, 0.5), (0.2, 0.12, 0.06, 0.42, 0.34, 0.33), (-0.32, 0.08, -0.08, 0.32, 0.27, 0.3))
     for n_, (x, y, z, a, h, d) in enumerate(montes):
         alto = lambda t, r: (x + math.cos(t) * a * r, y + h * math.sqrt(max(0.0, 1 - r * r)) * (1 + 0.1 * math.sin(t * 5 + n_)) + 0.004, z + math.sin(t) * d * r)
@@ -468,8 +475,8 @@ def casco(p, L, W, H, cor, fundo, faixa, conves, popa=0.82, bico=0.5, n=12, esp=
 
 @cid('barco_pesca', 3.40, 9.08, 6.30, 'traineira de 9 m; proa em +z; ponha a água em y 0,75; conves em 1,0', solido=[(-1.45, 0, -4.4, 1.45, 1.0, 2.2), (-0.9, 0.3, 2.2, 0.9, 1.0, 3.6), (-1.55, 0.9, -4.4, -1.35, 1.55, 2.0), (1.35, 0.9, -4.4, 1.55, 1.55, 2.0), (-1.4, 0.9, -4.5, 1.4, 1.6, -4.3), (-0.95, 1.0, 0.1, 0.95, 3.1, 2.1)], centra='', fora=True, variantes=3)
 def barcoPesca(p, rng, i):
-    cor, faixa = (('BossReserved05', claro), ('PaintGreen', 'PlasterOchre'), ('ClothRed', claro))[i]
-    casco(p, 9.0, 3.1, 1.5, cor, 'RoofTileDark', faixa, 1.0, bico=0.75, n=16)
+    cor, faixa = (('BossReserved05', claro), ('VerdigrisDark', 'PlasterOchre'), ('HullRed', claro))[i]
+    casco(p, 9.0, 3.1, 1.5, cor, 'RotFlesh', faixa, 1.0, bico=0.75, n=16)
     for q in range(9): p.bloco(-1.35, 0.998, -4.2 + q * 0.7 - 0.006, 1.35, 1.008, -4.2 + q * 0.7 + 0.006, 'WoodDark', em='d')
     p.bloco(-0.95, 0.98, 0.1, 0.95, 2.95, 2.1, claro, 0.04)
     p.bloco(-1.08, 2.93, -0.35, 1.08, 3.05, 2.35, cor, 0.03)
@@ -506,7 +513,7 @@ def barcoPesca(p, rng, i):
 
 @cid('bote', 1.45, 3.68, 0.78, 'bote a remo de 3,6 m; ponha a água em y 0,25', solido=[(-0.7, 0, -1.7, 0.7, 0.3, 1.4)], centra='', fora=True, variantes=3)
 def bote(p, rng, i):
-    cor, faixa = ((claro, 'ClothRed'), ('AirlinerTeal', claro), ('PlasterOchre', 'BossReserved05'))[i]
+    cor, faixa = ((claro, 'ClothRed'), ('AirlinerTeal', claro), ('DrillPaint', 'BossReserved05'))[i]
     casco(p, 3.6, 1.4, 0.52, cor, cor, faixa, 0.14, bico=0.22, n=12, esp=0.05)
     for z in (-1.2, -0.2, 0.75): p.bloco(-0.62 if z < 0.5 else -0.5, 0.36, z - 0.13, 0.62 if z < 0.5 else 0.5, 0.4, z + 0.13, 'WoodLight', 0.008)
     for s in (-1, 1):

@@ -10,7 +10,7 @@ cabeca = '''# Acervo da cidade costeira (anos 70 a 90)
 
 `OFICINA` já carrega tudo. Medidas em metros: largura x profundidade x altura. `(t: y)` = altura dos tampos. A frente é +z. `semente=` escolhe a variante (cor). Fotos: `v8/I_ACERVO/shots/blender/acervo/cid_*.png`. Conferir ou fotografar: `tools/blender8.sh <FRENTE> Modelagem/OFICINA_acervo_cidade_<grupo>.py [peca] [semfoto]`.
 
-- Peça marcada `luz (x, y, z)`: já tem o brilho desenhado; ponha a luz do motor nesse ponto (espaço da peça).
+- Peça marcada `luz (x, y, z)`: acende sozinha, já com cor e força próprias (como as tochas). Para mudar: `s.poe(nome, x, z, cor='LumeCyan', alcance=6, forca=1.5)`.
 - Texto e medida livres (devolvem o nome da peça): `from OFICINA_acervo_cidade import letreiro, neon, toldo, placaRua`
   - `s.encosta(letreiro('PADARIA SOL', 2.4, 0.6, 'TimberRed', 'PlasterCream', 'PlasterOchre', 'frase menor'), 'n', u, y=3)`: texto, largura, altura, fundo, letra, borda, frase
   - `neon('BAR', 1.8, 0.5, 'Neon', 'LumeCyan')`: texto, largura, altura, cor do texto, cor do aro (use `Neon LumeCyan HotSpark LightBladeRed LightBladeGreen LumeViolet`)

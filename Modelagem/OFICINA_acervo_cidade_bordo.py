@@ -144,7 +144,7 @@ def registro(p, x, y, z, r=0.09, cor='HullRed', eixo='z'):
 
 @cid('painel_valvulas', 1.80, 0.38, 2.20, 'canos, registros e manômetros de casa de máquinas; y 0 = piso', onde='parede', frente=0.6)
 def painelValvulas(p, rng, i):
-    cores = ('PaintGreen', 'ClothBlue', 'HullRed', 'SteelGrayLight')
+    cores = ('TrinitMid', 'BossReserved05', 'HullRed', 'SteelGrayLight')
     for q in range(4):
         x = 0.75 - q * 0.5
         c = cores[q]
@@ -234,9 +234,9 @@ def ancora(p, rng, i):
 @cid('guincho_conves', 2.00, 1.14, 1.04, 'guincho de âncora com corrente, na proa', fora=True)
 def guinchoConves(p, rng, i):
     p.bloco(-0.95, 0, -0.55, 0.95, 0.1, 0.55, 'MetalPlateDark', 0.02)
-    for x in (-0.55, 0.55): p.prisma([(-0.42, 0.1), (0.42, 0.1), (0.2, 0.82), (-0.2, 0.82)], 'x', x - 0.07, x + 0.07, 'PaintGreen', encolhe=0.02)
+    for x in (-0.55, 0.55): p.prisma([(-0.42, 0.1), (0.42, 0.1), (0.2, 0.82), (-0.2, 0.82)], 'x', x - 0.07, x + 0.07, 'TrinitMid', encolhe=0.02)
     p.torno([(0.06, -1.0), (0.06, 1.0)], 'MetalLight', 12, (0, 0.62, 0), 'x')
-    p.torno([(0.4, -0.46), (0.42, -0.44), (0.42, -0.38), (0.2, -0.36), (0.2, 0.0), (0.42, 0.02), (0.42, 0.08), (0.4, 0.1)], 'PaintGreen', 20, (0, 0.62, 0), 'x')
+    p.torno([(0.4, -0.46), (0.42, -0.44), (0.42, -0.38), (0.2, -0.36), (0.2, 0.0), (0.42, 0.02), (0.42, 0.08), (0.4, 0.1)], 'TrinitMid', 20, (0, 0.62, 0), 'x')
     p.torno([(0.36, 0.14), (0.38, 0.16), (0.24, 0.25), (0.38, 0.34), (0.36, 0.36)], 'Rust', 8, (0, 0.62, 0), 'x')
     for s in (-1, 1): p.torno([(0.17, s * 0.64), (0.22, s * 0.68), (0.13, s * 0.78), (0.13, s * 0.86), (0.22, s * 0.96), (0.17, s * 0.98)], 'MechaYellow', 16, (0, 0.62, 0), 'x')
     for q in range(4): p.torno([(0.215, -0.34 + q * 0.085), (0.24, -0.3 + q * 0.085), (0.215, -0.265 + q * 0.085)], 'Rope', 18, (0, 0.62, 0), 'x')
@@ -312,7 +312,7 @@ def respiradouro(p, rng, i):
     linhas.append([tuple(Vector(q) + (Vector(q) - cc) * 0.05 + Vector((0, 0, 0.05))) for q in boca])
     linhas.append([tuple(cc + (Vector(q) - cc) * 0.9 + Vector((0, 0, 0.05))) for q in boca])
     linhas.append([tuple(cc + (Vector(q) - cc) * 0.55 - Vector((0, 0, 0.12))) for q in boca])
-    p.aneis(linhas, lambda q, s: 'HullRed' if q >= m else cor, liso=True)
+    p.aneis(linhas, lambda q, s: 'Soot' if q > m else 'HullRed' if q == m else cor, liso=True)
     p.torno([(0.215, 0.5), (0.225, 0.53), (0.215, 0.56)], cor, 18, em='d')
     for s in (-1, 1): p.cano([(s * 0.21, 0.72, 0), (s * 0.27, 0.72, 0), (s * 0.27, 0.92, 0), (s * 0.21, 0.92, 0)], 0.014, 'Brass', 6, 0.03, em='d')
 

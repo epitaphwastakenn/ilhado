@@ -9,6 +9,9 @@ modulos = [importlib.import_module(m) for m in ('OFICINA_acervo_vila', 'OFICINA_
 def chama_de(nome): return next((m.chamas[nome] for m in modulos if nome in getattr(m, 'chamas', {})), None)
 
 
+def brilho_de(nome): return next((m.brilhos[nome] for m in modulos if nome in getattr(m, 'brilhos', {})), None)
+
+
 rasos = ('tapete',)
 tocha_de = ('tocha', 'braseiro')
 fogo_de = ('lareira', 'forja', 'fogueira')
@@ -304,7 +307,9 @@ class Obra:
         with b.frame(q.x, q.y, q.z, q.yaw):
             if q.nome.startswith(tocha_de): b.marca('tocha', '', x, y, z, 0, q.op.get('alcance', 9))
             elif q.nome.startswith(fogo_de): b.marca('fogo', next(f for f in fogo_de if q.nome.startswith(f)), x, y, z, 0, 11)
-            else: luz(b, x, y, z, q.op.get('cor', 'TorchGlow' if 'meridiano' != q.p.familia else 'LabWhite'), q.op.get('alcance', 9.0), q.op.get('forca', 2.2))
+            else:
+                cor, alcance, forca = brilho_de(q.nome) or (('TorchGlow', 5.0, 1.2) if q.p.familia == 'cidade' else ('LabWhite' if q.p.familia == 'meridiano' else 'TorchGlow', 9.0, 2.2))
+                luz(b, x, y, z, q.op.get('cor', cor), q.op.get('alcance', alcance), q.op.get('forca', forca))
 
     def monta(self):
         for c in self.corpos: c.resolve()
