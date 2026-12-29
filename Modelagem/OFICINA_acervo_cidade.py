@@ -27,7 +27,8 @@ def lista():
         for nomes in modulosCidade[n].grupos.values():
             for q in nomes:
                 p = acervo[q]
-                extra = ' (t: %s)' % ', '.join('%g' % t[0] for t in p.tampos) if p.tampos else ''
+                extra = ', ocupa %g x %g no chão' % (p.pegada[3] - p.pegada[0], p.pegada[5] - p.pegada[2]) if p.pegada else ''
+                extra += ' (t: %s)' % ', '.join('%g' % t[0] for t in p.tampos) if p.tampos else ''
                 extra += ', sem colisão' if p.solido is None else ''
                 extra += ', %d variantes' % p.variantes if p.variantes > 1 else ''
                 extra += ', luz (%s)' % ', '.join('%g' % v for v in chamas[q]) if q in chamas else ''
