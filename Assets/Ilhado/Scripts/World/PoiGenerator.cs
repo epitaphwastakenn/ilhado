@@ -774,6 +774,7 @@ namespace Ilhado
             WaterSpots.Clear();
             AbismoReach.Clear();
             AbismoJoin.Clear();
+            AbismoPack.Drop();
             for (int i = 0; i < ownedMeshes.Count; i++) DestroyAsset(ownedMeshes[i]);
             ownedMeshes.Clear();
             poiList.Clear();

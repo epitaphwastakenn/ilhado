@@ -18,6 +18,7 @@ namespace Ilhado.EditorTools
         static string meshFolder;
         static string prefabFolder;
         static bool town;
+        static readonly List<string> stale = new List<string>();
         const float blockSize = 20f;
         const float blockSpan = 34f;
         static readonly HashSet<string> visible = new HashSet<string> { "malha", "brilho", "vidro", "vitral", "cristal", "terra", "agua" };
@@ -46,7 +47,9 @@ namespace Ilhado.EditorTools
             Material matter = AbismoMatterBuilder.Build();
             GameObject draft = Draft();
             ParticleSystem smoke = Smoke();
+            stale.Clear();
             foreach (Biome map in maps) Shelve(map, draft, smoke, matter);
+            if (stale.Count > 0) AssetDatabase.DeleteAssets(stale.ToArray(), new List<string>());
             AssetDatabase.SaveAssets();
         }
 
@@ -82,7 +85,7 @@ namespace Ilhado.EditorTools
             Debug.Log($"[Builder] Peças de {modelFolder}: {pieces.Count} de {files.Length} peças prontas.");
         }
 
-        static bool Twinned(string id) => town ? BlenderModel.Load(modelFolder + "/" + id).parts.Exists(part => part.name.StartsWith("espelho")) : AbismoLibrary.HasTwin(id);
+        static bool Twinned(string id) => !town && AbismoLibrary.HasTwin(id);
 
         static GameObject Attempt(string id, bool mirrored)
         {
@@ -271,36 +274,50 @@ namespace Ilhado.EditorTools
             Material stained = Stained(pane);
             Material water = PieceWater();
             var skins = new List<AbismoSet.Skin>();
+            var woven = new List<Mesh>();
+            var filters = new List<MeshFilter>();
             foreach (KeyValuePair<BlockKey, Block> pair in blocks)
             {
                 BlockKey key = pair.Key;
                 Block block = pair.Value;
                 string name = $"{key.kind}_{key.block}{(key.layer == AbismoSet.detailLayer ? "_detalhe" : key.layer == AbismoSet.furnitureLayer ? "_moveis" : key.layer == AbismoSet.flameLayer ? "_chama" : key.layer == AbismoSet.duskLayer ? "_noite" : string.Empty)}{(key.x != 0 || key.z != 0 ? $"_{key.x}_{key.z}" : string.Empty)}";
                 var mesh = new Mesh { name = name, indexFormat = block.points.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                bool woven = key.kind == "malha";
+                bool cloth = key.kind == "malha";
                 var plans = new List<Vector2>();
                 var traits = new List<Color32>();
-                if (woven) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
+                if (cloth) AbismoMatter.Weave(block.points, block.normals, block.uvs, block.triangles, key.layer == AbismoSet.shellLayer, key.layer == AbismoSet.furnitureLayer, mirrored, plans, traits, town);
                 if (block.points.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.SetVertices(block.points);
                 mesh.SetNormals(block.normals);
                 mesh.SetUVs(0, block.uvs);
                 mesh.SetTriangles(block.triangles, 0);
                 mesh.RecalculateBounds();
-                Mesh saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
-                if (woven)
-                {
-                    AbismoMatter.Paint(saved, plans, traits);
-                    EditorUtility.SetDirty(saved);
-                }
+                Mesh saved = mesh;
+                if (cloth) AbismoMatter.Paint(mesh, plans, traits);
+                else saved = BuildKit.SaveMesh(mesh, folder + "/" + name + ".asset");
+                Bounds room = saved.bounds;
                 bool shining = key.kind == "brilho" || key.kind == "vidro" || key.kind == "vitral" || key.kind == "agua";
                 bool casts = !shining && key.layer == AbismoSet.shellLayer;
                 Material skin = key.kind == "brilho" ? glow : key.kind == "vidro" ? pane : key.kind == "vitral" ? stained : key.kind == "agua" ? water : key.kind == "cristal" && crystal != null ? crystal : lit;
                 MeshRenderer shown = BuildKit.AddMesh(BuildKit.NewObject(name, root, Layers.world), saved, skin, casts);
                 if (casts) shown.shadowCastingMode = ShadowCastingMode.TwoSided;
-                skins.Add(new AbismoSet.Skin { renderer = shown, layer = key.layer, block = key.block });
+                skins.Add(new AbismoSet.Skin { renderer = shown, layer = key.layer, block = key.block, room = room });
+                if (!cloth) continue;
+                woven.Add(mesh);
+                filters.Add(shown.GetComponent<MeshFilter>());
+                filters[filters.Count - 1].sharedMesh = null;
+                string old = folder + "/" + name + ".asset";
+                if (File.Exists(old)) stale.Add(old);
             }
             set.skins = skins.ToArray();
+            if (woven.Count == 0) return;
+            string path = folder + "/Malhas.bytes";
+            byte[] packed = AbismoMatter.Pack(woven, mirrored);
+            if (!File.Exists(path) || !System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(path), packed)) File.WriteAllBytes(path, packed);
+            AssetDatabase.ImportAsset(path);
+            set.weave = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
+            set.woven = filters.ToArray();
+            foreach (Mesh mesh in woven) Object.DestroyImmediate(mesh);
         }
 
         static Material Stained(Material pane)

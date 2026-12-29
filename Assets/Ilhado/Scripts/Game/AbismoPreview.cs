@@ -329,7 +329,7 @@ namespace Ilhado
                 bool shining = block.kind == "brilho" || block.kind == "vidro" || block.kind == "vitral" || block.kind == "agua";
                 shown.sharedMaterial = block.kind == "brilho" ? owner.glowMaterial : block.kind == "vidro" ? owner.glassMaterial : block.kind == "vitral" ? stained : block.kind == "agua" ? water : block.kind == "cristal" && crystal != null ? crystal : woven ? matter : owner.material;
                 shown.shadowCastingMode = !shining && block.layer == AbismoSet.shellLayer ? ShadowCastingMode.TwoSided : ShadowCastingMode.Off;
-                skins.Add(new AbismoSet.Skin { renderer = shown, layer = block.layer, block = block.name });
+                skins.Add(new AbismoSet.Skin { renderer = shown, layer = block.layer, block = block.name, room = mesh.bounds });
             }
             set.skins = skins.ToArray();
         }

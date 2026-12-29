@@ -118,7 +118,7 @@ namespace Ilhado
             }
         }
 
-        static ulong Add(ulong hash, float value) => Add(hash, new Bits { number = value }.whole);
+        static ulong Add(ulong hash, float value) => Add(hash, new Bits { number = value + 0f }.whole);
 
         static ulong Add(ulong hash, Vector2 value) => Add(Add(hash, value.x), value.y);
 
@@ -234,9 +234,13 @@ namespace Ilhado
             ulong hash = Add(Add(Add(Add(Fresh(), mesh.name), mesh.vertexCount), mesh.bounds.center), mesh.bounds.extents);
             for (int i = 0; i < mesh.subMeshCount; i++) hash = Add(hash, (int)mesh.GetIndexCount(i));
             if (!mesh.isReadable) return hash;
-            foreach (Vector3 vertex in mesh.vertices) hash = Add(hash, vertex);
-            foreach (int index in mesh.triangles) hash = Add(hash, index);
-            foreach (Vector2 uv in mesh.uv) hash = Add(hash, uv);
+            Vector3[] points = mesh.vertices;
+            Vector2[] paints = mesh.uv;
+            foreach (int index in mesh.triangles)
+            {
+                hash = Add(hash, points[index]);
+                if (index < paints.Length) hash = Add(hash, paints[index]);
+            }
             return hash;
         }
     }

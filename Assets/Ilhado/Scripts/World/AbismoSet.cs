@@ -31,6 +31,7 @@ namespace Ilhado
             public Renderer renderer;
             public byte layer;
             public string block;
+            public Bounds room;
         }
 
         public const byte shellLayer = 0;
@@ -80,6 +81,8 @@ namespace Ilhado
         public Spot[] strips = new Spot[0];
         public Spot[] pumps = new Spot[0];
         public string label = string.Empty;
+        public TextAsset weave;
+        public MeshFilter[] woven = new MeshFilter[0];
 
         public const string beam = "giro";
         public const string lens = "lente";

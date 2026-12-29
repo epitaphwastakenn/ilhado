@@ -59,15 +59,18 @@ namespace Ilhado
 
         public static IEnumerator<LoadPause> Finish(Transform holder, List<Object> owned)
         {
+            var joined = new HashSet<MeshRenderer>();
             foreach (KeyValuePair<Key, List<MeshRenderer>> pair in groups)
             {
                 Key key = pair.Key;
                 List<MeshRenderer> members = pair.Value;
                 MeshRenderer shown = members.Count > 1 ? Join(holder, key, members, owned) : members[0];
+                if (members.Count > 1) joined.UnionWith(members);
                 if (key.reach > 0f) AbismoReach.Add(shown, shown.bounds, key.reach);
                 yield return LoadPause.slice;
             }
             groups.Clear();
+            yield return LoadPause.Run(AbismoPack.Release(holder.parent, joined, owned));
         }
 
         static MeshRenderer Join(Transform holder, Key key, List<MeshRenderer> members, List<Object> owned)

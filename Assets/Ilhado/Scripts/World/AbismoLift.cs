@@ -88,6 +88,7 @@ namespace Ilhado
             Vector3 foot = b.World(spot.position);
             float yaw = b.yaw + spot.yaw;
             Quaternion facing = Quaternion.Euler(0f, yaw, 0f);
+            AbismoPack.Fill(tower);
             float height = Mathf.Max(24f, Roof(b.terrain, foot, facing, Side(top)) - foot.y - roofGap);
             int sections = Mathf.Max(1, Mathf.RoundToInt(height / section));
             for (int i = 0; i < sections; i++)
@@ -136,6 +137,8 @@ namespace Ilhado
             winch = new GameObject("Guincho").transform;
             winch.SetParent(transform, false);
             winch.localPosition = winchPlace;
+            AbismoPack.Fill(prefab);
+            AbismoPack.Fill(gatePrefab);
             for (int i = 0; i < cabins.Length; i++)
             {
                 GameObject piece = Instantiate(prefab, transform);

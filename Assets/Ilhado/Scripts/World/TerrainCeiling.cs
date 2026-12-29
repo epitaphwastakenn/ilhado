@@ -219,10 +219,9 @@ namespace Ilhado
                 bool any = false;
                 foreach (AbismoSet.Skin skin in set.skins)
                 {
-                    MeshFilter filter = skin.renderer != null ? skin.renderer.GetComponent<MeshFilter>() : null;
-                    if (filter == null || filter.sharedMesh == null) continue;
-                    if (any) box.Encapsulate(filter.sharedMesh.bounds);
-                    else box = filter.sharedMesh.bounds;
+                    if (skin.renderer == null) continue;
+                    if (any) box.Encapsulate(skin.room);
+                    else box = skin.room;
                     any = true;
                 }
                 seats[set] = box;

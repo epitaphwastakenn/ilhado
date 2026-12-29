@@ -255,7 +255,7 @@ namespace Ilhado
             Compact(mesh, plans, traits);
         }
 
-        struct Point
+        internal struct Point
         {
             public Vector3 position;
             public uint normal;

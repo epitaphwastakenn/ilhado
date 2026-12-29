@@ -31,6 +31,7 @@ namespace Ilhado
 
         public static IEnumerator<LoadPause> Furnish(PoiBuild b, PoiGenerator owner, GameObject prefab, Vector3 position, float yaw, int depth)
         {
+            yield return LoadPause.Run(AbismoPack.Ready(prefab));
             b.Frame(position, yaw);
             GameObject instance = b.Place(prefab, Vector3.zero, 0f);
             AbismoSet set = instance != null ? instance.GetComponent<AbismoSet>() : null;
@@ -76,11 +77,12 @@ namespace Ilhado
                 b.Frame(position, yaw);
                 yield return LoadPause.Run(AbismoLift.Raise(b, owner, set.lifts[i], depth));
             }
+            for (int i = 0; i < set.pieces.Length; i++) AbismoPack.Begin(Child(b, set, i));
             for (int i = 0; i < set.pieces.Length; i++)
             {
                 AbismoSet.Spot child = set.pieces[i];
-                GameObject[] variants = AbismoLibrary.Variants(child.kind);
-                if (variants.Length == 0) continue;
+                GameObject chosen = Child(b, set, i);
+                if (chosen == null) continue;
                 b.Frame(position, yaw);
                 Vector3 place = b.World(child.position);
                 if (child.size.x > 0.5f)
@@ -88,11 +90,18 @@ namespace Ilhado
                     place.y = b.terrain.GetHeight(place.x, place.z) + TerrainGenerator.pieceSettle;
                     if (b.terrain.shape.NearStream(place.x, place.z, 7f)) place.y = Mathf.Min(place.y, Mathf.Min(Mathf.Min(b.terrain.GetHeight(place.x + 3f, place.z), b.terrain.GetHeight(place.x - 3f, place.z)), Mathf.Min(b.terrain.GetHeight(place.x, place.z + 3f), b.terrain.GetHeight(place.x, place.z - 3f))));
                 }
-                GameObject chosen = variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, i)) % variants.Length];
-                GameObject twin = set.name.Contains(AbismoLibrary.mirrorSuffix) ? AbismoLibrary.PieceFor(chosen.name + AbismoLibrary.mirrorSuffix) : null;
-                yield return LoadPause.Run(Furnish(b, owner, twin != null ? twin : chosen, place, yaw + child.yaw, depth + 1));
+                yield return LoadPause.Run(Furnish(b, owner, chosen, place, yaw + child.yaw, depth + 1));
             }
             b.Frame(position, yaw);
+        }
+
+        static GameObject Child(PoiBuild b, AbismoSet set, int order)
+        {
+            GameObject[] variants = AbismoLibrary.Variants(set.pieces[order].kind);
+            if (variants.Length == 0) return null;
+            GameObject chosen = variants[Mathf.Abs(WorldNoise.Combine(b.poiIndex * 31 + 7, order)) % variants.Length];
+            GameObject twin = set.name.Contains(AbismoLibrary.mirrorSuffix) ? AbismoLibrary.PieceFor(chosen.name + AbismoLibrary.mirrorSuffix) : null;
+            return twin != null ? twin : chosen;
         }
 
         public static bool Hanging(TerrainGenerator terrain, Vector3 position)

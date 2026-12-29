@@ -712,6 +712,7 @@ namespace Ilhado
         public GameObject Place(GameObject prefab, Vector3 local, float localYaw)
         {
             if (prefab == null) return null;
+            AbismoPack.Fill(prefab);
             GameObject instance = Object.Instantiate(prefab, World(local), frameRotation * Quaternion.Euler(0f, localYaw, 0f), root);
             instance.name = prefab.name;
             return instance;
