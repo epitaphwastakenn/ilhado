@@ -387,7 +387,14 @@ def uma(nome, pasta='ABISMO/', mostra=14):
         for q in qs[:mostra]: print('     (%.1f %.1f %.1f) %s %s' % (*q[2:5], '%.1f m2' % q[1] if q[1] else '', q[5]))
     if z: print('  Z-FIGHTING: %d lugares, maiores: %s' % (len(z), z[:8]))
     if m.info['erros']: print('  ERROS DE MONTAGEM: %d' % len(m.info['erros']))
-    total = len(lista) + len(z) + len(m.info['erros'])
+    from OFICINA_trava import acusa, soAvisa
+    travas = acusa(m)
+    por = {}
+    for q in travas: por.setdefault(q[0], []).append(q)
+    for t, qs in por.items():
+        print('  %sTRAVA %s: %d' % ('aviso ' if pasta in soAvisa else '', t, len(qs)))
+        for q in qs[:mostra]: print('     (%.1f %.1f %.1f) %s' % (*q[2:5], q[5]))
+    total = len(lista) + len(z) + len(m.info['erros']) + (0 if pasta in soAvisa else len(travas))
     print('  RESULTADO %s: %s' % (nome, 'LIMPO' if total == 0 else '%d problemas' % total))
     return total
 

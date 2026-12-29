@@ -58,6 +58,8 @@ class Obra:
         self.nome, self.pasta, self.titulo = nome, pasta_, titulo
         self.corpos, self.itens, self.erros, self.pontos, self.luzes, self.covas, self.livres, self.vistas, self.depois = [], [], [], [], [], [], [], [], []
         self.passagens, self.passagens_ob, self.duros, self.duros_ob, self.furos, self.frestas = [], [], [], [], [], []
+        self.bocas, self.motivos, self.correntes = [], [], []
+        guardas_feitas.clear()
         self.chao = self.liso = lambda x, z: 0.0
         self.t = time.time()
 
@@ -106,6 +108,34 @@ class Obra:
         me.materials.append(swatch(cor))
         q = bpy.data.objects.new('chaofoto', me)
         bpy.context.scene.collection.objects.link(q)
+
+    def passagem(self, nome, x, y, z, yaw, w, h=2.2): self.bocas.append(dict(nome=nome, p=[x, y, z], yaw=yaw, w=w, h=h))
+
+    def excecao(self, regra, x, y, z, raio, motivo): self.motivos.append(dict(regra=regra, p=[x, y, z], raio=raio, motivo=motivo))
+
+    def vaos_feitos(self):
+        saida = []
+        for c in self.corpos:
+            for f in c.furadas:
+                x, z, yaw = f['frente']
+                saida.append(dict(nome=f['nome'], corpo=c.nome, p=list(c.mundo(x, f['lo'], z)), yaw=(yaw + c.yaw) % 360, w=f['w'], h=f['hi'] - f['lo'], t=f['t'], passagem=f['passagem'], tipo=f['tipo'], folha=bool(f.get('folha')) and not f.get('cego')))
+        return saida
+
+    def lances_feitos(self):
+        saida = []
+        for c in self.corpos:
+            for e in c.escadas:
+                nome = 'escada %s-%s' % (e['de'].nome if e['de'] else 'fora', e['para'].nome)
+                if e['forma'] == 'curva':
+                    rm = (e['r0'] + e['r1']) / 2
+                    for onde, ang, sinal, y in (('pe', e['ang'], -e['sentido'], e['y0']), ('topo', e['fim'], e['sentido'], e['y1'])):
+                        x, z = c.pos(ang % 360, rm)
+                        saida.append(dict(nome=nome, corpo=c.nome, onde=onde, p=list(c.mundo(x, y, z)), yaw=(ang + 90 * sinal + c.yaw) % 360, w=e['w'], corre=0))
+                    continue
+                for onde, (s, t, g), y in (('pe', e['comeco'], e['y0']), ('topo', e['chegada'], e['y1'])):
+                    a, b = c.mundo(*(lambda q: (q[0], y, q[1]))(e['ponto'](s, t))), c.mundo(*(lambda q: (q[0], y, q[1]))(e['ponto'](s + g, t)))
+                    saida.append(dict(nome=nome, corpo=c.nome, onde=onde, p=list(a), yaw=math.degrees(math.atan2(b[0] - a[0], b[2] - a[2])) % 360, w=e['w'], corre=(e['n'] - 1) * e['p'] if e['forma'] == 'reta' and onde == 'pe' else 0))
+        return saida
 
     def marca(self, tipo, tag, x, y, z, yaw=0, a=0, b=0, c=0): spot(tipo, x, y, z, yaw, (a, b, c), tag)
 
@@ -390,8 +420,8 @@ class Obra:
                     a, b = e['ponto'](s + g * 0.7, t), e['ponto'](s2 + g2 * 0.7, t2)
                 rumo = c.mundo(e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[0], e['y0'] + 1.9, e['ponto'](e['comeco'][0] + 3, e['comeco'][1])[1]) if e['forma'] != 'curva' else None
                 escadas.append(dict(rumo=rumo, corpo=c.nome, de=e['de'].nome if e['de'] else 'fora', para=e['para'].nome, pe=c.mundo(a[0], e['y0'], a[1]), topo=c.mundo(b[0], e['y1'], b[1])))
-        itens = [dict(nome=q.nome, sala=q.sala.nome if q.sala else 'fora', centro=[round(v, 2) for v in (sum(p[0] for p in q.pol) / 4, (q.y0 + q.y1) / 2, sum(p[1] for p in q.pol) / 4)], meio=[round(q.p.w / 2, 2), round((q.y1 - q.y0) / 2, 2), round(q.p.d / 2, 2)], yaw=round((q.yaw + (q.corpo.yaw if q.corpo else 0)) % 360, 1)) for q in self.itens]
-        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, covas=self.covas, agua=getattr(self, 'agua', None), erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
+        itens = [dict(nome=q.nome, sala=q.sala.nome if q.sala else 'fora', centro=[round(v, 2) for v in (sum(p[0] for p in q.pol) / 4, (q.y0 + q.y1) / 2, sum(p[1] for p in q.pol) / 4)], meio=[round(q.p.w / 2, 2), round((q.y1 - q.y0) / 2, 2), round(q.p.d / 2, 2)], yaw=round((q.yaw + (q.corpo.yaw if q.corpo else 0)) % 360, 1), pai=self.itens.index(q.pai) if q.pai in self.itens else None, livre=q.livre, onde=q.p.onde, frente=q.p.frente, tipo=q.tipo, raso=q.raso, familia=q.p.familia) for q in self.itens]
+        with open(os.path.join(grava, self.nome + '.json'), 'w', encoding='utf8') as f: json.dump(dict(nome=self.nome, pasta=self.pasta, salas=salas, itens=itens, escadas=escadas, vaos=self.vaos_feitos(), lances=self.lances_feitos(), bocas=self.bocas, guardas=[dict(tipo=t, linha=l) for t, l in guardas_feitas], correntes=self.correntes, motivos=self.motivos, covas=self.covas, agua=getattr(self, 'agua', None), erros=list(dict.fromkeys(self.erros)), vistas=self.vistas, relevo=self.relevo()), f, ensure_ascii=False)
         if self.titulo: empty('titulo;' + self.titulo, 0, 0, 0)
         fecha(self.nome, exporta=False)
         if exporta and (not self.erros or '-mesmo' in args()): export(self.pasta + self.nome, [o for o in bpy.context.scene.objects if not o.name.startswith(('previa', 'chaofoto') + (('corpo;',) if self.pasta != 'DEADZONE/' else ()))])

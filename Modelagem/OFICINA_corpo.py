@@ -1276,7 +1276,11 @@ cores_guarda = {'madeira': ('WoodDark', 'PlankLight'), 'ferro': ('MetalDark', 'M
 def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25): guardas(b, [pts], tipo, alto, vao)
 
 
+guardas_feitas = []
+
+
 def guardas(b, linhas, tipo='madeira', alto=1.0, vao=1.25, colunas=()):
+    guardas_feitas.extend((tipo, [tuple(round(v, 3) for v in b.mat @ Vector(p)) for p in l]) for l in linhas)
     if tipo == 'pedra': return balaustrada(b, linhas, alto, colunas)
     if tipo == 'navio': vao = 1.8
     haste, mao = cores_guarda[tipo]
