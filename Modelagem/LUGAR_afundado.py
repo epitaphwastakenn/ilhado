@@ -28,7 +28,7 @@ def degraus(corpo, rumo, meio, larg, de, y, quantos, espelho_, piso_, base, cor=
 
 
 def desce(b, giro, i):
-    with b.frame(0, 0, 0, giro): escadaria(b, -11.7, 0.2, 16, 0.204, 0.34, 5, -5.2, agua, 0, 0.5, 0.5, 0.6, -6.5, 0.75, i * 7 + 3)
+    with b.frame(0, 0, 0, giro): escadaria(b, -11.7, 0.2, 16, 0.204, 0.34, 5, -5.2, agua, 0, 0.5, 0.5, 0.6, -8.0, 0.75, i * 7 + 3)
 
 
 def margem(b, x, z, ang, i):
@@ -36,7 +36,7 @@ def margem(b, x, z, ang, i):
         escadaria(b, 0.4, 0.12, 24, 0.2, 0.36, 2.6, -8, agua, 1.7, 0.95, 0.7, 0.62, 6.1, 0, i * 11 + 5)
         rng = random.Random(i + 40)
         for lado in (-1, 1):
-            for s, sai, y, r in ((0.6, 3.95, -0.55, 1.1), (2.2, 4.15, -1.5, 1.25), (4.0, 5.05, -2.6, 1.35), (5.9, 6.05, -3.5, 1.1)):
+            for s, sai, y, r in ((0.6, 3.95, -0.55, 1.1), (2.2, 4.15, -1.5, 1.15), (3.7, 4.75, -2.7, 0.9)):
                 k = r * rng.uniform(0.85, 1.15)
                 alto = (y + 0.7 * k + 6.5) / 2
                 pedregulho(b, (lado * (sai + rng.uniform(-0.15, 0.25)), alto - 6.5, s + rng.uniform(-0.3, 0.3)), (k * 0.85, alto, k * 1.1), i * 40 + round(s * 10) + lado, 20, (rng.uniform(-14, 14), 0, 0), verde=0.35, chao=None)
@@ -67,6 +67,12 @@ def espelho_dagua():
     for x, z in ((-11.4, -11.4), (11.4, -11.4), (-11.4, 11.4), (11.4, 11.4)):
         o.depois.append(lambda x=x, z=z: cristais(bloco('espelho_cristais'), x * 0.93, -5.25, z * 0.93, 1.3, 4.4, 8, seed=round(x * 3 + z), alcance=0))
         c.salas['espelho'].luz(x * 0.8, 3.1, z * 0.8, 'LumeCyan', 16, 4.5)
+    for m in (-1, 1):
+        for q in (-1, 1):
+            for i in range(12, 27):
+                k = (i - 12) * 0.3
+                u, v0, v1 = 5.3 + k, 11.7 - i * 0.34 if i < 17 else 5.04, 8 + k
+                for a, d in (((5.04, u), (v0, v1)), ((v0, v1), (5.04, u))): c.solido(*sorted((m * a[0], m * a[1])), *sorted((q * d[0], q * d[1])), -5.2, 0.17 - i * 0.204, 'CastleStoneDark' if i > 14 else 'CastleStone')
     for m in (-1, 1):
         for q in (-1, 1):
             c.solido(*sorted((m * 5.5, m * 13)), *sorted((q * 12.82, q * 13)), -5.2, -2.55, 'CavernRockDark')

@@ -7,6 +7,7 @@ from MATERIA import de_cor
 
 passo, raio, altura, degrau, pulo, folga = 0.15, 0.38, 1.8, 0.45, 1.15, 2.05
 vertical = 400.0
+corpo_agua = 0.45
 
 
 def planos(p):
@@ -186,6 +187,26 @@ class Mapa:
                 tipo.append(np.where(np.abs(d[s]) <= degrau, 0, np.where(d[s] > 0, 1, 2)))
         return np.concatenate(de), np.concatenate(para), np.concatenate(tipo), n
 
+    def pocos(self, agua, saidas):
+        from scipy.ndimage import binary_dilation, distance_transform_edt, label
+        n = self.nx * self.nz
+        col = np.arange(n)
+        X, Z = self.x0 + (col // self.nz) * passo, self.z0 + (col % self.nz) * passo
+        cheio = self.ocupado(col, np.full(n, agua - 1.3), np.full(n, agua + 0.3)) | (self.terreno(X, Z) > agua - 1.3)
+        livre = distance_transform_edt(~cheio.reshape(self.nx, self.nz)) * passo > corpo_agua
+        praia = np.zeros(n, bool)
+        praia[self.c[saidas[(self.h[saidas] > agua - 1.4) & (self.h[saidas] < agua + 0.35)]]] = True
+        praia = praia.reshape(self.nx, self.nz)
+        partes_, quantas = label(livre)
+        achados = []
+        for g in range(1, quantas + 1):
+            m = partes_ == g
+            if m.sum() * passo * passo < 0.5 or m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any(): continue
+            if (binary_dilation(m, iterations=5) & praia).any(): continue
+            i, j = np.where(m)
+            achados.append(('POCO: quem cai na agua nao sai', m.sum() * passo * passo, float(self.x0 + i.mean() * passo), agua, float(self.z0 + j.mean() * passo), ''))
+        return achados
+
     def pos(self, k): return self.x0 + (self.c[k] // self.nz) * passo, self.h[k], self.z0 + (self.c[k] % self.nz) * passo
 
     def confere(self):
@@ -288,6 +309,7 @@ class Mapa:
         for e in self.info['escadas']:
             for nome in ('pe', 'topo'):
                 if not de_pe(e[nome]): saida.append(('ESCADA sem chegada: ' + nome, 0, *e[nome], e['de'] + ' > ' + e['para']))
+        if self.info.get('agua') is not None: saida += self.pocos(self.info['agua'], k[tudo & volta_pe])
         queda = a_pe & ~volta_pe
         self.k, self.a_pe, self.tudo = k, a_pe, tudo
         print('%s: %d solidos em colunas de %.2f m, %.0f m2 andaveis, %.1f s' % (self.nome, sum(p.campos[0] == 'solido' for p in self.partes), passo, a_pe.sum() * passo * passo, time.time() - t0))

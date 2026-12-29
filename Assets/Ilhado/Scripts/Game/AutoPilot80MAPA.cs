@@ -653,6 +653,71 @@ namespace Ilhado
             pilot.Leave();
         }
 
+        static void Basins(AutoPilot pilot, AbismoStand stand, int seed)
+        {
+            const float step = 0.3f;
+            const int half = 200;
+            const int side = half * 2 + 1;
+            float feet = Game.terrain.seaLevel - 1.45f;
+            var state = new byte[side * side];
+            Vector3 Place(int x, int z, float y)
+            {
+                Vector3 place = stand.World(new Vector3((x - half) * step, 0f, (z - half) * step));
+                place.y = y;
+                return place;
+            }
+            bool Fits(Vector3 foot) => !Physics.CheckCapsule(foot + Vector3.up * 0.4f, foot + Vector3.up * 1.45f, 0.35f, Layers.groundMask, QueryTriggerInteraction.Ignore);
+            for (int x = 0; x < side; x++)
+            {
+                for (int z = 0; z < side; z++)
+                {
+                    Vector3 foot = Place(x, z, feet);
+                    if (Game.terrain.GetHeight(foot.x, foot.z) < feet && Game.terrain.WaterLevelAt(foot.x, foot.z) > feet + 1f && Fits(foot)) state[x * side + z] = 1;
+                }
+            }
+            bool Leaves(int x, int z)
+            {
+                for (int turn = 0; turn < 8; turn++)
+                {
+                    float angle = turn * Mathf.PI * 0.25f;
+                    Vector3 near = Place(x, z, feet + 1.1f) + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 0.5f;
+                    float ground = Game.terrain.GetHeight(near.x, near.z);
+                    if (Physics.Raycast(near, Vector3.down, out RaycastHit hit, 1.2f, Layers.groundMask, QueryTriggerInteraction.Ignore)) ground = Mathf.Max(ground, hit.point.y);
+                    if (ground > feet - 0.05f && ground < feet + 0.42f && Fits(new Vector3(near.x, ground + 0.4f, near.z))) return true;
+                }
+                return false;
+            }
+            var open = new Queue<int>();
+            int closed = 0;
+            for (int start = 0; start < state.Length; start++)
+            {
+                if (state[start] != 1) continue;
+                int count = 0;
+                bool exit = false;
+                Vector2 sum = Vector2.zero;
+                state[start] = 2;
+                open.Enqueue(start);
+                while (open.Count > 0)
+                {
+                    int cell = open.Dequeue();
+                    int x = cell / side;
+                    int z = cell % side;
+                    count++;
+                    sum += new Vector2(x - half, z - half) * step;
+                    if (x == 0 || z == 0 || x == side - 1 || z == side - 1) exit = true;
+                    if (!exit && Leaves(x, z)) exit = true;
+                    if (x > 0 && state[cell - side] == 1) { state[cell - side] = 2; open.Enqueue(cell - side); }
+                    if (x < side - 1 && state[cell + side] == 1) { state[cell + side] = 2; open.Enqueue(cell + side); }
+                    if (z > 0 && state[cell - 1] == 1) { state[cell - 1] = 2; open.Enqueue(cell - 1); }
+                    if (z < side - 1 && state[cell + 1] == 1) { state[cell + 1] = 2; open.Enqueue(cell + 1); }
+                }
+                if (exit) continue;
+                closed++;
+                pilot.Note($"   bolsão sem saída em ({sum.x / count:0.0}, {sum.y / count:0.0}), {count * step * step:0.0} m²");
+            }
+            pilot.Note($"{(closed == 0 ? "OK" : "FALHA")} água do afundado na semente {seed}: {closed} bolsões sem saída");
+        }
+
         static IEnumerator Shores(AutoPilot pilot, PlayerAgent player)
         {
             player.vitals.godMode = true;
@@ -677,14 +742,14 @@ namespace Ilhado
                     }
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        for (float along = 46.5f; along < 47f; along += 1.5f)
+                        for (float along = 44.5f; along < 49f; along += 0.75f)
                         {
-                            Vector3 start = Spot(along, side * 4.4f);
-                            if (Game.terrain.GetHeight(start.x, start.z) > Game.terrain.seaLevel - 0.6f) continue;
+                            Vector3 start = Spot(along, side * 5.6f);
+                            if (Game.terrain.GetHeight(start.x, start.z) > Game.terrain.seaLevel - 1.6f || Physics.CheckCapsule(start + Vector3.up * 0.4f, start + Vector3.up * 1.4f, 0.36f, Layers.groundMask, QueryTriggerInteraction.Ignore)) continue;
                             tried++;
                             player.ServerTeleport(start, 0f);
                             yield return new WaitForSeconds(0.5f);
-                            Vector3[] legs = { Spot(53.5f, side * 5.2f), Spot(53.5f, 0f), Spot(40f, 0f) };
+                            Vector3[] legs = { Spot(54f, side * 7f), Spot(54f, 0f), Spot(40f, 0f) };
                             for (int leg = 0; leg < legs.Length; leg++)
                             {
                                 for (float clock = 0f; clock < 9f; clock += Time.deltaTime)
@@ -706,6 +771,36 @@ namespace Ilhado
                         }
                     }
                 }
+                int free = 0;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    float east = (corner & 1) == 0 ? 1f : -1f;
+                    float north = (corner & 2) == 0 ? 1f : -1f;
+                    bool turned = (corner & 4) != 0;
+                    Vector3 Pool(float x, float z) => stand.World(new Vector3(east * (turned ? z : x), 0f, north * (turned ? x : z)));
+                    Vector3 start = Pool(9.4f, 9.4f);
+                    start.y = Game.terrain.seaLevel - 1.2f;
+                    player.ServerTeleport(start, 0f);
+                    yield return new WaitForSeconds(0.5f);
+                    foreach (Vector3 goal in new[] { Pool(5.6f, 6.6f), Pool(3.4f, 7.4f), Pool(3f, 13.4f) })
+                    {
+                        for (float clock = 0f; clock < 9f; clock += Time.deltaTime)
+                        {
+                            Vector3 way = goal - player.transform.position;
+                            way.y = 0f;
+                            if (way.magnitude < 0.5f) break;
+                            player.motor.Face(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 0f);
+                            push = Vector2.up;
+                            player.vitals.ServerHeal(1000f);
+                            yield return null;
+                        }
+                    }
+                    push = Vector2.zero;
+                    if (player.transform.position.y > stand.position.y - 0.2f) free++;
+                    else pilot.Note($"   canto {east:0} {north:0}: parou em {At(stand.Local(player.transform.position))}");
+                }
+                pilot.Note($"{(free == 8 ? "OK" : "FALHA")} pátio alagado na semente {seed}: saiu nadando e subiu em {free} de 8 tentativas");
+                Basins(pilot, stand, seed);
                 Time.timeScale = 1f;
                 Debug.Log($"[Margem] semente {seed}: {fine} de {tried}");
                 pilot.Note($"{(fine == tried ? "OK" : "FALHA")} margem do afundado na semente {seed}: nadou e subiu a escada em {fine} de {tried} pontos");
