@@ -174,7 +174,9 @@ class Corpo:
         a = math.degrees(math.atan2(x, z)) % 360
         return a, math.hypot(x, z) / self.rho(a)
 
-    def quadro(self, x=0, y=0, z=0, yaw=0): return self.b.frame(self.x, self.y0, self.z, self.yaw).frame(x, y, z, yaw)
+    def quadro(self, x=0, y=0, z=0, yaw=0):
+        self.b.pilha.append(self.b.pilha[-1] @ at(self.x, self.y0, self.z, self.yaw) @ at(x, y, z, yaw))
+        return self.b
 
     def mundo(self, x, y, z):
         q = at(self.x, self.y0, self.z, self.yaw) @ Vector((x, y, z))
@@ -588,7 +590,7 @@ class Corpo:
             return ('cor', estilo(self.fora if isinstance(self.fora, str) else self.fora[-1][1])['topo'])
         if direcao == 'b': return ('cor', sala.op['teto'] if sala else estilo(self.fora if isinstance(self.fora, str) else self.fora[0][1])['vao'])
         if sala and (not sala.ceu or sala.op.get('interno')) and not (d and d[0] == 'muro' and d[1] == 'fora'): return ('estilo', 'sala', sala.id)
-        if rotulo == -999: return ('cor', 'CastleStone' if not self.op.get('madeira') else 'WoodDark')
+        if rotulo == -999: return ('cor', self.op.get('cor_corte', 'CastleStone' if not self.op.get('madeira') else 'WoodDark'))
         return ('estilo', 'fora', 0)
 
     def desenha(self):

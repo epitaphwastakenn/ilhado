@@ -75,3 +75,5 @@ ILHA/sobrado_a LUGAR_porto_comercio.py sobrado_a
 ILHA/sobrado_b LUGAR_porto_comercio.py sobrado_b
 ILHA/sobrado_c LUGAR_porto_comercio.py sobrado_c
 ILHA/bar_do_cais LUGAR_porto_comercio.py bar_do_cais
+# ILHA: Vila dos Pescadores
+ILHA/vila_pescadores LUGAR_ilha_pescadores.py vila_pescadores

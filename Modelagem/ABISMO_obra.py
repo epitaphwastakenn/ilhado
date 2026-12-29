@@ -208,14 +208,14 @@ def piramide(b, x0, x1, z0, z1, y, h, e='ardosia', beiral=0.35, cumeeira=0.0, se
     if longo: faces = [(A, B, t1, t0), (B, C, t1, t1), (C, D, t0, t1), (D, A, t0, t0)]
     else: faces = [(A, B, t1, t1), (B, C, t0, t1), (C, D, t0, t0), (D, A, t1, t0)]
     for i, f in enumerate(faces): agua(b, *f, e, forro=forro, seed=seed * 9 + i)
-    with de_telhado(b): espigoes(b, A, B, C, D, t0, t1, longo, cumeeira)
+    with de_telhado(b): espigoes(b, A, B, C, D, t0, t1, longo, cumeeira, estilo(e).get('cume', 'CastleRoofDark'))
     if ponta:
         for q in ((t0, t1) if cumeeira > 1 else (t0,)): remate(b, q[0], q[1] - 0.1, q[2], 1.3 + h * 0.06, 'AgedGold', bandeira, seed, 30)
 
 
-def espigoes(b, A, B, C, D, t0, t1, longo, cumeeira):
-    for i, (p, topo) in enumerate(((A, t0 if longo else t1), (B, t1), (C, t1 if longo else t0), (D, t0))): b.d.tube(Vector(p) + Vector((0, 0.05, 0)), Vector(topo) + Vector((0, 0.05, 0)), 0.09, 0.07, 5, 'CastleRoofDark', (False, False))
-    if cumeeira > 0.1: b.k.tube(Vector(t0) + Vector((0, 0.03, 0)), Vector(t1) + Vector((0, 0.03, 0)), 0.13, None, 6, 'CastleRoofDark')
+def espigoes(b, A, B, C, D, t0, t1, longo, cumeeira, cor='CastleRoofDark'):
+    for i, (p, topo) in enumerate(((A, t0 if longo else t1), (B, t1), (C, t1 if longo else t0), (D, t0))): b.d.tube(Vector(p) + Vector((0, 0.05, 0)), Vector(topo) + Vector((0, 0.05, 0)), 0.09, 0.07, 5, cor, (False, False))
+    if cumeeira > 0.1: b.k.tube(Vector(t0) + Vector((0, 0.03, 0)), Vector(t1) + Vector((0, 0.03, 0)), 0.13, None, 6, cor)
 
 
 def telhado(b, x0, x1, z0, z1, y, h, eixo='x', e='ardosia', beiral=0.45, oitoes=None, t=0.5, furos_oitao=(), falhas=(), seed=1, ponta=True, abas=(True, True), dentro='sala', caibros=0.0, ergue=0.0):

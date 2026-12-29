@@ -34,7 +34,7 @@ namespace Ilhado
             Add(Family.Plaster, "PlasterWhite PlasterCream PlasterPink PlasterSky PlasterMint PlasterOchre PlasterPeach");
             Add(Family.Paper, "Paper White Flash");
             Add(Family.Adobe, "AdobeLight AdobeDark Clay");
-            Add(Family.Wood, "WoodLight WoodDark PlankLight PlankDark DeadWood BarkDark RootDark");
+            Add(Family.Wood, "WoodLight WoodDark PlankLight PlankDark DeadWood BarkDark RootDark GlacierBlue CharBlush CavernGrassTip BirchLeafGold MushroomCream");
             Add(Family.Log, "LogLight LogEnd BarkLight");
             Add(Family.Painted, "TimberRed TimberRedDark PaintGreen");
             Add(Family.ClayRoof, "RoofTile RoofTileDark RoofRed");
