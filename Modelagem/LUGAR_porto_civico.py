@@ -352,7 +352,7 @@ def mobilia_hospital(o, c):
     for i, u in enumerate((-9.4, -8.5, -7.6)):
         m = q.encosta('armario_cozinha_baixo', 'o', u, semente=0)
         o.sobre(m, ('microondas', 'filtro_barro', 'garrafa_termica')[i], 0, 0)
-    q.encosta('quadro_cidade', 'o', -3.9, y=1.5, semente=0)
+    q.encosta('com_quadro', 'o', -3.9, y=1.5, semente=0)
     q.encosta('quadro_avisos', 'n', 8.0, y=1.4)
     q.encosta('ventilador_pe', 's', 10.8)
     q.encosta('planta_vaso', 's', 14.2)
