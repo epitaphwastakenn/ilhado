@@ -341,6 +341,7 @@ class Lances:
 
     def patamar(self):
         q, k, ym, r, cima = self.q, self.k, self.ym, self.e['r'], Vector((0, 1, 0))
+        cai = 0.06 if ABISMO_vaos.chanfro[0] else 0.0
         ta, tb = self.t0 - (0.03 if self.dentro('pa', self.t0) else 0), self.t1 + (0.03 if self.dentro('pa', self.t1) else 0)
         lf = self.longe + (0.03 if 'f' in self.paredes else 0)
         self.quad(k, ((self.L1, ta, ym), (self.L1, tb, ym), (lf, tb, ym), (lf, ta, ym)), q['piso'], cima)
