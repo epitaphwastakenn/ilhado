@@ -83,8 +83,9 @@ class Obra:
             if abs(f) > abs(y): y = f
         return y
 
-    def relevo(self, meio=80.0, passo=0.5):
+    def relevo(self, meio=None, passo=0.5):
         if self.chao is self.liso: return None
+        meio = meio or getattr(self, 'alcance', 80.0)
         n = int(meio * 2 / passo) + 1
         return dict(x0=-meio, z0=-meio, passo=passo, y=[[round(self.chao(-meio + i * passo, -meio + j * passo), 2) for j in range(n)] for i in range(n)])
 
@@ -362,10 +363,11 @@ class Obra:
         elif exporta: print('NAO EXPORTADO: corrija os erros (ou use -mesmo para ver)')
         if fotos: self.fotografa(salas, escadas, '-semfoto' in args())
 
-    def chao_da_foto(self, raio_=74, passo_=1.0):
+    def chao_da_foto(self, raio_=None, passo_=1.0):
+        raio_ = raio_ or int(getattr(self, 'alcance', 74))
         n = int(raio_ * 2 / passo_) + 1
         me = bpy.data.meshes.new('chaofoto')
-        v = [flip @ Vector((-raio_ + i * passo_, self.terreno(-raio_ + i * passo_, -raio_ + j * passo_), -raio_ + j * passo_)) for i in range(n) for j in range(n)]
+        v = [flip @ Vector((-raio_ + i * passo_, self.terreno(-raio_ + i * passo_, -raio_ + j * passo_) - 0.06, -raio_ + j * passo_)) for i in range(n) for j in range(n)]
         me.from_pydata(v, [], [(i * n + j, (i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1) for i in range(n - 1) for j in range(n - 1)])
         me.materials.append(swatch('CavernRock'))
         bpy.context.scene.collection.objects.link(bpy.data.objects.new('chaofoto', me))

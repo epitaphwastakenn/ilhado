@@ -55,4 +55,5 @@ vila_loja LUGAR_vila_grandes.py vila_loja
 vila_capela LUGAR_vila_grandes.py vila_capela
 casa_mestre LUGAR_vila_grandes.py casa_mestre
 vila LUGAR_vila.py
+ILHA/porto LUGAR_porto.py porto
 # LUGAR_nadir_enfeites.py: enfeites soltos da Zona, exportados a mao
