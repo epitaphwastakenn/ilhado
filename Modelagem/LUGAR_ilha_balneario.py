@@ -1,5 +1,6 @@
 from LUGAR_ilha_balneario_kit import *
 from LUGAR_ilha_balneario_casas import boate, chales, recepcao, restaurante
+from OFICINA_acervo_mecanica import amarra_barco
 from OFICINA_chao import Chao
 import OFICINA_acervo_forma as jardim
 
@@ -459,6 +460,8 @@ def marina(o, solo):
         b.solido(38.9, -6.0, -46.6, 39.9, baixo - 0.36, -44.6)
     o.depois.append(faz)
     for i, (x, z, g) in enumerate(((36.4, -40.6, 180), (45.2, -41.6, 180), (35.2, -52.6, 90))): o.poe('bl_lancha', x, z, g, y=agua_y - 0.55, semente=i, livre=True)
+    o.depois.append(lambda: desenha(bloco('marina_c'), 'amarrador', 38.4, baixo, -49.9))
+    for x, z, g, lacos in ((36.4, -40.6, 180, ((1, 39.72, -42.63, 0.135), (3, 39.72, -37.97, 0.135))), (45.2, -41.6, 180, ((0, 42.28, -42.63, 0.135), (2, 42.28, -37.97, 0.135))), (35.2, -52.6, 90, ((1, 38.4, -49.9), (3, 30.12, -50.1, 0.135)))): amarra_barco(o, 'bl_lancha', x, agua_y - 0.55, z, g, [(q, (a, baixo, c), *m) for q, a, c, *m in lacos], agua_y, 0.12)
     for i, (x, z, g) in enumerate(((30.6, -45.6, 30), (33.0, -46.0, -10), (27.6, -36.9, 200), (24.8, -36.2, 160))): o.poe('bl_pedalinho', x, z, g, y=agua_y - 0.3 if i < 2 else max(solo(x, z), agua_y - 0.3), semente=i, livre=True)
     o.poe('boia_mar', 24.0, -52.0, y=agua_y - 0.45, livre=True)
 

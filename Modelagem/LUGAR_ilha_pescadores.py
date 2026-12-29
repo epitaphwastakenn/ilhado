@@ -1,4 +1,5 @@
 from LUGAR_ilha_pesca_casas import *
+from OFICINA_acervo_mecanica import amarra, amarra_barco
 
 
 def praia(o):
@@ -319,11 +320,9 @@ def colarDoMar(o):
 def aguas(o):
     for nome, x, z, g, y, i in (('barco_pesca', 11.6, -37.0, 168, 0.75, 0), ('barco_pesca', 38.6, -37.4, 60, 0.75, 2), ('bote', 5.9, -35.2, 12, 0.25, 0), ('bote', -23.9, -41.2, 100, 0.25, 1), ('bote', 18.4, -29.2, 88, 0.25, 2), ('pesca_canoa', 31.6, -29.4, 80, 0.2, 0), ('pesca_canoa', -33.8, -28.9, 95, 0.2, 2), ('pesca_canoa', -45.0, -33.8, 60, 0.2, 3), ('pesca_jangada', 13.4, -47.4, 40, 0.24, 1), ('pesca_jangada', -37.4, -38.6, -30, 0.24, 0), ('boia_mar', 4.0, -53.0, 0, 0.45, 0), ('boia_mar', -31.6, -46.0, 0, 0.45, 1), ('boia_mar', 33.6, -46.4, 0, 0.45, 0)): o.poe(nome, x, z, g, y=marY - y, semente=i, livre=True)
 
+    for nome, x, z, g, y, lacos in (('barco_pesca', 11.6, -37.0, 168, 0.75, ((2, 11.25, 0.9, -26.72), (3, 13.55, 0.9, -26.72))), ('barco_pesca', 38.6, -37.4, 60, 0.75, ((1, 44.7, 0.9, -30.0), (3, 39.3, 0.9, -30.0))), ('bote', 5.9, -35.2, 12, 0.25, ((0, 7.4, 0.5, -29.84),)), ('bote', 18.4, -29.2, 88, 0.25, ((0, 20.25, 0.9, -26.72),))): amarra_barco(o, nome, x, marY - y, z, g, [(q, (a, b, c), 0.062, 0.62) for q, a, b, c in lacos], marY, 0.3)
+
     def cabos():
-        for a, c in (((10.7, -1.4, -32.6), (11.2, 0.6, -26.8)), ((35.0, -1.4, -35.4), (39.4, 0.6, -30.0)), ((5.4, -1.9, -33.4), (3.0, 0.2, -30.1)), ((18.4, -1.9, -27.4), (18.4, 0.6, -26.8))):
-            a_, c_ = Vector(a), Vector(c)
-            q = [a_.lerp(c_, t / 4) - Vector((0, 0.5 * (t / 4) * (1 - t / 4) * 4, 0)) for t in range(5)]
-            for p, r in zip(q, q[1:]): bloco('cabos').d.tube(tuple(p), tuple(r), 0.025, sides=4, color='Rope', caps=(False, False))
         rng = random.Random(8)
         for i in range(22):
             t = i / 21

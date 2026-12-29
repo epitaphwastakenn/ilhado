@@ -1,6 +1,7 @@
 from OFICINA_acervo_forma_lazer import *
 from OFICINA_acervo_forma import peixeDe
 import OFICINA_acervo_forma as fm
+import OFICINA_acervo_barcos
 
 chamas.update({'lareira_suspensa': (0, 0.62, 0), 'fogueira_panela': (0, 0.06, 0)})
 
@@ -484,17 +485,6 @@ def matoMapaTrilha(p, rng, i):
         for x in (-1.0, 0.0, 1.0): ripa(p, (x, 2.545, 0), (x, 2.2, s * 0.45), 0.045, 0.045, 'WoodDark', 0.008)
     ripa(p, (-1.26, 2.6, 0), (1.26, 2.6, 0), 0.1, 0.035, 'WoodDark', 0.01), ripa(p, (-1.16, 2.52, 0), (1.16, 2.52, 0), 0.05, 0.07, 'WoodDark', 0.008)
     for x in (-0.99, 0.99): cx(p, x - 0.04, 2.25, -0.04, x + 0.04, 2.5, 0.04, 'WoodDark', 0.008)
-
-
-@cid('mato_caiaque', 1.00, 3.48, 1.37, 'dois caiaques no suporte; compridos em z', fora=True)
-def matoCaiaque(p, rng, i):
-    for z in (-0.9, 0.9):
-        for s in (-1, 1): p.bloco(s * 0.45 - 0.035, 0, z - 0.035, s * 0.45 + 0.035, 1.05, z + 0.035, 'WoodDark')
-        for y in (0.3, 0.95): p.barra((-0.5, y, z), (0.5, y, z), 0.06, 0.06, 'WoodDark')
-    for y, cor, fita in ((0.36, 'ClothOrange', 'EyeWhite'), (1.0, 'BlossomYellow', 'ClothNavy')):
-        linhas = [[(math.cos(math.tau * q / 8 + 0.39) * 0.32 * e, y + 0.17 + math.sin(math.tau * q / 8 + 0.39) * 0.17 * e + s, z) for q in range(8)] for z, e, s in ((-1.74, 0.06, 0.12), (-1.2, 0.6, 0.03), (-0.4, 1, 0), (0.4, 1, 0), (1.2, 0.6, 0.03), (1.74, 0.06, 0.12))]
-        p.aneis(linhas, lambda a, q, cor=cor, fita=fita: fita if q in (7, 3) else cor, liso=True)
-        p.torno([(0.23, y + 0.33), (0.25, y + 0.37), (0.19, y + 0.37), (0.19, y + 0.32)], 'Black', 10, (0, 0, -0.1))
 
 
 @cid('mato_fumeiro', 1.76, 1.50, 3.06, 'fumeiro de tábua aberto com peixe na fumaça e brasa; boca em +z', fora=True, luz=(0, 0.5, 0.2), brilho=('Fire', 5.0, 1.4), frente=0.7, solido=[(-0.75, 0, -0.6, 0.75, 2.3, 0.6)], centra='')

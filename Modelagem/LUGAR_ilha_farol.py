@@ -1,4 +1,5 @@
 from LUGAR_ilha_estrada_kit import *
+from OFICINA_acervo_mecanica import amarra_barco
 
 nivelMar, beira = -5.0, -24.0
 andar, primeiro = 4.9, 0.4
@@ -300,6 +301,7 @@ def descida(o):
             for y in (-4.75, -5.3): b.d.rings([[(x + math.cos(math.tau * i / 12) * r, y + math.sin(math.tau * i / 12) * r, z + d) for i in range(12)] for r, d in ((0.2, 0.0), (0.36, 0.0), (0.36, 0.24), (0.2, 0.24))], 'Rubber', (True, True))
     o.depois.append(agua_)
     o.depois.append(lambda: desenha(bloco('bote_mar'), 'bote', 2.9, nivelMar - 0.25, -32.4, 85, 0))
+    amarra_barco(o, 'bote', 2.9, nivelMar - 0.25, -32.4, 85, [(0, (3.4, -4.5, -30.1))], nivelMar, 0.15)
     return c
 
 

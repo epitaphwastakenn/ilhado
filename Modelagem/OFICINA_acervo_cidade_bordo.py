@@ -1,4 +1,5 @@
 from OFICINA_acervo_cidade_kit import *
+import OFICINA_acervo_barcos
 
 
 def rebites(p, pts, r=0.012, cor='MetalLight', eixo='z', em='d'):
@@ -205,30 +206,6 @@ def boteTurco(p, rng, i):
         p.bloco(x - 0.05, 2.9, 0.12, x + 0.05, 3.08, 0.3, 'HullRed', 0.012)
         p.bloco(x - 0.05, 2.2, 0.12, x + 0.05, 2.4, 0.3, 'HullRed', 0.012)
         p.cano([(x, 2.22, 0.2), (x, 1.95, 0.2)], 0.025, 'MetalDark', 6)
-
-
-@cid('ancora', 1.67, 0.93, 2.01, 'âncora grande encostada, com corrente', fora=True)
-def ancora(p, rng, i):
-    with p.frame(0, 0.02, 0.1, 0, -13):
-        p.cano([(0, 0.12, 0), (0, 1.75, 0)], [0.085, 0.065], 'SlateDark', 10)
-        curva = [(math.sin(math.radians(a)) * 0.78, 0.86 - math.cos(math.radians(a)) * 0.78, 0) for a in range(-66, 67, 12)]
-        p.cano(curva, [0.04, 0.06, 0.075, 0.085, 0.095, 0.1, 0.1, 0.095, 0.085, 0.075, 0.06, 0.04], 'SlateDark', 10)
-        for s in (-1, 1):
-            q = Vector((s * 0.7, 0.5, 0))
-            p.prisma([(s * 0.52, 0.42), (s * 0.82, 0.36), (s * 0.76, 0.74), (s * 0.7, 0.8)], 'z', -0.11, 0.11, 'SlateDark', encolhe=0.03)
-        p.cano([(-0.5, 1.5, 0), (0.5, 1.5, 0)], 0.045, 'SlateDark', 10)
-        for s in (-1, 1): p.bola((s * 0.52, 1.5, 0), 0.075, 'SlateDark', 1)
-        p.cano([(math.cos(math.tau * s / 14) * 0.14, 1.88 + math.sin(math.tau * s / 14) * 0.14, 0) for s in range(14)], 0.03, 'Rust', 8, fechado=True)
-    pts = [Vector(q) for q in ((0.03, 1.62, -0.3), (0.35, 1.0, -0.2), (0.62, 0.4, -0.1), (0.8, 0.06, 0.05), (0.75, 0.06, 0.4), (0.4, 0.06, 0.5), (0.05, 0.06, 0.45))]
-    for a, c in zip(pts, pts[1:]):
-        m = max(2, round((c - a).length / 0.13))
-        for q in range(m):
-            u, v = a.lerp(c, q / m), a.lerp(c, (q + 1.15) / m)
-            d = (v - u).normalized()
-            lado = d.cross(Vector((0, 1, 0)) if abs(d.y) < 0.8 else Vector((0, 0, 1))).normalized()
-            if q % 2: lado = d.cross(lado)
-            p.barra(u + lado * 0.03, v + lado * 0.03, 0.022, 0.022, 'Rust')
-            p.barra(u - lado * 0.03, v - lado * 0.03, 0.022, 0.022, 'Rust')
 
 
 @cid('guincho_conves', 2.00, 1.14, 1.04, 'guincho de âncora com corrente, na proa', fora=True)

@@ -2,6 +2,7 @@ from OFICINA_acervo_vila_castelo import *
 from OFICINA_acervo_vila_oficio import paozinho
 from OFICINA_acervo_forma_casa import *
 import OFICINA_acervo_forma as fm
+import OFICINA_acervo_barcos
 
 
 def rng_(q, k): return (math.sin(q * 12.9898 + 4.1) * 43758.5453 % 1 * 2 - 1) * k
@@ -323,29 +324,6 @@ def cascoBarco(k, w, d, h, cor='PlankDark', dentro='WoodLight', borda='WoodDark'
     k.pol(den[0][::-1], dentro)
     k.quina(-w * 0.32, h - 0.035, -d / 2 - 0.012, w * 0.32, h + 0.014, -d / 2 * 0.955, borda)
     return secao
-
-
-@peca('barco_pequeno', 1.44, 3.7, 0.86)
-def barcoPequeno(b):
-    k = b.m
-    cascoBarco(k, 1.36, 3.5, 0.62)
-    k.quina(-0.035, 0.0, -1.7, 0.035, 0.05, 1.0, 'WoodDark')
-    k.path([(0, 0.036, 0.95), (0, 0.16, 1.45), (0, 0.45, 1.73), (0, 0.84, 1.78)], [0.035, 0.04, 0.045, 0.045], 4, 'WoodDark')
-    for z, w in ((-1.15, 1.02), (-0.2, 1.16), (0.75, 1.04)): k.quina(-w / 2, 0.36, z - 0.13, w / 2, 0.41, z + 0.13, 'PlankLight')
-    for l in (-1, 1):
-        k.torneia([(0.018, 0.5), (0.018, 0.62)], ferro, 6, (l * 0.62, 0, 0.12))
-        k.viga((l * 0.3, 0.44, -1.2), (l * 0.32, 0.45, 0.6), 0.04, 0.04, 'LogLight', 0)
-        k.quina(l * 0.32 - 0.07, 0.44, 0.6, l * 0.32 + 0.07, 0.465, 1.05, 'LogLight')
-
-
-@peca('barco_virado', 1.5, 3.6, 0.8)
-def barcoVirado(b):
-    k = b.m
-    for z in (-0.95, 0.85): k.quina(-0.7, 0, z - 0.08, 0.7, 0.14, z + 0.08, 'BarkDark')
-    with k.frame(0, 0.77, 0, 0, 0, 180):
-        cascoBarco(k, 1.36, 3.5, 0.62, 'PlankDark', 'WoodDark')
-        k.quina(-0.035, -0.025, -1.7, 0.035, 0.03, 1.0, 'WoodDark')
-        k.quina(0.1, 0.0, -0.6, 0.27, -0.018, 0.1, 'PlankLight', '', None, 0)
 
 
 @peca('rede_pesca', 2.2, 0.5, 1.75, solido=[(-1.1, 0, -0.2, 1.1, 1.75, 0.2)])

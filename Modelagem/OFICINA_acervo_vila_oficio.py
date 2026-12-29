@@ -1,5 +1,6 @@
 from OFICINA_acervo_vila_kit import *
 import OFICINA_acervo_forma as fm
+import OFICINA_acervo_barcos
 
 
 @peca('fogao_lenha', 1.5, 0.84, 1.0, tampos=[(0.9, -0.7, -0.34, -0.3, 0.3)], frente=0.7)
@@ -134,20 +135,6 @@ def caixoteAberto(b, i):
         for a in range(5):
             for c in range(5): fm.fruta(p, -0.255 + a * 0.1275 + rng.uniform(-0.008, 0.008), 0.5 + rng.uniform(0, 0.012), -0.255 + c * 0.1275 + rng.uniform(-0.008, 0.008), qual, r, rng.uniform(0, 360), cor=cores[(a + c * 2) % len(cores)], tomba=rng.uniform(-22, 22), lados=8, seed=a * 5 + c)
         for q, (x, z) in enumerate(((-0.12, -0.05), (0.02, 0.09), (0.12, -0.1), (-0.05, -0.18), (0.16, 0.12), (-0.17, 0.13))): fm.fruta(p, x, 0.6, z, qual, r, q * 67, cor=cores[q % len(cores)], tomba=18 * (-1) ** q, seed=4 * q)
-
-
-@peca('saco_farinha', 0.48, 0.42, 0.62)
-def sacoFarinha(b):
-    saco(b.m, 0, 0, 0, 1.0)
-    b.m.chapa([(-0.05, 0.2), (0.0, 0.13), (0.05, 0.2), (0.0, 0.31)], 0.185, 0.197, 'HayDark')
-
-
-@peca('sacos_pilha', 1.25, 0.85, 0.78)
-def sacosPilha(b):
-    k = b.m
-    for x, z, s, c, g in ((-0.38, -0.16, 1.05, 'Canvas', 10), (0.08, -0.18, 1.1, 'MummyCloth', 40), (0.4, 0.0, 0.95, 'ClothKhaki', 80)): saco(k, x, 0, z, s, c, 'Rope', g)
-    for x, y, z, yaw, c in ((-0.18, 0.13, 0.2, 80, 'Canvas'),):
-        with k.frame(x, y, z, yaw): k.rings([[(math.cos(math.tau * i / 8) * r, max(-0.13, math.sin(math.tau * i / 8) * r * 0.75), h) for i in range(8)] for r, h in ((0.05, -0.33), (0.045, -0.28), (0.15, -0.22), (0.19, -0.02), (0.17, 0.18), (0.08, 0.25))], c, smooth=True)
 
 
 def cesto(k, r, h, cor='Rope', aro='LogLight', n=14):
@@ -429,21 +416,6 @@ def bancadaCarpinteiro(b):
     rng = random.Random(4)
     for i in range(3): k.quina(-0.7, 0.22 + i * 0.045, -0.2 + i * 0.03, 0.65 - i * 0.1, 0.265 + i * 0.045, 0.12, claras[i % 2])
     for i in range(6): k.argola((-0.7 + rng.random() * 0.45, 0.905, 0.12 + rng.random() * 0.15), 0.022, 0.006, 'LogEnd', 6, 'zx'[i % 2], 3, 0, 260)
-
-
-@peca('serra_tronco', 1.9, 0.86, 1.2)
-def serraTronco(b):
-    k = b.m
-    for x in (-0.55, 0.55):
-        for l in (-1, 1): k.viga((x, 0.02, l * 0.36), (x, 0.96, l * -0.27), 0.08, 0.08, 'WoodDark')
-        cx(k, x, 0.22, 0, 0.05, 0.07, 0.52, 'WoodDark')
-    k.quina(-0.62, 0.225, -0.03, 0.62, 0.285, 0.03, 'PlankDark')
-    lenha(k, (-0.95, 0.73, 0), (0.93, 0.73, 0), 0.165, 'BarkLight', 10)
-    k.torneia([(0.168, 0), (0.168, 0.012)], 'LogEnd', 10, (0.17, 0.73, 0), 'x', liso=False)
-    with k.frame(0.176, 0.82, 0, 90):
-        k.chapa([(-0.36, 0.05), (-0.2, 0.0), (0.2, 0.0), (0.36, 0.05), (0.36, 0.12), (-0.36, 0.12)], -0.005, 0.005, 'SteelGrayLight')
-        for l in (-1, 1): k.tube((l * 0.34, 0.1, 0), (l * 0.36, 0.34, 0), 0.018, sides=6, color='PlankLight')
-    k.box((0.15, 0.012, 0.0), (0.4, 0.024, 0.3), 'LogEnd', (20, 0, 0))
 
 
 @peca('pilha_lenha', 1.6, 0.56, 1.06)

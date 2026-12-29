@@ -4,6 +4,7 @@ from OFICINA_acervo_ferragem import Fina, refaz, ordena, paraf, parafs, quatro, 
 from OFICINA_acervo_cidade_kit import cid
 from OFICINA_acervo_forma_carro import carroDeLinha, fusquinha
 import OFICINA_acervo_forma as fm
+import OFICINA_acervo_barcos
 
 chamas = {'p_poste_rua': (0, 6.55, 1.75), 'p_poste_praca': (0, 3.1, 0.32), 'p_ponto_onibus': (0, 2.3, 0.1), 'p_orelhao': (0, 2.02, 0.12), 'p_refletor_cais': (0, 8.3, 0.75)}
 cinza, claro, escuro = 'Concrete', 'CastleStoneLight', 'ConcreteDark'
@@ -466,30 +467,6 @@ def caixotePeixe(b, i):
                 fm.peixeDe(p, 0.02 * (-1) ** q, 0.185 + 0.018 * (q % 2), -0.17 + q * 0.085, 0.56 - 0.05 * (q % 3), 90 + (180 if q % 2 else 0) + 6 * (q % 3 - 1), dorso=d, meio=m_, lados=8)
 
 
-@coisa('amarrador', 0.5, 0.5, 0.62, familia='cais')
-def amarrador(b):
-    b.k.torneia([(0.25, 0), (0.25, 0.05), (0.15, 0.08), (0.14, 0.38), (0.22, 0.46), (0.23, 0.55), (0.15, 0.62)], 'MetalDark', 10)
-    b.d.argola((0, 0.2, 0), 0.17, 0.035, 'Rope', 10, 'y', 5)
-    b.d.argola((0, 0.27, 0), 0.165, 0.035, 'Rope', 10, 'y', 5)
-
-
-@coisa('corda_rolo', 0.9, 0.9, 0.3, familia='cais', solido=None)
-def cordaRolo(b):
-    for y, r in ((0.05, 0.38), (0.13, 0.36), (0.21, 0.37), (0.05, 0.27), (0.13, 0.26)): b.m.argola((0, y, 0), r, 0.05, 'Rope', 12, 'y', 5)
-    b.m.path([(0.36, 0.22, 0), (0.42, 0.1, 0.12), (0.4, 0.045, 0.32), (0.2, 0.045, 0.42)], 0.045, 5, 'Rope')
-
-
-@coisa('ancora', 1.7, 0.28, 2.5, familia='cais', solido=[(-0.6, 0, -0.2, 0.6, 2.4, 0.2)])
-def ancora(b):
-    k, cor = b.k, 'Rust'
-    k.viga((0, 0.2, 0), (0, 2.15, 0), 0.17, 0.15, 'MetalDark')
-    k.viga((-0.6, 1.78, 0), (0.6, 1.78, 0), 0.11, 0.11, 'MetalDark')
-    for s in (-1, 1):
-        k.path([(0, 0.105, 0), (s * 0.42, 0.18, 0), (s * 0.68, 0.5, 0), (s * 0.76, 0.82, 0)], [0.11, 0.1, 0.085, 0.05], 6, 'MetalDark')
-        k.chapa([(s * 0.55, 0.62), (s * 0.85, 0.66), (s * 0.76, 1.02)], -0.12, 0.12, cor)
-    k.argola((0, 2.3, 0), 0.15, 0.04, cor, 10, 'z', 5)
-
-
 cargas = ('HullRed', 'BossReserved07', 'TrinitMid', 'JumpOrange', 'LabTeal', 'Rust')
 marcas = ('MARÉ ALTA', 'COQUEIRO', 'ATLAS SUL', 'BRISA', 'PORTOLUZ', 'LONGE MAR')
 
@@ -803,38 +780,6 @@ def antenaTvPorto(p, rng, i):
     p.bloco(-0.03, 2.06, -0.035, 0.03, 2.13, 0.035, 'SteelGrayDark')
     antenaEspinha(p, 1.74, -0.3, 0.3, 4, 0.2, 0.13, 'SteelGrayLight')
     p.cano([(0.01, 2.08, -0.38), (0.024, 1.95, -0.1), (0.024, 1.2, 0.012), (0.024, 0.1, 0.015), (0.1, 0.012, 0.05)], 0.006, 'Rubber', 5, em='d')
-
-
-@coisa('barco_pesca', 3.4, 9.0, 4.6, familia='cais', variantes=3, solido=[(-1.45, 0.0, -4.2, 1.45, 1.35, 2.2), (-0.9, 0.2, 2.2, 0.9, 1.5, 3.7), (-1.0, 1.3, -2.9, 1.0, 3.4, -0.6)])
-def barcoPesca(b, i):
-    k = b.k
-    cor, faixa_, casa_ = (('ClothBlue', 'EyeWhite', 'PlasterWhite'), ('PaintGreen', 'ClothYellow', 'PlasterCream'), ('HullRed', 'EyeWhite', 'PlasterSky'))[i]
-    secoes = []
-    for t in (-1, -0.72, -0.35, 0.05, 0.4, 0.7, 0.9, 1.0):
-        w = 1.5 * (1 - max(0, t) ** 2.4) * (0.86 + 0.14 * (1 + min(0, t))) + 0.05
-        f, alto = 0.0 + 0.85 * max(0, t) ** 3 + 0.25 * max(0, -t) ** 3, 1.25 + 0.75 * max(0, t) ** 2 + 0.12 * max(0, -t)
-        z = t * 4.4
-        secoes.append([(w, alto, z), (w * 1.0, alto - 0.28, z), (w * 0.9, alto * 0.5 + f * 0.5, z), (w * 0.35, f, z), (-w * 0.35, f, z), (-w * 0.9, alto * 0.5 + f * 0.5, z), (-w, alto - 0.28, z), (-w, alto, z)])
-    k.rings(secoes, lambda a, q: faixa_ if q in (0, 6) else 'WoodLight' if q == 7 else 'HullRed' if q in (2, 3, 4) and i != 2 else cor, (True, True), False)
-    dentro = [[(x * 0.93, y + 0.16, z) for x, y, z in (s[0], s[-1])] for s in secoes[:-1]]
-    for (p, q), (r, s), a, c in zip(dentro, dentro[1:], secoes, secoes[1:]):
-        for m, n, u, v, l in ((p, r, a[0], c[0], 1), (q, s, a[-1], c[-1], -1)): k.face([u, v, n, m] if l > 0 else [m, n, v, u], cor, both=True)
-    k.quina(-1.0, 1.24, -2.9, 1.0, 3.15, -0.6, casa_)
-    k.quina(-1.18, 3.15, -3.1, 1.18, 3.27, -0.3, cor)
-    for x0, x1 in ((-0.85, -0.08), (0.08, 0.85)):
-        k.quina(x0, 2.2, -0.61, x1, 2.85, -0.58, 'EyeWhite', '', None, 0)
-        b.v.quina(x0 + 0.06, 2.26, -0.585, x1 - 0.06, 2.79, -0.57, 'Glass', '', None, 0)
-    for s in (-1, 1):
-        b.v.quina(s * 1.0, 2.2, -2.3, s * 1.012, 2.8, -1.3, 'Glass', '', None, 0)
-        for t in (-0.9, 0.2): b.d.argola((s * 1.6, 0.8, t * 2), 0.24, 0.09, 'Rubber', 9, 'x', 5)
-    k.torneia([(0.06, 1.3), (0.045, 4.6)], 'WoodLight', 7, (0, 0, 0.3))
-    k.viga((0, 1.9, 0.35), (0, 3.5, 2.4), 0.07, 0.07, 'WoodLight')
-    for s in (-1, 1): b.d.path([(0, 4.45, 0.3), (s * 1.35, 1.45, -0.2)], 0.012, 3, 'Black', (False, False), False)
-    b.d.path([(0, 4.45, 0.3), (0, 2.1, 4.1)], 0.012, 3, 'Black', (False, False), False)
-    b.d.path([(0, 4.3, 0.3), (0, 3.5, 2.4), (0, 1.9, 2.3)], 0.012, 3, 'Black', (False, False), False)
-    k.torneia([(0.2, -0.35), (0.2, 0.35)], 'MetalDark', 8, (0, 1.6, 1.3), 'x')
-    b.d.blob((0.5, 1.5, 0.6), (0.4, 0.22, 0.5), 'RoofGreen', 1, 0.2, 3)
-    escrita(b, ('ESTRELA', 'DONA LUZ', 'VENTANIA')[i], 0.0, 0.9, -4.41, 180, 0.24, 'EyeWhite')
 
 
 def fio(o, a, c, cai=0.5, r=0.02, cor='Black', nome='fios'):

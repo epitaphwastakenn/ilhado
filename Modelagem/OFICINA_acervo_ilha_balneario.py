@@ -1,5 +1,6 @@
 from OFICINA_acervo_forma_lazer import *
 import OFICINA_acervo_forma as fm
+import OFICINA_acervo_barcos
 
 rosa, menta, celeste, creme, pessego, turquesa = 'PlasterPink', 'PlasterMint', 'PlasterSky', 'PlasterCream', 'PlasterPeach', 'LabTeal'
 
@@ -435,28 +436,6 @@ def roleta(p, rng, i):
         for q in range(k): tor(p, [(0.024, h + q * 0.0085), (0.024, h + q * 0.0085 + 0.0075)], lambda a, s: ('EyeWhite', cor)[(s // 2) % 3 > 0] if a == 0 else cor, 12, (x + 0.002 * (q % 2), 0, z), liso=False)
     for x, z, k, cor in ((0.0, -0.08, 4, 'ClothBlue'), (0.28, 0.08, 2, 'ClothRed'), (0.56, -0.18, 6, 'ClothYellow'), (0.42, 0.18, 3, 'LichPurple'), (0.85, 0.02, 5, 'ClothBlue'), (-0.1, 0.4, 7, 'ClothRed'), (-0.04, 0.42, 9, 'ClothYellow'), (0.02, 0.39, 5, 'ClothBlue')): ficha(x, z, k, cor)
     with p.frame(0.5, 0.878, -0.4, 74): tubo(p, [(0, 0.008, -0.42), (0, 0.008, 0.36)], 0.007, 'WoodLight', 6), cx(p, -0.09, 0, 0.35, 0.09, 0.028, 0.37, 'WoodDark', 0)
-
-
-@cid('bl_lancha', 2.46, 7.90, 2.02, 'lancha de passeio; proa em +z; ponha a água em y 0,55', fora=True, variantes=3, centra='', solido=[(-1.15, 0, -3.5, 1.15, 0.85, 1.6), (-0.7, 0, 1.6, 0.7, 1.2, 3.2)])
-def lancha(p, rng, i):
-    cor = ('ClothRed', turquesa, 'ClothOrange')[i]
-    sec = lambda z, w, y0, y1: [(-w * 0.55, y0, z), (w * 0.55, y0, z), (w, y0 + (y1 - y0) * 0.55, z), (w * 1.04, y1, z), (-w * 1.04, y1, z), (-w, y0 + (y1 - y0) * 0.55, z)]
-    p.aneis([sec(-3.55, 1.05, 0.12, 1.0), sec(-1.5, 1.18, 0.0, 1.05), sec(0.6, 1.16, 0.0, 1.15), sec(2.2, 0.84, 0.12, 1.28), sec(3.1, 0.42, 0.4, 1.38), sec(3.62, 0.06, 0.85, 1.42)], lambda q, s: cor if s in (1, 5) else 'White')
-    p.bloco(-1.0, 0.98, -3.4, 1.0, 1.09, -2.7, 'White', 0.02)
-    p.bloco(-0.86, 1.02, -2.6, 0.86, 1.08, 0.5, 'WoodLight')
-    for x in (-0.45, 0.45):
-        p.bloco(x - 0.3, 1.08, -0.5, x + 0.3, 1.4, 0.05, 'EyeWhite', 0.02)
-        p.bloco(x - 0.3, 1.4, -0.56, x + 0.3, 1.85, -0.42, cor, 0.02)
-    p.bloco(-0.9, 1.08, -2.5, 0.9, 1.42, -1.95, 'EyeWhite', 0.02)
-    p.bloco(-0.9, 1.42, -2.6, 0.9, 1.8, -2.45, cor, 0.02)
-    p.bloco(-0.9, 1.08, 0.55, 0.9, 1.5, 1.1, 'White', 0.03)
-    p.face([(-0.92, 1.48, 1.12), (0.92, 1.48, 1.12), (0.74, 1.98, 0.72), (-0.74, 1.98, 0.72)], 'Glass', 'v')
-    p.face([(-0.74, 1.98, 0.72), (0.74, 1.98, 0.72), (0.92, 1.48, 1.12), (-0.92, 1.48, 1.12)], 'Glass', 'v')
-    p.cano([(-0.93, 1.48, 1.12), (-0.75, 2.0, 0.71), (0.75, 2.0, 0.71), (0.93, 1.48, 1.12)], 0.022, 'MetalLight', 6)
-    p.torno([(0.17, 0), (0.19, 0.015), (0.17, 0.03)], 'Black', 12, (0.45, 1.5, 0.48), 'z')
-    for s in (-1, 1): p.cano([(s * 0.95, 1.2, 1.4), (s * 0.7, 1.75, 1.9), (s * 0.12, 1.85, 3.3)], 0.018, 'MetalLight', 5)
-    p.bloco(-0.22, 0.4, -3.9, 0.22, 1.5, -3.5, 'SteelGrayDark', 0.04)
-    p.bloco(-0.24, 1.3, -3.95, 0.24, 1.66, -3.45, 'White', 0.05)
 
 
 @cid('bl_pedalinho', 1.66, 2.86, 1.97, 'pedalinho em forma de cisne; água em y 0,3', fora=True, variantes=2, solido=[(-0.8, 0, -1.2, 0.8, 0.7, 0.9)])

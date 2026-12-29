@@ -1,6 +1,7 @@
 import sys
 from LUGAR_porto_casas import *
 from OFICINA_acervo_cidade_porto import *
+from OFICINA_acervo_mecanica import amarra, amarra_barco
 import OFICINA_acervo_forma as jardim
 
 aguaY, fundoY, caisY, beira, fimTerra = -2.2, -9.2, 0.1, -52.0, -43.0
@@ -276,10 +277,12 @@ def cais_vivo(o):
     o.ponto(None, 'caixa', 'militar', -70.0, caisY + 0.18, -41.8, 90, 1, 1, 1)
     o.ponto(None, 'saque', 'General', -77.6, caisY, -39.4, 0, 0.6)
     o.ponto(None, 'saque', 'Military', -57.6, caisY, -36.4, 0, 0.6)
-    for x in (-82, -45, -24, 5, 12, 30.4, 36.5, 46.4, 66, 70.8): o.poe('p_amarrador', x, -51.4, x * 9, y=caisY)
+    for x in (-82, -45, -24, 5.4, 17, 30.4, 36.5, 46.4, 58.6, 70.4): o.poe('p_amarrador', x, -51.4, 0, y=caisY)
+    for x, z in ((40.35, -72.6), (40.35, -65.6), (44.65, -76.2), (44.65, -67.4)): o.poe('p_amarrador', x, z, 90, y=caisY)
     barcos = [(11.5, -54.9, 90, 0), (64, -54.9, -90, 1), (35.2, -72.0, 4, 2), (47.4, -72.4, 180, 0)]
     for x, z, g, i in barcos: o.poe('p_barco_pesca', x, z, g, y=aguaY - 0.62, semente=i, livre=True)
-    for (x0, y0, z0), (x1, y1, z1) in (((8.0, -0.8, -53.6), (12, 0.35, -51.4)), ((60.4, -0.8, -53.6), (66, 0.35, -51.4))): fio(o, (x0, y0, z0), (x1, y1, z1), 0.25, 0.03, 'Rope', 'cabos')
+    cabos = (((1, 17, -51.4), (3, 5.4, -51.4)), ((0, 58.6, -51.4), (2, 70.4, -51.4)), ((0, 40.35, -65.6), (2, 40.35, -72.6)), ((0, 44.65, -76.2), (2, 44.65, -67.4)))
+    for (x, z, g, i), lacos in zip(barcos, cabos): amarra_barco(o, 'p_barco_pesca', x, aguaY - 0.62, z, g, [(q, (a, caisY, c)) for q, a, c in lacos], aguaY)
     o.poe('barco_pequeno', 85.6, -40.6, 20, y=caisY)
     o.poe('barco_virado', 88.0, -38.6, 10, y=caisY)
     for x, z, g in ((22.4, -31.4, 0), (26.0, -33.0, 25), (31.0, -30.8, 0), (87.6, -34.6, 90)): o.poe('rede_pesca', x, z, g, y=caisY)

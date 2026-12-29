@@ -292,6 +292,7 @@ def armazem(o, x, z, yaw, y):
     for z_ in (-3.4, 0.4, 3.6): c.solido(-5.0, 5.0, z_ - 0.1, z_ + 0.1, 5.7, 5.92, 'WoodDark')
     pinta_portas(c, 'TimberRed', 'PlankLight')
     letreiro(c, 'COLÔNIA DE PESCA', 0.6, 3.72, 5.54, 0, 5.4, 0.62, 'PlasterCream', 'ClothNavy', moldura='ClothNavy')
+    for z_ in (1.3, 2.7): c.solido(-5.0, 5.0, z_ - 0.06, z_ + 0.06, 5.7, 5.86, 'WoodDark')
     for x_, z_ in ((-1.4, 2.0), (2.4, 2.0)): s.poe('pesca_rede_teto', x_, z_, 0, y=5.58, livre=True)
     s.encosta('pesca_carretel', 'l', 1.6)
     s.poe('pesca_carretel', 1.6, -3.4, 90)

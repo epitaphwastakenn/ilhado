@@ -1,5 +1,6 @@
 from OFICINA_acervo_cidade_kit import *
 from OFICINA_acervo_ferragem import refaz, ordena, paraf, parafs, quatro, etiqueta, oval, manometro, argolaCano, chapaR
+import OFICINA_acervo_barcos
 
 aco, acoEscuro, acoClaro = 'LeadGray', 'SteelGrayDark', 'SteelGrayLight'
 naval, navalClaro = 'MetalPlateDark', 'MetalPlate'
@@ -373,36 +374,6 @@ def navAntiaereo(p, rng, i):
     for s in (-1, 1):
         p.cano([(s * 0.14, 0.82, -0.44), (s * 0.24, 0.5, -0.62), (s * 0.24, 0.48, -0.78)], 0.016, aco, 8, 0.06)
         p.bloco(s * 0.24 - 0.07, 0.47, -0.86, s * 0.24 + 0.07, 0.495, -0.66, acoEscuro, 0.006)
-
-
-@cid('nav_lancha', 4.03, 12.96, 5.56, 'lancha de patrulha cinza; proa em +z; ponha a água em y 0,9', fora=True, solido=[(-1.8, 0, -6.3, 1.8, 1.9, 2.8), (-1.2, 0.4, 2.8, 1.2, 2.2, 5.2), (-1.15, 1.9, -1.8, 1.15, 4.0, 1.6)], centra='')
-def navLancha(p, rng, i):
-    zs = (-6.4, -4.0, 0.0, 2.6, 4.4, 5.7, 6.45)
-    boca = (1.75, 1.95, 2.0, 1.8, 1.25, 0.55, 0.05)
-    topo = (1.62, 1.62, 1.66, 1.82, 2.0, 2.16, 2.28)
-    fundo = (0.1, 0.02, -0.06, 0.06, 0.32, 0.85, 1.5)
-    secao = lambda z, w, t, f: [(-w, t, z), (-w * 0.94, (t + f) * 0.5, z), (-w * 0.72, f + 0.32, z), (0, f, z), (w * 0.72, f + 0.32, z), (w * 0.94, (t + f) * 0.5, z), (w, t, z)]
-    p.aneis([secao(*q) for q in zip(zs, boca, topo, fundo)], lambda q, s: 'HullRed' if s in (2, 3) else 'LeadGray' if s != 6 else 'SteelGrayDark')
-    for s in (-1, 1):
-        pts = [(s * (w - 0.03), t, z) for z, w, t in zip(zs, boca, topo)]
-        p.cano(pts, 0.05, 'Rubber', 6)
-        p.cano([(x * 0.94, y + 0.62, z) for x, y, z in pts[:-1]], 0.02, acoClaro, 5)
-        for x, y, z in pts[:-1]: p.cano([(x * 0.94, y, z), (x * 0.94, y + 0.62, z)], 0.02, acoClaro, 5)
-        with p.frame(s * 1.99, 1.12, 0.7, s * 90): p.texto('P-21', (0, 0, 0), 0.55, 'EyeWhite')
-    p.bloco(-1.2, 1.6, -1.9, 1.2, 2.5, 1.7, 'LeadGray', 0.05)
-    p.prisma([(-1.7, 2.5), (1.35, 2.5), (0.85, 3.55), (-1.7, 3.55)], 'x', -1.1, 1.1, 'LeadGray')
-    p.bloco(-1.2, 3.55, -1.85, 1.2, 3.66, 1.05, 'SteelGrayDark', 0.02)
-    with p.frame(0, 3.03, 1.12, 0, -25.5):
-        for x in (-0.72, 0.0, 0.72): p.bloco(x - 0.3, -0.36, 0.0, x + 0.3, 0.36, 0.03, 'ClothBlack')
-    for s in (-1, 1):
-        for z in (-1.1, -0.2): p.bloco(min(s * 1.09, s * 1.12), 2.75, z - 0.32, max(s * 1.09, s * 1.12), 3.35, z + 0.32, 'ClothBlack')
-    p.cano([(0, 3.66, -1.0), (0, 5.55, -1.2)], [0.07, 0.03], acoClaro, 8)
-    p.bloco(-0.7, 4.5, -1.14, 0.7, 4.62, -1.0, 'EyeWhite', 0.01)
-    p.torno([(0.42, 1.8), (0.42, 2.16), (0.12, 2.2), (0.12, 2.5)], aco, 12, (0, 0, 3.4))
-    for s in (-1, 1): p.cano([(s * 0.1, 2.55, 3.1), (s * 0.1, 2.72, 4.5)], 0.035, acoEscuro, 8)
-    p.bloco(-0.22, 2.4, 2.9, 0.22, 2.66, 3.3, acoEscuro, 0.02)
-    for s in (-1, 1): p.bloco(s * 0.7 - 0.4, 1.6, -5.6, s * 0.7 + 0.4, 2.1, -4.2, 'OliveDark', 0.02)
-    p.torno([(0.36, -0.06), (0.36, 0.06)], 'JumpOrange', 14, (1.25, 2.1, -1.0), 'x')
 
 
 @refaz('nav_holofote_teto', 1.12, 0.98, 1.90, 'holofote de vigia em pedestal com garfo, aletas, vidro e volante; aponta para +z', fora=True, luz=(0, 1.35, 0.7), brilho=('Flash', 16.0, 3.0))

@@ -1,5 +1,6 @@
 from LUGAR_ilha_naval_kit import *
 from LUGAR_ilha_naval_sub import submarino
+from OFICINA_acervo_mecanica import amarra_barco
 
 agua_, fundo_, baixo, chao_, teto_ = -4.2, -8.8, -3.2, 0.1, 8.0
 canal, passo_ = 5.5, 0.19
@@ -793,8 +794,8 @@ def fora_(o, s):
     t.posto(-9.6, -58.0, 180, 'guarda', 14)
     o.ponto(None, 'veiculo', 'helicoptero', 0, 8.3, -44, 180)
     q = s['cais_baixo']
-    q.poe('amarrador', -50.6, -35.2)
-    q.poe('amarrador', -36.6, -35.2)
+    q.poe('amarrador', -47.8, -35.2)
+    q.poe('amarrador', -32.6, -35.2)
     q.poe('tambores_pallet', -52.6, -29.6)
     q.poe('caixas_militares', -48.6, -28.6)
     q.poe('nav_carrinho_torpedo', -40.0, -29.2, 90)
@@ -802,6 +803,7 @@ def fora_(o, s):
     q.saque(-34.4, -30.0, 'Tools', 0.7)
     q.posto(-39.0, -31.0, 180, 'guarda', 12)
     o.poe('nav_lancha', -36.6, -38.8, 90, y=agua_ - 0.85, livre=True)
+    amarra_barco(o, 'nav_lancha', -36.6, agua_ - 0.85, -38.8, 90, [(1, (-47.8, baixo, -35.2)), (3, (-32.6, baixo, -35.2))], agua_, 0.12)
     q = s['cais_o']
     q.poe('torre_luz', -57.0, -24.4, 150, alcance=20, forca=4.5)
     q.poe('conteiner_fechado', -48.6, -22.4, 90, semente=0)
