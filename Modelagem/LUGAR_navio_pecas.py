@@ -220,6 +220,7 @@ def exterior(o, c, h):
     aparelho(d, h)
     mastros(d)
     destrocos(b)
+    luzes_de_festa(d)
 
 
 def pele(b, c, h, p):
@@ -378,6 +379,26 @@ def mastros(b):
         n = 24
         for i in range(n):
             p, q = [(17.2 + math.cos(math.tau * j / n) * 3.0, 0, math.sin(math.tau * j / n) * 3.0) for j in (i, i + 1)]
+
+
+
+def luzes_de_festa(b):
+    pontos = [Vector(q) for q in ((-40.6, 13.3, 0), (-12.4, 18.35, 0), (5.4, 23.05, 0), (17.2, 22.4, 0), (33.0, 14.2, 0), (42.55, 10.5, 0))]
+    b.k.tube((32.9, 11.2, 0), (32.9, 14.3, 0), 0.05, 0.035, 6, 'Airliner')
+    for a, c in zip(pontos, pontos[1:]):
+        folga = (c - a).length * 0.035
+        cabo(b, a, c, folga, 0.018, 'MetalDark', 10)
+        n = max(2, round((c - a).length / 1.25))
+        for i in range(1, n):
+            p = a.lerp(c, i / n) - Vector((0, folga * 4 * (i / n) * (1 - i / n) + 0.1, 0))
+            b.g.tube(p + Vector((0, 0.09, 0)), p - Vector((0, 0.1, 0)), 0.05, 0.11, 6, 'LureGlow', (False, True))
+    for x, z in ((-36.4, 8.2), (-36.4, -8.2)): luz(b, x, 8.6, z, 'PlasterCream', 11, 3.0)
+    luz(b, 44.6, 7.4, 0, 'PlasterCream', 11, 3.0)
+    for z in (-6.0, 6.0): luz(b, 17.2, 17.0, z, 'PlasterCream', 10, 2.6)
+    luz(b, -12.4, 14.5, 0, 'LureGlow', 20, 3.4)
+    luz(b, 2.0, 9.6, 14.0, 'LureGlow', 14, 2.6)
+    b.k.tijolo(-12.6, 14.45, -0.2, -12.2, 14.75, 0.2, 'SteelGrayDark')
+    b.g.tijolo(-12.55, 14.4, -0.15, -12.25, 14.45, 0.15, 'LureGlow')
 
 
 def destrocos(b):

@@ -135,6 +135,7 @@ def popaBaixo(o, s):
     d.saque(27.2, 5.6, 'Kitchen', 0.7)
     d.saque(26.8, -4.0, 'Market', 0.7)
     d.caixa_saque('mercado', 'l', 3.6)
+    for n, z in (('despensa', 0.9), ('hall_b1', 0.6), ('hall_b2', 0.3)): s[n].encosta('lampada_bordo', 'l', z, y=2.4, cor='PlasterWhite', alcance=9, forca=2.4)
     h = s['hall_b1']
     h.encosta('cadeiras_espera', 'l', 4.4)
     h.canto('planta_vaso', 'nl')
