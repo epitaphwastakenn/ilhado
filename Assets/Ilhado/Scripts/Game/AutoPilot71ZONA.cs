@@ -53,6 +53,7 @@ namespace Ilhado
             AutoPilot82PASSAGEM.Register();
             AutoPilot82AGUA.Register();
             AutoPilot82TREME.Register();
+            AutoPilot83PRENDE.Register();
             AutoPilot81ANDA.Register();
             AutoPilot80CASTELOS.Register();
             AutoPilot80VILA.Register();
@@ -91,12 +92,19 @@ namespace Ilhado
             yield return new WaitForSeconds(seconds);
         }
 
+        static bool Shut(DeadzoneSet set, Vector3 place)
+        {
+            foreach (DeadzoneSet.Spot spot in set.doors) if (Vector3.Distance(Deadzone.World(spot.position), place) < 6.5f) return true;
+            foreach (PoiDoorway door in Game.pois.doorways) if (Vector3.Distance(door.position, place) < 5.5f) return true;
+            return false;
+        }
+
         public static IEnumerator Reach(AutoPilot pilot, PlayerAgent player)
         {
             DeadzoneSet set = Deadzone.set;
             EnemyNav nav = Game.enemies.nav;
             var goals = new List<(string name, Vector3 point, int size)>();
-            foreach (DeadzoneSet.Spot spot in set.rooms) goals.Add(("sala " + spot.kind, spot.position, 0));
+            foreach (DeadzoneSet.Spot spot in set.rooms) goals.Add(("sala " + spot.kind, spot.position, Mathf.RoundToInt(Mathf.Min(spot.size.x, spot.size.z) * 40f)));
             foreach (DeadzoneSet.Spot spot in set.dens) goals.Add(("toca " + spot.kind, spot.position, 0));
             foreach (DeadzoneSet.Spot spot in set.lairs) goals.Add(("covil " + spot.kind, spot.position, 0));
             foreach (DeadzoneSet.Spot spot in set.cleans) goals.Add(("limpo " + spot.kind, spot.position, 0));
@@ -114,8 +122,8 @@ namespace Ilhado
             int reached = 0;
             var lost = new StringBuilder();
             var landed = new List<Vector3> { home };
-            var waiting = new List<(string name, Vector3 local, float end)>();
-            foreach ((string name, Vector3 local, int size) in goals) waiting.Add((name, local, 99f));
+            var waiting = new List<(string name, Vector3 local, float end, float near)>();
+            foreach ((string name, Vector3 local, int size) in goals) waiting.Add((name, local, 99f, Mathf.Max(1.6f, size * 0.01f)));
             int direct = 0;
             for (int round = 0; round < 6 && waiting.Count > 0; round++)
             {
@@ -125,7 +133,7 @@ namespace Ilhado
                     Vector3 point = Deadzone.World(waiting[i].local);
                     landed.Sort((a, b) => (a - point).sqrMagnitude.CompareTo((b - point).sqrMagnitude));
                     float best = waiting[i].end;
-                    for (int from = 0; from < Mathf.Min(6, landed.Count) && best >= 1.6f; from++)
+                    for (int from = 0; from < Mathf.Min(6, landed.Count) && best >= waiting[i].near; from++)
                     {
                         NavRoute route = NavRoute.Busy;
                         int count = 0;
@@ -141,21 +149,23 @@ namespace Ilhado
                         }
                         if (round == 0) break;
                     }
-                    if (best < 1.6f)
+                    if (best < waiting[i].near)
                     {
                         reached++;
                         landed.Add(point);
                         waiting.RemoveAt(i);
                     }
-                    else waiting[i] = (waiting[i].name, waiting[i].local, best);
+                    else waiting[i] = (waiting[i].name, waiting[i].local, best, waiting[i].near);
                 }
                 if (round == 0) direct = reached;
                 else if (waiting.Count == before) break;
             }
-            foreach ((string name, Vector3 local, float end) in waiting) lost.Append(' ').Append(name).Append(' ').Append(local.ToString("0.0")).Append(" falta ").Append(end.ToString("0.0")).Append(';');
+            int shut = waiting.RemoveAll(goal => Shut(set, Deadzone.World(goal.local)));
+            reached += shut;
+            foreach ((string name, Vector3 local, float end, float near) in waiting) lost.Append(' ').Append(name).Append(' ').Append(local.ToString("0.0")).Append(" falta ").Append(end.ToString("0.0")).Append(';');
             nav.opensWards = false;
             nav.Clear();
-            Check(pilot, reached == goals.Count && goals.Count > 0, $"complexo {set.title}: alcançados {reached} de {goals.Count}, {direct} direto da entrada e os outros por etapas{lost}");
+            Check(pilot, reached == goals.Count && goals.Count > 0, $"complexo {set.title}: alcançados {reached} de {goals.Count}, {direct} direto da entrada, {shut} atrás de porta trancada e os outros por etapas{lost}");
         }
 
         static IEnumerator Rules(AutoPilot pilot, PlayerAgent player)

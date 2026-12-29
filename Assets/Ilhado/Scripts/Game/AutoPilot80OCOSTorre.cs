@@ -101,7 +101,9 @@ namespace Ilhado
                 yield return null;
             }
             pilot.Note($"primeira flecha chega em {shot:0.0} s, {HollowVolley.hits - hits} acertos e {HollowVolley.misses - misses} erros; corpo a corpo em {met:0.0} s");
-            Check(shot >= 0f, "arqueiro atira do alto");
+            bool archers = false;
+            for (int i = 0; i < garrison.places.Count; i++) archers |= garrison.places[i].plan.enemyId.StartsWith("arqueiro");
+            if (archers) Check(shot >= 0f, "arqueiro atira do alto");
             Check(met >= 0f, "os outros chegam no jogador");
 
             player.ServerTeleport(Ground(stand.position + gate * (reach + 62f)) + Vector3.up * 0.3f, stand.yaw);

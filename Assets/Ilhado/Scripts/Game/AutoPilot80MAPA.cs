@@ -16,7 +16,7 @@ namespace Ilhado
         public static void Register()
         {
             string[] args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-mapaConfere") >= 0 || System.Array.IndexOf(args, "-mapaMargem") >= 0) PoiGenerator.bare = true;
+            if (System.Array.IndexOf(args, "-mapaConfere") >= 0 || System.Array.IndexOf(args, "-mapaMargem") >= 0 || System.Array.IndexOf(args, "-prende") >= 0) PoiGenerator.bare = true;
             Mode("mapaConfere", Check);
             Mode("mapaPulo", Leap);
             Mode("mapaSalvo", Saved);
@@ -36,7 +36,7 @@ namespace Ilhado
             });
         }
 
-        static string Option(string key, string fallback)
+        internal static string Option(string key, string fallback)
         {
             string[] args = System.Environment.GetCommandLineArgs();
             int at = System.Array.IndexOf(args, key);
@@ -45,7 +45,7 @@ namespace Ilhado
 
         static string N(float value, string format = "0.0") => value.ToString(format, CultureInfo.InvariantCulture);
 
-        static string At(Vector3 point) => $"({N(point.x, "0")}, {N(point.y)}, {N(point.z, "0")})";
+        internal static string At(Vector3 point) => $"({N(point.x, "0")}, {N(point.y)}, {N(point.z, "0")})";
 
         static string Json(Vector3 point) => $"[{N(point.x)},{N(point.y)},{N(point.z)}]";
 
@@ -115,7 +115,7 @@ namespace Ilhado
             return pockets;
         }
 
-        static int Gate(MapSurvey survey)
+        internal static int Gate(MapSurvey survey)
         {
             if (!Game.terrain.shape.TryCavernSite("vila", out CavernSite town)) return -1;
             Vector2 way = new Vector2(Mathf.Sin(town.yaw * Mathf.Deg2Rad), Mathf.Cos(town.yaw * Mathf.Deg2Rad)) * (town.radius + 6f);
@@ -124,7 +124,7 @@ namespace Ilhado
             return survey.Nearest(point, 6f);
         }
 
-        static string Place(Vector3 point, out bool inside)
+        internal static string Place(Vector3 point, out bool inside)
         {
             string name = "-";
             float least = float.MaxValue;
@@ -142,7 +142,7 @@ namespace Ilhado
 
         static string Name(PoiSite site) => site.layout.Length > 0 ? site.layout : site.info.name;
 
-        static string Around(Vector3 point, float radius)
+        internal static string Around(Vector3 point, float radius)
         {
             var names = new Dictionary<string, int>();
             foreach (Collider body in Physics.OverlapSphere(point + Vector3.up, radius, Layers.groundMask, QueryTriggerInteraction.Ignore))

@@ -12,7 +12,7 @@ namespace Ilhado
         const float headroom = 1.72f;
         const float squeeze = 1.6f;
         public const float origin = -side * 0.5f;
-        const float reach = 590f;
+        const float reach = 595f;
         const float stepRise = 0.48f;
         const float leapRise = 1.2f;
         const float walkSlope = 1.04f;

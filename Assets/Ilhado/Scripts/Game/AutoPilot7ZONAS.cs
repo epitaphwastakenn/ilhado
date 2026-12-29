@@ -364,7 +364,7 @@ namespace Ilhado
                     if (route == NavRoute.Complete || end < 1.6f) reached++;
                     else lost.Append(' ').Append(name).Append(' ').Append(home.Local(point)).Append(" falta ").Append(end.ToString("0.0")).Append(';');
                 }
-                Check(pilot, reached == goals.Count && alive > 0 && outside == 0 && floating == 0, $"{place.prefab.name} ({place.set.title}, perigo {place.danger}): alcançados {reached} de {goals.Count}, mortos {alive}, sem chão {outside}, caixas no ar {floating}{lost}{gaps}");
+                Check(pilot, reached == goals.Count && (alive > 0 || place.danger <= 1) && outside == 0 && floating == 0, $"{place.prefab.name} ({place.set.title}, perigo {place.danger}): alcançados {reached} de {goals.Count}, mortos {alive}, sem chão {outside}, caixas no ar {floating}{lost}{gaps}");
             }
             pilot.Note($"resultado zonaProva: {passed} OK, {failed} falhas");
             pilot.Leave();

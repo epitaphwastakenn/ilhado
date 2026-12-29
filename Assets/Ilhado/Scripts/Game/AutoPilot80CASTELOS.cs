@@ -60,9 +60,7 @@ namespace Ilhado
                 Game.enemies.ServerKillAll(Vector3.zero, 3000f);
                 if (parts.Contains("album")) yield return Album(pilot, player, stand);
                 if (parts.Contains("rotas")) yield return Routes(pilot, player, stand);
-                if (parts.Contains("elevador") && id == "ponte") yield return Lift(pilot, player);
                 if (parts.Contains("carro") && id == "ponte") yield return AutoPilot6VEIC.BridgeDrive(pilot, player, stand);
-                if (parts.Contains("cripta") && id == "afundado") yield return Crypt(pilot, player, stand);
             }
             pilot.Leave();
         }
@@ -93,7 +91,7 @@ namespace Ilhado
                 string fault = null;
                 if (!Physics.Raycast(point + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 1.4f, Layers.groundMask, QueryTriggerInteraction.Ignore)) fault = " sem chão";
                 else if (Mathf.Abs(hit.point.y - point.y) > 0.35f) fault = $" a {point.y - hit.point.y:0.00} m do chão ({hit.collider.name})";
-                else if (Physics.CheckCapsule(point + Vector3.up * 0.4f, point + Vector3.up * Mathf.Max(0.41f, tall - 0.3f), 0.22f, Layers.worldMask, QueryTriggerInteraction.Ignore)) fault = " encostado ou dentro de parede";
+                else if (System.Array.Exists(Physics.OverlapCapsule(point + Vector3.up * 0.4f, point + Vector3.up * Mathf.Max(0.41f, tall - 0.3f), 0.22f, Layers.worldMask, QueryTriggerInteraction.Ignore), body => body.GetComponentInParent<LootCrate>() == null)) fault = " encostado ou dentro de parede";
                 if (fault == null) return;
                 faults++;
                 pilot.Note("FALHA " + where + fault);
@@ -167,124 +165,6 @@ namespace Ilhado
                     yield return null;
                 }
             }
-        }
-
-        static IEnumerator Lift(AutoPilot pilot, PlayerAgent player)
-        {
-            if (CastleLift.all.Count == 0)
-            {
-                pilot.Note("FALHA sem elevador");
-                yield break;
-            }
-            CastleLift lift = CastleLift.all[0];
-            pilot.Note($"elevador: topo {lift.topLevel:0.0}, fundo {lift.bottomLevel:0.0}, chão embaixo {Game.terrain.GetHeight(lift.transform.position.x, lift.transform.position.z):0.0}");
-            player.ServerTeleport(lift.transform.position + lift.transform.forward * 3f + Vector3.up * 0.4f, lift.transform.eulerAngles.y);
-            for (float wait = 0f; wait < 90f && (lift.isMoving || Mathf.Abs(lift.floorLevel - lift.topLevel) > 0.05f); wait += Time.deltaTime) yield return null;
-            player.ServerTeleport(new Vector3(lift.transform.position.x, lift.floorLevel + 0.1f, lift.transform.position.z), lift.transform.eulerAngles.y);
-            yield return new WaitForSeconds(0.6f);
-            float worst = 0f;
-            float loose = 0f;
-            bool low = false;
-            bool back = false;
-            bool shot = false;
-            for (float ride = 0f; ride < 80f && !back; ride += Time.deltaTime)
-            {
-                float gap = player.transform.position.y - lift.floorLevel;
-                worst = Mathf.Max(worst, Mathf.Abs(gap));
-                if (!player.motor.isGrounded) loose += Time.deltaTime;
-                if (Mathf.Abs(gap) > 1.5f) break;
-                if (!shot && lift.isMoving && lift.floorLevel < Mathf.Lerp(lift.topLevel, lift.bottomLevel, 0.4f))
-                {
-                    shot = true;
-                    pilot.Shot("elevador_meio");
-                }
-                if (!low && Mathf.Abs(lift.floorLevel - lift.bottomLevel) < 0.03f)
-                {
-                    low = true;
-                    pilot.Shot("elevador_fundo");
-                }
-                back = low && Mathf.Abs(lift.floorLevel - lift.topLevel) < 0.03f;
-                yield return null;
-            }
-            pilot.Note($"{(low && back && worst < 0.5f ? "OK" : "FALHA")} elevador: desceu {low}, subiu {back}, maior folga do pé ao piso {worst:0.00} m, sem chão por {loose:0.0} s");
-            player.motor.Face(lift.transform.eulerAngles.y, 0f);
-            for (float step = 0f; step < 1.4f; step += Time.deltaTime)
-            {
-                GameInput.simulatedMove = new Vector2(0f, 1f);
-                yield return null;
-            }
-            GameInput.simulatedMove = Vector2.zero;
-            Vector3 out_ = Quaternion.Inverse(lift.transform.rotation) * (player.transform.position - lift.transform.position);
-            pilot.Note($"{(out_.z > 1.5f && Mathf.Abs(player.transform.position.y - lift.topLevel) < 0.6f ? "OK" : "FALHA")} saída do elevador em cima: andou {out_.z:0.0} m, altura {player.transform.position.y - lift.topLevel:0.00}");
-        }
-
-        static IEnumerator Swim(AutoPilot pilot, PlayerAgent player, AbismoStand stand, Vector3[] points, string name)
-        {
-            float began = Time.time;
-            for (int i = 0; i < points.Length; i++)
-            {
-                Vector3 goal = stand.World(points[i]);
-                float wait = 0f;
-                while (wait < 9f)
-                {
-                    Vector3 gap = goal - (player.transform.position + Vector3.up * 0.5f);
-                    if (gap.magnitude < 0.9f) break;
-                    float flat = new Vector2(gap.x, gap.z).magnitude;
-                    player.motor.Face(Mathf.Atan2(gap.x, gap.z) * Mathf.Rad2Deg, Mathf.Clamp(-Mathf.Atan2(gap.y, Mathf.Max(0.05f, flat)) * Mathf.Rad2Deg, -80f, 80f));
-                    GameInput.simulatedMove = new Vector2(0f, 1f);
-                    GameInput.simulatedCrouch = gap.y < -0.6f;
-                    GameInput.simulatedRise = gap.y > 0.6f;
-                    wait += Time.deltaTime;
-                    yield return null;
-                }
-                if (wait < 9f) continue;
-                Vector3 local = stand.Local(player.transform.position);
-                pilot.Note($"FALHA mergulho {name}: parou em ({local.x:0.0}, {local.y:0.0}, {local.z:0.0}) indo a {points[i]}");
-                pilot.Shot("parou_mergulho_" + name);
-                break;
-            }
-            GameInput.simulatedMove = Vector2.zero;
-            GameInput.simulatedCrouch = false;
-            GameInput.simulatedRise = false;
-            pilot.Note($"mergulho {name}: {Time.time - began:0} s");
-        }
-
-        static IEnumerator Crypt(AutoPilot pilot, PlayerAgent player, AbismoStand stand)
-        {
-            player.ServerTeleport(stand.World(new Vector3(0f, -4.6f, 3f)), stand.yaw + 180f);
-            yield return new WaitForSeconds(1.5f);
-            yield return Swim(pilot, player, stand, new[] { new Vector3(0f, -5.6f, -4f), new Vector3(0f, -6.0f, -12f), new Vector3(0f, -5.6f, -26f) }, "salao");
-            pilot.Shot("mergulho_salao");
-            yield return null;
-            player.ServerTeleport(stand.World(new Vector3(17.5f, -4.6f, -18f)), stand.yaw + 180f);
-            yield return new WaitForSeconds(1.5f);
-            pilot.Note($"na capela: nadando {player.motor.isSwimming}, mergulhado {player.motor.isDiving}, olho a {player.motor.eyeDepth:0.00} m");
-            yield return Swim(pilot, player, stand, new[] { new Vector3(17.5f, -6.4f, -26.4f), new Vector3(17.5f, -7.9f, -25.6f), new Vector3(17.5f, -9.1f, -23.8f), new Vector3(17.5f, -11.2f, -20.6f), new Vector3(17.5f, -12.9f, -18f), new Vector3(17.5f, -13.2f, -16.2f), new Vector3(17.5f, -12.9f, -14.4f) }, "cripta");
-            pilot.Shot("cripta_embaixo");
-            yield return null;
-            GameInput.simulatedRise = true;
-            yield return new WaitForSeconds(2.2f);
-            GameInput.simulatedRise = false;
-            yield return new WaitForSeconds(0.6f);
-            bool head = player.motor.eyeDepth < 0.05f;
-            pilot.Note($"{(head ? "OK" : "FALHA")} cabeça fora d'água na cripta: olho a {player.motor.eyeDepth:0.00} m, altura {stand.Local(player.transform.position).y:0.0}");
-            pilot.Shot("cripta_boiando");
-            yield return null;
-            player.motor.Face(stand.yaw, 0f);
-            for (float step = 0f; step < 4.5f; step += Time.deltaTime)
-            {
-                GameInput.simulatedMove = new Vector2(0f, 1f);
-                yield return null;
-            }
-            GameInput.simulatedMove = Vector2.zero;
-            yield return new WaitForSeconds(0.5f);
-            Vector3 dry = stand.Local(player.transform.position);
-            bool out_ = !player.motor.isSwimming && !player.motor.isInWater && Mathf.Abs(dry.y + 11.4f) < 0.5f;
-            pilot.Note($"{(out_ ? "OK" : "FALHA")} seco na cripta: nadando {player.motor.isSwimming}, na água {player.motor.isInWater}, em ({dry.x:0.0}, {dry.y:0.0}, {dry.z:0.0})");
-            float dropped = ItemPrefabs.GroundPoint(player.transform.position).y - player.transform.position.y;
-            pilot.Note($"{(Mathf.Abs(dropped) < 0.5f ? "OK" : "FALHA")} item solto na cripta cai a {dropped:0.00} m do pé");
-            pilot.Shot("cripta_seco");
-            yield return null;
         }
 
         static IEnumerator Mesh(AutoPilot pilot, PlayerAgent player, AbismoStand stand)

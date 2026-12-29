@@ -132,7 +132,37 @@ namespace Ilhado
             Game.pois.BuildExtra("Anda " + id, spot, 77, b => LoadRun.Finish(PoiAbismo.Furnish(b, Game.pois, prefab, spot, 0f, 0)));
             while (WorldDoors.instance.states.Count < Game.pois.doorways.Count) WorldDoors.instance.states.Add(WorldDoors.closed);
             pilot.Note($"{id} solta em {spot}, desnível {best:0.00} m");
-            return AbismoPlaces.TryStand(id, out stand);
+            if (!AbismoPlaces.TryStand(id, out stand)) return false;
+            Level(best);
+            return true;
+        }
+
+        static readonly List<Collider> hidden = new List<Collider>();
+
+        static void Level(float gap)
+        {
+            foreach (Collider body in hidden) if (body != null) body.enabled = true;
+            hidden.Clear();
+            bool flat = stand.set != null && stand.set.pits.Length == 0;
+            float wide = stand.set != null ? stand.set.reach + 6f : 40f;
+            Physics.SyncTransforms();
+            int cleared = 0;
+            foreach (Collider body in Physics.OverlapCapsule(stand.position - Vector3.up * 6f, stand.position + Vector3.up * 40f, wide, Layers.groundMask, QueryTriggerInteraction.Ignore))
+            {
+                if (body.GetComponentInParent<AbismoSet>() != null || body.GetComponentInParent<WorldDoor>() != null) continue;
+                bool ground = body.name.StartsWith("Bloco") || body.name.StartsWith("Falésia");
+                if (ground && !flat) continue;
+                body.enabled = false;
+                if (ground) hidden.Add(body);
+                cleared++;
+            }
+            if (flat)
+            {
+                var pad = new GameObject("Chapa de prova") { layer = Layers.world };
+                pad.transform.SetPositionAndRotation(stand.position - Vector3.up * 0.5f, Quaternion.Euler(0f, stand.yaw, 0f));
+                pad.AddComponent<BoxCollider>().size = new Vector3(wide * 2f, 1f, wide * 2f);
+            }
+            pilot.Note($"entorno limpo: {cleared} colisores, desnível {gap:0.00} m");
         }
 
         static IEnumerator Ready()

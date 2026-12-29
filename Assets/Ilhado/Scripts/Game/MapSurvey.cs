@@ -15,8 +15,9 @@ namespace Ilhado
         const int tiles = side / tile;
         const int hitsPerRay = 14;
         const int batch = 60000;
-        const float body = 0.33f;
-        const float castBody = 0.31f;
+        const float body = 0.345f;
+        const float castBody = 0.34f;
+        const float diveTall = 0.95f;
         const float tall = 1.8f;
         const float skin = 0.06f;
         const float jumpRise = 1.72f;
@@ -25,6 +26,8 @@ namespace Ilhado
         const float overRail = 1.2f;
         const float stepRise = 0.45f;
         const float floatDepth = 1.45f;
+        const float standDepth = 1.04f;
+        const float swimStep = 0.47f;
         const float skyStart = 262f;
         const float walkUp = 0.6428f;
         const float leastUp = 0.2f;
@@ -173,13 +176,14 @@ namespace Ilhado
                     if (last - hit.point.y < 0.1f) continue;
                     last = hit.point.y;
                     byte mark = hit.normal.y < walkUp ? steep : (byte)0;
-                    if (hit.point.y < water - floatDepth)
+                    if (hit.point.y < water - standDepth)
                     {
                         if (!wet)
                         {
                             wet = true;
-                            floors.Add(new Floor { point = new Vector3(x, water - floatDepth, z), normal = Vector3.up, column = columns[k], mark = swim });
+                            floors.Add(new Floor { point = new Vector3(x, Mathf.Max(water - floatDepth, hit.point.y), z), normal = Vector3.up, column = columns[k], mark = swim });
                         }
+                        if (hit.point.y > water - floatDepth - 0.1f) continue;
                         mark |= sunk;
                     }
                     floors.Add(new Floor { point = hit.point, normal = hit.normal, column = columns[k], mark = mark });
@@ -193,7 +197,7 @@ namespace Ilhado
             for (int i = 0; i < floors.Count; i++)
             {
                 if (free[i]) kept.Add(floors[i]);
-                else if (Fine(floors[i].column % side, floors[i].column / side) && (floors[i].mark & (swim | steep)) == 0) tight.Add(floors[i]);
+                else if (Fine(floors[i].column % side, floors[i].column / side) && (floors[i].mark & (sunk | steep)) == 0) tight.Add(floors[i]);
             }
             if (tight.Count > 0) kept.AddRange(Nudge(tight));
             kept.Sort((a, b) => a.column != b.column ? a.column.CompareTo(b.column) : b.point.y.CompareTo(a.point.y));
@@ -234,13 +238,23 @@ namespace Ilhado
             for (int i = 0; i < rays.Length; i++)
             {
                 Vector2 nudge = nudges[i % nudges.Length];
-                rays[i] = new RaycastCommand(tight[i / nudges.Length].point + new Vector3(nudge.x, 0.5f, nudge.y), Vector3.down, Query(false), 1f);
+                Floor floor = tight[i / nudges.Length];
+                bool afloat = (floor.mark & swim) != 0;
+                rays[i] = new RaycastCommand(floor.point + new Vector3(nudge.x, afloat ? tall : 0.5f, nudge.y), Vector3.down, Query(false), afloat ? tall : 1f);
             }
             RaycastCommand.ScheduleBatch(rays, hits, 256, 1).Complete();
             for (int i = 0; i < hits.Length; i++)
             {
-                if (hits[i].colliderEntityId == default || hits[i].normal.y < walkUp) continue;
                 Floor floor = tight[i / nudges.Length];
+                if ((floor.mark & swim) != 0)
+                {
+                    if (hits[i].colliderEntityId != default) continue;
+                    Vector2 nudge = nudges[i % nudges.Length];
+                    moved.Add(new Floor { point = floor.point + new Vector3(nudge.x, 0f, nudge.y), normal = Vector3.up, column = floor.column, mark = (byte)(floor.mark | shifted) });
+                    source.Add(i / nudges.Length);
+                    continue;
+                }
+                if (hits[i].colliderEntityId == default || hits[i].normal.y < walkUp) continue;
                 moved.Add(new Floor { point = hits[i].point, normal = hits[i].normal, column = floor.column, mark = (byte)(floor.mark | shifted) });
                 source.Add(i / nudges.Length);
             }
@@ -333,11 +347,11 @@ namespace Ilhado
                     float run = Vector2.Distance(new Vector2(places[one].x, places[one].z), new Vector2(places[two].x, places[two].z));
                     bool highSteep = (highMark & steep) != 0;
                     bool lowSteep = (lowMark & steep) != 0;
-                    bool climbable = rise <= (lowWet ? 0.5f : jumpRise) || !lowWet && (highSteep || lowSteep) && rise <= run * scrambleSlope && rise <= 0.6f + run * 1.2f * Mathf.Max(Grade(link.low), Grade(link.high));
+                    bool climbable = rise <= (lowWet ? swimStep : jumpRise) || !lowWet && (highSteep || lowSteep) && rise <= run * scrambleSlope && rise <= 0.6f + run * 1.2f * Mathf.Max(Grade(link.low), Grade(link.high));
                     if (!climbable && Between(up ? a : b, places[link.low].y, places[link.high].y)) continue;
                     link.kind = downEdge;
                     if (!highSteep && (rise <= stepRise + 0.03f || !lowSteep && rise <= run * 1.19f + 0.02f)) link.kind |= walkUpEdge;
-                    else if (climbable) link.kind |= rise <= easyRise && !lowSteep ? jumpUpEdge : scrambleEdge;
+                    else if (climbable && !(lowWet && highSteep)) link.kind |= rise <= easyRise && !lowSteep ? jumpUpEdge : scrambleEdge;
                     links.Add(link);
                 }
             }
@@ -373,14 +387,16 @@ namespace Ilhado
                     Vector3 to = places[link.high];
                     float highFoot = to.y + Seat(normals[link.high]) + skin;
                     float lowFoot = from.y + Seat(normals[link.low]) + skin;
-                    float level = pass == 0 ? Mathf.Max(highFoot, lowFoot) + 0.03f : pass == 1 ? Mathf.Max(highFoot, lowFoot) + 0.32f : Mathf.Max(highFoot, from.y + overRail);
+                    bool dive = pass > 0 && Wet(link.low) && Wet(link.high);
+                    float bulk = dive ? diveTall : tall;
+                    float level = dive ? Mathf.Max(highFoot, lowFoot) + (pass == 1 ? 0.03f : -0.4f) : pass == 0 ? Mathf.Max(highFoot, lowFoot) + 0.03f : pass == 1 ? Mathf.Max(highFoot, lowFoot) + 0.32f : Mathf.Max(highFoot, from.y + overRail);
                     var start = new Vector3(from.x, level, from.z);
                     Vector3 way = new Vector3(to.x, level, to.z) - start;
                     float length = way.magnitude;
-                    casts[k * 2 + 1] = new CapsulecastCommand(start + way + Vector3.up * castBody, start + way + Vector3.up * (tall - castBody), castBody, length > 0.001f ? -way / length : Vector3.forward, Query(false), length);
-                    casts[k * 2] = new CapsulecastCommand(start + Vector3.up * castBody, start + Vector3.up * (tall - castBody), castBody, length > 0.001f ? way / length : Vector3.forward, Query(false), length);
+                    casts[k * 2 + 1] = new CapsulecastCommand(start + way + Vector3.up * castBody, start + way + Vector3.up * (bulk - castBody), castBody, length > 0.001f ? -way / length : Vector3.forward, Query(false), length);
+                    casts[k * 2] = new CapsulecastCommand(start + Vector3.up * castBody, start + Vector3.up * (bulk - castBody), castBody, length > 0.001f ? way / length : Vector3.forward, Query(false), length);
                     float girth = (link.kind & anyUp) != 0 ? castBody : 0.08f;
-                    rises[k] = new OverlapCapsuleCommand(new Vector3(from.x, lowFoot + castBody, from.z), new Vector3(from.x, level + tall - castBody, from.z), girth, Query(false));
+                    rises[k] = new OverlapCapsuleCommand(new Vector3(from.x, lowFoot + castBody, from.z), new Vector3(from.x, Mathf.Max(lowFoot + castBody, level + bulk - castBody), from.z), girth, Query(false));
                 }
                 JobHandle sweep = CapsulecastCommand.ScheduleBatch(casts, hits, 128, 1);
                 JobHandle rise = OverlapCapsuleCommand.ScheduleBatch(rises, stops, 128, 1);
@@ -393,8 +409,14 @@ namespace Ilhado
                     if (through && stops[k].entityId == default)
                     {
                         open[at] = true;
-                        if (pass < 2 || (links[at].kind & walkUpEdge) == 0) continue;
                         Link link = links[at];
+                        if (pass < 2 || (link.kind & walkUpEdge) == 0 || Wet(link.low) && Wet(link.high)) continue;
+                        if (Wet(link.low))
+                        {
+                            link.kind = downEdge;
+                            links[at] = link;
+                            continue;
+                        }
                         link.kind = (byte)(jumpUpEdge | downEdge);
                         links[at] = link;
                     }
@@ -407,6 +429,7 @@ namespace Ilhado
                 pending = left;
             }
             Lean(links, open);
+            Shore(links, open);
             for (int i = 0; i < open.Length; i++)
             {
                 if (!open[i]) continue;
@@ -414,6 +437,43 @@ namespace Ilhado
                 high.Add(links[i].high);
                 kinds.Add(links[i].kind);
             }
+        }
+
+        bool Wet(int node) => (marks[node] & (swim | sunk)) != 0;
+
+        void Shore(List<Link> links, bool[] open)
+        {
+            var asked = new List<int>();
+            for (int i = 0; i < open.Length; i++) if (open[i] && (links[i].kind & anyUp) != 0 && Wet(links[i].low) && !Wet(links[i].high) && places[links[i].high].y - places[links[i].low].y > swimStep) asked.Add(i);
+            if (asked.Count == 0) return;
+            const int probes = 7;
+            var rays = new NativeArray<RaycastCommand>(asked.Count * probes, Allocator.TempJob);
+            var hits = new NativeArray<RaycastHit>(asked.Count * probes, Allocator.TempJob);
+            for (int i = 0; i < rays.Length; i++)
+            {
+                Link link = links[asked[i / probes]];
+                Vector3 spot = Vector3.Lerp(places[link.low], places[link.high], (i % probes + 1f) / (probes + 1f));
+                spot.y = places[link.high].y + 0.3f;
+                rays[i] = new RaycastCommand(spot, Vector3.down, Query(false), spot.y - places[link.low].y + 0.3f);
+            }
+            RaycastCommand.ScheduleBatch(rays, hits, 256, 1).Complete();
+            for (int k = 0; k < asked.Count; k++)
+            {
+                Link link = links[asked[k]];
+                float last = places[link.low].y;
+                bool gentle = true;
+                for (int p = 0; p < probes && gentle; p++)
+                {
+                    float ground = hits[k * probes + p].colliderEntityId == default ? last : Mathf.Max(places[link.low].y, hits[k * probes + p].point.y);
+                    gentle = ground - last <= swimStep;
+                    last = ground;
+                }
+                if (gentle && places[link.high].y - last <= swimStep) continue;
+                link.kind = downEdge;
+                links[asked[k]] = link;
+            }
+            rays.Dispose();
+            hits.Dispose();
         }
 
         void Lean(List<Link> links, bool[] open)

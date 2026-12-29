@@ -37,6 +37,11 @@ class Rotas:
             if p.campos[0] != 'elevador' or len(p.campos) < 7: continue
             cab, vao, prof = (float(v) for v in p.campos[3:6])
             preso |= (np.abs(x - p.pivo[0]) < cab + vao / 2 + 0.5) & (np.abs(z - p.pivo[2]) < prof / 2 + 0.3)
+        for p in m.partes:
+            if p.campos[0] != 'veiculo' or len(p.campos) < 7: continue
+            a, (larg, comp) = math.radians(float(p.campos[2])), {'carro': (1.3, 2.7), 'moto': (0.7, 1.3), 'quadriciclo': (0.9, 1.5)}.get(p.campos[1], (3.2, 6.0))
+            u, v = (x - p.pivo[0]) * math.cos(a) - (z - p.pivo[2]) * math.sin(a), (x - p.pivo[0]) * math.sin(a) + (z - p.pivo[2]) * math.cos(a)
+            preso |= (np.abs(u) < larg + 0.4) & (np.abs(v) < comp + 0.4) & (np.abs(y - p.pivo[1]) < 1.6)
         solto = ~preso[de] & ~preso[para]
         de, para = de[solto], para[solto]
         self.n, self.x, self.y, self.z, self.i, self.j = n, x, y, z, i, j

@@ -443,9 +443,9 @@ def eremita(o):
             for x in (-2.0, 0.0, 2.0) if vira > 0 else (): b.d.box((x, 3.2 + (h * (1 - abs(x) / 4.2)) / 2, z + 0.03 * vira), (0.24, h * (1 - abs(x) / 4.2) - 0.1, 0.08), 'WoodDark')
         b.casco([(q[0], q[1], z) for q in (a, d, t) for z in (2.4, 2.9)])
         with b.frame(0, 0, 5.7):
-            for s_ in (-1, 1): b.d.tube((s_ * 1.9, 3.25, 0.05), (0, 5.0, 0.05), 0.1, sides=4, color='WoodDark')
-            b.d.box((0, 4.9, 0.05), (0.22, 3.2, 0.12), 'WoodDark')
-            b.d.box((0, 5.0, 0.07), (3.4, 0.2, 0.12), 'WoodDark')
+            for s_ in (-1, 1): b.d.tube((s_ * 2.08, 3.08, 0.05), (0, 5.0, 0.05), 0.1, sides=4, color='WoodDark')
+            b.d.box((0, 4.84, 0.05), (0.22, 3.4, 0.12), 'WoodDark')
+            b.d.box((0, 5.0, 0.07), (4.16, 0.2, 0.12), 'WoodDark')
     o.depois.append(empena)
     pe(o, [('candeia_c', -7.6, 3.2, 0, 0.9), ('samambaia_c', 6.2, -3.2, 0, 1), ('jovem_a', -5.9, -5.0, 0, 1), ('capim_a', 5.4, -5.6, 0, 1), ('florsino_c', -2.6, 7.6, 0, 1), ('florsino_a', 3.6, 6.8, 0, 1), ('musgo_a', 7.0, 1.0, 0, 0.8)])
     mapa(o, 'Hay', 0, 0.4, 9, 11, 0)

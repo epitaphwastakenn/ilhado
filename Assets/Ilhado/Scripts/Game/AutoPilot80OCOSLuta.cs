@@ -64,7 +64,7 @@ namespace Ilhado
         {
             yield return Stage(13f);
             GameEvents.localDamaged += Wounded;
-            string gun = blade ? "espada_longa" : Option("-arma", "fuzil_assalto");
+            string gun = blade ? "espada_longa" : Option("-arma", "fuzil_m4");
             foreach (string id in new[] { "camiseta", "calca_cargo", "mochila_militar", gun }) DebugCheats.Give(player, id, 1);
             yield return new WaitForSeconds(1f);
             pilot.EquipAll(player);

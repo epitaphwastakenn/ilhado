@@ -325,10 +325,13 @@ class Lances:
 
     def rodape(self, F, u0, u1, teto, fora):
         alto = 0.34 if self.e['material'] == 'pedra' else 0.18
-        us = [u0 + (u1 - u0) * i / 12 for i in range(13)]
+        us = [u0 + (u1 - u0) * i / 240 for i in range(241)]
+        fundo = [u for u in us if teto(u) - self.y0 > 0.02]
         us = [u for u in us if teto(u) - self.y0 > alto]
         if len(us) < 2: return
         a, c, cor = us[0] - 0.012, us[-1] + 0.012, self.q['fundo'] if self.e['material'] == 'pedra' else self.q['trim']
+        for u, w in ((a, fundo[0]), (c, fundo[-1])):
+            if abs(u - w) > 0.03: vira(self.d, [F(u, self.pe, 0.07), F(w, self.pe, 0.07), F(u, self.y0 + alto, 0.07)], cor, fora)
         vira(self.d, [F(a, self.pe, 0.07), F(c, self.pe, 0.07), F(c, self.y0 + alto, 0.07), F(a, self.y0 + alto, 0.07)], cor, fora)
         vira(self.d, [F(a, self.y0 + alto, 0), F(c, self.y0 + alto, 0), F(c, self.y0 + alto, 0.07), F(a, self.y0 + alto, 0.07)], cor, (0, 1, 0))
         for u, s in ((a, -1), (c, 1)): vira(self.d, [F(u, self.pe, 0), F(u, self.pe, 0.07), F(u, self.y0 + alto, 0.07), F(u, self.y0 + alto, 0)], cor, (F(1, 0, 0) - F(0, 0, 0)) * s)

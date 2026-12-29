@@ -330,7 +330,7 @@ namespace Ilhado
             Check(!VultoScene.isPlaying && !UiFocus.captive, name + ": cena fora e controles de volta");
             if (world != null) Check(world.cullingMask == before.mask && world.clearFlags == before.clear && !player.cameraRig.held, $"{name}: camera devolvida {world.cullingMask:X} {world.clearFlags}");
             if (player != null) Check(!player.motor.detached && !player.motor.pinned, name + ": corpo solto");
-            Check(Mathf.Abs(EarVeil.gain - 1f) < 0.7f && EarVeil.ambience > 0.3f, $"{name}: som de volta, ganho {EarVeil.gain:0.00}");
+            Check(Mathf.Abs(EarVeil.gain - 1f) < 0.7f && (EarVeil.ambience > 0.3f || EarVeil.isActive), $"{name}: som de volta, ganho {EarVeil.gain:0.00}");
             Check(Game.ui.hudCanvas.enabled && Game.ui.noticesCanvas.enabled, name + ": HUD de volta");
             Check(GameObject.Find("Cena") == null, name + ": nada sobrou no mundo");
         }

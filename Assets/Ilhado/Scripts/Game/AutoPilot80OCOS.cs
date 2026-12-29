@@ -49,7 +49,7 @@ namespace Ilhado
 
         static IEnumerator Several()
         {
-            foreach (string part in Option("-ocosTudo", "fotos").Split(','))
+            foreach (string part in Option("-ocosTudo", "torre,muro,posto").Split(','))
             {
                 pilot.Note("== " + part);
                 switch (part)
@@ -92,7 +92,7 @@ namespace Ilhado
         {
             string[] args = System.Environment.GetCommandLineArgs();
             int at = System.Array.IndexOf(args, flag);
-            return at >= 0 && at + 1 < args.Length ? args[at + 1] : fallback;
+            return at >= 0 && at + 1 < args.Length && !args[at + 1].StartsWith("-") ? args[at + 1] : fallback;
         }
 
         static IEnumerator Until(System.Func<bool> ready, float limit)

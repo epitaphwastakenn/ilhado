@@ -754,7 +754,7 @@ class Corpo:
                 if fim[1] == 'sala' and self.polar:
                     s = self.salas_id(fim[2])
                     self.rodape(s, alvo, lambda a, c: self.sem_aros(s, x, z, yaw, livre(a, c), a, c))
-                if fim[1] == 'fora' and self.op.get('madeira') and est['base'].startswith('Plaster'): self.madeirame(livre, u0, u1, y0, y1)
+                if fim[1] == 'fora' and self.op.get('madeira') and est['base'].startswith('Plaster'): self.madeirame(livre, u0, u1, y0, y1, vira=(x, z, yaw))
                 if alvo is not self.b: alvo.pilha.pop()
 
     def arremates(self):
@@ -934,7 +934,11 @@ class Corpo:
             for a, c in livre(lo - meia, lo + meia):
                 if c - a > 0.3: k.tijolo(a, lo - meia, 0, c, lo + meia, sai * 0.8, cor, sem='ted')
 
-    def madeirame(self, livre, u0, u1, y0, y1, cor='WoodDark', larg=0.2, sai=0.066):
+    def madeirame(self, livre, u0, u1, y0, y1, cor='WoodDark', larg=0.2, sai=0.066, vira=None):
+        def ate(a, c, y):
+            if not vira or abs(math.sin(math.radians(vira[2]))) > 0.02: return 0.0, 0.0
+            e, d = self.quinas_vivas(*vira, a, c, y)
+            return sai if e else 0.0, sai if d else 0.0
         k, niveis = self.b.d, unicos([y0, y1] + [s.y - 0.12 for s in self.salas.values() if y0 + 1 < s.y < y1 - 1])
         rng = random.Random(round(u0 * 7 + u1 * 3 + y0))
         for v0, v1 in zip(niveis, niveis[1:]):
@@ -943,12 +947,14 @@ class Corpo:
                 v0 += 0.05
             for y in {v0, v1 - larg}:
                 for a, c in livre(y, y + larg):
-                    if c - a > 0.15: k.tijolo(a, y, 0, c, y + larg, sai, cor, sem='t')
+                    e, d = ate(a, c, (v0 + v1) / 2)
+                    if c - a > 0.15: k.tijolo(a - e, y, 0, c + d, y + larg, sai, cor, sem='t')
             for a, c in livre(v0 + larg, v1 - larg):
                 if c - a < 0.2: continue
                 n = max(1, round((c - a - larg) / 1.5))
                 xs = [a + (c - a - larg) * i / n for i in range(n + 1)]
-                for x in xs: k.tijolo(x, v0 + larg, 0, x + larg, v1 - larg, sai - 0.004, cor, sem='tbc')
+                e, d = ate(a, c, (v0 + v1) / 2)
+                for x in xs: k.tijolo(x - (max(0, e - 0.004) if x == xs[0] else 0), v0 + larg, 0, x + larg + (max(0, d - 0.004) if x == xs[-1] else 0), v1 - larg, sai - 0.004, cor, sem='tbc')
                 for x, w in zip(xs, xs[1:]):
                     p, r = x + larg, w
                     if r - p < 0.6 or rng.random() > 0.5: continue
@@ -1070,9 +1076,14 @@ class Corpo:
                     if livre:
                         if trechos and abs(trechos[-1][1] - (p0 + (p1 - p0) * w / m)) < 1e-6: trechos[-1][1] = p0 + (p1 - p0) * (w + 1) / m
                         else: trechos.append([p0 + (p1 - p0) * w / m, p0 + (p1 - p0) * (w + 1) / m])
+                ponta = lambda w, y, d: (u + d, y, w) if eixo == 'x' else (w, y, u + d)
+                teto_em = lambda w: all(self.em(*ponta(w, topo + 0.05, d)) > 0 for d in (-0.12, 0.12))
                 for a, c in trechos:
                     if c - a < 0.4: continue
-                    ponta = lambda w, y, d: (u + d, y, w) if eixo == 'x' else (w, y, u + d)
+                    if any(abs(w - b) < 0.02 and self.em(*ponta(b + g * 0.06, topo - 0.1, 0)) <= 0 and teto_em(b + g * 0.06) for w, b, g in ((a, p0, -1), (c, p1, 1))): continue
+                    for _ in range(10):
+                        if a > p0 + 0.02 and teto_em(a - 0.01): a -= 0.01
+                        if c < p1 - 0.02 and teto_em(c + 0.01): c += 0.01
                     viga_chanfrada(b.d, ponta, a, c, topo, 'WoodDark')
                     if i % 2 == 0 or s.h < 3.1: continue
                     for w, g in ((a, 1), (c, -1)):

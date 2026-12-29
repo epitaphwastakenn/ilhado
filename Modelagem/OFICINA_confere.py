@@ -5,9 +5,8 @@ from scipy.sparse.csgraph import breadth_first_order, connected_components
 from ABISMO_leitor import le, raiz
 from OFICINA_planos import zfight
 
-passo, raio, altura, degrau, pulo, folga = 0.15, 0.38, 1.8, 0.45, 1.15, 2.05
+passo, raio, altura, degrau, pulo, folga = 0.15, 0.35, 1.8, 0.45, 1.15, 2.05
 vertical = 400.0
-corpo_agua = 0.45
 
 
 def planos(p):
@@ -24,10 +23,49 @@ def planos(p):
     return chave[:, :3], chave[:, 3]
 
 
+def contorno(pts):
+    q = sorted(set(map(tuple, np.round(pts, 4))))
+    if len(q) < 3: return np.array(q)
+    def meia(lista):
+        s = []
+        for p in lista:
+            while len(s) > 1 and (s[-1][0] - s[-2][0]) * (p[1] - s[-2][1]) - (s[-1][1] - s[-2][1]) * (p[0] - s[-2][0]) <= 1e-9: s.pop()
+            s.append(p)
+        return s[:-1]
+    return np.array(meia(q) + meia(q[::-1]))
+
+
+def encosta_em(pol, x, z):
+    melhor, px, pz, fora = np.full(len(x), np.inf), x.copy(), z.copy(), np.zeros(len(x), bool)
+    for a, b in zip(pol, np.roll(pol, -1, axis=0)):
+        ex, ez = b - a
+        fora |= ex * (z - a[1]) - ez * (x - a[0]) < 0
+        t = np.clip(((x - a[0]) * ex + (z - a[1]) * ez) / max(ex * ex + ez * ez, 1e-12), 0, 1)
+        qx, qz = a[0] + ex * t, a[1] + ez * t
+        d = np.hypot(x - qx, z - qz)
+        m = d < melhor
+        melhor[m], px[m], pz[m] = d[m], qx[m], qz[m]
+    if len(pol) < 3: fora[:] = True
+    return np.where(fora, px, x), np.where(fora, pz, z), np.where(fora, melhor, 0.0)
+
+
+def empilha(cols, lo, hi):
+    c, l, h = np.concatenate(cols), np.concatenate(lo), np.concatenate(hi)
+    ordem = np.lexsort((l, c))
+    c, l, h = c[ordem], l[ordem], h[ordem]
+    topo = np.maximum.accumulate(h + c * vertical) - c * vertical
+    novo = np.ones(len(c), bool)
+    novo[1:] = (c[1:] != c[:-1]) | (l[1:] > topo[:-1] + 0.02)
+    alto = np.full(int(novo.sum()), -1e9)
+    np.maximum.at(alto, np.cumsum(novo) - 1, h)
+    return c[novo], l[novo], alto
+
+
 def junta(nome, pasta, nivel=0):
     partes = le(pasta + nome)
     caminho = os.path.join(raiz, 'Logs', 'oficina', nome + '.json')
     info = json.load(open(caminho, encoding='utf8')) if os.path.exists(caminho) else dict(salas=[], escadas=[], covas=[], erros=['%s sem relatorio da oficina (monte a peca antes)' % nome])
+    info['proprias'] = len(partes)
     if nivel > 3: return partes, info
     for p in [q for q in partes if q.campos[0] == 'peca' and len(q.campos) >= 7]:
         if not os.path.exists(os.path.join(raiz, 'Assets', 'Ilhado', 'Modelos', *pasta.strip('/').split('/'), p.campos[1] + '.bytes')):
@@ -50,6 +88,7 @@ def junta(nome, pasta, nivel=0):
 
 class Mapa:
     def __init__(self, nome, pasta='ABISMO/'):
+        from scipy.ndimage import maximum_filter
         self.nome = nome
         self.partes, self.info = junta(nome, pasta)
         solidos = [p for p in self.partes if p.campos[0] == 'solido' and len(p.tris)]
@@ -65,9 +104,26 @@ class Mapa:
         self.fundo = min(-30.0, float(solo.min()) - 5)
         chao = solo.ravel()
         cols, lo, hi = [np.arange(self.nx * self.nz)], [np.full(self.nx * self.nz, -60.0)], [chao]
+        r = int(raio / passo) + 1
+        disco = [(i, j) for i in range(-r, r + 1) for j in range(-r, r + 1) if math.hypot(i, j) * passo < raio]
+        marca = np.array([[(i, j) in disco for j in range(-r, r + 1)] for i in range(-r, r + 1)])
+        gordos = [(cols[0], lo[0], maximum_filter(solo, footprint=marca).ravel())]
         malhas = [p for p in self.partes if p.campos[0] == 'colisao' and len(p.tris)]
         for p in solidos:
             a, b = p.pontos.min(axis=0), p.pontos.max(axis=0)
+            n, d = planos(p)
+            g0, g1 = max(0, int(math.ceil((a[0] - raio - self.x0) / passo))), int(math.floor((b[0] + raio - self.x0) / passo))
+            q0, q1 = max(0, int(math.ceil((a[2] - raio - self.z0) / passo))), int(math.floor((b[2] + raio - self.z0) / passo))
+            I, J = np.meshgrid(np.arange(g0, g1 + 1), np.arange(q0, q1 + 1), indexing='ij')
+            I, J = I.ravel(), J.ravel()
+            x, z, longe = encosta_em(contorno(p.pontos[:, [0, 2]]), self.x0 + I * passo, self.z0 + J * passo)
+            baixo, alto = np.full(len(I), a[1]), np.full(len(I), b[1])
+            for (nx, ny, nz), dd in zip(n, d):
+                if abs(ny) < 1e-4: continue
+                if ny > 0: alto = np.minimum(alto, (dd - nx * x - nz * z) / ny)
+                else: baixo = np.maximum(baixo, (dd - nx * x - nz * z) / ny)
+            ok = (longe < raio - 0.002) & (alto > baixo + 1e-4)
+            gordos.append(((I * self.nz + J)[ok], baixo[ok], alto[ok]))
             i0, i1 = max(0, int(math.ceil((a[0] - self.x0) / passo))), int(math.floor((b[0] - self.x0) / passo))
             j0, j1 = max(0, int(math.ceil((a[2] - self.z0) / passo))), int(math.floor((b[2] - self.z0) / passo))
             if i1 < i0 or j1 < j0:
@@ -79,7 +135,6 @@ class Mapa:
             I, J = I.ravel(), J.ravel()
             if not len(I): continue
             x, z = np.clip(self.x0 + I * passo, a[0], b[0]), np.clip(self.z0 + J * passo, a[2], b[2])
-            n, d = planos(p)
             baixo, alto, ok = np.full(len(I), a[1]), np.full(len(I), b[1]), np.ones(len(I), bool)
             for (nx, ny, nz), dd in zip(n, d):
                 r = dd - nx * x - nz * z
@@ -90,6 +145,7 @@ class Mapa:
             cols.append((I * self.nz + J)[ok])
             lo.append(baixo[ok])
             hi.append(alto[ok])
+            if ((np.abs(n[:, 1]) > 0.01) & (np.abs(n[:, 1]) < 0.999)).any(): gordos += [((I[ok] + i) * self.nz + J[ok] + j, baixo[ok], alto[ok]) for i, j in disco]
         for p in malhas:
             for t in p.tris:
                 q = p.pontos[t]
@@ -109,16 +165,10 @@ class Mapa:
                 cols.append((I * self.nz + J)[ok])
                 lo.append(y[ok] - 0.1)
                 hi.append(y[ok])
-        c, l, h = np.concatenate(cols), np.concatenate(lo), np.concatenate(hi)
-        ordem = np.lexsort((l, c))
-        c, l, h = c[ordem], l[ordem], h[ordem]
-        topo = np.maximum.accumulate(h + c * vertical) - c * vertical
-        novo = np.ones(len(c), bool)
-        novo[1:] = (c[1:] != c[:-1]) | (l[1:] > topo[:-1] + 0.02)
-        g = np.cumsum(novo) - 1
-        self.c, self.l = c[novo], l[novo]
-        self.h = np.full(len(self.c), -1e9)
-        np.maximum.at(self.h, g, h)
+                gordos += [((I + i) * self.nz + J + j, y - 0.1, y) for i, j in disco for I, J, y in ((I[ok], J[ok], y[ok]),)]
+        self.c, self.l, self.h = empilha(cols, lo, hi)
+        self.gc, self.gl, self.gh = empilha(*zip(*gordos))
+        self.gchave = self.gc * vertical + self.gl
         self.chave = self.c * vertical + self.l
         teto = np.full(len(self.c), 1e6)
         junto = self.c[1:] == self.c[:-1]
@@ -149,17 +199,16 @@ class Mapa:
         i = np.maximum(i, 0)
         return ok & (self.c[i] == col) & (self.h[i] > a) & (self.l[i] < b)
 
+    def aperta(self, col, a, b):
+        i = np.maximum(np.searchsorted(self.gchave, col * vertical + b) - 1, 0)
+        return (self.gc[i] == col) & (self.gh[i] > a) & (self.gl[i] < b)
+
     def nos(self, alto):
         k = np.where((self.teto - self.h >= alto) & (self.h > self.fundo) & ~(self.relevo & self.ingreme[self.c] & (self.h < self.solo[self.c] + 0.02)))[0]
         i, j = self.c[k] // self.nz, self.c[k] % self.nz
         dentro = (i > 2) & (i < self.nx - 3) & (j > 2) & (j < self.nz - 3)
         k, i, j = k[dentro], i[dentro], j[dentro]
-        livre = np.ones(len(k), bool)
-        r = int(raio / passo)
-        for di in range(-r, r + 1):
-            for dj in range(-r, r + 1):
-                if (di or dj) and math.hypot(di, dj) * passo <= raio + 1e-6:
-                    livre &= ~self.ocupado((i + di) * self.nz + j + dj, self.h[k] + degrau + 0.02, self.h[k] + alto - 0.02)
+        livre = ~self.aperta(self.c[k], self.h[k] + degrau + 0.02, self.h[k] + alto - 0.02)
         return k[livre], i[livre], j[livre]
 
     def grafo(self, k, i, j, alto):
@@ -186,12 +235,11 @@ class Mapa:
         return np.concatenate(de), np.concatenate(para), np.concatenate(tipo), n
 
     def pocos(self, agua, saidas):
-        from scipy.ndimage import binary_dilation, distance_transform_edt, label
+        from scipy.ndimage import binary_dilation, label
         n = self.nx * self.nz
         col = np.arange(n)
         X, Z = self.x0 + (col // self.nz) * passo, self.z0 + (col % self.nz) * passo
-        cheio = self.ocupado(col, np.full(n, agua - 1.3), np.full(n, agua + 0.3)) | (self.terreno(X, Z) > agua - 1.3)
-        livre = distance_transform_edt(~cheio.reshape(self.nx, self.nz)) * passo > corpo_agua
+        livre = ~(self.aperta(col, np.full(n, agua - 1.3), np.full(n, agua + 0.3)) | (self.terreno(X, Z) > agua - 1.3)).reshape(self.nx, self.nz)
         praia = np.zeros(n, bool)
         praia[self.c[saidas[(self.h[saidas] > agua - 1.4) & (self.h[saidas] < agua + 0.35)]]] = True
         praia = praia.reshape(self.nx, self.nz)
@@ -325,8 +373,9 @@ def raso(partes, agua):
 
 
 def uma(nome, pasta='ABISMO/', mostra=14):
+    from OFICINA_encaixe import encaixe
     m = Mapa(nome, pasta)
-    lista = m.confere()
+    lista = m.confere() + [(q[0], 0, *q[2:]) for q in encaixe(m.partes[:m.info['proprias']], m.info)]
     z = zfight(m.partes) + raso(m.partes, m.info.get('agua'))
     tipos = {}
     for q in lista: tipos.setdefault(q[0], []).append(q)
