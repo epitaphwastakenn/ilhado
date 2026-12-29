@@ -253,14 +253,14 @@ class Peca:
     def luz(self, x, y, z, cor, alcance, forca, pisca=0.0, vel=1.5): self.luzes.append((self.m @ Vector((x, y, z)), cor, alcance, forca, pisca, vel))
 
 
-tipos = {}
+tipos, finura = {}, [2]
 
 
 def letras(txt, grosso):
-    chave = (txt, grosso)
+    chave = (txt, grosso, finura[0])
     if chave in tipos: return tipos[chave]
     curva = bpy.data.curves.new('letra', 'FONT')
-    curva.body, curva.resolution_u, curva.size, curva.offset, curva.space_character = txt, 2, 1.0, grosso, 1.08
+    curva.body, curva.resolution_u, curva.size, curva.offset, curva.space_character = txt, finura[0], 1.0, grosso, 1.08
     obj = bpy.data.objects.new('letra', curva)
     bpy.context.scene.collection.objects.link(obj)
     bpy.context.view_layer.update()

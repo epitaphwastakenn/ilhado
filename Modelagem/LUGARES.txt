@@ -57,6 +57,7 @@ casa_mestre LUGAR_vila_grandes.py casa_mestre
 vila LUGAR_vila.py
 ILHA/porto LUGAR_porto.py porto
 # LUGAR_nadir_enfeites.py: enfeites soltos da Zona, exportados a mao
+ILHA/navio LUGAR_porto_navio.py navio
 # ILHA: comercio de Porto Coqueiro
 ILHA/hotel LUGAR_porto_comercio.py hotel
 ILHA/mercado LUGAR_porto_comercio.py mercado

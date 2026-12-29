@@ -273,13 +273,13 @@ class Corpo:
             livre = next((q % 360 for k in range(self.n // 2 + 1) for q in (a + vira * k * passo_, a - vira * k * passo_) if serve(q)), None)
             if livre is not None: self.janela(de, livre, w=w, h=h, y=y, **op)
 
-    def escada(self, de, para, x, z, rumo, w=1.6, forma='reta', material='pedra', vira='d', guarda='madeira', vao=0.0, piso=piso_degrau, degraus=None, nucleo=0.24, arcos=()):
+    def escada(self, de, para, x, z, rumo, w=1.6, forma='reta', material='pedra', vira='d', guarda='madeira', vao=0.0, piso=piso_degrau, degraus=None, nucleo=0.24, arcos=(), solta=False):
         d, p = self.salas[de] if de != 'fora' else None, self.salas[para]
         y0, y1 = d.y if d else 0.0, p.y
         if w < 1.4: self.erro('escada', de, para, 'estreita: %.2f (minimo 1.4)' % w)
         n = degraus or max(2, math.ceil((y1 - y0) / espelho - 1e-6))
         if vao and vao < 1.2: self.erro('escada', de, para, 'poco aberto estreito: %.2f (minimo 1.2)' % vao)
-        self.escadas.append(dict(p=piso, vao=vao, g=vao or nucleo, arcos=arcos, de=d, para=p, x=x, z=z, rumo=rumo, w=w, forma=forma, material=material, vira=vira, guarda=guarda, n=n, r=(y1 - y0) / n, y0=y0, y1=y1))
+        self.escadas.append(dict(p=piso, vao=vao, g=vao or nucleo, arcos=arcos, de=d, para=p, x=x, z=z, rumo=rumo, w=w, forma=forma, material=material, vira=vira, guarda=guarda, n=n, r=(y1 - y0) / n, y0=y0, y1=y1, solta=solta))
 
     def curva(self, de, para, ang, sentido=1, w=1.5, material='pedra', guarda='madeira'):
         d, p = self.salas[de], self.salas[para]
@@ -392,7 +392,7 @@ class Corpo:
     def degrau(self, q, topo, y0, tag, e):
         x0, x1, z0, z1 = q[:4]
         meio_x, meio_z = (x0 + x1) / 2, (z0 + z1) / 2
-        apoio = self.polar or e['de'] is None or self.em(meio_x, y0 - 0.06, meio_z) > 0 and not (e['forma'] == 'U' and e.get('solto')) and not any(c is self and k[0] < meio_x < k[1] and k[2] < meio_z < k[3] and k[4] < y0 - 0.1 < k[5] for c, k in self.obra.furos)
+        apoio = not e.get('solta') and (self.polar or e['de'] is None or self.em(meio_x, y0 - 0.06, meio_z) > 0 and not (e['forma'] == 'U' and e.get('solto')) and not any(c is self and k[0] < meio_x < k[1] and k[2] < meio_z < k[3] and k[4] < y0 - 0.1 < k[5] for c, k in self.obra.furos))
         base = y0 if apoio else topo - 0.6
         e['solto'] = e.get('solto', False) or not apoio
         self.degraus.append(((x0, x1, z0, z1, base, topo), tag))
@@ -420,7 +420,7 @@ class Corpo:
         rm = (r0 + r1) / 2
         for ang, sinal, y in ((a, -sg, y0), (fim, sg, y1)):
             la = math.degrees(pe_porta / rm)
-            meio = ang + sinal * la / 2
+            meio = ang + sinal * (la / 2 + (1.5 if r0 < 1.7 else 0))
             x, z = self.pos(meio % 360, rm)
             self.obra.passagens_ob.append((self, x, z, w / 2 - 0.08, pe_porta / 2, meio + 90, y + 0.03, y + 2.2, 'escada'))
             for q0, q1 in [tuple(sorted((ang, ang + sinal * la)))]:
@@ -431,8 +431,8 @@ class Corpo:
             x, z = self.pos((a + sg * (i + 0.5) * p) % 360, rm)
             self.obra.duros_ob.append((self, x, z, w / 2 - 0.02, piso_degrau * 0.6, a + sg * (i + 0.5) * p + 90, y0, y1 + 0.02, 'escada'))
 
-    def parapeito(self, sala, h=1.0, t=0.32, merlao=0.0, vao=0.9, cor=None, abre=(), merlao_em='nslo'):
-        sala.op['parapeito'] = dict(h=h, t=t, merlao=merlao, vao=vao, cor=cor, abre=list(abre), merlao_em=merlao_em)
+    def parapeito(self, sala, h=1.0, t=0.32, merlao=0.0, vao=0.9, cor=None, abre=(), merlao_em='nslo', lados='nslo'):
+        sala.op['parapeito'] = dict(h=h, t=t, merlao=merlao, vao=vao, cor=cor, abre=list(abre), merlao_em=merlao_em, lados=lados)
 
     def levanta_parapeitos(self):
         for s in self.salas.values():
@@ -448,7 +448,7 @@ class Corpo:
                     for i in range(m): self.cheios.append(((360 * i / m + 0.5, 360 * i / m + 0.5 + larg, r1 - t, r1, y + q['h'], y + q['h'] + 0.8), tag))
                 continue
             x0, x1, z0, z1 = s.caixa
-            for lado in 'nslo':
+            for lado in q['lados']:
                 eixo, sinal = lados_ret[lado]
                 borda = {'n': z1, 's': z0, 'l': x1, 'o': x0}[lado]
                 p0, p1 = (x0, x1) if eixo else (z0, z1)
@@ -1262,7 +1262,7 @@ def viga_chanfrada(k, ponta, a, c, topo, cor, meia=0.1, alto=0.2, corte=0.04):
         k.pol(f if (f[1] - f[0]).cross(f[2] - f[0]).dot(fora) > 0 else f[::-1], cor)
 
 
-cores_guarda = {'madeira': ('WoodDark', 'PlankLight'), 'ferro': ('MetalDark', 'MetalPlateDark'), 'amarelo': ('Hazard', 'Hazard'), 'pedra': ('CastleStone', 'CastleStoneLight')}
+cores_guarda = {'madeira': ('WoodDark', 'PlankLight'), 'ferro': ('MetalDark', 'MetalPlateDark'), 'amarelo': ('Hazard', 'Hazard'), 'pedra': ('CastleStone', 'CastleStoneLight'), 'navio': ('Airliner', 'WoodDark')}
 
 
 def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25): guardas(b, [pts], tipo, alto, vao)
@@ -1271,7 +1271,7 @@ def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25): guardas(b, [pts], tipo
 def guardas(b, linhas, tipo='madeira', alto=1.0, vao=1.25, colunas=()):
     if tipo == 'pedra': return balaustrada(b, linhas, alto, colunas)
     haste, mao = cores_guarda[tipo]
-    fino, k = {'madeira': 0.05, 'ferro': 0.03, 'amarelo': 0.03}[tipo], b.d
+    fino, k = {'madeira': 0.05}.get(tipo, 0.03), b.d
     meia = fino * 1.9
     trechos, grupos = junta_guardas(linhas, meia, fino * 1.15)
     for pts, _, _ in trechos:

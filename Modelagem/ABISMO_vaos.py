@@ -232,8 +232,30 @@ def rosacea(b, f, t, ef, ed, solido, lados):
         b.solido(-r, cy - r, -0.08, r, cy + r, 0.08)
 
 
+def vigia(b, f, t, ef, ed, solido):
+    w, lo, hi, m, n = f['w'], f['lo'], f['hi'], t / 2, 12
+    y, meia, r = (lo + hi) / 2, w / 2, w * 0.39
+    voltas = [math.tau * (i + 0.5) / n for i in range(n + 1)]
+    roda_ = lambda raio, z: [(math.sin(a) * raio, y + math.cos(a) * raio, z) for a in voltas]
+    quina = lambda a: (lambda k: (math.sin(a) * k, y + math.cos(a) * k))(meia / max(abs(math.sin(a)), abs(math.cos(a))))
+    for lado, e, c in ((1, ef, f.get('cor', moldura_de(ef))), (-1, ed, f.get('cor_dentro', 'BrassDark'))):
+        for a, d in zip(voltas, voltas[1:]):
+            p, q = quina(a), quina(d)
+            meio = [(math.copysign(meia, math.sin((a + d) / 2)), y + math.copysign(meia, math.cos((a + d) / 2)))] if abs(p[0] - q[0]) > 1e-6 and abs(p[1] - q[1]) > 1e-6 else []
+            pol = [(math.sin(a) * r, y + math.cos(a) * r), p, *meio, q, (math.sin(d) * r, y + math.cos(d) * r)]
+            b.k.pol([(u, v, lado * (m - 0.004)) for u, v in (pol[::-1] if lado > 0 else pol)], e['base'])
+        for r0, z0, r1, z1 in ((r + 0.11, m - 0.02, r + 0.09, m + 0.05), (r + 0.09, m + 0.05, r + 0.02, m + 0.06), (r + 0.02, m + 0.06, r, m - 0.03)):
+            for p, q, u, v in zip(roda_(r0, lado * z0), roda_(r0, lado * z0)[1:], roda_(r1, lado * z1)[1:], roda_(r1, lado * z1)): b.d.quad(*((q, p, v, u) if lado > 0 else (p, q, u, v)), c)
+    for p, q, u, v in zip(roda_(r, -m), roda_(r, -m)[1:], roda_(r, m)[1:], roda_(r, m)): b.k.quad(p, q, u, v, 'SteelGrayDark')
+    b.v.pol([(u, v, 0.0) for u, v, _ in roda_(r, 0)[:n]], 'Glass')
+    if solido: b.solido(-meia, lo, -m, meia, hi, m)
+
+
 def acaba(b, f, t, ef, ed, rng, solido, lados):
     tipo, w, lo, hi, m = f['tipo'], f['w'], f['lo'], f['hi'], t / 2
+    if tipo == 'vigia':
+        with b.frame(f['c'], 0, 0): vigia(b, f, t, ef, ed, solido)
+        return
     if tipo == 'rosacea':
         with b.frame(f['c'], 0, 0): rosacea(b, f, t, ef, ed, solido, lados)
         return
