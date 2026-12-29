@@ -151,6 +151,7 @@ def armazem():
     g.saque(9.6, 0.4, 'General')
     pn.saque(9.4, 6.2, 'Military')
     pn.saque(-9.0, 6.1, 'Tools')
+    espalha(g, 'Tools', 8)
     g.posto(-1.4, 2.6, 0, 'guarda', 12)
     pt.posto(0, -1.0, 0, 'guarda', 10)
 
@@ -248,6 +249,10 @@ def capitania():
     t2.saque(1.9, -2.2, 'Military')
     o.caixa(dep, 'ferramentas', 1.55, 4.4, 180)
     o.caixa(t2, 'arsenal', 1.7, 0.25, 180)
+    espalha(rec, 'Office', 2)
+    espalha(radio, 'Office', 2)
+    espalha(dep, 'Tools', 3)
+    espalha(t1, 'Office', 2)
     rec.posto(-0.9, 1.9, 0, 'guarda', 10)
     ter.posto(-3.0, -1.6, 0, 'guarda', 9)
 
