@@ -223,31 +223,54 @@ def exterior(o, c, h):
     luzes_de_festa(d)
 
 
+emendas = (-23.2, -16.2, -9.4, -2.6, 2.6, 8.6, 13.6, 23.0, 28.0, 32.4)
+
+
 def pele(b, c, h, p):
+    noite = bloco('navio_noite')
     p.cinta(b, 4.86, 0.2, 0.1)
     p.cinta(b, 6.2, 0.16, 0.06, 'Airliner')
-    p.cinta(b, -1.05, 0.1, 0.03, 'Airliner')
-    for y in (4.66, 5.22, 1.7, -0.78): p.rebites(b, y, 0.66)
-    for i, x in enumerate((-23.2, -16.2, -9.4, -2.6, 2.6, 8.6, 13.6, 23.0, 28.0, 32.4)): p.emenda(b, x, -1.0, 6.3)
-    p.limo(b, -3.0, 1.05, 0.75, 'Rust', 7, 0.012)
-    p.limo(b, -3.0, 0.62, 0.5, 'MossRock', 3, 0.02)
-    p.cracas(b, -2.7, -1.35, 75)
+    p.cinta(b, 0.3, 0.1, 0.03, 'Airliner')
+    for y in (4.66, 5.22, 1.7, 0.6): p.rebites(b, y, 0.7)
+    for x in emendas: p.emenda(b, x, 0.45, 6.15)
+    p.chapas(b, (-24, *emendas, 33), 0.5, 4.6)
+    p.limo(b, -3.0, 2.0, 0.9, 'Rust', 7, 0.012)
+    p.limo(b, -3.0, 1.45, 0.75, 'MossRock', 3, 0.024)
+    p.limo(b, -3.0, 0.95, 0.4, 'KelpDark', 5, 0.036, 1.2)
+    p.cracas(b, -2.6, -0.5, 62)
     rng = random.Random(12)
-    for i in range(70):
-        x, lado = rng.uniform(-36, 32), rng.choice((-1, 1))
-        y = rng.choice((4.84, 4.84, 4.1, 6.28, 1.4))
-        p.mancha(b, x, y, rng.uniform(0.12, 0.6), rng.uniform(0.5, 2.3), lado, rng.choice(('Rust', 'Rust', 'RoofTileDark')), i)
+    for i in range(12):
+        x, lado = rng.uniform(-34, 31), rng.choice((-1, 1))
+        p.ferrugem(b, x, 4.84, rng.uniform(0.7, 1.7), rng.uniform(1.4, 3.2), lado, i)
     for lado in (-1, 1):
-        for x in (15.9 - 1.0, 16.9, 19.4, 21.8, 24.2, 26.2):
-            if rng.random() < 0.6: p.mancha(b, x, 3.76, 0.4, rng.uniform(0.6, 1.6), lado, 'Rust', int(x * 9 + lado))
+        for i, x in enumerate((-21.2, -13.0, -6.2, 5.6, 11.2, 18.6, 25.4, 30.6)):
+            z = lado * (h.boca + 0.012)
+            vira(b.d, [(x - 0.3, 6.42, z), (x + 0.3, 6.42, z), (x + 0.3, 6.6, z), (x - 0.3, 6.6, z)], 'DeepBlack', (0, 0, lado))
+            p.ferrugem(b, x, 6.18, 0.8 + 0.3 * (i % 3), 0.95, lado, 40 + i)
+            p.ferrugem(b, x + 0.1, 4.83, 0.9 + 0.3 * (i % 2), 2.2 + 0.7 * (i % 3), lado, 60 + i)
+        for i, x in enumerate((14.9, 16.9, 19.4, 21.8, 24.2, 26.2, 28.8, 31.2, 1, 7, 12.4, -4.6, -11)):
+            if (i + lado) % 3 == 0: continue
+            p.ferrugem(b, x, 3.86, 0.75, 1.0 + 0.6 * (i % 4), lado, 80 + i, 0.03)
+        p.ferrugem(b, -36.9, 4.85, 1.7, 4.2, lado, 121 + lado, 0.06)
+        p.risco(b, -31.5, -23.6, 1.0, 1.5, 0.09, lado, 'SteelGrayLight', 0.07)
         for x, y in ((-26.4, 3.2), (-29.6, 3.5), (-32.8, 3.8), (35.4, 3.6), (38.0, 3.7), (-31.0, 7.9), (-33.4, 8.1), (-35.8, 8.3)):
             z = h.planta(x, y)
             g = Vector((h.planta(x + 0.1, y) - h.planta(x - 0.1, y), h.planta(x, y + 0.1) - h.planta(x, y - 0.1), 0))
-            if not (lado > 0 and x < -24 and y < 4): vigia_solta(b, (x, y, lado * z), (-g.x / 0.2, -g.y / 0.2, lado), aceso=x > 34)
+            if not (lado > 0 and x < -24 and y < 4): vigia_solta(b, (x, y, lado * z), (-g.x / 0.2, -g.y / 0.2, lado), aceso=True, noite=noite)
         p.nome(b, 'DONA MARESIA', -34.2, 6.9, lado, 0.95, 'ClothNavy')
         x, y = -37.0, 6.0
         q = [Vector((x + s, y, lado * h.planta(x + s, y))) for s in (-0.1, 0.1)]
         ancora(b, (x, y - 0.4, lado * (h.planta(x, y - 1.0) + 0.02)), lado, math.degrees(math.atan2(-(q[1].z - q[0].z), q[1].x - q[0].x)) + (180 if lado < 0 else 0))
+    for x0, x1, y0, y1, alto in ((-24.0, -4.0, 0.9, 1.35, 0.16), (-23.9, -9.5, 2.1, 1.95, 0.1), (-16.5, 5.0, 0.75, 1.1, 0.12), (-17.2, -8.0, 2.6, 2.45, 0.07), (-13.0, 1.0, 3.2, 2.9, 0.06), (-6.0, 9.0, 1.45, 1.2, 0.08)):
+        p.risco(b, x0, x1, y0, y1, alto * 1.1, 1, 'MangeDeep', 0.028)
+        p.risco(b, x0 + 0.3, x1 - 0.5, y0 + 0.01, y1 + 0.01, alto * 0.7, 1, 'SteelGrayLight', 0.036)
+    for x, y, w, alto, dobra, gira in ((-15.6, 3.0, 1.9, 1.7, 88, 84), (-24.4, 3.6, 2.2, 1.6, 70, -96), (-27.4, 4.7, 1.7, 1.9, 62, 16), (-12.0, 1.9, 1.3, 1.5, 105, 97), (-30.8, 2.6, 1.8, 1.4, 75, -78)):
+        z = h.pele(x, y, 1)
+        placa_solta(b, (x, y, z), w, alto, dobra, gira, 1)
+        co, se = math.cos(math.radians(gira)), math.sin(math.radians(gira))
+        gira_ = lambda a, e: (x + a * co - e * se, y + a * se + e * co)
+        pts = [gira_(a * w * 0.44, e * alto * 0.7 - 0.05) for a, e in ((-1, 0), (1, 0), (0.9, -0.9), (0.2, -1), (-0.95, -0.85))]
+        vira(b.d, [(p_, q_, h.pele(p_, q_, 1) + 0.045) for p_, q_ in pts], 'DeepBlack', (0, 0, 1))
     nome_popa(b, h)
 
 
@@ -333,8 +356,8 @@ def aparelho(b, h):
     b.d.tube((-40.2, 9.4, 0), (-40.6, 13.4, 0), 0.07, 0.04, 6, 'Airliner')
     guincho_conves(b, 37.6, 6.4, 1.2, 90)
     b.k.tube((41.3, 6.4, 0), (42.6, 10.6, 0), 0.06, 0.04, 6, 'WoodLight')
-    for x, caida in ((4.0, 0), (13.6, 0)): par_de_turcos(b, x, 11.2, 1, caida)
-    for x, caida in ((4.0, 0), (13.6, 'torta')): par_de_turcos(b, x, 11.2, -1, caida)
+    for x, caida in ((4.0, 0), (13.6, 'torta')): par_de_turcos(b, x, 11.2, 1, caida)
+    for x, caida in ((4.0, 0), (13.6, 0)): par_de_turcos(b, x, 11.2, -1, caida)
     for x in (-2.9, 6.3, 12.6, 18.9, 25.6, 31.8):
         for s in (-1, 1):
             b.k.tube((x, 6.4, s * 8.55), (x, 10.9, s * 8.55), 0.1, None, 8, 'Airliner')
@@ -391,7 +414,8 @@ def luzes_de_festa(b):
         n = max(2, round((c - a).length / 1.25))
         for i in range(1, n):
             p = a.lerp(c, i / n) - Vector((0, folga * 4 * (i / n) * (1 - i / n) + 0.1, 0))
-            b.g.tube(p + Vector((0, 0.09, 0)), p - Vector((0, 0.1, 0)), 0.05, 0.11, 6, 'LureGlow', (False, True))
+            b.g.tube(p + Vector((0, 0.09, 0)), p - Vector((0, 0.1, 0)), 0.05, 0.11, 5, 'LureGlow', (False, True))
+            if hasattr_noite(b): bloco('navio_noite').gn.tube(p + Vector((0, 0.3, 0)), p - Vector((0, 0.3, 0)), 0.3, 0.3, 4, 'TorchGlow', (True, True), False)
     for x, z in ((-36.4, 8.2), (-36.4, -8.2)): luz(b, x, 8.6, z, 'PlasterCream', 11, 3.0)
     luz(b, 44.6, 7.4, 0, 'PlasterCream', 11, 3.0)
     for z in (-6.0, 6.0): luz(b, 17.2, 17.0, z, 'PlasterCream', 10, 2.6)
@@ -401,17 +425,164 @@ def luzes_de_festa(b):
     b.g.tijolo(-12.55, 14.4, -0.15, -12.25, 14.45, 0.15, 'LureGlow')
 
 
+def laje_quebrada(b, x, y, z, w, h, d, yaw, pitch, roll, seed):
+    rng = random.Random(seed)
+    pts = [(-w / 2, -d / 2 + rng.uniform(0, 0.3)), (w * rng.uniform(-0.2, 0.2), -d / 2 - 0.1), (w / 2, -d / 2 + rng.uniform(0, 0.3)), (w / 2 - rng.uniform(0, 0.25), d / 2), (-w / 2 + rng.uniform(0, 0.3), d / 2)]
+    with b.frame(x, y, z, yaw, pitch, roll):
+        vira(b.k, [(u, h, v) for u, v in pts], 'Concrete', (0, 1, 0))
+        vira(b.k, [(u, 0, v) for u, v in pts], 'ConcreteDark', (0, -1, 0))
+        for p, q in zip(pts, pts[1:] + pts[:1]): vira(b.k, [(p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], h, q[1]), (p[0], h, p[1])], 'StoneDust', ((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2))
+        b.casco([(u, v, s) for u, s in pts for v in (0, h)])
+        for i in range(4):
+            u = -w * 0.38 + w * 0.25 * i
+            fim = rng.uniform(0.3, 0.75)
+            b.k.path([(u, h * 0.5, -d / 2 + 0.25), (u + 0.03, h * 0.55, -d / 2 - fim * 0.5), (u + rng.uniform(-0.2, 0.2), h * 0.5 + fim * rng.uniform(0.1, 0.6), -d / 2 - fim)], 0.025, 4, 'Rust')
+
+
 def destrocos(b):
     rng = random.Random(31)
-    for i in range(16):
-        x = rng.uniform(-31, -23.6)
-        z = 13.1 + 0.1763 * x + rng.uniform(0.0, 1.7)
-        r = rng.uniform(0.22, 0.62)
-        b.k.rock(x, 0.1 + r * 0.25, z, r, rng.choice(('Concrete', 'ConcreteDark', 'Concrete')), i + 3, True)
-    for i in range(6):
-        x = -30 + i * 1.3
-        z = 13.0 + 0.1763 * x
-        with b.frame(x, -0.35, z, rng.uniform(-25, 25), rng.uniform(-22, 10), rng.uniform(-12, 12)):
-            b.k.tijolo(-0.7, -0.25, -0.5, 0.7, 0.25, 0.5, 'Concrete')
-            b.solido(-0.7, -0.25, -0.5, 0.7, 0.25, 0.5)
-            for s in (-0.4, 0.1, 0.45): b.d.path([(s, 0.05, -0.45), (s + 0.05, 0.1, -0.85), (s + 0.16, 0.25, -1.15)], 0.022, 5, 'Rust')
+    borda = lambda x: 13.1 + 0.1763 * x
+    for i, (x, dz, w, d, g, p, r, y) in enumerate(((-31.7, 0.6, 2.1, 1.7, 33, -16, 6, -0.05), (-29.0, 0.75, 2.4, 1.9, -8, -24, -5, 0.0), (-26.8, 0.9, 2.2, 1.8, 6, -19, 8, 0.0), (-24.9, 0.8, 1.8, 1.5, -14, -13, -9, 0.0), (-28.0, 2.5, 1.9, 1.5, 24, 9, 4, -0.02), (-30.4, 2.2, 1.6, 1.4, -18, 7, -6, -0.02), (-25.6, 2.5, 1.5, 1.3, 38, 6, 7, -0.02))): laje_quebrada(b, x, y, borda(x) + dz, w, 0.34, d, g - 10, p, r, i)
+    for i in range(22):
+        x = rng.uniform(-32.5, -23.4)
+        r = rng.uniform(0.12, 0.42)
+        b.k.rock(x, 0.1 + r * 0.2, borda(x) + rng.uniform(1.6, 5.0), r, rng.choice(('Concrete', 'ConcreteDark', 'StoneDust')), i + 3, r > 0.25)
+    for i in range(9):
+        x, a = -31.5 + i * 0.95, rng.uniform(-0.5, 0.5)
+        p, w = Vector((x, 0.108, borda(x) + 1.5)), 0.07
+        for _ in range(4):
+            q = p + Vector((math.sin(a) * 1.0, 0, math.cos(a) * rng.uniform(0.7, 1.2)))
+            vira(b.d, [p + Vector((-w, 0, 0)), p + Vector((w, 0, 0)), q + Vector((w * 0.6, 0, 0)), q + Vector((-w * 0.6, 0, 0))], 'SteelGrayDark', (0, 1, 0))
+            p, w, a = q, w * 0.6, a + rng.uniform(-0.7, 0.7)
+    cabo_solto = [(-26.6, 6.98, 7.75), (-26.7, 7.62, 8.6), (-26.4, 7.45, 9.05), (-25.9, 4.6, 9.2), (-25.2, 1.6, 9.6), (-24.4, 0.17, 10.6), (-23.6, 0.15, 11.6), (-23.9, 0.15, 12.5), (-24.7, 0.15, 12.4), (-24.8, 0.15, 11.7)]
+    b.k.path(cabo_solto, 0.06, 6, 'Rope')
+    for a in range(5): b.d.tube((-24.8, 0.17, 11.7), (-24.8 + math.sin(a * 1.2) * 0.22, 0.2 + 0.05 * a, 11.45 - 0.05 * (a % 2)), 0.014, 0.006, 4, 'Rope')
+    b.k.path([(38.6, 7.0, 5.4), (38.9, 7.72, 6.95), (39.0, 7.0, 7.4), (39.1, 2.0, 7.7), (39.4, -2.6, 8.2)], 0.06, 6, 'Rope')
+
+
+
+def trapo(k, rng, cor, s=0.27, n=4):
+    g = [[Vector(((i / n - 0.5) * 2 * s * rng.uniform(0.75, 1.1), 0.004 if i in (0, n) or j in (0, n) else rng.uniform(0.03, 0.13), (j / n - 0.5) * 2 * s * rng.uniform(0.75, 1.1))) for j in range(n + 1)] for i in range(n + 1)]
+    for i in range(n):
+        for j in range(n): vira(k, (g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]), cor, (0, 1, 0))
+
+
+def carga_no_cais(o):
+    borda = lambda x: 13.1 + 0.1763 * x
+    for i, (nome, x, dz, g) in enumerate((('caixa_carga', -16.2, 1.6, 20), ('caixa_carga', -15.0, 2.2, -14), ('malas', -14.6, 3.6, 40), ('mala_aberta', -16.4, 3.5, 70), ('caixa_carga', -21.8, 3.0, 48), ('barril', -20.6, 4.2, 0), ('mala_aberta', -3.0, 2.4, 200), ('malas', -2.2, 3.8, 110), ('sacos_pilha', -18.4, 5.4, 25))): o.poe(nome, x, borda(x) + dz, g, 0.1, semente=i)
+
+    def espalha():
+        b, rng = bloco('carga_cais'), random.Random(77)
+        for i in range(16):
+            x = rng.uniform(-21, -13)
+            with b.frame(x, 0.105, borda(x) + rng.uniform(1.6, 6.4), rng.uniform(0, 360)):
+                if i % 3: trapo(b.m, rng, rng.choice(('ClothRed', 'PlasterCream', 'ClothBlue', 'PlasterMint', 'ClothYellow')))
+                else: b.m.tijolo(-0.45, 0, -0.06, 0.45, 0.03, 0.06, 'PlankLight', 'b')
+        with b.frame(-20.5, 0.0, borda(-20.5) + 9.6, 34):
+            conteiner(b, 0, 0.12, 0, 0, 'PaintGreen', 6.1, 0, 0, solido=False, nome='COCO BOM')
+            b.solido(-3.05, 0.1, -1.22, 3.05, 2.72, 1.22)
+    o.depois.append(espalha)
+
+
+chapadas = ('oficina', 'despensa', 'corredor', 'hall_b1', 'hall', 'refeitorio', 'hall_b2', 'corredor3', 'radio', 'hall3', 'enfermaria', 'paiol', 'cab_n0', 'cab_n1', 'cab_n2', 'cab_s0', 'cab_s1', 'cab_s2')
+nobres = ('salao', 'capitao', 'luxo', 'ponte', 'hall4')
+
+
+def antepara(c, s, nobre):
+    d = bloco(s.bloco).d
+    claro, trilho_ = ('WoodDark', 'WoodDark') if nobre else ('Airliner', 'SteelGrayLight')
+    baixo = estilo(s.op['parede']).get('baixo', ('SteelGrayLight', 1.15))[0]
+    tem_escada = any(s in (q['de'], q['para']) for q in c.escadas)
+    for a, e, sai, cor in ((0.0, 0.13, 0.03, 'WoodDark' if nobre else 'SteelGrayDark'), (1.12, 1.19, 0.035, trilho_), (s.h - 0.12, s.h - 0.02, 0.05, trilho_)):
+        if a == 0 and tem_escada: continue
+        for x, z, yaw, u0, u1 in c.tira(s, s.y + a, s.y + e, sai):
+            with d_quadro(bloco(s.bloco), x, z, yaw): d.tijolo(u0, s.y + a, 0, u1, s.y + e, sai, cor, 'tb' if a == 0 else 't')
+    passo = 0.62 if nobre else 1.5
+    for a, e, cor in ((0.13, 1.12, 'PlankDark' if nobre else baixo), (1.19, s.h - 0.12, claro)):
+        if nobre and a > 1: continue
+        for x, z, yaw, u0, u1 in c.tira(s, s.y + a, s.y + e, 0):
+            n = max(1, round((u1 - u0) / passo))
+            with d_quadro(bloco(s.bloco), x, z, yaw):
+                for i in range(1, n):
+                    u = u0 + (u1 - u0) * i / n
+                    d.tijolo(u - 0.035, s.y + a, 0, u + 0.035, s.y + e, 0.014, cor, 'tbc')
+                    if not nobre:
+                        for v in (0.15, 0.85): d.pol([(u + g * 0.024, s.y + a + (e - a) * v + q * 0.024, 0.02) for g, q in ((-1, 0), (0, -1), (1, 0), (0, 1))], 'SteelGrayLight')
+
+
+class d_quadro:
+    def __init__(self, b, x, z, yaw): self.b, self.x, self.z, self.yaw = b, x, z, yaw
+
+    def __enter__(self): return self.b.frame(self.x, 0, self.z, self.yaw)
+
+    def __exit__(self, *_): self.b.pilha.pop()
+
+
+def teto_de_navio(c, s, nobre):
+    m = bloco(s.bloco).m
+    x0, x1, z0, z1 = s.caixa
+    y, longo = s.y + s.h, x1 - x0 >= z1 - z0
+    a, e = (x0, x1) if longo else (z0, z1)
+    p = (lambda u, v, t: (u, t, v)) if longo else (lambda u, v, t: (v, t, u))
+    lado = z1 if longo else x0
+    s_ = -1 if longo else 1
+    if not nobre:
+        for off, r, cor in ((0.2, 0.065, 'Airliner'), (0.4, 0.045, 'HullRed'), (0.54, 0.035, 'CopperWorn')): m.tube(p(a, lado + s_ * off, y - 0.17), p(e, lado + s_ * off, y - 0.17), r, None, 6, cor, (False, False), True)
+        n = max(2, round((e - a) / 2.2))
+        for i in range(1, n):
+            u = a + (e - a) * i / n
+            q, w = p(u - 0.03, lado + s_ * 0.1, y - 0.26), p(u + 0.03, lado + s_ * 0.62, y)
+            m.tijolo(*(min(g, h) for g, h in zip(q, w)), *(max(g, h) for g, h in zip(q, w)), 'SteelGrayDark', 'c')
+        outro = z0 if longo else x1
+        q, w = p(a, outro - s_ * 0.12, y - 0.2), p(e, outro - s_ * 0.42, y - 0.14)
+        m.tijolo(*(min(g, h) for g, h in zip(q, w)), *(max(g, h) for g, h in zip(q, w)), 'SteelGrayDark')
+        q, w = p(a, outro - s_ * 0.16, y - 0.14), p(e, outro - s_ * 0.38, y - 0.09)
+        m.tijolo(*(min(g, h) for g, h in zip(q, w)), *(max(g, h) for g, h in zip(q, w)), 'DeepBlack', 'b')
+    n = max(2, round((e - a) / (2.4 if nobre else 1.6)))
+    b0, b1 = (z0, z1) if longo else (x0, x1)
+    for i in range(1, n):
+        u = a + (e - a) * i / n
+        q, w = p(u - 0.05, b0, y - 0.09), p(u + 0.05, b1, y)
+        if c.em(*p(u, (b0 + b1) / 2, y + 0.05)) <= 0 or any(c.em(*p(u, b0 + (b1 - b0) * k / 8, y + 0.05)) <= 0 for k in range(1, 8)): continue
+        m.tijolo(*(min(g, h) for g, h in zip(q, w)), *(max(g, h) for g, h in zip(q, w)), 'WoodDark' if nobre else 'Airliner', 'c')
+
+
+def faixa_no_piso(s, cor='Hazard', recuo=0.42, w=0.07):
+    x0, x1, z0, z1 = s.caixa
+    d, y = bloco(s.bloco).d, s.y + 0.012
+    x0, x1, z0, z1 = x0 + recuo, x1 - recuo, z0 + recuo, z1 - recuo
+    for a, b_, e, f in ((x0, x1, z0, z0 + w), (x0, x1, z1 - w, z1), (x0, x0 + w, z0 + w, z1 - w), (x1 - w, x1, z0 + w, z1 - w)): d.quad((a, y, e), (a, y, f), (b_, y, f), (b_, y, e), cor)
+
+
+def vao_estanque(b, w, hi, m):
+    r, n = 0.32, 4
+    for lado in (-1, 1):
+        for s in (-1, 1):
+            c = (s * (w / 2 - r), hi - r)
+            arco = [(c[0] + s * math.sin(math.pi / 2 * i / n) * r, c[1] + math.cos(math.pi / 2 * i / n) * r) for i in range(n + 1)]
+            pts = [(s * w / 2, hi)] + arco
+            vira(b.k, [(u, v, lado * (m + 0.004)) for u, v in pts], 'SteelGrayDark', (0, 0, lado))
+            if lado > 0:
+                for p, q in zip(arco, arco[1:]): vira(b.k, [(*p, -m), (*q, -m), (*q, m), (*p, m)], 'SteelGrayDark', (c[0] - p[0], c[1] - p[1], 0))
+        dentro = [(-w / 2, 0.0), (-w / 2, hi - r)] + [(-w / 2 + r - math.cos(math.pi / 2 * i / n) * r, hi - r + math.sin(math.pi / 2 * i / n) * r) for i in range(1, n)] + [(-w / 2 + r, hi)]
+        dentro = dentro + [(-u, v) for u, v in dentro[::-1]]
+        meio = Vector((0, hi * 0.45, 0))
+        for p, q in zip(dentro, dentro[1:]):
+            fora_ = [Vector((u * (1 + 0.2 / w) if abs(u) > 1e-3 else u, v + (0.1 if v > hi - r - 0.01 else 0.0), 0)) for u, v in (p, q)]
+            f = [Vector((*p, lado * (m + 0.05))), Vector((*q, lado * (m + 0.05))), fora_[1] + Vector((0, 0, lado * (m + 0.05))), fora_[0] + Vector((0, 0, lado * (m + 0.05)))]
+            vira(b.d, f, 'SteelGrayLight', (0, 0, lado))
+            g = [f[3], f[2], Vector((f[2].x, f[2].y, lado * m)), Vector((f[3].x, f[3].y, lado * m))]
+            vira(b.d, g, 'SteelGrayLight', sum(g, Vector()) / 4 - meio - Vector((0, 0, lado * m)))
+
+
+def reveste_salas(o, c):
+    for nome in chapadas + nobres:
+        s = c.salas[nome]
+        antepara(c, s, nome in nobres)
+        teto_de_navio(c, s, nome in nobres)
+        if s.op['piso'].startswith('linoleo') and not nome.startswith('hall'): faixa_no_piso(s)
+    for f in c.furadas:
+        if f['tipo'] == 'vao' and f['w'] < 2.5 and f['para'] != 'fora':
+            x, z, yaw = f['frente']
+            base = f['lo']
+            with c.b.frame(x, base, z, yaw): vao_estanque(c.b, f['w'], f['hi'] - base, f['t'] / 2)

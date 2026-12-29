@@ -696,6 +696,9 @@ class Corpo:
         elif e and e.get('meia'):
             corte = self.salas_id(fim[2]).y + e['meia'][0]
             faixas = [(float(Y[0]), corte, estilo(e['meia'][1])), (corte, float(Y[-1]), e)]
+        elif e and e.get('baixo'):
+            corte = self.salas_id(fim[2]).y + e['baixo'][1]
+            faixas = [(float(Y[0]), corte, dict(e, base=e['baixo'][0], tons=(e['baixo'][0],))), (corte, float(Y[-1]), e)]
         elif e: faixas = [(float(Y[0]), float(Y[-1]), e)]
         with self.b.frame(x, 0, z, yaw):
             k = self.b.k
@@ -1273,6 +1276,7 @@ def corrimao(b, pts, tipo='madeira', alto=1.0, vao=1.25): guardas(b, [pts], tipo
 
 def guardas(b, linhas, tipo='madeira', alto=1.0, vao=1.25, colunas=()):
     if tipo == 'pedra': return balaustrada(b, linhas, alto, colunas)
+    if tipo == 'navio': vao = 1.8
     haste, mao = cores_guarda[tipo]
     fino, k = {'madeira': 0.05}.get(tipo, 0.03), b.d
     meia = fino * 1.9

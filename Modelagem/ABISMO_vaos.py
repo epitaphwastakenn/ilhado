@@ -237,7 +237,7 @@ def rosacea(b, f, t, ef, ed, solido, lados):
 
 
 def vigia(b, f, t, ef, ed, solido):
-    w, lo, hi, m, n = f['w'], f['lo'], f['hi'], t / 2, 12
+    w, lo, hi, m, n = f['w'], f['lo'], f['hi'], t / 2, 10
     y, meia, r = (lo + hi) / 2, w / 2, w * 0.39
     voltas = [math.tau * (i + 0.5) / n for i in range(n + 1)]
     roda_ = lambda raio, z: [(math.sin(a) * raio, y + math.cos(a) * raio, z) for a in voltas]
@@ -255,9 +255,37 @@ def vigia(b, f, t, ef, ed, solido):
     if solido: b.solido(-meia, lo, -m, meia, hi, m)
 
 
+def janela_navio(b, f, t, ef, ed, solido, r=0.2, n=2):
+    w, lo, hi, m = f['w'] / 2, f['lo'], f['hi'], t / 2
+    cantos_ = [((sx * (w - r), sy), sx, s) for sx, sy, s in ((1, hi - r, 1), (1, lo + r, -1), (-1, lo + r, -1), (-1, hi - r, 1))]
+    arco = lambda c, sx, s, raio: [(c[0] + sx * math.sin(a) * raio, c[1] + s * math.cos(a) * raio) for a in [math.pi / 2 * i / n for i in range(n + 1)]]
+    volta = lambda e: [p for c, sx, s in cantos_ for p in (arco(c, sx, s, r + e) if sx * s > 0 else arco(c, sx, s, r + e)[::-1])]
+    dentro, fora = volta(0.0), volta(0.09)
+    for lado, e, c in ((1, ef, f.get('cor', moldura_de(ef))), (-1, ed, f.get('cor_dentro', 'SteelGrayLight'))):
+        base = f.get('chapa', e['base']) if lado > 0 else f.get('chapa_dentro', e['base'])
+        for p, sx, s in cantos_:
+            q = arco(p, sx, s, r)
+            for u, v in zip(q, q[1:]):
+                pts = [(sx * w, p[1] + s * r, lado * (m - 0.004)), (*v, lado * (m - 0.004)), (*u, lado * (m - 0.004))]
+                b.k.pol(pts if (sx * s > 0) == (lado > 0) else pts[::-1], base)
+                f_ = [(*u, -m), (*v, -m), (*v, m), (*u, m)]
+                if lado > 0: b.k.pol(f_ if sx * s < 0 else f_[::-1], 'SteelGrayDark')
+        k = len(dentro)
+        for i in range(k):
+            a, d, g, h = dentro[i], dentro[(i + 1) % k], fora[(i + 1) % k], fora[i]
+            topo = [(q[0], q[1], lado * (m + 0.035)) for q in (a, d, g, h)]
+            lados = [(h[0], h[1], lado * (m + 0.035)), (g[0], g[1], lado * (m + 0.035)), (g[0], g[1], lado * m), (h[0], h[1], lado * m)]
+            for q in (topo, lados): b.d.pol(q if lado > 0 else q[::-1], c)
+    b.v.pol([(x, y, 0.0) for x, y in dentro], 'Glass')
+    if solido: b.solido(-w, lo, -0.06, w, hi, 0.06)
+
+
 def acaba(b, f, t, ef, ed, rng, solido, lados):
     tipo, w, lo, hi, m = f['tipo'], f['w'], f['lo'], f['hi'], t / 2
-    if tipo == 'vigia':
+    if tipo == 'janela_navio':
+        with b.frame(f['c'], 0, 0): janela_navio(b, f, t, ef, ed, solido)
+        return
+    if tipo in ('vigia', 'janela_vigia'):
         with b.frame(f['c'], 0, 0): vigia(b, f, t, ef, ed, solido)
         return
     if tipo == 'rosacea':

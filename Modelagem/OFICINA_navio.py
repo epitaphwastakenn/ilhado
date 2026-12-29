@@ -6,11 +6,12 @@ estilos.update({
     'casco_branco': dict(liso_, base='Airliner', tons=('Airliner',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight'),
     'casco_azul': dict(liso_, base='AquaDeep', tons=('AquaDeep',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayDark'),
     'casco_vermelho': dict(liso_, base='HullRed', tons=('HullRed',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
-    'nau_creme': dict(liso_, base='PlasterCream', tons=('PlasterCream',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
-    'nau_menta': dict(liso_, base='PlasterMint', tons=('PlasterMint',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
-    'nau_celeste': dict(liso_, base='PlasterSky', tons=('PlasterSky',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
-    'nau_branca': dict(liso_, base='PlasterWhite', tons=('PlasterWhite',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight'),
-    'nau_salao': dict(liso_, base='PlasterPeach', tons=('PlasterPeach',), topo='WoodDark', moldura='WoodDark', vao='WoodDark'),
+    'nau_creme': dict(liso_, baixo=('VerdigrisDark', 1.15), base='Airliner', tons=('Airliner',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
+    'nau_menta': dict(liso_, baixo=('Verdigris', 1.15), base='Airliner', tons=('Airliner',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
+    'nau_celeste': dict(liso_, baixo=('DeepBlue', 1.15), base='Airliner', tons=('Airliner',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
+    'nau_lambri': dict(liso_, baixo=('WoodDark', 1.15), base='PlasterCream', tons=('PlasterCream',), topo='WoodDark', moldura='WoodDark', vao='WoodDark'),
+    'nau_branca': dict(liso_, baixo=('SteelGrayLight', 1.15), base='Airliner', tons=('Airliner',), topo='SteelGrayDark', moldura='SteelGrayLight', vao='SteelGrayLight'),
+    'nau_salao': dict(liso_, baixo=('WoodDark', 1.15), base='PlasterPeach', tons=('PlasterPeach',), topo='WoodDark', moldura='WoodDark', vao='WoodDark'),
     'nau_porao': dict(liso_, base='MetalPlate', tons=('MetalPlate',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark'),
     'nau_maquinas': dict(liso_, base='MetalPlate', tons=('MetalPlate',), topo='SteelGrayDark', moldura='SteelGrayDark', vao='SteelGrayDark')})
 pisos.update({
@@ -19,23 +20,26 @@ pisos.update({
     'chapa_piso': dict(lado=(1.5, 1.5), tons=('MetalPlateDark', 'SteelGrayDark', 'MetalPlateDark'), chance=1.0),
     'porao_piso': dict(lado=(2.4, 1.2), tons=('SteelGrayDark', 'MetalPlateDark', 'LeadGray', 'SteelGrayDark'), chance=1.0),
     'damas': dict(lado=(0.6, 0.6), xadrez=('PlasterWhite', 'TimberRed'), falta=0.0),
-    'azulejo_piso': dict(lado=(0.8, 0.8), xadrez=('LabWhite', 'LabTeal'), falta=0.0),
+    'azulejo_piso': dict(lado=(0.8, 0.8), tons=('LabTeal', 'LabTeal', 'Verdigris'), chance=1.0),
+    'linoleo_verde': dict(lado=(2.0, 2.0), tons=('VerdigrisDark',), chance=0.0),
+    'linoleo_azul': dict(lado=(2.0, 2.0), tons=('DeepBlue',), chance=0.0),
+    'linoleo_claro': dict(lado=(2.0, 2.0), tons=('LeadGray',), chance=0.0),
     'carpete': dict(lado=(2.0, 2.0), tons=('Velvet',), chance=0.0)})
-cor_piso.update({'conves': 'PlankLight', 'parquete': 'WoodLight', 'chapa_piso': 'MetalPlateDark', 'porao_piso': 'SteelGrayDark', 'damas': 'PlasterWhite', 'azulejo_piso': 'LabWhite', 'carpete': 'Velvet'})
-borda_piso.update({'conves': 'SteelGrayDark', 'parquete': 'WoodDark', 'chapa_piso': 'Hazard', 'porao_piso': 'Hazard', 'damas': 'SteelGrayDark', 'azulejo_piso': 'SteelGrayDark', 'carpete': 'WoodDark'})
+cor_piso.update({'conves': 'PlankLight', 'parquete': 'WoodLight', 'chapa_piso': 'MetalPlateDark', 'porao_piso': 'SteelGrayDark', 'damas': 'PlasterWhite', 'azulejo_piso': 'SteelGrayLight', 'carpete': 'Velvet', 'linoleo_verde': 'VerdigrisDark', 'linoleo_azul': 'DeepBlue', 'linoleo_claro': 'LeadGray'})
+borda_piso.update({'conves': 'SteelGrayDark', 'parquete': 'WoodDark', 'chapa_piso': 'Hazard', 'porao_piso': 'Hazard', 'damas': 'SteelGrayDark', 'azulejo_piso': 'SteelGrayDark', 'carpete': 'WoodDark', 'linoleo_verde': 'Hazard', 'linoleo_azul': 'Hazard', 'linoleo_claro': 'Hazard'})
 
 
 def meio_termo(a, c, t): return a + (c - a) * min(1.0, max(0.0, t))
 
 
 class Casco:
-    fundo, vermelho, branco = -9.6, -1.0, 4.9
+    fundo, vermelho, branco = -9.6, 0.35, 4.9
 
-    def __init__(self, xa=-24.0, xb=33.0, boca=9.0, conves=6.4, castelo=9.4, xc=-29.0, lisos=16):
+    def __init__(self, xa=-24.0, xb=33.0, boca=9.0, conves=6.4, castelo=9.4, xc=-29.0, lisos=20):
         self.xa, self.xb, self.boca, self.conves, self.castelo, self.xc = xa, xb, boca, conves, castelo, xc
         self.ts = [1 - (1 - i / lisos) ** 1.25 for i in range(lisos + 1)]
         self.ps = [math.sin(i / lisos * math.pi / 2) for i in range(lisos + 1)]
-        self.amassos = []
+        self.amassos, self.rugas = [], []
 
     def roda(self, y): return -38.7 - 0.31 * y
 
@@ -66,7 +70,21 @@ class Casco:
                 k = (1 - d / r) ** 1.4
                 p += Vector(f) * k * (0.75 + 0.5 * ruido(p.x * 1.3, p.y * 1.3, p.z))
                 p.y += 0.25 * k * ruido(p.x * 2.1, p.y * 1.7, 3.0)
+        for c, r, alto in self.rugas:
+            d = (Vector((x, y, lado * z)) - Vector(c)).length
+            if d < r: p.z += lado * alto * (1 - d / r) ** 0.8 * math.sin(x * 2.9 + y * 1.1 + 0.8 * math.sin(y * 1.9))
         return p
+
+    def pele(self, x, y, lado):
+        if self.xa <= x <= self.xb: return lado * self.boca
+        ponta, fim = (-1, self.roda(y)) if x < self.xa else (1, self.popa(y))
+        t = (self.xa - x) / (self.xa - fim) if ponta < 0 else (x - self.xb) / (fim - self.xb)
+        ts = self.ts if ponta < 0 else self.ps
+        t = min(max(t, 0.0), 1.0)
+        i = min(len(ts) - 2, max(0, next((j for j in range(len(ts) - 1) if ts[j + 1] >= t), len(ts) - 2)))
+        a, c = self.ponto(lado, ponta, ts[i], y), self.ponto(lado, ponta, ts[i + 1], y)
+        k = 0.0 if abs(c.x - a.x) < 1e-6 else min(1.0, max(0.0, (x - a.x) / (c.x - a.x)))
+        return a.z + (c.z - a.z) * k
 
     def borda(self, x):
         if x > 0: return self.conves + 1.1 + 0.55 * max(0.0, (x - self.xb) / 9) ** 1.6
@@ -82,13 +100,15 @@ class Casco:
         k = b.k
         for ponta, ts in ((-1, self.ts), (1, self.ps)):
             for lado in (1, -1):
-                niveis = [self.fundo, -8.0, -6.0, -4.0, -2.4, self.vermelho, 0.6, 2.2, 3.6, self.branco, 5.7, self.conves]
+                niveis = [self.fundo, -6.8, -4.0, -2.4, -1.0, self.vermelho, 1.3, 2.2, 3.1, 4.0, self.branco, 5.7, self.conves]
                 cor = lambda y: 'HullRed' if y < self.vermelho - 0.01 else 'AquaDeep' if y < self.branco - 0.01 else 'Airliner'
                 for y0, y1 in zip(niveis, niveis[1:]):
                     for t0, t1 in zip(ts, ts[1:]):
                         f = [self.ponto(lado, ponta, t, y) for t, y in ((t0, y0), (t1, y0), (t1, y1), (t0, y1))]
                         m = sum(f, Vector()) / 4
-                        vira(k, f, cor(y0), (ponta * 0.2, 0, lado) if t1 < 0.98 else (ponta, 0, lado * 0.4))
+                        azul = cor(y0)
+                        if azul == 'AquaDeep': azul = tom_da_chapa(m.x, y0, lado)
+                        vira(k, f, azul, (ponta * 0.2, 0, lado) if t1 < 0.98 else (ponta, 0, lado * 0.4))
                 self.amurada(b, ponta, lado, ts)
             for y0, y1 in ((self.fundo, self.vermelho), (self.vermelho, self.branco), (self.branco, self.conves)):
                 if ponta > 0: continue
@@ -166,6 +186,11 @@ class Casco:
                         vira(k, [(p0, y + 0.012, lado * z0), (p1, y + 0.012, lado * z0), (p1, y + 0.012, lado * z1[1]), (p0, y + 0.012, lado * z1[0])], tom_, (0, 1, 0))
 
 
+def tom_da_chapa(x, y, lado):
+    sorte = random.Random(math.floor((x + 60) / 4.6) * 131 + (17 if y > 2.0 else 0) + (7 if lado > 0 else 0)).random()
+    return 'DeepBlue' if sorte < 0.2 else 'DeepBlack' if sorte > 0.86 else 'AquaDeep'
+
+
 class Pele:
     def __init__(self, casco, corpo): self.h, self.c = casco, corpo
 
@@ -240,12 +265,70 @@ class Pele:
         for u, w, cai in fios:
             f = [(u, y), (u + w, y), (u + w * 0.62, y - cai * 0.75), (u + w * 0.5, y - cai), (u + w * 0.3, y - cai * 0.7)]
             if not all(self.cheio(u, v, lado) for u, v in f): continue
-            pts = [Vector((u, v, lado * (self.h.planta(u, v) + sai))) for u, v in f]
+            pts = [Vector((u, v, lado * (abs(self.h.pele(u, v, lado)) + sai))) for u, v in f]
             vira(b.d, pts, cor, (0, 0, lado))
+
+    def chapas(self, b, seams, y0, y1, sai=0.008):
+        for lado in (1, -1):
+            for x0, x1 in zip(seams, seams[1:]):
+                n = max(1, round((x1 - x0) / 4.6))
+                for i in range(n):
+                    for a, c in ((y0, 1.62), (1.78, y1)):
+                        p, q = x0 + 0.12 + (x1 - x0 - 0.24) * i / n, x0 + 0.12 + (x1 - x0 - 0.24) * (i + 1) / n - 0.04
+                        cor = tom_da_chapa((p + q) / 2, a, lado)
+                        if cor == 'AquaDeep': continue
+                        u, passo = p, 0.5
+                        trechos = []
+                        while u < q - 0.01:
+                            v = min(q, u + passo)
+                            for j in range(4):
+                                g, h = a + (c - a) * j / 4, a + (c - a) * (j + 1) / 4
+                                if all(self.cheio(s, t, lado) for s in (u, v) for t in (g + 0.01, h - 0.01)): trechos.append((u, v, g, h))
+                            u = v
+                        for j in range(4):
+                            g = a + (c - a) * j / 4
+                            linha = [t for t in trechos if abs(t[2] - g) < 1e-6]
+                            k = 0
+                            while k < len(linha):
+                                m = k
+                                while m + 1 < len(linha) and abs(linha[m + 1][0] - linha[m][1]) < 1e-6: m += 1
+                                u, v, _, h = linha[k][0], linha[m][1], 0, linha[k][3]
+                                z = lado * (self.h.boca + sai)
+                                vira(b.d, [(u, g, z), (v, g, z), (v, h, z), (u, h, z)], cor, (0, 0, lado))
+                                k = m + 1
+
+    def ferrugem(self, b, x, y, larg, desce, lado, seed=1, sai=0.024):
+        rng = random.Random(seed)
+        tons = ('MangeDeep', 'RoofTileDark', 'Rust') if y < self.h.branco else ('DrillWorn', 'SandstoneDark', 'Rust')
+        for fator, cor, s in ((1.0, tons[0], sai), (0.66, tons[1], sai + 0.008), (0.34, tons[2], sai + 0.016)):
+            w = larg * fator
+            n = max(2, round(w / 0.2))
+            for i in range(n):
+                q = 1 - abs((i + 0.5) / n * 2 - 1) ** 1.5
+                cai = desce * (0.35 + 0.65 * fator) * max(0.1, q) * rng.uniform(0.35, 1.0)
+                meio, meia = x - w / 2 + w * (i + 0.5) / n + rng.uniform(-0.03, 0.03), w / n * rng.uniform(0.5, 0.75)
+                m = max(1, math.ceil(cai / 1.2))
+                for j in range(m):
+                    a, c = y - cai * j / m, y - cai * (j + 1) / m
+                    g, h = meia * (1 - j / m) ** 0.8 + 0.012, meia * (1 - (j + 1) / m) ** 0.8 + 0.012
+                    f = [(meio - g, a), (meio + g, a), (meio + h, c), (meio - h, c)]
+                    if not all(self.cheio(p, v - 0.01, lado) for p, v in f + [(meio + d, a + (c - a) * t) for t in (0.25, 0.5, 0.75) for d in (-meia, meia)]): break
+                    pts = [Vector((p, v, lado * (abs(self.h.pele(p, v, lado)) + s + 0.0004 * i))) for p, v in f]
+                    vira(b.d, pts, cor, (0, 0, lado))
+
+    def risco(self, b, x0, x1, y0, y1, alto, lado, cor='SteelGrayLight', sai=0.03):
+        n = max(2, round(abs(x1 - x0) / 0.8))
+        for i in range(n):
+            a, c = i / n, (i + 1) / n
+            f = [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + s * alto * math.sin(math.pi * min(0.97, max(0.03, t))) / 2) for t, s in ((a, -1), (c, -1), (c, 1), (a, 1))]
+            if not all(self.cheio(p, v, lado) for p, v in f): continue
+            vira(b.d, [Vector((p, v, lado * (abs(self.h.pele(p, v, lado)) + sai))) for p, v in f], cor, (0, 0, lado))
 
     def limo(self, b, y0, base, alto, cor, seed=1, sai=0.013, passo=0.8):
         for lado in (1, -1):
-            pts = [p for y in (y0,) for p in self.fio(y, lado)]
+            pts = []
+            for p in self.fio(y0, lado):
+                if not pts or (p - pts[-1]).length > 0.95: pts.append(p)
             for a, c in zip(pts, pts[1:]):
                 m = max(1, round((c - a).length / passo))
                 for i in range(m):
@@ -288,7 +371,7 @@ class Pele:
         return w
 
 
-def vigia_solta(b, p, n, r=0.27, cor='SteelGrayLight', aceso=False):
+def vigia_solta(b, p, n, r=0.27, cor='SteelGrayLight', aceso=False, noite=None):
     p, n = Vector(p), Vector(n).normalized()
     u = Vector((0, 1, 0)).cross(n).normalized()
     v = n.cross(u)
@@ -299,7 +382,28 @@ def vigia_solta(b, p, n, r=0.27, cor='SteelGrayLight', aceso=False):
             j = (i + 1) % 12
             m = (x[i] + x[j]) / 2 - p
             vira(b.d, (x[i], x[j], y[j], y[i]), cor, m * fora + n * (1 if fora == 0 else 0.3))
-    vira(b.g if aceso else b.k, e, 'TorchGlow' if aceso else 'DeepBlack', n)
+    vira(b.k, e, 'DeepBlack', n)
+    if aceso and hasattr_noite(noite): vira(noite.gn, [q + n * 0.03 for q in roda_(r + 0.03, 0.0)], 'TorchGlow', n)
+
+
+def hasattr_noite(b): return b is not None and 'gn' in Bloco.nomes
+
+
+def placa_solta(b, p, larg, alto, dobra, gira, lado, cor='AquaDeep', n=5, em_pe=True):
+    p, k = Vector(p), b.k
+    linhas = []
+    y, z, a = 0.0, 0.07, 0.0
+    for i in range(n + 1):
+        linhas.append((y, z))
+        a += math.radians(dobra) / n
+        y -= alto / n * math.cos(a)
+        z += alto / n * math.sin(a)
+    with b.frame(p.x, p.y, p.z, 0 if lado > 0 else 180, 0, gira):
+        for (y0, z0), (y1, z1) in zip(linhas, linhas[1:]):
+            d = Vector((0, z0 - z1, y0 - y1)).normalized() * 0.025
+            f = [Vector(q) for q in ((-larg / 2, y0, z0), (larg / 2, y0, z0), (larg / 2, y1, z1), (-larg / 2, y1, z1))]
+            for s, c in ((1, cor), (-1, 'Rust')): vira(k, [q + d * s for q in f], c, d * s)
+        for u in (-larg / 2 + 0.08, 0, larg / 2 - 0.08): b.d.tijolo(u - 0.03, -0.1, 0.05, u + 0.03, -0.04, 0.08, 'SteelGrayLight', 'b')
 
 
 def placa_rasgada(k, pts, n, grosso, cor, dentro='SteelGrayDark'):

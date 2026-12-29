@@ -23,8 +23,8 @@ def conveses(o, c):
         return s[nome]
     sala('porao', -23.5, -1, -8.5, 8.5, -1.5, 7.4, **fundo, **porao)
     sala('maquinas', -0.6, 13.4, -8.5, 8.5, -1.5, 7.4, **fundo, **maq)
-    sala('oficina', 13.8, 23.6, -8.5, 8.5, -1.5, 3.5, piso='chapa_piso', parede='nau_menta', teto='PlasterWhite', **fundo)
-    sala('despensa', 24, 32.5, -6, 8.5, -1.5, 3.5, piso='chapa_piso', parede='nau_branca', teto='PlasterWhite', **fundo)
+    sala('oficina', 13.8, 23.6, -8.5, 8.5, -1.5, 3.5, piso='chapa_piso', parede='nau_menta', teto='Airliner', **fundo)
+    sala('despensa', 24, 32.5, -6, 8.5, -1.5, 3.5, piso='chapa_piso', parede='nau_branca', teto='Airliner', **fundo)
     c.solido(23.6, 33, -9, -6.4, -4, 6.4, None, fora=True)
     for nome, x0, x1, z0, z1 in (('gal_s', -23.5, -3.2, -8.5, -6.4), ('gal_l', -3.2, -1, -8.5, 8.5), ('gal_n', -14, -3.2, 6.4, 8.5)): galeria(c, sala, 'porao', nome, x0, x1, z0, z1, porao)
     for nome, x0, x1, z0, z1 in (('maq_l', 8.6, 13.4, -8.5, 8.5), ('maq_n', 1.4, 8.6, 6.4, 8.5), ('maq_o', -0.6, 1.4, -8.5, 8.5)): galeria(c, sala, 'maquinas', nome, x0, x1, z0, z1, maq)
@@ -33,34 +33,34 @@ def conveses(o, c):
     c.solido(5.0, 8, -4.6, 0.9, 6.4, 6.8, 'WoodDark')
     sala('rasgo', -22.7, -17.4, 5.2, 8.5, 0.1, 3, ceu=True, interno=True, **porao)
     s['rasgo'].bloco = s['porao'].bloco
-    cab = dict(h=3.4, piso='vinil', teto='PlasterWhite')
-    sala('corredor', 13.8, 27.2, -1.2, 1.2, 2.5, 3.4, piso='carpete', parede='nau_creme', teto='PlasterWhite')
+    cab = dict(h=3.4, piso='linoleo_claro', teto='Airliner')
+    sala('corredor', 13.8, 27.2, -1.2, 1.2, 2.5, 3.4, piso='linoleo_verde', parede='nau_creme', teto='Airliner')
     for i, (x0, x1) in enumerate(((13.8, 18.0), (18.4, 22.8), (23.2, 27.2))):
         sala('cab_n%d' % i, x0, x1, 1.6, 8.5, 2.5, parede=('nau_creme', 'nau_celeste', 'nau_menta')[i], **cab)
         sala('cab_s%d' % i, x0, x1, -8.5, -1.6, 2.5, parede=('nau_celeste', 'nau_menta', 'nau_creme')[i], **cab)
-    sala('hall_b1', 27.6, 32.5, -6, 8.5, 2.5, 3.4, piso='vinil', parede='nau_creme', teto='PlasterWhite')
-    alto = dict(h=4.4, cobre=0.4, teto='PlasterWhite')
+    sala('hall_b1', 27.6, 32.5, -6, 8.5, 2.5, 3.4, piso='linoleo_claro', parede='nau_creme', teto='Airliner')
+    alto = dict(h=4.4, cobre=0.4, teto='Airliner')
     sala('salao', -0.6, 8, -6, 6, 6.4, piso='parquete', parede='nau_salao', **alto)
-    sala('hall', 8.4, 13.4, -6, 6, 6.4, piso='damas', parede='nau_creme', **alto)
-    sala('refeitorio', 13.8, 21.6, -6, 6, 6.4, piso='damas', parede='nau_menta', **alto)
-    sala('cozinha', 22, 27.2, -6, 6, 6.4, 2.85, cobre=1.95, piso='azulejo_piso', parede='azulejo', teto='PlasterWhite')
-    sala('hall_b2', 27.6, 32.5, -6, 6, 6.4, piso='damas', parede='nau_creme', **alto)
-    tres = dict(h=3.2, cobre=0.4, teto='PlasterWhite')
-    sala('corredor3', -0.6, 8, -1.2, 1.2, 11.2, piso='carpete', parede='nau_creme', **tres)
-    sala('capitao', -0.6, 8, 1.6, 6, 11.2, piso='parquete', parede='nau_celeste', **tres)
-    sala('radio', -0.6, 3.4, -6, -1.6, 11.2, piso='vinil', parede='nau_menta', **tres)
-    sala('luxo', 3.8, 8, -6, -1.6, 11.2, piso='carpete', parede='nau_salao', **tres)
-    sala('hall3', 8.4, 13.4, -6, 6, 11.2, piso='damas', parede='nau_creme', **tres)
-    sala('enfermaria', 13.8, 20, -6, 6, 11.2, piso='azulejo_piso', parede='nau_branca', **tres)
-    sala('ponte', -0.6, 8, -6, 6, 14.8, piso='conves', parede='nau_branca', **tres)
-    sala('hall4', 8.4, 13.4, -6, 6, 14.8, piso='conves', parede='nau_creme', **tres)
+    sala('hall', 8.4, 13.4, -6, 6, 6.4, piso='linoleo_verde', parede='nau_creme', **alto)
+    sala('refeitorio', 13.8, 21.6, -6, 6, 6.4, piso='linoleo_azul', parede='nau_celeste', **alto)
+    sala('cozinha', 22, 27.2, -6, 6, 6.4, 2.85, cobre=1.95, piso='azulejo_piso', parede='azulejo', teto='Airliner')
+    sala('hall_b2', 27.6, 32.5, -6, 6, 6.4, piso='linoleo_claro', parede='nau_creme', **alto)
+    tres = dict(h=3.2, cobre=0.4, teto='Airliner')
+    sala('corredor3', -0.6, 8, -1.2, 1.2, 11.2, piso='linoleo_verde', parede='nau_creme', **tres)
+    sala('capitao', -0.6, 8, 1.6, 6, 11.2, piso='parquete', parede='nau_lambri', **tres)
+    sala('radio', -0.6, 3.4, -6, -1.6, 11.2, piso='linoleo_azul', parede='nau_celeste', **tres)
+    sala('luxo', 3.8, 8, -6, -1.6, 11.2, piso='carpete', parede='nau_lambri', **tres)
+    sala('hall3', 8.4, 13.4, -6, 6, 11.2, piso='linoleo_verde', parede='nau_creme', **tres)
+    sala('enfermaria', 13.8, 20, -6, 6, 11.2, piso='linoleo_claro', parede='nau_branca', **tres)
+    sala('ponte', -0.6, 8, -6, 6, 14.8, piso='parquete', parede='nau_lambri', **tres)
+    sala('hall4', 8.4, 13.4, -6, 6, 14.8, piso='parquete', parede='nau_lambri', **tres)
     ceu = dict(ceu=True, piso='conves')
     sala('conves_proa', -24, -1.1, -9, 9, 6.4, **ceu)
     sala('conves_bico', -29, -24, -8.2, 8.2, 6.4, **ceu)
     sala('bordo_n', -1.1, 33, 6.5, 9, 6.4, **ceu)
     sala('bordo_s', -1.1, 33, -9, -6.5, 6.4, **ceu)
     sala('popa', 33, 38.5, -6.3, 6.3, 6.4, **ceu)
-    sala('paiol', -34, -29.5, -5.2, 5.2, 6.4, 2.6, cobre=0.4, piso='conves', parede='nau_branca', teto='PlasterWhite')
+    sala('paiol', -34, -29.5, -5.2, 5.2, 6.4, 2.6, cobre=0.4, piso='conves', parede='nau_branca', teto='Airliner')
     sala('castelo', -32, -29, -6.5, 6.5, 9.4, **ceu)
     sala('castelo_b', -34.5, -32, -5.7, 5.7, 9.4, **ceu)
     fino = dict(ceu, laje=0.3)
@@ -104,7 +104,7 @@ def portas(c):
     c.porta('maq_l', 'corredor', 'l', 0.0, 1.4, 2.5, **estanque)
     c.abre('corredor', 'hall_b1', 'l', 0.0, 2.0, 2.6, **livre)
     for i, u in enumerate((15.9, 20.6, 25.2)):
-        for l, n in (('n', 'cab_n%d'), ('s', 'cab_s%d')): c.porta('corredor', n % i, l, u, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro' if (i, l) not in ((1, 'n'), (2, 's')) else False)
+        for l, n in (('n', 'cab_n%d'), ('s', 'cab_s%d')): c.porta('corredor', n % i, l, u, 1.3, 2.5, cor='SteelGrayLight', cor_dentro='SteelGrayLight', folha='ferro' if (i, l) not in ((1, 'n'), (2, 's')) else False)
     c.abre('cab_n1', 'cab_n2', 'l', 6.8, 1.4, 2.5, tipo='vao')
     c.abre('cab_s0', 'cab_s1', 'l', -6.8, 1.4, 2.5, tipo='vao')
     for l in 'ns': c.abre('oficina', 'fora', l, 18.7, 2.6, 2.7, tipo='vao')
@@ -121,9 +121,9 @@ def portas(c):
     c.porta('hall_b2', 'fora', 'n', 29.2, 1.4, 2.5, **estanque)
     c.porta('corredor3', 'fora', 'o', 0.0, 1.4, 2.5, **estanque)
     c.abre('hall3', 'corredor3', 'o', 0.0, 1.8, 2.5, **livre)
-    c.porta('corredor3', 'capitao', 'n', 5.6, 1.4, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
-    c.porta('corredor3', 'radio', 's', 1.4, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
-    c.porta('corredor3', 'luxo', 's', 5.9, 1.3, 2.5, cor='WoodDark', cor_dentro='WoodDark', folha='ferro')
+    c.porta('corredor3', 'capitao', 'n', 5.6, 1.4, 2.5, cor='SteelGrayLight', cor_dentro='SteelGrayLight', folha='ferro')
+    c.porta('corredor3', 'radio', 's', 1.4, 1.3, 2.5, cor='SteelGrayLight', cor_dentro='SteelGrayLight', folha='ferro')
+    c.porta('corredor3', 'luxo', 's', 5.9, 1.3, 2.5, cor='SteelGrayLight', cor_dentro='SteelGrayLight', folha='ferro')
     c.porta('capitao', 'fora', 'n', 6.6, 1.3, 2.5, **estanque)
     c.porta('hall3', 'fora', 'n', 10.9, 1.4, 2.5, **estanque)
     c.porta('hall3', 'fora', 's', 9.08, 1.2, 2.5, **estanque)
@@ -136,7 +136,7 @@ def portas(c):
 
 
 def janelas(c):
-    vigia_ = dict(tipo='vigia', cor='SteelGrayLight')
+    vigia_ = dict(tipo='janela_vigia', cor='SteelGrayLight')
     for i, us in enumerate(((14.9, 16.9), (19.4, 21.8), (24.2, 26.2))):
         for u in us:
             c.janela('cab_n%d' % i, 'n', u, 0.8, 0.8, 1.35, **vigia_)
@@ -148,15 +148,15 @@ def janelas(c):
     for u in (-20.6, -17.4, -14.2, -11, -7.8, -4.6):
         if u > -16: c.janela('porao', 'n', u, 0.8, 0.8, 5.35, **vigia_)
         c.janela('porao', 's', u, 0.8, 0.8, 5.35, **vigia_)
-    clara = dict(tipo='janela_reta', cor='SteelGrayLight', cor_dentro='WoodDark')
+    clara = dict(tipo='janela_navio', cor='SteelGrayLight', cor_dentro='SteelGrayLight', larg=0.1)
     for u in (-4.2, -1.4, 1.4, 4.2): c.janela('salao', 'o', u, 2.0, 2.2, 0.9, **clara)
     for l in 'ns':
         for u in (0.9, 3.7): c.janela('salao', l, u, 2.0, 2.2, 0.9, **clara)
         for u in (17.4, 20.1): c.janela('refeitorio', l, u, 2.0, 1.9, 1.1, **clara)
         for u in (23.6, 25.8): c.janela('cozinha', l, u, 1.4, 1.1, 1.35, **clara)
         for u in (15.4, 18.2): c.janela('enfermaria', l, u, 1.7, 1.3, 1.1, **clara)
-        for u in (0.9,): c.janela('ponte', l, u, 2.4, 1.6, 1.05, **clara)
-        c.janela('ponte', l, 6.75, 1.6, 1.6, 1.05, **clara)
+        for u, w in ((0.92, 2.76), (3.12, 1.3)): c.janela('ponte', l, u, w, 1.7, 1.05, **clara)
+        c.janela('ponte', l, 6.72, 2.3, 1.7, 1.05, **clara)
     c.janela('hall', 'n', 9.2, 0.8, 0.8, 1.35, **vigia_)
     c.janela('hall3', 'n', 9.2, 0.8, 0.8, 1.35, **vigia_)
     c.janela('hall4', 'n', 10.9, 2.0, 1.4, 1.1, **clara)
@@ -166,7 +166,7 @@ def janelas(c):
     c.janela('radio', 's', 1.4, 1.7, 1.4, 1.0, **clara)
     c.janela('luxo', 's', 5.9, 2.0, 1.4, 1.0, **clara)
     c.janela('enfermaria', 'l', -3.4, 1.7, 1.3, 1.1, **clara)
-    for u in (-4.6, -1.55, 1.55, 4.6): c.janela('ponte', 'o', u, 2.7, 1.6, 1.05, **clara)
+    for u in (-4.44, -1.48, 1.48, 4.44): c.janela('ponte', 'o', u, 2.76, 1.7, 1.05, **clara)
 
 
 def guardas_fora(c):
@@ -235,7 +235,7 @@ def navio():
     o = Obra('navio', 'ILHA/', nome_navio.title())
     o.agua = -2.2
     o.chao = lambda x, z: 0.1 if z > beira(x) else -9.2
-    c = o.corpo('navio', 0, 0, 0, fora=[(-1.0, 'casco_vermelho'), (4.9, 'casco_azul'), (None, 'casco_branco')], te=0.5, moderno=True, desde=-3.0)
+    c = o.corpo('navio', 0, 0, 0, fora=[(0.35, 'casco_vermelho'), (4.9, 'casco_azul'), (None, 'casco_branco')], te=0.5, moderno=True, desde=-3.0)
     s = conveses(o, c)
     aberturas(c)
     escadas(c)
@@ -245,8 +245,11 @@ def navio():
     chamine(o)
     acessos(o)
     h = Casco()
-    h.amassos = [((-26.6, 0.8, 8.8), 3.2, (0.3, 0, -1.5)), ((-29.6, 3.6, 8.0), 2.6, (0.4, 0, -1.0)), ((-32.2, 0.4, 6.4), 2.4, (0.4, 0, -0.9)), ((-41, 7.5, 0.4), 3.0, (0.9, 0, -0.5))]
+    h.rugas = [((-28.5, 2.4, 8.2), 5.6, 0.42)]
+    h.amassos = [((-26.8, 1.2, 8.8), 3.6, (0.3, 0, -1.5)), ((-30.0, 3.4, 8.0), 3.4, (0.5, 0, -1.4)), ((-32.8, 0.8, 6.4), 2.8, (0.4, 0, -1.0)), ((-41, 7.5, 0.4), 3.0, (0.9, 0, -0.5))]
     o.depois.append(lambda: exterior(o, c, h))
+    carga_no_cais(o)
+    o.depois.append(lambda: reveste_salas(o, c))
     if '-oco' not in args(): interior(o, s)
     else:
         for q in s.values():
